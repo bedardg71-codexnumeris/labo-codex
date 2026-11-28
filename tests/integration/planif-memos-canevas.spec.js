@@ -195,6 +195,16 @@ test.describe('Mémos du canevas', () => {
         // centre de la vue, il peut couvrir des blocs.)
         await page.evaluate(() => { document.activeElement.blur(); const m = window.planificationCarte.etat.memos.values().next().value; m.x += 2000; window.planificationCarte.sauvegarder(); window.planificationMemos.rendre(); });
         m0 = (await memos(page))[0];
+        // Le bloc libre amené au milieu de ce qu'on voit du canevas : le recentrage différé du chargement
+        // le laissait parfois sous une palette (essai instable, vu le 28 nov.).
+        await deuxImages(page);
+        await page.evaluate(() => {
+            const z = document.getElementById('planif-zone-travail'), el = document.getElementById('planif-noeud_3');
+            const r = el.getBoundingClientRect(), zr = z.getBoundingClientRect();
+            z.scrollLeft += r.left - (zr.left + zr.width / 2);
+            z.scrollTop += r.top - (zr.top + Math.min(zr.height, innerHeight - zr.top) / 2);
+        });
+        await deuxImages(page);
         const bloc = await page.evaluate(() => {
             for (const [id, nd] of window.planificationCarte.etat.noeuds) {
                 if (nd.parent || (nd.enfants || []).length) continue;   // un bloc libre : sa leçon ne le remet pas en place

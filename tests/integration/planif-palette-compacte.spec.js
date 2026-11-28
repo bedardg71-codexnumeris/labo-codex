@@ -14,7 +14,7 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 //      la liste des nœuds défile à l'intérieur, « Mémo » reste au pied, toujours atteignable.
 //   2. LA VERSION COMPACTE, sur le modèle des palettes d'annotation : un bouton dans l'en-tête, une
 //      préférence, deux colonnes, les noms entiers.
-//   3. AU DOIGT : un nœud de la palette fait au moins 44 px ; faire défiler la liste ne pose rien.
+//   3. AU DOIGT : un nœud de la palette fait 32 px de haut (44 d'abord ; jugé trop gros à l'iPad) ; faire défiler la liste ne pose rien.
 // Fenêtres : un iPad couché (1180 × 820 points, 740 une fois retirées les barres de Safari) et debout
 // (820 × 1180, soit 1106). Chromium : le toucher y est émulé ; le doigt se juge sur l'iPad.
 
@@ -64,8 +64,10 @@ const mesurer = (page) => page.evaluate(() => {
         listeVue: liste.clientHeight, listeEntiere: liste.scrollHeight, listeDefile: getComputedStyle(liste).overflowY,
         famillesDepliees: [...pal.querySelectorAll('.planif-palette-zone-label')].every((l) => l.getAttribute('aria-expanded') === 'true'),
         noms: boutons.map((b) => b.textContent.trim()),
-        petits: boutons.filter((b) => { const x = b.getBoundingClientRect(); return x.height < 44 || x.width < 44; }).map((b) => b.textContent.trim()),
+        petits: boutons.filter((b) => { const x = b.getBoundingClientRect(); return x.height < 32 || x.width < 100; }).map((b) => b.textContent.trim()),
         coupes: boutons.filter((b) => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1 || getComputedStyle(b).textOverflow === 'ellipsis').map((b) => b.textContent.trim()),
+        hauteurs: Math.max(...boutons.filter((b) => b.textContent.trim() !== 'Pratique autonome').map((b) => Math.round(b.getBoundingClientRect().height))),
+        titres: Math.max(...[...pal.querySelectorAll('.planif-palette-zone-label')].map((l) => Math.round(l.getBoundingClientRect().height))),
         colonnes: new Set(boutons.map((b) => Math.round(b.getBoundingClientRect().left))).size
     };
 });
@@ -93,7 +95,9 @@ for (const [nom, viewport] of [['iPad couché', { width: 1180, height: 740 }], [
                     expect(m.memoSeTouche, 'rien ne recouvre « Mémo »').toBe(true);
                     expect(m.memoHorsDeLaListe, '« Mémo » est au pied, hors de la liste qui défile').toBe(true);
                     expect(m.memoHauteur).toBeGreaterThanOrEqual(44);
-                    expect(m.petits, 'chaque nœud est une cible d\'au moins 44 px').toEqual([]);
+                    expect(m.petits, 'chaque nœud fait au moins 32 px de haut sur 100 de large (retour de Grégoire à l\'iPad : 44 était trop gros)').toEqual([]);
+                    expect(m.hauteurs, 'et pas plus de 34 : la taille demandée, pas une plus grosse').toBeLessThanOrEqual(34);
+                    expect(m.titres).toBe(28);
                     expect(m.coupes, 'aucun nom coupé').toEqual([]);
                     expect(m.colonnes).toBe(version === 'compacte' ? 2 : 1);
                     expect(m.listeDefile).toBe('auto');
@@ -113,7 +117,7 @@ for (const [nom, viewport] of [['iPad couché', { width: 1180, height: 740 }], [
                 const pal = document.getElementById('planif-palette'), l = pal.querySelector('.planif-palette-contenu'), z = document.getElementById('planif-zone-travail'), r = l.getBoundingClientRect();
                 const btn = [...pal.querySelectorAll('.planif-palette-btn')].filter((b) => { const x = b.getBoundingClientRect(); return x.top > r.top + r.height * 0.55 && x.bottom < r.bottom; })[0];
                 const bb = btn ? btn.getBoundingClientRect() : r;
-                return { x: Math.round(bb.left + bb.width / 2), y: Math.round(bb.top + bb.height / 2), surUnNoeud: !!btn, defilable: l.scrollHeight > l.clientHeight, haut: pal.getBoundingClientRect().top,
+                return { x: Math.round(bb.left + bb.width / 2), y: Math.round(bb.top + bb.height / 2), surUnNoeud: !!btn, defilable: l.scrollHeight > l.clientHeight, reste: l.scrollHeight - l.clientHeight, haut: pal.getBoundingClientRect().top,
                     canevas: [z.scrollLeft, z.scrollTop], page: scrollY, blocs: window.planificationCarte.etat.noeuds.size };
             });
             test.skip(!avant.defilable, 'à cette taille la liste tient entière : rien à faire défiler');
@@ -132,7 +136,8 @@ for (const [nom, viewport] of [['iPad couché', { width: 1180, height: 740 }], [
                 const pal = document.getElementById('planif-palette'), l = pal.querySelector('.planif-palette-contenu'), z = document.getElementById('planif-zone-travail');
                 return { liste: l.scrollTop, haut: pal.getBoundingClientRect().top, canevas: [z.scrollLeft, z.scrollTop], page: scrollY, blocs: window.planificationCarte.etat.noeuds.size };
             });
-            expect(apres.liste, 'la liste a défilé').toBeGreaterThan(100);
+            expect(apres.liste, 'la liste a défilé (jusqu\'au bout, si elle dépasse de moins de 100 px)').toBeGreaterThanOrEqual(Math.min(100, avant.reste));
+            expect(apres.liste).toBeGreaterThan(0);
             expect(apres.blocs, 'aucun nœud posé par le défilement').toBe(avant.blocs);
             expect(apres.haut, 'la palette n\'a pas bougé').toBe(avant.haut);
             expect(apres.canevas, 'le canevas n\'a pas défilé').toEqual(avant.canevas);

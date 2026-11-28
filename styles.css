@@ -23313,8 +23313,10 @@ body.planif-plein-ecran-actif #planif-guide-panel {
        carrées ; celle-ci fait TOUTE LA LARGEUR de la palette (~200 px), donc
        36 × 200 reste une cible large et sûre au doigt. Six familles repliées
        passent ainsi de ~350 px à ~230 px — la palette tient enfin sur l'écran
-       iPad, ce qui était le but du chantier. */
-    min-height: 36px;
+       iPad, ce qui était le but du chantier.
+       ↻ 28 nov. 2026 : 28 px. Retour de Grégoire sur l'iPad, palette compacte à l'écran : « les titres
+       de famille sont un peu gros eux aussi ». Même raisonnement, un cran plus bas. */
+    min-height: 28px;
     background: transparent;
     border: 0;
     cursor: pointer;
@@ -23628,10 +23630,13 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     hyphens: none;
 }
 
-/* 4. AU DOIGT (iPad) : un nœud de la palette est une cible de 44 px, dans les deux versions —
-      il faisait 22 px. Et le bouton de version, 44 × 44. */
+/* 4. AU DOIGT (iPad) : un nœud de la palette fait 32 px de haut, dans les deux versions. Il faisait
+      22 px avant le lot, puis 44 (la règle des cibles tactiles) : jugé à l'iPad par Grégoire le 28 nov.,
+      « les nœuds sont un peu gros ». 32 px sur toute la largeur d'une colonne (122 px au moins) reste
+      une cible large ; c'est le même arbitrage que pour les titres de famille. Le bouton de version et
+      « Mémo », des cibles isolées, gardent 44 px. */
 @media (pointer: coarse) {
-    #planif-palette .planif-palette-btn { min-height: 44px; }
+    #planif-palette .planif-palette-btn { min-height: 32px; }
     .planif-palette-version { width: 44px; height: 44px; }
     #planif-palette > .planif-palette-barre { padding-top: 0; padding-bottom: 0; padding-right: 2px; min-height: 44px; }
 }

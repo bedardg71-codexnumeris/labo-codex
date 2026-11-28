@@ -127,7 +127,7 @@ describe('#444 · C — les familles de la palette sont des accordéons', () => 
         expect(css).toMatch(/\.planif-palette-zone-label\[aria-expanded="false"\] \+ \.planif-palette-groupe \{[^}]*display:\s*none/);
     });
 
-    it('l’étiquette reste une cible tactile confortable (≥ 36 px de haut)', () => {
+    it('l’étiquette reste une cible tactile sur toute la largeur (≥ 28 px de haut)', () => {
         // ⚠ Sélecteur ancré en DÉBUT DE LIGNE : sans l'ancre, le motif tombait
         // sur `.planif-palette-categorie[data-zone="pourquoi"] .planif-palette-zone-label
         // { color: … }` — une règle de couleur, qui n'a évidemment pas de
@@ -144,7 +144,10 @@ describe('#444 · C — les familles de la palette sont des accordéons', () => 
         expect(regle, 'la règle de base de l’étiquette est introuvable').not.toBeNull();
         const min = regle[0].match(/min-height:\s*(\d+)px/);
         expect(min, 'plus de min-height : la cible tactile n’est plus garantie').not.toBeNull();
-        expect(Number(min[1])).toBeGreaterThanOrEqual(36);
+        // ↻ 28 nov. 2026 : 28 px, plus 36. Retour de Grégoire à l'iPad, palette compacte à l'écran : « les titres
+        // de famille sont un peu gros eux aussi ». Même arbitrage qu'en août (une cible de toute la largeur), un
+        // cran plus bas ; le plancher suit sa décision.
+        expect(Number(min[1])).toBeGreaterThanOrEqual(28);
     });
 
     it('une famille repliée ne garde PAS le gabarit d’un bloc plein', () => {

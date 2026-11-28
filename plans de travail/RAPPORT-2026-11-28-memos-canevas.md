@@ -200,3 +200,15 @@ Et une fois l'iPad debout, en version compacte : **attendu**, toute la palette t
 - La hauteur réelle que Safari laisse sur ton iPad : la borne se calcule sur la fenêtre telle que le navigateur la donne, elle ne dépend pas de mon 740.
 - WebKit, comme pour le reste du lot.
 
+### Retouche après l'essai de Grégoire (28 nov., 12 h 59) : des nœuds et des titres moins gros
+
+Son verdict sur l'iPad, capture à l'appui : « ça marche », et « les nœuds sont un peu gros », « les titres de famille sont un peu gros eux aussi ». Tranché par moi sur les valeurs, à juger au doigt :
+
+- **Un nœud de la palette : 32 px de haut** au doigt (il faisait 44 depuis l'amendement, 22 avant le lot). C'est sous la règle des 44 points, assumé : un nœud fait toute la largeur d'une colonne (122 px au moins).
+- **Un titre de famille : 28 px** (il faisait 36 depuis le 10 août), partout, à la souris comme au doigt. La sentinelle `#444` qui exigeait 36 suit sa décision.
+- « Mémo » et le bouton de version, des cibles isolées, gardent 44 px.
+
+**Ce que ça change, mesuré** (Chromium tactile) : la liste entière passe de 1 152 à 888 px en version étendue, et de 776 à 610 px en compacte. Couché, la compacte défile encore, de 124 px au lieu de 290 ; debout, l'étendue tient presque (86 px de défilement) et la compacte tient entière. Les tableaux plus haut dans cette section portent les valeurs d'AVANT cette retouche.
+
+Bancs : `planif-palette-compacte` (11) et `planif-memos-canevas` (15) verts. L'essai « geste 4 » des mémos s'est montré instable une fois sur trois pendant cette retouche (le bloc à glisser restait parfois sous une palette après le recentrage du chargement) : l'essai amène maintenant le bloc au milieu du canevas avant de le saisir, quatre passages verts de suite. C'était un défaut du banc, pas de l'application.
+
