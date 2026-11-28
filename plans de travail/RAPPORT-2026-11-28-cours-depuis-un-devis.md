@@ -1,6 +1,6 @@
 # Rapport – créer un cours à partir d'un devis rangé
 
-> Dernier relais : 28 novembre 2026, 13 h 05 (Toronto), session du nuage. Il remplace celui de 10 h 40.
+> Dernier relais : 28 novembre 2026, 13 h 00 (Toronto), session du nuage. Il remplace celui de 10 h 40.
 > Branche : `claude/devis-ministeriel-8vylul`, la même que le lot « numériser un devis » (rapport voisin : `RAPPORT-2026-11-28-devis-ministeriel.md`). Base : `main` à `574bb60`, la 1.260.0. PR #67, en brouillon, qui porte les deux lots.
 > Sans bump ni changelog : les deux lots partent en ligne ensemble, au feu vert de Grégoire.
 > Fait : les six gestes, le champ `devisCode`, le lien de la fiche vers son devis ; puis le quatrième amendement, « Tout confirmer ».
@@ -30,7 +30,14 @@ Décision de Grégoire : reprendre le devis tel quel est le cas le plus fréquen
 
 **Mesures.** Vitest : `cours-devis.test.js`, 16 essais (5 de plus). Playwright (Chromium) : `cours-depuis-un-devis.spec.js`, 7 essais (2 de plus), dont « Tout confirmer » sur 4EF0 qui laisse la pondération à confirmer et ne défait ni un « Autre » ni un élément retiré.
 
-**Joué sur l'aperçu** : voir « Captures du quatrième amendement » plus bas.
+**Joué sur l'aperçu Netlify** (https://deploy-preview-67--codexnumeris-051225.netlify.app, commit `ca07c03`, sous Chromium). Le 4EF0 de Grégoire (sa copie de Safari) numérisé et rangé, puis un cours commencé : « Autre » sur la compétence avec un énoncé tapé, le troisième élément retiré, puis « Tout confirmer ».
+
+| Mesuré | Capture (`captures-2026-11-28-cours-depuis-un-devis/`) |
+|---|---|
+| avant le geste : un « Autre », un élément retiré | `amendement-4-1-avant-tout-confirmer-un-autre-un-retire.jpg` |
+| après : le numéro `4EF0` dans son champ ; l'énoncé tapé intact, toujours « Autre » ; la pondération et les heures vides, les deux pondérations « À confirmer » ; le troisième élément toujours retiré ; cinq lignes d'éléments ; le bilan dit la pondération à choisir ; le bouton est encore là ; aucun cours écrit | `amendement-4-2-apres-tout-confirmer-la-ponderation-reste-a-choisir.jpg` |
+| la pondération « 2-2-3 » confirmée ensuite : le bouton s'en va, le bilan dit « Toutes les propositions ont reçu une réponse. », les heures se proposent (60) | |
+| le devis rangé, avant et après : identique | |
 
 ## Ce qui est livré
 
