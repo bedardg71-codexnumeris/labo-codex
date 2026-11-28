@@ -117,7 +117,7 @@
             numeroEnAttente: null,   // « 3. » seul sur sa ligne : le texte de l'élément suit
             puceEnAttente: false,    // « • » seul sur sa ligne : le texte suit
             champActivite: null,     // le champ des activités d'apprentissage que la ligne suivante prolonge
-            numeros: {}, courant: null, videAvant: true
+            numeros: {}, dernierNumero: 0, courant: null, videAvant: true
         };
     }
 
@@ -133,10 +133,21 @@
         liste.push(l);
         x.courant = { liste: liste, i: liste.length - 1 };
     }
+    /**
+     * Ce numéro peut-il ouvrir un élément ? Il n'a pas déjà servi, et il suit de près le dernier lu (au plus trois de
+     * plus, pour tolérer un collage dans le désordre). Un pied de page « 78 Techniques professionnelles… » commence
+     * lui aussi par un nombre et une majuscule : il ne passe pas.
+     */
+    function numeroPlausible(x, numero) {
+        var n = Number(numero);
+        return !x.numeros[numero] && n >= 1 && n <= x.dernierNumero + 3;
+    }
+
     function nouvelElement(x, numero, l) {
         var el = { texte: l, criteres: [] };
         x.m.elements.push(el);
         x.numeros[numero] = true;
+        x.dernierNumero = Math.max(x.dernierNumero, Number(numero));
         x.courant = { element: el };
     }
     function changerEtat(x, etat) { x.etat = etat; x.courant = null; }
@@ -197,6 +208,15 @@
      * lignes qui suivent, jusqu'au prochain libellé ou au prochain vide. Ce ne sont pas des critères. Une valeur que
      * rien ne rattache à son libellé (les nombres en vrac de 0013) va de côté : la lecture ne devine pas.
      */
+    /**
+     * La ligne prolonge-t-elle le champ en cours ? Les précisions courent sur plusieurs lignes ; les autres champs
+     * (discipline, pondération, unités, heures) tiennent en une valeur : une fois qu'ils l'ont, la ligne qui suit n'est
+     * pas la leur (dans une vraie copie, c'est le pied de page : « Nombre d'unités : 2 », puis « 48 Techniques… »).
+     */
+    function suiteDActivite(x) {
+        return !!x.champActivite && (x.champActivite === 'precisions' || !x.m.activites[x.champActivite]);
+    }
+
     function lireActivites(x, l) {
         if (x.etat !== 'activites') return false;
         var paire = /^([^:]{3,40}?)\s*:\s*(.*)$/.exec(l);
@@ -205,7 +225,7 @@
             x.champActivite = champ;
             x.m.activites[champ] = paire[2].trim();
         }
-        else if (x.champActivite) x.m.activites[x.champActivite] = recoudre(x.m.activites[x.champActivite], l);
+        else if (suiteDActivite(x)) x.m.activites[x.champActivite] = recoudre(x.m.activites[x.champActivite], l);
         else x.m.ecartees.push(l);
         return true;
     }
@@ -245,9 +265,9 @@
             return true;
         }
         var seul = NUMERO_SEUL.exec(l);
-        if (seul && !x.numeros[seul[1]]) { x.numeroEnAttente = seul[1]; return true; }
+        if (seul && numeroPlausible(x, seul[1])) { x.numeroEnAttente = seul[1]; return true; }
         var num = NUMERO_ELEMENT.exec(l);
-        if (!num || x.numeros[num[1]] || !MAJUSCULE.test(num[2])) return false;
+        if (!num || !numeroPlausible(x, num[1]) || !MAJUSCULE.test(num[2])) return false;
         nouvelElement(x, num[1], num[2].trim());
         return true;
     }
@@ -260,12 +280,38 @@
         return true;
     }
 
+    /**
+     * Une ligne de l'énoncé. Quand « Énoncé » et « Contexte » étaient côte à côte, l'énoncé se ferme aussi sans ligne
+     * vide (une vraie copie n'en laisse pas) : il est fini par un point, et la ligne qui suit commence par une majuscule.
+     */
+    function lireEnonce(x, l) {
+        if (x.etat !== 'enonce') return false;
+        if (x.puisContexte && FINIE.test(x.m.enonce) && MAJUSCULE.test(l)) {
+            changerEtat(x, 'contexte');
+            x.puisContexte = false;
+            return false;
+        }
+        // La rangée du tableau sur une seule ligne : « Gérer sa carrière. En tenant compte des besoins… » — la première
+        // phrase est l'énoncé, ce qui la suit ouvre le contexte.
+        var deux = x.puisContexte && !x.m.enonce ? /^(.+?[.!?])\s+([A-ZÀ-ÖØ-Þ].*)$/.exec(l) : null;
+        if (deux) {
+            x.m.enonce = deux[1];
+            changerEtat(x, 'contexte');
+            x.puisContexte = false;
+            nouvelItem(x, x.m.contexte, deux[2]);
+            return true;
+        }
+        x.m.enonce = recoudre(x.m.enonce, l);
+        return true;
+    }
+
     /** Une ligne sans repère : la suite de ce qui précède, ou une ligne à part. */
     function lireSuite(x, l, ouvreBloc) {
-        if (x.etat === 'enonce') { x.m.enonce = recoudre(x.m.enonce, l); return; }
+        if (lireEnonce(x, l)) return;
         if (lireContexteEnPhrases(x, l)) return;
-        // Après un vide, sous une phrase finie : ce n'est pas sa suite (un pied de page). Mise de côté, visible.
-        if (x.courant && ouvreBloc && FINIE.test(texteCourant(x))) x.courant = null;
+        // Sous une phrase finie, une ligne sans repère n'est pas sa suite (un pied de page, un titre courant) : mise de
+        // côté, visible. Avec ou sans ligne vide entre les deux : une vraie copie n'en laisse aucune (3e amendement).
+        if (x.courant && FINIE.test(texteCourant(x))) x.courant = null;
         if (x.courant) prolonger(x, l);
         else x.m.ecartees.push(l);
     }
@@ -278,6 +324,62 @@
         lireSuite(x, l, ouvreBloc);
     }
 
+    // --- Les repères au milieu d'une ligne (troisième amendement, 28 nov. 2026 : la vraie copie depuis Safari) ---
+    //
+    // Un PDF copié dans un navigateur rend le tableau du ministère RANGÉE PAR RANGÉE : ce que `pdftotext` donnait sur
+    // des lignes séparées arrive sur une seule (« 1. Reconnaître le propos du texte. • Formulation juste… »). Avant de
+    // lire, chaque ligne est donc découpée là où un repère SÛR la traverse. Trois repères, et eux seuls :
+    //   1. deux intitulés (ou plus) qui font à eux seuls toute la ligne (« Éléments de la compétence Critères de
+    //      performance », « Objectif Standard ») ;
+    //   2. « Code : » précédé d'un autre texte (« Langue d'enseignement et littérature Code : 4EF0 ») ;
+    //   3. une vraie puce (•, ●, ▪…) précédée d'un texte : ce qui la suit est une ligne à elle.
+    // ⛔ Un NOMBRE au milieu d'une ligne n'est JAMAIS un repère (« au moins 700 mots. », « 2. » dans une énumération) :
+    // un élément ne s'ouvre que par son numéro en DÉBUT de ligne. Un tiret ou un astérisque au milieu d'une ligne non
+    // plus (un mot composé, une plage « 2-2-3 »).
+
+    var PUCE_AU_MILIEU = /\s+(?=[•●▪■◦‣]\s*\S)/;
+    var CLES_DES_TITRES = Object.keys(TITRES).sort(function (a, b) { return b.length - a.length; });
+
+    /** Une ligne faite SEULEMENT d'intitulés : rend ces intitulés, un par ligne ; sinon null. */
+    function titresSeuls(l) {
+        var mots = l.split(' '), trouves = [], i = 0;
+        while (i < mots.length) {
+            var pris = 0;
+            for (var k = 0; k < CLES_DES_TITRES.length && !pris; k++) {
+                var n = CLES_DES_TITRES[k].split(' ').length;
+                if (cle(mots.slice(i, i + n).join(' ')) === CLES_DES_TITRES[k]) pris = n;
+            }
+            if (!pris) return null;
+            trouves.push(mots.slice(i, i + pris).join(' '));
+            i += pris;
+        }
+        return trouves.length > 1 ? trouves : null;
+    }
+
+    /** Une ligne, découpée à ses repères sûrs (les trois de la note ci-dessus) ; le plus souvent, elle-même. */
+    function decouperLigne(l) {
+        var titres = titresSeuls(l);
+        if (titres) return titres;
+        var code = /^(.*\S)\s+(Code\s*:.*)$/i.exec(l);
+        if (code && !PUCE.test(l)) return decouperLigne(code[1]).concat([code[2]]);
+        return l.split(PUCE_AU_MILIEU);
+    }
+
+    function decouper(lignes) {
+        var r = [];
+        lignes.forEach(function (l) { if (l) decouperLigne(l).forEach(function (m) { r.push(m); }); else r.push(l); });
+        return r;
+    }
+
+    /**
+     * Le collage est long et la lecture n'en a presque rien tiré : aucun élément, ou un énoncé qui a tout avalé. L'écran
+     * ne doit pas présenter ce résultat comme une lecture ordinaire.
+     */
+    D.lectureMaigre = function (m, texte) {
+        var lignes = String(texte == null ? '' : texte).split(/\r\n?|\n|\f/).filter(function (l) { return l.trim(); }).length;
+        return lignes >= 8 && (!(m.elements || []).length || String(m.enonce || '').length > 240);
+    };
+
     /**
      * Lit le texte d'un devis collé.
      * @param {string} texte
@@ -285,7 +387,7 @@
      *            ecartees: string[], reconnu: boolean}}
      */
     D.lire = function (texte) {
-        var lignes = String(texte == null ? '' : texte).replace(/\r\n?/g, '\n').replace(/\f/g, '\n\n').split('\n').map(propre);
+        var lignes = decouper(String(texte == null ? '' : texte).replace(/\r\n?/g, '\n').replace(/\f/g, '\n\n').split('\n').map(propre));
         var x = lectureNeuve(reperesRepetes(lignes));
         lignes.forEach(function (l) { lireLigne(x, l); });
         x.m.reconnu = !!(x.m.numero || x.m.enonce || x.m.elements.length);

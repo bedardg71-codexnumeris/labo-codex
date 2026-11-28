@@ -342,3 +342,33 @@ test('amendement 2 · l’import par cases : un devis neuf entre ; un code déj�
     expect(r.map((d) => [d.id, d.code])).toEqual([[mienne[0].id, '4EF0'], [mienne[1].id, '000Z'], [r[2].id, '01FB']]);
     expect(await lesCours(page)).toBe(coursAvant);
 });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// TROISIÈME AMENDEMENT (28 nov. 2026, 12 h 20) : la vraie copie
+// ---------------------------------------------------------------------------------------------------------------------
+
+test('amendement 3 · le 4EF0 copié depuis Safari par Grégoire se lit : le numéro, l’énoncé, six éléments, dix-sept critères ; une lecture maigre est dite, pas présentée comme ordinaire', async ({ page }) => {
+    page.on('dialog', (d) => d.accept());
+    await ouvrir(page);
+    await page.locator('[data-action="materielDevis.ouvrir"]').click();
+    await page.locator('#devis-zone-collage').fill(devis('4EF0-safari'));
+    await page.locator('[data-action="materielDevis.lire"]').click();
+    await expect(page.locator('#devis-numero')).toHaveValue('4EF0');
+    await expect(page.locator('#devis-enonce')).toHaveValue('Analyser des textes littéraires.');
+    await expect(page.locator('.devis-element')).toHaveCount(6);
+    await expect(page.locator('.devis-element .devis-ligne')).toHaveCount(17);
+    await expect(page.locator('#devis-element-1 .devis-champ-element')).toHaveValue('Repérer et classer des thèmes et des procédés stylistiques.');
+    await expect(page.locator('#devis-element-0 .devis-ligne textarea').first()).toHaveValue('Formulation juste des éléments importants du propos du texte.');
+    await expect(page.locator('.devis-compte')).toContainText('6 éléments, 17 critères de performance');
+    await expect(page.locator('#devis-activite-unites')).toHaveValue('2 ⅓');
+    await expect(page.locator('.devis-cote summary')).toHaveText('Lignes mises de côté (1)');
+    await expect(page.locator('#devis-maigre')).toHaveCount(0);
+
+    // Un long collage dont presque rien ne sort : la feuille s'ouvre, mais l'écran le dit.
+    await page.locator('[data-action="materielDevis.collerAutre"]').click();
+    await page.locator('#devis-zone-collage').fill(['Énoncé de la compétence'].concat(Array.from({ length: 10 }, (_, i) => 'une ligne sans aucun repère, numéro ' + i)).join('\n'));
+    await page.locator('[data-action="materielDevis.lire"]').click();
+    await expect(page.locator('.devis-feuille')).toBeVisible();
+    await expect(page.locator('#devis-maigre')).toContainText('L’application n’a presque rien reconnu dans ce collage');
+    expect(await reserve(page)).toBeNull();
+});

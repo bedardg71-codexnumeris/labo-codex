@@ -1,10 +1,82 @@
 # Rapport – numériser un devis ministériel dans « Apporter mon matériel »
 
-> Dernier relais : 28 novembre 2026, 10 h 20 (Toronto), session du nuage. Il remplace les relais de 8 h 45 et de 9 h 15.
-> Branche : `claude/devis-ministeriel-8vylul`. Base : `main` à `574bb60`, la 1.260.0. PR #67, en brouillon.
-> **Décision de Grégoire (10 h 03) : le devis ne part pas en ligne seul.** Il partira avec le lot « Cadre » (la création d'un cours puise dans les devis rangés). Cette branche reste sur sa branche, sans bump ni changelog. Le lot « Cadre » n'est PAS commencé : sa consigne viendra à part.
-> Fait : le lot du relais de 8 h 02, sa refonte selon le correctif de 8 h 08, puis le second amendement de 10 h 03 (section ci-dessous).
-> Reste : la relecture des mots 40 à 50 ; le verdict WebKit (aucun WebKit dans le conteneur) ; l'essai avec un vrai geste de copie (Aperçu, Safari, iPad).
+> Dernier relais : 28 novembre 2026, 12 h 50 (Toronto), session du nuage. Il remplace les relais précédents.
+> Branche : `claude/devis-ministeriel-8vylul`. Base : `main` à `574bb60`, la 1.260.0. PR #67, en brouillon, qui porte aussi le lot « créer un cours à partir d'un devis rangé » (rapport voisin).
+> Sans bump ni changelog : les deux lots partent en ligne ensemble, au feu vert de Grégoire.
+> Fait : le lot de 8 h 02, sa refonte (8 h 08), le second amendement (10 h 03), puis le troisième (12 h 20) : la lecture d'une VRAIE copie.
+> Reste : la relecture du texte 71 ; le verdict WebKit ; une copie depuis Aperçu et depuis l'iPad, que seul Grégoire peut fournir.
+
+## Troisième amendement : la vraie copie (28 nov., 12 h 20)
+
+### La cause
+
+Grégoire a copié son 4EF0 depuis le PDF ouvert dans Safari. La lecture a rendu zéro élément. Mes cinq jeux d'essai venaient de `pdftotext`, qui rend le tableau du ministère colonne par colonne, un repère par ligne. Un navigateur le rend **rangée par rangée** : les repères arrivent au milieu des lignes. Ma lecture ne les cherchait qu'en début de ligne. C'est la limite que le relais de 8 h 02 annonçait, et que j'avais laissée en « supposition » sans la mesurer.
+
+### La règle retenue
+
+Avant de lire, chaque ligne est découpée là où un repère **sûr** la traverse. Trois repères, et eux seuls :
+
+1. **Des intitulés qui font à eux seuls toute la ligne** : « Éléments de la compétence Critères de performance », « Objectif Standard », « Énoncé de la compétence Contexte de réalisation ».
+2. **« Code : » précédé d'un autre texte** : « Langue d'enseignement et littérature Code : 4EF0 ».
+3. **Une vraie puce (•, ●, ▪, ■, ◦, ‣) précédée d'un texte** : ce qui la suit devient une ligne à elle.
+
+Un **nombre** au milieu d'une ligne n'est jamais un repère : un élément ne s'ouvre que par son numéro en début de ligne. « au moins 700 mots. », « 1. regarder, 2. Trier » dans une énumération, « 2-2-3 » ne coupent rien (essai dédié). Un tiret ou un astérisque au milieu d'une ligne non plus.
+
+Les copies de Chromium ont montré quatre autres formes, réglées dans la même passe :
+
+4. **L'énoncé et le début du contexte sur une seule ligne** (« Gérer sa carrière. En tenant compte des besoins… ») : la première phrase est l'énoncé, la suite ouvre le contexte. Seulement quand les deux intitulés étaient côte à côte.
+5. **Le pied de page collé sans ligne vide.** Une vraie copie ne laisse aucune ligne vide. La règle « après un vide, sous une phrase finie » devient : sous une phrase finie par un point, une ligne sans repère n'est pas sa suite ; elle va de côté, visible. C'est une règle de structure, pas une reconnaissance du pied de page.
+6. **Un pied de page qui commence par un nombre et une majuscule** (« 78 Techniques professionnelles… ») ressemblait à un élément. Un numéro n'ouvre un élément que s'il suit de près le dernier lu (au plus trois de plus).
+7. **Une valeur des activités d'apprentissage suivie du pied de page** (« Nombre d'unités : 2 », puis « 48 Techniques… ») : la discipline, la pondération, les unités et les heures tiennent en une valeur ; seules les précisions courent sur plusieurs lignes.
+
+### Ses limites
+
+- **Un élément dont le numéro n'est pas en début de ligne** n'est pas reconnu. Je n'ai vu aucune copie qui le fasse.
+- **Un critère en deux phrases, la seconde commençant une ligne** : la seconde va de côté (règle 5). Elle se replace par son menu « Déplacer ».
+- **Un énoncé en deux phrases** sur la même ligne que le contexte : la seconde phrase part dans le contexte (règle 4).
+- **Un pied de page dont le nombre suit de près le dernier élément** (« 5 Techniques… » après l'élément 4) ouvrirait un faux élément (règle 6). Les pages des devis sont numérotées bien plus haut.
+- **Une puce qui n'est pas un des six caractères** (un tiret, un « o » de Word) n'est pas coupée au milieu d'une ligne.
+- **Un critère non fini par un point, suivi d'un pied de page** : le pied s'y colle encore.
+- **Un tableau copié colonne par colonne** (ce que rend `pdftotext`) reste lu comme avant : les cinq jeux d'origine n'ont pas bougé d'un attendu.
+
+### Les copies produites
+
+| Jeu | D'où il vient | Rangé dans `tests/fixtures/devis/` |
+|---|---|---|
+| 4EF0, copié par Grégoire | Safari, 28 nov. | `4EF0-safari.txt` |
+| 4EF0, 01FB, 0013, 01FL, 000Z | le lecteur PDF de Chromium 158 : un clic dans la page, Tout sélectionner, Copier, puis le presse-papiers collé dans une zone de texte | `4EF0-chromium.txt`, `01FB-chromium.txt`, `0013-chromium.txt`, `01FL-chromium.txt`, `000Z-chromium.txt` |
+
+Ce sont de vrais passages par le presse-papiers, dans un Chromium à fenêtre lancé sous un écran virtuel. **Ce que je n'ai pas pu produire** : WebKit (aucun dans le conteneur), Firefox (non installé), Safari, Aperçu et l'iPad.
+
+### Ce que la lecture rend maintenant
+
+| Copie | Lu | Mis de côté |
+|---|---|---|
+| 4EF0, Safari | `4EF0`, l'énoncé, 6 éléments, 17 critères (1, 2, 1, 3, 8, 2), les quatre champs des activités (« Précision : » au singulier compris) | une ligne : « Langue d'enseignement et littérature », l'en-tête |
+| 4EF0, Chromium | la même lecture | le numéro de page et les deux lignes d'en-tête |
+| 01FB, Chromium | l'énoncé, le contexte en 2 phrases, 2 éléments, 8 critères | l'en-tête, le pied de page |
+| 0013, Chromium | le contexte en 3 puces, 3 éléments, 3 critères, **45 heures et 2 unités** | l'en-tête, le pied de page |
+| 01FL, Chromium | le contexte en 4 phrases, 6 éléments, 17 critères sur deux pages | l'en-tête, les deux pieds de page |
+| 000Z, Chromium | le contexte en 4 puces, 4 éléments, 19 critères (3, 3, 7, 6), **dans l'ordre** | les en-têtes, les numéros de page |
+
+Deux faits que ces copies apportent :
+- **000Z n'est pas mélangé dans la copie de Chromium.** Le sort mélangé venait de `pdftotext`. Depuis un navigateur, il se lit juste, sans un geste. Les deux gestes de correction restent vrais pour le jeu `pdftotext`.
+- **0013 donne ses heures et ses unités** dans la copie de Chromium (« Nombre d'heures-contact : 45 »), alors que `pdftotext` les rendait en vrac.
+
+L'essai d'honnêteté (chaque mot du collage est dans le modèle ou dans les lignes mises de côté) couvre maintenant les onze jeux.
+
+### Une lecture maigre est dite
+
+Quand le collage fait au moins huit lignes et que la lecture n'en tire aucun élément, ou un énoncé de plus de 240 caractères, la feuille s'ouvre avec une phrase en tête (texte 71) au lieu de se présenter comme une lecture ordinaire. La feuille reste modifiable. Les onze jeux ne déclenchent pas cette phrase.
+
+### La consigne de copie
+
+Le texte 10 ne nomme aucun logiciel : je ne l'ai pas touché. Mes gestes d'essai, eux, disaient « Dans Aperçu » : ils sont corrigés plus bas.
+
+### Mesures
+
+- Vitest : `devis-lecture.test.js`, 43 essais (13 de plus), dont les six vraies copies et les faux repères. Les attendus des cinq jeux d'origine sont inchangés.
+- Playwright (Chromium) : 8 essais pour ce lot, dont la copie de Safari collée à l'écran et la phrase d'une lecture maigre.
 
 ## Second amendement (28 nov., 10 h 03)
 
@@ -237,12 +309,12 @@ Les quatre questions de 9 h 15 sont répondues (second amendement). Il reste :
 
 Aucun de ces gestes n'écrit avant ton accord, et aucun ne touche un cours. Ils se font sur l'aperçu : rien de ceci n'est en ligne.
 
-1. **Copie ton propre devis depuis ton PDF et colle-le.** Dans Aperçu sur le Mac : ouvre le PDF, sélectionne tout le devis de la compétence, copie. Dans Labo Codex : Conception › Mon matériel › « Numériser un devis », colle, « Lire mon devis ». Dis ce que tu vois : le bon nombre d'éléments ? les critères sous le bon élément ? un pied de page collé à un critère ? la pondération et les unités dans leurs champs ?
-2. **Refais-le depuis Safari**, puis **depuis l'iPad**, avec le même PDF. L'ordre du texte copié peut changer d'un outil à l'autre : c'est ce que je n'ai pas pu mesurer.
+1. **Le même premier geste, refait.** Ouvre le PDF de ton 4EF0 dans Safari, sélectionne tout le devis, copie. Sur l'aperçu : Conception › Mon matériel › « Numériser un devis », colle, « Lire mon devis ». Tu dois lire « Lu : 6 éléments, 17 critères de performance », le numéro 4EF0, et une seule ligne mise de côté.
+2. **Refais-le depuis Aperçu, puis depuis l'iPad**, avec le même PDF, et avec le devis d'un autre de tes cours. Ce sont les copies que je ne peux pas produire. Si l'une sort mal, garde le texte collé tel quel et envoie-le : il devient un jeu d'essai, comme celui de ce matin.
 3. **Corrige une ligne mal rangée** par son menu « Déplacer », puis « Annuler le dernier geste ».
 4. **Range le devis**, reviens à l'accueil : il doit paraître sous « Tes devis rangés ». **Rouvre-le**, puis **recolle le même devis** : l'ancien et le nouveau doivent paraître côte à côte avant de remplacer.
 5. **Depuis un étiquetage.** Colle une grille (ou « Étiqueter l'exemple moi-même »), pose une étiquette, puis touche « Mes devis ministériels » dans l'en-tête. Rouvre un devis, puis « Revenir à mon étiquetage » : ta grille doit revenir avec ton étiquette.
 6. **La démonstration.** Note tes devis rangés. Entre dans la démonstration, va dans Conception › Mon matériel : la liste doit être vide. Range un devis, sors de la démonstration : tu dois retrouver tes devis d'avant, et pas celui de la démo.
 7. **Le passage à un collègue.** « Exporter mes devis » sous la liste. Puis Réglages › « Importer », choisis ce fichier : tes devis doivent paraître « identique ». Corrige l'énoncé d'un de tes devis, rouvre le même fichier : ce devis doit paraître avec l'avertissement et le volet « Comparer les deux devis », sa case non cochée.
 
-Si un collage sort mal, garde le texte collé tel quel et envoie-le : il devient un jeu d'essai.
+La suite (créer un cours qui puise dans ce devis) est dans le rapport voisin.

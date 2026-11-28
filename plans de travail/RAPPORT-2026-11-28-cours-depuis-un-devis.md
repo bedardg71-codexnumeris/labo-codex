@@ -131,15 +131,13 @@ Une chose vue dans ce jeu : le cours 01FB a reçu 45 heures sans que je les tape
 
 ## Ce qui remonte à Grégoire
 
-1. **Les mots 51 à 70** du fichier TEXTES.
-2. **Les éléments dans la fiche** : écrits nus, un par ligne. L'exemple du champ montre des puces (« • Reconnaître… »). Veux-tu des puces ?
-3. **Un cours qui devient un service** : doit-il oublier le devis dont il venait ?
+Tranché au troisième amendement (28 nov., 12 h 20) : les mots 51 à 70 partent tels quels ; les éléments s'écrivent nus, un par ligne ; un cours changé en service GARDE son `devisCode` (c'est ce que fait le code). La forme de l'écran des propositions n'est pas encore jugée par Grégoire : je n'y ai pas touché.
 
 ## Gestes d'essai pour Grégoire : les deux lots à la suite
 
 Sur l'aperçu : rien de ceci n'est en ligne. Rien ne s'écrit avant « Ranger ce devis », puis avant « Créer le cours ».
 
-1. **Numérise ton devis.** Dans Aperçu sur le Mac, ouvre le PDF du devis de ton cours, sélectionne tout le devis de la compétence, copie. Dans Labo Codex : Conception › Mon matériel › « Numériser un devis », colle, « Lire mon devis ». Corrige ce qui est mal rangé, puis « Ranger ce devis ».
+1. **Numérise ton devis.** Ouvre le PDF du devis de ton cours (dans Safari ou dans Aperçu), sélectionne tout le devis de la compétence, copie. Dans Labo Codex : Conception › Mon matériel › « Numériser un devis », colle, « Lire mon devis ». Corrige ce qui est mal rangé, puis « Ranger ce devis ».
 2. **Commence ton cours.** Cadre › « Cours et services » › « + Nouveau cours ». Tape le code et le nom de ton cours.
 3. **Choisis ton devis** dans la liste « Devis ministériel ». Regarde les champs du bas : ils doivent être vides.
 4. **Confirme le numéro**, puis touche **« Autre » sur la compétence** et écris ton propre énoncé dans le champ.

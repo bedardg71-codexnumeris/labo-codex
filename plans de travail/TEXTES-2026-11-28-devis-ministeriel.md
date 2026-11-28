@@ -104,3 +104,12 @@ Tous dans la table `T`, en tête de `js/cours-devis.js`. Ils paraissent dans Cad
 68. **Le bilan, sous les propositions** : « 3 propositions sont restées sans réponse : elles ne seront pas écrites dans le cours. » · « 1 proposition est restée sans réponse : elle ne sera pas écrite dans le cours. » · « Toutes les propositions ont reçu une réponse. »
 69. **Sur la fiche d'un cours créé à partir d'un devis** : « Ce cours a été créé à partir du devis 4EF0. » suivi du lien « Voir le devis 4EF0 dans « Apporter mon matériel » »
 70. **Quand ce devis n'est plus rangé sur l'appareil** : « Ce cours a été créé à partir du devis 4EF0, qui n’est pas rangé sur cet appareil. »
+
+## J. Troisième amendement (28 nov., 12 h 20) : un mot de travail neuf
+
+**État** : les textes 40 à 70 sont acceptés par Grégoire tels quels, « Exporter mes devis » compris. Le texte 71 est neuf, à relire.
+
+71. **En tête de la feuille, quand le collage est long et que presque rien n'en est sorti** (aucun élément, ou un énoncé qui a tout avalé) : « L’application n’a presque rien reconnu dans ce collage : les repères du devis n’y sont pas là où elle les cherche. La feuille reste ouverte : tu peux y ranger les lignes à la main, ou coller le devis de nouveau. »
+
+Le texte 10 (la consigne de copie) n'est pas touché : il ne nomme aucun logiciel (« Dans le PDF du ministère, sélectionne tout le devis… »).
+

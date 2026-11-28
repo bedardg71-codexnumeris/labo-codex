@@ -105,8 +105,98 @@ describe('L — lire par repères, sur les cinq devis', () => {
     });
 });
 
+describe('V — la VRAIE copie (troisième amendement, 28 nov. 2026)', () => {
+    // 4EF0-safari.txt : le presse-papiers de Grégoire, PDF du ministère ouvert dans Safari, 28 nov. 2026. Les cinq
+    // *-chromium.txt : le presse-papiers du lecteur PDF de Chromium 158 (clic, Tout sélectionner, Copier), produits
+    // le 28 nov. par la session. Un navigateur rend le tableau rangée par rangée : les repères sont AU MILIEU des lignes.
+    const attendus4EF0 = (m) => {
+        expect(m.numero).toBe('4EF0');
+        expect(m.enonce).toBe('Analyser des textes littéraires.');
+        expect(m.elements.map((e) => e.criteres.length)).toEqual([1, 2, 1, 3, 8, 2]);
+        expect(m.elements[1].texte).toBe('Repérer et classer des thèmes et des procédés stylistiques.');
+        expect(m.elements[0].criteres).toEqual(['Formulation juste des éléments importants du propos du texte.']);
+        expect(m.elements[4].criteres[7]).toBe('Rédaction d’un texte d’au moins 700 mots.');   // « 700 mots. » n'ouvre pas un élément
+        expect(m.elements[5]).toEqual({ texte: 'Réviser et corriger le texte.', criteres: ['Utilisation appropriée de stratégies de révision.', 'Correction appropriée du texte.'] });
+        expect(m.activites).toEqual({ discipline: 'Français, langue d’enseignement et littérature', ponderation: '2-2-3 ou 1-3-3', unites: '2 ⅓', heures: '',
+            precisions: 'Les textes littéraires analysés appartiennent à deux époques distinctes et à deux genres différents.' });
+    };
+
+    it('4EF0 copié depuis Safari : le numéro en fin de ligne, deux intitulés sur une ligne, un élément et son premier critère sur la même ligne', () => {
+        const m = D.lire(devis('4EF0-safari'));
+        attendus4EF0(m);
+        expect(m.ecartees, 'rien de la compétence n’est mis de côté').toEqual(['Langue d’enseignement et littérature']);
+        expect(D.lectureMaigre(m, devis('4EF0-safari'))).toBe(false);
+    });
+
+    it('4EF0 copié depuis Chromium : la même lecture ; le numéro de page et l’en-tête vont de côté', () => {
+        const m = D.lire(devis('4EF0-chromium'));
+        attendus4EF0(m);
+        expect(m.ecartees).toEqual(['46', 'Formation générale commune et propre', 'Langue d’enseignement et littérature']);
+    });
+
+    it('01FB et 01FL depuis Chromium : l’énoncé et le début du contexte sur UNE ligne ; le pied de page collé sans ligne vide va de côté, il n’ouvre pas d’élément', () => {
+        const b = D.lire(devis('01FB-chromium'));
+        expect([b.numero, b.enonce]).toEqual(['01FB', 'Traduire un matériau musical.']);
+        expect(b.contexte).toEqual(['À partir de textes musicaux propres aux langages populaire, jazz et classique.', 'À partir d\'extraits d\'œuvres ou d\'œuvres simples.']);
+        expect(b.elements.map((e) => e.criteres.length)).toEqual([2, 6]);
+        expect(b.elements[1].criteres[5]).toBe('Reproduction écrite de rythmes propres aux différents langages de la musique.');
+        expect(b.ecartees).toEqual(['Formation spécifique', 'Tronc commun Techniques professionnelles de musique et chanson 65']);
+
+        const l = D.lire(devis('01FL-chromium'));
+        expect([l.numero, l.enonce, l.contexte.length]).toEqual(['01FL', 'Gérer sa carrière.', 4]);
+        expect(l.elements.map((e) => e.criteres.length)).toEqual([3, 2, 3, 2, 3, 4]);
+        expect(l.elements).toHaveLength(6);   // « 78 Techniques professionnelles… » : un nombre et une majuscule, pas un élément
+        expect(l.elements[3].criteres[1]).toMatch(/théâtre musical\.$/);
+        expect(l.ecartees).toEqual(['Formation spécifique', 'Tronc commun Techniques professionnelles de musique et chanson 77', '78 Techniques professionnelles de musique et chanson Tronc commun']);
+    });
+
+    it('0013 depuis Chromium : « Éléments Critères de performance » ; les heures et les unités ont leur valeur, le pied de page ne s’y colle pas', () => {
+        const m = D.lire(devis('0013-chromium'));
+        expect([m.numero, m.contexte.length]).toEqual(['0013', 3]);
+        expect(m.elements.map((e) => e.criteres.length)).toEqual([1, 1, 1]);
+        expect(m.activites).toMatchObject({ heures: '45', unites: '2' });
+        expect(m.ecartees).toContain('48 Techniques professionnelles de musique et chanson');
+    });
+
+    it('000Z depuis Chromium : le navigateur rend le tableau DANS L’ORDRE — le contexte et les critères sont à leur place, sans un geste', () => {
+        const m = D.lire(devis('000Z-chromium'));
+        expect(m.contexte).toHaveLength(4);
+        expect(m.elements.map((e) => e.criteres.length)).toEqual([3, 3, 7, 6]);
+        expect(m.activites).toMatchObject({ heures: '45', unites: '2' });
+        expect(m.activites.precisions).toMatch(/à l’exception des codes 601, 602, 603 et 604\.$/);
+        expect(m.ecartees).toEqual(['Formation générale complémentaire', '45', 'Langue moderne', 'Formation générale complémentaire', '46']);
+    });
+
+    it('les faux repères au milieu d’une ligne : un nombre, « 2. » dans une énumération, un tiret, « code » sans deux-points n’ouvrent rien', () => {
+        const m = D.lire([
+            'Code : 00XX', 'Énoncé de la compétence', 'Compter.', 'Éléments de la compétence Critères de performance',
+            '1. Compter des objets. • Dénombrement en trois temps : 1. regarder, 2. Trier, 3. Nommer les objets.',
+            '• Rédaction d’un texte d’au moins 700 mots. 2. Relire.',
+            '• Pondération de type 2-2-3 - ou autre - selon le code du cours.',
+            '2. Classer des objets. • Classement juste.'
+        ].join('\n'));
+        expect(m.elements.map((e) => e.texte)).toEqual(['Compter des objets.', 'Classer des objets.']);
+        expect(m.elements[0].criteres).toEqual([
+            'Dénombrement en trois temps : 1. regarder, 2. Trier, 3. Nommer les objets.',
+            'Rédaction d’un texte d’au moins 700 mots. 2. Relire.',
+            'Pondération de type 2-2-3 - ou autre - selon le code du cours.'
+        ]);
+        expect(m.numero).toBe('00XX');
+        expect(m.ecartees).toEqual([]);
+    });
+
+    it('un long collage dont presque rien ne sort est dit « maigre » ; une lecture ordinaire, un collage court, non', () => {
+        const long = ['Énoncé de la compétence'].concat(Array.from({ length: 10 }, (_, i) => 'une ligne sans aucun repère numéro ' + i + ' qui parle d’autre chose')).join('\n');
+        const m = D.lire(long);
+        expect(m.reconnu).toBe(true);
+        expect(D.lectureMaigre(m, long)).toBe(true);
+        expect(D.lectureMaigre(D.lire('Code : 4EF0\nÉnoncé de la compétence\nAnalyser.'), 'Code : 4EF0\nÉnoncé de la compétence\nAnalyser.')).toBe(false);
+        for (const code of ['4EF0', '01FB', '0013', '01FL', '000Z']) expect(D.lectureMaigre(D.lire(devis(code)), devis(code)), code).toBe(false);
+    });
+});
+
 describe('H — honnêteté : rien d’inventé, rien de perdu', () => {
-    it.each(['4EF0', '01FB', '0013', '01FL', '000Z'])('%s : chaque mot du collage est dans le modèle, hors les intitulés reconnus', (code) => {
+    it.each(['4EF0', '01FB', '0013', '01FL', '000Z', '4EF0-safari', '4EF0-chromium', '01FB-chromium', '0013-chromium', '01FL-chromium', '000Z-chromium'])('%s : chaque mot du collage est dans le modèle, hors les intitulés reconnus', (code) => {
         const m = D.lire(devis(code));
         const intitules = ['Code', ':', 'Objectif', 'Standard', 'Énoncé', 'de', 'la', 'compétence', 'Contexte', 'réalisation', 'Éléments', 'Critères', 'performance', 'Activités', 'd’apprentissage',
             'Discipline', 'Pondération', 'Unités', 'Précision', 'Précisions', 'Périodes', 'd’enseignement', 'Nombre', 'd’heures-contact', 'd’unités'];

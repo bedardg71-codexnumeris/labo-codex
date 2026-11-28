@@ -36,6 +36,7 @@
         erreurRien: 'L’application n’a rien reconnu d’un devis dans ce que tu as collé : ni « Code : », ni « Énoncé de la compétence », ni élément numéroté. Vérifie que tu as copié le devis en entier, ou compose-le à la main.',
         composerMain: 'Composer le devis à la main',
         titreLecture: 'Voici ce que l’application a lu',
+        lectureMaigre: 'L’application n’a presque rien reconnu dans ce collage : les repères du devis n’y sont pas là où elle les cherche. La feuille reste ouverte : tu peux y ranger les lignes à la main, ou coller le devis de nouveau.',
         titreRouvert: 'Ton devis rangé',
         consigneLecture: 'Compare avec ton devis. Retouche un texte en écrivant dedans. Pour une ligne mal rangée, choisis où elle va dans son menu « Déplacer ». Rien n’est enregistré tant que tu n’as pas rangé le devis.',
         ceQuiEstLu: 'Lu :',
@@ -239,6 +240,7 @@
               m.ecartees.map(function (t, i) { return ligneHtml({ zone: 'ecartees', i: i }, t, m.ecartees.length, 'Ligne mise de côté ' + (i + 1)); }).join('') + '</ul></details>'
             : '';
         return tete(etat.idOuvert ? T.titreRouvert : T.titreLecture, 'devis-titre') +
+            (etat.maigre ? '<p id="devis-maigre" class="alerte alerte-attention" role="status">' + e(T.lectureMaigre) + '</p>' : '') +
             '<p class="devis-intro">' + e(T.consigneLecture) + '</p>' +
             '<p class="devis-compte">' + e(T.ceQuiEstLu) + ' ' +
             e(pluriel(n.elements, 'élément', 'éléments') + ', ' + pluriel(n.criteres, 'critère de performance', 'critères de performance')) + '</p>' +
@@ -415,9 +417,10 @@
         });
     }
 
-    function ouvrirLecture(modele, idOuvert) {
+    function ouvrirLecture(modele, idOuvert, maigre) {
         etat.modele = L().copie(modele);
         etat.idOuvert = idOuvert || '';
+        etat.maigre = !!maigre;   // un long collage dont presque rien n'est sorti : l'écran le dit, il ne le présente pas comme une lecture ordinaire
         etat.historique = [];
         etat.annonce = '';
         etat.erreur = '';
@@ -483,7 +486,7 @@
             if (!texte.trim()) { dire(T.erreurVide); if (zone) zone.focus(); return; }
             var m = L().lire(texte);
             if (!m.reconnu) { dire(T.erreurRien); return; }
-            ouvrirLecture(m, '');
+            ouvrirLecture(m, '', L().lectureMaigre(m, texte));
         },
         /** Le devis composé à la main : la même feuille, vide. */
         composer: function () { ouvrirLecture(L().modeleVide(), ''); },
