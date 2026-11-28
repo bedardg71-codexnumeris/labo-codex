@@ -127,11 +127,13 @@ async function afficherListePratiquesMateriel() {
 const FAMILLES_TAXONOMIQUES = {
     // 27 nov. 2026 (trois familles, décision de Grégoire) : « Sommative » → « Cumulative », « Par sélection de productions »
     // → « Hybride ». Les clés (ids internes) ne changent pas.
-    'sommative': { nom: 'Cumulative', anglais: 'Traditional Grading', resume: 'Cumul pondéré des évaluations' },
+    // 28 nov. 2026 (familles par réglages) : ces deux entrées se lisent par la famille DÉDUITE (`familleDeLaPratique`), pas
+    // par le type. Résumés de Grégoire (7 h 18).
+    'sommative': { nom: 'Cumulative', anglais: 'Traditional Grading', resume: 'Cumul pondéré de toutes les évaluations, sans reprise' },
     // 21 nov. 2026 (choix de Grégoire, 7 h 44 ; les sources ne tranchent pas) : l'application n'affirme plus que cette
     // pratique est une PAN, ni qu'elle n'en est pas une. Le nom accepté le 20 nov., sans préfixe ni parenthèse anglaise ;
     // le résumé reprend les mots acceptés de la carte de la voie rapide (D5), à la place de « Maîtrise de standards/objectifs ».
-    'standards': { nom: 'Hybride', resume: 'Des niveaux (ex. I-D-M-E) ; la note retient certaines productions' },
+    'standards': { nom: 'Hybride', resume: 'Un cumul où une note peut être révisée' },
     'specifications': { nom: 'PAN-Spécifications', anglais: 'Specifications Grading', resume: 'Évaluation dichotomique par forfaits' },
     'denotation': { nom: 'PAN-Dénotation', resume: 'Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage' },
     // Lot 1 de la pratique « Par standards » (21 nov. 2026). Mots PROPOSÉS.
@@ -153,10 +155,8 @@ function obtenirDescriptionCourtePratique(pratique) {
         return desc.length > 100 ? desc.substring(0, 97) + '...' : desc;
     }
 
-    // Normalisation à la lecture (A-2 4c) : la table est indexée en canonique,
-    // mais pratique.type peut encore être legacy tant que le select n'est pas migré.
-    const typeCanon = (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(pratique.type) : pratique.type);
-    const f = FAMILLES_TAXONOMIQUES[typeCanon];
+    // 28 nov. 2026 : la famille DÉDUITE des réglages (`familleDeLaPratique`, lecteur unique au registre).
+    const f = familleDeLaPratique(pratique);
     return f ? `${f.nom}${f.anglais ? ` (${f.anglais})` : ''} - ${f.resume}` : (pratique.type || '');
 }
 
@@ -166,50 +166,25 @@ function obtenirDescriptionCourtePratique(pratique) {
  */
 function genererBadgeTypePratique(pratique) {
     if (!pratique) return '';
-
-    // 🆕 FIX (20 jan 2026) : Chercher le type dans plusieurs sources possibles
-    let type = null;
-
-    // Source 1 : pratique.pratiques[0] (format attendu)
-    if (pratique.pratiques && Array.isArray(pratique.pratiques) && pratique.pratiques[0]) {
-        type = pratique.pratiques[0];
+    // 28 nov. 2026 (familles par réglages) : le sigle, la classe et le survol viennent de la famille DÉDUITE des réglages
+    // (`familleDeduiteDeLaPratique`, registre, lecteur unique) ; plus aucune lecture du type ici. Un type inconnu : rien.
+    // Une fiche dont `pratiques[0]` dit « PAN » (forme ancienne) garde son badge « PAN » (point 4 du 21 nov. 2026).
+    if (Array.isArray(pratique.pratiques) && pratique.pratiques[0] === 'PAN') {
+        return '<span class="badge-type-pratique" title="Pratique alternative de notation.">PAN</span>';
     }
-    // Source 2 : pratique.type (format alternatif)
-    else if (pratique.type) {
-        // Session B : code des 4 familles routé vers le registre (source unique).
-        // pratique.type peut être legacy ; le registre normalise. Inconnu → repli
-        // 3 lettres majuscules (comportement historique préservé).
-        const rep = (typeof obtenirRepresentationPratiqueStricte === 'function')
-            ? obtenirRepresentationPratiqueStricte(pratique.type) : null;
-        type = rep ? rep.code : pratique.type.toUpperCase().substring(0, 3);
-    }
+    const famille = (typeof familleDeduiteDeLaPratique === 'function') ? familleDeduiteDeLaPratique(pratique) : null;
+    if (!famille) return '';
 
-    if (!type) return '';
-
-    const typesValides = ['SOM', 'STD', 'SPE', 'DEN', 'CIB', 'PAN'];
-    if (!typesValides.includes(type)) return '';
-
-    // #343-T3 — infobulle au survol du tag de famille (les explications existaient
-    // déjà dans le wizard ; on les rend découvrables ici aussi). Textes STATIQUES
-    // (pas de donnée utilisateur) repris des cartes « voie rapide » du wizard, donc
-    // pas d'échappement requis. Apostrophes seules → sûres dans un attribut "double".
-    // 21 nov. 2026 (« le sigle suit le nom ») : les bulles sont rangées par CODE interne (celui de `pratiques[0]`) ; le
-    // badge affiche le SIGLE (`sigleDuCode`). Code STD = « Hybride » (27 nov.), sigle HYB (avant : SEL, mots acceptés du
-    // renommage, A1 et D5) ; code CIB = « Par standards », sigle STD (F3, version de Grégoire). 21 nov., 7 h 44 (choix de
-    // Grégoire) : aucune bulle ne dit « PAN » de SEL (G1), et la bulle PAN ne liste plus de sigles (G2).
-    const TOOLTIPS_FAMILLE = {
-        SOM: 'Cumulative — note finale par cumul pondéré des évaluations.',
-        STD: 'Hybride : des niveaux (ex. I-D-M-E) ; la note retient certaines productions.',
+    // #343-T3 — infobulle au survol du tag de famille. Textes STATIQUES (pas de donnée utilisateur), donc pas
+    // d'échappement requis. Apostrophes seules → sûres dans un attribut "double". Les bulles des PAN sont rangées par
+    // CODE interne ; celles des deux familles qui cumulent disent le MOTIF et vivent au registre (textes 8 et 9).
+    // 21 nov., 7 h 44 (choix de Grégoire) : la bulle PAN ne liste plus de sigles (G2).
+    const TOOLTIPS_PAN = {
         SPE: 'PAN – Spécifications — travaux acceptables ou non ; note selon les forfaits réussis.',
         DEN: 'PAN – Dénotation — note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage explicites ; abandonne la fonction de tri.',
-        CIB: 'Par standards : un niveau par cible d\'apprentissage du cours ; la note vient du meilleur niveau démontré pour chaque cible.',
-        PAN: 'Pratique alternative de notation.'
+        CIB: 'Par standards : un niveau par cible d\'apprentissage du cours ; la note vient du meilleur niveau démontré pour chaque cible.'
     };
-    const infobulle = TOOLTIPS_FAMILLE[type] || '';
-
-    // Utilise la classe CSS .badge-type-pratique avec modificateur (le code interne) ; le texte est le SIGLE affiché.
-    const sigle = (typeof sigleDuCode === 'function') ? sigleDuCode(type) : type;
-    return `<span class="badge-type-pratique badge-type-${type.toLowerCase()}" title="${infobulle}">${sigle}</span>`;
+    return genererBadgeFamilleDeduiteHTML(famille, TOOLTIPS_PAN[famille.code] || '');
 }
 
 /**
@@ -241,15 +216,9 @@ function pratiquesDuType(typeCanon) {
  */
 function familleDeLaPratique(pratique) {
     if (!pratique) return null;
-    const PAR_CODE = { SOM: 'sommative', STD: 'standards', SPE: 'specifications', DEN: 'denotation', CIB: 'cibles' };
-    const source = (Array.isArray(pratique.pratiques) && pratique.pratiques[0]) || pratique.type ||
-        (pratique.configuration && pratique.configuration.type) || '';
-    let code = PAR_CODE[source] ? source : null;
-    if (!code && typeof obtenirRepresentationPratiqueStricte === 'function') {
-        const rep = obtenirRepresentationPratiqueStricte(source);
-        code = rep ? rep.code : null;
-    }
-    return code ? FAMILLES_TAXONOMIQUES[PAR_CODE[code]] || null : (FAMILLES_TAXONOMIQUES[source] || null);
+    // 28 nov. 2026 : la famille DÉDUITE des réglages (registre, lecteur unique). `cle` est la clé de la table de mots.
+    const famille = (typeof familleDeduiteDeLaPratique === 'function') ? familleDeduiteDeLaPratique(pratique) : null;
+    return famille ? (FAMILLES_TAXONOMIQUES[famille.cle] || null) : null;
 }
 
 /** #1156 — la ligne en clair : la famille, puis l'auteur quand ce n'est pas l'utilisateur actif. */
@@ -1484,10 +1453,10 @@ function remplirFormulairePratique(pratique) {
     }
 
     // Système de jetons — jetons par défaut (29 oct. 2026) : la case et les valeurs disent CE QUE LE MOTEUR RÉSOUT pour
-    // cette pratique (`configJetonsResolueDeLaPratique`, evaluation-jetons.js), une seule source. Avant, seule la forme
-    // plate était lue : une pratique sans réglage, dont le moteur offre les jetons, s'affichait DÉCOCHÉE — et le premier
-    // enregistrement d'un champ voisin les éteignait. Même écart, plus discret, pour « reprise ciblée » et « l'originale »
-    // absentes du bloc plat : le moteur les lit « non », l'écran disait « oui ».
+    // cette pratique (`configJetonsResolueDeLaPratique`, evaluation-jetons.js), une seule source.
+    // ↻ 28 nov. 2026 (décision de Grégoire, 8 h 42) : SANS DÉCLARATION, PAS DE JETONS. Une pratique sans réglage s'affiche
+    // DÉCOCHÉE, parce que le moteur ne lui prête plus rien ; et l'enregistrement d'un champ voisin n'écrit aucun bloc de
+    // jetons tant qu'on n'a pas touché aux jetons (`instantaneJetonsMat`, `blocJetonsAEcrireMat`).
     const jetons = window.configJetonsResolueDeLaPratique(pratique);
     setCheckbox('mat-jetons-actif', jetons.actif);
     toggleSystemeJetonsMat(); // Afficher/masquer le contenu
@@ -1511,6 +1480,9 @@ function remplirFormulairePratique(pratique) {
     if (noteAilleurs) noteAilleurs.classList.toggle('u-hide', !jetonsAilleurs);
     CHAMPS_JETONS_MAT.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = jetonsAilleurs; });
     document.querySelectorAll('input[name="mat-reprise-originale"]').forEach(r => { r.disabled = jetonsAilleurs; });
+    // Ce que la fiche montre des jetons à l'ouverture : le témoin de « l'enseignant·e n'y a pas touché » (28 nov. 2026).
+    instantaneJetonsMat = JSON.stringify(lireBlocJetonsMat());
+    rafraichirPhraseJetonsHybrideMat();   // 28 nov. 2026, 10 h 10 : la phrase suit les champs dès l'ouverture
 
     // 🆕 Beta 95.4 : Afficher le panneau métadonnées CC
     const panneauMeta = document.getElementById('panneauMetadonneesPratique');
@@ -1543,6 +1515,38 @@ function getValeurChamp(id) {
 function getCheckbox(id) {
     const el = document.getElementById(id);
     return el ? el.checked : false;
+}
+
+/** Ce que les champs des jetons de la fiche montraient à son ouverture (JSON), ou null avant toute ouverture. */
+let instantaneJetonsMat = null;
+
+/** Le bloc plat de jetons, tel que les champs de la fiche le disent en ce moment. Lit le DOM, n'écrit rien. */
+function lireBlocJetonsMat() {
+    const repriseOriginale = document.querySelector('input[name="mat-reprise-originale"]:checked');
+    return {
+        actif: getCheckbox('mat-jetons-actif'),
+        nombre: parseInt(getValeurChamp('mat-jetons-nombre')) || 2,  // 🆕 Beta 95.7 : défaut 2
+        delaiDuree: parseInt(getValeurChamp('mat-delai-duree')) || 2,  // 🆕 Beta 95.7 : défaut 2 jours
+        delaiSurReprise: getCheckbox('mat-delai-sur-reprise'),  // #853 : réglage de la pratique
+        repriseOriginale: repriseOriginale ? repriseOriginale.value : 'archiver',
+        cibleeActif: getCheckbox('mat-jeton-ciblee-actif'),
+        cibleePlafond: getValeurChamp('mat-ciblee-plafond') || ''  // 🆕 Beta 95.7 : pas de défaut
+    };
+}
+
+/**
+ * SANS DÉCLARATION, PAS DE JETONS (décision de Grégoire, 28 nov. 2026, 8 h 42) — le bloc de jetons que l'enregistrement
+ * de la fiche doit écrire, ou `undefined` pour n'en écrire AUCUN. Une pratique qui porte déjà un bloc le voit récrit, comme
+ * avant. Une pratique sans bloc n'en reçoit un que si les champs des jetons ont bougé depuis l'ouverture de la fiche : sans
+ * geste sur les jetons, rien ne s'écrit, son badge et ce que l'élève reçoit ne changent pas. Pure.
+ * @param {object|undefined} blocPorte - le bloc `jetons` que la pratique porte déjà
+ * @param {object} blocDuFormulaire - `lireBlocJetonsMat()`
+ * @param {?string} instantane - le JSON du bloc lu à l'ouverture de la fiche
+ * @returns {object|undefined}
+ */
+function blocJetonsAEcrireMat(blocPorte, blocDuFormulaire, instantane) {
+    if (blocPorte) return blocDuFormulaire;
+    return (instantane !== null && JSON.stringify(blocDuFormulaire) !== instantane) ? blocDuFormulaire : undefined;
 }
 
 /**
@@ -1758,8 +1762,10 @@ function changerTypePratiqueMat() {
     const badge = document.getElementById('mat-badge-pratique');
     if (badge) {
         const typeCanon = (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(type) : type);
-        const pratiques = pratiquesDuType(typeCanon);
-        badge.innerHTML = genererBadgeTypePratique({ pratiques });
+        // 28 nov. 2026 : la famille se déduit des réglages ; le type choisi se pose sur la pratique enregistrée (ses
+        // jetons, sa sélection), et l'enregistrement qui suit redit le badge (`rafraichirBadgeFamilleMat`).
+        badge.innerHTML = genererBadgeTypePratique(Object.assign({}, _pratiqueEnregistreeMat() || {},
+            { pratiques: pratiquesDuType(typeCanon), type: typeCanon }));
     }
 
     // Mettre à jour la description (ligne 2)
@@ -1912,8 +1918,62 @@ async function sauvegarderConfigPratiqueMat() {
 
     await modifierEtAnnoncer(cle('pratiquesConfigurables'), appliquerFormulaireDansCollection, [], { geste: 'Modifier la pratique' });
     rendreChainePratique();   // #1149, lot 3b : l'échelle choisie, une conversion vers DEN
+    rafraichirBadgeFamilleMat();   // 28 nov. 2026 : un réglage changé (sélection, jetons de reprise) peut changer la famille
     reposerDoubleSeuilApresEcritureMat();   // lots 3 et 4 : une pratique par standards seulement
     return true;
+}
+
+/** La pratique ouverte dans la fiche, telle qu'elle est enregistrée, ou null. */
+function _pratiqueEnregistreeMat() {
+    if (!pratiqueEnEditionMateriel) return null;
+    return (db.getSync(cle('pratiquesConfigurables'), null) || []).find(p => p && p.id === pratiqueEnEditionMateriel) || null;
+}
+
+/** Familles par réglages (28 nov. 2026) — le badge de la fiche redit la famille déduite de la pratique enregistrée. */
+function rafraichirBadgeFamilleMat() {
+    const badge = document.getElementById('mat-badge-pratique');
+    const pratique = _pratiqueEnregistreeMat();
+    // security-ok : `genererBadgeTypePratique` ne rend que des sigles et des phrases du registre.
+    if (badge && pratique) badge.innerHTML = genererBadgeTypePratique(pratique);
+    rafraichirPhraseJetonsHybrideMat();
+}
+
+/**
+ * Décision de Grégoire (28 nov. 2026, 10 h 10) — LES JETONS DE REPRISE RENDENT-ILS CETTE PRATIQUE HYBRIDE ? Vrai quand sa
+ * famille déduite (`familleDeduiteDeLaPratique`, registre : la seule règle) le dit (`hybrideParReprises`), seules ou à côté
+ * d'un bloc retenu (la phrase reste vraie). Faux pour des jetons de délai seuls, pour des jetons éteints, et pour une PAN,
+ * dont la famille ne change pas (aucun motif). Pure.
+ * @param {?object} famille - le retour de `familleDeduiteDeLaPratique`
+ */
+function jetonsRendentHybrideMat(famille) {
+    return !!(famille && famille.hybrideParReprises);
+}
+
+/**
+ * La pratique telle que la fiche la montre EN CE MOMENT, pour en déduire la famille : la pratique enregistrée, avec le type
+ * du menu et le bloc de jetons des champs. Jetons réglés ailleurs (assistant, import) : les champs sont inertes, la pratique
+ * enregistrée dit tout. Lecture seule.
+ */
+function pratiqueSelonLaFicheMat() {
+    const enregistree = _pratiqueEnregistreeMat();
+    if (!enregistree) return null;
+    if (jetonsReglesAilleurs(enregistree)) return enregistree;
+    const type = getValeurChamp('mat-pratique-type') || enregistree.type;
+    const typeCanon = (typeof normaliserIdPratique === 'function') ? normaliserIdPratique(type) : type;
+    return Object.assign({}, enregistree, { type: typeCanon, pratiques: pratiquesDuType(typeCanon), jetons: lireBlocJetonsMat() });
+}
+
+/**
+ * La phrase sous la case des jetons (« Avec des jetons de reprise, ta pratique est hybride : une note peut être révisée. »,
+ * texte de Grégoire, posé dans index.html) : montrée ou cachée selon l'état des champs, en direct. Le nom de la pratique ne
+ * change jamais : l'application ne renomme rien.
+ */
+function rafraichirPhraseJetonsHybrideMat() {
+    const phrase = document.getElementById('mat-jetons-famille-hybride');
+    if (!phrase) return;
+    const pratique = pratiqueSelonLaFicheMat();
+    const famille = (pratique && typeof familleDeduiteDeLaPratique === 'function') ? familleDeduiteDeLaPratique(pratique) : null;
+    phrase.classList.toggle('u-hide', !jetonsRendentHybrideMat(famille));
 }
 
 /**
@@ -2026,18 +2086,13 @@ function appliquerFormulaireDansCollection(lues) {
     // Système de jetons
     // #853 (relecture de Cowork) : jetons réglés ailleurs (assistant, import) → le moteur ne lit pas le
     // bloc plat ; on n'en fabrique pas un qu'il ignorerait (cause profonde : #854).
-    if (!jetonsReglesAilleurs(configurations[index])) {
-    const repriseOriginale = document.querySelector('input[name="mat-reprise-originale"]:checked');
+    // 28 nov. 2026 (décision de Grégoire, 8 h 42) : une pratique SANS bloc de jetons n'en reçoit un que si l'enseignant·e
+    // a touché aux jetons depuis l'ouverture de la fiche (`blocJetonsAEcrireMat`). Enregistrer un champ voisin n'écrit rien.
+    const blocJetons = jetonsReglesAilleurs(configurations[index]) ? undefined
+        : blocJetonsAEcrireMat(configurations[index].jetons, lireBlocJetonsMat(), instantaneJetonsMat);
+    if (blocJetons) {
     const jetonsAvant = configurations[index].jetons || {};
-    configurations[index].jetons = {
-        actif: getCheckbox('mat-jetons-actif'),
-        nombre: parseInt(getValeurChamp('mat-jetons-nombre')) || 2,  // 🆕 Beta 95.7 : défaut 2
-        delaiDuree: parseInt(getValeurChamp('mat-delai-duree')) || 2,  // 🆕 Beta 95.7 : défaut 2 jours
-        delaiSurReprise: getCheckbox('mat-delai-sur-reprise'),  // #853 : réglage de la pratique
-        repriseOriginale: repriseOriginale ? repriseOriginale.value : 'archiver',
-        cibleeActif: getCheckbox('mat-jeton-ciblee-actif'),
-        cibleePlafond: getValeurChamp('mat-ciblee-plafond') || ''  // 🆕 Beta 95.7 : pas de défaut
-    };
+    configurations[index].jetons = blocJetons;
     // #900 (lot N6) : les cases « actif » du délai et de la reprise sont retirées (aucun lecteur) ; une
     // pratique qui porte leurs valeurs les garde — on cesse d'écrire, on n'efface pas.
     for (const cleMorte of ['delaiActif', 'repriseActif']) {
@@ -2935,6 +2990,7 @@ function toggleSystemeJetonsMat() {
  */
 function onJetonsActifChangeMat() {
     toggleSystemeJetonsMat();
+    rafraichirPhraseJetonsHybrideMat();   // sans attendre l'enregistrement : la phrase suit la case
     sauvegarderConfigPratiqueMat();
 }
 
@@ -3473,6 +3529,8 @@ window.supprimerTypeTravailMat = supprimerTypeTravailMat;
 // PAN-Spécifications : Forfaits
 window.afficherForfaitsMat = afficherForfaitsMat;
 window.modeSelectionDuMenu = modeSelectionDuMenu;   // neuvième parcours (8 nov., nuit) : pour le banc
+window.jetonsRendentHybrideMat = jetonsRendentHybrideMat;   // 28 nov. 2026, 10 h 10 : la condition de la phrase, pour le banc
+window.blocJetonsAEcrireMat = blocJetonsAEcrireMat;   // sans déclaration, pas de jetons (28 nov. 2026) : pour le banc
 window.ajouterForfaitMat = ajouterForfaitMat;
 window.modifierForfaitMat = modifierForfaitMat;
 window.modifierTravailForfaitMat = modifierTravailForfaitMat;

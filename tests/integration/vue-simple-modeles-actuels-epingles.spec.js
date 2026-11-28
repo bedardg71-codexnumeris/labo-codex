@@ -22,6 +22,12 @@ import { attendreApplication } from './harness/attendre-application.js';
 // classe de la grille qui dit leur nombre (`vs-etapes--deux`, `--trois`). Elles sont retirées avant la comparaison ; le
 // texte des deux cartes actuelles, lui, est comparé.
 //
+// ↻ 28 nov. 2026 (familles par réglages) — UN SEUL ÉLÉMENT de la référence a été repris, À LA MAIN (pas de WebKit dans le
+// conteneur de la session) : le badge du bandeau du tableau, pour le modèle « Hybride ». La pratique que la vue simple
+// installe est réglée sur « Toutes les productions », jetons refusés : sa famille DÉDUITE est la cumulative, son badge
+// dit CUM (avec son survol) à côté du nom « Hybride ». Mesuré sous Chromium : c'est la seule différence due au lot ; les
+// autres écarts de Chromium (largeurs en pixels, « Ctrl+Z » pour « ⌘Z ») tiennent à la plateforme. À rejouer sous WebKit.
+//
 // L'horloge est fixée (le trimestre créé en coulisse suit la date du jour) ; les identifiants générés sont neutralisés.
 // Break-test (21 nov. 2026) : journal en fin de fichier.
 
@@ -33,7 +39,7 @@ const LISTE = '9990001, Albatros, Ada\n9990002;Baobab;Boréal\n9990003\tCormoran
 const ACTUELS = ['STD-n-meilleurs', 'SPE-simple'];
 
 const MODELES = [
-    { modele: 'STD-n-meilleurs', nom: 'Hybride', bloc: '#vs-bloc-regle', type: null, touche: 'e' },
+    { modele: 'STD-n-meilleurs', nom: 'Cumulative par niveaux', bloc: '#vs-bloc-regle', type: null, touche: 'e' },
     { modele: 'SPE-simple', nom: 'Par spécifications', bloc: '#vs-bloc-paliers', type: 'Projet', touche: 'a' }
 ];
 
@@ -149,4 +155,13 @@ for (const m of MODELES) {
  * REPRISE VOULUE (27 nov. 2026, lot des trois familles, sans navigateur) : six fragments de la référence reportés à la
  * main, chacun un mot posé par le lot : le titre du modèle « Hybride » (deux écrans), « Modèle Hybride », le badge HYB
  * et le nom « Hybride » du tableau, la carte « … ou hybride. » (deux écrans). Rien d'autre. Verdict : celui du Mac.
+ *
+ * REPRISE VOULUE (28 nov. 2026, second amendement des familles par réglages, sans WebKit) : sept fragments reportés à la
+ * main, pour le nom du modèle, « Cumulative par niveaux » (décision de Grégoire, 8 h 40) : son titre (deux écrans),
+ * « Modèle Cumulative par niveaux », le nom au tableau, l'état de l'accueil, la carte « … ou cumulative par niveaux. »
+ * (deux écrans). Verdict : celui du Mac.
+ *
+ * REPRISE VOULUE (28 nov. 2026, quatrième amendement, sans WebKit) : deux fragments reportés à la main, la description de la
+ * carte « Cumulative par niveaux » à l'écran du choix (texte 1 de 10 h 15, proposé à Grégoire). Mesuré sous Chromium : ce
+ * sont les seuls écarts dus à l'amendement. Verdict : celui du Mac.
  */

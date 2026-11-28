@@ -5456,9 +5456,9 @@
                     <!-- Carte Note -->
                     <div id="note-pratiques" class="carte-info-toggle carte-info-note" style="display: none;">
                         <strong>Note :</strong> Une pratique de notation définit comment les notes sont calculées et interprétées.
-                        <strong>CUM</strong> (Cumulative) utilise une moyenne pondérée habituelle.
+                        <strong>CUM</strong> (Cumulative) : toutes les évaluations sommatives comptent, chacune à sa pondération, sans reprise.
                         <!-- 21 nov. 2026 (« le sigle suit le nom ») : STD désigne « Par standards ». 27 nov. 2026 (trois familles) : CUM pour « Cumulative », HYB pour « Hybride ». -->
-                        <strong>HYB</strong> (Hybride) : des niveaux (ex. I-D-M-E) ; la note retient certaines productions.
+                        <strong>HYB</strong> (Hybride) : un cumul où une note peut être révisée, en retenant certaines productions ou en offrant des reprises.
                         <strong>STD</strong> (Par standards) : un niveau par cible d'apprentissage du cours ; la note vient du meilleur niveau démontré pour chaque cible.
                         <strong>SPE</strong> (Spécifications) calcule la note selon le nombre de critères réussis.
                         <strong>DEN</strong> (Dénotation) utilise le comptage des réussites/échecs.
@@ -6062,6 +6062,10 @@
                                                 Activer le système de jetons
                                             </label>
                                         </div>
+
+                                        <!-- Familles par réglages (décision de Grégoire, 28 nov. 2026, 10 h 10) : paraît quand la pratique est hybride
+                                             À CAUSE de ses jetons de reprise, selon les champs de la fiche (`rafraichirPhraseJetonsHybrideMat`). -->
+                                        <p id="mat-jetons-famille-hybride" class="u-hide text-muted u-mb-15 u-texte-09">Avec des jetons de reprise, ta pratique est hybride : une note peut être révisée.</p>
 
                                         <!-- Contenu du système de jetons (masquable) -->
                                         <div id="mat-contenu-jetons" style="display: none;">
@@ -11964,7 +11968,7 @@
         <script src="js/impact-jetons.js?v=20261022b"></script> <!-- Beta 99.42 b0512-0738 : #246 tooltip via STYLE_GRAPHIQUE -->
 
     <!-- PRIORITÉ 7: Utilitaires -->
-    <script src="js/evaluation-jetons.js?v=20261111b"></script> <!-- Jetons par défaut (29 oct.) : un « non » explicite est respecté ; la résolution lue par le formulaire · #1152, lot 5 (29 oct.) : les deux phrases de la reprise (Cowork, § 1.4) · #612 T6.6 : detachement des fichiers exporte a la liste ; #563 ; #725/#617/#724/#720 jetons de reprise -->
+    <script src="js/evaluation-jetons.js?v=20261127b"></script> <!-- Jetons par défaut (29 oct.) : un « non » explicite est respecté ; la résolution lue par le formulaire · #1152, lot 5 (29 oct.) : les deux phrases de la reprise (Cowork, § 1.4) · #612 T6.6 : detachement des fichiers exporte a la liste ; #563 ; #725/#617/#724/#720 jetons de reprise -->
     <script src="js/evaluation-chargement.js?v=20261110a"></script> <!-- Un commentaire #936 sans ↔ (2 nov.) · La palette Évaluation compacte (1er nov.) · #1215, 1er nov. : Évaluer relit la grille · #1152, retouche du lot 5 (29 oct.) : « Modifie uniquement si nécessaire. » · #1152, lot 5 (29 oct.) : « étudiant·e » dans les écrans d’enseignant · #1134 (21 oct.) : le critère algorithmique fait ce que son écran dit · Beta 99.48 : session A étape 3 refactor (17 fonctions Chargement+Auto-save) ; #564 déclencheur auto-save rétroaction -->
     <script src="js/evaluation-calcul.js?v=20261109c"></script> <!-- #1215, 1er nov. : Évaluer relit la grille · #1173 (27 oct.) : une copie verrouillée affiche la note remise, et la ligne du calcul actuel · La table de cas, lot 3a (26 oct.) : à égalité, le premier de la liste pour un critère neuf · #1134 (21 oct.) : le critère algorithmique fait ce que son écran dit · Beta 99.48 : session B 1er sous-module (6 fonctions Calcul + couleurs) -->
     <script src="js/comptes-erreurs-stock.js?v=20261027b"></script> <!-- #1142 (23 oct.) : ComptesErreurs.verifier() à la console — mesurer, et réparer sur accord, les comptes d'erreurs qu'une autre copie a écrits -->
