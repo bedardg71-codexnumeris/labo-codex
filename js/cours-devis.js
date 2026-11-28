@@ -38,6 +38,8 @@
         consigne: 'Rien n’est écrit dans le cours tant que tu n’as pas confirmé. « Autre » te laisse le champ pour reformuler ou écrire ta propre valeur.',
         champs: { numero: 'N° de la compétence', enonce: 'Compétence', ponderation: 'Pondération', heures: 'Heures d’enseignement' },
         confirmer: 'Confirmer',
+        toutConfirmer: 'Tout confirmer',
+        ponderationAChoisir: 'La pondération reste à choisir : le devis en propose plusieurs, et l’application ne choisit pas à ta place.',
         autre: 'Autre',
         etats: { attente: 'À confirmer', confirme: 'Confirmé', autre: 'Autre : à écrire dans le champ' },
         repereTitre: 'Repères du devis',
@@ -116,6 +118,30 @@
             .map(function (t) { return String(t || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n');
     };
 
+    /**
+     * « Tout confirmer » (quatrième amendement, 28 nov. 2026, décision de Grégoire) : confirme chaque proposition encore
+     * « à confirmer » et garde chaque élément encore « à confirmer ». Ce qui a déjà reçu une réponse ne bouge pas (un
+     * « Autre », un élément reformulé, retiré ou ajouté). ⛔ Quand le devis propose PLUSIEURS pondérations, aucune
+     * n'est choisie : l'application ne tranche jamais entre deux valeurs du devis.
+     * @returns {{etat: Object, aPoser: Array<{nom: string, valeur: string}>}} l'état neuf, et les valeurs à poser dans les champs
+     */
+    C.confirmerLeReste = function (etat, p) {
+        var neuf = JSON.parse(JSON.stringify(etat)), aPoser = [];
+        var valeurs = { numero: p.numero, enonce: p.enonce, heures: p.heures, ponderation: p.ponderations.length === 1 ? p.ponderations[0] : '' };
+        Object.keys(neuf.reponses).forEach(function (nom) {
+            if (neuf.reponses[nom].etat !== 'attente' || !valeurs[nom]) return;
+            neuf.reponses[nom] = { etat: 'confirme', valeur: valeurs[nom] };
+            aPoser.push({ nom: nom, valeur: valeurs[nom] });
+        });
+        neuf.elements.forEach(function (el) { if (el.etat === 'attente') el.etat = 'garde'; });
+        return { etat: neuf, aPoser: aPoser };
+    };
+
+    /** La pondération est-elle restée sans choix alors que le devis en propose plusieurs ? (Le bilan le dit.) */
+    C.ponderationAChoisir = function (etat, p) {
+        return !!etat.reponses.ponderation && etat.reponses.ponderation.etat === 'attente' && p.ponderations.length > 1;
+    };
+
     /** Combien de propositions n'ont pas reçu de réponse (elles ne s'écriront pas). */
     C.sansReponse = function (etat) {
         return Object.keys(etat.reponses).filter(function (k) { return etat.reponses[k].etat === 'attente'; }).length +
@@ -155,11 +181,12 @@
         if (!etat.reponses[nom]) return '';
         var r = etat.reponses[nom];
         return '<div class="cours-devis-ligne" data-champ="' + nom + '"><span class="cours-devis-nom">' + e(T.champs[nom]) + '</span>' +
+            // « Autre » se range à côté de « Confirmer », sur la même ligne (4e amendement) : les deux gestes d'une
+            // proposition se lisent ensemble. Avec plusieurs valeurs (deux pondérations), il suit la dernière.
             '<div class="cours-devis-valeurs">' + valeurs.map(function (v, i) {
-                return '<div class="cours-devis-valeur"><span class="cours-devis-texte">' + e(v) + '</span>' + boutons(nom, v, i) + '</div>';
-            }).join('') +
-            '<div class="cours-devis-valeur"><button type="button" class="btn btn-secondaire btn-compact" data-action="coursDevis.autre" data-param="' + nom + '"' + (r.etat === 'autre' ? ' aria-pressed="true"' : '') + '>' + e(T.autre) + '</button></div>' +
-            '</div></div>';
+                var autre = i < valeurs.length - 1 ? '' : '<button type="button" class="btn btn-secondaire btn-compact" data-action="coursDevis.autre" data-param="' + nom + '"' + (r.etat === 'autre' ? ' aria-pressed="true"' : '') + '>' + e(T.autre) + '</button>';
+                return '<div class="cours-devis-valeur"><span class="cours-devis-texte">' + e(v) + '</span>' + boutons(nom, v, i) + autre + '</div>';
+            }).join('') + '</div></div>';
     }
 
     function elementHtml(x, i) {
@@ -193,13 +220,16 @@
                     '<div class="cours-devis-gestes"><span class="cours-devis-etat est-confirme">' + e(T.ajoute) + '</span>' +
                     '<button type="button" class="btn btn-secondaire btn-compact" data-action="coursDevis.retirerAjoute" data-param="' + i + '">' + e(T.retirer) + '</button></div></li>';
             }).join('') + '</ul>';
-        return '<div class="cours-devis-propositions"><h5 id="v2-devisTitre" tabindex="-1">' + e(T.titre) + '</h5>' +
+        var bilan = (n ? T.sansReponse(n) : T.toutRepondu) + (C.ponderationAChoisir(etat, p) ? ' ' + T.ponderationAChoisir : '');
+        return '<div class="cours-devis-propositions"><div class="cours-devis-tete"><h5 id="v2-devisTitre" tabindex="-1">' + e(T.titre) + '</h5>' +
+            // Le bouton ne paraît que s'il reste au moins une proposition « à confirmer ».
+            (n ? '<button type="button" id="v2-devisToutConfirmer" class="btn btn-principal btn-compact" data-action="coursDevis.toutConfirmer">' + e(T.toutConfirmer) + '</button>' : '') + '</div>' +
             '<p class="cours-devis-consigne">' + e(T.consigne) + '</p>' +
             propositionHtml('numero', [p.numero]) + propositionHtml('enonce', [p.enonce]) +
             propositionHtml('ponderation', p.ponderations) + propositionHtml('heures', [p.heures]) + reperesHtml(p) +
             '<div class="cours-devis-ligne"><span class="cours-devis-nom">' + e(T.elements) + '</span><div class="cours-devis-valeurs">' + elements +
             '<button type="button" class="btn btn-secondaire btn-compact" data-action="coursDevis.ajouterElement">' + e(T.ajouter) + '</button></div></div>' +
-            '<p id="v2-devisBilan" class="cours-devis-bilan' + (n ? ' est-incomplet' : '') + '" role="status" aria-live="polite">' + e(n ? T.sansReponse(n) : T.toutRepondu) + '</p></div>';
+            '<p id="v2-devisBilan" class="cours-devis-bilan' + (n ? ' est-incomplet' : '') + '" role="status" aria-live="polite">' + e(bilan) + '</p></div>';
     }
 
     /** Le lien d'une fiche existante vers le devis dont elle vient ; il dit quand ce devis n'est plus rangé ici. */
@@ -231,7 +261,7 @@
             etat.ajoutes.forEach(function (a, i) { var c = bloc.querySelector('[data-cours-devis-ajoute="' + i + '"]'); if (c) c.value = a.valeur; });
         }
         var cible = focus ? bloc.querySelector(focus) : null;
-        if (cible) cible.focus();
+        if (cible) { if (cible.id === 'v2-devisBilan') cible.setAttribute('tabindex', '-1'); cible.focus(); }
     }
 
     /** Pose une valeur dans un champ de la fiche et prévient ses écouteurs (la pondération propose les heures). */
@@ -321,6 +351,19 @@
             poser(nom, valeur);
             rendre('', '[data-champ="' + nom + '"] [aria-pressed="true"]');
         },
+        /**
+         * « Tout confirmer » : d'un geste, ce qui est encore « à confirmer » ; rien de ce qui a déjà reçu une réponse.
+         * Ne verrouille rien : chaque ligne garde « Autre », « Reformuler », « Retirer ».
+         */
+        toutConfirmer: function () {
+            var d = devisChoisi();
+            if (!etat || !d) return;
+            var r = C.confirmerLeReste(etat, C.propositions(d));
+            etat = r.etat;
+            r.aPoser.forEach(function (x) { poser(x.nom, x.valeur); });
+            poserElements();
+            rendre('', '#v2-devisBilan');
+        },
         /** « Autre » : n'écrit RIEN. Le champ garde ce qu'il porte (vide, ou la valeur confirmée à reformuler) et reçoit le curseur. */
         autre: function (nom) {
             if (!etat || !etat.reponses[nom]) return;
@@ -363,6 +406,7 @@
         textes: T
     };
 
+    // Les fonctions pures rejoignent l'objet public ; aucune ne porte le nom d'un geste (un essai le vérifie).
     Object.keys(C).forEach(function (k) { coursDevis[k] = C[k]; });
     window.coursDevis = coursDevis;
 })();

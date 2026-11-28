@@ -83,6 +83,52 @@ describe('C — rien n’est accepté d’office', () => {
     });
 });
 
+describe('T — « Tout confirmer » (quatrième amendement, 28 nov. 2026)', () => {
+    it('01FB : tout ce qui est « à confirmer » est confirmé ou gardé d’un geste ; l’état reçu n’est pas modifié', () => {
+        const p = C.propositions(range('01FB')), e = C.etatNeuf(p), gele = JSON.stringify(e);
+        const r = C.confirmerLeReste(e, p);
+        expect(JSON.stringify(e)).toBe(gele);
+        expect(r.aPoser).toEqual([{ nom: 'numero', valeur: '01FB' }, { nom: 'enonce', valeur: 'Traduire un matériau musical.' }]);
+        expect(r.etat.elements.map((x) => x.etat)).toEqual(['garde', 'garde']);
+        expect(C.sansReponse(r.etat)).toBe(0);
+        expect(C.aPuise(r.etat)).toBe(true);
+    });
+
+    it('4EF0, deux pondérations : AUCUNE n’est choisie, la pondération reste « à confirmer », et le bilan a de quoi le dire', () => {
+        const p = C.propositions(range('4EF0')), r = C.confirmerLeReste(C.etatNeuf(p), p);
+        expect(r.aPoser.map((x) => x.nom)).toEqual(['numero', 'enonce']);
+        expect(r.etat.reponses.ponderation).toEqual({ etat: 'attente' });
+        expect(C.sansReponse(r.etat)).toBe(1);
+        expect(C.ponderationAChoisir(r.etat, p)).toBe(true);
+        expect(r.etat.elements.every((x) => x.etat === 'garde')).toBe(true);
+    });
+
+    it('une seule pondération, des heures nettes : confirmées avec le reste (000Z : 45)', () => {
+        const p = C.propositions(Object.assign(range('000Z'), { activites: { ponderation: '3-1-3', heures: '45' } }));
+        const r = C.confirmerLeReste(C.etatNeuf(p), p);
+        expect(r.aPoser).toEqual(expect.arrayContaining([{ nom: 'ponderation', valeur: '3-1-3' }, { nom: 'heures', valeur: '45' }]));
+        expect(C.ponderationAChoisir(r.etat, p)).toBe(false);
+    });
+
+    it('il ne défait RIEN de ce qui a déjà reçu une réponse : un « Autre », un élément reformulé, retiré, ajouté, une confirmation', () => {
+        const p = C.propositions(range('4EF0')), e = C.etatNeuf(p);
+        e.reponses.numero = { etat: 'autre' };
+        e.reponses.ponderation = { etat: 'confirme', valeur: '1-3-3' };
+        e.elements[1].etat = 'reformule'; e.elements[1].valeur = 'Reformulé';
+        e.elements[2].etat = 'retire';
+        e.ajoutes.push({ valeur: 'Ajouté' });
+        const r = C.confirmerLeReste(e, p);
+        expect(r.aPoser).toEqual([{ nom: 'enonce', valeur: 'Analyser des textes littéraires.' }]);
+        expect(r.etat.reponses.numero).toEqual({ etat: 'autre' });
+        expect(r.etat.reponses.ponderation).toEqual({ etat: 'confirme', valeur: '1-3-3' });
+        expect(r.etat.elements.map((x) => x.etat)).toEqual(['garde', 'reformule', 'retire', 'garde', 'garde', 'garde']);
+        expect(r.etat.elements[1].valeur).toBe('Reformulé');
+        expect(r.etat.ajoutes).toEqual([{ valeur: 'Ajouté' }]);
+        expect(C.composerElements(r.etat).split('\n')).toEqual(['Reconnaître le propos du texte.', 'Reformulé', 'Élaborer un plan de rédaction.',
+            'Rédiger une analyse littéraire, un commentaire composé ou une explication de textes.', 'Réviser et corriger le texte.', 'Ajouté']);
+    });
+});
+
 describe('E — les éléments', () => {
     it('gardés et reformulés dans l’ordre du devis, puis les ajoutés ; un par ligne ; son lecteur les découpe comme avant', () => {
         const e = C.etatNeuf(C.propositions(range('4EF0')));
@@ -140,9 +186,19 @@ describe('D — le champ devisCode, et ce que le module s’interdit', () => {
         expect(module).not.toMatch(/console\.log/);
     });
 
+    it('aucune fonction pure n’écrase un geste de l’écran (le défaut du 28 nov. : « Tout confirmer » ne posait rien)', () => {
+        const gestes = ['preparerCreation', 'montrerFiche', 'suivreNature', 'confirmer', 'toutConfirmer', 'autre', 'element', 'ajouterElement', 'retirerAjoute', 'codeRetenu', 'voirDevis'];
+        const pures = ['propositions', 'etatNeuf', 'confirmerLeReste', 'ponderationAChoisir', 'composerElements', 'sansReponse', 'aPuise'];
+        for (const g of gestes) expect(tranche(lire('js/cours-devis.js'), 'var coursDevis = {', '\n    };'), g).toMatch(new RegExp('\\n        ' + g + ': function'));
+        for (const p of pures) { expect(gestes).not.toContain(p); expect(typeof C[p], p).toBe('function'); }
+        expect(C.toutConfirmer.length, 'le geste ne prend aucun argument ; la fonction pure en prend deux').toBe(0);
+    });
+
     it('« Autre » ne pose aucune valeur ; seul « Confirmer » appelle `poser`', () => {
         expect(tranche(module, 'autre: function (nom) {', '\n        },')).not.toMatch(/poser\(|\.value\s*=/);
         expect(module.match(/poser\(nom, valeur\);/g)).toHaveLength(1);
+        // « Tout confirmer » pose par la même fonction, valeur par valeur, et seulement ce que `C.confirmerLeReste` rend.
+        expect(tranche(module, 'toutConfirmer: function () {', '\n        },')).toMatch(/r\.aPoser\.forEach\(function \(x\) \{ poser\(x\.nom, x\.valeur\); \}\);/);
         expect(tranche(module, 'confirmer: function (nom, i) {', '\n        },')).toMatch(/poser\(nom, valeur\)/);
     });
 });

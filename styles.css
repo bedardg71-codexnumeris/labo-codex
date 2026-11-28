@@ -30505,6 +30505,8 @@ body.mode-clair {
 .cours-devis-aucun, .cours-devis-lien, .cours-devis-consigne { margin: 0; line-height: 1.5; color: var(--texte-secondaire); }
 .cours-devis-propositions { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand); padding: 16px; background: var(--surface-element); }
 .cours-devis-propositions h5 { margin: 0; font-size: 1rem; color: var(--texte-principal); }
+.cours-devis-tete { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.cours-devis-bilan:focus { outline: none; }
 .cours-devis-propositions h5:focus { outline: none; }
 .cours-devis-ligne { display: grid; grid-template-columns: minmax(140px, 190px) 1fr; gap: 12px; align-items: start; border-top: 1px solid var(--bordure-claire); padding-top: 10px; }
 .cours-devis-nom { font-weight: 600; font-size: 0.9rem; color: var(--texte-secondaire); padding-top: 10px; }

@@ -1,10 +1,36 @@
 # Rapport – créer un cours à partir d'un devis rangé
 
-> Dernier relais : 28 novembre 2026, 10 h 40 (Toronto), session du nuage.
-> Branche : `claude/devis-ministeriel-8vylul`, la même que le lot « numériser un devis » (rapport voisin : `RAPPORT-2026-11-28-devis-ministeriel.md`). Base : `main` à `574bb60`, la 1.260.0. PR #67, en brouillon, qui porte maintenant les deux lots.
+> Dernier relais : 28 novembre 2026, 13 h 05 (Toronto), session du nuage. Il remplace celui de 10 h 40.
+> Branche : `claude/devis-ministeriel-8vylul`, la même que le lot « numériser un devis » (rapport voisin : `RAPPORT-2026-11-28-devis-ministeriel.md`). Base : `main` à `574bb60`, la 1.260.0. PR #67, en brouillon, qui porte les deux lots.
 > Sans bump ni changelog : les deux lots partent en ligne ensemble, au feu vert de Grégoire.
-> Fait : les six gestes dans Cadre › « Cours et services », le champ `devisCode`, le lien de la fiche vers son devis, les bancs, les mots de travail (TEXTES, numéros 51 à 70).
-> Reste : la relecture des mots 51 à 70 ; le verdict WebKit (aucun WebKit dans le conteneur) ; trois questions plus bas.
+> Fait : les six gestes, le champ `devisCode`, le lien de la fiche vers son devis ; puis le quatrième amendement, « Tout confirmer ».
+> Grégoire a essayé l'écran sur l'aperçu (Safari, 12 h 37 à 12 h 48) et en accepte la forme. Les mots 51 à 72 sont acceptés.
+> Reste : la relecture du texte 73 ; le verdict WebKit du Mac ; une copie depuis Aperçu et depuis l'iPad, que Grégoire n'a pas encore essayées.
+
+## Quatrième amendement : Tout confirmer (28 nov., 12 h 50)
+
+Décision de Grégoire : reprendre le devis tel quel est le cas le plus fréquent, et il coûtait un toucher par ligne (neuf sur le 4EF1).
+
+**Ce que fait le bouton.** En tête du panneau « Ce que le devis propose », « Tout confirmer » :
+- confirme chaque proposition encore « À confirmer » ;
+- garde chaque élément encore « À confirmer » ;
+- ne touche à rien de ce qui a déjà reçu une réponse : une valeur en « Autre », une confirmation, un élément reformulé, retiré ou ajouté.
+
+**La pondération.** Quand le devis en propose plusieurs (4EF0 : « 2-2-3 ou 1-3-3 »), le bouton n'en choisit aucune. Elle reste « À confirmer », et le bilan le dit : « 1 proposition est restée sans réponse : elle ne sera pas écrite dans le cours. La pondération reste à choisir : le devis en propose plusieurs, et l’application ne choisit pas à ta place. » Quand le devis n'en propose qu'une, elle est confirmée avec le reste.
+
+**Il ne verrouille rien.** Après le geste, chaque ligne garde « Autre », « Reformuler », « Retirer ».
+
+**Quand il paraît.** Seulement s'il reste au moins une proposition « À confirmer ». Sur 4EF0, il reste donc visible tant que la pondération n'est pas choisie ; il s'en va ensuite.
+
+**Les règles tiennent**, vérifiées par les essais neufs : rien n'est écrit dans le cours avant « Créer le cours » ; « Autre » ne vide pas un champ ; une saisie dans « Éléments de compétence » n'est pas remplacée (01FB : le champ tapé à la main reste, les éléments sont « Gardé » dans le panneau).
+
+**La retouche de mise en page.** « Autre » est à côté de « Confirmer », sur la même ligne. Avec deux pondérations, il suit la seconde. L'essai mesure que les deux boutons sont à la même hauteur.
+
+**Un défaut trouvé en chemin, dans mon propre lot, et corrigé.** Au premier jet, le bouton ne posait rien : j'avais donné le même nom à la fonction pure et au geste de l'écran, et la première écrasait le second. Le banc Vitest était vert ; ce sont les deux essais au navigateur qui l'ont montré. La fonction pure s'appelle maintenant `confirmerLeReste`, et un essai vérifie qu'aucune fonction pure ne porte le nom d'un geste.
+
+**Mesures.** Vitest : `cours-devis.test.js`, 16 essais (5 de plus). Playwright (Chromium) : `cours-depuis-un-devis.spec.js`, 7 essais (2 de plus), dont « Tout confirmer » sur 4EF0 qui laisse la pondération à confirmer et ne défait ni un « Autre » ni un élément retiré.
+
+**Joué sur l'aperçu** : voir « Captures du quatrième amendement » plus bas.
 
 ## Ce qui est livré
 
@@ -132,6 +158,15 @@ Une chose vue dans ce jeu : le cours 01FB a reçu 45 heures sans que je les tape
 ## Ce qui remonte à Grégoire
 
 Tranché au troisième amendement (28 nov., 12 h 20) : les mots 51 à 70 partent tels quels ; les éléments s'écrivent nus, un par ligne ; un cours changé en service GARDE son `devisCode` (c'est ce que fait le code). La forme de l'écran des propositions n'est pas encore jugée par Grégoire : je n'y ai pas touché.
+
+## Geste d'essai du quatrième amendement
+
+Sur l'aperçu, avec tes devis déjà rangés.
+
+1. Cadre › « Cours et services » › « + Nouveau cours ». Tape un code et un nom, choisis ton **4EF1** dans la liste.
+2. Touche **« Tout confirmer »**. Les champs du bas doivent se remplir d'un coup, pondération comprise (ton 4EF1 n'en porte qu'une), et le bouton doit disparaître.
+3. Recommence avec ton **4EF0** : après « Tout confirmer », la pondération doit rester « À confirmer », le bilan doit le dire, et le bouton doit rester. Confirme celle de ton cours.
+4. Avant « Tout confirmer », touche « Autre » sur la compétence et retire un élément : le bouton ne doit défaire ni l'un ni l'autre.
 
 ## Gestes d'essai pour Grégoire : les deux lots à la suite
 

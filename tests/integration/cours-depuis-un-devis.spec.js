@@ -65,7 +65,7 @@ test('cours depuis un devis · 4EF0 : rien d’office ; confirmer, « Autre », 
     await page.locator('#v2-devisCours').selectOption('4EF0');
     await expect(page.locator('.cours-devis-propositions')).toBeVisible();
     expect(await champs(page)).toEqual(['', '', '', '', '', '']);
-    await expect(page.locator('#v2-devisBilan')).toHaveText('9 propositions sont restées sans réponse : elles ne seront pas écrites dans le cours.');
+    await expect(page.locator('#v2-devisBilan')).toContainText('9 propositions sont restées sans réponse : elles ne seront pas écrites dans le cours.');
     await expect(page.locator('[data-champ="heures"]')).toHaveCount(0);            // 4EF0 ne donne pas d'heures
     await expect(page.locator('.cours-devis-reperes')).toContainText('Français, langue d’enseignement et littérature');
     await expect(page.locator('#v2-devisBloc')).not.toContainText('Formulation juste');   // aucun critère de performance
@@ -240,4 +240,77 @@ test('cours depuis un devis · aucun devis rangé : une ligne discrète, le form
     await nouveauCours(page);
     await expect(page.locator('#v2-devisCours option')).toHaveText(['Aucun (tout remplir à la main)', '01FL – Gérer sa carrière.']);
     expect(await reserve(page)).toBe(reelle);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// QUATRIÈME AMENDEMENT (28 nov. 2026, 12 h 50, décision de Grégoire) : « Tout confirmer »
+// ---------------------------------------------------------------------------------------------------------------------
+
+test('amendement 4 · « Tout confirmer » sur 4EF0 : tout est confirmé d’un geste SAUF la pondération (le devis en propose deux) ; il ne défait ni un « Autre » ni un élément retiré ; rien n’est verrouillé', async ({ page }) => {
+    page.on('dialog', (d) => d.accept());
+    await ouvrir(page, ['4EF0', '01FB']);
+    const reserveAvant = await reserve(page);
+    await nouveauCours(page);
+    await page.locator('#v2-codeCours').fill('601-101-MQ');
+    await page.locator('#v2-nomCours').fill('Écriture fictive');
+    await page.locator('#v2-devisCours').selectOption('4EF0');
+
+    // Avant le geste : deux réponses déjà données, que « Tout confirmer » ne doit pas défaire.
+    await page.locator('[data-action="coursDevis.autre"][data-param="enonce"]').click();
+    await page.locator('#v2-competence').fill('Mon énoncé à moi');
+    await element(page, 2, 'retirer');
+    // « Autre » est sur la même ligne que « Confirmer ».
+    const memeLigne = await page.evaluate(() => {
+        const l = document.querySelector('[data-champ="numero"] .cours-devis-valeur');
+        const a = l.querySelector('[data-action="coursDevis.confirmer"]').getBoundingClientRect(), b = l.querySelector('[data-action="coursDevis.autre"]').getBoundingClientRect();
+        return Math.abs(a.top - b.top) < 4 && b.left > a.left;
+    });
+    expect(memeLigne, '« Autre » à côté de « Confirmer »').toBe(true);
+
+    await expect(page.locator('#v2-devisToutConfirmer')).toHaveText('Tout confirmer');
+    await page.locator('#v2-devisToutConfirmer').click();
+
+    // Le numéro est confirmé ; l'énoncé en « Autre » n'a pas bougé ; la pondération N'EST PAS choisie ; les heures ne sont pas proposées.
+    expect(await champs(page)).toEqual(['4EF0', 'Mon énoncé à moi', '', '', '',
+        'Reconnaître le propos du texte.\nRepérer et classer des thèmes et des procédés stylistiques.\nÉlaborer un plan de rédaction.\nRédiger une analyse littéraire, un commentaire composé ou une explication de textes.\nRéviser et corriger le texte.']);
+    await expect(page.locator('[data-champ="ponderation"] .cours-devis-etat')).toHaveText(['À confirmer', 'À confirmer']);
+    await expect(page.locator('[data-champ="enonce"] .cours-devis-etat')).toHaveText('Autre : à écrire dans le champ');
+    await expect(page.locator('.cours-devis-element').nth(2)).toHaveClass(/est-retire/);
+    await expect(page.locator('#v2-devisBilan')).toHaveText('1 proposition est restée sans réponse : elle ne sera pas écrite dans le cours. La pondération reste à choisir : le devis en propose plusieurs, et l’application ne choisit pas à ta place.');
+    await expect(page.locator('#v2-devisToutConfirmer')).toBeVisible();   // il reste une proposition à confirmer
+
+    // Rien n'est verrouillé : « Autre », « Reformuler », « Retirer » jouent comme avant.
+    await confirmer(page, 'ponderation', 0);
+    await expect(page.locator('#v2-devisToutConfirmer')).toHaveCount(0);   // plus rien à confirmer : le bouton s'en va
+    await expect(page.locator('#v2-devisBilan')).toHaveText('Toutes les propositions ont reçu une réponse.');
+    await element(page, 0, 'reformuler');
+    await page.locator('[data-cours-devis-element="0"]').fill('Reconnaître le propos, reformulé');
+    await element(page, 5, 'retirer');
+    await page.locator('[data-action="coursDevis.autre"][data-param="numero"]').click();
+    expect((await champs(page))[0]).toBe('4EF0');                          // « Autre » ne vide pas le champ
+    await choisirUneDiscipline(page);
+
+    // Rien n'est écrit avant « Créer le cours ».
+    expect(await leCours(page, '601-101-MQ')).toBeNull();
+    await page.locator('#v2-btnCreerCours').click();
+    await expect.poll(() => leCours(page, '601-101-MQ')).not.toBeNull();
+    const c = await leCours(page, '601-101-MQ');
+    expect(c).toMatchObject({ numeroCompetence: '4EF0', competence: 'Mon énoncé à moi', ponderation: '2-2-3', devisCode: '4EF0' });
+    expect(c.elementsCompetence.split('\n')).toEqual(['Reconnaître le propos, reformulé', 'Repérer et classer des thèmes et des procédés stylistiques.', 'Élaborer un plan de rédaction.',
+        'Rédiger une analyse littéraire, un commentaire composé ou une explication de textes.']);
+    expect(await reserve(page)).toBe(reserveAvant);
+});
+
+test('amendement 4 · « Tout confirmer » sur 01FB : d’un geste, plus rien à confirmer ; une saisie dans « Éléments de compétence » n’est pas remplacée', async ({ page }) => {
+    page.on('dialog', (d) => d.accept());
+    await ouvrir(page, ['01FB']);
+    await nouveauCours(page);
+    await page.locator('#v2-devisCours').selectOption('01FB');
+    await page.locator('#v2-elementsCompetence').fill('Mes éléments à moi');
+    await page.locator('#v2-devisToutConfirmer').click();
+    expect(await champs(page)).toEqual(['01FB', 'Traduire un matériau musical.', '', '', '', 'Mes éléments à moi']);
+    await expect(page.locator('#v2-devisToutConfirmer')).toHaveCount(0);
+    await expect(page.locator('#v2-devisBilan')).toHaveText('Toutes les propositions ont reçu une réponse.');
+    await expect(page.locator('.cours-devis-element .cours-devis-etat')).toHaveText(['Gardé', 'Gardé']);
+    expect(await page.evaluate(async () => ((await db.get('cours')) || []).length)).toBe(0);
 });

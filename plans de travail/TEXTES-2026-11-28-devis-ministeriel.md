@@ -107,9 +107,14 @@ Tous dans la table `T`, en tête de `js/cours-devis.js`. Ils paraissent dans Cad
 
 ## J. Troisième amendement (28 nov., 12 h 20) : un mot de travail neuf
 
-**État** : les textes 40 à 70 sont acceptés par Grégoire tels quels, « Exporter mes devis » compris. Le texte 71 est neuf, à relire.
+**État** : les textes 40 à 70 sont acceptés par Grégoire tels quels, « Exporter mes devis » compris. Le texte 71 est accepté tel quel (quatrième amendement).
 
 71. **En tête de la feuille, quand le collage est long et que presque rien n'en est sorti** (aucun élément, ou un énoncé qui a tout avalé) : « L’application n’a presque rien reconnu dans ce collage : les repères du devis n’y sont pas là où elle les cherche. La feuille reste ouverte : tu peux y ranger les lignes à la main, ou coller le devis de nouveau. »
 
 Le texte 10 (la consigne de copie) n'est pas touché : il ne nomme aucun logiciel (« Dans le PDF du ministère, sélectionne tout le devis… »).
+
+## K. Quatrième amendement (28 nov., 12 h 50) : « Tout confirmer »
+
+72. **Bouton en tête du panneau « Ce que le devis propose »** : « Tout confirmer » (accepté par Grégoire). Il ne paraît que s'il reste au moins une proposition « À confirmer ».
+73. **Mot de travail, à relire. La phrase qui s'ajoute au bilan quand le devis propose plusieurs pondérations et qu'aucune n'est choisie** : « La pondération reste à choisir : le devis en propose plusieurs, et l’application ne choisit pas à ta place. » Le bilan se lit alors : « 1 proposition est restée sans réponse : elle ne sera pas écrite dans le cours. La pondération reste à choisir : le devis en propose plusieurs, et l’application ne choisit pas à ta place. »
 
