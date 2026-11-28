@@ -1,6 +1,6 @@
 # Rapport – numériser un devis ministériel dans « Apporter mon matériel »
 
-> Dernier relais : 28 novembre 2026, 12 h 50 (Toronto), session du nuage. Il remplace les relais précédents.
+> Dernier relais : 28 novembre 2026, 12 h 35 (Toronto), session du nuage. Il remplace les relais précédents.
 > Branche : `claude/devis-ministeriel-8vylul`. Base : `main` à `574bb60`, la 1.260.0. PR #67, en brouillon, qui porte aussi le lot « créer un cours à partir d'un devis rangé » (rapport voisin).
 > Sans bump ni changelog : les deux lots partent en ligne ensemble, au feu vert de Grégoire.
 > Fait : le lot de 8 h 02, sa refonte (8 h 08), le second amendement (10 h 03), puis le troisième (12 h 20) : la lecture d'une VRAIE copie.
@@ -72,6 +72,10 @@ Quand le collage fait au moins huit lignes et que la lecture n'en tire aucun él
 ### La consigne de copie
 
 Le texte 10 ne nomme aucun logiciel : je ne l'ai pas touché. Mes gestes d'essai, eux, disaient « Dans Aperçu » : ils sont corrigés plus bas.
+
+### Jouée sur l'aperçu Netlify
+
+Aperçu : https://deploy-preview-67--codexnumeris-051225.netlify.app (commit `a7be0ca`), sous Chromium. Le texte de Grégoire collé, « Lire mon devis » : « Lu : 6 éléments, 17 critères de performance », numéro `4EF0`, énoncé « Analyser des textes littéraires. », critères par élément 1, 2, 1, 3, 8, 2, « Lignes mises de côté (1) », pas de phrase de lecture maigre. Capture : `captures-2026-11-28-devis-ministeriel/amendement-3-4EF0-copie-de-Safari-lue.jpg`.
 
 ### Mesures
 
