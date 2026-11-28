@@ -21,6 +21,26 @@
 
     var CHANGELOG = [
         {
+            // 1.261 (28 nov. 2026 : l'assemblage du 28 nov. — le devis ministériel, le cours créé depuis un devis rangé, les
+            // mémos du canevas, la palette « Nœuds » compacte, les familles par réglages, « Renommer » en bibliothèque) —
+            // titre et huit lignes du mandat de release (Cowork, sur décision de Grégoire, 13 h 16), mot pour mot ; seule
+            // la typographie du fichier est appliquée. ↻ Ligne 3 : la fin reformulée par Grégoire à la release (les mémos
+            // partent avec le codex et les archives ; « aucun export » était trop fort).
+            version: '1.261',
+            couleur: 'vert',
+            titre: 'Le devis ministériel, des mémos, et des familles déduites de tes réglages',
+            items: [
+                'Dans «&nbsp;Apporter mon matériel&nbsp;», tu peux coller un devis ministériel copié depuis le PDF du ministère. L’application en tire la compétence, ses éléments et leurs critères de performance&nbsp;; tu relis, tu corriges, puis tu le ranges. Tu peux en ranger plusieurs.',
+                'À la création d’un cours, dans «&nbsp;Cadre&nbsp;», tu peux choisir un devis rangé&nbsp;: l’application propose champ par champ ce qu’elle y lit, et tu confirmes, tu reformules ou tu retires. «&nbsp;Tout confirmer&nbsp;» accepte d’un geste ce qui reste.',
+                'Sur la carte d’alignement, des mémos&nbsp;: comme des post-it, tu en poses un depuis la palette, tu y écris, tu le places et tu l’agrandis. Ils ne comptent dans rien et ne sortent dans aucun fichier fait pour un collègue (la carte, le plan)&nbsp;; ils restent dans ton codex et tes archives&nbsp;; le bouton «&nbsp;Mémos&nbsp;» les cache tous.',
+                'Sur l’iPad, la palette «&nbsp;Nœuds&nbsp;» a une version compacte, en deux colonnes, et ne dépasse plus le bas de la carte.',
+                'La famille d’une pratique se déduit maintenant de ses réglages. Cumulative&nbsp;: toutes les évaluations sommatives comptent, sans reprise. Hybride&nbsp;: la note se cumule encore, mais une note peut être révisée, parce que tu retiens certaines productions ou que tu offres des jetons de reprise. Aucune note ne change&nbsp;; le badge d’une pratique peut passer de «&nbsp;CUM&nbsp;» à «&nbsp;HYB&nbsp;», ou l’inverse.',
+                'Une pratique qui n’a jamais réglé ses jetons n’en offre plus, et sa fiche montre la case décochée. Les jetons déjà accordés restent comptés. Si tu en offrais sans l’avoir réglé, coche la case dans la fiche de ta pratique.',
+                'Dans une démo déjà ouverte, les jetons ne sont plus offerts tant que tu n’as pas touché «&nbsp;Remettre la démo à neuf&nbsp;».',
+                'Dans la bibliothèque des pratiques, «&nbsp;Renommer&nbsp;» est au menu de chaque rangée. En vue simple, le modèle «&nbsp;Hybride&nbsp;» s’appelle «&nbsp;Cumulative par niveaux&nbsp;».'
+            ]
+        },
+        {
             // 1.260 (27 nov. 2026 : l'assemblage du 27 nov. — trois familles de pratiques, le seuil de défi, les séances par
             // groupe-cours, l'import et l'export, le Suivi) — titre et cinq lignes de Grégoire (consigne de la release, 27 nov.),
             // mot pour mot ; seule la typographie du fichier est appliquée.
