@@ -24,6 +24,7 @@ import path from 'node:path';
 import { chargerScript } from './_helpers/charger-script.js';
 import { RACINE, chargerAvecInterne } from './_helpers/bac-suivi.js';
 import { magasinBanc, monterAssistant, recapDuCas } from './_helpers/recap-familles.js';
+import { JETONS_DECLARES } from './_helpers/jetons-declares.js';
 
 const lire = (f) => readFileSync(path.join(RACINE, f), 'utf8');
 const echapperHtml = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -410,7 +411,7 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
     const source = (f) => lire(f).replace(/\\'/g, '\'');
 
     it('le fichier validé porte R1 à R14 (seize textes : R9 en a trois), plus A1, C1, V1 et V3 pour les bancs du renommage', () => {
-        expect(sections.map(s => s.repere)).toEqual(['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11', 'R12', 'R13', 'R14', 'C1', 'A1', 'V1', 'V3', 'V2', 'V5', 'V6', 'V7', 'F1']);
+        expect(sections.map(s => s.repere)).toEqual(['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11', 'R12', 'R13', 'R14', 'C1', 'A1', 'V1', 'V3', 'V2', 'V5', 'V6', 'V7', 'T1', 'F1']);   // ↻ release 1.261.0 : T1 (le tableau de notation de la vue étendue)
         expect(sections.filter(s => /^R/.test(s.repere)).flatMap(s => s.textes)).toHaveLength(16);
     });
     it('chaque texte se lit à sa source, mot pour mot', () => {
@@ -474,7 +475,10 @@ describe('F · les pratiques fournies avec l\'application et celles de la démo 
         ]);
         for (const m of Object.values(modeles)) expect(m.jetons, m.id).toEqual({ actif: false });
     });
-    it('la démo : aucune ne change de famille ; la pratique « Hybride (démo) » retient 6 meilleures, sans réglage de jetons', () => {
+    // ↻ 28 nov. 2026 (release 1.261.0) : le pack DÉCLARE les jetons de ses trois pratiques (valeurs de l'ancien défaut).
+    // Du matin du 28 nov. à la release, cet essai figeait qu'aucune n'avait de réglage ; le motif de « Hybride (démo) »
+    // passe de « retenu » à « retenu-et-reprise », et aucun badge ne change.
+    it('la démo : aucune ne change de famille ; ses trois pratiques déclarent leurs jetons, aux valeurs de l\'ancien défaut', () => {
         const win = {};
         new Function('window', lire('js/pack-demo-10.js'))(win);
         const pack = win.PACK_DEMARRAGE;
@@ -488,12 +492,16 @@ describe('F · les pratiques fournies avec l\'application et celles de la démo 
         })(pack);
         const ligne = (p) => [p.id, avant(p), apres(p), famille(p).motif, REG.configJetonsDeclareeDeLaPratique(p) === null];
         expect(pratiques.map(ligne)).toEqual([
-            ['demo-std-litt', 'HYB', 'HYB', 'retenu', true],
-            ['demo-spe-litt', 'SPE', 'SPE', null, true]
+            ['demo-std-litt', 'HYB', 'HYB', 'retenu-et-reprise', false],
+            ['demo-spe-litt', 'SPE', 'SPE', null, false]
         ]);
         const cibles = pack.groupeParStandards.pratique || (pack.groupeParStandards.pratiquesConfigurables || [])[0]
             || Object.values(pack.groupeParStandards).find(v => v && v.id === 'demo-cib-litt');
-        expect(ligne(cibles).slice(0, 4)).toEqual(['demo-cib-litt', 'STD', 'STD', null]);
+        expect(ligne(cibles)).toEqual(['demo-cib-litt', 'STD', 'STD', null, false]);
+        // Le bloc est à la racine de la pratique, là où le moteur le lit, et vaut l'ancien défaut mot pour mot.
+        for (const p of pratiques.concat([cibles])) expect(p.jetons, p.id).toEqual(JSON.parse(JSON.stringify(JETONS_DECLARES)));
+        // La version du pack ne monte pas (décision de Grégoire, 28 nov., 10 h 06) : une démo déjà installée n'est pas réécrite.
+        expect(pack._metadata.version).toBe('21.3');
         // Compte demandé le 28 nov. (8 h 00) : les pratiques fournies ou de la démo qui s'affichent CUM alors que le moteur
         // laisserait appliquer un jeton de reprise par défaut (sans réglage de jetons) : aucune.
         const modeles = Object.values(chargerScript('js/pratiques-bibliotheque.js').MODELES_PRATIQUES_PREDEFINIS);

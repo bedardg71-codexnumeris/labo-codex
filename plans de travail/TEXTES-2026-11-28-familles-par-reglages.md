@@ -17,6 +17,8 @@
 > sa conséquence mécanique (le nom du modèle dans la liste), PROPOSÉE.
 > **Ce fichier REMPLACE, pour les repères A1 et C1 seulement** (et V1, V3 depuis le second amendement), les citations de `TEXTES-2026-11-27-familles-cum-hyb.md`,
 > qui reste intact (mêmes noms de repères). Les repères R1 à R14 portent le numéro du texte dans le mandat.
+> **Mandat de release de la 1.261.0 (28 nov., 13 h 25)** : le texte voisin du tableau de notation de la vue étendue (repère T1,
+> dicté par le mandat), qui remplace celui du 27 nov.
 > **Relu par** `tests/unit/sentinelle-familles-par-reglages-2026-11-28.test.js` (les quatorze textes, chacun à sa source) et
 > `sentinelle-renommage-selection-productions.test.js` (A1). Chaque ligne `> …` d'une section est un texte posé tel quel.
 
@@ -111,6 +113,10 @@
 ## V7 · js/vue-simple.js · la description de la carte « Cumulative par niveaux » — texte 1
 
 > Chaque production reçoit un niveau. La note est le cumul de tous ces niveaux ; tu peux ensuite ne retenir que les meilleurs ou les plus récents.
+
+## T1 · js/tableau-notation.js · le tableau de notation de la vue étendue, autre famille (`autreFamille`) — texte du mandat de release 1.261.0
+
+> Le tableau de notation sert aux pratiques par niveaux (cumulatives ou hybrides) et par spécifications. Pour la pratique de ce groupe-cours, la Liste reste la vue de tes évaluations.
 
 ## F1 · index.html · la fiche d'une pratique, sous la case des jetons, quand ses jetons de reprise la rendent hybride
 

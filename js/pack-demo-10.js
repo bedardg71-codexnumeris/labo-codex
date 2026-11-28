@@ -7422,6 +7422,7 @@ const PACK_DEMARRAGE = {
       "nom": "Hybride (démo)",
       "auteur": "Demo Labo Codex",
       "calcul_note": { "methode": "conversion_niveaux" },
+      "jetons": { "actif": true, "delai": { "nombre": 2, "dureeJours": 2 }, "reprise": { "nombre": 2, "maxParProduction": 1, "archiverOriginale": true }, "repriseCiblee": { "actif": true, "nombre": 2, "plafondNote": null } },
       "echelle": {
         "type": "niveaux",
         "niveaux": [
@@ -7447,6 +7448,7 @@ const PACK_DEMARRAGE = {
       "nom": "PAN – Spécifications (démo)",
       "auteur": "Demo Labo Codex",
       "calcul_note": { "methode": "specifications" },
+      "jetons": { "actif": true, "delai": { "nombre": 2, "dureeJours": 2 }, "reprise": { "nombre": 2, "maxParProduction": 1, "archiverOriginale": true }, "repriseCiblee": { "actif": true, "nombre": 2, "plafondNote": null } },
       "configuration": {
         "type": "specifications",
         "typesTravaux": [
@@ -10155,6 +10157,7 @@ const PACK_DEMARRAGE = {
       "dansBibliotheque": true,
       "dateCreation": "2026-11-22T12:00:00.000Z",
       "calcul_note": { "methode": "niveaux_par_cible" },
+      "jetons": { "actif": true, "delai": { "nombre": 2, "dureeJours": 2 }, "reprise": { "nombre": 2, "maxParProduction": 1, "archiverOriginale": true }, "repriseCiblee": { "actif": true, "nombre": 2, "plafondNote": null } },
       "configuration": { "type": "cibles", "ensembleCiblesId": "ENSC_DEMO_STD", "echelleId": "ECH_DEMO_STD", "niveauSansDonnee": "0" }
     },
     // Cinq cibles, par leur étiquette seule (énoncé vide), dans l'ordre et aux poids de la consigne (les poids de

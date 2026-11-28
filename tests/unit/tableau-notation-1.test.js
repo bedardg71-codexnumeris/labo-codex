@@ -430,7 +430,7 @@ describe('F · les mots validés', () => {
         expect(finalisee).not.toContain('Note provisoire');
     });
     it('F2 les états sans tableau, la légende des spécifications, la sous-section et l\'avis du formulaire', () => {
-        expect(ecran.construireHTML({ etat: 'autre-famille' })).toContain('Le tableau de notation sert aux pratiques hybrides et par spécifications. Pour la pratique de ce groupe-cours, la Liste reste la vue de tes évaluations.');
+        expect(ecran.construireHTML({ etat: 'autre-famille' })).toContain('Le tableau de notation sert aux pratiques par niveaux (cumulatives ou hybrides) et par spécifications. Pour la pratique de ce groupe-cours, la Liste reste la vue de tes évaluations.');
         expect(ecran.construireHTML({ etat: 'aucune-pratique' })).toContain('Ce groupe-cours n’a pas de pratique de notation. Choisis-en une dans Conception › Pratiques : le tableau suivra ses réglages.');
         const source = lire('js/tableau-notation.js');
         expect(source).toContain("aideSpe: 'Touche une case pour changer le résultat. Au clavier : A ou N, Retour arrière pour vider, les flèches pour se déplacer.',");
