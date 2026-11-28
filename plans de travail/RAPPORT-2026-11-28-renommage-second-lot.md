@@ -5,9 +5,9 @@
 au nom courant, à la lecture seulement ; les mesures a, b et c ; les bancs mis à jour. Vitest complet vert (985 fichiers,
 12 702 tests, lancé depuis `tests/`).
 **Release 1.260.1 préparée** (§ 11) : commit `9016b756c`, build 1128-0848, trois lignes ajoutées à l'entrée 1.260 des
-Nouvelles ; Vitest complet vert, verdict WebKit du Mac **vert sur `9016b756c`**. **Rien n'est poussé sur `main`.**
-**Reste** : le feu vert de Grégoire, tapé dans la session ; puis l'avance rapide de `main`, le push, l'entrée de
-`RELAIS.md` et la mesure du déploiement.
+Nouvelles ; Vitest complet vert, verdict WebKit du Mac **vert sur `9016b756c`**.
+**Poussée et en ligne le 28 nov. à 11 h 50** (feu vert de Grégoire dans la session) : `main` à `f18e967ee`, Netlify
+`6b0b062cb233b94bb8bdab7e`. **Reste** : les six écrans du § 9 ; le verdict de GitHub pour ce push.
 **Aucun calcul de note ne change.** Aucune donnée n'est écrite chez personne.
 **Jetons `?v=`** : les 15 fichiers `js/` modifiés reçoivent dans `index.html` le jeton neuf que propose le garde anti-cache
 (`scripts/verifier-anticache-stage.mjs`, qui refuse le commit sans lui). Ni `version.json` ni le numéro ne bougent :
@@ -350,3 +350,11 @@ vertes, dont les deux de `planif-menu-vue`. Le push précédent (`45817720999`, 
 nouvellement rouges. Ce n'est donc pas né de ce lot, ni de la 1.260.0 seule. Le Mac, lui, est vert sur les mêmes essais.
 Rien n'est corrigé ici : la base Linux et ses deux entrées de `planif-menu-vue` restent en attente, et la question va à
 Grégoire et à Cowork. Elle sera redite dans l'entrée de `RELAIS.md`.
+
+**Le push (après le feu vert de Grégoire, « feu vert », 28 nov. vers 11 h 45).** Jeton reporté sur `f18e967ee` par
+`verdict-en-morceaux.mjs --reporter` (diff limité à ce rapport). `main` avancé en avance rapide de `574bb60b2` à
+`f18e967ee`, poussé depuis cet arbre ; le crochet a rejoué Vitest (vert) et lu un verdict vert à jour. Netlify :
+déploiement de production `6b0b062cb233b94bb8bdab7e`, `commit_ref` `f18e967ee`, publié à 16:50:07 UTC ; par son
+permalien, `version.json` dit 1.260.1 / `1128-0848` et six fichiers sont identiques au commit. `app.codexnumeris.org`
+n'a pas été lu (Cloudflare Access). L'entrée de `RELAIS.md` suit dans un commit de documentation, poussé sans verdict
+propre. Le run GitHub de ce push (`46167227901`) était en file à l'écriture.
