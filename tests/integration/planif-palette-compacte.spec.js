@@ -110,7 +110,11 @@ for (const [nom, viewport] of [['iPad couché', { width: 1180, height: 740 }], [
             });
         }
 
-        test('faire défiler la liste au doigt ne pose aucun nœud, et ni la palette ni le canevas ne bougent', async ({ page }) => {
+        test('faire défiler la liste au doigt ne pose aucun nœud, et ni la palette ni le canevas ne bougent', async ({ page, browserName }) => {
+            // ↻ 28 nov. 2026 (verdict WebKit du Mac, release 1.261.0) : le geste tactile réel passe par une session CDP, qui
+            // n'existe que sous Chromium (« CDP session is only available in Chromium », deux rouges au verdict). Sous WebKit,
+            // cet essai ne peut pas juger : il est sauté, et le geste est une porte de l'iPad (rapport de l'assemblage, § 8).
+            test.skip(browserName !== 'chromium', 'le toucher réel passe par CDP (Chromium seul) : jugé sur l’iPad');
             await ouvrirCarte(page);
             await defilerPage(page, 100000);
             const avant = await page.evaluate(() => {
