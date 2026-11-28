@@ -4,8 +4,10 @@
 **Fait** : les 35 textes ; la garde du modèle fourni (ancienne paire tenue pour intacte) ; l'affichage de la copie rangée
 au nom courant, à la lecture seulement ; les mesures a, b et c ; les bancs mis à jour. Vitest complet vert (985 fichiers,
 12 702 tests, lancé depuis `tests/`).
-**Reste** : le feu vert de Grégoire, puis la fusion vers `main`, le bump et le changelog (rien de cela n'est fait ici,
-par mandat). Le verdict WebKit du Mac est pris, **vert** sur `6cff76e6` (§ 10) ; niveau proposé : `patch`.
+**Release 1.260.1 préparée** (§ 11) : commit `9016b756c`, build 1128-0848, trois lignes ajoutées à l'entrée 1.260 des
+Nouvelles ; Vitest complet vert, verdict WebKit du Mac **vert sur `9016b756c`**. **Rien n'est poussé sur `main`.**
+**Reste** : le feu vert de Grégoire, tapé dans la session ; puis l'avance rapide de `main`, le push, l'entrée de
+`RELAIS.md` et la mesure du déploiement.
 **Aucun calcul de note ne change.** Aucune donnée n'est écrite chez personne.
 **Jetons `?v=`** : les 15 fichiers `js/` modifiés reçoivent dans `index.html` le jeton neuf que propose le garde anti-cache
 (`scripts/verifier-anticache-stage.mjs`, qui refuse le commit sans lui). Ni `version.json` ni le numéro ne bougent :
@@ -279,3 +281,72 @@ recalés depuis, sont verts.
 **Niveau de version proposé : `patch`.** Le lot ne livre aucune capacité neuve : il finit de poser les mots des familles
 livrées en 1.260.0 (35 textes d'écran, une garde, un affichage), aucun calcul ne change, aucune donnée n'est écrite.
 Il se consolide dans l'entrée 1.260 des Nouvelles. Si Grégoire veut une entrée de Nouvelles à part, c'est `minor`.
+
+## 11. Release 1.260.1
+
+**Préparée, pas poussée.** Mandat de release du 28 nov. (Cowork, niveau `patch` retenu, Grégoire informé). À l'ouverture :
+branche à `9220cb8e`, arbre propre, `origin/main` à `574bb60b` (remesuré avant le bump : inchangé).
+
+| Mesure | Résultat |
+|---|---|
+| Commit de la release | `9016b756c` · « release : 1.260.1 — le second lot du renommage des pratiques » |
+| Version | 1.260.0 → **1.260.1**, build 1127-1907 → **1128-0848**, par `node scripts/release.mjs patch` |
+| Quatre points de vérité | `version.json`, `version.js`, `js/init-inline.js` (×2), `js/main.js` : tous à 1.260.1 / 1128-0848 (lus après le bump) |
+| Jetons anti-cache | 61 fichiers d'`index.html`, posés par le script ; `version.js?v=11280848` |
+| Vitest complet (depuis `tests/`) | 985 fichiers, 12 702 essais verts, 55 s (joué avant le commit, sur l'arbre de la release) |
+| Playwright WebKit, un worker | 1 953 essais joués : 1 909 verts, 26 verts au second essai, 18 rouges, 65 sautés |
+| Les 18 rouges | **18 connus** de `scripts/playwright-baseline.json`, **aucun neuf** (`nouveaux` : 0, `reparees` : 0, `nonJouees` : 0) |
+| Jeton du Mac | **vert (code 0) sur `9016b756c`**, rendu le 28 nov. à 11 h 29 |
+
+**Les Nouvelles.** Les lignes 6, 7 et 8 sont ajoutées à la fin de l'entrée « 1.260 » de `js/changelog-data.js`, mot pour mot
+(validées par Grégoire, 28 nov., 6 h 37). Typographie du fichier seulement : espaces insécables (`&nbsp;`) dans les
+guillemets et avant le deux-points, apostrophes courbes. Ni titre neuf ni entrée neuve ; les cinq premières lignes sont
+intactes. L'entrée compte huit lignes, le plafond du skill (« 6 à 8 ») : aucune règle ne s'y opposait. Un commentaire
+de deux lignes au-dessus de l'entrée dit d'où viennent les lignes 6 à 8.
+
+**Aucun geste réservé à la release.** Ce rapport n'en prévoyait pas : ni pack de la démo, ni sentinelle à lever.
+`js/pack-demo-10.js` n'est pas touché (le script le signale « non référencé, ignoré »). `js/config.js`,
+`js/navigation.js` et `noms_stables.json` sont intacts. Aucun autre lot dans la version : le diff de la release tient en
+six fichiers (`index.html`, `js/changelog-data.js`, `js/init-inline.js`, `js/main.js`, `version.js`, `version.json`).
+
+**Rituel de fin de session, sur le diff `574bb60b..9016b756c`.** Balayage des lignes ajoutées de `js/` et d'`index.html` :
+aucun `console.log`, `eval`, `new Function`, `innerHTML` neuf ni gestionnaire en ligne ; aucun `.only`, `.skip`,
+`page.click` ou `waitForTimeout` ajouté aux bancs. Les break-tests du lot sont au § 3 et ne sont pas rejoués : la
+release n'ajoute ni correctif ni essai.
+
+**Comment le verdict a été pris.** L'outil qui reprend (`~/Library/Caches/labo-codex-verdict/`, `LABO_RACINE` sur cet
+arbre), 20 morceaux par demies, un passage par appel, en avant-plan, sous `caffeinate`, sur secteur (`pmset` : « AC
+Power » au départ). De 8 h 49 à 11 h 29. Mémoire libre entre 64 % et 69 % (seuil d'arrêt : 60 %), aucune garde refusée.
+Les treize demies en code 1 sont les mêmes que sur `6cff76e6` (1a, 5a, 7a, 7b, 8a, 9b, 11a, 11b, 12b, 13a, 13b, 16a, 17b).
+
+**Écarts de procédure.**
+
+- **Deux demies coupées par le chien de garde à 8 min, sans rapport : 11a et 13b.** Rejouées en deux quarts chacune (6
+  specs, puis 5), même commande, même configuration ; en quarts elles prennent le temps du matin (426 s et 360 s), la
+  coupe ne vient donc pas d'un essai qui expire. 13a et 15a ont été jouées en quarts d'emblée, pour ne pas payer une
+  coupe prévisible. Quatre demies en quarts : 44 rapports fusionnés pour 40 demies, 1 953 essais, le compte du matin.
+- **Les quarts passent par un script de session**, hors dépôt (`quart.mjs`, dans le dossier temporaire de la session) :
+  il reprend la commande de `verdict-pas-a-pas.mjs` sur la moitié d'une demie et marque la demie `enQuarts` dans l'état.
+  Les quarts n'ont pas la garde de charge de `pas.sh` ; charge, mémoire et processus restants ont été lus à la main avant
+  chacun.
+- **Vitest a été joué avant le commit de la release**, pas après : même arbre, au fichier près, que `9016b756c`.
+- **Trois essais de plus qu'au matin sont verts au second essai** (26 contre 23). Aucun n'est rouge ; la liste est dans
+  le jeton.
+
+**Ce que j'ai supposé.**
+
+- Que le commentaire au-dessus de l'entrée 1.260 pouvait recevoir deux lignes : ce n'est pas un texte d'écran.
+- Que ce commit de rapport, posé après le verdict, ne le périme pas pour la décision : il ne touche que
+  `plans de travail/`. Le jeton reste sur `9016b756c`, le commit de la release, comme le demande le mandat ; au push, le
+  crochet verra un sommet différent du commit jugé. À traiter à l'étape 5 comme pour la 1.260.0 (`d355426ab` jugé,
+  `e0f5a6da3` au sommet).
+- Que les six écrans du § 9 restent à regarder après la mise en ligne : non regardés ici.
+
+**Trouvaille hors lot · inscrire et continuer.** Le run GitHub `46114619636` de la 1.260.0 (`e0f5a6da`, 28 nov., 6 h 00
+UTC) est **jugé et rouge** : `Vitest` vert, les 20 morceaux joués, `Playwright — verdict` en échec à l'étape « Fusionner
+et juger contre la baseline ». Le job dit : 1 946 essais joués sous WebKit Linux, 1 863 verts, 25 au second essai, 58
+rouges ; 15 connus de `playwright-baseline-linux.json` ; « 42 spec(s) nouvellement rouge(s) » ; 15 de la base redevenues
+vertes, dont les deux de `planif-menu-vue`. Le push précédent (`45817720999`, `65d97497`, 26 nov.) était déjà rouge : 33
+nouvellement rouges. Ce n'est donc pas né de ce lot, ni de la 1.260.0 seule. Le Mac, lui, est vert sur les mêmes essais.
+Rien n'est corrigé ici : la base Linux et ses deux entrées de `planif-menu-vue` restent en attente, et la question va à
+Grégoire et à Cowork. Elle sera redite dans l'entrée de `RELAIS.md`.
