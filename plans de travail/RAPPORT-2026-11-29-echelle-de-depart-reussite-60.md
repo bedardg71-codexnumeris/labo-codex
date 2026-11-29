@@ -349,6 +349,8 @@ Vitest : entièrement vert. Playwright sous Chromium : l'essai du lot et `bareme
 
 ## 14. Second amendement : B, les neuf échelles qui paraissent sans trimestre (mesure, aucun code)
 
+> ⚠ **Corrigée par la section 15.** Cette section concluait à « un ancien stock resté dans le navigateur » sans avoir rejoué le chemin de Grégoire, et supposait à tort que l'adresse de l'aperçu pouvait porter un vieux stock sans le vérifier. Ses mesures restent justes ; sa conclusion (14, « En bref », et l'inférence de 14.1) n'était pas prouvée. La section 15 dit ce qui est maintenant mesuré, et ce qui ne l'est toujours pas.
+
 **En bref.** Ces échelles ne viennent d'aucun fichier de l'application d'aujourd'hui : c'est du **stock**, resté dans le navigateur où tu as regardé. Elles paraissent sans trimestre parce que l'écran lit alors une ancienne clé commune à tous les trimestres. Dans un espace réellement vide, rien de tout cela ne paraît (mesuré).
 
 ### 14.1 D'où elles viennent, et pourquoi seulement sans trimestre
@@ -399,3 +401,74 @@ La personne modifie donc des données qui n'appartiennent à aucun trimestre.
 | 3. Ne rien faire | Le cas reste, là où le vieux stock existe. | Aucun changement. |
 
 La voie 1 traite la cause (un écran qui lit hors de tout trimestre) sans toucher aux données, et elle ferme aussi l'écriture dans la clé nue (14.3). Elle demande un lot à part : elle touche plusieurs écrans. Les trois gabarits de la bibliothèque (14.5) sont une question distincte, puisque la bibliothèque est commune par construction.
+
+## 15. Les neuf échelles sans trimestre : le chemin de Grégoire rejoué (corrige la section 14)
+
+**En bref.** Je ne reproduis pas ce que Grégoire a vu. En suivant son chemin dans un navigateur neuf, aucune échelle n'est écrite et le menu est vide. Aucun fichier publié de cette branche ne contient ces neuf échelles. Je ne conclus donc pas. Une piste est documentée dans le dépôt (l'adresse de l'aperçu n° 69 a déjà servi), et un geste de deux minutes sur l'iPad la confirme ou l'écarte.
+
+### 15.1 Ce que la section 14 avait de faux
+
+Elle affirmait que l'espace regardé « portait un ancien stock » : c'était une inférence présentée comme une explication, sans avoir rejoué le chemin réel. Elle n'avait pas non plus vu que mon banc n'arrivait pas par la vue simple (15.2). Ce qui reste juste : aucun fichier servi ne porte ces échelles ; sans trimestre, l'écran lit la clé commune `echellesTemplates` ; un geste sans trimestre y écrit.
+
+### 15.2 a) Le chemin rejoué, et ce qui diffère
+
+**Ce que j'ai fait.** Chromium, profil neuf, stockage vide, les fichiers de la branche à `e6fb8a8c` ouverts tels quels, en 820 × 1 180. Toute écriture d'une clé d'échelles était tracée avec sa pile d'appels. Puis, par de vrais clics : l'arrivée, le menu ☰, « Vue étendue », Conception, Échelles.
+
+**Un biais de mon premier essai, corrigé.** Sous un navigateur piloté, l'application arrive en vue étendue : `_vueCalculee` (`js/vue-simple.js`) lit `navigator.webdriver`. Un vrai nouveau venu arrive sur l'accueil de la vue simple, comme Grégoire. J'ai donc fait répondre « non piloté » au navigateur : l'application est alors arrivée sur l'accueil de la vue simple. C'est le seul réglage posé ; aucun mode, aucune donnée.
+
+**Résultat, étape par étape.**
+
+| Étape | Clés d'échelles écrites | Ce que l'écran offre |
+|---|---|---|
+| 1. Arrivée (accueil de la vue simple) | Aucune hors démo. La démo range ses trois échelles dans `demo_echellesTemplates`, son espace à elle. | — |
+| 2. ☰, « Vue étendue » | Aucune. | Accueil de la vue étendue. |
+| 3. Conception › Échelles, sélecteur à « -- Sélectionne un trimestre -- » | Aucune. | « Crée une nouvelle échelle ou puise dans la bibliothèque » : aucun menu d'échelles. |
+| 4. « Consulter la bibliothèque » | — | **Non atteint** : mon script n'a pas trouvé le bouton cliquable à cette étape, et je n'ai pas relancé. |
+
+À la fin de l'étape 3, ni `echellesTemplates` ni `bibliothequeEchelles` n'existent. Les seules collections présentes : `bibliothequeGrilles` (trois modèles de grille) et `bibliothequeAlignements` (un alignement de démonstration).
+
+**Ce qui diffère de sa visite, et que je ne peux pas lever d'ici.**
+- Le navigateur : Chromium sur Linux, pas Safari sur l'iPad.
+- L'adresse : les fichiers du dépôt ouverts localement, pas l'aperçu Netlify. Le réseau de ce conteneur refuse l'hôte de l'aperçu ; je n'ai donc pas pu vérifier que l'aperçu sert bien ces fichiers-là.
+- Le commit : j'ai joué `e6fb8a8c` ; à 13 h 14, l'aperçu servait un commit antérieur de la même branche (au plus `ec5d2562`). Aucun commit de la branche ne touche au semis des échelles hors `niveauxDefaut`.
+
+### 15.3 b) Qui écrit ces échelles
+
+**Dans le code de la branche : personne, mesuré de deux façons.**
+- *Par la trace* : pendant tout le chemin, deux fonctions seulement ont touché une clé d'échelles. `migrerEchellesVersBibliotheque` (`js/echelles.js`, appelée par `initialiserModuleEchelles` au démarrage puis à l'ouverture de Conception) lit `echellesTemplates` et n'écrit rien quand la clé est vide. `peuplerNamespace` (`js/demo-namespace.js`) écrit `demo_echellesTemplates`.
+- *Par le contenu* : j'ai cherché les noms (« Chimie organique », « générique (exemple) », « Philosophie 101 », « Standards de maîtrise », « Acceptable / Non acceptable ») dans tout ce que Netlify publie (`scripts/construire-publication.mjs` : `index.html`, `styles.css`, `version.js`, `version.json`, `departs.html`, et les dossiers `js`, `css`, `icons`, `libs`, `img`, `autocollants`, `departs`), fichiers binaires compris, et dans les trois codex de départ (`departs/*.zip`, ouverts). Ils n'y paraissent que dans des commentaires et dans le journal des nouveautés, qui annonce leur retrait. Aucun objet d'échelle.
+
+Le code ne peut donc pas avoir fabriqué ces échelles pendant la visite : leur contenu n'est dans aucun fichier servi.
+
+### 15.4 Une piste, sans conclure : l'adresse de l'aperçu n° 69 a déjà servi
+
+- **Fait lu au dépôt** : une demande de fusion n° 69 a existé avant celle-ci. `plans de travail/_archives/PROTOCOLE-358-migration-live.md`, préparé le 28 juin 2026, dit : « ouvrir/mettre à jour la PR #69 ». D'autres documents nomment les PR #70 et #71 (mi-août) et l'aperçu `deploy-preview-82--codexnumeris-051225.netlify.app` (5 sept.). Les numéros ont donc recommencé depuis, et l'adresse `deploy-preview-69--codexnumeris-051225.netlify.app` est la même que celle de l'aperçu de cette ancienne PR.
+- **Fait lu au dépôt** : en juin 2026, l'application semait l'« Échelle générique (exemple) », les huit échelles disciplinaires et les gabarits d'échelle de la bibliothèque. C'est exactement ce que Grégoire a vu.
+- **Ce que je ne sais pas** : si cet iPad a ouvert l'aperçu de l'ancienne PR #69, ni si Safari garderait ce stockage cinq mois. Je ne peux pas le mesurer d'ici.
+
+Si cette piste est la bonne, l'adresse n'était neuve qu'en apparence. Si elle est fausse, il reste une cause que je n'ai pas trouvée, et qui serait propre à Safari ou à l'aperçu déployé.
+
+### 15.5 c) Sur `main`, pour un nouveau venu
+
+Mesuré sur la branche seulement, dont le code de semis est celui de `main` à une constante près (`niveauxDefaut`). Par le même chemin, un nouveau venu ne reçoit aucune échelle avant de créer un trimestre. *Inférence* pour `main` et pour la production : même résultat. Non mesuré sous Safari.
+
+### 15.6 d) Grilles, cartouches, productions, pratiques
+
+Par le même chemin, dans un profil neuf : aucune clé `grillesTemplates`, `productions`, `pratiquesConfigurables` ni `cartouches_*` n'est écrite hors de l'espace de la démo. Sont écrites, et voulues par le code d'aujourd'hui : `bibliothequeGrilles` (« [Multi] Grille analytique », « [SPE] Checklist de spécifications », « [STD] Grille par objectifs ») et `bibliothequeAlignements` (« Écriture et littérature (démo) »).
+
+### 15.7 e) Pourquoi créer un trimestre n'a laissé que l'échelle de départ
+
+Non reproduit, donc une lecture du code seulement. `migrerResidusClesNues` (`js/trimestres.js`) verse les anciennes clés communes dans le trimestre actif **une seule fois** : le drapeau `migration_residus_cles_nues_done` l'arrête ensuite. Dans un stockage qui a déjà fait ce versement, les échelles restées dans la clé commune ne sont plus déplacées : le trimestre neuf ne reçoit que l'échelle de départ, et la clé commune reste lisible dès qu'aucun trimestre n'est actif. Ce comportement suppose un stockage qui porte déjà ses drapeaux de migration, ce qu'un stockage neuf n'a pas. Il va dans le sens de la piste 15.4, sans la prouver. Dans ma simulation de la section 14, j'avais posé ce drapeau et les échelles ont quand même été déplacées : un autre chemin de migration, que je n'ai pas identifié, les a prises.
+
+### 15.8 Ce que Grégoire peut regarder sur l'iPad pour trancher
+
+1. **Ouvrir l'aperçu dans un onglet de navigation privée** et refaire le même chemin. *Si les neuf échelles ne paraissent pas* : elles venaient du stockage gardé à cette adresse (piste 15.4). *Si elles paraissent* : l'application les écrit bel et bien sous Safari, et ma mesure sous Chromium ne vaut pas pour l'iPad.
+2. **Réglages › Safari › Avancé › Données de sites** : chercher `netlify.app`. Une entrée pour l'adresse de l'aperçu, d'un poids notable, avant toute visite du jour, dirait la même chose.
+3. **Ouvrir l'aperçu d'une autre demande de fusion récente** (par exemple n° 68) et refaire le chemin : une adresse au numéro différent, pour comparer.
+
+### 15.9 f) Ma recommandation, revue
+
+**Je retire la recommandation de 14.6 tant que le geste 1 n'est pas fait.** Elle reposait sur une cause que je n'avais pas prouvée.
+
+- Si la navigation privée ne montre rien : aucun nouveau venu n'est touché, en ligne non plus. Le seul fait qui reste est qu'un écran de Conception lit et écrit hors de tout trimestre quand une ancienne clé commune existe. La voie « ne rien offrir tant qu'aucun trimestre n'existe » redevient ma recommandation, comme un lot à part et sans urgence. Rien n'est effacé chez personne.
+- Si la navigation privée montre les neuf échelles : c'est un défaut vivant, qui contredit le seuil de 60 % pour toute nouvelle personne. Il passerait devant le reste, et il faudrait d'abord trouver ce qui les écrit sous Safari, ce que je n'ai pas su faire d'ici.
