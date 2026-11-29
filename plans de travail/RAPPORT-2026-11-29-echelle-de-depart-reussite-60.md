@@ -1,0 +1,202 @@
+# Rapport : l'échelle de départ place la réussite à 60 % (29 novembre 2026)
+
+Branche `claude/echelle-depart-60-pourcent-6dl9zf`, partie de `main` à `5f8d4b19` (la 1.261.0). **Aucune fusion vers `main`, aucun bump, rien au changelog.** Demande de fusion ouverte en brouillon.
+
+**Fait** : la source sème « I » de 0 à 59,99 % et « D » de 60 à 74,99 % (valeur 60) ; le texte des deux seuils paraît en tête du bloc « Seuils de réussite et de maîtrise » ; le tableau de l'Aide dit les valeurs semées ; bancs Vitest et Playwright écrits, break-tests joués.
+
+**Reste** : le regard sous Safari et sur l'iPad (section 9) ; le verdict WebKit du Mac avant toute fusion (rien n'a été joué sous WebKit, section 8) ; trois décisions de Grégoire (section 10).
+
+**Aucun des quatre arrêts du mandat n'a été rencontré** (section 6).
+
+## 1. Mesure a : les lecteurs de `niveauxDefaut` à l'exécution
+
+**Un seul : le semis.** Fait mesuré (`grep` sur tout `js/`, puis banc L1 qui le verrouille) : deux lignes de code nomment la constante, toutes deux dans `js/echelles.js` : sa déclaration, et `niveaux: JSON.parse(JSON.stringify(niveauxDefaut))` dans `assurerEchelleIdmeDeDepart`. Cette fonction n'écrit rien si le trimestre porte déjà `ECHELLE_IDME_DEPART`, ni si la personne l'a supprimée.
+
+| Fichier nommé au mandat | Ce que la mesure rend |
+|---|---|
+| `js/echelles.js` | Semis seulement. Le commentaire du semis parlait d'« une douzaine de lecteurs » : il n'en reste qu'un. |
+| `js/cartouches.js` | Aucune lecture. La seule mention est un commentaire : le repli `niveauxDefaut` y a été supprimé par #573 (27 août). |
+| `js/import-export.js` | Aucune lecture. Deux mentions en commentaire (la sentinelle de transport, l'étiquette SOLO). |
+
+Aucun lecteur ne sert de repli pour une personne déjà installée : ni conversion d'un pourcentage en niveau, ni valeur d'un niveau, ni cartouche, ni import d'une ancienne copie. Les lecteurs des seuils (`reperesPerformance`, `js/contexte-qualification.js`) lisent la borne « Min » du niveau **dans l'échelle enregistrée**, jamais dans la constante.
+
+Deux replis IDME écrits en dur existent ailleurs, sans bornes ni valeurs (codes et noms seulement) : `js/evaluation-chargement.js:1385` (quatre niveaux I, D, M, E quand aucune échelle n'est trouvée) et `js/cartouches.js:183` (les colonnes de la « Cartouche de départ » semée). Le changement ne les touche pas.
+
+## 2. Mesure b : les échelles nées d'une copie, les modèles fournis
+
+| Échelle | D'où viennent ses niveaux | Après ce lot |
+|---|---|---|
+| « Mes niveaux » (pratique par standards, vue simple) | Copie de l'échelle de départ **du trimestre** (`_naitreEchelle`, `js/vue-simple.js` ; `echelleReglee`, `js/vue-simple-donnees.js`) | Suit le stock : 60 dans un trimestre semé après ce lot, 65 dans un trimestre semé avant. Une « Mes niveaux » déjà née garde 65. |
+| « Échelle de départ – Par standards » (`js/pratiques/ensembles-cibles.js:167`) | Ses propres niveaux : 0, 25, 50, 75, 100 %, bornes à mi-chemin (« Acquis » de 62,5 à 87,49) | Ne bouge pas. Aucun 65, aucun 60. |
+| Formulaire « Nouvelle échelle » (`js/echelles.js:1683`) | Quatre niveaux vides : 0-59, 60-74, 75-89, 90-100 | Ne bouge pas. Plaçait déjà la frontière à 60. |
+| Pratiques prédéfinies (`js/pratiques/pratiques-predefines.js:373` et `:602`) | Leur propre IDME : valeurs 50, 70, 80, sans bornes | Ne bouge pas. |
+| Démo (`js/pack-demo-10.js`) : « IDME et niv 0 », « IDME 4 niv » | Leurs propres niveaux, à 65 | Ne bouge pas (section 4). |
+
+## 3. Mesure c : les seuils écrits en dur qui ne lisent pas l'échelle
+
+**La cible nommée au mandat n'existe plus.** `js/profil-etudiant-helpers.js` vers 1073 ne porte plus qu'un commentaire : `interpreterPerformance` et ses quatre seuils (0,85 / 0,75 / 0,65 / 0,40) ont été supprimés (#542, lot 3). `js/contexte-qualification.js` ne porte aucun seuil de performance en dur : il lit l'échelle enregistrée et `NOTE_DE_PASSAGE`.
+
+Ce qui reste, relevé par `grep`. Rien n'a été changé.
+
+| Fichier | Valeur | Ce qu'elle décide |
+|---|---|---|
+| `js/interpretation-config.js:57` | `NOTE_DE_PASSAGE = 0.60` | La note de passage du collégial, source unique. L'application disait donc déjà 60 ici pendant que l'échelle semée disait 65 ; les deux concordent maintenant (banc S2). |
+| `js/interpretation-config.js:44` | `defiSpecifique: 0.70` | Seuil sous lequel un critère est un défi, quand l'échelle n'a pas de seuil de maîtrise. Réglable. |
+| `js/profil-etudiant-sections-affichage.js:3980` | 0,60 et 0,50 | Couleur de la pastille d'un critère (jaune, orange, rouge). |
+| `js/synthese-retroaction-data.js:1692` | `SEUIL_POINTS_PRIORITE = 60` | Copies en points : sous 60 % des points, le critère est une priorité dans la synthèse **remise à l'élève**. |
+| `js/pratiques/pratique-sommative.js:399`, `:408` | note < 60 | Pratique sommative : repère les évaluations échouées. |
+| `js/pratiques/pratique-sommative.js:507` à `:527` | P < 0,60 ; A ≥ 0,75 avec C ou P < 0,65 ; P ≥ 0,80 ; P ≥ 0,85 | Pratique sommative : le « pattern » de l'étudiant·e. Le 0,65 joue ici le rôle d'un seuil de fragilité. |
+| `js/pratiques/pratique-pan-specifications.js:167` | `seuilReussite: 60` | Spécifications : valeur de départ d'une configuration. |
+| `js/pratiques/pratique-pan-specifications.js:654` | engagement ≥ 0,65 | Spécifications : palier d'engagement (n'est pas une note). |
+| `js/pratiques/note-cibles.js:46` | `seuil: 60, plafond: 55` | Double seuil des cibles (inactif par défaut). |
+| `js/pratiques/pratiques-predefines.js:107`, `:200`, `:215` | 60 | Pratiques prédéfinies : seuil de réussite, plafonnement à 55. |
+| `js/pratiques/pratiques-predefines.js:241` | `va_bien: 75, difficulte: 65, grande_difficulte: 55` | Seuils d'interprétation d'une pratique prédéfinie (PAN-Standards). **Le seul 65 vivant** qui sépare « difficulté » du reste. D'autres pratiques prédéfinies portent 60 (`:337`, `:567`) ou 85 (`:451`). |
+| `js/pratiques-bibliotheque.js:77` | `seuilAcceptable: 75` | Modèle « spécifications » de la bibliothèque. |
+| `js/bilan-reflexif-rapport.js:216` | ≥ 60 % | Une réponse est dominante dans le rapport du bilan réflexif (n'est pas une note). |
+| `js/tableau-bord-apercu.js:3366`, `:3376` | 0,75 et 0,65 | Dans un bloc **en commentaire** (`determinerPattern`) : code mort, sans effet. |
+
+Le dépistage (`contexte-qualification.js`, `interpretation-config.js`) lit ses paliers d'assiduité et de complétion dans des réglages (0,95 / 0,90 / 0,85), et la performance dans l'échelle enregistrée.
+
+## 4. Mesure d : la démo (non touchée)
+
+**Ses échelles.** « IDME et niv 0 » (78 évaluations) et « IDME 4 niv » (23 évaluations) : « I » de 0 à 64,99 (valeur 40), « D » de 65 à 74,99 (valeur 65), « M » 75 (75), « E » 85 (100) ; seuils sur D et M ; `seuilReussite: 60` dans leur configuration. Pratique : portfolio, les 6 artefacts les plus récents.
+
+**Limite de la mesure, à lire avant les chiffres.** Le portrait de groupe n'a pas été rejoué dans le moteur de l'application : ce qui suit est un recalcul hors moteur sur les notes enregistrées du pack. Un recalcul simple (valeur du niveau × pondération) ne retrouve que 77 des 100 notes enregistrées à 0,6 point près ; les 23 autres viennent d'ailleurs (non élucidé). Les chiffres par élève sont donc une **estimation**.
+
+**Ce qu'un passage à 60 % changerait, en deux effets distincts.**
+
+1. *Les bornes.* 6 évaluations sur 101 ont une note enregistrée entre 60 et 64,99 : elles liraient « D » au lieu de « I ». Elles appartiennent à 5 élèves.
+2. *La valeur de « D ».* 60 évaluations sur 101 portent au moins un critère à « D » : recalculées, elles baissent (de 5 points × le poids des critères à « D »). Les notes enregistrées ne bougent que si elles sont recalculées.
+
+**Par élève, sur les 6 artefacts les plus récents (estimation).**
+
+| Élève (fictif) | Aujourd'hui | Avec « D » à 60 | Changement de niveau |
+|---|---|---|---|
+| Vigogne Fière | 82,5 (M) | 81,8 (M) | non |
+| Gazelle Intrépide | 74,5 (D) | 73,6 (D) | non |
+| Castor Jovial | 54,1 (I) | 52,3 (I) | non |
+| Suricate Loyal | 66,0 (D) | 63,0 (D) | non, mais seulement parce que « D » commence à 60 |
+| Condor Courageux | 72,4 (D) | 71,9 (D) | non |
+| Panda Serein | 81,5 (M) | 80,8 (M) | non |
+| Mésange Joyeuse | 76,0 (M) | 75,2 (M) | non, à 0,2 point de la frontière |
+| Bernache Fidèle | 90,2 (E) | 90,1 (E) | non |
+| Hérisson Chaleureux | 79,3 (M) | 77,8 (M) | non |
+| Grue Gracieuse | 75,2 (M) | 73,5 (D) | **oui : passe sous le seuil de maîtrise** |
+
+**En bref (estimation)** : aucun élève ne change de côté par rapport à la réussite (un seul reste sous 60, avant comme après) ; **un élève** passe de « M » à « D » ; toutes les notes baissent, de 0,1 à 3 points. Le paradoxe à garder en tête : abaisser le seuil de réussite fait *baisser* les notes de la démo, parce que la valeur de « D » descend avec sa borne.
+
+## 5. Ce qui est changé
+
+**`js/echelles.js`**
+- `niveauxDefaut` : « I » `max` 59,99 (64,99 avant), valeur 40 inchangée ; « D » `min` 60 et `valeurCalcul` 60 (65 et 65 avant). « 0 », « M », « E », les noms, les couleurs, les paliers SOLO, le nom de l'échelle et ses deux seuils (D et M) ne bougent pas.
+- Le commentaire d'en-tête de la constante reçoit l'entrée du 29 nov. ; le commentaire du semis ne dit plus « 65 % ; aucun niveau ne commence à 60 ».
+- `TEXTE_SEUILS_ECHELLE` (neuf) et son paragraphe dans `blocReperesEchelle`.
+
+**`index.html`**
+- Aide › « SOLO et l'échelle de départ (IDME) » : le tableau dit « I » 0 à 59,99 %, « D » 60 à 74,99 %, valeur 60. *Supposition nommée* : ce tableau décrit ce que l'application installe ; il devenait faux pour toute nouvelle personne. Une personne déjà installée y lira 60 alors que son échelle dit 65 (section 7).
+- Le jeton anti-cache de `js/echelles.js` passe à `20261129a`.
+
+**Où paraît le nom « Échelle de départ (IDME) »** (rapporté, non changé) : `js/echelles.js:421` (le semis) ; `js/main.js:203` (le renommage de l'ancien nom) ; `js/parcours-evaluer.js:789`, `:895`, `:896` (le parcours « Évaluer ») ; `js/accompagnement-contenu-terme.js:119` (le glossaire) ; `index.html:10084`, `:10617`, `:10657` (l'Aide). Non mesuré : si le nom d'une échelle s'imprime sur un document remis à l'élève.
+
+### L'emplacement du texte
+
+**Mesure.** Les deux seuils se règlent à deux endroits, et un seul producteur les dessine : `blocReperesEchelle` (`js/echelles.js`).
+1. Conception › Échelles de performance, sous les niveaux de l'échelle ouverte : le bloc « Seuils de réussite et de maîtrise » (échelle enregistrée comme échelle neuve).
+2. L'assistant de pratique, à l'étape des seuils de l'échelle choisie (`genererReperesEchelle`, `js/wizard-pratique-v2.js`), qui appelle le même bloc.
+
+**Emplacement retenu** : premier paragraphe de ce bloc, sous le titre, au-dessus du paragraphe qui s'y trouvait déjà et des deux menus. **Pourquoi** : c'est le seul endroit où la personne a les deux menus sous les yeux au moment de lire ; le bloc portait déjà un paragraphe de même classe, donc rien n'est redessiné ; et le texte paraît d'office aux deux endroits. Mot pour mot, non reformulé (banc T1).
+
+**À regarder** : le bloc porte maintenant deux paragraphes. Le second, plus ancien, dit « où commence l'apprentissage suffisant, et où il est acquis » : même objet, autres mots que le texte neuf (« seuil minimal de réussite », « seuil de maîtrise »). Je ne l'ai pas touché (section 10).
+
+**Nuance** : le texte dit « 75 % est une valeur de départ ». Il paraît aussi sur une échelle dont le seuil de maîtrise n'est pas à 75 % (une échelle de la personne, la démo, « Par standards » où « Acquis » commence à 62,5).
+
+## 6. Les arrêts du mandat
+
+| Arrêt | Rencontré ? | Preuve |
+|---|---|---|
+| Changer `niveauxDefaut` change une note, un niveau, une cartouche ou un PDF d'une installation existante (repli à l'exécution) | Non | Mesure a ; banc L1 ; bancs K1, K2 ; essai Playwright « déjà installée à 65 ». |
+| Une échelle déjà semée serait réécrite ou relue autrement | Non | K1 (identique après deux démarrages) ; K2 (l'enseignant·e y lit toujours 65 et 75) ; l'essai Playwright (60 % et 64 % y donnent toujours « I »). |
+| Un texte ou un PDF reçu par l'élève change | Non | Le texte neuf vit dans un bloc de réglage ; banc T4 (aucun producteur de document d'élève ne le nomme). |
+| Le changement touche la démo | Non | `js/pack-demo-10.js` intact (`git diff --stat`). |
+
+**Deux bancs du 27 nov. ont rougi sur une « installation existante », et ce n'était pas un arrêt.** B1 et C3 d'`echelle-de-depart-deux-seuils-2026-11-27.test.js` fabriquaient leur « échelle déjà installée » en semant avec la source d'aujourd'hui puis en retirant les seuils : leur stock suivait donc la source. Corrigé dans le banc (`ancienne()` écrit maintenant 64,99, 65 et 65 en toutes lettres) ; **les attentes de B1 et C3 n'ont pas été touchées** : elles lisent toujours 65 et 75. C'est le banc qui confondait source et stock, pas le code.
+
+## 7. Source ou stock
+
+**Source seulement.** Seule une échelle de départ semée après ce lot porte 60. Une échelle de départ déjà installée garde « D » à 65 %, **même si la personne ne l'a jamais modifiée** ; ses copies (« Mes niveaux ») aussi. Rien n'est réécrit chez personne, aucune note déjà calculée ne change.
+
+Conséquences assumées :
+- deux personnes de la même cohorte, installées avant et après ce lot, n'ont pas la même échelle de départ ;
+- un nouveau trimestre créé par une personne déjà installée reçoit une échelle neuve à 60 (le semis est par trimestre), pendant que son trimestre en cours garde 65 ;
+- l'Aide dit 60 à tout le monde.
+
+**Ce qu'une personne déjà installée ferait à la main pour passer à 60.** Conception › Échelles de performance › ouvrir « Échelle de départ (IDME) », puis :
+1. niveau « I – Incomplet » : « Max (%) » à 59,99 ;
+2. niveau « D – Développement » : « Min (%) » à 60 et « Valeur ponctuelle » à 60.
+
+Si elle a une échelle « Mes niveaux » (vue simple), le même geste se refait dans le réglage de ses niveaux. ⚠ Ce geste n'est pas neutre pour des résultats déjà saisis : les productions évaluées ensuite avec un critère à « D » compteront 60 au lieu de 65. Non mesuré ici : ce que deviennent, en vue étendue, les notes déjà enregistrées après ce changement de valeur (la vue simple, elle, pose la question « Mettre à jour ? »).
+
+## 8. Bancs
+
+**Vitest** (`cd tests && npm run test:unit`) : voir le résultat en fin de section.
+
+Banc neuf, `tests/unit/echelle-de-depart-reussite-60-2026-11-29.test.js`, 13 essais : S (la source), K (le stock), L (un seul lecteur), T (le texte), A (l'Aide).
+
+Bancs réécrits parce qu'ils figeaient 65 pour l'échelle **semée** (installation neuve, attendu) :
+
+| Banc | Ce qui change |
+|---|---|
+| `sentinelle-echelle-idme-de-depart-valeurs-1152.test.js` | 40 / 60 / 75 / 100 ; bornes 59,99 et 60. Son second essai (un trimestre aux anciennes valeurs les garde) est intact. |
+| `sentinelle-echelle-de-depart-aucun-1-22-nov.test.js` (1.1) | « I » jusqu'à 59,99 ; « D » dès 60, valeur 60. |
+| `echelle-de-depart-deux-seuils-2026-11-27.test.js` (A) | « D commence à 60 ». Et la fabrique `ancienne()` (section 6). |
+| `noms-des-seuils.test.js` (N.b) | Le bloc a deux paragraphes ; l'ancien, mot pour mot, est le second. |
+
+**Aucun banc Vitest de note n'a changé.**
+
+**Playwright.** Essai neuf, `tests/integration/echelle-de-depart-reussite-60-2026-11-29.spec.js`, 5 essais (trimestre neuf ; stock à 65 intact après deux démarrages ; le texte à l'écran en paysage, en portrait et sur téléphone, sans débordement, réglage encore fonctionnel).
+
+⚠ **Rien n'a été joué sous WebKit** : WebKit n'est pas installé dans ce conteneur. Tout ce qui suit a été joué sous **Chromium** (`playwright.chromium.config.js`), qui n'est pas Safari : un indice, pas un verdict. Le verdict du Mac reste dû avant toute fusion.
+
+PLAYWRIGHT_A_COMPLETER
+
+## 9. Preuve du break-test
+
+Banc `echelle-de-depart-reussite-60-2026-11-29.test.js`, source modifiée puis restaurée à chaque fois (13 verts au retour).
+
+| Cassure posée dans `js/echelles.js` | Essais qui rougissent |
+|---|---|
+| « D » recommence à 65 (borne et valeur), « I » jusqu'à 64,99 | S1, S2, S4 |
+| Seule la valeur de « D » revient à 65 (borne à 60) | S1, S2 |
+| Le paragraphe du texte retiré du bloc | T1, T2, T3 |
+| Un mot du texte changé (« modifier » pour « changer ») | T1, T2 |
+| Le semis réécrit une échelle de départ déjà là | K1, L2 |
+| Un second lecteur de `niveauxDefaut` (une fonction de repli) | L1 |
+
+BREAKTEST_PLAYWRIGHT
+
+## 10. Les gestes à faire sur l'iPad, dans l'aperçu
+
+Aucune machine d'ici ne répond pour Safari : ces gestes sont dus.
+
+1. **Partir d'un espace vide** (navigation privée, ou un nouveau trimestre). Aller dans Conception › Échelles de performance et ouvrir « Échelle de départ (IDME) ». *Attendu* : « Incomplet » va de 0 à 59,99 ; « Développement » va de 60 à 74,99 et sa valeur ponctuelle est 60 ; « Maîtrise » 75, « Étendu » 85.
+2. **Descendre sous les niveaux**, au bloc « Seuils de réussite et de maîtrise ». *Attendu* : le texte qui commence par « Le seuil minimal de réussite est de 60 % pour tous les cours. » se lit en entier, au-dessus des deux menus ; rien ne dépasse à droite, en tenant l'iPad en long puis en haut.
+3. **Changer le seuil de maîtrise** dans son menu, puis le remettre sur « M · Maîtrise ». *Attendu* : le texte reste en place après chaque choix.
+4. **Ouvrir l'assistant de pratique** jusqu'à l'étape des seuils de l'échelle. *Attendu* : le même texte, au même endroit du bloc.
+5. **Ouvrir l'Aide**, carte « SOLO et l'échelle de départ (IDME) ». *Attendu* : le tableau dit 0 à 59,99 % et 60 à 74,99 %, valeur 60.
+6. **Revenir à ton trimestre réel** et ouvrir ton « Échelle de départ (IDME) ». *Attendu* : elle dit toujours 65, rien n'a bougé.
+
+## 11. Trouvailles hors lot, et leur issue
+
+| Trouvaille | Issue |
+|---|---|
+| `index.html:5163`, la note de l'en-tête de Conception › Échelles : « Incomplet (< 65 %), Développement (65-74 %) […] utilisée dans la pratique hybride ». Elle présente l'IDME de Grégoire à 65 comme l'échelle de l'application, ce que ce lot défait. Ce sont des mots que l'enseignant·e lit, et les réécrire dépasse un changement de chiffres. | **2. Inscrire et continuer.** Non changée ; à décider par Grégoire (ci-dessous). |
+| Le second paragraphe du bloc des seuils (« apprentissage suffisant », « acquis ») ne parle pas avec les mots du texte neuf. | **2. Inscrire et continuer.** À décider par Grégoire. |
+| `js/pratiques/pratiques-predefines.js:241` : `difficulte: 65`, le seul 65 vivant relevé en mesure c. | **2. Inscrire et continuer.** Rapporté, non changé (consigne du mandat). |
+| Le commentaire du semis disait « une douzaine de lecteurs » de `niveauxDefaut` ; il n'y en a qu'un. | **3. Commenter et oublier.** L'entrée du 29 nov. de l'en-tête le dit ; le banc L1 le verrouille. |
+| `js/tableau-bord-apercu.js:3360` : `determinerPattern`, un bloc entier en commentaire. | **3. Commenter et oublier.** Sans effet. |
+| Sous Chromium, des essais échouent déjà sur `main` (détail en section 8). | **2. Inscrire et continuer.** Sans lien avec ce lot ; à confronter au verdict du Mac. |
+
+**Trois décisions qui reviennent à Grégoire** :
+1. la démo : la passer à 60, ou la laisser à 65 (chiffres en section 4) ;
+2. la note de `index.html:5163` : la réécrire, et avec quels mots ;
+3. le second paragraphe du bloc des seuils : le garder, le fondre dans le texte neuf, ou le retirer.

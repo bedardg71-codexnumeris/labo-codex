@@ -72,7 +72,9 @@ describe('1.1 · la source : « 0 – Aucun » en tête, « I » dès 0 %, le re
         expect(echelle.niveaux.some((n) => n.code === 'PS'), 'plus de « PS » semé').toBe(false);
     });
 
-    it('les quatre autres : mêmes noms, mêmes valeurs, mêmes couleurs, mêmes bornes hautes ; « I » : sa borne basse à 0, sa description (3.1)', async () => {
+    // ↻ 29 nov. 2026 (décision de Grégoire, 9 h 34 à 9 h 39) : la frontière entre « I » et « D » passe de 65 à 60 %, et
+    // « D » vaut 60. Le reste est toujours celui du 27 oct.
+    it('les quatre autres : mêmes noms, mêmes couleurs ; « I » de 0 à 59,99, sa description (3.1) ; « D » dès 60, valeur 60 ; « M » et « E » inchangés', async () => {
         expect(DESCRIPTION_DE_I).toBe('Préstructurel, unistructurel');
         const [echelle] = (await semer()).a2026_echellesTemplates;
         const avant = echelleDeDepart27Oct().niveaux.slice(1);
@@ -81,7 +83,8 @@ describe('1.1 · la source : « 0 – Aucun » en tête, « I » dès 0 %, le re
         for (let i = 0; i < 4; i++) {
             const attendu = { ...avant[i] };
             // « I » : sa borne basse à 0 (22 nov., 12 h 27) ; sa description, celle de la suite (3.1), lue dans la consigne.
-            if (attendu.code === 'I') { attendu.min = 0; attendu.description = DESCRIPTION_DE_I; }
+            if (attendu.code === 'I') { attendu.min = 0; attendu.max = 59.99; attendu.description = DESCRIPTION_DE_I; }
+            if (attendu.code === 'D') { attendu.min = 60; attendu.valeurCalcul = 60; }
             expect(apres[i], attendu.code).toEqual(attendu);
         }
     });

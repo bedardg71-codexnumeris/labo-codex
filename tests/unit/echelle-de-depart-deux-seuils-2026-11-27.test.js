@@ -1,7 +1,8 @@
 /**
  * Fiche 5 du lot « Suivi », reprise (décisions de Grégoire du 27 nov. 2026, 15 h 06 ; C tranché par Cowork) — L'ÉCHELLE
  * DE DÉPART ET SES DEUX SEUILS, UNE LECTURE À DEUX PORTÉES.
- *   A · une échelle de départ semée maintenant porte ses deux seuils : D (65 %) et M (75 %) ; les bornes ne bougent pas.
+ *   A · une échelle de départ semée maintenant porte ses deux seuils : D et M (75 %). ↻ 29 nov. 2026 : D commence à
+ *       60 % (65 avant), décision de Grégoire ; les échelles « déjà installées » de ce banc gardent 65 (`ancienne`).
  *   B · une échelle de départ déjà installée, restée sans seuils, est lue à D et M pour les écrans de l'ENSEIGNANT·E
  *       seulement (la source de la famille P, `reperesPerformance`) ; rien de ce que lit l'élève ne change (le bilan et
  *       la synthèse par `zoneDuNiveau`, le PDF des consignes par `pageAutoevaluation`, le modèle de cartouche) ; rien
@@ -32,11 +33,17 @@ async function semer() {
     await chargerScript('js/echelles.js', { db, cle: win.cle }, win).assurerEchelleIdmeDeDepart();
     return store.a2026_echellesTemplates.find((e) => e.id === 'ECHELLE_IDME_DEPART');
 }
-/** Une échelle de départ installée avant ce jour : la même, sans ses deux seuils. */
+/**
+ * Une échelle de départ installée avant le 27 nov. : sans ses deux seuils, et AUX BORNES DE CE JOUR-LÀ. ↻ 29 nov. 2026 :
+ * la source sème désormais « I » de 0 à 59,99 et « D » dès 60 (valeur 60) ; le stock, lui, garde 64,99 et 65. Ces trois
+ * valeurs sont donc écrites ici, et B1 comme C3 attendent toujours 65 : une installation existante ne bouge pas.
+ */
 async function ancienne() {
     const e = clone(await semer());
     delete e.seuilSuffisance;
     delete e.seuilMaitrise;
+    e.niveaux.find((n) => n.code === 'I').max = 64.99;
+    Object.assign(e.niveaux.find((n) => n.code === 'D'), { min: 65, valeurCalcul: 65 });
     return e;
 }
 
@@ -59,11 +66,11 @@ function banc(echelle, autres = []) {
 const GROUPE = [{ da: 'a', valeur: 0.80 }, { da: 'b', valeur: 0.70 }, { da: 'c', valeur: 0.40 }];
 
 describe('fiche 5 · A — une échelle de départ semée maintenant porte ses deux seuils', () => {
-    it('D et M, et des bornes qui ne bougent pas (D commence à 65, M à 75)', async () => {
+    it('D et M ; D commence à 60 (29 nov. 2026 ; 65 avant), M à 75', async () => {
         const e = await semer();
         expect(e.seuilSuffisance).toBe('D');
         expect(e.seuilMaitrise).toBe('M');
-        expect(e.niveaux.find((n) => n.code === 'D').min).toBe(65);
+        expect(e.niveaux.find((n) => n.code === 'D').min).toBe(60);
         expect(e.niveaux.find((n) => n.code === 'M').min).toBe(75);
     });
 });

@@ -97,7 +97,11 @@ describe('noms des seuils · N — l’écran de l’échelle', () => {
         const div = new JSDOM(`<div>${html}</div>`).window.document.querySelector('div');
         expect(div.querySelector('h4').textContent).toBe('Seuils de réussite et de maîtrise');
         expect([...div.querySelectorAll('label')].map(l => l.textContent)).toEqual(['Seuil minimal de réussite', 'Seuil de maîtrise']);
-        expect(div.querySelector('p').textContent.replace(/\s+/g, ' ').trim()).toBe('Ces deux seuils disent à l\'application où commence '
+        // ↻ 29 nov. 2026 : le texte des deux seuils (accepté par Grégoire à 9 h 38) précède ce paragraphe ; son mot pour mot
+        // est jugé par echelle-de-depart-reussite-60-2026-11-29.test.js.
+        const paragraphes = [...div.querySelectorAll('p')];
+        expect(paragraphes).toHaveLength(2);
+        expect(paragraphes[1].textContent.replace(/\s+/g, ' ').trim()).toBe('Ces deux seuils disent à l\'application où commence '
             + 'l\'apprentissage suffisant, et où il est acquis. Sans eux, elle ne peut pas savoir quels critères présenter à l\'élève '
             + 'comme des priorités. Les poser sur le même niveau revient à n\'en avoir qu\'un.');
         expect(div.textContent).not.toMatch(/Repère|Suffisant à partir|Maîtrisé à partir/);

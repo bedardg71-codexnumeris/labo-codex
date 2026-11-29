@@ -101,6 +101,14 @@
  *   AUCUN CALCUL N'EST MODIFIÉ, TARIR PAS RÉPARER : seul le semis lit cette constante ; un trimestre qui a déjà
  *   `ECHELLE_IDME_DEPART` garde « PS – Préstructurel », et les deux lecteurs de « PS » (tableau de bord, archive) le
  *   lisent encore (sentinelle-echelle-de-depart-aucun-1-22-nov.test.js).
+ * ↻ 29 nov. 2026 — LE PREMIER NIVEAU RÉUSSI COMMENCE À 60 %, le seuil minimal de réussite de tous les cours (Règlement
+ *   sur le régime des études collégiales) ; 65 % était la pratique personnelle de Grégoire, pas une norme. Décision de
+ *   Grégoire, 29 nov., 9 h 34 à 9 h 39 : « I » va de 0 à 59,99 % (64,99 avant), valeur 40 inchangée ; « D » va de 60 à
+ *   74,99 % (65 avant) et vaut 60 (65 avant). BORNE ET VALEUR DE « D » RESTENT LIÉES : une personne dont tous les
+ *   résultats sont au premier niveau réussi obtient exactement la note minimale de réussite. « M » et « E » ne bougent
+ *   pas. TARIR, PAS RÉPARER : seul le semis lit cette constante (`assurerEchelleIdmeDeDepart`, plus bas) ; une échelle de
+ *   départ déjà semée garde 65, même jamais modifiée, et ses copies (« Mes niveaux », vue simple) aussi
+ *   (echelle-de-depart-reussite-60-2026-11-29.test.js ; plans de travail/RAPPORT-2026-11-29-echelle-de-depart-reussite-60.md).
  */
 const niveauxDefaut = [
     {
@@ -120,7 +128,7 @@ const niveauxDefaut = [
         description: 'Préstructurel, unistructurel',
         niveauSOLO: 'unistructurel',
         min: 0,
-        max: 64.99,
+        max: 59.99,
         valeurCalcul: 40,
         couleur: 'var(--niveau-attention-critique)'
     },
@@ -129,9 +137,9 @@ const niveauxDefaut = [
         nom: 'Développement',
         description: 'Multistructurel',
         niveauSOLO: 'multistructurel',
-        min: 65,
+        min: 60,
         max: 74.99,
-        valeurCalcul: 65,
+        valeurCalcul: 60,
         couleur: 'var(--niveau-attention-modere)'
     },
     {
@@ -420,9 +428,12 @@ async function assurerEchelleIdmeDeDepart() {
         // par l'utilisateur (une douzaine de lecteurs s'appuient dessus).
         niveaux: JSON.parse(JSON.stringify(niveauxDefaut)),
         // 27 nov. 2026 (décision de Grégoire, 15 h 06, fiche 5 du lot « Suivi ») : la personne part avec ses deux seuils,
-        // modifiables comme le reste. Le seuil minimal de réussite sur D (65 % ; aucun niveau ne commence à 60, et les
-        // bornes ne bougent pas), le seuil de maîtrise sur M (75 %). Une échelle de départ semée avant ce jour n'est pas
-        // réécrite : l'enseignant·e la lit à D et M (`contexte-qualification.js`), l'élève non.
+        // modifiables comme le reste. Le seuil minimal de réussite sur D, le seuil de maîtrise sur M (75 %). Une échelle de
+        // départ semée avant ce jour n'est pas réécrite : l'enseignant·e la lit à D et M (`contexte-qualification.js`),
+        // l'élève non.
+        // ↻ 29 nov. 2026 (décision de Grégoire, 9 h 34 à 9 h 39) : « D » commence à 60 %, le seuil minimal de réussite de
+        // tous les cours, et vaut 60 (`niveauxDefaut`). Les deux seuils restent sur D et sur M. Une échelle de départ semée
+        // avant ce jour garde « D » à 65 %.
         seuilSuffisance: 'D',
         seuilMaitrise: 'M',
         verrouille: false,
@@ -2525,6 +2536,7 @@ function blocReperesEchelle(echelle, options) {
     return `
         <div class="carte-white-border" style="margin-top: 15px; padding: 15px;">
             <h4 class="titre-bleu-mb-15">${echapperHtml(TITRE_SEUILS_ECHELLE)}</h4>
+            <p class="echelle-texte-detail" data-role="texte-seuils-echelle" style="margin-bottom: 12px;">${echapperHtml(TEXTE_SEUILS_ECHELLE)}</p>
             <p class="echelle-texte-detail" style="margin-bottom: 12px;">
                 Ces deux seuils disent à l'application où commence l'apprentissage
                 suffisant, et où il est acquis. Sans eux, elle ne peut pas savoir
@@ -2773,6 +2785,16 @@ const REPERES_ECHELLE = {
 };
 /** Le titre du bloc des deux seuils (« Repères de maîtrise » avant le 19 nov. 2026), une seule source : le bloc, le refus. */
 const TITRE_SEUILS_ECHELLE = 'Seuils de réussite et de maîtrise';
+/**
+ * Ce que sont les deux seuils, en tête de leur bloc (`blocReperesEchelle`) : l'éditeur d'échelle et l'étape des seuils de
+ * l'assistant de pratique, les deux endroits où une personne les règle. Texte accepté par Grégoire le 29 nov. 2026, 9 h 38,
+ * mot pour mot : ne pas le reformuler. Lu par l'enseignant·e seulement ; aucun document remis à l'élève ne le porte.
+ */
+const TEXTE_SEUILS_ECHELLE = 'Le seuil minimal de réussite est de 60\u00a0% pour tous les cours. Près de ce seuil, les '
+    + 'résultats d\'un·e étudiant·e fluctuent encore\u00a0: ils montent, redescendent ou plafonnent, ce qui montre que '
+    + 'l\'apprentissage est en développement. Le seuil de maîtrise est plus élevé. Il marque le point où la qualité des '
+    + 'résultats devient stable d\'une production à l\'autre. C\'est toi qui fixes ce seuil de maîtrise\u00a0: 75\u00a0% est '
+    + 'une valeur de départ, que tu peux changer.';
 
 /**
  * Les niveaux d'une échelle, rangés du plus faible au plus fort.
