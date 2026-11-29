@@ -1002,6 +1002,20 @@
             lot: lot.map(x => ({ id: x.id, niveau: x.niveau, avant: x.avant, apres: x.apres })) } : null;
     }
 
+    /**
+     * OUBLIE LE DERNIER GESTE (amendement 7, 29 nov. 2026). « Annuler » ne défait que le DERNIER geste du tableau, et n'a
+     * qu'un niveau. Un geste qui écrit AILLEURS que dans une case (les points d'une production, son nom, une colonne
+     * ajoutée ou retirée, un réglage de la pratique) n'entre pas dans cette mémoire : sans ceci, « Annuler » touché juste
+     * après défaisait l'inscription d'AVANT, par-dessus lui — un résultat disparaissait sans qu'on l'ait demandé (vu par
+     * Grégoire sur l'iPad, 16 h 39). Ces gestes vident donc la mémoire : « Annuler » est grisé juste après eux.
+     */
+    function oublierLeDernierGeste() {
+        _dernierGeste = null;
+        const hote = _hote();
+        const bouton = hote && hote.querySelector('#tn-annuler');
+        if (bouton) bouton.disabled = true;
+    }
+
     /** ⌘Z ou Ctrl+Z, quand le tableau est à l'écran et qu'on n'écrit pas dans un champ (son propre « annuler » passe d'abord). */
     function _surRaccourciAnnuler(e) {
         if (!_estAffiche() || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || String(e.key).toLowerCase() !== 'z') return;
@@ -1302,6 +1316,7 @@
         quitterPresentation,   // vue simple quittée
         notesDuGroupe,         // vue simple : l'écran « Note finale »
         noterGesteLot,         // vue simple : la mise à jour des valeurs, que « Annuler » défait en un geste
+        oublierLeDernierGeste, // vue simple : un geste hors des cases (points, colonne, réglage) vide la mémoire d'« Annuler »
         normeDeLEleve,         // le profil et le PDF : la norme du tableau pour une personne (11 nov. 2026)
         MOTS,                  // vue simple : les mots validés, repris tels quels (gelés)
         construireHTML,        // exposés pour le banc (tests/unit/tableau-notation-1.test.js)

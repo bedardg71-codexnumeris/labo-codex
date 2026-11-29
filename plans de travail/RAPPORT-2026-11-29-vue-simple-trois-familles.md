@@ -1364,3 +1364,70 @@ les écrans épinglés. Leur référence a reçu un fragment : la phrase de « T
 10. Le tableau en points avec trois productions : il défile de côté, le champ de nombre reste dans l'écran.
 11. Le panneau d'une case : ses boutons passent sur deux lignes ; la case reste visible au-dessus.
 12. La barre du haut : « Note finale » ne se voit qu'en la faisant défiler (non corrigé).
+
+---
+
+# AMENDEMENT 7 — « Annuler » après un changement de points (29 nov. 2026, soir)
+
+## A7-1. La mesure
+
+**Mesuré, dans le code et à l'écran (Chromium) : c'est bien ce qui se passe.** « Annuler » ne garde en mémoire qu'un
+seul geste, le dernier fait dans une case du tableau (`_dernierGeste`, `js/tableau-notation.js`). Changer les points
+d'une production écrit ailleurs (`enregistrerColonne`, `js/vue-simple.js`) et n'entre pas dans cette mémoire. Après
+les trois gestes de Grégoire, « Annuler » défaisait donc l'inscription du 17 : la case revenait à « + », la copie
+était retirée, les points restaient à 60.
+
+## A7-2. Ce qui change
+
+- `js/tableau-notation.js` : une fonction neuve, `oublierLeDernierGeste`, vide la mémoire et grise le bouton.
+- `js/vue-simple.js` : chaque geste de la vue simple qui écrit hors des cases l'appelle après une écriture réussie.
+- Le changement de points n'entre pas dans la mémoire d'« Annuler », comme demandé.
+- Aucun texte neuf, aucun texte modifié. Aucune donnée touchée : la réparation retire une possibilité, elle n'écrit rien.
+
+**Source ou stock :** source seulement. Un résultat déjà retiré par ce saut avant la réparation n'est pas rétabli ;
+il se réinscrit dans la case.
+
+## A7-3. Les autres gestes examinés
+
+Même montage pour chacun : une personne, deux productions, 17 inscrit, puis le geste, puis « Annuler ».
+
+| Geste | « Annuler » AVANT la réparation | APRÈS |
+|---|---|---|
+| Changer les points d'une production | actif ; retire le 17 | grisé ; la case garde son résultat |
+| Renommer une production | actif ; retire le 17 | grisé |
+| Changer la date d'une production | actif ; retire le 17 | grisé |
+| Ajouter une production | actif ; retire le 17 | grisé |
+| Retirer une colonne vide | actif ; retire le 17 | grisé |
+| Changer la règle par « Régler » | actif ; retire le 17 | grisé |
+| Offrir la reprise par « Régler » | actif ; retire le 17 | grisé |
+| Aller à un autre écran et revenir (rien n'est écrit) | actif ; retire le 17 | **inchangé** : actif, retire le 17 |
+
+Les sept premiers exposaient au même saut : ils reçoivent la même réparation. Le huitième n'écrit rien : « Annuler »
+y défait bien le dernier geste fait, je l'ai laissé.
+
+**Ce que j'ai décidé seul.** L'oubli est posé au point commun où la vue simple écrit la pratique (`_ecrirePratique`),
+pas geste par geste : tout réglage qui écrit la pratique grise donc « Annuler », y compris ceux que je n'ai pas
+rejoués un à un (les niveaux, l'inscription en points ou en niveaux). Un réglage qui n'écrit rien ne le grise pas.
+
+## A7-4. Les essais
+
+`tests/integration/vue-simple-points.spec.js`, sept essais neufs (Chromium) :
+- les trois gestes de Grégoire : la case garde 20, le total dit 109, « Annuler » est grisé ; le bouton forcé et le
+  raccourci clavier ne retirent rien ; une inscription neuve se défait ensuite comme avant ;
+- cinq essais, un par geste : renommer, ajouter, retirer une colonne vide, la règle, la reprise ;
+- un essai qui tient l'autre bord : sans geste hors des cases, « Annuler » défait toujours la dernière inscription,
+  même après un détour par un autre écran.
+
+**Sabotage.** `_oublierLeGesteDuTableau` rendue muette : les six premiers essais rougissent sur « Annuler est grisé »,
+le septième reste vert. Fichier restauré, vérifié octet pour octet.
+
+**Bancs.** Vitest entier : 992 fichiers, 12 988 essais, verts. Playwright sous Chromium, les quatre bancs de la vue
+simple : 85 essais verts. Aucun essai existant ne dépendait de l'ancien comportement.
+
+## A7-5. Ce que je n'ai pas pu vérifier
+
+- **Safari et l'iPad** : tout est mesuré sous Chromium. Le geste à refaire sur l'iPad est celui de 16 h 39.
+- **Le changement de date** : mesuré à la sonde (grisé), sans essai gardé à part ; il passe par le même
+  `enregistrerColonne` que le nom et les points.
+- **La vue étendue** : son tableau de notation a le même « Annuler » à un seul geste. Je n'ai pas examiné quels gestes
+  de la vue étendue écrivent hors des cases. Inscrire et continuer, si Grégoire le veut : hors de cet amendement.

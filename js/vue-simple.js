@@ -1730,7 +1730,18 @@
     }
 
     async function _ecrirePratique(nouvelle, geste) {
-        return window.modifierEtAnnoncer(cle('pratiquesConfigurables'), (lues) => (lues || []).map((p) => (p && p.id === nouvelle.id) ? nouvelle : p), [], { geste });
+        const ecrit = await window.modifierEtAnnoncer(cle('pratiquesConfigurables'), (lues) => (lues || []).map((p) => (p && p.id === nouvelle.id) ? nouvelle : p), [], { geste });
+        if (ecrit) _oublierLeGesteDuTableau();
+        return ecrit;
+    }
+
+    /**
+     * Un geste qui écrit hors des cases du tableau (les points ou le nom d'une production, une colonne ajoutée ou retirée,
+     * un réglage de la pratique) vide la mémoire d'« Annuler » (amendement 7, 29 nov. 2026) : « Annuler » ne défait que le
+     * dernier geste du tableau, et, touché après un tel geste, il défaisait l'inscription d'avant, par-dessus lui.
+     */
+    function _oublierLeGesteDuTableau() {
+        if (window.TableauNotation && window.TableauNotation.oublierLeDernierGeste) window.TableauNotation.oublierLeDernierGeste();
     }
 
     /**
@@ -1856,7 +1867,7 @@
         const r = await _enregistrerLeReglage(pratique, _brouillon);
         if (r.refus) { _direRefus(r.refus); return; }
         if (r.renonce) { _rendrePratique(); return; }   // « Par standards » : la question du retrait, refusée — rien n'est écrit, le réglage reste ouvert
-        if (r.ecrit) { _apresEcriturePratique(); _fermerReglage(); }
+        if (r.ecrit) { _apresEcriturePratique(); _fermerReglage(); _oublierLeGesteDuTableau(); }   // un réglage des niveaux n'écrit pas toujours la pratique
         const groupesDeLaPratique = _groupes().filter((g) => g.pratiqueId === pratique.id).map((g) => g.id);
         _miseAJour = (r.ecrit && r.lot && r.lot.length) ? { lot: r.lot, groupes: groupesDeLaPratique.length, idsGroupes: groupesDeLaPratique } : null;
         _rendrePratique(r.ecrit ? `<p class="vs-succes" role="status">${esc(r.mot)}</p>` : `<p class="vs-erreur" role="alert">${esc(MOTS.pratiqueEchec)}</p>`);
@@ -2277,6 +2288,7 @@
         if (points.valeur) production.ponderation = points.valeur;   // en points : la pondération que le calcul lit
         const ecrit = await window.modifierEtAnnoncer(cle('productions'), (lues) => (lues || []).concat([production]), [], { geste: MOTS.plusProduction });
         if (!ecrit) return;
+        _oublierLeGesteDuTableau();
         _formulaireProduction = false;
         _rendreResultats();   // la colonne neuve paraît ; le témoin commun dit « Enregistré »
     }
@@ -2335,6 +2347,7 @@
         if (points.valeur) modifiee.ponderation = points.valeur;
         const ecrit = await window.modifierEtAnnoncer(cle('productions'), (lues) => (lues || []).map((p) => (p && p.id === modifiee.id) ? modifiee : p), [], { geste: MOTS.colonneEnregistrer });
         if (!ecrit) return;
+        _oublierLeGesteDuTableau();
         const marque = document.getElementById('vs-colonne-compte');
         if (marque && _marqueOfferte(c.groupe, c.production) && !(await _ecrireCompte(c, marque.checked))) return;
         fermerProduction();
@@ -2386,6 +2399,7 @@
             return (lues || []).filter((p) => !p || p.id !== id);
         }, [], { geste: MOTS.colonneRetirer });
         if (!ecrit) { _direColonnePleine(c); return; }   // refusé à l'instant de l'écriture : l'écran dit pourquoi
+        _oublierLeGesteDuTableau();
         if (c.pratique && c.pratique.configuration && _exclues(c.groupe).has(id)) await _ecrireCompte(c, true);   // l'exclusion d'une colonne partie ne reste pas
         fermerProduction();
         _rendreResultats();

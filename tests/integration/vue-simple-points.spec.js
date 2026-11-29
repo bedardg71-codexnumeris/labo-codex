@@ -507,3 +507,86 @@ test.describe('Vue simple · le panneau d’une case reste en vue avec trente é
         });
     }
 });
+
+// AMENDEMENT 7 (29 nov. 2026) — « ANNULER » APRÈS UN GESTE HORS DES CASES. Vu par Grégoire sur l'iPad (16 h 39) : un
+// résultat inscrit, puis les points de la production changés, puis « Annuler » — le changement de points restait, et le
+// résultat inscrit AVANT lui était retiré. « Annuler » ne défait que le dernier geste du tableau ; un geste qui écrit hors
+// des cases n'entre pas dans sa mémoire. Il la vide donc : « Annuler » est grisé juste après, et aucun résultat ne part.
+test.describe('Vue simple · « Annuler » ne saute pas par-dessus un geste fait hors des cases', () => {
+    async function unResultat(page) {
+        await ecran(page, 'accueil').locator('[data-param="classe"]').click();
+        await page.fill('#vs-liste', '9990001, Albatros, Ada');
+        await ecran(page, 'classe').locator('[data-action="VueSimple.creerClasse"]').click();
+        await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 1 étudiant·e.');
+        await allerA(page, 'pratique');
+        await page.locator('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]').click();
+        await production(page, 'Prod 1', 51); await production(page, 'Prod 2', 49);
+        await ecrire(page, 1, 1, '17');
+        await expect(page.locator('#tn-annuler')).toBeEnabled();
+    }
+    const colonne = (page, nom) => page.locator('#vs-tableau-hote .tn-production-regler', { hasText: new RegExp(`^${nom}$`) });
+
+    test('les trois gestes de Grégoire : 17 inscrit, les points de 51 à 60, « Annuler » — la case garde 20, « Annuler » est grisé', async ({ page }) => {
+        const erreurs = await ouvrir(page);
+        await unResultat(page);
+        await colonne(page, 'Prod 1').click();
+        await page.fill('#vs-production-points', '60');
+        await page.locator('[data-action="VueSimple.enregistrerColonne"]').click();
+        await expect(caseTn(page, 1, 1)).toHaveText('20');   // 17 sur 51 = 33,33 % → 20 sur 60
+        await expect(page.locator('#vs-total-points')).toHaveText('Total des productions : 109 points sur 100. Le total dépasse 100 de 9 points.');
+        await expect(page.locator('#tn-annuler')).toBeDisabled();
+        // Le bouton grisé ne fait rien ; le raccourci non plus (⌘Z sur Mac et iPad, Ctrl+Z ailleurs).
+        await page.locator('#tn-annuler').click({ force: true });
+        await caseTn(page, 1, 1).focus();
+        await page.keyboard.press('Control+z');
+        await page.keyboard.press('Meta+z');
+        await expect(caseTn(page, 1, 1)).toHaveText('20');
+        expect(await copies(page)).toHaveLength(1);
+        // Un geste neuf au tableau se défait comme avant.
+        await ecrire(page, 1, 2, '40');
+        await expect(page.locator('#tn-annuler')).toBeEnabled();
+        await page.locator('#tn-annuler').click();
+        await expect(cases(page)).toHaveText(['20', '+']);
+        expect(erreurs).toEqual([]);
+    });
+
+    const GESTES = {
+        'renommer une production': async (page) => { await colonne(page, 'Prod 1').click(); await page.fill('#vs-production-nom', 'Prod A'); await page.locator('[data-action="VueSimple.enregistrerColonne"]').click(); },
+        'ajouter une production': async (page) => { await production(page, 'Prod 3', 10); },
+        'retirer une colonne vide': async (page) => { await colonne(page, 'Prod 2').click(); await page.locator('[data-action="VueSimple.retirerColonne"]').click(); await page.locator('.vs-question [data-action="VueSimple.retirerColonne"]').click(); await expect(page.locator('#vs-tableau-hote .tn-production-titre')).toHaveCount(1); },
+        'changer la règle par « Régler »': async (page) => {
+            await allerA(page, 'pratique');
+            await page.locator('#vs-bloc-regle [data-action="VueSimple.regler"]').click();
+            await page.locator('input[name="vs-regle"][value="meilleurs"]').check();
+            await page.fill('#vs-regle-nombre', '1');
+            await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
+            await expect(ecran(page, 'pratique').locator('.vs-succes')).toContainText('Règle enregistrée.');
+            await allerA(page, 'resultats');
+        },
+        'offrir la reprise par « Régler »': async (page) => { await reglerLaReprise(page, { offerte: true }); await allerA(page, 'resultats'); }
+    };
+    for (const [nom, geste] of Object.entries(GESTES)) {
+        test(`après « ${nom} » : « Annuler » est grisé, le résultat inscrit avant reste`, async ({ page }) => {
+            const erreurs = await ouvrir(page);
+            await unResultat(page);
+            await geste(page);
+            await expect(page.locator('#tn-annuler')).toBeDisabled();
+            await caseTn(page, 1, 1).focus();
+            await page.keyboard.press('Control+z');
+            await expect(caseTn(page, 1, 1)).toHaveText('17');
+            expect(await copies(page)).toHaveLength(1);
+            expect(erreurs).toEqual([]);
+        });
+    }
+
+    test('sans geste hors des cases, « Annuler » défait toujours la dernière inscription, même après un détour par un autre écran', async ({ page }) => {
+        const erreurs = await ouvrir(page);
+        await unResultat(page);
+        await allerA(page, 'note');
+        await allerA(page, 'resultats');
+        await expect(page.locator('#tn-annuler')).toBeEnabled();
+        await page.locator('#tn-annuler').click();
+        await expect(caseTn(page, 1, 1)).toHaveText('+');
+        expect(erreurs).toEqual([]);
+    });
+});
