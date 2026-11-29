@@ -94,7 +94,7 @@ Le dépistage (`contexte-qualification.js`, `interpretation-config.js`) lit ses 
 
 **`index.html`**
 - Aide › « SOLO et l'échelle de départ (IDME) » : le tableau dit « I » 0 à 59,99 %, « D » 60 à 74,99 %, valeur 60. *Supposition nommée* : ce tableau décrit ce que l'application installe ; il devenait faux pour toute nouvelle personne. Une personne déjà installée y lira 60 alors que son échelle dit 65 (section 7).
-- Le jeton anti-cache de `js/echelles.js` passe à `20261129a`.
+- Le jeton anti-cache de `js/echelles.js` passe à `20261128b` : la sentinelle `sentinelle-anticache-fichiers-modifies` exige un jeton changé depuis la release précédente et daté du jour du build (28 nov.) ; la prochaine release le remontera.
 
 **Où paraît le nom « Échelle de départ (IDME) »** (rapporté, non changé) : `js/echelles.js:421` (le semis) ; `js/main.js:203` (le renommage de l'ancien nom) ; `js/parcours-evaluer.js:789`, `:895`, `:896` (le parcours « Évaluer ») ; `js/accompagnement-contenu-terme.js:119` (le glossaire) ; `index.html:10084`, `:10617`, `:10657` (l'Aide). Non mesuré : si le nom d'une échelle s'imprime sur un document remis à l'élève.
 

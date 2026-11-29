@@ -201,8 +201,8 @@ describe('T — le texte des deux seuils, là où une personne les règle', () =
 describe('A — l\'Aide dit les valeurs semées', () => {
     it('A1 le tableau de l\'échelle de départ : « I » 0 à 59,99 % (40), « D » 60 à 74,99 % (60), « M » 75 à 84,99 % (75)', () => {
         const html = lire('index.html');
-        const tableau = tranche(html, 'L\'«&nbsp;Échelle de départ (IDME)&nbsp;», que l\'application installe', '</table>');
-        const rangees = [...new JSDOM(`<table>${tableau.slice(tableau.indexOf('<tbody>'))}</table>`).window.document.querySelectorAll('tr')]
+        const corps = tranche(tranche(html, 'L\'«&nbsp;Échelle de départ (IDME)&nbsp;», que l\'application installe', '</table>'), '<tbody>', '</tbody>');
+        const rangees = [...new JSDOM(`<table>${corps}</tbody></table>`).window.document.querySelectorAll('tr')]
             .map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent.replace(/ /g, ' ').trim()));
         const parCode = Object.fromEntries(rangees.map((r) => [r[0].charAt(0), r.slice(2)]));
         expect(parCode.I).toEqual(['0 à 59,99 %', '40']);
