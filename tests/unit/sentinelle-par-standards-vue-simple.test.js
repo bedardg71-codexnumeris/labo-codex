@@ -82,15 +82,19 @@ describe('V2. Les cartes des modèles', () => {
     it('les deux cartes actuelles sont celles d\'avant, mot pour mot, dans le même ordre', () => {
         // ↻ 27 nov. 2026 (trois familles, texte 16) : le titre du modèle devient « Hybride » ; le texte dessous ne change pas.
         // ↻ 28 nov. 2026 (décision de Grégoire, 8 h 40) : « Cumulative par niveaux » ; le texte dessous ne change toujours pas.
-        expect(cartes).toContain(`            { famille: 'standards', modele: 'STD-n-meilleurs', titre: 'Cumulative par niveaux', texte: 'Chaque production reçoit un niveau. La note est le cumul de tous ces niveaux ; tu peux ensuite ne retenir que les meilleurs ou les plus récents.', lien: 'Choisir ce modèle' },
-            { famille: 'specifications', modele: 'SPE-simple', titre: 'Par spécifications', texte: 'Chaque production est acceptable ou non acceptable. La note dépend du nombre de productions acceptables.', lien: 'Choisir les spécifications' },`);
+        // ↻ 29 nov. 2026 (la vue simple aux trois familles, textes 28 et 29 acceptés par Grégoire) : ces cartes sont celles de
+        // la famille ALTERNATIVE. Le modèle par niveaux n'a plus de carte (« Choisir la cumulative », « Choisir l'hybride ») ;
+        // « Par spécifications » garde son titre, son modèle et son bouton, et reçoit sa description du 29 nov.
+        expect(cartes).not.toContain("famille: 'standards'");
+        expect(cartes).toContain("            { famille: 'specifications', modele: 'SPE-simple', titre: 'Par spécifications', texte: 'Tu décris des tâches et les exigences de chaque tâche.");
+        expect(cartes).toContain("lien: 'Choisir les spécifications' },");
     });
 
-    it('la troisième : « Par standards », famille `cibles`, la mention « À l\'essai » (lue sans survol : un paragraphe de la carte)', () => {
-        // Release 1.253.0 (21 nov. 2026) : la mention est allumée par UNE constante, commune à la vue étendue
-        // (`EnsemblesCibles.A_L_ESSAI`) ; le détail est verrouillé par sentinelle-par-standards-a-l-essai.test.js.
-        expect(cartes).toMatch(/\{ famille: 'cibles', modele: 'par-standards', titre: 'Par standards', essai: true, /);
-        expect(tranche(VS, 'function _choixModeleHTML() {', '\n    }')).toContain('<p class="vs-etape-essai">${esc(window.EnsemblesCibles.MOT_A_L_ESSAI)}</p>');
+    // ↻ 29 nov. 2026 (amendement 5 de la vue simple aux trois familles, décision de Grégoire) : la mention « À l'essai » de « Par standards » est retirée partout ;
+    // le détail est verrouillé par sentinelle-par-standards-sans-mention-essai.test.js.
+    it('« Par standards », famille `cibles`, sans la mention « À l\'essai »', () => {
+        expect(cartes).toMatch(/\{ famille: 'cibles', modele: 'par-standards', titre: 'Par standards', texte: '/);
+        expect(tranche(VS, 'function _choixModeleHTML() {', '\n    }')).not.toMatch(/essai/i);
     });
 });
 

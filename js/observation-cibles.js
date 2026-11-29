@@ -173,8 +173,7 @@
     }
 
     function _titreHTML() {
-        const essai = (window.EnsemblesCibles && typeof window.EnsemblesCibles.etiquetteEssaiHTML === 'function') ? window.EnsemblesCibles.etiquetteEssaiHTML() : '';
-        return `<h3 class="modal-titre" id="oc-titre">${esc(MOTS.titre)} ${essai}</h3>`;
+        return `<h3 class="modal-titre" id="oc-titre">${esc(MOTS.titre)}</h3>`;
     }
 
     function _choixHTML() {

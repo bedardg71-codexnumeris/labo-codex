@@ -238,6 +238,12 @@ body.vue-simple .codex-menu {
     font-size: 0.9rem;
 }
 
+/* Une étape faite (amendement 4) : une coche à la place du numéro, pleine. */
+.vs-etape-rang--faite {
+    background: var(--accent-primaire);
+    color: var(--surface-carte);
+}
+
 .vs-etape-titre {
     margin: 0;
     font-size: 1rem;
@@ -252,18 +258,6 @@ body.vue-simple .codex-menu {
     color: var(--texte-secondaire);
 }
 
-/* « À l'essai » (21 nov. 2026) : la mention se lit sans survol, sous le titre de la carte — un mot discret, encadré,
-   jamais la couleur d'une alerte. */
-.vs-etape-essai {
-    margin: 6px 0 0;
-    padding: 2px 8px;
-    border: 1px solid var(--bordure-claire);
-    border-radius: var(--radius-petit);
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--texte-secondaire);
-}
-
 .vs-etape-etat {
     margin: 0 0 12px;
     font-size: 0.85rem;
@@ -273,6 +267,77 @@ body.vue-simple .codex-menu {
 
 .vs-etape-lien {
     margin-top: auto;
+}
+
+/* Les deux pratiques de la famille alternative (29 nov. 2026) : deux colonnes ; sous 600 px, l'une sous l'autre (règle commune). */
+.vs-etapes--deux {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* ---------- L'écran des familles (29 nov. 2026) ---------- */
+
+/* Sous la phrase d'introduction, sur sa propre ligne : le seuil commun aux trois familles. */
+.vs-familles-seuil {
+    margin-top: -8px;
+    font-weight: 600;
+}
+
+/* L'étiquette d'une famille : la MÊME couleur neutre pour les trois (le bleu marine des boutons), aucune couleur par famille. */
+.vs-famille-etiquette {
+    margin: 0 0 10px;
+    padding: 3px 10px;
+    border-radius: var(--radius-petit);
+    background: var(--btn-principal);
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.vs-famille-lignes {
+    margin: 0 0 14px;
+    font-size: 0.88rem;
+    line-height: 1.45;
+}
+
+.vs-famille-lignes div + div {
+    margin-top: 8px;
+}
+
+.vs-famille-lignes dt {
+    font-weight: 600;
+    color: var(--texte-principal);
+}
+
+.vs-famille-lignes dd {
+    margin: 0;
+    color: var(--texte-secondaire);
+}
+
+.vs-familles-production {
+    margin: var(--espacement-moyen) 0 0;
+    max-width: 68ch;
+}
+
+/* L'écran de l'hybride : l'explication d'un choix, sous lui, alignée sur son libellé. */
+.vs-sous-choix {
+    margin: -6px 0 6px 30px;
+}
+
+.vs-hybride-selections {
+    margin-top: 0;
+}
+
+/* Un filet, sans mot de plus, entre la case de la reprise et les trois choix (amendement 4, 29 nov. 2026). */
+.vs-filet {
+    margin: 12px 0;
+    border: 0;
+    border-top: 1px solid var(--bordure-claire);
+}
+
+/* Le champ du nombre, juste sous le choix sélectionné. */
+.vs-nombre.vs-sous-choix {
+    margin: 0 0 10px 30px;
 }
 
 @media (max-width: 999px) {

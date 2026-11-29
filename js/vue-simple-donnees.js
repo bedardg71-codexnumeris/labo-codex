@@ -332,7 +332,86 @@
         if (type === FAMILLES.CIBLES) return FAMILLES.CIBLES;
         if (/standard/i.test(type)) return FAMILLES.STD;
         if (/sp[ée]cification/i.test(type)) return FAMILLES.SPE;
+        // EN POINTS (29 nov. 2026) : une pratique cumulative née en vue simple (`configuration.inscription === 'points'`) se
+        // suit ici, avec les écrans des pratiques qui cumulent. Toute autre pratique cumulative (née en vue étendue, évaluée
+        // avec des grilles) reste « autre » : elle se suit en vue étendue, comme avant.
+        if (/sommati/i.test(type) && enPoints(p)) return FAMILLES.STD;
         return 'autre';
+    }
+
+    /* ============================== EN POINTS (29 nov. 2026, lot « la vue simple note aussi en points ») ==============================
+       « La cumulative est généralement par points. […] la pratique hybride est vraiment hybride parce qu'elle permet à la
+       fois les points et les niveaux » (Grégoire, 29 nov. 2026). Une pratique EN POINTS le dit dans sa configuration
+       (`inscription: 'points'`) : ses productions portent des points (leur pondération), une case reçoit un nombre, et la
+       copie porte ce résultat en pourcentage.
+       DEUX MOTEURS EXISTANTS, AUCUN MODIFIÉ (mesuré dans le navigateur le 29 nov. 2026) :
+         · « Tous les résultats comptent » : le moteur CUMULATIF (type `sommative`) — chaque production pèse ses points ;
+         · une sélection (« les plus récents », « les meilleurs ») : le moteur PAR NIVEAUX (type `standards`), qui trie les
+           pourcentages et fait compter les résultats retenus À PARTS ÉGALES (règle acceptée par Grégoire, 13 h 44).
+       Le TYPE d'une pratique en points suit donc sa règle ; la famille que l'écran dit, elle, se déduit toujours des réglages. */
+
+    function enPoints(pratique) {
+        return !!(pratique && pratique.configuration && pratique.configuration.inscription === 'points');
+    }
+
+    /** Pose le type (et le code de la fiche) que le calcul suit. */
+    function _poserType(p, type) {
+        p.type = type;
+        p.pratiques = [type === 'sommative' ? 'SOM' : 'STD'];
+        p.configuration.type = type;
+        if (type === 'sommative' && !p.configuration.methodeCalcul) p.configuration.methodeCalcul = 'moyenne-ponderee';
+        return p;
+    }
+
+    /** Le type d'une pratique en points, selon sa règle : cumulatif quand tout compte, par niveaux (à parts égales) quand elle retient. */
+    function _typeEnPoints(pratique) {
+        return regleStd(pratique).methode === 'tous' ? 'sommative' : 'standards';
+    }
+
+    /**
+     * La pratique cumulative en points, née du modèle cumulatif fourni : tout compte, jetons refusés. Elle porte déjà la
+     * sélection « toutes » (que le moteur cumulatif ne lit pas), pour que la règle se lise et se règle comme ailleurs.
+     */
+    function pratiqueEnPoints(modeleCumulatif, { id, nom, maintenant }) {
+        const p = pratiqueDepuisModele(modeleCumulatif, { id, nom, echelleId: null, maintenant });
+        p.configuration.inscription = 'points';
+        p.configuration.notesFinales = false;
+        p.configuration.portfolio = { actif: true, utiliser: true, methodeSelection: 'tous' };
+        return _poserType(p, 'sommative');
+    }
+
+    /** La règle d'une pratique en points : la sélection, puis le type que cette sélection demande. */
+    function poserRegleEnPoints(pratique, regle) {
+        const p = poserRegleStd(pratique, regle);
+        return _poserType(p, _typeEnPoints(p));
+    }
+
+    /** « En points » ou « En niveaux » : en niveaux, le moteur par niveaux, comme avant ce lot ; en points, le type suit la règle. */
+    function poserInscription(pratique, inscription) {
+        const p = _copie(pratique);
+        p.configuration.portfolio = Object.assign({ actif: true, utiliser: true }, p.configuration.portfolio || {});
+        if (inscription === 'points') {
+            p.configuration.inscription = 'points';
+            return _poserType(p, _typeEnPoints(p));
+        }
+        delete p.configuration.inscription;
+        return _poserType(p, 'standards');
+    }
+
+    /** « Quel résultat compte après une reprise ? » : 'meilleur' (le meilleur des deux, au départ) ou 'reprise'. */
+    function repriseCompte(pratique) {
+        return ((pratique || {}).configuration || {}).repriseCompte === 'reprise' ? 'reprise' : 'meilleur';
+    }
+
+    function poserRepriseCompte(pratique, compte) {
+        const p = _copie(pratique);
+        if (compte === 'reprise') p.configuration.repriseCompte = 'reprise'; else delete p.configuration.repriseCompte;
+        return p;
+    }
+
+    /** Le total des points des productions (celles qui en ont). */
+    function totalDesPoints(productions) {
+        return (productions || []).reduce((total, p) => { const n = Number(p && p.ponderation); return total + ((Number.isFinite(n) && n > 0) ? n : 0); }, 0);
     }
 
     /** Les règles des standards offertes en vue simple : celles des deux modèles existants, et « toutes ». */
@@ -388,6 +467,78 @@
         if (pf.minimumCompletion === undefined || pf.minimumCompletion === pf.nombreARetenir) pf.minimumCompletion = n;
         pf.nombreARetenir = n;
         return p;
+    }
+
+    /* ============================== LES TROIS FAMILLES (29 nov. 2026) ==============================
+       L'écran « Pratique de notation » fait choisir une FAMILLE (cumulative, hybride, alternative), puis le modèle ou le
+       réglage. « Choisir la cumulative » et « Choisir l'hybride » installent le MÊME modèle (`STD-n-meilleurs`) avec des
+       réglages différents. La famille que l'écran dit n'est jamais décidée ici : elle se déduit de ces réglages par la
+       règle du registre (`familleDeduiteDeLaPratique`, lot du 28 nov. 2026), que `vue-simple.js` interroge. */
+
+    /**
+     * LA REPRISE DÉCLARÉE (amendement 4, 29 nov. 2026, décision de Grégoire après l'essai sur l'iPad) : EXACTEMENT le bloc
+     * que la fiche de la vue étendue écrit elle-même quand on y coche « Activer » avec 1 jeton (`lireBlocJetonsMat`,
+     * pratiques-gestion.js ; mesuré dans le navigateur le 29 nov.). La fiche affiche alors 1 et reste modifiable. Ce bloc
+     * plat n'a qu'UN nombre, qui vaut pour le délai et pour la reprise : il donne donc aussi un jeton de délai (2 jours), et
+     * la reprise ciblée y est active, comme dans une fiche qu'on vient de cocher. La vue simple ne compte pas les jetons et
+     * n'en accorde aucun : ce compte reste en vue étendue.
+     */
+    function blocRepriseDeclaree() {
+        return { actif: true, nombre: 1, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' };
+    }
+
+    /** Les jetons de la pratique sont-ils réglés AILLEURS que dans le bloc plat de la fiche (`configuration.jetons`,
+     *  `config.jetons` : l'assistant, un import) ? Le moteur les lit d'abord ; le bloc plat serait ignoré (règle de
+     *  `jetonsReglesAilleurs`, pratiques-gestion.js). La reprise ne se règle alors pas ici. */
+    function jetonsReglesAilleurs(pratique) {
+        return !!(pratique && ((pratique.configuration && pratique.configuration.jetons) || (pratique.config && pratique.config.jetons)));
+    }
+
+    /**
+     * Offre ou retire la reprise, dans le bloc plat que la fiche lit et écrit. OFFRIR : un bloc déjà réglé (il porte un
+     * nombre) est rallumé tel quel ; sinon, le bloc de départ (`blocRepriseDeclaree`). RETIRER : le bloc est éteint, ses
+     * valeurs gardées, comme quand la fiche décoche « Activer ». Rien d'autre ne bouge : aucun résultat, aucune reprise déjà
+     * faite (elles se lisent sur les évaluations, pas ici). Pure.
+     */
+    function poserReprise(pratique, offerte) {
+        const p = _copie(pratique);
+        const bloc = (p.jetons && typeof p.jetons === 'object') ? p.jetons : null;
+        if (offerte) p.jetons = (bloc && bloc.nombre !== undefined) ? Object.assign({}, bloc, { actif: true }) : blocRepriseDeclaree();
+        else p.jetons = Object.assign({}, bloc || {}, { actif: false });
+        return p;
+    }
+
+    /** Le nombre de productions retenues, tel qu'il est écrit dans son champ : un entier, 1 à 99. Un champ vide n'en est pas un. */
+    function nombreRetenuValide(v) {
+        const t = String(v == null ? '' : v).trim();
+        return /^\d+$/.test(t) && Number(t) >= 1 && Number(t) <= 99;
+    }
+
+    /**
+     * La pratique hybride : la pratique née du modèle (`pratiqueDepuisModele`), avec la sélection choisie (`tous`, `recents`
+     * ou `meilleurs`, et le nombre retenu) et, si une reprise est offerte, la reprise déclarée. Sans reprise, le refus de
+     * jetons du modèle (`jetons: { actif: false }`) reste tel quel. Pure : rend une pratique neuve.
+     * @param {Object} pratique - `pratiqueDepuisModele(...)`
+     * @param {{reprise: boolean, methode: string, nombre: (number|string)}} choix
+     */
+    function pratiqueHybride(pratique, choix) {
+        const c = choix || {};
+        const regle = { methode: c.methode, nombre: c.methode === 'tous' ? undefined : c.nombre };
+        const p = enPoints(pratique) ? poserRegleEnPoints(pratique, regle) : poserRegleStd(pratique, regle);
+        return c.reprise ? poserReprise(p, true) : p;
+    }
+
+    /**
+     * Une pratique libre (qu'aucun groupe n'emploie) a-t-elle exactement les réglages choisis à l'écran de l'hybride ? Elle
+     * est alors reprise telle quelle, sans rien y écrire ; sinon une pratique neuve naît.
+     * @param {boolean} offreDesReprises - ce que la règle de déduction dit de cette pratique (`hybrideParReprises`)
+     */
+    function memesReglagesHybrides(pratique, choix, offreDesReprises) {
+        const c = (pratique && pratique.configuration) || {};
+        if (c.categories && c.categories.actif) return false;
+        const regle = regleStd(pratique);
+        const nombre = Math.max(1, Math.min(99, parseInt(choix.nombre, 10) || 0));
+        return regle.methode === choix.methode && (choix.methode === 'tous' || regle.nombre === nombre) && !!offreDesReprises === !!choix.reprise;
     }
 
     /* ============================== LA PRATIQUE SE RÈGLE (principe de Grégoire, 9 nov. 2026, 19 h 39) ==============================
@@ -771,7 +922,8 @@
         applicationVide, vueAuDemarrage,
         analyserListeCollee, refusParCause, CLES_DE_RESULTATS, PREFIXES_DU_GROUPE, elevesDuGroupe, porteursDeResultats, nomCoursParDefaut, elevesDEssai,
         trimestreDeLaDate, ficheEleve, groupeCoursLeger, productionLegere,
-        pratiqueDepuisModele, regleStd, poserRegleStd, familleDeLaPratique,
+        pratiqueDepuisModele, regleStd, poserRegleStd, familleDeLaPratique, enPoints, pratiqueEnPoints, poserRegleEnPoints, poserInscription, repriseCompte, poserRepriseCompte, totalDesPoints,
+        blocRepriseDeclaree, jetonsReglesAilleurs, poserReprise, nombreRetenuValide, pratiqueHybride, memesReglagesHybrides,
         etiquettesDepuisLignes, refusDesCibles, poidsDUneCibleNeuve, cibleSimple, ciblesNeuves, brouillonDesCibles, gestesCibles, ciblesReglees, poidsEgaux,
         brouillonDeLaPratique, gestes, refusDesNiveaux, refusDesSpecifications, niveauxRegles, echelleReglee, niveauxChanges, poserSpecifications, NOM_ECHELLE,
         resultatsAMettreAJour, appliquerMiseAJour, colonneModifiee, poserCompte,

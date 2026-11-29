@@ -39,15 +39,20 @@
         confidentialiteTete: 'Tes données restent chez toi.',
         confidentialite: (sauvegarder) => `Tout ce que tu entres ici est gardé dans ton navigateur, sur cet appareil. Rien n’est transmis à un serveur, personne d’autre n’y a accès. Pour en garder une copie, utilise « ${sauvegarder} ».`,
         sousTitreAccueil: 'Quatre étapes, de ta liste d’étudiant·es à ta note finale.',
+        // PROPOSÉ par Claude Code (29 nov. 2026), à relire : ce que la coche d'une étape faite dit à un lecteur d'écran (invisible à l'écran).
+        etapeFaite: 'Étape faite',
         // Cartes 2 et 3 : ACCEPTÉES par Grégoire, mot pour mot (22 nov. 2026, 9 h 12) — « Par standards » trouvable en vue simple.
         cartes: [
-            { ecran: 'classe', titre: 'Ta classe', texte: 'Colle ta liste d’étudiant·es : DA, nom, prénom.', lien: 'Coller ma liste' },
-            { ecran: 'pratique', titre: 'Ta pratique', texte: 'Choisis un modèle : par standards, par spécifications ou cumulative par niveaux. Tu règles ensuite ce qui construit la note.', lien: 'Choisir un modèle' },
-            { ecran: 'resultats', titre: 'Tes résultats', texte: 'Inscris un niveau, ou acceptable / non acceptable, dans un tableau : tes étudiant·es en lignes, tes cibles ou tes productions en colonnes.', lien: 'Ouvrir le tableau' },
+            // `lienFait` (amendement 4, 29 nov. 2026, mots de Grégoire) : le mot du bouton une fois l'étape faite.
+            { ecran: 'classe', titre: 'Ta classe', texte: 'Colle ta liste d’étudiant·es : DA, nom, prénom.', lien: 'Coller ma liste', lienFait: 'Voir ma classe' },
+            // ↻ 29 nov. 2026 (trois familles) : la carte 2, ACCEPTÉE par Grégoire, mot pour mot (textes 2, 3 et 4).
+            { ecran: 'pratique', titre: 'Ta pratique de notation', texte: 'Choisis comment ta note se construit : par cumul, par objectifs et seuils, ou entre les deux. Tu règles ensuite la pratique que tu as choisie.', lien: 'Choisir ma pratique', lienFait: 'Régler ma pratique' },
+            { ecran: 'resultats', titre: 'Tes résultats', texte: 'Inscris le résultat de chaque production dans un tableau : tes étudiant·es en lignes, tes productions ou tes cibles en colonnes.', lien: 'Ouvrir le tableau' },   // ↻ lot « points » (29 nov. 2026), texte posé par Cowork
             { ecran: 'note', titre: 'Ta note finale', texte: 'Vois la note de chaque étudiant·e et exporte-les en CSV, prêtes pour ton relevé.', lien: 'Voir les notes' }
         ],
         // PROPOSÉ par Claude Code (9 nov. 2026) ; « élève » remplacé par « étudiant·e » sur décision de Grégoire
-        nav: { accueil: 'Accueil', classe: 'Classe', pratique: 'Pratique', resultats: 'Résultats', note: 'Note finale' },
+        // ↻ 29 nov. 2026 : « Pratique de notation » (texte 1, accepté par Grégoire).
+        nav: { accueil: 'Accueil', classe: 'Classe', pratique: 'Pratique de notation', resultats: 'Résultats', note: 'Note finale' },
         // — Classe
         classeTitre: 'Ta classe',
         classeIntro: 'Colle ta liste d’étudiant·es, une ligne par étudiant·e : DA, nom, prénom.',
@@ -77,12 +82,12 @@
         // PROPOSÉ par Claude Code (10 nov. 2026) : la même personne ne s'inscrit qu'une fois par trimestre (règle de la vue étendue).
         // ↻ 22 nov. 2026, 9 h 54 : la sortie nommée (proposée par Claude Code, acceptée par Grégoire). Le bouton est interpolé
         // (`groupeEssai`) pour ne jamais en diverger.
-        groupeAucunNouveau: (essai) => `Toutes ces personnes sont déjà inscrites ce trimestre : le groupe n’a pas été créé. Pour essayer un modèle, utilise « ${essai} ».`,
+        groupeAucunNouveau: (essai) => `Toutes ces personnes sont déjà inscrites ce trimestre : le groupe n’a pas été créé. Pour essayer une pratique de notation, utilise « ${essai} ».`,   // ↻ amendement 5 (29 nov. 2026, accepté par Grégoire)
         // « Créer un groupe d'essai » : ACCEPTÉ par Grégoire (22 nov. 2026, 9 h 39). Le nom du cours, l'aide et l'avis :
         // proposés par Claude Code, ACCEPTÉS par Grégoire (22 nov. 2026, 9 h 54).
         groupeEssai: 'Créer un groupe d’essai',
         groupeEssaiNom: 'Cours d’essai',
-        groupeEssaiAide: 'Pour essayer un modèle sans toucher à tes groupes : un groupe de quatre personnes fictives, rien à coller.',
+        groupeEssaiAide: 'Pour essayer une pratique de notation sans toucher à tes groupes : un groupe de quatre personnes fictives, rien à coller.',
         groupeEssaiCree: (n) => `Groupe d’essai créé, avec ${n} personnes fictives.`,
         // PROPOSÉ : la cause de l'import de la vue étendue (« Déjà inscrit… ce trimestre », validée le 19 sept. 2026), tournée
         // sans accord, comme tous les mots de la vue simple (décision de Grégoire du 9 nov., 20 h 49).
@@ -103,17 +108,72 @@
         sansClasse: 'Commence par ta classe : colle ta liste d’étudiant·es.',
         sansClasseLien: 'Coller ma liste',
         // — Pratique
-        pratiqueTitre: 'Ta pratique',
-        pratiqueIntro: 'Choisis un modèle. Tu régleras ensuite la règle qui construit la note.',
+        pratiqueTitre: 'Ta pratique de notation',   // ↻ amendement 4 (29 nov. 2026)
+        /* LES TROIS FAMILLES (29 nov. 2026). Textes ACCEPTÉS par Grégoire, mot pour mot (8 h 04 à 8 h 55 ; amendements de
+           9 h 16 et de 9 h 22) : ne pas les reformuler. Règle d'écriture de Grégoire (29 nov., à l'essai) : chaque phrase nomme
+           ce dont elle parle ; on cumule des POINTS, une production obtient un RÉSULTAT, la NOTE sort à la fin ; le mot
+           « niveau » ne paraît pas à l'écran des familles (sentinelle : tests/unit/vue-simple-trois-familles.test.js). */
+        familles: {
+            titre: 'Comment veux-tu construire la note de ton cours ?',
+            intro: 'Il existe trois familles de pratiques, donc trois façons de construire une note. Choisis la famille qui dit ce que ta note doit certifier.',
+            seuil: 'Dans les trois familles, la note finale est chiffrée, et le cours est réussi à partir de 60\u00a0%.',
+            intitules: ['Ce qui compte', 'Reprise', 'La note'],
+            cartes: [
+                { cle: 'cumulative', etiquette: 'Cumulative', titre: 'Tu cumules tous les résultats',
+                    accroche: 'C’est la notation habituelle. Chaque production donne des points, et tous ces points s’additionnent.',
+                    lignes: ['Tous les résultats du trimestre, du premier au dernier, chacun selon sa pondération.',
+                        'Aucune. Une fois inscrit, le résultat d’une production est définitif.',
+                        'Elle s’obtient par cumul de tous les résultats.'],
+                    lien: 'Choisir la cumulative' },
+                { cle: 'hybride', etiquette: 'Hybride', titre: 'Tu cumules, mais un résultat peut être repris',
+                    accroche: 'Entre les deux. Tu cumules encore des points, mais le résultat d’une production n’est pas définitif.',
+                    lignes: ['Tous les résultats, ou seulement ceux que ta règle retient : les plus récents, ou les meilleurs.',
+                        'Au moins une possibilité. Après ta rétroaction, l’étudiant·e peut reprendre un travail et améliorer son résultat.',
+                        'Elle s’obtient encore par cumul. Ta règle est la même pour tout le groupe, mais elle ne retient pas les mêmes résultats pour chacun.'],
+                    lien: 'Choisir l’hybride' },
+                { cle: 'alternative', etiquette: 'Alternative', titre: 'Tu fixes des objectifs et des seuils',
+                    accroche: 'C’est l’inverse du cumul. Tu ne comptes plus des points : tu observes ce que l’étudiant·e démontre pour chaque objectif.',
+                    lignes: ['Ce qui est démontré pour chaque objectif, peu importe le moment du trimestre où cela arrive.',
+                        'Plusieurs possibilités. L’étudiant·e peut reprendre jusqu’à ce que le seuil soit atteint.',
+                        'Elle ne s’obtient pas par cumul. Elle se construit d’après les seuils que l’étudiant·e a atteints.'],
+                    lien: 'Choisir l’alternative' }
+            ],
+            production: 'Dans l’application, une production est tout ce que l’étudiant·e fait pour apprendre et que tu évalues : une rédaction, un calcul, une mesure sur le terrain, une manipulation en laboratoire ou une œuvre.',
+            // PROPOSÉ par Claude Code (29 nov. 2026), à relire : le geste qui ramène des écrans « alternative » et « hybride » à l'écran des familles.
+            retour: 'Revenir aux trois familles de pratiques'
+        },
+        // Après « Choisir l'alternative » (textes 26 et 27) ; les deux cartes sont `modeles`, plus bas.
+        alternative: {
+            titre: 'Quelle pratique alternative veux-tu ?',
+            intro: 'La famille alternative offre ici deux pratiques. Les deux pratiques fixent des seuils, mais elles n’observent pas la même chose.'
+        },
+        // Après « Choisir l'hybride » (textes 30 à 36). Le nombre retenu se demande avec `regleNombre`.
+        hybride: {
+            titre: 'Comment un résultat peut-il être révisé ?',
+            intro: 'Dans une pratique hybride, la note s’obtient encore par cumul, mais le résultat d’une production n’est pas définitif. Indique ce que tu offres à tes étudiant·es.',
+            reprise: 'J’offre une possibilité de reprise',
+            repriseAide: 'Après ta rétroaction, l’étudiant·e peut reprendre une production et améliorer son résultat.',
+            selections: [
+                { methode: 'tous', mot: 'Tous les résultats comptent' },
+                { methode: 'recents', mot: 'Je retiens les résultats les plus récents', aide: 'Les premières productions servent à apprendre. Seules les dernières productions comptent dans la note.' },
+                { methode: 'meilleurs', mot: 'Je retiens les meilleurs résultats', aide: 'Pour chaque étudiant·e, seuls ses meilleurs résultats comptent dans la note.' }
+            ],
+            cumulative: 'Sans reprise et sans sélection, ta pratique est cumulative.',
+            // Lot « points » (29 nov. 2026, règle acceptée par Grégoire à 13 h 44 ; texte posé par Cowork) : sous les choix de sélection.
+            partsEgales: 'Quand tu retiens des résultats, chaque résultat retenu compte autant que les autres, quel que soit le nombre de points de sa production.',
+            // PROPOSÉ par Claude Code (29 nov. 2026), à relire : le bouton qui crée la pratique hybride.
+            creer: 'Créer ma pratique hybride'
+        },
+        // Le NOM de la pratique installée par chacun des deux boutons qui installent le modèle par niveaux : « Cumulative »,
+        // « Hybride » (décision de Grégoire après l'essai sur l'iPad, 29 nov. 2026, amendement 4 ; avant : « Cumulative par
+        // niveaux », « Hybride par niveaux »). Une pratique déjà installée garde son nom : rien n'est réécrit.
+        nomsQuiCumulent: { cumulative: 'Cumulative', hybride: 'Hybride' },
+        // Les deux pratiques de la famille alternative (textes 28 et 29 ; le 29 amendé à 9 h 22). Leurs boutons gardent leurs mots.
         modeles: [
-            // 28 nov. 2026 (décision de Grégoire, 8 h 40) : ce modèle s'appelle « Cumulative par niveaux ». Il installe la même pratique
-            // (toutes les productions, jetons refusés) : sa famille déduite est la cumulative. Une pratique déjà installée garde son nom.
-            { famille: 'standards', modele: 'STD-n-meilleurs', titre: 'Cumulative par niveaux', texte: 'Chaque production reçoit un niveau. La note est le cumul de tous ces niveaux ; tu peux ensuite ne retenir que les meilleurs ou les plus récents.', lien: 'Choisir ce modèle' },
-            { famille: 'specifications', modele: 'SPE-simple', titre: 'Par spécifications', texte: 'Chaque production est acceptable ou non acceptable. La note dépend du nombre de productions acceptables.', lien: 'Choisir les spécifications' },
-            // « Par standards », À L'ESSAI (21 nov. 2026 ; décision de Grégoire, 14 h 19). Mots PROPOSÉS
-            // (TEXTES-2026-11-21-par-standards-vue-simple.md). La famille se reconnaît à son type (`cibles`), jamais à son nom.
-            // `essai` : la carte porte la mention « À l'essai » tant que `EnsemblesCibles.A_L_ESSAI` est allumée (une seule constante).
-            { famille: 'cibles', modele: 'par-standards', titre: 'Par standards', essai: true, texte: 'Tu écris les cibles de ton cours. Chaque étudiant·e reçoit un niveau par cible ; la note vient du meilleur niveau démontré pour chaque cible.', lien: 'Choisir ce modèle' }
+            { famille: 'specifications', modele: 'SPE-simple', titre: 'Par spécifications', texte: 'Tu décris des tâches et les exigences de chaque tâche. Une tâche est acceptable quand elle respecte toutes ses exigences. Sinon, la tâche n’est pas encore acceptable. La note dépend du nombre de tâches acceptables, et l’étudiant·e peut choisir ses tâches d’après la note visée.', lien: 'Choisir les spécifications' },
+            // « Par standards » : la famille se reconnaît à son type (`cibles`), jamais à son nom. La mention « À l'essai » est
+            // retirée partout (décision de Grégoire, 29 nov. 2026, amendement 5 ; elle annule celle du 21 nov.).
+            { famille: 'cibles', modele: 'par-standards', titre: 'Par standards', texte: 'Tu écris les cibles d’apprentissage de ton cours. Pour chaque cible, tu situes l’étudiant·e sur une échelle de niveaux, de part et d’autre du seuil minimal de réussite. La note se construit d’après les niveaux que l’étudiant·e a démontrés pour chaque cible.', lien: 'Choisir les standards' }
         ],
         // — « Par standards » (21 nov. 2026, à l'essai) : mots PROPOSÉS
         ciblesTitre: 'Tes cibles',
@@ -141,7 +201,44 @@
         noteCibles: 'La moyenne des niveaux retenus de tes cibles. Tant qu’une cible n’a aucun niveau, la note attend : les cibles en attente sont nommées.',
         noteCiblesSeuil: 'Un second seuil, réglé en vue étendue, peut plafonner la note.',
         noteCiblesFinales: 'Notes finalisées (vue étendue) : une cible sans niveau compte pour 0\u00a0%.',
-        pratiqueModele: 'Modèle',
+        pratiqueModele: 'Famille',   // ↻ amendement 4 (29 nov. 2026) ; avant : « Modèle »
+        // LA REPRISE, au réglage (amendement 4, textes de Grégoire). `enregistree` : PROPOSÉ par Claude Code, à relire.
+        reprise: {
+            titre: 'La reprise',
+            offerte: 'Tu offres une possibilité de reprise. Après ta rétroaction, l’étudiant·e peut reprendre une production et améliorer son résultat.',
+            nonOfferte: 'Tu n’offres pas de possibilité de reprise.',
+            enregistree: 'Reprise enregistrée.'
+        },
+        // Après un réglage qui change la FAMILLE déduite (amendement 5, 29 nov. 2026 ; textes posés par Cowork, à relire) : la
+        // phrase suit « Reprise enregistrée. » ou « Règle enregistrée. ».
+        familleMaintenant: { hybride: 'Ta pratique est maintenant hybride.', cumulative: 'Ta pratique est maintenant cumulative.' },
+        /* EN POINTS (29 nov. 2026, lot « la vue simple note aussi en points »). Textes posés par Cowork, à relire par
+           Grégoire à l'écran ; ceux marqués PROPOSÉ sont de Claude Code. */
+        points: {
+            champ: 'Points',
+            // PROPOSÉ : ce que le formulaire d'une production dit quand le champ « Points » n'a pas un entier de 1 à 100.
+            refus: 'Donne à la production un nombre de points : un entier de 1 à 100.',
+            proportion: 'Cette production a déjà des résultats. Chaque résultat gardera la même proportion des points.',
+            total: (n) => `Total des productions : ${n} point${n > 1 ? 's' : ''} sur 100.`,
+            manque: (n) => `Il manque ${n} point${n > 1 ? 's' : ''} pour arriver à 100.`,
+            depasse: (n) => `Le total dépasse 100 de ${n} point${n > 1 ? 's' : ''}.`
+        },
+        inscription: {
+            titre: 'L’inscription des résultats',
+            question: 'Comment inscris-tu le résultat d’une production ?',
+            points: 'En points',
+            niveaux: 'En niveaux',
+            figee: 'Ce groupe a déjà des résultats : la façon d’inscrire un résultat ne change plus.',
+            // PROPOSÉ : après « Enregistrer ».
+            enregistree: 'Inscription des résultats enregistrée.'
+        },
+        repriseCompte: {
+            question: 'Quel résultat compte après une reprise ?',
+            meilleur: 'Le meilleur des deux résultats',
+            reprise: 'Le résultat de la reprise'
+        },
+        // Sous le titre « Tes niveaux », pour une pratique qui cumule (amendement 4, texte de Grégoire).
+        niveauxPoints: 'Dans cette pratique, tu inscris le résultat d’une production en choisissant un niveau. Chaque niveau vaut un nombre de points, et ce sont ces points qui se cumulent.',
         pratiqueRegle: 'La règle qui construit la note',
         // LE GESTE (règle validée par Grégoire, 9 nov. 2026, 19 h 44) : tout ce qui entre dans la note a une valeur de départ
         // et se règle, à un geste, près de la valeur ; rien ne se règle avant d'avoir une note. Mot proposé par Cowork.
@@ -202,17 +299,17 @@
             cibleSansEtiquette: () => 'Chaque ligne nomme une cible : une ligne est vide.',
             cibleEnDouble: () => 'Deux cibles portent le même nom.'
         },
-        pratiqueChanger: 'Changer de modèle',
+        pratiqueChanger: 'Changer de famille',   // ↻ amendement 4 (29 nov. 2026) ; avant : « Changer de modèle »
         // ACCEPTÉ par Grégoire, mot pour mot (22 nov. 2026, 9 h 12 ; ↻ 9 h 54, « des productions ou des résultats ») : là où « Changer de modèle » ne s'offre plus parce que le
         // groupe a des productions (par standards : des niveaux inscrits). Le bouton qui suit reprend `groupeNouveau`.
-        pratiqueFigee: 'Ce groupe a déjà des productions ou des résultats : son modèle ne change plus. Pour essayer un autre modèle, crée un groupe d’essai.',
+        pratiqueFigee: 'Ce groupe a déjà des productions ou des résultats : sa pratique de notation ne change plus de famille. Pour essayer une autre famille, crée un groupe d’essai.',   // ↻ amendement 5
         pratiqueAutre: 'La pratique de ce groupe n’est ni par standards, ni par spécifications, ni par niveaux (cumulative ou hybride) : elle se règle en vue étendue.',
         pratiqueSuite: 'Ouvrir le tableau',
         pratiqueEchec: 'La pratique n’a pas pu être enregistrée.',
         reglePartagee: (n) => `Ce réglage vaut pour les ${n} groupes qui ont cette pratique.`,
         // — Résultats (le tableau garde ses mots validés ; ceux-ci remplacent les messages qui nomment la vue étendue)
         tableau: {
-            aucunePratique: 'Ce groupe n’a pas encore de pratique. Choisis un modèle : le tableau suivra sa règle.',
+            aucunePratique: 'Ce groupe n’a pas encore de pratique de notation. Choisis d’abord ta pratique : le tableau suivra sa règle.',   // ↻ amendement 5
             autreFamille: 'Le tableau sert aux pratiques par standards, par spécifications et par niveaux (cumulatives ou hybrides). La pratique de ce groupe se suit en vue étendue.',
             aucunEleve: 'Ce groupe n’a pas encore d’étudiant·es. Colle ta liste pour remplir le tableau.',
             aucuneProduction: 'Ton tableau n’a pas encore de colonne. Ajoute ta première production : un nom et une date.'
@@ -284,6 +381,8 @@
     let _retraitGroupe = null;    // le groupe dont on a demandé le retrait : il se fait au second geste
     let _miseAJour = null;     // la question posée après un réglage de niveaux : { lot, groupes }
     let _creationCibles = false;   // « Par standards » choisi : l'écran Pratique montre le champ des cibles, une par ligne
+    let _etapeFamille = null;      // 'alternative' | 'hybride' : la famille choisie, tant qu'aucune pratique n'est créée ; null : l'écran des familles
+    let _hybride = null;           // ce que l'écran de l'hybride montre : { reprise, methode, nombre } ; rien n'est écrit avant « Créer »
 
     /* ============================== LA VUE ============================== */
 
@@ -388,6 +487,58 @@
         return D().familleDeLaPratique(_pratiqueDuGroupe(groupe));
     }
 
+    /** La famille DÉDUITE des réglages d'une pratique : la règle du registre (`familleDeduiteDeLaPratique`, 28 nov. 2026), la
+     *  seule ; la vue simple n'en écrit pas une seconde. null si rien ne se lit. */
+    function _familleDeduite(pratique) {
+        return (pratique && typeof window.familleDeduiteDeLaPratique === 'function') ? window.familleDeduiteDeLaPratique(pratique) : null;
+    }
+
+    /**
+     * 'cumulative' ou 'hybride' pour une pratique qui cumule, null pour toute autre : ce que la règle de déduction en dit
+     * (la clé de la famille qu'elle rend). LA SEULE comparaison de la vue simple sur la famille déduite ; elle sert à deux
+     * gardes de création (le garde-fou de l'écran de l'hybride ; la reprise d'une pratique libre par le bouton de sa
+     * famille), jamais à router un écran ni à calculer. Sentinelle : sentinelle-familles-par-reglages-2026-11-28, D.
+     */
+    function _familleQuiCumule(pratique) {
+        const famille = _familleDeduite(pratique);
+        if (!famille) return null;
+        return famille.cle === 'sommative' ? 'cumulative' : (famille.cle === 'standards' ? 'hybride' : null);
+    }
+
+    /**
+     * LE NOM SUIT LA FAMILLE QUAND C'EST L'APPLICATION QUI L'A POSÉ (décision de Grégoire, 29 nov. 2026, amendement 5). Un
+     * réglage fait ICI (la reprise, la règle) peut changer la famille déduite. La pratique qui porte exactement un nom posé
+     * par l'application, « Cumulative » ou « Hybride », prend alors le nom de sa nouvelle famille. Tout autre nom reste : un
+     * nom écrit par la personne, et les anciens noms qui finissent par « par niveaux ». Rien n'est renommé hors
+     * de ce geste. @returns {{pratique: Object, devenue: ?string}} `devenue` : 'cumulative' | 'hybride' si la famille a changé
+     */
+    function _suivreLaFamille(avant, apres) {
+        const familleAvant = _familleQuiCumule(avant);
+        const familleApres = _familleQuiCumule(apres);
+        if (!familleAvant || !familleApres || familleAvant === familleApres) return { pratique: apres, devenue: null };
+        const N = MOTS.nomsQuiCumulent;
+        const poseParLApplication = apres.nom === N.cumulative || apres.nom === N.hybride;
+        return { pratique: poseParLApplication ? Object.assign({}, apres, { nom: N[familleApres] }) : apres, devenue: familleApres };
+    }
+
+    /** Écrit une pratique réglée ici (la reprise, la règle) ; son nom suit sa famille (`_suivreLaFamille`), et le message le dit. */
+    async function _ecrireReglageQuiPeutChangerLaFamille(pratique, reglee, mot, geste) {
+        const r = _suivreLaFamille(pratique, reglee);
+        const ecrit = !!(await _ecrirePratique(r.pratique, geste));
+        return { mot: r.devenue ? `${mot} ${MOTS.familleMaintenant[r.devenue]}` : mot, ecrit };
+    }
+
+    /**
+     * Ce que la ligne « Modèle » du réglage et l'état de la carte 2 de l'accueil disent d'une pratique (décision de Grégoire,
+     * 29 nov. 2026, 9 h 58). Une pratique par niveaux : sa famille DÉDUITE, « Cumulative » ou « Hybride » (les mots du
+     * registre) — elle reste vraie si une sélection ou une reprise s'ajoute plus tard. « Par spécifications » et « Par
+     * standards » : le titre de leur modèle, comme avant.
+     */
+    function _nomDeFamille(pratique, famille) {
+        if (famille === D().FAMILLES.STD) return (_familleDeduite(pratique) || {}).nom || '';
+        return (MOTS.modeles.find((m) => m.famille === famille) || {}).titre || '';
+    }
+
     function _nomGroupe(groupe) {
         const cours = _cours(groupe.coursId);
         const nomCours = cours ? (cours.nomCours || cours.codeCours || '') : '';
@@ -426,6 +577,7 @@
         _nouveauGroupe = false;
         _retraitGroupe = null;
         _creationCibles = false;
+        _etapeFamille = null;
         _fermerReglage();
         if (typeof afficherSection === 'function') afficherSection('simple-' + ecran);
         RENDUS[ecran]();
@@ -462,6 +614,7 @@
         _nouveauGroupe = false;
         _retraitGroupe = null;
         _creationCibles = false;
+        _etapeFamille = null;
         await changerGroupeCoursActifV2(id);
         _rafraichir();
     }
@@ -473,16 +626,28 @@
 
     /* ============================== ACCUEIL ============================== */
 
+    /** Les étapes FAITES de l'accueil (amendement 4) : une classe avec au moins un·e étudiant·e ; une pratique choisie ; au
+     *  moins un résultat inscrit pour un·e étudiant·e du groupe (au tableau ou sur une cible). « Ta note finale » n'a aucune
+     *  trace qui dise qu'elle est faite : elle ne l'est jamais. */
+    function _etapesFaites() {
+        const groupe = _groupeActif();
+        if (!groupe) return {};
+        const eleves = _eleves();
+        // Les inscriptions sur des cibles se lisent par leur module (`InscriptionsCibles`), jamais à leur clé.
+        const magasins = { evaluationsSauvegardees: db.getSync(cle('evaluationsSauvegardees'), null), inscriptions: window.InscriptionsCibles ? window.InscriptionsCibles.lireToutes() : null };
+        const porteurs = D().porteursDeResultats(magasins, eleves.map((e) => e.da), []);
+        return { classe: eleves.length > 0, pratique: !!_pratiqueDuGroupe(groupe), resultats: Object.keys(porteurs).length > 0, note: false };
+    }
+
     function _etatDesCartes() {
         const groupe = _groupeActif();
         if (!groupe) return {};
         const n = _eleves().length;
         const pratique = _pratiqueDuGroupe(groupe);
         const famille = _famille(groupe);
-        const nomFamille = (MOTS.modeles.find((m) => m.famille === famille) || {}).titre;
         return {
             classe: n ? MOTS.classeCompte(n) : '',
-            pratique: pratique ? (nomFamille || pratique.nom || '') : ''
+            pratique: pratique ? (_nomDeFamille(pratique, famille) || pratique.nom || '') : ''
         };
     }
 
@@ -490,12 +655,19 @@
         const hote = _conteneur('accueil');
         if (!hote) return;
         const etats = _etatDesCartes();
+        // Amendement 4 : une coche à la place du numéro d'une étape faite ; UN bouton plein, celui de la première étape qui
+        // n'est pas faite ; les autres sont secondaires. Rien n'est grisé : toutes les étapes restent accessibles.
+        const faites = _etapesFaites();
+        const prochaine = (MOTS.cartes.find((c) => !faites[c.ecran]) || {}).ecran;
+        const rang = (c, i) => (faites[c.ecran]
+            ? `<span class="vs-etape-rang vs-etape-rang--faite" aria-hidden="true">✓</span><span class="u-lecteur-ecran">${esc(MOTS.etapeFaite)}</span>`
+            : `<span class="vs-etape-rang" aria-hidden="true">${i + 1}</span>`);
         const cartes = MOTS.cartes.map((c, i) => `<li class="vs-etape">
-                <span class="vs-etape-rang" aria-hidden="true">${i + 1}</span>
+                ${rang(c, i)}
                 <h3 class="vs-etape-titre">${esc(c.titre)}</h3>
                 <p class="vs-etape-texte">${esc(c.texte)}</p>
                 ${etats[c.ecran] ? `<p class="vs-etape-etat">${esc(etats[c.ecran])}</p>` : ''}
-                <button type="button" class="btn btn-principal vs-etape-lien" data-action="VueSimple.aller" data-param="${esc(c.ecran)}">${esc(c.lien)}</button>
+                <button type="button" class="btn ${c.ecran === prochaine ? 'btn-principal' : 'btn-neutre'} vs-etape-lien" data-action="VueSimple.aller" data-param="${esc(c.ecran)}">${esc((faites[c.ecran] && c.lienFait) || c.lien)}</button>
             </li>`).join('');
         _ecrire(hote, `<h2 class="vs-titre">${esc(MOTS.titreAccueil)}</h2>
             <p class="vs-intro">${esc(MOTS.sousTitreAccueil)}</p>
@@ -545,7 +717,7 @@
             return;
         }
         if (!groupe || _nouveauGroupe) {
-            const annuler = groupe ? `<p><button type="button" class="btn btn-secondaire" data-action="VueSimple.annulerNouveauGroupe">${esc(MOTS.productionAnnuler)}</button></p>` : '';
+            const annuler = groupe ? `<p><button type="button" class="btn btn-neutre" data-action="VueSimple.annulerNouveauGroupe">${esc(MOTS.productionAnnuler)}</button></p>` : '';
             _ecrire(hote, `${tete}${retourHTML || ''}<p class="vs-intro">${esc(MOTS.classeIntro)}</p><div class="vs-bloc">${_champListeHTML(true)}${groupe ? _groupeEssaiHTML() : ''}${annuler}</div>`);
             return;
         }
@@ -683,7 +855,7 @@
     function _groupeEssaiHTML() {
         if (_demoOuverte()) return '';
         return `<div data-vs-classe="essai"><p class="vs-note">${esc(MOTS.groupeEssaiAide)}</p>
-            <p><button type="button" class="btn btn-secondaire" data-action="VueSimple.creerGroupeEssai">${esc(MOTS.groupeEssai)}</button></p></div>`;
+            <p><button type="button" class="btn btn-neutre" data-action="VueSimple.creerGroupeEssai">${esc(MOTS.groupeEssai)}</button></p></div>`;
     }
 
     /**
@@ -752,15 +924,15 @@
     /** « Nouveau groupe », et « Retirer ce groupe » seulement s'il ne porte aucun résultat ; sinon, la ligne qui dit pourquoi. */
     function _gestesDuGroupeHTML(groupe) {
         if (_demoOuverte()) return '';
-        const nouveau = `<button type="button" class="btn btn-secondaire" data-action="VueSimple.nouveauGroupe">${esc(MOTS.groupeNouveau)}</button>`;
+        const nouveau = `<button type="button" class="btn btn-neutre" data-action="VueSimple.nouveauGroupe">${esc(MOTS.groupeNouveau)}</button>`;
         if (_planDuRetrait(groupe).porte) return `<p class="vs-gestes">${nouveau}</p><p class="vs-note" data-vs-groupe="porte-resultats">${esc(MOTS.groupePorteResultats)}</p>`;
-        return `<p class="vs-gestes">${nouveau}<button type="button" class="btn btn-secondaire" data-action="VueSimple.retirerGroupe">${esc(MOTS.groupeRetirer)}</button></p>`;
+        return `<p class="vs-gestes">${nouveau}<button type="button" class="btn btn-neutre" data-action="VueSimple.retirerGroupe">${esc(MOTS.groupeRetirer)}</button></p>`;
     }
 
     function _questionRetraitHTML(groupe, plan) {
         return `<div class="vs-question" role="alertdialog"><p>${esc(MOTS.groupeRetirerQuestion(_nomGroupe(groupe), plan.eleves.length))}</p>
             <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="VueSimple.retirerGroupe">${esc(MOTS.colonneRetirerOui)}</button>
-                <button type="button" class="btn btn-secondaire" data-action="VueSimple.annulerRetraitGroupe">${esc(MOTS.productionAnnuler)}</button></p></div>`;
+                <button type="button" class="btn btn-neutre" data-action="VueSimple.annulerRetraitGroupe">${esc(MOTS.productionAnnuler)}</button></p></div>`;
     }
 
     /**
@@ -935,7 +1107,7 @@
     function _gestesDuReglageHTML() {
         return `<div id="vs-reglage-retour"></div>
             <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="VueSimple.enregistrerReglage">${esc(MOTS.reglerEnregistrer)}</button>
-                <button type="button" class="btn btn-secondaire" data-action="VueSimple.annulerReglage">${esc(MOTS.reglerAnnuler)}</button></p>`;
+                <button type="button" class="btn btn-neutre" data-action="VueSimple.annulerReglage">${esc(MOTS.reglerAnnuler)}</button></p>`;
     }
 
     /** Un bloc de la pratique : son titre, sa valeur lue et « Régler » à côté ; ou, ouvert, son réglage. */
@@ -948,7 +1120,9 @@
     /* ---------- la règle des standards ---------- */
 
     function _regleLueHTML(pratique) {
-        const phrase = window.TableauNotation ? window.TableauNotation.phraseRegleStd(pratique.configuration, false) : '';
+        // Une pratique en points où tout compte suit le moteur cumulatif : sa règle se dit avec ses mots.
+        const T = window.TableauNotation;
+        const phrase = !T ? '' : (pratique.type === 'sommative' ? T.MOTS.reglePoints : T.phraseRegleStd(pratique.configuration, false));
         const autre = D().regleStd(pratique).methode === 'autre' ? `<p class="vs-note">${esc(MOTS.regleAutre)}</p>` : '';
         const groupe = _groupeActif();
         const colonnes = groupe ? _productionsDuCours(groupe.coursId).filter((x) => x.type !== 'portfolio' && x.type !== 'terminale') : [];
@@ -961,6 +1135,55 @@
         return `<fieldset class="vs-regle"><legend class="u-lecteur-ecran">${esc(MOTS.pratiqueRegle)}</legend>${choix}</fieldset>
             <div class="groupe-form vs-nombre"><label for="vs-regle-nombre">${esc(MOTS.regleNombre)}</label>
                 <input type="number" id="vs-regle-nombre" class="controle-form" min="1" max="99" value="${esc(String(_brouillon.nombre || 1))}"></div>`;
+    }
+
+    /* ---------- la reprise (amendement 4, 29 nov. 2026) ---------- */
+
+    /** La pratique offre-t-elle des reprises ? Ce que la règle de déduction en dit (`hybrideParReprises`), sans seconde lecture. */
+    function _repriseOfferte(pratique) {
+        const famille = _familleDeduite(pratique);
+        return !!(famille && famille.hybrideParReprises);
+    }
+
+    function _repriseLueHTML(pratique) {
+        const offerte = _repriseOfferte(pratique);
+        const R = MOTS.repriseCompte;
+        // Offerte : le second réglage se lit aussi (« Quel résultat compte après une reprise ? »).
+        const compte = offerte ? `<p class="vs-valeur"><span class="vs-libelle">${esc(R.question)}</span> ${esc(R[D().repriseCompte(pratique)])}</p>` : '';
+        return `<p class="vs-valeur">${esc(offerte ? MOTS.reprise.offerte : MOTS.reprise.nonOfferte)}</p>${compte}`;
+    }
+
+    function _repriseReglageHTML() {
+        const R = MOTS.repriseCompte;
+        const choix = ['meilleur', 'reprise'].map((c) => `<label class="vs-choix"><input type="radio" name="vs-reprise-compte" value="${esc(c)}"${_brouillon.repriseCompte === c ? ' checked' : ''}> ${esc(R[c])}</label>`).join('');
+        return `<label class="vs-choix"><input type="checkbox" id="vs-reprise-offerte"${_brouillon.reprise ? ' checked' : ''}> ${esc(MOTS.hybride.reprise)}</label>
+            <p class="vs-note vs-sous-choix">${esc(MOTS.hybride.repriseAide)}</p>
+            <fieldset class="vs-regle"><legend class="vs-libelle">${esc(R.question)}</legend>${choix}</fieldset>`;
+    }
+
+    /* ---------- l'inscription des résultats : en points, ou en niveaux (lot « points », 29 nov. 2026) ---------- */
+
+    /** Les résultats (copies) des groupes qui ont cette pratique : par leur groupe, sinon par leur cours. */
+    function _estDeLaPratique(pratique) {
+        const groupes = _groupes().filter((g) => g.pratiqueId === pratique.id);
+        const ids = groupes.map((g) => g.id), cours = groupes.map((g) => g.coursId);
+        return (e) => !!e && (e.groupeCoursId ? ids.indexOf(e.groupeCoursId) >= 0 : cours.indexOf(e.coursId) >= 0);
+    }
+
+    function _aDesResultats(pratique) {
+        return (db.getSync(cle('evaluationsSauvegardees'), []) || []).some(_estDeLaPratique(pratique));
+    }
+
+    function _inscriptionLueHTML(pratique) {
+        const I = MOTS.inscription;
+        const figee = _aDesResultats(pratique) ? `<p class="vs-note">${esc(I.figee)}</p>` : '';
+        return `<p class="vs-valeur">${esc(D().enPoints(pratique) ? I.points : I.niveaux)}</p>${figee}`;
+    }
+
+    function _inscriptionReglageHTML() {
+        const I = MOTS.inscription;
+        const choix = ['points', 'niveaux'].map((c) => `<label class="vs-choix"><input type="radio" name="vs-inscription" value="${esc(c)}"${_brouillon.inscription === c ? ' checked' : ''}> ${esc(I[c])}</label>`).join('');
+        return `<fieldset class="vs-regle"><legend class="vs-libelle">${esc(I.question)}</legend>${choix}</fieldset>`;
     }
 
     /* ---------- les niveaux ---------- */
@@ -979,13 +1202,13 @@
                 <td><input type="text" class="controle-form vs-n-nom" maxlength="40" value="${esc(n.nom)}" aria-label="${esc(MOTS.niveauColonnes[1] + ' ' + (i + 1))}"></td>
                 <td><input type="number" class="controle-form vs-n-valeur" min="0" step="any" value="${esc(String(n.valeur))}" aria-label="${esc(MOTS.niveauColonnes[2] + ' ' + (i + 1))}"></td>
                 <td class="vs-rangee-gestes">
-                    <button type="button" class="btn btn-secondaire vs-petit" data-action="VueSimple.niveauGeste" data-param="monter" data-param2="${i}"${i === 0 ? ' disabled' : ''} aria-label="${esc(MOTS.niveauMonter + ' ' + (n.nom || n.code))}">↑</button>
-                    <button type="button" class="btn btn-secondaire vs-petit" data-action="VueSimple.niveauGeste" data-param="descendre" data-param2="${i}"${i === dernier ? ' disabled' : ''} aria-label="${esc(MOTS.niveauDescendre + ' ' + (n.nom || n.code))}">↓</button>
-                    <button type="button" class="btn btn-secondaire vs-petit" data-action="VueSimple.niveauGeste" data-param="retirer" data-param2="${i}">${esc(MOTS.niveauRetirer)}</button></td></tr>`).join('');
+                    <button type="button" class="btn btn-neutre vs-petit" data-action="VueSimple.niveauGeste" data-param="monter" data-param2="${i}"${i === 0 ? ' disabled' : ''} aria-label="${esc(MOTS.niveauMonter + ' ' + (n.nom || n.code))}">↑</button>
+                    <button type="button" class="btn btn-neutre vs-petit" data-action="VueSimple.niveauGeste" data-param="descendre" data-param2="${i}"${i === dernier ? ' disabled' : ''} aria-label="${esc(MOTS.niveauDescendre + ' ' + (n.nom || n.code))}">↓</button>
+                    <button type="button" class="btn btn-neutre vs-petit" data-action="VueSimple.niveauGeste" data-param="retirer" data-param2="${i}">${esc(MOTS.niveauRetirer)}</button></td></tr>`).join('');
         const tetes = MOTS.niveauColonnes.map((c) => `<th scope="col">${esc(c)}</th>`).join('');
         return `<p class="vs-note">${esc(MOTS.niveauxAide)}</p>
             <div class="vs-cadre-table"><table class="vs-table vs-reglage"><thead><tr>${tetes}<th scope="col"></th></tr></thead><tbody>${rangees}</tbody></table></div>
-            <p class="vs-gestes"><button type="button" class="btn btn-secondaire" data-action="VueSimple.niveauGeste" data-param="ajouter">${esc(MOTS.niveauAjouter)}</button></p>`;
+            <p class="vs-gestes"><button type="button" class="btn btn-neutre" data-action="VueSimple.niveauGeste" data-param="ajouter">${esc(MOTS.niveauAjouter)}</button></p>`;
     }
 
     /* ---------- les types et les paliers ---------- */
@@ -997,10 +1220,10 @@
 
     function _typesReglageHTML() {
         const rangees = _brouillon.types.map((t, i) => `<tr><td><input type="text" class="controle-form vs-type-nom" maxlength="40" value="${esc(t.nom)}" aria-label="${esc(MOTS.typeNom + ' ' + (i + 1))}"></td>
-                <td class="vs-rangee-gestes"><button type="button" class="btn btn-secondaire vs-petit" data-action="VueSimple.typeGeste" data-param="retirer" data-param2="${i}">${esc(MOTS.typeRetirer)}</button></td></tr>`).join('');
+                <td class="vs-rangee-gestes"><button type="button" class="btn btn-neutre vs-petit" data-action="VueSimple.typeGeste" data-param="retirer" data-param2="${i}">${esc(MOTS.typeRetirer)}</button></td></tr>`).join('');
         return `<p class="vs-note">${esc(MOTS.typesAide)}</p>
             <div class="vs-cadre-table"><table class="vs-table vs-reglage"><thead><tr><th scope="col">${esc(MOTS.typeNom)}</th><th scope="col"></th></tr></thead><tbody>${rangees}</tbody></table></div>
-            <p class="vs-gestes"><button type="button" class="btn btn-secondaire" data-action="VueSimple.typeGeste" data-param="ajouter">${esc(MOTS.typeAjouter)}</button></p>`;
+            <p class="vs-gestes"><button type="button" class="btn btn-neutre" data-action="VueSimple.typeGeste" data-param="ajouter">${esc(MOTS.typeAjouter)}</button></p>`;
     }
 
     function _paliersLusHTML(pratique) {
@@ -1020,23 +1243,135 @@
             const cases = types.map((t) => `<td><input type="number" class="controle-form vs-palier-nombre" min="0" max="99" data-type="${esc(t.id)}" value="${esc(String((f.travaux || {})[t.id] || 0))}" aria-label="${esc((f.lettre || '') + ', ' + (t.nom || t.id))}"></td>`).join('');
             return `<tr class="vs-palier-rangee"><td><input type="text" class="controle-form vs-palier-nom" maxlength="40" value="${esc(f.lettre)}" aria-label="${esc(MOTS.paliersNom + ' ' + (i + 1))}"></td>
                 <td><input type="number" class="controle-form vs-palier-note" min="0" step="any" value="${esc(String(f.note))}" aria-label="${esc((f.lettre || '') + ', ' + MOTS.paliersNote)}"></td>${cases}
-                <td class="vs-rangee-gestes"><button type="button" class="btn btn-secondaire vs-petit" data-action="VueSimple.palierGeste" data-param="retirer" data-param2="${i}">${esc(MOTS.palierRetirer)}</button></td></tr>`;
+                <td class="vs-rangee-gestes"><button type="button" class="btn btn-neutre vs-petit" data-action="VueSimple.palierGeste" data-param="retirer" data-param2="${i}">${esc(MOTS.palierRetirer)}</button></td></tr>`;
         }).join('');
         return `<p class="vs-note">${esc(MOTS.paliersAide)}</p>
             <div class="vs-cadre-table"><table class="vs-table vs-reglage vs-paliers"><thead><tr><th scope="col">${esc(MOTS.paliersNom)}</th><th scope="col">${esc(MOTS.paliersNote)}</th>${tetes}<th scope="col"></th></tr></thead><tbody>${rangees}</tbody></table></div>
-            <p class="vs-gestes"><button type="button" class="btn btn-secondaire" data-action="VueSimple.palierGeste" data-param="ajouter">${esc(MOTS.palierAjouter)}</button></p>`;
+            <p class="vs-gestes"><button type="button" class="btn btn-neutre" data-action="VueSimple.palierGeste" data-param="ajouter">${esc(MOTS.palierAjouter)}</button></p>`;
     }
 
     /* ---------- l'écran ---------- */
 
+    /** L'écran des familles (29 nov. 2026) : trois cartes, une étiquette de la même couleur pour les trois, trois lignes à intitulé fixe. */
+    function _famillesHTML() {
+        const F = MOTS.familles;
+        const cartes = F.cartes.map((c) => `<li class="vs-etape" data-vs-famille="${esc(c.cle)}">
+                <p class="vs-famille-etiquette">${esc(c.etiquette)}</p>
+                <h3 class="vs-etape-titre">${esc(c.titre)}</h3>
+                <p class="vs-etape-texte">${esc(c.accroche)}</p>
+                <dl class="vs-famille-lignes">${c.lignes.map((l, i) => `<div><dt>${esc(F.intitules[i])}</dt><dd>${esc(l)}</dd></div>`).join('')}</dl>
+                <button type="button" class="btn btn-principal vs-etape-lien" data-action="VueSimple.choisirFamille" data-param="${esc(c.cle)}">${esc(c.lien)}</button>
+            </li>`).join('');
+        return `<p class="vs-intro">${esc(F.intro)}</p><p class="vs-intro vs-familles-seuil">${esc(F.seuil)}</p>
+            <ul class="vs-etapes vs-etapes--trois">${cartes}</ul>
+            <p class="vs-note vs-familles-production">${esc(F.production)}</p>`;
+    }
+
+    /** Un bouton NEUTRE du design system (fond clair, bordure), plus léger que le bouton plein (amendements 4 et 5). */
+    function _retourFamillesHTML() {
+        return `<button type="button" class="btn btn-neutre" data-action="VueSimple.retourFamilles">${esc(MOTS.familles.retour)}</button>`;
+    }
+
+    /** Après « Choisir l'alternative » : les deux pratiques de la famille, chacune avec son bouton d'avant. */
     function _choixModeleHTML() {
         const cartes = MOTS.modeles.map((m) => `<li class="vs-etape">
-                <h3 class="vs-etape-titre">${esc(m.titre)}</h3>${(m.essai && window.EnsemblesCibles && window.EnsemblesCibles.estALEssai()) ? `
-                <p class="vs-etape-essai">${esc(window.EnsemblesCibles.MOT_A_L_ESSAI)}</p>` : ''}
+                <h3 class="vs-etape-titre">${esc(m.titre)}</h3>
                 <p class="vs-etape-texte">${esc(m.texte)}</p>
                 <button type="button" class="btn btn-principal vs-etape-lien" data-action="VueSimple.choisirModele" data-param="${esc(m.modele)}">${esc(m.lien)}</button>
             </li>`).join('');
-        return `<p class="vs-intro">${esc(MOTS.pratiqueIntro)}</p><ul class="vs-etapes vs-etapes--trois">${cartes}</ul>`;
+        return `<p class="vs-intro">${esc(MOTS.alternative.intro)}</p><ul class="vs-etapes vs-etapes--deux">${cartes}</ul>
+            <p class="vs-gestes">${_retourFamillesHTML()}</p>`;
+    }
+
+    /* ---------- l'hybride : une reprise, une sélection (29 nov. 2026) ---------- */
+
+    // Lot « points » (29 nov. 2026) : la cumulative et l'hybride naissent EN POINTS, du modèle cumulatif fourni. Une ancienne
+    // pratique par niveaux laissée libre (née de `STD-n-meilleurs`) n'est donc jamais reprise par ces deux boutons.
+    const MODELE_CUMULATIF = 'SOM-litterature';
+
+    /** La pratique que « Créer » écrirait avec ces choix, sans rien écrire (`id` et dates à poser par l'appelant). */
+    function _pratiqueHybrideDe(choix, identite) {
+        const modele = _modele(MODELE_CUMULATIF);
+        if (!modele) return null;
+        const base = D().pratiqueEnPoints(modele, Object.assign({ nom: MOTS.nomsQuiCumulent.hybride, id: 'apercu', maintenant: '' }, identite || {}));
+        return D().pratiqueHybride(base, choix);
+    }
+
+    /** Sans reprise et sans sélection, la pratique serait cumulative : c'est la RÈGLE DE DÉDUCTION qui le dit, lue sur la
+     *  pratique que « Créer » écrirait. Dans le doute (rien ne se déduit), le bouton reste inactif. */
+    function _hybrideSeraitCumulative() {
+        return _familleQuiCumule(_pratiqueHybrideDe(_hybride)) !== 'hybride';
+    }
+
+    /** Une sélection (« les plus récents », « les meilleurs ») attend son nombre : un entier d'au moins 1 (amendement 4). */
+    function _hybrideSansNombre() {
+        return _hybride.methode !== 'tous' && !D().nombreRetenuValide(_hybride.nombre);
+    }
+
+    /** « Créer » attend : une pratique qui serait hybride, et le nombre de la sélection choisie. */
+    function _hybrideIncreable() { return _hybrideSeraitCumulative() || _hybrideSansNombre(); }
+
+    /** Le champ du nombre : juste sous le choix sélectionné ; vide au départ (amendement 4). */
+    function _hybrideNombreHTML() {
+        return `<div class="groupe-form vs-nombre vs-sous-choix" id="vs-hybride-nombre-bloc"><label for="vs-hybride-nombre">${esc(MOTS.regleNombre)}</label>
+                    <input type="number" id="vs-hybride-nombre" class="controle-form" min="1" max="99" step="1" inputmode="numeric" data-on-input="VueSimple.hybrideNombre" value="${esc(String(_hybride.nombre == null ? '' : _hybride.nombre))}"></div>`;
+    }
+
+    function _hybrideHTML(retourHTML) {
+        const H = MOTS.hybride;
+        const cumulative = _hybrideSeraitCumulative();
+        const choix = H.selections.map((x) => `<label class="vs-choix"><input type="radio" name="vs-hybride-selection" value="${esc(x.methode)}" data-on-change="VueSimple.hybrideChange"${_hybride.methode === x.methode ? ' checked' : ''}> ${esc(x.mot)}</label>`
+            + (x.aide ? `<p class="vs-note vs-sous-choix">${esc(x.aide)}</p>` : '')
+            + ((x.methode !== 'tous' && _hybride.methode === x.methode) ? _hybrideNombreHTML() : '')).join('');
+        return `<p class="vs-intro">${esc(H.intro)}</p>
+            <div class="vs-bloc" id="vs-bloc-hybride">
+                <label class="vs-choix"><input type="checkbox" id="vs-hybride-reprise" data-on-change="VueSimple.hybrideChange"${_hybride.reprise ? ' checked' : ''}> ${esc(H.reprise)}</label>
+                <p class="vs-note vs-sous-choix">${esc(H.repriseAide)}</p>
+                <hr class="vs-filet">
+                <fieldset class="vs-regle vs-hybride-selections"><legend class="u-lecteur-ecran">${esc(H.titre)}</legend>${choix}</fieldset>
+                <p class="vs-note">${esc(H.partsEgales)}</p>
+                <p class="vs-note${cumulative ? '' : ' u-hide'}" id="vs-hybride-cumulative" role="status">${esc(H.cumulative)}</p>
+                <div id="vs-reglage-retour">${retourHTML || ''}</div>
+                <p class="vs-gestes"><button type="button" class="btn btn-principal" id="vs-hybride-creer" data-action="VueSimple.creerHybride"${_hybrideIncreable() ? ' disabled' : ''}>${esc(H.creer)}</button>
+                    ${_retourFamillesHTML()}</p></div>`;
+    }
+
+    /** Ce que les champs de l'écran de l'hybride disent, reporté dans `_hybride` (rien n'est écrit). */
+    function _lireHybride() {
+        const case_ = document.getElementById('vs-hybride-reprise');
+        const coche = document.querySelector('input[name="vs-hybride-selection"]:checked');
+        const nombre = document.getElementById('vs-hybride-nombre');
+        if (!case_ || !_hybride) return;
+        _hybride = { reprise: case_.checked, methode: coche ? coche.value : _hybride.methode, nombre: nombre ? nombre.value : _hybride.nombre };
+    }
+
+    /** La case ou le choix a bougé : l'écran se redessine (le champ du nombre suit le choix sélectionné, la phrase « ta
+     *  pratique est cumulative » et le bouton suivent), et le curseur revient où il était. */
+    function hybrideChange(el) {
+        if (_etapeFamille !== 'hybride' || !_hybride) return;
+        _lireHybride();
+        _rendrePratique();
+        const champ = (el && el.id === 'vs-hybride-reprise') ? document.getElementById('vs-hybride-reprise')
+            : Array.from(document.querySelectorAll('input[name="vs-hybride-selection"]')).find((x) => x.value === _hybride.methode);
+        if (champ && typeof champ.focus === 'function') champ.focus();
+    }
+
+    /** Le nombre s'écrit : seul le bouton suit (l'écran n'est pas redessiné, la frappe continue). */
+    function hybrideNombre() {
+        if (_etapeFamille !== 'hybride' || !_hybride) return;
+        _lireHybride();
+        const bouton = document.getElementById('vs-hybride-creer');
+        if (bouton) bouton.disabled = _hybrideIncreable();
+    }
+
+    /** Ce que l'écran « Pratique » montre à un groupe SANS pratique : les familles ; puis, la famille choisie, ses pratiques
+     *  (alternative) ou ses réglages (hybride) ; ou le champ des cibles (« Par standards »). Rien de ceci n'écrit. */
+    function _sansPratiqueHTML(retourHTML) {
+        const tete = (titre) => `<h2 class="vs-titre">${esc(titre)}</h2>${_selecteurGroupeHTML()}`;
+        if (_creationCibles) return tete(MOTS.pratiqueTitre) + _creationCiblesHTML(retourHTML);
+        if (_etapeFamille === 'alternative') return tete(MOTS.alternative.titre) + (retourHTML || '') + _choixModeleHTML();
+        if (_etapeFamille === 'hybride' && _hybride) return tete(MOTS.hybride.titre) + _hybrideHTML(retourHTML);
+        return tete(MOTS.familles.titre) + (retourHTML || '') + _famillesHTML();
     }
 
     /* ---------- « Par standards » (21 nov. 2026, à l'essai) ---------- */
@@ -1049,7 +1384,7 @@
                 <textarea id="vs-cibles-lignes" class="controle-form vs-liste vs-cibles-lignes" rows="6" placeholder="${esc(MOTS.ciblesExemple)}" spellcheck="true"></textarea></div>
             <div id="vs-reglage-retour">${retourHTML || ''}</div>
             <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="VueSimple.creerParStandards">${esc(MOTS.ciblesCreer)}</button>
-                <button type="button" class="btn btn-secondaire" data-action="VueSimple.annulerCreationCibles">${esc(MOTS.ciblesAnnuler)}</button></p></div>`;
+                <button type="button" class="btn btn-neutre" data-action="VueSimple.annulerCreationCibles">${esc(MOTS.ciblesAnnuler)}</button></p></div>`;
     }
 
     /** Un mot du tableau des cibles en vue simple (`TableauCibles.MOTS.simple`) : une seule source pour un même texte. */
@@ -1078,7 +1413,7 @@
         const cibles = window.EnsemblesCibles.normaliserCibles(ensemble.cibles);
         const reglable = _reglable(pratique, 'cibles');
         const lignes = cibles.map((c, i) => `<li class="vs-cible-lue" data-cible-id="${esc(c.id)}"><div class="vs-cible-lue-tete"><strong>${esc(c.etiquette)}</strong>`
-            + (reglable ? `<button type="button" class="btn btn-secondaire vs-petit" data-action="VueSimple.ajouterCritere" data-param="${i}">${esc(MOTS.critereAjouter)}</button>` : '')
+            + (reglable ? `<button type="button" class="btn btn-neutre vs-petit" data-action="VueSimple.ajouterCritere" data-param="${i}">${esc(MOTS.critereAjouter)}</button>` : '')
             + `</div>${_criteresLusHTML(c)}</li>`).join('');
         const poids = D().poidsEgaux(cibles) ? '' : `<p class="vs-note">${esc(MOTS.ciblesPoidsRegles)}</p>`;
         return (cibles.length ? `<ul class="vs-paliers-lus vs-cibles-lues">${lignes}</ul>` : `<p class="vs-note">${esc(MOTS.ciblesAucune)}</p>`)
@@ -1092,19 +1427,19 @@
         const lignes = (c.criteres || []).map((k, j) => `<li class="vs-critere">
                 <input type="text" class="controle-form vs-critere-texte" maxlength="200" value="${esc(k.texte)}" aria-labelledby="${id}">
                 <label class="vs-critere-essentiel"><input type="checkbox" class="vs-critere-essentiel-case"${k.essentiel ? ' checked' : ''}><span>${esc(MOTS.critereEssentiel)}</span></label>
-                <button type="button" class="btn btn-secondaire vs-petit" data-action="VueSimple.critereGeste" data-param="retirer" data-param2="${i}" data-param3="${j}">${esc(MOTS.critereRetirer)}</button></li>`).join('');
+                <button type="button" class="btn btn-neutre vs-petit" data-action="VueSimple.critereGeste" data-param="retirer" data-param2="${i}" data-param3="${j}">${esc(MOTS.critereRetirer)}</button></li>`).join('');
         const liste = lignes ? `<span class="vs-libelle" id="${id}">${esc(MOTS.criteresChamp)}</span><ul class="vs-criteres-liste">${lignes}</ul>` : '';
         return `<div class="vs-criteres" data-cible="${i}">${liste}
-                <button type="button" class="btn btn-secondaire vs-petit" data-action="VueSimple.critereGeste" data-param="ajouter" data-param2="${i}">${esc(MOTS.critereAjouter)}</button></div>`;
+                <button type="button" class="btn btn-neutre vs-petit" data-action="VueSimple.critereGeste" data-param="ajouter" data-param2="${i}">${esc(MOTS.critereAjouter)}</button></div>`;
     }
 
     function _ciblesReglageHTML() {
         const rangees = _brouillon.cibles.map((c, i) => `<tr><td><input type="text" class="controle-form vs-cible-nom" maxlength="80" value="${esc(c.etiquette)}" aria-label="${esc(MOTS.cibleNom + ' ' + (i + 1))}"></td>
-                <td class="vs-rangee-gestes"><button type="button" class="btn btn-secondaire vs-petit" data-action="VueSimple.cibleGeste" data-param="retirer" data-param2="${i}">${esc(MOTS.cibleRetirer)}</button></td></tr>
+                <td class="vs-rangee-gestes"><button type="button" class="btn btn-neutre vs-petit" data-action="VueSimple.cibleGeste" data-param="retirer" data-param2="${i}">${esc(MOTS.cibleRetirer)}</button></td></tr>
             <tr class="vs-cible-criteres"><td colspan="2">${_criteresReglageHTML(c, i)}</td></tr>`).join('');
         return `<p class="vs-note">${esc(MOTS.ciblesIntro)}</p><p class="vs-note">${esc(MOTS.criteresAide)}</p>
             <div class="vs-cadre-table"><table class="vs-table vs-reglage"><thead><tr><th scope="col">${esc(MOTS.cibleNom)}</th><th scope="col"></th></tr></thead><tbody>${rangees}</tbody></table></div>
-            <p class="vs-gestes"><button type="button" class="btn btn-secondaire" data-action="VueSimple.cibleGeste" data-param="ajouter">${esc(MOTS.cibleAjouter)}</button></p>`;
+            <p class="vs-gestes"><button type="button" class="btn btn-neutre" data-action="VueSimple.cibleGeste" data-param="ajouter">${esc(MOTS.cibleAjouter)}</button></p>`;
     }
 
     /** La note : comment elle se fait ; le second seuil et « Notes finalisées » réglés en vue étendue, s'ils le sont. */
@@ -1130,7 +1465,7 @@
         const groupe = _groupeActif();
         if (!groupe) { _ecrire(hote, tete + (_groupes().length ? '' : _sansClasseHTML())); return; }
         const famille = _famille(groupe);
-        if (famille === null) { _ecrire(hote, `${tete}${_creationCibles ? _creationCiblesHTML(retourHTML) : (retourHTML || '') + _choixModeleHTML()}`); return; }
+        if (famille === null) { _ecrire(hote, _sansPratiqueHTML(retourHTML)); return; }
         if (famille === 'autre') { _ecrire(hote, `${tete}<p class="vs-etat">${esc(MOTS.pratiqueAutre)}</p>`); return; }
         _ecrire(hote, tete + _pratiqueChoisieHTML(groupe, famille, retourHTML));
     }
@@ -1139,6 +1474,10 @@
     function _reglable(pratique, quoi) {
         if (!pratique || !pratique.configuration) return false;
         if (quoi === 'regle') return D().regleStd(pratique).methode !== 'autre';
+        // La reprise s'écrit dans le bloc plat que la fiche de la vue étendue lit ; des jetons réglés ailleurs passent avant lui.
+        if (quoi === 'reprise') return D().familleDeLaPratique(pratique) === D().FAMILLES.STD && !D().jetonsReglesAilleurs(pratique);
+        // La façon d'inscrire un résultat ne change plus dès qu'un résultat est inscrit dans un groupe qui a cette pratique.
+        if (quoi === 'inscription') return D().familleDeLaPratique(pratique) === D().FAMILLES.STD && !_aDesResultats(pratique);
         if (quoi === 'niveaux') return _echelleLue(pratique).reglable;
         if (quoi === 'cibles') return D().familleDeLaPratique(pratique) === D().FAMILLES.CIBLES && !!_ensembleDeLaPratique(pratique);
         // Types et paliers : le calcul lit `tableBundles` avant `forfaits` ; une pratique sous cette forme se règle en vue étendue.
@@ -1151,8 +1490,15 @@
 
     function _blocsStdHTML(pratique) {
         const echelle = _echelleDeLaPratique(pratique) || _echelleDeDepart();
+        const points = `<p class="vs-note">${esc(MOTS.niveauxPoints)}</p>`;
+        // Lot « points » (29 nov. 2026) : « L'inscription des résultats » paraît pour une pratique HYBRIDE (la cumulative est
+        // en points) ; « Tes niveaux » ne paraît que pour une pratique qui inscrit en niveaux.
+        const enPoints = D().enPoints(pratique);
+        const hybride = _familleQuiCumule(pratique) === 'hybride';
         return _blocHTML('regle', MOTS.pratiqueRegle, _regleLueHTML(pratique), _regleReglageHTML, _reglable(pratique, 'regle'))
-            + _blocHTML('niveaux', MOTS.niveauxTitre, _niveauxLusHTML(echelle) + _nonReglableHTML(pratique, 'niveaux'), _niveauxReglageHTML, _reglable(pratique, 'niveaux'));
+            + _blocHTML('reprise', MOTS.reprise.titre, _repriseLueHTML(pratique), _repriseReglageHTML, _reglable(pratique, 'reprise'))
+            + ((hybride || !enPoints) ? _blocHTML('inscription', MOTS.inscription.titre, _inscriptionLueHTML(pratique), _inscriptionReglageHTML, _reglable(pratique, 'inscription')) : '')
+            + (enPoints ? '' : _blocHTML('niveaux', MOTS.niveauxTitre, points + _niveauxLusHTML(echelle) + _nonReglableHTML(pratique, 'niveaux'), () => points + _niveauxReglageHTML(), _reglable(pratique, 'niveaux')));
     }
 
     function _blocsSpeHTML(pratique) {
@@ -1165,7 +1511,8 @@
         const pratique = _pratiqueDuGroupe(groupe);
         const std = famille === D().FAMILLES.STD;
         const cib = famille === D().FAMILLES.CIBLES;   // « Par standards » (21 nov. 2026, à l'essai)
-        const nomFamille = (MOTS.modeles.find((m) => m.famille === famille) || {}).titre || '';
+        // 29 nov. 2026 : pour une pratique par niveaux, la famille DÉDUITE de ses réglages, puis son nom s'il en diffère.
+        const nomFamille = _nomDeFamille(pratique, famille);
         const noms = [nomFamille, pratique.nom].filter((x, i, t) => x && t.indexOf(x) === i).join(' · ');
         // Une pratique importée sous l'ancienne forme (`.config`) se lit en vue étendue, elle ne se règle pas ici.
         const reglable = !!pratique.configuration;
@@ -1198,7 +1545,7 @@
     /** « Changer de modèle » : offert tant que le modèle se change (`_modeleChangeable`). */
     function _changerModeleHTML(groupe) {
         if (!_modeleChangeable(groupe)) return '';
-        return `<button type="button" class="btn btn-secondaire" data-action="VueSimple.changerModele">${esc(MOTS.pratiqueChanger)}</button>`;
+        return `<button type="button" class="btn btn-neutre" data-action="VueSimple.changerModele">${esc(MOTS.pratiqueChanger)}</button>`;
     }
 
     /**
@@ -1209,7 +1556,7 @@
     function _modeleFigeHTML(groupe) {
         if (_modeleChangeable(groupe)) return '';
         const bouton = _demoOuverte() ? ''
-            : `<p class="vs-gestes"><button type="button" class="btn btn-secondaire" data-action="VueSimple.nouveauGroupe">${esc(MOTS.groupeNouveau)}</button></p>`;
+            : `<p class="vs-gestes"><button type="button" class="btn btn-neutre" data-action="VueSimple.nouveauGroupe">${esc(MOTS.groupeNouveau)}</button></p>`;
         return `<div class="vs-bloc" data-vs-pratique="figee"><p class="vs-note">${esc(MOTS.pratiqueFigee)}</p>${bouton}</div>`;
     }
 
@@ -1224,12 +1571,12 @@
     function regler(quoi) {
         const groupe = _groupeActif();
         const pratique = _pratiqueDuGroupe(groupe);
-        if (['regle', 'niveaux', 'types', 'paliers', 'cibles'].indexOf(quoi) < 0 || !_reglable(pratique, quoi)) { aller('pratique'); return; }
+        if (['regle', 'reprise', 'inscription', 'niveaux', 'types', 'paliers', 'cibles'].indexOf(quoi) < 0 || !_reglable(pratique, quoi)) { aller('pratique'); return; }
         if (_ecran !== 'pratique') aller('pratique');
         _reglage = quoi;
         _brouillon = quoi === 'cibles'
             ? Object.assign(D().brouillonDesCibles(window.EnsemblesCibles.normaliserCibles(_ensembleDeLaPratique(pratique).cibles)), { pratiqueId: pratique.id })
-            : D().brouillonDeLaPratique(pratique, _echelleDeLaPratique(pratique) || _echelleDeDepart());
+            : Object.assign(D().brouillonDeLaPratique(pratique, _echelleDeLaPratique(pratique) || _echelleDeDepart()), { reprise: _repriseOfferte(pratique), repriseCompte: D().repriseCompte(pratique), inscription: D().enPoints(pratique) ? 'points' : 'niveaux' });
         _rendrePratique();
         const bloc = document.getElementById('vs-bloc-' + quoi);
         const champ = bloc && bloc.querySelector('input');
@@ -1246,6 +1593,14 @@
         if (_reglage === 'regle') {
             const coche = document.querySelector('input[name="vs-regle"]:checked');
             return Object.assign({}, b, { methode: coche ? coche.value : b.methode, nombre: (document.getElementById('vs-regle-nombre') || {}).value });
+        }
+        if (_reglage === 'reprise') {
+            const compte = document.querySelector('input[name="vs-reprise-compte"]:checked');
+            return Object.assign({}, b, { reprise: !!(document.getElementById('vs-reprise-offerte') || {}).checked, repriseCompte: compte ? compte.value : b.repriseCompte });
+        }
+        if (_reglage === 'inscription') {
+            const coche = document.querySelector('input[name="vs-inscription"]:checked');
+            return Object.assign({}, b, { inscription: coche ? coche.value : b.inscription });
         }
         if (_reglage === 'niveaux') {
             const codes = valeurs('.vs-n-code'), noms = valeurs('.vs-n-nom'), vals = valeurs('.vs-n-valeur');
@@ -1375,7 +1730,18 @@
     }
 
     async function _ecrirePratique(nouvelle, geste) {
-        return window.modifierEtAnnoncer(cle('pratiquesConfigurables'), (lues) => (lues || []).map((p) => (p && p.id === nouvelle.id) ? nouvelle : p), [], { geste });
+        const ecrit = await window.modifierEtAnnoncer(cle('pratiquesConfigurables'), (lues) => (lues || []).map((p) => (p && p.id === nouvelle.id) ? nouvelle : p), [], { geste });
+        if (ecrit) _oublierLeGesteDuTableau();
+        return ecrit;
+    }
+
+    /**
+     * Un geste qui écrit hors des cases du tableau (les points ou le nom d'une production, une colonne ajoutée ou retirée,
+     * un réglage de la pratique) vide la mémoire d'« Annuler » (amendement 7, 29 nov. 2026) : « Annuler » ne défait que le
+     * dernier geste du tableau, et, touché après un tel geste, il défaisait l'inscription d'avant, par-dessus lui.
+     */
+    function _oublierLeGesteDuTableau() {
+        if (window.TableauNotation && window.TableauNotation.oublierLeDernierGeste) window.TableauNotation.oublierLeDernierGeste();
     }
 
     /**
@@ -1421,7 +1787,7 @@
         return `<div class="vs-question" role="alertdialog" aria-labelledby="vs-question-texte">
             <p id="vs-question-texte">${esc(MOTS.majQuestion(_miseAJour.lot.length) + plusieurs)}</p>
             <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="VueSimple.mettreAJour">${esc(MOTS.majOui)}</button>
-                <button type="button" class="btn btn-secondaire" data-action="VueSimple.garderValeurs">${esc(MOTS.majNon)}</button></p></div>`;
+                <button type="button" class="btn btn-neutre" data-action="VueSimple.garderValeurs">${esc(MOTS.majNon)}</button></p></div>`;
     }
 
     /**
@@ -1450,11 +1816,40 @@
     /** « Garder les anciennes valeurs » : l'état d'aujourd'hui (le signe « ≠ » sur ces cases, ressaisir pour prendre la valeur). */
     function garderValeurs() { _miseAJour = null; _rendrePratique(); }
 
+    /** Le réglage « Quel résultat compte après une reprise ? » a changé : les cases à deux résultats des groupes qui ont
+     *  cette pratique sont marquées de nouveau. Aucune copie n'est créée ni retirée. */
+    function _remarquerLesReprises(pratique, compte) {
+        const stock = db.getSync(cle('evaluationsSauvegardees'), []) || [];
+        const r = window.TableauNotationDonnees.remarquerLesPaires(stock, _estDeLaPratique(pratique), compte);
+        if (!r.paires) return;
+        if (sauvegarderDonneesSelonMode('evaluationsSauvegardees', r.evaluations, { geste: MOTS.reprise.titre }) !== true) return;
+        window._moyennesQualifies = null;
+        window._moyennesToutes = null;
+    }
+
     async function _enregistrerLeReglage(pratique, b) {
         if (_reglage === 'cibles') return _enregistrerCibles(pratique, b);
         if (_reglage === 'niveaux') return Object.assign({ mot: MOTS.niveauxEnregistres }, await _enregistrerNiveaux(pratique, b));
+        if (_reglage === 'reprise') {
+            // Offrir ou retirer la reprise : le bloc de jetons de la pratique ; aucun résultat ni aucune reprise déjà inscrite
+            // n'est retiré. Le second réglage (« Quel résultat compte après une reprise ? ») : s'il change, les cases qui
+            // portent déjà deux résultats sont marquées de nouveau (leurs deux résultats restent).
+            const reglee = D().poserRepriseCompte(D().poserReprise(pratique, b.reprise), b.repriseCompte);
+            const r = await _ecrireReglageQuiPeutChangerLaFamille(pratique, reglee, MOTS.reprise.enregistree, MOTS.reprise.titre);
+            if (r.ecrit && D().repriseCompte(reglee) !== D().repriseCompte(pratique)) _remarquerLesReprises(pratique, D().repriseCompte(reglee));
+            return r;
+        }
+        if (_reglage === 'inscription') {
+            if (_aDesResultats(pratique)) return { ecrit: false };
+            const reglee = await _avecEchelle(D().poserInscription(pratique, b.inscription));
+            return _ecrireReglageQuiPeutChangerLaFamille(pratique, reglee, MOTS.inscription.enregistree, MOTS.inscription.titre);
+        }
         if (_reglage === 'regle') {
-            return { mot: MOTS.regleEnregistree, ecrit: !!(await _ecrirePratique(D().poserRegleStd(pratique, { methode: b.methode, nombre: b.nombre }), MOTS.pratiqueRegle)) };
+            // En points, le type que le calcul suit dépend de la règle (cumulatif quand tout compte, par niveaux à parts
+            // égales quand elle retient) ; en niveaux, rien ne change.
+            const regle = { methode: b.methode, nombre: b.nombre };
+            const reglee = await _avecEchelle(D().enPoints(pratique) ? D().poserRegleEnPoints(pratique, regle) : D().poserRegleStd(pratique, regle));
+            return _ecrireReglageQuiPeutChangerLaFamille(pratique, reglee, MOTS.regleEnregistree, MOTS.pratiqueRegle);
         }
         const refus = D().refusDesSpecifications(b) || _refusDesNomsDeTypes(pratique, b);
         if (refus) return { refus };
@@ -1472,7 +1867,7 @@
         const r = await _enregistrerLeReglage(pratique, _brouillon);
         if (r.refus) { _direRefus(r.refus); return; }
         if (r.renonce) { _rendrePratique(); return; }   // « Par standards » : la question du retrait, refusée — rien n'est écrit, le réglage reste ouvert
-        if (r.ecrit) { _apresEcriturePratique(); _fermerReglage(); }
+        if (r.ecrit) { _apresEcriturePratique(); _fermerReglage(); _oublierLeGesteDuTableau(); }   // un réglage des niveaux n'écrit pas toujours la pratique
         const groupesDeLaPratique = _groupes().filter((g) => g.pratiqueId === pratique.id).map((g) => g.id);
         _miseAJour = (r.ecrit && r.lot && r.lot.length) ? { lot: r.lot, groupes: groupesDeLaPratique.length, idsGroupes: groupesDeLaPratique } : null;
         _rendrePratique(r.ecrit ? `<p class="vs-succes" role="status">${esc(r.mot)}</p>` : `<p class="vs-erreur" role="alert">${esc(MOTS.pratiqueEchec)}</p>`);
@@ -1481,9 +1876,12 @@
     /* ---------- le modèle ---------- */
 
     /** Une pratique déjà installée de ce modèle, qu'aucun groupe n'emploie (laissée par « Changer de modèle ») : on la reprend. */
-    function _pratiqueLibreDuModele(idModele) {
+    /** `convient` (29 nov. 2026) : deux boutons installent le modèle par niveaux ; chacun ne reprend qu'une pratique libre que
+     *  la règle de déduction lit de SA famille. Rien n'est écrit dans la pratique reprise. */
+    function _pratiqueLibreDuModele(idModele, convient) {
         const prises = new Set(_groupes().map((g) => g.pratiqueId).filter(Boolean));
-        return _pratiques().find((p) => p.inspireDe && p.inspireDe.sourceId === idModele && p.dansBibliotheque !== false && !prises.has(p.id)) || null;
+        return _pratiques().find((p) => p.inspireDe && p.inspireDe.sourceId === idModele && p.dansBibliotheque !== false && !prises.has(p.id)
+            && (!convient || convient(p))) || null;
     }
 
     /**
@@ -1508,7 +1906,7 @@
      */
     async function _choisirParStandards(groupe) {
         const libre = _pratiqueLibreDuModele(MODELE_PAR_STANDARDS);
-        if (libre) { await window.PratiqueManager.changerPratiqueActive(libre.id); _rendrePratique(); return; }
+        if (libre) { await window.PratiqueManager.changerPratiqueActive(libre.id); _etapeFamille = null; _rendrePratique(); return; }
         _creationCibles = true;
         _rendrePratique();
         const champ = document.getElementById('vs-cibles-lignes');
@@ -1548,6 +1946,7 @@
             if (!(await window.modifierEtAnnoncer(cle('pratiquesConfigurables'), (lues) => (lues || []).concat([pratique]), [], { geste: MOTS.pratiqueTitre }))) throw new Error('pratique non écrite');
             await window.PratiqueManager.changerPratiqueActive(pratique.id);
             _creationCibles = false;
+            _etapeFamille = null;
             _apresEcriturePratique();
             _rendrePratique();
         } catch (e) {
@@ -1556,7 +1955,36 @@
         }
     }
 
-    /** Installe un modèle existant dans le trimestre et l'assigne au groupe actif (les chemins de la vue étendue). */
+    /**
+     * Installe un modèle existant dans le trimestre et l'assigne au groupe actif (les chemins de la vue étendue).
+     * @param {{nom: string, convient: ?function(Object): boolean, ajuster: ?function(Object): Object}} quoi - le nom de la
+     *        pratique ; la pratique libre qu'on peut reprendre ; les réglages posés sur la pratique neuve avant de l'écrire
+     */
+    async function _installer(idModele, quoi) {
+        const modele = _modele(idModele);
+        const libre = _pratiqueLibreDuModele(idModele, quoi.convient);
+        if (libre) { await window.PratiqueManager.changerPratiqueActive(libre.id); return; }
+        const identite = { nom: quoi.nom, id: window.genererIdUnique('PRAT_'), maintenant: new Date().toISOString() };
+        const neuve = quoi.enPoints ? D().pratiqueEnPoints(modele, identite) : D().pratiqueDepuisModele(modele, Object.assign({ echelleId: null }, identite));
+        const pratique = await _avecEchelle(quoi.ajuster ? quoi.ajuster(neuve) : neuve);
+        const ecrit = await window.modifierEtAnnoncer(cle('pratiquesConfigurables'), (lues) => (lues || []).concat([pratique]), [], { geste: MOTS.pratiqueTitre });
+        if (!ecrit) throw new Error('pratique non écrite');
+        await window.PratiqueManager.changerPratiqueActive(pratique.id);
+    }
+
+    /** Le moteur par niveaux lit une échelle : une pratique de ce type qui n'en désigne aucune reçoit la sienne (« Mes
+     *  niveaux », née de l'échelle de départ). Une pratique cumulative n'en a pas besoin. Rend la pratique reçue. */
+    async function _avecEchelle(pratique) {
+        if (pratique.type !== D().FAMILLES.STD || pratique.configuration.echelleId) return pratique;
+        const echelle = await _naitreEchelle(pratique);
+        pratique.configuration.echelleId = echelle ? echelle.id : null;
+        return pratique;
+    }
+
+    /** La pratique libre que « Choisir la cumulative » peut reprendre : en points, et lue « Cumulative » par la règle de déduction. */
+    function _estCumulative(pratique) { return D().enPoints(pratique) && _familleQuiCumule(pratique) === 'cumulative'; }
+
+    /** « Choisir la cumulative », « Choisir les spécifications », « Choisir ce modèle » (par standards). */
     async function choisirModele(idModele) {
         const groupe = _groupeActif();
         if (idModele === MODELE_PAR_STANDARDS) { if (groupe && _famille(groupe) === null) { _fermerReglage(); await _choisirParStandards(groupe); } return; }
@@ -1564,20 +1992,64 @@
         if (!groupe || !modele || _famille(groupe) !== null) return;
         _fermerReglage();
         try {
-            const libre = _pratiqueLibreDuModele(idModele);
-            if (libre) { await window.PratiqueManager.changerPratiqueActive(libre.id); _rendrePratique(); return; }
-            const titre = (MOTS.modeles.find((m) => m.modele === idModele) || {}).titre;
-            const pratique = D().pratiqueDepuisModele(modele, { nom: titre, id: window.genererIdUnique('PRAT_'), echelleId: null, maintenant: new Date().toISOString() });
-            if (modele.type === D().FAMILLES.STD) {
-                const echelle = await _naitreEchelle(pratique);
-                pratique.configuration.echelleId = echelle ? echelle.id : null;
-            }
-            const ecrit = await window.modifierEtAnnoncer(cle('pratiquesConfigurables'), (lues) => (lues || []).concat([pratique]), [], { geste: MOTS.pratiqueTitre });
-            if (!ecrit) throw new Error('pratique non écrite');
-            await window.PratiqueManager.changerPratiqueActive(pratique.id);
+            const cumulative = idModele === MODELE_CUMULATIF;
+            // La CUMULATIVE : en points, toutes les productions, jetons refusés (lot « points », 29 nov. 2026).
+            await _installer(idModele, cumulative ? { nom: MOTS.nomsQuiCumulent.cumulative, convient: _estCumulative, enPoints: true }
+                : { nom: (MOTS.modeles.find((m) => m.modele === idModele) || {}).titre });
+            _etapeFamille = null;
             _rendrePratique();
         } catch (e) {
             console.error('[Vue simple] pratique non installée :', e);
+            _rendrePratique(`<p class="vs-erreur" role="alert">${esc(MOTS.pratiqueEchec)}</p>`);
+        }
+    }
+
+    /**
+     * Le choix d'une FAMILLE (29 nov. 2026). La cumulative n'a rien à choisir : le modèle par niveaux s'installe tel qu'avant.
+     * L'alternative et l'hybride ouvrent leur écran ; rien n'est écrit avant qu'une pratique soit choisie ou créée.
+     */
+    async function choisirFamille(cleFamille) {
+        const groupe = _groupeActif();
+        if (!groupe || _famille(groupe) !== null) return;
+        if (cleFamille === 'cumulative') { await choisirModele(MODELE_CUMULATIF); return; }
+        if (cleFamille !== 'alternative' && cleFamille !== 'hybride') return;
+        _creationCibles = false;
+        _etapeFamille = cleFamille;
+        // Le départ de l'hybride : ni reprise ni sélection (l'écran le dit, et le bouton attend) ; le nombre est vide (amendement 4).
+        _hybride = cleFamille === 'hybride' ? { reprise: false, methode: 'tous', nombre: '' } : null;
+        _rendrePratique();
+        window.scrollTo(0, 0);
+    }
+
+    /** Des écrans « alternative » et « hybride », retour à l'écran des familles. N'écrit rien. */
+    function retourFamilles() {
+        _etapeFamille = null;
+        _hybride = null;
+        _creationCibles = false;
+        _rendrePratique();
+        window.scrollTo(0, 0);
+    }
+
+    /**
+     * « Créer ma pratique hybride » : le modèle par niveaux, nommé « Hybride par niveaux », avec la sélection choisie et, si
+     * la case est cochée, une reprise déclarée (`blocRepriseDeclaree`). Refusé tant que la règle de déduction lirait la
+     * pratique « Cumulative ». Une pratique libre n'est reprise que si elle est hybride et porte exactement ces réglages.
+     */
+    async function creerHybride() {
+        const groupe = _groupeActif();
+        if (!groupe || _famille(groupe) !== null || _etapeFamille !== 'hybride' || !_hybride || !_modele(MODELE_CUMULATIF)) return;
+        _lireHybride();
+        if (_hybrideIncreable()) { hybrideChange(); return; }
+        const choix = _hybride;
+        const convient = (p) => D().enPoints(p) && _familleQuiCumule(p) === 'hybride' && D().memesReglagesHybrides(p, choix, _familleDeduite(p).hybrideParReprises);
+        try {
+            await _installer(MODELE_CUMULATIF, { nom: MOTS.nomsQuiCumulent.hybride, convient, enPoints: true, ajuster: (p) => D().pratiqueHybride(p, choix) });
+            _etapeFamille = null;
+            _hybride = null;
+            _apresEcriturePratique();
+            _rendrePratique();
+        } catch (e) {
+            console.error('[Vue simple] pratique hybride non créée :', e);
             _rendrePratique(`<p class="vs-erreur" role="alert">${esc(MOTS.pratiqueEchec)}</p>`);
         }
     }
@@ -1587,6 +2059,7 @@
         const groupe = _groupeActif();
         if (!groupe || !_modeleChangeable(groupe)) return;
         _fermerReglage();
+        _etapeFamille = null;
         try {
             await window.PratiqueManager.changerPratiqueActive(null);
         } catch (e) { console.error('[Vue simple] modèle non changé :', e); }
@@ -1604,6 +2077,7 @@
     function _marqueOfferte(groupe, production) {
         const p = _pratiqueDuGroupe(groupe);
         if (_famille(groupe) !== D().FAMILLES.STD || !p || !p.configuration) return false;
+        if (p.type === 'sommative') return false;   // le moteur cumulatif ne lit pas la liste des exclusions : la marque n'y ferait rien
         // Une production terminale (ou le dossier « portfolio ») compte à part, hors de la liste des exclusions : la marque n'y ferait rien.
         if (production && (production.type === 'terminale' || production.type === 'portfolio')) return false;
         if (p.configuration.categories && p.configuration.categories.actif) return false;
@@ -1649,21 +2123,35 @@
         const types = _typesSpe(groupe);
         const type = _champTypeHTML(types, p ? _typeActuel(p, types) : null);
         const compte = (p && _marqueOfferte(groupe, p)) ? `<label class="vs-choix vs-colonne-compte"><input type="checkbox" id="vs-colonne-compte"${_exclues(groupe).has(p.id) ? '' : ' checked'}> ${esc(MOTS.colonneCompte)}</label>` : '';
+        const { points, proportion } = _champDesPointsHTML(groupe, p);
         const gestes = p
             ? `<button type="button" class="btn btn-principal" data-action="VueSimple.enregistrerColonne">${esc(MOTS.colonneEnregistrer)}</button>
-                <button type="button" class="btn btn-secondaire" data-action="VueSimple.fermerProduction">${esc(MOTS.productionAnnuler)}</button>
-                <button type="button" class="btn btn-secondaire" data-action="VueSimple.retirerColonne">${esc(MOTS.colonneRetirer)}</button>`
+                <button type="button" class="btn btn-neutre" data-action="VueSimple.fermerProduction">${esc(MOTS.productionAnnuler)}</button>
+                <button type="button" class="btn btn-neutre" data-action="VueSimple.retirerColonne">${esc(MOTS.colonneRetirer)}</button>`
             : `<button type="button" class="btn btn-principal" data-action="VueSimple.ajouterProduction">${esc(MOTS.productionAjouter)}</button>
-                <button type="button" class="btn btn-secondaire" data-action="VueSimple.fermerProduction">${esc(MOTS.productionAnnuler)}</button>`;
+                <button type="button" class="btn btn-neutre" data-action="VueSimple.fermerProduction">${esc(MOTS.productionAnnuler)}</button>`;
         return `<div class="vs-bloc vs-production" id="vs-production-formulaire">
             <div class="vs-production-champs">
                 <div class="groupe-form vs-production-nom"><label for="vs-production-nom">${esc(MOTS.productionNom)}</label>
                     <input type="text" id="vs-production-nom" class="controle-form" maxlength="120" autocomplete="off" value="${esc(p ? (p.titre || '') : '')}"></div>
                 ${_dateParGroupe(p) ? '' : `<div class="groupe-form"><label for="vs-production-date">${esc(MOTS.productionDate)}</label>
-                    <input type="date" id="vs-production-date" class="controle-form" value="${esc(p ? String(p.dateEcheance || '').slice(0, 10) : '')}"></div>`}${type}
-            </div>${compte}
+                    <input type="date" id="vs-production-date" class="controle-form" value="${esc(p ? String(p.dateEcheance || '').slice(0, 10) : '')}"></div>`}${points}${type}
+            </div>${proportion}${compte}
             <div id="vs-production-retour"></div>
             <p class="vs-gestes">${gestes}</p></div>`;
+    }
+
+    /**
+     * En points : le champ « Points » d'une production (la pondération que le calcul lit), obligatoire ; et, pour une
+     * production qui a déjà des résultats, la phrase qui dit que chaque résultat garde sa proportion. Vide hors des points.
+     */
+    function _champDesPointsHTML(groupe, p) {
+        if (!D().enPoints(_pratiqueDuGroupe(groupe))) return { points: '', proportion: '' };
+        const actuels = p ? window.TableauNotationDonnees.pointsDeLaProduction(p) : null;
+        const points = `<div class="groupe-form"><label for="vs-production-points">${esc(MOTS.points.champ)}</label>
+                    <input type="text" inputmode="numeric" id="vs-production-points" class="controle-form" maxlength="3" autocomplete="off" value="${esc(actuels ? String(actuels) : '')}"></div>`;
+        const aDesResultats = !!p && window.compterEmploisProduction(p.id).evaluations > 0;
+        return { points, proportion: aDesResultats ? `<p class="vs-note">${esc(MOTS.points.proportion)}</p>` : '' };
     }
 
     function _presentationDuTableau(hote) {
@@ -1690,6 +2178,7 @@
             // de la règle dit combien comptent.
             colonne: { action: 'VueSimple.ouvrirColonne', libelle: MOTS.colonneRegler, motHors: MOTS.colonneHors },
             colonnesQuiNeComptentPas: _marqueOfferte(_groupeActif()),
+            avantLeTableau: () => _totalDesPointsHTML(_groupeActif()),
             complementDeLaRegle: (ctx) => _combienComptent(_groupeActif(), (ctx.productions || []).filter((x) => x.id !== ctx.terminalId)),
             gestes: {
                 'aucune-pratique': { libelle: MOTS.cartes[1].lien, action: 'VueSimple.aller', param: 'pratique' },
@@ -1711,6 +2200,23 @@
         _ecrire(hote, `${_selecteurGroupeHTML()}<div id="vs-production-hote">${_formulaireProductionHTML(groupe)}</div><div id="vs-tableau-hote" class="tableau-notation"></div>`);
         if (window.TableauNotation) window.TableauNotation.afficherDans(_presentationDuTableau(document.getElementById('vs-tableau-hote')));
         if (_formulaireProduction) { const nom = document.getElementById('vs-production-nom'); if (nom) nom.focus(); }
+    }
+
+    /**
+     * En points, QUAND TOUT COMPTE : le total des points des productions du tableau, et ce qui manque ou dépasse pour arriver
+     * à 100. La ligne ne bloque rien. Elle ne paraît pas quand la pratique retient une sélection (amendement 6) : les points
+     * n'y pèsent plus (les résultats retenus comptent à parts égales), « 100 points sur 100 » y serait trompeur. Le tableau
+     * la pose juste au-dessus de lui, sous ses boutons (`avantLeTableau`).
+     */
+    function _totalDesPointsHTML(groupe) {
+        const pratique = _pratiqueDuGroupe(groupe);
+        if (!D().enPoints(pratique) || D().regleStd(pratique).methode !== 'tous') return '';
+        const exclues = _exclues(groupe);
+        const colonnes = _productionsDuCours(groupe.coursId).filter((p) => p.type !== 'portfolio' && !exclues.has(p.id));
+        if (!colonnes.length) return '';
+        const total = D().totalDesPoints(colonnes);
+        const ecart = total === 100 ? '' : ` ${total < 100 ? MOTS.points.manque(100 - total) : MOTS.points.depasse(total - 100)}`;
+        return `<p class="vs-note" id="vs-total-points" role="status">${esc(MOTS.points.total(total) + ecart)}</p>`;
     }
 
     function ouvrirProduction() {
@@ -1769,6 +2275,8 @@
             if (champ) champ.focus();
             return;
         }
+        const points = _pointsDuFormulaire(groupe);
+        if (points.refus) return;
         const existantes = _productionsDuCours(groupe.coursId);
         const production = D().productionLegere({
             id: window.genererIdUnique('PROD_'), titre, date: (document.getElementById('vs-production-date') || {}).value || '',
@@ -1777,13 +2285,27 @@
         // Le rang : « les plus récentes » se lit sur le numéro de la production (`creerComparateurRecenceStd`) ; la colonne
         // neuve prend le suivant, donc l'ordre des colonnes est celui de leur création.
         production.numero = existantes.reduce((max, p) => Math.max(max, D().rangDeProduction(p)), 0) + 1;
+        if (points.valeur) production.ponderation = points.valeur;   // en points : la pondération que le calcul lit
         const ecrit = await window.modifierEtAnnoncer(cle('productions'), (lues) => (lues || []).concat([production]), [], { geste: MOTS.plusProduction });
         if (!ecrit) return;
+        _oublierLeGesteDuTableau();
         _formulaireProduction = false;
         _rendreResultats();   // la colonne neuve paraît ; le témoin commun dit « Enregistré »
     }
 
     function _direAuFormulaire(html) { _ecrire(document.getElementById('vs-production-retour'), html); }
+
+    /** Les points écrits dans le formulaire d'une production. Hors d'une pratique en points : rien à lire. Un champ qui ne
+     *  porte pas un entier de 1 à 100 : le formulaire le dit, et rien n'est écrit (`refus`). */
+    function _pointsDuFormulaire(groupe) {
+        if (!D().enPoints(_pratiqueDuGroupe(groupe))) return {};
+        const champ = document.getElementById('vs-production-points');
+        const valeur = window.TableauNotationDonnees.lirePointsDeProduction((champ || {}).value);
+        if (valeur !== null) return { valeur };
+        _direAuFormulaire(`<p class="vs-erreur" role="alert">${esc(MOTS.points.refus)}</p>`);
+        if (champ) champ.focus();
+        return { refus: true };
+    }
 
     /** La colonne qu'on règle, son groupe et sa pratique ; null si elle n'est plus là. */
     function _colonneOuverte() {
@@ -1800,21 +2322,32 @@
         return !!ecrit;
     }
 
+    /** Le type choisi au formulaire d'une colonne, s'il a été CHANGÉ : une production rattachée à son type par son nom
+     *  (vue étendue) garde le sien. `undefined` : rien à écrire. */
+    function _typeChange(c) {
+        const champType = document.getElementById('vs-production-type');
+        const types = _typesSpe(c.groupe);
+        const choisi = champType ? (types.find((t) => String(t.id) === String(champType.value)) || {}).id : undefined;
+        return (choisi !== undefined && String(choisi) !== String(_typeActuel(c.production, types))) ? choisi : undefined;
+    }
+
     /** « Enregistrer » d'une colonne : son nom, sa date, son type, et si elle compte dans la note. Ses résultats ne sont pas touchés. */
     async function enregistrerColonne() {
         const c = _colonneOuverte();
         if (!c) { fermerProduction(); return; }
         const titre = ((document.getElementById('vs-production-nom') || {}).value || '').trim();
         if (!titre) { _direAuFormulaire(`<p class="vs-erreur" role="alert">${esc(MOTS.productionSansNom)}</p>`); return; }
-        const champType = document.getElementById('vs-production-type');
-        const types = _typesSpe(c.groupe);
-        // Le type n'est écrit que s'il a été CHANGÉ : une production rattachée à son type par son nom (vue étendue) garde le sien.
-        const choisi = champType ? (types.find((t) => String(t.id) === String(champType.value)) || {}).id : undefined;
-        const type = (choisi !== undefined && String(choisi) !== String(_typeActuel(c.production, types))) ? choisi : undefined;
+        const type = _typeChange(c);
         const champDate = document.getElementById('vs-production-date');
+        const points = _pointsDuFormulaire(c.groupe);
+        if (points.refus) return;
         const modifiee = D().colonneModifiee(c.production, { titre, date: champDate ? (champDate.value || '') : undefined, type, maintenant: new Date().toISOString() });
+        // En points : les points de la production. Ses résultats ne sont pas touchés : chacun porte un pourcentage, donc la
+        // même proportion des points d'aujourd'hui (15 sur 20 se lit 22,5 sur 30).
+        if (points.valeur) modifiee.ponderation = points.valeur;
         const ecrit = await window.modifierEtAnnoncer(cle('productions'), (lues) => (lues || []).map((p) => (p && p.id === modifiee.id) ? modifiee : p), [], { geste: MOTS.colonneEnregistrer });
         if (!ecrit) return;
+        _oublierLeGesteDuTableau();
         const marque = document.getElementById('vs-colonne-compte');
         if (marque && _marqueOfferte(c.groupe, c.production) && !(await _ecrireCompte(c, marque.checked))) return;
         fermerProduction();
@@ -1836,7 +2369,7 @@
         const emplois = _emploisDeLaColonne(c.production.id);
         if (emplois.total === 0) return false;
         const proposer = (_marqueOfferte(c.groupe, c.production) && !_exclues(c.groupe).has(c.production.id))
-            ? `<p class="vs-gestes"><button type="button" class="btn btn-secondaire" data-action="VueSimple.colonneNeComptePas">${esc(MOTS.colonneMarquerHors)}</button></p>` : '';
+            ? `<p class="vs-gestes"><button type="button" class="btn btn-neutre" data-action="VueSimple.colonneNeComptePas">${esc(MOTS.colonneMarquerHors)}</button></p>` : '';
         _direAuFormulaire(`<p class="vs-erreur" role="alert">${esc(MOTS.colonnePleine(emplois))}</p>${proposer}`);
         return true;
     }
@@ -1855,7 +2388,7 @@
             _retraitDemande = c.production.id;
             _direAuFormulaire(`<div class="vs-question" role="alertdialog"><p>${esc(MOTS.colonneRetirerQuestion(c.production.titre || ''))}</p>
                 <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="VueSimple.retirerColonne">${esc(MOTS.colonneRetirerOui)}</button>
-                    <button type="button" class="btn btn-secondaire" data-action="VueSimple.fermerProduction">${esc(MOTS.productionAnnuler)}</button></p></div>`);
+                    <button type="button" class="btn btn-neutre" data-action="VueSimple.fermerProduction">${esc(MOTS.productionAnnuler)}</button></p></div>`);
             return;
         }
         _retraitDemande = null;
@@ -1866,6 +2399,7 @@
             return (lues || []).filter((p) => !p || p.id !== id);
         }, [], { geste: MOTS.colonneRetirer });
         if (!ecrit) { _direColonnePleine(c); return; }   // refusé à l'instant de l'écriture : l'écran dit pourquoi
+        _oublierLeGesteDuTableau();
         if (c.pratique && c.pratique.configuration && _exclues(c.groupe).has(id)) await _ecrireCompte(c, true);   // l'exclusion d'une colonne partie ne reste pas
         fermerProduction();
         _rendreResultats();
@@ -1897,7 +2431,7 @@
             <td class="vs-note-valeur">${esc(l.note === null ? '–' : String(l.note))}</td><td class="vs-note-detail">${esc(l.detail)}</td></tr>`).join('');
         _ecrire(hote, `${tete}<p class="vs-intro">${esc(MOTS.noteIntro)}</p>
             <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="exporterSyntheseResultatsCSV">${esc(T.exporter)}</button>
-                <button type="button" class="btn btn-secondaire" data-action="VueSimple.aller" data-param="resultats">${esc(MOTS.cartes[2].lien)}</button></p>
+                <button type="button" class="btn btn-neutre" data-action="VueSimple.aller" data-param="resultats">${esc(MOTS.cartes[2].lien)}</button></p>
             <div class="vs-cadre-table"><table class="vs-table vs-notes"><thead><tr><th scope="col">${esc(MOTS.noteColonnes[0])}</th><th scope="col">${esc(enteteNote)}</th><th scope="col"><span class="u-lecteur-ecran">Détail</span></th></tr></thead>
                 <tbody>${rangees}</tbody></table></div>`);
     }
@@ -1965,6 +2499,7 @@
         MOTS, estSimple, vueCourante, basculer, demarrer, aller,
         changerGroupe, creerClasse: _unALaFois(creerClasse),
         nouveauGroupe, annulerNouveauGroupe, creerGroupeEssai: _unALaFois(creerGroupeEssai), annulerRetraitGroupe, retirerGroupe: _unALaFois(retirerGroupe), choisirModele: _unALaFois(choisirModele),
+        choisirFamille: _unALaFois(choisirFamille), retourFamilles, hybrideChange, hybrideNombre, creerHybride: _unALaFois(creerHybride),   // les trois familles (29 nov. 2026)
         changerModele: _unALaFois(changerModele), enregistrerReglage: _unALaFois(enregistrerReglage),
         regler, annulerReglage, niveauGeste, typeGeste, palierGeste,
         cibleGeste, critereGeste, ajouterCritere, creerParStandards: _unALaFois(creerParStandards), annulerCreationCibles,   // « Par standards » (21 nov. 2026)

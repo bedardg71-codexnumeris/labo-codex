@@ -130,6 +130,60 @@
         return estResultatSansGrille(evaluation) && !evaluation.remplaceeParId;
     }
 
+    /* ============================== EN POINTS (29 nov. 2026, lot « la vue simple note aussi en points ») ==============================
+       Dans une pratique EN POINTS (`configuration.inscription === 'points'`), une case reçoit un NOMBRE : le résultat sur les
+       points de la production (sa pondération). La copie porte ce résultat en POURCENTAGE dans `noteFinale` (15 sur 20 : 75),
+       pour que le moteur le lise sans changement, et garde les points tels qu'ils ont été écrits (`pointsInscrits`, sur
+       `pointsSur`), pour les réafficher sans erreur d'arrondi. */
+
+    /** Les points d'une production : sa pondération, un entier de 1 à 100 ; null quand elle n'en a pas. */
+    function pointsDeLaProduction(production) {
+        const brute = production ? production.ponderation : null;
+        const n = (brute === null || brute === undefined || brute === '') ? NaN : Number(brute);
+        return (Number.isFinite(n) && n > 0) ? n : null;
+    }
+
+    /** Les points d'une production, tels que son formulaire les écrit : un entier de 1 à 100 ; null sinon. */
+    function lirePointsDeProduction(texte) {
+        const t = String(texte == null ? '' : texte).trim();
+        return (/^\d+$/.test(t) && Number(t) >= 1 && Number(t) <= 100) ? Number(t) : null;
+    }
+
+    /**
+     * Ce qui est écrit dans le champ d'une case : `{ vide: true }` (le champ vidé retire le résultat), `{ points }` (un
+     * nombre de 0 à `sur`, au plus une décimale, la virgule acceptée), ou `{ refus: true }` (rien n'est inscrit).
+     */
+    function lireResultatEnPoints(texte, sur) {
+        const t = String(texte == null ? '' : texte).trim().replace(',', '.');
+        if (t === '') return { vide: true };
+        if (!/^\d+(\.\d)?$/.test(t)) return { refus: true };
+        const points = Number(t);
+        return (points >= 0 && points <= sur) ? { points } : { refus: true };
+    }
+
+    /** Un nombre de points, à la française : au plus une décimale, la virgule (22,5 ; 15). Le formateur commun
+     *  (`formaterNoteNombre`, js/note-pourcentage.js) : la virgule ne se pose qu'à ce module. */
+    function formaterPoints(n) {
+        return window.formaterNoteNombre(n);
+    }
+
+    /** Les champs d'un résultat en points : le pourcentage que le calcul lit, et les points tels qu'écrits. */
+    function champsDesPoints(points, sur) {
+        return { niveauFinal: '', noteFinale: (points / sur) * 100, echelleId: null, pointsInscrits: points, pointsSur: sur };
+    }
+
+    /**
+     * Les points qu'une copie montre, sur les points de sa production AUJOURD'HUI. Écrits sur ce même nombre de points, ils
+     * se relisent tels quels ; sinon (les points de la production ont changé, ou la copie vient d'ailleurs), le pourcentage
+     * est ramené sur les points d'aujourd'hui : chaque résultat garde la même proportion (15 sur 20 devient 22,5 sur 30).
+     * null : la copie n'a pas de résultat chiffré.
+     */
+    function pointsDeLaCopie(evaluation, sur) {
+        if (!evaluation || typeof evaluation.noteFinale !== 'number' || !sur) return null;
+        if (typeof evaluation.pointsInscrits === 'number' && evaluation.pointsSur === sur) return evaluation.pointsInscrits;
+        return Math.round((evaluation.noteFinale * sur / 100) * 10) / 10;
+    }
+
     /** Les champs du résultat selon la famille ; null quand la valeur n'appartient pas au cycle. */
     function _champsDuResultat(famille, valeur, echelle) {
         if (famille === 'SPE') {
@@ -180,7 +234,8 @@
         const existante = copieDeLaCase(liste, contexte.etudiant.da, contexte.production.id);
         if (existante && !_modifiable(existante)) return { evaluations: liste, action: 'refuse', evaluation: existante };
         if (valeur === '') return _retirer(liste, existante);
-        const champs = _champsDuResultat(famille, valeur, echelle);
+        // En points : `saisie.points` porte le nombre lu et le nombre de points de la production (`{ points, sur }`).
+        const champs = saisie.points ? champsDesPoints(saisie.points.points, saisie.points.sur) : _champsDuResultat(famille, valeur, echelle);
         if (!champs) return { evaluations: liste, action: 'refuse', evaluation: existante };
         if (!existante) {
             const neuve = construireResultatSansGrille(contexte, champs);
@@ -222,7 +277,113 @@
         };
     }
 
+    /* ============================== LA REPRISE GARDE LES DEUX RÉSULTATS (29 nov. 2026) ==============================
+       Quand la pratique offre la reprise, une case peut porter DEUX copies sans grille : le premier résultat, et sa reprise
+       (`repriseDeId`). C'est le mécanisme des copies remplacées, celui des jetons de reprise de la vue étendue : celle des
+       deux qui ne compte pas porte `remplaceeParId`, et tous les calculs l'écartent déjà (`evaluationEntreDansLaNote`). Le
+       réglage de la pratique décide laquelle compte : `'meilleur'` (le meilleur des deux résultats ; à égalité, la reprise)
+       ou `'reprise'` (le résultat de la reprise). Une reprise par production et par étudiant·e. */
+
+    /** Le premier résultat et sa reprise, quand la case porte les deux ; null sinon. */
+    function paireDeLaCase(evaluations, da, productionId) {
+        const copies = (evaluations || []).filter(e => e && e.etudiantDA === da && e.productionId === productionId && estResultatSansGrille(e));
+        const reprise = copies.find(e => e.repriseDeId && copies.some(o => o.id === e.repriseDeId));
+        return reprise ? { premiere: copies.find(o => o.id === reprise.repriseDeId), reprise } : null;
+    }
+
+    /** Les deux copies, marquées : celle qui ne compte pas porte `remplaceeParId` ; l'autre ne le porte pas. */
+    function _marquerLaPaire(premiere, reprise, compte) {
+        const p = Object.assign({}, premiere);
+        const r = Object.assign({}, reprise);
+        delete p.remplaceeParId;
+        delete r.remplaceeParId;
+        const repriseCompte = compte === 'reprise' || Number(r.noteFinale) >= Number(p.noteFinale);
+        if (repriseCompte) p.remplaceeParId = r.id; else r.remplaceeParId = p.id;
+        return { premiere: p, reprise: r };
+    }
+
+    function _remplacerLaPaire(liste, ancienne, neuve) {
+        return liste.map(e => (e === ancienne.premiere ? neuve.premiere : (e === ancienne.reprise ? neuve.reprise : e)));
+    }
+
+    /**
+     * « Inscrire une reprise » : le premier résultat est GARDÉ, la reprise s'y ajoute. Refusé si la case est vide, porte
+     * une copie évaluée avec une grille, ou a déjà sa reprise.
+     * @param {Object} saisie - { contexte, champs, compte } ; `champs` : ceux du résultat de la reprise
+     * @returns {{evaluations:Array, action:'reprise'|'refuse', evaluation:Object|null}}
+     */
+    function inscrireReprise(evaluations, saisie) {
+        const liste = Array.isArray(evaluations) ? evaluations : [];
+        const { contexte, champs, compte } = saisie;
+        const da = contexte.etudiant.da, productionId = contexte.production.id;
+        const existante = copieDeLaCase(liste, da, productionId);
+        if (!champs || !existante || !_modifiable(existante) || paireDeLaCase(liste, da, productionId)) return { evaluations: liste, action: 'refuse', evaluation: existante };
+        const neuve = Object.assign(construireResultatSansGrille(contexte, champs), { repriseDeId: existante.id });
+        const paire = _marquerLaPaire(existante, neuve, compte);
+        return { evaluations: liste.map(e => (e === existante ? paire.premiere : e)).concat([paire.reprise]), action: 'reprise', evaluation: paire.reprise };
+    }
+
+    /**
+     * Un des deux résultats d'une case, modifié (`champs`). `saisie.lequel` : `'premiere'` (le premier résultat) ou, par
+     * défaut, `'reprise'`. L'autre résultat n'est jamais touché, sauf sa marque. `champs` null : la REPRISE est retirée, la
+     * case revient à son premier résultat ; le premier résultat, lui, ne se retire pas tant que sa reprise est là (refusé).
+     * @returns {{evaluations:Array, action:'modifie'|'retire'|'refuse', evaluation:Object|null}}
+     */
+    function modifierReprise(evaluations, saisie) {
+        const liste = Array.isArray(evaluations) ? evaluations : [];
+        const paire = paireDeLaCase(liste, saisie.da, saisie.productionId);
+        if (!paire) return { evaluations: liste, action: 'refuse', evaluation: null };
+        if (saisie.lequel === 'premiere') {
+            if (!saisie.champs) return { evaluations: liste, action: 'refuse', evaluation: paire.premiere };
+            const premiere = Object.assign({}, paire.premiere, saisie.champs, { verrouillee: true, dateModification: saisie.maintenant.toISOString() });
+            const marquee = _marquerLaPaire(premiere, paire.reprise, saisie.compte);
+            return { evaluations: _remplacerLaPaire(liste, paire, marquee), action: 'modifie', evaluation: marquee.premiere };
+        }
+        if (!saisie.champs) {
+            const premiere = Object.assign({}, paire.premiere);
+            delete premiere.remplaceeParId;
+            return { evaluations: liste.filter(e => e !== paire.reprise).map(e => (e === paire.premiere ? premiere : e)), action: 'retire', evaluation: premiere };
+        }
+        const reprise = Object.assign({}, paire.reprise, saisie.champs, { verrouillee: true, dateModification: saisie.maintenant.toISOString() });
+        const neuve = _marquerLaPaire(paire.premiere, reprise, saisie.compte);
+        return { evaluations: _remplacerLaPaire(liste, paire, neuve), action: 'modifie', evaluation: neuve.reprise };
+    }
+
+    /**
+     * Le réglage « Quel résultat compte après une reprise ? » a changé : chaque paire concernée est marquée de nouveau.
+     * Aucune copie n'est créée ni retirée ; seules les marques bougent.
+     * @param {function(Object): boolean} estConcernee - la copie est-elle d'un groupe qui a cette pratique ?
+     * @returns {{evaluations:Array, paires:number}} `paires` : le nombre de paires dont la marque a changé
+     */
+    function remarquerLesPaires(evaluations, estConcernee, compte) {
+        let liste = Array.isArray(evaluations) ? evaluations : [];
+        let paires = 0;
+        liste.filter(e => e && e.repriseDeId && estResultatSansGrille(e) && estConcernee(e)).forEach((r) => {
+            const paire = paireDeLaCase(liste, r.etudiantDA, r.productionId);
+            if (!paire) return;
+            const neuve = _marquerLaPaire(paire.premiere, paire.reprise, compte);
+            if (!!neuve.premiere.remplaceeParId === !!paire.premiere.remplaceeParId) return;
+            liste = _remplacerLaPaire(liste, paire, neuve);
+            paires++;
+        });
+        return { evaluations: liste, paires };
+    }
+
+    /**
+     * Défait un geste qui a touché une case à deux copies (une reprise inscrite, modifiée ou retirée). `geste.avant` : les
+     * copies de la case avant le geste ; `geste.apresIds` : celles qu'il a laissées. Refusé si la case a changé depuis.
+     */
+    function defairePaire(evaluations, geste) {
+        const liste = Array.isArray(evaluations) ? evaluations : [];
+        const duCouple = liste.filter(e => e && e.etudiantDA === geste.da && e.productionId === geste.productionId);
+        const ids = duCouple.map(e => e.id).sort().join('|');
+        if (ids !== (geste.apresIds || []).slice().sort().join('|') || duCouple.some(e => !estResultatSansGrille(e))) return { evaluations: liste, action: 'refuse' };
+        return { evaluations: liste.filter(e => duCouple.indexOf(e) < 0).concat(geste.avant || []), action: 'defait' };
+    }
+
     window.TableauNotationDonnees = {
+        pointsDeLaProduction, lirePointsDeProduction, lireResultatEnPoints, formaterPoints, champsDesPoints, pointsDeLaCopie,
+        paireDeLaCase, inscrireReprise, modifierReprise, remarquerLesPaires, defairePaire, champsDuResultat: _champsDuResultat,
         FAMILLES_DU_TABLEAU,
         ACCEPTABLE,
         NON_ACCEPTABLE,

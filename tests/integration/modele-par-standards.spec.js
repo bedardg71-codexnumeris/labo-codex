@@ -52,17 +52,16 @@ async function ecrireDeuxCibles(page) {
     await lignes.nth(1).locator('.editeur-cibles-etiquette').fill('Rédiger une dissertation');
 }
 
-test('la liste des modèles : les cinq d\'avant, dans leur ordre, puis « Modèle par standards », à l\'essai, sigle STD', async ({ page }) => {
+test('la liste des modèles : les cinq d\'avant, dans leur ordre, puis « Modèle par standards », sigle STD, sans la mention « à l\'essai »', async ({ page }) => {
     await ouvrir(page);
     await jusquAuxModeles(page);
     const titres = await page.locator('.wizard-v2-radio-card .wizard-v2-card-title').allTextContents();
     expect(titres.map(t => t.replace(/\s+/g, ' ').trim())).toEqual([
         'N plus récentes HYB · Général', 'N meilleures évaluations HYB · Général', 'Modèle cumulatif CUM · Général',
-        'Modèle simple SPE · Général', 'Modèle de base DEN · Général', 'Modèle par standards STD · Général À l’essai']);
+        'Modèle simple SPE · Général', 'Modèle de base DEN · Général', 'Modèle par standards STD · Général']);   // ↻ amendement 5 (29 nov. 2026) : la mention « À l'essai » est retirée partout
     const laCarte = carte(page, 'Modèle par standards');
-    await expect(laCarte.locator('.etiquette-essai')).toHaveText('À l’essai');
     await expect(laCarte.locator('.wizard-v2-card-description')).toHaveText('Pour débuter avec une notation par standards : tu écris les cibles de ton cours');
-    await expect(page.locator('.wizard-v2-radio-card .etiquette-essai')).toHaveCount(1);
+    await expect(page.locator('#wizard-v2-contenu')).not.toContainText(/l[’']essai/i);
     await expect(page.locator('#wizard-v2-contenu')).not.toContainText('CIB');
     await expect(page.locator('#wizard-v2-contenu [onclick]')).toHaveCount(0);
 });
