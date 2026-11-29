@@ -784,3 +784,62 @@ Aucun arrêt rencontré : aucune note existante ne bouge, aucun texte reçu par 
 12. Choisir « selon la pondération » dans un cours sans artefact ; lire la raison affichée dans un cours avec artefacts.
 13. Ranger dans le bloc Obligatoires une production qui ne fait pas partie du portfolio : le signalement paraît sous la ligne ; la ranger « Hors de la note » le retire.
 14. Importer une pratique à deux blocs venue d'un autre trimestre : le message « Cette pratique ne range encore aucune production… » paraît ; ranger une production le retire.
+
+---
+
+# DERNIÈRE RETOUCHE (29 nov., 17 h 05) : les phrases de règle qui disent faux
+
+Décision de Grégoire : seulement les phrases qui disent une chose fausse sur la façon dont la note est construite. Aucun mot neuf : les six tournures de `DEBUT_PAR_REGLE` (`js/pratiques/fiche-deux-blocs.js`) prennent la place de « les N meilleures », et le reste de chaque phrase ne bouge pas. Aucun calcul n'est touché.
+
+**Sous la règle « Les meilleures », aucune phrase ne change, au caractère près** (y compris « les 1 meilleures », que je n'ai pas corrigé : ce n'était pas demandé).
+
+## Phrases changées
+
+Exemples avec N = 3, 5 productions évaluées. « récentes » : règle « Les plus récentes ». « parmi » : règle « Les plus récentes parmi les meilleures ».
+
+| # | Où | Fichier et ligne | Avant | Après |
+|---|---|---|---|---|
+| 1 | Profil, « Règle de sélection », deux blocs | `js/profil-etudiant-sections-affichage.js:3644` | « Deux blocs : les **3 meilleures** du bloc Sélection (65 %) + toutes les Obligatoires (35 %) » | récentes : « Deux blocs : les **3 plus récentes** du bloc Sélection (65 %) + … » · parmi : « Deux blocs : les **3 plus récentes parmi la meilleure moitié** du bloc Sélection (65 %) + … » |
+| 2 | Profil, titre de la carte Sélection, deux blocs | `js/profil-etudiant-sections-affichage.js:3021` | « Sélection (les 3 meilleures sur 5 évaluées) » | récentes : « Sélection (les 3 plus récentes sur 5 évaluées) » · parmi : « Sélection (les 3 plus récentes parmi la meilleure moitié sur 5 évaluées) » |
+| 3 | Profil, panneau des habiletés, le compte, deux blocs | `js/profil-etudiant-sections-affichage.js:3854` | « les 3 meilleures sur 5 évaluées, et 2 obligatoires » | récentes : « les 3 plus récentes sur 5 évaluées, et 2 obligatoires » · parmi : « les 3 plus récentes parmi la meilleure moitié sur 5 évaluées, et 2 obligatoires » |
+| 4 | PDF de l'élève, hors deux blocs | `js/synthese-retroaction-rendu.js:892` | « Voici les 3 meilleures productions que tu as réalisées » | récentes seulement : « Voici les 3 plus récentes productions que tu as réalisées » |
+
+Quand la pratique retient une seule production (N = 1) sous « récentes » ou « parmi », les phrases 1 à 3 prennent la tournure au singulier : « la **plus récente** du bloc Sélection », « Sélection (la plus récente sur 5 évaluées) ».
+
+**À lire de près, Grégoire** : dans les phrases 2 et 3, « parmi la meilleure moitié sur 5 évaluées » est la substitution stricte. La phrase est vraie, mais elle est lourde. Si tu la lis mal, dis-le : elle revient à « meilleures » en une ligne.
+
+**Suppositions nommées.** La majuscule de la tournure tombe au milieu d'une phrase (« les 3 plus récentes », pas « Les 3 plus récentes ») : je n'ai pas compté ce changement comme un mot neuf. Le gras de la phrase 1 couvre la tournure sans son article, comme avant. Les lignes 2 et 3 n'étaient pas nommées mot pour mot dans la ligne du § 7, mais elles disent la même chose fausse au même endroit du profil : je les ai comptées dans « phrases de règle du profil ».
+
+## Phrases laissées telles quelles, et ce qui bloque
+
+| Où | Phrase actuelle | Ce qui bloque |
+|---|---|---|
+| PDF, hors deux blocs, règle « parmi » (`js/synthese-retroaction-rendu.js:892`) | « Voici les 3 meilleures productions que tu as réalisées » | la substitution donne « Voici les 3 plus récentes parmi la meilleure moitié productions… » : la phrase casse |
+| PDF, hors deux blocs, « Toutes » (même ligne) | « Voici les 4 meilleures productions que tu as réalisées » (mesuré : 4 évaluées, 4 listées) | aucune des six tournures ne dit « toutes » |
+| Tableau de notation, deux blocs (`js/tableau-notation.js:469`) | « La note retient les catégories de ta pratique. » | la phrase ne contient pas « les N meilleures » : rien à substituer. Elle ne dit pas la règle, et « catégories » est le mot d'avant. Mon § 7 la rangeait à tort avec celles du profil |
+| Profil, performance, deux blocs (`js/profil-etudiant-sections-affichage.js:182` et `:3671`) | « Performance du portfolio actuel (3 meilleures Sélection 65 % + Obligatoires 35 %) » | pas d'article : « 3 plus récentes Sélection » demande de couper la tournure validée |
+| Profil, titre des retenues, deux blocs (`:196`) | « 5 productions retenues (3 meilleures Sélection + Obligatoires) » | même blocage |
+| Profil, titre de la carte quand le nombre à retenir manque (`:3022`) | « Sélection (2 meilleures) » | même blocage ; cas d'une pratique sans nombre à retenir écrit |
+| PDF, deux blocs, quand le nombre à retenir manque (`js/synthese-retroaction-rendu.js:880`) | « Sélection (les 2 meilleures sur 5 évaluées) » | hors de la demande (elle visait le PDF hors deux blocs) ; un texte que l'élève reçoit ne change pas sans décision |
+| Hors deux blocs, profil et tableau, règle « parmi » | « … plus récentes productions parmi les 50 % meilleures … », « N productions, récentes parmi les meilleures » | ces phrases disent déjà la règle, avec les mots d'avant ; non touchées |
+
+## Essais
+
+Banc neuf `tests/unit/phrases-de-regle-disent-la-regle-2026-11-29.test.js`, 8 essais :
+
+- profil, un essai par règle (meilleures : phrase d'avant au caractère près ; récentes ; parmi), singulier compris ;
+- titre de la carte et compte du panneau : la tournure, et l'ancre de source qui prouve que la règle lue est celle de la pratique ;
+- aucun mot neuf : les six tournures rendues sont les six validées ; une règle inconnue se dit « meilleures » ; sans le module de la fiche, les mots d'avant ;
+- PDF sur le vrai calcul et le vrai rendu : meilleures (inchangée), récentes (changée), parmi (laissée, et l'essai le garde).
+
+Cinq sabotages, cinq rouges : la règle ignorée dans le profil (4 essais rouges) ; « récentes » non reconnue dans le PDF (1) ; un mot neuf glissé dans une tournure, « dernières » (4) ; la règle lue ailleurs que dans la pratique (2) ; le PDF qui dit « récentes » sous toute règle (2).
+
+Banc d'équivalence : vert, aucune constante changée. Vitest entier : 996 fichiers, 13 290 essais verts, puis vert au hook du push, sans `--no-verify`. Deux cliquets ont rougi en chemin et sont réglés sans relever de plafond : la complexité de `construireNoteProvisoire` (deux branches retirées) et le compte d'interpolations nues du profil, abaissé de 105 à 104 (la tournure de la phrase 1 est échappée).
+
+## Ce que je n'ai pas pu vérifier
+
+- **À l'œil.** Aucune des quatre phrases n'a été vue dans le navigateur : les essais jugent les fonctions qui les écrivent, pas l'écran. Les phrases 2 et 3 passent par deux ancres de source, pas par un rendu.
+- **WebKit, l'iPad.** Comme pour tout le lot.
+- **Les phrases laissées** restent fausses ce soir sous « récentes » ou « parmi » aux endroits listés ci-dessus : Grégoire tranchera.
+
+Source ou stock : source seulement. Aucune donnée n'est lue autrement ni écrite ; une pratique d'avant le lot, sans règle écrite, garde « meilleures ».

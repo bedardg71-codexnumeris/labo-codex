@@ -3016,8 +3016,9 @@ function genererSectionProductions(da) {
             // sinon les non-remises sous-estimeraient à tort le pool de sélection.
             const obligatoiresEvaluees = obligatoiresTous.filter(o => typeof o.note === 'number').length;
             const evaluesSelection = Math.max(0, portfolio.nombreEvalues - obligatoiresEvaluees);
+            const lesN = _lesNSelonLaRegle(cats?.selection?.regle, nbSelARetenir);
             const titreSelection = (nbSelARetenir != null
-                ? `Sélection (les ${nbSelARetenir} meilleures sur ${evaluesSelection} évaluées)`
+                ? `Sélection (${lesN.article} ${lesN.suite} sur ${evaluesSelection} évaluées)`
                 : `Sélection (${selection.length} meilleures)`) + badgePondSel;
             const titreObligatoires = `Obligatoires (${obligatoiresTous.length} production${obligatoiresTous.length > 1 ? 's' : ''})` + badgePondObl;
 
@@ -3618,11 +3619,29 @@ function _blocsCalculesDeLaCarte(portfolio) {
     return { selection: bloc(blocs.selection), obligatoires: bloc(blocs.obligatoires) };
 }
 
+/**
+ * DERNIÈRE RETOUCHE DU 29 NOV. 2026 — « les N meilleures », dit selon la règle que le bloc Sélection porte. Sous « Les
+ * meilleures » (ou sans le module de la fiche), les mots d'avant, au caractère près. Sous une autre règle, la tournure
+ * validée par Grégoire (`FicheDeuxBlocs.sujetDeLaRegle`), sans majuscule : aucun mot neuf.
+ * @param {?string} regle - 'meilleurs' | 'recents' | 'recents-meilleurs'
+ * @param {number} n
+ * @returns {{article: string, suite: string}} « les » + « 3 plus récentes »
+ */
+function _lesNSelonLaRegle(regle, n) {
+    if (!regle || regle === 'meilleurs' || !window.FicheDeuxBlocs || typeof window.FicheDeuxBlocs.sujetDeLaRegle !== 'function') {
+        return { article: 'les', suite: `${n} meilleures` };
+    }
+    const tournure = window.FicheDeuxBlocs.sujetDeLaRegle(regle, n);
+    const coupe = tournure.indexOf(' ');
+    return { article: tournure.slice(0, coupe).toLowerCase(), suite: tournure.slice(coupe + 1) };
+}
+
 function _genererTexteRegleSelectionPortfolio(methodeSelectionRapport, nombreARetenirConfig, configCategoriesRapport) {
     if (methodeSelectionRapport === 'hybride-categories') {
         const pondSel = configCategoriesRapport?.selection?.ponderation || 65;
         const pondObl = configCategoriesRapport?.obligatoires?.ponderation || 35;
-        return `<strong>Deux blocs</strong> : les <strong>${nombreARetenirConfig} meilleures</strong> du bloc Sélection (${formaterPourcentage(pondSel)}) + toutes les Obligatoires (${formaterPourcentage(pondObl)})`;
+        const retenues = _lesNSelonLaRegle(configCategoriesRapport?.selection?.regle, nombreARetenirConfig);
+        return `<strong>Deux blocs</strong> : ${retenues.article} <strong>${echapperHtml(retenues.suite)}</strong> du bloc Sélection (${formaterPourcentage(pondSel)}) + toutes les Obligatoires (${formaterPourcentage(pondObl)})`;
     }
     const textes = {
         'meilleurs': `Les <strong>${nombreARetenirConfig} meilleures productions</strong> sont retenues pour le calcul de l'indice P (note maximale atteinte)`,
@@ -3831,7 +3850,8 @@ function _lireNotePourPanneauHabiletes(da, productions) {
     if (portfolio.nombreEvalues && hybride) {
         const obligatoires = retenues.filter(r => r.obligatoire).length;
         const evaluesSelection = Math.max(0, portfolio.nombreEvalues - obligatoires);
-        compte = `les ${nombreARetenir} meilleures sur ${evaluesSelection} évaluées`
+        const lesN = _lesNSelonLaRegle(portfolio.blocs && portfolio.blocs.selection && portfolio.blocs.selection.regle, nombreARetenir);
+        compte = `${lesN.article} ${lesN.suite} sur ${evaluesSelection} évaluées`
             + (obligatoires ? `, et ${obligatoires} obligatoire${obligatoires > 1 ? 's' : ''}` : '');
     } else if (portfolio.nombreEvalues) {
         compte = `${portfolio.nombreRetenus} ${echapperHtml(portfolio.methodeSelection)} ${obtenirTermeProduction('pluriel')} sur ${portfolio.nombreEvalues} ${accordTermeProduction('evalue', portfolio.nombreEvalues)}`;

@@ -1615,6 +1615,7 @@
                 nombreSelection:          selection.length,
                 nombreEvaluesSelection:   nombreEvaluesSelection,
                 nombreARetenirSelection:  nombreARetenirSelection,
+                regleSelection:           portfolio.methodeSelectionCle,   // dernière retouche du 29 nov. 2026 : la règle, pour la phrase du PDF
                 obligatoires:             obligatoiresTous.map(sansNote),
                 obligatoiresRetenus:      obligatoiresRetenus.length,
                 ponderationSelection:     null,
@@ -1634,6 +1635,7 @@
             nombreSelection:          selection.length,
             nombreEvaluesSelection:   nombreEvaluesSelection,
             nombreARetenirSelection:  nombreARetenirSelection,
+            regleSelection:           portfolio.methodeSelectionCle,   // dernière retouche du 29 nov. 2026 : la règle, pour la phrase du PDF
             obligatoires:             obligatoiresTous,
             obligatoiresRetenus:      obligatoiresRetenus.length,
             ponderationSelection:     ponderationSelection,

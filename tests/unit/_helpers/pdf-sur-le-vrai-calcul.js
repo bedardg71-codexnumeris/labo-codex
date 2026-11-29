@@ -99,11 +99,13 @@ export function monterLePdf(cas) {
     const winRendu = chargerScript('js/synthese-retroaction-rendu.js', {
         db, cle, echapperHtml: (s) => String(s)
     });
+    // Les tournures validées de la règle (dernière retouche du 29 nov. 2026) : le rendu les lit dans le module de la fiche.
+    chargerScript('js/pratiques/fiche-deux-blocs.js', {}, winRendu);
     const feedback = winData.syntheseRetroactionData.construireFeedback(cas.evaluations[0], { id: 'F1' }, null);
     const html = winRendu.syntheseRetroactionRendu.rendreSyntheseHTML(feedback);
     const titre = configuration.notesFinales ? 'Note finale' : 'Note provisoire';
     const i = html.indexOf(titre);
     const rangee = i < 0 ? '' : html.slice(i).replace(/<[^>]+>/g, ' ').replace(/&divide;/g, '÷').replace(/&times;/g, '×')
         .replace(/&[a-z]+;/g, ' ').replace(/ /g, ' ').replace(/\s+/g, ' ').replace(/CC BY-NC-SA.*$/, '').trim();
-    return { win, details: win.calculerDetailsNoteFinale(DA), rangee, note: feedback.bilan.note };
+    return { win, details: win.calculerDetailsNoteFinale(DA), rangee, note: feedback.bilan.note, html };
 }

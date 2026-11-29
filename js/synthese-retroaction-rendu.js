@@ -86,6 +86,19 @@
        HELPERS — typographie et fragments réutilisés
        ===================================================================== */
 
+    /**
+     * DERNIÈRE RETOUCHE DU 29 NOV. 2026 — « les N meilleures » de la phrase « Voici … productions que tu as réalisées »,
+     * dit selon la règle de la pratique. Seule « Les plus récentes » se substitue sans casser la phrase (tournure
+     * validée, `FicheDeuxBlocs.sujetDeLaRegle`, sans majuscule). « Les plus récentes parmi la meilleure moitié » et
+     * « Toutes » gardent les mots d'avant : aucune tournure validée n'entre dans la phrase (au rapport, pour Grégoire).
+     */
+    function lesNDuPdf(regle, n) {
+        if (regle !== 'recents' || typeof window === 'undefined' || !window.FicheDeuxBlocs
+            || typeof window.FicheDeuxBlocs.sujetDeLaRegle !== 'function') return `les ${n} meilleures`;
+        const tournure = window.FicheDeuxBlocs.sujetDeLaRegle(regle, n);
+        return tournure.charAt(0).toLowerCase() + tournure.slice(1);
+    }
+
     function esc(s) {
         if (typeof echapperHtml === 'function') return echapperHtml(String(s ?? ''));
         // Fallback : echapper a minima plutot que retourner la chaine brute.
@@ -876,7 +889,7 @@
             // et rien n'est comparé — mots de Grégoire (21 sept. 2026) : « la production retenue ».
             : (nbSelection === 1
                 ? 'Voici la production retenue'
-                : `Voici les ${esc(nbSelection)} meilleures productions que tu as réalisées`);
+                : `Voici ${esc(lesNDuPdf(note.regleSelection, nbSelection))} productions que tu as réalisées`);
         const itemsSelection = note.selection.map(art => {
             const marqueur = formaterNiveauNote(art.niveau, art.note);
             const ligne = `${esc(art.titre)}${marqueur ? ` (${esc(marqueur)})` : ''}${art.activite ? ' : ' + esc(art.activite) : ''}`;

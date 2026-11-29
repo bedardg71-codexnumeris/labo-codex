@@ -392,6 +392,19 @@
     };
 
     /**
+     * La tournure qui dit la règle du bloc Sélection, pour N productions à retenir : les six tournures validées par
+     * Grégoire le 29 nov. 2026, et aucune autre. Lue aussi par le profil et par le PDF (dernière retouche du 29 nov.).
+     * Une règle inconnue se dit « Les N meilleures », comme le calcul la traite.
+     * @param {string} regle - 'meilleurs' | 'recents' | 'recents-meilleurs'
+     * @param {number} n
+     * @returns {string} commence par une majuscule
+     */
+    function sujetDeLaRegle(regle, n) {
+        const debut = DEBUT_PAR_REGLE[regle] || DEBUT_PAR_REGLE.meilleurs;
+        return Number(n) === 1 ? debut.un : debut.plusieurs(n);
+    }
+
+    /**
      * « Ta note, en clair » : une phrase par bloc utilisé, puis la terminale. Les trois phrases de la maquette, et
      * leurs variantes (les plus récentes, parmi les meilleures, selon la pondération, un seul bloc, une seule
      * production, pas de terminale), à relire par Grégoire.
@@ -404,12 +417,11 @@
         if (etat.selection.actif) {
             const nb = duBloc(rangement, 'selection').length;
             const n = etat.selection.nombre;
-            const debut = DEBUT_PAR_REGLE[etat.selection.regle || 'meilleurs'];
             if (nb === 1) {
                 // Une seule production dans le bloc : rien n'est comparé, la règle ne se dit pas.
                 phrases.push(`La production du bloc Sélection compte ${part(etat.selection.poids)}.`);
             } else {
-                const sujet = n === 1 ? debut.un : debut.plusieurs(n);
+                const sujet = sujetDeLaRegle(etat.selection.regle, n);
                 phrases.push(`${sujet} des ${nb} productions du bloc Sélection ${n === 1 ? 'compte' : 'comptent'} ${part(etat.selection.poids)}.`);
             }
         }
@@ -473,7 +485,7 @@
         REGLES, CATEGORIE_DU_BLOC, NOM_DU_BLOC,
         etatDepuisConfiguration, ecrireDansConfiguration, rangerLesProductions,
         rangementDeDepart, rangementApresGeste, planActiverSecondBloc, planRevenirAUnBloc,
-        raisonPartsEgales, lignesDEtat, phraseNonRemise, alerteHorsDuPortfolio, alerteAucuneProductionRangee, texteDuTotal, phrasesEnClair,
+        raisonPartsEgales, lignesDEtat, phraseNonRemise, alerteHorsDuPortfolio, alerteAucuneProductionRangee, texteDuTotal, phrasesEnClair, sujetDeLaRegle,
         annonceSecondBloc, annonceUnSeulBloc
     };
 })();
