@@ -116,7 +116,8 @@ describe('B · les bulles G1, G2 et l\'assistant (A1, A2, A3)', () => {
 const ENDROITS = [
     ['index.html', /<option value="standards">([^<]*)<\/option>/g, 1],                                     // F3
     ['index.html', /<strong>([^<]*)<\/strong>&nbsp;: la note retient les résultats/g, 1],                    // F4
-    ['index.html', /est utilisée dans la pratique ([^.]*)\./g, 1],                                           // la carte « Note » des échelles
+    // ↻ 29 nov. 2026 : la carte « Note » des échelles (« est utilisée dans la pratique … ») ne nomme plus aucune pratique ; son
+    // texte, accepté par Grégoire, est jugé mot pour mot par echelle-de-depart-reussite-60-2026-11-29.test.js (A2). Endroit retiré.
     ['index.html', /<h4 class="u-mb-10 u-texte-bleu">Cumulative<\/h4>[\s\S]*?<h4 class="u-mb-10 u-texte-bleu">([^<]*)<\/h4>/g, 1], // Aide (↻ 27 nov.)
     ['index.html', /<p><strong>([^<]*)\.<\/strong> Si ta pratique compte au moins une production/g, 1],     // Aide
     ['js/pratiques/pratique-pan-standards.js', /obtenirNom\(\) \{\s*return "([^"]*)";/g, 1],                 // F10, donc E1

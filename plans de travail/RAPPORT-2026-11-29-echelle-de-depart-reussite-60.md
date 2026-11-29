@@ -277,6 +277,8 @@ Pour ces 53 évaluations, l'écart médian est de 1,8 point et l'écart maximal 
 | `tests/unit/noms-des-seuils.test.js` (N.b) | Le second paragraphe, mot pour mot, est le texte neuf. | Ni neuve ni existante : un texte d'écran. |
 | `tests/unit/echelle-de-depart-reussite-60-2026-11-29.test.js` | Deux essais neufs : T5 (le second paragraphe) et A2 (la note d'en-tête). 15 essais en tout. | Idem. |
 
+| `tests/unit/sentinelle-sel-sans-pan-2026-11-21.test.js` (C) | Un endroit retiré de sa liste : la carte « Note » des échelles, où la sentinelle lisait le nom d'une pratique dans « est utilisée dans la pratique … ». Le texte accepté ne nomme plus aucune pratique ; le banc A2 juge la carte mot pour mot. | Idem. |
+
 Aucun banc d'une installation existante ne change. Aucun banc de la démo n'est touché, puisque le pack ne l'est pas.
 
 **Break-test** : « moins de 60 % » remis à « moins de 65 % » dans `index.html`, et « n'en voit qu'un » changé en « n'en compte qu'un » dans `js/echelles.js` : A2, T5 et N.b rougissent ; sources restaurées, vert.
