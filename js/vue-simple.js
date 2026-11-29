@@ -238,7 +238,7 @@
             reprise: 'Le résultat de la reprise'
         },
         // Sous le titre « Tes niveaux », pour une pratique qui cumule (amendement 4, texte de Grégoire).
-        niveauxPoints: 'Dans la vue simple, tu inscris le résultat d’une production en choisissant un niveau. Chaque niveau vaut un nombre de points, et ce sont ces points qui se cumulent.',
+        niveauxPoints: 'Dans cette pratique, tu inscris le résultat d’une production en choisissant un niveau. Chaque niveau vaut un nombre de points, et ce sont ces points qui se cumulent.',
         pratiqueRegle: 'La règle qui construit la note',
         // LE GESTE (règle validée par Grégoire, 9 nov. 2026, 19 h 44) : tout ce qui entre dans la note a une valeur de départ
         // et se règle, à un geste, près de la valeur ; rien ne se règle avant d'avoir une note. Mot proposé par Cowork.
@@ -2167,6 +2167,7 @@
             // de la règle dit combien comptent.
             colonne: { action: 'VueSimple.ouvrirColonne', libelle: MOTS.colonneRegler, motHors: MOTS.colonneHors },
             colonnesQuiNeComptentPas: _marqueOfferte(_groupeActif()),
+            avantLeTableau: () => _totalDesPointsHTML(_groupeActif()),
             complementDeLaRegle: (ctx) => _combienComptent(_groupeActif(), (ctx.productions || []).filter((x) => x.id !== ctx.terminalId)),
             gestes: {
                 'aucune-pratique': { libelle: MOTS.cartes[1].lien, action: 'VueSimple.aller', param: 'pratique' },
@@ -2185,14 +2186,20 @@
             _ecrire(hote, `<h2 class="vs-titre">${esc(MOTS.cartes[2].titre)}</h2>${_selecteurGroupeHTML()}${_groupes().length ? '' : _sansClasseHTML()}`);
             return;
         }
-        _ecrire(hote, `${_selecteurGroupeHTML()}<div id="vs-production-hote">${_formulaireProductionHTML(groupe)}</div>${_totalDesPointsHTML(groupe)}<div id="vs-tableau-hote" class="tableau-notation"></div>`);
+        _ecrire(hote, `${_selecteurGroupeHTML()}<div id="vs-production-hote">${_formulaireProductionHTML(groupe)}</div><div id="vs-tableau-hote" class="tableau-notation"></div>`);
         if (window.TableauNotation) window.TableauNotation.afficherDans(_presentationDuTableau(document.getElementById('vs-tableau-hote')));
         if (_formulaireProduction) { const nom = document.getElementById('vs-production-nom'); if (nom) nom.focus(); }
     }
 
-    /** En points : le total des points des productions du tableau, et ce qui manque ou dépasse pour arriver à 100. La ligne ne bloque rien. */
+    /**
+     * En points, QUAND TOUT COMPTE : le total des points des productions du tableau, et ce qui manque ou dépasse pour arriver
+     * à 100. La ligne ne bloque rien. Elle ne paraît pas quand la pratique retient une sélection (amendement 6) : les points
+     * n'y pèsent plus (les résultats retenus comptent à parts égales), « 100 points sur 100 » y serait trompeur. Le tableau
+     * la pose juste au-dessus de lui, sous ses boutons (`avantLeTableau`).
+     */
     function _totalDesPointsHTML(groupe) {
-        if (!D().enPoints(_pratiqueDuGroupe(groupe))) return '';
+        const pratique = _pratiqueDuGroupe(groupe);
+        if (!D().enPoints(pratique) || D().regleStd(pratique).methode !== 'tous') return '';
         const exclues = _exclues(groupe);
         const colonnes = _productionsDuCours(groupe.coursId).filter((p) => p.type !== 'portfolio' && !exclues.has(p.id));
         if (!colonnes.length) return '';

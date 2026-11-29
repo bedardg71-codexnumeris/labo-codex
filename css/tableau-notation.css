@@ -449,9 +449,40 @@
     font-size: 0.9rem;
 }
 
+/* LA ZONE DE LA CASE (amendement 6, 29 nov. 2026) : le message d'une saisie refusée et le panneau d'une case. Elle est
+   ANCRÉE AU BAS DE L'ÉCRAN, où qu'on soit dans un long tableau : une case touchée au bas d'un groupe de trente personnes
+   garde son panneau à l'écran, sous le pouce. (Mesuré : une zone collée en haut, `position: sticky`, ne tient pas dans la
+   vue simple — l'en-tête de l'application lui-même n'y reste pas en vue quand la page défile.) Le tableau reçoit, tant
+   qu'elle est là, une marge du bas de sa hauteur (`--tn-zone-case`, posée par tableau-notation.js) : ses dernières rangées
+   se font défiler au-dessus d'elle. */
+.tn-zone-case {
+    position: fixed;
+    left: 0;
+    right: 0;
+    /* Au-dessus du témoin « Enregistré », qui vit en bas à gauche de l'écran : il ne couvre pas le premier bouton du panneau
+       (la même réserve de 56 px que `.vs-page`). */
+    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+    z-index: 150;
+    padding: 0 max(2.5vw, 12px);
+    pointer-events: none;   /* seuls le panneau et le message reçoivent le toucher : le tableau, autour, reste touchable */
+}
+
+.tn-zone-case > * {
+    pointer-events: auto;
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.tableau-notation {
+    --tn-zone-case: 0px;   /* la hauteur de la zone, posée par tableau-notation.js tant qu'elle est là */
+    padding-bottom: var(--tn-zone-case);
+}
+
 /* Le panneau d'une case : ses deux résultats, et ce qu'on peut y faire. Au-dessus du tableau, jamais dans la zone qui défile. */
 .tn-panneau {
     margin: 8px 0 0;
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.18);
     padding: 10px 12px;
     border: 1px solid var(--bordure-claire);
     border-radius: var(--radius-moyen);

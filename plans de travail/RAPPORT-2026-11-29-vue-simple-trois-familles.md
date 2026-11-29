@@ -1200,3 +1200,167 @@ chiffre suivant le remplaçait ; corrigé (le curseur se place après le chiffre
 **Sur un téléphone.**
 16. Le tableau en points avec trois productions : il défile de côté, le champ de nombre reste dans l'écran.
 17. Le panneau d'une case : ses trois boutons tiennent dans la largeur.
+
+---
+
+# AMENDEMENT 6 — après l'essai du lot des points sur l'iPad (29 nov. 2026, 15 h 00 à 15 h 25)
+
+**Relais.** Même branche, demande de fusion n° 70, toujours en brouillon. Ce que l'essai a dit conforme n'est pas
+touché. Reçus : le point 14 est accepté en attendant le calcul hybride unique ; mes huit textes sont acceptés. **Fait** :
+les cinq points. **Vitest** : 12 988 sur 12 988. **Chromium** : 108 essais verts sur huit bancs ; les deux rouges sont
+les écrans épinglés (référence WebKit). **Verdict WebKit** : aucun. Fichiers d'application touchés :
+`js/tableau-notation.js`, `js/tableau-notation-donnees.js`, `js/vue-simple.js`, `css/tableau-notation.css`, et quatre
+jetons d'`index.html`.
+
+## A6-1. La ligne du total
+
+Elle est maintenant DANS le tableau, juste au-dessus de la grille, sous la rangée des boutons (« + Production »,
+« Annuler », « Exporter la synthèse (CSV) »). Elle n'est plus avant le titre « Tableau de notation ».
+
+Elle ne paraît que pour une pratique en points OÙ TOUT COMPTE. Quand la pratique retient une sélection (« les plus
+récents », « les meilleurs »), elle ne paraît pas. Mesuré dans le navigateur, sur une même pratique dont on change la
+règle : 2 meilleurs, pas de ligne ; « Tous les résultats comptent », « Total des productions : 100 points sur 100. » ;
+2 plus récents, plus de ligne.
+
+## A6-2. Le clavier des nombres
+
+**Ce que le champ portait** au commit `b0d37d655` : `type="text" inputmode="decimal" autocomplete="off" maxlength="5"`.
+La demande de saisie décimale y était donc déjà.
+
+**Ce que je pose en plus** :
+
+| Attribut | Pourquoi |
+|---|---|
+| `pattern="[0-9]*[.,]?[0-9]*"` | le signal que Safari suivait pour le clavier des chiffres avant de connaître `inputmode` |
+| `enterkeyhint="done"` | la touche d'entrée dit « OK » : elle inscrit le résultat |
+| `autocorrect="off"`, `autocapitalize="off"`, `spellcheck="false"` | ce champ ne reçoit jamais de mots : ni correction, ni majuscule, ni suggestion |
+
+Le type reste `text` et le texte fait 16 px (la page ne s'agrandit pas à l'ouverture).
+
+**Ce que je ne peux pas vérifier sans iPad, et ce que je ne sais pas.** Je ne sais pas pourquoi l'iPad a montré le
+clavier complet alors que le champ demandait déjà la saisie décimale ; je ne peux donc pas promettre que ces ajouts
+suffisent. Deux choses à regarder à l'essai :
+- sur un iPad, il n'existe pas de petit pavé de chiffres comme sur un téléphone : la saisie décimale ouvre le clavier
+  de pleine largeur, placé sur son plan des chiffres. Si c'est ce que tu as vu (les chiffres en haut, pas les lettres),
+  c'est le comportement attendu d'iPadOS, et je ne peux pas le changer ;
+- si le clavier s'ouvre encore sur les LETTRES, la voie qui reste est `type="number"`. Je ne l'ai pas prise : selon la
+  langue du navigateur, ce type refuse la virgule ou le point, et il ajoute des flèches. C'est une décision à prendre
+  avec un iPad en main.
+
+## A6-3. « Modifier ce résultat » quand il y a deux résultats
+
+**Ce que le bouton modifiait** : la reprise, toujours. Et il avait un défaut que je n'avais pas vu : le champ s'ouvrait
+sur le résultat que la case MONTRE (celui qui compte), pas sur celui de la reprise. Avec « le meilleur des deux » et
+une reprise moins bonne, on voyait 24 dans le champ alors qu'on modifiait la reprise, qui valait 12.
+
+**Maintenant.** Une case à deux résultats offre « Modifier le premier résultat » et « Modifier la reprise ». Le champ
+s'ouvre sur le résultat qu'on modifie. L'autre résultat n'est pas touché ; la marque de celui qui compte suit. En
+niveaux, les deux mêmes boutons, puis les niveaux de la colonne. Une case à un seul résultat garde « Modifier ce
+résultat ».
+
+**Deux choix, décidés seul** :
+- vider le champ de « Modifier le premier résultat » ne retire rien : un premier résultat ne se retire pas tant que sa
+  reprise est là. Vider le champ de « Modifier la reprise » retire la reprise, comme avant ;
+- au clavier, en niveaux, la lettre d'un niveau tapée sur une case à deux résultats modifie la reprise, comme avant.
+
+## A6-4. La phrase de « Tes niveaux »
+
+« Dans cette pratique, tu inscris le résultat d'une production en choisissant un niveau. Chaque niveau vaut un nombre
+de points, et ce sont ces points qui se cumulent. »
+
+## A6-5. Le panneau d'une case, sur un vrai groupe
+
+**Comment.** Le panneau n'est plus dans le fil de la page au-dessus du tableau : il est ANCRÉ AU BAS DE L'ÉCRAN, juste
+au-dessus du témoin « Enregistré ». Il se voit donc où qu'on soit dans le tableau, sans que la page saute. Si la case
+touchée se trouve là où le panneau s'ouvre, la page monte de ce qu'il faut pour que la case reste visible au-dessus de
+lui. Tant qu'il est ouvert, le tableau reçoit une marge du bas de sa hauteur : la dernière rangée se fait défiler
+au-dessus de lui. Le message d'une saisie refusée (« Le résultat doit être entre 0 et 30. ») est au même endroit, pour
+la même raison : avec trente personnes, il s'affichait lui aussi hors de l'écran.
+
+**Ce que j'ai essayé d'abord, et qui ne tient pas** : garder le panneau en haut, collé sous l'en-tête. Mesuré avec
+trente personnes : à 1 640 px de défilement, le panneau était à 1 296 px au-dessus de l'écran. Dans la vue simple,
+l'en-tête de l'application lui-même ne reste pas en vue quand la page défile.
+
+**Éprouvé avec trente personnes fictives** (« Personne Fictif01 » à « Personne Fictif30 »), une hybride avec reprise,
+deux productions, sur la dernière rangée, la quinzième et la première :
+
+| Écran | Rangée 30 : la case, puis le panneau (px depuis le haut) | Le panneau et la case se voient ensemble |
+|---|---|---|
+| 1180 × 820 | case 604 à 650, panneau 672 à 768 | oui, aux trois rangées |
+| 820 × 1180 | case 964 à 1010, panneau 1032 à 1128 | oui, aux trois rangées |
+| 390 × 844 | case 558 à 604, panneau 644 à 792 | oui, aux trois rangées |
+
+⚠ **Deux limites.** Sur un téléphone, les trois boutons du panneau passent sur deux lignes : il fait 148 px de haut au
+lieu de 96. Et je n'ai pas éprouvé le panneau avec le clavier de l'iPad ouvert : il ne devrait pas l'être (le panneau
+n'a que des boutons, le champ de nombre s'ouvre ensuite dans la case), mais je ne l'ai pas vu.
+
+## A6-6. Les textes à relire
+
+| Texte | Posé par | Écran |
+|---|---|---|
+| « Modifier le premier résultat » | Cowork | Résultats, panneau d'une case à deux résultats |
+| « Modifier la reprise » | Cowork | le même |
+| « Dans cette pratique, tu inscris le résultat d'une production en choisissant un niveau. Chaque niveau vaut un nombre de points, et ce sont ces points qui se cumulent. » | Grégoire | Pratique de notation, « Tes niveaux » |
+
+Aucun texte neuf de ma main.
+
+## A6-7. Les tests
+
+**Vitest : 12 988 essais, tous verts.** Le banc du vrai calcul gagne un essai (« Modifier le premier résultat » et
+« Modifier la reprise », notes à la main : 62 et 77). Une garde existante a attrapé mon code avant le push : une
+variable CSS posée par le script sans valeur de départ dans la feuille de style ; définie.
+
+**Playwright, Chromium seulement** : `vue-simple-points.spec.js` passe de 4 à 7 essais (les trois essais à trente
+personnes), tous verts. Huit bancs ensemble (la vue simple, les trois familles, les points, le niveau sans seuils, le
+menu de la démo, le modèle par standards, le tableau de la vue étendue, les écrans épinglés) : **108 verts, 2 rouges**,
+les écrans épinglés. Leur référence a reçu un fragment : la phrase de « Tes niveaux ».
+
+**Break-tests** (cinq sabotages, défaits, fichiers comparés à leur copie) :
+
+| Sabotage | Essais rouges |
+|---|---|
+| W1. la zone de la case n'est plus ancrée à l'écran | 3 (les trois essais à trente personnes) |
+| W2. « Modifier le premier résultat » modifie la reprise | 1 |
+| W3. la ligne du total paraît même quand la pratique retient | 1 |
+| W4. le champ s'ouvre sur le résultat que la case montre, pas sur celui qu'on modifie | 1 |
+| W5. le champ ne demande plus la saisie décimale | 1 |
+
+## A6-8. Ce que je n'ai pas pu vérifier
+
+- **Rien sous Safari ni sur l'iPad.** Le clavier (A6-2) est le point que je ne peux pas trancher d'ici.
+- **Le panneau ancré au bas de l'écran sur un iPad** : la zone sûre du bas de l'écran est prise en compte dans la
+  feuille de style, mais je ne l'ai pas vue sur un appareil.
+- **Le mode sombre** du panneau et du message.
+- **Le tableau de la vue étendue pour une pratique en points** : le message et le panneau y sont aussi ancrés au bas
+  de l'écran ; non regardé.
+
+## A6-9. Les gestes que Grégoire n'a pas encore faits (liste à jour)
+
+**Sur l'iPad.**
+1. **Le clavier.** Touche une case d'une pratique en points : le clavier s'ouvre-t-il sur les chiffres ? Dis si tu vois
+   les chiffres ou les lettres.
+2. **Le total.** Cumulative en points, deux productions : la ligne se lit sous les boutons, juste au-dessus du tableau.
+   Hybride aux 2 meilleurs : pas de ligne.
+3. **Deux résultats.** Une case qui porte « ↻ » : « Modifier le premier résultat » ouvre le champ sur le premier
+   résultat, « Modifier la reprise » sur celui de la reprise.
+4. **Trente personnes.** Colle une liste de trente lignes, crée une hybride avec reprise, inscris un résultat sur la
+   dernière personne, retouche sa case : le panneau paraît en bas de l'écran, la case reste visible au-dessus.
+5. **Changer les points d'une production déjà notée** : touche son titre, passe de 20 à 30 : la phrase « Chaque
+   résultat gardera la même proportion… », puis 15 se lit 22,5.
+6. **« Annuler »** : après une inscription, après un champ vidé, après une reprise inscrite (la case revient à son
+   premier résultat).
+7. **« Note finale »** et **« Exporter la synthèse (CSV) »** pour une cumulative en points : la note de chaque
+   personne ; le fichier porte la note arrondie, pas les points de chaque production.
+8. **La vue étendue, pour une pratique en points** (rien de cela n'a été regardé) :
+   - la fiche, dans Conception › Pratiques de notation, pour une cumulative en points, puis pour une hybride qui
+     retient (le moteur par niveaux) ;
+   - le tableau de notation de la vue étendue ;
+   - le profil d'une personne ;
+   - le PDF de l'élève — celui d'une hybride en points qui retient est le plus incertain : ses copies portent un
+     pourcentage et aucun niveau.
+9. **Le mode sombre** : le champ de nombre, le panneau, le message.
+
+**Sur un téléphone.**
+10. Le tableau en points avec trois productions : il défile de côté, le champ de nombre reste dans l'écran.
+11. Le panneau d'une case : ses boutons passent sur deux lignes ; la case reste visible au-dessus.
+12. La barre du haut : « Note finale » ne se voit qu'en la faisant défiler (non corrigé).

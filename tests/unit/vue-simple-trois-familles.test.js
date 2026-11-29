@@ -511,7 +511,7 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
         b = monter();
         await creerHybride({ reprise: true, methode: 'tous' });
         b.VS.regler('inscription'); b.saisie.inscription = 'niveaux'; await b.VS.enregistrerReglage();
-        expect(b.ecran()).toMatch(/id="vs-bloc-niveaux">.*?<h3 class="vs-sous-titre">Tes niveaux<\/h3>.*?<p class="vs-note">Dans la vue simple, tu inscris le résultat d’une production en choisissant un niveau\. Chaque niveau vaut un nombre de points, et ce sont ces points qui se cumulent\.<\/p>/s);
+        expect(b.ecran()).toMatch(/id="vs-bloc-niveaux">.*?<h3 class="vs-sous-titre">Tes niveaux<\/h3>.*?<p class="vs-note">Dans cette pratique, tu inscris le résultat d’une production en choisissant un niveau\. Chaque niveau vaut un nombre de points, et ce sont ces points qui se cumulent\.<\/p>/s);
     });
 
     it('F13, F14 · l\'accueil montre l\'avancement : une coche par étape faite, UN bouton plein (la première étape à faire), le mot du bouton suit l\'état', async () => {

@@ -224,4 +224,8 @@ for (const m of MODELES) {
  *     simple (vérifié : ce sont les seuls écarts) ;
  *   · écran « choix » : identique.
  * Verdict : celui du Mac.
+ *
+ * REPRISE VOULUE (29 nov. 2026, amendement 6, sans WebKit) : UN fragment, écran « pratique » du modèle par niveaux, la
+ * phrase sous « Tes niveaux » corrigée par Grégoire (« Dans cette pratique, tu inscris… »). Reporté à la main : la phrase
+ * ne paraît qu'une fois. Verdict : celui du Mac.
  */

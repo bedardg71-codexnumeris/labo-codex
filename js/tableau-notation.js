@@ -56,6 +56,9 @@
         reglePoints: 'La note additionne les points de toutes les productions évaluées.',
         horsBornes: (sur) => `Le résultat doit être entre 0 et ${sur}.`,
         modifier: 'Modifier ce résultat',
+        // Amendement 6 (29 nov. 2026, textes posés par Cowork, à relire) : une case à deux résultats dit lequel on modifie.
+        modifierPremier: 'Modifier le premier résultat',
+        modifierReprise: 'Modifier la reprise',
         inscrireReprise: 'Inscrire une reprise',
         deuxResultats: (premier, reprise) => `Premier résultat : ${premier}. Reprise : ${reprise}.`,
         sur: (points, total) => `${points} sur ${total}`,
@@ -429,9 +432,13 @@
     function _saisieHTML(etudiant, production, etat) {
         const nom = `${etudiant.prenom || ''} ${etudiant.nom || ''}`.trim();
         const sur = etat.sur ? D().formaterPoints(etat.sur) : '';
-        const valeur = _saisie.initial !== undefined ? _saisie.initial : (_saisie.pour === 'reprise' ? '' : etat.valeur);
-        const aria = `${nom}, ${production.titre || ''}, ${_saisie.pour === 'reprise' ? MOTS.inscrireReprise : MOTS.modifier} : ${MOTS.horsBornes(sur)}`;
-        return `<td class="tn-cellule"><input type="text" inputmode="decimal" autocomplete="off" class="tn-saisie" maxlength="5" data-da="${esc(etudiant.da)}" data-production="${esc(production.id)}" value="${esc(valeur)}" aria-label="${esc(aria)}"></td>`;
+        const valeur = _saisie.initial !== undefined ? _saisie.initial : _saisie.depart;
+        const mot = { reprise: MOTS.inscrireReprise, premiere: MOTS.modifierPremier, laReprise: MOTS.modifierReprise }[_saisie.pour] || MOTS.modifier;
+        const aria = `${nom}, ${production.titre || ''}, ${mot} : ${MOTS.horsBornes(sur)}`;
+        // LE CLAVIER DES NOMBRES (amendement 6) : `inputmode="decimal"` demande les chiffres et le séparateur décimal ; `pattern`
+        // (des chiffres, une virgule ou un point) est le signal que Safari suivait avant de connaître `inputmode` ; correction,
+        // majuscules et suggestions sont éteintes : ce champ ne reçoit jamais de mots.
+        return `<td class="tn-cellule"><input type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="tn-saisie" maxlength="5" data-da="${esc(etudiant.da)}" data-production="${esc(production.id)}" value="${esc(valeur)}" aria-label="${esc(aria)}"></td>`;
     }
 
     /** Cette case est-elle celle qu'on écrit en ce moment (son champ de nombre est ouvert) ? */
@@ -623,7 +630,17 @@
             <div class="tn-gestes">${ajout}<button type="button" class="btn ${secondaire}" id="tn-annuler" data-action="TableauNotation.annuler"${_gesteAnnulable() ? '' : ' disabled'}>${esc(MOTS.annuler)}</button>
             <button type="button" class="btn ${secondaire}" data-action="exporterSyntheseResultatsCSV">${esc(MOTS.exporter)}</button></div>
         </div>
-        ${ctx.points ? '' : (ctx.famille === 'STD' ? _echelleHTML(ctx) : _forfaitsHTML(ctx))}${_messageSaisieHTML()}${_panneauHTML(ctx)}`;
+        ${ctx.points ? '' : (ctx.famille === 'STD' ? _echelleHTML(ctx) : _forfaitsHTML(ctx))}${_zoneDeLaCaseHTML(ctx)}`;
+    }
+
+    /**
+     * LA ZONE DE LA CASE (amendement 6) : le message d'une saisie refusée et le panneau d'une case. Elle est ancrée au bas
+     * de l'écran (css/tableau-notation.css) : avec trente étudiant·es, une case touchée n'importe où dans le tableau garde
+     * son panneau à l'écran. Vide, elle n'existe pas.
+     */
+    function _zoneDeLaCaseHTML(ctx) {
+        const contenu = _messageSaisieHTML() + _panneauHTML(ctx);
+        return contenu ? `<div class="tn-zone-case">${contenu}</div>` : '';
     }
 
     /** Ce que l'écran dit après une saisie refusée (« Le résultat doit être entre 0 et 20. ») ; rien sinon. */
@@ -655,7 +672,9 @@
         if (_panneau.pour && !ctx.points) {
             gestes = D().niveauxSaisissables(_echelleDe(ctx, production.id)).map(n => bouton('niveau', `${n.code} ${n.nom}`, ` data-valeur="${esc(n.code)}"`)).join('');
         } else {
-            gestes = bouton('modifier', MOTS.modifier) + ((!paire && ctx.repriseOfferte) ? bouton('reprise', MOTS.inscrireReprise) : '');
+            // Deux résultats : chaque bouton dit lequel il modifie (amendement 6). Un seul : « Modifier ce résultat ».
+            gestes = paire ? bouton('premiere', MOTS.modifierPremier) + bouton('laReprise', MOTS.modifierReprise)
+                : bouton('modifier', MOTS.modifier) + (ctx.repriseOfferte ? bouton('reprise', MOTS.inscrireReprise) : '');
         }
         return `<div class="tn-panneau" role="group" aria-label="${esc(titre)}"><p class="tn-panneau-titre">${esc(titre)}</p>${deux}
             <p class="tn-panneau-gestes">${gestes}${bouton('fermer', MOTS.fermer)}</p></div>`;
@@ -716,7 +735,9 @@
         const tete = `<h3 class="tn-titre" tabindex="-1">${esc(MOTS.titre)}</h3><p class="tn-intro">${esc(MOTS.intro)}</p>`;
         if (ctx.etat !== 'ok') return `${tete}${_etatVideHTML(ctx)}`;
         const rangees = ctx.etudiants.map(e => _rangeeHTML(e, ctx)).join('');
-        return `${tete}${_bandeauHTML(ctx)}${_avisHTML()}
+        // Vue simple : ce que la présentation pose juste au-dessus du tableau, sous les boutons (le total des points).
+        const avant = (_presentation && _presentation.avantLeTableau) ? _presentation.avantLeTableau(ctx) : '';
+        return `${tete}${_bandeauHTML(ctx)}${_avisHTML()}${avant}
             <div class="tn-cadre"><div class="tn-defilement"><table class="tn-tableau">${_enteteColonnesHTML(ctx)}<tbody>${rangees}</tbody></table></div></div>
             ${_legendeHTML(ctx, rangees.indexOf('tn-case--valeur-changee') !== -1, rangees.indexOf('tn-case-reprise') !== -1)}
             <p class="tn-annonce u-lecteur-ecran" aria-live="polite"></p>`;
@@ -754,9 +775,24 @@
         // Le champ d'une case en points, s'il est ouvert, prend le curseur ; sinon le panneau, s'il vient de s'ouvrir ; sinon la case.
         const champ = hote.querySelector('.tn-saisie');
         const geste = _panneau ? hote.querySelector('.tn-panneau [data-tn-geste]') : null;
+        _faireLaPlaceDeLaZone(hote);
         if (champ) _donnerLeCurseurAuChamp(champ);
         else if (geste && _panneau.neuf) { _panneau.neuf = false; geste.focus({ preventScroll: true }); }
         else if (aRendre) _reprendreFocus(hote, aRendre);
+    }
+
+    /**
+     * La zone de la case est ancrée au bas de l'écran. Le tableau lui fait une marge du bas de sa hauteur (ses dernières
+     * rangées se font défiler au-dessus d'elle) ; et si la case dont le panneau parle se trouve dessous, la page monte juste
+     * assez pour que la case et le panneau se voient ensemble.
+     */
+    function _faireLaPlaceDeLaZone(hote) {
+        const zone = hote.querySelector('.tn-zone-case');
+        hote.style.setProperty('--tn-zone-case', (zone ? Math.ceil(zone.getBoundingClientRect().height) + 8 : 0) + 'px');
+        if (!zone || !_panneau || typeof window.scrollBy !== 'function') return;
+        const case_ = hote.querySelector(`.tn-case[data-da="${CSS.escape(_panneau.da)}"][data-production="${CSS.escape(_panneau.production)}"]`);
+        const couverte = case_ ? case_.getBoundingClientRect().bottom + 8 - zone.getBoundingClientRect().top : 0;
+        if (couverte > 0) window.scrollBy(0, couverte);
     }
 
     /** Le champ d'une case en points prend le curseur. Ouvert par un toucher, son contenu est sélectionné (écrire le
@@ -875,7 +911,7 @@
         if (valeur !== '' && !champs) return { action: 'refuse' };
         return o.pour === 'reprise'
             ? D().inscrireReprise(stock, { contexte, champs, compte: ctx.repriseCompte })
-            : D().modifierReprise(stock, { da, productionId, champs, compte: ctx.repriseCompte, maintenant: contexte.maintenant });
+            : D().modifierReprise(stock, { da, productionId, champs, compte: ctx.repriseCompte, maintenant: contexte.maintenant, lequel: o.pour === 'premiere' ? 'premiere' : 'reprise' });
     }
 
     /**
@@ -1019,8 +1055,18 @@
         _panneau = null;
         if (!p || !D().pointsDeLaProduction(p)) { _saisie = null; _messageSaisie = MOTS.sansPoints; rendre({ da, production }); return; }
         _messageSaisie = '';
-        _saisie = { da, production, pour: pour || 'modifier', initial };
+        _saisie = { da, production, pour: pour || 'modifier', initial, depart: _valeurDeDepart(ctx, da, p, pour) };
         rendre(null);
+    }
+
+    /** Ce que le champ montre en s'ouvrant : rien pour une reprise à inscrire ; sinon les points de la copie qu'on modifie
+        (le premier résultat, la reprise, ou la seule copie de la case). */
+    function _valeurDeDepart(ctx, da, production, pour) {
+        if (pour === 'reprise') return '';
+        const paire = D().paireDeLaCase(ctx.evaluations, da, production.id);
+        const copie = paire ? (pour === 'premiere' ? paire.premiere : paire.reprise) : D().copieDeLaCase(ctx.evaluations, da, production.id);
+        const points = copie ? D().pointsDeLaCopie(copie, D().pointsDeLaProduction(production)) : null;
+        return points === null ? '' : D().formaterPoints(points);
     }
 
     /**
@@ -1038,7 +1084,7 @@
         const lu = sur ? D().lireResultatEnPoints(champ.value, sur) : { refus: true };
         _messageSaisie = '';
         if (lu.refus) _messageSaisie = sur ? MOTS.horsBornes(D().formaterPoints(sur)) : MOTS.sansPoints;
-        else if (lu.vide) { if (saisie.pour !== 'reprise') ecrireCase(saisie.da, saisie.production, ''); }
+        else if (lu.vide) { if (saisie.pour !== 'reprise' && saisie.pour !== 'premiere') ecrireCase(saisie.da, saisie.production, ''); }
         else ecrireCase(saisie.da, saisie.production, D().formaterPoints(lu.points), { pour: saisie.pour, points: { points: lu.points, sur } });
         rendre(focus);
         _annoncerNote(saisie.da);
@@ -1066,8 +1112,8 @@
             _annoncerNote(p.da);
             return;
         }
-        if (ctx.points) { _ouvrirSaisie(p.da, p.production, geste === 'reprise' ? 'reprise' : 'modifier'); return; }
-        _panneau = { da: p.da, production: p.production, pour: geste === 'reprise' ? 'reprise' : 'modifier', neuf: true };
+        if (ctx.points) { _ouvrirSaisie(p.da, p.production, geste); return; }
+        _panneau = { da: p.da, production: p.production, pour: geste, neuf: true };
         rendre(focus);
     }
 

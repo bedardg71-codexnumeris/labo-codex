@@ -216,6 +216,30 @@ describe('2 · l\'hybride en points sans sélection : le moteur cumulatif encore
         const retiree = T.modifierReprise(apres, { da: DA.ALICE, productionId: 'P1', champs: null });
         expect(retiree.evaluations).toEqual(avant);
     });
+    // ↻ amendement 6 (29 nov. 2026) : une case à deux résultats dit lequel on modifie.
+    it('« Modifier le premier résultat » et « Modifier la reprise » : chacun modifie le sien, l\'autre n\'est pas touché, la marque suit', () => {
+        const quand = new Date('2026-11-22T12:00:00.000Z');
+        // P2 : premier résultat 24 sur 30, reprise 12 sur 30 ; le meilleur des deux → 24 compte.
+        const p2 = () => T.paireDeLaCase(ev, DA.ALICE, 'P2');
+        // Le premier résultat passe de 24 à 9 : la reprise (12) devient la meilleure ; 15 + 12 + 35 = 62.
+        const premier = T.modifierReprise(ev, { da: DA.ALICE, productionId: 'P2', lequel: 'premiere', champs: T.champsDesPoints(9, 30), compte: 'meilleur', maintenant: quand });
+        expect(premier.action).toBe('modifie');
+        const apres = T.paireDeLaCase(premier.evaluations, DA.ALICE, 'P2');
+        expect([apres.premiere.pointsInscrits, apres.reprise.pointsInscrits]).toEqual([9, 12]);
+        expect(Object.assign({}, apres.reprise, { remplaceeParId: p2().reprise.remplaceeParId })).toEqual(p2().reprise);   // la reprise : sa marque seule a bougé
+        expect(T.copieDeLaCase(premier.evaluations, DA.ALICE, 'P2').pointsInscrits).toBe(12);
+        expect(note(banc({ pratique, productions: PRODUCTIONS, evaluations: premier.evaluations }), DA.ALICE)).toBe(arrondi(62));
+        // La reprise passe de 12 à 27 : elle devient la meilleure ; le premier résultat (24) n'est pas réécrit ; 15 + 27 + 35 = 77.
+        const reprise = T.modifierReprise(ev, { da: DA.ALICE, productionId: 'P2', lequel: 'reprise', champs: T.champsDesPoints(27, 30), compte: 'meilleur', maintenant: quand });
+        const apres2 = T.paireDeLaCase(reprise.evaluations, DA.ALICE, 'P2');
+        expect([apres2.premiere.pointsInscrits, apres2.reprise.pointsInscrits]).toEqual([24, 27]);
+        expect(note(banc({ pratique, productions: PRODUCTIONS, evaluations: reprise.evaluations }), DA.ALICE)).toBe(arrondi(77));
+        // Sans dire lequel : la reprise (ce que le bouton unique d'avant modifiait). Le premier résultat ne se vide pas tant que sa reprise est là.
+        expect(T.paireDeLaCase(T.modifierReprise(ev, { da: DA.ALICE, productionId: 'P2', champs: T.champsDesPoints(27, 30), compte: 'meilleur', maintenant: quand }).evaluations, DA.ALICE, 'P2').reprise.pointsInscrits).toBe(27);
+        const vide = T.modifierReprise(ev, { da: DA.ALICE, productionId: 'P2', lequel: 'premiere', champs: null });
+        expect(vide.action).toBe('refuse');
+        expect(vide.evaluations).toBe(ev);
+    });
 });
 
 /* ================================================================ 3. L'HYBRIDE EN POINTS, AVEC SÉLECTION */

@@ -324,14 +324,21 @@
     }
 
     /**
-     * Le résultat de la reprise, modifié (`champs`) ou retiré (`champs` null : la case revient à son premier résultat).
-     * Le premier résultat n'est jamais touché, sauf sa marque.
+     * Un des deux résultats d'une case, modifié (`champs`). `saisie.lequel` : `'premiere'` (le premier résultat) ou, par
+     * défaut, `'reprise'`. L'autre résultat n'est jamais touché, sauf sa marque. `champs` null : la REPRISE est retirée, la
+     * case revient à son premier résultat ; le premier résultat, lui, ne se retire pas tant que sa reprise est là (refusé).
      * @returns {{evaluations:Array, action:'modifie'|'retire'|'refuse', evaluation:Object|null}}
      */
     function modifierReprise(evaluations, saisie) {
         const liste = Array.isArray(evaluations) ? evaluations : [];
         const paire = paireDeLaCase(liste, saisie.da, saisie.productionId);
         if (!paire) return { evaluations: liste, action: 'refuse', evaluation: null };
+        if (saisie.lequel === 'premiere') {
+            if (!saisie.champs) return { evaluations: liste, action: 'refuse', evaluation: paire.premiere };
+            const premiere = Object.assign({}, paire.premiere, saisie.champs, { verrouillee: true, dateModification: saisie.maintenant.toISOString() });
+            const marquee = _marquerLaPaire(premiere, paire.reprise, saisie.compte);
+            return { evaluations: _remplacerLaPaire(liste, paire, marquee), action: 'modifie', evaluation: marquee.premiere };
+        }
         if (!saisie.champs) {
             const premiere = Object.assign({}, paire.premiere);
             delete premiere.remplaceeParId;

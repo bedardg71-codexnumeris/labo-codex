@@ -117,6 +117,12 @@ test.describe('Vue simple · la cumulative en points', () => {
         // 3. L'en-tête montre « /20 » ; le total, au-dessus du tableau, dit ce qui manque. La ligne ne bloque rien.
         await expect(page.locator('#vs-tableau-hote .tn-col-production')).toHaveText([/^Travail 1\/20/, /^Travail 2\/30/]);
         await expect(page.locator('#vs-total-points')).toHaveText('Total des productions : 50 points sur 100. Il manque 50 points pour arriver à 100.');
+        // ↻ amendement 6 (29 nov. 2026) : la ligne du total est juste au-dessus du tableau, sous la rangée des boutons (plus avant le titre).
+        expect(await page.evaluate(() => {
+            const y = (s) => document.querySelector(s).getBoundingClientRect();
+            return { dansLeTableau: !!document.querySelector('#vs-tableau-hote #vs-total-points'), sousLeTitre: y('#vs-total-points').top >= y('#vs-tableau-hote .tn-titre').bottom,
+                sousLesBoutons: y('#vs-total-points').top >= y('#vs-tableau-hote .tn-gestes').bottom, auDessusDuTableau: y('#vs-total-points').bottom <= y('#vs-tableau-hote .tn-cadre').top };
+        })).toEqual({ dansLeTableau: true, sousLeTitre: true, sousLesBoutons: true, auDessusDuTableau: true });
         await expect(page.locator('#vs-tableau-hote .tn-regle')).toHaveText('La note additionne les points de toutes les productions évaluées.');
         await expect(page.locator('#vs-tableau-hote .badge-type-pratique')).toHaveText('CUM');
         await expect(page.locator('#vs-tableau-hote .tn-repere')).toHaveCount(0);   // aucun niveau, aucune échelle
@@ -126,6 +132,9 @@ test.describe('Vue simple · la cumulative en points', () => {
         const champ = page.locator('.tn-saisie');
         await expect(champ).toBeFocused();
         await expect(champ).toHaveAttribute('inputmode', 'decimal');
+        // ↻ amendement 6 (29 nov. 2026) : tout ce que le champ dit au clavier de l'iPad (chiffres et séparateur décimal, ni correction ni majuscules).
+        expect(await champ.evaluate((n) => ({ type: n.type, pattern: n.getAttribute('pattern'), touche: n.getAttribute('enterkeyhint'), correction: n.getAttribute('autocorrect'), majuscules: n.getAttribute('autocapitalize'), orthographe: n.getAttribute('spellcheck'), taille: getComputedStyle(n).fontSize })))
+            .toEqual({ type: 'text', pattern: '[0-9]*[.,]?[0-9]*', touche: 'done', correction: 'off', majuscules: 'off', orthographe: 'false', taille: '16px' });
         await champ.fill('15');
         await page.keyboard.press('Enter');
         await ecrire(page, 1, 2, '24');
@@ -268,7 +277,8 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         // Toucher la case montre les deux ; une seule reprise par production : « Inscrire une reprise » n'est plus offert.
         await caseTn(page, 1, 2).click();
         await expect(panneau.locator('.tn-panneau-resultats')).toHaveText('Premier résultat : 24 sur 30. Reprise : 12 sur 30.');
-        await expect(panneau.locator('[data-tn-geste]')).toHaveText(['Modifier ce résultat', 'Fermer']);
+        // ↻ amendement 6 (29 nov. 2026) : avec deux résultats, chaque bouton dit lequel il modifie.
+        await expect(panneau.locator('[data-tn-geste]')).toHaveText(['Modifier le premier résultat', 'Modifier la reprise', 'Fermer']);
         await panneau.locator('[data-tn-geste="fermer"]').click();
         const c1 = await copies(page);
         expect(c1).toHaveLength(5);
@@ -285,10 +295,11 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         await allerA(page, 'resultats');
         await expect(notes(page).first()).toHaveText('74');
 
-        // « Modifier ce résultat » sur une case à deux résultats modifie la reprise : 12 → 27 sur 30, maintenant meilleure.
+        // « Modifier la reprise » : le champ s'ouvre sur le résultat de la reprise (12), pas sur celui que la case montre (24).
+        // 12 → 27 sur 30, maintenant meilleure.
         await caseTn(page, 1, 2).click();
-        await panneau.locator('[data-tn-geste="modifier"]').click();
-        await expect(page.locator('.tn-saisie')).toHaveValue('24');
+        await panneau.locator('[data-tn-geste="laReprise"]').click();
+        await expect(page.locator('.tn-saisie')).toHaveValue('12');
         await page.locator('.tn-saisie').fill('27');
         await page.keyboard.press('Enter');
         await expect(caseTn(page, 1, 2)).toHaveText('27↻');
@@ -296,6 +307,28 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         // « Annuler » rend la reprise telle qu'elle était.
         await page.locator('#tn-annuler').click();
         await expect(caseTn(page, 1, 2)).toHaveText('24↻');
+        await expect(notes(page).first()).toHaveText('74');
+
+        // « Modifier le premier résultat » : le champ s'ouvre sur 24 ; 24 → 9, la reprise (12) devient la meilleure : 15 + 12 + 35 = 62.
+        await caseTn(page, 1, 2).click();
+        await panneau.locator('[data-tn-geste="premiere"]').click();
+        await expect(page.locator('.tn-saisie')).toHaveValue('24');
+        await page.locator('.tn-saisie').fill('9');
+        await page.keyboard.press('Enter');
+        await expect(caseTn(page, 1, 2)).toHaveText('12↻');
+        await expect(notes(page).first()).toHaveText('62');
+        expect((await copies(page)).filter((c) => c.production === 'T2').map((c) => [c.points, c.reprise, c.compte])).toEqual([[9, false, false], [12, true, true]]);
+        // Vider le champ du premier résultat ne retire rien : sa reprise est là.
+        await caseTn(page, 1, 2).click();
+        await panneau.locator('[data-tn-geste="premiere"]').click();
+        await page.locator('.tn-saisie').fill('');
+        await page.keyboard.press('Enter');
+        expect((await copies(page)).filter((c) => c.production === 'T2')).toHaveLength(2);
+        // Remis à 24 : 74 de nouveau.
+        await caseTn(page, 1, 2).click();
+        await panneau.locator('[data-tn-geste="premiere"]').click();
+        await page.locator('.tn-saisie').fill('24');
+        await page.keyboard.press('Enter');
         await expect(notes(page).first()).toHaveText('74');
 
         // Une reprise inscrite, puis « Annuler » : la case revient à son premier résultat, la reprise n'est plus là.
@@ -338,6 +371,8 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         // Les deux retenus sont pleins, le troisième en contour.
         expect(await cases(page).evaluateAll((ns) => ns.slice(0, 3).map((n) => n.className.match(/tn-case--(plein|contour|vide)/)[1]))).toEqual(['plein', 'plein', 'contour']);
         await expect(page.locator('#vs-tableau-hote .badge-type-pratique')).toHaveText('HYB');
+        // ↻ amendement 6 (29 nov. 2026) : quand la pratique retient une sélection, les points ne pèsent plus : la ligne du total ne paraît pas.
+        await expect(page.locator('#vs-total-points')).toHaveCount(0);
 
         // « Tous les résultats comptent » : la pratique devient cumulative, le poids des points revient : 45 sur 100 → 45.
         await allerA(page, 'pratique');
@@ -348,6 +383,7 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         expect(await pratiqueDuGroupe(page)).toMatchObject({ nom: 'Cumulative', type: 'sommative', inscription: 'points', motif: 'tout-compte' });
         await allerA(page, 'resultats');
         await expect(notes(page).first()).toHaveText('45');
+        await expect(page.locator('#vs-total-points')).toHaveText('Total des productions : 100 points sur 100.');   // tout compte : la ligne revient
         // « N dernières » (2) : (50 + 20) ÷ 2 = 35.
         await allerA(page, 'pratique');
         await page.locator('#vs-bloc-regle [data-action="VueSimple.regler"]').click();
@@ -357,6 +393,7 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         await expect(ecran(page, 'pratique').locator('.vs-succes')).toHaveText('Règle enregistrée. Ta pratique est maintenant hybride.');
         await allerA(page, 'resultats');
         await expect(notes(page).first()).toHaveText('35');
+        await expect(page.locator('#vs-total-points')).toHaveCount(0);
         expect(await copies(page)).toHaveLength(3);   // aucun résultat n'a été réécrit par ces réglages
         expect(erreurs).toEqual([]);
     });
@@ -375,7 +412,7 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         await expect(ecran(page, 'pratique').locator('.vs-succes')).toHaveText('Inscription des résultats enregistrée.');
         expect(await ecran(page, 'pratique').locator('.vs-bloc').evaluateAll((ns) => ns.map((n) => n.id))).toEqual(['vs-bloc-regle', 'vs-bloc-reprise', 'vs-bloc-inscription', 'vs-bloc-niveaux']);
         expect(await pratiqueDuGroupe(page)).toMatchObject({ nom: 'Hybride', type: 'standards', inscription: null, motif: 'reprise' });
-        await expect(page.locator('#vs-bloc-niveaux .vs-note').first()).toHaveText('Dans la vue simple, tu inscris le résultat d’une production en choisissant un niveau. Chaque niveau vaut un nombre de points, et ce sont ces points qui se cumulent.');
+        await expect(page.locator('#vs-bloc-niveaux .vs-note').first()).toHaveText('Dans cette pratique, tu inscris le résultat d’une production en choisissant un niveau. Chaque niveau vaut un nombre de points, et ce sont ces points qui se cumulent.');
 
         // Le formulaire d'une production ne demande plus de points ; le tableau est celui des niveaux.
         await allerA(page, 'resultats');
@@ -402,7 +439,13 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         await expect(notes(page).first()).toHaveText('100');
         await caseTn(page, 1, 2).click();
         await expect(panneau.locator('.tn-panneau-resultats')).toHaveText('Premier résultat : Étendu. Reprise : Développement.');
-        await panneau.locator('[data-tn-geste="fermer"]').click();
+        // ↻ amendement 6 (29 nov. 2026) : en niveaux aussi, deux boutons ; « Modifier le premier résultat » offre les niveaux, et ne touche pas la reprise.
+        await expect(panneau.locator('[data-tn-geste]')).toHaveText(['Modifier le premier résultat', 'Modifier la reprise', 'Fermer']);
+        await panneau.locator('[data-tn-geste="premiere"]').click();
+        await panneau.locator('[data-tn-geste="niveau"][data-valeur="M"]').click();
+        expect((await copies(page)).filter((c) => c.production === 'N2').map((c) => [c.niveau, c.reprise])).toEqual([['M', false], ['D', true]]);
+        await page.locator('#tn-annuler').click();
+        expect((await copies(page)).filter((c) => c.production === 'N2').map((c) => [c.niveau, c.reprise])).toEqual([['E', false], ['D', true]]);
         // Le résultat de la reprise : Étendu et Développement → (100 + 65) ÷ 2 = 82,5, arrondi à 83.
         await reglerLaReprise(page, { compte: 'reprise' });
         await allerA(page, 'resultats');
@@ -411,4 +454,56 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         expect(await copies(page)).toHaveLength(4);
         expect(erreurs).toEqual([]);
     });
+});
+
+// AMENDEMENT 6 (29 nov. 2026) — LE PANNEAU D'UNE CASE, SUR UN VRAI GROUPE. Trente personnes fictives : une case touchée en
+// bas du tableau ne doit pas ouvrir un panneau hors de l'écran. Le panneau est ancré au bas de l'écran ; la page monte la
+// case s'il la couvrait. Éprouvé aux trois largeurs, sur la dernière rangée, une rangée du milieu et la première.
+test.describe('Vue simple · le panneau d’une case reste en vue avec trente étudiant·es', () => {
+    const TRENTE = Array.from({ length: 30 }, (_, i) => `99900${String(i + 1).padStart(2, '0')}, Fictif${String(i + 1).padStart(2, '0')}, Personne`).join('\n');
+    for (const taille of [{ nom: 'iPad en paysage', width: 1180, height: 820 }, { nom: 'iPad en portrait', width: 820, height: 1180 }, { nom: 'un téléphone', width: 390, height: 844 }]) {
+        test(`${taille.nom} (${taille.width} × ${taille.height}) : le panneau et la case se voient ensemble ; le message d'une saisie refusée aussi`, async ({ page }) => {
+            test.setTimeout(90000);
+            await page.setViewportSize({ width: taille.width, height: taille.height });
+            const erreurs = await ouvrir(page);
+            await ecran(page, 'accueil').locator('[data-param="classe"]').click();
+            await page.fill('#vs-liste', TRENTE);
+            await ecran(page, 'classe').locator('[data-action="VueSimple.creerClasse"]').click();
+            await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 30 étudiant·es.');
+            await allerA(page, 'pratique');
+            await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
+            await page.locator('#vs-hybride-reprise').check();
+            await page.locator('#vs-hybride-creer').click();
+            await production(page, 'T1', 20); await production(page, 'T2', 30);
+            await expect(page.locator('#vs-tableau-hote tbody tr')).toHaveCount(30);
+
+            const mesure = (rangee) => page.evaluate((r) => {
+                const b = (n) => { const x = n.getBoundingClientRect(); return { haut: Math.round(x.top), bas: Math.round(x.bottom) }; };
+                const case_ = document.querySelectorAll('#vs-tableau-hote tbody tr')[r - 1].querySelector('.tn-case, .tn-saisie');
+                const zone = document.querySelector('#vs-tableau-hote .tn-zone-case > *');
+                return { hauteur: window.innerHeight, zone: b(zone), case: b(case_) };
+            }, rangee);
+            for (const rangee of [30, 15, 1]) {
+                await ecrire(page, rangee, 1, '10');
+                await caseTn(page, rangee, 1).click();   // elle porte un résultat, la pratique offre la reprise : le panneau
+                await expect(page.locator('#vs-tableau-hote .tn-panneau')).toBeVisible();
+                const m = await mesure(rangee);
+                expect(m.zone.haut, `rangée ${rangee} : le panneau est dans l'écran`).toBeGreaterThanOrEqual(0);
+                expect(m.zone.bas, `rangée ${rangee} : le panneau est dans l'écran`).toBeLessThanOrEqual(m.hauteur);
+                expect(m.case.haut, `rangée ${rangee} : la case est dans l'écran`).toBeGreaterThanOrEqual(0);
+                expect(m.case.bas, `rangée ${rangee} : la case n'est pas sous le panneau`).toBeLessThanOrEqual(m.zone.haut);
+                await expect(page.locator('#vs-tableau-hote .tn-panneau [data-tn-geste="modifier"]')).toBeInViewport();
+                await page.locator('#vs-tableau-hote .tn-panneau [data-tn-geste="fermer"]').click();
+            }
+            // Une saisie refusée sur la dernière rangée : le message se voit sans faire défiler.
+            await ecrire(page, 30, 2, '99');
+            await expect(page.locator('#vs-tableau-hote .tn-message')).toHaveText('Le résultat doit être entre 0 et 30.');
+            await expect(page.locator('#vs-tableau-hote .tn-message')).toBeInViewport();
+            // La zone fermée ne laisse rien : la dernière rangée se touche encore.
+            await ecrire(page, 30, 2, '21');
+            await expect(page.locator('#vs-tableau-hote .tn-zone-case')).toHaveCount(0);
+            await expect(caseTn(page, 30, 2)).toHaveText('21');
+            expect(erreurs).toEqual([]);
+        });
+    }
 });
