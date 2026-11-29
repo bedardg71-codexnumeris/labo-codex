@@ -22,6 +22,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { poserFicheDeuxBlocs } from './_helpers/fiche-deux-blocs-de-banc.js';
 import { chargerAvecInterne, fauxDocument, dbBanc } from './_helpers/bac-suivi.js';
 import { pontsResolution } from './_helpers/ponts-resolution.js';   // lot N1a (21 sept. 2026)
 import { tranche } from './_helpers/tranche.js';   // lot N4 (23 sept. 2026)
@@ -619,6 +620,7 @@ function monterFormulaire(pratique) {
         setTimeout: (f) => { f(); return 0; }, clearTimeout() {},
         toggleDisplay: (el, visible) => { if (el) el.style.display = visible ? '' : 'none'; } };
     chargerScript('js/pratiques/editeur-cibles.js', globaux, win);   // lot N5 (#717)
+    poserFicheDeuxBlocs(win, globaux);   // 29 nov. 2026 (calcul hybride unique) : la fiche lit et écrit ses deux blocs par ces modules
     chargerAvecInterne('js/pratiques-gestion.js', globaux, win, ['appliquerFormulaireDansCollection']);
     return { win, store, elements, interne: win.__audit['pratiques-gestion.js'] };
 }
@@ -653,7 +655,11 @@ describe('G-1 · STD : la méthode de sélection écrite est celle relue et cell
             const p0 = await creerParAssistant(b, REPONSES_STD(mode, { minAvantCalculFormatif: 2 }));
             const f = monterFormulaire(p0);
             await f.win.chargerPratiquePourModif(p0.id);
-            expect(f.elements['mat-portfolio-selection'].value).toBe(methode);
+            // ↻ 29 nov. 2026 (calcul hybride unique) : le menu « Mode de sélection » est parti ; la pratique se relit dans la
+            // carte « Sélection » (seule utilisée), avec la règle que le calcul suit (« derniers » se lit « recents »).
+            expect(f.elements['mat-bloc-selection-actif'].checked).toBe(true);
+            expect(f.elements['mat-bloc-obligatoires-actif'].checked).toBe(false);
+            expect(f.win.FicheDeuxBlocs.etatDepuisConfiguration(p0.configuration).selection.regle).toBe(methode === 'derniers' ? 'recents' : 'meilleurs');
             // L'enseignant·e enregistre sans rien toucher.
             const ecrite = f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables))[0];
             expect(ecrite.configuration.portfolio).toMatchObject({ methodeSelection: methode, nombreARetenir: 4, minimumCompletion: 2 });
@@ -1116,7 +1122,8 @@ describe('lot N6 · une pratique NEUVE ne porte plus les champs sans lecteur (#9
         expect(b.win.wizardState.reponses.modeSelectionPortfolio).toBe('hybride');        // relu par `categories.actif`
         const f = monterFormulaire(p0);
         await f.win.chargerPratiquePourModif(p0.id);
-        expect(f.elements['mat-portfolio-selection'].value).toBe('hybride');              // le formulaire aussi
+        // ↻ 29 nov. 2026 : le formulaire aussi, par ses deux cartes utilisées (le menu « Mode de sélection » est parti).
+        expect([f.elements['mat-bloc-selection-actif'].checked, f.elements['mat-bloc-obligatoires-actif'].checked]).toEqual([true, true]);
     });
 
     it('formulaire · standards enregistré : ni `varianteCalcul`, ni `decouplerPN`, ni `delaiActif` / `repriseActif`', async () => {
@@ -1307,5 +1314,67 @@ describe('lot N6 · une pratique ANCIENNE qui porte ces champs : s\'ouvre, calcu
         expect(ecrite.configuration.objectifs).toEqual(p0.configuration.objectifs);
         const b2 = monter(jeuDEN(), { pratiques: [ecrite], pratiqueId: p0.id, jugements });
         expect(noteDe(b2, DA.DEN, p0.id).perf).toBe(avant);
+    });
+});
+
+/* =============================================================================================
+   29 nov. 2026 · CALCUL HYBRIDE UNIQUE — L'ASSISTANT ET LES RÉGLAGES DES DEUX BLOCS QU'IL NE COLLECTE PAS
+   ============================================================================================= */
+describe('calcul hybride unique · l\'assistant écrit le même modèle, sans effacer les réglages des deux blocs', () => {
+    // Décision 1 de Grégoire (29 nov. 2026) : dans une pratique NEUVE où tout compte, une production non remise VAUT 0
+    // une fois les notes finales cochées ; une pratique « Toutes » DÉJÀ CRÉÉE garde sa non-remise ignorée.
+    // À LA MAIN — six artefacts : 85, 60, 78, 70 (reprise retenue), 78, et A6 en brouillon (non comptée) ; terminale 82 ; 60 / 40.
+    //   ignorée : (85+60+78+70+78)/5 = 74,2 → 74,2 × 0,6 + 32,8 = 77,32
+    //   vaut 0  : (85+60+78+70+78+0)/6 = 61,8333 → 37,1 + 32,8 = 69,9
+    const finale = (p) => { p.configuration.notesFinales = true; return p; };
+
+    it('DÉCISION 1 · une pratique neuve « tous » créée par l\'assistant : la non-remise vaut 0', async () => {
+        const b = monter(jeuSTD());
+        const p0 = await creerParAssistant(b, REPONSES_STD('tous'));
+        expect(p0.configuration.portfolio.methodeSelection).toBe('tous');
+        expect(p0.configuration.categories).toEqual({ actif: false, obligatoires: { repartition: 'egales', nonRemise: 'zero' } });
+        expect(b.win.lireModeleDeuxBlocs(p0.configuration).obligatoires.nonRemise).toBe('zero');
+        expect(b.win.familleDeduiteDeLaPratique(p0).code).toBe('SOM');   // aucun bloc Sélection : cumulative
+        const b2 = monter(jeuSTD(), { pratiques: [finale(p0)], pratiqueId: p0.id });
+        expect(noteDe(b2, DA.STD, p0.id).riche).toBe(69.9);
+    });
+
+    it('DÉCISION 1 · une « Toutes » DÉJÀ CRÉÉE, rouverte et ré-enregistrée par l\'assistant : ignorée avant, ignorée après, la même note', async () => {
+        const b0 = monter(jeuSTD());
+        const ancienne = finale(await creerParAssistant(b0, REPONSES_STD('tous')));
+        delete ancienne.configuration.categories;                        // l'objet d'avant le lot : aucun réglage
+        const b = monter(jeuSTD(), { pratiques: [ancienne], pratiqueId: ancienne.id });
+        expect(noteDe(b, DA.STD, ancienne.id).riche).toBe(77.32);
+        const { apres } = await rouvrirEtResauver(b, ancienne.id);
+        expect(apres.configuration.categories.obligatoires.nonRemise).toBe('ignoree');
+        expect(noteDe(b, DA.STD, ancienne.id).riche).toBe(77.32);
+    });
+
+    it('une pratique « N meilleures » passée à « tous » par l\'assistant : un bloc Obligatoires activé par un geste, la non-remise vaut 0', async () => {
+        const b = monter(jeuSTD());
+        const p0 = await creerParAssistant(b, REPONSES_STD('n_meilleurs'));
+        expect(p0.configuration.categories).toBeUndefined();              // une Sélection seule : rien du bloc Obligatoires
+        b.win.wizardState.reponses = {};
+        b.win.chargerPratiqueExistante(p0.id);
+        const reponses = Object.assign(clone(b.win.wizardState.reponses), { modeSelectionPortfolio: 'tous' });
+        const apres = await creerParAssistant(b, reponses, p0.id);
+        expect(apres.configuration.categories.obligatoires.nonRemise).toBe('zero');
+    });
+
+    it('les deux blocs réglés dans la fiche (règle, répartition, non-remise) survivent à une réédition par l\'assistant', async () => {
+        const b0 = monter(jeuSTD({ a6Valide: true }));
+        const p0 = await creerParAssistant(b0, REPONSES_STD('hybride', { minAvantCalculFormatif: 2 }));
+        // Une pratique neuve à deux blocs : la lecture d'avant, écrite en clair.
+        expect(p0.configuration.categories.obligatoires).toMatchObject({ repartition: 'egales', nonRemise: 'zero' });
+        expect(p0.configuration.categories.selection.regle).toBeUndefined();
+        // Ce que la fiche écrit au geste de l'enseignant·e.
+        p0.configuration.categories.selection.regle = 'recents';
+        Object.assign(p0.configuration.categories.obligatoires, { repartition: 'ponderation', nonRemise: 'ignoree' });
+        const b = monter(jeuSTD({ a6Valide: true }), { pratiques: [p0], pratiqueId: p0.id });
+        const avant = JSON.stringify(b.win.lireModeleDeuxBlocs(p0.configuration));
+        const { apres } = await rouvrirEtResauver(b, p0.id);
+        expect(apres.configuration.categories.selection.regle).toBe('recents');
+        expect(apres.configuration.categories.obligatoires).toMatchObject({ repartition: 'ponderation', nonRemise: 'ignoree' });
+        expect(JSON.stringify(b.win.lireModeleDeuxBlocs(apres.configuration)), 'le modèle du calcul a changé à la réédition').toBe(avant);
     });
 });

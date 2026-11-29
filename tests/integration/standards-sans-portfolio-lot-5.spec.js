@@ -89,9 +89,10 @@ test('CHIM · aucun « Artefact » : l\'assistant et la fiche disent « producti
     await page.evaluate(() => window.fermerWizardV2 && window.fermerWizardV2());
 
     await ouvrirPratique(page);
-    await expect(page.locator('#mat-portfolio-selection')).toHaveValue('meilleurs');
-    await expect(page.locator('#mat-portfolio-selection option[value="meilleurs"]')).toHaveText(citations(3)[0]);
-    await expect(page.locator('label[for="mat-portfolio-nombre"]')).toHaveText('Productions pour la note finale');
+    // ↻ 29 nov. 2026 (calcul hybride unique) : le menu « Mode de sélection » et son nombre sont partis de la fiche ; la
+    // règle se lit dans la carte « Sélection », dont les mots sont ceux de la maquette (les mêmes dans les deux variantes).
+    await expect(page.locator('input[name="mat-selection-regle"][value="meilleurs"]')).toBeChecked();
+    await expect(page.locator('label[for="mat-selection-nombre"]')).toContainText('Nombre à retenir');
     await expect(page.locator('label[for="mat-portfolio-minimum"]')).toHaveText(citations(6)[1]);
     await expect(page.locator('#mat-portfolio-total')).toHaveCount(0);
     expect(erreurs).toEqual([]);
@@ -103,9 +104,8 @@ test('GREG · six artefacts : la fiche et l\'assistant gardent leurs mots', asyn
     await poser(page, { productions: GREG, evaluations: [[DA, 'A1', 60], [DA, 'T1', 82]], methodeSelection: 'meilleurs' });
 
     await ouvrirPratique(page);
-    await expect(page.locator('#mat-portfolio-selection')).toHaveValue('meilleurs');
-    await expect(page.locator('#mat-portfolio-selection option[value="meilleurs"]')).toHaveText('N meilleurs artefacts');
-    await expect(page.locator('label[for="mat-portfolio-nombre"]')).toHaveText('Artefacts pour la note finale');
+    await expect(page.locator('input[name="mat-selection-regle"][value="meilleurs"]')).toBeChecked();   // ↻ 29 nov. 2026 : la carte « Sélection »
+    await expect(page.locator('label[for="mat-selection-nombre"]')).toContainText('Nombre à retenir');
     await expect(page.locator('label[for="mat-portfolio-minimum"]')).toHaveText(citations(6)[0]);
 
     await ouvrirAssistant(page, 'approche-evaluation');

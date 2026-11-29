@@ -3090,6 +3090,45 @@ function _configurationStandardsDesReponses(r) {
     return configuration;
 }
 
+/**
+ * Calcul hybride unique (29 nov. 2026) — LES TROIS RÉGLAGES DES DEUX BLOCS QUE L'ASSISTANT NE COLLECTE PAS : la règle du
+ * bloc Sélection à deux blocs, la répartition du bloc Obligatoires et ce que vaut une production non remise. L'assistant
+ * reconstruit `portfolio` et `categories` à neuf : sans ceci, rouvrir par l'assistant une pratique réglée dans la fiche
+ * les effaçait, et sa note changeait sans qu'on l'ait demandé.
+ *   - La pratique enregistrée avait déjà un bloc Obligatoires : ce bloc garde sa répartition et sa non-remise, telles
+ *     que le calcul les LISAIT (une « Toutes » d'avant le lot reste « ignoree »).
+ *   - Elle n'en avait pas, ou la pratique est NEUVE : une production non remise VAUT 0 une fois les notes finales
+ *     cochées (décision 1 de Grégoire, 29 nov. 2026).
+ *   - Les deux blocs avant et après : la règle du bloc Sélection reste.
+ * Mute et rend `pratique`. Sans effet hors du type `standards`, ou sans bloc Obligatoires.
+ * @param {Object} pratique - l'objet reconstruit par l'assistant
+ * @param {?Object} existante - l'objet enregistré qu'il remplace, ou null pour une pratique neuve
+ */
+function reglerLesDeuxBlocsDeLAssistant(pratique, existante) {
+    const modele = _modeleDeuxBlocsDeLaPratique(pratique);
+    if (!modele || !modele.obligatoires) return pratique;
+    const avant = _modeleDeuxBlocsDeLaPratique(existante);
+    const blocAvant = avant ? avant.obligatoires : null;
+    const configuration = pratique.configuration;
+    const categories = configuration.categories || (configuration.categories = { actif: false });
+    categories.obligatoires = Object.assign({}, categories.obligatoires, {
+        repartition: blocAvant ? blocAvant.repartition : 'egales',
+        nonRemise: blocAvant ? blocAvant.nonRemise : 'zero'
+    });
+    if (blocAvant && modele.rangement === 'categorie' && avant.rangement === 'categorie') {
+        categories.selection.regle = avant.selection.regle;
+    }
+    return pratique;
+}
+
+/** Le modèle à deux blocs d'une pratique de type `standards` qui porte un portfolio ; null sinon (ou sans pratique). */
+function _modeleDeuxBlocsDeLaPratique(pratique) {
+    const configuration = pratique && pratique.configuration;
+    if (!configuration || !configuration.portfolio) return null;
+    const type = (typeof normaliserIdPratique === 'function') ? normaliserIdPratique(pratique.type) : pratique.type;
+    return type === 'standards' ? window.lireModeleDeuxBlocs(configuration) : null;
+}
+
 /** Le badge du récapitulatif : l'entrée de `TYPE_BADGES` de la famille déduite de l'aperçu, ou « Indéterminé ». */
 function badgeDuRecapitulatif(r, classification) {
     const familleDeduite = (typeof familleDeduiteDeLaPratique === 'function')
@@ -3521,8 +3560,10 @@ async function sauvegarderPratique(pratique) {
         conserverReglagesSansLecteur(pratique, existante);           // lot N6 (#900)
         conserverConfigurationSpecifications(pratique, existante);   // lot N4 (#854)
         conserverCeQueLAssistantNEditePas(pratique, existante);      // #938 (inspireDe, metadata_cc… compris)
+        reglerLesDeuxBlocsDeLAssistant(pratique, existante);         // 29 nov. 2026 (calcul hybride unique)
         pratiques[index] = pratique;
     } else {
+        reglerLesDeuxBlocsDeLAssistant(pratique, null);              // une pratique neuve
         pratiques.push(pratique);
     }
 

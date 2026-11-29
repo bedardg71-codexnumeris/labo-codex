@@ -1039,7 +1039,6 @@ const MOTS_POOL_STD = {
         modeTous: 'Tous les artefacts',
         modeDerniers: 'N derniers artefacts',
         retenusAssistant: 'Nombre d\'artefacts retenus pour la note finale',
-        retenusFiche: 'Artefacts pour la note finale',
         retenusRecapitulatif: 'Artefacts retenus',
         minimum: 'Minimum d\'artefacts évalués pour un indice P fiable'
     },
@@ -1054,7 +1053,6 @@ const MOTS_POOL_STD = {
         modeTous: 'Toutes les productions',
         modeDerniers: 'N dernières productions',
         retenusAssistant: 'Nombre de productions retenues pour la note finale',
-        retenusFiche: 'Productions pour la note finale',
         retenusRecapitulatif: 'Productions retenues',
         minimum: 'Minimum de productions évaluées pour un indice P fiable'
     }
@@ -1186,11 +1184,7 @@ function lireModeleDeuxBlocs(configPratique) {
     const config = configPratique || {};
     const portfolio = config.portfolio || {};
     const categories = config.categories || null;
-    const reglagesObligatoires = (categories && categories.obligatoires) || {};
-    const repartition = REPARTITIONS_BLOC_OBLIGATOIRES.indexOf(reglagesObligatoires.repartition) >= 0
-        ? reglagesObligatoires.repartition : 'egales';
-    const nonRemise = (parDefaut) => (NON_REMISES_BLOC_OBLIGATOIRES.indexOf(reglagesObligatoires.nonRemise) >= 0
-        ? reglagesObligatoires.nonRemise : parDefaut);
+    const reglages = _reglagesDuBlocObligatoires(categories);
 
     if (categories && categories.actif) {
         // Les défauts d'avant le lot, tels quels (le banc fige `{ actif: true }` seul : 4 retenues, 65 et 35).
@@ -1202,7 +1196,7 @@ function lireModeleDeuxBlocs(configPratique) {
             cle: 'hybride',
             selection: { regle: (categories.selection && categories.selection.regle) || 'meilleurs', nombreARetenir, poids: poidsSelection },
             // Avant le lot, une obligatoire non remise valait toujours 0 en notes finales : c'est la lecture sans réglage.
-            obligatoires: { repartition, nonRemise: nonRemise('zero'), poids: poidsObligatoires }
+            obligatoires: { repartition: reglages.repartition, nonRemise: reglages.nonRemise || 'zero', poids: poidsObligatoires }
         };
     }
 
@@ -1211,13 +1205,29 @@ function lireModeleDeuxBlocs(configPratique) {
     if (methode === 'tous') {
         // Décision 1 du 29 nov. 2026 : une pratique « Toutes » déjà créée ne porte pas le réglage, et sa non-remise
         // reste IGNORÉE (sa note d'avant). Une pratique neuve où tout compte écrit « zero ».
-        return { rangement: 'pool', cle: 'tous', selection: null, obligatoires: { repartition, nonRemise: nonRemise('ignoree'), poids: 100 } };
+        return {
+            rangement: 'pool', cle: 'tous', selection: null,
+            obligatoires: { repartition: reglages.repartition, nonRemise: reglages.nonRemise || 'ignoree', poids: 100 }
+        };
     }
     return {
         rangement: 'pool',
         cle: methode,
         selection: { regle: methode, nombreARetenir: portfolio.nombreARetenir || NOMBRE_A_RETENIR_PAR_DEFAUT, poids: 100 },
         obligatoires: null
+    };
+}
+
+/**
+ * Les deux réglages neufs du bloc Obligatoires, tels que la pratique les PORTE (`categories.obligatoires`) : la
+ * répartition (« egales » sans réglage) et la non-remise (null sans réglage : l'appelant pose la lecture d'avant le lot).
+ * Une valeur inconnue se lit comme l'absence de réglage.
+ */
+function _reglagesDuBlocObligatoires(categories) {
+    const portes = (categories && categories.obligatoires) || {};
+    return {
+        repartition: REPARTITIONS_BLOC_OBLIGATOIRES.indexOf(portes.repartition) >= 0 ? portes.repartition : 'egales',
+        nonRemise: NON_REMISES_BLOC_OBLIGATOIRES.indexOf(portes.nonRemise) >= 0 ? portes.nonRemise : null
     };
 }
 
@@ -1272,30 +1282,11 @@ function repartitionSelonPonderationPossible(productionsDuBloc) {
  *   Les objets de `artefactsRetenus` sont ceux de `copies` (le récit compare par identité).
  */
 function calculerNoteDeuxBlocs(modele, entrees) {
-    const { copies, productions, idsPool, terminalId, estFinale } = entrees;
+    const { productions, estFinale } = entrees;
     const note = noteRetenueParLeCalcul;
 
     // 1. Le rangement : quelles copies, et quelles productions, vont dans chaque bloc.
-    let copiesSelection = [];
-    let copiesObligatoires = [];
-    let productionsObligatoires = [];
-    if (modele.rangement === 'categorie') {
-        const horsConteneur = productions.filter(p => p.type !== 'portfolio');
-        const categorieDe = (copie) => {
-            const production = horsConteneur.find(p => p.id === copie.productionId);
-            return production ? production.categorie : undefined;
-        };
-        copiesSelection = copies.filter(copie => categorieDe(copie) === 'selection');
-        copiesObligatoires = copies.filter(copie => categorieDe(copie) === 'obligatoire');
-        // #339 (15 oct. 2026) : la terminale marquée « obligatoire » garde sa pondération à part, elle ne compte pas
-        // ici. Une production marquée « obligatoire » HORS du pool, elle, compte (cas `ART_OBL_HORS` du banc, figé).
-        productionsObligatoires = horsConteneur.filter(p => p.categorie === 'obligatoire' && p.id !== terminalId);
-    } else if (modele.selection) {
-        copiesSelection = copies;
-    } else {
-        copiesObligatoires = copies;
-        productionsObligatoires = productions.filter(p => idsPool.includes(p.id));
-    }
+    const { copiesSelection, copiesObligatoires, productionsObligatoires } = _rangerDansLesDeuxBlocs(modele, entrees);
 
     // 2. Le bloc Sélection : une partie de ses copies est retenue, moyenne simple.
     const retenues = modele.selection
@@ -1303,27 +1294,10 @@ function calculerNoteDeuxBlocs(modele, entrees) {
             creerComparateurRecenceStd(productions))
         : [];
 
-    // 3. Le bloc Obligatoires : toutes ses copies comptent. Une production non remise vaut 0 une fois les notes
-    //    finales cochées, sauf si la pratique l'ignore ; en notes provisoires, elle est toujours ignorée.
+    // 3. Le bloc Obligatoires : toutes ses copies comptent.
     const reglages = modele.obligatoires;
-    const absentesComptees = !!(reglages && estFinale && reglages.nonRemise === 'zero');
-    const selonPonderation = !!(reglages && reglages.repartition === 'ponderation'
-        && repartitionSelonPonderationPossible(productionsObligatoires));
-    let numerateur = 0;
-    let denominateur = 0;
-    if (reglages && selonPonderation) {
-        const poidsDe = (productionId) => {
-            const production = productionsObligatoires.find(p => p.id === productionId);
-            return production ? Number(production.ponderation) : 0;
-        };
-        numerateur = copiesObligatoires.reduce((s, e) => s + note(e) * poidsDe(e.productionId), 0);
-        denominateur = absentesComptees
-            ? productionsObligatoires.reduce((s, p) => s + Number(p.ponderation), 0)
-            : copiesObligatoires.reduce((s, e) => s + poidsDe(e.productionId), 0);
-    } else if (reglages) {
-        numerateur = copiesObligatoires.reduce((s, e) => s + note(e), 0);
-        denominateur = absentesComptees ? productionsObligatoires.length : copiesObligatoires.length;
-    }
+    const somme = _sommerLeBlocObligatoires(reglages, copiesObligatoires, productionsObligatoires, estFinale);
+    const { numerateur, denominateur } = somme;
 
     // 4. La moyenne du pool. ⚠ Ordre des opérations figé par le banc (41 cas rougissent sous une forme égale).
     let moyennePortfolio = null;
@@ -1355,11 +1329,67 @@ function calculerNoteDeuxBlocs(modele, entrees) {
             obligatoires: reglages
                 ? {
                     copies: copiesObligatoires, productions: productionsObligatoires,
-                    repartition: selonPonderation ? 'ponderation' : 'egales', nonRemise: reglages.nonRemise,
-                    absentesComptees, numerateur, denominateur, moyenne: moyenneObligatoires, poids: reglages.poids
+                    repartition: somme.selonPonderation ? 'ponderation' : 'egales', nonRemise: reglages.nonRemise,
+                    absentesComptees: somme.absentesComptees, numerateur, denominateur, moyenne: moyenneObligatoires, poids: reglages.poids
                 }
                 : null
         }
+    };
+}
+
+/**
+ * Le rangement du calcul : les copies de chaque bloc, et les productions du bloc Obligatoires (celles dont l'absence
+ * peut compter). « categorie » : la catégorie de chaque production ; « pool » : tout le pool dans le seul bloc.
+ */
+function _rangerDansLesDeuxBlocs(modele, entrees) {
+    const { copies, productions, idsPool, terminalId } = entrees;
+    if (modele.rangement === 'categorie') {
+        const horsConteneur = productions.filter(p => p.type !== 'portfolio');
+        const categorieDe = (copie) => {
+            const production = horsConteneur.find(p => p.id === copie.productionId);
+            return production ? production.categorie : undefined;
+        };
+        return {
+            copiesSelection: copies.filter(copie => categorieDe(copie) === 'selection'),
+            copiesObligatoires: copies.filter(copie => categorieDe(copie) === 'obligatoire'),
+            // #339 (15 oct. 2026) : la terminale marquée « obligatoire » garde sa pondération à part, elle ne compte pas
+            // ici. Une production marquée « obligatoire » HORS du pool, elle, compte (cas `ART_OBL_HORS` du banc, figé).
+            productionsObligatoires: horsConteneur.filter(p => p.categorie === 'obligatoire' && p.id !== terminalId)
+        };
+    }
+    if (modele.selection) return { copiesSelection: copies, copiesObligatoires: [], productionsObligatoires: [] };
+    return { copiesSelection: [], copiesObligatoires: copies, productionsObligatoires: productions.filter(p => idsPool.includes(p.id)) };
+}
+
+/**
+ * La somme du bloc Obligatoires et ce par quoi elle se divise. Une production non remise vaut 0 une fois les notes
+ * finales cochées, sauf si la pratique l'ignore ; en notes provisoires, elle est toujours ignorée. « Selon la
+ * pondération » : chaque note au poids de la pondération de sa production, quand la répartition est possible.
+ * @returns {{numerateur: number, denominateur: number, absentesComptees: boolean, selonPonderation: boolean}}
+ */
+function _sommerLeBlocObligatoires(reglages, copiesObligatoires, productionsObligatoires, estFinale) {
+    if (!reglages) return { numerateur: 0, denominateur: 0, absentesComptees: false, selonPonderation: false };
+    const note = noteRetenueParLeCalcul;
+    const absentesComptees = !!(estFinale && reglages.nonRemise === 'zero');
+    const selonPonderation = reglages.repartition === 'ponderation'
+        && repartitionSelonPonderationPossible(productionsObligatoires);
+    if (selonPonderation) {
+        const poidsDe = (productionId) => {
+            const production = productionsObligatoires.find(p => p.id === productionId);
+            return production ? Number(production.ponderation) : 0;
+        };
+        return {
+            numerateur: copiesObligatoires.reduce((s, e) => s + note(e) * poidsDe(e.productionId), 0),
+            denominateur: absentesComptees
+                ? productionsObligatoires.reduce((s, p) => s + Number(p.ponderation), 0)
+                : copiesObligatoires.reduce((s, e) => s + poidsDe(e.productionId), 0),
+            absentesComptees, selonPonderation
+        };
+    }
+    return {
+        numerateur: copiesObligatoires.reduce((s, e) => s + note(e), 0),
+        denominateur: absentesComptees ? productionsObligatoires.length : copiesObligatoires.length,
+        absentesComptees, selonPonderation
     };
 }
 

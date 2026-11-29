@@ -1,0 +1,182 @@
+import { test, expect } from '@playwright/test';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const racine = path.resolve(__dirname, '..', '..');
+const indexHtml = 'file://' + path.join(racine, 'index.html');
+
+// 29 nov. 2026 — LE CALCUL HYBRIDE UNIQUE, DANS L'APPLICATION RÉELLE : le bloc « Construction de la note » de la fiche.
+// Maquette acceptée par Grégoire le 28 nov. (8 h 54) ; décisions 1, 2 et 4 du 29 nov. L'unitaire juge le calcul
+// (banc d'équivalence, calcul-deux-blocs-reglages-neufs) et le module de la fiche (fiche-deux-blocs) ; ici, l'écran :
+//   1 · ouvrir une pratique n'écrit rien ; une pratique d'avant le lot montre ce que sa note fait ;
+//   2 · DÉCISION 4 : activer le second bloc écrit le rangement, sans rien écraser, et l'annonce nomme les productions ;
+//   3 · la règle du bloc Sélection et la position d'une production changent la note du profil ;
+//   4 · DÉCISIONS 1 et 2 : « Toutes » déjà créée affiche « ignorée » ; « selon la pondération » offert ou non.
+// Noms fictifs.
+
+const T = 'tdeuxblocs';
+const DA = '1129701';
+const GC = 'GC_DEUXBLOCS';
+// Sans artefact : six travaux pondérés, numérotés dans l'ordre. Notes : 90, 60, 70, 80, 50, 100.
+const TRAVAUX = [['P1', 'Analyse 1', 10], ['P2', 'Analyse 2', 10], ['P3', 'Analyse 3', 20], ['P4', 'Analyse 4', 20], ['P5', 'Dissertation', 10], ['P6', 'Exposé oral', 30]];
+const NOTES = { P1: 90, P2: 60, P3: 70, P4: 80, P5: 50, P6: 100 };
+
+async function poser(page, { configuration, categories = {}, productions = TRAVAUX }) {
+    await page.goto(indexHtml);
+    await page.waitForFunction(() => window.dbReady === true && typeof window.chargerPratiquePourModif === 'function'
+        && typeof window.afficherProfilComplet === 'function' && !!window.FicheDeuxBlocs, null, { timeout: 20000 });
+    await page.evaluate(({ T, DA, GC, productions, NOTES, configuration, categories }) => {
+        if (window.backupReminder) window.backupReminder.desactiverRappels();   // le rappel de sauvegarde couvrirait la fiche
+        // security-ok: fixtures littérales du banc, aucune source externe.
+        const coursId = 'cours-deuxblocs';
+        window.db.setSync('trimestres', [{ id: T, nom: 'Trimestre fictif', annee: 2026, session: 'A', actif: true }]);
+        window.db.setSync('cours', [{ id: coursId, codeCours: 'LIT101', titre: 'Cours fictif' }]);
+        window.db.setSync(T + '_groupesCours', [{ id: GC, trimestreId: T, coursId, groupeNum: '01', pratiqueId: 'p-banc', actif: true }]);
+        window.db.setSync(T + '_groupeEtudiants', [{ da: DA, nom: 'Fictif', prenom: 'Élève', groupe: '01', coursId, groupeCoursId: GC }]);
+        window.db.setSync(T + '_pratiquesConfigurables', [{ id: 'p-banc', nom: 'Pratique fictive', type: 'standards', calcul_note: { methode: 'conversion_niveaux' },
+            dansBibliotheque: true, configuration }]);
+        window.db.setSync(T + '_productions', productions.map(([id, titre, ponderation, type], i) => (
+            { id, titre, description: titre, type: type || 'travail', numero: i + 1, groupeCoursId: GC, ponderation, categorie: categories[id] || null })));
+        window.db.setSync(T + '_evaluationsSauvegardees', productions.filter(([id]) => NOTES[id] !== undefined).map(([id], i) => ({ id: 'E' + i, etudiantDA: DA, productionId: id,
+            noteFinale: NOTES[id], niveauFinal: 'M', verrouillee: true, ponderationCouverte: 100, groupeCoursId: GC, coursId, statutRemise: 'evalue',
+            statutIntegrite: 'recevable', criteres: [], dateEvaluation: '2026-11-20T12:00:00.000Z' })));
+        window.trimestreActif = T;
+        window.db.setSync('trimestreActif', T);
+        window.db.setSync('infoCours', { id: coursId, codeCours: 'LIT101', groupe: '01', _groupeCoursId: GC });
+        window.db.setSync('groupeCoursActif', { id: GC, trimestreId: T });
+    }, { T, DA, GC, productions, NOTES, configuration, categories });
+}
+
+async function ouvrirPratique(page) {
+    await page.evaluate(() => { window.afficherSection('conception'); window.afficherSousSection('conception-pratiques-notation'); });
+    await expect(page.locator('#menuPratiques option[value="p-banc"]')).toHaveCount(1);
+    await page.locator('#menuPratiques').selectOption('p-banc');
+    await expect(page.locator('#mat-construction-note')).toBeVisible();
+}
+
+/** La note du cours que le calcul rend, lue sans quitter la fiche. */
+const noteCalculee = (page) => page.evaluate((DA) => window.calculerDetailsNoteFinale(DA).noteFinale, DA);
+
+const lirePratique = (page) => page.evaluate((T) => (window.db.getSync(T + '_pratiquesConfigurables', []) || [])[0].configuration, T);
+const lireCategories = (page) => page.evaluate((T) => Object.fromEntries((window.db.getSync(T + '_productions', []) || []).map(p => [p.id, p.categorie])), T);
+
+async function noteDuProfil(page) {
+    await page.evaluate((DA) => { window.afficherSection('etudiants'); window.afficherProfilComplet(DA); }, DA);
+    return page.locator('#contenuProfilEtudiant .note-finale-section .note-finale-total');
+}
+
+const QUATRE_MEILLEURES = { portfolio: { methodeSelection: 'meilleurs', nombreARetenir: 2, minimumCompletion: 3 } };
+
+test('1 · ouvrir la fiche n\'écrit rien, et une pratique « N meilleures » montre son bloc Sélection seul', async ({ page }) => {
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    await poser(page, { configuration: QUATRE_MEILLEURES });
+    const avant = JSON.stringify(await lirePratique(page));
+    await ouvrirPratique(page);
+    await expect(page.locator('#mat-bloc-selection-actif')).toBeChecked();
+    await expect(page.locator('#mat-bloc-selection-actif')).toBeDisabled();          // le seul bloc utilisé ne se décoche pas
+    await expect(page.locator('#mat-bloc-obligatoires-actif')).not.toBeChecked();
+    await expect(page.locator('input[name="mat-selection-regle"][value="meilleurs"]')).toBeChecked();
+    await expect(page.locator('#mat-selection-nombre')).toHaveValue('2');
+    await expect(page.locator('#mat-selection-etat')).toHaveText('6 productions dans ce bloc. Chaque production retenue vaut 50 % de la note.');
+    await expect(page.locator('#mat-note-en-clair p')).toHaveText(['Les 2 meilleures des 6 productions du bloc Sélection comptent pour toute la note.']);
+    await expect(page.locator('#mat-blocs-total')).toBeHidden();
+    expect(JSON.stringify(await lirePratique(page)), 'ouvrir la fiche a écrit dans la pratique').toBe(avant);
+    expect(Object.values(await lireCategories(page)).every(c => c === null)).toBe(true);
+    expect(erreurs).toEqual([]);
+});
+
+test('2 · DÉCISION 4 · activer le second bloc écrit le rangement sans rien écraser, et l\'annonce nomme les productions', async ({ page }) => {
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    // P5 porte déjà « obligatoire » (un reste, inerte tant qu'un seul bloc est utilisé) ; P6 est écartée de la pratique.
+    await poser(page, { configuration: Object.assign({}, QUATRE_MEILLEURES, { productionsExclues: ['P6'] }), categories: { P5: 'obligatoire' } });
+    // Avant : les 2 meilleures de P1 à P5 (90, 80) → 85.
+    await expect(await noteDuProfil(page)).toHaveText(/^\s*85(,0)?\s%\s*$/);
+
+    await ouvrirPratique(page);
+    await page.locator('#mat-bloc-obligatoires-actif').check();
+    await page.waitForFunction((T) => (window.db.getSync(T + '_pratiquesConfigurables', []) || [])[0].configuration.categories.actif === true, T);
+
+    expect(await lireCategories(page)).toEqual({ P1: 'selection', P2: 'selection', P3: 'selection', P4: 'selection', P5: 'obligatoire', P6: null });
+    const annonce = page.locator('body');
+    await expect(annonce).toContainText('4 productions rangées dans le bloc Sélection : « Analyse 1 », « Analyse 2 », « Analyse 3 » et « Analyse 4 ».');
+    await expect(annonce).toContainText('1 production garde le bloc qu\'elle portait déjà : « Dissertation » (Obligatoires).');
+
+    const liste = page.locator('#mat-rangement-liste');
+    await expect(liste.locator('input[data-prod-id="P5"][value="obligatoires"]')).toBeChecked();
+    await expect(liste.locator('input[data-prod-id="P6"][value="hors"]')).toBeChecked();
+    await expect(page.locator('#mat-blocs-total')).toHaveText('Total des deux blocs : 100 %.');
+    const config = await lirePratique(page);
+    expect(config.categories).toEqual({ actif: true, selection: { nombreARetenir: 2, ponderation: 65, regle: 'meilleurs' },
+        obligatoires: { ponderation: 35, repartition: 'egales', nonRemise: 'zero' } });
+    // Après : Sélection (90 + 80) / 2 = 85 ; Obligatoires : 50. 85 × 0,65 + 50 × 0,35 = 72,75.
+    await expect(await noteDuProfil(page)).toHaveText(/^\s*72,8\s%\s*$/);
+    expect(erreurs).toEqual([]);
+});
+
+test('3 · la règle du bloc Sélection et la position d\'une production changent la note du profil', async ({ page }) => {
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    const categories = { P1: 'selection', P2: 'selection', P3: 'selection', P4: 'selection', P5: 'obligatoire', P6: 'obligatoire' };
+    await poser(page, { categories, configuration: { portfolio: { methodeSelection: 'hybride', nombreARetenir: 6, minimumCompletion: 3 },
+        categories: { actif: true, selection: { nombreARetenir: 2, ponderation: 65 }, obligatoires: { ponderation: 35 } } } });
+    // Meilleures : (90 + 80) / 2 = 85 ; Obligatoires (50 + 100) / 2 = 75 → 55,25 + 26,25 = 81,5.
+    await expect(await noteDuProfil(page)).toHaveText(/^\s*81,5\s%\s*$/);
+
+    await ouvrirPratique(page);
+    await page.locator('input[name="mat-selection-regle"][value="recents"]').check();
+    await page.waitForFunction((T) => (window.db.getSync(T + '_pratiquesConfigurables', []) || [])[0].configuration.categories.selection.regle === 'recents', T);
+    await expect(page.locator('#mat-note-en-clair p').first()).toHaveText('Les 2 plus récentes des 4 productions du bloc Sélection comptent pour 65 %.');
+    // Plus récentes : P4 (80) et P3 (70) → 75 ; 48,75 + 26,25 = 75.
+    expect(await noteCalculee(page)).toBeCloseTo(75, 10);
+
+    await page.locator('#mat-rangement-liste input[data-prod-id="P5"][value="hors"]').check();
+    await page.waitForFunction((T) => (window.db.getSync(T + '_productions', []) || []).find(p => p.id === 'P5').categorie === null, T);
+    await expect(page.locator('#mat-obligatoires-etat')).toHaveText('1 production dans ce bloc. Chaque production vaut 35 % de la note.');
+    // Obligatoires : 100 seul → 48,75 + 35 = 83,75.
+    await expect(await noteDuProfil(page)).toHaveText(/^\s*83,8\s%\s*$/);
+    expect(erreurs).toEqual([]);
+});
+
+test('4 · DÉCISIONS 1 et 2 · « Toutes » déjà créée affiche « ignorée » ; « selon la pondération » se choisit quand chaque production en porte une', async ({ page }) => {
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    await poser(page, { configuration: { portfolio: { methodeSelection: 'tous', nombreARetenir: 4, minimumCompletion: 3 } } });
+    const avant = JSON.stringify(await lirePratique(page));
+    await ouvrirPratique(page);
+    await expect(page.locator('#mat-bloc-obligatoires-actif')).toBeChecked();
+    await expect(page.locator('input[name="mat-obligatoires-non-remise"][value="ignoree"]')).toBeChecked();
+    await expect(page.locator('#mat-obligatoires-non-remise-phrase')).toHaveText('Une production non remise est ignorée, même une fois les notes finales cochées.');
+    await expect(page.locator('#mat-note-en-clair p')).toHaveText(['Les 6 productions du bloc Obligatoires comptent pour toute la note, à parts égales.']);
+    expect(JSON.stringify(await lirePratique(page))).toBe(avant);
+
+    // Chaque production porte une pondération : « selon la pondération » est offert, sans phrase de refus.
+    const ponderation = page.locator('input[name="mat-obligatoires-repartition"][value="ponderation"]');
+    await expect(ponderation).toBeEnabled();
+    await expect(page.locator('#mat-obligatoires-repartition-raison')).toBeHidden();
+    await ponderation.check();
+    await page.waitForFunction((T) => (window.db.getSync(T + '_pratiquesConfigurables', []) || [])[0].configuration.categories.obligatoires.repartition === 'ponderation', T);
+    const config = await lirePratique(page);
+    expect(config.categories.obligatoires.nonRemise, 'changer la répartition a changé la non-remise d\'une ancienne pratique').toBe('ignoree');
+    await expect(page.locator('#mat-note-en-clair p')).toHaveText(['Les 6 productions du bloc Obligatoires comptent pour toute la note, selon la pondération de chacune.']);
+    // (90×10 + 60×10 + 70×20 + 80×20 + 50×10 + 100×30) / 100 = 80.
+    await expect(await noteDuProfil(page)).toHaveText(/^\s*80(,0)?\s%\s*$/);
+    expect(erreurs).toEqual([]);
+});
+
+test('5 · DÉCISION 2 · avec des artefacts, « selon la pondération » n\'est pas offert et la carte dit pourquoi', async ({ page }) => {
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    const artefacts = [1, 2, 3, 4].map(n => ['A' + n, 'Artefact ' + n, 0, 'artefact-portfolio']);
+    await poser(page, { productions: artefacts, categories: { A1: 'selection', A2: 'selection', A3: 'obligatoire', A4: 'obligatoire' },
+        configuration: { portfolio: { methodeSelection: 'hybride', nombreARetenir: 4, minimumCompletion: 3 },
+            categories: { actif: true, selection: { nombreARetenir: 1, ponderation: 65 }, obligatoires: { ponderation: 35 } } } });
+    await ouvrirPratique(page);
+    await expect(page.locator('input[name="mat-obligatoires-repartition"][value="ponderation"]')).toBeDisabled();
+    await expect(page.locator('#mat-obligatoires-repartition-raison')).toHaveText('Le bloc Obligatoires compte à parts égales, parce qu\'un artefact n\'a pas de pondération propre.');
+    await expect(page.locator('input[name="mat-obligatoires-non-remise"][value="zero"]')).toBeChecked();
+    await expect(page.locator('#mat-obligatoires-non-remise-phrase')).toHaveText('Une obligatoire non remise vaut 0 une fois les notes finales cochées.');
+    expect(erreurs).toEqual([]);
+});

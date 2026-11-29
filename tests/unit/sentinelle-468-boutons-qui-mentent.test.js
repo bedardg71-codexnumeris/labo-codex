@@ -75,7 +75,15 @@ function chargerPratiquesGestion() {
     });
 }
 
-describe('#468 · S1 (CO-18) — les cases du mode hybride se rendent', () => {
+// ↻ 29 nov. 2026 (calcul hybride unique) : `genererCheckboxesCategorie` et ses cases sont parties avec l'écran des
+// catégories. Le défaut que S1 gardait (une balise béante qui avalait la case, CO-18) se juge sur ce qui les remplace :
+// le bloc « Construction de la note » d'index.html, et les gestes qu'il nomme.
+describe('#468 · S1 (CO-18) — le bloc des deux blocs se rend, et ses gestes existent', () => {
+    const lireFichier = (...morceaux) => readFileSync(path.join(racineProjet, ...morceaux), 'utf8');
+    const html = lireFichier('index.html');
+    const debut = html.indexOf('<div id="mat-construction-note"');
+    const bloc = html.slice(debut, html.indexOf('<div id="mat-config-portfolio"', debut));
+
     it('le vérificateur attrape bien une balise béante (contrôle de l\'outil)', () => {
         expect(baliseNonFermee('<label class="x" <input type="checkbox"></label>')).toBe(1);
         expect(baliseNonFermee('<label class="x"><input type="checkbox"></label>')).toBe(0);
@@ -83,39 +91,22 @@ describe('#468 · S1 (CO-18) — les cases du mode hybride se rendent', () => {
         expect(baliseNonFermee('<div title="a > b"><span>x</span></div>')).toBe(0);
     });
 
-    it('genererCheckboxesCategorie rend un HTML sans balise béante', () => {
-        const win = chargerPratiquesGestion();
-        expect(typeof win.genererCheckboxesCategorie).toBe('function');
-        const html = win.genererCheckboxesCategorie(
-            [{ id: 'PROD_1', titre: 'Dissertation', categorie: 'selection' },
-             { id: 'PROD_2', titre: 'Exposé', categorie: 'obligatoire' },
-             { id: 'PROD_3', titre: 'Journal', categorie: null }],
-            'selection'
-        );
-        expect(baliseNonFermee(html)).toBe(0);
+    it('le bloc est trouvé, sans balise béante, avec ses deux cases et ses trois groupes de boutons', () => {
+        expect(debut).toBeGreaterThan(-1);
+        expect(baliseNonFermee(bloc.replace(/<!--[\s\S]*?-->/g, ''))).toBe(0);
+        expect((bloc.match(/<input type="checkbox"/g) || []).length).toBe(2);
+        expect((bloc.match(/<input type="radio" name="mat-selection-regle"/g) || []).length).toBe(3);
+        expect((bloc.match(/<input type="radio" name="mat-obligatoires-repartition"/g) || []).length).toBe(2);
+        expect((bloc.match(/<input type="radio" name="mat-obligatoires-non-remise"/g) || []).length).toBe(2);
     });
 
-    it('chaque production rend une case à cocher branchée sur son handler', () => {
+    it('chaque geste nommé par le bloc, et celui de la liste, est une fonction exposée par l\'éditeur', () => {
         const win = chargerPratiquesGestion();
-        const html = win.genererCheckboxesCategorie(
-            [{ id: 'PROD_1', titre: 'Dissertation', categorie: 'selection' },
-             { id: 'PROD_2', titre: 'Exposé', categorie: null }],
-            'selection'
-        );
-        // l'<input> doit exister comme BALISE à part entière, pas noyé dans le <label>
-        const inputs = html.match(/<input type="checkbox"/g) || [];
-        expect(inputs.length).toBe(2);
-        expect(html).toContain('data-on-change="toggleProductionCategorieHandler"');
-        expect(html).toContain('data-prod-id="PROD_1"');
-        // la production déjà dans cette catégorie est cochée
-        expect(/<input type="checkbox" checked/.test(html)).toBe(true);
-    });
-
-    it('liste vide : message d\'état, aucune case', () => {
-        const win = chargerPratiquesGestion();
-        const html = win.genererCheckboxesCategorie([], 'obligatoire');
-        expect(html).toContain('Aucune production');
-        expect(html).not.toContain('<input');
+        const gestes = new Set([...bloc.matchAll(/data-on-change="([A-Za-z]+)"/g)].map(m => m[1]));
+        gestes.add('onRangementChangeMat');   // la liste « Où va chaque production », rendue par l'éditeur
+        expect([...gestes].sort()).toEqual(['onBlocActifChangeMat', 'onRangementChangeMat', 'onReglageDeuxBlocsChangeMat']);
+        for (const geste of gestes) expect(typeof win[geste], geste).toBe('function');
+        expect(lireFichier('js', 'pratiques-gestion.js')).toContain('data-on-change="onRangementChangeMat"');
     });
 });
 

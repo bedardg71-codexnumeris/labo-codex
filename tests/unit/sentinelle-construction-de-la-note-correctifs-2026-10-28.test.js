@@ -242,6 +242,8 @@ const globaux = { db, cle: (k) => k, notifications: { erreur: () => {}, succes: 
     genererIdUnique: () => 'id-genere', echapperHtml: (s) => String(s == null ? '' : s) };
 const win = chargerScript('js/pratiques/modalites-evaluation.js', globaux);
 chargerScript('js/pratiques/construction-attributs.js', globaux, win);
+// 29 nov. 2026 (calcul hybride unique) : l'assistant règle les deux blocs d'une pratique d'après le modèle du calcul (registre).
+win.lireModeleDeuxBlocs = chargerScript('js/pratiques/pratique-registre.js', {}, {}).lireModeleDeuxBlocs;
 chargerScript('js/wizard-pratique-v2.js', globaux, win);
 
 async function creerNeuve(reponses) {

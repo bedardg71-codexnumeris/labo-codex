@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { poserFicheDeuxBlocs } from './_helpers/fiche-deux-blocs-de-banc.js';
 
 // Sentinelle #522 (30 août 2026) — LA COURSE DE #510, LÀ OÙ ELLE EST DÉCLENCHÉE
 // PAR DE LA SAISIE : LA CLÉ `pratiquesConfigurables`.
@@ -125,6 +126,7 @@ async function monterEditeurPratiques() {
     const db = await monterDb();
     // lot N5 (#717) : la liste des cibles DEN (EditeurCibles), posée au chargement du formulaire.
     const winCibles = chargerScript('js/pratiques/editeur-cibles.js', { echapperHtml: (t) => String(t == null ? '' : t) });
+    poserFicheDeuxBlocs(winCibles, { db, cle: (k) => 'a2026_' + k });   // 29 nov. 2026 : la fiche lit ses deux blocs par ces modules
     const win = chargerScript('js/pratiques-gestion.js', {
         db,
         cle: (k) => 'a2026_' + k,

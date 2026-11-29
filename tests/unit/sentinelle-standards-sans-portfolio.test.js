@@ -630,22 +630,36 @@ async function texteLot4() {
     const lire = (f) => readFileSync(path.join(path.resolve(import.meta.dirname, '..', '..'), f), 'utf8');   // la forme de bareme-2
     return lire('plans de travail/TEXTES-2026-10-29-standards-lot-4.md').split('\n').filter(l => l.startsWith('> ') && !l.startsWith('> Proposés')).map(l => l.slice(2).trim());
 }
-/** Le formulaire réel de la pratique (pratiques-gestion.js), ouvert sur la pratique du banc. */
+/** Les modules de la fiche à deux blocs (29 nov. 2026), à charger avant l'éditeur de pratiques. */
+const MODULES_FICHE = ['js/note-pourcentage.js', 'js/pratiques/fiche-deux-blocs.js'];
+/**
+ * Le formulaire réel de la pratique (pratiques-gestion.js), ouvert sur la pratique du banc.
+ * ↻ 29 nov. 2026 (calcul hybride unique) : la liste « Productions qui comptent dans la note » est partie ; son geste vit
+ * dans la liste unique « Où va chaque production ». `etat()` lit cette liste : « ✓ » dans un bloc, « · » hors de la note,
+ * « ⊘ » quand la production ne peut pas sortir du bloc, puis le bloc quand la pratique en utilise deux.
+ */
 async function formulaire(pratique, productions) {
-    const b = banc({ pratique, productions, evaluations: [], modules: [{ chemin: 'js/pratiques-gestion.js', internes: [] }],
+    const b = banc({ pratique, productions, evaluations: [], modules: MODULES_FICHE.concat([{ chemin: 'js/pratiques-gestion.js', internes: [] }]),
         globauxEnPlus: { toggleDisplay: (el, montrer) => { el.style.display = montrer ? '' : 'none'; } } });
     b.win.EditeurCibles = { poser() {}, lire: () => [], motifRefus: () => '' };
     await b.win.chargerPratiquePourModif(pratique.id);
     await new Promise(r => setTimeout(r, 0));
     const etat = async () => {
-        await b.win.afficherProductionsQuiComptentMat();
-        const html = b.document.getElementById('mat-productions-comptees-liste').innerHTML;
+        b.win.afficherConstructionNoteMat();
+        const html = b.document.getElementById('mat-rangement-liste').innerHTML;
+        const lignes = html.split('<fieldset').slice(1).map(ligne => {
+            const id = ligne.match(/data-prod-id="([^"]+)"/)[1];
+            const position = ligne.match(/value="([a-z]+)" checked/)[1];
+            const horsOffert = !/value="hors"\s+disabled/.test(ligne) && !/value="hors" checked\s+disabled/.test(ligne);
+            return { id, position, horsOffert };
+        });
         return {
-            visible: b.document.getElementById('mat-productions-comptees').style.display !== 'none',
-            cases: [...html.matchAll(/<input type="checkbox" (checked)? ?(disabled)?[\s\S]*?data-prod-id="([^"]+)"/g)].map(m => m[3] + (m[1] ? '✓' : '·') + (m[2] ? '⊘' : ''))
+            cases: lignes.map(l => l.id + (l.position === 'hors' ? '·' : '✓') + (l.position !== 'hors' && !l.horsOffert ? '⊘' : '')),
+            positions: Object.fromEntries(lignes.map(l => [l.id, l.position]))
         };
     };
-    return Object.assign(b, { etat, basculer: (id, compte) => b.win.basculerProductionQuiCompteHandler({ dataset: { prodId: id }, checked: compte }) });
+    const blocSeul = () => (b.win.lireModeleDeuxBlocs(b.store.test_pratiquesConfigurables[0].configuration).selection ? 'selection' : 'obligatoires');
+    return Object.assign(b, { etat, basculer: (id, compte) => b.win.onRangementChangeMat({ dataset: { prodId: id }, value: compte ? blocSeul() : 'hors' }) });
 }
 
 describe('H · lot 4 : les productions qui comptent, choisies à l\'écran', () => {
@@ -704,36 +718,43 @@ describe('H · lot 4 : les productions qui comptent, choisies à l\'écran', () 
         expect(await lecteurs('GREG-0 A4 exclu')).toMatchObject({ note: 84.8, depistage: ['A1', 'A2', 'A3', 'A4', 'A5', 'A6'], retenues: ['A4', 'A3', 'A6'], minimum: 6 });
     });
 
-    it('l\'écran : la liste paraît sans « Artefact », avec les deux textes ; toutes cochées par défaut', async () => {
-        const [TITRE, AIDE] = await texteLot4();
+    // ↻ 29 nov. 2026 (calcul hybride unique) : les six essais de l'écran jugent la liste unique « Où va chaque production »
+    // (maquette acceptée par Grégoire le 28 nov.). Les deux textes du lot 4 ne s'affichent plus ; la règle, elle, ne change
+    // pas : `productionsExclues`, écrit au seul geste, la dernière production qui compte refusée, le cours actif seulement.
+    it('l\'écran : la liste paraît sans « Artefact », avec les mots de la maquette ; toutes dans le bloc par défaut', async () => {
         const { readFileSync } = await import('node:fs');
         const path = await import('node:path');
         const html = readFileSync(path.join(path.resolve(import.meta.dirname, '..', '..'), 'index.html'), 'utf8');
-        const bloc = tranche(html, 'id="mat-productions-comptees"', 'id="mat-productions-comptees-liste"');
-        expect(bloc).toContain('>' + TITRE + '</p>');
-        expect(bloc).toContain('>' + AIDE + '</p>');
+        const bloc = tranche(html, 'class="deux-blocs-rangement"', 'id="mat-rangement-liste"');
+        expect(bloc).toContain('>Où va chaque production</h5>');
+        expect(bloc).toContain('>Une production hors de la note ne compte pas. Un travail formatif se range là.</p>');
+        expect(html).not.toContain('id="mat-productions-comptees"');
         const f = await formulaire(std({ methodeSelection: 'tous' }), prodChimie({ terminale: true }).concat([D0]));
         // Ni la terminale (X2), ni la diagnostique (D0) : le pool de la note.
-        expect(await f.etat()).toEqual({ visible: true, cases: ['L1✓', 'L2✓', 'L3✓', 'X1✓'] });
+        expect((await f.etat()).cases).toEqual(['L1✓', 'L2✓', 'L3✓', 'X1✓']);
     });
 
-    it('l\'écran : décocher écrit l\'exclusion dans la pratique, recocher la retire ; la dernière case refusée', async () => {
+    it('l\'écran : « Hors de la note » écrit l\'exclusion dans la pratique, le bloc la retire ; la dernière production refusée', async () => {
         const f = await formulaire(std({ methodeSelection: 'tous' }), prodChimie().slice(0, 2));
         const config = () => f.store.test_pratiquesConfigurables[0].configuration;
         expect(config().productionsExclues).toBeUndefined();   // aucune donnée écrite à l'ouverture
         await f.basculer('L1', false);
         expect(config().productionsExclues).toEqual(['L1']);
-        expect(await f.etat()).toEqual({ visible: true, cases: ['L1·', 'L2✓⊘'] });   // L2, la dernière : désactivée
-        await f.basculer('L2', false);                                            // et refusée si le geste arrive quand même
+        expect((await f.etat()).cases).toEqual(['L1·', 'L2✓⊘']);   // L2, la dernière : ne peut pas sortir
+        await f.basculer('L2', false);                            // et refusée si le geste arrive quand même
         expect(config().productionsExclues).toEqual(['L1']);
         await f.basculer('L1', true);
         expect(config().productionsExclues).toBeUndefined();
-        expect(await f.etat()).toEqual({ visible: true, cases: ['L1✓', 'L2✓'] });
+        expect((await f.etat()).cases).toEqual(['L1✓', 'L2✓']);
     });
 
-    it('l\'écran : la liste n\'existe pas pour GREG (des artefacts), ni en hybride', async () => {
-        expect((await (await formulaire(std(), prodGreg())).etat()).visible).toBe(false);
-        expect((await (await formulaire(std({ categories: CATEGORIES }), prodChimie({ categories: CATEGORIES_CHIMIE }))).etat()).visible).toBe(false);
+    it('l\'écran : pour GREG (des artefacts), aucun artefact ne sort du bloc ; à deux blocs, la position est la catégorie', async () => {
+        expect((await (await formulaire(std(), prodGreg())).etat()).cases).toEqual(['A1✓⊘', 'A2✓⊘', 'A3✓⊘', 'A4✓⊘', 'A5✓⊘', 'A6✓⊘']);
+        const deux = await (await formulaire(std({ categories: CATEGORIES }), prodChimie({ categories: CATEGORIES_CHIMIE }))).etat();
+        const attendu = Object.fromEntries(prodChimie({ categories: CATEGORIES_CHIMIE }).filter(p => p.type !== 'terminale' && p.type !== 'portfolio')
+            .map(p => [p.id, p.categorie === 'obligatoire' ? 'obligatoires' : (p.categorie === 'selection' ? 'selection' : 'hors')]));
+        expect(deux.positions).toEqual(attendu);
+        expect(Object.values(attendu)).toContain('obligatoires');   // témoin : le corpus porte bien les deux blocs
     });
 
     // Retouche du lot 4 (verdict de Cowork, 29 oct.) : une double préparation — un second cours (GC2) au trimestre. La liste
@@ -742,21 +763,21 @@ describe('H · lot 4 : les productions qui comptent, choisies à l\'écran', () 
 
     it('double préparation : la liste ne montre que les productions du cours actif', async () => {
         const f = await formulaire(std({ methodeSelection: 'tous' }), prodChimie().concat([AUTRE_COURS({ id: 'M1', type: 'laboratoire' })]));
-        expect(await f.etat()).toEqual({ visible: true, cases: ['L1✓', 'L2✓', 'L3✓', 'X1✓', 'X2✓'] });
+        expect((await f.etat()).cases).toEqual(['L1✓', 'L2✓', 'L3✓', 'X1✓', 'X2✓']);
     });
 
-    it('double préparation : la dernière production du cours actif reste refusée, même si l\'autre cours en a de cochées', async () => {
+    it('double préparation : la dernière production du cours actif reste refusée, même si l\'autre cours en a dans le bloc', async () => {
         const f = await formulaire(std({ methodeSelection: 'tous' }), prodChimie().slice(0, 2).concat([AUTRE_COURS({ id: 'M1', type: 'laboratoire' })]));
         const config = () => f.store.test_pratiquesConfigurables[0].configuration;
         await f.basculer('L1', false);
-        expect(await f.etat()).toEqual({ visible: true, cases: ['L1·', 'L2✓⊘'] });
+        expect((await f.etat()).cases).toEqual(['L1·', 'L2✓⊘']);
         await f.basculer('L2', false);
         expect(config().productionsExclues).toEqual(['L1']);
     });
 
-    it('double préparation : un « Artefact » dans l\'autre cours ne cache pas la liste', async () => {
+    it('double préparation : un « Artefact » dans l\'autre cours ne verrouille pas la liste', async () => {
         const f = await formulaire(std({ methodeSelection: 'tous' }), prodChimie().concat([AUTRE_COURS({ id: 'Z1', type: 'artefact-portfolio', ponderation: 0 })]));
-        expect((await f.etat()).visible).toBe(true);
+        expect((await f.etat()).cases).toEqual(['L1✓', 'L2✓', 'L3✓', 'X1✓', 'X2✓']);   // aucune « ⊘ » : le cours actif n'a pas d'artefact
     });
 
     it('le partage `.lcz` n\'emporte pas la liste ; la pratique de l\'auteur la garde', () => {
@@ -809,7 +830,7 @@ function lireAssistant(w) {
 }
 /** La fiche de la pratique, ouverte par le vrai geste : les libellés que `poserLesMotsDeLaFicheStd` y pose. */
 async function fiche(pratique, productions) {
-    const b = banc({ pratique, productions, evaluations: [], modules: [{ chemin: 'js/pratiques-gestion.js', internes: ['appliquerFormulaireDansCollection'] }],
+    const b = banc({ pratique, productions, evaluations: [], modules: MODULES_FICHE.concat([{ chemin: 'js/pratiques-gestion.js', internes: ['appliquerFormulaireDansCollection'] }]),
         globauxEnPlus: { toggleDisplay: (el, montrer) => { el.style.display = montrer ? '' : 'none'; } } });
     b.win.EditeurCibles = { poser() {}, lire: () => [], motifRefus: () => '' };
     const libelles = {};
@@ -819,8 +840,8 @@ async function fiche(pratique, productions) {
     await new Promise(r => setTimeout(r, 0));
     const texte = (s) => (libelles[s] || {}).textContent;
     return Object.assign(b, {
-        modes: ['meilleurs', 'derniers', 'tous'].map(v => texte('#mat-portfolio-selection option[value="' + v + '"]')),
-        retenu: texte('label[for="mat-portfolio-nombre"]'),
+        // ↻ 29 nov. 2026 : les libellés du menu « Mode de sélection » et du nombre à retenir sont partis avec eux.
+        poses: Object.keys(libelles),
         minimum: texte('label[for="mat-portfolio-minimum"]'),
         interne: b.win.__audit['pratiques-gestion.js']
     });
@@ -866,14 +887,14 @@ describe('I · lot 5 : l\'assistant et les mots', () => {
     });
 
     it('la fiche de la pratique : les libellés suivent la variante, à l\'ouverture', async () => {
+        // ↻ 29 nov. 2026 (calcul hybride unique) : seul le libellé du minimum suit encore la variante dans la fiche ; les
+        // deux cartes de « Construction de la note » portent les mots de la maquette, les mêmes dans les deux variantes.
         const chimie = await fiche(std(), prodChimie());
-        expect(chimie.modes).toEqual([citations(3)[0], citations(3)[2], citations(3)[1]]);
-        expect(chimie.retenu).toBe(nombreRetenu('Fiche'));
         expect(chimie.minimum).toBe(citations(6)[1]);
+        expect(chimie.poses).toEqual(['label[for="mat-portfolio-minimum"]']);
         const greg = await fiche(std(), prodGreg());
-        expect(greg.modes).toEqual(['N meilleurs artefacts', 'N derniers artefacts', 'Tous les artefacts']);
-        expect(greg.retenu).toBe('Artefacts pour la note finale');
         expect(greg.minimum).toBe(citations(6)[0]);
+        expect(nombreRetenu('Fiche').length).toBeGreaterThan(0);   // le fichier de textes du lot 5 reste lisible (archive)
     });
 
     it('un corpus vide : la variante « productions »', () => {

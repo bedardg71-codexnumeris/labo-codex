@@ -1335,6 +1335,11 @@ async function chargerPratiquePourModif(pratiqueId) {
     }
 
     verrouillerTypeParStandardsMat(pratique);   // lot 1 « Par standards »
+    // Le mode lecture seule de la démo vient de rendre tous les champs à leur état : hors démo, les champs des deux
+    // blocs que les réglages n'offrent pas (un bloc non utilisé, une position non offerte) se reverrouillent ici.
+    if (!(typeof BibliothequeUI !== 'undefined' && BibliothequeUI.estPratiqueDeDemo && BibliothequeUI.estPratiqueDeDemo(pratique))) {
+        afficherConstructionNoteMat();
+    }
     pratiqueOuverte = pratique;
     rendreChainePratique();   // #1149, lot 3b
 }
@@ -1515,56 +1520,27 @@ function remplirFormulairePratique(pratique) {
     if (typeCanon === 'standards') {
         const config = pratique.configuration || {};
 
-        // 🆕 #24 : Déterminer le mode de sélection (hybride a priorité)
-        const estHybride = config.portfolio?.hybride || config.categories?.actif || false;
-        let modeSelection = modeSelectionDuMenu(config.portfolio);
-        if (estHybride) modeSelection = 'hybride';
-
         // #435 (9 août 2026) — NORMALISATION des pratiques legacy, extension de
         // #396 (décision Grégoire, 9 août) : le mode « par-objectifs » est
         // retiré de l'application, moteur compris — il n'a jamais pu calculer
         // (appariement par un `objectifId` qu'aucun code n'écrit). Une pratique
-        // stockée qui le porte encore s'ouvre sur son mode de sélection réel
-        // (`methodeSelection`), avec un avertissement console. LECTURE SEULE :
-        // aucune écriture tant que l'utilisateur ne sauvegarde pas lui-même —
-        // même patron que la normalisation de `pan_par_objectif` (#396).
+        // stockée qui le porte encore s'ouvre sur ses deux blocs, avec un
+        // avertissement console. LECTURE SEULE : aucune écriture tant que
+        // l'utilisateur ne sauvegarde pas lui-même.
         if (config.varianteCalcul === 'par-objectifs' || config.parObjectifs) {
             console.warn('[Pratiques] Mode « par-objectifs » retiré (#435) : la pratique « '
-                + (pratique.nom || pratique.id) + ' » est affichée avec son mode de sélection « '
-                + modeSelection + ' ». Sa configuration parObjectifs est ignorée.');
+                + (pratique.nom || pratique.id) + ' » est affichée avec sa construction de la note. '
+                + 'Sa configuration parObjectifs est ignorée.');
         }
 
-        // Lot 5 des standards sans portfolio : les libellés suivent la variante du cours actif.
+        // Lot 5 des standards sans portfolio : le libellé du minimum suit la variante du cours actif.
         poserLesMotsDeLaFicheStd();
+        setValeurChamp('mat-portfolio-minimum', (config.portfolio && (config.portfolio.minAvantCalculFormatif || config.portfolio.minimumCompletion)) || 7);
 
-        // Le mode de sélection se pose TOUJOURS — y compris sans `config.portfolio`,
-        // ce qui est précisément le cas d'une pratique par objectifs.
-        setValeurChamp('mat-portfolio-selection', modeSelection);
-        appliquerModeSelectionMat(modeSelection);
-
-        // Portfolio
-        // 🆕 Beta 95.7 : Accepter noms wizard (nbArtefacts*) ET noms legacy (nombreARetenir/nombreTotal) (#4)
-        if (config.portfolio) {
-            const valNombre = config.portfolio.nbArtefactsRetenus || config.portfolio.nombreARetenir || 5;
-
-            setValeurChamp('mat-portfolio-nombre', valNombre);
-            setValeurChamp('mat-portfolio-minimum', config.portfolio.minAvantCalculFormatif || config.portfolio.minimumCompletion || 7);
-            // (#900, lot N6 : la case `mat-decoupler-pn` n'existait plus dans la page ; `decouplerPN` n'est plus écrit.)
-        }
-
-        // 🆕 Beta 95.4 : Catégories Sélection/Obligatoires
-        // 🆕 #24 : Support du flag hybride depuis le wizard
-        const categoriesActif = config.categories?.actif || config.portfolio?.hybride || false;
-        if (config.categories || categoriesActif) {
-            setCheckbox('mat-categories-actif', categoriesActif);
-            setValeurChamp('mat-selection-nombre', config.categories?.selection?.nombreARetenir || 4);
-            setValeurChamp('mat-selection-ponderation', config.categories?.selection?.ponderation || 65);
-            setValeurChamp('mat-obligatoires-ponderation', config.categories?.obligatoires?.ponderation || 35);
-            toggleCategoriesMat(); // Afficher/masquer les détails
-        }
-
-        // Lot 4 des standards sans portfolio : sans « Artefact » et hors hybride, les productions qui comptent.
-        afficherProductionsQuiComptentMat();
+        // Calcul hybride unique (29 nov. 2026) : la pratique se LIT comme deux blocs, par le modèle du calcul
+        // (`lireModeleDeuxBlocs`). Rien n'est écrit à l'ouverture : une pratique d'avant le lot montre ce que sa note fait.
+        poserEtatDeuxBlocsMat(window.FicheDeuxBlocs.etatDepuisConfiguration(config));
+        afficherConstructionNoteMat();
     }
     // Note : sommative n'a pas de section ici — aucune configuration spécifique requise
     //        (utilise uniquement les pondérations des productions)
@@ -1734,17 +1710,6 @@ function afficherDescriptionTaxonomiqueMat(type) {
     // Description taxonomique maintenant affichée dans la sidebar
     // Cette fonction est conservée pour éviter les erreurs d'appel
     return;
-}
-
-/**
- * La valeur du menu « Mode de sélection » pour un portfolio enregistré. Neuvième parcours (8 nov. 2026, nuit) — le modèle
- * « N plus récentes » écrit `recents`, que le menu n'offre pas (il dit `derniers`, que le moteur lit comme `recents`, et
- * l'assistant fait la même relecture). Le menu restait vide, et le premier réglage changé écrivait « meilleurs » (le repli
- * de la sauvegarde). Lecture seule : rien n'est écrit tant qu'on ne touche rien. Pure.
- */
-function modeSelectionDuMenu(portfolio) {
-    const mode = (portfolio && portfolio.methodeSelection) || 'meilleurs';
-    return mode === 'recents' ? 'derniers' : mode;
 }
 
 /**
@@ -2172,34 +2137,17 @@ function appliquerFormulaireDansCollection(lues) {
 
     // Sauvegarder selon le type (comparaison canonique)
     if (typeCanon === 'standards') {
-        // #434 — le mode de sélection est la SEULE saisie. #900 (lot N6) : sa projection
-        // `varianteCalcul` n'est plus écrite — le moteur a cessé de la lire avec #435. Une
-        // pratique qui la porte la garde (on n'efface pas), sans lecteur.
-        const modeSelection = getValeurChamp('mat-portfolio-selection') || 'meilleurs';
-
-        // Configuration Portfolio (#435 : plus de branche « par objectifs » —
-        // le portfolio est LA configuration STD, toujours écrite)
+        // Calcul hybride unique (29 nov. 2026) — les deux cartes de « Construction de la note » sont la SEULE saisie :
+        // `FicheDeuxBlocs.ecrireDansConfiguration` en tire `portfolio` et `categories`.
+        // #435 : le portfolio est LA configuration STD, toujours écrite (plus de branche « par objectifs »).
+        // #900 (lot N6) : `varianteCalcul` n'est plus écrite ; une pratique qui la porte la garde (on n'efface pas).
+        // ⚠ Les règles de conformité (`portfolio.reglesConformite`) n'ont aucun champ dans la fiche : elles restent où
+        // elles sont. Avant le 29 nov., cet enregistrement les effaçait sans le dire.
         {
             const portfolioAvant = configurations[index].configuration.portfolio;
-            configurations[index].configuration.portfolio = {
-                methodeSelection: modeSelection,
-                nombreARetenir: parseInt(getValeurChamp('mat-portfolio-nombre')) || 5,
-                minimumCompletion: parseInt(getValeurChamp('mat-portfolio-minimum')) || 7
-            };
+            window.FicheDeuxBlocs.ecrireDansConfiguration(configurations[index].configuration, lireEtatDeuxBlocsMat(),
+                parseInt(getValeurChamp('mat-portfolio-minimum')) || 7);
             _garderLesChampsSansLecteur(configurations[index].configuration.portfolio, portfolioAvant);
-
-            // 🆕 Beta 95.4 : Configuration Catégories Sélection/Obligatoires
-            const categoriesActif = getCheckbox('mat-categories-actif');
-            configurations[index].configuration.categories = {
-                actif: categoriesActif,
-                selection: {
-                    nombreARetenir: parseInt(getValeurChamp('mat-selection-nombre')) || 4,
-                    ponderation: parseInt(getValeurChamp('mat-selection-ponderation')) || 65
-                },
-                obligatoires: {
-                    ponderation: parseInt(getValeurChamp('mat-obligatoires-ponderation')) || 35
-                }
-            };
         }
 
         // (#435 : la branche de sauvegarde « Par objectifs » est retirée avec le
@@ -3146,21 +3094,6 @@ function onJetonsActifChangeMat() {
 }
 
 /**
- * 🆕 #24 : Gère le changement du mode de sélection portfolio
- * Active automatiquement les catégories si "hybride" est sélectionné
- */
-// #434 (9 août 2026) — descriptions du mode de sélection. Elles viennent du
-// champ legacy retiré en Phase D ; seules celles dont l'option existe encore
-// sont conservées (« grille de profils » et « autre » n'ont jamais été des
-// modes de sélection, elles décrivaient des intentions sans effet de calcul).
-const DESCRIPTIONS_MODE_SELECTION = {
-    'meilleurs':     'Les N meilleures évaluations sont retenues pour calculer la note finale. Valorise le progrès.',
-    'derniers':      'Les N évaluations les plus récentes sont retenues. Valorise l\'état actuel de maîtrise.',
-    'tous':          'Toutes les évaluations du portfolio comptent, sans sélection.',
-    'hybride':       'Les N meilleures de la Sélection, plus les productions Obligatoires, avec une pondération par bloc.'
-};
-
-/**
  * #900 (lot N6) : `decouplerPN` n'est plus écrit ; une pratique qui le porte le garde. Lot 5 des standards sans
  * portfolio : de même pour `utiliser` et `nombreTotal`.
  */
@@ -3172,355 +3105,249 @@ function _garderLesChampsSansLecteur(portfolio, avant) {
 }
 
 /**
- * Lot 5 des standards sans portfolio (29 oct. 2026) — les libellés de la fiche, selon la variante (`motsPoolStd`, registre) :
- * ils n'existent qu'ici, `index.html` les laisse vides.
+ * Lot 5 des standards sans portfolio (29 oct. 2026) — le libellé du minimum suit la variante (`motsPoolStd`, registre) :
+ * il n'existe qu'ici, `index.html` le laisse vide. 29 nov. 2026 : les libellés du menu « Mode de sélection » et du nombre
+ * à retenir sont partis avec eux (les deux cartes de « Construction de la note » portent leurs mots).
  */
 function poserLesMotsDeLaFicheStd() {
-    const mots = window.motsPoolStd();
-    const poser = (selecteur, texte) => { const el = document.querySelector(selecteur); if (el) el.textContent = texte; };
-    poser('#mat-portfolio-selection option[value="meilleurs"]', mots.modeMeilleurs);
-    poser('#mat-portfolio-selection option[value="derniers"]', mots.modeDerniers);
-    poser('#mat-portfolio-selection option[value="tous"]', mots.modeTous);
-    poser('label[for="mat-portfolio-nombre"]', mots.retenusFiche);
-    poser('label[for="mat-portfolio-minimum"]', mots.minimum);
+    const label = document.querySelector('label[for="mat-portfolio-minimum"]');
+    if (label) label.textContent = window.motsPoolStd().minimum;
 }
 
-/**
- * Handler : changement du mode de sélection du portfolio.
- *
- * ⚠ #434 — c'est désormais l'UNIQUE commande de la construction de la note.
- * Elle a absorbé la bascule Portfolio ↔ Par-Objectifs, que portait le champ
- * legacy `mat-variante-calcul` retiré en Phase D. Ce champ était le SEUL
- * chemin qui révélait `mat-config-par-objectifs` : sans cette reprise, le mode
- * « Par objectifs » serait devenu inatteignable.
- */
-function onPortfolioSelectionChangeMat() {
-    const select = document.getElementById('mat-portfolio-selection');
-    const checkbox = document.getElementById('mat-categories-actif');
-    const mode = select ? select.value : '';
+/* ===============================
+   CONSTRUCTION DE LA NOTE : LES DEUX BLOCS (calcul hybride unique, 29 nov. 2026)
+   ===============================
+   Le menu « Mode de sélection », la liste « Productions qui comptent dans la note » et la case « Activer les
+   catégories Sélection / Obligatoires » sont retirés avec leur code (onPortfolioSelectionChangeMat,
+   appliquerModeSelectionMat, toggleCategoriesMat, validerPonderationsCategoriesMat, chargerProductionsPourCategories,
+   genererCheckboxesCategorie, toggleProductionCategorie, afficherProductionsQuiComptentMat,
+   basculerProductionQuiCompte, recalculerPonderationsUnitaires, modeSelectionDuMenu). Ce qu'ils réglaient se règle
+   dans les deux cartes et dans la liste « Où va chaque production ».
+   Ce que l'écran lit et écrit vient de js/pratiques/fiche-deux-blocs.js (pur, jugé par ses bancs) ; ici, le DOM. */
 
-    if (mode === 'hybride' && checkbox && !checkbox.checked) {
-        checkbox.checked = true;
-        toggleCategoriesMat();
-    }
-
-    appliquerModeSelectionMat(mode);
-    sauvegarderConfigPratiqueMat();
+/** La configuration ENREGISTRÉE de la pratique en édition, lue où le calcul la lit (`configuration`, sinon `config`, #712). */
+function _configurationEnregistreeMat() {
+    const pratique = _pratiqueEnregistreeMat();
+    return pratique ? (pratique.configuration || pratique.config || {}) : null;
 }
 
-/**
- * Reflète le mode de sélection dans l'interface (description sous le sélecteur).
- *
- * Séparée du handler parce que le CHARGEMENT d'une pratique doit produire le
- * même écran qu'un changement manuel — sans repasser par une sauvegarde.
- *
- * (#435 : la bascule Portfolio ↔ Par-Objectifs qu'elle portait est retirée
- * avec le panneau et son moteur — extension de #396.)
- */
-function appliquerModeSelectionMat(mode) {
-    const descriptionDiv = document.getElementById('mat-portfolio-selection-description');
-    if (!descriptionDiv) return;
-    if (DESCRIPTIONS_MODE_SELECTION[mode]) {
-        descriptionDiv.textContent = DESCRIPTIONS_MODE_SELECTION[mode];
-        descriptionDiv.classList.remove('u-hide');
-        descriptionDiv.style.display = '';
-    } else {
-        descriptionDiv.classList.add('u-hide');
-        descriptionDiv.style.display = 'none';
-    }
-}
-
-/**
- * 🆕 Beta 95.4 : Toggle la visibilité des catégories Sélection/Obligatoires
- */
-function toggleCategoriesMat() {
-    const checkbox = document.getElementById('mat-categories-actif');
-    const details = document.getElementById('mat-categories-details');
-
-    if (details) {
-        toggleDisplay(details, checkbox && checkbox.checked);
-    }
-
-    // Valider que les pondérations = 100%
-    if (checkbox && checkbox.checked) {
-        validerPonderationsCategoriesMat();
-        // Charger la liste des productions avec checkboxes
-        chargerProductionsPourCategories();
-        // Calculer les pondérations unitaires
-        recalculerPonderationsUnitaires();
-    }
-
-    // Sauvegarder automatiquement — puis la liste du lot 4, qui lit l'hybride dans la pratique enregistrée
-    sauvegarderConfigPratiqueMat().then(afficherProductionsQuiComptentMat);
-}
-
-/**
- * 🆕 Beta 95.4 : Valide que les pondérations Sélection + Obligatoires = 100%
- */
-function validerPonderationsCategoriesMat() {
-    const pondSelection = parseInt(document.getElementById('mat-selection-ponderation')?.value) || 0;
-    const pondOblig = parseInt(document.getElementById('mat-obligatoires-ponderation')?.value) || 0;
-    const total = pondSelection + pondOblig;
-    const validation = document.getElementById('mat-categories-validation');
-
-    if (validation) {
-        if (total === 100) {
-            validation.innerHTML = `<span style="color: var(--etat-valide-texte);"><span class="icone-inline icone-inline--check" aria-hidden="true"></span>Total : ${formaterPourcentage(total)}</span>`;   // security-ok: formaterPourcentage ne rend que chiffres, virgule, U+00A0 et « % » (ou '')
-        } else if (total < 100) {
-            validation.innerHTML = `<span style="color: var(--orange-principal);"><span class="icone-inline icone-inline--warning" aria-hidden="true"></span>Total : ${formaterPourcentage(total)} (il manque ${formaterPourcentage(100 - total)})</span>`;   // security-ok: formaterPourcentage ne rend que chiffres, virgule, U+00A0 et « % » (ou '')
-        } else {
-            validation.innerHTML = `<span style="color: var(--rouge-principal);"><span class="icone-inline icone-inline--warning" aria-hidden="true"></span>Total : ${formaterPourcentage(total)} (dépasse de ${formaterPourcentage(total - 100)})</span>`;   // security-ok: formaterPourcentage ne rend que chiffres, virgule, U+00A0 et « % » (ou '')
-        }
-    }
-}
-
-/**
- * 🆕 Beta 95.4 : Charge et affiche les listes de checkboxes pour les deux catégories
- */
-async function chargerProductionsPourCategories() {
-    const listeSelection = document.getElementById('mat-selection-liste');
-    const listeObligatoires = document.getElementById('mat-obligatoires-liste');
-
-    if (!listeSelection || !listeObligatoires) return;
-
-    // Charger les productions avec la bonne clé namespacée
-    const cleProductions = cle('productions');
-    const productions = await db.get(cleProductions) || [];
-
-    // Filtrer : exclure portfolio conteneur et formatifs
-    const productionsFiltrables = productions.filter(p =>
-        p.type !== 'portfolio' &&
-        !p.type?.endsWith('-formatif')
-    );
-
-    // Générer HTML pour chaque liste
-    // #339 (15 oct. 2026, verdict de Cowork) : la terminale n'est plus proposée parmi les obligatoires — sa copie
-    // n'entre jamais dans le pool et elle garde sa propre pondération (`_selectionnerArtefactsHybride`).
-    const terminalId = _idTerminaleDesCategories(productionsFiltrables);
-    listeSelection.innerHTML = genererCheckboxesCategorie(productionsFiltrables, 'selection', terminalId);
-    listeObligatoires.innerHTML = genererCheckboxesCategorie(productionsFiltrables.filter(p => p.id !== terminalId), 'obligatoire', terminalId);
-
-    // Recalculer les pondérations unitaires
-    recalculerPonderationsUnitaires();
-}
-
-/**
- * #339 (15 oct. 2026) — l'id de la terminale, par la même source que la note (`identifierProductionTerminale`,
- * pratique-registre.js). Sa marque « obligatoire » déjà posée reste en base, inerte pour l'écran comme pour le calcul.
- */
-function _idTerminaleDesCategories(productions) {
-    const terminale = (typeof window.identifierProductionTerminale === 'function')
-        ? window.identifierProductionTerminale(productions) : null;
-    return terminale ? terminale.id : null;
-}
-
-/**
- * 🆕 Beta 95.4 : Génère le HTML des checkboxes pour une catégorie
- */
-function genererCheckboxesCategorie(productions, categorie, terminalId = null) {
-    if (productions.length === 0) {
-        return '<p style="padding: 15px; color: var(--gris-moyen); text-align: center;">Aucune production</p>';
-    }
-
-    return productions.map(prod => {
-        // #339 : la marque « obligatoire » d'une terminale est inerte — elle ne la grise pas dans la Sélection.
-        const marque = (prod.id === terminalId && prod.categorie === 'obligatoire') ? null : prod.categorie;
-        const checked = marque === categorie ? 'checked' : '';
-        const estDansAutre = marque && marque !== categorie;
-        const opacite = estDansAutre ? '0.4' : '1';
-        const colorCategorie = categorie === 'selection' ? 'var(--accent-primaire)' : 'var(--orange-principal, #e67e22)';
-
-        return `
-            <label style="display: flex; align-items: center; gap: 10px; padding: 8px 12px;
-                         border-bottom: 1px solid var(--gris-tres-clair); cursor: ${estDansAutre ? 'not-allowed' : 'pointer'};
-                         opacity: ${opacite}; transition: background 0.15s;"
-                   class="hover-fond-subtil">
-                <input type="checkbox" ${checked}
-                       data-on-change="toggleProductionCategorieHandler" data-prod-id="${prod.id}" data-categorie="${categorie}"
-                       style="width: 16px; height: 16px; accent-color: ${colorCategorie};"
-                       ${estDansAutre ? 'disabled' : ''}>
-                <span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem;">
-                    ${echapperHtml(prod.titre || 'Sans titre')}
-                </span>
-                ${estDansAutre ? `<small style="color: var(--gris-moyen); white-space: nowrap;">(${marque === 'selection' ? 'Sélection' : 'Obligatoire'})</small>` : ''}
-            </label>
-        `;
-    }).join('');
-}
-
-/**
- * 🆕 Beta 95.4 : Toggle une production dans une catégorie (exclusif)
- */
-async function toggleProductionCategorie(prodId, categorie, checked) {
-    let trouvee = false;
-    await modifierEtAnnoncer(cle('productions'), (lues) => {
-        const productions = lues || [];
-        const prod = productions.find(p => p.id === prodId);
-        if (!prod) return undefined;
-
-        prod.categorie = checked ? categorie : null;
-        trouvee = true;
-        return productions;
-    }, [], { geste: 'Modifier la pratique' });
-
-    if (trouvee) {
-        // Rafraîchir les deux listes (pour gérer l'exclusivité)
-        chargerProductionsPourCategories();
-    }
-}
-
-/**
- * Lot 4 des standards sans portfolio (29 oct. 2026) — ce que lit la liste « Productions qui comptent dans la note » :
- * la pratique en édition, telle qu'enregistrée, et les productions du pool SANS exclusions (`obtenirArtefactsIdsPoolStd`
- * avec `{}` : hors conteneur, terminale et diagnostiques), celles du COURS ACTIF — ce que le profil, à côté, calcule,
- * même quand la pratique sert aussi à un autre groupe-cours. `null` quand la liste ne paraît pas : un « Artefact » au
- * corpus (le pool est fait d'artefacts, la pratique ne change pas), ou l'hybride (ses deux listes désignent).
- * La configuration se lit où le calcul la lit (`configuration`, sinon `config`, #712).
- */
-async function _etatProductionsQuiComptent() {
-    if (typeof window.obtenirArtefactsIdsPoolStd !== 'function' || typeof window.poolStdFaitDArtefacts !== 'function'
-        || typeof window.lireProductionsStdDuCoursActif !== 'function') return null;   // le registre (pratique-registre.js) absent
-    const pratique = (db.getSync(cle('pratiquesConfigurables'), null) || []).find(p => p.id === pratiqueEnEditionMateriel);
-    const config = pratique && (pratique.configuration || pratique.config);
-    if (!config || (config.categories && config.categories.actif)) return null;
-    // Retouche du lot 4 (verdict de Cowork, 29 oct.) : la source du calcul (`calculerDetailsNoteFinale`), filtrée sur le
-    // cours actif — `cle('productions')` rend tout le trimestre, et une double préparation mêlait les deux cours.
-    const { productions, terminalId } = window.lireProductionsStdDuCoursActif();
-    if (window.poolStdFaitDArtefacts(productions, terminalId)) return null;
-    const ids = window.obtenirArtefactsIdsPoolStd(productions, terminalId, {});
+/** L'état des deux cartes, lu des champs (la forme de `FicheDeuxBlocs.etatDepuisConfiguration`). */
+function lireEtatDeuxBlocsMat() {
+    const coche = (nom) => { const el = document.querySelector(`input[name="${nom}"]:checked`); return el ? el.value : null; };
     return {
-        candidates: ids.map(id => productions.find(p => p.id === id)),
-        exclues: new Set(Array.isArray(config.productionsExclues) ? config.productionsExclues : [])
+        selection: {
+            actif: getCheckbox('mat-bloc-selection-actif'),
+            regle: coche('mat-selection-regle'),
+            nombre: parseInt(getValeurChamp('mat-selection-nombre')) || window.NOMBRE_A_RETENIR_PAR_DEFAUT,
+            poids: parseInt(getValeurChamp('mat-selection-ponderation')) || 65
+        },
+        obligatoires: {
+            actif: getCheckbox('mat-bloc-obligatoires-actif'),
+            repartition: coche('mat-obligatoires-repartition') || 'egales',
+            nonRemise: coche('mat-obligatoires-non-remise') || 'zero',
+            poids: parseInt(getValeurChamp('mat-obligatoires-ponderation')) || 35
+        }
     };
 }
 
-/**
- * Lot 4 : la liste, toutes cochées par défaut ; décochée = exclue de la note et de ses lecteurs (le pool, registre).
- * La dernière case cochée est désactivée : un pool vide n'a pas de note, et la phrase « Aucune production retenue pour la
- * note n'est encore évaluée. » le dirait à tort.
- */
-async function afficherProductionsQuiComptentMat() {
-    const bloc = document.getElementById('mat-productions-comptees');
-    const liste = document.getElementById('mat-productions-comptees-liste');
-    if (!bloc || !liste) return;
-    const etat = await _etatProductionsQuiComptent();
-    toggleDisplay(bloc, !!etat);
-    if (!etat) return;
-    if (etat.candidates.length === 0) {
-        liste.innerHTML = '<p style="padding: 15px; color: var(--gris-moyen); text-align: center;">Aucune production</p>';
-        return;
-    }
-    const nbComptees = etat.candidates.filter(p => !etat.exclues.has(p.id)).length;
-    liste.innerHTML = etat.candidates.map(prod => {
-        const compte = !etat.exclues.has(prod.id);
-        const derniere = compte && nbComptees === 1;
-        return `
-            <label style="display: flex; align-items: center; gap: 10px; padding: 8px 12px;
-                         border-bottom: 1px solid var(--gris-tres-clair); cursor: ${derniere ? 'not-allowed' : 'pointer'};"
-                   class="hover-fond-subtil">
-                <input type="checkbox" ${compte ? 'checked' : ''} ${derniere ? 'disabled' : ''}
-                       data-on-change="basculerProductionQuiCompteHandler" data-prod-id="${echapperHtml(prod.id)}"
-                       style="width: 16px; height: 16px; accent-color: var(--accent-primaire);">
-                <span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem;">
-                    ${echapperHtml(prod.titre || 'Sans titre')}
-                </span>
-            </label>
-        `;
-    }).join('');
+/** Pose l'état des deux cartes dans les champs. N'enregistre rien. */
+function poserEtatDeuxBlocsMat(etat) {
+    const cocher = (nom, valeur) => {
+        document.querySelectorAll(`input[name="${nom}"]`).forEach(r => { r.checked = (r.value === valeur); });
+    };
+    setCheckbox('mat-bloc-selection-actif', etat.selection.actif);
+    cocher('mat-selection-regle', etat.selection.regle);
+    setValeurChamp('mat-selection-nombre', etat.selection.nombre);
+    setValeurChamp('mat-selection-ponderation', etat.selection.poids);
+    setCheckbox('mat-bloc-obligatoires-actif', etat.obligatoires.actif);
+    cocher('mat-obligatoires-repartition', etat.obligatoires.repartition);
+    cocher('mat-obligatoires-non-remise', etat.obligatoires.nonRemise);
+    setValeurChamp('mat-obligatoires-ponderation', etat.obligatoires.poids);
+}
+
+/** Active ou désactive les champs des deux cartes selon les blocs utilisés. Le seul bloc utilisé ne se décoche pas. */
+function _activerChampsDeuxBlocsMat(etat, raisonPartsEgales) {
+    const deuxBlocs = etat.selection.actif && etat.obligatoires.actif;
+    const desactiver = (selecteur, inactif) => document.querySelectorAll(selecteur).forEach(el => { el.disabled = inactif; });
+    const carte = (id, actif) => { const el = document.getElementById(id); if (el) el.classList.toggle('deux-blocs-carte--inactive', !actif); };
+    carte('mat-carte-bloc-selection', etat.selection.actif);
+    carte('mat-carte-bloc-obligatoires', etat.obligatoires.actif);
+    desactiver('#mat-bloc-selection-actif', etat.selection.actif && !etat.obligatoires.actif);
+    desactiver('#mat-bloc-obligatoires-actif', etat.obligatoires.actif && !etat.selection.actif);
+    desactiver('input[name="mat-selection-regle"], #mat-selection-nombre', !etat.selection.actif);
+    desactiver('input[name="mat-obligatoires-repartition"], input[name="mat-obligatoires-non-remise"]', !etat.obligatoires.actif);
+    // Le poids d'un bloc ne sert que si les deux blocs sont utilisés.
+    desactiver('#mat-selection-ponderation, #mat-obligatoires-ponderation', !deuxBlocs);
+    // Décision 2 du 29 nov. 2026 : « selon la pondération » n'est offert que si chaque production du bloc en porte une.
+    if (raisonPartsEgales) desactiver('input[name="mat-obligatoires-repartition"][value="ponderation"]', true);
+}
+
+/** Une ligne de « Où va chaque production » : le titre, et ses trois positions. */
+function _ligneRangementMatHTML(ligne, index) {
+    const positions = [['selection', 'Sélection'], ['obligatoires', 'Obligatoires'], ['hors', 'Hors de la note']];
+    const boutons = positions.map(([position, libelle]) => `
+            <label class="deux-blocs-choix">
+                <input type="radio" name="mat-rangement-${index}" value="${position}" ${ligne.position === position ? 'checked' : ''}
+                       ${ligne.offertes[position] || ligne.position === position ? '' : 'disabled'}
+                       data-on-change="onRangementChangeMat" data-prod-id="${echapperHtml(ligne.production.id)}">
+                <span>${libelle}</span>
+            </label>`).join('');
+    return `
+        <fieldset class="deux-blocs-rangement-ligne">
+            <legend>${echapperHtml(ligne.production.titre || 'Sans titre')}</legend>
+            <div class="deux-blocs-rangement-positions">${boutons}</div>
+        </fieldset>`;
 }
 
 /**
- * Lot 4 : le geste de l'enseignant·e, seul écrivain de `productionsExclues` (aucune donnée réécrite ailleurs). On ne
- * retire que l'id coché ou décoché : un id resté d'une production supprimée demeure, inerte (le pool l'ignore).
- * Décocher la dernière production qui compte est refusé (la case est déjà désactivée ; ceci garde la règle).
+ * Pose tout ce que le bloc « Construction de la note » montre : l'état des champs, les lignes d'état, le total, la
+ * liste « Où va chaque production » et « Ta note, en clair ». Les réglages viennent des champs ; le rangement, de la
+ * pratique enregistrée et des productions du cours actif (ce que le profil, à côté, calcule). N'enregistre rien.
  */
-async function basculerProductionQuiCompte(prodId, compte) {
-    const etat = await _etatProductionsQuiComptent();
-    if (!etat) return;
-    if (!compte && !etat.candidates.some(p => p.id !== prodId && !etat.exclues.has(p.id))) {
-        await afficherProductionsQuiComptentMat();
-        return;
+function afficherConstructionNoteMat() {
+    const F = window.FicheDeuxBlocs;
+    const config = _configurationEnregistreeMat();
+    if (!F || !config || !document.getElementById('mat-construction-note')) return;
+    const etat = lireEtatDeuxBlocsMat();
+    const { productions, terminalId } = window.lireProductionsStdDuCoursActif();
+    const rangement = F.rangerLesProductions(config, productions, terminalId);
+    const raison = etat.obligatoires.actif ? F.raisonPartsEgales(rangement) : null;
+    const poser = (id, texte) => { const el = document.getElementById(id); if (el) el.textContent = texte || ''; };
+
+    _activerChampsDeuxBlocsMat(etat, raison);
+    const etats = F.lignesDEtat(etat, rangement);
+    poser('mat-selection-etat', etats.selection);
+    poser('mat-obligatoires-etat', etats.obligatoires);
+    poser('mat-obligatoires-repartition-raison', raison);
+    poser('mat-obligatoires-non-remise-phrase', F.phraseNonRemise(etat.obligatoires.nonRemise));
+
+    const total = F.texteDuTotal(etat);
+    const elTotal = document.getElementById('mat-blocs-total');
+    if (elTotal) {
+        elTotal.textContent = total.texte;
+        elTotal.className = 'deux-blocs-total' + (total.etat === 'aucun' ? '' : ' deux-blocs-total--' + total.etat);
     }
+
+    poser('mat-rangement-note', (rangement.avecArtefacts && !rangement.deuxBlocs)
+        ? 'Avec des artefacts, chaque artefact compte dans le bloc utilisé. Pour sortir un artefact de la note, utilise les deux blocs.'
+        : '');
+    const liste = document.getElementById('mat-rangement-liste');
+    if (liste) {
+        liste.innerHTML = rangement.lignes.length
+            ? rangement.lignes.map(_ligneRangementMatHTML).join('')
+            : '<p class="deux-blocs-rangement-vide">Aucune production dans ce cours pour le moment.</p>';
+    }
+    const enClair = document.getElementById('mat-note-en-clair');
+    if (enClair) {
+        enClair.innerHTML = F.phrasesEnClair(etat, rangement, terminalId !== null).map(p => `<p>${echapperHtml(p)}</p>`).join('');
+    }
+}
+
+/** Un réglage d'une carte a changé (règle, nombre, poids, répartition, non-remise) : enregistrer, puis redire. */
+async function onReglageDeuxBlocsChangeMat() {
+    await sauvegarderConfigPratiqueMat();
+    afficherConstructionNoteMat();
+}
+
+/** Écrit un bloc sur des productions qui n'en portent pas. Rien n'est écrasé : la catégorie se relit dans la file. */
+async function _ecrireBlocSurProductionsMat(aEcrire) {
+    const parId = new Map(aEcrire.map(p => [p.id, p.categorie]));
+    await modifierEtAnnoncer(cle('productions'), (lues) => {
+        const productions = lues || [];
+        let change = false;
+        productions.forEach(prod => {
+            if (!prod || !parId.has(prod.id) || prod.categorie === 'selection' || prod.categorie === 'obligatoire') return;
+            prod.categorie = parId.get(prod.id);
+            change = true;
+        });
+        return change ? productions : undefined;
+    }, [], { geste: 'Modifier la pratique' });
+}
+
+/** Écrit les productions écartées de la pratique en édition (`configuration.productionsExclues`) ; vide : le champ part. */
+async function _ecrireProductionsExcluesMat(ids) {
     await modifierEtAnnoncer(cle('pratiquesConfigurables'), (lues) => {
         const configurations = lues || [];
         const pratique = configurations.find(p => p.id === pratiqueEnEditionMateriel);
         if (!pratique) return undefined;
-        // Une pratique rangée sous `.config` seul (forme d'import, #712) : la case écrit dans `.config`, mais le premier
-        // enregistrement du formulaire crée `.configuration`, que le calcul lit d'abord (#465) — la liste cesse alors
-        // d'agir. Jamais observé sur une pratique créée dans l'app (verdict de Cowork, 29 oct. 2026).
+        // Une pratique rangée sous `.config` seul (forme d'import, #712) : même règle que la liste du lot 4.
         const config = pratique.configuration || pratique.config || (pratique.configuration = {});
-        const exclues = new Set(Array.isArray(config.productionsExclues) ? config.productionsExclues : []);
-        if (compte) exclues.delete(prodId); else exclues.add(prodId);
-        if (exclues.size > 0) config.productionsExclues = [...exclues];
+        if (ids.length > 0) config.productionsExclues = ids.slice();
         else delete config.productionsExclues;
         return configurations;
     }, [], { geste: 'Modifier la pratique' });
-    await afficherProductionsQuiComptentMat();
 }
 
 /**
- * 🆕 Beta 95.4 : Recalcule et affiche les pondérations unitaires
+ * « Utiliser ce bloc », coché ou décoché (décision 4 du 29 nov. 2026). Activer le second bloc change l'endroit où le
+ * rangement se lit : le geste écrit le bloc d'origine sur les productions qui y étaient, sans rien écraser, et
+ * l'annonce en les nommant. Ne garder qu'un bloc fait le chemin inverse : les productions des autres positions sont
+ * écartées de la pratique (sans artefact), et l'annonce les nomme. Aucune catégorie n'est retirée.
  */
-async function recalculerPonderationsUnitaires() {
-    // Charger les productions avec la bonne clé namespacée
-    const cleProductions = cle('productions');
-    const productions = await db.get(cleProductions) || [];
-
-    // Compter productions par catégorie (hors portfolio et formatifs)
-    const productionsFiltrables = productions.filter(p =>
-        p.type !== 'portfolio' &&
-        !p.type?.endsWith('-formatif')
-    );
-    const nbSelection = productionsFiltrables.filter(p => p.categorie === 'selection').length;
-    // #339 : la terminale ne compte pas parmi les obligatoires, même cochée par une configuration d'avant (le calcul l'écarte).
-    const terminalId = _idTerminaleDesCategories(productionsFiltrables);
-    const nbObligatoires = productionsFiltrables.filter(p => p.categorie === 'obligatoire' && p.id !== terminalId).length;
-
-    // Lire pondérations globales
-    const pondSelection = parseInt(document.getElementById('mat-selection-ponderation')?.value) || 0;
-    const pondObligatoires = parseInt(document.getElementById('mat-obligatoires-ponderation')?.value) || 0;
-    const nombreARetenir = parseInt(document.getElementById('mat-selection-nombre')?.value) || 1;
-
-    // Calculer pondérations unitaires
-    const unitaireSelection = nombreARetenir > 0 ? pondSelection / nombreARetenir : 0;
-    const unitaireObligatoires = nbObligatoires > 0 ? pondObligatoires / nbObligatoires : 0;
-
-    // Afficher
-    const divSelection = document.getElementById('mat-selection-unitaire');
-    const divObligatoires = document.getElementById('mat-obligatoires-unitaire');
-
-    if (divSelection) {
-        const infoNb = nbSelection > 0 ? ` (${nbSelection} dans le pool)` : '';
-        divSelection.innerHTML = `Pondération unitaire : <strong>${formaterPourcentage(unitaireSelection, 2)}</strong> par production retenue${infoNb}`;   // security-ok: formaterPourcentage ne rend que chiffres, virgule, U+00A0 et « % » (ou '')
+async function onBlocActifChangeMat(el) {
+    const F = window.FicheDeuxBlocs;
+    const configAvant = _configurationEnregistreeMat();
+    if (!F || !configAvant) return;
+    const apres = lireEtatDeuxBlocsMat();
+    if (!apres.selection.actif && !apres.obligatoires.actif) {   // garde : la case du seul bloc utilisé est désactivée
+        el.checked = true;
+        return;
     }
-    if (divObligatoires) {
-        const infoNb = nbObligatoires > 0 ? ` (${nbObligatoires} cochée${nbObligatoires > 1 ? 's' : ''})` : ' (aucune cochée)';
-        divObligatoires.innerHTML = `Pondération unitaire : <strong>${formaterPourcentage(unitaireObligatoires, 2)}</strong> par production${infoNb}`;   // security-ok: formaterPourcentage ne rend que chiffres, virgule, U+00A0 et « % » (ou '')
+    const avant = F.etatDepuisConfiguration(configAvant);
+    const etaientDeux = avant.selection.actif && avant.obligatoires.actif;
+    const serontDeux = apres.selection.actif && apres.obligatoires.actif;
+    const { productions, terminalId } = window.lireProductionsStdDuCoursActif();
+    const rangementAvant = F.rangerLesProductions(configAvant, productions, terminalId);
+    let annonce = null;
+    if (!etaientDeux && serontDeux) {
+        const plan = F.planActiverSecondBloc(rangementAvant);
+        if (plan.aEcrire.length > 0) await _ecrireBlocSurProductionsMat(plan.aEcrire);
+        await sauvegarderConfigPratiqueMat();
+        annonce = F.annonceSecondBloc(plan, rangementAvant.blocSeul);
+    } else if (etaientDeux && !serontDeux) {
+        const blocGarde = apres.selection.actif ? 'selection' : 'obligatoires';
+        const plan = F.planRevenirAUnBloc(rangementAvant, blocGarde);
+        await sauvegarderConfigPratiqueMat();
+        if (plan.exclues) await _ecrireProductionsExcluesMat(plan.exclues);
+        annonce = F.annonceUnSeulBloc(plan, blocGarde);
+    } else {
+        await sauvegarderConfigPratiqueMat();
     }
+    if (annonce) notifications.info(annonce.titre, annonce.detail);
+    afficherConstructionNoteMat();
+}
 
-    // 🆕 Beta 95.7 : Mise à jour du résumé construction de la note
-    const resumeContenu = document.getElementById('mat-categories-resume-contenu');
-    if (resumeContenu) {
-        const totalProductions = nombreARetenir + nbObligatoires;
-        const totalPond = pondSelection + pondObligatoires;
-
-        let html = `<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">`;
-        html += `<span style="color: var(--accent-primaire);"><strong>${nombreARetenir}</strong> meilleure${nombreARetenir > 1 ? 's' : ''}</span>`;
-        html += `<span style="color: var(--gris-moyen);">+</span>`;
-        html += `<span style="color: var(--orange-principal);"><strong>${nbObligatoires}</strong> obligatoire${nbObligatoires > 1 ? 's' : ''}</span>`;
-        html += `<span style="color: var(--gris-moyen);">=</span>`;
-        html += `<span style="font-weight: 700; font-size: 1.1rem;"><strong>${totalProductions}</strong> production${totalProductions > 1 ? 's' : ''}</span>`;
-        html += `</div>`;
-
-        html += `<div style="margin-top: 8px; font-size: 0.85rem; color: var(--gris-fonce);">`;
-        html += `(${formaterPourcentage(pondSelection)} + ${formaterPourcentage(pondObligatoires)} = ${formaterPourcentage(totalPond)})`;
-        if (totalPond !== 100) {
-            html += ` <span style="color: var(--orange-principal);">⚠️ ≠ 100\u00a0%</span>`;
+/**
+ * Une production change de position dans « Où va chaque production ». Les deux blocs utilisés : la position est la
+ * catégorie de la production (« Hors de la note » : aucune). Un seul bloc : la position est dans la pratique
+ * (`productionsExclues`), et la dernière production qui compte ne sort pas du bloc.
+ */
+async function onRangementChangeMat(el) {
+    const F = window.FicheDeuxBlocs;
+    const config = _configurationEnregistreeMat();
+    if (!F || !config) return;
+    const prodId = el.dataset.prodId;
+    const position = el.value;
+    const { productions, terminalId } = window.lireProductionsStdDuCoursActif();
+    const rangement = F.rangerLesProductions(config, productions, terminalId);
+    const ligne = rangement.lignes.find(l => l.production.id === prodId);
+    if (ligne && ligne.offertes[position] && ligne.position !== position) {
+        if (rangement.deuxBlocs) {
+            const categorie = position === 'hors' ? null : F.CATEGORIE_DU_BLOC[position];
+            await modifierEtAnnoncer(cle('productions'), (lues) => {
+                const liste = lues || [];
+                const prod = liste.find(p => p && p.id === prodId);
+                if (!prod) return undefined;
+                prod.categorie = categorie;
+                return liste;
+            }, [], { geste: 'Modifier la pratique' });
+        } else {
+            const exclues = new Set(Array.isArray(config.productionsExclues) ? config.productionsExclues : []);
+            if (position === 'hors') exclues.add(prodId); else exclues.delete(prodId);
+            await _ecrireProductionsExcluesMat([...exclues]);
         }
-        html += `</div>`;
-
-        resumeContenu.innerHTML = html;
     }
+    afficherConstructionNoteMat();
 }
 
 /* ===============================
@@ -3558,16 +3385,6 @@ function modifierTravailForfaitMatHandler(el) {
     var index = parseInt(el.dataset.matIndex);
     var typeId = parseInt(el.dataset.typeId);
     modifierTravailForfaitMat(index, typeId, el.value);
-}
-
-/** Lot 4 : handler pour basculerProductionQuiCompte(prodId, compte) */
-function basculerProductionQuiCompteHandler(el) {
-    return basculerProductionQuiCompte(el.dataset.prodId, el.checked);
-}
-
-/** Handler pour toggleProductionCategorie(prodId, categorie, checked) */
-function toggleProductionCategorieHandler(el) {
-    toggleProductionCategorie(el.dataset.prodId, el.dataset.categorie, el.checked);
 }
 
 /** Ouvrir le file picker import pratiques */
@@ -3657,13 +3474,11 @@ window.mettreAJourDisciplinePratiqueMat = mettreAJourDisciplinePratiqueMat;
 window.sauvegarderConfigPratiqueMat = sauvegarderConfigPratiqueMat;
 window.toggleSystemeJetonsMat = toggleSystemeJetonsMat;
 window.onJetonsActifChangeMat = onJetonsActifChangeMat;
-window.toggleCategoriesMat = toggleCategoriesMat;  // 🆕 Beta 95.4
-window.onPortfolioSelectionChangeMat = onPortfolioSelectionChangeMat;  // 🆕 #24
-window.chargerProductionsPourCategories = chargerProductionsPourCategories;  // 🆕 Beta 95.4
-window.toggleProductionCategorie = toggleProductionCategorie;  // 🆕 Beta 95.4
-window.afficherProductionsQuiComptentMat = afficherProductionsQuiComptentMat;   // lot 4 des standards sans portfolio
-window.recalculerPonderationsUnitaires = recalculerPonderationsUnitaires;  // 🆕 Beta 95.4
-window.validerPonderationsCategoriesMat = validerPonderationsCategoriesMat;  // 🆕 Beta 95.4
+// Calcul hybride unique (29 nov. 2026) : les gestes du bloc « Construction de la note » (les deux cartes, la liste unique)
+window.onReglageDeuxBlocsChangeMat = onReglageDeuxBlocsChangeMat;
+window.onBlocActifChangeMat = onBlocActifChangeMat;
+window.onRangementChangeMat = onRangementChangeMat;
+window.afficherConstructionNoteMat = afficherConstructionNoteMat;
 
 // Échelles
 window.chargerDropdownEchellesMat = chargerDropdownEchellesMat;
@@ -3679,7 +3494,6 @@ window.supprimerTypeTravailMat = supprimerTypeTravailMat;
 
 // PAN-Spécifications : Forfaits
 window.afficherForfaitsMat = afficherForfaitsMat;
-window.modeSelectionDuMenu = modeSelectionDuMenu;   // neuvième parcours (8 nov., nuit) : pour le banc
 window.jetonsRendentHybrideMat = jetonsRendentHybrideMat;   // 28 nov. 2026, 10 h 10 : la condition de la phrase, pour le banc
 window.blocJetonsAEcrireMat = blocJetonsAEcrireMat;   // sans déclaration, pas de jetons (28 nov. 2026) : pour le banc
 window.ajouterForfaitMat = ajouterForfaitMat;
@@ -3710,11 +3524,8 @@ window.supprimerPratiqueDeBibliothequePartagee = supprimerPratiqueDeBibliotheque
 window.modifierTypeTravailMatHandler = modifierTypeTravailMatHandler;
 window.modifierForfaitMatHandler = modifierForfaitMatHandler;
 window.modifierTravailForfaitMatHandler = modifierTravailForfaitMatHandler;
-window.toggleProductionCategorieHandler = toggleProductionCategorieHandler;
-window.basculerProductionQuiCompteHandler = basculerProductionQuiCompteHandler;   // lot 4 des standards sans portfolio
 // #468/CO-18 : exporté pour la sentinelle de rendu (le HTML des cases du mode
 // hybride est vérifié hors navigateur — une balise laissée béante y est fatale).
-window.genererCheckboxesCategorie = genererCheckboxesCategorie;
 window.ouvrirFilePickerImportPratiques = ouvrirFilePickerImportPratiques;
 window.fermerModalImportPratiques = fermerModalImportPratiques;
 window.confirmerEtFermerImportPratiques = confirmerEtFermerImportPratiques;
