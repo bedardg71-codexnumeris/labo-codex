@@ -319,7 +319,8 @@
         const poidsSelection = deuxBlocs ? etat.selection.poids : 100;
         const poidsObligatoires = deuxBlocs ? etat.obligatoires.poids : 100;
         const retenues = Math.min(etat.selection.nombre, nbSelection);
-        const deLaNote = 'de la note' + (avecTerminale ? ', sans compter l\'évaluation terminale' : '');
+        const sansLaTerminale = avecTerminale ? ', sans compter l\'évaluation terminale' : '';
+        const deLaNote = 'de la note' + sansLaTerminale;
         let selection = _compteDuBloc(nbSelection);
         if (etat.selection.actif && retenues > 0) {
             selection += nbSelection === 1
@@ -330,7 +331,8 @@
         if (etat.obligatoires.actif && obligatoires.length > 0) {
             const selonPonderation = etat.obligatoires.repartition === 'ponderation' && window.repartitionSelonPonderationPossible(obligatoires);
             if (selonPonderation) {
-                ligneObligatoires += ` Les productions du bloc Obligatoires se partagent ${pourcent(poidsObligatoires)} ${deLaNote}, selon la pondération de chacune.`;
+                // Texte 6 et 6 bis (Grégoire, 29 nov. 2026) : l'ajout de la terminale va à la fin de la phrase.
+                ligneObligatoires += ` Les productions du bloc Obligatoires se partagent ${pourcent(poidsObligatoires)} de la note selon la pondération de chacune${sansLaTerminale}.`;
             } else if (obligatoires.length === 1) {
                 ligneObligatoires += ` Cette production vaut ${pourcent(poidsObligatoires)} ${deLaNote}.`;
             } else {
@@ -338,6 +340,19 @@
             }
         }
         return { selection, obligatoires: ligneObligatoires };
+    }
+
+    /**
+     * Une pratique à deux blocs qui ne range AUCUNE production du trimestre, alors que le trimestre en a : sa note ne
+     * peut pas se calculer. Le cas d'une pratique importée ou partagée, dont le rangement nomme les productions d'un
+     * autre trimestre (elles restent dans son rangement, rien n'est effacé). La fiche le dit ; le message part dès
+     * qu'une production est rangée. Texte de Grégoire (29 nov. 2026).
+     * @returns {?string}
+     */
+    function alerteAucuneProductionRangee(rangement) {
+        if (!rangement.deuxBlocs || rangement.lignes.length === 0 || rangement.lignes.some(l => l.position !== 'hors')) return null;
+        return 'Cette pratique ne range encore aucune production de ce trimestre. La note ne peut donc pas se calculer. '
+            + 'Range tes productions dans « Où va chaque production ».';
     }
 
     /** La phrase sous le réglage de la non-remise (textes acceptés par Grégoire le 29 nov. 2026). */
@@ -350,7 +365,7 @@
     /**
      * DÉCISION DU 29 NOV. 2026 (soir) — une production du bloc Obligatoires qui ne fait pas partie du portfolio : le
      * calcul ne change pas, la fiche la signale sous sa ligne. La première phrase est posée par Cowork ; la seconde dit
-     * le geste qui corrige (vérifié : rangée « Hors de la note », la production n'est plus comptée). À relire.
+     * le geste qui corrige (vérifié : rangée « Hors de la note », la production n'est plus comptée). Acceptés par Grégoire.
      */
     function alerteHorsDuPortfolio() {
         return 'Cette production est dans le bloc Obligatoires, mais elle ne fait pas partie du portfolio. Une fois les notes finales cochées, '
@@ -458,7 +473,7 @@
         REGLES, CATEGORIE_DU_BLOC, NOM_DU_BLOC,
         etatDepuisConfiguration, ecrireDansConfiguration, rangerLesProductions,
         rangementDeDepart, rangementApresGeste, planActiverSecondBloc, planRevenirAUnBloc,
-        raisonPartsEgales, lignesDEtat, phraseNonRemise, alerteHorsDuPortfolio, texteDuTotal, phrasesEnClair,
+        raisonPartsEgales, lignesDEtat, phraseNonRemise, alerteHorsDuPortfolio, alerteAucuneProductionRangee, texteDuTotal, phrasesEnClair,
         annonceSecondBloc, annonceUnSeulBloc
     };
 })();

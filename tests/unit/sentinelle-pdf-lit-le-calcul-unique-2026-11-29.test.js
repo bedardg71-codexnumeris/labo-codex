@@ -211,3 +211,56 @@ describe('Avant le PDF · les notes finales cochées et une obligatoire comptée
     });
 });
 
+// 29 nov. 2026 (soir) — « EXPORTER POUR LÉA » SUR UN GROUPE : UNE fenêtre, jamais une par élève. Elle nomme les productions
+// et compte les étudiant·es, sans lister les personnes. Texte accepté par Grégoire ; les accords sont marqués.
+describe('Avant « Exporter pour Léa » sur un groupe · une seule fenêtre, qui compte les étudiant·es', () => {
+    // Le harnais du calcul ne porte qu'un·e élève : la mesure par élève est jugée plus haut. Ici, les MOTS : la vraie fonction de
+    // texte (`texteDuGroupe`, en bas de fichier), sur une mesure posée élève par élève.
+    const vide = { pasEvaluees: [], horsDuPortfolio: [] };
+
+    it('TEXTE ACCEPTÉ · une production, six étudiant·es', () => {
+        expect(texteDuGroupe(Array(6).fill({ pasEvaluees: ['A4'], horsDuPortfolio: [] }).concat([vide, vide]))).toEqual({
+            titre: 'Notes finales cochées',
+            message: 'Les notes finales sont cochées, et la production «\u00a0A4\u00a0» du bloc Obligatoires n\'est pas encore évaluée pour 6 étudiant·es. Dans leur PDF, cette production comptera pour 0.',
+            texteConfirmer: 'Exporter quand même', texteAnnuler: 'Annuler'
+        });
+    });
+    it('ACCORD · un·e seul·e étudiant·e du groupe : « pour 1 étudiant·e », « Dans son PDF »', () => {
+        expect(texteDuGroupe([{ pasEvaluees: ['A4'], horsDuPortfolio: [] }, vide, vide]).message)
+            .toBe('Les notes finales sont cochées, et la production «\u00a0A4\u00a0» du bloc Obligatoires n\'est pas encore évaluée pour 1 étudiant·e. Dans son PDF, cette production comptera pour 0.');
+    });
+    it('ACCORD · deux productions, chacune avec son compte', () => {
+        expect(texteDuGroupe([{ pasEvaluees: ['A3', 'A4'], horsDuPortfolio: [] }, { pasEvaluees: ['A4'], horsDuPortfolio: [] }, vide]).message)
+            .toBe('Les notes finales sont cochées, et 2 productions du bloc Obligatoires ne sont pas encore évaluées : «\u00a0A3\u00a0» pour 1 étudiant·e et «\u00a0A4\u00a0» pour 2 étudiant·es. Dans leur PDF, ces productions compteront pour 0.');
+    });
+    it('ACCORD · une production hors du portfolio (la tournure de D2), seule puis avec une production pas encore évaluée', () => {
+        const hors = { pasEvaluees: [], horsDuPortfolio: ['X1'] };
+        expect(texteDuGroupe([hors, hors, hors]).message)
+            .toBe('Les notes finales sont cochées, et la production «\u00a0X1\u00a0» du bloc Obligatoires ne fait pas partie du portfolio. Dans le PDF de 3 étudiant·es, cette production comptera pour 0, même évaluée.');
+        expect(texteDuGroupe([{ pasEvaluees: ['A4'], horsDuPortfolio: ['X1'] }, hors]).message)
+            .toBe('Les notes finales sont cochées, et la production «\u00a0A4\u00a0» du bloc Obligatoires n\'est pas encore évaluée pour 1 étudiant·e. Dans son PDF, cette production comptera pour 0. '
+                + 'De plus, la production «\u00a0X1\u00a0» du bloc Obligatoires ne fait pas partie du portfolio. Dans le PDF de 2 étudiant·es, cette production comptera pour 0, même évaluée.');
+    });
+    it('rien à dire pour personne : aucune fenêtre ; aucun nom ni matricule dans le texte', () => {
+        expect(texteDuGroupe([vide, vide])).toBeNull();
+        expect(texteDuGroupe(Array(3).fill({ pasEvaluees: ['A4'], horsDuPortfolio: [] })).message).not.toMatch(/\d{7}/);
+    });
+    it('« Exporter pour Léa » demande UNE fois, avant l\'export : un·e étudiant·e, la fenêtre d\'un PDF ; plusieurs, celle du groupe', () => {
+        const source = readFileSync(new URL('../../js/travaux-archivage.js', import.meta.url), 'utf8');
+        expect(source).toContain('const accepte = _exportLeaAccepte(selectionnerEvaluationsLea(productionId, da, reprisesSeulement));');
+        expect(source).toContain('if (accepte === true) return _lancerExportLeaAccepte(productionId, da, reprisesSeulement);');
+        expect(source).toContain('return accepte.then(ok => (ok ? _lancerExportLeaAccepte(productionId, da, reprisesSeulement) : undefined));');
+        expect(source).toMatch(/avertissement = das\.length === 1\s*\? window\.avertissementAvantLePdf\(window\.obligatoiresCompteesAZeroSansRaison\(das\[0\]\)\)\s*: window\.avertissementAvantLExportDuGroupe\(das\);/);
+        expect((source.match(/uiDialogues\.confirmerAction\(avertissement\)/g) || []).length).toBe(1);
+    });
+});
+
+/** Le texte de la fenêtre du groupe, pour une mesure donnée élève par élève (le DA d'un·e élève est son rang, fictif). */
+function texteDuGroupe(parEleve) {
+    const actions = readFileSync(new URL('../../js/profil-etudiant-actions.js', import.meta.url), 'utf8');
+    const debut = actions.indexOf('function avertissementAvantLExportDuGroupe(das) {');
+    const fin = actions.indexOf('\nwindow.avertissementAvantLExportDuGroupe', debut);
+    const fabrique = new Function('obligatoiresCompteesAZeroSansRaison', actions.slice(debut, fin) + '\nreturn avertissementAvantLExportDuGroupe;');
+    return fabrique((da) => parEleve[Number(da)])(parEleve.map((_, i) => String(i)));
+}
+

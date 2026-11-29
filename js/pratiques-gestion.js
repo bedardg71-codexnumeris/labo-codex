@@ -3225,6 +3225,7 @@ function afficherConstructionNoteMat() {
     poser('mat-obligatoires-etat', etats.obligatoires);
     poser('mat-obligatoires-repartition-raison', raison);
     poser('mat-obligatoires-non-remise-phrase', F.phraseNonRemise(etat.obligatoires.nonRemise));
+    poser('mat-construction-alerte', F.alerteAucuneProductionRangee(rangement));
 
     const total = F.texteDuTotal(etat);
     const elTotal = document.getElementById('mat-blocs-total');

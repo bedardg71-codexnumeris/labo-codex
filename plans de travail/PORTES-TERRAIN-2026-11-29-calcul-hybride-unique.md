@@ -55,8 +55,8 @@ Elles sont au rapport, pas ici : les textes à relire (§ 7), les cinq suppositi
 
 ## § 4 · Ce que je n'ai pas pu vérifier
 
-- **WebKit.** Le conteneur n'a que Chromium : les neuf essais de navigateur du lot y passent. Le verdict Safari se prend sur le Mac (`node scripts/verifier-playwright.mjs`).
+- **WebKit.** Le conteneur n'a que Chromium : les essais de navigateur du lot y passent. Le verdict Safari se prend sur le Mac (`node scripts/verifier-playwright.mjs`).
 - **L'iPad.** Les deux cartes empilées ont été regardées à 768 px de large sous Chromium, pas sur un iPad. Les boutons mesurent 44 px de haut par la feuille de style ; je ne les ai pas touchés du doigt.
 - **Le mode sombre.** Les captures ont été faites en mode clair. Les couleurs viennent des variables de la palette.
 - **Tes vraies pratiques.** Le banc d'équivalence fige 213 cas sur huit élèves fictifs. Aucune de tes pratiques n'a été lue : c'est la porte 1.
-- **L'onglet du PDF après l'avertissement des notes finales.** Quand l'application prévient avant de produire le PDF, l'onglet s'ouvre après ton clic sur « Produire le PDF quand même ». Je n'ai pas pu vérifier que Safari l'accepte ; s'il le refuse, le PDF est téléchargé au lieu de s'ouvrir.
+- **L'onglet du PDF après l'avertissement des notes finales.** Quand l'application prévient avant de produire le PDF, l'onglet s'ouvre après ton clic sur « Produire le PDF quand même ». Je n'ai pas pu vérifier que Safari l'accepte ; s'il le refuse, le PDF est téléchargé au lieu de s'ouvrir. Le geste exact, et la liste ordonnée de tous les gestes à faire sur l'iPad : fin du rapport, « Les gestes à faire sur l'iPad, pour tout le lot ».

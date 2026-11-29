@@ -748,7 +748,7 @@ function obligatoiresCompteesAZeroSansRaison(da) {
 /**
  * Le texte de l'avertissement avant de produire le PDF de l'élève, ou null quand rien n'est à dire. La première phrase
  * est posée par Cowork (29 nov. 2026) et accordée au nombre ; celle des productions hors du portfolio et le titre sont
- * écrits ici. Les trois sont À RELIRE par Grégoire.
+ * écrits ici. Les trois sont acceptés par Grégoire (29 nov. 2026).
  * @param {{pasEvaluees: string[], horsDuPortfolio: string[]}} zeros
  * @returns {?{titre: string, message: string, texteConfirmer: string, texteAnnuler: string}}
  */
@@ -778,6 +778,44 @@ function avertissementAvantLePdf(zeros) {
         texteAnnuler: 'Annuler'
     };
 }
+/**
+ * « EXPORTER POUR LÉA » SUR UN GROUPE (décision de Grégoire, 29 nov. 2026) — UNE fenêtre avant l'export, jamais une par
+ * élève. Les mêmes cas que pour un·e élève (`obligatoiresCompteesAZeroSansRaison`), comptés sur tout le groupe : la
+ * fenêtre nomme les productions et COMPTE les étudiant·es, sans lister les personnes.
+ * @param {string[]} das - les étudiant·es dont un PDF part
+ * @returns {?{titre: string, message: string, texteConfirmer: string, texteAnnuler: string}} null : rien à dire
+ */
+function avertissementAvantLExportDuGroupe(das) {
+    const compter = (champ) => {
+        const parProduction = new Map();
+        das.forEach(da => obligatoiresCompteesAZeroSansRaison(da)[champ].forEach(titre => parProduction.set(titre, (parProduction.get(titre) || 0) + 1)));
+        return [...parProduction.entries()];
+    };
+    const cite = (titre) => '«\u00a0' + titre + '\u00a0»';
+    const etudiants = (n) => (n === 1 ? '1 étudiant·e' : n + ' étudiant·es');
+    const enumerer = (morceaux) => (morceaux.length <= 1 ? morceaux.join('') : morceaux.slice(0, -1).join(', ') + ' et ' + morceaux[morceaux.length - 1]);
+    const phrase = (liste, unSeul, plusieurs) => {
+        if (liste.length === 0) return null;
+        if (liste.length === 1) return unSeul(cite(liste[0][0]), liste[0][1]);
+        return plusieurs(liste.length, enumerer(liste.map(([titre, n]) => cite(titre) + ' pour ' + etudiants(n))));
+    };
+    const phrases = [
+        phrase(compter('pasEvaluees'),
+            (production, n) => `la production ${production} du bloc Obligatoires n'est pas encore évaluée pour ${etudiants(n)}. Dans ${n === 1 ? 'son' : 'leur'} PDF, cette production comptera pour 0.`,
+            (nombre, liste) => `${nombre} productions du bloc Obligatoires ne sont pas encore évaluées : ${liste}. Dans leur PDF, ces productions compteront pour 0.`),
+        phrase(compter('horsDuPortfolio'),
+            (production, n) => `la production ${production} du bloc Obligatoires ne fait pas partie du portfolio. Dans le PDF de ${etudiants(n)}, cette production comptera pour 0, même évaluée.`,
+            (nombre, liste) => `${nombre} productions du bloc Obligatoires ne font pas partie du portfolio : ${liste}. Dans leur PDF, ces productions compteront pour 0, même évaluées.`)
+    ].filter(Boolean);
+    if (phrases.length === 0) return null;
+    return {
+        titre: 'Notes finales cochées',
+        message: 'Les notes finales sont cochées, et ' + phrases.join(' De plus, '),
+        texteConfirmer: 'Exporter quand même',
+        texteAnnuler: 'Annuler'
+    };
+}
+window.avertissementAvantLExportDuGroupe = avertissementAvantLExportDuGroupe;
 window.obligatoiresCompteesAZeroSansRaison = obligatoiresCompteesAZeroSansRaison;
 window.avertissementAvantLePdf = avertissementAvantLePdf;
 

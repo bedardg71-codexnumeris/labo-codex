@@ -702,8 +702,83 @@ Break-tests : une copie non recevable est nommée : 1 rouge ; la production hors
 
 | # | Trouvaille | Issue |
 |---|---|---|
-| 1 | Une pratique importée avec son rangement n'a aucune note dans un trimestre qui n'a pas ses productions, et rien ne le dit à l'import | à décider par Grégoire (section A) |
-| 2 | « Exporter pour Léa » sur un groupe ne prévient pas | à décider par Grégoire (section D) |
+| 1 | Une pratique importée avec son rangement n'a aucune note dans un trimestre qui n'a pas ses productions, et rien ne le dit à l'import | décidé le 29 nov. (soir) : le rangement reste, la fiche le dit (troisième amendement, § 1) |
+| 2 | « Exporter pour Léa » sur un groupe ne prévient pas | décidé le 29 nov. (soir) : une fenêtre pour le groupe (troisième amendement, § 2) |
 | 3 | L'ancien assistant de migration des catégories (`js/productions-import-export.js`, `sauvegarderMigrationCategories`) écrit encore la catégorie d'une production, mais aucun code ne l'ouvre | 2, inscrire : code sans appelant, hors du lot |
 | 4 | L'essai de navigateur 4 lisait la pratique avant son premier enregistrement et levait au lieu d'attendre (1 rouge sur 2 passages) | corrigé : c'était mon essai |
 
+
+---
+
+# Troisième amendement (29 nov., soir) : réponses de Grégoire au retour `c9218f397`
+
+## En tête · ce qui n'est toujours pas vérifié
+
+**Sous Safari, l'onglet du PDF qui s'ouvre après « Produire le PDF quand même ».** Le conteneur n'a que Chromium. Sans avertissement, l'onglet s'ouvre dans le geste, comme avant ce lot (un banc garde ce comportement). Avec l'avertissement, l'onglet s'ouvre après un second toucher, celui du bouton de la fenêtre. Supposition : Safari accepte cet onglet, parce que le toucher du bouton est lui aussi un geste. Si Safari le refuse, le PDF est téléchargé au lieu de s'ouvrir, et rien n'est perdu.
+
+Le geste exact pour voir ce cas est le geste 1 de la liste « Les gestes à faire sur l'iPad », plus bas.
+
+## 1 · La pratique importée sans ses productions
+
+- **Le rangement reste dans le fichier.** L'export et l'import d'une pratique ne sont pas touchés.
+- **La fiche le dit.** Dans le bloc « Construction de la note », sous le titre, le texte de Grégoire s'affiche mot pour mot tant que trois conditions tiennent : la pratique utilise les deux blocs, le trimestre a des productions, aucune production du trimestre n'est rangée dans un bloc. Le message disparaît dès qu'une production est rangée dans « Où va chaque production ».
+- **Ce que la pratique garde des productions absentes.** Les entrées du rangement qui nomment une production absente du trimestre restent dans la pratique. Aucun geste de la fiche ne retire une entrée du rangement : ranger une production ajoute ou change l'entrée de cette production, et laisse les autres entrées telles quelles. Un banc et un essai de navigateur le jugent (`{ AILLEURS-1, AILLEURS-2 }` devient `{ AILLEURS-1, AILLEURS-2, P1 }`). Conséquence : si la pratique retourne dans son trimestre d'origine, ou si les productions absentes sont importées plus tard avec les mêmes identifiants, la pratique retrouve son rangement. Ces entrées ne changent aucune note : le calcul ne lit que les productions du trimestre.
+- **Supposition nommée.** Le message s'affiche aussi pour une pratique à deux blocs sans rangement propre quand aucune production du trimestre ne porte de catégorie. La situation est la même pour l'enseignant·e (deux blocs, rien de rangé), donc le même message.
+- **Ce que le message ne couvre pas.** Une pratique importée dont le rangement nomme une partie seulement des productions du trimestre n'affiche rien : la note se calcule avec les productions rangées, et la liste « Où va chaque production » montre les autres « Hors de la note ».
+
+Source ou stock : source seulement. Rien n'est écrit à l'affichage du message.
+
+## 2 · « Exporter pour Léa » sur un groupe
+
+- **Une seule fenêtre, avant l'export.** `lancerExportLea` mesure les étudiant·es de la sélection avant de préparer le premier PDF. Rien à dire : l'export part aussitôt, comme avant. Quelque chose à dire : une fenêtre, puis l'export ou rien.
+- **Un·e seul·e étudiant·e choisi·e dans la liste** : la fenêtre est celle d'un PDF (D1 à D2 bis, boutons « Produire le PDF quand même » et « Annuler »).
+- **Plusieurs étudiant·es** : la fenêtre du groupe, titre « Notes finales cochées », boutons « Exporter quand même » et « Annuler ». Elle nomme les productions et compte les étudiant·es ; aucun nom, aucun matricule.
+- **Les variantes d'accord** sont dans `TEXTES-2026-11-29-calcul-hybride-unique.md`, section « Exporter pour Léa », marquées « accord » : E1 bis (« pour 1 étudiant·e », « Dans son PDF »), E1 ter (plusieurs productions, chacune avec son compte), E2 et E2 bis (hors du portfolio, tournure de D2), E3 (les deux cas, joints par « De plus, »).
+- **Un accord à regarder** : avec plusieurs productions, la fin dit toujours « Dans leur PDF », même si chaque production ne touche qu'un·e étudiant·e.
+- **Qui est compté** : les étudiant·es dont un PDF part dans cet export (la même sélection que le compteur de l'écran), pas tout le groupe.
+
+**Trouvaille, issue 3 (laissée telle quelle)** : pendant que la fenêtre attend la réponse, le bouton « Exporter pour Léa » lit déjà « Préparation… » derrière la fenêtre. Le bouton reprend son libellé après « Annuler ».
+
+## 3 · Les textes
+
+Passés à « accepté » dans le fichier de textes : D1, D1 bis, D1 ter, D2, D2 bis, D3, D3 bis, les boutons, 5 bis, 18 bis, 19 bis. Le texte 6 perd sa virgule et le 6 bis reçoit l'ajout à la fin ; le code et le banc de la fiche suivent, mot pour mot. Il ne reste aucun texte « à relire » dans ce fichier ; les six variantes de la fenêtre du groupe portent l'état « accord ».
+
+**Trouvaille, issue 2 (inscrire, à décider par Grégoire : ce sont des mots d'écran)** : tous les textes du lot disent « les notes finales sont cochées », et la case de la fiche s'appelle « Notes finalisées ». La case date d'avant ce lot ; je ne l'ai pas renommée.
+
+## 4 · Preuves
+
+| Banc | Ce que le banc juge | Résultat |
+|---|---|---|
+| `fiche-deux-blocs-2026-11-29` | le message de la fiche (4 essais neufs), les textes 6 et 6 bis corrigés | 56 essais verts |
+| `sentinelle-pdf-lit-le-calcul-unique-2026-11-29` | la fenêtre du groupe : texte accepté, quatre accords, aucun matricule, une seule demande (6 essais neufs) | 38 essais verts |
+| `calcul-hybride-fiche-deux-blocs.spec.js`, essai 7 | dans l'application : le message paraît, part au premier rangement, les entrées absentes restent | vert sous Chromium |
+| même fichier, essai 8 | dans l'application : trois élèves fictifs, une fenêtre, le compte « 2 étudiant·es », aucun nom, « Annuler » n'exporte rien | vert sous Chromium |
+| banc d'équivalence | aucune note ne bouge | 221 essais verts, aucune constante changée |
+
+Break-tests, cinq mutations, cinq rouges : la condition du message inversée (3 essais rouges) ; la fenêtre de l'export jamais demandée (essai 8 rouge) ; le message jamais posé dans la fiche (essai 7 rouge) ; le compte des étudiant·es bloqué à 1 (3 rouges) ; « Annuler » qui exporte (1 rouge).
+
+Aucun arrêt rencontré : aucune note existante ne bouge, aucun texte reçu par l'élève ne change, aucune donnée n'est réécrite sans geste, rien n'est supprimé.
+
+## Les gestes à faire sur l'iPad, pour tout le lot
+
+À l'adresse d'aperçu, avec une copie de ton Codex (préalable des portes terrain, § 0). Dans l'ordre : d'abord ce qu'aucune machine n'a vu.
+
+**Jamais vérifié (Safari, l'iPad, tes données)**
+
+1. **L'onglet du PDF après l'avertissement.** Il faut une pratique à deux blocs dont la case « Notes finalisées » est cochée, et un·e élève qui a remis une production du bloc Obligatoires que tu n'as pas fini d'évaluer. Dans la Liste des évaluations, sur une ligne de cet·te élève, choisis « Dossier PDF ». La fenêtre « Notes finales cochées » paraît. Touche « Produire le PDF quand même ». Attendu : un onglet s'ouvre et montre le PDF. Si aucun onglet ne s'ouvre et que le PDF est téléchargé, note-le : c'est le cas que je n'ai pas pu voir.
+2. **Le même geste, « Annuler ».** Attendu : la fenêtre se ferme, aucun onglet, aucun fichier.
+3. **Sans avertissement.** « Dossier PDF » pour un·e élève dont toutes les obligatoires sont évaluées. Attendu : l'onglet s'ouvre tout de suite, comme avant le lot.
+4. **« Exporter pour Léa » sur le groupe**, production au choix, étudiant·e « — Tous — », dans la même pratique. Attendu : une seule fenêtre, qui nomme la production et compte les étudiant·es ; « Exporter quand même » lance l'export ; « Annuler » ne produit rien.
+5. **Porte 1** : la note d'un·e élève ne bouge pas (avant dans l'application, après dans l'aperçu).
+6. **Porte 2** : la dernière ligne du PDF s'additionne et donne la note du profil.
+7. **Le bloc « Construction de la note » au doigt** : les deux cartes empilées en portrait, les boutons de « Où va chaque production » touchés du doigt, le mode sombre.
+
+**Vérifié sous Chromium, à revoir à l'œil sur l'iPad**
+
+8. Ouvrir une pratique « N meilleures » : seul le bloc Sélection paraît, rien n'est écrit.
+9. Cocher « Utiliser ce bloc » sur le bloc Obligatoires : l'annonce nomme les productions rangées, le total dit 100 %, la note du profil ne bouge pas.
+10. Changer la règle du bloc Sélection, puis déplacer une production d'un bloc à l'autre : la note du profil suit.
+11. Régler « Production non remise » sur « Vaut 0 » puis « Ignorée » : la phrase sous le réglage change.
+12. Choisir « selon la pondération » dans un cours sans artefact ; lire la raison affichée dans un cours avec artefacts.
+13. Ranger dans le bloc Obligatoires une production qui ne fait pas partie du portfolio : le signalement paraît sous la ligne ; la ranger « Hors de la note » le retire.
+14. Importer une pratique à deux blocs venue d'un autre trimestre : le message « Cette pratique ne range encore aucune production… » paraît ; ranger une production le retire.

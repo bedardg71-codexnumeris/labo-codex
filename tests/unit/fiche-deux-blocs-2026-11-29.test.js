@@ -228,7 +228,7 @@ describe('D · DÉCISION 4 · le geste « Utiliser ce bloc »', () => {
         const ecartee = seul.lignes.find(l => l.production.id === 'Exposé oral');
         expect([ecartee.position, ecartee.offertes.selection]).toEqual(['hors', true]);
     });
-    it('TEXTE 18 au singulier (accord écrit ici, À RELIRE)', () => {
+    it('TEXTE 18 bis · au singulier (accord accepté le 29 nov.)', () => {
         expect(F.annonceUnSeulBloc({ exclues: ['X'], sortent: [{ id: 'X', titre: 'Exposé oral' }], entrent: [] }, 'obligatoires').detail)
             .toBe('1 production ne compte plus dans la note : «\u00a0Exposé oral\u00a0». Tu peux la remettre dans la note depuis la liste « Où va chaque production ».');
     });
@@ -250,9 +250,34 @@ describe('D · DÉCISION 4 · le geste « Utiliser ce bloc »', () => {
         const apres = Object.assign(clone(MAQUETTE), {});
         apres.categories.rangement = F.rangementApresGeste(MAQUETTE, cours, 'Examen', 'hors');
         expect(F.rangerLesProductions(apres, cours, null).lignes.map(l => l.production.id)).toEqual(['A1', 'A2']);
-        // Texte posé par Cowork, et la phrase du geste : À RELIRE.
+        // Textes D3 et D3 bis, acceptés par Grégoire le 29 nov. 2026.
         expect(F.alerteHorsDuPortfolio()).toBe('Cette production est dans le bloc Obligatoires, mais elle ne fait pas partie du portfolio. Une fois les notes finales cochées, '
             + 'elle compte pour 0, même évaluée. Pour que cette production ne compte plus pour 0, range-la « Hors de la note ».');
+    });
+});
+
+describe('D bis · une pratique qui ne range aucune production du trimestre (importée, partagée) : la fiche le dit', () => {
+    const TEXTE = 'Cette pratique ne range encore aucune production de ce trimestre. La note ne peut donc pas se calculer. Range tes productions dans « Où va chaque production ».';
+    const COURS = [prod('P1', 'travail', 'selection', 10), prod('P2', 'travail', 'obligatoire', 10)];
+    const venue = () => { const c = clone(MAQUETTE); c.categories.rangement = { 'AILLEURS-1': 'selection', 'AILLEURS-2': 'obligatoire' }; return c; };
+    const alerte = (config, productions) => F.alerteAucuneProductionRangee(F.rangerLesProductions(config, productions, null));
+
+    it('le rangement ne nomme que des productions d\'un autre trimestre : le message, mot pour mot', () => {
+        expect(alerte(venue(), COURS)).toBe(TEXTE);
+    });
+    it('dès qu\'une production est rangée, le message part ; les productions absentes restent dans le rangement', () => {
+        const config = venue();
+        config.categories.rangement = F.rangementApresGeste(config, COURS, 'P1', 'selection');
+        expect(alerte(config, COURS)).toBeNull();
+        expect(config.categories.rangement).toEqual({ 'AILLEURS-1': 'selection', 'AILLEURS-2': 'obligatoire', P1: 'selection' });
+    });
+    it('aucun message : le trimestre n\'a aucune production ; la pratique range par la catégorie des productions ; un seul bloc est utilisé', () => {
+        expect(alerte(venue(), [])).toBeNull();
+        expect(alerte(MAQUETTE, COURS)).toBeNull();
+        expect(alerte({ portfolio: { methodeSelection: 'meilleurs' } }, COURS)).toBeNull();
+    });
+    it('une pratique à deux blocs sans rangement propre, dans un trimestre où aucune production ne porte de catégorie : le message aussi', () => {
+        expect(alerte(MAQUETTE, [prod('P1', 'travail'), prod('P2', 'travail')])).toBe(TEXTE);
     });
 });
 
@@ -299,15 +324,15 @@ describe('F · les textes', () => {
         expect(F.lignesDEtat(etat, un, false).obligatoires).toBe('1 production dans ce bloc. Cette production vaut 35\u00a0% de la note.');
         expect(F.lignesDEtat(etat, un, true).obligatoires).toBe('1 production dans ce bloc. Cette production vaut 35\u00a0% de la note, sans compter l\'évaluation terminale.');
     });
-    it('À RELIRE · une seule production dans le bloc Sélection ; selon la pondération avec une terminale', () => {
+    it('TEXTES 5 bis et 6 bis (acceptés le 29 nov.) · une seule production dans le bloc Sélection ; selon la pondération avec une terminale : l\'ajout à la fin', () => {
         const un = F.rangerLesProductions(MAQUETTE, [prod('S1', 'travail', 'selection', 10), prod('O1', 'travail', 'obligatoire', 10)], null);
         expect(F.lignesDEtat(etat, un, false).selection).toBe('1 production dans ce bloc. Cette production vaut 65\u00a0% de la note.');
         expect(F.lignesDEtat(avec({}, { repartition: 'ponderation' }), rangement, true).obligatoires)
-            .toBe('2 productions dans ce bloc. Les productions du bloc Obligatoires se partagent 35\u00a0% de la note, sans compter l\'évaluation terminale, selon la pondération de chacune.');
+            .toBe('2 productions dans ce bloc. Les productions du bloc Obligatoires se partagent 35\u00a0% de la note selon la pondération de chacune, sans compter l\'évaluation terminale.');
     });
     it('TEXTE 6 · selon la pondération, sans terminale', () => {
         expect(F.lignesDEtat(avec({}, { repartition: 'ponderation' }), rangement, false).obligatoires)
-            .toBe('2 productions dans ce bloc. Les productions du bloc Obligatoires se partagent 35\u00a0% de la note, selon la pondération de chacune.');
+            .toBe('2 productions dans ce bloc. Les productions du bloc Obligatoires se partagent 35\u00a0% de la note selon la pondération de chacune.');
     });
     it('la non-remise (sous « Vaut 0 » : le texte corrigé le 29 nov. ; texte 3), le total, « Ta note, en clair »', () => {
         expect(F.phraseNonRemise('zero')).toBe('Une production non remise vaut 0 une fois les notes finales cochées.');

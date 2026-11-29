@@ -233,3 +233,58 @@ test('6 · une production du bloc Obligatoires hors du portfolio : la fiche la s
     expect(erreurs).toEqual([]);
 });
 
+
+test('7 · une pratique venue d\'ailleurs, qui ne range aucune production du trimestre : la fiche le dit, puis se tait dès qu\'une production est rangée', async ({ page }) => {
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    // Le rangement de la pratique ne nomme que deux productions d'un autre trimestre.
+    await poser(page, { configuration: { portfolio: { methodeSelection: 'meilleurs', nombreARetenir: 2, minimumCompletion: 3 },
+        categories: { actif: true, selection: { nombreARetenir: 2, ponderation: 65, regle: 'meilleurs' }, obligatoires: { ponderation: 35, repartition: 'egales', nonRemise: 'zero' },
+            rangement: { 'AILLEURS-1': 'selection', 'AILLEURS-2': 'obligatoire' } } } });
+    await ouvrirPratique(page);
+    const alerte = page.locator('#mat-construction-alerte');
+    await expect(alerte).toHaveText('Cette pratique ne range encore aucune production de ce trimestre. La note ne peut donc pas se calculer. Range tes productions dans « Où va chaque production ».');
+    await expect(alerte).toBeVisible();
+
+    await page.locator('#mat-rangement-liste input[data-prod-id="P1"][value="selection"]').click();
+    await page.waitForFunction((T) => (window.db.getSync(T + '_pratiquesConfigurables', []) || [])[0].configuration.categories?.rangement?.P1 === 'selection', T);
+    await expect(alerte).toHaveText('');
+    await expect(alerte).toBeHidden();
+    // Les deux productions absentes restent dans le rangement de la pratique : rien n'est effacé.
+    expect((await lirePratique(page)).categories.rangement).toEqual({ 'AILLEURS-1': 'selection', 'AILLEURS-2': 'obligatoire', P1: 'selection' });
+    expect(erreurs).toEqual([]);
+});
+
+test('8 · « Exporter pour Léa » sur un groupe : UNE fenêtre avant l\'export, qui compte les étudiant·es sans les nommer ; « Annuler » n\'exporte rien', async ({ page }) => {
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    const productions = [1, 2, 3, 4].map(n => ['A' + n, 'Artefact ' + n, 0, 'artefact-portfolio']);
+    await poser(page, { productions, categories: { A1: 'selection', A2: 'selection', A3: 'obligatoire', A4: 'obligatoire' },
+        configuration: { notesFinales: true, portfolio: { methodeSelection: 'hybride', nombreARetenir: 4, minimumCompletion: 3 },
+            categories: { actif: true, selection: { nombreARetenir: 1, ponderation: 65 }, obligatoires: { ponderation: 35 } } } });
+    // Trois élèves fictifs. « Artefact 3 » est évalué pour les trois ; « Artefact 4 » est remis sans être évalué pour deux des trois.
+    const DAS = [DA, '1129702', '1129703'];
+    await page.evaluate(({ T, GC, DAS }) => {
+        const coursId = 'cours-deuxblocs';
+        window.db.setSync(T + '_groupeEtudiants', DAS.map((da, i) => ({ da, nom: 'Fictif' + i, prenom: 'Élève', groupe: '01', coursId, groupeCoursId: GC })));
+        const evaluee = (da, productionId, i) => ({ id: 'E-' + productionId + '-' + i, etudiantDA: da, productionId, noteFinale: 80, niveauFinal: 'M', verrouillee: true,
+            ponderationCouverte: 100, groupeCoursId: GC, coursId, statutRemise: 'evalue', statutIntegrite: 'recevable', criteres: [], dateEvaluation: '2026-11-20T12:00:00.000Z' });
+        const enCours = (da, i) => ({ id: 'B-A4-' + i, etudiantDA: da, productionId: 'A4', noteFinale: null, niveauFinal: null, verrouillee: false,
+            groupeCoursId: GC, coursId, statutRemise: 'remis', statutIntegrite: 'recevable', criteres: [], dateEvaluation: '2026-11-21T12:00:00.000Z' });
+        window.db.setSync(T + '_evaluationsSauvegardees', DAS.flatMap((da, i) => [evaluee(da, 'A1', i), evaluee(da, 'A3', i)])
+            .concat([enCours(DAS[0], 0), enCours(DAS[1], 1), evaluee(DAS[2], 'A4', 2)]));
+    }, { T, GC, DAS });
+    expect(await page.evaluate((DAS) => DAS.map(da => window.obligatoiresCompteesAZeroSansRaison(da).pasEvaluees), DAS)).toEqual([['Artefact 4'], ['Artefact 4'], []]);
+
+    const reponse = page.evaluate(() => Promise.resolve(window.travauxArchivage.lancerExportLea('A3', null, false)).then(() => 'fini'));
+    const fenetre = page.locator('#overlay-ui-dialogue');
+    await expect(fenetre).toContainText('Notes finales cochées');
+    await expect(fenetre).toContainText('Les notes finales sont cochées, et la production « Artefact 4 » du bloc Obligatoires n\'est pas encore évaluée pour 2 étudiant·es. Dans leur PDF, cette production comptera pour 0.');
+    await expect(fenetre).not.toContainText('Fictif');
+    await expect(fenetre.getByRole('button', { name: 'Exporter quand même' })).toBeVisible();
+    await expect(page.locator('#overlay-ui-dialogue')).toHaveCount(1);
+    await fenetre.getByRole('button', { name: 'Annuler' }).click();
+    expect(await reponse).toBe('fini');
+    await expect(fenetre).toHaveCount(0);
+    expect(erreurs).toEqual([]);
+});

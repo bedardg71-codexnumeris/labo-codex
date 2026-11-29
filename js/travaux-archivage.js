@@ -1064,11 +1064,38 @@
         try { if (onglet && !onglet.closed) onglet.close(); } catch (e) { /* déjà fermé */ }
     }
 
-    async function lancerExportLea(productionId, da, reprisesSeulement) {
+    /**
+     * 29 nov. 2026 — PRÉVENIR L'ENSEIGNANT·E AVANT « EXPORTER POUR LÉA » : les notes finales sont cochées, et le calcul
+     * compte à 0 une production du bloc Obligatoires remise mais pas encore évaluée, ou hors du portfolio. Un·e seul·e
+     * étudiant·e : la fenêtre des autres exports d'un PDF (`avertissementAvantLePdf`). Plusieurs : UNE fenêtre pour tout
+     * le groupe, qui nomme les productions et compte les étudiant·es (`avertissementAvantLExportDuGroupe`).
+     * @returns {boolean|Promise<boolean>} `true`, sans attente, quand rien n'est à dire (l'onglet du PDF reste ouvert dans le geste)
+     */
+    function _exportLeaAccepte(selection) {
+        if (typeof window.obligatoiresCompteesAZeroSansRaison !== 'function' || typeof uiDialogues === 'undefined') return true;
+        const das = [...new Set(selection.fichiers.concat(selection.sansFichier).map(e => String(e.etudiantDA)))];
+        let avertissement = null;
+        try {
+            avertissement = das.length === 1
+                ? window.avertissementAvantLePdf(window.obligatoiresCompteesAZeroSansRaison(das[0]))
+                : window.avertissementAvantLExportDuGroupe(das);
+        } catch (e) {
+            console.warn('[Travaux-Archivage] Avertissement des notes finales non calculé :', e);
+        }
+        return avertissement ? uiDialogues.confirmerAction(avertissement) : true;
+    }
+
+    function lancerExportLea(productionId, da, reprisesSeulement) {
         if (!productionId) {
             alert('Sélectionne une production.');
-            return;
+            return undefined;
         }
+        const accepte = _exportLeaAccepte(selectionnerEvaluationsLea(productionId, da, reprisesSeulement));
+        if (accepte === true) return _lancerExportLeaAccepte(productionId, da, reprisesSeulement);
+        return accepte.then(ok => (ok ? _lancerExportLeaAccepte(productionId, da, reprisesSeulement) : undefined));
+    }
+
+    async function _lancerExportLeaAccepte(productionId, da, reprisesSeulement) {
         // Dans le geste, avant toute attente : l'onglet du PDF, quand UN SEUL est annoncé (voir plus haut). Fiche 7
         // (27 nov. 2026) : la décision du 20 nov. vaut pour tout export d'un seul PDF, « — Tous — » compris quand une
         // seule évaluation est prête ; la même sélection que le compteur et que l'export, lue tout de suite.
