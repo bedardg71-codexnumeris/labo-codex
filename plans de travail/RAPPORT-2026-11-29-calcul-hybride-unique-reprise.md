@@ -343,3 +343,181 @@ Les textes validés du lot 4 (« Productions qui comptent dans la note », « To
 Application : `js/pratiques/pratique-registre.js`, `js/pratiques/fiche-deux-blocs.js` (neuf), `js/pratiques/pratique-pan-standards.js`, `js/profil-etudiant-actions.js`, `js/profil-etudiant-sections-affichage.js`, `js/portfolio.js`, `js/synthese-retroaction-data.js`, `js/synthese-retroaction-rendu.js`, `js/tableau-notation.js`, `js/pratiques-gestion.js`, `js/wizard-pratique-v2.js`, `js/init-inline.js`, `index.html`, `styles.css`.
 
 Bancs neufs : `tests/unit/calcul-deux-blocs-reglages-neufs-2026-11-29.test.js`, `tests/unit/sentinelle-pdf-lit-le-calcul-unique-2026-11-29.test.js`, `tests/unit/fiche-deux-blocs-2026-11-29.test.js`, `tests/integration/calcul-hybride-fiche-deux-blocs.spec.js`, et deux aides (`tests/unit/_helpers/pdf-sur-le-vrai-calcul.js`, `tests/unit/_helpers/fiche-deux-blocs-de-banc.js`).
+
+---
+
+# Amendement du 29 novembre (après lecture du rapport) – deux mesures, rien de codé
+
+**Reçu et classé** : la pondération 0 ne déduit rien (§ 6 confirmé, rien à écrire) ; la non-remise se choisit (supposition 1) ; ne garder qu'un bloc et le seul bloc qui ne se décoche pas (suppositions 3 et 4) sont acceptées. Les suppositions 2 et 5 et les textes du § 7 attendent leur relecture : non touchés. **Aucun fichier de l'application ni aucun banc n'est modifié par cet amendement.**
+
+## 15. Le rangement partagé entre deux pratiques (point 3)
+
+### a) Où la catégorie d'une production est écrite, et qui la lit
+
+La catégorie est le champ `categorie` de la production (`selection`, `obligatoire`, ou rien), dans `productions`, par trimestre. Les mêmes productions servent à toutes les pratiques du trimestre.
+
+**Écrivains**
+
+| Où | Quand |
+|---|---|
+| `js/pratiques-gestion.js`, `onRangementChangeMat` | une position change dans « Où va chaque production », les deux blocs utilisés |
+| `js/pratiques-gestion.js`, `_ecrireBlocSurProductionsMat` | « Utiliser ce bloc » active le second bloc (décision 4) |
+| `js/productions.js` (vers 2157) | enregistrer une production : la catégorie qu'elle portait est recopiée, jamais changée |
+| `js/productions-import-export.js`, `sauvegarderMigrationCategories` | un ancien assistant de migration ; aucun appelant ne l'ouvre (`afficherAssistantMigrationCategories` n'est appelée nulle part) |
+
+**Lecteurs**
+
+| Lecteur | Où | Ce qu'il en fait |
+|---|---|---|
+| Le calcul | `js/pratiques/pratique-registre.js`, `_rangerDansLesDeuxBlocs` | range les copies dans les deux blocs ; compte les obligatoires |
+| La fiche | `js/pratiques/fiche-deux-blocs.js`, `rangerLesProductions`, `planActiverSecondBloc` | la position de chaque production ; ce que le geste écrit |
+| Le récit du profil | `js/profil-etudiant-actions.js`, `_estObligatoireHybride` | « obligatoire · comptée » |
+| La carte de la note au profil | `js/profil-etudiant-sections-affichage.js` (trois endroits) | les deux colonnes ; la liste des obligatoires |
+| Le panneau « Développement des habiletés » | même fichier, `_lireNotePourPanneauHabiletes` | le compte des obligatoires |
+| Le PDF de l'élève | `js/synthese-retroaction-data.js` (quatre endroits) | les deux colonnes ; les obligatoires ; les productions à venir |
+| Le tableau de notation | aucun | sa phrase de règle lit la pratique, pas les productions |
+| La vue simple | aucun | `js/vue-simple.js` lit seulement que la pratique utilise deux blocs |
+| La démo | aucun | aucune production de `js/pack-demo-10.js` ne porte de catégorie |
+
+**Ce qui voyage**
+
+| Voie | La catégorie |
+|---|---|
+| Le Codex (sauvegarde, restauration) | voyage : les productions y sont entières |
+| « Exporter les productions » (JSON) | voyage, avec la production |
+| Le partage `.lcz` d'une production | ne voyage pas : le schéma de `js/partage-schemas.js` ne la nomme pas |
+| Le partage `.lcz` d'une pratique | sans objet aujourd'hui : la pratique ne porte pas le rangement |
+
+**Quand le silence se produit vraiment.** Il faut deux pratiques à deux blocs dont les groupes-cours lisent les mêmes productions, donc le même cours. Une pratique à deux blocs qui existe sans être appliquée à un groupe ne change la note de personne. Une pratique à un seul bloc ne lit pas la catégorie. Je n'ai pas compté combien d'installations sont dans ce cas : ce stock vit chez les gens.
+
+### b) Ce que deviendrait une installation existante, si le rangement appartenait à la pratique
+
+**La forme.** Un champ de plus dans la pratique, par exemple `configuration.categories.rangement`, qui associe l'identifiant d'une production à son bloc : `{ "P1": "selection", "P5": "obligatoire" }`. Une production absente de ce rangement est hors de la note.
+
+**Une lecture de repli suffit ; aucune écriture à l'ouverture n'est nécessaire.**
+
+- Une pratique à deux blocs qui porte son rangement le lit.
+- Une pratique à deux blocs qui n'en porte pas lit la catégorie de la production, comme aujourd'hui.
+- Une pratique à deux blocs déjà réglée n'a pas de rangement : elle lit donc exactement ce qu'elle lisait. Même note, au nombre exact, sans réécriture.
+
+**L'écriture arrive au premier geste dans la fiche, et elle doit être entière.** Le premier changement de position dans une pratique sans rangement doit copier dans la pratique le bloc de TOUTES les productions du cours, tel que la fiche le montrait, puis appliquer le changement. Une copie partielle ferait sortir de la note les productions non copiées. Après ce geste, la pratique ne lit plus la catégorie des productions.
+
+**Ce que cela change pour la décision 4.** « Utiliser ce bloc » n'écrirait plus rien sur les productions : il écrirait le rangement dans la pratique seule. La question « que faire d'une production qui porte déjà une catégorie » disparaît, et avec elle la porte terrain 3 (une écriture dans des données partagées).
+
+**Ce qui reste comme stock.** La catégorie déjà écrite sur les productions n'est plus écrite par personne, et reste lue par les pratiques qui n'ont pas encore leur rangement. Rien ne la retire. Deux magasins coexistent donc tant qu'il existe une pratique sans rangement : c'est le contraire de la consigne du 28 nov. (« n'ouvre pas un second magasin »), et c'est le prix de « aucune réécriture à l'ouverture ».
+
+**Trois règles à poser avec ce champ** : le partage `.lcz` d'une pratique ne l'emporte pas (comme les productions écartées, dont les identifiants ne veulent rien dire ailleurs) ; « Dupliquer » le copie ; une production créée après le rangement est hors de la note jusqu'à ce qu'on la range (c'est déjà le cas à deux blocs).
+
+### c) Ce que le banc d'équivalence dirait
+
+Il resterait vert sans qu'une constante change : aucune de ses 213 pratiques ne porte le champ neuf, et toutes passeraient par le repli. Il ne jugerait donc PAS le rangement propre à la pratique. Il faudrait un banc neuf, avec trois preuves : une pratique qui porte son rangement ignore la catégorie des productions ; deux pratiques rangent différemment la même production et chacune garde sa note ; le premier geste copie le rangement entier et la note ne bouge pas à cet instant.
+
+### d) Ce qui serait touché, et ce qui me paraît risqué
+
+**Fichiers de l'application : sept.** `js/pratiques/pratique-registre.js` (une fonction qui dit le bloc d'une production pour une pratique, et que tous les lecteurs appellent), `js/pratiques/fiche-deux-blocs.js`, `js/pratiques-gestion.js`, `js/profil-etudiant-actions.js`, `js/profil-etudiant-sections-affichage.js`, `js/synthese-retroaction-data.js`, `js/partage-schemas.js`. Plus `index.html` pour les jetons anti-cache.
+
+**Bancs : un neuf, six à retoucher.** `fiche-deux-blocs-2026-11-29` (la section de la décision 4 est à réécrire), `calcul-hybride-fiche-deux-blocs.spec.js` (essais 2 et 3), `sentinelle-standards-sans-portfolio` (un essai), `sentinelle-pdf-lit-le-calcul-unique-2026-11-29` et `sentinelle-339-ecran-categories-sans-terminale` (un cas chacun avec le rangement propre), la sentinelle du partage. Quinze fichiers de bancs posent une catégorie sur une production : ils restent valides, ils éprouvent le repli.
+
+**Les risques, du plus lourd au plus léger** :
+
+1. **Cinq lecteurs d'affichage lisent aujourd'hui la catégorie de la production directement** (récit, carte, panneau, PDF). En oublier un donnerait une carte ou un PDF qui range autrement que la note. Parade : aucun ne lit plus la catégorie ; tous passent par la fonction du registre, et une sentinelle interdit `.categorie === 'obligatoire'` hors du registre.
+2. **La copie au premier geste.** Si elle ne prend que le cours actif et que la pratique sert deux cours, les productions de l'autre cours sortiraient de la note de cette pratique. La copie doit prendre toutes les productions du trimestre qui portent une catégorie.
+3. **Le PDF et le profil lisent la pratique ACTIVE du groupe**, pas celle de la fiche ouverte. C'est déjà vrai, et c'est ce qu'il faut ; le banc neuf doit le prouver avec deux groupes.
+4. **Les deux magasins** (ci-dessus) : une pratique jamais rouverte lit indéfiniment l'ancien.
+
+### e) Une voie plus courte
+
+Garder la catégorie sur la production, et le dire. Dans la fiche d'une pratique à deux blocs, sous le titre « Où va chaque production », une phrase nomme les autres pratiques du trimestre qui utilisent les deux blocs, et l'annonce de la décision 4 les nomme aussi. Un fichier et demi (`js/pratiques/fiche-deux-blocs.js`, `js/pratiques-gestion.js`), un banc, un texte à faire choisir par Grégoire.
+
+**Ce que cette voie ne fait pas** : le geste change toujours la note de l'autre groupe. L'enseignant·e le sait au moment du geste, dans la fiche où le geste se fait ; rien ne le dit dans l'autre fiche, ni au profil des élèves de l'autre groupe.
+
+### Recommandation
+
+**La voie b (le rangement dans la pratique, avec la lecture de repli).** Mes critères : le refus de Grégoire porte sur une note qui change sans qu'on le sache, et seule la voie b retire la cause ; la voie e la signale. La voie b supprime aussi la seule écriture du lot dans des données partagées.
+
+| Voie | Ce qu'elle coûte | Ce qu'elle laisse |
+|---|---|---|
+| b · le rangement dans la pratique | un lot à part : sept fichiers, un banc neuf, six bancs retouchés, un verdict WebKit | deux magasins tant qu'une pratique n'a pas été rouverte |
+| e · la catégorie reste, la fiche l'annonce | quelques heures : deux fichiers, un banc, un texte à valider | le couplage entier ; une note peut encore changer dans un autre groupe |
+
+Une réserve sur ma propre recommandation : j'ai écrit le code que la voie b défait en partie (la décision 4 d'aujourd'hui), et je n'ai aucune mesure du nombre d'installations réellement exposées. Si ce nombre est nul chez les testeurs de la cohorte 1, la voie e suffit jusqu'à ce qu'un cas se présente.
+
+**Si la voie b est retenue, une décision revient à Grégoire** : la copie au premier geste se fait-elle en silence, ou la fiche l'annonce-t-elle (« Cette pratique a maintenant son propre rangement ») ?
+
+## 16. La liste du PDF de l'élève (point 4)
+
+**Le principe retenu** : la liste ne montre que ce que le calcul compte ; un résultat en brouillon n'y paraît pas.
+
+**D'où part la proposition.** La liste des obligatoires affiche aujourd'hui, pour chaque production du bloc, la première copie non remplacée qui porte un résultat, qu'elle soit comptée ou non. La liste proposée lirait les mêmes termes que la ligne (`portfolio.blocs`) : une production que le calcul compte avec son résultat montre ce résultat ; une production que le calcul compte à 0, ou qu'il ignore, ne montre aucun résultat.
+
+**Deux mots existent déjà dans le PDF** : « (non remis) » pour une obligatoire sans résultat, et, en notes provisoires, « (échéance : …) » après le titre. **Les mots entre crochets ci-dessous sont à choisir par Grégoire** ; j'en propose, je n'en retiens aucun.
+
+Le corpus : Sélection A1 (80) et A2 (70) ; Obligatoires A3 (75) et A4. La ligne du bloc Sélection ne change dans aucun cas : « A1 (M, 80 %) A2 (M, 70 %) · (80 % + 70 %) ÷ 2 = 75 % × 65 % = 48,8 pts ».
+
+### Cas 1 · Témoin (A4 évaluée, 75)
+
+Avant et après, identiques, notes finales cochées :
+
+> Obligatoires (2 productions) (35 %) : A3 (M, 75 %) A4 (M, 75 %)
+> (75 % + 75 %) ÷ 2 = 75 % × 35 % = 26,3 pts
+> Note finale = 48,8 pts + 26,3 pts = 75 %
+
+### Cas 2 · La copie de A4 est en brouillon (évaluation non verrouillée)
+
+| | Notes finales cochées | Notes provisoires |
+|---|---|---|
+| Avant, liste | A3 (M, 75 %) A4 (M, 75 %) | A3 (M, 75 %) A4 (M, 75 %) |
+| Avant, ligne | (75 % + 0 %) ÷ 2 = 37,5 % × 35 % = 13,1 pts | (75 %) ÷ 1 = 75 % × 35 % = 26,3 pts |
+| Après, liste | A3 (M, 75 %) A4 ([mots à choisir]) | A3 (M, 75 %) A4 ([mots à choisir]) |
+| Après, ligne | inchangée | inchangée |
+| Note | 61,9 % | 75 % |
+
+Mots possibles pour A4 : « (évaluation en cours) » ; « (pas encore évaluée) » ; ou le mot existant « (non remis) », qui serait faux ici puisque la copie est remise.
+
+⚠ À voir avant de choisir : en notes finales, ce brouillon vaut 0 et l'élève lirait « 0 % » dans la ligne pour une copie remise. Au profil, l'enseignant·e lit déjà « évaluation non verrouillée, non comptée ». Le PDF pourrait ne pas être le bon endroit pour l'apprendre : la question de fond est peut-être d'empêcher ou de signaler l'export tant qu'une obligatoire est en brouillon, notes finales cochées. Je ne tranche pas.
+
+### Cas 3 · A4 évaluée (75), sa reprise est en brouillon (95)
+
+| | Notes finales cochées | Notes provisoires |
+|---|---|---|
+| Avant, liste | A3 (M, 75 %) A4 (M, 95 %) | A3 (M, 75 %) A4 (M, 95 %) |
+| Avant, ligne | (75 % + 75 %) ÷ 2 = 75 % × 35 % = 26,3 pts | la même |
+| Après, liste | A3 (M, 75 %) A4 (M, 75 %) | A3 (M, 75 %) A4 (M, 75 %) |
+| Après, ligne | inchangée | inchangée |
+| Note | 75 % | 75 % |
+
+Aucun mot neuf n'est nécessaire : la liste montre le résultat de la copie originale, celui que le calcul compte. Mot facultatif, à choisir : rien, ou « A4 (M, 75 % ; reprise en cours) ».
+
+### Cas 4 · La copie de A4 porte le statut « Incomplet ; travail en cours »
+
+| | Notes finales cochées | Notes provisoires |
+|---|---|---|
+| Avant, liste | A3 (M, 75 %) A4 (M, 75 %) | A3 (M, 75 %) A4 (M, 75 %) |
+| Avant, ligne | (75 % + 0 %) ÷ 2 = 37,5 % × 35 % = 13,1 pts | (75 %) ÷ 1 = 75 % × 35 % = 26,3 pts |
+| Après, liste | A3 (M, 75 %) A4 ([mots à choisir]) | A3 (M, 75 %) A4 ([mots à choisir]) |
+| Après, ligne | inchangée | inchangée |
+| Note | 61,9 % | 75 % |
+
+Mots possibles : « (travail en cours) » ; « (incomplet ; travail en cours) », le libellé du menu de l'évaluation. Même remarque qu'au cas 2 sur le 0 en notes finales.
+
+### Cas 5 · Un examen X1 marqué « obligatoire », hors du pool (le cours a des artefacts), évalué 80
+
+| | Notes finales cochées | Notes provisoires |
+|---|---|---|
+| Avant, liste | A3 (M, 75 %) A4 (M, 75 %) | A3 (M, 75 %) A4 (M, 75 %) |
+| Avant, ligne | (75 % + 75 % + 0 %) ÷ 3 = 50 % × 35 % = 17,5 pts | (75 % + 75 %) ÷ 2 = 75 % × 35 % = 26,3 pts |
+| Après, liste | A3 (M, 75 %) A4 (M, 75 %) X1 ([mots à choisir]) | A3 (M, 75 %) A4 (M, 75 %) |
+| Après, ligne | inchangée | inchangée |
+| Note | 66,3 % | 75 % |
+
+En notes provisoires, le calcul ne compte pas X1 : la liste proposée ne le montre pas. En notes finales, le calcul le compte à 0 alors que sa copie est évaluée à 80.
+
+⚠ Je ne propose pas de mots pour ce cas, et je recommande de ne pas en chercher. Aucun mot ne serait vrai pour l'élève : la production est remise, évaluée, et vaut 0 à cause d'un réglage de la pratique (une marque « obligatoire » sur une production que le pool ne contient pas). C'est le cas `ART_OBL_HORS`, figé par le banc d'équivalence parce que c'est la note d'aujourd'hui. Depuis ce lot, la fiche montre cette production dans « Où va chaque production » et permet de la sortir du bloc. La décision qui revient à Grégoire est en amont du PDF : ce 0 est-il voulu ? S'il ne l'est pas, le corriger change une note existante, et c'est un arrêt à lever par lui.
+
+### Cas voisin, pour mémoire · A4 jamais remise
+
+Avant et après, identiques : « A4 (non remis) ». Notes finales : (75 % + 0 %) ÷ 2, note 61,9 %. Notes provisoires : (75 %) ÷ 1, note 75 %.
+
+### Ce que la proposition coûterait à coder, une fois les mots choisis
+
+Deux fichiers (`js/synthese-retroaction-data.js` pour la liste, la sentinelle du PDF pour la figer), et le même changement dans la carte de la note au profil, qui porte déjà ses propres mots pour le brouillon (« évaluation non verrouillée, non comptée »). La note ne bouge dans aucun cas : seule la liste change.
