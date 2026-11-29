@@ -741,7 +741,7 @@ Source ou stock : source seulement. Rien n'est écrit à l'affichage du message.
 
 ## 3 · Les textes
 
-Passés à « accepté » dans le fichier de textes : D1, D1 bis, D1 ter, D2, D2 bis, D3, D3 bis, les boutons, 5 bis, 18 bis, 19 bis. Le texte 6 perd sa virgule et le 6 bis reçoit l'ajout à la fin ; le code et le banc de la fiche suivent, mot pour mot. Il ne reste aucun texte « à relire » dans ce fichier ; les six variantes de la fenêtre du groupe portent l'état « accord ».
+Passés à « accepté » dans le fichier de textes : D1, D1 bis, D1 ter, D2, D2 bis, D3, D3 bis, les boutons, 5 bis, 18 bis, 19 bis. Le texte 6 perd sa virgule et le 6 bis reçoit l'ajout à la fin ; le code et le banc de la fiche suivent, mot pour mot. Il ne reste aucun texte « à relire » dans ce fichier ; la fenêtre du groupe compte six textes : E1 est accepté, ses cinq variantes portent l'état « accord ».
 
 **Trouvaille, issue 2 (inscrire, à décider par Grégoire : ce sont des mots d'écran)** : tous les textes du lot disent « les notes finales sont cochées », et la case de la fiche s'appelle « Notes finalisées ». La case date d'avant ce lot ; je ne l'ai pas renommée.
 
