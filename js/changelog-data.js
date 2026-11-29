@@ -21,6 +21,24 @@
 
     var CHANGELOG = [
         {
+            // 1.262 (29 nov. 2026 : l'assemblage du 29 nov. — la vue simple aux trois familles et en points, le calcul hybride
+            // à deux blocs, l'échelle de départ à 60 %) — titre et huit lignes du mandat de release (Cowork, sur le feu vert
+            // conditionnel de Grégoire), mot pour mot ; seule la typographie du fichier est appliquée.
+            version: '1.262',
+            couleur: 'vert',
+            titre: 'La vue simple en points, la note en deux blocs et la réussite à 60&nbsp;%',
+            items: [
+                'En vue simple, l’écran «&nbsp;Pratique de notation&nbsp;» te fait choisir une famille&nbsp;: cumulative, hybride ou alternative.',
+                'La vue simple note aussi en points. Chaque production porte des points, tu inscris un nombre dans la case, et une ligne au-dessus du tableau dit le total des productions sur 100.',
+                'Quand tu offres une reprise, la case garde les deux résultats, le premier et celui de la reprise. Tu choisis lequel compte&nbsp;: le meilleur des deux, ou celui de la reprise.',
+                'Dans la fiche d’une pratique hybride, «&nbsp;Construction de la note&nbsp;» tient en deux blocs. «&nbsp;Sélection&nbsp;» retient une partie des productions&nbsp;: les meilleures, les plus récentes, ou les plus récentes parmi les meilleures. «&nbsp;Obligatoires&nbsp;» les compte toutes. Aucune note ne change.',
+                'Sous les deux blocs, «&nbsp;Où va chaque production&nbsp;» range chaque production dans un bloc ou hors de la note, et «&nbsp;Ta note, en clair&nbsp;» dit la règle en une phrase par bloc.',
+                'Dans le bloc «&nbsp;Obligatoires&nbsp;», tu décides ce que vaut une production non remise&nbsp;: elle vaut 0, ou elle est ignorée.',
+                'L’échelle de départ place maintenant la réussite à 60&nbsp;%. Une échelle que tu as déjà garde ses seuils.',
+                '«&nbsp;Par standards&nbsp;» ne porte plus la mention «&nbsp;À l’essai&nbsp;».'
+            ]
+        },
+        {
             // 1.261 (28 nov. 2026 : l'assemblage du 28 nov. — le devis ministériel, le cours créé depuis un devis rangé, les
             // mémos du canevas, la palette « Nœuds » compacte, les familles par réglages, « Renommer » en bibliothèque) —
             // titre et huit lignes du mandat de release (Cowork, sur décision de Grégoire, 13 h 16), mot pour mot ; seule
