@@ -332,7 +332,86 @@
         if (type === FAMILLES.CIBLES) return FAMILLES.CIBLES;
         if (/standard/i.test(type)) return FAMILLES.STD;
         if (/sp[ée]cification/i.test(type)) return FAMILLES.SPE;
+        // EN POINTS (29 nov. 2026) : une pratique cumulative née en vue simple (`configuration.inscription === 'points'`) se
+        // suit ici, avec les écrans des pratiques qui cumulent. Toute autre pratique cumulative (née en vue étendue, évaluée
+        // avec des grilles) reste « autre » : elle se suit en vue étendue, comme avant.
+        if (/sommati/i.test(type) && enPoints(p)) return FAMILLES.STD;
         return 'autre';
+    }
+
+    /* ============================== EN POINTS (29 nov. 2026, lot « la vue simple note aussi en points ») ==============================
+       « La cumulative est généralement par points. […] la pratique hybride est vraiment hybride parce qu'elle permet à la
+       fois les points et les niveaux » (Grégoire, 29 nov. 2026). Une pratique EN POINTS le dit dans sa configuration
+       (`inscription: 'points'`) : ses productions portent des points (leur pondération), une case reçoit un nombre, et la
+       copie porte ce résultat en pourcentage.
+       DEUX MOTEURS EXISTANTS, AUCUN MODIFIÉ (mesuré dans le navigateur le 29 nov. 2026) :
+         · « Tous les résultats comptent » : le moteur CUMULATIF (type `sommative`) — chaque production pèse ses points ;
+         · une sélection (« les plus récents », « les meilleurs ») : le moteur PAR NIVEAUX (type `standards`), qui trie les
+           pourcentages et fait compter les résultats retenus À PARTS ÉGALES (règle acceptée par Grégoire, 13 h 44).
+       Le TYPE d'une pratique en points suit donc sa règle ; la famille que l'écran dit, elle, se déduit toujours des réglages. */
+
+    function enPoints(pratique) {
+        return !!(pratique && pratique.configuration && pratique.configuration.inscription === 'points');
+    }
+
+    /** Pose le type (et le code de la fiche) que le calcul suit. */
+    function _poserType(p, type) {
+        p.type = type;
+        p.pratiques = [type === 'sommative' ? 'SOM' : 'STD'];
+        p.configuration.type = type;
+        if (type === 'sommative' && !p.configuration.methodeCalcul) p.configuration.methodeCalcul = 'moyenne-ponderee';
+        return p;
+    }
+
+    /** Le type d'une pratique en points, selon sa règle : cumulatif quand tout compte, par niveaux (à parts égales) quand elle retient. */
+    function _typeEnPoints(pratique) {
+        return regleStd(pratique).methode === 'tous' ? 'sommative' : 'standards';
+    }
+
+    /**
+     * La pratique cumulative en points, née du modèle cumulatif fourni : tout compte, jetons refusés. Elle porte déjà la
+     * sélection « toutes » (que le moteur cumulatif ne lit pas), pour que la règle se lise et se règle comme ailleurs.
+     */
+    function pratiqueEnPoints(modeleCumulatif, { id, nom, maintenant }) {
+        const p = pratiqueDepuisModele(modeleCumulatif, { id, nom, echelleId: null, maintenant });
+        p.configuration.inscription = 'points';
+        p.configuration.notesFinales = false;
+        p.configuration.portfolio = { actif: true, utiliser: true, methodeSelection: 'tous' };
+        return _poserType(p, 'sommative');
+    }
+
+    /** La règle d'une pratique en points : la sélection, puis le type que cette sélection demande. */
+    function poserRegleEnPoints(pratique, regle) {
+        const p = poserRegleStd(pratique, regle);
+        return _poserType(p, _typeEnPoints(p));
+    }
+
+    /** « En points » ou « En niveaux » : en niveaux, le moteur par niveaux, comme avant ce lot ; en points, le type suit la règle. */
+    function poserInscription(pratique, inscription) {
+        const p = _copie(pratique);
+        p.configuration.portfolio = Object.assign({ actif: true, utiliser: true }, p.configuration.portfolio || {});
+        if (inscription === 'points') {
+            p.configuration.inscription = 'points';
+            return _poserType(p, _typeEnPoints(p));
+        }
+        delete p.configuration.inscription;
+        return _poserType(p, 'standards');
+    }
+
+    /** « Quel résultat compte après une reprise ? » : 'meilleur' (le meilleur des deux, au départ) ou 'reprise'. */
+    function repriseCompte(pratique) {
+        return ((pratique || {}).configuration || {}).repriseCompte === 'reprise' ? 'reprise' : 'meilleur';
+    }
+
+    function poserRepriseCompte(pratique, compte) {
+        const p = _copie(pratique);
+        if (compte === 'reprise') p.configuration.repriseCompte = 'reprise'; else delete p.configuration.repriseCompte;
+        return p;
+    }
+
+    /** Le total des points des productions (celles qui en ont). */
+    function totalDesPoints(productions) {
+        return (productions || []).reduce((total, p) => { const n = Number(p && p.ponderation); return total + ((Number.isFinite(n) && n > 0) ? n : 0); }, 0);
     }
 
     /** Les règles des standards offertes en vue simple : celles des deux modèles existants, et « toutes ». */
@@ -444,7 +523,8 @@
      */
     function pratiqueHybride(pratique, choix) {
         const c = choix || {};
-        const p = poserRegleStd(pratique, { methode: c.methode, nombre: c.methode === 'tous' ? undefined : c.nombre });
+        const regle = { methode: c.methode, nombre: c.methode === 'tous' ? undefined : c.nombre };
+        const p = enPoints(pratique) ? poserRegleEnPoints(pratique, regle) : poserRegleStd(pratique, regle);
         return c.reprise ? poserReprise(p, true) : p;
     }
 
@@ -842,7 +922,8 @@
         applicationVide, vueAuDemarrage,
         analyserListeCollee, refusParCause, CLES_DE_RESULTATS, PREFIXES_DU_GROUPE, elevesDuGroupe, porteursDeResultats, nomCoursParDefaut, elevesDEssai,
         trimestreDeLaDate, ficheEleve, groupeCoursLeger, productionLegere,
-        pratiqueDepuisModele, regleStd, poserRegleStd, familleDeLaPratique, blocRepriseDeclaree, jetonsReglesAilleurs, poserReprise, nombreRetenuValide, pratiqueHybride, memesReglagesHybrides,
+        pratiqueDepuisModele, regleStd, poserRegleStd, familleDeLaPratique, enPoints, pratiqueEnPoints, poserRegleEnPoints, poserInscription, repriseCompte, poserRepriseCompte, totalDesPoints,
+        blocRepriseDeclaree, jetonsReglesAilleurs, poserReprise, nombreRetenuValide, pratiqueHybride, memesReglagesHybrides,
         etiquettesDepuisLignes, refusDesCibles, poidsDUneCibleNeuve, cibleSimple, ciblesNeuves, brouillonDesCibles, gestesCibles, ciblesReglees, poidsEgaux,
         brouillonDeLaPratique, gestes, refusDesNiveaux, refusDesSpecifications, niveauxRegles, echelleReglee, niveauxChanges, poserSpecifications, NOM_ECHELLE,
         resultatsAMettreAJour, appliquerMiseAJour, colonneModifiee, poserCompte,

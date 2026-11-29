@@ -126,7 +126,11 @@ describe('Renommage « Par sélection de productions » — les vingt textes acc
     it('rien d\'autre ne bouge : le code STD, l\'identifiant, la famille du modèle, et la phrase lue par les étudiant·es', () => {
         const registre = lire('js/pratiques/pratique-registre.js');
         expect(registre).toMatch(/standards:\s*\{[^}]*code:\s*'STD'/);
-        expect(lire('js/vue-simple.js')).toContain("const MODELE_PAR_NIVEAUX = 'STD-n-meilleurs';");   // ↻ 29 nov. 2026 : l'identifiant du modèle, à sa constante
+        // ↻ 29 nov. 2026 (lot « la vue simple note aussi en points ») : la cumulative et l'hybride de la vue simple naissent
+        // EN POINTS, du modèle cumulatif. Le modèle par niveaux (`STD-n-meilleurs`) n'y est plus installé ; son identifiant
+        // et sa famille ne bougent pas là où ils vivent (js/pratiques-bibliotheque.js).
+        expect(lire('js/vue-simple.js')).toContain("const MODELE_CUMULATIF = 'SOM-litterature';");
+        expect(lire('js/pratiques-bibliotheque.js')).toMatch(/'STD-n-meilleurs': \{\s*id: 'STD-n-meilleurs',[\s\S]*?type: 'standards',/);
         expect(lire('index.html')).toContain('<option value="standards">');
         for (const f of ['js/synthese-retroaction-data.js', 'js/evaluation-retroaction.js']) {
             expect(lire(f), f).toContain('Mes standards sont très élevés à ton égard');

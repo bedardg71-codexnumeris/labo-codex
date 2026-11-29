@@ -127,7 +127,9 @@ test.describe('Vue simple · les trois familles de pratiques', () => {
         await expect(pratique.locator('.vs-intro').first()).toHaveText('Famille Hybride');   // ↻ amendement 4 : le nom répète la famille, elle ne s'affiche qu'une fois
         const r = await pratiqueDuGroupe(page);
         expect(r.pratique.nom).toBe('Hybride');
-        expect(r.pratique.inspireDe.sourceId).toBe('STD-n-meilleurs');
+        // ↻ lot « points » (29 nov. 2026) : l'hybride naît EN POINTS, du modèle cumulatif ; elle retient, donc le moteur par niveaux la calcule.
+        expect(r.pratique.inspireDe.sourceId).toBe('SOM-litterature');
+        expect(r.pratique).toMatchObject({ type: 'standards', configuration: { inscription: 'points' } });
         expect(r.pratique.configuration.portfolio).toMatchObject({ methodeSelection: 'meilleurs', nombreARetenir: 3 });
         expect(r.famille).toMatchObject({ nom: 'Hybride', motif: 'retenu-et-reprise' });
         // ↻ amendement 4 (E) : la forme que la fiche de la vue étendue écrit elle-même avec 1 jeton.
@@ -137,8 +139,8 @@ test.describe('Vue simple · les trois familles de pratiques', () => {
 
         // 5 bis. « La reprise », entre la règle et les niveaux : « Régler » la retire ; la pratique retient encore, elle reste hybride.
         const blocs = await pratique.locator('.vs-bloc').evaluateAll((ns) => ns.map((n) => n.id));
-        expect(blocs).toEqual(['vs-bloc-regle', 'vs-bloc-reprise', 'vs-bloc-niveaux']);
-        await expect(page.locator('#vs-bloc-reprise .vs-valeur')).toHaveText('Tu offres une possibilité de reprise. Après ta rétroaction, l’étudiant·e peut reprendre une production et améliorer son résultat.');
+        expect(blocs).toEqual(['vs-bloc-regle', 'vs-bloc-reprise', 'vs-bloc-inscription']);   // ↻ lot « points » : en points, « Tes niveaux » ne paraît pas
+        await expect(page.locator('#vs-bloc-reprise .vs-valeur').first()).toHaveText('Tu offres une possibilité de reprise. Après ta rétroaction, l’étudiant·e peut reprendre une production et améliorer son résultat.');   // ↻ lot « points » : une seconde ligne dit quel résultat compte
         await page.locator('#vs-bloc-reprise [data-action="VueSimple.regler"]').click();
         await page.locator('#vs-reprise-offerte').uncheck();
         await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
@@ -187,7 +189,7 @@ test.describe('Vue simple · les trois familles de pratiques', () => {
         await expect(pratique.locator('.vs-succes')).toHaveText('Reprise enregistrée. Ta pratique est maintenant hybride.');
         await expect(pratique.locator('.vs-intro').first()).toHaveText('Famille Hybride');
         expect((await pratiqueDuGroupe(page)).pratique.nom).toBe('Hybride');
-        await expect(page.locator('#vs-bloc-niveaux .vs-note').first()).toHaveText('Dans la vue simple, tu inscris le résultat d’une production en choisissant un niveau. Chaque niveau vaut un nombre de points, et ce sont ces points qui se cumulent.');
+        await expect(page.locator('#vs-bloc-niveaux')).toHaveCount(0);   // ↻ lot « points » : la cumulative est en points
         await page.locator('#vs-bloc-reprise [data-action="VueSimple.regler"]').click();
         await page.locator('#vs-reprise-offerte').uncheck();
         await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();

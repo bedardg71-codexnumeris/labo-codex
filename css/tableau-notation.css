@@ -399,3 +399,83 @@
     flex-basis: 100%;
     color: var(--texte-principal);
 }
+
+/* ============================== EN POINTS, ET LA REPRISE (29 nov. 2026) ==============================
+   Lot « la vue simple note aussi en points ». Une case en points reçoit un nombre : son champ a la taille de la case
+   (64 × 44, la cible tactile de l'iPad) et un texte de 16 px, pour que l'iPad n'agrandisse pas la page en l'ouvrant. */
+.tn-production-points {
+    display: block;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--texte-secondaire);
+}
+
+.tn-saisie {
+    box-sizing: border-box;
+    width: 64px;
+    height: 44px;
+    padding: 0 4px;
+    border: 2px solid var(--accent-primaire);
+    border-radius: 6px;
+    background: var(--surface-carte);
+    color: var(--texte-principal);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.tn-case--points {
+    font-variant-numeric: tabular-nums;
+}
+
+/* La marque d'une reprise inscrite : au coin de la case, sans couvrir le résultat. */
+.tn-case-reprise {
+    position: absolute;
+    top: 1px;
+    right: 3px;
+    font-size: 0.7rem;
+    font-weight: 400;
+    line-height: 1;
+}
+
+.tn-message {
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    border-radius: var(--radius-moyen);
+    background: var(--alerte-fond-erreur);
+    color: var(--alerte-texte-erreur);
+    border: 1px solid var(--alerte-bordure-erreur);
+    font-size: 0.9rem;
+}
+
+/* Le panneau d'une case : ses deux résultats, et ce qu'on peut y faire. Au-dessus du tableau, jamais dans la zone qui défile. */
+.tn-panneau {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: var(--radius-moyen);
+    background: var(--surface-carte);
+}
+
+.tn-panneau-titre {
+    margin: 0 0 6px;
+    font-weight: 600;
+    color: var(--texte-principal);
+}
+
+.tn-panneau-resultats {
+    margin: 0 0 8px;
+    color: var(--texte-principal);
+}
+
+.tn-panneau-gestes {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tn-panneau-gestes .btn {
+    min-height: 44px;
+}

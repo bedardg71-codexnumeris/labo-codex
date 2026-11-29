@@ -858,3 +858,345 @@ n'est pas touché.
 11. L'écran des familles, puis « Choisir l'hybride » : le champ du nombre reste sous son choix, les deux boutons du bas
     tiennent dans la largeur.
 12. La barre du haut : « Note finale » ne se voit qu'en la faisant défiler (trouvaille 5 du matin, non corrigée).
+
+---
+
+# LOT POINTS — la vue simple note aussi en points (29 nov. 2026)
+
+**Relais.** Même branche, demande de fusion n° 70, toujours en brouillon : pas de fusion, pas de bump, rien au
+changelog. **Fait** : les lettres A à E et G ; F est mesuré, pas codé. **Aucun arrêt rencontré.** **Vitest** : 12 987
+sur 12 987. **Chromium** : 83 essais sur six bancs de la vue simple (82 verts au dernier passage d'ensemble, le dernier ajusté puis
+rejoué vert), 22 sur 22 sur le tableau de la vue étendue.
+**Verdict WebKit** : aucun. Fichiers d'application touchés : `js/vue-simple.js`, `js/vue-simple-donnees.js`,
+`js/tableau-notation.js`, `js/tableau-notation-donnees.js`, `css/tableau-notation.css`, et cinq jetons anti-cache
+d'`index.html`. **Aucun des fichiers interdits n'est touché** (registre, fiche, profil, synthèse,
+assistant, fiche à deux blocs, échelles, pack de démo).
+
+## P-1. La mesure de Cowork, vérifiée
+
+| Ce que Cowork a lu | Vérifié |
+|---|---|
+| le tableau refuse toute famille hors STD et SPE | oui (`FAMILLES_DU_TABLEAU`, `_contexteDeBase`) |
+| une case fait défiler un cycle, elle ne reçoit pas de nombre | oui (`valeurSuivante`, `valeurParTouche`) |
+| `productionLegere` n'a pas de pondération | oui |
+| le moteur cumulatif lit `noteFinale` en pourcentage et la pondération de la production | oui (`calculerPerformance`, `_ponderationDe`) ; une pondération absente pèse 1, une pondération de 0 pèse 0 |
+| un résultat du tableau naît « sans grille », sans reprise ; `copieDeLaCase` montre la copie qui n'est pas remplacée | oui |
+
+**Mesuré en plus, dans le navigateur, avant de coder** (des résultats semés à la main, les deux moteurs appelés tels
+quels) : le moteur cumulatif rend 59 pour 15 sur 20, 24 sur 30 et 20 sur 50, puis 74 quand la troisième copie est
+remplacée par une reprise à 35 sur 50 ; le moteur par niveaux, donné les mêmes copies en pourcentage et « les 2
+meilleurs », rend 77,5. **Les deux moteurs lisent des résultats en points sans être modifiés.**
+
+## P-2. Quel moteur rend quel cas (point 14) — pas d'arrêt
+
+| Cas | Moteur existant | Type de la pratique |
+|---|---|---|
+| cumulative en points | le cumulatif (`js/pratiques/pratique-sommative.js`) | `sommative` |
+| hybride en points, « Tous les résultats comptent » | le cumulatif : chaque production pèse ses points | `sommative` |
+| hybride en points, « les plus récents » ou « les meilleurs » | le par niveaux (`js/pratiques/pratique-pan-standards.js`) : il trie les pourcentages et fait la moyenne des retenus, à parts égales | `standards` |
+| hybride en niveaux | le par niveaux, comme avant ce lot | `standards` |
+
+⚠ **Ce que ce choix emporte, décidé seul et à confirmer.** Aucun moteur ne rend les DEUX cas de l'hybride en points.
+Le TYPE d'une pratique en points suit donc sa règle : quand on règle « La règle qui construit la note » de « tout
+compte » à une sélection, la pratique passe du moteur cumulatif au moteur par niveaux, et l'inverse. Rien d'autre ne
+bouge dans la pratique (son identité, son nom sauf la règle de l'amendement 5, ses jetons, ses résultats). La famille
+que l'écran dit ne dépend pas du type : elle se déduit toujours des réglages. Le lot « calcul hybride unique à deux
+blocs », mené ailleurs, rendra peut-être ce passage inutile ; je n'ai rien préparé pour lui.
+
+**Une pratique en points le dit dans sa configuration** : `configuration.inscription === 'points'`. Sans cette marque,
+rien ne change : une pratique par niveaux reste par niveaux, et une pratique cumulative née en vue étendue reste
+« autre » pour la vue simple (elle se suit en vue étendue).
+
+## P-3. Ce que chaque lettre fait
+
+**A. Une production porte des points**
+1. En points, le formulaire d'une production a un champ « Points », obligatoire : un entier de 1 à 100. Il écrit la
+   pondération de la production. L'en-tête de la colonne montre le nom et « /20 ».
+2. Au-dessus du tableau : « Total des productions : 80 points sur 100. », suivi de « Il manque 20 points pour arriver à
+   100. » ou de « Le total dépasse 100 de 10 points. » La ligne ne bloque rien.
+3. Changer les points d'une production qui a des résultats : le formulaire dit « Cette production a déjà des résultats.
+   Chaque résultat gardera la même proportion des points. » **Sans risque, et aucune copie n'est réécrite** : la copie
+   porte un pourcentage, donc la même proportion des points d'aujourd'hui. Mesuré : 15 sur 20 se lit 22,5 sur 30. Un
+   résultat qui ne tombe pas juste se montre à une décimale (12,5 sur 20 se lit 18,8 sur 30 ; la copie porte 62,5 %).
+
+**B. Une case reçoit un nombre**
+4. Toucher une case ouvre un champ de nombre (clavier décimal de l'iPad, texte de 16 px pour que la page ne s'agrandisse
+   pas). De 0 aux points de la production, une décimale au plus, la virgule ou le point. « Entrée » ou quitter le champ
+   inscrit. Un champ vidé retire le résultat. Hors bornes : « Le résultat doit être entre 0 et 20. », rien n'est inscrit.
+5. « Annuler » et ⌘Z défont une inscription de points. Au clavier : un chiffre sur une case ouvre le champ avec ce
+   chiffre ; Tab et Maj+Tab inscrivent et passent à la case voisine ; les flèches haut et bas aussi ; Échap abandonne ;
+   Retour arrière sur une case la vide ; les flèches passent d'une case à l'autre.
+6. La copie porte le pourcentage dans `noteFinale`, et les points tels qu'écrits dans `pointsInscrits` (sur `pointsSur`).
+
+**C. La cumulative est en points**
+7. « Choisir la cumulative » installe une pratique née du modèle cumulatif fourni : type `sommative`, badge CUM, nom
+   « Cumulative ». Le réglage montre « La règle qui construit la note » (« La note additionne les points de toutes les
+   productions évaluées. ») et « La reprise ». Il ne montre ni « Tes niveaux » ni « L'inscription des résultats ».
+8. Elle ne reprend jamais une ancienne cumulative par niveaux laissée libre : les pratiques libres se cherchent parmi
+   celles nées du modèle cumulatif, et il faut qu'elles soient en points.
+9. La note provisoire est celle du moteur. L'écran « Note finale » et l'export fonctionnent (P-6).
+
+**D. L'hybride part en points, et peut passer aux niveaux**
+10. « Créer ma pratique hybride » installe une hybride en points. Le réglage a un bloc « L'inscription des résultats » :
+    « Comment inscris-tu le résultat d'une production ? », « En points », « En niveaux ». En niveaux, « Tes niveaux »
+    paraît et le tableau redevient celui d'avant (mesuré : l'écran Résultats d'une pratique par niveaux est identique à
+    celui d'avant le lot, aux deux boutons neutres près).
+11. Dès qu'un résultat est inscrit dans un groupe qui a cette pratique : « Ce groupe a déjà des résultats : la façon
+    d'inscrire un résultat ne change plus. », et « Régler » n'est plus offert.
+12. La règle de 13 h 44 : voir P-2.
+13. L'écran de l'hybride dit la phrase des parts égales, sous les trois choix.
+
+**Décidé seul** : le bloc « L'inscription des résultats » paraît aussi pour une pratique par niveaux qui n'est plus
+hybride (une hybride en niveaux dont on a retiré la reprise). Sans lui, elle ne pourrait plus revenir aux points.
+
+**E. La reprise garde les deux résultats**
+15. Quand la pratique offre la reprise, toucher une case qui porte un résultat ouvre un panneau au-dessus du tableau :
+    « Modifier ce résultat », « Inscrire une reprise », « Fermer ». Sans reprise offerte, la case s'écrit directement.
+16. « Inscrire une reprise » garde le premier résultat et ajoute une seconde copie (P-5). Une reprise par production et
+    par étudiant·e. La case montre le résultat qui compte et la marque « ↻ ». Toucher la case montre les deux :
+    « Premier résultat : 12 sur 20. Reprise : 16 sur 20. »
+17. Dans « La reprise » : « Quel résultat compte après une reprise ? », « Le meilleur des deux résultats » (au départ),
+    « Le résultat de la reprise ». Changer ce réglage marque de nouveau les cases à deux résultats ; aucune copie n'est
+    créée ni retirée.
+18. La même reprise vaut en niveaux : le panneau offre alors les niveaux de la colonne.
+19. « Annuler » défait une reprise inscrite et rend la case à son premier résultat. Retirer la reprise de la pratique
+    ne retire aucun résultat ni aucune reprise inscrite : les cases à deux résultats gardent leur marque et leur panneau.
+
+**L'arrêt de E n'a pas joué.** Garder deux copies ne change la note d'aucune pratique existante : seules des cases de
+la vue simple, dans une pratique qui offre la reprise, en reçoivent. En vue étendue, le tableau n'ouvre pas ce panneau.
+Une copie déjà évaluée n'est pas touchée.
+
+**G. L'accueil et les boutons**
+21. Carte 3 : le texte posé.
+22. Les boutons secondaires de la vue simple sont neutres, y compris « Annuler » et « Exporter la synthèse (CSV) » du
+    tableau quand il est montré en vue simple. **Deux écarts à la consigne, assumés** : « Régler » garde son bleu
+    (l'amendement 5 disait qu'il ne change pas, et ce lot ne le nomme pas) ; et « un seul bouton plein par écran » n'est
+    pas tenu partout — au réglage, « Enregistrer » est plein pendant qu'« Ouvrir le tableau » l'est aussi. Dis si tu
+    veux les deux alignés.
+
+## P-4. La note, calculée à la main, rendue par les vrais moteurs
+
+Le banc `tests/unit/vue-simple-points-vrai-calcul.test.js` bâtit les pratiques par les fonctions de la vue simple,
+inscrit les résultats par celles du tableau, et lit la note par `simulerIndices`. Le moteur rend la note arrondie à
+l'entier.
+
+| Cas | Résultats d'Alice Fictive | À la main | Moteur |
+|---|---|---|---|
+| cumulative en points | 15 sur 20, 24 sur 30, 20 sur 50 | 59 sur 100 | 59 |
+| la même, une seule production évaluée (Boréal Fictif) | 10 sur 20 | 10 sur 20 → 50 | 50 |
+| la même, une décimale | 12,5 sur 20, 24 sur 30 | 36,5 sur 50 → 73 | 73 |
+| la même, P1 passée de 20 à 30 points | 22,5 + 24 + 20 sur 110 | 60,45 | 60 |
+| hybride en points, sans sélection, reprises de P3 (35) et de P2 (12), **le meilleur des deux** | 15, 24, 35 | 74 sur 100 | 74 |
+| la même, **le résultat de la reprise** | 15, 12, 35 | 62 sur 100 | 62 |
+| hybride en points, **les 2 meilleurs** | 20 sur 20, 15 sur 30, 10 sur 50 | (100 + 50) ÷ 2 = 75 ; le poids des points aurait donné 70 | 75 |
+| la même, **les 2 plus récents** | les mêmes | (50 + 20) ÷ 2 = 35 | 35 |
+| la même, réglée sur « Tous les résultats comptent » | les mêmes | 45 sur 100 | 45 |
+| hybride en niveaux, deux reprises, **le meilleur des deux** | Étendu, Étendu | 100 | 100 |
+| la même, **le résultat de la reprise** | Étendu, En développement | (100 + 65) ÷ 2 = 82,5 | 83 |
+
+## P-5. Ce qu'une copie porte
+
+**Une inscription en points** (15 sur 20) — les champs d'un résultat du tableau, plus les points :
+```js
+{ sansGrille: true, grilleId: null, criteres: [], statutRemise: 'evalue', verrouillee: true,
+  niveauFinal: '', echelleId: null, noteFinale: 75, pointsInscrits: 15, pointsSur: 20 }
+```
+**Une reprise** — une seconde copie de même forme, qui nomme la première (`repriseDeId`). Celle des deux qui ne compte
+pas porte `remplaceeParId` ; l'autre ne le porte pas. C'est le mécanisme des copies remplacées des jetons de reprise :
+tous les calculs écartent déjà une copie remplacée dont la remplaçante compte.
+```js
+// le meilleur des deux, la reprise est meilleure
+{ id: 'A', noteFinale: 40, pointsInscrits: 20, pointsSur: 50, remplaceeParId: 'B' }
+{ id: 'B', noteFinale: 70, pointsInscrits: 35, pointsSur: 50, repriseDeId: 'A' }
+// le meilleur des deux, la reprise est moins bonne : c'est elle qui est marquée
+{ id: 'C', noteFinale: 80, pointsInscrits: 24, pointsSur: 30 }
+{ id: 'D', noteFinale: 40, pointsInscrits: 12, pointsSur: 30, repriseDeId: 'C', remplaceeParId: 'C' }
+```
+À égalité, la reprise compte. Le réglage vit dans la pratique : `configuration.repriseCompte: 'reprise'`, absent pour
+« le meilleur des deux ».
+
+⚠ **À savoir.** Une reprise inscrite au tableau porte `repriseDeId`. La rétroaction de l'élève, en vue étendue, compte
+les jetons de reprise utilisés par ce champ : elle comptera donc chaque reprise du tableau. La vue simple permet une
+reprise par production, la pratique déclare UN jeton : avec deux reprises, la rétroaction dirait « 2 utilisés sur 1 ».
+Je n'ai pas touché à ce code (fichier interdit). C'est le même sujet que la mesure F.
+
+## P-6. L'export CSV (point 9)
+
+« Exporter la synthèse (CSV) », au tableau et à l'écran « Note finale », produit une ligne par étudiant·e, onze
+colonnes : DA, Nom, Prénom, Groupe, Cours, Trimestre, Pratique (code), Pratique (nom), Note finale (arrondie à
+l'entier), Statut, Non comptées. Pour une cumulative en points : le code « SOM », le nom « Cumulative », la note du
+moteur arrondie à l'entier (59), le statut « provisoire » tant que « Notes finalisées » n'est pas cochée en vue
+étendue. **L'export ne contient pas les points de chaque production** : il n'a que la note. Pour une hybride en points
+qui retient, le code est « STD ».
+
+## P-7. La mesure F — séparer les jetons de délai des jetons de reprise (non codé)
+
+**Où les deux nombres sont liés aujourd'hui.**
+- La fiche n'a qu'UN champ, « jetons alloués » (`index.html:6114`, `#mat-jetons-nombre`). Elle l'écrit dans le bloc plat
+  (`lireBlocJetonsMat`, `js/pratiques-gestion.js:1686`, champ `nombre`) et le remplit avec le nombre de jetons de délai
+  (`:1621`).
+- Le code des jetons le dédouble à la lecture (`_normaliserConfigJetons`, `js/evaluation-jetons.js:87` et `:90`) : le
+  même `nombre` devient `delai.nombre` et `reprise.nombre`.
+- La forme imbriquée (l'assistant, `configuration.jetons`) porte déjà deux nombres séparés.
+
+**Ce qu'il faudrait toucher.**
+1. La fiche (`index.html`, `js/pratiques-gestion.js`) : deux champs au lieu d'un, écrits dans le bloc plat sous deux
+   noms (par exemple `nombreDelai`, `nombreReprise`).
+2. Le code des jetons (`js/evaluation-jetons.js:87-90`) : lire ces deux noms, et retomber sur `nombre` quand ils
+   manquent.
+3. **Le zéro.** Quatre lectures remplacent 0 par 2 (`|| 2`) : les deux de la ligne 87-90, et `obtenirTousTypesJetons`
+   (`:946` pour le délai, `:954` pour la reprise). Sans les corriger, « aucun jeton de délai » se lirait « 2 ». Les
+   autres lecteurs lisent déjà 0 correctement : la disponibilité (`:319`, `:321`), la rétroaction de l'élève
+   (`js/synthese-retroaction-data.js:1319-1327`), la règle de déduction (`js/pratiques/pratique-registre.js:255`).
+4. La vue simple : `blocRepriseDeclaree` écrirait alors 1 reprise et 0 délai.
+
+**Ce que devient une pratique existante** : rien, si la lecture retombe sur `nombre`. Son bloc n'a qu'un nombre ; il
+continue de valoir pour les deux. Aucune réécriture. La fiche afficherait le même nombre dans ses deux champs.
+
+**Les autres lecteurs à relire avec ce changement** : `js/evaluation-sauvegarde.js:304`, `js/evaluation-jetons.js:436`
+et `:610` (les messages « Plus de jetons… »), `js/evaluation-retroaction.js:1403`,
+`js/profil-etudiant-sections-affichage.js:268`, `js/pratiques/construction-attributs.js:145`.
+
+## P-8. Les textes à relire, avec leur écran
+
+**Posés par Cowork**
+
+| Texte | Écran |
+|---|---|
+| « Points » | Résultats, formulaire d'une production |
+| « Total des productions : 80 points sur 100. » · « Il manque 20 points pour arriver à 100. » · « Le total dépasse 100 de 10 points. » | Résultats, au-dessus du tableau |
+| « Cette production a déjà des résultats. Chaque résultat gardera la même proportion des points. » | Résultats, formulaire d'une production |
+| « Le résultat doit être entre 0 et 20. » | Résultats, sous le bandeau du tableau |
+| « La note additionne les points de toutes les productions évaluées. » | Pratique de notation (la règle) ; Résultats (bandeau du tableau) |
+| « L'inscription des résultats » · « Comment inscris-tu le résultat d'une production ? » · « En points » · « En niveaux » | Pratique de notation |
+| « Ce groupe a déjà des résultats : la façon d'inscrire un résultat ne change plus. » | Pratique de notation |
+| « Quand tu retiens des résultats, chaque résultat retenu compte autant que les autres, quel que soit le nombre de points de sa production. » | écran de l'hybride |
+| « Modifier ce résultat » · « Inscrire une reprise » | Résultats, panneau d'une case |
+| « Premier résultat : 12 sur 20. Reprise : 16 sur 20. » | Résultats, panneau d'une case |
+| « Quel résultat compte après une reprise ? » · « Le meilleur des deux résultats » · « Le résultat de la reprise » | Pratique de notation, « La reprise » |
+| « Inscris le résultat de chaque production dans un tableau : tes étudiant·es en lignes, tes productions ou tes cibles en colonnes. » | Accueil, carte 3 |
+
+Le pluriel suit le nombre (« 1 point », « 20 points »). En niveaux, la phrase des deux résultats nomme les niveaux :
+« Premier résultat : Étendu. Reprise : Développement. »
+
+**Posés par Claude Code, faute de texte dans la consigne**
+
+| Texte | Écran | Pourquoi |
+|---|---|---|
+| « Donne à la production un nombre de points : un entier de 1 à 100. » | Résultats, formulaire d'une production | le champ « Points » est obligatoire : il faut dire pourquoi rien ne s'enregistre |
+| « Inscription des résultats enregistrée. » | Pratique de notation | chaque réglage dit qu'il est enregistré |
+| « Touche une case pour écrire le résultat de la production. Au clavier : un chiffre pour écrire, Retour arrière pour vider, les flèches pour se déplacer. » | Résultats, sous le tableau | la phrase d'avant parlait de niveaux |
+| « Cette production n'a pas encore de points. Touche son titre pour lui donner des points. » | Résultats | une production créée en niveaux, dans une pratique revenue aux points, n'a pas de points |
+| « ↻ : une reprise est inscrite. Touche la case pour voir les deux résultats. » | Résultats, légende | la marque doit se lire sans survol |
+| « une reprise est inscrite » | Résultats, lu par un lecteur d'écran sur la case | la marque ne dit rien à qui n'y voit pas |
+| « 15 sur 20 » (la forme) | Résultats, lu par un lecteur d'écran sur la case, et dans le panneau | reprise de la forme de la phrase de Cowork |
+| « Fermer » | Résultats, panneau d'une case | le panneau doit pouvoir se refermer sans rien faire |
+
+## P-9. Source ou stock
+
+**Source seulement.** Une pratique NEUVE naît en points ; ses productions portent des points ; ses copies portent un
+pourcentage et les points écrits. **Le stock n'est pas touché** : aucune pratique, aucune production, aucune copie
+existante n'est réécrite par le lot.
+- Une pratique par niveaux créée avant ce lot (par l'aperçu ou en ligne) reste par niveaux : son tableau, ses
+  résultats et sa note ne changent pas. Elle gagne le bloc « L'inscription des résultats », figé si elle a des résultats.
+- Une cumulative par niveaux laissée libre n'est plus reprise par « Choisir la cumulative » : elle reste dans la
+  bibliothèque du trimestre.
+- **Trois écritures nouvelles dans des données existantes, toutes sur un geste** : « Régler » la règle d'une pratique
+  en points (son type suit) ; « Régler » l'inscription ; « Régler » « Quel résultat compte après une reprise ? », qui
+  marque de nouveau les cases à deux résultats des groupes qui ont cette pratique.
+
+## P-10. Les tests
+
+**Vitest : 992 fichiers, 12 987 essais, tous verts.** Aucun banc de note d'une pratique existante n'a été retouché.
+- Neuf : `vue-simple-points-vrai-calcul.test.js`, 23 essais sur les moteurs réels (P-4).
+- Étendu : `vue-simple-trois-familles.test.js`, de 43 à 52 essais (section I : le réglage d'une pratique en points).
+- Mis à jour, en le disant sur place : `tableau-notation-1.test.js` (F3 : le tableau porte de nouveau des mots
+  proposés, réunis sous une marque) ; `sentinelle-renommage-selection-productions.test.js` (la vue simple n'installe
+  plus le modèle par niveaux).
+
+**Break-tests du banc du vrai calcul** (huit sabotages, défaits, fichiers comparés à leur copie) :
+
+| Sabotage | Essais rouges |
+|---|---|
+| V1. la copie ne porte plus le pourcentage | 13 |
+| V2. « le meilleur des deux » fait toujours compter la reprise | 4 |
+| V3. une sélection en points garde le moteur cumulatif | 3 |
+| V4. la pratique née ne dit pas qu'elle est en points | 4 |
+| V5. une case accepte un résultat au-dessus des points de la production | 1 |
+| V6. toute pratique cumulative entre en vue simple | 1 |
+| V7. changer « quel résultat compte » ne marque plus les paires | 2 |
+| V8. inscrire une reprise écrase le premier résultat | 6 |
+
+**Trois gardes existantes ont attrapé mon propre code, corrigé avant de pousser** : la complexité (six fonctions
+passées au-dessus de 15 : huit extractions, le compte du dépôt est revenu à 433) ; les nombres à la française (une
+virgule posée hors du module commun : le tableau passe maintenant par `formaterNoteNombre`) ; deux classes CSS sans
+règle. **Un vrai défaut trouvé par le banc navigateur** : un chiffre tapé sur une case ouvrait le champ, mais le
+chiffre suivant le remplaçait ; corrigé (le curseur se place après le chiffre).
+
+**Playwright, Chromium seulement.**
+- Neuf : `vue-simple-points.spec.js`, 4 essais (la cumulative de bout en bout, les deux hybrides en points, l'hybride
+  en niveaux), tous verts.
+- Les six bancs de la vue simple ensemble : **82 sur 83** au dernier passage d'ensemble ; le rouge était une attente
+  de mon banc (le bloc « La reprise » porte maintenant deux lignes), ajustée, l'essai rejoué seul : vert. Je n'ai pas
+  rejoué l'ensemble après cet ajustement. Les écrans épinglés à part : 2 rouges sur 2, comme sur
+  `main` sous Chromium (référence WebKit) ; leur référence a reçu les écarts du lot.
+- `tableau-de-notation-1.spec.js` (le tableau de la vue étendue) : 22 sur 22.
+- **Les bancs qui éprouvent le tableau des niveaux y arrivent maintenant par trois gestes de plus** (une hybride avec
+  reprise, « En niveaux », la reprise retirée) : c'est le seul chemin que l'écran offre vers une pratique par niveaux où
+  tout compte. Un essai comptait « aucun réglage ouvert de la liste à la note » : il en compte maintenant deux, et le
+  dit ; le chemin sans aucun réglage est celui de la cumulative en points.
+
+## P-11. Ce que je n'ai pas pu vérifier
+
+- **Rien sous WebKit, ni Safari ni iPad.** Le plus incertain : le champ de nombre d'une case. Sur l'iPad, je ne sais
+  pas si le clavier décimal s'ouvre bien au toucher, si la page saute quand le tableau se redessine, ni si toucher une
+  autre case pendant qu'un champ est ouvert se comporte comme sous Chromium (j'ai écrit ce cas pour un écran tactile,
+  mais ne l'ai éprouvé qu'à la souris).
+- **Le tableau de la vue étendue pour une pratique en points.** Il accepte maintenant ces pratiques et y reçoit des
+  nombres, mais sans le panneau de la reprise. Couvert par aucun essai : je ne l'ai pas regardé.
+- **La fiche de la vue étendue pour une pratique dont le type a suivi la règle** (cumulatif, puis par niveaux) : non
+  regardée. La fiche n'offre peut-être pas les mêmes champs selon le type.
+- **Le profil et le PDF de l'élève pour une pratique en points.** J'ai fait rendre « rien » à la norme du tableau pour
+  ces pratiques, pour que le profil garde son rendu ; ce rendu, avec des résultats en points, je ne l'ai pas vu. ⚠ Une
+  hybride en points qui retient est de type par niveaux, avec des copies sans niveau : ce que le PDF en montre est à
+  regarder avant toute mise en ligne.
+- **Le mode sombre** pour le champ de nombre, le panneau et le message hors bornes.
+- **Un téléphone** : le tableau en points n'a été joué qu'à 1180 px.
+- **Les bancs Playwright hors de ces sept** : non joués.
+
+## P-12. Les gestes à faire, dans l'ordre
+
+**Sur l'iPad**, fenêtre privée neuve.
+1. Accueil : la carte 3 dit « Inscris le résultat de chaque production… ».
+2. Crée la classe, puis « Pratique de notation », « Choisir la cumulative ». Le réglage montre deux blocs : la règle
+   (« La note additionne les points… ») et « La reprise ». Pas de niveaux.
+3. « Ouvrir le tableau », « + Production » : le champ « Points ». Laisse-le vide et touche « Ajouter » : le formulaire
+   le refuse. Écris 20, ajoute. Ajoute une seconde production de 30 points.
+4. Regarde : « /20 » et « /30 » sous les titres ; la ligne « Total des productions : 50 points sur 100. Il manque 50
+   points… ».
+5. Touche une case : **le clavier des nombres s'ouvre-t-il, sans que la page s'agrandisse ?** Écris 15, touche
+   « OK » ou une autre case. Écris 12,5 dans une autre. Écris 31 dans une case de la production de 30 : « Le résultat
+   doit être entre 0 et 30. », rien n'est inscrit.
+6. **Pendant qu'un champ est ouvert, touche une autre case** : le premier résultat s'inscrit et l'autre case s'ouvre.
+7. « Annuler » : le dernier résultat part. Vide un champ : le résultat est retiré.
+8. Touche le titre de la première production, change ses points de 20 à 30 : la phrase « Chaque résultat gardera la
+   même proportion… », puis 15 devient 22,5.
+9. « Note finale » : la note de chaque personne. « Exporter la synthèse (CSV) ».
+10. « Pratique de notation », « La reprise », « Régler », coche, « Enregistrer » : « Famille Hybride », et deux blocs de
+    plus à lire (« Quel résultat compte… », « L'inscription des résultats », figée puisqu'il y a des résultats).
+11. Au tableau, touche une case qui a un résultat : le panneau, « Modifier ce résultat », « Inscrire une reprise ».
+    Inscris une reprise meilleure, puis une reprise moins bonne sur une autre case. Les deux cases portent « ↻ » ; la
+    seconde montre encore son premier résultat. Touche-la : « Premier résultat : … Reprise : … ».
+12. « La reprise », « Régler », « Le résultat de la reprise », « Enregistrer » : au tableau, la seconde case montre
+    maintenant sa reprise, et la note a baissé.
+13. « Nouveau groupe », « Créer un groupe d'essai », « Choisir l'hybride », coche la reprise, crée. Dans
+    « L'inscription des résultats », « Régler », « En niveaux » : « Tes niveaux » paraît. Au tableau, une production
+    ne demande plus de points ; inscris un niveau, touche la case de nouveau, « Inscrire une reprise », choisis un niveau.
+14. Autre groupe d'essai, « Choisir l'hybride », « Je retiens les meilleurs résultats », 2. Trois productions de 20, 30
+    et 50 points ; inscris 20, 15 et 10 : la note est 75, la troisième case est en contour.
+15. Vue étendue : ouvre la fiche d'une de ces pratiques, le tableau de notation, le profil d'une personne. Dis ce qui
+    te paraît faux.
+
+**Sur un téléphone.**
+16. Le tableau en points avec trois productions : il défile de côté, le champ de nombre reste dans l'écran.
+17. Le panneau d'une case : ses trois boutons tiennent dans la largeur.

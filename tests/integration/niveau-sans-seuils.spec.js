@@ -31,7 +31,17 @@ async function classeNoteeAvecUnNiveauAjoute(page, { nomDuPlusHaut = null } = {}
     await expect(page.locator('#simple-classe-contenu .vs-succes')).toHaveText('Classe créée : 4 étudiant·es.');
 
     await page.locator('.navigation-vue-simple [data-onglet="simple-pratique"]').click();
-    await page.locator('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]').click();
+    // ↻ lot « points » (29 nov. 2026) : « Choisir la cumulative » installe une cumulative EN POINTS. Ce banc éprouve un NIVEAU :
+    // il passe par une hybride avec reprise, réglée « En niveaux », le seul chemin de l'écran vers une pratique par niveaux.
+    await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
+    await page.locator('#vs-hybride-reprise').check();
+    await page.locator('#vs-hybride-creer').click();
+    await page.locator('#vs-bloc-inscription [data-action="VueSimple.regler"]').click();
+    await page.locator('input[name="vs-inscription"][value="niveaux"]').check();
+    await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
+    await page.locator('#vs-bloc-reprise [data-action="VueSimple.regler"]').click();
+    await page.locator('#vs-reprise-offerte').uncheck();
+    await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
     await page.locator('#vs-bloc-niveaux [data-action="VueSimple.regler"]').click();
     await page.locator('[data-action="VueSimple.niveauGeste"][data-param="ajouter"]').click();
     const rangee = page.locator('.vs-niveau-rangee').nth(5);

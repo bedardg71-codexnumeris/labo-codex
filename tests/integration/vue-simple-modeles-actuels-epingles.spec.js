@@ -97,8 +97,23 @@ for (const m of MODELES) {
         // s'installe par « Choisir la cumulative » ; les spécifications, après « Choisir l'alternative ».
         await expect(page.locator('[data-action="VueSimple.choisirFamille"]').first()).toBeVisible();
         releves.choix = await releve(page, 'pratique');
-        if (m.modele === 'STD-n-meilleurs') await page.locator('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]').click();
-        else {
+        if (m.modele === 'STD-n-meilleurs') {
+            // ↻ lot « points » (29 nov. 2026) : « Choisir la cumulative » installe une cumulative EN POINTS. Les écrans épinglés
+            // sont ceux d'une pratique par NIVEAUX où tout compte : une hybride avec reprise, réglée « En niveaux », puis la
+            // reprise retirée — le seul chemin de l'écran vers elle. Elle se lit « Cumulative ».
+            const reglage = async (bloc, pose) => {
+                await page.locator(`#vs-bloc-${bloc} [data-action="VueSimple.regler"]`).click();
+                await pose();
+                await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
+                await expect(ecran(page, 'pratique').locator('.vs-succes')).toBeVisible();
+            };
+            await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
+            await page.locator('#vs-hybride-reprise').check();
+            await page.locator('#vs-hybride-creer').click();
+            await reglage('inscription', () => page.locator('input[name="vs-inscription"][value="niveaux"]').check());
+            await reglage('reprise', () => page.locator('#vs-reprise-offerte').uncheck());
+            await allerA(page, 'pratique');   // l'écran posé, sans le message du dernier réglage
+        } else {
             await page.locator('[data-action="VueSimple.choisirFamille"][data-param="alternative"]').click();
             await page.locator(`[data-action="VueSimple.choisirModele"][data-param="${m.modele}"]`).click();
         }
@@ -196,4 +211,17 @@ for (const m of MODELES) {
  * d'avant (`48e947196`) et celle d'après : écrans « pratique » et « accueil » des deux modèles reportés EN ENTIER (les
  * boutons secondaires passent au bouton neutre : les trois de l'accueil, « Changer de famille ») ; écrans « choix »,
  * « note » et « resultats » : identiques. Verdict : celui du Mac.
+ *
+ * REPRISE VOULUE (29 nov. 2026, lot « la vue simple note aussi en points », sans WebKit). Le chemin du banc change pour le
+ * modèle par niveaux : « Choisir la cumulative » installe une cumulative EN POINTS ; les écrans épinglés restent ceux d'une
+ * pratique par niveaux où tout compte, atteinte par une hybride réglée « En niveaux », la reprise retirée. Même méthode,
+ * entre la tête d'avant (`8675e3334`) et celle d'après :
+ *   · écran « pratique » du modèle par niveaux, EN ENTIER : le bloc « L'inscription des résultats », les boutons neutres ;
+ *     celui des spécifications : identique ;
+ *   · écran « accueil » des deux modèles, EN ENTIER : le texte de la carte 3 ;
+ *   · écran « note » des deux modèles, EN ENTIER : le bouton « Ouvrir le tableau », neutre ;
+ *   · écran « resultats » des deux modèles : DEUX fragments, « Annuler » et « Exporter la synthèse (CSV) », neutres en vue
+ *     simple (vérifié : ce sont les seuls écarts) ;
+ *   · écran « choix » : identique.
+ * Verdict : celui du Mac.
  */

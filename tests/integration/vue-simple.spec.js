@@ -83,9 +83,28 @@ async function collerLaClasse(page) {
 // ↻ 29 nov. 2026 (la vue simple aux trois familles) : on choisit une FAMILLE, puis le modèle. Le modèle par niveaux
 // s'installe par « Choisir la cumulative » (toutes les productions, jetons refusés, comme avant) ; les spécifications et
 // « Par standards » se choisissent après « Choisir l'alternative ».
+// ↻ lot « points » (29 nov. 2026) : « Choisir la cumulative » installe maintenant une cumulative EN POINTS. Les essais de
+// ce banc éprouvent le tableau des NIVEAUX : ils arrivent à une pratique par niveaux où tout compte, sans reprise (celle
+// que le modèle installait avant le lot), par le seul chemin que l'écran offre — une hybride avec reprise, réglée « En
+// niveaux », puis la reprise retirée. Son nom, posé par l'application, suit sa famille : « Cumulative ».
+async function cumulativeEnNiveaux(page) {
+    const reglage = async (bloc, pose) => {
+        await page.locator(`#vs-bloc-${bloc} [data-action="VueSimple.regler"]`).click();
+        await pose();
+        await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
+        await expect(ecran(page, 'pratique').locator('.vs-succes')).toBeVisible();
+    };
+    await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
+    await page.locator('#vs-hybride-reprise').check();
+    await page.locator('#vs-hybride-creer').click();
+    await reglage('inscription', () => page.locator('input[name="vs-inscription"][value="niveaux"]').check());
+    await reglage('reprise', () => page.locator('#vs-reprise-offerte').uncheck());
+    await expect(ecran(page, 'pratique').locator('.vs-intro').first()).toHaveText('Famille Cumulative');
+}
+
 async function choisirLeModele(page, modele) {
     await allerA(page, 'pratique');
-    if (modele === 'STD-n-meilleurs') await page.locator('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]').click();
+    if (modele === 'STD-n-meilleurs') await cumulativeEnNiveaux(page);
     else {
         await page.locator('[data-action="VueSimple.choisirFamille"][data-param="alternative"]').click();
         await page.locator(`[data-action="VueSimple.choisirModele"][data-param="${modele}"]`).click();
@@ -639,6 +658,7 @@ test.describe('Vue simple · les gestes tiennent', () => {
         await allerA(page, 'resultats');
         await page.locator('#vs-tableau-hote .tn-etat-geste button').click();
         await page.fill('#vs-production-nom', 'Production 1');
+        await page.fill('#vs-production-points', '20');   // ↻ lot « points » (29 nov. 2026) : la cumulative est en points, une production porte ses points
         await page.evaluate(() => { const b = document.querySelector('[data-action="VueSimple.ajouterProduction"]'); b.click(); b.click(); });
         await expect(page.locator('#vs-tableau-hote .tn-production-titre')).toHaveText(['Production 1']);
         const comptes = await page.evaluate(() => ({ cours: window.db.getSync('cours', []).filter((c) => !c.isDemo).length, groupes: window.db.getSync(window.cle('groupesCours'), []).length,
@@ -650,10 +670,12 @@ test.describe('Vue simple · les gestes tiennent', () => {
     test('« Changer de modèle » puis le même modèle : la pratique laissée est reprise, pas doublée', async ({ page }) => {
         const erreurs = await ouvrir(page);
         await collerLaClasse(page);
-        await choisirLeModele(page, 'STD-n-meilleurs');
+        // ↻ lot « points » (29 nov. 2026) : la pratique que « Choisir la cumulative » laisse et reprend est la cumulative EN POINTS.
+        const choisirLaCumulative = async () => { await allerA(page, 'pratique'); await page.locator('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]').click(); await expect(page.locator('#vs-bloc-regle')).toBeVisible(); };
+        await choisirLaCumulative();
         await page.locator('[data-action="VueSimple.changerModele"]').click();
         await expect(page.locator('[data-action="VueSimple.choisirFamille"]')).toHaveCount(3);   // ↻ 29 nov. 2026 : trois familles   // trois modèles depuis le 21 nov. 2026 (« Par standards », à l'essai)
-        await choisirLeModele(page, 'STD-n-meilleurs');
+        await choisirLaCumulative();
         expect(await page.evaluate(() => window.db.getSync(window.cle('pratiquesConfigurables'), []).length)).toBe(1);
         expect(erreurs).toEqual([]);
     });
@@ -680,7 +702,11 @@ test.describe('Vue simple · rien n\'est imposé, rien ne se règle avant d\'avo
         await novice(page);   // classe, modèle, trois productions, des résultats : aucun « Régler »
         await allerA(page, 'note');
         await expect(ecran(page, 'note').locator('.vs-note-valeur')).toHaveText(['80', '40', '–', '–']);
-        expect(reglagesOuverts).toBe(0);
+        // ↻ lot « points » (29 nov. 2026) : ce banc suit le tableau des NIVEAUX. On n'y arrive plus sans réglage : l'hybride
+        // naît en points, et « En niveaux » puis la reprise retirée sont deux réglages (`cumulativeEnNiveaux`). Ces deux-là, et
+        // aucun autre, de la liste à la note. Le chemin SANS AUCUN réglage est maintenant celui de la cumulative en points
+        // (vue-simple-points.spec.js : de la liste à la note, « Régler » n'y est jamais touché).
+        expect(reglagesOuverts).toBe(2);
         await expect(page.locator('.vs-reglage')).toHaveCount(0);
         // Écran Pratique : la règle et les niveaux se lisent, « Régler » est à côté de chacun, et un geste ouvre le réglage.
         for (const quoi of ['regle', 'niveaux']) {
@@ -2137,7 +2163,7 @@ test.describe('Vue simple · « Par standards » trouvable (mandat du 22 nov. 20
         const textes = ecran(page, 'accueil').locator('.vs-etape-texte');
         // ↻ 29 nov. 2026 (texte 3, accepté par Grégoire) : la carte 2 nomme les trois FAMILLES, plus les trois modèles.
         await expect(textes.nth(1)).toHaveText('Choisis comment ta note se construit : par cumul, par objectifs et seuils, ou entre les deux. Tu règles ensuite la pratique que tu as choisie.');   // ↻ amendement 4 (29 nov. 2026)
-        await expect(textes.nth(2)).toHaveText('Inscris un niveau, ou acceptable / non acceptable, dans un tableau : tes étudiant·es en lignes, tes cibles ou tes productions en colonnes.');
+        await expect(textes.nth(2)).toHaveText('Inscris le résultat de chaque production dans un tableau : tes étudiant·es en lignes, tes productions ou tes cibles en colonnes.');   // ↻ lot « points » (29 nov. 2026)
         expect(erreurs).toEqual([]);
     });
 

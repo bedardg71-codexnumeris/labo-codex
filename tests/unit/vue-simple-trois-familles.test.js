@@ -54,7 +54,8 @@ function monter() {
         readyState: 'loading', addEventListener() {}, body: noeud('body'),
         getElementById: (id) => (absents.has(id) ? null : noeud(id)),
         querySelector: (s) => (s === 'input[name="vs-hybride-selection"]:checked' ? { value: saisie.methode }
-            : ((s === 'input[name="vs-regle"]:checked' && saisie.regle) ? { value: saisie.regle } : null)),
+            : ((s === 'input[name="vs-regle"]:checked' && saisie.regle) ? { value: saisie.regle }
+                : ((s === 'input[name="vs-inscription"]:checked' && saisie.inscription) ? { value: saisie.inscription } : null))),
         querySelectorAll: () => []
     };
     let n = 0;
@@ -101,23 +102,23 @@ async function creerHybride(choix) {
 
 /* ================================================================ A. CE QUE CHAQUE BOUTON INSTALLE */
 describe('A · ce que chaque bouton installe, et la famille déduite ensuite', () => {
-    it('« Choisir la cumulative » : le modèle par niveaux, toutes les productions, jetons refusés, comme avant ; famille déduite « Cumulative »', async () => {
+    // ↻ lot « points » (29 nov. 2026) : la cumulative naît EN POINTS, du modèle cumulatif fourni ; le moteur cumulatif la calcule.
+    it('« Choisir la cumulative » : une pratique cumulative EN POINTS, tout compte, jetons refusés ; famille déduite « Cumulative »', async () => {
         await b.VS.choisirFamille('cumulative');
         const p = b.pratiqueDuGroupe();
-        expect(p.nom).toBe('Cumulative');   // ↻ amendement 4 : plus de « par niveaux » dans le nom
-        expect(p.inspireDe).toEqual({ sourceId: 'STD-n-meilleurs', nom: 'N meilleures évaluations' });
-        expect(p.type).toBe('standards');
-        expect(p.configuration.portfolio).toMatchObject({ methodeSelection: 'tous', nombreARetenir: 7, minimumCompletion: 7 });
-        expect(p.jetons).toEqual({ actif: false });
+        expect(p.nom).toBe('Cumulative');
+        expect(p.inspireDe).toEqual({ sourceId: 'SOM-litterature', nom: 'Modèle cumulatif' });
+        expect(p).toMatchObject({ type: 'sommative', pratiques: ['SOM'], jetons: { actif: false } });
+        expect(p.configuration).toMatchObject({ type: 'sommative', inscription: 'points', notesFinales: false, portfolio: { methodeSelection: 'tous' } });
         expect(p.configuration.jetons).toBeUndefined();
+        expect(p.configuration.echelleId).toBeUndefined();   // le moteur cumulatif ne lit aucune échelle : aucune n'est née
+        expect(b.ecritures).toEqual(['pratiquesConfigurables', 'assignation']);
         expect(b.famille(p)).toMatchObject({ cle: 'sommative', nom: 'Cumulative', motif: 'tout-compte' });
-        // La pratique écrite est, à l'identifiant et aux dates près, celle que ce modèle installait avant le lot.
-        const avant = b.D.pratiqueDepuisModele(b.modeles['STD-n-meilleurs'], { nom: 'Cumulative', id: p.id, echelleId: p.configuration.echelleId, maintenant: p.dateAjout });
-        expect(p).toEqual(avant);
+        expect(p).toEqual(b.D.pratiqueEnPoints(b.modeles['SOM-litterature'], { nom: 'Cumulative', id: p.id, maintenant: p.dateAjout }));
     });
 
     const CAS = [
-        { titre: 'une reprise, tous les résultats', choix: { reprise: true, methode: 'tous' }, motif: 'reprise', portfolio: { methodeSelection: 'tous', nombreARetenir: 7 }, reprise: true },
+        { titre: 'une reprise, tous les résultats', choix: { reprise: true, methode: 'tous' }, motif: 'reprise', portfolio: { methodeSelection: 'tous' }, reprise: true },
         { titre: 'les plus récents, sans reprise', choix: { reprise: false, methode: 'recents', nombre: 3 }, motif: 'retenu', portfolio: { methodeSelection: 'recents', nombreARetenir: 3, minimumCompletion: 3 }, reprise: false },
         { titre: 'les meilleurs, sans reprise', choix: { reprise: false, methode: 'meilleurs', nombre: 5 }, motif: 'retenu', portfolio: { methodeSelection: 'meilleurs', nombreARetenir: 5, minimumCompletion: 5 }, reprise: false },
         { titre: 'les meilleurs et une reprise', choix: { reprise: true, methode: 'meilleurs', nombre: 4 }, motif: 'retenu-et-reprise', portfolio: { methodeSelection: 'meilleurs', nombreARetenir: 4 }, reprise: true },
@@ -127,8 +128,13 @@ describe('A · ce que chaque bouton installe, et la famille déduite ensuite', (
         it(`« Choisir l'hybride », ${cas.titre} : le même modèle, nommé « Hybride » ; famille déduite « Hybride » (${cas.motif})`, async () => {
             const p = await creerHybride(cas.choix);
             expect(p.nom).toBe('Hybride');
-            expect(p.inspireDe).toEqual({ sourceId: 'STD-n-meilleurs', nom: 'N meilleures évaluations' });
-            expect(p.type).toBe('standards');
+            // ↻ lot « points » : l'hybride naît EN POINTS, du modèle cumulatif. Son TYPE suit sa règle : le moteur cumulatif quand
+            // tout compte (chaque production pèse ses points), le moteur par niveaux quand elle retient (à parts égales).
+            expect(p.inspireDe).toEqual({ sourceId: 'SOM-litterature', nom: 'Modèle cumulatif' });
+            expect(p.type).toBe(cas.choix.methode === 'tous' ? 'sommative' : 'standards');
+            expect(p.pratiques).toEqual([cas.choix.methode === 'tous' ? 'SOM' : 'STD']);
+            expect(p.configuration.inscription).toBe('points');
+            expect(!!p.configuration.echelleId).toBe(cas.choix.methode !== 'tous');   // une échelle naît pour le seul moteur par niveaux
             expect(p.configuration.portfolio).toMatchObject(cas.portfolio);
             if (cas.reprise) {
                 // ↻ amendement 4 (E) : le bloc PLAT que la fiche de la vue étendue écrit elle-même avec 1 jeton ; rien dans `configuration.jetons`.
@@ -193,7 +199,7 @@ describe('B · sans reprise et sans sélection, la pratique serait cumulative', 
             await b.VS.choisirFamille('hybride');
             b.cocher(choix);
             b.VS.hybrideChange();
-            const p = b.D.pratiqueHybride(b.D.pratiqueDepuisModele(b.modeles['STD-n-meilleurs'], { id: 'x', nom: 'x', echelleId: null, maintenant: '' }), choix);
+            const p = b.D.pratiqueHybride(b.D.pratiqueEnPoints(b.modeles['SOM-litterature'], { id: 'x', nom: 'x', maintenant: '' }), choix);
             expect(b.famille(p).cle).toBe('standards');
         }
     });
@@ -441,7 +447,9 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
         await b.VS.choisirFamille('cumulative');
         const html = b.ecran();
         expect(html.indexOf('id="vs-bloc-regle"')).toBeLessThan(html.indexOf('id="vs-bloc-reprise"'));
-        expect(html.indexOf('id="vs-bloc-reprise"')).toBeLessThan(html.indexOf('id="vs-bloc-niveaux"'));
+        // ↻ lot « points » : une cumulative en points ne montre ni « Tes niveaux » ni « L'inscription des résultats ».
+        expect(html).not.toContain('id="vs-bloc-niveaux"');
+        expect(html).not.toContain('id="vs-bloc-inscription"');
         expect(reprise()).toBe('Tu n’offres pas de possibilité de reprise.');
         expect(ligne()).toBe('Cumulative');
         // Offrir : la cumulative devient hybride, son nom ne change pas.
@@ -498,7 +506,12 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
         const html = b.ecran();
         expect(html).toContain('<h2 class="vs-titre">Ta pratique de notation</h2>');
         expect(html).toContain('data-action="VueSimple.changerModele">Changer de famille</button>');
-        expect(html).toMatch(/id="vs-bloc-niveaux">.*?<h3 class="vs-sous-titre">Tes niveaux<\/h3>.*?<p class="vs-note">Dans la vue simple, tu inscris le résultat d’une production en choisissant un niveau\. Chaque niveau vaut un nombre de points, et ce sont ces points qui se cumulent\.<\/p>/s);
+        // ↻ lot « points » : « Tes niveaux » et sa phrase ne paraissent que pour une pratique qui inscrit en niveaux.
+        expect(html).not.toContain('Tes niveaux');
+        b = monter();
+        await creerHybride({ reprise: true, methode: 'tous' });
+        b.VS.regler('inscription'); b.saisie.inscription = 'niveaux'; await b.VS.enregistrerReglage();
+        expect(b.ecran()).toMatch(/id="vs-bloc-niveaux">.*?<h3 class="vs-sous-titre">Tes niveaux<\/h3>.*?<p class="vs-note">Dans la vue simple, tu inscris le résultat d’une production en choisissant un niveau\. Chaque niveau vaut un nombre de points, et ce sont ces points qui se cumulent\.<\/p>/s);
     });
 
     it('F13, F14 · l\'accueil montre l\'avancement : une coche par étape faite, UN bouton plein (la première étape à faire), le mot du bouton suit l\'état', async () => {
@@ -623,6 +636,115 @@ describe('H · amendement 5 : les quatre phrases, et les boutons neutres', () =>
         expect(b.ecran()).toContain('<button type="button" class="btn btn-secondaire vs-regler" data-action="VueSimple.regler"');
         b.VS.regler('reprise');
         expect(b.ecran()).toContain('<button type="button" class="btn btn-neutre" data-action="VueSimple.annulerReglage">');
+    });
+});
+
+/* ================================================================ I. LOT « POINTS » (29 nov. 2026) */
+describe('I · lot « points » : le réglage d\'une pratique en points', () => {
+    const blocs = () => (b.ecran().match(/id="vs-bloc-[a-z]+"/g) || []).map((x) => x.slice('id="vs-bloc-'.length, -1));
+    const valeur = (bloc) => (b.ecran().match(new RegExp(`id="vs-bloc-${bloc}">.*?<p class="vs-valeur">([^<]*)<\\/p>`, 's')) || [])[1];
+    const regler = async (quoi, pose) => { b.VS.regler(quoi); pose(); await b.VS.enregistrerReglage(); };
+
+    it('C7 · la cumulative : « La règle qui construit la note » et « La reprise » ; ni « Tes niveaux », ni « L\'inscription des résultats »', async () => {
+        await b.VS.choisirFamille('cumulative');
+        expect(blocs()).toEqual(['regle', 'reprise']);
+    });
+
+    it('C8 · « Choisir la cumulative » ne reprend jamais une ancienne cumulative par niveaux laissée libre ; elle reprend une cumulative en points', async () => {
+        const ancienne = b.D.pratiqueDepuisModele(b.modeles['STD-n-meilleurs'], { nom: 'Cumulative par niveaux', id: 'PRAT_ANCIENNE', echelleId: 'ECHELLE_IDME_DEPART', maintenant: '2026-11-29T08:00:00.000Z' });
+        expect(b.famille(ancienne).motif).toBe('tout-compte');   // lue « Cumulative », née du modèle par niveaux, libre
+        b.magasin.pratiquesConfigurables = [ancienne];
+        const avant = JSON.stringify(ancienne);
+        await b.VS.choisirFamille('cumulative');
+        const p = b.pratiqueDuGroupe();
+        expect(p.id).not.toBe('PRAT_ANCIENNE');
+        expect(b.D.enPoints(p)).toBe(true);
+        expect(JSON.stringify(b.magasin.pratiquesConfigurables[0])).toBe(avant);
+        // Laissée libre à son tour, la cumulative en points est reprise : aucune pratique de plus.
+        b.liberer();
+        await b.VS.choisirFamille('cumulative');
+        expect(b.pratiqueDuGroupe().id).toBe(p.id);
+        expect(b.magasin.pratiquesConfigurables).toHaveLength(2);
+    });
+
+    it('D10 · l\'hybride naît en points, avec « L\'inscription des résultats » ; « En niveaux » fait paraître « Tes niveaux » et ramène le moteur par niveaux', async () => {
+        await creerHybride({ reprise: true, methode: 'tous' });
+        expect(blocs()).toEqual(['regle', 'reprise', 'inscription']);
+        expect(valeur('inscription')).toBe('En points');
+        const avant = JSON.parse(JSON.stringify(b.pratiqueDuGroupe()));
+        await regler('inscription', () => { b.saisie.inscription = 'niveaux'; });
+        let p = b.pratiqueDuGroupe();
+        expect(blocs()).toEqual(['regle', 'reprise', 'inscription', 'niveaux']);
+        expect(valeur('inscription')).toBe('En niveaux');
+        expect(p).toMatchObject({ type: 'standards', pratiques: ['STD'], nom: 'Hybride', id: avant.id, jetons: avant.jetons });
+        expect(p.configuration.inscription).toBeUndefined();
+        expect(!!p.configuration.echelleId).toBe(true);
+        // Et retour « En points » : le moteur cumulatif (tout compte), l'échelle née reste où elle est.
+        await regler('inscription', () => { b.saisie.inscription = 'points'; });
+        p = b.pratiqueDuGroupe();
+        expect(p).toMatchObject({ type: 'sommative', pratiques: ['SOM'] });
+        expect(p.configuration.inscription).toBe('points');
+        expect(blocs()).toEqual(['regle', 'reprise', 'inscription']);
+    });
+
+    it('D11 · un résultat inscrit dans le groupe : la façon d\'inscrire ne change plus, l\'écran le dit, « Régler » n\'est plus offert, rien ne s\'écrit', async () => {
+        await creerHybride({ reprise: true, methode: 'tous' });
+        b.magasin.evaluationsSauvegardees = [{ id: 'E1', etudiantDA: '9990001', groupeCoursId: 'GC1', productionId: 'PROD_1', sansGrille: true, noteFinale: 75 }];
+        b.ecritures.length = 0;
+        b.VS.aller('pratique');
+        expect(b.ecran()).toContain('<p class="vs-note">Ce groupe a déjà des résultats : la façon d’inscrire un résultat ne change plus.</p>');
+        expect(b.ecran()).not.toMatch(/data-action="VueSimple\.regler" data-param="inscription"/);
+        b.VS.regler('inscription');
+        await b.VS.enregistrerReglage();
+        expect(b.ecritures).toEqual([]);
+        expect(b.D.enPoints(b.pratiqueDuGroupe())).toBe(true);
+    });
+
+    it('D12 · en points, le type que le calcul suit dépend de la règle : cumulatif quand tout compte, par niveaux quand elle retient', async () => {
+        await creerHybride({ reprise: true, methode: 'tous' });
+        expect(b.pratiqueDuGroupe().type).toBe('sommative');
+        await regler('regle', () => { b.saisie.regle = 'meilleurs'; b.win.document.getElementById('vs-regle-nombre').value = '2'; });
+        let p = b.pratiqueDuGroupe();
+        expect(p).toMatchObject({ type: 'standards', pratiques: ['STD'] });
+        expect(p.configuration).toMatchObject({ type: 'standards', inscription: 'points', portfolio: { methodeSelection: 'meilleurs', nombreARetenir: 2 } });
+        expect(!!p.configuration.echelleId).toBe(true);
+        await regler('regle', () => { b.saisie.regle = 'tous'; });
+        p = b.pratiqueDuGroupe();
+        expect(p).toMatchObject({ type: 'sommative', pratiques: ['SOM'] });
+        expect(b.famille(p).motif).toBe('reprise');   // toujours hybride : elle offre la reprise
+    });
+
+    it('D13 · l\'écran de l\'hybride dit la règle des parts égales, sous les choix de sélection', async () => {
+        await b.VS.choisirFamille('hybride');
+        const html = b.ecran();
+        const phrase = 'Quand tu retiens des résultats, chaque résultat retenu compte autant que les autres, quel que soit le nombre de points de sa production.';
+        expect(html).toContain(`<p class="vs-note">${phrase}</p>`);
+        expect(html.indexOf('value="meilleurs"')).toBeLessThan(html.indexOf(phrase));
+    });
+
+    it('E17 · « La reprise », quand elle est offerte, lit et règle « Quel résultat compte après une reprise ? » ; au départ, le meilleur des deux', async () => {
+        await creerHybride({ reprise: true, methode: 'tous' });
+        expect(b.ecran()).toContain('<span class="vs-libelle">Quel résultat compte après une reprise ?</span> Le meilleur des deux résultats</p>');
+        expect(b.D.repriseCompte(b.pratiqueDuGroupe())).toBe('meilleur');
+        b.VS.regler('reprise');
+        expect(b.ecran()).toMatch(/name="vs-reprise-compte" value="meilleur" checked> Le meilleur des deux résultats<\/label>.*name="vs-reprise-compte" value="reprise"> Le résultat de la reprise<\/label>/s);
+        b.VS.annulerReglage();
+        // Sans reprise offerte, le second réglage ne se lit pas.
+        b = monter();
+        await b.VS.choisirFamille('cumulative');
+        expect(b.ecran()).not.toContain('Quel résultat compte après une reprise ?');
+    });
+
+    it('G21 · la carte 3 de l\'accueil', () => {
+        expect(b.VS.MOTS.cartes[2].texte).toBe('Inscris le résultat de chaque production dans un tableau : tes étudiant·es en lignes, tes productions ou tes cibles en colonnes.');
+    });
+
+    it('G22 · les boutons secondaires de la vue simple sont neutres ; seul « Régler » garde le sien', async () => {
+        await b.VS.choisirFamille('cumulative');
+        b.VS.regler('regle');
+        const html = b.ecran();
+        expect((html.match(/class="btn btn-secondaire[^"]*"/g) || []).every((c) => /vs-regler/.test(c))).toBe(true);
+        expect(html).toContain('class="btn btn-neutre"');
     });
 });
 
