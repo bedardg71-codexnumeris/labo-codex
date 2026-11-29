@@ -144,8 +144,6 @@ class PratiquePANStandards {
         // Lire configuration
         const config = this._lireConfiguration();
         const portfolioActif = config.portfolioActif;
-        const nombreARetenir = config.nombreARetenir;
-        const methodeSelection = config.methodeSelection;
 
         // Si portfolio désactivé, retourner null (productions indépendantes)
         if (!portfolioActif) {
@@ -164,7 +162,6 @@ class PratiquePANStandards {
         const productionTerminale = window.identifierProductionTerminale(productions);
         const terminalId = productionTerminale?.id || null;
         const artefactsIds = window.obtenirArtefactsIdsPoolStd(productions, terminalId);
-        const parRecence = window.creerComparateurRecenceStd(productions);
 
         // Filtrer les évaluations de cet étudiant sur les artefacts du pool — #706 : la règle
         // unique du registre (remplacées, sans note, brouillons, portée nulle : hors note).
@@ -180,48 +177,15 @@ class PratiquePANStandards {
             return null;
         }
 
-        // Appliquer la logique de sélection selon la modalité — triée et sommée sur la note que le calcul retient
-        // (registre, 28 oct. 2026) : un réglage qui garderait la copie non recevable au pool n'aurait rien à changer ici.
-        const noteRetenue = (e) => window.noteRetenueParLeCalcul(e);
-        let artefactsRetenus = [];
-
-        switch (methodeSelection) {
-            case 'meilleurs':
-                // Trier par note décroissante et prendre les N meilleurs
-                evaluationsEleve.sort((a, b) => noteRetenue(b) - noteRetenue(a));
-                artefactsRetenus = evaluationsEleve.slice(0, nombreARetenir);
-                break;
-
-            case 'recents':
-                // Trier par récence (SSOT #394) et prendre les N plus récents
-                evaluationsEleve.sort(parRecence);
-                artefactsRetenus = evaluationsEleve.slice(0, nombreARetenir);
-                break;
-
-            case 'recents-meilleurs':
-                // Filtrer top 50% par note, puis prendre les N plus récents
-                const nombreMeilleurs = Math.max(1, Math.ceil(evaluationsEleve.length * 0.5));
-                evaluationsEleve.sort((a, b) => noteRetenue(b) - noteRetenue(a));
-                const topMeilleurs = evaluationsEleve.slice(0, nombreMeilleurs);
-                topMeilleurs.sort(parRecence);
-                artefactsRetenus = topMeilleurs.slice(0, nombreARetenir);
-                break;
-
-            case 'tous':
-                // Tous les artefacts
-                artefactsRetenus = evaluationsEleve;
-                break;
-
-            default:
-                console.warn(`[PAN] Modalité inconnue: ${methodeSelection}, utilisation de 'meilleurs' par défaut`);
-                evaluationsEleve.sort((a, b) => noteRetenue(b) - noteRetenue(a));
-                artefactsRetenus = evaluationsEleve.slice(0, nombreARetenir);
-                break;
+        // LE calcul unique à deux blocs (registre, 29 nov. 2026) : cette instance ne refait plus sa sélection. Elle lit
+        // le modèle de la même configuration que la note du profil ; les notes finales ne s'y lisent pas (un indice,
+        // calculé au fil de la session).
+        const { moyennePortfolio } = window.calculerNoteDeuxBlocs(window.lireModeleDeuxBlocs(config.configPratique), {
+            copies: evaluationsEleve, productions, idsPool: artefactsIds, terminalId, estFinale: false
+        });
+        if (moyennePortfolio === null) {
+            return null;
         }
-
-        // Calculer la moyenne du pool (N artefacts retenus)
-        const somme = artefactsRetenus.reduce((acc, e) => acc + noteRetenue(e), 0);
-        const moyennePortfolio = somme / artefactsRetenus.length;
 
         // #394 (D1) : agrégation pool + terminale ALIGNÉE sur le chemin riche.
         // Pas de terminale typée → rien n'en tient lieu, le pool vaut 100 %.
@@ -515,28 +479,22 @@ class PratiquePANStandards {
      * @private
      */
     _lireConfiguration() {
-        let portfolio = null;
+        let configPratique = null;
 
         if (this.config && this.config.modalites && this.config.modalites.configPAN) {
             // Instance simulée (#307) : config injectée, pas de lecture du stockage.
-            portfolio = this.config.modalites.configPAN.portfolio || null;
+            configPratique = this.config.modalites.configPAN;
         } else if (typeof obtenirConfigPratiqueActive === 'function') {
-            const cfgActive = obtenirConfigPratiqueActive();
-            portfolio = (cfgActive && cfgActive.portfolio) || null;
+            configPratique = obtenirConfigPratiqueActive() || null;
         }
-
-        let methodeSelection = (portfolio && portfolio.methodeSelection) || 'meilleurs';
-        if (methodeSelection === 'derniers') methodeSelection = 'recents'; // alias legacy (parité chemin riche)
+        const portfolio = (configPratique && configPratique.portfolio) || null;
 
         return {
             nombreCours: 3,                                                        // fenêtre « récents » du dépistage (3 cours = 6 artefacts)
             portfolioActif: portfolio ? portfolio.actif !== false : true,
-            // E12 (mesure du 28 oct. 2026) : ces défauts ne sont pas ceux du chemin riche (N = 4, profil-etudiant-actions.js),
-            // et l'instance n'a ni hybride ni plafonnement. Sans conséquence : `calculerNoteDuCours` (portfolio.js) ne
-            // l'atteint jamais pour une standards ; la note est celle de `calculerDetailsNoteFinale`.
-            nombreARetenir: (portfolio && portfolio.nombreARetenir) || 3,
-            minimumCompletion: (portfolio && portfolio.minimumCompletion) || 7,
-            methodeSelection: methodeSelection
+            // 29 nov. 2026 : la méthode, le nombre à retenir et les deux blocs ne se lisent plus ici. Le calcul unique
+            // (`lireModeleDeuxBlocs`, pratique-registre.js) les lit de cette configuration, comme la note du profil.
+            configPratique: configPratique || {}
         };
     }
 

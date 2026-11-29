@@ -191,17 +191,12 @@ function _obtenirConfigPortfolioCalcul(modalites, pratiqueIdDemande = null) {
         return { erreur: _diagnostiquerNoteNonCalculable() };
     }
     const configPortfolio = configPratiqueActive.portfolio;
-    let methodeSelection = configPortfolio.methodeSelection || 'meilleurs';
-    if (methodeSelection === 'derniers') methodeSelection = 'recents';
-    const configCategories = configPratiqueActive.categories
-        || (typeof obtenirConfigCategories === 'function' ? obtenirConfigCategories(pratiqueIdDemande) : null);
     return {
-        nombreARetenir: configPortfolio.nombreARetenir || 4,
+        nombreARetenir: configPortfolio.nombreARetenir || window.NOMBRE_A_RETENIR_PAR_DEFAUT,
         minimumRequis: configPortfolio.minimumCompletion || 7,
-        methodeSelection,
         reglesConformite: configPortfolio.reglesConformite || { actif: false },
-        modeHybride: !!(configCategories && configCategories.actif),
-        configCategories,
+        // 29 nov. 2026 : la pratique lue comme deux blocs (registre). La méthode et les catégories ne se relisent plus ici.
+        modele: window.lireModeleDeuxBlocs(configPratiqueActive),
         configPratique: configPratiqueActive   // lot 4 : ses productions exclues, pour le pool (la pratique demandée, #307)
     };
 }
@@ -227,93 +222,59 @@ function _filtrerEvaluationsArtefactsValides(evaluations, da, artefactsIds, term
 }
 
 // La note qu'un calcul retient pour une copie (registre, 28 oct. 2026) : sa note, ou ce que vaut une copie non recevable.
-// Les deux sélections trient et somment sur elle : un réglage qui garderait la copie au pool n'aurait rien à changer ici.
+// Le calcul unique à deux blocs (`calculerNoteDeuxBlocs`, pratique-registre.js) trie et somme sur elle ; le récit la montre.
 const noteRetenue = (e) => window.noteRetenueParLeCalcul(e);
 
-function _selectionnerArtefactsHybride(evalsArtefacts, productions, configCategories, estFinale, terminalId) {
-    const { nombreARetenir: nSelection, ponderation: pondSel } = configCategories.selection || { nombreARetenir: 4, ponderation: 65 };
-    const { ponderation: pondObl } = configCategories.obligatoires || { ponderation: 35 };
-    const productionsNonPortfolio = productions.filter(p => p.type !== 'portfolio');
-
-    const evalsSelection = evalsArtefacts.filter(ev => {
-        const prod = productionsNonPortfolio.find(p => p.id === ev.productionId);
-        return prod && prod.categorie === 'selection';
-    });
-    const evalsObligatoires = evalsArtefacts.filter(ev => {
-        const prod = productionsNonPortfolio.find(p => p.id === ev.productionId);
-        return prod && prod.categorie === 'obligatoire';
-    });
-
-    // N meilleures du pool Sélection
-    const meilleuresSelection = [...evalsSelection]
-        .sort((a, b) => (noteRetenue(b) || 0) - (noteRetenue(a) || 0))
-        .slice(0, nSelection);
-
-    const artefactsRetenus = [...meilleuresSelection, ...evalsObligatoires];
-
-    // Règle UI (wizard pratique) : « Note = 0 si production non remise ».
-    // S'applique UNIQUEMENT en mode finale (notesFinales coché). En mode
-    // provisoire (au fil de la session), les obligatoires non remises sont
-    // ignorées — elles ne pénalisent pas la note tant que la session n'est
-    // pas terminée.
-    // #339 (15 oct. 2026) — LE ZÉRO FANTÔME : l'écran laisse marquer la terminale « obligatoire »
-    // (pratiques-gestion.js, cases des catégories), mais sa copie n'entre jamais dans le pool
-    // (`_filtrerEvaluationsArtefactsValides` l'écarte) ; elle comptait pourtant au dénominateur en notes
-    // finales, comme une obligatoire non remise : un zéro pour une copie remise. La terminale garde sa
-    // propre pondération (plus bas) ; elle ne compte pas parmi les obligatoires du portfolio.
-    const nombreObligatoiresTotal = productionsNonPortfolio
-        .filter(p => p.categorie === 'obligatoire' && p.id !== terminalId).length;
-    const denominateurObl = estFinale ? nombreObligatoiresTotal : evalsObligatoires.length;
-
-    // Moyenne pondérée Hybride
-    let moyennePortfolio = null;
-    if (meilleuresSelection.length > 0 || denominateurObl > 0) {
-        const moySel = meilleuresSelection.length > 0
-            ? meilleuresSelection.reduce((s, e) => s + noteRetenue(e), 0) / meilleuresSelection.length : 0;
-        const moyObl = denominateurObl > 0
-            ? evalsObligatoires.reduce((s, e) => s + noteRetenue(e), 0) / denominateurObl : 0;
-        if (meilleuresSelection.length > 0 && denominateurObl > 0) {
-            moyennePortfolio = (moySel * pondSel + moyObl * pondObl) / (pondSel + pondObl);
-        } else if (meilleuresSelection.length > 0) {
-            moyennePortfolio = moySel;
-        } else {
-            moyennePortfolio = moyObl;
-        }
+/**
+ * Les deux blocs du calcul unique, décrits pour les lecteurs qui montrent la décomposition de la note (la carte de la
+ * note au profil, le PDF de l'élève : décision 3 du 29 nov. 2026). Des nombres seulement, ceux que le calcul a
+ * additionnés. Aucun lecteur ne refait une moyenne à partir des copies : avant, chacun des deux la refaisait, avec ses
+ * propres copies, et sa ligne ne s'additionnait pas toujours.
+ * @param {Object} blocs - `calculerNoteDeuxBlocs(...).blocs`
+ * @param {Object} modele - `lireModeleDeuxBlocs` : la règle et le nombre à retenir du bloc Sélection
+ * @returns {{selection: ?Object, obligatoires: ?Object}} les deux blocs sous la même forme :
+ *   `{ poids, moyenne, repartition, termes, diviseur, contribution }`.
+ *   - `termes` : `{ note, poids }`. Bloc Sélection : une note retenue par terme, de la plus haute à la plus basse.
+ *     Bloc Obligatoires : un terme par copie comptée, et un terme à 0 (`absente`) par production non remise que le
+ *     calcul a comptée. `poids` : la pondération de la production (« selon la pondération »), sinon 1 ;
+ *   - `diviseur` : ce par quoi le calcul a divisé la somme des termes ;
+ *   - `contribution` : la moyenne du bloc × le poids du bloc ÷ 100, ou null quand le bloc n'a rien additionné ;
+ *   - en plus, `selection.regle` et `selection.nombreARetenir` ; `obligatoires.nonRemise`, `.absentesComptees` et
+ *     `.productionIds` (les productions du bloc, comptées ou non) ; un terme compté porte `evaluationId`, sa copie.
+ */
+function _decrireBlocsDuCalcul(blocs, modele) {
+    const contribution = (moyenne, poids) => (moyenne === null || poids == null ? null : moyenne * poids / 100);
+    const selection = blocs.selection ? {
+        poids: blocs.selection.poids,
+        moyenne: blocs.selection.moyenne,
+        repartition: 'egales',
+        termes: blocs.selection.retenues.map(noteRetenue).sort((a, b) => b - a).map(note => ({ note, poids: 1 })),
+        diviseur: blocs.selection.retenues.length,
+        contribution: contribution(blocs.selection.moyenne, blocs.selection.poids),
+        regle: modele.selection.regle,
+        nombreARetenir: modele.selection.nombreARetenir
+    } : null;
+    let obligatoires = null;
+    if (blocs.obligatoires) {
+        const bloc = blocs.obligatoires;
+        const selonPonderation = bloc.repartition === 'ponderation';
+        const termes = [];
+        bloc.productions.forEach(production => {
+            const poids = selonPonderation ? Number(production.ponderation) : 1;
+            const copies = bloc.copies.filter(e => e.productionId === production.id);
+            copies.forEach(e => termes.push({ productionId: production.id, evaluationId: e.id, note: noteRetenue(e), poids, absente: false }));
+            // Une production non remise vaut 0 seulement quand le calcul l'a comptée (notes finales, réglage « vaut 0 »).
+            if (copies.length === 0 && bloc.absentesComptees) termes.push({ productionId: production.id, note: 0, poids, absente: true });
+        });
+        obligatoires = {
+            poids: bloc.poids, moyenne: bloc.moyenne, repartition: bloc.repartition,
+            termes, diviseur: bloc.denominateur, contribution: contribution(bloc.moyenne, bloc.poids),
+            nonRemise: bloc.nonRemise, absentesComptees: bloc.absentesComptees,
+            // Les productions du bloc, comptées ou non : la liste du PDF et de la carte part d'elles (29 nov. 2026, soir).
+            productionIds: bloc.productions.map(p => p.id)
+        };
     }
-    return { artefactsRetenus, moyennePortfolio };
-}
-
-function _selectionnerArtefactsLegacy(evalsArtefacts, productions, methodeSelection, nombreARetenir) {
-    // #394 (L9) : LE comparateur de récence du moteur STD (SSOT, pratique-registre.js).
-    const parRecence = window.creerComparateurRecenceStd(productions);
-
-    let artefactsRetenus = [...evalsArtefacts];
-    // Égalité à la coupure (audit du 5 sept. 2026, D-2b) : le tri est stable, l'ordre de
-    // stockage départage deux notes égales ; la note ne change pas, seul le récit nomme
-    // « écartée » l'une plutôt que l'autre. Commenté, pas de fiche.
-    if (methodeSelection === 'meilleurs' || methodeSelection === 'hybride') {
-        artefactsRetenus.sort((a, b) => noteRetenue(b) - noteRetenue(a));
-    } else if (methodeSelection === 'recents') {
-        artefactsRetenus.sort(parRecence);
-    } else if (methodeSelection === 'recents-meilleurs') {
-        const nombreMeilleurs = Math.max(1, Math.ceil(artefactsRetenus.length * 0.5));
-        artefactsRetenus.sort((a, b) => noteRetenue(b) - noteRetenue(a));
-        artefactsRetenus = artefactsRetenus.slice(0, nombreMeilleurs);
-        artefactsRetenus.sort(parRecence);
-    }
-    // #715 (21 sept. 2026) : « tous » veut dire tous — la coupe à N ne vaut que pour les modes qui
-    // trient. Avant, elle s'appliquait aussi sous « tous », dans l'ordre de stockage, et ce chemin
-    // s'écartait de l'instance (pratique-pan-standards.js, case 'tous'), qui prend tout.
-    if (methodeSelection !== 'tous') {
-        artefactsRetenus = artefactsRetenus.slice(0, nombreARetenir);
-    }
-
-    let moyennePortfolio = null;
-    if (artefactsRetenus.length > 0) {
-        const somme = artefactsRetenus.reduce((acc, e) => acc + noteRetenue(e), 0);
-        moyennePortfolio = somme / artefactsRetenus.length;
-    }
-    return { artefactsRetenus, moyennePortfolio };
+    return { selection, obligatoires };
 }
 
 function _appliquerPlafonnementConformite(moyennePortfolio, reglesConformite, deficit) {
@@ -518,8 +479,8 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
             recit: null
         };
     }
-    const { nombreARetenir, minimumRequis, reglesConformite, modeHybride: modeHybrideNote, configCategories: configCategoriesNote } = cfg;
-    let methodeSelection = cfg.methodeSelection;
+    const { nombreARetenir, minimumRequis, reglesConformite, modele } = cfg;
+    const modeHybrideNote = modele.rangement === 'categorie';   // les deux blocs, rangés par la catégorie des productions
 
     const evaluations = obtenirDonneesSelonMode('evaluationsSauvegardees') || [];
     // #883 (16 sept. 2026) — LA PORTE 1 DE #790 MANQUAIT ICI. Les familles de `js/pratiques/`
@@ -551,10 +512,10 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
     // pratiqueId / pratiqueNom : déjà résolus en tête de fonction (#127, pour couvrir
     // aussi le cas « non calculable »).
 
-    // Sélection des artefacts retenus + moyenne (Hybride ou Legacy)
-    const { artefactsRetenus, moyennePortfolio: moyenneBrute } = modeHybrideNote
-        ? _selectionnerArtefactsHybride(evaluationsArtefacts, productions, configCategoriesNote, estFinale, terminalId)
-        : _selectionnerArtefactsLegacy(evaluationsArtefacts, productions, methodeSelection, nombreARetenir);
+    // LE calcul unique à deux blocs (registre, 29 nov. 2026) : les copies retenues et la moyenne du pool.
+    const { artefactsRetenus, moyennePortfolio: moyenneBrute, blocs } = window.calculerNoteDeuxBlocs(modele, {
+        copies: evaluationsArtefacts, productions, idsPool: artefactsIds, terminalId, estFinale
+    });
 
     // Plafonnement conformité (déficit d'artefacts)
     const nombreEvalues = evaluationsArtefacts.length;
@@ -611,8 +572,8 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
     const avecArtefacts = window.poolStdFaitDArtefacts(productions, terminalId);
     const causeNoteAbsente = _causeNoteAbsenteStd(erreurConfiguration, noteFinale, evaluationsArtefacts.length, avecArtefacts, noteTerminale);
 
-    // Label méthode de sélection en français (forcer 'hybride' si actif)
-    if (modeHybrideNote) methodeSelection = 'hybride';
+    // Label méthode de sélection en français : la clé du modèle (« hybride » pour les deux blocs).
+    const methodeSelection = modele.cle;
     const methodesLabels = {
         'meilleurs': 'meilleurs',
         'recents': 'plus récents',
@@ -634,11 +595,10 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
         const p = productions.find(pr => pr.id === pid);
         return p?.titre || p?.activiteApprentissage || p?.description || pid;
     };
-    const _estObligatoireHybride = (pid) => {
-        if (!modeHybrideNote) return false;
-        const p = productions.find(pr => pr.id === pid);
-        return !!(p && p.categorie === 'obligatoire');
-    };
+    // Le bloc d'une copie retenue, tel que le calcul l'a rangée (le lecteur unique du rangement, registre) : aucun
+    // lecteur d'affichage ne relit la catégorie d'une production.
+    const _blocDeLaCopie = (e) => ((blocs.obligatoires && blocs.obligatoires.copies.includes(e)) ? 'obligatoires' : 'selection');
+    const _estObligatoireHybride = (pid) => modeHybrideNote && blocs.obligatoires.copies.some(e => e.productionId === pid);
     const _resArtefact = (e, sort, detail) => ({
         label: _titreProd(e.productionId),
         date: e.dateEvaluation || null,
@@ -727,10 +687,13 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
             artefactsRetenus: artefactsRetenus.map(e => ({
                 productionId: e.productionId,
                 note: e.noteFinale,
+                bloc: _blocDeLaCopie(e),   // « selection » ou « obligatoires » : où le calcul a rangé cette copie
                 niveau: _niveauVu(e),   // #941 lot S1 — affichage seulement
                 enPoints: typeof evaluationEnPoints === 'function' && evaluationEnPoints(e)
             })),
-            plafonnement: plafonnement
+            plafonnement: plafonnement,
+            // 29 nov. 2026 — les deux blocs tels que le calcul unique les a additionnés (le PDF de l'élève les lit).
+            blocs: _decrireBlocsDuCalcul(blocs, modele)
         },
         terminal: {
             nom: productionTerminale?.titre || productionTerminale?.activiteApprentissage || productionTerminale?.description || 'Évaluation terminale',
@@ -748,6 +711,113 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
         recit: recit
     };
 }
+
+/**
+ * DÉCISION DU 29 NOV. 2026 (soir) — PRÉVENIR L'ENSEIGNANT·E, PAS L'ÉLÈVE. Les productions du bloc Obligatoires que le
+ * calcul compte à 0 pour cet·te élève alors que ce 0 ne dit pas « non remis » :
+ *   - `pasEvaluees` : une copie est remise, mais son évaluation n'est pas terminée (brouillon, « Incomplet ; travail en
+ *     cours », aucun critère évalué) ;
+ *   - `horsDuPortfolio` : la production est dans le bloc Obligatoires sans faire partie du pool (elle compte pour 0,
+ *     même évaluée : cas `ART_OBL_HORS` du banc d'équivalence).
+ * Vide tant que les notes finales ne sont pas cochées, quand le réglage dit « Ignorée », et hors d'une pratique à bloc
+ * Obligatoires. Une production jamais remise et une copie non recevable n'y sont pas : leur 0 est la règle.
+ * Lecture seule ; les termes sont ceux du calcul (`portfolio.blocs`).
+ * @param {string} da
+ * @returns {{pasEvaluees: string[], horsDuPortfolio: string[]}} des titres de productions
+ */
+function obligatoiresCompteesAZeroSansRaison(da) {
+    const vide = { pasEvaluees: [], horsDuPortfolio: [] };
+    const details = calculerDetailsNoteFinale(da);
+    const bloc = details && details.portfolio && details.portfolio.blocs && details.portfolio.blocs.obligatoires;
+    if (!bloc || !bloc.absentesComptees) return vide;
+    const { productions, terminalId } = window.lireProductionsStdDuCoursActif();
+    const config = (typeof obtenirConfigPratiqueActive === 'function') ? obtenirConfigPratiqueActive() : null;
+    const pool = new Set(window.obtenirArtefactsIdsPoolStd(productions, terminalId, config));
+    const evaluations = (obtenirDonneesSelonMode('evaluationsSauvegardees') || []).filter(e => e.etudiantDA === da && !e.remplaceeParId);
+    const titre = (p) => p.titre || p.activiteApprentissage || p.description || p.id;
+    bloc.termes.filter(t => t.absente).forEach(terme => {
+        const production = productions.find(p => p.id === terme.productionId);
+        if (!production) return;
+        if (!pool.has(production.id)) { vide.horsDuPortfolio.push(titre(production)); return; }
+        const remise = evaluations.find(e => e.productionId === production.id && !window.evaluationNonRemise(e) && !window.evaluationNonRecevable(e));
+        if (remise) vide.pasEvaluees.push(titre(production));
+    });
+    return vide;
+}
+
+/**
+ * Le texte de l'avertissement avant de produire le PDF de l'élève, ou null quand rien n'est à dire. La première phrase
+ * est posée par Cowork (29 nov. 2026) et accordée au nombre ; celle des productions hors du portfolio et le titre sont
+ * écrits ici. Les trois sont acceptés par Grégoire (29 nov. 2026).
+ * @param {{pasEvaluees: string[], horsDuPortfolio: string[]}} zeros
+ * @returns {?{titre: string, message: string, texteConfirmer: string, texteAnnuler: string}}
+ */
+function avertissementAvantLePdf(zeros) {
+    const nommer = (titres) => {
+        const cites = titres.map(t => '«\u00a0' + t + '\u00a0»');
+        return cites.length <= 1 ? cites.join('') : cites.slice(0, -1).join(', ') + ' et ' + cites[cites.length - 1];
+    };
+    const phrases = [];
+    const n = zeros.pasEvaluees.length;
+    if (n > 0) {
+        phrases.push(n === 1
+            ? `1 production du bloc Obligatoires n'est pas encore évaluée : ${nommer(zeros.pasEvaluees)}. Dans le PDF, cette production comptera pour 0.`
+            : `${n} productions du bloc Obligatoires ne sont pas encore évaluées : ${nommer(zeros.pasEvaluees)}. Dans le PDF, ces productions compteront pour 0.`);
+    }
+    const h = zeros.horsDuPortfolio.length;
+    if (h > 0) {
+        phrases.push(h === 1
+            ? `1 production du bloc Obligatoires ne fait pas partie du portfolio : ${nommer(zeros.horsDuPortfolio)}. Dans le PDF, cette production comptera pour 0, même évaluée.`
+            : `${h} productions du bloc Obligatoires ne font pas partie du portfolio : ${nommer(zeros.horsDuPortfolio)}. Dans le PDF, ces productions compteront pour 0, même évaluées.`);
+    }
+    if (phrases.length === 0) return null;
+    return {
+        titre: 'Notes finales cochées',
+        message: 'Les notes finales sont cochées, et ' + phrases.join(' De plus, '),
+        texteConfirmer: 'Produire le PDF quand même',
+        texteAnnuler: 'Annuler'
+    };
+}
+/**
+ * « EXPORTER POUR LÉA » SUR UN GROUPE (décision de Grégoire, 29 nov. 2026) — UNE fenêtre avant l'export, jamais une par
+ * élève. Les mêmes cas que pour un·e élève (`obligatoiresCompteesAZeroSansRaison`), comptés sur tout le groupe : la
+ * fenêtre nomme les productions et COMPTE les étudiant·es, sans lister les personnes.
+ * @param {string[]} das - les étudiant·es dont un PDF part
+ * @returns {?{titre: string, message: string, texteConfirmer: string, texteAnnuler: string}} null : rien à dire
+ */
+function avertissementAvantLExportDuGroupe(das) {
+    const compter = (champ) => {
+        const parProduction = new Map();
+        das.forEach(da => obligatoiresCompteesAZeroSansRaison(da)[champ].forEach(titre => parProduction.set(titre, (parProduction.get(titre) || 0) + 1)));
+        return [...parProduction.entries()];
+    };
+    const cite = (titre) => '«\u00a0' + titre + '\u00a0»';
+    const etudiants = (n) => (n === 1 ? '1 étudiant·e' : n + ' étudiant·es');
+    const enumerer = (morceaux) => (morceaux.length <= 1 ? morceaux.join('') : morceaux.slice(0, -1).join(', ') + ' et ' + morceaux[morceaux.length - 1]);
+    const phrase = (liste, unSeul, plusieurs) => {
+        if (liste.length === 0) return null;
+        if (liste.length === 1) return unSeul(cite(liste[0][0]), liste[0][1]);
+        return plusieurs(liste.length, enumerer(liste.map(([titre, n]) => cite(titre) + ' pour ' + etudiants(n))));
+    };
+    const phrases = [
+        phrase(compter('pasEvaluees'),
+            (production, n) => `la production ${production} du bloc Obligatoires n'est pas encore évaluée pour ${etudiants(n)}. Dans ${n === 1 ? 'son' : 'leur'} PDF, cette production comptera pour 0.`,
+            (nombre, liste) => `${nombre} productions du bloc Obligatoires ne sont pas encore évaluées : ${liste}. Dans leur PDF, ces productions compteront pour 0.`),
+        phrase(compter('horsDuPortfolio'),
+            (production, n) => `la production ${production} du bloc Obligatoires ne fait pas partie du portfolio. Dans le PDF de ${etudiants(n)}, cette production comptera pour 0, même évaluée.`,
+            (nombre, liste) => `${nombre} productions du bloc Obligatoires ne font pas partie du portfolio : ${liste}. Dans leur PDF, ces productions compteront pour 0, même évaluées.`)
+    ].filter(Boolean);
+    if (phrases.length === 0) return null;
+    return {
+        titre: 'Notes finales cochées',
+        message: 'Les notes finales sont cochées, et ' + phrases.join(' De plus, '),
+        texteConfirmer: 'Exporter quand même',
+        texteAnnuler: 'Annuler'
+    };
+}
+window.avertissementAvantLExportDuGroupe = avertissementAvantLExportDuGroupe;
+window.obligatoiresCompteesAZeroSansRaison = obligatoiresCompteesAZeroSansRaison;
+window.avertissementAvantLePdf = avertissementAvantLePdf;
 
 /* ===============================
    GESTION DES JETONS PERSONNALISÉS

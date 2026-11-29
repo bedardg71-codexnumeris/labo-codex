@@ -42,6 +42,7 @@ function pdf(evaluations, { hybride = false } = {}) {
     const data = chargerScript('js/synthese-retroaction-data.js', {
         db, cle: (k) => 'test_' + k,
         libelleCopieNonRecevable: registre.libelleCopieNonRecevable,
+        evaluationNonRemise: registre.evaluationNonRemise, evaluationTravailEnCours: registre.evaluationTravailEnCours,   // 29 nov. 2026 : la liste des obligatoires
         obtenirEchelleResolue: () => ({ id: 'E1028', niveaux: NIVEAUX }),
         // Les repères de l'échelle : sans eux, le bilan ne nommerait ni force ni critère à travailler, et le banc ne
         // verrait pas qu'il se lit sur la copie entière (mutation survivante au premier break-test).
@@ -54,8 +55,13 @@ function pdf(evaluations, { hybride = false } = {}) {
         travauxStockage: { obtenirAnnotationFichier: () => null }, travauxOutils: { AUTOCOLLANTS: [] },
         obtenirPreference: () => null,
         obtenirConfigPratiqueActive: () => (hybride ? { configuration: { categories: { selection: { ponderation: 65 }, obligatoires: { ponderation: 35 } } } } : null),
+        // ↻ 29 nov. 2026 (soir) : la liste des obligatoires lit les termes du calcul (`portfolio.blocs`). Ce faux résultat les
+        // porte comme le calcul les rend : la copie de P1 est un terme si elle est recevable, aucun terme sinon (hors du portfolio).
         calculerDetailsNoteFinale: () => (hybride ? { portfolio: { methodeSelection: 'hybride', moyenne: 61.75, nombreEvalues: 1,
-            artefactsRetenus: [{ productionId: 'P2', niveau: 'E', note: 95 }] } } : null)
+            artefactsRetenus: [{ productionId: 'P2', niveau: 'E', note: 95, bloc: 'selection' }],
+            blocs: { selection: null, obligatoires: { productionIds: ['P1'], termes: evaluations
+                .filter(e => e.productionId === 'P1' && !registre.evaluationNonRecevable(e))
+                .map(e => ({ productionId: 'P1', evaluationId: e.id, note: e.noteFinale, poids: 1, absente: false })) } } } } : null)
     }).syntheseRetroactionData;
     const rendu = chargerScript('js/synthese-retroaction-rendu.js', { db, cle: (k) => 'test_' + k, echapperHtml: (s) => String(s) }).syntheseRetroactionRendu;
     const avant = JSON.parse(JSON.stringify(evaluations));

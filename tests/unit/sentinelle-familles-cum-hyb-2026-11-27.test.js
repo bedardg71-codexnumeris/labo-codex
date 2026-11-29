@@ -80,7 +80,10 @@ describe('B · les libellés hors registre', () => {
         expect(html).toContain('<strong>CUM</strong> (Cumulative) : toutes les évaluations sommatives comptent, chacune à sa pondération, sans reprise.');
         expect(html).toContain('<strong>HYB</strong> (Hybride) : un cumul où une note peut être révisée, en retenant certaines productions ou en offrant des reprises.');
         expect(html).toContain('<strong>Hybride</strong>&nbsp;: la note retient les résultats');
-        expect(html).toMatch(/<option value="hybride"[^>]*>Deux blocs \(N meilleures \+ Obligatoires\)<\/option>/);
+        // ↻ 29 nov. 2026 (calcul hybride unique) : le menu « Mode de sélection » et son option « Deux blocs » sont partis de
+        // la fiche ; les deux blocs y sont deux cartes, chacune avec sa case « Utiliser ce bloc » (maquette du 28 nov.).
+        expect(html).not.toContain('id="mat-portfolio-selection"');
+        expect(html.match(/<span>Utiliser ce bloc<\/span>/g)).toHaveLength(2);
         expect(html).not.toContain('Hybride (N meilleures + Obligatoires)');
     });
     it('la bibliothèque : noms, résumés et bulles', () => {

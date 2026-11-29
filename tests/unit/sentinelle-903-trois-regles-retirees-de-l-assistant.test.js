@@ -83,6 +83,8 @@ const globaux = {
 };
 const win = chargerScript('js/pratiques/modalites-evaluation.js', globaux);
 chargerScript('js/pratiques/construction-attributs.js', globaux, win);
+// 29 nov. 2026 (calcul hybride unique) : l'assistant règle les deux blocs d'une pratique d'après le modèle du calcul (registre).
+{ const registre = chargerScript('js/pratiques/pratique-registre.js', {}, {}); win.lireModeleDeuxBlocs = registre.lireModeleDeuxBlocs; win.rangementPropreDeLaPratique = registre.rangementPropreDeLaPratique; }
 chargerScript('js/wizard-pratique-v2.js', globaux, win);
 for (const f of ['creerPratiqueV2', 'chargerPratiqueExistante', 'conserverReglesRetirees', 'deduireTypePratique'])
     if (typeof win[f] !== 'function') throw new Error('banc incomplet : ' + f);

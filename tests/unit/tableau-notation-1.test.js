@@ -360,7 +360,7 @@ describe('D · la Liste des évaluations', () => {
 /* ================================================================ E */
 describe('E · l\'écran (sécurité et règle dite)', () => {
     const ecran = chargerScript('js/tableau-notation.js', { db: { getSync: (k, d) => (d !== undefined ? d : null) }, echapperHtml: (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') },
-        { TableauNotationDonnees: donnees }).TableauNotation;
+        { lireModeleDeuxBlocs: registre.lireModeleDeuxBlocs, TableauNotationDonnees: donnees }).TableauNotation;
     it('E1 une couleur d\'échelle n\'entre dans `style` que si elle en est une', () => {
         expect(ecran.couleurSure('#a02030')).toBe('#a02030');
         expect(ecran.couleurSure('var(--niveau-attention-nul)')).toBe('var(--niveau-attention-nul)');
@@ -396,7 +396,7 @@ describe('F · les mots validés', () => {
     const WINDOWS = { platform: 'Win32', userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36' };
     const LINUX = { platform: 'Linux x86_64', userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36' };
     const ecranSur = (navigator) => chargerScript('js/tableau-notation.js', { db: { getSync: (k, d) => (d !== undefined ? d : null) }, echapperHtml: echapper, navigator },
-        { TableauNotationDonnees: donnees }).TableauNotation;
+        { lireModeleDeuxBlocs: registre.lireModeleDeuxBlocs, TableauNotationDonnees: donnees }).TableauNotation;
     const ecran = ecranSur(MAC);
     const ctxStd = (extra) => Object.assign({ etat: 'ok', famille: 'STD', pratiqueId: 'p', pratiqueNom: 'Pratique fictive', config: { portfolio: { nombreARetenir: 4, methodeSelection: 'meilleurs' } },
         echelle: ECHELLE, etudiants: [{ da: '2000001', prenom: 'Alice', nom: 'Fictive' }], productions: [{ id: 'P1', titre: 'Production fictive' }], evaluations: [], terminalId: 'T1' }, extra || {});
@@ -420,7 +420,7 @@ describe('F · les mots validés', () => {
         expect(lire('js/pratiques/pratique-registre.js')).not.toContain("'Aucun artefact du portfolio n");
         const sim = (cause) => () => ({ noteConstructible: false, P: 0, causeNonConstructible: cause, details: null });
         const avecCause = (cause) => chargerScript('js/tableau-notation.js', { db: { getSync: (k, d) => (d !== undefined ? d : null) }, simulerIndices: sim(cause), echapperHtml: echapper, navigator: MAC },
-            { TableauNotationDonnees: donnees }).TableauNotation.construireHTML(ctxStd());
+            { lireModeleDeuxBlocs: registre.lireModeleDeuxBlocs, TableauNotationDonnees: donnees }).TableauNotation.construireHTML(ctxStd());
         for (const cause of [registre.causeNoteStdSansProductionNotee(true, false), registre.causeNoteStdSansProductionNotee(false, false)]) {
             expect(avecCause(cause)).toContain('<span class="tn-note-detail">' + echapper(cause) + '</span>');
         }
@@ -469,7 +469,7 @@ describe('F · les mots validés', () => {
         const phrase = 'L’échelle a changé depuis la saisie : ce résultat compte encore pour 75. Ressaisis le niveau pour prendre la valeur d’aujourd’hui.';
         const E80 = { id: 'E0', nom: 'IDME', niveaux: ECHELLE.niveaux.map(n => (n.code === 'M' ? Object.assign({}, n, { valeurCalcul: 80 }) : n)) };
         const html = chargerScript('js/tableau-notation.js', { db: { getSync: (k, d) => (d !== undefined ? d : null) }, echapperHtml: echapper, navigator: MAC,
-            obtenirEchelleResolue: (id) => (id === 'E0' ? E80 : null) }, { TableauNotationDonnees: donnees }).TableauNotation
+            obtenirEchelleResolue: (id) => (id === 'E0' ? E80 : null) }, { lireModeleDeuxBlocs: registre.lireModeleDeuxBlocs, TableauNotationDonnees: donnees }).TableauNotation
             .construireHTML(ctxStd({ evaluations: [{ id: 'SG', etudiantDA: '2000001', productionId: 'P1', sansGrille: true, criteres: [], niveauFinal: 'M', noteFinale: 75, echelleId: 'E0', verrouillee: true }] }));
         expect(html).toContain(`title="${phrase}"`);
         expect(html).toContain(`Maîtrise. ${phrase}"`);
@@ -480,7 +480,7 @@ describe('F · les mots validés', () => {
         const ligne = '≠ : l’échelle a changé depuis la saisie. Ressaisis le niveau pour prendre la valeur d’aujourd’hui.';
         const E80 = { id: 'E0', nom: 'IDME', niveaux: ECHELLE.niveaux.map(n => (n.code === 'M' ? Object.assign({}, n, { valeurCalcul: 80 }) : n)) };
         const rendre = (echelle, evaluations) => chargerScript('js/tableau-notation.js', { db: { getSync: (k, d) => (d !== undefined ? d : null) }, echapperHtml: echapper, navigator: IPAD,
-            obtenirEchelleResolue: (id) => (id === 'E0' ? echelle : null) }, { TableauNotationDonnees: donnees }).TableauNotation.construireHTML(ctxStd({ evaluations }));
+            obtenirEchelleResolue: (id) => (id === 'E0' ? echelle : null) }, { lireModeleDeuxBlocs: registre.lireModeleDeuxBlocs, TableauNotationDonnees: donnees }).TableauNotation.construireHTML(ctxStd({ evaluations }));
         const saisie = [{ id: 'SG', etudiantDA: '2000001', productionId: 'P1', sansGrille: true, criteres: [], niveauFinal: 'M', noteFinale: 75, echelleId: 'E0', verrouillee: true }];
         const marquee = rendre(E80, saisie);
         expect(marquee).toContain('tn-case--valeur-changee');

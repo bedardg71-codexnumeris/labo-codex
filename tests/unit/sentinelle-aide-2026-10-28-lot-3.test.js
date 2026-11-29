@@ -69,10 +69,16 @@ describe('#1152 lot 3 · un seul glossaire', () => {
         expect(terme('indice-a-assiduite').definition).toContain('Ce n\'est pas un jugement sur la qualité de sa participation');
         // Lot 5 des standards sans portfolio : `index.html` laisse les trois modes vides, le registre les pose (ici, la variante « artefacts »).
         const registre = lire('js', 'pratiques', 'pratique-registre.js');
-        const modes = [...tranche(registre, 'artefacts: {', 'productions: {').matchAll(/mode[A-Z][a-z]+: '([^']+)'/g)].map((m) => m[1])
-            .concat([...tranche(html, '<select id="mat-portfolio-selection"', '</select>').matchAll(/<option value="[a-z]+">([^<]+)<\/option>/g)].map((m) => m[1]));
-        expect(modes).toHaveLength(4);
-        for (const mode of modes) expect(terme('portfolio').definition).toContain(`« ${mode} »`);
+        // ↻ 29 nov. 2026 (calcul hybride unique) : le menu « Mode de sélection » de la fiche est parti (les deux cartes de
+        // « Construction de la note » le remplacent) ; le quatrième mode se lisait dans ses options. Les trois modes du
+        // registre servent toujours à l'assistant. L'entrée « portfolio » du glossaire cite encore l'ancien menu : elle est
+        // listée au rapport du lot parmi les textes à réécrire par Grégoire, et ce banc ne la juge plus sur ce mot.
+        const modes = [...tranche(registre, 'artefacts: {', 'productions: {').matchAll(/mode[A-Z][a-z]+: '([^']+)'/g)].map((m) => m[1]);
+        expect(modes).toHaveLength(3);
+        // ↻ 29 nov. 2026 (soir) : l'entrée « portfolio » est récrite et acceptée par Grégoire. Elle ne cite plus les modes du
+        // menu : elle décrit les deux blocs de la fiche.
+        expect(terme('portfolio').definition).toBe('Un portfolio est une production qui regroupe plusieurs artefacts. Ta pratique de notation décide quels artefacts comptent dans la note, d\'après ses deux blocs : le bloc « Sélection » retient une partie des artefacts (les meilleurs, les plus récents, ou les plus récents parmi les meilleurs), et le bloc « Obligatoires » les compte tous. Un artefact n\'a pas de pondération : c\'est le portfolio qui porte la pondération dans la note finale.');
+        expect(terme('portfolio').definition).not.toContain('Mode de sélection');
     });
 
     it('aucune définition ne redit une valeur que le dossier a trouvée fausse', () => {

@@ -65,41 +65,47 @@ async function noteDuProfil(page) {
     return page.locator('#contenuProfilEtudiant .note-finale-section .note-finale-total');
 }
 
-test('CHIM-1 · sans « Artefact » : la liste paraît, toutes cochées ; décocher le Laboratoire 1 change la note du profil', async ({ page }) => {
+// ↻ 29 nov. 2026 (calcul hybride unique) : la liste « Productions qui comptent dans la note » est partie avec le menu
+// « Mode de sélection ». Son geste vit dans la liste unique « Où va chaque production » : « Hors de la note » écrit les
+// mêmes `productionsExclues`, et la note du profil change de la même façon. Les deux textes du lot 4 (TITRE, AIDE) ne
+// s'affichent plus : la maquette acceptée le 28 nov. porte les siens.
+test('CHIM-1 · sans « Artefact » : chaque production est dans le bloc ; ranger le Laboratoire 1 « Hors de la note » change la note du profil', async ({ page }) => {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     await poser(page, { productions: CHIMIE, evaluations: NOTES_CHIMIE, methodeSelection: 'tous' });
     await expect(await noteDuProfil(page)).toHaveText(/^\s*77(,0)?\s%\s*$/);
 
     await ouvrirPratique(page);
-    const bloc = page.locator('#mat-productions-comptees');
-    await expect(bloc).toBeVisible();
-    await expect(bloc.locator('p').nth(0)).toHaveText(TITRE);
-    await expect(bloc.locator('p').nth(1)).toHaveText(AIDE);
-    const cases = bloc.locator('input[type="checkbox"]');
-    await expect(cases).toHaveCount(5);
-    for (let i = 0; i < 5; i++) await expect(cases.nth(i)).toBeChecked();
+    const liste = page.locator('#mat-rangement-liste');
+    await expect(liste.locator('fieldset')).toHaveCount(5);
+    // « Toutes » se lit comme le bloc Obligatoires seul : les cinq productions y sont.
+    await expect(page.locator('#mat-bloc-obligatoires-actif')).toBeChecked();
+    await expect(page.locator('#mat-bloc-selection-actif')).not.toBeChecked();
+    await expect(liste.locator('input[value="obligatoires"]:checked')).toHaveCount(5);
+    expect(TITRE.length > 0 && AIDE.length > 0).toBe(true);   // le fichier de textes du lot 4 reste lisible (archive)
 
-    await bloc.locator('input[data-prod-id="L1"]').click();
-    await expect(bloc.locator('input[data-prod-id="L1"]')).not.toBeChecked();
+    await liste.locator('input[data-prod-id="L1"][value="hors"]').check();
     await page.waitForFunction((T) => {
         const p = (window.db.getSync(T + '_pratiquesConfigurables', []) || [])[0];
         return JSON.stringify(p && p.configuration.productionsExclues) === '["L1"]';
     }, T);
+    await expect(liste.locator('input[data-prod-id="L1"][value="hors"]')).toBeChecked();
 
     await expect(await noteDuProfil(page)).toHaveText(/^\s*78,8\s%\s*$/);   // 78,75, affichée à une décimale
     expect(erreurs).toEqual([]);
 });
 
-test('GREG · six artefacts : la liste ne paraît pas', async ({ page }) => {
+test('GREG · six artefacts : chaque artefact est dans le bloc Sélection, aucun n\'en sort', async ({ page }) => {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     await poser(page, { productions: GREG, evaluations: [[DA, 'A1', 60], [DA, 'T1', 82]], methodeSelection: 'meilleurs' });
     await ouvrirPratique(page);
-    // La liste se décide après la lecture des productions : on attend que le formulaire soit rempli.
-    await expect(page.locator('#mat-portfolio-selection')).toHaveValue('meilleurs');
     await expect(page.locator('#mat-config-pan-standards')).toBeVisible();
-    await expect(page.locator('#mat-productions-comptees')).toBeHidden();
-    await expect(page.locator('#mat-productions-comptees input[type="checkbox"]')).toHaveCount(0);
+    await expect(page.locator('input[name="mat-selection-regle"][value="meilleurs"]')).toBeChecked();
+    const liste = page.locator('#mat-rangement-liste');
+    await expect(liste.locator('fieldset')).toHaveCount(6);   // les six artefacts ; ni le conteneur, ni la terminale
+    await expect(liste.locator('input[value="selection"]:checked')).toHaveCount(6);
+    await expect(liste.locator('input[value="hors"]:disabled')).toHaveCount(6);
+    await expect(page.locator('#mat-rangement-note')).toHaveText('Tous les artefacts du portfolio comptent dans le bloc utilisé. Pour sortir un artefact de la note, utilise les deux blocs.');
     expect(erreurs).toEqual([]);
 });

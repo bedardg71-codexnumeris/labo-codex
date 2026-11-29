@@ -144,10 +144,11 @@ describe('#1207 — en sommative, « Note actuelle du cours » ; en pratique alt
             ? [{ id: 'A1', titre: 'Artefact 1', type: 'artefact-portfolio', categorie: 'selection' }, { id: 'A9', titre: 'Artefact 9', type: 'artefact-portfolio', categorie: 'obligatoire' }]
             : [{ id: 'A1', titre: 'Artefact 1', type: 'artefact-portfolio' }];
         const copies = hybride ? [COPIE, { ...COPIE, id: 'E9', productionId: 'A9' }] : [COPIE];
-        const retenus = copies.map((c) => ({ productionId: c.productionId, niveau: 'D', note: 74 }));
+        const retenus = copies.map((c) => ({ productionId: c.productionId, niveau: 'D', note: 74, bloc: c.productionId === 'A9' ? 'obligatoires' : 'selection' }));
         const data = chargerScript('js/synthese-retroaction-data.js', {
             db: { getSync: (k, d) => (d !== undefined ? d : null), get: async () => null, set: async () => {}, setSync: () => {} },
             cle: (k) => 'test_' + k,
+            evaluationNonRemise: () => false, evaluationTravailEnCours: () => false,   // 29 nov. 2026 : la liste des obligatoires lit ces deux règles du registre
             obtenirEchelleResolue: () => null,
             obtenirDonneesSelonMode: (k) => (k === 'productions' ? productions : k === 'evaluationsSauvegardees' ? copies : []),
             obtenirTrimestreActif: () => ({ id: 'T1', nom: 'A2026' }),
@@ -159,7 +160,12 @@ describe('#1207 — en sommative, « Note actuelle du cours » ; en pratique alt
             obtenirIdPratiqueActive: () => 'P1',
             obtenirConfigPratiqueActive: () => (sommative ? { notesFinales } : { configuration: { notesFinales, categories } }),
             jetonsDeclares: () => (jetons ? { actif: true } : null),
-            calculerDetailsNoteFinale: () => (sommative ? null : { portfolio: { methodeSelection: hybride ? 'hybride' : 'meilleurs', moyenne: 74, nombreEvalues: copies.length, artefactsRetenus: retenus } }),
+            // 29 nov. 2026 (décision 3) : la ligne de calcul du PDF vient des deux blocs du calcul unique (`portfolio.blocs`).
+            calculerDetailsNoteFinale: () => (sommative ? null : { portfolio: { methodeSelection: hybride ? 'hybride' : 'meilleurs', moyenne: 74, nombreEvalues: copies.length, artefactsRetenus: retenus,
+                blocs: hybride ? {
+                    selection: { poids: 65, moyenne: 74, repartition: 'egales', termes: [{ note: 74, poids: 1 }], diviseur: 1, contribution: 74 * 65 / 100 },
+                    obligatoires: { poids: 35, moyenne: 74, repartition: 'egales', productionIds: ['A9'], termes: [{ productionId: 'A9', evaluationId: 'E9', note: 74, poids: 1, absente: false }], diviseur: 1, contribution: 74 * 35 / 100 }
+                } : { selection: null, obligatoires: null } } }),
             simulerIndices: () => (sommative ? { recit: { famille: 'SOM', synthese: { noteFinale: 74 }, resultats: [{ sort: 'compte', label: 'Artefact 1', note: 74 }] } } : { recit: null })
         });
         const rendu = chargerScript('js/synthese-retroaction-rendu.js', {

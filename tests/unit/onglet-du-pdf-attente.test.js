@@ -205,7 +205,22 @@ describe('fiche 7 — les autres exports d\'une rétroaction en un seul PDF pass
     const src = readFileSync(path.join(RACINE, 'js/travaux-export-pdf.js'), 'utf8');
     const corpsDe = (nom) => tranche(src, 'async function ' + nom + '(', '\n    }\n', { longueurMin: 200 });
 
-    for (const nom of ['exporterPDF', 'exporterDossierComplet']) {
+    // ↻ 29 nov. 2026 (calcul hybride unique) : chaque export d'un·e élève passe d'abord par `_apresAccord` (l'avertissement
+    // des notes finales, s'il y a lieu). Sans avertissement, `_apresAccord` lance l'export AUSSITÔT, sans attente ni
+    // promesse : la fonction qui exporte (`_…Accepte`) ouvre toujours l'onglet avant sa première attente.
+    it('`_apresAccord` lance l\'export sans attente quand rien n\'est à dire, et les deux exports publics n\'attendent rien', () => {
+        const accord = tranche(src, 'function _apresAccord(', '\n    }\n', { longueurMin: 100 });
+        expect(accord).toContain('if (accepte === true) return exporter();');
+        expect(accord).not.toContain('await ');
+        for (const [nom, suite] of [['exporterPDF', '_exporterPDFAccepte'], ['exporterDossierComplet', '_exporterDossierCompletAccepte']]) {
+            const corps = tranche(src, '    function ' + nom + '(', '\n    }\n', { longueurMin: 100 });
+            expect(corps, nom).toContain(suite + '(');
+            expect(corps, nom).toContain('return _apresAccord(');
+            expect(corps, nom).not.toContain('await ');
+        }
+    });
+
+    for (const nom of ['_exporterPDFAccepte', '_exporterDossierCompletAccepte']) {
         it(`${nom} : l'onglet s'ouvre dans le geste, avant la première attente`, () => {
             const corps = corpsDe(nom);
             const ouverture = corps.indexOf('_ouvrirOngletPour(');
@@ -214,7 +229,7 @@ describe('fiche 7 — les autres exports d\'une rétroaction en un seul PDF pass
         });
     }
 
-    for (const nom of ['exporterPDF', 'exporterDossierComplet', 'exporterSyntheseSeule']) {
+    for (const nom of ['_exporterPDFAccepte', '_exporterDossierCompletAccepte', 'exporterSyntheseSeule']) {   // ↻ 29 nov. 2026 : les fonctions qui exportent
         it(`${nom} : le PDF va à l'onglet, le téléchargement seulement en repli`, () => {
             const corps = corpsDe(nom);
             expect(corps).not.toMatch(/doc\.save\(/);

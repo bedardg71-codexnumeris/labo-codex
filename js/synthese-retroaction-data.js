@@ -1432,6 +1432,48 @@
         };
     }
 
+    /** Le bloc Obligatoires tel que le calcul l'a additionné (`portfolio.blocs`) ; vide hors d'une pratique à deux blocs. */
+    function blocObligatoiresDuCalcul(portfolio, estHybride) {
+        return (estHybride && portfolio.blocs && portfolio.blocs.obligatoires) || { productionIds: [], termes: [] };
+    }
+
+    /** Les mots d'une obligatoire que le calcul ne compte pas avec un résultat (acceptés par Grégoire le 29 nov. 2026). */
+    const MOTS_OBLIGATOIRE_SANS_RESULTAT = { brouillon: 'pas encore évaluée', travailEnCours: 'travail en cours' };
+
+    /**
+     * Une ligne de la liste des obligatoires du PDF. DÉCISION DE GRÉGOIRE (29 nov. 2026) : LA LISTE NE MONTRE QUE CE QUE
+     * LE CALCUL COMPTE. Elle lit les mêmes termes que la ligne du calcul (`portfolio.blocs.obligatoires.termes`) :
+     *   - une production comptée avec son résultat montre CE résultat (une reprise en brouillon ne remplace pas
+     *     l'originale) ;
+     *   - une copie remise que le calcul ne compte pas ne montre aucun résultat : « pas encore évaluée » (évaluation en
+     *     brouillon), « travail en cours » (statut « Incomplet ; travail en cours »), ou son libellé de non-recevabilité ;
+     *   - une production jamais remise : « non remis », comme avant.
+     * Avant : la première copie non remplacée qui portait un résultat, comptée ou non.
+     */
+    /** « travail en cours » pour une copie au statut « Incomplet ; travail en cours », sinon « pas encore évaluée ». */
+    function motDUneCopieNonComptee(copie) {
+        const enCours = typeof evaluationTravailEnCours === 'function' && evaluationTravailEnCours(copie);
+        return enCours ? MOTS_OBLIGATOIRE_SANS_RESULTAT.travailEnCours : MOTS_OBLIGATOIRE_SANS_RESULTAT.brouillon;
+    }
+
+    function decrireObligatoire(prod, da, evaluations, blocObligatoires, obtenirEcheance) {
+        const terme = blocObligatoires.termes.find(t => t.productionId === prod.id && !t.absente);
+        const comptee = terme ? evaluations.find(e => e.id === terme.evaluationId) : null;
+        // La copie remise que le calcul ne compte pas (28 oct. 2026 : une non recevable montre son libellé, sans résultat).
+        const autre = comptee ? null : evaluations.find(e => e.productionId === prod.id && e.etudiantDA === da && !e.remplaceeParId
+            && !(typeof evaluationNonRemise === 'function' && evaluationNonRemise(e)));
+        const libelle = autre ? libelleNonRecevable(autre) : null;
+        const motSansResultat = (autre && !libelle) ? motDUneCopieNonComptee(autre) : null;
+        return {
+            titre:    prod.titre || 'Production',
+            niveau:   libelle || (comptee ? (comptee.niveauFinal || null) : null),
+            note:     comptee && typeof terme.note === 'number' ? terme.note : null,
+            motSansResultat: motSansResultat,
+            activite: prod.activiteApprentissage || prod.description || '',
+            echeance: obtenirEcheance(prod)
+        };
+    }
+
     function construireNoteProvisoire(da, niveauxSeulement) {
         if (!da || typeof calculerDetailsNoteFinale !== 'function') return null;
         let details;
@@ -1450,7 +1492,9 @@
         const estHybride = String(portfolio.methodeSelection || '').indexOf('hybride') !== -1;
         const estFinale = cfgConfiguration.notesFinales === true;
 
-        // Pondérations en mode hybride — uniquement depuis la config catégories.
+        // Pondérations en mode hybride — uniquement depuis la config catégories : ce que la pratique DÉCLARE, pour le
+        // badge de chaque colonne et le message d'une pondération manquante. La décomposition, elle, vient du calcul
+        // unique (`portfolio.blocs`, décision 3 du 29 nov. 2026) : ce module ne refait aucune moyenne.
         // Pas de fallback arbitraire (cf. feedback-zero-fallback-arbitraire).
         let ponderationSelection = null;
         let ponderationObligatoires = null;
@@ -1503,7 +1547,7 @@
                 niveau:    art.niveau || '?',
                 note:      (typeof art.note === 'number') ? art.note : null,
                 activite:  obtenirActivite(art.productionId),
-                categorie: prod ? (prod.categorie || null) : null
+                bloc:      art.bloc || null   // où le calcul a rangé la copie (plus de lecture de la catégorie de la production)
             };
         };
 
@@ -1511,14 +1555,16 @@
             .sort((a, b) => (b.note || 0) - (a.note || 0))
             .map(decrireRetenu);
 
-        // En hybride, séparer strictement sélection / obligatoires depuis la
-        // catégorie de la production. En non-hybride, tout va dans `selection`.
+        // En hybride, séparer strictement sélection / obligatoires d'après le bloc où LE CALCUL a rangé chaque copie
+        // (`art.bloc`, le lecteur unique du rangement). En non-hybride, tout va dans `selection`.
         const selection = estHybride
-            ? retenusDecrits.filter(r => r.categorie !== 'obligatoire')
+            ? retenusDecrits.filter(r => r.bloc !== 'obligatoires')
             : retenusDecrits;
         const obligatoiresRetenus = estHybride
-            ? retenusDecrits.filter(r => r.categorie === 'obligatoire')
+            ? retenusDecrits.filter(r => r.bloc === 'obligatoires')
             : [];
+        const blocObligatoires = blocObligatoiresDuCalcul(portfolio, estHybride);
+        const idsObligatoires = new Set(blocObligatoires.productionIds);
 
         // Le pool de la note (lot 2 des standards sans portfolio, 29 oct. 2026) : `obtenirIdsPoolStdDuCorpus`. Avant, une
         // troisième définition : les « Artefact », sinon toute production hors conteneur, TERMINALE COMPRISE (annoncée
@@ -1537,31 +1583,16 @@
 
         const avenir = artefactsPortfolio
             .filter(p => !idsEvalues.has(p.id))
-            .filter(p => !(estHybride && p.categorie === 'obligatoire'))
+            .filter(p => !idsObligatoires.has(p.id))
             .map(prod => ({
                 titre:    prod.titre || 'Production',
                 activite: prod.activiteApprentissage || prod.description || '',
                 echeance: obtenirEcheance(prod)
             }));
 
-        // Liste complète des obligatoires (retenus + non remis) pour le rendu
-        // de la colonne dédiée. Les retenus ont déjà leur niveau ; les non
-        // remis sont signalés par `niveau: null`.
-        const obligatoiresTous = estHybride
-            ? artefactsPortfolio.filter(p => p.categorie === 'obligatoire').map(prod => {
-                const evalObl = evaluations.find(e => e.productionId === prod.id && e.etudiantDA === da && !e.remplaceeParId && e.noteFinale != null);
-                // 28 oct. 2026 — une obligatoire non recevable montre son libellé, sans note : le calcul du rendu la
-                // traite alors comme une obligatoire non remise (0 en notes finales, hors du calcul avant), la règle.
-                const libelleObl = evalObl ? libelleNonRecevable(evalObl) : null;
-                return {
-                    titre:    prod.titre || 'Production',
-                    niveau:   libelleObl || (evalObl ? (evalObl.niveauFinal || null) : null),
-                    note:     !libelleObl && evalObl && typeof evalObl.noteFinale === 'number' ? evalObl.noteFinale : null,
-                    activite: prod.activiteApprentissage || prod.description || '',
-                    echeance: obtenirEcheance(prod)
-                };
-            })
-            : [];
+        // Liste complète des obligatoires du pool, comptées ou non, pour le rendu de la colonne dédiée.
+        const obligatoiresTous = artefactsPortfolio.filter(p => idsObligatoires.has(p.id))
+            .map(prod => decrireObligatoire(prod, da, evaluations, blocObligatoires, obtenirEcheance));
 
         // Nombre d'évaluations dans le pool de sélection (= total évalués − obligatoires
         // RÉELLEMENT évaluées). Sert au titre « les N meilleures sur M évaluées ».
@@ -1584,11 +1615,13 @@
                 nombreSelection:          selection.length,
                 nombreEvaluesSelection:   nombreEvaluesSelection,
                 nombreARetenirSelection:  nombreARetenirSelection,
+                regleSelection:           portfolio.methodeSelectionCle,   // dernière retouche du 29 nov. 2026 : la règle, pour la phrase du PDF
                 obligatoires:             obligatoiresTous.map(sansNote),
                 obligatoiresRetenus:      obligatoiresRetenus.length,
                 ponderationSelection:     null,
                 ponderationObligatoires:  null,
                 erreurPonderation:        null,
+                calcul:                   null,
                 moyenne:                  null,
                 plafonnement:             null,
                 avenir:                   avenir
@@ -1602,11 +1635,13 @@
             nombreSelection:          selection.length,
             nombreEvaluesSelection:   nombreEvaluesSelection,
             nombreARetenirSelection:  nombreARetenirSelection,
+            regleSelection:           portfolio.methodeSelectionCle,   // dernière retouche du 29 nov. 2026 : la règle, pour la phrase du PDF
             obligatoires:             obligatoiresTous,
             obligatoiresRetenus:      obligatoiresRetenus.length,
             ponderationSelection:     ponderationSelection,
             ponderationObligatoires:  ponderationObligatoires,
             erreurPonderation:        erreurPonderation,
+            calcul:                   portfolio.blocs,   // ce que le calcul unique a additionné, bloc par bloc
             moyenne:                  Math.round((portfolio.moyenne || 0) * 10) / 10,
             plafonnement:             portfolio.plafonnement || null,
             avenir:                   avenir

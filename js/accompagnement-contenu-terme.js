@@ -77,7 +77,7 @@ const GLOSSAIRE = {
         terme: 'Portfolio',
         categorie: 'Structure',
         etape: 'numerisation',
-        definition: 'Un type de production qui regroupe plusieurs artefacts. Ta pratique de notation décide lesquels comptent, selon son « Mode de sélection » : « N meilleurs artefacts », « N derniers artefacts », « Tous les artefacts » ou « Deux blocs (N meilleures + Obligatoires) ». Les artefacts individuels n\'ont pas de pondération propre : c\'est le portfolio conteneur qui porte le poids dans la note finale.',
+        definition: 'Un portfolio est une production qui regroupe plusieurs artefacts. Ta pratique de notation décide quels artefacts comptent dans la note, d\'après ses deux blocs : le bloc « Sélection » retient une partie des artefacts (les meilleurs, les plus récents, ou les plus récents parmi les meilleurs), et le bloc « Obligatoires » les compte tous. Un artefact n\'a pas de pondération : c\'est le portfolio qui porte la pondération dans la note finale.',
         voir: 'Conception › Productions · Conception › Pratiques'
     },
 

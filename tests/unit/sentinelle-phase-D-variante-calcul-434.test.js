@@ -61,14 +61,15 @@ describe('#434 · le champ legacy est parti, sans reste', () => {
         }
     });
 
-    it('le mode de sélection est posé même SANS bloc portfolio', () => {
-        // Une pratique sans `config.portfolio` doit quand même voir son
-        // sélecteur posé — sinon il reste sur la valeur par défaut.
-        const avant = sourceGestion.indexOf("setValeurChamp('mat-portfolio-selection', modeSelection)");
-        const garde = sourceGestion.indexOf('if (config.portfolio) {', sourceGestion.indexOf("typeCanon === 'standards'"));
-        expect(avant).toBeGreaterThan(-1);
-        expect(garde).toBeGreaterThan(-1);
-        expect(avant, 'la pose doit précéder le garde `if (config.portfolio)`').toBeLessThan(garde);
+    it('les deux blocs sont posés même SANS bloc portfolio', () => {
+        // ↻ 29 nov. 2026 (calcul hybride unique) : le sélecteur « Mode de sélection » est parti ; ce sont les deux cartes
+        // qui se posent. Une pratique sans `config.portfolio` doit quand même les voir posées, sans garde autour.
+        const debut = sourceGestion.indexOf("if (typeCanon === 'standards') {", sourceGestion.indexOf('function remplirFormulairePratique('));
+        const fin = sourceGestion.indexOf("if (typeCanon === 'specifications') {", debut);
+        const bloc = sourceGestion.slice(debut, fin);
+        expect(bloc).toContain('poserEtatDeuxBlocsMat(window.FicheDeuxBlocs.etatDepuisConfiguration(config));');
+        expect(bloc, 'la pose ne doit dépendre d\'aucun garde `if (config.portfolio)`').not.toContain('if (config.portfolio) {');
+        expect(sourceGestion).not.toContain("'mat-portfolio-selection'");
     });
 
     // #900 (lot N6, 23 sept. 2026) — la projection `varianteCalculDepuisMode` est RETIRÉE avec le champ qu'elle

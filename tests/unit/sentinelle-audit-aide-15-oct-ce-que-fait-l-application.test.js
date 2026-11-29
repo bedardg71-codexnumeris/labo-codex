@@ -424,9 +424,15 @@ describe('Une copie non recevable dans la note, famille par famille (décisions 
         expect(corps(ACTIONS, '_filtrerEvaluationsArtefactsValides')).toMatch(/if \(nonRecevable && !nonRecevable\.dansLePortfolio\) return false;/);
         expect(corps(ACTIONS, '_obtenirNoteTerminaleEtudiant')).not.toContain('statutIntegrite');
         expect(corps(ACTIONS, '_obtenirNoteTerminaleEtudiant')).toContain('window.noteRetenueParLeCalcul(evaluationTerminale)');
-        const hybride = corps(ACTIONS, '_selectionnerArtefactsHybride');
-        expect(hybride).toContain('const denominateurObl = estFinale ? nombreObligatoiresTotal : evalsObligatoires.length;');
-        expect(hybride).toMatch(/const nombreObligatoiresTotal = productionsNonPortfolio\s*\.filter\(p => p\.categorie === 'obligatoire' && p\.id !== terminalId\)\.length;/);
+        // ↻ 29 nov. 2026 (calcul hybride unique) : la règle a quitté `_selectionnerArtefactsHybride` (retirée) pour LE
+        // calcul à deux blocs du registre. Une obligatoire sans copie comptée vaut 0 en notes finales, sauf si la pratique
+        // ignore la non-remise (réglage `nonRemise`) ; la terminale ne compte pas parmi les obligatoires.
+        const registre = lire('js/pratiques/pratique-registre.js');
+        const somme = corps(registre, '_sommerLeBlocObligatoires');
+        expect(somme).toContain("const absentesComptees = !!(estFinale && reglages.nonRemise === 'zero');");
+        expect(somme).toContain('denominateur: absentesComptees ? productionsObligatoires.length : copiesObligatoires.length,');
+        // ↻ 29 nov. 2026 (soir) : le bloc d'une production se lit par le lecteur unique (le rangement de la pratique, sinon la catégorie).
+        expect(corps(registre, '_rangerDansLesDeuxBlocs')).toContain("productionsObligatoires: horsConteneur.filter(p => blocDe(p) === 'obligatoire' && p.id !== terminalId)");
         // ↻ 28 nov. 2026 (second lot du renommage) : « en standards » → « en hybride », « en mode hybride » → « à deux blocs ».
         expect(CARTE).toContain("<li>en hybride, elle sort du portfolio : la compétence n'est jugée qu'à la reprise. Exceptions : une terminale non recevable vaut 0, et, à deux blocs une fois les notes finales cochées, une obligatoire non recevable aussi, comme une obligatoire non remise ;</li>");
     });

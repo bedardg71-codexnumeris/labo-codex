@@ -904,25 +904,9 @@ function onMatEchelleIdChange() {
     sauvegarderConfigPratiqueMat();
 }
 
-// Wrapper: mat-selection-nombre change (recalculer + sauvegarder)
-function onMatSelectionNombreChange() {
-    recalculerPonderationsUnitaires();
-    sauvegarderConfigPratiqueMat();
-}
-
-// Wrapper: mat-selection-ponderation change (valider + recalculer + sauvegarder)
-function onMatSelectionPonderationChange() {
-    validerPonderationsCategoriesMat();
-    recalculerPonderationsUnitaires();
-    sauvegarderConfigPratiqueMat();
-}
-
-// Wrapper: mat-obligatoires-ponderation change (valider + recalculer + sauvegarder)
-function onMatObligatoiresPonderationChange() {
-    validerPonderationsCategoriesMat();
-    recalculerPonderationsUnitaires();
-    sauvegarderConfigPratiqueMat();
-}
+// 29 nov. 2026 : les trois wrappers des catégories (mat-selection-nombre, mat-selection-ponderation,
+// mat-obligatoires-ponderation) sont partis avec leurs fonctions ; les champs des deux cartes passent par
+// onReglageDeuxBlocsChangeMat (pratiques-gestion.js).
 
 // Wrapper: questions-filtre-categorie change (this.value -> el.value)
 function changerFiltreCategorieFromEl(el) {

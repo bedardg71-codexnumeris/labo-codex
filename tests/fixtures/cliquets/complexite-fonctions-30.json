@@ -77,16 +77,16 @@
   "construireDonneesModele": 31
  },
  "js/pratiques-gestion.js": {
-  "remplirFormulairePratique": 57
+  "remplirFormulairePratique": 45
  },
  "js/pratiques/pratique-registre.js": {
   "construireConfigComplete": 49
  },
  "js/profil-etudiant-actions.js": {
-  "calculerDetailsNoteFinale": 49
+  "calculerDetailsNoteFinale": 47
  },
  "js/profil-etudiant-sections-affichage.js": {
-  "genererSectionMobilisationEngagement": 64,
+  "genererSectionMobilisationEngagement": 59,
   "genererSectionProductions": 64
  },
  "js/rencontres.js": {
@@ -112,10 +112,10 @@
   "_collecterDonnees": 41
  },
  "js/synthese-retroaction-data.js": {
-  "construireNoteProvisoire": 37
+  "construireNoteProvisoire": 36
  },
  "js/synthese-retroaction-rendu.js": {
-  "renderRangeeNote": 44
+  "renderRangeeNote": 41
  },
  "js/tableau-bord-apercu.js": {
   "genererBarreDistribution": 58,

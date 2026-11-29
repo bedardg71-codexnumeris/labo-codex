@@ -31204,3 +31204,70 @@ body.mode-clair {
     padding-left: 1.5rem;
     color: var(--texte-secondaire);
 }
+
+
+/* ============================================================
+   FICHE D'UNE PRATIQUE : « CONSTRUCTION DE LA NOTE », LES DEUX BLOCS (29 nov. 2026)
+   Maquette acceptée par Grégoire le 28 nov. 2026. Deux cartes côte à côte, empilées sur un écran étroit (iPad
+   en portrait, fenêtre réduite) ; cibles tactiles de 44 px ; couleurs de la palette seulement.
+   ============================================================ */
+.deux-blocs { display: flex; flex-direction: column; gap: 18px; }
+.deux-blocs-entete { display: flex; flex-direction: column; gap: 4px; }
+.deux-blocs-titre { margin: 0; font-size: 1.1rem; font-weight: 600; color: var(--texte-principal); }
+.deux-blocs-aide { margin: 0; font-size: 0.9rem; line-height: 1.45; color: var(--texte-secondaire); max-width: 760px; }
+.deux-blocs-aide:empty { display: none; }
+.deux-blocs-aide--sous-choix { padding-left: 28px; }
+.deux-blocs-cartes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.deux-blocs-carte {
+    display: flex; flex-direction: column; gap: 12px; padding: 18px;
+    background: var(--surface-carte); border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-moyen);
+}
+.deux-blocs-carte-titre { margin: 0; font-size: 1.05rem; font-weight: 600; color: var(--texte-principal); }
+.deux-blocs-choix {
+    display: flex; align-items: center; gap: 10px; min-height: 44px;
+    font-size: 0.95rem; color: var(--texte-principal); cursor: pointer;
+}
+.deux-blocs-choix input { width: 18px; height: 18px; flex: none; accent-color: var(--accent-primaire); }
+.deux-blocs-choix:has(input:disabled) { cursor: not-allowed; opacity: 0.5; }
+.deux-blocs-champ:has(input:disabled) { opacity: 0.55; }
+.deux-blocs-groupe { display: flex; flex-direction: column; margin: 0; padding: 0; border: 0; min-width: 0; }
+.deux-blocs-groupe legend {
+    padding: 0; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--texte-secondaire);
+}
+.deux-blocs-champs { display: flex; flex-wrap: wrap; gap: 20px; }
+.deux-blocs-champ { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; color: var(--texte-secondaire); }
+.deux-blocs-champ .controle-form { width: 96px; min-height: 44px; }
+.deux-blocs-etat {
+    margin: 0; padding: 10px 12px; font-size: 0.9rem; line-height: 1.45;
+    color: var(--texte-principal); background: var(--surface-conteneur); border-radius: var(--radius-moyen);
+}
+.deux-blocs-carte--inactive .deux-blocs-groupe legend,
+.deux-blocs-carte--inactive .deux-blocs-etat,
+.deux-blocs-carte--inactive > .deux-blocs-aide { opacity: 0.55; }
+.deux-blocs-total { margin: 0; font-size: 0.9rem; }
+.deux-blocs-total:empty { display: none; }
+.deux-blocs-total--juste { color: var(--alerte-texte-succes); }
+.deux-blocs-total--manque { color: var(--alerte-texte-attention); }
+.deux-blocs-total--depasse { color: var(--alerte-texte-erreur); }
+.deux-blocs-rangement {
+    display: flex; flex-direction: column; padding: 16px 0 6px;
+    background: var(--surface-conteneur); border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-moyen);
+}
+.deux-blocs-rangement-entete { display: flex; flex-direction: column; gap: 4px; padding: 0 14px 12px; }
+.deux-blocs-rangement-ligne {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
+    margin: 0; padding: 2px 14px; border: 0; border-top: 1px solid var(--bordure-moyenne); min-width: 0;
+}
+.deux-blocs-rangement-ligne legend { float: left; padding: 0; font-size: 0.95rem; color: var(--texte-principal); overflow-wrap: anywhere; }
+.deux-blocs-rangement-positions { display: flex; flex-wrap: wrap; gap: 4px; }
+.deux-blocs-rangement-positions .deux-blocs-choix { padding: 0 10px; gap: 6px; font-size: 0.9rem; }
+.deux-blocs-alerte { margin: 0; padding: 10px 12px; font-size: 0.95rem; line-height: 1.45; color: var(--alerte-texte-attention); background: var(--surface-conteneur); border-radius: var(--radius-moyen); }
+.deux-blocs-alerte:empty { display: none; }
+.deux-blocs-rangement-alerte { grid-column: 1 / -1; margin: 0 0 10px; font-size: 0.9rem; line-height: 1.45; color: var(--alerte-texte-attention); }
+.deux-blocs-rangement-vide { margin: 0; padding: 14px; font-size: 0.9rem; color: var(--texte-secondaire); border-top: 1px solid var(--bordure-moyenne); }
+#mat-note-en-clair p { margin: 0 0 6px; font-size: 0.95rem; color: var(--texte-principal); }
+#mat-note-en-clair p:last-child { margin-bottom: 0; }
+@media (max-width: 900px) {
+    .deux-blocs-cartes { grid-template-columns: minmax(0, 1fr); }
+    .deux-blocs-rangement-ligne { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 10px; }
+}

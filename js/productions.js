@@ -365,7 +365,12 @@ function validerProductionsStd(productions) {
     // TEXTES-2026-10-29-standards-lot-3.md, validé par Grégoire à 8 h 52 ; retouché par le texte 8 du lot 5, 21 h 43). Une terminale sans pondération rend
     // toujours la note non constructible (`calculerDetailsNoteFinale`, erreurConfiguration) : son avertissement reste.
     if (!window.poolStdFaitDArtefacts(productions, terminale ? terminale.id : null)) {
-        avertissements.push({ message: 'Sans aucun artefact, la note se calcule à partir de toutes tes productions évaluées, quels que soient leur type et leur pondération, sauf les diagnostiques et celles que tu décoches dans ta pratique, sous « Productions qui comptent dans la note ». Une évaluation terminale est facultative.' });
+        // ↻ 29 nov. 2026 (calcul hybride unique) : texte récrit et accepté par Grégoire. La liste « Productions qui comptent dans
+        // la note » est partie (le geste vit dans « Où va chaque production »), et « quelle que soit leur pondération » était
+        // devenu faux. ⚠ Le texte accepté commençait par « Sans portfolio » : ce n'est pas le même cas que cette condition
+        // (aucune production de type « Artefact » ; un cours peut porter un conteneur « Portfolio » sans artefact). La tête
+        // « Sans aucun artefact » est donc gardée, comme la consigne le prévoit.
+        avertissements.push({ message: 'Sans aucun artefact, la note se calcule à partir de tes productions évaluées. Deux sortes de productions n\'entrent pas dans la note : les productions diagnostiques, et les productions que tu ranges « Hors de la note » dans ta pratique, sous « Où va chaque production ». Une évaluation terminale est facultative.' });
         if (terminale && terminale.ponderation == null) avertissements.push(terminaleSansPonderation(terminale));
         return avertissements;
     }

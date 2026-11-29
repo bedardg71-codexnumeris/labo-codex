@@ -45,96 +45,11 @@
     }
 })();
 
-/* ===============================
-   FONCTION HELPER: SÉLECTION SELON MODALITÉ
-   =============================== */
-
-/**
- * Sélectionne les artefacts selon la modalité configurée.
- *
- * #816 (10 sept. 2026) — CETTE FONCTION NE PARLAIT PAS LA LANGUE DE L'ÉCRAN.
- * Le `<select>` de la pratique écrit `meilleurs` / `derniers` / `tous` /
- * `hybride` ; le `switch` ne connaissait que `meilleurs` / `recents` /
- * `recents-meilleurs` / `tous`. Deux modalités sur quatre tombaient donc dans
- * le `default` — « les N meilleures » — sous un nom qui annonce autre chose.
- * Le tri par `dateRemise` était mort de son côté : l'appelant posait un
- * `new Date()` identique sur chaque artefact à la lecture, si bien que la
- * comparaison de dates ne départageait jamais rien.
- *
- * Ce que « Hybride » veut dire a été tranché par Grégoire : les N meilleures de
- * la SÉLECTION, plus TOUTES les OBLIGATOIRES — la même règle que le moteur de la
- * note (`_selectionnerArtefactsHybride`, profil-etudiant-actions.js).
- * Le N de la Sélection est celui des catégories, pas celui du portfolio : sur
- * sa pratique, 4 meilleures + 2 obligatoires = les 6 artefacts de la note.
- *
- * @param {Array} artefactsRemisAvecNote - {id, productionId, numero, note, categorie}, non triés
- * @param {number} nombreARetenir - Nombre d'artefacts à retenir (hors hybride)
- * @param {string} modalite - vocabulaire de l'écran (`meilleurs`|`derniers`|`tous`|
- *   `hybride`) OU du moteur (`recents`|`recents-meilleurs`) : les deux sont acceptés,
- *   des pratiques enregistrées avant #434 pouvant porter le second.
- * @param {Object} [options] - { productions, configCategories }
- * @returns {Array} Artefacts sélectionnés
+/*
+ * 29 nov. 2026 — `selectionnerArtefactsSelonModalite` RETIRÉE (temps 3 du calcul hybride unique) : une copie de la
+ * sélection de la note, sans appelant dans `js/` depuis le retrait du panneau de détail (#722). La sélection vit à un
+ * seul endroit, `calculerNoteDeuxBlocs` (pratique-registre.js), que la sentinelle #816 éprouve maintenant.
  */
-function selectionnerArtefactsSelonModalite(artefactsRemisAvecNote, nombreARetenir, modalite, options = {}) {
-    if (artefactsRemisAvecNote.length === 0) {
-        return [];
-    }
-
-    const { productions = [], configCategories = null } = options;
-
-    // LE comparateur de récence du moteur STD (SSOT, pratique-registre.js) —
-    // plus de tri local qui pourrait dériver de celui de la note.
-    const parRecence = typeof window.creerComparateurRecenceStd === 'function'
-        ? window.creerComparateurRecenceStd(productions)
-        : (a, b) => (b.numero || 0) - (a.numero || 0);
-    const parNote = (a, b) => b.note - a.note;
-
-    const mode = modalite === 'derniers' ? 'recents' : (modalite || 'meilleurs');
-
-    // HYBRIDE — piloté par la config des catégories, qui a priorité comme dans
-    // `profil-etudiant-actions.js` et `pratiques-gestion.js`.
-    if (mode === 'hybride' || (configCategories && configCategories.actif)) {
-        const nSelection = (configCategories && configCategories.selection
-            && configCategories.selection.nombreARetenir) || nombreARetenir;
-        const obligatoires = artefactsRemisAvecNote.filter(a => a.categorie === 'obligatoire');
-        const meilleuresSelection = artefactsRemisAvecNote
-            .filter(a => a.categorie !== 'obligatoire')
-            .slice()
-            .sort(parNote)
-            .slice(0, nSelection);
-        return [...meilleuresSelection, ...obligatoires];
-    }
-
-    switch (mode) {
-        case 'meilleurs':
-            // N meilleurs artefacts (note décroissante).
-            // Principe de maîtrise — évalue le plus haut niveau atteint.
-            return artefactsRemisAvecNote.slice().sort(parNote).slice(0, nombreARetenir);
-
-        case 'recents':
-            // N plus récents — représentatif du niveau terminal/actuel.
-            return artefactsRemisAvecNote.slice().sort(parRecence).slice(0, nombreARetenir);
-
-        case 'recents-meilleurs':
-            // Legacy : top 50 % par note, puis les N plus récents. Aucune option de
-            // l'écran ne produit plus cette valeur depuis #434 ; conservée pour les
-            // pratiques enregistrées avant. Trie désormais par récence RÉELLE.
-            return artefactsRemisAvecNote
-                .slice()
-                .sort(parNote)
-                .slice(0, Math.max(1, Math.ceil(artefactsRemisAvecNote.length * 0.5)))
-                .sort(parRecence)
-                .slice(0, nombreARetenir);
-
-        case 'tous':
-            // Toutes les évaluations comptent, sans sélection.
-            return artefactsRemisAvecNote;
-
-        default:
-            console.warn(`Modalité inconnue: ${modalite}, utilisation de 'meilleurs' par défaut`);
-            return artefactsRemisAvecNote.slice().sort(parNote).slice(0, nombreARetenir);
-    }
-}
 
 /*
  * #722 (11 oct. 2026) — `chargerPortfolioEleveDetail` et `toggleArtefactPortfolio` RETIRÉES
@@ -682,10 +597,6 @@ function obtenirConfigCategories(pratiqueIdDemande = null) {
 
 
 // 🆕 Beta 95.4 : Exporter les fonctions de catégories
-// #816 — exposé pour être ÉPROUVÉ. Cette fonction décide ce qui s'écrit dans
-// `portfoliosEleves`, c'est-à-dire dans les données de l'utilisateur : elle ne
-// peut pas rester hors de portée des bancs.
-window.selectionnerArtefactsSelonModalite = selectionnerArtefactsSelonModalite;
 window.obtenirConfigCategories = obtenirConfigCategories;
 window.obtenirConfigPratiqueActive = obtenirConfigPratiqueActive;
 
