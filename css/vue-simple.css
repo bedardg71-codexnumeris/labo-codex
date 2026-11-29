@@ -275,6 +275,65 @@ body.vue-simple .codex-menu {
     margin-top: auto;
 }
 
+/* Les deux pratiques de la famille alternative (29 nov. 2026) : deux colonnes ; sous 600 px, l'une sous l'autre (règle commune). */
+.vs-etapes--deux {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* ---------- L'écran des familles (29 nov. 2026) ---------- */
+
+/* Sous la phrase d'introduction, sur sa propre ligne : le seuil commun aux trois familles. */
+.vs-familles-seuil {
+    margin-top: -8px;
+    font-weight: 600;
+}
+
+/* L'étiquette d'une famille : la MÊME couleur neutre pour les trois (le bleu marine des boutons), aucune couleur par famille. */
+.vs-famille-etiquette {
+    margin: 0 0 10px;
+    padding: 3px 10px;
+    border-radius: var(--radius-petit);
+    background: var(--btn-principal);
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.vs-famille-lignes {
+    margin: 0 0 14px;
+    font-size: 0.88rem;
+    line-height: 1.45;
+}
+
+.vs-famille-lignes div + div {
+    margin-top: 8px;
+}
+
+.vs-famille-lignes dt {
+    font-weight: 600;
+    color: var(--texte-principal);
+}
+
+.vs-famille-lignes dd {
+    margin: 0;
+    color: var(--texte-secondaire);
+}
+
+.vs-familles-production {
+    margin: var(--espacement-moyen) 0 0;
+    max-width: 68ch;
+}
+
+/* L'écran de l'hybride : l'explication d'un choix, sous lui, alignée sur son libellé. */
+.vs-sous-choix {
+    margin: -6px 0 6px 30px;
+}
+
+.vs-hybride-selections {
+    margin-top: 12px;
+}
+
 @media (max-width: 999px) {
     .vs-etapes:not(.vs-etapes--trois) {
         grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -395,7 +395,12 @@ describe('D · aucun second lecteur de la famille par type', () => {
         for (const l of assistantLit) expect(l).toMatch(/TYPE_BADGES\[famille(Deduite)?\.cle\]/);
     });
     it('aucun écran ne compare le sigle ou le nom de la famille déduite pour router, filtrer ou calculer', () => {
-        expect(appels(/famille(Deduite)?\.(sigle|nom|famille|motif|cle)\s*(===|!==)/)).toEqual({});
+        // ↻ 29 nov. 2026 (la vue simple aux trois familles) : UNE comparaison, à une seule place, `_familleQuiCumule` de
+        // js/vue-simple.js. La consigne du 29 nov. la demande : le garde-fou du texte 36 (« Sans reprise et sans sélection, ta
+        // pratique est cumulative. ») et la reprise d'une pratique libre par le bouton de SA famille doivent suivre la règle
+        // de déduction, pas une seconde règle. Deux gardes de création ; aucun écran n'est routé, aucune note calculée par elle.
+        expect(appels(/famille(Deduite)?\.(sigle|nom|famille|motif|cle)\s*(===|!==)/)).toEqual({ 'js/vue-simple.js': 1 });
+        expect(lire('js/vue-simple.js')).toContain("        return famille.cle === 'sommative' ? 'cumulative' : (famille.cle === 'standards' ? 'hybride' : null);");
         expect(appels(/===\s*'(CUM|HYB)'|'(CUM|HYB)'\s*===/)).toEqual({});
     });
 });
@@ -415,7 +420,13 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         expect(sections.filter(s => /^R/.test(s.repere)).flatMap(s => s.textes)).toHaveLength(16);
     });
     it('chaque texte se lit à sa source, mot pour mot', () => {
-        for (const s of sections) for (const t of s.textes) expect(source(s.fichier), s.repere + ' : ' + t).toContain(t);
+        // ↻ 29 nov. 2026 (la vue simple aux trois familles, textes acceptés par Grégoire) : V1, le texte de la carte 2 de
+        // l'accueil, est REMPLACÉ (« Choisis comment ta note se construit… ») et V7, le texte de la carte du modèle par
+        // niveaux, a quitté l'écran avec cette carte (on choisit une FAMILLE). Les textes neufs sont épinglés par
+        // vue-simple-trois-familles.test.js (F). Le fichier validé du 28 nov. reste intact.
+        const PARTIS_LE_29 = ['V1', 'V7'];
+        for (const s of sections.filter((x) => !PARTIS_LE_29.includes(x.repere))) for (const t of s.textes) expect(source(s.fichier), s.repere + ' : ' + t).toContain(t);
+        for (const r of PARTIS_LE_29) expect(source('js/vue-simple.js'), r).not.toContain(sections.find((x) => x.repere === r).textes[0]);
     });
     it('chaque texte est à SA place : la bonne entrée, la bonne ligne', () => {
         const t = (repere) => sections.find(s => s.repere === repere).textes;

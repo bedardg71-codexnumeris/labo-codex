@@ -110,15 +110,18 @@ test('vue simple : la carte du modèle « Par standards » porte « À l’essai
     await page.fill('#vs-liste', '9990001, Albatros, Ada');
     await page.locator('#simple-classe-contenu [data-action="VueSimple.creerClasse"]').click();
     await page.locator('.navigation-vue-simple [data-onglet="simple-pratique"]').click();
+    // ↻ 29 nov. 2026 (la vue simple aux trois familles) : « Par standards » est une des DEUX pratiques de la famille alternative.
+    await page.locator('[data-action="VueSimple.choisirFamille"][data-param="alternative"]').click();
     const cartes = page.locator('#simple-pratique-contenu .vs-etape');
-    await expect(cartes).toHaveCount(3);
+    await expect(cartes).toHaveCount(2);
     const carte = cartes.filter({ has: page.locator('[data-param="par-standards"]') });
     await seLit(page, carte.locator('.vs-etape-essai'), 'la carte de la vue simple', 'xpath=ancestor::li[1]');
     await expect(page.locator('#simple-pratique-contenu .vs-etape-essai')).toHaveCount(1);
 
     await eteindre(page);
     await page.evaluate(() => window.VueSimple.aller('pratique'));
-    await expect(cartes).toHaveCount(3);
+    await page.locator('[data-action="VueSimple.choisirFamille"][data-param="alternative"]').click();
+    await expect(cartes).toHaveCount(2);
     await expect(page.locator('#simple-pratique-contenu')).not.toContainText(MOT);
     expect(erreurs).toEqual([]);
 });

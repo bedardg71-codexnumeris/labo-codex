@@ -80,9 +80,16 @@ async function collerLaClasse(page) {
     await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 4 étudiant·es.');
 }
 
+// ↻ 29 nov. 2026 (la vue simple aux trois familles) : on choisit une FAMILLE, puis le modèle. Le modèle par niveaux
+// s'installe par « Choisir la cumulative » (toutes les productions, jetons refusés, comme avant) ; les spécifications et
+// « Par standards » se choisissent après « Choisir l'alternative ».
 async function choisirLeModele(page, modele) {
     await allerA(page, 'pratique');
-    await page.locator(`[data-action="VueSimple.choisirModele"][data-param="${modele}"]`).click();
+    if (modele === 'STD-n-meilleurs') await page.locator('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]').click();
+    else {
+        await page.locator('[data-action="VueSimple.choisirFamille"][data-param="alternative"]').click();
+        await page.locator(`[data-action="VueSimple.choisirModele"][data-param="${modele}"]`).click();
+    }
     await expect(ecran(page, 'pratique').locator(modele === 'SPE-simple' ? '#vs-bloc-paliers' : '#vs-bloc-regle')).toBeVisible();
 }
 
@@ -204,7 +211,7 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
         await expect(page.locator('#section-simple-accueil')).toBeVisible();
         await expect(ecran(page, 'accueil').locator('.vs-titre')).toHaveText('La notation alternative, simplifiée');   // Grégoire, 10 nov., 13 h 39
         await expect(ecran(page, 'accueil').locator('.vs-etape')).toHaveCount(4);
-        await expect(page.locator('.navigation-vue-simple button')).toHaveText(['Accueil', 'Classe', 'Pratique', 'Résultats', 'Note finale']);
+        await expect(page.locator('.navigation-vue-simple button')).toHaveText(['Accueil', 'Classe', 'Pratique de notation', 'Résultats', 'Note finale']);   // ↻ 29 nov. 2026 (texte 1)
         await expect(page.locator('.navigation-principale:not(.navigation-vue-simple)')).toBeHidden();
         await expect(page.locator('#btn-codex .codex-label-btn')).toHaveText('Sauvegarder');
         await expect(page.locator('#btn-codex')).toHaveAttribute('aria-label', 'Sauvegarder');
@@ -342,7 +349,7 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
         // 9. Il revient à la vue simple : idem.
         await basculer(page, 'simple');
         await expect(page.locator('#section-simple-accueil')).toBeVisible();
-        await expect(ecran(page, 'accueil').locator('.vs-etape-etat')).toHaveText(['4 étudiant·es', 'Cumulative par niveaux']);
+        await expect(ecran(page, 'accueil').locator('.vs-etape-etat')).toHaveText(['4 étudiant·es', 'Hybride']);   // ↻ 29 nov. 2026 (décision de Grégoire, 9 h 58) : la famille DÉDUITE, plus le titre d'une carte — la règle a été réglée plus haut sur « N meilleures », la pratique « Cumulative par niveaux » se lit donc « Hybride »
         await allerA(page, 'resultats');
         await expect(page.locator('#vs-tableau-hote .tn-case')).toHaveCount(12);
         await expect(noteTn(page, 1)).toHaveText('88');
@@ -626,7 +633,7 @@ test.describe('Vue simple · les gestes tiennent', () => {
         await page.evaluate(() => { const b = document.querySelector('#simple-classe-contenu [data-action="VueSimple.creerClasse"]'); b.click(); b.click(); });
         await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 4 étudiant·es.');
         await allerA(page, 'pratique');
-        await page.evaluate(() => { const b = document.querySelector('[data-action="VueSimple.choisirModele"][data-param="STD-n-meilleurs"]'); b.click(); b.click(); });
+        await page.evaluate(() => { const b = document.querySelector('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]'); b.click(); b.click(); });
         await expect(page.locator('#vs-bloc-regle')).toBeVisible();
         await allerA(page, 'resultats');
         await page.locator('#vs-tableau-hote .tn-etat-geste button').click();
@@ -644,7 +651,7 @@ test.describe('Vue simple · les gestes tiennent', () => {
         await collerLaClasse(page);
         await choisirLeModele(page, 'STD-n-meilleurs');
         await page.locator('[data-action="VueSimple.changerModele"]').click();
-        await expect(page.locator('[data-action="VueSimple.choisirModele"]')).toHaveCount(3);   // trois modèles depuis le 21 nov. 2026 (« Par standards », à l'essai)
+        await expect(page.locator('[data-action="VueSimple.choisirFamille"]')).toHaveCount(3);   // ↻ 29 nov. 2026 : trois familles   // trois modèles depuis le 21 nov. 2026 (« Par standards », à l'essai)
         await choisirLeModele(page, 'STD-n-meilleurs');
         expect(await page.evaluate(() => window.db.getSync(window.cle('pratiquesConfigurables'), []).length)).toBe(1);
         expect(erreurs).toEqual([]);
@@ -1793,6 +1800,7 @@ const lireBase = (page) => page.evaluate(() => {
 /** « Par standards » : la carte, puis les cibles une par ligne, puis « Créer ma pratique ». */
 async function choisirParStandards(page, lignes) {
     await allerA(page, 'pratique');
+    await page.locator('[data-action="VueSimple.choisirFamille"][data-param="alternative"]').click();   // ↻ 29 nov. 2026 : la famille, puis la pratique
     await page.locator('[data-action="VueSimple.choisirModele"][data-param="par-standards"]').click();
     await page.fill('#vs-cibles-lignes', lignes);
     await page.locator('[data-action="VueSimple.creerParStandards"]').click();
@@ -1836,7 +1844,10 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
 
         // 1. La carte, à côté des deux modèles actuels ; « À l'essai » se lit sans survol.
         await allerA(page, 'pratique');
-        await expect(page.locator('[data-action="VueSimple.choisirModele"]')).toHaveCount(3);
+        // ↻ 29 nov. 2026 : trois FAMILLES ; la carte « Par standards » est une des deux de la famille alternative.
+        await expect(page.locator('[data-action="VueSimple.choisirFamille"]')).toHaveCount(3);
+        await page.locator('[data-action="VueSimple.choisirFamille"][data-param="alternative"]').click();
+        await expect(page.locator('[data-action="VueSimple.choisirModele"]')).toHaveCount(2);
         const carte = ecran(page, 'pratique').locator('.vs-etape', { hasText: 'Par standards' });
         await expect(carte.locator('.vs-etape-essai')).toHaveText('À l’essai');
         await expect(carte.locator('.vs-etape-essai')).toBeVisible();
@@ -2095,8 +2106,9 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
         await collerLaClasse(page);
         await choisirParStandards(page, 'Analyser');
         await page.locator('[data-action="VueSimple.changerModele"]').click();
-        await expect(page.locator('[data-action="VueSimple.choisirModele"]')).toHaveCount(3);
-        await page.locator('[data-action="VueSimple.choisirModele"][data-param="par-standards"]').click();
+        await expect(page.locator('[data-action="VueSimple.choisirFamille"]')).toHaveCount(3);   // ↻ 29 nov. 2026 : trois familles
+        await page.locator('[data-action="VueSimple.choisirFamille"][data-param="alternative"]').click();   // ↻ 29 nov. 2026 : la famille, puis la pratique
+    await page.locator('[data-action="VueSimple.choisirModele"][data-param="par-standards"]').click();
         await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toBeVisible();   // reprise, sans redemander les cibles
         let b = await lireBase(page);
         expect([b.pratiques.length, b.ensembles.length]).toEqual([1, 1]);
@@ -2122,7 +2134,8 @@ test.describe('Vue simple · « Par standards » trouvable (mandat du 22 nov. 20
     test('l’accueil nomme les trois modèles, et les cibles comme colonnes du tableau', async ({ page }) => {
         const erreurs = await ouvrir(page);
         const textes = ecran(page, 'accueil').locator('.vs-etape-texte');
-        await expect(textes.nth(1)).toHaveText('Choisis un modèle : par standards, par spécifications ou cumulative par niveaux. Tu règles ensuite ce qui construit la note.');
+        // ↻ 29 nov. 2026 (texte 3, accepté par Grégoire) : la carte 2 nomme les trois FAMILLES, plus les trois modèles.
+        await expect(textes.nth(1)).toHaveText('Choisis comment ta note se construit : par cumul, par objectifs et seuils, ou entre les deux. Tu règles ensuite le modèle retenu.');
         await expect(textes.nth(2)).toHaveText('Inscris un niveau, ou acceptable / non acceptable, dans un tableau : tes étudiant·es en lignes, tes cibles ou tes productions en colonnes.');
         expect(erreurs).toEqual([]);
     });
@@ -2168,11 +2181,12 @@ test.describe('Vue simple · « Par standards » trouvable (mandat du 22 nov. 20
         await ecran(page, 'classe').locator('[data-action="VueSimple.creerClasse"]').click();
         await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 2 étudiant·es.');
         await ecran(page, 'classe').locator('[data-action="VueSimple.aller"][data-param="pratique"]').click();
-        await expect(pratique.locator('[data-action="VueSimple.choisirModele"]')).toHaveCount(3);
+        await expect(pratique.locator('[data-action="VueSimple.choisirFamille"]')).toHaveCount(3);   // ↻ 29 nov. 2026 : trois familles
         await expect(pratique.locator('[data-vs-pratique="figee"]')).toHaveCount(0);
 
         // 5. « Par standards » : le champ des cibles.
-        await pratique.locator('[data-action="VueSimple.choisirModele"][data-param="par-standards"]').click();
+        await pratique.locator('[data-action="VueSimple.choisirFamille"][data-param="alternative"]').click();   // ↻ 29 nov. 2026 : la famille, puis la pratique
+    await pratique.locator('[data-action="VueSimple.choisirModele"][data-param="par-standards"]').click();
         await expect(page.locator('#vs-cibles-lignes')).toBeVisible();
         await expect(page.locator('label[for="vs-cibles-lignes"]')).toHaveText('Tes cibles, une par ligne');
         expect(erreurs).toEqual([]);
@@ -2241,7 +2255,7 @@ test.describe('Vue simple · « Créer un groupe d\'essai » (décision du 22 no
         await expect(classe.locator('.vs-table tbody td:first-child')).toHaveText(DA_ESSAI(1));
         expect(await sonEmpreinte(page, [premier])).toBe(avant);   // rien du premier groupe n'a bougé
         await classe.locator('[data-action="VueSimple.aller"][data-param="pratique"]').click();
-        await expect(ecran(page, 'pratique').locator('[data-action="VueSimple.choisirModele"]')).toHaveCount(3);
+        await expect(ecran(page, 'pratique').locator('[data-action="VueSimple.choisirFamille"]')).toHaveCount(3);   // ↻ 29 nov. 2026 : trois familles
 
         // 3. Un second groupe d'essai : « Cours d'essai 2 », une autre série de DA ; personne n'est refusé.
         await allerA(page, 'classe');

@@ -42,12 +42,14 @@
         // Cartes 2 et 3 : ACCEPTÉES par Grégoire, mot pour mot (22 nov. 2026, 9 h 12) — « Par standards » trouvable en vue simple.
         cartes: [
             { ecran: 'classe', titre: 'Ta classe', texte: 'Colle ta liste d’étudiant·es : DA, nom, prénom.', lien: 'Coller ma liste' },
-            { ecran: 'pratique', titre: 'Ta pratique', texte: 'Choisis un modèle : par standards, par spécifications ou cumulative par niveaux. Tu règles ensuite ce qui construit la note.', lien: 'Choisir un modèle' },
+            // ↻ 29 nov. 2026 (trois familles) : la carte 2, ACCEPTÉE par Grégoire, mot pour mot (textes 2, 3 et 4).
+            { ecran: 'pratique', titre: 'Ta pratique de notation', texte: 'Choisis comment ta note se construit : par cumul, par objectifs et seuils, ou entre les deux. Tu règles ensuite le modèle retenu.', lien: 'Choisir ma pratique' },
             { ecran: 'resultats', titre: 'Tes résultats', texte: 'Inscris un niveau, ou acceptable / non acceptable, dans un tableau : tes étudiant·es en lignes, tes cibles ou tes productions en colonnes.', lien: 'Ouvrir le tableau' },
             { ecran: 'note', titre: 'Ta note finale', texte: 'Vois la note de chaque étudiant·e et exporte-les en CSV, prêtes pour ton relevé.', lien: 'Voir les notes' }
         ],
         // PROPOSÉ par Claude Code (9 nov. 2026) ; « élève » remplacé par « étudiant·e » sur décision de Grégoire
-        nav: { accueil: 'Accueil', classe: 'Classe', pratique: 'Pratique', resultats: 'Résultats', note: 'Note finale' },
+        // ↻ 29 nov. 2026 : « Pratique de notation » (texte 1, accepté par Grégoire).
+        nav: { accueil: 'Accueil', classe: 'Classe', pratique: 'Pratique de notation', resultats: 'Résultats', note: 'Note finale' },
         // — Classe
         classeTitre: 'Ta classe',
         classeIntro: 'Colle ta liste d’étudiant·es, une ligne par étudiant·e : DA, nom, prénom.',
@@ -104,16 +106,69 @@
         sansClasseLien: 'Coller ma liste',
         // — Pratique
         pratiqueTitre: 'Ta pratique',
-        pratiqueIntro: 'Choisis un modèle. Tu régleras ensuite la règle qui construit la note.',
+        /* LES TROIS FAMILLES (29 nov. 2026). Textes ACCEPTÉS par Grégoire, mot pour mot (8 h 04 à 8 h 55 ; amendements de
+           9 h 16 et de 9 h 22) : ne pas les reformuler. Règle d'écriture de Grégoire (29 nov., à l'essai) : chaque phrase nomme
+           ce dont elle parle ; on cumule des POINTS, une production obtient un RÉSULTAT, la NOTE sort à la fin ; le mot
+           « niveau » ne paraît pas à l'écran des familles (sentinelle : tests/unit/vue-simple-trois-familles.test.js). */
+        familles: {
+            titre: 'Comment veux-tu construire la note de ton cours ?',
+            intro: 'Il existe trois familles de pratiques, donc trois façons de construire une note. Choisis la famille qui dit ce que ta note doit certifier.',
+            seuil: 'Dans les trois familles, la note finale est chiffrée, et le cours est réussi à partir de 60\u00a0%.',
+            intitules: ['Ce qui compte', 'Reprise', 'La note'],
+            cartes: [
+                { cle: 'cumulative', etiquette: 'Cumulative', titre: 'Tu cumules tous les résultats',
+                    accroche: 'C’est la notation habituelle. Chaque production donne des points, et tous ces points s’additionnent.',
+                    lignes: ['Tous les résultats du trimestre, du premier au dernier, chacun selon sa pondération.',
+                        'Aucune. Une fois inscrit, le résultat d’une production est définitif.',
+                        'Elle s’obtient par cumul de tous les résultats.'],
+                    lien: 'Choisir la cumulative' },
+                { cle: 'hybride', etiquette: 'Hybride', titre: 'Tu cumules, mais un résultat peut être repris',
+                    accroche: 'Entre les deux. Tu cumules encore des points, mais le résultat d’une production n’est pas définitif.',
+                    lignes: ['Tous les résultats, ou seulement ceux que ta règle retient : les plus récents, ou les meilleurs.',
+                        'Au moins une possibilité. Après ta rétroaction, l’étudiant·e peut reprendre un travail et améliorer son résultat.',
+                        'Elle s’obtient encore par cumul. Ta règle est la même pour tout le groupe, mais elle ne retient pas les mêmes résultats pour chacun.'],
+                    lien: 'Choisir l’hybride' },
+                { cle: 'alternative', etiquette: 'Alternative', titre: 'Tu fixes des objectifs et des seuils',
+                    accroche: 'C’est l’inverse du cumul. Tu ne comptes plus des points : tu observes ce que l’étudiant·e démontre pour chaque objectif.',
+                    lignes: ['Ce qui est démontré pour chaque objectif, peu importe le moment du trimestre où cela arrive.',
+                        'Plusieurs possibilités. L’étudiant·e peut reprendre jusqu’à ce que le seuil soit atteint.',
+                        'Elle ne s’obtient pas par cumul. Elle se construit d’après les seuils que l’étudiant·e a atteints.'],
+                    lien: 'Choisir l’alternative' }
+            ],
+            production: 'Dans l’application, une production est tout ce que l’étudiant·e fait pour apprendre et que tu évalues : une rédaction, un calcul, une mesure sur le terrain, une manipulation en laboratoire ou une œuvre.',
+            // PROPOSÉ par Claude Code (29 nov. 2026), à relire : le geste qui ramène des écrans « alternative » et « hybride » à l'écran des familles.
+            retour: 'Revenir aux trois familles de pratiques'
+        },
+        // Après « Choisir l'alternative » (textes 26 et 27) ; les deux cartes sont `modeles`, plus bas.
+        alternative: {
+            titre: 'Quelle pratique alternative veux-tu ?',
+            intro: 'La famille alternative offre ici deux pratiques. Les deux pratiques fixent des seuils, mais elles n’observent pas la même chose.'
+        },
+        // Après « Choisir l'hybride » (textes 30 à 36). Le nombre retenu se demande avec `regleNombre`.
+        hybride: {
+            titre: 'Comment un résultat peut-il être révisé ?',
+            intro: 'Dans une pratique hybride, la note s’obtient encore par cumul, mais le résultat d’une production n’est pas définitif. Indique ce que tu offres à tes étudiant·es.',
+            reprise: 'J’offre une possibilité de reprise',
+            repriseAide: 'Après ta rétroaction, l’étudiant·e peut reprendre une production et améliorer son résultat.',
+            selections: [
+                { methode: 'tous', mot: 'Tous les résultats comptent' },
+                { methode: 'recents', mot: 'Je retiens les résultats les plus récents', aide: 'Les premières productions servent à apprendre. Seules les dernières productions comptent dans la note.' },
+                { methode: 'meilleurs', mot: 'Je retiens les meilleurs résultats', aide: 'Pour chaque étudiant·e, seuls ses meilleurs résultats comptent dans la note.' }
+            ],
+            cumulative: 'Sans reprise et sans sélection, ta pratique est cumulative.',
+            // PROPOSÉ par Claude Code (29 nov. 2026), à relire : le bouton qui crée la pratique hybride.
+            creer: 'Créer ma pratique hybride'
+        },
+        // Le NOM de la pratique installée par chacun des deux boutons qui installent le modèle par niveaux (décisions de Grégoire :
+        // 28 nov., 8 h 40, « Cumulative par niveaux » ; 29 nov., 9 h 58, « Hybride par niveaux »). C'est le nom rangé dans la
+        // bibliothèque de la vue étendue ; « par niveaux » ne paraît pas à l'écran des familles. Une pratique déjà installée garde son nom.
+        nomsParNiveaux: { cumulative: 'Cumulative par niveaux', hybride: 'Hybride par niveaux' },
+        // Les deux pratiques de la famille alternative (textes 28 et 29 ; le 29 amendé à 9 h 22). Leurs boutons gardent leurs mots.
         modeles: [
-            // 28 nov. 2026 (décision de Grégoire, 8 h 40) : ce modèle s'appelle « Cumulative par niveaux ». Il installe la même pratique
-            // (toutes les productions, jetons refusés) : sa famille déduite est la cumulative. Une pratique déjà installée garde son nom.
-            { famille: 'standards', modele: 'STD-n-meilleurs', titre: 'Cumulative par niveaux', texte: 'Chaque production reçoit un niveau. La note est le cumul de tous ces niveaux ; tu peux ensuite ne retenir que les meilleurs ou les plus récents.', lien: 'Choisir ce modèle' },
-            { famille: 'specifications', modele: 'SPE-simple', titre: 'Par spécifications', texte: 'Chaque production est acceptable ou non acceptable. La note dépend du nombre de productions acceptables.', lien: 'Choisir les spécifications' },
-            // « Par standards », À L'ESSAI (21 nov. 2026 ; décision de Grégoire, 14 h 19). Mots PROPOSÉS
-            // (TEXTES-2026-11-21-par-standards-vue-simple.md). La famille se reconnaît à son type (`cibles`), jamais à son nom.
+            { famille: 'specifications', modele: 'SPE-simple', titre: 'Par spécifications', texte: 'Tu décris des tâches et les exigences de chaque tâche. Une tâche est acceptable quand elle respecte toutes ses exigences. Sinon, la tâche n’est pas encore acceptable. La note dépend du nombre de tâches acceptables, et l’étudiant·e peut choisir ses tâches d’après la note visée.', lien: 'Choisir les spécifications' },
+            // « Par standards », À L'ESSAI (21 nov. 2026 ; décision de Grégoire, 14 h 19). La famille se reconnaît à son type (`cibles`), jamais à son nom.
             // `essai` : la carte porte la mention « À l'essai » tant que `EnsemblesCibles.A_L_ESSAI` est allumée (une seule constante).
-            { famille: 'cibles', modele: 'par-standards', titre: 'Par standards', essai: true, texte: 'Tu écris les cibles de ton cours. Chaque étudiant·e reçoit un niveau par cible ; la note vient du meilleur niveau démontré pour chaque cible.', lien: 'Choisir ce modèle' }
+            { famille: 'cibles', modele: 'par-standards', titre: 'Par standards', essai: true, texte: 'Tu écris les cibles d’apprentissage de ton cours. Pour chaque cible, tu situes l’étudiant·e sur une échelle de niveaux, de part et d’autre du seuil minimal de réussite. La note se construit d’après les niveaux que l’étudiant·e a démontrés pour chaque cible.', lien: 'Choisir ce modèle' }
         ],
         // — « Par standards » (21 nov. 2026, à l'essai) : mots PROPOSÉS
         ciblesTitre: 'Tes cibles',
@@ -284,6 +339,8 @@
     let _retraitGroupe = null;    // le groupe dont on a demandé le retrait : il se fait au second geste
     let _miseAJour = null;     // la question posée après un réglage de niveaux : { lot, groupes }
     let _creationCibles = false;   // « Par standards » choisi : l'écran Pratique montre le champ des cibles, une par ligne
+    let _etapeFamille = null;      // 'alternative' | 'hybride' : la famille choisie, tant qu'aucune pratique n'est créée ; null : l'écran des familles
+    let _hybride = null;           // ce que l'écran de l'hybride montre : { reprise, methode, nombre } ; rien n'est écrit avant « Créer »
 
     /* ============================== LA VUE ============================== */
 
@@ -388,6 +445,35 @@
         return D().familleDeLaPratique(_pratiqueDuGroupe(groupe));
     }
 
+    /** La famille DÉDUITE des réglages d'une pratique : la règle du registre (`familleDeduiteDeLaPratique`, 28 nov. 2026), la
+     *  seule ; la vue simple n'en écrit pas une seconde. null si rien ne se lit. */
+    function _familleDeduite(pratique) {
+        return (pratique && typeof window.familleDeduiteDeLaPratique === 'function') ? window.familleDeduiteDeLaPratique(pratique) : null;
+    }
+
+    /**
+     * 'cumulative' ou 'hybride' pour une pratique qui cumule, null pour toute autre : ce que la règle de déduction en dit
+     * (la clé de la famille qu'elle rend). LA SEULE comparaison de la vue simple sur la famille déduite ; elle sert à deux
+     * gardes de création (le garde-fou de l'écran de l'hybride ; la reprise d'une pratique libre par le bouton de sa
+     * famille), jamais à router un écran ni à calculer. Sentinelle : sentinelle-familles-par-reglages-2026-11-28, D.
+     */
+    function _familleQuiCumule(pratique) {
+        const famille = _familleDeduite(pratique);
+        if (!famille) return null;
+        return famille.cle === 'sommative' ? 'cumulative' : (famille.cle === 'standards' ? 'hybride' : null);
+    }
+
+    /**
+     * Ce que la ligne « Modèle » du réglage et l'état de la carte 2 de l'accueil disent d'une pratique (décision de Grégoire,
+     * 29 nov. 2026, 9 h 58). Une pratique par niveaux : sa famille DÉDUITE, « Cumulative » ou « Hybride » (les mots du
+     * registre) — elle reste vraie si une sélection ou une reprise s'ajoute plus tard. « Par spécifications » et « Par
+     * standards » : le titre de leur modèle, comme avant.
+     */
+    function _nomDeFamille(pratique, famille) {
+        if (famille === D().FAMILLES.STD) return (_familleDeduite(pratique) || {}).nom || '';
+        return (MOTS.modeles.find((m) => m.famille === famille) || {}).titre || '';
+    }
+
     function _nomGroupe(groupe) {
         const cours = _cours(groupe.coursId);
         const nomCours = cours ? (cours.nomCours || cours.codeCours || '') : '';
@@ -426,6 +512,7 @@
         _nouveauGroupe = false;
         _retraitGroupe = null;
         _creationCibles = false;
+        _etapeFamille = null;
         _fermerReglage();
         if (typeof afficherSection === 'function') afficherSection('simple-' + ecran);
         RENDUS[ecran]();
@@ -462,6 +549,7 @@
         _nouveauGroupe = false;
         _retraitGroupe = null;
         _creationCibles = false;
+        _etapeFamille = null;
         await changerGroupeCoursActifV2(id);
         _rafraichir();
     }
@@ -479,10 +567,9 @@
         const n = _eleves().length;
         const pratique = _pratiqueDuGroupe(groupe);
         const famille = _famille(groupe);
-        const nomFamille = (MOTS.modeles.find((m) => m.famille === famille) || {}).titre;
         return {
             classe: n ? MOTS.classeCompte(n) : '',
-            pratique: pratique ? (nomFamille || pratique.nom || '') : ''
+            pratique: pratique ? (_nomDeFamille(pratique, famille) || pratique.nom || '') : ''
         };
     }
 
@@ -1029,6 +1116,26 @@
 
     /* ---------- l'écran ---------- */
 
+    /** L'écran des familles (29 nov. 2026) : trois cartes, une étiquette de la même couleur pour les trois, trois lignes à intitulé fixe. */
+    function _famillesHTML() {
+        const F = MOTS.familles;
+        const cartes = F.cartes.map((c) => `<li class="vs-etape" data-vs-famille="${esc(c.cle)}">
+                <p class="vs-famille-etiquette">${esc(c.etiquette)}</p>
+                <h3 class="vs-etape-titre">${esc(c.titre)}</h3>
+                <p class="vs-etape-texte">${esc(c.accroche)}</p>
+                <dl class="vs-famille-lignes">${c.lignes.map((l, i) => `<div><dt>${esc(F.intitules[i])}</dt><dd>${esc(l)}</dd></div>`).join('')}</dl>
+                <button type="button" class="btn btn-principal vs-etape-lien" data-action="VueSimple.choisirFamille" data-param="${esc(c.cle)}">${esc(c.lien)}</button>
+            </li>`).join('');
+        return `<p class="vs-intro">${esc(F.intro)}</p><p class="vs-intro vs-familles-seuil">${esc(F.seuil)}</p>
+            <ul class="vs-etapes vs-etapes--trois">${cartes}</ul>
+            <p class="vs-note vs-familles-production">${esc(F.production)}</p>`;
+    }
+
+    function _retourFamillesHTML() {
+        return `<button type="button" class="btn btn-secondaire" data-action="VueSimple.retourFamilles">${esc(MOTS.familles.retour)}</button>`;
+    }
+
+    /** Après « Choisir l'alternative » : les deux pratiques de la famille, chacune avec son bouton d'avant. */
     function _choixModeleHTML() {
         const cartes = MOTS.modeles.map((m) => `<li class="vs-etape">
                 <h3 class="vs-etape-titre">${esc(m.titre)}</h3>${(m.essai && window.EnsemblesCibles && window.EnsemblesCibles.estALEssai()) ? `
@@ -1036,7 +1143,76 @@
                 <p class="vs-etape-texte">${esc(m.texte)}</p>
                 <button type="button" class="btn btn-principal vs-etape-lien" data-action="VueSimple.choisirModele" data-param="${esc(m.modele)}">${esc(m.lien)}</button>
             </li>`).join('');
-        return `<p class="vs-intro">${esc(MOTS.pratiqueIntro)}</p><ul class="vs-etapes vs-etapes--trois">${cartes}</ul>`;
+        return `<p class="vs-intro">${esc(MOTS.alternative.intro)}</p><ul class="vs-etapes vs-etapes--deux">${cartes}</ul>
+            <p class="vs-gestes">${_retourFamillesHTML()}</p>`;
+    }
+
+    /* ---------- l'hybride : une reprise, une sélection (29 nov. 2026) ---------- */
+
+    const MODELE_PAR_NIVEAUX = 'STD-n-meilleurs';
+
+    /** La pratique que « Créer » écrirait avec ces choix, sans rien écrire (`id` et dates à poser par l'appelant). */
+    function _pratiqueHybrideDe(choix, identite) {
+        const modele = _modele(MODELE_PAR_NIVEAUX);
+        if (!modele) return null;
+        const base = D().pratiqueDepuisModele(modele, Object.assign({ nom: MOTS.nomsParNiveaux.hybride, id: 'apercu', echelleId: null, maintenant: '' }, identite || {}));
+        return D().pratiqueHybride(base, choix);
+    }
+
+    /** Sans reprise et sans sélection, la pratique serait cumulative : c'est la RÈGLE DE DÉDUCTION qui le dit, lue sur la
+     *  pratique que « Créer » écrirait. Dans le doute (rien ne se déduit), le bouton reste inactif. */
+    function _hybrideSeraitCumulative() {
+        return _familleQuiCumule(_pratiqueHybrideDe(_hybride)) !== 'hybride';
+    }
+
+    function _hybrideHTML(retourHTML) {
+        const H = MOTS.hybride;
+        const cumulative = _hybrideSeraitCumulative();
+        const choix = H.selections.map((x) => `<label class="vs-choix"><input type="radio" name="vs-hybride-selection" value="${esc(x.methode)}" data-on-change="VueSimple.hybrideChange"${_hybride.methode === x.methode ? ' checked' : ''}> ${esc(x.mot)}</label>`
+            + (x.aide ? `<p class="vs-note vs-sous-choix">${esc(x.aide)}</p>` : '')).join('');
+        return `<p class="vs-intro">${esc(H.intro)}</p>
+            <div class="vs-bloc" id="vs-bloc-hybride">
+                <label class="vs-choix"><input type="checkbox" id="vs-hybride-reprise" data-on-change="VueSimple.hybrideChange"${_hybride.reprise ? ' checked' : ''}> ${esc(H.reprise)}</label>
+                <p class="vs-note vs-sous-choix">${esc(H.repriseAide)}</p>
+                <fieldset class="vs-regle vs-hybride-selections"><legend class="u-lecteur-ecran">${esc(H.titre)}</legend>${choix}</fieldset>
+                <div class="groupe-form vs-nombre${_hybride.methode === 'tous' ? ' u-hide' : ''}" id="vs-hybride-nombre-bloc"><label for="vs-hybride-nombre">${esc(MOTS.regleNombre)}</label>
+                    <input type="number" id="vs-hybride-nombre" class="controle-form" min="1" max="99" value="${esc(String(_hybride.nombre || 1))}"></div>
+                <p class="vs-note${cumulative ? '' : ' u-hide'}" id="vs-hybride-cumulative" role="status">${esc(H.cumulative)}</p>
+                <div id="vs-reglage-retour">${retourHTML || ''}</div>
+                <p class="vs-gestes"><button type="button" class="btn btn-principal" id="vs-hybride-creer" data-action="VueSimple.creerHybride"${cumulative ? ' disabled' : ''}>${esc(H.creer)}</button>
+                    ${_retourFamillesHTML()}</p></div>`;
+    }
+
+    /** Ce que les champs de l'écran de l'hybride disent, reporté dans `_hybride` (rien n'est écrit). */
+    function _lireHybride() {
+        const case_ = document.getElementById('vs-hybride-reprise');
+        const coche = document.querySelector('input[name="vs-hybride-selection"]:checked');
+        const nombre = document.getElementById('vs-hybride-nombre');
+        if (!case_ || !_hybride) return;
+        _hybride = { reprise: case_.checked, methode: coche ? coche.value : _hybride.methode, nombre: nombre ? nombre.value : _hybride.nombre };
+    }
+
+    /** La case ou le choix a bougé : le champ du nombre, la phrase « ta pratique est cumulative » et le bouton suivent. */
+    function hybrideChange() {
+        if (_etapeFamille !== 'hybride' || !_hybride) return;
+        _lireHybride();
+        const cumulative = _hybrideSeraitCumulative();
+        const nombre = document.getElementById('vs-hybride-nombre-bloc');
+        const phrase = document.getElementById('vs-hybride-cumulative');
+        const bouton = document.getElementById('vs-hybride-creer');
+        if (nombre) nombre.classList.toggle('u-hide', _hybride.methode === 'tous');
+        if (phrase) phrase.classList.toggle('u-hide', !cumulative);
+        if (bouton) bouton.disabled = cumulative;
+    }
+
+    /** Ce que l'écran « Pratique » montre à un groupe SANS pratique : les familles ; puis, la famille choisie, ses pratiques
+     *  (alternative) ou ses réglages (hybride) ; ou le champ des cibles (« Par standards »). Rien de ceci n'écrit. */
+    function _sansPratiqueHTML(retourHTML) {
+        const tete = (titre) => `<h2 class="vs-titre">${esc(titre)}</h2>${_selecteurGroupeHTML()}`;
+        if (_creationCibles) return tete(MOTS.pratiqueTitre) + _creationCiblesHTML(retourHTML);
+        if (_etapeFamille === 'alternative') return tete(MOTS.alternative.titre) + (retourHTML || '') + _choixModeleHTML();
+        if (_etapeFamille === 'hybride' && _hybride) return tete(MOTS.hybride.titre) + _hybrideHTML(retourHTML);
+        return tete(MOTS.familles.titre) + (retourHTML || '') + _famillesHTML();
     }
 
     /* ---------- « Par standards » (21 nov. 2026, à l'essai) ---------- */
@@ -1130,7 +1306,7 @@
         const groupe = _groupeActif();
         if (!groupe) { _ecrire(hote, tete + (_groupes().length ? '' : _sansClasseHTML())); return; }
         const famille = _famille(groupe);
-        if (famille === null) { _ecrire(hote, `${tete}${_creationCibles ? _creationCiblesHTML(retourHTML) : (retourHTML || '') + _choixModeleHTML()}`); return; }
+        if (famille === null) { _ecrire(hote, _sansPratiqueHTML(retourHTML)); return; }
         if (famille === 'autre') { _ecrire(hote, `${tete}<p class="vs-etat">${esc(MOTS.pratiqueAutre)}</p>`); return; }
         _ecrire(hote, tete + _pratiqueChoisieHTML(groupe, famille, retourHTML));
     }
@@ -1165,7 +1341,8 @@
         const pratique = _pratiqueDuGroupe(groupe);
         const std = famille === D().FAMILLES.STD;
         const cib = famille === D().FAMILLES.CIBLES;   // « Par standards » (21 nov. 2026, à l'essai)
-        const nomFamille = (MOTS.modeles.find((m) => m.famille === famille) || {}).titre || '';
+        // 29 nov. 2026 : pour une pratique par niveaux, la famille DÉDUITE de ses réglages, puis son nom s'il en diffère.
+        const nomFamille = _nomDeFamille(pratique, famille);
         const noms = [nomFamille, pratique.nom].filter((x, i, t) => x && t.indexOf(x) === i).join(' · ');
         // Une pratique importée sous l'ancienne forme (`.config`) se lit en vue étendue, elle ne se règle pas ici.
         const reglable = !!pratique.configuration;
@@ -1481,9 +1658,12 @@
     /* ---------- le modèle ---------- */
 
     /** Une pratique déjà installée de ce modèle, qu'aucun groupe n'emploie (laissée par « Changer de modèle ») : on la reprend. */
-    function _pratiqueLibreDuModele(idModele) {
+    /** `convient` (29 nov. 2026) : deux boutons installent le modèle par niveaux ; chacun ne reprend qu'une pratique libre que
+     *  la règle de déduction lit de SA famille. Rien n'est écrit dans la pratique reprise. */
+    function _pratiqueLibreDuModele(idModele, convient) {
         const prises = new Set(_groupes().map((g) => g.pratiqueId).filter(Boolean));
-        return _pratiques().find((p) => p.inspireDe && p.inspireDe.sourceId === idModele && p.dansBibliotheque !== false && !prises.has(p.id)) || null;
+        return _pratiques().find((p) => p.inspireDe && p.inspireDe.sourceId === idModele && p.dansBibliotheque !== false && !prises.has(p.id)
+            && (!convient || convient(p))) || null;
     }
 
     /**
@@ -1508,7 +1688,7 @@
      */
     async function _choisirParStandards(groupe) {
         const libre = _pratiqueLibreDuModele(MODELE_PAR_STANDARDS);
-        if (libre) { await window.PratiqueManager.changerPratiqueActive(libre.id); _rendrePratique(); return; }
+        if (libre) { await window.PratiqueManager.changerPratiqueActive(libre.id); _etapeFamille = null; _rendrePratique(); return; }
         _creationCibles = true;
         _rendrePratique();
         const champ = document.getElementById('vs-cibles-lignes');
@@ -1548,6 +1728,7 @@
             if (!(await window.modifierEtAnnoncer(cle('pratiquesConfigurables'), (lues) => (lues || []).concat([pratique]), [], { geste: MOTS.pratiqueTitre }))) throw new Error('pratique non écrite');
             await window.PratiqueManager.changerPratiqueActive(pratique.id);
             _creationCibles = false;
+            _etapeFamille = null;
             _apresEcriturePratique();
             _rendrePratique();
         } catch (e) {
@@ -1556,7 +1737,30 @@
         }
     }
 
-    /** Installe un modèle existant dans le trimestre et l'assigne au groupe actif (les chemins de la vue étendue). */
+    /**
+     * Installe un modèle existant dans le trimestre et l'assigne au groupe actif (les chemins de la vue étendue).
+     * @param {{nom: string, convient: ?function(Object): boolean, ajuster: ?function(Object): Object}} quoi - le nom de la
+     *        pratique ; la pratique libre qu'on peut reprendre ; les réglages posés sur la pratique neuve avant de l'écrire
+     */
+    async function _installer(idModele, quoi) {
+        const modele = _modele(idModele);
+        const libre = _pratiqueLibreDuModele(idModele, quoi.convient);
+        if (libre) { await window.PratiqueManager.changerPratiqueActive(libre.id); return; }
+        const neuve = D().pratiqueDepuisModele(modele, { nom: quoi.nom, id: window.genererIdUnique('PRAT_'), echelleId: null, maintenant: new Date().toISOString() });
+        const pratique = quoi.ajuster ? quoi.ajuster(neuve) : neuve;
+        if (modele.type === D().FAMILLES.STD) {
+            const echelle = await _naitreEchelle(pratique);
+            pratique.configuration.echelleId = echelle ? echelle.id : null;
+        }
+        const ecrit = await window.modifierEtAnnoncer(cle('pratiquesConfigurables'), (lues) => (lues || []).concat([pratique]), [], { geste: MOTS.pratiqueTitre });
+        if (!ecrit) throw new Error('pratique non écrite');
+        await window.PratiqueManager.changerPratiqueActive(pratique.id);
+    }
+
+    /** La pratique libre que « Choisir la cumulative » peut reprendre : celle que la règle de déduction lit « Cumulative ». */
+    function _estCumulative(pratique) { return _familleQuiCumule(pratique) === 'cumulative'; }
+
+    /** « Choisir la cumulative », « Choisir les spécifications », « Choisir ce modèle » (par standards). */
     async function choisirModele(idModele) {
         const groupe = _groupeActif();
         if (idModele === MODELE_PAR_STANDARDS) { if (groupe && _famille(groupe) === null) { _fermerReglage(); await _choisirParStandards(groupe); } return; }
@@ -1564,20 +1768,65 @@
         if (!groupe || !modele || _famille(groupe) !== null) return;
         _fermerReglage();
         try {
-            const libre = _pratiqueLibreDuModele(idModele);
-            if (libre) { await window.PratiqueManager.changerPratiqueActive(libre.id); _rendrePratique(); return; }
-            const titre = (MOTS.modeles.find((m) => m.modele === idModele) || {}).titre;
-            const pratique = D().pratiqueDepuisModele(modele, { nom: titre, id: window.genererIdUnique('PRAT_'), echelleId: null, maintenant: new Date().toISOString() });
-            if (modele.type === D().FAMILLES.STD) {
-                const echelle = await _naitreEchelle(pratique);
-                pratique.configuration.echelleId = echelle ? echelle.id : null;
-            }
-            const ecrit = await window.modifierEtAnnoncer(cle('pratiquesConfigurables'), (lues) => (lues || []).concat([pratique]), [], { geste: MOTS.pratiqueTitre });
-            if (!ecrit) throw new Error('pratique non écrite');
-            await window.PratiqueManager.changerPratiqueActive(pratique.id);
+            const parNiveaux = idModele === MODELE_PAR_NIVEAUX;
+            // Par niveaux, ce chemin est celui de la CUMULATIVE : toutes les productions, jetons refusés, comme avant le 29 nov.
+            await _installer(idModele, parNiveaux ? { nom: MOTS.nomsParNiveaux.cumulative, convient: _estCumulative }
+                : { nom: (MOTS.modeles.find((m) => m.modele === idModele) || {}).titre });
+            _etapeFamille = null;
             _rendrePratique();
         } catch (e) {
             console.error('[Vue simple] pratique non installée :', e);
+            _rendrePratique(`<p class="vs-erreur" role="alert">${esc(MOTS.pratiqueEchec)}</p>`);
+        }
+    }
+
+    /**
+     * Le choix d'une FAMILLE (29 nov. 2026). La cumulative n'a rien à choisir : le modèle par niveaux s'installe tel qu'avant.
+     * L'alternative et l'hybride ouvrent leur écran ; rien n'est écrit avant qu'une pratique soit choisie ou créée.
+     */
+    async function choisirFamille(cleFamille) {
+        const groupe = _groupeActif();
+        if (!groupe || _famille(groupe) !== null) return;
+        if (cleFamille === 'cumulative') { await choisirModele(MODELE_PAR_NIVEAUX); return; }
+        if (cleFamille !== 'alternative' && cleFamille !== 'hybride') return;
+        _creationCibles = false;
+        _etapeFamille = cleFamille;
+        // Le départ de l'hybride : ni reprise ni sélection (l'écran le dit, et le bouton attend) ; le nombre est celui du modèle.
+        const pf = ((_modele(MODELE_PAR_NIVEAUX) || {}).configuration || {}).portfolio || {};
+        _hybride = cleFamille === 'hybride' ? { reprise: false, methode: 'tous', nombre: pf.nombreARetenir || 1 } : null;
+        _rendrePratique();
+        window.scrollTo(0, 0);
+    }
+
+    /** Des écrans « alternative » et « hybride », retour à l'écran des familles. N'écrit rien. */
+    function retourFamilles() {
+        _etapeFamille = null;
+        _hybride = null;
+        _creationCibles = false;
+        _rendrePratique();
+        window.scrollTo(0, 0);
+    }
+
+    /**
+     * « Créer ma pratique hybride » : le modèle par niveaux, nommé « Hybride par niveaux », avec la sélection choisie et, si
+     * la case est cochée, une reprise déclarée (`blocRepriseDeclaree`). Refusé tant que la règle de déduction lirait la
+     * pratique « Cumulative ». Une pratique libre n'est reprise que si elle est hybride et porte exactement ces réglages.
+     */
+    async function creerHybride() {
+        const groupe = _groupeActif();
+        if (!groupe || _famille(groupe) !== null || _etapeFamille !== 'hybride' || !_hybride || !_modele(MODELE_PAR_NIVEAUX)) return;
+        _lireHybride();
+        if (_hybrideSeraitCumulative()) { hybrideChange(); return; }
+        const choix = _hybride;
+        const convient = (p) => _familleQuiCumule(p) === 'hybride' && D().memesReglagesHybrides(p, choix, _familleDeduite(p).hybrideParReprises);
+        try {
+            await _installer(MODELE_PAR_NIVEAUX, { nom: MOTS.nomsParNiveaux.hybride, convient, ajuster: (p) => D().pratiqueHybride(p, choix) });
+            _etapeFamille = null;
+            _hybride = null;
+            _apresEcriturePratique();
+            _rendrePratique();
+        } catch (e) {
+            console.error('[Vue simple] pratique hybride non créée :', e);
             _rendrePratique(`<p class="vs-erreur" role="alert">${esc(MOTS.pratiqueEchec)}</p>`);
         }
     }
@@ -1587,6 +1836,7 @@
         const groupe = _groupeActif();
         if (!groupe || !_modeleChangeable(groupe)) return;
         _fermerReglage();
+        _etapeFamille = null;
         try {
             await window.PratiqueManager.changerPratiqueActive(null);
         } catch (e) { console.error('[Vue simple] modèle non changé :', e); }
@@ -1965,6 +2215,7 @@
         MOTS, estSimple, vueCourante, basculer, demarrer, aller,
         changerGroupe, creerClasse: _unALaFois(creerClasse),
         nouveauGroupe, annulerNouveauGroupe, creerGroupeEssai: _unALaFois(creerGroupeEssai), annulerRetraitGroupe, retirerGroupe: _unALaFois(retirerGroupe), choisirModele: _unALaFois(choisirModele),
+        choisirFamille: _unALaFois(choisirFamille), retourFamilles, hybrideChange, creerHybride: _unALaFois(creerHybride),   // les trois familles (29 nov. 2026)
         changerModele: _unALaFois(changerModele), enregistrerReglage: _unALaFois(enregistrerReglage),
         regler, annulerReglage, niveauGeste, typeGeste, palierGeste,
         cibleGeste, critereGeste, ajouterCritere, creerParStandards: _unALaFois(creerParStandards), annulerCreationCibles,   // « Par standards » (21 nov. 2026)

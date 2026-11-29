@@ -97,8 +97,11 @@ describe('B · les libellés hors registre', () => {
         const src = lire('js/vue-simple.js');
         // ↻ 28 nov. 2026 (décision de Grégoire, 8 h 40) : le modèle s'appelle « Cumulative par niveaux » (il installe « Toutes
         // les productions », jetons refusés : sa famille déduite est la cumulative).
-        expect(src).toContain("titre: 'Cumulative par niveaux', texte: 'Chaque production reçoit un niveau.");
-        expect(src).toContain('Choisis un modèle : par standards, par spécifications ou cumulative par niveaux. Tu règles ensuite ce qui construit la note.');
+        // ↻ 29 nov. 2026 (la vue simple aux trois familles) : la carte du modèle a quitté l'écran (on choisit une FAMILLE) ;
+        // « Cumulative par niveaux » reste le NOM de la pratique installée, et « Hybride par niveaux » celui de l'hybride
+        // (décision de Grégoire, 9 h 58). Le texte de la carte 2 de l'accueil est remplacé (vue-simple-trois-familles.test.js, F).
+        expect(src).toContain("nomsParNiveaux: { cumulative: 'Cumulative par niveaux', hybride: 'Hybride par niveaux' },");
+        expect(src).not.toContain('Choisis un modèle : par standards, par spécifications ou cumulative par niveaux.');
         expect(src).toContain('Le tableau sert aux pratiques par standards, par spécifications et par niveaux (cumulatives ou hybrides).');
     });
 });

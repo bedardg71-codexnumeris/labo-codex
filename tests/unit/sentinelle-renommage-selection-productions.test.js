@@ -56,15 +56,21 @@ describe('Renommage « Par sélection de productions » — les vingt textes acc
     });
 
     it('les phrases entières se lisent à leur source, mot pour mot', () => {
-        for (const repere of ['V1', 'V2', 'V5', 'V6', 'T1', 'A4', 'A5', 'A6', 'M1', 'F4']) {
+        // ↻ 29 nov. 2026 (la vue simple aux trois familles) : V1 (la carte 2 de l'accueil) est remplacé par le texte accepté
+        // le 29 nov., épinglé par vue-simple-trois-familles.test.js (F) ; il ne se lit plus ici.
+        expect(source('V1')).not.toContain(net(section('V1').textes[0]));
+        for (const repere of ['V2', 'V5', 'V6', 'T1', 'A4', 'A5', 'A6', 'M1', 'F4']) {
             for (const t of section(repere).textes) expect(source(repere), repere + ' : ' + t).toContain(net(t));
         }
     });
 
     it('les noms et les libellés courts se lisent dans leur champ, pas ailleurs par hasard', () => {
         const vue = source('V3');
-        expect(vue).toContain(`modele: 'STD-n-meilleurs', titre: '${section('V3').textes[0]}',`);
-        expect(vue).toMatch(new RegExp(`modele: 'STD-n-meilleurs'[^}]*lien: '${section('V4').textes[0]}' }`));
+        // ↻ 29 nov. 2026 (la vue simple aux trois familles) : le modèle par niveaux n'a plus de carte. V3 reste le NOM de la
+        // pratique que « Choisir la cumulative » installe ; V4 (« Choisir ce modèle », le bouton de cette carte) a quitté
+        // l'écran avec elle, remplacé par « Choisir la cumulative » et « Choisir l'hybride ».
+        expect(vue).toContain(`nomsParNiveaux: { cumulative: '${section('V3').textes[0]}',`);
+        expect(vue).not.toContain("modele: 'STD-n-meilleurs', titre:");
         const assistant = source('A1');
         // ↻ 21 nov. 2026 (« le sigle suit le nom », décision de Grégoire) : le sigle affiché de cette pratique devient SEL,
         // et sa couleur au récapitulatif la sarcelle (classe `sel`) ; son nom et sa description ne changent pas.
@@ -95,7 +101,7 @@ describe('Renommage « Par sélection de productions » — les vingt textes acc
         // carte de la NOUVELLE famille (`cibles`, à l'essai), une seule fois ; la carte du modèle par sélection garde le sien.
         expect(vue.split('titre: \'Par standards\'').length - 1).toBe(1);
         expect(vue).toContain('{ famille: \'cibles\', modele: \'par-standards\', titre: \'Par standards\',');
-        expect(vue).toContain(`{ famille: 'standards', modele: 'STD-n-meilleurs', titre: '${section('V3').textes[0]}',`);   // ↻ 27 nov. 2026 : « Hybride »
+        expect(vue).toContain(`nomsParNiveaux: { cumulative: '${section('V3').textes[0]}',`);   // ↻ 29 nov. 2026 : le nom de la pratique installée, plus le titre d'une carte
         expect(lire('js/tableau-notation.js')).not.toContain('par standards et par');
         const assistant = lire('js/wizard-pratique-v2.js');
         for (const ancien of ['PAN – Standards', 'Configuration PAN-Standards', 'cette pratique PAN-Standards', 'PAN – Sélection de productions']) expect(assistant, ancien).not.toContain(ancien);
@@ -114,7 +120,7 @@ describe('Renommage « Par sélection de productions » — les vingt textes acc
     it('rien d\'autre ne bouge : le code STD, l\'identifiant, la famille du modèle, et la phrase lue par les étudiant·es', () => {
         const registre = lire('js/pratiques/pratique-registre.js');
         expect(registre).toMatch(/standards:\s*\{[^}]*code:\s*'STD'/);
-        expect(lire('js/vue-simple.js')).toContain('{ famille: \'standards\', modele: \'STD-n-meilleurs\',');
+        expect(lire('js/vue-simple.js')).toContain("const MODELE_PAR_NIVEAUX = 'STD-n-meilleurs';");   // ↻ 29 nov. 2026 : l'identifiant du modèle, à sa constante
         expect(lire('index.html')).toContain('<option value="standards">');
         for (const f of ['js/synthese-retroaction-data.js', 'js/evaluation-retroaction.js']) {
             expect(lire(f), f).toContain('Mes standards sont très élevés à ton égard');

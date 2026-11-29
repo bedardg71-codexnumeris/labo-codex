@@ -93,9 +93,15 @@ for (const m of MODELES) {
         await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 4 étudiant·es.');
 
         await allerA(page, 'pratique');
-        await expect(page.locator('[data-action="VueSimple.choisirModele"]').first()).toBeVisible();
+        // ↻ 29 nov. 2026 (la vue simple aux trois familles) : l'écran du choix est celui des FAMILLES. Le modèle par niveaux
+        // s'installe par « Choisir la cumulative » ; les spécifications, après « Choisir l'alternative ».
+        await expect(page.locator('[data-action="VueSimple.choisirFamille"]').first()).toBeVisible();
         releves.choix = await releve(page, 'pratique');
-        await page.locator(`[data-action="VueSimple.choisirModele"][data-param="${m.modele}"]`).click();
+        if (m.modele === 'STD-n-meilleurs') await page.locator('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]').click();
+        else {
+            await page.locator('[data-action="VueSimple.choisirFamille"][data-param="alternative"]').click();
+            await page.locator(`[data-action="VueSimple.choisirModele"][data-param="${m.modele}"]`).click();
+        }
         await expect(ecran(page, 'pratique').locator(m.bloc)).toBeVisible();
         releves.pratique = await releve(page, 'pratique');
 
@@ -164,4 +170,14 @@ for (const m of MODELES) {
  * REPRISE VOULUE (28 nov. 2026, quatrième amendement, sans WebKit) : deux fragments reportés à la main, la description de la
  * carte « Cumulative par niveaux » à l'écran du choix (texte 1 de 10 h 15, proposé à Grégoire). Mesuré sous Chromium : ce
  * sont les seuls écarts dus à l'amendement. Verdict : celui du Mac.
+ *
+ * REPRISE VOULUE (29 nov. 2026, la vue simple aux trois familles, sans WebKit). Sous Chromium, la base (`5f8d4b19`) et la
+ * tête ont été relevées toutes deux (EPINGLER, hors de ce fichier), et leurs écarts reportés dans la référence :
+ *   · l'écran « choix », EN ENTIER, pour les deux modèles : c'est l'écran des familles (le relevé de la tête, tel quel) ;
+ *   · l'écran « pratique » du modèle par niveaux : « Modèle Cumulative · Cumulative par niveaux » (la famille déduite, puis
+ *     le nom ; décision de Grégoire, 9 h 58) ; celui des spécifications est identique ;
+ *   · l'écran « accueil » : le titre, le texte et le bouton de la carte 2 (textes 2, 3 et 4) et, pour le modèle par
+ *     niveaux, son état, « Cumulative ».
+ * Les écrans « note » et « resultats » des deux modèles sont IDENTIQUES sur la base et sur la tête. Le chemin du banc suit
+ * l'écran : « Choisir la cumulative » ; « Choisir l'alternative », puis « Choisir les spécifications ». Verdict : celui du Mac.
  */

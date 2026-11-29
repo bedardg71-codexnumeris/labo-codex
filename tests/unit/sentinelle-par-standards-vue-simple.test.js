@@ -82,8 +82,12 @@ describe('V2. Les cartes des modèles', () => {
     it('les deux cartes actuelles sont celles d\'avant, mot pour mot, dans le même ordre', () => {
         // ↻ 27 nov. 2026 (trois familles, texte 16) : le titre du modèle devient « Hybride » ; le texte dessous ne change pas.
         // ↻ 28 nov. 2026 (décision de Grégoire, 8 h 40) : « Cumulative par niveaux » ; le texte dessous ne change toujours pas.
-        expect(cartes).toContain(`            { famille: 'standards', modele: 'STD-n-meilleurs', titre: 'Cumulative par niveaux', texte: 'Chaque production reçoit un niveau. La note est le cumul de tous ces niveaux ; tu peux ensuite ne retenir que les meilleurs ou les plus récents.', lien: 'Choisir ce modèle' },
-            { famille: 'specifications', modele: 'SPE-simple', titre: 'Par spécifications', texte: 'Chaque production est acceptable ou non acceptable. La note dépend du nombre de productions acceptables.', lien: 'Choisir les spécifications' },`);
+        // ↻ 29 nov. 2026 (la vue simple aux trois familles, textes 28 et 29 acceptés par Grégoire) : ces cartes sont celles de
+        // la famille ALTERNATIVE. Le modèle par niveaux n'a plus de carte (« Choisir la cumulative », « Choisir l'hybride ») ;
+        // « Par spécifications » garde son titre, son modèle et son bouton, et reçoit sa description du 29 nov.
+        expect(cartes).not.toContain("famille: 'standards'");
+        expect(cartes).toContain("            { famille: 'specifications', modele: 'SPE-simple', titre: 'Par spécifications', texte: 'Tu décris des tâches et les exigences de chaque tâche.");
+        expect(cartes).toContain("lien: 'Choisir les spécifications' },");
     });
 
     it('la troisième : « Par standards », famille `cibles`, la mention « À l\'essai » (lue sans survol : un paragraphe de la carte)', () => {

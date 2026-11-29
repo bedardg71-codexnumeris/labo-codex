@@ -31,7 +31,7 @@ async function classeNoteeAvecUnNiveauAjoute(page, { nomDuPlusHaut = null } = {}
     await expect(page.locator('#simple-classe-contenu .vs-succes')).toHaveText('Classe créée : 4 étudiant·es.');
 
     await page.locator('.navigation-vue-simple [data-onglet="simple-pratique"]').click();
-    await page.locator('[data-action="VueSimple.choisirModele"][data-param="STD-n-meilleurs"]').click();
+    await page.locator('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]').click();
     await page.locator('#vs-bloc-niveaux [data-action="VueSimple.regler"]').click();
     await page.locator('[data-action="VueSimple.niveauGeste"][data-param="ajouter"]').click();
     const rangee = page.locator('.vs-niveau-rangee').nth(5);

@@ -390,6 +390,53 @@
         return p;
     }
 
+    /* ============================== LES TROIS FAMILLES (29 nov. 2026) ==============================
+       L'écran « Pratique de notation » fait choisir une FAMILLE (cumulative, hybride, alternative), puis le modèle ou le
+       réglage. « Choisir la cumulative » et « Choisir l'hybride » installent le MÊME modèle (`STD-n-meilleurs`) avec des
+       réglages différents. La famille que l'écran dit n'est jamais décidée ici : elle se déduit de ces réglages par la
+       règle du registre (`familleDeduiteDeLaPratique`, lot du 28 nov. 2026), que `vue-simple.js` interroge. */
+
+    /**
+     * LA REPRISE DÉCLARÉE : le bloc de jetons que le moteur lit en premier (`configuration.jetons`, forme imbriquée,
+     * `_normaliserConfigJetons`, evaluation-jetons.js) — jetons actifs, UN jeton de reprise par étudiant·e, aucun jeton de
+     * délai, aucune reprise ciblée. La forme plate du formulaire de la vue étendue ne sait pas dire « une reprise, aucun
+     * délai » (un seul nombre y sert aux deux) : c'est pourquoi le bloc est imbriqué. La vue simple ne compte pas les jetons
+     * et n'en accorde aucun : ce compte reste en vue étendue.
+     */
+    function blocRepriseDeclaree() {
+        return { actif: true, delai: { nombre: 0 }, reprise: { nombre: 1, maxParProduction: 1, archiverOriginale: true }, repriseCiblee: { actif: false } };
+    }
+
+    /**
+     * La pratique hybride : la pratique née du modèle (`pratiqueDepuisModele`), avec la sélection choisie (`tous`, `recents`
+     * ou `meilleurs`, et le nombre retenu) et, si une reprise est offerte, la reprise déclarée. Sans reprise, le refus de
+     * jetons du modèle (`jetons: { actif: false }`) reste tel quel. Pure : rend une pratique neuve.
+     * @param {Object} pratique - `pratiqueDepuisModele(...)`
+     * @param {{reprise: boolean, methode: string, nombre: (number|string)}} choix
+     */
+    function pratiqueHybride(pratique, choix) {
+        const c = choix || {};
+        const p = poserRegleStd(pratique, { methode: c.methode, nombre: c.methode === 'tous' ? undefined : c.nombre });
+        if (c.reprise) {
+            delete p.jetons;   // une seule déclaration de jetons par pratique : celle que le moteur lit en premier
+            p.configuration.jetons = blocRepriseDeclaree();
+        }
+        return p;
+    }
+
+    /**
+     * Une pratique libre (qu'aucun groupe n'emploie) a-t-elle exactement les réglages choisis à l'écran de l'hybride ? Elle
+     * est alors reprise telle quelle, sans rien y écrire ; sinon une pratique neuve naît.
+     * @param {boolean} offreDesReprises - ce que la règle de déduction dit de cette pratique (`hybrideParReprises`)
+     */
+    function memesReglagesHybrides(pratique, choix, offreDesReprises) {
+        const c = (pratique && pratique.configuration) || {};
+        if (c.categories && c.categories.actif) return false;
+        const regle = regleStd(pratique);
+        const nombre = Math.max(1, Math.min(99, parseInt(choix.nombre, 10) || 0));
+        return regle.methode === choix.methode && (choix.methode === 'tous' || regle.nombre === nombre) && !!offreDesReprises === !!choix.reprise;
+    }
+
     /* ============================== LA PRATIQUE SE RÈGLE (principe de Grégoire, 9 nov. 2026, 19 h 39) ==============================
        « Ma pratique ne doit pas être codée en dur. […] Dans Excel, un utilisateur peut mettre les valeurs qu'il veut. »
        La vue simple convertit la notation DE L'UTILISATEUR en note : ses niveaux (nom, lettre, valeur, ordre), ses types,
@@ -771,7 +818,7 @@
         applicationVide, vueAuDemarrage,
         analyserListeCollee, refusParCause, CLES_DE_RESULTATS, PREFIXES_DU_GROUPE, elevesDuGroupe, porteursDeResultats, nomCoursParDefaut, elevesDEssai,
         trimestreDeLaDate, ficheEleve, groupeCoursLeger, productionLegere,
-        pratiqueDepuisModele, regleStd, poserRegleStd, familleDeLaPratique,
+        pratiqueDepuisModele, regleStd, poserRegleStd, familleDeLaPratique, blocRepriseDeclaree, pratiqueHybride, memesReglagesHybrides,
         etiquettesDepuisLignes, refusDesCibles, poidsDUneCibleNeuve, cibleSimple, ciblesNeuves, brouillonDesCibles, gestesCibles, ciblesReglees, poidsEgaux,
         brouillonDeLaPratique, gestes, refusDesNiveaux, refusDesSpecifications, niveauxRegles, echelleReglee, niveauxChanges, poserSpecifications, NOM_ECHELLE,
         resultatsAMettreAJour, appliquerMiseAJour, colonneModifiee, poserCompte,
