@@ -191,4 +191,9 @@ for (const m of MODELES) {
  *     (avant : « Cumulative par niveaux ») — une pratique neuve s'appelle « Cumulative ». Celui des spécifications : identique ;
  *   · écrans « choix » et « note » : identiques.
  * Verdict : celui du Mac.
+ *
+ * REPRISE VOULUE (29 nov. 2026, amendement 5 après le second essai sur l'iPad, sans WebKit). Même méthode, entre la tête
+ * d'avant (`48e947196`) et celle d'après : écrans « pratique » et « accueil » des deux modèles reportés EN ENTIER (les
+ * boutons secondaires passent au bouton neutre : les trois de l'accueil, « Changer de famille ») ; écrans « choix »,
+ * « note » et « resultats » : identiques. Verdict : celui du Mac.
  */

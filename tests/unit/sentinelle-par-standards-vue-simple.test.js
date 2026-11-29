@@ -90,11 +90,11 @@ describe('V2. Les cartes des modèles', () => {
         expect(cartes).toContain("lien: 'Choisir les spécifications' },");
     });
 
-    it('la troisième : « Par standards », famille `cibles`, la mention « À l\'essai » (lue sans survol : un paragraphe de la carte)', () => {
-        // Release 1.253.0 (21 nov. 2026) : la mention est allumée par UNE constante, commune à la vue étendue
-        // (`EnsemblesCibles.A_L_ESSAI`) ; le détail est verrouillé par sentinelle-par-standards-a-l-essai.test.js.
-        expect(cartes).toMatch(/\{ famille: 'cibles', modele: 'par-standards', titre: 'Par standards', essai: true, /);
-        expect(tranche(VS, 'function _choixModeleHTML() {', '\n    }')).toContain('<p class="vs-etape-essai">${esc(window.EnsemblesCibles.MOT_A_L_ESSAI)}</p>');
+    // ↻ 29 nov. 2026 (amendement 5 de la vue simple aux trois familles, décision de Grégoire) : la mention « À l'essai » de « Par standards » est retirée partout ;
+    // le détail est verrouillé par sentinelle-par-standards-sans-mention-essai.test.js.
+    it('« Par standards », famille `cibles`, sans la mention « À l\'essai »', () => {
+        expect(cartes).toMatch(/\{ famille: 'cibles', modele: 'par-standards', titre: 'Par standards', texte: '/);
+        expect(tranche(VS, 'function _choixModeleHTML() {', '\n    }')).not.toMatch(/essai/i);
     });
 });
 

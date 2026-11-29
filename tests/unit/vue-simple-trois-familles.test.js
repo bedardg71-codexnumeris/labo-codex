@@ -53,7 +53,8 @@ function monter() {
     const document = {
         readyState: 'loading', addEventListener() {}, body: noeud('body'),
         getElementById: (id) => (absents.has(id) ? null : noeud(id)),
-        querySelector: (s) => (s === 'input[name="vs-hybride-selection"]:checked' ? { value: saisie.methode } : null),
+        querySelector: (s) => (s === 'input[name="vs-hybride-selection"]:checked' ? { value: saisie.methode }
+            : ((s === 'input[name="vs-regle"]:checked' && saisie.regle) ? { value: saisie.regle } : null)),
         querySelectorAll: () => []
     };
     let n = 0;
@@ -450,9 +451,11 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
         await b.VS.enregistrerReglage();
         let p = b.pratiqueDuGroupe();
         expect(p.jetons).toEqual({ actif: true, nombre: 1, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' });
-        expect(Object.assign({}, p, { jetons: avant.jetons })).toEqual(avant);   // rien d'autre n'a bougé dans la pratique
+        // ↻ amendement 5 : le nom posé par l'application suit la famille ; rien d'autre n'a bougé dans la pratique.
+        expect(p.nom).toBe('Hybride');
+        expect(Object.assign({}, p, { jetons: avant.jetons, nom: avant.nom })).toEqual(avant);
         expect(reprise()).toBe('Tu offres une possibilité de reprise. Après ta rétroaction, l’étudiant·e peut reprendre une production et améliorer son résultat.');
-        expect(ligne()).toBe('Hybride · Cumulative');
+        expect(ligne()).toBe('Hybride');
         expect(b.famille(p).motif).toBe('reprise');
         // Retirer : le bloc est éteint, ses valeurs gardées ; la pratique redevient cumulative.
         b.VS.regler('reprise');
@@ -461,6 +464,7 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
         p = b.pratiqueDuGroupe();
         expect(p.jetons).toEqual(Object.assign({ actif: true, nombre: 1, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' }, { actif: false }));
         expect(reprise()).toBe('Tu n’offres pas de possibilité de reprise.');
+        expect(p.nom).toBe('Cumulative');
         expect(ligne()).toBe('Cumulative');
     });
 
@@ -525,6 +529,103 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
     });
 });
 
+/* ================================================================ H. AMENDEMENT 5 (29 nov. 2026) */
+describe('H · amendement 5 : le nom suit la famille quand c\'est l\'application qui l\'a posé', () => {
+    const ligne = () => (b.ecran().match(/<span class="vs-libelle">Famille<\/span> ([^<]*)<\/p>/) || [])[1];
+    const message = () => (b.ecran().match(/<p class="vs-succes" role="status">([^<]*)<\/p>/) || [])[1];
+    const reglerReprise = async (offerte) => { b.VS.regler('reprise'); b.win.document.getElementById('vs-reprise-offerte').checked = offerte; await b.VS.enregistrerReglage(); };
+    const reglerRegle = async (methode, nombre) => { b.VS.regler('regle'); b.saisie.regle = methode; b.win.document.getElementById('vs-regle-nombre').value = String(nombre); await b.VS.enregistrerReglage(); };
+    const semer = (nom, methode) => {
+        const p = b.D.poserRegleStd(b.D.pratiqueDepuisModele(b.modeles['STD-n-meilleurs'], { nom, id: 'PRAT_SEMEE', echelleId: 'ECHELLE_IDME_DEPART', maintenant: '2026-11-20T00:00:00.000Z' }), { methode, nombre: 3 });
+        b.magasin.pratiquesConfigurables = [p]; b.magasin.groupesCours[0].pratiqueId = p.id; b.VS.aller('pratique');
+    };
+
+    it('la reprise offerte à une « Cumulative » : elle s\'appelle « Hybride », la ligne ne montre qu\'un nom, le message le dit ; retirée, l\'inverse', async () => {
+        await b.VS.choisirFamille('cumulative');
+        await reglerReprise(true);
+        expect(b.pratiqueDuGroupe().nom).toBe('Hybride');
+        expect(ligne()).toBe('Hybride');
+        expect(message()).toBe('Reprise enregistrée. Ta pratique est maintenant hybride.');
+        await reglerReprise(false);
+        expect(b.pratiqueDuGroupe().nom).toBe('Cumulative');
+        expect(ligne()).toBe('Cumulative');
+        expect(message()).toBe('Reprise enregistrée. Ta pratique est maintenant cumulative.');
+    });
+
+    it('la règle qui change la famille : le même nom qui suit, la même seconde phrase après « Règle enregistrée. »', async () => {
+        await b.VS.choisirFamille('cumulative');
+        await reglerRegle('meilleurs', 3);
+        expect(b.pratiqueDuGroupe().nom).toBe('Hybride');
+        expect(message()).toBe('Règle enregistrée. Ta pratique est maintenant hybride.');
+        await reglerRegle('tous', 3);
+        expect(b.pratiqueDuGroupe().nom).toBe('Cumulative');
+        expect(message()).toBe('Règle enregistrée. Ta pratique est maintenant cumulative.');
+    });
+
+    it('la famille ne change pas : le message d\'avant, le nom d\'avant', async () => {
+        await creerHybride({ reprise: true, methode: 'meilleurs', nombre: '3' });
+        await reglerReprise(false);   // elle retient encore les meilleurs : toujours hybride
+        expect(message()).toBe('Reprise enregistrée.');
+        expect(b.pratiqueDuGroupe().nom).toBe('Hybride');
+        await reglerRegle('recents', 2);
+        expect(message()).toBe('Règle enregistrée.');
+        expect(b.pratiqueDuGroupe().nom).toBe('Hybride');
+    });
+
+    it('tout autre nom reste intouché : un nom écrit par la personne, les anciens noms « par niveaux » ; le message dit quand même la famille', async () => {
+        for (const nom of ['Ma pratique du cours fictif', 'Cumulative par niveaux', 'Hybride par niveaux', 'cumulative', 'Cumulative ']) {
+            b = monter();
+            semer(nom, 'tous');
+            await reglerReprise(true);
+            expect(b.pratiqueDuGroupe().nom, nom).toBe(nom);
+            expect(ligne(), nom).toBe(`Hybride · ${nom}`);
+            expect(message(), nom).toBe('Reprise enregistrée. Ta pratique est maintenant hybride.');
+        }
+    });
+
+    it('un nom posé par l\'application avant ce lot (« Hybride », le titre du 27 nov.) suit aussi : c\'est l\'application qui l\'avait posé', async () => {
+        semer('Hybride', 'meilleurs');
+        await reglerRegle('tous', 3);
+        expect(b.pratiqueDuGroupe().nom).toBe('Cumulative');
+    });
+
+    it('l\'application ne renomme rien hors de ce geste : ouvrir l\'écran, régler les colonnes ou les niveaux n\'écrit aucun nom', () => {
+        semer('Cumulative', 'meilleurs');   // un nom qui ne dit pas la famille, déjà là
+        expect(ligne()).toBe('Hybride · Cumulative');
+        b.VS.aller('accueil'); b.VS.aller('pratique');
+        expect(b.ecritures).toEqual([]);
+        expect(b.magasin.pratiquesConfigurables[0].nom).toBe('Cumulative');
+    });
+});
+
+describe('H · amendement 5 : les quatre phrases, et les boutons neutres', () => {
+    it('C · les quatre phrases acceptées par Grégoire, mot pour mot', () => {
+        const M = b.VS.MOTS;
+        expect(M.groupeAucunNouveau('Créer un groupe d’essai')).toBe('Toutes ces personnes sont déjà inscrites ce trimestre : le groupe n’a pas été créé. Pour essayer une pratique de notation, utilise « Créer un groupe d’essai ».');
+        expect(M.groupeEssaiAide).toBe('Pour essayer une pratique de notation sans toucher à tes groupes : un groupe de quatre personnes fictives, rien à coller.');
+        expect(M.pratiqueFigee).toBe('Ce groupe a déjà des productions ou des résultats : sa pratique de notation ne change plus de famille. Pour essayer une autre famille, crée un groupe d’essai.');
+        expect(M.tableau.aucunePratique).toBe('Ce groupe n’a pas encore de pratique de notation. Choisis d’abord ta pratique : le tableau suivra sa règle.');
+    });
+
+    it('D · le bouton neutre : les trois boutons secondaires de l\'accueil, le retour aux familles (deux écrans), « Changer de famille », « Annuler » d\'un réglage ; « Régler » ne change pas', async () => {
+        b.VS.aller('accueil');
+        const accueil = b.win.document.getElementById('simple-accueil-contenu').innerHTML;
+        expect((accueil.match(/class="btn btn-neutre vs-etape-lien"/g) || []).length).toBe(3);
+        expect((accueil.match(/class="btn btn-principal vs-etape-lien"/g) || []).length).toBe(1);
+        expect(accueil).not.toContain('btn-secondaire');
+        for (const famille of ['alternative', 'hybride']) {
+            await b.VS.choisirFamille(famille);
+            expect(b.ecran(), famille).toContain('<button type="button" class="btn btn-neutre" data-action="VueSimple.retourFamilles">');
+            b.VS.retourFamilles();
+        }
+        await b.VS.choisirFamille('cumulative');
+        expect(b.ecran()).toContain('<button type="button" class="btn btn-neutre" data-action="VueSimple.changerModele">');
+        expect(b.ecran()).toContain('<button type="button" class="btn btn-secondaire vs-regler" data-action="VueSimple.regler"');
+        b.VS.regler('reprise');
+        expect(b.ecran()).toContain('<button type="button" class="btn btn-neutre" data-action="VueSimple.annulerReglage">');
+    });
+});
+
 /*
  * JOURNAL DES BREAK-TESTS (29 nov. 2026, session cloud, Vitest). Chaque sabotage est défait ensuite, les deux fichiers
  * comparés à leur copie d'avant ; le tableau est au rapport, § 8.
@@ -547,4 +648,10 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
  *   T6. « La reprise » ne lit plus la règle de déduction : 1 rouge.
  *   T7. Le champ du nombre arrive rempli : 0 rouge d'abord (le banc écrivait dans le champ avant de le lire) ; banc
  *       corrigé (`absents`), rejoué : 1 rouge.
+ * AMENDEMENT 5 (29 nov. 2026 ; tableau au rapport, A5-F) :
+ *   U1. Le nom posé par l'application ne suit plus la famille : 4 rouges.
+ *   U2. Tout nom est renommé, même celui écrit par la personne : 1 rouge.
+ *   U3. Le message ne dit plus la nouvelle famille : 3 rouges.
+ *   U6. Un bouton secondaire de l'accueil redevient bleu : 1 rouge.   U7. Une des quatre phrases redit « modèle » : 1 rouge.
+ *   (U4 et U5, la mention « À l'essai » : sentinelle-par-standards-sans-mention-essai.test.js.)
  */

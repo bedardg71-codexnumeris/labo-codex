@@ -82,12 +82,12 @@
         // PROPOSÉ par Claude Code (10 nov. 2026) : la même personne ne s'inscrit qu'une fois par trimestre (règle de la vue étendue).
         // ↻ 22 nov. 2026, 9 h 54 : la sortie nommée (proposée par Claude Code, acceptée par Grégoire). Le bouton est interpolé
         // (`groupeEssai`) pour ne jamais en diverger.
-        groupeAucunNouveau: (essai) => `Toutes ces personnes sont déjà inscrites ce trimestre : le groupe n’a pas été créé. Pour essayer un modèle, utilise « ${essai} ».`,
+        groupeAucunNouveau: (essai) => `Toutes ces personnes sont déjà inscrites ce trimestre : le groupe n’a pas été créé. Pour essayer une pratique de notation, utilise « ${essai} ».`,   // ↻ amendement 5 (29 nov. 2026, accepté par Grégoire)
         // « Créer un groupe d'essai » : ACCEPTÉ par Grégoire (22 nov. 2026, 9 h 39). Le nom du cours, l'aide et l'avis :
         // proposés par Claude Code, ACCEPTÉS par Grégoire (22 nov. 2026, 9 h 54).
         groupeEssai: 'Créer un groupe d’essai',
         groupeEssaiNom: 'Cours d’essai',
-        groupeEssaiAide: 'Pour essayer un modèle sans toucher à tes groupes : un groupe de quatre personnes fictives, rien à coller.',
+        groupeEssaiAide: 'Pour essayer une pratique de notation sans toucher à tes groupes : un groupe de quatre personnes fictives, rien à coller.',
         groupeEssaiCree: (n) => `Groupe d’essai créé, avec ${n} personnes fictives.`,
         // PROPOSÉ : la cause de l'import de la vue étendue (« Déjà inscrit… ce trimestre », validée le 19 sept. 2026), tournée
         // sans accord, comme tous les mots de la vue simple (décision de Grégoire du 9 nov., 20 h 49).
@@ -169,9 +169,9 @@
         // Les deux pratiques de la famille alternative (textes 28 et 29 ; le 29 amendé à 9 h 22). Leurs boutons gardent leurs mots.
         modeles: [
             { famille: 'specifications', modele: 'SPE-simple', titre: 'Par spécifications', texte: 'Tu décris des tâches et les exigences de chaque tâche. Une tâche est acceptable quand elle respecte toutes ses exigences. Sinon, la tâche n’est pas encore acceptable. La note dépend du nombre de tâches acceptables, et l’étudiant·e peut choisir ses tâches d’après la note visée.', lien: 'Choisir les spécifications' },
-            // « Par standards », À L'ESSAI (21 nov. 2026 ; décision de Grégoire, 14 h 19). La famille se reconnaît à son type (`cibles`), jamais à son nom.
-            // `essai` : la carte porte la mention « À l'essai » tant que `EnsemblesCibles.A_L_ESSAI` est allumée (une seule constante).
-            { famille: 'cibles', modele: 'par-standards', titre: 'Par standards', essai: true, texte: 'Tu écris les cibles d’apprentissage de ton cours. Pour chaque cible, tu situes l’étudiant·e sur une échelle de niveaux, de part et d’autre du seuil minimal de réussite. La note se construit d’après les niveaux que l’étudiant·e a démontrés pour chaque cible.', lien: 'Choisir les standards' }
+            // « Par standards » : la famille se reconnaît à son type (`cibles`), jamais à son nom. La mention « À l'essai » est
+            // retirée partout (décision de Grégoire, 29 nov. 2026, amendement 5 ; elle annule celle du 21 nov.).
+            { famille: 'cibles', modele: 'par-standards', titre: 'Par standards', texte: 'Tu écris les cibles d’apprentissage de ton cours. Pour chaque cible, tu situes l’étudiant·e sur une échelle de niveaux, de part et d’autre du seuil minimal de réussite. La note se construit d’après les niveaux que l’étudiant·e a démontrés pour chaque cible.', lien: 'Choisir les standards' }
         ],
         // — « Par standards » (21 nov. 2026, à l'essai) : mots PROPOSÉS
         ciblesTitre: 'Tes cibles',
@@ -207,6 +207,9 @@
             nonOfferte: 'Tu n’offres pas de possibilité de reprise.',
             enregistree: 'Reprise enregistrée.'
         },
+        // Après un réglage qui change la FAMILLE déduite (amendement 5, 29 nov. 2026 ; textes posés par Cowork, à relire) : la
+        // phrase suit « Reprise enregistrée. » ou « Règle enregistrée. ».
+        familleMaintenant: { hybride: 'Ta pratique est maintenant hybride.', cumulative: 'Ta pratique est maintenant cumulative.' },
         // Sous le titre « Tes niveaux », pour une pratique qui cumule (amendement 4, texte de Grégoire).
         niveauxPoints: 'Dans la vue simple, tu inscris le résultat d’une production en choisissant un niveau. Chaque niveau vaut un nombre de points, et ce sont ces points qui se cumulent.',
         pratiqueRegle: 'La règle qui construit la note',
@@ -272,14 +275,14 @@
         pratiqueChanger: 'Changer de famille',   // ↻ amendement 4 (29 nov. 2026) ; avant : « Changer de modèle »
         // ACCEPTÉ par Grégoire, mot pour mot (22 nov. 2026, 9 h 12 ; ↻ 9 h 54, « des productions ou des résultats ») : là où « Changer de modèle » ne s'offre plus parce que le
         // groupe a des productions (par standards : des niveaux inscrits). Le bouton qui suit reprend `groupeNouveau`.
-        pratiqueFigee: 'Ce groupe a déjà des productions ou des résultats : son modèle ne change plus. Pour essayer un autre modèle, crée un groupe d’essai.',
+        pratiqueFigee: 'Ce groupe a déjà des productions ou des résultats : sa pratique de notation ne change plus de famille. Pour essayer une autre famille, crée un groupe d’essai.',   // ↻ amendement 5
         pratiqueAutre: 'La pratique de ce groupe n’est ni par standards, ni par spécifications, ni par niveaux (cumulative ou hybride) : elle se règle en vue étendue.',
         pratiqueSuite: 'Ouvrir le tableau',
         pratiqueEchec: 'La pratique n’a pas pu être enregistrée.',
         reglePartagee: (n) => `Ce réglage vaut pour les ${n} groupes qui ont cette pratique.`,
         // — Résultats (le tableau garde ses mots validés ; ceux-ci remplacent les messages qui nomment la vue étendue)
         tableau: {
-            aucunePratique: 'Ce groupe n’a pas encore de pratique. Choisis un modèle : le tableau suivra sa règle.',
+            aucunePratique: 'Ce groupe n’a pas encore de pratique de notation. Choisis d’abord ta pratique : le tableau suivra sa règle.',   // ↻ amendement 5
             autreFamille: 'Le tableau sert aux pratiques par standards, par spécifications et par niveaux (cumulatives ou hybrides). La pratique de ce groupe se suit en vue étendue.',
             aucunEleve: 'Ce groupe n’a pas encore d’étudiant·es. Colle ta liste pour remplir le tableau.',
             aucuneProduction: 'Ton tableau n’a pas encore de colonne. Ajoute ta première production : un nom et une date.'
@@ -476,6 +479,29 @@
     }
 
     /**
+     * LE NOM SUIT LA FAMILLE QUAND C'EST L'APPLICATION QUI L'A POSÉ (décision de Grégoire, 29 nov. 2026, amendement 5). Un
+     * réglage fait ICI (la reprise, la règle) peut changer la famille déduite. La pratique qui porte exactement un nom posé
+     * par l'application, « Cumulative » ou « Hybride », prend alors le nom de sa nouvelle famille. Tout autre nom reste : un
+     * nom écrit par la personne, et les anciens noms qui finissent par « par niveaux ». Rien n'est renommé hors
+     * de ce geste. @returns {{pratique: Object, devenue: ?string}} `devenue` : 'cumulative' | 'hybride' si la famille a changé
+     */
+    function _suivreLaFamille(avant, apres) {
+        const familleAvant = _familleQuiCumule(avant);
+        const familleApres = _familleQuiCumule(apres);
+        if (!familleAvant || !familleApres || familleAvant === familleApres) return { pratique: apres, devenue: null };
+        const N = MOTS.nomsQuiCumulent;
+        const poseParLApplication = apres.nom === N.cumulative || apres.nom === N.hybride;
+        return { pratique: poseParLApplication ? Object.assign({}, apres, { nom: N[familleApres] }) : apres, devenue: familleApres };
+    }
+
+    /** Écrit une pratique réglée ici (la reprise, la règle) ; son nom suit sa famille (`_suivreLaFamille`), et le message le dit. */
+    async function _ecrireReglageQuiPeutChangerLaFamille(pratique, reglee, mot, geste) {
+        const r = _suivreLaFamille(pratique, reglee);
+        const ecrit = !!(await _ecrirePratique(r.pratique, geste));
+        return { mot: r.devenue ? `${mot} ${MOTS.familleMaintenant[r.devenue]}` : mot, ecrit };
+    }
+
+    /**
      * Ce que la ligne « Modèle » du réglage et l'état de la carte 2 de l'accueil disent d'une pratique (décision de Grégoire,
      * 29 nov. 2026, 9 h 58). Une pratique par niveaux : sa famille DÉDUITE, « Cumulative » ou « Hybride » (les mots du
      * registre) — elle reste vraie si une sélection ou une reprise s'ajoute plus tard. « Par spécifications » et « Par
@@ -614,7 +640,7 @@
                 <h3 class="vs-etape-titre">${esc(c.titre)}</h3>
                 <p class="vs-etape-texte">${esc(c.texte)}</p>
                 ${etats[c.ecran] ? `<p class="vs-etape-etat">${esc(etats[c.ecran])}</p>` : ''}
-                <button type="button" class="btn ${c.ecran === prochaine ? 'btn-principal' : 'btn-secondaire'} vs-etape-lien" data-action="VueSimple.aller" data-param="${esc(c.ecran)}">${esc((faites[c.ecran] && c.lienFait) || c.lien)}</button>
+                <button type="button" class="btn ${c.ecran === prochaine ? 'btn-principal' : 'btn-neutre'} vs-etape-lien" data-action="VueSimple.aller" data-param="${esc(c.ecran)}">${esc((faites[c.ecran] && c.lienFait) || c.lien)}</button>
             </li>`).join('');
         _ecrire(hote, `<h2 class="vs-titre">${esc(MOTS.titreAccueil)}</h2>
             <p class="vs-intro">${esc(MOTS.sousTitreAccueil)}</p>
@@ -1054,7 +1080,7 @@
     function _gestesDuReglageHTML() {
         return `<div id="vs-reglage-retour"></div>
             <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="VueSimple.enregistrerReglage">${esc(MOTS.reglerEnregistrer)}</button>
-                <button type="button" class="btn btn-secondaire" data-action="VueSimple.annulerReglage">${esc(MOTS.reglerAnnuler)}</button></p>`;
+                <button type="button" class="btn btn-neutre" data-action="VueSimple.annulerReglage">${esc(MOTS.reglerAnnuler)}</button></p>`;
     }
 
     /** Un bloc de la pratique : son titre, sa valeur lue et « Régler » à côté ; ou, ouvert, son réglage. */
@@ -1180,16 +1206,15 @@
             <p class="vs-note vs-familles-production">${esc(F.production)}</p>`;
     }
 
-    /** `classe` : `btn-neutre` à l'écran de l'hybride, où ce bouton côtoie le bouton principal (amendement 4 : moins lourd). */
-    function _retourFamillesHTML(classe) {
-        return `<button type="button" class="btn ${classe === 'btn-neutre' ? 'btn-neutre' : 'btn-secondaire'}" data-action="VueSimple.retourFamilles">${esc(MOTS.familles.retour)}</button>`;
+    /** Un bouton NEUTRE du design system (fond clair, bordure), plus léger que le bouton plein (amendements 4 et 5). */
+    function _retourFamillesHTML() {
+        return `<button type="button" class="btn btn-neutre" data-action="VueSimple.retourFamilles">${esc(MOTS.familles.retour)}</button>`;
     }
 
     /** Après « Choisir l'alternative » : les deux pratiques de la famille, chacune avec son bouton d'avant. */
     function _choixModeleHTML() {
         const cartes = MOTS.modeles.map((m) => `<li class="vs-etape">
-                <h3 class="vs-etape-titre">${esc(m.titre)}</h3>${(m.essai && window.EnsemblesCibles && window.EnsemblesCibles.estALEssai()) ? `
-                <p class="vs-etape-essai">${esc(window.EnsemblesCibles.MOT_A_L_ESSAI)}</p>` : ''}
+                <h3 class="vs-etape-titre">${esc(m.titre)}</h3>
                 <p class="vs-etape-texte">${esc(m.texte)}</p>
                 <button type="button" class="btn btn-principal vs-etape-lien" data-action="VueSimple.choisirModele" data-param="${esc(m.modele)}">${esc(m.lien)}</button>
             </li>`).join('');
@@ -1244,7 +1269,7 @@
                 <p class="vs-note${cumulative ? '' : ' u-hide'}" id="vs-hybride-cumulative" role="status">${esc(H.cumulative)}</p>
                 <div id="vs-reglage-retour">${retourHTML || ''}</div>
                 <p class="vs-gestes"><button type="button" class="btn btn-principal" id="vs-hybride-creer" data-action="VueSimple.creerHybride"${_hybrideIncreable() ? ' disabled' : ''}>${esc(H.creer)}</button>
-                    ${_retourFamillesHTML('btn-neutre')}</p></div>`;
+                    ${_retourFamillesHTML()}</p></div>`;
     }
 
     /** Ce que les champs de l'écran de l'hybride disent, reporté dans `_hybride` (rien n'est écrit). */
@@ -1449,7 +1474,7 @@
     /** « Changer de modèle » : offert tant que le modèle se change (`_modeleChangeable`). */
     function _changerModeleHTML(groupe) {
         if (!_modeleChangeable(groupe)) return '';
-        return `<button type="button" class="btn btn-secondaire" data-action="VueSimple.changerModele">${esc(MOTS.pratiqueChanger)}</button>`;
+        return `<button type="button" class="btn btn-neutre" data-action="VueSimple.changerModele">${esc(MOTS.pratiqueChanger)}</button>`;
     }
 
     /**
@@ -1707,10 +1732,10 @@
         if (_reglage === 'niveaux') return Object.assign({ mot: MOTS.niveauxEnregistres }, await _enregistrerNiveaux(pratique, b));
         if (_reglage === 'reprise') {
             // Offrir ou retirer la reprise : le bloc de jetons de la pratique, et rien d'autre (aucun résultat n'est touché).
-            return { mot: MOTS.reprise.enregistree, ecrit: !!(await _ecrirePratique(D().poserReprise(pratique, b.reprise), MOTS.reprise.titre)) };
+            return _ecrireReglageQuiPeutChangerLaFamille(pratique, D().poserReprise(pratique, b.reprise), MOTS.reprise.enregistree, MOTS.reprise.titre);
         }
         if (_reglage === 'regle') {
-            return { mot: MOTS.regleEnregistree, ecrit: !!(await _ecrirePratique(D().poserRegleStd(pratique, { methode: b.methode, nombre: b.nombre }), MOTS.pratiqueRegle)) };
+            return _ecrireReglageQuiPeutChangerLaFamille(pratique, D().poserRegleStd(pratique, { methode: b.methode, nombre: b.nombre }), MOTS.regleEnregistree, MOTS.pratiqueRegle);
         }
         const refus = D().refusDesSpecifications(b) || _refusDesNomsDeTypes(pratique, b);
         if (refus) return { refus };

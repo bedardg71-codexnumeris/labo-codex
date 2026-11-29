@@ -110,7 +110,8 @@ async function reglerLesMeilleures(page, n) {
     await regler(page, 'regle');
     await page.locator('input[name="vs-regle"][value="meilleurs"]').check();
     await page.fill('#vs-regle-nombre', String(n));
-    await enregistrerLeReglage(page, 'Règle enregistrée.');
+    // ↻ amendement 5 (29 nov. 2026) : quand cette règle fait passer la pratique de cumulative à hybride, le message le dit.
+    await enregistrerLeReglage(page, /^Règle enregistrée\.( Ta pratique est maintenant hybride\.)?$/);
 }
 
 async function ajouterProduction(page, nom, date, type) {
@@ -250,7 +251,7 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
         // L'échelle est née avec la pratique : une copie à elle, « Mes niveaux », pas l'échelle de départ du trimestre.
         // 21 nov. 2026 : le NOM RANGÉ de la pratique créée par le modèle est celui de sa famille. Du 13 au 21 nov., ce
         // modèle rangeait « Par standards », le nom d'une autre pratique (rapport de la release du 21 nov., STOCK).
-        expect(pratique.nom).toBe('Cumulative');   // ↻ amendement 4 (29 nov. 2026) : plus de « par niveaux » dans le nom
+        expect(pratique.nom).toBe('Hybride');   // ↻ amendement 5 (29 nov. 2026) : née « Cumulative », la pratique a reçu la règle « N meilleures » plus haut ; son nom, posé par l'application, a suivi sa famille
         // ↻ 22 nov. 2026 : « Mes niveaux » copie l'échelle de départ d'un trimestre neuf, « 0 – Aucun » en tête (avant : « PS »).
         expect(pratique).toMatchObject({ n: 1, type: 'standards', pf: { methodeSelection: 'meilleurs', nombreARetenir: 2 }, echelle: { nom: 'Mes niveaux', aElle: true, lettres: '0 I D M E' } });
 
@@ -342,7 +343,7 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
         await page.evaluate(() => window.naviguerVers('suivi', 'liste'));
         await expect(page.locator('#suivi-liste')).toContainText('Albatros');
         await page.evaluate(() => window.naviguerVers('conception', 'pratiques-notation'));
-        await expect(page.locator('#selectionPratiques')).toContainText('Cumulative');   // ↻ amendement 4 (29 nov. 2026)
+        await expect(page.locator('#selectionPratiques')).toContainText('Hybride');   // ↻ amendement 5 (29 nov. 2026) : le nom a suivi la famille
         await page.evaluate(() => window.naviguerVers('conception', 'productions'));
         await expect(page.locator('#conception-productions')).toContainText('Production 3');
 
@@ -1849,8 +1850,8 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
         await page.locator('[data-action="VueSimple.choisirFamille"][data-param="alternative"]').click();
         await expect(page.locator('[data-action="VueSimple.choisirModele"]')).toHaveCount(2);
         const carte = ecran(page, 'pratique').locator('.vs-etape', { hasText: 'Par standards' });
-        await expect(carte.locator('.vs-etape-essai')).toHaveText('À l’essai');
-        await expect(carte.locator('.vs-etape-essai')).toBeVisible();
+        // ↻ amendement 5 (29 nov. 2026) : la mention « À l'essai » de « Par standards » est retirée partout (décision de Grégoire).
+        await expect(carte).not.toContainText(/l[’']essai/i);
         await carte.locator('[data-action="VueSimple.choisirModele"]').click();
         await expect(page.locator('#vs-cibles-lignes')).toBeVisible();
         await aucunMotInterdit(page, 'Pratique, les cibles à écrire');
@@ -2127,7 +2128,7 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
    ne change pas. L'écran le dit, et ouvre la porte d'un groupe d'essai. Noms fictifs.
    ===================================================================================================================== */
 
-const PHRASE_FIGEE = 'Ce groupe a déjà des productions ou des résultats : son modèle ne change plus. Pour essayer un autre modèle, crée un groupe d’essai.';
+const PHRASE_FIGEE = 'Ce groupe a déjà des productions ou des résultats : sa pratique de notation ne change plus de famille. Pour essayer une autre famille, crée un groupe d’essai.';   // ↻ amendement 5 (29 nov. 2026)
 const LISTE_ESSAI = '9990021, Saule, Sacha\n9990022, Tilleul, Théo';
 
 test.describe('Vue simple · « Par standards » trouvable (mandat du 22 nov. 2026)', () => {
@@ -2174,7 +2175,7 @@ test.describe('Vue simple · « Par standards » trouvable (mandat du 22 nov. 20
         // 3. La même liste : personne n'est inscrit deux fois le même trimestre, le groupe ne naît pas (règle de la vue étendue).
         await page.fill('#vs-liste', LISTE);
         await ecran(page, 'classe').locator('[data-action="VueSimple.creerClasse"]').click();
-        await expect(ecran(page, 'classe').locator('.vs-erreur')).toHaveText('Toutes ces personnes sont déjà inscrites ce trimestre : le groupe n’a pas été créé. Pour essayer un modèle, utilise « Créer un groupe d’essai ».');
+        await expect(ecran(page, 'classe').locator('.vs-erreur')).toHaveText('Toutes ces personnes sont déjà inscrites ce trimestre : le groupe n’a pas été créé. Pour essayer une pratique de notation, utilise « Créer un groupe d’essai ».');
 
         // 4. D'autres noms : le groupe d'essai naît, devient le groupe actif, et « Ta pratique » offre les trois cartes.
         await page.fill('#vs-liste', LISTE_ESSAI);
@@ -2246,7 +2247,7 @@ test.describe('Vue simple · « Créer un groupe d\'essai » (décision du 22 no
         await expect(page.locator('#vs-liste')).toBeVisible();
         const essai = classe.locator('[data-vs-classe="essai"]');
         await expect(essai.locator('[data-action="VueSimple.creerGroupeEssai"]')).toHaveText('Créer un groupe d’essai');
-        await expect(essai.locator('.vs-note')).toHaveText('Pour essayer un modèle sans toucher à tes groupes : un groupe de quatre personnes fictives, rien à coller.');
+        await expect(essai.locator('.vs-note')).toHaveText('Pour essayer une pratique de notation sans toucher à tes groupes : un groupe de quatre personnes fictives, rien à coller.');
 
         // 2. Le bouton : l'avis, le groupe actif, ses quatre personnes, « Choisir ma pratique ».
         await essai.locator('[data-action="VueSimple.creerGroupeEssai"]').click();

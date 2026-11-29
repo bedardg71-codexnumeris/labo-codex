@@ -653,3 +653,208 @@ Dans une fenêtre privée NEUVE (les pratiques de l'essai précédent gardent le
    phrase « réglés à sa création » n'y est plus. **C'est le geste que je n'ai pas pu faire.**
 10. Vue simple, « Changer de famille », « Choisir la cumulative » : « Famille Cumulative ». Dans « La reprise »,
     « Régler », coche, « Enregistrer » : la ligne devient « Famille Hybride · Cumulative ».
+
+---
+
+# AMENDEMENT 5 — après le second essai de Grégoire sur l'iPad (29 nov. 2026, 12 h 53 à 13 h 08)
+
+**Relais.** Même branche, demande de fusion n° 70, toujours en brouillon. L'amendement 4 est dit conforme et n'est pas
+touché. **Fait** : A (la mention « À l'essai » retirée partout), B (le nom suit la famille), C (quatre phrases), D (les
+boutons neutres). **Vitest** : 12 955 sur 12 955. **Verdict WebKit** : aucun. Réponses reçues et appliquées sans rien
+changer : le jeton de délai qui vient avec la reprise est accepté dans cet aperçu seulement ; la carte 4 jamais cochée
+est confirmée ; « Reprise enregistrée. », « Étape faite » et la borne de 99 sont acceptés.
+
+## A5-A. La mention « À l'essai » de « Par standards » est retirée partout
+
+**Décidé seul, à confirmer par Cowork** : j'ai retiré le MÉCANISME entier, pas seulement éteint sa constante. La
+décision du 21 nov. avait prévu un interrupteur (`A_L_ESSAI`) ; l'éteindre aurait laissé du code qui ne dessine plus
+rien (la constante, le mot, l'étiquette, sa place dans la fiche, deux styles). La règle du projet demande de retirer ce
+qu'on remplace. Cela sort des trois fichiers de la vue simple, ce que la lettre A demande (« en vue simple comme en vue
+étendue »).
+
+### Liste 1 — les endroits retirés (lignes au commit `48e947196`, avant le retrait)
+
+| Écran | Ce qui portait la mention | Fichier, ligne |
+|---|---|---|
+| Vue simple, écran de l'alternative, carte « Par standards » | la marque `essai: true` de la carte | `js/vue-simple.js:174` |
+| le même | le paragraphe « À l'essai » sous le titre de la carte | `js/vue-simple.js:1191-1192` |
+| le même | son style | `css/vue-simple.css:263` (`.vs-etape-essai`) |
+| Vue étendue, assistant de création, « Comment la note finale se construit-elle ? », carte « Par standards » | la marque `essai: true` | `js/wizard-pratique-v2.js:239` |
+| Vue étendue, assistant, « Un niveau pour chaque cible d'apprentissage (Par standards) » | la marque `essai: true` | `js/wizard-pratique-v2.js:459` |
+| Vue étendue, assistant, « Choisis un modèle », carte « Modèle par standards » | la marque `essai: true` | `js/wizard-pratique-v2.js:1005` |
+| les trois cartes de l'assistant | l'étiquette dessinée à la suite du titre | `js/wizard-pratique-v2.js:1820-1821` et `:1846` |
+| Vue étendue, Conception › Pratiques de notation, en-tête de la fiche d'une pratique « Par standards » | l'étiquette et sa place | `js/pratiques-gestion.js:1483` et `:1945-1949` ; `index.html:5532` (`#mat-essai-pratique`) |
+| Vue étendue, fenêtre « Observer » (observation par cibles), à côté du titre | l'étiquette | `js/observation-cibles.js:176-177` |
+| partout en vue étendue | le style de l'étiquette | `styles.css:4633` (`.etiquette-essai`) |
+| la source commune | la constante, le mot « À l'essai », `estALEssai`, `etiquetteEssaiHTML` | `js/pratiques/ensembles-cibles.js:500-520` |
+
+⚠ **Un quatrième endroit que la décision du 21 nov. ne nommait pas** : la fenêtre « Observer ». Le commentaire de la
+constante parlait de « trois endroits » ; il y en avait quatre. Retiré avec les autres.
+
+### Liste 2 — la prose qui dit « Par standards » à l'essai (NON récrite, pour Grégoire)
+
+| Où | Texte |
+|---|---|
+| Nouvelles, entrée 1.253 (`js/changelog-data.js:141`), titre | « Une nouvelle pratique à l'essai : « Par standards » » |
+| la même entrée, son paragraphe (`:143`) | « … Des enseignant·es qui notent ainsi la mettent à l'épreuve ces jours-ci : elle peut encore changer. Tes pratiques actuelles et tes notes ne changent pas. » |
+
+Cherché dans tous les scripts, `index.html` et les deux feuilles de style : aucune autre phrase (ni l'Aide, ni le
+glossaire) ne dit que « Par standards » est à l'essai. **Non touchée**, parce qu'elle parle d'autre chose : l'entrée
+1.258 des Nouvelles (`js/changelog-data.js:86`), qui dit des PARCOURS qu'ils sont à l'essai. Restent aussi, sans effet
+à l'écran : des commentaires de code qui datent le travail (« 21 nov. 2026, à l'essai »).
+
+### Bancs
+
+- **Retirés avec la mention** (leur propre journal l'annonçait) : `tests/unit/sentinelle-par-standards-a-l-essai.test.js`
+  et `tests/integration/par-standards-a-l-essai.spec.js`.
+- **Posée à leur place** : `tests/unit/sentinelle-par-standards-sans-mention-essai.test.js` (4 essais) — le mécanisme
+  est parti de tous les scripts, d'`index.html` et des deux feuilles de style ; le mot ne s'écrit plus hors des
+  Nouvelles ; les cartes n'ont plus de marque.
+- **Mises à jour, en le disant sur place** : `sentinelle-modele-par-standards` (M3), `sentinelle-observation-par-standards`
+  (I), `sentinelle-par-standards-vue-simple` (V2), `modele-par-standards.spec.js`, `vue-simple.spec.js`.
+
+## A5-B. Le nom suit la famille quand c'est l'application qui l'a posé
+
+1. Au réglage, « Enregistrer » la reprise ou la règle peut changer la famille déduite. Si la pratique porte exactement
+   « Cumulative » ou « Hybride », son nom devient celui de sa nouvelle famille, dans la même écriture que le réglage.
+   La ligne se lit alors « Famille Hybride » ou « Famille Cumulative », sans second nom.
+2. Tout autre nom reste. Éprouvé : un nom écrit par la personne, « Cumulative par niveaux », « Hybride par niveaux »,
+   et deux noms presque pareils (« cumulative » sans majuscule, « Cumulative » suivi d'une espace). Rien n'est renommé
+   à l'ouverture d'un écran ni par un autre geste (les colonnes, les niveaux).
+3. Le message : « Reprise enregistrée. Ta pratique est maintenant hybride. », « Reprise enregistrée. Ta pratique est
+   maintenant cumulative. », et la même seconde phrase après « Règle enregistrée. ». Sans changement de famille, le
+   message d'avant. ⚠ Le message dit la nouvelle famille même quand le nom n'est PAS changé (un nom écrit par la
+   personne) : la famille, elle, a bien changé.
+
+**Supposé, à confirmer** : une pratique d'avant ce lot qui s'appelle exactement « Hybride » (le titre du modèle du 27
+au 28 nov.) suit la même règle. C'est aussi un nom posé par l'application, et la consigne dit « exactement le nom posé
+par l'application, "Cumulative" ou "Hybride" ». Chez quelqu'un qui en a une, le nom ne change que s'il fait lui-même
+le geste qui change la famille.
+
+**La seule comparaison de la vue simple sur la famille déduite** (déclarée le matin dans la sentinelle du 28 nov.)
+sert maintenant à un troisième usage : savoir si la famille a changé. Toujours une seule ligne, à une seule place.
+
+### B4 — pourquoi « Choisir la cumulative » a donné « Cumulative par niveaux » à l'essai
+
+L'hypothèse de Cowork est la bonne lecture du code ; je ne peux pas voir le navigateur de Grégoire, c'est donc une
+inférence, pas une mesure. « Choisir la cumulative » **reprend** une pratique au lieu d'en créer une quand le trimestre
+en contient une qui remplit ces quatre conditions à la fois (`_pratiqueLibreDuModele`) :
+- elle est née du modèle par niveaux (`inspireDe.sourceId` vaut `STD-n-meilleurs`) ;
+- elle est dans la bibliothèque du trimestre ;
+- aucun groupe ne l'emploie (elle a été laissée par « Changer de famille ») ;
+- la règle de déduction la lit « Cumulative ».
+
+Son NOM n'entre pas dans le choix. La cumulative créée le matin, nommée « Cumulative par niveaux » et laissée libre,
+remplit les quatre conditions : elle a été reprise telle quelle, avec son nom. Rien n'y a été écrit.
+
+« Créer ma pratique hybride » reprend de la même façon une pratique libre lue « Hybride », mais seulement si elle
+porte exactement la sélection, le nombre et la reprise choisis à l'écran. ⮕ Pour voir les noms neufs à l'essai : une
+fenêtre privée neuve.
+
+## A5-C. Les quatre phrases
+
+Posées mot pour mot, apostrophe courbe, aux quatre places de la liste A4-2 (`groupeAucunNouveau`, `groupeEssaiAide`,
+`pratiqueFigee`, `tableau.aucunePratique`). Plus aucune phrase de la vue simple ne dit « modèle ». Les mots « modèle »
+qui restent dans `js/vue-simple.js` sont des noms de code et des commentaires.
+
+## A5-D. Des boutons secondaires plus légers
+
+Passés au bouton neutre du design system (`btn-neutre`) : les trois boutons secondaires de l'accueil ; « Revenir aux
+trois familles de pratiques », à l'écran de l'alternative comme à celui de l'hybride ; « Changer de famille » ;
+« Annuler » d'un réglage. « Régler » n'a pas changé.
+
+**Non changés, parce que la liste ne les nomme pas** (dis si tu les veux aussi) : « Annuler » du champ des cibles de
+« Par standards », « Annuler » du formulaire d'une production et de la création d'un groupe, « Nouveau groupe »,
+« Retirer ce groupe », « Créer un groupe d'essai », « Garder les anciennes valeurs », les boutons « + Niveau »,
+« + Type », « + Palier », « Retirer ». Sur un même écran, un « Annuler » neutre (un réglage) peut donc côtoyer des
+boutons bleus (« + Niveau », « Retirer »).
+
+**Ce que je vois, en clair et en sombre** (Chromium, 820 px, captures regardées, couleurs mesurées) :
+
+| | Mode clair | Mode sombre |
+|---|---|---|
+| bouton neutre | fond transparent sur la carte blanche, texte gris foncé, bordure grise | fond transparent sur la carte bleu nuit, texte gris clair, bordure gris-bleu |
+| bordure du neutre contre la carte | 5,9 pour 1 | 5,2 pour 1 |
+| bouton plein contre la carte | 13,6 pour 1 (marine sur blanc) | **1,4 pour 1** (sarcelle foncé sur bleu nuit) |
+| coche d'une étape faite | blanc sur bleu, 6,4 pour 1 | bleu nuit sur sarcelle clair, 5,3 pour 1 |
+
+En clair, le bouton plein saute aux yeux et les neutres s'effacent : l'effet demandé. **En sombre, le bouton plein se
+détache peu de sa carte** (son fond est à peine plus clair qu'elle) ; ce qui le distingue des neutres est qu'il est
+rempli et eux seulement bordés. C'est la couleur du bouton principal du thème sombre, partout dans l'application : je
+n'y ai pas touché. En sombre aussi, les boutons « Régler » (inchangés) sont remplis de la même sarcelle que le bouton
+plein : sur l'écran de réglage, « Régler », « Enregistrer » et « Ouvrir le tableau » se ressemblent.
+
+## A5-E. Les textes à relire
+
+| Texte | Posé par | Où |
+|---|---|---|
+| « Ta pratique est maintenant hybride. » | Cowork | après « Reprise enregistrée. » ou « Règle enregistrée. » |
+| « Ta pratique est maintenant cumulative. » | Cowork | les mêmes places |
+
+Aucun texte neuf de ma main dans cet amendement.
+
+## A5-F. Les tests
+
+**Vitest : 12 955 essais, tous verts** (991 fichiers : un banc unitaire retiré, un posé). Le banc du lot passe de 35 à 43
+essais (section H) : la reprise et la règle qui renomment et le disent ; la famille inchangée ; cinq noms qui ne
+bougent pas ; un nom d'avant le lot ; rien n'est renommé hors du geste ; les quatre phrases ; les boutons neutres.
+
+**Break-tests de l'amendement** (sept sabotages, défaits, fichiers comparés à leur copie) :
+
+| Sabotage | Essais rouges |
+|---|---|
+| U1. le nom posé par l'application ne suit plus la famille | 4 |
+| U2. tout nom est renommé, même celui écrit par la personne | 1 |
+| U3. le message ne dit plus la nouvelle famille | 3 |
+| U4. la marque « essai » revient sur la carte de la vue simple | 2 |
+| U5. l'étiquette revient dans la fenêtre « Observer » | 4 |
+| U6. un bouton secondaire de l'accueil redevient bleu | 1 |
+| U7. une des quatre phrases redit « modèle » | 1 |
+
+**Playwright, Chromium seulement** : six bancs (la vue simple, les trois familles, le niveau sans seuils, le menu de la
+démo, le modèle par standards de l'assistant, les écrans épinglés), **79 sur 81**. Les deux rouges sont les écrans
+épinglés (référence WebKit, rouges aussi sur `main` sous Chromium). Deux essais attendaient « Règle enregistrée. » seul
+là où la règle fait maintenant passer la pratique en hybride : ajustés, rejoués verts. La référence épinglée a reçu les
+écarts de l'amendement (écrans « pratique » et « accueil » ; « choix », « note » et « resultats » identiques).
+
+**`index.html`** : sept jetons anti-cache neufs, un par fichier modifié (`css/vue-simple.css`, `styles.css`,
+`js/vue-simple.js`, `js/pratiques-gestion.js`, `js/wizard-pratique-v2.js`, `js/pratiques/ensembles-cibles.js`,
+`js/observation-cibles.js`), et la place de l'étiquette retirée de l'en-tête de la fiche (liste 1). `version.json`
+n'est pas touché.
+
+## A5-G. Ce que je n'ai pas pu vérifier
+
+- **Rien sous WebKit, ni Safari ni iPad**, pour tout l'amendement.
+- **La vue étendue sans la mention, à l'écran** : l'assistant est couvert par un banc Playwright (Chromium) ; la fiche
+  d'une pratique « Par standards » et la fenêtre « Observer » ne le sont que par Vitest. Je ne les ai pas regardées.
+- **Le navigateur de Grégoire** (B4) : inférence.
+- **Le mode sombre sur l'iPad** : mesuré sous Chromium seulement.
+- **Les bancs Playwright hors de ces six** : non joués. Un banc qui lirait l'étiquette « À l'essai » ailleurs rougirait
+  sur le Mac ; je n'en ai trouvé aucun autre par `grep`.
+
+## A5-H. Les gestes à refaire
+
+**Sur l'iPad**, dans une fenêtre privée neuve :
+1. Accueil : après la classe, « Voir ma classe » et les deux autres boutons secondaires sont clairs et bordés ; un seul
+   bouton est plein.
+2. « Pratique de notation », « Choisir l'alternative » : la carte « Par standards » n'a plus de mention « À l'essai » ;
+   « Revenir aux trois familles de pratiques » est clair et bordé.
+3. « Choisir la cumulative ». La ligne dit « Famille Cumulative ». Dans « La reprise », « Régler » : « Annuler » est
+   clair et bordé. Coche, « Enregistrer » : le message dit « Reprise enregistrée. Ta pratique est maintenant
+   hybride. », la ligne dit « Famille Hybride », sans second nom.
+4. « Régler » la reprise, décoche, « Enregistrer » : « … maintenant cumulative. », « Famille Cumulative ».
+5. « Régler » la règle, « N meilleures productions », 3, « Enregistrer » : « Règle enregistrée. Ta pratique est
+   maintenant hybride. ». Refais-le avec 2 : « Règle enregistrée. », sans seconde phrase.
+6. Ajoute une production au tableau, reviens à « Pratique de notation » : la phrase dit « sa pratique de notation ne
+   change plus de famille. Pour essayer une autre famille, crée un groupe d'essai. »
+7. « Nouveau groupe » : sous la liste, « Pour essayer une pratique de notation sans toucher à tes groupes… ».
+8. Vue étendue, Conception › Pratiques de notation : la pratique s'appelle « Hybride ». Lance l'assistant de création
+   jusqu'à « Choisis un modèle » : « Modèle par standards » n'a plus de mention. Si tu as une pratique « Par
+   standards », ouvre sa fiche et la fenêtre « Observer » : plus de mention.
+9. Passe en mode sombre et refais les gestes 1 à 3 : dis si le bouton plein se distingue assez des boutons bordés.
+
+**Sur un téléphone** :
+10. L'accueil : les quatre cartes l'une sous l'autre, un seul bouton plein.
+11. L'écran des familles, puis « Choisir l'hybride » : le champ du nombre reste sous son choix, les deux boutons du bas
+    tiennent dans la largeur.
+12. La barre du haut : « Note finale » ne se voit qu'en la faisant défiler (trouvaille 5 du matin, non corrigée).

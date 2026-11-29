@@ -122,12 +122,13 @@ describe('M3 · la liste « Choisis un modèle »', () => {
         const { win, M } = monter({ bibliothequePratiques: [clone(MIENNE)] });
         expect(win.obtenirOptionsModeles().map(o => o.value)).toEqual([...ORDRE_AFFICHE, M.id, MIENNE.id]);
     });
-    it('sa carte : le nom, le sigle STD, la phrase, la marque « à l\'essai » ; jamais « CIB »', () => {
+    // ↻ 29 nov. 2026 (amendement 5 de la vue simple aux trois familles, décision de Grégoire) : la mention « À l'essai » de « Par standards » est retirée partout.
+    it('sa carte : le nom, le sigle STD, la phrase, plus de marque « à l\'essai » ; jamais « CIB »', () => {
         const { win, M } = monter();
         const carte = win.obtenirOptionsModeles().find(o => o.value === M.id);
         expect(carte.label).toBe('Modèle par standards <span class="wizard-v2-modele-famille">STD · Général</span>');
         expect(carte.description).toBe('Pour débuter avec une notation par standards : tu écris les cibles de ton cours');
-        expect(carte.essai).toBe(true);
+        expect(carte.essai).toBeUndefined();
         expect(JSON.stringify(carte)).not.toMatch(/CIB/);
     });
     it('les cinq autres cartes sont celles d\'avant, et aucune ne porte la marque', () => {

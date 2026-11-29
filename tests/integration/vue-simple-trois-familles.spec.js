@@ -183,12 +183,17 @@ test.describe('Vue simple · les trois familles de pratiques', () => {
         await page.locator('#vs-bloc-reprise [data-action="VueSimple.regler"]').click();
         await page.locator('#vs-reprise-offerte').check();
         await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
-        await expect(pratique.locator('.vs-intro').first()).toHaveText('Famille Hybride · Cumulative');
+        // ↻ amendement 5 (29 nov. 2026) : le nom posé par l'application suit la famille ; le message le dit.
+        await expect(pratique.locator('.vs-succes')).toHaveText('Reprise enregistrée. Ta pratique est maintenant hybride.');
+        await expect(pratique.locator('.vs-intro').first()).toHaveText('Famille Hybride');
+        expect((await pratiqueDuGroupe(page)).pratique.nom).toBe('Hybride');
         await expect(page.locator('#vs-bloc-niveaux .vs-note').first()).toHaveText('Dans la vue simple, tu inscris le résultat d’une production en choisissant un niveau. Chaque niveau vaut un nombre de points, et ce sont ces points qui se cumulent.');
         await page.locator('#vs-bloc-reprise [data-action="VueSimple.regler"]').click();
         await page.locator('#vs-reprise-offerte').uncheck();
         await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
+        await expect(pratique.locator('.vs-succes')).toHaveText('Reprise enregistrée. Ta pratique est maintenant cumulative.');
         await expect(pratique.locator('.vs-intro').first()).toHaveText('Famille Cumulative');
+        expect((await pratiqueDuGroupe(page)).pratique.nom).toBe('Cumulative');
 
         // L'accueil montre l'avancement : deux coches, UN bouton plein (« Ouvrir le tableau »), aucun bouton grisé.
         await allerA(page, 'accueil');
@@ -197,6 +202,7 @@ test.describe('Vue simple · les trois familles de pratiques', () => {
         await expect(etapes.locator('.vs-etape-lien')).toHaveText(['Voir ma classe', 'Régler ma pratique', 'Ouvrir le tableau', 'Voir les notes']);
         await expect(etapes.locator('.vs-etape-lien.btn-principal')).toHaveText(['Ouvrir le tableau']);
         await expect(etapes.locator('.vs-etape-lien:disabled')).toHaveCount(0);
+        await expect(etapes.locator('.vs-etape-lien.btn-neutre')).toHaveCount(3);   // ↻ amendement 5 (29 nov. 2026) : les boutons secondaires sont neutres (fond clair, bordure)
         await allerA(page, 'pratique');
 
         // « Changer de famille » ramène à l'écran des FAMILLES, pas à un écran intermédiaire.

@@ -304,12 +304,14 @@ describe('H · la fenêtre d\'une case offre les trois origines ; l\'historique 
 });
 
 describe('I · les mots, et l\'échappement', () => {
-    it('ni « dépistage » ni « RàI » à l\'écran ; la mention « À l\'essai » est là', () => {
+    // ↻ 29 nov. 2026 (amendement 5 de la vue simple aux trois familles, décision de Grégoire) : la mention « À l'essai » de « Par standards » est retirée partout.
+    it('ni « dépistage » ni « RàI » à l\'écran ; la mention « À l\'essai » n\'y est plus', () => {
         const e = monter();
         ouvrirEtCommencer(e);
         const tout = JSON.stringify(Object.values(e.OC.MOTS).map(m => (typeof m === 'function' ? m(2, 5) : m))) + fenetre(e).textContent;
         expect(tout).not.toMatch(/dépistage|RàI|RAI\b/i);
-        expect(fenetre(e).querySelector('.etiquette-essai')).not.toBeNull();
+        expect(fenetre(e).querySelector('.etiquette-essai')).toBeNull();
+        expect(fenetre(e).textContent).not.toMatch(/l[’']essai/i);
     });
     it('un nom piégé s\'affiche en texte, au carrousel, au grand nom et au choix du petit groupe', () => {
         const PIEGE = '<img src=x onerror=alert(1)>';
