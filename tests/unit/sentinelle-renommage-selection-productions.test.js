@@ -69,7 +69,10 @@ describe('Renommage « Par sélection de productions » — les vingt textes acc
         // ↻ 29 nov. 2026 (la vue simple aux trois familles) : le modèle par niveaux n'a plus de carte. V3 reste le NOM de la
         // pratique que « Choisir la cumulative » installe ; V4 (« Choisir ce modèle », le bouton de cette carte) a quitté
         // l'écran avec elle, remplacé par « Choisir la cumulative » et « Choisir l'hybride ».
-        expect(vue).toContain(`nomsParNiveaux: { cumulative: '${section('V3').textes[0]}',`);
+        // ↻ amendement 4 (29 nov., essai de Grégoire sur l'iPad) : V3 (« Cumulative par niveaux ») a quitté le fichier ; une
+        // pratique neuve s'appelle « Cumulative » ou « Hybride ».
+        expect(vue).not.toContain(section('V3').textes[0]);
+        expect(vue).toContain("nomsQuiCumulent: { cumulative: 'Cumulative', hybride: 'Hybride' },");
         expect(vue).not.toContain("modele: 'STD-n-meilleurs', titre:");
         const assistant = source('A1');
         // ↻ 21 nov. 2026 (« le sigle suit le nom », décision de Grégoire) : le sigle affiché de cette pratique devient SEL,
@@ -94,14 +97,17 @@ describe('Renommage « Par sélection de productions » — les vingt textes acc
 
     it('les anciens libellés ont quitté ces endroits', () => {
         const vue = lire('js/vue-simple.js');
-        for (const ancien of ['Choisir les standards', 'ni par standards ni', 'par standards ou par', 'par standards et par']) {
+        // ↻ amendement 4 (29 nov. 2026, texte accepté par Grégoire) : « Choisir les standards » REVIENT, sur la carte de la
+        // pratique « Par standards » (famille `cibles`) ; il avait quitté la carte de l'ancien modèle par niveaux.
+        expect(vue).toContain("démontrés pour chaque cible.', lien: 'Choisir les standards' }");
+        for (const ancien of ['ni par standards ni', 'par standards ou par', 'par standards et par']) {
             expect(vue, ancien).not.toContain(ancien);
         }
         // Révisé le 21 nov. 2026 (mandat « Par standards » dans la vue simple) : le titre « Par standards » revient, mais à la
         // carte de la NOUVELLE famille (`cibles`, à l'essai), une seule fois ; la carte du modèle par sélection garde le sien.
         expect(vue.split('titre: \'Par standards\'').length - 1).toBe(1);
         expect(vue).toContain('{ famille: \'cibles\', modele: \'par-standards\', titre: \'Par standards\',');
-        expect(vue).toContain(`nomsParNiveaux: { cumulative: '${section('V3').textes[0]}',`);   // ↻ 29 nov. 2026 : le nom de la pratique installée, plus le titre d'une carte
+        expect(vue).toContain("nomsQuiCumulent: { cumulative: 'Cumulative', hybride: 'Hybride' },");   // ↻ amendement 4 (29 nov. 2026) : le nom d'une pratique neuve
         expect(lire('js/tableau-notation.js')).not.toContain('par standards et par');
         const assistant = lire('js/wizard-pratique-v2.js');
         for (const ancien of ['PAN – Standards', 'Configuration PAN-Standards', 'cette pratique PAN-Standards', 'PAN – Sélection de productions']) expect(assistant, ancien).not.toContain(ancien);

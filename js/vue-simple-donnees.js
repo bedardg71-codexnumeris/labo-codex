@@ -397,14 +397,42 @@
        règle du registre (`familleDeduiteDeLaPratique`, lot du 28 nov. 2026), que `vue-simple.js` interroge. */
 
     /**
-     * LA REPRISE DÉCLARÉE : le bloc de jetons que le moteur lit en premier (`configuration.jetons`, forme imbriquée,
-     * `_normaliserConfigJetons`, evaluation-jetons.js) — jetons actifs, UN jeton de reprise par étudiant·e, aucun jeton de
-     * délai, aucune reprise ciblée. La forme plate du formulaire de la vue étendue ne sait pas dire « une reprise, aucun
-     * délai » (un seul nombre y sert aux deux) : c'est pourquoi le bloc est imbriqué. La vue simple ne compte pas les jetons
-     * et n'en accorde aucun : ce compte reste en vue étendue.
+     * LA REPRISE DÉCLARÉE (amendement 4, 29 nov. 2026, décision de Grégoire après l'essai sur l'iPad) : EXACTEMENT le bloc
+     * que la fiche de la vue étendue écrit elle-même quand on y coche « Activer » avec 1 jeton (`lireBlocJetonsMat`,
+     * pratiques-gestion.js ; mesuré dans le navigateur le 29 nov.). La fiche affiche alors 1 et reste modifiable. Ce bloc
+     * plat n'a qu'UN nombre, qui vaut pour le délai et pour la reprise : il donne donc aussi un jeton de délai (2 jours), et
+     * la reprise ciblée y est active, comme dans une fiche qu'on vient de cocher. La vue simple ne compte pas les jetons et
+     * n'en accorde aucun : ce compte reste en vue étendue.
      */
     function blocRepriseDeclaree() {
-        return { actif: true, delai: { nombre: 0 }, reprise: { nombre: 1, maxParProduction: 1, archiverOriginale: true }, repriseCiblee: { actif: false } };
+        return { actif: true, nombre: 1, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' };
+    }
+
+    /** Les jetons de la pratique sont-ils réglés AILLEURS que dans le bloc plat de la fiche (`configuration.jetons`,
+     *  `config.jetons` : l'assistant, un import) ? Le moteur les lit d'abord ; le bloc plat serait ignoré (règle de
+     *  `jetonsReglesAilleurs`, pratiques-gestion.js). La reprise ne se règle alors pas ici. */
+    function jetonsReglesAilleurs(pratique) {
+        return !!(pratique && ((pratique.configuration && pratique.configuration.jetons) || (pratique.config && pratique.config.jetons)));
+    }
+
+    /**
+     * Offre ou retire la reprise, dans le bloc plat que la fiche lit et écrit. OFFRIR : un bloc déjà réglé (il porte un
+     * nombre) est rallumé tel quel ; sinon, le bloc de départ (`blocRepriseDeclaree`). RETIRER : le bloc est éteint, ses
+     * valeurs gardées, comme quand la fiche décoche « Activer ». Rien d'autre ne bouge : aucun résultat, aucune reprise déjà
+     * faite (elles se lisent sur les évaluations, pas ici). Pure.
+     */
+    function poserReprise(pratique, offerte) {
+        const p = _copie(pratique);
+        const bloc = (p.jetons && typeof p.jetons === 'object') ? p.jetons : null;
+        if (offerte) p.jetons = (bloc && bloc.nombre !== undefined) ? Object.assign({}, bloc, { actif: true }) : blocRepriseDeclaree();
+        else p.jetons = Object.assign({}, bloc || {}, { actif: false });
+        return p;
+    }
+
+    /** Le nombre de productions retenues, tel qu'il est écrit dans son champ : un entier, 1 à 99. Un champ vide n'en est pas un. */
+    function nombreRetenuValide(v) {
+        const t = String(v == null ? '' : v).trim();
+        return /^\d+$/.test(t) && Number(t) >= 1 && Number(t) <= 99;
     }
 
     /**
@@ -417,11 +445,7 @@
     function pratiqueHybride(pratique, choix) {
         const c = choix || {};
         const p = poserRegleStd(pratique, { methode: c.methode, nombre: c.methode === 'tous' ? undefined : c.nombre });
-        if (c.reprise) {
-            delete p.jetons;   // une seule déclaration de jetons par pratique : celle que le moteur lit en premier
-            p.configuration.jetons = blocRepriseDeclaree();
-        }
-        return p;
+        return c.reprise ? poserReprise(p, true) : p;
     }
 
     /**
@@ -818,7 +842,7 @@
         applicationVide, vueAuDemarrage,
         analyserListeCollee, refusParCause, CLES_DE_RESULTATS, PREFIXES_DU_GROUPE, elevesDuGroupe, porteursDeResultats, nomCoursParDefaut, elevesDEssai,
         trimestreDeLaDate, ficheEleve, groupeCoursLeger, productionLegere,
-        pratiqueDepuisModele, regleStd, poserRegleStd, familleDeLaPratique, blocRepriseDeclaree, pratiqueHybride, memesReglagesHybrides,
+        pratiqueDepuisModele, regleStd, poserRegleStd, familleDeLaPratique, blocRepriseDeclaree, jetonsReglesAilleurs, poserReprise, nombreRetenuValide, pratiqueHybride, memesReglagesHybrides,
         etiquettesDepuisLignes, refusDesCibles, poidsDUneCibleNeuve, cibleSimple, ciblesNeuves, brouillonDesCibles, gestesCibles, ciblesReglees, poidsEgaux,
         brouillonDeLaPratique, gestes, refusDesNiveaux, refusDesSpecifications, niveauxRegles, echelleReglee, niveauxChanges, poserSpecifications, NOM_ECHELLE,
         resultatsAMettreAJour, appliquerMiseAJour, colonneModifiee, poserCompte,

@@ -238,6 +238,12 @@ body.vue-simple .codex-menu {
     font-size: 0.9rem;
 }
 
+/* Une étape faite (amendement 4) : une coche à la place du numéro, pleine. */
+.vs-etape-rang--faite {
+    background: var(--accent-primaire);
+    color: var(--surface-carte);
+}
+
 .vs-etape-titre {
     margin: 0;
     font-size: 1rem;
@@ -331,7 +337,19 @@ body.vue-simple .codex-menu {
 }
 
 .vs-hybride-selections {
-    margin-top: 12px;
+    margin-top: 0;
+}
+
+/* Un filet, sans mot de plus, entre la case de la reprise et les trois choix (amendement 4, 29 nov. 2026). */
+.vs-filet {
+    margin: 12px 0;
+    border: 0;
+    border-top: 1px solid var(--bordure-claire);
+}
+
+/* Le champ du nombre, juste sous le choix sélectionné. */
+.vs-nombre.vs-sous-choix {
+    margin: 0 0 10px 30px;
 }
 
 @media (max-width: 999px) {

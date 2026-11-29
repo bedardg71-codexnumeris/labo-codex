@@ -15,6 +15,9 @@
  *   D. Deux boutons pour un modèle : aucun ne reprend une pratique libre de l'autre famille ; rien n'y est écrit.
  *   E. La ligne « Modèle » et l'état de la carte 2 disent la famille déduite ; une pratique déjà installée garde son nom.
  *   F. Les 37 textes acceptés, mot pour mot ; aucun texte de l'écran des familles ne dit « niveau » ; « 60 » hors des cartes.
+ *   G. AMENDEMENT 4 (29 nov., après l'essai de Grégoire sur l'iPad) : les noms « Cumulative » et « Hybride » ; la reprise
+ *      écrite sous la forme de la fiche de la vue étendue ; le nombre vide au départ ; « La reprise » au réglage ; l'accueil
+ *      qui montre l'avancement.
  * BREAK-TESTS : journal en fin de fichier.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -46,15 +49,17 @@ function monter() {
     const noeud = (id) => (noeuds[id] = noeuds[id] || { id, innerHTML: '', value: '', checked: false, disabled: false,
         classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, focus() {}, scrollIntoView() {}, querySelector: () => null, querySelectorAll: () => [] });
     const saisie = { methode: 'tous' };
+    const absents = new Set();   // les identifiants que l'écran n'a pas encore dessinés (le vrai DOM rendrait null)
     const document = {
         readyState: 'loading', addEventListener() {}, body: noeud('body'),
-        getElementById: noeud,
+        getElementById: (id) => (absents.has(id) ? null : noeud(id)),
         querySelector: (s) => (s === 'input[name="vs-hybride-selection"]:checked' ? { value: saisie.methode } : null),
         querySelectorAll: () => []
     };
     let n = 0;
+    const etudiants = [];   // la classe du groupe actif : vide au départ, le banc y pousse des personnes fictives
     const globaux = {
-        db, cle, document, echapperHtml,
+        db, cle, document, echapperHtml, obtenirEtudiantsCoursActif: () => etudiants,
         modifierEtAnnoncer: async (k, mutateur) => {
             const r = mutateur(db.getSync(k, []));
             if (r === undefined) return false;
@@ -78,7 +83,8 @@ function monter() {
     const cocher = ({ reprise, methode, nombre }) => { noeud('vs-hybride-reprise').checked = !!reprise; saisie.methode = methode; noeud('vs-hybride-nombre').value = String(nombre == null ? 7 : nombre); };
     const pratiqueDuGroupe = () => magasin.pratiquesConfigurables.find((p) => p.id === magasin.groupesCours[0].pratiqueId) || null;
     const liberer = () => { magasin.groupesCours = magasin.groupesCours.map((g) => Object.assign({}, g, { pratiqueId: null })); };
-    return { win, VS, D: win.VueSimpleDonnees, magasin, ecritures, ecran, cocher, pratiqueDuGroupe, liberer, famille: (p) => win.familleDeduiteDeLaPratique(p), modeles };
+    win.document = document;
+    return { win, VS, etudiants, absents, saisie, D: win.VueSimpleDonnees, magasin, ecritures, ecran, cocher, pratiqueDuGroupe, liberer, famille: (p) => win.familleDeduiteDeLaPratique(p), modeles };
 }
 
 let b;
@@ -97,7 +103,7 @@ describe('A · ce que chaque bouton installe, et la famille déduite ensuite', (
     it('« Choisir la cumulative » : le modèle par niveaux, toutes les productions, jetons refusés, comme avant ; famille déduite « Cumulative »', async () => {
         await b.VS.choisirFamille('cumulative');
         const p = b.pratiqueDuGroupe();
-        expect(p.nom).toBe('Cumulative par niveaux');
+        expect(p.nom).toBe('Cumulative');   // ↻ amendement 4 : plus de « par niveaux » dans le nom
         expect(p.inspireDe).toEqual({ sourceId: 'STD-n-meilleurs', nom: 'N meilleures évaluations' });
         expect(p.type).toBe('standards');
         expect(p.configuration.portfolio).toMatchObject({ methodeSelection: 'tous', nombreARetenir: 7, minimumCompletion: 7 });
@@ -105,7 +111,7 @@ describe('A · ce que chaque bouton installe, et la famille déduite ensuite', (
         expect(p.configuration.jetons).toBeUndefined();
         expect(b.famille(p)).toMatchObject({ cle: 'sommative', nom: 'Cumulative', motif: 'tout-compte' });
         // La pratique écrite est, à l'identifiant et aux dates près, celle que ce modèle installait avant le lot.
-        const avant = b.D.pratiqueDepuisModele(b.modeles['STD-n-meilleurs'], { nom: 'Cumulative par niveaux', id: p.id, echelleId: p.configuration.echelleId, maintenant: p.dateAjout });
+        const avant = b.D.pratiqueDepuisModele(b.modeles['STD-n-meilleurs'], { nom: 'Cumulative', id: p.id, echelleId: p.configuration.echelleId, maintenant: p.dateAjout });
         expect(p).toEqual(avant);
     });
 
@@ -117,15 +123,16 @@ describe('A · ce que chaque bouton installe, et la famille déduite ensuite', (
         { titre: 'les plus récents et une reprise', choix: { reprise: true, methode: 'recents', nombre: 2 }, motif: 'retenu-et-reprise', portfolio: { methodeSelection: 'recents', nombreARetenir: 2 }, reprise: true }
     ];
     for (const cas of CAS) {
-        it(`« Choisir l'hybride », ${cas.titre} : le même modèle, nommé « Hybride par niveaux » ; famille déduite « Hybride » (${cas.motif})`, async () => {
+        it(`« Choisir l'hybride », ${cas.titre} : le même modèle, nommé « Hybride » ; famille déduite « Hybride » (${cas.motif})`, async () => {
             const p = await creerHybride(cas.choix);
-            expect(p.nom).toBe('Hybride par niveaux');
+            expect(p.nom).toBe('Hybride');
             expect(p.inspireDe).toEqual({ sourceId: 'STD-n-meilleurs', nom: 'N meilleures évaluations' });
             expect(p.type).toBe('standards');
             expect(p.configuration.portfolio).toMatchObject(cas.portfolio);
             if (cas.reprise) {
-                expect(p.configuration.jetons).toEqual({ actif: true, delai: { nombre: 0 }, reprise: { nombre: 1, maxParProduction: 1, archiverOriginale: true }, repriseCiblee: { actif: false } });
-                expect(p.jetons).toBeUndefined();
+                // ↻ amendement 4 (E) : le bloc PLAT que la fiche de la vue étendue écrit elle-même avec 1 jeton ; rien dans `configuration.jetons`.
+                expect(p.jetons).toEqual({ actif: true, nombre: 1, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' });
+                expect(p.configuration.jetons).toBeUndefined();
             } else {
                 expect(p.configuration.jetons).toBeUndefined();
                 expect(p.jetons).toEqual({ actif: false });
@@ -135,13 +142,14 @@ describe('A · ce que chaque bouton installe, et la famille déduite ensuite', (
         });
     }
 
-    it('la reprise déclarée, lue par le moteur : jetons actifs, UN jeton de reprise, aucun jeton de délai, aucune reprise ciblée', async () => {
+    it('la reprise déclarée, lue par le moteur : jetons actifs, UN jeton de reprise ; le bloc plat donne aussi un jeton de délai et la reprise ciblée (↻ amendement 4)', async () => {
         const p = await creerHybride({ reprise: true, methode: 'tous' });
         const lu = b.win.configJetonsResolueDeLaPratique(p);
         expect(lu.actif).toBe(true);
-        expect(lu.reprise.nombre).toBe(1);
-        expect(lu.delai.nombre).toBe(0);
-        expect(lu.repriseCiblee.actif).toBe(false);
+        expect(lu.reprise).toMatchObject({ nombre: 1, archiverOriginale: true });
+        // Le bloc de la fiche n'a qu'UN nombre, pour le délai et pour la reprise : c'est dit au rapport, pas caché ici.
+        expect(lu.delai).toMatchObject({ nombre: 1, dureeJours: 2 });
+        expect(lu.repriseCiblee.actif).toBe(true);
     });
 
     it('« Choisir l\'alternative » n\'écrit rien et offre les deux pratiques ; « Choisir les spécifications » installe ce qu\'il installait', async () => {
@@ -167,6 +175,8 @@ describe('B · sans reprise et sans sélection, la pratique serait cumulative', 
         const html = b.ecran();
         expect(html).toContain('<p class="vs-note" id="vs-hybride-cumulative" role="status">Sans reprise et sans sélection, ta pratique est cumulative.</p>');
         expect(html).toMatch(/id="vs-hybride-creer" data-action="VueSimple\.creerHybride" disabled>/);
+        // ↻ amendement 4 : le champ du nombre ne paraît que sous un choix qui retient ; aucun n'est choisi au départ.
+        expect(html).not.toContain('vs-hybride-nombre');
     });
 
     it('« Créer », appelé quand même dans cet état, n\'écrit rien et n\'assigne rien', async () => {
@@ -256,22 +266,24 @@ describe('D · une pratique libre n\'est reprise que par le bouton de SA famille
 });
 
 /* ================================================================ E. LA LIGNE « MODÈLE » ET L'ÉTAT DE LA CARTE 2 */
-describe('E · la ligne « Modèle » dit la famille déduite, puis le nom de la pratique s\'il en diffère', () => {
-    const ligne = () => (b.ecran().match(/<p class="vs-intro"><span class="vs-libelle">Modèle<\/span> ([^<]*)<\/p>/) || [])[1];
+describe('E · la ligne « Famille » dit la famille déduite, puis le nom de la pratique s\'il en diffère', () => {
+    const ligne = () => (b.ecran().match(/<p class="vs-intro"><span class="vs-libelle">Famille<\/span> ([^<]*)<\/p>/) || [])[1];
     const semer = (p) => { b.magasin.pratiquesConfigurables = [p]; b.magasin.groupesCours[0].pratiqueId = p.id; b.VS.aller('pratique'); };
 
     it('une pratique née de chaque bouton', async () => {
         await b.VS.choisirFamille('cumulative');
-        expect(ligne()).toBe('Cumulative · Cumulative par niveaux');
+        // ↻ amendement 4 : le nom répète la famille mot pour mot, elle ne s'affiche qu'une fois.
+        expect(ligne()).toBe('Cumulative');
         b = monter();
         await creerHybride({ reprise: true, methode: 'tous' });
-        expect(ligne()).toBe('Hybride · Hybride par niveaux');
+        expect(ligne()).toBe('Hybride');
     });
 
     it('une pratique DÉJÀ installée : rien n\'est renommé ni écrit ; ses réglages disent sa famille', () => {
         const base = (nom, methode) => Object.assign(b.D.pratiqueDepuisModele(b.modeles['STD-n-meilleurs'], { nom, id: 'PRAT_ANCIENNE', echelleId: 'ECHELLE_IDME_DEPART', maintenant: '2026-11-20T00:00:00.000Z' }),
             {}, { configuration: Object.assign({ type: 'standards', echelleId: 'ECHELLE_IDME_DEPART', notesFinales: false }, { portfolio: { actif: true, utiliser: true, methodeSelection: methode, nombreARetenir: 7, minimumCompletion: 7 } }) });
         const table = [
+            ['Cumulative', 'tous', 'Cumulative'],
             ['Cumulative par niveaux', 'tous', 'Cumulative · Cumulative par niveaux'],
             ['Cumulative par niveaux', 'meilleurs', 'Hybride · Cumulative par niveaux'],
             ['Par sélection de productions', 'tous', 'Cumulative · Par sélection de productions'],
@@ -292,7 +304,7 @@ describe('E · la ligne « Modèle » dit la famille déduite, puis le nom de la
     it('« Par spécifications » : la ligne montre ce qu\'elle montrait', async () => {
         await b.VS.choisirFamille('alternative');
         await b.VS.choisirModele('SPE-simple');
-        expect(ligne()).toBe('Par spécifications');
+        expect(ligne()).toBe('Par spécifications');   // « Famille Par spécifications » : le libellé a changé, pas ce qui le suit
     });
 });
 
@@ -303,8 +315,9 @@ describe('F · les textes acceptés, mot pour mot', () => {
 
     it('A. la barre et la carte 2 de l\'accueil (textes 1 à 4)', () => {
         expect(M().nav.pratique).toBe('Pratique de notation');
+        // ↻ amendement 4 : la dernière phrase (texte 12 de l'amendement), et le mot du bouton une fois la pratique choisie.
         expect(M().cartes[1]).toEqual({ ecran: 'pratique', titre: 'Ta pratique de notation',
-            texte: 'Choisis comment ta note se construit : par cumul, par objectifs et seuils, ou entre les deux. Tu règles ensuite le modèle retenu.', lien: 'Choisir ma pratique' });
+            texte: 'Choisis comment ta note se construit : par cumul, par objectifs et seuils, ou entre les deux. Tu règles ensuite la pratique que tu as choisie.', lien: 'Choisir ma pratique', lienFait: 'Régler ma pratique' });
         expect(M().titreAccueil).toBe('La notation alternative, simplifiée');
     });
 
@@ -342,7 +355,7 @@ describe('F · les textes acceptés, mot pour mot', () => {
             intro: 'La famille alternative offre ici deux pratiques. Les deux pratiques fixent des seuils, mais elles n’observent pas la même chose.' });
         expect(M().modeles.map((m) => [m.titre, m.texte, m.lien])).toEqual([
             ['Par spécifications', 'Tu décris des tâches et les exigences de chaque tâche. Une tâche est acceptable quand elle respecte toutes ses exigences. Sinon, la tâche n’est pas encore acceptable. La note dépend du nombre de tâches acceptables, et l’étudiant·e peut choisir ses tâches d’après la note visée.', 'Choisir les spécifications'],
-            ['Par standards', 'Tu écris les cibles d’apprentissage de ton cours. Pour chaque cible, tu situes l’étudiant·e sur une échelle de niveaux, de part et d’autre du seuil minimal de réussite. La note se construit d’après les niveaux que l’étudiant·e a démontrés pour chaque cible.', 'Choisir ce modèle']
+            ['Par standards', 'Tu écris les cibles d’apprentissage de ton cours. Pour chaque cible, tu situes l’étudiant·e sur une échelle de niveaux, de part et d’autre du seuil minimal de réussite. La note se construit d’après les niveaux que l’étudiant·e a démontrés pour chaque cible.', 'Choisir les standards']   // ↻ amendement 4
         ]);
     });
 
@@ -375,8 +388,140 @@ describe('F · les textes acceptés, mot pour mot', () => {
         expect(tous(M().familles).filter((t) => /60/.test(t))).toEqual([M().familles.seuil]);
     });
 
-    it('les noms rangés en bibliothèque (décisions de Grégoire, 28 nov. 8 h 40 et 29 nov. 9 h 58)', () => {
-        expect(M().nomsParNiveaux).toEqual({ cumulative: 'Cumulative par niveaux', hybride: 'Hybride par niveaux' });
+    it('les noms des pratiques neuves (amendement 4 : plus de « par niveaux »)', () => {
+        expect(M().nomsQuiCumulent).toEqual({ cumulative: 'Cumulative', hybride: 'Hybride' });
+    });
+});
+
+/* ================================================================ G. AMENDEMENT 4 (29 nov. 2026) */
+describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil', () => {
+    const reprise = () => (b.ecran().match(/id="vs-bloc-reprise">.*?<p class="vs-valeur">([^<]*)<\/p>/s) || [])[1];
+    const ligne = () => (b.ecran().match(/<span class="vs-libelle">Famille<\/span> ([^<]*)<\/p>/) || [])[1];
+    it('B2 · une sélection sans nombre : le champ arrive vide, le bouton reste inactif, « Créer » n\'écrit rien ; un entier d\'au moins 1 suffit', async () => {
+        for (const nombre of ['', '0', '2,5', '-1', 'abc']) {
+            b = monter();
+            expect(await creerHybride({ reprise: true, methode: 'meilleurs', nombre }), `« ${nombre} »`).toBeNull();
+            expect(b.ecritures, `« ${nombre} »`).toEqual([]);
+            expect(b.ecran()).toMatch(/id="vs-hybride-creer" data-action="VueSimple\.creerHybride" disabled>/);
+            // La phrase « ta pratique est cumulative » ne paraît pas : la pratique serait hybride, il ne manque que le nombre.
+            expect(b.ecran()).toContain('<p class="vs-note u-hide" id="vs-hybride-cumulative"');
+        }
+        // Le DÉPART : le premier choix qui retient dessine le champ, que l'écran n'avait pas encore ; il arrive vide.
+        b = monter();
+        await b.VS.choisirFamille('hybride');
+        b.absents.add('vs-hybride-nombre');
+        b.saisie.methode = 'recents';
+        b.VS.hybrideChange();
+        expect(b.ecran()).toMatch(/id="vs-hybride-nombre" [^>]*value="">/);
+        b.absents.clear();
+        expect((await creerHybride({ reprise: false, methode: 'recents', nombre: '1' })).configuration.portfolio.nombreARetenir).toBe(1);
+        for (const [v, ok] of [['1', true], ['99', true], [' 7 ', true], ['', false], ['0', false], ['100', false], ['3.0', false], [null, false]]) expect(b.D.nombreRetenuValide(v), String(v)).toBe(ok);
+    });
+
+    it('B3 · le champ du nombre paraît juste sous le choix sélectionné ; un filet sépare la case des trois choix', async () => {
+        await b.VS.choisirFamille('hybride');
+        b.cocher({ reprise: false, methode: 'recents', nombre: '' });
+        b.VS.hybrideChange();
+        const html = b.ecran();
+        const ordre = ['vs-hybride-reprise', '<hr class="vs-filet">', 'value="recents"', 'Seules les dernières productions comptent dans la note.', 'id="vs-hybride-nombre-bloc"', 'value="meilleurs"'].map((x) => html.indexOf(x));
+        expect(ordre.every((i) => i >= 0)).toBe(true);
+        expect(ordre).toEqual(ordre.slice().sort((x, y) => x - y));
+        expect(html).toContain('<button type="button" class="btn btn-neutre" data-action="VueSimple.retourFamilles">Revenir aux trois familles de pratiques</button>');
+    });
+
+    it('E · la reprise est écrite sous la forme EXACTE de la fiche de la vue étendue (mesurée dans le navigateur le 29 nov.) ; la fiche la lit modifiable', async () => {
+        const p = await creerHybride({ reprise: true, methode: 'tous' });
+        expect(p.jetons).toEqual({ actif: true, nombre: 1, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' });
+        expect(b.D.jetonsReglesAilleurs(p)).toBe(false);          // ni `configuration.jetons`, ni `config.jetons` : la fiche reste modifiable
+        expect(b.win.configJetonsResolueDeLaPratique(p).delai.nombre).toBe(1);   // le nombre que la fiche affiche dans « jetons alloués »
+    });
+
+    it('D9 · « La reprise » au réglage : lue par la règle de déduction ; « Régler » l\'offre ou la retire, et la famille suit', async () => {
+        await b.VS.choisirFamille('cumulative');
+        const html = b.ecran();
+        expect(html.indexOf('id="vs-bloc-regle"')).toBeLessThan(html.indexOf('id="vs-bloc-reprise"'));
+        expect(html.indexOf('id="vs-bloc-reprise"')).toBeLessThan(html.indexOf('id="vs-bloc-niveaux"'));
+        expect(reprise()).toBe('Tu n’offres pas de possibilité de reprise.');
+        expect(ligne()).toBe('Cumulative');
+        // Offrir : la cumulative devient hybride, son nom ne change pas.
+        const avant = JSON.parse(JSON.stringify(b.pratiqueDuGroupe()));
+        b.VS.regler('reprise');
+        b.win.document.getElementById('vs-reprise-offerte').checked = true;
+        await b.VS.enregistrerReglage();
+        let p = b.pratiqueDuGroupe();
+        expect(p.jetons).toEqual({ actif: true, nombre: 1, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' });
+        expect(Object.assign({}, p, { jetons: avant.jetons })).toEqual(avant);   // rien d'autre n'a bougé dans la pratique
+        expect(reprise()).toBe('Tu offres une possibilité de reprise. Après ta rétroaction, l’étudiant·e peut reprendre une production et améliorer son résultat.');
+        expect(ligne()).toBe('Hybride · Cumulative');
+        expect(b.famille(p).motif).toBe('reprise');
+        // Retirer : le bloc est éteint, ses valeurs gardées ; la pratique redevient cumulative.
+        b.VS.regler('reprise');
+        b.win.document.getElementById('vs-reprise-offerte').checked = false;
+        await b.VS.enregistrerReglage();
+        p = b.pratiqueDuGroupe();
+        expect(p.jetons).toEqual(Object.assign({ actif: true, nombre: 1, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' }, { actif: false }));
+        expect(reprise()).toBe('Tu n’offres pas de possibilité de reprise.');
+        expect(ligne()).toBe('Cumulative');
+    });
+
+    it('D9 · offrir de nouveau rallume un bloc déjà réglé en vue étendue, sans toucher à ses valeurs ; retirer n\'efface aucun résultat', () => {
+        const regle = { actif: false, nombre: 3, delaiDuree: 5, delaiSurReprise: true, repriseOriginale: 'supprimer', cibleeActif: false, cibleePlafond: '70' };
+        const p = { id: 'P', type: 'standards', jetons: regle, configuration: { type: 'standards', portfolio: { methodeSelection: 'tous' } } };
+        expect(b.D.poserReprise(p, true).jetons).toEqual(Object.assign({}, regle, { actif: true }));
+        expect(b.D.poserReprise(b.D.poserReprise(p, true), false).jetons).toEqual(regle);
+        expect(p.jetons).toBe(regle);   // pure : la pratique reçue n'est pas mutée
+        // Une pratique sans aucun bloc : retirer écrit un refus, comme le modèle.
+        expect(b.D.poserReprise({ id: 'Q', configuration: {} }, false).jetons).toEqual({ actif: false });
+    });
+
+    it('D9 · des jetons réglés ailleurs (`configuration.jetons` : l\'assistant, une pratique née de l\'aperçu du 29 nov.) : la reprise se lit, elle ne se règle pas ici, rien n\'est réécrit', () => {
+        const p = Object.assign(b.D.pratiqueDepuisModele(b.modeles['STD-n-meilleurs'], { nom: 'Hybride par niveaux', id: 'PRAT_APERCU', echelleId: 'ECHELLE_IDME_DEPART', maintenant: '2026-11-29T16:00:00.000Z' }));
+        delete p.jetons;
+        p.configuration.jetons = { actif: true, delai: { nombre: 0 }, reprise: { nombre: 1, maxParProduction: 1, archiverOriginale: true }, repriseCiblee: { actif: false } };
+        const avant = JSON.stringify(p);
+        b.magasin.pratiquesConfigurables = [p]; b.magasin.groupesCours[0].pratiqueId = p.id;
+        b.VS.aller('pratique');
+        expect(reprise()).toBe('Tu offres une possibilité de reprise. Après ta rétroaction, l’étudiant·e peut reprendre une production et améliorer son résultat.');
+        expect(b.ecran()).not.toMatch(/data-action="VueSimple\.regler" data-param="reprise"/);
+        b.VS.regler('reprise');
+        expect(b.ecritures).toEqual([]);
+        expect(JSON.stringify(b.magasin.pratiquesConfigurables[0])).toBe(avant);
+        expect(ligne()).toBe('Hybride · Hybride par niveaux');
+    });
+
+    it('D5, D7, D10 · le titre du réglage, « Changer de famille », la phrase sous « Tes niveaux »', async () => {
+        await b.VS.choisirFamille('cumulative');
+        const html = b.ecran();
+        expect(html).toContain('<h2 class="vs-titre">Ta pratique de notation</h2>');
+        expect(html).toContain('data-action="VueSimple.changerModele">Changer de famille</button>');
+        expect(html).toMatch(/id="vs-bloc-niveaux">.*?<h3 class="vs-sous-titre">Tes niveaux<\/h3>.*?<p class="vs-note">Dans la vue simple, tu inscris le résultat d’une production en choisissant un niveau\. Chaque niveau vaut un nombre de points, et ce sont ces points qui se cumulent\.<\/p>/s);
+    });
+
+    it('F13, F14 · l\'accueil montre l\'avancement : une coche par étape faite, UN bouton plein (la première étape à faire), le mot du bouton suit l\'état', async () => {
+        const cartes = () => {
+            b.VS.aller('accueil');
+            const html = b.win.document.getElementById('simple-accueil-contenu').innerHTML;
+            return html.split('<li class="vs-etape">').slice(1).map((li) => ({
+                faite: li.includes('vs-etape-rang--faite'),
+                plein: /class="btn btn-principal vs-etape-lien"/.test(li),
+                mot: (li.match(/vs-etape-lien"[^>]*>([^<]*)<\/button>/) || [])[1]
+            }));
+        };
+        const lire = (c) => c.map((x) => `${x.faite ? '✓' : '·'}${x.plein ? '■' : '□'} ${x.mot}`);
+        // Une classe sans étudiant·e (le magasin du banc) : rien n'est fait, le premier bouton est plein.
+        expect(lire(cartes())).toEqual(['·■ Coller ma liste', '·□ Choisir ma pratique', '·□ Ouvrir le tableau', '·□ Voir les notes']);
+        // La classe a un·e étudiant·e.
+        b.etudiants.push({ da: '9990001', nom: 'Albatros', prenom: 'Ada' });
+        expect(lire(cartes())).toEqual(['✓□ Voir ma classe', '·■ Choisir ma pratique', '·□ Ouvrir le tableau', '·□ Voir les notes']);
+        // Une pratique choisie.
+        await b.VS.choisirFamille('cumulative');
+        expect(lire(cartes())).toEqual(['✓□ Voir ma classe', '✓□ Régler ma pratique', '·■ Ouvrir le tableau', '·□ Voir les notes']);
+        // Un résultat inscrit pour cette personne : « Ta note finale » devient l'étape à faire ; elle n'est jamais cochée.
+        b.magasin.evaluationsSauvegardees = [{ id: 'E1', etudiantDA: '9990001', productionId: 'PROD_1', sansGrille: true, niveauFinal: 'M', noteFinale: 75 }];
+        expect(lire(cartes())).toEqual(['✓□ Voir ma classe', '✓□ Régler ma pratique', '✓□ Ouvrir le tableau', '·■ Voir les notes']);
+        // Aucun bouton n'est grisé, à aucune étape.
+        expect(b.win.document.getElementById('simple-accueil-contenu').innerHTML).not.toMatch(/vs-etape-lien"[^>]* disabled/);
+        expect(b.ecritures.filter((k) => k === 'evaluationsSauvegardees')).toEqual([]);
     });
 });
 
@@ -391,5 +536,15 @@ describe('F · les textes acceptés, mot pour mot', () => {
  *   S6. Le choix d'une famille écrit avant « Créer » : 6 rouges (A, B, C, D).
  *   S7. La ligne « Modèle » relit le titre par type : 2 rouges (E).
  *   S8. L'ancien texte 11 (« 60 % » dans la carte « Cumulative ») : 2 rouges (F).
- *   S9. La reprise déclarée offre aussi un jeton de délai : 4 rouges (A).
+ *   S9. La reprise déclarée offre aussi un jeton de délai : 4 rouges (A). ↻ Amendement 4 : ce sabotage n'a plus d'objet, la
+ *       forme de la fiche donne un jeton de délai (dit au rapport, A4-4).
+ * AMENDEMENT 4 (29 nov. 2026, même méthode ; tableau au rapport, A4-7) :
+ *   T1. La reprise n'a plus la forme de la fiche (2 jetons au lieu de 1) : 6 rouges.
+ *   T2. « Créer » n'attend plus le nombre de la sélection : 1 rouge.
+ *   T3. Retirer la reprise efface les valeurs du bloc : 2 rouges.
+ *   T4. La reprise se règle même quand les jetons sont réglés ailleurs : 1 rouge.
+ *   T5. Le bouton plein de l'accueil ne suit plus l'avancement : 1 rouge.
+ *   T6. « La reprise » ne lit plus la règle de déduction : 1 rouge.
+ *   T7. Le champ du nombre arrive rempli : 0 rouge d'abord (le banc écrivait dans le champ avant de le lire) ; banc
+ *       corrigé (`absents`), rejoué : 1 rouge.
  */

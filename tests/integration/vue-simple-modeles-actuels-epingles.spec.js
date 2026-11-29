@@ -180,4 +180,15 @@ for (const m of MODELES) {
  *     niveaux, son état, « Cumulative ».
  * Les écrans « note » et « resultats » des deux modèles sont IDENTIQUES sur la base et sur la tête. Le chemin du banc suit
  * l'écran : « Choisir la cumulative » ; « Choisir l'alternative », puis « Choisir les spécifications ». Verdict : celui du Mac.
+ *
+ * REPRISE VOULUE (29 nov. 2026, amendement 4 après l'essai de Grégoire sur l'iPad, sans WebKit). Même méthode : la tête
+ * d'avant (`3e56dd935`) et celle d'après relevées sous Chromium, leurs écarts reportés :
+ *   · écran « pratique » des deux modèles, EN ENTIER : le titre « Ta pratique de notation », le libellé « Famille », le
+ *     bouton « Changer de famille » ; pour le modèle par niveaux, le bloc « La reprise » et la phrase sous « Tes niveaux » ;
+ *   · écran « accueil » des deux modèles, EN ENTIER : les coches, un seul bouton plein, « Voir ma classe », « Régler ma
+ *     pratique », la dernière phrase de la carte 2 ;
+ *   · écran « resultats » du modèle par niveaux : UN fragment, le nom de la pratique à côté du badge, « Cumulative »
+ *     (avant : « Cumulative par niveaux ») — une pratique neuve s'appelle « Cumulative ». Celui des spécifications : identique ;
+ *   · écrans « choix » et « note » : identiques.
+ * Verdict : celui du Mac.
  */

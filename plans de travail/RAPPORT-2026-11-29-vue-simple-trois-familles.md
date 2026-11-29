@@ -440,3 +440,216 @@ Dans une fenêtre de navigation privée (application vide : elle s'ouvre en vue 
     Cumulative par niveaux ».
 11. Sur un téléphone, si tu en as un sous la main : la barre du haut défile de côté, et « Note finale » ne se voit qu'en
     la faisant défiler.
+
+---
+
+# AMENDEMENT 4 — après l'essai de Grégoire sur l'iPad (29 nov. 2026, 11 h 02 à 11 h 33)
+
+**Relais.** Même branche, demande de fusion n° 70, toujours en brouillon : ce lot n'ira pas en ligne seul (la cumulative
+devra noter en points, autre lot, pas commencé ici). **Fait** : les 14 points de l'amendement. **Vitest** : 12 952 sur
+12 952. **Verdict WebKit** : aucun. ⚠ Les sections 2, 3, 4 et 5 plus haut décrivent l'état d'AVANT l'amendement pour les
+noms des pratiques, la forme de la reprise, le libellé « Modèle » et le bouton de « Par standards » : ce qui suit les
+remplace sur ces points.
+
+## A4-1. Ce qui a changé, lettre par lettre
+
+**A. Écran de l'alternative**
+1. Le bouton de la carte « Par standards » : « Choisir les standards ». Rien d'autre sur cet écran.
+
+**B. Écran de l'hybride**
+2. Le champ « Nombre de productions retenues » arrive vide. « Créer ma pratique hybride » reste gris tant que la
+   sélection choisie (« les plus récents », « les meilleurs ») n'a pas un entier de 1 à 99 dans son champ. Refusés,
+   mesuré : le champ vide, « 0 », « -1 », « 2,5 », « 100 », des lettres. Avec « Tous les résultats comptent », aucun
+   nombre n'est demandé. La phrase « Sans reprise et sans sélection, ta pratique est cumulative. » ne paraît PAS quand
+   il ne manque que le nombre : le bouton est gris sans phrase. **Supposé** : la borne haute de 99, celle du champ de la
+   règle au réglage.
+3. « Revenir aux trois familles de pratiques » est un bouton neutre sur cet écran (`btn-neutre` du design system : fond
+   clair, bordure). Un filet sépare la case de la reprise des trois choix. Le champ du nombre paraît juste sous le choix
+   sélectionné et suit ce choix ; le nombre déjà écrit est gardé quand on passe d'un choix à l'autre. À l'écran de
+   l'alternative, ce même bouton n'a pas changé (écran dit conforme).
+
+**C. Noms des pratiques neuves**
+4. « Choisir la cumulative » crée une pratique nommée « Cumulative » ; l'écran de l'hybride, une pratique nommée
+   « Hybride ». Aucune pratique existante n'est renommée. **Une conséquence hors des écrans nommés** : à l'écran
+   Résultats, le nom à côté du badge se lit « CUM Cumulative » (avant : « CUM Cumulative par niveaux »), parce que le
+   tableau affiche le nom de la pratique. Seul fragment changé de cet écran, mesuré.
+
+**D. Écran de réglage**
+5. Titre : « Ta pratique de notation ». Le champ des cibles de « Par standards », avant la création, porte le même
+   titre (c'est le même mot dans le code).
+6. Première ligne : « Famille Cumulative », « Famille Hybride », « Famille Par spécifications », « Famille Par
+   standards ». Le nom de la pratique ne suit que s'il diffère : « Famille Hybride · Cumulative » (une cumulative à qui
+   on a offert la reprise), « Famille Hybride · Cumulative par niveaux » (une pratique d'avant).
+7. Bouton : « Changer de famille ».
+8. Voir A4-2.
+9. Bloc « La reprise », entre « La règle qui construit la note » et « Tes niveaux », avec « Régler ». L'état lu vient
+   de la règle de déduction (`hybrideParReprises`), pas d'une seconde lecture. « Régler » montre la case « J'offre une
+   possibilité de reprise » et son explication (les mots de l'écran de l'hybride), puis « Enregistrer » et « Annuler ».
+   Mesuré : une cumulative à qui on offre la reprise se lit « Famille Hybride · Cumulative » ; la reprise retirée, elle
+   se relit « Famille Cumulative ». Une hybride qui retient les meilleurs reste « Hybride » sans reprise. Retirer
+   n'écrit que `actif: false` dans le bloc de jetons, dont les autres valeurs sont gardées : aucun résultat, aucune
+   reprise déjà faite n'est touché. Le bloc paraît pour toute pratique par niveaux de la vue simple.
+10. La phrase sous le titre « Tes niveaux », en lecture comme au réglage.
+
+**E. La reprise, vue depuis la fiche** — voir A4-4.
+
+**F. Accueil**
+12. Dernière phrase de la carte 2 : « Tu règles ensuite la pratique que tu as choisie. »
+13. Une coche remplace le numéro de chaque étape faite. Un seul bouton plein : celui de la première étape non faite ;
+    les trois autres sont secondaires. Aucun bouton n'est grisé.
+14. Carte 1 : « Voir ma classe » une fois la classe créée. Carte 2 : « Régler ma pratique » une fois la pratique
+    choisie. Cartes 3 et 4 : voir A4-3.
+
+## A4-2. Les phrases de la vue simple qui disent encore « modèle » (point 8) — non changées
+
+| Texte | Écran | Fichier, ligne |
+|---|---|---|
+| « Toutes ces personnes sont déjà inscrites ce trimestre : le groupe n'a pas été créé. Pour essayer un modèle, utilise « Créer un groupe d'essai ». » | Classe, à la création d'un autre groupe | `js/vue-simple.js:85` (`groupeAucunNouveau`) |
+| « Pour essayer un modèle sans toucher à tes groupes : un groupe de quatre personnes fictives, rien à coller. » | Classe, « Nouveau groupe » | `js/vue-simple.js:90` (`groupeEssaiAide`) |
+| « Ce groupe a déjà des productions ou des résultats : son modèle ne change plus. Pour essayer un autre modèle, crée un groupe d'essai. » | Pratique de notation, réglage, quand « Changer de famille » n'est plus offert | `js/vue-simple.js:275` (`pratiqueFigee`) |
+| « Ce groupe n'a pas encore de pratique. Choisis un modèle : le tableau suivra sa règle. » | Résultats et Note finale, groupe sans pratique | `js/vue-simple.js:282` (`tableau.aucunePratique`) |
+
+Fouillé : `js/vue-simple.js`, `js/tableau-notation.js`, `js/tableau-cibles.js`, `js/tableau-notation-donnees.js`
+(aucune occurrence dans les trois derniers). Le texte 3 de la carte 2 ne dit plus « modèle ».
+
+## A4-3. Les mots des cartes 3 et 4, et ce qui dit qu'une étape est faite
+
+| Carte | Bouton, étape à faire | Bouton, étape faite | Ce qui dit « faite » |
+|---|---|---|---|
+| 1. Ta classe | Coller ma liste | **Voir ma classe** | le groupe actif a au moins un·e étudiant·e |
+| 2. Ta pratique de notation | Choisir ma pratique | **Régler ma pratique** | le groupe actif a une pratique |
+| 3. Tes résultats | Ouvrir le tableau | Ouvrir le tableau (inchangé) | au moins un résultat est inscrit pour un·e étudiant·e du groupe, au tableau ou sur une cible |
+| 4. Ta note finale | Voir les notes | Voir les notes (inchangé) | **rien : cette étape n'est jamais cochée** |
+
+**Décidé seul, à confirmer** : je n'ai trouvé aucune trace qui dise que la note finale est « faite » (l'export en CSV
+ne laisse rien). Plutôt que d'inventer un critère, la carte 4 garde son numéro. Quand les trois premières étapes sont
+faites, son bouton devient le bouton plein.
+
+**À savoir** : sous Chromium, le bouton plein (marine foncé) et les boutons secondaires (bleu moyen) se distinguent
+peu. Ce sont les deux couleurs du design system ; je n'en ai pas inventé une troisième.
+
+## A4-4. E — la forme de la reprise, avant et après, et ce que la fiche affiche
+
+**Avant** (ce que l'aperçu 70 écrivait, refusé) :
+```js
+configuration.jetons = { actif: true, delai: { nombre: 0 }, reprise: { nombre: 1, maxParProduction: 1, archiverOriginale: true }, repriseCiblee: { actif: false } }
+```
+**Après** : le bloc plat de la fiche, à sa place (`pratique.jetons`), et rien dans `configuration.jetons` :
+```js
+jetons = { actif: true, nombre: 1, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' }
+```
+**D'où vient cette forme.** Je ne l'ai pas déduite du code : je l'ai MESURÉE dans le navigateur (Chromium). Une
+cumulative créée en vue simple, ouverte dans la fiche de la vue étendue, « Activer » coché, 1 jeton, enregistrée par la
+fiche : le bloc écrit par la fiche est celui-ci, champ pour champ. Le code de la fiche et celui des jetons ne sont pas
+touchés : **l'arrêt n'a pas eu à jouer**.
+
+**Ce que la fiche affiche maintenant** (lu par `configJetonsResolueDeLaPratique`, que la fiche interroge) : la case
+cochée, 1 jeton alloué, 2 jours de délai, l'original archivé. La pratique ne porte rien dans `configuration.jetons` :
+la phrase « Les jetons de cette pratique ont été réglés à sa création… » ne paraît plus et les champs sont modifiables.
+⚠ Je n'ai pas rouvert la fiche à l'écran après le changement : c'est une lecture du moteur, à confirmer au geste 9 du § 10.
+
+⚠⚠ **Ce que cette forme emporte, et que la consigne du matin excluait.** Le bloc de la fiche n'a qu'UN nombre, qui
+vaut pour le délai ET pour la reprise. Une reprise déclarée en vue simple donne donc aussi **un jeton de délai** (2
+jours), et la **reprise ciblée** y est active, comme dans toute fiche où l'on vient de cocher « Activer ». La consigne
+de 8 h 58 demandait « aucun jeton de délai » ; l'amendement 4 demande la forme exacte de la fiche. Les deux ne tiennent
+pas ensemble sans modifier le code des jetons. J'ai suivi l'amendement, le plus récent. Conséquence pour l'élève : sa
+rétroaction, produite en vue étendue, montrera « Délai » (1), « Reprise » (1) et la reprise ciblée.
+⮕ **À trancher par Grégoire** : c'est une question de pédagogie, pas de code.
+
+**Les pratiques créées par l'aperçu 70** (elles portent l'ancienne forme, dans `configuration.jetons`) : **rien n'est
+réécrit**. Leur bloc « La reprise » dit ce que la règle de déduction en lit (« Tu offres une possibilité de
+reprise… »), mais n'offre PAS « Régler » : le moteur lit `configuration.jetons` avant le bloc plat, et écrire à côté ne
+changerait rien. Ces pratiques restent donc non réglables, en vue simple comme dans la fiche. Elles n'existent que
+dans le navigateur où l'aperçu a été essayé. ⮕ Le plus simple : essayer le nouvel aperçu dans une fenêtre privée
+neuve. Je n'ai posé ni verrou ni texte pour ce cas.
+
+**« Régler » la reprise, ce qu'il écrit.** Offrir : un bloc déjà réglé en vue étendue (il porte un nombre) est rallumé
+tel quel, ses valeurs gardées ; sinon le bloc ci-dessus. Retirer : `actif: false`, les autres valeurs gardées, comme
+quand la fiche décoche « Activer ». ⚠ « Retirer la reprise » éteint donc aussi les jetons de délai de cette pratique :
+le bloc n'a qu'un interrupteur.
+
+## A4-5. Les textes que j'ai posés moi-même — À RELIRE
+
+| Où | Texte | Pourquoi |
+|---|---|---|
+| réglage, après « Enregistrer » de « La reprise » | **Reprise enregistrée.** | chaque réglage dit qu'il est enregistré (« Règle enregistrée. », « Niveaux enregistrés. ») |
+| accueil, lu par un lecteur d'écran à la place de la coche (invisible à l'écran) | **Étape faite** | sans mot, la coche ne dit rien à qui n'y voit pas |
+
+Les deux textes du matin tiennent : « Créer ma pratique hybride », « Revenir aux trois familles de pratiques ».
+
+## A4-6. Source ou stock
+
+**Source seulement**, comme le matin. Les noms, la forme de la reprise, le nombre vide ne valent que pour une pratique
+NEUVE. Les lectures qui changent pour tout le monde : le titre et la première ligne du réglage, « Changer de
+famille », le bloc « La reprise », la phrase sous « Tes niveaux », l'accueil. **Stock assumé** : les pratiques nommées
+« Cumulative par niveaux » ou « Hybride par niveaux » gardent leur nom ; celles de l'aperçu 70 gardent leur ancienne
+forme de reprise. La seule écriture nouvelle dans une pratique existante est un GESTE de l'enseignant·e (« Régler » la
+reprise, puis « Enregistrer »).
+
+## A4-7. Les tests
+
+**Vitest : 991 fichiers, 12 952 essais, tous verts.** Le banc du lot passe de 27 à 35 essais (section G) : le nombre
+vide et les valeurs refusées ; le champ sous le choix, le filet, le bouton neutre ; la forme exacte de la reprise ;
+« La reprise » au réglage (offrir, retirer, la famille qui suit, rien d'autre ne bouge dans la pratique) ; un bloc
+déjà réglé en vue étendue rallumé sans perdre ses valeurs ; des jetons réglés ailleurs, non réglables ici et jamais
+réécrits ; le titre, « Changer de famille », la phrase des niveaux ; l'accueil aux quatre états d'avancement.
+
+**Break-tests de l'amendement** (sept sabotages, chacun défait, fichiers comparés à leur copie) :
+
+| Sabotage | Essais rouges |
+|---|---|
+| T1. la reprise n'a plus la forme de la fiche (2 jetons au lieu de 1) | 6 |
+| T2. « Créer » n'attend plus le nombre de la sélection | 1 |
+| T3. retirer la reprise efface les valeurs du bloc | 2 |
+| T4. la reprise se règle même quand les jetons sont réglés ailleurs | 1 |
+| T5. le bouton plein de l'accueil ne suit plus l'avancement | 1 |
+| T6. « La reprise » ne lit plus la règle de déduction | 1 |
+| T7. le champ du nombre arrive rempli | **0 d'abord** : mon banc écrivait dans le champ avant de le lire et masquait le départ. Banc corrigé (le champ n'existe pas tant que l'écran ne l'a pas dessiné), rejoué : 1 rouge |
+
+**Deux défauts de mon propre code, attrapés par des sentinelles existantes et corrigés** : un sélecteur bâti avec une
+valeur lue à l'écran (lint de sécurité F.16) ; une lecture directe de la clé des inscriptions de cibles, qui doit
+passer par son module (sentinelle « Par standards », V5).
+
+**Sentinelles d'autres lots retouchées** (commentaire « ↻ amendement 4 » sur place) : `familles-cum-hyb` (les noms),
+`familles-par-reglages` (V3, « Cumulative par niveaux », parti), `renommage-selection-productions` (V3 parti ;
+« Choisir les standards » revient, sur la carte de « Par standards », alors que cette sentinelle l'interdisait depuis
+le 20 nov. pour l'ancien modèle).
+
+**Playwright, Chromium seulement** : le banc du lot, 5 sur 5, étendu aux gestes de l'amendement ; les six bancs de la
+vue simple ensemble, **78 sur 80**. Les deux rouges sont les écrans épinglés, rouges aussi sur `main` sous Chromium
+(référence WebKit). Leur référence a reçu les écarts de l'amendement, mesurés entre la tête d'avant et celle d'après :
+écrans « pratique » et « accueil » des deux modèles en entier, un fragment de l'écran « resultats » du modèle par
+niveaux (le nom « Cumulative »), écrans « choix » et « note » identiques.
+
+## A4-8. Ce que je n'ai pas pu vérifier
+
+- **Rien sous WebKit, ni Safari ni iPad.** En particulier : le filet, le champ du nombre sous le choix, le bouton
+  neutre, les coches de l'accueil, et le retour du curseur sur le choix après que l'écran de l'hybride se redessine.
+- **La fiche de la vue étendue, à l'écran, après le changement de forme** (A4-4) : lue par le moteur, pas regardée.
+- **Le contraste des coches et du bouton neutre en mode sombre** : non regardé.
+- **L'écran de l'hybride se redessine à chaque case ou choix touché.** Sous Chromium, le curseur revient sur le choix
+  et le nombre écrit est gardé. Sur l'iPad, si l'écran saute ou si le clavier se referme, c'est là qu'il faut regarder.
+
+## A4-9. Les gestes à refaire sur l'iPad (ils remplacent les gestes 5 à 10 du § 10)
+
+Dans une fenêtre privée NEUVE (les pratiques de l'essai précédent gardent leur ancienne forme).
+
+1. Accueil, application vide : quatre numéros, « Coller ma liste » est le seul bouton plein.
+2. Crée la classe. Accueil : une coche sur la carte 1, « Voir ma classe » ; « Choisir ma pratique » est le bouton plein.
+3. « Pratique de notation », « Choisir l'alternative » : le bouton de « Par standards » dit « Choisir les standards ».
+   Reviens aux trois familles.
+4. « Choisir l'hybride ». Regarde le filet sous la case, et le bouton « Revenir aux trois familles de pratiques »,
+   plus léger que « Créer ma pratique hybride ».
+5. Touche « Je retiens les meilleurs résultats » : le champ du nombre paraît juste dessous, vide, et le bouton reste
+   gris. Écris 0 : gris. Écris 3 : actif. Touche « Je retiens les résultats les plus récents » : le champ se déplace
+   sous ce choix et garde 3.
+6. Coche la reprise, touche « Créer ma pratique hybride ». Le titre dit « Ta pratique de notation », la ligne « Famille
+   Hybride ». Trois blocs : la règle, « La reprise », « Tes niveaux » avec sa phrase.
+7. Dans « La reprise », touche « Régler », décoche, « Enregistrer » : « Tu n'offres pas de possibilité de reprise. »
+   La ligne dit encore « Famille Hybride » (la règle retient les meilleurs).
+8. Accueil : deux coches, « Régler ma pratique », « Ouvrir le tableau » en bouton plein.
+9. Vue étendue, Conception › Pratiques de notation, la pratique « Hybride », sa fiche, « Système de jetons » : après
+   avoir recoché la reprise en vue simple, la case est cochée, le nombre de jetons dit 1, les champs se modifient, et la
+   phrase « réglés à sa création » n'y est plus. **C'est le geste que je n'ai pas pu faire.**
+10. Vue simple, « Changer de famille », « Choisir la cumulative » : « Famille Cumulative ». Dans « La reprise »,
+    « Régler », coche, « Enregistrer » : la ligne devient « Famille Hybride · Cumulative ».

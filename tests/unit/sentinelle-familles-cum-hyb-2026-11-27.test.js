@@ -100,7 +100,8 @@ describe('B · les libellés hors registre', () => {
         // ↻ 29 nov. 2026 (la vue simple aux trois familles) : la carte du modèle a quitté l'écran (on choisit une FAMILLE) ;
         // « Cumulative par niveaux » reste le NOM de la pratique installée, et « Hybride par niveaux » celui de l'hybride
         // (décision de Grégoire, 9 h 58). Le texte de la carte 2 de l'accueil est remplacé (vue-simple-trois-familles.test.js, F).
-        expect(src).toContain("nomsParNiveaux: { cumulative: 'Cumulative par niveaux', hybride: 'Hybride par niveaux' },");
+        // ↻ amendement 4 (29 nov., après l'essai de Grégoire sur l'iPad) : les noms sont « Cumulative » et « Hybride ».
+        expect(src).toContain("nomsQuiCumulent: { cumulative: 'Cumulative', hybride: 'Hybride' },");
         expect(src).not.toContain('Choisis un modèle : par standards, par spécifications ou cumulative par niveaux.');
         expect(src).toContain('Le tableau sert aux pratiques par standards, par spécifications et par niveaux (cumulatives ou hybrides).');
     });

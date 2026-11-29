@@ -424,7 +424,9 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         // l'accueil, est REMPLACÉ (« Choisis comment ta note se construit… ») et V7, le texte de la carte du modèle par
         // niveaux, a quitté l'écran avec cette carte (on choisit une FAMILLE). Les textes neufs sont épinglés par
         // vue-simple-trois-familles.test.js (F). Le fichier validé du 28 nov. reste intact.
-        const PARTIS_LE_29 = ['V1', 'V7'];
+        // ↻ amendement 4 (29 nov., essai de Grégoire sur l'iPad) : V3, le nom « Cumulative par niveaux », part aussi ; une
+        // pratique neuve s'appelle « Cumulative » ou « Hybride ».
+        const PARTIS_LE_29 = ['V1', 'V3', 'V7'];
         for (const s of sections.filter((x) => !PARTIS_LE_29.includes(x.repere))) for (const t of s.textes) expect(source(s.fichier), s.repere + ' : ' + t).toContain(t);
         for (const r of PARTIS_LE_29) expect(source('js/vue-simple.js'), r).not.toContain(sections.find((x) => x.repere === r).textes[0]);
     });

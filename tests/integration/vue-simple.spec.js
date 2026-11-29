@@ -250,7 +250,7 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
         // L'échelle est née avec la pratique : une copie à elle, « Mes niveaux », pas l'échelle de départ du trimestre.
         // 21 nov. 2026 : le NOM RANGÉ de la pratique créée par le modèle est celui de sa famille. Du 13 au 21 nov., ce
         // modèle rangeait « Par standards », le nom d'une autre pratique (rapport de la release du 21 nov., STOCK).
-        expect(pratique.nom).toBe('Cumulative par niveaux');   // ↻ 28 nov. 2026 : le titre du modèle (décision de Grégoire, 8 h 40)
+        expect(pratique.nom).toBe('Cumulative');   // ↻ amendement 4 (29 nov. 2026) : plus de « par niveaux » dans le nom
         // ↻ 22 nov. 2026 : « Mes niveaux » copie l'échelle de départ d'un trimestre neuf, « 0 – Aucun » en tête (avant : « PS »).
         expect(pratique).toMatchObject({ n: 1, type: 'standards', pf: { methodeSelection: 'meilleurs', nombreARetenir: 2 }, echelle: { nom: 'Mes niveaux', aElle: true, lettres: '0 I D M E' } });
 
@@ -342,7 +342,7 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
         await page.evaluate(() => window.naviguerVers('suivi', 'liste'));
         await expect(page.locator('#suivi-liste')).toContainText('Albatros');
         await page.evaluate(() => window.naviguerVers('conception', 'pratiques-notation'));
-        await expect(page.locator('#selectionPratiques')).toContainText('Cumulative par niveaux');
+        await expect(page.locator('#selectionPratiques')).toContainText('Cumulative');   // ↻ amendement 4 (29 nov. 2026)
         await page.evaluate(() => window.naviguerVers('conception', 'productions'));
         await expect(page.locator('#conception-productions')).toContainText('Production 3');
 
@@ -917,7 +917,7 @@ test.describe('Vue simple · les seuils, la mise à jour des valeurs, les colonn
         });
         expect(await convertir()).toEqual(['M', 'E', 'E', 'E', 'E', 'E']);
         await regler(page, 'niveaux');
-        await expect(page.locator('#vs-bloc-niveaux .vs-note')).toHaveText('Chaque niveau a une lettre, un nom et une valeur. La note se construit avec ces valeurs.');
+        await expect(page.locator('#vs-bloc-niveaux .vs-note').last()).toHaveText('Chaque niveau a une lettre, un nom et une valeur. La note se construit avec ces valeurs.');
         await rangee(page, 4).locator('.vs-n-valeur').fill('95');   // « Étendu » : 100 → 95
         await page.locator('[data-action="VueSimple.niveauGeste"][data-param="ajouter"]').click();
         await rangee(page, 5).locator('.vs-n-code').fill('X');
@@ -1653,7 +1653,7 @@ test.describe('Vue simple · le passage vers la vue étendue', () => {
         await expect(page.locator('#suivi-saisie')).toContainText('Configurer l\'horaire dans Cadre › Trimestre');
         // La pratique née en vue simple s'ouvre dans Conception › Pratiques.
         await page.evaluate(() => window.naviguerVers('conception', 'pratiques-notation'));
-        await expect(page.locator('#selectionPratiques')).toContainText('Cumulative par niveaux (active)');
+        await expect(page.locator('#selectionPratiques')).toContainText('Cumulative (active)');   // ↻ amendement 4 (29 nov. 2026)
         expect(erreurs).toEqual([]);
     });
 });
@@ -2135,7 +2135,7 @@ test.describe('Vue simple · « Par standards » trouvable (mandat du 22 nov. 20
         const erreurs = await ouvrir(page);
         const textes = ecran(page, 'accueil').locator('.vs-etape-texte');
         // ↻ 29 nov. 2026 (texte 3, accepté par Grégoire) : la carte 2 nomme les trois FAMILLES, plus les trois modèles.
-        await expect(textes.nth(1)).toHaveText('Choisis comment ta note se construit : par cumul, par objectifs et seuils, ou entre les deux. Tu règles ensuite le modèle retenu.');
+        await expect(textes.nth(1)).toHaveText('Choisis comment ta note se construit : par cumul, par objectifs et seuils, ou entre les deux. Tu règles ensuite la pratique que tu as choisie.');   // ↻ amendement 4 (29 nov. 2026)
         await expect(textes.nth(2)).toHaveText('Inscris un niveau, ou acceptable / non acceptable, dans un tableau : tes étudiant·es en lignes, tes cibles ou tes productions en colonnes.');
         expect(erreurs).toEqual([]);
     });
@@ -2162,7 +2162,7 @@ test.describe('Vue simple · « Par standards » trouvable (mandat du 22 nov. 20
         await expect(page.locator('[data-action="VueSimple.changerModele"]')).toHaveCount(0);
         const fige = pratique.locator('[data-vs-pratique="figee"]');
         await expect(fige.locator('.vs-note')).toHaveText(PHRASE_FIGEE);
-        expect(await fige.evaluate((n) => n.previousElementSibling && n.previousElementSibling.textContent.trim().startsWith('Modèle'))).toBe(true);
+        expect(await fige.evaluate((n) => n.previousElementSibling && n.previousElementSibling.textContent.trim().startsWith('Famille'))).toBe(true);   // ↻ amendement 4 (29 nov. 2026) : le libellé « Famille »
         await expect(fige.locator('[data-action="VueSimple.nouveauGroupe"]')).toHaveText('Nouveau groupe');
 
         // 2. « Nouveau groupe » : l'écran Classe, son formulaire de création ouvert.
