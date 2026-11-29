@@ -68,8 +68,10 @@ describe('Phase B · le PDF de rétroaction explique honnêtement la note', () =
         // Bug 3 du plan : `retenus` fusionnait les deux, la colonne de gauche
         // annonçait « les N meilleurs » en y comptant des productions retenues
         // d'office, et la colonne de droite les listait une seconde fois.
-        expect(sourceData).toMatch(/retenusDecrits\.filter\(r => r\.categorie !== 'obligatoire'\)/);
-        expect(sourceData).toMatch(/retenusDecrits\.filter\(r => r\.categorie === 'obligatoire'\)/);
+        // ↻ 29 nov. 2026 (soir) : le partage se fait sur le bloc où LE CALCUL a rangé chaque copie (`art.bloc`), plus sur la
+        // catégorie de la production (le rangement appartient à la pratique ; lecteur unique au registre).
+        expect(sourceData).toMatch(/retenusDecrits\.filter\(r => r\.bloc !== 'obligatoires'\)/);
+        expect(sourceData).toMatch(/retenusDecrits\.filter\(r => r\.bloc === 'obligatoires'\)/);
     });
 
     it('B2 — les pondérations par bloc sont exposées ET rendues', () => {

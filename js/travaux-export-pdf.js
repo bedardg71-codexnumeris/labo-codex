@@ -81,6 +81,32 @@
      * et sa page d'attente habillée sont ceux de `travauxArchivage.ongletDuPdf` ; il s'ouvre dans le geste, avant toute
      * attente (sous WebKit, un onglet ouvert plus tard est bloqué). Le navigateur le refuse : le PDF est téléchargé.
      */
+    /**
+     * 29 nov. 2026 — PRÉVENIR L'ENSEIGNANT·E AVANT DE PRODUIRE LE PDF D'UN·E ÉLÈVE : les notes finales sont cochées, et
+     * le calcul compte à 0 une production du bloc Obligatoires remise mais pas encore évaluée, ou hors du portfolio
+     * (`obligatoiresCompteesAZeroSansRaison`, profil-etudiant-actions.js). « Annuler » ne produit rien.
+     * ⚠ Sans rien à dire, `_apresAccord` lance l'export AUSSITÔT, sans promesse ni attente : l'onglet du PDF s'ouvre
+     * toujours dans le geste. Avec l'avertissement, l'export part au clic sur « Produire le PDF quand même » ; si le
+     * navigateur refuse alors l'onglet, le PDF est téléchargé (`_livrerLePdf`). Non vérifié sous WebKit.
+     * @returns {boolean|Promise<boolean>} faux : l'enseignant·e a annulé
+     */
+    function _apresAccord(da, exporter) {
+        const accepte = _exportAccepte(da);
+        if (accepte === true) return exporter();
+        return accepte.then(ok => (ok ? exporter() : undefined));
+    }
+
+    function _exportAccepte(da) {
+        if (!da || typeof window.obligatoiresCompteesAZeroSansRaison !== 'function' || typeof uiDialogues === 'undefined') return true;
+        let avertissement = null;
+        try {
+            avertissement = window.avertissementAvantLePdf(window.obligatoiresCompteesAZeroSansRaison(da));
+        } catch (e) {
+            console.warn('[Travaux-Export] Avertissement des notes finales non calculé :', e);
+        }
+        return avertissement ? uiDialogues.confirmerAction(avertissement) : true;
+    }
+
     function _ouvrirOngletPour(da) {
         const o = (typeof travauxArchivage !== 'undefined') ? travauxArchivage.ongletDuPdf : null;
         return o ? o.ouvrir(da) : null;
@@ -102,13 +128,17 @@
      * Exporte le fichier courant en PDF avec annotations et synthese
      * @param {string} fichierId - ID du fichier a exporter
      */
-    async function exporterPDF(fichierId) {
+    function exporterPDF(fichierId) {
         if (!fichierId) {
             alert('Aucun fichier sélectionné.');
-            return;
+            return undefined;
         }
-        // Fiche 7 : l'onglet, dans le geste, à la page d'attente au nom de l'étudiant·e de cette copie.
         const copie = typeof travauxStockage.obtenirFichierParId === 'function' ? travauxStockage.obtenirFichierParId(fichierId) : null;
+        return _apresAccord(copie && copie.etudiantDA, () => _exporterPDFAccepte(fichierId, copie));
+    }
+
+    async function _exporterPDFAccepte(fichierId, copie) {
+        // Fiche 7 : l'onglet, dans le geste, à la page d'attente au nom de l'étudiant·e de cette copie.
         const onglet = _ouvrirOngletPour(copie && copie.etudiantDA);
 
         const _hasProg = typeof window.afficherProgression === 'function';
@@ -856,11 +886,15 @@
      * @param {string} da - DA de l'etudiant
      * @param {string} productionId - ID de la production
      */
-    async function exporterDossierComplet(da, productionId) {
+    function exporterDossierComplet(da, productionId) {
         if (!da || !productionId) {
             alert('Étudiant ou production non spécifié.');
-            return;
+            return undefined;
         }
+        return _apresAccord(da, () => _exporterDossierCompletAccepte(da, productionId));
+    }
+
+    async function _exporterDossierCompletAccepte(da, productionId) {
         // Fiche 7 : l'onglet, dans le geste, avant toute attente ; la synthèse seule le reçoit aussi.
         const onglet = _ouvrirOngletPour(da);
 

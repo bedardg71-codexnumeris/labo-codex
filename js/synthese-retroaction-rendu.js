@@ -894,7 +894,9 @@
             const items = note.obligatoires.map(o => {
                 let ligne = esc(o.titre);
                 const marqueur = formaterNiveauNote(o.niveau, o.note);
-                ligne += marqueur ? ` (${esc(marqueur)})` : ' (non remis)';
+                // 29 nov. 2026 : une copie remise que le calcul ne compte pas dit pourquoi (« pas encore évaluée », « travail en cours ») ;
+                // « non remis » reste pour une production jamais remise.
+                ligne += marqueur ? ` (${esc(marqueur)})` : ` (${esc(o.motSansResultat || 'non remis')})`;
                 if (o.activite) ligne += ' : ' + esc(o.activite);
                 if (o.echeance && !estFinale) ligne += ` (échéance : ${esc(formaterDateLongue(o.echeance))})`;
                 return `<li style="margin-bottom: 2px;">${ligne}</li>`;

@@ -79,7 +79,7 @@ test('1 · ouvrir la fiche n\'écrit rien, et une pratique « N meilleures » mo
     await expect(page.locator('#mat-bloc-obligatoires-actif')).not.toBeChecked();
     await expect(page.locator('input[name="mat-selection-regle"][value="meilleurs"]')).toBeChecked();
     await expect(page.locator('#mat-selection-nombre')).toHaveValue('2');
-    await expect(page.locator('#mat-selection-etat')).toHaveText('6 productions dans ce bloc. Chaque production retenue vaut 50 % de la note.');
+    await expect(page.locator('#mat-selection-etat')).toHaveText('6 productions dans ce bloc. Chaque production retenue vaut 50\u00a0% de la note.');
     await expect(page.locator('#mat-note-en-clair p')).toHaveText(['Les 2 meilleures des 6 productions du bloc Sélection comptent pour toute la note.']);
     await expect(page.locator('#mat-blocs-total')).toBeHidden();
     expect(JSON.stringify(await lirePratique(page)), 'ouvrir la fiche a écrit dans la pratique').toBe(avant);
@@ -87,13 +87,14 @@ test('1 · ouvrir la fiche n\'écrit rien, et une pratique « N meilleures » mo
     expect(erreurs).toEqual([]);
 });
 
-test('2 · DÉCISION 4 · activer le second bloc écrit le rangement sans rien écraser, et l\'annonce nomme les productions', async ({ page }) => {
+test('2 · DÉCISION 4 · activer le second bloc range dans la PRATIQUE, sans écrire les productions, et l\'annonce nomme les productions', async ({ page }) => {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
-    // P5 porte déjà « obligatoire » (un reste, inerte tant qu'un seul bloc est utilisé) ; P6 est écartée de la pratique.
+    // P5 porte « obligatoire » (un reste d'une version d'avant, que la pratique à un bloc ne lit pas) ; P6 est écartée de la pratique.
     await poser(page, { configuration: Object.assign({}, QUATRE_MEILLEURES, { productionsExclues: ['P6'] }), categories: { P5: 'obligatoire' } });
     // Avant : les 2 meilleures de P1 à P5 (90, 80) → 85.
     await expect(await noteDuProfil(page)).toHaveText(/^\s*85(,0)?\s%\s*$/);
+    const productionsAvant = await lireCategories(page);
 
     await ouvrirPratique(page);
     // L'annonce est une notification passagère : on garde ce qu'elle a dit, pour ne pas dépendre du temps qu'elle reste à l'écran.
@@ -103,25 +104,26 @@ test('2 · DÉCISION 4 · activer le second bloc écrit le rangement sans rien �
         window.notifications.info = (titre, detail) => { window.__annonces.push([titre, detail]); return info(titre, detail); };
     });
     await page.locator('#mat-bloc-obligatoires-actif').check();
-    await page.waitForFunction((T) => (window.db.getSync(T + '_pratiquesConfigurables', []) || [])[0].configuration.categories.actif === true, T);
+    await page.waitForFunction((T) => (window.db.getSync(T + '_pratiquesConfigurables', []) || [])[0].configuration.categories?.actif === true, T);
 
-    expect(await lireCategories(page)).toEqual({ P1: 'selection', P2: 'selection', P3: 'selection', P4: 'selection', P5: 'obligatoire', P6: null });
+    // 29 nov. 2026 (soir) : le rangement est écrit dans la pratique ; aucune production n'est écrite.
+    expect(await lireCategories(page), 'le geste a écrit la catégorie d\'une production').toEqual(productionsAvant);
     await page.waitForFunction(() => window.__annonces.length > 0);
     const [titre, detail] = (await page.evaluate(() => window.__annonces))[0];
     expect(titre).toBe('Les deux blocs sont utilisés');
-    expect(detail).toBe('4 productions rangées dans le bloc Sélection : «\u00a0Analyse 1\u00a0», «\u00a0Analyse 2\u00a0», «\u00a0Analyse 3\u00a0» et «\u00a0Analyse 4\u00a0». '
-        + '1 production garde le bloc qu\'elle portait déjà : «\u00a0Dissertation\u00a0» (Obligatoires).');
+    expect(detail).toBe('5 productions rangées dans le bloc Sélection : «\u00a0Analyse 1\u00a0», «\u00a0Analyse 2\u00a0», «\u00a0Analyse 3\u00a0», «\u00a0Analyse 4\u00a0» et «\u00a0Dissertation\u00a0».');
     await expect(page.locator('body')).toContainText('Les deux blocs sont utilisés');   // et elle paraît à l'écran
 
     const liste = page.locator('#mat-rangement-liste');
-    await expect(liste.locator('input[data-prod-id="P5"][value="obligatoires"]')).toBeChecked();
+    await expect(liste.locator('input[data-prod-id="P5"][value="selection"]')).toBeChecked();   // ce que la fiche montrait, pas le reste « obligatoire »
     await expect(liste.locator('input[data-prod-id="P6"][value="hors"]')).toBeChecked();
-    await expect(page.locator('#mat-blocs-total')).toHaveText('Total des deux blocs : 100 %.');
+    await expect(page.locator('#mat-blocs-total')).toHaveText('Total des deux blocs : 100\u00a0%.');
     const config = await lirePratique(page);
     expect(config.categories).toEqual({ actif: true, selection: { nombreARetenir: 2, ponderation: 65, regle: 'meilleurs' },
-        obligatoires: { ponderation: 35, repartition: 'egales', nonRemise: 'zero' } });
-    // Après : Sélection (90 + 80) / 2 = 85 ; Obligatoires : 50. 85 × 0,65 + 50 × 0,35 = 72,75.
-    await expect(await noteDuProfil(page)).toHaveText(/^\s*72,8\s%\s*$/);
+        obligatoires: { ponderation: 35, repartition: 'egales', nonRemise: 'zero' },
+        rangement: { P1: 'selection', P2: 'selection', P3: 'selection', P4: 'selection', P5: 'selection' } });
+    // Après : la même note. Sélection (90 + 80) / 2 = 85 ; aucune production dans le bloc Obligatoires.
+    await expect(await noteDuProfil(page)).toHaveText(/^\s*85(,0)?\s%\s*$/);
     expect(erreurs).toEqual([]);
 });
 
@@ -136,14 +138,21 @@ test('3 · la règle du bloc Sélection et la position d\'une production changen
 
     await ouvrirPratique(page);
     await page.locator('input[name="mat-selection-regle"][value="recents"]').check();
-    await page.waitForFunction((T) => (window.db.getSync(T + '_pratiquesConfigurables', []) || [])[0].configuration.categories.selection.regle === 'recents', T);
-    await expect(page.locator('#mat-note-en-clair p').first()).toHaveText('Les 2 plus récentes des 4 productions du bloc Sélection comptent pour 65 %.');
+    await page.waitForFunction((T) => (window.db.getSync(T + '_pratiquesConfigurables', []) || [])[0].configuration.categories?.selection?.regle === 'recents', T);
+    await expect(page.locator('#mat-note-en-clair p').first()).toHaveText('Les 2 plus récentes des 4 productions du bloc Sélection comptent pour 65\u00a0%.');
     // Plus récentes : P4 (80) et P3 (70) → 75 ; 48,75 + 26,25 = 75.
     expect(await noteCalculee(page)).toBeCloseTo(75, 10);
 
+    const productionsAvant = await lireCategories(page);
     await page.locator('#mat-rangement-liste input[data-prod-id="P5"][value="hors"]').check();
-    await page.waitForFunction((T) => (window.db.getSync(T + '_productions', []) || []).find(p => p.id === 'P5').categorie === null, T);
-    await expect(page.locator('#mat-obligatoires-etat')).toHaveText('1 production dans ce bloc. Chaque production vaut 35 % de la note.');
+    // Le premier geste de rangement : la pratique reçoit une copie ENTIÈRE du rangement qu'elle lisait, P5 en moins.
+    await page.waitForFunction((T) => {
+        const r = (window.db.getSync(T + '_pratiquesConfigurables', []) || [])[0].configuration.categories.rangement;
+        return !!r && !('P5' in r);
+    }, T);
+    expect((await lirePratique(page)).categories.rangement).toEqual({ P1: 'selection', P2: 'selection', P3: 'selection', P4: 'selection', P6: 'obligatoire' });
+    expect(await lireCategories(page), 'le geste a écrit la catégorie d\'une production').toEqual(productionsAvant);
+    await expect(page.locator('#mat-obligatoires-etat')).toHaveText('1 production dans ce bloc. Cette production vaut 35\u00a0% de la note.');
     // Obligatoires : 100 seul → 48,75 + 35 = 83,75.
     await expect(await noteDuProfil(page)).toHaveText(/^\s*83,8\s%\s*$/);
     expect(erreurs).toEqual([]);
@@ -166,7 +175,8 @@ test('4 · DÉCISIONS 1 et 2 · « Toutes » déjà créée affiche « ignorée 
     await expect(ponderation).toBeEnabled();
     await expect(page.locator('#mat-obligatoires-repartition-raison')).toBeHidden();
     await ponderation.check();
-    await page.waitForFunction((T) => (window.db.getSync(T + '_pratiquesConfigurables', []) || [])[0].configuration.categories.obligatoires.repartition === 'ponderation', T);
+    // `?.` : avant le premier enregistrement, une ancienne « Toutes » ne porte aucun réglage des blocs ; l'attente doit patienter, pas lever.
+    await page.waitForFunction((T) => (window.db.getSync(T + '_pratiquesConfigurables', []) || [])[0].configuration.categories?.obligatoires?.repartition === 'ponderation', T);
     const config = await lirePratique(page);
     expect(config.categories.obligatoires.nonRemise, 'changer la répartition a changé la non-remise d\'une ancienne pratique').toBe('ignoree');
     await expect(page.locator('#mat-note-en-clair p')).toHaveText(['Les 6 productions du bloc Obligatoires comptent pour toute la note, selon la pondération de chacune.']);
@@ -184,8 +194,42 @@ test('5 · DÉCISION 2 · avec des artefacts, « selon la pondération » n\'est
             categories: { actif: true, selection: { nombreARetenir: 1, ponderation: 65 }, obligatoires: { ponderation: 35 } } } });
     await ouvrirPratique(page);
     await expect(page.locator('input[name="mat-obligatoires-repartition"][value="ponderation"]')).toBeDisabled();
-    await expect(page.locator('#mat-obligatoires-repartition-raison')).toHaveText('Le bloc Obligatoires compte à parts égales, parce qu\'un artefact n\'a pas de pondération propre.');
+    await expect(page.locator('#mat-obligatoires-repartition-raison')).toHaveText('Les productions du bloc Obligatoires comptent à parts égales, parce que ce bloc contient des artefacts. Un artefact fait partie d\'un portfolio, et c\'est le portfolio qui porte la pondération.');
     await expect(page.locator('input[name="mat-obligatoires-non-remise"][value="zero"]')).toBeChecked();
-    await expect(page.locator('#mat-obligatoires-non-remise-phrase')).toHaveText('Une obligatoire non remise vaut 0 une fois les notes finales cochées.');
+    await expect(page.locator('#mat-obligatoires-non-remise-phrase')).toHaveText('Une production non remise vaut 0 une fois les notes finales cochées.');
     expect(erreurs).toEqual([]);
 });
+
+test('6 · une production du bloc Obligatoires hors du portfolio : la fiche la signale, et l\'export du PDF prévient avant de produire', async ({ page }) => {
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    // Quatre artefacts et un examen marqué « obligatoire », qui ne fait pas partie du portfolio. Notes finales cochées.
+    const productions = [1, 2, 3, 4].map(n => ['A' + n, 'Artefact ' + n, 0, 'artefact-portfolio']).concat([['X1', 'Examen', 20, 'examen']]);
+    await poser(page, { productions, categories: { A1: 'selection', A2: 'selection', A3: 'obligatoire', A4: 'obligatoire', X1: 'obligatoire' },
+        configuration: { notesFinales: true, portfolio: { methodeSelection: 'hybride', nombreARetenir: 4, minimumCompletion: 3 },
+            categories: { actif: true, selection: { nombreARetenir: 1, ponderation: 65 }, obligatoires: { ponderation: 35 } } } });
+    await ouvrirPratique(page);
+    const ligne = page.locator('#mat-rangement-liste fieldset').filter({ hasText: 'Examen' });
+    await expect(ligne.locator('.deux-blocs-rangement-alerte')).toHaveText('Cette production est dans le bloc Obligatoires, mais elle ne fait pas partie du portfolio. '
+        + 'Une fois les notes finales cochées, elle compte pour 0, même évaluée. Pour que cette production ne compte plus pour 0, range-la « Hors de la note ».');
+    await expect(page.locator('#mat-rangement-liste .deux-blocs-rangement-alerte')).toHaveCount(1);
+
+    // L'export du PDF d'un·e élève : la fenêtre nomme la production, et « Annuler » ne produit rien.
+    const reponse = page.evaluate((DA) => Promise.resolve(window.travauxExportPDF.exporterDossierComplet(DA, 'A1')).then(() => 'fini'), DA);
+    const fenetre = page.locator('#overlay-ui-dialogue');
+    await expect(fenetre).toContainText('Notes finales cochées');
+    await expect(fenetre).toContainText('Les notes finales sont cochées, et 1 production du bloc Obligatoires ne fait pas partie du portfolio : «\u00a0Examen\u00a0». Dans le PDF, cette production comptera pour 0, même évaluée.');
+    await expect(fenetre.getByRole('button', { name: 'Produire le PDF quand même' })).toBeVisible();
+    await fenetre.getByRole('button', { name: 'Annuler' }).click();
+    expect(await reponse).toBe('fini');
+    await expect(fenetre).toHaveCount(0);
+
+    // Le geste qui corrige : rangée « Hors de la note », la production n'est plus signalée, et l'export ne prévient plus.
+    // Un clic, pas `check()` : rangée hors de la note, cette production quitte la liste (elle n'est pas au pool), et
+    // `check()` attendrait de relire la case d'une ligne qui n'existe plus.
+    await ligne.locator('input[value="hors"]').click();
+    await expect(page.locator('#mat-rangement-liste .deux-blocs-rangement-alerte')).toHaveCount(0);
+    expect(await page.evaluate((DA) => window.avertissementAvantLePdf(window.obligatoiresCompteesAZeroSansRaison(DA)), DA)).toBeNull();
+    expect(erreurs).toEqual([]);
+});
+

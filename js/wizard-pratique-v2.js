@@ -3118,6 +3118,10 @@ function reglerLesDeuxBlocsDeLAssistant(pratique, existante) {
     if (blocAvant && modele.rangement === 'categorie' && avant.rangement === 'categorie') {
         categories.selection.regle = avant.selection.regle;
     }
+    // Le rangement propre à la pratique (29 nov. 2026, soir) : l'assistant ne le collecte pas, il reste. Sans cela, la
+    // pratique rééditée retombait sur la catégorie des productions, et sa note pouvait changer.
+    const rangementAvant = existante ? window.rangementPropreDeLaPratique(existante.configuration) : null;
+    if (rangementAvant) categories.rangement = Object.assign({}, rangementAvant);
     return pratique;
 }
 

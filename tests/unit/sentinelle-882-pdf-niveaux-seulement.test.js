@@ -28,6 +28,7 @@ function charger(pratique) {
     const winData = chargerScript('js/synthese-retroaction-data.js', {
         db: { getSync: (k, d) => (d !== undefined ? d : null), get: async () => null, set: async () => {}, setSync: () => {} },
         cle: (k) => 'test_' + k,
+        evaluationNonRemise: () => false, evaluationTravailEnCours: () => false,   // 29 nov. 2026 : la liste des obligatoires lit ces deux règles du registre
         obtenirEchelleResolue: () => null,
         obtenirDonneesSelonMode: (k) => (k === 'productions' ? PRODUCTIONS : k === 'evaluationsSauvegardees' ? EVALUATIONS : []),
         obtenirTrimestreActif: () => ({ id: 'T1', nom: 'A2026' }),
@@ -43,14 +44,16 @@ function charger(pratique) {
                 moyenne: 68.5,
                 nombreEvalues: 2,
                 artefactsRetenus: [
-                    { productionId: 'A1', niveau: 'D', note: 68.5 },
-                    { productionId: 'A9', niveau: 'M', note: 81.25 }
+                    { productionId: 'A1', niveau: 'D', note: 68.5, bloc: 'selection' },
+                    { productionId: 'A9', niveau: 'M', note: 81.25, bloc: 'obligatoires' }
                 ],
                 // 29 nov. 2026 (décision 3) : la ligne de calcul vient des deux blocs du calcul unique, plus des lignes
                 // affichées. Les nombres sont ceux que ce faux résultat portait déjà (68,5 × 65 % et 81,25 × 35 %).
                 blocs: {
                     selection: { poids: 65, moyenne: 68.5, repartition: 'egales', termes: [{ note: 68.5, poids: 1 }], diviseur: 1, contribution: 68.5 * 65 / 100, nombreARetenir: undefined },
-                    obligatoires: { poids: 35, moyenne: 81.25, repartition: 'egales', termes: [{ note: 81.25, poids: 1 }], diviseur: 1, contribution: 81.25 * 35 / 100 }
+                    // 29 nov. 2026 (soir) : la liste des obligatoires part des productions du bloc et de la copie comptée de chacune.
+                    obligatoires: { poids: 35, moyenne: 81.25, repartition: 'egales', productionIds: ['A9', 'A10'],
+                        termes: [{ productionId: 'A9', evaluationId: 'E9', note: 81.25, poids: 1, absente: false }], diviseur: 1, contribution: 81.25 * 35 / 100 }
                 }
             }
         })

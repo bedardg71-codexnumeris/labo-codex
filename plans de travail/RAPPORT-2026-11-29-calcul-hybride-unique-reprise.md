@@ -521,3 +521,189 @@ Avant et après, identiques : « A4 (non remis) ». Notes finales : (75 % + 0 %)
 ### Ce que la proposition coûterait à coder, une fois les mots choisis
 
 Deux fichiers (`js/synthese-retroaction-data.js` pour la liste, la sentinelle du PDF pour la figer), et le même changement dans la carte de la note au profil, qui porte déjà ses propres mots pour le brouillon (« évaluation non verrouillée, non comptée »). La note ne bouge dans aucun cas : seule la liste change.
+
+---
+
+# Second amendement du 29 novembre (soir) – le rangement dans la pratique, la liste du PDF, les textes relus, les deux avertissements
+
+**État à la fin** : suite Vitest complète verte (995 fichiers, 13 272 essais). Banc d'équivalence vert, sans qu'une constante ait changé (221 essais). Dix essais de navigateur du lot verts sous Chromium, quatre passages de suite. WebKit n'a pas tourné (absent du conteneur). Pas de fusion, pas de bump, rien au changelog. Ni la vue simple, ni `js/echelles.js`, ni `js/pack-demo-10.js` ne sont touchés.
+**Aucun arrêt ne s'est déclenché** : le banc d'équivalence n'a pas rougi ; aucune pratique installée ne change de note ni n'est réécrite à l'ouverture ; aucun lecteur de la catégorie ne s'est révélé hors de la liste du § 15.
+**Textes** : `plans de travail/TEXTES-2026-11-29-calcul-hybride-unique.md` range tous les textes du lot, avec leur état (maquette, accepté, à relire).
+
+## A. Le rangement va dans la pratique
+
+### Ce qui est fait
+
+1. **Chaque pratique garde son rangement** : `configuration.categories.rangement`, un objet qui associe l'identifiant d'une production à son bloc (`selection` ou `obligatoire`). Une production absente du rangement est hors de la note.
+2. **La lecture de repli** : une pratique à deux blocs qui ne porte pas ce champ lit la catégorie de la production, comme avant. Elle rend la même note au nombre exact. Ouvrir une fiche n'écrit rien.
+3. **La copie au premier geste** : le premier changement de position dans « Où va chaque production » donne à la pratique une copie ENTIÈRE du rangement qu'elle lisait, puis s'y applique. La copie prend toutes les productions du trimestre qui portent une catégorie, pas seulement celles du cours actif. Elle se fait sans annonce.
+4. **Plus rien n'écrit la catégorie d'une production depuis la fiche.** La catégorie déjà écrite reste telle quelle : ni effacée, ni réécrite. Elle sert aux pratiques jamais rouvertes.
+5. **Un seul lecteur** : `blocDeLaProduction(configuration, production)`, dans `js/pratiques/pratique-registre.js`. Le calcul l'appelle ; le récit du profil, la carte de la note, le panneau des habiletés et le PDF lisent le bloc où le calcul a rangé chaque copie (`artefactsRetenus[].bloc`, `portfolio.blocs`) ; la fiche l'appelle. Une sentinelle interdit toute comparaison de la catégorie d'une production à un bloc hors du registre.
+
+### Ce qu'une pratique porte, avant et après son premier geste
+
+Avant (une pratique à deux blocs jamais rouverte) :
+
+```js
+categories: { actif: true, selection: { nombreARetenir: 2, ponderation: 65 }, obligatoires: { ponderation: 35 } }
+// les productions portent : P1 à P4 « selection », P5 et P6 « obligatoire »
+```
+
+Après avoir rangé P5 « Hors de la note » dans sa fiche :
+
+```js
+categories: { actif: true, selection: { … }, obligatoires: { … },
+              rangement: { P1: 'selection', P2: 'selection', P3: 'selection', P4: 'selection', P6: 'obligatoire' } }
+// les productions portent toujours : P1 à P4 « selection », P5 et P6 « obligatoire »
+```
+
+### Activer le second bloc (décision 4, revue)
+
+Le geste « Utiliser ce bloc » range dans le bloc d'origine, dans la pratique, chaque production que ce bloc contenait, cours par cours quand la pratique sert deux cours. Il écrit le rangement d'abord, puis les deux blocs : la pratique n'est jamais lue à deux blocs sans son rangement. Il ne lit plus la catégorie qu'une production porterait déjà : la pratique garde ce que sa fiche montrait.
+
+### Les textes 16 à 19, maintenant que le geste écrit dans la pratique (point 8)
+
+| Texte | Décrit-il encore exactement le geste ? |
+|---|---|
+| 16 · « N productions rangées dans le bloc Sélection : … » | Oui. Le rangement est écrit dans la pratique, plus sur les productions ; la phrase ne dit pas où. Le nombre peut être plus grand qu'avant : une production qui portait la catégorie d'un autre bloc est maintenant rangée avec les autres (exemple de l'essai de navigateur : 5 productions, « Dissertation » comprise, contre 4 le matin). |
+| 17 · « 1 production garde le bloc qu'elle portait déjà : … » | **Non : ce texte ne s'affiche plus.** Le geste ne lit plus la catégorie des productions, donc aucune production ne « garde » un bloc. Le code qui l'écrivait est retiré. Grégoire l'avait accepté tel quel : il est sans objet. |
+| 18 · « 2 productions ne comptent plus dans la note : … Tu peux les remettre dans la note depuis la liste… » | Oui. Ce geste écrit toujours les productions écartées de la pratique. **Vérifié** : avec un seul bloc utilisé, une production écartée garde la position du bloc utilisé dans la liste (banc de la fiche, section D). La dernière phrase est donc posée. |
+| 19 · « Tous les artefacts du portfolio comptent dans ce bloc. 2 artefacts y entrent : … » | Oui. Rien n'est écrit (les productions écartées n'agissent pas sur des artefacts) : la phrase décrit ce que la note fait. |
+
+### Dupliquer, exporter, importer (point 6)
+
+- **Dupliquer** : la copie porte le même rangement (la duplication copie la configuration entière).
+- **Exporter et importer une pratique** (fichier JSON, Codex) : le rangement voyage ; le schéma d'import copie `configuration` telle quelle.
+- **Partager une pratique** (`.lcz`) : le rangement voyage aussi. Le partage ne retire de la configuration que les productions écartées.
+- **L'assistant** : il reconstruit `categories` à neuf ; il garde maintenant le rangement propre de la pratique rééditée.
+
+**Une pratique importée qui range des productions que le trimestre n'a pas.** Ces entrées n'agissent pas : aucune production du trimestre ne porte ces identifiants. Et comme la pratique porte un rangement, elle ne lit pas la catégorie des productions du trimestre : **toutes les productions du trimestre sont hors de la note**. À deux blocs, la pratique n'a donc aucune note tant qu'on n'a pas rangé ses productions dans sa fiche ; le calcul ne lève pas. Ranger une production garde les entrées venues d'ailleurs (rien n'est effacé). Rien ne le dit à l'écran au moment de l'import : la fiche montre chaque production « Hors de la note », et « Ta note, en clair » parle de « 0 productions ». **À décider par Grégoire** : faut-il une phrase à l'import, ou que le partage retire le rangement comme il retire les productions écartées ?
+
+### Fichiers touchés pour A
+
+`js/pratiques/pratique-registre.js` (le lecteur unique, le rangement propre dans le modèle), `js/pratiques/fiche-deux-blocs.js` (`rangementDeDepart`, `rangementApresGeste`, `planActiverSecondBloc`, la fiche par le lecteur unique), `js/pratiques-gestion.js` (`_ecrireRangementPropreMat` ; `_ecrireBlocSurProductionsMat` retirée), `js/profil-etudiant-actions.js`, `js/profil-etudiant-sections-affichage.js`, `js/synthese-retroaction-data.js`, `js/wizard-pratique-v2.js`. `js/partage-schemas.js` et `js/import-export.js` n'ont pas eu à changer.
+
+### Le banc neuf
+
+`tests/unit/rangement-par-pratique-2026-11-29.test.js`, 23 essais sur la vraie chaîne du calcul, deux pratiques à deux blocs du même cours, notes calculées à la main :
+
+- une pratique jamais rouverte rend la note d'avant (81,5), et lire sa fiche n'écrit rien ;
+- la copie du premier geste est entière et, seule, ne change pas la note au nombre exact ;
+- ranger une production dans la pratique A : A passe à 90,25 ; B garde sa note (81,5), sa fiche et sa configuration ; les productions ne sont pas écrites ;
+- deux pratiques rangent différemment la même production : 90,25 et 84,75 ;
+- une pratique qui a son rangement ne lit plus la catégorie des productions ; l'autre la lit encore ;
+- activer le second bloc : la note ne bouge pas (85), deux cours compris ;
+- le rangement voyage ; des productions que le trimestre n'a pas ;
+- le PDF de chaque groupe montre les obligatoires de SA pratique ;
+- aucun fichier de `js/` ne compare la catégorie d'une production à un bloc hors du registre.
+
+### Break-tests de A
+
+| Mutation | Rouges |
+|---|---|
+| Le calcul ignore le rangement propre de la pratique | 13 |
+| Une production absente du rangement propre retombe sur sa catégorie | 10 |
+| Le modèle ne porte pas le rangement propre | 10 |
+| La copie du premier geste est partielle | 10 |
+| Enregistrer la fiche efface le rangement propre | 2 |
+| Le geste repart d'un rangement vide | 9 |
+| La copie ne prend que le premier cours | 0 d'abord : aucun essai ne voyait deux cours sous un seul bloc. Essai ajouté, puis 1 rouge |
+| L'assistant efface le rangement propre | 1 |
+| Le récit relit la catégorie de la production | 2 |
+
+### Source ou stock, pour A
+
+Le stock n'est pas touché : la catégorie écrite sur les productions reste, et chaque pratique jamais rouverte la lit encore. Deux magasins coexistent, et c'est assumé. Conséquence à connaître : deux pratiques à deux blocs du même cours qui n'ont ni l'une ni l'autre été rouvertes lisent encore la même catégorie ; plus aucun geste de la fiche ne peut la changer, mais un Codex restauré ou un fichier de productions importé le peut.
+
+## B. La liste du PDF de l'élève
+
+La liste des obligatoires lit les mêmes termes que la ligne du calcul (`portfolio.blocs.obligatoires`). Les mots acceptés :
+
+| Cas | La liste, avant | La liste, maintenant | Note |
+|---|---|---|---|
+| 1 · Témoin | A3 (M, 75 %) A4 (M, 75 %) | identique | 75 |
+| 2 · La copie de A4 est en brouillon | A3 (M, 75 %) A4 (M, 75 %) | A3 (M, 75 %) A4 (pas encore évaluée) | 61,875 |
+| 3 · La reprise de A4 est en brouillon | A3 (M, 75 %) A4 (M, 95 %) | A3 (M, 75 %) A4 (M, 75 %) | 75 |
+| 4 · A4 « Incomplet ; travail en cours » | A3 (M, 75 %) A4 (M, 75 %) | A3 (M, 75 %) A4 (travail en cours) | 61,875 |
+| 5 · Un examen obligatoire hors du portfolio | A3 (M, 75 %) A4 (M, 75 %) | identique : aucun mot neuf, l'examen n'est pas dans la liste | 66,25 |
+| A4 jamais remise | A3 (M, 75 %) A4 (non remis) | identique | 61,875 |
+
+Les mêmes mots valent en notes provisoires. Une copie non recevable garde son libellé, comme avant. **La note ne bouge dans aucun cas** : la sentinelle `sentinelle-pdf-lit-le-calcul-unique-2026-11-29` fige les cinq moyennes relevées avant le lot, la liste, la ligne, et les deux cas en notes provisoires (32 essais).
+
+**La carte de la note au profil** suit la même lecture : ses productions obligatoires et la copie comptée de chacune viennent du calcul. Ses mots ne changent pas (« évaluation non verrouillée, non comptée », « non remis »).
+
+Break-tests : la liste d'avant (la première copie qui porte un résultat) : 4 rouges ; « travail en cours » dit « pas encore évaluée » : 2 ; le rendu ignore le mot : 3 ; la production hors du portfolio entre dans la liste : 1.
+
+## C. Les textes de la fiche
+
+Posés tels que Grégoire les a relus : 1 à 4, 6 à 8, 13 à 15 ter, 16, les textes corrigés (sous « Vaut 0 », 5, 9, 10, 11, 12, 18, 19), et l'ajout « , sans compter l'évaluation terminale » sur toute ligne d'état qui donne un pourcentage quand le cours a une évaluation terminale. Le pourcentage reste celui des poids saisis.
+
+**Deux vérifications demandées** :
+
+- **Texte 18** : la liste permet le retour (section A, tableau). La dernière phrase est posée.
+- **« Sans portfolio » et « sans aucun artefact » ne désignent pas le même cas.** La condition du code (`poolStdFaitDArtefacts`) dit « aucune production de type Artefact ». Un cours peut porter un conteneur « Portfolio » sans aucun artefact : il n'est pas « sans portfolio », et l'encadré s'y affiche. **La tête « Sans aucun artefact » est gardée**, comme la consigne le prévoyait. Le reste du texte accepté est posé mot pour mot (`js/productions.js`).
+
+Le glossaire, entrée « Portfolio », porte le texte accepté. Les autres textes devenus faux ne sont pas touchés.
+
+**À relire** (détail dans le fichier de textes, sections F et D) :
+
+| Texte | Pourquoi il est à relire |
+|---|---|
+| 5 bis · « 1 production dans ce bloc. Cette production vaut 65 % de la note. » | le texte 5 étendu à la carte Sélection |
+| 6 · une virgule ajoutée : « … 35 % de la note, selon la pondération de chacune. » | pour pouvoir y insérer l'ajout de la terminale |
+| 6 bis · « … 35 % de la note, sans compter l'évaluation terminale, selon la pondération de chacune. » | la place de l'ajout dans cette phrase |
+| 18 bis · « 1 production ne compte plus dans la note : … Tu peux la remettre… » | l'accord au singulier |
+| 19 bis · « … 1 artefact y entre : … » | l'accord au singulier |
+
+## D. Prévenir l'enseignant·e, pas l'élève
+
+### L'avertissement avant le PDF (point 12)
+
+**Où l'export se lance** (mesuré dans `js/travaux-export-pdf.js` et `js/travaux-archivage.js`) :
+
+| Geste | Portée | Avertissement |
+|---|---|---|
+| « Exporter le PDF », depuis la révision d'une copie | un·e élève | **posé** |
+| « Dossier PDF », depuis la liste des évaluations | un·e élève | **posé** |
+| « Exporter pour Léa » | une production, pour un·e élève ou pour tout le groupe | **non posé** |
+
+**Ce que l'avertissement fait** : quand les notes finales sont cochées et que le calcul compte à 0 une production du bloc Obligatoires dont une copie est remise mais pas évaluée jusqu'au bout (brouillon, « travail en cours », aucun critère évalué), une fenêtre le dit avant de produire le PDF, avec « Produire le PDF quand même » et « Annuler ». « Annuler » ne produit rien. Aucun avertissement en notes provisoires, quand le réglage dit « Ignorée », pour une production jamais remise, pour une copie non recevable (son 0 est la règle), ni quand la reprise seule est en brouillon (l'originale compte).
+
+**Faut-il nommer les élèves ?** Pour les deux exports posés, non : l'export porte sur un·e seul·e élève, que l'enseignant·e a sous les yeux, et la fenêtre nomme les productions. Pour « Exporter pour Léa » sur un groupe, la question se pose vraiment : une fenêtre par élève serait intenable, et une seule fenêtre devrait dire combien d'élèves sont touchés, ou lesquels. Un nom d'élève dans une fenêtre de l'enseignant·e ne sort pas de son écran, mais je ne l'ai pas tranché ni codé. **À décider par Grégoire** : une fenêtre avant l'export de groupe, et que dit-elle ?
+
+### La production obligatoire hors du portfolio (point 13)
+
+Le calcul ne change pas. La fiche signale la production sous sa ligne, dans « Où va chaque production ». **Le geste qui corrige, vérifié** (banc de la fiche et essai de navigateur 6) : la ranger « Hors de la note ». La production sort alors du bloc, n'est plus comptée, n'est plus signalée, et l'export ne prévient plus. La phrase ajoutée : « Pour que cette production ne compte plus pour 0, range-la « Hors de la note ». » L'avertissement du point 12 nomme aussi ce cas, dans une phrase à lui.
+
+⚠ Ce geste change une note existante (le 0 disparaît) : c'est le geste de l'enseignant·e, dans sa fiche, et la fiche lui dit pourquoi.
+
+### Textes à relire pour D
+
+| Texte | État |
+|---|---|
+| « Les notes finales sont cochées, et 1 production du bloc Obligatoires n'est pas encore évaluée : « A4 ». Dans le PDF, cette production comptera pour 0. » | posé par Cowork |
+| Au pluriel : « … et 2 productions du bloc Obligatoires ne sont pas encore évaluées : « A3 » et « A4 ». Dans le PDF, ces productions compteront pour 0. » | l'accord, écrit par la session |
+| Titre de la fenêtre : « Notes finales cochées » | écrit par la session : la fenêtre exige un titre, et le défaut serait « Confirmer » |
+| « … et 1 production du bloc Obligatoires ne fait pas partie du portfolio : « X1 ». Dans le PDF, cette production comptera pour 0, même évaluée. » | écrit par la session |
+| Les deux cas à la fois : la première phrase, puis « De plus, 1 production du bloc Obligatoires ne fait pas partie du portfolio : … » | écrit par la session |
+| « Cette production est dans le bloc Obligatoires, mais elle ne fait pas partie du portfolio. Une fois les notes finales cochées, elle compte pour 0, même évaluée. » | posé par Cowork |
+| « Pour que cette production ne compte plus pour 0, range-la « Hors de la note ». » | écrit par la session |
+
+Break-tests : une copie non recevable est nommée : 1 rouge ; la production hors du portfolio n'est pas nommée à part : 2 ; une production jamais remise est nommée : 2. Une mutation ne fait rien rougir et c'est attendu : retirer la garde « le calcul ne compte aucune absente » ne change rien, parce que sans absente comptée il n'y a aucun terme à nommer.
+
+## Ce que je n'ai pas pu vérifier
+
+- **WebKit.** Les dix essais de navigateur du lot passent sous Chromium. Le verdict Safari se prend sur le Mac.
+- **L'onglet du PDF après l'avertissement.** Sans avertissement, l'export part aussitôt et l'onglet s'ouvre dans le geste, comme avant (un banc le garde). Avec l'avertissement, l'onglet s'ouvre après le clic sur « Produire le PDF quand même ». Sous WebKit, un onglet ouvert hors du geste est bloqué ; je ne sais pas si Safari tient ce clic pour le geste. S'il refuse l'onglet, le PDF est téléchargé (repli déjà en place). À voir sur le Mac.
+- **L'iPad et le mode sombre** : comme au premier rapport. Le signalement sous une ligne de la liste (texte D3) n'a été vu qu'à travers l'essai de navigateur, pas à l'œil.
+- **Le stock réel** : aucune pratique de Grégoire n'a été lue. La porte terrain 1 reste due. La porte 3 est retirée : plus aucun geste n'écrit dans des données partagées.
+
+## Trouvailles de cet amendement, et leur issue
+
+| # | Trouvaille | Issue |
+|---|---|---|
+| 1 | Une pratique importée avec son rangement n'a aucune note dans un trimestre qui n'a pas ses productions, et rien ne le dit à l'import | à décider par Grégoire (section A) |
+| 2 | « Exporter pour Léa » sur un groupe ne prévient pas | à décider par Grégoire (section D) |
+| 3 | L'ancien assistant de migration des catégories (`js/productions-import-export.js`, `sauvegarderMigrationCategories`) écrit encore la catégorie d'une production, mais aucun code ne l'ouvre | 2, inscrire : code sans appelant, hors du lot |
+| 4 | L'essai de navigateur 4 lisait la pratique avant son premier enregistrement et levait au lieu d'attendre (1 rouge sur 2 passages) | corrigé : c'était mon essai |
+

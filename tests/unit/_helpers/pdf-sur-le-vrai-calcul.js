@@ -22,18 +22,23 @@ export function copie(id, productionId, noteFinale, extra) {
 }
 
 /**
- * @param {object} cas - { productions, evaluations, configuration }
- * @returns {{win: object, details: object, rangee: string, note: object}} `rangee` : le texte de la rangée de la note du
- *   PDF, balises et entités retirées ; `note` : l'objet que le module de données passe au rendu.
+ * La chaîne du calcul, montée sur un corpus et UNE OU PLUSIEURS pratiques du même trimestre (29 nov. 2026, soir : le
+ * rangement propre à chaque pratique). Le pointeur du groupe-cours actif se déplace d'une pratique à l'autre par
+ * `activer(id)` : deux groupes du même cours, chacun sa pratique.
+ * @param {object} cas - { productions, evaluations, pratiques: [{ id, configuration }] }
+ * @returns {{win: object, store: object, db: object, cle: function, obtenirDonneesSelonMode: function,
+ *            activer: function(string), note: function(string): object}}
+ *   `note(id)` : `calculerDetailsNoteFinale` de l'élève sous la pratique `id`.
  */
-export function monterLePdf(cas) {
+export function monterLeCalcul(cas) {
     const store = {
         productions: cas.productions,
         evaluationsSauvegardees: cas.evaluations,
         groupeEtudiants: [{ da: DA }],
-        pratiquesConfigurables: [{ id: ID_PRATIQUE, nom: 'Pratique du banc', type: 'standards', configuration: cas.configuration }],
+        pratiquesConfigurables: cas.pratiques.map(p => ({ id: p.id, nom: p.nom || p.id, type: 'standards', configuration: p.configuration })),
         modalitesEvaluation: {}
     };
+    let active = cas.pratiques[0].id;
     const db = {
         getSync: (k, d) => (k in store ? store[k] : (d !== undefined ? d : null)),
         setSync: (k, v) => { store[k] = v; },
@@ -48,8 +53,8 @@ export function monterLePdf(cas) {
         estEtudiantExclu: () => false,
         contexteImposeNoteProvisoire: () => false,
         obtenirTypePratiqueActive: () => 'standards',
-        obtenirPratiqueActiveGroupeCours: () => ID_PRATIQUE,
-        ...pontsResolution(win, () => ID_PRATIQUE),
+        obtenirPratiqueActiveGroupeCours: () => active,
+        ...pontsResolution(win, () => active),
         obtenirPratiqueParId: (...a) => win.obtenirPratiqueParId(...a),
         obtenirConfigPratiqueActive: (...a) => win.obtenirConfigPratiqueActive(...a),
         obtenirConfigCategories: (...a) => win.obtenirConfigCategories(...a),
@@ -58,6 +63,21 @@ export function monterLePdf(cas) {
     };
     ['js/entites/production-diagnostique.js', 'js/pratiques/pratique-registre.js', 'js/pratiques/pratique-pan-standards.js',
         'js/portfolio.js', 'js/profil-etudiant-actions.js'].forEach(script => chargerScript(script, ponts, win));
+    const activer = (id) => { active = id; };
+    return { win, store, db, cle, obtenirDonneesSelonMode, activer, note: (id) => { activer(id); return win.calculerDetailsNoteFinale(DA); } };
+}
+
+/**
+ * @param {object} cas - { productions, evaluations, configuration } ; ou `pratiques` et `active` pour plusieurs pratiques
+ * @returns {{win: object, details: object, rangee: string, note: object}} `rangee` : le texte de la rangée de la note du
+ *   PDF, balises et entités retirées ; `note` : l'objet que le module de données passe au rendu.
+ */
+export function monterLePdf(cas) {
+    const pratiques = cas.pratiques || [{ id: ID_PRATIQUE, nom: 'Pratique du banc', configuration: cas.configuration }];
+    const calcul = monterLeCalcul({ productions: cas.productions, evaluations: cas.evaluations, pratiques });
+    if (cas.active) calcul.activer(cas.active);
+    const { win, db, cle, obtenirDonneesSelonMode } = calcul;
+    const configuration = pratiques.find(p => p.id === (cas.active || pratiques[0].id)).configuration;
 
     const winData = chargerScript('js/synthese-retroaction-data.js', {
         db, cle, obtenirDonneesSelonMode,
@@ -70,15 +90,18 @@ export function monterLePdf(cas) {
         obtenirPreference: () => null,
         obtenirConfigPratiqueActive: (...a) => win.obtenirConfigPratiqueActive(...a),
         obtenirConfigCategories: (...a) => win.obtenirConfigCategories(...a),
-        calculerDetailsNoteFinale: (...a) => win.calculerDetailsNoteFinale(...a)
+        calculerDetailsNoteFinale: (...a) => win.calculerDetailsNoteFinale(...a),
+        // Les deux règles du registre que la liste des obligatoires lit (noms nus, comme `libelleCopieNonRecevable`).
+        evaluationNonRemise: (...a) => win.evaluationNonRemise(...a), evaluationTravailEnCours: (...a) => win.evaluationTravailEnCours(...a)
     }, { ProductionDiagnostique: win.ProductionDiagnostique, obtenirIdsPoolStdDuCorpus: win.obtenirIdsPoolStdDuCorpus,
-        evaluationNonRecevable: win.evaluationNonRecevable, libelleCopieNonRecevable: win.libelleCopieNonRecevable });
+        evaluationNonRecevable: win.evaluationNonRecevable, libelleCopieNonRecevable: win.libelleCopieNonRecevable,
+        evaluationNonRemise: win.evaluationNonRemise, evaluationTravailEnCours: win.evaluationTravailEnCours });
     const winRendu = chargerScript('js/synthese-retroaction-rendu.js', {
         db, cle, echapperHtml: (s) => String(s)
     });
     const feedback = winData.syntheseRetroactionData.construireFeedback(cas.evaluations[0], { id: 'F1' }, null);
     const html = winRendu.syntheseRetroactionRendu.rendreSyntheseHTML(feedback);
-    const titre = cas.configuration.notesFinales ? 'Note finale' : 'Note provisoire';
+    const titre = configuration.notesFinales ? 'Note finale' : 'Note provisoire';
     const i = html.indexOf(titre);
     const rangee = i < 0 ? '' : html.slice(i).replace(/<[^>]+>/g, ' ').replace(/&divide;/g, '÷').replace(/&times;/g, '×')
         .replace(/&[a-z]+;/g, ' ').replace(/ /g, ' ').replace(/\s+/g, ' ').replace(/CC BY-NC-SA.*$/, '').trim();

@@ -53,7 +53,7 @@ const globaux = {
 // propriétaire — chargé d'abord dans le même sandbox (même db/cle mockés).
 const win = chargerScript('js/pratiques/modalites-evaluation.js', globaux);
 // 29 nov. 2026 (calcul hybride unique) : l'assistant règle les deux blocs d'une pratique d'après le modèle du calcul (registre).
-win.lireModeleDeuxBlocs = chargerScript('js/pratiques/pratique-registre.js', {}, {}).lireModeleDeuxBlocs;
+{ const registre = chargerScript('js/pratiques/pratique-registre.js', {}, {}); win.lireModeleDeuxBlocs = registre.lireModeleDeuxBlocs; win.rangementPropreDeLaPratique = registre.rangementPropreDeLaPratique; }
 chargerScript('js/wizard-pratique-v2.js', globaux, win);
 chargerScript('js/pratiques-bibliotheque.js', globaux, win);
 

@@ -2935,7 +2935,7 @@ function genererSectionProductions(da) {
                 niveau:    art.niveau,
                 enPoints:  !!art.enPoints,   // #941 lot S1
                 note:      art.note,
-                categorie: prod?.categorie || null
+                bloc:      art.bloc || null   // où le calcul a rangé la copie (plus de lecture de la catégorie de la production)
             };
         };
         const retenusDecrits = portfolio.artefactsRetenus
@@ -2976,15 +2976,16 @@ function genererSectionProductions(da) {
         // de la pratique active. Pas de fallback arbitraire — si la config est
         // incomplète, message d'erreur explicite.
         if (estHybride && !terminal.present) {
-            const selection = retenusDecrits.filter(r => r.categorie !== 'obligatoire');
-            const productionsObligatoires = productions.filter(p => p.categorie === 'obligatoire' && p.type !== 'portfolio');
+            const selection = retenusDecrits.filter(r => r.bloc !== 'obligatoires');
+            // 29 nov. 2026 (soir) — LA COLONNE SUIT LA MÊME LECTURE QUE LE PDF : les productions du bloc Obligatoires et la
+            // copie comptée de chacune viennent du calcul (`portfolio.blocs`). Les mots de la carte ne changent pas.
+            const { productionsObligatoires, copieComptee } = _obligatoiresDeLaCarte(portfolio, productions, evaluationsEleve);
             // #896 (18 sept. 2026) — LA COLONNE LIT LA MÊME RÈGLE QUE LA NOTE (`evaluationEntreDansLaNote`, #706). Elle lisait
             // `noteFinale != null` sans le verrou : un brouillon d'obligatoire entrait dans l'addition de la colonne, et la
             // carte écrivait « Note finale = … = 71.0 % » au-dessus du total du moteur, « 79.8% » (mesuré en WebKit).
             // Le brouillon reste NOMMÉ sur sa ligne, avec les mots que la carte emploie déjà ; il n'est plus compté.
-            const evaluationsEleveValides = evaluationsEleve.filter(e => window.evaluationEntreDansLaNote(e));
             const obligatoiresTous = productionsObligatoires.map(prod => {
-                const evalObl = evaluationsEleveValides.find(e => e.productionId === prod.id);
+                const evalObl = copieComptee(prod.id);
                 const brouillon = !evalObl && evaluationsEleve.some(e => e.productionId === prod.id && !e.remplaceeParId && e.verrouillee === false);
                 return {
                     titreProd: prod.titre || obtenirTermeProduction('singulier', true),
@@ -3595,6 +3596,21 @@ function _genererGraphiqueCriteresHTML(da) {
     `;
 }
 
+/**
+ * Les productions du bloc Obligatoires et, pour chacune, la copie que le calcul compte (`portfolio.blocs.obligatoires`) :
+ * ce que la colonne « Obligatoires » de la carte montre. Aucune lecture de la catégorie d'une production.
+ */
+function _obligatoiresDeLaCarte(portfolio, productions, evaluationsEleve) {
+    const bloc = (portfolio.blocs && portfolio.blocs.obligatoires) || { productionIds: [], termes: [] };
+    return {
+        productionsObligatoires: bloc.productionIds.map(id => productions.find(p => p.id === id)).filter(Boolean),
+        copieComptee: (prodId) => {
+            const terme = bloc.termes.find(t => t.productionId === prodId && !t.absente);
+            return terme ? evaluationsEleve.find(e => e.id === terme.evaluationId) : undefined;
+        }
+    };
+}
+
 /** Les deux blocs dont la carte de la note écrit la ligne : ceux que le calcul unique a additionnés (`portfolio.blocs`). */
 function _blocsCalculesDeLaCarte(portfolio) {
     const blocs = portfolio.blocs || {};
@@ -3806,7 +3822,7 @@ function _lireNotePourPanneauHabiletes(da, productions) {
     (productions || []).forEach(p => { parId[p.id] = p; });
     const retenues = (portfolio.artefactsRetenus || [])
         .map(a => ({ titre: (parId[a.productionId] && parId[a.productionId].titre) || obtenirTermeProduction('singulier', true),
-            note: a.note, obligatoire: !!(parId[a.productionId] && parId[a.productionId].categorie === 'obligatoire') }))
+            note: a.note, obligatoire: a.bloc === 'obligatoires' }))
         .sort((a, b) => (b.note || 0) - (a.note || 0));   // l'ordre de la carte
 
     // Sans aucune évaluation, pas de compte : « (0 … sur 0 évalué) » redirait ce que la liste dit déjà

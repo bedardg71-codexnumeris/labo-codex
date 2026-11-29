@@ -106,6 +106,6 @@ test('GREG · six artefacts : chaque artefact est dans le bloc Sélection, aucun
     await expect(liste.locator('fieldset')).toHaveCount(6);   // les six artefacts ; ni le conteneur, ni la terminale
     await expect(liste.locator('input[value="selection"]:checked')).toHaveCount(6);
     await expect(liste.locator('input[value="hors"]:disabled')).toHaveCount(6);
-    await expect(page.locator('#mat-rangement-note')).toContainText('Avec des artefacts');
+    await expect(page.locator('#mat-rangement-note')).toHaveText('Tous les artefacts du portfolio comptent dans le bloc utilisé. Pour sortir un artefact de la note, utilise les deux blocs.');
     expect(erreurs).toEqual([]);
 });

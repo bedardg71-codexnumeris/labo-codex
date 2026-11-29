@@ -1174,8 +1174,8 @@ const NON_REMISES_BLOC_OBLIGATOIRES = Object.freeze(['zero', 'ignoree']);
  * @returns {{rangement: ('categorie'|'pool'), cle: string,
  *            selection: ?{regle: string, nombreARetenir: number, poids: number},
  *            obligatoires: ?{repartition: string, nonRemise: string, poids: number}}}
- *   - `rangement` : où se lit le bloc de chaque production. « categorie » : la catégorie de la PRODUCTION (les deux
- *     blocs). « pool » : toutes les productions du pool de la pratique vont dans son seul bloc.
+ *   - `rangement` : où se lit le bloc de chaque production. « categorie » : `blocDeLaProduction` (les deux blocs :
+ *     le rangement propre à la pratique, sinon la catégorie de la production). « pool » : toutes les productions du pool de la pratique vont dans son seul bloc.
  *   - `cle` : la clé de méthode d'avant le lot (« hybride », « meilleurs », « recents », « recents-meilleurs »,
  *     « tous », ou la valeur inconnue telle quelle), que le récit, le PDF et les phrases de règle lisent encore.
  *   - un bloc absent vaut null.
@@ -1193,6 +1193,8 @@ function lireModeleDeuxBlocs(configPratique) {
         const { ponderation: poidsObligatoires } = categories.obligatoires || { ponderation: 35 };
         return {
             rangement: 'categorie',
+            // Le rangement PROPRE à la pratique (29 nov. 2026, soir), ou null : la lecture de repli (la catégorie de la production).
+            rangementPropre: rangementPropreDeLaPratique(config),
             cle: 'hybride',
             selection: { regle: (categories.selection && categories.selection.regle) || 'meilleurs', nombreARetenir, poids: poidsSelection },
             // Avant le lot, une obligatoire non remise valait toujours 0 en notes finales : c'est la lecture sans réglage.
@@ -1216,6 +1218,41 @@ function lireModeleDeuxBlocs(configPratique) {
         selection: { regle: methode, nombreARetenir: portfolio.nombreARetenir || NOMBRE_A_RETENIR_PAR_DEFAUT, poids: 100 },
         obligatoires: null
     };
+}
+
+/**
+ * LE RANGEMENT PROPRE À UNE PRATIQUE (décision de Grégoire, 29 nov. 2026) : `configuration.categories.rangement`, un
+ * objet `{ idDeProduction: 'selection' | 'obligatoire' }`. Une production absente de cet objet est hors de la note.
+ * Il naît au premier geste de rangement dans la fiche (une copie ENTIÈRE de ce que la pratique lisait), jamais à
+ * l'ouverture. null tant que la pratique n'en porte pas : elle lit alors la catégorie de chaque production.
+ * @param {Object} configPratique
+ * @returns {?Object}
+ */
+function rangementPropreDeLaPratique(configPratique) {
+    const rangement = configPratique && configPratique.categories && configPratique.categories.rangement;
+    return (rangement && typeof rangement === 'object' && !Array.isArray(rangement)) ? rangement : null;
+}
+
+/**
+ * LE BLOC D'UNE PRODUCTION POUR UNE PRATIQUE À DEUX BLOCS — le lecteur UNIQUE du rangement (le calcul, la fiche, le
+ * récit du profil, la carte de la note, le panneau des habiletés, le PDF de l'élève). Aucun autre code ne lit la
+ * catégorie d'une production.
+ *   - La pratique porte son rangement : c'est lui, et lui seul. Deux pratiques du même trimestre peuvent ranger
+ *     différemment la même production ; ranger dans l'une ne change rien pour l'autre.
+ *   - Elle n'en porte pas : la catégorie écrite sur la production (la lecture de repli des pratiques jamais rouvertes).
+ * @param {?Object} rangementPropre - `rangementPropreDeLaPratique(configuration)`
+ * @param {Object} production
+ * @returns {?('selection'|'obligatoire')} null : hors de la note
+ */
+function _blocSelonLeRangement(rangementPropre, production) {
+    if (!production) return null;
+    const bloc = rangementPropre ? rangementPropre[production.id] : production.categorie;
+    return (bloc === 'selection' || bloc === 'obligatoire') ? bloc : null;
+}
+
+/** @param {Object} configPratique @param {Object} production @returns {?('selection'|'obligatoire')} voir `_blocSelonLeRangement` */
+function blocDeLaProduction(configPratique, production) {
+    return _blocSelonLeRangement(rangementPropreDeLaPratique(configPratique), production);
 }
 
 /**
@@ -1345,16 +1382,14 @@ function _rangerDansLesDeuxBlocs(modele, entrees) {
     const { copies, productions, idsPool, terminalId } = entrees;
     if (modele.rangement === 'categorie') {
         const horsConteneur = productions.filter(p => p.type !== 'portfolio');
-        const categorieDe = (copie) => {
-            const production = horsConteneur.find(p => p.id === copie.productionId);
-            return production ? production.categorie : undefined;
-        };
+        const blocDe = (production) => _blocSelonLeRangement(modele.rangementPropre, production);
+        const blocDeLaCopie = (copie) => blocDe(horsConteneur.find(p => p.id === copie.productionId));
         return {
-            copiesSelection: copies.filter(copie => categorieDe(copie) === 'selection'),
-            copiesObligatoires: copies.filter(copie => categorieDe(copie) === 'obligatoire'),
+            copiesSelection: copies.filter(copie => blocDeLaCopie(copie) === 'selection'),
+            copiesObligatoires: copies.filter(copie => blocDeLaCopie(copie) === 'obligatoire'),
             // #339 (15 oct. 2026) : la terminale marquée « obligatoire » garde sa pondération à part, elle ne compte pas
             // ici. Une production marquée « obligatoire » HORS du pool, elle, compte (cas `ART_OBL_HORS` du banc, figé).
-            productionsObligatoires: horsConteneur.filter(p => p.categorie === 'obligatoire' && p.id !== terminalId)
+            productionsObligatoires: horsConteneur.filter(p => blocDe(p) === 'obligatoire' && p.id !== terminalId)
         };
     }
     if (modele.selection) return { copiesSelection: copies, copiesObligatoires: [], productionsObligatoires: [] };
@@ -1863,6 +1898,8 @@ window.creerComparateurRecenceStd = creerComparateurRecenceStd;
 // Le calcul unique à deux blocs (29 nov. 2026) : le modèle lu d'une pratique, et la moyenne du pool qu'il donne.
 window.lireModeleDeuxBlocs = lireModeleDeuxBlocs;
 window.calculerNoteDeuxBlocs = calculerNoteDeuxBlocs;
+window.blocDeLaProduction = blocDeLaProduction;   // le lecteur unique du rangement d'une production pour une pratique
+window.rangementPropreDeLaPratique = rangementPropreDeLaPratique;
 window.repartitionSelonPonderationPossible = repartitionSelonPonderationPossible;
 window.NOMBRE_A_RETENIR_PAR_DEFAUT = NOMBRE_A_RETENIR_PAR_DEFAUT;
 window.obtenirPratiqueActive = obtenirPratiqueActive;

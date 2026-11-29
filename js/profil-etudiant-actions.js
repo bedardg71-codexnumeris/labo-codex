@@ -239,7 +239,8 @@ const noteRetenue = (e) => window.noteRetenueParLeCalcul(e);
  *     calcul a comptée. `poids` : la pondération de la production (« selon la pondération »), sinon 1 ;
  *   - `diviseur` : ce par quoi le calcul a divisé la somme des termes ;
  *   - `contribution` : la moyenne du bloc × le poids du bloc ÷ 100, ou null quand le bloc n'a rien additionné ;
- *   - en plus, `selection.regle` et `selection.nombreARetenir` ; `obligatoires.nonRemise` et `.absentesComptees`.
+ *   - en plus, `selection.regle` et `selection.nombreARetenir` ; `obligatoires.nonRemise`, `.absentesComptees` et
+ *     `.productionIds` (les productions du bloc, comptées ou non) ; un terme compté porte `evaluationId`, sa copie.
  */
 function _decrireBlocsDuCalcul(blocs, modele) {
     const contribution = (moyenne, poids) => (moyenne === null || poids == null ? null : moyenne * poids / 100);
@@ -261,14 +262,16 @@ function _decrireBlocsDuCalcul(blocs, modele) {
         bloc.productions.forEach(production => {
             const poids = selonPonderation ? Number(production.ponderation) : 1;
             const copies = bloc.copies.filter(e => e.productionId === production.id);
-            copies.forEach(e => termes.push({ productionId: production.id, note: noteRetenue(e), poids, absente: false }));
+            copies.forEach(e => termes.push({ productionId: production.id, evaluationId: e.id, note: noteRetenue(e), poids, absente: false }));
             // Une production non remise vaut 0 seulement quand le calcul l'a comptée (notes finales, réglage « vaut 0 »).
             if (copies.length === 0 && bloc.absentesComptees) termes.push({ productionId: production.id, note: 0, poids, absente: true });
         });
         obligatoires = {
             poids: bloc.poids, moyenne: bloc.moyenne, repartition: bloc.repartition,
             termes, diviseur: bloc.denominateur, contribution: contribution(bloc.moyenne, bloc.poids),
-            nonRemise: bloc.nonRemise, absentesComptees: bloc.absentesComptees
+            nonRemise: bloc.nonRemise, absentesComptees: bloc.absentesComptees,
+            // Les productions du bloc, comptées ou non : la liste du PDF et de la carte part d'elles (29 nov. 2026, soir).
+            productionIds: bloc.productions.map(p => p.id)
         };
     }
     return { selection, obligatoires };
@@ -592,11 +595,10 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
         const p = productions.find(pr => pr.id === pid);
         return p?.titre || p?.activiteApprentissage || p?.description || pid;
     };
-    const _estObligatoireHybride = (pid) => {
-        if (!modeHybrideNote) return false;
-        const p = productions.find(pr => pr.id === pid);
-        return !!(p && p.categorie === 'obligatoire');
-    };
+    // Le bloc d'une copie retenue, tel que le calcul l'a rangée (le lecteur unique du rangement, registre) : aucun
+    // lecteur d'affichage ne relit la catégorie d'une production.
+    const _blocDeLaCopie = (e) => ((blocs.obligatoires && blocs.obligatoires.copies.includes(e)) ? 'obligatoires' : 'selection');
+    const _estObligatoireHybride = (pid) => modeHybrideNote && blocs.obligatoires.copies.some(e => e.productionId === pid);
     const _resArtefact = (e, sort, detail) => ({
         label: _titreProd(e.productionId),
         date: e.dateEvaluation || null,
@@ -685,6 +687,7 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
             artefactsRetenus: artefactsRetenus.map(e => ({
                 productionId: e.productionId,
                 note: e.noteFinale,
+                bloc: _blocDeLaCopie(e),   // « selection » ou « obligatoires » : où le calcul a rangé cette copie
                 niveau: _niveauVu(e),   // #941 lot S1 — affichage seulement
                 enPoints: typeof evaluationEnPoints === 'function' && evaluationEnPoints(e)
             })),
@@ -708,6 +711,75 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
         recit: recit
     };
 }
+
+/**
+ * DÉCISION DU 29 NOV. 2026 (soir) — PRÉVENIR L'ENSEIGNANT·E, PAS L'ÉLÈVE. Les productions du bloc Obligatoires que le
+ * calcul compte à 0 pour cet·te élève alors que ce 0 ne dit pas « non remis » :
+ *   - `pasEvaluees` : une copie est remise, mais son évaluation n'est pas terminée (brouillon, « Incomplet ; travail en
+ *     cours », aucun critère évalué) ;
+ *   - `horsDuPortfolio` : la production est dans le bloc Obligatoires sans faire partie du pool (elle compte pour 0,
+ *     même évaluée : cas `ART_OBL_HORS` du banc d'équivalence).
+ * Vide tant que les notes finales ne sont pas cochées, quand le réglage dit « Ignorée », et hors d'une pratique à bloc
+ * Obligatoires. Une production jamais remise et une copie non recevable n'y sont pas : leur 0 est la règle.
+ * Lecture seule ; les termes sont ceux du calcul (`portfolio.blocs`).
+ * @param {string} da
+ * @returns {{pasEvaluees: string[], horsDuPortfolio: string[]}} des titres de productions
+ */
+function obligatoiresCompteesAZeroSansRaison(da) {
+    const vide = { pasEvaluees: [], horsDuPortfolio: [] };
+    const details = calculerDetailsNoteFinale(da);
+    const bloc = details && details.portfolio && details.portfolio.blocs && details.portfolio.blocs.obligatoires;
+    if (!bloc || !bloc.absentesComptees) return vide;
+    const { productions, terminalId } = window.lireProductionsStdDuCoursActif();
+    const config = (typeof obtenirConfigPratiqueActive === 'function') ? obtenirConfigPratiqueActive() : null;
+    const pool = new Set(window.obtenirArtefactsIdsPoolStd(productions, terminalId, config));
+    const evaluations = (obtenirDonneesSelonMode('evaluationsSauvegardees') || []).filter(e => e.etudiantDA === da && !e.remplaceeParId);
+    const titre = (p) => p.titre || p.activiteApprentissage || p.description || p.id;
+    bloc.termes.filter(t => t.absente).forEach(terme => {
+        const production = productions.find(p => p.id === terme.productionId);
+        if (!production) return;
+        if (!pool.has(production.id)) { vide.horsDuPortfolio.push(titre(production)); return; }
+        const remise = evaluations.find(e => e.productionId === production.id && !window.evaluationNonRemise(e) && !window.evaluationNonRecevable(e));
+        if (remise) vide.pasEvaluees.push(titre(production));
+    });
+    return vide;
+}
+
+/**
+ * Le texte de l'avertissement avant de produire le PDF de l'élève, ou null quand rien n'est à dire. La première phrase
+ * est posée par Cowork (29 nov. 2026) et accordée au nombre ; celle des productions hors du portfolio et le titre sont
+ * écrits ici. Les trois sont À RELIRE par Grégoire.
+ * @param {{pasEvaluees: string[], horsDuPortfolio: string[]}} zeros
+ * @returns {?{titre: string, message: string, texteConfirmer: string, texteAnnuler: string}}
+ */
+function avertissementAvantLePdf(zeros) {
+    const nommer = (titres) => {
+        const cites = titres.map(t => '«\u00a0' + t + '\u00a0»');
+        return cites.length <= 1 ? cites.join('') : cites.slice(0, -1).join(', ') + ' et ' + cites[cites.length - 1];
+    };
+    const phrases = [];
+    const n = zeros.pasEvaluees.length;
+    if (n > 0) {
+        phrases.push(n === 1
+            ? `1 production du bloc Obligatoires n'est pas encore évaluée : ${nommer(zeros.pasEvaluees)}. Dans le PDF, cette production comptera pour 0.`
+            : `${n} productions du bloc Obligatoires ne sont pas encore évaluées : ${nommer(zeros.pasEvaluees)}. Dans le PDF, ces productions compteront pour 0.`);
+    }
+    const h = zeros.horsDuPortfolio.length;
+    if (h > 0) {
+        phrases.push(h === 1
+            ? `1 production du bloc Obligatoires ne fait pas partie du portfolio : ${nommer(zeros.horsDuPortfolio)}. Dans le PDF, cette production comptera pour 0, même évaluée.`
+            : `${h} productions du bloc Obligatoires ne font pas partie du portfolio : ${nommer(zeros.horsDuPortfolio)}. Dans le PDF, ces productions compteront pour 0, même évaluées.`);
+    }
+    if (phrases.length === 0) return null;
+    return {
+        titre: 'Notes finales cochées',
+        message: 'Les notes finales sont cochées, et ' + phrases.join(' De plus, '),
+        texteConfirmer: 'Produire le PDF quand même',
+        texteAnnuler: 'Annuler'
+    };
+}
+window.obligatoiresCompteesAZeroSansRaison = obligatoiresCompteesAZeroSansRaison;
+window.avertissementAvantLePdf = avertissementAvantLePdf;
 
 /* ===============================
    GESTION DES JETONS PERSONNALISÉS

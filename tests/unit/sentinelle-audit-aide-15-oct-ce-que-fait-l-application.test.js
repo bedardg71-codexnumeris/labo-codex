@@ -431,7 +431,8 @@ describe('Une copie non recevable dans la note, famille par famille (décisions 
         const somme = corps(registre, '_sommerLeBlocObligatoires');
         expect(somme).toContain("const absentesComptees = !!(estFinale && reglages.nonRemise === 'zero');");
         expect(somme).toContain('denominateur: absentesComptees ? productionsObligatoires.length : copiesObligatoires.length,');
-        expect(corps(registre, '_rangerDansLesDeuxBlocs')).toContain("productionsObligatoires: horsConteneur.filter(p => p.categorie === 'obligatoire' && p.id !== terminalId)");
+        // ↻ 29 nov. 2026 (soir) : le bloc d'une production se lit par le lecteur unique (le rangement de la pratique, sinon la catégorie).
+        expect(corps(registre, '_rangerDansLesDeuxBlocs')).toContain("productionsObligatoires: horsConteneur.filter(p => blocDe(p) === 'obligatoire' && p.id !== terminalId)");
         // ↻ 28 nov. 2026 (second lot du renommage) : « en standards » → « en hybride », « en mode hybride » → « à deux blocs ».
         expect(CARTE).toContain("<li>en hybride, elle sort du portfolio : la compétence n'est jugée qu'à la reprise. Exceptions : une terminale non recevable vaut 0, et, à deux blocs une fois les notes finales cochées, une obligatoire non recevable aussi, comme une obligatoire non remise ;</li>");
     });

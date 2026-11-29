@@ -31276,6 +31276,7 @@ body.mode-clair {
 .deux-blocs-rangement-ligne legend { float: left; padding: 0; font-size: 0.95rem; color: var(--texte-principal); overflow-wrap: anywhere; }
 .deux-blocs-rangement-positions { display: flex; flex-wrap: wrap; gap: 4px; }
 .deux-blocs-rangement-positions .deux-blocs-choix { padding: 0 10px; gap: 6px; font-size: 0.9rem; }
+.deux-blocs-rangement-alerte { grid-column: 1 / -1; margin: 0 0 10px; font-size: 0.9rem; line-height: 1.45; color: var(--alerte-texte-attention); }
 .deux-blocs-rangement-vide { margin: 0; padding: 14px; font-size: 0.9rem; color: var(--texte-secondaire); border-top: 1px solid var(--bordure-moyenne); }
 #mat-note-en-clair p { margin: 0 0 6px; font-size: 0.95rem; color: var(--texte-principal); }
 #mat-note-en-clair p:last-child { margin-bottom: 0; }

@@ -521,13 +521,17 @@ async function texteValide(numero) {
     const ligne = section.split('\n').find(l => l.startsWith('> '));
     return ligne.slice(2).trim().replace(/ %/g, ' %');
 }
-/** L'encadré « À vérifier » : le texte 1 du lot 3, retouché par le texte 8 du lot 5 (sa seconde citation). */
+/**
+ * L'encadré « À vérifier ». ↻ 29 nov. 2026 (calcul hybride unique) : le texte 8 du lot 5 est remplacé par celui que
+ * Grégoire a accepté le 29 nov. (la liste « Productions qui comptent dans la note » est partie ; « quelle que soit leur
+ * pondération » était devenu faux). Il se lit dans TEXTES-2026-11-29-calcul-hybride-unique.md, section P.
+ */
 async function encadreDesProductions() {
     const { readFileSync } = await import('node:fs');
     const path = await import('node:path');
-    const section = readFileSync(path.join(path.resolve(import.meta.dirname, '..', '..'), 'plans de travail/TEXTES-2026-10-29-standards-lot-5.md'), 'utf8')
-        .split(/^## /m).find(s => s.startsWith('8.'));
-    return section.split('\n').filter(l => l.startsWith('> '))[1].slice(2).trim();
+    const section = readFileSync(path.join(path.resolve(import.meta.dirname, '..', '..'), 'plans de travail/TEXTES-2026-11-29-calcul-hybride-unique.md'), 'utf8')
+        .split(/^## /m).find(s => s.startsWith('P.'));
+    return section.split('\n').filter(l => l.startsWith('> '))[0].slice(2).trim();
 }
 const MODULES_PRODUCTIONS = ['js/note-pourcentage.js', 'js/productions.js'];
 const productionsSous = (pratique, productions = []) => banc({ pratique, productions, evaluations: [], modules: MODULES_PRODUCTIONS });

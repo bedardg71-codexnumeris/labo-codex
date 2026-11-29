@@ -3192,10 +3192,15 @@ function _ligneRangementMatHTML(ligne, index) {
                        data-on-change="onRangementChangeMat" data-prod-id="${echapperHtml(ligne.production.id)}">
                 <span>${libelle}</span>
             </label>`).join('');
+    // Une production du bloc Obligatoires qui ne fait pas partie du portfolio compte pour 0 une fois les notes finales
+    // cochées : la fiche le signale sous sa ligne (décision du 29 nov. 2026 ; le calcul ne change pas).
+    const alerte = ligne.horsDuPortfolio
+        ? `<p class="deux-blocs-rangement-alerte">${echapperHtml(window.FicheDeuxBlocs.alerteHorsDuPortfolio())}</p>` : '';
     return `
         <fieldset class="deux-blocs-rangement-ligne">
             <legend>${echapperHtml(ligne.production.titre || 'Sans titre')}</legend>
             <div class="deux-blocs-rangement-positions">${boutons}</div>
+            ${alerte}
         </fieldset>`;
 }
 
@@ -3215,7 +3220,7 @@ function afficherConstructionNoteMat() {
     const poser = (id, texte) => { const el = document.getElementById(id); if (el) el.textContent = texte || ''; };
 
     _activerChampsDeuxBlocsMat(etat, raison);
-    const etats = F.lignesDEtat(etat, rangement);
+    const etats = F.lignesDEtat(etat, rangement, terminalId !== null);
     poser('mat-selection-etat', etats.selection);
     poser('mat-obligatoires-etat', etats.obligatoires);
     poser('mat-obligatoires-repartition-raison', raison);
@@ -3229,7 +3234,7 @@ function afficherConstructionNoteMat() {
     }
 
     poser('mat-rangement-note', (rangement.avecArtefacts && !rangement.deuxBlocs)
-        ? 'Avec des artefacts, chaque artefact compte dans le bloc utilisé. Pour sortir un artefact de la note, utilise les deux blocs.'
+        ? 'Tous les artefacts du portfolio comptent dans le bloc utilisé. Pour sortir un artefact de la note, utilise les deux blocs.'
         : '');
     const liste = document.getElementById('mat-rangement-liste');
     if (liste) {
@@ -3249,18 +3254,26 @@ async function onReglageDeuxBlocsChangeMat() {
     afficherConstructionNoteMat();
 }
 
-/** Écrit un bloc sur des productions qui n'en portent pas. Rien n'est écrasé : la catégorie se relit dans la file. */
-async function _ecrireBlocSurProductionsMat(aEcrire) {
-    const parId = new Map(aEcrire.map(p => [p.id, p.categorie]));
-    await modifierEtAnnoncer(cle('productions'), (lues) => {
-        const productions = lues || [];
-        let change = false;
-        productions.forEach(prod => {
-            if (!prod || !parId.has(prod.id) || prod.categorie === 'selection' || prod.categorie === 'obligatoire') return;
-            prod.categorie = parId.get(prod.id);
-            change = true;
-        });
-        return change ? productions : undefined;
+/** Les productions du trimestre, diagnostiques retirées : ce que le rangement propre d'une pratique peut ranger (tous les cours). */
+function _productionsDuTrimestreMat() {
+    const brutes = db.getSync(cle('productions'), []) || [];
+    return window.ProductionDiagnostique ? window.ProductionDiagnostique.filtrerProductions(brutes) : brutes;
+}
+
+/**
+ * Écrit le rangement PROPRE de la pratique en édition (`configuration.categories.rangement`, décision de Grégoire du
+ * 29 nov. 2026). Seul écrivain du rangement : depuis ce lot, aucun geste de la fiche n'écrit la catégorie d'une
+ * production. La catégorie déjà écrite sur les productions n'est ni effacée ni réécrite.
+ */
+async function _ecrireRangementPropreMat(rangement) {
+    await modifierEtAnnoncer(cle('pratiquesConfigurables'), (lues) => {
+        const configurations = lues || [];
+        const pratique = configurations.find(p => p.id === pratiqueEnEditionMateriel);
+        if (!pratique) return undefined;
+        const config = pratique.configuration || pratique.config || (pratique.configuration = {});
+        config.categories = config.categories || { actif: false };
+        config.categories.rangement = Object.assign({}, rangement);
+        return configurations;
     }, [], { geste: 'Modifier la pratique' });
 }
 
@@ -3280,8 +3293,8 @@ async function _ecrireProductionsExcluesMat(ids) {
 
 /**
  * « Utiliser ce bloc », coché ou décoché (décision 4 du 29 nov. 2026). Activer le second bloc change l'endroit où le
- * rangement se lit : le geste écrit le bloc d'origine sur les productions qui y étaient, sans rien écraser, et
- * l'annonce en les nommant. Ne garder qu'un bloc fait le chemin inverse : les productions des autres positions sont
+ * rangement se lit : le geste range dans le bloc d'origine, DANS LA PRATIQUE, les productions qui y étaient, et
+ * l'annonce en les nommant. Rien n'est écrit sur les productions. Ne garder qu'un bloc fait le chemin inverse : les productions des autres positions sont
  * écartées de la pratique (sans artefact), et l'annonce les nomme. Aucune catégorie n'est retirée.
  */
 async function onBlocActifChangeMat(el) {
@@ -3300,10 +3313,12 @@ async function onBlocActifChangeMat(el) {
     const rangementAvant = F.rangerLesProductions(configAvant, productions, terminalId);
     let annonce = null;
     if (!etaientDeux && serontDeux) {
-        const plan = F.planActiverSecondBloc(rangementAvant);
-        if (plan.aEcrire.length > 0) await _ecrireBlocSurProductionsMat(plan.aEcrire);
+        // Le rangement d'abord (inerte tant qu'un seul bloc est utilisé), puis les deux blocs : la pratique n'est jamais
+        // lue à deux blocs sans son rangement.
+        const plan = F.planActiverSecondBloc(configAvant, _productionsDuTrimestreMat());
+        await _ecrireRangementPropreMat(plan.rangement);
         await sauvegarderConfigPratiqueMat();
-        annonce = F.annonceSecondBloc(plan, rangementAvant.blocSeul);
+        annonce = F.annonceSecondBloc(plan);
     } else if (etaientDeux && !serontDeux) {
         const blocGarde = apres.selection.actif ? 'selection' : 'obligatoires';
         const plan = F.planRevenirAUnBloc(rangementAvant, blocGarde);
@@ -3318,8 +3333,8 @@ async function onBlocActifChangeMat(el) {
 }
 
 /**
- * Une production change de position dans « Où va chaque production ». Les deux blocs utilisés : la position est la
- * catégorie de la production (« Hors de la note » : aucune). Un seul bloc : la position est dans la pratique
+ * Une production change de position dans « Où va chaque production ». Les deux blocs utilisés : la position s'écrit
+ * dans le rangement propre de la pratique (« Hors de la note » : la production en sort). Un seul bloc : la position est dans la pratique
  * (`productionsExclues`), et la dernière production qui compte ne sort pas du bloc.
  */
 async function onRangementChangeMat(el) {
@@ -3333,14 +3348,9 @@ async function onRangementChangeMat(el) {
     const ligne = rangement.lignes.find(l => l.production.id === prodId);
     if (ligne && ligne.offertes[position] && ligne.position !== position) {
         if (rangement.deuxBlocs) {
-            const categorie = position === 'hors' ? null : F.CATEGORIE_DU_BLOC[position];
-            await modifierEtAnnoncer(cle('productions'), (lues) => {
-                const liste = lues || [];
-                const prod = liste.find(p => p && p.id === prodId);
-                if (!prod) return undefined;
-                prod.categorie = categorie;
-                return liste;
-            }, [], { geste: 'Modifier la pratique' });
+            // Le premier geste donne à la pratique une copie ENTIÈRE du rangement qu'elle lisait, puis s'y applique. La copie
+            // ne change aucune note ni aucun écran : elle se fait sans annonce.
+            await _ecrireRangementPropreMat(F.rangementApresGeste(config, _productionsDuTrimestreMat(), prodId, position));
         } else {
             const exclues = new Set(Array.isArray(config.productionsExclues) ? config.productionsExclues : []);
             if (position === 'hors') exclues.add(prodId); else exclues.delete(prodId);

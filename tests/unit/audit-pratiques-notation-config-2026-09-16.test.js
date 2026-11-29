@@ -1377,4 +1377,14 @@ describe('calcul hybride unique · l\'assistant écrit le même modèle, sans ef
         expect(apres.configuration.categories.obligatoires).toMatchObject({ repartition: 'ponderation', nonRemise: 'ignoree' });
         expect(JSON.stringify(b.win.lireModeleDeuxBlocs(apres.configuration)), 'le modèle du calcul a changé à la réédition').toBe(avant);
     });
+
+    it('29 nov. (soir) · le rangement PROPRE d\'une pratique survit à une réédition par l\'assistant', async () => {
+        const b0 = monter(jeuSTD({ a6Valide: true }));
+        const p0 = await creerParAssistant(b0, REPONSES_STD('hybride', { minAvantCalculFormatif: 2 }));
+        p0.configuration.categories.rangement = { A1: 'selection', A2: 'selection', A6: 'obligatoire' };
+        const b = monter(jeuSTD({ a6Valide: true }), { pratiques: [p0], pratiqueId: p0.id });
+        const { apres } = await rouvrirEtResauver(b, p0.id);
+        expect(apres.configuration.categories.rangement).toEqual({ A1: 'selection', A2: 'selection', A6: 'obligatoire' });
+        expect(b.win.blocDeLaProduction(apres.configuration, { id: 'A6', categorie: 'selection' })).toBe('obligatoire');
+    });
 });

@@ -11,8 +11,11 @@
  *   - `lignesDEtat`, `phrasesEnClair`, `texteDuTotal`, `raisonPartsEgales` : les mots.
  *
  * Le modèle est celui du calcul (`lireModeleDeuxBlocs`, pratique-registre.js) : la fiche montre ce que la note fait.
- * Le rangement se lit où il était déjà écrit : la catégorie de la production quand les deux blocs sont actifs,
- * `configuration.productionsExclues` quand un seul bloc l'est. Aucun autre magasin.
+ * Le rangement se lit par le lecteur unique du registre (`blocDeLaProduction`) quand les deux blocs sont utilisés : le
+ * rangement PROPRE à la pratique (`configuration.categories.rangement`), sinon la catégorie de la production, lecture
+ * de repli d'une pratique jamais rouverte. Un seul bloc utilisé : `configuration.productionsExclues`.
+ * Depuis le 29 nov. 2026 (soir), aucun geste de la fiche n'écrit plus la catégorie d'une production : le premier geste
+ * de rangement donne à la pratique une copie ENTIÈRE de ce qu'elle lisait (`rangementDeDepart`), puis s'y applique.
  *
  * Textes : ceux de la maquette acceptée par Grégoire le 28 nov. 2026 (8 h 54) ne sont pas reformulés ; les variantes
  * écrites ici sont listées au rapport du lot pour sa relecture.
@@ -106,9 +109,9 @@
 
         configuration.portfolio = {
             methodeSelection,
-            // À deux blocs, le nombre à retenir est celui du bloc Sélection ; celui du portfolio reste tel qu'il était.
-            nombreARetenir: deuxBlocs ? (avant.nombreARetenir || etat.selection.nombre)
-                : (etat.selection.actif ? etat.selection.nombre : (avant.nombreARetenir || etat.selection.nombre)),
+            // Le bloc Sélection seul : son nombre est celui du portfolio. Sinon (les deux blocs, où le nombre vit dans
+            // `categories.selection` ; le bloc Obligatoires seul), celui du portfolio reste tel qu'il était.
+            nombreARetenir: (etat.selection.actif && !deuxBlocs) ? etat.selection.nombre : (avant.nombreARetenir || etat.selection.nombre),
             minimumCompletion
         };
         if (avant.reglesConformite !== undefined) configuration.portfolio.reglesConformite = avant.reglesConformite;
@@ -120,7 +123,10 @@
             obligatoires.repartition = etat.obligatoires.repartition;
             obligatoires.nonRemise = etat.obligatoires.nonRemise;
         }
+        const rangementPropre = window.rangementPropreDeLaPratique(configuration);
         configuration.categories = { actif: deuxBlocs, selection, obligatoires };
+        // Le rangement propre à la pratique n'a pas de champ dans les cartes : il reste (seuls les gestes de la liste l'écrivent).
+        if (rangementPropre) configuration.categories.rangement = rangementPropre;
         return configuration;
     }
 
@@ -143,14 +149,19 @@
         const deuxBlocs = modele.rangement === 'categorie';
 
         if (deuxBlocs) {
+            const blocDe = (p) => window.blocDeLaProduction(config, p);
             const lignes = liste
-                // Hors du pool, seule une marque « obligatoire » agit (elle vaut 0 une fois les notes finales cochées) :
-                // la production se montre pour qu'on puisse la sortir du bloc.
-                .filter(p => auPool(p) || p.categorie === 'obligatoire')
+                // Hors du pool, seul le bloc Obligatoires agit (la production vaut 0 une fois les notes finales cochées) :
+                // elle se montre, signalée, pour qu'on puisse la sortir du bloc.
+                .filter(p => auPool(p) || blocDe(p) === 'obligatoire')
                 .map(p => {
-                    const position = p.categorie === 'obligatoire' ? 'obligatoires'
-                        : (p.categorie === 'selection' && auPool(p) ? 'selection' : 'hors');
-                    return { production: p, position, offertes: { selection: auPool(p), obligatoires: auPool(p) || position === 'obligatoires', hors: true } };
+                    const bloc = blocDe(p);
+                    const position = bloc === 'obligatoire' ? 'obligatoires' : (bloc === 'selection' && auPool(p) ? 'selection' : 'hors');
+                    return {
+                        production: p, position,
+                        offertes: { selection: auPool(p), obligatoires: auPool(p) || position === 'obligatoires', hors: true },
+                        horsDuPortfolio: position === 'obligatoires' && !auPool(p)
+                    };
                 });
             return { avecArtefacts, deuxBlocs, blocSeul: null, lignes };
         }
@@ -174,33 +185,82 @@
     /** Les productions d'un bloc, dans un rangement. */
     const duBloc = (rangement, bloc) => rangement.lignes.filter(l => l.position === bloc).map(l => l.production);
 
+    /** Les productions du trimestre, cours par cours (une production sans cours appartient à chacun, comme au filtre de modes.js). */
+    function _productionsParCours(productions) {
+        const liste = (productions || []).filter(Boolean);
+        const cours = [...new Set(liste.map(p => p.coursId).filter(Boolean))];
+        if (cours.length === 0) return [liste];
+        return cours.map(c => liste.filter(p => !p.coursId || p.coursId === c));
+    }
+
     /**
-     * DÉCISION 4 DU 29 NOV. 2026 — activer le second bloc. Le rangement se lisait dans le pool de la pratique ; il se
-     * lira dans la catégorie de chaque production, que toutes les pratiques du trimestre partagent. Pour garder ce que
-     * l'enseignant·e voyait, le geste écrit le bloc d'origine sur les productions qui y étaient. Rien n'est écrasé :
-     * une production qui porte déjà une catégorie la garde.
-     * @param {Object} rangementAvant - `rangerLesProductions` AVANT le geste (un seul bloc)
-     * @returns {{aEcrire: Array<{id, titre, categorie}>, gardees: Array<{id, titre, categorie}>}}
-     *   `gardees` : les productions du cours qui portaient déjà une catégorie, dans le bloc d'origine ou hors de la note.
+     * LE RANGEMENT ENTIER QUE LA PRATIQUE LISAIT, sous la forme qu'elle portera (`{ idDeProduction: 'selection' |
+     * 'obligatoire' }`). C'est la copie que le premier geste de rangement lui donne, avant de s'y appliquer.
+     *   - Elle porte déjà son rangement : une copie de celui-ci.
+     *   - Les deux blocs, sans rangement propre : la catégorie de CHAQUE production du trimestre qui en porte une (tous
+     *     les cours, pas seulement le cours actif : une copie partielle ferait sortir des productions de la note).
+     *   - Un seul bloc : chaque production que ce bloc contenait, cours par cours, y reste.
+     * Pure : ne lit que ses arguments, n'écrit rien.
+     * @param {Object} configuration
+     * @param {Array} productionsDuTrimestre - toutes les productions du trimestre, diagnostiques retirées
+     * @returns {Object}
      */
-    function planActiverSecondBloc(rangementAvant) {
-        const categorie = CATEGORIE_DU_BLOC[rangementAvant.blocSeul];
-        const aEcrire = [];
-        const gardees = [];
-        rangementAvant.lignes.forEach(({ production, position }) => {
-            const porte = production.categorie === 'selection' || production.categorie === 'obligatoire';
-            const entree = { id: production.id, titre: production.titre || 'Sans titre', categorie: porte ? production.categorie : categorie };
-            if (porte) gardees.push(entree);
-            else if (position !== 'hors') aEcrire.push(entree);
+    function rangementDeDepart(configuration, productionsDuTrimestre) {
+        const config = configuration || {};
+        const propre = window.rangementPropreDeLaPratique(config);
+        const modele = lireModele(config);
+        const rangement = {};
+        if (modele.rangement === 'categorie') {
+            if (propre) return Object.assign({}, propre);
+            (productionsDuTrimestre || []).forEach(p => {
+                const bloc = window.blocDeLaProduction(config, p);
+                if (bloc) rangement[p.id] = bloc;
+            });
+            return rangement;
+        }
+        _productionsParCours(productionsDuTrimestre).forEach(productions => {
+            const terminale = window.identifierProductionTerminale(productions);
+            const range = rangerLesProductions(config, productions, terminale ? terminale.id : null);
+            range.lignes.filter(l => l.position !== 'hors').forEach(l => { rangement[l.production.id] = CATEGORIE_DU_BLOC[l.position]; });
         });
-        return { aEcrire, gardees };
+        return rangement;
+    }
+
+    /**
+     * Le rangement propre de la pratique après qu'UNE production a changé de position (les deux blocs utilisés).
+     * @param {string} position - 'selection' | 'obligatoires' | 'hors'
+     * @returns {Object} le rangement à écrire dans `configuration.categories.rangement`
+     */
+    function rangementApresGeste(configuration, productionsDuTrimestre, productionId, position) {
+        const rangement = rangementDeDepart(configuration, productionsDuTrimestre);
+        if (position === 'hors') delete rangement[productionId];
+        else rangement[productionId] = CATEGORIE_DU_BLOC[position];
+        return rangement;
+    }
+
+    /**
+     * DÉCISION 4 DU 29 NOV. 2026, revue le soir — activer le second bloc. Le rangement se lisait dans le pool de la
+     * pratique ; il se lira dans le rangement PROPRE à la pratique. Le geste y range dans le bloc d'origine chaque
+     * production que ce bloc contenait. Rien n'est écrit sur les productions, et la catégorie qu'une production
+     * porterait déjà n'est pas lue : la pratique garde ce que sa fiche montrait.
+     * @param {Object} configuration - AVANT le geste (un seul bloc)
+     * @param {Array} productionsDuTrimestre
+     * @returns {{rangement: Object, rangees: Array<{id, titre}>, blocOrigine: string}}
+     */
+    function planActiverSecondBloc(configuration, productionsDuTrimestre) {
+        const modele = lireModele(configuration);
+        const rangement = rangementDeDepart(configuration, productionsDuTrimestre);
+        const rangees = (productionsDuTrimestre || []).filter(p => p && rangement[p.id])
+            .map(p => ({ id: p.id, titre: p.titre || 'Sans titre' }));
+        return { rangement, rangees, blocOrigine: modele.selection ? 'selection' : 'obligatoires' };
     }
 
     /**
      * Le geste inverse : ne garder qu'un bloc. Le rangement se lira dans le pool de la pratique. Sans artefact, les
      * productions qui n'étaient pas dans le bloc gardé sont écartées (`productionsExclues`), pour que le bloc garde les
      * siennes. Avec des artefacts, les productions écartées n'agissent pas : tous les artefacts entrent dans le bloc gardé.
-     * Aucune catégorie n'est retirée des productions.
+     * Rien n'est retiré : ni la catégorie des productions, ni le rangement propre de la pratique (il ne sert plus tant
+     * qu'un seul bloc est utilisé).
      * @param {Object} rangementAvant - `rangerLesProductions` AVANT le geste (les deux blocs)
      * @param {string} blocGarde - 'selection' | 'obligatoires'
      * @returns {{exclues: ?Array<string>, sortent: Array<{id, titre}>, entrent: Array<{id, titre}>}}
@@ -223,18 +283,18 @@
 
     /**
      * Pourquoi « Selon la pondération de chaque production » n'est pas offert (décision 2 du 29 nov. 2026), ou null
-     * quand il l'est. À relire par Grégoire.
+     * quand il l'est. Textes acceptés par Grégoire le 29 nov. 2026.
      */
     function raisonPartsEgales(rangement) {
         const productions = duBloc(rangement, 'obligatoires');
         if (window.repartitionSelonPonderationPossible(productions)) return null;
         if (productions.length === 0) {
-            return 'Le bloc Obligatoires compte à parts égales tant qu\'aucune production n\'est rangée dans le bloc Obligatoires.';
+            return 'Les productions du bloc Obligatoires compteront à parts égales tant que tu n\'auras rangé aucune production dans ce bloc.';
         }
         if (productions.some(p => p.type === 'artefact-portfolio')) {
-            return 'Le bloc Obligatoires compte à parts égales, parce qu\'un artefact n\'a pas de pondération propre.';
+            return 'Les productions du bloc Obligatoires comptent à parts égales, parce que ce bloc contient des artefacts. Un artefact fait partie d\'un portfolio, et c\'est le portfolio qui porte la pondération.';
         }
-        return 'Le bloc Obligatoires compte à parts égales, parce qu\'au moins une production du bloc Obligatoires n\'a pas de pondération.';
+        return 'Les productions du bloc Obligatoires comptent à parts égales, parce qu\'au moins une de ces productions n\'a pas de pondération.';
     }
 
     /** « 6 productions dans ce bloc. » */
@@ -247,34 +307,54 @@
      * Les lignes d'état des deux cartes (maquette : « 6 productions dans ce bloc. Chaque production retenue vaut 16,25 %
      * de la note. »). La part est le poids du bloc divisé par le nombre de productions qui comptent ; un bloc seul
      * pèse 100. Sous « selon la pondération », les parts diffèrent : la phrase le dit.
+     * Décision de Grégoire (29 nov. 2026) : quand le cours a une évaluation terminale, toute ligne qui donne un
+     * pourcentage ajoute « , sans compter l'évaluation terminale ». Le pourcentage reste celui des poids saisis.
+     * @param {boolean} avecTerminale
      * @returns {{selection: string, obligatoires: string}}
      */
-    function lignesDEtat(etat, rangement) {
+    function lignesDEtat(etat, rangement, avecTerminale) {
         const deuxBlocs = etat.selection.actif && etat.obligatoires.actif;
         const nbSelection = duBloc(rangement, 'selection').length;
         const obligatoires = duBloc(rangement, 'obligatoires');
         const poidsSelection = deuxBlocs ? etat.selection.poids : 100;
         const poidsObligatoires = deuxBlocs ? etat.obligatoires.poids : 100;
         const retenues = Math.min(etat.selection.nombre, nbSelection);
+        const deLaNote = 'de la note' + (avecTerminale ? ', sans compter l\'évaluation terminale' : '');
         let selection = _compteDuBloc(nbSelection);
         if (etat.selection.actif && retenues > 0) {
-            selection += ` Chaque production retenue vaut ${pourcent(poidsSelection / retenues)} de la note.`;
+            selection += nbSelection === 1
+                ? ` Cette production vaut ${pourcent(poidsSelection)} ${deLaNote}.`
+                : ` Chaque production retenue vaut ${pourcent(poidsSelection / retenues)} ${deLaNote}.`;
         }
         let ligneObligatoires = _compteDuBloc(obligatoires.length);
         if (etat.obligatoires.actif && obligatoires.length > 0) {
             const selonPonderation = etat.obligatoires.repartition === 'ponderation' && window.repartitionSelonPonderationPossible(obligatoires);
-            ligneObligatoires += selonPonderation
-                ? ` Les productions du bloc Obligatoires se partagent ${pourcent(poidsObligatoires)} de la note selon la pondération de chacune.`
-                : ` Chaque production vaut ${pourcent(poidsObligatoires / obligatoires.length)} de la note.`;
+            if (selonPonderation) {
+                ligneObligatoires += ` Les productions du bloc Obligatoires se partagent ${pourcent(poidsObligatoires)} ${deLaNote}, selon la pondération de chacune.`;
+            } else if (obligatoires.length === 1) {
+                ligneObligatoires += ` Cette production vaut ${pourcent(poidsObligatoires)} ${deLaNote}.`;
+            } else {
+                ligneObligatoires += ` Chaque production vaut ${pourcent(poidsObligatoires / obligatoires.length)} ${deLaNote}.`;
+            }
         }
         return { selection, obligatoires: ligneObligatoires };
     }
 
-    /** La phrase sous le réglage de la non-remise (la première : maquette ; la seconde : à relire). */
+    /** La phrase sous le réglage de la non-remise (textes acceptés par Grégoire le 29 nov. 2026). */
     function phraseNonRemise(nonRemise) {
         return nonRemise === 'ignoree'
             ? 'Une production non remise est ignorée, même une fois les notes finales cochées.'
-            : 'Une obligatoire non remise vaut 0 une fois les notes finales cochées.';
+            : 'Une production non remise vaut 0 une fois les notes finales cochées.';
+    }
+
+    /**
+     * DÉCISION DU 29 NOV. 2026 (soir) — une production du bloc Obligatoires qui ne fait pas partie du portfolio : le
+     * calcul ne change pas, la fiche la signale sous sa ligne. La première phrase est posée par Cowork ; la seconde dit
+     * le geste qui corrige (vérifié : rangée « Hors de la note », la production n'est plus comptée). À relire.
+     */
+    function alerteHorsDuPortfolio() {
+        return 'Cette production est dans le bloc Obligatoires, mais elle ne fait pas partie du portfolio. Une fois les notes finales cochées, '
+            + 'elle compte pour 0, même évaluée. Pour que cette production ne compte plus pour 0, range-la « Hors de la note ».';
     }
 
     /**
@@ -337,41 +417,38 @@
     }
 
     /**
-     * Ce que le geste « Utiliser ce bloc » annonce quand il active le second bloc (décision 4) : les productions
-     * écrites, nommées pour qu'on puisse défaire à la main, et celles qui gardent la catégorie qu'elles portaient.
-     * @returns {?{titre: string, detail: string}} null quand rien n'est écrit ni gardé
+     * Ce que le geste « Utiliser ce bloc » annonce quand il active le second bloc (décision 4) : les productions rangées
+     * dans le bloc d'origine, nommées pour qu'on puisse défaire à la main. Le rangement est écrit dans la pratique.
+     * @param {Object} plan - `planActiverSecondBloc`
+     * @returns {?{titre: string, detail: string}} null quand aucune production n'est rangée
      */
-    function annonceSecondBloc(plan, blocOrigine) {
-        const phrases = [];
-        const n = plan.aEcrire.length;
-        if (n > 0) {
-            phrases.push(`${n === 1 ? '1 production rangée' : n + ' productions rangées'} dans le bloc ${NOM_DU_BLOC[blocOrigine]} : `
-                + `${_enumerer(plan.aEcrire.map(p => '«' + INSECABLE + p.titre + INSECABLE + '»'))}.`);
-        }
-        if (plan.gardees.length > 0) {
-            const nomDe = (categorie) => (categorie === 'obligatoire' ? NOM_DU_BLOC.obligatoires : NOM_DU_BLOC.selection);
-            phrases.push(`${plan.gardees.length === 1 ? '1 production garde le bloc qu\'elle portait déjà' : plan.gardees.length + ' productions gardent le bloc qu\'elles portaient déjà'} : `
-                + `${_enumerer(plan.gardees.map(p => '«' + INSECABLE + p.titre + INSECABLE + '» (' + nomDe(p.categorie) + ')'))}.`);
-        }
-        if (phrases.length === 0) return null;
-        return { titre: 'Les deux blocs sont utilisés', detail: phrases.join(' ') };
+    function annonceSecondBloc(plan) {
+        const n = plan.rangees.length;
+        if (n === 0) return null;
+        return {
+            titre: 'Les deux blocs sont utilisés',
+            detail: `${n === 1 ? '1 production rangée' : n + ' productions rangées'} dans le bloc ${NOM_DU_BLOC[plan.blocOrigine]} : `
+                + `${_enumerer(plan.rangees.map(p => '«' + INSECABLE + p.titre + INSECABLE + '»'))}.`
+        };
     }
 
-    /** Ce que le geste annonce quand il ne garde qu'un bloc. @returns {?{titre: string, detail: string}} */
+    /** Ce que le geste annonce quand il ne garde qu'un bloc (textes 18 et 19, acceptés le 29 nov. 2026). @returns {?{titre: string, detail: string}} */
     function annonceUnSeulBloc(plan, blocGarde) {
         const liste = (productions) => _enumerer(productions.map(p => '«' + INSECABLE + p.titre + INSECABLE + '»'));
         if (plan.entrent.length > 0) {
             const n = plan.entrent.length;
             return {
                 titre: `Seul le bloc ${NOM_DU_BLOC[blocGarde]} est utilisé`,
-                detail: `Avec des artefacts, chaque artefact compte dans le bloc utilisé. ${n === 1 ? '1 production entre' : n + ' productions entrent'} dans le bloc ${NOM_DU_BLOC[blocGarde]} : ${liste(plan.entrent)}.`
+                detail: `Tous les artefacts du portfolio comptent dans ce bloc. ${n === 1 ? '1 artefact y entre' : n + ' artefacts y entrent'} : ${liste(plan.entrent)}.`
             };
         }
         if (plan.sortent.length > 0) {
             const n = plan.sortent.length;
             return {
                 titre: `Seul le bloc ${NOM_DU_BLOC[blocGarde]} est utilisé`,
-                detail: `${n === 1 ? '1 production passe' : n + ' productions passent'} hors de la note : ${liste(plan.sortent)}.`
+                // La liste permet ce retour : une production écartée y garde la position du bloc utilisé (`offertes`).
+                detail: `${n === 1 ? '1 production ne compte plus' : n + ' productions ne comptent plus'} dans la note : ${liste(plan.sortent)}. `
+                    + `Tu peux ${n === 1 ? 'la' : 'les'} remettre dans la note depuis la liste « Où va chaque production ».`
             };
         }
         return null;
@@ -380,8 +457,8 @@
     window.FicheDeuxBlocs = {
         REGLES, CATEGORIE_DU_BLOC, NOM_DU_BLOC,
         etatDepuisConfiguration, ecrireDansConfiguration, rangerLesProductions,
-        planActiverSecondBloc, planRevenirAUnBloc,
-        raisonPartsEgales, lignesDEtat, phraseNonRemise, texteDuTotal, phrasesEnClair,
+        rangementDeDepart, rangementApresGeste, planActiverSecondBloc, planRevenirAUnBloc,
+        raisonPartsEgales, lignesDEtat, phraseNonRemise, alerteHorsDuPortfolio, texteDuTotal, phrasesEnClair,
         annonceSecondBloc, annonceUnSeulBloc
     };
 })();

@@ -292,8 +292,9 @@ const FICHIERS = [
     'js/productions.js',
     'js/productions-liste.js',
     'js/productions-bibliotheque-ui.js',
-    'js/productions-import-export.js',
-    'js/pratiques-gestion.js'
+    'js/productions-import-export.js'
+    // ↻ 29 nov. 2026 (soir) : `js/pratiques-gestion.js` n'écrit plus les productions du tout. Le rangement d'une production
+    // appartient à la pratique (`configuration.categories.rangement`) ; le banc `rangement-par-pratique-2026-11-29` le garde.
 ];
 
 describe('#522 lot 3a · C — la course ne peut pas se rouvrir en silence', () => {

@@ -3,13 +3,13 @@
 **Lot** : `claude/calcul-hybride-quatre-decisions-9kucfr`. **Rapport** : `plans de travail/RAPPORT-2026-11-29-calcul-hybride-unique-reprise.md`.
 **Artefact jumeau** : à publier par Cowork (cases, champs de saisie, bouton « Copier mes résultats »). Ce markdown est la trace.
 
-**Trois portes seulement.** Tout le reste du lot est jugé par des machines (§ 10 du rapport : le banc d'équivalence, quatre bancs neufs, cinq essais de navigateur). Ces trois portes restent parce qu'aucune machine n'a tes vraies notes, et parce que la porte 3 écrit dans tes productions.
+**Deux portes** (trois le matin du 29 nov. ; la troisième est retirée, voir plus bas). Tout le reste du lot est jugé par des machines (§ 10 du rapport : le banc d'équivalence, quatre bancs neufs, cinq essais de navigateur). Ces deux portes restent parce qu'aucune machine n'a tes vraies notes.
 
 ## § 0 · Préalable
 
 - ⚠ **Ce lot n'est pas sur `main`** : `https://app.codexnumeris.org` montre encore la version d'avant. Les portes se font à l'adresse d'aperçu que Cowork te donnera pour cette branche. Lis le numéro en bas de page et compare-le à celui que Cowork annonce.
 - ⚠ **Tes données réelles ne sont pas dans l'aperçu** (elles vivent à l'adresse de l'application). Pour les portes 1 et 2, il faut y charger une copie de ton Codex. Exporte ton Codex depuis l'application AVANT de commencer, et garde le fichier.
-- Safari sur le Mac pour les trois portes. L'iPad : § 4.
+- Safari sur le Mac pour les deux portes. L'iPad : § 4.
 
 ## § 1 · Données
 
@@ -41,24 +41,9 @@ Refais le geste pour un·e élève qui a une obligatoire non remise, si tu en as
 - Ligne lue : `______________________________`
 - Note du profil : `______`
 
-### Porte 3 · « Utiliser ce bloc » écrit dans tes productions `[écriture]`
+### Porte 3 · RETIRÉE le 29 nov. (soir)
 
-⚠ Ce geste écrit une catégorie sur des productions, que toutes les pratiques du trimestre partagent. Fais-le dans l'aperçu, sur la copie de ton Codex, jamais d'abord sur tes données de l'application.
-
-1. Dans Conception › Pratiques de notation, duplique une pratique « N meilleures » et ouvre la copie.
-2. Dans la carte Obligatoires, coche « Utiliser ce bloc ».
-3. Lis la notification.
-
-**Attendu** : la notification nomme, par leur titre, les productions rangées dans le bloc Sélection ; si des productions portaient déjà un bloc, elle dit qu'elles le gardent. Dans « Où va chaque production », chaque production est où la notification le dit.
-
-- Texte de la notification : `______________________________`
-- La liste correspond : oui / non
-
-4. Ouvre ensuite ta vraie pratique à deux blocs, sans rien toucher.
-
-**Attendu** : ses productions sont rangées comme avant le geste de l'étape 2.
-
-- Rangement inchangé : oui / non
+Le geste « Utiliser ce bloc » n'écrit plus rien sur les productions : le rangement appartient maintenant à la pratique (amendement du 29 nov., section A du rapport). Une pratique ne peut plus changer la note du groupe d'une autre pratique, et un banc le prouve (`rangement-par-pratique-2026-11-29`). Il ne reste aucune écriture dans des données partagées : cette porte n'a plus d'objet.
 
 ## § 2 · Interface
 
@@ -74,3 +59,4 @@ Elles sont au rapport, pas ici : les textes à relire (§ 7), les cinq suppositi
 - **L'iPad.** Les deux cartes empilées ont été regardées à 768 px de large sous Chromium, pas sur un iPad. Les boutons mesurent 44 px de haut par la feuille de style ; je ne les ai pas touchés du doigt.
 - **Le mode sombre.** Les captures ont été faites en mode clair. Les couleurs viennent des variables de la palette.
 - **Tes vraies pratiques.** Le banc d'équivalence fige 213 cas sur huit élèves fictifs. Aucune de tes pratiques n'a été lue : c'est la porte 1.
+- **L'onglet du PDF après l'avertissement des notes finales.** Quand l'application prévient avant de produire le PDF, l'onglet s'ouvre après ton clic sur « Produire le PDF quand même ». Je n'ai pas pu vérifier que Safari l'accepte ; s'il le refuse, le PDF est téléchargé au lieu de s'ouvrir.
