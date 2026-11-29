@@ -63,7 +63,7 @@ test('barème 2 · l’aide « i » du barème s’ouvre depuis un critère anal
     await expect(modale).toContainText('Deux tranches ne se chevauchent pas : des points donnés tombent dans une seule.');
     await expect(modale).toContainText('Satisfaisant, 3 à 4 points : Résume l’essentiel.');
     await expect(modale).toContainText('Le barème ne change aucune note');
-    await expect(modale.locator('.aide-lien-voir-aussi')).toHaveText(['Configurer les échelles de performance', 'Plage de notes (niveau)', 'Type de critère d’évaluation']);
+    await expect(modale.locator('.aide-lien-voir-aussi')).toHaveText(['Les échelles de performance', 'Plage de notes (niveau)', 'Type de critère d’évaluation']);
     await page.evaluate(() => window.fermerAideContextuelle());
     await expect(modale).toHaveCount(0);
 

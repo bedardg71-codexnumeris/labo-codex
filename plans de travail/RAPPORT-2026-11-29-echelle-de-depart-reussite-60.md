@@ -10,6 +10,8 @@ Branche `claude/echelle-depart-60-pourcent-6dl9zf`, partie de `main` à `5f8d4b1
 
 **↻ Amendement du 29 nov., état final.** Grégoire a tranché les trois décisions de la section 11. Les points 1 et 2 sont faits (la note d'en-tête des échelles, le second paragraphe du bloc des seuils). **Le point 3 est clos par la voie C : la démo reste à 65 dans ce lot, `js/pack-demo-10.js` n'est pas touché.** La décision de passer la démo à 60 est annulée par Grégoire sur la mesure de la section 12.3 : la recalculer aurait changé 55 notes pour une raison qui n'est pas le seuil. Les deux échelles de la démo portent leurs propres noms ; ce ne sont pas l'échelle de départ que l'Aide décrit. La mesure est inscrite au BACKLOG sous **#1335**. **Le lot est complet avec les points 1 et 2.** Le verdict WebKit du Mac reste dû avant toute mise en ligne.
 
+**↻ Second amendement du 29 nov. (regard de Grégoire sur l'iPad, 13 h 14 à 13 h 31).** A, fait : une seule icône et une seule fenêtre d'aide sur l'écran des échelles, « Les échelles de performance » (section 13). B, mesuré sans coder : les neuf échelles qui paraissent sans trimestre sont du stock resté dans le navigateur, aucun fichier d'aujourd'hui ne les porte (section 14, avec ma recommandation). Une décision attend Grégoire en 14.6.
+
 ## 1. Mesure a : les lecteurs de `niveauxDefaut` à l'exécution
 
 **Un seul : le semis.** Fait mesuré (`grep` sur tout `js/`, puis banc L1 qui le verrouille) : deux lignes de code nomment la constante, toutes deux dans `js/echelles.js` : sa déclaration, et `niveaux: JSON.parse(JSON.stringify(niveauxDefaut))` dans `assurerEchelleIdmeDeDepart`. Cette fonction n'écrit rien si le trimestre porte déjà `ECHELLE_IDME_DEPART`, ni si la personne l'a supprimée.
@@ -300,3 +302,100 @@ Aucun banc d'une installation existante ne change. Aucun banc de la démo n'est 
 
 7. Dans Conception › Échelles de performance, toucher l'icône d'information à côté du titre. *Attendu* : la note commence par « Une échelle de performance définit les niveaux que tu attribues quand tu évalues un critère. » et dit « moins de 60 % ».
 8. Sous les niveaux d'une échelle, au bloc « Seuils de réussite et de maîtrise ». *Attendu* : sous le texte des deux seuils, le paragraphe « L'application se sert de ces deux seuils pour choisir les critères qu'elle présente à l'étudiant·e comme des priorités. […] ».
+
+## 13. Second amendement (regard de Grégoire sur l'iPad, 29 nov., 13 h 14 à 13 h 31) : A, une seule fenêtre d'aide
+
+**Fait.** L'écran Conception › Échelles de performance n'a plus qu'une icône « i », qui ouvre une seule fenêtre titrée « Les échelles de performance », avec les trois textes acceptés, au mot près et dans l'ordre : le texte, l'encadré d'avertissement, l'encadré de conseil.
+
+**Ce qui est retiré, et d'où.**
+
+| Retiré | Fichier, clé |
+|---|---|
+| La seconde icône « i » de l'en-tête (celle qui ouvrait la note dans une fenêtre titrée « Conseil ») | `index.html`, `<span class="primo-aide" data-target="note-echelle">` |
+| La carte « Note » de l'écran. Son texte, sans « Note : », est le premier texte de la fenêtre. | `index.html`, `<div id="note-echelle">` |
+| Le titre « Configurer les échelles de performance » | `js/accompagnement-contenu-popup.js`, clé `construction-echelles`, `titre` |
+| Le texte d'ouverture (« Les échelles définissent les niveaux de performance utilisés dans tes grilles. […] ») | même clé, section 1 |
+| La liste « Échelles prédéfinies disponibles » (« 4 niveaux », « Pourcentage (5 niveaux) », « Lettres (5 niveaux) », « Personnalisée ») | même clé, section 2 |
+| L'ancien avertissement (« peut affecter les notes existantes ») et l'ancien conseil, avec son exemple « insuffisant, en développement, maîtrisé, exemplaire » : remplacés par les textes acceptés | même clé, sections 3 et 4 |
+| La « Note optionnelle » sur la taxonomie SOLO | même clé, section 5 |
+
+La clé `construction-echelles` est gardée : c'est elle que l'icône ouvre.
+
+**Qui d'autre ouvrait cette aide (mesuré).** Aucun autre bouton : `data-aide="construction-echelles"` ne paraît qu'une fois dans `index.html`, et aucun parcours assisté ne la désigne. Dix autres fenêtres d'aide y renvoient par leur pied « Voir aussi » (dont « Apporter mon matériel », « Grilles de critères », « Plage de notes », « Valeur ponctuelle », l'aide du barème) : elles affichent le titre de l'aide, donc elles disent maintenant « Les échelles de performance ». **L'arrêt prévu n'est pas rencontré** : rien n'est cassé, un lien change de nom.
+
+**Deux choses décidées par moi, à corriger si tu les vois autrement.**
+- Le pied « Voir aussi » de la fenêtre (Cartouches de rétroaction, Grilles de critères, Pratiques de notation) est **gardé**. Ta consigne liste le contenu sans le nommer ; je l'ai lu comme une navigation, pas comme un texte de l'ancienne aide.
+- Dans la fenêtre, « échelle de performance », « critère » et « SOLO » paraissent soulignés : le lexique de l'application lie ces mots d'office. Les mots du texte ne changent pas.
+
+**Les petites icônes à côté des champs, non touchées.** Leurs textes :
+- « Min (%) » ouvre « Plage de notes (niveau) » (`echelle-plage-notes`) : « La plage répond à une question : « ce pourcentage, c'est quel niveau ? » Quand tu évalues avec une grille, l'application calcule un résultat chiffré ; la plage dit dans quel niveau il tombe. C'est elle qui permet à ton étudiant·e de recevoir « Maîtrise » plutôt qu'un 84 % : le chiffre existe, il reste en coulisse. » Suit un exemple, « Maîtrise, de 75 % à 89 % ».
+- « Valeur ponctuelle » porte une bulle (`cn-echelle-valeur-ponctuelle`) : « Ce que vaut ce niveau quand il faut un chiffre (bulletin, note finale). La plage, elle, dit l'inverse : dans quel niveau tombe un pourcentage. Les deux sont obligatoires — le milieu de la plage est un calcul, pas ton jugement. » La fenêtre « Valeur ponctuelle » (`echelle-valeur-ponctuelle`) commence par : « La valeur ponctuelle répond à la question inverse de la plage : « ce niveau, ça vaut combien ? » […] », avec l'exemple « Maîtrise vaut… 80 ? 82 ? 85 ? ».
+
+*Trouvaille, issue 2 (inscrire et continuer, non inscrite au BACKLOG faute de symptôme vécu)* : ces deux aides prennent en exemple une « Maîtrise » de 75 à 89 %, alors que l'échelle de départ dit 75 à 84,99 %.
+
+**Bancs.**
+
+| Banc | Ce qui change |
+|---|---|
+| `tests/unit/echelle-de-depart-reussite-60-2026-11-29.test.js` | A2 réécrit (le titre et les trois textes de la fenêtre, mot pour mot ; rien de l'ancienne aide ; les trois « Voir aussi » existent) ; A3 neuf (une seule icône dans l'en-tête, plus de carte « Note »). 16 essais. |
+| `tests/integration/echelle-de-depart-reussite-60-2026-11-29.spec.js` | Un essai neuf : une seule icône, la fenêtre s'ouvre, les trois textes dans l'ordre. 6 essais. |
+| `tests/unit/bareme-2-pieces-d-aide.test.js` (B6) et `tests/integration/bareme-2-aide.spec.js` | Le « Voir aussi » de l'aide du barème nomme l'aide des échelles par son nouveau titre. Le fichier des textes validés le 20 oct. n'est pas réécrit. |
+
+Vitest : entièrement vert. Playwright sous Chromium : l'essai du lot et `bareme-2-aide` verts (9 essais).
+
+**Jetons anti-cache** : `js/accompagnement-contenu-popup.js` passe à `20261128c`. `index.html` n'a pas de jeton pour lui-même.
+
+**Ce que je n'ai pas pu voir à l'écran.** Rien sous Safari ni sur l'iPad. Sous Chromium, à 820 × 1 180 : une seule icône à droite du titre, la fenêtre s'ouvre avec son titre, le texte, l'encadré rouge, l'encadré vert et le pied « Voir aussi ». Non regardé : le mode clair, le paysage, le téléphone.
+
+## 14. Second amendement : B, les neuf échelles qui paraissent sans trimestre (mesure, aucun code)
+
+**En bref.** Ces échelles ne viennent d'aucun fichier de l'application d'aujourd'hui : c'est du **stock**, resté dans le navigateur où tu as regardé. Elles paraissent sans trimestre parce que l'écran lit alors une ancienne clé commune à tous les trimestres. Dans un espace réellement vide, rien de tout cela ne paraît (mesuré).
+
+### 14.1 D'où elles viennent, et pourquoi seulement sans trimestre
+
+- **Fait mesuré** : aucun fichier servi au navigateur ne porte ces neuf échelles. Les noms « Échelle générique (exemple) », « Seuils: 75/65/55 » et les huit disciplines ne se trouvent que dans des commentaires, dans `BACKLOG.md` et dans d'anciens plans.
+- **Fait lu au dépôt** : l'application les a semées autrefois. Les huit échelles disciplinaires ont cessé d'être semées par trimestre le 21 août 2026 (#464, décision D2 : `assurerEchellesPersonnalisees` retirée, versement unique dans la bibliothèque), et leur source a été tarie le 1er sept. 2026. Les commentaires de `js/echelles-bibliotheque.js` le disent en toutes lettres : « Il tarit la SOURCE […]. Il ne touche AUCUNE donnée déjà en place. » L'« Échelle générique (exemple) » et les gabarits d'échelle ont été retirés par #574 (livré en 1.199.0, le 11 oct. 2026).
+- **Non mesuré** : les commits exacts. L'historique disponible dans ce conteneur ne remonte qu'au 25 nov. (143 commits).
+- **Pourquoi sans trimestre (fait lu au code)** : `cle('echellesTemplates')` (`js/trimestres.js:388`) rend `a2026_echellesTemplates` quand un trimestre est actif, et le nom nu `echellesTemplates` quand aucun ne l'est. Sans trimestre, l'écran lit donc l'ancienne clé commune, là où vivent ces échelles.
+- **Inférence** : l'espace que tu as regardé n'était pas vide au sens du stockage. Il portait cette ancienne clé, sans doute laissée par une version d'avant septembre à la même adresse.
+- **Contre-mesure** : dans un navigateur neuf, sans trimestre, le menu des échelles est vide et aucune clé `echellesTemplates` ni `bibliothequeEchelles` n'existe.
+
+### 14.2 En ligne aujourd'hui, et sur quels écrans
+
+- **`main`** : même comportement que cette branche, puisque le lot ne touche ni `cle()`, ni les écrans de liste. Sur `main`, ces échelles paraissent donc chez toute personne dont le navigateur porte l'ancienne clé et qui n'a aucun trimestre actif ; elles ne paraissent chez aucune personne arrivée après septembre.
+- **Mesuré par simulation** (trois échelles posées dans la clé nue, aucun trimestre) : le menu de Conception › Échelles les offre toutes. Les menus des écrans Grilles et Productions ne les montraient pas, écran ouvert sans fiche.
+- **Non mesuré à l'écran** : le menu d'échelle d'une grille ouverte, celui d'une production ouverte, l'assistant de pratique, la vue simple. *Inférence* : chacun lit `cle('echellesTemplates')`, donc la même clé nue sans trimestre.
+
+### 14.3 Ce qu'un geste écrit, sans trimestre (mesuré par simulation)
+
+| Geste | Ce qui est écrit |
+|---|---|
+| Ouvrir une de ces échelles | Rien. |
+| Poser un seuil dans le bloc des seuils | Le seuil est écrit sur l'échelle, **dans la clé nue** `echellesTemplates`. |
+| Modifier une borne | La borne est écrite, dans la même clé nue. |
+| « Garder dans ma bibliothèque » | Non mesuré. |
+
+La personne modifie donc des données qui n'appartiennent à aucun trimestre.
+
+**Un écart avec ce que tu as vu, que je n'explique pas.** Dans ma simulation, créer un trimestre (posé directement dans le stockage, puis rechargement) a **déplacé** les échelles nues dans ce trimestre : son menu offrait alors les anciennes échelles et l'échelle de départ. Toi, tu n'as vu que l'« Échelle de départ (IDME) ». Je n'ai pas rejoué la création par le formulaire, et l'état exact du stockage de ton iPad m'est inconnu.
+
+### 14.4 Grilles, cartouches, productions, pratiques
+
+- **Mesuré** : dans un navigateur neuf sans trimestre, les écrans Grilles et Productions n'offrent rien. La clé `bibliothequeGrilles` existe et porte trois modèles de grille que l'application sème encore (« [Multi] Grille analytique », « [SPE] Checklist de spécifications », « [STD] Grille par objectifs ») : ceux-là sont voulus par le code d'aujourd'hui.
+- **Inférence** : le mécanisme est le même pour toute collection rangée par trimestre. Un navigateur qui porterait d'anciennes clés nues `grillesTemplates`, `productions` ou `pratiquesConfigurables` les montrerait sans trimestre. Je n'ai pas mesuré si le tien en porte.
+
+### 14.5 Les trois échelles de la bibliothèque
+
+« IDME - 4 niveaux », « Standards de maîtrise » et « Acceptable / Non acceptable » sont d'anciens gabarits d'échelle. Ils vivent dans la clé `bibliothequeEchelles`, commune à tous les trimestres. **Le code d'aujourd'hui ne les sème plus** (`js/gabarits-utils.js:154`, « #574 : plus de gabarit d'échelle semé ») : ils ne sont donc pas voulus pour une nouvelle personne, et ils sont du stock chez toi. Deux de leurs identifiants (`GABARIT_ECHELLE_IDME`, `GABARIT_ECHELLE_STD_MASTERY`) restent dans `IDS_GABARITS_HARDCODES` (`js/main.js`).
+
+### 14.6 Ce que je recommande
+
+**D'abord une mesure sur ton iPad, avant tout code** : savoir quelles anciennes clés ce navigateur porte. C'est ce qui dira si le cas existe ailleurs que chez toi. Si c'est l'adresse de l'aperçu qui garde un vieux stock, aucun·e testeur·euse arrivé·e en septembre n'est touché·e.
+
+| Voie | Ce qu'elle change | Pour une installation existante |
+|---|---|---|
+| **1. Ne rien offrir tant qu'aucun trimestre n'existe** (ma recommandation) | Sans trimestre actif, les écrans de Conception n'offrent ni liste ni fiche, et disent qu'il faut d'abord un trimestre. | Rien n'est effacé. La personne sans trimestre ne voit plus l'ancien stock et ne peut plus y écrire. Avec un trimestre, rien ne change. |
+| 2. Retirer ces échelles du stock | L'ancienne clé nue et les anciens gabarits de la bibliothèque sont supprimés. | **Écrit dans les données des gens** : exclu d'office, c'est ta décision. Une personne peut avoir gardé ou modifié l'une de ces échelles. |
+| 3. Ne rien faire | Le cas reste, là où le vieux stock existe. | Aucun changement. |
+
+La voie 1 traite la cause (un écran qui lit hors de tout trimestre) sans toucher aux données, et elle ferme aussi l'écriture dans la clé nue (14.3). Elle demande un lot à part : elle touche plusieurs écrans. Les trois gabarits de la bibliothèque (14.5) sont une question distincte, puisque la bibliothèque est commune par construction.

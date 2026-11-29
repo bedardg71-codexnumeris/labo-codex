@@ -115,3 +115,29 @@ for (const [nom, viewport] of [['paysage', { width: 1180, height: 820 }], ['port
         expect(erreurs).toEqual([]);
     });
 }
+
+// Second amendement du 29 nov. 2026 (regard de Grégoire sur l'iPad, 13 h 14 à 13 h 31) : une seule icône « i » sur l'écran
+// des échelles, une seule fenêtre, « Les échelles de performance », avec ses trois textes dans l'ordre.
+test('réussite à 60 % · Conception › Échelles : une seule icône d\'aide, une seule fenêtre, ses trois textes dans l\'ordre', async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: 1180 });
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    await ouvrirApp(page);
+    await page.evaluate(() => naviguerVers('conception', 'echelle-performance'));
+    const entete = page.locator('#conception-echelle-performance h2').first();
+    await expect(entete.locator('.icone-info-aide')).toHaveCount(1);
+    await expect(page.locator('#note-echelle')).toHaveCount(0);
+    await entete.locator('.btn-aide-contextuelle').click();
+    const fenetre = page.locator('.aide-lien-voir-aussi').first().locator('xpath=ancestor::*[contains(., "Les échelles de performance")][1]');
+    await expect(fenetre).toBeVisible();
+    const texte = (await fenetre.innerText()).replace(/\s+/g, ' ');
+    const rangs = ['Les échelles de performance', 'Une échelle de performance définit les niveaux que tu attribues quand tu évalues un critère.',
+        'Incomplet (moins de 60 %)', 'Tu peux modifier cette échelle de départ ou créer tes propres échelles.',
+        'Modifier une échelle déjà utilisée dans des évaluations peut changer des notes déjà calculées. Pour essayer d\'autres niveaux, crée plutôt une nouvelle échelle.',
+        'Une échelle à quatre niveaux peut faciliter tes premières évaluations : elle donne des repères clairs, sans nuances difficiles à distinguer.',
+        'Voir aussi'].map((t) => texte.indexOf(t));
+    expect(rangs.every((r) => r >= 0), JSON.stringify(rangs) + ' ' + texte).toBe(true);
+    expect(rangs).toEqual([...rangs].sort((a, b) => a - b));
+    expect(texte).not.toMatch(/prédéfinies|Pourcentage \(5|Lettres \(5|exemplaire|Note optionnelle|Conseil/);
+    expect(erreurs).toEqual([]);
+});
