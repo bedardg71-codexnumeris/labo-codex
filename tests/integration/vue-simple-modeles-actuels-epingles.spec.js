@@ -164,4 +164,9 @@ for (const m of MODELES) {
  * REPRISE VOULUE (28 nov. 2026, quatrième amendement, sans WebKit) : deux fragments reportés à la main, la description de la
  * carte « Cumulative par niveaux » à l'écran du choix (texte 1 de 10 h 15, proposé à Grégoire). Mesuré sous Chromium : ce
  * sont les seuls écarts dus à l'amendement. Verdict : celui du Mac.
+ * ↻ 29 nov. 2026 (l'échelle de départ place la réussite à 60 %, décision de Grégoire ; sans WebKit) : deux fragments reportés
+ * à la main dans « Cumulative par niveaux » : la valeur de « D » passe de 65 à 60 à l'écran « pratique » (la liste des
+ * niveaux) et à l'écran « resultats » (la légende du tableau). Mesuré sous Chromium : avant la retouche, l'essai rougissait
+ * sur l'écran « pratique » ; après, il rougit sur « resultats » comme sur `main` (écart propre à Chromium, déjà là). Le
+ * fragment de l'écran « resultats » n'a donc PAS pu être prouvé ici. Verdict : celui du Mac.
  */

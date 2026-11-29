@@ -108,7 +108,10 @@ describe('barème 2 · B — l’aide « i » du barème', () => {
         expect([aide.sections[2].titre, ...aide.sections[2].contenu.split('<br>')]).toEqual(T.B4);
         expect(aide.sections[3].contenu).toBe(un('B5'));
         expect(aide.voirAussi).toEqual(['construction-echelles', 'echelle-plage-notes', 'grille-type-critere-detail']);
-        expect(aide.voirAussi.map((k) => cat[k].popup.titre).join(' · ')).toBe(un('B6'));
+        // ↻ 29 nov. 2026 (décision de Grégoire) : l'aide des échelles s'appelle « Les échelles de performance ». B6, validé le
+        // 20 oct., la nommait par son ancien titre ; le fichier des textes validés n'est pas réécrit, seul le titre est reporté ici.
+        expect(un('B6')).toContain('Configurer les échelles de performance');
+        expect(aide.voirAussi.map((k) => cat[k].popup.titre).join(' · ')).toBe(un('B6').replace('Configurer les échelles de performance', 'Les échelles de performance'));
     });
 });
 

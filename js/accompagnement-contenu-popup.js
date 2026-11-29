@@ -188,35 +188,26 @@ const AIDE_CONTEXTUELLE = {
         voirAussi: ['construction-echelles', 'construction-cartouches', 'evaluations-proceder']
     },
 
+    // ↻ 29 nov. 2026 (décision de Grégoire après son regard sur l'iPad, 13 h 14 à 13 h 31) : UNE SEULE FENÊTRE D'AIDE sur l'écran
+    // Conception › Échelles de performance. Titre et trois textes acceptés au mot près ; ne pas les reformuler. Retirés : la liste
+    // « Échelles prédéfinies disponibles » (« Pourcentage (5 niveaux) », « Lettres (5 niveaux) », que la bibliothèque n'offre
+    // pas), l'exemple « insuffisant, en développement, maîtrisé, exemplaire » et la « Note optionnelle » sur la taxonomie SOLO.
+    // La carte « Note » de l'écran (`#note-echelle`, index.html) et sa seconde icône « i » sont parties : leur texte est ici.
     'construction-echelles': {
-        titre: "Configurer les échelles de performance",
+        titre: 'Les échelles de performance',
         sections: [
             {
                 type: 'texte',
-                contenu: "Les échelles définissent les niveaux de performance utilisés dans tes grilles. Elles permettent de traduire une appréciation qualitative en valeur numérique."
-            },
-            {
-                type: 'liste',
-                titre: "Échelles prédéfinies disponibles",
-                items: [
-                    "4 niveaux : Incomplet, Développement, Maîtrise, Étendu",
-                    "Pourcentage (5 niveaux) : 0-20\u00a0%, 20-40\u00a0%, 40-60\u00a0%, 60-80\u00a0%, 80-100\u00a0%",
-                    "Lettres (5 niveaux) : E, D, C, B, A",
-                    "Personnalisée : crée ta propre échelle"
-                ]
+                contenu: 'Une échelle de performance définit les niveaux que tu attribues quand tu évalues un critère. L\'application installe une échelle de départ, inspirée de la taxonomie SOLO\u00a0: Incomplet (moins de 60\u00a0%), Développement (de 60 à 74\u00a0%), Maîtrise (de 75 à 84\u00a0%) et Étendu (85\u00a0% et plus). Tu peux modifier cette échelle de départ ou créer tes propres échelles.'
             },
             {
                 type: 'alerte',
                 niveau: 'important',
-                contenu: "Modifier une échelle déjà utilisée dans des évaluations peut affecter les notes existantes. Crée plutôt une nouvelle échelle si nécessaire."
+                contenu: 'Modifier une échelle déjà utilisée dans des évaluations peut changer des notes déjà calculées. Pour essayer d\'autres niveaux, crée plutôt une nouvelle échelle.'
             },
             {
                 type: 'conseil',
-                contenu: "Une échelle à 4 niveaux (par exemple : insuffisant, en développement, maîtrisé, exemplaire) peut faciliter tes premières évaluations en te donnant des repères clairs sans trop de nuances difficiles à distinguer."
-            },
-            {
-                type: 'texte',
-                contenu: "Note optionnelle : Certains enseignants s'inspirent de cadres de recherche en sciences de l'éducation pour structurer leurs échelles de performance. La taxonomie SOLO (Structure of Observed Learning Outcomes), par exemple, décrit comment les étudiants progressent du simple au complexe dans leur apprentissage. Si ce genre d'approche théorique t'intéresse, tu peux l'explorer, mais ce n'est pas nécessaire pour utiliser l'application efficacement."
+                contenu: 'Une échelle à quatre niveaux peut faciliter tes premières évaluations\u00a0: elle donne des repères clairs, sans nuances difficiles à distinguer.'
             }
         ],
         voirAussi: ['construction-cartouches', 'construction-grilles', 'construction-pratiques']

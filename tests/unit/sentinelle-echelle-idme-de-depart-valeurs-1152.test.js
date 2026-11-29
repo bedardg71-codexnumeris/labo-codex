@@ -39,15 +39,16 @@ describe('Échelle de départ (IDME) · les valeurs ponctuelles de Grégoire, au
     // ↻ 22 nov. 2026 (décision de Grégoire, 12 h 27) : « 0 – Aucun » remplace « PS », bâti comme le « 0 » de « IDME et
     //   niv 0 » de la démo (0 à 0, valeur 0, ni description ni palier SOLO) ; « I » commence à 0 %. Ne changent pas : les
     //   noms des quatre autres niveaux, leurs autres bornes, leurs valeurs (40, 65, 75, 100), leurs couleurs.
-    it('un trimestre neuf reçoit « 0 » = 0, puis 40 / 65 / 75 / 100 ; codes, noms, paliers SOLO et couleurs', async () => {
+    // ↻ 29 nov. 2026 (décision de Grégoire, 9 h 34 à 9 h 39) : « I » de 0 à 59,99 %, « D » de 60 à 74,99 %, valeur 60.
+    it('un trimestre neuf reçoit « 0 » = 0, puis 40 / 60 / 75 / 100 ; codes, noms, paliers SOLO et couleurs', async () => {
         const store = {};
         await charger(store).assurerEchelleIdmeDeDepart();
         const niveaux = store[CLE][0].niveaux;
-        expect(niveaux.map((n) => [n.code, n.valeurCalcul])).toEqual([['0', 0], ['I', 40], ['D', 65], ['M', 75], ['E', 100]]);
+        expect(niveaux.map((n) => [n.code, n.valeurCalcul])).toEqual([['0', 0], ['I', 40], ['D', 60], ['M', 75], ['E', 100]]);
         expect(niveaux.map((n) => [n.code, n.nom, n.niveauSOLO, n.min, n.max, n.couleur])).toEqual([
             ['0', 'Aucun', undefined, 0, 0, 'var(--gris-moyen)'],
-            ['I', 'Incomplet', 'unistructurel', 0, 64.99, 'var(--niveau-attention-critique)'],
-            ['D', 'Développement', 'multistructurel', 65, 74.99, 'var(--niveau-attention-modere)'],
+            ['I', 'Incomplet', 'unistructurel', 0, 59.99, 'var(--niveau-attention-critique)'],
+            ['D', 'Développement', 'multistructurel', 60, 74.99, 'var(--niveau-attention-modere)'],
             ['M', 'Maîtrise', 'relationnel', 75, 84.99, 'var(--niveau-attention-minimal)'],
             ['E', 'Étendu', 'abstrait_etendu', 85, 100, 'var(--niveau-attention-nul)']
         ]);

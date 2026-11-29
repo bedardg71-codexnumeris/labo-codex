@@ -125,11 +125,12 @@ test.describe('niveau sans seuils — la vue étendue', () => {
             return [...lu.querySelectorAll('tbody tr')].map((tr) => [...tr.children].map((td) => td.textContent.replace(/\s+/g, ' ').trim()));   // l'espace insécable devant « % » ramenée à une espace
         }, echelle);
         // ↻ 22 nov. 2026 : « 0 – Aucun » en tête (0 à 0, sans palier SOLO : « — »), « I » dès 0 % (échelle de départ neuve).
+        // ↻ 29 nov. 2026 : « D » dès 60 % (échelle de départ neuve ; décision de Grégoire).
         expect(rangees.map((r) => r[0])).toEqual(['0', 'I', 'D', 'M', 'E', 'X']);
         expect(rangees[5]).toEqual(['X', 'Exemplaire', '—', '—']);
         expect(rangees[4][3]).toBe('85 % - 100 %');
         expect(rangees[0]).toEqual(['0', 'Aucun', '—', '0 % - 0 %']);
-        expect(rangees.map((r) => r[3])).toEqual(['0 % - 0 %', '0 % - 64,99 %', '65 % - 74,99 %', '75 % - 84,99 %', '85 % - 100 %', '—']);
+        expect(rangees.map((r) => r[3])).toEqual(['0 % - 0 %', '0 % - 59,99 %', '60 % - 74,99 %', '75 % - 84,99 %', '85 % - 100 %', '—']);
     });
 
     test('le partage ne refuse plus la valeur 110 du niveau ajouté', async ({ page }) => {
