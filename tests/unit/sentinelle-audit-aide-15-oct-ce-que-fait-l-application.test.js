@@ -424,9 +424,13 @@ describe('Une copie non recevable dans la note, famille par famille (décisions 
         expect(corps(ACTIONS, '_filtrerEvaluationsArtefactsValides')).toMatch(/if \(nonRecevable && !nonRecevable\.dansLePortfolio\) return false;/);
         expect(corps(ACTIONS, '_obtenirNoteTerminaleEtudiant')).not.toContain('statutIntegrite');
         expect(corps(ACTIONS, '_obtenirNoteTerminaleEtudiant')).toContain('window.noteRetenueParLeCalcul(evaluationTerminale)');
-        const hybride = corps(ACTIONS, '_selectionnerArtefactsHybride');
-        expect(hybride).toContain('const denominateurObl = estFinale ? nombreObligatoiresTotal : evalsObligatoires.length;');
-        expect(hybride).toMatch(/const nombreObligatoiresTotal = productionsNonPortfolio\s*\.filter\(p => p\.categorie === 'obligatoire' && p\.id !== terminalId\)\.length;/);
+        // ↻ 29 nov. 2026 (calcul hybride unique) : la règle a quitté `_selectionnerArtefactsHybride` (retirée) pour LE
+        // calcul à deux blocs du registre. Une obligatoire sans copie comptée vaut 0 en notes finales, sauf si la pratique
+        // ignore la non-remise (réglage `nonRemise`) ; la terminale ne compte pas parmi les obligatoires.
+        const deuxBlocs = corps(lire('js/pratiques/pratique-registre.js'), 'calculerNoteDeuxBlocs');
+        expect(deuxBlocs).toContain("const absentesComptees = !!(reglages && estFinale && reglages.nonRemise === 'zero');");
+        expect(deuxBlocs).toContain('denominateur = absentesComptees ? productionsObligatoires.length : copiesObligatoires.length;');
+        expect(deuxBlocs).toContain("productionsObligatoires = horsConteneur.filter(p => p.categorie === 'obligatoire' && p.id !== terminalId);");
         // ↻ 28 nov. 2026 (second lot du renommage) : « en standards » → « en hybride », « en mode hybride » → « à deux blocs ».
         expect(CARTE).toContain("<li>en hybride, elle sort du portfolio : la compétence n'est jugée qu'à la reprise. Exceptions : une terminale non recevable vaut 0, et, à deux blocs une fois les notes finales cochées, une obligatoire non recevable aussi, comme une obligatoire non remise ;</li>");
     });

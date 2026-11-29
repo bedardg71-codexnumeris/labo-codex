@@ -229,17 +229,15 @@ function _typeDeLaPratiquePourLaFamille(pratique) {
 }
 
 /**
- * Un bloc RETENU : la sélection ne garde pas tout. Seul le type `standards` sélectionne (`configuration.portfolio`, ou
- * `config.portfolio`). Lu comme le moteur le lit : sans méthode, « meilleurs » (`_lireConfiguration`,
- * pratique-pan-standards.js) ; `categories.actif` (les deux blocs : une Sélection retenue et des Obligatoires qui
- * comptent toutes) passe avant la méthode (`selectionnerArtefactsSelonModalite`, portfolio.js). Seul « tous » ne retient rien.
+ * Un bloc RETENU : la pratique a un bloc « Sélection », qui ne garde pas tout. Seul le type `standards` sélectionne
+ * (`configuration.portfolio`, ou `config.portfolio`). Lu dans LE modèle à deux blocs du calcul (`lireModeleDeuxBlocs`,
+ * 29 nov. 2026) : les deux blocs actifs, ou une règle de sélection seule, retiennent ; « tous », un bloc
+ * « Obligatoires » seul, ne retient rien.
  */
 function _pratiqueRetientDesProductions(pratique, type) {
     if (type !== 'standards') return false;
     const config = (pratique && (pratique.configuration || pratique.config)) || {};
-    if (config.categories && config.categories.actif) return true;
-    const methode = (config.portfolio && config.portfolio.methodeSelection) || 'meilleurs';
-    return methode !== 'tous';
+    return lireModeleDeuxBlocs(config).selection !== null;
 }
 
 /**
@@ -1075,7 +1073,7 @@ function motsPoolStd(avecArtefacts = coursActifFaitDArtefacts()) {
  * Sans aucun « Artefact » (lot 1 des standards sans portfolio, 28 oct. 2026) : toutes les productions hors conteneur
  * et terminale, QUELLE QUE SOIT LEUR PONDÉRATION. Avant : les seules productions non pondérées, alors que le formulaire
  * Productions exige une pondération hors « Artefact » — une pratique de laboratoires et d'examens n'avait aucune note.
- * Une catégorie (« sélection », « obligatoire ») ne compte qu'en hybride, où `_selectionnerArtefactsHybride` la lit ;
+ * Une catégorie (« sélection », « obligatoire ») ne compte qu'en hybride, où `calculerNoteDeuxBlocs` la lit ;
  * ailleurs, c'est un reste (l'hybride retiré) et elle ne restreint rien (retouche R1, 28 oct. 2026).
  * Sans « Artefact » et hors hybride, la pratique en retire ses productions exclues (lot 4, `productionsExcluesDuPoolStd`).
  * Les diagnostiques sont retirées en amont, par les appelants (#883).
@@ -1151,6 +1149,218 @@ function creerComparateurRecenceStd(productions) {
         return prod?.numero || parseInt(String(ev.productionId).match(/(\d+)$/)?.[1]) || 0;
     };
     return (a, b) => numero(b) - numero(a);
+}
+
+/* ===============================
+   LE CALCUL UNIQUE À DEUX BLOCS (29 nov. 2026) — décisions de Grégoire des 27, 28 et 29 nov.
+   Une pratique qui cumule par sélection se LIT comme deux blocs, « Sélection » et « Obligatoires », et UN calcul en
+   tire la moyenne du pool. Les modes d'avant en sont des cas, lus sans rien écrire :
+     - « N meilleures », « N plus récentes », « récentes parmi les meilleures » : un bloc Sélection seul ;
+     - « Toutes » : un bloc Obligatoires seul dont la non-remise est IGNORÉE (décision 1 du 29 nov.) ;
+     - `categories.actif` : les deux blocs, rangés par la catégorie de chaque production.
+   Trois réglages neufs, écrits au seul geste de l'enseignant·e dans la fiche : `categories.selection.regle` (la règle
+   du bloc Sélection quand les deux blocs sont actifs), `categories.obligatoires.repartition` (« egales » ou
+   « ponderation ») et `categories.obligatoires.nonRemise` (« zero » ou « ignoree »).
+   Le banc `banc-equivalence-calcul-hybride-2026-11-28` fige la note et les retenues de chaque mode d'avant, au dernier
+   bit : l'ORDRE DES OPÉRATIONS de ce calcul ne se réécrit pas sous une forme algébriquement égale.
+   =============================== */
+
+/** Le nombre à retenir d'un bloc Sélection quand la pratique n'en porte pas (la valeur d'avant le lot, recopiée en quatre lieux). */
+const NOMBRE_A_RETENIR_PAR_DEFAUT = 4;
+const REPARTITIONS_BLOC_OBLIGATOIRES = Object.freeze(['egales', 'ponderation']);
+const NON_REMISES_BLOC_OBLIGATOIRES = Object.freeze(['zero', 'ignoree']);
+
+/**
+ * LE MODÈLE À DEUX BLOCS d'une pratique, lu de sa configuration. Pur : rien n'est lu en base, rien n'est écrit.
+ * @param {Object} configPratique - `{ portfolio, categories }` (la `configuration` de la pratique)
+ * @returns {{rangement: ('categorie'|'pool'), cle: string,
+ *            selection: ?{regle: string, nombreARetenir: number, poids: number},
+ *            obligatoires: ?{repartition: string, nonRemise: string, poids: number}}}
+ *   - `rangement` : où se lit le bloc de chaque production. « categorie » : la catégorie de la PRODUCTION (les deux
+ *     blocs). « pool » : toutes les productions du pool de la pratique vont dans son seul bloc.
+ *   - `cle` : la clé de méthode d'avant le lot (« hybride », « meilleurs », « recents », « recents-meilleurs »,
+ *     « tous », ou la valeur inconnue telle quelle), que le récit, le PDF et les phrases de règle lisent encore.
+ *   - un bloc absent vaut null.
+ */
+function lireModeleDeuxBlocs(configPratique) {
+    const config = configPratique || {};
+    const portfolio = config.portfolio || {};
+    const categories = config.categories || null;
+    const reglagesObligatoires = (categories && categories.obligatoires) || {};
+    const repartition = REPARTITIONS_BLOC_OBLIGATOIRES.indexOf(reglagesObligatoires.repartition) >= 0
+        ? reglagesObligatoires.repartition : 'egales';
+    const nonRemise = (parDefaut) => (NON_REMISES_BLOC_OBLIGATOIRES.indexOf(reglagesObligatoires.nonRemise) >= 0
+        ? reglagesObligatoires.nonRemise : parDefaut);
+
+    if (categories && categories.actif) {
+        // Les défauts d'avant le lot, tels quels (le banc fige `{ actif: true }` seul : 4 retenues, 65 et 35).
+        const { nombreARetenir, ponderation: poidsSelection } = categories.selection
+            || { nombreARetenir: NOMBRE_A_RETENIR_PAR_DEFAUT, ponderation: 65 };
+        const { ponderation: poidsObligatoires } = categories.obligatoires || { ponderation: 35 };
+        return {
+            rangement: 'categorie',
+            cle: 'hybride',
+            selection: { regle: (categories.selection && categories.selection.regle) || 'meilleurs', nombreARetenir, poids: poidsSelection },
+            // Avant le lot, une obligatoire non remise valait toujours 0 en notes finales : c'est la lecture sans réglage.
+            obligatoires: { repartition, nonRemise: nonRemise('zero'), poids: poidsObligatoires }
+        };
+    }
+
+    let methode = portfolio.methodeSelection || 'meilleurs';
+    if (methode === 'derniers') methode = 'recents';
+    if (methode === 'tous') {
+        // Décision 1 du 29 nov. 2026 : une pratique « Toutes » déjà créée ne porte pas le réglage, et sa non-remise
+        // reste IGNORÉE (sa note d'avant). Une pratique neuve où tout compte écrit « zero ».
+        return { rangement: 'pool', cle: 'tous', selection: null, obligatoires: { repartition, nonRemise: nonRemise('ignoree'), poids: 100 } };
+    }
+    return {
+        rangement: 'pool',
+        cle: methode,
+        selection: { regle: methode, nombreARetenir: portfolio.nombreARetenir || NOMBRE_A_RETENIR_PAR_DEFAUT, poids: 100 },
+        obligatoires: null
+    };
+}
+
+/**
+ * Les copies qu'un bloc Sélection RETIENT, selon sa règle. Les tris sont stables : l'ordre de stockage départage deux
+ * notes égales à la coupure (audit du 5 sept. 2026, D-2b). Une règle inconnue coupe à N dans l'ordre de stockage : le
+ * comportement d'avant le lot, figé par le banc ; aucune pratique écrite par l'application n'en porte.
+ */
+function _retenirSelonLaRegle(copies, regle, nombreARetenir, parRecence) {
+    const parNote = (a, b) => noteRetenueParLeCalcul(b) - noteRetenueParLeCalcul(a);
+    let retenues = [...copies];
+    if (regle === 'meilleurs' || regle === 'hybride') {
+        retenues.sort(parNote);
+    } else if (regle === 'recents') {
+        retenues.sort(parRecence);
+    } else if (regle === 'recents-meilleurs') {
+        // La meilleure moitié (fixe à 50 %, décision du 28 nov. 2026, 8 h 30), puis les plus récentes de cette moitié.
+        const nombreMeilleurs = Math.max(1, Math.ceil(retenues.length * 0.5));
+        retenues.sort(parNote);
+        retenues = retenues.slice(0, nombreMeilleurs);
+        retenues.sort(parRecence);
+    }
+    return retenues.slice(0, nombreARetenir);
+}
+
+/**
+ * « Selon la pondération de chaque production » n'est offert, et n'est appliqué, que si CHAQUE production du bloc
+ * Obligatoires porte une pondération non nulle, et jamais avec des artefacts, qui n'ont pas de pondération propre
+ * (décision 2 du 29 nov. 2026). Sinon le bloc compte à parts égales.
+ * @param {Array} productionsDuBloc
+ * @returns {boolean}
+ */
+function repartitionSelonPonderationPossible(productionsDuBloc) {
+    return Array.isArray(productionsDuBloc) && productionsDuBloc.length > 0
+        && productionsDuBloc.every(p => p && p.type !== 'artefact-portfolio' && Number(p.ponderation) > 0);
+}
+
+/**
+ * LE CALCUL UNIQUE : la moyenne du pool d'un·e élève et les copies retenues, pour un modèle à deux blocs.
+ * Pur : ne lit que ses arguments. La terminale, la conformité et l'agrégation finale restent à l'appelant.
+ * @param {Object} modele - `lireModeleDeuxBlocs`
+ * @param {Object} entrees
+ * @param {Array} entrees.copies - les copies de l'élève qui entrent dans la note, au pool, dans l'ordre de stockage
+ * @param {Array} entrees.productions - les productions du cours (diagnostiques déjà retirées)
+ * @param {Array} entrees.idsPool - `obtenirArtefactsIdsPoolStd` pour cette pratique
+ * @param {?string} entrees.terminalId
+ * @param {boolean} entrees.estFinale - les notes finales sont cochées
+ * @returns {{artefactsRetenus: Array, moyennePortfolio: ?number,
+ *            blocs: {selection: ?Object, obligatoires: ?Object}}}
+ *   `blocs.selection` : `{ copies, retenues, moyenne, poids }` ; `blocs.obligatoires` : `{ copies, productions,
+ *   repartition (celle qui a servi), nonRemise, absentesComptees, numerateur, denominateur, moyenne, poids }`.
+ *   Les objets de `artefactsRetenus` sont ceux de `copies` (le récit compare par identité).
+ */
+function calculerNoteDeuxBlocs(modele, entrees) {
+    const { copies, productions, idsPool, terminalId, estFinale } = entrees;
+    const note = noteRetenueParLeCalcul;
+
+    // 1. Le rangement : quelles copies, et quelles productions, vont dans chaque bloc.
+    let copiesSelection = [];
+    let copiesObligatoires = [];
+    let productionsObligatoires = [];
+    if (modele.rangement === 'categorie') {
+        const horsConteneur = productions.filter(p => p.type !== 'portfolio');
+        const categorieDe = (copie) => {
+            const production = horsConteneur.find(p => p.id === copie.productionId);
+            return production ? production.categorie : undefined;
+        };
+        copiesSelection = copies.filter(copie => categorieDe(copie) === 'selection');
+        copiesObligatoires = copies.filter(copie => categorieDe(copie) === 'obligatoire');
+        // #339 (15 oct. 2026) : la terminale marquée « obligatoire » garde sa pondération à part, elle ne compte pas
+        // ici. Une production marquée « obligatoire » HORS du pool, elle, compte (cas `ART_OBL_HORS` du banc, figé).
+        productionsObligatoires = horsConteneur.filter(p => p.categorie === 'obligatoire' && p.id !== terminalId);
+    } else if (modele.selection) {
+        copiesSelection = copies;
+    } else {
+        copiesObligatoires = copies;
+        productionsObligatoires = productions.filter(p => idsPool.includes(p.id));
+    }
+
+    // 2. Le bloc Sélection : une partie de ses copies est retenue, moyenne simple.
+    const retenues = modele.selection
+        ? _retenirSelonLaRegle(copiesSelection, modele.selection.regle, modele.selection.nombreARetenir,
+            creerComparateurRecenceStd(productions))
+        : [];
+
+    // 3. Le bloc Obligatoires : toutes ses copies comptent. Une production non remise vaut 0 une fois les notes
+    //    finales cochées, sauf si la pratique l'ignore ; en notes provisoires, elle est toujours ignorée.
+    const reglages = modele.obligatoires;
+    const absentesComptees = !!(reglages && estFinale && reglages.nonRemise === 'zero');
+    const selonPonderation = !!(reglages && reglages.repartition === 'ponderation'
+        && repartitionSelonPonderationPossible(productionsObligatoires));
+    let numerateur = 0;
+    let denominateur = 0;
+    if (reglages && selonPonderation) {
+        const poidsDe = (productionId) => {
+            const production = productionsObligatoires.find(p => p.id === productionId);
+            return production ? Number(production.ponderation) : 0;
+        };
+        numerateur = copiesObligatoires.reduce((s, e) => s + note(e) * poidsDe(e.productionId), 0);
+        denominateur = absentesComptees
+            ? productionsObligatoires.reduce((s, p) => s + Number(p.ponderation), 0)
+            : copiesObligatoires.reduce((s, e) => s + poidsDe(e.productionId), 0);
+    } else if (reglages) {
+        numerateur = copiesObligatoires.reduce((s, e) => s + note(e), 0);
+        denominateur = absentesComptees ? productionsObligatoires.length : copiesObligatoires.length;
+    }
+
+    // 4. La moyenne du pool. ⚠ Ordre des opérations figé par le banc (41 cas rougissent sous une forme égale).
+    let moyennePortfolio = null;
+    let moyenneSelection = null;
+    let moyenneObligatoires = null;
+    if (retenues.length > 0 || denominateur > 0) {
+        const moySel = retenues.length > 0
+            ? retenues.reduce((s, e) => s + note(e), 0) / retenues.length : 0;
+        const moyObl = denominateur > 0 ? numerateur / denominateur : 0;
+        if (retenues.length > 0) moyenneSelection = moySel;
+        if (denominateur > 0) moyenneObligatoires = moyObl;
+        if (retenues.length > 0 && denominateur > 0) {
+            moyennePortfolio = (moySel * modele.selection.poids + moyObl * reglages.poids)
+                / (modele.selection.poids + reglages.poids);
+        } else if (retenues.length > 0) {
+            moyennePortfolio = moySel;
+        } else {
+            moyennePortfolio = moyObl;
+        }
+    }
+
+    return {
+        artefactsRetenus: [...retenues, ...copiesObligatoires],
+        moyennePortfolio,
+        blocs: {
+            selection: modele.selection
+                ? { copies: copiesSelection, retenues, moyenne: moyenneSelection, poids: modele.selection.poids }
+                : null,
+            obligatoires: reglages
+                ? {
+                    copies: copiesObligatoires, productions: productionsObligatoires,
+                    repartition: selonPonderation ? 'ponderation' : 'egales', nonRemise: reglages.nonRemise,
+                    absentesComptees, numerateur, denominateur, moyenne: moyenneObligatoires, poids: reglages.poids
+                }
+                : null
+        }
+    };
 }
 
 /* ===============================
@@ -1620,6 +1830,11 @@ window.coursActifFaitDArtefacts = coursActifFaitDArtefacts;
 window.motsPoolStd = motsPoolStd;
 window.causeNoteStdSansProductionNotee = causeNoteStdSansProductionNotee;
 window.creerComparateurRecenceStd = creerComparateurRecenceStd;
+// Le calcul unique à deux blocs (29 nov. 2026) : le modèle lu d'une pratique, et la moyenne du pool qu'il donne.
+window.lireModeleDeuxBlocs = lireModeleDeuxBlocs;
+window.calculerNoteDeuxBlocs = calculerNoteDeuxBlocs;
+window.repartitionSelonPonderationPossible = repartitionSelonPonderationPossible;
+window.NOMBRE_A_RETENIR_PAR_DEFAUT = NOMBRE_A_RETENIR_PAR_DEFAUT;
 window.obtenirPratiqueActive = obtenirPratiqueActive;
 window.obtenirIdPratiqueActive = obtenirIdPratiqueActive;
 window.resoudrePratiqueActive = resoudrePratiqueActive;

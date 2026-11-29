@@ -155,16 +155,17 @@ function _construireListeArtefactsMobilisation(da, productions, evaluations) {
  * récents » triés par DATE quand la note trie par numéro (L9), hybride recopié), sur les seuls « Artefact ». Les mots
  * (méthode, N) restent ceux de la configuration ; « Productions indépendantes » ne retient rien, comme avant.
  */
-function _selectionnerArtefactsMobilisation(da, configCategories, methodeSelection, nombreARetenir, modeHybride, portfolioActif) {
+function _selectionnerArtefactsMobilisation(da, modele, portfolioActif) {
+    // 29 nov. 2026 : la méthode et le nombre à retenir sont ceux du modèle à deux blocs que le calcul lit
+    // (`lireModeleDeuxBlocs`, pratique-registre.js) ; ce panneau ne recopie plus leurs défauts.
+    const deuxBlocs = modele.rangement === 'categorie';
+    const methodeSelection = deuxBlocs ? 'hybride-categories' : modele.cle;
+    const nombreARetenir = modele.selection ? modele.selection.nombreARetenir : window.NOMBRE_A_RETENIR_PAR_DEFAUT;
     if (!portfolioActif) {
-        return { idsRetenus: new Set(), nombreARetenir, methodeSelection };
+        return { idsRetenus: new Set(), nombreARetenir, methodeSelection: modele.cle };
     }
     const details = (typeof calculerDetailsNoteFinale === 'function') ? calculerDetailsNoteFinale(da) : null;
     const idsRetenus = new Set(((details && details.portfolio && details.portfolio.artefactsRetenus) || []).map(a => a.productionId));
-    if (modeHybride) {
-        const { nombreARetenir: nSelection } = configCategories.selection || { nombreARetenir: 4 };
-        return { idsRetenus, nombreARetenir: nSelection, methodeSelection: 'hybride-categories' };
-    }
     return { idsRetenus, nombreARetenir, methodeSelection };
 }
 
@@ -378,23 +379,18 @@ function genererSectionMobilisationEngagement(da) {
     const configPratiqueActive = typeof obtenirConfigPratiqueActive === 'function' ? obtenirConfigPratiqueActive() : null;
     const configPortfolio = configPratiqueActive?.portfolio || {};
     const portfolioActif = configPortfolio.actif !== false;
-    let nombreARetenir = configPortfolio.nombreARetenir || portfolio?.regles?.nombreARetenir || 3;
     const minimumCompletion = configPortfolio.minimumCompletion || 3;
-    let methodeSelection = configPortfolio.methodeSelection || 'meilleurs';
-    // Mapper les noms Material Settings → legacy : 'derniers' → 'recents'
-    if (methodeSelection === 'derniers') methodeSelection = 'recents';
 
-    // Détecter le mode Hybride (catégories Sélection/Obligatoires)
-    const configCategories = configPratiqueActive?.categories
-        || (typeof obtenirConfigCategories === 'function' ? obtenirConfigCategories() : null);
-    const modeHybride = !!(configCategories && configCategories.actif);
+    // Le modèle à deux blocs que le calcul lit (29 nov. 2026) : sa méthode, son nombre à retenir, ses deux blocs.
+    const modele = window.lireModeleDeuxBlocs(configPratiqueActive || {});
+    const configCategories = configPratiqueActive?.categories || null;   // les poids des deux blocs, pour les mots
 
     // Les retenues de la note (lot 2 des standards sans portfolio) ; les mots, de la configuration
     const artefactsRemis = artefacts.filter(a => a.remis);
-    const resultatSelection = _selectionnerArtefactsMobilisation(da, configCategories, methodeSelection, nombreARetenir, modeHybride, portfolioActif);
+    const resultatSelection = _selectionnerArtefactsMobilisation(da, modele, portfolioActif);
     const idsRetenus = resultatSelection.idsRetenus;
-    nombreARetenir = resultatSelection.nombreARetenir;
-    methodeSelection = resultatSelection.methodeSelection;
+    const nombreARetenir = resultatSelection.nombreARetenir;
+    const methodeSelection = resultatSelection.methodeSelection;
 
     // Marquer les artefacts retenus par la note
     artefacts.forEach(art => {
@@ -3024,30 +3020,16 @@ function genererSectionProductions(da) {
                 : `Sélection (${selection.length} meilleures)`) + badgePondSel;
             const titreObligatoires = `Obligatoires (${obligatoiresTous.length} production${obligatoiresTous.length > 1 ? 's' : ''})` + badgePondObl;
 
-            // Calcul de la moyenne de chaque catégorie + contribution pondérée.
-            // Pour les obligatoires, les non-remises comptent comme 0 (règle UI
-            // explicite : « Note = 0 si production non remise »), cohérent avec
-            // _selectionnerArtefactsHybride. Pour la sélection, les non évalués
-            // sont simplement ignorés (seules les meilleures comptent).
-            // La contribution = moyenne × pondération / 100, exprimée en « points ».
-            const calculCategorie = (items, ponderation, comptenonRemisCommeZero = false) => {
-                const notes = items.map(i => {
-                    if (typeof i.note === 'number') return i.note;
-                    return comptenonRemisCommeZero ? 0 : null;
-                }).filter(n => n !== null);
-                if (notes.length === 0 || ponderation == null) return null;
-                const somme = notes.reduce((s, n) => s + n, 0);
-                const moyenne = somme / notes.length;
-                return { notes, somme, moyenne, contribution: moyenne * ponderation / 100 };
-            };
+            // La ligne de chaque bloc montre ce que LE calcul unique a additionné (`portfolio.blocs`, 29 nov. 2026) : ses
+            // termes, son diviseur, sa moyenne. Avant, la carte refaisait la moyenne à partir des lignes affichées.
+            // La contribution = moyenne × poids du bloc ÷ 100, exprimée en « points ».
             const formaterCalcul = (calc, ponderation) => {
-                if (!calc) return '';
-                const addition = calc.notes.map(n => formaterNotePourcentage(n)).join(' + ');
-                return `(${addition}) ÷ ${calc.notes.length} = <strong>${formaterNotePourcentage(calc.moyenne)}</strong>`
+                const addition = calc.termes.map(t => formaterNotePourcentage(t.note)
+                    + (calc.repartition === 'ponderation' ? ` × ${t.poids}` : '')).join(' + ');
+                return `(${addition}) ÷ ${calc.diviseur} = <strong>${formaterNotePourcentage(calc.moyenne)}</strong>`
                      + ` × ${formaterPourcentage(ponderation)} = <strong>${formaterPoints(calc.contribution, 1)}</strong>`;
             };
-            const calcSel = calculCategorie(selection, pondSel, false);
-            const calcObl = calculCategorie(obligatoiresTous, pondObl, detailsNoteFinale.estFinale === true);
+            const { selection: calcSel, obligatoires: calcObl } = _blocsCalculesDeLaCarte(portfolio);
             const calculSelHtml = calcSel ? formaterCalcul(calcSel, pondSel) : `<span class="note-finale-ponderation">× ${pondSel != null ? formaterPourcentage(pondSel) : '—'}</span>`;
             const calculOblHtml = calcObl ? formaterCalcul(calcObl, pondObl) : `<span class="note-finale-ponderation">× ${pondObl != null ? formaterPourcentage(pondObl) : '—'}</span>`;
 
@@ -3613,6 +3595,13 @@ function _genererGraphiqueCriteresHTML(da) {
     `;
 }
 
+/** Les deux blocs dont la carte de la note écrit la ligne : ceux que le calcul unique a additionnés (`portfolio.blocs`). */
+function _blocsCalculesDeLaCarte(portfolio) {
+    const blocs = portfolio.blocs || {};
+    const bloc = (b) => (b && b.contribution !== null ? b : null);
+    return { selection: bloc(blocs.selection), obligatoires: bloc(blocs.obligatoires) };
+}
+
 function _genererTexteRegleSelectionPortfolio(methodeSelectionRapport, nombreARetenirConfig, configCategoriesRapport) {
     if (methodeSelectionRapport === 'hybride-categories') {
         const pondSel = configCategoriesRapport?.selection?.ponderation || 65;
@@ -3808,9 +3797,10 @@ function _lireNotePourPanneauHabiletes(da, productions) {
     const portfolio = details.portfolio;
     const hybride = portfolio.methodeSelectionCle === 'hybride';
     const cats = (hybride && typeof obtenirConfigCategories === 'function') ? obtenirConfigCategories() : null;
-    const nombreARetenir = hybride
-        ? ((cats && cats.selection && cats.selection.nombreARetenir) || 4)   // le défaut de _selectionnerArtefactsHybride
-        : portfolio.nombreARetenir;
+    // Le nombre à retenir du bloc Sélection, tel que le calcul l'a lu (`portfolio.blocs`, 29 nov. 2026).
+    const blocSelection = portfolio.blocs && portfolio.blocs.selection;
+    const nombreARetenir = (blocSelection && blocSelection.nombreARetenir != null)
+        ? blocSelection.nombreARetenir : portfolio.nombreARetenir;
 
     const parId = {};
     (productions || []).forEach(p => { parId[p.id] = p; });

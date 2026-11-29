@@ -45,7 +45,13 @@ function charger(pratique) {
                 artefactsRetenus: [
                     { productionId: 'A1', niveau: 'D', note: 68.5 },
                     { productionId: 'A9', niveau: 'M', note: 81.25 }
-                ]
+                ],
+                // 29 nov. 2026 (décision 3) : la ligne de calcul vient des deux blocs du calcul unique, plus des lignes
+                // affichées. Les nombres sont ceux que ce faux résultat portait déjà (68,5 × 65 % et 81,25 × 35 %).
+                blocs: {
+                    selection: { poids: 65, moyenne: 68.5, repartition: 'egales', termes: [{ note: 68.5, poids: 1 }], diviseur: 1, contribution: 68.5 * 65 / 100, nombreARetenir: undefined },
+                    obligatoires: { poids: 35, moyenne: 81.25, repartition: 'egales', termes: [{ note: 81.25, poids: 1 }], diviseur: 1, contribution: 81.25 * 35 / 100 }
+                }
             }
         })
     });

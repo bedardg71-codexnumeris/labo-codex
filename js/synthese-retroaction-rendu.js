@@ -807,6 +807,19 @@
     /** La ligne de calcul reprend le mot du titre (décision de Grégoire, 31 oct. 2026). Avant : « Note finale = … » même pendant le trimestre. */
     const motDeLaLigneDeCalcul = (note) => (note.estFinale === true ? 'Note finale' : motsDuBlocNote(note).ligneDeCalcul);
 
+    /**
+     * Les deux blocs dont la ligne de calcul s'écrit : ceux que le calcul unique a additionnés (`note.calcul`), quand la
+     * pratique a deux blocs et déclare le poids du bloc. Sinon null : aucune ligne, comme avant.
+     */
+    function blocsCalcules(note, estHybride) {
+        const calcul = (estHybride && note.calcul) || {};
+        const bloc = (b, ponderation) => (b && b.contribution != null && ponderation != null ? b : null);
+        return {
+            selection: bloc(calcul.selection, note.ponderationSelection),
+            obligatoires: bloc(calcul.obligatoires, note.ponderationObligatoires)
+        };
+    }
+
     function renderRangeeNote(note) {
         if (!note || !Array.isArray(note.selection) || !note.selection.length) return null;
 
@@ -826,29 +839,20 @@
             return '';
         };
 
-        // Calcul détaillé par catégorie : (75% + 75% + 75% + 73%) ÷ 4 = 74.5% × 65% = 48.4 pts
-        // Pour les obligatoires, les non-remises comptent comme 0 (règle UI
-        // explicite : « Note = 0 si production non remise »), cohérent avec
-        // _selectionnerArtefactsHybride. Pour la sélection, les non évalués
-        // sont ignorés.
-        const calculerCategorie = (items, ponderation, comptenonRemisCommeZero) => {
-            const notes = items.map(i => {
-                if (typeof i.note === 'number') return i.note;
-                return comptenonRemisCommeZero ? 0 : null;
-            }).filter(n => n !== null);
-            if (notes.length === 0 || ponderation == null) return null;
-            const somme = notes.reduce((s, n) => s + n, 0);
-            const moyenne = somme / notes.length;
-            return { notes, somme, moyenne, contribution: moyenne * ponderation / 100 };
-        };
+        // Calcul détaillé par bloc : (75 % + 75 % + 75 % + 73 %) ÷ 4 = 74,5 % × 65 % = 48,4 pts.
+        // Décision 3 du 29 nov. 2026 : la ligne montre ce que LE calcul unique a additionné (`note.calcul`, les deux
+        // blocs de `calculerDetailsNoteFinale`) : ses termes, son diviseur, sa moyenne. Avant, ce rendu refaisait la
+        // moyenne à partir des lignes affichées, et la ligne ne s'additionnait pas toujours (brouillon, reprise en
+        // brouillon, travail en cours, obligatoire hors du pool).
+        // ⚠ La forme « selon la pondération » (« a × 10 + b × 20 ») n'est pas arrêtée : ses mots reviennent à Grégoire.
         const formaterCalcul = (calc, ponderation) => {
             if (!calc) return '';
-            const addition = calc.notes.map(n => formaterNotePourcentage(n)).join(' + ');
-            return `(${addition}) &divide; ${calc.notes.length} = <b>${formaterNotePourcentage(calc.moyenne)}</b>`
+            const addition = calc.termes.map(t => formaterNotePourcentage(t.note)
+                + (calc.repartition === 'ponderation' ? ` &times; ${esc(t.poids)}` : '')).join(' + ');
+            return `(${addition}) &divide; ${esc(calc.diviseur)} = <b>${formaterNotePourcentage(calc.moyenne)}</b>`
                  + ` &times; ${formaterPourcentage(ponderation)} = <b>${formaterPoints(calc.contribution)}</b>`;
         };
-        const calcSel = estHybride ? calculerCategorie(note.selection, note.ponderationSelection, false) : null;
-        const calcObl = estHybride ? calculerCategorie(note.obligatoires || [], note.ponderationObligatoires, estFinale) : null;
+        const { selection: calcSel, obligatoires: calcObl } = blocsCalcules(note, estHybride);
 
         // ----- Colonne gauche : sélection (les N meilleures) + calcul -----
         const badgePondSel = (estHybride && note.ponderationSelection != null) ? ` (${esc(formaterPourcentage(note.ponderationSelection))})` : '';

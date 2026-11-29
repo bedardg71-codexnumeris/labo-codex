@@ -159,7 +159,12 @@ describe('#1207 — en sommative, « Note actuelle du cours » ; en pratique alt
             obtenirIdPratiqueActive: () => 'P1',
             obtenirConfigPratiqueActive: () => (sommative ? { notesFinales } : { configuration: { notesFinales, categories } }),
             jetonsDeclares: () => (jetons ? { actif: true } : null),
-            calculerDetailsNoteFinale: () => (sommative ? null : { portfolio: { methodeSelection: hybride ? 'hybride' : 'meilleurs', moyenne: 74, nombreEvalues: copies.length, artefactsRetenus: retenus } }),
+            // 29 nov. 2026 (décision 3) : la ligne de calcul du PDF vient des deux blocs du calcul unique (`portfolio.blocs`).
+            calculerDetailsNoteFinale: () => (sommative ? null : { portfolio: { methodeSelection: hybride ? 'hybride' : 'meilleurs', moyenne: 74, nombreEvalues: copies.length, artefactsRetenus: retenus,
+                blocs: hybride ? {
+                    selection: { poids: 65, moyenne: 74, repartition: 'egales', termes: [{ note: 74, poids: 1 }], diviseur: 1, contribution: 74 * 65 / 100 },
+                    obligatoires: { poids: 35, moyenne: 74, repartition: 'egales', termes: [{ note: 74, poids: 1 }], diviseur: 1, contribution: 74 * 35 / 100 }
+                } : { selection: null, obligatoires: null } } }),
             simulerIndices: () => (sommative ? { recit: { famille: 'SOM', synthese: { noteFinale: 74 }, resultats: [{ sort: 'compte', label: 'Artefact 1', note: 74 }] } } : { recit: null })
         });
         const rendu = chargerScript('js/synthese-retroaction-rendu.js', {

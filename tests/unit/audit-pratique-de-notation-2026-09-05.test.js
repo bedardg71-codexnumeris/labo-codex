@@ -424,10 +424,12 @@ describe('A · quelle pratique calcule pour cet élève', () => {
         expect(details.erreur).toMatch(/[Aa]ucune pratique de notation n'est assignée/);   // avant #762 : « introuvable dans la bibliothèque »
     });
 
-    it('A2 · identifiant legacy « pan-standards » dans le groupe-cours — le registre calcule avec ses défauts (3 / meilleurs), le profil dit « non calculable »', () => {
-        // À la main : la configurable std-banc (N = 4) n'est PAS lue (l'id pointé ne la désigne pas) ;
-        // l'instance registre applique 3 / meilleurs : (85 + 78 + 78) / 3 = 80,333 → 80,333 × 0,6 + 82 × 0,4 = 81,0.
-        // Avec N = 4 (la vraie config) : (85 + 78 + 78 + 70) / 4 = 77,75 → 46,65 + 32,8 = 79,45.
+    it('A2 · identifiant legacy « pan-standards » dans le groupe-cours — le registre calcule avec les défauts du calcul unique (4 / meilleurs), le profil dit « non calculable »', () => {
+        // À la main : la configurable std-banc (N = 4) n'est PAS lue (l'id pointé ne la désigne pas).
+        // ↻ 29 nov. 2026 (calcul hybride unique) : l'instance du registre ne refait plus sa sélection avec un défaut à elle
+        // (3 / meilleurs, écart E12 du 28 oct.) ; elle lit LE modèle du calcul, dont le défaut est 4 / meilleurs :
+        // (85 + 78 + 78 + 70) / 4 = 77,75 → 46,65 + 32,8 = 79,45. Avant : (85 + 78 + 78) / 3 = 80,333 → 81,0.
+        // Ce nombre ne s'affiche nulle part : le profil dit « non calculable » et l'indice P n'est pas constructible.
         const b = monter(jeuSTD(), { pratiqueId: 'pan-standards' });
         const inst = b.win.obtenirPratiqueParId('pan-standards');
         const details = b.win.calculerDetailsNoteFinale(DA.STD);
@@ -435,7 +437,7 @@ describe('A · quelle pratique calcule pour cet élève', () => {
         const simule = b.win.simulerIndices(DA.STD, 'pan-standards');
         noter('A2', { instance: inst && inst.obtenirId(), registreP: r2(inst.calculerPerformance(DA.STD)), erreurProfil: details.erreur, indicesP: p.P, noteConstructible: p.noteConstructible, simule: simule && { P: simule.P, noteConstructible: simule.noteConstructible } });
         expect(inst.obtenirId()).toBe('standards');
-        expect(r2(inst.calculerPerformance(DA.STD))).toBe(0.81);
+        expect(r2(inst.calculerPerformance(DA.STD))).toBe(0.79);
         expect(details.erreur).toMatch(/introuvable/);
         expect(p.noteConstructible).toBe(false);
         expect(p.P).toBe(0);

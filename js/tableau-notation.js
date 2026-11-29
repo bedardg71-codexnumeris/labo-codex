@@ -455,13 +455,15 @@
 
     /** La règle des standards, dite avec les libellés du calcul (mots validés par Grégoire, 9 nov. 2026). */
     function phraseRegleStd(config, avecTerminale) {
-        const pf = (config && config.portfolio) || {};
-        const n = Number(pf.nombreARetenir) || 0;
-        const methode = (config && config.categories && config.categories.actif) ? 'hybride' : (pf.methodeSelection || 'meilleurs');
+        // 29 nov. 2026 : la méthode et le nombre à retenir sont ceux du modèle à deux blocs que le calcul lit.
+        const modele = window.lireModeleDeuxBlocs(config || {});
+        const n = modele.selection ? Number(modele.selection.nombreARetenir) || 0 : 0;
+        const methode = modele.cle;
+        // Une méthode inconnue coupe à N dans l'ordre de stockage et se dit ici « les N meilleures » : aucune pratique
+        // écrite par l'application n'en porte (trouvaille 6 du rapport du 28 nov. 2026, sans conséquence observable).
         const phrases = {
             meilleurs: `les ${n} meilleures productions`,
             recents: `les ${n} productions les plus récentes`,
-            derniers: `les ${n} productions les plus récentes`,
             'recents-meilleurs': `${n} productions, récentes parmi les meilleures`,
             tous: 'toutes les productions évaluées',
             hybride: 'les catégories de ta pratique'

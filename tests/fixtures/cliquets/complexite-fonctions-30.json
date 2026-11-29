@@ -83,10 +83,10 @@
   "construireConfigComplete": 49
  },
  "js/profil-etudiant-actions.js": {
-  "calculerDetailsNoteFinale": 49
+  "calculerDetailsNoteFinale": 47
  },
  "js/profil-etudiant-sections-affichage.js": {
-  "genererSectionMobilisationEngagement": 64,
+  "genererSectionMobilisationEngagement": 59,
   "genererSectionProductions": 64
  },
  "js/rencontres.js": {
@@ -115,7 +115,7 @@
   "construireNoteProvisoire": 37
  },
  "js/synthese-retroaction-rendu.js": {
-  "renderRangeeNote": 44
+  "renderRangeeNote": 41
  },
  "js/tableau-bord-apercu.js": {
   "genererBarreDistribution": 58,

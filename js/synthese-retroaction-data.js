@@ -1450,7 +1450,9 @@
         const estHybride = String(portfolio.methodeSelection || '').indexOf('hybride') !== -1;
         const estFinale = cfgConfiguration.notesFinales === true;
 
-        // Pondérations en mode hybride — uniquement depuis la config catégories.
+        // Pondérations en mode hybride — uniquement depuis la config catégories : ce que la pratique DÉCLARE, pour le
+        // badge de chaque colonne et le message d'une pondération manquante. La décomposition, elle, vient du calcul
+        // unique (`portfolio.blocs`, décision 3 du 29 nov. 2026) : ce module ne refait aucune moyenne.
         // Pas de fallback arbitraire (cf. feedback-zero-fallback-arbitraire).
         let ponderationSelection = null;
         let ponderationObligatoires = null;
@@ -1589,6 +1591,7 @@
                 ponderationSelection:     null,
                 ponderationObligatoires:  null,
                 erreurPonderation:        null,
+                calcul:                   null,
                 moyenne:                  null,
                 plafonnement:             null,
                 avenir:                   avenir
@@ -1607,6 +1610,7 @@
             ponderationSelection:     ponderationSelection,
             ponderationObligatoires:  ponderationObligatoires,
             erreurPonderation:        erreurPonderation,
+            calcul:                   portfolio.blocs,   // ce que le calcul unique a additionné, bloc par bloc
             moyenne:                  Math.round((portfolio.moyenne || 0) * 10) / 10,
             plafonnement:             portfolio.plafonnement || null,
             avenir:                   avenir

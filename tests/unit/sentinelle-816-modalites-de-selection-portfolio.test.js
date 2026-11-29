@@ -21,7 +21,13 @@ import { chargerScript } from './_helpers/charger-script.js';
 // meilleures de la SÉLECTION, plus TOUTES les OBLIGATOIRES, le N étant celui
 // des catégories et non celui du portfolio.
 //
-// Break-tests (faits rougir AVANT de faire confiance à ce banc) :
+// ⮕ 29 nov. 2026 (calcul hybride unique, temps 3) : `selectionnerArtefactsSelonModalite` est RETIRÉE de
+// portfolio.js (une copie de la sélection de la note, sans appelant). Ce banc éprouve maintenant LE calcul
+// unique, `calculerNoteDeuxBlocs` (pratique-registre.js), sur les mêmes cas et avec les mêmes attendus.
+// Seul le cas 5 change de portée : la note range dans la Sélection les productions de catégorie
+// « selection », pas « tout ce qui n'est pas obligatoire » (le corpus du banc ne porte que ces deux marques).
+//
+// Break-tests (faits rougir AVANT de faire confiance à ce banc ; rejoués le 29 nov. sur le calcul unique) :
 //   1. retirer la traduction `derniers` → `recents` → cas 2 et 6 rougissent.
 //   2. retirer la branche hybride → cas 4 et 7 rougissent.
 //   3. trier `recents` par note au lieu de la récence → cas 2 rougit.
@@ -32,22 +38,22 @@ import { chargerScript } from './_helpers/charger-script.js';
 // autre résultat. C'est ce qui prouve que le comparateur de la SSOT est bien
 // celui qui décide.
 const PRODUCTIONS = [
-    { id: 'A1', numero: 40, categorie: 'selection' },
-    { id: 'A2', numero: 10, categorie: 'selection' },
-    { id: 'A3', numero: 30, categorie: 'selection' },
-    { id: 'A4', numero: 20, categorie: 'selection' },
-    { id: 'O1', numero: 50, categorie: 'obligatoire' },
-    { id: 'O2', numero: 5,  categorie: 'obligatoire' }
+    { id: 'A1', numero: 40, categorie: 'selection', type: 'artefact-portfolio' },
+    { id: 'A2', numero: 10, categorie: 'selection', type: 'artefact-portfolio' },
+    { id: 'A3', numero: 30, categorie: 'selection', type: 'artefact-portfolio' },
+    { id: 'A4', numero: 20, categorie: 'selection', type: 'artefact-portfolio' },
+    { id: 'O1', numero: 50, categorie: 'obligatoire', type: 'artefact-portfolio' },
+    { id: 'O2', numero: 5,  categorie: 'obligatoire', type: 'artefact-portfolio' }
 ];
 
 // Volontairement SANS `numero` : la récence doit venir des productions.
-const ARTEFACTS = [
-    { id: 'A1', productionId: 'A1', note: 60, categorie: 'selection' },
-    { id: 'A2', productionId: 'A2', note: 90, categorie: 'selection' },
-    { id: 'A3', productionId: 'A3', note: 70, categorie: 'selection' },
-    { id: 'A4', productionId: 'A4', note: 80, categorie: 'selection' },
-    { id: 'O1', productionId: 'O1', note: 50, categorie: 'obligatoire' },
-    { id: 'O2', productionId: 'O2', note: 55, categorie: 'obligatoire' }
+const COPIES = [
+    { id: 'A1', productionId: 'A1', noteFinale: 60 },
+    { id: 'A2', productionId: 'A2', noteFinale: 90 },
+    { id: 'A3', productionId: 'A3', noteFinale: 70 },
+    { id: 'A4', productionId: 'A4', noteFinale: 80 },
+    { id: 'O1', productionId: 'O1', noteFinale: 50 },
+    { id: 'O2', productionId: 'O2', noteFinale: 55 }
 ];
 
 const CATEGORIES = { actif: true, selection: { nombreARetenir: 2, ponderation: 65 }, obligatoires: { ponderation: 35 } };
@@ -67,23 +73,28 @@ beforeAll(() => {
         obtenirDonneesSelonMode: () => []
     };
     win = chargerScript('js/pratiques/pratique-registre.js', globaux);
-    chargerScript('js/portfolio.js', globaux, win);
 });
 
+/** Les copies que la note retient, pour une méthode et un N (et, au besoin, des catégories). */
 function choisir(modalite, n, options = {}) {
-    return win.selectionnerArtefactsSelonModalite(
-        ARTEFACTS, n, modalite, { productions: PRODUCTIONS, ...options }
-    );
+    const modele = win.lireModeleDeuxBlocs({
+        portfolio: { methodeSelection: modalite, nombreARetenir: n },
+        categories: options.configCategories || null
+    });
+    return win.calculerNoteDeuxBlocs(modele, {
+        copies: COPIES, productions: PRODUCTIONS, idsPool: ids(PRODUCTIONS), terminalId: null, estFinale: false
+    }).artefactsRetenus;
 }
 
 describe('#816 · chaque mode de sélection calcule ce que son nom annonce', () => {
 
-    it('0. la fonction est exposée et ne mute pas son entrée', () => {
-        expect(typeof win.selectionnerArtefactsSelonModalite).toBe('function');
-        const avant = ids(ARTEFACTS).join(',');
+    it('0. le calcul unique est exposé, l\'ancienne copie ne l\'est plus, et l\'entrée n\'est pas mutée', () => {
+        expect(typeof win.calculerNoteDeuxBlocs).toBe('function');
+        expect(win.selectionnerArtefactsSelonModalite, 'la copie de portfolio.js est revenue').toBeUndefined();
+        const avant = ids(COPIES).join(',');
         choisir('meilleurs', 3);
         choisir('derniers', 3);
-        expect(ids(ARTEFACTS).join(','), 'la sélection a réordonné le tableau de l\'appelant').toBe(avant);
+        expect(ids(COPIES).join(','), 'la sélection a réordonné le tableau de l\'appelant').toBe(avant);
     });
 
     it('1. « N meilleurs » rend les N plus fortes notes', () => {
@@ -96,7 +107,7 @@ describe('#816 · chaque mode de sélection calcule ce que son nom annonce', () 
     });
 
     it('3. « Tous » rend tout, sans coupure', () => {
-        expect(ids(choisir('tous', 3))).toEqual(ids(ARTEFACTS));
+        expect(ids(choisir('tous', 3))).toEqual(ids(COPIES));
     });
 
     it('4. « Hybride » rend les N meilleures de la Sélection PLUS toutes les Obligatoires', () => {
@@ -128,8 +139,7 @@ describe('#816 · chaque mode de sélection calcule ce que son nom annonce', () 
     });
 
     it('8. les catégories actives ont priorité sur la modalité écrite', () => {
-        // Même config, mais la pratique dit « meilleurs » : le moteur de la note
-        // (`_selectionnerArtefactsHybride`, profil) traite ce cas en hybride, le panneau aussi.
+        // Même config, mais la pratique dit « meilleurs » : les deux blocs passent avant la méthode.
         const r = choisir('meilleurs', 3, { configCategories: CATEGORIES });
         expect(ids(r)).toEqual(['A2', 'A4', 'O1', 'O2']);
     });
