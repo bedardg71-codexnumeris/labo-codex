@@ -96,13 +96,22 @@ test('2 · DÉCISION 4 · activer le second bloc écrit le rangement sans rien �
     await expect(await noteDuProfil(page)).toHaveText(/^\s*85(,0)?\s%\s*$/);
 
     await ouvrirPratique(page);
+    // L'annonce est une notification passagère : on garde ce qu'elle a dit, pour ne pas dépendre du temps qu'elle reste à l'écran.
+    await page.evaluate(() => {
+        window.__annonces = [];
+        const info = window.notifications.info.bind(window.notifications);
+        window.notifications.info = (titre, detail) => { window.__annonces.push([titre, detail]); return info(titre, detail); };
+    });
     await page.locator('#mat-bloc-obligatoires-actif').check();
     await page.waitForFunction((T) => (window.db.getSync(T + '_pratiquesConfigurables', []) || [])[0].configuration.categories.actif === true, T);
 
     expect(await lireCategories(page)).toEqual({ P1: 'selection', P2: 'selection', P3: 'selection', P4: 'selection', P5: 'obligatoire', P6: null });
-    const annonce = page.locator('body');
-    await expect(annonce).toContainText('4 productions rangées dans le bloc Sélection : « Analyse 1 », « Analyse 2 », « Analyse 3 » et « Analyse 4 ».');
-    await expect(annonce).toContainText('1 production garde le bloc qu\'elle portait déjà : « Dissertation » (Obligatoires).');
+    await page.waitForFunction(() => window.__annonces.length > 0);
+    const [titre, detail] = (await page.evaluate(() => window.__annonces))[0];
+    expect(titre).toBe('Les deux blocs sont utilisés');
+    expect(detail).toBe('4 productions rangées dans le bloc Sélection : «\u00a0Analyse 1\u00a0», «\u00a0Analyse 2\u00a0», «\u00a0Analyse 3\u00a0» et «\u00a0Analyse 4\u00a0». '
+        + '1 production garde le bloc qu\'elle portait déjà : «\u00a0Dissertation\u00a0» (Obligatoires).');
+    await expect(page.locator('body')).toContainText('Les deux blocs sont utilisés');   // et elle paraît à l'écran
 
     const liste = page.locator('#mat-rangement-liste');
     await expect(liste.locator('input[data-prod-id="P5"][value="obligatoires"]')).toBeChecked();

@@ -249,7 +249,7 @@ Les textes validés du lot 4 (« Productions qui comptent dans la note », « To
 | `audit-pratiques-notation-config-2026-09-16` (quatre essais ajoutés) | 63 | l'assistant garde les réglages des deux blocs ; décision 1 de bout en bout |
 | `calcul-hybride-fiche-deux-blocs.spec.js` (navigateur) | 5 | l'écran : rien écrit à l'ouverture, décision 4, la règle et la position changent la note du profil, décisions 1 et 2 |
 
-**Suite Vitest complète, à la fin** : 994 fichiers, 13 223 essais, tous verts. **Essais de navigateur du lot, sous Chromium** : 9 sur 9 (les cinq neufs, les quatre des lots 4 et 5 adaptés). La suite Playwright entière n'a pas été jouée : elle demande WebKit.
+**Suite Vitest complète, à la fin** : 994 fichiers, 13 223 essais, tous verts. **Essais de navigateur du lot, sous Chromium** : 9 sur 9 (les cinq neufs, les quatre des lots 4 et 5 adaptés). La suite Playwright entière n'a pas été jouée : elle demande WebKit. Les 26 fichiers d'essais qui ouvrent la fiche d'une pratique ont été joués sous Chromium : 133 verts sur 137 ; les quatre rouges (`accueil-epure-2026-11-07` : 254, `pages-sans-emboitement-2026-11-07` : 102 en sombre et en clair, `pratiques-898-echelle-a-l-adoption`) sont déjà rouges sur `main` (`5f8d4b19`) sous Chromium, rejoués là pour le vérifier. Ils sont à juger sous WebKit, pas ici.
 
 **Break-tests** (une mutation, le rouge, la source restaurée) :
 
