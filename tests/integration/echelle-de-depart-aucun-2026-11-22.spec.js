@@ -64,16 +64,17 @@ async function monter(page) {
 
 test('0 – Aucun · le semis d\'un trimestre neuf : « 0 » en tête, « I » dès 0 %, la cartouche suit ; aucun pourcentage ne donne « 0 »', async ({ page }) => {
     const { erreurs, niveaux, description, colonnes } = await monter(page);
-    expect(niveaux).toEqual([['0', 'Aucun', 0, 0, 0], ['I', 'Incomplet', 0, 64.99, 40], ['D', 'Développement', 65, 74.99, 65],
+    // ↻ 29 nov. 2026 (décision de Grégoire, 9 h 34 à 9 h 39) : « I » jusqu'à 59,99 %, « D » dès 60 %, valeur 60.
+    expect(niveaux).toEqual([['0', 'Aucun', 0, 0, 0], ['I', 'Incomplet', 0, 59.99, 40], ['D', 'Développement', 60, 74.99, 60],
         ['M', 'Maîtrise', 75, 84.99, 75], ['E', 'Étendu', 85, 100, 100]]);
     expect(description).toMatch(/^Cinq niveaux : Aucun, Incomplet, Développement, Maîtrise, Étendu\. /);
     expect(colonnes).toEqual(['0', 'I', 'D', 'M', 'E']);
     const deductions = await page.evaluate((T) => {
         const n = window.db.getSync(T + '_echellesTemplates', []).find((e) => e.id === 'ECHELLE_IDME_DEPART').niveaux;
         // Les chemins algorithmique et analytique : `sansNiveauZero`, comme dans evaluation-calcul.js.
-        return [0, 30, 39.4, 64, 65].map((p) => window.niveauDuPourcentage(p, n, { sansNiveauZero: true }));
+        return [0, 30, 39.4, 59, 60].map((p) => window.niveauDuPourcentage(p, n, { sansNiveauZero: true }));
     }, T);
-    expect(deductions, '0 %, 30 %, 39,4 %, 64 % donnent « I » ; 65 % donne « D » (le pourcentage est arrondi à l\'entier, règle inchangée)').toEqual(['I', 'I', 'I', 'I', 'D']);
+    expect(deductions, '0 %, 30 %, 39,4 %, 59 % donnent « I » ; 60 % donne « D » (le pourcentage est arrondi à l\'entier, règle inchangée)').toEqual(['I', 'I', 'I', 'I', 'D']);
     expect(erreurs).toEqual([]);
 });
 

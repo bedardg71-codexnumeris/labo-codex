@@ -131,7 +131,8 @@ async function novice(page) {
     await page.keyboard.press('d');
     await caseTn(page, 2, 1).focus();
     await page.keyboard.press('i');
-    await expect(noteTn(page, 1)).toHaveText('80');   // toutes les productions : E (100), M (75), D (65) → 240 / 3
+    // ↻ 29 nov. 2026 (décision de Grégoire) : dans un trimestre neuf, « D » vaut 60 (65 avant) ; la note d'Ada passe de 80 à 78.
+    await expect(noteTn(page, 1)).toHaveText('78');   // toutes les productions : E (100), M (75), D (60) → 235 / 3 = 78,3
 }
 
 /** L'empreinte des données : toutes les clés de `db` et tout `localStorage`, sauf le choix de la vue (qui n'est pas une donnée). */
@@ -671,7 +672,7 @@ test.describe('Vue simple · rien n\'est imposé, rien ne se règle avant d\'avo
         await page.evaluate(() => { const vrai = window.VueSimple.regler; window.VueSimple.regler = function () { window.__reglageOuvert(); return vrai.apply(this, arguments); }; });
         await novice(page);   // classe, modèle, trois productions, des résultats : aucun « Régler »
         await allerA(page, 'note');
-        await expect(ecran(page, 'note').locator('.vs-note-valeur')).toHaveText(['80', '40', '–', '–']);
+        await expect(ecran(page, 'note').locator('.vs-note-valeur')).toHaveText(['78', '40', '–', '–']);
         expect(reglagesOuverts).toBe(0);
         await expect(page.locator('.vs-reglage')).toHaveCount(0);
         // Écran Pratique : la règle et les niveaux se lisent, « Régler » est à côté de chacun, et un geste ouvre le réglage.
@@ -763,7 +764,7 @@ test.describe('Vue simple · A. par standards, les niveaux se règlent', () => {
     test('une valeur changée laisse les résultats saisis tels quels et pose le signe ; ressaisir prend la valeur d\'aujourd\'hui', async ({ page }) => {
         test.setTimeout(90000);
         const erreurs = await ouvrir(page);
-        await novice(page);   // Ada : E, M, D → 80
+        await novice(page);   // Ada : E, M, D → 78
         const avant = await copies(page);
         await regler(page, 'niveaux');
         await rangee(page, 3).locator('.vs-n-valeur').fill('90');   // « M » : 75 → 90
@@ -775,13 +776,13 @@ test.describe('Vue simple · A. par standards, les niveaux se règlent', () => {
         await expect(caseTn(page, 1, 1)).not.toHaveClass(/tn-case--valeur-changee/);
         // La légende nomme le signe en vue simple aussi (fusion du 10 nov. : la branche était partie avant cette ligne).
         await expect(page.locator('#vs-tableau-hote .tn-legende-signe')).toBeVisible();
-        await expect(noteTn(page, 1)).toHaveText('80');   // la valeur écrite à la saisie reste : (100 + 75 + 65) / 3
+        await expect(noteTn(page, 1)).toHaveText('78');   // la valeur écrite à la saisie reste : (100 + 75 + 60) / 3 = 78,3
         await caseTn(page, 1, 2).focus();
         await page.keyboard.press('Backspace');
         await page.keyboard.press('m');   // ressaisi : M vaut 90
         await expect(caseTn(page, 1, 2)).not.toHaveClass(/tn-case--valeur-changee/);
-        await expect(noteTn(page, 1)).toHaveText('85');
-        await expect(page.locator('#vs-tableau-hote .tn-legende-signe')).toHaveCount(0);   // plus aucune case ne le porte   // (100 + 90 + 65) / 3
+        await expect(noteTn(page, 1)).toHaveText('83');
+        await expect(page.locator('#vs-tableau-hote .tn-legende-signe')).toHaveCount(0);   // plus aucune case ne le porte   // (100 + 90 + 60) / 3 = 83,3
         expect(erreurs).toEqual([]);
     });
 
@@ -922,7 +923,7 @@ test.describe('Vue simple · les seuils, la mise à jour des valeurs, les colonn
         await enregistrerLeReglage(page, 'Niveaux enregistrés.');
         const e = await echelle(page);
         // ↻ 22 nov. 2026 : « 0 – Aucun » (0 à 0) en tête, « I » dès 0 % (échelle de départ d'un trimestre neuf).
-        expect(e.niveaux.map((n) => [n.code, n.valeurCalcul, n.min, n.max])).toEqual([['0', 0, 0, 0], ['I', 40, 0, 64.99], ['D', 65, 65, 74.99], ['M', 75, 75, 84.99], ['E', 95, 85, 100], ['X', 110, undefined, undefined]]);
+        expect(e.niveaux.map((n) => [n.code, n.valeurCalcul, n.min, n.max])).toEqual([['0', 0, 0, 0], ['I', 40, 0, 59.99], ['D', 60, 60, 74.99], ['M', 75, 75, 84.99], ['E', 95, 85, 100], ['X', 110, undefined, undefined]]);
         expect(await convertir()).toEqual(['M', 'E', 'E', 'E', 'E', 'E']);   // la copie à 90 % garde « Étendu » ; « X », sans seuils, ne reçoit aucun pourcentage, même hors de toute plage
         await allerA(page, 'resultats');
         await ajouterProduction(page, 'Production 1', '2026-11-02');
@@ -943,7 +944,7 @@ test.describe('Vue simple · les seuils, la mise à jour des valeurs, les colonn
     test('« Mettre à jour » : le compte exact, seule la valeur est écrite, aucune copie avec grille n\'est touchée ; « Annuler », au tableau, rend l\'empreinte d\'avant ; la note se recalcule à la main avant et après', async ({ page }) => {
         test.setTimeout(120000);
         const erreurs = await ouvrir(page);
-        await novice(page);   // Ada : E 100, M 75, D 65 → 80 ; Boréal : I 40
+        await novice(page);   // Ada : E 100, M 75, D 60 → 78 ; Boréal : I 40
         // Chloé a une copie évaluée AVEC une grille, niveau « M », dans la même échelle : le geste ne doit jamais la toucher.
         await page.evaluate(async () => {   // security-ok: fixture fictive du banc
             const gc = window.db.getSync('groupeCoursActif', null);
@@ -957,7 +958,7 @@ test.describe('Vue simple · les seuils, la mise à jour des valeurs, les colonn
         expect(avant).toHaveLength(5);
         await regler(page, 'niveaux');
         await rangee(page, 3).locator('.vs-n-valeur').fill('90');   // « M » : 75 → 90
-        await rangee(page, 2).locator('.vs-n-valeur').fill('60');   // « D » : 65 → 60
+        await rangee(page, 2).locator('.vs-n-valeur').fill('50');   // « D » : 60 → 50 (↻ 29 nov. 2026 : « D » vaut déjà 60 dans un trimestre neuf)
         await enregistrerLeReglage(page, 'Niveaux enregistrés.');
         // La question : deux résultats saisis au tableau portent une ancienne valeur (le M et le D d'Ada) ; la copie de Chloé ne compte pas.
         await expect(page.locator('.vs-question #vs-question-texte')).toHaveText('2 résultats ont été saisis avec les anciennes valeurs. Les mettre à jour ?');
@@ -967,17 +968,17 @@ test.describe('Vue simple · les seuils, la mise à jour des valeurs, les colonn
         await expect(ecran(page, 'pratique').locator('.vs-succes')).toHaveText('2 résultats mis à jour. « Annuler », au tableau, les remet comme avant.');
         const apres = await copies(page);
         expect(apres).toHaveLength(5);   // aucun résultat créé ni effacé
-        const attendu = avant.map((c) => (c.sansGrille && c.niveauFinal === 'M' ? Object.assign({}, c, { noteFinale: 90 }) : (c.sansGrille && c.niveauFinal === 'D' ? Object.assign({}, c, { noteFinale: 60 }) : c)));
+        const attendu = avant.map((c) => (c.sansGrille && c.niveauFinal === 'M' ? Object.assign({}, c, { noteFinale: 90 }) : (c.sansGrille && c.niveauFinal === 'D' ? Object.assign({}, c, { noteFinale: 50 }) : c)));
         expect(apres).toEqual(attendu);   // seule la valeur a changé ; le niveau inscrit reste ; la copie avec grille est identique
         expect(apres.find((c) => c.id === 'EG1')).toEqual(avant.find((c) => c.id === 'EG1'));
         await allerA(page, 'resultats');
-        await expect(noteTn(page, 1)).toHaveText('83');   // à la main : (100 + 90 + 60) / 3 = 83,3 ; avant : (100 + 75 + 65) / 3 = 80
+        await expect(noteTn(page, 1)).toHaveText('80');   // à la main : (100 + 90 + 50) / 3 = 80 ; avant : (100 + 75 + 60) / 3 = 78,3
         await expect(page.locator('#vs-tableau-hote .tn-case--valeur-changee')).toHaveCount(0);   // le signe « ≠ » a disparu de ces cases
         // « Annuler », au tableau : un geste pour tout le lot.
         await expect(page.locator('#tn-annuler')).toBeEnabled();
         await page.locator('#tn-annuler').click();
         expect(await copies(page)).toEqual(avant);   // l'empreinte d'avant
-        await expect(noteTn(page, 1)).toHaveText('80');
+        await expect(noteTn(page, 1)).toHaveText('78');
         await expect(page.locator('#vs-tableau-hote .tn-case--valeur-changee')).toHaveCount(2);   // l'état « garder » : le signe, ressaisir
         expect(erreurs).toEqual([]);
     });
@@ -1057,7 +1058,7 @@ test.describe('Vue simple · les seuils, la mise à jour des valeurs, les colonn
     test('une colonne : la renommer, la dater, la marquer « ne compte pas » (elle reste visible, le dit, la règle dit combien comptent) ; la note suit, à la main', async ({ page }) => {
         test.setTimeout(90000);
         const erreurs = await ouvrir(page);
-        await novice(page);   // Ada : E, M, D → 80
+        await novice(page);   // Ada : E, M, D → 78
         const avant = await copies(page);
         await expect(page.locator('#vs-tableau-hote .tn-regle')).toHaveText('La note retient toutes les productions évaluées.');   // toutes comptent au départ : rien à dire
         await page.locator('#vs-tableau-hote .tn-production-regler', { hasText: 'Production 3' }).click();
@@ -1091,7 +1092,7 @@ test.describe('Vue simple · les seuils, la mise à jour des valeurs, les colonn
         await page.locator('#vs-colonne-compte').check();
         await page.locator('[data-action="VueSimple.enregistrerColonne"]').click();
         await expect(page.locator('#vs-tableau-hote .tn-production-hors')).toHaveCount(0);
-        await expect(noteTn(page, 1)).toHaveText('80');
+        await expect(noteTn(page, 1)).toHaveText('78');
         expect(erreurs).toEqual([]);
     });
 
