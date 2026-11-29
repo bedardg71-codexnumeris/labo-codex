@@ -755,6 +755,8 @@ Passés à « accepté » dans le fichier de textes : D1, D1 bis, D1 ter, D2, D2
 | même fichier, essai 8 | dans l'application : trois élèves fictifs, une fenêtre, le compte « 2 étudiant·es », aucun nom, « Annuler » n'exporte rien | vert sous Chromium |
 | banc d'équivalence | aucune note ne bouge | 221 essais verts, aucune constante changée |
 
+Suite Vitest complète : 995 fichiers, 13 282 essais verts. Sous Chromium, les quinze fichiers d'essais de navigateur qui touchent l'export ou la fiche : 93 verts, 4 rouges sur 97. Trois des quatre sont rouges aussi sur `main` sans ce lot (mesuré sur `5f8d4b19f`) : `1028-archiver-copies` (une taille en Ko) et `bareme-3-evaluer` deux fois (le focus). Issue 2, hors du lot : ces essais sont écrits pour WebKit. Le quatrième, `je-regarde-recevoir-2026-11-17` (la place d'une bulle à 820 × 1180), a rougi une fois pendant que la suite Vitest tournait à côté, puis a passé deux fois de suite, et passe sur `main` : instable sous charge, pas attribuable au lot. Le verdict qui compte reste celui de WebKit, sur le Mac.
+
 Break-tests, cinq mutations, cinq rouges : la condition du message inversée (3 essais rouges) ; la fenêtre de l'export jamais demandée (essai 8 rouge) ; le message jamais posé dans la fiche (essai 7 rouge) ; le compte des étudiant·es bloqué à 1 (3 rouges) ; « Annuler » qui exporte (1 rouge).
 
 Aucun arrêt rencontré : aucune note existante ne bouge, aucun texte reçu par l'élève ne change, aucune donnée n'est réécrite sans geste, rien n'est supprimé.
