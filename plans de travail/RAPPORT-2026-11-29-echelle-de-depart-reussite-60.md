@@ -8,6 +8,8 @@ Branche `claude/echelle-depart-60-pourcent-6dl9zf`, partie de `main` à `5f8d4b1
 
 **Aucun des quatre arrêts du mandat n'a été rencontré** (section 6).
 
+**↻ Amendement du 29 nov., état final.** Grégoire a tranché les trois décisions de la section 11. Les points 1 et 2 sont faits (la note d'en-tête des échelles, le second paragraphe du bloc des seuils). **Le point 3 est clos par la voie C : la démo reste à 65 dans ce lot, `js/pack-demo-10.js` n'est pas touché.** La décision de passer la démo à 60 est annulée par Grégoire sur la mesure de la section 12.3 : la recalculer aurait changé 55 notes pour une raison qui n'est pas le seuil. Les deux échelles de la démo portent leurs propres noms ; ce ne sont pas l'échelle de départ que l'Aide décrit. La mesure est inscrite au BACKLOG sous **#1335**. **Le lot est complet avec les points 1 et 2.** Le verdict WebKit du Mac reste dû avant toute mise en ligne.
+
 ## 1. Mesure a : les lecteurs de `niveauxDefaut` à l'exécution
 
 **Un seul : le semis.** Fait mesuré (`grep` sur tout `js/`, puis banc L1 qui le verrouille) : deux lignes de code nomment la constante, toutes deux dans `js/echelles.js` : sa déclaration, et `niveaux: JSON.parse(JSON.stringify(niveauxDefaut))` dans `assurerEchelleIdmeDeDepart`. Cette fonction n'écrit rien si le trimestre porte déjà `ECHELLE_IDME_DEPART`, ni si la personne l'a supprimée.
@@ -220,7 +222,7 @@ Aucune machine d'ici ne répond pour Safari : ces gestes sont dus.
 | `js/tableau-bord-apercu.js:3360` : `determinerPattern`, un bloc entier en commentaire. | **3. Commenter et oublier.** Sans effet. |
 | Sous Chromium, 12 essais échouent déjà sur `main` dans 7 fichiers (détail en section 8). Non mesuré : s'ils échouent aussi sous WebKit. | **2. Inscrire et continuer.** Sans lien avec ce lot ; à confronter au verdict du Mac. |
 
-**Trois décisions qui reviennent à Grégoire** :
+**Trois décisions qui revenaient à Grégoire** (↻ toutes tranchées le 29 nov. : la démo reste à 65, voie C ; les deux textes sont réécrits, section 12) :
 1. la démo : la passer à 60, ou la laisser à 65 (chiffres en section 4) ;
 2. la note de `index.html:5163` : la réécrire, et avec quels mots ;
 3. le second paragraphe du bloc des seuils : le garder, le fondre dans le texte neuf, ou le retirer.
@@ -228,6 +230,8 @@ Aucune machine d'ici ne répond pour Safari : ces gestes sont dus.
 ## 12. Amendement du 29 nov. : les trois décisions de Grégoire
 
 **En bref** : les points 1 et 2 sont faits. **Le point 3 (la démo à 60) est arrêté avant toute écriture dans le pack**, par l'arrêt prévu à l'amendement : le vrai moteur ne retrouve pas les notes enregistrées du pack, même avec les échelles actuelles à 65.
+
+**↻ Suite, même jour : le point 3 est clos par la voie C.** La démo reste à 65 ; aucune des voies A, B et D n'est retenue ; la mesure est inscrite au BACKLOG sous #1335.
 
 ### 12.1 La note d'en-tête de Conception › Échelles de performance (fait)
 
@@ -261,7 +265,7 @@ Pour ces 53 évaluations, l'écart médian est de 1,8 point et l'écart maximal 
 
 **Ce que le moteur rendrait, pour information, en passant ses propres résultats de 65 à 60** : 59 évaluations changent de note, 5 changent de niveau. Le tableau par élève demandé (la note et le niveau avant et après) n'est pas donné : « avant » n'a pas de valeur unique tant que les notes enregistrées et les notes du moteur diffèrent.
 
-**Les voies possibles, sans trancher.**
+**Les voies possibles, telles que posées à Grégoire (il a retenu la voie C).**
 
 | Voie | Ce qu'elle fait | Ce qu'elle coûte |
 |---|---|---|
