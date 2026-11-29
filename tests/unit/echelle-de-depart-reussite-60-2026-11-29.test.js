@@ -191,6 +191,13 @@ describe('T — le texte des deux seuils, là où une personne les règle', () =
         expect(tranche(source, 'function blocReperesEchelle(', '\n}\n')).toContain('${echapperHtml(TEXTE_SEUILS_ECHELLE)}');
     });
 
+    // Amendement du 29 nov. 2026 : le second paragraphe du bloc, accepté par Grégoire au mot près ; le premier ne bouge pas.
+    it('T5 le second paragraphe du bloc, mot pour mot, sous le texte des deux seuils', () => {
+        const paragraphes = [...bloc(installeeA65(SEUILS)).querySelectorAll('p')].map((p) => p.textContent.replace(/\s+/g, ' ').trim());
+        expect(paragraphes).toEqual([TEXTE.replace(/\s+/g, ' '), 'L\'application se sert de ces deux seuils pour choisir les critères qu\'elle présente à l\'étudiant·e '
+            + 'comme des priorités. Si tu poses les deux seuils sur le même niveau, l\'application n\'en voit qu\'un.']);
+    });
+
     it('T4 aucun document remis à l\'élève ne porte ce texte', () => {
         for (const f of ['js/export-pdf.js', 'js/evaluation-retroaction.js', 'js/synthese-retroaction-data.js', 'js/cartouches.js']) {
             expect(lire(f), f).not.toMatch(/TEXTE_SEUILS_ECHELLE|blocReperesEchelle/);
@@ -199,6 +206,17 @@ describe('T — le texte des deux seuils, là où une personne les règle', () =
 });
 
 describe('A — l\'Aide dit les valeurs semées', () => {
+    // Amendement du 29 nov. 2026 : la note d'en-tête de Conception › Échelles de performance, acceptée par Grégoire au mot près.
+    it('A2 la note d\'en-tête des échelles : le texte accepté, espaces insécables devant « % » et « : »', () => {
+        const carte = tranche(lire('index.html'), '<div id="note-echelle"', '</div>');
+        const texte = new JSDOM(`${carte}</div>`).window.document.querySelector('#note-echelle').textContent.replace(/[ \t\n]+/g, ' ').trim();
+        expect(texte).toBe('Note : Une échelle de performance définit les niveaux que tu attribues quand tu évalues un critère. '
+            + 'L\'application installe une échelle de départ, inspirée de la taxonomie SOLO\u00a0: Incomplet (moins de 60\u00a0%), '
+            + 'Développement (de 60 à 74\u00a0%), Maîtrise (de 75 à 84\u00a0%) et Étendu (85\u00a0% et plus). '
+            + 'Tu peux modifier cette échelle de départ ou créer tes propres échelles.');
+        expect(carte).not.toMatch(/65|IDME|pratique hybride/);
+    });
+
     it('A1 le tableau de l\'échelle de départ : « I » 0 à 59,99 % (40), « D » 60 à 74,99 % (60), « M » 75 à 84,99 % (75)', () => {
         const html = lire('index.html');
         const corps = tranche(tranche(html, 'L\'«&nbsp;Échelle de départ (IDME)&nbsp;», que l\'application installe', '</table>'), '<tbody>', '</tbody>');

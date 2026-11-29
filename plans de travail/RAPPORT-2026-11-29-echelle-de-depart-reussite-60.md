@@ -224,3 +224,73 @@ Aucune machine d'ici ne répond pour Safari : ces gestes sont dus.
 1. la démo : la passer à 60, ou la laisser à 65 (chiffres en section 4) ;
 2. la note de `index.html:5163` : la réécrire, et avec quels mots ;
 3. le second paragraphe du bloc des seuils : le garder, le fondre dans le texte neuf, ou le retirer.
+
+## 12. Amendement du 29 nov. : les trois décisions de Grégoire
+
+**En bref** : les points 1 et 2 sont faits. **Le point 3 (la démo à 60) est arrêté avant toute écriture dans le pack**, par l'arrêt prévu à l'amendement : le vrai moteur ne retrouve pas les notes enregistrées du pack, même avec les échelles actuelles à 65.
+
+### 12.1 La note d'en-tête de Conception › Échelles de performance (fait)
+
+`index.html`, carte `note-echelle` : tout le texte après « Note : » est remplacé par le texte accepté, au mot près, avec une espace insécable devant chaque « % » et devant le « : » qui suit « SOLO ». Le « Note : » en gras n'est pas touché. La carte ne dit plus ni « 65 », ni « IDME », ni « pratique hybride ». Banc A2.
+
+### 12.2 Le second paragraphe du bloc des seuils (fait)
+
+`blocReperesEchelle` (`js/echelles.js`) : le second paragraphe devient le texte accepté, au mot près ; il reste sous le texte des deux seuils. `TEXTE_SEUILS_ECHELLE` ne bouge pas. Bancs T5 et N.b.
+
+### 12.3 La démo à 60 : ARRÊT, le pack n'est pas touché
+
+**Ce qui a été mesuré.** Les 101 évaluations du pack ont été recalculées par les vrais modules de l'application, chargés tels quels : `porteeDepuisEvaluation` (`js/evaluation-calcul.js`) pour savoir quels critères comptent et avec quelle valeur, `valeurNumeriqueDuNiveau` (`js/echelles.js`) pour la valeur d'un niveau, la somme pondérée et le plafond d'une reprise ciblée comme dans `calculerNote`, puis `niveauDuPourcentage` pour le niveau. Le calcul a d'abord été fait avec les échelles du pack telles qu'elles sont, à 65, pour vérifier que le moteur retrouve les notes enregistrées.
+
+| Avec les échelles actuelles du pack (65) | Évaluations |
+|---|---|
+| Le moteur rend la note enregistrée (à 0,05 près) | 46 |
+| Le moteur rend la note enregistrée seulement une fois arrondie à l'entier | 2 |
+| Le moteur rend une autre note | 53 |
+
+Pour ces 53 évaluations, l'écart médian est de 1,8 point et l'écart maximal de 11,3 points. Pour 6 évaluations, le niveau enregistré n'est pas celui que le moteur rend.
+
+**Les 23 notes de mon premier recalcul sont maintenant expliquées en partie, et le constat s'est élargi.** Trois causes mesurées :
+
+1. **Les grilles du pack ont changé après les évaluations.** 63 évaluations sur 101 portent, critère par critère, d'autres pondérations que celles de leur grille dans le pack. Exemple : une évaluation enregistrée avec Structure 15, Rigueur 20, Plausibilité 10, Nuance 25, Français écrit 30 et quatre « M » plus un « E » porte 82,5 ; la grille du pack dit aujourd'hui 20, 20, 15, 25, 20 (modifiée le 21 janv. 2026), et le moteur, qui lit la grille, rend 80. Mon premier recalcul lisait les pondérations enregistrées sur l'évaluation, d'où ses 77 notes retrouvées ; le moteur lit la grille, d'où ses 46.
+2. **Des notes enregistrées ne suivent ni l'une ni l'autre des deux lectures.** Exemple : deux évaluations de la même élève fictive, mêmes niveaux et mêmes pondérations (« D » 20, « I » 30, « D » 15, « I » 35), portent 50 et 60 ; le moteur rend 48,75 pour les deux. Hypothèse, non vérifiée : des notes écrites sous d'anciennes valeurs d'échelle, ou ajustées à la main dans les données réelles d'A2025 dont le pack est tiré.
+3. **Le critère de français calculé** : pour les productions évaluées avec la grille « FR-ALGO », le moteur lit le pourcentage enregistré du critère, mais avec la pondération actuelle de la grille (20 au lieu de 30).
+
+**Pourquoi c'est un arrêt, et pas un détail.** L'amendement demande que les notes du pack « restent celles que l'application calcule avec ces échelles ». Elles ne le sont pas aujourd'hui, à 65. Recalculer le pack par le moteur changerait donc 55 notes pour des raisons étrangères au passage à 60. Ne rien recalculer laisserait des notes qui ne sont pas celles du moteur, comme aujourd'hui.
+
+**À savoir aussi (fait mesuré)** : 98 évaluations sur 101 sont verrouillées dans le pack. Pour une copie verrouillée, l'application affiche la note remise et ne la recalcule pas (#1173).
+
+**Ce que le moteur rendrait, pour information, en passant ses propres résultats de 65 à 60** : 59 évaluations changent de note, 5 changent de niveau. Le tableau par élève demandé (la note et le niveau avant et après) n'est pas donné : « avant » n'a pas de valeur unique tant que les notes enregistrées et les notes du moteur diffèrent.
+
+**Les voies possibles, sans trancher.**
+
+| Voie | Ce qu'elle fait | Ce qu'elle coûte |
+|---|---|---|
+| A. Les niveaux seulement | Les deux échelles passent à 60 ; aucune note enregistrée n'est réécrite. | 6 évaluations ont une note enregistrée entre 60 et 64,99 avec le niveau « I » inscrit : niveau inscrit et échelle se contrediraient. Les notes restent étrangères au moteur, comme aujourd'hui. |
+| B. Tout recalculer par le moteur | Chaque note et chaque niveau du pack devient celui du moteur, à 60. | 55 notes changent pour une autre raison que 60, jusqu'à 11,3 points : le portrait de la démo n'est plus celui des données d'origine. Les pondérations enregistrées sur chaque évaluation resteraient celles d'avant janvier. |
+| C. Laisser la démo à 65 | Rien ne change. | La démo dit 65 quand l'Aide dit 60 : le motif de la décision n'est pas servi. |
+| D. Recalculer seulement l'effet de 60 | Chaque note enregistrée reçoit l'écart que le moteur mesure entre 65 et 60, et son niveau est relu sur la nouvelle échelle. | Ce n'est pas « le vrai moteur » au sens de l'amendement : c'est un ajustement posé sur des notes historiques. |
+
+### 12.4 Bancs touchés par l'amendement
+
+| Banc | Ce qui change | Installation |
+|---|---|---|
+| `tests/unit/noms-des-seuils.test.js` (N.b) | Le second paragraphe, mot pour mot, est le texte neuf. | Ni neuve ni existante : un texte d'écran. |
+| `tests/unit/echelle-de-depart-reussite-60-2026-11-29.test.js` | Deux essais neufs : T5 (le second paragraphe) et A2 (la note d'en-tête). 15 essais en tout. | Idem. |
+
+Aucun banc d'une installation existante ne change. Aucun banc de la démo n'est touché, puisque le pack ne l'est pas.
+
+**Break-test** : « moins de 60 % » remis à « moins de 65 % » dans `index.html`, et « n'en voit qu'un » changé en « n'en compte qu'un » dans `js/echelles.js` : A2, T5 et N.b rougissent ; sources restaurées, vert.
+
+**Jeton anti-cache** : `js/echelles.js` passe à `20261128c`. `index.html` ne porte pas de jeton pour lui-même. `js/pack-demo-10.js` n'est pas modifié.
+
+### 12.5 Ce qui n'a pas pu être vérifié
+
+- Rien sous WebKit, comme pour le reste du lot.
+- La note d'en-tête à l'écran : jugée dans le code source par le banc A2, non regardée dans un navigateur (la carte s'ouvre par l'icône d'information à côté du titre « Échelles de performance »).
+- Le portrait de groupe de la démo tel que l'écran le rend (les six artefacts les plus récents, par la pratique) : non rejoué. La mesure de 12.3 porte sur chaque évaluation, pas sur la note de fin de trimestre.
+- La cause exacte des notes de la cause 2 : une hypothèse seulement.
+
+### 12.6 Gestes à ajouter sur l'iPad
+
+7. Dans Conception › Échelles de performance, toucher l'icône d'information à côté du titre. *Attendu* : la note commence par « Une échelle de performance définit les niveaux que tu attribues quand tu évalues un critère. » et dit « moins de 60 % ».
+8. Sous les niveaux d'une échelle, au bloc « Seuils de réussite et de maîtrise ». *Attendu* : sous le texte des deux seuils, le paragraphe « L'application se sert de ces deux seuils pour choisir les critères qu'elle présente à l'étudiant·e comme des priorités. […] ».

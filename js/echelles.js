@@ -2538,10 +2538,9 @@ function blocReperesEchelle(echelle, options) {
             <h4 class="titre-bleu-mb-15">${echapperHtml(TITRE_SEUILS_ECHELLE)}</h4>
             <p class="echelle-texte-detail" data-role="texte-seuils-echelle" style="margin-bottom: 12px;">${echapperHtml(TEXTE_SEUILS_ECHELLE)}</p>
             <p class="echelle-texte-detail" style="margin-bottom: 12px;">
-                Ces deux seuils disent à l'application où commence l'apprentissage
-                suffisant, et où il est acquis. Sans eux, elle ne peut pas savoir
-                quels critères présenter à l'élève comme des priorités.
-                Les poser sur le même niveau revient à n'en avoir qu'un.
+                L'application se sert de ces deux seuils pour choisir les critères
+                qu'elle présente à l'étudiant·e comme des priorités. Si tu poses les
+                deux seuils sur le même niveau, l'application n'en voit qu'un.
             </p>
             <div class="echelle-reperes-grille">${champs}</div>
         </div>
