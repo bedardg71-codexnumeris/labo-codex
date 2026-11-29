@@ -233,4 +233,10 @@ for (const m of MODELES) {
  * REPRISE VOULUE (29 nov. 2026, amendement 6, sans WebKit) : UN fragment, écran « pratique » du modèle par niveaux, la
  * phrase sous « Tes niveaux » corrigée par Grégoire (« Dans cette pratique, tu inscris… »). Reporté à la main : la phrase
  * ne paraît qu'une fois. Verdict : celui du Mac.
+ *
+ * REPRISE VOULUE (29 nov. 2026, assemblage de la 1.262.0, SOUS WEBKIT, sur le Mac) : l'écran « resultats » des deux modèles,
+ * et lui seul. UN fragment : l'hôte du tableau porte `style="--tn-zone-case: 0px;"` (amendement 6 : le panneau d'une case,
+ * ancré au bas de l'écran, réserve sa hauteur par cette variable ; voulu, tranché par Cowork). Relevé par EPINGLER, puis
+ * seul cet écran reporté ; vérifié : attribut retiré, le relevé égale la référence d'avant, et les quatre autres écrans du
+ * relevé sont identiques à la référence.
  */

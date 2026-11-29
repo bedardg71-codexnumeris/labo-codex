@@ -422,7 +422,7 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         await production(page, 'N1'); await production(page, 'N2');
         await expect(page.locator('#vs-total-points')).toHaveCount(0);
         await expect(page.locator('#vs-tableau-hote .tn-repere')).toHaveCount(1);
-        // N1 : Maîtrise (75) au clavier, puis une reprise à Étendu (100). N2 : Étendu, repris à Développement (65).
+        // N1 : Maîtrise (75) au clavier, puis une reprise à Étendu (100). N2 : Étendu, repris à Développement (60).
         await caseTn(page, 1, 1).focus(); await page.keyboard.press('m');
         await caseTn(page, 1, 2).focus(); await page.keyboard.press('e');
         await expect(notes(page).first()).toHaveText('88');   // (75 + 100) ÷ 2 = 87,5
@@ -446,11 +446,12 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         expect((await copies(page)).filter((c) => c.production === 'N2').map((c) => [c.niveau, c.reprise])).toEqual([['M', false], ['D', true]]);
         await page.locator('#tn-annuler').click();
         expect((await copies(page)).filter((c) => c.production === 'N2').map((c) => [c.niveau, c.reprise])).toEqual([['E', false], ['D', true]]);
-        // Le résultat de la reprise : Étendu et Développement → (100 + 65) ÷ 2 = 82,5, arrondi à 83.
+        // Le résultat de la reprise : Étendu et Développement → (100 + 60) ÷ 2 = 80.
+        // ↻ 29 nov. 2026 (assemblage de la 1.262.0) : la valeur suit l'échelle de départ semée, où « D » vaut 60 (65 avant, 83 attendu).
         await reglerLaReprise(page, { compte: 'reprise' });
         await allerA(page, 'resultats');
         await expect(cases(page)).toHaveText(['E↻', 'D↻', '+', '+']);
-        await expect(notes(page).first()).toHaveText('83');
+        await expect(notes(page).first()).toHaveText('80');
         expect(await copies(page)).toHaveLength(4);
         expect(erreurs).toEqual([]);
     });
