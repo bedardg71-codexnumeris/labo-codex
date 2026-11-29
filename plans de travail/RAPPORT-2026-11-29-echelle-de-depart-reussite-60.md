@@ -4,7 +4,7 @@ Branche `claude/echelle-depart-60-pourcent-6dl9zf`, partie de `main` à `5f8d4b1
 
 **Fait** : la source sème « I » de 0 à 59,99 % et « D » de 60 à 74,99 % (valeur 60) ; le texte des deux seuils paraît en tête du bloc « Seuils de réussite et de maîtrise » ; le tableau de l'Aide dit les valeurs semées ; bancs Vitest et Playwright écrits, break-tests joués.
 
-**Reste** : le regard sous Safari et sur l'iPad (section 9) ; le verdict WebKit du Mac avant toute fusion (rien n'a été joué sous WebKit, section 8) ; trois décisions de Grégoire (section 10).
+**Reste** : le regard sous Safari et sur l'iPad (section 10) ; le verdict WebKit du Mac avant toute fusion (rien n'a été joué sous WebKit, et 1 484 essais n'ont pas été joués du tout, section 8) ; trois décisions de Grégoire (section 11).
 
 **Aucun des quatre arrêts du mandat n'a été rencontré** (section 6).
 
@@ -106,7 +106,7 @@ Le dépistage (`contexte-qualification.js`, `interpretation-config.js`) lit ses 
 
 **Emplacement retenu** : premier paragraphe de ce bloc, sous le titre, au-dessus du paragraphe qui s'y trouvait déjà et des deux menus. **Pourquoi** : c'est le seul endroit où la personne a les deux menus sous les yeux au moment de lire ; le bloc portait déjà un paragraphe de même classe, donc rien n'est redessiné ; et le texte paraît d'office aux deux endroits. Mot pour mot, non reformulé (banc T1).
 
-**À regarder** : le bloc porte maintenant deux paragraphes. Le second, plus ancien, dit « où commence l'apprentissage suffisant, et où il est acquis » : même objet, autres mots que le texte neuf (« seuil minimal de réussite », « seuil de maîtrise »). Je ne l'ai pas touché (section 10).
+**À regarder** : le bloc porte maintenant deux paragraphes. Le second, plus ancien, dit « où commence l'apprentissage suffisant, et où il est acquis » : même objet, autres mots que le texte neuf (« seuil minimal de réussite », « seuil de maîtrise »). Je ne l'ai pas touché (section 11).
 
 **Nuance** : le texte dit « 75 % est une valeur de départ ». Il paraît aussi sur une échelle dont le seuil de maîtrise n'est pas à 75 % (une échelle de la personne, la démo, « Par standards » où « Acquis » commence à 62,5).
 
@@ -138,7 +138,7 @@ Si elle a une échelle « Mes niveaux » (vue simple), le même geste se refait 
 
 ## 8. Bancs
 
-**Vitest** (`cd tests && npm run test:unit`) : voir le résultat en fin de section.
+**Vitest** (`cd tests && npm run test:unit`) : 991 fichiers, 12 930 essais verts.
 
 Banc neuf, `tests/unit/echelle-de-depart-reussite-60-2026-11-29.test.js`, 13 essais : S (la source), K (le stock), L (un seul lecteur), T (le texte), A (l'Aide).
 
@@ -157,7 +157,31 @@ Bancs réécrits parce qu'ils figeaient 65 pour l'échelle **semée** (installat
 
 ⚠ **Rien n'a été joué sous WebKit** : WebKit n'est pas installé dans ce conteneur. Tout ce qui suit a été joué sous **Chromium** (`playwright.chromium.config.js`), qui n'est pas Safari : un indice, pas un verdict. Le verdict du Mac reste dû avant toute fusion.
 
-PLAYWRIGHT_A_COMPLETER
+**Essais réécrits parce qu'ils figeaient 65 pour un trimestre neuf (installation neuve, attendu).** Aucun ne représente une installation existante.
+
+| Essai | Ce qui change | Une note change ? |
+|---|---|---|
+| `echelle-de-depart-aucun-2026-11-22.spec.js` | Bornes 59,99 et 60, valeur 60 ; 59 % donne « I », 60 % donne « D ». | Non |
+| `niveau-sans-seuils.spec.js` | Le PDF de l'échelle (document de l'enseignant·e) imprime « 0 % - 59,99 % » et « 60 % - 74,99 % ». | Non |
+| `vue-simple.spec.js` | **La note d'Ada passe de 80 à 78** (E 100, M 75, D 60 : 235 / 3 = 78,3), à six endroits ; après ressaisie de « M » à 90, 83 au lieu de 85 ; les niveaux réglés disent 59,99 et 60. L'essai « Mettre à jour » changeait « D » de 65 à 60 : « D » valant déjà 60, il le change de 60 à 50 (note 80, par (100 + 90 + 50) / 3). | **Oui, installation neuve** |
+| `harness/vue-simple-modeles-actuels.reference.json` | Deux fragments de « Cumulative par niveaux » : la valeur de « D », 65 devient 60 (écran « pratique », écran « resultats »). | Non (une valeur de niveau affichée) |
+
+⚠ `vue-simple.spec.js` et la référence épinglée touchent la vue simple, où une autre session travaille : risque de conflit à la fusion, sur des lignes d'attente seulement. Aucun fichier d'application de la vue simple n'est touché.
+
+**Passage ciblé sous Chromium** : les 99 fichiers d'essais qui nomment l'échelle de départ, IDME ou la vue simple, soit 589 essais. Résultat : 550 verts, 22 sautés, 17 échecs. Chaque fichier en échec a été rejoué sur `main` (`5f8d4b19`) sous le même Chromium.
+
+| Échecs | Sur `main` | Verdict |
+|---|---|---|
+| `echelle-de-depart-aucun` (1) | vert | **Du lot.** Réécrit, vert depuis. |
+| `vue-simple-modeles-actuels-epingles` (2) | rouge aussi, sur l'écran « resultats » | **En partie du lot** : sur la branche, « Cumulative par niveaux » rougissait plus tôt, sur l'écran « pratique » (la valeur 65). Référence retouchée ; l'essai rougit maintenant comme sur `main`. Le fragment de l'écran « resultats » n'a pas pu être prouvé ici. |
+| `autoevaluation-consignes` (4), `bareme-3-evaluer` (2), `barre-outils-compacte` (2), `critere-algorithmique-calculs-4a` (1), `pratiques-898-echelle-a-l-adoption` (1), `registre-longitudinal-915` (1), `lot-a-anonymisation-enregistre:402` (1) | rouges aussi, mêmes essais | **Pas du lot.** Écarts de Chromium ou déjà présents sur `main`. |
+| `comptes-erreurs-stock-1142:115` (1), `lot-a-anonymisation-enregistre:129` (1) | verts | **Instabilité de charge** : rejoués seuls sur la branche, verts. |
+
+`vue-simple.spec.js` et `niveau-sans-seuils.spec.js` ont été joués après leur réécriture : verts (68 essais avec `echelle-de-depart-aucun`).
+
+**Ce qui n'a pas été joué.** Les 1 484 autres essais de la suite (ceux qui ne nomment ni l'échelle de départ, ni IDME, ni la vue simple) : un premier passage complet avançait trop lentement et a été arrêté. *Inférence, non mesure* : un essai qui dépend de la valeur semée de « D » sans nommer l'échelle de départ échapperait à ce filtre. Le verdict complet du Mac le dira.
+
+**Vitest, à la fin** : 991 fichiers, 12 930 essais verts (joué avant la réécriture des essais Playwright, qui ne touche aucun fichier lu par Vitest hors `tests/integration/`).
 
 ## 9. Preuve du break-test
 
@@ -172,7 +196,7 @@ Banc `echelle-de-depart-reussite-60-2026-11-29.test.js`, source modifiée puis r
 | Le semis réécrit une échelle de départ déjà là | K1, L2 |
 | Un second lecteur de `niveauxDefaut` (une fonction de repli) | L1 |
 
-BREAKTEST_PLAYWRIGHT
+**Au navigateur (Chromium), dans une copie de travail à part** : « D » remis à 65 et « I » à 64,99 dans `js/echelles.js`. Trois essais rougissent : « un trimestre neuf » de l'essai neuf, « le semis d'un trimestre neuf » d'`echelle-de-depart-aucun`, et « le PDF de l'échelle » de `niveau-sans-seuils`. L'essai « déjà installée à 65 » et les trois essais du texte restent verts, comme attendu : ils ne dépendent pas de la source.
 
 ## 10. Les gestes à faire sur l'iPad, dans l'aperçu
 
@@ -194,7 +218,7 @@ Aucune machine d'ici ne répond pour Safari : ces gestes sont dus.
 | `js/pratiques/pratiques-predefines.js:241` : `difficulte: 65`, le seul 65 vivant relevé en mesure c. | **2. Inscrire et continuer.** Rapporté, non changé (consigne du mandat). |
 | Le commentaire du semis disait « une douzaine de lecteurs » de `niveauxDefaut` ; il n'y en a qu'un. | **3. Commenter et oublier.** L'entrée du 29 nov. de l'en-tête le dit ; le banc L1 le verrouille. |
 | `js/tableau-bord-apercu.js:3360` : `determinerPattern`, un bloc entier en commentaire. | **3. Commenter et oublier.** Sans effet. |
-| Sous Chromium, des essais échouent déjà sur `main` (détail en section 8). | **2. Inscrire et continuer.** Sans lien avec ce lot ; à confronter au verdict du Mac. |
+| Sous Chromium, 12 essais échouent déjà sur `main` dans 7 fichiers (détail en section 8). Non mesuré : s'ils échouent aussi sous WebKit. | **2. Inscrire et continuer.** Sans lien avec ce lot ; à confronter au verdict du Mac. |
 
 **Trois décisions qui reviennent à Grégoire** :
 1. la démo : la passer à 60, ou la laisser à 65 (chiffres en section 4) ;
