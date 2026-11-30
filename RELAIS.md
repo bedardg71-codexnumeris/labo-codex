@@ -7,6 +7,20 @@
 
 ---
 
+## 29 NOV. 2026, 23 H 30 (Claude Code) : **1.262.0 SUR `main` ET EN LIGNE — « LA VUE SIMPLE EN POINTS, LA NOTE EN DEUX BLOCS ET LA RÉUSSITE À 60 % »** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub pas encore rendu
+
+**Le travail le plus récent vit sur `main`. Aucun travail en avance pour ce lot.** Feu vert conditionnel de Grégoire, confirmé à la seconde reprise (29 nov., 20 h 47). `main` avancé en avance rapide de `5f8d4b19f` à `94396bc19`, poussé à 23 h 20 depuis `../labo-codex-assemblage-1.262` (`HEAD:main`) : c'est là que vit le jeton du verdict. Le crochet a rejoué Vitest vert et lu le jeton vert. Aucun `--no-verify`.
+
+- **Ce qui part** : trois lots (l'échelle de départ et la réussite à 60 %, la vue simple pour trois familles, le calcul hybride unique), la release 1.262.0, build `1129-2050`.
+- **Deux arrêts avant le vert**, levés par Cowork puis par Grégoire : un essai de la vue simple qui suivait l'ancienne échelle ; puis, au premier verdict complet, le texte validé de CHIM-1 en retard sur l'écran (mis à jour, phrase acceptée par Grégoire le 29 nov. à 12 h 32) et la bulle de la palette d'évaluation compacte, rouge aussi sur `main`.
+- **Vitest** : 999 fichiers, 13 376 essais verts. **Verdict WebKit complet du Mac** sur `94396bc19`, de 20 h 53 à 23 h 20 : code 0, 18 rouges tous connus, 26 au second essai, aucun neuf.
+- ⚠ **Baseline du Mac : 18 → 19.** La bulle de la palette (`palette-evaluation-compacte.spec.js:308`) y entre sur décision de Grégoire, fiche **#1336** au BACKLOG. Verte au second essai à ce verdict : intermittente, à mesurer à froid.
+- **En ligne** : déploiement de production Netlify `6b0cf9aebf1af22af7f2e251`, publié le 29 nov. à 23 h 21 min 24 s (30 nov., 04:21:24 UTC), `commit_ref` `94396bc19`. Par son permalien : `version.json` dit 1.262.0, build `1129-2050` ; six fichiers identiques octet pour octet au commit.
+- ⚠ **GitHub, run `46352696150` de ce push : en cours à l'écriture de cette entrée, verdict non lu.** À lire à la prochaine ouverture. Le run de la 1.261.0 (`46206167535`) est ROUGE au verdict WebKit Linux (41 specs hors de sa base) : la base Linux attend toujours.
+- ⚠ **À trancher par Grégoire** : l'Aide (`index.html:10367`) nomme encore « Productions qui comptent dans la note », une liste que le calcul hybride unique a remplacée par « Où va chaque production ».
+- **Rien de supprimé** : ni branche, ni arbre. Les portes terrain des trois lots restent à regarder.
+- Le détail : `plans de travail/RAPPORT-2026-11-29-assemblage-1.262.0.md`, section « Seconde reprise ».
+
 ## 28 NOV. 2026, 19 H 30 (Claude Code) : **1.261.0 SUR `main` ET EN LIGNE — « LE DEVIS MINISTÉRIEL, DES MÉMOS, ET DES FAMILLES DÉDUITES DE TES RÉGLAGES »** — verdict WebKit complet du Mac VERT ; verdict de GitHub pas encore rendu
 
 **Le travail le plus récent vit sur `main`. Aucun travail en avance pour ce lot.** Feu vert de Grégoire dans la session (« 1 » : pousser maintenant), le 28 nov. vers 19 h 20. `main` avancé en avance rapide de `9ccdd3015` à `0e1eb1118`, poussé à 19 h 23 depuis `../labo-codex-assemblage-1128` (`lot/assemblage-2026-11-28:main`) : c'est là que vit le jeton du verdict. Le crochet a rejoué Vitest vert et lu le jeton vert.

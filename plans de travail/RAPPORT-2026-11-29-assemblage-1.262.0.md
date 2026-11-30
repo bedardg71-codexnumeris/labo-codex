@@ -1,6 +1,8 @@
 # Rapport — assemblage de la 1.262.0 (29 novembre 2026, soir)
 
-**ARRÊTÉ : rien n'est en ligne, parce que le verdict WebKit complet du commit de release `5917e6ae3` rend deux essais nouvellement rouges, dont un texte d'écran changé par le lot du calcul (voir « Reprise », en fin de rapport).**
+**EN LIGNE : la 1.262.0 (build `1129-2050`) est sur `main` à `94396bc19` et publiée par Netlify le 29 nov. à 23 h 21 ; verdict WebKit complet du Mac vert sur ce commit, aucune rougeur nouvelle (voir « Seconde reprise », en fin de rapport).**
+
+> Second arrêt, à 20 h 40, levé par la seconde reprise du mandat : ARRÊTÉ : rien n'est en ligne, parce que le verdict WebKit complet du commit de release `5917e6ae3` rend deux essais nouvellement rouges, dont un texte d'écran changé par le lot du calcul (voir « Reprise », en fin de rapport).
 
 > Premier arrêt, à 17 h 45, levé par la reprise du mandat : ARRÊTÉ : rien n'est en ligne, parce qu'un essai de `tests/integration/vue-simple-points.spec.js` est rouge au point 4 a du mandat (il attend 83, l'écran dit 80), et que le mandat interdit d'y changer une attente.
 
@@ -210,3 +212,67 @@ Run `46206167535`, commit `0e1eb111`, job « Playwright — verdict » (WebKit L
 - `main` et `origin/main` : `5f8d4b19`, inchangés. Rien n'est en ligne, Netlify n'a rien reçu.
 - Branche `assemblage/1.262.0-2026-11-29` poussée, avec le commit de release `5917e6ae3` et ce rapport. Aucune branche supprimée, aucune demande de fusion fermée.
 - Aucun `--no-verify`, aucun contournement de crochet. Aucun essai corrigé ni référence régénérée après le verdict.
+
+---
+
+## Seconde reprise (29 novembre, de 20 h 47 à 23 h 30)
+
+Décidée par Grégoire à 20 h 47 (« on relance »). Son feu vert conditionnel tient, avec une condition changée : l'essai de la bulle de la palette, rouge aussi sur `main`, devient un échec connu. Rien de l'application ne change : le commit `94396bc19` ne touche que le texte validé, la baseline, le BACKLOG et les fichiers du build. Les sections R4, R5 et R7 ci-dessus décrivent l'état d'avant.
+
+### S1. CHIM-1 : le texte validé suit l'écran
+
+Le diff de `plans de travail/TEXTES-2026-10-29-standards-lot-5.md` (section 8), en entier :
+
+```diff
+@@ -95,7 +95,9 @@ L'Aide, PAN – Standards (`index.html:~10285`), aujourd'hui : « Sans aucun art
+-> Sans aucun artefact, la note se calcule à partir de toutes tes productions évaluées, quels que soient leur type et leur pondération, sauf les diagnostiques et celles que tu décoches dans ta pratique, sous « Productions qui comptent dans la note ». Une évaluation terminale est facultative.
++> Sans aucun artefact, la note se calcule à partir de tes productions évaluées. Deux sortes de productions n'entrent pas dans la note : les productions diagnostiques, et les productions que tu ranges « Hors de la note » dans ta pratique, sous « Où va chaque production ». Une évaluation terminale est facultative.
++
++Provenance de la phrase de l'encadré : récrite et acceptée par Grégoire le 29 nov. 2026 (12 h 32), posée à l'écran par le lot du calcul hybride unique (`c9218f397`) ; elle remplace la phrase du 29 oct. (« …à partir de toutes tes productions évaluées, quels que soient leur type et leur pondération, sauf les diagnostiques et celles que tu décoches dans ta pratique, sous « Productions qui comptent dans la note ». »).
+
+```
+
+Ni `tests/integration/standards-sans-portfolio-lot-3.spec.js` ni `js/productions.js` ne sont touchés. Le spec rejoué seul sous WebKit (`--retries=0`) : 2 sur 2 verts, en 2,2 s.
+
+**Autres textes de ce fichier lus par un essai.** Aucun qui ne s'affiche plus. Un cas à trancher, non touché : la première citation de la section 8, celle de l'Aide, dit encore « …celles que tu décoches dans ta pratique, sous « Productions qui comptent dans la note » ». L'Aide l'affiche toujours (`index.html:10367`) et `tests/unit/sentinelle-standards-sans-portfolio.test.js:977` l'y lit (`citations(8)[0]`) : l'essai est vert parce que l'écran et le texte concordent. Mais la liste que la phrase nomme est partie avec le lot du calcul, remplacée par « Où va chaque production » (ce que disent les commentaires de la même sentinelle, l. 526 et 641). **Issue : inscrire et continuer** ; ce sont des mots que l'utilisateur lit, la phrase revient à Grégoire. Je ne lui ai pas donné d'identifiant au BACKLOG : aucun symptôme vécu, et le mandat demandait une liste au rapport.
+
+### S2. La bulle de la palette : échec connu, fiche #1336
+
+La ligne ajoutée aux `echecsConnus` de `scripts/playwright-baseline.json` (`totalEchecsConnus` : 18 → 19) :
+
+```
+"palette-evaluation-compacte.spec.js › La palette Évaluation compacte › la bulle : toucher un nom ouvre sa description, toucher ailleurs ou un autre nom la ferme, jamais deux"
+```
+
+Et son motif, en regard (`_note20261129`) : « 29 nov. 2026 (décision de Grégoire, 20 h 47, seconde reprise de l'assemblage 1.262.0) : […] entre aux échecs CONNUS, lui seul. Motif : rouge sur main à 5f8d4b19, rejoué seul trois fois le 29 nov., aucun des trois lots de la 1.262.0 ne touche la palette. Vert au verdict du Mac de la 1.261.0 la veille, sur le même code : à mesurer à froid (#1336). Ni l'essai ni le code de la palette ne sont touchés. Il sort de la liste quand #1336 est levé. »
+
+La fiche du BACKLOG, en tête de « A faire » : **#1336 – La bulle de la palette d'évaluation compacte ne s'ouvre pas au toucher sous WebKit ; vert au verdict de la 1.261.0, rouge le lendemain sur le même code ; à mesurer à froid.** Elle porte l'essai (l. 308, attente de la l. 314), les mesures du 29 nov., ce qui n'est pas établi et ce qu'il reste à faire à froid.
+
+**L'identifiant.** Mesuré sur toutes les branches locales et distantes (`BACKLOG.md` et `SUIVI-BUGS.md`) : le plus haut pris est #1335 (le lot de l'échelle, fusionné ici) ; #1336 n'est nulle part. **Supposé** : #1325 à #1334, libres eux aussi, sont laissés de côté au cas où Cowork les aurait réservés à d'autres sessions, comme il l'a fait pour #1321 à #1324.
+
+### S3. Le build repris
+
+`node scripts/release.mjs --build-only` : la 1.262.0 garde son numéro, le build passe de `1129-1804` à `1129-2050`. Les quatre points de vérité concordent : `version.json` et `version.js` (`{"build":"1129-2050","beta":"1.262.0"}`), les deux valeurs de `js/init-inline.js` (l. 102 et 103), `js/main.js` (l. 23). Jetons anti-cache : les fichiers changés depuis la 1.261.0 avancent d'une lettre (`20261129a` → `20261129b` ; `js/echelles.js`, `b` → `c`) ; le crochet de commit les a acceptés sans retouche à la main, et la sentinelle Vitest des jetons est verte.
+
+**Vitest entier** sur l'arbre du commit `94396bc19` : 999 fichiers, 13 376 essais, tous verts (`npm run test:unit`, 54 s). Rejoué vert par le crochet au push.
+
+### S4. Le verdict WebKit complet — VERT
+
+`node scripts/verifier-playwright.mjs` sous `caffeinate -i`, de 20 h 52 min 53 s à 23 h 19 min 35 s, sur `94396bc19`, lancé une fois la charge retombée à 3,4 après Vitest. Sur secteur, éveil complet tenu, aucune veille, échange au plus haut 808 Mo, pression 1 (293 relevés). **Code 0 : aucune rougeur nouvelle.** Le jeton dit : 18 échecs connus de la baseline, inchangés ; 26 specs vertes au second essai. Le script ne rend pas le compte total des essais joués.
+
+- **Aucun essai rejoué à la main** : rien n'était rouge hors de la baseline.
+- **La bulle de la palette a été VERTE AU SECOND ESSAI à ce passage**, rouge au premier. Le script le signale : « 1 spec connue verte au second essai — à passer aux intermittentes, pas à retirer ». Je n'ai rien changé à la baseline après le verdict (le mandat l'interdit, et toute retouche coûterait une passe). L'observation est versée à la fiche #1336 : l'essai est donc intermittent sur ce code, pas rouge de façon stable, ce qui s'accorde avec le vert de la 1.261.0.
+- **Les 26 vertes au second essai** sont dans le journal `~/Library/Caches/labo-codex-verdict/verdict-1.262.0-94396bc1.log`. Le passage d'avant en comptait 26 aussi, pas les mêmes : je n'ai pas fait le rapprochement.
+
+### S5. En ligne (points 8 et 10 du mandat d'origine)
+
+- **`main`** : avancé en avance rapide de `5f8d4b19f` à `94396bc19`, poussé à 23 h 20 depuis `../labo-codex-assemblage-1.262` (`HEAD:main`), là où vit le jeton. Le crochet a rejoué Vitest vert et lu le jeton vert. Aucun `--no-verify`.
+- **Netlify** : déploiement de production `6b0cf9aebf1af22af7f2e251`, publié le 29 nov. à 23 h 21 min 24 s (30 nov., 04:21:24 UTC), `commit_ref` `94396bc19`. Par son permalien, `version.json` dit 1.262.0, build `1129-2050` ; `index.html`, `styles.css`, `js/main.js`, `js/productions.js`, `js/vue-simple.js` et `js/changelog-data.js` identiques octet pour octet au commit. `https://app.codexnumeris.org` répond 302 (Cloudflare Access) : non contourné, c'est le déploiement courant du projet qui fait foi.
+- **GitHub** : run `46352696150` du push, lancé à 23 h 21 min 03 s sur `94396bc19`, en cours à l'écriture de ce rapport. Verdict non lu. Le run de la 1.261.0 (`46206167535`) reste rouge sous WebKit Linux (R6).
+- **Aucune branche supprimée**, aucun arbre retiré, aucune demande de fusion fermée.
+
+### S6. Écarts et état laissé
+
+- Le verdict a tourné en tâche de fond de la session, seul processus lancé pendant sa durée : il ne tient pas dans un appel en avant-plan. C'est un écart avec la règle « aucun shell de fond » du 13 nov.
+- Ce rapport, l'ajout à la fiche #1336 et l'entrée de `RELAIS.md` partent ensuite dans un commit de documentation, sans verdict propre (aucun chemin observable).
+- Reste dû : lire le verdict du run GitHub ; la phrase de l'Aide (S1) ; #1336 à froid, et le passage éventuel de l'essai aux intermittentes ; les portes terrain des trois lots, inchangées par cette reprise.
