@@ -95,7 +95,9 @@ L'Aide, PAN – Standards (`index.html:~10285`), aujourd'hui : « Sans aucun art
 > Sans aucun artefact, elle se calcule à partir de toutes tes productions évaluées, quels que soient leur type et leur pondération, sauf les diagnostiques et celles que tu décoches dans ta pratique, sous « Productions qui comptent dans la note ».
 
 L'encadré « À vérifier » des Productions (`js/productions.js:~368`, validé au lot 3), aujourd'hui : « Sans aucun artefact, la note se calcule à partir de toutes tes productions évaluées, sauf les diagnostiques, quels que soient leur type et leur pondération. Une évaluation terminale est facultative. »
-> Sans aucun artefact, la note se calcule à partir de toutes tes productions évaluées, quels que soient leur type et leur pondération, sauf les diagnostiques et celles que tu décoches dans ta pratique, sous « Productions qui comptent dans la note ». Une évaluation terminale est facultative.
+> Sans aucun artefact, la note se calcule à partir de tes productions évaluées. Deux sortes de productions n'entrent pas dans la note : les productions diagnostiques, et les productions que tu ranges « Hors de la note » dans ta pratique, sous « Où va chaque production ». Une évaluation terminale est facultative.
+
+Provenance de la phrase de l'encadré : récrite et acceptée par Grégoire le 29 nov. 2026 (12 h 32), posée à l'écran par le lot du calcul hybride unique (`c9218f397`) ; elle remplace la phrase du 29 oct. (« …à partir de toutes tes productions évaluées, quels que soient leur type et leur pondération, sauf les diagnostiques et celles que tu décoches dans ta pratique, sous « Productions qui comptent dans la note ». »).
 
 ## 9. Le bloc « PAN – Standards » de l'Aide (les familles de pratiques)
 

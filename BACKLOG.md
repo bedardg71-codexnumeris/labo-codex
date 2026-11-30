@@ -2,6 +2,7 @@
 
 > **Pour Claude** : Ce fichier liste les **items ouverts** uniquement. L'historique complet des items livrés (313 items, fév-mai 2026) vit dans `BACKLOG-ARCHIVE.md`.
 >
+> **Dernier ID utilisé : #1336** (29 nov. 2026, `assemblage/1.262.0-2026-11-29`, la release 1.262.0 — #1336 : la bulle de la palette d'évaluation compacte ne s'ouvre pas au toucher sous WebKit, essai inscrit aux échecs connus du Mac, non corrigé ; #1335 pris par `claude/echelle-depart-60-pourcent-6dl9zf`, fusionné ici ; mesuré sur toutes les branches : #1336 libre ; #1325 à #1334 laissés libres, au cas où Cowork les aurait réservés à une autre session).
 > **Dernier ID utilisé : #1322** (27 nov. 2026, `lot/suivi-2026-11-27` — #1321 : la légende du graphique des critères d'un profil insérait le nom sans `echapperHtml`, corrigé le jour même ; #1322 : le dépistage reconnaît aussi un critère à son début, inscrit sans code ; #1321 à #1324 réservés à ce lot par Cowork, une autre session en reçoit d'autres).
 >
 > **Dernier ID utilisé : #1320** (26 nov. 2026, `lot/version-2026-11-25`, la release 1.259.0 — #1319 : le bug de la copie exportée sans ses annotations, corrigé, à SUIVI-BUGS (c'était #1311 sur `correctif/copie-exportee-annotee`) ; #1320 : `carte-aide-materiel` I1 à 1180 × 820, rouge sur `main`, inscrit sur consigne de Cowork, non corrigé).
@@ -139,6 +140,10 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 ---
 
 ## A faire
+
+### #1336 · La bulle de la palette d'évaluation compacte ne s'ouvre pas au toucher sous WebKit, 29 novembre 2026 (mesuré au verdict WebKit du Mac par l'assemblage de la 1.262.0 ; inscrit sur décision de Grégoire, 20 h 47, sans code)
+
+- [ ] **#1336 – La bulle de la palette d'évaluation compacte ne s'ouvre pas au toucher sous WebKit ; vert au verdict de la 1.261.0, rouge le lendemain sur le même code ; à mesurer à froid.** Non vécu par Grégoire : mesuré au banc. L'essai : `tests/integration/palette-evaluation-compacte.spec.js:308`, « la bulle : toucher un nom ouvre sa description, toucher ailleurs ou un autre nom la ferme, jamais deux ». Après le toucher de « Nuance », `#tooltip-bulle` ne reçoit jamais `tooltip-visible` (l. 314, délai de 30 s). **Mesures du 29 nov.** : rouge aux deux essais du verdict complet sur `5917e6ae3`, rouge rejoué seul ; rouge rejoué seul trois fois, sur `main` à `5f8d4b19` puis après la première et la deuxième fusion de l'assemblage. Aucun des trois lots de la 1.262.0 ne touche la palette, la bulle ou l'évaluation. **Non établi** : pourquoi il était vert au verdict du Mac de la 1.261.0 la veille, sur le même code ; son voisin du même fichier (« la bulle d'aide générale du nom ») n'est vert qu'au second essai le 29 nov. **Inscrit aux échecs connus** de `scripts/playwright-baseline.json` (`_note20261129`), lui seul ; il en sort quand cette fiche est levée. **À faire, à froid** : le rejouer seul plusieurs fois sur `main`, `--retries=0`, pour dire s'il est rouge de façon stable ou intermittent ; puis seulement chercher si c'est l'essai (le toucher simulé) ou la palette. Ni l'essai ni le code de la palette n'ont été touchés. Pas encore éprouvé sur l'iPad : si la bulle ne s'ouvre pas au doigt sur un vrai appareil, c'est un bug vécu et la fiche change de rang.
 
 ### #1335 · Les notes enregistrées de la démo ne sont pas celles que le moteur calcule, 29 novembre 2026 (mesuré par la session de l'échelle de départ, `claude/echelle-depart-60-pourcent-6dl9zf` ; inscrit sur consigne de Cowork, sans code)
 
