@@ -1,6 +1,8 @@
 # Rapport — assemblage de la 1.262.0 (29 novembre 2026, soir)
 
-**ARRÊTÉ : rien n'est en ligne, parce qu'un essai de `tests/integration/vue-simple-points.spec.js` est rouge au point 4 a du mandat (il attend 83, l'écran dit 80), et que le mandat interdit d'y changer une attente.**
+**ARRÊTÉ : rien n'est en ligne, parce que le verdict WebKit complet du commit de release `5917e6ae3` rend deux essais nouvellement rouges, dont un texte d'écran changé par le lot du calcul (voir « Reprise », en fin de rapport).**
+
+> Premier arrêt, à 17 h 45, levé par la reprise du mandat : ARRÊTÉ : rien n'est en ligne, parce qu'un essai de `tests/integration/vue-simple-points.spec.js` est rouge au point 4 a du mandat (il attend 83, l'écran dit 80), et que le mandat interdit d'y changer une attente.
 
 - Branche : `assemblage/1.262.0-2026-11-29`, partie de `origin/main` à `5f8d4b19` (la 1.261.0, vérifié avant de partir).
 - Arbre : `../labo-codex-assemblage-1.262` (à part ; l'arbre principal n'a pas été touché).
@@ -94,3 +96,117 @@ Deux décisions, toutes deux à Grégoire ou à la session de la vue simple, par
 2. **Les écrans épinglés.** Trancher si l'attribut `style="--tn-zone-case: 0px;"` sur l'hôte est voulu. S'il l'est, la référence se reprend sous WebKit (`EPINGLER=1`), et l'écran « accueil » se relit du même coup. S'il ne l'est pas, c'est `js/tableau-notation.js:793` qui ne devrait rien poser quand la zone est absente.
 
 Ensuite seulement : reprendre ce mandat au point 4 a, sur cette branche, puis les points 5 à 8. Toute correction après un verdict rouge coûte une passe complète ; mieux vaut lever les deux avant de lancer les deux heures et demie.
+
+---
+
+## Reprise (29 novembre, de 17 h 55 à 20 h 40)
+
+Les deux points du premier arrêt ont été tranchés par Cowork. Les sections 3, 4, 7 et 8 ci-dessus décrivent l'état d'avant la reprise.
+
+### R1. L'essai de la reprise en niveaux : les deux mesures
+
+| Arbre | Résultat de `vue-simple-points.spec.js:401` |
+|---|---|
+| La vue simple seule (`493ec853`) | vert, à 83 |
+| `main` + l'échelle + la vue simple (`402771f95`) | rouge : 83 attendu, 80 lu |
+
+C'est ce que la reprise demandait de mesurer. L'attente est alignée : `'80'`, avec le calcul en commentaire (`(100 + 60) ÷ 2 = 80`) et la mention que la valeur suit l'échelle de départ semée.
+
+**Autres attentes calculées avec « D » à 65 dans les bancs de la vue simple.** Aucune ne passe par hasard : toutes celles qui citent 65 sèment leur propre échelle, et restent vertes sans retouche.
+
+- `tests/unit/vue-simple-points-vrai-calcul.test.js` (l. 26, 285, 306) : échelle du banc, « D » à 65 ; le jumeau Vitest de l'essai, toujours à 83.
+- `tests/unit/vue-simple-trois-familles.test.js` (l. 30), `tests/unit/vue-simple.test.js` (l. 382-383, 463-465), `tests/unit/tableau-notation-1.test.js` (l. 22, 38, 63, 180-182) : échelles du banc.
+- `tests/integration/vue-simple.spec.js` (l. 853, 1025, 1694) : une échelle à deux niveaux semée par l'essai, dont 65 est un seuil, pas la valeur de « D ».
+- Dans `vue-simple-points.spec.js` et `vue-simple-trois-familles.spec.js`, aucun autre essai n'inscrit « D » avec l'échelle de départ.
+
+### R2. La référence épinglée : le diff
+
+Relevé sous WebKit par `EPINGLER=1`, puis seul l'écran « resultats » reporté. Diff du fichier de référence, en entier :
+
+- `STD-n-meilleurs.resultats` : 4 812 → 4 841 caractères, un seul écart, à la position 85 : `class="tableau-notation"` devient `class="tableau-notation" style="--tn-zone-case: 0px;"`.
+- `SPE-simple.resultats` : 4 499 → 4 528 caractères, le même écart, à la même position.
+
+Rien d'autre. Les quatre autres écrans du relevé (« choix », « pratique », « note », « accueil ») sont identiques à la référence pour les deux modèles ; l'écran « accueil », non vérifié au premier arrêt, l'est donc maintenant.
+
+### R3. Du point 4 a à la release
+
+- **Point 4 a**, sans autre attente changée : `vue-simple-points.spec.js` 14 sur 14 et les écrans épinglés 2 sur 2 sous WebKit ; les deux bancs Vitest, 245 essais verts. Commit `8825e569f`.
+- **Changelog** : entrée `1.262`, `vert`, titre et huit lignes du mandat mot pour mot, typographie du fichier (`&nbsp;` autour des guillemets, devant « : » et « % », apostrophes courbes), sans date.
+- **Release** : `node scripts/release.mjs minor` → 1.262.0, build `1129-1804`. Les quatre points de vérité concordent (`version.json`, `version.js`, les deux valeurs de `js/init-inline.js`, `js/main.js`). 50 jetons posés au jour du build. **Un jeton retouché à la main** : le crochet a refusé `js/echelles.js?v=20261129a`, déjà servi par un commit de la branche de l'échelle (`a6ab52ef`) ; j'ai posé `20261129b`, la lettre qu'il proposait. `js/pack-demo-10.js` n'a pas de jeton dans `index.html` : il est chargé par `js/demo-namespace.js` avec son propre jeton.
+- **Vitest entier** sur le commit de release `5917e6ae3` : 999 fichiers, 13 376 essais, tous verts. Lancé par `npm run test:unit` et non `npm test`, qui enchaîne Playwright (skill de release).
+
+### R4. Le verdict WebKit complet — ROUGE
+
+`node scripts/verifier-playwright.mjs` sous `caffeinate -i`, de 18 h 07 à 20 h 35, sur `5917e6ae3`. Éveil tenu, aucune veille, secteur, échange au plus haut 808 Mo. Code 1. Le jeton dit : 20 échecs connus de la baseline, 26 specs vertes au second essai, **2 specs nouvellement rouges**. Le script ne rend pas le compte total des essais joués.
+
+**Rouge 1 — un texte d'écran.** `standards-sans-portfolio-lot-3.spec.js:57`, « CHIM-1 · laboratoires et examens pondérés, aucun « Artefact » : la zone dit le texte 1, une seule ligne, sans bouton ». Rejoué une fois, seul : rouge encore, en moins d'une seconde.
+
+- Attendu : « Sans aucun artefact, la note se calcule à partir de toutes tes productions évaluées, quels que soient leur type et leur pondération, sauf les diagnostiques et celles que tu décoches dans ta pratique, sous « Productions qui comptent dans la note ». Une évaluation terminale est facultative. »
+- Reçu : « Sans aucun artefact, la note se calcule à partir de tes productions évaluées. Deux sortes de productions n'entrent pas dans la note : les productions diagnostiques, et les productions que tu ranges « Hors de la note » dans ta pratique, sous « Où va chaque production ». Une évaluation terminale est facultative. »
+- **Fait.** Le texte neuf entre avec le lot du calcul (`c9218f397`, « textes relus »). L'essai lit son attendu dans `plans de travail/TEXTES-2026-10-29-standards-lot-5.md` (section 8), qu'aucun des trois lots n'a touché, pas plus que le spec.
+- **Inférence.** Le lot du calcul a changé une phrase lue à l'écran sans reporter le texte validé du 29 octobre ; jugé sous Chromium, où ce banc n'avait pas été joué.
+
+**Rouge 2 — antérieur aux trois lots.** `palette-evaluation-compacte.spec.js:308`, « la bulle : toucher un nom ouvre sa description, toucher ailleurs ou un autre nom la ferme, jamais deux ». Message : `page.waitForFunction: Test timeout of 30000ms exceeded` à la ligne 314 (la bulle `#tooltip-bulle` ne devient jamais visible après le toucher de « Nuance »). Rejoué une fois, seul : rouge encore.
+
+- **Fait.** Rejoué seul sur `main` (`5f8d4b19`), puis après la première et la deuxième fusion : rouge les trois fois. Aucun des trois lots ne touche un fichier de palette, de bulle ou d'évaluation.
+- **Non établi.** Pourquoi il était vert au verdict du Mac de la 1.261.0 hier et rouge ce soir sur le même code. Son voisin du même fichier est vert au second essai ce soir.
+
+**Les 26 vertes au second essai** sont dans le jeton (`scripts/.verdict-playwright.json`, non versionné) et dans le journal `~/Library/Caches/labo-codex-verdict/verdict-1.262.0-5917e6ae.log`. Elles ne bloquent pas.
+
+### R5. Ce que je ferais, sans le faire
+
+1. **CHIM-1 : c'est à Grégoire**, parce que c'est un mot que l'utilisateur lit. Soit la phrase neuve est la bonne : le texte validé (`TEXTES-2026-10-29-standards-lot-5.md`, section 8) se met à jour, et l'essai suit tout seul. Soit l'ancienne tient : c'est `c9218f397` qui se reprend. La phrase neuve cite « Où va chaque production », le nom du bloc livré par ce même lot ; l'ancienne cite « Productions qui comptent dans la note », qui n'existe plus à l'écran (mon inférence, à vérifier dans la fiche).
+2. **La palette : un lot à part.** Mesurer d'abord sur le Mac, à froid, si l'essai est rouge sur `main` de façon stable ; s'il l'est, il a sa place dans la baseline ou dans un correctif, pas dans cette release.
+3. **Ensuite**, un nouveau verdict complet sur le commit corrigé : un jeton rouge ne se reporte pas. La release 1.262.0 de cette branche garde son numéro tant que rien n'est sur `main` ; son build se reprendra par `release.mjs --build-only`.
+
+### R6. Le run GitHub rouge de la 1.261.0 (noté, non traité)
+
+Run `46206167535`, commit `0e1eb111`, job « Playwright — verdict » (WebKit Linux). Ce n'est pas un essai mais **41 specs nouvellement rouges**, dans 27 fichiers : 2 000 essais joués, 1 911 verts, 34 verts au second essai, 55 rouges, 67 sautés ; 14 échecs connus de la baseline Linux. Le journal du job ne donne que les noms : **les messages n'y sont pas**, ils sont dans les rapports des vingt morceaux, que je n'ai pas ouverts. À noter : les deux essais de `vue-simple-modeles-actuels-epingles.spec.js` y sont, sur le code de `main` d'avant les trois lots.
+
+- aide-lot-2c-bis-1152.spec.js › #1152 lot 2c bis · la recherche trouve le profil, le report et le recalcul des captures dans le Suivi
+- carte-aide-materiel-2026-11-13.spec.js › I1 · 1180 × 820 : l’interrupteur, éteint à la première arrivée ; allumé, la carte ; éteint, ni carte ni consigne ; l’état laissé à l’arrivée suivante ; la sortie de la carte l’éteint
+- en-tete-epure-2026-11-07.spec.js › une rangée d'onglets qui déborde au bureau défile, avec un fondu au bord
+- evaluation-lot-2026-11-27.spec.js › Exporter pour Léa, une seule évaluation prête : la phrase sous le bouton, l'onglet habillé (sombre et clair), puis le PDF
+- grilles-sous-criteres-condense.spec.js › iPad › sous-critères · créer le premier, nommer, recharger, réordonner, retirer ; aucun code d’annotation
+- groupe-nomme-son-cours-872b.spec.js › #872 B · deux cours portent « 00001 » : deux entrées, liste, ajout, édition, suppression et nouveau groupe par couple
+- je-regarde-commentaires-2026-11-22.spec.js › B · 1180 × 820 : les huit bulles de « Je regarde », mot pour mot ; « Français écrit » ; six codes, 300 mots ; le confinement ; « Refaire »
+- je-regarde-commentaires-2026-11-22.spec.js › B · 820 × 1180 : les huit bulles de « Je regarde », mot pour mot ; « Français écrit » ; six codes, 300 mots ; le confinement ; « Refaire »
+- je-regarde-evaluer-2026-11-18.spec.js › B · 1180 × 820 : le modèle d’« Évaluer une première production », de bout en bout, dans l’ordre du 15 nov. ; le confinement ; la remise à neuf
+- je-regarde-lire-ta-classe-2026-11-22.spec.js › B · 1180 × 820 : les huit bulles de « Je regarde », mot pour mot ; Tapir Doux évalué, son plan ; le confinement ; « Refaire »
+- je-regarde-lire-ta-classe-2026-11-22.spec.js › B · 820 × 1180 : les huit bulles de « Je regarde », mot pour mot ; Tapir Doux évalué, son plan ; le confinement ; « Refaire »
+- je-regarde-recevoir-2026-11-17.spec.js › B · 1180 × 820 : le modèle de « Recevoir », de bout en bout ; l’export ; le confinement des clés et des blobs ; la remise à neuf
+- je-regarde-recevoir-2026-11-17.spec.js › B · 820 × 1180 : le modèle de « Recevoir », de bout en bout ; l’export ; le confinement des clés et des blobs ; la remise à neuf
+- lot-a-anonymisation-enregistre.spec.js › R5 présences par sous-groupe : après la bascule en anonymisation, la séance garde ses élèves et « Verrouiller la saisie » écrit
+- nous-faisons-donnees-2026-11-19.spec.js › la bulle 3, chemin par chemin : partage, téléchargement (le geste se grise), copies manquantes (1180 × 820)
+- nous-faisons-donnees-2026-11-19.spec.js › la bulle 3, chemin par chemin : partage, téléchargement (le geste se grise), copies manquantes (820 × 1180)
+- nous-faisons-donnees-2026-11-19.spec.js › la fenêtre de choix de bout en bout : la confirmation présente, puis absente à la reprise ; le genre de chaque ligne ; la fin (1180 × 820)
+- nous-faisons-donnees-2026-11-19.spec.js › la fenêtre de choix de bout en bout : la confirmation présente, puis absente à la reprise ; le genre de chaque ligne ; la fin (820 × 1180)
+- nous-faisons-recevoir-2026-11-19.spec.js › voie des fichiers : la confirmation, présente puis absente à la reprise ; le genre de chaque ligne ; les deux formes de la bulle 4 ; la fin (1180 × 820)
+- nous-faisons-recevoir-2026-11-19.spec.js › voie des fichiers : la confirmation, présente puis absente à la reprise ; le genre de chaque ligne ; les deux formes de la bulle 4 ; la fin (820 × 1180)
+- par-standards-lots-3-4.spec.js › « CIB » ne s'affiche nulle part : tableau, fenêtre, profil, fiche, Comparateur (menus, maquettes, CSV) ; la pratique par standards se lit « STD »
+- par-standards-lots-3-4.spec.js › la fenêtre d'une case : le niveau retenu en clair, et le dernier niveau plus bas dit dans le texte
+- par-standards-lots-3-4.spec.js › la fiche de la pratique : le double seuil, éteint au départ ; allumé, son seuil et son plafond ; sans cible terminale, il ne s'allume pas et l'écran dit pourquoi
+- par-standards-lots-3-4.spec.js › le profil, section « Cibles » : la note et son récit, puis chaque cible et ses inscriptions ; « Pas encore de note » sans chiffre
+- parcours-2-ma-classe-2026-11-09.spec.js › de « Découvrir » à sa propre classe : « Commencer avec ma classe », le Cadre bloc par bloc, « Plus tard » puis « Reprendre », la première saisie, la bande (1180 px)
+- parcours-2-ma-classe-2026-11-09.spec.js › la porte de l’accueil commence à la première étape non faite ; avant le premier cours, l’étape 7 le dit, « D’accord » la ferme, « Reprendre » la rouvre
+- parcours-2-ma-classe-2026-11-09.spec.js › les formulaires du Cadre : une flèche par champ obligatoire vide, qui part quand il est rempli, et celle du bouton ; à la fin, le bouton seul
+- parcours-5-monter-ton-cours-2026-11-09.spec.js › « Monter ton cours » : les sept étapes, la variante ⚠, « Plus tard » et « Reprendre » à l’étape 4 (1180 px)
+- parcours-7-lire-ta-classe-2026-11-09.spec.js › les neuf étapes en faisant les gestes, sans grille de dépistage désignée (1180 px, sombre)
+- parcours-7-lire-ta-classe-2026-11-09.spec.js › les neuf étapes en faisant les gestes, sans grille de dépistage désignée (820 × 1180, l’iPad debout, sombre)
+- parcours-8-commentaires-2026-11-09.spec.js › 820 px : aucun avis ne couvre la bulle, l’orange de la grille restant affiché de l’étape 7 à la fin
+- parcours-je-regarde-2026-11-16.spec.js › « Mettre ta classe en place », Je regarde : la bonne section, son nom encadré, la bulle après le défilement, les deux états de « Remplir »
+- perspective-coins-2026-11-17.spec.js › A2 · « Perspective » seule laisse la balance automatique ; « Luminosité » la remplace, à l’import comme à l’aperçu ; le badge en mots d’enseignant
+- planif-palette-compacte.spec.js › à la souris › le bouton de l'en-tête passe à la version compacte, s'en souvient, et revient ; il ne déplace pas la palette
+- pratiques-898-echelle-a-l-adoption.spec.js › #898 · les deux gestes d'adoption demandent l'échelle, et les trois écrans disent la même note
+- profil-942-lecon-manquee.spec.js › profil › Engagement, en anonymisation : les mêmes leçons sous les absences ; ni nom, ni DA, ni groupe réels ; plus de « Gr. ? »
+- tableau-de-notation-1.spec.js › Tableau de notation · le débordement à 820 px › standards : un bord estompé du côté où il reste des colonnes, qui disparaît au bout ; les flèches amènent la case dans la vue
+- tampons-observation-lot-1-regler.spec.js › Tampons d’observation, lot 1 — retouche : le critère voyage toujours › cocher, écrire un critère, décocher, exporter, réimporter dans un espace vide, recocher : le critère est là
+- vue-simple-modeles-actuels-epingles.spec.js › « Cumulative par niveaux » : les cinq écrans de la vue simple sont ceux de la 1.252.0
+- vue-simple-modeles-actuels-epingles.spec.js › « Par spécifications » : les cinq écrans de la vue simple sont ceux de la 1.252.0
+- vue-simple.spec.js › Vue simple · elle ne nomme rien qui n'existe pas › novice : aucun écran atteignable ne porte un mot de la liste (« codex » dans la seule phrase qui l'introduit)
+
+### R7. État laissé
+
+- `main` et `origin/main` : `5f8d4b19`, inchangés. Rien n'est en ligne, Netlify n'a rien reçu.
+- Branche `assemblage/1.262.0-2026-11-29` poussée, avec le commit de release `5917e6ae3` et ce rapport. Aucune branche supprimée, aucune demande de fusion fermée.
+- Aucun `--no-verify`, aucun contournement de crochet. Aucun essai corrigé ni référence régénérée après le verdict.
