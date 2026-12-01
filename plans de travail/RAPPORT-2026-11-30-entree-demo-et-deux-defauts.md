@@ -11,6 +11,10 @@ Reste : le verdict WebKit sur le Mac, à l'assemblage.
 **Fait** : A1 à A4, A5 pour l'encart « Groupe », B1 à B4, C1 à C5. **Hors lot** (décision de Cowork, 30 nov., 21 h 35) :
 les chiffres des encarts Productions, Grilles et Échelles restent tels quels ; Grégoire décidera ce qu'un encart
 compte, sur un texte que Cowork lui proposera.
+**Amendement du 1er déc.** (Cowork, 13 h 05, sur la règle de Grégoire de 13 h 04, après son essai sur l'iPad) : la bulle
+revient à chaque entrée tant qu'aucun de ses deux boutons n'est touché. Fait ; détail en « A6 », plus bas, et le § 8
+refait. **Pour revoir la bulle dans l'aperçu, Grégoire doit repartir UNE fois d'un stockage neuf** : l'aperçu d'hier a
+écrit la clé chez lui dès le premier affichage (§ 5).
 
 ## 1. Ce qui est fait, partie par partie
 
@@ -21,7 +25,8 @@ compte, sur un texte que Cowork lui proposera.
   des parcours (`js/parcours-moteur.js`), dans la forme de carte que la carte d'« Apporter mon matériel » emploie déjà
   (`sansRang`) : même apparence que les bulles des parcours, sans voile, rien de bloqué derrière, sans « n sur N » ni
   lien de sortie. Elle montre la bande verte : la ligne qui la nomme porte une flèche jusqu'à elle, et le moteur
-  l'en tient éloignée. Elle paraît une seule fois (`aideDemoVue`), même l'aide dans les pages éteinte.
+  l'en tient éloignée. Elle paraît même l'aide dans les pages éteinte. ↻ Elle paraissait une seule fois ; depuis
+  l'amendement du 1er déc., elle revient tant qu'aucun de ses deux boutons n'est touché (A6).
   Code : `js/accueil.js:346` (`explorerDonneesDemo`), `:382` (les textes), `:438` (« Commencer la visite »).
   Le moteur savait le faire sans travail de plus : aucune ligne de `js/parcours-moteur.js` n'a changé.
 - **A2.** Les textes acceptés le 30 nov. à 16 h 43, posés mot pour mot (le moteur ajoute à l'affichage les insécables
@@ -64,6 +69,21 @@ compte, sur un texte que Cowork lui proposera.
   **La question, pour le texte que Cowork proposera** : ce que compte l'encart, est-ce le premier cours de la démo (le
   chiffre actuel est juste), toute la démo, ou ce que montre le menu (avec la grille et l'échelle de départ de
   l'application) ?
+
+- **A6, l'amendement du 1er déc. : la bulle revient tant qu'aucun bouton n'est touché.**
+  - **La clé garde son nom**, `aideDemoVue`. Son sens se lit encore : « l'entrée dans la démo est réglée ». Jusqu'au
+    30 nov., la fenêtre avait été vue ; depuis, un des deux boutons a été touché. Le renommer aurait obligé à lire deux
+    clés pour respecter qui porte déjà l'ancienne. Le commentaire de la clé le dit (`js/preferences.js`).
+  - **Elle ne s'écrit plus à l'affichage**, mais au toucher de « Commencer la visite » ou d'« Explorer seul·e », par
+    une seule fonction, `choisir` (`js/accueil.js`). Qui porte déjà `aideDemoVue: true` ne voit pas la bulle, et rien
+    n'est écrit chez lui (essayé : `preferencesUtilisateur` identique, octet pour octet, après l'entrée).
+  - **Une croix ?** La bulle n'en a pas, ni lien de sortie. Elle se ferme autrement de quatre façons, et **aucune n'est
+    un choix** ni n'écrit rien : Échap (il fermait comme « Explorer seul·e » ; il ferme maintenant sans retenir) ; la
+    sortie de la démo pendant qu'elle est à l'écran ; un autre parcours lancé par-dessus ; un rechargement. Un
+    changement d'écran dans la démo ne la ferme pas.
+  - **Quand « Découvrir » ouvre la démo**, la bulle ne paraît toujours pas, et rien n'est écrit (essayé).
+  - Jetons anti-cache : `accueil.js` passe à 20261129b (le 20261129a a été servi par l'aperçu, un iPad peut le garder
+    en cache) ; `preferences.js` à 20261129a.
 
 ### Partie B · L'aide dans les pages démarre éteinte chez une personne nouvelle
 
@@ -141,9 +161,10 @@ compte, sur un texte que Cowork lui proposera.
 2. « S'ancrer à la bande » : la bulle désigne la bande par une flèche et se pose loin d'elle, selon la règle du moteur
    (Grégoire, 11 nov. : « la flèche fait le lien »), plutôt que collée à elle. La flèche vise le contenu de la bande
    (« Mode démonstration » et « Quitter la démo »), pas toute sa largeur.
-3. Échap vaut « Explorer seul·e ». Si la personne quitte la démo pendant que la bulle est là, la bulle se ferme.
+3. Échap ferme la bulle sans rien retenir (↻ 1er déc. : il valait « Explorer seul·e »). Si la personne quitte la démo
+   pendant que la bulle est là, la bulle se ferme, sans rien retenir non plus.
 4. Si un parcours est déjà à l'écran quand on entre par le menu, la bulle ne paraît pas (la lancer fermerait ce
-   parcours sans sa sortie) et n'est pas consommée : elle paraîtra à une entrée suivante.
+   parcours sans sa sortie) : elle paraîtra à une entrée suivante.
 5. La page ne défile pas à l'ouverture de la bulle (sans cela, le moteur faisait défiler la page pour « amener » la
    bande, qui est fixe, et l'en-tête sortait de l'écran : mesuré, puis empêché par l'option `centre` du moteur).
 6. Le lien de l'Aide prend la forme d'un lien « Voir aussi » (une pastille) plutôt que du gras d'avant.
@@ -154,6 +175,7 @@ compte, sur un texte que Cowork lui proposera.
    `sentinelle-anticache-fichiers-modifies` : `accompagnement-contenu-popup.js` 20261129c, `accompagnement.js`,
    `accueil.js` et `guidage-demo.js` 20261129a (le prochain jeton jamais servi, calculé par
    `scripts/verifier-anticache-stage.mjs`). J'avais d'abord posé 20261201a, la date du jour : ce cliquet l'a refusé.
+   Avec l'amendement : `accueil.js` 20261129b, `preferences.js` 20261129a.
 
 ## 4. C4 · Les autres promesses du même ordre (à proposer, non récrites)
 
@@ -175,8 +197,11 @@ son avis (« évaluations anonymisées ») ne paraît pas.
 ## 5. Source ou stock
 
 - **A** : la source (le comportement de l'entrée). Le stock : qui a déjà vu la fenêtre porte `aideDemoVue: true` et ne
-  verra pas la bulle. C'est assumé (l'information lui a été donnée). **Conséquence pour l'essai** : sur son profil
-  habituel, Grégoire ne la verra pas ; l'aperçu, qui a son propre stockage, la montre (section 8).
+  verra pas la bulle. C'est assumé (l'information lui a été donnée), et confirmé par l'amendement (rien n'est écrit
+  chez lui). **Conséquences pour l'essai** : sur son profil habituel, Grégoire ne verra pas la bulle. Dans l'aperçu
+  n° 74, la version d'hier a écrit `aideDemoVue: true` dès le premier affichage : la nouvelle règle respecte ce `true`.
+  Pour revoir la bulle dans l'aperçu, il faut donc repartir **une fois** d'un stockage neuf (§ 8) ; ensuite, plus
+  besoin, tant qu'aucun bouton n'est touché. Ce stock-là ne vit que dans l'aperçu.
 - **B** : la source est tarie ; le stock (les `false` déjà écrits) n'est pas touché (B3).
 - **C** : des textes, pas de stock dans l'application. Le stock réel est hors d'elle : les codex data et archives déjà
   partagés sur la foi de l'ancienne phrase, s'il y en a. Rien à faire dans le code.
@@ -189,15 +214,19 @@ Chaque break-test : copie, mutation, lancement ciblé, restauration vérifiée (
 |---|---|---|---|
 | `tests/unit/aide-allumee-profil-vierge-2026-11-30.test.js` (6) | premier chargement : aide allumée ; vrais choix gardés ; anciens profils ; drapeau | la condition `&& porteUneAnciennePrefAide(stored)` retirée | ROUGE (cas 1), rétablie : vert |
 | `tests/unit/promesse-anonymisation-2026-11-30.test.js` (4) | aucun « codex data anonymisé » affiché ; le texte de C2 | l'ancienne phrase remise dans la fiche | ROUGE, retirée : vert |
-| `tests/unit/entree-demo-2026-11-30.test.js` (3) | les sept textes de la bulle, mot pour mot ; plus d'ouverture de la fiche ; le lien de l'Aide | « au bas » changé en « en bas » ; l'appel à la fiche remis | ROUGE les deux fois, rétabli : vert |
-| `tests/integration/entree-demo-2026-11-30.spec.js` (8, Chromium) | voir son en-tête ; trois écrans pour l'entrée, deux (l'iPad) pour la visite | A1 la fiche au lieu de la bulle ; A2 sans `centre` ; A3 sans la flèche ; A4 l'encart jamais masqué ; A5 la démo refermée avant la visite | ROUGE les cinq fois (A1 : bulle absente ; A2 : la page a défilé ; A3 : aucune flèche ; A4 : l'encart visible ; A5 : la démo fermée après « Quitter le parcours ») |
+| `tests/unit/entree-demo-2026-11-30.test.js` (4) | les sept textes de la bulle, mot pour mot ; plus d'ouverture de la fiche ; le lien de l'Aide ; ↻ 1er déc. : `aideDemoVue` écrite par `choisir` seule, appelée par les deux boutons seuls | « au bas » changé en « en bas » ; l'appel à la fiche remis | ROUGE les deux fois, rétabli : vert |
+| `tests/integration/entree-demo-2026-11-30.spec.js` (9, Chromium) | voir son en-tête ; trois écrans pour l'entrée, deux (l'iPad) pour la visite. ↻ 1er déc. : entrée, sortie sans toucher, seconde entrée (la bulle revient), « Explorer seul·e », sortie, troisième entrée (rien) ; la même chose avec « Commencer la visite » ; Échap et un rechargement ne retiennent rien ; qui porte déjà la clé ne voit rien et rien n'est écrit | 30 nov. : A1 la fiche au lieu de la bulle ; A2 sans `centre` ; A3 sans la flèche ; A4 l'encart jamais masqué ; A5 la démo refermée avant la visite. 1er déc. : M1 la clé écrite à l'affichage (l'ancienne règle) ; M2 « Explorer seul·e » sans `choisir` ; M3 « Commencer la visite » sans `choisir` ; M4 Échap compté comme un choix | ROUGE les neuf fois (A1 : bulle absente ; A2 : la page a défilé ; A3 : aucune flèche ; A4 : l'encart visible ; A5 : la démo fermée après « Quitter le parcours » ; M1 : « la bulle s'est retenue à son affichage », « seconde entrée sans choix : la bulle ne revient pas », 5 rouges ; M2 : le choix non retenu, 3 rouges ; M3 : « « Commencer la visite » est un choix : il se retient », 2 rouges ; M4 : « Échap s'est retenu comme un choix ») |
 
-Suites : **Vitest** 13 389 tests, tous verts au push (le hook l'a jugé), après le commit `620a8107d` (T1) et les jetons
-anti-cache corrigés.
-**Playwright, Chromium**, les essais touchés : `entree-demo` 8/8 ; `menu-demo` 4/4 ; `pages-sans-doublons` 3/3 ;
-`guidage-demo-29-oct` vert ; `accueil-epure` vert sauf « Joindre la communauté » (« 1024 : cible tactile »), rouge
-aussi sur la base ; `parcours-1-et-2` vert sauf la largeur du panneau « Assistance » (430 attendu, mesures variables),
-rouge aussi sur la base. Ces deux rouges Chromium ne disent rien de WebKit. Audit statique des fichiers modifiés :
+L'essai attend la fin réelle de chaque entrée (la promesse de `explorerDonneesDemo`, que le bouton appelle) : la bulle
+paraît environ 300 ms après le passage en démo, et une première version de l'essai, qui regardait trop tôt, rougissait
+une fois sur deux sans défaut du code (mesuré, corrigé, puis 9/9 deux fois de suite).
+
+Suites : **Vitest** 13 390 tests, tous verts (1er déc., après l'amendement ; le hook les rejuge au push).
+**Playwright, Chromium**, les essais touchés : `entree-demo` 9/9 ; `menu-demo` 4/4 (mis à jour : la clé se lit après
+« Explorer seul·e ») ; `pages-sans-doublons` 3/3 ; `guidage-demo-29-oct` vert ; `accueil-epure` vert au 1er déc. (le
+30 nov., « Joindre la communauté » y était rouge, « 1024 : cible tactile », rouge aussi sur la base : instable sous
+Chromium) ; `parcours-1-et-2` vert sauf la largeur du panneau « Assistance » (430 attendu, mesures variables), rouge
+aussi sur la base. Ces deux rouges Chromium ne disent rien de WebKit. Audit statique des fichiers modifiés :
 aucun `innerHTML` neuf, aucun handler inline, aucun `console.log`, aucune zone protégée. Le skill
 `verification-adverse` ne s'est pas chargé seul.
 
@@ -209,32 +238,37 @@ aucun `innerHTML` neuf, aucun handler inline, aucun `console.log`, aucune zone p
 - **Le téléphone** (moins de 500 px) : non joué. Le moteur y range la bulle en bas ; l'option `centre` n'y empêche pas
   le défilement vers la bande (inférence, lu dans le moteur).
 - **Le mode sombre** de la bulle : non regardé (la bulle est celle des parcours, déjà vue dans les deux modes).
-- Le push, la demande de fusion et l'aperçu : en attente (voir l'en-tête).
 
 ## 8. L'essai de Grégoire sur l'iPad, dans l'aperçu
 
-Joué par moi, d'un seul passage, sous Chromium à 820 × 1180 avec le toucher (`tap`), sur un profil vierge, sans
-erreur de page. L'aperçu a son propre stockage : à la première visite, c'est un profil vierge.
+↻ Refait le 1er déc. après l'amendement. Joué par moi, d'un seul passage, sous Chromium à 820 × 1180 avec le toucher
+(`tap`), sur un profil vierge, sans erreur de page.
 
-1. Ouvre l'aperçu. Tu arrives sur l'accueil, « À propos » ouvert.
+**Avant de commencer, une fois seulement** : ouvre l'aperçu dans un **onglet de navigation privée** de Safari. L'aperçu
+d'hier a retenu la bulle chez toi dès son premier affichage, et la nouvelle règle respecte ce qui est déjà retenu.
+(Je n'ai pas vérifié sur l'iPad qu'un onglet privé part d'un stockage neuf. Autre voie : Réglages › Safari › Avancé ›
+Données des sites web, chercher « netlify », supprimer cette ligne. Cela ne touche ni l'application en ligne ni tes
+vraies données, qui vivent sous une autre adresse.)
+
+1. Dans l'onglet privé, ouvre l'aperçu. Tu arrives sur l'accueil, « À propos » ouvert.
 2. Touche « Explorer », sous « Tu es conseiller·ère pédagogique ? ». La démo s'ouvre dans Suivi › Groupe. **La bulle
    « Tu es dans la démo » paraît en haut à droite**, une flèche descend jusqu'à la bande verte, au bas de l'écran ;
    aucune fenêtre ne s'ouvre, rien n'assombrit l'écran. À côté du titre « Observation globale des indices
    d'engagement », un « i » orange : l'aide dans les pages est allumée (partie B).
-3. Touche « Commencer la visite ». La bulle se ferme ; « Découvrir » s'ouvre à « Ta classe d'un coup d'œil »
+3. Sans toucher la bulle, touche « Quitter la démo », dans la bande verte. Tu reviens sur l'accueil.
+4. Touche « Explorer » de nouveau : **la bulle revient**. Tant que tu ne touches aucun de ses deux boutons, elle
+   reviendra à chaque entrée : c'est ainsi que tu la revois, sans onglet privé.
+5. Touche « Commencer la visite ». La bulle se ferme ; « Découvrir » s'ouvre à « Ta classe d'un coup d'œil »
    (1 sur 8). L'encart bleu « Groupe » a disparu.
-4. Touche « Quitter le parcours ». La bulle part, la bande verte reste : tu es encore dans la démo, et l'encart
+6. Touche « Quitter le parcours ». La bulle part, la bande verte reste : tu es encore dans la démo, et l'encart
    « Groupe » est revenu. Un avis dit « Tu pourras reprendre ce parcours depuis « Assistance », dans le menu. »
-5. Touche « Quitter la démo », dans la bande verte. Tu reviens sur l'accueil.
-6. Touche « Explorer » une seconde fois : **rien ne paraît**. Quitte la démo.
-7. Menu en haut à droite › « Aide » › onglet « Commencer » › ouvre « Prendre en main l'application » › touche la
+7. Touche « Quitter la démo ».
+8. Touche « Explorer » : **rien ne paraît**, tu as fait ton choix à l'étape 5. Quitte la démo.
+9. Menu en haut à droite › « Aide » › onglet « Commencer » › ouvre « Prendre en main l'application » › touche la
    pastille « Données démo » : la fiche s'ouvre, sans sa description ni « Le parcours en trois temps ».
 
-**Revoir la bulle, qui ne paraît qu'une fois** : ouvre l'aperçu dans un onglet de navigation privée de Safari (un
-stockage neuf à chaque nouvel onglet privé ; je ne l'ai pas vérifié sur l'iPad). Ou efface les données du site de
-l'aperçu seul : Réglages › Safari › Avancé › Données des sites web, chercher « netlify », supprimer cette ligne.
-Cela ne touche ni l'application en ligne ni tes vraies données, qui vivent sous une autre adresse. Pour l'essai
-« Explorer seul·e », refais l'étape 2 sur un stockage neuf et touche ce bouton : la bulle se ferme, la démo reste.
+Pour essayer « Explorer seul·e » plutôt que la visite : ferme l'onglet privé, ouvre-en un autre, et touche ce bouton à
+l'étape 5 : la bulle se ferme, la démo reste, et à l'entrée suivante rien ne paraît.
 
 ## 9. Trouvailles en chemin
 

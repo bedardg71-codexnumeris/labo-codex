@@ -65,11 +65,11 @@ for (const largeur of [1180, 820, 390]) {
         await expect(page.locator('#bandeau-demo')).toBeVisible();
         await expect(page.locator('#section-suivi')).toHaveClass(/active/);
         expect(await enDemo(page)).toEqual({ mode: true, classe: true });
-        // ↻ 30 nov. 2026 : à la première entrée, la bulle « Tu es dans la démo » paraît, comme par la porte (jugée par
-        // entree-demo-2026-11-30) : « Explorer seul·e » la ferme.
-        expect(await page.evaluate(() => window.obtenirPreference('aideDemoVue'))).toBe(true);
+        // ↻ 30 nov. 2026 : à l'entrée, la bulle « Tu es dans la démo » paraît, comme par la porte (jugée par
+        // entree-demo-2026-11-30) : « Explorer seul·e » la ferme. ↻ 1er déc. : ce toucher, et lui seul, la retient.
         await page.locator('#parcours-bulle').getByRole('button', { name: 'Explorer seul·e' }).click();
         await expect(page.locator('#parcours-bulle')).toHaveCount(0);
+        expect(await page.evaluate(() => window.obtenirPreference('aideDemoVue'))).toBe(true);
 
         // En démo : la ligne dit « Quitter la démo », à la même place ; « Explorer la démo » ne se voit plus.
         lignes = await ouvrirMenu(page);

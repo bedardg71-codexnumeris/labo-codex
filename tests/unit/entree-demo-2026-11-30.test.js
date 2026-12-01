@@ -51,6 +51,18 @@ describe('La bulle « Tu es dans la démo »', () => {
         expect(corps).toContain("obtenirPreference('aideDemoVue') === true");
     });
 
+    it('↻ 1er déc. 2026 (Grégoire, 13 h 04) : `aideDemoVue` ne s’écrit qu’au toucher d’un des deux boutons, jamais à l’affichage', () => {
+        // L'entrée ne l'écrit plus : la bulle revient tant qu'aucun bouton n'est touché.
+        expect(tranche(ACCUEIL, 'async function explorerDonneesDemo()', '/* =====')).not.toMatch(/definirPreference\(\s*'aideDemoVue'/);
+        // Un seul écrivain, `choisir`, et les deux boutons, eux seuls, y passent ; Échap ferme sans choisir.
+        expect(ACCUEIL.match(/definirPreference\(\s*'aideDemoVue'/g)).toHaveLength(1);
+        expect(tranche(ACCUEIL, 'function choisir()', '\n}')).toMatch(/definirPreference\(\s*'aideDemoVue', true\)/);
+        expect(tranche(ACCUEIL, 'function explorerSeulDansLaDemo()', '\n}')).toContain('choisir();');
+        expect(tranche(ACCUEIL, 'function commencerLaVisiteDeLaDemo()', '\n}')).toContain('choisir();');
+        expect(tranche(ACCUEIL, 'function montrerBulleEntreeDemo()', '\n}')).toContain('surEchap: fermerBulleEntreeDemo');
+        expect(tranche(ACCUEIL, 'function fermerBulleEntreeDemo()', '\n}')).not.toContain('definirPreference');
+    });
+
     it('la section Aide ouvre la fiche « Données démo » par son libellé', () => {
         const index = readFileSync(path.join(racine, 'index.html'), 'utf8');
         expect(index).toContain('<button type="button" class="aide-lien-voir-aussi" data-aide="accueil-donnees-demo">Données démo</button>');

@@ -11,7 +11,10 @@
 //   · premier chargement : l'aide dans les pages est allumée (partie B du même mandat, jugée aussi par Vitest) ;
 //   · première entrée par « Explorer » : la bulle paraît, mot pour mot, dans l'écran, sans couvrir la bande qu'elle
 //     désigne, une flèche vers elle ; la fenêtre « Données démo » ne s'ouvre pas ; la bande est au bas de l'écran ;
-//   · « Explorer seul·e » ferme la bulle, rien d'autre ; seconde entrée : rien ne paraît ;
+//   · ↻ 1er déc. 2026 (Grégoire, 13 h 04, après son essai sur l'iPad) : la bulle REVIENT à chaque entrée tant qu'aucun de
+//     ses deux boutons n'est touché. Quitter la démo sans toucher : seconde entrée, elle revient. « Explorer seul·e » ferme
+//     la bulle, rien d'autre : troisième entrée, rien ne paraît. Même chose avec « Commencer la visite ». Échap et un
+//     rechargement ne sont pas des choix ; qui a vu l'ancienne fenêtre (`aideDemoVue` déjà vraie) ne voit pas la bulle ;
 //   · « Commencer la visite » lance « Découvrir » à sa première bulle ; l'encart « Groupe » se tait pendant le parcours ;
 //     « Quitter le parcours » laisse la démo ouverte (la personne l'avait ouverte) et l'encart revient ;
 //   · l'aide dans les pages éteinte, la bulle paraît quand même ; quand « Découvrir » ouvre la démo, elle ne paraît pas ;
@@ -61,16 +64,47 @@ async function ouvrirEspaceVide(page, { largeur, hauteur }, erreurs) {
  * sans la changer (mesuré le 30 nov. 2026, avec ou sans bulle ; voir le rapport du lot).
  */
 async function toucherExplorer(page) {
-    await page.evaluate(() => { afficherSection('accueil'); afficherAccueil(); });
+    await page.evaluate(() => {
+        afficherSection('accueil'); afficherAccueil();
+        // L'entrée finit après le passage en démo (la bulle paraît ~300 ms plus tard, mesuré le 1er déc.) : le banc suit
+        // la promesse de la fonction que le bouton appelle. Le répartiteur de main.js la relit sur `window` à chaque
+        // toucher ; l'enveloppe la rend telle quelle.
+        if (!window.__entreeSuivie) {
+            const vraie = window.explorerDonneesDemo;
+            window.explorerDonneesDemo = function () { window.__entreeDemo = Promise.resolve(vraie.apply(this, arguments)); return window.__entreeDemo; };
+            window.__entreeSuivie = true;
+        }
+        window.__entreeDemo = null;
+    });
     const porte = page.getByRole('button', { name: 'Explorer', exact: true });
     await porte.scrollIntoViewIfNeeded();
     const avant = await page.evaluate(() => window.scrollY);
     await porte.click();
+    await page.waitForFunction(() => window.__entreeDemo !== null, null, { timeout: 10000 });
+    await page.evaluate(() => window.__entreeDemo);
     await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true, null, { timeout: 30000 });
     return avant;
 }
 
 const bulle = (page) => page.locator('#parcours-bulle');
+/** La bulle d'entrée est-elle à l'écran (et non une bulle de parcours) ? */
+const bulleDEntree = (page) => page.evaluate(() => window.ParcoursMoteur.joue(window.BulleEntreeDemo.definition));
+const choixRetenu = (page) => page.evaluate(() => window.obtenirPreference('aideDemoVue'));
+
+/** « Quitter la démo », dans la bande verte, et l'attente de la sortie. */
+async function quitterLaDemo(page) {
+    await page.locator('#bandeau-demo').getByRole('button', { name: 'Quitter la démo' }).click();
+    await page.waitForFunction(() => !window.estEnModeDemo(), null, { timeout: 30000 });
+    // La bulle d'entrée part avec la démo au passage suivant de la sonde du moteur (`verifier`, 120 ms).
+    await page.waitForFunction(() => !window.ParcoursMoteur.actif(), null, { timeout: 5000 });
+}
+
+/** Une entrée de plus par « Explorer », au repos : la bulle d'entrée y est-elle ? */
+async function entrerEtRegarder(page) {
+    await toucherExplorer(page);
+    await attendreRepos(page);
+    return bulleDEntree(page);
+}
 const normal = (s) => s.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim();
 
 /** Ce que la bulle montre : titre, lignes, boutons, et ce qu'elle n'a pas (compteur, lien de sortie). */
@@ -108,7 +142,7 @@ const fenetreDAide = (page) => page.evaluate(() => ({
 }));
 
 for (const ecran of ECRANS) {
-    test(`${ecran.nom} (${ecran.largeur} × ${ecran.hauteur}) : première entrée, la bulle ; « Explorer seul·e » la ferme ; seconde entrée, rien`, async ({ page }) => {
+    test(`${ecran.nom} (${ecran.largeur} × ${ecran.hauteur}) : la bulle ; quitter sans toucher, elle revient ; « Explorer seul·e », puis plus rien`, async ({ page }) => {
         const erreurs = [];
         await ouvrirEspaceVide(page, ecran, erreurs);
 
@@ -156,17 +190,25 @@ for (const ecran of ECRANS) {
             expect(box.height, `« ${nom} » trop petit pour le doigt`).toBeGreaterThanOrEqual(40);
         }
 
-        // « Explorer seul·e » : la bulle se ferme, rien d'autre ; la démo reste ouverte, aucun parcours ne part.
+        // L'affichage n'est pas un choix : rien n'est retenu.
+        expect(await choixRetenu(page), 'la bulle s\'est retenue à son affichage').toBe(false);
+
+        // Quitter la démo sans toucher la bulle : elle part avec la démo, et rien n'est retenu.
+        await quitterLaDemo(page);
+        await expect(bulle(page)).toHaveCount(0);
+        expect(await choixRetenu(page)).toBe(false);
+        // Seconde entrée : elle revient.
+        expect(await entrerEtRegarder(page), 'seconde entrée sans choix : la bulle ne revient pas').toBe(true);
+
+        // « Explorer seul·e » : la bulle se ferme, rien d'autre ; la démo reste ouverte, aucun parcours ne part. Le choix est retenu.
         await bulle(page).getByRole('button', { name: 'Explorer seul·e' }).click();
         await expect(bulle(page)).toHaveCount(0);
         expect(await page.evaluate(() => ({ demo: window.estEnModeDemo(), parcours: window.ParcoursMoteur.actif(), vue: window.obtenirPreference('aideDemoVue') })))
             .toEqual({ demo: true, parcours: false, vue: true });
 
-        // Seconde entrée : rien ne paraît.
-        await quitter.click();
-        await page.waitForFunction(() => !window.estEnModeDemo(), null, { timeout: 30000 });
-        await toucherExplorer(page);
-        await attendreRepos(page);
+        // Troisième entrée : rien ne paraît.
+        await quitterLaDemo(page);
+        expect(await entrerEtRegarder(page), 'troisième entrée après « Explorer seul·e » : la bulle revient').toBe(false);
         await expect(bulle(page)).toHaveCount(0);
         expect(await fenetreDAide(page)).toEqual({ fenetre: false, voile: false });
 
@@ -175,13 +217,16 @@ for (const ecran of ECRANS) {
 }
 
 for (const ecran of ECRANS.slice(1)) {
-    test(`${ecran.nom} : « Commencer la visite » lance « Découvrir » ; « Quitter le parcours » laisse la démo ouverte`, async ({ page }) => {
+    test(`${ecran.nom} : quitter sans toucher, la bulle revient ; « Commencer la visite » lance « Découvrir », « Quitter le parcours » laisse la démo ouverte ; puis plus rien`, async ({ page }) => {
         const erreurs = [];
         await ouvrirEspaceVide(page, ecran, erreurs);
-        await toucherExplorer(page);
-        await expect(bulle(page)).toBeVisible();
+        expect(await entrerEtRegarder(page)).toBe(true);
+        await quitterLaDemo(page);
+        expect(await entrerEtRegarder(page), 'seconde entrée sans choix : la bulle ne revient pas').toBe(true);
+        expect(await choixRetenu(page)).toBe(false);
 
         await bulle(page).getByRole('button', { name: 'Commencer la visite' }).click();
+        expect(await choixRetenu(page), '« Commencer la visite » est un choix : il se retient').toBe(true);
         // « Découvrir », à sa première bulle.
         await page.waitForFunction(() => window.ParcoursMoteur.joue(window.ParcoursDecouvrir.definition), null, { timeout: 30000 });
         expect(await page.evaluate(() => window.ParcoursMoteur.etapeCourante())).toBe(0);
@@ -201,11 +246,15 @@ for (const ecran of ECRANS.slice(1)) {
         // L'encart revient avec la fin du parcours.
         await expect(page.locator('#guidage-demo-encart')).toBeVisible();
 
+        // Troisième entrée : rien ne paraît.
+        await quitterLaDemo(page);
+        expect(await entrerEtRegarder(page), 'troisième entrée après « Commencer la visite » : la bulle revient').toBe(false);
+
         expect(erreurs, 'aucune erreur de page').toEqual([]);
     });
 }
 
-test('l\'aide dans les pages éteinte : la bulle d\'entrée paraît quand même ; Échap la ferme', async ({ page }) => {
+test('l\'aide dans les pages éteinte : la bulle paraît quand même ; Échap et un rechargement ne sont pas des choix', async ({ page }) => {
     const erreurs = [];
     await ouvrirEspaceVide(page, ECRANS[2], erreurs);
     await page.evaluate(() => window.accompagnement.definirActif(false));
@@ -213,9 +262,33 @@ test('l\'aide dans les pages éteinte : la bulle d\'entrée paraît quand même 
     await toucherExplorer(page);
     await expect(bulle(page)).toBeVisible();
     expect(normal((await lireLaBulle(page)).titre)).toBe(TITRE);
+    // Échap ferme la bulle, sans rien retenir.
     await page.keyboard.press('Escape');
     await expect(bulle(page)).toHaveCount(0);
     expect(await page.evaluate(() => window.estEnModeDemo())).toBe(true);
+    expect(await choixRetenu(page), 'Échap s\'est retenu comme un choix').toBe(false);
+    await quitterLaDemo(page);
+    expect(await entrerEtRegarder(page), 'après Échap, la bulle ne revient pas').toBe(true);
+    // Un rechargement pendant qu'elle est à l'écran : rien n'est retenu, elle revient à l'entrée suivante.
+    await page.reload();
+    await attendreApplication(page);
+    if (await page.evaluate(() => window.estEnModeDemo())) {
+        await page.evaluate(() => window.desactiverModeDemo());
+        await page.waitForFunction(() => !window.estEnModeDemo(), null, { timeout: 30000 });
+    }
+    expect(await choixRetenu(page)).toBe(false);
+    expect(await entrerEtRegarder(page), 'après un rechargement, la bulle ne revient pas').toBe(true);
+    expect(erreurs, 'aucune erreur de page').toEqual([]);
+});
+
+test('qui a vu l\'ancienne fenêtre « Données démo » (aideDemoVue déjà vraie) ne voit pas la bulle ; rien n\'est écrit', async ({ page }) => {
+    const erreurs = [];
+    await ouvrirEspaceVide(page, ECRANS[1], erreurs);
+    await page.evaluate(() => window.definirPreference('aideDemoVue', true));
+    const avant = await page.evaluate(() => localStorage.getItem('preferencesUtilisateur'));
+    expect(await entrerEtRegarder(page)).toBe(false);
+    await expect(bulle(page)).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem('preferencesUtilisateur'))).toBe(avant);
     expect(erreurs, 'aucune erreur de page').toEqual([]);
 });
 
