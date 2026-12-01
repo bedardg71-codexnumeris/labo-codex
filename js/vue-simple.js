@@ -202,7 +202,7 @@
         noteCiblesTitre: 'La note',
         noteCibles: 'La moyenne des niveaux retenus de tes cibles. Tant qu’une cible n’a aucun niveau, la note attend : les cibles en attente sont nommées.',
         noteCiblesSeuil: 'Un second seuil, réglé en vue étendue, peut plafonner la note.',
-        noteCiblesFinales: 'Notes finalisées (vue étendue) : une cible sans niveau compte pour 0\u00a0%.',
+        noteCiblesFinales: 'Notes finales (vue étendue) : une cible sans niveau compte pour 0\u00a0%.',
         pratiqueModele: 'Famille',   // ↻ amendement 4 (29 nov. 2026) ; avant : « Modèle »
         // LA REPRISE, au réglage (amendement 4, textes de Grégoire). `enregistree` : PROPOSÉ par Claude Code, à relire.
         reprise: {
@@ -1444,7 +1444,7 @@
             <p class="vs-gestes"><button type="button" class="btn btn-neutre" data-action="VueSimple.cibleGeste" data-param="ajouter">${esc(MOTS.cibleAjouter)}</button></p>`;
     }
 
-    /** La note : comment elle se fait ; le second seuil et « Notes finalisées » réglés en vue étendue, s'ils le sont. */
+    /** La note : comment elle se fait ; le second seuil et « Notes finales » réglés en vue étendue, s'ils le sont. */
     function _noteCiblesHTML(pratique) {
         const c = pratique.configuration || {};
         const seuil = (c.doubleSeuil && c.doubleSeuil.actif === true) ? `<p class="vs-note">${esc(MOTS.noteCiblesSeuil)}</p>` : '';
@@ -1963,7 +1963,7 @@
      * « Créer ma pratique » : les chemins de l'assistant, dans son ordre — l'échelle de départ (cinq niveaux, celle de
      * l'assistant), l'ensemble de cibles (`EnsemblesCibles.enregistrer`, son seul écrivain), puis la pratique, de la forme que
      * l'assistant écrit (famille `cibles`, méthode `niveaux_par_cible`, le niveau « sans donnée » de l'échelle de départ ; ni
-     * double seuil, ni « Notes finalisées »), assignée au groupe actif. Chaque ligne devient une cible : poids égaux, aucun
+     * double seuil, ni « Notes finales »), assignée au groupe actif. Chaque ligne devient une cible : poids égaux, aucun
      * critère, aucune cible terminale, énoncé vide.
      */
     async function creerParStandards() {

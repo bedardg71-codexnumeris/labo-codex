@@ -241,7 +241,7 @@ describe('#1207 — en sommative, « Note actuelle du cours » ; en pratique alt
         });
     });
 
-    describe('« Notes finalisées » : le réglage et le glossaire disent les deux titres', () => {
+    describe('« Notes finales » : le réglage et le glossaire disent les deux titres', () => {
         // ↻ 28 nov. 2026 (second lot du renommage, textes 8 et 25) : « (pratique sommative) » → « (pratique cumulative) ».
         it('le réglage, mot pour mot', () => {
             const html = lire('index.html');

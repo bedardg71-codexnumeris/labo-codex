@@ -82,7 +82,7 @@ var ENTETES_SYNTHESE = [
  *
  * @param {Array<{da, nom, prenom}>} etudiants
  * @param {{groupe, cours, trimestre, pratiqueId, pratiqueCode, pratiqueNom, notesFinales}} contexte
- *        `notesFinales` : la case « Notes finalisées » de la pratique exportée (E7)
+ *        `notesFinales` : la case « Notes finales » de la pratique exportée (E7)
  * @param {function(da, pratiqueId): ({P, noteFinale, noteConstructible, details, ecartees}|null)} simuler
  * @returns {Array<Array<*>>}
  */
@@ -99,7 +99,7 @@ function construireLignesSynthese(etudiants, contexte, simuler) {
             statut = (r && r.causeNonConstructible) ? 'non constructible – ' + r.causeNonConstructible : 'non constructible';
         } else {
             note = r.P;
-            // E7 (décision de Grégoire, 28 oct. 2026, 14 h 46) — « provisoire » tant que « Notes finalisées » n'est
+            // E7 (décision de Grégoire, 28 oct. 2026, 14 h 46) — « provisoire » tant que « Notes finales » n'est
             // pas cochée, pour toutes les familles ; en standards, une terminale qui ne compte pas encore garde aussi
             // « provisoire ». Avant : « final » pour toute sommative, spécification ou dénotation, case cochée ou non.
             statut = (ctx.notesFinales === true && !(r.details && r.details.estProvisoire)) ? 'final' : 'provisoire';
@@ -169,7 +169,7 @@ function _collecterContexteActif() {
     };
 }
 
-// E7 — la case « Notes finalisées » de la pratique exportée, lue comme le calcul la lit (`configuration.notesFinales`).
+// E7 — la case « Notes finales » de la pratique exportée, lue comme le calcul la lit (`configuration.notesFinales`).
 // La sommative codée en dur (id « sommative ») n'a pas de configuration : son export reste « provisoire ».
 function _notesFinaliseesDe(pratiqueId) {
     var cfg = (typeof obtenirConfigPratiqueActive === 'function') ? obtenirConfigPratiqueActive(pratiqueId || null) : null;

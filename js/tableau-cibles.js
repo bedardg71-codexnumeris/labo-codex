@@ -60,7 +60,7 @@
         // Lot 4 : la colonne de la note.
         colNote: 'Note',
         legendeNote: 'Note : la moyenne pondérée des niveaux retenus. Tant qu’une cible est sans donnée, pas de note : les cibles en attente sont nommées.',
-        legendeNoteFinale: 'Note : la moyenne pondérée des niveaux retenus. Notes finalisées : une cible sans donnée compte pour 0\u00a0%.',
+        legendeNoteFinale: 'Note : la moyenne pondérée des niveaux retenus. Notes finales : une cible sans donnée compte pour 0\u00a0%.',
         noteEnAttente: 'En attente',
         noteAttenteDe: (etiquettes) => etiquettes.join(', '),
         noteNonCalculable: 'Non calculable',

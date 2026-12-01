@@ -6,7 +6,7 @@
  * ⮕ LES DÉCISIONS DE GRÉGOIRE DU 28 OCT. (14 h 43 à 14 h 46, plans de travail/DECISIONS-2026-10-28-construction-de-la-note.md),
  * lot des correctifs : chaque cas qui a changé dit « avant → après » et la décision. E1 : une pondération de 0 vaut 0
  * (SOM-2, SOM-4, SOM-C11) ; E4 : l'originale gardée compte jusqu'à la réévaluation de sa reprise (SOM-C7, SPE-C4,
- * STD-C5) ; E7 : l'export dit « provisoire » tant que « Notes finalisées » n'est pas cochée (la colonne statut de SOM-1,
+ * STD-C5) ; E7 : l'export dit « provisoire » tant que « Notes finales » n'est pas cochée (la colonne statut de SOM-1,
  * SOM-7, SPE-1, STD-1, STD-9, DEN-1). E2 et E3 changent l'assistant, pas le calcul : STD-H2 reste vrai pour une
  * configuration donnée ; leurs essais sont dans sentinelle-construction-de-la-note-correctifs-2026-10-28.test.js.
  *
@@ -152,7 +152,7 @@ function note(b, da = DA.ALICE) {
 
 /* ================================================================ SOMMATIVE */
 describe('SOM — ce qui entre, comment ça se combine', () => {
-    it('SOM-1 base : (80 × 40 + 90 × 60) / 100 = 86 ; export « provisoire » sans « Notes finalisées » (E7 : avant « final »), « final » avec', () => {
+    it('SOM-1 base : (80 × 40 + 90 × 60) / 100 = 86 ; export « provisoire » sans « Notes finales » (E7 : avant « final »), « final » avec', () => {
         expect(note(banc({ pratique: somConfigurable(), productions: PROD_SOM, evaluations: COPIES_SOM }))).toMatchObject({ P: 86, comparateur: 86, profil: null, export: [86, 'provisoire'] });
         expect(note(banc({ pratique: somConfigurable({ configuration: { notesFinales: true } }), productions: PROD_SOM, evaluations: COPIES_SOM })).export).toEqual([86, 'final']);
     });
@@ -312,7 +312,7 @@ describe('STD — sélection, portfolio, terminale', () => {
     it('STD-5 sans conteneur « Portfolio » : la terminale à 40 donne au pool le complément (60) → 84,8', () => {
         expect(avec(std(), COPIES_STD, prodSTD({ conteneur: false })).profil).toBe(84.8);
     });
-    it('STD-6 « Notes finalisées » hors hybride : aucun effet sur la note (84,8), l\'export dit toujours « final » quand la terminale est là', () => {
+    it('STD-6 « Notes finales » hors hybride : aucun effet sur la note (84,8), l\'export dit toujours « final » quand la terminale est là', () => {
         expect(avec(std({ notesFinales: true }))).toMatchObject({ profil: 84.8, export: [85, 'final'] });
         expect(avec(std({ notesFinales: true }), retirer(COPIES_STD, DA.ALICE, 'T1')).export).toEqual([87, 'provisoire']);
     });

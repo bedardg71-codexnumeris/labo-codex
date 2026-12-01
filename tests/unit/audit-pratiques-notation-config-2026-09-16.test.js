@@ -322,7 +322,7 @@ describe('A · l\'assistant comme écrivain : ce qu\'il écrit, ce que le moteur
         expect(inst.config.calcul_note.conditions_speciales).toEqual(p0.configuration.conditions_speciales);   // le moteur les voit
         expect(note.perf).toBe(50);                                               // verrou : 84 < 90 → max 50
         expect(note.simule.P).toBe(50);
-        expect(note.export).toEqual({ note: 50, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finalisées » (avant : « final »)
+        expect(note.export).toEqual({ note: 50, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
         expect(reponses).toMatchObject({ reglesSommatives: ['double_verrou'], nomEvalVerrouillee: 'Dissertation', seuilVerrou: 90, plafondVerrou: 50 });
         for (const retire of ['nbPairesRemplacement', 'conditionPlafonnement', 'valeurPlafonnement', 'reprisesPermises']) expect(reponses[retire]).toBeUndefined();
         expect(d).toEqual([]);                                                    // rouvrir ne change rien, dateCreation comprise
@@ -372,7 +372,7 @@ describe('A · l\'assistant comme écrivain : ce qu\'il écrit, ce que le moteur
         expect(attributs.attributs.find(x => x.axe === 'nbProductions').valeur).toBe('Toutes les productions évaluées (2 minimum)');
         expect(note.riche).toBe(77.32);
         expect(note.simule.noteFinale).toBe(77.32);
-        expect(note.export).toEqual({ note: 77, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finalisées » (avant : « final »)
+        expect(note.export).toEqual({ note: 77, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
         // `note.perf` n'est pas jugé ici : dans ce banc, calculerPerformance rend null pour toute STD (A2 aussi — mesuré, cause
         // non cherchée). L'accord du chemin riche avec l'instance PAN-Standards est jugé par
         // sentinelle-715-tous-prend-toutes-les-productions.test.js.
@@ -491,7 +491,7 @@ describe('B · les modèles offerts, adoptés par l\'assistant, calculent-ils ?'
         expect(Object.keys(res).length).toBeGreaterThanOrEqual(5);
         for (const id of ['STD-n-meilleurs', 'STD-n-recents']) {
             expect([id, res[id].echelleId, res[id].instance]).toEqual([id, 'E1', true]);
-            expect([id, res[id].note.export.statut]).toEqual([id, 'provisoire']);   // E7 (28 oct. 2026) : « provisoire » sans « Notes finalisées » (avant : « final »)
+            expect([id, res[id].note.export.statut]).toEqual([id, 'provisoire']);   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
             expect([id, res[id].note.riche]).toEqual([id, res[id].note.simule.noteFinale]);
         }
         for (const id of ['SOM-litterature', 'SPE-simple', 'DEN-base']) expect([id, res[id].echelleId == null]).toEqual([id, true]);   // sans question
@@ -531,7 +531,7 @@ describe('B · les modèles offerts, adoptés par l\'assistant, calculent-ils ?'
         expect(apres2.configuration.varianteCalcul).toBeUndefined();   // #900 (lot N6) : ni le gabarit ni l'assistant ne l'écrivent
         expect(avant.riche).toBe(78.52);
         expect(apresNote.riche).toBe(78.52);                          // « derniers » = « recents » (alias du moteur) : la note n'a pas bougé
-        expect(apresNote.export).toEqual({ note: 79, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finalisées » (avant : « final »)
+        expect(apresNote.export).toEqual({ note: 79, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
     });
 
     it('B2 bis · la table de relecture connaît tout le vocabulaire du moteur', async () => {
@@ -718,7 +718,7 @@ describe('G-1 · SPE : le seuil d\'acceptabilité écrit est celui qui décide d
             expect(note.perf).toBe(attendu);
             expect(note.export).toEqual(attendu === null
                 ? { note: '', statut: 'non constructible – Ta pratique ne dit pas quelle note donner quand aucun forfait n\'est atteint.' }
-                : { note: attendu, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finalisées » (avant : « final »)
+                : { note: attendu, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
         });
     }
 });
@@ -777,7 +777,7 @@ describe('lot 29 · SOM : le verrou écrit par l\'assistant s\'applique à la no
         const n = noteDe(b, DA.SOM, p0.id);
         expect(n.perf).toBe(50);
         expect(n.simule).toMatchObject({ P: 50, noteConstructible: true });
-        expect(n.export).toEqual({ note: 50, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finalisées » (avant : « final »)
+        expect(n.export).toEqual({ note: 50, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
     });
 
     it('non déclenché (84 ≥ 80) : la moyenne 87,43 ne bouge pas ; un plafond plus haut que la moyenne non plus', async () => {
@@ -948,7 +948,7 @@ describe('lot N4 · #713 : aucun forfait atteint, aucun palier d\'échec créé 
         // Un forfait atteint : la note du forfait, inchangée, et aucune cause.
         const chloe = noteDe(b, DA.SPE, MODELE_SIMPLE.id);
         expect(chloe.perf).toBe(70);
-        expect(chloe.export).toEqual({ note: 70, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finalisées » (avant : « final »)
+        expect(chloe.export).toEqual({ note: 70, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
         expect(b.win.causeNoteNonConstructible(DA.SPE)).toBeNull();
         expect(b.win.simulerIndices(DA.SPE, MODELE_SIMPLE.id).causeNonConstructible).toBeNull();
     });
@@ -959,7 +959,7 @@ describe('lot N4 · #713 : aucun forfait atteint, aucun palier d\'échec créé 
         const b = monterN4(avecEchec);
         const alice = noteDe(b, DA.SOM, avecEchec.id);
         expect(alice.perf).toBe(45);
-        expect(alice.export).toEqual({ note: 45, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finalisées » (avant : « final »)
+        expect(alice.export).toEqual({ note: 45, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
         expect(b.win.causeNoteNonConstructible(DA.SOM)).toBeNull();
         expect(noteDe(b, DA.SPE, avecEchec.id).perf).toBe(70);
     });

@@ -37,7 +37,7 @@
  *      terminale, il ne s'allume pas.
  *   9. Pendant la session, aucune note chiffrée tant qu'une cible est sans donnée : la liste des cibles en attente, à la
  *      place. (Choix de Grégoire, 20 nov. 2026, sans source ; le cas A ne le confirme ni ne l'infirme : F7.)
- *  10. À l'arrêt des notes (« Notes finalisées » cochée dans la fiche de la pratique : `configuration.notesFinales`),
+ *  10. À l'arrêt des notes (« Notes finales » cochée dans la fiche de la pratique : `configuration.notesFinales`),
  *      une cible sans donnée compte pour 0 %. (R, p. 103 ; F3 ; confirmé par le cas A, courriel du 21 nov.)
  *  11. Une cible dont le niveau retenu EST le niveau « sans donnée » (inscrit explicitement) se traite comme une cible
  *      sans inscription : en attente pendant la session, 0 % à l'arrêt. (Tranché par Cowork, supposé.)

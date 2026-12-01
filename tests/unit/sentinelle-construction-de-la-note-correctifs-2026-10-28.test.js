@@ -10,7 +10,7 @@
  *   E2 : « Portfolio de progression » quitte l'assistant ; une pratique qui la porte la garde.
  *   E3 : en hybride, « Nombre d'artefacts retenus » de l'assistant est le N des meilleures ; rouvrir ne le change pas.
  *   E4 : une originale gardée compte jusqu'à ce que sa reprise entre dans la note ; supprimée, rien ne compte.
- *   E7 : l'export dit « provisoire » tant que « Notes finalisées » n'est pas cochée.
+ *   E7 : l'export dit « provisoire » tant que « Notes finales » n'est pas cochée.
  * LA RETOUCHE (verdict de Cowork, 15 h 25 ; décisions de Grégoire E14 à E16, 15 h 11 à 15 h 23 ; consigne :
  * plans de travail/CONSIGNE-LOT-2026-10-28-construction-de-la-note-correctifs-retouche.md) :
  *   E15 : l'originale qui compte dans la note compte aussi comme remise pour l'indice C, jusqu'à sa reprise.
@@ -195,7 +195,7 @@ describe('E4 — l\'originale gardée compte jusqu\'à ce que sa reprise entre d
 });
 
 /* ================================================================ E7 */
-describe('E7 — l\'export dit « provisoire » tant que « Notes finalisées » n\'est pas cochée', () => {
+describe('E7 — l\'export dit « provisoire » tant que « Notes finales » n\'est pas cochée', () => {
     it('E7-a sommative, spécifications, dénotation : « provisoire » sans la case, « final » avec', () => {
         const j = { 'den-banc': { [DA.ALICE]: { ciblesAtteintes: { c1: true }, noteFinale: 78, justification: 'Banc', date: '2026-05-01' } } };
         const copiesSpe = [ev(DA.ALICE, 'D1', 80), ev(DA.ALICE, 'X1', 90)];

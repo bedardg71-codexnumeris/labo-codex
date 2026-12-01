@@ -59,8 +59,11 @@ const CE_QUI_SORT = paragraphes('## Trou 6');
 // ↻ 27 nov. 2026 (trois familles, mandat du lot `lot/familles-cum-hyb-2026-11-27`, texte 25) : les titres « Cumulative. » et
 // « Hybride. » ; dans le paragraphe hybride, le mode « Hybride » s'appelle « Deux blocs » (texte 12, porté à l'Aide pour
 // qu'elle ne nomme pas un choix disparu du menu). Les fichiers TEXTES restent intacts : les retouches s'appliquent ici.
+// ↻ 1er déc. 2026 (retouches de la 1.262, nom accepté par Grégoire le 29 nov. à 17 h 04) : la case « Notes finalisées »
+// s'appelle « Notes finales ».
 const RETOUCHES_27_NOV = [['Sommative. La note est', 'Cumulative. La note est'], ['Par sélection de productions. Si ta pratique', 'Hybride. Si ta pratique'],
-    ['ou, en « Hybride », les N meilleures', 'ou, en « Deux blocs », les N meilleures'], ['En hybride, une obligatoire', 'En deux blocs, une obligatoire']];
+    ['ou, en « Hybride », les N meilleures', 'ou, en « Deux blocs », les N meilleures'], ['En hybride, une obligatoire', 'En deux blocs, une obligatoire'],
+    ['une fois « Notes finalisées » cochée', 'une fois « Notes finales » cochée']];
 const retoucher27 = (p) => RETOUCHES_27_NOV.reduce((t, [avant, apres]) => t.replace(avant, apres), p);
 const INTRO_SOMMATIVE = paragraphes('✅ **Introduction et Sommative').map(retoucher27);
 const SPECIFICATIONS = paragraphes('✅ **Spécifications');

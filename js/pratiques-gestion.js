@@ -1836,7 +1836,7 @@ function lireRegleRetenuDuFormulaireMat() {
 
 /**
  * Règle 0 : la règle n'est ÉCRITE que si l'enseignant·e l'a changée. Enregistrer un champ voisin (le double seuil,
- * « Notes finalisées ») n'écrit rien dans une pratique qui ne porte pas le réglage. Mute `pratique.configuration`.
+ * « Notes finales ») n'écrit rien dans une pratique qui ne porte pas le réglage. Mute `pratique.configuration`.
  */
 function ecrireRegleRetenuParStandardsMat(pratique, typeCanon) {
     const NC = window.NoteCibles;

@@ -112,7 +112,7 @@ test('la fiche : la question, « Garder la règle actuelle » n\'écrit rien, «
 test('un champ voisin enregistré n\'écrit pas le réglage ; sans note qui change, pas de question', async ({ page }) => {
     await installer(page, SANS_CHANGEMENT());
     await page.evaluate(() => window.ouvrirReglagesPratique('cib-nr'));
-    // « Notes finalisées » enregistre la fiche : le réglage n'est pas écrit (personne n'y a touché).
+    // « Notes finales » enregistre la fiche : le réglage n'est pas écrit (personne n'y a touché).
     await page.locator('#mat-notes-finales').check();
     await expect.poll(async () => (await configuration(page)).notesFinales).toBe(true);
     expect('niveauRetenu' in await configuration(page)).toBe(false);

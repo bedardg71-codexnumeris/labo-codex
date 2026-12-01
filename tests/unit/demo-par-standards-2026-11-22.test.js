@@ -144,7 +144,7 @@ describe('B · la pratique « Par standards » du groupe', () => {
         autres.forEach(c => expect(c.criteres).toEqual([]));
     });
 
-    it('la configuration : l\'échelle du groupe, « 0 » pour « sans donnée », double seuil et « Notes finalisées » absents ; un id « demo-… »', () => {
+    it('la configuration : l\'échelle du groupe, « 0 » pour « sans donnée », double seuil et « Notes finales » absents ; un id « demo-… »', () => {
         const p = BLOC.pratique;
         expect(p.id.indexOf('demo-'), 'le modèle d\'« Évaluer » reconnaît les pratiques du pack par ce préfixe').toBe(0);
         expect(p.type).toBe('cibles');

@@ -587,7 +587,7 @@
         out.push(_row('calculNote', 'Calcul de la note',
             'Moyenne pondérée des valeurs des niveaux retenus', 'determination'));
         out.push(_row('doubleSeuil', 'Double seuil', _doubleSeuil(config, contexte, cibles), 'determination'));
-        out.push(_row('notesFinalisees', 'Notes finalisées',
+        out.push(_row('notesFinalisees', 'Notes finales',
             _conf(config).notesFinales === true
                 ? 'Oui : une cible sans donnée compte pour ' + formaterPourcentage(0)
                 : 'Non : pas de note tant qu\'une cible est sans donnée', 'determination'));

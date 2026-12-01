@@ -79,7 +79,7 @@ test('la colonne « Par standards » dit ses cibles, son échelle et ses règles
         'Pondération': 'Inégale entre les cibles (poids de 1 à 2)',
         'Calcul de la note': 'Moyenne pondérée des valeurs des niveaux retenus',
         'Double seuil': 'Éteint',
-        'Notes finalisées': 'Non : pas de note tant qu\'une cible est sans donnée'
+        'Notes finales': 'Non : pas de note tant qu\'une cible est sans donnée'
     });
     // Une ligne que la pratique ne porte pas : « s.o. », jamais une valeur empruntée.
     expect(lignes['Productions comptées']).toBe('s.o.');
@@ -92,7 +92,7 @@ test('le double seuil allumé et les notes finalisées se lisent dans la colonne
     await installer(page, { configuration: { doubleSeuil: { actif: true, seuil: 60, plafond: 55 }, notesFinales: true } });
     const { lignes } = await colonneParStandards(page);
     expect(lignes['Double seuil']).toBe(`Note plafonnée à 55${NBSP}% si la moyenne des cibles terminales est sous 60${NBSP}%`);
-    expect(lignes['Notes finalisées']).toBe(`Oui : une cible sans donnée compte pour 0${NBSP}%`);
+    expect(lignes['Notes finales']).toBe(`Oui : une cible sans donnée compte pour 0${NBSP}%`);
 });
 
 test('un ensemble de cibles absent du trimestre : la colonne le dit, sans erreur', async ({ page }) => {
