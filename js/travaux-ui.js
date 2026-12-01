@@ -1506,6 +1506,11 @@
                     </div>
                     <button class="btn btn-confirmer" data-action="travauxUI.lancerExportLea">Exporter pour Léa</button>
                     <p id="travaux-lea-un-seul-pdf" class="texte-muted u-texte-petit" style="margin:6px 0 0 0;"></p>
+                    <!-- 1er déc. 2026 : le PDF ouvert dans l'onglet, à télécharger sous son nom (textes acceptés par Grégoire) -->
+                    <div id="travaux-lea-pdf-dans-onglet" class="alerte alerte-information" style="margin-top: 8px; padding: 10px; border-radius: 8px;" hidden>
+                        <p id="travaux-lea-pdf-dans-onglet-texte" style="margin:0 0 8px 0;"></p>
+                        <button class="btn btn-principal" data-action="travauxUI.telechargerPdfDeLOnglet">Télécharger le PDF</button>
+                    </div>
                 </div>
             </div>
 
@@ -1519,6 +1524,7 @@
 
         // Charger les infos quota
         chargerQuota();
+        _poserMessagePdfDansLOnglet();   // la carte vient d'être redessinée : le PDF tenu reste offert
 
         // Appliquer le filtre de production si actif (dropdown sélectionné au rendu)
         if (productionFiltreActive) {
@@ -4194,6 +4200,36 @@
         bouton.textContent = TEXTES_EXPORT_LEA.bouton;
         try { await travail(); } finally { bouton.disabled = false; bouton.textContent = libelle; }
     }
+
+    /**
+     * 1er déc. 2026 (vécu par Grégoire sur l'iPad : « Enregistrer dans Fichiers » proposait « Unknown ») — quand le PDF
+     * d'une rétroaction est ouvert dans son onglet, la carte « Export Léa » offre de le télécharger sous son nom
+     * (`travauxArchivage.pdfDansLOnglet`). Textes acceptés par Grégoire mot pour mot (13 h 13). En anonymisation, le
+     * fichier porte le nom anonyme seul : le message s'arrête après « télécharge-le ici. » (une coupe, aucun mot neuf).
+     * Le message reste jusqu'au prochain export ou jusqu'à la sortie de la section.
+     */
+    const TEXTE_PDF_DANS_ONGLET = 'Le PDF de la rétroaction est ouvert dans un autre onglet. Quand tu as vérifié ce PDF, télécharge-le ici';
+    const TEXTE_PDF_DANS_ONGLET_NOM = ' : le fichier téléchargé porte le nom et le DA de l\'étudiant·e, comme Léa l\'attend.';
+
+    function _poserMessagePdfDansLOnglet() {
+        const bloc = document.getElementById('travaux-lea-pdf-dans-onglet');
+        const texte = document.getElementById('travaux-lea-pdf-dans-onglet-texte');
+        if (!bloc || !texte) return;
+        const tenu = (typeof travauxArchivage !== 'undefined' && travauxArchivage.pdfDansLOnglet) ? travauxArchivage.pdfDansLOnglet.courant() : null;
+        texte.textContent = tenu ? TEXTE_PDF_DANS_ONGLET + (tenu.anonyme ? '.' : TEXTE_PDF_DANS_ONGLET_NOM) : '';
+        bloc.hidden = !tenu;
+    }
+
+    function telechargerPdfDeLOnglet() {
+        if (typeof travauxArchivage !== 'undefined' && travauxArchivage.pdfDansLOnglet) travauxArchivage.pdfDansLOnglet.telecharger();
+    }
+
+    window.addEventListener('travaux-pdf-dans-onglet', _poserMessagePdfDansLOnglet);
+    // La sortie de la section : toute autre sous-section affichée. Le PDF tenu est rendu (travaux-archivage.js).
+    window.addEventListener('sectionAffichee', function (ev) {
+        if (ev && ev.detail && ev.detail.idSousSection === 'evaluations-exporter') return;
+        if (typeof travauxArchivage !== 'undefined' && travauxArchivage.pdfDansLOnglet) travauxArchivage.pdfDansLOnglet.quitter();
+    });
 
     // PROPOSÉ (11 nov. 2026, à valider par Grégoire) : ce que lit l'enseignant·e pendant la préparation de l'export.
     const TEXTES_EXPORT_LEA = { bouton: 'Préparation…' };
@@ -8131,6 +8167,7 @@
         lancerArchivage: lancerArchivage,
         arreterArchivage: arreterArchivage,
         lancerExportLea: lancerExportLea,
+        telechargerPdfDeLOnglet: telechargerPdfDeLOnglet,
         mettreAJourCompteurLea: mettreAJourCompteurLea,
         // Annotation → Evaluation
         evaluerDepuisAnnotation: evaluerDepuisAnnotation,

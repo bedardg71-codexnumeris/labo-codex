@@ -18503,6 +18503,8 @@ tr.ligne-import-ecartee td {
     gap: 2px 8px;
 }
 .retro-vue-contenu {
+    /* 1er déc. 2026 (#1340) : une chaîne longue sans espace (un filet « ═══… ») est coupée, elle ne déborde plus. */
+    overflow-wrap: break-word;
     flex: 1;
     overflow-y: auto;
 }

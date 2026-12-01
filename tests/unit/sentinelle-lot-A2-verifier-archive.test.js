@@ -509,7 +509,7 @@ describe('lot A2 · (d) l\'état retenu survit, et un nouvel archivage le remet 
         const autre = monter(banc.db);
         const etat = autre.verifier.etatVerification(autre.registre()[DOSSIER]);
         expect(etat.verifiee).toBe(true);
-        expect(etat.texte).toMatch(/^Vérifiée le \d{1,2} \S+ \d{4}$/);
+        expect(etat.texte).toMatch(/^Vérifiée le (?:1er|\d{1,2}) \S+ \d{4}$/);   // le 1er du mois : « 1er » (date-en-lettres.js)
     }, 30000);
 
     it('mode fichier : un nouvel archivage du même groupe (« Il y est ») remet l\'entrée à « Non vérifiée »', async () => {

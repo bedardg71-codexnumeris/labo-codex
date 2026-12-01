@@ -1027,6 +1027,7 @@
      * @returns {Window|null} null si le navigateur refuse l'onglet : l'appelant télécharge le PDF
      */
     function ouvrirOngletDuPdf(da) {
+        oublierPdfMontre();   // le prochain export : l'adresse et le PDF du précédent sont rendus
         let onglet = null;
         try { onglet = window.open('', '_blank'); } catch (e) { onglet = null; }
         if (!onglet) return null;
@@ -1044,20 +1045,81 @@
         return ((selection.fichiers[0] || selection.sansFichier[0]) || {}).etudiantDA;
     }
 
-    /** Le PDF, dans l'onglet ouvert pour lui. @returns {boolean} false si l'onglet n'est plus là (fermé entre-temps) */
-    function montrerDansLOnglet(onglet, blob, nomFichier) {
+    /*
+     * 1er déc. 2026 (vécu par Grégoire sur l'iPad) — LE PDF MONTRÉ DANS L'ONGLET RESTE TENU JUSQU'AU PROCHAIN EXPORT.
+     * Deux défauts d'une même cause :
+     *   · l'adresse `blob:` était rendue par une minuterie d'une minute : passé ce délai, recharger, partager ou
+     *     enregistrer depuis l'onglet échouait (« WebKitBlobResource erreur 1 ») ;
+     *   · Safari ne reprend pas le nom d'un `File` pour une adresse `blob:` : « Enregistrer dans Fichiers » proposait
+     *     « Unknown ». L'onglet reste l'aperçu (décision de Grégoire) ; le PDF, tenu ici, se télécharge sous son nom
+     *     depuis la carte « Export Léa » (`pdfDansLOnglet.telecharger`, par `telechargerBlob`).
+     * L'adresse n'est rendue qu'au prochain export, ou à la sortie de la section si l'onglet est déjà fermé ; un onglet
+     * encore ouvert à la sortie garde la sienne jusqu'au prochain export.
+     */
+    let _pdfMontre = null;          // { blob, nom, url, onglet, lea, anonyme }
+    let _adressesGardees = [];      // celles d'onglets encore ouverts à la sortie de la section
+
+    function _rendreAdresse(url) {
+        try { URL.revokeObjectURL(url); } catch (e) { /* déjà rendue */ }
+    }
+
+    function _annoncerPdfMontre() {
+        try { window.dispatchEvent(new CustomEvent('travaux-pdf-dans-onglet')); } catch (e) { /* personne n'écoute */ }
+    }
+
+    /** Le prochain export : le PDF et toutes les adresses tenues sont rendus, le message de la carte s'en va. */
+    function oublierPdfMontre() {
+        const avait = !!_pdfMontre;
+        if (_pdfMontre) _rendreAdresse(_pdfMontre.url);
+        _adressesGardees.forEach(_rendreAdresse);
+        _adressesGardees = [];
+        _pdfMontre = null;
+        if (avait) _annoncerPdfMontre();
+    }
+
+    /** La sortie de la section : le PDF n'est plus tenu ; son adresse l'est encore si l'onglet est toujours ouvert. */
+    function quitterPdfMontre() {
+        if (!_pdfMontre) return;
+        let ferme = true;
+        try { ferme = !_pdfMontre.onglet || _pdfMontre.onglet.closed; } catch (e) { ferme = true; }
+        if (ferme) _rendreAdresse(_pdfMontre.url); else _adressesGardees.push(_pdfMontre.url);
+        _pdfMontre = null;
+        _annoncerPdfMontre();
+    }
+
+    /** Ce que la carte « Export Léa » offre de télécharger : le PDF de la rétroaction ouvert dans l'onglet, s'il y en a un. */
+    function pdfMontrePourLea() {
+        return (_pdfMontre && _pdfMontre.lea) ? { nom: _pdfMontre.nom, anonyme: _pdfMontre.anonyme } : null;
+    }
+
+    /** Le même PDF, téléchargé sous son nom. @returns {boolean} false s'il n'est plus tenu */
+    function telechargerPdfMontre() {
+        if (!_pdfMontre) return false;
+        telechargerBlob(_pdfMontre.blob, _pdfMontre.nom);
+        return true;
+    }
+
+    /**
+     * Le PDF, dans l'onglet ouvert pour lui.
+     * @param {{lea?: boolean}} [options] - `lea` : la carte « Export Léa » offrira de le télécharger sous son nom
+     * @returns {boolean} false si l'onglet n'est plus là (fermé entre-temps)
+     */
+    function montrerDansLOnglet(onglet, blob, nomFichier, options) {
         if (!onglet || onglet.closed) return false;
+        let url = null;
         try {
-            // Un `File` porte le nom du PDF (le DA et le nom de l'étudiant·e), là où le navigateur le reprend.
+            // Un `File` porte le nom du PDF là où le navigateur le reprend (Safari ne le reprend pas : voir plus haut).
             const fichier = typeof File === 'function' ? new File([blob], nomFichier, { type: 'application/pdf' }) : blob;
-            const url = URL.createObjectURL(fichier);
+            url = URL.createObjectURL(fichier);
             onglet.location.href = url;
-            // L'adresse reste valide le temps que l'onglet charge le PDF, puis elle est rendue.
-            setTimeout(function() { URL.revokeObjectURL(url); }, 60000);
-            return true;
         } catch (e) {
+            if (url) _rendreAdresse(url);
             return false;
         }
+        oublierPdfMontre();
+        _pdfMontre = { blob: blob, nom: nomFichier, url: url, onglet: onglet, lea: !!(options && options.lea), anonyme: _estAnonymise() };
+        _annoncerPdfMontre();
+        return true;
     }
 
     function fermerOnglet(onglet) {
@@ -1099,6 +1161,7 @@
         // Dans le geste, avant toute attente : l'onglet du PDF, quand UN SEUL est annoncé (voir plus haut). Fiche 7
         // (27 nov. 2026) : la décision du 20 nov. vaut pour tout export d'un seul PDF, « — Tous — » compris quand une
         // seule évaluation est prête ; la même sélection que le compteur et que l'export, lue tout de suite.
+        oublierPdfMontre();   // un nouvel export, ZIP compris : le PDF de l'export précédent n'est plus offert
         const annonce = selectionnerEvaluationsLea(productionId, da, reprisesSeulement);
         const onglet = _nombreDePdfLea(annonce) === 1 ? ouvrirOngletDuPdf(_daDuSeulPdfLea(annonce)) : null;
 
@@ -1133,7 +1196,7 @@
 
             if (blobs.length === 1) {
                 // Un seul fichier → le PDF, dans son onglet (un·e étudiant·e choisi·e) ; sinon téléchargé.
-                if (!montrerDansLOnglet(onglet, blobs[0].blob, blobs[0].nom)) telechargerBlob(blobs[0].blob, blobs[0].nom);
+                if (!montrerDansLOnglet(onglet, blobs[0].blob, blobs[0].nom, { lea: true })) telechargerBlob(blobs[0].blob, blobs[0].nom);
             } else {
                 fermerOnglet(onglet);
                 // Plusieurs fichiers → ZIP
@@ -1177,6 +1240,8 @@
         selectionnerEvaluationsLea: selectionnerEvaluationsLea,   // #566 — lue par le compteur de l'écran
         // Fiche 7 (27 nov. 2026) : l'onglet d'un seul PDF de rétroaction, le même pour « Dossier PDF » et « Exporter le PDF ».
         ongletDuPdf: { ouvrir: ouvrirOngletDuPdf, montrer: montrerDansLOnglet, fermer: fermerOnglet },
+        // 1er déc. 2026 : le PDF montré dans l'onglet, tenu jusqu'au prochain export (la carte « Export Léa » l'offre sous son nom).
+        pdfDansLOnglet: { courant: pdfMontrePourLea, telecharger: telechargerPdfMontre, quitter: quitterPdfMontre, oublier: oublierPdfMontre },
         telechargerBlob: telechargerBlob,
         // #572 — exposés pour la sentinelle : deux fonctions pures dont les cas
         // limites (nom contenant « / », fichier sans extension) ne sont pas

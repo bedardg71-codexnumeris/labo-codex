@@ -448,14 +448,16 @@
             ? `<div style="white-space: pre-line;${critere.comment ? ' margin-bottom: 4px;' : ''}">${esc(critere.tranche)}</div>`
             : '';
 
+        // 1er déc. 2026 (#1340, vécu par Grégoire) : `minmax(0, 1fr)` et `overflow-wrap` — un commentaire qui porte une
+        // chaîne longue sans espace (un filet « ═══… ») élargissait la colonne et débordait à droite du PDF.
         return `
-            <div style="display: grid; grid-template-columns: 130px 135px 1fr; gap: 10px; align-items: center; padding: 8px 10px; ${isLast ? '' : `border-bottom: 1px solid ${LINE};`}">
+            <div style="display: grid; grid-template-columns: 130px 135px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px; ${isLast ? '' : `border-bottom: 1px solid ${LINE};`}">
                 <div>
                     <div style="font-size: 11px; font-weight: 700;">${esc(critere.name)}</div>
                     ${sub ? `<div style="font-family: ${FONT_MONO}; font-size: 7.5px; color: ${MUTED}; letter-spacing: 0.3px;">${esc(sub)}</div>` : ''}
                 </div>
                 <div style="display: flex; gap: 3px; align-items: center;">${segments}</div>
-                <div style="font-size: 10px; line-height: 1.35;">
+                <div style="font-size: 10px; line-height: 1.35; min-width: 0; overflow-wrap: break-word;">
                     ${ligneAlgo}
                     ${texteTranche}
                     ${esc(critere.comment || '')}

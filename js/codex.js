@@ -1753,10 +1753,9 @@ async function sauvegarderVersDestination(blob, nomFichier, options) {
             // Lot J0 ter (#988) : le message d'attente se pose de façon SYNCHRONE, juste avant
             // l'appel. Rien d'asynchrone (ni await, ni minuterie) entre le toucher et le partage.
             if (attentePartage) attentePartage(true);
-            await navigator.share({
-                files: [fichier],
-                title: 'Codex Labo Codex'
-            });
+            // 1er déc. 2026 (vécu par Grégoire sur l'iPad) : `files` SEUL. Un `title` (ou un `text`) est enregistré
+            // par iPadOS comme un second élément, « texte.txt » de 16 octets, à côté du ZIP.
+            await navigator.share({ files: [fichier] });
             return { methode: 'share', strategie: 'partage (Enregistrer dans Fichiers)' };
         } catch (e) {
             // #988 : sur l'iPad, AbortError vient de l'usager qui ferme la feuille OU d'un

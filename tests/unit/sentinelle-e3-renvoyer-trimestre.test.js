@@ -319,7 +319,7 @@ describe('E3 · (a) l\'aller-retour : renvoyer, faire évoluer l\'espace, faire 
         const res = await banc.win.ReserveRenvoyer.comparer(banc.win.ReserveVerifier.sourceFichier(banc.zip), TRIM);
         const f = banc.win.ReserveRenvoyer.fenetreIdentique(res);
         expect(f.titre).toBe('Renvoyer Hiver 2032 aux archives ?');
-        const jour = new Date(banc.win.Reserve.lireManifesteLocal().archives[DOSSIER].verification.date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+        const jour = new Date(banc.win.Reserve.lireManifesteLocal().archives[DOSSIER].verification.date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ');   // le 1er du mois : « 1er » (date-en-lettres.js)
         expect(f.message).toBe('Hiver 2032 quittera l\'application : 3 étudiant·es, 4 copies, environ 81,9 Ko.\n' +
             'Son archive, vérifiée le ' + jour + ', le garde tel quel : « Faire revenir » le ramènera.\n' +
             'Garde bien cette archive : c\'est elle qui le conserve.\n' +
@@ -414,7 +414,7 @@ describe('E3 · (c) le cas « consulté »', () => {
         expect(banc.db.journal).toEqual([]);
         const cr = banc.win.ReserveRenvoyer.compteRendu(r.comparaison);
         expect(cr.titre).toBe('Hiver 2032 a changé depuis son archive');
-        const jourArchive = new Date(r.comparaison.entree.date_archive).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+        const jourArchive = new Date(r.comparaison.entree.date_archive).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ');   // le 1er du mois : « 1er » (date-en-lettres.js)
         expect(cr.message).toBe('Rien n\'a été retiré.\n' +
             'Depuis son archive du ' + jourArchive + ' : 1 donnée modifiée, 1 donnée ajoutée.\n' +
             'C\'est normal si tu l\'as consulté : l\'application recalcule certaines données à l\'ouverture.\n' +
