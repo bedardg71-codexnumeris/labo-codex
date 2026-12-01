@@ -1,6 +1,6 @@
 # Rapport – Retouches de la 1.262 (pour la mise à jour du jeudi 3 décembre) – 1er déc. 2026
 
-**Branche** : `lot/retouches-1.262-2026-12-01`, partie de `claude/friendly-davinci-l7f3nn` (`c65e83044`, qui touchait déjà `js/pratiques-gestion.js`). Demande de fusion en brouillon : PR_A_VENIR, aperçu APERCU_A_VENIR.
+**Branche** : `lot/retouches-1.262-2026-12-01`, partie de `claude/friendly-davinci-l7f3nn` (`c65e83044`, qui touchait déjà `js/pratiques-gestion.js`). Demande de fusion en brouillon : [bedardg71-codexnumeris/labo-codex#76](https://github.com/bedardg71-codexnumeris/labo-codex/pull/76), aperçu `https://deploy-preview-76--codexnumeris-051225.netlify.app`.
 **Avant tout** : `620a8107d` (`claude/vigilant-wright-cjtgnz`) repris par cherry-pick, dans un commit à part (`d2c26aedf`) : les trois bancs des archives qui ne rougissent que le premier du mois. Le crochet de poussée n'a pas été contourné.
 **Fait** : les trois retouches (§ 1 à 3), leurs bancs (§ 4), les textes proposés, non posés (`plans de travail/TEXTES-2026-12-01-retouches-1.262-proposes.md`), les trois chemins d'essai rejoués sous Chromium (§ 7).
 **Pas fait** : le verdict WebKit (aucun WebKit ici) ; l'iPad ; l'aperçu lui-même (§ 8).
