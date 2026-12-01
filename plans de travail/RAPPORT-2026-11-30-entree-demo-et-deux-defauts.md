@@ -389,4 +389,14 @@ sans effet, et c'est assumé.
 
 ### 11.6 Les suites, et ce qui n'a pas été joué
 
-<<RESULTATS>>
+- **Vitest** : 13 380 tests, tous verts. Un cliquet a demandé un geste : `sentinelle-pauses-apres-ouverture` compte
+  les pauses des essais, et deux des bancs retirés en portaient. Son plafond descend de 617 à 616, comme il le
+  demande (« pour que le terrain gagné le reste »).
+- **Playwright, Chromium** : les 23 essais adaptés, plus `entree-demo-2026-11-30` et `menu-demo-2026-11-16` :
+  249 passés, 20 sautés (des captures, conditionnées à une variable), 4 rouges. Les quatre sont **rouges aussi sans ce
+  commit**, mesuré sur `e11ff8167` : `bareme-3-evaluer` (deux essais, le focus d'un bouton de valeur), `planif-corbeille-
+  fixe-1070` (le glisser vers la corbeille) et `parcours-1-et-2` (la largeur du panneau, déjà vue en T4). Ce sont des
+  écarts de Chromium, pas de ce retrait.
+- **Non joué** : WebKit et Safari (pas dans ce conteneur ; le verdict se prend sur le Mac à l'assemblage) ; l'iPad
+  réel. **Non vérifié** : le run de la CI GitHub avec son étape renommée « 5 essais NON JUGÉS ici (4 specs, …) ». La
+  sentinelle `sentinelle-ci-paths-ignore` en contrôle le nom et le compte ; l'étape elle-même ne tourne que sur GitHub.
