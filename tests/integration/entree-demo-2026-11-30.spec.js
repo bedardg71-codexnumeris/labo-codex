@@ -15,8 +15,10 @@
 //     ses deux boutons n'est touché. Quitter la démo sans toucher : seconde entrée, elle revient. « Explorer seul·e » ferme
 //     la bulle, rien d'autre : troisième entrée, rien ne paraît. Même chose avec « Commencer la visite ». Échap et un
 //     rechargement ne sont pas des choix ; qui a vu l'ancienne fenêtre (`aideDemoVue` déjà vraie) ne voit pas la bulle ;
-//   · « Commencer la visite » lance « Découvrir » à sa première bulle ; l'encart « Groupe » se tait pendant le parcours ;
-//     « Quitter le parcours » laisse la démo ouverte (la personne l'avait ouverte) et l'encart revient ;
+//   · « Commencer la visite » lance « Découvrir » à sa première bulle ; « Quitter le parcours » laisse la démo ouverte
+//     (la personne l'avait ouverte), et « Quitter la démo » répond aussitôt (↻ 1er déc. : la suite exacte de Grégoire sur
+//     l'iPad à 13 h 42, une seconde entrée après une sortie sans choix ; non reproduit sous Chromium, mesuré ici) ;
+//     (↻ 1er déc. : les encarts de la démo sont retirés, l'essai ne les attend plus) ;
 //   · l'aide dans les pages éteinte, la bulle paraît quand même ; quand « Découvrir » ouvre la démo, elle ne paraît pas ;
 //   · la fiche « Données démo » s'ouvre encore, depuis la section Aide.
 // Chromium ici ; le verdict WebKit se prend sur le Mac.
@@ -60,8 +62,8 @@ async function ouvrirEspaceVide(page, { largeur, hauteur }, erreurs) {
 }
 
 /**
- * La porte « Explorer » de l'accueil, comme la touche la personne. Rend la position de la page au toucher : la démo s'ouvre
- * sans la changer (mesuré le 30 nov. 2026, avec ou sans bulle ; voir le rapport du lot).
+ * La porte « Explorer » de l'accueil, comme la touche la personne. Rend la position de la page au toucher (la page peut
+ * bouger seule à l'entrée : T2 du rapport ; la garde du défilement compte les demandes du moteur, pas la position).
  */
 async function toucherExplorer(page) {
     await page.evaluate(() => {
@@ -75,6 +77,18 @@ async function toucherExplorer(page) {
             window.__entreeSuivie = true;
         }
         window.__entreeDemo = null;
+        // Les défilements que le moteur des parcours demande (window.scrollTo appelé depuis js/parcours-moteur.js) : la
+        // bulle d'entrée ne doit en demander aucun (`centre`). La page, elle, peut bouger seule à l'entrée (T2 du rapport :
+        // mesuré le 1er déc., 854 → 974 px à 820 × 1180, avec ou sans bulle) : ce n'est pas ce qu'on juge ici.
+        if (!window.__defilementsSuivis) {
+            const vrai = window.scrollTo.bind(window);
+            window.scrollTo = function () {
+                if (/parcours-moteur\.js/.test(new Error().stack || '')) window.__defilementsDuMoteur++;
+                return vrai.apply(null, arguments);
+            };
+            window.__defilementsSuivis = true;
+        }
+        window.__defilementsDuMoteur = 0;
     });
     const porte = page.getByRole('button', { name: 'Explorer', exact: true });
     await porte.scrollIntoViewIfNeeded();
@@ -151,7 +165,7 @@ for (const ecran of ECRANS) {
         await expect(page.locator('body')).toHaveClass(/aide-contextuelle-active/);
         expect(await page.evaluate(() => window.obtenirPreference('aideDemoVue'))).toBe(false);
 
-        const position = await toucherExplorer(page);
+        await toucherExplorer(page);
         await expect(bulle(page)).toBeVisible();
         await expect(page.locator('#bandeau-demo')).toBeVisible();
 
@@ -167,8 +181,8 @@ for (const ecran of ECRANS) {
         await attendreRepos(page);
         expect(await fenetreDAide(page)).toEqual({ fenetre: false, voile: false });
 
-        // La page n'a pas défilé pour « amener » la bande, fixée au bas de l'écran (le moteur l'aurait fait sans `centre`).
-        expect(await page.evaluate(() => window.scrollY), 'la page a défilé à l\'ouverture de la bulle').toBe(position);
+        // Le moteur n'a pas fait défiler la page pour « amener » la bande, fixée au bas de l'écran (il l'aurait fait sans `centre`).
+        expect(await page.evaluate(() => window.__defilementsDuMoteur), 'la page a défilé à l\'ouverture de la bulle').toBe(0);
         // Dans l'écran, sans couvrir la bande qu'elle désigne ; une flèche vers elle ; la bande au bas de l'écran.
         const g = await geometrie(page);
         expect(g.bulle.left, 'la bulle déborde à gauche').toBeGreaterThanOrEqual(0);
@@ -232,10 +246,6 @@ for (const ecran of ECRANS.slice(1)) {
         expect(await page.evaluate(() => window.ParcoursMoteur.etapeCourante())).toBe(0);
         await expect(bulle(page).locator('.parcours-bulle-titre')).toHaveText(await page.evaluate(() => window.ParcoursDecouvrir.etapes[0].titre));
 
-        // A5 : l'encart « Groupe », qui redit la bulle 1, se tait tant que le parcours joue.
-        await expect(page.locator('#suivi-groupe')).toBeVisible();
-        await expect(page.locator('#guidage-demo-encart[data-sous-section="suivi-groupe"]')).toHaveCount(1);
-        await expect(page.locator('#guidage-demo-encart')).toBeHidden();
 
         // « Quitter le parcours » : la démo, ouverte par la personne, reste ouverte.
         await bulle(page).getByRole('button', { name: 'Quitter le parcours' }).click();
@@ -243,8 +253,13 @@ for (const ecran of ECRANS.slice(1)) {
         await attendreRepos(page);
         expect(await page.evaluate(() => ({ demo: window.estEnModeDemo(), parcours: window.ParcoursMoteur.actif() }))).toEqual({ demo: true, parcours: false });
         await expect(page.locator('#bandeau-demo')).toBeVisible();
-        // L'encart revient avec la fin du parcours.
-        await expect(page.locator('#guidage-demo-encart')).toBeVisible();
+        // 13 h 42 (Grégoire, Safari) : « Quitter la démo » ne répondait plus à cet endroit de la suite. Ici, rien ne le couvre :
+        // il est l'élément touché à son centre, aussitôt (sans l'attente d'actionnabilité de Playwright, qui la masquerait).
+        expect(await page.evaluate(() => {
+            const b = [...document.querySelectorAll('#bandeau-demo button')].find((x) => x.textContent.trim() === 'Quitter la démo');
+            const r = b.getBoundingClientRect();
+            return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b;
+        }), 'quelque chose couvre « Quitter la démo » après « Quitter le parcours »').toBe(true);
 
         // Troisième entrée : rien ne paraît.
         await quitterLaDemo(page);

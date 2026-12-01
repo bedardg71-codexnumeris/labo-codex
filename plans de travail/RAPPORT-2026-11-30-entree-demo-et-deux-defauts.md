@@ -17,6 +17,9 @@ refait. **Pour revoir la bulle dans l'aperçu, Grégoire doit repartir UNE fois 
 écrit la clé chez lui dès le premier affichage (§ 5).
 **Second amendement du 1er déc.** (Cowork, 13 h 40, sur la décision de Grégoire de 13 h 39) : les trois jalons de
 `js/transitions.js` sont retirés, et le mécanisme avec eux. Fait ; détail en section 11.
+**Le défaut de « Quitter la démo »** (Grégoire, Safari, 13 h 42) : **non reproduit sous Chromium** (section 12) ; à voir
+sur le Mac. **Troisième amendement du 1er déc.** (Cowork, 13 h 47, décision de Grégoire de 13 h 45) : les 17 encarts de
+la démo sont retirés, et leur mécanisme avec eux (section 13). Les encarts aux comptes faux (A5) partent avec les autres.
 
 ## 1. Ce qui est fait, partie par partie
 
@@ -53,8 +56,10 @@ refait. **Pour revoir la bulle dans l'aperçu, Grégoire doit repartir UNE fois 
   première fois ») est retiré : `entree-demo-2026-11-30` le remplace.
 - **A5, l'encart « Groupe »** : masqué tant que « Découvrir » joue (`js/guidage-demo.js:130`), par le signal que le
   moteur émet déjà au lancement et à la fermeture (`parcoursMoteur`) et par `ParcoursMoteur.joue(définition de
-  Découvrir)`. Son texte ne change pas ; il revient à la fin du parcours.
+  Découvrir)`. Son texte ne change pas ; il revient à la fin du parcours. ↻ **Retiré le 1er déc.** avec tous les
+  encarts (section 13).
 - **A5, les chiffres : arrêtés, puis sortis du lot** (Cowork, 30 nov., 21 h 35 : les trois encarts restent tels quels).
+  ↻ Le 1er déc., les encarts sont retirés : la question ci-dessous ne se pose plus.
   Compté par moi, dans le pack (`js/pack-demo-10.js`) et à l'écran (menus des pages,
   Chromium, démo ouverte) :
 
@@ -261,9 +266,10 @@ vraies données, qui vivent sous une autre adresse.)
 4. Touche « Explorer » de nouveau : **la bulle revient**. Tant que tu ne touches aucun de ses deux boutons, elle
    reviendra à chaque entrée : c'est ainsi que tu la revois, sans onglet privé.
 5. Touche « Commencer la visite ». La bulle se ferme ; « Découvrir » s'ouvre à « Ta classe d'un coup d'œil »
-   (1 sur 8). L'encart bleu « Groupe » a disparu.
-6. Touche « Quitter le parcours ». La bulle part, la bande verte reste : tu es encore dans la démo, et l'encart
-   « Groupe » est revenu. Un avis dit « Tu pourras reprendre ce parcours depuis « Assistance », dans le menu. »
+   (1 sur 8).
+6. Touche « Quitter le parcours ». La bulle part, la bande verte reste : tu es encore dans la démo. Un avis dit
+   « Tu pourras reprendre ce parcours depuis « Assistance », dans le menu. » (↻ 1er déc. : plus d'encart bleu en tête
+   de Suivi › Groupe, ni avant ni après la visite.)
 7. Touche « Quitter la démo ».
 8. Touche « Explorer » : **rien ne paraît**, tu as fait ton choix à l'étape 5. Quitte la démo.
 9. Menu en haut à droite › « Aide » › onglet « Commencer » › ouvre « Prendre en main l'application » › touche la
@@ -291,6 +297,8 @@ l'étape 5 : la bulle se ferme, la démo reste, et à l'entrée suivante rien ne
 - **T2 · L'entrée dans la démo garde la position de la page.** Touché depuis l'accueil, « Explorer » ouvre Suivi
   › Groupe à la hauteur où était l'accueil (mesuré : 854 px plus bas à 820 × 1180, avec ou sans bulle). La personne
   arrive au milieu de la page. **Issue : inscrire et continuer** (antérieur au lot, ne casse pas la bulle).
+  ↻ 1er déc., les encarts retirés : la page bouge en plus d'elle-même à l'entrée (854 → 974 px à 820 × 1180, avec ou
+  sans bulle). L'essai de la bulle ne juge donc plus la position, mais les défilements que le moteur demande (aucun).
 - **T3 · Le jalon « Tes premières évaluations sont enregistrées »** (`js/transitions.js`, l'audit § 5.4) se tait
   pendant la bulle (le moteur ferme les jalons au lancement), mais reparaît ensuite, y compris dans l'Aide après la
   sortie de la démo (vu sur la capture de l'étape 7). **Issue : d'abord inscrite ; puis, vu par Grégoire sur l'iPad,
@@ -400,3 +408,115 @@ sans effet, et c'est assumé.
 - **Non joué** : WebKit et Safari (pas dans ce conteneur ; le verdict se prend sur le Mac à l'assemblage) ; l'iPad
   réel. **Non vérifié** : le run de la CI GitHub avec son étape renommée « 5 essais NON JUGÉS ici (4 specs, …) ». La
   sentinelle `sentinelle-ci-paths-ignore` en contrôle le nom et le compte ; l'étape elle-même ne tourne que sur GitHub.
+
+## 12. Le défaut de « Quitter la démo » (Grégoire, Safari, 1er déc., 13 h 42) : non reproduit sous Chromium
+
+La suite exacte de Grégoire (« Explorer » ; « Quitter la démo » sans toucher la bulle ; « Explorer » ; « Commencer la
+visite » ; « Quitter le parcours » ; « Quitter la démo »), rejouée au doigt (`touchscreen.tap` aux coordonnées du
+centre, sans l'attente d'actionnabilité de Playwright, qui masquerait un calque), en 820 × 1180 et 1180 × 820, sur la
+version d'aujourd'hui et sur celle que l'aperçu servait à 13 h 42 (`e11ff8167`, jalons encore présents).
+
+- Après « Quitter le parcours », de 250 ms à 5 s : la démo est ouverte, aucun parcours n'est actif, et
+  `elementFromPoint` au centre du bouton rend **le bouton lui-même** : ni calque du moteur, ni bandeau, ni avis par-dessus.
+- « Quitter la démo », touché aussitôt ou après 5 s : la démo se ferme, chaque fois, aux deux tailles, sur les deux
+  versions. Aucune erreur de page.
+
+**Non reproduit** ; dit à Grégoire en une ligne, sans chercher plus loin (consigne de Cowork). Le défaut serait propre à
+Safari : à voir sur le Mac. L'essai de la bulle mesure désormais, à ce point exact de la suite, que rien ne couvre le
+bouton (`elementFromPoint`).
+
+## 13. Troisième amendement · les 17 encarts de la démo retirés (1er déc. 2026)
+
+**Le constat** (Grégoire, sur l'iPad) : l'encart bleu en tête de Suivi › Groupe lui paraissait désuet, à côté de la
+ligne d'introduction de la page et de ses deux « i ». **La décision** (13 h 45) : retirer les 17 encarts et leur
+mécanisme. **L'autorisation** (13 h 46) : retirer de `js/navigation.js` les lignes qui appellent `afficherGuidageDemo`,
+rien d'autre.
+
+### 13.1 L'inventaire, fait par greps avant d'écrire
+
+Motifs : `guidage-demo`, `afficherGuidageDemo`, `retirerGuidageDemo`, `GUIDAGE_TEXTES`, `guidage-demo-encart`,
+`reglerEncartGroupe`, `decouvrirEnCours`, `TEXTES-2026-10-28-guidage-demo`, et « encart », « encadré », « explique
+chaque page » dans les textes affichés.
+
+| Ce qui touchait aux encarts | Où | Ce qui en est fait |
+|---|---|---|
+| Le module (les 17 textes, l'insertion, le retrait, le masquage de l'encart « Groupe » posé le 30 nov.) | `js/guidage-demo.js` | **retiré** |
+| Sa balise | `index.html` | **retirée** |
+| L'appel à chaque sous-section | `js/navigation.js` (zone protégée, autorisée) | **retiré, ces quatre lignes seules** (diff ci-dessous) |
+| Le retrait à la sortie de la démo (`retirerGuidageDemo`) | `js/demo-activation.js` | **retiré** |
+| Le moteur des parcours, `js/parcours-decouvrir.js` | aucun appel | rien |
+| Styles propres | aucun (le gabarit `.info-box--info` sert ailleurs, il reste) | rien |
+| La doc du module de la démo | `docs/modules/demo-et-autonomisation.md`, l'étape 7 de la sortie | **mise à jour** |
+| L'historique des textes | `plans de travail/TEXTES-2026-10-28-guidage-demo.md` | **une ligne datée ajoutée**, rien d'autre |
+| Mentions historiques | `docs/AUDIT-PHASE5-PRE-TENTATIVE-2.md`, `docs/securite/audits/AUDIT-INNERHTML-2026-05-06.md`, `docs/archive/…`, plusieurs `plans de travail/` ; le commentaire de la fiche « Données démo » qui cite le fichier des textes | **laissées** : elles racontent un état passé |
+| Skills, `CLAUDE.md`, `PROTOCOLE.md`, `js/config.js`, `noms_stables.json` | aucune mention | rien |
+
+**L'arrêt n'a pas lieu** : aucun autre module ne dépendait des encarts, et le retrait n'a demandé aucune autre ligne de
+`js/navigation.js` ni de `js/config.js`. La ligne d'introduction de chaque page (« Observe où en est le groupe et repère
+qui prioriser. ») n'est pas un encart : elle reste.
+
+### 13.2 Le diff de `js/navigation.js`, en entier
+
+```diff
+diff --git a/js/navigation.js b/js/navigation.js
+index ecc898d72..4bc9446e1 100644
+--- a/js/navigation.js
++++ b/js/navigation.js
+@@ -675,10 +675,6 @@ function afficherSousSection(idSousSection) {
+         }
+     }
+ 
+-    // Chantier 4 : Guidage contextuel en mode démo
+-    if (typeof afficherGuidageDemo === 'function') {
+-        afficherGuidageDemo(idSousSection);
+-    }
+ 
+     // Événement public : permet aux modules externes (ex: flèches didactiques)
+     // de réagir à un changement de sous-section sans coupler navigation.js.
+```
+
+(Les deux lignes vides qui entouraient le bloc restent : y toucher aurait été toucher une autre ligne.)
+
+### 13.3 Les textes à relire
+
+Aucun texte n'annonce les encarts à la personne : cherché dans la section Aide (dont « Explorer la démonstration » et
+« Prendre en main l'application »), la fiche « Données démo », les bulles des parcours, le panneau « Assistance » et
+`index.html`. Rien à relire. (Remarque, hors de cet amendement : la carte « Explorer la démonstration » de l'Aide cite
+encore les comptes du premier cours seul, « 10 étudiant·es, 11 productions… », le même écart que C01 ; elle est gardée par
+`sentinelle-audit-aide-lot-A`. **Inscrire et continuer.**)
+
+### 13.4 Les bancs
+
+- **Retiré** : `tests/integration/guidage-demo-29-oct.spec.js` (il exigeait l'encart « Groupe » sous Suivi).
+- **Réduit** : `tests/unit/sentinelle-guidage-demo-2026-10-29.test.js` ne garde que la fenêtre « Données démo » (titre,
+  blocs 3 et 5 à 7, bloc 2 du 7 oct.) ; partent la confrontation des 17 encarts à leurs textes, la vérification de leurs
+  clés et le recompte des nombres qu'ils citaient.
+- **Adapté** : `tests/unit/sentinelle-626-retraits-surs.test.js` ne lit plus `js/guidage-demo.js` ; son témoin « les
+  entrées de guidage vivantes restent » part ; la vérification de la fiche d'aide reste.
+- **Adapté** : `tests/integration/entree-demo-2026-11-30.spec.js` n'attend plus que l'encart « Groupe » disparaisse et
+  revienne ; à sa place, la mesure du défaut de 13 h 42 (section 12). Sa garde du défilement compte désormais les
+  défilements que le moteur demande (T2 : la page bouge seule à l'entrée) ; break-test refait : sans `centre`, les
+  trois essais d'entrée rougissent.
+- **Réempreinte** : `tests/unit/vue-simple.test.js` fige l'empreinte de `js/navigation.js` (« les deux fichiers protégés
+  n'ont pas bougé d'un octet ») ; refaite, avec un commentaire qui cite l'autorisation de 13 h 46, comme le précédent du
+  11 nov. ⚠ **Ce fichier relève de la vue simple**, que le mandat du 30 nov. réservait à l'autre session ; le second
+  amendement a aussi dû retoucher `tests/integration/vue-simple.spec.js` (six lignes qui appelaient
+  `window.transitions`). Deux retouches de tests, aucune du code de la vue simple ; à signaler à l'assemblage.
+- **Sentinelle neuve** : `tests/unit/encarts-demo-retires-2026-12-01.test.js`. Elle échoue si le module revient, si
+  `index.html` le charge, si `js/navigation.js` (ou tout autre fichier de `js/`) appelle `afficherGuidageDemo`,
+  `retirerGuidageDemo` ou `GUIDAGE_TEXTES`, ou pose `#guidage-demo-encart`, ou si l'un des 17 textes, lus dans
+  l'historique, reparaît entier dans le code affiché. (Comparés entiers : la section Aide reprend, à juste titre, la
+  définition qui ouvrait l'encart « Cartouches », mesuré.) **Break-test** : le module et sa balise remis → 3 rouges ;
+  l'appel remis dans `js/navigation.js` → 1 rouge ; retirés → 3/3 verts, fichiers restaurés à l'identique.
+
+### 13.5 Les jetons anti-cache, source ou stock
+
+`js/navigation.js` 20261129a, `js/demo-activation.js` 20261129a. **Source ou stock** : des encarts d'écran, aucune
+donnée écrite ; rien ne reste chez personne.
+
+### 13.6 Les suites, et ce qui n'a pas été joué
+
+- **Vitest** : 13 374 tests, tous verts.
+- **Playwright, Chromium** : `entree-demo-2026-11-30` 9/9 ; `menu-demo-2026-11-16` vert ; `parcours-1-et-2-2026-11-08`
+  vert sauf la largeur du panneau « Assistance », rouge aussi sur la base (T4).
+- **Non joué** : WebKit et Safari, l'iPad réel (le défaut de 13 h 42 compris) ; le verdict se prend sur le Mac.

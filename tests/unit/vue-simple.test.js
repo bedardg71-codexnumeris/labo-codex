@@ -122,8 +122,10 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         const empreinte = (f) => createHash('sha256').update(readFileSync(path.join(racine, f))).digest('hex');
         // Réempreintes le 11 nov. 2026 : la sous-section « Tableau de notation » (autorisation de Grégoire, 7 h 39, pour ce
         // changement seulement). Base précédente : config 378a90d2…, navigation 2aa0307b….
+        // Réempreinte de navigation.js le 1er déc. 2026 : l'appel aux encarts de la démo retiré (les quatre lignes de
+        // `afficherGuidageDemo`, autorisation de Grégoire, 13 h 46, pour ce retrait seulement). Base précédente : c7fc3466….
         expect(empreinte('js/config.js')).toBe('0ed9d3e506a60eaf7644ddd9c13de41a7870ee5040b99c1c77445c36f2f79b2f');
-        expect(empreinte('js/navigation.js')).toBe('c7fc34667636d55bbbe1f4f3709857d6017801fe721986ce55099fa31b2373e6');
+        expect(empreinte('js/navigation.js')).toBe('2a38d8c9812628ce480818fe1b550f86f4f3babc161afd9825a67e2bbc8bde36');
     });
 
     const decoder = (t) => t.replace(/&Eacute;/g, 'É').replace(/&eacute;/g, 'é');
