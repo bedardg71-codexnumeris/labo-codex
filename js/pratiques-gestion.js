@@ -137,7 +137,7 @@ const FAMILLES_TAXONOMIQUES = {
     'specifications': { nom: 'PAN-Spécifications', anglais: 'Specifications Grading', resume: 'Évaluation dichotomique par forfaits' },
     'denotation': { nom: 'PAN-Dénotation', resume: 'Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage' },
     // Lot 1 de la pratique « Par standards » (21 nov. 2026). Mots PROPOSÉS.
-    'cibles': { nom: 'Par standards', resume: 'Un niveau par cible d\'apprentissage ; la note vient du meilleur niveau démontré pour chaque cible' }
+    'cibles': { nom: 'Par standards', resume: 'Un niveau par cible d\'apprentissage. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible' }
 };
 
 /**
@@ -182,7 +182,7 @@ function genererBadgeTypePratique(pratique) {
     const TOOLTIPS_PAN = {
         SPE: 'PAN – Spécifications — travaux acceptables ou non ; note selon les forfaits réussis.',
         DEN: 'PAN – Dénotation — note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage explicites ; abandonne la fonction de tri.',
-        CIB: 'Par standards : un niveau par cible d\'apprentissage du cours ; la note vient du meilleur niveau démontré pour chaque cible.'
+        CIB: 'Par standards : un niveau par cible d\'apprentissage du cours. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible.'
     };
     return genererBadgeFamilleDeduiteHTML(famille, TOOLTIPS_PAN[famille.code] || '');
 }
@@ -1774,7 +1774,95 @@ function afficherFicheParStandardsMat(pratique) {
     if (!hote) return;
     // security-ok: rendreFiche échappe tout texte de l'enseignant·e (étiquettes, énoncés, critères, noms)
     hote.innerHTML = (estParStandards && window.EnsemblesCibles) ? window.EnsemblesCibles.rendreFiche(pratique.configuration) : '';
+    poserRegleRetenuParStandardsMat(estParStandards ? pratique : null);
     if (estParStandards) poserDoubleSeuilParStandardsMat(pratique);
+}
+
+/**
+ * 30 nov. 2026 — LA RÈGLE DU NIVEAU RETENU, réglage de la pratique (« Quels résultats comptent dans la note ? »). Deux
+ * réponses, mots de `NoteCibles.TEXTES_REGLE` (acceptés par Grégoire, 30 nov., 15 h 34). Le bouton coché est la règle
+ * que lit le calcul (`NoteCibles.lireRegleRetenu` : sans réglage, « meilleur »). Dessiné ici, AVANT le mode lecture seule
+ * de la démo, qui le referme comme les autres champs. Hors « Par standards » : vide.
+ * @param {?Object} pratique - une pratique par standards, ou null
+ */
+function poserRegleRetenuParStandardsMat(pratique) {
+    const hote = document.getElementById('mat-cibles-regle-retenu');
+    if (!hote) return;
+    const NC = window.NoteCibles;
+    if (!pratique || !NC) { hote.innerHTML = ''; return; }
+    const T = NC.TEXTES_REGLE;
+    const esc = (t) => echapperHtml(String(t));
+    const choix = [NC.REGLES_RETENU.MEILLEUR, NC.REGLES_RETENU.RECENT].map(v => `
+        <label class="cibles-reglages-choix" for="mat-cibles-niveau-retenu-${esc(v)}">
+            <input type="radio" name="mat-cibles-niveau-retenu" id="mat-cibles-niveau-retenu-${esc(v)}" value="${esc(v)}" data-on-change="sauvegarderConfigPratiqueMat">
+            <span><span class="u-texte-gras">${esc(T.choix[v].libelle)}</span>
+                <span class="text-muted u-texte-petit cibles-reglages-choix-texte">${esc(T.choix[v].description)}</span></span>
+        </label>`).join('');
+    // security-ok : textes fixes du moteur, échappés ; aucune donnée de l'enseignant·e.
+    hote.innerHTML = `<fieldset class="cibles-reglages-regle"><legend class="cibles-reglages-question">${esc(T.question)}</legend>${choix}</fieldset>`;
+    cocherRegleRetenuMat(pratique);
+}
+
+/** Coche la règle que porte la pratique (sans réglage : « meilleur »). Ne dessine rien. */
+function cocherRegleRetenuMat(pratique) {
+    const NC = window.NoteCibles;
+    if (!NC || !pratique) return;
+    const regle = NC.lireRegleRetenu(pratique.configuration);
+    document.querySelectorAll('input[name="mat-cibles-niveau-retenu"]').forEach(r => { r.checked = (r.value === regle); });
+}
+
+/** La règle cochée dans la fiche, ou null (aucun bouton : la fiche n'est pas celle d'une pratique par standards). */
+function lireRegleRetenuDuFormulaireMat() {
+    const coche = document.querySelector('input[name="mat-cibles-niveau-retenu"]:checked');
+    return coche ? coche.value : null;
+}
+
+/**
+ * Règle 0 : la règle n'est ÉCRITE que si l'enseignant·e l'a changée. Enregistrer un champ voisin (le double seuil,
+ * « Notes finalisées ») n'écrit rien dans une pratique qui ne porte pas le réglage. Mute `pratique.configuration`.
+ */
+function ecrireRegleRetenuParStandardsMat(pratique, typeCanon) {
+    const NC = window.NoteCibles;
+    if (typeCanon !== 'cibles' || !NC) return;
+    const choix = lireRegleRetenuDuFormulaireMat();
+    if (!choix || choix === NC.lireRegleRetenu(pratique.configuration)) return;
+    pratique.configuration.niveauRetenu = choix;
+}
+
+/**
+ * Changer la règle quand des niveaux sont déjà inscrits peut changer des notes : avant d'écrire, l'écran le dit et demande
+ * une confirmation. Le compte vient du calcul lui-même (`NoteCibles.notesQuiChangent`). Aucune note ne change : pas de
+ * question. Partagée par la fiche et par la vue simple. Rend true pour écrire, false pour garder la règle actuelle.
+ * Texte de la fenêtre : PROPOSÉ par Cowork, à relire.
+ * @param {Object} configuration - la configuration ENREGISTRÉE
+ * @param {string} regle - la règle choisie
+ * @param {{classe?:string}} [options] - une classe de plus sur le fond (la vue simple : `ui-dialogue--tactile`)
+ * @returns {Promise<boolean>}
+ */
+async function confirmerChangementRegleRetenu(configuration, regle, options) {
+    const NC = window.NoteCibles;
+    if (!NC) return true;
+    const n = NC.notesQuiChangent(configuration, regle).nombre;
+    if (n === 0) return true;
+    const T = NC.TEXTES_REGLE;
+    const message = T.confirmation.texte(T.choix[regle].libelle, n);
+    if (window.uiDialogues && typeof window.uiDialogues.confirmerAction === 'function') {
+        return !!(await window.uiDialogues.confirmerAction({ titre: T.confirmation.titre, message,
+            texteConfirmer: T.confirmation.changer, texteAnnuler: T.confirmation.garder, classe: options && options.classe }));
+    }
+    return confirm(T.confirmation.titre + '\n\n' + message);
+}
+window.confirmerChangementRegleRetenu = confirmerChangementRegleRetenu;
+
+/** Dans la fiche : la règle cochée diffère-t-elle de l'enregistrée ? Alors la question ; « Garder » recoche l'enregistrée. */
+async function confirmerRegleRetenuMat() {
+    const NC = window.NoteCibles;
+    const enregistree = _pratiqueEnregistreeMat();
+    const choix = lireRegleRetenuDuFormulaireMat();
+    if (!NC || !enregistree || !choix || choix === NC.lireRegleRetenu(enregistree.configuration)) return true;
+    if (await confirmerChangementRegleRetenu(enregistree.configuration, choix)) return true;
+    cocherRegleRetenuMat(enregistree);
+    return false;
 }
 
 /** Les cibles de l'ensemble que désigne une pratique par standards (rangées), ou []. Lecture seule. */
@@ -1811,6 +1899,7 @@ function reposerDoubleSeuilApresEcritureMat() {
     if (!ecrite || !estParStandardsMat(ecrite)) return;
     poserDoubleSeuilParStandardsMat(ecrite);
     verrouillerDoubleSeuilSansTerminaleMat(ecrite);
+    cocherRegleRetenuMat(ecrite);   // 30 nov. 2026 : relue telle qu'écrite
 }
 
 /**
@@ -1970,6 +2059,37 @@ async function mettreAJourDisciplinePratiqueMat() {
 }
 
 /**
+ * Les questions posées AVANT d'écrire, selon la famille (sorties de `sauvegarderConfigPratiqueMat` le 30 nov. 2026, telles
+ * quelles pour la dénotation). Rend false pour ne rien écrire.
+ * - Dénotation (#717, 2c ; lot N6) : zéro cible ne s'enregistre pas ; retirer une cible cochée change la note. « Annuler »
+ *   n'écrit rien et remet la liste enregistrée à l'écran.
+ * - Par standards (30 nov. 2026) : changer la règle du niveau retenu peut changer des notes. « Garder la règle actuelle »
+ *   n'écrit rien et recoche la règle enregistrée.
+ * @param {string} typeCanon - le type canonique que montre le menu
+ * @returns {Promise<boolean>}
+ */
+async function questionsAvantDEcrireMat(typeCanon) {
+    if (typeCanon === 'cibles') return confirmerRegleRetenuMat();
+    if (typeCanon !== 'denotation') return true;
+    const enregistree = (db.getSync(cle('pratiquesConfigurables'), null) || []).find(p => p.id === pratiqueEnEditionMateriel);
+    const anciennes = (enregistree && enregistree.configuration && enregistree.configuration.objectifs) || [];
+    const conteneur = document.getElementById('mat-den-cibles');
+    const cibles = window.EditeurCibles.lire(conteneur);
+    // Lot N6 : zéro cible ne s'enregistre pas (même règle que l'assistant, lue dans le
+    // composant). La liste reste à l'écran telle quelle : c'est là qu'on ajoute la cible.
+    const motif = window.EditeurCibles.motifRefus(cibles);
+    if (motif) {
+        notifications.erreur('Aucune cible', motif);
+        return false;
+    }
+    if (!(await window.EditeurCibles.confirmerRetraits(pratiqueEnEditionMateriel, anciennes, cibles))) {
+        window.EditeurCibles.poser(conteneur, anciennes);
+        return false;
+    }
+    return true;
+}
+
+/**
  * Sauvegarde la configuration complète de la pratique
  */
 async function sauvegarderConfigPratiqueMat() {
@@ -1999,27 +2119,10 @@ async function sauvegarderConfigPratiqueMat() {
     // MÊME collection : la lecture, les mutations et l'écriture doivent tenir
     // dans la file par clé. Le corps est extrait tel quel dans
     // `appliquerFormulaireDansCollection`, qui est le mutateur.
-    // #717 (2c) : retirer une cible cochée change la note — la question AVANT d'écrire.
-    // « Annuler » n'écrit rien et remet la liste enregistrée à l'écran.
+    // #717 (2c) et 30 nov. 2026 : les questions AVANT d'écrire (`questionsAvantDEcrireMat`).
     const typeCanonEdite = (typeof normaliserIdPratique === 'function')
         ? normaliserIdPratique(getValeurChamp('mat-pratique-type')) : getValeurChamp('mat-pratique-type');
-    if (typeCanonEdite === 'denotation') {
-        const enregistree = (db.getSync(cle('pratiquesConfigurables'), null) || []).find(p => p.id === pratiqueEnEditionMateriel);
-        const anciennes = (enregistree && enregistree.configuration && enregistree.configuration.objectifs) || [];
-        const conteneur = document.getElementById('mat-den-cibles');
-        const cibles = window.EditeurCibles.lire(conteneur);
-        // Lot N6 : zéro cible ne s'enregistre pas (même règle que l'assistant, lue dans le
-        // composant). La liste reste à l'écran telle quelle : c'est là qu'on ajoute la cible.
-        const motif = window.EditeurCibles.motifRefus(cibles);
-        if (motif) {
-            notifications.erreur('Aucune cible', motif);
-            return false;
-        }
-        if (!(await window.EditeurCibles.confirmerRetraits(pratiqueEnEditionMateriel, anciennes, cibles))) {
-            window.EditeurCibles.poser(conteneur, anciennes);
-            return false;
-        }
-    }
+    if (!(await questionsAvantDEcrireMat(typeCanonEdite))) return false;
 
     await modifierEtAnnoncer(cle('pratiquesConfigurables'), appliquerFormulaireDansCollection, [], { geste: 'Modifier la pratique' });
     rendreChainePratique();   // #1149, lot 3b : l'échelle choisie, une conversion vers DEN
@@ -2163,8 +2266,10 @@ function appliquerFormulaireDansCollection(lues) {
         configurations[index].calcul_note = { methode: 'jugement_global' };
     }
 
-    // Lots 3 et 4 « Par standards » : le double seuil (`notesFinales` est écrit plus haut, pour tous).
+    // Lots 3 et 4 « Par standards » : le double seuil (`notesFinales` est écrit plus haut, pour tous) ; la règle du niveau
+    // retenu (30 nov. 2026), seulement si elle a changé.
     ecrireDoubleSeuilParStandardsMat(configurations[index], typeCanon);
+    ecrireRegleRetenuParStandardsMat(configurations[index], typeCanon);
 
     // Échelle
     // Lot 1 « Par standards » : l'échelle et son niveau « sans donnée » vont ensemble et se choisissent dans

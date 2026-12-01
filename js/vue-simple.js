@@ -196,7 +196,9 @@
         critereRetirer: 'Retirer ce critère',
         criteresAide: 'Les critères essentiels sont ceux sans lesquels une cible n’est pas acquise.',
         ciblesPoidsRegles: 'Les poids de tes cibles ont été réglés en vue étendue : ils restent tels quels.',
-        niveauxCiblesAide: 'Pour chaque cible, le niveau retenu est le meilleur que l’étudiant·e a démontré. Ces niveaux se règlent en vue étendue.',
+        // 30 nov. 2026 : la phrase « Pour chaque cible, le niveau retenu est le meilleur que l’étudiant·e a démontré. » est retirée :
+        // la règle est un réglage, que le bloc « Quels résultats comptent dans la note ? » dit (`NoteCibles.TEXTES_REGLE`).
+        niveauxCiblesAide: 'Ces niveaux se règlent en vue étendue.',
         noteCiblesTitre: 'La note',
         noteCibles: 'La moyenne des niveaux retenus de tes cibles. Tant qu’une cible n’a aucun niveau, la note attend : les cibles en attente sont nommées.',
         noteCiblesSeuil: 'Un second seuil, réglé en vue étendue, peut plafonner la note.',
@@ -1451,10 +1453,28 @@
             <p class="vs-valeur">${esc(MOTS.noteCibles)}</p>${seuil}${finales}</div>`;
     }
 
+    /* ---------- la règle du niveau retenu (30 nov. 2026) : « Quels résultats comptent dans la note ? » ---------- */
+
+    /** La règle lue : la réponse choisie et sa description (mots de `NoteCibles.TEXTES_REGLE`, acceptés le 30 nov.). */
+    function _retenuLuHTML(pratique) {
+        const NC = window.NoteCibles;
+        const c = NC.TEXTES_REGLE.choix[NC.lireRegleRetenu(pratique.configuration)];
+        return `<p class="vs-valeur">${esc(c.libelle)}</p><p class="vs-note">${esc(c.description)}</p>`;
+    }
+
+    function _retenuReglageHTML() {
+        const NC = window.NoteCibles;
+        const T = NC.TEXTES_REGLE;
+        const choix = [NC.REGLES_RETENU.MEILLEUR, NC.REGLES_RETENU.RECENT].map((v) => `<label class="vs-choix"><input type="radio" name="vs-niveau-retenu" value="${esc(v)}"${_brouillon.niveauRetenu === v ? ' checked' : ''}> ${esc(T.choix[v].libelle)}</label>
+            <p class="vs-note vs-sous-choix">${esc(T.choix[v].description)}</p>`).join('');
+        return `<fieldset class="vs-regle"><legend class="u-lecteur-ecran">${esc(T.question)}</legend>${choix}</fieldset>`;
+    }
+
     function _blocsCibHTML(pratique) {
         const echelle = _echelleDeLaPratique(pratique);
         return _blocHTML('cibles', MOTS.ciblesTitre, _ciblesLuesHTML(pratique), _ciblesReglageHTML, _reglable(pratique, 'cibles'))
             + _blocHTML('niveaux', MOTS.niveauxTitre, _niveauxLusHTML(echelle) + `<p class="vs-note">${esc(MOTS.niveauxCiblesAide)}</p>`, () => '', false)
+            + (window.NoteCibles ? _blocHTML('retenu', window.NoteCibles.TEXTES_REGLE.question, _retenuLuHTML(pratique), _retenuReglageHTML, _reglable(pratique, 'retenu')) : '')
             + _noteCiblesHTML(pratique);
     }
 
@@ -1480,6 +1500,8 @@
         if (quoi === 'inscription') return D().familleDeLaPratique(pratique) === D().FAMILLES.STD && !_aDesResultats(pratique);
         if (quoi === 'niveaux') return _echelleLue(pratique).reglable;
         if (quoi === 'cibles') return D().familleDeLaPratique(pratique) === D().FAMILLES.CIBLES && !!_ensembleDeLaPratique(pratique);
+        // La règle du niveau retenu (30 nov. 2026) : un réglage de la configuration, que le calcul lit (`NoteCibles`).
+        if (quoi === 'retenu') return D().familleDeLaPratique(pratique) === D().FAMILLES.CIBLES && !!window.NoteCibles;
         // Types et paliers : le calcul lit `tableBundles` avant `forfaits` ; une pratique sous cette forme se règle en vue étendue.
         return Array.isArray(pratique.configuration.forfaits) && !Array.isArray(pratique.configuration.tableBundles);
     }
@@ -1571,10 +1593,11 @@
     function regler(quoi) {
         const groupe = _groupeActif();
         const pratique = _pratiqueDuGroupe(groupe);
-        if (['regle', 'reprise', 'inscription', 'niveaux', 'types', 'paliers', 'cibles'].indexOf(quoi) < 0 || !_reglable(pratique, quoi)) { aller('pratique'); return; }
+        if (['regle', 'reprise', 'inscription', 'niveaux', 'types', 'paliers', 'cibles', 'retenu'].indexOf(quoi) < 0 || !_reglable(pratique, quoi)) { aller('pratique'); return; }
         if (_ecran !== 'pratique') aller('pratique');
         _reglage = quoi;
-        _brouillon = quoi === 'cibles'
+        _brouillon = quoi === 'retenu' ? { pratiqueId: pratique.id, niveauRetenu: window.NoteCibles.lireRegleRetenu(pratique.configuration) }
+            : quoi === 'cibles'
             ? Object.assign(D().brouillonDesCibles(window.EnsemblesCibles.normaliserCibles(_ensembleDeLaPratique(pratique).cibles)), { pratiqueId: pratique.id })
             : Object.assign(D().brouillonDeLaPratique(pratique, _echelleDeLaPratique(pratique) || _echelleDeDepart()), { reprise: _repriseOfferte(pratique), repriseCompte: D().repriseCompte(pratique), inscription: D().enPoints(pratique) ? 'points' : 'niveaux' });
         _rendrePratique();
@@ -1597,6 +1620,10 @@
         if (_reglage === 'reprise') {
             const compte = document.querySelector('input[name="vs-reprise-compte"]:checked');
             return Object.assign({}, b, { reprise: !!(document.getElementById('vs-reprise-offerte') || {}).checked, repriseCompte: compte ? compte.value : b.repriseCompte });
+        }
+        if (_reglage === 'retenu') {
+            const coche = document.querySelector('input[name="vs-niveau-retenu"]:checked');
+            return Object.assign({}, b, { niveauRetenu: coche ? coche.value : b.niveauRetenu });
         }
         if (_reglage === 'inscription') {
             const coche = document.querySelector('input[name="vs-inscription"]:checked');
@@ -1827,7 +1854,23 @@
         window._moyennesToutes = null;
     }
 
+    /**
+     * La règle du niveau retenu (30 nov. 2026). Inchangée : rien n'est écrit (une pratique qui ne porte pas le réglage reste
+     * sans lui). Changée : la question de la fiche (`confirmerChangementRegleRetenu`, le compte par le calcul) ; « Garder la
+     * règle actuelle » n'écrit rien et laisse le réglage ouvert.
+     */
+    async function _enregistrerRegleRetenu(pratique, b) {
+        const NC = window.NoteCibles;
+        if (b.niveauRetenu === NC.lireRegleRetenu(pratique.configuration)) return { inchange: true };
+        const ok = typeof window.confirmerChangementRegleRetenu === 'function'
+            ? await window.confirmerChangementRegleRetenu(pratique.configuration, b.niveauRetenu, { classe: 'ui-dialogue--tactile' }) : true;
+        if (!ok) return { renonce: true };
+        const reglee = Object.assign({}, pratique, { configuration: Object.assign({}, pratique.configuration, { niveauRetenu: b.niveauRetenu }) });
+        return { mot: MOTS.regleEnregistree, ecrit: !!(await _ecrirePratique(reglee, MOTS.regleEnregistree)) };
+    }
+
     async function _enregistrerLeReglage(pratique, b) {
+        if (_reglage === 'retenu') return _enregistrerRegleRetenu(pratique, b);
         if (_reglage === 'cibles') return _enregistrerCibles(pratique, b);
         if (_reglage === 'niveaux') return Object.assign({ mot: MOTS.niveauxEnregistres }, await _enregistrerNiveaux(pratique, b));
         if (_reglage === 'reprise') {
@@ -1867,6 +1910,7 @@
         const r = await _enregistrerLeReglage(pratique, _brouillon);
         if (r.refus) { _direRefus(r.refus); return; }
         if (r.renonce) { _rendrePratique(); return; }   // « Par standards » : la question du retrait, refusée — rien n'est écrit, le réglage reste ouvert
+        if (r.inchange) { _fermerReglage(); _rendrePratique(); return; }   // la règle du niveau retenu, inchangée : rien n'est écrit
         if (r.ecrit) { _apresEcriturePratique(); _fermerReglage(); _oublierLeGesteDuTableau(); }   // un réglage des niveaux n'écrit pas toujours la pratique
         const groupesDeLaPratique = _groupes().filter((g) => g.pratiqueId === pratique.id).map((g) => g.id);
         _miseAJour = (r.ecrit && r.lot && r.lot.length) ? { lot: r.lot, groupes: groupesDeLaPratique.length, idsGroupes: groupesDeLaPratique } : null;

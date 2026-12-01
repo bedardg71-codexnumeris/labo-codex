@@ -634,7 +634,10 @@
     font-weight: 600;
 }
 
-.tc-retenu-plus-bas {
+/* « Le dernier niveau inscrit […] est plus bas » (règle « meilleur ») ; « Un niveau plus élevé […] a déjà été démontré »
+   (règle « recent », 30 nov. 2026) : la même phrase en clair, le même style. */
+.tc-retenu-plus-bas,
+.tc-retenu-plus-haut {
     color: var(--texte-principal);
     font-style: italic;
 }
@@ -786,6 +789,42 @@
 .cibles-reglages-case {
     min-height: 44px;
     cursor: pointer;
+}
+
+/* La règle du niveau retenu (30 nov. 2026) : « Quels résultats comptent dans la note ? », deux réponses, chacune sa
+   description dessous. Une rangée par réponse, 44 px au moins (iPad). */
+.cibles-reglages-regle {
+    margin: 0 0 10px 0;
+    padding: 0;
+    border: 0;
+}
+
+.cibles-reglages-question {
+    margin: 0 0 6px 0;
+    padding: 0;
+    font-weight: 600;
+    color: var(--texte-principal);
+}
+
+.cibles-reglages-choix {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 0;
+    cursor: pointer;
+    color: var(--texte-principal);
+}
+
+.cibles-reglages-choix input {
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+.cibles-reglages-choix-texte {
+    display: block;
+    margin-top: 2px;
+    line-height: 1.5;
 }
 
 .cibles-reglages-motif {

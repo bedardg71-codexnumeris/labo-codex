@@ -326,7 +326,8 @@
         return { type: _CODE_VERS_TYPE[_codePratique(id)] || null };
     }
     // « Par standards » (21 nov. 2026) : ses cibles vivent dans un ensemble rangé par trimestre, et l'extracteur est
-    // PUR. On les lit ici, par leur propriétaire (`EnsemblesCibles`), et le double seuil par le moteur (`NoteCibles`).
+    // PUR. On les lit ici, par leur propriétaire (`EnsemblesCibles`), et le double seuil et la règle du niveau retenu par le
+    // moteur (`NoteCibles`).
     // Lecture seule. Ensemble introuvable : `cibles: null`, et la colonne le dit. Toute autre famille : rien.
     function _contexteExtraction(id) {
         var cfg = _configPourExtraction(id);
@@ -336,7 +337,8 @@
         var ensemble = EC ? EC.lireParId(conf.ensembleCiblesId) : null;
         return {
             cibles: ensemble ? EC.normaliserCibles(ensemble.cibles) : null,
-            doubleSeuil: NC ? NC.lireDoubleSeuil(conf) : undefined
+            doubleSeuil: NC ? NC.lireDoubleSeuil(conf) : undefined,
+            regleRetenu: NC ? NC.lireRegleRetenu(conf) : undefined   // règle 0 (30 nov. 2026)
         };
     }
 

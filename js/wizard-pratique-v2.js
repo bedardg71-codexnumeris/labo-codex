@@ -67,7 +67,9 @@ const TYPE_BADGES = {
     // « Décrire ma pratique », et le « Modèle de base » de « Partir d'un modèle ».
     'denotation': { code: 'DEN', classe: 'den', label: 'PAN – Dénotation', description: 'Rétroaction qualitative sur des cibles et des critères explicites ; la note certificative est posée par jugement à la fin.' },
     // Lot 1 de la pratique « Par standards » (21 nov. 2026). Mots PROPOSÉS (plans de travail/TEXTES-2026-11-20-par-standards-lot-1.md).
-    'cibles': { code: 'STD', classe: 'std', label: 'Par standards', description: 'Pour chaque cible d\'apprentissage du cours, tu inscris le niveau que l\'étudiant·e a démontré. La note du cours vient du meilleur niveau démontré pour chaque cible, en moyenne pondérée.' }
+    // 30 nov. 2026 : la seconde phrase est celle que Grégoire a acceptée le 29 nov. pour définir la pratique (le meilleur
+    // niveau est un réglage, plus la définition).
+    'cibles': { code: 'STD', classe: 'std', label: 'Par standards', description: 'Pour chaque cible d\'apprentissage du cours, tu inscris le niveau que l\'étudiant·e a démontré. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible.' }
 };
 
 // ============================================================================
@@ -236,7 +238,7 @@ const ETAPES_WIZARD = {
                     { value: 'acceptable', label: 'PAN – Spécifications (SPE)', description: 'Travaux acceptables ou non ; note selon les forfaits réussis.' },
                     { value: 'jugement', label: 'PAN – Dénotation (DEN)', description: 'Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage explicites ; abandonne la fonction de tri.' },
                     // Lot 1 de la pratique « Par standards » (21 nov. 2026).
-                    { value: 'cibles', label: 'Par standards', description: 'Un niveau par cible d\'apprentissage du cours ; la note vient du meilleur niveau démontré pour chaque cible.' }
+                    { value: 'cibles', label: 'Par standards', description: 'Un niveau par cible d\'apprentissage du cours. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible.' }
                 ]
             }
         ],
@@ -2409,6 +2411,13 @@ function genererSectionConfiguration(r) {
     return html;
 }
 
+/** La règle du niveau retenu de la pratique modifiée (30 nov. 2026) ; une pratique neuve : « meilleur ». Lecture seule. */
+function _regleDuRecapCibles() {
+    if (!window.NoteCibles || !wizardState.modeEdition || !wizardState.pratiqueId) return 'meilleur';
+    const existante = (db.getSync(cle('pratiquesConfigurables'), null) || []).find(p => p && p.id === wizardState.pratiqueId);
+    return window.NoteCibles.lireRegleRetenu(existante ? existante.configuration : null);
+}
+
 /**
  * Lot 1 « Par standards » — la section du récapitulatif : le cours, chaque cible (sa part du total, « terminale », ses
  * critères), l'échelle et le niveau « sans donnée ». Tout texte de l'enseignant·e est échappé.
@@ -2435,7 +2444,9 @@ function genererRecapitulatifCibles(r) {
     html += `<p><strong>Échelle\u00a0:</strong> ${echapperHtml(echelle ? (echelle.nom || 'Sans nom') : (r.echelleId || '—'))}</p>`;
     const libelleNiveau = niveau ? String(niveau.code) + ' – ' + (niveau.nom || '') : '—';
     html += `<p><strong>Niveau «\u00a0sans donnée\u00a0»\u00a0:</strong> ${echapperHtml(libelleNiveau)}</p>`;
-    html += '<p class="wizard-v2-recap-aide">La note est la moyenne pondérée des niveaux retenus : pour chaque cible, le meilleur niveau inscrit. Le double seuil, éteint au départ, se règle dans la fiche de la pratique.</p>';
+    // 30 nov. 2026 : la phrase dit la règle de CETTE pratique (réglage de la fiche, `NoteCibles.lireRegleRetenu`) ; une pratique
+    // neuve part sur « le meilleur ». La variante « recent » : PROPOSÉE par Claude Code, à relire.
+    html += `<p class="wizard-v2-recap-aide">La note est la moyenne pondérée des niveaux retenus : pour chaque cible, ${_regleDuRecapCibles() === 'recent' ? 'le dernier niveau inscrit' : 'le meilleur niveau inscrit'}. Le double seuil, éteint au départ, se règle dans la fiche de la pratique.</p>`;
     html += '</div>';
     return html;
 }

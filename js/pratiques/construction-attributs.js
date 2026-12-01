@@ -545,6 +545,18 @@
             + formaterPourcentage(ds.seuil);
     }
 
+    /**
+     * Règle 0 (30 nov. 2026) : le meilleur niveau démontré (d'office, et sans réglage) ou le plus récent. `contexte.regleRetenu`
+     * est la lecture du moteur (`NoteCibles.lireRegleRetenu`) ; sans elle, ce que la config porte : seul « recent » change la
+     * règle, toute autre valeur se lit « meilleur », comme au moteur. La phrase « recent » : PROPOSÉE, à relire.
+     */
+    function _regleDuNiveauRetenu(config, contexte) {
+        var regle = contexte.regleRetenu || (_conf(config).niveauRetenu === 'recent' ? 'recent' : 'meilleur');
+        return regle === 'recent'
+            ? 'Le niveau le plus récent de chaque cible est retenu ; un niveau plus bas inscrit ensuite fait baisser la note'
+            : 'Le meilleur niveau démontré est retenu pour chaque cible ; une reprise ne le fait jamais baisser';
+    }
+
     function _lignesCibles(config, contexte, out) {
         var cibles = Array.isArray(contexte.cibles) ? contexte.cibles : null;
         var ech = _lire(config, 'echelle');
@@ -554,9 +566,8 @@
         out.push(_row('ciblesComptees', 'Cibles comptées', _ciblesComptees(cibles), 'objet'));
         out.push(_row('alignementCibles', LIBELLES.alignementCibles, 'Couvert (la note se rapporte aux cibles)', 'objet'));
 
-        // RÉVISABILITÉ — T2, T3, O1 : le meilleur niveau démontré, jamais rétrogradé, jamais plafonné.
-        out.push(_row('reprises', LIBELLES.reprises,
-            'Le meilleur niveau démontré est retenu pour chaque cible ; une reprise ne le fait jamais baisser', 'revisabilite'));
+        // RÉVISABILITÉ — T2, T3, O1 : la règle du niveau retenu, réglage de la pratique (30 nov. 2026, `NoteCibles`, règle 0).
+        out.push(_row('reprises', LIBELLES.reprises, _regleDuNiveauRetenu(config, contexte), 'revisabilite'));
 
         _agentivite(out);
 
