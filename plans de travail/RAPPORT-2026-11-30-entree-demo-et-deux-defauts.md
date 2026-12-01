@@ -263,4 +263,8 @@ Cela ne touche ni l'application en ligne ni tes vraies données, qui vivent sous
 
 ## 10. La demande de fusion et l'aperçu
 
-(Complété après l'ouverture de la demande.)
+- Demande de fusion en brouillon : [bedardg71-codexnumeris/labo-codex#74](https://github.com/bedardg71-codexnumeris/labo-codex/pull/74).
+- Aperçu : `https://deploy-preview-74--codexnumeris-051225.netlify.app` (le motif des aperçus du site ; le déploiement
+  était en cours à l'ouverture de la demande, je n'ai pas pu l'ouvrir d'ici : le conteneur ne joint pas Netlify).
+- Sur GitHub, les tâches Playwright du push sont « skipped », comme prévu hors d'une demande de jugement : le verdict au
+  navigateur reste celui du Mac.
