@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -6,6 +6,19 @@ import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import { monterFichierSortant } from './_helpers/monter-fichier-sortant.js';
 import { poserDateEnLettres } from './_helpers/date-en-lettres.js';
+
+// L'ATTENDU D'UNE DATE EN LETTRES (1er déc. 2026). L'application écrit le premier du mois « 1er », pour tous les mois
+// (js/date-en-lettres.js, depuis le 23 nov. 2026) ; `toLocaleDateString` seul écrit « 1 décembre ». Les bancs qui
+// calculaient l'attendu ainsi rougissaient le premier de chaque mois, et seulement ce jour-là. L'attendu se calcule ici
+// à part de la fonction de l'application (un oracle à soi), et les bancs concernés fixent la date au premier d'un mois
+// (`premierDuMois`) : le cas qui rougissait se joue à chaque lancement, sans attendre l'horloge.
+const enLettres = (v) => new Date(v).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ');
+/** La date du banc : le 1er mars 2027, à 10 h (heure locale). Seul `Date` est simulé ; il avance avec le temps réel. */
+function premierDuMois() {
+    vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true });
+    vi.setSystemTime(new Date(2027, 2, 1, 10, 0, 0));
+}
+afterEach(() => { vi.useRealTimers(); });
 
 // =====================================================================
 // SENTINELLE DU LOT A2 (CHANTIER DES ARCHIVES) — VÉRIFIER UNE ARCHIVE
@@ -497,6 +510,7 @@ describe('lot A2 · (d) l\'état retenu survit, et un nouvel archivage le remet 
     }, 30000);
 
     it('retenu dans la liste locale : état, date, version, nombre de copies, uuid, empreinte du meta.json ; relu depuis le stockage par un banc neuf', async () => {
+        premierDuMois();
         const banc = await archiverEnFichier();
         const rapport = await verifierFichier(banc, banc.blob);
         const v = banc.verifier.retenirResultat(DOSSIER, rapport);
@@ -509,7 +523,7 @@ describe('lot A2 · (d) l\'état retenu survit, et un nouvel archivage le remet 
         const autre = monter(banc.db);
         const etat = autre.verifier.etatVerification(autre.registre()[DOSSIER]);
         expect(etat.verifiee).toBe(true);
-        expect(etat.texte).toMatch(/^Vérifiée le \d{1,2} \S+ \d{4}$/);
+        expect(etat.texte).toBe('Vérifiée le ' + enLettres(v.date));
     }, 30000);
 
     it('mode fichier : un nouvel archivage du même groupe (« Il y est ») remet l\'entrée à « Non vérifiée »', async () => {

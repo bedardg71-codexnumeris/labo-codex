@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,6 +33,19 @@ import { poserDateEnLettres } from './_helpers/date-en-lettres.js';
 // mémoire (tests/integration/e3-renvoyer-trimestre.spec.js). Noms fictifs.
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+// L'ATTENDU D'UNE DATE EN LETTRES (1er déc. 2026). L'application écrit le premier du mois « 1er », pour tous les mois
+// (js/date-en-lettres.js, depuis le 23 nov. 2026) ; `toLocaleDateString` seul écrit « 1 décembre ». Les bancs qui
+// calculaient l'attendu ainsi rougissaient le premier de chaque mois, et seulement ce jour-là. L'attendu se calcule ici
+// à part de la fonction de l'application (un oracle à soi), et les bancs concernés fixent la date au premier d'un mois
+// (`premierDuMois`) : le cas qui rougissait se joue à chaque lancement, sans attendre l'horloge.
+const enLettres = (v) => new Date(v).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ');
+/** La date du banc : le 1er mars 2027, à 10 h (heure locale). Seul `Date` est simulé ; il avance avec le temps réel. */
+function premierDuMois() {
+    vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true });
+    vi.setSystemTime(new Date(2027, 2, 1, 10, 0, 0));
+}
+afterEach(() => { vi.useRealTimers(); });
 const consoleSandbox = { log: () => {}, warn: () => {}, info: () => {}, debug: () => {}, error: () => {} };
 
 const TRIM = 'h2032';
@@ -315,11 +328,12 @@ describe('E3 · (a) l\'aller-retour : renvoyer, faire évoluer l\'espace, faire 
     });
 
     it('le compte rendu, la fenêtre : nom, étudiant·es, copies, taille, dates ; le bilan dit comment le faire revenir', async () => {
+        premierDuMois();
         const banc = await preparer();
         const res = await banc.win.ReserveRenvoyer.comparer(banc.win.ReserveVerifier.sourceFichier(banc.zip), TRIM);
         const f = banc.win.ReserveRenvoyer.fenetreIdentique(res);
         expect(f.titre).toBe('Renvoyer Hiver 2032 aux archives ?');
-        const jour = new Date(banc.win.Reserve.lireManifesteLocal().archives[DOSSIER].verification.date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+        const jour = enLettres(banc.win.Reserve.lireManifesteLocal().archives[DOSSIER].verification.date);
         expect(f.message).toBe('Hiver 2032 quittera l\'application : 3 étudiant·es, 4 copies, environ 81,9 Ko.\n' +
             'Son archive, vérifiée le ' + jour + ', le garde tel quel : « Faire revenir » le ramènera.\n' +
             'Garde bien cette archive : c\'est elle qui le conserve.\n' +
@@ -398,6 +412,7 @@ describe('E3 · (b) l\'ordre du retrait', () => {
 
 describe('E3 · (c) le cas « consulté »', () => {
     it('revenu, activé (une clé changée, une née) : refus, rien retiré ; archivé de nouveau et vérifié : passe ; le retour suivant rend la version consultée', async () => {
+        premierDuMois();
         const banc = await preparer();
         expect((await renvoyer(banc)).bilan.etat).toBe('fait');
         expect((await faireRevenir(banc)).etat).toBe('fait');
@@ -414,7 +429,7 @@ describe('E3 · (c) le cas « consulté »', () => {
         expect(banc.db.journal).toEqual([]);
         const cr = banc.win.ReserveRenvoyer.compteRendu(r.comparaison);
         expect(cr.titre).toBe('Hiver 2032 a changé depuis son archive');
-        const jourArchive = new Date(r.comparaison.entree.date_archive).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+        const jourArchive = enLettres(r.comparaison.entree.date_archive);
         expect(cr.message).toBe('Rien n\'a été retiré.\n' +
             'Depuis son archive du ' + jourArchive + ' : 1 donnée modifiée, 1 donnée ajoutée.\n' +
             'C\'est normal si tu l\'as consulté : l\'application recalcule certaines données à l\'ouverture.\n' +
