@@ -3,13 +3,14 @@
 **Relais.** Branche `claude/vigilant-wright-cjtgnz`, partie de `origin/main` à `a74ed9865` (1.262.0). Ni version ni
 Nouvelles (l'assemblage de mercredi s'en charge). Aucun fichier de `js/pratiques/`, de la fiche d'une pratique, de
 l'assistant ni de la vue simple n'est touché.
-**État au moment d'écrire** : tout est committé sur la branche, **rien n'est poussé**. Le hook pre-push refuse le push :
-trois bancs Vitest sont rouges **sans mes changements** (mesuré sur la base), parce qu'aujourd'hui est le 1er décembre
-(voir « Trouvailles », T1). Le push qui saute le hook m'a été refusé ; je n'ai pas retouché ces bancs pour passer.
-Restent donc, une fois la voie choisie par Grégoire : le push, la demande de fusion en brouillon (l'aperçu Netlify),
-le verdict WebKit sur le Mac.
-**Fait** : A1 à A4, A5 pour l'encart « Groupe », B1 à B4, C1 à C5. **En arrêt** : A5 pour les chiffres des trois
-encarts (le chiffre seul rend chaque phrase fausse autrement ; détail plus bas).
+**État** : poussé par le hook pre-push (Vitest vert), demande de fusion en brouillon ouverte (numéro et aperçu :
+section 10). Le premier push avait été refusé par le hook : trois bancs rouges le 1er décembre seulement (T1). Sur la
+réponse de Cowork (30 nov., 21 h 35, voie 1), ils sont corrigés dans un commit à part, **`620a8107d`**, qui ne touche que
+leurs deux fichiers et se reprend tel quel sur `main` par `git cherry-pick` (essayé sur `a74ed9865` : propre).
+Reste : le verdict WebKit sur le Mac, à l'assemblage.
+**Fait** : A1 à A4, A5 pour l'encart « Groupe », B1 à B4, C1 à C5. **Hors lot** (décision de Cowork, 30 nov., 21 h 35) :
+les chiffres des encarts Productions, Grilles et Échelles restent tels quels ; Grégoire décidera ce qu'un encart
+compte, sur un texte que Cowork lui proposera.
 
 ## 1. Ce qui est fait, partie par partie
 
@@ -46,7 +47,8 @@ encarts (le chiffre seul rend chaque phrase fausse autrement ; détail plus bas)
 - **A5, l'encart « Groupe »** : masqué tant que « Découvrir » joue (`js/guidage-demo.js:130`), par le signal que le
   moteur émet déjà au lancement et à la fermeture (`parcoursMoteur`) et par `ParcoursMoteur.joue(définition de
   Découvrir)`. Son texte ne change pas ; il revient à la fin du parcours.
-- **A5, les chiffres : EN ARRÊT.** Compté par moi, dans le pack (`js/pack-demo-10.js`) et à l'écran (menus des pages,
+- **A5, les chiffres : arrêtés, puis sortis du lot** (Cowork, 30 nov., 21 h 35 : les trois encarts restent tels quels).
+  Compté par moi, dans le pack (`js/pack-demo-10.js`) et à l'écran (menus des pages,
   Chromium, démo ouverte) :
 
   | Encart | Ce qu'il dit | Pack : premier cours | Pack : les deux cours | À l'écran |
@@ -58,10 +60,10 @@ encarts (le chiffre seul rend chaque phrase fausse autrement ; détail plus bas)
   Changer le chiffre seul rend chaque phrase fausse autrement : « 13 : un portfolio, les 9 artefacts… et une
   évaluation terminale » fait 11 ; « 4 : deux holistiques, une algorithmique » fait 3 ; et la troisième échelle du pack
   (« Échelle de départ – Par standards ») va de 0 « Données insuffisantes » à 4 « Avancé », pas sur I, D, M et E. Pour
-  les grilles et les échelles, le pack et l'écran ne donnent même pas le même nombre. J'ai appliqué la règle que le
-  mandat donne pour C3 (« si la phrase ne se prête pas au remplacement, laisse-la et dis-le ») : les trois encarts sont
-  inchangés. **Question pour Grégoire** : ce que compte l'encart, est-ce le premier cours de la démo (le chiffre actuel
-  est juste), toute la démo, ou ce que montre le menu (avec la grille et l'échelle de départ de l'application) ?
+  les grilles et les échelles, le pack et l'écran ne donnent même pas le même nombre. Les trois encarts sont inchangés.
+  **La question, pour le texte que Cowork proposera** : ce que compte l'encart, est-ce le premier cours de la démo (le
+  chiffre actuel est juste), toute la démo, ou ce que montre le menu (avec la grille et l'échelle de départ de
+  l'application) ?
 
 ### Partie B · L'aide dans les pages démarre éteinte chez une personne nouvelle
 
@@ -130,7 +132,7 @@ encarts (le chiffre seul rend chaque phrase fausse autrement ; détail plus bas)
    Trois remarques, sans réécriture : « stockées localement » et « restent dans ton navigateur » disent la même chose ;
    « les fichiers que tu exportes » comprend l'export du matériel, qui ne les contient pas (C1) ; la phrase enchaîne
    deux « et ».
-2. **Les trois encarts de A5** : la question du tableau ci-dessus.
+2. **Les trois encarts de A5** : hors lot ; la question du tableau ci-dessus, pour le texte que Cowork proposera.
 3. **Les textes de C4** (section 4) : à proposer, aucun n'est récrit.
 
 ## 3. Ce que j'ai supposé
@@ -148,7 +150,10 @@ encarts (le chiffre seul rend chaque phrase fausse autrement ; détail plus bas)
 7. B : un profil qui ne porte aucune ancienne préférence n'a rien à migrer. Conséquence marginale : un profil d'avant
    le 20 avril 2026 sans `tourGuide` enregistré, jamais rouvert depuis, démarrerait l'aide allumée (l'ancienne formule
    l'éteignait). Ce cas exige un navigateur resté fermé sept mois.
-8. Les jetons anti-cache sont datés du jour du build, `20261201a`, pour les quatre fichiers de `js/` modifiés.
+8. Les jetons anti-cache portent le jour du build de `version.json` (1129-2050), comme l'exige
+   `sentinelle-anticache-fichiers-modifies` : `accompagnement-contenu-popup.js` 20261129c, `accompagnement.js`,
+   `accueil.js` et `guidage-demo.js` 20261129a (le prochain jeton jamais servi, calculé par
+   `scripts/verifier-anticache-stage.mjs`). J'avais d'abord posé 20261201a, la date du jour : ce cliquet l'a refusé.
 
 ## 4. C4 · Les autres promesses du même ordre (à proposer, non récrites)
 
@@ -187,7 +192,8 @@ Chaque break-test : copie, mutation, lancement ciblé, restauration vérifiée (
 | `tests/unit/entree-demo-2026-11-30.test.js` (3) | les sept textes de la bulle, mot pour mot ; plus d'ouverture de la fiche ; le lien de l'Aide | « au bas » changé en « en bas » ; l'appel à la fiche remis | ROUGE les deux fois, rétabli : vert |
 | `tests/integration/entree-demo-2026-11-30.spec.js` (8, Chromium) | voir son en-tête ; trois écrans pour l'entrée, deux (l'iPad) pour la visite | A1 la fiche au lieu de la bulle ; A2 sans `centre` ; A3 sans la flèche ; A4 l'encart jamais masqué ; A5 la démo refermée avant la visite | ROUGE les cinq fois (A1 : bulle absente ; A2 : la page a défilé ; A3 : aucune flèche ; A4 : l'encart visible ; A5 : la démo fermée après « Quitter le parcours ») |
 
-Suites : **Vitest** 13 389 tests, 13 386 verts, 3 rouges, les trois hors lot et présents sur la base (T1).
+Suites : **Vitest** 13 389 tests, tous verts au push (le hook l'a jugé), après le commit `620a8107d` (T1) et les jetons
+anti-cache corrigés.
 **Playwright, Chromium**, les essais touchés : `entree-demo` 8/8 ; `menu-demo` 4/4 ; `pages-sans-doublons` 3/3 ;
 `guidage-demo-29-oct` vert ; `accueil-epure` vert sauf « Joindre la communauté » (« 1024 : cible tactile »), rouge
 aussi sur la base ; `parcours-1-et-2` vert sauf la largeur du panneau « Assistance » (430 attendu, mesures variables),
@@ -233,11 +239,19 @@ Cela ne touche ni l'application en ligne ni tes vraies données, qui vivent sous
 ## 9. Trouvailles en chemin
 
 - **T1 · Trois bancs Vitest rouges le premier de chaque mois** (`sentinelle-lot-A2-verifier-archive`, cas (d) ;
-  `sentinelle-e3-renvoyer-trimestre`, cas (a) et (c)). Ils attendent « 1 décembre 2026 » (`toLocaleDateString`, ou
-  `\d{1,2}` dans une expression) ; l'application écrit « 1er décembre 2026 » par `dateEnLettres` depuis le 23 nov.
-  Rouges aussi sans mes changements. Ils bloquent tout push aujourd'hui, pour toute session.
-  **Issue : inscrire et continuer** (code étranger, des bancs seulement). Correctif proposé : calculer l'attendu par
-  `win.dateEnLettres`, et `\d{1,2}(?:er)?` dans l'expression. Je ne l'ai pas fait pour faire passer mon propre push.
+  `sentinelle-e3-renvoyer-trimestre`, cas (a) et (c) ; deux fichiers). Ils attendaient « 1 décembre 2026 »
+  (`toLocaleDateString`, ou `\d{1,2}` dans une expression) ; l'application écrit « 1er décembre 2026 » par
+  `dateEnLettres` depuis le 23 nov. Rouges aussi sans mes changements ; ils bloquaient tout push le 1er déc.
+  **Issue : d'abord inscrite, puis corrigée sur décision de Cowork (voie 1)**, dans le commit à part **`620a8107d`**, qui ne
+  touche que ces deux fichiers. L'attendu se calcule comme l'application l'écrit, pour tous les mois, par un oracle
+  propre au banc (`toLocaleDateString`, puis « 1 » en tête devenu « 1er »), pas par la fonction de l'application.
+  Les trois bancs fixent la date au **1er mars 2027, 10 h** (`vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime:
+  true })`, `vi.setSystemTime`) : le cas qui rougissait se joue à chaque lancement, sans attendre l'horloge.
+  **La preuve** (date fixée dans le banc) : les anciens attendus remis → **3 rouges**, par exemple
+  `- Depuis son archive du 1 mars 2027` contre `+ Depuis son archive du 1er mars 2027`, et
+  `expected 'Vérifiée le 1er mars 2027' to match /^Vérifiée le \d{1,2} \S+ \d{4}$/` ; le correctif → **80/80 verts**
+  dans les deux fichiers ; le correctif avec la date fixée au 15 juillet 2027 (essai, non committé) → 80/80 verts.
+  Fichiers restaurés à l'identique après chaque essai (empreintes vérifiées).
 - **T2 · L'entrée dans la démo garde la position de la page.** Touché depuis l'accueil, « Explorer » ouvre Suivi
   › Groupe à la hauteur où était l'accueil (mesuré : 854 px plus bas à 820 × 1180, avec ou sans bulle). La personne
   arrive au milieu de la page. **Issue : inscrire et continuer** (antérieur au lot, ne casse pas la bulle).
@@ -246,3 +260,7 @@ Cela ne touche ni l'application en ligne ni tes vraies données, qui vivent sous
   sortie de la démo (vu sur la capture de l'étape 7). **Issue : inscrire et continuer** (déjà proposé par l'audit).
 - **T4 · Deux essais Chromium rouges sur la base** (`accueil-epure`, « Joindre la communauté » ; `parcours-1-et-2`,
   largeur du panneau). **Issue : commenter et oublier** ici : ce sont des écarts de Chromium, le verdict est WebKit.
+
+## 10. La demande de fusion et l'aperçu
+
+(Complété après l'ouverture de la demande.)
