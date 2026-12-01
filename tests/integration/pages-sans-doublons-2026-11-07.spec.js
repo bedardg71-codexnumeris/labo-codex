@@ -86,29 +86,9 @@ test('la pastille des Nouveautés s\'allume à côté d\'« Accueil » ET du lie
     expect(await page.evaluate(() => window.__memePage === true), 'aucun rechargement').toBe(true);
 });
 
-/** Vrai si la phrase de la fenêtre d'aide « Données démo » est À L'ÉCRAN (la fenêtre fermée peut rester au DOM). */
-const aideDemoAffichee = (page) => page.evaluate(() => {
-    const dit = (e) => /Touche « Explorer » : elle s.ouvre dans Suivi › Groupe/.test(e.textContent.replace(/\s+/g, ' '));
-    // L'élément le plus intérieur qui porte la phrase, et qui est à l'écran.
-    return [...document.querySelectorAll('body *')].some((e) => dit(e) && ![...e.children].some(dit) && e.getClientRects().length > 0);
-});
-
-test('« Explorer » ouvre l\'aide « Données démo » la première fois, pas la seconde', async ({ page }) => {
-    await ouvrir(page, 1180, 820, { demo: false });
-    await page.evaluate(() => { afficherSection('accueil'); afficherAccueil(); });
-    await page.getByRole('button', { name: 'Explorer', exact: true }).click();
-    await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true, null, { timeout: 30000 });
-    await expect.poll(() => aideDemoAffichee(page), { message: 'la première fois, la fenêtre est à l\'écran' }).toBe(true);
-    await page.evaluate(() => { window.accompagnement.fermerAide(); return window.desactiverModeDemo(); });
-    await page.waitForFunction(() => !window.estEnModeDemo(), null, { timeout: 30000 });
-    expect(await aideDemoAffichee(page), 'fermée').toBe(false);
-    await page.evaluate(() => { afficherSection('accueil'); afficherAccueil(); });
-    await page.getByRole('button', { name: 'Explorer', exact: true }).click();
-    await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true, null, { timeout: 30000 });
-    await attendreRepos(page);   // l'application au repos : si la fenêtre devait s'ouvrir, elle l'aurait fait
-    expect(await aideDemoAffichee(page), 'la seconde fois, rien ne s\'ouvre').toBe(false);
-    expect(await page.evaluate(() => obtenirPreference('aideDemoVue'))).toBe(true);
-});
+// ↻ 30 nov. 2026 (L'entrée dans la démo en une bulle) : « Explorer » n'ouvre plus la fenêtre d'aide « Données démo » ; la
+// bulle « Tu es dans la démo » la remplace, la première fois et pas la seconde. Ce que jugeait ici le test du 7 nov. l'est
+// désormais par tests/integration/entree-demo-2026-11-30.spec.js, qui juge aussi que la fenêtre ne s'ouvre pas.
 
 test('carte d\'alignement : la loupe ouvre la recherche sous elle, Échap sur un champ vide la referme', async ({ page }) => {
     await ouvrir(page, 1180, 820);

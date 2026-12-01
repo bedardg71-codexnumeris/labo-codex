@@ -109,9 +109,30 @@ function afficherGuidageDemo(idSousSection) {
     encart.className = 'info-box info-box--info';
     encart.style.marginTop = '10px';
     encart.innerHTML = '<strong>' + config.titre + '</strong> \u2014 ' + config.texte;
+    encart.dataset.sousSection = idSousSection;
 
     conteneur.insertBefore(encart, conteneur.firstChild);
+    reglerEncartGroupe();
 }
+
+/**
+ * L'ENCART « GROUPE » SE TAIT PENDANT « DÉCOUVRIR » (30 nov. 2026, mandat « L'entrée dans la démo en une bulle », A5 ;
+ * audit des fenêtres d'aide, § 5.2) : il redit, presque mot pour mot, la bulle 1 du parcours, et les deux étaient à
+ * l'écran en même temps. Son texte ne change pas ; il est masqué tant que ce parcours joue, et revient ensuite. Le
+ * signal du moteur (« parcoursMoteur », au lancement et à la fermeture) le règle ; l'insertion aussi, quand le
+ * parcours ramène à Suivi › Groupe.
+ */
+function decouvrirEnCours() {
+    var m = window.ParcoursMoteur, d = window.ParcoursDecouvrir;
+    return !!(m && d && typeof m.joue === 'function' && m.joue(d.definition));
+}
+
+function reglerEncartGroupe() {
+    var encart = document.getElementById('guidage-demo-encart');
+    if (encart && encart.dataset.sousSection === 'suivi-groupe') encart.classList.toggle('u-hide', decouvrirEnCours());
+}
+
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('parcoursMoteur', reglerEncartGroupe);
 
 /**
  * Retire l'encart de guidage (changement de sous-section ou sortie de démo)

@@ -79,47 +79,42 @@ describe('A · chaque texte validé paraît sous sa clé, mot pour mot', () => {
         expect(Object.keys(g)).toEqual(bulles.map(b => b.cle));   // aucune bulle de plus
     });
 
-    it('la fenêtre « Données démo » : le titre, les blocs 1, 3 à 7 ; le bloc 2 (G4, 7 oct.) inchangé', () => {
+    it('la fenêtre « Données démo » : le titre, les blocs 3, 5 à 7 ; le bloc 2 (G4, 7 oct.) inchangé ; les blocs 1 et 4 retirés', () => {
         const v = fenetreValidee();
         const f = fenetre();
         expect(f.titre).toBe(v.titre);
-        expect(f.sections.map(s => s.type)).toEqual(['texte', 'texte', 'texte', 'liste', 'exemple', 'conseil', 'alerte']);
-        // ↻ Lot 3 (7 nov. 2026) : « Touche « Explorer » » remplace « Coche « Données démo » » (mots de Grégoire, phrase 9 de
-        // plans de travail/A-DECIDER-2026-11-07-lot-3-les-textes.md) ; le reste du bloc 1 inchangé.
-        expect(f.sections[0].contenu).toBe(typo(v.blocs[1]).replace('Coche «\u00a0Données démo\u00a0»\u00a0: elle s\'ouvre dans Suivi › Suivi du groupe', 'Touche «\u00a0Explorer\u00a0»\u00a0: elle s\'ouvre dans Suivi › Groupe'));
-        expect(f.sections[1].contenu).toBe('Ce que tu fais dans la démo est provisoire : une nouvelle version du pack démo remplace tes évaluations, et « Retirer les copies » efface les copies importées.');
-        expect(f.sections[2].contenu).toBe(typo(v.blocs[3]));
-        expect(f.sections[3].titre).toBe('Le parcours en trois temps');
-        // 31 oct. 2026 : « Autonomie » a été réécrit et validé après les textes du 28 oct. (VERDICT-RELECTURE-2026-10-31-
-        // copie-demo-bibliotheque.md) ; sa garde mot pour mot est sentinelle-copie-demo-bibliotheque-2026-10-31.
-        expect(f.sections[3].items).toHaveLength(3);
-        expect(f.sections[3].items.slice(0, 2)).toEqual(v.parcours.slice(0, 2).map(typo).map(auxLibellesCourts));
-        expect(v.parcours).toHaveLength(3);
-        expect(f.sections[4].contenu).toBe(typo(v.blocs[5]));
+        // ↻ L'entrée dans la démo en une bulle (30 nov. 2026, mandat du jour, A4 ; audit des fenêtres d'aide, C01 à C03) :
+        // le bloc 1 (la description et ses comptes, remplacée par la bulle « Tu es dans la démo », js/accueil.js) et le bloc 4
+        // (« Le parcours en trois temps ») sont retirés ; les autres restent mot pour mot.
+        expect(f.sections.map(s => s.type)).toEqual(['texte', 'texte', 'exemple', 'conseil', 'alerte']);
+        expect(f.sections.some(s => s.titre === 'Le parcours en trois temps')).toBe(false);
+        expect(JSON.stringify(f.sections)).not.toMatch(/cours fictif|Touche «\u00a0Explorer\u00a0»|Modélisation|Pratique guidée/);
+        expect(f.sections[0].contenu).toBe('Ce que tu fais dans la démo est provisoire : une nouvelle version du pack démo remplace tes évaluations, et « Retirer les copies » efface les copies importées.');
+        expect(f.sections[1].contenu).toBe(typo(v.blocs[3]));
+        expect(f.sections[2].contenu).toBe(typo(v.blocs[5]));
         // ↻ Lot « Les deux parcours », partie 2 (9 nov. 2026, option a de Grégoire) : le groupe « Démo » a quitté les
         // menus du Cadre ; la phrase qui le décrivait part avec lui, la seconde reste mot pour mot.
         const bloc6 = typo(v.blocs[6]);
         expect(bloc6.startsWith('Dans les menus de Cadre')).toBe(true);
-        expect(f.sections[5].contenu.startsWith('Ton matériel ne peut pas pointer')).toBe(true);
-        expect(bloc6.endsWith(' ' + f.sections[5].contenu)).toBe(true);   // la seconde phrase, mot pour mot
+        expect(f.sections[3].contenu.startsWith('Ton matériel ne peut pas pointer')).toBe(true);
+        expect(bloc6.endsWith(' ' + f.sections[3].contenu)).toBe(true);   // la seconde phrase, mot pour mot
         // ↻ Lot 3 (7 nov. 2026), phrase 10 approuvée par Grégoire : la case retirée, l'alerte dit « entrer dans la démo
         // ou en sortir » et n'offre plus que le bandeau.
         // ↻ Lot « La démo dans le menu » (16 nov. 2026, #1283), validé par Grégoire à 12 h 23 : on en sort aussi par
         // le menu en haut à droite.
-        expect(f.sections[6].contenu).toBe(typo(v.blocs[7])
+        expect(f.sections[4].contenu).toBe(typo(v.blocs[7])
             .replace('cocher ou décocher la case ne touche', 'entrer dans la démo ou en sortir ne touche')
             .replace('»\u00a0dans le bandeau vert, ou décoche «\u00a0Données démo\u00a0»\u00a0;', '»\u00a0dans le bandeau vert ou dans le menu en haut à droite\u00a0;')
             .replace('» dans le bandeau vert, ou décoche «\u00a0Données démo\u00a0»\u00a0;', '» dans le bandeau vert ou dans le menu en haut à droite\u00a0;'));
         expect(f.voirAussi).toEqual(['bibliotheque-fonctionnement', 'construction-objectifs-reflexion']);
     });
 
-    it('la typographie : aucun espace ordinaire avant « ; : ? ! » ni dans « » ; demi-cadratins au bloc 4', () => {
+    it('la typographie : aucun espace ordinaire avant « ; : ? ! » ni dans « » (le bloc 2, celui du 7 oct., tel quel)', () => {
         const g = guidage();
         const f = fenetre();
         const chaines = Object.values(g).flatMap(b => [b.titre, b.texte])
-            .concat([f.sections[0], f.sections[2], f.sections[4], f.sections[5], f.sections[6]].map(s => s.contenu), f.sections[3].items);
+            .concat([f.sections[1], f.sections[2], f.sections[3], f.sections[4]].map(s => s.contenu));
         for (const c of chaines) expect(c, c).not.toMatch(/ [;:?!]|« | »/);
-        for (const item of f.sections[3].items) expect(item).toMatch(/<\/strong> – /);
     });
 });
 

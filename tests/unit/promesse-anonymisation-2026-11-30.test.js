@@ -1,0 +1,97 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as acorn from 'acorn';
+import { tranche } from './_helpers/tranche.js';
+
+// =======================================================================
+// AUCUN TEXTE AFFICHÉ NE PROMET UN « CODEX DATA ANONYMISÉ » TANT QUE LE CODE N'EN ÉCRIT PAS (30 nov. 2026)
+// =======================================================================
+// Audit des fenêtres d'aide (plans de travail/AUDIT-2026-11-30-fenetres-aide.md, second défaut en ligne, constat C79) :
+// la fiche « Informations confidentielles » disait ces informations « jamais incluses dans les exports partageables
+// (matériel pédagogique, codex data anonymisé) ». Or `js/codex-data.js` écrit toujours `anonymise: false`, et le codex
+// data copie les archives, qui emportent `confidentielEtudiants` (js/reserve.js). Une personne qui croit la fiche
+// partage le fichier « pour la recherche ». Le texte a été remplacé (accepté par Grégoire le 30 nov., 16 h 14).
+//
+// La sentinelle lit les textes que l'application peut mettre à l'écran : les chaînes et les gabarits de tous les
+// fichiers de js/ (pas leurs commentaires), et index.html hors de ses commentaires. Elle échoue si l'un d'eux reparle
+// d'un codex data anonymisé pendant que codex-data.js écrit encore `anonymise: false`. Le jour où l'anonymisation est
+// codée (#989), le second cas le dit : la sentinelle est alors à revoir, pas à contourner.
+//
+// Break-test (30 nov. 2026) : l'ancienne phrase de la fiche remise dans js/accompagnement-contenu-popup.js → ROUGE
+// (« js/accompagnement-contenu-popup.js : …codex data anonymisé… ») ; retirée → vert.
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const racine = path.resolve(__dirname, '..', '..');
+const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
+
+const PROMESSE = /codex[\s -]*data[\s ,]*(?:\([^)]*\)[\s ]*)?anonymis/i;
+
+function fichiersJs(dossier) {
+    return readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {
+        const chemin = path.join(dossier, e.name);
+        if (e.isDirectory()) return fichiersJs(chemin);
+        return e.name.endsWith('.js') ? [chemin] : [];
+    });
+}
+
+function textesDuJs(source) {
+    const textes = [];
+    for (const jeton of acorn.tokenizer(source, { ecmaVersion: 'latest', sourceType: 'script', allowReturnOutsideFunction: true })) {
+        if ((jeton.type.label === 'string' || jeton.type.label === 'template') && typeof jeton.value === 'string') {
+            textes.push(jeton.value);
+        }
+    }
+    return textes;
+}
+
+const textesDuHtml = (source) => source.replace(/<!--[\s\S]*?-->/g, '').split('\n');
+
+function promessesTrouvees() {
+    const trouvees = [];
+    for (const chemin of fichiersJs(path.join(racine, 'js'))) {
+        const relatif = path.relative(racine, chemin);
+        textesDuJs(readFileSync(chemin, 'utf8')).forEach((t) => {
+            const m = PROMESSE.exec(t);
+            if (m) trouvees.push(`${relatif} : …${t.slice(Math.max(0, m.index - 40), m.index + 40)}…`);
+        });
+    }
+    textesDuHtml(lire('index.html')).forEach((ligne, i) => {
+        if (PROMESSE.test(ligne)) trouvees.push(`index.html:${i + 1} : ${ligne.trim().slice(0, 120)}`);
+    });
+    return trouvees;
+}
+
+describe('La promesse d’un codex data anonymisé', () => {
+    const source = lire('js/codex-data.js');
+    const ecritToujoursFaux = /\banonymise\s*:\s*false\b/.test(source)
+        && !/\banonymise\s*:\s*(?!false\b)[^\s,}]/.test(source);
+
+    it('codex-data.js écrit encore `anonymise: false`, et rien d’autre (sinon : revoir cette sentinelle avec #989)', () => {
+        expect(ecritToujoursFaux).toBe(true);
+    });
+
+    it('⭐ aucun texte affiché ne parle d’un codex data anonymisé', () => {
+        if (!ecritToujoursFaux) return;
+        expect(promessesTrouvees()).toEqual([]);
+    });
+
+    it('la fiche « Informations confidentielles » s’ouvre sur le texte accepté par Grégoire le 30 nov., 16 h 14, mot pour mot', () => {
+        const ACCEPTE = "Cette fiche garde des informations sensibles dans ton navigateur seulement. L'application n'envoie "
+            + "jamais ces informations à un serveur, et le mode anonymisation les masque à l'écran. L'export de ton matériel "
+            + "pédagogique ne contient pas ces informations. Ton codex, tes archives et ton codex data contiennent ces "
+            + "informations, sans les anonymiser : ne partage pas ces fichiers sans y avoir pensé.";
+        const popup = lire('js/accompagnement-contenu-popup.js');
+        const fiche = tranche(popup, "'modal-confidentiel': {", "'modal-import': {");
+        const premier = textesDuJs(fiche).find((t) => t.length > 80);
+        expect(premier).toBe(ACCEPTE);
+    });
+
+    it('le motif reconnaît les formes de la promesse retirée (témoin du motif)', () => {
+        expect(PROMESSE.test('(matériel pédagogique, codex data anonymisé)')).toBe(true);
+        expect(PROMESSE.test('un codex-data anonymisé')).toBe(true);
+        expect(PROMESSE.test('les codex data, anonymisés')).toBe(true);
+        expect(PROMESSE.test('ton codex data contiennent ces informations, sans les anonymiser')).toBe(false);
+    });
+});

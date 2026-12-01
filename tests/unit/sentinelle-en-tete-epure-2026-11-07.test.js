@@ -110,7 +110,9 @@ describe('en-tête épuré · la bande du haut', () => {
     });
     it('l\'aide dit où est la démo, dans les mots de Grégoire : « le menu en haut à droite » (16 nov. 2026, 12 h 23)', () => {
         // ↻ Lot « La démo dans le menu » (#1283) : trois phrases de l'aide et la fenêtre « Données démo ».
-        expect(html).toContain("<li><strong>Données démo</strong>, la ligne « Explorer la démo » du menu en haut à droite, ou le bouton « Explorer », dans « À propos » de la page d'accueil : un cours fictif déjà configuré, à part de tes vraies données (voir « Explorer la démonstration »).</li>");
+        // ↻ L'entrée dans la démo en une bulle (30 nov. 2026) : « Données démo » devient le lien qui ouvre sa fiche (plus rien
+        // d'autre ne l'ouvre) ; le libellé et la phrase restent mot pour mot.
+        expect(html).toContain('<li><button type="button" class="aide-lien-voir-aussi" data-aide="accueil-donnees-demo">Données démo</button>' + ", la ligne « Explorer la démo » du menu en haut à droite, ou le bouton « Explorer », dans « À propos » de la page d'accueil : un cours fictif déjà configuré, à part de tes vraies données (voir « Explorer la démonstration »).</li>");
         expect(html).toContain("<p>La ligne « Explorer la démo », dans le menu en haut à droite, ou le bouton « Explorer », dans « À propos » de la page d'accueil, ouvre un cours fictif, à part de tes vraies données, dans Suivi › Groupe ; le bandeau vert « Mode démonstration » reste au bas de l'écran.</p>");
         expect(html).toContain('<p class="mt-10">Pour en sortir : « Quitter la démo », dans le bandeau ou dans le même menu. Tes vraies données reviennent telles quelles.</p>');
         expect(html).not.toMatch(/Explorer la démo »,? (du|dans le) menu de l'en-tête/);
