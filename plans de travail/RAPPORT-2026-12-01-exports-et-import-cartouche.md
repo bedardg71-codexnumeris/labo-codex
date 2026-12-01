@@ -1,6 +1,6 @@
 # Rapport : trois défauts d'export et un défaut d'import de cartouche (1er décembre 2026)
 
-Branche `claude/exports-import-cartouche-gifayr`, partie de `main` à `a74ed9865` (la 1.262.0). Commit du correctif : `2ea719fe3`. Demande de fusion **n° 75**, en brouillon. Aperçu : `https://deploy-preview-75--codexnumeris-051225.netlify.app` (adresse déduite du motif des aperçus n° 67 et 68 ; à confirmer au premier chargement). **Aucune fusion vers `main`, aucun bump, rien au changelog.**
+Branche `claude/exports-import-cartouche-gifayr`, partie de `main` à `a74ed9865` (la 1.262.0). Commit du correctif : `2ea719fe3`. Demande de fusion **n° 75**, en brouillon. Aperçu : `https://deploy-preview-75--codexnumeris-051225.netlify.app` (déploiement annoncé prêt par Netlify sur `2ea719fe3` ; le code de l'application n'a pas changé depuis). **Aucune fusion vers `main`, aucun bump, rien au changelog.**
 
 **Écart avec le mandat** : il nommait la branche `correctif/exports-2026-12-01` ; la session du nuage est tenue de pousser sur `claude/exports-import-cartouche-gifayr`. Même base, même contenu.
 
