@@ -1459,9 +1459,10 @@ async function dupliquerEtEditerPratique(id) {
                 ? await obtenirConfigurationPratiqueParId(idSource)
                 : null
         ),
-        rafraichirListe: async () => {
-            if (typeof afficherListePratiquesSidebar === 'function') await afficherListePratiquesSidebar();
-        },
+        // Retouches de la 1.262 (1er déc. 2026) : le menu « Pratique ouverte » (#1147), pas l'ancienne barre latérale
+        // (`afficherListePratiquesSidebar`, dont le conteneur n'est plus dans la page). Sans la copie parmi ses options,
+        // le menu restait sur « Aucune pratique ouverte » jusqu'au rechargement.
+        rafraichirListe: async () => { await afficherListePratiquesMateriel(); },
         chargerPourModif: async (idCopie) => { await chargerPratiquePourModif(idCopie); },
         champFocus: 'mat-pratique-nom'
     });
