@@ -1468,6 +1468,20 @@ async function dupliquerEtEditerPratique(id) {
 }
 
 /**
+ * Retouches de la 1.262 (1er déc. 2026) — LE TYPE QU'UNE PRATIQUE ENREGISTRÉE PORTE, lu dans l'ordre du moteur
+ * (`PratiqueConfigurable._typeFamille` : `type`, puis `configuration.type`). Les deux pratiques de départ de la démo
+ * (`js/pack-demo-10.js`) ne le rangent que sous `configuration.type`, et cette forme vit chez les gens : une démo déjà
+ * entrée n'est jamais réécrite, et ses copies la gardent. La fiche ne lisait que `type` : « Hybride (démo) » s'ouvrait
+ * sans son type (menu « — Choisir un type — », blocs vides). Lecture seule.
+ * @param {?Object} pratique
+ * @returns {string} le type tel qu'écrit (legacy compris), ou ''
+ */
+function typeEnregistreDeLaPratique(pratique) {
+    if (!pratique) return '';
+    return pratique.type || (pratique.configuration && pratique.configuration.type) || '';
+}
+
+/**
  * Remplit tous les champs du formulaire avec les données de la pratique
  */
 function remplirFormulairePratique(pratique) {
@@ -1476,7 +1490,9 @@ function remplirFormulairePratique(pratique) {
 
     // Normalisation à la lecture (A-2 4c) : type canonique pour les branches de
     // configuration, tout en restant tolérant aux données legacy non migrées.
-    const typeCanon = (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(pratique.type) : pratique.type);
+    // 1er déc. 2026 : le type se lit là où le moteur le lit (`typeEnregistreDeLaPratique`).
+    const typeLu = typeEnregistreDeLaPratique(pratique);
+    const typeCanon = (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(typeLu) : typeLu);
 
     // En-tête
     const titrePratique = document.getElementById('mat-titre-pratique');
@@ -1495,7 +1511,7 @@ function remplirFormulairePratique(pratique) {
     // Volet B étape 2 : le <select> mat-pratique-type est désormais en valeurs canoniques.
     // On normalise pratique.type à la lecture pour qu'une pratique stockée en legacy
     // (pan-standards…) retrouve son option (standards…) sans rester non sélectionnée.
-    setValeurChamp('mat-pratique-type', (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(pratique.type) : pratique.type) || '');
+    setValeurChamp('mat-pratique-type', typeCanon || '');
     setValeurChamp('mat-pratique-description', pratique.description || '');
     setValeurChamp('mat-pratique-discipline', pratique.discipline || '');
 
@@ -1510,10 +1526,10 @@ function remplirFormulairePratique(pratique) {
     setCheckbox('mat-notes-finales', pratique.configuration?.notesFinales === true);
 
     // Afficher la description taxonomique selon le type
-    afficherDescriptionTaxonomiqueMat(pratique.type);
+    afficherDescriptionTaxonomiqueMat(typeLu);
 
     // Afficher les sections de configuration selon le type
-    afficherConfigurationTypeMat(pratique.type);
+    afficherConfigurationTypeMat(typeLu);
 
     // Remplir les champs selon le type (comparaisons sur la forme canonique)
     if (typeCanon === 'standards') {
@@ -1937,7 +1953,7 @@ function lireDoubleSeuilDuFormulaireMat(pratique) {
 }
 
 function estParStandardsMat(pratique) {
-    const type = pratique && pratique.type;
+    const type = typeEnregistreDeLaPratique(pratique);
     return ((typeof normaliserIdPratique === 'function') ? normaliserIdPratique(type) : type) === 'cibles';
 }
 
@@ -2209,6 +2225,12 @@ function appliquerFormulaireDansCollection(lues) {
     // pas canonisé au Temps 2, fusionné avec 4d). typeCanon ne sert qu'aux
     // comparaisons internes, qui restent ainsi correctes legacy OU migré.
     configurations[index].type = type;
+    // 1er déc. 2026 : une pratique qui porte aussi `configuration.type` (la démo, ses copies, la vue simple) le garde
+    // égal à `type`. Sinon, un type changé ici laissait l'ancien dessous, que la désignation de la pratique active lit
+    // en premier (`designerPratiqueActive`) : deux familles pour une pratique. Écrit au geste, comme `type`.
+    if (configurations[index].configuration && configurations[index].configuration.type !== undefined && type) {
+        configurations[index].configuration.type = type;
+    }
     const typeCanon = (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(type) : type);
 
     // Affichage note
