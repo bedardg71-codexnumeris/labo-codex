@@ -252,7 +252,6 @@ for (const largeur of [1180, 820]) {
             for (const [s, ss, nom] of PAGES) {
                 await aller(page, s, ss, clair);
                 await attendreRepos(page);
-                await page.evaluate(() => window.transitions && window.transitions.fermerBandeau());
                 await page.screenshot({ path: path.join(CAPTURES, `${nom}-${largeur}-${clair ? 'clair' : 'sombre'}-${PREFIXE}.png`), clip: { x: 0, y: 0, width: largeur, height: 900 } });
             }
         });

@@ -42,9 +42,6 @@ async function ouvrirCarte(page) {
     });
     await page.evaluate(() => window.planificationCarte.initialiser());
     await expect(page.locator('#planif-sommaire .planif-grille-rangee').first()).toBeVisible();
-    // Le bandeau de transition du mode démo avale les pointerdown en headless
-    // (même retrait que planif-drag-pointer-148) — il n'est pas l'objet du test.
-    await page.evaluate(() => { document.getElementById('transition-bandeau')?.remove(); });
 }
 
 /** Glisse une pastille de la grille (par son id de nœud) sur une cible de dépôt. */

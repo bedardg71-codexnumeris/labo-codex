@@ -44,7 +44,6 @@ async function ouvrirCarteDemo(page) {
     await page.waitForTimeout(1500);
     await page.evaluate(() => window.naviguerVers('conception', 'carte'));
     await expect(page.locator('#planif-sommaire .planif-grille-rangee').first()).toBeVisible();
-    await page.evaluate(() => { document.getElementById('transition-bandeau')?.remove(); });
     return erreurs;
 }
 

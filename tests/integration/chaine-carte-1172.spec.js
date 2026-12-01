@@ -34,7 +34,6 @@ async function ouvrirCarte(page, largeur = 1440, hauteur = 900) {
     await pause(page, 800);
     await page.evaluate(() => naviguerVers('conception', 'carte'));
     await page.waitForFunction(() => window.planificationCarte && window.planificationCarte.etat.initialise === true, null, { timeout: 10000 });
-    await page.evaluate(() => { document.getElementById('transition-bandeau')?.remove(); });
     await pause(page, 500);
     return erreurs;
 }

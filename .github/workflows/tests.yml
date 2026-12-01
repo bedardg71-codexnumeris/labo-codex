@@ -523,7 +523,7 @@ jobs:
       # source, vérifié aussi par le cliquet sentinelle-ci-paths-ignore (bloc 3).
       # Elle dit aussi la machine (processeurs, mémoire) : la source du point 9
       # annonce 4 et 16 Go pour un dépôt public ; on le mesure à chaque run.
-      - name: "6 essais NON JUGÉS ici (5 specs, WebKit Linux ≠ Safari macOS)"
+      - name: "5 essais NON JUGÉS ici (4 specs, WebKit Linux ≠ Safari macOS)"
         working-directory: tests
         shell: bash
         run: |
@@ -545,7 +545,7 @@ jobs:
             echo "$essais essais NON JUGÉS ici ($specs specs). Glisser-déposer et mise en page du planificateur sous WebKit **Linux**, qui n'est pas le Safari de macOS. Ces specs restent jugées par \`npm run test:int\` sur macOS."
             echo "$liste" | sed 's/^/- /'
           } >> "$GITHUB_STEP_SUMMARY"
-          [ "$essais" = "6" ] && [ "$specs" = "5" ] || { echo "::error::le nom de cette étape annonce 6 essais / 5 specs ; la liste en a $essais / $specs — mettre les deux d'accord, et le DIRE"; exit 1; }
+          [ "$essais" = "5" ] && [ "$specs" = "4" ] || { echo "::error::le nom de cette étape annonce 5 essais / 4 specs ; la liste en a $essais / $specs — mettre les deux d'accord, et le DIRE"; exit 1; }
 
       # Le code de Playwright est GARDÉ, pas jeté : il part dans `outputs.code`
       # et décide du dépôt des traces. Le jugement, lui, revient au verdict.

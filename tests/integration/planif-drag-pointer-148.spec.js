@@ -33,12 +33,6 @@ async function ouvrirCarte(page) {
     });
     await page.evaluate(() => window.planificationCarte.initialiser());
     await page.waitForTimeout(400);
-    // Le bandeau de transition du mode démo reste posé sur le canevas en
-    // headless (vu à elementFromPoint) : il avale les pointerdown. On le retire
-    // — il n'est pas l'objet du test.
-    await page.evaluate(() => {
-        document.getElementById('transition-bandeau')?.remove();
-    });
 }
 
 // Téléporte un nœud (et ses enfants) vers un point VISIBLE du canevas —

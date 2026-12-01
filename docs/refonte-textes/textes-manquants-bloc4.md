@@ -127,3 +127,5 @@ Tes premières évaluations sont enregistrées. Le tableau de bord commence à s
 *Déclencheur : premiers signaux RàI détectés*
 
 Le tableau de bord montre des signaux qui méritent attention. Tu peux maintenant planifier des interventions préventives pour les étudiant·es qui en ont besoin, et approfondir l'alignement pédagogique de ton cours.
+
+*1er déc. 2026 : les trois jalons ci-dessus (Numérisation → Croisement, Croisement → Observation, Observation → Compétence) et leur variante de la démo sont retirés de l'application, avec `js/transitions.js`, sur décision de Grégoire.*

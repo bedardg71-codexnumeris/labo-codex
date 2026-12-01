@@ -2933,7 +2933,6 @@
                  plusLoin: 0, toutFait: false };
         document.body.classList.add('parcours-actif');
         signaler();
-        if (window.transitions && typeof window.transitions.fermerBandeau === 'function') window.transitions.fermerBandeau();
         // 9 nov. 2026 : une flèche didactique déjà ouverte se retire, sans être marquée vue (la bulle parle seule).
         if (window.accompagnement && typeof window.accompagnement.masquerFleche === 'function') window.accompagnement.masquerFleche();
         document.addEventListener('keydown', surTouche, true);

@@ -89,7 +89,7 @@ async function ouvrirAnnoter(page, largeur, hauteur) {
     await page.evaluate((p) => window.executerActionEval({ value: 'annoter|FT_BANC_1158|' + p }), productionId);
     await expect(page.locator('#evaluations-annoter.sous-section.active')).toHaveCount(1);
     await expect(page.locator('[data-action="tamponsBibliotheque.afficherBibliothequeTampons"]')).toBeVisible();
-    await page.evaluate(() => { document.getElementById('overlay-backup-reminder')?.remove(); document.getElementById('transition-bandeau')?.remove(); });
+    await page.evaluate(() => { document.getElementById('overlay-backup-reminder')?.remove(); });
     return erreurs;
 }
 

@@ -15,6 +15,8 @@ compte, sur un texte que Cowork lui proposera.
 revient à chaque entrée tant qu'aucun de ses deux boutons n'est touché. Fait ; détail en « A6 », plus bas, et le § 8
 refait. **Pour revoir la bulle dans l'aperçu, Grégoire doit repartir UNE fois d'un stockage neuf** : l'aperçu d'hier a
 écrit la clé chez lui dès le premier affichage (§ 5).
+**Second amendement du 1er déc.** (Cowork, 13 h 40, sur la décision de Grégoire de 13 h 39) : les trois jalons de
+`js/transitions.js` sont retirés, et le mécanisme avec eux. Fait ; détail en section 11.
 
 ## 1. Ce qui est fait, partie par partie
 
@@ -291,7 +293,8 @@ l'étape 5 : la bulle se ferme, la démo reste, et à l'entrée suivante rien ne
   arrive au milieu de la page. **Issue : inscrire et continuer** (antérieur au lot, ne casse pas la bulle).
 - **T3 · Le jalon « Tes premières évaluations sont enregistrées »** (`js/transitions.js`, l'audit § 5.4) se tait
   pendant la bulle (le moteur ferme les jalons au lancement), mais reparaît ensuite, y compris dans l'Aide après la
-  sortie de la démo (vu sur la capture de l'étape 7). **Issue : inscrire et continuer** (déjà proposé par l'audit).
+  sortie de la démo (vu sur la capture de l'étape 7). **Issue : d'abord inscrite ; puis, vu par Grégoire sur l'iPad,
+  les trois jalons sont retirés sur sa décision du 1er déc. (section 11).**
 - **T4 · Deux essais Chromium rouges sur la base** (`accueil-epure`, « Joindre la communauté » ; `parcours-1-et-2`,
   largeur du panneau). **Issue : commenter et oublier** ici : ce sont des écarts de Chromium, le verdict est WebKit.
 
@@ -302,3 +305,88 @@ l'étape 5 : la bulle se ferme, la démo reste, et à l'entrée suivante rien ne
   était en cours à l'ouverture de la demande, je n'ai pas pu l'ouvrir d'ici : le conteneur ne joint pas Netlify).
 - Sur GitHub, les tâches Playwright du push sont « skipped », comme prévu hors d'une demande de jugement : le verdict au
   navigateur reste celui du Mac.
+
+## 11. Second amendement · les jalons de `js/transitions.js` retirés (1er déc. 2026)
+
+**Le constat** (Grégoire, sur l'iPad, capture à l'appui) : après avoir quitté la démo, sur l'accueil et sans trimestre,
+le bandeau du bas disait « Tes premières évaluations sont enregistrées. Le tableau de bord commence à se remplir.
+[…] ». Il n'avait rien enregistré. **La décision** (13 h 39) : retirer les trois jalons et le mécanisme avec eux. Ils
+datent d'avril 2026, d'avant les parcours assistés ; les parcours et le panneau « Assistance » disent maintenant où la
+personne en est.
+
+### 11.1 L'inventaire, fait par greps avant d'écrire
+
+Motifs cherchés dans `js/`, `index.html`, `styles.css`, `css/`, `tests/`, `docs/`, `.claude/skills/`, `CLAUDE.md`,
+`PROTOCOLE.md` et la CI : `transitions.js`, `window.transitions`, `fermerBandeau`, `evaluerTransitions`,
+`transition-bandeau`, les six drapeaux, `espaceDeTravailEstPret`, `textes-manquants-bloc4`.
+
+| Ce qui touchait au mécanisme | Où | Ce qui en est fait |
+|---|---|---|
+| Le module (trois jalons, la variante `messageDemo` d'`espace-pret`, l'affichage, la mémorisation, l'écoute de `sectionAffichee`) | `js/transitions.js`, 274 lignes | **retiré** |
+| Sa balise | `index.html`, après `etats-vides.js` | **retirée** ; le commentaire du groupe dit le retrait |
+| Ses styles (`.transition-bandeau` et ses six règles, dont celle de l'iPad) | `styles.css` | **retirés** |
+| « Pendant un parcours, le jalon ne couvre pas l'étape » | `css/parcours.css` | **retirée** |
+| L'appel du moteur des parcours au lancement (`window.transitions.fermerBandeau()`) | `js/parcours-moteur.js` | **retiré** |
+| Les six drapeaux de mémorisation, dans les défauts | `js/preferences.js` | **retirés des défauts** ; un commentaire les nomme (le stock reste, 11.3) |
+| L'écoute de `sectionAffichee` | émise par `js/navigation.js` (zone protégée), lue par une vingtaine de modules | le module n'en était **pas** le seul lecteur : l'émission reste, rien d'autre à retirer |
+| Les bancs | 3 fichiers propres au mécanisme, 23 autres fichiers d'essais qui le citaient, la liste des exclus de la CI | 11.4 |
+| `docs/refonte-textes/textes-manquants-bloc4.md` | l'historique des textes d'avril | **une ligne datée ajoutée**, rien d'autre |
+| `docs/DATA-OWNERSHIP.md` | la ligne `preferencesUtilisateur` | **les six clés orphelines y sont nommées** (et le sens neuf d'`aideDemoVue`) |
+| Mentions historiques | `docs/refonte-textes/palette-accompagnement.md`, `AUDIT-POST-IMPLEMENTATION.md`, `RAPPORT-AUDIT-ACCOMPAGNEMENT.md`, `docs/archive/description-beta-9*.md` ; le commentaire de `js/accueil.js` sur l'avis daté retiré le 31 août | **laissées** : elles racontent un état passé, elles ne commandent rien |
+| Skills, `CLAUDE.md`, `PROTOCOLE.md` | aucune mention | rien |
+
+**L'arrêt n'a pas lieu** : aucun module ne dépendait du mécanisme pour autre chose que ces bandeaux. Hors de lui,
+`window.transitions` n'avait qu'un appelant, le moteur des parcours, qui fermait le bandeau ; le reste, ce sont des
+bancs.
+
+### 11.2 Les textes à relire
+
+Cherché dans les textes d'aide, de parcours, du panneau « Assistance », des Nouvelles et d'`index.html` : « un message
+t'avertira », « te préviendra », « bandeau de jalon », « jalon du parcours », et les quatre textes eux-mêmes. **Aucun
+texte n'annonce ces messages à la personne** : rien à relire.
+
+### 11.3 Le stock
+
+Les six clés de mémorisation restent où elles sont, chez qui les a, dans `preferencesUtilisateur` :
+`transition_num_crois_vue`, `transition_num_crois_vue_demo`, `transition_crois_obs_vue`,
+`transition_crois_obs_vue_demo`, `transition_obs_comp_vue`, `transition_obs_comp_vue_demo`. Rien ne les efface et
+rien n'est écrit chez personne : l'application cesse de les lire. `definirPreference` réécrit l'objet entier et les
+conserve donc, comme l'ancienne `planifReserveDisposition` (le précédent du 8 oct.). Elles sont nommées dans
+`docs/DATA-OWNERSHIP.md`. **Source ou stock** : la source est tarie (plus aucun bandeau) ; le stock reste, orphelin et
+sans effet, et c'est assumé.
+
+### 11.4 Les bancs
+
+- **Retirés, parce qu'ils ne jugeaient que le mécanisme** : `tests/integration/transitions-ciblage-section.spec.js` (le
+  ciblage des bandeaux par section) ; `tests/integration/bandeau-non-modal-508.spec.js` (les clics traversent le
+  bandeau) ; `tests/unit/sentinelle-1310-bandeau-espace-pret.test.js` (la condition des cinq éléments, #1310).
+- **La liste des essais exclus sous WebKit Linux** nommait `bandeau-non-modal-508` : elle perd cette entrée
+  (`tests/playwright.config.js`), le cliquet qui la verrouille aussi (`tests/unit/sentinelle-ci-paths-ignore.test.js`),
+  et l'étape de la CI qui en dit le compte passe à « 5 essais NON JUGÉS ici (4 specs, …) », avec la vérification qui
+  la suit (`.github/workflows/tests.yml`).
+- **Adaptés, parce qu'ils exigeaient le mécanisme** :
+  - `vue-simple.spec.js` appelait `window.transitions.evaluerTransitions()` pour juger que « Ton espace de travail est
+    prêt » ne parlait pas d'horaire en vue simple : le bandeau parti, le bloc de six lignes part ;
+  - `bareme-3-evaluer.spec.js` posait les trois drapeaux « déjà vus » pour que la croix du bandeau ne couvre pas un
+    champ : retiré (les clés ne sont plus des défauts, et `definirPreference` aurait averti d'une clé inconnue) ;
+  - `parcours-1-et-2-2026-11-08.spec.js` exigeait que le bandeau soit caché pendant « Découvrir » : retiré ;
+  - `pages-sans-emboitement-2026-11-07.spec.js` et `import-productions-d-un-tenant-2026-11-10.spec.js` fermaient le
+    bandeau avant leurs captures : retiré.
+- **Dix-huit retraits de précaution** qui ôtaient `#transition-bandeau` du DOM avant un geste (`chaine-carte-1172`,
+  `planif-*` (treize fichiers), `bibliotheque-*` (trois), `tableau-de-notation-1`) : retirés, avec leur commentaire
+  quand il ne parlait que du bandeau. Ce n'était plus que du code mort.
+- **La sentinelle neuve** : `tests/unit/jalons-retires-2026-12-01.test.js`. Elle échoue si le module revient, si
+  `index.html` le charge, si l'un des quatre textes reparaît dans les chaînes de `js/` ou dans `index.html` hors
+  commentaires, si quelque chose appelle `window.transitions` ou pose `#transition-bandeau`, si une feuille de style
+  garde une règle `.transition-bandeau`, ou si les six drapeaux redeviennent des défauts. **Break-test** : le module et
+  sa balise remis depuis le commit d'avant → 3 rouges (module, textes, appels) ; la règle de style remise → 1 rouge ;
+  retirés → 5/5 verts, fichiers restaurés à l'identique (empreintes vérifiées).
+
+### 11.5 Les jetons anti-cache
+
+`styles.css` 20261129c, `css/parcours.css` 20261129a, `js/parcours-moteur.js` 20261129a, `js/preferences.js` 20261129b
+(le 20261129a avait été servi par l'aperçu), chacun le prochain jamais servi.
+
+### 11.6 Les suites, et ce qui n'a pas été joué
+
+<<RESULTATS>>

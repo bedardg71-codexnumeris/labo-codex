@@ -1648,12 +1648,6 @@ test.describe('Vue simple · le passage vers la vue étendue', () => {
         const erreurs = await ouvrir(page);
         await novice(page);
         await basculer(page, 'etendue');
-        // « Ton espace de travail est prêt : […] horaire et pratique sont configurés » ne se dit pas d'un groupe sans horaire.
-        await page.evaluate(() => window.naviguerVers('evaluations', 'liste'));
-        await expect(page.locator('#evaluations-liste')).toContainText('Production 1');
-        // Le bandeau vient 500 ms après l'affichage (transitions.js) : on le fait évaluer maintenant, sans attendre un délai.
-        await page.evaluate(() => window.transitions.evaluerTransitions());
-        expect(await page.evaluate(() => { const n = document.getElementById('transition-bandeau'); return n ? n.innerText : ''; })).not.toMatch(/horaire/i);
         const sections = await page.evaluate(() => Object.entries(configurationsOnglets).map(([s, items]) => [s, items.map((i) => i.id)]));
         expect(sections.map((s) => s[0])).toEqual(['accueil', 'conception', 'calendrier', 'suivi', 'evaluations', 'labo', 'aide', 'reglages']);
         const muettes = [];

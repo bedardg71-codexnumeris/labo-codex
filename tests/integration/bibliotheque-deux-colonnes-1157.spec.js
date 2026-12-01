@@ -65,7 +65,6 @@ async function ouvrirDemo(page, largeur, hauteur) {
     await page.evaluate(() => naviguerVers('conception', 'carte'));
     await attendreRepos(page);
     await page.evaluate(() => {
-        document.getElementById('transition-bandeau')?.remove();
         // La fenêtre du codex (#1007) a ses propres bancs ; les questions de l'app sont relevées ici.
         Codex.proposerAvantSuppression = async () => true;
         window.__questions = [];

@@ -75,11 +75,10 @@ function lireLesCadres(page) {
     });
 }
 
-/** Une capture de l'étape Optimisation : l'avis de transition retiré (il n'est pas ce qu'on juge), la colonne en haut. */
+/** Une capture de l'étape Optimisation : la colonne en haut. */
 async function captureOptimisation(page, nom) {
     if (!DOSSIER) return;
     await page.evaluate(() => {
-        document.querySelectorAll('.transition-bandeau').forEach((b) => b.remove());
         document.querySelector('.pipeline-col-originaux').scrollIntoView({ block: 'start' });
     });
     if (nom.startsWith('02-')) {

@@ -204,8 +204,6 @@ test('« Découvrir » de bout en bout sur la démo, en faisant les gestes (1180
     await expect(page.locator('#parcours-annonce')).toHaveAttribute('aria-live', 'polite');
     await contourSur(page, '#btn-toggle-panneau-prioritaire');
     await bulleNeCouvrePasLeContour(page);
-    // Le jalon de transitions.js ne couvre pas l'étape.
-    await expect(page.locator('#transition-bandeau')).toBeHidden();
     await capture(page, 'decouvrir-1-1180-sombre');
     // Le menu dit qu'un parcours est en cours : le premier.
     expect(await page.locator('#assistance-menu-rang').textContent()).toBe('1 sur ' + await nParcours(page));

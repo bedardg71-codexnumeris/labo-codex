@@ -83,7 +83,7 @@ async function ouvrirDemo(page, largeur) {
     }, NOM_HOSTILE);
     await page.evaluate(() => { window.afficherSection('calendrier'); window.afficherSousSection('calendrier-trimestre'); });
     await attendreRepos(page);
-    await page.evaluate(() => { document.getElementById('overlay-backup-reminder')?.remove(); document.getElementById('transition-bandeau')?.remove(); });
+    await page.evaluate(() => { document.getElementById('overlay-backup-reminder')?.remove(); });
     return erreurs;
 }
 

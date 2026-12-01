@@ -516,8 +516,6 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
     bottom: calc(16px + max(var(--temoin-hauteur-clavier, 0px), var(--parcours-reserve-bas, 0px)));
 }
 
-/* Pendant un parcours, le jalon de js/transitions.js ne vient pas couvrir l'étape. */
-body.parcours-actif .transition-bandeau { display: none; }
 
 /* ---------- Le panneau « Assistance » ---------- */
 

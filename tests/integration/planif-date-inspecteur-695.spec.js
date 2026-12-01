@@ -36,7 +36,6 @@ async function ouvrirCarteRattachee(page) {
     });
     await page.evaluate(() => window.planificationCarte.initialiser());
     await expect(page.locator('#' + LECON)).toBeVisible();
-    await page.evaluate(() => { document.getElementById('transition-bandeau')?.remove(); });
 }
 
 /** « mercredi 3 septembre » de la n-ième rencontre de la semaine, par Intl. */

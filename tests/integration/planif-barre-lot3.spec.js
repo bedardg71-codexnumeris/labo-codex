@@ -56,7 +56,6 @@ async function ouvrirCarte(page, { reponsePrompt = null } = {}) {
         ]);
     });
     await page.waitForTimeout(500);
-    await page.evaluate(() => { document.getElementById('transition-bandeau')?.remove(); });
     return erreurs;
 }
 

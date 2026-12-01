@@ -134,18 +134,10 @@
         // pas dans la séance rend la palette utilisable au doigt.
         planifPaletteFamillesRepliees: [],
 
-        // Flags de transitions pédagogiques (js/transitions.js) — suivent
-        // la progression de l'utilisateur entre les 4 étapes du parcours
-        // Numérisation → Croisement → Observation → Compétence.
-        // `false` par défaut = la bannière de transition est encore à voir.
-        // Option B : variantes _demo pour tracker indépendamment les bandeaux
-        // vus en mode démo vs en mode normal (messages distincts).
-        transition_num_crois_vue: false,
-        transition_num_crois_vue_demo: false,
-        transition_crois_obs_vue: false,
-        transition_crois_obs_vue_demo: false,
-        transition_obs_comp_vue: false,
-        transition_obs_comp_vue_demo: false,
+        // (Les six drapeaux des jalons de js/transitions.js, `transition_num_crois_vue`, `transition_crois_obs_vue`,
+        // `transition_obs_comp_vue` et leurs variantes `_demo`, sont retirés le 1er déc. 2026 avec le module, sur
+        // décision de Grégoire. Une valeur déjà enregistrée reste dans le stockage : plus rien ne la lit, et
+        // `definirPreference` réécrit le stockage ENTIER, ce qui la conserve. docs/DATA-OWNERSHIP.md les nomme.)
 
         // L'état des parcours du panneau « Assistance » (js/assistance.js, lot « Les deux
         // parcours », 8 nov. 2026) : { <id>: { etat: 'a-faire'|'en-cours'|'fait', etape } }.

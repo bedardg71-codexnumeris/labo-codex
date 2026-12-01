@@ -428,8 +428,8 @@ describe('CI · Playwright juge à la demande et sur un push observable, en morc
 // BREAK-TESTS (faits le 2 septembre) — ajouter une septième entrée à la liste →
 // rouge ; changer le compte dans le nom de l'étape → rouge.
 describe('CI · les essais exclus de WebKit Linux sont nommés, comptés, et dits', () => {
+    // ↻ 1er déc. 2026 : `bandeau-non-modal-508.spec.js` sort de la liste, retiré avec les jalons de js/transitions.js.
     const EXCLUS_ATTENDUS = [
-        ['bandeau-non-modal-508.spec.js',   '#508 — les clics traversent le bandeau, sauf sur son bouton'],
         ['planif-alignement.spec.js',       '⚠ un bloc glissé près d’un autre COLLE, et un guide dit pourquoi'],
         ['planif-drag-pointer-148.spec.js', 'CAS D — un drag souris déplace un nœud libre'],
         ['planif-drag-pointer-148.spec.js', 'CAS B — tirer une évaluation HORS de sa leçon la détache (le geste du terrain)'],

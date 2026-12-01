@@ -30,7 +30,6 @@ async function ouvrirCarte(page) {
         document.getElementById('section-conception')?.classList.add('active');
         document.getElementById('conception-carte')?.classList.add('active');
         window.planificationCarte.initialiser(); window.planificationCarte.activer();
-        document.getElementById('transition-bandeau')?.remove();
     });
     await page.waitForFunction(() => document.getElementById('planif-palette').style.maxHeight !== '');
     await immobile(page);
