@@ -1232,12 +1232,13 @@ const AIDE_CONTEXTUELLE = {
     'accueil-donnees-demo': {
         // Le guidage de la démo (29 oct. 2026) : titre et blocs 1, 3 à 7 validés par Grégoire le 29 oct. à 8 h 02 et 8 h 03,
         // posés mot pour mot (plans de travail/TEXTES-2026-10-28-guidage-demo.md) ; le bloc 2 reste celui du 7 oct. (G4).
+        // L'ENTRÉE DANS LA DÉMO EN UNE BULLE (30 nov. 2026, mandat du jour ; audit des fenêtres d'aide, C01 à C03) : la fiche
+        // ne s'ouvre plus d'elle-même à la première entrée (la bulle « Tu es dans la démo », js/accueil.js, la remplace) ;
+        // elle se rouvre depuis la section Aide. Elle perd son premier bloc (la description et ses comptes, faux depuis le
+        // second groupe du 22 nov.) et « Le parcours en trois temps » (Modélisation, Pratique guidée et Autonomie dans un
+        // autre sens que le panneau « Assistance »). Les autres blocs restent mot pour mot.
         titre: "Données démo",
         sections: [
-            {
-                type: 'texte',
-                contenu: "La démo est un cours fictif, «\u00a0Écriture et littérature (Démo)\u00a0»\u00a0: 10 étudiant·es, 11 productions (1 portfolio, 9 artefacts et une évaluation terminale), 101 évaluations, 32 dates de présences (du 25 août au 10 décembre), 3 grilles de critères, 2 échelles de performance, 9 cartouches et une carte d'alignement. Touche «\u00a0Explorer\u00a0»\u00a0: elle s'ouvre dans Suivi › Groupe, à part de tes vraies données."
-            },
             {
                 // T6 du chantier du démo (décision G4 de Grégoire, 7 oct. 2026, par Cowork) : phrase validée.
                 type: 'texte',
@@ -1246,15 +1247,6 @@ const AIDE_CONTEXTUELLE = {
             {
                 type: 'texte',
                 contenu: "Ce matériel est publié sous licence CC BY-NC-SA 4.0 (attribution, pas d'utilisation commerciale, partage dans les mêmes conditions). Il sert de modèle et t'accompagne vers l'autonomie, selon l'enseignement explicite."
-            },
-            {
-                type: 'liste',
-                titre: "Le parcours en trois temps",
-                items: [
-                    "<strong>Modélisation</strong> – Active la démo\u00a0: Groupe s'ouvre, déjà rempli. Tu vois ce que l'outil produit avec des données réalistes.",
-                    "<strong>Pratique guidée</strong> – Ouvre une grille ou une échelle de la démo pour voir sa structure. Elle est en lecture seule\u00a0: tu ne peux pas la modifier par accident.",
-                    "<strong>Autonomie</strong> – Clique sur «\u00a0Dupliquer pour créer ma grille\u00a0» (ou mon échelle, ma production, ma pratique) et renomme la copie. Elle reste dans la démo\u00a0: une nouvelle version du pack l'efface. Une copie de grille peut te suivre\u00a0: quand elle est prête, garde-la dans ta bibliothèque, et tu la retrouves dans tes vrais trimestres."
-                ]
             },
             {
                 type: 'exemple',
@@ -1669,7 +1661,10 @@ const AIDE_CONTEXTUELLE = {
         sections: [
             {
                 type: 'texte',
-                contenu: "Cette fiche stocke des informations sensibles localement, dans ton navigateur uniquement. Elles ne sont jamais envoyées à un serveur, jamais incluses dans les exports partageables (matériel pédagogique, codex data anonymisé), et masquées en mode anonymisation."
+                // Texte accepté par Grégoire le 30 nov. 2026, 16 h 14 (audit des fenêtres d'aide, constat C79) : l'ancien
+                // promettait un « codex data anonymisé », que le code n'écrit pas (`anonymise: false`, codex-data.js).
+                // Sentinelle : promesse-anonymisation-2026-11-30.
+                contenu: "Cette fiche garde des informations sensibles dans ton navigateur seulement. L'application n'envoie jamais ces informations à un serveur, et le mode anonymisation les masque à l'écran. L'export de ton matériel pédagogique ne contient pas ces informations. Ton codex, tes archives et ton codex data contiennent ces informations, sans les anonymiser : ne partage pas ces fichiers sans y avoir pensé."
             },
             {
                 type: 'liste',

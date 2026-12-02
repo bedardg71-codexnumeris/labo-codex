@@ -56,7 +56,7 @@ function amorcer({ T, famille, evaluations }) {
     window.db.setSync('trimestreActif', T);
     window.db.setSync('infoCours', { id: coursId, codeCours: 'FRA101', groupe: '01', _groupeCoursId: 'GC_TN' });   // security-ok: fixture fictive du banc
     window.db.setSync('groupeCoursActif', { id: 'GC_TN', trimestreId: T });
-    ['overlay-backup-reminder', 'transition-bandeau'].forEach((id) => { const n = document.getElementById(id); if (n) n.remove(); });
+    ['overlay-backup-reminder'].forEach((id) => { const n = document.getElementById(id); if (n) n.remove(); });
 }
 
 // Boréal a une copie évaluée AVEC une grille en Production 2 (standards).

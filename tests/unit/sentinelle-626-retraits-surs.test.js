@@ -52,7 +52,6 @@ const FICHIERS = [
     'js/cartouches-bibliotheque.js',
     'js/cartouches.js',
     'js/productions.js',
-    'js/guidage-demo.js',
     'js/accompagnement-contenu-popup.js',
     'js/planification-carte.js',
     'js/planification-export.js'
@@ -294,8 +293,8 @@ describe('#626 · M2 / D5 — les clés mortes ne sont plus lues', () => {
 
 describe('#626 · M8 — les deux entrées `conception-apercu-legacy` sont retirées', () => {
 
-    it('ni le guidage de démo ni la fiche d\'aide ne portent l\'entrée', () => {
-        expect(src['js/guidage-demo.js']).not.toContain('conception-apercu-legacy');
+    // ↻ 1er déc. 2026 : le guidage de la démo (js/guidage-demo.js) est retiré en entier ; reste la fiche d'aide.
+    it('la fiche d\'aide ne porte pas l\'entrée', () => {
         expect(src['js/accompagnement-contenu-popup.js']).not.toContain('conception-apercu-legacy');
     });
 
@@ -313,12 +312,6 @@ describe('#626 · M8 — les deux entrées `conception-apercu-legacy` sont retir
         expect(orphelines).toEqual([]);
     });
 
-    // TÉMOIN — les cinq autres entrées de guidage de la section restent.
-    it('TÉMOIN · les entrées de guidage vivantes de Conception restent', () => {
-        for (const cle of ['conception-grille-criteres', 'conception-echelle-performance', 'conception-retroactions']) {
-            expect(src['js/guidage-demo.js'], `${cle} doit rester`).toContain(cle);
-        }
-    });
 });
 
 describe('#626 · M11 — menus résidus', () => {

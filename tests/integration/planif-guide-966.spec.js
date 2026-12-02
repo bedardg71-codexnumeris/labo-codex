@@ -26,7 +26,6 @@ async function ouvrirCarte(page) {
         document.getElementById('conception-carte')?.classList.add('active');
     });
     await page.evaluate(() => window.planificationCarte.initialiser());
-    await page.evaluate(() => { document.getElementById('transition-bandeau')?.remove(); });
 }
 
 test.describe('#966 · le guide de la carte', () => {

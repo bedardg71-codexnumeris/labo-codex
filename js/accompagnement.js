@@ -134,6 +134,20 @@ function migrerPersistance() {
 // Migration idempotente des 4 anciennes prefs (tooltips, aideContextuelle,
 // tourGuide, flechesDidactiquesActives localStorage) vers la pref unique
 // accompagnementActif. Ne s'exécute qu'une seule fois par utilisateur.
+//
+// ⚠ L'AIDE ÉTEINTE CHEZ UNE PERSONNE NOUVELLE (30 nov. 2026, audit des fenêtres d'aide ; né le 8 août 2026 avec
+// eda8b9060, #414, qui a réveillé la migration V3). Au premier chargement, `migrerPreferencesV3` (preferences.js,
+// au portillon db-ready) écrit `{}` AVANT que cette migration ne lise : elle prenait ce `{}` pour un ancien profil et
+// calculait `!!undefined && …`, donc `false`, que rien ne distinguait ensuite d'un vrai choix. Un profil n'a quelque
+// chose à migrer que s'il porte AU MOINS UNE des quatre anciennes prefs ; sans aucune, il n'y a rien à calculer :
+// on n'écrit rien, et le défaut (`accompagnementActif: true`, preferences.js) s'applique. Un vrai choix
+// (`accompagnementActif` déjà présent, allumé ou éteint) n'est jamais touché. Banc : aide-allumee-profil-vierge.
+const ANCIENNES_PREFS_AIDE = ['tourGuide', 'tooltips', 'aideContextuelle'];
+function porteUneAnciennePrefAide(stored) {
+    if (ANCIENNES_PREFS_AIDE.some(function(nom) { return nom in stored; })) return true;
+    try { return localStorage.getItem('flechesDidactiquesActives') !== null; } catch (e) { return false; }
+}
+
 function migrerPrefAccompagnement() {
     try {
         if (lireFlag(CLE_MIGRATION_PREF)) return;
@@ -144,7 +158,11 @@ function migrerPrefAccompagnement() {
             return;
         }
         const stored = JSON.parse(raw);
-        if (!('accompagnementActif' in stored)) {
+        if (!stored || typeof stored !== 'object') {
+            ecrireFlag(CLE_MIGRATION_PREF, true);
+            return;
+        }
+        if (!('accompagnementActif' in stored) && porteUneAnciennePrefAide(stored)) {
             // Reprend la formule de l'ancien accompagnementEstActif d'accueil.js :
             // l'accompagnement était actif uniquement si les 4 sous-systèmes l'étaient.
             const tour = !!stored.tourGuide;

@@ -44,8 +44,13 @@ describe('la ligne de la copie de démo', () => {
 });
 
 describe('le guidage', () => {
-    it('ne promet la sortie de la démo qu\'à la grille', () => {
+    // ↻ L'entrée dans la démo en une bulle (30 nov. 2026, mandat du jour, A4) : le bloc « Le parcours en trois temps » de la
+    // fiche « Données démo », qui portait la phrase validée le 31 oct. (« Autonomie » : seule la copie de grille sort de la
+    // démo), est retiré, comme le premier bloc. La fiche ne promet donc plus aucune sortie ; la ligne de la copie, plus haut,
+    // reste la seule à le dire.
+    it('ne promet la sortie de la démo à aucune autre famille que la grille', () => {
         const popup = lire('js/accompagnement-contenu-popup.js');
-        expect(popup).toContain("<strong>Autonomie</strong> – Clique sur «\\u00a0Dupliquer pour créer ma grille\\u00a0» (ou mon échelle, ma production, ma pratique) et renomme la copie. Elle reste dans la démo\\u00a0: une nouvelle version du pack l'efface. Une copie de grille peut te suivre\\u00a0: quand elle est prête, garde-la dans ta bibliothèque, et tu la retrouves dans tes vrais trimestres.");
+        expect(popup).not.toContain('<strong>Autonomie</strong> – Clique sur');
+        expect(popup).not.toMatch(/Une copie (d'échelle|de production|de pratique|de cartouche) peut te suivre/);
     });
 });

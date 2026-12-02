@@ -75,7 +75,7 @@ Plus : `demo_planification_mindmap` (`CARTE_DEMO_ALIGNEMENT`, 17 nœuds + 14 lie
 4. `await changerTrimestreActif(etat.trimestreActifId)` — restaure le trimestre réel précédent et régénère son calendrier. Reset `infoCours`/`groupeCoursActif` à null.
 5. Restauration des pointeurs depuis snapshot : `infoCours`, `groupeCoursActif`, `modalitesEvaluation`, `modeApplication`.
 6. `demo-actif = null`, `demo-etat-precedent` supprimé. **Les clés `demo_*` restent intactes.**
-7. `afficherBandeauDemo(false)` + `retirerGuidageDemo()`.
+7. `afficherBandeauDemo(false)`. (Le retrait des encarts de guidage, `retirerGuidageDemo()`, est parti le 1er déc. 2026 avec `js/guidage-demo.js`.)
 8. `initialiserSystemeModes()` + `peuplerDropdownGroupeCoursActif()`.
 9. `afficherSection('accueil')` + `rafraichirContenuSelonMode()`.
 

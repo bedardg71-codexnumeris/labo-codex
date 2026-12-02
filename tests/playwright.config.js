@@ -27,8 +27,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 //   vraiment autrement sous WebKit Linux, ou les specs présument-elles une
 //   géométrie de macOS ? Personne ne l'a mesuré. Ces six gestes ne sont plus
 //   jugés automatiquement nulle part ; leur filet est la passe locale sur macOS.
+// ↻ 1er déc. 2026 : CINQ essais, quatre specs. `bandeau-non-modal-508.spec.js` est retiré avec les jalons de
+//   js/transitions.js (décision de Grégoire) : le bandeau dont il jugeait les clics n'existe plus.
 export const EXCLUS_WEBKIT_LINUX = [
-    { fichier: 'bandeau-non-modal-508.spec.js',   titre: '#508 — les clics traversent le bandeau, sauf sur son bouton' },
     { fichier: 'planif-alignement.spec.js',       titre: '⚠ un bloc glissé près d’un autre COLLE, et un guide dit pourquoi' },
     { fichier: 'planif-drag-pointer-148.spec.js', titre: 'CAS D — un drag souris déplace un nœud libre' },
     { fichier: 'planif-drag-pointer-148.spec.js', titre: 'CAS B — tirer une évaluation HORS de sa leçon la détache (le geste du terrain)' },

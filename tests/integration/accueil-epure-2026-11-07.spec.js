@@ -145,10 +145,12 @@ test('« Explorer » entre dans la démo ; « Quitter la démo », dans le bande
     await page.getByRole('button', { name: 'Explorer', exact: true }).click();
     await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true, null, { timeout: 30000 });
     await expect(page.locator('#bandeau-demo')).toBeVisible();
-    // Lot 3 (7 nov. 2026) : la première entrée ouvre l'aide « Données démo » (jugée par pages-sans-doublons) ; on la ferme.
-    await page.evaluate(() => window.accompagnement.fermerAide());
+    // ↻ 30 nov. 2026 : la première entrée montre la bulle « Tu es dans la démo » (jugée par entree-demo-2026-11-30), qui ne
+    // bloque rien : « Quitter la démo » se touche avec elle à l'écran, et elle part avec la démo.
+    await expect(page.locator('#parcours-bulle')).toBeVisible();
     await page.locator('#bandeau-demo').getByRole('button', { name: 'Quitter la démo' }).click();
     await page.waitForFunction(() => !window.estEnModeDemo(), null, { timeout: 30000 });
+    await expect(page.locator('#parcours-bulle')).toHaveCount(0);
 });
 
 test('neuf tâches : trois colonnes à 1180, deux à 820, une à 390 ; chacune dit où elle mène', async ({ page }) => {

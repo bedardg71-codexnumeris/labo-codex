@@ -37,7 +37,6 @@ async function ouvrirCarte(page) {
     });
     await page.evaluate(() => window.planificationCarte.initialiser());
     await expect(page.locator('.planif-noeud').first()).toBeVisible();
-    await page.evaluate(() => { document.getElementById('transition-bandeau')?.remove(); });
 }
 
 /** La carte telle qu'elle vit : en mémoire, et dans le magasin. */

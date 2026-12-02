@@ -35,7 +35,6 @@ test('#1070 — glissé jusqu\'à la corbeille et relâché, le bloc est supprim
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push('pageerror: ' + e.message));
     await ouvrirCarte(page);
-    await page.evaluate(() => { document.getElementById('transition-bandeau')?.remove(); });
 
     const depart = await page.evaluate(() => {
         const api = window.planificationCarte;

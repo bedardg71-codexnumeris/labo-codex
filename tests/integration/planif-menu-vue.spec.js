@@ -61,8 +61,6 @@ async function ouvrirCarte(page) {
         ]);
     });
     await attendreRepos(page);
-    // Le popup du mode démo ou un bandeau peuvent couvrir le bas de l'écran.
-    await page.evaluate(() => { document.getElementById('transition-bandeau')?.remove(); });
     return erreurs;
 }
 

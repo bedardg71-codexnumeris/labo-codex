@@ -346,15 +346,121 @@ function commencerParLeTrimestre() {
 async function explorerDonneesDemo() {
     if (typeof estEnModeDemo === 'function' && estEnModeDemo()) return;
     if (typeof activerModeDemo === 'function') await activerModeDemo();
-    // Lot 3 (7 nov. 2026, décision de Cowork) : à la première entrée seulement, la fenêtre d'aide « Données
-    // démo » s'ouvre — son déclencheur, la case de l'accueil, est parti avec elle. Rien si la démo n'est pas
-    // entrée (un import en cours l'empêche).
+    // La bulle « Tu es dans la démo », à CHAQUE entrée tant que la personne n'a touché aucun de ses deux boutons
+    // (`aideDemoVue`, écrite par ces boutons seuls : voir plus bas) ; rien si la démo n'est pas entrée (un import en cours
+    // l'empêche). Elle paraît que l'aide dans les pages soit allumée ou non : c'est une information d'entrée, pas une
+    // aide de page.
     if (!(typeof estEnModeDemo === 'function' && estEnModeDemo())) return;
     if (typeof obtenirPreference !== 'function' || obtenirPreference('aideDemoVue') === true) return;
+    // Un parcours déjà à l'écran garde sa bulle : la lancer le fermerait sans son `surQuitter`. La bulle d'entrée
+    // paraîtra à une prochaine entrée.
+    var moteur = window.ParcoursMoteur;
+    if (!moteur || typeof moteur.lancer !== 'function' || moteur.actif()) return;
+    montrerBulleEntreeDemo();
+}
+
+/* =================================================================
+   LA BULLE D'ENTRÉE DANS LA DÉMO (30 nov. 2026, mandat « L'entrée dans la démo en une bulle » ; audit des fenêtres
+   d'aide, plans de travail/AUDIT-2026-11-30-fenetres-aide.md, constats C01 à C03).
+   Elle remplace la fenêtre « Données démo » (fiche `accueil-donnees-demo`), qui s'ouvrait par-dessus l'écran à la
+   première entrée (Lot 3, 7 nov. 2026) : elle couvrait 40 % de l'iPad en portrait, demandait de toucher « Explorer »,
+   geste déjà fait, et ses comptes étaient faux depuis le second groupe de la démo. La fiche reste joignable depuis la
+   section Aide (« Prendre en main l'application »).
+   UNE bulle du moteur des parcours (js/parcours-moteur.js), dans sa forme de carte (`sansRang`, comme la carte de
+   js/materiel-aide.js) : même apparence que les bulles des parcours, sans voile, rien de bloqué derrière, gardée dans
+   l'écran par le moteur (son filet, la rotation, le clavier). Elle désigne la bande verte « Mode démonstration », que
+   son texte nomme : le moteur l'en tient éloignée et une flèche fait le lien (sa règle, Grégoire, 11 nov. 2026).
+   Ni « n sur N », ni lien de sortie, ni croix : ses deux boutons.
+   ELLE REVIENT TANT QU'AUCUN BOUTON N'EST TOUCHÉ (Grégoire, 1er déc. 2026, 13 h 04, après son essai sur l'iPad dans
+   l'aperçu n° 74 : sortie de la démo sans toucher la bulle, elle ne revenait plus). La bulle paraît à chaque entrée par
+   « Explorer » tant que la personne n'a touché ni « Commencer la visite » ni « Explorer seul·e » ; seul ce toucher est
+   un choix, et seul il écrit `aideDemoVue` (`choisir`). Ne comptent pas comme un choix, et n'écrivent rien : Échap, qui
+   ferme la bulle ; la sortie de la démo pendant qu'elle est à l'écran, qui la ferme (`verifier`) ; un autre parcours
+   lancé par-dessus ; un rechargement ; un changement d'écran (la bulle reste alors à l'écran). La clé garde son nom :
+   elle disait « la fenêtre « Données démo » a été vue » (jusqu'au 30 nov.), elle dit maintenant « l'entrée dans la
+   démo est réglée », et qui la porte déjà (il a vu l'ancienne fenêtre) ne revoit pas la bulle ; rien n'est écrit chez
+   lui.
+   « Commencer la visite » lance « Découvrir » à sa première bulle. La démo étant ouverte par la personne, le parcours
+   le retient (`demoDejaOuverte`, js/parcours-decouvrir.js) : « Quitter le parcours » la laisse ouverte. Quand c'est
+   « Découvrir » qui ouvre la démo (par activerModeDemo, pas par cette fonction), la bulle ne paraît pas.
+   ================================================================= */
+
+// Textes acceptés par Grégoire le 30 nov. 2026, 16 h 43, posés mot pour mot (ils s'adressent à l'enseignant·e).
+// Le moteur pose les insécables (devant « : » et dans « ») à l'affichage. Banc : tests/integration/entree-demo-2026-11-30.spec.js.
+var BULLE_ENTREE_DEMO = {
+    titre: 'Tu es dans la démo',
+    lignes: [
+        'La démo contient des cours fictifs, déjà remplis, à part de tes vraies données.',
+        'Ce que tu fais dans la démo est provisoire : une nouvelle version de la démo le remplace.',
+        'Pour sortir de la démo, touche « Quitter la démo » dans la bande verte, au bas de l\'écran. Tes vraies données reviennent telles quelles.',
+        'La visite « Découvrir » te montre, en quelques bulles, ce que l\'application fait d\'une classe.'
+    ],
+    commencer: 'Commencer la visite',
+    seul: 'Explorer seul·e'
+};
+
+/** La bande verte « Mode démonstration », par son contenu (le texte et « Quitter la démo ») : la pleine largeur n'est pas une cible. */
+function bandeDeLaDemo() {
+    var b = document.querySelector('#bandeau-demo .bandeau-demo-contenu');
+    return b && b.getClientRects().length ? [b] : [];
+}
+
+var DEF_ENTREE_DEMO = {
+    id: 'entree-demo',
+    sansRang: true,   // une carte, pas un parcours : ni « 1 sur 1 », ni entrée « Parcours N », ni phrase de la poignée
+    etapes: [{
+        titre: BULLE_ENTREE_DEMO.titre,
+        texte: '',
+        // La troisième ligne nomme la bande : elle la montre (une flèche y va, la bulle l'évite). Dans une bulle à lignes,
+        // le moteur ne trace de flèches que vers ce que ses lignes montrent (`designe`, js/parcours-moteur.js).
+        lignes: function () {
+            return BULLE_ENTREE_DEMO.lignes.map(function (t, i) { return i === 2 ? { texte: t, montre: bandeDeLaDemo } : { texte: t }; });
+        },
+        // La page ne défile pas à l'ouverture (`centre`, hors téléphone) : la bande est fixée au bas de l'écran, le moteur
+        // ferait défiler la page pour l'« amener » sous l'en-tête, sans la bouger, et l'en-tête sortirait de l'écran.
+        centre: true,
+        sansSortie: true,
+        // Deux boutons de même poids (la règle des fins de parcours, 20 nov. 2026 : rien n'est mis en avant).
+        boutons: [
+            { libelle: BULLE_ENTREE_DEMO.commencer, action: commencerLaVisiteDeLaDemo },
+            { libelle: BULLE_ENTREE_DEMO.seul, action: explorerSeulDansLaDemo }
+        ]
+    }]
+};
+
+function montrerBulleEntreeDemo() {
+    var moteur = window.ParcoursMoteur;
+    if (!moteur || typeof moteur.lancer !== 'function') return;
+    moteur.lancer(DEF_ENTREE_DEMO, {
+        surEchap: fermerBulleEntreeDemo,
+        verifier: function () { return typeof estEnModeDemo === 'function' && estEnModeDemo(); }
+    });
+}
+
+/** Ferme la bulle sans rien retenir (Échap) : elle reviendra à la prochaine entrée. */
+function fermerBulleEntreeDemo() {
+    var moteur = window.ParcoursMoteur;
+    if (moteur && moteur.joue(DEF_ENTREE_DEMO)) moteur.fermer();
+}
+
+/** Un des deux boutons est touché : c'est un choix, la bulle ne reviendra plus. */
+function choisir() {
     if (typeof definirPreference === 'function') definirPreference('aideDemoVue', true);
-    if (typeof window !== 'undefined' && window.accompagnement && typeof window.accompagnement.afficherAide === 'function') {
-        window.accompagnement.afficherAide('accueil-donnees-demo');
-    }
+    fermerBulleEntreeDemo();
+}
+
+/** « Explorer seul·e » : la bulle se ferme, et ne reviendra plus ; rien d'autre. */
+function explorerSeulDansLaDemo() {
+    choisir();
+}
+
+/** « Commencer la visite » : la bulle se ferme (et ne reviendra plus), « Découvrir » part de sa première bulle, dans la démo déjà ouverte. */
+function commencerLaVisiteDeLaDemo() {
+    choisir();
+    var a = window.Assistance;
+    var decouvrir = a && typeof a.parcours === 'function'
+        ? a.parcours().find(function (p) { return p.id === 'decouvrir'; }) : null;
+    if (decouvrir) decouvrir.lancer(0);
 }
 
 /**
@@ -378,5 +484,7 @@ window.basculerBanniereBienvenue = basculerBanniereBienvenue;
 window.ouvrirWizardPratique = ouvrirWizardPratique;
 window.commencerParLeTrimestre = commencerParLeTrimestre;
 window.explorerDonneesDemo = explorerDonneesDemo;
+// Pour les bancs : la bulle d'entrée telle qu'elle est posée (ses textes, sa définition, que `ParcoursMoteur.joue` reconnaît).
+window.BulleEntreeDemo = { textes: BULLE_ENTREE_DEMO, definition: DEF_ENTREE_DEMO };
 
 })();

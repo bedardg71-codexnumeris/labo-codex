@@ -41,7 +41,6 @@ async function ouvrirCarte(page) {
         C.initialiser(); C.activer();
         D.sauvegarderCarte(D.getIndex().active, carte);
         C.chargerCarte(D.getIndex().active);
-        document.getElementById('transition-bandeau')?.remove();
     }, CARTE_SEMEE);
     await page.waitForFunction(() => document.querySelectorAll('#planif-couche-noeuds .planif-noeud').length === 3);
     await deuxImages(page);

@@ -31,7 +31,6 @@ async function ouvrirCarte(page) {
     });
     await page.evaluate(() => window.planificationCarte.initialiser());
     await expect(page.locator('.planif-noeud').first()).toBeVisible();
-    await page.evaluate(() => { document.getElementById('transition-bandeau')?.remove(); });
 }
 
 /** Leçon 1 en semaine 1, leçon 2 en semaine 2 ; trois objectifs ; l'évaluation de la leçon 1. */

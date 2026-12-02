@@ -675,10 +675,6 @@ function afficherSousSection(idSousSection) {
         }
     }
 
-    // Chantier 4 : Guidage contextuel en mode démo
-    if (typeof afficherGuidageDemo === 'function') {
-        afficherGuidageDemo(idSousSection);
-    }
 
     // Événement public : permet aux modules externes (ex: flèches didactiques)
     // de réagir à un changement de sous-section sans coupler navigation.js.
