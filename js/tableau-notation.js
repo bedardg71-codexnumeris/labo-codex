@@ -573,12 +573,25 @@
         const methode = modele.cle;
         // Une méthode inconnue coupe à N dans l'ordre de stockage et se dit ici « les N meilleures » : aucune pratique
         // écrite par l'application n'en porte (trouvaille 6 du rapport du 28 nov. 2026, sans conséquence observable).
+        // Retouches de la 1.262 (textes 3.3 et 3.8, tranchés par Cowork le 2 déc. 2026) : à deux blocs, la règle du bloc
+        // Sélection dite par sa tournure validée (`FicheDeuxBlocs.sujetDeLaRegle`, sans majuscule), au lieu des
+        // « catégories » d'avant ; « parmi » dit « la meilleure moitié », comme la fiche. Sans le module : les mots d'avant.
+        const tournure = (regle, nombre) => {
+            const F = window.FicheDeuxBlocs;
+            if (!F || typeof F.sujetDeLaRegle !== 'function') return null;
+            const t = F.sujetDeLaRegle(regle, nombre);
+            return t.charAt(0).toLowerCase() + t.slice(1);
+        };
+        const tournureSelection = (methode === 'hybride' && modele.selection) ? tournure(modele.selection.regle, n) : null;
+        const tournureParmi = methode === 'recents-meilleurs' ? tournure('recents-meilleurs', n) : null;
         const phrases = {
             meilleurs: `les ${n} meilleures productions`,
             recents: `les ${n} productions les plus récentes`,
-            'recents-meilleurs': `${n} productions, récentes parmi les meilleures`,
+            'recents-meilleurs': tournureParmi ? `${tournureParmi} des productions` : `${n} productions, récentes parmi les meilleures`,
             tous: 'toutes les productions évaluées',
-            hybride: 'les catégories de ta pratique'
+            hybride: tournureSelection
+                ? `${tournureSelection} du bloc Sélection et les productions du bloc Obligatoires`
+                : 'les catégories de ta pratique'
         };
         const base = phrases[methode] || phrases.meilleurs;
         return `La note retient ${base}${avecTerminale ? ', et la terminale' : ''}.`;

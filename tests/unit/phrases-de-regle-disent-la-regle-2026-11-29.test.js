@@ -51,9 +51,10 @@ describe('A · le profil, à deux blocs : la phrase dit la règle du bloc Sélec
         expect(lesN('recents', 1)).toBe('la plus récente');
         // Les deux phrases passent par la tournure, avec la règle que la pratique porte (ancres de source).
         expect(source).toContain('const lesN = _lesNSelonLaRegle(cats?.selection?.regle, nbSelARetenir);');
-        expect(source).toContain('`Sélection (${lesN.article} ${lesN.suite} sur ${evaluesSelection} évaluées)`');
+        // ↻ 2 déc. 2026 (retouches de la 1.262) : « sur », ou « des » sous « parmi » (`_surOuDes`, le choix de Grégoire pour le PDF).
+        expect(source).toContain('`Sélection (${lesN.article} ${lesN.suite} ${_surOuDes(cats?.selection?.regle)} ${evaluesSelection} évaluées)`');
         expect(source).toContain('const lesN = _lesNSelonLaRegle(portfolio.blocs && portfolio.blocs.selection && portfolio.blocs.selection.regle, nombreARetenir);');
-        expect(source).toContain('compte = `${lesN.article} ${lesN.suite} sur ${evaluesSelection} évaluées`');
+        expect(source).toContain('compte = `${lesN.article} ${lesN.suite} ${_surOuDes(portfolio.blocs && portfolio.blocs.selection && portfolio.blocs.selection.regle)} ${evaluesSelection} évaluées`');
     });
     it('AUCUN MOT NEUF : chaque tournure est une des six validées, sans majuscule ; une règle inconnue se dit « meilleures »', () => {
         const validees = ['La meilleure', 'Les 4 meilleures', 'La plus récente', 'Les 4 plus récentes', 'La plus récente parmi la meilleure moitié', 'Les 4 plus récentes parmi la meilleure moitié'];
