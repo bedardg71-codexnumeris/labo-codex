@@ -112,7 +112,7 @@ service EST un groupe-cours (`horaireId` possiblement `null`). Aucun magasin à 
 - Registre `js/evaluation-formules.js` (trois modèles, l. 88-150) : un quatrième, `taux_reperage`, note = pondération × (erreurs repérées ÷
   erreurs au total). Réutilise les deux saisies existantes (`erreurs`, `mots`) **si** le registre permet de renommer leurs libellés par
   modèle ; sinon, dis-le et n'ajoute rien — un libellé « nombre de mots » sous une saisie qui attend « erreurs au total » est un piège.
-  Sa grille (six critères, quatre niveaux, `docs/orthopedagogie/courriel-2026-09-11_fig2`) **n'est pas semée** : elle la crée dans
+  Sa grille (six critères, quatre niveaux) **n'est pas semée** : elle la crée dans
   Conception ; un **modèle** de bibliothèque viendra plus tard, après son mois d'usage.
 
 ---
