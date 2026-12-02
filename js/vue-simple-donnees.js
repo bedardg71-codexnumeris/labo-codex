@@ -386,16 +386,46 @@
         return _poserType(p, _typeEnPoints(p));
     }
 
-    /** « En points » ou « En niveaux » : en niveaux, le moteur par niveaux, comme avant ce lot ; en points, le type suit la règle. */
+    /**
+     * LE CHAMP de l'inscription, et lui seul : `configuration.inscription` vaut 'points', ou n'existe pas (en niveaux). Son
+     * seul écrivain, pour l'écran simple (`poserInscription`) et pour la fiche de la vue étendue (2 déc. 2026). Mute et rend
+     * la configuration.
+     */
+    function ecrireInscription(configuration, inscription) {
+        if (inscription === 'points') configuration.inscription = 'points'; else delete configuration.inscription;
+        return configuration;
+    }
+
+    /** « En points » ou « En niveaux » : en niveaux, le moteur par niveaux, comme avant ce lot ; en points, le type suit la règle.
+     *  (L'écran simple n'a pas de menu du type : il le pose ici. La fiche, qui en a un, n'écrit que le champ.) */
     function poserInscription(pratique, inscription) {
         const p = _copie(pratique);
         p.configuration.portfolio = Object.assign({ actif: true, utiliser: true }, p.configuration.portfolio || {});
-        if (inscription === 'points') {
-            p.configuration.inscription = 'points';
-            return _poserType(p, _typeEnPoints(p));
-        }
-        delete p.configuration.inscription;
-        return _poserType(p, 'standards');
+        ecrireInscription(p.configuration, inscription);
+        return _poserType(p, inscription === 'points' ? _typeEnPoints(p) : 'standards');
+    }
+
+    /**
+     * LE VERROU DE L'INSCRIPTION (29 nov. 2026) : la façon d'inscrire un résultat ne change plus dès qu'un résultat existe
+     * dans un groupe qui a cette pratique (par son groupe, sinon par son cours), avec ou sans grille. Pure : l'écran simple
+     * et la fiche de la vue étendue lisent ce seul prédicat.
+     * @param {Object} pratique @param {Array} groupes - `groupesCours` du trimestre @param {Array} evaluations
+     */
+    function estDeLaPratique(pratique, groupes) {
+        const siens = (groupes || []).filter((g) => g && pratique && g.pratiqueId === pratique.id);
+        const ids = siens.map((g) => g.id), cours = siens.map((g) => g.coursId);
+        return (e) => !!e && (e.groupeCoursId ? ids.indexOf(e.groupeCoursId) >= 0 : cours.indexOf(e.coursId) >= 0);
+    }
+
+    function aDesResultats(pratique, groupes, evaluations) {
+        return (evaluations || []).some(estDeLaPratique(pratique, groupes));
+    }
+
+    /** Une pratique cumulative qui n'inscrit pas en points : ses résultats viennent d'évaluations avec une grille ; le
+     *  tableau ne la reçoit pas (2 déc. 2026). Lue à son type rangé, comme `familleDeLaPratique`. */
+    function cumulativeSansPoints(p) {
+        const type = p ? String((p.configuration && p.configuration.type) || p.type || (p.config && p.config.type) || '') : '';
+        return /sommati/i.test(type) && !enPoints(p);
     }
 
     /** « Quel résultat compte après une reprise ? » : 'meilleur' (le meilleur des deux, au départ) ou 'reprise'. */
@@ -452,7 +482,11 @@
     /** La règle des standards, lue dans une pratique. `derniers` est l'ancien nom de `recents`. */
     function regleStd(pratique) {
         const pf = ((pratique || {}).configuration || {}).portfolio || {};
-        const methode = pf.methodeSelection === 'derniers' ? 'recents' : (pf.methodeSelection || 'meilleurs');
+        // Sans méthode écrite : « meilleurs », le défaut du calcul par sélection. Une CUMULATIVE sans méthode (mise en points
+        // dans la fiche de la vue étendue, 2 déc. 2026) compte tout : c'est ce que son calcul fait.
+        const type = String((((pratique || {}).configuration || {}).type) || (pratique || {}).type || '');
+        const defaut = /sommati/i.test(type) ? 'tous' : 'meilleurs';
+        const methode = pf.methodeSelection === 'derniers' ? 'recents' : (pf.methodeSelection || defaut);
         return { methode: REGLES_STD.indexOf(methode) >= 0 ? methode : 'autre', nombre: Number(pf.nombreARetenir) || 0 };
     }
 
@@ -922,7 +956,7 @@
         applicationVide, vueAuDemarrage,
         analyserListeCollee, refusParCause, CLES_DE_RESULTATS, PREFIXES_DU_GROUPE, elevesDuGroupe, porteursDeResultats, nomCoursParDefaut, elevesDEssai,
         trimestreDeLaDate, ficheEleve, groupeCoursLeger, productionLegere,
-        pratiqueDepuisModele, regleStd, poserRegleStd, familleDeLaPratique, enPoints, pratiqueEnPoints, poserRegleEnPoints, poserInscription, repriseCompte, poserRepriseCompte, totalDesPoints,
+        pratiqueDepuisModele, regleStd, poserRegleStd, familleDeLaPratique, enPoints, pratiqueEnPoints, poserRegleEnPoints, poserInscription, ecrireInscription, estDeLaPratique, aDesResultats, cumulativeSansPoints, repriseCompte, poserRepriseCompte, totalDesPoints,
         blocRepriseDeclaree, jetonsReglesAilleurs, poserReprise, nombreRetenuValide, pratiqueHybride, memesReglagesHybrides,
         etiquettesDepuisLignes, refusDesCibles, poidsDUneCibleNeuve, cibleSimple, ciblesNeuves, brouillonDesCibles, gestesCibles, ciblesReglees, poidsEgaux,
         brouillonDeLaPratique, gestes, refusDesNiveaux, refusDesSpecifications, niveauxRegles, echelleReglee, niveauxChanges, poserSpecifications, NOM_ECHELLE,

@@ -207,7 +207,11 @@ describe('2. les textes des dix bulles : ceux de la section D, mot pour mot', ()
         // devient « habituelle ». Une ligne, et elle doit la trouver.
         const AVANT_28 = aPlat("qu'elle soit traditionnelle ou alternative"), APRES_28 = aPlat("qu'elle soit habituelle ou alternative");
         expect(r27.lignes.filter((l) => l.includes(AVANT_28)), 'la retouche du 28 nov. trouve sa ligne dans la consigne du 18').toHaveLength(1);
-        const toutes = r27.lignes.map((l) => l.replace(AVANT_28, APRES_28));
+        // Puis la retouche du 2 déc. 2026 (retouches de la 1.262, cas 4, tranché par Cowork) : « sur 10 » retiré de la
+        // bulle 2, comme de la description du modèle. Une ligne, et elle doit la trouver.
+        const AVANT_02 = aPlat('la note retient les 7 meilleures évaluations sur 10'), APRES_02 = aPlat('la note retient les 7 meilleures évaluations');
+        expect(r27.lignes.filter((l) => l.includes(AVANT_02)), 'la retouche du 2 déc. trouve sa ligne dans la consigne du 18').toHaveLength(1);
+        const toutes = r27.lignes.map((l) => l.replace(AVANT_28, APRES_28).replace(AVANT_02, APRES_02));
         // (C2 ajoute une ligne à la bulle 6 : on redécoupe d'après ce compte.)
         let i = 0;
         bulles.forEach((b, k) => { const n = marques[k] + (k === 5 ? 1 : 0); b.lignes = toutes.slice(i, i + n); i += n; });

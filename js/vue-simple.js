@@ -196,11 +196,13 @@
         critereRetirer: 'Retirer ce critère',
         criteresAide: 'Les critères essentiels sont ceux sans lesquels une cible n’est pas acquise.',
         ciblesPoidsRegles: 'Les poids de tes cibles ont été réglés en vue étendue : ils restent tels quels.',
-        niveauxCiblesAide: 'Pour chaque cible, le niveau retenu est le meilleur que l’étudiant·e a démontré. Ces niveaux se règlent en vue étendue.',
+        // 30 nov. 2026 : la phrase « Pour chaque cible, le niveau retenu est le meilleur que l’étudiant·e a démontré. » est retirée :
+        // la règle est un réglage, que le bloc « Quels résultats comptent dans la note ? » dit (`NoteCibles.TEXTES_REGLE`).
+        niveauxCiblesAide: 'Ces niveaux se règlent en vue étendue.',
         noteCiblesTitre: 'La note',
         noteCibles: 'La moyenne des niveaux retenus de tes cibles. Tant qu’une cible n’a aucun niveau, la note attend : les cibles en attente sont nommées.',
         noteCiblesSeuil: 'Un second seuil, réglé en vue étendue, peut plafonner la note.',
-        noteCiblesFinales: 'Notes finalisées (vue étendue) : une cible sans niveau compte pour 0\u00a0%.',
+        noteCiblesFinales: 'Notes finales (vue étendue) : une cible sans niveau compte pour 0\u00a0%.',
         pratiqueModele: 'Famille',   // ↻ amendement 4 (29 nov. 2026) ; avant : « Modèle »
         // LA REPRISE, au réglage (amendement 4, textes de Grégoire). `enregistree` : PROPOSÉ par Claude Code, à relire.
         reprise: {
@@ -304,6 +306,11 @@
         // groupe a des productions (par standards : des niveaux inscrits). Le bouton qui suit reprend `groupeNouveau`.
         pratiqueFigee: 'Ce groupe a déjà des productions ou des résultats : sa pratique de notation ne change plus de famille. Pour essayer une autre famille, crée un groupe d’essai.',   // ↻ amendement 5
         pratiqueAutre: 'La pratique de ce groupe n’est ni par standards, ni par spécifications, ni par niveaux (cumulative ou hybride) : elle se règle en vue étendue.',
+        /* UNE CUMULATIVE QUI N'INSCRIT PAS EN POINTS (2 déc. 2026, cas vécu par un testeur : les deux vues se renvoyaient l'une
+           à l'autre). Textes posés par Cowork, à relire par Grégoire. Le geste n'est dit que s'il est possible (l'inscription
+           n'est pas figée) ; ses deux titres entre guillemets sont `inscription.points` et `inscription.titre`, lus ici. */
+        pratiqueSansPoints: 'Dans la pratique de ce groupe, les résultats viennent d’évaluations avec une grille : elle se suit en vue étendue.',
+        pratiqueSansPointsGeste: (enPoints, titre) => `Pour inscrire tes résultats ici, ouvre sa fiche en vue étendue et choisis « ${enPoints} » sous « ${titre} ».`,
         pratiqueSuite: 'Ouvrir le tableau',
         pratiqueEchec: 'La pratique n’a pas pu être enregistrée.',
         reglePartagee: (n) => `Ce réglage vaut pour les ${n} groupes qui ont cette pratique.`,
@@ -1123,7 +1130,7 @@
         // Une pratique en points où tout compte suit le moteur cumulatif : sa règle se dit avec ses mots.
         const T = window.TableauNotation;
         const phrase = !T ? '' : (pratique.type === 'sommative' ? T.MOTS.reglePoints : T.phraseRegleStd(pratique.configuration, false));
-        const autre = D().regleStd(pratique).methode === 'autre' ? `<p class="vs-note">${esc(MOTS.regleAutre)}</p>` : '';
+        const autre = _nonReglableHTML(pratique, 'regle');
         const groupe = _groupeActif();
         const colonnes = groupe ? _productionsDuCours(groupe.coursId).filter((x) => x.type !== 'portfolio' && x.type !== 'terminale') : [];
         return `<p class="vs-valeur">${esc(phrase + (groupe ? _combienComptent(groupe, colonnes) : ''))}</p>${autre}`;
@@ -1164,11 +1171,7 @@
     /* ---------- l'inscription des résultats : en points, ou en niveaux (lot « points », 29 nov. 2026) ---------- */
 
     /** Les résultats (copies) des groupes qui ont cette pratique : par leur groupe, sinon par leur cours. */
-    function _estDeLaPratique(pratique) {
-        const groupes = _groupes().filter((g) => g.pratiqueId === pratique.id);
-        const ids = groupes.map((g) => g.id), cours = groupes.map((g) => g.coursId);
-        return (e) => !!e && (e.groupeCoursId ? ids.indexOf(e.groupeCoursId) >= 0 : cours.indexOf(e.coursId) >= 0);
-    }
+    function _estDeLaPratique(pratique) { return D().estDeLaPratique(pratique, _groupes()); }
 
     function _aDesResultats(pratique) {
         return (db.getSync(cle('evaluationsSauvegardees'), []) || []).some(_estDeLaPratique(pratique));
@@ -1442,7 +1445,7 @@
             <p class="vs-gestes"><button type="button" class="btn btn-neutre" data-action="VueSimple.cibleGeste" data-param="ajouter">${esc(MOTS.cibleAjouter)}</button></p>`;
     }
 
-    /** La note : comment elle se fait ; le second seuil et « Notes finalisées » réglés en vue étendue, s'ils le sont. */
+    /** La note : comment elle se fait ; le second seuil et « Notes finales » réglés en vue étendue, s'ils le sont. */
     function _noteCiblesHTML(pratique) {
         const c = pratique.configuration || {};
         const seuil = (c.doubleSeuil && c.doubleSeuil.actif === true) ? `<p class="vs-note">${esc(MOTS.noteCiblesSeuil)}</p>` : '';
@@ -1451,10 +1454,28 @@
             <p class="vs-valeur">${esc(MOTS.noteCibles)}</p>${seuil}${finales}</div>`;
     }
 
+    /* ---------- la règle du niveau retenu (30 nov. 2026) : « Quels résultats comptent dans la note ? » ---------- */
+
+    /** La règle lue : la réponse choisie et sa description (mots de `NoteCibles.TEXTES_REGLE`, acceptés le 30 nov.). */
+    function _retenuLuHTML(pratique) {
+        const NC = window.NoteCibles;
+        const c = NC.TEXTES_REGLE.choix[NC.lireRegleRetenu(pratique.configuration)];
+        return `<p class="vs-valeur">${esc(c.libelle)}</p><p class="vs-note">${esc(c.description)}</p>`;
+    }
+
+    function _retenuReglageHTML() {
+        const NC = window.NoteCibles;
+        const T = NC.TEXTES_REGLE;
+        const choix = [NC.REGLES_RETENU.MEILLEUR, NC.REGLES_RETENU.RECENT].map((v) => `<label class="vs-choix"><input type="radio" name="vs-niveau-retenu" value="${esc(v)}"${_brouillon.niveauRetenu === v ? ' checked' : ''}> ${esc(T.choix[v].libelle)}</label>
+            <p class="vs-note vs-sous-choix">${esc(T.choix[v].description)}</p>`).join('');
+        return `<fieldset class="vs-regle"><legend class="u-lecteur-ecran">${esc(T.question)}</legend>${choix}</fieldset>`;
+    }
+
     function _blocsCibHTML(pratique) {
         const echelle = _echelleDeLaPratique(pratique);
         return _blocHTML('cibles', MOTS.ciblesTitre, _ciblesLuesHTML(pratique), _ciblesReglageHTML, _reglable(pratique, 'cibles'))
             + _blocHTML('niveaux', MOTS.niveauxTitre, _niveauxLusHTML(echelle) + `<p class="vs-note">${esc(MOTS.niveauxCiblesAide)}</p>`, () => '', false)
+            + (window.NoteCibles ? _blocHTML('retenu', window.NoteCibles.TEXTES_REGLE.question, _retenuLuHTML(pratique), _retenuReglageHTML, _reglable(pratique, 'retenu')) : '')
             + _noteCiblesHTML(pratique);
     }
 
@@ -1466,20 +1487,39 @@
         if (!groupe) { _ecrire(hote, tete + (_groupes().length ? '' : _sansClasseHTML())); return; }
         const famille = _famille(groupe);
         if (famille === null) { _ecrire(hote, _sansPratiqueHTML(retourHTML)); return; }
-        if (famille === 'autre') { _ecrire(hote, `${tete}<p class="vs-etat">${esc(MOTS.pratiqueAutre)}</p>`); return; }
+        if (famille === 'autre') { _ecrire(hote, `${tete}<p class="vs-etat">${esc(_motPratiqueAutre(groupe))}</p>`); return; }
         _ecrire(hote, tete + _pratiqueChoisieHTML(groupe, famille, retourHTML));
+    }
+
+    /** Ce que l'écran dit d'une pratique qui ne se suit pas ici. Une cumulative qui n'inscrit pas en points (et qui a une
+     *  fiche) : la condition, et le geste pour en sortir tant que l'inscription n'est pas figée. Toute autre : le texte d'avant. */
+    function _motPratiqueAutre(groupe) {
+        const pratique = _pratiqueDuGroupe(groupe);
+        if (!pratique || !D().cumulativeSansPoints(pratique)) return MOTS.pratiqueAutre;
+        const I = MOTS.inscription;
+        return MOTS.pratiqueSansPoints + (_aDesResultats(pratique) ? '' : ' ' + MOTS.pratiqueSansPointsGeste(I.points, I.titre));
+    }
+
+    /** La règle se règle ICI quand ce réglage écrit ce que le calcul lit. Deux blocs (`categories.actif`) : le calcul lit la
+     *  règle du bloc Sélection (`categories.selection.regle`), pas celle du portfolio que ce réglage écrirait (mesure du
+     *  1er déc. 2026, § 3 I) ; elle se change alors dans la fiche. */
+    function _regleReglable(pratique) {
+        const categories = pratique.configuration.categories;
+        return D().regleStd(pratique).methode !== 'autre' && !(categories && categories.actif);
     }
 
     /** Ce qui se règle ICI : faux quand le réglage écrirait à côté de ce que le calcul lit (formes de la vue étendue). */
     function _reglable(pratique, quoi) {
         if (!pratique || !pratique.configuration) return false;
-        if (quoi === 'regle') return D().regleStd(pratique).methode !== 'autre';
+        if (quoi === 'regle') return _regleReglable(pratique);
         // La reprise s'écrit dans le bloc plat que la fiche de la vue étendue lit ; des jetons réglés ailleurs passent avant lui.
         if (quoi === 'reprise') return D().familleDeLaPratique(pratique) === D().FAMILLES.STD && !D().jetonsReglesAilleurs(pratique);
         // La façon d'inscrire un résultat ne change plus dès qu'un résultat est inscrit dans un groupe qui a cette pratique.
         if (quoi === 'inscription') return D().familleDeLaPratique(pratique) === D().FAMILLES.STD && !_aDesResultats(pratique);
         if (quoi === 'niveaux') return _echelleLue(pratique).reglable;
         if (quoi === 'cibles') return D().familleDeLaPratique(pratique) === D().FAMILLES.CIBLES && !!_ensembleDeLaPratique(pratique);
+        // La règle du niveau retenu (30 nov. 2026) : un réglage de la configuration, que le calcul lit (`NoteCibles`).
+        if (quoi === 'retenu') return D().familleDeLaPratique(pratique) === D().FAMILLES.CIBLES && !!window.NoteCibles;
         // Types et paliers : le calcul lit `tableBundles` avant `forfaits` ; une pratique sous cette forme se règle en vue étendue.
         return Array.isArray(pratique.configuration.forfaits) && !Array.isArray(pratique.configuration.tableBundles);
     }
@@ -1571,10 +1611,11 @@
     function regler(quoi) {
         const groupe = _groupeActif();
         const pratique = _pratiqueDuGroupe(groupe);
-        if (['regle', 'reprise', 'inscription', 'niveaux', 'types', 'paliers', 'cibles'].indexOf(quoi) < 0 || !_reglable(pratique, quoi)) { aller('pratique'); return; }
+        if (['regle', 'reprise', 'inscription', 'niveaux', 'types', 'paliers', 'cibles', 'retenu'].indexOf(quoi) < 0 || !_reglable(pratique, quoi)) { aller('pratique'); return; }
         if (_ecran !== 'pratique') aller('pratique');
         _reglage = quoi;
-        _brouillon = quoi === 'cibles'
+        _brouillon = quoi === 'retenu' ? { pratiqueId: pratique.id, niveauRetenu: window.NoteCibles.lireRegleRetenu(pratique.configuration) }
+            : quoi === 'cibles'
             ? Object.assign(D().brouillonDesCibles(window.EnsemblesCibles.normaliserCibles(_ensembleDeLaPratique(pratique).cibles)), { pratiqueId: pratique.id })
             : Object.assign(D().brouillonDeLaPratique(pratique, _echelleDeLaPratique(pratique) || _echelleDeDepart()), { reprise: _repriseOfferte(pratique), repriseCompte: D().repriseCompte(pratique), inscription: D().enPoints(pratique) ? 'points' : 'niveaux' });
         _rendrePratique();
@@ -1597,6 +1638,10 @@
         if (_reglage === 'reprise') {
             const compte = document.querySelector('input[name="vs-reprise-compte"]:checked');
             return Object.assign({}, b, { reprise: !!(document.getElementById('vs-reprise-offerte') || {}).checked, repriseCompte: compte ? compte.value : b.repriseCompte });
+        }
+        if (_reglage === 'retenu') {
+            const coche = document.querySelector('input[name="vs-niveau-retenu"]:checked');
+            return Object.assign({}, b, { niveauRetenu: coche ? coche.value : b.niveauRetenu });
         }
         if (_reglage === 'inscription') {
             const coche = document.querySelector('input[name="vs-inscription"]:checked');
@@ -1818,6 +1863,8 @@
 
     /** Le réglage « Quel résultat compte après une reprise ? » a changé : les cases à deux résultats des groupes qui ont
      *  cette pratique sont marquées de nouveau. Aucune copie n'est créée ni retirée. */
+    function remarquerLesReprises(pratique, compte) { _remarquerLesReprises(pratique, compte); _apresEcriturePratique(); _oublierLeGesteDuTableau(); }
+
     function _remarquerLesReprises(pratique, compte) {
         const stock = db.getSync(cle('evaluationsSauvegardees'), []) || [];
         const r = window.TableauNotationDonnees.remarquerLesPaires(stock, _estDeLaPratique(pratique), compte);
@@ -1827,7 +1874,23 @@
         window._moyennesToutes = null;
     }
 
+    /**
+     * La règle du niveau retenu (30 nov. 2026). Inchangée : rien n'est écrit (une pratique qui ne porte pas le réglage reste
+     * sans lui). Changée : la question de la fiche (`confirmerChangementRegleRetenu`, le compte par le calcul) ; « Garder la
+     * règle actuelle » n'écrit rien et laisse le réglage ouvert.
+     */
+    async function _enregistrerRegleRetenu(pratique, b) {
+        const NC = window.NoteCibles;
+        if (b.niveauRetenu === NC.lireRegleRetenu(pratique.configuration)) return { inchange: true };
+        const ok = typeof window.confirmerChangementRegleRetenu === 'function'
+            ? await window.confirmerChangementRegleRetenu(pratique.configuration, b.niveauRetenu, { classe: 'ui-dialogue--tactile' }) : true;
+        if (!ok) return { renonce: true };
+        const reglee = Object.assign({}, pratique, { configuration: Object.assign({}, pratique.configuration, { niveauRetenu: b.niveauRetenu }) });
+        return { mot: MOTS.regleEnregistree, ecrit: !!(await _ecrirePratique(reglee, MOTS.regleEnregistree)) };
+    }
+
     async function _enregistrerLeReglage(pratique, b) {
+        if (_reglage === 'retenu') return _enregistrerRegleRetenu(pratique, b);
         if (_reglage === 'cibles') return _enregistrerCibles(pratique, b);
         if (_reglage === 'niveaux') return Object.assign({ mot: MOTS.niveauxEnregistres }, await _enregistrerNiveaux(pratique, b));
         if (_reglage === 'reprise') {
@@ -1867,6 +1930,7 @@
         const r = await _enregistrerLeReglage(pratique, _brouillon);
         if (r.refus) { _direRefus(r.refus); return; }
         if (r.renonce) { _rendrePratique(); return; }   // « Par standards » : la question du retrait, refusée — rien n'est écrit, le réglage reste ouvert
+        if (r.inchange) { _fermerReglage(); _rendrePratique(); return; }   // la règle du niveau retenu, inchangée : rien n'est écrit
         if (r.ecrit) { _apresEcriturePratique(); _fermerReglage(); _oublierLeGesteDuTableau(); }   // un réglage des niveaux n'écrit pas toujours la pratique
         const groupesDeLaPratique = _groupes().filter((g) => g.pratiqueId === pratique.id).map((g) => g.id);
         _miseAJour = (r.ecrit && r.lot && r.lot.length) ? { lot: r.lot, groupes: groupesDeLaPratique.length, idsGroupes: groupesDeLaPratique } : null;
@@ -1919,7 +1983,7 @@
      * « Créer ma pratique » : les chemins de l'assistant, dans son ordre — l'échelle de départ (cinq niveaux, celle de
      * l'assistant), l'ensemble de cibles (`EnsemblesCibles.enregistrer`, son seul écrivain), puis la pratique, de la forme que
      * l'assistant écrit (famille `cibles`, méthode `niveaux_par_cible`, le niveau « sans donnée » de l'échelle de départ ; ni
-     * double seuil, ni « Notes finalisées »), assignée au groupe actif. Chaque ligne devient une cible : poids égaux, aucun
+     * double seuil, ni « Notes finales »), assignée au groupe actif. Chaque ligne devient une cible : poids égaux, aucun
      * critère, aucune cible terminale, énoncé vide.
      */
     async function creerParStandards() {
@@ -2168,7 +2232,8 @@
         }
         return {
             hote,
-            mots: MOTS.tableau,
+            // Une cumulative sans points : le tableau dit la même phrase que l'écran Pratique, par ces deux mots.
+            mots: Object.assign({}, MOTS.tableau, { cumulativeSansPoints: MOTS.pratiqueSansPoints, cumulativeSansPointsGeste: MOTS.pratiqueSansPointsGeste }),
             aUneGrille: _aUneGrille,
             // Chaque valeur du tableau qui entre dans la note est à un geste de son réglage : la phrase de la règle, les niveaux
             // (standards), les types et les paliers (spécifications).
@@ -2440,7 +2505,10 @@
     function _noteSansTableauHTML(r, T) {
         if (r.etat === 'ok' || r.etat === 'aucune-production') return null;
         const cleMot = { 'aucune-pratique': 'aucunePratique', 'autre-famille': 'autreFamille', 'aucun-eleve': 'aucunEleve', 'sans-echelle': 'sansEchelle' }[r.etat];
-        const mot = cleMot === 'aucunEleve' ? MOTS.noteSansEleve : (MOTS.tableau[cleMot] || T[cleMot] || '');
+        const sansPoints = r.etat === 'autre-famille' && r.cumulativeSansPoints;
+        const gesteEnPoints = sansPoints ? window.TableauNotation.phraseDuGesteEnPoints(r.cumulativeSansPoints, MOTS.pratiqueSansPointsGeste) : '';
+        const mot = sansPoints ? MOTS.pratiqueSansPoints + (gesteEnPoints ? ' ' + gesteEnPoints : '')
+            : (cleMot === 'aucunEleve' ? MOTS.noteSansEleve : (MOTS.tableau[cleMot] || T[cleMot] || ''));
         const geste = r.etat === 'aucune-pratique' ? `<p><button type="button" class="btn btn-principal" data-action="VueSimple.aller" data-param="pratique">${esc(MOTS.cartes[1].lien)}</button></p>`
             : (r.etat === 'aucun-eleve' ? `<p><button type="button" class="btn btn-principal" data-action="VueSimple.aller" data-param="classe">${esc(MOTS.cartes[0].lien)}</button></p>` : '');
         return `<p class="vs-etat">${esc(mot)}</p>${geste}`;
@@ -2506,6 +2574,9 @@
         ouvrirProduction, fermerProduction, ajouterProduction: _unALaFois(ajouterProduction),
         ouvrirColonne, enregistrerColonne: _unALaFois(enregistrerColonne), retirerColonne: _unALaFois(retirerColonne), colonneNeComptePas: _unALaFois(colonneNeComptePas),
         mettreAJour: _unALaFois(mettreAJour), garderValeurs,
+        // La fiche de la vue étendue règle aussi « Quel résultat compte après une reprise ? » (2 déc. 2026) : la suite de ce
+        // réglage (les cases à deux résultats marquées de nouveau) reste ici, une seule fois.
+        remarquerLesReprises,
         enteteDuMenuSauvegarder
     };
 

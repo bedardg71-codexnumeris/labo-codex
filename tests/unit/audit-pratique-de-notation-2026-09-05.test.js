@@ -547,7 +547,7 @@ describe('N1a · la pratique active se trouve d\'une seule façon', () => {
         expect(m.etat).toBe('ok');
         expect(m.profil).toBe(79.45);
         expect(m.indice).toEqual({ P: 79, noteConstructible: true, pratique: 'standards' });
-        expect(m.export).toEqual({ id: 'standards', note: 79, statut: 'provisoire' });   // même statut que B2 (pratique assignée par son id) ; E7 (28 oct. 2026) : « provisoire » sans « Notes finalisées » (avant : « final »)
+        expect(m.export).toEqual({ id: 'standards', note: 79, statut: 'provisoire' });   // même statut que B2 (pratique assignée par son id) ; E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
         expect(b.store.test_groupesCours[0].pratiqueId).toBe('pan-standards');          // lecture tolérante : le pointeur n'est PAS réécrit
     });
 
@@ -578,7 +578,7 @@ describe('N1a · la pratique active se trouve d\'une seule façon', () => {
         const m = noter('N6', quatreSurfaces(b, DA.DEN));
         expect(m.indice).toEqual({ P: 78, noteConstructible: true, pratique: 'den-banc' });
         expect(m.profil).toBeNull();                       // pas de note « portfolio » pour une dénotation : le profil rend sa carte de jugement
-        expect(m.export).toEqual({ id: 'den-banc', note: 78, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finalisées » (avant : « final »)
+        expect(m.export).toEqual({ id: 'den-banc', note: 78, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
         expect(m.raisonNiveau).toBe('note-chiffree');     // la pratique ASSIGNÉE répond (la configurable de dénotation)
         const lettre = b.win.lireNiveauNoteGlobale(DA.DEN, 78);
         expect(lettre.niveau).toBeNull();
@@ -686,7 +686,7 @@ describe('B · les deux systèmes, la simulation, l\'indice stocké, l\'export, 
         expect(m.simule).toEqual({ P: 88, noteFinale: null, noteConstructible: true });
         expect(m.indicesPasse1).toEqual({ P: 88, noteConstructible: true });  // ↻ #709 : juste dès la 1re passe (avant : { P: 0, noteConstructible: true }, voir F1)
         expect(m.indicesPasse2).toEqual({ P: 88, noteConstructible: true });
-        expect(m.export).toEqual({ note: 88, statut: 'provisoire' });   // E1 (avant 87) ; E7 (28 oct. 2026) : « provisoire » sans « Notes finalisées » (avant : « final »)
+        expect(m.export).toEqual({ note: 88, statut: 'provisoire' });   // E1 (avant 87) ; E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
         expect(m.profilNiveau).toBeNull(); expect(m.profilRaison).toBe('note-chiffree');
     });
 
@@ -699,7 +699,7 @@ describe('B · les deux systèmes, la simulation, l\'indice stocké, l\'export, 
         expect(m.configurableP).toBe(0.79);               // lu dans indicesCP (après deux passes) — un cache
         expect(m.simule).toEqual({ P: 79, noteFinale: 79.45, noteConstructible: true });
         expect(m.indicesPasse2).toEqual({ P: 79, noteConstructible: true });
-        expect(m.export).toEqual({ note: 79, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finalisées » (avant : « final »)
+        expect(m.export).toEqual({ note: 79, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
         expect(m.profilNiveau).toBe('M');
     });
 
@@ -758,7 +758,7 @@ describe('B · les deux systèmes, la simulation, l\'indice stocké, l\'export, 
         expect(m.configurableP).toBe(0.7);
         expect(m.simule).toEqual({ P: 70, noteFinale: null, noteConstructible: true });
         expect(m.indicesPasse2).toEqual({ P: 70, noteConstructible: true });
-        expect(m.export).toEqual({ note: 70, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finalisées » (avant : « final »)
+        expect(m.export).toEqual({ note: 70, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
         expect(m.profilNiveau).toBeNull(); expect(m.profilRaison).toBe('pratique-sans-methode');
     });
 
@@ -770,7 +770,7 @@ describe('B · les deux systèmes, la simulation, l\'indice stocké, l\'export, 
         expect(m.configurableP).toBe(0.78);
         expect(m.simule).toEqual({ P: 78, noteFinale: null, noteConstructible: true });
         expect(m.indicesPasse1).toEqual({ P: 78, noteConstructible: true });   // DEN court-circuite le cache : juste dès la 1re passe
-        expect(m.export).toEqual({ note: 78, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finalisées » (avant : « final »)
+        expect(m.export).toEqual({ note: 78, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
         // ↻ Lot N1a (21 sept. 2026, #719) : plus de lettre « M » qu'aucune règle de la dénotation ne donne — voir E5.
         expect(m.profilNiveau).toBeNull();
         expect(m.profilRaison).toBe('note-chiffree');
@@ -961,7 +961,7 @@ describe('D · SPE', () => {
         const l = b.win._exportResultats.construireLignesSynthese([ETUDIANTS[2]], { pratiqueId: 'spe-gabarit' }, b.win.simulerIndices)[0];
         noter('D9', { configurableP: b.win.obtenirPratiqueParId('spe-gabarit').calculerPerformance(DA.SPE), indicesP: p.P, noteConstructible: p.noteConstructible, simule: { P: s.P, noteConstructible: s.noteConstructible }, export: [l[8], l[9]], recit: b.win.obtenirPratiqueParId('spe-gabarit').decrireCalcul(DA.SPE) });
         expect(p.P).toBe(60); expect(p.noteConstructible).toBe(true);   // avant #708 : P 0
-        expect(l[8]).toBe(60); expect(l[9]).toBe('provisoire');          // avant #708 : [0, 'final'] ; E7 (28 oct. 2026) : « provisoire » sans « Notes finalisées » (avant : « final »)
+        expect(l[8]).toBe(60); expect(l[9]).toBe('provisoire');          // avant #708 : [0, 'final'] ; E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
     });
 });
 
@@ -1070,7 +1070,7 @@ describe('F · le zéro qui a l\'air d\'un résultat', () => {
         b.win.calculerEtStockerIndicesCP();
         const apres = b.win._exportResultats.construireLignesSynthese([ETUDIANTS[0]], { pratiqueId: 'som-banc' }, b.win.simulerIndices)[0];
         noter('F2', { avant: [avant[8], avant[9]], apres: [apres[8], apres[9]] });
-        expect([avant[8], avant[9]]).toEqual([88, 'provisoire']);   // avant #709 : [0, 'final'] ; E1 (avant 87) ; E7 (28 oct. 2026) : « provisoire » sans « Notes finalisées » (avant : « final »)
+        expect([avant[8], avant[9]]).toEqual([88, 'provisoire']);   // avant #709 : [0, 'final'] ; E1 (avant 87) ; E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
         expect([apres[8], apres[9]]).toEqual([88, 'provisoire']);   // E1 et E7 (28 oct. 2026) : avant [87, 'final']
     });
     it('F3 · l\'export arrondit à l\'ENTIER (P) : 86,57 → 87 ; 79,45 → 79, alors que la section « Note finale de session » du profil affiche « 79.4 » (79,45 flottant → toFixed(1))', () => {

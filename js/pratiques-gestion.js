@@ -137,7 +137,7 @@ const FAMILLES_TAXONOMIQUES = {
     'specifications': { nom: 'PAN-Spécifications', anglais: 'Specifications Grading', resume: 'Évaluation dichotomique par forfaits' },
     'denotation': { nom: 'PAN-Dénotation', resume: 'Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage' },
     // Lot 1 de la pratique « Par standards » (21 nov. 2026). Mots PROPOSÉS.
-    'cibles': { nom: 'Par standards', resume: 'Un niveau par cible d\'apprentissage ; la note vient du meilleur niveau démontré pour chaque cible' }
+    'cibles': { nom: 'Par standards', resume: 'Un niveau par cible d\'apprentissage. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible' }
 };
 
 /**
@@ -182,7 +182,7 @@ function genererBadgeTypePratique(pratique) {
     const TOOLTIPS_PAN = {
         SPE: 'PAN – Spécifications — travaux acceptables ou non ; note selon les forfaits réussis.',
         DEN: 'PAN – Dénotation — note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage explicites ; abandonne la fonction de tri.',
-        CIB: 'Par standards : un niveau par cible d\'apprentissage du cours ; la note vient du meilleur niveau démontré pour chaque cible.'
+        CIB: 'Par standards : un niveau par cible d\'apprentissage du cours. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible.'
     };
     return genererBadgeFamilleDeduiteHTML(famille, TOOLTIPS_PAN[famille.code] || '');
 }
@@ -1340,6 +1340,7 @@ async function chargerPratiquePourModif(pratiqueId) {
     if (!(typeof BibliothequeUI !== 'undefined' && BibliothequeUI.estPratiqueDeDemo && BibliothequeUI.estPratiqueDeDemo(pratique))) {
         afficherConstructionNoteMat();
     }
+    composerInscriptionMat();   // 2 déc. 2026 : la lecture seule vient de rendre ou de retirer tous les champs ; ses verrous se reposent
     pratiqueOuverte = pratique;
     rendreChainePratique();   // #1149, lot 3b
 }
@@ -1459,12 +1460,27 @@ async function dupliquerEtEditerPratique(id) {
                 ? await obtenirConfigurationPratiqueParId(idSource)
                 : null
         ),
-        rafraichirListe: async () => {
-            if (typeof afficherListePratiquesSidebar === 'function') await afficherListePratiquesSidebar();
-        },
+        // Retouches de la 1.262 (1er déc. 2026) : le menu « Pratique ouverte » (#1147), pas l'ancienne barre latérale
+        // (`afficherListePratiquesSidebar`, dont le conteneur n'est plus dans la page). Sans la copie parmi ses options,
+        // le menu restait sur « Aucune pratique ouverte » jusqu'au rechargement.
+        rafraichirListe: async () => { await afficherListePratiquesMateriel(); },
         chargerPourModif: async (idCopie) => { await chargerPratiquePourModif(idCopie); },
         champFocus: 'mat-pratique-nom'
     });
+}
+
+/**
+ * Retouches de la 1.262 (1er déc. 2026) — LE TYPE QU'UNE PRATIQUE ENREGISTRÉE PORTE, lu dans l'ordre du moteur
+ * (`PratiqueConfigurable._typeFamille` : `type`, puis `configuration.type`). Les deux pratiques de départ de la démo
+ * (`js/pack-demo-10.js`) ne le rangent que sous `configuration.type`, et cette forme vit chez les gens : une démo déjà
+ * entrée n'est jamais réécrite, et ses copies la gardent. La fiche ne lisait que `type` : « Hybride (démo) » s'ouvrait
+ * sans son type (menu « — Choisir un type — », blocs vides). Lecture seule.
+ * @param {?Object} pratique
+ * @returns {string} le type tel qu'écrit (legacy compris), ou ''
+ */
+function typeEnregistreDeLaPratique(pratique) {
+    if (!pratique) return '';
+    return pratique.type || (pratique.configuration && pratique.configuration.type) || '';
 }
 
 /**
@@ -1476,7 +1492,9 @@ function remplirFormulairePratique(pratique) {
 
     // Normalisation à la lecture (A-2 4c) : type canonique pour les branches de
     // configuration, tout en restant tolérant aux données legacy non migrées.
-    const typeCanon = (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(pratique.type) : pratique.type);
+    // 1er déc. 2026 : le type se lit là où le moteur le lit (`typeEnregistreDeLaPratique`).
+    const typeLu = typeEnregistreDeLaPratique(pratique);
+    const typeCanon = (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(typeLu) : typeLu);
 
     // En-tête
     const titrePratique = document.getElementById('mat-titre-pratique');
@@ -1495,7 +1513,7 @@ function remplirFormulairePratique(pratique) {
     // Volet B étape 2 : le <select> mat-pratique-type est désormais en valeurs canoniques.
     // On normalise pratique.type à la lecture pour qu'une pratique stockée en legacy
     // (pan-standards…) retrouve son option (standards…) sans rester non sélectionnée.
-    setValeurChamp('mat-pratique-type', (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(pratique.type) : pratique.type) || '');
+    setValeurChamp('mat-pratique-type', typeCanon || '');
     setValeurChamp('mat-pratique-description', pratique.description || '');
     setValeurChamp('mat-pratique-discipline', pratique.discipline || '');
 
@@ -1510,10 +1528,10 @@ function remplirFormulairePratique(pratique) {
     setCheckbox('mat-notes-finales', pratique.configuration?.notesFinales === true);
 
     // Afficher la description taxonomique selon le type
-    afficherDescriptionTaxonomiqueMat(pratique.type);
+    afficherDescriptionTaxonomiqueMat(typeLu);
 
     // Afficher les sections de configuration selon le type
-    afficherConfigurationTypeMat(pratique.type);
+    afficherConfigurationTypeMat(typeLu);
 
     // Remplir les champs selon le type (comparaisons sur la forme canonique)
     if (typeCanon === 'standards') {
@@ -1617,6 +1635,7 @@ function remplirFormulairePratique(pratique) {
     // Ce que la fiche montre des jetons à l'ouverture : le témoin de « l'enseignant·e n'y a pas touché » (28 nov. 2026).
     instantaneJetonsMat = JSON.stringify(lireBlocJetonsMat());
     rafraichirPhraseJetonsHybrideMat();   // 28 nov. 2026, 10 h 10 : la phrase suit les champs dès l'ouverture
+    poserInscriptionMat(pratique);   // 2 déc. 2026 : l'inscription des résultats, et le résultat qui compte après une reprise
 
     // 🆕 Beta 95.4 : Afficher le panneau métadonnées CC
     const panneauMeta = document.getElementById('panneauMetadonneesPratique');
@@ -1774,7 +1793,95 @@ function afficherFicheParStandardsMat(pratique) {
     if (!hote) return;
     // security-ok: rendreFiche échappe tout texte de l'enseignant·e (étiquettes, énoncés, critères, noms)
     hote.innerHTML = (estParStandards && window.EnsemblesCibles) ? window.EnsemblesCibles.rendreFiche(pratique.configuration) : '';
+    poserRegleRetenuParStandardsMat(estParStandards ? pratique : null);
     if (estParStandards) poserDoubleSeuilParStandardsMat(pratique);
+}
+
+/**
+ * 30 nov. 2026 — LA RÈGLE DU NIVEAU RETENU, réglage de la pratique (« Quels résultats comptent dans la note ? »). Deux
+ * réponses, mots de `NoteCibles.TEXTES_REGLE` (acceptés par Grégoire, 30 nov., 15 h 34). Le bouton coché est la règle
+ * que lit le calcul (`NoteCibles.lireRegleRetenu` : sans réglage, « meilleur »). Dessiné ici, AVANT le mode lecture seule
+ * de la démo, qui le referme comme les autres champs. Hors « Par standards » : vide.
+ * @param {?Object} pratique - une pratique par standards, ou null
+ */
+function poserRegleRetenuParStandardsMat(pratique) {
+    const hote = document.getElementById('mat-cibles-regle-retenu');
+    if (!hote) return;
+    const NC = window.NoteCibles;
+    if (!pratique || !NC) { hote.innerHTML = ''; return; }
+    const T = NC.TEXTES_REGLE;
+    const esc = (t) => echapperHtml(String(t));
+    const choix = [NC.REGLES_RETENU.MEILLEUR, NC.REGLES_RETENU.RECENT].map(v => `
+        <label class="cibles-reglages-choix" for="mat-cibles-niveau-retenu-${esc(v)}">
+            <input type="radio" name="mat-cibles-niveau-retenu" id="mat-cibles-niveau-retenu-${esc(v)}" value="${esc(v)}" data-on-change="sauvegarderConfigPratiqueMat">
+            <span><span class="u-texte-gras">${esc(T.choix[v].libelle)}</span>
+                <span class="text-muted u-texte-petit cibles-reglages-choix-texte">${esc(T.choix[v].description)}</span></span>
+        </label>`).join('');
+    // security-ok : textes fixes du moteur, échappés ; aucune donnée de l'enseignant·e.
+    hote.innerHTML = `<fieldset class="cibles-reglages-regle"><legend class="cibles-reglages-question">${esc(T.question)}</legend>${choix}</fieldset>`;
+    cocherRegleRetenuMat(pratique);
+}
+
+/** Coche la règle que porte la pratique (sans réglage : « meilleur »). Ne dessine rien. */
+function cocherRegleRetenuMat(pratique) {
+    const NC = window.NoteCibles;
+    if (!NC || !pratique) return;
+    const regle = NC.lireRegleRetenu(pratique.configuration);
+    document.querySelectorAll('input[name="mat-cibles-niveau-retenu"]').forEach(r => { r.checked = (r.value === regle); });
+}
+
+/** La règle cochée dans la fiche, ou null (aucun bouton : la fiche n'est pas celle d'une pratique par standards). */
+function lireRegleRetenuDuFormulaireMat() {
+    const coche = document.querySelector('input[name="mat-cibles-niveau-retenu"]:checked');
+    return coche ? coche.value : null;
+}
+
+/**
+ * Règle 0 : la règle n'est ÉCRITE que si l'enseignant·e l'a changée. Enregistrer un champ voisin (le double seuil,
+ * « Notes finales ») n'écrit rien dans une pratique qui ne porte pas le réglage. Mute `pratique.configuration`.
+ */
+function ecrireRegleRetenuParStandardsMat(pratique, typeCanon) {
+    const NC = window.NoteCibles;
+    if (typeCanon !== 'cibles' || !NC) return;
+    const choix = lireRegleRetenuDuFormulaireMat();
+    if (!choix || choix === NC.lireRegleRetenu(pratique.configuration)) return;
+    pratique.configuration.niveauRetenu = choix;
+}
+
+/**
+ * Changer la règle quand des niveaux sont déjà inscrits peut changer des notes : avant d'écrire, l'écran le dit et demande
+ * une confirmation. Le compte vient du calcul lui-même (`NoteCibles.notesQuiChangent`). Aucune note ne change : pas de
+ * question. Partagée par la fiche et par la vue simple. Rend true pour écrire, false pour garder la règle actuelle.
+ * Texte de la fenêtre : PROPOSÉ par Cowork, à relire.
+ * @param {Object} configuration - la configuration ENREGISTRÉE
+ * @param {string} regle - la règle choisie
+ * @param {{classe?:string}} [options] - une classe de plus sur le fond (la vue simple : `ui-dialogue--tactile`)
+ * @returns {Promise<boolean>}
+ */
+async function confirmerChangementRegleRetenu(configuration, regle, options) {
+    const NC = window.NoteCibles;
+    if (!NC) return true;
+    const n = NC.notesQuiChangent(configuration, regle).nombre;
+    if (n === 0) return true;
+    const T = NC.TEXTES_REGLE;
+    const message = T.confirmation.texte(T.choix[regle].libelle, n);
+    if (window.uiDialogues && typeof window.uiDialogues.confirmerAction === 'function') {
+        return !!(await window.uiDialogues.confirmerAction({ titre: T.confirmation.titre, message,
+            texteConfirmer: T.confirmation.changer, texteAnnuler: T.confirmation.garder, classe: options && options.classe }));
+    }
+    return confirm(T.confirmation.titre + '\n\n' + message);
+}
+window.confirmerChangementRegleRetenu = confirmerChangementRegleRetenu;
+
+/** Dans la fiche : la règle cochée diffère-t-elle de l'enregistrée ? Alors la question ; « Garder » recoche l'enregistrée. */
+async function confirmerRegleRetenuMat() {
+    const NC = window.NoteCibles;
+    const enregistree = _pratiqueEnregistreeMat();
+    const choix = lireRegleRetenuDuFormulaireMat();
+    if (!NC || !enregistree || !choix || choix === NC.lireRegleRetenu(enregistree.configuration)) return true;
+    if (await confirmerChangementRegleRetenu(enregistree.configuration, choix)) return true;
+    cocherRegleRetenuMat(enregistree);
+    return false;
 }
 
 /** Les cibles de l'ensemble que désigne une pratique par standards (rangées), ou []. Lecture seule. */
@@ -1811,6 +1918,7 @@ function reposerDoubleSeuilApresEcritureMat() {
     if (!ecrite || !estParStandardsMat(ecrite)) return;
     poserDoubleSeuilParStandardsMat(ecrite);
     verrouillerDoubleSeuilSansTerminaleMat(ecrite);
+    cocherRegleRetenuMat(ecrite);   // 30 nov. 2026 : relue telle qu'écrite
 }
 
 /**
@@ -1848,7 +1956,7 @@ function lireDoubleSeuilDuFormulaireMat(pratique) {
 }
 
 function estParStandardsMat(pratique) {
-    const type = pratique && pratique.type;
+    const type = typeEnregistreDeLaPratique(pratique);
     return ((typeof normaliserIdPratique === 'function') ? normaliserIdPratique(type) : type) === 'cibles';
 }
 
@@ -1867,6 +1975,148 @@ function modifierCiblesDansAssistantMat() {
     if (typeof ouvrirWizardV2 === 'function' && pratiqueEnEditionMateriel) ouvrirWizardV2(true, pratiqueEnEditionMateriel);
 }
 window.modifierCiblesDansAssistantMat = modifierCiblesDansAssistantMat;
+
+/* ===============================
+   L'INSCRIPTION DES RÉSULTATS, ET LE RÉSULTAT QUI COMPTE APRÈS UNE REPRISE (2 déc. 2026)
+   La fiche est la référence (décision de Grégoire, 2 déc.) : elle offre les deux réglages que seul l'écran « Ta pratique
+   de notation » de la vue simple portait. UN réglage = UN champ : `configuration.inscription` et
+   `configuration.repriseCompte`, lus et écrits par les fonctions de `VueSimpleDonnees` (js/vue-simple-donnees.js), avec
+   le verrou de l'écran simple (`aDesResultats`). Les mots sont ceux de l'écran simple, posés dans index.html par
+   `data-vs-mot` : aucun n'est écrit ici.
+   CE QUE LA FICHE NE FAIT PAS : changer le type. L'écran simple, qui n'a pas de menu du type, le pose avec l'inscription ;
+   ici le menu « Type de pratique » le dit, et l'enseignant·e le choisit.
+   =============================== */
+
+/** Les types de la fiche dont les résultats s'inscrivent au tableau en points ou en niveaux : les pratiques qui cumulent. */
+const TYPES_QUI_INSCRIVENT_MAT = Object.freeze(['sommative', 'standards']);
+
+/**
+ * Ce que la carte « L'inscription des résultats » montre. Pure.
+ * @param {{typeCanon: string, enPoints: boolean, figee: boolean, repriseOfferte: boolean, jetonsAilleurs: boolean, lectureSeule: boolean}} lu
+ * @returns {{offerte: boolean, caseSeule: boolean, figee: boolean, inscriptionVerrouillee: boolean, repriseCompte: boolean, repriseCompteVerrouillee: boolean}}
+ *   - `offerte` : la carte paraît (une pratique qui cumule) ;
+ *   - `caseSeule` : type « Cumulative » — la seule case « En points » (sans elle, les résultats viennent des évaluations
+ *     avec une grille : le tableau ne reçoit pas une cumulative « en niveaux ») ;
+ *   - `figee` : un résultat existe déjà dans un groupe qui a cette pratique (le verrou de l'écran simple) ;
+ *   - `repriseCompte` : « Quel résultat compte après une reprise ? » paraît — la pratique offre des reprises, et le
+ *     tableau la reçoit (hybride, ou cumulative en points), comme à l'écran simple.
+ */
+function etatInscriptionMat(lu) {
+    const offerte = TYPES_QUI_INSCRIVENT_MAT.indexOf(lu.typeCanon) >= 0;
+    const figee = offerte && !!lu.figee;
+    return {
+        offerte,
+        caseSeule: lu.typeCanon === 'sommative',
+        figee,
+        inscriptionVerrouillee: figee || !!lu.lectureSeule,
+        repriseCompte: offerte && !!lu.repriseOfferte && (lu.typeCanon === 'standards' || !!lu.enPoints),
+        repriseCompteVerrouillee: !!lu.jetonsAilleurs || !!lu.lectureSeule
+    };
+}
+
+/** L'inscription d'une pratique enregistrée est-elle figée ? Lit les groupes et les résultats du trimestre, n'écrit rien. */
+function inscriptionFigeeMat(pratique) {
+    if (!pratique || !window.VueSimpleDonnees) return false;
+    return window.VueSimpleDonnees.aDesResultats(pratique, db.getSync(cle('groupesCours'), []) || [], db.getSync(cle('evaluationsSauvegardees'), []) || []);
+}
+
+function _typeCanonDuMenuMat() {
+    const type = getValeurChamp('mat-pratique-type');
+    return (typeof normaliserIdPratique === 'function') ? normaliserIdPratique(type) : type;
+}
+
+/** Ce que la carte montre en ce moment, d'après la pratique enregistrée et les champs de la fiche. Lecture seule. */
+function lireEtatInscriptionMat() {
+    const enregistree = _pratiqueEnregistreeMat();
+    if (!enregistree || !window.VueSimpleDonnees) return etatInscriptionMat({ typeCanon: '' });
+    const selonLaFiche = pratiqueSelonLaFicheMat();
+    const famille = (selonLaFiche && typeof familleDeduiteDeLaPratique === 'function') ? familleDeduiteDeLaPratique(selonLaFiche) : null;
+    return etatInscriptionMat({
+        typeCanon: _typeCanonDuMenuMat(),
+        enPoints: getCheckbox('mat-inscription-points'),
+        figee: inscriptionFigeeMat(enregistree),
+        repriseOfferte: jetonsRendentHybrideMat(famille),
+        jetonsAilleurs: jetonsReglesAilleurs(enregistree),
+        lectureSeule: typeof BibliothequeUI !== 'undefined' && !!BibliothequeUI.estPratiqueDeDemo && BibliothequeUI.estPratiqueDeDemo(enregistree)
+    });
+}
+
+/**
+ * COMPOSE la carte selon les choix de la fiche (le type, les jetons, « En points ») : ce qui n'a pas de sens ne paraît pas.
+ * N'écrit rien dans les données.
+ */
+function composerInscriptionMat() {
+    const carte = document.getElementById('mat-carte-inscription');
+    const points = document.getElementById('mat-inscription-points');
+    const niveaux = document.getElementById('mat-inscription-niveaux');
+    if (!carte || !points || !niveaux) return;
+    const etat = lireEtatInscriptionMat();
+    carte.classList.toggle('u-hide', !etat.offerte);
+    if (!etat.offerte) return;
+    // Type « Cumulative » : une case (elle se décoche) ; type « Hybride » : deux choix, dont l'un est toujours coché.
+    points.type = etat.caseSeule ? 'checkbox' : 'radio';
+    document.getElementById('mat-inscription-niveaux-choix').classList.toggle('u-hide', etat.caseSeule);
+    if (!etat.caseSeule) niveaux.checked = !points.checked;
+    points.disabled = niveaux.disabled = etat.inscriptionVerrouillee;
+    document.getElementById('mat-inscription-figee').classList.toggle('u-hide', !etat.figee);
+    document.getElementById('mat-reprise-compte').classList.toggle('u-hide', !etat.repriseCompte);
+    document.querySelectorAll('input[name="mat-reprise-compte"]').forEach(r => { r.disabled = etat.repriseCompteVerrouillee; });
+}
+
+/** À l'ouverture de la fiche : les deux réglages tels que la pratique les porte, puis la carte composée. */
+function poserInscriptionMat(pratique) {
+    const VSD = window.VueSimpleDonnees;
+    if (!VSD) return;
+    setCheckbox('mat-inscription-points', VSD.enPoints(pratique));
+    setCheckbox('mat-inscription-niveaux', !VSD.enPoints(pratique));
+    const compte = VSD.repriseCompte(pratique);
+    document.querySelectorAll('input[name="mat-reprise-compte"]').forEach(r => { r.checked = r.value === compte; });
+    composerInscriptionMat();
+}
+
+/**
+ * Écrit les deux réglages dans la pratique (mutée), au geste. Appelée par le mutateur de la fiche.
+ * - L'inscription : rien si le type n'inscrit pas au tableau (le champ reste, le tableau ne le lit pas alors), rien si
+ *   elle est figée ; sinon le champ seul (`VueSimpleDonnees.ecrireInscription`).
+ * - Le résultat qui compte après une reprise : seulement quand le réglage est offert et libre (`etat`).
+ * @param {Object} pratique @param {Object} etat - `lireEtatInscriptionMat()`, lu AVANT d'entrer dans la file
+ */
+function ecrireInscriptionEtRepriseMat(pratique, etat) {
+    const VSD = window.VueSimpleDonnees;
+    if (!VSD || !etat || !etat.offerte) return;
+    if (!etat.inscriptionVerrouillee && !inscriptionFigeeMat(pratique)) {
+        VSD.ecrireInscription(pratique.configuration, getCheckbox('mat-inscription-points') ? 'points' : 'niveaux');
+    }
+    if (etat.repriseCompte && !etat.repriseCompteVerrouillee) {
+        const coche = document.querySelector('input[name="mat-reprise-compte"]:checked');
+        if (coche) pratique.configuration = VSD.poserRepriseCompte(pratique, coche.value).configuration;
+    }
+}
+
+/**
+ * Les suites d'un enregistrement qui a changé l'un des deux réglages — celles de l'écran simple, par ses fonctions :
+ * « Annuler » du tableau oublie son dernier geste ; si « Quel résultat compte après une reprise ? » a changé, les cases
+ * qui portent déjà deux résultats sont marquées de nouveau (`VueSimple.remarquerLesReprises` ; aucune copie créée ni retirée).
+ * @param {?Object} avant - la pratique enregistrée avant l'écriture
+ */
+function suitesInscriptionMat(avant) {
+    const VSD = window.VueSimpleDonnees;
+    const apres = _pratiqueEnregistreeMat();
+    if (!VSD || !avant || !apres) return;
+    const compteChange = VSD.repriseCompte(avant) !== VSD.repriseCompte(apres);
+    if (VSD.enPoints(avant) === VSD.enPoints(apres) && !compteChange) return;
+    if (window.invaliderCachePratique) window.invaliderCachePratique();
+    if (window.TableauNotation && window.TableauNotation.oublierLeDernierGeste) window.TableauNotation.oublierLeDernierGeste();
+    if (compteChange && window.VueSimple && window.VueSimple.remarquerLesReprises) window.VueSimple.remarquerLesReprises(apres, VSD.repriseCompte(apres));
+}
+
+/** L'un des deux réglages a bougé : la carte se recompose (« En points » peut faire paraître la reprise), puis la fiche s'enregistre. */
+function onInscriptionChangeMat() {
+    composerInscriptionMat();
+    sauvegarderConfigPratiqueMat();
+}
+window.onInscriptionChangeMat = onInscriptionChangeMat;
+window.etatInscriptionMat = etatInscriptionMat;
 
 /* ===============================
    HANDLERS DU FORMULAIRE (préfixe mat-)
@@ -1899,6 +2149,7 @@ function changerTypePratiqueMat() {
         descriptionPratique.textContent = descCustom || obtenirDescriptionCourtePratique({ type });
     }
 
+    composerInscriptionMat();   // 2 déc. 2026 : la carte de l'inscription suit le type choisi
     sauvegarderConfigPratiqueMat();
 }
 
@@ -1970,6 +2221,37 @@ async function mettreAJourDisciplinePratiqueMat() {
 }
 
 /**
+ * Les questions posées AVANT d'écrire, selon la famille (sorties de `sauvegarderConfigPratiqueMat` le 30 nov. 2026, telles
+ * quelles pour la dénotation). Rend false pour ne rien écrire.
+ * - Dénotation (#717, 2c ; lot N6) : zéro cible ne s'enregistre pas ; retirer une cible cochée change la note. « Annuler »
+ *   n'écrit rien et remet la liste enregistrée à l'écran.
+ * - Par standards (30 nov. 2026) : changer la règle du niveau retenu peut changer des notes. « Garder la règle actuelle »
+ *   n'écrit rien et recoche la règle enregistrée.
+ * @param {string} typeCanon - le type canonique que montre le menu
+ * @returns {Promise<boolean>}
+ */
+async function questionsAvantDEcrireMat(typeCanon) {
+    if (typeCanon === 'cibles') return confirmerRegleRetenuMat();
+    if (typeCanon !== 'denotation') return true;
+    const enregistree = (db.getSync(cle('pratiquesConfigurables'), null) || []).find(p => p.id === pratiqueEnEditionMateriel);
+    const anciennes = (enregistree && enregistree.configuration && enregistree.configuration.objectifs) || [];
+    const conteneur = document.getElementById('mat-den-cibles');
+    const cibles = window.EditeurCibles.lire(conteneur);
+    // Lot N6 : zéro cible ne s'enregistre pas (même règle que l'assistant, lue dans le
+    // composant). La liste reste à l'écran telle quelle : c'est là qu'on ajoute la cible.
+    const motif = window.EditeurCibles.motifRefus(cibles);
+    if (motif) {
+        notifications.erreur('Aucune cible', motif);
+        return false;
+    }
+    if (!(await window.EditeurCibles.confirmerRetraits(pratiqueEnEditionMateriel, anciennes, cibles))) {
+        window.EditeurCibles.poser(conteneur, anciennes);
+        return false;
+    }
+    return true;
+}
+
+/**
  * Sauvegarde la configuration complète de la pratique
  */
 async function sauvegarderConfigPratiqueMat() {
@@ -1999,34 +2281,25 @@ async function sauvegarderConfigPratiqueMat() {
     // MÊME collection : la lecture, les mutations et l'écriture doivent tenir
     // dans la file par clé. Le corps est extrait tel quel dans
     // `appliquerFormulaireDansCollection`, qui est le mutateur.
-    // #717 (2c) : retirer une cible cochée change la note — la question AVANT d'écrire.
-    // « Annuler » n'écrit rien et remet la liste enregistrée à l'écran.
+    // #717 (2c) et 30 nov. 2026 : les questions AVANT d'écrire (`questionsAvantDEcrireMat`).
     const typeCanonEdite = (typeof normaliserIdPratique === 'function')
         ? normaliserIdPratique(getValeurChamp('mat-pratique-type')) : getValeurChamp('mat-pratique-type');
-    if (typeCanonEdite === 'denotation') {
-        const enregistree = (db.getSync(cle('pratiquesConfigurables'), null) || []).find(p => p.id === pratiqueEnEditionMateriel);
-        const anciennes = (enregistree && enregistree.configuration && enregistree.configuration.objectifs) || [];
-        const conteneur = document.getElementById('mat-den-cibles');
-        const cibles = window.EditeurCibles.lire(conteneur);
-        // Lot N6 : zéro cible ne s'enregistre pas (même règle que l'assistant, lue dans le
-        // composant). La liste reste à l'écran telle quelle : c'est là qu'on ajoute la cible.
-        const motif = window.EditeurCibles.motifRefus(cibles);
-        if (motif) {
-            notifications.erreur('Aucune cible', motif);
-            return false;
-        }
-        if (!(await window.EditeurCibles.confirmerRetraits(pratiqueEnEditionMateriel, anciennes, cibles))) {
-            window.EditeurCibles.poser(conteneur, anciennes);
-            return false;
-        }
-    }
+    if (!(await questionsAvantDEcrireMat(typeCanonEdite))) return false;
 
+    // 2 déc. 2026 : l'état de la carte de l'inscription se lit AVANT la file (le mutateur n'attend rien et ne relit pas la base).
+    const pratiqueAvant = _pratiqueEnregistreeMat();
+    etatInscriptionAEcrireMat = lireEtatInscriptionMat();
     await modifierEtAnnoncer(cle('pratiquesConfigurables'), appliquerFormulaireDansCollection, [], { geste: 'Modifier la pratique' });
     rendreChainePratique();   // #1149, lot 3b : l'échelle choisie, une conversion vers DEN
     rafraichirBadgeFamilleMat();   // 28 nov. 2026 : un réglage changé (sélection, jetons de reprise) peut changer la famille
     reposerDoubleSeuilApresEcritureMat();   // lots 3 et 4 : une pratique par standards seulement
+    etatInscriptionAEcrireMat = null;
+    suitesInscriptionMat(pratiqueAvant);   // 2 déc. 2026 : les suites de l'écran simple, si l'un des deux réglages a changé
     return true;
 }
+
+/** L'état de la carte de l'inscription lu par `sauvegarderConfigPratiqueMat` pour le mutateur ; null hors d'un enregistrement. */
+let etatInscriptionAEcrireMat = null;
 
 /** La pratique ouverte dans la fiche, telle qu'elle est enregistrée, ou null. */
 function _pratiqueEnregistreeMat() {
@@ -2079,6 +2352,7 @@ function rafraichirPhraseJetonsHybrideMat() {
     const pratique = pratiqueSelonLaFicheMat();
     const famille = (pratique && typeof familleDeduiteDeLaPratique === 'function') ? familleDeduiteDeLaPratique(pratique) : null;
     phrase.classList.toggle('u-hide', !jetonsRendentHybrideMat(famille));
+    composerInscriptionMat();   // 2 déc. 2026 : « Quel résultat compte après une reprise ? » suit la même déduction
 }
 
 /**
@@ -2106,6 +2380,12 @@ function appliquerFormulaireDansCollection(lues) {
     // pas canonisé au Temps 2, fusionné avec 4d). typeCanon ne sert qu'aux
     // comparaisons internes, qui restent ainsi correctes legacy OU migré.
     configurations[index].type = type;
+    // 1er déc. 2026 : une pratique qui porte aussi `configuration.type` (la démo, ses copies, la vue simple) le garde
+    // égal à `type`. Sinon, un type changé ici laissait l'ancien dessous, que la désignation de la pratique active lit
+    // en premier (`designerPratiqueActive`) : deux familles pour une pratique. Écrit au geste, comme `type`.
+    if (configurations[index].configuration && configurations[index].configuration.type !== undefined && type) {
+        configurations[index].configuration.type = type;
+    }
     const typeCanon = (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(type) : type);
 
     // Affichage note
@@ -2163,8 +2443,13 @@ function appliquerFormulaireDansCollection(lues) {
         configurations[index].calcul_note = { methode: 'jugement_global' };
     }
 
-    // Lots 3 et 4 « Par standards » : le double seuil (`notesFinales` est écrit plus haut, pour tous).
+    // Lots 3 et 4 « Par standards » : le double seuil (`notesFinales` est écrit plus haut, pour tous) ; la règle du niveau
+    // retenu (30 nov. 2026), seulement si elle a changé.
     ecrireDoubleSeuilParStandardsMat(configurations[index], typeCanon);
+    ecrireRegleRetenuParStandardsMat(configurations[index], typeCanon);
+
+    // 2 déc. 2026 : l'inscription des résultats, et le résultat qui compte après une reprise (les champs de l'écran simple).
+    ecrireInscriptionEtRepriseMat(configurations[index], etatInscriptionAEcrireMat);
 
     // Échelle
     // Lot 1 « Par standards » : l'échelle et son niveau « sans donnée » vont ensemble et se choisissent dans
@@ -3308,7 +3593,11 @@ async function onBlocActifChangeMat(el) {
         const plan = F.planActiverSecondBloc(configAvant, _productionsDuTrimestreMat());
         await _ecrireRangementPropreMat(plan.rangement);
         await sauvegarderConfigPratiqueMat();
-        annonce = F.annonceSecondBloc(plan);
+        // Retouches de la 1.262 (cas 2, tranché par Cowork le 2 déc. 2026) : l'annonce nomme les productions du cours
+        // ouvert, celles que la carte compte (elle nommait celles de tous les cours du trimestre). Aucun mot ne change ;
+        // le rangement écrit ci-dessus, lui, reste celui du plan (trouvaille n° 3 du rapport du lot, inscrite).
+        annonce = F.annonceSecondBloc(Object.assign({}, plan,
+            { rangees: plan.rangees.filter(r => productions.some(p => p && p.id === r.id)) }));
     } else if (etaientDeux && !serontDeux) {
         const blocGarde = apres.selection.actif ? 'selection' : 'obligatoires';
         const plan = F.planRevenirAUnBloc(rangementAvant, blocGarde);

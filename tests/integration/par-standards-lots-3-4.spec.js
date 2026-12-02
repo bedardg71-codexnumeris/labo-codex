@@ -145,12 +145,12 @@ test('les lecteurs : la liste écrit « — » (jamais « 0 % »), l\'export dit
     await expect(page.locator('#moy-p')).toHaveText('moy=56 %');   // Léa n'entre pas dans la moyenne
 });
 
-test('l\'arrêt des notes : « Notes finalisées » cochée, une cible sans donnée compte pour 0 % ; l\'export dit « final »', async ({ page }) => {
+test('l\'arrêt des notes : « Notes finales » cochée, une cible sans donnée compte pour 0 % ; l\'export dit « final »', async ({ page }) => {
     await installer(page, { configuration: { notesFinales: true } });
     await ouvrirTableau(page);
     await expect(rangee(page, 'Léa Imaginaire').locator('.tc-cellule-note')).toHaveText('0 %');   // un vrai 0 : décidé à l'arrêt
     await expect(rangee(page, 'Yan Inventé').locator('.tc-cellule-note')).toHaveText('19 %');     // 75 ÷ 4 = 18,75
-    await expect(page.locator('.tc-legende', { hasText: 'Notes finalisées' })).toBeVisible();
+    await expect(page.locator('.tc-legende', { hasText: 'Notes finales' })).toBeVisible();
     const csv = await page.evaluate(({ T }) => window._exportResultats.genererCSVSynthese(window.db.getSync(T + '_groupeEtudiants'),
         { groupe: '01', cours: 'FRA101', trimestre: 'A2026', pratiqueId: 'cib-34', pratiqueCode: 'STD', pratiqueNom: 'Par standards fictive', notesFinales: true }, window.simulerIndices), { T });
     expect(csv).toContain(LEA + ',Imaginaire,Léa,01,FRA101,A2026,STD,Par standards fictive,0,final,');

@@ -179,7 +179,7 @@ function _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, po
     if (methodeSelection === 'hybride-categories') {
         const pondSel = configCategories?.selection?.ponderation || 65;
         const pondObl = configCategories?.obligatoires?.ponderation || 35;
-        return `Performance du portfolio actuel (${nombreARetenir} meilleure${nombreARetenir > 1 ? 's' : ''} Sélection ${formaterPourcentage(pondSel)} + Obligatoires ${formaterPourcentage(pondObl)})`;
+        return _performanceDeuxBlocs(configCategories?.selection?.regle, nombreARetenir, pondSel, pondObl);   // texte 3.4
     }
     const textesPerformance = {
         'meilleurs': `Performance du portfolio actuel (${nombreARetenir} ${accordTermeProduction('meilleur', nombreARetenir)}, maîtrise de standards)`,
@@ -190,10 +190,12 @@ function _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, po
     return textesPerformance[methodeSelection] || textesPerformance['meilleurs'];
 }
 
-function _genererTitreArtefactsRetenusMobilisation(portfolioActif, methodeSelection, nbRetenus, nombreARetenir) {
+function _genererTitreArtefactsRetenusMobilisation(portfolioActif, methodeSelection, nbRetenus, nombreARetenir, configCategories) {
     if (!portfolioActif) return 'Productions indépendantes';
     if (methodeSelection === 'hybride-categories') {
-        return `${nbRetenus} ${obtenirTermeProduction(nbRetenus > 1 ? 'pluriel' : 'singulier')} ${accordTermeProduction('retenu', nbRetenus)} (${nombreARetenir} meilleures Sélection + Obligatoires)`;
+        // Retouches de la 1.262 (texte 3.5, tranché par Cowork le 2 déc. 2026) : la règle du bloc Sélection, par sa tournure.
+        const tournure = echapperHtml(_tournureDeLaRegle(configCategories?.selection?.regle, nombreARetenir));
+        return `${nbRetenus} ${obtenirTermeProduction(nbRetenus > 1 ? 'pluriel' : 'singulier')} ${accordTermeProduction('retenu', nbRetenus)} (bloc Sélection : ${tournure} ; bloc Obligatoires : toutes)`;
     }
     const textesTitres = {
         'meilleurs': `${nbRetenus} ${accordTermeProduction('meilleur', nbRetenus)} ${obtenirTermeProduction(nbRetenus > 1 ? 'pluriel' : 'singulier')}`,
@@ -713,7 +715,7 @@ function genererSectionMobilisationEngagement(da) {
                 <h4 class="profil-section-titre">
                     ${recitSOM
                         ? `${compteesSOM.length} ${obtenirTermeProduction(compteesSOM.length > 1 ? 'pluriel' : 'singulier')} ${accordTermeProduction('evalue', compteesSOM.length)}`
-                        : _genererTitreArtefactsRetenusMobilisation(portfolioActif, methodeSelection, nbRetenus, nombreARetenir)}
+                        : _genererTitreArtefactsRetenusMobilisation(portfolioActif, methodeSelection, nbRetenus, nombreARetenir, configCategories)}
                 </h4>
                 ${recitSOM ? (compteesSOM.length > 0 ? `
                     <div class="badges-centres u-mb-20">
@@ -3017,9 +3019,12 @@ function genererSectionProductions(da) {
             const obligatoiresEvaluees = obligatoiresTous.filter(o => typeof o.note === 'number').length;
             const evaluesSelection = Math.max(0, portfolio.nombreEvalues - obligatoiresEvaluees);
             const lesN = _lesNSelonLaRegle(cats?.selection?.regle, nbSelARetenir);
+            // Retouches de la 1.262 (2 déc. 2026) : sous « parmi », « des N évaluées » (le choix de Grégoire pour le PDF, que
+            // Cowork étend ici) ; sans nombre à retenir écrit, la tournure aussi (texte 3.6).
+            const lesSansNombre = _lesNSelonLaRegle(cats?.selection?.regle, selection.length);
             const titreSelection = (nbSelARetenir != null
-                ? `Sélection (${lesN.article} ${lesN.suite} sur ${evaluesSelection} évaluées)`
-                : `Sélection (${selection.length} meilleures)`) + badgePondSel;
+                ? `Sélection (${lesN.article} ${lesN.suite} ${_surOuDes(cats?.selection?.regle)} ${evaluesSelection} évaluées)`
+                : `Sélection (${lesSansNombre.article} ${lesSansNombre.suite})`) + badgePondSel;
             const titreObligatoires = `Obligatoires (${obligatoiresTous.length} production${obligatoiresTous.length > 1 ? 's' : ''})` + badgePondObl;
 
             // La ligne de chaque bloc montre ce que LE calcul unique a additionné (`portfolio.blocs`, 29 nov. 2026) : ses
@@ -3636,6 +3641,35 @@ function _lesNSelonLaRegle(regle, n) {
     return { article: tournure.slice(0, coupe).toLowerCase(), suite: tournure.slice(coupe + 1) };
 }
 
+/**
+ * RETOUCHES DE LA 1.262 (2 déc. 2026) — « parmi la meilleure moitié DES 5 évaluées », pas « sur » : le choix de Grégoire
+ * pour le PDF (texte 3.7), que Cowork étend aux phrases du profil qui le disaient déjà. Sous les autres règles, « sur ».
+ */
+function _surOuDes(regle) {
+    return (regle === 'recents-meilleurs' && window.FicheDeuxBlocs && typeof window.FicheDeuxBlocs.sujetDeLaRegle === 'function')
+        ? 'des' : 'sur';
+}
+
+/**
+ * RETOUCHES DE LA 1.262 (2 déc. 2026) — la tournure validée de la règle (`FicheDeuxBlocs.sujetDeLaRegle`), sans
+ * majuscule, singulier compris : « les 3 meilleures », « la plus récente ». Sans le module de la fiche : « les N meilleures ».
+ */
+function _tournureDeLaRegle(regle, n) {
+    if (!window.FicheDeuxBlocs || typeof window.FicheDeuxBlocs.sujetDeLaRegle !== 'function') return `les ${n} meilleures`;
+    const tournure = window.FicheDeuxBlocs.sujetDeLaRegle(regle, n);
+    return tournure.charAt(0).toLowerCase() + tournure.slice(1);
+}
+
+/**
+ * RETOUCHES DE LA 1.262 (texte 3.4, tranché par Cowork le 2 déc. 2026) — la performance d'une pratique à deux blocs :
+ * « Performance du portfolio actuel (bloc Sélection : les 3 plus récentes, 65 % ; bloc Obligatoires, 35 %) ». Avant :
+ * « (3 meilleures Sélection 65 % + Obligatoires 35 %) », faux sous les autres règles que « Les meilleures ».
+ */
+function _performanceDeuxBlocs(regle, nombreARetenir, pondSel, pondObl) {
+    return `Performance du portfolio actuel (bloc Sélection : ${echapperHtml(_tournureDeLaRegle(regle, nombreARetenir))}, `
+        + `${formaterPourcentage(pondSel)} ; bloc Obligatoires, ${formaterPourcentage(pondObl)})`;
+}
+
 function _genererTexteRegleSelectionPortfolio(methodeSelectionRapport, nombreARetenirConfig, configCategoriesRapport) {
     if (methodeSelectionRapport === 'hybride-categories') {
         const pondSel = configCategoriesRapport?.selection?.ponderation || 65;
@@ -3646,7 +3680,8 @@ function _genererTexteRegleSelectionPortfolio(methodeSelectionRapport, nombreARe
     const textes = {
         'meilleurs': `Les <strong>${nombreARetenirConfig} meilleures productions</strong> sont retenues pour le calcul de l'indice P (note maximale atteinte)`,
         'recents': `Les <strong>${nombreARetenirConfig} plus récentes productions</strong> sont retenues pour le calcul de l'indice P (niveau terminal actuel)`,
-        'recents-meilleurs': `Les <strong>${nombreARetenirConfig} plus récentes productions parmi les 50\u00a0% meilleures</strong> sont retenues pour le calcul de l'indice P (approche combinée)`,
+        // Retouches de la 1.262 (texte 3.8, tranché par Cowork le 2 déc. 2026) : la tournure validée, « la meilleure moitié ».
+        'recents-meilleurs': `Les <strong>${nombreARetenirConfig} plus récentes parmi la meilleure moitié des productions</strong> sont retenues pour le calcul de l'indice P`,
         'tous': `<strong>Toutes les productions</strong> sont retenues pour le calcul de l'indice P (calcul de type cumulatif)`
     };
     return textes[methodeSelectionRapport] || textes['meilleurs'];
@@ -3668,7 +3703,7 @@ function _genererTextePerformanceMethodeBloc(methodeSelectionRapport, nombreARet
     if (methodeSelectionRapport === 'hybride-categories') {
         const pondSel = configCategoriesRapport?.selection?.ponderation || 65;
         const pondObl = configCategoriesRapport?.obligatoires?.ponderation || 35;
-        return `Performance du portfolio actuel (${nombreARetenirConfig} meilleures Sélection ${formaterPourcentage(pondSel)} + Obligatoires ${formaterPourcentage(pondObl)})`;
+        return _performanceDeuxBlocs(configCategoriesRapport?.selection?.regle, nombreARetenirConfig, pondSel, pondObl);   // texte 3.4
     }
     // Textes selon la modalité de sélection (format uniforme avec section Engagement)
     const textesPerformance = {
@@ -3851,7 +3886,7 @@ function _lireNotePourPanneauHabiletes(da, productions) {
         const obligatoires = retenues.filter(r => r.obligatoire).length;
         const evaluesSelection = Math.max(0, portfolio.nombreEvalues - obligatoires);
         const lesN = _lesNSelonLaRegle(portfolio.blocs && portfolio.blocs.selection && portfolio.blocs.selection.regle, nombreARetenir);
-        compte = `${lesN.article} ${lesN.suite} sur ${evaluesSelection} évaluées`
+        compte = `${lesN.article} ${lesN.suite} ${_surOuDes(portfolio.blocs && portfolio.blocs.selection && portfolio.blocs.selection.regle)} ${evaluesSelection} évaluées`
             + (obligatoires ? `, et ${obligatoires} obligatoire${obligatoires > 1 ? 's' : ''}` : '');
     } else if (portfolio.nombreEvalues) {
         compte = `${portfolio.nombreRetenus} ${echapperHtml(portfolio.methodeSelection)} ${obtenirTermeProduction('pluriel')} sur ${portfolio.nombreEvalues} ${accordTermeProduction('evalue', portfolio.nombreEvalues)}`;

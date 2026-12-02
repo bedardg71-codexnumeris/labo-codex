@@ -10,6 +10,13 @@
  * point 3). Les coches des critères ne sont lues par aucun calcul (choix de Grégoire, 21 nov. 2026, 8 h 38).
  *
  * LE NIVEAU RETENU D'UNE CIBLE (geste 3) :
+ *   0. LA RÈGLE EST UN RÉGLAGE DE LA PRATIQUE (`configuration.niveauRetenu`, 30 nov. 2026 ; Grégoire, 24 et 29 nov. :
+ *      retenir le meilleur niveau est le choix d'un·e enseignant·e, pas la définition de la notation par standards) :
+ *      « meilleur » (règles 1 et 2) ou « recent ». Une pratique qui ne le porte pas, ou qui porte une valeur inconnue,
+ *      se lit « meilleur » (`lireRegleRetenu`) : rien n'est écrit chez personne tant que l'enseignant·e n'y touche pas.
+ *      « recent » : le niveau de la DERNIÈRE inscription non annulée qui porte un niveau lu (règles 3 et 6 inchangées) ;
+ *      « dernière » : la date de la trace, puis le moment de l'écriture (l'ordre de la règle d'égalité, lu à l'envers).
+ *      Annuler la dernière fait revenir la précédente. Les règles 7 à 12 et 15 ne changent pas.
  *   1. Le meilleur niveau parmi les inscriptions NON ANNULÉES qui PORTENT un niveau. Il ne redescend jamais : un niveau
  *      plus bas inscrit plus tard ne le change pas. (R, p. 103 ; T2, T3 ; confirmé par le cas A, courriel du 21 nov.)
  *   2. Seule une annulation peut le faire baisser (une trace invalidée). (Choix de Grégoire : rien ne s'efface.)
@@ -30,7 +37,7 @@
  *      terminale, il ne s'allume pas.
  *   9. Pendant la session, aucune note chiffrée tant qu'une cible est sans donnée : la liste des cibles en attente, à la
  *      place. (Choix de Grégoire, 20 nov. 2026, sans source ; le cas A ne le confirme ni ne l'infirme : F7.)
- *  10. À l'arrêt des notes (« Notes finalisées » cochée dans la fiche de la pratique : `configuration.notesFinales`),
+ *  10. À l'arrêt des notes (« Notes finales » cochée dans la fiche de la pratique : `configuration.notesFinales`),
  *      une cible sans donnée compte pour 0 %. (R, p. 103 ; F3 ; confirmé par le cas A, courriel du 21 nov.)
  *  11. Une cible dont le niveau retenu EST le niveau « sans donnée » (inscrit explicitement) se traite comme une cible
  *      sans inscription : en attente pendant la session, 0 % à l'arrêt. (Tranché par Cowork, supposé.)
@@ -44,6 +51,30 @@
 
     const ETATS = Object.freeze({ NOTE: 'note', ATTENTE: 'attente', NON_CALCULABLE: 'non-calculable' });
     const DOUBLE_SEUIL_DEFAUT = Object.freeze({ actif: false, seuil: 60, plafond: 55 });
+    /** Règle 0 : les deux valeurs du réglage ; l'absence se lit « meilleur ». */
+    const REGLES_RETENU = Object.freeze({ MEILLEUR: 'meilleur', RECENT: 'recent' });
+
+    /*
+     * Les mots du réglage, pour la fiche de la pratique et la vue simple (une seule source). La question et les deux
+     * réponses : textes ACCEPTÉS par Grégoire le 30 nov. 2026, 15 h 34, posés mot pour mot. La confirmation : texte
+     * PROPOSÉ par Cowork, à relire (le nom de la règle entre guillemets français : le texte proposé les imbriquait).
+     */
+    const TEXTES_REGLE = Object.freeze({
+        question: 'Quels résultats comptent dans la note ?',
+        choix: Object.freeze({
+            meilleur: Object.freeze({ libelle: 'Le meilleur niveau de chaque cible',
+                description: 'Pour chaque cible, la note retient le niveau le plus élevé que l’étudiant·e a démontré. Un niveau plus bas inscrit ensuite ne change pas la note.' }),
+            recent: Object.freeze({ libelle: 'Le niveau le plus récent de chaque cible',
+                description: 'Pour chaque cible, la note retient le dernier niveau que tu as inscrit. Un niveau plus bas inscrit ensuite fait baisser la note.' })
+        }),
+        confirmation: Object.freeze({
+            titre: 'Changer la règle change des notes',
+            texte: (nomRegle, n) => `Avec la règle « ${nomRegle} », la note de ${n}\u00a0${n > 1 ? 'étudiant·es' : 'étudiant·e'} change. `
+                + 'Aucun niveau inscrit n’est effacé : tu peux revenir à la règle précédente.',
+            changer: 'Changer la règle',
+            garder: 'Garder la règle actuelle'
+        })
+    });
 
     /* ------------------------------------------------------------------ Les motifs, en mots (propositions) */
     const MOTIFS = Object.freeze({
@@ -151,20 +182,32 @@
             || String(a.horodatage || '').localeCompare(String(b.horodatage || ''));
     }
 
+    /** Règle 0 : la règle que porte une configuration ; absente ou inconnue, « meilleur ». */
+    function lireRegleRetenu(configuration) {
+        return (configuration && configuration.niveauRetenu === REGLES_RETENU.RECENT) ? REGLES_RETENU.RECENT : REGLES_RETENU.MEILLEUR;
+    }
+
     /**
      * Le niveau retenu d'UNE case, à partir de son historique (`InscriptionsCibles.historiqueDeLaCase`).
      * @param {Array<{inscription, annulation}>} historique
      * @param {Object} ordre - le résultat de `ordreDeLEchelle`
+     * @param {string} [regle] - `REGLES_RETENU` ; absente ou inconnue : « meilleur » (règle 0)
      * @returns {{retenu:Object|null, niveau:Object|null, rang:number|null, dernier:Object|null, dernierNiveau:Object|null,
-     *            dernierPlusBas:boolean, actives:number, remarques:number, annulees:number, horsEchelle:number}}
+     *            dernierPlusBas:boolean, plusHaut:Object|null, plusHautNiveau:Object|null, plusHautDemontre:boolean,
+     *            regle:string, actives:number, remarques:number, annulees:number, horsEchelle:number}}
+     *   `dernierPlusBas` : le dernier niveau lu est plus bas que le retenu (seulement sous « meilleur ») ;
+     *   `plusHautDemontre` : un niveau plus élevé que le retenu a déjà été démontré (`plusHaut`, la première inscription
+     *   qui l'a démontré ; seulement sous « recent »).
      */
-    function retenirDansLHistorique(historique, ordre) {
+    function retenirDansLHistorique(historique, ordre, regle) {
+        const r = regle === REGLES_RETENU.RECENT ? REGLES_RETENU.RECENT : REGLES_RETENU.MEILLEUR;
         const h = Array.isArray(historique) ? historique : [];
         const actives = h.filter(x => x && x.inscription && !x.annulation).map(x => x.inscription);
         const IC = (typeof window !== 'undefined') ? window.InscriptionsCibles : null;
         const lireNiveau = (v) => (IC ? IC.lireNiveau(v) : ((v === undefined || v === null || String(v) === '') ? null : String(v)));
         const avecNiveau = actives.filter(i => lireNiveau(i.niveau) !== null);
         const base = { retenu: null, niveau: null, rang: null, dernier: null, dernierNiveau: null, dernierPlusBas: false,
+            plusHaut: null, plusHautNiveau: null, plusHautDemontre: false, regle: r,
             actives: actives.length, remarques: actives.length - avecNiveau.length, annulees: h.length - actives.length, horsEchelle: 0 };
         if (!ordre || !ordre.ok) return base;
         // Règle 6 : un code absent de l'échelle n'est pas lu.
@@ -174,31 +217,36 @@
         // Règle 1 : le meilleur ; entre deux du même niveau, la première qui l'a démontré.
         const rangMax = Math.max.apply(null, lues.map(x => x.o.rang));
         const meilleur = lues.filter(x => x.o.rang === rangMax).sort((a, b) => _plusAncienneDAbord(a.i, b.i))[0];
-        // Le dernier niveau inscrit (lu), pour dire à l'historique qu'il est plus bas que le retenu.
+        // Le dernier niveau inscrit (lu) : la date de la trace, puis le moment de l'écriture, le plus tard d'abord.
         const dernier = lues.slice().sort((a, b) => _plusAncienneDAbord(b.i, a.i))[0];
-        return Object.assign(base, { retenu: meilleur.i, niveau: meilleur.o.niveau, rang: rangMax,
-            dernier: dernier.i, dernierNiveau: dernier.o.niveau, dernierPlusBas: dernier.o.rang < rangMax });
+        // Règle 0 : le retenu est le meilleur, ou le dernier.
+        const retenu = r === REGLES_RETENU.RECENT ? dernier : meilleur;
+        return Object.assign(base, { retenu: retenu.i, niveau: retenu.o.niveau, rang: retenu.o.rang,
+            dernier: dernier.i, dernierNiveau: dernier.o.niveau, dernierPlusBas: dernier.o.rang < retenu.o.rang,
+            plusHaut: meilleur.i, plusHautNiveau: meilleur.o.niveau, plusHautDemontre: rangMax > retenu.o.rang });
     }
 
     /**
      * Le niveau retenu de chaque cible pour un·e étudiant·e. Pure.
-     * @param {{liste:Array, da:string, ensembleId:string, cibles:Array, echelle:Object, codeSansDonnee:string}} p
-     * @returns {{ordre:Object, lignes:Array<Object>}} une ligne par cible, dans l'ordre de l'ensemble :
-     *   { cible, historique, retenu, niveau, rang, dernier, dernierNiveau, dernierPlusBas, actives, remarques, annulees,
-     *     horsEchelle, sansDonnee, sansDonneeInscrit }
+     * @param {{liste:Array, da:string, ensembleId:string, cibles:Array, echelle:Object, codeSansDonnee:string, regle:string}} p
+     *   `regle` : la règle 0 (`lireRegleRetenu(configuration)`) ; absente, « meilleur ».
+     * @returns {{ordre:Object, regle:string, lignes:Array<Object>}} une ligne par cible, dans l'ordre de l'ensemble :
+     *   { cible, historique, retenu, niveau, rang, dernier, dernierNiveau, dernierPlusBas, plusHaut, plusHautNiveau,
+     *     plusHautDemontre, regle, actives, remarques, annulees, horsEchelle, sansDonnee, sansDonneeInscrit }
      */
     function retenirParCible(p) {
         const q = p || {};
         const IC = window.InscriptionsCibles;
         const ordre = ordreDeLEchelle(q.echelle);
+        const regle = q.regle === REGLES_RETENU.RECENT ? REGLES_RETENU.RECENT : REGLES_RETENU.MEILLEUR;
         const sansDonneeCode = codeNorme(q.codeSansDonnee);
         const lignes = (Array.isArray(q.cibles) ? q.cibles : []).map(cible => {
             const historique = IC.historiqueDeLaCase(q.liste, q.da, q.ensembleId, cible.id);
-            const r = retenirDansLHistorique(historique, ordre);
+            const r = retenirDansLHistorique(historique, ordre, regle);
             const sansDonneeInscrit = !!r.retenu && sansDonneeCode !== '' && codeNorme(r.retenu.niveau) === sansDonneeCode;
             return Object.assign({ cible, historique }, r, { sansDonnee: !r.retenu || sansDonneeInscrit, sansDonneeInscrit });
         });
-        return { ordre, lignes };
+        return { ordre, regle, lignes };
     }
 
     /* ------------------------------------------------------------------ Le double seuil (règle 8) */
@@ -303,7 +351,8 @@
     /**
      * Tout ce que la pratique dit d'un·e étudiant·e : les cibles, l'échelle, le niveau retenu de chaque cible, la note.
      * Lecture seule. `liste` : les inscriptions déjà lues (un rendu qui boucle sur la classe les lit une fois).
-     * @param {Object} configuration - `pratique.configuration` ({ type: 'cibles', ensembleCiblesId, echelleId, niveauSansDonnee, notesFinales, doubleSeuil })
+     * @param {Object} configuration - `pratique.configuration` ({ type: 'cibles', ensembleCiblesId, echelleId, niveauSansDonnee,
+     *   notesFinales, doubleSeuil, niveauRetenu })
      * @param {string} da
      * @param {Array} [liste]
      */
@@ -318,16 +367,49 @@
             ? (echelle.niveaux.find(n => n && codeSansDonnee !== '' && codeNorme(n.code) === codeNorme(codeSansDonnee)) || null) : null;
         const doubleSeuil = lireDoubleSeuil(conf);
         const notesFinales = conf.notesFinales === true;
-        const base = { ensemble, cibles, echelle, codeSansDonnee, niveauSansDonnee, doubleSeuil, notesFinales };
+        const regle = lireRegleRetenu(conf);
+        const base = { ensemble, cibles, echelle, codeSansDonnee, niveauSansDonnee, doubleSeuil, notesFinales, regle };
         if (!ensemble) {
             const motif = EC ? EC.MOTIFS.INTROUVABLE : MOTIFS.AUCUNE_CIBLE;
-            return Object.assign(base, { retenue: { ordre: { ok: false, motif }, lignes: [] },
+            return Object.assign(base, { retenue: { ordre: { ok: false, motif }, regle, lignes: [] },
                 note: { etat: ETATS.NON_CALCULABLE, note: null, motif, enAttente: [], lignes: [], plafonnement: null, notesFinales, doubleSeuil } });
         }
         const inscriptions = Array.isArray(liste) ? liste : (window.InscriptionsCibles ? window.InscriptionsCibles.lireToutes() : []);
-        const retenue = retenirParCible({ liste: inscriptions, da, ensembleId: ensemble.id, cibles, echelle, codeSansDonnee });
+        const retenue = retenirParCible({ liste: inscriptions, da, ensembleId: ensemble.id, cibles, echelle, codeSansDonnee, regle });
         const note = calculerNote({ retenue, notesFinales, doubleSeuil });
         return Object.assign(base, { retenue, note });
+    }
+
+    /** Deux notes sont-elles la même ? Le même état, et le même nombre (ou aucun). */
+    function _memeNote(a, b) {
+        if (!a || !b || a.etat !== b.etat) return false;
+        if (typeof a.note !== 'number' || typeof b.note !== 'number') return a.note === b.note;
+        return Math.abs(a.note - b.note) < 1e-9;
+    }
+
+    /**
+     * Règle 0, au moment de changer le réglage : les étudiant·es dont la NOTE change si la pratique passe à `regle`. Le
+     * compte se fait par le calcul lui-même (`lireEleve`, une fois avec la règle actuelle, une fois avec l'autre), sur
+     * chaque étudiant·e qui porte au moins une inscription dans l'ensemble de cibles de la pratique : sans inscription, rien
+     * n'est retenu sous l'une ni sous l'autre règle. Une note « change » quand son état change (une note, en attente, non
+     * calculable) ou quand son nombre change. Lecture seule.
+     * @param {Object} configuration - la configuration enregistrée
+     * @param {string} regle - la règle visée
+     * @param {Array} [liste] - les inscriptions déjà lues
+     * @returns {{nombre:number, das:Array<string>}}
+     */
+    function notesQuiChangent(configuration, regle, liste) {
+        const conf = configuration || {};
+        const visee = regle === REGLES_RETENU.RECENT ? REGLES_RETENU.RECENT : REGLES_RETENU.MEILLEUR;
+        if (visee === lireRegleRetenu(conf) || !conf.ensembleCiblesId) return { nombre: 0, das: [] };
+        const inscriptions = Array.isArray(liste) ? liste : (window.InscriptionsCibles ? window.InscriptionsCibles.lireToutes() : []);
+        const das = [];
+        (Array.isArray(inscriptions) ? inscriptions : []).forEach(e => {
+            if (e && e.ensembleId === conf.ensembleCiblesId && e.da != null && das.indexOf(String(e.da)) < 0) das.push(String(e.da));
+        });
+        const autre = Object.assign({}, conf, { niveauRetenu: visee });
+        const changent = das.filter(da => !_memeNote(lireEleve(conf, da, inscriptions).note, lireEleve(autre, da, inscriptions).note));
+        return { nombre: changent.length, das: changent };
     }
 
     /** Le nom à montrer pour une cible sans donnée : celui du niveau « sans donnée » de l'échelle (règle 3). */
@@ -339,10 +421,14 @@
         ETATS,
         MOTIFS,
         DOUBLE_SEUIL_DEFAUT,
+        REGLES_RETENU,
+        TEXTES_REGLE,
         codeNorme,
         ordreDeLEchelle,
+        lireRegleRetenu,
         retenirDansLHistorique,
         retenirParCible,
+        notesQuiChangent,
         lireDoubleSeuil,
         aDesCiblesTerminales,
         calculerNote,

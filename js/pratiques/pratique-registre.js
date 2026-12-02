@@ -1713,7 +1713,8 @@ function resultatBinaireCompte(evaluation, evaluations) {
 /**
  * LA COPIE PORTE UNE ÉVALUATION — le statut « Évalué » de la liste, de la pastille d'une copie et du rythme. Depuis
  * Beta 99.30, une copie sans critère noté (un jeton de délai seul) n'est pas évaluée ; un résultat saisi au tableau
- * de notation n'a pas de critères par nature, et il l'est (9 nov. 2026). Ne décide PAS si la copie compte dans la
+ * de notation n'a pas de critères par nature, et il l'est (9 nov. 2026) : un niveau, un jugement « acceptable », ou des
+ * points (2 déc. 2026 : sans eux, la Liste disait « Non reçu » à côté de la note). Ne décide PAS si la copie compte dans la
  * note : `evaluationEntreDansLaNote` et `evaluationCompteEnSpecifications` le font.
  * @param {Object} evaluation
  * @returns {boolean}
@@ -1722,7 +1723,10 @@ function copiePorteUneEvaluation(evaluation) {
     if (!evaluation) return false;
     if (Array.isArray(evaluation.criteres) && evaluation.criteres.length > 0) return true;
     if (evaluation.sansGrille !== true) return false;
-    return resultatAcceptableSansGrille(evaluation) !== null || !!evaluation.niveauFinal;
+    if (resultatAcceptableSansGrille(evaluation) !== null || !!evaluation.niveauFinal) return true;
+    // Un résultat inscrit EN POINTS (29 nov. 2026) ne porte ni niveau ni jugement : son chiffre est son évaluation.
+    // Le zéro est une valeur (0 point inscrit est un résultat) ; `null` (un jugement par spécifications) n'en est pas une.
+    return typeof evaluation.noteFinale === 'number' && Number.isFinite(evaluation.noteFinale);
 }
 
 /**

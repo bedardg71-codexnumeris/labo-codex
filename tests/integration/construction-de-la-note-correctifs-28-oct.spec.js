@@ -10,7 +10,7 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 // Consigne `plans de travail/CONSIGNE-LOT-2026-10-28-construction-de-la-note-correctifs.md`, § 2.
 //   1. E4 : une reprise accordée en sommative, par `appliquerJetonReprise` (originale gardée) : la note ne bouge pas
 //      avant la réévaluation (86 ; avant le correctif : 90, la Dissertation sortait), puis la reprise la remplace (92).
-//   2. E7 : l'export, par le bouton réel, d'une pratique sans « Notes finalisées » : « provisoire » ; cochée : « final ».
+//   2. E7 : l'export, par le bouton réel, d'une pratique sans « Notes finales » : « provisoire » ; cochée : « final ».
 //   3. La retouche (E15, E16 ; consigne `…-correctifs-retouche.md`, § 2) : pendant la fenêtre, la Liste dit
 //      « Compte jusqu'à sa reprise » sur l'originale, sans grisé, et l'indice C la compte remise ; réévaluée, « Remplacée ».
 // Noms fictifs.
@@ -87,7 +87,7 @@ test('E4 · sommative : une reprise accordée ne sort pas la Dissertation de la 
 });
 
 for (const [notesFinales, statut] of [[false, 'provisoire'], [true, 'final']]) {
-    test(`E7 · l'export par le bouton réel : « Notes finalisées » ${notesFinales ? 'cochée' : 'non cochée'} → « ${statut} »`, async ({ page }) => {
+    test(`E7 · l'export par le bouton réel : « Notes finales » ${notesFinales ? 'cochée' : 'non cochée'} → « ${statut} »`, async ({ page }) => {
         test.setTimeout(60000);
         const erreurs = await ouvrir(page, notesFinales);
         await page.evaluate(() => { window.afficherSection('conception'); window.afficherSousSection('conception-pratiques-notation'); });

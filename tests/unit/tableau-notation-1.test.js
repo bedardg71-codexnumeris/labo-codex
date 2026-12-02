@@ -168,6 +168,12 @@ describe('B · les prédicats du registre', () => {
         expect(registre.copiePorteUneEvaluation(binaire({ acceptable: false }))).toBe(true);
         expect(registre.copiePorteUneEvaluation({ criteres: [], jetonDelaiApplique: true })).toBe(false);
         expect(registre.copiePorteUneEvaluation({ sansGrille: true, criteres: [] })).toBe(false);
+        // En points (29 nov. 2026) : ni niveau ni « acceptable », le chiffre seul ; le zéro inscrit est un résultat.
+        const enPoints = (points, sur) => ({ sansGrille: true, criteres: [], niveauFinal: '', noteFinale: (points / sur) * 100, echelleId: null, pointsInscrits: points, pointsSur: sur });
+        expect(registre.copiePorteUneEvaluation(enPoints(15, 20))).toBe(true);
+        expect(registre.copiePorteUneEvaluation(enPoints(0, 20))).toBe(true);
+        expect(registre.copiePorteUneEvaluation({ sansGrille: true, criteres: [], niveauFinal: '', noteFinale: null })).toBe(false);
+        expect(registre.copiePorteUneEvaluation({ criteres: [], noteFinale: 75 })).toBe(false);   // sans la marque « sans grille », un chiffre seul ne suffit pas
         expect(registre.libelleJugementSansGrille(binaire())).toBe('Acceptable');
         expect(registre.libelleJugementSansGrille(binaire({ acceptable: false }))).toBe('Non acceptable');
         expect(registre.libelleJugementSansGrille(COPIE_GRILLE)).toBeNull();
@@ -379,6 +385,8 @@ describe('E · l\'écran (sécurité et règle dite)', () => {
     it('E3 la règle des standards se dit avec les réglages de la pratique (mots validés par Grégoire, 9 nov. 2026)', () => {
         expect(ecran.phraseRegleStd({ portfolio: { nombreARetenir: 3, methodeSelection: 'recents' } }, false)).toBe('La note retient les 3 productions les plus récentes.');
         expect(ecran.phraseRegleStd({ portfolio: { nombreARetenir: 4, methodeSelection: 'meilleurs' } }, true)).toBe('La note retient les 4 meilleures productions, et la terminale.');
+        // ↻ 2 déc. 2026 (retouches de la 1.262, texte 3.3) : ce banc ne charge pas le module de la fiche ; c'est le repli. La
+        // phrase neuve, sur le module, est jugée par textes-retouches-1262-2026-12-02.
         expect(ecran.phraseRegleStd({ categories: { actif: true }, portfolio: {} }, false)).toBe('La note retient les catégories de ta pratique.');
     });
 });

@@ -8,12 +8,14 @@
  * rangées, les CIBLES en colonnes (au lieu des productions). `tableau-notation.js` reconnaît la famille (code CIB), bâtit
  * la liste des étudiant·es et des productions du groupe, et délègue le dessin ici.
  *
- * UNE CASE montre le NIVEAU RETENU (lot 3, 21 nov. 2026 : le meilleur niveau parmi les inscriptions non annulées qui
- * portent un niveau ; il ne redescend pas, seule une annulation le fait baisser ; `NoteCibles`, js/pratiques/note-cibles.js)
+ * UNE CASE montre le NIVEAU RETENU (lot 3, 21 nov. 2026), selon la règle de la pratique (30 nov. 2026, `NoteCibles`,
+ * js/pratiques/note-cibles.js, règle 0) : sous « meilleur », le meilleur niveau parmi les inscriptions non annulées qui
+ * portent un niveau, qui ne redescend pas (seule une annulation le fait baisser) ; sous « recent », le dernier niveau inscrit.
  * et, en petit, combien d'inscriptions elle porte. Une cible sans donnée (aucune inscription, ou seulement des remarques)
  * porte le NOM du niveau « sans donnée » de l'échelle, jamais un vide ni un zéro. Ordre des niveaux illisible : rien n'est
  * retenu, et le motif se lit au-dessus du tableau. Surface neutre et point de la couleur du niveau, comme au lot 2.
- * Si le dernier niveau inscrit est plus bas que le retenu, l'historique de la case le dit, en clair (sans bulle).
+ * Si le dernier niveau inscrit est plus bas que le retenu (« meilleur »), ou si un niveau plus élevé que le retenu a déjà été
+ * démontré (« recent »), l'historique de la case le dit, en clair (sans bulle).
  *
  * LA NOTE (lot 4) : une colonne au bout de chaque rangée. La note (arrondie comme l'indice P, `arrondirIndiceSurCent`) ;
  * pendant la session, tant qu'une cible est sans donnée, « En attente » et les cibles nommées, sans bulle ; « Non
@@ -50,13 +52,15 @@
         terminale: 'terminale',
         // Lot 3 : la case montre le niveau retenu (mots PROPOSÉS, TEXTES-2026-11-21-par-standards-lots-3-4.md).
         legende: 'Une case montre le niveau retenu : le meilleur niveau inscrit, qui ne redescend pas. Le petit nombre dit combien d’inscriptions elle porte.',
+        // 30 nov. 2026, la règle « le niveau le plus récent » (mots PROPOSÉS par Claude Code, à relire : la légende suit la règle).
+        legendeRecent: 'Une case montre le niveau retenu : le dernier niveau inscrit. Le petit nombre dit combien d’inscriptions elle porte.',
         legendeSansDonnee: (nom) => `« ${nom} » : aucun niveau inscrit pour cette cible (sans donnée).`,
         // Complément 9 h 17 : une inscription sans niveau (« remarque », mot PROPOSÉ).
         legendeRemarques: '✎ : des traces à lire, aucun niveau encore.',   // mots de Grégoire, 24 nov. 2026, 18 h 58
         // Lot 4 : la colonne de la note.
         colNote: 'Note',
         legendeNote: 'Note : la moyenne pondérée des niveaux retenus. Tant qu’une cible est sans donnée, pas de note : les cibles en attente sont nommées.',
-        legendeNoteFinale: 'Note : la moyenne pondérée des niveaux retenus. Notes finalisées : une cible sans donnée compte pour 0\u00a0%.',
+        legendeNoteFinale: 'Note : la moyenne pondérée des niveaux retenus. Notes finales : une cible sans donnée compte pour 0\u00a0%.',
         noteEnAttente: 'En attente',
         noteAttenteDe: (etiquettes) => etiquettes.join(', '),
         noteNonCalculable: 'Non calculable',
@@ -70,6 +74,8 @@
         retenuSansDonnee: (nom) => `Sans donnée : « ${nom} ». Aucun niveau n’est inscrit pour cette cible.`,
         retenuSansDonneeInscrit: 'Ce niveau dit « sans donnée » : pendant la session, la cible est en attente ; à l’arrêt des notes, elle compte pour 0\u00a0%.',
         dernierPlusBas: (nom, date) => `Le dernier niveau inscrit, ${nom} (le ${date}), est plus bas : le niveau retenu ne redescend pas.`,
+        // 30 nov. 2026, sous « le niveau le plus récent » : l'inverse devient utile (mots PROPOSÉS par Claude Code, à relire).
+        plusHautDemontre: (nom, date) => `Un niveau plus élevé, ${nom} (le ${date}), a déjà été démontré : le niveau retenu est le plus récent.`,
         retenuIllisible: 'Aucun niveau n’est retenu :',
         marqueRetenu: 'niveau retenu',
         caseIllisible: 'ordre des niveaux illisible',
@@ -229,6 +235,7 @@
         ctx.nomSansDonnee = N().nomSansDonnee({ niveauSansDonnee: ctx.niveauSansDonnee });
         ctx.notesFinales = conf.notesFinales === true;
         ctx.doubleSeuil = N().lireDoubleSeuil(conf);
+        ctx.regleRetenu = N().lireRegleRetenu(conf);   // règle 0 (30 nov. 2026) : « meilleur » sans réglage
     }
 
     function _niveauDuCode(ctx, code) {
@@ -292,11 +299,11 @@
 
     /**
      * Le niveau retenu de chaque cible, et la note, pour un·e étudiant·e : `NoteCibles` sur le contexte déjà lu (une
-     * lecture des inscriptions pour la classe). Même calcul que `calculerPerformance` de la pratique.
+     * lecture des inscriptions pour la classe). Même calcul que `calculerPerformance` de la pratique, la règle comprise.
      */
     function eleveDuContexte(ctx, da) {
         const retenue = N().retenirParCible({ liste: ctx.inscriptions, da, ensembleId: ctx.ensemble.id, cibles: ctx.cibles,
-            echelle: ctx.echelle, codeSansDonnee: ctx.codeSansDonnee });
+            echelle: ctx.echelle, codeSansDonnee: ctx.codeSansDonnee, regle: ctx.regleRetenu });
         const note = N().calculerNote({ retenue, notesFinales: ctx.notesFinales, doubleSeuil: ctx.doubleSeuil });
         return { retenue, note, parCible: new Map(retenue.lignes.map(l => [l.cible.id, l])) };
     }
@@ -382,7 +389,8 @@
         const tete = `<h3 class="tn-titre" tabindex="-1">${esc(MOTS.titre)}</h3><p class="tn-intro">${esc(MOTS.intro)}</p>`;
         if (ctx.vide) return `${tete}${_bandeauHTML(ctx, false)}<p class="tn-etat-vide">${esc(ctx.vide)}</p>${_gesteVideHTML(ctx)}`;
         const rangees = ctx.etudiants.map((e, i) => _rangeeHTML(ctx, e, i)).join('');
-        const legendes = [MOTS.legende, MOTS.legendeSansDonnee(ctx.nomSansDonnee)]
+        const legende = ctx.regleRetenu === N().REGLES_RETENU.RECENT ? MOTS.legendeRecent : MOTS.legende;
+        const legendes = [legende, MOTS.legendeSansDonnee(ctx.nomSansDonnee)]
             .concat(rangees.indexOf('tc-case--remarques') !== -1 ? [MOTS.legendeRemarques] : [])
             .concat([ctx.notesFinales ? MOTS.legendeNoteFinale : MOTS.legendeNote]);
         return `${tete}${_bandeauHTML(ctx, true)}${_echelleHTML(ctx)}${_ordreIllisibleHTML(ctx)}
@@ -640,7 +648,8 @@
 
     /**
      * Le niveau retenu d'une case, en clair (lot 3) : le niveau et la date où il a été inscrit ; ou « sans donnée » et le
-     * nom de ce niveau ; et, si le dernier niveau inscrit est plus bas, la phrase qui le dit — lisible sans bulle.
+     * nom de ce niveau ; et, si le dernier niveau inscrit est plus bas (« meilleur »), ou si un niveau plus élevé a déjà été
+     * démontré (« recent », 30 nov. 2026), la phrase qui le dit — lisible sans bulle.
      * @param {Object} ctx
      * @param {Object} ligne - une ligne de `NoteCibles.retenirParCible`
      */
@@ -656,7 +665,9 @@
         const style = ` style="--tn-couleur: ${esc(_couleur(ligne.niveau))}"`;
         const sansDonnee = ligne.sansDonneeInscrit ? `<p class="tc-retenu-ligne tc-aide">${esc(MOTS.retenuSansDonneeInscrit)}</p>` : '';
         const plusBas = ligne.dernierPlusBas
-            ? `<p class="tc-retenu-ligne tc-retenu-plus-bas">${esc(MOTS.dernierPlusBas(_nomEtCode(ligne.dernierNiveau, ligne.dernier.niveau), dateLisible(ligne.dernier.date)))}</p>` : '';
+            ? `<p class="tc-retenu-ligne tc-retenu-plus-bas">${esc(MOTS.dernierPlusBas(_nomEtCode(ligne.dernierNiveau, ligne.dernier.niveau), dateLisible(ligne.dernier.date)))}</p>`
+            : (ligne.plusHautDemontre
+                ? `<p class="tc-retenu-ligne tc-retenu-plus-haut">${esc(MOTS.plusHautDemontre(_nomEtCode(ligne.plusHautNiveau, ligne.plusHaut.niveau), dateLisible(ligne.plusHaut.date)))}</p>` : '');
         // Au profil (`details`) : son origine et sa rétroaction, celles de l'inscription retenue.
         const plus = details ? `<p class="tc-retenu-ligne">${esc(origineLue(ligne.retenu))}</p>`
             + (ligne.retenu.noteBreve ? `<p class="tc-retenu-ligne"><strong>${esc(MOTS.retroaction)} :</strong> ${esc(ligne.retenu.noteBreve)}</p>` : '') : '';

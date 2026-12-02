@@ -53,7 +53,7 @@ describe('#333 — construction des lignes de synthèse', () => {
     const contexte = {
         groupe: '00001', cours: 'Littérature', trimestre: 'H2026',
         pratiqueId: 'prat-1', pratiqueCode: 'STD', pratiqueNom: 'PAN-Standards',
-        notesFinales: true   // E7 (28 oct. 2026) : « final » exige la case « Notes finalisées »
+        notesFinales: true   // E7 (28 oct. 2026) : « final » exige la case « Notes finales »
     };
     // note constructible / non constructible / provisoire
     const simuler = (da) => {
@@ -81,7 +81,7 @@ describe('#333 — construction des lignes de synthèse', () => {
         expect(lignes[2][9]).toBe('provisoire');
     });
 
-    it('E7 (28 oct. 2026) — « Notes finalisées » non cochée : « provisoire », même quand la note est complète', () => {
+    it('E7 (28 oct. 2026) — « Notes finales » non cochée : « provisoire », même quand la note est complète', () => {
         const lignes = X.construireLignesSynthese(etudiants, Object.assign({}, contexte, { notesFinales: false }), simuler);
         expect(lignes.map(l => l[9])).toEqual(['provisoire', 'non constructible', 'provisoire']);
         expect(X.construireLignesSynthese(etudiants, { pratiqueId: 'prat-1' }, simuler)[0][9]).toBe('provisoire');   // case absente

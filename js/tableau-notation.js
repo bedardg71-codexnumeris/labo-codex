@@ -40,6 +40,12 @@
         avecGrille: 'évaluée avec une grille ; toucher pour l’ouvrir',
         aucunePratique: 'Ce groupe-cours n’a pas de pratique de notation. Choisis-en une dans Conception › Pratiques : le tableau suivra ses réglages.',
         autreFamille: 'Le tableau de notation sert aux pratiques par niveaux (cumulatives ou hybrides) et par spécifications. Pour la pratique de ce groupe-cours, la Liste reste la vue de tes évaluations.',
+        /* UNE CUMULATIVE QUI N'INSCRIT PAS EN POINTS (2 déc. 2026, cas vécu par un testeur). Textes posés par Cowork, à
+           relire par Grégoire sur l'aperçu. Le geste n'est dit que s'il est possible : quand le groupe a déjà des résultats,
+           l'inscription est figée (le verrou de l'écran simple) et la phrase du geste serait fausse. Les titres entre
+           guillemets sont ceux de l'écran simple (`VueSimple.MOTS.inscription`), lus, jamais recopiés. */
+        cumulativeSansPoints: 'Le tableau sert aux pratiques dont les résultats s’inscrivent en points ou en niveaux. Dans la pratique de ce groupe-cours, ils viennent de tes évaluations avec une grille : la Liste reste leur vue.',
+        cumulativeSansPointsGeste: (enPoints, titre) => `Pour inscrire tes résultats au tableau, ouvre la fiche de la pratique et choisis « ${enPoints} » sous « ${titre} ».`,
         aucunEleve: 'Aucun·e étudiant·e dans ce groupe-cours. Ajoute ta liste dans Cadre › Trimestre pour remplir le tableau.',
         aucuneProduction: 'Aucune production n’entre dans la note de ta pratique. Crée tes productions dans Conception › Productions.',
         sansEchelle: 'Ni tes productions ni ta pratique n’ont d’échelle dont les niveaux portent une valeur : aucun niveau ne peut être saisi.',
@@ -148,8 +154,10 @@
         const donnees = designation.donnees || {};
         const config = (typeof obtenirConfigPratiqueActive === 'function' ? obtenirConfigPratiqueActive() : null) || {};
         // Une pratique cumulative (code SOM) n'a de tableau que si elle est en points ; toute autre garde le message « autre famille ».
-        const reglages = _reglagesDeLInscription(donnees, config);
-        if (D().FAMILLES_DU_TABLEAU.indexOf(famille) < 0 && !(reglages.points && famille === 'SOM')) return { etat: 'autre-famille' };
+        const reglages = _reglagesDeLInscription(donnees, config, famille);
+        if (D().FAMILLES_DU_TABLEAU.indexOf(famille) < 0 && !reglages.points) {
+            return { etat: 'autre-famille', cumulativeSansPoints: _cumulativeSansPoints(designation, famille) };
+        }
         return {
             etat: 'ok', famille, pratiqueId: designation.id, pratiqueNom: donnees.nom || '',
             points: reglages.points, repriseOfferte: reglages.repriseOfferte, repriseCompte: reglages.repriseCompte,
@@ -159,15 +167,31 @@
     }
 
     /**
+     * Une cumulative qui a une fiche (une entrée de bibliothèque) et n'inscrit pas en points (2 déc. 2026) : le message le
+     * dit, avec le geste pour en sortir tant que l'inscription n'est pas figée (`VueSimpleDonnees.aDesResultats`, le verrou
+     * de l'écran simple). null pour toute autre pratique : son message ne change pas.
+     * @returns {?{pratiqueId: string, figee: boolean}}
+     */
+    function _cumulativeSansPoints(designation, famille) {
+        const VSD = window.VueSimpleDonnees;
+        if (famille !== 'SOM' || !designation.donnees || !VSD) return null;
+        const groupes = db.getSync(cle('groupesCours'), []) || [];
+        const evaluations = db.getSync(cle('evaluationsSauvegardees'), []) || [];
+        return { pratiqueId: designation.id, figee: VSD.aDesResultats(designation.donnees, groupes, evaluations) };
+    }
+
+    /**
      * Comment la pratique inscrit un résultat (29 nov. 2026). EN POINTS : elle le dit elle-même (`configuration.inscription`).
      * LA REPRISE À DEUX RÉSULTATS : en vue simple seulement, quand la règle de déduction dit que la pratique offre des
      * reprises (`hybrideParReprises`, registre) ; son réglage dit quel résultat compte ensuite.
      */
-    function _reglagesDeLInscription(donnees, config) {
+    function _reglagesDeLInscription(donnees, config, famille) {
         const c = Object.assign({}, config, donnees.configuration || {});
         const deduite = (_presentation && typeof familleDeduiteDeLaPratiqueActive === 'function') ? familleDeduiteDeLaPratiqueActive() : null;
         return {
-            points: c.inscription === 'points',
+            // « En points » ne se lit que pour une pratique qui cumule (2 déc. 2026) : le champ peut rester sur une pratique
+            // dont le type a été changé dans la fiche (par spécifications), et son tableau garde alors ses cases d'avant.
+            points: c.inscription === 'points' && (famille === 'SOM' || famille === 'STD'),
             repriseOfferte: !!(deduite && deduite.hybrideParReprises),
             repriseCompte: c.repriseCompte === 'reprise' ? 'reprise' : 'meilleur'
         };
@@ -573,12 +597,25 @@
         const methode = modele.cle;
         // Une méthode inconnue coupe à N dans l'ordre de stockage et se dit ici « les N meilleures » : aucune pratique
         // écrite par l'application n'en porte (trouvaille 6 du rapport du 28 nov. 2026, sans conséquence observable).
+        // Retouches de la 1.262 (textes 3.3 et 3.8, tranchés par Cowork le 2 déc. 2026) : à deux blocs, la règle du bloc
+        // Sélection dite par sa tournure validée (`FicheDeuxBlocs.sujetDeLaRegle`, sans majuscule), au lieu des
+        // « catégories » d'avant ; « parmi » dit « la meilleure moitié », comme la fiche. Sans le module : les mots d'avant.
+        const tournure = (regle, nombre) => {
+            const F = window.FicheDeuxBlocs;
+            if (!F || typeof F.sujetDeLaRegle !== 'function') return null;
+            const t = F.sujetDeLaRegle(regle, nombre);
+            return t.charAt(0).toLowerCase() + t.slice(1);
+        };
+        const tournureSelection = (methode === 'hybride' && modele.selection) ? tournure(modele.selection.regle, n) : null;
+        const tournureParmi = methode === 'recents-meilleurs' ? tournure('recents-meilleurs', n) : null;
         const phrases = {
             meilleurs: `les ${n} meilleures productions`,
             recents: `les ${n} productions les plus récentes`,
-            'recents-meilleurs': `${n} productions, récentes parmi les meilleures`,
+            'recents-meilleurs': tournureParmi ? `${tournureParmi} des productions` : `${n} productions, récentes parmi les meilleures`,
             tous: 'toutes les productions évaluées',
-            hybride: 'les catégories de ta pratique'
+            hybride: tournureSelection
+                ? `${tournureSelection} du bloc Sélection et les productions du bloc Obligatoires`
+                : 'les catégories de ta pratique'
         };
         const base = phrases[methode] || phrases.meilleurs;
         return `La note retient ${base}${avecTerminale ? ', et la terminale' : ''}.`;
@@ -719,11 +756,27 @@
     /** L'état sans tableau. En vue simple : les mots de la vue simple, et le geste qui débloque (« + Production »…). */
     function _etatVideHTML(ctx) {
         const p = _presentation;
+        if (ctx.etat === 'autre-famille' && ctx.cumulativeSansPoints) return _cumulativeSansPointsHTML(ctx.cumulativeSansPoints);
         const cleMot = MESSAGES_ETAT[ctx.etat];
         const mot = (p && p.mots && p.mots[cleMot]) || MOTS[cleMot] || '';
         const geste = p && p.gestes && p.gestes[ctx.etat];
         const bouton = geste ? `<p class="tn-etat-geste"><button type="button" class="btn btn-principal" data-action="${esc(geste.action)}"${geste.param ? ` data-param="${esc(geste.param)}"` : ''}>${esc(geste.libelle)}</button></p>` : '';
         return `<p class="tn-etat-vide">${esc(mot)}</p>${bouton}`;
+    }
+
+    /** La phrase du geste d'une cumulative sans points, avec les mots de l'écran simple ; vide quand l'inscription est figée. */
+    function phraseDuGesteEnPoints(c, modele) {
+        const I = (window.VueSimple && window.VueSimple.MOTS && window.VueSimple.MOTS.inscription) || null;
+        return (c && !c.figee && I) ? modele(I.points, I.titre) : '';
+    }
+
+    /** Une cumulative qui n'inscrit pas en points : la condition, et le geste pour en sortir (en vue étendue, la porte de sa fiche). */
+    function _cumulativeSansPointsHTML(c) {
+        const p = _presentation;
+        const base = (p && p.mots && p.mots.cumulativeSansPoints) || MOTS.cumulativeSansPoints;
+        const geste = phraseDuGesteEnPoints(c, (p && p.mots && p.mots.cumulativeSansPointsGeste) || MOTS.cumulativeSansPointsGeste);
+        const bouton = (!p && geste) ? `<p class="tn-etat-geste"><button type="button" class="btn btn-principal" data-action="ouvrirReglagesPratique" data-param="${esc(c.pratiqueId)}">${esc(MOTS.reglages)}</button></p>` : '';
+        return `<p class="tn-etat-vide">${esc(base + (geste ? ' ' + geste : ''))}</p>${bouton}`;
     }
 
     /** La phrase sur les critères : en vue simple, seulement si l'utilisateur a une grille (arrêté par Grégoire, 9 nov. 2026). */
@@ -1284,7 +1337,7 @@
         const ctx = construireContexte();
         // « Par standards » (vue simple, 21 nov. 2026) : les notes du moteur des cibles, par le tableau des cibles.
         if (ctx.etat === 'cibles') return window.TableauCibles.notesDuGroupe(ctx);
-        if (ctx.etat !== 'ok' && ctx.etat !== 'aucune-production') return { etat: ctx.etat, finales: false, lignes: [] };
+        if (ctx.etat !== 'ok' && ctx.etat !== 'aucune-production') return { etat: ctx.etat, finales: false, lignes: [], cumulativeSansPoints: ctx.cumulativeSansPoints || null };
         const lignes = ctx.etudiants.map(e => {
             const r = _resultatEleve(e.da, ctx);
             const detail = r.note === null ? (r.cause || (r.aDesCopies ? MOTS.nonCalculable : MOTS.enAttente)) : r.detail;
@@ -1322,7 +1375,7 @@
         normeDeLEleve,         // le profil et le PDF : la norme du tableau pour une personne (11 nov. 2026)
         MOTS,                  // vue simple : les mots validés, repris tels quels (gelés)
         construireHTML,        // exposés pour le banc (tests/unit/tableau-notation-1.test.js)
-        phraseRegleStd,
+        phraseRegleStd, phraseDuGesteEnPoints,
         couleurSure
     };
 })();

@@ -35,7 +35,10 @@ describe('Volet B étape 2 · canonisation de la production', () => {
     });
 
     it('Unité 2 · le chargement du formulaire matériel normalise pour retrouver l\'option', () => {
-        expect(gestion).toMatch(/setValeurChamp\('mat-pratique-type',.*normaliserIdPratique\(pratique\.type\)/);
+        // ↻ 1er déc. 2026 (retouches de la 1.262) : le type se lit là où le moteur le lit (`typeEnregistreDeLaPratique` :
+        // `type`, puis `configuration.type`), normalisé une fois, et c'est cette forme qui pose le menu.
+        expect(gestion).toMatch(/const typeCanon = \(typeof normaliserIdPratique === 'function' \? normaliserIdPratique\(typeLu\) : typeLu\);/);
+        expect(gestion).toContain("setValeurChamp('mat-pratique-type', typeCanon || '');");
     });
 
     it('#319 Lot 1 · le flux interne du wizard est canonique de bout en bout (canonVersInterne retiré)', () => {

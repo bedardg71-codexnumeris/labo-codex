@@ -19,7 +19,7 @@
  *   R8  le double seuil : éteint d'office ; allumé, plafond si la moyenne des terminales est INFÉRIEURE au seuil ; sans
  *       terminale, il ne joue pas ;
  *   R9  pendant la session : aucune note tant qu'une cible est sans donnée ; les cibles en attente, nommées ;
- *   R10 à l'arrêt des notes (« Notes finalisées ») : une cible sans donnée compte pour 0 % ;
+ *   R10 à l'arrêt des notes (« Notes finales ») : une cible sans donnée compte pour 0 % ;
  *   R11 le niveau « sans donnée » inscrit se traite comme une cible sans inscription ;
  *   R12 une valeur ponctuelle manquante : « non calculable », son motif, jamais un chiffre ; le récit du profil ;
  *   R13 les lecteurs : la note de la pratique est celle du tableau et du profil ; null, jamais 0 ; le sens inverse (ni
@@ -353,14 +353,14 @@ describe('R9 · pendant la session, aucune note chiffrée tant qu\'une cible est
 });
 
 /* ================================================================ R10 — l'arrêt des notes */
-describe('R10 · à l\'arrêt des notes (« Notes finalisées »), une cible sans donnée compte pour 0 %', () => {
+describe('R10 · à l\'arrêt des notes (« Notes finales »), une cible sans donnée compte pour 0 %', () => {
     it('« Avancé » sur une cible, rien sur les deux autres : (100 + 0 + 0) ÷ 4 = 25', () => {
         const m = monter({ inscriptions: [I(ZOE, 'cib-a', '4', '2026-10-01'), I(ZOE, 'cib-b', null, '2026-10-02')] });
         const n4 = m.eleve(ZOE, Object.assign({}, CONF, { notesFinales: true })).note;
         expect(n4).toMatchObject({ etat: 'note', note: 25, enAttente: [] });
         expect(n4.lignes.map(l => l.compte)).toEqual(['retenu', 'zero-arret', 'zero-arret']);
     });
-    it('l\'arrêt des notes est la case « Notes finalisées » de la fiche (`configuration.notesFinales`), celle que lit l\'export', () => {
+    it('l\'arrêt des notes est la case « Notes finales » de la fiche (`configuration.notesFinales`), celle que lit l\'export', () => {
         expect(lire('js/pratiques-gestion.js')).toContain("configurations[index].configuration.notesFinales = getCheckbox('mat-notes-finales');");
         expect(lire('js/export-resultats-finaux.js')).toContain('cfg.notesFinales === true');
         expect(lire('js/pratiques/note-cibles.js')).toContain('const notesFinales = conf.notesFinales === true;');
@@ -594,7 +594,7 @@ describe('R15 · les coches des critères ne sont lues par aucun calcul ; une re
  *      ROUGE (1) : « sans aucune cible terminale, il ne joue pas, même allumé ; l'écran a d… ».
  * BT9 (R9) `calculerNote` : l'attente retirée (les cibles sans donnée comptent pour rien pendant la session).
  *      ROUGE (4) : « il est bien le niveau retenu de la cible (montré comme un niveau), mai… » ; « calculerPerformance rend la note du moteur (0-1), le récit la même ; n… » ; « au tableau et au profil, les cibles en attente se lisent dans le texte… » ; ….
- * BT10 (R10) `calculerNote` : « Notes finalisées » ignorée.
+ * BT10 (R10) `calculerNote` : « Notes finales » ignorée.
  *      ROUGE (2) : « « Avancé » sur une cible, rien sur les deux autres : (100 + 0 + 0) ÷ 4… » ; « à l'arrêt des notes, elle compte pour 0 % : (100 + 75 + 0) ÷ 4 = 43,75 ».
  * BT11 (R11) `retenirParCible` : le niveau « sans donnée » inscrit compte comme une valeur pendant la session.
  *      ROUGE (1) : « il est bien le niveau retenu de la cible (montré comme un niveau), mai… ».

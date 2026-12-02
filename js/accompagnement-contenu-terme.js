@@ -481,7 +481,7 @@ const GLOSSAIRE = {
         terme: 'STD — PAN par standards',
         categorie: 'Pratiques de notation',
         etape: 'transversal',
-        definition: 'Pratique alternative de notation qui donne un niveau par cible d\'apprentissage du cours. La note vient du meilleur niveau démontré pour chaque cible. L\'étudiant·e progresse en montrant sa maîtrise, pas en accumulant des points.',
+        definition: 'Pratique alternative de notation qui donne un niveau par cible d\'apprentissage du cours. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible. L\'étudiant·e progresse en montrant sa maîtrise, pas en accumulant des points.',
         voir: 'Conception › Pratiques'
     },
 
@@ -612,7 +612,7 @@ const GLOSSAIRE = {
 
     'notes-finalisees': {
         cle: 'notes-finalisees',
-        terme: 'Notes finalisées',
+        terme: 'Notes finales',
         categorie: 'Pratiques de notation',
         etape: 'transversal',
         definition: 'Une case de la pratique de notation, à cocher quand les notes sont arrêtées. Les PDF de rétroaction titrent alors « Note finale », à la place de « Note actuelle du cours » (pratique cumulative) ou de « Note provisoire » (pratique alternative), et ne listent plus les « Artefacts à venir ». En mode « Deux blocs », une production obligatoire non remise compte alors pour zéro ; avant, elle est laissée de côté.',
