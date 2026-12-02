@@ -123,3 +123,17 @@ WebKit ciblé : les quinze réparés verts (32 passés, 4 sautés). `menu-demo` 
 Ligne 115 de l'ancienne consigne du 12 sept. : le chemin mort est retiré de la parenthèse, la phrase reste (retirer la ligne entière coupait la phrase en deux). Le CADRAGE n'est pas touché ; ses lignes sont dans la réponse à Grégoire.
 
 #1340 : dans le PDF de synthèse, un commentaire qui porte une longue chaîne sans espace débordait à droite ; corrigé par la branche des exports, absent des Nouvelles.
+
+---
+
+## Verdict WebKit complet du 2 déc., 15 h 21 à 17 h 37, sur `aafd19e2e` : ROUGE, 3 essais neufs — ARRÊTÉ, `main` intact
+
+Avant le verdict : les menus de la vue d'orthopédagogie rattachés au style de menu de l'application (`540efa87f`), passage ciblé vert (22 passés, 4 sautés), Vitest 13 552 verts, #1344 inscrit, captures commitées, branche poussée sur origin.
+
+`node scripts/verifier-playwright.mjs` sous `caffeinate -i`, secteur. **Code 1.** 29 specs vertes au second essai ; la bulle de la palette d'évaluation compacte (connue) verte au second essai ; **3 specs nouvellement rouges** :
+
+1. `parcours-1-et-2-2026-11-08.spec.js:120`, « menu : une seule entrée « Assistance »… » (l. 124) : la liste attendue du menu ne porte pas « Vue d'orthopédagogie ». Rejoué seul : rouge.
+2. `vue-simple.spec.js:1620`, « le menu ne porte que « Vue étendue » » (l. 1623) : une ligne visible attendue dans le menu, deux lues. Rejoué seul : rouge.
+3. `nous-faisons-evaluer-2026-11-20.spec.js`, 1180 × 820, « Partir d'un modèle »… : rouge deux fois sur deux au verdict, **vert rejoué seul** une fois. Cause non établie.
+
+Les deux premiers sont de la même famille que `menu-demo` : la ligne « Vue d'orthopédagogie », toujours offerte depuis `6055e53a7`, que ces essais ne connaissent pas. Mon recensement du 2 déc. (un `grep` sur les listes `'Vue simple']` et `'Vue étendue']`) ne les avait pas trouvés : ils comptent ou énumèrent le menu autrement. Rien n'est corrigé : la règle du mandat est l'arrêt.
