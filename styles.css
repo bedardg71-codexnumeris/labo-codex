@@ -3803,10 +3803,13 @@ button.apercu-algo-segment:hover, button.apercu-algo-segment:focus-visible {
    natif (mesuré : 23 px) — l'apparence du système retirée, le chevron dessiné, comme les menus de la bibliothèque.
    L'id du conteneur : `.mode-clair .contenu select { background: white }` (0,2,1) emporterait le chevron (vu en capture).
    ↻ Étape 4a (27 oct.) : les menus « Si [donnée] vaut 0 » de « Note calculée », même règle (mesuré : 23 px aussi).
-   ↻ 18 nov. 2026 (lot descripteurs-grille) : le menu « Niveaux de l’échelle » des descripteurs, même règle. */
+   ↻ 18 nov. 2026 (lot descripteurs-grille) : le menu « Niveaux de l’échelle » des descripteurs, même règle.
+   ↻ 2 déc. 2026 (1.264.0) : les menus de la vue d'orthopédagogie, même règle (mesuré : 23 px sous WebKit) ; leur
+   hauteur de 44 px et leur largeur sont dans css/orthopedagogie.css. */
 #listeCriteres .table-cas-selon select.controle-form,
 #listeCriteres .calc-cas-rangee select.controle-form,
-#listeCriteres .grille-attendu-echelle select.controle-form {
+#listeCriteres .grille-attendu-echelle select.controle-form,
+#orthopedagogie-hote select.controle-form {
     width: auto; max-width: 100%; height: 40px; min-height: 40px; padding: 0 32px 0 12px;
     color: var(--texte-principal); background-color: var(--surface-carte);
     appearance: none; -webkit-appearance: none; -moz-appearance: none;
