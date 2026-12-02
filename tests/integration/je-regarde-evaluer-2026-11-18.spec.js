@@ -319,7 +319,12 @@ function juge(page, t, m, { rangeesAMain }) {
             await expect(bulle(page).locator('.parcours-bulle-boutons button')).toHaveText(['Le refaire avec ma classe', 'Voir le parcours 4', 'Terminer']);
             await expect(bulle(page).locator('.parcours-bulle-suite-suggeree')).toHaveText(/^Suite suggérée\s: le parcours 4, «\sRecevoir les productions, rendre tes rétroactions\s»\.$/);
             // C5 (20 nov. 2026) : une flèche vers le point blanc de Yack Amical dans la bande « Performance (P) ».
-            await flecheVers(page, '#section-suivi .barre-indicateur .barre-etudiant[data-da="' + m.etudiantEvalue.da + '"]', 'étape 10, le point de Yack Amical');
+            // ↻ 2 déc. 2026 (assemblage 1.263.0) : le point de la bande « Performance (P) » seulement, comme le moteur le
+            // désigne (`pointDansLaBande`, js/parcours-evaluer.js). Le sélecteur d'avant prenait aussi les points de Yack
+            // dans les bandes A et C : l'union couvrait les trois bandes, et l'essai n'était vert que si la flèche arrivait
+            // PAR-DESSOUS (page défilée de 699 px, mesuré sur main). Sans défilement (la page est plus courte depuis le
+            // retrait des encarts de la démo), la flèche arrive par-dessus, à 5 px du point : juste, et jugée fausse.
+            await flecheVers(page, '#section-suivi :has(> h4[data-tooltip="tdb-performance"]) .barre-indicateur .barre-etudiant[data-da="' + m.etudiantEvalue.da + '"]', 'étape 10, le point de Yack Amical');
             expect((await lireBulle(page)).principal, 'trois boutons de même poids').toEqual([]);
             await expect(bulle(page).locator('.parcours-bulle-sortie')).toHaveCount(0);
             await expect(bulle(page).locator('.parcours-bulle-revue')).toHaveText(/Pour revoir une étape, touche «\s10 sur 10\s»\./);
