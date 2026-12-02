@@ -385,6 +385,8 @@ describe('E · l\'écran (sécurité et règle dite)', () => {
     it('E3 la règle des standards se dit avec les réglages de la pratique (mots validés par Grégoire, 9 nov. 2026)', () => {
         expect(ecran.phraseRegleStd({ portfolio: { nombreARetenir: 3, methodeSelection: 'recents' } }, false)).toBe('La note retient les 3 productions les plus récentes.');
         expect(ecran.phraseRegleStd({ portfolio: { nombreARetenir: 4, methodeSelection: 'meilleurs' } }, true)).toBe('La note retient les 4 meilleures productions, et la terminale.');
+        // ↻ 2 déc. 2026 (retouches de la 1.262, texte 3.3) : ce banc ne charge pas le module de la fiche ; c'est le repli. La
+        // phrase neuve, sur le module, est jugée par textes-retouches-1262-2026-12-02.
         expect(ecran.phraseRegleStd({ categories: { actif: true }, portfolio: {} }, false)).toBe('La note retient les catégories de ta pratique.');
     });
 });

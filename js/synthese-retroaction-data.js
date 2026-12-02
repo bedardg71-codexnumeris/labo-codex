@@ -1456,6 +1456,16 @@
         return enCours ? MOTS_OBLIGATOIRE_SANS_RESULTAT.travailEnCours : MOTS_OBLIGATOIRE_SANS_RESULTAT.brouillon;
     }
 
+    /**
+     * Retouches de la 1.262 (2 déc. 2026) : la règle du bloc Sélection, à deux blocs (`portfolio.blocs`, le calcul
+     * unique), pour le titre du bloc quand la pratique n'écrit pas de nombre à retenir (texte 3.7). Une clé de règle,
+     * aucun chiffre. null sans bloc Sélection.
+     */
+    function regleDuBlocSelection(portfolio) {
+        const bloc = portfolio && portfolio.blocs && portfolio.blocs.selection;
+        return (bloc && bloc.regle) || null;
+    }
+
     function decrireObligatoire(prod, da, evaluations, blocObligatoires, obtenirEcheance) {
         const terme = blocObligatoires.termes.find(t => t.productionId === prod.id && !t.absente);
         const comptee = terme ? evaluations.find(e => e.id === terme.evaluationId) : null;
@@ -1616,6 +1626,7 @@
                 nombreEvaluesSelection:   nombreEvaluesSelection,
                 nombreARetenirSelection:  nombreARetenirSelection,
                 regleSelection:           portfolio.methodeSelectionCle,   // dernière retouche du 29 nov. 2026 : la règle, pour la phrase du PDF
+            regleBlocSelection:       regleDuBlocSelection(portfolio),   // retouches de la 1.262 (2 déc. 2026) : la règle du bloc Sélection, à deux blocs
                 obligatoires:             obligatoiresTous.map(sansNote),
                 obligatoiresRetenus:      obligatoiresRetenus.length,
                 ponderationSelection:     null,
@@ -1636,6 +1647,7 @@
             nombreEvaluesSelection:   nombreEvaluesSelection,
             nombreARetenirSelection:  nombreARetenirSelection,
             regleSelection:           portfolio.methodeSelectionCle,   // dernière retouche du 29 nov. 2026 : la règle, pour la phrase du PDF
+            regleBlocSelection:       regleDuBlocSelection(portfolio),   // retouches de la 1.262 (2 déc. 2026) : la règle du bloc Sélection, à deux blocs
             obligatoires:             obligatoiresTous,
             obligatoiresRetenus:      obligatoiresRetenus.length,
             ponderationSelection:     ponderationSelection,

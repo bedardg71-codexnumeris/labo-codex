@@ -172,7 +172,9 @@ const MODELES_PRATIQUES_PREDEFINIS = {
     'STD-n-meilleurs': {
         id: 'STD-n-meilleurs',
         nom: 'N meilleures évaluations',
-        description: 'Garde les 7 meilleures évaluations sur 10, valorise la progression',
+        // Retouches de la 1.262 (cas 4, tranché par Cowork le 2 déc. 2026) : « sur 10 » retiré, le total dépend du cours ;
+        // la forme d'avant est rangée dans FORMES_ANTERIEURES_DES_MODELES.
+        description: 'Garde les 7 meilleures évaluations, valorise la progression',
         type: 'standards',
         auteur: 'Demo Labo Codex',
         discipline: 'Général',
@@ -224,6 +226,9 @@ const MODELES_PRATIQUES_PREDEFINIS = {
 const FORMES_ANTERIEURES_DES_MODELES = Object.freeze({
     'SOM-litterature': Object.freeze([
         Object.freeze({ nom: 'Modèle sommatif', description: 'Pour débuter avec une pratique sommative' })   // jusqu'au 28 nov. 2026
+    ]),
+    'STD-n-meilleurs': Object.freeze([
+        Object.freeze({ nom: 'N meilleures évaluations', description: 'Garde les 7 meilleures évaluations sur 10, valorise la progression' })   // jusqu'au 2 déc. 2026
     ])
 });
 

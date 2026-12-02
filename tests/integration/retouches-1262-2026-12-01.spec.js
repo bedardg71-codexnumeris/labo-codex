@@ -133,3 +133,32 @@ test('R3 · la case de la fiche s\'appelle « Notes finales »', async ({ page }
     await expect(etiquette).toHaveText('Notes finales');
     await expect(page.locator('#mat-notes-finales')).toBeChecked();
 });
+
+// Textes posés le 2 déc. 2026 (cas 1, accepté par Grégoire ; cas 2, tranché par Cowork) : la copie de « Hybride (démo) »,
+// le bloc Obligatoires coché à la main, reste vide. Banc des mots : tests/unit/textes-retouches-1262-2026-12-02.test.js.
+test('Cas 1 et 2 · le bloc Obligatoires coché et vide : la fiche le dit, et l\'annonce nomme les 9 productions du cours', async ({ page }) => {
+    test.setTimeout(90000);
+    const erreurs = await ouvrirLesPratiquesDeLaDemo(page);
+    await page.locator('#menuPratiques').selectOption({ label: NOM_HYBRIDE });
+    await page.getByRole('button', { name: 'Dupliquer pour créer ma pratique' }).click();
+    await expect(page.locator('#menuPratiques option:checked')).toHaveText('Hybride (démo) (copie)');
+    await page.locator('#mat-bloc-obligatoires-actif').check();
+
+    const plat = (t) => t.replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
+    const annonce = page.locator('.notifications-pile .notification-texte', { hasText: 'productions rangées dans le bloc Sélection' }).last();
+    await expect(annonce).toBeVisible();
+    expect(plat(await annonce.textContent())).toContain('9 productions rangées dans le bloc Sélection : « Artefact 1 », « Artefact 2 », '
+        + '« Artefact 3 », « Artefact 4 », « Artefact 5 », « Artefact 6 », « Artefact 7 », « Artefact 8 » et « Artefact 9 ».');
+    expect(await annonce.textContent()).not.toContain('Stratégies de lecture');   // les productions de l'autre cours
+
+    await expect(page.locator('#mat-selection-etat')).toHaveText(/16,67/);
+    expect(plat(await page.locator('#mat-selection-etat').textContent()))
+        .toBe('9 productions dans ce bloc. Chaque production retenue vaut 16,67 % de la note, sans compter l\'évaluation terminale.');
+    const enClair = await page.evaluate(() => [...document.querySelectorAll('#mat-note-en-clair p')].map((p) => p.textContent));
+    expect(enClair.map(plat)).toEqual([
+        'Les 6 meilleures des 9 productions du bloc Sélection comptent pour toute la note, tant que le bloc Obligatoires est vide.',
+        'Le bloc Obligatoires ne contient encore aucune production. Dès qu\'il en contiendra une, il comptera pour 35 %.',
+        'L\'évaluation terminale compte à part, selon sa pondération.'
+    ]);
+    expect(erreurs).toEqual([]);
+});

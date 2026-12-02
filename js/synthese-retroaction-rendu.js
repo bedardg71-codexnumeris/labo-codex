@@ -93,10 +93,40 @@
      * « Toutes » gardent les mots d'avant : aucune tournure validée n'entre dans la phrase (au rapport, pour Grégoire).
      */
     function lesNDuPdf(regle, n) {
-        if (regle !== 'recents' || typeof window === 'undefined' || !window.FicheDeuxBlocs
-            || typeof window.FicheDeuxBlocs.sujetDeLaRegle !== 'function') return `les ${n} meilleures`;
+        if (regle !== 'recents') return `les ${n} meilleures`;
+        return tournureDuPdf(regle, n) || `les ${n} meilleures`;
+    }
+
+    /** La tournure validée de la règle (`FicheDeuxBlocs.sujetDeLaRegle`), sans majuscule ; null sans le module de la fiche. */
+    function tournureDuPdf(regle, n) {
+        if (typeof window === 'undefined' || !window.FicheDeuxBlocs || typeof window.FicheDeuxBlocs.sujetDeLaRegle !== 'function') return null;
         const tournure = window.FicheDeuxBlocs.sujetDeLaRegle(regle, n);
         return tournure.charAt(0).toLowerCase() + tournure.slice(1);
+    }
+
+    /**
+     * RETOUCHES DE LA 1.262 (textes acceptés par Grégoire le 2 déc. 2026, 9 h 33 à 9 h 35) — la phrase « Voici … » du
+     * PDF hors deux blocs. Texte 3.1, règle « Les plus récentes parmi les meilleures » : « Voici les 3 plus récentes
+     * parmi la meilleure moitié de tes productions ». Texte 3.2, règle « Toutes » : « Voici les 4 productions comptées
+     * dans ta note » (les mots de la cumulative, validés le 24 sept. 2026). Sous les autres règles, la phrase d'avant.
+     */
+    function voiciDuPdf(regle, n) {
+        if (regle === 'tous') return `Voici les ${esc(n)} productions comptées dans ta note`;
+        const tournure = regle === 'recents-meilleurs' ? tournureDuPdf(regle, n) : null;
+        if (tournure) return `Voici ${esc(tournure)} de tes productions`;
+        return `Voici ${esc(lesNDuPdf(regle, n))} productions que tu as réalisées`;
+    }
+
+    /**
+     * RETOUCHES DE LA 1.262 (texte 3.7, accepté par Grégoire le 2 déc. 2026) — le titre du bloc Sélection quand la
+     * pratique n'écrit pas de nombre à retenir : « Sélection (les 2 plus récentes sur 5 évaluées) » ; sous la règle
+     * « parmi » : « Sélection (les 2 plus récentes parmi la meilleure moitié des 5 évaluées) » (« des », pas « sur » :
+     * le choix de Grégoire). Sous « Les meilleures », les mots d'avant, au caractère près.
+     */
+    function retenuesSansNombreDuPdf(regle, n, evaluees) {
+        const tournure = (regle === 'recents' || regle === 'recents-meilleurs') ? tournureDuPdf(regle, n) : null;
+        if (!tournure) return `les ${esc(n)} meilleures sur ${esc(evaluees)} évaluées`;
+        return `${esc(tournure)} ${regle === 'recents-meilleurs' ? 'des' : 'sur'} ${esc(evaluees)} évaluées`;
     }
 
     function esc(s) {
@@ -877,7 +907,7 @@
         const libelleRetenues = (typeof nARetenir === 'number')
             ? `${esc(nbSelection)} retenue${nbSelection > 1 ? 's' : ''} sur ${esc(nARetenir)} possible${nARetenir > 1 ? 's' : ''}`
               + (evaluesSel > nbSelection ? `, parmi ${esc(evaluesSel)} évaluées` : '')
-            : `les ${esc(nbSelection)} meilleures sur ${esc(evaluesSel)} évaluées`;
+            : retenuesSansNombreDuPdf(note.regleBlocSelection, nbSelection, evaluesSel);
         // #941 lot S1 (D4) — en sommative, toutes les copies évaluées comptent : rien n'est
         // « retenu ». Mots que l'élève lit, VALIDÉS par Grégoire le 24 sept. 2026.
         const libelleSommative = nbSelection === 1
@@ -889,7 +919,7 @@
             // et rien n'est comparé — mots de Grégoire (21 sept. 2026) : « la production retenue ».
             : (nbSelection === 1
                 ? 'Voici la production retenue'
-                : `Voici ${esc(lesNDuPdf(note.regleSelection, nbSelection))} productions que tu as réalisées`);
+                : voiciDuPdf(note.regleSelection, nbSelection));
         const itemsSelection = note.selection.map(art => {
             const marqueur = formaterNiveauNote(art.niveau, art.note);
             const ligne = `${esc(art.titre)}${marqueur ? ` (${esc(marqueur)})` : ''}${art.activite ? ' : ' + esc(art.activite) : ''}`;
