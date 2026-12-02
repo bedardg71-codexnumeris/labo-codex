@@ -141,6 +141,32 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 ## A faire
 
+### #1341 · Le dossier d'orthopédagogie ne part pas avec la Réserve, 2 décembre 2026 (décision de Grégoire pour le lot 1 ; inscrit par `claude/ortho-1-dossier-seance-niveau-ww6trg` sur son mandat, sans le régler)
+
+- [ ] **#1341 – Archiver un trimestre ou un groupe dans la Réserve n'emporte aucun dossier d'orthopédagogie.** Non vécu par Grégoire : conséquence connue et acceptée du rangement décidé le 2 déc. 2026. Les dossiers vivent dans la clé globale `dossiersService`, hors trimestre ; la Réserve travaille par trimestre et par groupe-cours (`js/reserve.js`, `CLES_GLOBALES_INCLUSES`). Le codex, lui, les emporte. **À décider avec Grégoire** : ce qu'une archive doit emporter d'un dossier qui traverse les trimestres (le dossier entier, ses séances de la période, rien). Schéma : `docs/orthopedagogie/SCHEMA-dossiers-service.md`, § 5. (Numéro à reprendre à la fusion si une autre branche l'a pris.)
+
+### #1342 · Orthopédagogie : ce qui suit le lot 1, 2 décembre 2026 (hors du lot par mandat de Grégoire ; inscrit par `claude/ortho-1-dossier-seance-niveau-ww6trg`, sans rien en faire)
+
+- [ ] **#1342 – Huit suites nommées par le mandat du lot 1, aucune commencée.** Bloquent le chantier de l'orthopédagogie, pas le lot livré. Le schéma du lot 1 les attend (`docs/orthopedagogie/SCHEMA-dossiers-service.md`).
+  1. **Fermer et rouvrir un épisode de service à l'écran.** Le champ `fin` existe ; aucun écran ne le pose. Une séance inscrite quand tous les épisodes sont fermés en ouvre un d'office.
+  2. **Les interventions et leur banque.** `episode.interventions` est vide, `seance.interventionId` aussi ; la forme d'une intervention reste à fixer.
+  3. **Les tampons dans la vue.** `observation.tampons` est vide.
+  4. **Les codes sur une copie et le diagnostic erreurs sur mots**, sans note.
+  5. **Les indices.**
+  6. **Les sous-groupes.**
+  7. **Le remplacement d'une orthopédagogue.**
+  8. **La branche des codes en lettres** (`lot/codes-en-lettres-1-lisibles`), à réunir.
+
+### #1343 · Orthopédagogie, lot 1 : ce que le lot laisse, 2 décembre 2026 (mesuré par `claude/ortho-1-dossier-seance-niveau-ww6trg` en bâtissant ; inscrit sans y toucher)
+
+- [ ] **#1343 – Six limites du lot 1, mesurées, non vécues par Grégoire.** Aucune ne casse le chemin livré (ouvrir un dossier, inscrire une séance, poser un niveau ou une remarque, relire).
+  1. **La fusion de deux codex traite les dossiers d'un bloc** (« ici » ou « l'autre » pour la clé entière) : `dossiersService` est un objet, pas une liste à `id` (`js/codex.js`, `_analyserFusion`). Deux appareils qui ont chacun ajouté un dossier ne se fusionnent pas dossier par dossier.
+  2. **Un service retiré de Cadre laisse ses dossiers** dans la clé, sous son `coursId`, sans écran pour les lire. Rien n'est effacé.
+  3. **Une séance ne se modifie ni ne se retire ; un processus ne se retire pas.** Une observation s'annule (elle reste, barrée).
+  4. **Un·e élève ne s'ajoute pas depuis la vue** : la liste vient de Cadre (vue étendue). Un dossier ne se ferme pas.
+  5. **Un critère se coche « observé » ou reste sans réponse** : l'écran ne pose pas « non respecté », que la donnée sait porter.
+  6. **Le texte d'une séance ou d'une remarque n'est pas filtré en mode anonymisation** : un prénom qu'on y écrit s'y lit. Le nom du dossier et le DA, eux, sont tus.
+
 ### #1336 · La bulle de la palette d'évaluation compacte ne s'ouvre pas au toucher sous WebKit, 29 novembre 2026 (mesuré au verdict WebKit du Mac par l'assemblage de la 1.262.0 ; inscrit sur décision de Grégoire, 20 h 47, sans code)
 
 - [ ] **#1336 – La bulle de la palette d'évaluation compacte ne s'ouvre pas au toucher sous WebKit ; vert au verdict de la 1.261.0, rouge le lendemain sur le même code ; à mesurer à froid.** Non vécu par Grégoire : mesuré au banc. L'essai : `tests/integration/palette-evaluation-compacte.spec.js:308`, « la bulle : toucher un nom ouvre sa description, toucher ailleurs ou un autre nom la ferme, jamais deux ». Après le toucher de « Nuance », `#tooltip-bulle` ne reçoit jamais `tooltip-visible` (l. 314, délai de 30 s). **Mesures du 29 nov.** : rouge aux deux essais du verdict complet sur `5917e6ae3`, rouge rejoué seul ; rouge rejoué seul trois fois, sur `main` à `5f8d4b19` puis après la première et la deuxième fusion de l'assemblage. Aucun des trois lots de la 1.262.0 ne touche la palette, la bulle ou l'évaluation. **Non établi** : pourquoi il était vert au verdict du Mac de la 1.261.0 la veille, sur le même code ; son voisin du même fichier (« la bulle d'aide générale du nom ») n'est vert qu'au second essai le 29 nov. **Inscrit aux échecs connus** de `scripts/playwright-baseline.json` (`_note20261129`), lui seul ; il en sort quand cette fiche est levée. **À faire, à froid** : le rejouer seul plusieurs fois sur `main`, `--retries=0`, pour dire s'il est rouge de façon stable ou intermittent ; puis seulement chercher si c'est l'essai (le toucher simulé) ou la palette. Ni l'essai ni le code de la palette n'ont été touchés. Pas encore éprouvé sur l'iPad : si la bulle ne s'ouvre pas au doigt sur un vrai appareil, c'est un bug vécu et la fiche change de rang.

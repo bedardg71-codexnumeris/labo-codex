@@ -251,7 +251,8 @@ describe('B2 · la porte de l\'orthopédagogie prend le chemin de la sous-naviga
         win.naviguerAccueilCarte(m[2]);
         expect(appels).toEqual([['section', 'suivi'], ['sous-section', 'suivi-rencontres']]);
         expect(lire('js/navigation.js')).toMatch(/'suivi-rencontres': 'nav-suivi-rencontres'/);
-        expect(lire('js/config.js')).toMatch(/\{ id: 'rencontres', label: 'Rencontres' \}/);
+        // ↻ 2 déc. 2026 (orthopédagogie, lot 1 ; autorisation de Grégoire, 9 h 42, pour `js/config.js` ligne 80 seulement) : le libellé « Rencontres » devient « Orthopédagogie » ; l'identifiant `rencontres` ne change pas.
+        expect(lire('js/config.js')).toMatch(/\{ id: 'rencontres', label: 'Orthopédagogie' \}/);
         // Deux chemins vers les rencontres depuis l'accueil, et deux seulement : la porte et la neuvième tâche (7 nov.).
         expect(html.match(/suivi\|suivi-rencontres/g)).toHaveLength(2);
     });

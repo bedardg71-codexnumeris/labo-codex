@@ -355,13 +355,17 @@
      *   notesFinales, doubleSeuil, niveauRetenu })
      * @param {string} da
      * @param {Array} [liste]
+     * @param {{ensembles?:Object, inscriptions?:Object, echelle?:function(string):Object}} [magasins] - 2 déc. 2026, lot 1
+     *   de l'orthopédagogie : où lire l'ensemble, les inscriptions et l'échelle. Absent, ou une pièce absente : le
+     *   trimestre, comme toujours.
      */
-    function lireEleve(configuration, da, liste) {
+    function lireEleve(configuration, da, liste, magasins) {
         const conf = configuration || {};
+        const m = magasins || {};
         const EC = window.EnsemblesCibles;
-        const ensemble = EC ? EC.lireParId(conf.ensembleCiblesId) : null;
+        const ensemble = EC ? EC.lireParId(conf.ensembleCiblesId, m.ensembles) : null;
         const cibles = ensemble ? EC.normaliserCibles(ensemble.cibles) : [];
-        const echelle = _echelleDe(conf.echelleId);
+        const echelle = (typeof m.echelle === 'function') ? (m.echelle(conf.echelleId) || null) : _echelleDe(conf.echelleId);
         const codeSansDonnee = conf.niveauSansDonnee == null ? '' : String(conf.niveauSansDonnee);
         const niveauSansDonnee = (echelle && Array.isArray(echelle.niveaux))
             ? (echelle.niveaux.find(n => n && codeSansDonnee !== '' && codeNorme(n.code) === codeNorme(codeSansDonnee)) || null) : null;
@@ -374,7 +378,7 @@
             return Object.assign(base, { retenue: { ordre: { ok: false, motif }, regle, lignes: [] },
                 note: { etat: ETATS.NON_CALCULABLE, note: null, motif, enAttente: [], lignes: [], plafonnement: null, notesFinales, doubleSeuil } });
         }
-        const inscriptions = Array.isArray(liste) ? liste : (window.InscriptionsCibles ? window.InscriptionsCibles.lireToutes() : []);
+        const inscriptions = Array.isArray(liste) ? liste : (window.InscriptionsCibles ? window.InscriptionsCibles.lireToutes(m.inscriptions) : []);
         const retenue = retenirParCible({ liste: inscriptions, da, ensembleId: ensemble.id, cibles, echelle, codeSansDonnee, regle });
         const note = calculerNote({ retenue, notesFinales, doubleSeuil });
         return Object.assign(base, { retenue, note });

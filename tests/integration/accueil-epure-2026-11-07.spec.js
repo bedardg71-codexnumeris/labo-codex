@@ -60,7 +60,7 @@ const TACHES_ATTENDUES = [
     ['Observer le groupe', 'Suivi › Groupe'],
     ['Consulter un profil', 'Suivi › Profils'],
     ['Différencier les interventions', 'Suivi › Interventions'],
-    ['Organiser tes rencontres', 'Suivi › Rencontres']
+    ['Organiser tes rencontres', 'Suivi › Orthopédagogie']   // ↻ 2 déc. 2026 : le sous-onglet s'appelle « Orthopédagogie » (décision de Grégoire)
 ];
 
 test('« À propos » : la devise, quatre intertitres, deux liens, « Par où commencer ? » et ses trois vrais boutons', async ({ page }) => {

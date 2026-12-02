@@ -55,6 +55,9 @@ function _contexteActifOuNull() {
 function afficherRencontres() {
     const conteneur = document.getElementById('conteneurRencontres');
     if (!conteneur) return;
+    // 2 déc. 2026 (orthopédagogie, lot 1) : le sous-onglet s'appelle « Orthopédagogie » ; le mot vient du point unique.
+    const titre = document.querySelector('#rencontres-titre > span');
+    if (titre) titre.textContent = motNature('service');
 
     // Lot E3 (D3) : une rencontre en cours de création reste à l'écran au retour sur le sous-onglet
     // (elle était perdue en silence) ; la question de sortie ne peut pas être posée en partant,
@@ -87,7 +90,10 @@ function afficherRencontres() {
     // Un service est actif : la liste des rencontres de CE contexte, vocabulaire « rencontre »
     // (filtrée par le lot D — une rencontre née ailleurs n'apparaît pas ici).
     if (typeof definirVocabulaireInterventions === 'function') definirVocabulaireInterventions('rencontres');
-    conteneur.innerHTML = '<div id="listeRencontres"></div>'; // security-ok: chaîne littérale, sans donnée
+    // 2 déc. 2026 (orthopédagogie, lot 1) : en vue étendue, la porte vers la vue d'orthopédagogie, au-dessus des rencontres
+    // déjà tenues, qui restent lisibles ici comme avant (rien n'en est recopié dans les dossiers).
+    const porte = window.HoteOrthopedagogie ? window.HoteOrthopedagogie.porteHTML() : '';
+    conteneur.innerHTML = porte + '<div id="listeRencontres"></div>'; // security-ok: mots fixes de hote-orthopedagogie.js, échappés là-bas ; aucune donnée
     if (typeof afficherListeInterventions === 'function') afficherListeInterventions();
 }
 
@@ -301,6 +307,16 @@ function _sessionDepuisDate(dateYMD) {
 }
 
 /**
+ * La fin du mot « service créé » (2 déc. 2026, orthopédagogie lot 1) : quand la vue d'orthopédagogie s'est ouverte
+ * d'office, « ici » est la liste des dossiers ; en vue étendue, c'est la liste des rencontres, comme avant.
+ */
+function _suiteDuMotDeCreation(mots) {
+    const dansLaVue = !!(window.HoteOrthopedagogie && window.HoteOrthopedagogie.estPosee());
+    return (dansLaVue ? '. Ouvre un dossier pour commencer' : '. Tes rencontres d\'orthopédagogie se tiennent ici')
+        + ' ; Cadre montre le ' + mots.objet + ' tel quel.';
+}
+
+/**
  * Crée le trimestre (au besoin), le service, ses élèves et son groupe-cours, puis active le
  * groupe-cours et revient à la liste. Chaque geste passe par le chemin existant du Cadre :
  * `creerTrimestre` / `changerTrimestreActif` (trimestres.js), `cle('cadreCalendrier')` +
@@ -422,7 +438,7 @@ async function creerMonService() {
         `${nbAjoutes} élève${nbAjoutes > 1 ? 's' : ''} ajouté${nbAjoutes > 1 ? 's' : ''}`
         + (nbDejaPresents > 0 ? `, ${nbDejaPresents} déjà présent${nbDejaPresents > 1 ? 's' : ''}` : '')
         + (nbProvisoires > 0 ? ` (${nbProvisoires} sans DA : numéro provisoire)` : '')
-        + '. Tes rencontres d\'orthopédagogie se tiennent ici ; Cadre montre le ' + mots.objet + ' tel quel.');
+        + _suiteDuMotDeCreation(mots));
     // Lot B : le service est créé avec les lignes valides ; celles qui ne l'étaient pas sont nommées.
     if (lecture.refusees.length > 0) {
         const mot = _motDuRefus(lecture.refusees);

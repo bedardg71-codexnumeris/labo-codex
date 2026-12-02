@@ -394,7 +394,11 @@ describe('#437 · G — le bandeau « en développement actif » est parti', () 
     it('le titre de la sous-section survit au retrait', () => {
         // Le badge vivait DANS le <h2> : le retirer d'un cran trop large
         // emporterait le titre de la section avec lui.
-        expect(indexHtml).toMatch(/<h2 class="titre-avec-emoji-toggles">\s*<span>[^<]+<\/span>\s*<\/h2>/);
+        // ↻ 2 déc. 2026 (orthopédagogie, lot 1) — RÉANCRÉ. Le motif d'origine (un <h2> de cette classe, n'importe lequel) ne
+        // tenait plus au titre de la carte, qui a reçu depuis une seconde classe : il n'était vert que par le titre de
+        // Suivi › « Rencontres (ortho.) », le seul de la page à garder cette forme. Ce titre-là est maintenant posé par
+        // rencontres.js (le mot vient du point unique). Le motif vise désormais le titre qu'il protégeait : celui de la carte.
+        expect(indexHtml).toMatch(/<div id="conception-carte" class="sous-section">\s*<h2 class="titre-avec-emoji-toggles[^"]*">\s*<span>[^<]+<\/span>\s*<\/h2>/);
     });
 });
 

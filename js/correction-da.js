@@ -188,6 +188,14 @@
                 if (!v || typeof v !== 'object') return 0;
                 return Object.keys(v).reduce((s, p) => s + cleDObjet(v[p], a, n, e), 0);
             }
+        },
+        // Orthopédagogie, lot 1 (2 déc. 2026) : les dossiers d'un service, hors trimestre. Seul l'ATTRIBUT `da` du dossier
+        // suit ; son identité, ses séances et ses observations (qui portent l'identité du dossier, jamais un DA) ne
+        // bougent pas. La règle vit chez le propriétaire (`DossiersService.corrigerDA`).
+        {
+            nom: 'dossiersService', globale: true, categorie: 'dossiers',
+            cleReelle: () => (window.DossiersService ? window.DossiersService.cleStock() : 'dossiersService'),
+            deplacer: (v, a, n) => (window.DossiersService ? window.DossiersService.corrigerDA(v, a, n) : 0)
         }
         // ⚠ Laissés exprès (mesure, § B) : les `_backup_v1` figés d'une migration ; la file
         // d'import en sessionStorage ; le champ `etudiantDA` des blobs du magasin IndexedDB
@@ -274,7 +282,7 @@
                 apres: nouveau && !t.conflit ? compter(famille, t.valeur, nouveau) : 0
             };
         });
-        const comptes = { evaluations: 0, presences: 0, copies: 0, resultats: 0, autres: 0, jetons: 0, denotation: 0, longitudinal: 0, inscriptions: 0 };
+        const comptes = { evaluations: 0, presences: 0, copies: 0, resultats: 0, autres: 0, jetons: 0, denotation: 0, longitudinal: 0, inscriptions: 0, dossiers: 0 };
         parCle.forEach((c) => {
             comptes[c.famille.categorie] += c.famille.afficher ? c.famille.afficher(lireBrut(c.cle), ancien) : c.ancien;
         });
@@ -313,7 +321,8 @@
     const LIBELLES_GLOBALES = {
         longitudinal: 'une entrée au suivi longitudinal',
         jetons: 'des jetons',
-        denotation: 'un jugement de dénotation'
+        denotation: 'un jugement de dénotation',
+        dossiers: 'un dossier d\'orthopédagogie'   // 2 déc. 2026, mot PROPOSÉ (TEXTES-2026-12-02-ortho-lot-1.md, T99)
     };
 
     function totalSous(da) {

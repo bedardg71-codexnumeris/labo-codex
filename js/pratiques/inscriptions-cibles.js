@@ -684,7 +684,18 @@
 
     /* ------------------------------------------------------------------ Lire, écrire (le stockage) */
 
-    function lireToutes() {
+    /*
+     * LE MAGASIN EN PARAMÈTRE (2 déc. 2026, lot 1 de l'orthopédagogie). Un magasin est `{ lire(), modifier(mutateur,
+     * defaut, options) }` : où la liste se lit, et par où elle s'écrit. SANS magasin, rien ne change : le trimestre
+     * (`cle(CLE)`, `modifierEtAnnoncer`). Le service d'orthopédagogie donne le sien (js/orthopedagogie/dossiers-service.js) :
+     * ses observations vivent hors trimestre, et ce module n'en sait rien de plus.
+     */
+    function estUnMagasin(m) {
+        return !!m && typeof m.lire === 'function' && typeof m.modifier === 'function';
+    }
+
+    function lireToutes(magasin) {
+        if (estUnMagasin(magasin)) { const lues = magasin.lire(); return Array.isArray(lues) ? lues : []; }
         const liste = (typeof db !== 'undefined' && typeof cle === 'function') ? db.getSync(cle(CLE), []) : [];
         return Array.isArray(liste) ? liste : [];
     }
@@ -700,14 +711,18 @@
      * le contrôle passé (l'annulation se construit avec l'inscription LUE dans la file, pas avec une copie d'avant).
      * `controle(liste)` : un motif de refus, ou null.
      */
-    async function _ajouterAuStock(entrees, geste, controle) {
+    async function _ajouterAuStock(entrees, geste, controle, magasin) {
         let refus = null;
-        const ecrite = await modifierEtAnnoncer(cle(CLE), (lues) => {
+        const mutateur = (lues) => {
             const liste = Array.isArray(lues) ? lues : [];
             refus = controle ? controle(liste) : null;
             if (refus) return undefined;
             return ajouter(liste, typeof entrees === 'function' ? entrees() : entrees);
-        }, [], { geste: geste }).catch(() => undefined);   // non discret : « Enregistré », et le codex le sait
+        };
+        // Le magasin reçu (2 déc. 2026), sinon le trimestre, comme toujours.
+        const ecrite = await (estUnMagasin(magasin)
+            ? Promise.resolve().then(() => magasin.modifier(mutateur, [], { geste: geste }))
+            : modifierEtAnnoncer(cle(CLE), mutateur, [], { geste: geste })).catch(() => undefined);   // non discret : « Enregistré », et le codex le sait
         if (refus) return { ok: false, motif: refus };
         return { ok: ecrite !== undefined };
     }
@@ -716,7 +731,7 @@
      * Inscrit un ou plusieurs niveaux (un geste « inscrire pour une production » en écrit plusieurs, qui partagent la
      * production, la date et l'horodatage). Chaque saisie a déjà passé `motifsRefus`.
      * @param {Array<Object>} saisies - { da, ensembleId, cibleId, niveau, echelleId, date, productionId, noteBreve, criteres }
-     * @param {{geste?:string}} [options]
+     * @param {{geste?:string, magasin?:Object}} [options] - `magasin` : où écrire (absent : le trimestre)
      * @returns {Promise<{ok:boolean, entrees?:Array}>}
      */
     async function inscrire(saisies, options) {
@@ -724,7 +739,7 @@
         if (liste.length === 0) return { ok: false };
         const horodatage = new Date().toISOString();
         const entrees = liste.map(s => construireInscription(Object.assign({}, s, { id: nouvelId(), horodatage })));
-        const r = await _ajouterAuStock(entrees, (options && options.geste) || 'Inscrire un niveau');
+        const r = await _ajouterAuStock(entrees, (options && options.geste) || 'Inscrire un niveau', null, options && options.magasin);
         return r.ok ? { ok: true, entrees } : r;
     }
 
@@ -743,7 +758,7 @@
             entree = construireAnnulation({ id: nouvelId(), inscription: visee, date: dateDuJour(maintenant),
                 horodatage: maintenant.toISOString(), raison: raison });
             return null;
-        });
+        }, options && options.magasin);
         return r.ok ? { ok: true, entree } : r;
     }
 
@@ -792,6 +807,7 @@
         tracesEnDirectSousLaCible: tracesEnDirectSousLaCible,
         plusRecenteDAbord: plusRecenteDAbord,
         ajouter: ajouter,
+        estUnMagasin: estUnMagasin,   // 2 déc. 2026 : le magasin en paramètre
         lireToutes: lireToutes,
         inscrire: inscrire,
         annuler: annuler
