@@ -84,8 +84,10 @@ describe('B · le PDF de l\'élève, hors deux blocs : « Voici … productions 
         expect(r.html).toContain('Voici les 2 plus récentes productions que tu as réalisées');
         expect(r.html).not.toContain('meilleures productions que tu as réalisées');
     });
-    it('C · LAISSÉ TEL QUEL · « Les plus récentes parmi les meilleures » : aucune tournure validée n\'entre dans la phrase', () => {
-        // « Voici les 2 plus récentes parmi la meilleure moitié productions… » ne se lit pas : la phrase d'avant reste.
-        expect(pdf('recents-meilleurs').html).toContain('Voici les 2 meilleures productions que tu as réalisées');
+    it('« Les plus récentes parmi les meilleures » : laissé tel quel le 29 nov., posé le 2 déc. (texte 3.1, accepté par Grégoire)', () => {
+        // ↻ 2 déc. 2026 (retouches de la 1.262) : la phrase se termine autrement (« de tes productions »), et la tournure y entre.
+        const html = pdf('recents-meilleurs').html;
+        expect(html).toContain('Voici les 2 plus récentes parmi la meilleure moitié de tes productions');
+        expect(html).not.toContain('Voici les 2 meilleures productions que tu as réalisées');
     });
 });
