@@ -1340,6 +1340,7 @@ async function chargerPratiquePourModif(pratiqueId) {
     if (!(typeof BibliothequeUI !== 'undefined' && BibliothequeUI.estPratiqueDeDemo && BibliothequeUI.estPratiqueDeDemo(pratique))) {
         afficherConstructionNoteMat();
     }
+    composerInscriptionMat();   // 2 déc. 2026 : la lecture seule vient de rendre ou de retirer tous les champs ; ses verrous se reposent
     pratiqueOuverte = pratique;
     rendreChainePratique();   // #1149, lot 3b
 }
@@ -1634,6 +1635,7 @@ function remplirFormulairePratique(pratique) {
     // Ce que la fiche montre des jetons à l'ouverture : le témoin de « l'enseignant·e n'y a pas touché » (28 nov. 2026).
     instantaneJetonsMat = JSON.stringify(lireBlocJetonsMat());
     rafraichirPhraseJetonsHybrideMat();   // 28 nov. 2026, 10 h 10 : la phrase suit les champs dès l'ouverture
+    poserInscriptionMat(pratique);   // 2 déc. 2026 : l'inscription des résultats, et le résultat qui compte après une reprise
 
     // 🆕 Beta 95.4 : Afficher le panneau métadonnées CC
     const panneauMeta = document.getElementById('panneauMetadonneesPratique');
@@ -1975,6 +1977,148 @@ function modifierCiblesDansAssistantMat() {
 window.modifierCiblesDansAssistantMat = modifierCiblesDansAssistantMat;
 
 /* ===============================
+   L'INSCRIPTION DES RÉSULTATS, ET LE RÉSULTAT QUI COMPTE APRÈS UNE REPRISE (2 déc. 2026)
+   La fiche est la référence (décision de Grégoire, 2 déc.) : elle offre les deux réglages que seul l'écran « Ta pratique
+   de notation » de la vue simple portait. UN réglage = UN champ : `configuration.inscription` et
+   `configuration.repriseCompte`, lus et écrits par les fonctions de `VueSimpleDonnees` (js/vue-simple-donnees.js), avec
+   le verrou de l'écran simple (`aDesResultats`). Les mots sont ceux de l'écran simple, posés dans index.html par
+   `data-vs-mot` : aucun n'est écrit ici.
+   CE QUE LA FICHE NE FAIT PAS : changer le type. L'écran simple, qui n'a pas de menu du type, le pose avec l'inscription ;
+   ici le menu « Type de pratique » le dit, et l'enseignant·e le choisit.
+   =============================== */
+
+/** Les types de la fiche dont les résultats s'inscrivent au tableau en points ou en niveaux : les pratiques qui cumulent. */
+const TYPES_QUI_INSCRIVENT_MAT = Object.freeze(['sommative', 'standards']);
+
+/**
+ * Ce que la carte « L'inscription des résultats » montre. Pure.
+ * @param {{typeCanon: string, enPoints: boolean, figee: boolean, repriseOfferte: boolean, jetonsAilleurs: boolean, lectureSeule: boolean}} lu
+ * @returns {{offerte: boolean, caseSeule: boolean, figee: boolean, inscriptionVerrouillee: boolean, repriseCompte: boolean, repriseCompteVerrouillee: boolean}}
+ *   - `offerte` : la carte paraît (une pratique qui cumule) ;
+ *   - `caseSeule` : type « Cumulative » — la seule case « En points » (sans elle, les résultats viennent des évaluations
+ *     avec une grille : le tableau ne reçoit pas une cumulative « en niveaux ») ;
+ *   - `figee` : un résultat existe déjà dans un groupe qui a cette pratique (le verrou de l'écran simple) ;
+ *   - `repriseCompte` : « Quel résultat compte après une reprise ? » paraît — la pratique offre des reprises, et le
+ *     tableau la reçoit (hybride, ou cumulative en points), comme à l'écran simple.
+ */
+function etatInscriptionMat(lu) {
+    const offerte = TYPES_QUI_INSCRIVENT_MAT.indexOf(lu.typeCanon) >= 0;
+    const figee = offerte && !!lu.figee;
+    return {
+        offerte,
+        caseSeule: lu.typeCanon === 'sommative',
+        figee,
+        inscriptionVerrouillee: figee || !!lu.lectureSeule,
+        repriseCompte: offerte && !!lu.repriseOfferte && (lu.typeCanon === 'standards' || !!lu.enPoints),
+        repriseCompteVerrouillee: !!lu.jetonsAilleurs || !!lu.lectureSeule
+    };
+}
+
+/** L'inscription d'une pratique enregistrée est-elle figée ? Lit les groupes et les résultats du trimestre, n'écrit rien. */
+function inscriptionFigeeMat(pratique) {
+    if (!pratique || !window.VueSimpleDonnees) return false;
+    return window.VueSimpleDonnees.aDesResultats(pratique, db.getSync(cle('groupesCours'), []) || [], db.getSync(cle('evaluationsSauvegardees'), []) || []);
+}
+
+function _typeCanonDuMenuMat() {
+    const type = getValeurChamp('mat-pratique-type');
+    return (typeof normaliserIdPratique === 'function') ? normaliserIdPratique(type) : type;
+}
+
+/** Ce que la carte montre en ce moment, d'après la pratique enregistrée et les champs de la fiche. Lecture seule. */
+function lireEtatInscriptionMat() {
+    const enregistree = _pratiqueEnregistreeMat();
+    if (!enregistree || !window.VueSimpleDonnees) return etatInscriptionMat({ typeCanon: '' });
+    const selonLaFiche = pratiqueSelonLaFicheMat();
+    const famille = (selonLaFiche && typeof familleDeduiteDeLaPratique === 'function') ? familleDeduiteDeLaPratique(selonLaFiche) : null;
+    return etatInscriptionMat({
+        typeCanon: _typeCanonDuMenuMat(),
+        enPoints: getCheckbox('mat-inscription-points'),
+        figee: inscriptionFigeeMat(enregistree),
+        repriseOfferte: jetonsRendentHybrideMat(famille),
+        jetonsAilleurs: jetonsReglesAilleurs(enregistree),
+        lectureSeule: typeof BibliothequeUI !== 'undefined' && !!BibliothequeUI.estPratiqueDeDemo && BibliothequeUI.estPratiqueDeDemo(enregistree)
+    });
+}
+
+/**
+ * COMPOSE la carte selon les choix de la fiche (le type, les jetons, « En points ») : ce qui n'a pas de sens ne paraît pas.
+ * N'écrit rien dans les données.
+ */
+function composerInscriptionMat() {
+    const carte = document.getElementById('mat-carte-inscription');
+    const points = document.getElementById('mat-inscription-points');
+    const niveaux = document.getElementById('mat-inscription-niveaux');
+    if (!carte || !points || !niveaux) return;
+    const etat = lireEtatInscriptionMat();
+    carte.classList.toggle('u-hide', !etat.offerte);
+    if (!etat.offerte) return;
+    // Type « Cumulative » : une case (elle se décoche) ; type « Hybride » : deux choix, dont l'un est toujours coché.
+    points.type = etat.caseSeule ? 'checkbox' : 'radio';
+    document.getElementById('mat-inscription-niveaux-choix').classList.toggle('u-hide', etat.caseSeule);
+    if (!etat.caseSeule) niveaux.checked = !points.checked;
+    points.disabled = niveaux.disabled = etat.inscriptionVerrouillee;
+    document.getElementById('mat-inscription-figee').classList.toggle('u-hide', !etat.figee);
+    document.getElementById('mat-reprise-compte').classList.toggle('u-hide', !etat.repriseCompte);
+    document.querySelectorAll('input[name="mat-reprise-compte"]').forEach(r => { r.disabled = etat.repriseCompteVerrouillee; });
+}
+
+/** À l'ouverture de la fiche : les deux réglages tels que la pratique les porte, puis la carte composée. */
+function poserInscriptionMat(pratique) {
+    const VSD = window.VueSimpleDonnees;
+    if (!VSD) return;
+    setCheckbox('mat-inscription-points', VSD.enPoints(pratique));
+    setCheckbox('mat-inscription-niveaux', !VSD.enPoints(pratique));
+    const compte = VSD.repriseCompte(pratique);
+    document.querySelectorAll('input[name="mat-reprise-compte"]').forEach(r => { r.checked = r.value === compte; });
+    composerInscriptionMat();
+}
+
+/**
+ * Écrit les deux réglages dans la pratique (mutée), au geste. Appelée par le mutateur de la fiche.
+ * - L'inscription : rien si le type n'inscrit pas au tableau (le champ reste, le tableau ne le lit pas alors), rien si
+ *   elle est figée ; sinon le champ seul (`VueSimpleDonnees.ecrireInscription`).
+ * - Le résultat qui compte après une reprise : seulement quand le réglage est offert et libre (`etat`).
+ * @param {Object} pratique @param {Object} etat - `lireEtatInscriptionMat()`, lu AVANT d'entrer dans la file
+ */
+function ecrireInscriptionEtRepriseMat(pratique, etat) {
+    const VSD = window.VueSimpleDonnees;
+    if (!VSD || !etat || !etat.offerte) return;
+    if (!etat.inscriptionVerrouillee && !inscriptionFigeeMat(pratique)) {
+        VSD.ecrireInscription(pratique.configuration, getCheckbox('mat-inscription-points') ? 'points' : 'niveaux');
+    }
+    if (etat.repriseCompte && !etat.repriseCompteVerrouillee) {
+        const coche = document.querySelector('input[name="mat-reprise-compte"]:checked');
+        if (coche) pratique.configuration = VSD.poserRepriseCompte(pratique, coche.value).configuration;
+    }
+}
+
+/**
+ * Les suites d'un enregistrement qui a changé l'un des deux réglages — celles de l'écran simple, par ses fonctions :
+ * « Annuler » du tableau oublie son dernier geste ; si « Quel résultat compte après une reprise ? » a changé, les cases
+ * qui portent déjà deux résultats sont marquées de nouveau (`VueSimple.remarquerLesReprises` ; aucune copie créée ni retirée).
+ * @param {?Object} avant - la pratique enregistrée avant l'écriture
+ */
+function suitesInscriptionMat(avant) {
+    const VSD = window.VueSimpleDonnees;
+    const apres = _pratiqueEnregistreeMat();
+    if (!VSD || !avant || !apres) return;
+    const compteChange = VSD.repriseCompte(avant) !== VSD.repriseCompte(apres);
+    if (VSD.enPoints(avant) === VSD.enPoints(apres) && !compteChange) return;
+    if (window.invaliderCachePratique) window.invaliderCachePratique();
+    if (window.TableauNotation && window.TableauNotation.oublierLeDernierGeste) window.TableauNotation.oublierLeDernierGeste();
+    if (compteChange && window.VueSimple && window.VueSimple.remarquerLesReprises) window.VueSimple.remarquerLesReprises(apres, VSD.repriseCompte(apres));
+}
+
+/** L'un des deux réglages a bougé : la carte se recompose (« En points » peut faire paraître la reprise), puis la fiche s'enregistre. */
+function onInscriptionChangeMat() {
+    composerInscriptionMat();
+    sauvegarderConfigPratiqueMat();
+}
+window.onInscriptionChangeMat = onInscriptionChangeMat;
+window.etatInscriptionMat = etatInscriptionMat;
+
+/* ===============================
    HANDLERS DU FORMULAIRE (préfixe mat-)
    =============================== */
 
@@ -2005,6 +2149,7 @@ function changerTypePratiqueMat() {
         descriptionPratique.textContent = descCustom || obtenirDescriptionCourtePratique({ type });
     }
 
+    composerInscriptionMat();   // 2 déc. 2026 : la carte de l'inscription suit le type choisi
     sauvegarderConfigPratiqueMat();
 }
 
@@ -2141,12 +2286,20 @@ async function sauvegarderConfigPratiqueMat() {
         ? normaliserIdPratique(getValeurChamp('mat-pratique-type')) : getValeurChamp('mat-pratique-type');
     if (!(await questionsAvantDEcrireMat(typeCanonEdite))) return false;
 
+    // 2 déc. 2026 : l'état de la carte de l'inscription se lit AVANT la file (le mutateur n'attend rien et ne relit pas la base).
+    const pratiqueAvant = _pratiqueEnregistreeMat();
+    etatInscriptionAEcrireMat = lireEtatInscriptionMat();
     await modifierEtAnnoncer(cle('pratiquesConfigurables'), appliquerFormulaireDansCollection, [], { geste: 'Modifier la pratique' });
     rendreChainePratique();   // #1149, lot 3b : l'échelle choisie, une conversion vers DEN
     rafraichirBadgeFamilleMat();   // 28 nov. 2026 : un réglage changé (sélection, jetons de reprise) peut changer la famille
     reposerDoubleSeuilApresEcritureMat();   // lots 3 et 4 : une pratique par standards seulement
+    etatInscriptionAEcrireMat = null;
+    suitesInscriptionMat(pratiqueAvant);   // 2 déc. 2026 : les suites de l'écran simple, si l'un des deux réglages a changé
     return true;
 }
+
+/** L'état de la carte de l'inscription lu par `sauvegarderConfigPratiqueMat` pour le mutateur ; null hors d'un enregistrement. */
+let etatInscriptionAEcrireMat = null;
 
 /** La pratique ouverte dans la fiche, telle qu'elle est enregistrée, ou null. */
 function _pratiqueEnregistreeMat() {
@@ -2199,6 +2352,7 @@ function rafraichirPhraseJetonsHybrideMat() {
     const pratique = pratiqueSelonLaFicheMat();
     const famille = (pratique && typeof familleDeduiteDeLaPratique === 'function') ? familleDeduiteDeLaPratique(pratique) : null;
     phrase.classList.toggle('u-hide', !jetonsRendentHybrideMat(famille));
+    composerInscriptionMat();   // 2 déc. 2026 : « Quel résultat compte après une reprise ? » suit la même déduction
 }
 
 /**
@@ -2293,6 +2447,9 @@ function appliquerFormulaireDansCollection(lues) {
     // retenu (30 nov. 2026), seulement si elle a changé.
     ecrireDoubleSeuilParStandardsMat(configurations[index], typeCanon);
     ecrireRegleRetenuParStandardsMat(configurations[index], typeCanon);
+
+    // 2 déc. 2026 : l'inscription des résultats, et le résultat qui compte après une reprise (les champs de l'écran simple).
+    ecrireInscriptionEtRepriseMat(configurations[index], etatInscriptionAEcrireMat);
 
     // Échelle
     // Lot 1 « Par standards » : l'échelle et son niveau « sans donnée » vont ensemble et se choisissent dans

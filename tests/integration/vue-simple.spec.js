@@ -1722,7 +1722,8 @@ test.describe('Vue simple · quelqu\'un qui a déjà des données', () => {
         await expect(ecran(page, 'resultats').locator('.vs-note')).toHaveText('Un groupe dont la pratique n’est ni par standards, ni par spécifications, ni par niveaux (cumulative ou hybride) se suit en vue étendue.');
         await expect(page.locator('#vs-tableau-hote .tn-production-titre')).toHaveText(['Production fictive']);
         await ecran(page, 'resultats').locator('.vs-select').selectOption('GC_SOM');
-        await expect(page.locator('#vs-tableau-hote .tn-etat-vide')).toHaveText('Le tableau sert aux pratiques par standards, par spécifications et par niveaux (cumulatives ou hybrides). La pratique de ce groupe se suit en vue étendue.');
+        // ↻ 2 déc. 2026 : ce groupe a une cumulative qui n'inscrit pas en points, sans résultat encore — le tableau nomme la condition et le geste.
+        await expect(page.locator('#vs-tableau-hote .tn-etat-vide')).toHaveText('Dans la pratique de ce groupe, les résultats viennent d’évaluations avec une grille : elle se suit en vue étendue. Pour inscrire tes résultats ici, ouvre sa fiche en vue étendue et choisis « En points » sous « L’inscription des résultats ».');
         await allerA(page, 'note');
         await expect(ecran(page, 'note').locator('.vs-select')).toHaveValue('GC_SOM');
         await ecran(page, 'note').locator('.vs-select').selectOption('GC_STD');

@@ -306,6 +306,11 @@
         // groupe a des productions (par standards : des niveaux inscrits). Le bouton qui suit reprend `groupeNouveau`.
         pratiqueFigee: 'Ce groupe a déjà des productions ou des résultats : sa pratique de notation ne change plus de famille. Pour essayer une autre famille, crée un groupe d’essai.',   // ↻ amendement 5
         pratiqueAutre: 'La pratique de ce groupe n’est ni par standards, ni par spécifications, ni par niveaux (cumulative ou hybride) : elle se règle en vue étendue.',
+        /* UNE CUMULATIVE QUI N'INSCRIT PAS EN POINTS (2 déc. 2026, cas vécu par un testeur : les deux vues se renvoyaient l'une
+           à l'autre). Textes posés par Cowork, à relire par Grégoire. Le geste n'est dit que s'il est possible (l'inscription
+           n'est pas figée) ; ses deux titres entre guillemets sont `inscription.points` et `inscription.titre`, lus ici. */
+        pratiqueSansPoints: 'Dans la pratique de ce groupe, les résultats viennent d’évaluations avec une grille : elle se suit en vue étendue.',
+        pratiqueSansPointsGeste: (enPoints, titre) => `Pour inscrire tes résultats ici, ouvre sa fiche en vue étendue et choisis « ${enPoints} » sous « ${titre} ».`,
         pratiqueSuite: 'Ouvrir le tableau',
         pratiqueEchec: 'La pratique n’a pas pu être enregistrée.',
         reglePartagee: (n) => `Ce réglage vaut pour les ${n} groupes qui ont cette pratique.`,
@@ -1125,7 +1130,7 @@
         // Une pratique en points où tout compte suit le moteur cumulatif : sa règle se dit avec ses mots.
         const T = window.TableauNotation;
         const phrase = !T ? '' : (pratique.type === 'sommative' ? T.MOTS.reglePoints : T.phraseRegleStd(pratique.configuration, false));
-        const autre = D().regleStd(pratique).methode === 'autre' ? `<p class="vs-note">${esc(MOTS.regleAutre)}</p>` : '';
+        const autre = _nonReglableHTML(pratique, 'regle');
         const groupe = _groupeActif();
         const colonnes = groupe ? _productionsDuCours(groupe.coursId).filter((x) => x.type !== 'portfolio' && x.type !== 'terminale') : [];
         return `<p class="vs-valeur">${esc(phrase + (groupe ? _combienComptent(groupe, colonnes) : ''))}</p>${autre}`;
@@ -1166,11 +1171,7 @@
     /* ---------- l'inscription des résultats : en points, ou en niveaux (lot « points », 29 nov. 2026) ---------- */
 
     /** Les résultats (copies) des groupes qui ont cette pratique : par leur groupe, sinon par leur cours. */
-    function _estDeLaPratique(pratique) {
-        const groupes = _groupes().filter((g) => g.pratiqueId === pratique.id);
-        const ids = groupes.map((g) => g.id), cours = groupes.map((g) => g.coursId);
-        return (e) => !!e && (e.groupeCoursId ? ids.indexOf(e.groupeCoursId) >= 0 : cours.indexOf(e.coursId) >= 0);
-    }
+    function _estDeLaPratique(pratique) { return D().estDeLaPratique(pratique, _groupes()); }
 
     function _aDesResultats(pratique) {
         return (db.getSync(cle('evaluationsSauvegardees'), []) || []).some(_estDeLaPratique(pratique));
@@ -1486,14 +1487,31 @@
         if (!groupe) { _ecrire(hote, tete + (_groupes().length ? '' : _sansClasseHTML())); return; }
         const famille = _famille(groupe);
         if (famille === null) { _ecrire(hote, _sansPratiqueHTML(retourHTML)); return; }
-        if (famille === 'autre') { _ecrire(hote, `${tete}<p class="vs-etat">${esc(MOTS.pratiqueAutre)}</p>`); return; }
+        if (famille === 'autre') { _ecrire(hote, `${tete}<p class="vs-etat">${esc(_motPratiqueAutre(groupe))}</p>`); return; }
         _ecrire(hote, tete + _pratiqueChoisieHTML(groupe, famille, retourHTML));
+    }
+
+    /** Ce que l'écran dit d'une pratique qui ne se suit pas ici. Une cumulative qui n'inscrit pas en points (et qui a une
+     *  fiche) : la condition, et le geste pour en sortir tant que l'inscription n'est pas figée. Toute autre : le texte d'avant. */
+    function _motPratiqueAutre(groupe) {
+        const pratique = _pratiqueDuGroupe(groupe);
+        if (!pratique || !D().cumulativeSansPoints(pratique)) return MOTS.pratiqueAutre;
+        const I = MOTS.inscription;
+        return MOTS.pratiqueSansPoints + (_aDesResultats(pratique) ? '' : ' ' + MOTS.pratiqueSansPointsGeste(I.points, I.titre));
+    }
+
+    /** La règle se règle ICI quand ce réglage écrit ce que le calcul lit. Deux blocs (`categories.actif`) : le calcul lit la
+     *  règle du bloc Sélection (`categories.selection.regle`), pas celle du portfolio que ce réglage écrirait (mesure du
+     *  1er déc. 2026, § 3 I) ; elle se change alors dans la fiche. */
+    function _regleReglable(pratique) {
+        const categories = pratique.configuration.categories;
+        return D().regleStd(pratique).methode !== 'autre' && !(categories && categories.actif);
     }
 
     /** Ce qui se règle ICI : faux quand le réglage écrirait à côté de ce que le calcul lit (formes de la vue étendue). */
     function _reglable(pratique, quoi) {
         if (!pratique || !pratique.configuration) return false;
-        if (quoi === 'regle') return D().regleStd(pratique).methode !== 'autre';
+        if (quoi === 'regle') return _regleReglable(pratique);
         // La reprise s'écrit dans le bloc plat que la fiche de la vue étendue lit ; des jetons réglés ailleurs passent avant lui.
         if (quoi === 'reprise') return D().familleDeLaPratique(pratique) === D().FAMILLES.STD && !D().jetonsReglesAilleurs(pratique);
         // La façon d'inscrire un résultat ne change plus dès qu'un résultat est inscrit dans un groupe qui a cette pratique.
@@ -1845,6 +1863,8 @@
 
     /** Le réglage « Quel résultat compte après une reprise ? » a changé : les cases à deux résultats des groupes qui ont
      *  cette pratique sont marquées de nouveau. Aucune copie n'est créée ni retirée. */
+    function remarquerLesReprises(pratique, compte) { _remarquerLesReprises(pratique, compte); _apresEcriturePratique(); _oublierLeGesteDuTableau(); }
+
     function _remarquerLesReprises(pratique, compte) {
         const stock = db.getSync(cle('evaluationsSauvegardees'), []) || [];
         const r = window.TableauNotationDonnees.remarquerLesPaires(stock, _estDeLaPratique(pratique), compte);
@@ -2212,7 +2232,8 @@
         }
         return {
             hote,
-            mots: MOTS.tableau,
+            // Une cumulative sans points : le tableau dit la même phrase que l'écran Pratique, par ces deux mots.
+            mots: Object.assign({}, MOTS.tableau, { cumulativeSansPoints: MOTS.pratiqueSansPoints, cumulativeSansPointsGeste: MOTS.pratiqueSansPointsGeste }),
             aUneGrille: _aUneGrille,
             // Chaque valeur du tableau qui entre dans la note est à un geste de son réglage : la phrase de la règle, les niveaux
             // (standards), les types et les paliers (spécifications).
@@ -2484,7 +2505,10 @@
     function _noteSansTableauHTML(r, T) {
         if (r.etat === 'ok' || r.etat === 'aucune-production') return null;
         const cleMot = { 'aucune-pratique': 'aucunePratique', 'autre-famille': 'autreFamille', 'aucun-eleve': 'aucunEleve', 'sans-echelle': 'sansEchelle' }[r.etat];
-        const mot = cleMot === 'aucunEleve' ? MOTS.noteSansEleve : (MOTS.tableau[cleMot] || T[cleMot] || '');
+        const sansPoints = r.etat === 'autre-famille' && r.cumulativeSansPoints;
+        const gesteEnPoints = sansPoints ? window.TableauNotation.phraseDuGesteEnPoints(r.cumulativeSansPoints, MOTS.pratiqueSansPointsGeste) : '';
+        const mot = sansPoints ? MOTS.pratiqueSansPoints + (gesteEnPoints ? ' ' + gesteEnPoints : '')
+            : (cleMot === 'aucunEleve' ? MOTS.noteSansEleve : (MOTS.tableau[cleMot] || T[cleMot] || ''));
         const geste = r.etat === 'aucune-pratique' ? `<p><button type="button" class="btn btn-principal" data-action="VueSimple.aller" data-param="pratique">${esc(MOTS.cartes[1].lien)}</button></p>`
             : (r.etat === 'aucun-eleve' ? `<p><button type="button" class="btn btn-principal" data-action="VueSimple.aller" data-param="classe">${esc(MOTS.cartes[0].lien)}</button></p>` : '');
         return `<p class="vs-etat">${esc(mot)}</p>${geste}`;
@@ -2550,6 +2574,9 @@
         ouvrirProduction, fermerProduction, ajouterProduction: _unALaFois(ajouterProduction),
         ouvrirColonne, enregistrerColonne: _unALaFois(enregistrerColonne), retirerColonne: _unALaFois(retirerColonne), colonneNeComptePas: _unALaFois(colonneNeComptePas),
         mettreAJour: _unALaFois(mettreAJour), garderValeurs,
+        // La fiche de la vue étendue règle aussi « Quel résultat compte après une reprise ? » (2 déc. 2026) : la suite de ce
+        // réglage (les cases à deux résultats marquées de nouveau) reste ici, une seule fois.
+        remarquerLesReprises,
         enteteDuMenuSauvegarder
     };
 
