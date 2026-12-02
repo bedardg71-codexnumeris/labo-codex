@@ -4,7 +4,8 @@
  * Rapport : plans de travail/RAPPORT-2026-12-03-ortho-lot-2.md. Schéma : docs/orthopedagogie/SCHEMA-dossiers-service.md.
  *
  * Sur les modules RÉELS (`dossiers-service.js`, `vue-orthopedagogie.js`, les modules de cibles) :
- *   E0  le schéma reste à la version 1 ; un stock écrit par le lot 1 se lit tel quel, et LIRE n'écrit rien ;
+ *   E0  le schéma est à la version 2 (amendement C) ; un stock de la version 1 se lit tel quel, LIRE n'écrit rien, et le
+ *       premier geste ne réécrit aucune observation ancienne ;
  *   E1  fermer un épisode : une date de fin ; refus (date invalide, avant le début, avant une séance, déjà fermé) ;
  *   E2  rouvrir : la fin est retirée, rien d'autre ne change ; refusé quand un autre épisode est en cours ;
  *   E3  ouvrir un nouvel épisode : refusé s'il y en a un en cours ; la séance suivante s'y range ;
@@ -14,7 +15,10 @@
  *   E7  la séance et l'intervention : rattachée à l'inscription, après coup, détachée ; jamais exigée ; une intervention
  *       d'un autre épisode est refusée ; rattacher ne change QUE `interventionId` de cette séance ;
  *   E8  la relecture par épisode et par intervention ; une observation sans séance n'est sous aucune intervention et se
- *       lit dans l'épisode où tombe sa date ;
+ *       lit dans l'épisode qu'elle nomme ;
+ *   E12 (amendement C, trouvé à l'essai de Grégoire le 2 déc.) une observation sans séance appartient à l'épisode en
+ *       cours AU MOMENT où on l'inscrit et n'en change plus ; sans épisode en cours, à celui de sa date, fixé aussi ;
+ *       une observation de la version 1 se lit par date, la date commune à deux épisodes allant au plus ancien ;
  *   E9  la banque : vide au départ, les noms déjà employés, une fois chacun, jamais un besoin ;
  *   E10 un DA provisoire se reconnaît à sa forme ;
  *   E11 la vue : le triangle de ce qui se replie ; le menu « Niveau » part sans choix et l'inscription en demande un ; le DA
@@ -55,16 +59,16 @@ async function depart(m) {
 }
 
 /* ================================================================ E0 */
-describe('E0 · le schéma reste à la version 1 ; lire n\'écrit rien', () => {
-    it('après tous les gestes du lot 2, `version` vaut 1 et aucun champ neuf n\'apparaît aux étages que le lot 1 a écrits', async () => {
+describe('E0 · le schéma, sa version, et la lecture de la version 1', () => {
+    it('après tous les gestes du lot 2, `version` vaut 2 ; le dossier, l\'épisode et la séance n\'ont aucun champ neuf', async () => {
         const m = monter();
         const s = await depart(m);
         const i = (await m.DS.ajouterIntervention(COURS, s.dossier.id, RELECTURE)).intervention;
         await m.DS.inscrireSeance(COURS, s.dossier.id, { date: AUJOURDHUI, description: 'Séance.', interventionId: i.id });
         await m.DS.fermerEpisode(COURS, s.dossier.id, s.episodeId, AUJOURDHUI);
         const stock = m.store.dossiersService;
-        expect(stock.version).toBe(1);
-        expect(m.DS.VERSION).toBe(1);
+        expect(stock.version).toBe(2);   // ↻ 2 déc. 2026 (amendement C) : `episodeId` sur une observation sans séance
+        expect(m.DS.VERSION).toBe(2);
         const d = dossierRange(m);
         expect(Object.keys(d).sort()).toEqual(['da', 'dateOuverture', 'episodes', 'id', 'nom', 'prenom']);
         expect(Object.keys(d.episodes[0]).sort()).toEqual(['debut', 'fin', 'id', 'interventions', 'seances']);
@@ -88,6 +92,22 @@ describe('E0 · le schéma reste à la version 1 ; lire n\'écrit rien', () => {
         expect(m.DS.banqueInterventions(m.DS.lireService(COURS))).toEqual([]);
         expect(m.journal).toEqual([]);
         expect(m.store.dossiersService).toEqual(lot1);
+    });
+    it('un stock de la version 1 : le premier geste lui donne le numéro 2, et ne réécrit AUCUNE observation ancienne', async () => {
+        const v1 = { format: 'dossiers-service', version: 1, services: { [COURS]: { coursId: COURS, echelleId: 'ECHS_1',
+            echelles: [{ id: 'ECHS_1', nom: 'Échelle du service', niveaux: [{ code: '1', nom: 'Commence', min: 0, max: 49.99, valeurCalcul: 0 }, { code: '2', nom: 'Y arrive', min: 50, max: 100, valeurCalcul: 100 }] }],
+            ensemble: { id: 'ENSS_1', coursId: COURS, cibles: [{ id: 'PROC_1', etiquette: 'Réviser son texte', enonce: '', criteres: [], poids: 1, terminale: false }] },
+            dossiers: [{ id: 'DOS_1', da: '9000001', nom: 'Tremblay-Fictif', prenom: 'Zoé', dateOuverture: '2026-12-02', episodes: [{ id: 'EPI_1', debut: '2026-12-02', fin: null, interventions: [], seances: [] }] }],
+            observations: [{ id: 'INSC_1', type: 'inscription', dossierId: 'DOS_1', seanceId: null, ensembleId: 'ENSS_1', cibleId: 'PROC_1', niveau: '2', echelleId: 'ECHS_1',
+                date: '2026-12-02', horodatage: '2026-12-02T15:01:00.000Z', productionId: null, origine: 'observation', noteBreve: '', criteres: [], tampons: [] }] } } };
+        const m = monter({ store: { dossiersService: clone(v1) } });
+        expect(m.DS.etatDuStock(v1)).toBe('lisible');
+        await m.DS.inscrireObservation(COURS, { dossierId: 'DOS_1', cibleId: 'PROC_1', niveau: '1', date: '2026-12-02' });
+        const apres = m.store.dossiersService;
+        expect(apres.version).toBe(2);
+        expect(apres.services[COURS].observations[0]).toEqual(v1.services[COURS].observations[0]);   // l'ancienne, à l'identique : sans `episodeId`
+        expect(apres.services[COURS].observations[1].episodeId).toBe('EPI_1');
+        expect(apres.services[COURS].dossiers).toEqual(v1.services[COURS].dossiers);
     });
 });
 
@@ -285,7 +305,7 @@ describe('E8 · la relecture par épisode et par intervention', () => {
         await m.DS.fermerEpisode(COURS, s.dossier.id, s.episodeId, '2026-11-30');
         const second = (await m.DS.ouvrirEpisode(COURS, s.dossier.id, '2026-12-03')).episode;
         await o({ niveau: '3', date: '2026-12-04' });
-        await o({ niveau: null, noteBreve: 'Avant tout épisode.', date: '2026-08-15' });
+        await o({ niveau: null, noteBreve: 'Datée d\'avant tout épisode, inscrite pendant le second.', date: '2026-08-15' });
         return { s, relecture, plan, liee, libre, second };
     }
     it('les épisodes vont du plus récent au plus ancien ; l\'épisode en cours d\'abord', async () => {
@@ -306,14 +326,15 @@ describe('E8 · la relecture par épisode et par intervention', () => {
         expect(ferme.seancesSansIntervention.map(z => z.seance.id)).toEqual([x.libre.id]);
         expect(ferme.seancesSansIntervention[0].observations.map(z => z.inscription.niveau)).toEqual(['1']);
     });
-    it('une observation SANS séance n\'est sous aucune intervention : elle se lit dans l\'épisode où tombe sa date', async () => {
+    it('une observation SANS séance n\'est sous aucune intervention : elle se lit dans l\'épisode en cours à son inscription', async () => {
         const m = monter();
         const x = await deuxEpisodes(m);
         const lu = m.DS.relireDossier(m.DS.lireService(COURS), x.s.dossier.id);
         const [enCours, ferme] = lu.episodes;
-        expect(enCours.observationsSansSeance.map(z => z.inscription.date)).toEqual(['2026-12-04']);
-        // Celle du 20 nov. tombe dans le premier épisode ; celle du 15 août, datée d'avant tout épisode, va au plus ancien.
-        expect(ferme.observationsSansSeance.map(z => z.inscription.date)).toEqual(['2026-11-20', '2026-08-15']);
+        // ↻ 2 déc. 2026 (amendement C) : l'épisode est celui qui était EN COURS à l'inscription, quelle que soit la date. Celle du
+        // 15 août, inscrite pendant le second épisode, lui appartient ; celle du 20 nov., inscrite pendant le premier, y reste.
+        expect(enCours.observationsSansSeance.map(z => z.inscription.date)).toEqual(['2026-12-04', '2026-08-15']);
+        expect(ferme.observationsSansSeance.map(z => z.inscription.date)).toEqual(['2026-11-20']);
         const sousIntervention = lu.episodes.flatMap(e => e.interventions.flatMap(i => i.seances.flatMap(z => z.observations)));
         expect(sousIntervention.every(z => z.inscription.seanceId)).toBe(true);
         // Chaque observation du dossier se lit une fois, et une seule.
@@ -322,13 +343,17 @@ describe('E8 · la relecture par épisode et par intervention', () => {
         // Le dernier niveau traverse les épisodes.
         expect(lu.processus[0].dernier.date).toBe('2026-12-04');
     });
-    it('`episodeDeLaDate` : le plus récent qui a commencé à cette date ou avant ; sinon le plus ancien ; aucun épisode : rien', () => {
+    it('`episodeDeLaDate` (une observation qui ne nomme pas son épisode) : celui qui contient la date, le PLUS ANCIEN s\'ils sont deux ; sinon le précédent ; sinon le plus ancien', () => {
         const { DS } = monter();
-        const e = [{ id: 'A', debut: '2026-09-01' }, { id: 'B', debut: '2026-12-03' }];
+        const e = [{ id: 'A', debut: '2026-09-01', fin: '2026-12-02' }, { id: 'B', debut: '2026-12-02', fin: null }];
+        expect(DS.episodeDeLaDate(e, '2026-12-02').id).toBe('A');   // la date commune aux deux : le plus ancien (décision de Grégoire)
+        expect(DS.episodeDeLaDate(e.slice().reverse(), '2026-12-02').id).toBe('A');   // l'ordre du stock n'y fait rien
         expect(DS.episodeDeLaDate(e, '2026-12-03').id).toBe('B');
-        expect(DS.episodeDeLaDate(e, '2026-12-02').id).toBe('A');
-        expect(DS.episodeDeLaDate(e, '2026-01-01').id).toBe('A');
-        expect(DS.episodeDeLaDate(e.slice().reverse(), '2027-01-01').id).toBe('B');
+        expect(DS.episodeDeLaDate(e, '2026-10-15').id).toBe('A');
+        expect(DS.episodeDeLaDate(e, '2026-01-01').id).toBe('A');   // avant tout épisode : le plus ancien
+        const trou = [{ id: 'A', debut: '2026-09-01', fin: '2026-10-01' }, { id: 'B', debut: '2026-12-02', fin: '2026-12-10' }];
+        expect(DS.episodeDeLaDate(trou, '2026-11-01').id).toBe('A');   // entre deux épisodes : le précédent
+        expect(DS.episodeDeLaDate(trou, '2027-01-01').id).toBe('B');   // après le dernier : le dernier
         expect(DS.episodeDeLaDate([], '2026-12-03')).toBe(null);
     });
     it('une séance qui nomme une intervention disparue se lit parmi les séances sans intervention, jamais perdue', async () => {
@@ -338,6 +363,77 @@ describe('E8 · la relecture par épisode et par intervention', () => {
         m.store.dossiersService.services[COURS].dossiers[0].episodes[0].seances[0].interventionId = 'INT_disparue';
         const e = m.DS.relireDossier(m.DS.lireService(COURS), s.dossier.id).episodes[0];
         expect(e.seancesSansIntervention.map(z => z.seance.id)).toEqual([seance.id]);
+    });
+});
+
+/* ================================================================ E12 — l'amendement C */
+describe('E12 · une observation sans séance appartient à l\'épisode en cours à son inscription, et n\'en change plus', () => {
+    const sansSeance = (m, dossierId) => m.DS.relireDossier(m.DS.lireService(COURS), dossierId).episodes.map(e => [e.enCours, e.observationsSansSeance.map(z => z.inscription.noteBreve)]);
+    it('LE CHEMIN DE GRÉGOIRE : une observation sans séance, fermer l\'épisode le même jour, en ouvrir un le même jour : le nouvel épisode est vide', async () => {
+        const m = monter();
+        const s = await depart(m);
+        const r = await m.DS.inscrireObservation(COURS, { dossierId: s.dossier.id, cibleId: s.reviser.id, niveau: null, noteBreve: 'Inscrite dans le premier épisode.', date: AUJOURDHUI });
+        expect(r.ok).toBe(true);
+        expect(m.store.dossiersService.services[COURS].observations[0].episodeId).toBe(s.episodeId);
+        await m.DS.fermerEpisode(COURS, s.dossier.id, s.episodeId, AUJOURDHUI);
+        const second = (await m.DS.ouvrirEpisode(COURS, s.dossier.id, AUJOURDHUI)).episode;
+        expect(sansSeance(m, s.dossier.id)).toEqual([[true, []], [false, ['Inscrite dans le premier épisode.']]]);
+        // Une observation inscrite ensuite appartient au nouvel épisode ; la première n'a pas bougé.
+        await m.DS.inscrireObservation(COURS, { dossierId: s.dossier.id, cibleId: s.reviser.id, niveau: null, noteBreve: 'Inscrite dans le second.', date: AUJOURDHUI });
+        expect(m.store.dossiersService.services[COURS].observations.map(o => o.episodeId)).toEqual([s.episodeId, second.id]);
+        expect(sansSeance(m, s.dossier.id)).toEqual([[true, ['Inscrite dans le second.']], [false, ['Inscrite dans le premier épisode.']]]);
+        // Rouvrir le premier (après avoir fermé le second) ne déplace rien non plus.
+        await m.DS.fermerEpisode(COURS, s.dossier.id, second.id, AUJOURDHUI);
+        await m.DS.rouvrirEpisode(COURS, s.dossier.id, s.episodeId);
+        expect(m.store.dossiersService.services[COURS].observations.map(o => o.episodeId)).toEqual([s.episodeId, second.id]);
+    });
+    it('la date ne décide plus : une observation datée d\'avant l\'épisode en cours, ou d\'après, lui appartient quand même', async () => {
+        const m = monter();
+        const s = await depart(m);
+        await m.DS.fermerEpisode(COURS, s.dossier.id, s.episodeId, AUJOURDHUI);
+        const second = (await m.DS.ouvrirEpisode(COURS, s.dossier.id, '2099-01-01')).episode;
+        await m.DS.inscrireObservation(COURS, { dossierId: s.dossier.id, cibleId: s.reviser.id, niveau: '2', date: '2001-01-01' });
+        await m.DS.inscrireObservation(COURS, { dossierId: s.dossier.id, cibleId: s.reviser.id, niveau: '3', date: AUJOURDHUI });
+        expect(m.store.dossiersService.services[COURS].observations.map(o => o.episodeId)).toEqual([second.id, second.id]);
+    });
+    it('AUCUN épisode en cours à l\'inscription : elle va à l\'épisode de sa date, fixé lui aussi ; ouvrir un épisode ensuite ne la déplace pas', async () => {
+        const m = monter();
+        const s = await depart(m);
+        await m.DS.fermerEpisode(COURS, s.dossier.id, s.episodeId, AUJOURDHUI);
+        await m.DS.inscrireObservation(COURS, { dossierId: s.dossier.id, cibleId: s.reviser.id, niveau: null, noteBreve: 'Entre deux épisodes.', date: AUJOURDHUI });
+        expect(m.store.dossiersService.services[COURS].observations[0].episodeId).toBe(s.episodeId);
+        await m.DS.ouvrirEpisode(COURS, s.dossier.id, AUJOURDHUI);
+        expect(sansSeance(m, s.dossier.id)).toEqual([[true, []], [false, ['Entre deux épisodes.']]]);
+    });
+    it('une observation DANS une séance ne porte pas `episodeId` : sa séance dit son épisode, et elle ne paraît pas dans le suivant', async () => {
+        const m = monter();
+        const s = await depart(m);
+        const seance = (await m.DS.inscrireSeance(COURS, s.dossier.id, { date: AUJOURDHUI, description: 'Séance du premier épisode.' })).seance;
+        await m.DS.inscrireObservation(COURS, { dossierId: s.dossier.id, cibleId: s.reviser.id, niveau: '2', date: AUJOURDHUI, seanceId: seance.id });
+        expect('episodeId' in m.store.dossiersService.services[COURS].observations[0]).toBe(false);
+        await m.DS.fermerEpisode(COURS, s.dossier.id, s.episodeId, AUJOURDHUI);
+        await m.DS.ouvrirEpisode(COURS, s.dossier.id, AUJOURDHUI);
+        const [enCours, ferme] = m.DS.relireDossier(m.DS.lireService(COURS), s.dossier.id).episodes;
+        expect([enCours.seancesSansIntervention.length, enCours.observationsSansSeance.length, enCours.interventions.length]).toEqual([0, 0, 0]);
+        expect(ferme.seancesSansIntervention.map(z => z.seance.id)).toEqual([seance.id]);
+        expect(ferme.seancesSansIntervention[0].observations).toHaveLength(1);
+    });
+    it('une observation de la VERSION 1 (sans `episodeId`), datée du jour commun à deux épisodes : elle se lit dans le plus ancien, et rien n\'est écrit', async () => {
+        const m = monter();
+        const s = await depart(m);
+        await m.DS.inscrireObservation(COURS, { dossierId: s.dossier.id, cibleId: s.reviser.id, niveau: null, noteBreve: 'Écrite par la version 1.', date: AUJOURDHUI });
+        await m.DS.fermerEpisode(COURS, s.dossier.id, s.episodeId, AUJOURDHUI);
+        await m.DS.ouvrirEpisode(COURS, s.dossier.id, AUJOURDHUI);
+        delete m.store.dossiersService.services[COURS].observations[0].episodeId;   // telle que la version 1 l'écrivait
+        m.store.dossiersService.version = 1;
+        const avant = clone(m.store.dossiersService);
+        m.journal.length = 0;
+        expect(sansSeance(m, s.dossier.id)).toEqual([[true, []], [false, ['Écrite par la version 1.']]]);
+        expect(m.journal).toEqual([]);
+        expect(m.store.dossiersService).toEqual(avant);
+        // Un épisode nommé mais introuvable se lit de la même façon : jamais perdue.
+        m.store.dossiersService.services[COURS].observations[0].episodeId = 'EPI_disparu';
+        expect(sansSeance(m, s.dossier.id)).toEqual([[true, []], [false, ['Écrite par la version 1.']]]);
     });
 });
 

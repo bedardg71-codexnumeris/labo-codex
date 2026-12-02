@@ -175,7 +175,7 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
   7. **Une intervention ne se renomme pas, et son besoin ne se réécrit pas** après l'ajout. Elle se termine et se reprend.
   8. **Une intervention s'ajoute à l'épisode en cours seulement.** Un épisode fermé se relit sans geste : pour y écrire, on le rouvre.
   9. **Fermer un épisode laisse ses interventions sans fin telles quelles** : rien n'est écrit d'office. Elles s'affichent « Depuis le… » dans l'épisode fermé.
-  10. **Une observation sans séance se lit dans l'épisode où tombe sa date** (une lecture, `episodeDeLaDate`) : datée d'un intervalle entre deux épisodes, elle paraît dans le précédent. Le nom et le besoin d'une intervention, texte libre, ne sont pas filtrés en anonymisation (même constat que le point 6).
+  10. ~~**Une observation sans séance se lit dans l'épisode où tombe sa date.**~~ **Corrigé le 2 déc. 2026** (vécu par Grégoire à 13 h 57 : fermer un épisode et en ouvrir un le même jour la faisait paraître dans le nouveau) : elle porte `episodeId`, l'épisode en cours à son inscription ; schéma en version 2. Reste vrai : le nom et le besoin d'une intervention, texte libre, ne sont pas filtrés en anonymisation (même constat que le point 6).
   11. **Un DA provisoire se reconnaît à sa forme** (sept chiffres, le premier est 9), la fiche de l'élève ne gardant aucune marque : un vrai DA de cette forme serait dit « provisoire ».
 
 ### #1336 · La bulle de la palette d'évaluation compacte ne s'ouvre pas au toucher sous WebKit, 29 novembre 2026 (mesuré au verdict WebKit du Mac par l'assemblage de la 1.262.0 ; inscrit sur décision de Grégoire, 20 h 47, sans code)

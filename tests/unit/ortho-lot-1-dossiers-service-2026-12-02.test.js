@@ -112,12 +112,13 @@ describe('M1 · la clé est globale ; le stock porte son format et sa version', 
         expect(globales).toMatch(/^\s*'dossiersService'\s*$/m);
         expect(namespacees).not.toMatch(/'dossiersService'/);
     });
-    it('le premier geste range { format, version: 1, services: { [coursId]: … } }', async () => {
+    // ↻ 2 déc. 2026 (amendement C) : la version du schéma est 2 (`episodeId` sur une observation sans séance).
+    it('le premier geste range { format, version, services: { [coursId]: … } }', async () => {
         const m = monter();
         await m.DS.ouvrirDossier(COURS, ZOE);
         const stock = m.store.dossiersService;
         expect(stock.format).toBe('dossiers-service');
-        expect(stock.version).toBe(1);
+        expect(stock.version).toBe(2);
         expect(Object.keys(stock.services)).toEqual([COURS]);
         expect(Object.keys(stock.services[COURS]).sort()).toEqual(['coursId', 'dateCreation', 'dateModification', 'dossiers', 'echelleId', 'echelles', 'ensemble', 'observations']);
     });
@@ -422,7 +423,7 @@ describe('M10 · un stock qu\'on ne sait pas lire n\'est jamais écrasé', () =>
         expect(m.store.dossiersService).toEqual(abime);
     });
     it('d\'une version plus récente : l\'écriture refuse, le stock reste', async () => {
-        const futur = { format: 'dossiers-service', version: 2, services: {} };
+        const futur = { format: 'dossiers-service', version: 3, services: {} };
         const m = monter({ store: { dossiersService: clone(futur) } });
         expect(m.DS.etatDuStock(futur)).toBe('plus-recent');
         expect((await m.DS.inscrireSeance(COURS, 'DOS_x', { date: '2026-12-02', description: 'x' })).motif).toBe(m.DS.MOTIFS.STOCK_PLUS_RECENT);

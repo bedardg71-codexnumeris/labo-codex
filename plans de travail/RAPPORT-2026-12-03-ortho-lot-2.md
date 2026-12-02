@@ -3,7 +3,7 @@
 **Relais.**
 - **Branche** : `lot/ortho-2-episodes-interventions`, partie de `claude/ortho-1-dossier-seance-niveau-ww6trg` (`e619167f`). Pas réunie à `main` : l'assemblage s'en charge.
 - **Fait** : dans le dossier d'un·e élève, une personne seule ferme et rouvre un épisode de service, en ouvre un nouveau, crée une intervention qui répond à un besoin, y rattache ses séances (à l'inscription ou après coup), et relit le dossier par épisode et par intervention. Les trois retouches de ton essai du 2 déc. sont faites. Rejoué de bout en bout sous Chromium, à 1180 et à 820 px, en clair et en sombre.
-- **Le schéma reste à la version 1.** Aucun champ neuf aux étages déjà écrits, aucune clé neuve, aucune migration.
+- **↻ Le schéma est passé à la version 2** par l'amendement C (§ 10) : un champ neuf, `episodeId`, sur une observation sans séance. La version 1 se lit telle quelle. Les § 4 et 5, écrits avant, disent encore « version 1 » : le § 10 les corrige.
 - **Source ou stock** : la **source** seulement. Aucun stock n'est réécrit, ni à l'ouverture ni ailleurs (§ 4).
 - **Rien dans `main`. Ni bump ni changelog.**
 - **Je ne me suis arrêté sur aucun des trois points d'arrêt** (§ 5).
@@ -194,3 +194,28 @@ Même branche, deux commits à part. Rien de ce que le § 8 décrit n'est cassé
 - **Playwright, Chromium** : les trois bancs de l'orthopédagogie, 10 essais verts.
 - **Complexité** : `envoyerRapportParCourriel` passait de 15 à 17 ; la coupe est sortie dans `raccourcirSansPressePapiers`, elle est à 14.
 - **Break-test, 18 altérations, toutes vues** (deux au second essai). Rapport : S1 le journal revient à 20 · S2 la coupe garde les plus anciennes · S3 une ligne « écran » à chaque rendu · S4 et S5 le type d'écran et de formulaire lus tels quels dans la page · S6 la ligne « Fenêtre » absente · S7 l'hôte de la vue non observé · S8 les sections non observées · S9 le filtre #1280 retiré · S10 le courriel sans presse-papiers non raccourci · S11 les suites de chiffres non masquées. Menu : A1 la ligne absente en vue simple · A2 le menu mène à Suivi au lieu des trois questions · A3 l'écran de création emporté par un suivi du contexte (**0 rouge au premier essai** : le banc ne déclenchait aucun suivi ; il en déclenche un) · A4 le sous-titre « sans service » jamais dit · A5 « Revenir sans créer » bascule en vue étendue · A6 les trois questions en double dans la page (**0 rouge au premier essai** : le banc n'ouvrait pas d'abord celles de Suivi ; il le fait) · A7 un seul service inactif mène aux trois questions.
+
+---
+
+## 10. Amendement C : une observation sans séance garde l'épisode de son inscription (2 déc.)
+
+**Vécu par toi à 13 h 57** : une observation sans séance inscrite le 2 déc. dans l'épisode 1 ; l'épisode fermé le 2 déc. ; un nouvel épisode ouvert le 2 déc. Le nouvel épisode, censé être vide, montrait cette observation.
+
+**Ta cause supposée est la bonne** (mesuré). Je rangeais une observation sans séance dans l'épisode où tombe sa date, « le plus récent qui a commencé à cette date ou avant » (ma supposition 9, § 2) : le 2 déc. tombait dans les deux épisodes, et le plus récent l'emportait. C'était un défaut de mon lot.
+
+**Corrigé selon ta décision.** Une observation sans séance appartient à l'épisode en cours au moment où on l'inscrit, et n'en change plus.
+
+- **Le schéma n'avait pas de champ pour le dire : il passe à la version 2.** Un champ neuf, `episodeId`, sur une observation sans séance. La version monte dans la donnée (`version: 2`).
+- **La version 1 se lit sans rien réécrire.** Rien n'est écrit à l'ouverture. Une observation déjà inscrite ne reçoit jamais le champ : elle garde la lecture par date, avec ton départage, la date commune à deux épisodes va **au plus ancien**. Le numéro de version du stock passe à 2 au premier geste qui écrit, et ce geste ne touche aucune observation ancienne (mesuré, essai E0).
+- **Source et stock** : la **source** (ce qui s'écrit désormais) et la **lecture** du stock ancien. Aucun stock n'est réécrit. Ton essai de 13 h 57 se relit donc juste sans que tu refasses rien : l'observation retourne dans l'épisode 1.
+- **Si aucun épisode n'est en cours à l'inscription** (le dossier est entre deux épisodes) : l'observation reçoit l'épisode de sa date parmi ceux qui existent à ce moment-là, et le garde. Ouvrir un épisode ensuite ne la déplace pas. Supposé, à corriger si tu le vois autrement : l'autre choix était de refuser l'inscription, ce qui aurait fait un cul-de-sac.
+- **Si un épisode est en cours et que la date est ailleurs** (une observation datée d'avant son début) : elle appartient quand même à l'épisode en cours, comme tu l'as décidé. La date reste la sienne et s'affiche.
+- **La séance** : vérifié, elle n'a pas ce défaut. Elle est rangée dans son épisode (`episode.seances`), et ses observations la suivent (elles ne portent pas `episodeId`). Mesuré (essai E12) : une séance et son observation du premier épisode ne paraissent pas dans le suivant.
+- **Ce qui disparaît** : la limite 10 de #1343 est marquée corrigée au BACKLOG.
+
+**Un risque à connaître.** Un code resté à la version 1 qui lirait un stock de la version 2 le dirait « d'une version plus récente », le montrerait vide et refuserait d'écrire. Les lots 1 et 2 partent ensemble, donc aucun code de la version 1 n'est en ligne ; l'aperçu n° 79 (lot 1 seul) a son propre espace.
+
+**Bancs.**
+- Vitest : `ortho-lot-2-episodes-interventions-2026-12-03.test.js`, bloc E12 (cinq essais, dont « le chemin de Grégoire »), E0 complété (un stock de la version 1 reçoit le numéro 2 sans qu'une observation ancienne soit réécrite), E8 mis à jour. Cinq essais qui épinglaient « version 1 » ou l'ancienne règle par date sont mis à jour, dans mes deux bancs.
+- Playwright, Chromium : ton chemin est rejoué dans `ortho-lot-2-episodes-interventions.spec.js` (une observation sans séance, fermer le jour même, ouvrir le jour même : le nouvel épisode dit « Rien d'inscrit dans cet épisode pour l'instant. », et l'observation se lit dans l'épisode fermé). Les 10 essais des trois bancs de l'orthopédagogie sont verts.
+- **Break-test, 11 altérations, toutes vues au premier essai** : C1 l'épisode n'est plus posé à l'inscription (Vitest 5 rouges, Playwright 1) · C2 la lecture ignore l'épisode nommé · C3 la date commune ne va plus au plus ancien · C4 l'inscription suit la date au lieu de l'épisode en cours · C5 le numéro de version ne monte pas à l'écriture · C6 une observation dans une séance reçoit aussi le champ · C7 sans épisode en cours, aucun épisode n'est fixé · C8 la version reste 1 · C9 de deux épisodes qui contiennent la date, le plus récent · C10 la relecture montre l'observation dans les deux épisodes (Playwright).

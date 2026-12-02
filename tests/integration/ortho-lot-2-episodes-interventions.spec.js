@@ -21,7 +21,9 @@ import { attendreApplication } from './harness/attendre-application.js';
 //   - le triangle devant « 1 trace » et devant un épisode fermé : il s'ouvre, et reste ouvert après un autre geste ;
 //   - le menu « Niveau » part sans choix : inscrire sans choisir est refusé ;
 //   - un DA provisoire est dit « DA provisoire », sans son numéro ;
-//   - le stock reste à la version 1 ; aucun débordement ; boutons, menus et replis d'au moins 44 px.
+//   - le stock est à la version 2 (amendement C) ; aucun débordement ; boutons, menus et replis d'au moins 44 px ;
+//   - (amendement C, trouvé à l'essai de Grégoire le 2 déc.) une observation sans séance reste dans l'épisode où elle a été
+//     inscrite : fermer l'épisode et en ouvrir un le même jour ne la fait pas paraître dans le nouveau.
 //
 // Le drapeau des bancs (`navigator.webdriver`) est éteint, comme dans le banc du lot 1. Élèves, besoins, interventions et
 // processus fictifs. Break-test (3 déc. 2026) : journal au rapport.
@@ -234,7 +236,7 @@ for (const cas of [{ nom: '1180-clair', width: 1180, height: 820, sombre: false 
             // Geste 15 : relire. Aucune note ; le stock est à la version 1 ; recharger rend le même dossier.
             expect(await vue(page).innerText()).not.toMatch(/%|\/\s?100|\bnote\b/i);
             const lu = await page.evaluate(async () => { await window.db.flush(); const s = window.db.getSync('dossiersService', null); return { version: s.version, service: Object.values(s.services)[0] }; });
-            expect(lu.version).toBe(1);
+            expect(lu.version).toBe(2);   // ↻ 2 déc. 2026 (amendement C) : `episodeId` sur une observation sans séance
             const d = lu.service.dossiers[0];
             expect(d.episodes.map((e) => [e.debut, e.fin, e.interventions.length, e.seances.length])).toEqual([['2026-12-03', '2026-12-03', 1, 1], ['2026-12-03', null, 1, 1]]);
             expect(d.episodes[0].seances[0].interventionId).toBe(d.episodes[0].interventions[0].id);
@@ -312,6 +314,32 @@ test.describe('Orthopédagogie, lot 2 — ce qui se défait, et les bords', () =
         await expect(vue(page).locator('#ortho-episode-depuis')).toHaveText('Depuis le 3 décembre 2026.');
         expect((await dossier(page)).episodes.map((e) => e.fin)).toEqual(['2026-12-10', null]);
         await tientDansLaLargeur(page);
+
+        // AMENDEMENT C — le chemin de Grégoire (2 déc., 13 h 57) : une observation SANS séance dans l'épisode en cours ; fermer
+        // l'épisode le jour même ; en ouvrir un le jour même. Le nouvel épisode est vide ; l'observation est restée dans l'ancien.
+        await vue(page).locator('#ortho-btn-observation').click();
+        await vue(page).locator('#ortho-observation-processus').selectOption({ label: 'Réviser son texte' });
+        await vue(page).locator('#ortho-observation-niveau').selectOption({ label: 'Aucun niveau, une simple remarque' });
+        await vue(page).locator('#ortho-observation-remarque').fill('Observation sans séance, inscrite avant la fermeture.');
+        await vue(page).getByRole('button', { name: 'Inscrire l\'observation' }).click();
+        await expect(vue(page).locator('#ortho-episode-en-cours [data-ortho-partie="observations"] .ortho-trace-texte')).toHaveText(['Observation sans séance, inscrite avant la fermeture.']);
+        await vue(page).getByRole('button', { name: 'Fermer l\'épisode' }).click();
+        await expect(vue(page).locator('#ortho-date-unique')).toHaveValue('2026-12-03');
+        await vue(page).locator('#ortho-form-fermer').getByRole('button', { name: 'Fermer l\'épisode' }).click();
+        await vue(page).getByRole('button', { name: 'Ouvrir un nouvel épisode' }).click();
+        await expect(vue(page).locator('#ortho-date-unique')).toHaveValue('2026-12-03');
+        await vue(page).getByRole('button', { name: 'Ouvrir l\'épisode' }).click();
+        await expect(vue(page).locator('.ortho-succes')).toHaveText('Épisode ouvert.');
+        await expect(vue(page).locator('#ortho-episode-en-cours')).toContainText('Rien d\'inscrit dans cet épisode pour l\'instant.');
+        await expect(vue(page).locator('#ortho-episode-en-cours [data-ortho-partie]')).toHaveCount(0);
+        const fermes = vue(page).locator('#ortho-episodes-fermes details.ortho-episode-ferme');
+        await expect(fermes).toHaveCount(2);
+        await fermes.first().locator('> summary').click();   // le plus récent des fermés : celui qu'on vient de fermer
+        await expect(fermes.first().locator('[data-ortho-partie="observations"] .ortho-trace-texte')).toHaveText(['Observation sans séance, inscrite avant la fermeture.']);
+        const range = await dossier(page);
+        const observations = await page.evaluate(() => Object.values(window.db.getSync('dossiersService', null).services)[0].observations);
+        expect(observations.map((o) => o.episodeId)).toEqual([range.episodes[1].id]);
+        expect(range.episodes.map((e) => e.fin)).toEqual(['2026-12-10', '2026-12-03', null]);
 
         // Le second élève a donné son DA : il se montre tel quel.
         await vue(page).getByRole('button', { name: 'Tous les dossiers' }).click();

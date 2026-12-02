@@ -1,11 +1,15 @@
-# Le magasin d'un service : `dossiersService` (schéma, version 1)
+# Le magasin d'un service : `dossiersService` (schéma, version 2)
 
 **Écrit le 2 décembre 2026, avec le lot 1 de l'orthopédagogie ; complété le 3 décembre 2026, avec le lot 2.** Ce
 stock durera : ce document dit ce qui s'y range, champ par champ, et ce que le reste de l'application en fait.
 
-**Le lot 2 ne change pas la version (1).** Il remplit trois champs que le lot 1 avait prévus et laissés vides :
-`episode.fin`, `episode.interventions`, `seance.interventionId`. Aucun champ neuf aux étages déjà écrits, aucune clé
-neuve, aucune migration, rien de réécrit à l'ouverture. Un stock écrit par le lot 1 se lit tel quel.
+**Le schéma est à la version 2 depuis le 2 décembre 2026** (amendement au lot 2, trouvé à l'essai de Grégoire).
+
+- **Ce que le lot 2 remplit** (sans champ neuf) : `episode.fin`, `episode.interventions`, `seance.interventionId`,
+  prévus et laissés vides par le lot 1.
+- **Ce que la version 2 ajoute** : UN champ, `episodeId`, sur une observation **sans séance**. Voir § 2 bis.
+- **La version 1 se lit telle quelle.** Rien n'est réécrit à l'ouverture, aucune migration, aucune observation ancienne
+  ne reçoit le champ. Le numéro de version du stock passe à 2 au premier geste qui écrit.
 
 - **Clé** : `dossiersService`, **globale** (inscrite à `CLES_GLOBALES`, `js/trimestres.js`), jamais préfixée par un
   trimestre. En démonstration : `demo_dossiersService`, jamais la clé réelle.
@@ -36,7 +40,7 @@ en cours (l'écran l'annonce avant, et le redit après).
 ```
 dossiersService = {
   format:  'dossiers-service',      // reconnaît le stock ; autre chose : illisible, on n'écrit pas par-dessus
-  version: 1,                       // le numéro de version DANS la donnée ; plus grand que celui du code : on n'écrit pas
+  version: 2,                       // le numéro de version DANS la donnée ; plus grand que celui du code : on n'écrit pas
   services: {
     [coursId]: Service              // un service par cours de nature « service » (clé globale `cours`)
   }
@@ -168,6 +172,7 @@ deux différences : elle porte **`dossierId`** à la place de `da`, et **`seance
 | `type` | `'inscription'` ou `'annulation'` | Une annulation est une entrée de plus ; l'inscription reste. |
 | `dossierId` | texte | L'identité du dossier. **Jamais un DA.** |
 | `seanceId` | texte ou `null` | La séance où elle a été posée ; `null` : sans séance. (Absent d'une annulation.) |
+| `episodeId` | texte ou `null` | **Version 2. Seulement quand `seanceId` est `null`.** L'épisode auquel l'observation appartient, fixé à l'inscription. Absent d'une observation dans une séance (sa séance dit son épisode), d'une annulation, et de toute observation écrite en version 1. |
 | `ensembleId`, `cibleId` | texte | L'ensemble du service, le processus. |
 | `niveau` | texte ou `null` | Le **code** du niveau ; `null` : une simple remarque. |
 | `echelleId` | texte ou `null` | L'échelle sur laquelle le niveau a été posé ; `null` pour une remarque. |
@@ -183,6 +188,29 @@ Une **annulation** : `{ id, type: 'annulation', inscriptionId, dossierId, ensemb
 
 Une observation porte au moins un niveau, une remarque ou un critère coché (`InscriptionsCibles.motifsRefus`).
 
+## 2 bis. La version 2 : l'épisode d'une observation sans séance
+
+**Le défaut de la version 1** (vécu par Grégoire le 2 déc. 2026) : l'épisode d'une observation sans séance se
+déduisait de sa date. Une observation inscrite le 2 déc., l'épisode fermé le 2 déc., un nouvel épisode ouvert le
+2 déc. : la date tombait dans les deux, et l'observation paraissait dans le nouveau, censé être vide.
+
+**La règle** (décision de Grégoire) : une observation sans séance appartient à l'épisode en cours **au moment où on
+l'inscrit**, et n'en change plus.
+
+- **À l'inscription** (`DossiersService.episodeALInscription`) : `episodeId` reçoit l'épisode **en cours** du dossier,
+  quelle que soit la date de l'observation. **S'il n'y en a aucun** (le dossier est entre deux épisodes) : l'épisode de
+  sa date parmi ceux qui existent à ce moment-là, fixé lui aussi. Ouvrir, fermer ou rouvrir un épisode ensuite ne la
+  déplace pas.
+- **À la lecture** (`episodeDeLObservation`) : l'épisode nommé ; s'il manque ou s'il est introuvable, celui de la date.
+- **Une observation de la version 1** (sans `episodeId`) garde la lecture par date (`episodeDeLaDate`) : un épisode qui
+  contient la date, **le plus ancien** s'ils sont deux ; sinon le plus récent qui a commencé à cette date ou avant ;
+  sinon le plus ancien. Elle n'est jamais réécrite.
+- **Une séance** n'a pas ce défaut et ne change pas : elle est rangée dans son épisode (`episode.seances`), et ses
+  observations la suivent.
+
+**Lire une version 2 avec un code de la version 1** : ce code-là la dit « d'une version plus récente », la lit comme
+vide et refuse d'écrire. Les lots 1 et 2 partent ensemble : aucun code de la version 1 n'est en ligne.
+
 ## 3. Ce que le dossier affiche
 
 `DossiersService.relireDossier(service, dossierId)` (lecture seule) rend :
@@ -195,10 +223,8 @@ Une observation porte au moins un niveau, une remarque ou un critère coché (`I
   **interventions** (chacune avec ses séances, et chaque séance avec ses observations), ses **séances sans
   intervention**, et ses **observations sans séance**.
 
-**Une observation sans séance n'appartient à aucune intervention.** Elle se lit dans l'épisode où tombe sa date
-(`DossiersService.episodeDeLaDate` : le plus récent épisode qui a commencé à cette date ou avant ; si elle précède tout
-épisode, le plus ancien). C'est une **lecture** : rien n'est rangé sur l'observation, qui ne porte que sa date. Chaque
-observation du dossier se lit ainsi une fois, et une seule. Une séance qui nommerait une intervention introuvable se
+**Une observation sans séance n'appartient à aucune intervention.** Elle se lit dans l'épisode qu'elle nomme
+(`episodeId`, § 2 bis), à sa date. Chaque observation du dossier se lit ainsi une fois, et une seule. Une séance qui nommerait une intervention introuvable se
 lit parmi les séances sans intervention, jamais perdue.
 
 **Le DA provisoire.** Un DA fabriqué par l'application pour un·e élève inscrit·e sans DA (sept chiffres, le premier
@@ -250,4 +276,4 @@ Le lot 2 ne change rien à ce tableau : les épisodes fermés et les interventio
 - Un stock **illisible** (autre format) ou d'une **version plus récente** refuse toute écriture, avec son motif : on
   n'écrase jamais ce qu'on ne sait pas lire. La lecture, elle, le rend comme vide.
 - Aucun semis, aucune migration : la clé n'existe pas tant qu'un geste ne l'écrit pas.
-- Passer à une version 2 demandera une migration explicite, décidée avec Grégoire : c'est un stock chez les gens.
+- La version 2 (2 déc. 2026) n'a demandé aucune migration : un champ de plus sur les observations neuves, la version 1 lue telle quelle. Une version qui obligerait à réécrire le stock se décide avec Grégoire : c'est un stock chez les gens.

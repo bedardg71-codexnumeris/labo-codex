@@ -210,7 +210,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             expect(lu.trimestre).toEqual([]);
             expect(lu.local).toEqual([]);
             expect(lu.choix).toBe('etendue');
-            expect(lu.stock.version).toBe(1);
+            expect(lu.stock.version).toBe(2);   // ↻ 2 déc. 2026 (amendement C)
             const service = Object.values(lu.stock.services)[0];
             expect(service.dossiers).toHaveLength(1);
             expect(service.dossiers[0].da).toMatch(/^9\d{6}$/);   // le DA provisoire de la liste, en attribut

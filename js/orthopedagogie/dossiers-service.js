@@ -16,8 +16,9 @@
  * Le lot 1 (2 déc. 2026) offrait le dossier et la séance. Le lot 2 (3 déc. 2026) offre l'épisode (fermer, rouvrir, en
  * ouvrir un nouveau) et l'intervention (un nom, le besoin auquel elle répond, un début, une fin facultative), à laquelle
  * une séance de son épisode peut se rattacher. ON NE SUPPRIME RIEN : un épisode se ferme, une intervention se termine,
- * et les deux se défont (rouvrir, reprendre). Le schéma reste à la VERSION 1 : le lot 2 ne remplit que des champs que
- * le lot 1 avait prévus (`episode.fin`, `episode.interventions`, `seance.interventionId`).
+ * et les deux se défont (rouvrir, reprendre). Le lot 2 remplit des champs que le lot 1 avait prévus (`episode.fin`,
+ * `episode.interventions`, `seance.interventionId`), et son amendement du 2 déc. en ajoute UN : `episodeId` sur une
+ * observation sans séance. Le schéma est donc à la VERSION 2 (voir `VERSION`, plus bas).
  *
  * LA BANQUE D'INTERVENTIONS n'est pas un stock : c'est la liste des noms d'interventions déjà employés dans le service,
  * lue dans les dossiers (`banqueInterventions`). Elle part vide et se remplit par l'usage.
@@ -41,7 +42,15 @@
     const CLE = 'dossiersService';
     const CLE_DEMO = 'demo_dossiersService';
     const FORMAT = 'dossiers-service';
-    const VERSION = 1;
+    /*
+     * VERSION 2 (2 déc. 2026, trouvé à l'essai de Grégoire) : une observation SANS séance porte `episodeId`, l'épisode en
+     * cours au moment où elle est inscrite. Elle n'en change plus. En version 1, son épisode se déduisait de sa date :
+     * fermer un épisode et en ouvrir un autre le même jour la faisait paraître dans le nouveau.
+     * LA VERSION 1 SE LIT TELLE QUELLE : rien n'est réécrit à l'ouverture, aucune observation ancienne ne reçoit le
+     * champ. Une observation sans `episodeId` garde la lecture par date (`episodeDeLaDate`). Le numéro de version du stock
+     * passe à 2 au premier geste qui écrit, pas avant.
+     */
+    const VERSION = 2;
 
     const LONGUEUR_DESCRIPTION = 2000;
     const LONGUEUR_ETIQUETTE = 120;
@@ -437,11 +446,30 @@
         return e;
     }
 
-    function versObservation(e, seanceId) {
+    /**
+     * `episodeId` (version 2) : pour une observation SANS séance seulement, l'épisode auquel elle appartient, fixé à
+     * l'inscription. Avec une séance, c'est la séance qui dit l'épisode (elle y est rangée) : le champ reste absent.
+     */
+    function versObservation(e, seanceId, episodeId) {
         const o = Object.assign({}, e, { dossierId: String(e.da == null ? '' : e.da) });
         delete o.da;
-        if (o.type === 'inscription') o.seanceId = seanceId ? String(seanceId) : null;
+        if (o.type === 'inscription') {
+            o.seanceId = seanceId ? String(seanceId) : null;
+            if (!o.seanceId) o.episodeId = episodeId ? String(episodeId) : null;
+        }
         return o;
+    }
+
+    /**
+     * L'épisode qu'une observation SANS séance reçoit à l'inscription : l'épisode EN COURS du dossier (décision de
+     * Grégoire, 2 déc. 2026), quelle que soit la date de l'observation. Si aucun n'est en cours (le dossier est entre
+     * deux épisodes) : celui de sa date parmi les épisodes qui existent à ce moment-là, fixé lui aussi. Elle n'en
+     * change plus : ouvrir un épisode ensuite ne la déplace pas.
+     */
+    function episodeALInscription(dossier, date) {
+        const episodes = (dossier && Array.isArray(dossier.episodes)) ? dossier.episodes : [];
+        const episode = episodeOuvert(dossier) || episodeDeLaDate(episodes, date);
+        return episode ? episode.id : null;
     }
 
     /* ------------------------------------------------------------------ Relire un dossier (fonction pure) */
@@ -449,13 +477,32 @@
     const plusRecentDAbord = (a, b) => String(b.date || '').localeCompare(String(a.date || ''))
         || String(b.horodatage || '').localeCompare(String(a.horodatage || ''));
 
-    /** L'épisode où tombe une date : le plus récent qui a commencé à cette date ou avant ; sinon le plus ancien. */
+    /**
+     * L'épisode où tombe une date, pour une observation qui ne dit pas le sien (version 1, ou épisode introuvable) :
+     *   1. un épisode qui CONTIENT la date (du début à la fin, ou sans fin) ; si deux la contiennent (un épisode fermé et
+     *      le suivant ouvert le même jour), le PLUS ANCIEN (décision de Grégoire, 2 déc. 2026) ;
+     *   2. sinon le plus récent qui a commencé à cette date ou avant (une date entre deux épisodes : le précédent) ;
+     *   3. sinon le plus ancien (une date d'avant tout épisode).
+     */
     function episodeDeLaDate(episodes, date) {
+        const d = String(date || '');
         const tries = (Array.isArray(episodes) ? episodes : []).filter(e => e && e.id)
             .map((e, rang) => ({ e, rang })).sort((a, b) => String(a.e.debut || '').localeCompare(String(b.e.debut || '')) || a.rang - b.rang);
         if (!tries.length) return null;
-        const avant = tries.filter(x => String(x.e.debut || '') <= String(date || ''));
+        const contient = tries.find(x => String(x.e.debut || '') <= d && (!x.e.fin || d <= String(x.e.fin)));
+        if (contient) return contient.e;
+        const avant = tries.filter(x => String(x.e.debut || '') <= d);
         return (avant.length ? avant[avant.length - 1] : tries[0]).e;
+    }
+
+    /**
+     * L'épisode d'une observation SANS séance : celui qu'elle nomme (`episodeId`, posé à l'inscription, version 2) ;
+     * si elle n'en nomme pas, ou s'il est introuvable, celui de sa date.
+     */
+    function episodeDeLObservation(episodes, inscription) {
+        const nomme = inscription && inscription.episodeId
+            ? (Array.isArray(episodes) ? episodes : []).find(e => e && e.id === inscription.episodeId) : null;
+        return nomme || episodeDeLaDate(episodes, inscription && inscription.date);
     }
 
     /**
@@ -465,7 +512,7 @@
      *   `episodes` : la relecture PAR ÉPISODE, le plus récent d'abord. Chaque épisode : `enCours`, ses `interventions`
      *     (chacune avec ses séances, et chaque séance avec ses observations), ses `seancesSansIntervention`, et ses
      *     `observationsSansSeance`. Une observation SANS séance n'appartient à aucune intervention : elle se lit dans
-     *     l'épisode où tombe sa date (`episodeDeLaDate`), à sa date. Rien de cela n'est rangé : c'est une lecture.
+     *     l'épisode qu'elle nomme (`episodeId`, version 2), à sa date ; sans ce champ, dans celui de sa date.
      * @returns {{dossier, processus:Array, episodes:Array, seances:number}|null}
      */
     function relireDossier(service, dossierId) {
@@ -509,7 +556,7 @@
                 interventions: interventions.slice().sort((a, b) => plusRecentDAbord({ date: a.debut, horodatage: a.horodatage }, { date: b.debut, horodatage: b.horodatage }))
                     .map(intervention => ({ intervention, seances: lues.filter(x => x.seance.interventionId === intervention.id) })),
                 seancesSansIntervention: lues.filter(x => !connues.has(x.seance.interventionId)),
-                observationsSansSeance: sansSeance.filter(o => episodeDeLaDate(tous, o.inscription.date) === episode).sort(parDate)
+                observationsSansSeance: sansSeance.filter(o => episodeDeLObservation(tous, o.inscription) === episode).sort(parDate)
             };
         }).sort((a, b) => String(b.episode.debut || '').localeCompare(String(a.episode.debut || '')) || b.rang - a.rang);
         return { dossier, processus, episodes, seances: seances.length };
@@ -577,6 +624,7 @@
             if (etat === 'illisible') { refus = MOTIFS.STOCK_ILLISIBLE; return undefined; }
             if (etat === 'plus-recent') { refus = MOTIFS.STOCK_PLUS_RECENT; return undefined; }
             const stock = lireStock(lu);
+            stock.version = VERSION;   // un stock de la version 1 prend le numéro courant au premier geste qui écrit ; rien d'autre n'y est réécrit
             const maintenant = new Date();
             if (!stock.services[String(coursId)]) stock.services[String(coursId)] = serviceNeuf(coursId, maintenant);
             const service = serviceDe(stock, coursId);
@@ -628,7 +676,9 @@
                     const apres = mutateur(avant);
                     if (apres === undefined) return MOTIFS.SANS_SERVICE;   // le module a refusé : son motif à lui est déjà dit
                     const neuves = (Array.isArray(apres) ? apres : []).slice(avant.length);
-                    service.observations = service.observations.concat(neuves.map(e => versObservation(e, seanceId)));
+                    const episodeDe = (e) => (seanceId || e.type !== 'inscription') ? null
+                        : episodeALInscription(service.dossiers.find(d => d && d.id === e.da), e.date);
+                    service.observations = service.observations.concat(neuves.map(e => versObservation(e, seanceId, episodeDe(e))));
                     rendu = apres;
                     return null;
                 }, options);
@@ -871,7 +921,7 @@
         serviceNeuf, serviceDe, echelleDuProcessus, echelleDuService, processusDe, processusDepuisSaisie, motifsRefusProcessus,
         episodeNeuf, dossierNeuf, episodeOuvert, seancesDuDossier, motifsRefusSeance, seanceNeuve,
         episodeDeLaSeance, interventionsDuDossier, derniereSeanceDe, motifsRefusFermeture, motifsRefusIntervention, interventionNeuve,
-        banqueInterventions, episodeDeLaDate, daProvisoire,
+        banqueInterventions, episodeDeLaDate, episodeDeLObservation, episodeALInscription, daProvisoire,
         versInscription, versObservation, relireDossier, nomDuNiveau, corrigerDA,
         cleStock, lire, lireService, magasinEnsembles, magasinObservations,
         enregistrerEchelle, enregistrerProcessus, ouvrirDossier, inscrireSeance, inscrireObservation, annulerObservation,
