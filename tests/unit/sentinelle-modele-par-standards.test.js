@@ -83,6 +83,10 @@ describe('M1 · les cinq modèles prédéfinis ne bougent pas', () => {
             .toEqual({ nom: 'Modèle cumulatif', description: 'Pour débuter avec une pratique cumulative' });
         avant28['SOM-litterature'].nom = 'Modèle sommatif';
         avant28['SOM-litterature'].description = 'Pour débuter avec une pratique sommative';
+        // ↻ 2 déc. 2026 (retouches de la 1.262, cas 4) : la description de « N meilleures évaluations » perd « sur 10 ». Même
+        // procédé : la forme d'avant remise, l'empreinte ne bouge pas ; la neuve se vérifie ici.
+        expect(avant28['STD-n-meilleurs'].description).toBe('Garde les 7 meilleures évaluations, valorise la progression');
+        avant28['STD-n-meilleurs'].description = 'Garde les 7 meilleures évaluations sur 10, valorise la progression';
         expect(createHash('sha256').update(JSON.stringify(avant28)).digest('hex')).toBe(EMPREINTE_MODELES);
     });
     it('aucun modèle prédéfini n\'est de la famille « cibles », aucun ne porte d\'ensemble de cibles', () => {
@@ -134,11 +138,12 @@ describe('M3 · la liste « Choisis un modèle »', () => {
     it('les cinq autres cartes sont celles d\'avant, et aucune ne porte la marque', () => {
         // ↻ 27 nov. 2026 (trois familles) : les sigles HYB et CUM ; « Modèle sommatif » garde son nom (rapport du lot).
         // ↻ 28 nov. 2026 (second lot du renommage) : il s'appelle « Modèle cumulatif », description comprise.
+        // ↻ 2 déc. 2026 (retouches de la 1.262, cas 4) : « N meilleures évaluations » ne dit plus « sur 10 ».
         const { win, M } = monter();
         const autres = win.obtenirOptionsModeles().filter(o => o.value !== M.id);
         expect(autres).toEqual([
             { value: 'STD-n-recents', label: 'N plus récentes <span class="wizard-v2-modele-famille">HYB · Général</span>', description: 'Garde les 5 évaluations les plus récentes, valorise l&#39;état actuel' },
-            { value: 'STD-n-meilleurs', label: 'N meilleures évaluations <span class="wizard-v2-modele-famille">HYB · Général</span>', description: 'Garde les 7 meilleures évaluations sur 10, valorise la progression' },
+            { value: 'STD-n-meilleurs', label: 'N meilleures évaluations <span class="wizard-v2-modele-famille">HYB · Général</span>', description: 'Garde les 7 meilleures évaluations, valorise la progression' },
             { value: 'SOM-litterature', label: 'Modèle cumulatif <span class="wizard-v2-modele-famille">CUM · Général</span>', description: 'Pour débuter avec une pratique cumulative' },
             { value: 'SPE-simple', label: 'Modèle simple <span class="wizard-v2-modele-famille">SPE · Général</span>', description: 'Pour débuter avec PAN – Spécifications' },
             { value: 'DEN-base', label: 'Modèle de base <span class="wizard-v2-modele-famille">DEN · Général</span>', description: win.MODELES_PRATIQUES_PREDEFINIS['DEN-base'].description.replace(/'/g, '&#39;') }
