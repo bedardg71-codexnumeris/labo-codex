@@ -19,7 +19,14 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 
 // `net::ERR_FAILED` : le masque CSS d'une icône de l'assistant (`icons/icons8-process.svg`, styles.css), que Chromium
 // refuse de charger depuis `file://`. Mesuré le 2 déc. 2026 : c'est la seule ressource en cause, et elle existe.
-const patternsAttendus = [/version\.json/i, /Cross origin requests/i, /Not allowed to load local resource/i, /favicon/i, /ERR_FILE_NOT_FOUND/i, /net::ERR_FAILED/i];
+// ↻ 2 déc. 2026 (assemblage 1.263.0), sous WebKit : la MÊME ressource, dite autrement. Sondé (requestfailed) : une seule
+// requête échoue sur tout le chemin, `icons/icons8-process.svg` (type image), à l'ouverture de l'assistant, lancée par le
+// masque de `.icone-inline--guide` (styles.css) ; WebKit la refuse depuis `file://` et écrit deux lignes en console,
+// « Origin null is not allowed by Access-Control-Allow-Origin » puis « Failed to load resource: Origin null… ». C'est le
+// banc (pas d'origine sous `file://`), pas le code du lot : en ligne, la page et l'icône ont la même origine. Le même
+// motif que reserve-reouverture-cartouches-637 et import-cartouche-renommee-654.
+const patternsAttendus = [/version\.json/i, /Cross origin requests/i, /Not allowed to load local resource/i, /favicon/i, /ERR_FILE_NOT_FOUND/i, /net::ERR_FAILED/i,
+    /Origin null is not allowed by Access-Control-Allow-Origin/i];
 const LISTE = '9990001, Albatros, Ada\n9990002;Baobab;Boréal';
 const GESTE = 'ouvre la fiche de la pratique et choisis « En points » sous « L’inscription des résultats ».';
 
