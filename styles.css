@@ -31122,10 +31122,14 @@ body.mode-clair {
 .deux-blocs-aide:empty { display: none; }
 .deux-blocs-aide--sous-choix { padding-left: 28px; }
 .deux-blocs-cartes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.deux-blocs-carte {
-    display: flex; flex-direction: column; gap: 12px; padding: 18px;
-    background: var(--surface-carte); border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-moyen);
-}
+/* ↻ 2 déc. 2026 (assemblage 1.263.0) : plus de cadre. Ces blocs vivent dans la carte « Structure des évaluations »,
+   et leur cadre y faisait une carte dans une carte (pages-sans-emboitement ; resté invisible à la sentinelle jusqu'à ce
+   que « Hybride (démo) » s'ouvre avec ses deux blocs). Même traitement que la case de niveau d'une grille (19 nov.) :
+   ni fond ni bordure, un seul filet. Entre les deux blocs côte à côte, un filet vertical ; empilés ou seuls, un filet
+   au-dessus. Aucun mot ne change. */
+.deux-blocs-carte { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.deux-blocs-cartes > .deux-blocs-carte + .deux-blocs-carte { padding-left: 20px; border-left: 1px solid var(--bordure-moyenne); }
+.deux-blocs > .deux-blocs-carte { padding-top: 18px; border-top: 1px solid var(--bordure-moyenne); }
 .deux-blocs-carte-titre { margin: 0; font-size: 1.05rem; font-weight: 600; color: var(--texte-principal); }
 .deux-blocs-choix {
     display: flex; align-items: center; gap: 10px; min-height: 44px;
@@ -31142,8 +31146,8 @@ body.mode-clair {
 .deux-blocs-champ { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; color: var(--texte-secondaire); }
 .deux-blocs-champ .controle-form { width: 96px; min-height: 44px; }
 .deux-blocs-etat {
-    margin: 0; padding: 10px 12px; font-size: 0.9rem; line-height: 1.45;
-    color: var(--texte-principal); background: var(--surface-conteneur); border-radius: var(--radius-moyen);
+    margin: 0; padding: 4px 0 4px 12px; font-size: 0.9rem; line-height: 1.45;
+    color: var(--texte-principal); border-left: 2px solid var(--bordure-moyenne);
 }
 .deux-blocs-carte--inactive .deux-blocs-groupe legend,
 .deux-blocs-carte--inactive .deux-blocs-etat,
@@ -31153,14 +31157,11 @@ body.mode-clair {
 .deux-blocs-total--juste { color: var(--alerte-texte-succes); }
 .deux-blocs-total--manque { color: var(--alerte-texte-attention); }
 .deux-blocs-total--depasse { color: var(--alerte-texte-erreur); }
-.deux-blocs-rangement {
-    display: flex; flex-direction: column; padding: 16px 0 6px;
-    background: var(--surface-conteneur); border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-moyen);
-}
-.deux-blocs-rangement-entete { display: flex; flex-direction: column; gap: 4px; padding: 0 14px 12px; }
+.deux-blocs-rangement { display: flex; flex-direction: column; padding-top: 18px; border-top: 1px solid var(--bordure-moyenne); }
+.deux-blocs-rangement-entete { display: flex; flex-direction: column; gap: 4px; padding: 0 0 12px; }
 .deux-blocs-rangement-ligne {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
-    margin: 0; padding: 2px 14px; border: 0; border-top: 1px solid var(--bordure-moyenne); min-width: 0;
+    margin: 0; padding: 2px 0; border: 0; border-top: 1px solid var(--bordure-moyenne); min-width: 0;
 }
 .deux-blocs-rangement-ligne legend { float: left; padding: 0; font-size: 0.95rem; color: var(--texte-principal); overflow-wrap: anywhere; }
 .deux-blocs-rangement-positions { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -31168,10 +31169,11 @@ body.mode-clair {
 .deux-blocs-alerte { margin: 0; padding: 10px 12px; font-size: 0.95rem; line-height: 1.45; color: var(--alerte-texte-attention); background: var(--surface-conteneur); border-radius: var(--radius-moyen); }
 .deux-blocs-alerte:empty { display: none; }
 .deux-blocs-rangement-alerte { grid-column: 1 / -1; margin: 0 0 10px; font-size: 0.9rem; line-height: 1.45; color: var(--alerte-texte-attention); }
-.deux-blocs-rangement-vide { margin: 0; padding: 14px; font-size: 0.9rem; color: var(--texte-secondaire); border-top: 1px solid var(--bordure-moyenne); }
+.deux-blocs-rangement-vide { margin: 0; padding: 14px 0; font-size: 0.9rem; color: var(--texte-secondaire); border-top: 1px solid var(--bordure-moyenne); }
 #mat-note-en-clair p { margin: 0 0 6px; font-size: 0.95rem; color: var(--texte-principal); }
 #mat-note-en-clair p:last-child { margin-bottom: 0; }
 @media (max-width: 900px) {
     .deux-blocs-cartes { grid-template-columns: minmax(0, 1fr); }
+    .deux-blocs-cartes > .deux-blocs-carte + .deux-blocs-carte { padding-left: 0; border-left: 0; padding-top: 18px; border-top: 1px solid var(--bordure-moyenne); }
     .deux-blocs-rangement-ligne { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 10px; }
 }
