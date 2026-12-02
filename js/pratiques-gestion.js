@@ -3436,7 +3436,11 @@ async function onBlocActifChangeMat(el) {
         const plan = F.planActiverSecondBloc(configAvant, _productionsDuTrimestreMat());
         await _ecrireRangementPropreMat(plan.rangement);
         await sauvegarderConfigPratiqueMat();
-        annonce = F.annonceSecondBloc(plan);
+        // Retouches de la 1.262 (cas 2, tranché par Cowork le 2 déc. 2026) : l'annonce nomme les productions du cours
+        // ouvert, celles que la carte compte (elle nommait celles de tous les cours du trimestre). Aucun mot ne change ;
+        // le rangement écrit ci-dessus, lui, reste celui du plan (trouvaille n° 3 du rapport du lot, inscrite).
+        annonce = F.annonceSecondBloc(Object.assign({}, plan,
+            { rangees: plan.rangees.filter(r => productions.some(p => p && p.id === r.id)) }));
     } else if (etaientDeux && !serontDeux) {
         const blocGarde = apres.selection.actif ? 'selection' : 'obligatoires';
         const plan = F.planRevenirAUnBloc(rangementAvant, blocGarde);

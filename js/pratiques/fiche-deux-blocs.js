@@ -309,6 +309,9 @@
      * pèse 100. Sous « selon la pondération », les parts diffèrent : la phrase le dit.
      * Décision de Grégoire (29 nov. 2026) : quand le cours a une évaluation terminale, toute ligne qui donne un
      * pourcentage ajoute « , sans compter l'évaluation terminale ». Le pourcentage reste celui des poids saisis.
+     * ↻ 2 déc. 2026 (retouches de la 1.262, cas 1, texte accepté par Grégoire) : le pourcentage affiché est celui que le
+     * calcul applique. Un bloc Obligatoires vide n'a aucune copie : le calcul (`calculerNoteDeuxBlocs`) donne alors toute
+     * la part du portfolio au bloc Sélection, qui pèse 100 tant que l'autre est vide.
      * @param {boolean} avecTerminale
      * @returns {{selection: string, obligatoires: string}}
      */
@@ -316,7 +319,8 @@
         const deuxBlocs = etat.selection.actif && etat.obligatoires.actif;
         const nbSelection = duBloc(rangement, 'selection').length;
         const obligatoires = duBloc(rangement, 'obligatoires');
-        const poidsSelection = deuxBlocs ? etat.selection.poids : 100;
+        const obligatoiresVide = deuxBlocs && obligatoires.length === 0;
+        const poidsSelection = (deuxBlocs && !obligatoiresVide) ? etat.selection.poids : 100;
         const poidsObligatoires = deuxBlocs ? etat.obligatoires.poids : 100;
         const retenues = Math.min(etat.selection.nombre, nbSelection);
         const sansLaTerminale = avecTerminale ? ', sans compter l\'évaluation terminale' : '';
@@ -408,11 +412,16 @@
      * « Ta note, en clair » : une phrase par bloc utilisé, puis la terminale. Les trois phrases de la maquette, et
      * leurs variantes (les plus récentes, parmi les meilleures, selon la pondération, un seul bloc, une seule
      * production, pas de terminale), à relire par Grégoire.
+     * ↻ 2 déc. 2026 (retouches de la 1.262, cas 1, textes acceptés par Grégoire, 9 h 33 à 9 h 35) : les deux blocs utilisés
+     * et le bloc Obligatoires vide, le bloc Sélection compte pour toute la note (le calcul ne pondère que deux blocs qui
+     * ont chacun une copie), et le bloc Obligatoires ne dit plus « Les 0 productions… comptent pour 35 % ».
      * @returns {string[]}
      */
     function phrasesEnClair(etat, rangement, avecTerminale) {
         const deuxBlocs = etat.selection.actif && etat.obligatoires.actif;
-        const part = (poids) => (deuxBlocs ? `pour ${pourcent(poids)}` : 'pour toute la note');
+        const obligatoiresVide = deuxBlocs && duBloc(rangement, 'obligatoires').length === 0;
+        const part = (poids) => (obligatoiresVide ? 'pour toute la note, tant que le bloc Obligatoires est vide'
+            : (deuxBlocs ? `pour ${pourcent(poids)}` : 'pour toute la note'));
         const phrases = [];
         if (etat.selection.actif) {
             const nb = duBloc(rangement, 'selection').length;
@@ -425,7 +434,9 @@
                 phrases.push(`${sujet} des ${nb} productions du bloc Sélection ${n === 1 ? 'compte' : 'comptent'} ${part(etat.selection.poids)}.`);
             }
         }
-        if (etat.obligatoires.actif) {
+        if (obligatoiresVide) {
+            phrases.push(`Le bloc Obligatoires ne contient encore aucune production. Dès qu'il en contiendra une, il comptera pour ${pourcent(etat.obligatoires.poids)}.`);
+        } else if (etat.obligatoires.actif) {
             const productions = duBloc(rangement, 'obligatoires');
             const nb = productions.length;
             const selonPonderation = etat.obligatoires.repartition === 'ponderation' && window.repartitionSelonPonderationPossible(productions);
