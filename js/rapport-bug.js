@@ -376,7 +376,11 @@ function sectionDerniereMiseAJourCodex() {
 // ===============================
 
 const dernieresActions = [];
-const MAX_ACTIONS = 20;
+// 2 déc. 2026 : de 20 à 100. Deux orthopédagogues essaient le service sous Windows, que personne n'a essayé : leur
+// rapport doit porter le chemin entier d'une séance de travail, pas ses vingt derniers gestes. « Copier » et « Enregistrer »
+// portent les 100 lignes ; la voie courriel, quand elle ne peut pas copier, n'en garde que les plus RÉCENTES (ACTIONS_COURRIEL).
+const MAX_ACTIONS = 100;
+const ACTIONS_COURRIEL = 20;
 
 /**
  * Enregistre une action utilisateur
@@ -438,6 +442,77 @@ document.addEventListener('click', (event) => {
 // AVANT navigation.js : la fonction n'existait pas encore, l'interception ne s'est jamais posée,
 // et le journal n'a jamais porté de navigation. Les clics, eux, y sont (écouteur ci-dessus).
 
+/*
+ * L'ÉCRAN AFFICHÉ ENTRE AU JOURNAL (2 déc. 2026). Une ligne « écran » quand la vue, la section, la sous-section ou
+ * l'écran de la vue d'orthopédagogie change. Aucune fonction n'est interceptée (#587) : tout changement d'écran passe
+ * par UN point, la page elle-même. La navigation pose « active » sur une section ou une sous-section ; les vues posent
+ * leur classe sur le <body> ; la vue d'orthopédagogie redessine son hôte. Un seul observateur regarde ces trois endroits,
+ * et `ecranAffiche` relit ce que la page montre.
+ *
+ * Règle #1075 : le TYPE d'écran seulement. Ce qui entre : des identifiants de section du code (`suivi`,
+ * `suivi-rencontres`), et pour la vue d'orthopédagogie des mots fixes (« dossiers », « un dossier », « processus et
+ * échelle », le type d'un formulaire). Jamais un nom d'élève, jamais un texte saisi, jamais l'identifiant d'un dossier.
+ */
+const ECRANS_ORTHO = { dossiers: 'dossiers', dossier: 'un dossier', reglages: 'processus et échelle', creation: 'création du service', choix: 'choix du service' };
+const FORMULAIRES_ORTHO = { seance: 'séance', observation: 'observation', intervention: 'intervention', fermer: 'fermer l\'épisode',
+    ouvrirEpisode: 'nouvel épisode', terminer: 'terminer l\'intervention', processus: 'processus' };
+
+/** Le nom de la vue du service, par le point unique (mots-nature.js, chargé avant ce fichier) ; sans lui, un mot neutre. */
+function nomVueService() {
+    return typeof motNature === 'function' ? 'vue d’' + String(motNature('service')).toLowerCase() : 'vue du service';
+}
+
+/**
+ * Ce que la page montre, en mots de code. Pure : ne lit que le document reçu.
+ * @param {Document} [doc]
+ * @returns {string} « vue étendue › suivi › suivi-rencontres », « vue simple › resultats », « vue d'orthopédagogie › un dossier › formulaire séance », ou ''
+ */
+function ecranAffiche(doc) {
+    const d = doc || document;
+    if (!d || !d.body) return '';
+    const section = d.querySelector('.section.active');
+    const idSection = section ? String(section.id || '').replace(/^section-/, '') : '';
+    let morceaux;
+    if (!idSection) return '';   // aucune section affichée (le chargement, un banc) : rien à dire
+    if (d.body.classList.contains('vue-ortho')) {
+        const page = d.querySelector('#orthopedagogie-hote .ortho-page');
+        const ecran = page ? ECRANS_ORTHO[page.getAttribute('data-ortho-ecran')] : '';
+        const formulaire = page ? FORMULAIRES_ORTHO[page.getAttribute('data-ortho-formulaire')] : '';
+        morceaux = [nomVueService(), ecran, formulaire ? 'formulaire ' + formulaire : ''];
+    } else if (d.body.classList.contains('vue-simple')) {
+        morceaux = ['vue simple', idSection.replace(/^simple-/, '')];
+    } else {
+        const sous = section ? section.querySelector('.sous-section.active') : null;
+        morceaux = ['vue étendue', idSection, sous ? String(sous.id || '') : ''];
+    }
+    return morceaux.filter(Boolean).join(' › ').replace(/\d{5,}/g, '#');
+}
+
+let dernierEcran = '';
+
+/** Note l'écran affiché s'il a changé depuis la dernière ligne. */
+function noterEcran() {
+    const ecran = ecranAffiche();
+    if (!ecran || ecran === dernierEcran) return;
+    dernierEcran = ecran;
+    enregistrerAction('écran', ecran);
+}
+
+/** Pose l'observateur unique : la classe du <body>, celle de chaque section et sous-section, et l'hôte de la vue d'orthopédagogie. */
+function surveillerEcran() {
+    if (typeof MutationObserver !== 'function' || !document.body) return;
+    const observateur = new MutationObserver(noterEcran);
+    const classe = { attributes: true, attributeFilter: ['class'] };
+    observateur.observe(document.body, classe);
+    document.querySelectorAll('.section, .sous-section').forEach((el) => observateur.observe(el, classe));
+    const hote = document.getElementById('orthopedagogie-hote');
+    if (hote) observateur.observe(hote, { childList: true });
+    noterEcran();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', surveillerEcran);
+else surveillerEcran();
+
 // ===============================
 // COLLECTE D'INFORMATIONS
 // ===============================
@@ -453,6 +528,18 @@ function obtenirInfosSysteme() {
         os: (info.systeme + ' ' + info.versionSysteme).trim(),
         appareil: info.appareil === 'Inconnu' ? '' : info.appareil
     };
+}
+
+/**
+ * La fenêtre et le zoom (2 déc. 2026), pour un rapport venu d'un appareil qu'on n'a pas : la zone d'affichage, la
+ * fenêtre entière, et deux indices de zoom. `zoom tactile` : l'agrandissement au pincement (`visualViewport.scale`).
+ * Le zoom du navigateur de bureau (Ctrl +) n'a pas de lecture directe : il se lit dans le rapport de pixels de la ligne
+ * « Écran » (2x sur un écran ordinaire à 200 %) et dans l'écart entre la fenêtre entière et sa zone d'affichage.
+ */
+function tailleFenetre() {
+    const vv = window.visualViewport;
+    const zoomTactile = vv && typeof vv.scale === 'number' ? Math.round(vv.scale * 100) / 100 : 1;
+    return `${window.innerWidth}x${window.innerHeight} (fenêtre entière ${window.outerWidth}x${window.outerHeight}, zoom tactile ${zoomTactile}x)`;
 }
 
 /**
@@ -641,7 +728,13 @@ function obtenirEtatStockage() {
  * @param {string} descriptionUtilisateur - Description du problème
  * @param {string} prenomTesteur - Prénom du testeur (optionnel)
  */
-function genererRapportBug(descriptionUtilisateur = '', prenomTesteur = '') {
+/**
+ * @param {string} [descriptionUtilisateur]
+ * @param {string} [prenomTesteur]
+ * @param {{actionsMax?: number}} [options] - `actionsMax` (2 déc. 2026) : ne garder que les N actions les plus RÉCENTES
+ *   (la voie courriel sans presse-papiers) ; absent : tout le journal.
+ */
+function genererRapportBug(descriptionUtilisateur = '', prenomTesteur = '', options) {
     const infosSysteme = obtenirInfosSysteme();
     const etatApp = obtenirEtatApplication();
     const contexteSection = obtenirContexteSection();
@@ -674,6 +767,7 @@ function genererRapportBug(descriptionUtilisateur = '', prenomTesteur = '') {
     rapport += `Navigateur: ${infosSysteme.navigateur}\n`;
     rapport += `Système: ${infosSysteme.os}\n`;
     rapport += `Écran: ${window.screen.width}x${window.screen.height} (${window.devicePixelRatio || 1}x)\n`;
+    rapport += `Fenêtre: ${tailleFenetre()}\n`;   // 2 déc. 2026 : la fenêtre et le zoom (l'écran et le rapport de pixels y étaient déjà)
     rapport += `Touch: ${navigator.maxTouchPoints || 0} points\n\n`;
 
     rapport += `--- APPLICATION ---\n`;
@@ -707,8 +801,13 @@ function genererRapportBug(descriptionUtilisateur = '', prenomTesteur = '') {
 
     // ✅ NOUVEAU : Historique des actions
     if (dernieresActions.length > 0) {
-        rapport += `--- DERNIÈRES ACTIONS (${dernieresActions.length}) ---\n`;
-        dernieresActions.forEach(action => {
+        // Une coupe garde la FIN du journal : les actions les plus récentes, celles d'avant le signalement.
+        const max = options && options.actionsMax > 0 ? options.actionsMax : dernieresActions.length;
+        const actions = dernieresActions.slice(-max);
+        rapport += actions.length < dernieresActions.length
+            ? `--- DERNIÈRES ACTIONS (${actions.length} sur ${dernieresActions.length}, les plus récentes) ---\n`
+            : `--- DERNIÈRES ACTIONS (${dernieresActions.length}) ---\n`;
+        actions.forEach(action => {
             rapport += `[${action.timestamp}] ${action.type}: ${action.details}\n`;
         });
         rapport += `\n`;
@@ -1184,6 +1283,17 @@ async function telechargerRapportTxt(btn) {
 /**
  * Ouvre le client courriel avec le rapport pré-rempli
  */
+/**
+ * L'adresse `mailto:` quand elle est trop longue ET que le presse-papiers manque : le corps ne garde que les
+ * ACTIONS_COURRIEL actions les plus récentes. Sinon, l'adresse reçue, telle quelle.
+ */
+function raccourcirSansPressePapiers(mailtoUrl, sujet, description, prenom, nettoyer) {
+    if (mailtoUrl.length <= 1800 || (navigator.clipboard && navigator.clipboard.writeText)) return mailtoUrl;
+    const rapportCourt = genererRapportBug(description, prenom, { actionsMax: ACTIONS_COURRIEL });
+    return 'mailto:labo@codexnumeris.org?subject=' + sujet + '&body='
+        + encodeURIComponent(nettoyer(rapportCourt + '\n\n--- JOINS TES CAPTURES D\'ÉCRAN À CE COURRIEL ---'));
+}
+
 function envoyerRapportParCourriel(btn) {
     const description = document.getElementById('descriptionBug')?.value || '';
     const prenom = document.getElementById('prenomTesteur')?.value || '';
@@ -1230,6 +1340,11 @@ function envoyerRapportParCourriel(btn) {
         // #1068 — 'courriel' même quand l'URL trop longue copie aussi le rapport (ci-dessous) :
         // le logiciel de courriel s'ouvre bien. Aucun écran ne lit `voie` aujourd'hui.
         archiverRapportBug(rapport, description, prenom, modeRapport === 'commentaire' ? 'commentaire' : 'bug', 'courriel');
+
+        // 2 déc. 2026 : sans presse-papiers, une URL trop longue est coupée PAR LA FIN par le logiciel de courriel, donc
+        // au milieu des actions, des erreurs ou de la description. Le journal passant de 20 à 100 lignes, le corps du
+        // courriel ne garde alors que les ACTIONS_COURRIEL actions les plus récentes (le rapport archivé reste entier).
+        mailtoUrl = raccourcirSansPressePapiers(mailtoUrl, sujet, description, prenom, nettoyerUTF16);
 
         // Protection troncature : si l'URL est trop longue, copier dans le presse-papiers
         if (mailtoUrl.length > 1800 && navigator.clipboard && navigator.clipboard.writeText) {
@@ -1284,6 +1399,7 @@ window.envoyerRapportParCourriel = envoyerRapportParCourriel;
 window.enregistrerAction = enregistrerAction;
 window.decrireElementClique = decrireElementClique;   // #1075, point 10 : lu par son banc
 window.clicDansFenetreRapport = clicDansFenetreRapport;   // #1280 : lu par son banc
+window.ecranAffiche = ecranAffiche;   // 2 déc. 2026 : lu par son banc
 // Gestion des rapports archivés
 window.ouvrirModalRapportsArchives = ouvrirModalRapportsArchives;
 window.fermerModalRapportsArchives = fermerModalRapportsArchives;

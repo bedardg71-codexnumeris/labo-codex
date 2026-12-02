@@ -581,7 +581,8 @@
         const range = DS().lireService(service.coursId);
         if (_ecran === 'dossier' && !range.dossiers.some(d => d.id === _dossierId)) { _ecran = 'dossiers'; _dossierId = null; _formulaire = null; }
         const corps = _ecran === 'dossier' ? _ecranDossierHTML(service, range) : _ecran === 'reglages' ? _ecranReglagesHTML(service, range) : _ecranDossiersHTML(service, range);
-        return `<div class="ortho-page" data-ortho-ecran="${esc(_ecran)}">${_enteteHTML(service)}${_messageHTML()}${corps}</div>`;
+        // `data-ortho-ecran` et `data-ortho-formulaire` : le TYPE d'écran, lu par le journal du rapport « Signaler » (js/rapport-bug.js). Des mots de code, jamais une donnée.
+        return `<div class="ortho-page" data-ortho-ecran="${esc(_ecran)}" data-ortho-formulaire="${esc(_formulaire ? _formulaire.type : '')}">${_enteteHTML(service)}${_messageHTML()}${corps}</div>`;
     }
 
     function rendre() {

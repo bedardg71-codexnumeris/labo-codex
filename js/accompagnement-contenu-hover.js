@@ -22,7 +22,7 @@ const TOOLTIPS = {
     'entete-mode-affichage':
         'Remplace les noms réels de tes étudiant·es par « Élève 1 », « Élève 2 »… Utile quand tu présentes ton écran en réunion ou en formation.',
     'entete-signaler-bug':
-        'Signale un problème technique OU envoie un commentaire sur l\'application — la fenêtre porte les deux modes. Le rapport, affiché avant l’envoi, porte la version, l’appareil et le navigateur, le nombre d’étudiant·es, de cours et de productions, tes 20 dernières actions et les 20 dernières erreurs. Une action garde le début du texte cliqué : relis le rapport avant de l’envoyer.',
+        'Signale un problème technique OU envoie un commentaire sur l\'application — la fenêtre porte les deux modes. Le rapport, affiché avant l’envoi, porte la version, l’appareil et le navigateur, le nombre d’étudiant·es, de cours et de productions, tes 100 dernières actions et les 20 dernières erreurs. Une action garde le début du texte cliqué : relis le rapport avant de l’envoyer.',
 
     // --- Groupe-cours ---
 
