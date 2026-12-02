@@ -265,13 +265,15 @@ describe('M6 · le DERNIER niveau inscrit, sur une échelle posée en deux champ
         const s = await serviceAvecDossier(m);
         await m.DS.inscrireObservation(COURS, { dossierId: s.dossier.id, cibleId: s.reviser.id, niveau: '2', date: '2026-12-02' });
         const lu = m.DS.relireDossier(m.DS.lireService(COURS), s.dossier.id);
-        expect(Object.keys(lu).sort()).toEqual(['dossier', 'journal', 'processus', 'seances']);
+        expect(Object.keys(lu).sort()).toEqual(['dossier', 'episodes', 'processus', 'seances']);   // ↻ 3 déc. 2026 (lot 2) : `journal` devient `episodes`
         lu.processus.forEach(p => expect(Object.keys(p).sort()).toEqual(['cible', 'dernier', 'echelle', 'motif', 'niveau', 'traces']));
     });
 });
 
+// ↻ 3 déc. 2026 (lot 2) : la relecture se fait par ÉPISODE (`episodes`), plus par un journal à plat. Ce que M7 tenait reste tenu,
+// lu dans l'unique épisode du dossier ; la relecture par intervention est au banc du lot 2.
 describe('M7 · la relecture : par séance, et les observations sans séance à leur date', () => {
-    it('le journal va du plus récent au plus ancien ; chaque séance porte ses observations ; les autres sont à leur date', async () => {
+    it('les séances vont de la plus récente à la plus ancienne ; chacune porte ses observations ; les autres sont à part, à leur date', async () => {
         const m = monter();
         const s = await serviceAvecDossier(m);
         const s1 = (await m.DS.inscrireSeance(COURS, s.dossier.id, { date: '2026-11-18', description: 'Première séance.' })).seance;
@@ -281,11 +283,15 @@ describe('M7 · la relecture : par séance, et les observations sans séance à 
         await o({ date: '2026-12-02', seanceId: s2.id, niveau: '3' });
         await o({ date: '2026-11-25', niveau: null, noteBreve: 'Croisée au corridor : elle relit seule.' });
         const lu = m.DS.relireDossier(m.DS.lireService(COURS), s.dossier.id);
-        expect(lu.journal.map(j => [j.type, j.date])).toEqual([['seance', '2026-12-02'], ['observation', '2026-11-25'], ['seance', '2026-11-18']]);
-        expect(lu.journal[0].observations.map(x => x.inscription.niveau)).toEqual(['3']);
-        expect(lu.journal[1].observation.inscription.noteBreve).toBe('Croisée au corridor : elle relit seule.');
-        expect(lu.journal[1].observation.cible.etiquette).toBe('Réviser son texte');
-        expect(lu.journal[2].observations).toHaveLength(1);
+        expect(lu.episodes).toHaveLength(1);
+        const e = lu.episodes[0];
+        expect(e.enCours).toBe(true);
+        expect(e.interventions).toEqual([]);
+        expect(e.seancesSansIntervention.map(x => x.seance.date)).toEqual(['2026-12-02', '2026-11-18']);
+        expect(e.seancesSansIntervention[0].observations.map(x => x.inscription.niveau)).toEqual(['3']);
+        expect(e.seancesSansIntervention[1].observations).toHaveLength(1);
+        expect(e.observationsSansSeance.map(x => [x.inscription.date, x.inscription.noteBreve])).toEqual([['2026-11-25', 'Croisée au corridor : elle relit seule.']]);
+        expect(e.observationsSansSeance[0].cible.etiquette).toBe('Réviser son texte');
         expect(lu.seances).toBe(2);
         expect(lu.processus[0].traces.find(t => t.inscription.date === '2026-12-02').seance.id).toBe(s2.id);
         expect(m.DS.relireDossier(m.DS.lireService(COURS), 'DOS_inconnu')).toBe(null);
@@ -296,7 +302,7 @@ describe('M7 · la relecture : par séance, et les observations sans séance à 
         const yan = (await m.DS.ouvrirDossier(COURS, YAN)).dossier;
         await m.DS.inscrireObservation(COURS, { dossierId: yan.id, cibleId: s.reviser.id, niveau: '4', date: '2026-12-02' });
         const lu = m.DS.relireDossier(m.DS.lireService(COURS), s.dossier.id);
-        expect(lu.journal).toEqual([]);
+        expect(lu.episodes.map(e => [e.seancesSansIntervention.length, e.observationsSansSeance.length])).toEqual([[0, 0]]);
         expect(lu.processus.every(p => p.niveau === null && p.traces.length === 0)).toBe(true);
     });
 });

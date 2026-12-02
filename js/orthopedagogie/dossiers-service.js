@@ -13,7 +13,14 @@
  *     > l'ÉPISODE DE SERVICE (un début, une fin, plusieurs possibles)
  *       > l'INTERVENTION (la réponse à un besoin pendant un épisode)
  *       > la SÉANCE (une date et sa description ; `interventionId` facultatif, vide dans ce lot)
- * Ce lot n'offre à l'écran que le dossier et la séance : un épisode s'ouvre d'office à la date du jour.
+ * Le lot 1 (2 déc. 2026) offrait le dossier et la séance. Le lot 2 (3 déc. 2026) offre l'épisode (fermer, rouvrir, en
+ * ouvrir un nouveau) et l'intervention (un nom, le besoin auquel elle répond, un début, une fin facultative), à laquelle
+ * une séance de son épisode peut se rattacher. ON NE SUPPRIME RIEN : un épisode se ferme, une intervention se termine,
+ * et les deux se défont (rouvrir, reprendre). Le schéma reste à la VERSION 1 : le lot 2 ne remplit que des champs que
+ * le lot 1 avait prévus (`episode.fin`, `episode.interventions`, `seance.interventionId`).
+ *
+ * LA BANQUE D'INTERVENTIONS n'est pas un stock : c'est la liste des noms d'interventions déjà employés dans le service,
+ * lue dans les dossiers (`banqueInterventions`). Elle part vide et se remplit par l'usage.
  *
  * LES OBSERVATIONS sur un processus sont des inscriptions de « Par standards » (js/pratiques/inscriptions-cibles.js),
  * rangées ici : ce module donne aux modules de cibles un MAGASIN (`{ lire, modifier }`) et rien d'autre ne change chez
@@ -41,6 +48,8 @@
     const LONGUEUR_CRITERE = 200;
     const LONGUEUR_CODE = 4;
     const LONGUEUR_NOM_NIVEAU = 60;
+    const LONGUEUR_NOM_INTERVENTION = 120;
+    const LONGUEUR_BESOIN = 600;
     const NOM_ECHELLE = 'Échelle du service';
 
     /* ------------------------------------------------------------------ Les refus, en mots (PROPOSÉS, T83 à T98) */
@@ -54,6 +63,19 @@
         DATE: 'La date n\'est pas valide : choisis une date dans le calendrier.',
         SEANCE_VIDE: 'Décris la séance en quelques mots.',
         SEANCE_INTROUVABLE: 'Cette séance est introuvable.',
+        // Lot 2 (3 déc. 2026), PROPOSÉS : T160 à T171
+        EPISODE_INTROUVABLE: 'Cet épisode de service est introuvable.',
+        EPISODE_DEJA_FERME: 'Cet épisode de service est déjà fermé.',
+        EPISODE_PAS_FERME: 'Cet épisode de service n\'est pas fermé.',
+        EPISODE_DEJA_EN_COURS: 'Un épisode de service est déjà en cours : ferme-le d\'abord.',
+        FIN_AVANT_DEBUT: 'La date de fin ne peut pas précéder la date de début.',
+        FIN_AVANT_SEANCE: (date) => `Une séance de cet épisode est datée du ${date} : choisis une date de fin égale ou plus tardive.`,
+        INTERVENTION_SANS_NOM: 'Donne un nom à l\'intervention.',
+        INTERVENTION_SANS_BESOIN: 'Écris le besoin auquel cette intervention répond.',
+        INTERVENTION_INTROUVABLE: 'Cette intervention est introuvable.',
+        INTERVENTION_AUTRE_EPISODE: 'Cette intervention appartient à un autre épisode de service que la séance.',
+        INTERVENTION_DEJA_TERMINEE: 'Cette intervention est déjà terminée.',
+        INTERVENTION_PAS_TERMINEE: 'Cette intervention n\'est pas terminée.',
         SANS_PROCESSUS: 'Choisis un processus.',
         PROCESSUS_SANS_NOM: 'Donne un nom au processus.',
         PROCESSUS_DOUBLE: 'Un processus porte déjà ce nom.',
@@ -285,6 +307,15 @@
         };
     }
 
+    /**
+     * Un DA FABRIQUÉ par l'application pour un·e élève inscrit·e sans DA (Suivi › Orthopédagogie, `_daProvisoire` de
+     * js/rencontres.js) : sept chiffres, reconnaissable à son « 9 » de tête. La fiche de l'élève ne garde aucune marque :
+     * la forme est le seul signe. La vue le dit « DA provisoire » au lieu de le montrer comme un vrai.
+     */
+    function daProvisoire(da) {
+        return /^9\d{6}$/.test(String(da == null ? '' : da).trim());
+    }
+
     /** L'épisode OUVERT d'un dossier (sans fin), le plus récent ; null si tous sont fermés. */
     function episodeOuvert(dossier) {
         const episodes = (dossier && Array.isArray(dossier.episodes)) ? dossier.episodes : [];
@@ -299,6 +330,79 @@
             ((episode && episode.seances) || []).forEach(seance => { if (seance && seance.id) rendu.push({ seance, episode }); });
         });
         return rendu;
+    }
+
+    /** L'épisode qui contient une séance, ou null. */
+    function episodeDeLaSeance(dossier, seanceId) {
+        const x = seancesDuDossier(dossier).find(y => y.seance.id === seanceId);
+        return x ? x.episode : null;
+    }
+
+    /** Toutes les interventions d'un dossier, chacune avec son épisode : [{ intervention, episode }]. */
+    function interventionsDuDossier(dossier) {
+        const rendu = [];
+        ((dossier && dossier.episodes) || []).forEach(episode => {
+            ((episode && episode.interventions) || []).forEach(intervention => { if (intervention && intervention.id) rendu.push({ intervention, episode }); });
+        });
+        return rendu;
+    }
+
+    /** La date de la dernière séance d'un épisode (AAAA-MM-JJ), ou '' s'il n'en a pas. */
+    function derniereSeanceDe(episode) {
+        return ((episode && episode.seances) || []).filter(Boolean).map(x => String(x.date || '')).sort().pop() || '';
+    }
+
+    /**
+     * Les refus d'une fermeture d'épisode : une date invalide ; une fin avant le début ; une fin avant une séance de
+     * l'épisode (elle se retrouverait hors de son épisode).
+     */
+    function motifsRefusFermeture(episode, fin, dateEnMots) {
+        if (!dateValide(fin)) return [MOTIFS.DATE];
+        if (String(fin) < String(episode.debut || '')) return [MOTIFS.FIN_AVANT_DEBUT];
+        const derniere = derniereSeanceDe(episode);
+        if (derniere && String(fin) < derniere) return [MOTIFS.FIN_AVANT_SEANCE(typeof dateEnMots === 'function' ? dateEnMots(derniere) : derniere)];
+        return [];
+    }
+
+    /** Les refus d'une intervention saisie : sans nom, sans besoin, un début invalide, une fin invalide ou avant le début. */
+    function motifsRefusIntervention(saisie) {
+        const q = saisie || {};
+        if (texte(q.nom, LONGUEUR_NOM_INTERVENTION) === '') return [MOTIFS.INTERVENTION_SANS_NOM];
+        if (texte(q.besoin, LONGUEUR_BESOIN) === '') return [MOTIFS.INTERVENTION_SANS_BESOIN];
+        if (!dateValide(q.debut)) return [MOTIFS.DATE];
+        const fin = String(q.fin == null ? '' : q.fin).trim();
+        if (fin !== '' && !dateValide(fin)) return [MOTIFS.DATE];
+        if (fin !== '' && fin < String(q.debut)) return [MOTIFS.FIN_AVANT_DEBUT];
+        return [];
+    }
+
+    /** Une intervention neuve : la réponse à un besoin pendant un épisode. Quatre champs saisis, son identité, son moment. */
+    function interventionNeuve(saisie, maintenant) {
+        const q = saisie || {};
+        const fin = String(q.fin == null ? '' : q.fin).trim();
+        return {
+            id: idNeuf('INT_'),
+            nom: texte(q.nom, LONGUEUR_NOM_INTERVENTION),
+            besoin: texte(q.besoin, LONGUEUR_BESOIN),
+            debut: String(q.debut),
+            fin: fin === '' ? null : fin,
+            horodatage: (maintenant || new Date()).toISOString()
+        };
+    }
+
+    /**
+     * LA BANQUE D'INTERVENTIONS du service : les noms d'interventions déjà employés, tous dossiers et tous épisodes
+     * confondus, une fois chacun (sans égard à la casse, la première écriture est gardée), par ordre alphabétique.
+     * Lue, jamais rangée : elle part vide et se remplit par l'usage. Aucun besoin n'y entre.
+     */
+    function banqueInterventions(service) {
+        const vus = new Map();
+        ((service && service.dossiers) || []).forEach(d => interventionsDuDossier(d).forEach(x => {
+            const nom = String(x.intervention.nom || '').trim();
+            const cle = nom.toLocaleLowerCase('fr');
+            if (nom !== '' && !vus.has(cle)) vus.set(cle, nom);
+        }));
+        return Array.from(vus.values()).sort((a, b) => a.localeCompare(b, 'fr'));
     }
 
     function motifsRefusSeance(saisie) {
@@ -345,13 +449,24 @@
     const plusRecentDAbord = (a, b) => String(b.date || '').localeCompare(String(a.date || ''))
         || String(b.horodatage || '').localeCompare(String(a.horodatage || ''));
 
+    /** L'épisode où tombe une date : le plus récent qui a commencé à cette date ou avant ; sinon le plus ancien. */
+    function episodeDeLaDate(episodes, date) {
+        const tries = (Array.isArray(episodes) ? episodes : []).filter(e => e && e.id)
+            .map((e, rang) => ({ e, rang })).sort((a, b) => String(a.e.debut || '').localeCompare(String(b.e.debut || '')) || a.rang - b.rang);
+        if (!tries.length) return null;
+        const avant = tries.filter(x => String(x.e.debut || '') <= String(date || ''));
+        return (avant.length ? avant[avant.length - 1] : tries[0]).e;
+    }
+
     /**
      * Tout ce que le dossier dit, sans rien écrire :
      *   `processus` : pour chaque processus, le DERNIER niveau inscrit (`niveau`, ou null) et toutes ses traces datées, la
      *     plus récente d'abord (`traces` : { inscription, annulation, seance }) ;
-     *   `journal` : la relecture par date, la plus récente d'abord : chaque séance avec ses observations, et chaque
-     *     observation SANS séance à sa date.
-     * @returns {{dossier, processus:Array, journal:Array, seances:number}|null}
+     *   `episodes` : la relecture PAR ÉPISODE, le plus récent d'abord. Chaque épisode : `enCours`, ses `interventions`
+     *     (chacune avec ses séances, et chaque séance avec ses observations), ses `seancesSansIntervention`, et ses
+     *     `observationsSansSeance`. Une observation SANS séance n'appartient à aucune intervention : elle se lit dans
+     *     l'épisode où tombe sa date (`episodeDeLaDate`), à sa date. Rien de cela n'est rangé : c'est une lecture.
+     * @returns {{dossier, processus:Array, episodes:Array, seances:number}|null}
      */
     function relireDossier(service, dossierId) {
         const dossier = service ? (service.dossiers || []).find(d => d && d.id === dossierId) : null;
@@ -381,12 +496,23 @@
 
         const duDossier = liste.filter(e => e.type === IC.INSCRIPTION && e.da === dossier.id)
             .map(e => ({ inscription: e, annulation: annulations.get(e.id) || null, cible: cibleParId.get(e.cibleId) || null }));
-        const journal = seances.map(x => ({ type: 'seance', date: x.seance.date, horodatage: x.seance.horodatage, seance: x.seance, episode: x.episode,
-            observations: duDossier.filter(o => o.inscription.seanceId === x.seance.id).sort((a, b) => plusRecentDAbord(a.inscription, b.inscription)) }))
-            .concat(duDossier.filter(o => !seanceParId.has(o.inscription.seanceId))
-                .map(o => ({ type: 'observation', date: o.inscription.date, horodatage: o.inscription.horodatage, observation: o })))
-            .sort(plusRecentDAbord);
-        return { dossier, processus, journal, seances: seances.length };
+        const parDate = (a, b) => plusRecentDAbord(a.inscription, b.inscription);
+        const sansSeance = duDossier.filter(o => !seanceParId.has(o.inscription.seanceId));
+        const tous = (dossier.episodes || []).filter(e => e && e.id);
+        const lireSeance = (seance) => ({ seance, observations: duDossier.filter(o => o.inscription.seanceId === seance.id).sort(parDate) });
+        const episodes = tous.map((episode, rang) => {
+            const lues = ((episode.seances) || []).filter(x => x && x.id).slice().sort(plusRecentDAbord).map(lireSeance);
+            const interventions = ((episode.interventions) || []).filter(x => x && x.id);
+            const connues = new Set(interventions.map(x => x.id));
+            return {
+                episode, rang, enCours: !episode.fin,
+                interventions: interventions.slice().sort((a, b) => plusRecentDAbord({ date: a.debut, horodatage: a.horodatage }, { date: b.debut, horodatage: b.horodatage }))
+                    .map(intervention => ({ intervention, seances: lues.filter(x => x.seance.interventionId === intervention.id) })),
+                seancesSansIntervention: lues.filter(x => !connues.has(x.seance.interventionId)),
+                observationsSansSeance: sansSeance.filter(o => episodeDeLaDate(tous, o.inscription.date) === episode).sort(parDate)
+            };
+        }).sort((a, b) => String(b.episode.debut || '').localeCompare(String(a.episode.debut || '')) || b.rang - a.rang);
+        return { dossier, processus, episodes, seances: seances.length };
     }
 
     /** Le nom d'un niveau dans une échelle, par son code ; le code lui-même s'il n'y est plus. */
@@ -573,23 +699,138 @@
         return r.ok ? { ok: true, dossier } : r;
     }
 
-    /** Inscrit une séance dans l'épisode ouvert du dossier (s'ils sont tous fermés, un épisode s'ouvre d'office aujourd'hui). */
+    /** Le dossier d'un service par son identité, ses épisodes en liste ; ou null. */
+    function _dossierDe(service, dossierId) {
+        const dossier = service.dossiers.find(d => d && d.id === dossierId);
+        if (dossier) dossier.episodes = Array.isArray(dossier.episodes) ? dossier.episodes : [];
+        return dossier || null;
+    }
+
+    /**
+     * Inscrit une séance dans l'épisode en cours du dossier ; s'il n'y en a aucun, un épisode s'ouvre d'office aujourd'hui
+     * (`ouvertDOffice` le dit à l'appelant, qui le dit à l'écran). `saisie.interventionId` (facultatif) la rattache à une
+     * intervention DE CET ÉPISODE.
+     */
     async function inscrireSeance(coursId, dossierId, saisie) {
         const refus = motifsRefusSeance(saisie);
         if (refus.length) return { ok: false, motif: refus[0] };
-        let seance = null;
+        let seance = null, ouvertDOffice = false;
         const r = await _ecrire(coursId, 'Inscrire une séance', (service) => {
-            const dossier = service.dossiers.find(d => d && d.id === dossierId);
+            const dossier = _dossierDe(service, dossierId);
             if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
-            dossier.episodes = Array.isArray(dossier.episodes) ? dossier.episodes : [];
             let episode = episodeOuvert(dossier);
-            if (!episode) { episode = episodeNeuf(dateDuJour()); dossier.episodes.push(episode); }
+            const voulue = saisie && saisie.interventionId ? String(saisie.interventionId) : null;
+            if (voulue && !(episode && (episode.interventions || []).some(x => x && x.id === voulue))) return MOTIFS.INTERVENTION_AUTRE_EPISODE;
+            if (!episode) { episode = episodeNeuf(dateDuJour()); dossier.episodes.push(episode); ouvertDOffice = true; }
             episode.seances = Array.isArray(episode.seances) ? episode.seances : [];
             seance = seanceNeuve(saisie);
             episode.seances.push(seance);
             return null;
         });
-        return r.ok ? { ok: true, seance } : r;
+        return r.ok ? { ok: true, seance, ouvertDOffice } : r;
+    }
+
+    /* ------------------------------------------------------------------ Lot 2 : l'épisode, l'intervention (3 déc. 2026) */
+
+    /** Ferme un épisode : pose sa date de fin. Rien ne s'efface ; `rouvrirEpisode` le défait. */
+    async function fermerEpisode(coursId, dossierId, episodeId, fin, dateEnMots) {
+        return _ecrire(coursId, 'Fermer l\'épisode', (service) => {
+            const dossier = _dossierDe(service, dossierId);
+            if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
+            const episode = dossier.episodes.find(e => e && e.id === episodeId);
+            if (!episode) return MOTIFS.EPISODE_INTROUVABLE;
+            if (episode.fin) return MOTIFS.EPISODE_DEJA_FERME;
+            const refus = motifsRefusFermeture(episode, fin, dateEnMots);
+            if (refus.length) return refus[0];
+            episode.fin = String(fin);
+            return null;
+        });
+    }
+
+    /** Rouvre un épisode fermé (une fermeture faite par erreur se défait). Refusé si un autre épisode est en cours. */
+    async function rouvrirEpisode(coursId, dossierId, episodeId) {
+        return _ecrire(coursId, 'Rouvrir l\'épisode', (service) => {
+            const dossier = _dossierDe(service, dossierId);
+            if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
+            const episode = dossier.episodes.find(e => e && e.id === episodeId);
+            if (!episode) return MOTIFS.EPISODE_INTROUVABLE;
+            if (!episode.fin) return MOTIFS.EPISODE_PAS_FERME;
+            if (episodeOuvert(dossier)) return MOTIFS.EPISODE_DEJA_EN_COURS;
+            episode.fin = null;
+            return null;
+        });
+    }
+
+    /** Ouvre un nouvel épisode à la date donnée. Refusé si un épisode est en cours. */
+    async function ouvrirEpisode(coursId, dossierId, debut) {
+        let episode = null;
+        const r = await _ecrire(coursId, 'Ouvrir un épisode', (service) => {
+            const dossier = _dossierDe(service, dossierId);
+            if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
+            if (!dateValide(debut)) return MOTIFS.DATE;
+            if (episodeOuvert(dossier)) return MOTIFS.EPISODE_DEJA_EN_COURS;
+            episode = episodeNeuf(debut);
+            dossier.episodes.push(episode);
+            return null;
+        });
+        return r.ok ? { ok: true, episode } : r;
+    }
+
+    /** Ajoute une intervention à l'épisode EN COURS du dossier : un nom, le besoin, un début, une fin facultative. */
+    async function ajouterIntervention(coursId, dossierId, saisie) {
+        const refus = motifsRefusIntervention(saisie);
+        if (refus.length) return { ok: false, motif: refus[0] };
+        let intervention = null;
+        const r = await _ecrire(coursId, 'Ajouter une intervention', (service) => {
+            const dossier = _dossierDe(service, dossierId);
+            if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
+            const episode = episodeOuvert(dossier);
+            if (!episode) return MOTIFS.EPISODE_INTROUVABLE;
+            episode.interventions = Array.isArray(episode.interventions) ? episode.interventions : [];
+            intervention = interventionNeuve(saisie);
+            episode.interventions.push(intervention);
+            return null;
+        });
+        return r.ok ? { ok: true, intervention } : r;
+    }
+
+    /** Termine une intervention (pose sa fin), ou la reprend (`fin` nul : la fin est retirée). Rien ne s'efface. */
+    async function _poserFinIntervention(coursId, dossierId, interventionId, fin, geste) {
+        return _ecrire(coursId, geste, (service) => {
+            const dossier = _dossierDe(service, dossierId);
+            if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
+            const x = interventionsDuDossier(dossier).find(y => y.intervention.id === interventionId);
+            if (!x) return MOTIFS.INTERVENTION_INTROUVABLE;
+            if (fin === null) {
+                if (!x.intervention.fin) return MOTIFS.INTERVENTION_PAS_TERMINEE;
+                x.intervention.fin = null;
+                return null;
+            }
+            if (x.intervention.fin) return MOTIFS.INTERVENTION_DEJA_TERMINEE;
+            if (!dateValide(fin)) return MOTIFS.DATE;
+            if (String(fin) < String(x.intervention.debut || '')) return MOTIFS.FIN_AVANT_DEBUT;
+            x.intervention.fin = String(fin);
+            return null;
+        });
+    }
+    function terminerIntervention(coursId, dossierId, interventionId, fin) { return _poserFinIntervention(coursId, dossierId, interventionId, fin, 'Terminer l\'intervention'); }
+    function reprendreIntervention(coursId, dossierId, interventionId) { return _poserFinIntervention(coursId, dossierId, interventionId, null, 'Reprendre l\'intervention'); }
+
+    /**
+     * Rattache une séance DÉJÀ INSCRITE à une intervention de son épisode, ou la détache (`interventionId` nul). Seul le
+     * champ `interventionId` de cette séance change, au geste ; aucune autre séance n'est touchée.
+     */
+    async function rattacherSeance(coursId, dossierId, seanceId, interventionId) {
+        return _ecrire(coursId, 'Rattacher la séance', (service) => {
+            const dossier = _dossierDe(service, dossierId);
+            if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
+            const x = seancesDuDossier(dossier).find(y => y.seance.id === seanceId);
+            if (!x) return MOTIFS.SEANCE_INTROUVABLE;
+            const voulue = interventionId ? String(interventionId) : null;
+            if (voulue && !(x.episode.interventions || []).some(i => i && i.id === voulue)) return MOTIFS.INTERVENTION_AUTRE_EPISODE;
+            x.seance.interventionId = voulue;
+            return null;
+        });
     }
 
     /**
@@ -623,14 +864,17 @@
 
     window.DossiersService = {
         CLE, CLE_DEMO, FORMAT, VERSION, MOTIFS, NOM_ECHELLE,
-        LONGUEUR_DESCRIPTION, LONGUEUR_ETIQUETTE, LONGUEUR_CODE, LONGUEUR_NOM_NIVEAU,
+        LONGUEUR_DESCRIPTION, LONGUEUR_ETIQUETTE, LONGUEUR_CODE, LONGUEUR_NOM_NIVEAU, LONGUEUR_NOM_INTERVENTION, LONGUEUR_BESOIN,
         dateDuJour, dateValide,
         stockVide, etatDuStock, lireStock,
         niveauxDOffice, codesInscrits, motifsRefusNiveaux, echelleDeDepart,
         serviceNeuf, serviceDe, echelleDuProcessus, echelleDuService, processusDe, processusDepuisSaisie, motifsRefusProcessus,
         episodeNeuf, dossierNeuf, episodeOuvert, seancesDuDossier, motifsRefusSeance, seanceNeuve,
+        episodeDeLaSeance, interventionsDuDossier, derniereSeanceDe, motifsRefusFermeture, motifsRefusIntervention, interventionNeuve,
+        banqueInterventions, episodeDeLaDate, daProvisoire,
         versInscription, versObservation, relireDossier, nomDuNiveau, corrigerDA,
         cleStock, lire, lireService, magasinEnsembles, magasinObservations,
-        enregistrerEchelle, enregistrerProcessus, ouvrirDossier, inscrireSeance, inscrireObservation, annulerObservation
+        enregistrerEchelle, enregistrerProcessus, ouvrirDossier, inscrireSeance, inscrireObservation, annulerObservation,
+        fermerEpisode, rouvrirEpisode, ouvrirEpisode, ajouterIntervention, terminerIntervention, reprendreIntervention, rattacherSeance
     };
 })();

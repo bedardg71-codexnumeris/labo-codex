@@ -31,8 +31,6 @@
         compteSeances: (n) => (n === 0 ? 'Aucune séance' : n === 1 ? '1 séance' : `${n} séances`),   // T9
         retour: 'Tous les dossiers',                                                                 // T10
         dossierOuvertLe: (date) => `Dossier ouvert le ${date}.`,                                     // T11
-        episodeEnCours: (date) => `Épisode de service en cours depuis le ${date}.`,                  // T12
-        episodeAucun: 'Aucun épisode de service en cours.',                                          // T13
         inscrireSeance: 'Inscrire une séance',                                                       // T14
         inscrireObservation: 'Inscrire une observation',                                             // T15
         titreProcessus: 'Processus',                                                                 // T16
@@ -46,11 +44,9 @@
         annuler: 'Annuler',                                                                          // T24
         confirmerAnnulation: 'Confirmer l\'annulation',                                              // T25
         garder: 'Garder',                                                                            // T26
-        titreJournal: 'Séances et observations',                                                     // T27
-        journalVide: 'Rien d\'inscrit pour l\'instant.',                                             // T28
         seanceDu: (date) => `Séance du ${date}`,                                                     // T29
-        observationSansSeance: (date) => `Observation du ${date}, sans séance`,                      // T30
         observerDansSeance: 'Inscrire une observation dans cette séance',                            // T31
+        // T12, T13, T27, T28 et T30 sont RETIRÉS au lot 2 (3 déc. 2026) : la relecture par épisode les remplace (T105 et suivants).
         aucuneObservationSeance: 'Aucune observation dans cette séance.',                            // T32
         // Le formulaire de la séance
         titreSeance: 'Nouvelle séance',                                                              // T33
@@ -99,14 +95,77 @@
         pseudonyme: (n) => `Dossier ${n}`,                                                           // T73
         sansNom: 'Élève sans nom',                                                                   // T74
         vueEtendue: 'Vue étendue',                                                                   // T75
-        daLibelle: 'DA'                                                                              // T76
+        daLibelle: 'DA',                                                                             // T76
+        // ===== Lot 2 (3 déc. 2026) : l'épisode de service, l'intervention, les retouches. PROPOSÉS, numérotés à la suite
+        // dans plans de travail/TEXTES-2026-12-03-ortho-lot-2.md.
+        titreEpisodeEnCours: 'Épisode de service en cours',                                          // T105
+        episodeDepuis: (date) => `Depuis le ${date}.`,                                               // T106
+        titreAucunEpisode: 'Aucun épisode de service en cours',                                      // T107
+        aucunEpisodeAide: 'Ouvre un nouvel épisode quand le service reprend. Les épisodes fermés restent lisibles plus bas.',   // T108
+        fermerEpisode: 'Fermer l\'épisode',                                                          // T109
+        titreFermer: 'Fermer l\'épisode de service',                                                 // T110
+        champFin: 'Date de fin',                                                                     // T111
+        aideFermer: 'Rien ne s\'efface. L\'épisode reste au dossier, replié, et tu pourras le rouvrir.',   // T112
+        renoncer: 'Ne rien changer',                                                                 // T113
+        ouvrirEpisode: 'Ouvrir un nouvel épisode',                                                   // T114
+        titreOuvrirEpisode: 'Nouvel épisode de service',                                             // T115
+        champDebut: 'Date de début',                                                                 // T116
+        boutonOuvrirEpisode: 'Ouvrir l\'épisode',                                                    // T117
+        rouvrirDernier: (date) => `Rouvrir l'épisode fermé le ${date}`,                              // T118
+        titreFermes: 'Épisodes fermés',                                                              // T119
+        episodeFerme: (debut, fin) => `Épisode de service du ${debut} au ${fin}`,                    // T120
+        seanceOuvrira: 'Aucun épisode de service n\'est en cours. Inscrire cette séance en ouvrira un, à la date d\'aujourd\'hui.',   // T121
+        faitSeanceEpisode: 'Séance inscrite. Un épisode de service s\'est ouvert aujourd\'hui.',     // T122
+        faitFermer: 'Épisode fermé. Il reste au dossier, sous « Épisodes fermés ».',                 // T123
+        faitRouvrir: 'Épisode rouvert.',                                                             // T124
+        faitOuvrirEpisode: 'Épisode ouvert.',                                                        // T125
+        episodeVide: 'Rien d\'inscrit dans cet épisode pour l\'instant.',                            // T126
+        titreSeances: 'Séances',                                                                     // T127
+        titreSansIntervention: 'Séances sans intervention',                                          // T128
+        titreObsSansSeance: 'Observations sans séance',                                              // T129
+        // L'intervention
+        titreInterventions: 'Interventions',                                                         // T130
+        ajouterIntervention: 'Ajouter une intervention',                                             // T131
+        titreIntervention: 'Nouvelle intervention',                                                  // T132
+        champNomIntervention: 'Nom de l\'intervention',                                              // T133
+        banque: 'Déjà employées dans ce service',                                                    // T134
+        champBesoin: 'Besoin auquel elle répond',                                                    // T135
+        champFinFacultative: 'Date de fin (facultative)',                                            // T136
+        boutonIntervention: 'Ajouter l\'intervention',                                               // T137
+        besoinLibelle: 'Besoin',                                                                     // T138
+        interventionDepuis: (date) => `Depuis le ${date}`,                                           // T139
+        interventionDuAu: (debut, fin) => `Du ${debut} au ${fin}`,                                   // T140
+        terminee: 'Terminée',                                                                        // T141
+        terminer: 'Terminer l\'intervention',                                                        // T142
+        titreTerminer: (nom) => `Terminer « ${nom} »`,                                               // T143
+        aideTerminer: 'Rien ne s\'efface. L\'intervention et ses séances restent au dossier, et tu pourras la reprendre.',   // T144
+        boutonTerminer: 'Terminer',                                                                  // T145
+        reprendre: 'Reprendre l\'intervention',                                                      // T146
+        aucuneSeanceIntervention: 'Aucune séance rattachée pour l\'instant.',                        // T147
+        champIntervention: 'Intervention',                                                           // T148
+        aucuneIntervention: 'Aucune intervention',                                                   // T149
+        interventionDeLaSeance: (date) => `Intervention de la séance du ${date}`,                    // T150
+        optionTerminee: (nom) => `${nom} (terminée)`,                                                // T151
+        faitIntervention: 'Intervention ajoutée.',                                                   // T152
+        faitTerminer: 'Intervention terminée. Elle reste au dossier.',                               // T153
+        faitReprendre: 'Intervention reprise.',                                                      // T154
+        faitRattacher: (nom) => `Séance rattachée à « ${nom} ».`,                                    // T155
+        faitDetacher: 'Séance détachée de son intervention.',                                        // T156
+        // Les retouches de l'essai du 2 déc.
+        choisirNiveau: 'Choisis…',                                                                   // T157
+        niveauRequis: 'Choisis un niveau, ou « Aucun niveau, une simple remarque ».',                // T158
+        daProvisoire: 'DA provisoire'                                                                // T159
     });
+
+    /** La valeur du menu « Niveau » qui veut dire « aucun niveau » : un choix explicite, jamais le départ du menu. */
+    const SANS_NIVEAU = '__remarque';
 
     let _hote = null;
     let _requetes = null;
     let _ecran = 'dossiers';        // 'dossiers' | 'dossier' | 'reglages'
     let _dossierId = null;
-    let _formulaire = null;         // null | { type: 'seance' | 'observation' | 'processus', … le brouillon }
+    let _formulaire = null;         // null | { type: 'seance' | 'observation' | 'processus' | 'intervention' | 'fermer' | 'ouvrirEpisode' | 'terminer', … le brouillon }
+    let _ouverts = new Set();       // les replis ouverts (`data-repli`), relus à l'écran avant chaque rendu : un rendu ne les referme pas
     let _echelleBrouillon = null;   // les lignes de l'échelle en cours de saisie, ou null (celles du service)
     let _annulation = null;         // l'observation dont on a demandé l'annulation : elle se fait au second geste
     let _message = null;            // { type: 'succes' | 'erreur', texte }
@@ -224,6 +283,17 @@
         </li>`;
     }
 
+    /**
+     * Ce qui se replie dans la vue : un <details>, et devant son mot le triangle de l'application (« ▶ », celui des
+     * accordéons et de la bibliothèque dans design-system.html), qui pointe à droite fermé et vers le bas ouvert.
+     * `titreHTML` et `corpsHTML` sont déjà échappés par l'appelant.
+     */
+    function _repliHTML(id, titreHTML, corpsHTML, classe) {
+        return `<details class="ortho-repli${classe ? ' ' + classe : ''}" data-repli="${esc(id)}"${_ouverts.has(id) ? ' open' : ''}>
+            <summary class="ortho-repli-titre"><span class="ortho-chevron" aria-hidden="true">▶</span><span>${titreHTML}</span></summary>
+            ${corpsHTML}</details>`;
+    }
+
     function _processusHTML(lu) {
         if (!lu.processus.length) return `<p class="ortho-vide">${esc(MOTS.aucunProcessus)}</p>`;
         return '<ul class="ortho-processus" id="ortho-processus">' + lu.processus.map(p => {
@@ -231,8 +301,8 @@
                 ? `<span class="ortho-niveau" data-ortho="dernier-niveau">${esc(p.niveau.nom || p.niveau.code)}</span> <span class="ortho-ligne-detail">${esc(MOTS.le(dateEnMots(p.dernier.date)))}</span>`
                 : `<span class="ortho-niveau ortho-niveau-aucun" data-ortho="dernier-niveau">${esc(MOTS.aucunNiveau)}</span>`;
             const traces = p.traces.length
-                ? `<details class="ortho-traces"${p.traces.some(t => t.inscription.id === _annulation) ? ' open' : ''}><summary>${esc(MOTS.traces(p.traces.length))}</summary>
-                    <ul class="ortho-liste-traces">${p.traces.map(t => _traceHTML(t, p.echelle, { avecSeance: true })).join('')}</ul></details>` : '';
+                ? _repliHTML('traces-' + p.cible.id, esc(MOTS.traces(p.traces.length)),
+                    `<ul class="ortho-liste-traces">${p.traces.map(t => _traceHTML(t, p.echelle, { avecSeance: true })).join('')}</ul>`, 'ortho-traces') : '';
             return `<li class="ortho-processus-ligne" data-processus="${esc(p.cible.id)}">
                 <div class="ortho-processus-tete"><span class="ortho-ligne-nom">${esc(p.cible.etiquette)}</span>
                     <span class="ortho-processus-etat"><span class="ortho-libelle-discret">${esc(MOTS.dernierNiveau)}</span> ${etat}</span></div>
@@ -241,33 +311,173 @@
         }).join('') + '</ul>';
     }
 
-    function _journalHTML(lu, service) {
-        if (!lu.journal.length) return `<p class="ortho-vide">${esc(MOTS.journalVide)}</p>`;
+    /* ---------- Un épisode : ses interventions, ses séances, ses observations sans séance ---------- */
+
+    function _listeTracesHTML(observations, service, lecture) {
         const echelleDe = (o) => DS().echelleDuProcessus(service, o.cible);
-        return '<ol class="ortho-journal" id="ortho-journal">' + lu.journal.map(j => {
-            if (j.type === 'observation') {
-                return `<li class="ortho-journal-entree ortho-journal-observation"><h4 class="ortho-journal-titre">${esc(MOTS.observationSansSeance(dateEnMots(j.date)))}</h4>
-                    <ul class="ortho-liste-traces">${_traceHTML(j.observation, echelleDe(j.observation), { avecProcessus: true, sansDate: true, annulable: true })}</ul></li>`;
-            }
-            const obs = j.observations.length
-                ? `<ul class="ortho-liste-traces">${j.observations.map(o => _traceHTML(o, echelleDe(o), { avecProcessus: true, sansDate: true, annulable: true })).join('')}</ul>`
-                : `<p class="ortho-vide">${esc(MOTS.aucuneObservationSeance)}</p>`;
-            return `<li class="ortho-journal-entree ortho-journal-seance" data-seance="${esc(j.seance.id)}"><h4 class="ortho-journal-titre">${esc(MOTS.seanceDu(dateEnMots(j.date)))}</h4>
-                <p class="ortho-seance-description">${esc(j.seance.description)}</p>${obs}
-                <div class="ortho-gestes"><button type="button" class="btn" data-action="VueOrthopedagogie.ouvrirObservation" data-param="${esc(j.seance.id)}">${esc(MOTS.observerDansSeance)}</button></div></li>`;
-        }).join('') + '</ol>';
+        return `<ul class="ortho-liste-traces">${observations.map(o => _traceHTML(o, echelleDe(o), { avecProcessus: true, sansDate: true, annulable: !lecture })).join('')}</ul>`;
     }
 
-    function _formulaireSeanceHTML() {
+    /** Le menu qui rattache une séance DÉJÀ inscrite à une intervention de son épisode ; rien si l'épisode n'en a pas. */
+    function _menuRattacherHTML(seance, interventions) {
+        if (!interventions.length) return '';
+        const id = 'ortho-rattacher-' + seance.id;
+        const options = interventions.map(i => `<option value="${esc(i.id)}"${seance.interventionId === i.id ? ' selected' : ''}>${esc(i.fin ? MOTS.optionTerminee(i.nom) : i.nom)}</option>`).join('');
+        return `<div class="ortho-rattacher"><label for="${esc(id)}">${esc(MOTS.champIntervention)}</label>
+            <select id="${esc(id)}" class="controle-form ortho-select-court" aria-label="${esc(MOTS.interventionDeLaSeance(dateEnMots(seance.date)))}"
+                data-on-change="VueOrthopedagogie.rattacherSeance" data-param="${esc(seance.id)}">
+                <option value="">${esc(MOTS.aucuneIntervention)}</option>${options}</select></div>`;
+    }
+
+    /** Une séance : sa date, sa description, ses observations. `o.lecture` : un épisode fermé, sans geste. */
+    function _seanceHTML(x, service, o) {
+        const obs = x.observations.length ? _listeTracesHTML(x.observations, service, o.lecture) : `<p class="ortho-vide">${esc(MOTS.aucuneObservationSeance)}</p>`;
+        const gestes = o.lecture ? '' : `${_menuRattacherHTML(x.seance, o.interventions)}
+            <div class="ortho-gestes"><button type="button" class="btn" data-action="VueOrthopedagogie.ouvrirObservation" data-param="${esc(x.seance.id)}">${esc(MOTS.observerDansSeance)}</button></div>`;
+        return `<li class="ortho-journal-entree ortho-journal-seance" data-seance="${esc(x.seance.id)}"><h5 class="ortho-journal-titre">${esc(MOTS.seanceDu(dateEnMots(x.seance.date)))}</h5>
+            <p class="ortho-seance-description">${esc(x.seance.description)}</p>${obs}${gestes}</li>`;
+    }
+
+    function _seancesHTML(seances, service, o) {
+        return `<ol class="ortho-journal">${seances.map(x => _seanceHTML(x, service, o)).join('')}</ol>`;
+    }
+
+    /** Une intervention : son nom, ses dates, le besoin auquel elle répond, ses séances et leurs observations. */
+    function _interventionHTML(x, service, o) {
+        const i = x.intervention;
+        const dates = i.fin ? MOTS.interventionDuAu(dateEnMots(i.debut), dateEnMots(i.fin)) : MOTS.interventionDepuis(dateEnMots(i.debut));
+        const seances = x.seances.length ? _seancesHTML(x.seances, service, o) : `<p class="ortho-vide">${esc(MOTS.aucuneSeanceIntervention)}</p>`;
+        const geste = o.lecture ? '' : `<div class="ortho-gestes">${i.fin
+            ? `<button type="button" class="btn" data-action="VueOrthopedagogie.reprendreIntervention" data-param="${esc(i.id)}">${esc(MOTS.reprendre)}</button>`
+            : `<button type="button" class="btn" data-action="VueOrthopedagogie.ouvrirTerminer" data-param="${esc(i.id)}">${esc(MOTS.terminer)}</button>`}</div>`;
+        return `<li class="ortho-intervention${i.fin ? ' ortho-intervention-terminee' : ''}" data-intervention="${esc(i.id)}">
+            <div class="ortho-intervention-tete"><h5 class="ortho-intervention-nom">${esc(i.nom)}</h5>
+                <span class="ortho-ligne-detail">${esc(dates)}</span>${i.fin ? `<span class="ortho-niveau ortho-niveau-remarque">${esc(MOTS.terminee)}</span>` : ''}</div>
+            <p class="ortho-besoin"><span class="ortho-libelle-discret">${esc(MOTS.besoinLibelle)}</span> ${esc(i.besoin)}</p>
+            ${seances}${geste}</li>`;
+    }
+
+    /** Le corps d'un épisode relu : par intervention, puis les séances sans intervention, puis les observations sans séance. */
+    function _episodeCorpsHTML(e, service, lecture) {
+        const o = { lecture, interventions: e.interventions.map(x => x.intervention) };
+        const parties = [];
+        if (e.interventions.length) {
+            parties.push(`<div class="ortho-partie" data-ortho-partie="interventions"><h4 class="ortho-titre-partie">${esc(MOTS.titreInterventions)}</h4>
+                <ul class="ortho-interventions">${e.interventions.map(x => _interventionHTML(x, service, o)).join('')}</ul></div>`);
+        }
+        if (e.seancesSansIntervention.length) {
+            parties.push(`<div class="ortho-partie" data-ortho-partie="seances"><h4 class="ortho-titre-partie">${esc(e.interventions.length ? MOTS.titreSansIntervention : MOTS.titreSeances)}</h4>
+                ${_seancesHTML(e.seancesSansIntervention, service, o)}</div>`);
+        }
+        if (e.observationsSansSeance.length) {
+            const echelleDe = (x) => DS().echelleDuProcessus(service, x.cible);
+            parties.push(`<div class="ortho-partie" data-ortho-partie="observations"><h4 class="ortho-titre-partie">${esc(MOTS.titreObsSansSeance)}</h4>
+                <ul class="ortho-liste-traces">${e.observationsSansSeance.map(x => _traceHTML(x, echelleDe(x), { avecProcessus: true, annulable: !lecture })).join('')}</ul></div>`);
+        }
+        return parties.length ? parties.join('') : `<p class="ortho-vide">${esc(MOTS.episodeVide)}</p>`;
+    }
+
+    /** Les gestes offerts sous l'épisode en cours, ou sans épisode en cours. Cachés tant qu'un formulaire est ouvert. */
+    function _gestesEpisodeHTML(enCours, dernierFerme) {
+        const seance = `<button type="button" class="btn${enCours ? ' btn-principal' : ''}" id="ortho-btn-seance" data-action="VueOrthopedagogie.ouvrirSeance">${esc(MOTS.inscrireSeance)}</button>`;
+        const observation = `<button type="button" class="btn" id="ortho-btn-observation" data-action="VueOrthopedagogie.ouvrirObservation">${esc(MOTS.inscrireObservation)}</button>`;
+        if (enCours) {
+            return `<div class="ortho-gestes" id="ortho-gestes-dossier">${seance}${observation}
+                <button type="button" class="btn" id="ortho-btn-intervention" data-action="VueOrthopedagogie.ouvrirIntervention">${esc(MOTS.ajouterIntervention)}</button>
+                <button type="button" class="btn" id="ortho-btn-fermer-episode" data-action="VueOrthopedagogie.ouvrirFermer">${esc(MOTS.fermerEpisode)}</button></div>`;
+        }
+        const rouvrir = dernierFerme ? `<button type="button" class="btn" id="ortho-btn-rouvrir" data-action="VueOrthopedagogie.rouvrirEpisode" data-param="${esc(dernierFerme.episode.id)}">${esc(MOTS.rouvrirDernier(dateEnMots(dernierFerme.episode.fin)))}</button>` : '';
+        return `<div class="ortho-gestes" id="ortho-gestes-dossier">
+            <button type="button" class="btn btn-principal" id="ortho-btn-ouvrir-episode" data-action="VueOrthopedagogie.ouvrirNouvelEpisode">${esc(MOTS.ouvrirEpisode)}</button>
+            ${rouvrir}${seance}${observation}</div>`;
+    }
+
+    /** Le bloc du haut : l'épisode en cours (sa date de début, ses gestes, son contenu), ou le mot « aucun épisode en cours ». */
+    function _blocEpisodeHTML(lu, service, formulaireHTML) {
+        const enCours = lu.episodes.find(e => e.enCours) || null;
+        const dernierFerme = lu.episodes.find(e => !e.enCours) || null;
+        const gestes = formulaireHTML || _gestesEpisodeHTML(enCours, dernierFerme);
+        if (!enCours) {
+            return `<section class="ortho-bloc" id="ortho-episode-en-cours" data-ortho-episode="aucun" aria-labelledby="ortho-t-episode">
+                <h3 id="ortho-t-episode" class="ortho-sous-titre" tabindex="-1">${esc(MOTS.titreAucunEpisode)}</h3>
+                <p class="ortho-intro">${esc(MOTS.aucunEpisodeAide)}</p>${gestes}</section>`;
+        }
+        return `<section class="ortho-bloc" id="ortho-episode-en-cours" data-ortho-episode="${esc(enCours.episode.id)}" aria-labelledby="ortho-t-episode">
+            <h3 id="ortho-t-episode" class="ortho-sous-titre" tabindex="-1">${esc(MOTS.titreEpisodeEnCours)}</h3>
+            <p class="ortho-ligne-detail" id="ortho-episode-depuis">${esc(MOTS.episodeDepuis(dateEnMots(enCours.episode.debut)))}</p>
+            ${gestes}${_episodeCorpsHTML(enCours, service, false)}</section>`;
+    }
+
+    /** Les épisodes fermés : repliés, du plus récent au plus ancien, lisibles en entier, sans geste. */
+    function _episodesFermesHTML(lu, service) {
+        const fermes = lu.episodes.filter(e => !e.enCours);
+        if (!fermes.length) return '';
+        return `<section class="ortho-bloc" id="ortho-episodes-fermes" aria-labelledby="ortho-t-fermes"><h3 id="ortho-t-fermes" class="ortho-sous-titre">${esc(MOTS.titreFermes)}</h3>
+            ${fermes.map(e => _repliHTML('episode-' + e.episode.id, esc(MOTS.episodeFerme(dateEnMots(e.episode.debut), dateEnMots(e.episode.fin))),
+                `<div class="ortho-episode-corps">${_episodeCorpsHTML(e, service, true)}</div>`, 'ortho-episode-ferme')).join('')}</section>`;
+    }
+
+    /* ---------- Les formulaires du dossier ---------- */
+
+    /** Un formulaire à une seule date (fermer l'épisode, en ouvrir un, terminer une intervention). */
+    function _formulaireDateHTML(p) {
+        return `<div class="ortho-formulaire ortho-formulaire-interne" id="${esc(p.id)}"><h4 class="ortho-titre-partie" id="ortho-t-form">${esc(p.titre)}</h4>
+            ${p.aide ? `<p class="ortho-aide">${esc(p.aide)}</p>` : ''}
+            <div class="groupe-form"><label for="ortho-date-unique">${esc(p.champ)}</label>
+                <input type="date" id="ortho-date-unique" class="controle-form ortho-champ-date" value="${esc(_formulaire.date)}"></div>
+            <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="${esc(p.action)}">${esc(p.bouton)}</button>
+                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.renoncer)}</button></div></div>`;
+    }
+
+    function _formulaireInterventionHTML(service) {
         const f = _formulaire;
-        return `<section class="ortho-bloc ortho-formulaire" id="ortho-form-seance" aria-labelledby="ortho-t-form"><h3 id="ortho-t-form" class="ortho-sous-titre">${esc(MOTS.titreSeance)}</h3>
+        const banque = DS().banqueInterventions(service);
+        const suggestions = banque.length ? `<div class="ortho-banque" id="ortho-banque"><span class="ortho-libelle-discret">${esc(MOTS.banque)}</span>
+            ${banque.map((nom, i) => `<button type="button" class="btn ortho-suggestion" data-action="VueOrthopedagogie.choisirSuggestion" data-param="b${i}">${esc(nom)}</button>`).join('')}</div>` : '';
+        return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-intervention"><h4 class="ortho-titre-partie" id="ortho-t-form">${esc(MOTS.titreIntervention)}</h4>
+            <div class="groupe-form"><label for="ortho-intervention-nom">${esc(MOTS.champNomIntervention)}</label>
+                <input type="text" id="ortho-intervention-nom" class="controle-form" maxlength="${DS().LONGUEUR_NOM_INTERVENTION}" value="${esc(f.nom)}"></div>
+            ${suggestions}
+            <div class="groupe-form"><label for="ortho-intervention-besoin">${esc(MOTS.champBesoin)}</label>
+                <textarea id="ortho-intervention-besoin" class="controle-form" rows="3" maxlength="${DS().LONGUEUR_BESOIN}">${esc(f.besoin)}</textarea></div>
+            <div class="ortho-dates"><div class="groupe-form"><label for="ortho-intervention-debut">${esc(MOTS.champDebut)}</label>
+                    <input type="date" id="ortho-intervention-debut" class="controle-form ortho-champ-date" value="${esc(f.debut)}"></div>
+                <div class="groupe-form"><label for="ortho-intervention-fin">${esc(MOTS.champFinFacultative)}</label>
+                    <input type="date" id="ortho-intervention-fin" class="controle-form ortho-champ-date" value="${esc(f.fin)}"></div></div>
+            <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.ajouterIntervention">${esc(MOTS.boutonIntervention)}</button>
+                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.renoncer)}</button></div></div>`;
+    }
+
+    /** Le formulaire ouvert dans le dossier, ou '' : il prend la place des gestes de l'épisode. */
+    function _formulaireDuDossierHTML(service, lu) {
+        const f = _formulaire;
+        if (!f) return '';
+        if (f.type === 'seance') return _formulaireSeanceHTML(lu);
+        if (f.type === 'observation') return _formulaireObservationHTML(service, lu);
+        if (f.type === 'intervention') return _formulaireInterventionHTML(service);
+        if (f.type === 'fermer') return _formulaireDateHTML({ id: 'ortho-form-fermer', titre: MOTS.titreFermer, aide: MOTS.aideFermer, champ: MOTS.champFin, action: 'VueOrthopedagogie.fermerEpisode', bouton: MOTS.fermerEpisode });
+        if (f.type === 'ouvrirEpisode') return _formulaireDateHTML({ id: 'ortho-form-ouvrir-episode', titre: MOTS.titreOuvrirEpisode, champ: MOTS.champDebut, action: 'VueOrthopedagogie.ouvrirEpisode', bouton: MOTS.boutonOuvrirEpisode });
+        if (f.type === 'terminer') return _formulaireDateHTML({ id: 'ortho-form-terminer', titre: MOTS.titreTerminer(f.nom), aide: MOTS.aideTerminer, champ: MOTS.champFin, action: 'VueOrthopedagogie.terminerIntervention', bouton: MOTS.boutonTerminer });
+        return '';
+    }
+
+    function _formulaireSeanceHTML(lu) {
+        const f = _formulaire;
+        const enCours = lu.episodes.find(e => e.enCours) || null;
+        const interventions = enCours ? enCours.interventions.map(x => x.intervention) : [];
+        const menu = interventions.length ? `<div class="groupe-form"><label for="ortho-seance-intervention">${esc(MOTS.champIntervention)}</label>
+            <select id="ortho-seance-intervention" class="controle-form"><option value="">${esc(MOTS.aucuneIntervention)}</option>
+                ${interventions.map(i => `<option value="${esc(i.id)}"${f.interventionId === i.id ? ' selected' : ''}>${esc(i.fin ? MOTS.optionTerminee(i.nom) : i.nom)}</option>`).join('')}</select></div>` : '';
+        return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-seance"><h4 id="ortho-t-form" class="ortho-titre-partie">${esc(MOTS.titreSeance)}</h4>
+            ${enCours ? '' : `<p class="ortho-avis" id="ortho-seance-avis">${esc(MOTS.seanceOuvrira)}</p>`}
             <div class="groupe-form"><label for="ortho-seance-date">${esc(MOTS.champDate)}</label>
                 <input type="date" id="ortho-seance-date" class="controle-form ortho-champ-date" value="${esc(f.date)}"></div>
+            ${menu}
             <div class="groupe-form"><label for="ortho-seance-description">${esc(MOTS.champDescription)}</label>
                 <textarea id="ortho-seance-description" class="controle-form" rows="4" maxlength="${DS().LONGUEUR_DESCRIPTION}" aria-describedby="ortho-seance-aide">${esc(f.description)}</textarea>
                 <p class="ortho-aide" id="ortho-seance-aide">${esc(MOTS.aideDescription)}</p></div>
             <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.inscrireSeance">${esc(MOTS.boutonSeance)}</button>
-                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.fermer)}</button></div></section>`;
+                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.fermer)}</button></div></div>`;
     }
 
     function _formulaireObservationHTML(service, lu) {
@@ -285,23 +495,30 @@
                <div class="groupe-form"><label for="ortho-observation-date">${esc(MOTS.champDate)}</label>
                 <input type="date" id="ortho-observation-date" class="controle-form ortho-champ-date" value="${esc(f.date)}"></div>`;
         if (!cibles.length) {
-            return `<section class="ortho-bloc ortho-formulaire" id="ortho-form-observation"><h3 class="ortho-sous-titre">${esc(MOTS.titreObservation)}</h3>
+            return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-observation"><h4 class="ortho-titre-partie">${esc(MOTS.titreObservation)}</h4>
                 <p class="ortho-vide">${esc(MOTS.aucunProcessus)}</p>
                 <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.aller" data-param="reglages">${esc(MOTS.ongletReglages)}</button>
-                    <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.fermer)}</button></div></section>`;
+                    <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.fermer)}</button></div></div>`;
         }
-        return `<section class="ortho-bloc ortho-formulaire" id="ortho-form-observation" aria-labelledby="ortho-t-form"><h3 id="ortho-t-form" class="ortho-sous-titre">${esc(MOTS.titreObservation)}</h3>
+        return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-observation"><h4 id="ortho-t-form" class="ortho-titre-partie">${esc(MOTS.titreObservation)}</h4>
             ${date}
             <div class="groupe-form"><label for="ortho-observation-processus">${esc(MOTS.champProcessus)}</label>
                 <select id="ortho-observation-processus" class="controle-form" data-on-change="VueOrthopedagogie.choisirProcessus">
                     <option value="">${esc(MOTS.choisirProcessus)}</option>${options}</select></div>
             <div class="groupe-form"><label for="ortho-observation-niveau">${esc(MOTS.champNiveau)}</label>
-                <select id="ortho-observation-niveau" class="controle-form"><option value="">${esc(MOTS.sansNiveau)}</option>${niveaux}</select></div>
+                <select id="ortho-observation-niveau" class="controle-form"><option value="">${esc(MOTS.choisirNiveau)}</option>${niveaux}
+                    <option value="${SANS_NIVEAU}"${f.niveau === SANS_NIVEAU ? ' selected' : ''}>${esc(MOTS.sansNiveau)}</option></select></div>
             ${criteres}
             <div class="groupe-form"><label for="ortho-observation-remarque">${esc(MOTS.champRemarque)}</label>
                 <textarea id="ortho-observation-remarque" class="controle-form" rows="3" maxlength="${window.InscriptionsCibles.LONGUEUR_NOTE_BREVE}">${esc(f.noteBreve)}</textarea></div>
             <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.inscrireObservation">${esc(MOTS.boutonObservation)}</button>
-                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.fermer)}</button></div></section>`;
+                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.fermer)}</button></div></div>`;
+    }
+
+    /** Le DA dans la tête du dossier : tu en anonymisation ; « DA provisoire », sans le numéro, pour un DA fabriqué par l'application. */
+    function _daHTML(dossier) {
+        if (!dossier.da || _anonyme()) return '';
+        return (DS().daProvisoire(dossier.da) ? esc(MOTS.daProvisoire) : esc(MOTS.daLibelle) + ' ' + esc(dossier.da)) + ' · ';
     }
 
     function _ecranDossierHTML(service, range) {
@@ -309,21 +526,14 @@
         if (!lu) return `<p class="ortho-erreur">${esc(DS().MOTIFS.DOSSIER_INTROUVABLE)}</p>`;
         const d = lu.dossier;
         const rang = range.dossiers.findIndex(x => x.id === d.id) + 1;
-        const episode = DS().episodeOuvert(d);
-        const formulaire = !_formulaire ? '' : _formulaire.type === 'seance' ? _formulaireSeanceHTML() : _formulaire.type === 'observation' ? _formulaireObservationHTML(range, lu) : '';
-        const gestes = _formulaire ? '' : `<div class="ortho-gestes" id="ortho-gestes-dossier">
-            <button type="button" class="btn btn-principal" id="ortho-btn-seance" data-action="VueOrthopedagogie.ouvrirSeance">${esc(MOTS.inscrireSeance)}</button>
-            <button type="button" class="btn" id="ortho-btn-observation" data-action="VueOrthopedagogie.ouvrirObservation">${esc(MOTS.inscrireObservation)}</button></div>`;
         return `<p><button type="button" class="ortho-lien" data-action="VueOrthopedagogie.aller" data-param="dossiers">‹ ${esc(MOTS.retour)}</button></p>
             <section class="ortho-bloc ortho-dossier-tete" aria-labelledby="ortho-t-dossier">
                 <h3 id="ortho-t-dossier" class="ortho-nom-dossier" tabindex="-1">${esc(nomDuDossier(d, rang))}</h3>
-                <p class="ortho-ligne-detail">${(d.da && !_anonyme()) ? esc(MOTS.daLibelle) + ' ' + esc(d.da) + ' · ' : ''}${esc(MOTS.dossierOuvertLe(dateEnMots(d.dateOuverture)))}
-                    ${esc(episode ? MOTS.episodeEnCours(dateEnMots(episode.debut)) : MOTS.episodeAucun)}</p>
-                ${gestes}
+                <p class="ortho-ligne-detail" id="ortho-dossier-detail">${_daHTML(d)}${esc(MOTS.dossierOuvertLe(dateEnMots(d.dateOuverture)))}</p>
             </section>
-            ${formulaire}
+            ${_blocEpisodeHTML(lu, range, _formulaireDuDossierHTML(range, lu))}
             <section class="ortho-bloc" aria-labelledby="ortho-t-processus"><h3 id="ortho-t-processus" class="ortho-sous-titre">${esc(MOTS.titreProcessus)}</h3>${_processusHTML(lu)}</section>
-            <section class="ortho-bloc" aria-labelledby="ortho-t-journal"><h3 id="ortho-t-journal" class="ortho-sous-titre">${esc(MOTS.titreJournal)}</h3>${_journalHTML(lu, range)}</section>`;
+            ${_episodesFermesHTML(lu, range)}`;
     }
 
     /* ---------- L'écran « Processus et échelle » ---------- */
@@ -376,6 +586,9 @@
 
     function rendre() {
         if (!_hote) return;
+        // Les replis que la personne a ouverts restent ouverts : leur état se lit à l'écran, juste avant de redessiner.
+        const replis = (typeof _hote.querySelectorAll === 'function') ? Array.from(_hote.querySelectorAll('details[data-repli]')) : [];
+        replis.forEach(r => { if (r.open) _ouverts.add(r.getAttribute('data-repli')); else _ouverts.delete(r.getAttribute('data-repli')); });
         _hote.innerHTML = construireHTML();   // security-ok: `construireHTML` échappe tout texte de l'intervenant·e (`esc`)
         const cible = _focus ? _hote.querySelector('#' + (window.CSS && CSS.escape ? CSS.escape(_focus) : _focus)) : null;
         _focus = null;
@@ -400,6 +613,7 @@
     }
 
     function relire(dossierId) {
+        if (String(dossierId) !== _dossierId) _ouverts = new Set();
         _ecran = 'dossier'; _dossierId = String(dossierId); _formulaire = null; _annulation = null; _message = null;
         _focus = 'ortho-t-dossier';
         rendre();
@@ -422,7 +636,7 @@
     }
 
     function ouvrirSeance() {
-        _formulaire = { type: 'seance', date: DS().dateDuJour(), description: '' };
+        _formulaire = { type: 'seance', date: DS().dateDuJour(), description: '', interventionId: '' };
         _message = null; _annulation = null; _focus = 'ortho-seance-description';
         rendre();
     }
@@ -431,18 +645,135 @@
         if (!_formulaire || _formulaire.type !== 'seance') return;
         _formulaire.date = _valeur('ortho-seance-date');
         _formulaire.description = _valeur('ortho-seance-description');
+        _formulaire.interventionId = _valeur('ortho-seance-intervention');
         const r = await DS().inscrireSeance(_coursId(), _dossierId, _formulaire);
         if (!r.ok) { _direRefus(r); _focus = 'ortho-seance-description'; rendre(); return; }
         _formulaire = null;
-        _dire('succes', MOTS.faitSeance);
+        _dire('succes', r.ouvertDOffice ? MOTS.faitSeanceEpisode : MOTS.faitSeance);
         _focus = 'ortho-t-dossier';
+        rendre();
+    }
+
+    /* ---------- Lot 2 : l'épisode de service ---------- */
+
+    /** Ouvre un formulaire à une date (aujourd'hui d'office, modifiable). */
+    function _ouvrirDate(type, extra) {
+        _formulaire = Object.assign({ type, date: DS().dateDuJour() }, extra || {});
+        _message = null; _annulation = null; _focus = 'ortho-date-unique';
+        rendre();
+    }
+
+    /** Après un geste d'épisode ou d'intervention : son refus dans le formulaire resté ouvert, ou son mot et le dossier. */
+    function _conclure(r, mot, focusSiRefus) {
+        if (!r.ok) { _direRefus(r); _focus = focusSiRefus || 'ortho-date-unique'; rendre(); return false; }
+        _formulaire = null;
+        _dire('succes', mot);
+        _focus = 'ortho-t-dossier';
+        rendre();
+        return true;
+    }
+
+    function _episodeEnCours() {
+        const range = DS().lireService(_coursId());
+        const dossier = range ? range.dossiers.find(d => d.id === _dossierId) : null;
+        return dossier ? DS().episodeOuvert(dossier) : null;
+    }
+
+    function ouvrirFermer() {
+        const episode = _episodeEnCours();
+        if (episode) _ouvrirDate('fermer', { episodeId: episode.id });
+    }
+
+    async function fermerEpisode() {
+        if (!_formulaire || _formulaire.type !== 'fermer') return;
+        _formulaire.date = _valeur('ortho-date-unique');
+        const id = _formulaire.episodeId;
+        const r = await DS().fermerEpisode(_coursId(), _dossierId, id, _formulaire.date, dateEnMots);
+        _conclure(r, MOTS.faitFermer);
+    }
+
+    async function rouvrirEpisode(episodeId) {
+        const r = await DS().rouvrirEpisode(_coursId(), _dossierId, String(episodeId));
+        _conclure(r, MOTS.faitRouvrir, 'ortho-t-dossier');
+    }
+
+    function ouvrirNouvelEpisode() { _ouvrirDate('ouvrirEpisode'); }
+
+    async function ouvrirEpisode() {
+        if (!_formulaire || _formulaire.type !== 'ouvrirEpisode') return;
+        _formulaire.date = _valeur('ortho-date-unique');
+        _conclure(await DS().ouvrirEpisode(_coursId(), _dossierId, _formulaire.date), MOTS.faitOuvrirEpisode);
+    }
+
+    /* ---------- Lot 2 : l'intervention ---------- */
+
+    function ouvrirIntervention() {
+        _formulaire = { type: 'intervention', nom: '', besoin: '', debut: DS().dateDuJour(), fin: '' };
+        _message = null; _annulation = null; _focus = 'ortho-intervention-nom';
+        rendre();
+    }
+
+    function _lireIntervention() {
+        const f = _formulaire;
+        f.nom = _valeur('ortho-intervention-nom');
+        f.besoin = _valeur('ortho-intervention-besoin');
+        f.debut = _valeur('ortho-intervention-debut');
+        f.fin = _valeur('ortho-intervention-fin');
+    }
+
+    /** Une suggestion de la banque : elle remplit le NOM, pas le besoin. Ce qui est déjà écrit reste. */
+    function choisirSuggestion(param) {
+        if (!_formulaire || _formulaire.type !== 'intervention') return;
+        _lireIntervention();
+        const nom = DS().banqueInterventions(DS().lireService(_coursId()))[Number(String(param).slice(1))];
+        if (nom) _formulaire.nom = nom;
+        _focus = 'ortho-intervention-besoin';
+        rendre();
+    }
+
+    async function ajouterIntervention() {
+        if (!_formulaire || _formulaire.type !== 'intervention') return;
+        _lireIntervention();
+        _conclure(await DS().ajouterIntervention(_coursId(), _dossierId, _formulaire), MOTS.faitIntervention, 'ortho-intervention-nom');
+    }
+
+    function _interventionDuDossier(id) {
+        const range = DS().lireService(_coursId());
+        const dossier = range ? range.dossiers.find(d => d.id === _dossierId) : null;
+        const x = dossier ? DS().interventionsDuDossier(dossier).find(y => y.intervention.id === id) : null;
+        return x ? x.intervention : null;
+    }
+
+    function ouvrirTerminer(id) {
+        const intervention = _interventionDuDossier(String(id));
+        if (intervention) _ouvrirDate('terminer', { id: intervention.id, nom: intervention.nom });
+    }
+
+    async function terminerIntervention() {
+        if (!_formulaire || _formulaire.type !== 'terminer') return;
+        _formulaire.date = _valeur('ortho-date-unique');
+        _conclure(await DS().terminerIntervention(_coursId(), _dossierId, _formulaire.id, _formulaire.date), MOTS.faitTerminer);
+    }
+
+    async function reprendreIntervention(id) {
+        _conclure(await DS().reprendreIntervention(_coursId(), _dossierId, String(id)), MOTS.faitReprendre, 'ortho-t-dossier');
+    }
+
+    /** Le menu d'une séance déjà inscrite : la rattacher à une intervention de son épisode, ou la détacher. */
+    async function rattacherSeance(seanceId, el) {
+        const interventionId = (el && el.value) || null;
+        const intervention = interventionId ? _interventionDuDossier(interventionId) : null;
+        const r = await DS().rattacherSeance(_coursId(), _dossierId, String(seanceId), interventionId);
+        if (!r.ok) _direRefus(r); else _dire('succes', intervention ? MOTS.faitRattacher(intervention.nom) : MOTS.faitDetacher);
+        _formulaire = null;
+        _focus = 'ortho-rattacher-' + String(seanceId);
         rendre();
     }
 
     /** `seanceId` : la séance où l'observation se range ; absent (ou l'élément cliqué) : sans séance. */
     function ouvrirObservation(seanceId) {
         const id = (typeof seanceId === 'string' && seanceId) ? seanceId : null;
-        _formulaire = { type: 'observation', seanceId: id, cibleId: '', niveau: '', noteBreve: '', reponses: {}, date: DS().dateDuJour() };
+        _formulaire = { type: 'observation', seanceId: id, cibleId: '', niveau: '', noteBreve: '', reponses: {}, date: DS().dateDuJour() };   // `niveau` vide : aucun choix encore
         _message = null; _annulation = null; _focus = 'ortho-observation-processus';
         rendre();
     }
@@ -471,10 +802,12 @@
         if (!_formulaire || _formulaire.type !== 'observation') return;
         _lireObservation();
         const f = _formulaire;
+        // Le menu « Niveau » part sans choix : inscrire demande un niveau, ou « Aucun niveau, une simple remarque », dit exprès.
+        if (f.cibleId && f.niveau === '') { _dire('erreur', MOTS.niveauRequis); _focus = 'ortho-observation-niveau'; rendre(); return; }
         const service = DS().lireService(_coursId());
         const dossier = service.dossiers.find(d => d.id === _dossierId);
         const seance = (f.seanceId && dossier) ? (DS().seancesDuDossier(dossier).find(x => x.seance.id === f.seanceId) || {}).seance : null;
-        const r = await DS().inscrireObservation(_coursId(), { dossierId: _dossierId, cibleId: f.cibleId, niveau: f.niveau === '' ? null : f.niveau,
+        const r = await DS().inscrireObservation(_coursId(), { dossierId: _dossierId, cibleId: f.cibleId, niveau: f.niveau === SANS_NIVEAU ? null : f.niveau,
             noteBreve: f.noteBreve, reponses: f.reponses, date: seance ? seance.date : f.date, seanceId: seance ? seance.id : null });
         if (!r.ok) { _direRefus(r); _focus = 'ortho-observation-processus'; rendre(); return; }
         _formulaire = null;
@@ -485,7 +818,7 @@
 
     function fermerFormulaire() {
         _formulaire = null; _message = null;
-        _focus = _ecran === 'dossier' ? 'ortho-btn-seance' : 'ortho-btn-processus';
+        _focus = _ecran === 'dossier' ? 'ortho-t-episode' : 'ortho-btn-processus';
         rendre();
     }
 
@@ -587,15 +920,17 @@
     /** L'hôte est quitté : il est vidé. L'écran où l'on était est gardé pour le retour (rien n'est mémorisé hors de la page). */
     function quitter() {
         if (_hote) _hote.innerHTML = '';   // security-ok: chaîne vide
-        _hote = null;
+        _hote = null; _ouverts = new Set();
         _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null;
     }
 
     window.VueOrthopedagogie = {
-        MOTS, dateEnMots, elevesSansDossier, construireHTML,
+        MOTS, SANS_NIVEAU, dateEnMots, elevesSansDossier, construireHTML,
         afficherDans, quitter, rendre,
         aller, relire, ouvrirDossier, ouvrirSeance, inscrireSeance, ouvrirObservation, choisirProcessus, inscrireObservation,
         fermerFormulaire, demanderAnnulation, garder, confirmerAnnulation,
+        ouvrirFermer, fermerEpisode, rouvrirEpisode, ouvrirNouvelEpisode, ouvrirEpisode,
+        ouvrirIntervention, choisirSuggestion, ajouterIntervention, ouvrirTerminer, terminerIntervention, reprendreIntervention, rattacherSeance,
         ouvrirProcessus, enregistrerProcessus, ajouterNiveau, retirerNiveau, enregistrerEchelle, versVueEtendue
     };
 })();

@@ -123,7 +123,8 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await ligneZoe.getByRole('button', { name: 'Ouvrir le dossier' }).click();
             await expect(vue(page).locator('.ortho-nom-dossier')).toHaveText('Zoé Tremblay-Fictif');
             await expect(vue(page).locator('.ortho-dossier-tete')).toContainText('Dossier ouvert le 2 décembre 2026.');
-            await expect(vue(page).locator('.ortho-dossier-tete')).toContainText('Épisode de service en cours depuis le 2 décembre 2026.');
+            // ↻ 3 déc. 2026 (lot 2) : l'épisode a son bloc, sous la tête du dossier ; la relecture se fait par épisode.
+            await expect(vue(page).locator('#ortho-episode-depuis')).toHaveText('Depuis le 2 décembre 2026.');
             await expect(vue(page).locator('[data-ortho="dernier-niveau"]')).toHaveText(['Aucun niveau inscrit', 'Aucun niveau inscrit']);
 
             // Inscrire une séance.
@@ -154,6 +155,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await expect(vue(page).locator('#ortho-observation-ou')).toHaveText('Sans séance. Elle paraîtra à sa date dans le dossier.');
             await vue(page).locator('#ortho-observation-date').fill('2026-11-27');
             await vue(page).locator('#ortho-observation-processus').selectOption({ label: 'Planifier son écrit' });
+            await vue(page).locator('#ortho-observation-niveau').selectOption({ label: 'Aucun niveau, une simple remarque' });   // ↻ lot 2 : un choix exprès
             await vue(page).locator('#ortho-observation-remarque').fill('Croisée au corridor : elle a fait un plan seule.');
             await vue(page).getByRole('button', { name: 'Inscrire l\'observation' }).click();
             await expect(vue(page).locator('.ortho-succes')).toHaveText('Observation inscrite.');
@@ -174,19 +176,20 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await expect(reviser.locator('.ortho-trace').nth(1)).toContainText('Relit à voix haute');
             const planifier = vue(page).locator('.ortho-processus-ligne', { hasText: 'Planifier son écrit' });
             await expect(planifier.locator('[data-ortho="dernier-niveau"]')).toHaveText('Aucun niveau inscrit');
-            await expect(vue(page).locator('.ortho-journal-titre')).toHaveText(['Observation du 3 décembre 2026, sans séance', 'Séance du 2 décembre 2026', 'Observation du 27 novembre 2026, sans séance']);
+            await expect(vue(page).locator('.ortho-journal-titre')).toHaveText(['Séance du 2 décembre 2026']);
+            await expect(vue(page).locator('[data-ortho-partie="observations"] .ortho-trace-date')).toHaveText(['3 décembre 2026', '27 novembre 2026']);
             const texteDuDossier = await vue(page).innerText();
             expect(texteDuDossier).not.toMatch(/%|\/\s?100|\bnote\b/i);
             await tientDansLaLargeur(page);
             await capture(page, `${largeur.nom}-5-relecture`);
 
             // Annuler la dernière observation : la précédente revient, la trace reste, barrée.
-            const derniere = vue(page).locator('.ortho-journal-observation', { hasText: '3 décembre' });
+            const derniere = vue(page).locator('[data-ortho-partie="observations"] .ortho-trace', { hasText: '3 décembre 2026' });
             await derniere.getByRole('button', { name: 'Annuler' }).click();
             await derniere.getByRole('button', { name: 'Confirmer l\'annulation' }).click();
             await expect(reviser.locator('[data-ortho="dernier-niveau"]')).toHaveText('Y arrive avec aide');
-            await expect(vue(page).locator('.ortho-journal-observation .ortho-trace-annulee')).toHaveCount(1);
-            await expect(vue(page).locator('.ortho-journal-observation .ortho-trace-annulee')).toContainText('Annulée');
+            await expect(vue(page).locator('[data-ortho-partie="observations"] .ortho-trace-annulee')).toHaveCount(1);
+            await expect(vue(page).locator('[data-ortho-partie="observations"] .ortho-trace-annulee')).toContainText('Annulée');
 
             // Où tout s'est écrit : la clé globale, et rien dans les clés du trimestre.
             const lu = await page.evaluate(async () => {
@@ -221,7 +224,8 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await attendreApplication(page);
             await expect(page.locator('body')).toHaveClass(/vue-ortho/);
             await vue(page).getByRole('button', { name: 'Relire le dossier' }).click();
-            await expect(vue(page).locator('.ortho-journal-titre')).toHaveCount(3);
+            await expect(vue(page).locator('.ortho-journal-titre')).toHaveCount(1);
+            await expect(vue(page).locator('[data-ortho-partie="observations"] .ortho-trace')).toHaveCount(2);
 
             // Le menu ramène à la vue étendue ; Suivi › Orthopédagogie montre la porte et les rencontres ; la porte ramène.
             await page.locator('#entete-menu-bouton').click();

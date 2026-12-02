@@ -261,15 +261,206 @@ body.vue-ortho #entete-menu-panneau > #menu-ortho-vue {
 }
 
 .ortho-traces {
-    margin-top: 8px;
+    margin-top: 4px;
 }
 
-.ortho-traces > summary {
-    min-height: 44px;
+/* ---------- Ce qui se replie (lot 2, 3 déc. 2026) ----------
+   Un <details> ; devant son mot, le triangle de l'application (« ▶ », celui des accordéons et de la bibliothèque,
+   design-system.html) : il pointe à droite fermé, vers le bas ouvert. Cible tactile : 44 px de haut, toute la ligne. */
+
+.ortho-repli > summary {
     display: flex;
     align-items: center;
+    gap: 10px;
+    min-height: 44px;
     cursor: pointer;
+    list-style: none;
+    color: var(--texte-principal);
+}
+
+.ortho-repli > summary::-webkit-details-marker {
+    display: none;
+}
+
+.ortho-chevron {
+    flex: 0 0 auto;
+    display: inline-block;
+    font-size: 0.75rem;
     color: var(--texte-secondaire);
+    transition: transform 0.15s ease;
+}
+
+.ortho-repli[open] > summary .ortho-chevron {
+    transform: rotate(90deg);
+}
+
+.ortho-repli > summary:focus-visible {
+    outline: 2px solid var(--accent-primaire);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.ortho-episode-ferme {
+    border-top: 1px solid var(--bordure-claire);
+}
+
+.ortho-episode-ferme:first-of-type {
+    border-top: 0;
+}
+
+.ortho-episode-ferme > summary {
+    font-weight: 600;
+}
+
+.ortho-episode-corps {
+    padding: 4px 0 14px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ortho-chevron { transition: none; }
+}
+
+/* ---------- L'épisode : ses parties, ses interventions (lot 2) ---------- */
+
+.ortho-partie {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--bordure-claire);
+}
+
+.ortho-partie > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.ortho-titre-partie {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--texte-secondaire);
+}
+
+.ortho-interventions {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ortho-intervention {
+    padding: 12px 14px;
+    border: 1px solid var(--bordure-claire);
+    border-left: 3px solid var(--accent-primaire);
+    border-radius: var(--radius-moyen);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ortho-intervention-terminee {
+    border-left-color: var(--bordure-moyenne);
+}
+
+.ortho-intervention-tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 14px;
+}
+
+.ortho-intervention-nom {
+    margin: 0;
+    font-size: 1.02rem;
+    color: var(--texte-principal);
+    overflow-wrap: anywhere;
+}
+
+.ortho-besoin {
+    margin: 0;
+    line-height: 1.5;
+    color: var(--texte-principal);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ortho-intervention .ortho-journal-entree {
+    padding: 10px 0;
+}
+
+.ortho-rattacher {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    color: var(--texte-secondaire);
+    font-size: 0.9rem;
+}
+
+.ortho-select-court {
+    flex: 1 1 220px;
+    max-width: 360px;
+    min-height: 44px;
+}
+
+.ortho-formulaire-interne {
+    padding: 14px;
+    border: 1px solid var(--accent-primaire);
+    border-radius: var(--radius-moyen);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ortho-formulaire-interne > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.ortho-formulaire-interne .ortho-titre-partie {
+    color: var(--texte-principal);
+    font-size: 1.02rem;
+}
+
+.ortho-formulaire-interne select.controle-form,
+.ortho-formulaire-interne input[type="text"].controle-form {
+    width: 100%;
+    min-height: 44px;
+}
+
+.ortho-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+}
+
+.ortho-banque {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.ortho-page .ortho-suggestion {
+    min-height: 44px;
+    border-radius: 999px;
+    font-weight: 400;
+}
+
+.ortho-avis {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: var(--radius-moyen);
+    line-height: 1.4;
+    background: var(--alerte-fond-attention);
+    color: var(--alerte-texte-attention);
+    border: 1px solid var(--alerte-bordure-attention);
 }
 
 .ortho-trace {

@@ -1,7 +1,11 @@
 # Le magasin d'un service : `dossiersService` (schéma, version 1)
 
-**Écrit le 2 décembre 2026, avec le lot 1 de l'orthopédagogie.** Ce lot crée un stock qui durera : ce document dit ce
-qui s'y range, champ par champ, et ce que le reste de l'application en fait.
+**Écrit le 2 décembre 2026, avec le lot 1 de l'orthopédagogie ; complété le 3 décembre 2026, avec le lot 2.** Ce
+stock durera : ce document dit ce qui s'y range, champ par champ, et ce que le reste de l'application en fait.
+
+**Le lot 2 ne change pas la version (1).** Il remplit trois champs que le lot 1 avait prévus et laissés vides :
+`episode.fin`, `episode.interventions`, `seance.interventionId`. Aucun champ neuf aux étages déjà écrits, aucune clé
+neuve, aucune migration, rien de réécrit à l'ouverture. Un stock écrit par le lot 1 se lit tel quel.
 
 - **Clé** : `dossiersService`, **globale** (inscrite à `CLES_GLOBALES`, `js/trimestres.js`), jamais préfixée par un
   trimestre. En démonstration : `demo_dossiersService`, jamais la clé réelle.
@@ -20,9 +24,12 @@ Décision de Grégoire (2 déc. 2026), dans cet ordre :
 3. l'**intervention** : la réponse à un besoin pendant un épisode ;
 4. la **séance** : une date et sa description.
 
-Le lot 1 n'offre à l'écran que le dossier et la séance. Un épisode s'ouvre d'office à la date du jour quand le dossier
-s'ouvre (et de nouveau si une séance s'inscrit alors que tous les épisodes sont fermés). La liste des interventions
-existe dans le schéma et reste vide ; la séance porte un champ `interventionId`, vide.
+Le lot 1 offrait à l'écran le dossier et la séance. **Le lot 2 offre l'épisode et l'intervention.** Un épisode s'ouvre
+d'office à la date du jour quand le dossier s'ouvre, et de nouveau si une séance s'inscrit alors qu'aucun épisode n'est
+en cours (l'écran l'annonce avant, et le redit après).
+
+**On ne supprime rien** (décision de Grégoire). Un épisode se ferme, une intervention se termine ; les deux se défont
+(rouvrir, reprendre). Aucun geste n'efface un épisode, une intervention ni une séance.
 
 ## 2. La forme
 
@@ -106,13 +113,39 @@ liraient plus) ; son nom, oui.
 |---|---|---|
 | `id` | texte (`EPI_…`) | |
 | `debut` | AAAA-MM-JJ | |
-| `fin` | AAAA-MM-JJ ou `null` | `null` : l'épisode est ouvert. Aucun écran ne le ferme dans ce lot. |
-| `interventions` | liste d'Intervention | **Vide dans ce lot.** |
+| `fin` | AAAA-MM-JJ ou `null` | `null` : l'épisode est en cours. Posée par « Fermer l'épisode » (`fermerEpisode`), retirée par « Rouvrir » (`rouvrirEpisode`). |
+| `interventions` | liste d'Intervention | Vide tant qu'aucune n'est ajoutée (lot 2). |
 | `seances` | liste de Séance | |
 
-**Intervention** (réservée, aucun écran, aucune entrée dans ce lot) : sa forme sera fixée au lot qui l'offre. Elle
-vivra dans `episode.interventions`, portera une identité (`INT_…`), et une séance la désignera par `interventionId`.
-Rien dans le stock du lot 1 ne dépend de ses autres champs.
+Règles de l'épisode (lot 2) :
+- **un seul épisode en cours** par dossier : en ouvrir un second, ou en rouvrir un pendant qu'un autre est en cours, est refusé ;
+- **fermer** demande une date de fin valide, égale ou postérieure au début, et égale ou postérieure à la dernière séance
+  de l'épisode (sinon cette séance sortirait de son épisode) ;
+- **rouvrir** retire la fin, et rien d'autre : le dossier redevient exactement celui d'avant la fermeture ;
+- fermer un épisode **ne touche pas** ses interventions : une intervention sans fin y reste sans fin.
+
+### Intervention (lot 2)
+
+La réponse à un besoin pendant un épisode. Elle vit dans `episode.interventions`. Quatre champs saisis (supposition de
+Cowork, tenue par le lot) : un nom, le besoin, un début, une fin facultative.
+
+| Champ | Type | Sens |
+|---|---|---|
+| `id` | texte (`INT_…`) | Identité permanente. |
+| `nom` | texte (120 au plus) | Obligatoire. |
+| `besoin` | texte libre (600 au plus) | Le besoin auquel elle répond. Obligatoire. |
+| `debut` | AAAA-MM-JJ | Obligatoire. Aujourd'hui d'office. |
+| `fin` | AAAA-MM-JJ ou `null` | Facultative à la création. Posée par « Terminer l'intervention », retirée par « Reprendre ». Jamais avant le début. |
+| `horodatage` | texte ISO | Le moment de l'écriture (départage deux interventions du même jour). |
+
+Une intervention s'ajoute à l'épisode **en cours** seulement. Aucun geste ne la retire ni ne la renomme.
+
+### La banque d'interventions (lot 2) : une lecture, pas un stock
+
+`DossiersService.banqueInterventions(service)` rend les **noms** d'interventions déjà employés dans le service, tous
+dossiers et tous épisodes confondus, une fois chacun (sans égard à la casse, la première écriture gardée), par ordre
+alphabétique. Elle part vide et se remplit par l'usage. **Rien n'est rangé pour elle** : pas de champ, pas de clé.
+Aucun besoin n'y entre. Aucune intervention n'est fournie d'avance.
 
 ### Séance
 
@@ -121,7 +154,7 @@ Rien dans le stock du lot 1 ne dépend de ses autres champs.
 | `id` | texte (`SEA_…`) | |
 | `date` | AAAA-MM-JJ | |
 | `description` | texte (2 000 au plus) | Obligatoire. |
-| `interventionId` | texte ou `null` | **Facultatif, `null` dans ce lot.** |
+| `interventionId` | texte ou `null` | **Facultatif.** `null` : aucune intervention (le départ, et le choix d'office). Sinon l'identité d'une intervention **du même épisode**. Posé à l'inscription, ou après coup (`rattacherSeance`), qui ne change que ce champ de cette séance. |
 | `horodatage` | texte ISO | Le moment de l'écriture (départage deux séances du même jour). |
 
 ### Observation
@@ -158,8 +191,19 @@ Une observation porte au moins un niveau, une remarque ou un critère coché (`I
   inscription non annulée qui porte un niveau ; la date de la trace, puis le moment de l'écriture) et **toutes ses
   traces datées** ; une remarque sans niveau n'entre pas dans « le dernier niveau » ; annuler la dernière fait revenir
   la précédente ;
-- le **journal**, du plus récent au plus ancien : chaque séance avec ses observations, et chaque observation sans
-  séance à sa date.
+- les **épisodes**, du plus récent au plus ancien (lot 2 ; l'épisode en cours d'abord). Chacun rend : ses
+  **interventions** (chacune avec ses séances, et chaque séance avec ses observations), ses **séances sans
+  intervention**, et ses **observations sans séance**.
+
+**Une observation sans séance n'appartient à aucune intervention.** Elle se lit dans l'épisode où tombe sa date
+(`DossiersService.episodeDeLaDate` : le plus récent épisode qui a commencé à cette date ou avant ; si elle précède tout
+épisode, le plus ancien). C'est une **lecture** : rien n'est rangé sur l'observation, qui ne porte que sa date. Chaque
+observation du dossier se lit ainsi une fois, et une seule. Une séance qui nommerait une intervention introuvable se
+lit parmi les séances sans intervention, jamais perdue.
+
+**Le DA provisoire.** Un DA fabriqué par l'application pour un·e élève inscrit·e sans DA (sept chiffres, le premier
+est 9 : `_daProvisoire`, `js/rencontres.js`) n'est marqué nulle part dans les données : sa forme est le seul signe
+(`DossiersService.daProvisoire`). La vue le dit « DA provisoire », sans montrer le numéro. Rien n'est écrit pour cela.
 
 Aucune note, aucune valeur, aucun pourcentage n'est rendu ni affiché.
 
@@ -190,6 +234,8 @@ qui en change.
 | **Démonstration** | Tout va à `demo_dossiersService`, qui vit avec les autres clés `demo_*`. La clé réelle n'est ni lue ni écrite. | `DossiersService.cleStock` |
 | **Partage (.lcz), import de matériel** | Ne la lisent pas. Un dossier ne voyage jamais par le partage. | |
 | **Trimestre clos** | Sans effet : la clé n'appartient à aucun trimestre. | `modifierEtAnnoncer` |
+
+Le lot 2 ne change rien à ce tableau : les épisodes fermés et les interventions voyagent dans la même clé, du même bloc.
 
 ## 6. Ce qui n'est PAS dans ce magasin
 

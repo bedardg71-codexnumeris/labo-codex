@@ -148,14 +148,18 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 ### #1342 · Orthopédagogie : ce qui suit le lot 1, 2 décembre 2026 (hors du lot par mandat de Grégoire ; inscrit par `claude/ortho-1-dossier-seance-niveau-ww6trg`, sans rien en faire)
 
 - [ ] **#1342 – Huit suites nommées par le mandat du lot 1, aucune commencée.** Bloquent le chantier de l'orthopédagogie, pas le lot livré. Le schéma du lot 1 les attend (`docs/orthopedagogie/SCHEMA-dossiers-service.md`).
-  1. **Fermer et rouvrir un épisode de service à l'écran.** Le champ `fin` existe ; aucun écran ne le pose. Une séance inscrite quand tous les épisodes sont fermés en ouvre un d'office.
-  2. **Les interventions et leur banque.** `episode.interventions` est vide, `seance.interventionId` aussi ; la forme d'une intervention reste à fixer.
+  1. ~~**Fermer et rouvrir un épisode de service à l'écran.**~~ **Fait au lot 2** (3 déc. 2026, `lot/ortho-2-episodes-interventions`).
+  2. ~~**Les interventions et leur banque.**~~ **Fait au lot 2** (3 déc. 2026) : un nom, le besoin, un début, une fin facultative ; la banque est la liste des noms déjà employés.
   3. **Les tampons dans la vue.** `observation.tampons` est vide.
   4. **Les codes sur une copie et le diagnostic erreurs sur mots**, sans note.
   5. **Les indices.**
   6. **Les sous-groupes.**
   7. **Le remplacement d'une orthopédagogue.**
   8. **La branche des codes en lettres** (`lot/codes-en-lettres-1-lisibles`), à réunir.
+  9. **Une échelle par processus** (ajout du mandat du lot 2, 3 déc. 2026). Le rangement l'attend : `cible.echelleId`, `DossiersService.echelleDuProcessus`.
+  10. **Une démo de l'orthopédagogie** (ajout du mandat du lot 2). Aucun service ni dossier dans le pack de démonstration.
+
+  **↻ 3 déc. 2026, lot 2** : les points 3 à 10 restent hors du lot, non commencés.
 
 ### #1343 · Orthopédagogie, lot 1 : ce que le lot laisse, 2 décembre 2026 (mesuré par `claude/ortho-1-dossier-seance-niveau-ww6trg` en bâtissant ; inscrit sans y toucher)
 
@@ -166,6 +170,13 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
   4. **Un·e élève ne s'ajoute pas depuis la vue** : la liste vient de Cadre (vue étendue). Un dossier ne se ferme pas.
   5. **Un critère se coche « observé » ou reste sans réponse** : l'écran ne pose pas « non respecté », que la donnée sait porter.
   6. **Le texte d'une séance ou d'une remarque n'est pas filtré en mode anonymisation** : un prénom qu'on y écrit s'y lit. Le nom du dossier et le DA, eux, sont tus.
+
+  **↻ 3 déc. 2026, lot 2 (`lot/ortho-2-episodes-interventions`) : cinq limites de plus, mesurées en bâtissant, non vécues par Grégoire.** Aucune ne coupe le chemin de la présentation du 7 déc.
+  7. **Une intervention ne se renomme pas, et son besoin ne se réécrit pas** après l'ajout. Elle se termine et se reprend.
+  8. **Une intervention s'ajoute à l'épisode en cours seulement.** Un épisode fermé se relit sans geste : pour y écrire, on le rouvre.
+  9. **Fermer un épisode laisse ses interventions sans fin telles quelles** : rien n'est écrit d'office. Elles s'affichent « Depuis le… » dans l'épisode fermé.
+  10. **Une observation sans séance se lit dans l'épisode où tombe sa date** (une lecture, `episodeDeLaDate`) : datée d'un intervalle entre deux épisodes, elle paraît dans le précédent. Le nom et le besoin d'une intervention, texte libre, ne sont pas filtrés en anonymisation (même constat que le point 6).
+  11. **Un DA provisoire se reconnaît à sa forme** (sept chiffres, le premier est 9), la fiche de l'élève ne gardant aucune marque : un vrai DA de cette forme serait dit « provisoire ».
 
 ### #1336 · La bulle de la palette d'évaluation compacte ne s'ouvre pas au toucher sous WebKit, 29 novembre 2026 (mesuré au verdict WebKit du Mac par l'assemblage de la 1.262.0 ; inscrit sur décision de Grégoire, 20 h 47, sans code)
 
