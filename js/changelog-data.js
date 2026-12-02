@@ -21,6 +21,23 @@
 
     var CHANGELOG = [
         {
+            // 1.264 (2 déc. 2026 : l'orthopédagogie, lots 1 et 2, réunie à l'assemblage du 2 déc.) — titre et huit lignes de la
+            // suite du mandat d'assemblage (14 h 47), validés par Grégoire, mot pour mot ; seule la typographie du fichier est appliquée.
+            version: '1.264',
+            couleur: 'vert',
+            titre: 'Un service d’orthopédagogie&nbsp;: le dossier, la séance et l’observation',
+            items: [
+                'Quand ton cours est un service d’orthopédagogie, l’application s’ouvre sur une vue faite pour toi&nbsp;: tes dossiers, tes processus et ton échelle.',
+                'Tu ouvres un dossier par élève. Il n’appartient à aucun trimestre&nbsp;: il suit l’élève d’une session à l’autre.',
+                'Tu y inscris tes séances, avec leur date et ce que vous avez fait.',
+                'Dans un dossier, tu fermes un épisode de service et tu en ouvres un nouveau, tu ajoutes une intervention qui répond à un besoin, et tu y rattaches tes séances.',
+                'Sur un processus, tu poses un niveau ou une simple remarque, dans une séance ou en dehors.',
+                'Le dossier montre, pour chaque processus, le dernier niveau inscrit et toutes ses traces datées. Aucune note, aucun pourcentage. Une observation inscrite par erreur s’annule et reste visible, barrée&nbsp;: rien ne s’efface.',
+                'Dans Suivi, l’onglet «&nbsp;Rencontres&nbsp;» s’appelle maintenant «&nbsp;Orthopédagogie&nbsp;».',
+                'Tes dossiers partent avec ton codex. Les archives ne les emportent pas encore&nbsp;: exporte ton codex pour garder une copie.'
+            ]
+        },
+        {
             // 1.263 (2 déc. 2026 : l'assemblage du 2 déc. — le niveau retenu au choix, la fiche d'une pratique complétée,
             // l'entrée dans la démo en une bulle, les exports et l'import d'une cartouche) — titre et huit lignes du mandat
             // de release, validés par Grégoire le 2 déc. à 11 h 48, mot pour mot ; seule la typographie du fichier est appliquée.
