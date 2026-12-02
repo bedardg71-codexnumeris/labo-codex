@@ -21,6 +21,24 @@
 
     var CHANGELOG = [
         {
+            // 1.263 (2 déc. 2026 : l'assemblage du 2 déc. — le niveau retenu au choix, la fiche d'une pratique complétée,
+            // l'entrée dans la démo en une bulle, les exports et l'import d'une cartouche) — titre et huit lignes du mandat
+            // de release, validés par Grégoire le 2 déc. à 11 h 48, mot pour mot ; seule la typographie du fichier est appliquée.
+            version: '1.263',
+            couleur: 'vert',
+            titre: 'Le niveau retenu au choix, la fiche d’une pratique complétée et une démo allégée',
+            items: [
+                'En «&nbsp;Par standards&nbsp;», tu choisis quels résultats comptent dans la note&nbsp;: le meilleur niveau de chaque cible, ou le plus récent. Une pratique déjà créée reste sur le meilleur&nbsp;: aucune note ne change tant que tu ne changes rien.',
+                'La fiche d’une pratique offre «&nbsp;L’inscription des résultats&nbsp;». En choisissant «&nbsp;En points&nbsp;», tu inscris tes résultats au tableau de notation de la vue étendue, sans passer par une grille.',
+                'Dans la même fiche, tu choisis quel résultat compte après une reprise inscrite au tableau&nbsp;: le meilleur des deux, ou celui de la reprise.',
+                'Quand le tableau de notation ne peut pas servir à ta pratique, il dit maintenant pourquoi et t’offre le bouton «&nbsp;Réglages de la pratique&nbsp;».',
+                'À l’entrée dans la démo, une bulle «&nbsp;Tu es dans la démo&nbsp;» te propose la visite ou te laisse explorer. Les encarts bleus du haut des pages et les messages d’étape du bas de l’écran sont retirés.',
+                'Corrigé&nbsp;: un résultat inscrit en points n’est plus dit «&nbsp;Non reçu&nbsp;» dans la Liste, et la pratique «&nbsp;Hybride (démo)&nbsp;» s’ouvre avec son type et ses deux blocs.',
+                'Corrigé&nbsp;: le PDF d’une seule rétroaction se télécharge sous son nom depuis la carte «&nbsp;Export Léa&nbsp;», l’export du codex ne laisse plus de fichier «&nbsp;texte.txt&nbsp;», et l’import d’une cartouche depuis un fichier .txt n’avale plus le pied du fichier.',
+                'Chez une personne nouvelle, l’aide dans les pages est allumée dès le départ.'
+            ]
+        },
+        {
             // 1.262 (29 nov. 2026 : l'assemblage du 29 nov. — la vue simple aux trois familles et en points, le calcul hybride
             // à deux blocs, l'échelle de départ à 60 %) — titre et huit lignes du mandat de release (Cowork, sur le feu vert
             // conditionnel de Grégoire), mot pour mot ; seule la typographie du fichier est appliquée.
