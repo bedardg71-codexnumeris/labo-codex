@@ -1,6 +1,6 @@
 # La fiche d'une pratique offre ce que « Ta pratique de notation » sait régler : rapport (2 déc. 2026)
 
-**Branche** : `lot/fiche-complete-2026-12-02`, partie de `lot/retouches-1.262-2026-12-01` (`6a89c89`). Rien dans `main`, ni bump ni changelog. Demande de fusion en brouillon et aperçu : nommés au § 10.
+**Branche** : `lot/fiche-complete-2026-12-02`, partie de `lot/retouches-1.262-2026-12-01` (`6a89c89`). Rien dans `main`, ni bump ni changelog. Demande de fusion en brouillon : [bedardg71-codexnumeris/labo-codex#78](https://github.com/bedardg71-codexnumeris/labo-codex/pull/78) ; aperçu `https://deploy-preview-78--codexnumeris-051225.netlify.app` (§ 10).
 **Fait** : le correctif du « Non reçu » (commit à part, `dfa3505`) ; l'inventaire (`07abdfe`) ; les deux réglages dans la fiche ; les deux messages du cas vécu par le testeur ; le garde de la règle sous deux blocs à l'écran simple.
 **L'arrêt n'a pas joué** (inventaire, § 4).
 **Pas fait** : le verdict WebKit (aucun WebKit ici) ; l'iPad ; l'URL de l'aperçu elle-même ; la suite Playwright complète (les bancs voisins seulement, § 5).
@@ -174,5 +174,6 @@ WebKit et Safari ; l'iPad ; l'URL de l'aperçu elle-même (les chemins ont été
 
 - `dfa3505` : le « Non reçu », seul.
 - `07abdfe` : l'inventaire.
-- Le lot : les deux réglages, les messages, les bancs, ce rapport.
-- Demande de fusion en brouillon et aperçu : voir la dernière ligne de ce fichier, ajoutée après l'ouverture de la demande.
+- `bc5ca9e` : le lot (les deux réglages, les messages, les bancs, ce rapport).
+- **Demande de fusion en brouillon** : [bedardg71-codexnumeris/labo-codex#78](https://github.com/bedardg71-codexnumeris/labo-codex/pull/78), vers `main`. Elle montre aussi les commits des retouches de la 1.262 ([#76](https://github.com/bedardg71-codexnumeris/labo-codex/pull/76)), dont la branche part, tant que celle-ci n'est pas fusionnée.
+- **Aperçu** : `https://deploy-preview-78--codexnumeris-051225.netlify.app`. Netlify le dit prêt sur `bc5ca9e`. Je n'ai pas pu l'ouvrir d'ici (le réseau de la session ne l'atteint pas) : les chemins du § 8 ont été rejoués en local sur ce même commit.
