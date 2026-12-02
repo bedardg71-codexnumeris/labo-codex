@@ -178,6 +178,9 @@ test('B · « Quel résultat compte après une reprise ? » dans la fiche : para
     await page.locator('#mat-jetons-actif').check();
     await expect(page.locator('#mat-reprise-compte')).toBeVisible();
     await expect(page.locator('#mat-reprise-compte legend')).toHaveText('Quel résultat compte après une reprise ?');
+    // La portée du réglage (acceptée par Grégoire, 2 déc. 2026, 11 h 20) : sous la question, visible avec elle.
+    await expect(page.locator('#mat-reprise-compte legend + p')).toHaveText('Ce réglage vaut pour les reprises inscrites au tableau.');
+    await expect(page.locator('#mat-reprise-compte-portee')).toBeVisible();
     await expect(page.locator('input[name="mat-reprise-compte"][value="meilleur"]')).toBeChecked();
     await page.locator('input[name="mat-reprise-compte"][value="reprise"]').check();
     await expect.poll(() => pratique(page).then((p) => p.repriseCompte)).toBe('reprise');
@@ -186,6 +189,7 @@ test('B · « Quel résultat compte après une reprise ? » dans la fiche : para
     await vue(page, 'simple');
     await page.locator('.navigation-vue-simple [data-onglet="simple-pratique"]').click();
     await expect(page.locator('#vs-bloc-reprise')).toContainText('Le résultat de la reprise');
+    await expect(page.locator('#simple-pratique-contenu')).not.toContainText('reprises inscrites au tableau');   // la vue simple ne change pas
     await page.locator('.navigation-vue-simple [data-onglet="simple-resultats"]').click();
     await page.locator('#simple-resultats-contenu [data-action="VueSimple.ouvrirProduction"]').first().click();
     await page.fill('#vs-production-nom', 'Travail 1');

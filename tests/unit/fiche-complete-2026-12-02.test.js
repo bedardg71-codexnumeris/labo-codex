@@ -121,6 +121,13 @@ describe('C · les mots : une seule source, l\'écran simple', () => {
         MOTS_DE_L_ECRAN.forEach((mot) => expect(carte, mot).not.toContain(mot));
         expect(carte).not.toMatch(/\son(click|change|input)=/);   // aucun gestionnaire en ligne
     });
+    it('C1 bis la portée du réglage de reprise : la phrase acceptée le 2 déc. (11 h 20), mot pour mot, sous la question, dans la fiche seulement', () => {
+        const PHRASE = 'Ce réglage vaut pour les reprises inscrites au tableau.';
+        expect(carte).toMatch(new RegExp('<legend data-vs-mot="repriseCompte\\.question"></legend>\\s*<p class="deux-blocs-aide" id="mat-reprise-compte-portee">' + PHRASE.replace(/\./g, '\\.') + '</p>'));
+        expect(lire('index.html').split(PHRASE).length - 1).toBe(1);   // une seule fois dans la page
+        expect(lire('js/vue-simple.js')).not.toContain(PHRASE);         // l'écran de la vue simple ne change pas
+        expect(lire('js/vue-simple.js')).not.toContain('reprises inscrites au tableau');
+    });
     it('C2 chaque mot posé existe dans les mots de l\'écran simple', () => {
         const source = lire('js/vue-simple.js');
         expect(source).toMatch(/inscription: \{\s*titre: 'L’inscription des résultats',\s*question: [^\n]+\s*points: 'En points',\s*niveaux: 'En niveaux',\s*figee: /);

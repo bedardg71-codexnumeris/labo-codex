@@ -101,7 +101,7 @@ La carte est pleine largeur, entre « Structure des évaluations » et « Systè
 ## 6. Mots proposés (aucun n'est posé dans le code)
 
 1. **L'état « pas en points » d'une cumulative.** Aujourd'hui : la case « En points » décochée, sans mot. Proposition : deux choix, « En points » et « Avec une grille ». Mot existant posé à sa place : aucun second choix.
-2. **La portée de (b).** Aujourd'hui : « Quel résultat compte après une reprise ? », le mot de l'écran simple. En vue étendue, il ne gouverne que les reprises inscrites au tableau de la vue simple ; un jeton de reprise remplace toujours l'original. Proposition, sous la question : « Ce réglage vaut pour les reprises inscrites au tableau. »
+2. **POSÉ le 2 déc. (suite du lot), accepté par Grégoire à 11 h 20, mot pour mot : « Ce réglage vaut pour les reprises inscrites au tableau. »**, sous la question, dans la fiche seulement (`index.html`, `#mat-reprise-compte-portee`) ; l'écran de la vue simple ne change pas. Essais : C1 bis (banc unitaire) et B (banc navigateur), break-testés. Ce qui suit est la proposition d'origine. **La portée de (b).** Aujourd'hui : « Quel résultat compte après une reprise ? », le mot de l'écran simple. En vue étendue, il ne gouverne que les reprises inscrites au tableau de la vue simple ; un jeton de reprise remplace toujours l'original. Proposition, sous la question : « Ce réglage vaut pour les reprises inscrites au tableau. »
 3. **Le bouton sous le message du tableau.** Posé : « Réglages de la pratique » (le mot du profil). Si tu préfères un mot propre au geste : « Ouvrir la fiche de la pratique ».
 4. **Le formulaire d'une production en vue étendue** dit « Pondération (%) » ; au tableau d'une cumulative en points, la même valeur s'affiche « /20 ». Proposition à trancher avec la trouvaille 4 : rien ici.
 
@@ -177,3 +177,12 @@ WebKit et Safari ; l'iPad ; l'URL de l'aperçu elle-même (les chemins ont été
 - `bc5ca9e` : le lot (les deux réglages, les messages, les bancs, ce rapport).
 - **Demande de fusion en brouillon** : [bedardg71-codexnumeris/labo-codex#78](https://github.com/bedardg71-codexnumeris/labo-codex/pull/78), vers `main`. Elle montre aussi les commits des retouches de la 1.262 ([#76](https://github.com/bedardg71-codexnumeris/labo-codex/pull/76)), dont la branche part, tant que celle-ci n'est pas fusionnée.
 - **Aperçu** : `https://deploy-preview-78--codexnumeris-051225.netlify.app`. Netlify le dit prêt sur `bc5ca9e`. Je n'ai pas pu l'ouvrir d'ici (le réseau de la session ne l'atteint pas) : les chemins du § 8 ont été rejoués en local sur ce même commit.
+
+---
+
+## 11. Suite du lot (2 déc., après l'essai de Grégoire sur l'iPad, 11 h 08 à 11 h 24 : les trois chemins du § 8 conformes)
+
+- **La phrase de portée** est posée (§ 6, mot n° 2). Les mots n° 1, 3 et 4 ne sont pas décidés : rien n'y a été touché.
+- **`lot/retouches-1.262-2026-12-01` réunie à son sommet (`4c3fb7d`)**, commit de fusion `b6b4cf1`. Conflits : `index.html` seulement, deux blocs de jetons anti-cache ; aucun texte en cause. `pratiques-gestion.js` et `tableau-notation.js`, modifiés des deux côtés et réunis sans conflit, reçoivent un jeton jamais servi (`20261129x`).
+- **Essais sur les branches réunies** : Vitest complet, 1 003 fichiers, 13 452 essais verts ; bancs navigateur du lot et voisins sous Chromium (dont `retouches-1262`), 125 verts, 10 sautés par leurs propres conditions, 0 rouge.
+- **Pas joué** : WebKit, l'iPad sur le code réuni, la suite Playwright complète.
