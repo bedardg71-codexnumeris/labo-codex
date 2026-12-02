@@ -136,8 +136,8 @@ Chaque altération a été faite dans le code, le banc lancé, le rouge constat�
 
 | # | Geste | Ce que tu dois voir |
 |---|---|---|
-| 1 | Ouvre l'aperçu dans Safari, puis menu ☰ › « Vue étendue ». | L'accueil de la vue étendue. |
-| 2 | Sous « Tu es orthopédagogue ? », « Commencer ». Dates : 24 août et 18 déc. 2026. Nom : « Aide en français (fictif) ». Élèves : « Zoé Tremblay-Fictif », puis à la ligne « 2612345 ; Inventé ; Yan ». « Créer mon service d'orthopédagogie ». | La vue d'orthopédagogie s'ouvre d'elle-même : deux « Élèves sans dossier ». |
+| 1 | Ouvre l'aperçu dans Safari, puis menu ☰ › « **Vue d'orthopédagogie** » (sous-titre : « Crée ton service d'orthopédagogie »). | Les trois questions, sous le titre « Vue d'orthopédagogie », avec « Revenir sans créer ». Tu n'es pas passé par la vue étendue. |
+| 2 | Dates : 24 août et 18 déc. 2026. Nom : « Aide en français (fictif) ». Élèves : « Zoé Tremblay-Fictif », puis à la ligne « 2612345 ; Inventé ; Yan ». « Créer mon service d'orthopédagogie ». | La vue d'orthopédagogie s'ouvre d'elle-même : deux « Élèves sans dossier ». |
 | 3 | « Processus et échelle » › « Ajouter un processus ». Nom : « Réviser son texte ». Critère : « Relit à voix haute ». « Enregistrer le processus ». | Le processus dans la liste, « 1 critère ». |
 | 4 | « Dossiers » › sur la ligne de Zoé, « Ouvrir le dossier ». | « **DA provisoire** · Dossier ouvert le … ». Le bloc « **Épisode de service en cours** », « Depuis le … », et ses quatre gestes. |
 | 5 | « Ajouter une intervention ». Nom : « Atelier de relecture guidée (fictif) ». Besoin : « Relire son texte sans aide (besoin fictif). ». « Ajouter l'intervention ». | La date de début est celle du jour, la date de fin est vide. Aucune suggestion (la banque est vide). Après : l'intervention sous « Interventions », son besoin, « Aucune séance rattachée pour l'instant. ». |
@@ -152,6 +152,45 @@ Chaque altération a été faite dans le code, le banc lancé, le rouge constat�
 | 14 | « Inscrire une séance », sans toucher au menu. Écris : « Première séance du nouvel épisode. ». « Inscrire la séance ». Puis, sur cette séance, menu « Intervention » : choisis l'atelier. | La séance paraît d'abord sous « Séances sans intervention ». Après le menu : « Séance rattachée à « Atelier de relecture guidée (fictif) ». », et elle passe sous l'intervention. |
 | 15 | Relis le dossier de haut en bas, puis recharge la page et « Relire le dossier ». | L'épisode en cours et son intervention ; « Processus », dernier niveau « Acquis » ; l'épisode fermé, replié. **Aucune note, aucun pourcentage.** Après le rechargement : le même dossier. |
 
+**↻ Amendement du 2 déc.** : les gestes 1 et 2 passent par le menu ☰ (§ 9). L'ancien chemin reste et mène au même écran : menu ☰ › « Vue étendue », puis, sur l'accueil, « Tu es orthopédagogue ? » › « Commencer ». Les gestes 3 à 15 ne changent pas.
+
 **Trois gestes de plus, hors de la trame**, si une question vient lundi : « Rouvrir l'épisode fermé le … » (offert quand aucun épisode n'est en cours ; il défait la fermeture) ; « Terminer l'intervention » puis « Reprendre l'intervention » ; « Inscrire une séance » quand aucun épisode n'est en cours (l'écran annonce qu'un épisode s'ouvrira).
 
 **Ce que je te demande de regarder en particulier** : le toucher sur les deux triangles ; le sélecteur de date de Safari dans « Fermer l'épisode » et « Nouvelle intervention » ; le menu « Intervention » d'une séance, qui écrit dès qu'on change son choix ; le thème sombre.
+
+---
+
+## 9. Amendement du 2 déc. : l'entrée par le menu ☰, et le rapport « Signaler »
+
+Même branche, deux commits à part. Rien de ce que le § 8 décrit n'est cassé : les bancs des lots 1 et 2 sont rejoués verts après l'amendement (8 essais), et seuls les gestes 1 et 2 changent de forme.
+
+### A. La ligne « Vue d'orthopédagogie » est toujours dans le menu ☰
+
+- **Elle y est toujours**, à côté de « Vue simple » et « Vue étendue », en vue simple comme en vue étendue, avec ou sans service. Sous-titre sans service : « Crée ton service d'orthopédagogie » (ton texte) ; avec : « Tes dossiers et tes séances ».
+- **Sans service, elle mène droit aux trois questions**, dessinées par la même fonction que celles de l'accueil et de Suivi (`afficherTroisQuestions`, `js/rencontres.js`), dans un autre conteneur : pas une copie. Créer le service ouvre la vue.
+- **Où elles se montrent** (supposé, à dire) : dans l'hôte de la vue d'orthopédagogie, pas dans Suivi. Mesuré : en vue simple, la navigation ramène d'office à ses propres écrans toute page de la vue étendue (`_surSectionEtendue`, `js/vue-simple.js`), et la page de Suivi ne s'y affiche pas. Pour que la ligne mène au même endroit depuis les deux vues, sans changer la vue mémorisée sur l'appareil, les trois questions s'ouvrent sous le titre « Vue d'orthopédagogie », avec un bouton « Revenir sans créer » qui ramène à l'accueil de la vue où l'on était. Rien n'est mémorisé.
+- **Avec plusieurs services** (tranché) : si le contexte actif est un service, sa vue s'ouvre. Si le contexte est un cours et que le trimestre a **un** service, il devient le contexte actif et sa vue s'ouvre. S'il en a **plusieurs**, un écran les liste (« Choisis ton service ») : je n'en choisis pas un à ta place.
+- **La carte « Tu es orthopédagogue ? » de l'accueil reste**, second chemin vers les mêmes questions. Un champ des trois questions ne se trouve jamais deux fois dans la page (ses identifiants sont lus par la création) : les ouvrir par le menu vide celles de Suivi.
+- **Zones protégées** : aucune n'est touchée. `js/vue-simple.js` non plus : la ligne se montre en vue simple par une règle de `css/orthopedagogie.css`, plus précise que celle de `css/vue-simple.css`.
+- **Fichiers** : `js/orthopedagogie/hote-orthopedagogie.js`, `js/rencontres.js` (deux lectures exportées), `css/orthopedagogie.css`.
+- **Banc** : `tests/integration/ortho-menu-vue-orthopedagogie.spec.js`, 2 essais (espace vide en vue simple › ☰ › la ligne › les trois questions › la vue ouverte, puis le menu dans les deux sens ; la même entrée depuis la vue étendue). `destinationDuMenu` (les quatre cas) est tenue par Vitest (M13). **Non joué au navigateur** : le cas à un service inactif et le cas à plusieurs services, tenus par la fonction pure seulement.
+
+### B. Le rapport « Signaler » (`js/rapport-bug.js`), pour tous
+
+1. **Le journal garde 100 actions** (il en gardait 20). « Copier le rapport » et « Enregistrer » portent les 100 lignes (mesuré, essai R2).
+2. **L'écran affiché entre au journal** : une ligne « écran » quand la vue, la section, la sous-section, ou l'écran de la vue d'orthopédagogie change (dossiers, un dossier, processus et échelle, création du service, et le type du formulaire ouvert). Une fois par changement. **Le point unique** : la page elle-même. La navigation pose « active » sur une section, les vues posent leur classe sur le `<body>`, la vue d'orthopédagogie redessine son hôte : un seul observateur (`MutationObserver`) regarde ces trois endroits. Aucune fonction n'est interceptée (#587) ; le module ne nomme même pas `afficherSection`.
+   **Règle #1075** : le type d'écran seulement. Des identifiants de section du code, et pour la vue d'orthopédagogie des mots fixes pris dans une liste fermée. Mesuré (essai R5) : un nom d'élève, un texte saisi ou un identifiant de dossier présents dans la page n'entrent pas ; une suite de cinq chiffres ou plus est masquée.
+3. **La fenêtre et le zoom.** **Ce qui y était déjà** : la taille de l'écran et le rapport de pixels (`Écran: 1920x1080 (1.25x)`). **Ajouté** : `Fenêtre: 1180x820 (fenêtre entière 1200x900, zoom tactile 1x)`. Le zoom du navigateur de bureau (Ctrl +) n'a pas de lecture directe : il se lit dans le rapport de pixels de la ligne « Écran » et dans l'écart entre la fenêtre entière et sa zone d'affichage. Le zoom au pincement, lui, se lit (`visualViewport.scale`).
+4. **La sentinelle #1280 reste verte** (les clics faits dans la fenêtre du rapport n'entrent pas au journal), et le banc neuf le retient aussi (R7).
+5. **« 20 dernières actions »** : aucun texte de la fenêtre ni de l'Aide ne le dit. La bulle du bouton « Signaler » le disait : elle dit 100. Sa dernière phrase est périmée depuis #1075 (voir TEXTES) : non touchée.
+
+**Ce que j'ai constaté sur la troncature de la voie courriel.** L'application ne tronquait rien elle-même. Deux cas, mesurés dans le code puis au banc (R3) :
+- **avec le presse-papiers** (le cas ordinaire sur une page servie en HTTPS ; supposé pour Edge, que je n’ai pas essayé) : dès que l'adresse `mailto:` dépasse 1 800 caractères, le rapport **entier** est copié et le courriel dit de le coller. Rien n'est coupé, les 100 actions y sont. Avec 100 lignes, ce sera presque toujours ce cas ;
+- **sans presse-papiers** : l'adresse entière était remise telle quelle au logiciel de courriel, qui la coupe **par la fin**. La fin du rapport, ce sont les erreurs et la description, et, dans le journal, les actions les plus **récentes** : c'était l'inverse de ce que tu veux. **Corrigé** : dans ce cas seulement, le corps du courriel ne garde que les 20 actions les plus récentes et le dit (« 20 sur 100, les plus récentes ») ; le rapport archivé reste entier. Limite qui reste : même ainsi raccourci, un rapport peut dépasser ce que le logiciel de courriel accepte, et sa fin (les erreurs, la description) serait alors coupée par lui, comme avant ce lot.
+
+### Mesures et break-test de l'amendement
+
+- **Vitest** : 1 003 fichiers, 13 488 essais, tous verts. Banc neuf : `tests/unit/rapport-bug-cent-actions-et-ecran-2026-12-02.test.js`, 11 essais.
+- **Playwright, Chromium** : les trois bancs de l'orthopédagogie, 10 essais verts.
+- **Complexité** : `envoyerRapportParCourriel` passait de 15 à 17 ; la coupe est sortie dans `raccourcirSansPressePapiers`, elle est à 14.
+- **Break-test, 18 altérations, toutes vues** (deux au second essai). Rapport : S1 le journal revient à 20 · S2 la coupe garde les plus anciennes · S3 une ligne « écran » à chaque rendu · S4 et S5 le type d'écran et de formulaire lus tels quels dans la page · S6 la ligne « Fenêtre » absente · S7 l'hôte de la vue non observé · S8 les sections non observées · S9 le filtre #1280 retiré · S10 le courriel sans presse-papiers non raccourci · S11 les suites de chiffres non masquées. Menu : A1 la ligne absente en vue simple · A2 le menu mène à Suivi au lieu des trois questions · A3 l'écran de création emporté par un suivi du contexte (**0 rouge au premier essai** : le banc ne déclenchait aucun suivi ; il en déclenche un) · A4 le sous-titre « sans service » jamais dit · A5 « Revenir sans créer » bascule en vue étendue · A6 les trois questions en double dans la page (**0 rouge au premier essai** : le banc n'ouvrait pas d'abord celles de Suivi ; il le fait) · A7 un seul service inactif mène aux trois questions.

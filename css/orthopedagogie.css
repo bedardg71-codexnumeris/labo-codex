@@ -20,10 +20,15 @@ body.vue-ortho #entete-menu-panneau > #menu-ortho-etendue {
 }
 
 body:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-etendue,
-body:not(.contexte-service) #entete-menu-panneau > #menu-ortho-vue,
-body:not(.contexte-service) #entete-menu-panneau > #menu-ortho-filet,
 body.vue-ortho #entete-menu-panneau > #menu-ortho-vue {
     display: none !important;
+}
+
+/* 2 déc. 2026 (amendement, demandé par Grégoire) : la ligne « Vue d'orthopédagogie » est TOUJOURS dans le menu, avec ou
+   sans service, en vue étendue comme en vue simple. La vue simple masque toutes les lignes du menu sauf la sienne
+   (css/vue-simple.css) : cette règle, plus précise et liée après, y remet celle-ci. */
+body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
+    display: flex !important;
 }
 
 /* ---------- La page ---------- */

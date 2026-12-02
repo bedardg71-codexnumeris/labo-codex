@@ -516,7 +516,8 @@ describe('M12 · la vue : elle reçoit son hôte, échappe tout, et ne dit aucun
 describe('M13 · l\'hôte : la vue se déduit du contexte', () => {
     function hote() {
         const win = {};
-        chargerScript('js/orthopedagogie/hote-orthopedagogie.js', { document: undefined, motNature: () => 'Orthopédagogie' }, win);
+        chargerScript('js/orthopedagogie/hote-orthopedagogie.js', { document: undefined, motNature: () => 'Orthopédagogie',
+            motsNature: () => ({ objetLong: 'service d’orthopédagogie' }) }, win);
         return win.HoteOrthopedagogie;
     }
     it('`vueDeduite` : sur un service, oui ; sur un cours, non ; vue étendue demandée pour CE service, non ; piloté par un banc, non', () => {
@@ -538,6 +539,17 @@ describe('M13 · l\'hôte : la vue se déduit du contexte', () => {
         const m = hote().mots();
         expect(m.nomVue).toBe('Vue d’orthopédagogie');
         expect(m.porteBouton).toBe('Ouvrir la vue d’orthopédagogie');
+        expect(m.sousNomVueSansService).toBe('Crée ton service d’orthopédagogie');   // ↻ 2 déc. 2026 (amendement) : texte de Grégoire
+    });
+    // ↻ 2 déc. 2026 (amendement) : la ligne du menu est toujours offerte ; où elle mène dépend des services du trimestre.
+    it('`destinationDuMenu` : un service actif, sa vue ; un seul service, on l\'active ; plusieurs, on choisit dans Suivi ; aucun, les trois questions', () => {
+        const H = hote();
+        expect(H.destinationDuMenu({ service: true, nombre: 1 })).toBe('vue');
+        expect(H.destinationDuMenu({ service: true, nombre: 3 })).toBe('vue');
+        expect(H.destinationDuMenu({ service: false, nombre: 1 })).toBe('activer');
+        expect(H.destinationDuMenu({ service: false, nombre: 2 })).toBe('choisir');
+        expect(H.destinationDuMenu({ service: false, nombre: 0 })).toBe('questions');
+        expect(H.destinationDuMenu()).toBe('questions');
     });
 });
 

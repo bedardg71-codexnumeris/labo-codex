@@ -132,3 +132,18 @@ départ du menu « Niveau ». Il en est la dernière option, et se choisit expr�
 169. Cette intervention appartient à un autre épisode de service que la séance.
 170. Cette intervention est déjà terminée.
 171. Cette intervention n'est pas terminée.
+
+## Amendement du 2 déc. : l'entrée par le menu ☰ (`js/orthopedagogie/hote-orthopedagogie.js`)
+
+172. Crée ton service d’orthopédagogie  
+    *ton texte : le sous-titre de la ligne « Vue d’orthopédagogie » du menu ☰ tant qu'aucun service n'existe. « service d’orthopédagogie » vient du point unique. Avec un service : le texte 78, « Tes dossiers et tes séances »*
+173. Revenir sans créer  
+    *le bouton en haut des trois questions, quand le menu y a mené : il ramène à l'accueil de la vue où l'on était*
+174. Choisis ton service  
+    *le titre de l'écran qui liste les services, quand le trimestre en a plusieurs et qu'aucun n'est actif. Chaque ligne porte le bouton du texte 82, « Ouvrir la vue d’orthopédagogie »*
+175. Revenir  
+    *le bouton en haut de cet écran-là*
+
+Le titre des trois questions ouvertes par le menu est le texte 77, « Vue d’orthopédagogie ». Leurs textes à elles sont ceux de `js/rencontres.js`, inchangés (« Pour tenir tes rencontres ici, l'application a besoin de trois choses… »).
+
+Un texte hors de la vue change avec le rapport « Signaler » : la bulle du bouton (`js/accompagnement-contenu-hover.js`) dit « tes 100 dernières actions » à la place de « tes 20 dernières actions ». Sa dernière phrase, « Une action garde le début du texte cliqué », est fausse depuis le 22 oct. (#1075) : je ne l'ai pas touchée, elle est à toi.

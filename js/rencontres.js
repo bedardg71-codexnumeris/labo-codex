@@ -453,6 +453,17 @@ async function creerMonService() {
    =============================== */
 window.afficherRencontres = afficherRencontres;
 window.afficherTroisQuestionsRencontres = afficherTroisQuestionsRencontres;
+// 2 déc. 2026 (amendement) : les services du trimestre actif, pour la ligne « Vue d'orthopédagogie » du menu (lecture seule).
+// Les trois questions, dessinées dans un AUTRE conteneur (l'hôte de la vue d'orthopédagogie, quand le menu y mène sans
+// service). La même fonction, les mêmes champs : `creerMonService` les lit par leur identifiant. Le conteneur de Suivi
+// est vidé, pour que ces identifiants restent uniques dans la page ; il se redessine à son prochain affichage.
+window.afficherTroisQuestionsDans = function (conteneur) {
+    if (!conteneur) return;
+    const deSuivi = document.getElementById('conteneurRencontres');
+    if (deSuivi && deSuivi !== conteneur) deSuivi.innerHTML = '<div id="listeRencontres"></div>';   // security-ok: chaîne littérale, sans donnée
+    afficherTroisQuestions(conteneur, { sansTrimestre: !_trimestreActifOuNull() });
+};
+window.listerServicesRencontres = function () { const t = _trimestreActifOuNull(); return t ? _servicesDuTrimestre(t) : []; };
 window.activerServiceRencontres = activerServiceRencontres;
 window.creerMonService = creerMonService;
 window.analyserListeEleves = analyserListeEleves;

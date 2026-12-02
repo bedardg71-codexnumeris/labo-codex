@@ -27,6 +27,7 @@
     const ID_HOTE = 'orthopedagogie-hote';
 
     let _posee = false;
+    let _avantService = null;    // 'questions' | 'choix' : l'écran d'avant la vue, tant qu'aucun service n'est actif (amendement du 2 déc.)
     let _etendueVoulue = null;   // l'id du contexte où la vue étendue a été demandée (mémoire de la page seulement)
 
     function _nature() { return motNature('service'); }   // eslint-disable-line no-undef : le point unique (js/mots-nature.js), chargé bien avant
@@ -39,6 +40,12 @@
         return {
             nomVue: nomVue,                                             // T77
             sousNomVue: 'Tes dossiers et tes séances',                  // T78
+            // 2 déc. 2026 (amendement) : le sous-titre de la ligne tant qu'aucun service n'existe. Texte de Grégoire ; le
+            // nom du service vient du point unique.
+            sousNomVueSansService: 'Crée ton ' + motsNature('service').objetLong,   // T172   // eslint-disable-line no-undef
+            revenir: 'Revenir sans créer',                              // T173
+            titreChoix: 'Choisis ton ' + motsNature('service').objet,   // T174   // eslint-disable-line no-undef
+            revenirChoix: 'Revenir',                                    // T175
             vueEtendue: 'Vue étendue',                                  // T75
             sousVueEtendue: 'Toutes les fonctions',                     // T79
             porteTitre: 'Tes dossiers sont dans la ' + nomVue.charAt(0).toLowerCase() + nomVue.slice(1) + '.',   // T80
@@ -104,7 +111,7 @@
             if (a) a.textContent = mot;
             if (b) b.textContent = sous;
         };
-        poser('menu-ortho-vue', m.nomVue, m.sousNomVue);
+        poser('menu-ortho-vue', m.nomVue, (_estService() || _services().length > 0) ? m.sousNomVue : m.sousNomVueSansService);
         poser('menu-ortho-etendue', m.vueEtendue, m.sousVueEtendue);
     }
 
@@ -125,6 +132,7 @@
         _posee = false;
         document.body.classList.remove('vue-ortho');
         if (window.VueOrthopedagogie) window.VueOrthopedagogie.quitter();
+        if (_avantService) { const hote = document.getElementById(ID_HOTE); if (hote) hote.innerHTML = ''; _avantService = null; }   // security-ok: chaîne vide
         if (!etait || !naviguer) return;
         // La personne a demandé la VUE ÉTENDUE : si l'appareil était en vue simple, ce choix-là est le sien
         // (`VueSimple.basculer` le mémorise, comme depuis son menu) ; sinon, l'accueil de la vue étendue.
@@ -138,6 +146,16 @@
         const service = _estService();
         document.body.classList.toggle('contexte-service', service);
         _poserMotsDuMenu();
+        // L'écran d'avant la vue (les trois questions, ou le choix d'un service) : il reste tant qu'aucun service n'est
+        // actif (créer un service change le trimestre puis le contexte, en plusieurs temps) ; dès qu'un service l'est, la
+        // vue prend sa place. La personne l'a demandée par le menu : même sous un banc, elle s'ouvre.
+        if (_avantService) {
+            if (!service) return;
+            _avantService = null;
+            _etendueVoulue = null;
+            _poser();
+            return;
+        }
         const voulue = vueDeduite({ service, contexteId: _contexteId(), etendueVoulue: _etendueVoulue, pilote: _pilote() });
         // Déjà posée : on la repose quand même. Au chargement, d'autres modules naviguent après elle (l'accueil de la vue
         // étendue, quand les données deviennent lisibles) : la section doit redevenir la sienne.
@@ -151,11 +169,81 @@
         _retirer(true);
     }
 
-    /** Le menu, ou la porte de Suivi : retour à la vue d'orthopédagogie. */
-    function versVue() {
-        if (!_estService()) return;
+    /** Les services du trimestre actif (lus par rencontres.js, qui les connaît) ; aucun trimestre : aucun. */
+    function _services() {
+        return (typeof window.listerServicesRencontres === 'function') ? (window.listerServicesRencontres() || []) : [];
+    }
+
+    /**
+     * Où mène la ligne « Vue d'orthopédagogie » du menu. Pure.
+     *   'vue'       : le contexte actif est un service : sa vue s'ouvre ;
+     *   'activer'   : le contexte est un cours, et le trimestre a UN service : il devient le contexte actif, sa vue s'ouvre ;
+     *   'choisir'   : plusieurs services, aucun d'actif : leur liste, pour en choisir un (on n'en choisit pas un à la place de la personne) ;
+     *   'questions' : aucun service : les trois questions de création.
+     * @param {{service:boolean, nombre:number}} p
+     */
+    function destinationDuMenu(p) {
+        const q = p || {};
+        if (q.service) return 'vue';
+        if (q.nombre === 1) return 'activer';
+        return q.nombre > 1 ? 'choisir' : 'questions';
+    }
+
+    /**
+     * L'ÉCRAN D'AVANT LA VUE, dans l'hôte de la vue (amendement du 2 déc. 2026). Sans service : les trois questions de
+     * création, dessinées par rencontres.js (`afficherTroisQuestionsDans` : la MÊME fonction que celle de l'accueil et de
+     * Suivi, dans un autre conteneur, pas une copie). Avec plusieurs services dont aucun n'est actif : leur liste, pour
+     * en choisir un. Dans l'hôte et non dans Suivi : la vue simple ramène d'office à ses écrans toute page de la vue
+     * étendue, et la ligne du menu doit mener au même endroit depuis les deux vues, sans changer la vue mémorisée.
+     */
+    function _poserAvantService(type, services) {
+        const hote = document.getElementById(ID_HOTE);
+        if (!hote) return;
+        const m = mots();
+        const esc = window.echapperHtml;
+        if (window.VueOrthopedagogie) window.VueOrthopedagogie.quitter();
+        _posee = true;
+        _avantService = type;
+        document.body.classList.add('vue-ortho');
+        if (typeof afficherSection === 'function') afficherSection(SECTION);   // eslint-disable-line no-undef
+        const choix = type === 'choix' ? `<ul class="ortho-liste" id="ortho-choix-service">${services.map(s => `<li class="ortho-ligne"><span class="ortho-ligne-nom">${esc(s.nom)}</span>
+            <button type="button" class="btn btn-principal" data-action="HoteOrthopedagogie.activer" data-param="${esc(s.id)}">${esc(m.porteBouton)}</button></li>`).join('')}</ul>` : '';
+        // security-ok: mots fixes et noms de services échappés ; les trois questions sont dessinées par rencontres.js
+        hote.innerHTML = `<div class="ortho-page" data-ortho-ecran="${type === 'choix' ? 'choix' : 'creation'}" data-ortho-formulaire="">
+            <header class="ortho-entete"><h2 class="ortho-titre" id="ortho-titre" tabindex="-1">${esc(type === 'choix' ? m.titreChoix : m.nomVue)}</h2>
+                <nav class="ortho-onglets"><button type="button" class="ortho-onglet" id="ortho-revenir" data-action="HoteOrthopedagogie.revenir">${esc(type === 'choix' ? m.revenirChoix : m.revenir)}</button></nav></header>
+            ${choix}<div id="ortho-avant-service"></div></div>`;
+        if (type === 'questions' && typeof window.afficherTroisQuestionsDans === 'function') window.afficherTroisQuestionsDans(document.getElementById('ortho-avant-service'));
+        window.scrollTo(0, 0);
+    }
+
+    /** Quitter l'écran d'avant la vue sans rien créer : retour à l'accueil de la vue où l'on était. Rien n'est mémorisé. */
+    function revenir() {
+        if (!_avantService) return;
+        _retirer(false);
+        if (window.VueSimple && typeof window.VueSimple.estSimple === 'function' && window.VueSimple.estSimple()) window.VueSimple.aller('accueil');
+        else if (typeof afficherSection === 'function') afficherSection('accueil');   // eslint-disable-line no-undef
+    }
+
+    /** Activer un service du trimestre (le seul, ou celui qu'on choisit) : il devient le contexte actif, et sa vue s'ouvre. */
+    async function activer(gcId) {
+        if (!gcId || typeof window.activerServiceRencontres !== 'function') return;
         _etendueVoulue = null;
-        _poser();
+        await window.activerServiceRencontres(String(gcId));
+        if (_estService() && (!_posee || _avantService)) { _avantService = null; _poser(); }   // sous un banc, la vue ne s'ouvre pas d'office : le menu l'a demandée
+    }
+
+    /**
+     * Le menu (toujours offert, avec ou sans service, en vue simple comme en vue étendue), ou la porte de Suivi.
+     * Sans service : droit aux trois questions de création. Avec plusieurs services dont aucun n'est actif : leur liste.
+     */
+    async function versVue() {
+        const services = _services();
+        const ou = destinationDuMenu({ service: _estService(), nombre: services.length });
+        _etendueVoulue = null;
+        if (ou === 'vue') { _poser(); return; }
+        if (ou === 'activer') { await activer(services[0].id); return; }
+        _poserAvantService(ou === 'choisir' ? 'choix' : 'questions', services);
     }
 
     function estPosee() { return _posee; }
@@ -174,7 +262,7 @@
         if (typeof window.auDbPret === 'function') window.auDbPret(suivreContexte);
     }
 
-    window.HoteOrthopedagogie = { SECTION, ID_HOTE, mots, vueDeduite, suivreContexte, versEtendue, versVue, estPosee, porteHTML, requetes };
+    window.HoteOrthopedagogie = { SECTION, ID_HOTE, mots, vueDeduite, destinationDuMenu, suivreContexte, versEtendue, versVue, revenir, activer, estPosee, porteHTML, requetes };
 
     if (typeof document !== 'undefined' && document.addEventListener) {
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
