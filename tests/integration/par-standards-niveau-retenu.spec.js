@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { explorerSeul } from './harness/entree-demo-de-banc.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -137,7 +138,7 @@ test('dans la démo, en vue simple : inscrire un niveau plus bas, changer la rè
     await page.locator('#entete-menu-bouton').click();
     await page.locator('#menu-vue-etendue').click();
     await page.locator('[data-action="explorerDonneesDemo"]:visible').first().click();
-    await page.locator('.primo-popup-fermer:visible').first().click();
+    await explorerSeul(page);   // ↻ 2 déc. 2026 : la bulle « Tu es dans la démo » remplace la fenêtre d'entrée (30 nov.)
     await page.selectOption('#selectGroupeCoursHeader', 'GC_DEMO_STD');
     await page.locator('#entete-menu-bouton').click();
     await page.locator('#menu-vue-simple').click();

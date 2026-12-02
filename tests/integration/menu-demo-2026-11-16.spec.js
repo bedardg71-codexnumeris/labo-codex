@@ -14,6 +14,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { explorerSeul } from './harness/entree-demo-de-banc.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -67,8 +68,7 @@ for (const largeur of [1180, 820, 390]) {
         expect(await enDemo(page)).toEqual({ mode: true, classe: true });
         // ↻ 30 nov. 2026 : à l'entrée, la bulle « Tu es dans la démo » paraît, comme par la porte (jugée par
         // entree-demo-2026-11-30) : « Explorer seul·e » la ferme. ↻ 1er déc. : ce toucher, et lui seul, la retient.
-        await page.locator('#parcours-bulle').getByRole('button', { name: 'Explorer seul·e' }).click();
-        await expect(page.locator('#parcours-bulle')).toHaveCount(0);
+        await explorerSeul(page);
         expect(await page.evaluate(() => window.obtenirPreference('aideDemoVue'))).toBe(true);
 
         // En démo : la ligne dit « Quitter la démo », à la même place ; « Explorer la démo » ne se voit plus.
@@ -102,7 +102,7 @@ test('vue simple : le menu ne porte aucune des deux lignes de la démo, hors dé
     await ouvrirMenu(page);
     await page.click('#menu-demo-explorer');
     await expect(page.locator('body')).toHaveClass(/mode-demo/, { timeout: 30000 });
-    await page.locator('#parcours-bulle').getByRole('button', { name: 'Explorer seul·e' }).click();
+    await explorerSeul(page);
     await page.evaluate(() => window.VueSimple.basculer('simple'));
     await expect(page.locator('body')).toHaveClass(/vue-simple/);
     expect(await ouvrirMenu(page)).toEqual(['Vue étendue']);

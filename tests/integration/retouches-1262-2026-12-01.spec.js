@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { explorerSeul } from './harness/entree-demo-de-banc.js';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
 
@@ -27,10 +29,12 @@ async function ouvrirLesPratiquesDeLaDemo(page, { demoDejaEntree = false } = {})
     await page.waitForFunction(() => window.dbReady === true, null, { timeout: 30000 });
     await page.getByRole('button', { name: 'Explorer' }).click();
     await page.waitForFunction(() => db.getSync('demo-actif', null) === 'true' && cle('pratiquesConfigurables') === 'demo_pratiquesConfigurables');
-    // La démo s'ouvre dans Suivi › Groupe, puis son encart d'entrée paraît : on attend l'un et l'autre (sinon l'arrivée dans
+    // La démo s'ouvre dans Suivi › Groupe, puis sa bulle d'entrée paraît : on attend l'un et l'autre (sinon l'arrivée dans
     // Groupe, plus tardive, ramène la page hors de la fiche, et l'entrée de la démo réécrit encore ses clés).
+    // ↻ 2 déc. 2026 : la fenêtre d'entrée est remplacée par la bulle « Tu es dans la démo » (30 nov.) ; « Explorer seul·e »
+    // la ferme, et ce choix est retenu : elle ne revient pas au rechargement.
     await expect(page.getByRole('heading', { name: /Suivi du groupe/ })).toBeVisible({ timeout: 30000 });
-    await expect(page.locator('[data-action="fermerAideContextuelle"]:visible').first()).toBeVisible({ timeout: 15000 });
+    await explorerSeul(page);
     if (demoDejaEntree) {
         // Une démo déjà entrée : ses deux pratiques de départ n'ont leur type que sous `configuration`. La version du pack
         // n'ayant pas changé, la démo n'est pas réécrite au rechargement (c'est voulu) : la fiche doit la lire telle quelle.
@@ -45,9 +49,6 @@ async function ouvrirLesPratiquesDeLaDemo(page, { demoDejaEntree = false } = {})
         expect(await page.evaluate(() => db.getSync('demo_pratiquesConfigurables', []).filter((p) => !p.type).map((p) => p.id)))
             .toEqual(['demo-std-litt', 'demo-spe-litt']);
     }
-    // L'encart d'entrée de la démo, s'il est là.
-    const fermer = page.locator('[data-action="fermerAideContextuelle"]:visible');
-    if (await fermer.count()) await fermer.first().click();
     await page.locator('button[data-onglet="conception"]').click();
     await page.getByRole('button', { name: 'Pratiques', exact: true }).first().click();
     await expect(page.locator('#menuPratiques')).toBeVisible();
