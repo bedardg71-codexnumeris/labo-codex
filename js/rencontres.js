@@ -55,6 +55,9 @@ function _contexteActifOuNull() {
 function afficherRencontres() {
     const conteneur = document.getElementById('conteneurRencontres');
     if (!conteneur) return;
+    // 2 déc. 2026 (orthopédagogie, lot 1) : le sous-onglet s'appelle « Orthopédagogie » ; le mot vient du point unique.
+    const titre = document.querySelector('#rencontres-titre > span');
+    if (titre) titre.textContent = motNature('service');
 
     // Lot E3 (D3) : une rencontre en cours de création reste à l'écran au retour sur le sous-onglet
     // (elle était perdue en silence) ; la question de sortie ne peut pas être posée en partant,
@@ -87,7 +90,10 @@ function afficherRencontres() {
     // Un service est actif : la liste des rencontres de CE contexte, vocabulaire « rencontre »
     // (filtrée par le lot D — une rencontre née ailleurs n'apparaît pas ici).
     if (typeof definirVocabulaireInterventions === 'function') definirVocabulaireInterventions('rencontres');
-    conteneur.innerHTML = '<div id="listeRencontres"></div>'; // security-ok: chaîne littérale, sans donnée
+    // 2 déc. 2026 (orthopédagogie, lot 1) : en vue étendue, la porte vers la vue d'orthopédagogie, au-dessus des rencontres
+    // déjà tenues, qui restent lisibles ici comme avant (rien n'en est recopié dans les dossiers).
+    const porte = window.HoteOrthopedagogie ? window.HoteOrthopedagogie.porteHTML() : '';
+    conteneur.innerHTML = porte + '<div id="listeRencontres"></div>'; // security-ok: mots fixes de hote-orthopedagogie.js, échappés là-bas ; aucune donnée
     if (typeof afficherListeInterventions === 'function') afficherListeInterventions();
 }
 
@@ -137,6 +143,17 @@ function afficherTroisQuestionsRencontres() {
 }
 
 /**
+ * La première phrase des trois questions. Par Suivi ou par la carte de l'accueil : celle d'avant, qui parle de rencontres.
+ * Par la ligne « Vue d'orthopédagogie » du menu (`pourDossiers`, 2 déc. 2026, texte de Cowork) : on y vient pour ouvrir
+ * des dossiers. Mots fixes, et le nom du service par le point unique.
+ */
+function _introTroisQuestions(options, mots) {
+    return options.pourDossiers
+        ? `Pour ouvrir tes dossiers, l'application a besoin de trois choses. Elle crée ensuite ton ${mots.objetLong}.`
+        : `Pour tenir tes rencontres ici, l'application a besoin de trois choses. Elle crée ensuite ton ${mots.objetLong}, visible dans Cadre, tel quel.`;
+}
+
+/**
  * Les trois questions, sur un seul écran : les dates du trimestre (seulement s'il n'en
  * existe aucun), le nom du service, la liste des élèves — puis « Créer mon service ».
  */
@@ -168,7 +185,7 @@ function afficherTroisQuestions(conteneur, options) {
 
     conteneur.innerHTML = `
         <div class="carte">
-            <p class="text-muted">Pour tenir tes rencontres ici, l'application a besoin de trois choses. Elle crée ensuite ton ${mots.objetLong}, visible dans Cadre, tel quel.</p>
+            <p class="text-muted" id="rencontres-intro-questions">${_introTroisQuestions(options, mots)}</p>
             ${questionTrimestre}
             <div class="carte u-mb-15">
                 <h4 class="intervention-mt-0">2. Le nom de ton ${mots.objet}</h4>
@@ -301,6 +318,16 @@ function _sessionDepuisDate(dateYMD) {
 }
 
 /**
+ * La fin du mot « service créé » (2 déc. 2026, orthopédagogie lot 1) : quand la vue d'orthopédagogie s'est ouverte
+ * d'office, « ici » est la liste des dossiers ; en vue étendue, c'est la liste des rencontres, comme avant.
+ */
+function _suiteDuMotDeCreation(mots) {
+    const dansLaVue = !!(window.HoteOrthopedagogie && window.HoteOrthopedagogie.estPosee());
+    return (dansLaVue ? '. Ouvre un dossier pour commencer' : '. Tes rencontres d\'orthopédagogie se tiennent ici')
+        + ' ; Cadre montre le ' + mots.objet + ' tel quel.';
+}
+
+/**
  * Crée le trimestre (au besoin), le service, ses élèves et son groupe-cours, puis active le
  * groupe-cours et revient à la liste. Chaque geste passe par le chemin existant du Cadre :
  * `creerTrimestre` / `changerTrimestreActif` (trimestres.js), `cle('cadreCalendrier')` +
@@ -422,7 +449,7 @@ async function creerMonService() {
         `${nbAjoutes} élève${nbAjoutes > 1 ? 's' : ''} ajouté${nbAjoutes > 1 ? 's' : ''}`
         + (nbDejaPresents > 0 ? `, ${nbDejaPresents} déjà présent${nbDejaPresents > 1 ? 's' : ''}` : '')
         + (nbProvisoires > 0 ? ` (${nbProvisoires} sans DA : numéro provisoire)` : '')
-        + '. Tes rencontres d\'orthopédagogie se tiennent ici ; Cadre montre le ' + mots.objet + ' tel quel.');
+        + _suiteDuMotDeCreation(mots));
     // Lot B : le service est créé avec les lignes valides ; celles qui ne l'étaient pas sont nommées.
     if (lecture.refusees.length > 0) {
         const mot = _motDuRefus(lecture.refusees);
@@ -437,6 +464,17 @@ async function creerMonService() {
    =============================== */
 window.afficherRencontres = afficherRencontres;
 window.afficherTroisQuestionsRencontres = afficherTroisQuestionsRencontres;
+// 2 déc. 2026 (amendement) : les services du trimestre actif, pour la ligne « Vue d'orthopédagogie » du menu (lecture seule).
+// Les trois questions, dessinées dans un AUTRE conteneur (l'hôte de la vue d'orthopédagogie, quand le menu y mène sans
+// service). La même fonction, les mêmes champs : `creerMonService` les lit par leur identifiant. Le conteneur de Suivi
+// est vidé, pour que ces identifiants restent uniques dans la page ; il se redessine à son prochain affichage.
+window.afficherTroisQuestionsDans = function (conteneur) {
+    if (!conteneur) return;
+    const deSuivi = document.getElementById('conteneurRencontres');
+    if (deSuivi && deSuivi !== conteneur) deSuivi.innerHTML = '<div id="listeRencontres"></div>';   // security-ok: chaîne littérale, sans donnée
+    afficherTroisQuestions(conteneur, { sansTrimestre: !_trimestreActifOuNull(), pourDossiers: true });
+};
+window.listerServicesRencontres = function () { const t = _trimestreActifOuNull(); return t ? _servicesDuTrimestre(t) : []; };
 window.activerServiceRencontres = activerServiceRencontres;
 window.creerMonService = creerMonService;
 window.analyserListeEleves = analyserListeEleves;

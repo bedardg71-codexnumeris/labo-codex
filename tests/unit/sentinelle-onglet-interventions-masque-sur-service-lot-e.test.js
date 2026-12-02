@@ -30,7 +30,8 @@ const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 
 const lire = (rel) => readFileSync(path.join(RACINE, rel), 'utf8');
 // ↻ « L'en-tête épuré » (7 nov. 2026) : l'ordre de 1.137.0, dans les libellés courts des onglets (les titres des pages
 // gardent le long). Ce qui est vérifié ici est l'ordre et le filtre, pas les mots.
-const ORDRE_1_137_0 = ['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Rencontres', 'Animation'];
+// ↻ 2 déc. 2026 (orthopédagogie, lot 1 ; autorisation de Grégoire, 9 h 42, pour `js/config.js` ligne 80 seulement) : le libellé « Rencontres » devient « Orthopédagogie » ; l'identifiant `rencontres` ne change pas.
+const ORDRE_1_137_0 = ['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Orthopédagogie', 'Animation'];
 
 function classes(init) { const s = new Set(init || []); return { add: (c) => s.add(c), remove: (c) => s.delete(c), contains: (c) => s.has(c) }; }
 function bouton(id, actif, label) {

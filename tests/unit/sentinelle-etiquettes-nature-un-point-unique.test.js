@@ -79,8 +79,15 @@ describe('A · le point unique : un mot par nature, et nulle part ailleurs', () 
         const motifs = [/['"`]Enseignement['"`]/, /['"`]Orthopédagogie['"`]/, />Orthopédagogie</, />Enseignement</,
             /['"]Service['"]/, /— Service[`'"]/, /- Service['"]/, />Service</];
         const fautifs = [];
+        // ↻ 2 déc. 2026 (orthopédagogie, lot 1) — UNE exception, nommée : le libellé du sous-onglet de Suivi, `js/config.js` ligne 80,
+        // que Grégoire a fait passer de « Rencontres » à « Orthopédagogie » (autorisation du 2 déc., 9 h 42, pour ce changement
+        // seulement). `config.js` est une zone protégée chargée avant tout : son libellé y reste une chaîne. Cette ligne, et elle
+        // seule, est retirée avant la recherche ; elle doit s'y trouver une fois, telle quelle.
+        const EXCEPTION_CONFIG = "{ id: 'rencontres', label: 'Orthopédagogie' }";
+        expect(lire('js/config.js').split(EXCEPTION_CONFIG).length - 1, 'la ligne autorisée de config.js').toBe(1);
         for (const f of fichiers) {
-            const code = lire('js/' + f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+            let code = lire('js/' + f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+            if (f === 'config.js') code = code.replace(EXCEPTION_CONFIG, '');
             for (const m of motifs) if (m.test(code)) fautifs.push(f + ' : ' + m.source);
         }
         expect(fautifs, 'le mot d\'une nature ne se recopie pas : il se lit dans js/mots-nature.js').toEqual([]);

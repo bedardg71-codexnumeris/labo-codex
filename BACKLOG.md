@@ -2,7 +2,7 @@
 
 > **Pour Claude** : Ce fichier liste les **items ouverts** uniquement. L'historique complet des items livrés (313 items, fév-mai 2026) vit dans `BACKLOG-ARCHIVE.md`.
 >
-> **Dernier ID utilisé : #1340** (1er déc. 2026, `claude/exports-import-cartouche-gifayr`, correctif des exports, sans bump — #1337 : le PDF exporté seul perd son nom ; #1338 : l'export du codex laisse un « texte.txt » ; #1339 : l'import d'une cartouche .txt avale le pied du fichier ; #1340 : un texte sans espace déborde dans le PDF de synthèse. ⚠ Deux autres sessions du nuage codent le même jour : vérifier à l'assemblage que ces numéros ne sont pas pris deux fois. Auparavant : #1336, 29 nov. 2026, `assemblage/1.262.0-2026-11-29`, la release 1.262.0 — #1336 : la bulle de la palette d'évaluation compacte ne s'ouvre pas au toucher sous WebKit, essai inscrit aux échecs connus du Mac, non corrigé ; #1335 pris par `claude/echelle-depart-60-pourcent-6dl9zf`, fusionné ici ; mesuré sur toutes les branches : #1336 libre ; #1325 à #1334 laissés libres, au cas où Cowork les aurait réservés à une autre session).
+> **Dernier ID utilisé : #1343** (2 déc. 2026, `assemblage/1.263.0-2026-12-02`, fusion de `lot/ortho-2-episodes-interventions` — #1341 à #1343 : l'orthopédagogie, inscrits par ses lots ; avant : #1340, 1er déc. 2026, `claude/exports-import-cartouche-gifayr`, correctif des exports, sans bump — #1337 : le PDF exporté seul perd son nom ; #1338 : l'export du codex laisse un « texte.txt » ; #1339 : l'import d'une cartouche .txt avale le pied du fichier ; #1340 : un texte sans espace déborde dans le PDF de synthèse. ⚠ Deux autres sessions du nuage codent le même jour : vérifier à l'assemblage que ces numéros ne sont pas pris deux fois. Auparavant : #1336, 29 nov. 2026, `assemblage/1.262.0-2026-11-29`, la release 1.262.0 — #1336 : la bulle de la palette d'évaluation compacte ne s'ouvre pas au toucher sous WebKit, essai inscrit aux échecs connus du Mac, non corrigé ; #1335 pris par `claude/echelle-depart-60-pourcent-6dl9zf`, fusionné ici ; mesuré sur toutes les branches : #1336 libre ; #1325 à #1334 laissés libres, au cas où Cowork les aurait réservés à une autre session).
 > **Dernier ID utilisé : #1322** (27 nov. 2026, `lot/suivi-2026-11-27` — #1321 : la légende du graphique des critères d'un profil insérait le nom sans `echapperHtml`, corrigé le jour même ; #1322 : le dépistage reconnaît aussi un critère à son début, inscrit sans code ; #1321 à #1324 réservés à ce lot par Cowork, une autre session en reçoit d'autres).
 >
 > **Dernier ID utilisé : #1320** (26 nov. 2026, `lot/version-2026-11-25`, la release 1.259.0 — #1319 : le bug de la copie exportée sans ses annotations, corrigé, à SUIVI-BUGS (c'était #1311 sur `correctif/copie-exportee-annotee`) ; #1320 : `carte-aide-materiel` I1 à 1180 × 820, rouge sur `main`, inscrit sur consigne de Cowork, non corrigé).
@@ -147,6 +147,43 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 - [x] **#1338 – « Mettre à jour le codex » laisse un « texte.txt » de 16 octets à côté du ZIP sur l'iPad.** Vécu : « Enregistrer dans Fichiers » annonce « 2 éléments ». Cause mesurée : `navigator.share({ files, title: 'Codex Labo Codex' })` (`js/codex.js`), seul appel de partage du dépôt. Fait : `files` seul. À confirmer sur l'iPad (un seul élément enregistré).
 - [x] **#1339 – L'import d'une cartouche depuis un .txt avale le pied du fichier dans le dernier commentaire.** Vécu : « ═══ FIN DU CARTOUCHE - ARTEFACT N°4 ═══ » imprimé dans le PDF d'un élève. Cause mesurée : `importerCartoucheDepuisTxt` (`js/cartouches.js`) ajoute toute ligne au commentaire en cours. Fait : une ligne faite seulement de filets (═ = - _ * ─, trois au moins) clôt le commentaire ; la suite est ignorée jusqu'au prochain « ## » ou « **Critère (N)** ». L'import par collage lit ligne à ligne : non touché. **Le stock n'est pas réparé** : les cartouches déjà importées gardent leur pied (proposition au rapport, à décider par Grégoire).
 - [x] **#1340 – Dans le PDF de synthèse, un commentaire qui porte une chaîne sans espace déborde à droite.** Vécu, même PDF. Cause mesurée et reproduite sous Chromium : la colonne `1fr` de « Rétroaction par critère » (`js/synthese-retroaction-rendu.js`) s'élargit au lieu de couper. Fait : `minmax(0, 1fr)` et `overflow-wrap` ; même remède pour les vues de la palette « Rétroaction » (`.retro-vue-contenu`, `styles.css`), qui débordaient aussi.
+
+### #1341 · Le dossier d'orthopédagogie ne part pas avec la Réserve, 2 décembre 2026 (décision de Grégoire pour le lot 1 ; inscrit par `claude/ortho-1-dossier-seance-niveau-ww6trg` sur son mandat, sans le régler)
+
+- [ ] **#1341 – Archiver un trimestre ou un groupe dans la Réserve n'emporte aucun dossier d'orthopédagogie.** Non vécu par Grégoire : conséquence connue et acceptée du rangement décidé le 2 déc. 2026. Les dossiers vivent dans la clé globale `dossiersService`, hors trimestre ; la Réserve travaille par trimestre et par groupe-cours (`js/reserve.js`, `CLES_GLOBALES_INCLUSES`). Le codex, lui, les emporte. **À décider avec Grégoire** : ce qu'une archive doit emporter d'un dossier qui traverse les trimestres (le dossier entier, ses séances de la période, rien). Schéma : `docs/orthopedagogie/SCHEMA-dossiers-service.md`, § 5. (Numéro à reprendre à la fusion si une autre branche l'a pris.)
+
+### #1342 · Orthopédagogie : ce qui suit le lot 1, 2 décembre 2026 (hors du lot par mandat de Grégoire ; inscrit par `claude/ortho-1-dossier-seance-niveau-ww6trg`, sans rien en faire)
+
+- [ ] **#1342 – Huit suites nommées par le mandat du lot 1, aucune commencée.** Bloquent le chantier de l'orthopédagogie, pas le lot livré. Le schéma du lot 1 les attend (`docs/orthopedagogie/SCHEMA-dossiers-service.md`).
+  1. ~~**Fermer et rouvrir un épisode de service à l'écran.**~~ **Fait au lot 2** (3 déc. 2026, `lot/ortho-2-episodes-interventions`).
+  2. ~~**Les interventions et leur banque.**~~ **Fait au lot 2** (3 déc. 2026) : un nom, le besoin, un début, une fin facultative ; la banque est la liste des noms déjà employés.
+  3. **Les tampons dans la vue.** `observation.tampons` est vide.
+  4. **Les codes sur une copie et le diagnostic erreurs sur mots**, sans note.
+  5. **Les indices.**
+  6. **Les sous-groupes.**
+  7. **Le remplacement d'une orthopédagogue.**
+  8. **La branche des codes en lettres** (`lot/codes-en-lettres-1-lisibles`), à réunir.
+  9. **Une échelle par processus** (ajout du mandat du lot 2, 3 déc. 2026). Le rangement l'attend : `cible.echelleId`, `DossiersService.echelleDuProcessus`.
+  10. **Une démo de l'orthopédagogie** (ajout du mandat du lot 2). Aucun service ni dossier dans le pack de démonstration.
+
+  **↻ 3 déc. 2026, lot 2** : les points 3 à 10 restent hors du lot, non commencés.
+
+### #1343 · Orthopédagogie, lot 1 : ce que le lot laisse, 2 décembre 2026 (mesuré par `claude/ortho-1-dossier-seance-niveau-ww6trg` en bâtissant ; inscrit sans y toucher)
+
+- [ ] **#1343 – Six limites du lot 1, mesurées, non vécues par Grégoire.** Aucune ne casse le chemin livré (ouvrir un dossier, inscrire une séance, poser un niveau ou une remarque, relire).
+  1. **La fusion de deux codex traite les dossiers d'un bloc** (« ici » ou « l'autre » pour la clé entière) : `dossiersService` est un objet, pas une liste à `id` (`js/codex.js`, `_analyserFusion`). Deux appareils qui ont chacun ajouté un dossier ne se fusionnent pas dossier par dossier.
+  2. **Un service retiré de Cadre laisse ses dossiers** dans la clé, sous son `coursId`, sans écran pour les lire. Rien n'est effacé.
+  3. **Une séance ne se modifie ni ne se retire ; un processus ne se retire pas.** Une observation s'annule (elle reste, barrée).
+  4. **Un·e élève ne s'ajoute pas depuis la vue** : la liste vient de Cadre (vue étendue). Un dossier ne se ferme pas.
+  5. **Un critère se coche « observé » ou reste sans réponse** : l'écran ne pose pas « non respecté », que la donnée sait porter.
+  6. **Le texte d'une séance ou d'une remarque n'est pas filtré en mode anonymisation** : un prénom qu'on y écrit s'y lit. Le nom du dossier et le DA, eux, sont tus.
+
+  **↻ 3 déc. 2026, lot 2 (`lot/ortho-2-episodes-interventions`) : cinq limites de plus, mesurées en bâtissant, non vécues par Grégoire.** Aucune ne coupe le chemin de la présentation du 7 déc.
+  7. **Une intervention ne se renomme pas, et son besoin ne se réécrit pas** après l'ajout. Elle se termine et se reprend.
+  8. **Une intervention s'ajoute à l'épisode en cours seulement.** Un épisode fermé se relit sans geste : pour y écrire, on le rouvre.
+  9. **Fermer un épisode laisse ses interventions sans fin telles quelles** : rien n'est écrit d'office. Elles s'affichent « Depuis le… » dans l'épisode fermé.
+  10. ~~**Une observation sans séance se lit dans l'épisode où tombe sa date.**~~ **Corrigé le 2 déc. 2026** (vécu par Grégoire à 13 h 57 : fermer un épisode et en ouvrir un le même jour la faisait paraître dans le nouveau) : elle porte `episodeId`, l'épisode en cours à son inscription ; schéma en version 2. Reste vrai : le nom et le besoin d'une intervention, texte libre, ne sont pas filtrés en anonymisation (même constat que le point 6).
+  11. **Un DA provisoire se reconnaît à sa forme** (sept chiffres, le premier est 9), la fiche de l'élève ne gardant aucune marque : un vrai DA de cette forme serait dit « provisoire ».
 
 ### #1336 · La bulle de la palette d'évaluation compacte ne s'ouvre pas au toucher sous WebKit, 29 novembre 2026 (mesuré au verdict WebKit du Mac par l'assemblage de la 1.262.0 ; inscrit sur décision de Grégoire, 20 h 47, sans code)
 

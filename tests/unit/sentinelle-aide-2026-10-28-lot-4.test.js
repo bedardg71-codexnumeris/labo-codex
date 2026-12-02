@@ -110,7 +110,10 @@ describe('#1152 lot 4 · les textes validés, mot pour mot, lus dans le fichier 
         // Les rencontres : le titre, la ligne de navigation, puis deux paragraphes.
         const [[titre, navigation], ...corps] = RENCONTRES;
         expect(titreDe('rencontres')).toBe(net(sansGras(titre)));
-        expect(texteDe('rencontres')).toContain(net(navigation));
+        // ↻ 2 déc. 2026 (orthopédagogie, lot 1) : le sous-onglet « Rencontres » s'appelle « Orthopédagogie » (décision de Grégoire) ; la
+        // ligne de navigation de l'Aide le suit. Le fichier TEXTES reste intact : la retouche s'applique ici, et elle doit s'appliquer.
+        expect(net(navigation)).toContain('Suivi → Rencontres');
+        expect(texteDe('rencontres')).toContain(net(navigation).replace('Suivi → Rencontres', 'Suivi → Orthopédagogie'));
         expect(corps).toHaveLength(2);
         for (const g of corps) expect(texteDe('rencontres')).toContain(net(sansGras(g.join(' '))));
 

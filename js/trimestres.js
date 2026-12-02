@@ -240,7 +240,11 @@
         // Lot « Le devis ministériel » (28 nov. 2026, correctif de 8 h 08) : la réserve des devis numérisés. Un devis
         // du ministère ne change pas d'un trimestre à l'autre : global, jamais préfixé ; survit à supprimerTrimestre.
         // Seul écrivain : js/materiel-devis.js (au geste d'acceptation). Aucune fiche de cours n'en dépend.
-        'devisMinisteriels'
+        'devisMinisteriels',
+        // Orthopédagogie, lot 1 (2 déc. 2026, décision de Grégoire) : le magasin d'un service vit HORS trimestre. Un dossier
+        // par élève, ouvert en permanence, qui traverse les années : global, jamais préfixé ; survit à supprimerTrimestre.
+        // Seul écrivain : js/orthopedagogie/dossiers-service.js. Schéma : docs/orthopedagogie/SCHEMA-dossiers-service.md.
+        'dossiersService'
     ];
 
     // ✅ AJOUT (28 janvier 2026) : Templates à copier lors de l'archivage

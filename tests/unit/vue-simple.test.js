@@ -100,7 +100,7 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         accueil: [],
         conception: ['materiel:Mon matériel', 'carte:Alignement', 'productions:Productions', 'grille-criteres:Grilles', 'echelle-performance:Échelles', 'retroactions:Cartouches', 'pratiques-notation:Pratiques'],
         calendrier: ['trimestre:Trimestre', 'vue:Calendrier'],
-        suivi: ['groupe:Groupe', 'liste:Étudiant·es', 'saisie:Présences', 'profil:Profils', 'interventions:Interventions', 'rencontres:Rencontres', 'animation:Animation'],
+        suivi: ['groupe:Groupe', 'liste:Étudiant·es', 'saisie:Présences', 'profil:Profils', 'interventions:Interventions', 'rencontres:Orthopédagogie', 'animation:Animation'],   // ↻ 2 déc. 2026 : « Rencontres » devient « Orthopédagogie » (autorisation de Grégoire, 9 h 42)
         // 11 nov. 2026 : « Tableau de notation » entre après « Liste » (Grégoire, 7 h 33 ; zone protégée ouverte par lui, 7 h 39).
         evaluations: ['importer:Préparer', 'liste:Liste', 'tableau:Tableau de notation', 'annoter:Annoter', 'exporter:Exporter'],
         labo: ['accompagnement:Observation', 'modelisation:Modélisation', 'comparateur:Exploration', 'rythme:Rythme', 'etudes:Études', 'bilan:Bilan', 'longitudinal:Suivi longitudinal'],
@@ -124,7 +124,9 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         // changement seulement). Base précédente : config 378a90d2…, navigation 2aa0307b….
         // Réempreinte de navigation.js le 1er déc. 2026 : l'appel aux encarts de la démo retiré (les quatre lignes de
         // `afficherGuidageDemo`, autorisation de Grégoire, 13 h 46, pour ce retrait seulement). Base précédente : c7fc3466….
-        expect(empreinte('js/config.js')).toBe('0ed9d3e506a60eaf7644ddd9c13de41a7870ee5040b99c1c77445c36f2f79b2f');
+        // Réempreinte de config.js le 2 déc. 2026 : le libellé « Rencontres » devient « Orthopédagogie », ligne 80 (autorisation
+        // de Grégoire, 9 h 42, pour ce changement seulement). Base précédente : config 0ed9d3e5….
+        expect(empreinte('js/config.js')).toBe('c8a45e9ab90768d4f6d1297634c224c2857d764f2ef7d16b3db7eaa8d6be3d10');
         expect(empreinte('js/navigation.js')).toBe('2a38d8c9812628ce480818fe1b550f86f4f3babc161afd9825a67e2bbc8bde36');
     });
 
@@ -155,7 +157,10 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         const menu = html.match(/<div id="entete-menu-panneau"[^>]*>([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>/)[1];
         const lignes = [...menu.matchAll(/<button [^>]*data-action="([A-Za-z.]+)"(?: data-param="([a-z]+)")?/g)].map((m) => [m[1], m[2]].filter(Boolean).join(':'));
         // ↻ 16 nov. 2026 (#1283) : les deux lignes de la démo, après « Assistance » ; la vue simple les masque comme les autres.
-        expect(lignes).toEqual(['ouvrirPanneauAssistance', 'explorerDonneesDemo', 'desactiverModeDemo', 'afficherSection:aide', 'ouvrirModalRapportBug', 'ouvrirModalSoutien', 'afficherSection:reglages', 'VueSimple.basculer:simple', 'VueSimple.basculer:etendue']);
+        expect(lignes).toEqual(['ouvrirPanneauAssistance', 'explorerDonneesDemo', 'desactiverModeDemo', 'afficherSection:aide', 'ouvrirModalRapportBug', 'ouvrirModalSoutien', 'afficherSection:reglages', 'VueSimple.basculer:simple', 'VueSimple.basculer:etendue',
+            // ↻ 2 déc. 2026 (orthopédagogie, lot 1) : après un second filet, les deux lignes de la vue d'orthopédagogie ; une seule se voit,
+            // et seulement sur un service (css/orthopedagogie.css). Les lignes d'avant n'ont pas bougé.
+            'HoteOrthopedagogie.versVue', 'HoteOrthopedagogie.versEtendue']);
         expect(menu.indexOf('entete-menu-filet')).toBeGreaterThan(menu.indexOf('data-param="reglages"'));
         expect(menu.indexOf('entete-menu-filet')).toBeLessThan(menu.indexOf('menu-vue-simple'));
     });

@@ -1,0 +1,694 @@
+/* ===============================
+   VUE D'ORTHOPÉDAGOGIE (lot 1, 2 déc. 2026)
+   La classe « vue-ortho » du <body> masque ce que cette vue ne montre pas. Rien n'est retiré du DOM.
+   Posée par js/orthopedagogie/hote-orthopedagogie.js, déduite du contexte actif, jamais mémorisée.
+   Design : celui de l'application (design-system.html) : jetons de couleur, d'espacement et de rayon,
+   .btn, .controle-form, .groupe-form. Aucune couleur neuve.
+   Cette feuille est liée APRÈS css/vue-simple.css : à spécificité égale, ses règles l'emportent.
+   =============================== */
+
+/* ---------- Ce que la vue masque ---------- */
+
+body.vue-ortho .entete .navigation-principale,
+body.vue-ortho .entete-bas,
+body.vue-ortho #entete-menu-panneau > :not(#menu-ortho-etendue) {
+    display: none !important;
+}
+
+/* 2 déc. 2026 (retouche D2, demandée par Grégoire) : dans la vue, le menu garde aussi « Signaler » (la même ligne, la même
+   fenêtre que partout) : les orthopédagogues y vivent et envoient un rapport sans en sortir. Le `:not(#menu-vue-etendue)`
+   ne change rien à ce qui est visé : il donne à la règle le poids qu'il faut pour l'emporter sur celle de la vue simple,
+   quand la vue s'est ouverte par-dessus elle. « Aide » n'y est pas : elle ouvre une section de la vue étendue. */
+body.vue-ortho #entete-menu-panneau > #menu-ortho-etendue,
+body.vue-ortho #entete-menu-panneau > [data-action="ouvrirModalRapportBug"]:not(#menu-vue-etendue) {
+    display: flex !important;
+}
+
+/* 2 déc. 2026 (retouche D1, vue par Grégoire sur l'iPad) : le sous-titre « Crée ton service d'orthopédagogie » débordait
+   du menu (210 px, mots sur une ligne) et son dernier mot était coupé. Les deux lignes de la vue laissent leur texte
+   passer à la ligne, dans les trois menus (vue simple, vue étendue, vue d'orthopédagogie). */
+#menu-ortho-vue,
+#menu-ortho-etendue {
+    height: auto;
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+#menu-ortho-vue .entete-menu-mot,
+#menu-ortho-etendue .entete-menu-mot {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+    line-height: 1.25;
+}
+
+body:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-etendue,
+body.vue-ortho #entete-menu-panneau > #menu-ortho-vue {
+    display: none !important;
+}
+
+/* 2 déc. 2026 (amendement, demandé par Grégoire) : la ligne « Vue d'orthopédagogie » est TOUJOURS dans le menu, avec ou
+   sans service, en vue étendue comme en vue simple. La vue simple masque toutes les lignes du menu sauf la sienne
+   (css/vue-simple.css) : cette règle, plus précise et liée après, y remet celle-ci. */
+body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
+    display: flex !important;
+}
+
+/* ---------- La page ---------- */
+
+.ortho-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-bottom: 56px;   /* le témoin « Enregistré », en bas à gauche, ne recouvre pas le dernier bouton */
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ortho-page > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.ortho-entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 20px;
+}
+
+.ortho-titre {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--texte-principal);
+}
+
+.ortho-titre:focus,
+.ortho-nom-dossier:focus {
+    outline: none;
+}
+
+.ortho-onglets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ortho-onglet {
+    min-height: 44px;
+    padding: 0 14px;
+    background: none;
+    border: 1px solid var(--bordure-claire);
+    border-radius: var(--radius-moyen);
+    color: var(--texte-principal);
+    font: inherit;
+    cursor: pointer;
+}
+
+.ortho-onglet.actif {
+    border-color: var(--accent-primaire);
+    font-weight: 600;
+}
+
+.ortho-onglet-etendue {
+    color: var(--texte-secondaire);
+}
+
+.ortho-onglet:focus-visible,
+.ortho-lien:focus-visible {
+    outline: 2px solid var(--accent-primaire);
+    outline-offset: 2px;
+}
+
+.ortho-intro,
+.ortho-vide,
+.ortho-aide {
+    margin: 0;
+    line-height: 1.5;
+    color: var(--texte-secondaire);
+}
+
+.ortho-aide {
+    font-size: 0.88rem;
+}
+
+.ortho-bloc {
+    padding: var(--espacement-moyen);
+    background: var(--surface-carte);
+    border: 1px solid var(--bordure-claire);
+    border-radius: var(--radius-grand);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ortho-bloc > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.ortho-sous-titre {
+    font-size: 1.05rem;
+    color: var(--texte-principal);
+}
+
+.ortho-nom-dossier {
+    font-size: 1.3rem;
+    color: var(--texte-principal);
+}
+
+.ortho-page .btn {
+    min-height: 46px;
+}
+
+.ortho-gestes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ortho-lien {
+    min-height: 44px;
+    padding: 0 4px;
+    background: none;
+    border: 0;
+    color: var(--texte-principal);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+/* ---------- Les messages ---------- */
+
+.ortho-annonce:empty {
+    display: none;
+}
+
+.ortho-succes,
+.ortho-erreur {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: var(--radius-moyen);
+    line-height: 1.4;
+}
+
+.ortho-succes {
+    background: var(--alerte-fond-succes);
+    color: var(--alerte-texte-succes);
+    border: 1px solid var(--alerte-bordure-succes);
+}
+
+.ortho-erreur {
+    background: var(--alerte-fond-erreur);
+    color: var(--alerte-texte-erreur);
+    border: 1px solid var(--alerte-bordure-erreur);
+}
+
+/* ---------- Les listes (dossiers, élèves, processus) ---------- */
+
+.ortho-liste,
+.ortho-processus,
+.ortho-journal,
+.ortho-liste-traces,
+.ortho-echelle {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ortho-ligne {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 10px 0;
+    border-top: 1px solid var(--bordure-claire);
+}
+
+.ortho-liste > .ortho-ligne:first-child {
+    border-top: 0;
+}
+
+.ortho-ligne-nom {
+    flex: 1 1 220px;
+    min-width: 0;
+    font-weight: 600;
+    color: var(--texte-principal);
+    overflow-wrap: anywhere;
+}
+
+.ortho-ligne-detail,
+.ortho-libelle-discret {
+    color: var(--texte-secondaire);
+    font-size: 0.9rem;
+}
+
+/* ---------- Les processus et leurs traces ---------- */
+
+.ortho-processus-ligne {
+    padding: 12px 0;
+    border-top: 1px solid var(--bordure-claire);
+}
+
+.ortho-processus > .ortho-processus-ligne:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.ortho-processus-tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+}
+
+.ortho-processus-etat {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.ortho-niveau {
+    display: inline-block;
+    padding: 2px 10px;
+    border: 1px solid var(--bordure-moyenne);
+    border-radius: 999px;
+    color: var(--texte-principal);
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+
+.ortho-niveau-aucun,
+.ortho-niveau-remarque {
+    font-weight: 400;
+    color: var(--texte-secondaire);
+    border-style: dashed;
+}
+
+.ortho-traces {
+    margin-top: 4px;
+}
+
+/* ---------- Ce qui se replie (lot 2, 3 déc. 2026) ----------
+   Un <details> ; devant son mot, le triangle de l'application (« ▶ », celui des accordéons et de la bibliothèque,
+   design-system.html) : il pointe à droite fermé, vers le bas ouvert. Cible tactile : 44 px de haut, toute la ligne. */
+
+.ortho-repli > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+    color: var(--texte-principal);
+}
+
+.ortho-repli > summary::-webkit-details-marker {
+    display: none;
+}
+
+.ortho-chevron {
+    flex: 0 0 auto;
+    display: inline-block;
+    font-size: 0.75rem;
+    color: var(--texte-secondaire);
+    transition: transform 0.15s ease;
+}
+
+.ortho-repli[open] > summary .ortho-chevron {
+    transform: rotate(90deg);
+}
+
+.ortho-repli > summary:focus-visible {
+    outline: 2px solid var(--accent-primaire);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.ortho-episode-ferme {
+    border-top: 1px solid var(--bordure-claire);
+}
+
+.ortho-episode-ferme:first-of-type {
+    border-top: 0;
+}
+
+.ortho-episode-ferme > summary {
+    font-weight: 600;
+}
+
+.ortho-episode-corps {
+    padding: 4px 0 14px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ortho-chevron { transition: none; }
+}
+
+/* ---------- L'épisode : ses parties, ses interventions (lot 2) ---------- */
+
+.ortho-partie {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--bordure-claire);
+}
+
+.ortho-partie > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.ortho-titre-partie {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--texte-secondaire);
+}
+
+.ortho-interventions {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ortho-intervention {
+    padding: 12px 14px;
+    border: 1px solid var(--bordure-claire);
+    border-left: 3px solid var(--accent-primaire);
+    border-radius: var(--radius-moyen);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ortho-intervention-terminee {
+    border-left-color: var(--bordure-moyenne);
+}
+
+.ortho-intervention-tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 14px;
+}
+
+.ortho-intervention-nom {
+    margin: 0;
+    font-size: 1.02rem;
+    color: var(--texte-principal);
+    overflow-wrap: anywhere;
+}
+
+.ortho-besoin {
+    margin: 0;
+    line-height: 1.5;
+    color: var(--texte-principal);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ortho-intervention .ortho-journal-entree {
+    padding: 10px 0;
+}
+
+.ortho-rattacher {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    color: var(--texte-secondaire);
+    font-size: 0.9rem;
+}
+
+.ortho-select-court {
+    flex: 1 1 220px;
+    max-width: 360px;
+    min-height: 44px;
+}
+
+.ortho-formulaire-interne {
+    padding: 14px;
+    border: 1px solid var(--accent-primaire);
+    border-radius: var(--radius-moyen);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ortho-formulaire-interne > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.ortho-formulaire-interne .ortho-titre-partie {
+    color: var(--texte-principal);
+    font-size: 1.02rem;
+}
+
+.ortho-formulaire-interne select.controle-form,
+.ortho-formulaire-interne input[type="text"].controle-form {
+    width: 100%;
+    min-height: 44px;
+}
+
+.ortho-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+}
+
+.ortho-banque {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.ortho-page .ortho-suggestion {
+    min-height: 44px;
+    border-radius: 999px;
+    font-weight: 400;
+}
+
+.ortho-avis {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: var(--radius-moyen);
+    line-height: 1.4;
+    background: var(--alerte-fond-attention);
+    color: var(--alerte-texte-attention);
+    border: 1px solid var(--alerte-bordure-attention);
+}
+
+.ortho-trace {
+    padding: 8px 0 8px 12px;
+    border-left: 2px solid var(--bordure-claire);
+    margin: 6px 0;
+}
+
+.ortho-trace-tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+}
+
+.ortho-trace-date,
+.ortho-trace-seance {
+    color: var(--texte-secondaire);
+    font-size: 0.9rem;
+}
+
+.ortho-trace-processus {
+    font-weight: 600;
+    color: var(--texte-principal);
+}
+
+.ortho-trace-texte,
+.ortho-seance-description {
+    margin: 6px 0 0;
+    line-height: 1.5;
+    color: var(--texte-principal);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ortho-trace-criteres {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    color: var(--texte-secondaire);
+    font-size: 0.9rem;
+}
+
+.ortho-trace-annulee .ortho-niveau,
+.ortho-trace-annulee .ortho-trace-texte,
+.ortho-trace-annulee .ortho-trace-criteres {
+    text-decoration: line-through;
+    color: var(--texte-secondaire);
+}
+
+.ortho-etiquette-annulee {
+    font-size: 0.85rem;
+    color: var(--texte-secondaire);
+}
+
+.ortho-trace-gestes {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
+/* ---------- Le journal ---------- */
+
+.ortho-journal-entree {
+    padding: 14px 0;
+    border-top: 1px solid var(--bordure-claire);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ortho-journal > .ortho-journal-entree:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.ortho-journal-titre {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--texte-principal);
+}
+
+.ortho-seance-description {
+    margin: 0;
+}
+
+/* ---------- Les formulaires ---------- */
+
+.ortho-formulaire {
+    border-color: var(--accent-primaire);
+}
+
+.ortho-formulaire .groupe-form {
+    margin: 0;
+}
+
+.ortho-formulaire textarea.controle-form {
+    width: 100%;
+    min-height: 92px;
+}
+
+.ortho-champ-date {
+    max-width: 220px;
+    min-height: 44px;
+}
+
+.ortho-criteres {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: var(--radius-moyen);
+}
+
+.ortho-criteres legend {
+    padding: 0 6px;
+    color: var(--texte-secondaire);
+    font-size: 0.9rem;
+}
+
+.ortho-critere {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: var(--texte-principal);
+}
+
+.ortho-critere input {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+}
+
+/* ---------- L'échelle ---------- */
+
+.ortho-niveau-ligne {
+    display: grid;
+    grid-template-columns: 90px 110px minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 10px;
+    padding: 8px 0;
+    border-top: 1px solid var(--bordure-claire);
+}
+
+.ortho-echelle > .ortho-niveau-ligne:first-child {
+    border-top: 0;
+}
+
+.ortho-niveau-ligne > .ortho-libelle-discret {
+    align-self: center;
+}
+
+.ortho-niveau-champ {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.85rem;
+    color: var(--texte-secondaire);
+}
+
+.ortho-niveau-champ .controle-form {
+    width: 100%;
+    min-height: 44px;
+}
+
+/* ---------- La porte, dans Suivi (vue étendue) ---------- */
+
+.ortho-porte {
+    margin-bottom: var(--espacement-moyen);
+}
+
+/* ---------- iPad en portrait et plus étroit ---------- */
+
+@media (max-width: 900px) {
+    .ortho-entete {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .ortho-bloc {
+        padding: 16px;
+    }
+
+    .ortho-trace-gestes {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .ortho-niveau-ligne {
+        grid-template-columns: 90px minmax(0, 1fr);
+    }
+
+    .ortho-niveau-ligne > .ortho-libelle-discret,
+    .ortho-niveau-ligne > .btn {
+        grid-column: 1 / -1;
+    }
+
+    .ortho-gestes .btn {
+        flex: 1 1 100%;
+    }
+}

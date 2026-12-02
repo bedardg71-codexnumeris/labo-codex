@@ -1,0 +1,930 @@
+/**
+ * LES DOSSIERS D'UN SERVICE : orthopédagogie, lot 1 (2 déc. 2026)
+ *
+ * Mandat : plans de travail/RAPPORT-2026-12-02-ortho-lot-1.md. Schéma détaillé : docs/orthopedagogie/SCHEMA-dossiers-service.md.
+ *
+ * PROPRIÉTAIRE et SEUL ÉCRIVAIN de la clé GLOBALE `dossiersService` (inscrite à `CLES_GLOBALES`, js/trimestres.js, comme
+ * `registreLongitudinal`) : le magasin d'un service vit HORS trimestre. Un dossier traverse les années ; aucun trimestre
+ * ne le porte, `supprimerTrimestre` ne l'atteint pas, la Réserve ne l'emporte pas, le codex l'emporte. En démonstration,
+ * tout va à `demo_dossiersService`, jamais à la clé réelle.
+ *
+ * LES QUATRE ÉTAGES, dans cet ordre (décision de Grégoire, 2 déc. 2026) :
+ *   le DOSSIER (un par élève, ouvert en permanence ; son identité est la sienne, le DA n'en est qu'un attribut)
+ *     > l'ÉPISODE DE SERVICE (un début, une fin, plusieurs possibles)
+ *       > l'INTERVENTION (la réponse à un besoin pendant un épisode)
+ *       > la SÉANCE (une date et sa description ; `interventionId` facultatif, vide dans ce lot)
+ * Le lot 1 (2 déc. 2026) offrait le dossier et la séance. Le lot 2 (3 déc. 2026) offre l'épisode (fermer, rouvrir, en
+ * ouvrir un nouveau) et l'intervention (un nom, le besoin auquel elle répond, un début, une fin facultative), à laquelle
+ * une séance de son épisode peut se rattacher. ON NE SUPPRIME RIEN : un épisode se ferme, une intervention se termine,
+ * et les deux se défont (rouvrir, reprendre). Le lot 2 remplit des champs que le lot 1 avait prévus (`episode.fin`,
+ * `episode.interventions`, `seance.interventionId`), et son amendement du 2 déc. en ajoute UN : `episodeId` sur une
+ * observation sans séance. Le schéma est donc à la VERSION 2 (voir `VERSION`, plus bas).
+ *
+ * LA BANQUE D'INTERVENTIONS n'est pas un stock : c'est la liste des noms d'interventions déjà employés dans le service,
+ * lue dans les dossiers (`banqueInterventions`). Elle part vide et se remplit par l'usage.
+ *
+ * LES OBSERVATIONS sur un processus sont des inscriptions de « Par standards » (js/pratiques/inscriptions-cibles.js),
+ * rangées ici : ce module donne aux modules de cibles un MAGASIN (`{ lire, modifier }`) et rien d'autre ne change chez
+ * eux. Une observation porte TOUJOURS sa date ; elle se rattache à une séance quand il y en a une (`seanceId`), sans
+ * obligation. On ajoute, on n'efface pas : une annulation est une entrée de plus.
+ *
+ * UNE ÉCHELLE PAR SERVICE (`echelleId`), rangée dans une LISTE (`echelles`) : le jour où un processus porte la sienne
+ * (`cible.echelleId`), les dossiers déjà remplis ne sont pas réécrits. Chaque observation garde l'échelle de sa pose.
+ *
+ * AUCUNE NOTE : ce module ne calcule ni ne lit aucune note. Il lit le DERNIER niveau inscrit
+ * (`NoteCibles.retenirParCible`, règle « recent »).
+ *
+ * Mots de l'écran : PROPOSÉS (plans de travail/TEXTES-2026-12-02-ortho-lot-1.md).
+ */
+(function () {
+    'use strict';
+
+    const CLE = 'dossiersService';
+    const CLE_DEMO = 'demo_dossiersService';
+    const FORMAT = 'dossiers-service';
+    /*
+     * VERSION 2 (2 déc. 2026, trouvé à l'essai de Grégoire) : une observation SANS séance porte `episodeId`, l'épisode en
+     * cours au moment où elle est inscrite. Elle n'en change plus. En version 1, son épisode se déduisait de sa date :
+     * fermer un épisode et en ouvrir un autre le même jour la faisait paraître dans le nouveau.
+     * LA VERSION 1 SE LIT TELLE QUELLE : rien n'est réécrit à l'ouverture, aucune observation ancienne ne reçoit le
+     * champ. Une observation sans `episodeId` garde la lecture par date (`episodeDeLaDate`). Le numéro de version du stock
+     * passe à 2 au premier geste qui écrit, pas avant.
+     */
+    const VERSION = 2;
+
+    const LONGUEUR_DESCRIPTION = 2000;
+    const LONGUEUR_ETIQUETTE = 120;
+    const LONGUEUR_CRITERE = 200;
+    const LONGUEUR_CODE = 4;
+    const LONGUEUR_NOM_NIVEAU = 60;
+    const LONGUEUR_NOM_INTERVENTION = 120;
+    const LONGUEUR_BESOIN = 600;
+    const NOM_ECHELLE = 'Échelle du service';
+
+    /* ------------------------------------------------------------------ Les refus, en mots (PROPOSÉS, T83 à T98) */
+    const MOTIFS = Object.freeze({
+        STOCK_ILLISIBLE: 'Les dossiers enregistrés sur cet appareil sont illisibles : rien n\'a été écrit, pour ne rien écraser.',
+        STOCK_PLUS_RECENT: 'Ces dossiers viennent d\'une version plus récente de l\'application : mets-la à jour avant d\'écrire.',
+        SANS_SERVICE: 'Aucun service n\'est actif.',
+        DOSSIER_INTROUVABLE: 'Ce dossier est introuvable.',
+        DOSSIER_DEJA_OUVERT: 'Cet·te élève a déjà un dossier.',
+        SANS_NOM: 'Écris le nom ou le prénom de l\'élève.',
+        DATE: 'La date n\'est pas valide : choisis une date dans le calendrier.',
+        SEANCE_VIDE: 'Décris la séance en quelques mots.',
+        SEANCE_INTROUVABLE: 'Cette séance est introuvable.',
+        // Lot 2 (3 déc. 2026), PROPOSÉS : T160 à T171
+        EPISODE_INTROUVABLE: 'Cet épisode de service est introuvable.',
+        EPISODE_DEJA_FERME: 'Cet épisode de service est déjà fermé.',
+        EPISODE_PAS_FERME: 'Cet épisode de service n\'est pas fermé.',
+        EPISODE_DEJA_EN_COURS: 'Un épisode de service est déjà en cours : ferme-le d\'abord.',
+        FIN_AVANT_DEBUT: 'La date de fin ne peut pas précéder la date de début.',
+        FIN_AVANT_SEANCE: (date) => `Une séance de cet épisode est datée du ${date} : choisis une date de fin égale ou plus tardive.`,
+        INTERVENTION_SANS_NOM: 'Donne un nom à l\'intervention.',
+        INTERVENTION_SANS_BESOIN: 'Écris le besoin auquel cette intervention répond.',
+        INTERVENTION_INTROUVABLE: 'Cette intervention est introuvable.',
+        INTERVENTION_AUTRE_EPISODE: 'Cette intervention appartient à un autre épisode de service que la séance.',
+        INTERVENTION_DEJA_TERMINEE: 'Cette intervention est déjà terminée.',
+        INTERVENTION_PAS_TERMINEE: 'Cette intervention n\'est pas terminée.',
+        SANS_PROCESSUS: 'Choisis un processus.',
+        PROCESSUS_SANS_NOM: 'Donne un nom au processus.',
+        PROCESSUS_DOUBLE: 'Un processus porte déjà ce nom.',
+        ECHELLE_VIDE: 'L\'échelle a besoin d\'au moins deux niveaux.',
+        NIVEAU_INCOMPLET: 'Chaque niveau a besoin d\'un code et d\'un nom.',
+        CODE_DOUBLE: (code) => `Deux niveaux portent le code « ${code} » : chaque code doit être unique.`,
+        CODE_INSCRIT: (code) => `Le niveau « ${code} » est déjà inscrit dans un dossier : tu peux changer son nom, pas le retirer ni changer son code.`
+    });
+
+    /* ------------------------------------------------------------------ Petits outils */
+
+    const clone = (x) => JSON.parse(JSON.stringify(x));
+    function texte(v, max) { return String(v == null ? '' : v).trim().slice(0, max); }
+    function codeNorme(v) { return String(v == null ? '' : v).trim().toUpperCase(); }
+    function arrondi(n) { return Math.round(n * 100) / 100; }
+
+    function idNeuf(prefixe) {
+        return (typeof window.genererIdUnique === 'function') ? window.genererIdUnique(prefixe)
+            : prefixe + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function dateDuJour(maintenant) {
+        const d = maintenant || new Date();
+        const deux = (n) => String(n).padStart(2, '0');
+        return d.getFullYear() + '-' + deux(d.getMonth() + 1) + '-' + deux(d.getDate());
+    }
+
+    function dateValide(v) {
+        const t = String(v == null ? '' : v);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return false;
+        const d = new Date(t + 'T12:00:00');
+        return !Number.isNaN(d.getTime()) && dateDuJour(d) === t;
+    }
+
+    /* ------------------------------------------------------------------ Le stock (fonctions pures) */
+
+    function stockVide() {
+        return { format: FORMAT, version: VERSION, services: {} };
+    }
+
+    /** L'état de ce qui est rangé : 'absent', 'lisible', 'illisible', ou 'plus-recent' (une version que ce code ne connaît pas). */
+    function etatDuStock(brut) {
+        if (brut === null || brut === undefined) return 'absent';
+        if (typeof brut !== 'object' || Array.isArray(brut) || brut.format !== FORMAT
+            || !brut.services || typeof brut.services !== 'object' || Array.isArray(brut.services)) return 'illisible';
+        if (typeof brut.version !== 'number' || brut.version > VERSION) return 'plus-recent';
+        return 'lisible';
+    }
+
+    /** Le stock à lire : une COPIE de ce qui est rangé s'il est lisible, sinon un stock vide. Ne répare rien. */
+    function lireStock(brut) {
+        return etatDuStock(brut) === 'lisible' ? clone(brut) : stockVide();
+    }
+
+    /* ------------------------------------------------------------------ L'échelle (fonctions pures) */
+
+    /**
+     * Les niveaux d'une échelle à partir de ce que l'intervenant·e pose : un CODE et un NOM, du plus bas au plus haut. Le
+     * reste est rempli d'office : les bornes (des parts égales de 0 à 100, dans l'ordre des lignes : c'est elles qui disent
+     * l'ordre à `ordonnerNiveauxParPlage`), la valeur ponctuelle, une couleur neutre. Rien de cela n'est une note, et rien
+     * ne s'en affiche. Un niveau qui existait (même code) garde sa description et sa couleur.
+     * @param {Array<{code, nom}>} saisis
+     * @param {Array<Object>} [anciens]
+     */
+    function niveauxDOffice(saisis, anciens) {
+        const liste = (Array.isArray(saisis) ? saisis : [])
+            .map(n => ({ code: texte(n && n.code, LONGUEUR_CODE), nom: texte(n && n.nom, LONGUEUR_NOM_NIVEAU) }))
+            .filter(n => n.code !== '' || n.nom !== '');
+        const avant = new Map((Array.isArray(anciens) ? anciens : []).filter(Boolean).map(n => [codeNorme(n.code), n]));
+        const n = liste.length;
+        return liste.map((niveau, i) => {
+            const ancien = avant.get(codeNorme(niveau.code)) || {};
+            return {
+                code: niveau.code,
+                nom: niveau.nom,
+                description: String(ancien.description == null ? '' : ancien.description),
+                min: arrondi(100 * i / n),
+                max: i === n - 1 ? 100 : arrondi(100 * (i + 1) / n - 0.01),
+                valeurCalcul: n > 1 ? arrondi(100 * i / (n - 1)) : 100,
+                couleur: ancien.couleur || 'var(--gris-moyen)'
+            };
+        });
+    }
+
+    /** Les codes de niveau déjà inscrits (non annulés ou non : une trace reste une trace) dans les observations d'un service. */
+    function codesInscrits(service) {
+        const codes = new Set();
+        ((service && service.observations) || []).forEach(o => {
+            if (o && o.type === 'inscription' && o.niveau !== null && o.niveau !== undefined && String(o.niveau) !== '') codes.add(codeNorme(o.niveau));
+        });
+        return codes;
+    }
+
+    /**
+     * Les refus d'une échelle posée : moins de deux niveaux ; un niveau sans code ou sans nom ; deux fois le même code ;
+     * un code déjà inscrit qui disparaît (ses traces ne se liraient plus).
+     * @param {Array<{code, nom}>} saisis
+     * @param {Set<string>} [inscrits] - `codesInscrits(service)`
+     * @returns {string[]}
+     */
+    function motifsRefusNiveaux(saisis, inscrits) {
+        const niveaux = niveauxDOffice(saisis, []);
+        if (niveaux.length < 2) return [MOTIFS.ECHELLE_VIDE];
+        if (niveaux.some(n => n.code === '' || n.nom === '')) return [MOTIFS.NIVEAU_INCOMPLET];
+        const vus = new Set();
+        for (const n of niveaux) {
+            const c = codeNorme(n.code);
+            if (vus.has(c)) return [MOTIFS.CODE_DOUBLE(n.code)];
+            vus.add(c);
+        }
+        const perdu = Array.from(inscrits || []).find(c => !vus.has(c));
+        return perdu ? [MOTIFS.CODE_INSCRIT(perdu)] : [];
+    }
+
+    /** L'échelle PROPOSÉE au départ : les codes et les noms de l'échelle de départ de « Par standards », modifiable. */
+    function echelleDeDepart(id, maintenant) {
+        const EC = window.EnsemblesCibles;
+        const depart = (EC && typeof EC.echelleDeDepart === 'function') ? EC.echelleDeDepart(id) : { niveaux: [] };
+        const iso = (maintenant || new Date()).toISOString();
+        return { id: String(id), nom: NOM_ECHELLE, niveaux: niveauxDOffice(depart.niveaux, depart.niveaux), dateCreation: iso, dateModification: iso };
+    }
+
+    /* ------------------------------------------------------------------ Le service (fonctions pures) */
+
+    /** Un service neuf : son échelle proposée, aucun processus, aucun dossier, aucune observation. */
+    function serviceNeuf(coursId, maintenant) {
+        const iso = (maintenant || new Date()).toISOString();
+        const echelle = echelleDeDepart(idNeuf('ECHS_'), maintenant);
+        return {
+            coursId: String(coursId),
+            echelleId: echelle.id,
+            echelles: [echelle],
+            ensemble: { id: idNeuf('ENSS_'), coursId: String(coursId), cibles: [], dateCreation: iso, dateModification: iso },
+            dossiers: [],
+            observations: [],
+            dateCreation: iso,
+            dateModification: iso
+        };
+    }
+
+    /** Le service d'un cours dans un stock lu, ou null. Les listes absentes se lisent vides. */
+    function serviceDe(stock, coursId) {
+        const s = stock && stock.services && coursId ? stock.services[String(coursId)] : null;
+        if (!s || typeof s !== 'object') return null;
+        s.echelles = Array.isArray(s.echelles) ? s.echelles : [];
+        s.ensemble = (s.ensemble && typeof s.ensemble === 'object') ? s.ensemble : { id: '', coursId: String(coursId), cibles: [] };
+        s.ensemble.cibles = Array.isArray(s.ensemble.cibles) ? s.ensemble.cibles : [];
+        s.dossiers = Array.isArray(s.dossiers) ? s.dossiers : [];
+        s.observations = Array.isArray(s.observations) ? s.observations : [];
+        return s;
+    }
+
+    /**
+     * L'échelle qui sert à un processus : la sienne s'il en nomme une (`cible.echelleId`, aucun écran ne le pose dans ce
+     * lot), sinon celle du service. C'est le seul endroit qui le décide.
+     */
+    function echelleDuProcessus(service, cible) {
+        const echelles = (service && service.echelles) || [];
+        const id = (cible && cible.echelleId) || (service && service.echelleId);
+        return echelles.find(e => e && e.id === id) || null;
+    }
+
+    function echelleDuService(service) { return echelleDuProcessus(service, null); }
+
+    /** Les processus d'un service, dans leur forme rangée (celle d'une cible de « Par standards »). */
+    function processusDe(service) {
+        const EC = window.EnsemblesCibles;
+        const cibles = (service && service.ensemble && service.ensemble.cibles) || [];
+        return EC ? EC.normaliserCibles(cibles) : cibles.filter(c => c && c.id && c.etiquette);
+    }
+
+    /**
+     * Un processus à partir de la saisie : un nom, et des critères FACULTATIFS, un par ligne. Poids 1 d'office et jamais
+     * « terminale » (aucune note ici ; même geste que la vue simple). Un critère dont le texte n'a pas changé garde son
+     * identité permanente.
+     * @param {{id?:string, etiquette:string, criteres:string}} saisie
+     * @param {Object|null} ancien - le processus déjà rangé, à la modification
+     */
+    function processusDepuisSaisie(saisie, ancien) {
+        const q = saisie || {};
+        const avant = (ancien && Array.isArray(ancien.criteres)) ? ancien.criteres : [];
+        const pris = new Set();
+        const criteres = String(q.criteres == null ? '' : q.criteres).split(/\r?\n/).map(l => texte(l, LONGUEUR_CRITERE)).filter(Boolean).map(ligne => {
+            const meme = avant.find(k => k && k.id && !pris.has(k.id) && String(k.texte).trim() === ligne);
+            if (meme) pris.add(meme.id);
+            return { id: meme ? String(meme.id) : idNeuf('CRIT_'), texte: ligne, essentiel: false };
+        });
+        const cible = {
+            id: (ancien && ancien.id) ? String(ancien.id) : idNeuf('PROC_'),
+            etiquette: texte(q.etiquette, LONGUEUR_ETIQUETTE),
+            enonce: (ancien && ancien.enonce) ? String(ancien.enonce) : '',
+            criteres: criteres,
+            poids: 1,
+            terminale: false
+        };
+        if (ancien && ancien.echelleId) cible.echelleId = String(ancien.echelleId);
+        return cible;
+    }
+
+    function motifsRefusProcessus(saisie, cibles, idModifie) {
+        const nom = texte(saisie && saisie.etiquette, LONGUEUR_ETIQUETTE);
+        if (nom === '') return [MOTIFS.PROCESSUS_SANS_NOM];
+        const double = (Array.isArray(cibles) ? cibles : []).some(c => c && c.id !== idModifie && String(c.etiquette).trim().toLocaleLowerCase('fr') === nom.toLocaleLowerCase('fr'));
+        return double ? [MOTIFS.PROCESSUS_DOUBLE] : [];
+    }
+
+    /* ------------------------------------------------------------------ Le dossier, l'épisode, la séance (fonctions pures) */
+
+    /** Un épisode de service neuf, ouvert : un début, pas de fin. */
+    function episodeNeuf(debut) {
+        return { id: idNeuf('EPI_'), debut: String(debut), fin: null, interventions: [], seances: [] };
+    }
+
+    /**
+     * Un dossier neuf, avec son premier épisode ouvert d'office à la date donnée. Son identité est la sienne : le DA, le
+     * nom et le prénom sont des attributs, recopiés de la liste du service au moment de l'ouverture.
+     * @param {{da?:string, nom?:string, prenom?:string}} eleve
+     * @param {string} aujourdhui - AAAA-MM-JJ
+     */
+    function dossierNeuf(eleve, aujourdhui) {
+        const e = eleve || {};
+        return {
+            id: idNeuf('DOS_'),
+            da: texte(e.da, 20),
+            nom: texte(e.nom, 100),
+            prenom: texte(e.prenom, 100),
+            dateOuverture: String(aujourdhui),
+            episodes: [episodeNeuf(aujourdhui)]
+        };
+    }
+
+    /**
+     * Un DA FABRIQUÉ par l'application pour un·e élève inscrit·e sans DA (Suivi › Orthopédagogie, `_daProvisoire` de
+     * js/rencontres.js) : sept chiffres, reconnaissable à son « 9 » de tête. La fiche de l'élève ne garde aucune marque :
+     * la forme est le seul signe. La vue le dit « DA provisoire » au lieu de le montrer comme un vrai.
+     */
+    function daProvisoire(da) {
+        return /^9\d{6}$/.test(String(da == null ? '' : da).trim());
+    }
+
+    /** L'épisode OUVERT d'un dossier (sans fin), le plus récent ; null si tous sont fermés. */
+    function episodeOuvert(dossier) {
+        const episodes = (dossier && Array.isArray(dossier.episodes)) ? dossier.episodes : [];
+        const ouverts = episodes.filter(e => e && !e.fin);
+        return ouverts.length ? ouverts[ouverts.length - 1] : null;
+    }
+
+    /** Toutes les séances d'un dossier, chacune avec son épisode : [{ seance, episode }]. */
+    function seancesDuDossier(dossier) {
+        const rendu = [];
+        ((dossier && dossier.episodes) || []).forEach(episode => {
+            ((episode && episode.seances) || []).forEach(seance => { if (seance && seance.id) rendu.push({ seance, episode }); });
+        });
+        return rendu;
+    }
+
+    /** L'épisode qui contient une séance, ou null. */
+    function episodeDeLaSeance(dossier, seanceId) {
+        const x = seancesDuDossier(dossier).find(y => y.seance.id === seanceId);
+        return x ? x.episode : null;
+    }
+
+    /** Toutes les interventions d'un dossier, chacune avec son épisode : [{ intervention, episode }]. */
+    function interventionsDuDossier(dossier) {
+        const rendu = [];
+        ((dossier && dossier.episodes) || []).forEach(episode => {
+            ((episode && episode.interventions) || []).forEach(intervention => { if (intervention && intervention.id) rendu.push({ intervention, episode }); });
+        });
+        return rendu;
+    }
+
+    /** La date de la dernière séance d'un épisode (AAAA-MM-JJ), ou '' s'il n'en a pas. */
+    function derniereSeanceDe(episode) {
+        return ((episode && episode.seances) || []).filter(Boolean).map(x => String(x.date || '')).sort().pop() || '';
+    }
+
+    /**
+     * Les refus d'une fermeture d'épisode : une date invalide ; une fin avant le début ; une fin avant une séance de
+     * l'épisode (elle se retrouverait hors de son épisode).
+     */
+    function motifsRefusFermeture(episode, fin, dateEnMots) {
+        if (!dateValide(fin)) return [MOTIFS.DATE];
+        if (String(fin) < String(episode.debut || '')) return [MOTIFS.FIN_AVANT_DEBUT];
+        const derniere = derniereSeanceDe(episode);
+        if (derniere && String(fin) < derniere) return [MOTIFS.FIN_AVANT_SEANCE(typeof dateEnMots === 'function' ? dateEnMots(derniere) : derniere)];
+        return [];
+    }
+
+    /** Les refus d'une intervention saisie : sans nom, sans besoin, un début invalide, une fin invalide ou avant le début. */
+    function motifsRefusIntervention(saisie) {
+        const q = saisie || {};
+        if (texte(q.nom, LONGUEUR_NOM_INTERVENTION) === '') return [MOTIFS.INTERVENTION_SANS_NOM];
+        if (texte(q.besoin, LONGUEUR_BESOIN) === '') return [MOTIFS.INTERVENTION_SANS_BESOIN];
+        if (!dateValide(q.debut)) return [MOTIFS.DATE];
+        const fin = String(q.fin == null ? '' : q.fin).trim();
+        if (fin !== '' && !dateValide(fin)) return [MOTIFS.DATE];
+        if (fin !== '' && fin < String(q.debut)) return [MOTIFS.FIN_AVANT_DEBUT];
+        return [];
+    }
+
+    /** Une intervention neuve : la réponse à un besoin pendant un épisode. Quatre champs saisis, son identité, son moment. */
+    function interventionNeuve(saisie, maintenant) {
+        const q = saisie || {};
+        const fin = String(q.fin == null ? '' : q.fin).trim();
+        return {
+            id: idNeuf('INT_'),
+            nom: texte(q.nom, LONGUEUR_NOM_INTERVENTION),
+            besoin: texte(q.besoin, LONGUEUR_BESOIN),
+            debut: String(q.debut),
+            fin: fin === '' ? null : fin,
+            horodatage: (maintenant || new Date()).toISOString()
+        };
+    }
+
+    /**
+     * LA BANQUE D'INTERVENTIONS du service : les noms d'interventions déjà employés, tous dossiers et tous épisodes
+     * confondus, une fois chacun (sans égard à la casse, la première écriture est gardée), par ordre alphabétique.
+     * Lue, jamais rangée : elle part vide et se remplit par l'usage. Aucun besoin n'y entre.
+     */
+    function banqueInterventions(service) {
+        const vus = new Map();
+        ((service && service.dossiers) || []).forEach(d => interventionsDuDossier(d).forEach(x => {
+            const nom = String(x.intervention.nom || '').trim();
+            const cle = nom.toLocaleLowerCase('fr');
+            if (nom !== '' && !vus.has(cle)) vus.set(cle, nom);
+        }));
+        return Array.from(vus.values()).sort((a, b) => a.localeCompare(b, 'fr'));
+    }
+
+    function motifsRefusSeance(saisie) {
+        const q = saisie || {};
+        const motifs = [];
+        if (!dateValide(q.date)) motifs.push(MOTIFS.DATE);
+        if (texte(q.description, LONGUEUR_DESCRIPTION) === '') motifs.push(MOTIFS.SEANCE_VIDE);
+        return motifs;
+    }
+
+    function seanceNeuve(saisie, maintenant) {
+        const q = saisie || {};
+        return {
+            id: idNeuf('SEA_'),
+            date: String(q.date),
+            description: texte(q.description, LONGUEUR_DESCRIPTION),
+            interventionId: q.interventionId ? String(q.interventionId) : null,
+            horodatage: (maintenant || new Date()).toISOString()
+        };
+    }
+
+    /* ------------------------------------------------------------------ Observation <-> inscription (fonctions pures) */
+
+    /*
+     * Une observation rangée porte `dossierId` (l'identité du dossier), jamais un DA. Les modules de cibles lisent `da` :
+     * ce magasin leur présente l'identité du dossier à cette place, et la reprend à l'écriture. Corriger le DA d'un·e
+     * élève ne touche donc aucune observation.
+     */
+    function versInscription(o) {
+        const e = Object.assign({}, o, { da: String(o.dossierId == null ? '' : o.dossierId) });
+        delete e.dossierId;
+        return e;
+    }
+
+    /**
+     * `episodeId` (version 2) : pour une observation SANS séance seulement, l'épisode auquel elle appartient, fixé à
+     * l'inscription. Avec une séance, c'est la séance qui dit l'épisode (elle y est rangée) : le champ reste absent.
+     */
+    function versObservation(e, seanceId, episodeId) {
+        const o = Object.assign({}, e, { dossierId: String(e.da == null ? '' : e.da) });
+        delete o.da;
+        if (o.type === 'inscription') {
+            o.seanceId = seanceId ? String(seanceId) : null;
+            if (!o.seanceId) o.episodeId = episodeId ? String(episodeId) : null;
+        }
+        return o;
+    }
+
+    /**
+     * L'épisode qu'une observation SANS séance reçoit à l'inscription : l'épisode EN COURS du dossier (décision de
+     * Grégoire, 2 déc. 2026), quelle que soit la date de l'observation. Si aucun n'est en cours (le dossier est entre
+     * deux épisodes) : celui de sa date parmi les épisodes qui existent à ce moment-là, fixé lui aussi. Elle n'en
+     * change plus : ouvrir un épisode ensuite ne la déplace pas.
+     */
+    function episodeALInscription(dossier, date) {
+        const episodes = (dossier && Array.isArray(dossier.episodes)) ? dossier.episodes : [];
+        const episode = episodeOuvert(dossier) || episodeDeLaDate(episodes, date);
+        return episode ? episode.id : null;
+    }
+
+    /* ------------------------------------------------------------------ Relire un dossier (fonction pure) */
+
+    const plusRecentDAbord = (a, b) => String(b.date || '').localeCompare(String(a.date || ''))
+        || String(b.horodatage || '').localeCompare(String(a.horodatage || ''));
+
+    /**
+     * L'épisode où tombe une date, pour une observation qui ne dit pas le sien (version 1, ou épisode introuvable) :
+     *   1. un épisode qui CONTIENT la date (du début à la fin, ou sans fin) ; si deux la contiennent (un épisode fermé et
+     *      le suivant ouvert le même jour), le PLUS ANCIEN (décision de Grégoire, 2 déc. 2026) ;
+     *   2. sinon le plus récent qui a commencé à cette date ou avant (une date entre deux épisodes : le précédent) ;
+     *   3. sinon le plus ancien (une date d'avant tout épisode).
+     */
+    function episodeDeLaDate(episodes, date) {
+        const d = String(date || '');
+        const tries = (Array.isArray(episodes) ? episodes : []).filter(e => e && e.id)
+            .map((e, rang) => ({ e, rang })).sort((a, b) => String(a.e.debut || '').localeCompare(String(b.e.debut || '')) || a.rang - b.rang);
+        if (!tries.length) return null;
+        const contient = tries.find(x => String(x.e.debut || '') <= d && (!x.e.fin || d <= String(x.e.fin)));
+        if (contient) return contient.e;
+        const avant = tries.filter(x => String(x.e.debut || '') <= d);
+        return (avant.length ? avant[avant.length - 1] : tries[0]).e;
+    }
+
+    /**
+     * L'épisode d'une observation SANS séance : celui qu'elle nomme (`episodeId`, posé à l'inscription, version 2) ;
+     * si elle n'en nomme pas, ou s'il est introuvable, celui de sa date.
+     */
+    function episodeDeLObservation(episodes, inscription) {
+        const nomme = inscription && inscription.episodeId
+            ? (Array.isArray(episodes) ? episodes : []).find(e => e && e.id === inscription.episodeId) : null;
+        return nomme || episodeDeLaDate(episodes, inscription && inscription.date);
+    }
+
+    /**
+     * Tout ce que le dossier dit, sans rien écrire :
+     *   `processus` : pour chaque processus, le DERNIER niveau inscrit (`niveau`, ou null) et toutes ses traces datées, la
+     *     plus récente d'abord (`traces` : { inscription, annulation, seance }) ;
+     *   `episodes` : la relecture PAR ÉPISODE, le plus récent d'abord. Chaque épisode : `enCours`, ses `interventions`
+     *     (chacune avec ses séances, et chaque séance avec ses observations), ses `seancesSansIntervention`, et ses
+     *     `observationsSansSeance`. Une observation SANS séance n'appartient à aucune intervention : elle se lit dans
+     *     l'épisode qu'elle nomme (`episodeId`, version 2), à sa date ; sans ce champ, dans celui de sa date.
+     * @returns {{dossier, processus:Array, episodes:Array, seances:number}|null}
+     */
+    function relireDossier(service, dossierId) {
+        const dossier = service ? (service.dossiers || []).find(d => d && d.id === dossierId) : null;
+        if (!dossier) return null;
+        const IC = window.InscriptionsCibles;
+        const NC = window.NoteCibles;
+        const liste = (service.observations || []).filter(Boolean).map(versInscription);
+        const seances = seancesDuDossier(dossier);
+        const seanceParId = new Map(seances.map(x => [x.seance.id, x.seance]));
+        const cibles = processusDe(service);
+        const cibleParId = new Map(cibles.map(c => [c.id, c]));
+        const annulations = IC.annulationsParInscription(liste);
+
+        const processus = cibles.map(cible => {
+            const echelle = echelleDuProcessus(service, cible);
+            const r = NC.retenirParCible({ liste, da: dossier.id, ensembleId: service.ensemble.id, cibles: [cible], echelle,
+                codeSansDonnee: '', regle: NC.REGLES_RETENU.RECENT });
+            const ligne = r.lignes[0];
+            return {
+                cible, echelle,
+                motif: r.ordre.ok ? null : r.ordre.motif,
+                niveau: ligne.niveau, dernier: ligne.retenu,
+                traces: ligne.historique.map(h => ({ inscription: h.inscription, annulation: h.annulation,
+                    seance: seanceParId.get(h.inscription.seanceId) || null }))
+            };
+        });
+
+        const duDossier = liste.filter(e => e.type === IC.INSCRIPTION && e.da === dossier.id)
+            .map(e => ({ inscription: e, annulation: annulations.get(e.id) || null, cible: cibleParId.get(e.cibleId) || null }));
+        const parDate = (a, b) => plusRecentDAbord(a.inscription, b.inscription);
+        const sansSeance = duDossier.filter(o => !seanceParId.has(o.inscription.seanceId));
+        const tous = (dossier.episodes || []).filter(e => e && e.id);
+        const lireSeance = (seance) => ({ seance, observations: duDossier.filter(o => o.inscription.seanceId === seance.id).sort(parDate) });
+        const episodes = tous.map((episode, rang) => {
+            const lues = ((episode.seances) || []).filter(x => x && x.id).slice().sort(plusRecentDAbord).map(lireSeance);
+            const interventions = ((episode.interventions) || []).filter(x => x && x.id);
+            const connues = new Set(interventions.map(x => x.id));
+            return {
+                episode, rang, enCours: !episode.fin,
+                interventions: interventions.slice().sort((a, b) => plusRecentDAbord({ date: a.debut, horodatage: a.horodatage }, { date: b.debut, horodatage: b.horodatage }))
+                    .map(intervention => ({ intervention, seances: lues.filter(x => x.seance.interventionId === intervention.id) })),
+                seancesSansIntervention: lues.filter(x => !connues.has(x.seance.interventionId)),
+                observationsSansSeance: sansSeance.filter(o => episodeDeLObservation(tous, o.inscription) === episode).sort(parDate)
+            };
+        }).sort((a, b) => String(b.episode.debut || '').localeCompare(String(a.episode.debut || '')) || b.rang - a.rang);
+        return { dossier, processus, episodes, seances: seances.length };
+    }
+
+    /** Le nom d'un niveau dans une échelle, par son code ; le code lui-même s'il n'y est plus. */
+    function nomDuNiveau(echelle, code) {
+        const n = ((echelle && echelle.niveaux) || []).find(x => x && codeNorme(x.code) === codeNorme(code));
+        return n ? (n.nom || n.code) : String(code == null ? '' : code);
+    }
+
+    /* ------------------------------------------------------------------ La correction d'un DA (fonction pure) */
+
+    /**
+     * Le DA d'un·e élève change : l'ATTRIBUT `da` de ses dossiers suit, dans tous les services. Rien d'autre n'est
+     * touché : ni l'identité du dossier, ni une séance, ni une observation. Modifie `stock` en place (appelée par
+     * `CorrectionDA.FAMILLES` sur la valeur lue dans la file). Rend le nombre de dossiers touchés.
+     */
+    function corrigerDA(stock, ancien, nouveau) {
+        if (etatDuStock(stock) !== 'lisible') return 0;
+        let touches = 0;
+        Object.keys(stock.services).forEach(coursId => {
+            const s = stock.services[coursId];
+            ((s && Array.isArray(s.dossiers)) ? s.dossiers : []).forEach(d => {
+                if (d && String(d.da).trim() !== '' && String(d.da).trim() === String(ancien).trim()) { d.da = String(nouveau); touches++; }
+            });
+        });
+        return touches;
+    }
+
+    /* ================================================================== LE STOCKAGE */
+
+    function cleStock() {
+        return (typeof window.estEnModeDemo === 'function' && window.estEnModeDemo()) ? CLE_DEMO : CLE;
+    }
+
+    function brut() {
+        return (typeof db !== 'undefined') ? db.getSync(cleStock(), null) : null;   // eslint-disable-line no-undef
+    }
+
+    /** Le stock lu (une copie) ; illisible ou absent : vide. Lecture seule. */
+    function lire() { return lireStock(brut()); }
+
+    /**
+     * Le service d'un cours, lu. S'il n'a encore rien écrit : un service PROPOSÉ (`propose: true`, son échelle de départ,
+     * rien d'autre), qui n'est rangé nulle part tant qu'aucun geste n'écrit.
+     */
+    function lireService(coursId) {
+        if (!coursId) return null;
+        const range = serviceDe(lire(), coursId);
+        return range || Object.assign(serviceNeuf(coursId), { propose: true });
+    }
+
+    /**
+     * Écrit dans le service d'un cours, dans la file de la clé. `geste(service, stock)` modifie le service en place et
+     * rend un motif de refus, ou rien. Un stock illisible ou d'une version plus récente refuse : on n'écrase jamais ce
+     * qu'on ne sait pas lire.
+     * @returns {Promise<{ok:boolean, motif?:string}>}
+     */
+    async function _ecrire(coursId, nomDuGeste, geste, options) {
+        if (!coursId) return { ok: false, motif: MOTIFS.SANS_SERVICE };
+        let refus = null;
+        const ecrite = await modifierEtAnnoncer(cleStock(), (lu) => {   // eslint-disable-line no-undef
+            const etat = etatDuStock(lu);
+            if (etat === 'illisible') { refus = MOTIFS.STOCK_ILLISIBLE; return undefined; }
+            if (etat === 'plus-recent') { refus = MOTIFS.STOCK_PLUS_RECENT; return undefined; }
+            const stock = lireStock(lu);
+            stock.version = VERSION;   // un stock de la version 1 prend le numéro courant au premier geste qui écrit ; rien d'autre n'y est réécrit
+            const maintenant = new Date();
+            if (!stock.services[String(coursId)]) stock.services[String(coursId)] = serviceNeuf(coursId, maintenant);
+            const service = serviceDe(stock, coursId);
+            refus = geste(service, stock) || null;
+            if (refus) return undefined;
+            service.dateModification = maintenant.toISOString();
+            return stock;
+        }, null, { geste: nomDuGeste, discret: !!(options && options.discret) }).catch(() => undefined);
+        if (refus) return { ok: false, motif: refus };
+        return { ok: ecrite !== undefined };
+    }
+
+    /* ------------------------------------------------------------------ Les magasins donnés aux modules de cibles */
+
+    /** Le magasin des processus (un ensemble de cibles, un seul par service), pour `EnsemblesCibles`. */
+    function magasinEnsembles(coursId) {
+        return {
+            lire: () => { const s = lireService(coursId); return s ? [s.ensemble] : []; },
+            modifier: async (mutateur, defaut, options) => {
+                let rendu;
+                const r = await _ecrire(coursId, (options && options.geste) || 'Enregistrer les processus', (service) => {
+                    const liste = mutateur([service.ensemble]);
+                    if (!Array.isArray(liste)) return MOTIFS.SANS_SERVICE;
+                    const ecrit = liste.find(e => e && e.id === service.ensemble.id);
+                    if (!ecrit) return MOTIFS.SANS_SERVICE;
+                    // `normaliserCibles` ne garde pas `echelleId` : il est reposé ici, pour le jour où un processus aura son échelle.
+                    const echelles = new Map(service.ensemble.cibles.filter(c => c && c.id && c.echelleId).map(c => [c.id, c.echelleId]));
+                    service.ensemble = Object.assign({}, ecrit, { coursId: String(coursId),
+                        cibles: (ecrit.cibles || []).map(c => (echelles.has(c.id) ? Object.assign({}, c, { echelleId: echelles.get(c.id) }) : c)) });
+                    rendu = liste;
+                    return null;
+                }, options);
+                return r.ok ? rendu : undefined;
+            }
+        };
+    }
+
+    /**
+     * Le magasin des observations, pour `InscriptionsCibles`. Ce que le module ajoute AU BOUT de la liste est rangé comme
+     * observation, rattaché à `seanceId` s'il est donné. Rien de ce qui précède n'est réécrit.
+     */
+    function magasinObservations(coursId, seanceId) {
+        return {
+            lire: () => { const s = lireService(coursId); return s ? s.observations.filter(Boolean).map(versInscription) : []; },
+            modifier: async (mutateur, defaut, options) => {
+                let rendu;
+                const r = await _ecrire(coursId, (options && options.geste) || 'Inscrire une observation', (service) => {
+                    const avant = service.observations.filter(Boolean).map(versInscription);
+                    const apres = mutateur(avant);
+                    if (apres === undefined) return MOTIFS.SANS_SERVICE;   // le module a refusé : son motif à lui est déjà dit
+                    const neuves = (Array.isArray(apres) ? apres : []).slice(avant.length);
+                    const episodeDe = (e) => (seanceId || e.type !== 'inscription') ? null
+                        : episodeALInscription(service.dossiers.find(d => d && d.id === e.da), e.date);
+                    service.observations = service.observations.concat(neuves.map(e => versObservation(e, seanceId, episodeDe(e))));
+                    rendu = apres;
+                    return null;
+                }, options);
+                return r.ok ? rendu : undefined;
+            }
+        };
+    }
+
+    /* ------------------------------------------------------------------ Les gestes */
+
+    /** Pose les niveaux de l'échelle du service : un code et un nom par niveau, du plus bas au plus haut. */
+    async function enregistrerEchelle(coursId, saisis) {
+        return _ecrire(coursId, 'Enregistrer l\'échelle', (service) => {
+            const refus = motifsRefusNiveaux(saisis, codesInscrits(service));
+            if (refus.length) return refus[0];
+            const echelle = service.echelles.find(e => e && e.id === service.echelleId);
+            const maintenant = new Date().toISOString();
+            if (!echelle) {
+                const neuve = { id: idNeuf('ECHS_'), nom: NOM_ECHELLE, niveaux: niveauxDOffice(saisis, []), dateCreation: maintenant, dateModification: maintenant };
+                service.echelles.push(neuve);
+                service.echelleId = neuve.id;
+                return null;
+            }
+            echelle.niveaux = niveauxDOffice(saisis, echelle.niveaux);
+            echelle.dateModification = maintenant;
+            return null;
+        });
+    }
+
+    /** Ajoute un processus, ou modifie celui qui porte `saisie.id`. Passe par `EnsemblesCibles.enregistrer`, avec le magasin du service. */
+    async function enregistrerProcessus(coursId, saisie) {
+        const service = lireService(coursId);
+        if (!service) return { ok: false, motif: MOTIFS.SANS_SERVICE };
+        const cibles = processusDe(service);
+        const idModifie = saisie && saisie.id ? String(saisie.id) : null;
+        const refus = motifsRefusProcessus(saisie, cibles, idModifie);
+        if (refus.length) return { ok: false, motif: refus[0] };
+        // Un service encore proposé n'a pas d'ensemble rangé : un premier geste discret le range, puis l'ensemble se relit.
+        if (service.propose) {
+            const r = await _ecrire(coursId, 'Ajouter un processus', () => null, { discret: true });
+            if (!r.ok) return r;
+        }
+        const range = lireService(coursId);
+        const rangees = processusDe(range);
+        const ancien = idModifie ? (rangees.find(c => c.id === idModifie) || null) : null;
+        const processus = processusDepuisSaisie(saisie, ancien);
+        const suite = ancien ? rangees.map(c => (c.id === ancien.id ? processus : c)) : rangees.concat([processus]);
+        const ok = await window.EnsemblesCibles.enregistrer({ id: range.ensemble.id, coursId: String(coursId), cibles: suite },
+            { geste: ancien ? 'Modifier un processus' : 'Ajouter un processus', magasin: magasinEnsembles(coursId) });
+        return ok ? { ok: true, processus } : { ok: false };
+    }
+
+    /**
+     * Ouvre le dossier d'un·e élève : son premier épisode s'ouvre d'office aujourd'hui. Un·e élève qui a déjà un dossier
+     * (même DA) n'en reçoit pas un second.
+     */
+    async function ouvrirDossier(coursId, eleve) {
+        let dossier = null;
+        const r = await _ecrire(coursId, 'Ouvrir un dossier', (service) => {
+            const e = eleve || {};
+            if (texte(e.nom, 100) === '' && texte(e.prenom, 100) === '') return MOTIFS.SANS_NOM;
+            const da = texte(e.da, 20);
+            if (da !== '' && service.dossiers.some(d => d && String(d.da) === da)) return MOTIFS.DOSSIER_DEJA_OUVERT;
+            dossier = dossierNeuf(e, dateDuJour());
+            service.dossiers.push(dossier);
+            return null;
+        });
+        return r.ok ? { ok: true, dossier } : r;
+    }
+
+    /** Le dossier d'un service par son identité, ses épisodes en liste ; ou null. */
+    function _dossierDe(service, dossierId) {
+        const dossier = service.dossiers.find(d => d && d.id === dossierId);
+        if (dossier) dossier.episodes = Array.isArray(dossier.episodes) ? dossier.episodes : [];
+        return dossier || null;
+    }
+
+    /**
+     * Inscrit une séance dans l'épisode en cours du dossier ; s'il n'y en a aucun, un épisode s'ouvre d'office aujourd'hui
+     * (`ouvertDOffice` le dit à l'appelant, qui le dit à l'écran). `saisie.interventionId` (facultatif) la rattache à une
+     * intervention DE CET ÉPISODE.
+     */
+    async function inscrireSeance(coursId, dossierId, saisie) {
+        const refus = motifsRefusSeance(saisie);
+        if (refus.length) return { ok: false, motif: refus[0] };
+        let seance = null, ouvertDOffice = false;
+        const r = await _ecrire(coursId, 'Inscrire une séance', (service) => {
+            const dossier = _dossierDe(service, dossierId);
+            if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
+            let episode = episodeOuvert(dossier);
+            const voulue = saisie && saisie.interventionId ? String(saisie.interventionId) : null;
+            if (voulue && !(episode && (episode.interventions || []).some(x => x && x.id === voulue))) return MOTIFS.INTERVENTION_AUTRE_EPISODE;
+            if (!episode) { episode = episodeNeuf(dateDuJour()); dossier.episodes.push(episode); ouvertDOffice = true; }
+            episode.seances = Array.isArray(episode.seances) ? episode.seances : [];
+            seance = seanceNeuve(saisie);
+            episode.seances.push(seance);
+            return null;
+        });
+        return r.ok ? { ok: true, seance, ouvertDOffice } : r;
+    }
+
+    /* ------------------------------------------------------------------ Lot 2 : l'épisode, l'intervention (3 déc. 2026) */
+
+    /** Ferme un épisode : pose sa date de fin. Rien ne s'efface ; `rouvrirEpisode` le défait. */
+    async function fermerEpisode(coursId, dossierId, episodeId, fin, dateEnMots) {
+        return _ecrire(coursId, 'Fermer l\'épisode', (service) => {
+            const dossier = _dossierDe(service, dossierId);
+            if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
+            const episode = dossier.episodes.find(e => e && e.id === episodeId);
+            if (!episode) return MOTIFS.EPISODE_INTROUVABLE;
+            if (episode.fin) return MOTIFS.EPISODE_DEJA_FERME;
+            const refus = motifsRefusFermeture(episode, fin, dateEnMots);
+            if (refus.length) return refus[0];
+            episode.fin = String(fin);
+            return null;
+        });
+    }
+
+    /** Rouvre un épisode fermé (une fermeture faite par erreur se défait). Refusé si un autre épisode est en cours. */
+    async function rouvrirEpisode(coursId, dossierId, episodeId) {
+        return _ecrire(coursId, 'Rouvrir l\'épisode', (service) => {
+            const dossier = _dossierDe(service, dossierId);
+            if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
+            const episode = dossier.episodes.find(e => e && e.id === episodeId);
+            if (!episode) return MOTIFS.EPISODE_INTROUVABLE;
+            if (!episode.fin) return MOTIFS.EPISODE_PAS_FERME;
+            if (episodeOuvert(dossier)) return MOTIFS.EPISODE_DEJA_EN_COURS;
+            episode.fin = null;
+            return null;
+        });
+    }
+
+    /** Ouvre un nouvel épisode à la date donnée. Refusé si un épisode est en cours. */
+    async function ouvrirEpisode(coursId, dossierId, debut) {
+        let episode = null;
+        const r = await _ecrire(coursId, 'Ouvrir un épisode', (service) => {
+            const dossier = _dossierDe(service, dossierId);
+            if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
+            if (!dateValide(debut)) return MOTIFS.DATE;
+            if (episodeOuvert(dossier)) return MOTIFS.EPISODE_DEJA_EN_COURS;
+            episode = episodeNeuf(debut);
+            dossier.episodes.push(episode);
+            return null;
+        });
+        return r.ok ? { ok: true, episode } : r;
+    }
+
+    /** Ajoute une intervention à l'épisode EN COURS du dossier : un nom, le besoin, un début, une fin facultative. */
+    async function ajouterIntervention(coursId, dossierId, saisie) {
+        const refus = motifsRefusIntervention(saisie);
+        if (refus.length) return { ok: false, motif: refus[0] };
+        let intervention = null;
+        const r = await _ecrire(coursId, 'Ajouter une intervention', (service) => {
+            const dossier = _dossierDe(service, dossierId);
+            if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
+            const episode = episodeOuvert(dossier);
+            if (!episode) return MOTIFS.EPISODE_INTROUVABLE;
+            episode.interventions = Array.isArray(episode.interventions) ? episode.interventions : [];
+            intervention = interventionNeuve(saisie);
+            episode.interventions.push(intervention);
+            return null;
+        });
+        return r.ok ? { ok: true, intervention } : r;
+    }
+
+    /** Termine une intervention (pose sa fin), ou la reprend (`fin` nul : la fin est retirée). Rien ne s'efface. */
+    async function _poserFinIntervention(coursId, dossierId, interventionId, fin, geste) {
+        return _ecrire(coursId, geste, (service) => {
+            const dossier = _dossierDe(service, dossierId);
+            if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
+            const x = interventionsDuDossier(dossier).find(y => y.intervention.id === interventionId);
+            if (!x) return MOTIFS.INTERVENTION_INTROUVABLE;
+            if (fin === null) {
+                if (!x.intervention.fin) return MOTIFS.INTERVENTION_PAS_TERMINEE;
+                x.intervention.fin = null;
+                return null;
+            }
+            if (x.intervention.fin) return MOTIFS.INTERVENTION_DEJA_TERMINEE;
+            if (!dateValide(fin)) return MOTIFS.DATE;
+            if (String(fin) < String(x.intervention.debut || '')) return MOTIFS.FIN_AVANT_DEBUT;
+            x.intervention.fin = String(fin);
+            return null;
+        });
+    }
+    function terminerIntervention(coursId, dossierId, interventionId, fin) { return _poserFinIntervention(coursId, dossierId, interventionId, fin, 'Terminer l\'intervention'); }
+    function reprendreIntervention(coursId, dossierId, interventionId) { return _poserFinIntervention(coursId, dossierId, interventionId, null, 'Reprendre l\'intervention'); }
+
+    /**
+     * Rattache une séance DÉJÀ INSCRITE à une intervention de son épisode, ou la détache (`interventionId` nul). Seul le
+     * champ `interventionId` de cette séance change, au geste ; aucune autre séance n'est touchée.
+     */
+    async function rattacherSeance(coursId, dossierId, seanceId, interventionId) {
+        return _ecrire(coursId, 'Rattacher la séance', (service) => {
+            const dossier = _dossierDe(service, dossierId);
+            if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
+            const x = seancesDuDossier(dossier).find(y => y.seance.id === seanceId);
+            if (!x) return MOTIFS.SEANCE_INTROUVABLE;
+            const voulue = interventionId ? String(interventionId) : null;
+            if (voulue && !(x.episode.interventions || []).some(i => i && i.id === voulue)) return MOTIFS.INTERVENTION_AUTRE_EPISODE;
+            x.seance.interventionId = voulue;
+            return null;
+        });
+    }
+
+    /**
+     * Inscrit une observation sur un processus : un niveau, ou une simple remarque, avec ses critères. Elle porte toujours
+     * sa date ; `seanceId` la rattache à une séance du dossier (facultatif). Passe par `InscriptionsCibles.inscrire`.
+     * @param {{dossierId, cibleId, niveau, noteBreve, reponses, date, seanceId}} saisie - `reponses` : { [critereId]: true|false }
+     */
+    async function inscrireObservation(coursId, saisie) {
+        const q = saisie || {};
+        const IC = window.InscriptionsCibles;
+        const service = lireService(coursId);
+        if (!service) return { ok: false, motif: MOTIFS.SANS_SERVICE };
+        const dossier = service.dossiers.find(d => d && d.id === q.dossierId);
+        if (!dossier) return { ok: false, motif: MOTIFS.DOSSIER_INTROUVABLE };
+        const cible = processusDe(service).find(c => c.id === q.cibleId);
+        if (!cible) return { ok: false, motif: MOTIFS.SANS_PROCESSUS };
+        if (q.seanceId && !seancesDuDossier(dossier).some(x => x.seance.id === q.seanceId)) return { ok: false, motif: MOTIFS.SEANCE_INTROUVABLE };
+        const echelle = echelleDuProcessus(service, cible);
+        const entree = { da: dossier.id, ensembleId: service.ensemble.id, cibleId: cible.id, niveau: q.niveau, echelleId: echelle ? echelle.id : null,
+            date: q.date, productionId: null, origine: IC.ORIGINES.OBSERVATION, noteBreve: q.noteBreve, criteres: IC.etatDesCriteres(cible, q.reponses || {}) };
+        const refus = IC.motifsRefus(entree, echelle);
+        if (refus.length) return { ok: false, motif: refus[0] };
+        return IC.inscrire([entree], { geste: IC.lireNiveau(q.niveau) === null ? 'Inscrire une remarque' : 'Inscrire un niveau',
+            magasin: magasinObservations(coursId, q.seanceId || null) });
+    }
+
+    /** Annule une observation : une entrée de plus, l'observation reste. */
+    async function annulerObservation(coursId, observationId) {
+        return window.InscriptionsCibles.annuler(observationId, '', { geste: 'Annuler une observation', magasin: magasinObservations(coursId, null) });
+    }
+
+    window.DossiersService = {
+        CLE, CLE_DEMO, FORMAT, VERSION, MOTIFS, NOM_ECHELLE,
+        LONGUEUR_DESCRIPTION, LONGUEUR_ETIQUETTE, LONGUEUR_CODE, LONGUEUR_NOM_NIVEAU, LONGUEUR_NOM_INTERVENTION, LONGUEUR_BESOIN,
+        dateDuJour, dateValide,
+        stockVide, etatDuStock, lireStock,
+        niveauxDOffice, codesInscrits, motifsRefusNiveaux, echelleDeDepart,
+        serviceNeuf, serviceDe, echelleDuProcessus, echelleDuService, processusDe, processusDepuisSaisie, motifsRefusProcessus,
+        episodeNeuf, dossierNeuf, episodeOuvert, seancesDuDossier, motifsRefusSeance, seanceNeuve,
+        episodeDeLaSeance, interventionsDuDossier, derniereSeanceDe, motifsRefusFermeture, motifsRefusIntervention, interventionNeuve,
+        banqueInterventions, episodeDeLaDate, episodeDeLObservation, episodeALInscription, daProvisoire,
+        versInscription, versObservation, relireDossier, nomDuNiveau, corrigerDA,
+        cleStock, lire, lireService, magasinEnsembles, magasinObservations,
+        enregistrerEchelle, enregistrerProcessus, ouvrirDossier, inscrireSeance, inscrireObservation, annulerObservation,
+        fermerEpisode, rouvrirEpisode, ouvrirEpisode, ajouterIntervention, terminerIntervention, reprendreIntervention, rattacherSeance
+    };
+})();

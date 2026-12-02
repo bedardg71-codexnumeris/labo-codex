@@ -2620,6 +2620,11 @@ var LIBELLES_DES_CLES = {
     // Lot « Le devis ministériel » (28 nov. 2026) : la réserve des devis numérisés, une liste à `id` (la fusion la
     // traite devis par devis). Mots de travail, à relire (TEXTES-2026-11-28-devis-ministeriel.md).
     devisMinisteriels: { nom: 'tes devis ministériels', ou: 'Conception › Apporter mon matériel', unite: 'devis' },
+    // Orthopédagogie, lot 1 (2 déc. 2026) : un OBJET (pas une liste à `id`) : la fusion le traite d'un bloc, ici ou
+    // l'autre. Mots PROPOSÉS (TEXTES-2026-12-02-ortho-lot-1.md, T100 et T101).
+    // Le mot du service vient du point unique (js/mots-nature.js), lu au moment de le dire (un accesseur : rien au chargement).
+    dossiersService: { get nom() { return 'les dossiers de ton ' + motsNature('service').objetLong; },
+        get ou() { return 'Suivi › ' + motNature('service'); }, unite: 'dossier' },
     interventions: { nom: 'les interventions' },
     // Lot 2 « Par standards » (21 nov. 2026) : une liste où l'on ajoute (une annulation est une entrée de plus) ; la fusion
     // en fait l'union, sans conflit. Mots PROPOSÉS (TEXTES-2026-11-21-par-standards-lot-2.md, H2).

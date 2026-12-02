@@ -191,21 +191,31 @@
 
     /* ------------------------------------------------------------------ Lire, écrire */
 
-    function lireTous() {
+    /*
+     * LE MAGASIN EN PARAMÈTRE (2 déc. 2026, lot 1 de l'orthopédagogie) : `{ lire(), modifier(mutateur, defaut, options) }`.
+     * SANS magasin, rien ne change : le trimestre (`cle(CLE)`). Le service d'orthopédagogie donne le sien
+     * (js/orthopedagogie/dossiers-service.js) : ses processus vivent hors trimestre.
+     */
+    function estUnMagasin(m) {
+        return !!m && typeof m.lire === 'function' && typeof m.modifier === 'function';
+    }
+
+    function lireTous(magasin) {
+        if (estUnMagasin(magasin)) { const lus = magasin.lire(); return Array.isArray(lus) ? lus : []; }
         const liste = (typeof db !== 'undefined' && typeof cle === 'function') ? db.getSync(cle(CLE), []) : [];
         return Array.isArray(liste) ? liste : [];
     }
 
-    function lireParId(id) {
+    function lireParId(id, magasin) {
         if (!id) return null;
-        return lireTous().find(e => e && e.id === id) || null;
+        return lireTous(magasin).find(e => e && e.id === id) || null;
     }
 
     /**
      * Range un ensemble (ajout, ou remplacement de celui qui a le même id). La date de création d'un ensemble déjà
      * rangé est gardée. Aucun autre ensemble n'est touché.
      * @param {{id:string, coursId:(string|null), cibles:Array}} ensemble
-     * @param {{geste?:string}} [options]
+     * @param {{geste?:string, magasin?:Object}} [options] - `magasin` : où écrire (absent : le trimestre)
      * @returns {Promise<boolean>} vrai si l'écriture a eu lieu
      */
     async function enregistrer(ensemble, options) {
@@ -229,7 +239,10 @@
             return liste;
         };
         // `modifierEtAnnoncer` (modes.js) : l'écriture dans la file par clé, et le témoin qui parle en cas d'échec.
-        const ecrite = await modifierEtAnnoncer(cle(CLE), mutateur, [], { geste: geste, discret: true })
+        const magasin = options && options.magasin;
+        const ecrite = await (estUnMagasin(magasin)
+            ? Promise.resolve().then(() => magasin.modifier(mutateur, [], { geste: geste, discret: true }))
+            : modifierEtAnnoncer(cle(CLE), mutateur, [], { geste: geste, discret: true }))
             .catch(() => undefined);
         return ecrite !== undefined;
     }

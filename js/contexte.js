@@ -21,6 +21,9 @@ function mettreAJourContexteEntete() {
     // Lot E (consigne du 12 sept. 2026, 11 h) : la barre de Suivi suit aussi le contexte (« Interventions » n'a pas
     // d'onglet sur un service) — une bascule de contexte ne repasse pas par afficherSection (navigation.js).
     if (typeof rafraichirSousNavigationSelonContexte === 'function') rafraichirSousNavigationSelonContexte();
+    // Orthopédagogie, lot 1 (2 déc. 2026) : la vue d'orthopédagogie se déduit du contexte actif (elle s'ouvre d'office
+    // sur un service, se retire sur un cours). Même chemin commun que la barre de Suivi ; rien n'est écrit.
+    if (window.HoteOrthopedagogie) window.HoteOrthopedagogie.suivreContexte();
     rafraichirAffichageGroupeEntete();
 }
 

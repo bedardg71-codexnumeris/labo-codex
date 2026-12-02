@@ -80,7 +80,8 @@ test('bureau (1440) : bande du haut de 84 px, logo de 60, mots centrés sur la p
     expect(anon.top).toBe(groupe.top);
     // Libellés courts des onglets (Suivi) ; le titre de la page garde le long
     const onglets = await page.locator('#sous-navigation button').allTextContents();
-    expect(onglets).toEqual(['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Rencontres', 'Animation']);
+    // ↻ 2 déc. 2026 (orthopédagogie, lot 1 ; autorisation de Grégoire, 9 h 42, pour `js/config.js` ligne 80) : « Rencontres » devient « Orthopédagogie ».
+    expect(onglets).toEqual(['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Orthopédagogie', 'Animation']);
     expect(await page.locator('#suivi-groupe h2').first().textContent()).toContain('Suivi du groupe');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1440);
     expect(erreurs).toEqual([]);
