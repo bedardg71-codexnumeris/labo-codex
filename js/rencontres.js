@@ -143,6 +143,17 @@ function afficherTroisQuestionsRencontres() {
 }
 
 /**
+ * La première phrase des trois questions. Par Suivi ou par la carte de l'accueil : celle d'avant, qui parle de rencontres.
+ * Par la ligne « Vue d'orthopédagogie » du menu (`pourDossiers`, 2 déc. 2026, texte de Cowork) : on y vient pour ouvrir
+ * des dossiers. Mots fixes, et le nom du service par le point unique.
+ */
+function _introTroisQuestions(options, mots) {
+    return options.pourDossiers
+        ? `Pour ouvrir tes dossiers, l'application a besoin de trois choses. Elle crée ensuite ton ${mots.objetLong}.`
+        : `Pour tenir tes rencontres ici, l'application a besoin de trois choses. Elle crée ensuite ton ${mots.objetLong}, visible dans Cadre, tel quel.`;
+}
+
+/**
  * Les trois questions, sur un seul écran : les dates du trimestre (seulement s'il n'en
  * existe aucun), le nom du service, la liste des élèves — puis « Créer mon service ».
  */
@@ -174,7 +185,7 @@ function afficherTroisQuestions(conteneur, options) {
 
     conteneur.innerHTML = `
         <div class="carte">
-            <p class="text-muted">Pour tenir tes rencontres ici, l'application a besoin de trois choses. Elle crée ensuite ton ${mots.objetLong}, visible dans Cadre, tel quel.</p>
+            <p class="text-muted" id="rencontres-intro-questions">${_introTroisQuestions(options, mots)}</p>
             ${questionTrimestre}
             <div class="carte u-mb-15">
                 <h4 class="intervention-mt-0">2. Le nom de ton ${mots.objet}</h4>
@@ -461,7 +472,7 @@ window.afficherTroisQuestionsDans = function (conteneur) {
     if (!conteneur) return;
     const deSuivi = document.getElementById('conteneurRencontres');
     if (deSuivi && deSuivi !== conteneur) deSuivi.innerHTML = '<div id="listeRencontres"></div>';   // security-ok: chaîne littérale, sans donnée
-    afficherTroisQuestions(conteneur, { sansTrimestre: !_trimestreActifOuNull() });
+    afficherTroisQuestions(conteneur, { sansTrimestre: !_trimestreActifOuNull(), pourDossiers: true });
 };
 window.listerServicesRencontres = function () { const t = _trimestreActifOuNull(); return t ? _servicesDuTrimestre(t) : []; };
 window.activerServiceRencontres = activerServiceRencontres;

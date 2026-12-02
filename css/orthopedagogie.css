@@ -15,8 +15,32 @@ body.vue-ortho #entete-menu-panneau > :not(#menu-ortho-etendue) {
     display: none !important;
 }
 
-body.vue-ortho #entete-menu-panneau > #menu-ortho-etendue {
+/* 2 déc. 2026 (retouche D2, demandée par Grégoire) : dans la vue, le menu garde aussi « Signaler » (la même ligne, la même
+   fenêtre que partout) : les orthopédagogues y vivent et envoient un rapport sans en sortir. Le `:not(#menu-vue-etendue)`
+   ne change rien à ce qui est visé : il donne à la règle le poids qu'il faut pour l'emporter sur celle de la vue simple,
+   quand la vue s'est ouverte par-dessus elle. « Aide » n'y est pas : elle ouvre une section de la vue étendue. */
+body.vue-ortho #entete-menu-panneau > #menu-ortho-etendue,
+body.vue-ortho #entete-menu-panneau > [data-action="ouvrirModalRapportBug"]:not(#menu-vue-etendue) {
     display: flex !important;
+}
+
+/* 2 déc. 2026 (retouche D1, vue par Grégoire sur l'iPad) : le sous-titre « Crée ton service d'orthopédagogie » débordait
+   du menu (210 px, mots sur une ligne) et son dernier mot était coupé. Les deux lignes de la vue laissent leur texte
+   passer à la ligne, dans les trois menus (vue simple, vue étendue, vue d'orthopédagogie). */
+#menu-ortho-vue,
+#menu-ortho-etendue {
+    height: auto;
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+#menu-ortho-vue .entete-menu-mot,
+#menu-ortho-etendue .entete-menu-mot {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+    line-height: 1.25;
 }
 
 body:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-etendue,

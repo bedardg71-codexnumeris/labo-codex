@@ -147,3 +147,8 @@ départ du menu « Niveau ». Il en est la dernière option, et se choisit expr�
 Le titre des trois questions ouvertes par le menu est le texte 77, « Vue d’orthopédagogie ». Leurs textes à elles sont ceux de `js/rencontres.js`, inchangés (« Pour tenir tes rencontres ici, l'application a besoin de trois choses… »).
 
 Un texte hors de la vue change avec le rapport « Signaler » : la bulle du bouton (`js/accompagnement-contenu-hover.js`) dit « tes 100 dernières actions » à la place de « tes 20 dernières actions ». Sa dernière phrase, « Une action garde le début du texte cliqué », est fausse depuis le 22 oct. (#1075) : je ne l'ai pas touchée, elle est à toi.
+
+## Retouches D du 2 déc.
+
+176. Pour ouvrir tes dossiers, l'application a besoin de trois choses. Elle crée ensuite ton service d’orthopédagogie.  
+    *texte de Cowork : la première phrase des trois questions, quand on y arrive par la ligne « Vue d’orthopédagogie » du menu (`js/rencontres.js`). Par Suivi ou par la carte de l'accueil, la phrase d'avant reste : « Pour tenir tes rencontres ici, l'application a besoin de trois choses. Elle crée ensuite ton service d’orthopédagogie, visible dans Cadre, tel quel. » La phrase sous « 3. Tes élèves » n'est pas touchée*

@@ -137,3 +137,102 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
         expect(erreurs).toEqual([]);
     });
 });
+
+// 2 déc. 2026 — RETOUCHES D, vues à l'essai de Grégoire sur l'iPad (14 h 18 à 14 h 21).
+//   D1  le sous-titre « Crée ton service d'orthopédagogie » débordait du menu ☰ et son dernier mot était coupé : dans les
+//       trois menus (vue simple, vue étendue, vue d'orthopédagogie), à 1180 et à 820 px, aucun texte ne sort du menu ;
+//   D2  le menu de la vue d'orthopédagogie offre « Signaler » (la même fenêtre que partout), pas « Aide » ; le journal du
+//       rapport y note l'écran de la vue, et un clic dans la fenêtre du rapport n'y entre pas (#1280) ;
+//   D3  les trois questions ouvertes par le menu disent « Pour ouvrir tes dossiers… » ; par l'accueil, la phrase d'avant.
+
+/** Le menu ouvert : chaque texte de chaque ligne visible tient dans le panneau, et le panneau dans la fenêtre. */
+async function menuTient(page) {
+    const mesure = await page.evaluate(() => {
+        const panneau = document.getElementById('entete-menu-panneau').getBoundingClientRect();
+        const dehors = [];
+        document.querySelectorAll('#entete-menu-panneau > button').forEach((ligne) => {
+            if (ligne.offsetParent === null) return;
+            // Le TEXTE lui-même (une boîte peut tenir dans le menu pendant que son texte, sur une seule ligne, en sort).
+            ligne.querySelectorAll('span').forEach((mot) => {
+                if (mot.children.length || !mot.textContent.trim()) return;
+                const etendue = document.createRange();
+                etendue.selectNodeContents(mot);
+                const r = etendue.getBoundingClientRect();
+                if (r.right > panneau.right + 0.5 || r.left < panneau.left - 0.5) dehors.push(mot.textContent.trim().slice(0, 40));
+            });
+            const l = ligne.getBoundingClientRect();
+            if (l.right > panneau.right + 0.5) dehors.push('ligne : ' + ligne.id);
+        });
+        return { dehors, panneauDansLaFenetre: panneau.right <= window.innerWidth + 0.5 && panneau.left >= -0.5, lignes: Array.from(document.querySelectorAll('#entete-menu-panneau > button')).filter((b) => b.offsetParent !== null).length };
+    });
+    expect(mesure.dehors).toEqual([]);
+    expect(mesure.panneauDansLaFenetre).toBe(true);
+    return mesure.lignes;
+}
+
+for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', width: 820, height: 1180 }]) {
+    test.describe(`retouches D — à ${largeur.nom} px de large`, () => {
+        test.use({ viewport: { width: largeur.width, height: largeur.height } });
+
+        test('les trois menus tiennent leurs textes ; « Signaler » depuis la vue ; la phrase des trois questions', async ({ page }) => {
+            const erreurs = await ouvrir(page);
+
+            // D1 — le menu de la vue simple : « Vue étendue » et « Vue d'orthopédagogie », son sous-titre en entier.
+            await page.locator('#entete-menu-bouton').click();
+            await expect(ligneOrtho(page).locator('.entete-menu-sous')).toHaveText('Crée ton service d’orthopédagogie');
+            expect(await menuTient(page)).toBe(2);
+            const sousTitre = await ligneOrtho(page).locator('.entete-menu-sous').evaluate((el) => ({ lignes: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight || '15')), ligne: Math.round(el.closest('button').getBoundingClientRect().height) }));
+            expect(sousTitre.ligne).toBeGreaterThanOrEqual(44);
+
+            // D3 — par le menu : la phrase qui parle de dossiers ; « 3. Tes élèves » garde sa phrase.
+            await ligneOrtho(page).click();
+            await expect(page.locator('#rencontres-intro-questions')).toHaveText('Pour ouvrir tes dossiers, l\'application a besoin de trois choses. Elle crée ensuite ton service d’orthopédagogie.');
+            await expect(page.locator('#ortho-avant-service')).toContainText('Sans numéro de DA, un numéro provisoire est attribué. Tu pourras compléter la liste plus tard dans Cadre › Trimestre.');
+
+            // D1 — le menu de l'écran des trois questions (la vue est posée) : « Signaler » et « Vue étendue ».
+            await page.locator('#entete-menu-bouton').click();
+            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Signaler', /^Vue étendue/]);
+            expect(await menuTient(page)).toBe(2);
+            await page.keyboard.press('Escape');
+
+            // D3 — par la carte de l'accueil (vue étendue) : la phrase d'avant, inchangée.
+            await page.locator('#ortho-revenir').click();
+            await page.locator('#entete-menu-bouton').click();
+            await page.locator('#menu-vue-etendue').click();
+            await page.locator('#entete-menu-bouton').click();
+            await expect(page.locator('#menu-vue-simple')).toBeVisible();
+            await expect(ligneOrtho(page)).toBeVisible();
+            await menuTient(page);   // D1 — le menu de la vue étendue, toutes ses lignes
+            await page.keyboard.press('Escape');
+            await page.locator('.accueil-porte', { hasText: 'Tu es orthopédagogue ?' }).getByRole('button', { name: 'Commencer' }).click();
+            await expect(page.locator('#rencontres-intro-questions')).toHaveText('Pour tenir tes rencontres ici, l\'application a besoin de trois choses. Elle crée ensuite ton service d’orthopédagogie, visible dans Cadre, tel quel.');
+            await repondreAuxTroisQuestions(page);
+            await expect(page.locator('body')).toHaveClass(/vue-ortho/);
+
+            // D2 — dans la vue : « Signaler » et « Vue étendue », pas « Aide ». La fenêtre du rapport s'ouvre sans quitter la vue.
+            await page.locator('#orthopedagogie-hote').getByRole('button', { name: 'Processus et échelle' }).click();
+            await page.locator('#entete-menu-bouton').click();
+            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Signaler', /^Vue étendue/]);
+            await expect(page.locator('#entete-menu-panneau > [data-param="aide"]')).toBeHidden();
+            expect(await menuTient(page)).toBe(2);
+            await page.locator('#entete-menu-panneau > [data-action="ouvrirModalRapportBug"]').click();
+            await expect(page.locator('#modalRapportBug')).toBeVisible();
+            await expect(page.locator('body')).toHaveClass(/vue-ortho/);
+            await page.locator('#descriptionBug').click();
+            await page.locator('#descriptionBug').fill('Un défaut fictif, décrit depuis la vue.');
+            await page.locator('#descriptionBug').click();
+            await page.evaluate(() => window.mettreAJourRapport());
+            const rapport = await page.locator('#rapportBugTexte').textContent();
+            // Le journal a noté les écrans de la vue, et le clic qui ouvre la fenêtre ; aucun clic fait DANS la fenêtre (#1280).
+            expect(rapport).toContain('écran: vue d’orthopédagogie › dossiers');
+            expect(rapport).toContain('écran: vue d’orthopédagogie › processus et échelle');
+            const actions = rapport.split('\n').filter((l) => /^\[.*\] (clic|écran): /.test(l));
+            expect(actions[actions.length - 1]).toContain('[ouvrirModalRapportBug]');
+            expect(actions.join('\n')).not.toMatch(/descriptionBug|modalRapportBug/);
+            expect(rapport).toMatch(/Fenêtre: \d+x\d+ \(fenêtre entière/);
+            expect(rapport).not.toMatch(/Zoé|Tremblay/);
+
+            expect(erreurs).toEqual([]);
+        });
+    });
+}
