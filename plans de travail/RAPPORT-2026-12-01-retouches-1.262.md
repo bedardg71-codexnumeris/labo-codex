@@ -5,7 +5,8 @@
 **Fait** : les trois retouches (§ 1 à 3), leurs bancs (§ 4), les textes proposés, non posés (`plans de travail/TEXTES-2026-12-01-retouches-1.262-proposes.md`), les trois chemins d'essai rejoués sous Chromium (§ 7).
 **Pas fait** : le verdict WebKit (aucun WebKit ici) ; l'iPad ; l'aperçu lui-même (§ 8).
 **Pas de fusion vers `main`, pas de bump, pas d'entrée aux Nouvelles** (mandat). Fichiers protégés (`js/config.js`, `js/navigation.js`, `noms_stables.json`) : non touchés, aucune retouche ne les demandait. Fichiers des deux autres sessions (démo, exports) : non touchés.
-**Reste à Grégoire** : les textes proposés à corriger ; les trois chemins sur l'iPad (§ 7).
+**Suite du 2 déc.** : les textes décidés par Grégoire (9 h 33 à 9 h 35) et tranchés par Cowork sont posés mot pour mot (§ 10). Aucun texte décidé n'est resté non posé. `js/vue-simple.js` et le réglage de l'inscription (session `lot/fiche-complete-2026-12-02`) : non touchés.
+**Reste à Grégoire** : les trois chemins sur l'iPad (§ 7), et le chemin des textes posés (§ 10.4).
 **Portes terrain** : aucune. Règle 2 du skill `portes-terrain` : aucun raté n'est irréversible ici (rien n'est écrit dans les données de personne ; les gestes de la démo restent dans la démo).
 
 ## 1. Retouche 1 : « Hybride (démo) » s'ouvre avec son type
@@ -145,3 +146,68 @@ WebKit et Safari (aucun WebKit ici) ; l'iPad ; l'URL de l'aperçu elle-même (le
 | (ce commit) | le rapport et les textes proposés |
 
 Jetons anti-cache neufs, au jour du build courant (`1129-2050`) comme l'exige la sentinelle anti-cache : `js/pratiques-gestion.js` (`20261129r`, `s`, puis `t`, un par commit qui le touche) ; `20261129r` pour `note-cibles.js`, `construction-attributs.js`, `tableau-cibles.js`, `profil-cibles.js`, `accompagnement-contenu-terme.js`, `export-resultats-finaux.js` et `vue-simple.js`. Aucun de ces jetons n'avait servi, sur aucune branche (vérifié dans tout l'historique d'`index.html`). La release les rebumpera. Le pack (`js/pack-demo-10.js`) n'est pas touché.
+
+## 10. Suite du 2 déc. 2026 : les textes posés
+
+Source : `plans de travail/TEXTES-2026-12-01-retouches-1.262-proposes.md`. Acceptés par Grégoire le 2 déc., de 9 h 33 à 9 h 35 : le cas 1, les textes 3.1, 3.2 et 3.7. Tranchés par Cowork (lus par l'enseignant·e seulement) : le cas 2, les textes 3.3 à 3.6 et 3.8, le « des » du profil, le cas 4. Les nombres sont ceux des exemples ; chaque phrase se compose comme avant (le nombre, la règle, le poids saisis).
+
+### 10.1 Textes posés
+
+| Texte | Ce qui s'affiche (exemple) | Fichier et ligne |
+|---|---|---|
+| Cas 1, la règle du bloc Sélection | « Les 6 meilleures des 9 productions du bloc Sélection comptent pour toute la note, tant que le bloc Obligatoires est vide. » | `js/pratiques/fiche-deux-blocs.js:423` |
+| Cas 1, le bloc Obligatoires | « Le bloc Obligatoires ne contient encore aucune production. Dès qu'il en contiendra une, il comptera pour 35 %. » | `js/pratiques/fiche-deux-blocs.js:438` |
+| Cas 1, la ligne du bloc Sélection | « 9 productions dans ce bloc. Chaque production retenue vaut 16,67 % de la note, sans compter l'évaluation terminale. » (le poids devient 100 tant que l'autre bloc est vide) | `js/pratiques/fiche-deux-blocs.js:323` |
+| Cas 2 | l'annonce « Les deux blocs sont utilisés » reçoit la liste du cours ouvert : « 9 productions rangées dans le bloc Sélection : « Artefact 1 », … et « Artefact 9 ». » ; aucun mot ne change ; le rangement écrit reste celui du plan (trouvaille n° 3) | `js/pratiques-gestion.js:3443` |
+| 3.1 📄 | « Voici les 3 plus récentes parmi la meilleure moitié de tes productions » | `js/synthese-retroaction-rendu.js:116` |
+| 3.2 📄 | « Voici les 4 productions comptées dans ta note » | `js/synthese-retroaction-rendu.js:114` |
+| 3.7 📄 | « Sélection (les 2 plus récentes sur 5 évaluées) » ; sous « parmi » : « Sélection (les 2 plus récentes parmi la meilleure moitié des 5 évaluées) » | `js/synthese-retroaction-rendu.js:129`, appelé à `:910` ; la règle du bloc vient de `js/synthese-retroaction-data.js:1629` et `:1650` |
+| 3.3 | « La note retient les 3 plus récentes du bloc Sélection et les productions du bloc Obligatoires, et la terminale. » | `js/tableau-notation.js:593` |
+| 3.4 | « Performance du portfolio actuel (bloc Sélection : les 3 plus récentes, 65 % ; bloc Obligatoires, 35 %) » | `js/profil-etudiant-sections-affichage.js:3669`, appelé à `:182` (carte de mobilisation) et `:3706` (rapport) |
+| 3.5 | « 5 productions retenues (bloc Sélection : les 3 plus récentes ; bloc Obligatoires : toutes) » | `js/profil-etudiant-sections-affichage.js:198` |
+| 3.6 | « Sélection (les 2 plus récentes) » | `js/profil-etudiant-sections-affichage.js:3027` |
+| 3.8, profil | « Les 3 plus récentes parmi la meilleure moitié des productions sont retenues pour le calcul de l'indice P » | `js/profil-etudiant-sections-affichage.js:3684` |
+| 3.8, tableau | « La note retient les 3 plus récentes parmi la meilleure moitié des productions. » | `js/tableau-notation.js:590` |
+| « des » du profil | « Sélection (les 3 plus récentes parmi la meilleure moitié des 5 évaluées) » ; le compte du panneau, « les 3 plus récentes parmi la meilleure moitié des 5 évaluées, et 2 obligatoires » | `js/profil-etudiant-sections-affichage.js:3026` et `:3889` |
+| Cas 4, le modèle | « Garde les 7 meilleures évaluations, valorise la progression » ; la forme d'avant rangée dans `FORMES_ANTERIEURES_DES_MODELES` | `js/pratiques-bibliotheque.js:177` et `:230` |
+| Cas 4, la bulle | « L'exemple prend « N meilleures évaluations », une pratique hybride : chaque production reçoit un niveau de maîtrise et la note retient les 7 meilleures évaluations » | `js/parcours-evaluer.js:1443` |
+
+📄 : un texte du PDF, lu par les étudiant·es.
+
+### 10.2 Textes non posés
+
+**Aucun** texte décidé n'est resté non posé. Ce qui garde ses mots d'avant faute de texte décidé, sans mot inventé :
+
+- un bloc Obligatoires utilisé seul et vide (« Les 0 productions du bloc Obligatoires comptent pour toute la note. ») : le cas 1 ne vise que les deux blocs utilisés ;
+- un bloc Obligatoires qui contient des productions, mais où un·e étudiant·e n'a encore aucune copie comptée : la fiche ne parle d'aucun·e étudiant·e (limite déjà écrite au fichier des textes) ;
+- le PDF sous « Toutes » quand une seule production compte : « Voici la production retenue », comme avant ;
+- 3.8 quand la pratique retient une seule production : la phrase reste au pluriel, comme avant ;
+- sans le module de la fiche (`FicheDeuxBlocs`, un banc qui ne le charge pas), chaque phrase garde ses mots d'avant : c'est le repli de la dernière retouche du 29 nov., gardé.
+
+### 10.3 Ce que j'ai supposé
+
+- **3.3, 3.4 et 3.5 sous « Les meilleures »** : ces phrases sont neuves dans leur forme. Je les compose avec la tournure de la règle sous toutes les règles : « bloc Sélection : les 3 meilleures, 65 % ». Le 29 nov., la règle « au caractère près sous « Les meilleures » » valait pour des substitutions dans des phrases gardées ; ici la phrase elle-même change.
+- **3.6 sous « Les meilleures »** : « Sélection (les 2 meilleures) », avec l'article, comme la ligne voisine (`:3026`).
+- **Le « des » du profil** : appliqué aux deux phrases du profil qui disaient « parmi la meilleure moitié sur N évaluées » (le titre de la carte, `:3026`, et le compte du panneau des habiletés, `:3889`). Le mandat situait la forme « vers 3021 » ; les deux disent la même chose.
+- **Le singulier** : sous la règle « Les meilleures » et un seul retenu, 3.4 et 3.5 disent « la meilleure » (la tournure validée) ; les phrases 3.6 et 3.7 gardent le comportement de leur voisine (« les 1 meilleures », non corrigé le 29 nov.).
+
+### 10.4 Bancs, break-tests, chemin
+
+- `tests/unit/textes-retouches-1262-2026-12-02.test.js` (22 essais) sur les modules réels : la fiche, le PDF monté sur le vrai calcul, le tableau, les fonctions du profil, la bibliothèque. Break-tests : chaque correctif défait un à un rougit son essai (journal en fin de fichier).
+- `tests/integration/retouches-1262-2026-12-01.spec.js` : un essai de plus, sous Chromium (la copie de « Hybride (démo) », Obligatoires coché et vide : les phrases à l'écran et l'annonce aux 9 productions du cours). Il rougit sous le cas 1 défait et sous le cas 2 défait.
+- Bancs anciens mis à jour, chacun avec sa retouche datée : `phrases-de-regle-disent-la-regle-2026-11-29` (le « laissé tel quel » du 29 nov. devient la phrase posée, les ancres du profil), `sentinelle-modele-par-standards` (l'empreinte des modèles, la forme d'avant remise), `sentinelle-je-regarde-evaluer-2026-11-18` (la bulle 2), `tableau-notation-1` (un commentaire : son essai juge le repli).
+- Vitest complet : vert (13 436 essais). Playwright sous Chromium, la spec du lot et ses voisines (PDF, profil, fiche à deux blocs, parcours « Évaluer ») : 45 sur 46 au premier passage ; le rouge (`je-regarde-evaluer-2026-11-18`, « B · 1180 × 820 », une attente de valeur) est vert aux trois passages suivants. Je le tiens pour instable, sans pouvoir l'attribuer.
+- **Chemin pour l'iPad**, rejoué sous Chromium : à la fin du chemin 2 (§ 7, la copie ouverte), coche « Utiliser ce bloc » sur la carte « Obligatoires ». Attendu : l'annonce « Les deux blocs sont utilisés » nomme 9 productions, d'« Artefact 1 » à « Artefact 9 » ; la carte « Sélection » dit « Chaque production retenue vaut 16,67 % de la note, sans compter l'évaluation terminale. » ; « Ta note, en clair » dit les deux phrases du cas 1. Les phrases du PDF (3.1, 3.2, 3.7) ne se voient pas dans la démo : sa pratique hybride retient « Les meilleures » avec un nombre écrit. Elles sont jugées au banc, sur le vrai calcul.
+
+### 10.5 Commits de la suite
+
+| Commit | Objet |
+|---|---|
+| `0ea1a707c` | cas 1 (la fiche) et cas 2 (l'annonce) |
+| `d7bec13d5` | 3.1, 3.2 et 3.7 (le PDF) |
+| `58c770b54` | 3.3 à 3.6, 3.8 et le « des » (le profil, le tableau) |
+| `8a342d2ae` | cas 4 (le modèle, la bulle) |
+| `ee66fdce6` | les bancs |
+| (ce commit) | ce paragraphe |
+
+Jetons anti-cache : `20261129w` pour `fiche-deux-blocs.js`, `pratiques-gestion.js`, `synthese-retroaction-rendu.js`, `synthese-retroaction-data.js`, `tableau-notation.js`, `profil-etudiant-sections-affichage.js`, `pratiques-bibliotheque.js` et `parcours-evaluer.js`, neuf pour chacun sur toutes les branches. Le jeton de `js/pratiques/pratique-registre.js`, que `lot/fiche-complete-2026-12-02` change, n'est pas touché ici.
