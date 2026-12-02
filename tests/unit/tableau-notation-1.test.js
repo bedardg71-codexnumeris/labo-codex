@@ -168,6 +168,12 @@ describe('B · les prédicats du registre', () => {
         expect(registre.copiePorteUneEvaluation(binaire({ acceptable: false }))).toBe(true);
         expect(registre.copiePorteUneEvaluation({ criteres: [], jetonDelaiApplique: true })).toBe(false);
         expect(registre.copiePorteUneEvaluation({ sansGrille: true, criteres: [] })).toBe(false);
+        // En points (29 nov. 2026) : ni niveau ni « acceptable », le chiffre seul ; le zéro inscrit est un résultat.
+        const enPoints = (points, sur) => ({ sansGrille: true, criteres: [], niveauFinal: '', noteFinale: (points / sur) * 100, echelleId: null, pointsInscrits: points, pointsSur: sur });
+        expect(registre.copiePorteUneEvaluation(enPoints(15, 20))).toBe(true);
+        expect(registre.copiePorteUneEvaluation(enPoints(0, 20))).toBe(true);
+        expect(registre.copiePorteUneEvaluation({ sansGrille: true, criteres: [], niveauFinal: '', noteFinale: null })).toBe(false);
+        expect(registre.copiePorteUneEvaluation({ criteres: [], noteFinale: 75 })).toBe(false);   // sans la marque « sans grille », un chiffre seul ne suffit pas
         expect(registre.libelleJugementSansGrille(binaire())).toBe('Acceptable');
         expect(registre.libelleJugementSansGrille(binaire({ acceptable: false }))).toBe('Non acceptable');
         expect(registre.libelleJugementSansGrille(COPIE_GRILLE)).toBeNull();
