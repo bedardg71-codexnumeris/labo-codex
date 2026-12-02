@@ -2094,6 +2094,14 @@ window.confirmerImportCartouches = async function(donnees) {
  * - Compte les imports réussis
  * - Alerte si aucun import
  */
+/**
+ * Une ligne faite seulement de caractères de filet (═, =, -, _, *, ─), au moins trois : un séparateur ou le cadre
+ * d'un pied de fichier, jamais du texte de commentaire. « --- » en est un (déjà ignoré par l'import).
+ */
+function estLigneDeFilets(ligne) {
+    return /^[═=\-_*─]{3,}$/.test(String(ligne == null ? '' : ligne).trim());
+}
+
 function importerCartoucheDepuisTxt(eventOuEl) {
     var target = eventOuEl.target || eventOuEl;
     const file = target.files[0];
@@ -2241,6 +2249,14 @@ function importerCartoucheDepuisTxt(eventOuEl) {
 
                 // Ignorer les lignes vides et les séparateurs
                 if (!ligne || ligne === '---') {
+                    return;
+                }
+
+                // 1er déc. 2026 (vécu par Grégoire : le pied « ═══ FIN DU CARTOUCHE ═══ » d'un fichier s'imprimait
+                // dans le PDF d'un élève) — une ligne faite seulement de filets clôt le commentaire en cours ; ce
+                // qui suit est ignoré jusqu'au prochain « ## » ou au prochain « **Critère (N)** ».
+                if (estLigneDeFilets(ligne)) {
+                    sauvegarderCommentaire();
                     return;
                 }
 
@@ -3067,6 +3083,7 @@ window.forgerCopieCartouchePourGrille = forgerCopieCartouchePourGrille;   // #11
 window.exporterCartouches = exporterCartouches;
 window.importerCartouches = importerCartouches;
 window.importerCartoucheDepuisTxt = importerCartoucheDepuisTxt;
+window.estLigneDeFilets = estLigneDeFilets;                                   // 1er déc. 2026 — lue par le banc de l'import .txt
 window.exporterCartoucheEnTexte = exporterCartoucheEnTexte;
 
 // Nouvelles fonctions Beta 90 (boutons dans formulaire)
