@@ -303,6 +303,33 @@ let hoverCibleLongPress = null;
 let hoverTooltipJusteAffiche = false;
 let hoverCibleAncree = null;   // la bulle ouverte d'un toucher : elle tient jusqu'au toucher suivant
 
+// AU DOIGT (lot « points i », 2 déc. 2026). Mesuré à 820 px, écran tactile : un toucher bref n'ouvrait aucune infobulle,
+// seul l'appui long (400 ms) le faisait, et sur une étiquette de champ la bulle se refermait au relâchement.
+//   · Un REPÈRE DE TEXTE (étiquette, titre, mot, en-tête de colonne) ouvre son infobulle au toucher bref ; elle tient
+//     jusqu'au toucher suivant : sur lui-même (elle se ferme), ailleurs (elle se ferme), sur un autre repère (l'autre s'ouvre).
+//   · Un bouton, un lien, un menu, un champ, un en-tête d'accordéon ou un conteneur gardent leur geste au toucher bref ;
+//     leur infobulle reste à l'appui long, et tient elle aussi jusqu'au toucher suivant.
+// La bulle n'intercepte aucun toucher (`pointer-events: none`), ne pose aucun voile et reste dans l'écran.
+const HOVER_REPERES_TEXTE = /^(LABEL|H[1-6]|SPAN|TH|TD|LEGEND|STRONG|EM|P|DT|DD|LI)$/;
+const HOVER_SELECTEUR_GESTE = 'button, a[href], select, input, textarea, summary, [role="button"], [data-action], '
+    + '.accordeon-header, .primo-aide, nav, .sous-navigation';
+const HOVER_GRACE_TOUCHER = 500;   // le clic, le focus et le défilement que le toucher engendre ne referment pas la bulle
+
+/** Le toucher bref de `touche`, dans `cible`, ouvre-t-il l'infobulle de `cible` ? */
+function hoverOuvreAuToucher(cible, touche) {
+    if (!HOVER_REPERES_TEXTE.test(cible.tagName)) return false;
+    if (cible.closest(HOVER_SELECTEUR_GESTE)) return false;
+    const geste = touche && typeof touche.closest === 'function' ? touche.closest(HOVER_SELECTEUR_GESTE) : null;
+    return !(geste && cible.contains(geste));
+}
+
+function hoverOuvrirGrace() {
+    hoverTooltipJusteAffiche = true;
+    clearTimeout(hoverTimerGrace);
+    hoverTimerGrace = setTimeout(function() { hoverTooltipJusteAffiche = false; }, HOVER_GRACE_TOUCHER);
+}
+let hoverTimerGrace = null;
+
 function hoverObtenirBulle() {
     let bulle = document.getElementById('tooltip-bulle');
     if (!bulle) {
@@ -360,8 +387,8 @@ function hoverPositionnerBulle(cible, bulle) {
     bulle.dataset.position = position;
 }
 
-function afficherHover(cible) {
-    if (hoverCibleAncree) return;   // jamais deux bulles à la fois : celle qu'on a demandée reste
+function afficherHover(cible, auToucher) {
+    if (hoverCibleAncree && !auToucher) return;   // jamais deux bulles à la fois : celle qu'on a demandée reste
     if (!prefTooltipsActive()) return;
     if (parcoursEnCours()) return;   // 9 nov. : l'aide dans les pages se tait pendant tout parcours
     const cle = cible.dataset.tooltip;
@@ -374,6 +401,7 @@ function afficherHover(cible) {
     const texte = entree && (entree.hover || (entree.autoReveal && entree.autoReveal.message));
     if (!texte) return;
 
+    if (auToucher) masquerHover();
     const bulle = hoverObtenirBulle();
     const contenu = bulle.querySelector('.tooltip-contenu');
 
@@ -397,6 +425,7 @@ function afficherHover(cible) {
 
     hoverBulleActive = bulle;
     hoverCibleActive = cible;
+    if (auToucher) hoverCibleAncree = cible;   // ouverte au doigt : ni le survol ni le focus ne la ferment
 }
 
 /**
@@ -433,7 +462,7 @@ function basculerBulleAncree(cible, ancre, texte) {
 
 function masquerHover() {
     if (hoverCibleAncree) {
-        hoverCibleAncree.setAttribute('aria-expanded', 'false');
+        if (hoverCibleAncree.hasAttribute('aria-expanded')) hoverCibleAncree.setAttribute('aria-expanded', 'false');
         hoverCibleAncree = null;
     }
     if (hoverBulleActive) {
@@ -482,9 +511,8 @@ function initialiserHover() {
         hoverCibleLongPress = cible;
         hoverTimerLongPress = setTimeout(function() {
             hoverTimerLongPress = null;
-            afficherHover(cible);
-            hoverTooltipJusteAffiche = true;
-            setTimeout(function() { hoverTooltipJusteAffiche = false; }, 300);
+            afficherHover(cible, true);
+            hoverOuvrirGrace();
         }, HOVER_DELAI_LONG_PRESS);
     }, true);
 
@@ -499,12 +527,23 @@ function initialiserHover() {
         }
     }, { passive: true, capture: true });
 
-    document.addEventListener('touchend', function() {
-        if (hoverTimerLongPress) {
-            clearTimeout(hoverTimerLongPress);
-            hoverTimerLongPress = null;
+    document.addEventListener('touchend', function(e) {
+        if (!hoverTimerLongPress) {
+            // Le doigt se relève après un appui long qui a ouvert la bulle : le clic qui suit ne la referme pas.
+            if (hoverCibleAncree) hoverOuvrirGrace();
             hoverCibleLongPress = null;
+            return;
         }
+        // Relâché avant l'appui long, sans avoir glissé : un toucher bref.
+        clearTimeout(hoverTimerLongPress);
+        hoverTimerLongPress = null;
+        const cible = hoverCibleLongPress;
+        hoverCibleLongPress = null;
+        if (!cible) return;
+        if (hoverCibleAncree === cible) { masquerHover(); return; }   // le second toucher de la même cible la ferme
+        if (!hoverOuvreAuToucher(cible, e.target)) return;
+        afficherHover(cible, true);
+        if (hoverCibleAncree === cible) hoverOuvrirGrace();
     }, true);
 
     document.addEventListener('contextmenu', function(e) {
@@ -530,12 +569,14 @@ function initialiserHover() {
         hoverTimerDisparition = setTimeout(masquerHoverSurvol, HOVER_DELAI_DISPARITION);
     });
 
-    window.addEventListener('scroll', masquerHover, { passive: true });
-    window.addEventListener('resize', masquerHover);
+    // Le toucher d'une étiquette donne le focus à son champ : la page peut défiler d'elle-même (le clavier de l'iPad).
+    const masquerSaufGrace = function() { if (!hoverTooltipJusteAffiche) masquerHover(); };
+    window.addEventListener('scroll', masquerSaufGrace, { passive: true });
+    window.addEventListener('resize', masquerSaufGrace);
 
     // Le défilement d'un élément (la palette) ne remonte pas à `window` : la bulle, dans `body`, resterait en place.
     document.addEventListener('scroll', function() {
-        if (hoverCibleAncree) masquerHover();
+        if (hoverCibleAncree && !hoverTooltipJusteAffiche) masquerHover();
     }, { passive: true, capture: true });
 
     // iPad : le toucher d'un élément qui n'est pas cliquable n'émet pas de `click`. « Toucher ailleurs » passe par ici.
