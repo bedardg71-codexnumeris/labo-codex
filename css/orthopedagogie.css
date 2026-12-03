@@ -20,14 +20,21 @@ body.vue-ortho #entete-menu-panneau > :not(#menu-ortho-etendue) {
    ne change rien à ce qui est visé : il donne à la règle le poids qu'il faut pour l'emporter sur celle de la vue simple,
    quand la vue s'est ouverte par-dessus elle. « Aide » n'y est pas : elle ouvre une section de la vue étendue. */
 body.vue-ortho #entete-menu-panneau > #menu-ortho-etendue,
+body.vue-ortho #entete-menu-panneau > #menu-ortho-parcours,
 body.vue-ortho #entete-menu-panneau > [data-action="ouvrirModalRapportBug"]:not(#menu-vue-etendue) {
     display: flex !important;
+}
+
+/* Lot ortho-3 (2 déc. 2026) : la ligne du parcours n'existe que dans le menu de la vue. */
+body:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-parcours {
+    display: none !important;
 }
 
 /* 2 déc. 2026 (retouche D1, vue par Grégoire sur l'iPad) : le sous-titre « Crée ton service d'orthopédagogie » débordait
    du menu (210 px, mots sur une ligne) et son dernier mot était coupé. Les deux lignes de la vue laissent leur texte
    passer à la ligne, dans les trois menus (vue simple, vue étendue, vue d'orthopédagogie). */
 #menu-ortho-vue,
+#menu-ortho-parcours,
 #menu-ortho-etendue {
     height: auto;
     padding-top: 6px;
@@ -35,6 +42,7 @@ body.vue-ortho #entete-menu-panneau > [data-action="ouvrirModalRapportBug"]:not(
 }
 
 #menu-ortho-vue .entete-menu-mot,
+#menu-ortho-parcours .entete-menu-mot,
 #menu-ortho-etendue .entete-menu-mot {
     min-width: 0;
     white-space: normal;
@@ -699,4 +707,17 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     .ortho-gestes .btn {
         flex: 1 1 100%;
     }
+}
+
+/* Lot ortho-3 (2 déc. 2026) : l'offre du parcours, sur l'écran des trois questions. */
+.ortho-offre-parcours {
+    margin-bottom: var(--espacement-moyen);
+}
+
+.ortho-offre-parcours p {
+    margin: 0 0 8px;
+}
+
+.ortho-offre-parcours p:last-child {
+    margin-bottom: 0;
 }

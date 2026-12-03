@@ -180,7 +180,9 @@
        complement?: () => [{ titre?, texte }], // des consignes à la suite du texte, en pages (voir « LE COMPLÉMENT »)
        sansSortie?: bool }
    Une définition : { id, etapes, objectif?: string (dit par la première bulle), lienSortie?, sansRang?: bool (pas de « n sur N » : une carte qui n'est pas un parcours),
-       sansEchap?: bool (Échap reste à la page : la carte ne se ferme que par son lien de sortie) }.
+       sansEchap?: bool (Échap reste à la page : la carte ne se ferme que par son lien de sortie),
+       entree?: string (la ligne d'entrée d'un parcours hors du panneau), verbe?: string (« clique sur », au lieu de « touche », dans
+       « Pour revoir une étape… »), sansSuite?: bool (pas de « C'est toi qui choisis la suite. ») : 2 déc. 2026, facultatifs }.
    LE COMPLÉMENT (lot « La carte d'aide dans Apporter mon matériel », 13 nov. 2026) : les consignes d'une page entrent
    dans la bulle, à la suite du texte de l'étape, comme des pages de plus (« ← 2/3 → ») : une liste numérotée, un item
    seul sans numéro. Elles suivent l'écran : relues à chaque passage de la sonde ; changées, la découpe est refaite, la
@@ -1234,11 +1236,15 @@
         if (etat.def.sansRang || etat.i !== etat.def.etapes.length - 1) return lignes;
         var n = etat.def.etapes.length;
         var revue = { texte: 'Pour revoir une étape, touche « ' + n + ' sur ' + n + ' ».', note: true, classe: 'parcours-bulle-note parcours-bulle-revue' };
+        // `verbe` (2 déc. 2026, le parcours de l'orthopédagogie, joué à la souris : « clique sur ») : sans lui, « touche ».
+        if (etat.def.verbe) revue.texte = revue.texte.replace('touche', etat.def.verbe);
         // L'objectif atteint (`objectifAtteint`, sur la définition) : en gras, entre deux filets, comme l'objectif de la
         // première bulle ; puis la phrase de la suite, en ligne simple, la dernière avant les boutons.
         var atteint = texteDe(etat.def.objectifAtteint);
         var cloture = atteint ? [{ texte: atteint, classe: 'parcours-bulle-objectif parcours-bulle-atteint' },
                                  { texte: PHRASE_DE_LA_SUITE, classe: 'parcours-bulle-suite' }] : [];
+        // `sansSuite` (2 déc. 2026) : un parcours que rien ne suit ne dit pas « C'est toi qui choisis la suite. ».
+        if (etat.def.sansSuite) cloture = cloture.slice(0, 1);
         // LA SUITE SUGGÉRÉE (20 nov. 2026) : nommée après la phrase de la suite, quand la bulle offre son bouton.
         var suite = suiteNommee(etape);
         if (suite) cloture.push({ texte: suite.phrase, classe: 'parcours-bulle-suite parcours-bulle-suite-suggeree' });
@@ -1259,6 +1265,9 @@
      */
     function ligneDuParcours() {
         var a = window.Assistance, id = String(etat.def.id || '');
+        // `entree` (2 déc. 2026) : un parcours qui n'est pas au panneau « Assistance » (celui de l'orthopédagogie, sans
+        // numéro) dit lui-même sa ligne d'entrée. Les parcours du panneau n'en portent pas : la leur est composée ici.
+        if (!etat.def.sansRang && etat.def.entree) return texteDe(etat.def.entree);
         if (etat.def.sansRang || !a || typeof a.identiteDe !== 'function') return '';
         var modele = /-modele$/.test(id);
         var f = a.identiteDe(modele ? id.slice(0, -'-modele'.length) : id, modele);
