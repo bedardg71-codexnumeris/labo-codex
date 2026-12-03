@@ -47,25 +47,16 @@ async function ouvrirGrilleAnalytique(page) {
 
 const bulle = (page) => page.locator('#tooltip-bulle.tooltip-visible .tooltip-contenu');
 
-test('barème 2 · l’aide « i » du barème s’ouvre depuis un critère analytique ; une bulle de tranche au survol', async ({ page }) => {
+test('barème 2 · un critère analytique n’a plus de « i » du barème ; une bulle de tranche au survol', async ({ page }) => {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     await ouvrirApp(page);
     await ouvrirGrilleAnalytique(page);
 
-    // L'icône est celle du patron des autres « i » de l'éditeur (visible en mode aide) : le clic passe par la
-    // délégation de accompagnement.js, comme un toucher.
-    const i = page.locator('#listeCriteres .grille-attendu-titre .primo-aide[data-target="grille-bareme"]');
-    await expect(i).toHaveCount(1);
-    await i.dispatchEvent('click');
-    const modale = page.locator('.aide-contextuelle-modal.active');
-    await expect(modale.locator('#aide-ctx-titre')).toHaveText('Le barème d’un critère');
-    await expect(modale).toContainText('Deux tranches ne se chevauchent pas : des points donnés tombent dans une seule.');
-    await expect(modale).toContainText('Satisfaisant, 3 à 4 points : Résume l’essentiel.');
-    await expect(modale).toContainText('Le barème ne change aucune note');
-    await expect(modale.locator('.aide-lien-voir-aussi')).toHaveText(['Les échelles de performance', 'Plage de notes (niveau)', 'Type de critère d’évaluation']);
-    await page.evaluate(() => window.fermerAideContextuelle());
-    await expect(modale).toHaveCount(0);
+    // 2 déc. 2026, lot « points i » (décision 2 de Grégoire) : la fiche « Le barème d’un critère » et son « i » ont
+    // quitté l'écran ; la section de l'onglet Aide (essai suivant) reste seule à l'expliquer.
+    await expect(page.locator('#listeCriteres .primo-aide[data-target="grille-bareme"]')).toHaveCount(0);
+    await expect(page.locator('#listeCriteres .grille-attendu-titre')).not.toHaveCount(0);
 
     // Une bulle au survol du champ « Points » d'une tranche.
     await page.mouse.move(0, 0);

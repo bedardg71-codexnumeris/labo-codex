@@ -52,7 +52,8 @@ async function ouvrirAideI(page, ecran) {
     await expect(modale.locator('#aide-ctx-titre')).toHaveText('Apporter mon matériel');
     await expect(modale).toContainText('Rien n’entre dans tes grilles avant ce dernier geste.');
     await expect(modale).toContainText('plutôt que depuis un PDF');
-    await expect(modale.locator('.aide-lien-voir-aussi')).toHaveCount(3);
+    // 2 déc. 2026, lot « points i » : les trois fiches de son « Voir aussi » sont parties (retirées ou devenues infobulles).
+    await expect(modale.locator('.aide-lien-voir-aussi')).toHaveCount(0);
     await page.evaluate(() => window.fermerAideContextuelle());
     await expect(modale).toHaveCount(0);
 }

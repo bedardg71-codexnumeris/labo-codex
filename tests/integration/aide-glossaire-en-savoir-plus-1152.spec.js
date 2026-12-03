@@ -35,8 +35,10 @@ test('#1152 · lot 3 : un terme souligné d\'une aide, « En savoir plus », ouv
     await page.goto(indexHtml);
     await page.waitForFunction(() => typeof window.afficherAideContextuelle === 'function' && !!window.accompagnement);
 
-    // L'aide contextuelle des grilles : son texte porte des termes du glossaire, soulignés à l'affichage.
-    await page.evaluate(() => window.afficherAideContextuelle('construction-grilles'));
+    // Une aide contextuelle dont le texte porte des termes du glossaire, soulignés à l'affichage.
+    // 2 déc. 2026, lot « points i » : la fiche des grilles est retirée ; celle de « Mon matériel » (suspendue, donc
+    // encore au catalogue) porte cinq termes. Si elle part à son tour, il ne restera qu'`accueil-donnees-demo` (un terme).
+    await page.evaluate(() => window.afficherAideContextuelle('conception-materiel'));
     const modal = page.locator('.aide-contextuelle-modal.active');
     await expect(modal).toBeVisible();
     const terme = modal.locator('[data-glossaire]').first();

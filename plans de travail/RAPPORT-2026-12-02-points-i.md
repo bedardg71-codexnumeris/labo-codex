@@ -244,7 +244,23 @@ les fiches parties ; les deux défauts en ligne, § 5, § 6 et quatorze des quin
 
 ## Vérifications
 
-VERIFS
+- **Vitest** (depuis `tests/`) : vert, 13 532 essais, à chaque commit et au pre-push. 19 fichiers de bancs adaptés :
+  les essais qui ne tenaient qu'à une fiche retirée sont partis, les autres sont réancrés sur l'infobulle ou le repère
+  qui la remplace, break-test fait pour chacun (source altérée, rouge vu, restaurée).
+- **Playwright, Chromium seulement** : le banc neuf du toucher (5 essais), et les 16 specs qui touchent aux icônes
+  d'aide : 25 rouges après les retraits, tous dus à une fiche, une icône ou un titre retiré ; 14 fichiers adaptés,
+  tous verts ensuite ; une spec supprimée (`aide-cp-suit-la-case-1086`, qui ne tenait qu'à une fiche partie).
+- **Le parcours 6 se joue encore de bout en bout** sans le « i » de l'aperçu (14 essais sur 14), et la bulle « Range
+  ton fichier » se pose au bon endroit. Son texte nomme toujours le « i » parti (voir plus haut).
+- **NON FAIT** : la suite Playwright complète, et WebKit. Aucun verdict au navigateur n'existe pour l'ensemble du lot ;
+  Safari et l'iPad réels ne sont pas éprouvés. Le pre-push ne lance que Vitest.
+
+Deux fragilités nées du lot, à connaître :
+
+- La spec du glossaire (`aide-glossaire-en-savoir-plus-1152`) ouvre maintenant `conception-materiel`, la fiche
+  suspendue. Si elle part, il ne reste qu'une fiche pour porter un terme souligné.
+- `placerLEtageDeLAide` (l'aide qui passe au-dessus d'une fenêtre haute) n'a plus de « i » réel dans une telle fenêtre :
+  il fonctionne, mais seul un « i » d'essai l'exerce. À retirer si `conception-materiel` part aussi.
 
 ---
 
