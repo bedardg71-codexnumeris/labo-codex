@@ -137,3 +137,13 @@ Avant le verdict : les menus de la vue d'orthopédagogie rattachés au style de 
 3. `nous-faisons-evaluer-2026-11-20.spec.js`, 1180 × 820, « Partir d'un modèle »… : rouge deux fois sur deux au verdict, **vert rejoué seul** une fois. Cause non établie.
 
 Les deux premiers sont de la même famille que `menu-demo` : la ligne « Vue d'orthopédagogie », toujours offerte depuis `6055e53a7`, que ces essais ne connaissent pas. Mon recensement du 2 déc. (un `grep` sur les listes `'Vue simple']` et `'Vue étendue']`) ne les avait pas trouvés : ils comptent ou énumèrent le menu autrement. Rien n'est corrigé : la règle du mandat est l'arrêt.
+
+---
+
+## Soir du 2 déc., 18 h 19 à 19 h 40 : le menu recensé, l'intermittent rangé, second verdict
+
+Décision de Grégoire de 18 h 18 : la session finit seule.
+
+**Le menu ☰.** `parcours-1-et-2-2026-11-08.spec.js:120` et `vue-simple.spec.js:1620` alignés sur la ligne « Vue d'orthopédagogie » (dans `vue-simple`, deux listes et le compte des filets). Recensement refait par identifiants (`entete-menu*`, `menu-vue-*`, `menu-demo-*`, `menu-ortho*`, `btn-assistance-menu`), par aides (`ouvrirMenu`, `lignesDuMenu`, les harnais `classe-de-banc` et `deux-temps-de-banc`, qui ouvrent le menu) et par libellés (« Vue étendue », « Vue simple », « Assistance », « Signaler ») : **72 bancs Playwright, 466 essais** ; 18 fichiers Vitest (joués par la suite entière). Les 72 rejoués sous WebKit, sans reprise, en six paquets : 410 verts, 26 sautés, 30 rouges. Des 30 : 13 sont à la base connue ; 1 est mon alignement inachevé de `vue-simple:1620` (deux filets visibles, corrigé) ; les 16 autres (14 lignes), rejoués seuls avec la reprise du verdict : 8 verts, 9 verts au second essai (dont les quatre d'`entree-demo-2026-11-30`), 0 rouge.
+
+**`nous-faisons-evaluer`, 1180 × 820, « Partir d'un modèle ».** Rejoué seul cinq fois : 2 rouges sur 5 sur l'assemblage, 2 sur 5 sur `main`, aux répétitions 1 et 2 des deux côtés. Dans son fichier : 1 rouge sur 3 sur l'assemblage, 0 sur 3 sur `main`. Même échec partout : bulle 9, contour « décalé de 0, 121 » du champ des points d'un critère. Lu comme intermittent présent sur `main` : inscrit #1345, entré aux échecs connus (`_note20261202`). ⚠ L'écart du fichier entier (1 sur 3 contre 0 sur 3) est noté, sur trois passages seulement.

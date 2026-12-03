@@ -1617,11 +1617,13 @@ test.describe('Vue simple · elle ne nomme rien qui n\'existe pas', () => {
         expect(erreurs).toEqual([]);
     });
 
-    test('aucun parcours ne se lance ni ne se propose ; le menu ne porte que « Vue étendue »', async ({ page }) => {
+    test('aucun parcours ne se lance ni ne se propose ; le menu ne porte que « Vue étendue » et « Vue d’orthopédagogie »', async ({ page }) => {
         const erreurs = await ouvrir(page);
         await page.locator('#entete-menu-bouton').click();
-        await expect(page.locator('#entete-menu-panneau > :visible')).toHaveCount(1);
-        await expect(page.locator('#entete-menu-panneau > :visible')).toHaveText(/^\s*Vue étendue\s*Toutes les fonctions\s*$/);
+        // ↻ 2 déc. 2026 (1.264.0) : la ligne « Vue d’orthopédagogie » ferme le menu, toujours offerte (6055e53a7 ; jugée par
+        // ortho-menu-vue-orthopedagogie). Rien d'autre : ni parcours, ni démo, ni Assistance.
+        await expect(page.locator('#entete-menu-panneau > button:visible')).toHaveText([/^\s*Vue étendue\s*Toutes les fonctions\s*$/, /^\s*Vue d’orthopédagogie\s*Crée ton service d’orthopédagogie\s*$/]);
+        await expect(page.locator('#entete-menu-panneau > :visible:not(button):not([role="separator"])')).toHaveCount(0);
         await expect(page.locator('#btn-assistance-menu')).toBeHidden();
         await page.keyboard.press('Escape');
         // La préférence d'accompagnement est ALLUMÉE (elle l'est chez qui a suivi une visite) : en vue simple, elle ne répond pas.
@@ -1635,8 +1637,8 @@ test.describe('Vue simple · elle ne nomme rien qui n\'existe pas', () => {
         // En vue étendue, le menu habituel, puis sous un filet, « Vue simple » ; l'Assistance y est toujours.
         await basculer(page, 'etendue');
         await page.locator('#entete-menu-bouton').click();
-        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText([/Assistance/, /Explorer la démo/, /Aide/, /Signaler/, /Soutenir/, /Réglages/, /Vue simple\s*Ta notation seulement/]);
-        await expect(page.locator('#entete-menu-panneau .entete-menu-filet')).toBeVisible();
+        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText([/Assistance/, /Explorer la démo/, /Aide/, /Signaler/, /Soutenir/, /Réglages/, /Vue simple\s*Ta notation seulement/, /Vue d’orthopédagogie/]);   // ↻ 2 déc. 2026 : la ligne toujours offerte
+        await expect(page.locator('#entete-menu-panneau .entete-menu-filet:visible')).toHaveCount(2);   // ↻ 2 déc. 2026 : le filet des vues et celui de l'orthopédagogie
         expect(await page.evaluate(() => window.accompagnement.estActif())).toBe(true);
         expect(erreurs).toEqual([]);
     });
