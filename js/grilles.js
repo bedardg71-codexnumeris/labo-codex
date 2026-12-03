@@ -2411,8 +2411,7 @@ async function afficherBibliothequeGrilles() {
                 actionVoir: 'afficherGrillesTrimestreModal',
                 libelleVoir: 'Voir les grilles',
                 actionTout: 'importerToutGrillesTrimestreModal',
-                tooltipTout: 'import-trimestre-tout-grilles',
-                aide: 'import-autre-trimestre'
+                tooltipTout: 'import-trimestre-tout-grilles'
             }
         },
         bibliotheque: {
@@ -3335,9 +3334,7 @@ function menuComplexiteSOLOCritere(critere, attrs) {
     if (!observationSOLOActive()) return '';
     return `
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; color: var(--gris-moyen);">Complexité SOLO du critère
-                        <span class="primo-aide" data-target="grille-niveau-solo"><span class="icone-info-aide taille-inline" aria-hidden="true"></span></span>
-                    </label>
+                    <label style="font-size: 0.85rem; color: var(--gris-moyen);" data-tooltip="cn-grille-solo">Complexité SOLO du critère</label>
                     <select class="controle-form"
                             ${attrs} data-champ="niveauSOLO">
                         <option value="aucun" ${critere.niveauSOLO === 'aucun' ? 'selected' : ''}>Aucun</option>

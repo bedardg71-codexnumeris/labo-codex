@@ -332,8 +332,7 @@ async function afficherBibliothequeProductions() {
                 actionVoir: 'afficherProductionsTrimestreModal',
                 libelleVoir: 'Voir les productions',
                 actionTout: 'importerToutTrimestreModal',
-                tooltipTout: 'import-trimestre-tout-productions',
-                aide: 'import-autre-trimestre'
+                tooltipTout: 'import-trimestre-tout-productions'
             },
             partages: window.partageSection ? partageSection.rangeesDeuxColonnes('production') : null
         }

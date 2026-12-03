@@ -565,7 +565,7 @@ let _blocsConsignes = [];
  * ⮕ Ils ne sont pas supprimables : les retirer casserait ce qui les lit
  *   ailleurs. Les masquer du document se fait déjà par les cases de l'aperçu.
  *
- * ⚠ `tooltip` et `aide` sont conservés tels quels : l'accompagnement fonctionne
+ * ⚠ `tooltip` est conservé tel quel : l'accompagnement fonctionne
  * par DÉLÉGATION d'événements (`closest('[data-tooltip]')`), donc ces attributs
  * gardent leur effet sur du HTML rendu après coup.
  */
@@ -575,7 +575,7 @@ const BLOCS_ANCRES = [
         titreDefaut: "Objectif d'apprentissage",
         note: "À la fin de cette activité, l'étudiant·e sera capable de...",
         placeholder: 'Ex: Reconnaître le propos du texte',
-        tooltip: 'cn-prod-objectif', aide: 'objectif-verbes-actifs',
+        tooltip: 'cn-prod-objectif',
         // #507 — recommandé : `_rendreOptionsProduction` n'écrit la ligne
         // « Objectif : … » de la rétroaction QUE si ce champ est rempli. Vide,
         // la ligne ne manque pas : elle n'existe pas, et personne ne le dit.
@@ -586,7 +586,7 @@ const BLOCS_ANCRES = [
         titreDefaut: 'Description de la tâche',
         note: "La tâche permet de démontrer l'atteinte de l'objectif...",
         placeholder: 'Ex: Rédiger un texte de 500 mots...',
-        tooltip: 'cn-prod-tache', aide: null,
+        tooltip: 'cn-prod-tache',
         recommande: true   // #507 — même raison : la ligne « Tâche : … » de la rétroaction
     },
     {
@@ -594,7 +594,7 @@ const BLOCS_ANCRES = [
         titreDefaut: 'Détail de la tâche',
         note: "Les consignes précises remises à l'étudiant·e : étapes, contraintes, format attendu.",
         placeholder: 'Ex : format APA, 4 à 6 pages, sources primaires obligatoires…',
-        tooltip: 'cn-prod-detail-tache', aide: 'detail-tache-qualite'
+        tooltip: 'cn-prod-detail-tache'
     }
 ];
 
@@ -733,18 +733,17 @@ function rendreBlocsConsignes() {
 
         if (bloc.ancre) {
             const a = bloc.ancre;
-            const boutonAide = a.aide
-                ? `<button class="btn-aide-contextuelle" data-aide="${echapperHtml(a.aide)}" aria-label="Aide contextuelle"><span class="icone-info-aide taille-bouton" aria-hidden="true"></span></button>`
-                : '';
             return `
         <div class="champ-perso champ-perso-ancre" data-champ-id="${echapperHtml(a.cle)}" data-ancre="${echapperHtml(a.cle)}"
              style="border: 1px solid var(--bordure-moyenne, #ccc); border-radius: var(--rayon-moyen, 6px); padding: 12px;">
+            <!-- L'infobulle du bloc : sur la rangée du titre (survol, appui long) et sur la phrase d'en dessous, qu'un doigt
+                 ouvre d'un toucher bref : la rangée ne porte que des contrôles (lot « points i », 2 déc. 2026). -->
             <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 4px;" data-tooltip="${echapperHtml(a.tooltip)}">
                 <input type="text" class="controle-form champ-perso-titre" style="flex: 1;"
                     value="${echapperHtml(bloc.titre)}">
-                ${boutonAide}${fleches}
+                ${fleches}
             </div>
-            <p class="u-texte-petit" style="color: var(--gris-moyen); margin: 0 0 6px 0">${echapperHtml(a.note)}${a.recommande ? ' <span class="champ-recommande" title="Recommandé : sans ce champ, l\'en-tête des rétroactions perd cette ligne, en silence">*</span>' : ''}</p>
+            <p class="u-texte-petit" style="color: var(--gris-moyen); margin: 0 0 6px 0" data-tooltip="${echapperHtml(a.tooltip)}">${echapperHtml(a.note)}${a.recommande ? ' <span class="champ-recommande" title="Recommandé : sans ce champ, l\'en-tête des rétroactions perd cette ligne, en silence">*</span>' : ''}</p>
             <textarea id="${echapperHtml(a.champId)}" class="controle-form champ-perso-contenu-ancre" rows="${a.rows}"
                 placeholder="${echapperHtml(a.placeholder)}">${echapperHtml(bloc.contenu)}</textarea>
         </div>`;

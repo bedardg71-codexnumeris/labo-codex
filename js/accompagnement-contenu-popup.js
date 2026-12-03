@@ -25,49 +25,6 @@ const AIDE_CONTEXTUELLE = {
     // CADRE - BALISES DU COURS (pondération / heures d'enseignement / unité)
     // =========================================================================
 
-    'cadre-cours-balises': {
-        titre: "Comprendre les balises du cours",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Trois grandeurs décrivent la « taille » d'un cours au collégial : la pondération, les heures d'enseignement et les unités. Elles viennent du Règlement sur le régime des études collégiales (RREC) et de la grille de cours de ton programme. Voici comment les lire."
-            },
-            {
-                type: 'liste',
-                titre: "La pondération (ex. : 2-2-3)",
-                items: [
-                    "1er chiffre : heures de théorie par semaine.",
-                    "2e chiffre : heures de laboratoire ou de pratique par semaine.",
-                    "3e chiffre : heures de travail personnel attendues par semaine (hors classe).",
-                    "Les deux premiers chiffres comptent le temps en présence de l'enseignant ; le troisième, le travail autonome de l'étudiant."
-                ]
-            },
-            {
-                type: 'texte',
-                contenu: "Les heures d'enseignement sont le temps où l'enseignant est en présence des étudiants, pour un enseignement théorique ou pratique. On les obtient en additionnant les deux premiers chiffres de la pondération et en multipliant par 15. Exemple : pondération 2-2-3 → (2 + 2) × 15 = 60 heures d'enseignement. Ce total ne dépend pas de ton calendrier : un cours donné en session intensive, l'été, garde le même nombre d'heures. Le nombre proposé se corrige : c'est celui du champ qui fait foi."
-            },
-            {
-                type: 'alerte',
-                niveau: 'attention',
-                contenu: "Terminologie : le terme juste est « heure d'enseignement ». « Heure-contact » est un calque de l'anglais contact hour, déconseillé par l'Office québécois de la langue française."
-            },
-            {
-                type: 'texte',
-                contenu: "Ne confonds pas une période et une heure d'enseignement. Une période est le bloc à ton horaire : sa durée dépend du collège (souvent 50 ou 55 minutes, pause comprise). Une heure d'enseignement est l'unité de compte de la charge : une période compte pour une heure d'enseignement, même si elle dure moins de 60 minutes d'horloge. Le RREC compte d'ailleurs les cours en « périodes d'enseignement » (au moins 45 pour un cours typique)."
-            },
-            {
-                type: 'exemple',
-                titre: "L'unité (RREC)",
-                contenu: "Une unité équivaut à 45 heures d'activités d'apprentissage — travail personnel inclus. Le nombre d'unités d'un cours = somme des trois chiffres de la pondération ÷ 3. Exemple : 2-2-3 → (2+2+3) ÷ 3 = 2 ⅓ unités, soit 2 ⅓ × 45 = 105 heures au total (60 d'enseignement + 45 de travail personnel)."
-            },
-            {
-                type: 'conseil',
-                contenu: "Dans Labo Codex, les heures d'enseignement servent de repère de conformité (ce qui est prévu vs ce que ton horaire couvre réellement). Les unités sont un repère descriptif, dérivé de la pondération. En session intensive (été), la pondération « par semaine » devient trompeuse, mais le total d'heures d'enseignement, lui, reste le même : c'est l'invariant à viser."
-            }
-        ],
-        voirAussi: []
-    },
-
     // =========================================================================
     // CONSTRUCTION - RÉFLEXION SUR LES OBJECTIFS (NOUVEAU)
     // =========================================================================
@@ -94,47 +51,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: 'Copie ta grille depuis son fichier d’origine (Word, Pages) plutôt que depuis un PDF : le tableau arrive avec ses cases, et la place de chaque partie dit déjà à quel critère et à quel niveau elle appartient.'
             }
         ],
-        voirAussi: ['construction-echelles']
-    },
-
-    // ↻ 29 nov. 2026 (décision de Grégoire après son regard sur l'iPad, 13 h 14 à 13 h 31) : UNE SEULE FENÊTRE D'AIDE sur l'écran
-    // Conception › Échelles de performance. Titre et trois textes acceptés au mot près ; ne pas les reformuler. Retirés : la liste
-    // « Échelles prédéfinies disponibles » (« Pourcentage (5 niveaux) », « Lettres (5 niveaux) », que la bibliothèque n'offre
-    // pas), l'exemple « insuffisant, en développement, maîtrisé, exemplaire » et la « Note optionnelle » sur la taxonomie SOLO.
-    // La carte « Note » de l'écran (`#note-echelle`, index.html) et sa seconde icône « i » sont parties : leur texte est ici.
-    'construction-echelles': {
-        titre: 'Les échelles de performance',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Une échelle de performance définit les niveaux que tu attribues quand tu évalues un critère. L\'application installe une échelle de départ, inspirée de la taxonomie SOLO\u00a0: Incomplet (moins de 60\u00a0%), Développement (de 60 à 74\u00a0%), Maîtrise (de 75 à 84\u00a0%) et Étendu (85\u00a0% et plus). Tu peux modifier cette échelle de départ ou créer tes propres échelles.'
-            },
-            {
-                type: 'alerte',
-                niveau: 'important',
-                contenu: 'Modifier une échelle déjà utilisée dans des évaluations peut changer des notes déjà calculées. Pour essayer d\'autres niveaux, crée plutôt une nouvelle échelle.'
-            },
-            {
-                type: 'conseil',
-                contenu: 'Une échelle à quatre niveaux peut faciliter tes premières évaluations\u00a0: elle donne des repères clairs, sans nuances difficiles à distinguer.'
-            }
-        ],
-        voirAussi: ['construction-cartouches']
-    },
-
-    'construction-cartouches': {
-        titre: 'Cartouches de rétroaction',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Pour être efficaces, les commentaires de rétroaction doivent être lus et… compris\u00a0! Idéalement ils peuvent avoir entre 50 et 75 mots environ. Rédige-les de façon personnelle et constructive — c’est ce que tes étudiant·es liront.'
-            },
-            {
-                type: 'texte',
-                contenu: 'Chaque cellule de la matrice correspond à un commentaire pour un niveau de performance donné sur un critère spécifique. Tu peux utiliser les codes de ta grille (ex.\u00a0: I, D, M, E) et le format proposé pour structurer tes commentaires.'
-            },
-        ],
-        voirAussi: ['construction-echelles']
+        voirAussi: []
     },
 
     // =========================================================================
@@ -144,17 +61,6 @@ const AIDE_CONTEXTUELLE = {
     // =========================================================================
     // PHASE 3 - MOYENNE PRIORITÉ (3 aides)
     // =========================================================================
-
-    'suivi-liste': {
-        titre: 'Liste des étudiant·es',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Pour ajouter, modifier ou supprimer des étudiant·es, va dans l’onglet Cadre. La liste ici reflète automatiquement les changements que tu fais là-bas.'
-            },
-        ],
-        voirAussi: []
-    },
 
     // =========================================================================
     // BIBLIOTHÈQUES - AIDE COMMUNE (ajouté 28 janvier 2026)
@@ -172,55 +78,6 @@ const AIDE_CONTEXTUELLE = {
     // INTERVENTIONS — PLANIFICATION (Tier 7.5)
     // =========================================================================
 
-    'interventions-planification': {
-        titre: "Planifier et documenter les interventions RàI",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Le module d'interventions te permet de planifier, documenter et évaluer tes actions auprès des étudiants en difficulté, selon le modèle Réponse à l'Intervention (RàI)."
-            },
-            {
-                type: 'liste',
-                titre: "Les 3 niveaux RàI",
-                items: [
-                    "Niveau 1 — Enseignement universel. C'est ce que tu fais pour tout le groupe. Pas besoin de le documenter ici.",
-                    "Niveau 2 — Interventions préventives ciblées. Pour les étudiants dont la note du cours à ce jour est sous le seuil minimal de réussite, ou en difficulté persistante. Séance de rattrapage ou petit groupe en classe.",
-                    "Niveau 3 — Interventions intensives. Pour les étudiants sous ce seuil avec une difficulté sur un critère de fondation, ou en non-participation. Rencontre individuelle hors classe, référence aux services."
-                ]
-            },
-            {
-                type: 'liste',
-                titre: "Le formulaire unifié",
-                items: [
-                    "Logistique — Titre, niveau RàI, contexte (rattrapage ou en classe), date, durée.",
-                    "Ciblage — Coche les étudiant·es concerné·es. L'aperçu du sous-groupe (patterns, niveaux RàI) s'affiche en temps réel.",
-                    "Critères ciblés — Pré-cochés automatiquement depuis les défis communs du sous-groupe (grille de dépistage). Tu peux ajuster.",
-                    "Objectif visé — Vide au départ ; « Suggérer » en propose un, d'après le critère ciblé le plus faible du sous-groupe et le prochain seuil de ton échelle. Tu peux le modifier librement.",
-                    "Observations — Notes générales et individuelles par étudiant.",
-                    "Bilan — Apparaît quand tu marques l'intervention comme terminée. Comparaison automatique avant/après sur les critères ciblés."
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: "Tu peux créer une intervention directement depuis le profil d'un étudiant (onglet Accompagnement → Nouvelle intervention). L'étudiant sera pré-coché et le niveau RàI dérivé de son profil."
-            },
-            {
-                type: 'exemple',
-                titre: "Enseigner, évaluer, ajuster",
-                contenu: "Tu interviens sur les critères ciblés (niveau 2). Au fil des productions suivantes, tu observes la trajectoire. Quand tu marques l’intervention comme terminée, le bilan compare les scores avant et après sur les critères ciblés. Selon le résultat, tu choisis\u00a0: reconduire l’intervention, ajuster la cible, ou référer vers un soutien plus intensif."
-            },
-            {
-                type: 'alerte',
-                niveau: 'attention',
-                contenu: "Les interventions de niveau 3 dépassent parfois ce que l’enseignant·e peut faire seul. Les services adaptés, l’aide pédagogique individuelle (API) ou les centres d’aide sont des ressources à mobiliser."
-            },
-            {
-                type: 'action', action: 'ouvrirGuidePedagogique', param: 'rai', libelle: 'Ouvrir le guide RàI'
-            }
-        ],
-        voirAussi: []
-    },
-
     // =========================================================================
     // SUIVI DE L'APPRENTISSAGE DES FONDAMENTAUX
     // =========================================================================
@@ -232,182 +89,6 @@ const AIDE_CONTEXTUELLE = {
     // =========================================================================
     // MIGRATION tooltip-aide → primo-aide (ex-infobulles navigateur)
     // =========================================================================
-
-    'apc-activite': {
-        titre: 'Activité d’apprentissage dans une APC',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Dans une approche par compétences (APC), une activité d’évaluation est généralement centrée sur l’apprentissage plutôt que sur un comportement (ex.\u00a0: participation, présence). Elle repose sur des objectifs explicites liés à la compétence du cours.'
-            },
-        ],
-        voirAussi: []
-    },
-    'apc-grille-individuel': {
-        titre: 'Évaluation individuelle en APC',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Dans une approche par compétences, l’évaluation est généralement individuelle afin de rendre compte du degré d’acquisition de chaque apprenant·e.'
-            },
-            {
-                type: 'conseil',
-                contenu: 'Les travaux d’équipe peuvent être évalués, mais la contribution individuelle devrait idéalement être distinguée.'
-            },
-        ],
-        voirAussi: []
-    },
-    'objectif-verbes-actifs': {
-        titre: 'Verbes actifs et observables (Anderson\u00a0&\u00a0Krathwohl)',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Formule tes objectifs avec des verbes actifs et observables selon la taxonomie révisée d’Anderson et Krathwohl.'
-            },
-            {
-                type: 'exemple',
-                titre: 'Verbes actionnables',
-                contenu: 'nommer, décrire, analyser, créer, résoudre, comparer, justifier, concevoir…'
-            },
-            {
-                type: 'conseil',
-                contenu: 'Évite les verbes vagues comme <strong>savoir</strong>, <strong>comprendre</strong> ou <strong>connaître</strong>. La carte d’alignement (Conception → Alignement) propose une banque de verbes classés par niveau cognitif.'
-            },
-        ],
-        voirAussi: []
-    },
-    'detail-tache-qualite': {
-        titre: 'Un détail de tâche bien construit',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'La <strong>description de la tâche</strong> annonce ce qui est demandé ; le <strong>détail</strong> le rend exécutable. Les deux doivent dire la même chose, l’un en résumé, l’autre pas à pas.'
-            },
-            {
-                type: 'liste',
-                titre: 'À relire avant de publier la production',
-                items: [
-                    '<strong>Rien n’est laissé de côté</strong> — chaque élément annoncé par la tâche est traité dans le détail.',
-                    '<strong>Rien n’arrive par surprise</strong> — le détail n’exige rien que la tâche n’annonce. C’est le défaut le plus coûteux : l’étudiant·e découvre l’exigence après avoir planifié son travail.',
-                    '<strong>L’ordre est celui du travail réel</strong> — une amorce, puis des étapes numérotées, une seule action par étape.',
-                    '<strong>Ça reste simple</strong> — un seul niveau de liste si possible, pas de redite d’une étape à l’autre.',
-                    '<strong>C’est comparable d’une production à l’autre</strong> — deux tâches de complexité semblable méritent un détail de profondeur semblable.',
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: 'Le détail décrit le <strong>travail à faire</strong>, pas la <strong>capacité visée</strong>. Si une consigne commence à ressembler à « sera capable de… », sa place est dans l’objectif d’apprentissage.'
-            },
-        ],
-        voirAussi: ['objectif-verbes-actifs']
-    },
-    'retroaction-grille-descriptive': {
-        titre: 'Rétroaction et grille descriptive',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'La rétroaction fournie à l’apprenant·e repose sur le croisement de deux éléments\u00a0: les <strong>critères</strong> d’évaluation et les <strong>niveaux</strong> de performance. Ce croisement forme une <em>grille descriptive</em>.'
-            },
-            {
-                type: 'liste',
-                titre: 'Ce qu’une grille descriptive précise',
-                items: [
-                    'Le niveau atteint',
-                    'Ce qui est maîtrisé',
-                    'Ce qui reste à travailler',
-                    'Comment progresser',
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: 'Une rétroaction efficace est <strong>spécifique</strong>, <strong>actionnable</strong>, <strong>utile</strong> et <strong>bienveillante</strong>.'
-            },
-            {
-                type: 'alerte',
-                niveau: 'attention',
-                contenu: 'Évite le «\u00a0sandwich\u00a0» (positif–négatif–positif)\u00a0: il dilue le message et n’atteint pas les objectifs d’une rétroaction efficace.'
-            },
-        ],
-        voirAussi: ['construction-cartouches']
-    },
-    // ⚠ #528 (26 août 2026) — CES DEUX AIDES SE RÉPONDENT, et c'est délibéré.
-    // Chacune décrivait son champ sans mentionner l'autre : quelqu'un qui montait
-    // sa première échelle lisait « plage de pourcentages » puis « valeur numérique
-    // fixe », et ne comprenait pas pourquoi remplir les deux. La relation est ce
-    // qui manquait, pas la définition. Les deux portent donc le MÊME exemple
-    // (Maîtrise, 75-89) et se renvoient l'une à l'autre.
-    'echelle-plage-notes': {
-        titre: 'Plage de notes (niveau)',
-        sections: [
-            {
-                type: 'texte',
-                contenu: "La plage répond à une question\u00a0: « ce pourcentage, c’est quel niveau\u00a0? » Quand tu évalues avec une grille, l’application calcule un résultat chiffré\u00a0; la plage dit dans quel niveau il tombe. C’est elle qui permet à ton étudiant·e de recevoir « Maîtrise » plutôt qu’un 84\u00a0%\u00a0: le chiffre existe, il reste en coulisse."
-            },
-            {
-                type: 'exemple',
-                titre: 'Maîtrise, de 75\u00a0% à 89\u00a0%',
-                contenu: "Une étudiante à 78\u00a0% reçoit « Maîtrise ». Une autre à 88\u00a0% le reçoit aussi. Elles reçoivent le même niveau, et c’est voulu — c’est tout le sens d’une échelle."
-            },
-            {
-                type: 'conseil',
-                contenu: "Sa jumelle est la VALEUR PONCTUELLE, qui répond à la question inverse\u00a0: « ce niveau, ça vaut combien\u00a0? » Les deux sont obligatoires, parce qu’elles ne se déduisent pas l’une de l’autre."
-            }
-        ],
-        voirAussi: ['echelle-valeur-ponctuelle', 'construction-echelles']
-    },
-    'echelle-valeur-ponctuelle': {
-        titre: 'Valeur ponctuelle',
-        sections: [
-            {
-                type: 'texte',
-                contenu: "La valeur ponctuelle répond à la question inverse de la plage\u00a0: « ce niveau, ça vaut combien\u00a0? » Vient le moment où il faut un chiffre — le bulletin, la note finale, la conversion exigée par le règlement. L’application a alors besoin d’UN nombre pour « Maîtrise ». Pas d’un intervalle\u00a0: un nombre."
-            },
-            {
-                type: 'exemple',
-                titre: 'Maîtrise vaut… 80\u00a0? 82\u00a0? 85\u00a0?',
-                contenu: "Avec une plage de 75 à 89, le milieu serait 82. Mais tu voudrais peut-être 80, parce que dans ton département cela correspond à un B. Ou 85, parce que la maîtrise mérite d’être reconnue franchement. Aucun de ces chiffres n’est plus juste que les autres."
-            },
-            {
-                type: 'alerte',
-                niveau: 'attention',
-                contenu: "Ne déduis PAS la valeur ponctuelle de la plage. Le milieu d’un intervalle est un calcul, pas un jugement\u00a0: deux enseignant·es avec la même plage peuvent légitimement choisir deux valeurs différentes. C’est une décision pédagogique, et elle t’appartient — l’application ne la prend pas à ta place, elle te la demande."
-            },
-            {
-                type: 'liste',
-                titre: 'Quand chacune travaille',
-                items: [
-                    "Pratique alternative de notation\u00a0: la PLAGE travaille tout le temps — c’est ce que voit ton étudiant·e. La valeur ponctuelle sert au moment du bulletin.",
-                    "Cumulative habituelle\u00a0: la VALEUR PONCTUELLE travaille tout le temps — c’est la note. La plage sert en arrière-plan, pour situer le niveau atteint.",
-                    "Les deux ne servent pas au même moment, mais les deux servent. Rien ne t’empêche de changer de pratique en cours de trimestre\u00a0: c’est pourquoi l’application demande les deux dès le départ."
-                ]
-            }
-        ],
-        voirAussi: ['echelle-plage-notes', 'construction-echelles']
-    },
-    'grille-niveau-solo': {
-        titre: 'Niveau cognitif SOLO',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Niveau cognitif du critère selon la taxonomie SOLO (Structure of Observed Learning Outcomes) de Biggs et Collis. Décrit la complexité structurelle attendue dans la réponse de l’étudiant·e.'
-            },
-            {
-                type: 'conseil',
-                contenu: 'Les critères <strong>multistructurels</strong> (fondations) sont surveillés par le dépistage pour détecter les difficultés persistantes. Identifie-les pour alimenter le suivi des fondamentaux.'
-            },
-            {
-                // Lot 4, volet B — arrêtée par Grégoire le 4 sept. 2026 (15 h 50) : la phrase
-                // « C'est le choix d'une méthode traditionnelle, sans taxonomie. » est RETIRÉE —
-                // l'aide ne qualifie pas le choix du collègue.
-                type: 'texte',
-                contenu: '<strong>« Aucun »</strong> retire le critère de la lecture SOLO : il compte dans la note comme les autres, mais le dépistage des fondations ne le surveille pas et aucune étiquette ne l’accompagne dans les exports.'
-            },
-            {
-                type: 'action', action: 'ouvrirGuidePedagogique', param: 'solo', libelle: 'Ouvrir le guide SOLO'
-            }
-        ],
-        voirAussi: []
-    },
 
     // =========================================================================
     // ACCUEIL — MODE DÉMONSTRATION & DUPLICATION CC
@@ -449,7 +130,7 @@ const AIDE_CONTEXTUELLE = {
             }
         ],
         voirAussi: []
-    },
+    }
 
     // =========================================================================
     // RÉSERVE — VERSEMENT (modale #modalReserve)
@@ -459,59 +140,6 @@ const AIDE_CONTEXTUELLE = {
     // ARCHIVES — OUVRIR UNE ARCHIVE (modale #modalOuvrirVersement)
     // =========================================================================
 
-    'reserve-types-ressources': {
-        titre: "Les six types de ressources réimportables",
-        sections: [
-            {
-                type: 'liste',
-                titre: "Types disponibles",
-                items: [
-                    "<strong>Grilles</strong> — critères d'évaluation",
-                    "<strong>Échelles</strong> — niveaux de performance (lettres, pourcentages…)",
-                    "<strong>Productions</strong> — gabarits de travaux à évaluer",
-                    "<strong>Cartouches de rétroaction</strong> — banques de commentaires par grille",
-                    "<strong>Pratiques de notation</strong> — méthodes de calcul de la note finale",
-                    "<strong>Tampons personnalisés</strong> — annotations visuelles"
-                ]
-            },
-            {
-                type: 'texte',
-                contenu: "Les références croisées sont préservées si tu coches les ressources liées : production → grille + échelle, cartouche → grille, pratique → échelle. L'auto-cochage s'occupe de ces liens automatiquement quand tu coches l'item parent."
-            },
-            {
-                type: 'alerte',
-                niveau: 'attention',
-                contenu: "Si une référence est absente de l’archive et de tes bibliothèques actives, l'item est marqué « référence manquante » en orange. Tu peux quand même le réimporter, mais sa référence sera cassée."
-            }
-        ],
-        voirAussi: ['reserve-copie-double']
-    },
-
-
-    'reserve-copie-double': {
-        titre: "Recopier en double",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Quand un item de l’archive est déjà présent dans ta bibliothèque active (même identifiant), il est grisé par défaut pour éviter d'écraser ta version actuelle."
-            },
-            {
-                type: 'texte',
-                contenu: "Si tu coches « Recopier en double », ces items sont réactivés : ils seront recopiés avec un nouvel identifiant et le suffixe « — copie » dans le nom. Tu auras alors les deux versions côte à côte dans ta bibliothèque, libre de les comparer ou de supprimer l'une des deux."
-            },
-            {
-                type: 'exemple',
-                titre: "Et les références entre items ?",
-                contenu: "Si tu réimportes en double une grille avec une production qui la référence, la production pointera automatiquement sur la nouvelle copie de la grille — pas sur la grille existante. Le rebranchement se fait à condition que les deux items soient cochés dans le même import. Même principe pour cartouche → grille et pratique → échelle."
-            },
-            {
-                type: 'conseil',
-                contenu: "Utile quand tu veux comparer une grille passée et sa version actuelle, ou récupérer une cartouche de rétroaction d'un trimestre antérieur sans toucher à celle que tu utilises maintenant."
-            }
-        ],
-        voirAussi: ['reserve-types-ressources']
-    },
-
     // =========================================================================
     // RÉSERVE — PANNEAU CONTENU DU VERSEMENT (#257 v2.B-α)
     // =========================================================================
@@ -520,238 +148,17 @@ const AIDE_CONTEXTUELLE = {
     // RÉSERVE — CARTE DANS RÉGLAGES > DONNÉES (#249)
     // =========================================================================
 
-    'reglages-reserve': {
-        titre: "Archives stockées",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Cette section est l’<strong>index local</strong> de tes archives. Elle te montre ce que ton application sait de ton historique d’archives — peu importe où les fichiers ZIP eux-mêmes vivent sur ton disque."
-            },
-            {
-                type: 'liste',
-                titre: "Comment l'index s'alimente",
-                items: [
-                    "À chaque archivage (Codex › Archiver…), une nouvelle ligne s'ajoute automatiquement.",
-                    "À chaque ouverture d'un fichier ZIP via Ouvrir une archive…, l’archive est ajouté à l'index s'il n'y figure pas déjà.",
-                    "Sur Chrome ou Edge, si un dossier d’archives est lié, le bouton <em>Vérifier le dossier</em> synchronise l'index avec le manifeste central du dossier."
-                ]
-            },
-            {
-                type: 'texte',
-                contenu: "<em>Vérifier</em> relit une archive copie par copie ; une archive vérifiée offre <em>Faire revenir</em>."
-            },
-            {
-                type: 'conseil',
-                contenu: "<strong>Retirer</strong> une ligne de l'index ne supprime <strong>aucun fichier</strong> sur disque. C'est juste un nettoyage de l'index. Pour vraiment supprimer une archive, supprime le ZIP toi-même dans le Finder."
-            },
-            {
-                type: 'texte',
-                titre: "Où sont les données pédagogiques d'un groupe-cours archivé ?",
-                contenu: "Archiver n'a <strong>rien supprimé</strong> dans ton codex. Les étudiant·es, présences, évaluations et fichiers du trimestre que tu as archivé sont toujours dans ton application. Pour les consulter, change le <strong>trimestre actif</strong> dans le sélecteur du haut. L’archive, elle, est une copie de sécurité figée."
-            },
-            {
-                type: 'liste',
-                titre: "Lecture des colonnes",
-                items: [
-                    "<strong>Mode</strong> indique comment l’archive a été produit. <em>Disque (FSAPI)</em> = écriture directe par Chrome/Edge dans ton dossier d’archives. <em>ZIP</em> = fichier téléchargé par Safari.",
-                    "<strong>Étud.</strong> et <strong>Fich.</strong> sont les compteurs au moment de l’archive.",
-                    "<strong>Taille</strong> est la taille des fichiers travaux (photos, PDF) seulement, pas du ZIP complet."
-                ]
-            }
-        ],
-        voirAussi: []
-    },
-
     // =========================================================================
     // PLUSIEURS FICHIERS PAR ÉTUDIANT — modale (Phase 7 #3)
     // =========================================================================
-
-    'fichiers-multiples-familles': {
-        titre: "Familles détectées et tags d'information",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "L'application ne fait qu'une seule présomption sûre : la reprise via jeton (suffixe <code>_-_Jeton_</code>, qui est une convention que tu choisis d'utiliser à l'import). Tout le reste est laissé à ta décision, avec des tags pour t'aider à comprendre le contexte."
-            },
-            {
-                type: 'liste',
-                titre: "Deux familles",
-                items: [
-                    "<strong>🟢 Reprise via jeton</strong> — un fichier porte le suffixe <code>_-_Jeton_</code> : suggestion garder les deux (l'original et la reprise).",
-                    "<strong>🔵 Plusieurs fichiers</strong> — tout autre cas : aucune suggestion automatique. Examine les noms, dates et formats avant de décider."
-                ]
-            },
-            {
-                type: 'liste',
-                titre: "Tags informatifs (sans recommandation)",
-                items: [
-                    "<strong>📄 PDF + image</strong> — formats différents. Peut être un livrable composite (image iPad + texte Word), pas forcément un doublon.",
-                    "<strong>🔁 mêmes noms</strong> — fichiers de noms identiques mais tailles différentes : re-import probable d'une version modifiée.",
-                    "<strong>⏱ dates proches</strong> — moins de 5 minutes entre deux imports : signe d'un glitch (double-clic involontaire, par exemple).",
-                    "<strong>📝 statuts mixtes</strong> — un fichier annoté coexiste avec un fichier importé non annoté."
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: "Si un cas semble venir d'une mauvaise association de production (artefact importé sur la mauvaise production), utilise plutôt l'action « Réassocier » du sélect Actions de la ligne — c'est plus précis que de mettre à la corbeille."
-            }
-        ],
-        voirAussi: []
-    },
 
     // =========================================================================
     // MODALES SYSTÈME (#256-bis) — aide contextuelle dans les overlays
     // =========================================================================
 
-    'modal-confidentiel': {
-        titre: "Informations confidentielles d'un·e étudiant·e",
-        sections: [
-            {
-                type: 'texte',
-                // Texte accepté par Grégoire le 30 nov. 2026, 16 h 14 (audit des fenêtres d'aide, constat C79) : l'ancien
-                // promettait un « codex data anonymisé », que le code n'écrit pas (`anonymise: false`, codex-data.js).
-                // Sentinelle : promesse-anonymisation-2026-11-30.
-                contenu: "Cette fiche garde des informations sensibles dans ton navigateur seulement. L'application n'envoie jamais ces informations à un serveur, et le mode anonymisation les masque à l'écran. L'export de ton matériel pédagogique ne contient pas ces informations. Ton codex, tes archives et ton codex data contiennent ces informations, sans les anonymiser : ne partage pas ces fichiers sans y avoir pensé."
-            },
-            {
-                type: 'liste',
-                titre: "Ce que tu peux noter",
-                items: [
-                    "<strong>Parcours</strong> — EPGC, redoublement, plan d'accommodement.",
-                    "<strong>Notes ponctuelles</strong> — observations qui n'ont pas leur place dans une rétroaction.",
-                    "<strong>Portrait</strong> — éléments contextuels (langue maternelle, situation particulière, contacts)."
-                ]
-            },
-            {
-                type: 'alerte',
-                niveau: 'important',
-                contenu: "Cette information voyage avec ton codex. Si tu partages un codex avec quelqu'un, vérifie d'abord que ces données ne doivent pas y être."
-            },
-            {
-                type: 'conseil',
-                contenu: "Limite-toi à ce qui est utile à ta pratique. Évite les jugements personnels — la fiche peut être consultée par toi plus tard, dans un contexte différent."
-            }
-        ]
-    },
-
-    'modal-import': {
-        titre: "Importer des données dans Labo Codex",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Cette modale accepte des fichiers JSON ou ZIP générés par Labo Codex. L'import écrase les clés correspondantes. Pour transporter ton travail d'un appareil à l'autre, passe par le codex (menu Codex, en haut de l'écran)."
-            },
-            {
-                type: 'alerte',
-                niveau: 'important',
-                contenu: "L'importation remplace définitivement les données existantes pour les clés importées. Pour une fusion intelligente (3-way merge), passe par le Codex (Réglages > Données > Ouvrir un codex)."
-            },
-            {
-                type: 'liste',
-                titre: "Formats acceptés",
-                items: [
-                    "<strong>.json</strong> : fichier de données d'une version antérieure, sans fichiers de travaux.",
-                    "<strong>.zip</strong> : configuration partagée, ou fichier de données d'une version antérieure avec ses fichiers de travaux.",
-                    "<strong>codex-‹nom›-‹date›.zip</strong> : fichier codex complet (passer plutôt par Réglages > Données)."
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: "Mets toujours ton codex à jour avant un import : c'est ton filet de sécurité si l'import écrase des données que tu voulais garder."
-            }
-        ]
-    },
-
-    // La fenêtre d'aperçu (Défense K-β, docs/securite/MODELE-MENACES.md §X-02) : une seule aide
-    // pour le codex, l'archive, la configuration et les tampons. Mots de Cowork (24 oct. 2026) :
-    // ni « export », ni « téléchargement », ni jargon interne.
-    'modal-export-preview': {
-        titre: "Ce que contient le fichier",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Cette fenêtre te montre ce qui va entrer dans le fichier (la liste des fichiers et dossiers, ou celle des champs pour un fichier JSON), avant qu'il soit écrit. Tu peux encore annuler si quelque chose te paraît inattendu."
-            },
-            {
-                type: 'liste',
-                titre: "Ce que tu dois vérifier",
-                items: [
-                    "Les noms correspondent à ce que tu veux enregistrer : pas de chemin étrange, pas de fichier caché.",
-                    "Pour un fichier JSON, les champs sont ceux que tu attends.",
-                    "Le nombre de fichiers ou de champs correspond à ce que tu as préparé."
-                ]
-            },
-            {
-                type: 'alerte',
-                niveau: 'attention',
-                contenu: "Si tu vois un nom que tu ne reconnais pas, clique « Annuler » et signale-le."
-            }
-        ]
-    },
-
     // =========================================================================
     // TEXTES RELUS PAR GRÉGOIRE (15 oct. 2026, blocs 1 et 2 ; #364 T3 et T4)
     // =========================================================================
-
-    'comparateur-pratiques': {
-        titre: "Comprendre l'Exploration des pratiques",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "L'Exploration des pratiques montre ce que deux ou trois pratiques de notation feraient des mêmes parcours d'étudiant·es. Seules les règles de la pratique changent d'une colonne à l'autre."
-            },
-            {
-                type: 'texte',
-                contenu: "<strong>Ce que tu vois.</strong> En haut, « Construction de la note » : les réglages de chaque pratique, ligne par ligne. En bas, « Résultat – profils-types » : la note que chaque pratique donnerait à chaque profil. Clique sur un profil pour ouvrir sa fiche : la maîtrise atteinte en fin de parcours et ce que chaque pratique retient."
-            },
-            {
-                type: 'texte',
-                contenu: "<strong>D'où viennent les données.</strong> Par défaut, des profils fictifs fabriqués à partir de ton échelle de performance. Tu peux aussi choisir ton groupe actif : ce sont alors tes vrais résultats. Dans les deux cas, comparer n'écrit rien : tes notes ne changent pas."
-            },
-            {
-                type: 'texte',
-                contenu: "<strong>Les maquettes.</strong> Une maquette est une copie d'essai d'une de tes pratiques. Tu la dérives, tu changes un réglage, puis tu la compares à l'originale. Si elle te convient, adopte-la ; sinon, jette-la. Tant que tu ne l'as pas adoptée, elle n'apparaît nulle part ailleurs."
-            },
-            {
-                type: 'alerte',
-                niveau: 'attention',
-                contenu: "Un tiret avec « non constructible » n'est pas un zéro : la pratique ne peut pas bâtir de note avec ces réglages et ces résultats. En dénotation, la case dit « jugement » : la note est posée par toi, elle ne se calcule pas."
-            },
-            {
-                type: 'conseil',
-                contenu: "Un écart entre deux notes n'est ni un bonus ni une erreur. Regarde d'abord « Ce que ces réglages changent », puis la maîtrise atteinte, et seulement ensuite les points."
-            }
-        ],
-        voirAussi: []
-    },
-
-    'import-autre-trimestre': {
-        titre: "Importer depuis un autre trimestre",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Importer crée une copie. Le modèle d'origine reste intact dans son trimestre ; c'est la copie, dans ton trimestre actif, que tu modifies ensuite."
-            },
-            {
-                type: 'texte',
-                contenu: "<strong>Ce qui change sur la copie.</strong> Une pratique copiée porte « (importée) » à la fin de son nom ; tu peux le retirer. La carte de chaque copie dit de quel modèle elle vient."
-            },
-            {
-                type: 'texte',
-                contenu: "<strong>Ce qui voyage avec une grille.</strong> Ses rétroactions (cartouches) sont copiées avec elle."
-            },
-            {
-                type: 'alerte',
-                niveau: 'attention',
-                contenu: "Une pratique copiée garde le nom de son échelle et de sa grille. Si elles n'existent pas dans ton trimestre actif, un message te le dit : choisis-les de nouveau en modifiant la pratique."
-            },
-            {
-                type: 'conseil',
-                contenu: "Pas sûr de tout vouloir ? « Voir les… » affiche la liste ; chaque ligne a son propre bouton « Importer »."
-            }
-        ],
-        voirAussi: []
-    }
 
 };
 

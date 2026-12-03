@@ -179,15 +179,24 @@ describe('#540-B/D — le repère dit la base du calcul', () => {
     });
 });
 
-describe('#540-B/E — l\'aide contextuelle dit la même règle', () => {
-    const AIDE = lire('js', 'accompagnement-contenu-popup.js');
+// ↻ Lot « points i » (2 déc. 2026) : la fiche « Comprendre les balises du cours » est partie. La règle vit dans l'infobulle
+// des deux étiquettes « Pondération » et « Heures d'enseignement » (`reglages-cours-ponderation-heures`), où l'exemple
+// de la fiche a été ajouté (PROPOSÉ, TEXTES-2026-12-02-infobulles.md, n° 1). Break-test (3 déc. 2026) : « × 15 » altéré
+// dans l'attendu → rouge.
+describe('#540-B/E — l\'infobulle des deux champs dit la même règle', () => {
+    const HOVER = lire('js', 'accompagnement-contenu-hover.js');
 
-    it('elle multiplie par 15 et dit que le calendrier n\'y change rien', () => {
-        const i = AIDE.indexOf("Les heures d'enseignement sont le temps");
+    it('elle multiplie par 15 et dit que le rythme de la session n\'y change rien', () => {
+        const i = HOVER.indexOf("'reglages-cours-ponderation-heures':");
         expect(i).toBeGreaterThan(-1);
-        const passage = AIDE.slice(i, i + 700);
-        expect(passage).toContain('en multipliant par 15');
-        expect(passage).toContain('ne dépend pas de ton calendrier');
+        const passage = HOVER.slice(i, HOVER.indexOf("\n    '", i + 10));
+        expect(passage).toContain('(Théorie + labo) × 15 = les heures d\\\'enseignement');
+        expect(passage).toContain('(2 + 2) × 15 = 60 heures');
+        expect(passage.replace(/' \+\s*'/g, '')).toContain('ce total d\\\'heures qui reste l\\\'invariant');   // la chaîne est écrite en morceaux
         expect(passage).not.toContain('compte les semaines');
+        // Les deux étiquettes la portent ; la rangée, qu'un doigt ne pouvait pas ouvrir, ne la porte plus.
+        const html = lire('index.html');
+        expect(html.match(/<label data-tooltip="reglages-cours-ponderation-heures">/g)).toHaveLength(2);
+        expect(html).toContain('<div class="grille-form-2col u-mb-15" id="v2-lignePonderation">');
     });
 });

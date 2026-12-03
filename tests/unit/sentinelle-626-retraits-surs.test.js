@@ -303,7 +303,9 @@ describe('#626 · M8 — les deux entrées `conception-apercu-legacy` sont retir
     it('TÉMOIN · toute cible de `voirAussi` correspond à une fiche définie', () => {
         const brut = src['js/accompagnement-contenu-popup.js'];
         const fiches = new Set([...brut.matchAll(/^\s{4}'([a-z0-9-]+)':\s*\{/gm)].map(m => m[1]));
-        expect(fiches.size, 'des fiches doivent être détectées, sinon ce témoin ne prouve rien').toBeGreaterThan(5);
+        // ↻ Lot « points i » (2 déc. 2026) : 63 fiches « i » ont quitté le catalogue ; il en reste deux. Le plancher (plus de 5)
+        // devient la liste exacte : la détection doit encore trouver ces deux-là, sinon ce témoin ne prouve rien.
+        expect([...fiches].sort(), 'la détection des fiches trouve les deux qui restent').toEqual(['accueil-donnees-demo', 'conception-materiel']);
         const cibles = new Set();
         for (const m of brut.matchAll(/voirAussi:\s*\[([^\]]*)\]/g)) {
             for (const c of m[1].matchAll(/'([a-z0-9-]+)'/g)) cibles.add(c[1]);

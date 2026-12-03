@@ -1234,7 +1234,6 @@ async function afficherBibliothequeEchelles() {
                 libelleVoir: 'Voir les échelles',
                 actionTout: 'importerToutEchellesTrimestreModal',
                 tooltipTout: 'import-trimestre-tout-echelles',
-                aide: 'import-autre-trimestre'
             },
             partages: window.partageSection ? partageSection.rangeesDeuxColonnes('echelle') : null
         }
@@ -1900,7 +1899,7 @@ function afficherNiveauxNouvelleEchelle() {
             </div>
             <div class="echelle-niveau-grille">
                 <div class="groupe-form">
-                    <label class="echelle-texte-detail">Code <span class="champ-requis" title="Champ obligatoire">*</span></label>
+                    <label class="echelle-texte-detail" data-tooltip="cn-echelle-modifier">Code <span class="champ-requis" title="Champ obligatoire">*</span></label>
                     <input type="text"
                            class="controle-form"
                            value="${echapperHtml(niveau.code)}"
@@ -1919,9 +1918,7 @@ function afficherNiveauxNouvelleEchelle() {
                            style="font-weight: 500;">
                 </div>
                 <div class="groupe-form">
-                    <label class="echelle-texte-detail">Min (%) <span class="champ-requis" title="Champ obligatoire">*</span>
-                        <span class="primo-aide" data-target="echelle-plage-notes"><span class="icone-info-aide taille-inline" aria-hidden="true"></span></span>
-                    </label>
+                    <label class="echelle-texte-detail" data-tooltip="cn-echelle-plage">Min (%) <span class="champ-requis" title="Champ obligatoire">*</span></label>
                     <input type="number"
                            class="controle-form"
                            value="${echapperHtml(niveau.min)}"
@@ -1930,7 +1927,7 @@ function afficherNiveauxNouvelleEchelle() {
                            data-on-change="modifierNiveauTempHandler" data-niveau-index="${index}" data-champ="min" data-parse-float>
                 </div>
                 <div class="groupe-form">
-                    <label class="echelle-texte-detail">Max (%) <span class="champ-requis" title="Champ obligatoire">*</span></label>
+                    <label class="echelle-texte-detail" data-tooltip="cn-echelle-plage">Max (%) <span class="champ-requis" title="Champ obligatoire">*</span></label>
                     <input type="number"
                            class="controle-form"
                            value="${echapperHtml(niveau.max)}"
@@ -1939,9 +1936,7 @@ function afficherNiveauxNouvelleEchelle() {
                            data-on-change="modifierNiveauTempHandler" data-niveau-index="${index}" data-champ="max" data-parse-float>
                 </div>
                 <div class="groupe-form">
-                    <label class="echelle-texte-detail" data-tooltip="cn-echelle-valeur-ponctuelle">Valeur ponctuelle <span class="champ-requis" title="Champ obligatoire">*</span>
-                        <span class="primo-aide" data-target="echelle-valeur-ponctuelle"><span class="icone-info-aide taille-inline" aria-hidden="true"></span></span>
-                    </label>
+                    <label class="echelle-texte-detail" data-tooltip="cn-echelle-valeur-ponctuelle">Valeur ponctuelle <span class="champ-requis" title="Champ obligatoire">*</span></label>
                     <input type="number"
                            class="controle-form"
                            value="${echapperHtml(niveau.valeurCalcul)}"
@@ -2243,7 +2238,7 @@ function ligneNiveauEchelleHtml(niveau, attrs, attrsCouleur, outils) {
 ${outils}
             <div class="echelle-niveau-grille">
                 <div class="groupe-form">
-                    <label class="echelle-texte-detail">Code <span class="champ-requis" title="Champ obligatoire">*</span></label>
+                    <label class="echelle-texte-detail" data-tooltip="cn-echelle-modifier">Code <span class="champ-requis" title="Champ obligatoire">*</span></label>
                     <input type="text"
                            class="controle-form"
                            value="${echapperHtml(niveau.code)}"
@@ -2260,9 +2255,7 @@ ${outils}
                            style="font-weight: 500;">
                 </div>
                 <div class="groupe-form">
-                    <label class="echelle-texte-detail">Min (%) <span class="champ-requis" title="Champ obligatoire">*</span>
-                        <span class="primo-aide" data-target="echelle-plage-notes"><span class="icone-info-aide taille-inline" aria-hidden="true"></span></span>
-                    </label>
+                    <label class="echelle-texte-detail" data-tooltip="cn-echelle-plage">Min (%) <span class="champ-requis" title="Champ obligatoire">*</span></label>
                     <input type="number"
                            class="controle-form"
                            value="${echapperHtml(niveau.min)}"
@@ -2271,7 +2264,7 @@ ${outils}
                            ${attrs} data-champ="min" data-parse-float>
                 </div>
                 <div class="groupe-form">
-                    <label class="echelle-texte-detail">Max (%) <span class="champ-requis" title="Champ obligatoire">*</span></label>
+                    <label class="echelle-texte-detail" data-tooltip="cn-echelle-plage">Max (%) <span class="champ-requis" title="Champ obligatoire">*</span></label>
                     <input type="number"
                            class="controle-form"
                            value="${echapperHtml(niveau.max)}"
@@ -2280,9 +2273,7 @@ ${outils}
                            ${attrs} data-champ="max" data-parse-float>
                 </div>
                 <div class="groupe-form">
-                    <label class="echelle-texte-detail" data-tooltip="cn-echelle-valeur-ponctuelle">Valeur ponctuelle <span class="champ-requis" title="Champ obligatoire">*</span>
-                        <span class="primo-aide" data-target="echelle-valeur-ponctuelle"><span class="icone-info-aide taille-inline" aria-hidden="true"></span></span>
-                    </label>
+                    <label class="echelle-texte-detail" data-tooltip="cn-echelle-valeur-ponctuelle">Valeur ponctuelle <span class="champ-requis" title="Champ obligatoire">*</span></label>
                     <input type="number"
                            class="controle-form"
                            value="${echapperHtml(niveau.valeurCalcul)}"

@@ -168,11 +168,7 @@ function monter(store, opts = {}) {
     for (const f of modules.slice(0, 2)) chargerScript(f, globaux, win);
     chargerAvecInterne('js/etudiants.js', globaux, win, ['chargerOptionsFiltres']);
     chargerAvecInterne('js/trimestre-v2-etudiants.js', globaux, win, ['donneesImportEnAttenteV2']);
-    // Le titre porte le bouton d'aide, comme dans index.html.
-    const boutonAide = elementDom({ tagName: 'BUTTON', attr_data_aide: 'suivi-liste' });
-    const titre = document.getElementById('titre-liste-etudiants');
-    titre._registre = { '[data-aide]': boutonAide };
-    return { win, store, journal, elements, notifs, compteurs, minuteries, document, boutonAide, interne: win.__audit['trimestre-v2-etudiants.js'], interneEtud: win.__audit['etudiants.js'],
+    return { win, store, journal, elements, notifs, compteurs, minuteries, document, interne: win.__audit['trimestre-v2-etudiants.js'], interneEtud: win.__audit['etudiants.js'],
         lignes() { return document.getElementById('tbody-suivi-liste').children; },
         das() { return document.getElementById('tableEtudiantsListe').classList.contains('u-hide') ? [] : this.lignes().map(tr => (tr.innerHTML.match(/<td>(\d{6,7})<\/td>/) || [])[1]); },
         moyA() { return document.getElementById('moy-a').textContent; } };
@@ -384,14 +380,19 @@ describe('#749 lot 2 · G — un DA en double refusé ; le groupe padé à l\'é
     });
 });
 
-describe('#749 lot 2 · H — le bouton d\'aide du titre survit au rendu', () => {
-    it('après un rendu, le bouton data-aide est à droite du titre', () => {
+// ↻ Lot « points i » (2 déc. 2026) : la fiche « i » de la liste est partie, et le bouton que le rendu sauvait avec elle.
+// Ce qu'elle disait (« ajouter, modifier ou supprimer se fait dans le Cadre ») vit dans l'infobulle `suivi-liste-cadre`,
+// que le titre reconstruit porte lui-même. Break-test (3 déc. 2026) : la clé altérée dans l'attendu → rouge.
+describe('#749 lot 2 · H — le titre reconstruit porte l\'infobulle du renvoi au Cadre', () => {
+    it('après un rendu, le titre visible porte `suivi-liste-cadre`, et plus aucun bouton d\'aide n\'est sauvé', () => {
         const b = monter(storeBase());
         b.win.afficherListeEtudiantsConsultation();
         const titre = b.document.getElementById('titre-liste-etudiants');
         const conteneur = titre.children[0];
-        const partieDroite = conteneur.children[1];
-        expect(partieDroite.children[0]).toBe(b.boutonAide);
+        const [partieGauche, partieDroite] = conteneur.children;
+        expect(partieGauche.innerHTML).toContain('<span data-tooltip="suivi-liste-cadre">Liste des étudiant·es</span>');
+        expect(partieDroite.children).toEqual([]);
+        expect(partieDroite.innerHTML).not.toContain('data-aide');
     });
 });
 

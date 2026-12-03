@@ -13,6 +13,53 @@
 
 const TOOLTIPS = {
 
+    // --- Lot « points i » (2 déc. 2026) : vingt fiches « i » devenues des infobulles. Les textes sont listés,
+    //     numérotés, dans `plans de travail/TEXTES-2026-12-02-infobulles.md`.
+    'cn-echelle-modifier':
+        'Modifier une échelle déjà utilisée dans des évaluations peut changer des notes déjà calculées : pour essayer d’autres niveaux, crée plutôt une nouvelle échelle. Une échelle à quatre niveaux peut faciliter tes premières évaluations.',
+    'cn-echelle-plage':
+        'La plage dit dans quel niveau tombe un pourcentage : de 75 à 84\u00a0%, deux résultats différents reçoivent le même niveau, et c’est voulu. Sa jumelle, la valeur ponctuelle, dit l’inverse : ce que vaut ce niveau quand il faut un chiffre.',
+    'suivi-liste-cadre':
+        'Pour ajouter, modifier ou supprimer une personne, va dans le Cadre : cette liste suit ce que tu fais là-bas.',
+    'cn-grille-solo':
+        'La complexité attendue dans la réponse, selon la taxonomie SOLO. Le dépistage surveille les critères multistructurels (les fondations). « Aucun » retire le critère de cette lecture : il compte dans la note comme les autres.',
+    'reserve-ouvrir-selection':
+        'Cocher un élément coche aussi ce dont il dépend : la grille et l’échelle d’une production, la grille d’une cartouche, l’échelle d’une pratique. La marque « grille manquante » ou « échelle manquante » signale un lien absent de l’archive et de ta bibliothèque : l’élément revient quand même, sans ce lien.',
+    'reserve-col-compteurs':
+        'Le compte au moment de l’archivage.',
+    'reserve-col-taille':
+        'La taille des fichiers de travaux (photos, PDF) seulement, pas celle de l’archive entière.',
+    'reserve-col-verification':
+        '« Vérifier » relit l’archive copie par copie ; une archive vérifiée offre « Faire revenir ».',
+    'reserve-col-mode':
+        'Comment l’archive a été écrite : directement dans ton dossier d’archives, ou en fichier ZIP téléchargé.',
+    'reserve-retirer':
+        'Retire la ligne de cette liste seulement : aucun fichier n’est supprimé sur ton disque.',
+    'doublons-famille-jeton':
+        'Un des fichiers porte le suffixe « _-_Jeton_ » : l’application propose de garder l’original et la reprise.',
+    'doublons-famille-plusieurs':
+        'Aucune suggestion ici : regarde les noms, les dates et les formats avant de décider.',
+    'doublons-tag-mixte-pdf-image':
+        'Formats différents : ce peut être un travail en deux pièces, pas forcément un doublon.',
+    'doublons-tag-memes-noms':
+        'Deux fichiers portent le même nom : peut-être une version modifiée, importée de nouveau.',
+    'doublons-tag-dates-proches':
+        'Moins de cinq minutes entre deux imports : souvent un double geste involontaire.',
+    'doublons-tag-statuts-mixtes':
+        'Un fichier annoté côtoie un fichier qui ne l’est pas.',
+    'confidentiel-titre':
+        'Ces informations restent dans ton navigateur, et le mode anonymisation les masque à l’écran. Ton codex, tes archives et ton codex data les contiennent sans les anonymiser : ne partage pas ces fichiers sans y avoir pensé. Tiens-t’en à ce qui est utile à ta pratique.',
+    'import-donnees-titre':
+        'Mets ton codex à jour avant d’importer : c’est ton filet si l’import écrase des données que tu voulais garder.',
+    'export-apercu-titre':
+        'Voici ce qui va entrer dans le fichier, avant qu’il soit écrit. Vérifie que les noms et leur nombre sont ceux que tu attends ; devant un nom que tu ne reconnais pas, annule.',
+    'biblio-import-autre-trimestre':
+        'Importer crée une copie dans ton trimestre actif : le modèle d’origine reste intact dans le sien. Les cartouches d’une grille sont copiées avec elle. Une pratique copiée garde le lien vers son échelle et sa grille : si elles manquent ici, un message te le dit.',
+    'expl-source':
+        'Par défaut, des profils fictifs fabriqués à partir de ton échelle ; tu peux aussi choisir ton groupe actif, et ce sont alors tes vrais résultats. Dans les deux cas, comparer n’écrit rien : tes notes ne changent pas.',
+    'expl-maquette':
+        'Une maquette est une copie d’essai d’une de tes pratiques : change un réglage, compare-la à l’originale, puis adopte-la ou jette-la. Tant que tu ne l’as pas adoptée, elle n’apparaît nulle part ailleurs.',
+
     // =================================================================
     // T1 — EN-TÊTE
     // =================================================================
@@ -71,7 +118,7 @@ const TOOLTIPS = {
         '(Théorie + labo) × 15 = les heures d\'enseignement (présence en classe). ' +
         'Une heure d\'enseignement correspond à une période à l\'horaire (50 à 55 min selon ' +
         'le collège), pas à 60 minutes d\'horloge. En session intensive, c\'est ce total ' +
-        'd\'heures qui reste l\'invariant, pas le rythme hebdomadaire.',
+        'd\'heures qui reste l\'invariant, pas le rythme hebdomadaire. Exemple : 2-2-3 donne (2 + 2) × 15 = 60 heures. Le nombre proposé se corrige : c’est celui du champ qui fait foi.',
     'reglages-groupe-cours':
         // #842 (12 sept. 2026) : les deux natures, nommées par le point unique js/mots-nature.js.
         'Ton espace de travail pour le trimestre — tu relies ici ton cours ou ton ' + motsNature('service').objetLong + ', ton groupe, ton horaire et ta façon de construire la note. C\'est le groupe-cours actif qui détermine ce que tu vois partout dans l\'application.',
@@ -234,15 +281,15 @@ const TOOLTIPS = {
     'cn-prod-type':
         'Portfolio (conteneur d\'artefacts pondéré — ta pratique décide lesquels comptent), Artefact (production à l\'intérieur d\'un portfolio) ou Travail (évaluation indépendante).',
     'cn-prod-activite':
-        'Nom de l\'activité pédagogique associée à cette production. Clique sur ✏\ufe0f pour modifier.',
+        'Nom de l\'activité pédagogique associée à cette production. Clique sur ✏\ufe0f pour modifier. En approche par compétences, une activité évaluée vise un apprentissage lié à la compétence du cours, pas un comportement (participation, présence).',
     'cn-prod-grille':
-        'Associe une grille d\'évaluation à cette production. Définit les critères utilisés lors de la correction.',
+        'Associe une grille d\'évaluation à cette production. Définit les critères utilisés lors de la correction. En approche par compétences, l’évaluation est généralement individuelle : dans un travail d’équipe, distingue si possible la contribution de chaque personne.',
     'cn-prod-objectif':
-        'Transférable et sans terme : la capacité qui servira à l\'artefact suivant, au cours suivant, ailleurs. On ne coche pas un objectif atteint — on en observe la progression. Apparaît dans la rétroaction et le dossier PDF.',
+        'Transférable et sans terme : la capacité qui servira à l\'artefact suivant, au cours suivant, ailleurs. On ne coche pas un objectif atteint — on en observe la progression. Apparaît dans la rétroaction et le dossier PDF. Formule-le avec un verbe actif et observable (nommer, décrire, analyser, comparer, justifier) plutôt que savoir, comprendre ou connaître.',
     'cn-prod-tache':
         'Locale et bornée : ce que l\'étudiant·e produit ici — sur quoi, en quelle quantité, sur quel support. Une tâche se termine : on peut cocher qu\'elle est faite. Apparaît dans le dossier PDF de rétroaction.',
     'cn-prod-detail-tache':
-        'Les consignes qui rendent la tâche exécutable : étapes, contraintes, format. N\'y exige rien que la description de la tâche n\'annonce pas — l\'étudiant·e planifie son travail à partir de l\'annonce.',
+        'Les consignes qui rendent la tâche exécutable : étapes, contraintes, format. N\'y exige rien que la description de la tâche n\'annonce pas — l\'étudiant·e planifie son travail à partir de l\'annonce. Chaque élément annoncé par la tâche y est traité, dans l’ordre du travail réel, une action par étape. Il décrit le travail à faire, pas la capacité visée : « sera capable de… » va dans l’objectif.',
     'cn-prod-ponderation':
         'Poids dans la note finale. L\'ensemble des productions se partage le 100\u00a0%.',
     'cn-prod-echeance':
@@ -295,14 +342,14 @@ const TOOLTIPS = {
     // #528 — le survol dit la RELATION, pas seulement la définition : c'est elle
     // qui manquait à quelqu'un qui monte sa première échelle.
     'cn-echelle-valeur-ponctuelle':
-        'Ce que vaut ce niveau quand il faut un chiffre (bulletin, note finale). La plage, elle, dit l\'inverse : dans quel niveau tombe un pourcentage. Les deux sont obligatoires — le milieu de la plage est un calcul, pas ton jugement.',
+        'Ce que vaut ce niveau quand il faut un chiffre (bulletin, note finale). La plage, elle, dit l\'inverse : dans quel niveau tombe un pourcentage. Les deux sont obligatoires — le milieu de la plage est un calcul, pas ton jugement. En pratique alternative, la plage travaille tout le temps et la valeur sert au bulletin ; en cumulative habituelle, la valeur est la note et la plage situe le niveau atteint.',
 
     // --- Cartouches de rétroaction ---
 
     'cn-cartouche-titre':
         'Matrices de commentaires automatiques. Chaque cartouche génère une rétroaction par combinaison critère × niveau — un gabarit de commentaires que tu prépares une fois et qui s\'assemble à chaque évaluation.',
     'cn-cartouche-matrice':
-        'Tableau critères × niveaux. Chaque cellule contient un commentaire de rétroaction. L\'application assemble automatiquement les commentaires lors de l\'évaluation.',
+        'Tableau critères × niveaux. Chaque cellule contient un commentaire de rétroaction. L\'application assemble automatiquement les commentaires lors de l\'évaluation. Vise de 50 à 75 mots par commentaire, dans tes mots : c’est ce que tes étudiant·es liront. Un bon commentaire est spécifique, actionnable, utile et bienveillant ; évite le « sandwich » (positif, négatif, positif), qui dilue le message.',
     'cn-cartouche-selectors':
         'La grille détermine les critères (lignes), l\'échelle détermine les niveaux (colonnes) de la matrice.',
     'cn-cartouche-contexte':
@@ -839,7 +886,7 @@ const TOOLTIPS = {
     'reserve-bouton-changer-dossier':
         'Change le dossier d\'archives sélectionné (Chrome et Edge seulement).',
     'reserve-ouvrir-toggle-copie':
-        'Active la recopie des items déjà présents dans ta bibliothèque active : ils recevront un nouvel identifiant et le suffixe «\u00a0— copie\u00a0».',
+        'Active la recopie des items déjà présents dans ta bibliothèque active : ils recevront un nouvel identifiant et le suffixe «\u00a0— copie\u00a0». Coche ensemble les éléments liés : la copie d’une production pointera alors vers la copie de sa grille, pas vers la grille que tu as déjà.',
     'reserve-ouvrir-bouton-reimporter':
         'Recopie les items cochés dans tes bibliothèques actives. L’archive d\'origine reste figé.',
 

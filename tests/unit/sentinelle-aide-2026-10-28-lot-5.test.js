@@ -105,7 +105,7 @@ describe('#1152, lot 5 — chaque texte validé paraît mot pour mot à sa place
         expect(atelier).toContain(net('L’étudiant·e lit le cas de sa copie sous le critère, après le décompte. Un verdict sans bloc est précédé de la moyenne, sauf au premier cas'));
     });
 
-    it('n° 12, 13, 14, 16 : le bouton, le menu de l\'import, les niveaux RàI, l\'Objectif visé', () => {
+    it('n° 12, 13, 14 : le bouton, le menu de l\'import, les niveaux RàI ; le n° 16 est parti avec sa fiche', () => {
         contient('js/materiel.js', citations(12)[0]);
         contient('js/travaux-ui.js', citations(13)[0]);
         const libelle = section(13).match(/« Modifier » devient « ([^»]+) »/)[1];
@@ -115,12 +115,10 @@ describe('#1152, lot 5 — chaque texte validé paraît mot pour mot à sa place
         // La chaîne ENTIÈRE, entre ses apostrophes : « individuelle » contiendrait « individuel ».
         for (const niveau of citations(14)) expect(lire('js/interventions.js'), niveau).toContain(`'${niveau}'`);
         contient('js/accompagnement-contenu-hover.js', 'universel, préventif, intensif');
-        // ↻ 30 oct. 2026 : le texte validé n° 16 citait « le prochain seuil (64 % ou 75 %) » ; les bornes viennent désormais
-        // des repères de l'échelle. La nouvelle phrase est soumise à Grégoire avec le lot.
-        const seuilDAvant = /le prochain seuil \(64\s*%\s*ou\s*75\s*%\)/;
-        expect(citations(16)[0]).toMatch(seuilDAvant);
-        contient('js/accompagnement-contenu-popup.js', citations(16)[0].replace(seuilDAvant, 'le prochain seuil de ton échelle'));   // ↻ 19 nov. 2026 : noms des seuils (décision de Grégoire)
-        contient('js/accompagnement-contenu-popup.js', 'Coche les étudiant·es concerné·es');
+        // ↻ Lot « points i » (2 déc. 2026) : le texte n° 16 (« Objectif visé — Vide au départ ; « Suggérer » en propose un… »)
+        // vivait dans la fiche « i » des interventions, retirée en entier ; il ne vit plus dans aucun texte d'aide. Le banc
+        // tient seulement que la fiche ne revient pas.
+        expect(lire('js/accompagnement-contenu-popup.js')).not.toContain("'interventions-planification'");
     });
 
     it('l\'Aide recopie les libellés neufs (planifier-rai, apporter-grille, l\'import des jetons)', () => {

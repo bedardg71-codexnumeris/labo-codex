@@ -1698,7 +1698,7 @@
         }).join('');
         var ouvert = o.ouvert || ctx.replis.has('import-trimestre');
         return '<details class="biblio2-repli" data-repli="import-trimestre"' + (ouvert ? ' open' : '') + '>' +
-            '<summary class="biblio2-repli-titre">' + echapperHtml(o.titre) + '</summary>' +
+            '<summary class="biblio2-repli-titre" data-tooltip="biblio-import-autre-trimestre">' + echapperHtml(o.titre) + '</summary>' +
             _renderImportEnTete(o.enTete) +
             '<div class="biblio2-import-ligne">' +
                 '<select id="' + echapperAttribut(o.selectId) + '" class="controle-form biblio2-select biblio2-import-select"' +
@@ -1716,11 +1716,6 @@
                 (o.actionTout
                     ? '<button type="button" data-action="' + echapperAttribut(o.actionTout) + '" class="btn btn-secondaire"' +
                       (o.tooltipTout ? ' data-tooltip="' + echapperAttribut(o.tooltipTout) + '"' : '') + '>Tout importer</button>'
-                    : '') +
-                (o.aide
-                    ? '<button type="button" class="btn-aide-contextuelle" data-aide="' + echapperAttribut(o.aide) + '"' +
-                      ' aria-label="Aide : importer depuis un autre trimestre" title="Aide : importer depuis un autre trimestre">' +
-                      '<span class="icone-info-aide taille-bouton" aria-hidden="true"></span></button>'
                     : '') +
             '</div>' +
             (o.phrase ? '<p class="biblio2-phrase">' + echapperHtml(o.phrase) + '</p>' : '') +

@@ -231,12 +231,19 @@ describe('lot 4 · B.D — « aucun » voyage : import/export, partage, export d
 
 /* ------------------------------------------------------------------ E — l'aide */
 
+// ↻ Lot « points i » (2 déc. 2026) : la fiche « grille-niveau-solo » est devenue l'infobulle `cn-grille-solo`, portée par
+// l'étiquette du menu (texte PROPOSÉ, plans de travail/TEXTES-2026-12-02-infobulles.md, n° 12). « le dépistage des
+// fondations ne le surveille pas » n'y est plus mot pour mot : l'infobulle dit que le dépistage surveille les
+// multistructurels, et que « Aucun » retire le critère de cette lecture. Break-test (3 déc. 2026) : attendu altéré → rouge.
 describe('lot 4 · B.E — l\'aide sous le menu explique « Aucun »', () => {
-    it('E.a la fiche « grille-niveau-solo » dit ce que « Aucun » retire, et ce qu\'il garde', () => {
-        const code = source('js/accompagnement-contenu-popup.js');
-        const fiche = code.slice(code.indexOf("'grille-niveau-solo': {"), code.indexOf("voirAussi: ['depistage-interpretation', 'suivi-apprentissage-fondamentaux']"));
-        expect(fiche).toContain('« Aucun »');
-        expect(fiche).toContain('il compte dans la note comme les autres');
-        expect(fiche).toContain('le dépistage des fondations ne le surveille pas');
+    it('E.a l\'infobulle « cn-grille-solo » dit ce que « Aucun » retire, et ce qu\'il garde', () => {
+        const code = source('js/accompagnement-contenu-hover.js');
+        const i = code.indexOf("'cn-grille-solo':");
+        expect(i).toBeGreaterThan(-1);
+        const bulle = code.slice(i, code.indexOf("\n    '", i + 10));
+        expect(bulle).toContain('Le dépistage surveille les critères multistructurels (les fondations).');
+        expect(bulle).toContain('« Aucun » retire le critère de cette lecture');
+        expect(bulle).toContain('il compte dans la note comme les autres');
+        expect(source('js/grilles.js')).toContain('data-tooltip="cn-grille-solo">Complexité SOLO du critère</label>');
     });
 });

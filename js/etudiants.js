@@ -466,11 +466,6 @@ function mettreAJourTitreListeEtudiants() {
         return;
     }
 
-    // L-11 (#749 lot 2) : le bouton d'aide contextuelle (`data-aide="suivi-liste"`,
-    // index.html) vit DANS ce h2 ; le vider le détruisait au premier rendu — la
-    // capture démo montrait le « i » du primo-aide à sa place. On le garde et on le
-    // remet à droite, avant le primo-aide.
-    const boutonAide = titre.querySelector('[data-aide]');
     // Vider le titre et créer le conteneur avec layout flex
     titre.innerHTML = '';
     const conteneurTitre = document.createElement('div');
@@ -480,7 +475,7 @@ function mettreAJourTitreListeEtudiants() {
     const partieGauche = document.createElement('div');
     partieGauche.style.cssText = 'display: flex; align-items: center; gap: 12px;';
     partieGauche.innerHTML = `
-        <span>Liste des étudiant·es</span>
+        <span data-tooltip="suivi-liste-cadre">Liste des étudiant·es</span>
     `;
 
     // Partie droite : aide contextuelle (icône info)
@@ -489,8 +484,6 @@ function mettreAJourTitreListeEtudiants() {
         <span class="primo-aide" data-target="note-calcul-indices-liste"
               title="Explication du calcul des indices"><span class="icone-info-aide taille-inline" aria-hidden="true"></span></span>
     `;
-
-    if (boutonAide) partieDroite.insertBefore(boutonAide, partieDroite.firstChild);
 
     conteneurTitre.appendChild(partieGauche);
     conteneurTitre.appendChild(partieDroite);

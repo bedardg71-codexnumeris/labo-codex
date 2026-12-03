@@ -24,10 +24,10 @@ function titreDe(id) {
     return tranche(page, '<h2', '</h2>') + '</h2>';
 }
 
-// ↻ Lot « points i » (2 déc. 2026) : six pages ont perdu leur « i » (fiches retirées) : leur titre est masqué en entier.
-const AVEC_CONTROLES = ['conception-materiel', 'conception-productions', 'conception-grille-criteres', 'conception-echelle-performance',
-    'conception-retroactions', 'conception-pratiques-notation', 'suivi-groupe', 'suivi-liste', 'suivi-interventions'];
-const SANS_CONTROLES = ['calendrier-trimestre', 'calendrier-vue', 'suivi-saisie', 'suivi-profil', 'evaluations-liste', 'labo-etudes',
+// ↻ Lot « points i » (2 déc. 2026) : huit pages ont perdu leur « i » (fiches retirées ou devenues infobulles) : leur titre est masqué en entier.
+const AVEC_CONTROLES = ['conception-materiel', 'conception-productions', 'conception-grille-criteres',
+    'conception-retroactions', 'conception-pratiques-notation', 'suivi-groupe', 'suivi-liste'];
+const SANS_CONTROLES = ['conception-echelle-performance', 'suivi-interventions', 'calendrier-trimestre', 'calendrier-vue', 'suivi-saisie', 'suivi-profil', 'evaluations-liste', 'labo-etudes',
     'conception-carte', 'labo-longitudinal', 'suivi-animation', 'labo-accompagnement', 'labo-rythme',
     'reglages-preferences', 'reglages-donnees', 'reglages-a-propos', 'aide-commencer', 'aide-cadre', 'aide-conception',
     'aide-evaluation', 'aide-suivi', 'aide-labo', 'aide-codex-archives', 'aide-reference'];

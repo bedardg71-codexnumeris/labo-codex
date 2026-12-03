@@ -4004,7 +4004,6 @@ async function afficherBibliothequeCartouches() {
                 libelleVoir: 'Voir les cartouches',
                 actionTout: 'importerToutCartouchesTrimestreModal',
                 tooltipTout: 'import-trimestre-tout-cartouches',
-                aide: 'import-autre-trimestre',
                 phrase: 'Une cartouche arrive toujours avec sa grille : si la grille est déjà dans ce trimestre, la cartouche s\'y range ; sinon la grille est copiée avec elle.'
             }
         },

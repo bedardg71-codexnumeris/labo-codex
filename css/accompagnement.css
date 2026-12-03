@@ -18,7 +18,7 @@
 
 .tooltip-bulle {
     position: absolute;
-    z-index: 10000;
+    z-index: 100001;   /* au-dessus de toute fenêtre, dont l'aperçu avant écriture (99999) : la bulle n'intercepte rien */
     padding: 14px 20px;
     border-radius: 20px;
     background: var(--surface-carte);
