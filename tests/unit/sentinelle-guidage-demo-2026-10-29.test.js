@@ -78,7 +78,7 @@ describe('A · chaque texte validé de la fenêtre paraît, mot pour mot', () =>
             .replace('cocher ou décocher la case ne touche', 'entrer dans la démo ou en sortir ne touche')
             .replace('»\u00a0dans le bandeau vert, ou décoche «\u00a0Données démo\u00a0»\u00a0;', '»\u00a0dans le bandeau vert ou dans le menu en haut à droite\u00a0;')
             .replace('» dans le bandeau vert, ou décoche «\u00a0Données démo\u00a0»\u00a0;', '» dans le bandeau vert ou dans le menu en haut à droite\u00a0;'));
-        expect(f.voirAussi).toEqual(['bibliotheque-fonctionnement', 'construction-objectifs-reflexion']);
+        expect(f.voirAussi).toEqual(['bibliotheque-fonctionnement']);   // ↻ 2 déc. : `construction-objectifs-reflexion` partie (orpheline)
     });
 
     it('la typographie : aucun espace ordinaire avant « ; : ? ! » ni dans « » (le bloc 2, celui du 7 oct., tel quel)', () => {

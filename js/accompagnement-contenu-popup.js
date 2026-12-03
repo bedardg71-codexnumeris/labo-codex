@@ -84,36 +84,6 @@ const AIDE_CONTEXTUELLE = {
     // CONSTRUCTION - RÉFLEXION SUR LES OBJECTIFS (NOUVEAU)
     // =========================================================================
 
-    'construction-objectifs-reflexion': {
-        titre: "Réfléchir à tes objectifs d'apprentissage",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Avant de créer tes grilles et échelles, plusieurs enseignants trouvent utile de prendre un moment pour clarifier leurs objectifs d'apprentissage. Cette réflexion peut t'aider à construire un matériel d'évaluation cohérent avec ce que tu enseignes réellement."
-            },
-            {
-                type: 'liste',
-                titre: "Questions de réflexion (optionnelles)",
-                items: [
-                    "Quels sont les éléments de compétence visés dans ton devis ministériel ?",
-                    "Qu'est-ce que tu veux que tes étudiants soient capables de FAIRE à la fin du cours ?",
-                    "Comment sauras-tu qu'un étudiant a atteint cet objectif ? Qu'observeras-tu concrètement dans son travail ?"
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: "Certains enseignants aiment écrire leurs réflexions sur papier avant d'entrer dans l'application. D'autres préfèrent créer leurs grilles directement et ajuster en cours de route. Les deux approches fonctionnent. Fais ce qui te convient le mieux."
-            },
-            {
-                type: 'exemple',
-                titre: "Passer du devis à des critères observables",
-                contenu: "Si ton devis indique « Repérer et classer des thèmes », tu pourrais te demander : « Comment je sais qu'un étudiant repère bien les thèmes ? » Tes réponses deviennent tes critères : identification des thèmes, précision du vocabulaire, organisation du classement, etc."
-            }
-        ],
-        voirAussi: ['construction-grilles', 'construction-echelles']
-    },
-
-
     // =========================================================================
     // PHASE 1 - CRITIQUES (5 aides)
     // =========================================================================
@@ -258,33 +228,6 @@ const AIDE_CONTEXTUELLE = {
     // PHASE 2 - HAUTE PRIORITÉ (4 aides)
     // =========================================================================
 
-    'tableau-bord-rai': {
-        titre: "Le modèle RàI (Réponse à l'Intervention)",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Le modèle RàI structure les interventions pédagogiques en trois niveaux d'intensité. L'application s'en inspire pour catégoriser les besoins observés, sans prescrire une pratique particulière."
-            },
-            {
-                type: 'liste',
-                titre: "Les trois niveaux",
-                items: [
-                    "<strong>Niveau 1 — Universel</strong>\u00a0: enseignement de qualité pour tout le groupe.",
-                    "<strong>Niveau 2 — Préventif</strong>\u00a0: interventions préventives pour les étudiant·es dont la note du cours à ce jour est sous le seuil minimal de réussite, ou en difficulté persistante.",
-                    "<strong>Niveau 3 — Intensif</strong>\u00a0: soutien individualisé quand la note du cours à ce jour est sous ce seuil avec une difficulté sur un critère de fondation, ou en non-participation."
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: "Les proportions d’étudiant·es par niveau varient selon le contexte et ta propre pratique professionnelle. L’application te laisse définir les seuils dans Labo › Observation."
-            },
-            {
-                type: 'action', action: 'ouvrirGuidePedagogique', param: 'rai', libelle: 'Ouvrir le guide RàI'
-            }
-        ],
-        voirAussi: ['interventions-planification', 'depistage-interpretation', 'suivi-liste']
-    },
-
     'suivi-saisie': {
         titre: "Saisir les présences efficacement",
         sections: [
@@ -356,7 +299,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: 'Pour ajouter, modifier ou supprimer des étudiant·es, va dans l’onglet Cadre. La liste ici reflète automatiquement les changements que tu fais là-bas.'
             },
         ],
-        voirAussi: ['contexte-groupe-etudiants', 'tableau-bord-apercu', 'tableau-bord-rai']
+        voirAussi: ['tableau-bord-apercu']
     },
 
     'calendrier-vue': {
@@ -816,22 +759,7 @@ const AIDE_CONTEXTUELLE = {
                 type: 'action', action: 'ouvrirGuidePedagogique', param: 'acp', libelle: 'Ouvrir le guide ACP'
             }
         ],
-        voirAussi: ['tableau-bord-rai', 'profil-etudiant-indicateurs', 'suivi-liste']
-    },
-
-    'contexte-cours': {
-        titre: 'Cours',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Un seul cours peut être actif à la fois — c’est celui qui sert de référence dans toute l’application. Le code de cours suit le format habituel 000-000-XX (discipline-cours-lettres).'
-            },
-            {
-                type: 'conseil',
-                contenu: 'Tu peux dupliquer un cours pour créer rapidement une nouvelle session en modifiant seulement l’année, et verrouiller un cours terminé pour éviter les modifications accidentelles.'
-            },
-        ],
-        voirAussi: ['calendrier-trimestre', 'construction-pratiques']
+        voirAussi: ['profil-etudiant-indicateurs', 'suivi-liste']
     },
 
     'contexte-horaire': {
@@ -853,93 +781,6 @@ const AIDE_CONTEXTUELLE = {
             },
         ],
         voirAussi: ['calendrier-trimestre', 'calendrier-vue', 'suivi-saisie']
-    },
-
-    'contexte-groupe-etudiants': {
-        titre: 'Groupe d’étudiant·es',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Le champ Groupe permet d’organiser tes étudiant·es si tu as plusieurs groupes (ex.\u00a0: Groupe 1, Groupe 2) — utilise le filtre en haut pour afficher un groupe spécifique.'
-            },
-            {
-                type: 'liste',
-                titre: 'Format d’import en lot (7 colonnes)',
-                items: [
-                    'DA',
-                    'Groupe',
-                    'Nom',
-                    'Prénom',
-                    'Programme',
-                    'Nom du programme',
-                    'SA (Services adaptés)',
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: 'Tu peux coller directement depuis un tableur ou le système de gestion institutionnel — la prévisualisation te permet de vérifier avant d’importer. La liste configurée ici est automatiquement disponible dans le tableau de bord.'
-            },
-            {
-                type: 'alerte',
-                niveau: 'important',
-                contenu: 'Le bouton «\u00a0Réinitialiser\u00a0» supprime tous les étudiant·es de façon irréversible.'
-            },
-        ],
-        voirAussi: ['suivi-liste', 'suivi-saisie']
-    },
-
-    'depistage-interpretation': {
-        titre: 'Seuils d’interprétation du dépistage',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Les seuils d’interprétation déterminent les couleurs et les alertes dans tout le tableau de bord. Toute modification s’applique immédiatement à tous les calculs — diagnostics RàI, patterns et recommandations.'
-            },
-            {
-                type: 'exemple',
-                titre: 'Valeurs par défaut',
-                contenu: 'Progression\u00a0: 10 points (%). Sensibilité des flèches par critère\u00a0: 5 points (%). Défi\u00a0: sous le seuil de défi, qui part du seuil de maîtrise de ton échelle.'
-            },
-            {
-                type: 'conseil',
-                contenu: 'En cas de doute, le bouton «\u00a0Restaurer les valeurs par défaut\u00a0» rétablit la configuration initiale.'
-            },
-        ],
-        voirAussi: ['tableau-bord-rai', 'interventions-planification']
-    },
-
-    'planification-alignement': {
-        titre: 'Carte d’alignement',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'La carte mentale rend visible l’alignement pédagogique de ton cours\u00a0: les liens entre ce que tu vises (compétence, connaissances), comment tu l’enseignes (activités, soutien) et comment tu le vérifies (évaluations).'
-            },
-            {
-                type: 'conseil',
-                contenu: 'Tu n’es pas obligé·e de suivre un ordre linéaire — commence par ce qui te semble naturel.'
-            },
-            {
-                type: 'exemple',
-                titre: 'Signalements d’incohérence',
-                contenu: 'L’application signale les incohérences\u00a0: un objectif sans production liée, une connaissance sans évaluation prévue. Utilise ces alertes comme des pistes de réflexion, pas comme des erreurs à corriger.'
-            },
-            {
-                type: 'texte',
-                contenu: 'Les évaluations servent à livrer une rétroaction et peuvent prendre plusieurs formes (orale, écrite, etc.). Le menu de l’en-tête d’un bloc Évaluation choisit sa <strong>visée</strong> : formative ou certificative. Tant que tu n’as rien choisi, tes exports écrivent « Évaluation », comme avant.'
-            },
-            {
-                type: 'texte',
-                titre: 'Changer le type d’un bloc',
-                contenu: 'Le nom du type, dans l’en-tête d’un bloc, est un <strong>menu</strong> : une connaissance factuelle devient conceptuelle, un exposé devient une activité, sans recréer le bloc ni recoller son contenu. Le menu n’offre que les types de la <strong>même famille</strong> — le titre, la durée et les liens restent en place. <strong>Séquence</strong> et <strong>Leçon</strong> font exception : elles n’ont pas de menu, parce qu’elles ne sont pas interchangeables.'
-            },
-            {
-                type: 'alerte',
-                niveau: 'attention',
-                contenu: 'Une <strong>copie</strong> et un <strong>clone</strong> ne sont pas la même chose. Une copie est indépendante : la modifier ne touche pas l’original. Un clone reste lié — titre, durée et type se propagent entre toutes ses instances, et un 🧬 apparaît sur chacune. La règle est la même pour les deux gestes : <strong>sans ⇧ c’est une copie, avec ⇧ c’est un clone</strong>. Pour libérer un clone déjà créé : <em>Décloner</em>, dans l’Inspecteur à côté du compte de ses instances — ou <em>Actions ▸ Décloner la sélection</em> pour plusieurs blocs à la fois. Rien n’est supprimé : le bloc devient indépendant, contenu intact.'
-            },
-        ],
-        voirAussi: ['conception-productions', 'construction-grilles']
     },
 
     // =========================================================================
@@ -973,7 +814,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: 'Dans une approche par compétences (APC), une activité d’évaluation est généralement centrée sur l’apprentissage plutôt que sur un comportement (ex.\u00a0: participation, présence). Elle repose sur des objectifs explicites liés à la compétence du cours.'
             },
         ],
-        voirAussi: ['conception-productions', 'planification-alignement']
+        voirAussi: ['conception-productions']
     },
     'apc-grille-individuel': {
         titre: 'Évaluation individuelle en APC',
@@ -1006,7 +847,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: 'Évite les verbes vagues comme <strong>savoir</strong>, <strong>comprendre</strong> ou <strong>connaître</strong>. La carte d’alignement (Conception → Alignement) propose une banque de verbes classés par niveau cognitif.'
             },
         ],
-        voirAussi: ['planification-alignement', 'conception-productions']
+        voirAussi: ['conception-productions']
     },
     'detail-tache-qualite': {
         titre: 'Un détail de tâche bien construit',
@@ -1222,7 +1063,7 @@ const AIDE_CONTEXTUELLE = {
                 type: 'action', action: 'ouvrirGuidePedagogique', param: 'solo', libelle: 'Ouvrir le guide SOLO'
             }
         ],
-        voirAussi: ['depistage-interpretation', 'suivi-apprentissage-fondamentaux']
+        voirAussi: ['suivi-apprentissage-fondamentaux']
     },
 
     // =========================================================================
@@ -1264,7 +1105,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: "Les données démo vivent dans un espace à part\u00a0: entrer dans la démo ou en sortir ne touche jamais à tes vrais trimestres. Pour en sortir, «\u00a0Quitter la démo\u00a0» dans le bandeau vert ou dans le menu en haut à droite\u00a0; tes vraies données reviennent telles quelles."
             }
         ],
-        voirAussi: ['bibliotheque-fonctionnement', 'construction-objectifs-reflexion']
+        voirAussi: ['bibliotheque-fonctionnement']
     },
 
     // =========================================================================
@@ -1388,7 +1229,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: "Si une référence est absente de l’archive et de tes bibliothèques actives, l'item est marqué « référence manquante » en orange. Tu peux quand même le réimporter, mais sa référence sera cassée."
             }
         ],
-        voirAussi: ['reserve-copie-double', 'reserve-ref-manquante']
+        voirAussi: ['reserve-copie-double']
     },
 
 
@@ -1411,25 +1252,6 @@ const AIDE_CONTEXTUELLE = {
             {
                 type: 'conseil',
                 contenu: "Utile quand tu veux comparer une grille passée et sa version actuelle, ou récupérer une cartouche de rétroaction d'un trimestre antérieur sans toucher à celle que tu utilises maintenant."
-            }
-        ],
-        voirAussi: ['reserve-types-ressources']
-    },
-
-    'reserve-ref-manquante': {
-        titre: "Référence manquante",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Cet item référence une autre ressource (par exemple une production référence une grille) qui n'est ni dans l’archive, ni dans ta bibliothèque active. Si tu réimportes l'item tel quel, sa référence sera cassée."
-            },
-            {
-                type: 'liste',
-                titre: "Que faire ?",
-                items: [
-                    "Si la ressource manquante est dans une autre archive, ouvre-la d'abord pour la réimporter, puis reviens ouvrir celui-ci.",
-                    "Sinon, accepte la cassure : l'item s'affichera dans ta bibliothèque mais sans sa grille ou son échelle associée. Tu pourras la rebrancher plus tard."
-                ]
             }
         ],
         voirAussi: ['reserve-types-ressources']

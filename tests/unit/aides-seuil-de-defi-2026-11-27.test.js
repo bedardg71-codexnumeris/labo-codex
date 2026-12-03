@@ -6,13 +6,15 @@
  *
  *   cd tests && npx vitest run unit/aides-seuil-de-defi-2026-11-27.test.js
  *
- * Break-test (27 nov. 2026) : sur le texte d'avant, les deux essais sont rouges.
+ * Break-test (27 nov. 2026) : sur le texte d'avant, l'essai est rouge.
+ *
+ * ↻ Lot « points i » (2 déc. 2026) : la cinquième aide, la fiche « i » `depistage-interpretation`, est partie du catalogue
+ * (orpheline : plus rien ne l'ouvrait) ; son essai est parti avec elle. Restent les quatre parenthèses d'index.html.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { RACINE } from './_helpers/bac-suivi.js';
-import { chargerScript } from './_helpers/charger-script.js';
 
 const html = readFileSync(path.join(RACINE, 'index.html'), 'utf8').replace(/&nbsp;/g, '\u00a0');
 const DEPART = '« Seuil de défi spécifique » (au départ, le seuil de maîtrise de ton échelle';
@@ -24,15 +26,5 @@ describe('fiche 7 · les aides du seuil de défi', () => {
         expect(nb(DEPART + ', réglable dans Labo → Observation)')).toBe(1);   // le profil
         expect(nb(DEPART + ', de 1 à 100 %, dans « Paramètres d\'analyse »)')).toBe(1);   // la grille de dépistage
         expect(html.replace(/\u00a0/g, ' ')).not.toMatch(/Seuil de défi spécifique » \(70 % par défaut/);
-    });
-
-    it('l\'aide « i » des paramètres d\'analyse', () => {
-        let recues = null;
-        chargerScript('js/accompagnement-contenu-popup.js', {}, { accompagnement: { ajouterEntrees: (o) => { recues = o; } } });
-        const entree = recues['depistage-interpretation'];
-        const aide = entree && (entree.popup || entree);
-        const texte = aide.sections.filter((s) => s.titre === 'Valeurs par défaut').map((s) => s.contenu).join(' ');
-        expect(texte).toContain('Défi\u00a0: sous le seuil de défi, qui part du seuil de maîtrise de ton échelle.');
-        expect(texte).not.toMatch(/Défi\s*:\s*≤/);
     });
 });

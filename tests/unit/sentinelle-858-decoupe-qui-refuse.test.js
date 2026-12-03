@@ -143,7 +143,6 @@ const TOLEREES = {
     'unit/sentinelle-749-lot3-presences-verrou-par-groupe-cours.test.js': 1,
     'unit/sentinelle-765-selecteur-production-barre-annotation.test.js': 1,
     'unit/sentinelle-773-palette-poignee-redim.test.js': 1,
-    'unit/sentinelle-accompagnement-carte.test.js': 1,
     'unit/sentinelle-aimantation-et-alignement.test.js': 4,
     'unit/sentinelle-ancrage-temporel-lecon.test.js': 1,
     'unit/sentinelle-audit-aide-lot-A-chemins-et-libelles.test.js': 1,
