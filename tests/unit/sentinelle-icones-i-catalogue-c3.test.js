@@ -19,8 +19,8 @@ import { fileURLToPath } from 'node:url';
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
 
-const CLES = ['grille-type-critere-detail', 'grille-niveau-solo', 'echelle-valeur-ponctuelle',
-    'echelle-plage-notes', 'retroaction-grille-descriptive', 'categories-selection-obligatoires'];
+// ↻ Lot « points i » (2 déc. 2026) : `grille-type-critere-detail` et `categories-selection-obligatoires` sont parties (fiche et icônes).
+const CLES = ['grille-niveau-solo', 'echelle-valeur-ponctuelle', 'echelle-plage-notes', 'retroaction-grille-descriptive'];
 
 let win;
 beforeEach(() => {
@@ -39,7 +39,7 @@ const cliquer = (cible) => win.document.querySelector('.primo-aide[data-target="
 const modale = () => win.document.querySelector('.aide-contextuelle-modal.active');
 
 describe('C3 — une icône « i » qui désigne une clé du catalogue ouvre son aide', () => {
-    it('les six clés n’ont aucun élément de ce nom dans index.html, grilles.js, echelles.js : le repli est leur seul chemin', () => {
+    it('les quatre clés n’ont aucun élément de ce nom dans index.html, grilles.js, echelles.js : le repli est leur seul chemin', () => {
         const sources = ['index.html', 'js/grilles.js', 'js/echelles.js'].map(lire).join('\n');
         CLES.forEach((c) => {
             expect(sources, c).toContain('data-target="' + c + '"');
@@ -54,9 +54,6 @@ describe('C3 — une icône « i » qui désigne une clé du catalogue ouvre son
             expect(modale().querySelector('#aide-ctx-titre').textContent.trim(), c).not.toBe('');
             win.fermerAideContextuelle();
         });
-        cliquer('grille-type-critere-detail');
-        expect(modale().querySelector('#aide-ctx-titre').textContent).toContain('Type de critère d’évaluation');
-        expect(modale().textContent).toContain('Algorithmique');
     });
 
     it('le reste est inchangé : un élément présent ouvre la popup Primo ; ni élément ni clé n’ouvre rien', () => {

@@ -100,10 +100,9 @@ describe('lot de mots · T — chaque texte à son site', () => {
         }
     });
 
-    it('A1 au lexique, A2 à l’aide « i », A3 à la bulle du champ', () => {
+    // ↻ Lot « points i » (2 déc. 2026) : A2 vivait dans la fiche « i » `grille-type-critere-detail`, partie (doublon de A3, la bulle du champ).
+    it('A1 au lexique, A3 à la bulle du champ', () => {
         expect(cat['terme-type-de-critere'].terme.definition).toBe(A1);
-        const items = cat['grille-type-critere-detail'].popup.sections[0].items;
-        expect(items.map((i) => i.replace(/<[^>]+>/g, ''))).toContain(A2);
         expect(cat['cn-grille-type-critere'].hover).toBe(A3);
     });
 

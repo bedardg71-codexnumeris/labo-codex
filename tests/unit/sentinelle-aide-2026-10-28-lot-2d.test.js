@@ -147,7 +147,8 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(lire('js', 'correlations-longitudinales.js')).toMatch(/var SEUIL_MIN_ETUDIANTS = 5;/);
         expect(lire('js', 'impact-jetons.js')).toMatch(/if \(donnees\.nbAvecJetons === 0\) \{\s*if \(carte\) carte\.style\.display = 'none';/);
         expect(t).toContain('ne calcule aucune corrélation sous 5 étudiant·es');
-        expect(lire('js', 'accompagnement-contenu-popup.js')).toContain('Ce sont des pistes de réflexion, pas des preuves');
+        // ↻ Lot « points i » (2 déc. 2026) : la fiche « i » `labo-etudes` est partie ; la bulle du sous-onglet le dit toujours.
+        expect(lire('js', 'accompagnement-contenu-hover.js')).toContain('pistes de réflexion, pas des preuves');
         expect(t).toContain('Ce sont des pistes de réflexion, pas des preuves.');
         expect(t).not.toMatch(/signal encourageant|diverge positivement|corrélation fiable/);
         // Le Suivi longitudinal : les mots de l'écran.

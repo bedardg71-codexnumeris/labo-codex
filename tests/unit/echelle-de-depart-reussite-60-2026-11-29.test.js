@@ -216,7 +216,7 @@ describe('A — l\'Aide dit les valeurs semées', () => {
         const cat = win.accompagnement.catalogue;
         const aide = cat['construction-echelles'].popup;
         // Les trois « Voir aussi » gardés au pied de la fenêtre mènent à des aides qui existent.
-        expect(aide.voirAussi).toEqual(['construction-cartouches', 'construction-grilles', 'construction-pratiques']);
+        expect(aide.voirAussi).toEqual(['construction-cartouches', 'construction-pratiques']);   // ↻ Lot « points i » (2 déc. 2026) : `construction-grilles` partie
         aide.voirAussi.forEach((c) => expect(cat[c] && cat[c].popup, c).toBeTruthy());
         expect(aide.titre).toBe('Les échelles de performance');
         expect(aide.sections.map((x) => [x.type, x.niveau, x.titre, x.contenu])).toEqual([

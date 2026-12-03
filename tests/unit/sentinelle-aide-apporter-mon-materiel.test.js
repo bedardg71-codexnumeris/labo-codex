@@ -80,11 +80,11 @@ describe('« Apporter mon matériel » — les bulles et l’aide « i » ont le
         expect(cat['nav-conception-materiel'].hover).not.toContain('ce qu’elle en a compris');
     });
 
-    it('l’aide « i » a son titre, ses trois sections et ses trois « Voir aussi », qui existent tous', () => {
+    it('l’aide « i » a son titre, ses trois sections et son « Voir aussi », qui existe', () => {
         const aide = cat['conception-materiel'].popup;
         expect(aide.titre).toBe('Apporter mon matériel');
         expect(aide.sections.map((s) => s.type)).toEqual(['texte', 'texte', 'conseil']);
-        expect(aide.voirAussi).toEqual(['construction-grilles', 'construction-echelles', 'grille-type-critere-detail']);
+        expect(aide.voirAussi).toEqual(['construction-echelles']);   // ↻ Lot « points i » (2 déc. 2026) : les deux autres fiches sont parties
         aide.voirAussi.forEach((c) => expect(cat[c] && cat[c].popup, c).toBeTruthy());
     });
 });

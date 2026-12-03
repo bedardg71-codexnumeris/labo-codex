@@ -3568,7 +3568,6 @@ function afficherCriteresTemp() {
                 </div>
                 <div class="groupe-form">
                     <label data-tooltip="cn-grille-type-critere" style="font-size: 0.85rem; color: var(--gris-moyen);">Type
-                        <span class="primo-aide" data-target="grille-type-critere-detail"><span class="icone-info-aide taille-inline" aria-hidden="true"></span></span>
                     </label>
                     <select class="controle-form"
                             data-on-change="modifierTypeCritereTempHandler" data-critere-index="${index}">
@@ -6008,7 +6007,6 @@ function afficherCriteresGrille(grille) {
                 </div>
                 <div class="groupe-form">
                     <label data-tooltip="cn-grille-type-critere" style="font-size: 0.85rem; color: var(--gris-moyen);">Type
-                        <span class="primo-aide" data-target="grille-type-critere-detail"><span class="icone-info-aide taille-inline" aria-hidden="true"></span></span>
                     </label>
                     <select class="controle-form"
                             data-on-change="modifierTypeCritereGrilleHandler" data-grille-id="${grille.id}" data-critere-index="${index}">

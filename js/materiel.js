@@ -64,17 +64,14 @@
      * (17 oct., 12 h 07), mot pour mot. Une grille à niveaux dont les cases étaient des rétroactions
      * (une cartouche vient d'être créée) n'a que la phrase commune : son paragraphe proposerait ce
      * qui est déjà fait (supposition de Cowork).
-     * Le lien ouvre l'aide existante par sa clé du catalogue (`afficherAideContextuelle`) : le
-     * déclencheur `.primo-aide[data-target]` de Grilles de critères est caché hors du mode aide, et
-     * cherche un élément `#grille-type-critere-detail` que rien ne crée.
+     * Le lien « Les trois façons d'évaluer un critère » (validé le 18 oct.) est parti le 2 déc. 2026 avec la fiche
+     * `grille-type-critere-detail` (lot « points i ») : la phrase commune le dit juste au-dessus.
      */
     var PLUS_LOIN = {
         titre: 'Aller plus loin avec ta grille',
         enPoints: 'Ta grille note chaque critère en points. Labo Codex pourrait t’aider à suivre la progression de tes étudiant·es à partir d’elle, par exemple en décrivant, pour un critère, ce qu’on attend à chaque niveau.',
         aNiveaux: 'Ta grille décrit ce qu’on attend à chaque niveau. Labo Codex pourrait t’aider à suivre la progression de tes étudiant·es à partir d’elle, par exemple en associant une rétroaction à chaque niveau.',
-        commune: 'Un critère peut s’évaluer de trois façons : holistique (par niveaux), analytique (par points) ou algorithmique (par un calcul).',
-        lien: 'Les trois façons d’évaluer un critère',
-        aide: 'grille-type-critere-detail'
+        commune: 'Un critère peut s’évaluer de trois façons : holistique (par niveaux), analytique (par points) ou algorithmique (par un calcul).'
     };
 
     function plusLoinHtml(r) {
@@ -82,8 +79,7 @@
         var propre = r.enPoints ? (r.descr ? '' : PLUS_LOIN.enPoints) : PLUS_LOIN.aNiveaux;
         return '<aside class="materiel-plus-loin" aria-labelledby="materiel-titre-plus-loin">' +
             '<h3 id="materiel-titre-plus-loin">' + e(PLUS_LOIN.titre) + '</h3>' +
-            (propre ? '<p>' + e(propre) + '</p>' : '') + '<p>' + e(PLUS_LOIN.commune) + '</p>' +
-            '<button type="button" class="materiel-btn-lien" data-action="afficherAideContextuelle" data-param="' + e(PLUS_LOIN.aide) + '">' + e(PLUS_LOIN.lien) + '</button></aside>';
+            (propre ? '<p>' + e(propre) + '</p>' : '') + '<p>' + e(PLUS_LOIN.commune) + '</p></aside>';
     }
 
     /**

@@ -24,10 +24,11 @@ function titreDe(id) {
     return tranche(page, '<h2', '</h2>') + '</h2>';
 }
 
+// ↻ Lot « points i » (2 déc. 2026) : six pages ont perdu leur « i » (fiches retirées) : leur titre est masqué en entier.
 const AVEC_CONTROLES = ['conception-materiel', 'conception-productions', 'conception-grille-criteres', 'conception-echelle-performance',
-    'conception-retroactions', 'conception-pratiques-notation', 'calendrier-trimestre', 'calendrier-vue', 'suivi-groupe', 'suivi-liste',
-    'suivi-saisie', 'suivi-profil', 'suivi-interventions', 'evaluations-liste', 'labo-etudes'];
-const SANS_CONTROLES = ['conception-carte', 'labo-longitudinal', 'suivi-animation', 'labo-accompagnement', 'labo-rythme',
+    'conception-retroactions', 'conception-pratiques-notation', 'suivi-groupe', 'suivi-liste', 'suivi-interventions'];
+const SANS_CONTROLES = ['calendrier-trimestre', 'calendrier-vue', 'suivi-saisie', 'suivi-profil', 'evaluations-liste', 'labo-etudes',
+    'conception-carte', 'labo-longitudinal', 'suivi-animation', 'labo-accompagnement', 'labo-rythme',
     'reglages-preferences', 'reglages-donnees', 'reglages-a-propos', 'aide-commencer', 'aide-cadre', 'aide-conception',
     'aide-evaluation', 'aide-suivi', 'aide-labo', 'aide-codex-archives', 'aide-reference'];
 
@@ -40,7 +41,7 @@ describe('1 · les titres qui répètent leur onglet quittent l\'écran, pas le 
             const t = titreDe(id);
             expect(t, id).toMatch(/^<h2 [^>]*class="[^"]*\btitre-page-controles\b/);
             expect(t, id).toMatch(/<span class="titre-page-texte-masque"/);
-            expect(t, id).toContain('btn-aide-contextuelle');
+            expect(t, id).toMatch(/btn-aide-contextuelle|primo-aide|lien-reglages/);   // un « i », un « Conseil » ou le lien des réglages
         }
     });
     it('leurs contrôles (le « i ») se placent en haut à droite du contenu de la page, sur une rangée réservée (Cowork, 7 nov.)', () => {
@@ -54,9 +55,11 @@ describe('1 · les titres qui répètent leur onglet quittent l\'écran, pas le 
     });
     it('les titres dessinés par le code : Préparer, Annoter, Exporter, Exploration', () => {
         const ui = lire('js/travaux-ui.js');
-        expect(ui).toContain('<span class="titre-page-texte-masque">Préparer et importer</span>');
-        expect(ui.split('<span class="titre-page-texte-masque">Annoter et évaluer</span>')).toHaveLength(3);
-        expect(ui).toContain('<span class="titre-page-texte-masque">Exporter les travaux</span>');
+        // ↻ Lot « points i » (2 déc. 2026) : Préparer, Annoter et Exporter n'ont plus de « i » : masqués en entier.
+        expect(ui).toContain('<h3 class="titre-page-masque">Préparer et importer</h3>');
+        expect(ui.split('>Annoter et évaluer</h2>')).toHaveLength(3);
+        expect(ui).not.toContain('titre-page-controles');
+        expect(ui).toContain('<h3 class="titre-page-masque">Exporter les travaux</h3>');
         expect(lire('js/comparateur-pratiques.js')).toContain("titre === 'Exploration des pratiques' ? '<span class=\"titre-page-texte-masque\">'");
     });
     it('la règle qui masque : celle des lecteurs d\'écran (le titre reste dans le plan de la page)', () => {

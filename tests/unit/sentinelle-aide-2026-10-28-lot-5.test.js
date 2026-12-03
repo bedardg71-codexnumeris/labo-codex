@@ -66,11 +66,10 @@ describe('#1152, lot 5 — chaque texte validé paraît mot pour mot à sa place
         contient('js/accompagnement-contenu-hover.js', texte);
     });
 
-    it('n° 4 : le paragraphe multi-pages de l\'Aide, recopié dans l\'aide « i » d\'Annoter et évaluer', () => {
+    // ↻ Lot « points i » (2 déc. 2026) : la copie de ce paragraphe dans la fiche « i » `evaluations-annoter` est partie avec la fiche ; l'Aide reste.
+    it('n° 4 : le paragraphe multi-pages de l\'Aide', () => {
         const [texte] = citations(4);
-        contient('js/accompagnement-contenu-popup.js', texte);
-        expect(section(4)).toContain('(plusieurs pages : -p1, -p2…)');
-        contient('js/accompagnement-contenu-popup.js', '(plusieurs pages : -p1, -p2…)');
+        contient('index.html', texte);
     });
 
     it('n° 5 : la section Accompagnement du profil', () => {
@@ -80,10 +79,7 @@ describe('#1152, lot 5 — chaque texte validé paraît mot pour mot à sa place
         contient('js/profil-etudiant-sections-affichage.js', neuf);
     });
 
-    it('n° 7 : l\'aide « i » des grilles, ses deux sections', () => {
-        expect(citations(7)).toHaveLength(2);
-        for (const texte of citations(7)) contient('js/accompagnement-contenu-popup.js', texte);
-    });
+    // ↻ Lot « points i » (2 déc. 2026) : n° 7 (les deux sections de la fiche « i » `construction-grilles`) est parti avec la fiche.
 
     it('n° 9 : les huit bulles du Labo et de l\'Animation, et les deux lignes de js/navigation.js', () => {
         const bulles = section(9).split('\n').filter((l) => /^- (`nav-|\*\*neuve\*\*)/.test(l)).map((l) => l.match(/ : « (.*) »$/)[1]);
@@ -185,15 +181,7 @@ describe('#1152, retouche du lot 5 (verdict du 29 oct., VERDICT-RELECTURE-2026-1
 });
 
 describe('#1152, lot 5 — les mesures', () => {
-    it('n° 4 : l\'exemple de l\'aide est un nom que l\'import lit (production « Artefact-8 », page 1)', () => {
-        const popup = lire('js/accompagnement-contenu-popup.js');
-        const exemple = popup.match(/« (Essai_1234567_Artefact-8-p1[^»]*) »/)[1];
-        const win = chargerScript('js/travaux-import.js', {});
-        const r = win.travauxImport.parserNomFichierLea(exemple);
-        expect(r.da).toBe('1234567');
-        expect(r.nomProduction).toBe('Artefact-8');
-        expect(r.page).toBe(1);
-    });
+    // ↻ Lot « points i » (2 déc. 2026) : la mesure n° 4 lisait l'exemple de la fiche « i » `evaluations-annoter`, partie.
 
     it('le glossaire souligne aux mots entiers : ni « critère » dans « critères », ni « cours » dans « parcours »', () => {
         // Les trois fonctions VRAIES de js/accompagnement.js (non exportées), découpées du source, sur un glossaire de banc.

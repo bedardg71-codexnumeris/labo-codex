@@ -107,21 +107,17 @@ describe('barème 2 · B — l’aide « i » du barème', () => {
         expect(aide.sections[1].contenu).toBe(un('B3'));
         expect([aide.sections[2].titre, ...aide.sections[2].contenu.split('<br>')]).toEqual(T.B4);
         expect(aide.sections[3].contenu).toBe(un('B5'));
-        expect(aide.voirAussi).toEqual(['construction-echelles', 'echelle-plage-notes', 'grille-type-critere-detail']);
+        expect(aide.voirAussi).toEqual(['construction-echelles', 'echelle-plage-notes']);   // ↻ Lot « points i » (2 déc. 2026) : `grille-type-critere-detail` partie
         // ↻ 29 nov. 2026 (décision de Grégoire) : l'aide des échelles s'appelle « Les échelles de performance ». B6, validé le
         // 20 oct., la nommait par son ancien titre ; le fichier des textes validés n'est pas réécrit, seul le titre est reporté ici.
         expect(un('B6')).toContain('Configurer les échelles de performance');
-        expect(aide.voirAussi.map((k) => cat[k].popup.titre).join(' · ')).toBe(un('B6').replace('Configurer les échelles de performance', 'Les échelles de performance'));
+        expect(un('B6').replace('Configurer les échelles de performance', 'Les échelles de performance').startsWith(aide.voirAussi.map((k) => cat[k].popup.titre).join(' · '))).toBe(true);
     });
 });
 
 describe('barème 2 · C — les trois types disent ce que fait l’application', () => {
-    it('C1 : les trois lignes de l’aide « Type de critère d’évaluation », le nom du type en gras, suivi du deux-points', () => {
-        const items = cat['grille-type-critere-detail'].popup.sections[0].items;
-        // ↻ 21 oct. : la ligne Algorithmique est réglée par le lot de mots (critere-algorithmique-mots.test.js, A2).
-        expect(items.map(sansHtml).slice(0, 2)).toEqual(T.C1.slice(0, 2));
-        items.forEach((it, i) => expect(it.startsWith('<strong>' + T.C1[i].split(' :')[0] + '</strong> :'), it).toBe(true));
-    });
+    // ↻ Lot « points i » (2 déc. 2026) : C1 (les trois lignes de la fiche « i » `grille-type-critere-detail`) est parti avec la fiche,
+    // doublon de la bulle du champ (C2, ci-dessous).
 
     it('C2 : la bulle du champ « Type de critère »', () => {
         // ↻ 21 oct. : la parenthèse d'« algorithmique » est réglée par le lot de mots (critere-algorithmique-mots.test.js, A3).

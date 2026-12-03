@@ -19,18 +19,6 @@
 (function() {
 'use strict';
 
-/**
- * Les formats que l'application peut RÉELLEMENT lire dans ce contexte (#597).
- * Ouverte par double-clic, elle ne sait pas décoder un HEIC : l'aide ne doit pas
- * l'annoncer, sous peine de promettre un format refusé ensuite. Prudent par
- * défaut si le décodeur n'est pas encore chargé.
- */
-function formatsAcceptesLibelle() {
-    const heicLisible = typeof window.HeicDecodeur !== 'undefined'
-        && window.HeicDecodeur.decodagePossible();
-    return heicLisible ? 'PDF, JPEG, PNG, HEIC' : 'PDF, JPEG, PNG';
-}
-
 const AIDE_CONTEXTUELLE = {
 
     // =========================================================================
@@ -88,36 +76,6 @@ const AIDE_CONTEXTUELLE = {
     // PHASE 1 - CRITIQUES (5 aides)
     // =========================================================================
 
-    'evaluations-proceder': {
-        titre: 'Évaluer une production',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Pour évaluer une production, sélectionne d’abord la grille, l’échelle et la cartouche associées — elles sont normalement déjà configurées dans Structure. Attribue ensuite un niveau à chaque critère\u00a0: la note et la rétroaction se construisent au fur et à mesure. Tu peux prévisualiser le commentaire complet avant de le copier dans le presse-papier.'
-            },
-            {
-                type: 'conseil',
-                contenu: 'Si tu utilises des jetons, rappelle-toi qu’ils offrent à l’étudiant·e une nouvelle occasion de démontrer sa compétence — pas simplement d’améliorer une note.'
-            },
-        ],
-        voirAussi: ['evaluations-annoter', 'construction-grilles', 'construction-echelles', 'construction-cartouches']
-    },
-
-    'conception-productions': {
-        titre: 'Productions',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Assure-toi que la somme des pondérations de tes productions totalise 100\u00a0%. Pour les portfolios, définis d’abord le nombre d’artefacts à retenir (ex.\u00a0: les 3 meilleurs sur 9) — ce sont les N meilleures démonstrations de compétence qui comptent. Les artefacts individuels n’ont pas de pondération propre\u00a0: c’est le portfolio conteneur qui porte le poids dans la note finale.'
-            },
-            {
-                type: 'conseil',
-                contenu: 'Pense à verrouiller les productions une fois finalisées pour éviter les modifications accidentelles.'
-            },
-        ],
-        voirAussi: ['construction-grilles', 'construction-pratiques']
-    },
-
     // « Apporter mon matériel » : l'aide « i » de l'accueil et de l'écran d'étiquetage (B1 à B5, validés
     // par Grégoire le 19 oct. 2026, 19 h 01).
     'conception-materiel': {
@@ -136,26 +94,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: 'Copie ta grille depuis son fichier d’origine (Word, Pages) plutôt que depuis un PDF : le tableau arrive avec ses cases, et la place de chaque partie dit déjà à quel critère et à quel niveau elle appartient.'
             }
         ],
-        voirAussi: ['construction-grilles', 'construction-echelles', 'grille-type-critere-detail']
-    },
-
-    'construction-grilles': {
-        titre: 'Grilles de critères',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Un critère qui se calcule à partir de ce que tu comptes sur la copie (des erreurs, des éléments manquants, des calculs…) peut être de type algorithmique : son atelier propose trois calculs tout faits, que tu peux retoucher, ou te laisse composer le tien (voir l\'Aide, « Les critères algorithmiques »). Les grilles peuvent être dupliquées et modifiées pour créer des variantes adaptées à différents types de productions.'
-            },
-            {
-                type: 'conseil',
-                contenu: 'Nomme tes grilles de façon descriptive (ex.\u00a0: «\u00a0Grille analyse littéraire\u00a0», «\u00a0Grille laboratoire\u00a0») — tu les retrouveras plus facilement.'
-            },
-            {
-                type: 'conseil',
-                contenu: 'Le total des pondérations se colore : orange sous 100\u00a0%, rouge au-dessus, vert à 100\u00a0%. Une grille en points ne se mesure pas à 100.'
-            },
-        ],
-        voirAussi: ['construction-echelles', 'construction-cartouches', 'evaluations-proceder']
+        voirAussi: ['construction-echelles']
     },
 
     // ↻ 29 nov. 2026 (décision de Grégoire après son regard sur l'iPad, 13 h 14 à 13 h 31) : UNE SEULE FENÊTRE D'AIDE sur l'écran
@@ -180,7 +119,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: 'Une échelle à quatre niveaux peut faciliter tes premières évaluations\u00a0: elle donne des repères clairs, sans nuances difficiles à distinguer.'
             }
         ],
-        voirAussi: ['construction-cartouches', 'construction-grilles', 'construction-pratiques']
+        voirAussi: ['construction-cartouches', 'construction-pratiques']
     },
 
     'construction-cartouches': {
@@ -195,7 +134,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: 'Chaque cellule de la matrice correspond à un commentaire pour un niveau de performance donné sur un critère spécifique. Tu peux utiliser les codes de ta grille (ex.\u00a0: I, D, M, E) et le format proposé pour structurer tes commentaires.'
             },
         ],
-        voirAussi: ['construction-grilles', 'construction-echelles', 'evaluations-proceder']
+        voirAussi: ['construction-echelles']
     },
 
     'construction-pratiques': {
@@ -221,71 +160,12 @@ const AIDE_CONTEXTUELLE = {
                 contenu: 'En cas de doute, commence par CUM (la plus familière) et fais évoluer ta pratique au fil des sessions.'
             },
         ],
-        voirAussi: ['conception-productions', 'construction-echelles']
+        voirAussi: ['construction-echelles']
     },
 
     // =========================================================================
     // PHASE 2 - HAUTE PRIORITÉ (4 aides)
     // =========================================================================
-
-    'suivi-saisie': {
-        titre: "Saisir les présences efficacement",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "La saisie des présences alimente l'indice d'Assiduité de l'aperçu et permet de repérer les patterns d'absence problématiques."
-            },
-            {
-                type: 'liste',
-                titre: "États de présence disponibles",
-                items: [
-                    "Présent : toutes les périodes de la séance",
-                    "Absent : 0 période",
-                    "Présence partielle : moins de périodes que la séance (arrivée tardive, départ hâtif)"
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: "Prends les présences au début du cours plutôt qu'à la fin. Utilise le bouton qui marque d’emblée tout le monde présent, puis ajuste les exceptions."
-            },
-            {
-                type: 'alerte',
-                niveau: 'attention',
-                contenu: "Les présences sont liées à la date du cours. Vérifie que la bonne date est sélectionnée avant de saisir."
-            }
-        ],
-        voirAussi: ['tableau-bord-apercu', 'calendrier-vue']
-    },
-
-    'calendrier-trimestre': {
-        titre: "Configurer le trimestre",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Les réglages du trimestre définissent le cadre de ton cours : dates, groupes, horaires. Ces paramètres influencent plusieurs fonctionnalités de l'application."
-            },
-            {
-                type: 'liste',
-                titre: "Paramètres interdépendants",
-                items: [
-                    "Dates de début/fin : cadrent le calendrier des présences",
-                    "Jours de cours : génèrent automatiquement les séances",
-                    "Groupes : organisent les étudiants et filtrent les vues",
-                    "Pratique de notation : détermine le calcul des notes"
-                ]
-            },
-            {
-                type: 'alerte',
-                niveau: 'important',
-                contenu: "Modifier les dates après avoir saisi des données peut créer des incohérences. Configure ces paramètres en début de trimestre."
-            },
-            {
-                type: 'conseil',
-                contenu: "Utilise la fonction d'import pour récupérer la liste de tes étudiants depuis un fichier CSV exporté de Clara ou Omnivox."
-            }
-        ],
-        voirAussi: ['construction-pratiques', 'suivi-saisie']
-    },
 
     // =========================================================================
     // PHASE 3 - MOYENNE PRIORITÉ (3 aides)
@@ -299,32 +179,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: 'Pour ajouter, modifier ou supprimer des étudiant·es, va dans l’onglet Cadre. La liste ici reflète automatiquement les changements que tu fais là-bas.'
             },
         ],
-        voirAussi: ['tableau-bord-apercu']
-    },
-
-    'calendrier-vue': {
-        titre: "Le calendrier des présences",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Le calendrier offre une vue d'ensemble des séances passées et à venir."
-            },
-            {
-                type: 'liste',
-                titre: "Navigation dans le calendrier",
-                items: [
-                    "Clique sur une date pour saisir/modifier les présences",
-                    "Les dates en gras ont des présences enregistrées",
-                    "Utilise les flèches pour naviguer entre les mois",
-                    "La date du jour est encadrée"
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: "Repère les patterns : un étudiant souvent absent le lundi peut avoir un conflit d'horaire à signaler."
-            }
-        ],
-        voirAussi: ['suivi-saisie', 'tableau-bord-apercu']
+        voirAussi: []
     },
 
     // =========================================================================
@@ -372,7 +227,7 @@ const AIDE_CONTEXTUELLE = {
                 ]
             }
         ],
-        voirAussi: ['construction-grilles', 'construction-echelles', 'construction-cartouches', 'construction-pratiques']
+        voirAussi: ['construction-echelles', 'construction-cartouches', 'construction-pratiques']
     },
 
     'bibliotheque-tampons-fonctionnement': {
@@ -415,232 +270,13 @@ const AIDE_CONTEXTUELLE = {
         ]
     },
 
-    'evaluations-importer': {
-        titre: 'Préparer et importer des copies',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Cette page rassemble les copies numérisées de tes étudiant·es (PDF ou images), les optimise et les associe à une production, prêtes à être annotées et évaluées ensuite.'
-            },
-            {
-                type: 'liste',
-                titre: 'Étapes',
-                items: [
-                    'Dépose tes fichiers (' + formatsAcceptesLibelle() + ') par glisser-déposer ou en cliquant pour parcourir',
-                    'Le processus optimise les images, regroupe les pages d\'une même copie et propose une association automatique à partir du nom de fichier',
-                    'Vérifie ou ajuste l\'étudiant·e et la production de chaque fichier dans l\'inspecteur central',
-                    'Clique sur « Importer » : les copies sont stockées et prêtes pour « Annoter »'
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: 'Le DA de l\'étudiant·e (7 chiffres) doit minimalement apparaître dans le nom du fichier pour que l\'association et le regroupement multi-pages soient automatiques. Le format Léa complet (NOM_DA_Production_Remis_le_AAAA-MM-JJ_HHhMMmSSs) est reconnu directement.'
-            },
-            {
-                // #1231 — mots proposés à Grégoire (rapport du 5 nov. 2026).
-                type: 'conseil',
-                contenu: 'Sans DA dans le nom (des photos prises au téléphone, par exemple), coche dans « Originaux » les fichiers d\'une même copie, puis « Réunir en une production » : ils deviennent un seul document, dans l\'ordre réglé aux flèches, et tu choisis l\'étudiant·e et la production une seule fois.'
-            },
-            {
-                type: 'liste',
-                titre: 'Traitements automatiques à l\'import',
-                items: [
-                    'Balance des blancs : correction colorimétrique des photos prises en classe',
-                    'Uniformisation DPI : 250 dpi par défaut, ajustable (200, 250 ou 300)',
-                    'Compression des images pour limiter le stockage',
-                    'Assemblage multi-pages : les fichiers d\'un même étudiant·e pour une même production sont regroupés',
-                    'Les PDF sont importés tels quels, sans modification'
-                ]
-            }
-        ],
-        voirAussi: ['evaluations-annoter', 'evaluations-liste']
-    },
-
-    'evaluations-annoter': {
-        titre: 'Annoter des travaux',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'L\'annotation te permet de marquer directement sur les copies de tes étudiants : surlignage, commentaires écrits, symboles (crochet, X) et autocollants de rétroaction pédagogique.'
-            },
-            {
-                type: 'liste',
-                titre: 'Étapes',
-                items: [
-                    'Sélectionne la production concernée (le travail que tu corriges)',
-                    'Importe les copies (PDF, JPEG, PNG) par glisser-déposer ou via le bouton parcourir',
-                    'Clique sur une copie pour l\'ouvrir dans la visionneuse',
-                    'Clique sur « Annoter » pour activer la palette d\'outils',
-                    'Utilise les autocollants pour apposer des rétroactions visuelles rapides',
-                    'Exporte le PDF annoté ou passe directement à l\'évaluation'
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: 'Le DA de l\'étudiant (7 chiffres) doit minimalement apparaître dans le nom du fichier pour que l\'association et le regroupement multi-pages soient automatiques. Le format LEA complet (NOM_DA_Production_Remis_le_AAAA-MM-JJ_HHhMMmSSs) est reconnu directement.'
-            },
-            {
-                type: 'exemple',
-                titre: 'Formats de noms reconnus',
-                contenu: '« 1234567_essai.pdf », « DA1234567_travail.jpg », « Exemple_Ada_1234567.pdf », « Essai_1234567_Artefact-8-p1_Remis_le_2026-09-15_09h46m45s.jpeg » (plusieurs pages : -p1, -p2…)'
-            },
-            {
-                type: 'conseil',
-                contenu: 'Une remise en plusieurs fichiers : pour que les pages s\'assemblent en un seul document, numérote-les à la fin du nom — -p1, -p2… (ou _p 2, page 2, partie 2, part2, (2)). Une lettre — Artefact_1a, 1b — crée une AUTRE production : tu obtiens plusieurs documents et des doublons à la confirmation.'
-            },
-            {
-                type: 'liste',
-                titre: 'Traitements automatiques à l\'import',
-                items: [
-                    'Balance des blancs : correction colorimétrique des photos prises en classe',
-                    'Uniformisation DPI : 250 dpi par défaut, ajustable dans le pipeline (200, 250 ou 300)',
-                    'Compression JPEG des images pour limiter le stockage',
-                    'Assemblage multi-pages : les fichiers d\'un même étudiant pour une même production sont regroupés',
-                    'Détection des doublons : avertissement si un fichier identique (même étudiant + même production) existe déjà',
-                    'Les PDF sont importés tels quels, sans modification'
-                ]
-            }
-        ],
-        voirAussi: ['evaluations-proceder', 'evaluations-liste']
-    },
-
-    'archiver-travaux': {
-        titre: 'Exporter les travaux',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Le panneau d\'export rassemble l\'inventaire des fichiers de travaux déjà importés (originaux PDF/image, copies annotées) et propose plusieurs modes d\'export pour les sortir hors de l\'application.'
-            },
-            {
-                type: 'liste',
-                titre: 'Deux modes d\'export',
-                items: [
-                    '<strong>Exporter des travaux</strong> : productions en PDF + évaluations en JSON. « Toutes » et « Tous » donnent l\'export de tout le groupe, idéal en fin de session ; sinon, filtre par production et/ou étudiant·e.',
-                    '<strong>Export Léa</strong> : production annotée + évaluation (note et rétroaction) en PDF prêts à téléverser dans Léa.'
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: 'L\'inventaire affiché en haut du panneau (« <em>N fichiers en stock</em> ») reflète tout ce qui a été importé dans <strong>Préparer</strong>. Si tu ne vois aucun fichier ici, c\'est qu\'aucune copie n\'a encore été importée pour ce groupe-cours.'
-            }
-        ],
-        voirAussi: ['evaluations-annoter', 'evaluations-liste']
-    },
-
-    'evaluations-liste': {
-        titre: "Historique des évaluations",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Cette section liste toutes les évaluations effectuées. Tu peux consulter, modifier ou supprimer une évaluation existante."
-            },
-            {
-                type: 'liste',
-                titre: "Filtres disponibles",
-                items: [
-                    "Par groupe : voir un seul groupe à la fois",
-                    "Par production : toutes les copies d'un même travail",
-                    "Par statut : complétées, en cours, à faire",
-                    "Recherche : trouver un étudiant spécifique"
-                ]
-            },
-            {
-                type: 'exemple',
-                titre: "Cas d'usage",
-                contenu: "Filtre par production « Examen intra » + statut « Complété » pour réviser toutes tes corrections avant de publier les notes."
-            },
-            {
-                type: 'conseil',
-                contenu: "Exporte les résultats filtrés en CSV pour les importer dans ton système de notes officiel."
-            }
-        ],
-        voirAussi: ['evaluations-proceder', 'conception-productions']
-    },
-
     // =========================================================================
     // PROFIL ÉTUDIANT — INDICATEURS (Tier 7.5, zones démo AQPC)
     // =========================================================================
 
-    'profil-etudiant-indicateurs': {
-        titre: "Lire les indicateurs du profil",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Le profil individuel affiche trois indices qui te permettent de cerner rapidement la situation d'un étudiant."
-            },
-            {
-                type: 'liste',
-                titre: "Les 3 indices A-C-P",
-                items: [
-                    "A (Assiduité) — Mesure l’exposition de l’étudiant·e aux situations d’apprentissage\u00a0: sa présence en classe. Ce n’est pas un jugement sur la qualité de sa participation.",
-                    "C (Complétion) — Mesure la régularité de la mise en pratique\u00a0: les artefacts remis par rapport aux artefacts attendus. C’est le constat d’un effort, pas de sa qualité.",
-                    "P (Performance) — Mesure la compétence démontrée au moment T, selon la pratique de notation configurée. C’est une photographie, pas un pronostic."
-                ]
-            },
-            {
-                type: 'liste',
-                titre: "Barres par critère (habiletés)",
-                items: [
-                    "Une barre par critère de TA grille, dans ton ordre à toi.",
-                    "La longueur de la barre est la moyenne de l'étudiant·e sur ce critère, tous artefacts confondus.",
-                    "Un critère sans évaluation n'a pas de barre — plutôt qu'une barre à zéro, qui se lirait comme un échec.",
-                    "La flèche à droite indique la direction : en amélioration, plateau, en détérioration."
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: "Compare les barres entre elles pour identifier les forces et les défis récurrents. Deux étudiant·es ayant la même note globale peuvent avoir des profils opposés d'un critère à l'autre — et appeler des accompagnements différents. C'est ce que la note seule ne montre pas."
-            },
-            {
-                type: 'liste',
-                titre: "Niveaux RàI (Réponse à l'Intervention)",
-                items: [
-                    "Niveau 1 (vert) — Note du cours à ce jour au seuil minimal de réussite ou au-dessus. L'enseignement universel suffit.",
-                    "Niveau 2 (jaune) — Note du cours à ce jour sous ce seuil, ou difficulté persistante. Interventions préventives ciblées recommandées.",
-                    "Niveau 3 (rouge) — Note du cours à ce jour sous ce seuil avec une difficulté sur un critère de fondation, ou non-participation. Intervention intensive et soutien individualisé recommandés."
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: "Ces indices sont des repères, pas des verdicts. Un A faible peut s’expliquer par un contexte personnel défavorable sur lequel tu n’as pas de contrôle. Un P plus faible en début de trimestre est également normal. C’est la trajectoire qui compte, pas l’évaluation isolée."
-            }
-        ],
-        voirAussi: ['profil-etudiant-accompagnement']
-    },
-
     // =========================================================================
     // PROFIL ÉTUDIANT — ACCOMPAGNEMENT (Tier 7.5)
     // =========================================================================
-
-    'profil-etudiant-accompagnement': {
-        titre: "Accompagner un étudiant depuis son profil",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Le profil individuel centralise tout ce dont tu as besoin pour prendre des décisions d'accompagnement éclairées."
-            },
-            {
-                type: 'liste',
-                titre: "Ce que tu peux faire depuis le profil",
-                items: [
-                    "Voir le niveau RàI, le pattern d'apprentissage et la direction de chaque critère (↗ amélioration, ← détérioration, — plateau).",
-                    "Identifier les forces et défis selon la taxonomie SOLO.",
-                    "Créer une intervention RàI directement (bouton Nouvelle intervention) — l'étudiant sera pré-coché avec les critères en défi.",
-                    "Exporter un rapport PDF pour un suivi institutionnel ou une rencontre."
-                ]
-            },
-            {
-                type: 'exemple',
-                titre: "Cas typique",
-                contenu: "Un étudiant montre A=85\u00a0%, C=60\u00a0%, P=45\u00a0%. Son assiduité est bonne, mais il remet peu d'artefacts et ceux qu'il remet sont faibles. Le pattern suggère un problème de méthode de travail, pas de motivation. Une intervention de niveau 2 axée sur la planification et l'organisation pourrait aider."
-            },
-            {
-                type: 'conseil',
-                contenu: "Le profil est un outil d'aide à la décision, pas un diagnostic automatique. Les indices te guident, mais ton expertise professionnelle reste le facteur déterminant."
-            }
-        ],
-        voirAussi: ['profil-etudiant-indicateurs']
-    },
 
     // =========================================================================
     // INTERVENTIONS — PLANIFICATION (Tier 7.5)
@@ -692,7 +328,7 @@ const AIDE_CONTEXTUELLE = {
                 type: 'action', action: 'ouvrirGuidePedagogique', param: 'rai', libelle: 'Ouvrir le guide RàI'
             }
         ],
-        voirAussi: ['profil-etudiant-indicateurs', 'profil-etudiant-accompagnement', 'suivi-apprentissage-fondamentaux']
+        voirAussi: ['suivi-apprentissage-fondamentaux']
     },
 
     // =========================================================================
@@ -727,80 +363,12 @@ const AIDE_CONTEXTUELLE = {
                 type: 'action', action: 'ouvrirGuidePedagogique', param: 'solo', libelle: 'Ouvrir le guide SOLO'
             }
         ],
-        voirAussi: ['profil-etudiant-indicateurs']
-    },
-
-    'tableau-bord-apercu': {
-        titre: 'Aperçu du groupe (indices A-C-P)',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Les trois indices A-C-P résument le contexte d’apprentissage observé de chaque étudiant·e.'
-            },
-            {
-                type: 'liste',
-                titre: 'Les trois indices',
-                items: [
-                    '<strong>A — Assiduité</strong>\u00a0: présence en classe.',
-                    '<strong>C — Complétion</strong>\u00a0: remise des productions.',
-                    '<strong>P — Performance</strong>\u00a0: résultats aux évaluations.',
-                ]
-            },
-            {
-                type: 'texte',
-                contenu: 'Les zones de couleur t’aident à repérer rapidement qui a besoin d’attention.'
-            },
-            {
-                type: 'exemple',
-                titre: 'Lire les écarts',
-                contenu: 'Un·e étudiant·e avec un C élevé mais un P faible fournit l’effort sans obtenir les résultats\u00a0: c’est un signal pour intervenir. Tu peux ensuite regarder plus précisément sur quel critère ou habileté se situe la difficulté.'
-            },
-            {
-                type: 'action', action: 'ouvrirGuidePedagogique', param: 'acp', libelle: 'Ouvrir le guide ACP'
-            }
-        ],
-        voirAussi: ['profil-etudiant-indicateurs', 'suivi-liste']
-    },
-
-    'contexte-horaire': {
-        titre: 'Horaire',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Indique tes séances de la semaine (de 1 à 5)\u00a0: pour chacune, le jour, les heures et le nombre de périodes. Le nombre de périodes est exigé\u00a0: c’est lui qui compte dans l’assiduité.'
-            },
-            {
-                type: 'exemple',
-                titre: 'Format des heures',
-                contenu: 'Les heures utilisent le format 24h (ex.\u00a0: 13:00, pas 1:00\u00a0PM). Les séances de reprise sont ajoutées automatiquement quand tu configures les congés dans la section Trimestre.'
-            },
-            {
-                type: 'alerte',
-                niveau: 'attention',
-                contenu: 'Si tu modifies le format horaire, les séances existantes seront recréées.'
-            },
-        ],
-        voirAussi: ['calendrier-trimestre', 'calendrier-vue', 'suivi-saisie']
+        voirAussi: []
     },
 
     // =========================================================================
     // LABO — ÉTUDES (explorations de recherche expérimentales)
     // =========================================================================
-
-    'labo-etudes': {
-        titre: 'Études',
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Cette section rassemble des explorations de recherche : des outils expérimentaux qui cherchent à observer l’effet de certaines actions ou interventions sur les apprentissages. Ils sont en développement — ce qu’ils mesurent exactement, et comment l’interpréter, n’est pas encore établi ; certains évolueront, d’autres seront peut-être abandonnés."
-            },
-            {
-                type: 'alerte',
-                niveau: 'attention',
-                contenu: "Ce sont des pistes de réflexion, pas des preuves : une corrélation n’est pas une cause, et les tendances sont d’autant plus fragiles que ton groupe est petit. Prends-les comme des invitations à observer, pas comme des verdicts."
-            }
-        ]
-    },
 
     // =========================================================================
     // MIGRATION tooltip-aide → primo-aide (ex-infobulles navigateur)
@@ -814,7 +382,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: 'Dans une approche par compétences (APC), une activité d’évaluation est généralement centrée sur l’apprentissage plutôt que sur un comportement (ex.\u00a0: participation, présence). Elle repose sur des objectifs explicites liés à la compétence du cours.'
             },
         ],
-        voirAussi: ['conception-productions']
+        voirAussi: []
     },
     'apc-grille-individuel': {
         titre: 'Évaluation individuelle en APC',
@@ -828,7 +396,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: 'Les travaux d’équipe peuvent être évalués, mais la contribution individuelle devrait idéalement être distinguée.'
             },
         ],
-        voirAussi: ['construction-grilles', 'conception-productions']
+        voirAussi: []
     },
     'objectif-verbes-actifs': {
         titre: 'Verbes actifs et observables (Anderson\u00a0&\u00a0Krathwohl)',
@@ -847,7 +415,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: 'Évite les verbes vagues comme <strong>savoir</strong>, <strong>comprendre</strong> ou <strong>connaître</strong>. La carte d’alignement (Conception → Alignement) propose une banque de verbes classés par niveau cognitif.'
             },
         ],
-        voirAussi: ['conception-productions']
+        voirAussi: []
     },
     'detail-tache-qualite': {
         titre: 'Un détail de tâche bien construit',
@@ -872,31 +440,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: 'Le détail décrit le <strong>travail à faire</strong>, pas la <strong>capacité visée</strong>. Si une consigne commence à ressembler à « sera capable de… », sa place est dans l’objectif d’apprentissage.'
             },
         ],
-        voirAussi: ['objectif-verbes-actifs', 'conception-productions']
-    },
-    'echeance-indices': {
-        titre: 'Date d’échéance et indices',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Cette date fixe les indices C (Complétion) et P (Performance) pour les suivis longitudinaux. Une production non remise à cette date sera comptée comme manquante dans le calcul de C.'
-            },
-            {
-                type: 'conseil',
-                contenu: 'La date est <strong>facultative</strong> et peut \u00eatre pos\u00e9e d\u2019avance. C\u2019est la case <em>Consignes transmises</em> qui d\u00e9cide\u00a0: tant qu\u2019elle est d\u00e9coch\u00e9e, le gabarit s\u2019enregistre normalement et porte le badge <em>\u00e0 planifier</em> dans la liste. Il n\u2019appara\u00eet alors ni au calendrier ni dans les courbes de progression. Les indices C et P ne comptent une production qu\u2019\u00e0 partir de sa premi\u00e8re copie \u00e9valu\u00e9e.'
-            },
-        ],
-        voirAussi: ['tableau-bord-apercu', 'conception-productions']
-    },
-    'echeances-multigroupes': {
-        titre: 'Échéances multi-groupes',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Chaque groupe-cours peut avoir sa propre date d’échéance. Décoche un groupe pour indiquer que la production ne lui est pas encore assignée.'
-            },
-        ],
-        voirAussi: ['conception-productions']
+        voirAussi: ['objectif-verbes-actifs']
     },
     'retroaction-grille-descriptive': {
         titre: 'Rétroaction et grille descriptive',
@@ -925,25 +469,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: 'Évite le «\u00a0sandwich\u00a0» (positif–négatif–positif)\u00a0: il dilue le message et n’atteint pas les objectifs d’une rétroaction efficace.'
             },
         ],
-        voirAussi: ['construction-cartouches', 'construction-grilles']
-    },
-    'categories-selection-obligatoires': {
-        titre: 'Catégories Sélection / Obligatoires',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Permet de distinguer deux types de productions au sein de la pratique de notation.'
-            },
-            {
-                type: 'liste',
-                titre: 'Les deux catégories',
-                items: [
-                    '<strong>Sélection</strong> — les N meilleures sont retenues pour la note.',
-                    '<strong>Obligatoires</strong> — toujours comptées, par exemple un examen final ou une mise en situation récapitulative.',
-                ]
-            },
-        ],
-        voirAussi: ['construction-pratiques', 'conception-productions']
+        voirAussi: ['construction-cartouches']
     },
     // ⚠ #528 (26 août 2026) — CES DEUX AIDES SE RÉPONDENT, et c'est délibéré.
     // Chacune décrivait son champ sans mentionner l'autre : quelqu'un qui montait
@@ -999,23 +525,6 @@ const AIDE_CONTEXTUELLE = {
         ],
         voirAussi: ['echelle-plage-notes', 'construction-echelles', 'construction-pratiques']
     },
-    'grille-type-critere-detail': {
-        titre: 'Type de critère d’évaluation',
-        sections: [
-            {
-                type: 'liste',
-                titre: 'Trois types disponibles',
-                // C1, validé G. 20 oct. 2026, 9 h 23 (plans de travail/TEXTES-2026-10-20-bareme.md) : ce que fait
-                // l'application, comme le lexique (`type-de-critere`) et la bulle du champ.
-                items: [
-                    '<strong>Holistique</strong> : tu attribues un niveau de l’échelle de performance ; l’échelle donne la note du critère.',
-                    '<strong>Analytique</strong> : tu attribues des points, de 0 à la pondération du critère ; son barème dit ce qu’ils valent.',
-                    '<strong>Algorithmique</strong> : une formule calcule la note à partir de ce que tu comptes sur la copie.',
-                ]
-            },
-        ],
-        voirAussi: ['construction-grilles', 'evaluations-proceder']
-    },
     // #1120, lot 2 (20 oct. 2026) : l'aide « i » du barème, ouverte à côté du titre « Barème » d'un critère
     // analytique (grilles.js, `rendreBaremeCritere`). B1 à B6, validés G. 20 oct. 9 h 23, tels quels.
     'grille-bareme': {
@@ -1039,7 +548,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: 'Le barème ne change aucune note : la note vient des points que tu donnes, avec ou sans barème. Il peut t’aider à donner les mêmes points à deux copies semblables.'
             }
         ],
-        voirAussi: ['construction-echelles', 'echelle-plage-notes', 'grille-type-critere-detail']
+        voirAussi: ['construction-echelles', 'echelle-plage-notes']
     },
     'grille-niveau-solo': {
         titre: 'Niveau cognitif SOLO',
@@ -1112,97 +621,9 @@ const AIDE_CONTEXTUELLE = {
     // RÉSERVE — VERSEMENT (modale #modalReserve)
     // =========================================================================
 
-    'reserve-versement': {
-        titre: "Archiver",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Archiver, c'est déposer une copie d'un groupe-cours terminé dans tes archives personnelle locale. C'est un geste manuel que tu déclenches en fin de trimestre."
-            },
-            {
-                type: 'liste',
-                titre: "Ce qui est archivé",
-                items: [
-                    "Les étudiant·es du groupe (liste, présences, évaluations enregistrées)",
-                    "Les fichiers travaux importés pour ce groupe (photos, PDF)",
-                    "Les bibliothèques actives au moment de l’archive (grilles, échelles, cartouches, productions, pratiques, tampons)",
-                    "Les snapshots et les données de planification du trimestre"
-                ]
-            },
-            {
-                type: 'texte',
-                contenu: "Tes archives vit sur ton ordinateur (ou sur un disque externe), dans le dossier <code>Archives_LaboCodex/</code>. Elle n'est jamais purgée. Si tu re-verses le même groupe-cours, l’archive précédent est remplacé."
-            },
-            {
-                type: 'conseil',
-                contenu: "Archiver ne supprime rien dans ton codex de travail — c'est une <strong>copie</strong>, pas un déplacement. Tu peux archiver autant de fois que tu veux."
-            },
-            {
-                type: 'alerte',
-                niveau: 'attention',
-                contenu: "Le fichier généré contient des données personnelles d'étudiant·es. Conserve-le dans un emplacement sécurisé et ne le partage pas."
-            }
-        ],
-        voirAussi: ['reserve-fsapi', 'reserve-ouvrir-versement']
-    },
-
-    'reserve-fsapi': {
-        titre: "Mode automatique ou mode manuel ?",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Le mode dépend de ton navigateur, pas de ton appareil."
-            },
-            {
-                type: 'liste',
-                titre: "Selon ton navigateur",
-                items: [
-                    "<strong>Chrome ou Edge</strong> — tu choisis ton dossier d’archives une seule fois, l'application y écrit directement à chaque archivage. Aucune manipulation de fichier de ton côté.",
-                    "<strong>Safari</strong> — l'application produit un fichier ZIP que tu téléchargeras puis décompresseras toi-même dans ton dossier <code>Archives_LaboCodex/</code>. Plus d'étapes, mais le résultat est identique."
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: "Tu peux changer de navigateur d'une archive à l'autre — les archives est compatible avec les deux flux. Si tu utilises principalement une tablette, le flux ZIP de Safari est ton chemin."
-            }
-        ],
-        voirAussi: ['reserve-versement']
-    },
-
     // =========================================================================
     // ARCHIVES — OUVRIR UNE ARCHIVE (modale #modalOuvrirVersement)
     // =========================================================================
-
-    'reserve-ouvrir-versement': {
-        titre: "Ouvrir une archive",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Ouvrir une archive, c'est consulter un archive archivée pour réimporter une ou plusieurs ressources dans tes bibliothèques actives. C'est un geste manuel et sélectif : tu choisis ce que tu reprends."
-            },
-            {
-                type: 'liste',
-                titre: "Ce qui est réimportable",
-                items: [
-                    "Grilles, échelles, productions, cartouches de rétroaction, pratiques de notation, tampons personnalisés",
-                    "Les données pédagogiques (étudiant·es, présences, évaluations) ne sont pas réimportables — elles restent dans l’archive, figées"
-                ]
-            },
-            {
-                type: 'liste',
-                titre: "Selon ton navigateur",
-                items: [
-                    "<strong>Chrome ou Edge</strong> avec un dossier d’archives configuré : tu vois la liste de tes archives, tu en choisis un.",
-                    "<strong>Safari</strong> : tu sélectionnes le fichier d'archive (<code>.zip</code>) de ton choix. Si tu viens d’archiver depuis Safari, ton fichier est dans ton dossier Téléchargements."
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: "L’archive original n'est jamais modifié. Réimporter, c'est faire une copie."
-            }
-        ],
-        voirAussi: ['reserve-types-ressources', 'reserve-copie-double', 'reserve-versement']
-    },
 
     'reserve-types-ressources': {
         titre: "Les six types de ressources réimportables",
@@ -1289,7 +710,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: "Pour t'assurer que tu ouvres la bonne archive (bon trimestre, bon groupe), pour estimer ce que tu vas chercher, ou pour faire une démo d'un trimestre passé sans modifier tes bibliothèques actives."
             }
         ],
-        voirAussi: ['reserve-ouvrir-versement', 'reserve-types-ressources', 'reglages-reserve']
+        voirAussi: ['reserve-types-ressources', 'reglages-reserve']
     },
 
     // =========================================================================
@@ -1335,36 +756,12 @@ const AIDE_CONTEXTUELLE = {
                 ]
             }
         ],
-        voirAussi: ['reserve-versement', 'reserve-ouvrir-versement', 'reserve-fsapi']
+        voirAussi: []
     },
 
     // =========================================================================
     // PLUSIEURS FICHIERS PAR ÉTUDIANT — modale (Phase 7 #3)
     // =========================================================================
-
-    'fichiers-multiples-examiner': {
-        titre: "Plusieurs fichiers par étudiant",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Quand un même étudiant·e a plus d'un fichier pour une même production, l'application les regroupe ici pour que tu décides ce qui reste actif et ce qui passe à la corbeille. Aucun fichier n'est supprimé sans ton geste."
-            },
-            {
-                type: 'liste',
-                titre: "Comment ça fonctionne",
-                items: [
-                    "Chaque cas regroupe les fichiers d'un même étudiant pour une même production.",
-                    "Pour chaque fichier, choisis « Garder » (reste actif) ou « Corbeille » (mis de côté, restaurable 30 jours).",
-                    "Au moins un fichier doit être gardé par cas — sinon l'évaluation se retrouverait sans pièce justificative."
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: "Plusieurs fichiers pour un même cas n'est pas forcément un problème : l'étudiant·e peut avoir soumis un livrable en plusieurs morceaux (image + PDF), une reprise via jeton, ou simplement deux versions distinctes. À toi de juger en consultant les noms et les dates."
-            }
-        ],
-        voirAussi: ['fichiers-multiples-familles']
-    },
 
     'fichiers-multiples-familles': {
         titre: "Familles détectées et tags d'information",
@@ -1396,7 +793,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: "Si un cas semble venir d'une mauvaise association de production (artefact importé sur la mauvaise production), utilise plutôt l'action « Réassocier » du sélect Actions de la ligne — c'est plus précis que de mettre à la corbeille."
             }
         ],
-        voirAussi: ['fichiers-multiples-examiner']
+        voirAussi: []
     },
 
     // =========================================================================
@@ -1460,30 +857,6 @@ const AIDE_CONTEXTUELLE = {
                 contenu: "Mets toujours ton codex à jour avant un import : c'est ton filet de sécurité si l'import écrase des données que tu voulais garder."
             }
         ]
-    },
-
-    'modal-codex-data': {
-        titre: "Extraire un codex data",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Un codex data est un format léger (5–30 Mo) qui contient les métadonnées et les évaluations d'un ou plusieurs trimestres, mais SANS les fichiers blobs (PDF, images). Il est destiné à être consommé par le Labo de Codex Numéris pour la recherche, ou pour comparer des trimestres."
-            },
-            {
-                type: 'liste',
-                titre: "Trois modes de source",
-                items: [
-                    "<strong>FSAPI</strong> — depuis ton dossier Archives lié (Chrome/Edge). L'app détecte automatiquement les trimestres archivés.",
-                    "<strong>Dossier</strong> — sélectionne ton dossier Archives_LaboCodex/ ; l'app détecte les sous-dossiers d'archives.",
-                    "<strong>Fichiers ZIP</strong> — sélectionne un ou plusieurs fichiers .reserve.zip (Safari, iPad ou Chrome sans handle)."
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: "Le hash SHA-256 calculé en bas du fichier permet de détecter une altération entre l'extraction et la lecture au Labo. C'est un sceau d'intégrité, pas un chiffrement — le contenu reste lisible."
-            }
-        ],
-        voirAussi: ['modal-export-preview']
     },
 
     // La fenêtre d'aperçu (Défense K-β, docs/securite/MODELE-MENACES.md §X-02) : une seule aide
@@ -1575,35 +948,8 @@ const AIDE_CONTEXTUELLE = {
             }
         ],
         voirAussi: []
-    },
-
-    'modal-suppression-ressource': {
-        titre: "Supprimer une ressource définitivement",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Cette modale gère la suppression d'une ressource (grille, échelle, cartouche, production, pratique). Elle vérifie les dépendances avant de te laisser confirmer."
-            },
-            {
-                type: 'liste',
-                titre: "Trois cas possibles",
-                items: [
-                    "<strong>Dépendances bloquantes</strong> (rouge) — la suppression est impossible. Exemple : une grille référencée par des évaluations existantes. Tu dois d'abord supprimer ce qui dépend de la ressource.",
-                    "<strong>Avertissements</strong> (orange) — la suppression est possible mais aura des conséquences. Exemple : une grille présente dans la bibliothèque sera retirée de la liste partageable.",
-                    "<strong>Aucune dépendance</strong> (vert) — suppression sécuritaire."
-                ]
-            },
-            {
-                type: 'alerte',
-                niveau: 'important',
-                contenu: "La confirmation par saisie du nom est volontaire — c'est un garde-fou contre les clics rapides. Tape le nom exact (accents, espaces, majuscules) pour activer le bouton de confirmation."
-            },
-            {
-                type: 'conseil',
-                contenu: "Une suppression est irréversible côté app. Si tu as un Codex récent, tu pourras toujours restaurer la ressource depuis là. Sinon, c'est définitif."
-            }
-        ]
     }
+
 };
 
 // Chaque entrée { titre, sections, voirAussi } devient { popup: {...} }
