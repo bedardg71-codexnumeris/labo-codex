@@ -325,7 +325,7 @@
             lignesVivantes: true,
             lignes: function () {
                 return [
-                    note('Un processus est ce que tu observes d\'une séance à l\'autre, par exemple « Réviser son texte ».'),
+                    note('Un processus est ce que tu suis chez l\'élève au fil du temps, par exemple « Réviser son texte ».'),
                     { texte: clique(mot('ajouterProcessus')), fait: function () { return vu('formProcessus') || aUnProcessus(); } },
                     { texte: 'Écris le nom du processus', champs: champs('nomProcessus') },
                     consigne(clique(mot('boutonProcessus'))),
@@ -400,10 +400,15 @@
                         consigne(clique(mot('boutonOuvrirEpisode')))
                     ];
                 }
+                // Deux temps, pour que la bulle reste courte : les notions d'abord, les champs une fois le formulaire ouvert.
+                if (!vu('formIntervention')) {
+                    return [
+                        note('Un épisode de service est une période où tu suis l\'élève. ' + (epOuvertIci ? 'Tu viens de l\'ouvrir.' : 'Il s\'est ouvert avec le dossier.')),
+                        note('Une intervention est ce que tu mets en place pour répondre à un besoin de l\'élève.'),
+                        consigne(clique(mot('ajouterIntervention')))
+                    ];
+                }
                 return [
-                    note('Un épisode de service est une période où tu suis l\'élève. ' + (epOuvertIci ? 'Tu viens de l\'ouvrir.' : 'Il s\'est ouvert avec le dossier.')),
-                    note('Une intervention est ce que tu mets en place pour répondre à un besoin de l\'élève.'),
-                    { texte: clique(mot('ajouterIntervention')), fait: function () { return vu('formIntervention') || !!r('intervention'); } },
                     { texte: 'Écris le nom de l\'intervention', champs: champs('nomIntervention') },
                     { texte: 'Écris le besoin auquel elle répond', champs: champs('besoin') },
                     consigne(clique(mot('boutonIntervention')))
@@ -424,7 +429,7 @@
             lignesVivantes: true,
             lignes: function () {
                 return [
-                    note('Une séance est une rencontre avec l\'élève. La date d\'aujourd\'hui est proposée.'),
+                    note('Une séance est un moment de travail avec l\'élève. La date d\'aujourd\'hui est proposée.'),
                     { texte: clique(mot('inscrireSeance')), fait: function () { return vu('formSeance') || !!r('seance'); } },
                     { texte: 'Choisis ton intervention dans le menu « ' + mot('champIntervention') + ' »', champs: champs('menuIntervention') },
                     { texte: 'Écris ce qui s\'est fait, en quelques mots', champs: champs('descriptionSeance') },
