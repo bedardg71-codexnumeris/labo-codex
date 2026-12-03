@@ -7,6 +7,22 @@
 
 ---
 
+## 2 DÉC. 2026, 22 H 35 (Claude Code) : **1.263.0 ET 1.264.0 SUR `main` ET EN LIGNE — « UN SERVICE D'ORTHOPÉDAGOGIE : LE DOSSIER, LA SÉANCE ET L'OBSERVATION »** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub pas regardé
+
+**Le travail le plus récent vit sur `main`. Aucun travail en avance pour ce lot.** Décision de Grégoire du 2 déc., 18 h 18 : la session finit seule. `main` avancé en avance rapide de `a74ed9865` à `0646f87c1`, poussé à 22 h 20 depuis `../labo-codex-fusion`. Aucun `--no-verify`. Netlify : déploiement `6b10e017d8e98bc9ec16d8ae`, `commit_ref` `0646f87c1`, publié à 22 h 21 ; son permalien sert `version.json` 1.264.0, build `1202-1506`, et trois fichiers comparés octet pour octet (`js/changelog-data.js`, `css/orthopedagogie.css`, `js/orthopedagogie/hote-orthopedagogie.js`).
+
+- **Ce qui part** : la 1.263.0 (le niveau retenu au choix, la fiche d'une pratique complétée, l'entrée dans la démo en une bulle, les exports et l'import d'une cartouche ; ses huit lignes de Nouvelles), puis la 1.264.0 par-dessus (l'orthopédagogie, lots 1 et 2, `lot/ortho-2-episodes-interventions` à `1a68a07` ; huit lignes validées par Grégoire, mot pour mot). Six fichiers de courriels sortis du dépôt (`267bbfc16`, historique non réécrit).
+- **Trois arrêts avant le vert** (rapport : `plans de travail/RAPPORT-2026-12-02-assemblage-1.263.0.md`) : à 14 h 40, 15 rouges au premier verdict (quatre familles : deux d'essais en retard, une de banc, une de code) ; à 15 h 14, les menus de la vue d'orthopédagogie à 23 px sous WebKit (corrigé, `540efa87f`) ; à 17 h 37, 3 rouges au deuxième verdict (deux essais en retard sur la ligne « Vue d'orthopédagogie » du menu, un intermittent).
+- **Vitest** : 1 011 fichiers, 13 552 essais verts. **Verdict WebKit complet du Mac** sur `0646f87c1`, de 19 h 41 à 22 h 19, sous `caffeinate`, secteur, aucune veille : code 0, 18 rouges tous connus, 37 au second essai, aucun neuf. ⚠ L'app Claude est restée ouverte jusqu'à 22 h 06 (fermée par Grégoire) : le passage a pris 2 h 38, contre 2 h 16 à l'après-midi.
+- ⚠ **Baseline du Mac : 19 → 20.** « 1180 × 820 · « Partir d'un modèle »… » de `nous-faisons-evaluer-2026-11-20.spec.js` y entre sur décision de Grégoire, fiche **#1345** : 2 rouges sur 5 sur l'assemblage comme sur `main`. **Vert à ce verdict** : le script propose de le retirer ; laissé, c'est un intermittent mesuré. La bulle de la palette (#1336) : verte au second essai, encore.
+- ⚠ **Changé sans que Grégoire l'ait vu à l'écran** : les cadres des deux blocs de « Construction de la note » (maquette du 28 nov.) remplacés par un filet, pour la sentinelle `pages-sans-emboitement` (`bb7847392`). Captures : `plans de travail/captures-2026-12-02-deux-blocs-sans-cadre/`. Cowork : « s'il veut autre chose, ce sera une retouche d'après ».
+- **BACKLOG** : #1341 à #1343 (orthopédagogie, par ses lots), #1344 (la mise en place de `je-regarde-evaluer` rejouée en boucle), #1345. Dernier ID : #1345.
+- **Laissé à Grégoire** : `plans de travail/CADRAGE-2026-09-11-rencontres-l-orthopedagogue-entre-par-suivi.md` reprend des suites de mots des courriels retirés (l. 5, 10, 19, 47, 56, 57, 59) ; rien n'y est touché. #1340 (une longue chaîne sans espace dans le PDF de synthèse) est corrigé, hors des Nouvelles.
+- **Non jugé** : Safari réel et l'iPad pour l'orthopédagogie (jamais essayée hors banc) ; le verdict de GitHub (WebKit Linux) de ce push.
+- **Complexité** (par rapport aux chiffres de l'entrée de la 1.261.0, non remesurés pour la 1.262.0) : au-dessus de 15 : 433 → 431 ; somme 10 905 → 10 846 ; au-dessus de 30 : 75 → 75 ; fichiers de plus de 1 000 lignes : 46 → 47 ; lignes 182 597 → 185 768.
+
+---
+
 ## 29 NOV. 2026, 23 H 30 (Claude Code) : **1.262.0 SUR `main` ET EN LIGNE — « LA VUE SIMPLE EN POINTS, LA NOTE EN DEUX BLOCS ET LA RÉUSSITE À 60 % »** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub pas encore rendu
 
 **Le travail le plus récent vit sur `main`. Aucun travail en avance pour ce lot.** Feu vert conditionnel de Grégoire, confirmé à la seconde reprise (29 nov., 20 h 47). `main` avancé en avance rapide de `5f8d4b19f` à `94396bc19`, poussé à 23 h 20 depuis `../labo-codex-assemblage-1.262` (`HEAD:main`) : c'est là que vit le jeton du verdict. Le crochet a rejoué Vitest vert et lu le jeton vert. Aucun `--no-verify`.
