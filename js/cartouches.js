@@ -3969,7 +3969,6 @@ async function afficherBibliothequeCartouches() {
     BibliothequeUI.creerFenetreDeuxColonnes({
         modalId: 'modalBibliothequeCartouches',
         titre: 'Bibliothèque de cartouches de rétroaction',
-        aide: 'bibliotheque-fonctionnement',
         menuFichiers: [
             { label: 'Importer des cartouches', action: 'ouvrirFilePickerImportCartouches' },
             { label: 'Importer le partage d\'une ou d\'un collègue', action: 'partageImport.ouvrirSelecteurFichier' },

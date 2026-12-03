@@ -1176,7 +1176,6 @@ async function afficherBibliothequeEchelles() {
     BibliothequeUI.creerFenetreDeuxColonnes({
         modalId: 'modalBibliothequeEchelles',
         titre: 'Bibliothèque d\'échelles de performance',
-        aide: 'bibliotheque-fonctionnement',
         menuFichiers: [
             { label: 'Importer des échelles', action: 'ouvrirFilePickerImportEchelles' },
             { label: 'Importer le partage d\'une ou d\'un collègue', action: 'partageImport.ouvrirSelecteurFichier' },

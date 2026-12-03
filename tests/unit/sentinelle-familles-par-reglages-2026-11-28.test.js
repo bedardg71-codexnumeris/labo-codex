@@ -427,7 +427,10 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         // ↻ amendement 4 (29 nov., essai de Grégoire sur l'iPad) : V3, le nom « Cumulative par niveaux », part aussi ; une
         // pratique neuve s'appelle « Cumulative » ou « Hybride ».
         const PARTIS_LE_29 = ['V1', 'V3', 'V7'];
-        for (const s of sections.filter((x) => !PARTIS_LE_29.includes(x.repere))) for (const t of s.textes) expect(source(s.fichier), s.repere + ' : ' + t).toContain(t);
+        // ↻ Lot « points i » (2 déc. 2026) : R13 et R14 étaient deux puces de la fiche « i » `construction-pratiques`, partie du catalogue.
+        const PARTIS_LE_2_DEC = ['R13', 'R14'];
+        for (const s of sections.filter((x) => !PARTIS_LE_29.includes(x.repere) && !PARTIS_LE_2_DEC.includes(x.repere))) for (const t of s.textes) expect(source(s.fichier), s.repere + ' : ' + t).toContain(t);
+        for (const r of PARTIS_LE_2_DEC) for (const t of sections.find((x) => x.repere === r).textes) expect(source('js/accompagnement-contenu-popup.js'), r).not.toContain(t);
         for (const r of PARTIS_LE_29) expect(source('js/vue-simple.js'), r).not.toContain(sections.find((x) => x.repere === r).textes[0]);
     });
     it('chaque texte est à SA place : la bonne entrée, la bonne ligne', () => {

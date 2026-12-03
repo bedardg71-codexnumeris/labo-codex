@@ -119,7 +119,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: 'Une échelle à quatre niveaux peut faciliter tes premières évaluations\u00a0: elle donne des repères clairs, sans nuances difficiles à distinguer.'
             }
         ],
-        voirAussi: ['construction-cartouches', 'construction-pratiques']
+        voirAussi: ['construction-cartouches']
     },
 
     'construction-cartouches': {
@@ -132,32 +132,6 @@ const AIDE_CONTEXTUELLE = {
             {
                 type: 'texte',
                 contenu: 'Chaque cellule de la matrice correspond à un commentaire pour un niveau de performance donné sur un critère spécifique. Tu peux utiliser les codes de ta grille (ex.\u00a0: I, D, M, E) et le format proposé pour structurer tes commentaires.'
-            },
-        ],
-        voirAussi: ['construction-echelles']
-    },
-
-    'construction-pratiques': {
-        titre: 'Pratiques de notation',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Cinq pratiques sont disponibles. Choisis celle qui correspond à ta philosophie d’enseignement — tu peux toujours la changer.'
-            },
-            {
-                type: 'liste',
-                titre: 'Les cinq pratiques',
-                items: [
-                    '<strong>Cumulative (CUM)</strong> — calcule une moyenne pondérée de toutes les évaluations sommatives, sans reprise.',
-                    '<strong>Hybride (HYB)</strong> — cumule encore, mais une note peut être révisée : la pratique retient certaines productions ou offre des reprises.',
-                    '<strong>PAN par standards (STD)</strong> — donne un niveau par cible d’apprentissage du cours\u00a0; la note vient du meilleur niveau démontré pour chaque cible.',
-                    '<strong>PAN par spécifications (SPE)</strong> — fonctionne par contrat\u00a0: chaque production est réussie ou non selon des critères prédéfinis\u00a0; c’est l’ensemble des cibles atteintes qui détermine la note.',
-                    '<strong>Dénotation (DEN)</strong> — retire la note chiffrée des travaux au profit d’une rétroaction qualitative sur des cibles et critères explicites ; la note certificative (RREC) est posée par jugement à la fin.',
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: 'En cas de doute, commence par CUM (la plus familière) et fais évoluer ta pratique au fil des sessions.'
             },
         ],
         voirAussi: ['construction-echelles']
@@ -185,90 +159,6 @@ const AIDE_CONTEXTUELLE = {
     // =========================================================================
     // BIBLIOTHÈQUES - AIDE COMMUNE (ajouté 28 janvier 2026)
     // =========================================================================
-
-    'bibliotheque-fonctionnement': {
-        // #1157 (retouche du lot 4) — le texte validé par Grégoire (25 oct. 2026, 16 h 53), mot pour
-        // mot : la fenêtre en deux colonnes. « le ramène » est vrai des six fenêtres de la Conception :
-        // « ← Utiliser » remet en service l'élément retiré lui-même (par `id` ou `idOriginal` ; une
-        // production, aussi par sa propre rangée « Retirée de ce trimestre »).
-        titre: "Comment fonctionne la bibliothèque",
-        sections: [
-            {
-                type: 'liste',
-                titre: "Deux colonnes",
-                items: [
-                    "« Dans ce trimestre » : ce que le menu de l'écran te propose pendant ce trimestre.",
-                    "« Dans ta bibliothèque » : ce que tu gardes pour tous tes trimestres."
-                ]
-            },
-            {
-                type: 'liste',
-                titre: "Passer d'une colonne à l'autre",
-                items: [
-                    "« Garder dans ma bibliothèque → » copie un élément de ce trimestre dans ta bibliothèque.",
-                    "« ← Utiliser dans ce trimestre » copie un élément de ta bibliothèque dans ce trimestre.",
-                    "Chaque colonne garde son propre exemplaire : ce que tu modifies dans ce trimestre ne change pas celui de ta bibliothèque."
-                ]
-            },
-            {
-                type: 'liste',
-                titre: "Retirer ou supprimer (dans le menu ⋮)",
-                items: [
-                    "« Retirer de ce trimestre » : l'élément quitte le menu de l'écran, ses données restent. S'il est dans ta bibliothèque, « ← Utiliser dans ce trimestre » le ramène.",
-                    "« Supprimer définitivement » : l'élément est effacé de ce trimestre. Son exemplaire de ta bibliothèque reste.",
-                    "« Supprimer de ma bibliothèque » : l'exemplaire de ta bibliothèque est effacé ; ce trimestre n'est pas touché."
-                ]
-            },
-            {
-                type: 'liste',
-                titre: "Les dossiers",
-                items: [
-                    "Au-dessus de ta bibliothèque, le menu « Tous les dossiers » n'en montre qu'un à la fois ; « Gérer les dossiers… » les crée et les renomme ; dans ⋮, « Classer dans » y range un élément."
-                ]
-            }
-        ],
-        voirAussi: ['construction-echelles', 'construction-cartouches', 'construction-pratiques']
-    },
-
-    'bibliotheque-tampons-fonctionnement': {
-        // #1158 (retouche du lot 5) — la variante courte de la fenêtre des tampons, sur son bouton ⓘ
-        // seulement : le texte validé par Grégoire (25 oct. 2026, 18 h 42), mot pour mot. La palette et
-        // la bibliothèque des tampons sont communes à tous les trimestres : ni « Dans ce trimestre »,
-        // ni « Retirer ».
-        titre: "Comment fonctionne la bibliothèque des tampons",
-        sections: [
-            {
-                type: 'liste',
-                titre: "Deux colonnes",
-                items: [
-                    "« Dans ta palette » : les tampons que tu poses sur les copies, dans tous tes trimestres.",
-                    "« Dans ta bibliothèque » : les tampons que tu gardes de côté pour les retrouver plus tard."
-                ]
-            },
-            {
-                type: 'liste',
-                titre: "Passer d'une colonne à l'autre",
-                items: [
-                    "« Garder dans ma bibliothèque → » copie un tampon de ta palette dans ta bibliothèque.",
-                    "« ← Utiliser dans ma palette » ajoute à ta palette un tampon de ta bibliothèque."
-                ]
-            },
-            {
-                type: 'liste',
-                titre: "Les catégories",
-                items: [
-                    "Dans ta palette, les tampons sont rangés par catégorie. Le menu ⋮ d'une catégorie la garde tout entière dans ta bibliothèque, ou l'exporte."
-                ]
-            },
-            {
-                type: 'liste',
-                titre: "Supprimer",
-                items: [
-                    "« Supprimer de ma bibliothèque » (dans le menu ⋮) efface l'exemplaire de ta bibliothèque ; ta palette n'est pas touchée."
-                ]
-            }
-        ]
-    },
 
     // =========================================================================
     // PROFIL ÉTUDIANT — INDICATEURS (Tier 7.5, zones démo AQPC)
@@ -328,43 +218,12 @@ const AIDE_CONTEXTUELLE = {
                 type: 'action', action: 'ouvrirGuidePedagogique', param: 'rai', libelle: 'Ouvrir le guide RàI'
             }
         ],
-        voirAussi: ['suivi-apprentissage-fondamentaux']
+        voirAussi: []
     },
 
     // =========================================================================
     // SUIVI DE L'APPRENTISSAGE DES FONDAMENTAUX
     // =========================================================================
-
-    'suivi-apprentissage-fondamentaux': {
-        titre: "Structure des apprentissages fondamentaux (SOLO)",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Cet encadré surveille la progression de l'étudiant sur les critères multistructurels (fondations) de ta grille de dépistage. Il croise deux informations : le nombre d'artefacts consécutifs sous le seuil et la direction de la progression."
-            },
-            {
-                type: 'liste',
-                titre: 'Lecture des pastilles',
-                items: [
-                    "Chaque pastille représente un artefact évalué (ancien → récent, de gauche à droite).",
-                    "La couleur correspond au niveau IDME du score multistructurel : I (insuffisant), D (développement), M (maîtrisé), E (étendu).",
-                    "Le compteur de pastilles consécutives sous le seuil se calcule en partant du plus récent."
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: "Un diagnostic de « Plateau » n'est pas nécessairement négatif — un score stable en zone D peut indiquer une consolidation. Le jugement professionnel reste essentiel."
-            },
-            {
-                type: 'texte',
-                contenu: "Configure les critères surveillés dans Conception → Grilles (tag SOLO). Ajuste le seuil et la fenêtre d'analyse dans Labo → Observation."
-            },
-            {
-                type: 'action', action: 'ouvrirGuidePedagogique', param: 'solo', libelle: 'Ouvrir le guide SOLO'
-            }
-        ],
-        voirAussi: []
-    },
 
     // =========================================================================
     // LABO — ÉTUDES (explorations de recherche expérimentales)
@@ -523,32 +382,7 @@ const AIDE_CONTEXTUELLE = {
                 ]
             }
         ],
-        voirAussi: ['echelle-plage-notes', 'construction-echelles', 'construction-pratiques']
-    },
-    // #1120, lot 2 (20 oct. 2026) : l'aide « i » du barème, ouverte à côté du titre « Barème » d'un critère
-    // analytique (grilles.js, `rendreBaremeCritere`). B1 à B6, validés G. 20 oct. 9 h 23, tels quels.
-    'grille-bareme': {
-        titre: 'Le barème d’un critère',
-        sections: [
-            {
-                type: 'texte',
-                contenu: 'Un critère analytique se note en points, de 0 à sa pondération. Son barème dit ce que valent ces points : chaque tranche porte ses points et ce qu’on attend d’une copie qui les obtient, avec un nom si tu veux. Deux tranches ne se chevauchent pas : des points donnés tombent dans une seule.'
-            },
-            {
-                type: 'texte',
-                contenu: 'Avec une échelle, tu choisis un niveau et l’échelle donne la note. Avec un barème, tu donnes des points et le barème dit à quoi ils correspondent. C’est pourquoi une évaluation n’a qu’une échelle, alors que chaque critère analytique a son propre barème.'
-            },
-            {
-                type: 'exemple',
-                titre: '« L’étudiant·e résume l’œuvre avec justesse », sur 5 points.',
-                contenu: 'Partiel, 2 points : Résume quelques événements.<br>Satisfaisant, 3 à 4 points : Résume l’essentiel.<br>Remarquable, 5 points : Résume avec précision et concision.'
-            },
-            {
-                type: 'conseil',
-                contenu: 'Le barème ne change aucune note : la note vient des points que tu donnes, avec ou sans barème. Il peut t’aider à donner les mêmes points à deux copies semblables.'
-            }
-        ],
-        voirAussi: ['construction-echelles', 'echelle-plage-notes']
+        voirAussi: ['echelle-plage-notes', 'construction-echelles']
     },
     'grille-niveau-solo': {
         titre: 'Niveau cognitif SOLO',
@@ -572,7 +406,7 @@ const AIDE_CONTEXTUELLE = {
                 type: 'action', action: 'ouvrirGuidePedagogique', param: 'solo', libelle: 'Ouvrir le guide SOLO'
             }
         ],
-        voirAussi: ['suivi-apprentissage-fondamentaux']
+        voirAussi: []
     },
 
     // =========================================================================
@@ -614,7 +448,7 @@ const AIDE_CONTEXTUELLE = {
                 contenu: "Les données démo vivent dans un espace à part\u00a0: entrer dans la démo ou en sortir ne touche jamais à tes vrais trimestres. Pour en sortir, «\u00a0Quitter la démo\u00a0» dans le bandeau vert ou dans le menu en haut à droite\u00a0; tes vraies données reviennent telles quelles."
             }
         ],
-        voirAussi: ['bibliotheque-fonctionnement']
+        voirAussi: []
     },
 
     // =========================================================================
@@ -681,37 +515,6 @@ const AIDE_CONTEXTUELLE = {
     // =========================================================================
     // RÉSERVE — PANNEAU CONTENU DU VERSEMENT (#257 v2.B-α)
     // =========================================================================
-
-    'reserve-contenu-versement': {
-        titre: "Contenu de l’archive",
-        sections: [
-            {
-                type: 'texte',
-                contenu: "Ce panneau te montre <strong>ce qui se trouve dans cette archive</strong> avant que tu décides ce que tu veux réimporter. C'est une vue de lecture seule, en mémoire seulement — rien n'est ajouté à ton application tant que tu n'as pas coché et cliqué <em>Réimporter</em>."
-            },
-            {
-                type: 'liste',
-                titre: "Ce que tu vois",
-                items: [
-                    "<strong>Étudiant·es</strong> : nombre et liste détaillée. Le toggle <em>Anonymiser les noms</em> remplace les vrais noms par <code>Élève 1, 2, 3…</code> — utile pour une démo ou un partage d'écran.",
-                    "<strong>Productions distinctes</strong> : nombre de titres uniques de production présents dans l’archive.",
-                    "<strong>Évaluations</strong> : nombre total d'évaluations enregistrées.",
-                    "<strong>Fichiers travaux</strong> : photos et PDF déposés par les étudiant·es.",
-                    "<strong>Présences, snapshots, interventions</strong> : autres traces pédagogiques."
-                ]
-            },
-            {
-                type: 'conseil',
-                contenu: "Les compteurs reflètent l'état du groupe-cours <strong>au moment de l’archive</strong>. L’archive est figé : si tu corriges des données dans ton trimestre actif, ces corrections ne sont pas répercutées dans le ZIP."
-            },
-            {
-                type: 'texte',
-                titre: "Pourquoi consulter avant de réimporter ?",
-                contenu: "Pour t'assurer que tu ouvres la bonne archive (bon trimestre, bon groupe), pour estimer ce que tu vas chercher, ou pour faire une démo d'un trimestre passé sans modifier tes bibliothèques actives."
-            }
-        ],
-        voirAussi: ['reserve-types-ressources', 'reglages-reserve']
-    },
 
     // =========================================================================
     // RÉSERVE — CARTE DANS RÉGLAGES > DONNÉES (#249)

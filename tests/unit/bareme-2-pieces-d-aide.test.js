@@ -98,22 +98,8 @@ describe('barème 2 · A — le lexique', () => {
     });
 });
 
-describe('barème 2 · B — l’aide « i » du barème', () => {
-    it('B1 à B6 : titre, deux textes, l’exemple (une ligne par ligne), le conseil, les trois « Voir aussi »', () => {
-        const aide = cat['grille-bareme'].popup;
-        expect(aide.titre).toBe(un('B1'));
-        expect(aide.sections.map((s) => s.type)).toEqual(['texte', 'texte', 'exemple', 'conseil']);
-        expect(aide.sections[0].contenu).toBe(un('B2'));
-        expect(aide.sections[1].contenu).toBe(un('B3'));
-        expect([aide.sections[2].titre, ...aide.sections[2].contenu.split('<br>')]).toEqual(T.B4);
-        expect(aide.sections[3].contenu).toBe(un('B5'));
-        expect(aide.voirAussi).toEqual(['construction-echelles', 'echelle-plage-notes']);   // ↻ Lot « points i » (2 déc. 2026) : `grille-type-critere-detail` partie
-        // ↻ 29 nov. 2026 (décision de Grégoire) : l'aide des échelles s'appelle « Les échelles de performance ». B6, validé le
-        // 20 oct., la nommait par son ancien titre ; le fichier des textes validés n'est pas réécrit, seul le titre est reporté ici.
-        expect(un('B6')).toContain('Configurer les échelles de performance');
-        expect(un('B6').replace('Configurer les échelles de performance', 'Les échelles de performance').startsWith(aide.voirAussi.map((k) => cat[k].popup.titre).join(' · '))).toBe(true);
-    });
-});
+// ↻ Lot « points i » (2 déc. 2026) : la fiche « i » `grille-bareme` (B1 à B6, validés le 20 oct.) est partie de l'écran sur décision de
+// Grégoire : l'Aide dit le barème presque mot pour mot (section F, plus bas). Ses essais sont partis avec elle.
 
 describe('barème 2 · C — les trois types disent ce que fait l’application', () => {
     // ↻ Lot « points i » (2 déc. 2026) : C1 (les trois lignes de la fiche « i » `grille-type-critere-detail`) est parti avec la fiche,
@@ -236,11 +222,7 @@ describe('barème 2 · E — les bulles de l’éditeur', () => {
         expect(new Set(bulles).size).toBe(6);
         bulles.forEach((c) => expect(cat[c] && cat[c].hover, c).toBeTruthy());
         const cibles = [...bloc.querySelectorAll('.primo-aide[data-target]')].map((x) => x.getAttribute('data-target'));
-        expect(cibles).toEqual(['grille-bareme']);
-        // L'icône « i » est à côté du titre « Barème ».
-        expect(bloc.querySelector('.grille-attendu-titre .primo-aide[data-target="grille-bareme"]')).not.toBeNull();
-        cibles.forEach((c) => expect(cat[c] && cat[c].popup, c).toBeTruthy());
-        cat['grille-bareme'].popup.voirAussi.forEach((c) => expect(cat[c] && cat[c].popup, c).toBeTruthy());
+        expect(cibles).toEqual([]);   // ↻ Lot « points i » (2 déc. 2026) : plus d'icône « i » à côté du titre « Barème »
     });
 });
 

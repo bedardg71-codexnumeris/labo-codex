@@ -439,11 +439,6 @@ nav [data-tooltip],
     color: var(--accent-primaire);
 }
 
-/* Badges sémantiques utilisés dans la popup `bibliotheque-fonctionnement` */
-.primo-popup-body .badge-source-locale       { color: var(--vert-succes); }
-.primo-popup-body .badge-source-bibliotheque { color: var(--bleu-clair); }
-.primo-popup-body .badge-source-retiree      { color: var(--orange-accent); }
-
 .primo-popup-body ul {
     margin: 10px 0;
     padding-left: 25px;

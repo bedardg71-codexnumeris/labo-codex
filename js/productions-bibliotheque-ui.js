@@ -272,7 +272,6 @@ async function afficherBibliothequeProductions() {
     BibliothequeUI.creerFenetreDeuxColonnes({
         modalId: 'modalBibliothequeProductions',
         titre: 'Bibliothèque de productions',
-        aide: 'bibliotheque-fonctionnement',
         menuFichiers: [
             { label: 'Importer des productions', action: 'ouvrirFilePickerImportProductions' },
             { label: 'Importer le partage d\'une ou d\'un collègue', action: 'partageImport.ouvrirSelecteurFichier' },

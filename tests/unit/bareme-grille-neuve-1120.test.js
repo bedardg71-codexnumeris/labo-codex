@@ -150,7 +150,7 @@ describe('#1120 grille neuve · A — en création, les sections de la modificat
         expect(m.carte(0).querySelector('[data-action="ajouterSousCritere"]').dataset.param).toBe('temp');
         expect(m.carte(0).querySelector('[data-action="ajouterTrancheBareme"]').textContent).toBe('+ Ajouter une tranche');
         expect(m.carte(0).querySelector('[data-action="ajouterTrancheBareme"]').dataset.param).toBe('temp');
-        expect(m.carte(0).querySelector('.grille-attendu-titre .primo-aide[data-target="grille-bareme"]')).not.toBeNull();
+        expect(m.carte(0).querySelector('.grille-attendu-titre .primo-aide')).toBeNull();   // ↻ Lot « points i » (2 déc. 2026) : le « i » du barème est parti
     });
 
     // ↻ 18 nov. 2026 (lot descripteurs-grille) : un critère par niveaux montre aussi « Ce qui est attendu à chaque
