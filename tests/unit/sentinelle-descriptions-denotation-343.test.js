@@ -44,14 +44,7 @@ describe('#343 · descriptions DEN — cibles/critères explicites + note certif
         expect(bloc).toMatch(/RREC/);
     });
 
-    it('accompagnement-contenu-popup.js : la puce DEN cite critères explicites + note certificative à la fin', () => {
-        const src = lire('js', 'accompagnement-contenu-popup.js');
-        const ligne = src.split('\n').find(l => l.includes('Dénotation (DEN)</strong>'));
-        expect(ligne, 'puce DEN introuvable').toBeTruthy();
-        expect(ligne).not.toMatch(/réduit ou élimine la notation chiffrée au profit/);
-        expect(ligne).toMatch(/critères explicites/);
-        expect(ligne).toMatch(/certificative/);
-    });
+    // ↻ Lot « points i » (2 déc. 2026) : la puce DEN de la fiche « i » `construction-pratiques` est partie avec la fiche.
 
     it('wizard-pratique-v2.js : la description du type DEN cite critères explicites + note à la fin', () => {
         const src = lire('js', 'wizard-pratique-v2.js');

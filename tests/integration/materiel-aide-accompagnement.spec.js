@@ -43,36 +43,31 @@ async function survoler(page, locator, texte) {
     await expect(bulle(page)).toHaveText(texte);
 }
 
-/** L'aide « i » de l'écran visible s'ouvre, avec son titre et son conseil ; puis se ferme. */
-async function ouvrirAideI(page, ecran) {
-    const i = page.locator(ecran + ' .btn-aide-contextuelle[data-aide="conception-materiel"]');
-    await expect(i).toBeVisible();
-    await i.click();
-    const modale = page.locator('.aide-contextuelle-modal.active');
-    await expect(modale.locator('#aide-ctx-titre')).toHaveText('Apporter mon matériel');
-    await expect(modale).toContainText('Rien n’entre dans tes grilles avant ce dernier geste.');
-    await expect(modale).toContainText('plutôt que depuis un PDF');
-    await expect(modale.locator('.aide-lien-voir-aussi')).toHaveCount(3);
-    await page.evaluate(() => window.fermerAideContextuelle());
-    await expect(modale).toHaveCount(0);
+/** ↻ Retouche du 3 déc. 2026 : la fiche « i » de l'onglet et ses deux icônes sont parties ; l'écran n'en dessine plus. */
+async function aucuneAideI(page, ecran) {
+    await expect(page.locator(ecran + ' .btn-aide-contextuelle, ' + ecran + ' .icone-info-aide')).toHaveCount(0);
+    expect(await page.evaluate(() => window.accompagnement.obtenirEntree('conception-materiel'))).toBeFalsy();
 }
 
-test('aide d’« Apporter mon matériel » · l’aide « i » aux deux écrans, les bulles, y compris celles de la palette', async ({ page }) => {
+test('aide d’« Apporter mon matériel » · plus d’aide « i » aux deux écrans ; les bulles, y compris celles de la palette', async ({ page }) => {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     await ouvrirConception(page);
 
-    // L'accueil : l'aide « i », deux bulles.
-    await ouvrirAideI(page, '#materiel-accueil');
+    // L'accueil : plus d'aide « i », deux bulles.
+    await aucuneAideI(page, '#materiel-accueil');
     // 13 nov. 2026 : « Essayer avec un exemple » est parti, son infobulle aussi ; les deux boutons de l'exemple n'en ont pas.
     await expect(page.locator('#materiel-accueil [data-action="materiel.ouvrirExemple"]')).toHaveCount(2);
     await survoler(page, page.locator('#materiel-accueil [data-action="materiel.taperMain"]'),
         'Mène à Grilles, pour composer une grille directement dans l’application.');
 
-    // L'écran d'étiquetage : l'aide « i », les boutons de son en-tête, et les deux outils nés en JavaScript.
+    // L'écran d'étiquetage : plus d'aide « i », l'infobulle du titre, les boutons de son en-tête, et les deux outils nés en JavaScript.
     await collerLExemple(page);
     await expect(page.locator('#materiel-dissection')).toBeVisible();
-    await ouvrirAideI(page, '#materiel-dissection');
+    await aucuneAideI(page, '#materiel-dissection');
+    // La phrase utile de l'ancienne fiche (mots de Grégoire, 3 déc.) : l'infobulle du titre de l'étiquetage.
+    await survoler(page, page.locator('#dissection-titre [data-tooltip="materiel-travail-garde"]'),
+        'Ton travail est gardé à chaque geste : tu retrouves ta grille après un rechargement.');
     await survoler(page, page.locator('[data-action="materielDissection.toutRetirer"]'),
         'Enlève toutes les étiquettes posées sur cette grille, pour recommencer l’étiquetage. Le texte collé reste.');
     // Break-test (fait le 19 oct.) : la ligne `BULLES_OUTILS[t.k]` retirée de materiel-dissection.js → rouge ici.

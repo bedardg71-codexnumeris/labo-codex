@@ -76,6 +76,9 @@ function bulleDuRelais(n) {
         if ((m = /^\[(C|E|G)\]/.exec(l))) {
             const [texte] = citations(l);
             if (m[1] === 'C') { b.confirme = texte; continue; }
+            // ↻ Retouche du 3 déc. 2026 (Grégoire) : la première ligne de la bulle 3 du relais du 19 nov. est retirée de
+            // l'application (le « i » de l'aperçu n'existe plus). Le relais garde sa trace ; le banc ne l'attend plus.
+            if (texte === "Le « i » de l'aperçu te dit ce que contient le fichier.") continue;
             b.lignes.push({ genre: m[1], texte });
         }
     }
@@ -124,8 +127,9 @@ describe('« Mettre tes données à l’abri », « Nous faisons » : les quatre
     it('bulle 3, chemin par chemin : le début commun, puis le geste, la consigne et l’explication du chemin', () => {
         const b = bulleDuRelais(3);
         expect(E[2].confirme.texte).toBe(b.confirme);
-        const debut = b.lignes.slice(0, 4);
-        const mettre = b.lignes[4];
+        const debut = b.lignes.slice(0, 3);
+        const mettre = b.lignes[3];
+        expect(lire('js/parcours-donnees.js'), 'la phrase du « i » de l\'aperçu est partie').not.toContain('te dit ce que contient le fichier');
         expect(debut.every((l) => l.genre === 'E')).toBe(true);
         expect(mettre).toEqual({ genre: 'G', texte: 'Touche « Mettre à jour »' });
         const c = b.chemins;

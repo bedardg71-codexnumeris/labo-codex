@@ -84,14 +84,8 @@
             var titre = document.createElement('h2');
             titre.className = 'modal-titre';
             titre.textContent = opts.titre || 'Confirmer l\'export';
-            // Bouton aide (icône info) (Défense K-β a son propre contenu d'aide)
-            var btnAide = document.createElement('button');
-            btnAide.className = 'btn-aide-contextuelle';
-            btnAide.setAttribute('data-aide', 'modal-export-preview');
-            btnAide.setAttribute('aria-label', 'Aide : ce que contient le fichier');   // mots de Cowork, 24 oct. 2026 : vrais pour tous les appelants
-            btnAide.innerHTML = '<span class="icone-info-aide taille-bouton" aria-hidden="true"></span>';
-            titre.appendChild(document.createTextNode(' '));
-            titre.appendChild(btnAide);
+            // Le titre porte l'infobulle « ce que contient le fichier » (lot « points i », 2 déc. 2026).
+            titre.setAttribute('data-tooltip', 'export-apercu-titre');
             modal.appendChild(titre);
 
             if (opts.sousTitre) {

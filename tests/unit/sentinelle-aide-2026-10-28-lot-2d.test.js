@@ -147,7 +147,8 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(lire('js', 'correlations-longitudinales.js')).toMatch(/var SEUIL_MIN_ETUDIANTS = 5;/);
         expect(lire('js', 'impact-jetons.js')).toMatch(/if \(donnees\.nbAvecJetons === 0\) \{\s*if \(carte\) carte\.style\.display = 'none';/);
         expect(t).toContain('ne calcule aucune corrélation sous 5 étudiant·es');
-        expect(lire('js', 'accompagnement-contenu-popup.js')).toContain('Ce sont des pistes de réflexion, pas des preuves');
+        // ↻ Lot « points i » (2 déc. 2026) : la fiche « i » `labo-etudes` est partie ; la bulle du sous-onglet le dit toujours.
+        expect(lire('js', 'accompagnement-contenu-hover.js')).toContain('pistes de réflexion, pas des preuves');
         expect(t).toContain('Ce sont des pistes de réflexion, pas des preuves.');
         expect(t).not.toMatch(/signal encourageant|diverge positivement|corrélation fiable/);
         // Le Suivi longitudinal : les mots de l'écran.
@@ -237,9 +238,13 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
     it('codex : la fenêtre d\'aperçu, l\'écriture à part avant une suppression, l\'archive d\'un trimestre clos', () => {
         const codex = lire('js', 'codex.js');
         expect(codex).toContain('const MOTS_APERCU_CODEX = { titre: \'Mettre à jour le codex\', texteConfirmer: \'Mettre à jour\' };');
-        expect(lire('js', 'accompagnement-contenu-popup.js')).toMatch(/'modal-export-preview': \{\s*titre: "Ce que contient le fichier"/);
+        // ↻ Lot « points i » (2 déc. 2026) : la fiche « Ce que contient le fichier » est devenue l'infobulle du titre de
+        // l'aperçu (`export-apercu-titre`) ; l'entrée de l'Aide le dit (texte PROPOSÉ, TEXTES-2026-12-02-infobulles.md, n° 24).
+        expect(lire('js', 'securite-export-preview.js')).toContain("titre.setAttribute('data-tooltip', 'export-apercu-titre');");
+        expect(lire('js', 'accompagnement-contenu-hover.js')).toMatch(/'export-apercu-titre':\s*'Voici ce qui va entrer dans le fichier, avant qu’il soit écrit\./);
         const t = texteDe('codex');
-        expect(t).toContain('ouvre d\'abord une fenêtre d\'aperçu du même nom, où tu confirmes par « Mettre à jour » ou annules ; son « i » mène à « Ce que contient le fichier »');
+        expect(t).toContain('ouvre d\'abord une fenêtre d\'aperçu du même nom, où tu confirmes par « Mettre à jour » ou annules ; son titre porte une infobulle qui dit quoi y vérifier.');
+        expect(t).not.toContain('son « i »');
         expect(t).not.toMatch(/sans fenêtre/);
         // L'écriture à part : quatre gestes l'appellent, et aucun ne supprime sans elle.
         expect(codex).toContain('const MOTS_APERCU_CODEX_A_PART = { titre: \'Écrire le codex à part\'');

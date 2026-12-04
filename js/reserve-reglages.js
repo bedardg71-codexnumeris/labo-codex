@@ -305,7 +305,7 @@ function _rendreTableau() {
                         'data-action="ReserveReglages.actionPurgerEntree" ' +
                         'data-param="' + _echapper(e._dossier) + '" ' +
                         'data-confirm="Retirer cette entrée du manifeste local ? Les fichiers sur disque ne sont pas supprimés." ' +
-                        'title="Retirer du manifeste local">' +
+                        'title="Retirer du manifeste local" data-tooltip="reserve-retirer">' +
                         'Retirer' +
                     '</button>' +
                 '</td>' +
@@ -321,11 +321,11 @@ function _rendreTableau() {
                         '<th>Cours</th>' +
                         '<th>Groupe</th>' +
                         '<th>Date d’archivage</th>' +
-                        '<th class="u-text-right">Étud.</th>' +
-                        '<th class="u-text-right">Fich.</th>' +
-                        '<th class="u-text-right">Taille</th>' +
-                        '<th>Mode</th>' +
-                        '<th>Vérification</th>' +
+                        '<th class="u-text-right" data-tooltip="reserve-col-compteurs">Étud.</th>' +
+                        '<th class="u-text-right" data-tooltip="reserve-col-compteurs">Fich.</th>' +
+                        '<th class="u-text-right" data-tooltip="reserve-col-taille">Taille</th>' +
+                        '<th data-tooltip="reserve-col-mode">Mode</th>' +
+                        '<th data-tooltip="reserve-col-verification">Vérification</th>' +
                         '<th class="u-text-center">Actions</th>' +
                     '</tr>' +
                 '</thead>' +

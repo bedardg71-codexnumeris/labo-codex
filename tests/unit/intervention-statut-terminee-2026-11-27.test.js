@@ -1,7 +1,7 @@
 /**
  * Fiche 4 du lot « Suivi » (décision de Grégoire, 27 nov. 2026) — « TERMINÉE » À LA PLACE DE « COMPLÉTÉE ».
  * Partout où l'utilisateur·rice lit le statut d'une intervention : la pastille, le choix du statut, la liste vide, les
- * deux bulles du parcours 7, l'aide « i » des interventions et la carte d'aide d'index.html. La valeur enregistrée
+ * deux bulles du parcours 7 et la carte d'aide d'index.html. La valeur enregistrée
  * (`completee`) et les identifiants ne changent pas : une intervention déjà enregistrée n'est pas réécrite.
  *
  *   cd tests && npx vitest run unit/intervention-statut-terminee-2026-11-27.test.js
@@ -70,12 +70,14 @@ describe('fiche 4 · C — les deux bulles du parcours 7', () => {
     });
 });
 
-describe('fiche 4 · D — l\'aide « i » des interventions', () => {
-    it('les deux phrases du bilan disent « terminée »', () => {
+// ↻ Lot « points i » (2 déc. 2026) : la fiche « i » des interventions est partie ; ses deux phrases du bilan avec elle. Ce
+// qu'elle disait de la suite du bilan vit dans la bulle « Après l'intervention » du parcours 7 (essai C, plus haut). Reste
+// l'interdit, qui vaut pour tout le catalogue : aucune aide ne redit « complétée ».
+describe('fiche 4 · D — le catalogue d\'aide', () => {
+    it('la fiche des interventions est partie, et aucune aide ne dit « intervention comme complétée »', () => {
         const aide = lire('js/accompagnement-contenu-popup.js');
-        expect(aide).toContain('"Bilan — Apparaît quand tu marques l\'intervention comme terminée. Comparaison automatique avant/après sur les critères ciblés."');
-        expect(aide).toContain('Quand tu marques l’intervention comme terminée, le bilan compare');
-        expect(aide).not.toMatch(/intervention comme complétée/);
+        expect(aide).not.toContain("'interventions-planification'");
+        expect(aide + lire('js/accompagnement-contenu-hover.js')).not.toMatch(/intervention comme complétée/);
     });
 });
 

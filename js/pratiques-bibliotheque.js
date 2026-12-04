@@ -66,7 +66,7 @@ const MODELES_PRATIQUES_PREDEFINIS = {
     'SPE-simple': {
         id: 'SPE-simple',
         nom: 'Modèle simple',
-        description: 'Pour débuter avec PAN – Spécifications',
+        description: 'Pour débuter avec la pratique Par spécifications',
         type: 'specifications',
         auteur: 'Demo Labo Codex',
         discipline: 'Général',

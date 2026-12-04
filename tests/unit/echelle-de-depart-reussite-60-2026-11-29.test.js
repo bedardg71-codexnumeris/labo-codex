@@ -208,39 +208,36 @@ describe('T — le texte des deux seuils, là où une personne les règle', () =
 describe('A — l\'Aide dit les valeurs semées', () => {
     // Second amendement du 29 nov. 2026 (regard de Grégoire sur l'iPad) : UNE SEULE icône « i », UNE SEULE fenêtre sur l'écran
     // Conception › Échelles de performance. Le texte de l'ancienne carte « Note » est le premier des trois textes de la fenêtre.
-    it('A2 la fenêtre d\'aide des échelles : son titre et ses trois textes, au mot près, dans l\'ordre ; rien de l\'ancienne aide', () => {
+    // ↻ Lot « points i » (2 déc. 2026) : la fenêtre d'aide « Les échelles de performance » est partie. Sa définition vit dans
+    // l'infobulle du titre et au glossaire ; ce qu'elle seule disait (l'alerte sur les notes déjà calculées, le conseil des
+    // quatre niveaux) vit dans l'infobulle `cn-echelle-modifier`. Retouche du 3 déc. : elle parle de l'échelle entière, pas du code d'un niveau ;
+    // elle est posée sur l'étiquette « Nom de l'échelle », et plus rien ne la porte sur « Code ». Texte
+    // PROPOSÉ (plans de travail/TEXTES-2026-12-02-infobulles.md, n° 2), à relire par Grégoire.
+    // Break-test (3 déc. 2026) : l'attendu altéré d'un mot → rouge ; (4 déc.) la clé remise sur « Code » → rouge.
+    it('A2 l\'infobulle de l\'échelle entière : l\'alerte sur les notes déjà calculées, sans l\'ancienne description', () => {
         const win = new JSDOM('<!doctype html><html><body></body></html>', { runScripts: 'outside-only' }).window;
         win.console.warn = () => {};
         ['js/mots-nature.js', 'js/accompagnement.js', 'js/accompagnement-contenu-hover.js', 'js/accompagnement-contenu-popup.js',
             'js/accompagnement-contenu-terme.js'].forEach((f) => win.eval(lire(f)));
         const cat = win.accompagnement.catalogue;
-        const aide = cat['construction-echelles'].popup;
-        // Les trois « Voir aussi » gardés au pied de la fenêtre mènent à des aides qui existent.
-        expect(aide.voirAussi).toEqual(['construction-cartouches', 'construction-grilles', 'construction-pratiques']);
-        aide.voirAussi.forEach((c) => expect(cat[c] && cat[c].popup, c).toBeTruthy());
-        expect(aide.titre).toBe('Les échelles de performance');
-        expect(aide.sections.map((x) => [x.type, x.niveau, x.titre, x.contenu])).toEqual([
-            ['texte', undefined, undefined, 'Une échelle de performance définit les niveaux que tu attribues quand tu évalues un critère. '
-                + 'L\'application installe une échelle de départ, inspirée de la taxonomie SOLO\u00a0: Incomplet (moins de 60\u00a0%), '
-                + 'Développement (de 60 à 74\u00a0%), Maîtrise (de 75 à 84\u00a0%) et Étendu (85\u00a0% et plus). '
-                + 'Tu peux modifier cette échelle de départ ou créer tes propres échelles.'],
-            ['alerte', 'important', undefined, 'Modifier une échelle déjà utilisée dans des évaluations peut changer des notes déjà calculées. '
-                + 'Pour essayer d\'autres niveaux, crée plutôt une nouvelle échelle.'],
-            ['conseil', undefined, undefined, 'Une échelle à quatre niveaux peut faciliter tes premières évaluations\u00a0: elle donne des repères '
-                + 'clairs, sans nuances difficiles à distinguer.']
-        ]);
-        expect(JSON.stringify(aide)).not.toMatch(/prédéfinies|Pourcentage \(5|Lettres \(5|exemplaire|Note optionnelle|Structure of Observed|65/);
+        expect(cat['construction-echelles'], 'la fiche est partie').toBeUndefined();
+        const bulle = cat['cn-echelle-modifier'].hover;
+        expect(bulle).toContain('Modifier une échelle déjà utilisée dans des évaluations peut changer des notes déjà calculées');
+        expect(bulle).toContain('crée plutôt une nouvelle échelle');
+        expect(bulle).not.toMatch(/prédéfinies|Pourcentage \(5|Lettres \(5|exemplaire|Note optionnelle|Structure of Observed|65/);
+        // Le repère : l'étiquette « Nom de l'échelle » ; l'étiquette « Code » des niveaux ne porte plus d'infobulle.
+        expect(lire('index.html')).toContain('<label data-tooltip="cn-echelle-modifier">Nom de l\'échelle ');
+        expect(lire('js/echelles.js')).not.toContain('cn-echelle-modifier');
+        expect(lire('js/echelles.js').match(/<label class="echelle-texte-detail">Code /g)).toHaveLength(2);
     });
 
-    it('A3 l\'écran des échelles n\'a plus qu\'une icône d\'aide ; la carte « Note » et sa seconde icône sont parties', () => {
+    it('A3 l\'écran des échelles n\'a plus d\'icône d\'aide ; la carte « Note » est partie', () => {
         const html = lire('index.html');
         const entete = tranche(html, '<div id="conception-echelle-performance"', '</h2>');
-        expect(entete.match(/icone-info-aide/g)).toHaveLength(1);
-        expect(entete).toContain('data-aide="construction-echelles"');
+        expect(entete).not.toContain('icone-info-aide');
         expect(entete).not.toContain('primo-aide');
         expect(html).not.toMatch(/id="note-echelle"|data-target="note-echelle"/);
-        // Aucune autre entrée de l'application n'ouvre cette aide par un bouton ; d'autres aides y renvoient par « Voir aussi ».
-        expect(html.match(/data-aide="construction-echelles"/g)).toHaveLength(1);
+        expect(html).not.toContain('data-aide="construction-echelles"');
     });
 
     it('A1 le tableau de l\'échelle de départ : « I » 0 à 59,99 % (40), « D » 60 à 74,99 % (60), « M » 75 à 84,99 % (75)', () => {
