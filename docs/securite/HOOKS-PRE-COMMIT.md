@@ -12,6 +12,8 @@ Pour chaque commit, scanne les ajouts (`+` du diff) sur les fichiers `.js` et `.
 2. **Écriture sur clé sensible sans `assainirObjet` à proximité** — **WARNING**.
    Détecte `db.set`, `db.setSync`, `localStorage.setItem` sur les 6 bibliothèques partagées, les `cartouches_*`, ou les clés identifiantes (`groupeEtudiants`, `journal`, `enseignants`, `infoCours`, `grillesTemplates`, `echellesTemplates`, `pratiquesConfigurables`, `productions`). Avertit mais laisse passer.
 
+Avant ces deux contrôles, et sur tous les fichiers : l'anti-cache (#547), puis **la barrière des identités réelles** (image hors de ses dossiers, rapport brut `BUG_…`, identité de la liste privée — **BLOQUANT**, au commit et au push). Voir `BARRIERE-IDENTITES.md`.
+
 ## Installation
 
 Une fois par clone du repo :
