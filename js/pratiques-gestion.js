@@ -1357,6 +1357,7 @@ async function chargerPratiquePourModif(pratiqueId) {
     composerInscriptionMat();   // 2 déc. 2026 : la lecture seule vient de rendre ou de retirer tous les champs ; ses verrous se reposent
     pratiqueOuverte = pratique;
     rendreChainePratique();   // #1149, lot 3b
+    poserAvertissementMethodeResteeMat();   // 4 déc. 2026 : une pratique restée en méthode du jugement le dit en tête
 }
 
 /* ===============================
@@ -2479,6 +2480,7 @@ async function sauvegarderConfigPratiqueMat() {
     reposerDoubleSeuilApresEcritureMat();   // lots 3 et 4 : une pratique par standards seulement
     etatInscriptionAEcrireMat = null;
     suitesInscriptionMat(pratiqueAvant);   // 2 déc. 2026 : les suites de l'écran simple, si l'un des deux réglages a changé
+    poserAvertissementMethodeResteeMat();   // 4 déc. 2026 : réparée, l'avertissement part
     return true;
 }
 
@@ -2543,17 +2545,78 @@ function rafraichirPhraseJetonsHybrideMat() {
 }
 
 /**
- * UN TYPE RENDU APRÈS LA DÉNOTATION NE GARDE PAS LA MÉTHODE DU JUGEMENT (3 déc. 2026, trouvaille F, tranchée par Grégoire).
+ * UN TYPE RENDU APRÈS LA DÉNOTATION NE GARDE PAS LA MÉTHODE DU JUGEMENT (3 déc. 2026, tranché par Grégoire : un défaut).
  * La dénotation pose `calcul_note: { methode: 'jugement_global' }` à la racine, et le moteur lit cette méthode AVANT la
  * famille (`methodeDeCalculDeLaPratique`, registre). Restée sous un autre type, elle faisait calculer la note comme un
  * jugement : mesuré, une cumulative dont les copies donnent 86 n'avait plus aucune note. Le champ part : la méthode
  * redevient celle de la famille. Toute autre méthode portée reste (celle d'un modèle, de l'assistant).
- * ⚠ La SOURCE seulement : une pratique déjà dans cet état chez quelqu'un n'est pas réécrite ici tant que sa fiche n'est
- * pas enregistrée de nouveau (rapport du lot, « Retouches du 3 déc. »).
+ * ⚠ La SOURCE seulement : une pratique déjà dans cet état n'est réécrite que par un enregistrement de sa fiche, donc par
+ * un geste de la personne (`poserAvertissementMethodeResteeMat` le lui dit).
  */
 function rendreLaMethodeALaFamilleMat(pratique, typeCanon) {
     const portee = pratique && pratique.calcul_note;
     if (typeCanon && typeCanon !== 'denotation' && portee && portee.methode === 'jugement_global') delete pratique.calcul_note;
+}
+
+/**
+ * LA PRATIQUE EST-ELLE RESTÉE EN MÉTHODE DU JUGEMENT SOUS UN AUTRE TYPE ? (4 déc. 2026) La règle de reconnaissance du
+ * stock : `calcul_note.methode === 'jugement_global'` alors que le type (`type`, sinon `configuration.type`) n'est pas la
+ * dénotation. Une pratique sans type n'est pas jugée. Fonction pure : elle ne lit que la pratique reçue.
+ */
+function pratiqueResteeEnMethodeDuJugement(pratique) {
+    const p = pratique || {};
+    const type = p.type || (p.configuration || {}).type;
+    if (!type || !p.calcul_note || p.calcul_note.methode !== 'jugement_global') return false;
+    return (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(type) : type) !== 'denotation';
+}
+
+// Mots PROPOSÉS (4 déc. 2026), à corriger par Grégoire sur l'aperçu. Textes fixes : aucune donnée de la personne n'y entre.
+const MOTS_METHODE_RESTEE = {
+    titre: 'Cette pratique calcule encore comme une dénotation.',
+    texte: 'Elle a déjà eu le type «\u00a0Dénotation\u00a0», puis en a reçu un autre\u00a0: sa note attend toujours ton jugement. '
+        + 'Tes étudiant·es n’ont donc pas de note, ou gardent celle d’un ancien jugement, quelles que soient leurs évaluations. '
+        + 'Touche «\u00a0Réparer cette pratique\u00a0»\u00a0: la note se calculera de nouveau selon le type affiché. '
+        + 'Rien d’autre ne change, et aucune évaluation n’est modifiée.',
+    // Type hybride (`standards`), mesuré au navigateur le 4 déc. : la note reste juste (la famille calcule), seul l'onglet
+    // « Jugement » du profil reste offert. Dire « pas de note » y serait faux : la fiche a donc deux textes.
+    titreHybride: 'Cette pratique garde une trace de la dénotation.',
+    texteHybride: 'Elle a déjà eu le type «\u00a0Dénotation\u00a0», puis en a reçu un autre. Sa note se calcule bien selon le type affiché, '
+        + 'mais le profil de tes étudiant·es offre encore l’onglet «\u00a0Jugement\u00a0», qui ne sert plus. '
+        + 'Touche «\u00a0Réparer cette pratique\u00a0»\u00a0: l’onglet partira. '
+        + 'Rien d’autre ne change, et aucune évaluation n’est modifiée.',
+    bouton: 'Réparer cette pratique'
+};
+
+/** Les mots de l'avertissement selon le type : en hybride la note est juste, ailleurs elle attend le jugement. */
+function motsDeLaMethodeRestee(pratique) {
+    const p = pratique || {};
+    const type = p.type || (p.configuration || {}).type;
+    const hybride = (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(type) : type) === 'standards';
+    return hybride
+        ? { titre: MOTS_METHODE_RESTEE.titreHybride, texte: MOTS_METHODE_RESTEE.texteHybride, bouton: MOTS_METHODE_RESTEE.bouton }
+        : { titre: MOTS_METHODE_RESTEE.titre, texte: MOTS_METHODE_RESTEE.texte, bouton: MOTS_METHODE_RESTEE.bouton };
+}
+
+/**
+ * L'AVERTISSEMENT EN TÊTE DE LA FICHE (4 déc. 2026) : il paraît quand la pratique ENREGISTRÉE est dans cet état, et part
+ * dès qu'elle ne l'est plus. Il n'écrit rien : seul le geste « Réparer cette pratique » enregistre la fiche.
+ */
+function poserAvertissementMethodeResteeMat() {
+    const hote = document.getElementById('mat-avertissement-methode-restee');
+    if (!hote) return;
+    const enregistree = _pratiqueEnregistreeMat();
+    const restee = pratiqueResteeEnMethodeDuJugement(enregistree);
+    const mots = motsDeLaMethodeRestee(enregistree);
+    hote.innerHTML = restee
+        ? `<strong>${echapperHtml(mots.titre)}</strong> ${echapperHtml(mots.texte)}`
+            + `<p class="u-mt-10" style="margin-bottom: 0"><button type="button" class="btn btn-principal" data-action="reparerMethodeResteeMat">${echapperHtml(mots.bouton)}</button></p>`
+        : '';
+    hote.classList.toggle('u-hide', !restee);
+}
+
+/** Le geste de la personne : la fiche s'enregistre telle qu'elle est affichée, et la méthode restée part avec (`rendreLaMethodeALaFamilleMat`). */
+function reparerMethodeResteeMat() {
+    return sauvegarderConfigPratiqueMat();
 }
 
 /**
@@ -3965,6 +4028,8 @@ window.mettreAJourNomPratiqueMat = mettreAJourNomPratiqueMat;
 window.mettreAJourDescriptionPratiqueMat = mettreAJourDescriptionPratiqueMat;
 window.mettreAJourDisciplinePratiqueMat = mettreAJourDisciplinePratiqueMat;
 window.sauvegarderConfigPratiqueMat = sauvegarderConfigPratiqueMat;
+window.reparerMethodeResteeMat = reparerMethodeResteeMat;   // l'avertissement d'une pratique restée en méthode du jugement (4 déc. 2026)
+window.pratiqueResteeEnMethodeDuJugement = pratiqueResteeEnMethodeDuJugement;
 window.toggleSystemeJetonsMat = toggleSystemeJetonsMat;
 window.onJetonsActifChangeMat = onJetonsActifChangeMat;
 // Calcul hybride unique (29 nov. 2026) : les gestes du bloc « Construction de la note » (les deux cartes, la liste unique)

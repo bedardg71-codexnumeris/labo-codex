@@ -8,15 +8,19 @@
  * est ce jugement (59 ici, une cible non atteinte), pas le cumul. La fiche, elle, dit « Cumulative » (sigle CUM).
  *
  * LA SOURCE (partie B) : `rendreLaMethodeALaFamilleMat` retire cette méthode dès que la fiche écrit un autre type.
- * LE STOCK n'est pas réécrit : la partie C dit comment reconnaître une pratique déjà dans cet état.
+ * LE STOCK n'est pas réécrit : la partie C reconnaît une pratique déjà dans cet état (`pratiqueResteeEnMethodeDuJugement`),
+ * et la fiche le dit en tête (`poserAvertissementMethodeResteeMat`, 4 déc. 2026). Seul le geste « Réparer cette pratique »
+ * écrit. L'écran lui-même est joué au navigateur : tests/integration/pratique-restee-en-denotation-2026-12-04.spec.js.
  *
  * BREAK-TESTS (4 déc. 2026, arbre restauré ensuite) : l'appel retiré d'`appliquerFormulaireDansCollection` → B « la
  * fiche l'appelle » rouge ; la condition `typeCanon !== 'denotation'` retirée → B « la dénotation garde sa méthode »
- * rouge ; `delete` retiré → B « la méthode part » et « la note revient » rouges.
+ * rouge ; `delete` retiré → B « la méthode part » et « la note revient » rouges ; `!== 'denotation'` devenu `=== 'denotation'`
+ * dans la reconnaissance → C « la règle distingue » rouge ; l'appel de l'avertissement retiré de l'enregistrement → C
+ * « l'avertissement se repose » rouge.
  */
 import { describe, it, expect } from 'vitest';
 import { monter, storeBase, clone, chargerAvecInterne } from './_helpers/bac-suivi.js';
-import { suitDansLaFonction } from './_helpers/tranche.js';
+import { suitDansLaFonction, tranche } from './_helpers/tranche.js';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -103,7 +107,7 @@ function fiche() {
     const win = { addEventListener() {}, removeEventListener() {} };
     chargerAvecInterne('js/pratiques-gestion.js', { db: { getSync: (k, d) => d, setSync: () => true }, cle: (k) => k, echapperHtml: (x) => String(x),
         document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} } },
-    win, ['rendreLaMethodeALaFamilleMat']);
+    win, ['rendreLaMethodeALaFamilleMat', 'pratiqueResteeEnMethodeDuJugement', 'MOTS_METHODE_RESTEE', 'motsDeLaMethodeRestee']);
     return win.__audit['pratiques-gestion.js'];
 }
 const F = fiche();
@@ -161,22 +165,54 @@ describe('B · la source : un type rendu ne garde plus la méthode du jugement',
     });
 });
 
-describe('C · le stock : reconnaître une pratique déjà dans cet état, sans rien réécrire', () => {
-    /** La règle de reconnaissance (rapport du lot) : la méthode du jugement sous un type qui n'est pas la dénotation. */
-    const dansLEtatF = (p, normaliser) => !!(p && p.calcul_note && p.calcul_note.methode === 'jugement_global'
-        && normaliser(p.type || (p.configuration || {}).type) !== 'denotation');
-    it('la règle distingue l\'état F d\'une dénotation et d\'une pratique saine', () => {
-        const b = banc({ pratique: etatF('sommative'), productions: PROD_SOM, evaluations: COPIES_SOM });
-        const n = b.win.normaliserIdPratique;
-        expect(dansLEtatF(etatF('sommative'), n)).toBe(true);
-        expect(dansLEtatF(etatF('specifications'), n)).toBe(true);
-        expect(dansLEtatF(etatF('denotation'), n)).toBe(false);
-        expect(dansLEtatF(etatF('pan-denotation'), n)).toBe(false);
-        expect(dansLEtatF(Object.assign(etatF('sommative'), { calcul_note: { methode: 'moyenne_ponderee' } }), n)).toBe(false);
-        expect(dansLEtatF(Object.assign(etatF('sommative'), { calcul_note: undefined }), n)).toBe(false);
+describe('C · le stock : la fiche reconnaît une pratique déjà dans cet état, et ne la réécrit pas d\'elle-même', () => {
+    const SOURCE = readFileSync(path.join(racine, 'js/pratiques-gestion.js'), 'utf8');
+    it('la règle distingue l\'état resté d\'une dénotation et d\'une pratique saine', () => {
+        const dansLEtat = F.pratiqueResteeEnMethodeDuJugement;
+        expect(dansLEtat(etatF('sommative'))).toBe(true);
+        expect(dansLEtat(etatF('specifications'))).toBe(true);
+        expect(dansLEtat({ calcul_note: { methode: 'jugement_global' }, configuration: { type: 'standards' } })).toBe(true);   // le type sous `configuration` (la démo, ses copies)
+        expect(dansLEtat(etatF('denotation'))).toBe(false);
+        expect(dansLEtat(Object.assign(etatF('sommative'), { calcul_note: { methode: 'moyenne_ponderee' } }))).toBe(false);
+        expect(dansLEtat(Object.assign(etatF('sommative'), { calcul_note: undefined }))).toBe(false);
+        expect(dansLEtat({ calcul_note: { methode: 'jugement_global' } })).toBe(false);   // sans type : non jugée
+        expect(dansLEtat(null)).toBe(false);
     });
-    it('rien ne réécrit le stock : le correctif n\'est appelé que par l\'enregistrement de la fiche', () => {
-        const source = readFileSync(path.join(racine, 'js/pratiques-gestion.js'), 'utf8');
-        expect(source.split('rendreLaMethodeALaFamilleMat(').length - 1).toBe(2);   // sa définition, et son seul appel
+    it('une pratique réparée n\'est plus reconnue', () => {
+        const p = etatF('sommative');
+        F.rendreLaMethodeALaFamilleMat(p, 'sommative');
+        expect(F.pratiqueResteeEnMethodeDuJugement(p)).toBe(false);
+    });
+    it('l\'avertissement se pose à l\'ouverture de la fiche et se repose après chaque enregistrement', () => {
+        expect(suitDansLaFonction(SOURCE, 'async function chargerPratiquePourModif(pratiqueId) {', 'rendreChainePratique();', 'poserAvertissementMethodeResteeMat();')).toBe(true);
+        expect(suitDansLaFonction(SOURCE, 'async function sauvegarderConfigPratiqueMat() {', 'await modifierEtAnnoncer(cle(\'pratiquesConfigurables\'), appliquerFormulaireDansCollection',
+            'poserAvertissementMethodeResteeMat();')).toBe(true);
+    });
+    it('rien ne réécrit le stock : le correctif n\'est appelé que par l\'enregistrement, et l\'avertissement n\'écrit pas', () => {
+        expect(SOURCE.split('rendreLaMethodeALaFamilleMat(').length - 1).toBe(2);   // sa définition, et son seul appel
+        const corps = tranche(SOURCE, 'function poserAvertissementMethodeResteeMat() {', '\n}\n', { longueurMin: 200 });
+        expect(corps).not.toMatch(/setSync|modifierEtAnnoncer|db\.modifier|sauvegarder/);
+        expect(suitDansLaFonction(SOURCE, 'function reparerMethodeResteeMat() {', 'return sauvegarderConfigPratiqueMat();')).toBe(true);
+    });
+    it('les mots proposés, tels que posés ; aucun tiret long, aucune donnée de la personne', () => {
+        const M = F.MOTS_METHODE_RESTEE;
+        expect(M.titre).toBe('Cette pratique calcule encore comme une dénotation.');
+        expect(M.bouton).toBe('Réparer cette pratique');
+        expect(M.texte).toContain('Touche «\u00a0Réparer cette pratique\u00a0»');
+        expect(M.titre + M.texte + M.bouton + M.titreHybride + M.texteHybride).not.toMatch(/—|\$\{/);
+    });
+    it('en type hybride la note reste juste (mesuré au navigateur) : la fiche ne dit pas « pas de note », elle nomme l\'onglet « Jugement »', () => {
+        const M = F.MOTS_METHODE_RESTEE;
+        const hybride = F.motsDeLaMethodeRestee(etatF('standards'));
+        expect(hybride.titre).toBe('Cette pratique garde une trace de la dénotation.');
+        expect(hybride.texte).toBe(M.texteHybride);
+        expect(hybride.texte).toContain('Sa note se calcule bien selon le type affiché');
+        expect(hybride.texte).not.toMatch(/pas de note|attend toujours/);
+        expect(hybride.bouton).toBe('Réparer cette pratique');
+        for (const type of ['sommative', 'specifications', 'cibles']) {
+            expect(F.motsDeLaMethodeRestee(etatF(type)).titre, type).toBe(M.titre);
+            expect(F.motsDeLaMethodeRestee(etatF(type)).texte, type).toBe(M.texte);
+        }
+        expect(SOURCE).toContain('const mots = motsDeLaMethodeRestee(enregistree);');
     });
 });
