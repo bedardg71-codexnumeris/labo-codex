@@ -16,7 +16,7 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 // Le « Modèle simple » est semé tel que le gabarit l'écrit (pratiques-bibliotheque.js, 'SPE-simple') ; noms fictifs.
 
 const patternsAttendus = [/version\.json.*access control/i, /Cross origin requests are only supported/i, /Not allowed to load local resource.*\.(svg|png)/i];
-const CAUSE = 'Ta pratique ne dit pas quelle note donner quand aucun forfait n\'est atteint.';
+const CAUSE = 'Ta pratique ne dit pas quelle note donner quand aucun ensemble n\'est atteint.';
 const DA_SANS = '1000011';   // projet 60 (< 75) + examen 90 → aucun forfait → aucune note
 const DA_AVEC = '1000012';   // projet 80 + examen 90 → Réussite → 70
 const MODELE_SIMPLE = { id: 'SPE_N4', nom: 'Modèle simple', type: 'specifications', pratiques: ['SPE'], dansBibliotheque: true,

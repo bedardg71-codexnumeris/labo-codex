@@ -78,8 +78,8 @@ describe('Renommage « Par sélection de productions » — les vingt textes acc
         // ↻ 21 nov. 2026 (« le sigle suit le nom », décision de Grégoire) : le sigle affiché de cette pratique devient SEL,
         // et sa couleur au récapitulatif la sarcelle (classe `sel`) ; son nom et sa description ne changent pas.
         // ↻ 27 nov. 2026 : le sigle HYB ; la classe `sel` (la couleur) ne change pas.
-        expect(assistant).toContain(`'standards': { code: 'HYB', classe: 'sel', label: '${section('A1').textes[0]}', description: '${net(section('A1').textes[1])}' }`);
-        expect(assistant).toContain(`{ value: 'niveaux', label: '${section('A2').textes[0]}', description: '${section('A2').textes[1]}' }`);
+        expect(assistant).toContain(`'standards': { code: 'HYB', classe: 'sel', get label() { return _nomFamille('standards'); }, description: '${net(section('A1').textes[1])}' }`);
+        expect(assistant).toContain(`{ value: 'niveaux', get label() { return _nomFamille('standards') + ' (HYB)'; }, description: '${section('A2').textes[1]}' }`);
         expect(assistant).toContain(`'<h4>${section('A3').textes[0]}</h4>'`);
         expect(source('F3')).toContain(`<option value="standards">${section('F3').textes[0]}</option>`);
         expect(source('F10')).toContain(`return "${section('F10').textes[0]}";`);

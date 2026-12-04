@@ -532,7 +532,7 @@ test('pratiques : chaque rangée du trimestre porte « Garder dans ma bibliothè
     // ↻ lot modele-fourni-non-supprimable (22 nov. 2026) : un modèle fourni, intact, dit « fourni avec l'application » à la
     // place de son auteur (mots validés par Grégoire le 22 nov. 2026 ; banc : modele-fourni-non-supprimable.spec.js).
     await expect(rangee(page, 'pratiques', 'bibliotheque', 'Modèle cumulatif').locator('.biblio2-rangee-meta')).toHaveText('Cumulative · fourni avec l\'application');
-    await expect(rangee(page, 'pratiques', 'bibliotheque', 'Modèle de base').locator('.biblio2-rangee-meta')).toHaveText('PAN-Dénotation · fourni avec l\'application');
+    await expect(rangee(page, 'pratiques', 'bibliotheque', 'Modèle de base').locator('.biblio2-rangee-meta')).toHaveText('Dénotation · fourni avec l\'application');
     const fen = page.locator(FAMILLES.pratiques.sel);
     await expect(fen.locator('.badge-type-pratique')).toHaveCount(0);
     await expect(fen.locator('.badge-source')).toHaveCount(0);
@@ -589,7 +589,7 @@ test('pratiques : l’aperçu dit la description, puis l’échelle et la grille
         await chargerPratiquePourModif('PRAT_BANC_DEN');
     });
     await expect(page.locator('#mat-description-pratique'))
-        .toHaveText('PAN-Dénotation - Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage');
+        .toHaveText('Dénotation - Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage');
 });
 
 test('pratiques : ⋮, les libellés et leurs actions ; la phrase dans la confirmation avec un exemplaire, absente sans', async ({ page }) => {

@@ -46,7 +46,7 @@ describe('#343-T3 — infobulle des tags de famille (bibliothèque)', () => {
         expect(src).toContain('title="Pratique alternative de notation.">PAN</span>');
         const registre = readFileSync(path.join(racineProjet, 'js/pratiques/pratique-registre.js'), 'utf8');
         ["'tout-compte':", "'retenu':", "'reprise':", "'retenu-et-reprise':"].forEach((cle) => expect(registre).toContain(cle));
-        expect(src).toMatch(/DEN: 'PAN – Dénotation/);
+        expect(src).toMatch(/DEN: 'Dénotation : /);
     });
 });
 

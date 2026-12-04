@@ -129,16 +129,25 @@ const FAMILLES_TAXONOMIQUES = {
     // → « Hybride ». Les clés (ids internes) ne changent pas.
     // 28 nov. 2026 (familles par réglages) : ces deux entrées se lisent par la famille DÉDUITE (`familleDeLaPratique`), pas
     // par le type. Résumés de Grégoire (7 h 18).
-    'sommative': { nom: 'Cumulative', anglais: 'Traditional Grading', resume: 'Cumul pondéré de toutes les évaluations, sans reprise' },
+    'sommative': { anglais: 'Traditional Grading', resume: 'Cumul pondéré de toutes les évaluations, sans reprise' },
     // 21 nov. 2026 (choix de Grégoire, 7 h 44 ; les sources ne tranchent pas) : l'application n'affirme plus que cette
     // pratique est une PAN, ni qu'elle n'en est pas une. Le nom accepté le 20 nov., sans préfixe ni parenthèse anglaise ;
     // le résumé reprend les mots acceptés de la carte de la voie rapide (D5), à la place de « Maîtrise de standards/objectifs ».
-    'standards': { nom: 'Hybride', resume: 'Un cumul où une note peut être révisée' },
-    'specifications': { nom: 'PAN-Spécifications', anglais: 'Specifications Grading', resume: 'Évaluation dichotomique par forfaits' },
-    'denotation': { nom: 'PAN-Dénotation', resume: 'Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage' },
+    'standards': { resume: 'Un cumul où une note peut être révisée' },
+    'specifications': { anglais: 'Specifications Grading', resume: 'Évaluation dichotomique par ensembles' },
+    'denotation': { resume: 'Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage' },
     // Lot 1 de la pratique « Par standards » (21 nov. 2026). Mots PROPOSÉS.
-    'cibles': { nom: 'Par standards', resume: 'Un niveau par cible d\'apprentissage. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible' }
+    'cibles': { resume: 'Un niveau par cible d\'apprentissage. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible' }
 };
+
+// 3 déc. 2026 : le NOM de chaque famille se lit au registre (`nomDeLaFamille`, le seul point) ; cette table ne garde
+// que ce qu'elle est seule à dire (le résumé, le nom anglais).
+Object.entries(FAMILLES_TAXONOMIQUES).forEach(([type, mots]) => {
+    Object.defineProperty(mots, 'nom', {
+        enumerable: true,
+        get: () => (typeof nomDeLaFamille === 'function' ? nomDeLaFamille(type) : '')
+    });
+});
 
 /**
  * Retourne la description courte (taxonomique) d'une pratique pour la sidebar
@@ -180,8 +189,8 @@ function genererBadgeTypePratique(pratique) {
     // CODE interne ; celles des deux familles qui cumulent disent le MOTIF et vivent au registre (textes 8 et 9).
     // 21 nov., 7 h 44 (choix de Grégoire) : la bulle PAN ne liste plus de sigles (G2).
     const TOOLTIPS_PAN = {
-        SPE: 'PAN – Spécifications — travaux acceptables ou non ; note selon les forfaits réussis.',
-        DEN: 'PAN – Dénotation — note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage explicites ; abandonne la fonction de tri.',
+        SPE: 'Par spécifications : travaux acceptables ou non ; note selon les ensembles réussis.',
+        DEN: 'Dénotation : note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage explicites ; abandonne la fonction de tri.',
         CIB: 'Par standards : un niveau par cible d\'apprentissage du cours. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible.'
     };
     return genererBadgeFamilleDeduiteHTML(famille, TOOLTIPS_PAN[famille.code] || '');
@@ -2943,7 +2952,7 @@ function afficherForfaitsMat(forfaits, typesTravaux) {
     if (!conteneur) return;
 
     if (!forfaits || forfaits.length === 0) {
-        conteneur.innerHTML = '<p style="color: var(--gris-clair); font-style: italic;">Aucun forfait défini</p>';
+        conteneur.innerHTML = '<p style="color: var(--gris-clair); font-style: italic;">Aucun ensemble défini</p>';
         return;
     }
 

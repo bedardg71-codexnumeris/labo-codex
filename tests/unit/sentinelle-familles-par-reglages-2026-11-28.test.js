@@ -173,8 +173,8 @@ describe('B · les trois PAN ne changent pas ; le calcul suit le type', () => {
     it('STD, SPE, DEN : leur sigle, sans motif, quels que soient leurs jetons', () => {
         for (const jetons of [undefined, J.refuses, J.uneReprise]) {
             const avec = (p) => Object.assign(p, jetons ? { jetons } : {});
-            expect(famille(avec({ type: 'cibles' }))).toMatchObject({ sigle: 'STD', famille: 'PAN', nom: 'PAN par standards', cle: 'cibles', motif: null, survol: null });
-            expect(famille(avec({ type: 'specifications' }))).toMatchObject({ sigle: 'SPE', famille: 'PAN', nom: 'PAN par spécifications', motif: null });
+            expect(famille(avec({ type: 'cibles' }))).toMatchObject({ sigle: 'STD', famille: 'PAN', nom: 'Par standards', cle: 'cibles', motif: null, survol: null });
+            expect(famille(avec({ type: 'specifications' }))).toMatchObject({ sigle: 'SPE', famille: 'PAN', nom: 'Par spécifications', motif: null });
             expect(famille(avec({ type: 'denotation' }))).toMatchObject({ sigle: 'DEN', famille: 'PAN', nom: 'Dénotation', motif: null });
         }
         expect(famille({ pratiques: ['CIB'] }).sigle).toBe('STD');   // « CIB » ne s'affiche nulle part
@@ -220,7 +220,7 @@ describe('C · les lecteurs passent par la famille déduite', () => {
     it('la fiche : le badge et sa bulle', () => {
         expect(G.genererBadgeTypePratique(sommativeAReprises)).toBe('<span class="badge-type-pratique badge-type-std" title="Hybride : cette pratique offre des jetons de reprise.">HYB</span>');
         expect(G.genererBadgeTypePratique(standardsToutes)).toBe('<span class="badge-type-pratique badge-type-som" title="Cumulative : toutes les évaluations sommatives comptent, sans reprise.">CUM</span>');
-        expect(G.genererBadgeTypePratique({ type: 'specifications' })).toContain('title="PAN – Spécifications — ');
+        expect(G.genererBadgeTypePratique({ type: 'specifications' })).toContain('title="Par spécifications : ');   // ↻ 3 déc. 2026 : le nom se lit au registre (`nomDeLaFamille`, le seul point)
         expect(G.genererBadgeTypePratique({ type: 'specifications' })).toMatch(/>SPE<\/span>$/);
         expect(G.genererBadgeTypePratique({ type: 'inconnu' })).toBe('');
     });
@@ -440,16 +440,16 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
             + 'l\'application lui donne aussi le badge « PAN » par commodité. Dans le contexte PAN, les productions sont d\'abord des occasions '
             + 'd\'apprentissage et de mise en pratique, pas des épreuves évaluatives. ' + t('R3')[0] + '\',');
         const gestionSrc = source('js/pratiques-gestion.js');
-        expect(gestionSrc).toContain(`'sommative': { nom: 'Cumulative', anglais: 'Traditional Grading', resume: '${t('R6')[0]}' }`);
-        expect(gestionSrc).toContain(`'standards': { nom: 'Hybride', resume: '${t('R7')[0]}' }`);
+        expect(gestionSrc).toContain(`'sommative': { anglais: 'Traditional Grading', resume: '${t('R6')[0]}' }`);
+        expect(gestionSrc).toContain(`'standards': { resume: '${t('R7')[0]}' }`);
         const registre = source('js/pratiques/pratique-registre.js');
         expect(registre).toContain(`'tout-compte': '${t('R8')[0]}'`);
         expect(registre).toContain(`'retenu': '${t('R9')[0]}'`);
         expect(registre).toContain(`'reprise': '${t('R9')[1]}'`);
         expect(registre).toContain(`'retenu-et-reprise': '${t('R9')[2]}'`);
         const assistant = source('js/wizard-pratique-v2.js');
-        expect(assistant).toContain(`'sommative': { code: 'CUM', classe: 'som', label: 'Cumulative', description: '${t('R10')[0]}' }`);
-        expect(assistant).toContain(`'standards': { code: 'HYB', classe: 'sel', label: 'Hybride', description: '${t('R11')[0]}' }`);
+        expect(assistant).toContain(`'sommative': { code: 'CUM', classe: 'som', get label() { return _nomFamille('sommative'); }, description: '${t('R10')[0]}' }`);
+        expect(assistant).toContain(`'standards': { code: 'HYB', classe: 'sel', get label() { return _nomFamille('standards'); }, description: '${t('R11')[0]}' }`);
         // R12 : le début seulement ; la suite de la bulle (STD, SPE, DEN) est celle d'avant.
         expect(source('js/accompagnement-contenu-hover.js')).toContain(`'cn-pratique-type':\n        '${t('R12')[0]} STD = PAN par standards (un niveau par cible d'apprentissage), `
             + 'SPE = PAN basée sur des spécifications (contrat), DEN = dénotation (pratiques réduisant ou éliminant la notation).');

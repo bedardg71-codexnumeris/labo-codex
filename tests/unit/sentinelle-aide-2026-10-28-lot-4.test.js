@@ -66,7 +66,18 @@ const RETOUCHES_27_NOV = [['Sommative. La note est', 'Cumulative. La note est'],
     ['une fois « Notes finalisées » cochée', 'une fois « Notes finales » cochée']];
 const retoucher27 = (p) => RETOUCHES_27_NOV.reduce((t, [avant, apres]) => t.replace(avant, apres), p);
 const INTRO_SOMMATIVE = paragraphes('✅ **Introduction et Sommative').map(retoucher27);
-const SPECIFICATIONS = paragraphes('✅ **Spécifications');
+// ↻ 3 déc. 2026 (décisions de Grégoire) : « ensemble » remplace « forfait », et les familles n'ont qu'une liste de noms
+// (« Par spécifications », « Dénotation »). Le fichier TEXTES reste intact ; chaque retouche doit s'appliquer.
+const RETOUCHES_3_DEC = [['PAN – Spécifications. ', 'Par spécifications. '], ['retient le forfait le plus haut', 'retient l\'ensemble le plus haut'],
+    ['un forfait à 100 qui demande', 'un ensemble à 100 qui demande'], ['tombe au forfait suivant', 'tombe à l\'ensemble suivant'],
+    ['Si aucun forfait n\'est atteint, c\'est le forfait d\'échec que tu as prévu (un forfait sans requis)', 'Si aucun ensemble n\'est atteint, c\'est l\'ensemble d\'échec que tu as prévu (un ensemble sans requis)'],
+    ['PAN – Dénotation. ', 'Dénotation. ']];
+const retoucher3Dec = (paras, n) => {
+    const faites = RETOUCHES_3_DEC.filter(([avant]) => paras.some((p) => p.includes(avant)));
+    expect(faites, 'les retouches du 3 déc.').toHaveLength(n);
+    return paras.map((p) => faites.reduce((t, [avant, apres]) => t.replace(avant, apres), p));
+};
+const SPECIFICATIONS = retoucher3Dec(paragraphes('✅ **Spécifications'), 5);
 // Le lot 5 des standards sans portfolio retouche ce paragraphe (textes 8, 11 et 12, validés le 29 oct., 21 h 43 à 21 h 47) :
 // chaque paire « aujourd'hui → nouveau » est lue dans son fichier TEXTES, et chacune doit s'appliquer.
 const TEXTES_LOT_5 = lire('plans de travail', 'TEXTES-2026-10-29-standards-lot-5.md');
@@ -82,7 +93,7 @@ const STANDARDS = paragraphes('✅ **Standards, réécriture').map((p) => {
     return retoucher27(faites.reduce((t, [avant, apres]) => t.replace(avant, apres), p).replace(/^PAN – Standards\. /, titre + ' '));
 });
 const STANDARDS_DU_28 = paragraphes('✅ **Standards : validées');
-const DENOTATION = paragraphes('✅ **Dénotation');
+const DENOTATION = retoucher3Dec(paragraphes('✅ **Dénotation'), 1);
 
 // L'écran, hors de l'Aide : le texte rendu, la source (attributs compris) et le code de js/.
 const { pageHorsAide, sourceHorsAide } = (() => {

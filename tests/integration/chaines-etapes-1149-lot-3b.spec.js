@@ -388,7 +388,7 @@ test('Pratiques : sommative (Pondération à 70 %, puis 110 % critique) ; standa
     await attendreRepos(page);
     c = await lireChaine(page, 'chainePratique');
     expect(c.ids).toEqual(['methode', 'groupe-cours']);
-    expect(c.etapes.methode.info).toBe('PAN-Spécifications');
+    expect(c.etapes.methode.info).toBe('Par spécifications');   // ↻ 3 déc. 2026 : une seule liste de noms de familles
     expect(await page.evaluate((a) => document.querySelector('#chainePratique [data-etape="methode"]') !== a, avant)).toBe(true);
 
     await page.evaluate(() => initialiserModulePratiquesMateriel());

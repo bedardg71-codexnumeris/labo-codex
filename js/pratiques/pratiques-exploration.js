@@ -234,7 +234,7 @@
 
         // ── Spécifications (SPE) : forfaits tout-ou-rien ──────────────────
         'tableBundles': function () {
-            return 'Les forfaits (bundles) changent : les combinaisons de travaux requises pour atteindre chaque palier de note ne sont plus les mêmes.';
+            return 'Les ensembles changent : les combinaisons de travaux requises pour atteindre chaque palier de note ne sont plus les mêmes.';
         },
         'typesTravaux': function () {
             return 'Les types de travaux et leurs seuils changent : ce qui rend un travail « acceptable » se déplace (rappel : l\'app approxime l\'acceptabilité par un seuil de note).';
@@ -244,7 +244,7 @@
         'type': function (e) {
             if (String(e.valeurB) === 'denotation') return 'La pratique passe à la dénotation : la note finale devient un jugement posé, gardé par l\'atteinte des cibles.';
             if (String(e.valeurA) === 'denotation') return 'La pratique quitte la dénotation : la note redevient construite sur les artefacts.';
-            return 'La famille de la pratique change : ce que la note mesure (sélection d\'artefacts, forfaits tout-ou-rien, jugement…) n\'est plus de même nature.';
+            return 'La famille de la pratique change : ce que la note mesure (sélection d\'artefacts, ensembles tout-ou-rien, jugement…) n\'est plus de même nature.';
         },
         'modeDEN': function (e) {
             return 'Le mode de dénotation passe de « ' + _lib(LIBELLE_MODE_DEN, e.valeurA) + ' » à « ' + _lib(LIBELLE_MODE_DEN, e.valeurB) + ' » : la façon de composer la note finale se déplace.';

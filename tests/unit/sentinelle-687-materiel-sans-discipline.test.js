@@ -252,8 +252,8 @@ describe('#687 · D — les forfaits de reprise nomment un mécanisme, pas une m
     it('D.c le résumé d\'attributs affiche le LIBELLÉ, plus la valeur brute', () => {
         // Défaut mesuré : une pratique créée avant ce lot affichait
         // « Modèle litterature » — sans accent, avec le nom d'une discipline.
-        expect(attributs.libelleModeleForfaits('litterature')).toBe('Forfaits flexibles');
-        expect(attributs.libelleModeleForfaits('sciences')).toBe('Forfaits progressifs');
+        expect(attributs.libelleModeleForfaits('litterature')).toBe('Ensembles flexibles');  // ↻ 3 déc. 2026 : « ensemble » remplace « forfait »
+        expect(attributs.libelleModeleForfaits('sciences')).toBe('Ensembles progressifs');
     });
 
     it('D.d une valeur inconnue est rendue telle quelle — mieux qu\'un trou', () => {

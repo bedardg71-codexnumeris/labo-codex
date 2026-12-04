@@ -164,8 +164,8 @@ describe('D · ce qui ne change pas', () => {
         expect(REG.obtenirLabelFamillePratique('standards')).toBe('Hybride');
     });
     it('les autres familles gardent leurs noms ; le code interne de SEL reste STD', () => {
-        expect(G.familleDeLaPratique({ type: 'specifications' }).nom).toBe('PAN-Spécifications');
-        expect(G.familleDeLaPratique({ type: 'denotation' }).nom).toBe('PAN-Dénotation');
+        expect(G.familleDeLaPratique({ type: 'specifications' }).nom).toBe('Par spécifications');   // ↻ 3 déc. 2026 : le nom se lit au registre (`nomDeLaFamille`, le seul point)
+        expect(G.familleDeLaPratique({ type: 'denotation' }).nom).toBe('Dénotation');
         expect(G.familleDeLaPratique({ type: 'cibles' }).nom).toBe('Par standards');
         expect(REG.obtenirCodePratique('standards')).toBe('STD');
     });

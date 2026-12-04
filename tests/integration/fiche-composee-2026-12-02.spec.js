@@ -142,9 +142,9 @@ const ATTENDU = {
         cartes: ['Informations de base', 'L’inscription des résultats', 'Échelle de performance', 'Structure des évaluations'],
         chaine: /^✓ Méthode Hybride , réglée ! Échelle à choisir , à régler ! Groupe-cours/ },
     SP: { reglages: [...TETE, 'mat-echelle-id', 'mat-spec-seuil'], cartes: ['Informations de base', 'Échelle de performance', 'Structure des évaluations'],
-        chaine: /^✓ Méthode PAN-Spécifications , réglée ! Groupe-cours/ },
+        chaine: /^✓ Méthode Par spécifications , réglée ! Groupe-cours/ },
     DE: { reglages: [...TETE, 'mat-echelle-id', 'editeur-cibles-nom', 'mat-den-suggestion', 'mat-den-grille'],
-        cartes: ['Informations de base', 'Échelle de performance', 'Structure des évaluations'], chaine: /^✓ Méthode PAN-Dénotation , réglée ! Groupe-cours/ },
+        cartes: ['Informations de base', 'Échelle de performance', 'Structure des évaluations'], chaine: /^✓ Méthode Dénotation , réglée ! Groupe-cours/ },
     // Par standards : le type ne se change pas ici ; son échelle se lit dans sa section ; sans cible terminale, le double seuil est verrouillé.
     ST: { reglages: ['mat-pratique-nom', 'mat-pratique-type [verrou]', 'mat-pratique-description', 'mat-pratique-discipline', 'mat-affichage-note', 'mat-notes-finales',
         'mat-cibles-niveau-retenu', 'mat-cibles-double-seuil [verrou]'], cartes: ['Informations de base', 'Structure des évaluations'],
@@ -324,6 +324,9 @@ test('D · la page ne saute pas quand un bloc paraît ou part au-dessus du champ
     const avantPoints = await haut('#mat-inscription-points');
     const defilement = () => page.evaluate(() => Math.round(window.scrollY));
     const defilementAvant = await defilement();
+    // Le placement ci-dessus annonce son propre défilement à l'image suivante (mesuré le 4 déc. : 4 à 7 ms après, avant le
+    // geste) : on laisse passer deux images avant de compter, pour ne compter que ce que le geste provoque.
+    await page.evaluate(() => new Promise((fini) => requestAnimationFrame(() => requestAnimationFrame(fini))));
     await page.evaluate(() => { window.__defilements = 0; window.addEventListener('scroll', () => { window.__defilements++; }, true); });
     await page.locator('#mat-inscription-points').tap();
     await expect(page.locator('#mat-carte-structure')).toBeHidden();
@@ -340,6 +343,9 @@ test('D · la page ne saute pas quand un bloc paraît ou part au-dessus du champ
     let hauteur = 0;
     await expect.poll(async () => { const avant = hauteur; hauteur = await page.evaluate(() => document.documentElement.scrollHeight); return hauteur - avant; }, { intervals: [200] }).toBe(0);
     await page.locator('#mat-jetons-actif').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    // … et que la page ait fini de défiler jusqu'à la case (4 déc. : mesurée en plein défilement, elle semblait sauter de 476 px).
+    let position = -1;
+    await expect.poll(async () => { const avant = position; position = await defilement(); return position - avant; }, { intervals: [150] }).toBe(0);
     const avantJetons = await haut('#mat-jetons-actif');
     await page.locator('#mat-jetons-actif').tap();
     await expect(page.locator('#mat-reprise-compte')).toBeVisible();

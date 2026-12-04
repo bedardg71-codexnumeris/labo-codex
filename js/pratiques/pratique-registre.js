@@ -90,11 +90,11 @@ function normaliserIdPratique(id) {
 const REPRESENTATIONS_PRATIQUES = {
     sommative:      { code: 'SOM', sigle: 'CUM', couleurVar: '--som-orange', famille: 'Cumulative', nom: 'Cumulative' },
     standards:      { code: 'STD', sigle: 'HYB', couleurVar: '--sel-sarcelle', famille: 'Hybride', nom: 'Hybride' },  // « Hybride » (27 nov. 2026)
-    specifications: { code: 'SPE', sigle: 'SPE', couleurVar: '--spe-vert',   famille: 'PAN', nom: 'PAN par spécifications' },
+    specifications: { code: 'SPE', sigle: 'SPE', couleurVar: '--spe-vert',   famille: 'PAN', nom: 'Par spécifications' },
     denotation:     { code: 'DEN', sigle: 'DEN', couleurVar: '--den-violet', famille: 'PAN', nom: 'Dénotation' }, // PRÉN académiquement (voir note ci-dessus)
     // La pratique « Par standards » (lot 1, 21 nov. 2026) : un niveau par cible d'apprentissage, une famille de code à
     // elle. Sous le code « STD », douze branchements l'enverraient au moteur du portfolio (plan du 20 nov., § 2).
-    cibles:         { code: 'CIB', sigle: 'STD', couleurVar: '--std-bleu',   famille: 'PAN', nom: 'PAN par standards' }
+    cibles:         { code: 'CIB', sigle: 'STD', couleurVar: '--std-bleu',   famille: 'PAN', nom: 'Par standards' }
 };
 
 /** Le sigle AFFICHÉ d'un code interne de famille (`pratiques[0]`, `obtenirCode()`) ; un code inconnu passe tel quel. */
@@ -102,6 +102,17 @@ const SIGLE_PAR_CODE = Object.freeze(Object.keys(REPRESENTATIONS_PRATIQUES).redu
     t[REPRESENTATIONS_PRATIQUES[id].code] = REPRESENTATIONS_PRATIQUES[id].sigle;
     return t;
 }, {}));
+/**
+ * LE NOM D'UNE FAMILLE, EN UN SEUL POINT (3 déc. 2026, décision de Grégoire) : « Cumulative », « Hybride », « Par
+ * spécifications », « Dénotation », « Par standards ». La fiche, l'assistant, la chaîne, le Comparateur et le profil le
+ * lisent ici ; aucun ne le réécrit. C'est le nom de la FAMILLE : le nom qu'une personne donne à sa pratique n'y passe pas.
+ * @param {string} type - le type de la pratique (id canonique ou ancien)
+ * @returns {string} '' pour un type inconnu
+ */
+function nomDeLaFamille(type) {
+    const id = normaliserIdPratique(type);
+    return Object.prototype.hasOwnProperty.call(REPRESENTATIONS_PRATIQUES, id) ? REPRESENTATIONS_PRATIQUES[id].nom : '';
+}
 function sigleDuCode(code) {
     return (code && Object.prototype.hasOwnProperty.call(SIGLE_PAR_CODE, code)) ? SIGLE_PAR_CODE[code] : code;
 }
@@ -1922,6 +1933,7 @@ window.obtenirRepresentationPratiqueStricte = obtenirRepresentationPratiqueStric
 window.obtenirCodePratique = obtenirCodePratique;
 window.obtenirSiglePratique = obtenirSiglePratique;   // 21 nov. 2026 : le sigle affiché, séparé du code
 window.sigleDuCode = sigleDuCode;
+window.nomDeLaFamille = nomDeLaFamille;   // le seul point des noms de familles (3 déc. 2026)
 window.obtenirCouleurPratique = obtenirCouleurPratique;
 window.obtenirLabelFamillePratique = obtenirLabelFamillePratique;
 window.genererBadgePratiqueHTML = genererBadgePratiqueHTML;
