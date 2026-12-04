@@ -87,8 +87,13 @@ const toucher = async (page, selecteur) => {
     await cible.scrollIntoViewIfNeeded();
     await cible.tap();
 };
+// ↻ RÉANCRÉ le 4 déc. 2026 (assemblage 1.265.0, premier passage sous WebKit) : l'en-tête d'un accordéon se CLIQUE, il ne se
+// touche pas. Mesuré par une sonde : sous le WebKit de Playwright, `tap()` sur l'en-tête (chevron, titre, vide, centre) rend
+// touchstart et touchend, AUCUN clic, et l'accordéon reste fermé ; `click()` l'ouvre. Un `<div>` n'y reçoit pas le clic de
+// synthèse qu'un bouton ou un champ reçoit (les autres touchers du banc passent). Ce que le banc juge, la composition de la
+// fiche, n'en dépend pas ; les réglages, eux, restent touchés. NON JUGÉ ICI : le toucher de l'en-tête sur un vrai iPad.
 const ouvrirJetons = async (page) => {
-    if (await page.locator('#mat-accordeon-jetons.ferme').count()) await page.locator('#mat-accordeon-jetons .accordeon-header').tap();
+    if (await page.locator('#mat-accordeon-jetons.ferme').count()) await page.locator('#mat-accordeon-jetons .accordeon-header').click();
     await expect(page.locator('#mat-accordeon-jetons.ferme')).toHaveCount(0);
     await expect(page.locator('#mat-jetons-actif')).toBeVisible();
 };
@@ -189,7 +194,7 @@ async function jouerLesFormes(page) {
     vues.CPJ = await visibles(page);
     // Dénotation, EN DERNIER : une pratique passée par elle garde son `calcul_note` (trouvaille F du rapport), et la chaîne
     // la dirait « PAN-Dénotation » pour toute la suite. Sans cible, le passage ne s'enregistre pas (trouvaille D) ; avec une, si.
-    await page.locator('#mat-accordeon-jetons .accordeon-header').tap();
+    await page.locator('#mat-accordeon-jetons .accordeon-header').click();   // un en-tête se clique (voir `ouvrirJetons`)
     await expect(page.locator('#mat-accordeon-jetons.ferme')).toHaveCount(1);
     await page.locator('#mat-pratique-type').selectOption('denotation');
     await page.locator('#mat-den-cibles .editeur-cibles-nom').first().fill('Cible fictive');
