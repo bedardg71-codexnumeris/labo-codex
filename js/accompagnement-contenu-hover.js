@@ -313,7 +313,7 @@ const TOOLTIPS = {
     'cn-pratique-titre':
         'Assemblage final de ta pratique : type de notation, échelle, structure des évaluations et système de jetons. C\'est la recette complète de ta façon de construire la note.',
     'cn-pratique-type':
-        'CUM = cumulative (un cumul sans reprise ; souvent dite sommative), HYB = hybride (un cumul où une note peut être révisée), STD = PAN par standards (un niveau par cible d\'apprentissage), SPE = PAN basée sur des spécifications (contrat), DEN = dénotation (pratiques réduisant ou éliminant la notation).',
+        'CUM = cumulative (un cumul sans reprise ; souvent dite sommative), HYB = hybride (un cumul où une note peut être révisée), STD = par standards (un niveau par cible d\'apprentissage), SPE = par spécifications (contrat), DEN = dénotation (pratiques réduisant ou éliminant la notation).',
     'cn-pratique-echelle':
         'Échelle utilisée pour convertir les pourcentages en niveaux (ex. : I-D-M-E). Configurable dans Échelles.',
     'cn-pratique-jetons':
@@ -486,7 +486,7 @@ const TOOLTIPS = {
     'wizard-etape-config-jetons':
         'Un jeton de délai donne quelques jours de plus pour remettre un travail ; un jeton de reprise permet de refaire un travail déjà évalué. Tu fixes combien chaque étudiant·e en reçoit.',
     'wizard-etape-choix-modele-bundles':
-        'Un forfait dit ce qu’il faut réussir pour obtenir une note. La note finale est celle du plus haut forfait atteint.',
+        'Un ensemble dit ce qu’il faut réussir pour obtenir une note. La note finale est celle du plus haut ensemble atteint.',
     'wizard-etape-config-denotation':
         'La note finale est celle que tu poses. Les cibles cochées la justifient ; la suggestion calculée n’est qu’un repère.',
     'wizard-etape-echelle-performance':

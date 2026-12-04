@@ -450,9 +450,10 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         const assistant = source('js/wizard-pratique-v2.js');
         expect(assistant).toContain(`'sommative': { code: 'CUM', classe: 'som', get label() { return _nomFamille('sommative'); }, description: '${t('R10')[0]}' }`);
         expect(assistant).toContain(`'standards': { code: 'HYB', classe: 'sel', get label() { return _nomFamille('standards'); }, description: '${t('R11')[0]}' }`);
-        // R12 : le début seulement ; la suite de la bulle (STD, SPE, DEN) est celle d'avant.
-        expect(source('js/accompagnement-contenu-hover.js')).toContain(`'cn-pratique-type':\n        '${t('R12')[0]} STD = PAN par standards (un niveau par cible d'apprentissage), `
-            + 'SPE = PAN basée sur des spécifications (contrat), DEN = dénotation (pratiques réduisant ou éliminant la notation).');
+        // R12 : le début seulement. La suite de la bulle (STD, SPE) porte les noms de la liste unique depuis la 1.265.0
+        // (retouche décidée par Grégoire le 4 déc. 2026 : « Par standards », « Par spécifications », sans « PAN »).
+        expect(source('js/accompagnement-contenu-hover.js')).toContain(`'cn-pratique-type':\n        '${t('R12')[0]} STD = par standards (un niveau par cible d'apprentissage), `
+            + 'SPE = par spécifications (contrat), DEN = dénotation (pratiques réduisant ou éliminant la notation).');
         const html = lire('index.html');
         expect(html.indexOf(t('R4')[0])).toBeLessThan(html.indexOf(t('R5')[0]));
         // Les deux lignes vivent dans la carte « Note » des pratiques, avant celle de STD.
