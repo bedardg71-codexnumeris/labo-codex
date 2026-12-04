@@ -1,6 +1,8 @@
 # Rapport — assemblage de la 1.265.0 (4 déc. 2026)
 
-**À 8 h 05, deuxième reprise (§ 8) : le banc du menu est aligné sur décision relayée par Cowork, 61 bancs rejoués seuls sous WebKit sans rouge venant du code, et le verdict complet est relancé sur le sommet de ce commit. Tant que ce paragraphe n'est pas suivi d'une entrée de `RELAIS.md`, rien n'est en ligne.**
+**EN LIGNE à 11 h 22 : 1.265.0, build `1204-0448`, `main` à `405107bdb`, Netlify `6b12e8bf5aabc6ca273182e2` (§ 9). Verdict WebKit complet du Mac vert, 18 rouges tous connus.**
+
+*État d'avant le verdict, pour mémoire :* **À 8 h 05, deuxième reprise (§ 8) : le banc du menu est aligné sur décision relayée par Cowork, 61 bancs rejoués seuls sous WebKit sans rouge venant du code, et le verdict complet est relancé sur le sommet de ce commit. Tant que ce paragraphe n'est pas suivi d'une entrée de `RELAIS.md`, rien n'est en ligne.**
 
 *Deuxième arrêt, pour mémoire :* **ARRÊTÉ UNE SECONDE FOIS à 7 h 22, sur un rouge neuf au verdict (§ 7) : rien n'est en ligne, rien n'est sur `main`.** Après le redémarrage du Mac, la mémoire tient (83 → 81 %). Le demi-morceau 1b rend 3 rouges hors de la base, dans `ortho-menu-vue-orthopedagogie.spec.js` : le banc de la 1.264.0 n'attend pas la ligne « Parcours guidé » que ce lot ajoute au menu de la vue d'orthopédagogie. 38 demi-morceaux sur 40 ne sont pas joués.
 
@@ -308,3 +310,50 @@ Les trois codes 1 : `carte-aide-materiel` (I1 · 1180 × 820), `lot-a-anonymisat
 ### La mémoire pendant ces passages
 
 De 7 h 23 à 8 h 02, 61 bancs : mémoire libre entre 82 et 84 %, « Pages stored in compressor » de 1 744 Mo (7 h 06) à 1 501 Mo (8 h 02). Aucune dérive.
+
+## 9. Le verdict complet, le push, le déploiement (8 h 06 à 11 h 30)
+
+Sur `405107bdb`, outil d'origine (`pas.sh`, seuil de 60 % intact), `LABO_RACINE` sur l'arbre d'assemblage, sous `caffeinate -i`, secteur, un passage par appel.
+
+### Le verdict
+
+**Code 0** : 2 083 essais, 2 040 verts, 25 au second essai, **18 rouges tous dans la base du Mac, aucun neuf**, 67 sautés. Jeton écrit à 11 h 21 sur `405107bdb`.
+
+- Deux connus sont verts à ce verdict (laissés dans la base) : « 1180 × 820 · « Partir d'un modèle »… » de `nous-faisons-evaluer` (#1345, intermittent mesuré) et « la bulle : toucher un nom ouvre sa description… » de `palette-evaluation-compacte`.
+- Les 25 au second essai sont dans le jeton (`scripts/.verdict-playwright.json`, non versionné) ; parmi eux les quatre de `entree-demo-2026-11-30`, `parcours-1-et-2` (le panneau) et `parcours-fleches` (le zoom au pincement).
+
+### Deux coupures du chien de garde, aucune n'est un rouge
+
+| Demi-morceau | Ce qui s'est passé | Cause mesurée | Issue |
+|---|---|---|---|
+| **8b** | coupé à 8 min, deux fois, sans rapport | le plan a bougé avec les trois specs neuves : 8b porte `tampons-observation-lot-1-regler` (25 essais, 4 min 06 seul) et `evaluation-961` (24 essais, 3 min 36 seul, 23 attentes fixes ; **3 min 36 aussi sur `main` intact**). Le 2 déc., 8a prenait 165 s et 8b 300 s ; aujourd'hui 8a prend 81 s | joué par `node verdict-pas-a-pas.mjs <racine> jouer 8 20 b` (le cœur de l'outil, sans le chien de garde de `pas.sh`), gardes vérifiées à la main (81 % libre, aucun reste) : 628 s, 93 verts, 1 au second essai. `pas.sh` n'est pas modifié |
+| **11a** | coupé à 8 min, arrêté seulement à 778 s | `note-remise-1173` (l'essai qui écrit le PDF) figé de 9 h 53 à 10 h 04 ; **Microsoft Teams lancé à 9 h 53 min 47 s** (`ps -o lstart`), 3,2 Go | `note-remise-1173` rejoué seul : 9 verts en 1 min 12 ; 11a rejoué par `pas.sh` : vert, 230 s |
+
+⮕ **Inscrire** (non fait ici, le BACKLOG n'est pas ouvert par cette session) : au prochain verdict, 8b dépassera encore les 8 minutes. L'outil vit hors dépôt (`~/Library/Caches/labo-codex-verdict/`).
+
+### La mémoire libre (`memory_pressure`), et le compresseur (`vm_stat`, « occupied by compressor »)
+
+| Moment | Heure | Libre | Compresseur | Swap |
+|---|---|---|---|---|
+| début | 8 h 06 | 84 % | 583 Mo | 0 |
+| milieu (20 passages sur 40) | 9 h 51 | 84 % | 594 Mo | 0 |
+| Teams ouvert, après 11a | 10 h 12 | 74 % | 1 391 Mo | 0 |
+| après 12b (`je-regarde-commentaires`) | 10 h 27 | 69 % | 2 053 Mo | 0 |
+| deux minutes de repos | 10 h 30 | 70 % | 2 023 Mo | 0 |
+| Teams fermé, après 14a | 10 h 39 | 80 % | 1 203 Mo | 0 |
+| après 16b (`je-regarde-lire-ta-classe`) | 11 h 00 | 80 % | 1 125 Mo | 0 |
+| après 17b (`je-regarde-recevoir`) | 11 h 09 | 81 % | 1 115 Mo | 0 |
+| fin | 11 h 21 | 80 % | 1 080 Mo | 0 |
+
+- **Fait** : après le redémarrage, `je-regarde-recevoir`, qui laissait 3 à 4 Go au compresseur ce matin (§ 6), n'en laisse rien (1 116 → 1 115 Mo). Sur tout le verdict, la mémoire libre perd 4 points.
+- **Fait** : le seul creux (69 %) tombe pendant que Teams est ouvert ; 12b y ajoute 0,7 Go au compresseur, non rendus au repos, rendus à la fermeture de Teams.
+- **Inférence** : la fuite du matin tenait à l'état de la machine après 16 jours sans redémarrage, pas aux bancs. **Elle n'est pas expliquée** : rien ici ne dit ce qui retenait les pages. À surveiller : la ligne du compresseur autour d'un banc lourd, quand la machine a plusieurs jours.
+- ⚠ L'app Claude est restée ouverte pendant toute la mesure.
+
+### Le push et le déploiement
+
+- `git push origin HEAD:main` à 11 h 22, en avance rapide de `34011778c` à `405107bdb`, par le crochet (Vitest vert, « verdict vert à jour pour ce commit »), sans `--no-verify`. Le port 22 expirait : passage par `ssh.github.com:443`.
+- `version.json` sur `origin/main` : 1.265.0, build `1204-0448`.
+- Netlify : déploiement `6b12e8bf5aabc6ca273182e2`, `commit_ref` `405107bdb`, production, publié à 11 h 22 min 51 s. Permalien : `version.json` 1.265.0 ; `js/changelog-data.js`, `js/orthopedagogie/parcours-orthopedagogie.js` et `js/pratiques-gestion.js` identiques octet pour octet à `main`.
+
+**Non jugé** : Safari réel et l'iPad pour les deux lots ; le verdict de GitHub (WebKit Linux) de ce push.
