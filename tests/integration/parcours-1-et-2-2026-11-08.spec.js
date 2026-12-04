@@ -112,7 +112,9 @@ async function bulleNeCouvrePasLeContour(page) {
 // Fusion de la vue simple (10 nov. 2026) : la bascule des deux vues ferme le menu (le nom et sa ligne, collés par textContent).
 const MENU_ATTENDU = ['Assistance', 'Explorer la démo', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', 'Réglages', 'Vue simpleTa notation seulement', 'Vue étendueToutes les fonctions',
     // ↻ 2 déc. 2026 (1.264.0) : la ligne « Vue d’orthopédagogie », toujours offerte (6055e53a7), et son retour à la vue étendue.
-    'Vue d’orthopédagogieCrée ton service d’orthopédagogie', 'Vue étendueToutes les fonctions'];
+    'Vue d’orthopédagogieCrée ton service d’orthopédagogie', 'Vue étendueToutes les fonctions',
+    // ↻ 2 déc. 2026 (lot ortho 3) : la ligne du parcours de l'orthopédagogie, visible dans sa vue seulement.
+    'Parcours guidéOuvrir ton service d’orthopédagogie'];
 
 // Parcours 6 (9 nov.) : les lots suivants inscrivent leurs parcours après ces deux-là. Le rang
 // se lit sur le registre, et les deux premiers parcours de la liste sont ceux de la partie 1.
