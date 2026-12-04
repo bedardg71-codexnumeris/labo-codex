@@ -3866,8 +3866,11 @@ async function onBlocActifChangeMat(el) {
         // Retouches de la 1.262 (cas 2, tranché par Cowork le 2 déc. 2026) : l'annonce nomme les productions du cours
         // ouvert, celles que la carte compte (elle nommait celles de tous les cours du trimestre). Aucun mot ne change ;
         // le rangement écrit ci-dessus, lui, reste celui du plan (trouvaille n° 3 du rapport du lot, inscrite).
+        // ↻ 4 déc. 2026 (fermer la notation, point 3) : l'annonce dit aussi, en une phrase, combien de productions des
+        // autres cours du trimestre le même geste a rangées (`ailleurs`).
+        const duCoursOuvert = plan.rangees.filter(r => productions.some(p => p && p.id === r.id));
         annonce = F.annonceSecondBloc(Object.assign({}, plan,
-            { rangees: plan.rangees.filter(r => productions.some(p => p && p.id === r.id)) }));
+            { rangees: duCoursOuvert, ailleurs: plan.rangees.length - duCoursOuvert.length }));
     } else if (etaientDeux && !serontDeux) {
         const blocGarde = apres.selection.actif ? 'selection' : 'obligatoires';
         const plan = F.planRevenirAUnBloc(rangementAvant, blocGarde);

@@ -519,17 +519,28 @@
     /**
      * Ce que le geste « Utiliser ce bloc » annonce quand il active le second bloc (décision 4) : les productions rangées
      * dans le bloc d'origine, nommées pour qu'on puisse défaire à la main. Le rangement est écrit dans la pratique.
-     * @param {Object} plan - `planActiverSecondBloc`
+     * ↻ 4 déc. 2026 (fermer la notation, point 3) : le rangement écrit couvre tout le trimestre (une pratique peut servir
+     * plusieurs cours, et une production absente du rangement serait hors de la note), mais l'annonce ne nommait que les
+     * productions du cours ouvert. `plan.ailleurs` : le nombre de productions rangées qui sont d'un autre cours ; l'annonce
+     * le dit en une phrase, sans les nommer (elles ne sont pas à l'écran).
+     * @param {Object} plan - `planActiverSecondBloc` ; `rangees` : celles du cours ouvert ; `ailleurs` (facultatif) : le
+     *   nombre de productions des autres cours du trimestre rangées par le même geste
      * @returns {?{titre: string, detail: string}} null quand aucune production n'est rangée
      */
     function annonceSecondBloc(plan) {
         const n = plan.rangees.length;
-        if (n === 0) return null;
-        return {
-            titre: 'Les deux blocs sont utilisés',
-            detail: `${n === 1 ? '1 production rangée' : n + ' productions rangées'} dans le bloc ${NOM_DU_BLOC[plan.blocOrigine]} : `
-                + `${_enumerer(plan.rangees.map(p => '«' + INSECABLE + p.titre + INSECABLE + '»'))}.`
-        };
+        const ailleurs = Number(plan.ailleurs) || 0;
+        if (n === 0 && ailleurs === 0) return null;
+        const bloc = NOM_DU_BLOC[plan.blocOrigine];
+        const phrases = [];
+        if (n > 0) {
+            phrases.push(`${n === 1 ? '1 production rangée' : n + ' productions rangées'} dans le bloc ${bloc} : `
+                + `${_enumerer(plan.rangees.map(p => '«' + INSECABLE + p.titre + INSECABLE + '»'))}.`);
+        }
+        // MOT PROPOSÉ 2026-12-04 (lu par l'enseignant·e, dans l'annonce) : la phrase nomme la pratique et le bloc.
+        if (ailleurs === 1) phrases.push(`La production d'un autre cours du trimestre est aussi rangée dans le bloc ${bloc} de cette pratique.`);
+        else if (ailleurs > 1) phrases.push(`Les ${ailleurs} productions des autres cours du trimestre sont aussi rangées dans le bloc ${bloc} de cette pratique.`);
+        return { titre: 'Les deux blocs sont utilisés', detail: phrases.join(' ') };
     }
 
     /** Ce que le geste annonce quand il ne garde qu'un bloc (textes 18 et 19, acceptés le 29 nov. 2026). @returns {?{titre: string, detail: string}} */
