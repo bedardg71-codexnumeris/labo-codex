@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
 import { tranche } from './_helpers/tranche.js';
+import { monterLeCas, ELEVES } from './_helpers/banc-equivalence-hybride-2026-11-28.js';
 
 // SENTINELLE — l'assistant de pratique de la vue étendue, repensé le 4 déc. 2026 (décisions de Grégoire du 29 nov.).
 //
@@ -16,7 +17,9 @@ import { tranche } from './_helpers/tranche.js';
 //      la règle du registre, et les verdicts mot pour mot — sans « 60 % » dans aucun ;
 //   C. l'écriture : chaque réponse écrit un champ que la fiche lit déjà (inscription, jetons, règle, niveau retenu) ;
 //   D. la règle 0 en modification : une pratique rouverte et réenregistrée sans réponse changée garde son calcul ;
-//   E. créer ou modifier une pratique ne touche à aucune autre pratique enregistrée.
+//   E. créer ou modifier une pratique ne touche à aucune autre pratique enregistrée ;
+//   G. (retouche du 4 déc. au soir) la règle 0 étendue à tout l'enregistrement : en modification, aucun champ que
+//      l'assistant ne montre pas, ou dont la réponse n'a pas changé, n'est réécrit — les poids des deux blocs d'abord.
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racineProjet = path.resolve(__dirname, '..', '..');
@@ -27,10 +30,11 @@ const refus = [];   // ce que la création a refusé, pour qu'un essai rouge dis
 // Les pratiques vivent dans `store` (un tableau, lu et réécrit tel quel) ; les autres clés (ensembles de cibles,
 // échelles) dans `autres`.
 const autres = {};
+let modalites = {};   // les modalités d'évaluation du banc : vides, sauf dans la section G
 const db = {
     getSync: (k, def) => {
         if (k === 'pratiquesConfigurables') return store;
-        if (k === 'modalitesEvaluation') return {};
+        if (k === 'modalitesEvaluation') return modalites;
         return k in autres ? autres[k] : (def !== undefined ? def : null);
     },
     setSync: (k, v) => { if (k === 'pratiquesConfigurables') store = v; else autres[k] = v; },
@@ -54,6 +58,7 @@ win.rangementPropreDeLaPratique = REG.rangementPropreDeLaPratique;
 chargerScript('js/pratiques/note-cibles.js', globaux, win);
 chargerScript('js/pratiques/ensembles-cibles.js', globaux, win);
 chargerScript('js/vue-simple-donnees.js', globaux, win);
+win.EditeurCibles = { confirmerRetraits: async () => true };   // aucune cible retirée dans ce banc
 chargerScript('js/wizard-pratique-v2.js', globaux, win);
 
 const suivante = (etape, r) => win.obtenirEtapeSuivante(etape, r);
@@ -339,9 +344,7 @@ describe('D · la modification : le verdict d\'abord, et la règle 0', () => {
             store = ENREGISTREES();
             const avant = calcul(store.find(p => p.id === id));
             const apres = calcul(await reenregistrer(id));
-            // Avant ce lot déjà (mesuré sur le code de main), l'assistant ajoute à une pratique du type qui sélectionne
-            // et dont la règle est « tous » un bloc `categories` ÉTEINT (`actif: false`) : le calcul ne le lit pas.
-            if (id === 'p-tous') { expect(apres.configuration.categories.actif).toBe(false); delete apres.configuration.categories; }
+            // (Retouche du 4 déc. au soir : le bloc `categories` éteint que l'assistant ajoutait à « p-tous » ne s'écrit plus.)
             expect(apres).toEqual(avant);
         });
     }
@@ -409,5 +412,114 @@ describe('F · les mots : lus à leur source, pas recopiés', () => {
         const parcours = tranche(src, 'const REPONSES_RESULTATS_QUI_COMPTENT', "id: 'config-denotation'", { longueurMin: 5000 })
             .split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
         expect(parcours).not.toMatch(/corrig|forfait|élève|étudiants\b/i);
+    });
+});
+
+/* ------------------------------------------------------------------------------------------------------------------
+   G · RETOUCHE DU 4 DÉC. AU SOIR — LA RÈGLE 0 ÉTENDUE À TOUT L'ENREGISTREMENT
+   L'assistant reconstruit l'objet à neuf depuis ses réponses ; relire une pratique en réponses perd ce que la fiche a
+   réglé. Mesuré avant la retouche sur ce banc : les poids des deux blocs (70 et 30 → 65 et 35, relus des modalités), le
+   nombre et la répartition des obligatoires, les règles de conformité, deux blocs AJOUTÉS à une pratique simple quand
+   les modalités les activent, la variante, la date de création, l'auteur et la description vides.
+   ------------------------------------------------------------------------------------------------------------------ */
+// Le banc riche : des pratiques réglées dans la fiche, avec des valeurs que l'assistant ne montre pas. Noms fictifs.
+const MODALITES_RICHES = { utiliserCategories: 'oui', categories: { actif: true, selection: { nombreARetenir: 4, ponderation: 65 }, obligatoires: { nombre: 2, ponderation: 35 } } };
+const RICHES = () => [
+    { id: 'r-7030', nom: 'Deux blocs 70 et 30', type: 'standards', variante: 'n-meilleurs', pratiques: ['STD'], dansBibliotheque: true,
+        auteur: 'Prénom Fictif', etablissement: 'Collège fictif', discipline: '101 Biologie', description: 'Une description fictive.', dateCreation: '2026-10-01T12:00:00.000Z',
+        configuration: { approcheEvaluation: 'par-artefacts', echelleId: 'ech1', grilleId: 'gr1', notesFinales: true, productionsExclues: ['A9'],
+            portfolio: { nombreARetenir: 6, methodeSelection: 'meilleurs', minimumCompletion: 5, reglesConformite: { actif: true, minimum: 5 } },
+            categories: { actif: true, selection: { nombreARetenir: 2, ponderation: 70, regle: 'meilleurs' },
+                obligatoires: { nombre: 3, ponderation: 30, repartition: 'ponderation', nonRemise: 'zero' } } },
+        calcul_note: { methode: 'conversion_niveaux' }, jetons: { actif: false } },
+    { id: 'r-std', nom: 'Sélection réglée dans la fiche', type: 'standards', variante: 'n-meilleurs', pratiques: ['STD'], dansBibliotheque: true,
+        auteur: 'Fictif', description: '',
+        configuration: { approcheEvaluation: 'par-artefacts', echelleId: 'ech1', grilleId: null, inscription: 'points',
+            portfolio: { nombreARetenir: 4, methodeSelection: 'recents', minimumCompletion: 2 } },
+        calcul_note: { methode: 'conversion_niveaux' },
+        jetons: { actif: true, nombre: 4, delaiDuree: 7, delaiSurReprise: false, repriseOriginale: 'supprimer', cibleeActif: false, cibleePlafond: 'M' } },
+    { id: 'r-verrou', nom: 'Cumulative à verrou', type: 'sommative', variante: 'classique', pratiques: ['SOM'], dansBibliotheque: false,
+        auteur: 'Prénom Fictif', etablissement: 'Collège fictif', discipline: '201 Mathématique',
+        configuration: { conditions_speciales: [{ type: 'double_verrou', condition: { evaluation: 'Examen fictif', comparateur: '<', seuil: 50 }, consequence: { action: 'echec', note_max: 45 } }] },
+        calcul_note: { methode: 'moyenne_ponderee' }, reglesSpeciales: ['double_verrou'], jetons: { actif: false } },
+    { id: 'r-som-nue', nom: 'Cumulative sans réglage', type: 'sommative', pratiques: ['SOM'], dansBibliotheque: true,
+        configuration: {}, calcul_note: { methode: 'moyenne_ponderee' } },
+    { id: 'r-spe', nom: 'Spécifications réglées', type: 'specifications', variante: 'bundles', pratiques: ['SPE'], dansBibliotheque: true,
+        configuration: { seuilAcceptable: 0, jetons: { activer: true, delai: { nombre: 1, dureeJours: 9, surReprise: true }, reprise: { nombre: 5 } }, modeleBundle: 'sciences',
+            typesTravaux: [{ id: 't1', nom: 'Tâche fictive' }], ensembles: [{ note: 80, exigences: { t1: 3 } }] },
+        calcul_note: { methode: 'specifications' } },
+    { id: 'r-den', nom: 'Dénotation réglée', type: 'denotation', pratiques: ['DEN'], dansBibliotheque: true,
+        configuration: { type: 'denotation', modeDEN: 'eliminee', objectifs: [{ id: 'c1', nom: 'Cible fictive 1' }, { id: 'c2', nom: 'Cible fictive 2' }],
+            suggestion: { methode: 'mediane' }, echelleId: 'ech1', grilleId: 'gr1' },
+        calcul_note: { methode: 'jugement_global' }, jetons: { actif: false } }
+];
+
+describe('G · la règle 0 étendue : rouvrir et réenregistrer sans réponse changée ne réécrit AUCUN champ', () => {
+    beforeEach(() => { modalites = {}; });
+    const copie = (v) => JSON.parse(JSON.stringify(v));
+
+    for (const [nom, mod] of [['modalités vides', {}], ['modalités qui activent deux blocs à 65 et 35', MODALITES_RICHES]]) {
+        for (const id of RICHES().map(p => p.id)) {
+            it(`${id}, ${nom} : l'objet enregistré est identique, champ pour champ`, async () => {
+                modalites = mod;
+                store = RICHES();
+                const avant = copie(store.find(p => p.id === id));
+                const apres = await reenregistrer(id);
+                expect(refus).toEqual([]);
+                expect(apres).toEqual(avant);
+                expect(Object.keys(apres).sort()).toEqual(Object.keys(avant).sort());   // ni champ ajouté, ni champ vidé
+            });
+        }
+    }
+
+    it('deux blocs à 70 et 30 : les poids, la configuration ET LA NOTE restent ; à 65 et 35 la note aurait changé', async () => {
+        // Le vrai calcul (banc d'équivalence du 28 nov.), sur la configuration d'avant puis sur celle d'après.
+        const notes = (configuration) => {
+            const calcul = monterLeCas({ corpus: 'ART', configuration });
+            return Object.keys(ELEVES).map(da => { const d = calcul.calculerDetailsNoteFinale(da); return d ? d.noteFinale : null; });
+        };
+        const configuration = { type: 'standards', approcheEvaluation: 'par-artefacts', echelleId: 'ech1', grilleId: null, notesFinales: true,
+            portfolio: { methodeSelection: 'meilleurs', nombreARetenir: 3, minimumCompletion: 6, reglesConformite: { actif: false } },
+            categories: { actif: true, selection: { nombreARetenir: 2, ponderation: 70 }, obligatoires: { ponderation: 30 } } };
+        modalites = MODALITES_RICHES;
+        store = [{ id: 'r-banc', nom: 'Deux blocs du banc', type: 'standards', pratiques: ['STD'], dansBibliotheque: true,
+            configuration: copie(configuration), calcul_note: { methode: 'conversion_niveaux' }, jetons: { actif: false } }];
+        const apres = await reenregistrer('r-banc');
+        expect(refus).toEqual([]);
+        expect(apres.configuration.categories.selection.ponderation).toBe(70);
+        expect(apres.configuration.categories.obligatoires.ponderation).toBe(30);
+        expect(apres.configuration).toEqual(configuration);
+        const avant = notes(configuration);
+        expect(avant.some(n => typeof n === 'number')).toBe(true);
+        expect(notes(apres.configuration)).toEqual(avant);
+        // Le témoin de sensibilité : la reconstruction d'avant la retouche (65 et 35) change la note d'au moins un·e étudiant·e.
+        const reconstruite = copie(configuration);
+        reconstruite.categories.selection.ponderation = 65; reconstruite.categories.obligatoires.ponderation = 35;
+        expect(notes(reconstruite)).not.toEqual(avant);
+    });
+
+    it('une réponse changée sur la pratique à 70 et 30 change SON champ ; les poids et le reste ne bougent pas', async () => {
+        modalites = MODALITES_RICHES;
+        store = RICHES();
+        const avant = copie(store.find(p => p.id === 'r-7030'));
+        const apres = copie(await reenregistrer('r-7030', (r) => { r.resultatsQuiComptent = 'recents'; }));
+        expect(apres.configuration.categories.selection.regle).toBe('recents');
+        apres.configuration.categories.selection.regle = 'meilleurs';
+        expect(apres).toEqual(avant);
+    });
+
+    it('le verrou garde ses valeurs quand on change autre chose (le nom), et le nom changé s\'écrit', async () => {
+        store = RICHES();
+        const avant = copie(store.find(p => p.id === 'r-verrou'));
+        const apres = copie(await reenregistrer('r-verrou', (r) => { r.nom = 'Cumulative renommée'; }));
+        expect(apres.nom).toBe('Cumulative renommée');
+        apres.nom = avant.nom;
+        expect(apres).toEqual(avant);
+    });
+
+    it('une pratique NEUVE n\'a pas de témoin : elle s\'écrit comme avant la retouche', async () => {
+        const neuve = await creer({ ...CUMUL, repriseOfferte: 'non', resultatsQuiComptent: 'tous', inscription: 'points' });
+        expect(neuve.type).toBe('sommative');
+        expect(neuve.configuration.inscription).toBe('points');
     });
 });

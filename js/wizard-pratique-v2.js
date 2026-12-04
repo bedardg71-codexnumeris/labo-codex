@@ -64,7 +64,7 @@ const TYPE_BADGES = {
     // famille au récapitulatif : sarcelle pour « Hybride », bleu pour « Par standards ».
     // 27 nov. 2026 (trois familles, décision de Grégoire) : « Sommative » → « Cumulative » (CUM), « Par sélection de
     // productions » → « Hybride » (HYB). `classe` ne bouge pas : la couleur reste celle de la famille.
-    'standards': { code: 'HYB', classe: 'sel', get label() { return _nomFamille('standards'); }, description: 'Ta note se construit par cumul, mais une note peut être révisée : ta règle retient certaines productions, ou tes élèves ont des jetons de reprise. D\'autres productions peuvent compter d\'office.' },
+    'standards': { code: 'HYB', classe: 'sel', get label() { return _nomFamille('standards'); }, description: 'Ta note se construit par cumul, mais une note peut être révisée : ta règle retient certaines productions, ou tes étudiant·es ont des jetons de reprise. D\'autres productions peuvent compter d\'office.' },
     'specifications': { code: 'SPE', classe: 'spe', get label() { return _nomFamille('specifications'); }, description: 'Chaque travail est jugé acceptable ou non. La note finale dépend du nombre de spécifications réussies (ensembles).' },
     // #319 Lot 5 (#318) : DEN reconnue à l'édition (code/couleur du registre canonique,
     // --den-violet). Elle se crée aussi : la carte « Note finale posée, pas calculée » de
@@ -3091,10 +3091,12 @@ function wizardV2GererExclusionCheckbox(el) {
  * 🆕 FIX (20 jan 2026) : Async pour attendre la sauvegarde
  */
 async function creerPratiqueV2() {
-    const r = wizardState.reponses;
+    // `_reponsesASec` (retouche du 4 déc. au soir) : la même construction, sur les réponses lues à l'ouverture, sans rien
+    // écrire ni annoncer. Elle rend alors l'objet (voir `_neChangerQueCeQuiAChange`).
+    const r = _reponsesASec || wizardState.reponses;
 
     // Lire le nom final depuis le champ éditable du récapitulatif (si présent)
-    const champNomRecap = document.getElementById('wizard-v2-recap-nom');
+    const champNomRecap = _reponsesASec ? null : document.getElementById('wizard-v2-recap-nom');
     if (champNomRecap && champNomRecap.value.trim()) {
         r.nom = champNomRecap.value.trim();
     }
@@ -3148,10 +3150,7 @@ async function creerPratiqueV2() {
     // Les refus AVANT toute écriture (`_motifRefusAvantCreation`) : une Standards sans échelle (bug 31 mai) ; une
     // pratique par standards incomplète (lot 1, 21 nov. 2026).
     const refus = _motifRefusAvantCreation(typeFinal, r);
-    if (refus) {
-        notifications.erreur(refus);
-        return;
-    }
+    if (refus) return _direLeRefus(refus);
 
     const pratique = {
         id: wizardState.pratiqueId || genererIdUnique('pratique_'),
@@ -3172,25 +3171,10 @@ async function creerPratiqueV2() {
         configuration: {}
     };
 
-    // Bug 31 mai : méthode de calcul EXPLICITE par famille. Sans ça,
-    // construireConfigComplete défaute tout à 'conversion_niveaux' (IDME) → une
-    // pratique Sommative ou Spécifications serait calculée comme une PAN et exigerait
-    // une échelle. Le switch de PratiqueConfigurable.calculerPerformance attend ces codes.
-    if (typeFinal === 'sommative') {
-        pratique.calcul_note = { methode: 'moyenne_ponderee' };
-    } else if (typeFinal === 'specifications') {
-        pratique.calcul_note = { methode: 'specifications' };
-    } else if (typeFinal === 'denotation') {
-        // DEN couche 2 (#318) : la note est un jugement saisi (moteur DEN-1).
-        pratique.calcul_note = { methode: 'jugement_global' };
-    } else {
-        // #396 (5 août 2026) : la méthode de calcul dédiée « par objectif » est
-        // RETIRÉE (jamais fonctionnelle — décision D2). L'approche « par objectifs »
-        // vit dans Standards (fold Session C) et se calcule comme elle : conversion
-        // de niveaux. (#443 : l'approche par objectifs est retirée du wizard ;
-        // ce repli couvre toute la famille Standards, qui n'a plus qu'une voie.)
-        pratique.calcul_note = { methode: 'conversion_niveaux' };
-    }
+    // Bug 31 mai : méthode de calcul EXPLICITE par famille (`_METHODE_DU_TYPE`). Sans ça, construireConfigComplete
+    // défaute tout à 'conversion_niveaux' (IDME) → une pratique Sommative ou Spécifications serait calculée comme une PAN
+    // et exigerait une échelle. Le switch de PratiqueConfigurable.calculerPerformance attend ces codes.
+    pratique.calcul_note = { methode: _METHODE_DU_TYPE[typeFinal] || 'conversion_niveaux' };
 
     // Règles sommatives (stockées pour référence)
     if (classification.regles && classification.regles.length > 0) {
@@ -3286,7 +3270,22 @@ async function creerPratiqueV2() {
 
     // Les réglages du parcours (l'inscription, la reprise, le niveau retenu), chacun dans le champ de la fiche, puis la
     // finalisation (sauvegarde + fermeture + notification + rafraîchissements).
-    await _finaliserAvecLesReglagesDuParcours(r, pratique);
+    return _finaliserAvecLesReglagesDuParcours(r, pratique);
+}
+
+/** Les réponses de la construction « à sec » en cours, ou null. Voir `_neChangerQueCeQuiAChange`. */
+let _reponsesASec = null;
+
+/**
+ * La méthode de calcul de chaque type (extrait tel quel de `creerPratiqueV2`). `denotation` : la note est un jugement
+ * saisi (#318, moteur DEN-1). Tout autre type (la famille Standards, qui n'a plus qu'une voie depuis #443 ; la méthode
+ * « par objectif » est retirée, #396) : la conversion de niveaux. « Par standards » pose la sienne plus loin.
+ */
+const _METHODE_DU_TYPE = { sommative: 'moyenne_ponderee', specifications: 'specifications', denotation: 'jugement_global' };
+
+/** Un refus avant création : dit à l'écran, sauf pendant la construction à sec. Rien n'est écrit. */
+function _direLeRefus(refus) {
+    if (!_reponsesASec) notifications.erreur(refus);
 }
 
 /**
@@ -3356,8 +3355,82 @@ async function _ecrireNiveauRetenuDuParcours(r, ouverture, pratique, existante) 
 
 /** Les réglages du parcours, chacun dans le champ de la fiche, puis la sauvegarde. Un refus n'écrit rien. */
 async function _finaliserAvecLesReglagesDuParcours(r, pratique) {
-    if (!(await _ecrireReglagesDuParcours(r, pratique, _pratiqueEnModification()))) return;
+    const existante = _pratiqueEnModification();
+    if (!(await _ecrireReglagesDuParcours(r, pratique, existante))) return;
+    if (_reponsesASec) return existante ? _avecCeQueLaPratiqueGarde(pratique, existante, r) : null;   // à sec : l'objet, rien d'écrit
     await finaliserCreationPratique(pratique);
+}
+
+/**
+ * RÈGLE 0 ÉTENDUE À TOUT L'ENREGISTREMENT (retouche du 4 déc. 2026 au soir, décision de Cowork dite à Grégoire) — en
+ * modification, aucun champ que l'assistant ne montre pas, ou dont la réponse n'a pas changé, n'est réécrit.
+ * L'assistant reconstruit l'objet à neuf depuis ses réponses ; or relire une pratique en réponses perd ce que la fiche
+ * a réglé (les poids des deux blocs, relus des modalités d'évaluation ; un nombre d'obligatoires ; un verrou…).
+ * D'où : la MÊME construction est rejouée à sec sur les réponses telles que lues à l'ouverture (le témoin). Ce qui est
+ * identique dans le témoin et dans l'objet des réponses actuelles n'a pas été changé par l'enseignant·e : la valeur
+ * ENREGISTRÉE reste, telle quelle (absente si elle était absente). Seul ce qui diffère est écrit.
+ * Sans témoin (pratique neuve, refus à sec) : l'objet tel quel, comme avant.
+ * @param {Object} pratique - l'objet des réponses actuelles @param {Object} existante - l'objet enregistré
+ * @returns {Promise<Object>} l'objet à écrire
+ */
+async function _neChangerQueCeQuiAChange(pratique, existante) {
+    const ouverture = wizardState.reponsesALOuverture;
+    if (!ouverture || !wizardState.modeEdition || _reponsesASec) return pratique;
+    // La construction pose sur l'état de l'assistant ce qu'elle veut ranger avec la pratique : l'à-sec n'y touche pas.
+    const etat = { ensemble: wizardState.ensembleCiblesAEcrire, echelle: wizardState.echelleDeDepart, grille: wizardState.grilleDeBase };
+    let temoin = null;
+    _reponsesASec = JSON.parse(JSON.stringify(ouverture));
+    try {
+        temoin = await creerPratiqueV2();
+    } finally {
+        _reponsesASec = null;
+        wizardState.ensembleCiblesAEcrire = etat.ensemble; wizardState.echelleDeDepart = etat.echelle; wizardState.grilleDeBase = etat.grille;
+    }
+    if (!temoin) return pratique;
+    temoin.dateCreation = pratique.dateCreation;   // l'horloge n'est pas une réponse : une pratique sans date reste sans date
+    return _garderCeQuiNAPasChange(existante, temoin, pratique);
+}
+
+/**
+ * La fusion de la règle 0 étendue, champ par champ : identique au témoin → la valeur enregistrée ; différent → la valeur
+ * neuve. Les objets se descendent ; une liste se compare et se garde entière. Pure.
+ */
+function _garderCeQuiNAPasChange(enregistre, temoin, neuf) {
+    const copie = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+    if (JSON.stringify(temoin) === JSON.stringify(neuf)) return copie(enregistre);
+    const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+    if (!objet(temoin) || !objet(neuf) || !objet(enregistre)) return copie(neuf);
+    const fusion = {};
+    for (const champ of new Set([...Object.keys(enregistre), ...Object.keys(neuf), ...Object.keys(temoin)])) {
+        const valeur = _garderCeQuiNAPasChange(enregistre[champ], temoin[champ], neuf[champ]);
+        if (valeur !== undefined) fusion[champ] = valeur;
+    }
+    return fusion;
+}
+
+/**
+ * CE QU'UNE PRATIQUE DÉJÀ ENREGISTRÉE GARDE quand l'assistant la reconstruit (extrait tel quel de `sauvegarderPratique`,
+ * 4 déc. 2026 au soir, pour que la construction à sec passe par les mêmes gardes). Mute et rend `pratique`.
+ */
+function _avecCeQueLaPratiqueGarde(pratique, existante, r) {
+    // La construction réécrit dateCreation et force dansBibliotheque:true —
+    // l'édition ne change ni la date de naissance, ni le statut de sidebar
+    // (une maquette adoptée passe par « Adopter », pas par « Enregistrer »).
+    if (existante.dateCreation) pratique.dateCreation = existante.dateCreation;
+    if (existante.dansBibliotheque !== undefined) pratique.dansBibliotheque = existante.dansBibliotheque;
+    // L'étape auteur peut être sautée en édition : ne jamais remplacer par du vide.
+    if (!pratique.auteur && existante.auteur) pratique.auteur = existante.auteur;
+    if (!pratique.etablissement && existante.etablissement) pratique.etablissement = existante.etablissement;
+    conserverReglesRetirees(pratique, existante);
+    conserverReglagesSansLecteur(pratique, existante);           // lot N6 (#900)
+    conserverConfigurationSpecifications(pratique, existante);   // lot N4 (#854)
+    conserverCeQueLAssistantNEditePas(pratique, existante);      // #938 (inspireDe, metadata_cc… compris)
+    reglerLesDeuxBlocsDeLAssistant(pratique, existante);         // 29 nov. 2026 (calcul hybride unique)
+    // 4 déc. 2026 : la question 3, changée sur une pratique à deux blocs, change la règle du bloc « Sélection », et elle seule.
+    const regleChoisie = r._regleDuBlocSelection;
+    const categories = pratique.configuration && pratique.configuration.categories;
+    if (regleChoisie && categories && categories.actif && categories.selection) categories.selection.regle = regleChoisie;
+    return pratique;
 }
 
 /** Les deux blocs (Sélection, Obligatoires) d'une pratique de type `standards` : extrait tel quel de `creerPratiqueV2`. */
@@ -3883,23 +3956,9 @@ async function sauvegarderPratique(pratique) {
         // inspireDe n'est JAMAIS effacé. #938 : l'enveloppe n'est plus une liste de
         // quatre champs, c'est tout ce que l'assistant n'édite pas (plus bas).
         const existante = pratiques[index];
-        // La construction réécrit dateCreation et force dansBibliotheque:true —
-        // l'édition ne change ni la date de naissance, ni le statut de sidebar
-        // (une maquette adoptée passe par « Adopter », pas par « Enregistrer »).
-        if (existante.dateCreation) pratique.dateCreation = existante.dateCreation;
-        if (existante.dansBibliotheque !== undefined) pratique.dansBibliotheque = existante.dansBibliotheque;
-        // L'étape auteur peut être sautée en édition : ne jamais remplacer par du vide.
-        if (!pratique.auteur && existante.auteur) pratique.auteur = existante.auteur;
-        if (!pratique.etablissement && existante.etablissement) pratique.etablissement = existante.etablissement;
-        conserverReglesRetirees(pratique, existante);
-        conserverReglagesSansLecteur(pratique, existante);           // lot N6 (#900)
-        conserverConfigurationSpecifications(pratique, existante);   // lot N4 (#854)
-        conserverCeQueLAssistantNEditePas(pratique, existante);      // #938 (inspireDe, metadata_cc… compris)
-        reglerLesDeuxBlocsDeLAssistant(pratique, existante);         // 29 nov. 2026 (calcul hybride unique)
-        // 4 déc. 2026 : la question 3, changée sur une pratique à deux blocs, change la règle du bloc « Sélection », et elle seule.
-        const regleChoisie = wizardState.reponses._regleDuBlocSelection;
-        const categories = pratique.configuration && pratique.configuration.categories;
-        if (regleChoisie && categories && categories.actif && categories.selection) categories.selection.regle = regleChoisie;
+        _avecCeQueLaPratiqueGarde(pratique, existante, wizardState.reponses);
+        // Retouche du 4 déc. au soir : seul ce que l'enseignant·e a changé est écrit ; le reste garde la valeur enregistrée.
+        pratique = await _neChangerQueCeQuiAChange(pratique, existante);
         pratiques[index] = pratique;
     } else {
         reglerLesDeuxBlocsDeLAssistant(pratique, null);              // une pratique neuve
@@ -3941,6 +4000,7 @@ function ouvrirWizardV2(modeEdition = false, pratiqueId = null) {
     wizardState.historique = [];
     wizardState.reponses = {};
     wizardState.modeEdition = modeEdition;
+    wizardState.reponsesALOuverture = null;   // posées par `chargerPratiqueExistante`, en modification seulement
     wizardState.pratiqueId = pratiqueId;
     wizardState.echelleDeDepart = null;          // lot 1 « Par standards »
     wizardState.ensembleCiblesAEcrire = null;
@@ -4041,6 +4101,8 @@ function chargerPratiqueExistante(pratiqueId) {
 
     // Les réponses que la création lit, puis celles du parcours du 29 nov. (la reprise, la règle, l'inscription).
     wizardState.reponses = Object.assign(reponsesDepuisPratique(pratique), _reponsesDuParcoursDepuisPratique(pratique));
+    // Retouche du 4 déc. au soir : TOUTES les réponses telles que lues, pour la règle 0 étendue (`_neChangerQueCeQuiAChange`).
+    wizardState.reponsesALOuverture = JSON.parse(JSON.stringify(wizardState.reponses));
     const conf = pratique.configuration;
     const typeLu = (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(pratique.type) : pratique.type);
     if (conf && typeLu === 'standards' && (conf.approcheEvaluation === 'par-objectifs' || conf.objectifs)) {

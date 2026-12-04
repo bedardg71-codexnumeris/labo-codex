@@ -85,7 +85,7 @@ describe('Renommage « Par sélection de productions » — les vingt textes acc
         // ↻ 21 nov. 2026 (« le sigle suit le nom », décision de Grégoire) : le sigle affiché de cette pratique devient SEL,
         // et sa couleur au récapitulatif la sarcelle (classe `sel`) ; son nom et sa description ne changent pas.
         // ↻ 27 nov. 2026 : le sigle HYB ; la classe `sel` (la couleur) ne change pas.
-        expect(assistant).toContain(`'standards': { code: 'HYB', classe: 'sel', get label() { return _nomFamille('standards'); }, description: '${net(section('A1').textes[1])}' }`);
+        expect(assistant).toContain(`'standards': { code: 'HYB', classe: 'sel', get label() { return _nomFamille('standards'); }, description: '${net(section('A1').textes[1]).replace('tes élèves', 'tes étudiant·es')}' }`);   // ↻ 4 déc. au soir : « tes étudiant·es » (règle de l'application)
         // ↻ 4 déc. 2026 : A2 (la carte de la voie rapide) est partie avec la voie rapide.
         expect(assistant).not.toContain(section('A2').textes[1]);
         expect(assistant).toContain(`'<h4>${section('A3').textes[0]}</h4>'`);

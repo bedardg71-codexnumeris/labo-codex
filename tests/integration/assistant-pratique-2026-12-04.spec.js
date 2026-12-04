@@ -276,6 +276,43 @@ test('la modification s\'ouvre sur le verdict ; « Revenir aux questions » y ra
     await page.waitForFunction(() => !document.getElementById('modalWizardPratiqueV2').classList.contains('actif'), null, { timeout: 8000 });
     const apres = await lirePratiques(page);
     expect(apres).toHaveLength(1);
-    expect(calcul(apres[0])).toEqual(calcul(TEMOIN));
+    expect(calcul({ ...apres[0], configuration: { ...apres[0].configuration, grilleId: null } })).toEqual(calcul(TEMOIN));   // la grille : voir plus bas
+    // Retouche du 4 déc. au soir (règle 0 étendue) : l'objet ENTIER est celui d'avant, champ pour champ.
+    // Seule exception admise : la grille. Le marcheur du banc en choisit une si le menu de l'écran est déjà rempli quand il
+    // passe (il se remplit après une lecture différée) ; c'est alors une réponse changée, et son champ seul s'écrit.
+    // Et la description : le marcheur remplit tout champ de texte vide (« Texte fictif »). Réponse changée, champ écrit.
+    expect(apres[0].description).toBe('Texte fictif');
+    expect({ ...apres[0], description: '', configuration: { ...apres[0].configuration, grilleId: null } }).toEqual(TEMOIN);
+    expect(erreurs).toEqual([]);
+});
+
+// Retouche du 4 déc. au soir — la règle 0 étendue, par les vrais écrans. Les poids des deux blocs (70 et 30) diffèrent de
+// ceux que l'assistant relisait des modalités d'évaluation (65 et 35 par défaut) : avant la retouche, réenregistrer les
+// ramenait à 65 et 35, et la note pouvait changer.
+const DEUX_BLOCS = { id: 'p-deux-blocs', nom: 'Deux blocs à 70 et 30', type: 'standards', variante: 'n-meilleurs', pratiques: ['STD'], dansBibliotheque: true,
+    auteur: 'Prénom Fictif', etablissement: 'Collège fictif', discipline: '101 Biologie', description: 'Une description fictive.', dateCreation: '2026-10-01T12:00:00.000Z',
+    configuration: { approcheEvaluation: 'par-artefacts', echelleId: 'E_ASSIST', grilleId: null,
+        portfolio: { nombreARetenir: 6, methodeSelection: 'meilleurs', minimumCompletion: 5 },
+        categories: { actif: true, selection: { nombreARetenir: 2, ponderation: 70, regle: 'meilleurs' },
+            obligatoires: { nombre: 3, ponderation: 30, repartition: 'ponderation', nonRemise: 'zero' } } },
+    calcul_note: { methode: 'conversion_niveaux' }, jetons: { actif: false } };
+
+test('deux blocs à 70 et 30 : rouverte et réenregistrée par l\'assistant sans réponse changée, la pratique garde ses poids et sa configuration', async ({ page }) => {
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    await ouvrir(page, [DEUX_BLOCS, TEMOIN]);
+    await page.evaluate(() => { window.afficherSection('conception'); window.afficherSousSection('conception-pratiques-notation'); });
+    await page.evaluate((id) => window.editerPratique(id), DEUX_BLOCS.id);
+    await page.waitForFunction(() => document.getElementById('modalWizardPratiqueV2')?.classList.contains('actif') && window.wizardState.modeEdition === true);
+    expect(await etape(page)).toBe('verdict');
+    await jusquAuRecapitulatif(page);
+    await page.locator('#wizard-v2-btn-creer').click();
+    await page.waitForFunction(() => !document.getElementById('modalWizardPratiqueV2').classList.contains('actif'), null, { timeout: 8000 });
+    const [deux, temoin] = await lirePratiques(page);
+    expect(deux.configuration.categories).toEqual(DEUX_BLOCS.configuration.categories);
+    expect(deux.configuration.portfolio).toEqual(DEUX_BLOCS.configuration.portfolio);
+    // La grille est la seule réponse que le marcheur du banc peut changer en chemin (voir l'essai précédent).
+    expect({ ...deux, configuration: { ...deux.configuration, grilleId: null } }).toEqual(DEUX_BLOCS);
+    expect(temoin).toEqual(TEMOIN);
     expect(erreurs).toEqual([]);
 });

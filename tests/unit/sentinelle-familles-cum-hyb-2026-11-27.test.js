@@ -56,7 +56,7 @@ describe('B · les libellés hors registre', () => {
         expect(win.TYPE_BADGES.sommative).toMatchObject({ code: 'CUM', classe: 'som', label: 'Cumulative',
             description: 'Ta note finale est le cumul pondéré de toutes tes évaluations, sans reprise. C\'est la méthode habituelle, souvent appelée sommative.' });   // ↻ 28 nov. 2026 (familles par réglages, texte 10)
         expect(win.TYPE_BADGES.standards).toMatchObject({ code: 'HYB', classe: 'sel', label: 'Hybride',
-            description: 'Ta note se construit par cumul, mais une note peut être révisée : ta règle retient certaines productions, ou tes élèves ont des jetons de reprise. D\'autres productions peuvent compter d\'office.' });   // ↻ 28 nov. 2026 (texte 11)
+            description: 'Ta note se construit par cumul, mais une note peut être révisée : ta règle retient certaines productions, ou tes étudiant·es ont des jetons de reprise. D\'autres productions peuvent compter d\'office.' });   // ↻ 28 nov. 2026 (texte 11)
         // ↻ 4 déc. 2026 (l'assistant repensé) : les cartes « Cumulative (CUM) » et « Hybride (HYB) » de la voie rapide et
         // son lien sont partis. Les trois cartes de famille se lisent de la vue simple (`VueSimple.MOTS.familles`) : l'assistant
         // n'en réécrit aucun mot (tenu par `sentinelle-assistant-pratique-2026-12-04`, section F).

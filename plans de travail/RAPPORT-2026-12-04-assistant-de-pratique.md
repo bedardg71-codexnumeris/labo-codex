@@ -10,7 +10,7 @@
 
 ## Une note peut-elle changer ?
 
-**Par ce lot : non pour toute autre pratique, et non pour une pratique rouverte dont aucune réponse n'est changée.** Une réserve, antérieure au lot, est dite plus bas.
+**Par ce lot : non pour toute autre pratique, et non pour une pratique rouverte dont aucune réponse n'est changée.** Une réserve, antérieure au lot, était dite plus bas : **elle est levée par la retouche du 4 déc. au soir** (section en fin de rapport).
 
 Ce qui est mesuré, et comment :
 
@@ -20,7 +20,7 @@ Ce qui est mesuré, et comment :
 4. **Le calcul lui-même n'est pas touché** : aucun fichier de `js/pratiques/` qui calcule n'est modifié (`pratique-registre.js` ne perd que dix mots d'affichage orphelins). Les 1014 fichiers Vitest sont verts, dont tous les essais de construction de la note.
 5. **Aucune écriture d'office.** L'assistant n'écrit qu'à l'enregistrement, sur la pratique ouverte. Aucune migration, aucun passage sur les pratiques déjà enregistrées.
 
-**La réserve (code d'avant le lot, même sortie mesurée sur `main`)** : quand on réenregistre par l'assistant une pratique **à deux blocs**, l'assistant reconstruit les poids des deux blocs depuis les modalités d'évaluation (65 et 35 par défaut) au lieu de garder ceux de la fiche. Si les poids réglés dans la fiche diffèrent de ceux des modalités, la note de cette pratique peut changer. Le lot ne l'introduit pas et ne l'aggrave pas ; il ne le corrige pas non plus. Issue : **inscrire et continuer** (trouvaille 1 ci-dessous). ⚠ Ce n'est pas mesuré sur des données réelles : c'est une lecture du code, confirmée sur une pratique de banc.
+**La réserve (levée le 4 déc. au soir ; code d'avant le lot, même sortie mesurée sur `main`)** : quand on réenregistre par l'assistant une pratique **à deux blocs**, l'assistant reconstruit les poids des deux blocs depuis les modalités d'évaluation (65 et 35 par défaut) au lieu de garder ceux de la fiche. Si les poids réglés dans la fiche diffèrent de ceux des modalités, la note de cette pratique peut changer. Le lot ne l'introduit pas et ne l'aggrave pas ; il ne le corrige pas non plus. Issue : **inscrire et continuer** (trouvaille 1 ci-dessous). ⚠ Ce n'est pas mesuré sur des données réelles : c'est une lecture du code, confirmée sur une pratique de banc.
 
 Ce qui n'est **pas** mesuré : le comportement sous WebKit, et toute donnée réelle (les bancs partent d'un espace vide).
 
@@ -96,12 +96,12 @@ Aucun débordement horizontal, à aucune taille. L'essai navigateur vérifie, à
 
 | N° | Constat | Issue |
 |---|---|---|
-| 1 | Réenregistrer par l'assistant une pratique à deux blocs reconstruit les poids depuis les modalités (voir la réserve en tête) | inscrire et continuer — **à arbitrer par Grégoire** : touche des pratiques déjà enregistrées |
-| 2 | Une pratique du type qui sélectionne, à règle « tous », gagne un bloc `categories` éteint à l'enregistrement. Le calcul ne le lit pas | commenter et oublier (dit dans l'essai) |
+| 1 | Réenregistrer par l'assistant une pratique à deux blocs reconstruit les poids depuis les modalités (voir la réserve en tête) | **corrigé** par la retouche du 4 déc. au soir (décision de Cowork) |
+| 2 | Une pratique du type qui sélectionne, à règle « tous », gagne un bloc `categories` éteint à l'enregistrement. Le calcul ne le lit pas | **corrigé** du même coup le 4 déc. au soir : le bloc n'est plus ajouté |
 | 3 | Dans un espace vide, une hybride qui retient des résultats bute sur « Aucune échelle de performance n'a été créée » | inscrire et continuer ; les gestes ci-dessous l'évitent |
 | 4 | « Suivant → » : 37 px de haut | inscrire et continuer |
 | 5 | Deux essais navigateur sont rouges sur `origin/main` aussi, sous Chromium : `pratiques-898-echelle-a-l-adoption` et `carte-aide-materiel-2026-11-13` (I1, 1180 × 820) | inscrire et continuer ; pas du lot |
-| 6 | Le récapitulatif dit encore « souvent appelée sommative » et « tes élèves » | inscrire et continuer : mots lus par l'utilisateur, à décider par Grégoire |
+| 6 | Le récapitulatif dit encore « souvent appelée sommative » et « tes élèves » | « tes élèves » → « tes étudiant·es » : **corrigé** le 4 déc. au soir. « souvent appelée sommative » reste : texte accepté par Grégoire |
 
 Rien de cela n'est entré au backlog : aucun n'a de symptôme vécu par Grégoire à ce jour.
 
@@ -119,6 +119,69 @@ Chacun est posé dans le code avec le commentaire « proposé par Claude Code (4
 | 6 | Les réglages | titre « Les réglages de ta pratique » |
 | 7 | Parcours assisté « Évaluer », bulle de l'assistant ouvert | « « Je sais ce que je veux » : tu choisis toi-même ta famille de pratiques et tu passes aux réglages de ta pratique. » |
 | 8 | Parcours assisté « Évaluer », geste de la voie « décrire » | « Réponds à chaque écran, puis touche « Suivant → » ou le bouton de ton choix » |
+
+---
+
+## Retouche du 4 déc. au soir
+
+Décision de Cowork, dite à Grégoire. Rien dans `main`, rien en ligne. La branche n'a réuni ni `main` ni un autre lot.
+
+### Ce qui est corrigé
+
+**1. La règle 0 est étendue à tout l'enregistrement.** En modification, aucun champ que l'assistant ne montre pas, ou dont la réponse n'a pas changé, n'est réécrit. Les poids des deux blocs restent ceux que la fiche a enregistrés ; ils ne sont plus relus des modalités d'évaluation.
+
+Comment (`js/wizard-pratique-v2.js`, `_neChangerQueCeQuiAChange`) : l'assistant reconstruit toujours l'objet depuis ses réponses, mais il rejoue aussi la même construction « à sec » sur les réponses telles que lues à l'ouverture. Ce qui est identique dans les deux constructions n'a pas été changé par l'enseignant·e : la valeur enregistrée reste telle quelle, absente si elle était absente. Seul ce qui diffère est écrit. Ce n'est pas une liste de champs à entretenir : un champ reconstruit qu'on n'a pas vu est gardé lui aussi.
+
+**2. « tes élèves » devient « tes étudiant·es »** dans le récapitulatif (description de la famille hybride). « souvent appelée sommative » n'est pas touché.
+
+### La liste : ce que l'enregistrement reconstruisait
+
+Mesuré sur un banc de six pratiques réglées dans la fiche, rouvertes et réenregistrées sans réponse changée, avant la retouche. Après la retouche, les six sont identiques champ pour champ, avec des modalités vides comme avec des modalités qui activent deux blocs.
+
+| Champ | Avant la retouche | Peut changer une note ? |
+|---|---|---|
+| `categories.selection.ponderation`, `categories.obligatoires.ponderation` | 70 et 30 → 65 et 35 (relus des modalités) | **oui** — mesuré : la note d'au moins un·e étudiant·e du banc change |
+| `categories.obligatoires.nombre` | 3 → 2 | non établi : je n'ai pas mesuré si le calcul le lit |
+| `portfolio.reglesConformite` | effacées | **oui** (le plafonnement de conformité disparaît) |
+| `categories`, sur une pratique SANS deux blocs | ajoutées, actives à 65 et 35, quand les modalités activent les catégories | **oui** : une pratique simple devenait une pratique à deux blocs |
+| `categories` éteint, sur une règle « tous » | ajouté | non (le calcul ne le lit pas) |
+| `portfolio.nombreARetenir`, à deux blocs | 6 → 2 | non (non lu à deux blocs, essai STD-H2 du 28 oct.) |
+| `portfolio.methodeSelection` | « recents » → « derniers » | non (alias du même mode) |
+| `seuilAcceptable` d'une ancienne pratique par spécifications | ajouté à côté de l'ancien nom | non (même valeur, le calcul lit les deux noms) |
+| `calcul_note.methode` d'un modèle adopté | ajoutée | non (celle que le type désigne déjà) |
+| `variante` | « classique » → « verrou », ou ajoutée | non (affichage) |
+| `auteur`, `etablissement`, `description`, `discipline` | ajoutés vides | non |
+| `dateCreation`, sur une pratique sans date | posée à l'heure de l'enregistrement | non |
+
+Tous sont corrigés de la même façon, ceux qui ne changent pas une note compris : la règle ne distingue pas.
+
+⚠ Ce que la colonne de droite vaut : la première ligne est mesurée dans le vrai calcul ; les règles de conformité et l'ajout de deux blocs sont des inférences fortes, lues dans le code et non rejouées dans le calcul. La répartition et la non-remise du bloc « Obligatoires » étaient déjà gardées avant la retouche (lot du 29 nov.).
+
+### Tarir n'est pas réparer
+
+La retouche tarit la source. **Le stock n'est pas touché** : une pratique à deux blocs déjà réenregistrée par l'assistant avant ce correctif garde les poids que l'assistant y a écrits (65 et 35, ou ceux des modalités). Rien ne permet de les retrouver d'office, et écrire dans les pratiques des gens remonte à Grégoire. Portée réelle inconnue : le chemin exige d'avoir réglé des poids dans la fiche PUIS réenregistré par l'assistant.
+
+### Ce que la retouche change ailleurs, et qu'il faut savoir
+
+Réenregistrer sans rien changer ne « normalise » plus un ancien objet : l'ancien nom d'un seuil reste, une méthode de calcul absente reste absente. Les notes ne bougent pas (essais existants, gardés). Trois essais de `audit-pratiques-notation-config-2026-09-16` attendaient ces ajouts : leurs attentes sont mises à jour, leurs vérifications de note sont inchangées.
+
+### Les essais
+
+- **Essai unitaire** (`sentinelle-assistant-pratique-2026-12-04`, section G, 16 essais neufs, 55 en tout) : les six pratiques du banc riche × deux jeux de modalités, objet identique champ pour champ ; **une pratique à deux blocs à 70 et 30 garde ses poids, sa configuration et sa note**, la note étant calculée par le vrai calcul (banc d'équivalence du 28 nov.), avec un témoin de sensibilité (à 65 et 35, la note change) ; une réponse changée n'écrit que son champ ; une pratique neuve s'écrit comme avant.
+- **Break-test** : cinq mutations (la fusion retirée ; elle garde toujours le neuf ; elle garde toujours l'enregistré ; la date du témoin non alignée ; l'instantané d'ouverture non pris), les cinq rougissent.
+- **Les huit pratiques de banc** du premier temps (section D) : rejouées, vertes. Une attente change : la pratique à règle « tous » ne gagne plus de bloc `categories`.
+- **Essai navigateur** (`assistant-pratique-2026-12-04.spec.js`, 7 essais) : un essai neuf réenregistre par les vrais écrans une pratique à deux blocs à 70 et 30 ; break-test : la fusion retirée le rougit (65 et 35 à la place de 70 et 30).
+- **Vitest entier** : 1014 fichiers, 13 655 essais, verts. Sept fichiers adaptés : trois attendaient des ajouts ou une structure que la retouche déplace, quatre lisaient le texte « tes élèves » (les fichiers de textes validés restent intacts).
+- **Bancs navigateur qui traversent l'assistant (29 fichiers, Chromium)** : 123 passés, 2 sautés, 3 rouges. Deux sont ceux déjà rouges sur `origin/main` (`pratiques-898-echelle-a-l-adoption`, `carte-aide-materiel-2026-11-13` I1). Le troisième, `nous-faisons-evaluer-2026-11-20` (« Partir d'un modèle » à 820 × 1180), est tombé une fois pendant que Vitest tournait à côté ; rejoué seul trois fois, le fichier passe en entier (15 sur 15). Je le tiens pour un effet de charge, sans l'avoir prouvé autrement.
+- **WebKit** : toujours non jugé ici.
+
+### Ce que j'ai supposé
+
+1. « Aucun champ non changé n'est réécrit » vaut aussi pour les champs qui ne changent aucune note (auteur vide, variante, date) : je n'ai pas fait deux régimes.
+2. Si la construction à sec est refusée (une pratique enregistrée que l'assistant ne sait pas reconstruire), l'enregistrement se fait comme avant la retouche, plutôt que d'être bloqué.
+3. Le banc d'équivalence du 28 nov. accepte maintenant une configuration donnée par l'essai (une ligne dans son harnais). Aucune de ses entrées ni de ses constantes ne change.
+
+Pas de geste neuf pour Grégoire.
 
 ---
 
