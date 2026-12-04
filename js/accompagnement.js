@@ -330,6 +330,48 @@ function hoverOuvreAuToucher(cible, touche) {
     return !(geste && cible.contains(geste));
 }
 
+// RETOUCHE DU 4 DÉC. 2026, AU SOIR (défaut vu par Grégoire sur l'iPad, Suivi › Groupe). Toucher l'icône « i » d'un titre
+// porteur d'infobulle ouvrait la fenêtre « Conseil » ET l'infobulle du titre, dessinée par-dessus (la bulle est à la
+// profondeur 100 001, voulue : l'aperçu avant écriture, à 99 999, en dépend). Deux règles, qui ne touchent pas à cette
+// profondeur :
+//   · une icône « i » n'ouvre que sa fenêtre : ni son survol, ni son toucher (bref ou long), ni son focus n'ouvrent
+//     l'infobulle de l'élément qui la contient ;
+//   · aucune infobulle ne s'ouvre ni ne reste quand son repère est sous une couche fixe qui ne le contient pas (une
+//     fenêtre, son voile).
+// Cause, mesurée sous Chromium à la souris comme au doigt (le toucher y reproduit le défaut) : `mouseenter`, écouté en
+// capture, arrive une fois par élément traversé (le titre, puis l'icône et ses enveloppes) ; chaque arrivée armait une
+// minuterie sans désarmer la précédente, et le clic n'en désarmait qu'une. Les autres ouvraient la bulle 400 ms plus
+// tard, la fenêtre déjà ouverte. Que WebKit sur l'iPad suive le même chemin est INFÉRÉ, pas mesuré.
+const HOVER_SELECTEUR_ICONE_AIDE = '.primo-aide, .btn-aide-contextuelle';
+
+/** `origine` est-elle (dans) une icône « i » logée dans `cible`, le porteur de l'infobulle ? */
+function hoverVientDUneIcone(cible, origine) {
+    const icone = origine && typeof origine.closest === 'function' ? origine.closest(HOVER_SELECTEUR_ICONE_AIDE) : null;
+    return !!icone && icone !== cible && cible.contains(icone);
+}
+
+/** Le centre de `cible` est-il sous une couche fixe qui ne la contient pas (une fenêtre ouverte, son voile) ? */
+function hoverRepereCouvert(cible) {
+    if (!cible || typeof cible.getBoundingClientRect !== 'function' || typeof document.elementFromPoint !== 'function') return false;
+    const r = cible.getBoundingClientRect();
+    if (!r.width && !r.height) return false;
+    const dessus = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (!dessus || cible.contains(dessus)) return false;
+    for (let el = dessus; el && el !== document.body && !el.contains(cible); el = el.parentElement) {
+        if (window.getComputedStyle(el).position === 'fixed') return true;
+    }
+    return false;
+}
+
+/** Une fenêtre vient peut-être de s'ouvrir : la bulle dont le repère est passé dessous se ferme. */
+function hoverFermerSiCouverte() {
+    const repere = hoverCibleAncree || hoverCibleActive;
+    if (hoverBulleActive && repere && hoverRepereCouvert(repere)) {
+        clearTimeout(hoverTimerAffichage);
+        masquerHover();
+    }
+}
+
 function hoverOuvrirGrace() {
     hoverTooltipJusteAffiche = true;
     clearTimeout(hoverTimerGrace);
@@ -418,6 +460,7 @@ function afficherHover(cible, auToucher, sansContour) {
     if (parcoursEnCours()) return;   // 9 nov. : l'aide dans les pages se tait pendant tout parcours
     const cle = cible.dataset.tooltip;
     if (!cle) return;
+    if (hoverRepereCouvert(cible)) return;   // 4 déc. 2026 : jamais par-dessus une fenêtre ouverte sur son repère
 
     // Multi-trigger (§7.6 du plan) : si l'entrée n'a pas de `.hover` explicite
     // mais a un `autoReveal.message`, on l'utilise en mode hover. Permet qu'une
@@ -515,6 +558,8 @@ function initialiserHover() {
         const cible = e.target.closest('[data-tooltip]');
         if (!cible) return;
         clearTimeout(hoverTimerDisparition);
+        clearTimeout(hoverTimerAffichage);   // 4 déc. 2026 : une seule minuterie, que le clic sait désarmer
+        if (hoverVientDUneIcone(cible, e.target)) return;
         hoverTimerAffichage = setTimeout(() => afficherHover(cible), HOVER_DELAI_AFFICHAGE);
     }, true);
 
@@ -531,6 +576,7 @@ function initialiserHover() {
         const cible = e.target.closest('[data-tooltip]');
         if (!cible) return;
         clearTimeout(hoverTimerLongPress);
+        if (hoverVientDUneIcone(cible, e.target)) { hoverTimerLongPress = null; hoverCibleLongPress = null; return; }
         const touch = e.touches[0];
         hoverTouchStartX = touch.clientX;
         hoverTouchStartY = touch.clientY;
@@ -587,6 +633,8 @@ function initialiserHover() {
         const cible = e.target.closest('[data-tooltip]');
         if (!cible) return;
         clearTimeout(hoverTimerDisparition);
+        clearTimeout(hoverTimerAffichage);
+        if (hoverVientDUneIcone(cible, e.target)) return;
         hoverTimerAffichage = setTimeout(function() { afficherHover(cible); }, HOVER_DELAI_AFFICHAGE);
     });
 
@@ -612,6 +660,7 @@ function initialiserHover() {
     }, true);
 
     document.addEventListener('click', function(e) {
+        setTimeout(hoverFermerSiCouverte, 0);   // 4 déc. 2026 : le clic a pu ouvrir une fenêtre sur le repère
         if (hoverCibleAncree && hoverCibleAncree.contains(e.target)) return;   // sa cible décide (`basculerBulleAncree`)
         if (hoverTooltipJusteAffiche) return;
         clearTimeout(hoverTimerAffichage);

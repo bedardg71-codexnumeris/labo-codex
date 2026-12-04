@@ -1040,12 +1040,15 @@ body.parcours-actif .bulle-decouverte {
     display: none;
 }
 
-/* === Le signe d'un repère de texte porteur d'infobulle (retouche du 3 déc. 2026, À L'ESSAI : Grégoire tranche) ===
+/* === Le signe d'un repère de texte porteur d'infobulle (retouche du 3 déc. 2026 ; GARDÉ, décision de Grégoire du
+   4 déc. 2026, 17 h 25, après son essai sur l'iPad) ===
+   Sa couleur est l'orange du contour des infobulles (--acc-fond) : celle du pointillé seulement, le texte garde la sienne.
    UN SEUL POINT DE STYLE : ce bloc. Le retirer retire le signe partout, sans rien d'autre à défaire.
    Le même pointillé que sous le compteur « N sur 10 » des bulles des parcours (css/parcours.css).
    Les balises sont celles de HOVER_REPERES_TEXTE, les exclusions celles de HOVER_SELECTEUR_GESTE
    (js/accompagnement.js) : boutons, liens, menus, champs, replis et navigation n'en portent pas. */
 :is(label, h1, h2, h3, h4, h5, h6, span, th, td, legend, strong, em, p, dt, dd, li)[data-tooltip]:not([data-action], [role="button"], .accordeon-header, .primo-aide):not(:is(button, a[href], summary, [role="button"], [data-action], .accordeon-header, .primo-aide, nav, .sous-navigation) *) {
     text-decoration: underline dotted;
+    text-decoration-color: var(--acc-fond);
     text-underline-offset: 3px;
 }
