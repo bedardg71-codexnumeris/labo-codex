@@ -133,7 +133,7 @@ pratique, pas un défaut de lecture. La phrase « Avec des jetons de reprise, ta
 | **F** | **Une pratique passée par « PAN-Dénotation » garde `calcul_note: { methode: 'jugement_global' }` quand on lui rend un autre type.** Observé : revenue à « Cumulative », sa chaîne dit toujours « Méthode PAN-Dénotation ». La fonction qui le dit (`methodeDeCalculDeLaPratique`) annonce lire comme le calcul. **Je n'ai pas joué de note dessus** : que le calcul suive est une inférence, pas une mesure | 2, inscrite ici. **Elle remonte à toi** : elle touche ce qu'une note fait et des données déjà écrites. Ancienne, hors du chemin d'essai ci-dessous |
 | G | `pratiques-898-echelle-a-l-adoption.spec.js` est rouge sur la base du lot (1.264.0), sous Chromium : la fenêtre d'adoption offre une troisième échelle, « Échelle de départ – Par standards », que le banc n'attend pas. Sans rapport avec la fiche | 2, inscrite ici |
 
-Rien n'est entré au `BACKLOG.md`.
+Rien n'était entré au `BACKLOG.md` le 2 déc. ↻ 3 déc. : A, D et G y sont (n°s 1346, 1347, 1348) ; E et F sont corrigées (« Retouches du 3 déc. », plus bas).
 
 ---
 
@@ -154,3 +154,147 @@ Un seul chemin, sur iPad, hors démo, depuis un espace vide. Rejoué de bout en 
    « Le résultat de la reprise » choisi. Reviens à « PAN-Spécifications » : **attendu** 80.
 
 Si un « i » de la fiche gêne en chemin : je n'en ai touché aucun, et je n'en ai vu aucun gêner sous Chromium.
+
+---
+
+## Retouches du 3 déc. (après l'essai de Grégoire sur iPad)
+
+Même branche, mêmes règles : aucun calcul touché, aucun champ enregistré renommé, rien écrit d'office chez les gens, banc
+d'équivalence vert et non modifié, zones protégées intactes. Rien dans `main`.
+
+⚠ **En tête, parce qu'une note réelle peut être fausse aujourd'hui (point 7).** Une pratique passée par la dénotation dans
+la fiche, puis rendue à un autre type, calcule encore comme un jugement. Ses élèves n'ont alors **aucune note** (« — »,
+« non constructible »), ou la note d'un jugement saisi du temps de la dénotation. Le défaut est aussi dans `main` (même
+écrivain, aucun retrait : lu sur `origin/main`). Détail, reconnaissance et remède plus bas.
+
+### Point 1 — la page qui défile puis revient en touchant « En points » : corrigé (sous Chromium ; WebKit non joué ici)
+
+- **Ce qui distingue les deux cas.** « En points » retirait la carte « Structure des évaluations », qui était AU-DESSUS de
+  la case : la page raccourcissait au-dessus du doigt, et le code rendait l'écart au défilement après coup. Chromium
+  l'absorbe dans la même image ; WebKit le montre (descente, puis retour). Le changement de type ne retire rien
+  au-dessus du menu « Type de pratique » : rien à rendre, donc aucun mouvement. *La première moitié est mesurée (ordre
+  des cartes, événements de défilement) ; « WebKit le montre » est ton observation, que je n'ai pas pu rejouer : WebKit
+  n'est pas installé dans cet environnement.*
+- **Le correctif.** La carte « L'inscription des résultats » passe AVANT ce qu'elle gouverne (ordre : Informations,
+  Inscription, Échelle, Structure, Jetons) : ce que la case fait paraître ou partir est sous elle. Pendant un geste, la
+  fiche garde sa hauteur (`calerLaHauteurDeLaFicheMat`), sans quoi le navigateur ramenait la page quand elle raccourcissait.
+- **La preuve.** Essai D : zéro événement de défilement entre le toucher et l'écriture, ancrage du navigateur retiré
+  (comme Safari). `garderLaPlaceMat` reste en filet pour ce qui bouge encore au-dessus (en-tête, chaîne).
+- **Ce qui reste à juger par toi** : le même geste sur l'iPad. C'est le seul point que je ne peux pas dire fait.
+
+### Point 2 — la reprise avec les jetons : **ARRÊTÉ sur la mesure, rien n'est déplacé, rien n'est caché**
+
+La question était : une même pratique peut-elle avoir besoin des deux réglages en même temps ? **Oui** (lu au code, ligne
+par ligne ; non joué de bout en bout).
+
+- « Quel résultat compte après une reprise ? » (`repriseCompte`) est lu par le tableau de notation de la vue simple, pour
+  une reprise **inscrite au tableau** (`js/tableau-notation.js`, `_reglagesDeLInscription` ; `js/tableau-notation-donnees.js`).
+- « Évaluation originale » (`reprise.archiverOriginale`) est lu par le jeton de reprise appliqué à une évaluation **faite
+  avec une grille** (`js/evaluation-jetons.js`, `appliquerJetonReprise`), qui refuse un résultat saisi sans grille
+  (« c'est là que tu changes son résultat, sans reprise »).
+- **Le cas.** Une pratique en points (ou hybride) avec des jetons de reprise, dont une production est évaluée avec une
+  grille et les autres inscrites au tableau. Le tableau le prévoit : une case évaluée avec une grille y paraît, non
+  modifiable (« évaluée avec une grille ; toucher pour l'ouvrir »). Pour cette pratique, la reprise d'une case inscrite
+  suit le premier réglage, et la reprise par jeton de la production à grille suit le second. Rien dans la pratique ne dit
+  à l'avance laquelle de ses productions aura une grille : c'est décidé production par production.
+- **Conséquence.** N'en montrer qu'un « selon que la pratique s'inscrit en points ou s'évalue avec une grille » cacherait
+  l'autre à une personne qui en a besoin. J'ai donc tout laissé : la question reste dans « L'inscription des résultats »,
+  « Évaluation originale » dans « Système de jetons », et la phrase n° 1 n'est pas posée.
+- **Ce qui reste possible sans rien cacher, si tu le veux** : déménager la question sous « Jetons de reprise » et y
+  montrer LES DEUX réglages, chacun avec sa phrase (« … inscrites au tableau. » ; « … accordées par un jeton, sur une
+  évaluation avec une grille. »). C'est ta décision : elle change ce que ta consigne demandait.
+
+### Point 3 — « Variante : Classique » : retirée
+
+La ligne ne paraît plus quand la variante est « classique ». Les autres variantes que cet écran peut afficher, non touchées :
+« Avec verrou d'évaluation » (cumulative avec une règle de double verrou) ; le mot de la sélection, ex. « Par artefacts »
+(toute hybride) ; « Ensembles de productions » (toute pratique par spécifications ; elle disait « Forfaits de
+spécifications », point 4). Dénotation et « Par standards » : aucune ligne. Cinq libellés de la table n'ont plus
+d'émetteur (« Par objectifs pondérés », « Moyenne pondérée des objectifs », « Comptage d'objectifs », « Seuils
+critiques », « Holistique ») ; en réédition, une pratique peut porter `progressive`, `plafonnement` ou `portfolio`, sans
+libellé : l'écran afficherait alors le mot brut. Non joué : lu.
+
+### Points 4 et 5 — « ensemble », et une seule liste de noms de familles : faits
+
+Le détail, phrase par phrase, avant et après : `plans de travail/TEXTES-2026-12-03-ensembles-et-familles.md` (60 phrases,
+mes six suppositions, les listes ci-dessous).
+
+- **Point 4.** Fiche, mot pour mot. Ailleurs : assistant, Aide, glossaire, Comparateur, causes d'une note non calculable
+  (profil, Suivi, export des résultats finaux), question avant une suppression. Aucun champ ni clé renommé.
+- **Point 5.** Les cinq noms vivent au registre (`nomDeLaFamille`, `js/pratiques/pratique-registre.js`). La fiche
+  (bibliothèque, chaîne « Méthode … »), l'assistant, le profil et le Comparateur le LISENT. Limite, dite : le menu « Type
+  de pratique » et la prose de l'Aide sont écrits en dur dans `index.html` ; une sentinelle les juge contre le registre.
+- **Laissé aux autres sessions** : `js/accompagnement-contenu-hover.js:489` (« forfait », deux fois) et `:316` (« PAN par
+  standards », « PAN par spécifications ») ; `js/accompagnement-contenu-popup.js:244` et `:245` (les deux mêmes noms). Les
+  parcours et `js/orthopedagogie/` : aucune occurrence.
+- **Pratiques fournies, non renommées** : « Hybride (démo) », « PAN – Spécifications (démo) », « Par standards (démo) » ;
+  modèles prédéfinis « PAN-Standards (5 niveaux) », « Cumulative habituelle », « PAN-Spécifications (notes fixes) »,
+  « PAN-Standards (IDME + SRPNF) », « Cumulative avec remplacement », « PAN-Jugement global ».
+- **Laissé dans mes fichiers, et pourquoi** (§ 5 du fichier de textes) : la description du « Modèle simple » (elle voyage
+  avec le modèle, figé octet pour octet) ; deux passages du guide pédagogique dont la prose serait à réécrire ; la
+  description d'un gabarit de grille ; une description qu'aucun écran ne lit.
+- **Observation** : la vue simple et le tableau disent « palier » pour le même objet. Deux mots pour une chose ; non touché.
+
+### Point 6 — les deux autres mots : posés
+
+- **N° 2.** Une pratique à échelle intégrée montre « Échelle intégrée à la pratique » dans le menu « Échelle à utiliser »,
+  et le menu est verrouillé : y choisir n'écrit plus `configuration.echelleId`, que le calcul ne lisait pas pour elle. Le
+  calcul n'est pas touché. Source seulement : un `echelleId` déjà écrit sans effet chez quelqu'un reste, sans effet.
+- **N° 4.** « Cumulative » remplace « Évaluations habituelles ».
+
+### Point 7 — trouvaille F : mesurée, source corrigée, stock non touché
+
+- **La mesure (jouée, `tests/unit/sentinelle-type-rendu-apres-denotation-2026-12-03.test.js`, partie A).** Le calcul suit
+  la MÉTHODE RESTÉE, pas le type affiché : le registre lit `calcul_note` avant la famille. Une cumulative dont les copies
+  donnent (80 × 40 + 90 × 60) / 100 = 86 : sans jugement enregistré, **aucune note** (profil, Comparateur, export « non
+  constructible ») ; avec un jugement saisi du temps de la dénotation (70, une cible non atteinte), **59**, pas 86. La
+  fiche, elle, affiche « Cumulative » et le sigle CUM.
+- **La source.** `rendreLaMethodeALaFamilleMat` (`js/pratiques-gestion.js`) : à chaque enregistrement de la fiche sous un
+  type qui n'est pas la dénotation, la méthode du jugement part ; la méthode redevient celle de la famille. Toute autre
+  méthode portée reste. Rien dans `js/pratiques/` n'est touché. Trois break-tests, tous rouges comme attendu.
+- **Le stock.** Rien n'est réécrit. **Reconnaître une pratique dans cet état** : `calcul_note.methode === 'jugement_global'`
+  alors que son type (`type`, sinon `configuration.type`) n'est pas `denotation`. À l'écran, sans outil : la fiche dit un
+  type, sa chaîne dit « Méthode Dénotation », et ses élèves n'ont pas de note.
+- **Le remède, par la personne elle-même** : rouvrir la fiche et y toucher un réglage. Depuis ce correctif, tout
+  enregistrement de la fiche retire la méthode restée. Aucune note n'est à recalculer à la main : elle se refait au calcul suivant.
+- **Qui est exposé** : quiconque a choisi « Dénotation » dans le menu d'une pratique, y a écrit une cible, puis lui a
+  rendu un autre type. Je ne sais pas si quelqu'un l'a fait : je n'ai accès à aucun espace réel.
+
+### Trouvailles A, D et G : au `BACKLOG.md`
+
+A → **#1346** ; D → **#1347** ; G → **#1348**. (E est corrigée au point 6, F au point 7.)
+
+### Deux courses corrigées dans le banc de la fiche (essai D), trouvées en le rejouant en boucle
+
+Le défilement du placement de la case était compté comme celui du geste (mesuré : 4 à 7 ms après la pose du compteur,
+avant le toucher) ; la case des jetons était mesurée pendant que la page finissait de défiler (un faux saut de 476 px).
+Aucune des deux n'était un défaut de la fiche. Rejoué 16 fois : 16 verts.
+
+### Tests
+
+- Vitest : 13 615 essais verts (1 014 fichiers). Neufs : `sentinelle-ensembles-et-familles-2026-12-03` (33 essais, cinq
+  break-tests) et `sentinelle-type-rendu-apres-denotation-2026-12-03` (10 essais, trois break-tests). 23 bancs existants
+  (17 Vitest, 6 Playwright) et une aide de chargement suivent les nouveaux mots ; le banc d'équivalence du calcul hybride est vert et non modifié.
+- Chromium : les bancs de la fiche (essais A à F) trois fois de suite, 36 verts ; bibliothèque, tableau de notation,
+  Comparateur, assistant, chaîne des étapes, cause d'une note absente : verts. WebKit : non joué (non installé ici).
+- Non rejoué après le point 7 : la suite Playwright entière (454 fichiers). Elle l'a été par morceaux, sur ce que le lot touche.
+
+### Le chemin d'essai sur iPad (un seul ; rejoué sous Chromium à 820 × 1180, au toucher : essai F)
+
+Hors démo, depuis un espace vide.
+
+1. Crée une classe en vue simple (deux noms suffisent), passe en vue étendue, puis Conception › Pratiques › « + Nouvelle
+   pratique » › « Partir d'un modèle » › « Modèle cumulatif ». **Attendu** : l'écran « Ta pratique de notation a été
+   identifiée comme… » ne dit plus « Variante ». Ouvre la pratique par le menu.
+2. Touche « En points ». **Attendu** : la page ne bouge pas du tout ; « Structure des évaluations », sous la case, part.
+   **C'est le point à juger sur l'iPad.**
+3. Ouvre « Système de jetons » et coche-le. **Attendu** (point 2 arrêté) : « Quel résultat compte après une reprise ? »
+   paraît dans « L'inscription des résultats » ; « Évaluation originale » est dans la carte des jetons. Les deux sont là.
+4. Menu « Type de pratique ». **Attendu** : Cumulative, Hybride, Par spécifications, Dénotation, Par standards.
+   Choisis « Par spécifications ».
+5. **Attendu** : « Ensembles de productions », « Chaque ensemble réunit les productions requises pour obtenir une
+   note. », « Aucun ensemble défini ». Touche « + Ajouter un ensemble » : une ligne paraît. La chaîne dit « Méthode Par
+   spécifications ». Aucun « forfait » ni « bundle » dans la fiche.
+6. Choisis « Dénotation », touche « + Ajouter une cible », écris-en une. **Attendu** : la chaîne dit « Méthode Dénotation ».
+7. Choisis « Cumulative ». **Attendu** : la chaîne dit « Méthode Cumulative » (avant ce correctif : « Méthode
+   PAN-Dénotation », et plus aucune note). L'ensemble ajouté et la cible écrite ne sont pas effacés.

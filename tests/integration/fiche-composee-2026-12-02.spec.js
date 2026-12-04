@@ -386,3 +386,66 @@ test('E · la pastille « Échelle » lit l\'échelle comme le calcul ; les deux
     expect((await casse('#mat-carte-bloc-selection legend'))[0]).toBe('uppercase');
     expect(erreurs).toEqual([]);
 });
+
+/* ================================================================ RETOUCHES DU 3 DÉC. : LE CHEMIN D'ESSAI SUR IPAD */
+test('F · le chemin des retouches du 3 déc., à la taille de l\'iPad : « En points », les jetons, un ensemble, le menu des types', async ({ page }) => {
+    test.setTimeout(90000);
+    await page.setViewportSize({ width: 820, height: 1180 });
+    const erreurs = await espaceNeuf(page);
+    await modeleCumulatif(page);
+    await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });   // comme Safari : seul le code tient la place
+    const id = (await enregistree(page)).id;
+
+    // 1 · La case « En points » : rien ne défile, et la carte de l'inscription précède ce qu'elle gouverne.
+    await page.locator('#mat-inscription-points').scrollIntoViewIfNeeded();
+    await page.evaluate(() => new Promise((fini) => requestAnimationFrame(() => requestAnimationFrame(fini))));
+    await page.evaluate(() => { window.__defilements = 0; window.addEventListener('scroll', () => { window.__defilements++; }, true); });
+    await page.locator('#mat-inscription-points').tap();
+    await expect(page.locator('#mat-carte-structure')).toBeHidden();
+    await page.waitForFunction(() => (db.getSync(cle('pratiquesConfigurables'), [])[0].configuration || {}).inscription === 'points');
+    expect(await page.evaluate(() => window.__defilements)).toBe(0);
+    expect((await visibles(page)).cartes.slice(0, 2).map((t) => t.replace('’', '\''))).toEqual(['Informations de base', 'L\'inscription des résultats']);
+
+    // 2 · Les jetons et leurs réglages de reprise. Le point 2 des retouches est ARRÊTÉ (rapport) : les deux réglages restent
+    // montrés, chacun à sa place d'avant ; rien n'est caché.
+    await ouvrirJetons(page);
+    await toucher(page, '#mat-jetons-actif');
+    await expect(page.locator('#mat-reprise-compte')).toBeVisible();
+    await expect(page.locator('input[name="mat-reprise-originale"]').first()).toBeVisible();
+    expect((await enregistree(page, id)).configuration.inscription).toBe('points');
+
+    // 3 · « Par spécifications » : le menu dit ce nom, et un ensemble s'ajoute.
+    const noms = await page.locator('#mat-pratique-type option').evaluateAll((os) => os.filter((o) => o.value).map((o) => o.textContent.trim()));
+    expect(noms).toEqual(['Cumulative', 'Hybride', 'Par spécifications', 'Dénotation', 'Par standards']);
+    expect(noms).toEqual(await page.evaluate(() => ['sommative', 'standards', 'specifications', 'denotation', 'cibles'].map((t) => window.nomDeLaFamille(t))));
+    await page.locator('#mat-pratique-type').selectOption({ label: 'Par spécifications' });
+    await page.waitForFunction(() => db.getSync(cle('pratiquesConfigurables'), [])[0].type === 'specifications');
+    const fiche = page.locator('#mat-config-pan-specifications');
+    await expect(fiche).toContainText('Ensembles de productions');
+    await expect(fiche).toContainText('Chaque ensemble réunit les productions requises pour obtenir une note.');
+    await expect(page.locator('#mat-spec-forfaits-liste')).toHaveText('Aucun ensemble défini');
+    await toucher(page, '[data-action="ajouterForfaitMat"]');
+    await expect(page.locator('[data-action="ajouterForfaitMat"]')).toHaveText('+ Ajouter un ensemble');
+    await page.waitForFunction(() => ((db.getSync(cle('pratiquesConfigurables'), [])[0].configuration || {}).forfaits || []).length === 1);
+    await expect(page.locator('#mat-spec-forfaits-liste table tbody tr')).toHaveCount(1);
+    await expect(page.locator('#conteneurEditionPratique')).not.toContainText(/forfait|bundle/i);
+    expect((await visibles(page)).chaine).toMatch(/^✓ Méthode Par spécifications /);
+
+    // 4 · Le menu des types : passer par « Dénotation » puis rendre « Cumulative » ne laisse plus la méthode du jugement.
+    await page.locator('#mat-pratique-type').selectOption({ label: 'Dénotation' });
+    await toucher(page, '#mat-den-cibles [data-action="EditeurCibles.ajouter"]');
+    await page.locator('#mat-den-cibles .editeur-cibles-nom').first().fill('Lire un texte');
+    await page.locator('#mat-den-cibles .editeur-cibles-nom').first().blur();
+    await page.waitForFunction(() => { const p = db.getSync(cle('pratiquesConfigurables'), [])[0]; return p.type === 'denotation' && (p.calcul_note || {}).methode === 'jugement_global'; });
+    expect((await visibles(page)).chaine).toMatch(/^✓ Méthode Dénotation /);
+    await page.locator('#mat-pratique-type').selectOption({ label: 'Cumulative' });
+    await page.waitForFunction(() => db.getSync(cle('pratiquesConfigurables'), [])[0].type === 'sommative');
+    const rendue = await enregistree(page, id);
+    expect(rendue.calcul_note).toBeUndefined();
+    expect(await page.evaluate((p) => window.methodeDeCalculDeLaPratique(p), rendue)).toBe('moyenne_ponderee');
+    expect((await visibles(page)).chaine).toMatch(/^✓ Méthode Cumulative /);
+    // Rien ne s'est effacé en chemin : l'ensemble ajouté et la cible écrite restent en base.
+    expect(rendue.configuration.forfaits).toHaveLength(1);
+    expect(rendue.configuration.objectifs.map((c) => c.nom)).toEqual(['Lire un texte']);
+    expect(erreurs).toEqual([]);
+});

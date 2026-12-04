@@ -2543,6 +2543,20 @@ function rafraichirPhraseJetonsHybrideMat() {
 }
 
 /**
+ * UN TYPE RENDU APRÈS LA DÉNOTATION NE GARDE PAS LA MÉTHODE DU JUGEMENT (3 déc. 2026, trouvaille F, tranchée par Grégoire).
+ * La dénotation pose `calcul_note: { methode: 'jugement_global' }` à la racine, et le moteur lit cette méthode AVANT la
+ * famille (`methodeDeCalculDeLaPratique`, registre). Restée sous un autre type, elle faisait calculer la note comme un
+ * jugement : mesuré, une cumulative dont les copies donnent 86 n'avait plus aucune note. Le champ part : la méthode
+ * redevient celle de la famille. Toute autre méthode portée reste (celle d'un modèle, de l'assistant).
+ * ⚠ La SOURCE seulement : une pratique déjà dans cet état chez quelqu'un n'est pas réécrite ici tant que sa fiche n'est
+ * pas enregistrée de nouveau (rapport du lot, « Retouches du 3 déc. »).
+ */
+function rendreLaMethodeALaFamilleMat(pratique, typeCanon) {
+    const portee = pratique && pratique.calcul_note;
+    if (typeCanon && typeCanon !== 'denotation' && portee && portee.methode === 'jugement_global') delete pratique.calcul_note;
+}
+
+/**
  * Applique les champs du formulaire à la pratique en édition.
  *
  * ⚠ C'est le MUTATEUR de `db.modifier` : il reçoit la collection lue DANS la
@@ -2574,6 +2588,7 @@ function appliquerFormulaireDansCollection(lues) {
         configurations[index].configuration.type = type;
     }
     const typeCanon = (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(type) : type);
+    rendreLaMethodeALaFamilleMat(configurations[index], typeCanon);
 
     // Affichage note
     configurations[index].affichageNote =
