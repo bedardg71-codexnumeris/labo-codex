@@ -721,3 +721,43 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 .ortho-offre-parcours p:last-child {
     margin-bottom: 0;
 }
+
+/* Le nom de la section dont parle une bulle du parcours (le cadre du moteur, `parcours-section-actuelle`), dans la vue
+   seulement (retouche du 3 déc. 2026) : de l'air entre le texte et son cadre, et une marge au-dessus de lui quand la
+   page défile jusqu'à ce nom (la bordure transparente porte la marge ; le cadre se dessine sous elle). Les marges
+   négatives rendent la place prise : le texte ne bouge pas quand le cadre paraît. */
+#orthopedagogie-hote .parcours-section-actuelle {
+    width: fit-content;
+    max-width: 100%;
+    padding: 4px 14px;
+    border-top: 18px solid transparent;
+    margin: -22px -14px -4px !important;
+    background-clip: padding-box;
+}
+
+/* Deux dates côte à côte : celles de la création du service (js/rencontres.js) et celles d'une intervention
+   (retouche du 3 déc. 2026 : sur l'iPad, les deux champs se touchaient). Chaque champ reçoit une largeur à lui, et la
+   date ne peut plus déborder de sa case : sous WebKit, un champ de date large de 100 % dépasse volontiers son
+   contenant. Non vérifié ici : cet environnement n'a que Chromium, où l'espace était déjà là. */
+#ortho-avant-service .intervention-grid-3col,
+.ortho-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+
+#ortho-avant-service .intervention-grid-3col > .champ-formulaire,
+.ortho-dates > .groupe-form {
+    flex: 0 0 220px;
+    max-width: 100%;
+    min-width: 0;
+}
+
+#ortho-avant-service .intervention-grid-3col input[type="date"],
+.ortho-dates input[type="date"] {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}

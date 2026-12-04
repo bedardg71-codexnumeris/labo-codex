@@ -170,6 +170,8 @@
        formulaire?: () => Element, // l'étape montre un formulaire : ses zones sont ses champs obligatoires, une flèche
                                    // par champ ENCORE VIDE ; tous remplis, une par élément de `fleches`
        contour?: () => Element,    // où toucher (la pulsation, et une flèche dès l'ouverture)
+       entiere?: bool,             // la bulle ne se limite jamais à une bande libre : son texte n'est ni coupé ni estompé
+       obstacles?: () => Rect[],   // ce qu'aucune flèche de l'étape ne traverse ; faute d'un tracé libre, pas de flèche
        nommeLeContour?: bool | () => bool, // la bulle ne nomme que ce qu'il faut toucher : la flèche va au contour, seule
        pageQuiDit?: () => string,  // un passage du texte, celui dont parle l'écran visible (null : rien ne change)
        avis?: () => string,        // une phrase sous le texte, tant que la page n'est pas dans l'état attendu
@@ -2197,6 +2199,11 @@
         // la bulle couvrait les champs qu'elle demande de remplir, et « Importer » qu'elle demande de toucher). Avant de
         // couvrir quoi que ce soit, la bulle se limite à la plus haute bande où elle ne couvre RIEN de ce qu'elle évite ;
         // son texte y défile (le filet). Aucun mot ne change. Pour toutes les étapes, sans rien déclarer.
+        // `entiere` (facultatif, 4 déc. 2026, le parcours de l'orthopédagogie) : une étape qui le déclare ne coupe jamais
+        // son texte ; faute d'une place libre, la bulle prend, entière, celle qui couvre le moins (`placerLoin`, où le
+        // contour pèse le plus). Sans `entiere`, rien ne change.
+        var e = etapeCourante();
+        if (e && e.entiere) return place;
         if (place.aire > 0) place = tenirDansLaBandeLibre(b, evites, secondaires) || place;
         if (place.aire > 0) place = serrerHorsDuContour(b, evites) || place;
         return place;
@@ -2393,6 +2400,26 @@
      * dès l'ouverture de l'étape, en plus de celles des sujets ; une étape qui a un contour n'est jamais sans flèche.
      * `nommeLeContour` : la sienne seule. Rien vers ce qui ne se voit pas (`seVoit`).
      */
+    /** Les rectangles que l'étape courante interdit à ses flèches (`obstacles`), ou aucun. */
+    function obstaclesDeLEtape() {
+        var e = etapeCourante();
+        if (!e || typeof e.obstacles !== 'function') return [];
+        try {
+            return (e.obstacles() || []).filter(function (o) { return o && o.right > o.left && o.bottom > o.top; });
+        } catch (err) { return []; }
+    }
+
+    /** Le tracé `t` passe sur l'un des rectangles : sa courbe relue tous les 2 % (plus fin que les neuf points du tracé). Pure. */
+    function traverse(t, rects) {
+        for (var n = 1; n < 50; n++) {
+            var u = n / 50, q = 1 - u;
+            var p = { x: q * q * t.depart.x + 2 * q * u * t.controle.x + u * u * t.pointe.x,
+                      y: q * q * t.depart.y + 2 * q * u * t.controle.y + u * u * t.pointe.y };
+            if (rects.some(function (r) { return dansRect(p, r); })) return true;
+        }
+        return false;
+    }
+
     function dessinerFleches(zones, contourEl, vise) {
         var svg = etat.elements.svg;
         var b = etat.elements.bulle;
@@ -2409,10 +2436,16 @@
                     : vise.une ? fondreCibles(rectsDe(sujets(fl, contourEl)), JOINT) : ciblesDesFleches(fl, contourEl)).concat(auContour);
             // Une flèche évite de passer sur une autre cible, et sur ce qu'il faut toucher.
             var rc = visible(contourEl) ? contourEl.getBoundingClientRect() : null;
+            // `obstacles` (facultatif, 4 déc. 2026, le parcours de l'orthopédagogie) : ce que l'étape interdit à ses
+            // flèches de traverser (les libellés, les textes voisins). Une flèche qui en croise encore un, tous les
+            // tracés essayés, n'est pas tracée : la cible garde son contour. Sans `obstacles`, rien ne change.
+            var interdits = obstaclesDeLEtape();
             cibles.forEach(function (r) {
                 var obstacles = cibles.filter(function (o) { return o !== r; });
                 if (rc && !seCroisent(rc, r, 0)) obstacles.push(rc);
-                var t = tracerFleche(rb, r, ecran, obstacles);
+                var gene = interdits.filter(function (o) { return !seCroisent(o, r, 0); });
+                var t = tracerFleche(rb, r, ecran, obstacles.concat(gene));
+                if (t && gene.length && traverse(t, gene)) t = null;
                 // La cible visée, pour les bancs (le relevé des ouvertures, tests/integration/harness/releve-bulle.js).
                 if (t) traces.push({ d: t.d, cible: [r.left, r.top, r.right, r.bottom].map(Math.round).join(','), hors: t.horsEcran });
             });

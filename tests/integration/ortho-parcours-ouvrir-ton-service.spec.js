@@ -34,6 +34,7 @@ const patternsAttendus = [/version\.json/i, /Cross origin requests/i, /Not allow
     /Failed to load resource/i, /CORS policy/i];
 const CAPTURES = process.env.ORTHO_CAPTURES || '';
 const TOTAL = 10;
+let nCapture = 0;
 const TITRE = 'Ouvrir ton service d’orthopédagogie';
 const OBJECTIF = 'd\'ouvrir le dossier d\'un·e élève, d\'y inscrire une intervention, une séance et une observation, puis de le relire';
 
@@ -72,10 +73,35 @@ function mesurer() {
         contour: !!c,
         contourALEcran: !!c && c.bottom > 0 && c.top < window.innerHeight,
         recouvre: Math.round(recouvre),
+        // Une flèche ne traverse ni le libellé d'un bouton ni un texte de la vue (retouches du 3 déc. 2026).
+        traverse: (function () {
+            const hote = document.getElementById('orthopedagogie-hote');
+            if (!hote) return [];
+            const textes = [];
+            const marche = document.createTreeWalker(hote, NodeFilter.SHOW_TEXT);
+            for (let n = marche.nextNode(); n; n = marche.nextNode()) {
+                if (!n.nodeValue.trim() || !n.parentElement || n.parentElement.closest('[hidden]')) continue;
+                const plage = document.createRange();
+                plage.selectNodeContents(n);
+                [...plage.getClientRects()].forEach((q) => { if (q.width > 1 && q.height > 1) textes.push({ q, mot: n.nodeValue.trim().slice(0, 40) }); });
+            }
+            const vus = new Set();
+            [...document.querySelectorAll('#parcours-fleches path.parcours-fleche-trait')].forEach((trait) => {
+                const long = trait.getTotalLength();
+                for (let d = 0; d <= long; d += 3) {
+                    const pt = trait.getPointAtLength(d);
+                    textes.forEach((t) => { if (pt.x >= t.q.left && pt.x <= t.q.right && pt.y >= t.q.top && pt.y <= t.q.bottom) vus.add(t.mot); });
+                }
+            });
+            return [...vus];
+        })(),
         rang: (b.querySelector('.parcours-bulle-rang') || {}).textContent || '',
         titre: (b.querySelector('.parcours-bulle-titre') || {}).textContent || '',
         texte: b.innerText.replace(/[\u00a0\u202f]/g, ' '),
         boutons: [...b.querySelectorAll('.parcours-bulle-boutons button, .parcours-bulle-sortie')].filter((x) => x.offsetParent !== null).map((x) => x.textContent.trim()),
+        // Le geste mis en valeur (gras, couleur) : un seul, celui à faire maintenant.
+        enValeur: [...b.querySelectorAll('.parcours-bulle-ligne--geste:not(.est-faite) .parcours-bulle-ligne-texte')].map((x) => x.textContent.replace(/[\u00a0\u202f]/g, ' ').trim()),
+        estompe: !!b.querySelector('.parcours-bulle-lignes--a-suivre'),
         attente: b.classList.contains('est-en-attente')
     };
 }
@@ -89,13 +115,17 @@ async function tientEtNeCouvrePas(page, contour) {
         avant = m ? m.signe : null;
         return pose;
     }, { intervals: [300], timeout: 10000 }).toBe(true);
-    expect(m.dehors, `la bulle « ${m.titre} » sort de l'écran`).toBe(false);
-    expect(m.defile, `le texte de la bulle « ${m.titre} » défile`).toEqual([]);
+    if (CAPTURES) await page.screenshot({ path: path.join(CAPTURES, `${page.viewportSize().width}x${page.viewportSize().height}-${String(++nCapture).padStart(2, '0')}.png`) });
+    expect.soft(m.dehors, `la bulle « ${m.titre} » sort de l'écran`).toBe(false);
+    expect.soft(m.defile, `le texte de la bulle « ${m.titre} » défile`).toEqual([]);
+    expect.soft(m.estompe, `le texte de la bulle « ${m.titre} » est estompé`).toBe(false);
+    expect.soft(m.enValeur.length, `la bulle « ${m.titre} » met en valeur ${m.enValeur.length} gestes : ${m.enValeur.join(' | ')}`).toBe(1);
     if (contour) {
         expect(m.contour, `la bulle « ${m.titre} » ne désigne aucun contrôle`).toBe(true);
         expect(m.contourALEcran, `le contrôle que désigne « ${m.titre} » est hors de l'écran`).toBe(true);
     }
-    expect(m.recouvre, `la bulle « ${m.titre} » recouvre le contrôle qu'elle désigne`).toBe(0);
+    expect.soft(m.recouvre, `la bulle « ${m.titre} » recouvre le contrôle qu'elle désigne`).toBe(0);
+    expect.soft(m.traverse, `une flèche de la bulle « ${m.titre} » traverse un texte`).toEqual([]);
     return m;
 }
 
@@ -122,6 +152,12 @@ async function repondreAuxTroisQuestions(page) {
     await page.locator('#rencontres-eleves').fill('Zoé Tremblay-Fictif\n2612345 ; Inventé ; Yan');
 }
 
+/** L'exemple vit dans la bulle seulement : le champ est vide, sans texte grisé. */
+async function sansTexteGrise(page, champ) {
+    await expect(page.locator(champ)).toHaveValue('');
+    expect(await page.locator(champ).getAttribute('placeholder')).toBeNull();
+}
+
 async function versLesTroisQuestions(page) {
     await expect(page.locator('body')).toHaveClass(/vue-simple/);
     await page.locator('#entete-menu-bouton').click();
@@ -129,7 +165,10 @@ async function versLesTroisQuestions(page) {
     await expect(page.locator('#rencontres-nomService')).toBeVisible();
 }
 
-for (const cas of [{ nom: '1180 × 820 (iPad couché)', width: 1180, height: 820 }, { nom: '1366 × 768 (portable Windows)', width: 1366, height: 768 }]) {
+for (const cas of [{ nom: '1180 × 820 (iPad couché)', width: 1180, height: 820 }, { nom: '1366 × 768 (portable Windows)', width: 1366, height: 768 },
+    // Retouches du 3 déc. 2026 : sur l'iPad couché, les barres du navigateur laissent environ 690 px de haut (la bulle
+    // « L'échelle » y coupait son texte, que 820 px ne montrait pas) ; un portable de 1366 × 768 au zoom de 125 %.
+    { nom: '1180 × 690 (iPad couché, barres du navigateur)', width: 1180, height: 690 }, { nom: '1093 × 614 (portable Windows à 125 %)', width: 1093, height: 614 }]) {
     test.describe(`Parcours de l'orthopédagogie — ${cas.nom}`, () => {
         test.use({ viewport: { width: cas.width, height: cas.height } });
 
@@ -151,13 +190,22 @@ for (const cas of [{ nom: '1180 × 820 (iPad couché)', width: 1180, height: 820
             expect(m.texte).not.toMatch(/Parcours \d/);
             expect(m.texte).toContain('Tu peux déplacer cette bulle par sa poignée et faire défiler la page pour mieux voir.');
             expect(m.texte).toContain(`À la fin de ce parcours, tu seras en mesure ${OBJECTIF}.`);
+            expect(m.texte).toContain('Un service réunit les élèves que tu suis. Leurs dossiers y restent d\'un trimestre à l\'autre.');
             await bulle(page).getByRole('button', { name: 'Continuer' }).click();
 
             // 2. Les trois questions : le bouton n'est désigné qu'une fois les élèves écrits.
-            m = await bulleN(page, 2, 'Trois questions', o);
+            m = await bulleN(page, 2, 'Trois choses', o);
             expect(m.contour).toBe(false);
+            expect(m.texte).toContain('Donne les trois choses qu\'il demande.');
+            expect(m.texte).not.toMatch(/question/i);
+            // Le geste mis en valeur est celui à faire maintenant : le premier champ, puis le suivant, puis le bouton.
+            expect(m.enValeur).toEqual(['Donne le début et la fin de ton trimestre']);
+            await page.locator('#rencontres-dateDebut').fill('2026-08-24');
+            await page.locator('#rencontres-dateFin').fill('2026-12-18');
+            await expect(bulle(page).locator('.parcours-bulle-ligne--geste:not(.est-faite)')).toHaveText('Écris le nom de ton service');
             await repondreAuxTroisQuestions(page);
             m = await tientEtNeCouvrePas(page, true);
+            expect(m.enValeur).toEqual(['Clique sur « Créer mon service d’orthopédagogie »']);
             expect(m.texte).toContain('Clique sur « Créer mon service d’orthopédagogie »');
             await page.locator('[data-action="creerMonService"]').click();
             await expect(page.locator('body')).toHaveClass(/vue-ortho/);
@@ -165,9 +213,14 @@ for (const cas of [{ nom: '1180 × 820 (iPad couché)', width: 1180, height: 820
             // 3. Un processus : la vue passe d'elle-même à « Processus et échelle ».
             m = await bulleN(page, 3, 'Un processus', { ...o, contour: true, confirme: 'C\'est fait : ton service est créé.' });
             expect(m.texte).toContain('Tu es à l\'onglet « Processus et échelle », dans la section « Processus »');
+            expect(m.enValeur).toEqual(['Clique sur « Ajouter un processus »']);
             await vue(page).getByRole('button', { name: 'Ajouter un processus' }).click();
+            m = await tientEtNeCouvrePas(page, true);
+            expect(m.enValeur).toEqual(['Écris le nom du processus, par exemple « Réviser son texte »']);
+            await sansTexteGrise(page, '#ortho-processus-nom');
             await vue(page).locator('#ortho-processus-nom').fill('Réviser son texte');
-            await tientEtNeCouvrePas(page, true);
+            m = await tientEtNeCouvrePas(page, true);
+            expect(m.enValeur).toEqual(['Clique sur « Enregistrer le processus »']);
             await vue(page).getByRole('button', { name: 'Enregistrer le processus' }).click();
 
             // 4. L'échelle : une explication, « Continuer » dans la bulle.
@@ -186,7 +239,12 @@ for (const cas of [{ nom: '1180 × 820 (iPad couché)', width: 1180, height: 820
             expect(m.texte).toContain('à la section « Épisode de service en cours »');
             expect(m.texte).toContain('Il s\'est ouvert avec le dossier.');
             await vue(page).getByRole('button', { name: 'Ajouter une intervention' }).click();
-            await tientEtNeCouvrePas(page, true);
+            m = await tientEtNeCouvrePas(page, true);
+            expect(m.texte).toContain('Tu es dans le formulaire « Nouvelle intervention ».');
+            expect(m.enValeur).toEqual(['Écris le nom de l\'intervention, par exemple « Relecture ciblée des accords »']);
+            expect(m.texte).toContain('Écris le besoin auquel elle répond, par exemple « Repérer ses erreurs d\'accord sans aide »');
+            await sansTexteGrise(page, '#ortho-intervention-nom');
+            await sansTexteGrise(page, '#ortho-intervention-besoin');
             await vue(page).locator('#ortho-intervention-nom').fill('Atelier de relecture guidée (fictif)');
             await vue(page).locator('#ortho-intervention-besoin').fill('Relire son texte sans aide (besoin fictif).');
             await tientEtNeCouvrePas(page, true);
@@ -195,7 +253,9 @@ for (const cas of [{ nom: '1180 × 820 (iPad couché)', width: 1180, height: 820
             // 7. Une séance, rattachée à l'intervention.
             await bulleN(page, 7, 'Une séance', { ...o, contour: true, confirme: 'C\'est fait : l\'intervention est ajoutée.' });
             await vue(page).getByRole('button', { name: 'Inscrire une séance' }).click();
-            await tientEtNeCouvrePas(page, true);
+            m = await tientEtNeCouvrePas(page, true);
+            expect(m.texte).toContain('Écris ce qui s\'est fait, par exemple « Appliquer des stratégies de relecture ciblée sur un paragraphe »');
+            await sansTexteGrise(page, '#ortho-seance-description');
             await vue(page).locator('#ortho-seance-intervention').selectOption({ label: 'Atelier de relecture guidée (fictif)' });
             await vue(page).locator('#ortho-seance-description').fill('Relecture d\'un paragraphe écrit la semaine passée.');
             await tientEtNeCouvrePas(page, true);
@@ -204,7 +264,10 @@ for (const cas of [{ nom: '1180 × 820 (iPad couché)', width: 1180, height: 820
             // 8. Une observation : un processus, un niveau.
             await bulleN(page, 8, 'Une observation', { ...o, contour: true, confirme: 'C\'est fait : la séance est inscrite.' });
             await vue(page).getByRole('button', { name: 'Inscrire une observation dans cette séance' }).click();
-            await tientEtNeCouvrePas(page, true);
+            m = await tientEtNeCouvrePas(page, true);
+            expect(m.texte).toContain('Tu peux écrire une remarque, par exemple « Identifie mieux les verbes ».');
+            expect(m.enValeur).toEqual(['Choisis un processus']);
+            await sansTexteGrise(page, '#ortho-observation-remarque');
             await vue(page).locator('#ortho-observation-processus').selectOption({ label: 'Réviser son texte' });
             await vue(page).locator('#ortho-observation-niveau').selectOption({ label: 'Acquis' });
             await tientEtNeCouvrePas(page, true);

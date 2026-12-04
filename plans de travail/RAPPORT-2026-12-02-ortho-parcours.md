@@ -145,3 +145,82 @@ mêmes gestes, mêmes mots. Ce que seul l'iPad dira : Safari, le clavier qui mon
 
 À regarder en chemin : une bulle qui cache ce qu'elle te demande de cliquer, un texte coupé, une phrase qui nomme une
 chose que tu n'as pas encore vue.
+
+## 7. Retouches du 3 déc. (après l'essai de Grégoire sur l'iPad, aperçu n° 81)
+
+Même branche. Rien dans `main`. Les textes changés sont dans `TEXTES-2026-12-02-ortho-parcours.md`, marqués « ↻ 3 déc. ».
+
+### Point par point
+
+| # | Demande | Fait |
+|---|---|---|
+| 1 | Bulle 1, la phrase du service | Posée mot pour mot. |
+| 2 | Un exemple devant chaque champ libre | Les quatre exemples, mot pour mot, dans la forme « par exemple « … » ». Rien n'est prérempli, aucun texte grisé : l'essai le vérifie sur chaque champ. La remarque reste facultative : « Tu peux écrire une remarque, par exemple « … ». » **Non fait** : le nom du service et la liste d'élèves (bulle 2) n'ont pas d'exemple. Tu en as donné quatre, aucun pour ces deux-là ; je n'en ai pas inventé. |
+| 3 | « Trois choses » | Le titre et la première ligne de la bulle 2. |
+| 4 | Une bulle qui coupe ou estompe son texte | Plus aucune, aux quatre tailles (voir « Pourquoi l'essai ne l'a pas vu »). |
+| 5 | Les flèches sur un libellé ou un texte | Plus aucune, aux quatre tailles. Une flèche qui ne trouve aucun tracé libre **n'est pas tracée** : le contrôle garde son contour orangé. |
+| 6 | Le cadre du nom de section | De l'air autour du texte, et 18 px de marge au-dessus de lui quand la page défile. Dans la vue d'orthopédagogie seulement. |
+| 7 | Le geste en gras | C'était le comportement voulu du moteur (voir plus bas). Dans ce parcours, le geste en gras est maintenant celui à faire. |
+| 8 | Bulle 4 sur les onglets | La bulle évite les deux onglets. Sur un écran haut, où la page ne défile pas, elle se pose au-dessus de l'échelle, à gauche des onglets. |
+| 9 | Les dates qui se touchent | Chaque champ de date a sa largeur et ne peut plus déborder de sa case. **Non vérifié** : voir plus bas. |
+
+### Pourquoi l'essai n'avait pas vu la bulle coupée (point 4)
+
+Il mesurait bien le texte qui défile, mais à 1180 × 820 et 1366 × 768 seulement. Le moteur, depuis le 23 nov., limite
+une bulle à la plus haute bande où elle ne couvre rien de ce qu'elle évite, et estompe son bas. À 820 px de haut, la
+bande suffisait. À 690, elle ne suffit plus : rejoué avant correction, l'essai rougit sur les bulles 6, 7 et 8 à
+1180 × 690 et à 1093 × 614.
+
+**Ce que je n'ai pas reproduit** : la coupe de la bulle 4 elle-même. Sous Chromium à 1180 × 690, elle tenait. Ta capture
+vient de Chrome sur l'iPad, qui est WebKit : ses lignes sont sans doute plus hautes. Le mécanisme est le même, et il est
+éteint pour ce parcours.
+
+### Ce que j'ai touché au moteur (`js/parcours-moteur.js`)
+
+Deux réglages facultatifs d'une étape, en plus des trois du 2 déc. Au total : 44 lignes ajoutées, 2 changées.
+
+- `entiere` : la bulle ne se limite jamais à une bande libre. Faute de place, elle prend, entière, la place qui couvre
+  le moins ; le contrôle à cliquer pèse le plus dans ce choix.
+- `obstacles` : ce que les flèches de l'étape ne traversent pas. Le moteur essaie ses autres tracés ; si tous croisent,
+  la flèche n'est pas tracée.
+
+Aucun des neuf parcours ne les déclare. **Preuve** : Vitest entier, 1011 fichiers, 13 554 essais verts. Bancs de
+navigateur des neuf parcours sous Chromium : 82 verts, 14 passés d'office, 9 rouges. Quatre sont ceux déjà rouges sur
+`main` (§ 2). Les cinq autres (`parcours-4` ligne 345, `parcours-8` ligne 869, `parcours-fleches` lignes 315 et 425,
+`parcours-je-regarde` ligne 297) repassent verts rejoués seuls ; `parcours-8`, le seul resté rouge une seconde fois,
+passe trois fois sur trois, avant comme après les deux réglages. Je les tiens pour instables sous la charge du passage
+complet, sans l'avoir prouvé autrement.
+
+**Le point 7 n'a pas demandé de toucher au moteur** : le moteur met en gras la
+« consigne » d'une étape, que les neuf parcours placent en dernier (règle du 19 nov., « Nous faisons » du parcours 2 :
+les autres gestes portent la flèche, sans le gras). Ce parcours désigne lui-même, à chaque passage, le premier geste qui
+reste à faire.
+
+**Le cadre du nom de section est celui du moteur, pour tous les parcours** (`parcours-section-actuelle`). Je ne l'ai
+changé que sous `#orthopedagogie-hote`. Ce que je vois ailleurs : les titres d'accordéon ont déjà leur marge
+(`css/parcours.css`, ligne 101) ; un titre nu, lui, a le cadre collé au texte. Proposition, non faite : la même marge
+pour tout titre nu des neuf parcours, après ta lecture d'une capture de chacun.
+
+### Ce que cela coûte
+
+- **Des flèches en moins.** Là où tout tracé croiserait un texte, il n'y a plus de flèche. Vu sur les captures : la
+  bulle 3 avant le formulaire, à 1366 × 768, n'a que le contour orangé.
+- **Une bulle entière peut couvrir un coin de champ.** À 1093 × 614, les bulles 6 et 8 couvrent le coin droit du champ
+  « Besoin » et du champ « Remarque ». Jamais le bouton à cliquer. La poignée la déplace.
+- La bulle 4 couvre le bout droit de l'échelle (les boutons « Retirer ») : l'échelle prend toute la largeur.
+
+### Ce que les essais couvrent maintenant
+
+`ortho-parcours-ouvrir-ton-service.spec.js`, Chromium : l'essai de bout en bout à **quatre tailles** (1180 × 820,
+1366 × 768, **1180 × 690**, **1093 × 614**) et l'essai du service déjà créé. À chaque bulle et à chaque état d'un
+formulaire : dans l'écran, texte ni défilant ni estompé, contrôle désigné libre, aucune flèche sur un texte de la vue,
+un seul geste en gras. En plus : les mots neufs, les quatre exemples, les champs vides et sans texte grisé.
+
+Break-test du 4 déc., chaque mutation posée puis retirée : `entiere` éteint (rouge : « estompé », « défile ») ;
+flèches gardées malgré les obstacles (rouge : « traverse un texte », quatre bulles) ; le gras rendu au dernier geste
+(rouge) ; un exemple retiré (rouge) ; un texte grisé posé dans un champ (rouge) ; « Trois questions » (rouge).
+
+**Toujours hors de portée** : WebKit, donc Chrome et Safari sur l'iPad, et Edge sous Windows. Le point 9 en dépend
+entièrement : sous Chromium, les deux dates avaient déjà leur espace (15 et 20 px), je n'ai donc pas vu le défaut. La
+correction vise la cause la plus probable (un champ de date qui déborde de sa case sous WebKit). **À regarder sur
+l'iPad : « Début » et « Fin », puis « Date de début » et « Date de fin (facultative) ».**
