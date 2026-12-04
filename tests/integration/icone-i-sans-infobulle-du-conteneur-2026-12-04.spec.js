@@ -28,7 +28,8 @@ const ICONES = [
 
 const bulle = (page) => page.locator('#tooltip-bulle.tooltip-visible');
 const fenetre = (page) => page.locator('#primo-popup.active');
-/** Plus long que le délai d'affichage d'une infobulle (400 ms) et que l'appui long. */
+/** Plus long que le délai d'affichage d'une infobulle (400 ms) et que l'appui long. Aucune pause réelle : l'horloge de
+ *  la page est tenue par le banc (`page.clock`), qui fait passer ce temps et sonner les minuteries d'un coup. */
 const APRES_LE_DELAI = 800;
 
 async function ouvrirSuiviGroupe(page) {
@@ -46,6 +47,7 @@ async function ouvrirSuiviGroupe(page) {
             else if (vue && Date.now() - depuis >= 500) { clearInterval(tic); fin(); }
         }, 50);
     }));
+    await page.clock.install();   // à partir d'ici, le temps de la page n'avance que par `runFor`
 }
 
 test('le recensement : deux icônes « i » sont logées dans un élément porteur d\'infobulle, celles de Suivi › Groupe', async ({ page }) => {
@@ -66,7 +68,7 @@ for (const { note, infobulle } of ICONES) {
             await icone.hover();                       // le pointeur traverse le titre, puis l'icône
             await icone.click();
             await expect(fenetre(page)).toBeVisible();
-            await page.waitForTimeout(APRES_LE_DELAI);
+            await page.clock.runFor(APRES_LE_DELAI);
             await expect(bulle(page), 'aucune infobulle par-dessus la fenêtre').toHaveCount(0);
             await expect(fenetre(page)).toBeVisible();
         });
@@ -77,11 +79,12 @@ for (const { note, infobulle } of ICONES) {
             const icone = page.locator(`#suivi-groupe .primo-aide[data-target="${note}"]`);
             await page.mouse.move(5, 5);
             await icone.hover();
-            await page.waitForTimeout(APRES_LE_DELAI);
+            await page.clock.runFor(APRES_LE_DELAI);
             await expect(bulle(page)).toHaveCount(0);
             // Le titre garde son infobulle : la règle ne vaut que pour l'icône.
             await page.mouse.move(5, 5);
             await page.locator(`#suivi-groupe [data-tooltip="${infobulle}"] > span`).first().hover();
+            await page.clock.runFor(APRES_LE_DELAI);
             await expect(bulle(page)).toBeVisible();
         });
 
@@ -97,7 +100,7 @@ for (const { note, infobulle } of ICONES) {
                 titre.setAttribute('tabindex', '-1');
                 titre.focus();
             }, infobulle);
-            await page.waitForTimeout(APRES_LE_DELAI);
+            await page.clock.runFor(APRES_LE_DELAI);
             await expect(bulle(page)).toHaveCount(0);
         });
     });
@@ -117,11 +120,13 @@ test.describe('au doigt (820 × 1180)', () => {
                 el.dispatchEvent(new TouchEvent(t, { bubbles: true, cancelable: true, touches: t === 'touchend' ? [] : [touche], changedTouches: [touche] }));
             }, type);
             await doigt('touchstart');
-            await page.waitForTimeout(600);
+            await page.clock.runFor(600);
             await doigt('touchend');
+            await page.clock.runFor(50);
             await expect(bulle(page), 'l\'appui long sur le titre garde son infobulle').toBeVisible();
             await page.locator(`#suivi-groupe .primo-aide[data-target="${note}"]`).tap();
             await expect(fenetre(page)).toBeVisible();
+            await page.clock.runFor(50);
             await expect(bulle(page), 'la bulle ne reste pas par-dessus la fenêtre').toHaveCount(0);
         });
 
@@ -130,11 +135,11 @@ test.describe('au doigt (820 × 1180)', () => {
             const icone = page.locator(`#suivi-groupe .primo-aide[data-target="${note}"]`);
             await icone.tap();
             await expect(fenetre(page)).toBeVisible();
-            await page.waitForTimeout(APRES_LE_DELAI);
+            await page.clock.runFor(APRES_LE_DELAI);
             await expect(bulle(page), 'aucune infobulle par-dessus la fenêtre').toHaveCount(0);
             await page.locator('#primo-popup .primo-popup-close').tap();
             await expect(fenetre(page)).toHaveCount(0);
-            await page.waitForTimeout(APRES_LE_DELAI);
+            await page.clock.runFor(APRES_LE_DELAI);
             await expect(bulle(page), 'ni après la fermeture').toHaveCount(0);
         });
     }

@@ -363,6 +363,11 @@ function hoverRepereCouvert(cible) {
     return false;
 }
 
+/** L'infobulle de `cible` ne s'ouvre pas : un parcours est en cours, ou son repère est couvert. */
+function hoverDoitSeTaire(cible) {
+    return parcoursEnCours() || hoverRepereCouvert(cible);
+}
+
 /** Une fenêtre vient peut-être de s'ouvrir : la bulle dont le repère est passé dessous se ferme. */
 function hoverFermerSiCouverte() {
     const repere = hoverCibleAncree || hoverCibleActive;
@@ -457,10 +462,11 @@ function hoverPositionnerBulle(cible, bulle) {
 function afficherHover(cible, auToucher, sansContour) {
     if (hoverCibleAncree && !auToucher) return;   // jamais deux bulles à la fois : celle qu'on a demandée reste
     if (!prefTooltipsActive()) return;
-    if (parcoursEnCours()) return;   // 9 nov. : l'aide dans les pages se tait pendant tout parcours
+    // 9 nov. : l'aide dans les pages se tait pendant tout parcours. 4 déc. 2026 : et jamais par-dessus une fenêtre
+    // ouverte sur son repère.
+    if (hoverDoitSeTaire(cible)) return;
     const cle = cible.dataset.tooltip;
     if (!cle) return;
-    if (hoverRepereCouvert(cible)) return;   // 4 déc. 2026 : jamais par-dessus une fenêtre ouverte sur son repère
 
     // Multi-trigger (§7.6 du plan) : si l'entrée n'a pas de `.hover` explicite
     // mais a un `autoReveal.message`, on l'utilise en mode hover. Permet qu'une
