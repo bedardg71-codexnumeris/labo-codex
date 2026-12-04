@@ -118,8 +118,9 @@ for (const [nom, viewport] of [['paysage', { width: 1180, height: 820 }], ['port
 
 // Second amendement du 29 nov. 2026 (regard de Grégoire sur l'iPad, 13 h 14 à 13 h 31) : une seule icône « i » sur l'écran
 // des échelles. ↻ 2 déc. 2026, lot « points i » : cette dernière fiche est devenue une infobulle. L'écran n'a plus aucune
-// icône d'aide ; l'étiquette « Code » de chaque niveau porte `cn-echelle-modifier`, qui garde l'alerte acceptée le 29 nov.
-test('réussite à 60 % · Conception › Échelles : plus aucune icône d\'aide ; l\'alerte vit dans l\'infobulle de « Code »', async ({ page }) => {
+// icône d'aide ; l'étiquette « Nom de l'échelle » porte `cn-echelle-modifier` (retouche du 3 déc. : elle était sur « Code »
+// et ne parlait pas du code), qui garde l'alerte acceptée le 29 nov.
+test('réussite à 60 % · Conception › Échelles : plus aucune icône d\'aide ; l\'alerte vit dans l\'infobulle de « Nom de l\'échelle »', async ({ page }) => {
     await page.setViewportSize({ width: 820, height: 1180 });
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
@@ -130,9 +131,10 @@ test('réussite à 60 % · Conception › Échelles : plus aucune icône d\'aide
     await expect(ecran.locator('.btn-aide-contextuelle, .primo-aide')).toHaveCount(0);
     await expect(page.locator('#note-echelle')).toHaveCount(0);
     await page.selectOption('#menuEchelles', { index: 1 });
-    const code = ecran.locator('label[data-tooltip="cn-echelle-modifier"]').first();
+    await expect(ecran.locator('[data-tooltip="cn-echelle-modifier"]')).toHaveCount(1);
+    const code = ecran.locator('label[data-tooltip="cn-echelle-modifier"]');
     await expect(code).toBeVisible();
-    await expect(code).toContainText('Code');
+    await expect(code).toContainText('Nom de l\'échelle');
     const texte = await page.evaluate(() => window.accompagnement.obtenirEntree('cn-echelle-modifier').hover);
     expect(texte).toContain('Modifier une échelle déjà utilisée dans des évaluations peut changer des notes déjà calculées');
     expect(texte).toContain('crée plutôt une nouvelle échelle');

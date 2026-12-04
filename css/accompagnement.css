@@ -358,6 +358,24 @@ nav [data-tooltip],
     display: block;
 }
 
+/* 3 déc. 2026 (essai de Grégoire sur l'iPad) : la fenêtre « Conseil » n'avait pas de hauteur maximale. Un texte long la
+   faisait plus haute que l'écran (1010 px mesurés pour 820 sur un iPad couché) : centrée, son en-tête passait au-dessus
+   du bord, et le « × » était hors d'atteinte. Elle tient maintenant dans l'écran, son corps défile, et le « × » offre
+   44 px au doigt. `.aide-contextuelle-modal` garde ses propres bornes (80vh). */
+.primo-popup:not(.aide-contextuelle-modal).active {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+}
+.primo-popup:not(.aide-contextuelle-modal) > .primo-popup-header { flex: 0 0 auto; }
+.primo-popup:not(.aide-contextuelle-modal) > .primo-popup-body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.primo-popup-close {
+    min-width: 44px;
+    min-height: 44px;
+    margin: -10px -12px -10px 0;
+}
+
 @keyframes primoFadeIn {
     from {
         opacity: 0;

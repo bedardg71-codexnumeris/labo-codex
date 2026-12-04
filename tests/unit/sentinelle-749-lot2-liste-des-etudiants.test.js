@@ -380,19 +380,19 @@ describe('#749 lot 2 · G — un DA en double refusé ; le groupe padé à l\'é
     });
 });
 
-// ↻ Lot « points i » (2 déc. 2026) : la fiche « i » de la liste est partie, et le bouton que le rendu sauvait avec elle.
-// Ce qu'elle disait (« ajouter, modifier ou supprimer se fait dans le Cadre ») vit dans l'infobulle `suivi-liste-cadre`,
-// que le titre reconstruit porte lui-même. Break-test (3 déc. 2026) : la clé altérée dans l'attendu → rouge.
-describe('#749 lot 2 · H — le titre reconstruit porte l\'infobulle du renvoi au Cadre', () => {
-    it('après un rendu, le titre visible porte `suivi-liste-cadre`, et plus aucun bouton d\'aide n\'est sauvé', () => {
-        const b = monter(storeBase());
-        b.win.afficherListeEtudiantsConsultation();
-        const titre = b.document.getElementById('titre-liste-etudiants');
-        const conteneur = titre.children[0];
-        const [partieGauche, partieDroite] = conteneur.children;
-        expect(partieGauche.innerHTML).toContain('<span data-tooltip="suivi-liste-cadre">Liste des étudiant·es</span>');
-        expect(partieDroite.children).toEqual([]);
-        expect(partieDroite.innerHTML).not.toContain('data-aide');
+// ↻ Lot « points i » (2 déc. 2026), retouché le 3 déc. : la fiche « i » de la liste est partie, puis l'icône « i » du
+// calcul des indices et sa fenêtre (le même texte se lit dans la note « Conseil » du Suivi du groupe). Le titre, qui
+// répète son onglet, est masqué ; le renvoi au Cadre (`suivi-liste-cadre`) est porté par la phrase grise de la page.
+// Break-test (4 déc. 2026) : l'icône remise dans index.html → rouge ; la clé retirée de la phrase → rouge.
+describe('#749 lot 2 · H — la page ne dessine plus de « i » ; la phrase grise porte le renvoi au Cadre', () => {
+    const page = (() => { const h = lire('index.html'); const a = h.indexOf('<div id="suivi-liste" class="sous-section">'); return h.slice(a, h.indexOf('<div id="suivi-interventions"', a)); })();
+    it('aucune icône « i » ni fenêtre de calcul dans la page, ni dans le rendu', () => {
+        expect(page.length).toBeGreaterThan(1000);
+        expect(page).not.toMatch(/primo-aide|icone-info-aide|btn-aide-contextuelle|note-calcul-indices-liste/);
+        expect(lire('js/etudiants.js')).not.toMatch(/primo-aide|icone-info-aide|note-calcul-indices-liste/);
+    });
+    it('la phrase grise porte `suivi-liste-cadre`', () => {
+        expect(page).toContain('<p class="text-muted" data-tooltip="suivi-liste-cadre">Parcours tout le groupe et ouvre le portfolio de chaque étudiant·e.</p>');
     });
 });
 

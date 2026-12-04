@@ -19,6 +19,10 @@ const TOOLTIPS = {
         'Modifier une échelle déjà utilisée dans des évaluations peut changer des notes déjà calculées : pour essayer d’autres niveaux, crée plutôt une nouvelle échelle. Une échelle à quatre niveaux peut faciliter tes premières évaluations.',
     'cn-echelle-plage':
         'La plage dit dans quel niveau tombe un pourcentage : de 75 à 84\u00a0%, deux résultats différents reçoivent le même niveau, et c’est voulu. Sa jumelle, la valeur ponctuelle, dit l’inverse : ce que vaut ce niveau quand il faut un chiffre.',
+    // Retouche du 3 déc. 2026 : la fiche « Apporter mon matériel » est partie ; sa phrase utile (mots de Grégoire) vit sur
+    // le titre de l'étiquetage.
+    'materiel-travail-garde':
+        'Ton travail est gardé à chaque geste : tu retrouves ta grille après un rechargement.',
     'suivi-liste-cadre':
         'Pour ajouter, modifier ou supprimer une personne, va dans le Cadre : cette liste suit ce que tu fais là-bas.',
     'cn-grille-solo':

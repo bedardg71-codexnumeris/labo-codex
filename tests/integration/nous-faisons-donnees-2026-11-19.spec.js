@@ -96,8 +96,8 @@ const genres = async (page) => (await lireBulle(page)).lignes.map((l) => l.slice
 // 22 nov. 2026 (la suite, point 7) : la carte a deux temps ; l'entrée nomme le temps, comme aux parcours 2, 7 et 8.
 const IDENTITE = "Parcours 6 · Mettre tes données à l'abri · Nous faisons";
 const POIGNEE = 'Tu peux déplacer cette bulle par sa poignée et faire défiler la page pour mieux voir.';
+// ↻ Retouche du 3 déc. 2026 : la phrase « Le « i » de l'aperçu te dit ce que contient le fichier. » est partie (ce « i » n'existe plus).
 const DEBUT_3 = [
-    "E Le « i » de l'aperçu te dit ce que contient le fichier.",
     "E Ton codex contient les noms, les DA et les productions de tes étudiant·es, et il n'est pas chiffré : quiconque a le fichier peut le lire.",
     'E Sa place est dans un lieu protégé : une clé USB chiffrée, ou un dossier synchronisé avec un infonuage chiffré, protégé par un mot de passe solide et une double authentification.',
     'E Ton appareil, lui, devrait avoir un mot de passe et un disque chiffré.'
@@ -240,7 +240,7 @@ for (const taille of TAILLES) {
         const fenetre = page.locator('#overlay-ui-dialogue');
         await expect(fenetre).toContainText('Téléchargement lancé');
         await expect.poll(() => genres(page), { message: 'l’aperçu refermé sur une écriture en cours : « Touche « Mettre à jour » » se grise' })
-            .toBe('EEEEFCE');
+            .toBe('EEEFCE');
         await fenetre.getByRole('button', { name: 'Il y est' }).click();
         await attendreEtape(page, 4);
         await bulle(page).getByRole('button', { name: 'Terminer' }).click();

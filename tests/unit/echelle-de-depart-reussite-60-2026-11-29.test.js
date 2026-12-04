@@ -210,10 +210,11 @@ describe('A — l\'Aide dit les valeurs semées', () => {
     // Conception › Échelles de performance. Le texte de l'ancienne carte « Note » est le premier des trois textes de la fenêtre.
     // ↻ Lot « points i » (2 déc. 2026) : la fenêtre d'aide « Les échelles de performance » est partie. Sa définition vit dans
     // l'infobulle du titre et au glossaire ; ce qu'elle seule disait (l'alerte sur les notes déjà calculées, le conseil des
-    // quatre niveaux) vit dans l'infobulle `cn-echelle-modifier`, posée sur l'étiquette « Code » de chaque niveau. Texte
+    // quatre niveaux) vit dans l'infobulle `cn-echelle-modifier`. Retouche du 3 déc. : elle parle de l'échelle entière, pas du code d'un niveau ;
+    // elle est posée sur l'étiquette « Nom de l'échelle », et plus rien ne la porte sur « Code ». Texte
     // PROPOSÉ (plans de travail/TEXTES-2026-12-02-infobulles.md, n° 2), à relire par Grégoire.
-    // Break-test (3 déc. 2026) : l'attendu altéré d'un mot → rouge.
-    it('A2 l\'infobulle des niveaux d\'une échelle : l\'alerte sur les notes déjà calculées, sans l\'ancienne description', () => {
+    // Break-test (3 déc. 2026) : l'attendu altéré d'un mot → rouge ; (4 déc.) la clé remise sur « Code » → rouge.
+    it('A2 l\'infobulle de l\'échelle entière : l\'alerte sur les notes déjà calculées, sans l\'ancienne description', () => {
         const win = new JSDOM('<!doctype html><html><body></body></html>', { runScripts: 'outside-only' }).window;
         win.console.warn = () => {};
         ['js/mots-nature.js', 'js/accompagnement.js', 'js/accompagnement-contenu-hover.js', 'js/accompagnement-contenu-popup.js',
@@ -224,8 +225,10 @@ describe('A — l\'Aide dit les valeurs semées', () => {
         expect(bulle).toContain('Modifier une échelle déjà utilisée dans des évaluations peut changer des notes déjà calculées');
         expect(bulle).toContain('crée plutôt une nouvelle échelle');
         expect(bulle).not.toMatch(/prédéfinies|Pourcentage \(5|Lettres \(5|exemplaire|Note optionnelle|Structure of Observed|65/);
-        // Le repère : l'étiquette « Code » de chaque niveau, dans les deux rendus de l'éditeur.
-        expect(lire('js/echelles.js').match(/<label class="echelle-texte-detail" data-tooltip="cn-echelle-modifier">Code /g)).toHaveLength(2);
+        // Le repère : l'étiquette « Nom de l'échelle » ; l'étiquette « Code » des niveaux ne porte plus d'infobulle.
+        expect(lire('index.html')).toContain('<label data-tooltip="cn-echelle-modifier">Nom de l\'échelle ');
+        expect(lire('js/echelles.js')).not.toContain('cn-echelle-modifier');
+        expect(lire('js/echelles.js').match(/<label class="echelle-texte-detail">Code /g)).toHaveLength(2);
     });
 
     it('A3 l\'écran des échelles n\'a plus d\'icône d\'aide ; la carte « Note » est partie', () => {

@@ -1899,7 +1899,7 @@ function afficherNiveauxNouvelleEchelle() {
             </div>
             <div class="echelle-niveau-grille">
                 <div class="groupe-form">
-                    <label class="echelle-texte-detail" data-tooltip="cn-echelle-modifier">Code <span class="champ-requis" title="Champ obligatoire">*</span></label>
+                    <label class="echelle-texte-detail">Code <span class="champ-requis" title="Champ obligatoire">*</span></label>
                     <input type="text"
                            class="controle-form"
                            value="${echapperHtml(niveau.code)}"
@@ -2238,7 +2238,7 @@ function ligneNiveauEchelleHtml(niveau, attrs, attrsCouleur, outils) {
 ${outils}
             <div class="echelle-niveau-grille">
                 <div class="groupe-form">
-                    <label class="echelle-texte-detail" data-tooltip="cn-echelle-modifier">Code <span class="champ-requis" title="Champ obligatoire">*</span></label>
+                    <label class="echelle-texte-detail">Code <span class="champ-requis" title="Champ obligatoire">*</span></label>
                     <input type="text"
                            class="controle-form"
                            value="${echapperHtml(niveau.code)}"
