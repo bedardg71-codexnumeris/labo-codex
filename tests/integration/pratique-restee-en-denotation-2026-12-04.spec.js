@@ -68,7 +68,8 @@ test('une pratique restée en méthode du jugement : la fiche le dit, n\'écrit 
     await ouvrir(page, RESTEE);
     await expect(page.locator(AVERTISSEMENT)).toBeVisible();
     await expect(page.locator(AVERTISSEMENT)).toContainText('Cette pratique calcule encore comme une dénotation.');
-    await expect(page.locator(AVERTISSEMENT)).toContainText('la note se calculera de nouveau selon le type affiché');
+    await expect(page.locator(AVERTISSEMENT)).toContainText('Depuis, sa note attend ton jugement au lieu de se calculer');
+    await expect(page.locator(AVERTISSEMENT)).toContainText('la note se calculera selon le type affiché. Aucune évaluation n’est modifiée.');
     await expect(page.locator(`${AVERTISSEMENT} [data-action="reparerMethodeResteeMat"]`)).toHaveText('Réparer cette pratique');
     expect(await page.evaluate((s) => document.querySelector('#conteneurEditionPratique').firstElementChild === document.querySelector(s), AVERTISSEMENT)).toBe(true);
     await ouvrir(page, SAINE);

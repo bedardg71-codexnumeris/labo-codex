@@ -2572,20 +2572,21 @@ function pratiqueResteeEnMethodeDuJugement(pratique) {
     return (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(type) : type) !== 'denotation';
 }
 
-// Mots PROPOSÉS (4 déc. 2026), à corriger par Grégoire sur l'aperçu. Textes fixes : aucune donnée de la personne n'y entre.
+// Mots DÉCIDÉS par Grégoire le 4 déc. 2026, mot pour mot (ils remplacent ceux que la session avait proposés). Textes fixes :
+// aucune donnée de la personne n'y entre.
 const MOTS_METHODE_RESTEE = {
+    // Types « Cumulative » et « Par spécifications » (et tout type qui n'est pas l'hybride) : la note attend le jugement.
     titre: 'Cette pratique calcule encore comme une dénotation.',
-    texte: 'Elle a déjà eu le type «\u00a0Dénotation\u00a0», puis en a reçu un autre\u00a0: sa note attend toujours ton jugement. '
-        + 'Tes étudiant·es n’ont donc pas de note, ou gardent celle d’un ancien jugement, quelles que soient leurs évaluations. '
-        + 'Touche «\u00a0Réparer cette pratique\u00a0»\u00a0: la note se calculera de nouveau selon le type affiché. '
-        + 'Rien d’autre ne change, et aucune évaluation n’est modifiée.',
+    texte: 'Elle a déjà eu le type «\u00a0Dénotation\u00a0», puis en a reçu un autre. '
+        + 'Depuis, sa note attend ton jugement au lieu de se calculer\u00a0: tes étudiant·es n’ont pas de note, ou gardent celle d’un ancien jugement. '
+        + 'Touche «\u00a0Réparer cette pratique\u00a0»\u00a0: la note se calculera selon le type affiché. '
+        + 'Aucune évaluation n’est modifiée.',
     // Type hybride (`standards`), mesuré au navigateur le 4 déc. : la note reste juste (la famille calcule), seul l'onglet
     // « Jugement » du profil reste offert. Dire « pas de note » y serait faux : la fiche a donc deux textes.
     titreHybride: 'Cette pratique garde une trace de la dénotation.',
-    texteHybride: 'Elle a déjà eu le type «\u00a0Dénotation\u00a0», puis en a reçu un autre. Sa note se calcule bien selon le type affiché, '
-        + 'mais le profil de tes étudiant·es offre encore l’onglet «\u00a0Jugement\u00a0», qui ne sert plus. '
+    texteHybride: 'Sa note est juste, mais le profil de tes étudiant·es montre encore un onglet «\u00a0Jugement\u00a0» qui ne sert plus. '
         + 'Touche «\u00a0Réparer cette pratique\u00a0»\u00a0: l’onglet partira. '
-        + 'Rien d’autre ne change, et aucune évaluation n’est modifiée.',
+        + 'Aucune évaluation n’est modifiée.',
     bouton: 'Réparer cette pratique'
 };
 

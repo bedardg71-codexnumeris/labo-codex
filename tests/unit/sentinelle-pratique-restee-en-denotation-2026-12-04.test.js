@@ -194,11 +194,12 @@ describe('C · le stock : la fiche reconnaît une pratique déjà dans cet état
         expect(corps).not.toMatch(/setSync|modifierEtAnnoncer|db\.modifier|sauvegarder/);
         expect(suitDansLaFonction(SOURCE, 'function reparerMethodeResteeMat() {', 'return sauvegarderConfigPratiqueMat();')).toBe(true);
     });
-    it('les mots proposés, tels que posés ; aucun tiret long, aucune donnée de la personne', () => {
+    it('les mots décidés par Grégoire le 4 déc., mot pour mot ; aucun tiret long, aucune donnée de la personne', () => {
         const M = F.MOTS_METHODE_RESTEE;
         expect(M.titre).toBe('Cette pratique calcule encore comme une dénotation.');
         expect(M.bouton).toBe('Réparer cette pratique');
-        expect(M.texte).toContain('Touche «\u00a0Réparer cette pratique\u00a0»');
+        expect(M.texte).toBe('Elle a déjà eu le type «\u00a0Dénotation\u00a0», puis en a reçu un autre. Depuis, sa note attend ton jugement au lieu de se calculer\u00a0: tes étudiant·es n’ont pas de note, ou gardent celle d’un ancien jugement. Touche «\u00a0Réparer cette pratique\u00a0»\u00a0: la note se calculera selon le type affiché. Aucune évaluation n’est modifiée.');
+        expect(M.texteHybride).toBe('Sa note est juste, mais le profil de tes étudiant·es montre encore un onglet «\u00a0Jugement\u00a0» qui ne sert plus. Touche «\u00a0Réparer cette pratique\u00a0»\u00a0: l’onglet partira. Aucune évaluation n’est modifiée.');
         expect(M.titre + M.texte + M.bouton + M.titreHybride + M.texteHybride).not.toMatch(/—|\$\{/);
     });
     it('en type hybride la note reste juste (mesuré au navigateur) : la fiche ne dit pas « pas de note », elle nomme l\'onglet « Jugement »', () => {
@@ -206,8 +207,8 @@ describe('C · le stock : la fiche reconnaît une pratique déjà dans cet état
         const hybride = F.motsDeLaMethodeRestee(etatF('standards'));
         expect(hybride.titre).toBe('Cette pratique garde une trace de la dénotation.');
         expect(hybride.texte).toBe(M.texteHybride);
-        expect(hybride.texte).toContain('Sa note se calcule bien selon le type affiché');
-        expect(hybride.texte).not.toMatch(/pas de note|attend toujours/);
+        expect(hybride.texte).toContain('Sa note est juste');
+        expect(hybride.texte).not.toMatch(/pas de note|attend ton jugement/);
         expect(hybride.bouton).toBe('Réparer cette pratique');
         for (const type of ['sommative', 'specifications', 'cibles']) {
             expect(F.motsDeLaMethodeRestee(etatF(type)).titre, type).toBe(M.titre);
