@@ -21,6 +21,21 @@
 
     var CHANGELOG = [
         {
+            // 1.265 (4 déc. 2026 : la fiche composée et le parcours de l'orthopédagogie, réunis à l'assemblage du 4 déc.) — titre et
+            // six lignes validés par Grégoire le 4 déc. à 4 h 43, mot pour mot ; seule la typographie du fichier est appliquée.
+            version: '1.265',
+            couleur: 'vert',
+            titre: 'Un parcours pour ouvrir ton service d’orthopédagogie, et une fiche de pratique qui se compose selon tes choix',
+            items: [
+                'Orthopédagogie&nbsp;: un parcours guidé t’accompagne de la création de ton service jusqu’à la relecture d’un dossier. Tu le lances depuis le menu de la vue d’orthopédagogie.',
+                'La fiche d’une pratique ne montre plus que les réglages qui ont un sens pour le type choisi. Elle se recompose quand tu changes un choix, et revenir en arrière retrouve ce que tu avais inscrit.',
+                'Les deux réglages de reprise sont réunis sous «&nbsp;Jetons de reprise&nbsp;», chacun avec une phrase qui dit ce qu’il gouverne.',
+                'Notation par spécifications&nbsp;: «&nbsp;ensemble&nbsp;» remplace «&nbsp;forfait&nbsp;». La fiche parle maintenant d’«&nbsp;Ensembles de productions&nbsp;».',
+                'Les familles de pratiques portent partout les mêmes noms&nbsp;: Cumulative, Hybride, Par spécifications, Dénotation, Par standards.',
+                'Correction&nbsp;: une pratique passée par «&nbsp;Dénotation&nbsp;» puis ramenée à un autre type continuait de calculer comme une dénotation. Sa fiche le signale maintenant et offre «&nbsp;Réparer cette pratique&nbsp;».'
+            ]
+        },
+        {
             // 1.264 (2 déc. 2026 : l'orthopédagogie, lots 1 et 2, réunie à l'assemblage du 2 déc.) — titre et huit lignes de la
             // suite du mandat d'assemblage (14 h 47), validés par Grégoire, mot pour mot ; seule la typographie du fichier est appliquée.
             version: '1.264',
