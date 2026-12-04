@@ -102,12 +102,14 @@ function mesurer() {
         // Le geste mis en valeur (gras, couleur) : un seul, celui à faire maintenant.
         enValeur: [...b.querySelectorAll('.parcours-bulle-ligne--geste:not(.est-faite) .parcours-bulle-ligne-texte')].map((x) => x.textContent.replace(/[\u00a0\u202f]/g, ' ').trim()),
         estompe: !!b.querySelector('.parcours-bulle-lignes--a-suivre'),
+        aFaire: [...b.querySelectorAll('.parcours-bulle-ligne--a-faire:not(.est-faite), .parcours-bulle-ligne--geste:not(.est-faite)')].map((x) => x.textContent.trim()),
+        coches: b.querySelectorAll('.parcours-bulle-ligne.est-faite').length,
         attente: b.classList.contains('est-en-attente')
     };
 }
 
 /** La bulle posée (deux mesures identiques de suite), puis ses règles de place. `contour` : elle désigne un contrôle. */
-async function tientEtNeCouvrePas(page, contour) {
+async function tientEtNeCouvrePas(page, contour, relue) {
     let avant = null, m = null;
     await expect.poll(async () => {
         m = await page.evaluate(mesurer);
@@ -119,7 +121,11 @@ async function tientEtNeCouvrePas(page, contour) {
     expect.soft(m.dehors, `la bulle « ${m.titre} » sort de l'écran`).toBe(false);
     expect.soft(m.defile, `le texte de la bulle « ${m.titre} » défile`).toEqual([]);
     expect.soft(m.estompe, `le texte de la bulle « ${m.titre} » est estompé`).toBe(false);
-    expect.soft(m.enValeur.length, `la bulle « ${m.titre} » met en valeur ${m.enValeur.length} gestes : ${m.enValeur.join(' | ')}`).toBe(1);
+    // Relue, la bulle n'exige rien : aucun geste en valeur, aucun geste à faire. Sinon, un seul en valeur.
+    expect.soft(m.enValeur.length, `la bulle « ${m.titre} » met en valeur ${m.enValeur.length} gestes : ${m.enValeur.join(' | ')}`).toBe(relue ? 0 : 1);
+    if (relue) expect.soft(m.aFaire, `la bulle relue « ${m.titre} » garde des gestes à faire`).toEqual([]);
+    // Aucun bouton de bulle ne paraît en double (second essai du 3 déc. : deux « Continuer » à la bulle 4 relue).
+    expect.soft(m.boutons.filter((x, k) => m.boutons.indexOf(x) !== k), `la bulle « ${m.titre} » montre un bouton en double`).toEqual([]);
     if (contour) {
         expect(m.contour, `la bulle « ${m.titre} » ne désigne aucun contrôle`).toBe(true);
         expect(m.contourALEcran, `le contrôle que désigne « ${m.titre} » est hors de l'écran`).toBe(true);
@@ -133,7 +139,7 @@ async function tientEtNeCouvrePas(page, contour) {
 async function bulleN(page, n, titre, o = {}) {
     await expect(bulle(page).locator('.parcours-bulle-rang')).toContainText(`${n} sur ${TOTAL}`);
     await expect(bulle(page).locator('.parcours-bulle-titre')).toHaveText(titre);
-    const m = await tientEtNeCouvrePas(page, !!o.contour);
+    const m = await tientEtNeCouvrePas(page, !!o.contour, !!o.relue);
     expect(m.texte).not.toMatch(/touche/i);
     expect(m.texte).not.toContain('—');
     expect(m.texte).not.toMatch(/, et /);
@@ -156,6 +162,25 @@ async function repondreAuxTroisQuestions(page) {
 async function sansTexteGrise(page, champ) {
     await expect(page.locator(champ)).toHaveValue('');
     expect(await page.locator(champ).getAttribute('placeholder')).toBeNull();
+}
+
+const RETOUR = 'Revenir à l\'étape en cours';
+const etatDuService = (page) => page.evaluate(() => JSON.stringify(window.db.getSync('dossiersService', null)));
+
+/**
+ * RELIRE une étape par la liste (« n sur 10 ») : sa bulle entière, ses gestes cochés, rien d'exigé, aucun formulaire
+ * ouvert, un seul bouton (le retour à l'étape en cours, à côté de « Plus tard »). Rend sa mesure.
+ */
+async function relire(page, n, titre, coches, o = {}) {
+    await bulle(page).locator('#parcours-bulle-rang').click();
+    await bulle(page).locator('.parcours-bulle-etape').nth(n - 1).click();
+    const m = await bulleN(page, n, titre, { ...o, relue: true, confirme: '' });
+    expect(m.texte).toContain('Tu relis cette étape : rien n\'est à refaire.');
+    expect(m.coches, `gestes cochés de la bulle relue « ${titre} »`).toBe(coches);
+    expect(m.boutons).toEqual([RETOUR, 'Plus tard']);
+    expect(m.contour).toBe(false);
+    await expect(page.locator('.ortho-page')).toHaveAttribute('data-ortho-formulaire', '');
+    return m;
 }
 
 async function versLesTroisQuestions(page) {
@@ -232,6 +257,23 @@ for (const cas of [{ nom: '1180 × 820 (iPad couché)', width: 1180, height: 820
             // 5. Un dossier : la vue revient d'elle-même à « Dossiers ».
             m = await bulleN(page, 5, 'Un dossier', { ...o, contour: true });
             expect(m.texte).toContain('Tu es à l\'onglet « Dossiers », dans la section « Élèves sans dossier »');
+
+            // LA RELECTURE, depuis la bulle 5 : la 1, la 3 et la 4 se relisent, puis un bouton ramène à la 5. Rien n'est écrit.
+            const avantRelecture = await etatDuService(page);
+            m = await relire(page, 1, 'Ton service', 0, o);
+            expect(m.texte).toContain(`À la fin de ce parcours, tu seras en mesure ${OBJECTIF}.`);
+            m = await relire(page, 3, 'Un processus', 3, o);
+            // Ses deux temps à la suite : la notion et le bouton qui ouvre le formulaire, puis le champ et l'enregistrement.
+            expect(m.texte).toContain('Un processus est ce que tu suis chez l\'élève au fil du temps');
+            expect(m.texte).toContain('Clique sur « Ajouter un processus »');
+            expect(m.texte).toContain('Écris le nom du processus, par exemple « Réviser son texte »');
+            expect(m.texte).toContain('Clique sur « Enregistrer le processus »');
+            expect(m.texte).toContain('Tu es à l\'onglet « Processus et échelle », dans la section « Processus »');
+            m = await relire(page, 4, 'L\'échelle', 0, o);
+            expect(m.texte).toContain('Aucun niveau ne devient une note.');
+            await bulle(page).getByRole('button', { name: RETOUR }).click();
+            m = await bulleN(page, 5, 'Un dossier', { ...o, contour: true });
+            expect(await etatDuService(page)).toBe(avantRelecture);
             await vue(page).locator('#ortho-eleves-sans-dossier .ortho-ligne', { hasText: 'Zoé Tremblay-Fictif' }).getByRole('button', { name: 'Ouvrir le dossier' }).click();
 
             // 6. Une intervention : l'épisode de service s'est ouvert avec le dossier.
@@ -285,6 +327,22 @@ for (const cas of [{ nom: '1180 × 820 (iPad couché)', width: 1180, height: 820
             expect(m.texte).toContain('Pour revoir une étape, clique sur « 10 sur 10 ».');
             expect(m.texte).not.toMatch(/choisis la suite|Suite suggérée|Voir le parcours/);
             expect(m.boutons).toEqual(['Terminer']);
+            // LA RELECTURE, depuis la bulle 10 : la 6 montre ses deux temps, sans rouvrir le formulaire ni quitter le dossier.
+            const avantRelecture10 = await etatDuService(page);
+            m = await relire(page, 6, 'Une intervention', 4, o);
+            expect(m.texte).toContain('Une intervention est ce que tu mets en place pour répondre à un besoin de l\'élève.');
+            expect(m.texte).toContain('Clique sur « Ajouter une intervention »');
+            expect(m.texte).toContain('Écris le nom de l\'intervention, par exemple « Relecture ciblée des accords »');
+            expect(m.texte).toContain('Clique sur « Ajouter l\'intervention »');
+            await expect(page.locator('.ortho-page')).toHaveAttribute('data-ortho-ecran', 'dossier');
+            // Relue depuis un dossier ouvert, une étape d'un autre onglet ne le referme pas : sa bulle se lit sans sa section.
+            m = await relire(page, 3, 'Un processus', 3, o);
+            expect(m.texte).not.toContain('Tu es à l\'onglet');
+            await expect(page.locator('.ortho-page')).toHaveAttribute('data-ortho-ecran', 'dossier');
+            await bulle(page).getByRole('button', { name: RETOUR }).click();
+            m = await bulleN(page, 10, 'Ton dossier, relu', o);
+            expect(m.boutons).toEqual(['Terminer']);
+            expect(await etatDuService(page)).toBe(avantRelecture10);
             await bulle(page).getByRole('button', { name: 'Terminer' }).click();
             await expect(bulle(page)).toHaveCount(0);
 

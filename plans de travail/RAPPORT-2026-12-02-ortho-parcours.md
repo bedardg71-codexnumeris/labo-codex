@@ -224,3 +224,63 @@ flèches gardées malgré les obstacles (rouge : « traverse un texte », quatre
 entièrement : sous Chromium, les deux dates avaient déjà leur espace (15 et 20 px), je n'ai donc pas vu le défaut. La
 correction vise la cause la plus probable (un champ de date qui déborde de sa case sous WebKit). **À regarder sur
 l'iPad : « Début » et « Fin », puis « Date de début » et « Date de fin (facultative) ».**
+
+## 8. Retouches du 4 déc. (après le second essai de Grégoire, 3 déc., 23 h 08)
+
+### 1. L'index ne permettait pas de revoir une étape
+
+**Cause, vérifiée dans le code** : c'est bien celle que tu soupçonnais. L'enveloppe « ce qui existe fait l'étape » de
+ce parcours sautait à la première étape qui reste, y compris quand l'étape venait d'être choisie dans la liste. Le
+moteur ouvrait la bulle demandée, lui demandait si son état était atteint, et l'enveloppe répondait en repartant à
+l'étape en cours. Le parcours 3, dont j'ai repris la règle, garde ce cas (`M().enVisite()`) ; je ne l'avais pas repris.
+
+**Fait.** Une étape choisie dans la liste se relit : sa bulle entière, ses notes, chaque geste coché, rien de désigné,
+rien d'exigé, rien d'écrit, aucun formulaire ouvert. Une bulle en deux temps montre ses deux temps à la suite. Sa
+première phrase : « Tu relis cette étape : rien n'est à refaire. » Un seul bouton : **« Revenir à l'étape en cours »**
+(proposé), au-dessus de « Plus tard ». Toucher l'étape en cours dans la liste y ramène aussi.
+
+L'écran sous la bulle : la vue passe à l'autre onglet pour montrer la section d'une étape relue (de « Dossiers » à
+« Processus et échelle », et retour). **Depuis un dossier ouvert, elle ne le quitte pas** : la bulle d'un autre onglet
+se lit alors sans sa section et sans sa phrase du lieu.
+
+L'avancée normale et le lancement avec un service déjà créé n'ont pas changé : l'essai du service déjà créé est vert
+tel quel.
+
+### 2. Deux boutons « Continuer » dans la bulle 4
+
+**Cause** : en relecture, le moteur ajoute son bouton « Continuer » à ceux de l'étape. Les bulles 1 et 4 portent déjà
+le leur. **Fait** : une bulle relue de ce parcours ne montre plus que le retour. L'essai vérifie maintenant, à chaque
+bulle, qu'aucun bouton ne paraît deux fois.
+
+### Ce que j'ai touché au moteur
+
+Un réglage facultatif de la définition, `relecture: { retour }`, et un accès en lecture, `visiteDemandee()`. Avec
+`relecture`, une étape revue n'offre que le bouton du retour, qui ramène d'un geste à l'étape la plus loin atteinte, et
+le moteur ne pose pas sa phrase « Tu revois ce parcours… ». Sans `relecture`, rien ne change. Aucun des neuf parcours
+ne le déclare.
+
+### Les neuf autres parcours (lus, non modifiés)
+
+- **Défaut 1 : propre à ce parcours**, d'après la lecture du code. Un seul des neuf saute à la première étape qui reste
+  (le parcours 3, `js/parcours-evaluer.js`), et il s'en abstient en visite. Je ne l'ai pas rejoué au navigateur.
+- **Défaut 2 : possible ailleurs, non vérifié.** Le moteur ajoute son « Continuer » à toute étape revue dont l'état est
+  atteint. Une lecture grossière trouve quatre étapes qui semblent porter à la fois leur « Continuer » et un état
+  atteint : trois dans le parcours 8 (`js/parcours-commentaires.js`), une dans le parcours 7
+  (`js/parcours-lire-ta-classe.js`). Le découpage que j'ai employé peut se tromper d'étape. *Inscrire et continuer* :
+  à rejouer au navigateur avant d'en faire un item ; aucun symptôme vécu là.
+
+### Les essais
+
+L'essai de bout en bout relit maintenant, aux quatre tailles : depuis la bulle 5, la 1, la 3 et la 4, puis revient à
+la 5 ; depuis la 10, la 6 (ses deux temps) et la 3 (sans quitter le dossier), puis revient à la 10. À chaque bulle
+relue : la phrase de relecture, le nombre de gestes cochés, aucun geste à faire, aucun contrôle désigné, aucun
+formulaire ouvert, les boutons « Revenir à l'étape en cours » et « Plus tard » seuls, et le service inchangé octet pour
+octet après la relecture.
+
+Break-test du 4 déc. : le saut rétabli en relecture (rouge) ; les boutons du moteur gardés (rouge : « montre un bouton
+en double ») ; les gestes non cochés (rouge) ; la relecture qui referme le dossier (rouge) ; un seul temps relu (rouge).
+
+Vitest entier : 1011 fichiers, 13 554 essais verts.
+Bancs de navigateur des neuf parcours, sous Chromium : 86 verts, 14 passés d'office, 5 rouges. Quatre sont ceux déjà
+rouges sur `main` (§ 2). Le cinquième, `parcours-fleches` ligne 425, est l'un des instables du § 7 : rejoué seul, il
+passe trois fois sur trois.

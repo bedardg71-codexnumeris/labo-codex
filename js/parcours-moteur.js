@@ -1162,7 +1162,8 @@
         etat.lignes = [];
         var lieu = aUnLieu(etape) ? lireLieu() : null;
         var lignes = avecLaFin(etape, etape.lignes ? lignesDeLEtape(etape) : []);
-        if (lignes.length && gesteRetenu(etape)) lignes = lignesEnVisite(lignes);
+        // Avec `relecture`, l'étape écrit elle-même ce qu'elle montre quand on la relit : la phrase de la visite n'est pas posée.
+        if (lignes.length && gesteRetenu(etape) && !etat.def.relecture) lignes = lignesEnVisite(lignes);
         // Dans l'ordre : l'objectif du parcours (sa première bulle), le geste précédent confirmé, puis où l'on est.
         var phrase = function (classe, texte) {
             if (!texte) return;
@@ -1448,6 +1449,12 @@
      *   lance rien (20 nov. 2026).
      */
     function boutonsDeLEtape(etape) {
+        // `relecture` (facultatif, 4 déc. 2026, le parcours de l'orthopédagogie) : une définition qui le déclare relit
+        // ses étapes revues sans rien offrir d'autre qu'un retour, d'un geste, à l'étape où l'on est rendu. Les boutons
+        // de l'étape n'y paraissent pas (rien n'est exigé), ni le « Continuer » de la visite. Sans `relecture`, rien ne change.
+        if (etat.enVisite && etat.def.relecture) {
+            return [{ libelle: etat.def.relecture.retour, primaire: true, action: function () { etat.visite = false; allerA(plusLoin()); } }];
+        }
         var boutons = (etape.boutons || []).slice();
         var derniere = etat.i === etat.def.etapes.length - 1;
         if (etat.enVisite && !derniere) {
@@ -3055,6 +3062,8 @@
         basculerEtapes: basculerEtapes,
         revoir: revoir,
         enVisite: function () { return !!(etat && etat.enVisite); },
+        // Une étape a été choisie dans la liste pour être revue, et la visite dure encore (vrai dès `avant`, avant `enVisite`).
+        visiteDemandee: function () { return !!(etat && etat.visite); },
         plusLoin: function () { return etat ? plusLoin() : null; },
         // Utilitaires pour les définitions de parcours.
         visible: visible,

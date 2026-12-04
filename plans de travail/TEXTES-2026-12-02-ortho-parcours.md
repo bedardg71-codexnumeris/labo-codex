@@ -40,6 +40,19 @@ D. **Commencer le parcours**
 - « Tu peux déplacer cette bulle par sa poignée et faire défiler la page pour mieux voir. » : à la première bulle.
 - « 3 sur 10 » : le rang. « Plus tard » : la sortie, sauf à la dernière bulle.
 
+## La relecture d'une étape (4 déc., après ton second essai)
+
+Quand on choisit une étape déjà passée dans la liste (« 5 sur 10 »), sa bulle se relit. Trois textes neufs, proposés :
+
+R1. **Revenir à l'étape en cours**  
+   *le seul bouton d'une bulle relue ; « Plus tard » reste dessous*
+R2. **Tu relis cette étape : rien n'est à refaire.**  
+   *la première phrase d'une bulle relue ; la phrase du lieu (« Tu es à l'onglet… ») la suit quand sa section est à l'écran, et s'efface sinon*
+
+Dans une bulle relue : les notes sont les mêmes, chaque geste porte son crochet, « Clique sur « Continuer » » (bulles 1
+et 4) n'y est pas, la confirmation (« C'est fait : … ») non plus. Une bulle en deux temps (3, 6, 7, 8) montre ses deux
+temps à la suite. Aucun mot des dix bulles ne change.
+
 ## Les dix bulles
 
 ### 1. Ton service — écran qui crée le service (ou la vue, si le service existe)

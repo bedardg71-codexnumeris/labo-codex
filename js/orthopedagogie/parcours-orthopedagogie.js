@@ -196,12 +196,29 @@
     function bouton(texte) { return { texte: texte, fait: function () { return false; } }; }
     function exemple(mots) { return ', par exemple « ' + mots + ' »'; }
 
+    // ---------- La relecture d'une étape (retouche du 3 déc. 2026, second essai) ----------
+    //
+    // Une étape choisie dans la liste (« 5 sur 10 ») se RELIT : sa bulle entière, ses gestes cochés, rien d'exigé, rien
+    // d'écrit, aucun formulaire ouvert. Une bulle en deux temps montre ses deux temps à la suite. Le moteur n'offre
+    // alors qu'un bouton, celui du retour à l'étape en cours (`relecture`, réglage facultatif de la définition).
+    var RETOUR = 'Revenir à l\'étape en cours';
+    var RELIS = 'Tu relis cette étape : rien n\'est à refaire.';
+
+    function relecture() { var m = M(); return !!(m && m.visiteDemandee && m.visiteDemandee()); }
+
+    function fait() { return true; }
+    /** Les lignes d'une étape relue : les notes telles quelles, chaque geste coché. Ni champ, ni geste à faire. */
+    function relu(lignes) {
+        return lignes.filter(Boolean).map(function (l) { return l.note ? l : { texte: l.texte, fait: fait }; });
+    }
+
     /**
      * LE GESTE À FAIRE MAINTENANT est celui que la bulle met en valeur (retouche du 3 déc. 2026 : le moteur met en
      * valeur la consigne, que les neuf parcours placent en dernier ; ici, c'est le premier geste qui reste à faire).
      * Les lignes `note` passent telles quelles.
      */
     function gestes(lignes) {
+        if (relecture()) return relu(lignes);
         var trouve = false;
         return lignes.filter(Boolean).map(function (l) {
             if (l.note) return l;
@@ -286,7 +303,7 @@
     var vuesAFaire = {};
 
     function confirmation(k, texte) {
-        var dire = function () { return vuesAFaire[k] ? texte : ''; };
+        var dire = function () { return vuesAFaire[k] && !relecture() ? texte : ''; };
         dire.texte = texte;
         return dire;
     }
@@ -309,6 +326,8 @@
     /** Amène la vue à un de ses deux onglets (idempotent : sert aussi à la reprise). */
     async function allerALOnglet(quel) {
         if (!serviceOuvert() || !V()) return;
+        // Une étape relue depuis un dossier ouvert ne le referme pas : sa bulle se lit sans sa section.
+        if (relecture() && ecran() === 'dossier') return;
         if (quel === 'reglages' ? ecran() !== 'reglages' : ecran() === 'reglages') V().aller(quel);
         await attendre(function () { return quel === 'reglages' ? ecran() === 'reglages' : ecran() !== 'reglages'; }, 1000);
     }
@@ -328,8 +347,8 @@
             lignes: function () {
                 return [
                     note('Un service réunit les élèves que tu suis. Leurs dossiers y restent d\'un trimestre à l\'autre.'),
-                    serviceOuvert() ? note('Le tien existe déjà : le parcours reprend à ce qui reste à faire.') : null,
-                    consigne(clique('Continuer'))
+                    serviceOuvert() && !relecture() ? note('Le tien existe déjà : le parcours reprend à ce qui reste à faire.') : null,
+                    relecture() ? null : consigne(clique('Continuer'))
                 ];
             },
             avant: async function () {
@@ -382,17 +401,17 @@
             lignesVivantes: true,
             lignes: function () {
                 // Deux temps, comme aux bulles 6 à 8 : la notion et le bouton qui ouvre le formulaire ; puis ses champs.
-                if (!vu('formProcessus')) {
-                    return [
-                        note('Un processus est ce que tu suis chez l\'élève au fil du temps, par exemple « Réviser son texte ».'),
-                        consigne(clique(mot('ajouterProcessus')))
-                    ];
-                }
-                return gestes([
+                var un = [
+                    note('Un processus est ce que tu suis chez l\'élève au fil du temps, par exemple « Réviser son texte ».'),
+                    consigne(clique(mot('ajouterProcessus')))
+                ];
+                if (relecture()) un = relu(un);
+                else if (!vu('formProcessus')) return un;
+                return (relecture() ? un : []).concat(gestes([
                     { texte: 'Écris le nom du processus' + exemple('Réviser son texte'), champs: champs('nomProcessus') },
                     bouton(clique(mot('boutonProcessus'))),
                     note('Les critères peuvent attendre.')
-                ]);
+                ]));
             },
             avant: function () { return allerALOnglet('reglages'); },
             contour: function () { return vu('formProcessus') ? r('enregistrerProcessus') : r('ajouterProcessus'); },
@@ -410,7 +429,7 @@
                     note('Un niveau dit où en est l\'élève dans un processus, du plus bas au plus haut.'),
                     note('L\'application propose une échelle de départ. Tu pourras renommer ses niveaux ici, plus tard.'),
                     note('Aucun niveau ne devient une note.'),
-                    consigne(clique('Continuer'))
+                    relecture() ? null : consigne(clique('Continuer'))
                 ];
             },
             avant: function () { return allerALOnglet('reglages'); },
@@ -432,9 +451,13 @@
             },
             lignesVivantes: true,
             lignes: function () {
-                if (!r('ouvrirDossier') && !r('relireDossier')) {
+                if (!relecture() && !r('ouvrirDossier') && !r('relireDossier')) {
                     return [note('Ce service n\'a pas encore d\'élève : l\'écran dit où en ajouter.'),
                         note('Le parcours reprendra ici quand tu le relanceras.')];
+                }
+                if (relecture()) {
+                    return relu([note('Un dossier garde tout ce que tu inscris pour un·e élève.'),
+                        consigne(clique(mot('ouvrirDossier'), ', à la ligne d\'un·e élève'))]);
                 }
                 return [
                     note('Un dossier garde tout ce que tu inscris pour un·e élève.'),
@@ -456,12 +479,12 @@
             confirme: confirmation(4, 'C\'est fait : le dossier est ouvert.'),
             section: function () { return r('episode'); },
             lieuDit: function () {
-                if (vu('formIntervention')) return dansLeFormulaire('titreIntervention');
+                if (vu('formIntervention') && !relecture()) return dansLeFormulaire('titreIntervention');
                 return 'Tu es dans le dossier, à la section « ' + nomDe('titreEpisode', mot('titreEpisodeEnCours')) + ' » : c\'est là que tu inscris ce que tu fais avec l\'élève.';
             },
             lignesVivantes: true,
             lignes: function () {
-                if (!episodeEnCours()) {
+                if (!episodeEnCours() && !relecture()) {
                     epOuvertIci = true;
                     return [
                         note('Un épisode de service est une période où tu suis l\'élève. Ce dossier n\'en a aucun en cours.'),
@@ -470,18 +493,18 @@
                     ];
                 }
                 // Deux temps, pour que la bulle reste courte : les notions d'abord, les champs une fois le formulaire ouvert.
-                if (!vu('formIntervention')) {
-                    return [
-                        note('Un épisode de service est une période où tu suis l\'élève. ' + (epOuvertIci ? 'Tu viens de l\'ouvrir.' : 'Il s\'est ouvert avec le dossier.')),
-                        note('Une intervention est ce que tu mets en place pour répondre à un besoin de l\'élève.'),
-                        consigne(clique(mot('ajouterIntervention')))
-                    ];
-                }
-                return gestes([
+                var un = [
+                    note('Un épisode de service est une période où tu suis l\'élève. ' + (epOuvertIci ? 'Tu viens de l\'ouvrir.' : 'Il s\'est ouvert avec le dossier.')),
+                    note('Une intervention est ce que tu mets en place pour répondre à un besoin de l\'élève.'),
+                    consigne(clique(mot('ajouterIntervention')))
+                ];
+                if (relecture()) un = relu(un);
+                else if (!vu('formIntervention')) return un;
+                return (relecture() ? un : []).concat(gestes([
                     { texte: 'Écris le nom de l\'intervention' + exemple('Relecture ciblée des accords'), champs: champs('nomIntervention') },
                     { texte: 'Écris le besoin auquel elle répond' + exemple('Repérer ses erreurs d\'accord sans aide'), champs: champs('besoin') },
                     bouton(clique(mot('boutonIntervention')))
-                ]);
+                ]));
             },
             contour: function () {
                 if (!episodeEnCours()) return vu('formOuvrirEpisode') ? r('ouvrirEpisode') : r('ouvrirNouvelEpisode');
@@ -496,23 +519,23 @@
             confirme: confirmation(5, 'C\'est fait : l\'intervention est ajoutée.'),
             section: function () { return r('episode'); },
             lieuDit: function () {
-                if (vu('formSeance')) return dansLeFormulaire('titreSeance');
+                if (vu('formSeance') && !relecture()) return dansLeFormulaire('titreSeance');
                 return 'Tu es toujours dans la section « ' + nomDe('titreEpisode', mot('titreEpisodeEnCours')) + ' ».';
             },
             lignesVivantes: true,
             lignes: function () {
-                if (!vu('formSeance')) {
-                    return [
-                        note('Une séance est un moment de travail avec l\'élève.'),
-                        consigne(clique(mot('inscrireSeance')))
-                    ];
-                }
-                return gestes([
+                var un = [
+                    note('Une séance est un moment de travail avec l\'élève.'),
+                    consigne(clique(mot('inscrireSeance')))
+                ];
+                if (relecture()) un = relu(un);
+                else if (!vu('formSeance')) return un;
+                return (relecture() ? un : []).concat(gestes([
                     note('La date d\'aujourd\'hui est proposée.'),
                     { texte: 'Choisis ton intervention dans le menu « ' + mot('champIntervention') + ' »', champs: champs('menuIntervention') },
                     { texte: 'Écris ce qui s\'est fait' + exemple('Appliquer des stratégies de relecture ciblée sur un paragraphe'), champs: champs('descriptionSeance') },
                     bouton(clique(mot('boutonSeance')))
-                ]);
+                ]));
             },
             contour: function () { return vu('formSeance') ? r('enregistrerSeance') : r('inscrireSeance'); },
             obstacles: obstacles,
@@ -524,22 +547,22 @@
             confirme: confirmation(6, 'C\'est fait : la séance est inscrite.'),
             section: function () { return r('episode'); },
             lieuDit: function () {
-                return vu('formObservation') ? dansLeFormulaire('titreObservation') : 'Tu es devant la séance, dans le même épisode de service.';
+                return vu('formObservation') && !relecture() ? dansLeFormulaire('titreObservation') : 'Tu es devant la séance, dans le même épisode de service.';
             },
             lignesVivantes: true,
             lignes: function () {
-                if (!vu('formObservation')) {
-                    return [
-                        note('Une observation dit ce que tu as vu chez l\'élève pendant la séance.'),
-                        consigne(clique(mot('observerDansSeance')))
-                    ];
-                }
-                return gestes([
+                var un = [
+                    note('Une observation dit ce que tu as vu chez l\'élève pendant la séance.'),
+                    consigne(clique(mot('observerDansSeance')))
+                ];
+                if (relecture()) un = relu(un);
+                else if (!vu('formObservation')) return un;
+                return (relecture() ? un : []).concat(gestes([
                     { texte: 'Choisis un processus', champs: champs('processusObserve') },
                     { texte: 'Choisis le niveau que tu observes', champs: champs('niveauObserve') },
                     note('Tu peux écrire une remarque' + exemple('Identifie mieux les verbes') + '.'),
                     bouton(clique(mot('boutonObservation')))
-                ]);
+                ]));
             },
             contour: function () { return vu('formObservation') ? r('enregistrerObservation') : r('observerDansSeance'); },
             obstacles: obstacles,
@@ -555,7 +578,7 @@
                 return [
                     note('Chaque processus montre le dernier niveau que tu as inscrit.'),
                     note('Une trace est une observation gardée au dossier, avec sa date.'),
-                    consigne(clique(nomDe('titreTraces', '')))
+                    relecture() ? { texte: clique(nomDe('titreTraces', '')), fait: fait } : consigne(clique(nomDe('titreTraces', '')))
                 ];
             },
             zones: function () { return [r('niveauInscrit')]; },
@@ -590,9 +613,21 @@
     ETAPES.forEach(function (e, k) {
         // Aucune bulle de ce parcours ne coupe ni n'estompe son texte (`entiere`, réglage facultatif du moteur).
         e.entiere = true;
+        // RELUE : la phrase qui le dit, puis celle du lieu si sa section est à l'écran ; rien n'est désigné.
+        var lieuDit = e.lieuDit, contour = e.contour;
+        e.lieuDit = function () {
+            var dit = typeof lieuDit === 'function' ? lieuDit() : (lieuDit || '');
+            if (!relecture()) return dit;
+            var s = null;
+            try { s = e.section ? e.section() : null; } catch (err) { s = null; }
+            return RELIS + (!e.section || (s && s.offsetParent !== null) ? ' ' + dit : '');
+        };
+        if (contour) e.contour = function () { return relecture() ? null : contour(); };
         var faite = e.atteint;
         e.atteint = function () {
             if (M().etapeCourante() !== k) return false;
+            // Une étape déjà passée, choisie dans la liste, se relit : elle ne saute nulle part et ne ramène à rien.
+            if (relecture()) return k < M().plusLoin();
             var page = PAGE_DE[k];
             if (page === 'dossier' && ecran() !== 'dossier') { M().allerA(ETAPE_DU_DOSSIER); return false; }
             if (page === 'reglages' && ecran() !== 'reglages' && !(faite && faite())) { M().allerA(k); return false; }
@@ -609,6 +644,7 @@
 
     var DEF = {
         id: ID, etapes: ETAPES, lienSortie: 'Plus tard',
+        relecture: { retour: RETOUR },
         // Trois réglages facultatifs du moteur (2 déc. 2026), que seul ce parcours emploie : sa ligne d'entrée (il n'est
         // pas au panneau, qui la compose pour les neuf autres), le verbe du geste (« clique sur »), et pas de phrase de
         // la suite (aucun parcours ne le suit).
