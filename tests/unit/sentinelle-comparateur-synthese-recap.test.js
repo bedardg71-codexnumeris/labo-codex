@@ -37,7 +37,9 @@ const RETOUCHES_27_NOV = [
     // suit la famille DÉDUITE : les cas du banc (création, jetons refusés) gardent le leur.
     ['Ta note finale est le cumul pondéré de tes évaluations. ', 'Ta note finale est le cumul pondéré de toutes tes évaluations, sans reprise. '],
     ["Tu évalues chaque production par niveaux (ex.\u00a0: I-D-M-E). La note se construit à partir des productions que ta règle retient ; d'autres peuvent compter d'office.",
-        "Ta note se construit par cumul, mais une note peut être révisée : ta règle retient certaines productions, ou tes élèves ont des jetons de reprise. D'autres productions peuvent compter d'office."]
+        "Ta note se construit par cumul, mais une note peut être révisée : ta règle retient certaines productions, ou tes élèves ont des jetons de reprise. D'autres productions peuvent compter d'office."],
+    // ↻ 3 déc. 2026 (retouches à la fiche composée, décision de Grégoire) : « Variante : Classique » ne s'affiche plus.
+    ['<p class="wizard-v2-recap-diagnostic-meta">Variante\u00a0: <strong>Classique</strong></p>', '']
 ];
 const AVANT = Object.fromEntries(Object.entries(JSON.parse(readFileSync(path.join(__dirname, 'fixtures', 'recap-familles-avant.json'), 'utf8')))
     .map(([nom, html]) => [nom, RETOUCHES_27_NOV.reduce((t, [avant, apres]) => t.split(avant).join(apres), html)]));

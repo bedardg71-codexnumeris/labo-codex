@@ -78,9 +78,13 @@ describe('#343-T4a — récapitulatif : pas de ligne « Variante » pour DEN', (
         expect(html).not.toContain('eliminee'); // jamais le brut technique
     });
 
-    it('SOM : la ligne « Variante » reste présente (non-régression)', () => {
+    // ↻ 3 déc. 2026 (décision de Grégoire) : « Variante : Classique » ne s'affiche plus ; les autres variantes gardent leur ligne.
+    it('SOM sans verrou : plus de ligne « Variante » ; avec le verrou : la ligne reste (non-régression)', () => {
         win.wizardState.reponses = { calcNoteFinale: 'moyenne' };
+        expect(win.genererRecapitulatif()).not.toContain('Variante');
+        win.wizardState.reponses = { calcNoteFinale: 'moyenne', reglesSommatives: ['double_verrou'] };
         const html = win.genererRecapitulatif();
         expect(html).toContain('Variante');
+        expect(html).toContain('Avec verrou d\'évaluation');
     });
 });

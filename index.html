@@ -5770,6 +5770,37 @@
                                     </div>
                                 </div>
 
+                                <!-- 3 déc. 2026 (essai de Grégoire sur iPad) : cette carte passe AVANT l'échelle et la structure. « En points »
+                                     décide de ce que ces deux cartes montrent : ce qui dépend d'un choix se compose SOUS lui, et la page
+                                     n'a plus à défiler pour garder sa place (le va-et-vient vu sous WebKit). -->
+                                <!-- Carte : L'inscription des résultats (2 déc. 2026). LA FICHE EST LA RÉFÉRENCE (décision de Grégoire,
+                                     2 déc.) : elle offre les deux réglages que seul l'écran « Ta pratique de notation » de la vue simple
+                                     portait. Mêmes champs (`configuration.inscription`, `configuration.repriseCompte`), mêmes verrous.
+                                     LES MOTS sont ceux de l'écran simple, lus dans `VueSimple.MOTS` par `data-vs-mot` (posés au démarrage
+                                     par js/vue-simple.js) : aucun n'est recopié ici. La carte se compose selon le type et les jetons
+                                     (`composerInscriptionMat`, js/pratiques-gestion.js) : elle ne paraît que pour une pratique qui cumule. -->
+                                <div class="carte u-mt-20 u-hide" id="mat-carte-inscription">
+                                    <h3 class="carte-titre-bleu" data-vs-mot="inscription.titre"></h3>
+                                    <fieldset class="deux-blocs-groupe" id="mat-inscription-choix">
+                                        <legend data-vs-mot="inscription.question"></legend>
+                                        <!-- Type « Hybride » : deux choix. Type « Cumulative » : la seule case « En points » (sans elle, les
+                                             résultats viennent des évaluations avec une grille ; l'écran simple n'a pas de mot pour cet état). -->
+                                        <label class="deux-blocs-choix"><input type="radio" name="mat-inscription" id="mat-inscription-points" value="points" data-on-change="onInscriptionChangeMat"><span data-vs-mot="inscription.points"></span></label>
+                                        <label class="deux-blocs-choix" id="mat-inscription-niveaux-choix"><input type="radio" name="mat-inscription" id="mat-inscription-niveaux" value="niveaux" data-on-change="onInscriptionChangeMat"><span data-vs-mot="inscription.niveaux"></span></label>
+                                    </fieldset>
+                                    <p class="deux-blocs-aide u-hide u-mt-10" id="mat-inscription-figee" role="status" data-vs-mot="inscription.figee"></p>
+                                    <div class="u-hide u-mt-20" id="mat-reprise-compte">
+                                        <fieldset class="deux-blocs-groupe">
+                                            <legend data-vs-mot="repriseCompte.question"></legend>
+                                            <!-- ACCEPTÉE par Grégoire, mot pour mot (2 déc. 2026, 11 h 20). Dans la fiche seulement : en vue étendue,
+                                                 ce réglage ne gouverne aucun jeton de reprise ; l'écran de la vue simple n'a pas cette phrase. -->
+                                            <p class="deux-blocs-aide" id="mat-reprise-compte-portee">Ce réglage vaut pour les reprises inscrites au tableau.</p>
+                                            <label class="deux-blocs-choix"><input type="radio" name="mat-reprise-compte" value="meilleur" data-on-change="onInscriptionChangeMat"><span data-vs-mot="repriseCompte.meilleur"></span></label>
+                                            <label class="deux-blocs-choix"><input type="radio" name="mat-reprise-compte" value="reprise" data-on-change="onInscriptionChangeMat"><span data-vs-mot="repriseCompte.reprise"></span></label>
+                                        </fieldset>
+                                    </div>
+                                </div>
+
                                 <!-- Carte : Échelle de performance (masquée pour une pratique par standards : son échelle se lit dans sa section) -->
                                 <div class="carte" id="mat-carte-echelle">
                                     <h3 class="carte-titre-bleu">Échelle de performance</h3>
@@ -5921,7 +5952,7 @@
                                     <div id="mat-config-sommative" style="display: none;">
                                         <div class="u-mb-15">
                                             <p class="text-muted u-texte-petit" style="margin: 0; line-height: 1.5">
-                                                <strong>Évaluations habituelles</strong> : Chaque évaluation a sa propre pondération.
+                                                <strong>Cumulative</strong> : Chaque évaluation a sa propre pondération.
                                                 La note finale est la moyenne pondérée (total = 100&nbsp;%).
                                             </p>
                                         </div>
@@ -6057,34 +6088,6 @@
                                         <p class="text-muted u-texte-09">
                                             Sélectionne un type de pratique pour configurer la structure des évaluations.
                                         </p>
-                                    </div>
-                                </div>
-
-                                <!-- Carte : L'inscription des résultats (2 déc. 2026). LA FICHE EST LA RÉFÉRENCE (décision de Grégoire,
-                                     2 déc.) : elle offre les deux réglages que seul l'écran « Ta pratique de notation » de la vue simple
-                                     portait. Mêmes champs (`configuration.inscription`, `configuration.repriseCompte`), mêmes verrous.
-                                     LES MOTS sont ceux de l'écran simple, lus dans `VueSimple.MOTS` par `data-vs-mot` (posés au démarrage
-                                     par js/vue-simple.js) : aucun n'est recopié ici. La carte se compose selon le type et les jetons
-                                     (`composerInscriptionMat`, js/pratiques-gestion.js) : elle ne paraît que pour une pratique qui cumule. -->
-                                <div class="carte u-mt-20 u-hide" id="mat-carte-inscription">
-                                    <h3 class="carte-titre-bleu" data-vs-mot="inscription.titre"></h3>
-                                    <fieldset class="deux-blocs-groupe" id="mat-inscription-choix">
-                                        <legend data-vs-mot="inscription.question"></legend>
-                                        <!-- Type « Hybride » : deux choix. Type « Cumulative » : la seule case « En points » (sans elle, les
-                                             résultats viennent des évaluations avec une grille ; l'écran simple n'a pas de mot pour cet état). -->
-                                        <label class="deux-blocs-choix"><input type="radio" name="mat-inscription" id="mat-inscription-points" value="points" data-on-change="onInscriptionChangeMat"><span data-vs-mot="inscription.points"></span></label>
-                                        <label class="deux-blocs-choix" id="mat-inscription-niveaux-choix"><input type="radio" name="mat-inscription" id="mat-inscription-niveaux" value="niveaux" data-on-change="onInscriptionChangeMat"><span data-vs-mot="inscription.niveaux"></span></label>
-                                    </fieldset>
-                                    <p class="deux-blocs-aide u-hide u-mt-10" id="mat-inscription-figee" role="status" data-vs-mot="inscription.figee"></p>
-                                    <div class="u-hide u-mt-20" id="mat-reprise-compte">
-                                        <fieldset class="deux-blocs-groupe">
-                                            <legend data-vs-mot="repriseCompte.question"></legend>
-                                            <!-- ACCEPTÉE par Grégoire, mot pour mot (2 déc. 2026, 11 h 20). Dans la fiche seulement : en vue étendue,
-                                                 ce réglage ne gouverne aucun jeton de reprise ; l'écran de la vue simple n'a pas cette phrase. -->
-                                            <p class="deux-blocs-aide" id="mat-reprise-compte-portee">Ce réglage vaut pour les reprises inscrites au tableau.</p>
-                                            <label class="deux-blocs-choix"><input type="radio" name="mat-reprise-compte" value="meilleur" data-on-change="onInscriptionChangeMat"><span data-vs-mot="repriseCompte.meilleur"></span></label>
-                                            <label class="deux-blocs-choix"><input type="radio" name="mat-reprise-compte" value="reprise" data-on-change="onInscriptionChangeMat"><span data-vs-mot="repriseCompte.reprise"></span></label>
-                                        </fieldset>
                                     </div>
                                 </div>
 
@@ -11820,7 +11823,7 @@
     <script src="js/menu-selection.js?v=20261025a"></script> <!-- #1147 (24 oct.) : la sélection des bibliothèques de la Conception, en menu déroulant au-dessus de la fiche ; un composant pour les cinq écrans -->
     <script src="js/repertoires-bibliotheque.js?v=20261006a"></script> <!-- #320 L0 : répertoires de classement (couche par-dessus les biblios) -->
     <script src="js/pratiques-bibliotheque.js?v=20261202b"></script> <!-- #1164, voyage (21 nov.) : une pratique gardée par son auteur·e garde son réglage des jetons · #1178, lot 5 (30 oct.) : les gabarits n'écrivent plus nombreTotal · Jetons par défaut (29 oct.) : les modèles fournis refusent les jetons · #318 (22 juin) : gabarit DEN « Modèle de base » ; Beta 99.36 b0506-1450 : B-β passage obligé par assainirObjet -->
-    <script src="js/pratiques-gestion.js?v=20261202fc1"></script> <!-- Fiche composée (2 déc.) : la fiche ne montre que les réglages qui ont un sens pour la forme affichée, et se recompose au geste · Comparateur (21 nov., soir) : obtenirDescriptionCourtePratique exposée (le volet d’une famille de base) · #1164, voyage (21 nov.) : « Garder dans ma bibliothèque » sur chaque rangée ; une « Par standards » arrive avec ses cibles · « À l’essai » (21 nov.) : la mention dans l’en-tête de la fiche · Lots 3 et 4 « Par standards » (21 nov.) : le double seuil, réglage de la fiche, éteint au départ · Lot 1 « Par standards » (21 nov.) : la fiche montre les cibles, sans les éditer · #1298 (19 nov.) : la copie ne partage plus ses sous-objets avec la source · Le neuvième parcours (8 nov., nuit) : « N plus récentes » s’ouvre sur « derniers » au lieu d’un menu vide · #1178, lot 5 (30 oct.) : les libellés de la fiche suivent la variante, le total retiré · Standards sans portfolio, retouche du lot 4 (29 oct.) : la liste lit les productions du cours actif · Standards sans portfolio, lot 4 (29 oct.) : « Productions qui comptent dans la note » ; l’export JSON n’emporte pas les exclusions · Jetons par défaut (29 oct.) : la case et les valeurs disent ce que le moteur résout · #1152, retouche du lot 5 (29 oct.) : « Labo → Exploration des pratiques » · #1156 (25 oct.) : retouche, « PAN-Dénotation » et la phrase de colonne vide · la bibliothèque des pratiques en deux colonnes ; la phrase de l’exemplaire dans « Supprimer définitivement » · Brique C namespacing pas 5 : import inter-trimestre de pratiques (modèle COPIE) + vérif dépendances echelleId/grilleId (option A : avertir) · #522 lot 4 : les deux descripteurs de pratique écrivent par db.modifier -->
+    <script src="js/pratiques-gestion.js?v=20261202fc2"></script> <!-- Retouches du 3 déc. : l’échelle intégrée se dit et ne se change pas · Fiche composée (2 déc.) : la fiche ne montre que les réglages qui ont un sens pour la forme affichée, et se recompose au geste · Comparateur (21 nov., soir) : obtenirDescriptionCourtePratique exposée (le volet d’une famille de base) · #1164, voyage (21 nov.) : « Garder dans ma bibliothèque » sur chaque rangée ; une « Par standards » arrive avec ses cibles · « À l’essai » (21 nov.) : la mention dans l’en-tête de la fiche · Lots 3 et 4 « Par standards » (21 nov.) : le double seuil, réglage de la fiche, éteint au départ · Lot 1 « Par standards » (21 nov.) : la fiche montre les cibles, sans les éditer · #1298 (19 nov.) : la copie ne partage plus ses sous-objets avec la source · Le neuvième parcours (8 nov., nuit) : « N plus récentes » s’ouvre sur « derniers » au lieu d’un menu vide · #1178, lot 5 (30 oct.) : les libellés de la fiche suivent la variante, le total retiré · Standards sans portfolio, retouche du lot 4 (29 oct.) : la liste lit les productions du cours actif · Standards sans portfolio, lot 4 (29 oct.) : « Productions qui comptent dans la note » ; l’export JSON n’emporte pas les exclusions · Jetons par défaut (29 oct.) : la case et les valeurs disent ce que le moteur résout · #1152, retouche du lot 5 (29 oct.) : « Labo → Exploration des pratiques » · #1156 (25 oct.) : retouche, « PAN-Dénotation » et la phrase de colonne vide · la bibliothèque des pratiques en deux colonnes ; la phrase de l’exemplaire dans « Supprimer définitivement » · Brique C namespacing pas 5 : import inter-trimestre de pratiques (modèle COPIE) + vérif dépendances echelleId/grilleId (option A : avertir) · #522 lot 4 : les deux descripteurs de pratique écrivent par db.modifier -->
     <script src="js/preferences-v2.js?v=20261128a"></script> <!-- Les barres de l’Aperçu (30 oct.) : le réglage de l’axe ·#1149 (24 oct.) : la case « Afficher les chaînes d'étapes » · #829 (9 oct.) : en démo, la grille de dépistage n'écrit plus la préférence réelle · Beta 99.30 b0501-0735 : fix listener db-ready sur window (au lieu de document) — la pref animationPoints=false est maintenant appliquée au démarrage -->
     <script src="js/donnees-v2.js?v=20261129a"></script> <!-- #1075, point 3 (22 oct.) : Données compte aussi les copies d’une production · #649 : un seul chemin de suppression des productions, le garde mort est parti -->
     <script src="js/etudiants.js?v=20261129a"></script> <!-- Correction du 21 nov., 13 h 30 : la garde « — » bornée à « Par standards » · Lot 4 « Par standards » (21 nov.) : une note non constructible s'écrit « — », hors moyennes et corrélations, jamais « 0 % » · Consigne du 31 oct., partie F : même en-tête aux trois palettes, ↔ et ↕ en texte sur l’iPad · Totems de la démo (#1180, 29 oct.) : l'exemple du commentaire de la recherche suit les noms -->
@@ -11912,7 +11915,7 @@
 
     <!-- Interface de gestion des pratiques configurables -->
     <script src="js/pratiques.js?v=20261128b"></script> <!-- #1298 (19 nov.) : la copie ne partage plus ses sous-objets avec la source · #1178, lot 5 (30 oct.) : nombreTotal retiré du portfolio par défaut · #326 (28 juin) : T3 copie en forme canonique + T4 dérivation = arbre sans wizard ; Beta 99.38 b0508-1425 : nettoyage wizard V1 fantôme (-1772 l.) -->
-    <script src="js/wizard-pratique-v2.js?v=20261202b"></script> <!-- Comparateur (21 nov., soir) : la section « Configuration » du récapitulatif, extraite et partagée avec le comparateur · « À l’essai » (21 nov.) : la mention sur les cartes où la pratique se choisit · Vue simple « Par standards » (21 nov.) : la question du retrait lue chez InscriptionsCibles · Lot 4 « Par standards » (21 nov.) : le récapitulatif dit comment la note se fait · Lot 1 « Par standards » (21 nov.) : le choix, les cibles du cours, l’échelle et le niveau « sans donnée » · Le neuvième parcours (8 nov., nuit) : le commentaire de TYPE_BADGES corrigé, la dénotation se crée ·  #1178, lot 5 (30 oct.) : les mots suivent la variante, deux champs morts retirés · Jetons par défaut (29 oct.) : une pratique créée sans réglage refuse les jetons · #1152, retouche du lot 5 (29 oct.) : « Ouvrir l’Exploration des pratiques » · #1152, lot 5 (29 oct.) : « étudiant·e » dans les écrans d’enseignant · #345 (22 juin) : lien « Ouvrir le comparateur » du récap gaté · #577 : l'étape « Échelle de performance » pose les deux repères de maîtrise de l'échelle choisie -->
+    <script src="js/wizard-pratique-v2.js?v=20261202fc2"></script> <!-- Retouches du 3 déc. : « Variante : Classique » retirée du récapitulatif · Comparateur (21 nov., soir) : la section « Configuration » du récapitulatif, extraite et partagée avec le comparateur · « À l’essai » (21 nov.) : la mention sur les cartes où la pratique se choisit · Vue simple « Par standards » (21 nov.) : la question du retrait lue chez InscriptionsCibles · Lot 4 « Par standards » (21 nov.) : le récapitulatif dit comment la note se fait · Lot 1 « Par standards » (21 nov.) : le choix, les cibles du cours, l’échelle et le niveau « sans donnée » · Le neuvième parcours (8 nov., nuit) : le commentaire de TYPE_BADGES corrigé, la dénotation se crée ·  #1178, lot 5 (30 oct.) : les mots suivent la variante, deux champs morts retirés · Jetons par défaut (29 oct.) : une pratique créée sans réglage refuse les jetons · #1152, retouche du lot 5 (29 oct.) : « Ouvrir l’Exploration des pratiques » · #1152, lot 5 (29 oct.) : « étudiant·e » dans les écrans d’enseignant · #345 (22 juin) : lien « Ouvrir le comparateur » du récap gaté · #577 : l'étape « Échelle de performance » pose les deux repères de maîtrise de l'échelle choisie -->
 
     <script src="js/portfolio.js?v=20261129b"></script> <!-- #326 (28 juin) : T1 simulerIndices — note STD non bâtie = « non constructible » (plus de 0 trompeur du repli) -->
     <script src="js/saisie-presences.js?v=20261123a"></script> <!-- Parcours « Ma classe » (9 nov.) : la date proposée à l’arrivée quand elle est vide · #1152, lot 5 (29 oct.) : « étudiant·e » dans les écrans d’enseignant · Refonte nav SP5 : naviguerVers calendrier -->

@@ -51,6 +51,9 @@ async function modeleCumulatif(page) {
     await page.getByRole('button', { name: /Suivant/ }).click();
     await page.locator('label', { hasText: 'Modèle cumulatif' }).click();
     await page.getByRole('button', { name: /Suivant/ }).click();
+    // 3 déc. 2026 (décision de Grégoire) : l'écran « Ta pratique de notation a été identifiée comme… » ne dit plus « Variante : Classique ».
+    await expect(page.locator('.wizard-v2-recap-diagnostic')).toContainText('Cumulative');
+    await expect(page.locator('.wizard-v2-recap-diagnostic')).not.toContainText('Variante');
     await page.locator('[data-action="creerPratiqueV2"]').click();
     await expect(page.locator('#menuPratiques option', { hasText: 'Modèle cumulatif' })).toHaveCount(1);
     await page.locator('#menuPratiques').selectOption({ label: 'Modèle cumulatif' });
@@ -125,7 +128,7 @@ const DEUX_BLOCS_TOUT_COMPTE = ['mat-bloc-selection-actif', 'mat-selection-regle
     'mat-obligatoires-non-remise', 'mat-portfolio-minimum'];
 const ATTENDU = {
     // Cumulative avec une grille : aucune échelle (sa méthode n'en exige pas) ; la seule case « En points ».
-    CG: { reglages: [...TETE, 'mat-inscription-points'], cartes: ['Informations de base', 'Structure des évaluations', 'L’inscription des résultats'],
+    CG: { reglages: [...TETE, 'mat-inscription-points'], cartes: ['Informations de base', 'L’inscription des résultats', 'Structure des évaluations'],
         chaine: /^✓ Méthode Cumulative , réglée ! Pondération 0 % , à régler ! Groupe-cours/ },
     // Cumulative en points : la carte de la structure (le renvoi aux pondérations) et l'étape « Pondération » partent.
     CP: { reglages: [...TETE, 'mat-inscription-points'], cartes: ['Informations de base', 'L’inscription des résultats'],
@@ -135,8 +138,8 @@ const ATTENDU = {
     CPJ: { reglages: [...TETE, 'mat-inscription-points', 'mat-reprise-compte', 'mat-jetons-actif', 'mat-jetons-nombre', 'mat-delai-duree', 'mat-delai-sur-reprise', 'mat-reprise-originale'],
         cartes: ['Informations de base', 'L’inscription des résultats'], chaine: /^✓ Méthode Cumulative , réglée ! Groupe-cours/ },
     // Hybride, venue d'une cumulative qui n'a jamais réglé de sélection : « tout compte », le bloc Obligatoires seul.
-    HY: { reglages: [...TETE, 'mat-echelle-id', ...DEUX_BLOCS_TOUT_COMPTE, 'mat-inscription'],
-        cartes: ['Informations de base', 'Échelle de performance', 'Structure des évaluations', 'L’inscription des résultats'],
+    HY: { reglages: [...TETE, 'mat-inscription', 'mat-echelle-id', ...DEUX_BLOCS_TOUT_COMPTE],
+        cartes: ['Informations de base', 'L’inscription des résultats', 'Échelle de performance', 'Structure des évaluations'],
         chaine: /^✓ Méthode Hybride , réglée ! Échelle à choisir , à régler ! Groupe-cours/ },
     SP: { reglages: [...TETE, 'mat-echelle-id', 'mat-spec-seuil'], cartes: ['Informations de base', 'Échelle de performance', 'Structure des évaluations'],
         chaine: /^✓ Méthode PAN-Spécifications , réglée ! Groupe-cours/ },
@@ -315,11 +318,21 @@ test('D · la page ne saute pas quand un bloc paraît ou part au-dessus du champ
     const haut = (selecteur) => page.locator(selecteur).evaluate((el) => Math.round(el.getBoundingClientRect().top));
 
     // « En points » retire la carte « Structure des évaluations », au-dessus de la case.
-    await page.locator('#mat-inscription-points').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    // La case est jouée là où la fiche s'ouvre (haut de page) : tout en bas d'une page, retirer une carte SOUS la case
+    // raccourcit la page, et c'est le navigateur qui la ramène (un seul mouvement, sans retour ; rapport, retouches).
+    await page.locator('#mat-inscription-points').scrollIntoViewIfNeeded();
     const avantPoints = await haut('#mat-inscription-points');
+    const defilement = () => page.evaluate(() => Math.round(window.scrollY));
+    const defilementAvant = await defilement();
+    await page.evaluate(() => { window.__defilements = 0; window.addEventListener('scroll', () => { window.__defilements++; }, true); });
     await page.locator('#mat-inscription-points').tap();
     await expect(page.locator('#mat-carte-structure')).toBeHidden();
+    await page.waitForFunction(() => (db.getSync(cle('pratiquesConfigurables'), [])[0].configuration || {}).inscription === 'points');
     expect(Math.abs((await haut('#mat-inscription-points')) - avantPoints)).toBeLessThanOrEqual(1);
+    // 3 déc. 2026 (essai sur iPad) : la position finale ne suffit pas. Sous WebKit, un défilement rendu après coup se VOIT
+    // (la page descend puis revient). Ce qui dépend de « En points » est maintenant SOUS la case : rien ne défile du tout.
+    expect(await defilement()).toBe(defilementAvant);
+    expect(await page.evaluate(() => window.__defilements)).toBe(0);
 
     // La case des jetons fait paraître « Quel résultat compte après une reprise ? », au-dessus d'elle.
     await ouvrirJetons(page);
@@ -330,7 +343,7 @@ test('D · la page ne saute pas quand un bloc paraît ou part au-dessus du champ
     const avantJetons = await haut('#mat-jetons-actif');
     await page.locator('#mat-jetons-actif').tap();
     await expect(page.locator('#mat-reprise-compte')).toBeVisible();
-    expect(Math.abs((await haut('#mat-jetons-actif')) - avantJetons)).toBeLessThanOrEqual(1);
+    expect(Math.abs((await haut('#mat-jetons-actif')) - avantJetons)).toBeLessThanOrEqual(3);   // la fin du glissement de l'accordéon
     expect(erreurs).toEqual([]);
 });
 
@@ -344,10 +357,21 @@ test('E · la pastille « Échelle » lit l\'échelle comme le calcul ; les deux
         configuration: { type: 'standards', portfolio: { methodeSelection: 'meilleurs', nombreARetenir: 3, minimumCompletion: 7 } } });
     await expect(page.locator('#chainePratique')).toContainText('choisie');
     await expect(page.locator('#chainePratique')).not.toContainText('à choisir');
+    // 3 déc. 2026 : le menu le dit, verrouillé ; un enregistrement voisin n'écrit aucun `echelleId` (le calcul ne le lirait pas).
+    await expect(page.locator('#mat-echelle-id')).toBeDisabled();
+    expect(await page.locator('#mat-echelle-id').evaluate((el) => el.options[el.selectedIndex].textContent)).toBe('Échelle intégrée à la pratique');
+    await page.locator('label[for="mat-notes-finales"], #mat-notes-finales').first().scrollIntoViewIfNeeded();
+    await page.locator('#mat-notes-finales').check();
+    await page.waitForFunction(() => db.getSync(cle('pratiquesConfigurables'), []).find(p => p.id === 'p-integree').configuration.notesFinales === true);
+    const integree = await enregistree(page, 'p-integree');
+    expect('echelleId' in integree.configuration).toBe(false);
+    expect(integree.echelle.niveaux.length).toBe(3);
     // Sans aucune échelle, la pastille le dit encore.
     await poserEtOuvrir(page, { id: 'p-sans', nom: 'Hybride sans échelle', type: 'standards', pratiques: ['STD'], dansBibliotheque: true,
         configuration: { type: 'standards', portfolio: { methodeSelection: 'meilleurs', nombreARetenir: 3, minimumCompletion: 7 } } });
     await expect(page.locator('#chainePratique')).toContainText('à choisir');
+    await expect(page.locator('#mat-echelle-id')).toBeEnabled();   // le menu d'une autre pratique se rouvre
+    expect(await page.locator('#mat-echelle-id option').allTextContents()).not.toContain('Échelle intégrée à la pratique');
 
     const casse = (selecteur) => page.locator(selecteur).first().evaluate((el) => { const s = getComputedStyle(el); return [s.textTransform, s.fontWeight]; });
     expect(await casse('#mat-inscription-choix > legend')).toEqual(['none', '600']);

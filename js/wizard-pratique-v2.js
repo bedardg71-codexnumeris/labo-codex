@@ -2198,9 +2198,10 @@ function genererRecapitulatif() {
     // pas une variante de calcul lisible par l'enseignant ; le récap affiche déjà une
     // description DEN complète juste au-dessus → on n'ajoute pas une ligne redondante et
     // cryptique (« Variante : eliminee »). Les autres familles gardent la ligne.
-    if (classification.variante && classification.type !== 'denotation') {
+    // 3 déc. 2026 (décision de Grégoire) : « Variante : Classique » ne s'affiche plus — une cumulative sans verrou n'a
+    // pas de variante à annoncer. Les autres variantes gardent leur ligne.
+    if (classification.variante && classification.variante !== 'classique' && classification.type !== 'denotation') {
         const varianteLabels = {
-            'classique': 'Classique',
             'verrou': 'Avec verrou d\'évaluation',
             // #901 (C-1) : sans parenthèse — la méthode ne se dit qu'à « Construction de la note ».
             'n-meilleurs': window.motsPoolStd().variante,   // lot 5 des standards sans portfolio : suit la variante des mots

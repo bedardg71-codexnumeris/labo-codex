@@ -1314,7 +1314,10 @@ async function chargerPratiquePourModif(pratiqueId) {
     const accueil = document.getElementById('accueilPratiques');
 
     if (accueil) accueil.classList.add('u-hide');
-    if (conteneurEdition) conteneurEdition.classList.remove('u-hide');
+    if (conteneurEdition) {
+        conteneurEdition.classList.remove('u-hide');
+        conteneurEdition.style.minHeight = '';   // 3 déc. 2026 : la cale de hauteur est relâchée (`calerLaHauteurDeLaFicheMat`)
+    }
 
     // ✅ FIX (10 jan 2026) : Charger le dropdown des échelles AVANT de remplir le formulaire
     // Sinon la valeur de l'échelle ne peut pas être appliquée car le dropdown est vide
@@ -1336,6 +1339,7 @@ async function chargerPratiquePourModif(pratiqueId) {
     }
 
     verrouillerTypeParStandardsMat(pratique);   // lot 1 « Par standards »
+    verrouillerEchelleIntegreeMat(pratique);   // 3 déc. 2026 : hors démo, la lecture seule vient de rendre le menu de l'échelle
     // Le mode lecture seule de la démo vient de rendre tous les champs à leur état : hors démo, les champs des deux
     // blocs que les réglages n'offrent pas (un bloc non utilisé, une position non offerte) se reverrouillent ici.
     if (!(typeof BibliothequeUI !== 'undefined' && BibliothequeUI.estPratiqueDeDemo && BibliothequeUI.estPratiqueDeDemo(pratique))) {
@@ -1388,8 +1392,43 @@ function echelleChoisieDeLaPratique(pratique) {
     const p = pratique || {};
     const config = p.config || {};
     const integree = config.echelle || p.echelle;
-    if (integree && !integree.introuvable) return true;
+    if (echelleIntegreeDeLaPratique(p)) return true;
     return !!((p.configuration && p.configuration.echelleId) || config.echelleId || (integree && integree.echelle_id));
+}
+
+/** L'échelle INTÉGRÉE à la pratique, que le calcul lit avant toute référence (`construireConfigComplete`), ou null. Pure. */
+function echelleIntegreeDeLaPratique(pratique) {
+    const p = pratique || {};
+    const integree = (p.config || {}).echelle || p.echelle;
+    return (integree && !integree.introuvable) ? integree : null;
+}
+
+/** Le menu de l'échelle d'une pratique à échelle intégrée reste verrouillé. */
+function verrouillerEchelleIntegreeMat(pratique) {
+    const menu = document.getElementById('mat-echelle-id');
+    if (menu && echelleIntegreeDeLaPratique(pratique)) menu.disabled = true;
+}
+
+/** La valeur de l'option « Échelle intégrée à la pratique » du menu : jamais un id d'échelle, jamais enregistrée. */
+const VALEUR_ECHELLE_INTEGREE_MAT = '__integree__';
+
+/**
+ * Retouches du 3 déc. 2026 (trouvaille E du lot) — UNE PRATIQUE QUI PORTE SON ÉCHELLE INTÉGRÉE LE DIT, ET SON MENU NE SE
+ * CHANGE PAS. Le calcul lit l'échelle intégrée avant `configuration.echelleId` : y choisir une autre échelle écrivait un
+ * champ que la note ne lisait pas. Le menu montre « Échelle intégrée à la pratique », verrouillé ; l'enregistrement
+ * laisse `echelleId` tel qu'il est (`appliquerFormulaireDansCollection`). Rien n'est écrit ici.
+ */
+function poserEchelleIntegreeMat(pratique) {
+    const menu = document.getElementById('mat-echelle-id');
+    if (!menu || !menu.appendChild) return;
+    const integree = !!echelleIntegreeDeLaPratique(pratique);
+    menu.disabled = integree;   // le mode lecture seule de la démo, appliqué ensuite, referme le menu s'il le faut
+    if (!integree) return;
+    const option = document.createElement('option');
+    option.value = VALEUR_ECHELLE_INTEGREE_MAT;
+    option.textContent = 'Échelle intégrée à la pratique';
+    menu.appendChild(option);
+    menu.value = VALEUR_ECHELLE_INTEGREE_MAT;
 }
 
 /** « Échelle » : seulement pour les méthodes qui la consomment. */
@@ -1564,6 +1603,7 @@ function remplirFormulairePratique(pratique) {
         afficherPreviewEchelleMat();
         peuplerDropdownNoteMaximaleMat(); // 🆕 Beta 95.7 : Peupler dropdown note maximale
     }
+    poserEchelleIntegreeMat(pratique);   // 3 déc. 2026 : une échelle intégrée se dit, et son menu ne se change pas
 
     // Système de jetons — jetons par défaut (29 oct. 2026) : la case et les valeurs disent CE QUE LE MOTEUR RÉSOUT pour
     // cette pratique (`configJetonsResolueDeLaPratique`, evaluation-jetons.js), une seule source.
@@ -2134,11 +2174,24 @@ function _defilantAutourDeMat(el) {
     return null;
 }
 
+/**
+ * Retouches du 3 déc. 2026 (essai de Grégoire sur iPad) — LA FICHE NE RACCOURCIT PAS SOUS LE DOIGT. Une carte qui part
+ * SOUS le champ touché raccourcit la page ; près du bas, le navigateur la ramène alors de lui-même, et ce mouvement se
+ * voit. La fiche garde donc la plus grande hauteur qu'elle a eue depuis son ouverture (un blanc en bas, au plus la
+ * hauteur d'une carte) ; `chargerPratiquePourModif` la relâche. Avec la carte de l'inscription placée AVANT ce qu'elle
+ * gouverne, plus rien ne bouge au-dessus ni en dessous : aucun défilement n'est à rendre.
+ */
+function calerLaHauteurDeLaFicheMat() {
+    const fiche = document.getElementById('conteneurEditionPratique');
+    if (fiche && fiche.style && fiche.offsetHeight) fiche.style.minHeight = fiche.offsetHeight + 'px';
+}
+
 /** Joue une recomposition, puis rend au défilement l'écart de hauteur du champ touché. Sans champ touché : la joue, c'est tout. */
 function garderLaPlaceMat(composer) {
     const champ = champToucheMat;
     const mesurable = !!(champ && champ.isConnected && champ.getBoundingClientRect && champ.offsetParent);
     const avant = mesurable ? champ.getBoundingClientRect().top : 0;
+    if (mesurable) calerLaHauteurDeLaFicheMat();
     composer();
     if (!mesurable || !champ.offsetParent) return;
     const ecart = champ.getBoundingClientRect().top - avant;
@@ -2386,7 +2439,7 @@ async function sauvegarderConfigPratiqueMat() {
 
     // Phase 4.C : interdire références à des items démo (Plan §3.4)
     const echelleIdCourante = getValeurChamp('mat-echelle-id');
-    if (echelleIdCourante && typeof BibliothequeUI !== 'undefined' && BibliothequeUI.verifierReferencesPasDemo) {
+    if (echelleIdCourante && echelleIdCourante !== VALEUR_ECHELLE_INTEGREE_MAT && typeof BibliothequeUI !== 'undefined' && BibliothequeUI.verifierReferencesPasDemo) {
         const violationDemo = BibliothequeUI.verifierReferencesPasDemo([
             { id: echelleIdCourante, collection: 'echellesTemplates', labelType: 'échelle' }
         ], { cible: cle('pratiquesConfigurables') });   // chantier du démo : écrire dans la démo n'est pas refusé
@@ -2579,7 +2632,9 @@ function appliquerFormulaireDansCollection(lues) {
     // Échelle
     // Lot 1 « Par standards » : l'échelle et son niveau « sans donnée » vont ensemble et se choisissent dans
     // l'assistant ; la carte de l'échelle est masquée pour cette pratique, et le formulaire ne la réécrit pas.
-    if (typeCanon !== 'cibles') configurations[index].configuration.echelleId = getValeurChamp('mat-echelle-id');
+    // 3 déc. 2026 : une échelle intégrée à la pratique (son option n'est pas un id) laisse `echelleId` tel qu'il est.
+    const echelleDuMenu = getValeurChamp('mat-echelle-id');
+    if (typeCanon !== 'cibles' && echelleDuMenu !== VALEUR_ECHELLE_INTEGREE_MAT) configurations[index].configuration.echelleId = echelleDuMenu;
 
     // Système de jetons
     // #853 (relecture de Cowork) : jetons réglés ailleurs (assistant, import) → le moteur ne lit pas le

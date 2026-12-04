@@ -114,6 +114,7 @@ describe('D · le lot range ce qui existe : aucun réglage ajouté, aucun champ 
         ['id="mat-carte-echelle"', 'id="mat-echelle-id"', 'id="mat-carte-structure"', 'id="mat-config-sommative"'].forEach((marque) => expect(fiche).toContain(marque));
     });
     it('D3 l\'enregistrement écrit toujours l\'échelle du champ, caché ou non (cacher n\'efface pas)', () => {
-        expect(lire('js/pratiques-gestion.js')).toContain("if (typeCanon !== 'cibles') configurations[index].configuration.echelleId = getValeurChamp('mat-echelle-id');");
+        // ↻ 3 déc. 2026 : sauf pour une échelle intégrée à la pratique, dont l'option n'est pas un id (essai E du banc navigateur).
+        expect(lire('js/pratiques-gestion.js')).toContain("if (typeCanon !== 'cibles' && echelleDuMenu !== VALEUR_ECHELLE_INTEGREE_MAT) configurations[index].configuration.echelleId = echelleDuMenu;");
     });
 });
