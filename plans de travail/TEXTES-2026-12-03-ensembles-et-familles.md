@@ -139,3 +139,17 @@ Ce sont des noms de pratiques, pas de familles : ils ne sont pas renommés.
 La vue simple et le tableau de notation ne disaient déjà ni « forfait » ni « bundle » : ils disent « palier » pour le
 même objet (`js/vue-simple.js`, `js/tableau-notation.js`). Deux mots pour une chose (« ensemble » dans la fiche et
 l'assistant, « palier » dans la vue simple). Non touché : ce n'était pas dans la consigne.
+
+---
+
+## Ajouts du 4 déc. 2026 (suite des retouches) — textes PROPOSÉS, à corriger sur l'aperçu
+
+| Où | Texte |
+|---|---|
+| Fiche, « Système de jetons », sous « Évaluation originale » | Ce réglage vaut pour les reprises accordées par un jeton, sur une évaluation avec une grille. *(dicté par Grégoire)* |
+| Fiche, avertissement en tête, titre (cumulative, par spécifications, par standards) | Cette pratique calcule encore comme une dénotation. |
+| idem, texte | Elle a déjà eu le type « Dénotation », puis en a reçu un autre : sa note attend toujours ton jugement. Tes étudiant·es n'ont donc pas de note, ou gardent celle d'un ancien jugement, quelles que soient leurs évaluations. Touche « Réparer cette pratique » : la note se calculera de nouveau selon le type affiché. Rien d'autre ne change, et aucune évaluation n'est modifiée. |
+| Fiche, avertissement en tête, titre (hybride) | Cette pratique garde une trace de la dénotation. |
+| idem, texte | Elle a déjà eu le type « Dénotation », puis en a reçu un autre. Sa note se calcule bien selon le type affiché, mais le profil de tes étudiant·es offre encore l'onglet « Jugement », qui ne sert plus. Touche « Réparer cette pratique » : l'onglet partira. Rien d'autre ne change, et aucune évaluation n'est modifiée. |
+| Bouton de l'avertissement | Réparer cette pratique |
+

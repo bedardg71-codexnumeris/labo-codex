@@ -31149,7 +31149,8 @@ body.mode-clair {
    petite étiquette (« Règle », « Répartition »). Elle prend le style de la question d'une pratique par standards
    (`.cibles-reglages-question`, css/tableau-cibles.css) : graisse 600, sans capitales. Aucun mot ne change. Par la carte,
    sans classe neuve : les deux seules légendes de « L'inscription des résultats » sont des questions. */
-#mat-carte-inscription .deux-blocs-groupe > legend {
+#mat-carte-inscription .deux-blocs-groupe > legend,
+#mat-reprise-compte .deux-blocs-groupe > legend {
     margin: 0 0 6px 0; font-size: inherit; font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--texte-principal);
 }
 .deux-blocs-champs { display: flex; flex-wrap: wrap; gap: 20px; }

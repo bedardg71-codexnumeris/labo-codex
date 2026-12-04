@@ -105,10 +105,12 @@ describe('D · le lot range ce qui existe : aucun réglage ajouté, aucun champ 
     const page = lire('index.html');
     const fiche = tranche(page, 'id="conteneurEditionPratique"', 'id="mat-accordeon-jetons"');
 
-    it('D1 les deux questions de la carte de l\'inscription portent le style d\'une question, et gardent leurs mots de l\'écran simple', () => {
+    it('D1 la question de l\'inscription et celle de la reprise portent le style d\'une question, et gardent leurs mots de l\'écran simple', () => {
+        // ↻ 4 déc. 2026 : la question de reprise vit sous « Jetons de reprise » ; la même règle de style la suit.
         expect(fiche).toContain('<legend data-vs-mot="inscription.question"></legend>');
-        expect(fiche).toContain('<legend data-vs-mot="repriseCompte.question"></legend>');
-        expect(lire('styles.css')).toMatch(/#mat-carte-inscription \.deux-blocs-groupe > legend \{[^}]*font-weight: 600[^}]*text-transform: none/);
+        expect(fiche).not.toContain('<legend data-vs-mot="repriseCompte.question"></legend>');
+        expect(page.split('<legend data-vs-mot="repriseCompte.question"></legend>').length - 1).toBe(1);
+        expect(lire('styles.css')).toMatch(/#mat-carte-inscription \.deux-blocs-groupe > legend,\n#mat-reprise-compte \.deux-blocs-groupe > legend \{[^}]*font-weight: 600[^}]*text-transform: none/);
     });
     it('D2 les cartes que la composition cache existent toujours dans la page, avec leurs champs', () => {
         ['id="mat-carte-echelle"', 'id="mat-echelle-id"', 'id="mat-carte-structure"', 'id="mat-config-sommative"'].forEach((marque) => expect(fiche).toContain(marque));

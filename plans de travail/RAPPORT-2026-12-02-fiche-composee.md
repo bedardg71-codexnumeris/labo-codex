@@ -184,6 +184,9 @@ la fiche, puis rendue à un autre type, calcule encore comme un jugement. Ses é
 
 ### Point 2 — la reprise avec les jetons : **ARRÊTÉ sur la mesure, rien n'est déplacé, rien n'est caché**
 
+> ↻ **4 déc. 2026 : dépassé.** Grégoire a accepté de montrer les deux réglages ensemble : voir « Suite des retouches
+> (4 déc.) », point A, à la fin de ce rapport. Ce qui suit reste la mesure qui a mené à cette décision.
+
 La question était : une même pratique peut-elle avoir besoin des deux réglages en même temps ? **Oui** (lu au code, ligne
 par ligne ; non joué de bout en bout).
 
@@ -288,8 +291,9 @@ Hors démo, depuis un espace vide.
    identifiée comme… » ne dit plus « Variante ». Ouvre la pratique par le menu.
 2. Touche « En points ». **Attendu** : la page ne bouge pas du tout ; « Structure des évaluations », sous la case, part.
    **C'est le point à juger sur l'iPad.**
-3. Ouvre « Système de jetons » et coche-le. **Attendu** (point 2 arrêté) : « Quel résultat compte après une reprise ? »
-   paraît dans « L'inscription des résultats » ; « Évaluation originale » est dans la carte des jetons. Les deux sont là.
+3. Ouvre « Système de jetons » et coche-le. **Attendu** (4 déc.) : rien ne s'ajoute à « L'inscription des résultats » ;
+   sous « Jetons de reprise » paraissent « Quel résultat compte après une reprise ? » puis « Évaluation originale »,
+   chacun avec sa phrase.
 4. Menu « Type de pratique ». **Attendu** : Cumulative, Hybride, Par spécifications, Dénotation, Par standards.
    Choisis « Par spécifications ».
 5. **Attendu** : « Ensembles de productions », « Chaque ensemble réunit les productions requises pour obtenir une
@@ -298,3 +302,54 @@ Hors démo, depuis un espace vide.
 6. Choisis « Dénotation », touche « + Ajouter une cible », écris-en une. **Attendu** : la chaîne dit « Méthode Dénotation ».
 7. Choisis « Cumulative ». **Attendu** : la chaîne dit « Méthode Cumulative » (avant ce correctif : « Méthode
    PAN-Dénotation », et plus aucune note). L'ensemble ajouté et la cible écrite ne sont pas effacés.
+
+---
+
+## Suite des retouches (4 déc. 2026)
+
+### A — la reprise chez les jetons (fait)
+
+- « Quel résultat compte après une reprise ? » a quitté « L'inscription des résultats » : elle vit dans « Système de
+  jetons », sous « Jetons de reprise », juste avant « Évaluation originale ». Chacun porte sa phrase : « Ce réglage vaut
+  pour les reprises inscrites au tableau. » ; « Ce réglage vaut pour les reprises accordées par un jeton, sur une
+  évaluation avec une grille. »
+- Mêmes champs (`configuration.repriseCompte`, `reprise.archiverOriginale`), mêmes verrous, même condition de la
+  question (hybride, ou cumulative en points, avec des reprises offertes). « Évaluation originale » paraît pour toute
+  forme qui a des jetons : une évaluation avec une grille est possible production par production. Quand les deux ont un
+  sens, les deux paraissent. L'écran de la vue simple n'est pas touché.
+- Bancs : `ATTENDU.CPJ` (ordre des réglages visibles), essai du toucher des jetons (rien ne s'ajoute à la carte de
+  l'inscription), Vitest C1, C1 bis, C1 ter, D1. Deux casses jouées ensemble (sortie avant la composition ; seconde
+  phrase amputée) : C1 ter rouge.
+
+### B — la pratique restée en dénotation
+
+- **Commit reprenable seul sur `main`** : `b50570e46` (bâti sur `origin/main` `34011778c`, fusionné ici par `9d06dd753`).
+  Il porte la correction de la source, l'avertissement, le banc Vitest (14 essais) et le banc navigateur ; Vitest complet
+  vert sur cet arbre seul. ⚠ Il ne contient pas `nomDeLaFamille` ni le reste du lot, et n'en dépend pas.
+- **L'avertissement**, en tête de la fiche (`#mat-avertissement-methode-restee`), d'après la pratique ENREGISTRÉE. Il
+  n'écrit rien ; « Réparer cette pratique » enregistre la fiche telle qu'elle est. Deux textes, parce que la mesure au
+  navigateur a corrigé mon premier constat :
+  - cumulative, par spécifications (et par standards au sens des cibles : **inféré du code, non joué**) — **« Cette
+    pratique calcule encore comme une dénotation. »** « Elle a déjà eu le type « Dénotation », puis en a reçu un autre :
+    sa note attend toujours ton jugement. Tes étudiant·es n'ont donc pas de note, ou gardent celle d'un ancien jugement,
+    quelles que soient leurs évaluations. Touche « Réparer cette pratique » : la note se calculera de nouveau selon le
+    type affiché. Rien d'autre ne change, et aucune évaluation n'est modifiée. »
+  - hybride — **« Cette pratique garde une trace de la dénotation. »** « Elle a déjà eu le type « Dénotation », puis en a
+    reçu un autre. Sa note se calcule bien selon le type affiché, mais le profil de tes étudiant·es offre encore l'onglet
+    « Jugement », qui ne sert plus. Touche « Réparer cette pratique » : l'onglet partira. Rien d'autre ne change, et
+    aucune évaluation n'est modifiée. »
+  - bouton : « Réparer cette pratique ».
+- **Ce que le tableau et le profil affichent pour une telle pratique** (joué sous Chromium, élèves fictifs ; écrans NON
+  corrigés) :
+
+| Type affiché | Tableau de notation | Profil |
+|---|---|---|
+| Hybride | Note juste (80, « 3 productions retenues ») | Note juste ; un onglet « Jugement » de trop, sans explication |
+| Par spécifications, sans jugement | « – non calculable » : l'absence est dite, sa cause non | La section de la note n'est pas rendue du tout, sans un mot |
+| Par spécifications, avec un ancien jugement | « 59 », sans détail ni signe (les copies donnaient le palier à 65) | La section de la note n'est pas rendue ; onglet « Jugement » |
+| Cumulative, sans jugement | Le tableau n'est pas offert à cette forme (renvoi à la Liste) | La section de la note n'est pas rendue, sans un mot |
+| Cumulative, avec un ancien jugement | idem | « Moyenne pondérée (0 production évaluée) », « Note actuelle = note attribuée par jugement (dénotation) », 59 % : le profil le dit à demi |
+
+  Partout, `causeNonConstructible` est `null` : ni le tableau, ni le profil, ni l'export ne disent pourquoi. **Non joué** :
+  cumulative en points au tableau ; type par standards (cibles) ; l'export fichier en main.
+

@@ -2218,6 +2218,10 @@ function _composerInscriptionMat() {
     composerCartesFicheMat();   // « En points » décide aussi de la carte de la structure
     const etat = lireEtatInscriptionMat();
     carte.classList.toggle('u-hide', !etat.offerte);
+    // Suite des retouches (4 déc. 2026) : la question vit dans « Système de jetons », sous « Jetons de reprise ». Elle se
+    // compose donc AVANT la sortie : la carte de l'inscription peut être absente, la question doit alors l'être aussi.
+    document.getElementById('mat-reprise-compte').classList.toggle('u-hide', !etat.repriseCompte);
+    document.querySelectorAll('input[name="mat-reprise-compte"]').forEach(r => { r.disabled = etat.repriseCompteVerrouillee; });
     if (!etat.offerte) return;
     // Type « Cumulative » : une case (elle se décoche) ; type « Hybride » : deux choix, dont l'un est toujours coché.
     points.type = etat.caseSeule ? 'checkbox' : 'radio';
@@ -2225,8 +2229,6 @@ function _composerInscriptionMat() {
     if (!etat.caseSeule) niveaux.checked = !points.checked;
     points.disabled = niveaux.disabled = etat.inscriptionVerrouillee;
     document.getElementById('mat-inscription-figee').classList.toggle('u-hide', !etat.figee);
-    document.getElementById('mat-reprise-compte').classList.toggle('u-hide', !etat.repriseCompte);
-    document.querySelectorAll('input[name="mat-reprise-compte"]').forEach(r => { r.disabled = etat.repriseCompteVerrouillee; });
 }
 
 /** À l'ouverture de la fiche : les deux réglages tels que la pratique les porte, puis la carte composée. */

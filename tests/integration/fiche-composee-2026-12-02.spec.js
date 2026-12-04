@@ -133,9 +133,10 @@ const ATTENDU = {
     // Cumulative en points : la carte de la structure (le renvoi aux pondérations) et l'étape « Pondération » partent.
     CP: { reglages: [...TETE, 'mat-inscription-points'], cartes: ['Informations de base', 'L’inscription des résultats'],
         chaine: /^✓ Méthode Cumulative , réglée ! Groupe-cours/ },
-    // … avec des jetons de reprise : « Quel résultat compte après une reprise ? » paraît ; « Évaluation originale » reste
-    // (deux réglages, deux lecteurs : inventaire, point 3). La reprise ciblée est cachée depuis #1152.
-    CPJ: { reglages: [...TETE, 'mat-inscription-points', 'mat-reprise-compte', 'mat-jetons-actif', 'mat-jetons-nombre', 'mat-delai-duree', 'mat-delai-sur-reprise', 'mat-reprise-originale'],
+    // … avec des jetons de reprise : « Quel résultat compte après une reprise ? » paraît SOUS « Jetons de reprise », juste
+    // avant « Évaluation originale » (suite des retouches, 4 déc. : deux réglages, deux lecteurs, côte à côte). Activer les
+    // jetons n'ajoute rien à « L'inscription des résultats ». La reprise ciblée est cachée depuis #1152.
+    CPJ: { reglages: [...TETE, 'mat-inscription-points', 'mat-jetons-actif', 'mat-jetons-nombre', 'mat-delai-duree', 'mat-delai-sur-reprise', 'mat-reprise-compte', 'mat-reprise-originale'],
         cartes: ['Informations de base', 'L’inscription des résultats'], chaine: /^✓ Méthode Cumulative , réglée ! Groupe-cours/ },
     // Hybride, venue d'une cumulative qui n'a jamais réglé de sélection : « tout compte », le bloc Obligatoires seul.
     HY: { reglages: [...TETE, 'mat-inscription', 'mat-echelle-id', ...DEUX_BLOCS_TOUT_COMPTE],
@@ -171,9 +172,20 @@ async function jouerLesFormes(page) {
     await ouvrir(page, cumulative.id, 'Modèle cumulatif');
     await choisirType(page, 'sommative');
     await ouvrirJetons(page);
+    const dansLInscription = () => page.locator('#mat-carte-inscription').evaluate((c) => [...c.querySelectorAll('input, select, textarea, legend, p')]
+        .filter((n) => n.offsetParent !== null).map((n) => n.id || n.name || n.textContent.trim()));
+    const inscriptionAvant = await dansLInscription();
     await toucher(page, '#mat-jetons-actif');
     await expect(page.locator('#mat-reprise-compte')).toBeVisible();
     await expect(page.locator('#mat-badge-pratique')).toContainText('HYB');   // l'enregistrement est passé
+    // Suite des retouches (4 déc.) : activer les jetons n'ajoute RIEN à « L'inscription des résultats » ; la question vit
+    // dans « Système de jetons », avant « Évaluation originale », et chacun des deux réglages dit ce qu'il gouverne.
+    expect(await dansLInscription()).toEqual(inscriptionAvant);
+    expect(await page.locator('#mat-carte-inscription #mat-reprise-compte').count()).toBe(0);
+    expect(await page.locator('#mat-contenu-jetons #mat-reprise-compte').count()).toBe(1);
+    await expect(page.locator('#mat-reprise-compte-portee')).toHaveText('Ce réglage vaut pour les reprises inscrites au tableau.');
+    await expect(page.locator('#mat-reprise-originale-portee')).toHaveText('Ce réglage vaut pour les reprises accordées par un jeton, sur une évaluation avec une grille.');
+    await expect(page.locator('#mat-reprise-originale-portee')).toBeVisible();
     vues.CPJ = await visibles(page);
     // Dénotation, EN DERNIER : une pratique passée par elle garde son `calcul_note` (trouvaille F du rapport), et la chaîne
     // la dirait « PAN-Dénotation » pour toute la suite. Sans cible, le passage ne s'enregistre pas (trouvaille D) ; avec une, si.
