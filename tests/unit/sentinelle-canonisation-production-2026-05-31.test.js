@@ -20,7 +20,7 @@ describe('Volet B étape 2 · canonisation de la production', () => {
 
     it('Unité 2 · le <select> mat-pratique-type a des options canoniques (plus de value legacy)', () => {
         expect(indexHtml).toMatch(/<option value="standards">Hybride<\/option>/);   // ↻ 21 nov. 2026, 7 h 44 : sans « PAN – » ; ↻ 27 nov. 2026 : « Hybride »
-        expect(indexHtml).toMatch(/<option value="specifications">PAN-Spécifications<\/option>/);
+        expect(indexHtml).toMatch(/<option value="specifications">Par spécifications<\/option>/);
         expect(indexHtml).not.toMatch(/<option value="pan-standards">/);
         expect(indexHtml).not.toMatch(/<option value="pan-specifications">/);
     });

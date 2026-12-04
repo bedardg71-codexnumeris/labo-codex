@@ -212,7 +212,7 @@ const GLOSSAIRE = {
         terme: 'Pratique de notation',
         categorie: 'Structure',
         etape: 'numerisation',
-        definition: 'Ta recette complète pour construire la note. Cinq pratiques sont disponibles : cumulative (CUM), hybride (HYB), PAN par standards (STD), PAN par spécifications (SPE) et dénotation (DEN). La pratique détermine comment les résultats de tes évaluations se transforment en note finale. Tu peux toujours la changer.',
+        definition: 'Ta recette complète pour construire la note. Cinq pratiques sont disponibles : cumulative (CUM), hybride (HYB), par standards (STD), par spécifications (SPE) et dénotation (DEN). La pratique détermine comment les résultats de tes évaluations se transforment en note finale. Tu peux toujours la changer.',
         voir: 'Conception › Pratiques'
     },
 
@@ -478,7 +478,7 @@ const GLOSSAIRE = {
 
     'std-pan-par-standards': {
         cle: 'std-pan-par-standards',
-        terme: 'STD — PAN par standards',
+        terme: 'STD — Par standards',
         categorie: 'Pratiques de notation',
         etape: 'transversal',
         definition: 'Pratique alternative de notation qui donne un niveau par cible d\'apprentissage du cours. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible. L\'étudiant·e progresse en montrant sa maîtrise, pas en accumulant des points.',
@@ -487,7 +487,7 @@ const GLOSSAIRE = {
 
     'spe-pan-par-specifications': {
         cle: 'spe-pan-par-specifications',
-        terme: 'SPE — PAN par spécifications',
+        terme: 'SPE — Par spécifications',
         categorie: 'Pratiques de notation',
         etape: 'transversal',
         definition: 'Pratique alternative de notation qui fonctionne par contrat : chaque production est réussie ou non selon des critères prédéfinis. C\'est l\'ensemble des cibles atteintes qui détermine la note finale, pas une moyenne.',

@@ -53,23 +53,27 @@ function grillesDuWizard() {
 // badge famille). Un seul endroit à éditer, pas de microcopy dupliqué.
 // 28 nov. 2026 (familles par réglages) : les entrées `sommative` (cumulative) et `standards` (hybride) se lisent par la
 // famille DÉDUITE des réglages (`familleDeduiteDeLaPratique(...).cle`, registre), plus par le type. Descriptions de Grégoire.
+/** Le nom d'une famille : le registre, seul point (`nomDeLaFamille`, 3 déc. 2026). Lu au moment d'afficher. */
+function _nomFamille(type) {
+    return typeof nomDeLaFamille === 'function' ? nomDeLaFamille(type) : '';
+}
 const TYPE_BADGES = {
-    'sommative': { code: 'CUM', classe: 'som', label: 'Cumulative', description: 'Ta note finale est le cumul pondéré de toutes tes évaluations, sans reprise. C\'est la méthode habituelle, souvent appelée sommative.' },
+    'sommative': { code: 'CUM', classe: 'som', get label() { return _nomFamille('sommative'); }, description: 'Ta note finale est le cumul pondéré de toutes tes évaluations, sans reprise. C\'est la méthode habituelle, souvent appelée sommative.' },
     // 21 nov. 2026 (« le sigle suit le nom », décision de Grégoire) : `code` est ici le SIGLE AFFICHÉ (badge du
     // récapitulatif, ligne de « Partir d'un modèle ») ; le code interne vit au registre. `classe` porte la couleur de la
     // famille au récapitulatif : sarcelle pour « Hybride », bleu pour « Par standards ».
     // 27 nov. 2026 (trois familles, décision de Grégoire) : « Sommative » → « Cumulative » (CUM), « Par sélection de
     // productions » → « Hybride » (HYB). `classe` ne bouge pas : la couleur reste celle de la famille.
-    'standards': { code: 'HYB', classe: 'sel', label: 'Hybride', description: 'Ta note se construit par cumul, mais une note peut être révisée : ta règle retient certaines productions, ou tes élèves ont des jetons de reprise. D\'autres productions peuvent compter d\'office.' },
-    'specifications': { code: 'SPE', classe: 'spe', label: 'PAN – Spécifications', description: 'Chaque travail est jugé acceptable ou non. La note finale dépend du nombre de spécifications réussies (forfaits).' },
+    'standards': { code: 'HYB', classe: 'sel', get label() { return _nomFamille('standards'); }, description: 'Ta note se construit par cumul, mais une note peut être révisée : ta règle retient certaines productions, ou tes élèves ont des jetons de reprise. D\'autres productions peuvent compter d\'office.' },
+    'specifications': { code: 'SPE', classe: 'spe', get label() { return _nomFamille('specifications'); }, description: 'Chaque travail est jugé acceptable ou non. La note finale dépend du nombre de spécifications réussies (ensembles).' },
     // #319 Lot 5 (#318) : DEN reconnue à l'édition (code/couleur du registre canonique,
     // --den-violet). Elle se crée aussi : la carte « Note finale posée, pas calculée » de
     // « Décrire ma pratique », et le « Modèle de base » de « Partir d'un modèle ».
-    'denotation': { code: 'DEN', classe: 'den', label: 'PAN – Dénotation', description: 'Rétroaction qualitative sur des cibles et des critères explicites ; la note certificative est posée par jugement à la fin.' },
+    'denotation': { code: 'DEN', classe: 'den', get label() { return _nomFamille('denotation'); }, description: 'Rétroaction qualitative sur des cibles et des critères explicites ; la note certificative est posée par jugement à la fin.' },
     // Lot 1 de la pratique « Par standards » (21 nov. 2026). Mots PROPOSÉS (plans de travail/TEXTES-2026-11-20-par-standards-lot-1.md).
     // 30 nov. 2026 : la seconde phrase est celle que Grégoire a acceptée le 29 nov. pour définir la pratique (le meilleur
     // niveau est un réglage, plus la définition).
-    'cibles': { code: 'STD', classe: 'std', label: 'Par standards', description: 'Pour chaque cible d\'apprentissage du cours, tu inscris le niveau que l\'étudiant·e a démontré. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible.' }
+    'cibles': { code: 'STD', classe: 'std', get label() { return _nomFamille('cibles'); }, description: 'Pour chaque cible d\'apprentissage du cours, tu inscris le niveau que l\'étudiant·e a démontré. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible.' }
 };
 
 // ============================================================================
@@ -233,12 +237,12 @@ const ETAPES_WIZARD = {
                 type: 'radio-cards',
                 required: true,
                 options: [
-                    { value: 'moyenne', label: 'Cumulative (CUM)', description: 'Note finale par cumul pondéré des évaluations.' },
-                    { value: 'niveaux', label: 'Hybride (HYB)', description: 'Des niveaux (ex. I-D-M-E) ; la note retient certaines productions.' },
-                    { value: 'acceptable', label: 'PAN – Spécifications (SPE)', description: 'Travaux acceptables ou non ; note selon les forfaits réussis.' },
-                    { value: 'jugement', label: 'PAN – Dénotation (DEN)', description: 'Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage explicites ; abandonne la fonction de tri.' },
+                    { value: 'moyenne', get label() { return _nomFamille('sommative') + ' (CUM)'; }, description: 'Note finale par cumul pondéré des évaluations.' },
+                    { value: 'niveaux', get label() { return _nomFamille('standards') + ' (HYB)'; }, description: 'Des niveaux (ex. I-D-M-E) ; la note retient certaines productions.' },
+                    { value: 'acceptable', get label() { return _nomFamille('specifications') + ' (SPE)'; }, description: 'Travaux acceptables ou non ; note selon les ensembles réussis.' },
+                    { value: 'jugement', get label() { return _nomFamille('denotation') + ' (DEN)'; }, description: 'Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage explicites ; abandonne la fonction de tri.' },
                     // Lot 1 de la pratique « Par standards » (21 nov. 2026).
-                    { value: 'cibles', label: 'Par standards', description: 'Un niveau par cible d\'apprentissage du cours. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible.' }
+                    { value: 'cibles', get label() { return _nomFamille('cibles'); }, description: 'Un niveau par cible d\'apprentissage du cours. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible.' }
                 ]
             }
         ],
@@ -444,7 +448,7 @@ const ETAPES_WIZARD = {
                     },
                     {
                         value: 'acceptable',
-                        label: 'Acceptable / Non acceptable avec forfaits',
+                        label: 'Acceptable / Non acceptable avec ensembles',
                         description: 'Chaque travail est jugé acceptable ou non. La note finale dépend du nombre de spécifications réussies.'
                     },
                     {
@@ -452,13 +456,13 @@ const ETAPES_WIZARD = {
                         // professionnel » (commun à toutes les PAN — SKILL_pratiques_notation §2 bis),
                         // mais une note finale POSÉE et non calculée ; abandon du tri, certification conservée.
                         value: 'jugement',
-                        label: 'Note finale posée, pas calculée (PAN – Dénotation)',
+                        get label() { return 'Note finale posée, pas calculée (' + _nomFamille('denotation') + ')'; },
                         description: 'Tu poses la note finale certificative (RREC) selon l\'atteinte de cibles d\'apprentissage explicites, plutôt que de la calculer. La rétroaction en cours de route reste qualitative.'
                     },
                     {
                         // Lot 1 de la pratique « Par standards » (21 nov. 2026) : la cible est notée, pas la production.
                         value: 'cibles',
-                        label: 'Un niveau pour chaque cible d\'apprentissage (Par standards)',
+                        get label() { return 'Un niveau pour chaque cible d\'apprentissage (' + _nomFamille('cibles') + ')'; },
                         description: 'Tu inscris, pour chaque cible du cours, le niveau que l\'étudiant·e a démontré. La note vient des niveaux de chaque cible.'
                     },
                     {
@@ -831,7 +835,7 @@ const ETAPES_WIZARD = {
 
     'choix-modele-bundles': {
         id: 'choix-modele-bundles',
-        titre: 'Forfaits de spécifications',
+        titre: 'Ensembles de productions',
         description: 'Choisis un modèle prédéfini ou personnalise',
         branche: 'specifications',
         ordre: 6,
@@ -2113,7 +2117,7 @@ const ID_SIMULATION_PAR_FAMILLE = {
 const REPLI_EXEMPLE_PAR_FAMILLE = {
     'sommative': 'La note finale serait une moyenne pondérée : chaque évaluation compte une fois, selon son poids.',
     'standards': 'La note refléterait le niveau de maîtrise démontré ; une reprise réussie remplace un premier essai.',
-    'specifications': 'La note dépendrait du nombre de spécifications réussies — un forfait atteint, un palier de note.'
+    'specifications': 'La note dépendrait du nombre de spécifications réussies — un ensemble atteint, un palier de note.'
 };
 
 /**
@@ -2198,9 +2202,10 @@ function genererRecapitulatif() {
     // pas une variante de calcul lisible par l'enseignant ; le récap affiche déjà une
     // description DEN complète juste au-dessus → on n'ajoute pas une ligne redondante et
     // cryptique (« Variante : eliminee »). Les autres familles gardent la ligne.
-    if (classification.variante && classification.type !== 'denotation') {
+    // 3 déc. 2026 (décision de Grégoire) : « Variante : Classique » ne s'affiche plus — une cumulative sans verrou n'a
+    // pas de variante à annoncer. Les autres variantes gardent leur ligne.
+    if (classification.variante && classification.variante !== 'classique' && classification.type !== 'denotation') {
         const varianteLabels = {
-            'classique': 'Classique',
             'verrou': 'Avec verrou d\'évaluation',
             // #901 (C-1) : sans parenthèse — la méthode ne se dit qu'à « Construction de la note ».
             'n-meilleurs': window.motsPoolStd().variante,   // lot 5 des standards sans portfolio : suit la variante des mots
@@ -2209,7 +2214,7 @@ function genererRecapitulatif() {
             'comptage': 'Comptage d\'objectifs',
             'seuils-critiques': 'Seuils critiques',
             'holistique': 'Holistique',
-            'bundles': 'Forfaits de spécifications'
+            'bundles': 'Ensembles de productions'
         };
         html += `<p class="wizard-v2-recap-diagnostic-meta">Variante\u00a0: <strong>${varianteLabels[classification.variante] || classification.variante}</strong></p>`;
     }
@@ -2319,7 +2324,7 @@ function genererSectionMateriel(r) {
         // (écarté : les collecter ici, ce serait un second écrivain). Le récapitulatif dit où
         // les régler. En réédition d'une pratique qui porte déjà les deux, la ligne se tait.
         if (r.typePratique === 'specifications' && !_specificationPorteTypesEtForfaits()) {
-            html += '<p><strong>Types de productions et forfaits :</strong> à régler après la création, dans Conception → Pratiques de notation (clique sur la pratique). Tant qu\'ils manquent, aucune note ne peut être calculée.</p>';
+            html += '<p><strong>Types de productions et ensembles :</strong> à régler après la création, dans Conception → Pratiques de notation (clique sur la pratique). Tant qu\'ils manquent, aucune note ne peut être calculée.</p>';
         }
         html += '</div>';
     }
@@ -2372,7 +2377,7 @@ function genererSectionConfiguration(r) {
 
     if (r.typePratique === 'specifications') {
         html += '<div class="wizard-v2-recap-section">';
-        html += '<h4>Configuration PAN-Spécifications</h4>';
+        html += '<h4>Configuration – ' + _nomFamille('specifications') + '</h4>';
         html += `<p><strong>Seuil d'acceptabilité\u00a0:</strong> ${e(formaterPourcentage(r.seuilAcceptabilite))}</p>`;
         html += `<p><strong>Système de jetons\u00a0:</strong> ${r.utiliserJetons ? 'Activé' : 'Désactivé'}</p>`;
         if (r.utiliserJetons) {
@@ -2386,7 +2391,7 @@ function genererSectionConfiguration(r) {
         const cibles = Array.isArray(r.ciblesDenotation) ? r.ciblesDenotation : [];
         const methodeLabels = { 'mode': 'Mode', 'mediane': 'Médiane', 'moyenne': 'Moyenne' };
         html += '<div class="wizard-v2-recap-section">';
-        html += '<h4>Configuration PAN-Dénotation</h4>';
+        html += '<h4>Configuration – ' + _nomFamille('denotation') + '</h4>';
         html += `<p><strong>Mode :</strong> Éliminée (jugement narratif → note)</p>`;
         html += `<p><strong>Cibles d'apprentissage :</strong> ${cibles.length}</p>`;
         html += `<p><strong>Suggestion statistique :</strong> ${e(methodeLabels[r.methodeSuggestionDen] || r.methodeSuggestionDen || 'Mode')}</p>`;
@@ -2437,7 +2442,7 @@ function genererRecapitulatifCibles(r) {
         return `<li><strong>${echapperHtml(c.etiquette)}</strong> · ${echapperHtml(EC.formaterPart(EC.partDuTotal(c.poids, total)))}${c.terminale ? ' · cible terminale' : ''} · ${criteres}</li>`;
     }).join('');
     let html = '<div class="wizard-v2-recap-section">';
-    html += '<h4>Configuration – Par standards</h4>';
+    html += '<h4>Configuration – ' + _nomFamille('cibles') + '</h4>';
     html += `<p><strong>Cours\u00a0:</strong> ${cours ? echapperHtml(cours) : 'aucun pour l\'instant'}</p>`;
     html += `<p><strong>Cibles d'apprentissage\u00a0:</strong> ${cibles.length}</p>`;
     if (lignes) html += `<ul class="wizard-v2-recap-cibles">${lignes}</ul>`;

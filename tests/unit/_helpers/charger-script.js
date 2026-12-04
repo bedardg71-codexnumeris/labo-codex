@@ -157,19 +157,21 @@ export function completerJetonsResolusParDefaut(fauxWindow, cheminRelatifProjet)
  * liste des ressources les appellent en global. Comme le pool : le VRAI registre (bac jetable, une fois par fichier, avec
  * le vrai lecteur des jetons déclarés), fourni quand le harnais ne les donne pas. Les deux lecteurs par identifiant
  * (`familleDeduiteParId`, `familleDeduiteDeLaPratiqueActive`) lisent la base : un banc qui en a besoin charge le registre
- * avec SON `db` et les passe.
+ * avec SON `db` et les passe. `nomDeLaFamille` (3 déc. 2026) suit la même règle : le VRAI, quand le harnais ne le donne pas.
  */
 let familleDuRegistre = null;
 export function completerFamilleDeduiteParDefaut(globaux, cheminRelatifProjet) {
     if (chargementAuxiliaire || cheminRelatifProjet.endsWith('pratique-registre.js')
-        || typeof globaux.familleDeduiteDeLaPratique === 'function') return globaux;
+        || (typeof globaux.familleDeduiteDeLaPratique === 'function' && typeof globaux.nomDeLaFamille === 'function')) return globaux;
     if (!familleDuRegistre) {
         const jetons = chargerAuxiliaire('js/evaluation-jetons.js');
         const registre = chargerAuxiliaire('js/pratiques/pratique-registre.js');
         registre.configJetonsDeclareeDeLaPratique = jetons.configJetonsDeclareeDeLaPratique;
         familleDuRegistre = {
             familleDeduiteDeLaPratique: registre.familleDeduiteDeLaPratique,
-            genererBadgeFamilleDeduiteHTML: registre.genererBadgeFamilleDeduiteHTML
+            genererBadgeFamilleDeduiteHTML: registre.genererBadgeFamilleDeduiteHTML,
+            // 3 déc. 2026 : le nom d'une famille se lit au registre, seul point (la fiche, l'assistant).
+            nomDeLaFamille: registre.nomDeLaFamille
         };
     }
     return Object.assign({}, familleDuRegistre, globaux);

@@ -129,16 +129,25 @@ const FAMILLES_TAXONOMIQUES = {
     // → « Hybride ». Les clés (ids internes) ne changent pas.
     // 28 nov. 2026 (familles par réglages) : ces deux entrées se lisent par la famille DÉDUITE (`familleDeLaPratique`), pas
     // par le type. Résumés de Grégoire (7 h 18).
-    'sommative': { nom: 'Cumulative', anglais: 'Traditional Grading', resume: 'Cumul pondéré de toutes les évaluations, sans reprise' },
+    'sommative': { anglais: 'Traditional Grading', resume: 'Cumul pondéré de toutes les évaluations, sans reprise' },
     // 21 nov. 2026 (choix de Grégoire, 7 h 44 ; les sources ne tranchent pas) : l'application n'affirme plus que cette
     // pratique est une PAN, ni qu'elle n'en est pas une. Le nom accepté le 20 nov., sans préfixe ni parenthèse anglaise ;
     // le résumé reprend les mots acceptés de la carte de la voie rapide (D5), à la place de « Maîtrise de standards/objectifs ».
-    'standards': { nom: 'Hybride', resume: 'Un cumul où une note peut être révisée' },
-    'specifications': { nom: 'PAN-Spécifications', anglais: 'Specifications Grading', resume: 'Évaluation dichotomique par forfaits' },
-    'denotation': { nom: 'PAN-Dénotation', resume: 'Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage' },
+    'standards': { resume: 'Un cumul où une note peut être révisée' },
+    'specifications': { anglais: 'Specifications Grading', resume: 'Évaluation dichotomique par ensembles' },
+    'denotation': { resume: 'Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage' },
     // Lot 1 de la pratique « Par standards » (21 nov. 2026). Mots PROPOSÉS.
-    'cibles': { nom: 'Par standards', resume: 'Un niveau par cible d\'apprentissage. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible' }
+    'cibles': { resume: 'Un niveau par cible d\'apprentissage. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible' }
 };
+
+// 3 déc. 2026 : le NOM de chaque famille se lit au registre (`nomDeLaFamille`, le seul point) ; cette table ne garde
+// que ce qu'elle est seule à dire (le résumé, le nom anglais).
+Object.entries(FAMILLES_TAXONOMIQUES).forEach(([type, mots]) => {
+    Object.defineProperty(mots, 'nom', {
+        enumerable: true,
+        get: () => (typeof nomDeLaFamille === 'function' ? nomDeLaFamille(type) : '')
+    });
+});
 
 /**
  * Retourne la description courte (taxonomique) d'une pratique pour la sidebar
@@ -180,8 +189,8 @@ function genererBadgeTypePratique(pratique) {
     // CODE interne ; celles des deux familles qui cumulent disent le MOTIF et vivent au registre (textes 8 et 9).
     // 21 nov., 7 h 44 (choix de Grégoire) : la bulle PAN ne liste plus de sigles (G2).
     const TOOLTIPS_PAN = {
-        SPE: 'PAN – Spécifications — travaux acceptables ou non ; note selon les forfaits réussis.',
-        DEN: 'PAN – Dénotation — note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage explicites ; abandonne la fonction de tri.',
+        SPE: 'Par spécifications : travaux acceptables ou non ; note selon les ensembles réussis.',
+        DEN: 'Dénotation : note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage explicites ; abandonne la fonction de tri.',
         CIB: 'Par standards : un niveau par cible d\'apprentissage du cours. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible.'
     };
     return genererBadgeFamilleDeduiteHTML(famille, TOOLTIPS_PAN[famille.code] || '');
@@ -1290,6 +1299,7 @@ function reporterNomDansLaFiche(idDuTrimestre, nom) {
 async function chargerPratiquePourModif(pratiqueId) {
 
     pratiqueEnEditionMateriel = pratiqueId;
+    champToucheMat = null;   // fiche composée : aucun champ touché dans la fiche qui s'ouvre
 
     // Charger la configuration
     let pratique = null;
@@ -1313,7 +1323,10 @@ async function chargerPratiquePourModif(pratiqueId) {
     const accueil = document.getElementById('accueilPratiques');
 
     if (accueil) accueil.classList.add('u-hide');
-    if (conteneurEdition) conteneurEdition.classList.remove('u-hide');
+    if (conteneurEdition) {
+        conteneurEdition.classList.remove('u-hide');
+        conteneurEdition.style.minHeight = '';   // 3 déc. 2026 : la cale de hauteur est relâchée (`calerLaHauteurDeLaFicheMat`)
+    }
 
     // ✅ FIX (10 jan 2026) : Charger le dropdown des échelles AVANT de remplir le formulaire
     // Sinon la valeur de l'échelle ne peut pas être appliquée car le dropdown est vide
@@ -1335,6 +1348,7 @@ async function chargerPratiquePourModif(pratiqueId) {
     }
 
     verrouillerTypeParStandardsMat(pratique);   // lot 1 « Par standards »
+    verrouillerEchelleIntegreeMat(pratique);   // 3 déc. 2026 : hors démo, la lecture seule vient de rendre le menu de l'échelle
     // Le mode lecture seule de la démo vient de rendre tous les champs à leur état : hors démo, les champs des deux
     // blocs que les réglages n'offrent pas (un bloc non utilisé, une position non offerte) se reverrouillent ici.
     if (!(typeof BibliothequeUI !== 'undefined' && BibliothequeUI.estPratiqueDeDemo && BibliothequeUI.estPratiqueDeDemo(pratique))) {
@@ -1343,6 +1357,7 @@ async function chargerPratiquePourModif(pratiqueId) {
     composerInscriptionMat();   // 2 déc. 2026 : la lecture seule vient de rendre ou de retirer tous les champs ; ses verrous se reposent
     pratiqueOuverte = pratique;
     rendreChainePratique();   // #1149, lot 3b
+    poserAvertissementMethodeResteeMat();   // 4 déc. 2026 : une pratique restée en méthode du jugement le dit en tête
 }
 
 /* ===============================
@@ -1369,16 +1384,66 @@ function etapesChainePratique(pratique, contexte) {
         { id: 'methode', libelle: 'Méthode', reglee: !!methode, info: methode ? (c.libelleMethode || methode) : 'à choisir' }
     ];
     if (methode && (c.methodesAvecEchelle || []).includes(methode)) etapes.push(etapeEchelleDeLaPratique(p));
-    if (methode === 'moyenne_ponderee') etapes.push(etapePonderationSommative(c.totalPonderation));
+    // Fiche composée (2 déc. 2026) : en points, la pondération des productions ne se règle pas (`compositionFicheMat`).
+    if (methode === 'moyenne_ponderee' && !c.enPoints) etapes.push(etapePonderationSommative(c.totalPonderation));
     const active = !!p.id && c.idActive === p.id;
     etapes.push({ id: 'groupe-cours', libelle: 'Groupe-cours', arrivee: true, reglee: active,
         info: active ? 'active' : 'à activer' });
     return etapes;
 }
 
+/**
+ * Fiche composée (2 déc. 2026) — UNE ÉCHELLE EST-ELLE RÉELLEMENT CHOISIE ? Lue où le calcul la lit, dans son ordre
+ * (`construireConfigComplete`, registre) : l'échelle intégrée à la pratique (`config.echelle`, puis `echelle`) si elle
+ * n'est pas la marque `introuvable`, sinon une référence (`configuration.echelleId`, `config.echelleId`, l'id de la
+ * marque). « Hybride (démo) » porte la sienne intégrée, sans `echelleId` : la pastille disait « à choisir ». Pure.
+ */
+function echelleChoisieDeLaPratique(pratique) {
+    const p = pratique || {};
+    const config = p.config || {};
+    const integree = config.echelle || p.echelle;
+    if (echelleIntegreeDeLaPratique(p)) return true;
+    return !!((p.configuration && p.configuration.echelleId) || config.echelleId || (integree && integree.echelle_id));
+}
+
+/** L'échelle INTÉGRÉE à la pratique, que le calcul lit avant toute référence (`construireConfigComplete`), ou null. Pure. */
+function echelleIntegreeDeLaPratique(pratique) {
+    const p = pratique || {};
+    const integree = (p.config || {}).echelle || p.echelle;
+    return (integree && !integree.introuvable) ? integree : null;
+}
+
+/** Le menu de l'échelle d'une pratique à échelle intégrée reste verrouillé. */
+function verrouillerEchelleIntegreeMat(pratique) {
+    const menu = document.getElementById('mat-echelle-id');
+    if (menu && echelleIntegreeDeLaPratique(pratique)) menu.disabled = true;
+}
+
+/** La valeur de l'option « Échelle intégrée à la pratique » du menu : jamais un id d'échelle, jamais enregistrée. */
+const VALEUR_ECHELLE_INTEGREE_MAT = '__integree__';
+
+/**
+ * Retouches du 3 déc. 2026 (trouvaille E du lot) — UNE PRATIQUE QUI PORTE SON ÉCHELLE INTÉGRÉE LE DIT, ET SON MENU NE SE
+ * CHANGE PAS. Le calcul lit l'échelle intégrée avant `configuration.echelleId` : y choisir une autre échelle écrivait un
+ * champ que la note ne lisait pas. Le menu montre « Échelle intégrée à la pratique », verrouillé ; l'enregistrement
+ * laisse `echelleId` tel qu'il est (`appliquerFormulaireDansCollection`). Rien n'est écrit ici.
+ */
+function poserEchelleIntegreeMat(pratique) {
+    const menu = document.getElementById('mat-echelle-id');
+    if (!menu || !menu.appendChild) return;
+    const integree = !!echelleIntegreeDeLaPratique(pratique);
+    menu.disabled = integree;   // le mode lecture seule de la démo, appliqué ensuite, referme le menu s'il le faut
+    if (!integree) return;
+    const option = document.createElement('option');
+    option.value = VALEUR_ECHELLE_INTEGREE_MAT;
+    option.textContent = 'Échelle intégrée à la pratique';
+    menu.appendChild(option);
+    menu.value = VALEUR_ECHELLE_INTEGREE_MAT;
+}
+
 /** « Échelle » : seulement pour les méthodes qui la consomment. */
 function etapeEchelleDeLaPratique(pratique) {
-    const choisie = !!(pratique.configuration && pratique.configuration.echelleId);
+    const choisie = echelleChoisieDeLaPratique(pratique);
     return { id: 'echelle', libelle: 'Échelle', reglee: choisie, info: choisie ? 'choisie' : 'à choisir' };
 }
 
@@ -1412,14 +1477,16 @@ function rendreChainePratique() {
     const pratique = pratiquePourLaChaine();
     if (!pratique) return;
     const methode = typeof methodeDeCalculDeLaPratique === 'function' ? methodeDeCalculDeLaPratique(pratique) : null;
-    ChaineEtapes.dessiner(conteneur, etapesChainePratique(pratique, {
+    // Fiche composée : une étape qui paraît ou part peut changer la hauteur de la chaîne ; le champ touché garde sa place.
+    garderLaPlaceMat(() => ChaineEtapes.dessiner(conteneur, etapesChainePratique(pratique, {
         methode: methode,
         libelleMethode: libelleDeLaMethode(methode),
         totalPonderation: typeof totalPonderationProductions === 'function'
             ? totalPonderationProductions(db.getSync(cle('productions'), []) || []) : 0,
         idActive: typeof obtenirIdPratiqueActive === 'function' ? obtenirIdPratiqueActive() : null,
+        enPoints: !!(window.VueSimpleDonnees && window.VueSimpleDonnees.enPoints(pratique)),
         methodesAvecEchelle: window.METHODES_AVEC_ECHELLE || []
-    }), { libelle: 'Étapes de la pratique', surClic: suivreEtapeDeLaPratique });
+    }), { libelle: 'Étapes de la pratique', surClic: suivreEtapeDeLaPratique }));
 }
 
 /**
@@ -1533,66 +1600,9 @@ function remplirFormulairePratique(pratique) {
     // Afficher les sections de configuration selon le type
     afficherConfigurationTypeMat(typeLu);
 
-    // Remplir les champs selon le type (comparaisons sur la forme canonique)
-    if (typeCanon === 'standards') {
-        const config = pratique.configuration || {};
-
-        // #435 (9 août 2026) — NORMALISATION des pratiques legacy, extension de
-        // #396 (décision Grégoire, 9 août) : le mode « par-objectifs » est
-        // retiré de l'application, moteur compris — il n'a jamais pu calculer
-        // (appariement par un `objectifId` qu'aucun code n'écrit). Une pratique
-        // stockée qui le porte encore s'ouvre sur ses deux blocs, avec un
-        // avertissement console. LECTURE SEULE : aucune écriture tant que
-        // l'utilisateur ne sauvegarde pas lui-même.
-        if (config.varianteCalcul === 'par-objectifs' || config.parObjectifs) {
-            console.warn('[Pratiques] Mode « par-objectifs » retiré (#435) : la pratique « '
-                + (pratique.nom || pratique.id) + ' » est affichée avec sa construction de la note. '
-                + 'Sa configuration parObjectifs est ignorée.');
-        }
-
-        // Lot 5 des standards sans portfolio : le libellé du minimum suit la variante du cours actif.
-        poserLesMotsDeLaFicheStd();
-        setValeurChamp('mat-portfolio-minimum', (config.portfolio && (config.portfolio.minAvantCalculFormatif || config.portfolio.minimumCompletion)) || 7);
-
-        // Calcul hybride unique (29 nov. 2026) : la pratique se LIT comme deux blocs, par le modèle du calcul
-        // (`lireModeleDeuxBlocs`). Rien n'est écrit à l'ouverture : une pratique d'avant le lot montre ce que sa note fait.
-        poserEtatDeuxBlocsMat(window.FicheDeuxBlocs.etatDepuisConfiguration(config));
-        afficherConstructionNoteMat();
-    }
-    // Note : sommative n'a pas de section ici — aucune configuration spécifique requise
-    //        (utilise uniquement les pondérations des productions)
-
-    if (typeCanon === 'specifications') {
-        const config = pratique.configuration || {};
-
-        // Seuil
-        // #935 (lot N6) : la valeur que la pratique PORTE, sous l'un ou l'autre nom, dans l'ordre du moteur
-        // (`pratique-pan-specifications.js`). Lire le seul `seuilAcceptable` montrait 75 pour une pratique
-        // de l'assistant créée à 70 — et l'enregistrer écrivait 75, qui l'emportait.
-        const seuilPorte = (typeof config.seuilAcceptable === 'number') ? config.seuilAcceptable
-            : (typeof config.seuilAcceptabilite === 'number' ? config.seuilAcceptabilite : null);
-        // #935 (15 oct. 2026, Grégoire) : sans seuil, 100 % — une copie est satisfaisante quand toutes ses spécifications sont respectées ; un seuil écrit à 0 reste 0.
-        setValeurChamp('mat-spec-seuil', seuilPorte !== null ? seuilPorte : 100);
-
-        // Types de travaux
-        afficherTypesTravauxMat(config.typesTravaux || []);
-
-        // Forfaits
-        afficherForfaitsMat(config.forfaits || [], config.typesTravaux || []);
-    }
-
-    // #343-T1 — DEN éditable inline. Cibles, méthode de suggestion, grille de
-    // rétroaction. L'échelle utilise la carte commune (mat-echelle-id) plus bas.
-    // #717 : les cibles s'éditent par le composant commun, chacune avec son id.
-    if (typeCanon === 'denotation') {
-        const config = pratique.configuration || {};
-        window.EditeurCibles.poser(document.getElementById('mat-den-cibles'), config.objectifs);
-        setValeurChamp('mat-den-suggestion', config.suggestion?.methode || 'mode');
-        setValeurChamp('mat-den-grille', config.grilleId || '');
-    } else {
-        // La liste ne garde pas les cibles d'une autre pratique ouverte avant celle-ci.
-        window.EditeurCibles.poser(document.getElementById('mat-den-cibles'), []);
-    }
+    // Fiche composée (2 déc. 2026) : les réglages de TOUTES les familles se posent d'après ce que la pratique porte, que
+    // leur section paraisse ou non (`poserReglagesDesFamillesMat`).
+    poserReglagesDesFamillesMat(pratique, typeCanon);
 
     // Lot 1 « Par standards » : la fiche des cibles, et le menu du type verrouillé (ou l'option fermée).
     afficherFicheParStandardsMat(pratique);
@@ -1603,6 +1613,7 @@ function remplirFormulairePratique(pratique) {
         afficherPreviewEchelleMat();
         peuplerDropdownNoteMaximaleMat(); // 🆕 Beta 95.7 : Peupler dropdown note maximale
     }
+    poserEchelleIntegreeMat(pratique);   // 3 déc. 2026 : une échelle intégrée se dit, et son menu ne se change pas
 
     // Système de jetons — jetons par défaut (29 oct. 2026) : la case et les valeurs disent CE QUE LE MOTEUR RÉSOUT pour
     // cette pratique (`configJetonsResolueDeLaPratique`, evaluation-jetons.js), une seule source.
@@ -1645,6 +1656,78 @@ function remplirFormulairePratique(pratique) {
 
     // 🆕 FIX #4 (20 jan 2026) : Débloquer les sauvegardes après le remplissage
     enChargementFormulaire = false;
+}
+
+/* ===============================
+   LA FICHE COMPOSÉE : LES RÉGLAGES DE CHAQUE FAMILLE, POSÉS À L'OUVERTURE (2 déc. 2026)
+   ===============================
+   Avant ce lot, seule la section de la famille AFFICHÉE était remplie. Les champs des autres gardaient ce que la fiche
+   ouverte juste avant y avait laissé, et changer de type enregistrait ces restes : les réglages d'une autre pratique, et,
+   au retour vers une famille déjà réglée, la perte de ce que la pratique portait encore. Chaque famille se pose donc
+   d'après ce que la pratique PORTE, que sa section paraisse ou non. Rien n'est écrit à l'ouverture.
+   Note : la sommative n'a aucun champ à elle (elle n'utilise que les pondérations des productions). */
+
+/**
+ * L'état des deux blocs à poser dans les champs. Une pratique hybride, ou qui porte encore des réglages de sélection
+ * (`portfolio`, `categories`), se lit par le modèle du calcul (`FicheDeuxBlocs.etatDepuisConfiguration`). Une pratique
+ * qui n'en a JAMAIS porté reçoit l'état vierge de la page (aucun bloc utilisé, 4 retenues, 65 et 35) : passer au type
+ * « Hybride » lui écrit alors ce que ce geste écrivait déjà depuis une page fraîche (« tout compte »). Pure.
+ */
+function etatDeuxBlocsAPoserMat(configuration, estHybride) {
+    const config = configuration || {};
+    if (estHybride || config.portfolio || config.categories) return window.FicheDeuxBlocs.etatDepuisConfiguration(config);
+    return {
+        selection: { actif: false, regle: null, nombre: window.NOMBRE_A_RETENIR_PAR_DEFAUT, poids: 65 },
+        obligatoires: { actif: false, repartition: null, nonRemise: null, poids: 35 }
+    };
+}
+
+/** Hybride : le minimum et les deux blocs. Calcul hybride unique (29 nov. 2026) : la pratique se LIT comme deux blocs. */
+function poserFamilleHybrideMat(pratique, estHybride) {
+    const config = pratique.configuration || {};
+    // #435 (9 août 2026) — le mode « par-objectifs » est retiré de l'application, moteur compris. Une pratique stockée
+    // qui le porte encore s'ouvre sur ses deux blocs, avec un avertissement console. LECTURE SEULE.
+    if (estHybride && (config.varianteCalcul === 'par-objectifs' || config.parObjectifs)) {
+        console.warn('[Pratiques] Mode « par-objectifs » retiré (#435) : la pratique « '
+            + (pratique.nom || pratique.id) + ' » est affichée avec sa construction de la note. '
+            + 'Sa configuration parObjectifs est ignorée.');
+    }
+    poserLesMotsDeLaFicheStd();   // lot 5 des standards sans portfolio : le libellé du minimum suit la variante du cours actif
+    setValeurChamp('mat-portfolio-minimum', (config.portfolio && (config.portfolio.minAvantCalculFormatif || config.portfolio.minimumCompletion)) || 7);
+    poserEtatDeuxBlocsMat(etatDeuxBlocsAPoserMat(config, estHybride));
+    if (estHybride) afficherConstructionNoteMat();
+}
+
+/** Spécifications : le seuil, les types de travaux, les forfaits. */
+function poserFamilleSpecificationsMat(config) {
+    // #935 (lot N6) : la valeur que la pratique PORTE, sous l'un ou l'autre nom, dans l'ordre du moteur
+    // (`pratique-pan-specifications.js`). Lire le seul `seuilAcceptable` montrait 75 pour une pratique
+    // de l'assistant créée à 70 — et l'enregistrer écrivait 75, qui l'emportait.
+    const seuilPorte = (typeof config.seuilAcceptable === 'number') ? config.seuilAcceptable
+        : (typeof config.seuilAcceptabilite === 'number' ? config.seuilAcceptabilite : null);
+    // #935 (15 oct. 2026, Grégoire) : sans seuil, 100 % — une copie est satisfaisante quand toutes ses spécifications sont respectées ; un seuil écrit à 0 reste 0.
+    setValeurChamp('mat-spec-seuil', seuilPorte !== null ? seuilPorte : 100);
+    afficherTypesTravauxMat(config.typesTravaux || []);
+    afficherForfaitsMat(config.forfaits || [], config.typesTravaux || []);
+}
+
+/**
+ * #343-T1 — DEN éditable inline : cibles, méthode de suggestion, grille de rétroaction (l'échelle utilise la carte commune).
+ * #717 : les cibles s'éditent par le composant commun, chacune avec son id. Seule la dénotation écrit
+ * `configuration.objectifs` : une pratique passée à un autre type garde les siennes, et les retrouve au retour.
+ */
+function poserFamilleDenotationMat(config) {
+    window.EditeurCibles.poser(document.getElementById('mat-den-cibles'), Array.isArray(config.objectifs) ? config.objectifs : []);
+    setValeurChamp('mat-den-suggestion', (config.suggestion && config.suggestion.methode) || 'mode');
+    setValeurChamp('mat-den-grille', config.grilleId || '');
+}
+
+/** Pose les réglages de toutes les familles d'après la pratique (comparaisons sur la forme canonique du type). */
+function poserReglagesDesFamillesMat(pratique, typeCanon) {
+    const config = pratique.configuration || {};
+    poserFamilleHybrideMat(pratique, typeCanon === 'standards');
+    poserFamilleSpecificationsMat(config);
+    poserFamilleDenotationMat(config);
 }
 
 /**
@@ -1768,10 +1851,8 @@ function afficherConfigurationTypeMat(type) {
     const config = document.getElementById(configId);
     if (config) config.style.display = '';
 
-    // Lot 1 « Par standards » : son échelle se lit dans sa section (avec le niveau « sans donnée ») ; la carte commune
-    // de l'échelle, qui la réécrirait seule, est masquée pour elle.
-    const carteEchelle = document.getElementById('mat-carte-echelle');
-    if (carteEchelle) carteEchelle.style.display = (typeCanon === 'cibles') ? 'none' : '';
+    // Les cartes communes (l'échelle, la structure) se composent selon le type ET la façon d'inscrire : `composerCartesFicheMat`.
+    composerCartesFicheMat();
 }
 
 /**
@@ -2015,6 +2096,33 @@ function etatInscriptionMat(lu) {
 }
 
 /** L'inscription d'une pratique enregistrée est-elle figée ? Lit les groupes et les résultats du trimestre, n'écrit rien. */
+/**
+ * LA FICHE COMPOSÉE (décision de Grégoire, 2 déc. 2026) — les cartes communes que la fiche montre pour la forme affichée.
+ * Un réglage sans objet est CACHÉ ; sa valeur enregistrée reste (le champ garde la sienne, et l'enregistrement la récrit).
+ *   - `echelle` : sans objet pour une cumulative, en points ou avec une grille (sa méthode n'exige aucune échelle, sa note
+ *     ne se situe dans aucune) ; une pratique par standards lit la sienne dans sa section (lot 1) ;
+ *   - `structure` : pour une cumulative en points, la carte ne porte que le renvoi aux pondérations, que le tableau ne
+ *     demande pas ; elle n'a aucun réglage à montrer.
+ * Inventaire : plans de travail/INVENTAIRE-2026-12-02-composition-de-la-fiche.md (§ 2). Pure.
+ * @param {{typeCanon: string, enPoints: boolean}} lu
+ * @returns {{echelle: boolean, structure: boolean}}
+ */
+function compositionFicheMat(lu) {
+    const cumulative = lu.typeCanon === 'sommative';
+    return {
+        echelle: !cumulative && lu.typeCanon !== 'cibles',
+        structure: !(cumulative && !!lu.enPoints)
+    };
+}
+
+/** Pose la composition des cartes communes d'après le menu du type et la case « En points ». N'écrit rien dans les données. */
+function composerCartesFicheMat() {
+    const composition = compositionFicheMat({ typeCanon: _typeCanonDuMenuMat(), enPoints: getCheckbox('mat-inscription-points') });
+    const montrer = (id, visible) => { const el = document.getElementById(id); if (el) el.style.display = visible ? '' : 'none'; };
+    montrer('mat-carte-echelle', composition.echelle);
+    montrer('mat-carte-structure', composition.structure);
+}
+
 function inscriptionFigeeMat(pratique) {
     if (!pratique || !window.VueSimpleDonnees) return false;
     return window.VueSimpleDonnees.aDesResultats(pratique, db.getSync(cle('groupesCours'), []) || [], db.getSync(cle('evaluationsSauvegardees'), []) || []);
@@ -2046,12 +2154,74 @@ function lireEtatInscriptionMat() {
  * N'écrit rien dans les données.
  */
 function composerInscriptionMat() {
+    garderLaPlaceMat(_composerInscriptionMat);
+}
+
+/* LA PAGE NE SAUTE PAS (fiche composée, 2 déc. 2026). Une recomposition peut faire paraître ou partir un bloc AU-DESSUS du
+   champ qu'on vient de toucher (« En points » retire la carte de la structure ; la case des jetons fait paraître « Quel
+   résultat compte après une reprise ? »). Le champ touché reste à la hauteur où il était : l'écart se rend au défilement. */
+
+/**
+ * Ce qu'on vient de toucher dans la fiche (sous le doigt, sous le pointeur, ou au clavier), ou null ; remis à null à
+ * l'ouverture d'une fiche. Noté AVANT le geste (`pointerdown`, `keydown`) : au `change`, le répartiteur des `data-on-change`
+ * a déjà pu lancer la recomposition.
+ */
+let champToucheMat = null;
+function noterChampToucheMat(e) {
+    const fiche = document.getElementById('conteneurEditionPratique');
+    if (fiche && fiche.contains && fiche.contains(e.target)) champToucheMat = e.target;
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+    ['pointerdown', 'keydown', 'change'].forEach((geste) => document.addEventListener(geste, noterChampToucheMat, true));
+}
+
+/** Le premier ancêtre qui défile autour d'un élément, ou null (c'est alors la fenêtre). */
+function _defilantAutourDeMat(el) {
+    for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
+        const debordement = window.getComputedStyle(n).overflowY;
+        if ((debordement === 'auto' || debordement === 'scroll') && n.scrollHeight > n.clientHeight) return n;
+    }
+    return null;
+}
+
+/**
+ * Retouches du 3 déc. 2026 (essai de Grégoire sur iPad) — LA FICHE NE RACCOURCIT PAS SOUS LE DOIGT. Une carte qui part
+ * SOUS le champ touché raccourcit la page ; près du bas, le navigateur la ramène alors de lui-même, et ce mouvement se
+ * voit. La fiche garde donc la plus grande hauteur qu'elle a eue depuis son ouverture (un blanc en bas, au plus la
+ * hauteur d'une carte) ; `chargerPratiquePourModif` la relâche. Avec la carte de l'inscription placée AVANT ce qu'elle
+ * gouverne, plus rien ne bouge au-dessus ni en dessous : aucun défilement n'est à rendre.
+ */
+function calerLaHauteurDeLaFicheMat() {
+    const fiche = document.getElementById('conteneurEditionPratique');
+    if (fiche && fiche.style && fiche.offsetHeight) fiche.style.minHeight = fiche.offsetHeight + 'px';
+}
+
+/** Joue une recomposition, puis rend au défilement l'écart de hauteur du champ touché. Sans champ touché : la joue, c'est tout. */
+function garderLaPlaceMat(composer) {
+    const champ = champToucheMat;
+    const mesurable = !!(champ && champ.isConnected && champ.getBoundingClientRect && champ.offsetParent);
+    const avant = mesurable ? champ.getBoundingClientRect().top : 0;
+    if (mesurable) calerLaHauteurDeLaFicheMat();
+    composer();
+    if (!mesurable || !champ.offsetParent) return;
+    const ecart = champ.getBoundingClientRect().top - avant;
+    if (!ecart) return;
+    const defilant = _defilantAutourDeMat(champ);
+    if (defilant) defilant.scrollTop += ecart; else window.scrollBy(0, ecart);
+}
+
+function _composerInscriptionMat() {
     const carte = document.getElementById('mat-carte-inscription');
     const points = document.getElementById('mat-inscription-points');
     const niveaux = document.getElementById('mat-inscription-niveaux');
     if (!carte || !points || !niveaux) return;
+    composerCartesFicheMat();   // « En points » décide aussi de la carte de la structure
     const etat = lireEtatInscriptionMat();
     carte.classList.toggle('u-hide', !etat.offerte);
+    // Suite des retouches (4 déc. 2026) : la question vit dans « Système de jetons », sous « Jetons de reprise ». Elle se
+    // compose donc AVANT la sortie : la carte de l'inscription peut être absente, la question doit alors l'être aussi.
+    document.getElementById('mat-reprise-compte').classList.toggle('u-hide', !etat.repriseCompte);
+    document.querySelectorAll('input[name="mat-reprise-compte"]').forEach(r => { r.disabled = etat.repriseCompteVerrouillee; });
     if (!etat.offerte) return;
     // Type « Cumulative » : une case (elle se décoche) ; type « Hybride » : deux choix, dont l'un est toujours coché.
     points.type = etat.caseSeule ? 'checkbox' : 'radio';
@@ -2059,8 +2229,6 @@ function composerInscriptionMat() {
     if (!etat.caseSeule) niveaux.checked = !points.checked;
     points.disabled = niveaux.disabled = etat.inscriptionVerrouillee;
     document.getElementById('mat-inscription-figee').classList.toggle('u-hide', !etat.figee);
-    document.getElementById('mat-reprise-compte').classList.toggle('u-hide', !etat.repriseCompte);
-    document.querySelectorAll('input[name="mat-reprise-compte"]').forEach(r => { r.disabled = etat.repriseCompteVerrouillee; });
 }
 
 /** À l'ouverture de la fiche : les deux réglages tels que la pratique les porte, puis la carte composée. */
@@ -2117,6 +2285,7 @@ function onInscriptionChangeMat() {
 }
 window.onInscriptionChangeMat = onInscriptionChangeMat;
 window.etatInscriptionMat = etatInscriptionMat;
+window.compositionFicheMat = compositionFicheMat;
 
 /* ===============================
    HANDLERS DU FORMULAIRE (préfixe mat-)
@@ -2126,6 +2295,12 @@ window.etatInscriptionMat = etatInscriptionMat;
  * Handler : Changement du type de pratique
  */
 function changerTypePratiqueMat() {
+    garderLaPlaceMat(_montrerLeTypeChoisiMat);   // fiche composée : l'en-tête, au-dessus du menu, peut changer de hauteur
+    sauvegarderConfigPratiqueMat().then(reposerApresChangementDeTypeMat);
+}
+
+/** Ce que la fiche montre du type choisi au menu, avant l'enregistrement : sa section, son badge, sa description, sa composition. */
+function _montrerLeTypeChoisiMat() {
     const type = getValeurChamp('mat-pratique-type');
     afficherDescriptionTaxonomiqueMat(type);
     afficherConfigurationTypeMat(type);
@@ -2150,7 +2325,19 @@ function changerTypePratiqueMat() {
     }
 
     composerInscriptionMat();   // 2 déc. 2026 : la carte de l'inscription suit le type choisi
-    sauvegarderConfigPratiqueMat();
+}
+
+/**
+ * Fiche composée (2 déc. 2026) — après l'enregistrement d'un changement de type vers « Hybride », les deux blocs redisent
+ * ce que la pratique ENREGISTRÉE fait (ce que rouvrir la fiche montrerait), et leurs verrous se posent. Avant, la section
+ * révélée gardait l'état d'avant le geste. N'écrit rien.
+ * @param {boolean} ecrit - le retour de `sauvegarderConfigPratiqueMat`
+ */
+function reposerApresChangementDeTypeMat(ecrit) {
+    const pratique = _pratiqueEnregistreeMat();
+    if (!ecrit || !pratique || !window.FicheDeuxBlocs || _typeCanonDuMenuMat() !== 'standards') return;
+    poserEtatDeuxBlocsMat(window.FicheDeuxBlocs.etatDepuisConfiguration(pratique.configuration || {}));
+    afficherConstructionNoteMat();
 }
 
 
@@ -2264,7 +2451,7 @@ async function sauvegarderConfigPratiqueMat() {
 
     // Phase 4.C : interdire références à des items démo (Plan §3.4)
     const echelleIdCourante = getValeurChamp('mat-echelle-id');
-    if (echelleIdCourante && typeof BibliothequeUI !== 'undefined' && BibliothequeUI.verifierReferencesPasDemo) {
+    if (echelleIdCourante && echelleIdCourante !== VALEUR_ECHELLE_INTEGREE_MAT && typeof BibliothequeUI !== 'undefined' && BibliothequeUI.verifierReferencesPasDemo) {
         const violationDemo = BibliothequeUI.verifierReferencesPasDemo([
             { id: echelleIdCourante, collection: 'echellesTemplates', labelType: 'échelle' }
         ], { cible: cle('pratiquesConfigurables') });   // chantier du démo : écrire dans la démo n'est pas refusé
@@ -2295,6 +2482,7 @@ async function sauvegarderConfigPratiqueMat() {
     reposerDoubleSeuilApresEcritureMat();   // lots 3 et 4 : une pratique par standards seulement
     etatInscriptionAEcrireMat = null;
     suitesInscriptionMat(pratiqueAvant);   // 2 déc. 2026 : les suites de l'écran simple, si l'un des deux réglages a changé
+    poserAvertissementMethodeResteeMat();   // 4 déc. 2026 : réparée, l'avertissement part
     return true;
 }
 
@@ -2311,9 +2499,12 @@ function _pratiqueEnregistreeMat() {
 function rafraichirBadgeFamilleMat() {
     const badge = document.getElementById('mat-badge-pratique');
     const pratique = _pratiqueEnregistreeMat();
-    // security-ok : `genererBadgeTypePratique` ne rend que des sigles et des phrases du registre.
-    if (badge && pratique) badge.innerHTML = genererBadgeTypePratique(pratique);
-    rafraichirPhraseJetonsHybrideMat();
+    // Fiche composée : l'en-tête peut changer de hauteur avec la famille ; le champ touché garde sa place.
+    garderLaPlaceMat(() => {
+        // security-ok : `genererBadgeTypePratique` ne rend que des sigles et des phrases du registre.
+        if (badge && pratique) badge.innerHTML = genererBadgeTypePratique(pratique);
+        rafraichirPhraseJetonsHybrideMat();
+    });
 }
 
 /**
@@ -2356,6 +2547,81 @@ function rafraichirPhraseJetonsHybrideMat() {
 }
 
 /**
+ * UN TYPE RENDU APRÈS LA DÉNOTATION NE GARDE PAS LA MÉTHODE DU JUGEMENT (3 déc. 2026, tranché par Grégoire : un défaut).
+ * La dénotation pose `calcul_note: { methode: 'jugement_global' }` à la racine, et le moteur lit cette méthode AVANT la
+ * famille (`methodeDeCalculDeLaPratique`, registre). Restée sous un autre type, elle faisait calculer la note comme un
+ * jugement : mesuré, une cumulative dont les copies donnent 86 n'avait plus aucune note. Le champ part : la méthode
+ * redevient celle de la famille. Toute autre méthode portée reste (celle d'un modèle, de l'assistant).
+ * ⚠ La SOURCE seulement : une pratique déjà dans cet état n'est réécrite que par un enregistrement de sa fiche, donc par
+ * un geste de la personne (`poserAvertissementMethodeResteeMat` le lui dit).
+ */
+function rendreLaMethodeALaFamilleMat(pratique, typeCanon) {
+    const portee = pratique && pratique.calcul_note;
+    if (typeCanon && typeCanon !== 'denotation' && portee && portee.methode === 'jugement_global') delete pratique.calcul_note;
+}
+
+/**
+ * LA PRATIQUE EST-ELLE RESTÉE EN MÉTHODE DU JUGEMENT SOUS UN AUTRE TYPE ? (4 déc. 2026) La règle de reconnaissance du
+ * stock : `calcul_note.methode === 'jugement_global'` alors que le type (`type`, sinon `configuration.type`) n'est pas la
+ * dénotation. Une pratique sans type n'est pas jugée. Fonction pure : elle ne lit que la pratique reçue.
+ */
+function pratiqueResteeEnMethodeDuJugement(pratique) {
+    const p = pratique || {};
+    const type = p.type || (p.configuration || {}).type;
+    if (!type || !p.calcul_note || p.calcul_note.methode !== 'jugement_global') return false;
+    return (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(type) : type) !== 'denotation';
+}
+
+// Mots PROPOSÉS (4 déc. 2026), à corriger par Grégoire sur l'aperçu. Textes fixes : aucune donnée de la personne n'y entre.
+const MOTS_METHODE_RESTEE = {
+    titre: 'Cette pratique calcule encore comme une dénotation.',
+    texte: 'Elle a déjà eu le type «\u00a0Dénotation\u00a0», puis en a reçu un autre\u00a0: sa note attend toujours ton jugement. '
+        + 'Tes étudiant·es n’ont donc pas de note, ou gardent celle d’un ancien jugement, quelles que soient leurs évaluations. '
+        + 'Touche «\u00a0Réparer cette pratique\u00a0»\u00a0: la note se calculera de nouveau selon le type affiché. '
+        + 'Rien d’autre ne change, et aucune évaluation n’est modifiée.',
+    // Type hybride (`standards`), mesuré au navigateur le 4 déc. : la note reste juste (la famille calcule), seul l'onglet
+    // « Jugement » du profil reste offert. Dire « pas de note » y serait faux : la fiche a donc deux textes.
+    titreHybride: 'Cette pratique garde une trace de la dénotation.',
+    texteHybride: 'Elle a déjà eu le type «\u00a0Dénotation\u00a0», puis en a reçu un autre. Sa note se calcule bien selon le type affiché, '
+        + 'mais le profil de tes étudiant·es offre encore l’onglet «\u00a0Jugement\u00a0», qui ne sert plus. '
+        + 'Touche «\u00a0Réparer cette pratique\u00a0»\u00a0: l’onglet partira. '
+        + 'Rien d’autre ne change, et aucune évaluation n’est modifiée.',
+    bouton: 'Réparer cette pratique'
+};
+
+/** Les mots de l'avertissement selon le type : en hybride la note est juste, ailleurs elle attend le jugement. */
+function motsDeLaMethodeRestee(pratique) {
+    const p = pratique || {};
+    const type = p.type || (p.configuration || {}).type;
+    const hybride = (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(type) : type) === 'standards';
+    return hybride
+        ? { titre: MOTS_METHODE_RESTEE.titreHybride, texte: MOTS_METHODE_RESTEE.texteHybride, bouton: MOTS_METHODE_RESTEE.bouton }
+        : { titre: MOTS_METHODE_RESTEE.titre, texte: MOTS_METHODE_RESTEE.texte, bouton: MOTS_METHODE_RESTEE.bouton };
+}
+
+/**
+ * L'AVERTISSEMENT EN TÊTE DE LA FICHE (4 déc. 2026) : il paraît quand la pratique ENREGISTRÉE est dans cet état, et part
+ * dès qu'elle ne l'est plus. Il n'écrit rien : seul le geste « Réparer cette pratique » enregistre la fiche.
+ */
+function poserAvertissementMethodeResteeMat() {
+    const hote = document.getElementById('mat-avertissement-methode-restee');
+    if (!hote) return;
+    const enregistree = _pratiqueEnregistreeMat();
+    const restee = pratiqueResteeEnMethodeDuJugement(enregistree);
+    const mots = motsDeLaMethodeRestee(enregistree);
+    hote.innerHTML = restee
+        ? `<strong>${echapperHtml(mots.titre)}</strong> ${echapperHtml(mots.texte)}`
+            + `<p class="u-mt-10" style="margin-bottom: 0"><button type="button" class="btn btn-principal" data-action="reparerMethodeResteeMat">${echapperHtml(mots.bouton)}</button></p>`
+        : '';
+    hote.classList.toggle('u-hide', !restee);
+}
+
+/** Le geste de la personne : la fiche s'enregistre telle qu'elle est affichée, et la méthode restée part avec (`rendreLaMethodeALaFamilleMat`). */
+function reparerMethodeResteeMat() {
+    return sauvegarderConfigPratiqueMat();
+}
+
+/**
  * Applique les champs du formulaire à la pratique en édition.
  *
  * ⚠ C'est le MUTATEUR de `db.modifier` : il reçoit la collection lue DANS la
@@ -2387,6 +2653,7 @@ function appliquerFormulaireDansCollection(lues) {
         configurations[index].configuration.type = type;
     }
     const typeCanon = (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(type) : type);
+    rendreLaMethodeALaFamilleMat(configurations[index], typeCanon);
 
     // Affichage note
     configurations[index].affichageNote =
@@ -2454,7 +2721,9 @@ function appliquerFormulaireDansCollection(lues) {
     // Échelle
     // Lot 1 « Par standards » : l'échelle et son niveau « sans donnée » vont ensemble et se choisissent dans
     // l'assistant ; la carte de l'échelle est masquée pour cette pratique, et le formulaire ne la réécrit pas.
-    if (typeCanon !== 'cibles') configurations[index].configuration.echelleId = getValeurChamp('mat-echelle-id');
+    // 3 déc. 2026 : une échelle intégrée à la pratique (son option n'est pas un id) laisse `echelleId` tel qu'il est.
+    const echelleDuMenu = getValeurChamp('mat-echelle-id');
+    if (typeCanon !== 'cibles' && echelleDuMenu !== VALEUR_ECHELLE_INTEGREE_MAT) configurations[index].configuration.echelleId = echelleDuMenu;
 
     // Système de jetons
     // #853 (relecture de Cowork) : jetons réglés ailleurs (assistant, import) → le moteur ne lit pas le
@@ -2763,7 +3032,7 @@ function afficherForfaitsMat(forfaits, typesTravaux) {
     if (!conteneur) return;
 
     if (!forfaits || forfaits.length === 0) {
-        conteneur.innerHTML = '<p style="color: var(--gris-clair); font-style: italic;">Aucun forfait défini</p>';
+        conteneur.innerHTML = '<p style="color: var(--gris-clair); font-style: italic;">Aucun ensemble défini</p>';
         return;
     }
 
@@ -3761,6 +4030,8 @@ window.mettreAJourNomPratiqueMat = mettreAJourNomPratiqueMat;
 window.mettreAJourDescriptionPratiqueMat = mettreAJourDescriptionPratiqueMat;
 window.mettreAJourDisciplinePratiqueMat = mettreAJourDisciplinePratiqueMat;
 window.sauvegarderConfigPratiqueMat = sauvegarderConfigPratiqueMat;
+window.reparerMethodeResteeMat = reparerMethodeResteeMat;   // l'avertissement d'une pratique restée en méthode du jugement (4 déc. 2026)
+window.pratiqueResteeEnMethodeDuJugement = pratiqueResteeEnMethodeDuJugement;
 window.toggleSystemeJetonsMat = toggleSystemeJetonsMat;
 window.onJetonsActifChangeMat = onJetonsActifChangeMat;
 // Calcul hybride unique (29 nov. 2026) : les gestes du bloc « Construction de la note » (les deux cartes, la liste unique)

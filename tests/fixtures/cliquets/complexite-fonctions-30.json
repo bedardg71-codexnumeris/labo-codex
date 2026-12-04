@@ -76,9 +76,6 @@
  "js/planification-export.js": {
   "construireDonneesModele": 31
  },
- "js/pratiques-gestion.js": {
-  "remplirFormulairePratique": 44
- },
  "js/pratiques/pratique-registre.js": {
   "construireConfigComplete": 49
  },

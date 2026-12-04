@@ -90,8 +90,8 @@ describe('B · les libellés hors registre', () => {
         const src = lire('js/pratiques-gestion.js');
         // ↻ 28 nov. 2026 (familles par réglages, textes 6 à 9 de Grégoire) : les résumés ; les bulles CUM et HYB disent le
         // motif et vivent au registre (banc sentinelle-familles-par-reglages-2026-11-28).
-        expect(src).toContain("'sommative': { nom: 'Cumulative', anglais: 'Traditional Grading', resume: 'Cumul pondéré de toutes les évaluations, sans reprise' }");
-        expect(src).toContain("'standards': { nom: 'Hybride', resume: 'Un cumul où une note peut être révisée' }");
+        expect(src).toContain("'sommative': { anglais: 'Traditional Grading', resume: 'Cumul pondéré de toutes les évaluations, sans reprise' }");
+        expect(src).toContain("'standards': { resume: 'Un cumul où une note peut être révisée' }");
         const registre = lire('js/pratiques/pratique-registre.js');
         expect(registre).toContain("'tout-compte': 'Cumulative : toutes les évaluations sommatives comptent, sans reprise.',");
         expect(registre).toContain("'retenu': 'Hybride : cette pratique retient certaines productions.',");

@@ -483,7 +483,7 @@ test.describe('Tableau de notation · la consigne', () => {
         await kase(page, 1, 1).focus();
         await page.keyboard.press('a');
         await expect(note(page, 1)).toHaveText('–');
-        await expect(page.locator('#tableau-notation-hote tbody tr:nth-child(1) .tn-note-detail')).toHaveText('Ta pratique ne dit pas quelle note donner quand aucun forfait n\'est atteint.');
+        await expect(page.locator('#tableau-notation-hote tbody tr:nth-child(1) .tn-note-detail')).toHaveText('Ta pratique ne dit pas quelle note donner quand aucun ensemble n\'est atteint.');
         expect(erreurs).toEqual([]);
     });
 });
