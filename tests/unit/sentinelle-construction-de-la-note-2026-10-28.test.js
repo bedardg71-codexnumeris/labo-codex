@@ -256,7 +256,7 @@ describe('SOM — les cas qui changent la note', () => {
 });
 
 /* ================================================================ SPÉCIFICATIONS */
-describe('SPE — paliers et forfaits (forme écrite par l\'application)', () => {
+describe('SPE — paliers et ensembles (forme écrite par l\'application)', () => {
     const avec = (copies, pratique = speForfaits()) => note(banc({ pratique, productions: PROD_SPE, evaluations: copies }));
     it('SPE-1 base, seuil 70 : Alice 2 dissertations + examen + dossier → A (100) ; Boréal examen 50 → aucun palier, F (50)', () => {
         const b = banc({ pratique: speForfaits(), productions: PROD_SPE, evaluations: COPIES_SPE });
@@ -269,11 +269,11 @@ describe('SPE — paliers et forfaits (forme écrite par l\'application)', () =>
     it('SPE-3 sans seuil écrit, le seuil est 100 % (#935) : aucune copie à 100 → F (50)', () => {
         expect(avec(COPIES_SPE, speForfaits({ seuil: null })).P).toBe(50);
     });
-    it('SPE-4 sans palier d\'échec et aucun forfait atteint : non constructible, et la cause est dite', () => {
+    it('SPE-4 sans palier d\'échec et aucun ensemble atteint : non constructible, et la cause est dite', () => {
         const b = banc({ pratique: speForfaits({ echec: false }), productions: PROD_SPE, evaluations: COPIES_SPE });
         const n = note(b, DA.BOREAL);
         expect([n.P, n.comparateur]).toEqual([null, null]);
-        expect(n.export[1]).toBe('non constructible – Ta pratique ne dit pas quelle note donner quand aucun forfait n\'est atteint.');
+        expect(n.export[1]).toBe('non constructible – Ta pratique ne dit pas quelle note donner quand aucun ensemble n\'est atteint.');
     });
     it('SPE-C1 non remis avec une note (« non-recu », 90) : pas satisfaisant → B (80)', () => {
         expect(avec(remplacer(COPIES_SPE, DA.ALICE, 'F1', { statutRemise: 'non-recu', noteFinale: 90 })).P).toBe(80);

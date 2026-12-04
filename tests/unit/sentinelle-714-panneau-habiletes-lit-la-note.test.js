@@ -359,8 +359,8 @@ describe('#714 · texte 26 (28 nov. 2026) — la carte nomme la pratique active'
         return jeu;
     };
     it.each([
-        ['sommative', 'Cumulative'], ['standards', 'Hybride'], ['cibles', 'PAN par standards'],
-        ['specifications', 'PAN par spécifications'], ['denotation', 'Dénotation']
+        ['sommative', 'Cumulative'], ['standards', 'Hybride'], ['cibles', 'Par standards'],
+        ['specifications', 'Par spécifications'], ['denotation', 'Dénotation']
     ])('%s → « %s »', (type, nom) => {
         expect(ligne(rendre(monter(avecType(type)), DA.STD).html)).toBe(nom);
     });

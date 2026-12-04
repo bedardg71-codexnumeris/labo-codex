@@ -65,7 +65,7 @@ describe('#343 (c) · récapitulatif ne véhicule plus le malentendu', () => {
         expect(wizard).not.toMatch(/sans grille IDME/);
     });
     it('le récap DEN affiche l\'échelle/grille de rétroaction', () => {
-        const i = wizard.indexOf('Configuration PAN-Dénotation');
+        const i = wizard.indexOf('Configuration Dénotation');
         expect(i).toBeGreaterThan(-1);
         const bloc = wizard.slice(i, i + 1600);
         expect(bloc).toMatch(/Échelle \(rétroaction\)/);

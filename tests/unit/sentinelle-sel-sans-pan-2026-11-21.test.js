@@ -97,7 +97,11 @@ describe('B · les bulles G1, G2 et l\'assistant (A1, A2, A3)', () => {
         const DEBUT_27 = 'CUM = cumulative (moyenne pondérée traditionnelle, souvent dite sommative), HYB = hybride (des niveaux ; la note retient certaines productions), ';
         expect(texte('G5')[0].startsWith(DEBUT_27)).toBe(true);
         const g5 = texte('G5')[0].replace(DEBUT_27, 'CUM = cumulative (un cumul sans reprise ; souvent dite sommative), HYB = hybride (un cumul où une note peut être révisée), ');
-        expect(bulle).toContain(`'cn-pratique-type':\n        '${g5}'`);
+        // ↻ Retouches du 3 déc. 2026 (Grégoire : une seule liste de noms de familles) : la suite de la bulle ne dit plus
+        // « PAN par standards » ni « PAN basée sur des spécifications ».
+        const g5Dec = g5.replace('STD = PAN par standards', 'STD = par standards').replace('SPE = PAN basée sur des spécifications', 'SPE = par spécifications');
+        expect(g5Dec).not.toBe(g5);
+        expect(bulle).toContain(`'cn-pratique-type':\n        '${g5Dec}'`);
         expect(/HYB = ([^(]*)\(/.exec(g5)[1]).not.toMatch(INTERDIT);   // ↻ 27 nov. 2026 : le sigle HYB
     });
     it('l\'assistant : le nom du récapitulatif, la carte de la voie rapide, le titre de la configuration', () => {

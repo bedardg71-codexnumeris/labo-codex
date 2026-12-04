@@ -55,7 +55,7 @@ describe('#528 · les deux aides de l\'échelle forment une paire', () => {
     it('B. LE POINT QUI PORTE LE SENS : les deux sens de traduction sont dits', () => {
         // « dans quel niveau tombe un pourcentage » ↔ « ce que vaut ce niveau »
         expect(plage).toMatch(/^[^\n]*\n\s*'La plage dit dans quel niveau tombe un pourcentage/);
-        expect(valeur).toMatch(/^[^\n]*\n\s*'Ce que vaut ce niveau quand il faut un chiffre/);
+        expect(valeur).toMatch(/^[^\n]*\n\s*'Cette valeur dit ce que vaut ce niveau quand il faut un chiffre/);
     });
 
     it('C. l\'exemple de la plage est celui de l\'échelle de départ : 75 à 84, plus 75 à 89', () => {

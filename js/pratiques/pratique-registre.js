@@ -90,11 +90,11 @@ function normaliserIdPratique(id) {
 const REPRESENTATIONS_PRATIQUES = {
     sommative:      { code: 'SOM', sigle: 'CUM', couleurVar: '--som-orange', famille: 'Cumulative', nom: 'Cumulative' },
     standards:      { code: 'STD', sigle: 'HYB', couleurVar: '--sel-sarcelle', famille: 'Hybride', nom: 'Hybride' },  // « Hybride » (27 nov. 2026)
-    specifications: { code: 'SPE', sigle: 'SPE', couleurVar: '--spe-vert',   famille: 'PAN', nom: 'PAN par spécifications' },
+    specifications: { code: 'SPE', sigle: 'SPE', couleurVar: '--spe-vert',   famille: 'PAN', nom: 'Par spécifications' },
     denotation:     { code: 'DEN', sigle: 'DEN', couleurVar: '--den-violet', famille: 'PAN', nom: 'Dénotation' }, // PRÉN académiquement (voir note ci-dessus)
     // La pratique « Par standards » (lot 1, 21 nov. 2026) : un niveau par cible d'apprentissage, une famille de code à
     // elle. Sous le code « STD », douze branchements l'enverraient au moteur du portfolio (plan du 20 nov., § 2).
-    cibles:         { code: 'CIB', sigle: 'STD', couleurVar: '--std-bleu',   famille: 'PAN', nom: 'PAN par standards' }
+    cibles:         { code: 'CIB', sigle: 'STD', couleurVar: '--std-bleu',   famille: 'PAN', nom: 'Par standards' }
 };
 
 /** Le sigle AFFICHÉ d'un code interne de famille (`pratiques[0]`, `obtenirCode()`) ; un code inconnu passe tel quel. */

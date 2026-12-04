@@ -66,7 +66,12 @@ const RETOUCHES_27_NOV = [['Sommative. La note est', 'Cumulative. La note est'],
     ['une fois « Notes finalisées » cochée', 'une fois « Notes finales » cochée']];
 const retoucher27 = (p) => RETOUCHES_27_NOV.reduce((t, [avant, apres]) => t.replace(avant, apres), p);
 const INTRO_SOMMATIVE = paragraphes('✅ **Introduction et Sommative').map(retoucher27);
-const SPECIFICATIONS = paragraphes('✅ **Spécifications');
+// ↻ Retouches du 3 déc. 2026 (Grégoire) : « ensemble » remplace « forfait », et les familles n'ont plus qu'un nom
+// (« Par spécifications », « Dénotation »). Le fichier TEXTES du 28 oct. garde les mots d'alors ; l'Aide dit ceux-ci.
+const RETOUCHES_3_DEC = [[/PAN – Spécifications/g, 'Par spécifications'], [/PAN – Dénotation/g, 'Dénotation'], [/\bdu forfait\b/g, 'de l\'ensemble'],
+    [/\bau forfait\b/g, 'à l\'ensemble'], [/\ble forfait\b/g, 'l\'ensemble'], [/\bforfaits\b/g, 'ensembles'], [/\bforfait\b/g, 'ensemble']];
+const retoucher3Dec = (p) => RETOUCHES_3_DEC.reduce((t, [avant, apres]) => t.replace(avant, apres), p);
+const SPECIFICATIONS = paragraphes('✅ **Spécifications').map(retoucher3Dec);
 // Le lot 5 des standards sans portfolio retouche ce paragraphe (textes 8, 11 et 12, validés le 29 oct., 21 h 43 à 21 h 47) :
 // chaque paire « aujourd'hui → nouveau » est lue dans son fichier TEXTES, et chacune doit s'appliquer.
 const TEXTES_LOT_5 = lire('plans de travail', 'TEXTES-2026-10-29-standards-lot-5.md');
@@ -82,7 +87,7 @@ const STANDARDS = paragraphes('✅ **Standards, réécriture').map((p) => {
     return retoucher27(faites.reduce((t, [avant, apres]) => t.replace(avant, apres), p).replace(/^PAN – Standards\. /, titre + ' '));
 });
 const STANDARDS_DU_28 = paragraphes('✅ **Standards : validées');
-const DENOTATION = paragraphes('✅ **Dénotation');
+const DENOTATION = paragraphes('✅ **Dénotation').map(retoucher3Dec);
 
 // L'écran, hors de l'Aide : le texte rendu, la source (attributs compris) et le code de js/.
 const { pageHorsAide, sourceHorsAide } = (() => {

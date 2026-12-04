@@ -61,11 +61,11 @@ const TYPE_BADGES = {
     // 27 nov. 2026 (trois familles, décision de Grégoire) : « Sommative » → « Cumulative » (CUM), « Par sélection de
     // productions » → « Hybride » (HYB). `classe` ne bouge pas : la couleur reste celle de la famille.
     'standards': { code: 'HYB', classe: 'sel', label: 'Hybride', description: 'Ta note se construit par cumul, mais une note peut être révisée : ta règle retient certaines productions, ou tes élèves ont des jetons de reprise. D\'autres productions peuvent compter d\'office.' },
-    'specifications': { code: 'SPE', classe: 'spe', label: 'PAN – Spécifications', description: 'Chaque travail est jugé acceptable ou non. La note finale dépend du nombre de spécifications réussies (forfaits).' },
+    'specifications': { code: 'SPE', classe: 'spe', label: 'Par spécifications', description: 'Chaque travail est jugé acceptable ou non. La note finale dépend du nombre de spécifications réussies (ensembles).' },
     // #319 Lot 5 (#318) : DEN reconnue à l'édition (code/couleur du registre canonique,
     // --den-violet). Elle se crée aussi : la carte « Note finale posée, pas calculée » de
     // « Décrire ma pratique », et le « Modèle de base » de « Partir d'un modèle ».
-    'denotation': { code: 'DEN', classe: 'den', label: 'PAN – Dénotation', description: 'Rétroaction qualitative sur des cibles et des critères explicites ; la note certificative est posée par jugement à la fin.' },
+    'denotation': { code: 'DEN', classe: 'den', label: 'Dénotation', description: 'Rétroaction qualitative sur des cibles et des critères explicites ; la note certificative est posée par jugement à la fin.' },
     // Lot 1 de la pratique « Par standards » (21 nov. 2026). Mots PROPOSÉS (plans de travail/TEXTES-2026-11-20-par-standards-lot-1.md).
     // 30 nov. 2026 : la seconde phrase est celle que Grégoire a acceptée le 29 nov. pour définir la pratique (le meilleur
     // niveau est un réglage, plus la définition).
@@ -235,8 +235,8 @@ const ETAPES_WIZARD = {
                 options: [
                     { value: 'moyenne', label: 'Cumulative (CUM)', description: 'Note finale par cumul pondéré des évaluations.' },
                     { value: 'niveaux', label: 'Hybride (HYB)', description: 'Des niveaux (ex. I-D-M-E) ; la note retient certaines productions.' },
-                    { value: 'acceptable', label: 'PAN – Spécifications (SPE)', description: 'Travaux acceptables ou non ; note selon les forfaits réussis.' },
-                    { value: 'jugement', label: 'PAN – Dénotation (DEN)', description: 'Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage explicites ; abandonne la fonction de tri.' },
+                    { value: 'acceptable', label: 'Par spécifications (SPE)', description: 'Travaux acceptables ou non ; note selon les ensembles réussis.' },
+                    { value: 'jugement', label: 'Dénotation (DEN)', description: 'Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage explicites ; abandonne la fonction de tri.' },
                     // Lot 1 de la pratique « Par standards » (21 nov. 2026).
                     { value: 'cibles', label: 'Par standards', description: 'Un niveau par cible d\'apprentissage du cours. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible.' }
                 ]
@@ -444,7 +444,7 @@ const ETAPES_WIZARD = {
                     },
                     {
                         value: 'acceptable',
-                        label: 'Acceptable / Non acceptable avec forfaits',
+                        label: 'Acceptable / Non acceptable avec ensembles',
                         description: 'Chaque travail est jugé acceptable ou non. La note finale dépend du nombre de spécifications réussies.'
                     },
                     {
@@ -452,7 +452,7 @@ const ETAPES_WIZARD = {
                         // professionnel » (commun à toutes les PAN — SKILL_pratiques_notation §2 bis),
                         // mais une note finale POSÉE et non calculée ; abandon du tri, certification conservée.
                         value: 'jugement',
-                        label: 'Note finale posée, pas calculée (PAN – Dénotation)',
+                        label: 'Note finale posée, pas calculée (Dénotation)',
                         description: 'Tu poses la note finale certificative (RREC) selon l\'atteinte de cibles d\'apprentissage explicites, plutôt que de la calculer. La rétroaction en cours de route reste qualitative.'
                     },
                     {
@@ -831,7 +831,7 @@ const ETAPES_WIZARD = {
 
     'choix-modele-bundles': {
         id: 'choix-modele-bundles',
-        titre: 'Forfaits de spécifications',
+        titre: 'Ensembles de spécifications',
         description: 'Choisis un modèle prédéfini ou personnalise',
         branche: 'specifications',
         ordre: 6,
@@ -2113,7 +2113,7 @@ const ID_SIMULATION_PAR_FAMILLE = {
 const REPLI_EXEMPLE_PAR_FAMILLE = {
     'sommative': 'La note finale serait une moyenne pondérée : chaque évaluation compte une fois, selon son poids.',
     'standards': 'La note refléterait le niveau de maîtrise démontré ; une reprise réussie remplace un premier essai.',
-    'specifications': 'La note dépendrait du nombre de spécifications réussies — un forfait atteint, un palier de note.'
+    'specifications': 'La note dépendrait du nombre de spécifications réussies — un ensemble atteint, un palier de note.'
 };
 
 /**
@@ -2209,7 +2209,7 @@ function genererRecapitulatif() {
             'comptage': 'Comptage d\'objectifs',
             'seuils-critiques': 'Seuils critiques',
             'holistique': 'Holistique',
-            'bundles': 'Forfaits de spécifications'
+            'bundles': 'Ensembles de spécifications'
         };
         html += `<p class="wizard-v2-recap-diagnostic-meta">Variante\u00a0: <strong>${varianteLabels[classification.variante] || classification.variante}</strong></p>`;
     }
@@ -2319,7 +2319,7 @@ function genererSectionMateriel(r) {
         // (écarté : les collecter ici, ce serait un second écrivain). Le récapitulatif dit où
         // les régler. En réédition d'une pratique qui porte déjà les deux, la ligne se tait.
         if (r.typePratique === 'specifications' && !_specificationPorteTypesEtForfaits()) {
-            html += '<p><strong>Types de productions et forfaits :</strong> à régler après la création, dans Conception → Pratiques de notation (clique sur la pratique). Tant qu\'ils manquent, aucune note ne peut être calculée.</p>';
+            html += '<p><strong>Types de productions et ensembles :</strong> à régler après la création, dans Conception → Pratiques de notation (clique sur la pratique). Tant qu\'ils manquent, aucune note ne peut être calculée.</p>';
         }
         html += '</div>';
     }
@@ -2372,7 +2372,7 @@ function genererSectionConfiguration(r) {
 
     if (r.typePratique === 'specifications') {
         html += '<div class="wizard-v2-recap-section">';
-        html += '<h4>Configuration PAN-Spécifications</h4>';
+        html += '<h4>Configuration Par spécifications</h4>';
         html += `<p><strong>Seuil d'acceptabilité\u00a0:</strong> ${e(formaterPourcentage(r.seuilAcceptabilite))}</p>`;
         html += `<p><strong>Système de jetons\u00a0:</strong> ${r.utiliserJetons ? 'Activé' : 'Désactivé'}</p>`;
         if (r.utiliserJetons) {
@@ -2386,7 +2386,7 @@ function genererSectionConfiguration(r) {
         const cibles = Array.isArray(r.ciblesDenotation) ? r.ciblesDenotation : [];
         const methodeLabels = { 'mode': 'Mode', 'mediane': 'Médiane', 'moyenne': 'Moyenne' };
         html += '<div class="wizard-v2-recap-section">';
-        html += '<h4>Configuration PAN-Dénotation</h4>';
+        html += '<h4>Configuration Dénotation</h4>';
         html += `<p><strong>Mode :</strong> Éliminée (jugement narratif → note)</p>`;
         html += `<p><strong>Cibles d'apprentissage :</strong> ${cibles.length}</p>`;
         html += `<p><strong>Suggestion statistique :</strong> ${e(methodeLabels[r.methodeSuggestionDen] || r.methodeSuggestionDen || 'Mode')}</p>`;

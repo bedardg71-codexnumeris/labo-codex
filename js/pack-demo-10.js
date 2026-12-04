@@ -7445,7 +7445,7 @@ const PACK_DEMARRAGE = {
     },
     {
       "id": "demo-spe-litt",
-      "nom": "PAN – Spécifications (démo)",
+      "nom": "Par spécifications (démo)",
       "auteur": "Demo Labo Codex",
       "calcul_note": { "methode": "specifications" },
       "jetons": { "actif": true, "delai": { "nombre": 2, "dureeJours": 2 }, "reprise": { "nombre": 2, "maxParProduction": 1, "archiverOriginale": true }, "repriseCiblee": { "actif": true, "nombre": 2, "plafondNote": null } },

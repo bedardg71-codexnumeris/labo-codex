@@ -295,3 +295,48 @@ La bulle du parcours :
 
 Et une douzième, hors chemin, parce que seul un doigt la juge : tous les textes de
 `plans de travail/TEXTES-2026-12-02-infobulles.md` sont à relire.
+
+---
+
+## Retouches du 3 déc. (après l'essai de Grégoire sur l'iPad, aperçu de la demande n° 83)
+
+Même branche, rien dans main, ni bump ni changelog. Deux commits : le comportement et les icônes (`4c9ce5154`), puis les mots, le pointillé et ses captures.
+
+### Ce qui est mesuré, ce qui est inféré
+
+Le conteneur n'a que Chromium : **rien de WebKit ni de l'iPad n'est mesuré ici.** Chaque cause ci-dessous dit son statut.
+
+| Défaut vu par Grégoire | Cause | Statut | Correctif |
+|---|---|---|---|
+| 3 · le mot touché dans un rectangle bleu | La classe `tooltip-cible-active` (contour de 4 px, teinte, pulsation) posée sur le repère quand sa bulle s'ouvre | Mesuré sous Chromium tactile | Un repère ouvert au doigt ne la reçoit plus |
+| 2 · « Source des données : » ouvre aussi le menu voisin | L'étiquette enveloppe le menu ; le clic fabriqué par le navigateur après le toucher l'activait | Mesuré (le focus allait au menu ; il n'y va plus) | Le relâchement du doigt sur un repère est annulé : ni clic ni focus fabriqués |
+| 1 · la page remonte, il faut toucher deux fois | Un défilement survenu après la demi-seconde de grâce refermait la bulle | **Inféré** : Chromium ne remonte pas la page (défilement 0 avant comme après). Ce qui fait défiler WebKit reste inconnu | Deux protections : le clic et le focus fabriqués sont annulés ; la bulle suit son repère quand la page défile, au lieu de se fermer |
+| 6 · le X de la fenêtre ne ferme pas | La fenêtre « Conseil » n'avait pas de hauteur maximale : 1010 px de haut pour celle de la liste. Sur un écran de 820 px de haut, son en-tête sortait par le haut (X à y = −72), et la cible ne faisait que 16 × 24 px | Mesuré. L'orientation de l'iPad de Grégoire (couché) est inférée. **Antérieur au lot** : même mesure avec les fichiers de main | Hauteur bornée à l'écran, corps défilant, X de 44 px |
+
+Le X de quatre autres fenêtres, touché au doigt à 1180 × 820 et à 820 × 1180 : « Conseil » du Suivi du groupe, « Conseil » des Productions, la fiche « Données démo », « Informations confidentielles ». Les huit ferment.
+
+À la souris et au clavier, une étiquette garde son comportement (essai du banc : le clic donne le focus à son champ).
+
+### Le chemin d'essai iPad, rejoué sous Chromium tactile (820 × 1180, démo)
+
+1. Conception › Grilles, une grille ouverte : toucher une fois « Complexité SOLO du critère ». Bulle ouverte ; défilement 0 ; aucun focus ; pas de contour ; rien de sélectionné. Toucher ailleurs : fermée.
+2. Conception › Productions, une production ouverte : toucher une fois la phrase grise sous « Objectif d'apprentissage ». Bulle ouverte ; la page ne bouge pas (927 avant, 927 après) ; aucun focus ; pas de contour.
+3. Labo › Exploration : toucher une fois « Source des données : ». Bulle ouverte ; le menu ne s'ouvre pas et ne prend pas le focus.
+4. Hors de la démo, une étiquette sur un champ modifiable (essai 2 de `tests/integration/infobulle-au-toucher-2026-12-02.spec.js`) : bulle ouverte ; le champ ne prend pas le focus (donc pas de clavier) ; aucun clic fabriqué ; pas de défilement ; pas de contour ; rien de sélectionné ; le champ reste modifiable ensuite.
+5. Suivi › Étudiant·es : aucune icône « i » à l'écran ; la phrase grise porte le renvoi au Cadre.
+
+**Ce qui reste non mesurable sans iPad** : la page qui remonte au premier toucher (point 1), le clavier virtuel, la loupe et la sélection de texte de WebKit au toucher prolongé, le X au doigt réel.
+
+### Point par point
+
+- **5** · L'icône « i » de « Liste des étudiant·es » et sa fenêtre sont retirées. Son texte (le calcul des indices A, C et P) se lit mot pour mot dans la note « Conseil » du Suivi du groupe : les deux venaient de la même fonction. Le repli « Comment lire l'en-tête » couvre les moyennes et les corrélations. **Supposé** : le titre, qui répète son onglet, est masqué comme sur les autres pages sans icône ; le renvoi au Cadre passe sur la phrase grise.
+- **Icônes « i » de l'ancienne forme qui restent** (hors des 65 fiches) : **13 cliquables**, toutes des notes « Conseil ». Neuf fixes : Conception › Productions, Grilles, Cartouches, Pratiques ; Suivi › Groupe (trois : indicateurs, apprentissage, trajectoires) ; Labo › Études (deux : corrélation, jetons). Quatre dessinées par le code : le rapport du profil, et trois blocs du profil d'un·e étudiant·e (Engagement, Habiletés, Accompagnement). S'y ajoutent quatre icônes décoratives, sans geste (Aide, Réglages, import, objectif d'une production).
+- **7** · `cn-echelle-modifier` est sur « Nom de l'échelle » ; « Code » ne porte plus de bulle.
+- **9** · `conception-materiel` et ses deux « i » sont retirés. La phrase utile est sur le titre « Étiquette ta grille ». **Supposé** : à l'accueil de Mon matériel le titre est masqué, donc la bulle ne vit que sur l'écran d'étiquetage. Il ne reste plus aucun bouton « i » de fiche dans l'application ; son mécanisme (`.btn-aide-contextuelle`, l'étage de l'aide) sert encore la fiche « Données démo » ouverte depuis l'Aide. *Inscrit et laissé* : le retrait de ce mécanisme est un lot à lui.
+- **10** · La phrase du parcours 6 est retirée.
+- **8, 11, 12** · Chaque phrase, avant et après, dans `plans de travail/TEXTES-2026-12-02-infobulles.md` (section « Retouches du 3 déc. »), avec ce qui n'est pas changé et pourquoi : `js/pratiques-gestion.js` (non écrit, il dit encore les anciens mots), les noms des pratiques prédéfinies et « PAN-Standards » (l'ancienne famille, devenue « Hybride » : le bon mot est à Grégoire), les Nouvelles, les copies déjà chez les gens.
+- **4** · Le pointillé tient en un bloc, à la fin de `css/accompagnement.css` : le retirer retire le signe partout. Aucun bouton, menu, champ ni repli ne le reçoit (mesuré sur les trois écrans). Captures, 1180 px de large, clair et sombre : `plans de travail/captures-2026-12-03-pointille/` (`echelle-ouverte`, `production-ouverte`, `fiche-pratique`).
+
+### Tests
+
+Vitest : 13 533 essais, tous verts. Break-tests faits pour chaque banc neuf ou adapté sur le fond (icône remise, clé remise sur « Code », mot altéré, code du toucher d'avant). Playwright sous Chromium : les specs touchées passent, sauf cinq essais **déjà rouges sur le code poussé avant les retouches** (rejoués pour le vérifier) : quatre du bandeau de version (`bulle-et-bandeau-2026-11-23`, ligne 193) et un de la carte d'aide du matériel à 1180 × 820 (`carte-aide-materiel-2026-11-13`, ligne 218). WebKit n'est pas passé : le conteneur ne l'a pas.

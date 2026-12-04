@@ -31,6 +31,11 @@ const RETOUCHES_27_NOV = [
     ['Ex\u00a0: Sommative', 'Ex\u00a0: Cumulative'], ['Ex\u00a0: Par sélection de productions', 'Ex\u00a0: Hybride'],
     ['Configuration – Par sélection de productions</h4>', 'Configuration – Hybride</h4>'],
     ['Hybride (N meilleures + Obligatoires)', 'Deux blocs (N meilleures + Obligatoires)'],
+    // ↻ 3 déc. 2026 (retouches du lot des points « i », décisions de Grégoire) : « ensemble » pour « forfait », et les
+    // familles n'ont plus qu'un nom.
+    ['Configuration PAN-Spécifications</h4>', 'Configuration Par spécifications</h4>'], ['Configuration PAN-Dénotation</h4>', 'Configuration Dénotation</h4>'],
+    ['Types de productions et forfaits', 'Types de productions et ensembles'], ['PAN – Spécifications', 'Par spécifications'], ['PAN – Dénotation', 'Dénotation'], ['spécifications réussies (forfaits).', 'spécifications réussies (ensembles).'],
+    ['<strong>Forfaits de spécifications</strong>', '<strong>Ensembles de spécifications</strong>'], ['un forfait atteint, un palier de note.', 'un ensemble atteint, un palier de note.'],
     // ↻ 28 nov. 2026 (second lot du renommage, texte 9) : la seule retouche du jour au récapitulatif.
     ["C'est la méthode traditionnelle, souvent appelée sommative.", "C'est la méthode habituelle, souvent appelée sommative."],
     // ↻ 28 nov. 2026 (familles par réglages, textes 10 et 11 de Grégoire) : les deux descriptions du diagnostic. Le badge

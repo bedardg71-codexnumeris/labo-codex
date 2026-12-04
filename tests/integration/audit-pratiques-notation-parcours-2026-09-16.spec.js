@@ -184,7 +184,7 @@ for (const [code, F] of Object.entries(FAMILLES)) {
                 R.chemin899 = await page.evaluate(() => {
                     const visible = (t) => [...document.querySelectorAll('h4')].some(h => h.textContent.trim() === t && h.offsetParent !== null);
                     const onglet = [...document.querySelectorAll('.sous-navigation button, .sous-navigation a, [data-sous-section]')].map(e => e.textContent.trim());
-                    return { types: visible('Types de productions'), forfaits: visible('Table des forfaits (bundles)'), sectionNommee: onglet.includes('Pratiques de notation') };
+                    return { types: visible('Types de productions'), forfaits: visible('Table des ensembles'), sectionNommee: onglet.includes('Pratiques de notation') };
                 });
             }
             if (code === 'DEN') {
@@ -228,7 +228,7 @@ for (const [code, F] of Object.entries(FAMILLES)) {
         expect(R.etapeFinale, 'l\'assistant doit atteindre le récapitulatif').toBe('recapitulatif');
         expect(R.pratique, 'une pratique doit être enregistrée').not.toBeNull();
         // #899 : la ligne du récapitulatif ne paraît que pour une spécification.
-        const ligne899 = (R.recapitulatif || []).some(l => l.includes('Types de productions et forfaits'));
+        const ligne899 = (R.recapitulatif || []).some(l => l.includes('Types de productions et ensembles'));
         expect(ligne899, 'la ligne #899 du récapitulatif').toBe(code === 'SPE');
         if (code === 'SOM') {
             // Lot 29 (#897) : le verrou coché dans l'assistant (Dissertation 84 < 90 → max 50) s'applique — profil ET export.

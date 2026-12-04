@@ -55,11 +55,11 @@ describe('lot 29 · #901 — quatre phrases de l\'Aide disent ce que fait le cod
     });
 });
 
-describe('lot 29 · #899 — le récapitulatif d\'une spécification dit où régler types et forfaits', () => {
+describe('lot 29 · #899 — le récapitulatif d\'une spécification dit où régler types et ensembles', () => {
     it('la ligne est dans le code, mot pour mot', () => {
         const src = mots(lire('js/wizard-pratique-v2.js'));
         // Lot N6 (#899, la flèche) : « → », comme les autres chemins des pratiques de notation ; le reste mot pour mot.
-        expect(src).toContain('<strong>Types de productions et forfaits :</strong> à régler après la création, dans Conception → Pratiques de notation (clique sur la pratique). Tant qu\\\'ils manquent, aucune note ne peut être calculée.');
+        expect(src).toContain('<strong>Types de productions et ensembles :</strong> à régler après la création, dans Conception → Pratiques de notation (clique sur la pratique). Tant qu\\\'ils manquent, aucune note ne peut être calculée.');
         // Le seul « › » de ce chemin : le texte 5 du lot 5 des standards (validé par Grégoire le 29 oct., 21 h 39), mot pour mot.
         expect(src.split('Conception › Pratiques de notation')).toHaveLength(2);
     });
@@ -70,6 +70,6 @@ describe('lot 29 · #899 — le récapitulatif d\'une spécification dit où ré
         expect(lire('index.html')).toContain('Pratiques de notation');
         const html = lire('index.html');
         expect(html).toMatch(/<h4[^>]*>Types de productions<\/h4>/);
-        expect(html).toMatch(/<h4[^>]*>Table des forfaits \(bundles\)<\/h4>/);
+        expect(html).toMatch(/<h4[^>]*>Table des ensembles<\/h4>/);
     });
 });

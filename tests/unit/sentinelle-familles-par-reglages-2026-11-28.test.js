@@ -173,8 +173,8 @@ describe('B · les trois PAN ne changent pas ; le calcul suit le type', () => {
     it('STD, SPE, DEN : leur sigle, sans motif, quels que soient leurs jetons', () => {
         for (const jetons of [undefined, J.refuses, J.uneReprise]) {
             const avec = (p) => Object.assign(p, jetons ? { jetons } : {});
-            expect(famille(avec({ type: 'cibles' }))).toMatchObject({ sigle: 'STD', famille: 'PAN', nom: 'PAN par standards', cle: 'cibles', motif: null, survol: null });
-            expect(famille(avec({ type: 'specifications' }))).toMatchObject({ sigle: 'SPE', famille: 'PAN', nom: 'PAN par spécifications', motif: null });
+            expect(famille(avec({ type: 'cibles' }))).toMatchObject({ sigle: 'STD', famille: 'PAN', nom: 'Par standards', cle: 'cibles', motif: null, survol: null });
+            expect(famille(avec({ type: 'specifications' }))).toMatchObject({ sigle: 'SPE', famille: 'PAN', nom: 'Par spécifications', motif: null });
             expect(famille(avec({ type: 'denotation' }))).toMatchObject({ sigle: 'DEN', famille: 'PAN', nom: 'Dénotation', motif: null });
         }
         expect(famille({ pratiques: ['CIB'] }).sigle).toBe('STD');   // « CIB » ne s'affiche nulle part
@@ -220,7 +220,7 @@ describe('C · les lecteurs passent par la famille déduite', () => {
     it('la fiche : le badge et sa bulle', () => {
         expect(G.genererBadgeTypePratique(sommativeAReprises)).toBe('<span class="badge-type-pratique badge-type-std" title="Hybride : cette pratique offre des jetons de reprise.">HYB</span>');
         expect(G.genererBadgeTypePratique(standardsToutes)).toBe('<span class="badge-type-pratique badge-type-som" title="Cumulative : toutes les évaluations sommatives comptent, sans reprise.">CUM</span>');
-        expect(G.genererBadgeTypePratique({ type: 'specifications' })).toContain('title="PAN – Spécifications — ');
+        expect(G.genererBadgeTypePratique({ type: 'specifications' })).toContain('title="PAN – Spécifications — ');   // dessiné par js/pratiques-gestion.js, que les retouches du 3 déc. n'écrivent pas
         expect(G.genererBadgeTypePratique({ type: 'specifications' })).toMatch(/>SPE<\/span>$/);
         expect(G.genererBadgeTypePratique({ type: 'inconnu' })).toBe('');
     });
@@ -453,9 +453,10 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         const assistant = source('js/wizard-pratique-v2.js');
         expect(assistant).toContain(`'sommative': { code: 'CUM', classe: 'som', label: 'Cumulative', description: '${t('R10')[0]}' }`);
         expect(assistant).toContain(`'standards': { code: 'HYB', classe: 'sel', label: 'Hybride', description: '${t('R11')[0]}' }`);
-        // R12 : le début seulement ; la suite de la bulle (STD, SPE, DEN) est celle d'avant.
-        expect(source('js/accompagnement-contenu-hover.js')).toContain(`'cn-pratique-type':\n        '${t('R12')[0]} STD = PAN par standards (un niveau par cible d'apprentissage), `
-            + 'SPE = PAN basée sur des spécifications (contrat), DEN = dénotation (pratiques réduisant ou éliminant la notation).');
+        // R12 : le début seulement. ↻ Retouches du 3 déc. 2026 (Grégoire : une seule liste de noms de familles) : la suite
+        // dit « par standards » et « par spécifications », plus « PAN par standards » ni « PAN basée sur des spécifications ».
+        expect(source('js/accompagnement-contenu-hover.js')).toContain(`'cn-pratique-type':\n        '${t('R12')[0]} STD = par standards (un niveau par cible d'apprentissage), `
+            + 'SPE = par spécifications (contrat), DEN = dénotation (pratiques réduisant ou éliminant la notation).');
         const html = lire('index.html');
         expect(html.indexOf(t('R4')[0])).toBeLessThan(html.indexOf(t('R5')[0]));
         // Les deux lignes vivent dans la carte « Note » des pratiques, avant celle de STD.

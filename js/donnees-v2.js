@@ -1241,7 +1241,7 @@
     function formaterTypePratique(type) {
         const types = {
             'pan-standards': 'Hybride',
-            'pan-specifications': 'PAN-Spécifications',
+            'pan-specifications': 'Par spécifications',
             'sommative': 'Cumulative',
             'configurable': 'Configurable'
         };

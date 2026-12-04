@@ -166,7 +166,7 @@
         }
         if (famille === 'specifications') {
             var tt = _lire(config, 'typesTravaux');
-            return Array.isArray(tt) ? (tt.length + ' type(s) de travaux') : 'Forfaits par type de travaux';
+            return Array.isArray(tt) ? (tt.length + ' type(s) de travaux') : 'Ensembles par type de travaux';
         }
         if (famille === 'sommative') return 'Toutes les évaluations comptent';
         // STD
@@ -339,14 +339,14 @@
      * donc qu'une source pour ces quatre libellés.
      */
     var MODELES_FORFAITS = [
-        { value: 'sciences',     label: 'Forfaits progressifs',
-          description: 'Plusieurs forfaits, du plus exigeant au plus accessible. Les reprises sont limitées.' },
-        { value: 'simple',       label: 'Forfait unique',
-          description: 'Un seul forfait pour tous les travaux. Configuration minimale.' },
-        { value: 'litterature',  label: 'Forfaits flexibles',
-          description: 'Plusieurs forfaits, avec de la place pour la révision et la reprise.' },
+        { value: 'sciences',     label: 'Ensembles progressifs',
+          description: 'Plusieurs ensembles, du plus exigeant au plus accessible. Les reprises sont limitées.' },
+        { value: 'simple',       label: 'Ensemble unique',
+          description: 'Un seul ensemble pour tous les travaux. Configuration minimale.' },
+        { value: 'litterature',  label: 'Ensembles flexibles',
+          description: 'Plusieurs ensembles, avec de la place pour la révision et la reprise.' },
         { value: 'personnalise', label: 'Personnalisé',
-          description: 'Crée tes propres forfaits de spécifications.' }
+          description: 'Crée tes propres ensembles de spécifications.' }
     ];
 
     /**
@@ -399,7 +399,7 @@
             // disciplines — le commentaire de MODELES_FORFAITS le dit déjà.
             var modele = _lire(config, 'modeleBundle');
             var bundles = _lire(config, 'tableBundles');
-            out.push(_row('forfaits', 'Forfaits (bundles)',
+            out.push(_row('forfaits', 'Ensembles',
                 modele ? libelleModeleForfaits(modele)
                        : (Array.isArray(bundles) ? (bundles.length + ' palier(s)') : '—'), 'revisabilite'));
         }

@@ -83,7 +83,7 @@ describe('C2-c · récit de calcul SPE (traçabilité additive)', () => {
 
     it('CONTRAT : recit rempli, famille SPE, sorts dans l\'énumération', () => {
         expect(recit.famille).toBe('SPE');
-        expect(recit.pratiqueNom).toBe('PAN par spécifications');
+        expect(recit.pratiqueNom).toBe('Par spécifications');
         expect(recit.resultats.length).toBe(4); // un par type de travail
         recit.resultats.forEach(r => {
             expect(SORTS_VALIDES).toContain(r.sort);

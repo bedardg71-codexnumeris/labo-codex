@@ -190,7 +190,7 @@ describe('#540-B/E — l\'infobulle des deux champs dit la même règle', () => 
         const i = HOVER.indexOf("'reglages-cours-ponderation-heures':");
         expect(i).toBeGreaterThan(-1);
         const passage = HOVER.slice(i, HOVER.indexOf("\n    '", i + 10));
-        expect(passage).toContain('(Théorie + labo) × 15 = les heures d\\\'enseignement');
+        expect(passage).toContain('(Théorie + labo) × 15 donne les heures d\\\'enseignement');
         expect(passage).toContain('(2 + 2) × 15 = 60 heures');
         expect(passage.replace(/' \+\s*'/g, '')).toContain('ce total d\\\'heures qui reste l\\\'invariant');   // la chaîne est écrite en morceaux
         expect(passage).not.toContain('compte les semaines');
