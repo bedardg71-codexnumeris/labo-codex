@@ -28,6 +28,10 @@ import { attendreApplication } from './harness/attendre-application.js';
 // dit CUM (avec son survol) à côté du nom « Hybride ». Mesuré sous Chromium : c'est la seule différence due au lot ; les
 // autres écarts de Chromium (largeurs en pixels, « Ctrl+Z » pour « ⌘Z ») tiennent à la plateforme. À rejouer sous WebKit.
 //
+// ↻ 4 déc. 2026 (assemblage de la 1.265.0, le vocabulaire des ensembles) — référence reprise par EPINGLER=1 sous WebKit, sur le
+// Mac. Seul écart, deux fois, pour « Par spécifications » (écrans « note » et « résultats ») : « quand aucun forfait n'est
+// atteint » se lit « quand aucun ensemble n'est atteint ».
+//
 // L'horloge est fixée (le trimestre créé en coulisse suit la date du jour) ; les identifiants générés sont neutralisés.
 // Break-test (21 nov. 2026) : journal en fin de fichier.
 

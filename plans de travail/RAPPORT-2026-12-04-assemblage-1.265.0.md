@@ -1,6 +1,8 @@
 # Rapport — assemblage de la 1.265.0 (4 déc. 2026)
 
-**ARRÊTÉ UNE SECONDE FOIS à 7 h 22, sur un rouge neuf au verdict (§ 7) : rien n'est en ligne, rien n'est sur `main`.** Après le redémarrage du Mac, la mémoire tient (83 → 81 %). Le demi-morceau 1b rend 3 rouges hors de la base, dans `ortho-menu-vue-orthopedagogie.spec.js` : le banc de la 1.264.0 n'attend pas la ligne « Parcours guidé » que ce lot ajoute au menu de la vue d'orthopédagogie. 38 demi-morceaux sur 40 ne sont pas joués.
+**À 8 h 05, deuxième reprise (§ 8) : le banc du menu est aligné sur décision relayée par Cowork, 61 bancs rejoués seuls sous WebKit sans rouge venant du code, et le verdict complet est relancé sur le sommet de ce commit. Tant que ce paragraphe n'est pas suivi d'une entrée de `RELAIS.md`, rien n'est en ligne.**
+
+*Deuxième arrêt, pour mémoire :* **ARRÊTÉ UNE SECONDE FOIS à 7 h 22, sur un rouge neuf au verdict (§ 7) : rien n'est en ligne, rien n'est sur `main`.** Après le redémarrage du Mac, la mémoire tient (83 → 81 %). Le demi-morceau 1b rend 3 rouges hors de la base, dans `ortho-menu-vue-orthopedagogie.spec.js` : le banc de la 1.264.0 n'attend pas la ligne « Parcours guidé » que ce lot ajoute au menu de la vue d'orthopédagogie. 38 demi-morceaux sur 40 ne sont pas joués.
 
 *Premier arrêt, pour mémoire :* **ARRÊTÉ à 5 h 38, avant le verdict : rien n'est en ligne, rien n'est sur `main`.** Aucun rouge neuf n'a été vu. Le verdict WebKit complet n'a pas pu être pris : la mémoire du Mac ne le tient pas ce matin (§ 6). Cause mesurée sur `main` intact aussi : ce ne sont pas les lots. **Il faut redémarrer le Mac, puis relancer le verdict** ; tout le reste est prêt sur la branche, poussée sur origin. `main` reste à `34011778c` (1.264.0).
 
@@ -210,3 +212,99 @@ Outil d'origine (`~/Library/Caches/labo-codex-verdict/pas.sh`, seuil de 60 % int
 3. Vert : comme au § 6, point 3.
 
 **Non jugé** : 38 demi-morceaux sur 40 ; le reste du § 6 inchangé.
+
+## 8. Deuxième reprise (7 h 23) — le banc aligné, 61 bancs rejoués, le verdict relancé
+
+Décision relayée par Cowork : la ligne « Parcours guidé » du menu est voulue (l'entrée du parcours, essayée par Grégoire). Règle des passages : un essai en retard sur un texte ou une ligne VOULUS par les lots s'aligne sans arrêt et se liste ici ; un rouge du code, ou de cause incertaine, arrête.
+
+### Les essais alignés (deux fichiers, aucun code touché)
+
+1. `ortho-menu-vue-orthopedagogie.spec.js` : le menu de la vue d'orthopédagogie attend « Parcours guidé » après « Vue étendue » (trois endroits), et `menuTient` y compte 3 lignes au lieu de 2 (deux endroits).
+2. `harness/vue-simple-modeles-actuels.reference.json` (référence du banc `vue-simple-modeles-actuels-epingles`) : reprise par `EPINGLER=1` sous WebKit, la procédure du banc. **Seul écart, deux fois**, modèle « Par spécifications », écrans « note » et « résultats » : « Ta pratique ne dit pas quelle note donner quand aucun forfait n'est atteint » se lit « … aucun ensemble … ». C'est le vocabulaire du lot (« Ensembles de productions »). Le banc était rouge avant (hors de la base), vert après.
+
+### Les dix bancs qui lisent `#entete-menu-panneau`
+
+Un banc à la fois, `caffeinate -i`, reprise de la configuration.
+
+| Banc | Résultat | |
+|---|---|---|
+| `ortho-menu-vue-orthopedagogie` | 1 flaky,  3 passed (19.4s) | vert |
+| `en-tete-epure-2026-11-07` | 1 skipped,  8 passed (9.7s) | vert |
+| `modal-soutien` | 2 passed (2.2s) | vert |
+| `menu-demo-2026-11-16` | 4 passed (6.0s) | vert |
+| `ortho-lot-1-dossier-seance-niveau` | 1 flaky,  2 passed (19.4s) | vert |
+| `parcours-1-et-2-2026-11-08` | 1 flaky,  1 skipped,  6 passed (19.6s) | vert |
+| `parcours-2-ma-classe-2026-11-09` | 1 skipped,  5 passed (51.2s) | vert |
+| `parcours-7-lire-ta-classe-2026-11-09` | 1 flaky,  3 skipped,  7 passed (13.3m) | vert |
+| `vue-simple` | 61 passed (2.8m) | vert |
+| `parcours-8-commentaires-2026-11-09` | 1 failed,  5 skipped,  10 passed (1.1m) | code 1 |
+
+- `parcours-8-commentaires` : son rouge est celui de la ligne 623 (« 820 px : aucun avis ne couvre la bulle »), dans la base du Mac.
+- `parcours-7-lire-ta-classe` : la ligne 698 (« les refus validés le 9 nov. ») a dépassé ses 180 s au premier essai (`page.click`), verte au second ; le banc a pris 13 min 20 et l'outil l'a passé en arrière-plan malgré la règle (rien d'autre n'a été lancé avant sa fin). Ce matin (§ 3) il était vert au premier essai. **Cause non cherchée.**
+- `ortho-menu-vue-orthopedagogie`, ligne 110 : verte au second essai (au premier, `body` n'avait pas `vue-ortho` en 5 s).
+
+### Le recensement : 51 autres bancs
+
+Critère, mesuré par `grep` sur `tests/integration/*.spec.js` : le banc nomme la vue d'orthopédagogie (`ortho`, `vue-ortho`, `rencontres-`), la fiche d'une pratique (`mat-`, `MaPratique`, `pratiques-gestion`), l'assistant (`wizard`, `Assistant`), l'ancien ou le nouveau vocabulaire (forfait, Variante, Classique, PAN –, Hybride, Cumulative, Par standards, Par spécifications, Jetons de reprise, Ensembles), ou l'aide et un de ces mots. Union : 72 bancs ; 17 déjà joués depuis les fusions (§ 3, § 7, demi-morceaux 1a et 1b) ; 4 sont dans les dix du menu ; **restent 51, tous joués**.
+
+| Banc | Résultat | |
+|---|---|---|
+| `1007-lignes-notes-2b` | 4 passed (10.3s) | vert |
+| `aide-lot-4-1152` | 1 passed (1.3s) | vert |
+| `audit-parcours-sommatif-2026-09-24` | 1 passed (15.4s) | vert |
+| `audit-pratiques-notation-parcours-2026-09-16` | 5 passed (4.2s) | vert |
+| `barre-outils-compacte` | 1 flaky,  29 passed (2.1m) | vert |
+| `bibliotheque-deux-colonnes-1156` | 1 skipped,  18 passed (34.6s) | vert |
+| `bibliotheque-deux-colonnes-1158` | 1 skipped,  10 passed (22.8s) | vert |
+| `bibliotheques-menu-1147` | 14 passed (37.3s) | vert |
+| `cadre-763-pratique-appliquee-visible` | 1 passed (1.3s) | vert |
+| `calcul-hybride-fiche-deux-blocs` | 8 passed (8.3s) | vert |
+| `carac-476-volet2-duplication` | 33 passed (22.1s) | vert |
+| `carte-aide-materiel-2026-11-13` | 1 failed,  8 passed (42.5s) | code 1 |
+| `chaines-etapes-1149-lot-3b` | 1 skipped,  9 passed (53.3s) | vert |
+| `comparateur-par-standards` | 3 passed (2.7s) | vert |
+| `comparateur-synthese-2026-11-21` | 2 passed (3.2s) | vert |
+| `demo-par-standards-2026-11-22` | 4 passed (31.2s) | vert |
+| `denotation-creation-DEN3` | 1 passed (1.2s) | vert |
+| `depistage-542-3c3-carte-structure` | 3 passed (2.4s) | vert |
+| `depistage-542-niveau-global-selon-pratique` | 3 passed (2.4s) | vert |
+| `deux-temps-modelisation-2026-11-12` | 6 passed (37.9s) | vert |
+| `import-pratiques-inter-trimestre-briqueC` | 7 passed (5.0s) | vert |
+| `jetons-par-defaut-29-oct` | 3 passed (3.9s) | vert |
+| `lot-a-anonymisation-enregistre` | 1 failed,  6 passed (30.3s) | code 1 |
+| `lot-e1-conception-creer-ou-modifier` | 11 passed (37.9s) | vert |
+| `maquettes-decouvrabilite-326` | 2 passed (2.6s) | vert |
+| `materiel-aide-accompagnement` | 2 passed (7.9s) | vert |
+| `modele-fourni-non-supprimable` | 7 passed (14.2s) | vert |
+| `modele-par-standards` | 1 skipped,  4 passed (4.5s) | vert |
+| `ortho-lot-2-episodes-interventions` | 5 passed (20.3s) | vert |
+| `pages-sans-doublons-2026-11-07` | 5 skipped,  3 passed (5.8s) | vert |
+| `palette-evaluation-compacte` | 1 flaky,  15 passed (1.3m) | vert |
+| `palette-retroaction-compacte` | 1 flaky,  21 passed (1.3m) | vert |
+| `par-standards-lot-2-inscrire` | 6 passed (7.5s) | vert |
+| `par-standards-lots-3-4` | 1 flaky,  6 passed (10.0s) | vert |
+| `par-standards-niveau-retenu` | 3 passed (7.4s) | vert |
+| `pratique-edition-preserve-enveloppe` | 2 passed (1.9s) | vert |
+| `pratique-std-voyage` | 1 skipped,  10 passed (8.3s) | vert |
+| `pratiques-898-echelle-a-l-adoption` | 1 failed | code 1 |
+| `pratiques-909-903-ce-que-l-ecran-promet` | 2 passed (8.7s) | vert |
+| `renommer-pratique-bibliotheque` | 13 passed (28.2s) | vert |
+| `repertoires-bibliotheque-L2-rendu` | 1 passed (1.2s) | vert |
+| `retouches-1262-2026-12-01` | 7 passed (14.4s) | vert |
+| `sentinelle-717-editeur-cibles` | 2 passed (2.7s) | vert |
+| `standards-sans-portfolio-lot-4` | 2 passed (2.4s) | vert |
+| `standards-sans-portfolio-lot-5` | 2 passed (2.4s) | vert |
+| `tableau-de-notation-1` | 10 skipped,  22 passed (24.6s) | vert |
+| `vue-simple-modeles-actuels-epingles` | 2 passed (5.9s) | vert |
+| `vue-simple-points` | 14 passed (48.9s) | vert |
+| `vue-simple-trois-familles` | 5 passed (11.7s) | vert |
+| `wizard-577-reperes-echelle-rendu` | 1 passed (1.7s) | vert |
+| `wizard-910-choix-echelle` | 1 passed (1.3s) | vert |
+
+Les trois codes 1 : `carte-aide-materiel` (I1 · 1180 × 820), `lot-a-anonymisation-enregistre` (R5) et `pratiques-898-echelle-a-l-adoption` (#898), **tous trois dans la base du Mac**. Verts au second essai : `barre-outils-compacte`, `palette-evaluation-compacte`, `palette-retroaction-compacte`, `par-standards-lots-3-4`, `ortho-lot-1-dossier-seance-niveau`, `parcours-1-et-2`.
+
+**Limite du recensement** : il lit les mots des bancs, pas ce que chaque banc affiche. Un banc qui traverse une de ces surfaces sans la nommer n'y est pas ; le verdict complet le joue.
+
+### La mémoire pendant ces passages
+
+De 7 h 23 à 8 h 02, 61 bancs : mémoire libre entre 82 et 84 %, « Pages stored in compressor » de 1 744 Mo (7 h 06) à 1 501 Mo (8 h 02). Aucune dérive.

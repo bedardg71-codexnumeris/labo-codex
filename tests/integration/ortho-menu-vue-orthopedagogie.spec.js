@@ -88,9 +88,10 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
         await expect(page.locator('#orthopedagogie-hote .ortho-titre')).toHaveText('Aide en français (fictif)');
         await expect(page.locator('#orthopedagogie-hote #ortho-eleves-sans-dossier .ortho-ligne')).toHaveCount(1);
 
-        // Dans la vue : une seule ligne, « Vue étendue ». Elle ramène ; la ligne « Vue d'orthopédagogie » y est, avec son autre sous-titre.
+        // Dans la vue : « Vue étendue » et, depuis la 1.265.0, « Parcours guidé » (l'entrée du parcours « Ouvrir ton service »).
+        // « Vue étendue » ramène ; la ligne « Vue d'orthopédagogie » y est, avec son autre sous-titre.
         await page.locator('#entete-menu-bouton').click();
-        await expect(lignesDuMenu(page)).toHaveText(['Vue étendue']);
+        await expect(lignesDuMenu(page)).toHaveText(['Vue étendue', 'Parcours guidé']);
         await page.locator('#menu-ortho-etendue').click();
         await expect(page.locator('body')).not.toHaveClass(/vue-ortho/);
         await page.locator('#entete-menu-bouton').click();
@@ -191,8 +192,8 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
 
             // D1 — le menu de l'écran des trois questions (la vue est posée) : « Signaler » et « Vue étendue ».
             await page.locator('#entete-menu-bouton').click();
-            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Signaler', /^Vue étendue/]);
-            expect(await menuTient(page)).toBe(2);
+            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Signaler', /^Vue étendue/, /^Parcours guidé/]);
+            expect(await menuTient(page)).toBe(3);
             await page.keyboard.press('Escape');
 
             // D3 — par la carte de l'accueil (vue étendue) : la phrase d'avant, inchangée.
@@ -212,9 +213,9 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             // D2 — dans la vue : « Signaler » et « Vue étendue », pas « Aide ». La fenêtre du rapport s'ouvre sans quitter la vue.
             await page.locator('#orthopedagogie-hote').getByRole('button', { name: 'Processus et échelle' }).click();
             await page.locator('#entete-menu-bouton').click();
-            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Signaler', /^Vue étendue/]);
+            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Signaler', /^Vue étendue/, /^Parcours guidé/]);
             await expect(page.locator('#entete-menu-panneau > [data-param="aide"]')).toBeHidden();
-            expect(await menuTient(page)).toBe(2);
+            expect(await menuTient(page)).toBe(3);
             await page.locator('#entete-menu-panneau > [data-action="ouvrirModalRapportBug"]').click();
             await expect(page.locator('#modalRapportBug')).toBeVisible();
             await expect(page.locator('body')).toHaveClass(/vue-ortho/);
