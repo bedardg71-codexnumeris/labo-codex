@@ -46,6 +46,29 @@ RAZ='\033[0m'
 REPO_ROOT=$(git rev-parse --show-toplevel)
 TESTS_DIR="$REPO_ROOT/tests"
 
+# ─────────────────────────────────────────────────────────────────────────────
+# Étape 0 — barrière des identités réelles (10 nov. 2026)
+# ─────────────────────────────────────────────────────────────────────────────
+#
+# La même vérification qu'au commit, pour ce qui serait passé par un autre
+# chemin (`--no-verify`, un commit fait sans les crochets, une autre machine).
+# EN PREMIER : avant la sortie « node_modules absent » et avant Vitest, parce
+# qu'un refus qui tient en une fraction de seconde n'a pas à attendre trente
+# secondes, et qu'il ne dépend pas des essais. Elle juge CHAQUE commit qui part
+# et n'est encore sur aucune branche du serveur : un nom ajouté puis retiré deux
+# commits plus loin partirait quand même dans l'historique.
+#
+# git donne les refs poussées sur stdin, UNE fois : on les garde, la barrière
+# les lit ici et la sentinelle Playwright les relit plus bas.
+# Doc : docs/securite/BARRIERE-IDENTITES.md
+# (Lancé à la main dans un terminal, stdin n'est pas un tube : rien à lire.)
+if [ -t 0 ]; then ENTREE_PUSH=''; else ENTREE_PUSH=$(cat); fi
+if command -v node >/dev/null 2>&1 && [ -f "$REPO_ROOT/scripts/barriere-identites.mjs" ]; then
+    if ! printf '%s\n' "$ENTREE_PUSH" | node "$REPO_ROOT/scripts/barriere-identites.mjs" --push "${1:-origin}"; then
+        exit 1
+    fi
+fi
+
 # Si la suite n'est pas installée, on n'ennuie pas le développeur. Le hook
 # pré-commit J reste actif, et la branche passera /ultrareview avant merge.
 if [ ! -d "$TESTS_DIR/node_modules" ]; then
@@ -133,7 +156,7 @@ while read -r _ref_locale sha_local _ref_distante sha_distant; do
 
     FICHIERS="$FICHIERS$(git diff --name-only "$sha_distant" "$sha_local" 2>/dev/null)
 "
-done
+done < <(printf '%s\n' "$ENTREE_PUSH")
 
 # Le motif vit dans UN seul fichier, partagé avec scripts/pousser.sh : deux
 # copies finiraient par diverger, et la divergence se verrait le jour où l'une
