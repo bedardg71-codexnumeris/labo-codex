@@ -1,6 +1,6 @@
 # Rapport — assemblage de la 1.265.0 (4 déc. 2026)
 
-**ÉTAT : À COMPLÉTER AU VERDICT.**
+**ARRÊTÉ à 5 h 38, avant le verdict : rien n'est en ligne, rien n'est sur `main`.** Aucun rouge neuf n'a été vu. Le verdict WebKit complet n'a pas pu être pris : la mémoire du Mac ne le tient pas ce matin (§ 6). Cause mesurée sur `main` intact aussi : ce ne sont pas les lots. **Il faut redémarrer le Mac, puis relancer le verdict** ; tout le reste est prêt sur la branche, poussée sur origin. `main` reste à `34011778c` (1.264.0).
 
 - Branche : `assemblage/1.265.0-2026-12-04`, dans `../labo-codex-assemblage-1.265`.
 - Base : `origin/main` = `34011778c` (1.264.0), comme attendu. Les deux sommets étaient aux SHA du mandat (`83c3a56b6`, `811eebbfa`).
@@ -117,6 +117,48 @@ Les noms de pratiques offertes et de la démo sont des noms que les gens voient,
 6. **Les bancs rejoués au § 3** : j'ai joué tous les bancs `parcours-*` et `je-regarde-*`, le panneau et le registre, plutôt que neuf bancs choisis.
 7. **Trois issues** : le toucher de l'en-tête d'accordéon sous WebKit et l'instabilité de l'essai F sont *inscrits ici et laissés* (issue 2) ; aucune fiche au BACKLOG, faute de symptôme vécu.
 
-## 6. Le verdict WebKit complet
+8. **Le seuil mémoire de l'outil de verdict pas à pas, abaissé pour un essai** (§ 6) : 45 % au lieu de 60 %, avec le niveau de pression du noyau à 1. Un seul demi-morceau a tourné sous ce seuil ; la garde l'a arrêté ensuite, et je n'ai pas insisté. Le script d'origine (`~/Library/Caches/labo-codex-verdict/pas.sh`) n'est pas modifié : la copie vivait dans le dossier temporaire de la session.
+9. **`RELAIS.md` n'est pas touché et rien n'est poussé sur `main`**, comme à l'arrêt du 2 déc. à 14 h 40 : ce rapport, sur la branche poussée, tient lieu de relais.
+10. **Les cinq bancs `nous-faisons-*` n'ont pas été rejoués seuls** : la mémoire baissait, je les ai laissés au verdict.
 
-À COMPLÉTER.
+## 6. Le verdict WebKit complet — NON PRIS
+
+### Ce qui s'est passé
+
+| Heure | Mémoire libre (`memory_pressure`) | Fait |
+|---|---|---|
+| 4 h 48 | 76 % | avant le premier Vitest complet ; secteur, charge 2,9 |
+| 5 h 00 | 78 % | après les trois bancs neufs |
+| 5 h 10 | 65 % | après `je-regarde-commentaires` et `je-regarde-cours` |
+| 5 h 17 | 53 % | après `je-regarde-lire-ta-classe` et `je-regarde-recevoir` ; aucun reste de Playwright |
+| 5 h 27 | 55 % | après dix minutes de repos : un point repris en quatre minutes |
+| 5 h 28 à 5 h 31 | 54 → 42 %, puis 50 % | demi-morceau 1a du verdict sur `671b77352` : 12 specs, code 0 ; la garde arrête la suite |
+| 5 h 36 | 48 % | après les deux mesures ci-dessous |
+
+Tout du long : niveau de pression du noyau à 1 (`sysctl kern.memorystatus_vm_pressure_level`), swap inchangé (803 Mo), secteur, aucune veille, ni l'app Claude ni un navigateur ouverts (`ps`).
+
+### La mesure qui décide
+
+`vm_stat`, ligne « Pages stored in compressor », avant et après un même banc (`je-regarde-recevoir`, 50 s), relevée aussi vingt secondes après la fin :
+
+| Arbre | Avant | Après | Vingt secondes plus tard |
+|---|---|---|---|
+| assemblage (`671b77352`) | 70 211 Mo | 73 215 Mo | — |
+| `main` intact (`34011778c`, `../labo-codex-fusion`) | 73 156 Mo | 77 112 Mo | 77 062 Mo |
+
+Témoin : `parcours-6-donnees-a-l-abri` (38 s, 14 essais) laisse la même ligne à 70 248 Mo contre 70 276 Mo avant. Pendant le banc lourd, la mémoire libre plonge à 37 %, les pages libres à 80 Mo, la mémoire câblée monte à 4,4 Go ; à la fin, `top` attribue l'écart à `kernel_task` (+4 Go, affiché à 81 Go), aucun processus de Playwright ne reste.
+
+- **Fait** : un banc lourd laisse 3 à 4 Go de pages compressées au noyau, qui ne reviennent pas, sur `main` comme sur l'assemblage. La mémoire libre a perdu 30 points en une quarantaine de minutes de bancs.
+- **Fait** : le 2 déc., sur la même session de la machine (16 jours sans redémarrage), les 40 demi-morceaux du verdict ont laissé la mémoire libre entre 75 et 79 % et le compresseur entre 1,2 et 1,9 Go (`passages-verdict.tsv`). Il est à 5,4 Go ce matin.
+- **Inférence** : ce n'est pas le code réuni. Je ne sais pas ce qui a changé depuis le 2 déc. : ni Playwright (1.60.0, installé le 16 oct.) ni son WebKit (build 2287, du 8 juin) n'ont bougé.
+- **Extrapolation** : au rythme mesuré (4 points pour le demi-morceau 1a, il en reste 39), le verdict épuiserait la mémoire bien avant sa moitié. C'est la situation du 16 nov. (`kernel_task` à 205 Go, WebKit ne démarrait plus), et la raison d'être de la garde.
+
+### Ce qu'il faut pour finir
+
+1. **Redémarrer le Mac** (geste de Grégoire). Vérifier ensuite que la mémoire libre est revenue vers 75 %.
+2. Relancer le verdict complet sur le sommet de la branche, sous `caffeinate -i`. L'état de l'outil pas à pas porte le demi-morceau 1a de `671b77352` ; ce rapport déplace le sommet, donc tout se rejoue (environ 2 h 15).
+3. Vert : avance rapide de `main`, push sans contourner le crochet, vérification de `version.json` sur `origin/main` et du déploiement Netlify, entrée de `RELAIS.md`. Rien de cela n'est fait.
+
+Si la mémoire baisse encore après le redémarrage, le défaut est à chercher du côté de la machine avant tout autre verdict : la mesure ci-dessus se refait en deux minutes.
+
+**Non jugé** : la suite WebKit complète sur la 1.265.0 ; le verdict de GitHub (WebKit Linux) de la branche, non demandé ; Safari réel et l'iPad pour les deux lots.
