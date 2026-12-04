@@ -160,7 +160,7 @@ describe('D · les textes qui disaient « STD » pour l\'ancienne famille disent
         const bulles = lire('js/accompagnement-contenu-hover.js');
         // ↻ G5, 21 nov., 7 h 44 (choix de Grégoire) : « PAN » passe de SEL à STD.
         // ↻ 28 nov. 2026 (familles par réglages, texte 12 de Grégoire) : le début de la bulle.
-        expect(bulles).toContain('HYB = hybride (un cumul où une note peut être révisée), STD = par standards (un niveau par cible d\\\'apprentissage)');
+        expect(bulles).toContain('HYB = hybride (un cumul où une note peut être révisée), STD = par standards (un niveau par cible d\\\'apprentissage)');   // ↻ 4 déc. 2026 (1.265.0) : sans « PAN », décision de Grégoire
         expect(bulles).not.toContain('STD = PAN basée sur des standards');
         expect(bulles).toContain('(CUM, HYB, STD, SPE, DEN)');
     });

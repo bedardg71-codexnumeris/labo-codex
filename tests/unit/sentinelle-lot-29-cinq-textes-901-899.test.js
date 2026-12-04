@@ -70,6 +70,6 @@ describe('lot 29 · #899 — le récapitulatif d\'une spécification dit où ré
         expect(lire('index.html')).toContain('Pratiques de notation');
         const html = lire('index.html');
         expect(html).toMatch(/<h4[^>]*>Types de productions<\/h4>/);
-        expect(html).toMatch(/<h4[^>]*>Table des ensembles<\/h4>/);
+        expect(html).toMatch(/<h4[^>]*>Ensembles de productions<\/h4>/);
     });
 });

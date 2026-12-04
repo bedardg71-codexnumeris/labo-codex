@@ -872,8 +872,8 @@ describe('lot 29 · SOM : rouvrir une pratique ne change aucune règle (A-2, la 
     });
 });
 
-describe('lot 29 · #899 : le récapitulatif d\'une spécification dit où régler types et ensembles', () => {
-    const LIGNE = 'Types de productions et ensembles';
+describe('lot 29 · #899 : le récapitulatif d\'une spécification dit où régler types et forfaits', () => {
+    const LIGNE = 'Types de productions et ensembles';  // ↻ 3 déc. 2026 : « ensemble » remplace « forfait »
     const REPONSES_SPE = { nom: 'SPE récap', typePratique: 'specifications', calcNoteFinale: 'acceptable', seuilAcceptabilite: 70, echelleId: 'E1' };
     it('création : la ligne paraît ; sommative et standards : jamais', () => {
         const b = monter(jeuSPE());
@@ -905,7 +905,7 @@ describe('lot 29 · #899 : le récapitulatif d\'une spécification dit où régl
    Décision de Grégoire (23 sept., 8 h 20, réponse A) : sans ensemble atteint et sans palier d'échec créé par le collègue,
    AUCUNE NOTE, la cause nommée — ni 50, ni 0, ni une suite de notes par défaut.
    ============================================================================================= */
-const CAUSE_AUCUN_FORFAIT = 'Ta pratique ne dit pas quelle note donner quand aucun ensemble n\'est atteint.';
+const CAUSE_AUCUN_FORFAIT = 'Ta pratique ne dit pas quelle note donner quand aucun ensemble n\'est atteint.';  // ↻ 3 déc. 2026 : « ensemble » remplace « forfait »
 /** Le gabarit « Modèle simple » TEL QU'IL EST OFFERT (pratiques-bibliotheque.js, 'SPE-simple'), adopté tel quel. */
 const MODELE_SIMPLE = { id: 'SPE_SIMPLE', nom: 'Modèle simple', type: 'specifications', pratiques: ['SPE'], dansBibliotheque: true,
     dateCreation: '2026-09-23T12:00:00.000Z', calcul_note: { methode: 'specifications' },

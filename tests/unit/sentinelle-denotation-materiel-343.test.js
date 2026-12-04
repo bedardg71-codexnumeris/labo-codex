@@ -65,7 +65,7 @@ describe('#343 (c) · récapitulatif ne véhicule plus le malentendu', () => {
         expect(wizard).not.toMatch(/sans grille IDME/);
     });
     it('le récap DEN affiche l\'échelle/grille de rétroaction', () => {
-        const i = wizard.indexOf('Configuration Dénotation');
+        const i = wizard.indexOf("Configuration – ' + _nomFamille('denotation')");   // ↻ 3 déc. 2026 : le nom se lit au registre (`nomDeLaFamille`, le seul point)
         expect(i).toBeGreaterThan(-1);
         const bloc = wizard.slice(i, i + 1600);
         expect(bloc).toMatch(/Échelle \(rétroaction\)/);

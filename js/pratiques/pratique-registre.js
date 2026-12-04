@@ -102,6 +102,17 @@ const SIGLE_PAR_CODE = Object.freeze(Object.keys(REPRESENTATIONS_PRATIQUES).redu
     t[REPRESENTATIONS_PRATIQUES[id].code] = REPRESENTATIONS_PRATIQUES[id].sigle;
     return t;
 }, {}));
+/**
+ * LE NOM D'UNE FAMILLE, EN UN SEUL POINT (3 déc. 2026, décision de Grégoire) : « Cumulative », « Hybride », « Par
+ * spécifications », « Dénotation », « Par standards ». La fiche, l'assistant, la chaîne, le Comparateur et le profil le
+ * lisent ici ; aucun ne le réécrit. C'est le nom de la FAMILLE : le nom qu'une personne donne à sa pratique n'y passe pas.
+ * @param {string} type - le type de la pratique (id canonique ou ancien)
+ * @returns {string} '' pour un type inconnu
+ */
+function nomDeLaFamille(type) {
+    const id = normaliserIdPratique(type);
+    return Object.prototype.hasOwnProperty.call(REPRESENTATIONS_PRATIQUES, id) ? REPRESENTATIONS_PRATIQUES[id].nom : '';
+}
 function sigleDuCode(code) {
     return (code && Object.prototype.hasOwnProperty.call(SIGLE_PAR_CODE, code)) ? SIGLE_PAR_CODE[code] : code;
 }
@@ -1922,6 +1933,7 @@ window.obtenirRepresentationPratiqueStricte = obtenirRepresentationPratiqueStric
 window.obtenirCodePratique = obtenirCodePratique;
 window.obtenirSiglePratique = obtenirSiglePratique;   // 21 nov. 2026 : le sigle affiché, séparé du code
 window.sigleDuCode = sigleDuCode;
+window.nomDeLaFamille = nomDeLaFamille;   // le seul point des noms de familles (3 déc. 2026)
 window.obtenirCouleurPratique = obtenirCouleurPratique;
 window.obtenirLabelFamillePratique = obtenirLabelFamillePratique;
 window.genererBadgePratiqueHTML = genererBadgePratiqueHTML;

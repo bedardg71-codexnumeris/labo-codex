@@ -273,7 +273,7 @@ describe('SPE — paliers et ensembles (forme écrite par l\'application)', () =
         const b = banc({ pratique: speForfaits({ echec: false }), productions: PROD_SPE, evaluations: COPIES_SPE });
         const n = note(b, DA.BOREAL);
         expect([n.P, n.comparateur]).toEqual([null, null]);
-        expect(n.export[1]).toBe('non constructible – Ta pratique ne dit pas quelle note donner quand aucun ensemble n\'est atteint.');
+        expect(n.export[1]).toBe('non constructible – Ta pratique ne dit pas quelle note donner quand aucun ensemble n\'est atteint.');  // ↻ 3 déc. 2026 : « ensemble » remplace « forfait »
     });
     it('SPE-C1 non remis avec une note (« non-recu », 90) : pas satisfaisant → B (80)', () => {
         expect(avec(remplacer(COPIES_SPE, DA.ALICE, 'F1', { statutRemise: 'non-recu', noteFinale: 90 })).P).toBe(80);

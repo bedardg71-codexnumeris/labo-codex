@@ -64,10 +64,14 @@ describe('#434 · le champ legacy est parti, sans reste', () => {
     it('les deux blocs sont posés même SANS bloc portfolio', () => {
         // ↻ 29 nov. 2026 (calcul hybride unique) : le sélecteur « Mode de sélection » est parti ; ce sont les deux cartes
         // qui se posent. Une pratique sans `config.portfolio` doit quand même les voir posées, sans garde autour.
-        const debut = sourceGestion.indexOf("if (typeCanon === 'standards') {", sourceGestion.indexOf('function remplirFormulairePratique('));
-        const fin = sourceGestion.indexOf("if (typeCanon === 'specifications') {", debut);
+        // ↻ 2 déc. 2026 (fiche composée) : la pose a quitté `remplirFormulairePratique` pour `poserFamilleHybrideMat`, qui
+        // pose les deux blocs de TOUTE pratique ; une hybride se lit toujours par le modèle du calcul (`estHybride`).
+        const debut = sourceGestion.indexOf('function etatDeuxBlocsAPoserMat(');
+        const fin = sourceGestion.indexOf('function poserFamilleSpecificationsMat(', debut);
         const bloc = sourceGestion.slice(debut, fin);
-        expect(bloc).toContain('poserEtatDeuxBlocsMat(window.FicheDeuxBlocs.etatDepuisConfiguration(config));');
+        expect(debut).toBeGreaterThan(0);
+        expect(bloc).toContain('if (estHybride || config.portfolio || config.categories) return window.FicheDeuxBlocs.etatDepuisConfiguration(config);');
+        expect(bloc).toContain('poserEtatDeuxBlocsMat(etatDeuxBlocsAPoserMat(config, estHybride));');
         expect(bloc, 'la pose ne doit dépendre d\'aucun garde `if (config.portfolio)`').not.toContain('if (config.portfolio) {');
         expect(sourceGestion).not.toContain("'mat-portfolio-selection'");
     });

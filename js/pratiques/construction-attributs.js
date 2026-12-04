@@ -346,7 +346,7 @@
         { value: 'litterature',  label: 'Ensembles flexibles',
           description: 'Plusieurs ensembles, avec de la place pour la révision et la reprise.' },
         { value: 'personnalise', label: 'Personnalisé',
-          description: 'Crée tes propres ensembles de spécifications.' }
+          description: 'Crée tes propres ensembles de productions.' }
     ];
 
     /**

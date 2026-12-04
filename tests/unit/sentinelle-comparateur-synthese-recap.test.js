@@ -31,18 +31,20 @@ const RETOUCHES_27_NOV = [
     ['Ex\u00a0: Sommative', 'Ex\u00a0: Cumulative'], ['Ex\u00a0: Par sélection de productions', 'Ex\u00a0: Hybride'],
     ['Configuration – Par sélection de productions</h4>', 'Configuration – Hybride</h4>'],
     ['Hybride (N meilleures + Obligatoires)', 'Deux blocs (N meilleures + Obligatoires)'],
-    // ↻ 3 déc. 2026 (retouches du lot des points « i », décisions de Grégoire) : « ensemble » pour « forfait », et les
-    // familles n'ont plus qu'un nom.
-    ['Configuration PAN-Spécifications</h4>', 'Configuration Par spécifications</h4>'], ['Configuration PAN-Dénotation</h4>', 'Configuration Dénotation</h4>'],
-    ['Types de productions et forfaits', 'Types de productions et ensembles'], ['PAN – Spécifications', 'Par spécifications'], ['PAN – Dénotation', 'Dénotation'], ['spécifications réussies (forfaits).', 'spécifications réussies (ensembles).'],
-    ['<strong>Forfaits de spécifications</strong>', '<strong>Ensembles de spécifications</strong>'], ['un forfait atteint, un palier de note.', 'un ensemble atteint, un palier de note.'],
     // ↻ 28 nov. 2026 (second lot du renommage, texte 9) : la seule retouche du jour au récapitulatif.
     ["C'est la méthode traditionnelle, souvent appelée sommative.", "C'est la méthode habituelle, souvent appelée sommative."],
     // ↻ 28 nov. 2026 (familles par réglages, textes 10 et 11 de Grégoire) : les deux descriptions du diagnostic. Le badge
     // suit la famille DÉDUITE : les cas du banc (création, jetons refusés) gardent le leur.
     ['Ta note finale est le cumul pondéré de tes évaluations. ', 'Ta note finale est le cumul pondéré de toutes tes évaluations, sans reprise. '],
     ["Tu évalues chaque production par niveaux (ex.\u00a0: I-D-M-E). La note se construit à partir des productions que ta règle retient ; d'autres peuvent compter d'office.",
-        "Ta note se construit par cumul, mais une note peut être révisée : ta règle retient certaines productions, ou tes élèves ont des jetons de reprise. D'autres productions peuvent compter d'office."]
+        "Ta note se construit par cumul, mais une note peut être révisée : ta règle retient certaines productions, ou tes élèves ont des jetons de reprise. D'autres productions peuvent compter d'office."],
+    // ↻ 3 déc. 2026 (retouches à la fiche composée, décision de Grégoire) : « Variante : Classique » ne s'affiche plus.
+    ['<p class="wizard-v2-recap-diagnostic-meta">Variante\u00a0: <strong>Classique</strong></p>', ''],
+    // ↻ 3 déc. 2026 (décisions de Grégoire) : « ensemble » remplace « forfait » ; une seule liste de noms de familles.
+    ['PAN – Spécifications', 'Par spécifications'], ['PAN – Dénotation', 'Dénotation'],
+    ['Configuration PAN-Spécifications', 'Configuration – Par spécifications'], ['Configuration PAN-Dénotation', 'Configuration – Dénotation'],
+    ['spécifications réussies (forfaits).', 'spécifications réussies (ensembles).'], ['Forfaits de spécifications', 'Ensembles de productions'],
+    ['un forfait atteint, un palier de note.', 'un ensemble atteint, un palier de note.'], ['Types de productions et forfaits', 'Types de productions et ensembles']
 ];
 const AVANT = Object.fromEntries(Object.entries(JSON.parse(readFileSync(path.join(__dirname, 'fixtures', 'recap-familles-avant.json'), 'utf8')))
     .map(([nom, html]) => [nom, RETOUCHES_27_NOV.reduce((t, [avant, apres]) => t.split(avant).join(apres), html)]));

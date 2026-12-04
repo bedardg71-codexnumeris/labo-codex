@@ -184,7 +184,7 @@ for (const [code, F] of Object.entries(FAMILLES)) {
                 R.chemin899 = await page.evaluate(() => {
                     const visible = (t) => [...document.querySelectorAll('h4')].some(h => h.textContent.trim() === t && h.offsetParent !== null);
                     const onglet = [...document.querySelectorAll('.sous-navigation button, .sous-navigation a, [data-sous-section]')].map(e => e.textContent.trim());
-                    return { types: visible('Types de productions'), forfaits: visible('Table des ensembles'), sectionNommee: onglet.includes('Pratiques de notation') };
+                    return { types: visible('Types de productions'), forfaits: visible('Ensembles de productions'), sectionNommee: onglet.includes('Pratiques de notation') };
                 });
             }
             if (code === 'DEN') {

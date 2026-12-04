@@ -212,7 +212,7 @@
         hote.innerHTML = `<div class="ortho-page" data-ortho-ecran="${type === 'choix' ? 'choix' : 'creation'}" data-ortho-formulaire="">
             <header class="ortho-entete"><h2 class="ortho-titre" id="ortho-titre" tabindex="-1">${esc(type === 'choix' ? m.titreChoix : m.nomVue)}</h2>
                 <nav class="ortho-onglets"><button type="button" class="ortho-onglet" id="ortho-revenir" data-action="HoteOrthopedagogie.revenir">${esc(type === 'choix' ? m.revenirChoix : m.revenir)}</button></nav></header>
-            ${choix}<div id="ortho-avant-service"></div></div>`;
+            ${type === 'questions' && window.ParcoursOrthopedagogie ? window.ParcoursOrthopedagogie.offreHTML() : ''}${choix}<div id="ortho-avant-service"></div></div>`;
         if (type === 'questions' && typeof window.afficherTroisQuestionsDans === 'function') window.afficherTroisQuestionsDans(document.getElementById('ortho-avant-service'));
         window.scrollTo(0, 0);
     }
