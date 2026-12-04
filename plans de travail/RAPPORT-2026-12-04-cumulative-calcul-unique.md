@@ -5,7 +5,7 @@
 **Aucun arrêt.** Aucun texte reçu par l'étudiant·e ne change, aucune donnée enregistrée n'est réécrite, rien n'est supprimé, aucun fichier interdit n'est touché.
 
 - **Branche** : `lot/cumulative-calcul-unique-2026-12-04`, **partie de `origin/main` (`d6bdb485d`)**. `lot/points-i-2026-12-02` ne contenait pas ce commit, ni à l'ouverture ni à la seconde mesure faite avant le premier commit : le mandat prévoyait ce repli.
-- **Rien en ligne** : pas de fusion vers `main`, ni bump ni changelog. Demande de fusion en brouillon, pour l'aperçu.
+- **Rien en ligne** : pas de fusion vers `main`, ni bump ni changelog. Demande de fusion en brouillon : #84 (https://github.com/bedardg71-codexnumeris/labo-codex/pull/84). Aperçu : https://deploy-preview-84--codexnumeris-051225.netlify.app
 - Mandat : décision de Grégoire du 28 nov. 2026. Premier temps : `RAPPORT-2026-11-28-calcul-hybride-unique.md` et `RAPPORT-2026-11-29-calcul-hybride-unique-reprise.md`.
 
 ## 1. Ce que le calcul unique fait de la cumulative
