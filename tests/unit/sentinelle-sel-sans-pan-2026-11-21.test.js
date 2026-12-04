@@ -97,7 +97,12 @@ describe('B · les bulles G1, G2 et l\'assistant (A1, A2, A3)', () => {
         const DEBUT_27 = 'CUM = cumulative (moyenne pondérée traditionnelle, souvent dite sommative), HYB = hybride (des niveaux ; la note retient certaines productions), ';
         expect(texte('G5')[0].startsWith(DEBUT_27)).toBe(true);
         const g5 = texte('G5')[0].replace(DEBUT_27, 'CUM = cumulative (un cumul sans reprise ; souvent dite sommative), HYB = hybride (un cumul où une note peut être révisée), ');
-        expect(bulle).toContain(`'cn-pratique-type':\n        '${g5}'`);
+        // ↻ 4 déc. 2026 (1.265.0, retouche décidée par Grégoire) : STD et SPE portent les noms de la liste unique, sans « PAN ».
+        const SUITE_21 = 'STD = PAN par standards (un niveau par cible d\'apprentissage), SPE = PAN basée sur des spécifications (contrat)';
+        expect(g5).toContain(SUITE_21);
+        const g5du4 = g5.replace(SUITE_21, 'STD = par standards (un niveau par cible d\'apprentissage), SPE = par spécifications (contrat)');
+        expect(bulle).toContain(`'cn-pratique-type':\n        '${g5du4}'`);
+        expect(bulle).not.toMatch(/PAN par standards|PAN basée sur des spécifications/);
         expect(/HYB = ([^(]*)\(/.exec(g5)[1]).not.toMatch(INTERDIT);   // ↻ 27 nov. 2026 : le sigle HYB
     });
     it('l\'assistant : le nom du récapitulatif, la carte de la voie rapide, le titre de la configuration', () => {
