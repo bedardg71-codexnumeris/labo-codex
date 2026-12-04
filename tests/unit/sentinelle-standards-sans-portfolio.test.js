@@ -801,14 +801,11 @@ const LOT_5 = lireDuDepot('plans de travail/TEXTES-2026-10-29-standards-lot-5.md
 const sectionLot5 = (n) => LOT_5.split(/^## /m).find(s => s.startsWith(n + '.'));
 /** Les citations `> …` du texte n, lues dans le fichier. */
 const citations = (n) => sectionLot5(n).split('\n').filter(l => l.startsWith('> ') && !l.startsWith('> **')).map(l => l.slice(2).trim());
-/** Le texte 1 du lot 5, dont la troisième citation (l'information sous la carte) est remplacée par le repère A5 du renommage. */
-const approcheSansArtefact = () => [citations(1)[0], citations(1)[1], texteRenomme('A5')[0]];
 /** La colonne « Sans Artefact » de la table du texte 4, par endroit. */
 const nombreRetenu = (ou) => sectionLot5(4).split('\n').find(l => l.startsWith('| ' + ou)).split('|')[3].trim();
 // ↻ 27 nov. 2026 : le mode à deux blocs ne dit plus « Hybride » dans la famille « Hybride » (repère D1 du fichier du 27 nov.) ;
-// son aide (texte 5 du lot 5) commence de même par « Deux blocs : ». Le fichier du lot 5 reste intact.
+// le fichier du lot 5 reste intact.
 const HYBRIDE = FAMILLES_27.split(/^## /m).find(s => s.startsWith('D1 ·')).split('\n').find(l => l.startsWith('> ')).slice(2).trim();
-const aideDeuxBlocs = () => citations(5)[0].replace(/^Hybride : /, 'Deux blocs : ');
 const net = (t) => t.replace(/&nbsp;/g, ' ').replace(/ /g, ' ').replace(/<\/?strong>/g, '').replace(/’/g, '\'').replace(/\s+/g, ' ');
 
 const assistant = (pratique, productions) => banc({ pratique, productions, evaluations: [],
@@ -816,19 +813,15 @@ const assistant = (pratique, productions) => banc({ pratique, productions, evalu
 const champ = (etape, id) => etape.champs.find(c => c.id === id);
 const REPONSES = { typePratique: 'standards', nom: 'STD neuve', calcNoteFinale: 'niveaux', approcheEvaluation: 'par-artefacts', echelleId: 'E0', grilleId: null,
     modeSelectionPortfolio: 'n_meilleurs', nbArtefactsRetenus: 3, minAvantCalculFormatif: 2 };
+// ↻ 4 déc. 2026 (l'assistant repensé, décisions de Grégoire du 29 nov.) : les écrans « Approche d'évaluation » et « Les
+// productions qui font la note » ont quitté l'assistant (la règle se demande à « Quels résultats comptent dans la
+// note ? », le nombre à retenir porte le mot de la fiche). Leurs mots (textes 1, 2, 5 et la colonne « Assistant » du
+// texte 4, le minimum du texte 6) n'ont plus d'écran ; le RÉCAPITULATIF garde les siens, et suit toujours la variante.
 function lireAssistant(w) {
-    const approche = w.ETAPES_WIZARD['approche-evaluation'];
-    const config = w.ETAPES_WIZARD['config-portfolio'];
-    const carte = approche.champs[0].options[0];
     w.wizardState.reponses = { ...REPONSES };
     return {
-        approche: [carte.label, carte.description, approche.champs[1].texte],
-        etape: [config.titre, config.description],
-        modes: champ(config, 'modeSelectionPortfolio').options.map(o => o.label),
-        aideHybride: champ(config, 'modeSelectionPortfolio').aide,
-        retenu: champ(config, 'nbArtefactsRetenus').label,
-        minimum: champ(config, 'minAvantCalculFormatif').label,
-        champs: config.champs.map(c => c.id),
+        ecransPartis: ['approche-evaluation', 'config-portfolio'].filter(id => w.ETAPES_WIZARD[id] === undefined),
+        champs: Object.values(w.ETAPES_WIZARD).flatMap(e => (e.champs || []).map(c => c.id)),
         recap: net(w.genererRecapitulatif())
     };
 }
@@ -859,33 +852,20 @@ describe('I · lot 5 : l\'assistant et les mots', () => {
         expect(citations(10)).toEqual(['portfolio × 100 %', 'productions retenues × 100 %']);
     });
 
-    it('CHIM : l\'assistant dit « productions », ses deux champs morts partis', () => {
+    it('CHIM : le récapitulatif dit « productions » ; les deux écrans et les deux champs morts sont partis', () => {
         const a = lireAssistant(assistant(std(), prodChimie()).win);
-        expect(a.approche).toEqual(approcheSansArtefact());
-        expect(a.etape).toEqual(citations(2));
-        expect(a.modes).toEqual([citations(3)[0], citations(3)[1], citations(3)[2], HYBRIDE]);
-        expect(a.retenu).toBe(nombreRetenu('Assistant'));
-        expect(a.minimum).toBe(citations(6)[1]);
-        expect(a.aideHybride).toBe(aideDeuxBlocs());
+        expect(a.ecransPartis).toEqual(['approche-evaluation', 'config-portfolio']);
         expect(a.champs).not.toContain('utiliserPortfolio');
         expect(a.champs).not.toContain('nbArtefactsSoumis');
+        expect(a.champs).not.toContain('modeSelectionPortfolio');
         expect(a.recap).toContain('Approche : ' + citations(1)[0]);
         expect(a.recap).toContain(nombreRetenu('Récapitulatif') + ' : 3');
         expect(a.recap).toContain('Construction de la note : ' + citations(3)[0]);
         expect(a.recap).not.toMatch(/artefact/i);
     });
 
-    it('GREG : les mots d\'aujourd\'hui, sauf les textes pour toutes les pratiques', () => {
+    it('GREG : le récapitulatif garde les mots d\'aujourd\'hui', () => {
         const a = lireAssistant(assistant(std(), prodGreg()).win);
-        expect(a.approche).toEqual(['Par artefacts (portfolio)', 'Les étudiant·es soumettent des artefacts. La note finale est calculée à partir des N meilleurs artefacts.',
-            texteRenomme('A4')[0]]);
-        expect(a.etape).toEqual(['Configuration du portfolio', 'Paramètre la gestion des artefacts']);
-        expect(a.modes).toEqual(['N meilleurs artefacts', 'Tous les artefacts', 'N derniers artefacts', HYBRIDE]);
-        expect(a.retenu).toBe('Nombre d\'artefacts retenus pour la note finale');
-        expect(a.minimum).toBe(citations(6)[0]);
-        expect(a.aideHybride).toBe(aideDeuxBlocs());
-        expect(a.champs).not.toContain('utiliserPortfolio');
-        expect(a.champs).not.toContain('nbArtefactsSoumis');
         expect(a.recap).toContain('Artefacts retenus : 3');
         expect(a.recap).not.toContain('Artefacts à soumettre');
     });
@@ -904,7 +884,7 @@ describe('I · lot 5 : l\'assistant et les mots', () => {
     it('un corpus vide : la variante « productions »', () => {
         const w = assistant(std(), []).win;
         expect(w.coursActifFaitDArtefacts()).toBe(false);
-        expect(lireAssistant(w).approche).toEqual(approcheSansArtefact());
+        expect(lireAssistant(w).recap).toContain('Approche : ' + citations(1)[0]);
     });
 
     it('un « Artefact » seulement dans l\'autre cours ne change pas la variante : c\'est le cours actif qui décide', () => {

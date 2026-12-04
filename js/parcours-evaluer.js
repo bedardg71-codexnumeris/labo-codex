@@ -502,7 +502,7 @@
 
     // ----- Bulles 1 et 2 : l'assistant de la pratique -----
 
-    /** Le premier écran de l'assistant (« Partir d'un modèle », « Décrire ma pratique ») est à l'écran. */
+    /** Le premier écran de l'assistant (ses trois portes, dont « Partir d'un modèle ») est à l'écran. */
     function aLEntreeDeLAssistant() {
         var c = carteDe('porteEntree', 'modele');
         return wizardOuvert() && !!c && vis(c.carte);
@@ -765,6 +765,8 @@
                 return [
                     note("Un assistant te pose quelques questions (un écran à la fois) et construit ta pratique avec tes réponses."),
                     note("« Partir d'un modèle » : tu adoptes une pratique toute prête, que tu pourras ajuster ensuite."),
+                    // proposé par Claude Code (4 déc.), à relire : la troisième porte de l'assistant (mot 7 du rapport).
+                    note("« Je sais ce que je veux » : tu choisis toi-même ta famille de pratiques et tu passes aux réglages de ta pratique."),
                     note("« Décrire ma pratique » : tu réponds à des questions sur ta façon de noter et l'assistant trouve la pratique qui te correspond."),
                     consigne("Choisis la voie qui te convient, puis touche « Suivant → »")
                 ];
@@ -798,7 +800,8 @@
                     return [
                         note("Chaque écran pose une question sur ta façon de noter : comment tu calcules la note finale, si tu appliques des règles particulières."),
                         note("Réponds d'après ce que tu fais déjà dans ton cours. Rien n'est définitif : tu pourras modifier ta pratique ensuite."),
-                        { texte: "Réponds à chaque écran, puis touche « Suivant → »", fait: function () { return auRecapitulatif() || questionDeLEchelle(); } },
+                        // proposé par Claude Code (4 déc.), à relire : l'écran des trois familles n'a pas de « Suivant → » (mot 8 du rapport).
+                        { texte: "Réponds à chaque écran, puis touche « Suivant → » ou le bouton de ton choix", fait: function () { return auRecapitulatif() || questionDeLEchelle(); } },
                         consigne("Au récapitulatif, touche « Créer la pratique »")
                     ];
                 }

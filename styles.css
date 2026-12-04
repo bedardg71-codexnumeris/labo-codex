@@ -14610,14 +14610,86 @@ label:has(+ textarea:disabled) {
     vertical-align: middle;
 }
 
-/* #319 Lot 2 (a2) — carte « voie rapide », même poids visuel que les options de Q1.
-   Réutilise .wizard-v2-radio-card ; le bouton radio est décoratif (neutralisé). */
-.wizard-v2-radio-card--action input[type="radio"] {
-    pointer-events: none;
+/* ASSISTANT DE PRATIQUE, PARCOURS DU 29 NOV. (lot du 4 déc. 2026)
+   « Je sais ce que je veux » : les trois cartes de famille de la vue simple, côte à côte quand la fenêtre le permet,
+   l'une sous l'autre sinon. L'écran des familles élargit la fenêtre (`wizard-v2--large`, posée par l'assistant). */
+.modal-contenu.wizard-v2.wizard-v2--large {
+    max-width: 1080px;
 }
-.wizard-v2-radio-card--action:focus-visible {
-    outline: 2px solid var(--accent-primaire);
-    outline-offset: 2px;
+.wizard-v2-familles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+}
+.wizard-v2-famille {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px 14px;
+    border: 2px solid var(--gris-clair);
+    border-radius: var(--radius-grand);
+}
+.wizard-v2-famille-etiquette {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--texte-secondaire);
+}
+.wizard-v2-famille-titre {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.3;
+}
+.wizard-v2-famille-accroche {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.38;
+}
+.wizard-v2-famille-lignes {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.33;
+}
+.wizard-v2-famille-lignes dt {
+    margin-top: 4px;
+    font-weight: 600;
+}
+.wizard-v2-famille-lignes dd {
+    margin: 0;
+    color: var(--texte-secondaire);
+}
+.wizard-v2-famille-choisir {
+    margin-top: auto;
+    min-height: 44px;
+}
+@media (max-width: 900px) {
+    .wizard-v2-familles {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Le verdict : la raison, puis la phrase de retour aux questions, en retrait. */
+.wizard-v2-verdict {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.wizard-v2-verdict-phrase {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.5;
+}
+.wizard-v2-verdict-retour {
+    margin: 6px 0 0;
+    color: var(--texte-secondaire);
+    line-height: 1.5;
+}
+.wizard-v2-verdict-revenir {
+    align-self: flex-start;
+    min-height: 44px;
 }
 
 /* Carte désactivée */

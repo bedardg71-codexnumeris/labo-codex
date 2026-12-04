@@ -282,7 +282,9 @@ export function monterLeCas(cas) {
         groupeEtudiants: Object.keys(ELEVES).map(da => ({ da })),
         pratiquesConfigurables: [{
             id: ID_PRATIQUE, nom: 'Pratique du banc', type: 'standards',
-            configuration: configurationDuCas(cas.reglages)
+            // 4 déc. 2026 au soir : un cas peut donner sa configuration telle quelle (l'essai de l'assistant, règle 0
+            // étendue) ; aucun cas de la matrice ne le fait, aucune entrée ni constante du banc ne change.
+            configuration: cas.configuration || configurationDuCas(cas.reglages)
         }],
         modalitesEvaluation: {}
     };

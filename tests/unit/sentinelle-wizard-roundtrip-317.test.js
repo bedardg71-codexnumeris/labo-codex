@@ -119,7 +119,8 @@ describe('#134 · calculerNbEtapes dérive du graphe réel', () => {
     // (cause du « 8 sur 7 ») ferait casser ce test.
     // #319 Lot 2 (a6) : le parcours démarre à 'calcul-note-finale' (infos-base
     // a été déplacé juste avant le récap). Le compteur dérive de etapeInitiale.
-    const ENTREE = 'calcul-note-finale';
+    // ↻ 4 déc. 2026 (l'assistant repensé) : la question 1 est `construction-note` ; les réponses sont celles du parcours.
+    const ENTREE = 'construction-note';
     function compterParGraphe(reponses) {
         let count = 1, etape = ENTREE, garde = 0;
         while (etape && garde++ < 50) {
@@ -130,20 +131,21 @@ describe('#134 · calculerNbEtapes dérive du graphe réel', () => {
         return count;
     }
 
-    it('coïncide avec le déroulé réel — parcours sommative', () => {
-        const reponses = { typePratique: 'sommative', calcNoteFinale: 'moyenne' };
+    it('coïncide avec le déroulé réel — parcours cumulatif', () => {
+        const reponses = { constructionNote: 'cumul', repriseOfferte: 'non', resultatsQuiComptent: 'tous', reglesSommatives: ['aucune'] };
         win.wizardState.reponses = reponses;
         win.wizardState.etapeInitiale = ENTREE;
         expect(win.calculerNbEtapes()).toBe(compterParGraphe(reponses));
-        expect(win.calculerNbEtapes()).toBeGreaterThan(1);
+        // question 1, reprise, résultats, verdict, réglages, règles spéciales, informations, récapitulatif
+        expect(win.calculerNbEtapes()).toBe(8);
     });
 
-    it('coïncide avec le déroulé réel — parcours PAN-Standards par objectifs', () => {
-        // #319 Lot 1 : vocabulaire interne canonique ('standards', plus 'pan-standards').
-        const reponses = { typePratique: 'standards', approcheEvaluation: 'par-objectifs', calcNoteFinale: 'niveaux' };
+    it('coïncide avec le déroulé réel — parcours hybride (une règle qui retient)', () => {
+        const reponses = { constructionNote: 'cumul', repriseOfferte: 'oui', resultatsQuiComptent: 'meilleurs' };
         win.wizardState.reponses = reponses;
         win.wizardState.etapeInitiale = ENTREE;
         expect(win.calculerNbEtapes()).toBe(compterParGraphe(reponses));
+        expect(win.calculerNbEtapes()).toBeGreaterThan(6);
     });
 });
 

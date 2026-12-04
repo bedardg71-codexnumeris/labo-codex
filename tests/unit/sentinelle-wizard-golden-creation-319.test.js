@@ -224,8 +224,16 @@ describe('#319 Lot 2 (a7) — navigation des deux portes', () => {
         expect(win.obtenirEtapeSuivante('choix-modele', {})).toBe('recapitulatif');
     });
 
-    it('porte « décrire » → calcul-note-finale', () => {
-        expect(win.obtenirEtapeSuivante('entree-pratique', { porteEntree: 'decrire' })).toBe('calcul-note-finale');
+    // 4 déc. 2026 (décisions de Grégoire du 29 nov.) : l'entrée a TROIS portes. « Décrire » mène à la question 1,
+    // « Je sais ce que je veux » aux trois cartes de famille.
+    it('porte « décrire » → la question 1 (construction-note)', () => {
+        expect(win.obtenirEtapeSuivante('entree-pratique', { porteEntree: 'decrire' })).toBe('construction-note');
+    });
+
+    it('porte « je sais ce que je veux » → les trois cartes de famille', () => {
+        expect(win.obtenirEtapeSuivante('entree-pratique', { porteEntree: 'famille' })).toBe('choix-famille');
+        const champ = win.ETAPES_WIZARD['entree-pratique'].champs.find(c => c.id === 'porteEntree');
+        expect(champ.options.map(o => o.value)).toEqual(['modele', 'famille', 'decrire']);
     });
 
     it('compteur d\'étapes de la porte « modèle » = 3 (entrée → choix → récap)', () => {
@@ -235,54 +243,34 @@ describe('#319 Lot 2 (a7) — navigation des deux portes', () => {
     });
 });
 
-describe('#319 Lot 2 (a2) — voie rapide', () => {
-    it('route directement vers la branche de configuration selon la famille', () => {
-        expect(win.obtenirEtapeSuivante('voie-rapide', { calcNoteFinale: 'moyenne' })).toBe('regles-sommative');
-        expect(win.obtenirEtapeSuivante('voie-rapide', { calcNoteFinale: 'niveaux' })).toBe('approche-evaluation');
-        expect(win.obtenirEtapeSuivante('voie-rapide', { calcNoteFinale: 'acceptable' })).toBe('config-specifications');
+describe('4 déc. 2026 · cliquet d\'absence — la voie rapide a quitté l\'assistant', () => {
+    // Remplace le bloc « #319 Lot 2 (a2) — voie rapide ». La voie rapide (un lien sous la question 1, puis un écran
+    // à quatre cartes) est devenue la porte « Je sais ce que je veux » de l'entrée : ses routes sont jugées par
+    // `sentinelle-assistant-pratique-2026-12-04`. Même endroit du fichier, invariant inverse.
+    it('ni l\'étape, ni son ouvreur, ni le lien-action ne reviennent', () => {
+        expect(win.ETAPES_WIZARD['voie-rapide']).toBeUndefined();
+        expect(win.ETAPES_WIZARD['calcul-note-finale']).toBeUndefined();
+        expect(win.wizardV2VoieRapide).toBeUndefined();
+        const src = readFileSync(path.join(racineProjet, 'js/wizard-pratique-v2.js'), 'utf8');
+        expect(src.length).toBeGreaterThan(50000);
+        expect(src).not.toMatch(/wizardV2VoieRapide|lien-action|genererLienAction/);
     });
 
-    it('DEN est un parcours créable depuis la voie rapide (#318, 1.21.0)', () => {
-        // Mise à jour #343 : DEN est devenue une famille de 1er rang. La valeur du champ
-        // est 'jugement' (pas 'denotation'), routée vers la configuration DEN.
-        expect(win.obtenirEtapeSuivante('voie-rapide', { calcNoteFinale: 'jugement' })).toBe('config-denotation');
-        expect(win.obtenirEtapeSuivante('voie-rapide', { calcNoteFinale: 'inconnu' })).toBeNull();
-    });
-
-    it('#343-T4b — compteur jamais « numéro > total » sur le chemin DEN (voie-rapide hors-graphe)', () => {
-        // Repro de la divergence : on est sur config-denotation atteinte via voie-rapide
-        // (historique = [entrée, voie-rapide] → numéro 3), mais la projection depuis
-        // etapeInitiale re-marche la branche calcul-note-finale ; si elle s'arrête plus tôt,
-        // l'ancien total tombait à 2 (« 3/2 »). Le total corrigé doit rester ≥ au numéro.
+    it('#343-T4b — compteur jamais « numéro > total » sur le chemin DEN (porte « je sais ce que je veux »)', () => {
+        // L'invariant d'origine, sur le chemin d'aujourd'hui : config-denotation atteinte par les cartes de famille
+        // (historique de trois écrans → numéro 4), alors que la projection depuis l'entrée s'arrête tôt faute de
+        // `familleChoisie`. calculerProgression borne le total au numéro courant.
         win.wizardState.etapeInitiale = 'entree-pratique';
         win.wizardState.etapeActuelle = 'config-denotation';
-        win.wizardState.historique = ['entree-pratique', 'voie-rapide'];
-        win.wizardState.reponses = { porteEntree: 'decrire' }; // calcNoteFinale absent → projection courte
-        // Ancien bug : calculerNbEtapes (projection depuis etapeInitiale) tombait à 2,
-        // tandis que le numéro courant valait 3 → « 3 sur 2 ». calculerProgression borne
-        // le total au numéro courant.
-        expect(win.calculerNbEtapes()).toBeLessThan(3); // la projection seule diverge encore
+        win.wizardState.historique = ['entree-pratique', 'choix-famille', 'choix-alternative'];
+        win.wizardState.reponses = { porteEntree: 'famille' };
+        expect(win.calculerNbEtapes()).toBeLessThan(4); // la projection seule diverge encore
         const { numActuel, numTotal } = win.calculerProgression();
-        expect(numActuel).toBe(3);
-        expect(numTotal).toBeGreaterThanOrEqual(numActuel); // invariant : jamais « 3/2 »
-        // Nettoyage de l'état partagé pour ne pas contaminer les tests suivants.
+        expect(numActuel).toBe(4);
+        expect(numTotal).toBeGreaterThanOrEqual(numActuel); // invariant : jamais « 4/3 »
         win.wizardState.etapeActuelle = undefined;
         win.wizardState.historique = [];
         win.wizardState.reponses = {};
-    });
-
-    it('wizardV2VoieRapide n\'empile pas Q1 — voie-rapide prend sa position (compteur cohérent)', () => {
-        win.wizardState.historique = ['entree-pratique'];
-        win.wizardState.etapeActuelle = 'calcul-note-finale';
-        win.wizardV2VoieRapide();
-        expect(win.wizardState.etapeActuelle).toBe('voie-rapide');
-        expect(win.wizardState.historique).toEqual(['entree-pratique']);
-    });
-
-    it('le lien-action de voie rapide est câblé sous Q1 (CSP-safe, data-action)', () => {
-        const src = readFileSync(path.join(racineProjet, 'js/wizard-pratique-v2.js'), 'utf8');
-        expect(src).toMatch(/data-action="\$\{champ\.action\}"/);
-        expect(src).toMatch(/action: 'wizardV2VoieRapide'/);
     });
 });
 
@@ -324,43 +312,18 @@ describe('#443 · cliquet d\'absence — la branche « par objectifs » ne revie
     // garde-fou vivait dans `config-objectifs-definition`, étape retirée le
     // 10 août avec l'approche qu'elle configurait (décision Grégoire, #443).
     // Le cliquet prend sa place — même endroit du fichier, invariant inverse.
-    for (const morte of ['config-objectifs-definition', 'mode-calcul-objectifs', 'config-mode-calcul']) {
+    // 4 déc. 2026 : « Approche d'évaluation » (écran d'information à une carte pré-cochée) et « Configuration des
+    // productions retenues » partent à leur tour — la règle se demande à « Quels résultats comptent dans la note ? »,
+    // le nombre à retenir aux réglages, avec les mots de la fiche.
+    for (const morte of ['config-objectifs-definition', 'mode-calcul-objectifs', 'config-mode-calcul', 'approche-evaluation', 'config-portfolio']) {
         it(`l'étape ${morte} est purgée`, () => {
             expect(win.ETAPES_WIZARD[morte]).toBeUndefined();
         });
     }
 
-    it('l\'étape « approche » n\'offre plus qu\'une carte, pré-cochée', () => {
-        const champ = win.ETAPES_WIZARD['approche-evaluation'].champs.find(c => c.id === 'approcheEvaluation');
-        expect(champ.options).toHaveLength(1);
-        expect(champ.options[0].value).toBe('par-artefacts');
-        // Pré-cochée : le collecteur lit `input:checked`, donc sans `default`
-        // il faudrait cliquer une option sans alternative pour satisfaire `required`.
-        expect(champ.default).toBe('par-artefacts');
-    });
-
-    it('le RENDU pré-coche vraiment la carte (pas seulement la définition)', () => {
-        // Une définition qui porte `default` et un rendu qui l'ignore se
-        // cassent séparément — et c'est le rendu que l'utilisateur voit.
-        const champ = win.ETAPES_WIZARD['approche-evaluation'].champs.find(c => c.id === 'approcheEvaluation');
-        const html = win.genererRadioCards(champ);
-        expect(html).toMatch(/value="par-artefacts"[\s\S]{0,80}checked/);
-    });
-
-    it('l\'étape est CONSERVÉE, en écran d\'information (arbitrage Grégoire)', () => {
-        // L'autre option était de sauter l'étape (11 → 10). Décision du 10 août :
-        // la garder, pour qu'elle NOMME ce sur quoi PAN-Standards s'appuie au
-        // lieu de le décider en coulisse.
-        const etape = win.ETAPES_WIZARD['approche-evaluation'];
-        expect(etape).toBeDefined();
-        expect(etape.champs.some(c => c.type === 'info')).toBe(true);
-    });
-
-    it('le branchement Standards mène toujours au portfolio', () => {
-        // Bloc 9 (15 oct. 2026) : « Tes seuils personnels » est retirée ; c'est l'approche qui mène au portfolio.
-        const apres = win.obtenirEtapeSuivante('approche-evaluation',
-            { calcNoteFinale: 'niveaux', approcheEvaluation: 'par-artefacts' });
-        expect(apres).toBe('config-portfolio');
+    it('une pratique qui retient des résultats passe des réglages à l\'échelle, sans écran d\'approche', () => {
+        const r = { porteEntree: 'decrire', constructionNote: 'cumul', repriseOfferte: 'non', resultatsQuiComptent: 'meilleurs' };
+        expect(win.obtenirEtapeSuivante('reglages-cumul', r)).toBe('echelle-performance');
     });
 });
 
