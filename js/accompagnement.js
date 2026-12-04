@@ -635,22 +635,9 @@ function initialiserHover() {
 // MODE AUTO-REVEAL — flèche-pointeur sur sectionAffichee (ex-fleches-didactiques.js)
 // ============================================================================
 
-// Les 7 flèches didactiques : peuplées directement dans le catalogue unifié.
+// Les 6 flèches didactiques : peuplées directement dans le catalogue unifié. (La septième, « Clique ici pour créer ta
+// première pratique de notation. », est retirée le 4 déc. 2026 à la demande de Grégoire.)
 ajouterEntrees({
-    'contexte-pratiques-nouvelle': {
-        autoReveal: {
-            sectionActive: 'conception-pratiques-notation',
-            cibleSelector: 'button[data-action="creerNouvellePratique"]',
-            message: 'Clique ici pour créer ta première pratique de notation.',
-            direction: 'haut',
-            priorite: 10,
-            condition: function() {
-                var locales = (db.getSync(cle('pratiquesConfigurables'), null) || [] || [])
-                    .filter(function(p) { return p.dansBibliotheque !== false; });
-                return locales.length === 0;
-            }
-        }
-    },
     'conception-grilles-nouvelle': {
         autoReveal: {
             sectionActive: 'conception-grille-criteres',
