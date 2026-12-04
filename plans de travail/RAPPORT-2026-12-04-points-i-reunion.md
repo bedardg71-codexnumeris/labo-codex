@@ -233,3 +233,16 @@ Sur l'aperçu n° 83, dans Chrome sur l'iPad, dans la démo.
 2. **Sur le même écran, regarde les titres « Assiduité (A) », « Complétion (C) », « Performance (P) », puis change de
    thème.** Tu dois voir sous chacun un pointillé orange, le mot gardant sa couleur, en clair comme en sombre. Touche un
    de ces titres : sa bulle s'ouvre comme avant.
+
+### Retouche de texte de 18 h 12
+
+La note « Conseil » de Suivi › Groupe (`note-apprentissage`, `index.html`) porte le texte validé par Grégoire pour les
+six profils d'apprentissage, mot pour mot ; la partie « Modèle RàI » et le calcul ne changent pas. Un essai figeait
+l'ancienne ligne de la non-participation (`tests/unit/sentinelle-non-participation-textes-2026-11-09.test.js`, essai 3) :
+il attend la nouvelle, motif écrit dans l'essai. Les trois anciennes définitions cherchées (« Difficulté ponctuelle sur un
+type de tâche », « Amélioration régulière ou maintien d'un bon niveau », « Analyse de la trajectoire de chaque étudiant »)
+ne se lisaient que dans cette note : plus aucune dans l'application. Elles restent citées dans un document d'audit
+(`plans de travail/audit-aide-2026-10-24/lot-5-consultation.md`, ligne 177), laissé tel quel. Deux autres écrans
+définissent les profils avec leurs propres mots, non changés et cohérents avec le nouveau texte à ma lecture : l'Aide
+« Repérer les patterns » (`index.html`, vers la ligne 11116) et le guide pédagogique (`js/guides-pedagogiques.js`, vers
+la ligne 197). Vitest entier vert.
