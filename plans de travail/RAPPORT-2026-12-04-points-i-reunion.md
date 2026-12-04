@@ -151,3 +151,85 @@ Sur l'aperçu n° 83, dans Chrome sur l'iPad. Les gestes 1 et 2 se font avant d'
 Les trois paires de captures du pointillé (1180 px, clair et sombre) : `plans de travail/captures-2026-12-03-pointille/`,
 fichiers `echelle-ouverte`, `production-ouverte` et `fiche-pratique`. Elles datent d'avant la fusion ; je ne les ai pas
 refaites.
+
+---
+
+## Retouches du 4 déc. au soir
+
+Après l'essai de Grégoire sur l'iPad (17 h 15 à 17 h 24). Même branche, deux commits par-dessus `9437ca5de`
+(`95cfe4c48`, `94c274874`), sans réécriture ni poussée forcée. Sommet du code : `94c274874`. Rien dans `main`.
+
+### Ce qui a changé
+
+**1. Le pointillé est gardé et devient orange** (`css/accompagnement.css`, le bloc « Le signe d'un repère de texte
+porteur d'infobulle »). Une ligne ajoutée : la couleur du soulignement est `var(--acc-fond)`. Le commentaire dit la
+décision du 4 déc. et ne dit plus « À L'ESSAI ». Mesuré sur Suivi › Groupe, à 1180 px, dans les deux thèmes : le
+pointillé vaut `rgb(232, 146, 58)` en sombre comme en clair ; le texte garde sa couleur (`rgb(208, 224, 228)` en sombre,
+`rgb(26, 26, 46)` en clair) ; aucun bouton, lien, menu ni repli ne le porte.
+
+**2. Une icône « i » n'ouvre que sa fenêtre** (`js/accompagnement.js`). Le défaut se reproduit sous Chromium, à la souris
+et au doigt. Sa cause, mesurée : l'arrivée du pointeur est signalée une fois par élément traversé (le titre, puis l'icône
+et ses enveloppes) ; chaque signal armait une minuterie sans désarmer la précédente, et le clic n'en désarmait qu'une.
+Les autres ouvraient l'infobulle du titre 400 ms plus tard, la fenêtre déjà ouverte. Que WebKit sur l'iPad suive ce même
+chemin est inféré, pas mesuré.
+
+Trois gardes, et la profondeur des infobulles (100 001) n'est pas touchée :
+
+- une seule minuterie de survol à la fois, que le clic désarme ;
+- depuis une icône « i », ni le survol, ni le toucher bref ou long, ni le focus n'ouvrent l'infobulle de l'élément qui
+  la contient. Le texte du titre, lui, garde son infobulle ;
+- aucune infobulle ne s'ouvre quand le centre de son repère est sous une couche fixe qui ne le contient pas (une
+  fenêtre, son voile), et une infobulle déjà ouverte se ferme quand un clic amène une telle couche sur son repère.
+
+### Le recensement
+
+Icônes « i » cherchées : `.primo-aide` et `.btn-aide-contextuelle`. Dans `index.html`, lu balise par balise : neuf icônes
+`.primo-aide`, dont **deux** logées dans un élément porteur d'infobulle, toutes deux sur Suivi › Groupe.
+
+| Icône | Titre | Infobulle du conteneur | Vérifié |
+|---|---|---|---|
+| `note-indicateurs` | le premier titre de l'écran, au-dessus des indicateurs | `tdb-observer` | Souris, doigt, appui long, focus sous la fenêtre |
+| `note-apprentissage` | « Observation globale des besoins d'intervention » | `tdb-intervenir` | Les mêmes quatre |
+
+Les sept autres de `index.html` (Productions, Grilles, Rétroactions, Pratiques, les trajectoires, les deux du Labo) n'ont
+aucun ancêtre porteur d'infobulle. Les quatre dessinées par le code (le rapport du profil, trois sections du profil) :
+leurs gabarits n'en posent pas non plus ; je ne les ai pas ouvertes à l'écran. Il ne reste aucun bouton
+`.btn-aide-contextuelle` dans une page. L'essai neuf refait ce recensement sur l'écran réel et rougit si une troisième
+icône se loge un jour dans un porteur d'infobulle.
+
+### Essais
+
+- **Essai neuf** : `tests/integration/icone-i-sans-infobulle-du-conteneur-2026-12-04.spec.js`, onze essais sur l'écran
+  réel, sans données. Break-tests : sur le code d'avant, six rougissent, dont les deux touchers de l'icône ; sans la
+  garde du repère couvert, sans celle de l'icône au survol, sans la fermeture au clic, les essais qui les visent
+  rougissent, chacun pour sa garde.
+- **Vitest entier** : 1 014 fichiers, 13 606 essais, verts. Deux rouges de mon fait en chemin, corrigés sans relever de
+  plafond : l'essai neuf écrivait six pauses fixes (il tient maintenant l'horloge de la page, le cliquet reste à 616) ;
+  `afficherHover` passait de 15 à 16 (la garde passe par une petite fonction, le compte reste à 431).
+- **Chromium**, 25 fichiers (aide, bulles, infobulles, plus `fiche-composee`, les parcours 2 et 8) : 96 verts, 6 passés
+  par construction, 11 rouges. Les onze sont dans la liste des treize déjà rouges sur `main` (section « Essais » plus
+  haut), aux mêmes lignes. Aucun rouge neuf. WebKit n'est pas passé.
+- Le crochet de poussée n'a rien refusé. Zones protégées : non touchées.
+
+### Ce que j'ai supposé
+
+- **La règle du repère couvert est géométrique** : elle regarde ce qui est dessiné au centre du repère. Une infobulle
+  dont le repère est à moitié sous un en-tête fixe ne s'ouvre donc plus si son centre est dessous. Je l'assume.
+- **La règle de l'icône vaut aussi à la souris**, pas seulement au doigt : s'attarder sur le « i » n'ouvre plus
+  l'infobulle du titre.
+- **L'orange sur fond clair** est moins contrasté que sur fond sombre. C'est un signe sous le texte, pas un texte :
+  je n'ai pas cherché d'autre teinte, puisque la couleur est ta décision.
+- **Jetons** : `css/accompagnement.css` passe à `20261204pj`, `js/accompagnement.js` à `20261204pl`. Le build reste
+  `1204-0448`.
+- Les captures du 3 déc. montrent encore le pointillé de la couleur du texte. Je ne les ai pas refaites.
+
+### Gestes pour Grégoire
+
+Sur l'aperçu n° 83, dans Chrome sur l'iPad, dans la démo.
+
+1. **Suivi › Groupe, touche le « i » à côté de « Observation globale des besoins d'intervention ».** Tu dois voir la
+   fenêtre « Conseil » seule, son texte lisible, sans bulle orange par-dessus. Attends deux secondes, ferme par le X :
+   aucune bulle n'apparaît après.
+2. **Sur le même écran, regarde les titres « Assiduité (A) », « Complétion (C) », « Performance (P) », puis change de
+   thème.** Tu dois voir sous chacun un pointillé orange, le mot gardant sa couleur, en clair comme en sombre. Touche un
+   de ces titres : sa bulle s'ouvre comme avant.
