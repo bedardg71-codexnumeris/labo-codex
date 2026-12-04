@@ -132,11 +132,14 @@ describe('#318 · un gabarit DEN existe dans les modèles prédéfinis', () => {
     });
 });
 
-describe('#318 · DEN est une carte de 1er rang (écran calcul-note-finale)', () => {
-    it('la carte « jugement » est présente et routée vers config-denotation', () => {
-        const i = wizard.indexOf("id: 'calcul-note-finale'");
-        const bloc = wizard.slice(i, i + 4500);
-        expect(bloc).toMatch(/value:\s*'jugement'/);
-        expect(bloc).toMatch(/calcNoteFinale === 'jugement'\) return 'config-denotation'/);
+describe('#318 · DEN reste une pratique de 1er rang (4 déc. 2026 : la décision de l\'objectif, les trois pratiques de l\'alternative)', () => {
+    // ↻ L'écran `calcul-note-finale` est retiré ; la dénotation se choisit à « Comment décides-tu qu'un objectif est
+    // atteint ? » et à l'écran des trois pratiques de l'alternative, par la même liste de réponses.
+    it('la réponse « denotation » est dans la liste unique, et routée vers config-denotation', () => {
+        const i = wizard.indexOf('const REPONSES_DECISION_OBJECTIF');
+        expect(i).toBeGreaterThan(0);
+        expect(wizard.slice(i, i + 2500)).toMatch(/value:\s*'denotation'/);
+        expect(wizard).toMatch(/r\.decisionObjectif === 'denotation'\) return 'config-denotation'/);
+        expect(wizard).toMatch(/denotation: 'jugement'/);   // la clé que la création lit depuis toujours
     });
 });

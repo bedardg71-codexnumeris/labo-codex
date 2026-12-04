@@ -50,25 +50,24 @@ describe('A · le registre : trois familles, le code ne bouge pas', () => {
 });
 
 describe('B · les libellés hors registre', () => {
-    it('l\'assistant : les deux familles, les cartes de « Choisis directement ta famille », le lien de la voie rapide, le mode « Deux blocs »', () => {
+    it('l\'assistant : les deux familles, les trois cartes lues de la vue simple, le mode « Deux blocs » au récapitulatif', () => {
         const win = { addEventListener() {}, removeEventListener() {}, echapperHtml };
         chargerScript('js/wizard-pratique-v2.js', { db, cle: (k) => k, echapperHtml, normaliserIdPratique: (t) => t }, win);
         expect(win.TYPE_BADGES.sommative).toMatchObject({ code: 'CUM', classe: 'som', label: 'Cumulative',
             description: 'Ta note finale est le cumul pondéré de toutes tes évaluations, sans reprise. C\'est la méthode habituelle, souvent appelée sommative.' });   // ↻ 28 nov. 2026 (familles par réglages, texte 10)
         expect(win.TYPE_BADGES.standards).toMatchObject({ code: 'HYB', classe: 'sel', label: 'Hybride',
             description: 'Ta note se construit par cumul, mais une note peut être révisée : ta règle retient certaines productions, ou tes élèves ont des jetons de reprise. D\'autres productions peuvent compter d\'office.' });   // ↻ 28 nov. 2026 (texte 11)
-        const cartes = win.ETAPES_WIZARD['voie-rapide'].champs[0].options;   // les lignes 230 et 231 du mandat
-        expect(cartes.find(o => o.value === 'moyenne')).toMatchObject({ label: 'Cumulative (CUM)', description: 'Note finale par cumul pondéré des évaluations.' });
-        expect(cartes.find(o => o.value === 'niveaux')).toMatchObject({ label: 'Hybride (HYB)', description: 'Des niveaux (ex. I-D-M-E) ; la note retient certaines productions.' });
-        const lien = win.ETAPES_WIZARD['calcul-note-finale'].champs.find(c => c.id === 'voie-rapide-lien');
-        expect(lien.description).toBe('Choisis directement ta famille de pratique (CUM, HYB ou PAN : STD, SPE, DEN) et passe à sa configuration.');
+        // ↻ 4 déc. 2026 (l'assistant repensé) : les cartes « Cumulative (CUM) » et « Hybride (HYB) » de la voie rapide et
+        // son lien sont partis. Les trois cartes de famille se lisent de la vue simple (`VueSimple.MOTS.familles`) : l'assistant
+        // n'en réécrit aucun mot (tenu par `sentinelle-assistant-pratique-2026-12-04`, section F).
+        expect(win.ETAPES_WIZARD['voie-rapide']).toBeUndefined();
+        expect(win.ETAPES_WIZARD['choix-famille'].champs).toEqual([{ id: 'familleChoisie', type: 'cartes-famille' }]);
         const src = lire('js/wizard-pratique-v2.js');
         expect(src).toContain("html += '<h4>Configuration – Hybride</h4>';");
         expect(src).toContain('avant de créer cette pratique hybride. ');
-        // Le mode deux blocs ne dit plus « Hybride » dans la famille « Hybride » (texte 12, étendu à l'assistant).
-        const mode = win.ETAPES_WIZARD['config-portfolio'].champs.find(c => c.id === 'modeSelectionPortfolio');
-        expect(mode.options.find(o => o.value === 'hybride').label).toBe('Deux blocs (N meilleures + Obligatoires)');
-        expect(mode.aide).toMatch(/^Deux blocs : combine les N meilleures productions/);
+        // Le mode deux blocs ne dit plus « Hybride » dans la famille « Hybride » (texte 12, étendu à l'assistant). ↻ 4 déc.
+        // 2026 : la question du mode a quitté l'assistant (les deux blocs se règlent dans la fiche) ; reste le récapitulatif.
+        expect(win.ETAPES_WIZARD['config-portfolio']).toBeUndefined();
         expect(src).toContain("'hybride': 'Deux blocs (N meilleures + Obligatoires)'");
         expect(src).not.toContain('Hybride (N meilleures + Obligatoires)');
     });

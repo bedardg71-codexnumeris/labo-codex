@@ -124,7 +124,8 @@ export async function bulle1(page, { voie, cap }) {
         identite: '', aide: '', objectif: '', lieu: '', confirme: '',
         consignes: ['Choisis la voie qui te convient, puis touche « Suivant → »']
     }, 'bulle 1, l’assistant ouvert');
-    expect((await lire(page)).notes.length, 'bulle 1, seconde forme : trois explications').toBe(3);
+    // ↻ 4 déc. 2026 (l'assistant repensé) : trois portes, donc une explication de plus (« Je sais ce que je veux »).
+    expect((await lire(page)).notes.length, 'bulle 1, seconde forme : quatre explications').toBe(4);
     // Rien n'est désigné tant qu'aucune voie n'est choisie (la bulle ne choisit pas pour la personne).
     await sansContour(page, 'bulle 1, aucune voie choisie');
     await page.locator(`#modalWizardPratiqueV2 .wizard-v2-radio-card:has(input[name="porteEntree"][value="${voie}"])`).click();
@@ -184,7 +185,7 @@ export async function bulle2Decrire(page, { cap }) {
     await etape(page, 2, 'Tes réponses');
     await bulleDit(page, {
         confirme: "C'est fait : l'assistant commence ses questions.",
-        gestes: ['Réponds à chaque écran, puis touche « Suivant → »'], faites: [],
+        gestes: ['Réponds à chaque écran, puis touche « Suivant → » ou le bouton de ton choix'], faites: [],
         consignes: ['Au récapitulatif, touche « Créer la pratique »']
     }, 'bulle 2, « Tes réponses »');
     expect((await lire(page)).notes.length, 'bulle 2, décrire : deux explications').toBe(2);
@@ -218,7 +219,7 @@ export async function bulle2Decrire(page, { cap }) {
     await expect(page.locator('#wizard-v2-btn-creer')).toBeVisible();
     // Au récapitulatif : le premier geste est fait, la consigne reste, le halo passe à « Créer la pratique ».
     await bulleDit(page, {
-        faites: ['Réponds à chaque écran, puis touche « Suivant → »'], consignes: ['Au récapitulatif, touche « Créer la pratique »']
+        faites: ['Réponds à chaque écran, puis touche « Suivant → » ou le bouton de ton choix'], consignes: ['Au récapitulatif, touche « Créer la pratique »']
     }, 'bulle 2, décrire, au récapitulatif');
     await contourSur(page, '#wizard-v2-btn-creer');
     await page.click('#wizard-v2-btn-creer');

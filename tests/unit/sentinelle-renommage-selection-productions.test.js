@@ -59,8 +59,15 @@ describe('Renommage « Par sélection de productions » — les vingt textes acc
         // ↻ 29 nov. 2026 (la vue simple aux trois familles) : V1 (la carte 2 de l'accueil) est remplacé par le texte accepté
         // le 29 nov., épinglé par vue-simple-trois-familles.test.js (F) ; il ne se lit plus ici.
         expect(source('V1')).not.toContain(net(section('V1').textes[0]));
-        for (const repere of ['V2', 'V5', 'V6', 'T1', 'A4', 'A5', 'A6', 'M1', 'F4']) {
+        for (const repere of ['V2', 'V5', 'V6', 'T1', 'M1', 'F4']) {
             for (const t of section(repere).textes) expect(source(repere), repere + ' : ' + t).toContain(net(t));
+        }
+        // ↻ 4 déc. 2026 (l'assistant repensé, décisions de Grégoire du 29 nov.) : A4, A5 et A6 étaient les mots des écrans
+        // « Approche d'évaluation » et « Les productions qui font la note » de l'assistant. Ces deux écrans sont retirés
+        // (la règle se demande à « Quels résultats comptent dans la note ? », le nombre à retenir avec le mot de la fiche) :
+        // leurs mots sont partis avec eux, du registre comme de l'assistant.
+        for (const repere of ['A4', 'A5', 'A6']) {
+            for (const t of section(repere).textes) expect(source(repere), repere + ' : ' + t).not.toContain(net(t));
         }
     });
 
@@ -79,7 +86,8 @@ describe('Renommage « Par sélection de productions » — les vingt textes acc
         // et sa couleur au récapitulatif la sarcelle (classe `sel`) ; son nom et sa description ne changent pas.
         // ↻ 27 nov. 2026 : le sigle HYB ; la classe `sel` (la couleur) ne change pas.
         expect(assistant).toContain(`'standards': { code: 'HYB', classe: 'sel', get label() { return _nomFamille('standards'); }, description: '${net(section('A1').textes[1])}' }`);
-        expect(assistant).toContain(`{ value: 'niveaux', get label() { return _nomFamille('standards') + ' (HYB)'; }, description: '${section('A2').textes[1]}' }`);
+        // ↻ 4 déc. 2026 : A2 (la carte de la voie rapide) est partie avec la voie rapide.
+        expect(assistant).not.toContain(section('A2').textes[1]);
         expect(assistant).toContain(`'<h4>${section('A3').textes[0]}</h4>'`);
         expect(source('F3')).toContain(`<option value="standards">${section('F3').textes[0]}</option>`);
         expect(source('F10')).toContain(`return "${section('F10').textes[0]}";`);

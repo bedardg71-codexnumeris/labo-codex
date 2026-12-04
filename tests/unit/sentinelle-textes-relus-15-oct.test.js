@@ -136,8 +136,10 @@ describe('Bloc 3 — les bulles de l\'assistant de pratique', () => {
         return [...m[1].matchAll(/'([\w-]+)'/g)].map((x) => x[1]);
     })();
 
-    it('onze étapes, chacune avec sa bulle au catalogue, et aucune bulle orpheline', () => {
-        expect(liste).toHaveLength(11);
+    // ↻ 4 déc. 2026 (l'assistant repensé) : onze → neuf. « Approche d'évaluation » et l'écran des productions retenues
+    // sont partis, leurs bulles avec eux.
+    it('neuf étapes, chacune avec sa bulle au catalogue, et aucune bulle orpheline', () => {
+        expect(liste).toHaveLength(9);
         for (const id of liste) {
             expect(WIZARD, `l'étape ${id} n'existe plus`).toContain(`id: '${id}',`);
             bulle('wizard-etape-' + id);
@@ -152,11 +154,12 @@ describe('Bloc 3 — les bulles de l\'assistant de pratique', () => {
         expect(affichage).toContain("titreEl.removeAttribute('data-tooltip')");
     });
 
-    it('« Approche d\'évaluation » : la phrase corrigée par Cowork, et l\'étape suivante est bien le portfolio', () => {
-        expect(bulle('wizard-etape-approche-evaluation')).toBe('En pratique hybride, la note se construit sur le portfolio ; à l’étape suivante, tu choisis quels artefacts comptent.');
+    it('« Approche d\'évaluation » est partie avec sa bulle (4 déc. 2026) ; la phrase d\'avant Cowork ne revient pas', () => {
+        expect(HOVER).not.toContain('wizard-etape-approche-evaluation');
+        expect(HOVER).not.toContain('wizard-etape-config-portfolio');
         expect(HOVER).not.toContain('pas la moyenne de tous les essais');
-        const approche = tranche(WIZARD, "id: 'approche-evaluation',", "\n    },");
-        expect(approche).toMatch(/suivant: \(\) => 'config-portfolio'/);
+        expect(WIZARD.length).toBeGreaterThan(50000);
+        expect(WIZARD).not.toContain("id: 'approche-evaluation',");
     });
 });
 

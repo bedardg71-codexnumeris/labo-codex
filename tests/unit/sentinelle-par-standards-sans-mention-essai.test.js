@@ -44,7 +44,10 @@ describe('la mention « À l\'essai » de « Par standards » est retirée parto
     it('les cartes où « Par standards » se choisit ne portent plus de marque : la vue simple, les trois options de l\'assistant', () => {
         expect(lire('js/vue-simple.js')).toContain("{ famille: 'cibles', modele: 'par-standards', titre: 'Par standards', texte: '");
         const W = lire('js/wizard-pratique-v2.js');
-        expect(W).toContain("{ value: 'cibles', get label() { return _nomFamille('cibles'); }, description: '");
+        // ↻ 4 déc. 2026 (l'assistant repensé) : la réponse de « Comment décides-tu qu'un objectif est atteint ? » et la
+        // carte de l'alternative, qui porte le nom de la liste unique.
+        expect(W).toContain("{ value: 'cibles', label: 'Je situe l\\'étudiant·e sur une échelle de niveaux, pour chaque cible',");
+        expect(W).toContain("label: echapperHtml(_nomFamille(o.value))");
         expect(W).toContain('options.splice(apresLesModeles, 0, versOption(MODELE_PAR_STANDARDS));');
         expect(W).toContain('<div class="wizard-v2-card-title">${opt.label}</div>');
         expect(lire('js/observation-cibles.js')).toContain('return `<h3 class="modal-titre" id="oc-titre">${esc(MOTS.titre)}</h3>`;');
