@@ -81,8 +81,8 @@ for (const demoDejaEntree of [false, true]) {
         await expect(page.locator('#mat-pratique-type')).toHaveValue('standards');
         expect(await page.locator('#mat-pratique-type option:checked').textContent()).toBe('Hybride');
 
-        await page.locator('#menuPratiques').selectOption({ label: 'Par spécifications (démo)' });
-        await expect(page.locator('#mat-titre-pratique')).toHaveText('Par spécifications (démo)');
+        await page.locator('#menuPratiques').selectOption({ label: 'PAN – Spécifications (démo)' });
+        await expect(page.locator('#mat-titre-pratique')).toHaveText('PAN – Spécifications (démo)');
         await expect(page.locator('#mat-pratique-type')).toHaveValue('specifications');
 
         await page.locator('#menuPratiques').selectOption({ label: 'Par standards (démo)' });

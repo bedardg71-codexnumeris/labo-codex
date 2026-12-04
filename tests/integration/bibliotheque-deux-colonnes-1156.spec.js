@@ -603,7 +603,7 @@ test('pratiques : ⋮, les libellés et leurs actions ; la phrase dans la confir
     await ouvrirBibliotheque(page, 'pratiques');
     await expect(rangee(page, 'pratiques', 'bibliotheque', 'Modèle simple').locator('.biblio2-kebab')).toHaveCount(0);
 
-    const rt = () => rangee(page, 'pratiques', 'trimestre', 'Par spécifications (démo)');
+    const rt = () => rangee(page, 'pratiques', 'trimestre', 'PAN – Spécifications (démo)');
     const id = await rt().getAttribute('data-biblio-item-id');
     let menu = await ouvrirMenu(rt());
     await expect(menu.locator('.biblio-menu-item')).toHaveText(['Dupliquer', 'Exporter pour partager', 'Exporter (JSON)', 'Retirer de ce trimestre', 'Supprimer définitivement']);

@@ -106,6 +106,7 @@ Ce que les retouches ne changent pas, et pourquoi :
 - `js/pratiques-gestion.js` n'est pas écrit (consigne). Il dit encore « PAN-Spécifications », « PAN-Dénotation », « PAN – Spécifications », « PAN – Dénotation », « forfaits » (résumé de la famille, bulle du badge, « Aucun forfait défini »).
 - Le suffixe « — copie » cité par la bulle `reserve-ouvrir-toggle-copie` est celui que l'application écrit réellement dans le nom d'une copie (`js/reserve-ouvrir.js`) : la bulle le cite tel quel, tiret compris.
 - Les noms des pratiques prédéfinies (`js/pratiques/pratiques-predefines.js` : « PAN-Standards (5 niveaux) », « PAN-Standards (IDME + SRPNF) », « PAN-Spécifications (notes fixes) », « PAN-Jugement global ») et les autres « PAN-Standards » (un exemple de champ, un guide, une note de l'éditeur d'échelles) : « PAN-Standards » y désigne l'ancienne famille, devenue « Hybride », pas « Par standards ». Le bon mot est à Grégoire.
+- Le pack de démo (`js/pack-demo-10.js`) : sa pratique s'appelle encore « PAN – Spécifications (démo) ». Une sentinelle (#825) refuse que ce fichier change sans release, et ce lot ne publie rien : le nom se change à la prochaine release.
 - Les Nouvelles (`js/changelog-data.js`) : elles disent les mots du jour où elles ont été écrites.
 - Les copies déjà chez les gens : une pratique importée ou créée avant garde son nom et sa description d'alors (la source est tarie, le stock reste).
 
@@ -192,7 +193,6 @@ Ce que les retouches ne changent pas, et pourquoi :
 | `js/accompagnement-contenu-terme.js` | terme: 'SPE — PAN par spécifications', | terme: 'SPE — Par spécifications', |
 | `js/donnees-v2.js` | 'pan-specifications': 'PAN-Spécifications', | 'pan-specifications': 'Par spécifications', |
 | `js/guides-pedagogiques.js` | PAN-Spécifications (code SPE) | Par spécifications (code SPE) |
-| `js/pack-demo-10.js` | "nom": "PAN – Spécifications (démo)", | "nom": "Par spécifications (démo)", |
 | `js/pratiques-bibliotheque.js` | description: 'Pour débuter avec PAN – Spécifications', | description: 'Pour débuter avec la pratique Par spécifications', |
 | `js/pratiques/pratique-pan-specifications.js` | return "PAN par spécifications"; | return "Par spécifications"; |
 | `js/pratiques/pratique-registre.js` | … 'SPE', sigle: 'SPE', couleurVar: '--spe-vert', famille: 'PAN', nom: 'PAN par spécifications' }, | … 'SPE', sigle: 'SPE', couleurVar: '--spe-vert', famille: 'PAN', nom: 'Par spécifications' }, |
