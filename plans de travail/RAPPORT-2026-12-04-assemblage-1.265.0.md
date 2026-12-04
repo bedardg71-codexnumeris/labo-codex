@@ -1,6 +1,8 @@
 # Rapport — assemblage de la 1.265.0 (4 déc. 2026)
 
-**ARRÊTÉ à 5 h 38, avant le verdict : rien n'est en ligne, rien n'est sur `main`.** Aucun rouge neuf n'a été vu. Le verdict WebKit complet n'a pas pu être pris : la mémoire du Mac ne le tient pas ce matin (§ 6). Cause mesurée sur `main` intact aussi : ce ne sont pas les lots. **Il faut redémarrer le Mac, puis relancer le verdict** ; tout le reste est prêt sur la branche, poussée sur origin. `main` reste à `34011778c` (1.264.0).
+**ARRÊTÉ UNE SECONDE FOIS à 7 h 22, sur un rouge neuf au verdict (§ 7) : rien n'est en ligne, rien n'est sur `main`.** Après le redémarrage du Mac, la mémoire tient (83 → 81 %). Le demi-morceau 1b rend 3 rouges hors de la base, dans `ortho-menu-vue-orthopedagogie.spec.js` : le banc de la 1.264.0 n'attend pas la ligne « Parcours guidé » que ce lot ajoute au menu de la vue d'orthopédagogie. 38 demi-morceaux sur 40 ne sont pas joués.
+
+*Premier arrêt, pour mémoire :* **ARRÊTÉ à 5 h 38, avant le verdict : rien n'est en ligne, rien n'est sur `main`.** Aucun rouge neuf n'a été vu. Le verdict WebKit complet n'a pas pu être pris : la mémoire du Mac ne le tient pas ce matin (§ 6). Cause mesurée sur `main` intact aussi : ce ne sont pas les lots. **Il faut redémarrer le Mac, puis relancer le verdict** ; tout le reste est prêt sur la branche, poussée sur origin. `main` reste à `34011778c` (1.264.0).
 
 - Branche : `assemblage/1.265.0-2026-12-04`, dans `../labo-codex-assemblage-1.265`.
 - Base : `origin/main` = `34011778c` (1.264.0), comme attendu. Les deux sommets étaient aux SHA du mandat (`83c3a56b6`, `811eebbfa`).
@@ -162,3 +164,49 @@ Témoin : `parcours-6-donnees-a-l-abri` (38 s, 14 essais) laisse la même ligne 
 Si la mémoire baisse encore après le redémarrage, le défaut est à chercher du côté de la machine avant tout autre verdict : la mesure ci-dessus se refait en deux minutes.
 
 **Non jugé** : la suite WebKit complète sur la 1.265.0 ; le verdict de GitHub (WebKit Linux) de la branche, non demandé ; Safari réel et l'iPad pour les deux lots.
+
+## 7. Reprise après le redémarrage du Mac (7 h 01) — ARRÊT sur un rouge neuf
+
+`main` et `origin/main` à `34011778c`, branche à `c7b796b70`, arbre propre. Secteur. ⚠ L'app Claude s'est rouverte à l'ouverture de session et est restée ouverte.
+
+### La mémoire
+
+| Heure | Mémoire libre | « Pages stored in compressor » | Fait |
+|---|---|---|---|
+| 7 h 01 | 84 % | — | cinq minutes après le démarrage, charge 186 (indexation, iCloud) |
+| 7 h 06 | 82 % | 1 744 Mo | charge retombée à 5,6 ; avant les bancs |
+| 7 h 14 | 83 % | 2 078 Mo | après les cinq bancs `nous-faisons-*` ; **début du verdict**, swap 0 |
+| 7 h 17 | 82 % | — | après le demi-morceau 1a (compresseur occupé : 907 → 1 122 Mo) |
+| 7 h 20 | 81 % | 2 294 Mo | après le demi-morceau 1b (occupé : 1 122 → 990 Mo) ; **arrêt** |
+
+Il n'y a ni milieu ni fin de verdict à relever : il s'est arrêté au deuxième passage sur quarante. **La fuite du banc lourd n'est ni reproduite ni expliquée** : `je-regarde-recevoir` (morceau 17b) n'a pas été rejoué depuis le redémarrage. Ce qui est mesuré : cinq bancs et deux demi-morceaux (9 minutes de WebKit) laissent la ligne du compresseur à + 550 Mo et la mémoire libre à 2 points près, contre 3 à 4 Go par banc lourd ce matin.
+
+### Les cinq bancs `nous-faisons-*` sous WebKit (un à la fois, `caffeinate -i`)
+
+| Banc | Résultat |
+|---|---|
+| `nous-faisons-classe-2026-11-19` | 5 verts |
+| `nous-faisons-donnees-2026-11-19` | 5 verts |
+| `nous-faisons-recevoir-2026-11-19` | 2 verts, **2 rouges connus** (« voie des fichiers », aux deux tailles : famille A de la base du Mac ; bulle restée à « 2 sur 9 ») |
+| `nous-faisons-evaluer-2026-11-20` | 5 verts (dont l'intermittent #1345) |
+| `nous-faisons-evaluer-ce-qui-existe-1273` | 1 vert |
+
+### Le verdict : deux passages, un rouge neuf
+
+Outil d'origine (`~/Library/Caches/labo-codex-verdict/pas.sh`, seuil de 60 % intact), `LABO_RACINE` sur l'arbre d'assemblage, sous `caffeinate -i`, sur `c7b796b70`.
+
+- **1a** : 12 specs, code 0, 170 s.
+- **1b** : 11 specs, **code 1**, 133 s : 26 verts, **3 rouges, aux deux essais chacun, aucun dans la base**. Tous dans `ortho-menu-vue-orthopedagogie.spec.js` :
+  - ligne 50, « espace vide, vue simple : ☰ › « Vue d'orthopédagogie » … » : le menu attendu `['Vue étendue']` rend `['Vue étendue', 'Parcours guidé']` ;
+  - ligne 177, « les trois menus tiennent leurs textes … » (deux tailles) : attendu `['Signaler', /^Vue étendue/]`, reçu en plus « Parcours guidé — Ouvrir ton service d'orthopédagogie ».
+- **Fait** : la ligne vient de `js/orthopedagogie/parcours-orthopedagogie.js:177` (`menuNom: 'Parcours guidé'`), entrée par `708da7e67` (le parcours « Ouvrir ton service d'orthopédagogie »). Le banc date de la 1.264.0 et aucun commit de la branche ne le touche (`git log origin/main..HEAD -- <banc>` : vide).
+- **Inférence** : c'est un banc en retard sur une ligne voulue par le lot, pas un défaut de l'application. Je ne l'ai pas vérifié à l'écran, et le banc n'était pas dans la liste rejouée ce matin (§ 3).
+- **Non fait** : aucune correction. Aligner le banc déplace le sommet : le verdict repart de zéro (environ 2 h 15).
+
+### Ce qu'il faut pour finir
+
+1. Aligner `ortho-menu-vue-orthopedagogie.spec.js` sur la ligne « Parcours guidé » (lignes 50 et 177, et `menuTient` qui attend 2), et rejouer seuls les bancs qui lisent `#entete-menu-panneau` (dix fichiers).
+2. Relancer le verdict complet sur le nouveau sommet ; relever la mémoire au début, au milieu et à la fin, et autour de 17b.
+3. Vert : comme au § 6, point 3.
+
+**Non jugé** : 38 demi-morceaux sur 40 ; le reste du § 6 inchangé.
