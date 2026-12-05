@@ -381,8 +381,9 @@ describe('Décloner (3 sept. 2026) : un mot, deux entrées, une fonction', () =>
         // CONSIGNE-LOT-2026-10-27-aide-lot-2b-conception.md, § 2, entrée 3). L'aide longue qui reste est l'aide « i » de
         // la carte : c'est elle qui doit nommer les deux chemins.
         expect(html).not.toMatch(/<strong>Décloner un bloc :<\/strong>/);
-        const aide = popup.match(/Décloner<\/em>, dans l’Inspecteur[^']*Actions ▸ Décloner la sélection[^']*'/);
-        expect(aide, 'l’aide « i » de la carte ne nomme plus les deux chemins de « Décloner »').not.toBeNull();
+        // ↻ Lot « points i » (2 déc. 2026) : l'aide « i » de la carte (`planification-alignement`) est partie, orpheline.
+        // Chacun des deux chemins porte l'infobulle `planif-detacher-clone` sur son propre bouton.
+        expect(html).toMatch(/id="planif-btn-detacher-clone" data-tooltip="planif-detacher-clone"/);
         for (const [nom, texte] of [['index.html', html], ['hover', hover], ['popup', popup]]) {
             expect(texte, nom + ' parle encore de « famille de clones »').not.toMatch(/famille de clones/i);
         }

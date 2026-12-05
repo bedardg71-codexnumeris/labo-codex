@@ -234,7 +234,7 @@ describe('#687 · B — chaque famille garde au moins un modèle', () => {
 
 /* ================================== D — LES FORFAITS DISENT LEUR MÉCANIQUE */
 
-describe('#687 · D — les forfaits de reprise nomment un mécanisme, pas une matière', () => {
+describe('#687 · D — les ensembles de reprise nomment un mécanisme, pas une matière', () => {
     it('D.a aucun libellé ne nomme une discipline', () => {
         attributs.MODELES_FORFAITS.forEach(m => {
             expect(m.label, `« ${m.value} »`).not.toMatch(/Sciences|Littérature|Chimie|Biologie/i);

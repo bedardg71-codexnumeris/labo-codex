@@ -352,9 +352,8 @@ function _nomFamillePratiqueActive(isPAN) {
 
 /**
  * Génère le contenu de la carte explicative sur le calcul des indices A-C-P.
- * Source UNIQUE partagée par les deux pages qui exposent cette note (#310) :
- * - Liste des étudiant·es (#note-calcul-indices-liste, ce module)
- * - Suivi du groupe (#note-indicateurs, tableau-bord-apercu.js)
+ * Lue par la note « Conseil » du Suivi du groupe (#note-indicateurs, tableau-bord-apercu.js). Retouche du 3 déc. 2026 :
+ * la Liste des étudiant·es n'en porte plus de copie (son « i » et sa fenêtre sont partis).
  * Le terme production/artefact suit la pratique active via obtenirTermeProduction()
  * — jamais codé en dur — pour rester cohérent avec les notes dynamiques des
  * autres pages (CSP `script-src 'self'` : impossible depuis du HTML statique).
@@ -440,62 +439,6 @@ function genererExplicationCalculIndices(complementHtml = '') {
 }
 // #310 : source unique exposée pour la page Suivi du groupe (tableau-bord-apercu.js).
 window.genererExplicationCalculIndices = genererExplicationCalculIndices;
-
-/**
- * Met à jour le contenu de la carte explicative sur le calcul des indices
- * Appelée lors de l'affichage du tableau
- */
-function mettreAJourExplicationCalculIndices() {
-    const carteNote = document.getElementById('note-calcul-indices-liste');
-    if (!carteNote) {
-        return;
-    }
-
-    const contenuHTML = genererExplicationCalculIndices();
-    carteNote.innerHTML = contenuHTML;
-}
-
-/**
- * Met à jour le titre de la liste des étudiants avec toggle et badge pratique
- * Similaire au format de l'Aperçu du Tableau de bord
- */
-function mettreAJourTitreListeEtudiants() {
-    const titre = document.getElementById('titre-liste-etudiants');
-    if (!titre) {
-        console.warn('⚠️ Élément #titre-liste-etudiants introuvable');
-        return;
-    }
-
-    // L-11 (#749 lot 2) : le bouton d'aide contextuelle (`data-aide="suivi-liste"`,
-    // index.html) vit DANS ce h2 ; le vider le détruisait au premier rendu — la
-    // capture démo montrait le « i » du primo-aide à sa place. On le garde et on le
-    // remet à droite, avant le primo-aide.
-    const boutonAide = titre.querySelector('[data-aide]');
-    // Vider le titre et créer le conteneur avec layout flex
-    titre.innerHTML = '';
-    const conteneurTitre = document.createElement('div');
-    conteneurTitre.style.cssText = 'display: flex; justify-content: space-between; align-items: center;';
-
-    // Partie gauche : titre (badge pratique retiré - info déjà dans l'en-tête)
-    const partieGauche = document.createElement('div');
-    partieGauche.style.cssText = 'display: flex; align-items: center; gap: 12px;';
-    partieGauche.innerHTML = `
-        <span>Liste des étudiant·es</span>
-    `;
-
-    // Partie droite : aide contextuelle (icône info)
-    const partieDroite = document.createElement('div');
-    partieDroite.innerHTML = `
-        <span class="primo-aide" data-target="note-calcul-indices-liste"
-              title="Explication du calcul des indices"><span class="icone-info-aide taille-inline" aria-hidden="true"></span></span>
-    `;
-
-    if (boutonAide) partieDroite.insertBefore(boutonAide, partieDroite.firstChild);
-
-    conteneurTitre.appendChild(partieGauche);
-    conteneurTitre.appendChild(partieDroite);
-    titre.appendChild(conteneurTitre);
-}
 
 /**
  * Met à jour les lignes moyenne et corrélation dans le thead
@@ -1082,17 +1025,6 @@ function afficherListeEtudiantsConsultation() {
 
     // Mettre à jour les lignes moyenne et corrélation dans le thead
     mettreAJourEntetesAvecCorrelations(r_AP, r_CP, r_PatternP, r_RaiP, r_IntervP, moyenneA, moyenneC, moyenneP);
-
-    // 🆕 BETA 91: Mettre à jour la carte explicative sur le calcul des indices
-    mettreAJourExplicationCalculIndices();
-
-    // 🆕 BETA 91: Mettre à jour le titre avec toggle et badge pratique
-    mettreAJourTitreListeEtudiants();
-
-    // Réattacher les événements Primo (pour l'icône info)
-    if (typeof reattacherEvenementsToggles === 'function') {
-        reattacherEvenementsToggles();
-    }
 
     // L-1 (#749 lot 2) : le tri « # » comparait `num`, posé APRÈS le tri — il ne
     // faisait rien. Décision : « # » trie sur l'ORDRE D'ORIGINE (celui du stockage),

@@ -18,7 +18,7 @@
 
 .tooltip-bulle {
     position: absolute;
-    z-index: 10000;
+    z-index: 100001;   /* au-dessus de toute fenêtre, dont l'aperçu avant écriture (99999) : la bulle n'intercepte rien */
     padding: 14px 20px;
     border-radius: 20px;
     background: var(--surface-carte);
@@ -358,6 +358,24 @@ nav [data-tooltip],
     display: block;
 }
 
+/* 3 déc. 2026 (essai de Grégoire sur l'iPad) : la fenêtre « Conseil » n'avait pas de hauteur maximale. Un texte long la
+   faisait plus haute que l'écran (1010 px mesurés pour 820 sur un iPad couché) : centrée, son en-tête passait au-dessus
+   du bord, et le « × » était hors d'atteinte. Elle tient maintenant dans l'écran, son corps défile, et le « × » offre
+   44 px au doigt. `.aide-contextuelle-modal` garde ses propres bornes (80vh). */
+.primo-popup:not(.aide-contextuelle-modal).active {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+}
+.primo-popup:not(.aide-contextuelle-modal) > .primo-popup-header { flex: 0 0 auto; }
+.primo-popup:not(.aide-contextuelle-modal) > .primo-popup-body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.primo-popup-close {
+    min-width: 44px;
+    min-height: 44px;
+    margin: -10px -12px -10px 0;
+}
+
 @keyframes primoFadeIn {
     from {
         opacity: 0;
@@ -438,11 +456,6 @@ nav [data-tooltip],
 .primo-popup-body strong {
     color: var(--accent-primaire);
 }
-
-/* Badges sémantiques utilisés dans la popup `bibliotheque-fonctionnement` */
-.primo-popup-body .badge-source-locale       { color: var(--vert-succes); }
-.primo-popup-body .badge-source-bibliotheque { color: var(--bleu-clair); }
-.primo-popup-body .badge-source-retiree      { color: var(--orange-accent); }
 
 .primo-popup-body ul {
     margin: 10px 0;
@@ -1026,3 +1039,32 @@ body.parcours-actif #fleche-didactique-host,
 body.parcours-actif .bulle-decouverte {
     display: none;
 }
+
+/* === Le signe d'un repère de texte porteur d'infobulle (retouche du 3 déc. 2026 ; GARDÉ, décision de Grégoire du
+   4 déc. 2026, 17 h 25, après son essai sur l'iPad) ===
+   Sa couleur est l'orange du contour des infobulles (--acc-fond) : celle du pointillé seulement, le texte garde la sienne.
+   UN SEUL POINT DE STYLE : ce bloc. Le retirer retire le signe partout, sans rien d'autre à défaire.
+   Le même pointillé que sous le compteur « N sur 10 » des bulles des parcours (css/parcours.css).
+   Les balises sont celles de HOVER_REPERES_TEXTE, les exclusions celles de HOVER_SELECTEUR_GESTE
+   (js/accompagnement.js) : boutons, liens, menus, champs, replis et navigation n'en portent pas. */
+:is(label, h1, h2, h3, h4, h5, h6, span, th, td, legend, strong, em, p, dt, dd, li)[data-tooltip]:not([data-action], [role="button"], .accordeon-header, .primo-aide):not(:is(button, a[href], summary, [role="button"], [data-action], .accordeon-header, .primo-aide, nav, .sous-navigation) *):not(label:has(input[type="checkbox"], input[type="radio"])) {
+    text-decoration: underline dotted;
+    text-decoration-color: var(--acc-fond);
+    text-underline-offset: 3px;
+}
+
+/* 5 déc. 2026 (décision de Cowork, dite à Grégoire ; verdict WebKit de l'assemblage 1.266.0). Le pointillé dit « ici, une
+   infobulle » : il ne se pose pas sur un repère qui ne peut en ouvrir aucune. Seul cas mesuré (106 repères de la page,
+   toutes les règles `pointer-events: none` des feuilles de style) : dans la palette Évaluation compacte, le nom d'un
+   critère ne reçoit pas le toucher ; un critère SANS description n'a ni bouton ni bulle, son nom reste nu. Un critère
+   décrit garde le soulignement que la palette lui donne elle-même (styles.css, `.eval-critere-nom-bouton`). */
+#travaux-palette-eval-droite.evaluation-compacte .eval-critere-header:not(:has(.eval-critere-nom-bouton)) strong[data-tooltip] {
+    text-decoration: none;
+}
+
+/* 5 déc. 2026 (décision de Grégoire, 11 h 34). L'étiquette d'une case à cocher ou d'un bouton radio garde son geste : la
+   toucher coche. Son infobulle reste au survol et à l'appui long ; elle ne porte donc pas le pointillé, qui dit « toucher
+   ouvre une infobulle » (`hoverEtiquetteDeCase`, js/accompagnement.js). Cette règle voit l'étiquette qui ENVELOPPE sa
+   case ; une étiquette qui la désigne par `for` ne se reconnaît pas en CSS : il n'en existe aucune à infobulle, et
+   infobulle-au-toucher-2026-12-02.spec.js rougit si une paraît.
+   L'exclusion est dans le sélecteur de la règle du pointillé, plus haut : `:not(label:has(input[type="checkbox"], …))`. */

@@ -143,7 +143,6 @@ const TOLEREES = {
     'unit/sentinelle-749-lot3-presences-verrou-par-groupe-cours.test.js': 1,
     'unit/sentinelle-765-selecteur-production-barre-annotation.test.js': 1,
     'unit/sentinelle-773-palette-poignee-redim.test.js': 1,
-    'unit/sentinelle-accompagnement-carte.test.js': 1,
     'unit/sentinelle-aimantation-et-alignement.test.js': 4,
     'unit/sentinelle-ancrage-temporel-lecon.test.js': 1,
     'unit/sentinelle-audit-aide-lot-A-chemins-et-libelles.test.js': 1,
@@ -164,7 +163,7 @@ const TOLEREES = {
     'unit/sentinelle-grille-planificateur.test.js': 5,
     'unit/sentinelle-liens-routage.test.js': 4,
     'unit/sentinelle-lot-C-memes-gestes.test.js': 1,   // 13 sept. : 2 → 1, le cas C.a est parti avec la table (#658)
-    'unit/sentinelle-lot4-B-solo-aucun.test.js': 2,
+    'unit/sentinelle-lot4-B-solo-aucun.test.js': 1,
     'unit/sentinelle-noop-groupe-cours-332.test.js': 1,
     'unit/sentinelle-objectif-lecon-metadata.test.js': 1,
     'unit/sentinelle-phase-D-variante-calcul-434.test.js': 1,

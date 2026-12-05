@@ -55,7 +55,7 @@ describe('lot 29 · #901 — quatre phrases de l\'Aide disent ce que fait le cod
     });
 });
 
-describe('lot 29 · #899 — le récapitulatif d\'une spécification dit où régler types et forfaits', () => {
+describe('lot 29 · #899 — le récapitulatif d\'une spécification dit où régler types et ensembles', () => {
     it('la ligne est dans le code, mot pour mot', () => {
         const src = mots(lire('js/wizard-pratique-v2.js'));
         // Lot N6 (#899, la flèche) : « → », comme les autres chemins des pratiques de notation ; le reste mot pour mot.

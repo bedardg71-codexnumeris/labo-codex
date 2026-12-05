@@ -245,8 +245,15 @@ describe('G · Méthode compte dans la note ; l\'Aide dit vrai ; une seule sourc
         expect(evals.map(e => e.noteFinale)).toEqual([72, 72, 72]);
         expect(evals[0].criteres[3]).toEqual({ critereId: 'c4', critereNom: 'Méthode', niveauSelectionne: 'I', ponderation: 20 });
     });
-    it('G2 · la phrase de l\'Aide sous le menu SOLO est inchangée — et maintenant vraie', () => {
-        expect(source('js/accompagnement-contenu-popup.js')).toContain('le dépistage des fondations ne le surveille pas');
+    // ↻ Lot « points i » (2 déc. 2026) : la fiche sous le menu SOLO est devenue l'infobulle `cn-grille-solo` de son
+    // étiquette. La phrase « le dépistage des fondations ne le surveille pas » n'y est plus mot pour mot ; ce que G tient
+    // (un critère à « Aucun » COMPTE dans la note, et l'aide le dit) y est. Break-test (3 déc. 2026) : attendu altéré → rouge.
+    it('G2 · l\'infobulle du menu SOLO dit qu\'un critère à « Aucun » sort de la lecture SOLO et compte dans la note', () => {
+        const hover = source('js/accompagnement-contenu-hover.js');
+        const i = hover.indexOf("'cn-grille-solo':");
+        expect(i).toBeGreaterThan(-1);
+        expect(hover.slice(i, hover.indexOf("\n    '", i + 10)))
+            .toContain('« Aucun » retire le critère de cette lecture : il compte dans la note comme les autres.');
     });
     it('G3 · #739 — plus aucun lecteur du profil ne convertit le NIVEAU d\'un critère : tous passent par scoreCritereEvaluation', () => {
         const lecteurs = ['js/profil-etudiant-calculs.js', 'js/profil-etudiant-sections-affichage.js', 'js/profil-etudiant-diagnostics.js',

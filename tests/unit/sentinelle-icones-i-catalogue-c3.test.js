@@ -12,20 +12,21 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { JSDOM } from 'jsdom';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
 
-const CLES = ['grille-type-critere-detail', 'grille-niveau-solo', 'echelle-valeur-ponctuelle',
-    'echelle-plage-notes', 'retroaction-grille-descriptive', 'categories-selection-obligatoires'];
-
+// ↻ Lot « points i » (2 déc. 2026) : les six clés sont parties, fiches et icônes (quatre devenues des infobulles :
+// `cn-grille-solo`, `cn-echelle-plage`, `cn-echelle-valeur-ponctuelle`, `cn-cartouche-matrice`). Plus aucune icône
+// « primo-aide » ne désigne une clé du catalogue : le banc tient maintenant CELA, sur le code réel, et que le chemin
+// ordinaire (un élément présent) est inchangé. Break-test (3 déc. 2026) : une icône `data-target="conception-materiel"`
+// ajoutée aux sources lues → rouge.
 let win;
 beforeEach(() => {
     const dom = new JSDOM('<!doctype html><html><body>' +
-        CLES.map(c => '<span class="primo-aide" data-target="' + c + '">i</span>').join('') +
         '<div id="une-note"><p>Note locale.</p></div><span class="primo-aide" data-target="une-note">i</span>' +
         '<span class="primo-aide" data-target="ni-element-ni-cle">i</span></body></html>', { runScripts: 'outside-only' });
     win = dom.window;
@@ -38,25 +39,16 @@ const cliquer = (cible) => win.document.querySelector('.primo-aide[data-target="
     .dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
 const modale = () => win.document.querySelector('.aide-contextuelle-modal.active');
 
-describe('C3 — une icône « i » qui désigne une clé du catalogue ouvre son aide', () => {
-    it('les six clés n’ont aucun élément de ce nom dans index.html, grilles.js, echelles.js : le repli est leur seul chemin', () => {
-        const sources = ['index.html', 'js/grilles.js', 'js/echelles.js'].map(lire).join('\n');
-        CLES.forEach((c) => {
-            expect(sources, c).toContain('data-target="' + c + '"');
-            expect(sources, c).not.toContain('id="' + c + '"');
-        });
-    });
-
-    it('chacune ouvre l’aide contextuelle de sa clé, avec son titre', () => {
-        CLES.forEach((c) => {
-            cliquer(c);
-            expect(modale(), c).not.toBeNull();
-            expect(modale().querySelector('#aide-ctx-titre').textContent.trim(), c).not.toBe('');
-            win.fermerAideContextuelle();
-        });
-        cliquer('grille-type-critere-detail');
-        expect(modale().querySelector('#aide-ctx-titre').textContent).toContain('Type de critère d’évaluation');
-        expect(modale().textContent).toContain('Algorithmique');
+describe('C3 — les icônes « i » de type primo-aide visent un élément de la page', () => {
+    it('plus aucune icône « primo-aide » ne désigne une clé du catalogue : chacune vise un élément de la page', () => {
+        const html = lire('index.html');
+        const sources = [html].concat(readdirSync(path.join(racine, 'js')).filter((f) => f.endsWith('.js')).map((f) => lire('js/' + f))).join('\n');
+        const cibles = [...new Set([...sources.matchAll(/class="primo-aide" data-target="([a-z0-9-]+)"/g)].map((m) => m[1]))];
+        expect(cibles.length, 'des icônes doivent être trouvées, sinon cet essai ne prouve rien').toBeGreaterThan(5);
+        const catalogue = Object.keys(win.accompagnement.catalogue).filter((k) => win.accompagnement.catalogue[k].popup);
+        expect(catalogue.length).toBeGreaterThan(0);
+        expect(cibles.filter((c) => catalogue.includes(c)), 'icônes qui visent une fiche du catalogue').toEqual([]);
+        expect(cibles.filter((c) => !sources.includes('id="' + c + '"')), 'icônes sans élément de ce nom').toEqual([]);
     });
 
     it('le reste est inchangé : un élément présent ouvre la popup Primo ; ni élément ni clé n’ouvre rien', () => {

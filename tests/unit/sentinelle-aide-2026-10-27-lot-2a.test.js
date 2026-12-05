@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tranche } from './_helpers/tranche.js';
@@ -11,9 +10,8 @@ import { tranche } from './_helpers/tranche.js';
 // (REMESURE-2026-10-27.md) ; consigne CONSIGNE-LOT-2026-10-27-aide-lot-2a-commencer-cadre.md (§2, §4).
 //
 // Ce que le banc confronte, calculé des deux côtés :
-//   · les quatre listes de l'entrée « La bibliothèque » ⟷ la popup 'bibliotheque-fonctionnement', texte validé
-//     par Grégoire le 25 oct. (16 h 53), LUE DANS LE MODULE (js/accompagnement-contenu-popup.js exécuté), pas
-//     recopiée ici ;
+//   · les quatre listes de l'entrée « La bibliothèque » ⟷ le texte validé par Grégoire le 25 oct. (16 h 53),
+//     figé dans ce banc depuis le retrait de la fiche « i » 'bibliotheque-fonctionnement' (2 déc. 2026) ;
 //   · le texte visible de Commencer et du Cadre ⟷ les mots de l'ancien écran ou du jargon (barre latérale,
 //     dropdown, Workflow, modal) ;
 //   · les entrées des deux parties ⟷ la décision (§2 de la consigne), dans l'ordre ; les quatre absorbées absentes.
@@ -47,15 +45,6 @@ function blocParId(id) {
     return blocDiv(AIDE, AIDE.lastIndexOf('<div', i));
 }
 const entreesDe = (bloc) => [...bloc.matchAll(/id="accordeon-aide-([a-z0-9-]+)"/g)].map((m) => m[1]);
-
-// Côté module : le module des popups exécuté, ses entrées captées à `ajouterEntrees`.
-function entreesPopup() {
-    let captees = null;
-    const window = { accompagnement: { ajouterEntrees: (e) => { captees = e; } } };
-    vm.runInNewContext(readFileSync(path.join(racine, 'js/accompagnement-contenu-popup.js'), 'utf8'), { window, console });
-    if (!captees) throw new Error('accompagnement-contenu-popup.js n\'a rien passé à ajouterEntrees');
-    return captees;
-}
 
 const COMMENCER = ['presentation', 'prise-en-main', 'demo', 'modes', 'bibliotheque', 'chaines-etapes', 'preferences'];
 const CADRE = ['etapes-config', 'cours', 'horaire', 'etudiants', 'presences-calendrier', 'archivage'];
@@ -91,13 +80,44 @@ describe('#1152 lot 2a · Commencer et Cadre', () => {
     });
 });
 
-describe('#1152 lot 2a · « La bibliothèque » dit le texte validé de la popup, mot pour mot', () => {
-    it('les quatre listes de l\'entrée égalent celles de \'bibliotheque-fonctionnement\'', () => {
-        const fiche = entreesPopup()['bibliotheque-fonctionnement'].popup;   // `ajouterEntrees` reçoit { cle: { popup } }
-        expect(fiche.titre).toBe('Comment fonctionne la bibliothèque');
-        const attendu = fiche.sections.filter((s) => s.type === 'liste').map((s) => ({ titre: s.titre, items: s.items }));
-        expect(attendu).toHaveLength(4);
+// ↻ Lot « points i » (2 déc. 2026) : la fiche « i » `bibliotheque-fonctionnement` est partie de l'écran (décision de Grégoire) ; l'Aide reste
+// seule à dire ce texte. Ses quatre listes, validées le 25 oct. (16 h 53), sont figées ici telles que la fiche les portait
+// à son retrait : l'entrée de l'Aide doit toujours les dire mot pour mot.
+const LISTES_VALIDEES = [
+    {
+        "titre": "Deux colonnes",
+        "items": [
+            "« Dans ce trimestre » : ce que le menu de l'écran te propose pendant ce trimestre.",
+            "« Dans ta bibliothèque » : ce que tu gardes pour tous tes trimestres."
+        ]
+    },
+    {
+        "titre": "Passer d'une colonne à l'autre",
+        "items": [
+            "« Garder dans ma bibliothèque → » copie un élément de ce trimestre dans ta bibliothèque.",
+            "« ← Utiliser dans ce trimestre » copie un élément de ta bibliothèque dans ce trimestre.",
+            "Chaque colonne garde son propre exemplaire : ce que tu modifies dans ce trimestre ne change pas celui de ta bibliothèque."
+        ]
+    },
+    {
+        "titre": "Retirer ou supprimer (dans le menu ⋮)",
+        "items": [
+            "« Retirer de ce trimestre » : l'élément quitte le menu de l'écran, ses données restent. S'il est dans ta bibliothèque, « ← Utiliser dans ce trimestre » le ramène.",
+            "« Supprimer définitivement » : l'élément est effacé de ce trimestre. Son exemplaire de ta bibliothèque reste.",
+            "« Supprimer de ma bibliothèque » : l'exemplaire de ta bibliothèque est effacé ; ce trimestre n'est pas touché."
+        ]
+    },
+    {
+        "titre": "Les dossiers",
+        "items": [
+            "Au-dessus de ta bibliothèque, le menu « Tous les dossiers » n'en montre qu'un à la fois ; « Gérer les dossiers… » les crée et les renomme ; dans ⋮, « Classer dans » y range un élément."
+        ]
+    }
+];
 
+describe('#1152 lot 2a · « La bibliothèque » dit le texte validé le 25 oct., mot pour mot', () => {
+    it('les quatre listes de l\'entrée égalent le texte validé', () => {
+        expect(LISTES_VALIDEES).toHaveLength(4);
         const listes = blocParId('aide-bibliotheque-listes');
         expect(listes).toBeTruthy();
         expect(blocParId('accordeon-aide-bibliotheque')).toContain(listes);
@@ -105,7 +125,7 @@ describe('#1152 lot 2a · « La bibliothèque » dit le texte validé de la popu
             titre: texte(m[1]),
             items: [...m[2].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((li) => texte(li[1])),
         }));
-        expect(lu).toEqual(attendu);
+        expect(lu).toEqual(LISTES_VALIDEES);
     });
 });
 

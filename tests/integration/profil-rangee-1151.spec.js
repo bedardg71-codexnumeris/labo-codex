@@ -85,16 +85,18 @@ test('#1151 · la rangée remplace la barre latérale : titre, ordre, 44 px, com
     await ouvrirProfil(page, 1);
     const sousSection = await page.evaluate(() => {
         const s = document.getElementById('suivi-profil');
-        const h2 = s.querySelector(':scope > h2.titre-avec-emoji-toggles');
+        // 2 déc. 2026, lot « points i » : les deux « i » du titre sont partis avec leurs fiches ; le titre, sans contrôle,
+        // est masqué en entier et reste le titre de la page.
+        const h2 = s.querySelector(':scope > h2');
         return {
             active: s.classList.contains('active'),
             barre: s.querySelectorAll('.layout-sidebar-2col, .sidebar-navigation, .sidebar-item, .sidebar-info-card').length,
-            titre: h2 ? h2.querySelector('span').textContent.trim() : null,
-            aides: h2 ? [...h2.querySelectorAll('.btn-aide-contextuelle')].map(b => b.dataset.aide) : []
+            titre: h2 ? h2.textContent.trim() : null,
+            masque: h2 ? h2.classList.contains('titre-page-masque') : null,
+            aides: [...s.querySelectorAll(':scope > h2 .btn-aide-contextuelle')].map(b => b.dataset.aide)
         };
     });
-    expect(sousSection).toEqual({ active: true, barre: 0, titre: 'Profils individuels',
-        aides: ['profil-etudiant-indicateurs', 'profil-etudiant-accompagnement'] });
+    expect(sousSection).toEqual({ active: true, barre: 0, titre: 'Profils individuels', masque: true, aides: [] });
 
     const r = await rangee(page);
     expect(r.ligne).toEqual(['Liste des étudiant·es', 'PAS', 'ÉTIQUETTES']);

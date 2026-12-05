@@ -54,9 +54,12 @@ describe('« Apporter mon matériel » — les bulles et l’aide « i » ont le
         expect(Object.keys(cat).length).toBeGreaterThan(300);
         // 7 depuis le 12 nov. 2026 : « Composer ma grille » aussi dans l'étiquetage, avec la bulle de celui de l'accueil.
         // 6 depuis le 13 nov. 2026 (la carte d'aide) : « Essayer avec un exemple » est parti, son infobulle aussi.
-        expect(cles(ONGLET, 'data-tooltip').length).toBe(6);
+        // 7 depuis le 3 déc. 2026 : le titre de l'étiquetage porte `materiel-travail-garde`.
+        expect(cles(ONGLET, 'data-tooltip').length).toBe(7);
         expect(Object.keys(cat)).not.toContain('materiel-essayer-exemple');
-        expect(cles(ONGLET, 'data-aide')).toEqual(['conception-materiel', 'conception-materiel']);
+        // ↻ Retouche du 3 déc. 2026 : la fiche `conception-materiel` et ses deux « i » sont partis.
+        expect(cles(ONGLET, 'data-aide')).toEqual([]);
+        expect(ONGLET).not.toMatch(/btn-aide-contextuelle|icone-info-aide/);
     });
 
     it('chaque data-tooltip de l’onglet, dans index.html, a sa bulle', () => {
@@ -80,12 +83,13 @@ describe('« Apporter mon matériel » — les bulles et l’aide « i » ont le
         expect(cat['nav-conception-materiel'].hover).not.toContain('ce qu’elle en a compris');
     });
 
-    it('l’aide « i » a son titre, ses trois sections et ses trois « Voir aussi », qui existent tous', () => {
-        const aide = cat['conception-materiel'].popup;
-        expect(aide.titre).toBe('Apporter mon matériel');
-        expect(aide.sections.map((s) => s.type)).toEqual(['texte', 'texte', 'conseil']);
-        expect(aide.voirAussi).toEqual(['construction-grilles', 'construction-echelles', 'grille-type-critere-detail']);
-        aide.voirAussi.forEach((c) => expect(cat[c] && cat[c].popup, c).toBeTruthy());
+    // ↻ Retouche du 3 déc. 2026 (Grégoire) : la fiche « i » est partie ; sa phrase utile vit dans une infobulle, sur le
+    // titre de l'étiquetage (à l'accueil, le titre de la page est masqué). Break-test (4 déc.) : un mot altéré → rouge.
+    it('la fiche « i » est partie ; le titre « Étiquette ta grille » dit que le travail est gardé', () => {
+        expect(cat['conception-materiel']).toBeUndefined();
+        expect(cat['materiel-travail-garde'].hover).toBe('Ton travail est gardé à chaque geste : tu retrouves ta grille après un rechargement.');
+        expect(ONGLET).toContain('<h2 id="dissection-titre" tabindex="-1"><span data-tooltip="materiel-travail-garde">Étiquette ta grille</span></h2>');
+        expect(ONGLET).toContain('<h2 class="titre-page-masque">Apporter mon matériel</h2>');
     });
 });
 
@@ -129,10 +133,9 @@ describe('« Apporter mon matériel » — le parcours « Découvrir » passe pa
 });
 
 describe('« Apporter mon matériel » — aucun texte neuf ne dit « dissection »', () => {
-    it('ni les bulles, ni l’aide « i », ni les termes, ni la section de l’Aide, ni l’étape, ni la phrase de la logique', () => {
+    it('ni les bulles, ni les termes, ni la section de l’Aide, ni l’étape, ni la phrase de la logique', () => {
         const textes = [
             ...cles(ONGLET, 'data-tooltip').concat(BULLES_JS, ['nav-conception-materiel']).map((c) => cat[c].hover),
-            JSON.stringify(cat['conception-materiel'].popup),
             ...TERMES.map((k) => JSON.stringify(cat['terme-' + k].terme)),
             CARTE.replace(/<!--[\s\S]*?-->/g, ''),
             tranche(DECOUVRIR, "titre: 'Concevoir'", "avant:"),   // ses lignes (16 nov. 2026 : la bulle est en lignes)

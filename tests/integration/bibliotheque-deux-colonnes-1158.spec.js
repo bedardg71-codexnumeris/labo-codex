@@ -369,19 +369,14 @@ test('« Tout garder » d’une catégorie en partie gardée : sans « Doublon �
     expect(await page.evaluate(() => window.__notifs)).toEqual([['succes', ids.length + ' tampons "' + nomCat + '" exportés']]);
 });
 
-test('l’aide de la fenêtre des tampons : la variante courte validée, par son bouton ⓘ (verdict du lot 5, § 2.4)', async ({ page }) => {
+// 2 déc. 2026, lot « points i » (décision 2 de Grégoire) : la fenêtre d'aide des tampons quitte l'écran, l'Aide reste.
+test('la fenêtre des tampons n’a plus de bouton d’aide dans son en-tête', async ({ page }) => {
     test.setTimeout(90000);
     await ouvrirAnnoter(page, 1440, 900);
     await page.evaluate(() => document.body.classList.add('aide-contextuelle-active'));
     await ouvrirBibliotheque(page);
-    await page.locator(SEL + ' .biblio2-entete .btn-aide-contextuelle').click();
-    const modale = page.locator('.aide-contextuelle-modal.active');
-    await expect(modale.locator('#aide-ctx-titre')).toHaveText('Comment fonctionne la bibliothèque des tampons');
-    await expect(modale.locator('.aide-liste-titre')).toHaveText(['Deux colonnes', 'Passer d\'une colonne à l\'autre', 'Les catégories', 'Supprimer']);
-    const texte = await texteVisible(modale.locator('.aide-contextuelle-body'));
-    expect(texte).toContain('« Dans ta palette » : les tampons que tu poses sur les copies, dans tous tes trimestres.');
-    expect(texte).toContain('« Supprimer de ma bibliothèque » (dans le menu ⋮) efface l\'exemplaire de ta bibliothèque ; ta palette n\'est pas touchée.');
-    for (const absent of ['Dans ce trimestre', 'Retirer']) expect(texte, absent).not.toContain(absent);
+    await expect(page.locator(SEL + ' .biblio2-entete')).toBeVisible();
+    await expect(page.locator(SEL + ' .btn-aide-contextuelle')).toHaveCount(0);
 });
 
 // ─────────────────────────────────────────── 820 PX ───────────────────────────────────────────

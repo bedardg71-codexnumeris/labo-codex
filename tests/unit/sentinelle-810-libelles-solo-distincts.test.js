@@ -55,11 +55,12 @@ describe('#810 · deux noms distincts pour deux objets distincts', () => {
         expect(echellesJs).toContain('data-champ="niveauSOLO"');
     });
 
-    it('la fiche d\'aide du champ de grille reste branchée (on n\'a rien expliqué de plus)', () => {
-        // ⛔ Décision : ne PAS ajouter de texte d'explication. La fiche existante
-        // disait déjà la bonne chose ; c'est le nom qui manquait.
+    it('l\'aide du champ de grille reste branchée, une fois, dans le producteur commun', () => {
         // ↻ 19 oct. 2026 (#1117) : une fois, dans le producteur commun aux deux éditeurs.
-        const branchees = grillesJs.split('data-target="grille-niveau-solo"').length - 1;
+        // ↻ Lot « points i » (2 déc. 2026) : la fiche « i » est devenue l'infobulle `cn-grille-solo`, portée par
+        // l'étiquette du menu. Break-test (3 déc. 2026) : la clé altérée dans l'attendu → rouge.
+        const branchees = grillesJs.split('data-tooltip="cn-grille-solo">Complexité SOLO du critère</label>').length - 1;
         expect(branchees).toBe(1);
+        expect(grillesJs).not.toContain('data-target="grille-niveau-solo"');
     });
 });
