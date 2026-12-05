@@ -1,14 +1,16 @@
 # Rapport — assemblage de la 1.266.0 (4 déc. 2026, soir)
 
-**Dernier relais (4 déc., 21 h 30) : ARRÊT AVANT LA MISE EN LIGNE. Rien sur `main`, rien publié.**
+**Dernier relais (5 déc., 0 h 45) : ROUGE DU § 4 EXPLIQUÉ ET CORRIGÉ DANS LE BANC ; VERDICT COMPLET À JOUER (issue : § 6.6).**
 
 - **Branche** : `assemblage/1.266.0-2026-12-04`, partie de `origin/main` = `d6bdb485d` (1.265.0, build 1204-0448).
-- **Sommet** : `14a7e8706` plus ce rapport. Release écrite (1.266.0, build 1204-1826), non publiée.
-- **Où ça s'arrête** : verdict WebKit complet, demi-morceau 1a du second départ. `fiche-composee-2026-12-02.spec.js`,
-  essais D et F, rougissent par intermittence sur l'assemblage et jamais sur `main` (§ 4). Rouge non connu, cause non
-  établie : la règle du mandat arrête.
-- **Ce qui reste** : trouver pourquoi la page défile au toucher de « En points » depuis que le lot des « i » est réuni
-  (§ 4), corriger dans `lot/points-i-2026-12-02`, puis refaire l'assemblage et un verdict complet.
+- **Ce qui arrêtait à 21 h 30** (§ 4) : `fiche-composee-2026-12-02`, essais D et F, intermittents sous WebKit.
+- **Mécanisme, mesuré** (§ 6.2) : c'est le banc, pas la fiche. La souris du banc reste sur la carte « L'inscription des
+  résultats » ; `.carte:hover` la soulève de 2 px en 0,2 s ; un toucher qui tombe pendant ce glissement fait réessayer
+  Playwright, et c'est son réessai qui fait défiler la page. Même chemin sur `main`. L'inférence du § 4 (le toucher des
+  étiquettes du lot des « i ») est **réfutée**.
+- **Correction** (§ 6.3) : un commit de banc sur `lot/points-i-2026-12-02` (`ae4f9e050`), réuni ici (`b9b7bbbef`). Aucun
+  fichier de l'application ne change : rien de ce que Grégoire a accepté sur l'aperçu n° 83 n'est touché.
+- **Build** : 1204-1826 gardé (§ 6.5, supposition nommée).
 
 ## 1. Ouverture : écarts entre le mandat et la mesure
 
@@ -77,7 +79,9 @@ du banc ne couvrait pas. Fiche et CSS sont ceux de `main`. Le motif est ajouté 
 **Trouvaille, signalée et non inscrite** : en `file://` sous WebKit, l'ampoule d'un bloc « Conseil » ne se charge pas
 (antérieur aux deux lots ; servi en https, le masque se charge — inféré, non mesuré ce soir). Aucun symptôme vécu.
 
-## 4. Le rouge qui arrête : `fiche-composee-2026-12-02`, essais D et F
+## 4. Le rouge qui arrêtait à 21 h 30 : `fiche-composee-2026-12-02`, essais D et F
+
+> **5 déc., 0 h 45** : l'inférence de ce paragraphe est réfutée par la mesure du § 6.2. Les faits restent justes.
 
 Premier verdict (sur `ad6abf77c`) : 12 passages joués (1a à 6b), deux rouges connus de la base
 (`profil-942-lecon-manquee`, `pratiques-898-echelle-a-l-adoption`) et les deux de § 3.2. Second départ (sur
@@ -106,3 +110,82 @@ Pour reprendre : `cd tests && npx playwright test integration/fiche-composee-202
 - `main` intact à `d6bdb485d`. La 1.265.0 reste en ligne.
 - Les deux lots hors version (n° 84, n° 85) n'ont pas été touchés.
 - Arbre d'assemblage : `../labo-codex-assemblage-1.266`.
+
+## 6. Suite de la nuit du 4 au 5 déc. : le mécanisme, la correction, la preuve
+
+### 6.1 Ouverture
+
+4 déc., 23 h 11 : Mac sur secteur (80 %), mémoire libre 78 %, charge 2,1 ; `caffeinate -i` sur chaque passage, un seul à
+la fois. Liste privée non branchée, ni lue, ni créée. **Un creux** : 67 % de mémoire libre relevé vers 0 h 20, à la fin
+d'une série de cinq passages ; les plus gros occupants étaient des services du système (analyse des photos, 754 Mo ;
+indexation Spotlight, après la création de deux arbres à part). Aucun banc n'a été lancé avant le retour à 76 %, venu
+seul en deux minutes ; 78 % ensuite.
+
+### 6.2 Le mécanisme (mesuré)
+
+Reproduction sur `lot/points-i-2026-12-02` (`d8ff61ead`), banc entier, seul, WebKit, `--retries=0` : **6 échecs sur 10**.
+Puis le banc a été instrumenté, dans l'arbre à part, sans commit : journal de chaque défilement, de chaque appel à
+`scrollTo`, `scrollBy`, `scrollIntoView` et `focus` avec sa pile, de la position de la case à chaque image, et journal
+de Playwright (`DEBUG=pw:api`).
+
+| Ce qu'on lit dans le journal d'un échec | |
+|---|---|
+| Le défilement (y de 5 à 669) | arrive **3 ms avant** `touchstart` : il ne vient pas du toucher |
+| Appels de l'application à `scrollTo`, `scrollIntoView`, `focus` | **aucun** |
+| Journal de Playwright | « element is not stable », « retrying tap action », puis « scrolling into view » : c'est son réessai qui replace la case |
+| Pourquoi « not stable » | la case glisse de 2 px en 0,2 s ; l'ancêtre qui bouge est `#mat-carte-inscription`, `transform` en transition vers −2 px : c'est `.carte:hover` (`styles.css`, « CARTES ») |
+| Pourquoi la carte est survolée | le dernier clic du banc, sur « Créer », laisse sa souris à (607, 1065) ; la fiche s'ouvre dessous, la carte occupe (20, 1048) à (800, 1213). WebKit refait son survol un peu plus tard |
+| Quand ça rougit | quand le toucher arrive ~120 ms après le choix de la pratique au menu (le plus souvent ~335 ms : la carte a alors fini de monter) |
+
+**Sur `main`** (`d6bdb485d`), même géométrie (souris et carte aux mêmes points), et le banc instrumenté y rougit aussi :
+2 passages sur 6, même signature, essais D et F. Le 0 sur 8 du § 4 tenait au hasard des délais. **L'essai F instable une
+fois sur sept au verdict de la 1.265.0 s'explique donc par la même cause.**
+
+**Ce que ça réfute** : le toucher des étiquettes du lot des « i » n'est pas sur le chemin (la case est un `<input>`,
+`hoverOuvreAuToucher` répond non, rien n'est annulé ; la suite d'événements est la suite ordinaire). **Non établi** :
+pourquoi le lot fait tomber le toucher plus souvent dans la fenêtre de 0,2 s (6 sur 10 contre 0 sur 8 sans journal) ;
+mon **inférence** est un simple déplacement des délais, la page du lot étant plus légère.
+
+**Sur l'iPad** : ce défilement n'existe pas, c'est un geste de Playwright. La fiche tient la place comme en 1.265.0.
+
+### 6.3 La correction (`ae4f9e050`, sur `lot/points-i-2026-12-02`)
+
+Dans `tests/integration/fiche-composee-2026-12-02.spec.js` seulement. Avant le toucher de « En points », les essais D et
+F posent la souris du banc sur la carte de la case et attendent qu'elle soit immobile (`sourisSurLaCarteDeLaCase`).
+L'essai D pose d'abord le pire cas (souris hors de la fiche) et **garde** l'état juste avant le toucher.
+
+Un premier essai, sortir la souris de la fiche, a été écarté par la mesure : 9 rouges sur 10. Sous WebKit, le toucher
+pose lui-même le survol sur la carte, qui se soulève alors après la mesure (2 px).
+
+Les gestes acceptés sur l'aperçu n° 83 (bulle orange, toucher de « Complexité SOLO du critère » et de « Source des
+données : », Suivi › Étudiant·es sans « i », fenêtre « Conseil », pointillé orange, icône « i ») : **aucun fichier de
+l'application n'est modifié**, ils ne peuvent pas avoir changé.
+
+### 6.4 La preuve
+
+| Mesure | Résultat |
+|---|---|
+| Break-test : l'essai D sans l'appel | la garde rougit **5 fois sur 5** (la mesure de la case, elle, 3 fois sur 5 : d'où la garde) |
+| Banc entier, seul, WebKit, `--retries=0`, sur le lot | **10 verts sur 10** (6 rouges sur 10 avant) |
+| Même banc corrigé posé sur `main` | 5 verts sur 5 |
+| Même banc sur l'assemblage réuni | 5 verts sur 5 |
+| `infobulle-au-toucher-2026-12-02` | 8 verts, sur le lot et sur l'assemblage |
+| `icone-i-sans-infobulle-du-conteneur-2026-12-04` | sur l'assemblage : 11 verts. Sur le lot seul : 7 verts et les 4 rouges de harnais du § 3.1, dont l'adaptation vit sur cette branche-ci (`ad6abf77c`) |
+| Vitest entier, sur le lot | 1 014 fichiers, 13 606 essais, verts |
+
+`lot/points-i-2026-12-02` poussée à `ae4f9e050` (jamais `main`).
+
+### 6.5 Réassemblage
+
+Fusion de `ae4f9e050` : `b9b7bbbef`, sans conflit, un seul fichier (le banc). Zones protégées : diff vide.
+
+**Supposition nommée (build et jetons)** : le mandat prévoyait un jeton `?v=` neuf et un build neuf « parce que le code a
+changé ». Aucun fichier servi n'a changé depuis 1204-1826, qui n'a jamais été publié : aucun jeton à poser, et le build
+reste **1204-1826**. Les Nouvelles du commit de release sont intactes. Hors version comme avant : n° 84, 85, 87, 88.
+
+**Trouvaille, signalée et non inscrite** : au doigt, la carte qu'on touche se soulève de 2 px (`.carte:hover`, que le
+toucher pose sous WebKit de bureau ; **inféré** pour l'iPad). Antérieur aux lots, aucun symptôme vécu.
+
+### 6.6 Verdict et issue
+
+À compléter après le verdict complet (commit de documentation seul, comme pour la 1.265.0).
