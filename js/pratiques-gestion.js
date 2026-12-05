@@ -1347,6 +1347,10 @@ async function chargerPratiquePourModif(pratiqueId) {
         BibliothequeUI.appliquerModeLectureSeuleDemo(conteneurEdition, deDemo ? pratique : null, 'dupliquerEtEditerPratique', 'Dupliquer pour créer ma pratique');
     }
 
+    // Fermer la notation, point 12 (4 déc. 2026) : la lecture seule vient de rouvrir ou de fermer tous les champs.
+    const pratiqueDeDemo = typeof BibliothequeUI !== 'undefined' && !!BibliothequeUI.estPratiqueDeDemo && BibliothequeUI.estPratiqueDeDemo(pratique);
+    verrouillerJetonsReglesAilleursMat(pratique, pratiqueDeDemo);
+    verrouillerSupprimerDeDemoMat(pratiqueDeDemo);
     verrouillerTypeParStandardsMat(pratique);   // lot 1 « Par standards »
     verrouillerEchelleIntegreeMat(pratique);   // 3 déc. 2026 : hors démo, la lecture seule vient de rendre le menu de l'échelle
     // Le mode lecture seule de la démo vient de rendre tous les champs à leur état : hors démo, les champs des deux
@@ -1638,11 +1642,7 @@ function remplirFormulairePratique(pratique) {
     setValeurChamp('mat-ciblee-plafond', jetons.repriseCiblee.plafondNote || ''); // 🆕 Beta 95.7 : Pas de défaut, l'utilisateur doit choisir
     // #853 (relecture de Cowork) : jetons réglés à la création (assistant, import) → ce formulaire
     // est inerte pour le moteur. On le DIT, et on désactive ses champs, au lieu de laisser cocher en vain.
-    const jetonsAilleurs = jetonsReglesAilleurs(pratique);
-    const noteAilleurs = document.getElementById('mat-jetons-regles-ailleurs');
-    if (noteAilleurs) noteAilleurs.classList.toggle('u-hide', !jetonsAilleurs);
-    CHAMPS_JETONS_MAT.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = jetonsAilleurs; });
-    document.querySelectorAll('input[name="mat-reprise-originale"]').forEach(r => { r.disabled = jetonsAilleurs; });
+    verrouillerJetonsReglesAilleursMat(pratique);
     // Ce que la fiche montre des jetons à l'ouverture : le témoin de « l'enseignant·e n'y a pas touché » (28 nov. 2026).
     instantaneJetonsMat = JSON.stringify(lireBlocJetonsMat());
     rafraichirPhraseJetonsHybrideMat();   // 28 nov. 2026, 10 h 10 : la phrase suit les champs dès l'ouverture
@@ -1795,6 +1795,21 @@ function blocJetonsAEcrireMat(blocPorte, blocDuFormulaire, instantane) {
 function jetonsReglesAilleurs(pratique) {
     return !!(pratique && ((pratique.configuration && pratique.configuration.jetons)
         || (pratique.config && pratique.config.jetons)));
+}
+
+/**
+ * Le verrou des jetons réglés ailleurs : la note le dit, les champs sont inertes. Posé au remplissage du formulaire, et
+ * REPOSÉ après le mode lecture seule de la démo (fermer la notation, point 12, 4 déc. 2026) : hors de la démo, ce mode
+ * rend tous les champs en se retirant (`c.disabled = false`, bibliotheque-ui.js), et les champs des jetons se rouvraient
+ * sous la note qui dit qu'ils ne se modifient pas ici. Dans la démo, la lecture seule tient déjà tout fermé : `garderFermes`.
+ */
+function verrouillerJetonsReglesAilleursMat(pratique, garderFermes) {
+    const jetonsAilleurs = jetonsReglesAilleurs(pratique);
+    const noteAilleurs = document.getElementById('mat-jetons-regles-ailleurs');
+    if (noteAilleurs) noteAilleurs.classList.toggle('u-hide', !jetonsAilleurs);
+    if (garderFermes) return;
+    CHAMPS_JETONS_MAT.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = jetonsAilleurs; });
+    document.querySelectorAll('input[name="mat-reprise-originale"]').forEach(r => { r.disabled = jetonsAilleurs; });
 }
 
 // #900 (lot N6) : les cases « Jetons de délai » et « Jetons de reprise » sont retirées — le moteur
@@ -3250,9 +3265,28 @@ async function dupliquerPratiqueMateriel(pratiqueId) {
 }
 
 /**
+ * Fermer la notation, point 12 (4 déc. 2026) : l'exemple de la démo est en lecture seule dans la fiche, et le bouton
+ * « Supprimer » de l'en-tête restait actif — le mode lecture seule ne ferme que les champs. Le bouton se grise ; la
+ * garde de `supprimerPratiqueMateriel` tient le même refus pour un appel venu d'ailleurs. « Dupliquer » reste offert.
+ * Hors du lot, inscrit au rapport : le menu ⋮ d'une rangée offre encore « Supprimer définitivement » sur cet exemple.
+ */
+// MOT PROPOSÉ 2026-12-04 — le motif au survol du bouton grisé, lu par l'enseignant·e.
+const MOTIF_SUPPRIMER_EXEMPLE_MAT = 'Un exemple fourni par Labo Codex ne se supprime pas.';
+
+function verrouillerSupprimerDeDemoMat(pratiqueDeDemo) {
+    const bouton = document.querySelector('[data-action="supprimerPratiqueMaterielActive"]');
+    if (!bouton) return;
+    bouton.disabled = !!pratiqueDeDemo;
+    if (pratiqueDeDemo) bouton.title = MOTIF_SUPPRIMER_EXEMPLE_MAT; else bouton.removeAttribute('title');
+}
+
+/**
  * Supprime une pratique
  */
 async function supprimerPratiqueMateriel(pratiqueId) {
+    // Point 12 (4 déc. 2026) : l'exemple de la démo, en lecture seule, ne se supprime pas depuis la fiche.
+    const visee = (db.getSync(cle('pratiquesConfigurables'), []) || []).find(p => p && p.id === pratiqueId);
+    if (visee && typeof BibliothequeUI !== 'undefined' && BibliothequeUI.estPratiqueDeDemo && BibliothequeUI.estPratiqueDeDemo(visee)) return;
     // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('pratique'))) return;
     if (!confirm('Es-tu sûr de vouloir supprimer cette pratique ?')) {
