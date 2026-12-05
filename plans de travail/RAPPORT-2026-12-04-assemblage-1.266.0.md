@@ -1,16 +1,17 @@
 # Rapport — assemblage de la 1.266.0 (4 déc. 2026, soir)
 
-**Dernier relais (5 déc., 15 h 50) : ARRÊT AVANT LA MISE EN LIGNE, UNE CINQUIÈME FOIS. Rien sur `main`, rien publié.**
+**Dernier relais (5 déc., 18 h 30) : ARRÊT AVANT LA MISE EN LIGNE, UNE SIXIÈME FOIS. Rien sur `main`, rien publié.**
 
 - **Branche** : `assemblage/1.266.0-2026-12-04`, partie de `origin/main` = `d6bdb485d` (1.265.0, build 1204-0448).
   Release 1.266.0, build 1205-1226, écrite, non publiée.
-- **Verdict complet joué en entier** sur `693f1a120` : 40 demi-morceaux sur 40. **Un seul rouge hors base, au dernier
-  (20b)** : `pratique-restee-en-denotation-2026-12-04` (§ 9.5). Tout le reste : 19 rouges à la base, 32 essais verts à
-  la reprise. Aucun jeton écrit.
-- **Ce rouge est antérieur aux lots** : sur `main`, dans la même suite de bancs, il tombe **5 fois sur 6** ; seul, il
-  est vert. Il n'est pas à la base : la règle du mandat arrête.
-- **Les deux règles de la matinée tiennent** : le 9b (palette compacte) et `palette-retroaction-compacte` sont passés.
-- **Décision demandée** (§ 9.5) : inscrire cet essai aux intermittentes de la base (recommandé), puis verdict.
+- **Décision de Cowork appliquée** (`42eadac60`) : `pratique-restee-en-denotation` aux intermittentes de la base,
+  fiche #1350. L'outil ne rejuge pas un sommet qui a bougé : verdict reparti de zéro.
+- **Arrêt au premier demi-morceau (1a)** : `liste-1174-corbeille-selection`, essai iPad, un bouton mesuré à
+  43,99997 px pour 44 attendus (§ 10).
+- **Ce rouge est lié au lot des « i »** : 6 rouges sur 30 sur l'assemblage, 7 sur 30 sur le lot seul, **0 sur 30 sur
+  `main`**. La délégation de Cowork ne s'applique donc pas : arrêt.
+- **Décision demandée** (§ 10.3) : arrondir la mesure du banc, comme `registre-longitudinal-915` (recommandé ;
+  essayé sans committer : 0 rouge sur 40), puis verdict.
 
 ## 1. Ouverture : écarts entre le mandat et la mesure
 
@@ -435,3 +436,67 @@ n'était pas sorti** : au verdict de la 1.265.0 et à celui du matin (arrêté a
 **État laissé** : aucun jeton ; `juger 20` n'a pas été lancé (il écrirait un jeton rouge). `main` intact à
 `d6bdb485d`, la 1.265.0 en ligne. `lot/points-i-2026-12-02` à `b7729e74d`, poussée. Arbres :
 `../labo-codex-assemblage-1.266`, `../labo-codex-points-i`. Liste privée non branchée, ni lue, ni créée.
+
+## 10. Sixième relais (5 déc., 16 h à 18 h 30) : l'inscription décidée par Cowork, puis un rouge lié au lot
+
+### 10.1 Ce qui a été fait
+
+- **Inscription** (`42eadac60`) : « une pratique restée en méthode du jugement… » entre aux `echecsIntermittents` de
+  `scripts/playwright-baseline.json` (`_note20261205b`, avec la mesure du § 9.5) ; fiche **#1350** en tête de
+  « A faire » au BACKLOG, cause non cherchée. Vitest : 13 641 verts. Build 1205-1226 gardé (aucun fichier servi touché).
+- **Rejuger sans rejouer : impossible sans contourner l'outil.** `juger` refuse dès que le sommet diffère de celui des
+  morceaux (« NON JUGÉ : HEAD a bougé depuis les morceaux »), et `jouer` efface l'état d'un autre commit. Verdict
+  complet reparti de zéro, comme autorisé.
+- **L'écart sur `palette-retroaction-compacte`** : accepté par Cowork, rien à faire.
+
+### 10.2 Le verdict sur `42eadac60` : arrêt au 1a
+
+Départ 17 h 15, mémoire libre 73 %, aucun départ refusé par la garde. **1a : code 1, un rouge hors base** :
+`liste-1174-corbeille-selection.spec.js` › « Porte #1174 · iPad, 820 px au doigt › la barre tient ses trois boutons
+sans déborder, chacun de 44 px au moins », rouge à l'essai et à la reprise. Rien d'autre de rouge au 1a
+(`bareme-3-evaluer` et `fiche-composee` verts). Les 39 autres demi-morceaux n'ont pas été joués.
+
+**Le message** : `expect(b.h).toBeGreaterThanOrEqual(44)` reçoit `43.999969482421875` (« Réassigner la sélection (3) »
+à l'essai, « Mettre à la corbeille (3) » à la reprise), ligne 235.
+
+**Mesures** (WebKit, `--retries=0`) :
+
+| Mesure | `main` (`d6bdb485d`) | Lot des « i » seul (`b7729e74d`) | Assemblage (`42eadac60`) |
+|---|---|---|---|
+| Le banc entier, seul | 6 verts sur 6 | — | 6 verts sur 6 |
+| Le banc après ses six voisins du 1a | 3 verts sur 3 | — | 3 verts sur 3 |
+| L'essai iPad seul, 30 passages | **0 rouge** | **7 rouges** | **6 rouges** |
+| L'essai iPad seul, la hauteur arrondie au centième (essai non committé, retiré) | — | **0 rouge sur 40** | — |
+
+Au passage, ces mesures ont revu deux rouges déjà connus : `bareme-3-evaluer` invariant 1 (une fois sur chaque arbre,
+intermittente de la base) et, sur `main` seulement, `fiche-composee` F (le défaut que le lot corrige, § 6).
+
+**Faits.** Le rouge vient du lot des « i » et non de `main` ; il était vert aux 1a des verdicts précédents (à ce taux,
+l'essai et sa reprise tombent ensemble environ une fois sur vingt). Le banc et la barre de sélection ne sont pas
+modifiés par les lots. Le lot retire, au-dessus de la liste, le bouton d'aide du titre « Liste des évaluations »
+(`index.html`) : tout ce qui suit dans la page change de position verticale. L'écart mesuré est de 0,00003 px.
+Le même chiffre est déjà au `RELAIS.md` : `registre-longitudinal-915` « mesurait 43,99997 px pour `min-height: 44px`
+sous WebKit ; les quatre mesures de hauteur sont arrondies ».
+
+**Inférence, non mesurée.** La nouvelle position verticale de la barre tombe parfois sur une fraction de pixel où
+WebKit rend 44 px avec une erreur de flottant ; pourquoi une fois sur quatre et non toujours, je ne l'ai pas cherché.
+Aucune conséquence visible : la cible tactile reste à 44 px.
+
+### 10.3 Pourquoi l'arrêt, et la décision demandée
+
+La délégation de Cowork couvre un rouge « aussi rouge sur `main` à un taux comparable » et étranger aux lots. Celui-ci
+est absent de `main` (0 sur 30) et lié au lot : le mandat arrête. Il ne touche aucun sens fixé par Grégoire : c'est la
+forme d'une mesure de banc.
+
+1. **Arrondir la mesure du banc** (`liste-1174-corbeille-selection.spec.js`, ligne 198 ou 235), dans le lot des « i »,
+   avec le commentaire de `registre-longitudinal-915` ; réunir, puis verdict complet. Recommandé : précédent au dépôt,
+   essayé (0 rouge sur 40), aucun code servi touché, donc build gardé.
+2. Inscrire l'essai aux intermittentes de la base. Déconseillé : il est vert sur `main`, la cause est connue et le
+   remède tient en une ligne.
+
+**Suggestion pour la suite, à Cowork** : étendre la délégation aux retouches de banc de cette nature (mesure de banc
+seule, aucun code servi, remède déjà au dépôt, dites au rapport), pour ne pas arrêter une septième fois sur un cas
+semblable.
+
+**État laissé** : aucun jeton. `main` intact à `d6bdb485d`, la 1.265.0 en ligne. Assemblage à `42eadac60` plus ce
+rapport ; `lot/points-i-2026-12-02` à `b7729e74d`, arbre propre. Liste privée non branchée, ni lue, ni créée.
