@@ -47,7 +47,12 @@ const BRUITS_ATTENDUS = [
     /version\.json.*access control/i,
     /Cross origin requests are only supported/i,
     /Not allowed to load local resource/i,
-    /Failed to load resource/i
+    /Failed to load resource/i,
+    // 4 déc. 2026, assemblage de la 1.266.0 : depuis le lot « points i », le banc ouvre la fiche « Données démo », dont
+    // le bloc « Conseil » porte une ampoule en masque CSS (`.icone-inline--lightbulb`). En `file://`, WebKit refuse ce
+    // masque (origine nulle) et le dit deux fois, la seconde sans « Failed to load resource ». Fiche et CSS sont ceux
+    // de main ; servi en https, le masque se charge.
+    /^Origin null is not allowed by Access-Control-Allow-Origin/
 ];
 
 async function capture(page, nom) {
