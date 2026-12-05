@@ -1,6 +1,6 @@
 # Rapport — assemblage de la 1.266.0 (4 déc. 2026, soir)
 
-**Dernier relais (5 déc., 18 h 30) : ARRÊT AVANT LA MISE EN LIGNE, UNE SIXIÈME FOIS. Rien sur `main`, rien publié.**
+**Dernier relais (5 déc., 17 h 45) : ARRÊT AVANT LA MISE EN LIGNE, UNE SIXIÈME FOIS. Rien sur `main`, rien publié.**
 
 - **Branche** : `assemblage/1.266.0-2026-12-04`, partie de `origin/main` = `d6bdb485d` (1.265.0, build 1204-0448).
   Release 1.266.0, build 1205-1226, écrite, non publiée.
@@ -437,7 +437,7 @@ n'était pas sorti** : au verdict de la 1.265.0 et à celui du matin (arrêté a
 `d6bdb485d`, la 1.265.0 en ligne. `lot/points-i-2026-12-02` à `b7729e74d`, poussée. Arbres :
 `../labo-codex-assemblage-1.266`, `../labo-codex-points-i`. Liste privée non branchée, ni lue, ni créée.
 
-## 10. Sixième relais (5 déc., 16 h à 18 h 30) : l'inscription décidée par Cowork, puis un rouge lié au lot
+## 10. Sixième relais (5 déc., 16 h à 17 h 45) : l'inscription décidée par Cowork, puis un rouge lié au lot
 
 ### 10.1 Ce qui a été fait
 
