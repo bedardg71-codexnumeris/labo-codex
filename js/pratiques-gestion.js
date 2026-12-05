@@ -1021,6 +1021,19 @@ async function retirerPratiqueDeBibliothequeMateriel(pratiqueId) {
 }
 
 /**
+ * Fiches de la notation, point 1 (#1057, 4 déc. 2026) : une pratique qu'un groupe-cours du trimestre emploie ne se
+ * supprime pas. Le refus nomme les groupes et dit quoi faire (`refusSuppressionPratiqueEmployee`, au registre) ; il
+ * passe AVANT la proposition du codex. Modèle : la grille employée (`supprimerGrilleAvecPorteDeSortie`, grilles.js).
+ * @returns {boolean} vrai quand la suppression est refusée (le message est affiché)
+ */
+function refuserSuppressionSiEmployeeMat(pratique) {
+    const refus = typeof window.refusSuppressionPratiqueEmployee === 'function' ? window.refusSuppressionPratiqueEmployee(pratique) : null;
+    if (!refus) return false;
+    alert(refus);
+    return true;
+}
+
+/**
  * ✅ AJOUT (28 janvier 2026) : Supprimer définitivement une pratique (hard delete)
  * @param {string} pratiqueId - ID de la pratique à supprimer
  */
@@ -1029,6 +1042,8 @@ async function supprimerPratiqueDefinitivement(pratiqueId) {
     const pratique = configurations.find(p => p.id === pratiqueId);
 
     if (!pratique) return;
+
+    if (refuserSuppressionSiEmployeeMat(pratique)) return;   // #1057 : avant le codex et avant la question
 
     // Confirmation
     // #1156 — ce chemin n'efface pas l'exemplaire de la bibliothèque (il n'écrit que
@@ -3295,6 +3310,7 @@ async function supprimerPratiqueMateriel(pratiqueId) {
     // Point 12 (4 déc. 2026) : l'exemple de la démo, en lecture seule, ne se supprime pas depuis la fiche.
     const visee = (db.getSync(cle('pratiquesConfigurables'), []) || []).find(p => p && p.id === pratiqueId);
     if (visee && estPratiqueDeDemoMat(visee)) return;
+    if (refuserSuppressionSiEmployeeMat(visee)) return;   // #1057 : avant le codex et avant la question
     // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('pratique'))) return;
     if (!confirm('Es-tu sûr de vouloir supprimer cette pratique ?')) {

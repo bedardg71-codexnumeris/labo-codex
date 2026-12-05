@@ -1251,6 +1251,7 @@ window.mettreAJourCarteResumeGroupeCoursV2 = mettreAJourCarteResumeGroupeCoursV2
 window.rafraichirSeancesGroupeCoursV2 = rafraichirSeancesGroupeCoursV2;   // #1253 : appelé quand le calendrier change
 window.rafraichirAffichageGroupesCoursV2 = rafraichirAffichageGroupesCoursV2;   // #472
 window.nomGroupeCours = nomGroupeCours;   // #472
+window.nomAfficheGroupeCours = nomAfficheGroupeCours;   // #1057 (4 déc. 2026) : le refus de supprimer une pratique employée nomme le groupe comme ce menu
 window.nouveauGroupeCoursV2 = nouveauGroupeCoursV2;
 window.changerGroupeCoursSelectionneV2 = changerGroupeCoursSelectionneV2;
 window.fermerFicheGroupeCoursV2 = fermerFicheGroupeCoursV2;
