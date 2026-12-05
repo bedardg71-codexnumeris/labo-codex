@@ -322,9 +322,20 @@ const HOVER_SELECTEUR_GESTE = 'button, a[href], select, input, textarea, summary
     + '.accordeon-header, .primo-aide, nav, .sous-navigation';
 const HOVER_GRACE_TOUCHER = 500;   // le clic, le focus et le défilement que le toucher engendre ne referment pas la bulle
 
+// DÉCISION DE GRÉGOIRE DU 5 DÉC. 2026 (11 h 34). L'étiquette d'une case à cocher ou d'un bouton radio, qu'elle l'enveloppe
+// ou la désigne (`for`), garde son geste : la toucher coche ou choisit. Son infobulle reste au survol et à l'appui long,
+// et elle ne porte pas le pointillé (css/accompagnement.css). Mesuré au verdict WebKit de l'assemblage 1.266.0 : la règle
+// du 3 déc. annulait le toucher du texte de ces étiquettes, et la case ne changeait plus (14 étiquettes).
+function hoverEtiquetteDeCase(cible) {
+    if (cible.tagName !== 'LABEL') return false;
+    const champ = cible.control || cible.querySelector('input');
+    return !!champ && champ.tagName === 'INPUT' && (champ.type === 'checkbox' || champ.type === 'radio');
+}
+
 /** Le toucher bref de `touche`, dans `cible`, ouvre-t-il l'infobulle de `cible` ? */
 function hoverOuvreAuToucher(cible, touche) {
     if (!HOVER_REPERES_TEXTE.test(cible.tagName)) return false;
+    if (hoverEtiquetteDeCase(cible)) return false;
     if (cible.closest(HOVER_SELECTEUR_GESTE)) return false;
     const geste = touche && typeof touche.closest === 'function' ? touche.closest(HOVER_SELECTEUR_GESTE) : null;
     return !(geste && cible.contains(geste));

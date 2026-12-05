@@ -30,6 +30,8 @@ async function ouvrir(page) {
             + '<input id="essai-champ" type="text"> '
             + '<label id="essai-enveloppe" data-tooltip="tdb-selecteur-indice">Un menu : <select id="essai-menu"><option>a</option><option>b</option></select></label> '
             + '<button id="essai-bouton" type="button" data-tooltip="tdb-selecteur-indice">Un bouton</button>'
+            + '<label id="essai-case" data-tooltip="tdb-selecteur-indice"><input id="essai-coche" type="checkbox"> Une case à cocher</label> '
+            + '<input id="essai-radio" type="radio" name="essai"> <label id="essai-designe" for="essai-radio" data-tooltip="tdb-selecteur-indice">Un choix désigné</label>'
             + '<p id="essai-ailleurs">Ailleurs</p>';
         document.body.appendChild(hote);
         window.__clicsBouton = 0;
@@ -157,4 +159,48 @@ test('l\'infobulle ne bloque rien : aucun voile, aucun toucher intercepté, et e
     await page.locator('#essai-bouton').tap();
     expect(await page.evaluate(() => window.__clicsBouton)).toBe(1);
     await expect(bulle(page)).toHaveCount(0);
+});
+
+// DÉCISION DE GRÉGOIRE DU 5 DÉC. 2026 (11 h 34) : l'étiquette d'une case à cocher ou d'un bouton radio garde son geste.
+// Break-test : sans `hoverEtiquetteDeCase` dans `hoverOuvreAuToucher`, le premier essai rougit (la case ne se coche pas).
+test('l\'étiquette d\'une case ou d\'un bouton radio : toucher ses mots coche ou choisit, sans infobulle ; pas de pointillé sous celle qui enveloppe', async ({ page }) => {
+    await ouvrir(page);
+    const mots = await page.locator('#essai-case').boundingBox();
+    await page.touchscreen.tap(mots.x + mots.width - 12, mots.y + mots.height / 2);   // sur les mots, loin de la case
+    await expect(page.locator('#essai-coche')).toBeChecked();
+    await expect(bulle(page)).toHaveCount(0);
+    await page.locator('#essai-designe').tap();
+    await expect(page.locator('#essai-radio')).toBeChecked();
+    await expect(bulle(page)).toHaveCount(0);
+    // Le pointillé : absent sous l'étiquette qui enveloppe sa case, présent sous une étiquette ordinaire (témoin).
+    const trait = (id) => page.locator(id).evaluate((el) => getComputedStyle(el).textDecorationLine);
+    expect(await trait('#essai-case')).toBe('none');
+    expect(await trait('#essai-etiquette')).toBe('underline');
+    // Une étiquette qui DÉSIGNE sa case par `for` ne se reconnaît pas en CSS : l'application n'en a aucune à infobulle.
+    const designees = await page.evaluate(() => [...document.querySelectorAll('label[for][data-tooltip]')]
+        .filter((l) => !l.closest('#essai-infobulle') && l.control && /^(checkbox|radio)$/.test(l.control.type)).map((l) => l.htmlFor));
+    expect(designees, 'une étiquette `for` à infobulle désigne une case : le pointillé de css/accompagnement.css ne la voit pas').toEqual([]);
+});
+
+test('l\'appui long sur l\'étiquette d\'une case ouvre son infobulle', async ({ page }) => {
+    await ouvrir(page);
+    // Un appui long, par les événements du doigt (Playwright n'a pas ce geste ; WebKit de bureau refuse `new Touch`).
+    const doigt = (type) => page.locator('#essai-case').evaluate((el, t) => {
+        const r = el.getBoundingClientRect();
+        const point = { identifier: 1, target: el, clientX: r.right - 12, clientY: r.top + r.height / 2 };
+        let evenement;
+        try {
+            const touche = new Touch(point);
+            evenement = new TouchEvent(t, { bubbles: true, cancelable: true, touches: t === 'touchend' ? [] : [touche], changedTouches: [touche] });
+        } catch (e) {
+            evenement = new Event(t, { bubbles: true, cancelable: true });
+            Object.defineProperty(evenement, 'touches', { value: t === 'touchend' ? [] : [point] });
+            Object.defineProperty(evenement, 'changedTouches', { value: [point] });
+        }
+        el.dispatchEvent(evenement);
+    }, type);
+    await doigt('touchstart');
+    await expect(bulle(page)).toBeVisible();   // la minuterie de l'appui long (400 ms) a sonné
+    await doigt('touchend');
+    await expect(bulle(page)).toBeVisible();
 });
