@@ -1047,7 +1047,7 @@ body.parcours-actif .bulle-decouverte {
    Le même pointillé que sous le compteur « N sur 10 » des bulles des parcours (css/parcours.css).
    Les balises sont celles de HOVER_REPERES_TEXTE, les exclusions celles de HOVER_SELECTEUR_GESTE
    (js/accompagnement.js) : boutons, liens, menus, champs, replis et navigation n'en portent pas. */
-:is(label, h1, h2, h3, h4, h5, h6, span, th, td, legend, strong, em, p, dt, dd, li)[data-tooltip]:not([data-action], [role="button"], .accordeon-header, .primo-aide):not(:is(button, a[href], summary, [role="button"], [data-action], .accordeon-header, .primo-aide, nav, .sous-navigation) *) {
+:is(label, h1, h2, h3, h4, h5, h6, span, th, td, legend, strong, em, p, dt, dd, li)[data-tooltip]:not([data-action], [role="button"], .accordeon-header, .primo-aide):not(:is(button, a[href], summary, [role="button"], [data-action], .accordeon-header, .primo-aide, nav, .sous-navigation) *):not(label:has(input[type="checkbox"], input[type="radio"])) {
     text-decoration: underline dotted;
     text-decoration-color: var(--acc-fond);
     text-underline-offset: 3px;
@@ -1061,3 +1061,10 @@ body.parcours-actif .bulle-decouverte {
 #travaux-palette-eval-droite.evaluation-compacte .eval-critere-header:not(:has(.eval-critere-nom-bouton)) strong[data-tooltip] {
     text-decoration: none;
 }
+
+/* 5 déc. 2026 (décision de Grégoire, 11 h 34). L'étiquette d'une case à cocher ou d'un bouton radio garde son geste : la
+   toucher coche. Son infobulle reste au survol et à l'appui long ; elle ne porte donc pas le pointillé, qui dit « toucher
+   ouvre une infobulle » (`hoverEtiquetteDeCase`, js/accompagnement.js). Cette règle voit l'étiquette qui ENVELOPPE sa
+   case ; une étiquette qui la désigne par `for` ne se reconnaît pas en CSS : il n'en existe aucune à infobulle, et
+   infobulle-au-toucher-2026-12-02.spec.js rougit si une paraît.
+   L'exclusion est dans le sélecteur de la règle du pointillé, plus haut : `:not(label:has(input[type="checkbox"], …))`. */
