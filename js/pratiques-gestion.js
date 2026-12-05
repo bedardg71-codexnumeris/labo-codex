@@ -1351,7 +1351,7 @@ async function chargerPratiquePourModif(pratiqueId) {
     }
 
     // Fermer la notation, point 12 (4 déc. 2026) : la lecture seule vient de rouvrir ou de fermer tous les champs.
-    const pratiqueDeDemo = typeof BibliothequeUI !== 'undefined' && !!BibliothequeUI.estPratiqueDeDemo && BibliothequeUI.estPratiqueDeDemo(pratique);
+    const pratiqueDeDemo = estPratiqueDeDemoMat(pratique);
     verrouillerJetonsReglesAilleursMat(pratique, pratiqueDeDemo);
     verrouillerSupprimerDeDemoMat(pratiqueDeDemo);
     verrouillerTypeParStandardsMat(pratique);   // lot 1 « Par standards »
@@ -3276,6 +3276,11 @@ async function dupliquerPratiqueMateriel(pratiqueId) {
 // MOT PROPOSÉ 2026-12-04 — le motif au survol du bouton grisé, lu par l'enseignant·e.
 const MOTIF_SUPPRIMER_EXEMPLE_MAT = 'Un exemple fourni par Labo Codex ne se supprime pas.';
 
+/** La pratique est-elle un exemple de la démo ? Faux sans la Bibliothèque (un banc qui ne la charge pas). */
+function estPratiqueDeDemoMat(pratique) {
+    return typeof BibliothequeUI !== 'undefined' && typeof BibliothequeUI.estPratiqueDeDemo === 'function' && !!BibliothequeUI.estPratiqueDeDemo(pratique);
+}
+
 function verrouillerSupprimerDeDemoMat(pratiqueDeDemo) {
     const bouton = document.querySelector('[data-action="supprimerPratiqueMaterielActive"]');
     if (!bouton) return;
@@ -3289,7 +3294,7 @@ function verrouillerSupprimerDeDemoMat(pratiqueDeDemo) {
 async function supprimerPratiqueMateriel(pratiqueId) {
     // Point 12 (4 déc. 2026) : l'exemple de la démo, en lecture seule, ne se supprime pas depuis la fiche.
     const visee = (db.getSync(cle('pratiquesConfigurables'), []) || []).find(p => p && p.id === pratiqueId);
-    if (visee && typeof BibliothequeUI !== 'undefined' && BibliothequeUI.estPratiqueDeDemo && BibliothequeUI.estPratiqueDeDemo(visee)) return;
+    if (visee && estPratiqueDeDemoMat(visee)) return;
     // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('pratique'))) return;
     if (!confirm('Es-tu sûr de vouloir supprimer cette pratique ?')) {
