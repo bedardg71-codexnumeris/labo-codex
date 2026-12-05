@@ -1052,3 +1052,12 @@ body.parcours-actif .bulle-decouverte {
     text-decoration-color: var(--acc-fond);
     text-underline-offset: 3px;
 }
+
+/* 5 déc. 2026 (décision de Cowork, dite à Grégoire ; verdict WebKit de l'assemblage 1.266.0). Le pointillé dit « ici, une
+   infobulle » : il ne se pose pas sur un repère qui ne peut en ouvrir aucune. Seul cas mesuré (106 repères de la page,
+   toutes les règles `pointer-events: none` des feuilles de style) : dans la palette Évaluation compacte, le nom d'un
+   critère ne reçoit pas le toucher ; un critère SANS description n'a ni bouton ni bulle, son nom reste nu. Un critère
+   décrit garde le soulignement que la palette lui donne elle-même (styles.css, `.eval-critere-nom-bouton`). */
+#travaux-palette-eval-droite.evaluation-compacte .eval-critere-header:not(:has(.eval-critere-nom-bouton)) strong[data-tooltip] {
+    text-decoration: none;
+}
