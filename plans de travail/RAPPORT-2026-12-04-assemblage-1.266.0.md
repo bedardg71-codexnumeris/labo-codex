@@ -402,7 +402,7 @@ demi-morceaux 12a à 14b ont été joués entre 59 et 68 % ; aucun rouge hors ba
 
 | 40 demi-morceaux sur 40 | |
 |---|---|
-| Rouges à la base (19 essais, 13 bancs) | aide-lot-2c-bis-1152 (1), carte-aide-materiel-2026-11-13 (1), demo-deja-ouverte-troisieme-groupe-2026-11-23 (2), groupe-nomme-son-cours-872b (1), je-regarde-commentaires-2026-11-22 (2), je-regarde-lire-ta-classe-2026-11-22 (2), je-regarde-recevoir-2026-11-17 (2), lot-a-anonymisation-enregistre (1), nous-faisons-recevoir-2026-11-19 (2), palette-evaluation-compacte (1), parcours-8-commentaires-2026-11-09 (1), perspective-coins-2026-11-17 (1), pratiques-898-echelle-a-l-adoption (1), profil-942-lecon-manquee (1) |
+| Rouges à la base (19 essais, 14 bancs) | aide-lot-2c-bis-1152 (1), carte-aide-materiel-2026-11-13 (1), demo-deja-ouverte-troisieme-groupe-2026-11-23 (2), groupe-nomme-son-cours-872b (1), je-regarde-commentaires-2026-11-22 (2), je-regarde-lire-ta-classe-2026-11-22 (2), je-regarde-recevoir-2026-11-17 (2), lot-a-anonymisation-enregistre (1), nous-faisons-recevoir-2026-11-19 (2), palette-evaluation-compacte (1), parcours-8-commentaires-2026-11-09 (1), perspective-coins-2026-11-17 (1), pratiques-898-echelle-a-l-adoption (1), profil-942-lecon-manquee (1) |
 | Verts à la reprise | 32 essais, dont `palette-retroaction-compacte` « décocher « Contexte » » (13b, attendu : § 9.2), `grilles-sous-criteres-condense` iPad (intermittente de la base), `parcours-1-et-2` « panneau… » |
 | `bareme-3-evaluer` (1a), `fiche-composee` (1a), `parcours-6` (6a), `icone-i…`, `infobulle-au-toucher` | verts |
 | 9b, `palette-evaluation-compacte` « un critère sans description… » | **vert** (rouge au verdict du matin) |
