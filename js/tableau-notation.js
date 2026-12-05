@@ -948,7 +948,7 @@
             : D().appliquerSaisie(stock, { famille: ctx.famille, valeur, echelle: _echelleDe(ctx, productionId), contexte, points: o.points });
         if (r.action === 'inchange' || r.action === 'refuse') return r.action;
         if (sauvegarderDonneesSelonMode('evaluationsSauvegardees', r.evaluations, { geste: 'Tableau de notation' }) !== true) return 'echec';
-        _dernierGeste = _gestePourAnnuler(stock, r, da, productionId, aDeuxResultats);
+        _dernierGeste = Object.assign(_gestePourAnnuler(stock, r, da, productionId, aDeuxResultats), { horsDesCases: _empreinteHorsDesCases() });
         window._moyennesQualifies = null;
         window._moyennesToutes = null;
         _planifierIndices();
@@ -1003,8 +1003,24 @@
         return geste.lot ? (geste.groupes || []).indexOf(ici.groupe) >= 0 : la.groupe === ici.groupe;
     }
 
+    /**
+     * CE QUI S'ÉCRIT HORS DES CASES ET DONT UN RÉSULTAT DÉPEND (fermer la notation, point 9, 4 déc. 2026) : les productions
+     * (leurs points, leur nom, une colonne ajoutée ou retirée), les pratiques (leurs réglages) et la pratique que chaque
+     * groupe-cours désigne. L'amendement 7 (29 nov.) vidait la mémoire d'« Annuler » aux gestes de la VUE SIMPLE qui
+     * écrivent là ; en vue étendue, ces gestes se font dans d'autres écrans (Conception › Productions, la fiche d'une
+     * pratique, un import), que le tableau ne voit pas : au retour, « Annuler » restait actif et défaisait le résultat
+     * inscrit AVANT, par-dessus eux (mesuré sous Chromium, le 4 déc.). Le geste garde donc l'empreinte de cet état, et
+     * ne s'annule que si elle n'a pas changé : aucun écrivain n'a plus à penser au tableau.
+     * @returns {string}
+     */
+    function _empreinteHorsDesCases() {
+        return JSON.stringify([db.getSync(cle('productions'), []), db.getSync(cle('pratiquesConfigurables'), []),
+            (db.getSync(cle('groupesCours'), []) || []).map(g => g && [g.id, g.pratiqueId])]);
+    }
+
     function _gesteAnnulable() {
-        return !!_dernierGeste && _dernierGeste.cleStock === cle('evaluationsSauvegardees') && _auMemeLieu(_dernierGeste);
+        return !!_dernierGeste && _dernierGeste.cleStock === cle('evaluationsSauvegardees') && _auMemeLieu(_dernierGeste)
+            && (_dernierGeste.horsDesCases === undefined || _dernierGeste.horsDesCases === _empreinteHorsDesCases());
     }
 
     /**
@@ -1053,7 +1069,7 @@
 
     /** Vue simple : un geste qui a écrit plusieurs résultats d'un coup devient le dernier geste, que « Annuler » défait en entier. */
     function noterGesteLot(lot, groupes) {
-        _dernierGeste = (lot && lot.length) ? { cleStock: cle('evaluationsSauvegardees'), lieu: { simple: true, groupe: null }, groupes: groupes || [],
+        _dernierGeste = (lot && lot.length) ? { cleStock: cle('evaluationsSauvegardees'), lieu: { simple: true, groupe: null }, groupes: groupes || [], horsDesCases: _empreinteHorsDesCases(),
             lot: lot.map(x => ({ id: x.id, niveau: x.niveau, avant: x.avant, apres: x.apres })) } : null;
     }
 
