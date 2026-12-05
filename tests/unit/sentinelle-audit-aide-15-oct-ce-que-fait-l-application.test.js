@@ -404,9 +404,15 @@ describe('Une copie non recevable dans la note, famille par famille (décisions 
         const statut = corps(lire('js/evaluation-sauvegarde.js'), 'changerStatutIntegrite');
         expect(statut).toMatch(/statut === 'plagiat' \|\| statut === 'ia'/);
         expect(statut).not.toContain("select.value = '0'");
-        const perf = corps(lire('js/pratiques/pratique-sommative.js').replace(/^    calculerPerformance\(/m, 'function calculerPerformance('), 'calculerPerformance');
+        // ↻ 4 déc. 2026 (la cumulative dans le calcul unique) : la cumulative ne somme plus elle-même ; le calcul unique
+        // (registre) additionne la note RETENUE de chaque copie, au poids de sa production.
+        const perf = corps(lire('js/pratiques/pratique-sommative.js').replace(/^    calculerDetailsPerformance\(/m, 'function calculerDetailsPerformance('), 'calculerDetailsPerformance');
         expect(perf).not.toContain('statutIntegrite');
-        expect(perf).toContain('window.noteRetenueParLeCalcul(evaluation) * ponderation');
+        expect(perf).toContain('window.calculerNoteDeuxBlocs(window.lireModeleCumulatif(), {');
+        const somme = corps(lire('js/pratiques/pratique-registre.js'), '_sommerLeBlocObligatoires');
+        expect(somme).not.toContain('statutIntegrite');
+        expect(somme).toContain('const note = noteRetenueParLeCalcul;');
+        expect(somme).toContain('numerateur: copiesObligatoires.reduce((s, e) => s + note(e) * poidsDeLaCopie(e), 0),');
         // E4 (28 oct. 2026) : la reprise remplace l'originale quand elle entre elle-même dans la note (`originaleEstRemplacee`).
         expect(corps(lire('js/pratiques/pratique-registre.js'), 'evaluationEntreDansLaNote')).toContain('if (evaluation.remplaceeParId && originaleEstRemplacee(evaluation, evaluations)) return false;');
         expect(CARTE).toContain('<li>en cumulative, elle vaut 0, sauf si une reprise la remplace ;</li>');   // ↻ 28 nov. 2026 (second lot du renommage)

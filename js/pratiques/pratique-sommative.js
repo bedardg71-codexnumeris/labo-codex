@@ -5,7 +5,8 @@
  * Approche traditionnelle centrée sur la note finale.
  *
  * CARACTÉRISTIQUES :
- * - Moyenne pondérée de TOUTES les évaluations
+ * - Moyenne pondérée de TOUTES les évaluations — depuis le 4 déc. 2026, un CAS du calcul unique à deux blocs
+ *   (`calculerNoteDeuxBlocs`, pratique-registre.js) : cette pratique ne fait plus la somme elle-même
  * - Respect des pondérations par production
  * - Exclut les évaluations remplacées
  * - Inclut les jetons de reprise
@@ -72,51 +73,38 @@ class PratiqueSommative {
      * @returns {number} Indice P entre 0 et 1, ou null si pas de données
      */
     calculerPerformance(da) {
+        return this.calculerDetailsPerformance(da).indiceP;
+    }
+
+    /**
+     * LA NOTE D'UNE CUMULATIVE, PAR LE CALCUL UNIQUE (second temps, 4 déc. 2026). La cumulative est un cas du calcul à
+     * deux blocs (`calculerNoteDeuxBlocs`, pratique-registre.js) : un bloc Obligatoires seul, toutes les productions,
+     * chaque copie à la pondération de sa production. Cette pratique ne somme et ne divise plus rien elle-même : elle
+     * donne au calcul les copies de l'élève qui entrent dans la note (#706, la règle unique du registre : remplacées,
+     * sans note, brouillons et portée nulle n'y entrent pas) et les productions du cours, diagnostiques retirées (#790).
+     * Les notes finales ne s'y lisent pas : une production sans copie reste hors de la moyenne, cochées ou non.
+     *
+     * @param {string} da
+     * @returns {{indiceP: ?number, termes: Array<{copie: Object, production: ?Object, poids: number}>}}
+     *   `indiceP` : entre 0 et 1, ou null sans copie pondérée (E1 : ni 0 ni NaN) ; `termes` : ce que le calcul a
+     *   additionné, une entrée par copie reçue, dans l'ordre de stockage (une copie de poids 0 y est, sans peser).
+     */
+    calculerDetailsPerformance(da) {
         if (!da || da.length !== 7) {
-            // console.warn('[SOM] DA invalide:', da);
-            return null;
+            return { indiceP: null, termes: [] };
         }
-
-        // Lire les données
-        const evaluations = this._lireEvaluations();
         const productions = this._lireProductions();
-
-        // Filtrer évaluations de cet étudiant — #706 : la règle unique du registre
-        // (remplacées, sans note, brouillons non verrouillés et portée nulle : hors note).
-        const evaluationsEleve = evaluations.filter(e =>
+        const copies = this._lireEvaluations().filter(e =>
             e.etudiantDA === da && window.evaluationEntreDansLaNote(e)
         );
-
-        if (evaluationsEleve.length === 0) {
-            return null;
-        }
-
-        // Calculer score pondéré total
-        let scoreTotal = 0;
-        let pondTotal = 0;
-
-        evaluationsEleve.forEach(evaluation => {
-            // Trouver la production correspondante
-            const production = productions.find(p => p.id === evaluation.productionId);
-            const ponderation = this._ponderationDe(production);
-
-            // 28 oct. 2026 : une copie non recevable vaut ce que dit le registre (0 par défaut), pas sa note calculée.
-            scoreTotal += window.noteRetenueParLeCalcul(evaluation) * ponderation;
-            pondTotal += ponderation;
+        const { moyennePortfolio, blocs } = window.calculerNoteDeuxBlocs(window.lireModeleCumulatif(), {
+            copies, productions, idsPool: [], terminalId: null, estFinale: false
         });
-
-        // E1 : toutes les copies qui comptent sont à pondération 0 — la note n'est pas constructible (ni 0 ni NaN).
-        if (pondTotal <= 0) {
-            return null;
-        }
-
-        // Calculer moyenne pondérée
-        const moyennePonderee = scoreTotal / pondTotal;
-        const indiceP = moyennePonderee / 100;
-
-        // ✅ DÉSACTIVÉ (7 déc 2025): Pour performance Safari
-
-        return indiceP;
+        return {
+            // ⚠ La note passe par l'indice (÷ 100) : le récit la relit × 100, et le banc d'équivalence fige ce chiffre.
+            indiceP: moyennePortfolio === null ? null : moyennePortfolio / 100,
+            termes: blocs.obligatoires.termes
+        };
     }
 
     /**
@@ -127,10 +115,9 @@ class PratiqueSommative {
      * est COMPTÉE UNE FOIS, à son poids ; les remplacées par reprise sont exclues de
      * la moyenne (nommées tout de même, pour l'honnêteté du récit).
      *
-     * Orientation A (SSOT, additif) : la note finale du récit vient DIRECTEMENT de
-     * `calculerPerformance` (aucun recalcul parallèle) ; on ne reproduit la boucle
-     * de pondération que pour exprimer le poids effectif PAR résultat. `calculerPerformance`
-     * reste inchangée → la note ne bouge pas (sentinelle de parité C2-b).
+     * Orientation A (SSOT) : la note du récit, les copies comptées et le poids de chacune viennent
+     * du calcul unique (`calculerDetailsPerformance`, 4 déc. 2026) ; aucune somme n'est refaite ici.
+     * Seule la PART de chaque résultat (un pourcentage, pour l'affichage) se calcule sur ces poids.
      *
      * Neutralité (continuité C1) : `niveau` reste un CODE BRUT, traduit par l'échelle
      * à la vue. Aucun littéral I/D/M/E ici.
@@ -150,25 +137,24 @@ class PratiqueSommative {
             const p = productions.find(pr => pr.id === pid);
             return p?.titre || p?.activiteApprentissage || p?.description || pid;
         };
-        // MÊME règle que calculerPerformance : la pondération de la production (E1 : 0 vaut 0, absente vaut 1).
-        const pondProd = (pid) => this._ponderationDe(productions.find(pr => pr.id === pid));
 
-        // MÊMES critères de validité que calculerPerformance (garantit la parité) — #706.
-        const copiesQuiComptent = evaluations.filter(e =>
-            e.etudiantDA === da && window.evaluationEntreDansLaNote(e)
-        );
+        // CE QUE LE CALCUL UNIQUE A ADDITIONNÉ (4 déc. 2026) : les copies qui entrent dans la note et le poids de chacune.
+        // Le récit ne refiltre pas les copies et ne relit aucune pondération.
+        const { indiceP, termes } = this.calculerDetailsPerformance(da);
+        const poidsDeLaCopie = new Map(termes.map(t => [t.copie, t.poids]));
+        const pondProd = (e) => poidsDeLaCopie.get(e);
         // E1 — une production à pondération 0 n'entre pas dans la moyenne : nommée, non comptée (plus bas).
-        const valides = copiesQuiComptent.filter(e => pondProd(e.productionId) > 0);
-        const sansPoids = copiesQuiComptent.filter(e => pondProd(e.productionId) <= 0);
+        const valides = termes.filter(t => t.poids > 0).map(t => t.copie);
+        const sansPoids = termes.filter(t => t.poids <= 0).map(t => t.copie);
 
         if (valides.length === 0) {
             return null;
         }
 
-        // Poids effectif normalisé, pour l'affichage PAR résultat. La note finale,
-        // elle, vient de calculerPerformance (SSOT) — pas d'un recalcul parallèle.
-        const pondTotal = valides.reduce((somme, e) => somme + pondProd(e.productionId), 0);
-        const poidsPct = (pid) => pondTotal > 0 ? (pondProd(pid) / pondTotal * 100) : 0;
+        // La part de chaque résultat, pour l'AFFICHAGE (un pourcentage des copies comptées). La note, elle, est celle
+        // du calcul unique.
+        const pondTotal = valides.reduce((somme, e) => somme + pondProd(e), 0);
+        const poidsPct = (e) => pondTotal > 0 ? (pondProd(e) / pondTotal * 100) : 0;
 
         const parDate = (a, b) =>
             new Date(a.dateEvaluation || a.dateCreation || 0) - new Date(b.dateEvaluation || b.dateCreation || 0);
@@ -187,11 +173,12 @@ class PratiqueSommative {
                 enPoints: estEnPoints(e),
                 note: (window.noteRetenueParLeCalcul(e) ?? null),   // la note que calculerPerformance retient (parité)
                 sort: 'compte',
-                // #921 — le poids en NOMBRE, pour qui écrit la ligne de calcul (profil) : `ponderation` est celle de la
-                // production (défaut 1, même règle que `calculerPerformance`), `poids` sa part en % des copies comptées.
-                ponderation: pondProd(e.productionId),
-                poids: poidsPct(e.productionId),
-                detail: 'comptée une fois · poids ' + formaterPourcentage(poidsPct(e.productionId), 0)
+                // #921 — le poids en NOMBRE, pour qui écrit la ligne de calcul (profil) : `ponderation` est le poids que
+                // le calcul a donné à la copie (la pondération de sa production, 1 par défaut), `poids` sa part en %
+                // des copies comptées.
+                ponderation: pondProd(e),
+                poids: poidsPct(e),
+                detail: 'comptée une fois · poids ' + formaterPourcentage(poidsPct(e), 0)
             });
         });
 
@@ -262,7 +249,6 @@ class PratiqueSommative {
                 });
             });
 
-        const indiceP = this.calculerPerformance(da);   // SSOT — la note ne bouge pas
         const noteFinale = (indiceP === null || indiceP === undefined) ? null : indiceP * 100;
 
         return {
@@ -752,22 +738,6 @@ class PratiqueSommative {
             return obtenirDonneesSelonMode('fichiersTravaux') || [];
         }
         return db.getSync(cle('fichiersTravaux'), []);
-    }
-
-    /**
-     * E1 (décision de Grégoire, 28 oct. 2026, 14 h 43) — LE POIDS D'UNE PRODUCTION DANS LA MOYENNE : sa pondération,
-     * et une pondération de 0 vaut 0 (la production n'entre pas dans la note). Une pondération absente (champ vide)
-     * ou une production introuvable garde le poids de 1. Avant : `ponderation || 1` lisait 0 comme absent, et un
-     * artefact pesait 1 (SOM-2, SOM-4 du banc du 28 oct.). Se lit au calcul : le stock suit sans écriture.
-     * @param {Object|undefined} production
-     * @returns {number}
-     * @private
-     */
-    _ponderationDe(production) {
-        const brute = production ? production.ponderation : undefined;
-        if (brute === undefined || brute === null || brute === '') return 1;
-        const n = Number(brute);
-        return Number.isFinite(n) ? n : 1;
     }
 
     /**

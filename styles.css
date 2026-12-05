@@ -7248,6 +7248,21 @@ body.chaines-etapes-masquees .barre-convergence {
     z-index: 11000;
 }
 
+/* Fermer la notation, point 6 (4 déc. 2026) — les deux autres places du « Enregistré », choisies par
+   temoin-enregistrement.js (`choisirLaPlaceDuSucces`) quand la place de gauche couvrirait un bouton. Le
+   « Non enregistré » ne les prend jamais. */
+.temoin-enregistrement.temoin-a-droite:not(.temoin-dans-le-flux),
+.temoin-dans-le-flux.temoin-a-droite .temoin-enregistrement-succes.visible {
+    left: auto;
+    right: 16px;
+}
+
+.temoin-enregistrement.temoin-au-centre:not(.temoin-dans-le-flux),
+.temoin-dans-le-flux.temoin-au-centre .temoin-enregistrement-succes.visible {
+    left: 50%;
+    transform: translateX(-50%);
+}
+
 /* Lot C #286 suite — helper d'icône SVG inline pour badges textuels.
    Le SVG est rendu via mask-image et coloré par background-color: currentColor :
    l'icône hérite donc automatiquement de la couleur sémantique du badge parent

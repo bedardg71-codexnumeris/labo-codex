@@ -129,19 +129,22 @@ const FAMILLES_TAXONOMIQUES = {
     // → « Hybride ». Les clés (ids internes) ne changent pas.
     // 28 nov. 2026 (familles par réglages) : ces deux entrées se lisent par la famille DÉDUITE (`familleDeLaPratique`), pas
     // par le type. Résumés de Grégoire (7 h 18).
-    'sommative': { anglais: 'Traditional Grading', resume: 'Cumul pondéré de toutes les évaluations, sans reprise' },
+    // MOT PROPOSÉ 2026-12-04 (fermer la notation, point 10) : la parenthèse anglaise « (Traditional Grading) » est retirée
+    // de la description de la fiche, lue par l'enseignant·e ; « (Specifications Grading) » aussi, plus bas. Les deux
+    // autres familles n'en portaient déjà plus (20 et 21 nov.). Le résumé de Grégoire (28 nov.) ne change pas.
+    'sommative': { resume: 'Cumul pondéré de toutes les évaluations, sans reprise' },
     // 21 nov. 2026 (choix de Grégoire, 7 h 44 ; les sources ne tranchent pas) : l'application n'affirme plus que cette
     // pratique est une PAN, ni qu'elle n'en est pas une. Le nom accepté le 20 nov., sans préfixe ni parenthèse anglaise ;
     // le résumé reprend les mots acceptés de la carte de la voie rapide (D5), à la place de « Maîtrise de standards/objectifs ».
     'standards': { resume: 'Un cumul où une note peut être révisée' },
-    'specifications': { anglais: 'Specifications Grading', resume: 'Évaluation dichotomique par ensembles' },
+    'specifications': { resume: 'Évaluation dichotomique par ensembles' },
     'denotation': { resume: 'Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage' },
     // Lot 1 de la pratique « Par standards » (21 nov. 2026). Mots PROPOSÉS.
     'cibles': { resume: 'Un niveau par cible d\'apprentissage. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible' }
 };
 
 // 3 déc. 2026 : le NOM de chaque famille se lit au registre (`nomDeLaFamille`, le seul point) ; cette table ne garde
-// que ce qu'elle est seule à dire (le résumé, le nom anglais).
+// que ce qu'elle est seule à dire (le résumé ; le nom anglais est retiré le 4 déc. 2026).
 Object.entries(FAMILLES_TAXONOMIQUES).forEach(([type, mots]) => {
     Object.defineProperty(mots, 'nom', {
         enumerable: true,
@@ -166,7 +169,7 @@ function obtenirDescriptionCourtePratique(pratique) {
 
     // 28 nov. 2026 : la famille DÉDUITE des réglages (`familleDeLaPratique`, lecteur unique au registre).
     const f = familleDeLaPratique(pratique);
-    return f ? `${f.nom}${f.anglais ? ` (${f.anglais})` : ''} - ${f.resume}` : (pratique.type || '');
+    return f ? `${f.nom} - ${f.resume}` : (pratique.type || '');
 }
 
 /**
@@ -249,6 +252,39 @@ const MENTION_MODELE_FOURNI = 'fourni avec l\'application';
 /** Lot modele-fourni-non-supprimable — un modèle fourni avec l'application, intact (`estModeleFourniIntact`, pratiques-bibliotheque.js). */
 function estFourniIntact(pratique) {
     return typeof estModeleFourniIntact === 'function' && estModeleFourniIntact(pratique);
+}
+
+/**
+ * Lot (f), point 6 (4 déc. 2026) : la copie MODIFIÉE d'un modèle fourni. Elle porte l'identifiant d'un modèle
+ * (`MODELES_PRATIQUES_PREDEFINIS`) et n'est pas intacte. L'effacer ne retire aucune ligne de la bibliothèque : le modèle
+ * reprend sa place à la lecture. Le geste porte donc le nom de ce qu'il fait, « Revenir au modèle d'origine ».
+ * @param {Object} pratique @returns {?Object} le modèle d'origine, ou null si la pratique n'est pas une copie modifiée
+ */
+function modeleDOrigineDeLaCopieModifiee(pratique) {
+    const modeles = window.MODELES_PRATIQUES_PREDEFINIS || {};
+    if (!pratique || typeof pratique.id !== 'string') return null;
+    if (!Object.prototype.hasOwnProperty.call(modeles, pratique.id) || estFourniIntact(pratique)) return null;
+    return modeles[pratique.id];
+}
+// MOTS PROPOSÉS 2026-12-04 (lot f, point 6), lus par l'enseignant·e dans la bibliothèque des pratiques. Avant : le libellé
+// « Supprimer de ma bibliothèque », et la question « Supprimer définitivement la pratique « X » de la bibliothèque ?
+// Cette action est irréversible. », alors que la ligne restait, redevenue le modèle.
+const MOTS_REVENIR_AU_MODELE = Object.freeze({
+    libelle: 'Revenir au modèle d\'origine',
+    survol: 'Effacer les modifications de cette pratique et retrouver le modèle fourni avec l\'application'
+});
+/** La question posée avant d'effacer `copie` de la bibliothèque : celle du retour au modèle, ou celle de la suppression. */
+function questionSupprimerDeLaBibliothequeMat(copie, nom) {
+    const modeleDOrigine = modeleDOrigineDeLaCopieModifiee(copie);
+    if (modeleDOrigine) return questionRevenirAuModele(copie.nom || nom, modeleDOrigine.nom);
+    return 'Supprimer définitivement la pratique « ' + nom + ' » de la bibliothèque ?\n\nCette action est irréversible.';
+}
+/** La question du geste « Revenir au modèle d'origine » : elle nomme la copie, et le modèle qui revient. */
+function questionRevenirAuModele(nomCopie, nomModele) {
+    return 'Revenir au modèle d\'origine « ' + nomModele + ' » ?\n\n'
+        + 'Les modifications apportées à la pratique « ' + nomCopie + ' » dans ta bibliothèque seront perdues. '
+        + 'Le modèle « ' + nomModele + ' » revient dans ta bibliothèque tel qu\'il est fourni avec l\'application.\n\n'
+        + 'Cette action est irréversible.';
 }
 
 /** Lot modele-fourni-non-supprimable — la ligne d'un modèle fourni intact : sa famille, puis la mention (à la place de l'auteur). */
@@ -403,7 +439,8 @@ async function preparerDonneesBibliothequePratiques() {
         }
         if (!fourniIntact) {
             if (menu.length) menu.push({ separateur: true });
-            menu.push({ label: 'Supprimer de ma bibliothèque', action: 'supprimerPratiqueDeBibliothequePartagee', param: pratique.id, classe: 'btn-supprimer', title: 'Supprimer de la bibliothèque' });
+            const versLeModele = !!modeleDOrigineDeLaCopieModifiee(pratique);
+            menu.push({ label: versLeModele ? MOTS_REVENIR_AU_MODELE.libelle : 'Supprimer de ma bibliothèque', action: 'supprimerPratiqueDeBibliothequePartagee', param: pratique.id, classe: 'btn-supprimer', title: versLeModele ? MOTS_REVENIR_AU_MODELE.survol : 'Supprimer de la bibliothèque' });
         }
 
         const rangee = {
@@ -965,8 +1002,7 @@ async function garderPratiqueDansBibliotheque(pratiqueId) {
             alert('Pratique introuvable');
             return;
         }
-        const EC = window.EnsemblesCibles;
-        const resultat = await importerPratiquesDansBibliotheque([EC ? EC.emporter(pratique) : pratique], { sourceLocale: true });
+        const resultat = await copierPratiqueDansBibliothequeMat(pratique);
 
         fermerModalBibliothequePratiques();
         await afficherBibliothequePratiques();
@@ -983,9 +1019,41 @@ async function garderPratiqueDansBibliotheque(pratiqueId) {
 }
 
 /**
- * Retire une pratique de la sélection (mais pas de la bibliothèque globale)
+ * L'écriture de « Garder dans ma bibliothèque → » (#1164), sans son écran : une pratique du trimestre entre dans la
+ * bibliothèque, avec ses cibles et son échelle si elle est « Par standards ». Lue par ce geste et par « Retirer ».
+ * @returns {Promise<{ajoutees: number, existantes: number}>}
+ */
+async function copierPratiqueDansBibliothequeMat(pratique) {
+    const EC = window.EnsemblesCibles;
+    return importerPratiquesDansBibliotheque([EC ? EC.emporter(pratique) : pratique], { sourceLocale: true });
+}
+
+// MOT PROPOSÉ 2026-12-04 (fiches de la notation, point 2) — lu par l'enseignant·e après « Retirer de ce trimestre ».
+// Texte d'avant : « Pratique retirée de ce trimestre ». Le geste nommé est celui de la colonne « Dans ta bibliothèque ».
+const motRetireeDuTrimestreMat = (nom) => `La pratique « ${nom} » est retirée de ce trimestre. La pratique « ${nom} » reste dans ta bibliothèque : `
+    + `le geste « Utiliser dans ce trimestre » ramène la pratique « ${nom} » dans ce trimestre.`;
+
+/**
+ * Retire une pratique de la sélection (mais pas de la bibliothèque globale).
+ * FICHES DE LA NOTATION, POINT 2 (#1066, 4 déc. 2026) : une pratique qui n'existe que dans le trimestre (faite par
+ * l'assistant, dupliquée, copiée d'un trimestre) n'a pas d'exemplaire dans la bibliothèque ; retirée, plus aucun écran
+ * ne la montrait, alors que le geste promet « données conservées ». Elle est donc d'abord copiée dans la bibliothèque,
+ * par l'écriture de « Garder dans ma bibliothèque → », puis retirée. Si la copie échoue, rien n'est retiré.
+ * Source seulement : une pratique retirée ainsi avant ce jour reste telle quelle chez les gens.
  */
 async function retirerPratiqueDeLaSelection(pratiqueId) {
+    const visee = (db.getSync(cle('pratiquesConfigurables'), null) || []).find(p => p && p.id === pratiqueId);
+    if (!visee) return;
+    const exemplaires = typeof obtenirToutesLesPratiquesBibliotheque === 'function' ? (await obtenirToutesLesPratiquesBibliotheque() || []) : [];
+    if (!exemplaires.some(ex => BibliothequeUI.lieeAExemplaire(visee, ex))) {
+        try {
+            await copierPratiqueDansBibliothequeMat(visee);
+        } catch (error) {
+            console.error('Erreur lors de la copie dans la bibliothèque avant le retrait :', error);
+            alert('La pratique n\'a pas pu être copiée dans ta bibliothèque : elle n\'est pas retirée de ce trimestre.');
+            return;
+        }
+    }
 
     // Marquer comme retirée (au lieu de supprimer complètement)
     let retiree = false;
@@ -1008,13 +1076,26 @@ async function retirerPratiqueDeLaSelection(pratiqueId) {
         fermerModalBibliothequePratiques();
         await afficherBibliothequePratiques();
 
-        notifications.succes('Pratique retirée de ce trimestre');
+        notifications.succes(motRetireeDuTrimestreMat(visee.nom || 'sans nom'));
     }
 }
 
 // Alias pour compatibilité - renommé avec suffixe Materiel
 async function retirerPratiqueDeBibliothequeMateriel(pratiqueId) {
     await retirerPratiqueDeLaSelection(pratiqueId);
+}
+
+/**
+ * Fiches de la notation, point 1 (#1057, 4 déc. 2026) : une pratique qu'un groupe-cours du trimestre emploie ne se
+ * supprime pas. Le refus nomme les groupes et dit quoi faire (`refusSuppressionPratiqueEmployee`, au registre) ; il
+ * passe AVANT la proposition du codex. Modèle : la grille employée (`supprimerGrilleAvecPorteDeSortie`, grilles.js).
+ * @returns {boolean} vrai quand la suppression est refusée (le message est affiché)
+ */
+function refuserSuppressionSiEmployeeMat(pratique) {
+    const refus = typeof window.refusSuppressionPratiqueEmployee === 'function' ? window.refusSuppressionPratiqueEmployee(pratique) : null;
+    if (!refus) return false;
+    alert(refus);
+    return true;
 }
 
 /**
@@ -1026,6 +1107,8 @@ async function supprimerPratiqueDefinitivement(pratiqueId) {
     const pratique = configurations.find(p => p.id === pratiqueId);
 
     if (!pratique) return;
+
+    if (refuserSuppressionSiEmployeeMat(pratique)) return;   // #1057 : avant le codex et avant la question
 
     // Confirmation
     // #1156 — ce chemin n'efface pas l'exemplaire de la bibliothèque (il n'écrit que
@@ -1069,8 +1152,8 @@ async function supprimerPratiqueDeBibliothequePartagee(pratiqueId) {
     //   - dans MODELES_PRATIQUES_PREDEFINIS (seed code source, non supprimable depuis l'UI)
     // Si l'ID partage entre les deux et que la copie DIFFÈRE du seed, on autorise la suppression de
     // la copie IDB : le seed se réinjecte au prochain rafraîchissement via
-    // obtenirToutesLesPratiquesBibliotheque. (Ce que ce geste devrait dire dans ce cas — « revenir au
-    // modèle d'origine » — est une proposition du lot modele-fourni-non-supprimable, pas encore tranchée.)
+    // obtenirToutesLesPratiquesBibliotheque. Depuis le lot (f), point 6 (4 déc. 2026), ce geste s'appelle alors
+    // « Revenir au modèle d'origine » et sa question le dit ; le mécanisme n'a pas changé.
     const bibliotheque = await db.get('bibliothequePratiques') || [];
     const copie = bibliotheque.find(p => p.id === pratiqueId);
 
@@ -1095,7 +1178,8 @@ async function supprimerPratiqueDeBibliothequePartagee(pratiqueId) {
     const nom = (pratique && pratique.nom) || pratiqueId;
     // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('pratiqueBibliotheque'))) return;
-    if (!confirm('Supprimer définitivement la pratique « ' + nom + ' » de la bibliothèque ?\n\nCette action est irréversible.')) return;
+    // Lot (f), point 6 : pour la copie modifiée d'un modèle fourni, la question dit ce qui arrive (le mécanisme est le même).
+    if (!confirm(questionSupprimerDeLaBibliothequeMat(copie, nom))) return;
     const ok = await retirerPratiqueDeLaBibliotheque(pratiqueId);
     if (!ok) {
         if (typeof notifications !== 'undefined' && notifications.erreur) {
@@ -1347,6 +1431,10 @@ async function chargerPratiquePourModif(pratiqueId) {
         BibliothequeUI.appliquerModeLectureSeuleDemo(conteneurEdition, deDemo ? pratique : null, 'dupliquerEtEditerPratique', 'Dupliquer pour créer ma pratique');
     }
 
+    // Fermer la notation, point 12 (4 déc. 2026) : la lecture seule vient de rouvrir ou de fermer tous les champs.
+    const pratiqueDeDemo = estPratiqueDeDemoMat(pratique);
+    verrouillerJetonsReglesAilleursMat(pratique, pratiqueDeDemo);
+    verrouillerSupprimerDeDemoMat(pratiqueDeDemo);
     verrouillerTypeParStandardsMat(pratique);   // lot 1 « Par standards »
     verrouillerEchelleIntegreeMat(pratique);   // 3 déc. 2026 : hors démo, la lecture seule vient de rendre le menu de l'échelle
     // Le mode lecture seule de la démo vient de rendre tous les champs à leur état : hors démo, les champs des deux
@@ -1638,11 +1726,7 @@ function remplirFormulairePratique(pratique) {
     setValeurChamp('mat-ciblee-plafond', jetons.repriseCiblee.plafondNote || ''); // 🆕 Beta 95.7 : Pas de défaut, l'utilisateur doit choisir
     // #853 (relecture de Cowork) : jetons réglés à la création (assistant, import) → ce formulaire
     // est inerte pour le moteur. On le DIT, et on désactive ses champs, au lieu de laisser cocher en vain.
-    const jetonsAilleurs = jetonsReglesAilleurs(pratique);
-    const noteAilleurs = document.getElementById('mat-jetons-regles-ailleurs');
-    if (noteAilleurs) noteAilleurs.classList.toggle('u-hide', !jetonsAilleurs);
-    CHAMPS_JETONS_MAT.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = jetonsAilleurs; });
-    document.querySelectorAll('input[name="mat-reprise-originale"]').forEach(r => { r.disabled = jetonsAilleurs; });
+    verrouillerJetonsReglesAilleursMat(pratique);
     // Ce que la fiche montre des jetons à l'ouverture : le témoin de « l'enseignant·e n'y a pas touché » (28 nov. 2026).
     instantaneJetonsMat = JSON.stringify(lireBlocJetonsMat());
     rafraichirPhraseJetonsHybrideMat();   // 28 nov. 2026, 10 h 10 : la phrase suit les champs dès l'ouverture
@@ -1795,6 +1879,21 @@ function blocJetonsAEcrireMat(blocPorte, blocDuFormulaire, instantane) {
 function jetonsReglesAilleurs(pratique) {
     return !!(pratique && ((pratique.configuration && pratique.configuration.jetons)
         || (pratique.config && pratique.config.jetons)));
+}
+
+/**
+ * Le verrou des jetons réglés ailleurs : la note le dit, les champs sont inertes. Posé au remplissage du formulaire, et
+ * REPOSÉ après le mode lecture seule de la démo (fermer la notation, point 12, 4 déc. 2026) : hors de la démo, ce mode
+ * rend tous les champs en se retirant (`c.disabled = false`, bibliotheque-ui.js), et les champs des jetons se rouvraient
+ * sous la note qui dit qu'ils ne se modifient pas ici. Dans la démo, la lecture seule tient déjà tout fermé : `garderFermes`.
+ */
+function verrouillerJetonsReglesAilleursMat(pratique, garderFermes) {
+    const jetonsAilleurs = jetonsReglesAilleurs(pratique);
+    const noteAilleurs = document.getElementById('mat-jetons-regles-ailleurs');
+    if (noteAilleurs) noteAilleurs.classList.toggle('u-hide', !jetonsAilleurs);
+    if (garderFermes) return;
+    CHAMPS_JETONS_MAT.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = jetonsAilleurs; });
+    document.querySelectorAll('input[name="mat-reprise-originale"]').forEach(r => { r.disabled = jetonsAilleurs; });
 }
 
 // #900 (lot N6) : les cases « Jetons de délai » et « Jetons de reprise » sont retirées — le moteur
@@ -3250,9 +3349,34 @@ async function dupliquerPratiqueMateriel(pratiqueId) {
 }
 
 /**
+ * Fermer la notation, point 12 (4 déc. 2026) : l'exemple de la démo est en lecture seule dans la fiche, et le bouton
+ * « Supprimer » de l'en-tête restait actif — le mode lecture seule ne ferme que les champs. Le bouton se grise ; la
+ * garde de `supprimerPratiqueMateriel` tient le même refus pour un appel venu d'ailleurs. « Dupliquer » reste offert.
+ * Hors du lot, inscrit au rapport : le menu ⋮ d'une rangée offre encore « Supprimer définitivement » sur cet exemple.
+ */
+// MOT PROPOSÉ 2026-12-04 — le motif au survol du bouton grisé, lu par l'enseignant·e.
+const MOTIF_SUPPRIMER_EXEMPLE_MAT = 'Un exemple fourni par Labo Codex ne se supprime pas.';
+
+/** La pratique est-elle un exemple de la démo ? Faux sans la Bibliothèque (un banc qui ne la charge pas). */
+function estPratiqueDeDemoMat(pratique) {
+    return typeof BibliothequeUI !== 'undefined' && typeof BibliothequeUI.estPratiqueDeDemo === 'function' && !!BibliothequeUI.estPratiqueDeDemo(pratique);
+}
+
+function verrouillerSupprimerDeDemoMat(pratiqueDeDemo) {
+    const bouton = document.querySelector('[data-action="supprimerPratiqueMaterielActive"]');
+    if (!bouton) return;
+    bouton.disabled = !!pratiqueDeDemo;
+    if (pratiqueDeDemo) bouton.title = MOTIF_SUPPRIMER_EXEMPLE_MAT; else bouton.removeAttribute('title');
+}
+
+/**
  * Supprime une pratique
  */
 async function supprimerPratiqueMateriel(pratiqueId) {
+    // Point 12 (4 déc. 2026) : l'exemple de la démo, en lecture seule, ne se supprime pas depuis la fiche.
+    const visee = (db.getSync(cle('pratiquesConfigurables'), []) || []).find(p => p && p.id === pratiqueId);
+    if (visee && estPratiqueDeDemoMat(visee)) return;
+    if (refuserSuppressionSiEmployeeMat(visee)) return;   // #1057 : avant le codex et avant la question
     // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('pratique'))) return;
     if (!confirm('Es-tu sûr de vouloir supprimer cette pratique ?')) {
@@ -3866,8 +3990,11 @@ async function onBlocActifChangeMat(el) {
         // Retouches de la 1.262 (cas 2, tranché par Cowork le 2 déc. 2026) : l'annonce nomme les productions du cours
         // ouvert, celles que la carte compte (elle nommait celles de tous les cours du trimestre). Aucun mot ne change ;
         // le rangement écrit ci-dessus, lui, reste celui du plan (trouvaille n° 3 du rapport du lot, inscrite).
+        // ↻ 4 déc. 2026 (fermer la notation, point 3) : l'annonce dit aussi, en une phrase, combien de productions des
+        // autres cours du trimestre le même geste a rangées (`ailleurs`).
+        const duCoursOuvert = plan.rangees.filter(r => productions.some(p => p && p.id === r.id));
         annonce = F.annonceSecondBloc(Object.assign({}, plan,
-            { rangees: plan.rangees.filter(r => productions.some(p => p && p.id === r.id)) }));
+            { rangees: duCoursOuvert, ailleurs: plan.rangees.length - duCoursOuvert.length }));
     } else if (etaientDeux && !serontDeux) {
         const blocGarde = apres.selection.actif ? 'selection' : 'obligatoires';
         const plan = F.planRevenirAUnBloc(rangementAvant, blocGarde);

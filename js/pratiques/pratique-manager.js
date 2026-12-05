@@ -237,6 +237,9 @@ const PratiqueManager = {
         if (pratiqueActiveId === pratiqueId) {
             throw new Error('Impossible de supprimer la pratique active');
         }
+        // #1057 (4 déc. 2026) : ni celle qu'un AUTRE groupe-cours du trimestre emploie ; le refus nomme les groupes.
+        const refus = typeof window.refusSuppressionPratiqueEmployee === 'function' ? window.refusSuppressionPratiqueEmployee(pratiques[index]) : null;
+        if (refus) throw new Error(refus);
 
         pratiques.splice(index, 1);
         db.setSync(cle('pratiquesConfigurables'), pratiques);

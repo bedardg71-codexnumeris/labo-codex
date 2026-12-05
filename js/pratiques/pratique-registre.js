@@ -1167,6 +1167,8 @@ function creerComparateurRecenceStd(productions) {
      - « N meilleures », « N plus récentes », « récentes parmi les meilleures » : un bloc Sélection seul ;
      - « Toutes » : un bloc Obligatoires seul dont la non-remise est IGNORÉE (décision 1 du 29 nov.) ;
      - `categories.actif` : les deux blocs, rangés par la catégorie de chaque production.
+     - la CUMULATIVE (type « sommative », second temps, 4 déc. 2026) : un bloc Obligatoires seul qui reçoit toutes les
+       productions du cours, chacune à sa pondération, sans reprise ni sélection (`lireModeleCumulatif`).
    Trois réglages neufs, écrits au seul geste de l'enseignant·e dans la fiche : `categories.selection.regle` (la règle
    du bloc Sélection quand les deux blocs sont actifs), `categories.obligatoires.repartition` (« egales » ou
    « ponderation ») et `categories.obligatoires.nonRemise` (« zero » ou « ignoree »).
@@ -1178,6 +1180,8 @@ function creerComparateurRecenceStd(productions) {
 const NOMBRE_A_RETENIR_PAR_DEFAUT = 4;
 const REPARTITIONS_BLOC_OBLIGATOIRES = Object.freeze(['egales', 'ponderation']);
 const NON_REMISES_BLOC_OBLIGATOIRES = Object.freeze(['zero', 'ignoree']);
+/** La répartition de la cumulative (4 déc. 2026). Aucune pratique ne la PORTE : seul `lireModeleCumulatif` la pose. */
+const REPARTITION_STRICTE = 'ponderation-stricte';
 
 /**
  * LE MODÈLE À DEUX BLOCS d'une pratique, lu de sa configuration. Pur : rien n'est lu en base, rien n'est écrit.
@@ -1185,7 +1189,7 @@ const NON_REMISES_BLOC_OBLIGATOIRES = Object.freeze(['zero', 'ignoree']);
  * @returns {{rangement: ('categorie'|'pool'), cle: string,
  *            selection: ?{regle: string, nombreARetenir: number, poids: number},
  *            obligatoires: ?{repartition: string, nonRemise: string, poids: number}}}
- *   - `rangement` : où se lit le bloc de chaque production. « categorie » : `blocDeLaProduction` (les deux blocs :
+ *   - `rangement` : où se lit le bloc de chaque production (la cumulative a le sien, « tout » : `lireModeleCumulatif`). « categorie » : `blocDeLaProduction` (les deux blocs :
  *     le rangement propre à la pratique, sinon la catégorie de la production). « pool » : toutes les productions du pool de la pratique vont dans son seul bloc.
  *   - `cle` : la clé de méthode d'avant le lot (« hybride », « meilleurs », « recents », « recents-meilleurs »,
  *     « tous », ou la valeur inconnue telle quelle), que le récit, le PDF et les phrases de règle lisent encore.
@@ -1229,6 +1233,48 @@ function lireModeleDeuxBlocs(configPratique) {
         selection: { regle: methode, nombreARetenir: portfolio.nombreARetenir || NOMBRE_A_RETENIR_PAR_DEFAUT, poids: 100 },
         obligatoires: null
     };
+}
+
+/**
+ * LA CUMULATIVE, LUE COMME UN CAS DU CALCUL À DEUX BLOCS (second temps, 4 déc. 2026 ; décision de Grégoire du 28 nov.) :
+ * un bloc Obligatoires seul, où TOUTES les productions du cours vont (`rangement: 'tout'`), chaque copie au poids de la
+ * pondération de sa production (`poidsStrictDeLaProduction`), une production sans copie ignorée, notes finales cochées
+ * ou non. Le modèle ne dépend d'aucun réglage : une pratique de type « sommative » n'en porte aucun que ce calcul lise
+ * (ses restes de sélection, de deux blocs ou de productions écartées restent sans effet, comme avant). Pur.
+ * Le banc `banc-equivalence-cumulative-2026-12-04` fige la note de ce cas au dernier bit.
+ * @returns {{rangement: 'tout', cle: string, selection: null, obligatoires: {repartition: string, nonRemise: string, poids: number}}}
+ */
+const MODELE_CUMULATIF = Object.freeze({
+    rangement: 'tout', cle: METHODE_PAR_FAMILLE.sommative, selection: null,
+    obligatoires: Object.freeze({ repartition: REPARTITION_STRICTE, nonRemise: 'ignoree', poids: 100 })
+});
+function lireModeleCumulatif() {
+    return MODELE_CUMULATIF;
+}
+
+/**
+ * E1 (décision de Grégoire, 28 oct. 2026, 14 h 43) — LE POIDS D'UNE PRODUCTION DANS LA CUMULATIVE : sa pondération, et
+ * une pondération de 0 vaut 0 (un travail formatif : la production reste hors de la note). Une pondération absente
+ * (champ vide), illisible, ou une production introuvable garde le poids de 1. Se lit au calcul : le stock suit sans
+ * écriture. (Venue de `PratiqueSommative._ponderationDe`, le 4 déc. 2026 : la règle vit avec le calcul qui l'applique.)
+ * @param {Object|undefined} production
+ * @returns {number}
+ */
+function poidsStrictDeLaProduction(production) {
+    return ponderationSansValeur(production) ? 1 : Number(production.ponderation);
+}
+
+/**
+ * La pondération d'une production est-elle SANS VALEUR (champ vide, illisible, production introuvable) ? C'est le cas
+ * où la cumulative lui donne le poids de 1 (E1) ; une pondération de 0 a une valeur. Séparée le 4 déc. 2026 (fiches de
+ * la notation, point 4, #483) pour que le tableau de notation dise ce cas avec la règle du calcul, sans la recopier.
+ * @param {Object|undefined} production
+ * @returns {boolean}
+ */
+function ponderationSansValeur(production) {
+    const brute = production ? production.ponderation : undefined;
+    if (brute === undefined || brute === null || brute === '') return true;
+    return !Number.isFinite(Number(brute));
 }
 
 /**
@@ -1326,7 +1372,9 @@ function repartitionSelonPonderationPossible(productionsDuBloc) {
  * @returns {{artefactsRetenus: Array, moyennePortfolio: ?number,
  *            blocs: {selection: ?Object, obligatoires: ?Object}}}
  *   `blocs.selection` : `{ copies, retenues, moyenne, poids }` ; `blocs.obligatoires` : `{ copies, productions,
- *   repartition (celle qui a servi), nonRemise, absentesComptees, numerateur, denominateur, moyenne, poids }`.
+ *   repartition (celle qui a servi), nonRemise, absentesComptees, numerateur, denominateur, moyenne, poids, termes }`.
+ *   `termes` : ce que le bloc a additionné, une entrée par copie, dans l'ordre de `copies` : `{ copie, production,
+ *   poids }` (`poids` : 1 à parts égales). Un lecteur qui montre les poids les lit ici ; aucun ne les relit ailleurs.
  *   Les objets de `artefactsRetenus` sont ceux de `copies` (le récit compare par identité).
  */
 function calculerNoteDeuxBlocs(modele, entrees) {
@@ -1377,8 +1425,12 @@ function calculerNoteDeuxBlocs(modele, entrees) {
             obligatoires: reglages
                 ? {
                     copies: copiesObligatoires, productions: productionsObligatoires,
-                    repartition: somme.selonPonderation ? 'ponderation' : 'egales', nonRemise: reglages.nonRemise,
-                    absentesComptees: somme.absentesComptees, numerateur, denominateur, moyenne: moyenneObligatoires, poids: reglages.poids
+                    repartition: somme.repartition, nonRemise: reglages.nonRemise,
+                    absentesComptees: somme.absentesComptees, numerateur, denominateur, moyenne: moyenneObligatoires, poids: reglages.poids,
+                    termes: copiesObligatoires.map(copie => {
+                        const production = productionsObligatoires.find(p => p.id === copie.productionId);
+                        return { copie, production, poids: somme.poidsDeLaProduction(production) };
+                    })
                 }
                 : null
         }
@@ -1387,10 +1439,12 @@ function calculerNoteDeuxBlocs(modele, entrees) {
 
 /**
  * Le rangement du calcul : les copies de chaque bloc, et les productions du bloc Obligatoires (celles dont l'absence
- * peut compter). « categorie » : la catégorie de chaque production ; « pool » : tout le pool dans le seul bloc.
+ * peut compter). « categorie » : la catégorie de chaque production ; « pool » : tout le pool dans le seul bloc ;
+ * « tout » (la cumulative) : toutes les copies reçues et toutes les productions du cours dans le bloc Obligatoires.
  */
 function _rangerDansLesDeuxBlocs(modele, entrees) {
     const { copies, productions, idsPool, terminalId } = entrees;
+    if (modele.rangement === 'tout') return { copiesSelection: [], copiesObligatoires: copies, productionsObligatoires: productions };
     if (modele.rangement === 'categorie') {
         const horsConteneur = productions.filter(p => p.type !== 'portfolio');
         const blocDe = (production) => _blocSelonLeRangement(modele.rangementPropre, production);
@@ -1410,32 +1464,40 @@ function _rangerDansLesDeuxBlocs(modele, entrees) {
 /**
  * La somme du bloc Obligatoires et ce par quoi elle se divise. Une production non remise vaut 0 une fois les notes
  * finales cochées, sauf si la pratique l'ignore ; en notes provisoires, elle est toujours ignorée. « Selon la
- * pondération » : chaque note au poids de la pondération de sa production, quand la répartition est possible.
- * @returns {{numerateur: number, denominateur: number, absentesComptees: boolean, selonPonderation: boolean}}
+ * pondération » : chaque note au poids de la pondération de sa production, quand la répartition est possible ; sinon, à
+ * parts égales. La répartition STRICTE (la cumulative) : toujours au poids de `poidsStrictDeLaProduction`, sans repli.
+ * ⚠ Ordre des opérations figé par les deux bancs d'équivalence : la somme des notes pondérées, dans l'ordre des copies,
+ * puis une seule division (par l'appelant).
+ * @returns {{numerateur: number, denominateur: number, absentesComptees: boolean, selonPonderation: boolean,
+ *            repartition: string, poidsDeLaProduction: function(?Object): number}}
  */
 function _sommerLeBlocObligatoires(reglages, copiesObligatoires, productionsObligatoires, estFinale) {
-    if (!reglages) return { numerateur: 0, denominateur: 0, absentesComptees: false, selonPonderation: false };
+    const aPartsEgales = () => 1;
+    if (!reglages) {
+        return { numerateur: 0, denominateur: 0, absentesComptees: false, selonPonderation: false, repartition: 'egales', poidsDeLaProduction: aPartsEgales };
+    }
     const note = noteRetenueParLeCalcul;
     const absentesComptees = !!(estFinale && reglages.nonRemise === 'zero');
-    const selonPonderation = reglages.repartition === 'ponderation'
-        && repartitionSelonPonderationPossible(productionsObligatoires);
+    const stricte = reglages.repartition === REPARTITION_STRICTE;
+    const selonPonderation = stricte || (reglages.repartition === 'ponderation'
+        && repartitionSelonPonderationPossible(productionsObligatoires));
     if (selonPonderation) {
-        const poidsDe = (productionId) => {
-            const production = productionsObligatoires.find(p => p.id === productionId);
-            return production ? Number(production.ponderation) : 0;
-        };
+        const poidsDeLaProduction = stricte
+            ? poidsStrictDeLaProduction
+            : (production) => (production ? Number(production.ponderation) : 0);
+        const poidsDeLaCopie = (e) => poidsDeLaProduction(productionsObligatoires.find(p => p.id === e.productionId));
         return {
-            numerateur: copiesObligatoires.reduce((s, e) => s + note(e) * poidsDe(e.productionId), 0),
+            numerateur: copiesObligatoires.reduce((s, e) => s + note(e) * poidsDeLaCopie(e), 0),
             denominateur: absentesComptees
-                ? productionsObligatoires.reduce((s, p) => s + Number(p.ponderation), 0)
-                : copiesObligatoires.reduce((s, e) => s + poidsDe(e.productionId), 0),
-            absentesComptees, selonPonderation
+                ? productionsObligatoires.reduce((s, p) => s + poidsDeLaProduction(p), 0)
+                : copiesObligatoires.reduce((s, e) => s + poidsDeLaCopie(e), 0),
+            absentesComptees, selonPonderation, repartition: stricte ? REPARTITION_STRICTE : 'ponderation', poidsDeLaProduction
         };
     }
     return {
         numerateur: copiesObligatoires.reduce((s, e) => s + note(e), 0),
         denominateur: absentesComptees ? productionsObligatoires.length : copiesObligatoires.length,
-        absentesComptees, selonPonderation
+        absentesComptees, selonPonderation, repartition: 'egales', poidsDeLaProduction: aPartsEgales
     };
 }
 
@@ -1913,6 +1975,8 @@ window.creerComparateurRecenceStd = creerComparateurRecenceStd;
 // Le calcul unique à deux blocs (29 nov. 2026) : le modèle lu d'une pratique, et la moyenne du pool qu'il donne.
 window.lireModeleDeuxBlocs = lireModeleDeuxBlocs;
 window.calculerNoteDeuxBlocs = calculerNoteDeuxBlocs;
+window.lireModeleCumulatif = lireModeleCumulatif;   // la cumulative, un cas du calcul unique (4 déc. 2026)
+window.poidsStrictDeLaProduction = poidsStrictDeLaProduction;
 window.blocDeLaProduction = blocDeLaProduction;   // le lecteur unique du rangement d'une production pour une pratique
 window.rangementPropreDeLaPratique = rangementPropreDeLaPratique;
 window.repartitionSelonPonderationPossible = repartitionSelonPonderationPossible;
@@ -1920,6 +1984,57 @@ window.NOMBRE_A_RETENIR_PAR_DEFAUT = NOMBRE_A_RETENIR_PAR_DEFAUT;
 window.obtenirPratiqueActive = obtenirPratiqueActive;
 window.obtenirIdPratiqueActive = obtenirIdPratiqueActive;
 window.resoudrePratiqueActive = resoudrePratiqueActive;
+/**
+ * FICHES DE LA NOTATION, POINT 1 (#1057, 4 déc. 2026) — UNE PRATIQUE QU'UN GROUPE-COURS EMPLOIE NE SE SUPPRIME PAS.
+ * Les groupes-cours du trimestre qui désignent la pratique (`groupesCours[].pratiqueId`), comparaison normalisée comme
+ * `getCoursUtilisantPratique`. Lecteur unique des chemins qui suppriment une pratique du trimestre : la fiche et le
+ * menu ⋮ (pratiques-gestion.js), le gestionnaire (pratique-manager.js), l'onglet Données (donnees-v2.js).
+ * Avant : la pratique partait, le pointeur du groupe restait, et plus aucune note ne se calculait.
+ * @returns {Array<Object>} les groupes-cours, tels qu'enregistrés
+ */
+function groupesCoursEmployantLaPratique(pratiqueId) {
+    if (!pratiqueId) return [];
+    const groupes = db.getSync(cle('groupesCours'), []);
+    const visee = normaliserIdPratique(pratiqueId);
+    return (Array.isArray(groupes) ? groupes : []).filter(g => g && g.pratiqueId && normaliserIdPratique(g.pratiqueId) === visee);
+}
+
+/** Le nom d'un groupe-cours comme l'application l'affiche (recalculé ; le nom enregistré en repli). */
+function _nomDuGroupeCoursPourRefus(groupe) {
+    if (typeof nomAfficheGroupeCours === 'function') return nomAfficheGroupeCours(groupe);
+    return groupe.nom || groupe.id || '';
+}
+
+/**
+ * Le refus, en clair : il nomme la pratique et les groupes-cours, et dit quoi faire. Nul quand aucun groupe ne l'emploie.
+ * MOT PROPOSÉ 2026-12-04 — lu par l'enseignant·e. Chaque phrase nomme la pratique et le groupe-cours dont elle parle.
+ * @param {string} nomPratique
+ * @param {string[]} nomsGroupes - les noms affichés des groupes-cours qui emploient la pratique
+ * @returns {string|null}
+ */
+function messageRefusSuppressionPratiqueEmployee(nomPratique, nomsGroupes) {
+    const noms = (nomsGroupes || []).filter(Boolean);
+    if (noms.length === 0) return null;
+    const pratique = `la pratique « ${nomPratique || 'sans nom'} »`;
+    const cites = noms.map(n => `« ${n} »`);
+    const liste = cites.length === 1 ? cites[0] : `${cites.slice(0, -1).join(', ')} et ${cites[cites.length - 1]}`;
+    const un = noms.length === 1;
+    return `Impossible de supprimer ${pratique}.\n\n`
+        + `${un ? 'Le groupe-cours' : 'Les groupes-cours'} ${liste} ${un ? 'emploie' : 'emploient'} ${pratique}.\n\n`
+        + `Choisis d'abord une autre pratique pour ${un ? 'ce groupe-cours' : 'ces groupes-cours'}, dans Cadre › Trimestre. `
+        + `Ensuite, ${pratique} pourra être supprimée.`;
+}
+
+/** Le refus pour une pratique du trimestre : le message, ou nul si aucun groupe-cours ne la désigne. */
+function refusSuppressionPratiqueEmployee(pratique) {
+    if (!pratique || !pratique.id) return null;
+    return messageRefusSuppressionPratiqueEmployee(pratique.nom, groupesCoursEmployantLaPratique(pratique.id).map(_nomDuGroupeCoursPourRefus));
+}
+
+window.ponderationSansValeur = ponderationSansValeur;
+window.groupesCoursEmployantLaPratique = groupesCoursEmployantLaPratique;
+window.messageRefusSuppressionPratiqueEmployee = messageRefusSuppressionPratiqueEmployee;
+window.refusSuppressionPratiqueEmployee = refusSuppressionPratiqueEmployee;
 window.designerPratiqueActive = designerPratiqueActive;
 window.trouverPratiqueEnBibliotheque = trouverPratiqueEnBibliotheque;
 window.obtenirTypePratiqueActive = obtenirTypePratiqueActive;
