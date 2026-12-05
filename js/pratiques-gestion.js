@@ -254,6 +254,39 @@ function estFourniIntact(pratique) {
     return typeof estModeleFourniIntact === 'function' && estModeleFourniIntact(pratique);
 }
 
+/**
+ * Lot (f), point 6 (4 déc. 2026) : la copie MODIFIÉE d'un modèle fourni. Elle porte l'identifiant d'un modèle
+ * (`MODELES_PRATIQUES_PREDEFINIS`) et n'est pas intacte. L'effacer ne retire aucune ligne de la bibliothèque : le modèle
+ * reprend sa place à la lecture. Le geste porte donc le nom de ce qu'il fait, « Revenir au modèle d'origine ».
+ * @param {Object} pratique @returns {?Object} le modèle d'origine, ou null si la pratique n'est pas une copie modifiée
+ */
+function modeleDOrigineDeLaCopieModifiee(pratique) {
+    const modeles = window.MODELES_PRATIQUES_PREDEFINIS || {};
+    if (!pratique || typeof pratique.id !== 'string') return null;
+    if (!Object.prototype.hasOwnProperty.call(modeles, pratique.id) || estFourniIntact(pratique)) return null;
+    return modeles[pratique.id];
+}
+// MOTS PROPOSÉS 2026-12-04 (lot f, point 6), lus par l'enseignant·e dans la bibliothèque des pratiques. Avant : le libellé
+// « Supprimer de ma bibliothèque », et la question « Supprimer définitivement la pratique « X » de la bibliothèque ?
+// Cette action est irréversible. », alors que la ligne restait, redevenue le modèle.
+const MOTS_REVENIR_AU_MODELE = Object.freeze({
+    libelle: 'Revenir au modèle d\'origine',
+    survol: 'Effacer les modifications de cette pratique et retrouver le modèle fourni avec l\'application'
+});
+/** La question posée avant d'effacer `copie` de la bibliothèque : celle du retour au modèle, ou celle de la suppression. */
+function questionSupprimerDeLaBibliothequeMat(copie, nom) {
+    const modeleDOrigine = modeleDOrigineDeLaCopieModifiee(copie);
+    if (modeleDOrigine) return questionRevenirAuModele(copie.nom || nom, modeleDOrigine.nom);
+    return 'Supprimer définitivement la pratique « ' + nom + ' » de la bibliothèque ?\n\nCette action est irréversible.';
+}
+/** La question du geste « Revenir au modèle d'origine » : elle nomme la copie, et le modèle qui revient. */
+function questionRevenirAuModele(nomCopie, nomModele) {
+    return 'Revenir au modèle d\'origine « ' + nomModele + ' » ?\n\n'
+        + 'Les modifications apportées à la pratique « ' + nomCopie + ' » dans ta bibliothèque seront perdues. '
+        + 'Le modèle « ' + nomModele + ' » revient dans ta bibliothèque tel qu\'il est fourni avec l\'application.\n\n'
+        + 'Cette action est irréversible.';
+}
+
 /** Lot modele-fourni-non-supprimable — la ligne d'un modèle fourni intact : sa famille, puis la mention (à la place de l'auteur). */
 function lignePratiqueFournie(pratique) {
     const famille = familleDeLaPratique(pratique);
@@ -406,7 +439,8 @@ async function preparerDonneesBibliothequePratiques() {
         }
         if (!fourniIntact) {
             if (menu.length) menu.push({ separateur: true });
-            menu.push({ label: 'Supprimer de ma bibliothèque', action: 'supprimerPratiqueDeBibliothequePartagee', param: pratique.id, classe: 'btn-supprimer', title: 'Supprimer de la bibliothèque' });
+            const versLeModele = !!modeleDOrigineDeLaCopieModifiee(pratique);
+            menu.push({ label: versLeModele ? MOTS_REVENIR_AU_MODELE.libelle : 'Supprimer de ma bibliothèque', action: 'supprimerPratiqueDeBibliothequePartagee', param: pratique.id, classe: 'btn-supprimer', title: versLeModele ? MOTS_REVENIR_AU_MODELE.survol : 'Supprimer de la bibliothèque' });
         }
 
         const rangee = {
@@ -1118,8 +1152,8 @@ async function supprimerPratiqueDeBibliothequePartagee(pratiqueId) {
     //   - dans MODELES_PRATIQUES_PREDEFINIS (seed code source, non supprimable depuis l'UI)
     // Si l'ID partage entre les deux et que la copie DIFFÈRE du seed, on autorise la suppression de
     // la copie IDB : le seed se réinjecte au prochain rafraîchissement via
-    // obtenirToutesLesPratiquesBibliotheque. (Ce que ce geste devrait dire dans ce cas — « revenir au
-    // modèle d'origine » — est une proposition du lot modele-fourni-non-supprimable, pas encore tranchée.)
+    // obtenirToutesLesPratiquesBibliotheque. Depuis le lot (f), point 6 (4 déc. 2026), ce geste s'appelle alors
+    // « Revenir au modèle d'origine » et sa question le dit ; le mécanisme n'a pas changé.
     const bibliotheque = await db.get('bibliothequePratiques') || [];
     const copie = bibliotheque.find(p => p.id === pratiqueId);
 
@@ -1144,7 +1178,8 @@ async function supprimerPratiqueDeBibliothequePartagee(pratiqueId) {
     const nom = (pratique && pratique.nom) || pratiqueId;
     // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('pratiqueBibliotheque'))) return;
-    if (!confirm('Supprimer définitivement la pratique « ' + nom + ' » de la bibliothèque ?\n\nCette action est irréversible.')) return;
+    // Lot (f), point 6 : pour la copie modifiée d'un modèle fourni, la question dit ce qui arrive (le mécanisme est le même).
+    if (!confirm(questionSupprimerDeLaBibliothequeMat(copie, nom))) return;
     const ok = await retirerPratiqueDeLaBibliotheque(pratiqueId);
     if (!ok) {
         if (typeof notifications !== 'undefined' && notifications.erreur) {
