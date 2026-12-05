@@ -1261,10 +1261,20 @@ function lireModeleCumulatif() {
  * @returns {number}
  */
 function poidsStrictDeLaProduction(production) {
+    return ponderationSansValeur(production) ? 1 : Number(production.ponderation);
+}
+
+/**
+ * La pondération d'une production est-elle SANS VALEUR (champ vide, illisible, production introuvable) ? C'est le cas
+ * où la cumulative lui donne le poids de 1 (E1) ; une pondération de 0 a une valeur. Séparée le 4 déc. 2026 (fiches de
+ * la notation, point 4, #483) pour que le tableau de notation dise ce cas avec la règle du calcul, sans la recopier.
+ * @param {Object|undefined} production
+ * @returns {boolean}
+ */
+function ponderationSansValeur(production) {
     const brute = production ? production.ponderation : undefined;
-    if (brute === undefined || brute === null || brute === '') return 1;
-    const n = Number(brute);
-    return Number.isFinite(n) ? n : 1;
+    if (brute === undefined || brute === null || brute === '') return true;
+    return !Number.isFinite(Number(brute));
 }
 
 /**
@@ -2021,6 +2031,7 @@ function refusSuppressionPratiqueEmployee(pratique) {
     return messageRefusSuppressionPratiqueEmployee(pratique.nom, groupesCoursEmployantLaPratique(pratique.id).map(_nomDuGroupeCoursPourRefus));
 }
 
+window.ponderationSansValeur = ponderationSansValeur;
 window.groupesCoursEmployantLaPratique = groupesCoursEmployantLaPratique;
 window.messageRefusSuppressionPratiqueEmployee = messageRefusSuppressionPratiqueEmployee;
 window.refusSuppressionPratiqueEmployee = refusSuppressionPratiqueEmployee;
