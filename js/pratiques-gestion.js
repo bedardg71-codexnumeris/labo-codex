@@ -968,8 +968,7 @@ async function garderPratiqueDansBibliotheque(pratiqueId) {
             alert('Pratique introuvable');
             return;
         }
-        const EC = window.EnsemblesCibles;
-        const resultat = await importerPratiquesDansBibliotheque([EC ? EC.emporter(pratique) : pratique], { sourceLocale: true });
+        const resultat = await copierPratiqueDansBibliothequeMat(pratique);
 
         fermerModalBibliothequePratiques();
         await afficherBibliothequePratiques();
@@ -986,9 +985,41 @@ async function garderPratiqueDansBibliotheque(pratiqueId) {
 }
 
 /**
- * Retire une pratique de la sélection (mais pas de la bibliothèque globale)
+ * L'écriture de « Garder dans ma bibliothèque → » (#1164), sans son écran : une pratique du trimestre entre dans la
+ * bibliothèque, avec ses cibles et son échelle si elle est « Par standards ». Lue par ce geste et par « Retirer ».
+ * @returns {Promise<{ajoutees: number, existantes: number}>}
+ */
+async function copierPratiqueDansBibliothequeMat(pratique) {
+    const EC = window.EnsemblesCibles;
+    return importerPratiquesDansBibliotheque([EC ? EC.emporter(pratique) : pratique], { sourceLocale: true });
+}
+
+// MOT PROPOSÉ 2026-12-04 (fiches de la notation, point 2) — lu par l'enseignant·e après « Retirer de ce trimestre ».
+// Texte d'avant : « Pratique retirée de ce trimestre ». Le geste nommé est celui de la colonne « Dans ta bibliothèque ».
+const motRetireeDuTrimestreMat = (nom) => `La pratique « ${nom} » est retirée de ce trimestre. La pratique « ${nom} » reste dans ta bibliothèque : `
+    + `le geste « Utiliser dans ce trimestre » ramène la pratique « ${nom} » dans ce trimestre.`;
+
+/**
+ * Retire une pratique de la sélection (mais pas de la bibliothèque globale).
+ * FICHES DE LA NOTATION, POINT 2 (#1066, 4 déc. 2026) : une pratique qui n'existe que dans le trimestre (faite par
+ * l'assistant, dupliquée, copiée d'un trimestre) n'a pas d'exemplaire dans la bibliothèque ; retirée, plus aucun écran
+ * ne la montrait, alors que le geste promet « données conservées ». Elle est donc d'abord copiée dans la bibliothèque,
+ * par l'écriture de « Garder dans ma bibliothèque → », puis retirée. Si la copie échoue, rien n'est retiré.
+ * Source seulement : une pratique retirée ainsi avant ce jour reste telle quelle chez les gens.
  */
 async function retirerPratiqueDeLaSelection(pratiqueId) {
+    const visee = (db.getSync(cle('pratiquesConfigurables'), null) || []).find(p => p && p.id === pratiqueId);
+    if (!visee) return;
+    const exemplaires = typeof obtenirToutesLesPratiquesBibliotheque === 'function' ? (await obtenirToutesLesPratiquesBibliotheque() || []) : [];
+    if (!exemplaires.some(ex => BibliothequeUI.lieeAExemplaire(visee, ex))) {
+        try {
+            await copierPratiqueDansBibliothequeMat(visee);
+        } catch (error) {
+            console.error('Erreur lors de la copie dans la bibliothèque avant le retrait :', error);
+            alert('La pratique n\'a pas pu être copiée dans ta bibliothèque : elle n\'est pas retirée de ce trimestre.');
+            return;
+        }
+    }
 
     // Marquer comme retirée (au lieu de supprimer complètement)
     let retiree = false;
@@ -1011,7 +1042,7 @@ async function retirerPratiqueDeLaSelection(pratiqueId) {
         fermerModalBibliothequePratiques();
         await afficherBibliothequePratiques();
 
-        notifications.succes('Pratique retirée de ce trimestre');
+        notifications.succes(motRetireeDuTrimestreMat(visee.nom || 'sans nom'));
     }
 }
 
