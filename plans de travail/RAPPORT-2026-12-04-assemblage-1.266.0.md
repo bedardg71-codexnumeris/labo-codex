@@ -1,17 +1,17 @@
 # Rapport — assemblage de la 1.266.0 (4 déc. 2026, soir)
 
-**Dernier relais (5 déc., 9 h 30) : ARRÊT AVANT LA MISE EN LIGNE, UNE TROISIÈME FOIS. Rien sur `main`, rien publié.**
+**Dernier relais (5 déc., 11 h 05) : ARRÊT AVANT LE VERDICT, UNE QUATRIÈME FOIS. Rien sur `main`, rien publié.**
 
 - **Branche** : `assemblage/1.266.0-2026-12-04`, partie de `origin/main` = `d6bdb485d` (1.265.0, build 1204-0448).
-  Release écrite (1.266.0, build 1204-1826), non publiée.
-- **Ce qui arrête** (§ 7) : au demi-morceau 9b du verdict complet sur `9f884d785`, un rouge hors base, rouge à l'essai
-  et à la reprise : `palette-evaluation-compacte` › « un critère sans description : ni soulignement, ni bouton, ni
-  bulle, pas même celle de l'aide générale ». Le nom d'un critère SANS description sort souligné (`underline` reçu,
-  `none` attendu). Cause non cherchée, comme le mandat le demande.
-- **Ce qui est réglé depuis 21 h 30** : `fiche-composee` D et F (§ 6.2 à 6.4, un geste du banc, corrigé dans le banc) ;
-  `bareme-3-evaluer` › invariant 1 inscrit aux intermittentes de la base, fiche #1349 (§ 7, décision de Cowork).
-- **Verdict** : 19 demi-morceaux joués sur 40, aucun jeton. Hors ce rouge : 5 rouges, tous à la base ; 6 essais verts
-  au second passage.
+  Release écrite (1.266.0), non publiée ; le build reste 1204-1826 tant que le verdict n'est pas relancé (§ 8.4).
+- **Fait** (§ 8.1, 8.2) : le pointillé ne se pose plus sous le nom d'un critère sans description de la palette
+  compacte (`6e21451e7` sur le lot, réuni ici) ; le rouge du 9b est vert.
+- **Ce qui arrête** (§ 8.3) : le balayage demandé avant le verdict (89 bancs) trouve un rouge hors base,
+  `palette-retroaction-compacte` › « décocher « Contexte »… ». **Mesuré : depuis le lot des « i », toucher le texte
+  d'une étiquette à infobulle qui enveloppe une case à cocher ne coche plus la case.** 14 étiquettes sont dans ce cas.
+  Sur `main`, la case se coche.
+- **Ce qui remonte à Grégoire** (§ 8.3) : ce geste touche le sens fixé le 3 déc. (« toucher une étiquette ouvre son
+  infobulle et rien d'autre »). Recommandation : l'étiquette d'une case ou d'un bouton radio garde son geste (cocher).
 
 ## 1. Ouverture : écarts entre le mandat et la mesure
 
@@ -259,3 +259,86 @@ les bancs ciblés du § 3 : il ne porte ni « aide », ni « bulle », ni « inf
 **État laissé** : aucun jeton ; l'état de l'outil porte 19 demi-morceaux de `9f884d785` (un commit de plus le remet à
 zéro). `main` intact à `d6bdb485d`, la 1.265.0 en ligne. `lot/points-i-2026-12-02` à `ae4f9e050`. Arbres :
 `../labo-codex-assemblage-1.266`, `../labo-codex-points-i`.
+
+## 8. Fin de matinée du 5 déc. : le pointillé de la palette compacte, le balayage, et l'arrêt avant le verdict
+
+Mac sur secteur, `caffeinate -i`, un banc à la fois. Mémoire libre de 75 à 81 %, **sauf un creux à 68 % vers 10 h 10**
+(3,2 Go tenus par le compresseur, sans processus propriétaire visible) : le balayage s'est arrêté de lui-même, aucun
+banc n'a tourné pendant dix minutes, et la mémoire est revenue seule à 80 %.
+
+### 8.1 Le pointillé de la palette compacte (décision de Cowork, option a, dite à Grégoire)
+
+`6e21451e7` sur `lot/points-i-2026-12-02`, dans `css/accompagnement.css`, à la suite de la règle générale : dans la
+palette Évaluation compacte, le nom d'un critère sans bouton (donc sans description, sans bulle) ne reçoit pas le
+pointillé. Un critère décrit garde le soulignement de la palette, tel qu'avant le lot ; l'essai et son témoin « Nuance »
+ne sont pas modifiés. Jeton de `css/accompagnement.css` : `20261204pl` (proposé par la garde anti-cache).
+
+**Autres repères du même cas : aucun.** Mesuré de deux façons : (1) une sonde dans la page (non commitée) : la règle
+générale atteint 106 repères, aucun n'a `pointer-events: none`, aucun n'a une clé sans texte au catalogue ; (2) dans
+toutes les feuilles de style, une seule règle retire le toucher à une balise de repère : celle de la palette compacte.
+**Limite** : la sonde lit la page à l'ouverture ; les écrans montés plus tard sont couverts par la seconde mesure, pas
+par la première.
+
+### 8.2 Preuve
+
+| Mesure | Résultat |
+|---|---|
+| `palette-evaluation-compacte`, entier, WebKit, `--retries=0`, cinq passages | l'essai visé (« un critère sans description… ») **vert 5 fois sur 5** ; rouge sans la règle |
+| Les deux autres essais non verts de ce banc, aux cinq passages | « la bulle : toucher un nom… » : à la base (29 nov.). « la bulle d'aide générale du nom… » : rouge au premier essai, vert à la reprise ; **pareil sur `main`** (2 sur 2, seul), pareil sans la règle |
+| Bancs des « i » sur l'assemblage réuni | `icone-i…` 11 verts, `infobulle-au-toucher` 8 verts, `fiche-composee` 7 verts |
+| Vitest entier, sur l'assemblage réuni | 1 015 fichiers, 13 641 essais, verts |
+
+Réunion dans l'assemblage : `4688a2559`. Un conflit, attendu : le jeton `?v=` de `css/accompagnement.css` dans
+`index.html` (vérifié : rien d'autre dans le conflit). Zones protégées : diff vide.
+
+### 8.3 Le balayage avant le verdict, et le rouge qui arrête
+
+Les 89 bancs de `tests/integration` qui répondent à `textDecoration|tooltip|bulle|survol|hover`, un à un, sous WebKit,
+sur l'assemblage réuni, avec la reprise ordinaire.
+
+| | |
+|---|---|
+| Bancs sans rouge | 79 (dont 9 avec un essai vert à la reprise) |
+| Bancs avec des rouges tous à la base | 9 : `carte-aide-materiel` (I1), `demo-deja-ouverte-troisieme-groupe` (2), `je-regarde-recevoir` (2), `je-regarde-commentaires` (2), `je-regarde-lire-ta-classe` (2), `nous-faisons-recevoir`, `palette-evaluation-compacte` (1), `parcours-8-commentaires`, `perspective-coins` ; 13 essais en tout, chacun comparé à la base |
+| **Banc avec un rouge hors base** | **`palette-retroaction-compacte.spec.js` › La palette Rétroaction compacte › « décocher « Contexte » change le résumé et régénère comme la case d'aujourd'hui »** (ligne 239), rouge à l'essai et à la reprise, deux fois de suite |
+
+**Mesuré (sonde non commitée, même essai, WebKit)** :
+
+| Arbre | Après le toucher du texte de l'étiquette « Contexte » |
+|---|---|
+| Assemblage | `touchend` sur `LABEL`, **annulé** ; aucun clic ; la case reste cochée. L'essai est rouge aux deux essais |
+| `main` (`d6bdb485d`) | `touchend`, `click` sur `LABEL`, `click` et `change` sur `INPUT` : la case se décoche. (L'essai y est rouge au premier essai, vert à la reprise : instabilité antérieure, autre sujet) |
+
+**Cause** : `js/accompagnement.js`, retouche du 3 déc. du lot des « i ». Le toucher bref d'un repère de texte porteur
+d'infobulle est annulé (`preventDefault` au relâchement) pour qu'il n'ait « qu'un effet, la bulle ». L'étiquette
+`<label data-tooltip>` qui ENVELOPPE une case en est un : toucher la case elle-même coche encore, toucher son texte ne
+coche plus. **Inféré, non mesuré** : même effet sur l'iPad (le code a été écrit pour lui).
+
+**Les 14 étiquettes du même cas** (toutes des cases à cocher, aucune radio) : Évaluation, options de la rétroaction
+(« Activité », « Objectif », « Tâche », « Adresse », « Contexte ») ; Réglages (« Activer l'observation de la structure
+de… », « Développement des habiletés », « Observation des actions », « Activer la collecte des données sur le c… »,
+« Graphiques d'évolution ACP », « Indicateurs visuels des seuils », « Appliquer une adaptation du modèle de la… »,
+« Ouvrir directement sur le tableau de bord… ») ; boîte à outils, tirage (« Avec remise »). Aucune étiquette `for=`
+d'une case n'est concernée (22 étiquettes `for=` à infobulle, toutes vers un menu ou un champ).
+
+**Pourquoi je ne tranche pas seul** : le geste du toucher d'une étiquette a été fixé par Grégoire après son essai sur
+l'iPad (3 déc.) et fait partie de ce qu'il a accepté sur l'aperçu n° 83. Les deux repères qu'il a nommés (« Complexité
+SOLO du critère », « Source des données : ») ne sont pas des cases : ils ne seraient pas touchés.
+
+**Recommandation, la première** :
+
+1. **L'étiquette qui enveloppe une case à cocher ou un bouton radio garde son geste** : la toucher coche ; son infobulle
+   reste à l'appui long, comme pour un bouton ; elle ne porte plus le pointillé (le pointillé dit « touche, une
+   infobulle s'ouvre »). Dans le lot : une ligne dans `hoverOuvreAuToucher`, la même exclusion dans la règle du
+   pointillé, un essai au doigt. Le banc `palette-retroaction-compacte` reste tel quel.
+2. Le toucher d'une telle étiquette ouvre l'infobulle, et il faut toucher la case elle-même pour cocher : le banc
+   s'aligne. Je ne le recommande pas : la cible d'une case seule est petite au doigt, et 14 réglages changent de geste.
+
+### 8.4 État laissé
+
+- `lot/points-i-2026-12-02` à `6e21451e7`, poussée. `assemblage/1.266.0-2026-12-04` : la fusion `4688a2559` et ce
+  rapport, poussés. `main` intact à `d6bdb485d` ; la 1.265.0 en ligne.
+- **Aucun verdict lancé** sur ce sommet : il aurait rougi sur ce banc. `release.mjs --build-only` (build et jetons
+  neufs, un fichier servi ayant changé) **reste à faire**, juste avant le verdict, une fois la décision appliquée :
+  le faire maintenant aurait posé un build qu'une correction de plus périmerait.
+- Aucun jeton de verdict. Liste privée non branchée, ni lue, ni créée.
