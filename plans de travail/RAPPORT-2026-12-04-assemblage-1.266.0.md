@@ -1,13 +1,16 @@
 # Rapport — assemblage de la 1.266.0 (4 déc. 2026, soir)
 
-**Dernier relais (5 déc., 12 h 30) : LES DEUX RÈGLES SONT POSÉES, LE BALAYAGE EST PROPRE, VERDICT COMPLET À JOUER (issue : § 9.5).**
+**Dernier relais (5 déc., 15 h 50) : ARRÊT AVANT LA MISE EN LIGNE, UNE CINQUIÈME FOIS. Rien sur `main`, rien publié.**
 
 - **Branche** : `assemblage/1.266.0-2026-12-04`, partie de `origin/main` = `d6bdb485d` (1.265.0, build 1204-0448).
-  Release 1.266.0, **build 1205-1226** (`release.mjs --build-only`, Nouvelles intactes).
-- **Décision de Grégoire (5 déc., 11 h 34)**, appliquée (§ 9.1) : l'étiquette d'une case à cocher ou d'un bouton radio
-  garde son geste ; son infobulle reste au survol et à l'appui long ; pas de pointillé. `b7729e74d` sur le lot.
-- **Avant le verdict** (§ 9.3) : les 54 bancs du balayage qui touchent une étiquette, une case ou une infobulle,
-  rejoués un à un : aucun rouge hors base.
+  Release 1.266.0, build 1205-1226, écrite, non publiée.
+- **Verdict complet joué en entier** sur `693f1a120` : 40 demi-morceaux sur 40. **Un seul rouge hors base, au dernier
+  (20b)** : `pratique-restee-en-denotation-2026-12-04` (§ 9.5). Tout le reste : 19 rouges à la base, 32 essais verts à
+  la reprise. Aucun jeton écrit.
+- **Ce rouge est antérieur aux lots** : sur `main`, dans la même suite de bancs, il tombe **5 fois sur 6** ; seul, il
+  est vert. Il n'est pas à la base : la règle du mandat arrête.
+- **Les deux règles de la matinée tiennent** : le 9b (palette compacte) et `palette-retroaction-compacte` sont passés.
+- **Décision demandée** (§ 9.5) : inscrire cet essai aux intermittentes de la base (recommandé), puis verdict.
 
 ## 1. Ouverture : écarts entre le mandat et la mesure
 
@@ -387,4 +390,48 @@ d'autre). Zones protégées : diff vide. `node scripts/release.mjs --build-only`
 
 ### 9.5 Verdict et issue
 
-À compléter après le verdict complet (commit de documentation seul, comme pour la 1.265.0).
+**Issue : ARRÊT. Verdict joué en entier, un rouge hors base, aucun jeton, rien sur `main`, rien publié.**
+
+Verdict complet sur `693f1a120` (5 déc., 12 h 28 à 15 h 26), outil `pas.sh`, seuil d'origine (60 % de mémoire libre,
+charge ≤ 6), `LABO_RACINE` sur cet arbre, 8b par `jouer 8 20 b`. Mac sur secteur, `caffeinate -i`, un passage à la fois.
+
+**Mémoire** : 78 à 80 % jusqu'au 9b ; puis une glissade jusqu'à 56 % (13 h 30 à 14 h 45), l'application Claude (avec
+sa machine virtuelle), Chrome et Drift ayant été ouverts sur le Mac (5,6 Go). La garde de l'outil a refusé trois
+départs sous 60 % ; rien n'a été forcé. Grégoire a quitté ces applications vers 14 h 48 : 79 % ensuite. Les
+demi-morceaux 12a à 14b ont été joués entre 59 et 68 % ; aucun rouge hors base n'y est né.
+
+| 40 demi-morceaux sur 40 | |
+|---|---|
+| Rouges à la base (19 essais, 13 bancs) | aide-lot-2c-bis-1152 (1), carte-aide-materiel-2026-11-13 (1), demo-deja-ouverte-troisieme-groupe-2026-11-23 (2), groupe-nomme-son-cours-872b (1), je-regarde-commentaires-2026-11-22 (2), je-regarde-lire-ta-classe-2026-11-22 (2), je-regarde-recevoir-2026-11-17 (2), lot-a-anonymisation-enregistre (1), nous-faisons-recevoir-2026-11-19 (2), palette-evaluation-compacte (1), parcours-8-commentaires-2026-11-09 (1), perspective-coins-2026-11-17 (1), pratiques-898-echelle-a-l-adoption (1), profil-942-lecon-manquee (1) |
+| Verts à la reprise | 32 essais, dont `palette-retroaction-compacte` « décocher « Contexte » » (13b, attendu : § 9.2), `grilles-sous-criteres-condense` iPad (intermittente de la base), `parcours-1-et-2` « panneau… » |
+| `bareme-3-evaluer` (1a), `fiche-composee` (1a), `parcours-6` (6a), `icone-i…`, `infobulle-au-toucher` | verts |
+| 9b, `palette-evaluation-compacte` « un critère sans description… » | **vert** (rouge au verdict du matin) |
+| **Rouge hors base** | **20b : `pratique-restee-en-denotation-2026-12-04.spec.js` › « une pratique restée en méthode du jugement : la fiche le dit, n'écrit rien, et le geste de la personne la répare »** (ligne 57), rouge à l'essai et à la reprise |
+
+**Le message** : `expect(locator('#mat-avertissement-methode-restee')).toBeVisible()` reçoit « hidden » ; à la ligne 80
+au premier essai (la seconde ouverture de la pratique restée), à la ligne 69 à la reprise (la première).
+
+**Piste, mesurée** (banc de la 1.265.0, que les lots ne modifient pas) :
+
+| Mesure, WebKit, `--retries=0` | Assemblage (`693f1a120`) | `main` (`d6bdb485d`) |
+|---|---|---|
+| Le banc seul | 4 verts sur 4 | 4 verts sur 4 |
+| Le banc après son voisin du 20b (`par-standards-niveau-retenu`) | vert (1 passage) | — |
+| Le banc après les huit bancs qui le précèdent dans le 20b, dans l'ordre | **1 échec sur 4** | **5 échecs sur 6** |
+
+**Fait** : le rouge est antérieur aux deux lots et ne dépend pas d'eux ; il ne paraît que lorsque d'autres bancs ont
+tourné avant lui dans le même passage. **Inférence, non mesurée** : un état laissé par un banc précédent (les bancs
+partagent le stockage de l'origine `file://`), ou un délai ; lequel des huit, je ne l'ai pas cherché. **Pourquoi il
+n'était pas sorti** : au verdict de la 1.265.0 et à celui du matin (arrêté au 9b), il n'avait pas rougi ou n'avait pas
+été atteint. Il ne touche aucun sens fixé par Grégoire : c'est une instabilité de banc.
+
+**Décision demandée**, ma recommandation en premier :
+
+1. **Inscrire cet essai aux intermittentes de la base**, avec la mesure ci-dessus et une fiche au BACKLOG pour la cause
+   (comme `bareme-3-evaluer`, #1349), puis refaire le verdict complet (~1 h 45, le commit de la base remet l'outil à
+   zéro). Recommandé : mesuré sur `main`, étranger aux lots, et il retombera aux verdicts suivants.
+2. Chercher d'abord quel banc du 20b le dérange et corriger le banc (durée inconnue), puis verdict.
+
+**État laissé** : aucun jeton ; `juger 20` n'a pas été lancé (il écrirait un jeton rouge). `main` intact à
+`d6bdb485d`, la 1.265.0 en ligne. `lot/points-i-2026-12-02` à `b7729e74d`, poussée. Arbres :
+`../labo-codex-assemblage-1.266`, `../labo-codex-points-i`. Liste privée non branchée, ni lue, ni créée.
