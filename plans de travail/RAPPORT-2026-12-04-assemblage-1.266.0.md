@@ -1,16 +1,20 @@
 # Rapport — assemblage de la 1.266.0 (4 déc. 2026, soir)
 
-**Dernier relais (5 déc., 0 h 45) : ROUGE DU § 4 EXPLIQUÉ ET CORRIGÉ DANS LE BANC ; VERDICT COMPLET À JOUER (issue : § 6.6).**
+**Dernier relais (5 déc., 0 h 15) : ARRÊT AVANT LA MISE EN LIGNE, UNE SECONDE FOIS. Rien sur `main`, rien publié.**
 
 - **Branche** : `assemblage/1.266.0-2026-12-04`, partie de `origin/main` = `d6bdb485d` (1.265.0, build 1204-0448).
-- **Ce qui arrêtait à 21 h 30** (§ 4) : `fiche-composee-2026-12-02`, essais D et F, intermittents sous WebKit.
-- **Mécanisme, mesuré** (§ 6.2) : c'est le banc, pas la fiche. La souris du banc reste sur la carte « L'inscription des
-  résultats » ; `.carte:hover` la soulève de 2 px en 0,2 s ; un toucher qui tombe pendant ce glissement fait réessayer
-  Playwright, et c'est son réessai qui fait défiler la page. Même chemin sur `main`. L'inférence du § 4 (le toucher des
-  étiquettes du lot des « i ») est **réfutée**.
-- **Correction** (§ 6.3) : un commit de banc sur `lot/points-i-2026-12-02` (`ae4f9e050`), réuni ici (`b9b7bbbef`). Aucun
-  fichier de l'application ne change : rien de ce que Grégoire a accepté sur l'aperçu n° 83 n'est touché.
-- **Build** : 1204-1826 gardé (§ 6.5, supposition nommée).
+  Release écrite (1.266.0, build 1204-1826), non publiée.
+- **Le rouge de 21 h 30 est expliqué et corrigé** (§ 6.2 à 6.4) : `fiche-composee` D et F, c'est le banc, pas la fiche.
+  La souris du banc reste sur la carte « L'inscription des résultats » ; `.carte:hover` la soulève de 2 px en 0,2 s ; un
+  toucher qui tombe pendant ce glissement fait réessayer Playwright, et c'est son réessai qui fait défiler la page. Même
+  chemin sur `main`. L'inférence du § 4 (le toucher des étiquettes du lot des « i ») est **réfutée**. Correction : un
+  commit de banc sur `lot/points-i-2026-12-02` (`ae4f9e050`), réuni ici (`b9b7bbbef`) ; aucun fichier de l'application
+  ne change, donc rien de ce que Grégoire a accepté sur l'aperçu n° 83.
+- **Ce qui arrête maintenant** (§ 6.6) : au demi-morceau 1a du verdict complet, `bareme-3-evaluer` › invariant 1 est
+  rouge à l'essai et à la reprise. C'est un instable **connu, antérieur aux lots** (2 échecs sur 6 sur `main` cette
+  nuit, décrit au `RELAIS.md` depuis la 1.242.0), mais il n'est **ni à la base, ni dans ce qui a été aligné ce soir** :
+  la règle du mandat arrête. `fiche-composee` est vert dans ce même passage.
+- **Ce qui remonte à Grégoire** (§ 6.6) : dire quoi faire de cet instable. Ensuite, un verdict complet (~1 h 45).
 
 ## 1. Ouverture : écarts entre le mandat et la mesure
 
@@ -81,7 +85,7 @@ du banc ne couvrait pas. Fiche et CSS sont ceux de `main`. Le motif est ajouté 
 
 ## 4. Le rouge qui arrêtait à 21 h 30 : `fiche-composee-2026-12-02`, essais D et F
 
-> **5 déc., 0 h 45** : l'inférence de ce paragraphe est réfutée par la mesure du § 6.2. Les faits restent justes.
+> **Nuit du 4 au 5 déc.** : l'inférence de ce paragraphe est réfutée par la mesure du § 6.2. Les faits restent justes.
 
 Premier verdict (sur `ad6abf77c`) : 12 passages joués (1a à 6b), deux rouges connus de la base
 (`profil-942-lecon-manquee`, `pratiques-898-echelle-a-l-adoption`) et les deux de § 3.2. Second départ (sur
@@ -116,7 +120,7 @@ Pour reprendre : `cd tests && npx playwright test integration/fiche-composee-202
 ### 6.1 Ouverture
 
 4 déc., 23 h 11 : Mac sur secteur (80 %), mémoire libre 78 %, charge 2,1 ; `caffeinate -i` sur chaque passage, un seul à
-la fois. Liste privée non branchée, ni lue, ni créée. **Un creux** : 67 % de mémoire libre relevé vers 0 h 20, à la fin
+la fois. Liste privée non branchée, ni lue, ni créée. **Un creux** : 67 % de mémoire libre relevé vers 23 h 45, à la fin
 d'une série de cinq passages ; les plus gros occupants étaient des services du système (analyse des photos, 754 Mo ;
 indexation Spotlight, après la création de deux arbres à part). Aucun banc n'a été lancé avant le retour à 76 %, venu
 seul en deux minutes ; 78 % ensuite.
@@ -188,4 +192,34 @@ toucher pose sous WebKit de bureau ; **inféré** pour l'iPad). Antérieur aux l
 
 ### 6.6 Verdict et issue
 
-À compléter après le verdict complet (commit de documentation seul, comme pour la 1.265.0).
+**Issue : ARRÊT. Verdict incomplet, aucun jeton, rien sur `main`, rien publié.**
+
+Verdict complet lancé sur `eaa832356` (4 déc., 23 h 54), outil `pas.sh`, seuil mémoire d'origine. Demi-morceau 1a,
+le seul joué : 68 verts, 4 sautés, **1 au second essai** (`parcours-1-et-2-2026-11-08`, « panneau… », comme à 21 h), et
+**1 rouge hors base : `bareme-3-evaluer` › invariant 1**, rouge à l'essai et à la reprise. `fiche-composee` y est vert.
+
+| Mesure de cette nuit sur `bareme-3-evaluer` | Résultat |
+|---|---|
+| Erreur | « page.evaluate: Target page, context or browser has been closed », pendant `exporterDossierComplet` |
+| Banc entier, seul, sur l'assemblage | 1 échec sur 3 |
+| L'essai seul, sur `main` (`d6bdb485d`) | **2 échecs sur 6, même erreur** |
+| `RELAIS.md`, relais de la 1.242.0 | « la page WebKit se ferme 1,5 s après le début de `exporterDossierComplet` […] la 1.241.0 fait pareil, 2 échecs sur 8. Ce n'est pas réglé » |
+
+**Fait** : ce rouge est antérieur aux deux lots et ne dépend pas d'eux. **Pourquoi l'arrêt quand même** : le mandat
+nomme les rouges connus (la base, et les alignements des § 3.1 et 3.2) ; celui-ci n'y est pas. À ce taux, l'essai et sa
+reprise tombent ensemble environ une fois sur neuf, et le demi-morceau est alors rouge.
+
+**Ce qui n'a pas été fait, et pourquoi** : l'outil refuse de rejouer un demi-morceau déjà jugé (voulu : un rouge ne se
+rejoue pas jusqu'au vert) ; il n'a pas été contourné. Repartir de zéro sur un sommet neuf pour retenter la chance
+revenait au même : écarté.
+
+**Décision qui remonte à Grégoire**, avec ma recommandation en premier :
+
+1. **Inscrire `bareme-3-evaluer` › invariant 1 à la base des rouges connus** (`scripts/playwright-baseline.json`), avec
+   la mesure ci-dessus, puis refaire le verdict complet. Recommandé : l'instabilité est mesurée sur `main`, décrite
+   depuis la 1.242.0, et elle retombera à d'autres verdicts tant qu'elle n'est pas réglée.
+2. Refaire le verdict complet tel quel, en acceptant qu'il puisse retomber sur ce rouge (environ une fois sur neuf).
+3. Chercher d'abord pourquoi WebKit ferme la page pendant l'export (chantier à part, durée inconnue).
+
+Pour reprendre après la décision : un commit sur cette branche (la base, ou rien), puis `pas.sh 1 a` avec
+`LABO_RACINE` sur cet arbre, et la suite du mandat de 18 h 24.
