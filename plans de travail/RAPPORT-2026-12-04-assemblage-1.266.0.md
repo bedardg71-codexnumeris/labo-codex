@@ -1,20 +1,17 @@
 # Rapport — assemblage de la 1.266.0 (4 déc. 2026, soir)
 
-**Dernier relais (5 déc., 0 h 15) : ARRÊT AVANT LA MISE EN LIGNE, UNE SECONDE FOIS. Rien sur `main`, rien publié.**
+**Dernier relais (5 déc., 9 h 30) : ARRÊT AVANT LA MISE EN LIGNE, UNE TROISIÈME FOIS. Rien sur `main`, rien publié.**
 
 - **Branche** : `assemblage/1.266.0-2026-12-04`, partie de `origin/main` = `d6bdb485d` (1.265.0, build 1204-0448).
   Release écrite (1.266.0, build 1204-1826), non publiée.
-- **Le rouge de 21 h 30 est expliqué et corrigé** (§ 6.2 à 6.4) : `fiche-composee` D et F, c'est le banc, pas la fiche.
-  La souris du banc reste sur la carte « L'inscription des résultats » ; `.carte:hover` la soulève de 2 px en 0,2 s ; un
-  toucher qui tombe pendant ce glissement fait réessayer Playwright, et c'est son réessai qui fait défiler la page. Même
-  chemin sur `main`. L'inférence du § 4 (le toucher des étiquettes du lot des « i ») est **réfutée**. Correction : un
-  commit de banc sur `lot/points-i-2026-12-02` (`ae4f9e050`), réuni ici (`b9b7bbbef`) ; aucun fichier de l'application
-  ne change, donc rien de ce que Grégoire a accepté sur l'aperçu n° 83.
-- **Ce qui arrête maintenant** (§ 6.6) : au demi-morceau 1a du verdict complet, `bareme-3-evaluer` › invariant 1 est
-  rouge à l'essai et à la reprise. C'est un instable **connu, antérieur aux lots** (2 échecs sur 6 sur `main` cette
-  nuit, décrit au `RELAIS.md` depuis la 1.242.0), mais il n'est **ni à la base, ni dans ce qui a été aligné ce soir** :
-  la règle du mandat arrête. `fiche-composee` est vert dans ce même passage.
-- **Ce qui remonte à Grégoire** (§ 6.6) : dire quoi faire de cet instable. Ensuite, un verdict complet (~1 h 45).
+- **Ce qui arrête** (§ 7) : au demi-morceau 9b du verdict complet sur `9f884d785`, un rouge hors base, rouge à l'essai
+  et à la reprise : `palette-evaluation-compacte` › « un critère sans description : ni soulignement, ni bouton, ni
+  bulle, pas même celle de l'aide générale ». Le nom d'un critère SANS description sort souligné (`underline` reçu,
+  `none` attendu). Cause non cherchée, comme le mandat le demande.
+- **Ce qui est réglé depuis 21 h 30** : `fiche-composee` D et F (§ 6.2 à 6.4, un geste du banc, corrigé dans le banc) ;
+  `bareme-3-evaluer` › invariant 1 inscrit aux intermittentes de la base, fiche #1349 (§ 7, décision de Cowork).
+- **Verdict** : 19 demi-morceaux joués sur 40, aucun jeton. Hors ce rouge : 5 rouges, tous à la base ; 6 essais verts
+  au second passage.
 
 ## 1. Ouverture : écarts entre le mandat et la mesure
 
@@ -223,3 +220,42 @@ revenait au même : écarté.
 
 Pour reprendre après la décision : un commit sur cette branche (la base, ou rien), puis `pas.sh 1 a` avec
 `LABO_RACINE` sur cet arbre, et la suite du mandat de 18 h 24.
+
+## 7. Matin du 5 déc. : la base, la fiche #1349, le verdict repris de zéro, et l'arrêt au 9b
+
+**Décision de Cowork (technique, dite à Grégoire)**, option 1 du § 6.6 : `bareme-3-evaluer` › invariant 1 entre à la
+base. Fait dans `9f884d785` : l'essai est aux **intermittentes** de `scripts/playwright-baseline.json` (ni rouge ni
+vert ne bloque ; `_note20261205` porte la mesure), et la fiche **#1349** est au `BACKLOG.md` pour la cause, non cherchée
+(elle n'y était pas). Build 1204-1826 gardé, aucun jeton `?v=` neuf : supposition confirmée par Cowork.
+
+**Verdict complet repris de zéro sur `9f884d785`** (redépart autorisé par Cowork : la base a changé par décision).
+Outil `pas.sh`, seuil mémoire d'origine, `LABO_RACINE` sur cet arbre, 8b par `jouer 8 20 b` (178 s). Mac sur secteur
+(80 %), `caffeinate -i`, un passage à la fois ; mémoire libre de 72 à 80 %, charge de 2 à 4.
+
+| Demi-morceaux 1a à 10a (19 sur 40) | |
+|---|---|
+| Rouges à la base | `profil-942-lecon-manquee` (1b), `pratiques-898-echelle-a-l-adoption` (3a), `lot-a-anonymisation-enregistre` R5 (7a), `parcours-8-commentaires` 820 px (8a), `palette-evaluation-compacte` « la bulle : toucher un nom… » (9b) |
+| Verts au second essai | `parcours-7-lire-ta-classe` étape 4 → 6, `presences-lot-d-enregistrement` (b)(a) (7a) ; `en-tete-epure` rangée d'onglets (8a) ; `tampons-masques-bibliotheque-1216` (8b) ; `palette-evaluation-compacte` « la bulle d'aide générale du nom » (9b) |
+| `fiche-composee` (1a), `bareme-3-evaluer` (1a), `parcours-6` (6a) | verts |
+| **Rouge hors base** | **9b : `palette-evaluation-compacte.spec.js` › La palette Évaluation compacte › « un critère sans description : ni soulignement, ni bouton, ni bulle, pas même celle de l'aide générale »** (ligne 352) |
+
+**Le message, tel que le passage le rend** (essai et reprise identiques) : l'objet attendu `{ bouton: 0,
+recoitLeToucher: "none", souligne: "none", temoin: "underline dotted" }` reçoit `souligne: "underline"`. Le nom d'un
+critère sans description porte donc un soulignement que l'essai interdit.
+
+**Arrêt, sans chercher plus loin**, comme le mandat le dit. Rien de plus n'a été mesuré : ni la cause, ni `main`. Le
+banc n'est pas modifié par les lots. **Piste, non mesurée (inférence)** : le lot des « i » ajoute un pointillé orange
+sous tout repère de texte porteur d'infobulle (`css/accompagnement.css`, § « Le signe d'un repère… ») ; si le nom d'un
+critère porte l'infobulle de l'aide générale, il le reçoit. Si c'est bien cela, la question n'est pas technique : dans
+la palette compacte, le soulignement voulait dire « ce critère a une description ». **Elle remonte à Grégoire** :
+
+1. dans la palette compacte, le nom d'un critère sans description ne porte pas le pointillé (le lot s'ajuste, l'essai
+   reste) ;
+2. le pointillé y est voulu aussi (l'essai s'aligne, et le signe ne distingue plus les critères décrits).
+
+Le demi-morceau 10a, lancé dans le même geste que 9b, est vert ; rien n'a été joué ensuite. Ce banc n'était pas dans
+les bancs ciblés du § 3 : il ne porte ni « aide », ni « bulle », ni « infobulle » dans son nom.
+
+**État laissé** : aucun jeton ; l'état de l'outil porte 19 demi-morceaux de `9f884d785` (un commit de plus le remet à
+zéro). `main` intact à `d6bdb485d`, la 1.265.0 en ligne. `lot/points-i-2026-12-02` à `ae4f9e050`. Arbres :
+`../labo-codex-assemblage-1.266`, `../labo-codex-points-i`.
