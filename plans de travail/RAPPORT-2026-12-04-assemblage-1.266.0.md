@@ -1,17 +1,13 @@
 # Rapport — assemblage de la 1.266.0 (4 déc. 2026, soir)
 
-**Dernier relais (5 déc., 11 h 05) : ARRÊT AVANT LE VERDICT, UNE QUATRIÈME FOIS. Rien sur `main`, rien publié.**
+**Dernier relais (5 déc., 12 h 30) : LES DEUX RÈGLES SONT POSÉES, LE BALAYAGE EST PROPRE, VERDICT COMPLET À JOUER (issue : § 9.5).**
 
 - **Branche** : `assemblage/1.266.0-2026-12-04`, partie de `origin/main` = `d6bdb485d` (1.265.0, build 1204-0448).
-  Release écrite (1.266.0), non publiée ; le build reste 1204-1826 tant que le verdict n'est pas relancé (§ 8.4).
-- **Fait** (§ 8.1, 8.2) : le pointillé ne se pose plus sous le nom d'un critère sans description de la palette
-  compacte (`6e21451e7` sur le lot, réuni ici) ; le rouge du 9b est vert.
-- **Ce qui arrête** (§ 8.3) : le balayage demandé avant le verdict (89 bancs) trouve un rouge hors base,
-  `palette-retroaction-compacte` › « décocher « Contexte »… ». **Mesuré : depuis le lot des « i », toucher le texte
-  d'une étiquette à infobulle qui enveloppe une case à cocher ne coche plus la case.** 14 étiquettes sont dans ce cas.
-  Sur `main`, la case se coche.
-- **Ce qui remonte à Grégoire** (§ 8.3) : ce geste touche le sens fixé le 3 déc. (« toucher une étiquette ouvre son
-  infobulle et rien d'autre »). Recommandation : l'étiquette d'une case ou d'un bouton radio garde son geste (cocher).
+  Release 1.266.0, **build 1205-1226** (`release.mjs --build-only`, Nouvelles intactes).
+- **Décision de Grégoire (5 déc., 11 h 34)**, appliquée (§ 9.1) : l'étiquette d'une case à cocher ou d'un bouton radio
+  garde son geste ; son infobulle reste au survol et à l'appui long ; pas de pointillé. `b7729e74d` sur le lot.
+- **Avant le verdict** (§ 9.3) : les 54 bancs du balayage qui touchent une étiquette, une case ou une infobulle,
+  rejoués un à un : aucun rouge hors base.
 
 ## 1. Ouverture : écarts entre le mandat et la mesure
 
@@ -342,3 +338,53 @@ SOLO du critère », « Source des données : ») ne sont pas des cases : ils ne
   neufs, un fichier servi ayant changé) **reste à faire**, juste avant le verdict, une fois la décision appliquée :
   le faire maintenant aurait posé un build qu'une correction de plus périmerait.
 - Aucun jeton de verdict. Liste privée non branchée, ni lue, ni créée.
+
+## 9. Midi du 5 déc. : l'étiquette d'une case garde son geste, second balayage, build neuf, verdict
+
+Mac sur secteur (80 %), `caffeinate -i`, un banc à la fois ; mémoire libre de 78 à 80 %.
+
+### 9.1 La règle (décision de Grégoire, 5 déc., 11 h 34) — `b7729e74d` sur `lot/points-i-2026-12-02`
+
+- `js/accompagnement.js` : `hoverEtiquetteDeCase`. Une étiquette dont le champ (`label.control` : enveloppé ou désigné
+  par `for`) est une case à cocher ou un bouton radio n'est plus un repère « au toucher » : son toucher n'est pas annulé,
+  la case se coche. Survol et appui long inchangés. Les autres étiquettes gardent la règle du 3 déc.
+- `css/accompagnement.css` : la règle du pointillé exclut l'étiquette qui enveloppe une case ou un bouton radio.
+  **Limite dite** : une étiquette qui désigne sa case par `for` ne se reconnaît pas en CSS ; l'application n'en a
+  aucune à infobulle (22 étiquettes `for` à infobulle, toutes vers un menu ou un champ), et un essai rougit si une
+  paraît à l'ouverture de la page.
+- **Étiquettes touchées** : les 14 du § 8.3 (cinq options de la rétroaction, huit préférences des Réglages, « Avec
+  remise » du tirage), toutes des cases enveloppées. Aucun bouton radio à infobulle aujourd'hui : la règle les couvre
+  d'avance. « Complexité SOLO du critère » et « Source des données : » ne sont pas des cases : inchangés.
+
+### 9.2 Preuve
+
+| Mesure | Résultat |
+|---|---|
+| `infobulle-au-toucher-2026-12-02`, deux essais neufs | toucher les mots de l'étiquette coche la case (enveloppée) et choisit le bouton radio (`for`), sans infobulle ; pas de pointillé sous celle qui enveloppe, pointillé sous une étiquette ordinaire (témoin) ; **l'appui long ouvre l'infobulle** de l'étiquette d'une case (le geste existait : aucun geste neuf). 10 verts |
+| Break-test : sans `hoverEtiquetteDeCase` | l'essai du toucher rougit |
+| Sonde sur « Contexte » (non commitée) | comme sur `main` : `click` sur `LABEL`, `click` et `change` sur `INPUT`, la case se décoche |
+| `palette-retroaction-compacte`, entier, WebKit | **sans la règle : rouge à l'essai et à la reprise** (§ 8.3). Avec la règle : `--retries=0`, cinq passages, l'essai « décocher « Contexte » » tombe encore au PREMIER essai ; avec la reprise ordinaire, trois passages, vert à la reprise (code 0). **C'est l'état de `main`** (§ 8.3 : rouge au premier essai, vert à la reprise) |
+| Bancs des « i » sur l'assemblage réuni | `icone-i…` 11 verts, `infobulle-au-toucher` 10 verts, `fiche-composee` 7 verts |
+| Vitest entier | lot : 13 606 essais verts ; assemblage : voir § 9.4 |
+
+**« Vert cinq fois » n'est donc pas tenu à la lettre** : l'essai est vert à la reprise, pas au premier essai, et il
+l'était déjà ainsi sur `main`. **Trouvaille, signalée et non inscrite** : au premier passage seulement, la case
+« Contexte » se décoche puis se retrouve cochée 700 ms plus tard (résumé « tout inclus ») ; au second, elle reste
+décochée. Antérieur aux lots, mesuré sur `main` ; cause non cherchée ; aucun symptôme vécu. Au verdict, cet essai
+sortira « vert au second essai ».
+
+### 9.3 Second balayage, sur l'assemblage réuni (`cb785d5f9`)
+
+Les 54 bancs du balayage du § 8.3 qui touchent une étiquette, une case ou une infobulle (`label`, `checkbox`,
+`.check(`, `tooltip`, `infobulle`), un à un, sous WebKit, reprise ordinaire : **49 sans rouge** (8 avec un essai vert à
+la reprise), **5 avec des rouges tous à la base**, **aucun rouge hors base**.
+
+### 9.4 Réunion et build
+
+Fusion `cb785d5f9`. Un conflit, attendu : le jeton `?v=` de `js/accompagnement.js` dans `index.html` (vérifié : rien
+d'autre). Zones protégées : diff vide. `node scripts/release.mjs --build-only` : **build 1205-1226**, jetons du jour
+(`20261205a`) pour les fichiers du lot ; version 1.266.0 et Nouvelles inchangées.
+
+### 9.5 Verdict et issue
+
+À compléter après le verdict complet (commit de documentation seul, comme pour la 1.265.0).
