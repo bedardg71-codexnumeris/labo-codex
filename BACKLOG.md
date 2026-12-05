@@ -141,6 +141,10 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 ## A faire
 
+### #1349 · `bareme-3-evaluer` › invariant 1 : sous WebKit, la page se ferme pendant `exporterDossierComplet`, par intermittence, 5 décembre 2026 (mesuré au verdict WebKit du Mac par l'assemblage de la 1.266.0 ; inscrit sur décision de Cowork, dite à Grégoire, sans code)
+
+- [ ] **#1349 – La page WebKit se ferme pendant `travauxExportPDF.exporterDossierComplet`, au banc.** Non vécu par Grégoire : mesuré au banc seulement. Erreur : « page.evaluate: Target page, context or browser has been closed », à l'appel de `pdf()` (`tests/integration/bareme-3-evaluer.spec.js`). Mesures de la nuit du 4 au 5 déc. : l'essai seul sur `main` (`d6bdb485d`, 1.265.0), 2 échecs sur 6 ; le banc entier sur l'assemblage, 1 sur 3 ; déjà décrit au relais de la 1.242.0 (« la 1.241.0 fait pareil, 2 échecs sur 8 »). Quand l'essai et sa reprise tombent ensemble, le demi-morceau du verdict est rouge : l'essai est aux intermittentes de `scripts/playwright-baseline.json` (`_note20261205`) en attendant. **À établir** : pourquoi la page se ferme (le navigateur du banc, ou l'export) ; si un export réel dans Safari peut faire de même. Cause non cherchée. Une fois réglé, l'essai sort des intermittentes.
+
 ### Trois trouvailles de la fiche composée, 3 décembre 2026 (lot `lot/fiche-composee-2026-12-02`, trouvailles A, D et G du rapport ; inscrites sur décision de Grégoire, sans code)
 
 - [ ] **#1346 – « Affichage de la note » : la fiche écrit un champ, le PDF de rétroaction en lit un autre (trouvaille A).** Non vécu par Grégoire : lu au code, **non joué**. La fiche d'une pratique écrit `pratique.affichageNote` (à la racine ; `appliquerFormulaireDansCollection`, `js/pratiques-gestion.js`) ; le PDF de rétroaction lit `configuration.affichageNote`. Si la lecture se confirme, le choix fait dans la fiche ne change pas ce que l'élève reçoit. À faire d'abord : jouer un PDF avec chacun des choix, puis dire lequel des deux champs est le bon. Les mots que l'élève lit sont en jeu : la décision remonte à Grégoire. Rapport : `plans de travail/RAPPORT-2026-12-02-fiche-composee.md`, § 6.
