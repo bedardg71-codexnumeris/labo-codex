@@ -19,7 +19,12 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 //   · sans `hoverRepereCouvert` dans `afficherHover` : « sous la fenêtre ouverte… » rougit ;
 //   · sans `hoverVientDUneIcone` à `mouseenter` : « s'attarder sur l'icône… » rougit ;
 //   · sans `hoverFermerSiCouverte` au clic : « l'appui long sur le titre… » rougit.
-// Ce banc est sous Chromium. Le toucher de WebKit sur l'iPad n'est pas mesuré ici.
+// Ce banc est né sous Chromium. Adapté à WebKit de bureau à l'assemblage de la 1.266.0 (4 déc. au soir) : voir
+// `toucherIcone` et l'appui long. Le toucher de WebKit sur l'iPad n'est pas mesuré ici.
+// BREAK-TESTS SOUS WEBKIT DE BUREAU (4 déc. 2026, assemblage) : sans `hoverFermerSiCouverte` au clic, les deux « appui
+// long » rougissent ; avec le code d'avant la retouche, les deux « s'attarder sur l'icône » rougissent, et eux seuls :
+// WebKit de bureau ne reproduit PAS le défaut du toucher de l'icône (les deux « toucher l'icône » et les deux « arriver
+// et cliquer » y restent verts avant comme après). La preuve de ces quatre-là est celle de Chromium ; l'iPad reste à voir.
 
 const ICONES = [
     { note: 'note-indicateurs', infobulle: 'tdb-observer' },
@@ -31,6 +36,19 @@ const fenetre = (page) => page.locator('#primo-popup.active');
 /** Plus long que le délai d'affichage d'une infobulle (400 ms) et que l'appui long. Aucune pause réelle : l'horloge de
  *  la page est tenue par le banc (`page.clock`), qui fait passer ce temps et sonner les minuteries d'un coup. */
 const APRES_LE_DELAI = 800;
+
+/** Toucher une icône « i ». Chromium tactile fabrique le clic du toucher. WebKit de bureau n'en fabrique pas pour un
+ *  `<span>` (mesuré le 4 déc. 2026 à l'assemblage de la 1.266.0, identique sur main d6bdb485d : `touchstart` et
+ *  `touchend`, rien d'autre ; un `<button>` reçoit son clic). Le banc donne alors lui-même la suite de souris qu'un
+ *  iPad fabrique après un toucher (arrivée du pointeur, clic). Le toucher de WebKit sur l'iPad reste non mesuré ici. */
+async function toucherIcone(page, icone) {
+    await page.evaluate(() => {
+        window.__clicDuToucher = 0;
+        document.addEventListener('click', () => { window.__clicDuToucher += 1; }, { capture: true, once: true });
+    });
+    await icone.tap();
+    if (!(await page.evaluate(() => window.__clicDuToucher))) await icone.click();
+}
 
 async function ouvrirSuiviGroupe(page) {
     await page.goto(indexHtml);
@@ -116,15 +134,25 @@ test.describe('au doigt (820 × 1180)', () => {
             // Un appui long, par les vrais événements du doigt (Playwright n'a pas de geste « appui long »).
             const doigt = async (type) => texte.evaluate((el, t) => {
                 const r = el.getBoundingClientRect();
-                const touche = new Touch({ identifier: 1, target: el, clientX: r.left + 10, clientY: r.top + r.height / 2 });
-                el.dispatchEvent(new TouchEvent(t, { bubbles: true, cancelable: true, touches: t === 'touchend' ? [] : [touche], changedTouches: [touche] }));
+                const point = { identifier: 1, target: el, clientX: r.left + 10, clientY: r.top + r.height / 2 };
+                let evenement;
+                try {
+                    const touche = new Touch(point);
+                    evenement = new TouchEvent(t, { bubbles: true, cancelable: true, touches: t === 'touchend' ? [] : [touche], changedTouches: [touche] });
+                } catch (e) {
+                    // WebKit de bureau refuse `new Touch` (« Illegal constructor ») : le même événement, ses doigts posés à la main.
+                    evenement = new Event(t, { bubbles: true, cancelable: true });
+                    Object.defineProperty(evenement, 'touches', { value: t === 'touchend' ? [] : [point] });
+                    Object.defineProperty(evenement, 'changedTouches', { value: [point] });
+                }
+                el.dispatchEvent(evenement);
             }, type);
             await doigt('touchstart');
             await page.clock.runFor(600);
             await doigt('touchend');
             await page.clock.runFor(50);
             await expect(bulle(page), 'l\'appui long sur le titre garde son infobulle').toBeVisible();
-            await page.locator(`#suivi-groupe .primo-aide[data-target="${note}"]`).tap();
+            await toucherIcone(page, page.locator(`#suivi-groupe .primo-aide[data-target="${note}"]`));
             await expect(fenetre(page)).toBeVisible();
             await page.clock.runFor(50);
             await expect(bulle(page), 'la bulle ne reste pas par-dessus la fenêtre').toHaveCount(0);
@@ -133,7 +161,7 @@ test.describe('au doigt (820 × 1180)', () => {
         test(`toucher l'icône « i » de ${note} ouvre la fenêtre « Conseil », et elle seule ; son X la ferme`, async ({ page }) => {
             await ouvrirSuiviGroupe(page);
             const icone = page.locator(`#suivi-groupe .primo-aide[data-target="${note}"]`);
-            await icone.tap();
+            await toucherIcone(page, icone);
             await expect(fenetre(page)).toBeVisible();
             await page.clock.runFor(APRES_LE_DELAI);
             await expect(bulle(page), 'aucune infobulle par-dessus la fenêtre').toHaveCount(0);
