@@ -231,7 +231,7 @@ class PratiqueConfigurable {
                 break;
 
             case 'moyenne_ponderee':
-                // #395 : délègue à la vraie moyenne pondérée de PratiqueSommative
+                // #395 : délègue à PratiqueSommative, donc au calcul unique à deux blocs (4 déc. 2026)
                 // (patron exact de la délégation SPE du 6 juin, cf. 'specifications'
                 // ci-dessous). Instance jetable, lecture seule.
                 P_pct = this._calculerPerformanceSommative(da);
@@ -294,11 +294,9 @@ class PratiqueConfigurable {
     }
 
     /**
-     * #395 — Performance « moyenne_ponderee » (Sommative configurable) : délègue à
-     * la vraie logique de PratiqueSommative (moyenne pondérée des évaluations
-     * actives, au poids `_ponderationDe` : 0 vaut 0, absente vaut 1, E1), au lieu de relire le format dual
-     * d'indicesCP retiré en Beta 95.5. Patron identique à la délégation SPE
-     * (_calculerPerformanceSpecifications, 6 juin 2026). Lecture seule, instance
+     * #395 — Performance « moyenne_ponderee » (Sommative configurable) : délègue à PratiqueSommative, qui tient sa note
+     * du calcul unique à deux blocs (`calculerNoteDeuxBlocs`, pratique-registre.js ; second temps, 4 déc. 2026).
+     * Patron identique à la délégation SPE (_calculerPerformanceSpecifications, 6 juin 2026). Lecture seule, instance
      * jetable.
      *
      * @param {string} da - DA de l'étudiant
@@ -309,10 +307,9 @@ class PratiqueConfigurable {
             // Classe absente → repli sur la valeur PLATE connue du store (#709 : null si vide).
             return this._lireIndiceStocke(da);
         }
-        const inst = new window.PratiqueSommative();
-        const p = inst.calculerPerformance(da); // décimal 0-1, ou null
-        if (p === null || p === undefined) return null;
-        return this._appliquerVerrousSommatifs(p * 100, da, inst);
+        const { indiceP, termes } = new window.PratiqueSommative().calculerDetailsPerformance(da);
+        if (indiceP === null || indiceP === undefined) return null;
+        return this._appliquerVerrousSommatifs(indiceP * 100, termes);
     }
 
     /**
@@ -328,34 +325,31 @@ class PratiqueConfigurable {
      *
      * - L'évaluation se reconnaît au TITRE de sa production (sans casse ni espaces de bord) :
      *   c'est un nom que l'assistant fait saisir, pas un identifiant.
-     * - Seules les copies qui ENTRENT dans la note comptent (règle unique du registre) : tant
-     *   que l'évaluation nommée n'est pas notée, le verrou ne s'applique pas.
+     * - Seules les copies que le CALCUL a comptées se regardent (4 déc. 2026 : `termes`, ce que le calcul unique a
+     *   additionné ; avant, ce verrou relisait et refiltrait les copies) : tant que l'évaluation nommée n'est pas
+     *   notée, le verrou ne s'applique pas.
+     * - Le verrou reste à l'appelant, comme la conformité des standards : le calcul unique rend la moyenne, la
+     *   pratique la plafonne.
      * - ⚠ NI LE PLAFONNEMENT NI LE REMPLACEMENT de l'assistant ne s'appliquent : le premier n'a
      *   pour condition qu'un texte libre (« Examen non remis »), le second qu'un nombre de
      *   paires sans dire lesquelles. Rien ici ne les devine (#903).
      *
      * @param {number} note - moyenne pondérée (0-100)
-     * @param {string} da
-     * @param {Object} inst - l'instance PratiqueSommative qui vient de calculer (mêmes lectures)
+     * @param {Array<{copie: Object, production: ?Object}>} termes - `PratiqueSommative.calculerDetailsPerformance`
      * @returns {number} la note, plafonnée si un verrou se déclenche
      */
-    _appliquerVerrousSommatifs(note, da, inst) {
+    _appliquerVerrousSommatifs(note, termes) {
         const conditions = (this.config.calcul_note && this.config.calcul_note.conditions_speciales) || [];
         const verrous = conditions.filter(c => c && c.type === 'double_verrou' && c.condition && c.consequence);
         if (verrous.length === 0) return note;
 
         const normaliser = (s) => String(s === null || s === undefined ? '' : s).trim().toLowerCase();
-        const productions = inst._lireProductions();
-        const copies = inst._lireEvaluations().filter(e =>
-            e.etudiantDA === da && window.evaluationEntreDansLaNote(e)
-        );
 
         let resultat = note;
         for (const verrou of verrous) {
             const cible = normaliser(verrou.condition.evaluation);
             if (!cible) continue;
-            for (const copie of copies) {
-                const production = productions.find(p => p.id === copie.productionId);
+            for (const { copie, production } of termes) {
                 if (!production || normaliser(production.titre) !== cible) continue;
                 resultat = this.appliquerDoubleVerrou(
                     // 28 oct. 2026 : une copie non recevable vaut ce que dit le registre (0 par défaut) — le verrou se déclenche.

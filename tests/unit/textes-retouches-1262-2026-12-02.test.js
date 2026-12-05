@@ -83,7 +83,9 @@ describe('Cas 2 · l\'annonce nomme les productions du cours ouvert ; ses mots e
     it('le rangement écrit reste celui du plan (trouvaille n° 3, inscrite) ; l\'annonce reçoit la liste de la carte', () => {
         expect(bloc).toContain('const plan = F.planActiverSecondBloc(configAvant, _productionsDuTrimestreMat());');
         expect(bloc).toContain('await _ecrireRangementPropreMat(plan.rangement);');
-        expect(bloc).toContain('{ rangees: plan.rangees.filter(r => productions.some(p => p && p.id === r.id)) }');
+        // ↻ 4 déc. 2026 (fermer la notation, point 3) : la même liste, nommée, parce que l'annonce compte aussi les autres.
+        expect(bloc).toContain('const duCoursOuvert = plan.rangees.filter(r => productions.some(p => p && p.id === r.id));');
+        expect(bloc).toContain('{ rangees: duCoursOuvert, ailleurs: plan.rangees.length - duCoursOuvert.length }');
         expect(source).toContain('const { productions, terminalId } = window.lireProductionsStdDuCoursActif();\n    const rangementAvant');
     });
 

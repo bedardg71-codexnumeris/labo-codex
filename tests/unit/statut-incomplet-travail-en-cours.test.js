@@ -83,7 +83,8 @@ describe('Statut incomplet · les trois familles qui comptent des productions', 
         return s;
     }
     function instance(fichier, classe, s, config) {
-        const b = monter(s, { modules: ['js/entites/production-diagnostique.js', { chemin: fichier, internes: [] }] });
+        // ↻ 4 déc. 2026 : la cumulative tient sa note du calcul unique, qui vit au registre (chargé avant elle, comme dans l'app).
+        const b = monter(s, { modules: ['js/entites/production-diagnostique.js', 'js/pratiques/pratique-registre.js', { chemin: fichier, internes: [] }] });
         const inst = Object.create(b.win[classe].prototype);
         inst.config = config;
         return inst;

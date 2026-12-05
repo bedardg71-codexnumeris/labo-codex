@@ -233,9 +233,11 @@ describe('C · les lecteurs passent par la famille déduite', () => {
         expect(G.lignePratiqueBibliotheque(standardsToutes, '')).toBe('Cumulative');
         expect(G.lignePratiqueFournie({ type: 'sommative', jetons: J.refuses })).toBe('Cumulative · fourni avec l\'application');
         expect(G.obtenirDescriptionCourtePratique(sommativeAReprises)).toBe('Hybride - Un cumul où une note peut être révisée');
-        expect(G.obtenirDescriptionCourtePratique(standardsToutes)).toBe('Cumulative (Traditional Grading) - Cumul pondéré de toutes les évaluations, sans reprise');
+        expect(G.obtenirDescriptionCourtePratique(standardsToutes)).toBe('Cumulative - Cumul pondéré de toutes les évaluations, sans reprise');   // ↻ 4 déc. 2026 (fermer la notation, point 10) : sans la parenthèse anglaise, mot proposé
         expect(JSON.stringify(G.apercuPratiqueBibliotheque(standardsToutes, { echelles: [], grilles: [] }))).toContain('Cumulative - Cumul pondéré de toutes les évaluations, sans reprise');
         expect(G.familleDeLaPratique({ type: 'cibles' }).nom).toBe('Par standards');
+        // 4 déc. 2026 (fermer la notation, point 10) : aucune description de famille ne porte plus de parenthèse anglaise.
+        expect(G.obtenirDescriptionCourtePratique({ type: 'specifications' })).not.toMatch(/Grading|\(/);
     });
     it('l\'assistant : le récapitulatif montre la famille déduite des réponses (badge, nom, description, couleur)', () => {
         const BASE = { nom: 'Pratique du banc', typePratique: 'standards', calcNoteFinale: 'niveaux', approcheEvaluation: 'par-artefacts', nbArtefactsRetenus: 5, echelleId: 'E0' };
@@ -440,7 +442,7 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
             + 'l\'application lui donne aussi le badge « PAN » par commodité. Dans le contexte PAN, les productions sont d\'abord des occasions '
             + 'd\'apprentissage et de mise en pratique, pas des épreuves évaluatives. ' + t('R3')[0] + '\',');
         const gestionSrc = source('js/pratiques-gestion.js');
-        expect(gestionSrc).toContain(`'sommative': { anglais: 'Traditional Grading', resume: '${t('R6')[0]}' }`);
+        expect(gestionSrc).toContain(`'sommative': { resume: '${t('R6')[0]}' }`);
         expect(gestionSrc).toContain(`'standards': { resume: '${t('R7')[0]}' }`);
         const registre = source('js/pratiques/pratique-registre.js');
         expect(registre).toContain(`'tout-compte': '${t('R8')[0]}'`);

@@ -117,7 +117,12 @@ test('#921 · si la moyenne du moteur ne se retrouve pas par les pondérations a
     const erreurs = await monter(page);
     // Un moteur qui rendrait autre chose que la moyenne pondérée simple (une règle future, un arrondi) : l'écran ne doit pas
     // écrire « … = 50.0% » sous une addition qui donne 73.9.
-    await page.evaluate(() => { window.PratiqueSommative.prototype.calculerPerformance = function () { return 0.5; }; });
+    // ↻ 4 déc. 2026 (la cumulative dans le calcul unique) : la note et ses termes viennent de `calculerDetailsPerformance` ;
+    // le moteur simulé garde les mêmes copies et les mêmes poids, et rend une autre note.
+    await page.evaluate(() => {
+        const vrai = window.PratiqueSommative.prototype.calculerDetailsPerformance;
+        window.PratiqueSommative.prototype.calculerDetailsPerformance = function (da) { return Object.assign(vrai.call(this, da), { indiceP: 0.5 }); };
+    });
     const c = await lireCarte(page);
 
     expect(c.presente).toBe(true);

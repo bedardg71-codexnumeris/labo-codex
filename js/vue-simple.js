@@ -249,7 +249,12 @@
         reglerAnnuler: 'Annuler',
         regleNombre: 'Nombre de productions retenues',
         regleEnregistree: 'Règle enregistrée.',
-        regleAutre: 'La règle de cette pratique se change en vue étendue.',
+        // MOT PROPOSÉ 2026-12-04 (fermer la notation, point 12) — lu par l'enseignant·e. Texte d'avant : « La règle de
+        // cette pratique se change en vue étendue. », faux quand la vue étendue le refuse aussi (jetons réglés ailleurs,
+        // inscription figée par des résultats) et quand le réglage n'est pas la règle (reprise, niveaux, cibles).
+        // Les deux phrases disent seulement ce qui est vrai partout : la vue simple ne le change pas.
+        regleAutre: 'Ce réglage de ta pratique ne se change pas dans la vue simple.',
+        pratiqueAutre: 'Les réglages de cette pratique ne se changent pas dans la vue simple.',
         // — les niveaux (standards)
         niveauxTitre: 'Tes niveaux',
         // VALIDÉE par Grégoire, mot pour mot (9 nov. 2026, 20 h 55) : plus de « sur 100 », un niveau peut valoir davantage.
@@ -1556,7 +1561,7 @@
         const noms = [nomFamille, pratique.nom].filter((x, i, t) => x && t.indexOf(x) === i).join(' · ');
         // Une pratique importée sous l'ancienne forme (`.config`) se lit en vue étendue, elle ne se règle pas ici.
         const reglable = !!pratique.configuration;
-        const blocs = !reglable ? `<p class="vs-note">${esc(MOTS.regleAutre)}</p>` : (cib ? _blocsCibHTML(pratique) : (std ? _blocsStdHTML(pratique) : _blocsSpeHTML(pratique)));
+        const blocs = !reglable ? `<p class="vs-note">${esc(MOTS.pratiqueAutre)}</p>` : (cib ? _blocsCibHTML(pratique) : (std ? _blocsStdHTML(pratique) : _blocsSpeHTML(pratique)));
         return `<p class="vs-intro"><span class="vs-libelle">${esc(MOTS.pratiqueModele)}</span> ${esc(noms)}</p>${_modeleFigeHTML(groupe)}
             <div id="vs-pratique-retour">${retourHTML || ''}${_questionMiseAJourHTML()}</div>${reglable ? _reglePartageeHTML(pratique) : ''}${blocs}
             <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="VueSimple.aller" data-param="resultats">${esc(MOTS.pratiqueSuite)}</button>${_changerModeleHTML(groupe)}</p>`;

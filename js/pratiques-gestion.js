@@ -129,19 +129,22 @@ const FAMILLES_TAXONOMIQUES = {
     // → « Hybride ». Les clés (ids internes) ne changent pas.
     // 28 nov. 2026 (familles par réglages) : ces deux entrées se lisent par la famille DÉDUITE (`familleDeLaPratique`), pas
     // par le type. Résumés de Grégoire (7 h 18).
-    'sommative': { anglais: 'Traditional Grading', resume: 'Cumul pondéré de toutes les évaluations, sans reprise' },
+    // MOT PROPOSÉ 2026-12-04 (fermer la notation, point 10) : la parenthèse anglaise « (Traditional Grading) » est retirée
+    // de la description de la fiche, lue par l'enseignant·e ; « (Specifications Grading) » aussi, plus bas. Les deux
+    // autres familles n'en portaient déjà plus (20 et 21 nov.). Le résumé de Grégoire (28 nov.) ne change pas.
+    'sommative': { resume: 'Cumul pondéré de toutes les évaluations, sans reprise' },
     // 21 nov. 2026 (choix de Grégoire, 7 h 44 ; les sources ne tranchent pas) : l'application n'affirme plus que cette
     // pratique est une PAN, ni qu'elle n'en est pas une. Le nom accepté le 20 nov., sans préfixe ni parenthèse anglaise ;
     // le résumé reprend les mots acceptés de la carte de la voie rapide (D5), à la place de « Maîtrise de standards/objectifs ».
     'standards': { resume: 'Un cumul où une note peut être révisée' },
-    'specifications': { anglais: 'Specifications Grading', resume: 'Évaluation dichotomique par ensembles' },
+    'specifications': { resume: 'Évaluation dichotomique par ensembles' },
     'denotation': { resume: 'Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage' },
     // Lot 1 de la pratique « Par standards » (21 nov. 2026). Mots PROPOSÉS.
     'cibles': { resume: 'Un niveau par cible d\'apprentissage. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible' }
 };
 
 // 3 déc. 2026 : le NOM de chaque famille se lit au registre (`nomDeLaFamille`, le seul point) ; cette table ne garde
-// que ce qu'elle est seule à dire (le résumé, le nom anglais).
+// que ce qu'elle est seule à dire (le résumé ; le nom anglais est retiré le 4 déc. 2026).
 Object.entries(FAMILLES_TAXONOMIQUES).forEach(([type, mots]) => {
     Object.defineProperty(mots, 'nom', {
         enumerable: true,
@@ -166,7 +169,7 @@ function obtenirDescriptionCourtePratique(pratique) {
 
     // 28 nov. 2026 : la famille DÉDUITE des réglages (`familleDeLaPratique`, lecteur unique au registre).
     const f = familleDeLaPratique(pratique);
-    return f ? `${f.nom}${f.anglais ? ` (${f.anglais})` : ''} - ${f.resume}` : (pratique.type || '');
+    return f ? `${f.nom} - ${f.resume}` : (pratique.type || '');
 }
 
 /**
@@ -1347,6 +1350,10 @@ async function chargerPratiquePourModif(pratiqueId) {
         BibliothequeUI.appliquerModeLectureSeuleDemo(conteneurEdition, deDemo ? pratique : null, 'dupliquerEtEditerPratique', 'Dupliquer pour créer ma pratique');
     }
 
+    // Fermer la notation, point 12 (4 déc. 2026) : la lecture seule vient de rouvrir ou de fermer tous les champs.
+    const pratiqueDeDemo = estPratiqueDeDemoMat(pratique);
+    verrouillerJetonsReglesAilleursMat(pratique, pratiqueDeDemo);
+    verrouillerSupprimerDeDemoMat(pratiqueDeDemo);
     verrouillerTypeParStandardsMat(pratique);   // lot 1 « Par standards »
     verrouillerEchelleIntegreeMat(pratique);   // 3 déc. 2026 : hors démo, la lecture seule vient de rendre le menu de l'échelle
     // Le mode lecture seule de la démo vient de rendre tous les champs à leur état : hors démo, les champs des deux
@@ -1638,11 +1645,7 @@ function remplirFormulairePratique(pratique) {
     setValeurChamp('mat-ciblee-plafond', jetons.repriseCiblee.plafondNote || ''); // 🆕 Beta 95.7 : Pas de défaut, l'utilisateur doit choisir
     // #853 (relecture de Cowork) : jetons réglés à la création (assistant, import) → ce formulaire
     // est inerte pour le moteur. On le DIT, et on désactive ses champs, au lieu de laisser cocher en vain.
-    const jetonsAilleurs = jetonsReglesAilleurs(pratique);
-    const noteAilleurs = document.getElementById('mat-jetons-regles-ailleurs');
-    if (noteAilleurs) noteAilleurs.classList.toggle('u-hide', !jetonsAilleurs);
-    CHAMPS_JETONS_MAT.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = jetonsAilleurs; });
-    document.querySelectorAll('input[name="mat-reprise-originale"]').forEach(r => { r.disabled = jetonsAilleurs; });
+    verrouillerJetonsReglesAilleursMat(pratique);
     // Ce que la fiche montre des jetons à l'ouverture : le témoin de « l'enseignant·e n'y a pas touché » (28 nov. 2026).
     instantaneJetonsMat = JSON.stringify(lireBlocJetonsMat());
     rafraichirPhraseJetonsHybrideMat();   // 28 nov. 2026, 10 h 10 : la phrase suit les champs dès l'ouverture
@@ -1795,6 +1798,21 @@ function blocJetonsAEcrireMat(blocPorte, blocDuFormulaire, instantane) {
 function jetonsReglesAilleurs(pratique) {
     return !!(pratique && ((pratique.configuration && pratique.configuration.jetons)
         || (pratique.config && pratique.config.jetons)));
+}
+
+/**
+ * Le verrou des jetons réglés ailleurs : la note le dit, les champs sont inertes. Posé au remplissage du formulaire, et
+ * REPOSÉ après le mode lecture seule de la démo (fermer la notation, point 12, 4 déc. 2026) : hors de la démo, ce mode
+ * rend tous les champs en se retirant (`c.disabled = false`, bibliotheque-ui.js), et les champs des jetons se rouvraient
+ * sous la note qui dit qu'ils ne se modifient pas ici. Dans la démo, la lecture seule tient déjà tout fermé : `garderFermes`.
+ */
+function verrouillerJetonsReglesAilleursMat(pratique, garderFermes) {
+    const jetonsAilleurs = jetonsReglesAilleurs(pratique);
+    const noteAilleurs = document.getElementById('mat-jetons-regles-ailleurs');
+    if (noteAilleurs) noteAilleurs.classList.toggle('u-hide', !jetonsAilleurs);
+    if (garderFermes) return;
+    CHAMPS_JETONS_MAT.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = jetonsAilleurs; });
+    document.querySelectorAll('input[name="mat-reprise-originale"]').forEach(r => { r.disabled = jetonsAilleurs; });
 }
 
 // #900 (lot N6) : les cases « Jetons de délai » et « Jetons de reprise » sont retirées — le moteur
@@ -3250,9 +3268,33 @@ async function dupliquerPratiqueMateriel(pratiqueId) {
 }
 
 /**
+ * Fermer la notation, point 12 (4 déc. 2026) : l'exemple de la démo est en lecture seule dans la fiche, et le bouton
+ * « Supprimer » de l'en-tête restait actif — le mode lecture seule ne ferme que les champs. Le bouton se grise ; la
+ * garde de `supprimerPratiqueMateriel` tient le même refus pour un appel venu d'ailleurs. « Dupliquer » reste offert.
+ * Hors du lot, inscrit au rapport : le menu ⋮ d'une rangée offre encore « Supprimer définitivement » sur cet exemple.
+ */
+// MOT PROPOSÉ 2026-12-04 — le motif au survol du bouton grisé, lu par l'enseignant·e.
+const MOTIF_SUPPRIMER_EXEMPLE_MAT = 'Un exemple fourni par Labo Codex ne se supprime pas.';
+
+/** La pratique est-elle un exemple de la démo ? Faux sans la Bibliothèque (un banc qui ne la charge pas). */
+function estPratiqueDeDemoMat(pratique) {
+    return typeof BibliothequeUI !== 'undefined' && typeof BibliothequeUI.estPratiqueDeDemo === 'function' && !!BibliothequeUI.estPratiqueDeDemo(pratique);
+}
+
+function verrouillerSupprimerDeDemoMat(pratiqueDeDemo) {
+    const bouton = document.querySelector('[data-action="supprimerPratiqueMaterielActive"]');
+    if (!bouton) return;
+    bouton.disabled = !!pratiqueDeDemo;
+    if (pratiqueDeDemo) bouton.title = MOTIF_SUPPRIMER_EXEMPLE_MAT; else bouton.removeAttribute('title');
+}
+
+/**
  * Supprime une pratique
  */
 async function supprimerPratiqueMateriel(pratiqueId) {
+    // Point 12 (4 déc. 2026) : l'exemple de la démo, en lecture seule, ne se supprime pas depuis la fiche.
+    const visee = (db.getSync(cle('pratiquesConfigurables'), []) || []).find(p => p && p.id === pratiqueId);
+    if (visee && estPratiqueDeDemoMat(visee)) return;
     // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('pratique'))) return;
     if (!confirm('Es-tu sûr de vouloir supprimer cette pratique ?')) {
@@ -3866,8 +3908,11 @@ async function onBlocActifChangeMat(el) {
         // Retouches de la 1.262 (cas 2, tranché par Cowork le 2 déc. 2026) : l'annonce nomme les productions du cours
         // ouvert, celles que la carte compte (elle nommait celles de tous les cours du trimestre). Aucun mot ne change ;
         // le rangement écrit ci-dessus, lui, reste celui du plan (trouvaille n° 3 du rapport du lot, inscrite).
+        // ↻ 4 déc. 2026 (fermer la notation, point 3) : l'annonce dit aussi, en une phrase, combien de productions des
+        // autres cours du trimestre le même geste a rangées (`ailleurs`).
+        const duCoursOuvert = plan.rangees.filter(r => productions.some(p => p && p.id === r.id));
         annonce = F.annonceSecondBloc(Object.assign({}, plan,
-            { rangees: plan.rangees.filter(r => productions.some(p => p && p.id === r.id)) }));
+            { rangees: duCoursOuvert, ailleurs: plan.rangees.length - duCoursOuvert.length }));
     } else if (etaientDeux && !serontDeux) {
         const blocGarde = apres.selection.actif ? 'selection' : 'obligatoires';
         const plan = F.planRevenirAUnBloc(rangementAvant, blocGarde);
