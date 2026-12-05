@@ -47,7 +47,10 @@
         cumulativeSansPoints: 'Le tableau sert aux pratiques dont les résultats s’inscrivent en points ou en niveaux. Dans la pratique de ce groupe-cours, ils viennent de tes évaluations avec une grille : la Liste reste leur vue.',
         cumulativeSansPointsGeste: (enPoints, titre) => `Pour inscrire tes résultats au tableau, ouvre la fiche de la pratique et choisis « ${enPoints} » sous « ${titre} ».`,
         aucunEleve: 'Aucun·e étudiant·e dans ce groupe-cours. Ajoute ta liste dans Cadre › Trimestre pour remplir le tableau.',
-        aucuneProduction: 'Aucune production n’entre dans la note de ta pratique. Crée tes productions dans Conception › Productions.',
+        // MOT PROPOSÉ 2026-12-04 (fermer la notation, point 12) — lu par l'enseignant·e. La troisième phrase est ajoutée :
+        // une production n'entre au tableau que si la case « Consignes transmises » est cochée pour le groupe-cours
+        // (`_assignee`), et le message ne le disait pas. Les deux premières phrases ne changent pas.
+        aucuneProduction: 'Aucune production n’entre dans la note de ta pratique. Crée tes productions dans Conception › Productions. Une production entre au tableau quand la case « Consignes transmises » de cette production est cochée pour ce groupe-cours.',
         sansEchelle: 'Ni tes productions ni ta pratique n’ont d’échelle dont les niveaux portent une valeur : aucun niveau ne peut être saisi.',
         legendeStd: ['Plein : compte dans la note', 'Contour : évaluée, non retenue', 'Pointillé : à saisir', 'Point : évaluée avec une grille'],
         legendeSpe: ['✓ Acceptable', '✗ Non acceptable', 'Pointillé : à saisir', 'Point : évaluée avec une grille'],
