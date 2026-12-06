@@ -77,7 +77,7 @@ describe('la moyenne C de l\'en-tête', () => {
 });
 
 /* BREAK-TEST (6 déc. 2026, js/etudiants.js ; source restaurée) :
- *   3. `&& uneCelluleCMontreUnNombre` retiré de `moyenneC` → rouge : « une pratique présente, aucune production » (« moy=0 % »).
+ *   3. `|| !uneCelluleCMontreUnNombre` retiré de `moyenneCompletionDeLaListe` → rouge : « une pratique présente, aucune production » (« moy=0 % »).
  */
 
 /* BREAK-TESTS (5 déc. 2026, js/etudiants.js ; source restaurée après chacun) :

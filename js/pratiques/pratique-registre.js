@@ -2007,7 +2007,7 @@ function _nomDuGroupeCoursPourRefus(groupe) {
 
 /**
  * Le refus, en clair : il nomme la pratique et les groupes-cours, et dit quoi faire. Nul quand aucun groupe ne l'emploie.
- * MOT PROPOSÉ 2026-12-04 — lu par l'enseignant·e. Chaque phrase nomme la pratique et le groupe-cours dont elle parle.
+ * Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) — lu par l'enseignant·e. Chaque phrase nomme la pratique et le groupe-cours dont elle parle.
  * @param {string} nomPratique
  * @param {string[]} nomsGroupes - les noms affichés des groupes-cours qui emploient la pratique
  * @returns {string|null}

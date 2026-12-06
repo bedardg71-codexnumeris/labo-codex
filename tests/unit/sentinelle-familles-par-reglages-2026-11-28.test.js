@@ -414,6 +414,16 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         const [repere, fichier] = s.split('\n')[0].split(' · ');
         return { repere, fichier, textes: s.split('\n').filter((l) => l.startsWith('> ')).map((l) => l.slice(2).trim()) };
     });
+    // ↻ 6 déc. 2026 (finition du lot « fiches de la notation », point 4 de (f), consigne de Cowork) : dans R1, la phrase du
+    // formatif est REMPLACÉE par les deux phrases proposées au rapport du lot (f), marquées MOT PROPOSÉ dans le glossaire et
+    // pas encore relues par Grégoire. Le reste de R1 est celui du 28 nov., mot pour mot ; le fichier validé reste intact.
+    const R1_FORMATIF_DU_28_NOV = ' Un travail formatif reçoit une pondération de 0 : il reste hors de la note, et cela ne change pas la famille.';
+    const R1_FORMATIF_PROPOSE = ' Dans une pratique cumulative, un travail formatif reçoit une pondération de 0 : ce travail reste hors de la note et la pratique reste cumulative. Dans une pratique hybride, la pondération ne décide pas : c\'est le bloc où la production est rangée qui décide si la production entre dans la note.';
+    const telQuAujourdhui = (repere, texte) => {
+        if (repere !== 'R1') return texte;
+        expect(texte, 'R1 du fichier validé porte la phrase du 28 nov.').toContain(R1_FORMATIF_DU_28_NOV);
+        return texte.replace(R1_FORMATIF_DU_28_NOV, R1_FORMATIF_PROPOSE);
+    };
     /** La source, apostrophes désescapées (les textes vivent dans des chaînes JS entre apostrophes). */
     const source = (f) => lire(f).replace(/\\'/g, '\'');
 
@@ -431,14 +441,14 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         const PARTIS_LE_29 = ['V1', 'V3', 'V7'];
         // ↻ Lot « points i » (2 déc. 2026) : R13 et R14 étaient deux puces de la fiche « i » `construction-pratiques`, partie du catalogue.
         const PARTIS_LE_2_DEC = ['R13', 'R14'];
-        for (const s of sections.filter((x) => !PARTIS_LE_29.includes(x.repere) && !PARTIS_LE_2_DEC.includes(x.repere))) for (const t of s.textes) expect(source(s.fichier), s.repere + ' : ' + t).toContain(t);
+        for (const s of sections.filter((x) => !PARTIS_LE_29.includes(x.repere) && !PARTIS_LE_2_DEC.includes(x.repere))) for (const t of s.textes) expect(source(s.fichier), s.repere + ' : ' + t).toContain(telQuAujourdhui(s.repere, t));
         for (const r of PARTIS_LE_2_DEC) for (const t of sections.find((x) => x.repere === r).textes) expect(source('js/accompagnement-contenu-popup.js'), r).not.toContain(t);
         for (const r of PARTIS_LE_29) expect(source('js/vue-simple.js'), r).not.toContain(sections.find((x) => x.repere === r).textes[0]);
     });
     it('chaque texte est à SA place : la bonne entrée, la bonne ligne', () => {
         const t = (repere) => sections.find(s => s.repere === repere).textes;
         const glossaire = source('js/accompagnement-contenu-terme.js');
-        expect(glossaire).toMatch(new RegExp(`terme: 'CUM — Cumulative',[^}]*definition: '${t('R1')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}',`));
+        expect(glossaire).toMatch(new RegExp(`terme: 'CUM — Cumulative',[^}]*definition: '${telQuAujourdhui('R1', t('R1')[0]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}',`));
         expect(glossaire).toMatch(new RegExp(`terme: 'HYB — Hybride',[^}]*definition: '${t('R2')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}',`));
         // R3 : une phrase AJOUTÉE ; le reste de la définition de PAN n'a pas bougé.
         expect(glossaire).toContain('definition: \'Terme qui désigne les pratiques Standards (STD) et Spécifications (SPE). La Dénotation (DEN) est une PRÉN ; '

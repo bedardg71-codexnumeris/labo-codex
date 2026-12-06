@@ -481,7 +481,7 @@
                 const selonPonderation = etat.obligatoires.repartition === 'ponderation' && window.repartitionSelonPonderationPossible(productions);
                 const sujet = nb === 1 ? 'La production du bloc Obligatoires compte' : `Les ${nb} productions du bloc Obligatoires comptent`;
                 const maniere = nb === 1 ? '' : (selonPonderation ? ', selon la pondération de chacune' : ', à parts égales');
-                // MOT PROPOSÉ 2026-12-04 (cas miroir, le bloc Sélection vide) : la manière passe avant « tant que… », pour
+                // Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc. ; cas miroir, le bloc Sélection vide) : la manière passe avant « tant que… », pour
                 // que la phrase ne finisse pas sur « …est vide, à parts égales ».
                 const suite = parts.selectionVide
                     ? `pour toute la note${maniere}, tant que le bloc Sélection est vide`
@@ -497,7 +497,7 @@
      * La phrase d'un bloc utilisé qui ne contient aucune production.
      *   - Les deux blocs utilisés, l'autre rempli, bloc Obligatoires vide : le texte accepté par Grégoire le 2 déc. 2026,
      *     mot pour mot.
-     *   - MOT PROPOSÉ 2026-12-04 : le bloc Sélection vide (cas miroir) ; chaque phrase y nomme le bloc dont elle parle.
+     *   - Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) : le bloc Sélection vide (cas miroir) ; chaque phrase y nomme le bloc dont elle parle.
      *   - MOT PROPOSÉ 2026-12-04 : un bloc vide sans part à venir à dire (utilisé seul, ou les deux blocs vides). Avant :
      *     « Les 6 meilleures des 0 productions du bloc Sélection comptent pour toute la note. »
      */

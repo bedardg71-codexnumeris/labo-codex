@@ -463,7 +463,10 @@ const GLOSSAIRE = {
         terme: 'CUM — Cumulative',
         categorie: 'Pratiques de notation',
         etape: 'transversal',
-        definition: 'Pratique de notation habituelle, souvent appelée sommative ou traditionnelle : la note est le cumul pondéré des résultats. Toutes les évaluations sommatives comptent, celles du début autant que celles de la fin, chacune selon sa pondération, et aucune note n\'est révisée. Un travail formatif reçoit une pondération de 0 : il reste hors de la note, et cela ne change pas la famille. Dès qu\'une reprise est offerte, la pratique devient hybride.',
+        // MOT PROPOSÉ 2026-12-04 (fiches de la notation, point 4, #483 ; posé le 6 déc.) : les deux phrases du formatif, « Dans une pratique
+        // cumulative… entre dans la note. ». Avant : « Un travail formatif reçoit une pondération de 0 : il reste hors de la note, et cela ne
+        // change pas la famille. »
+        definition: 'Pratique de notation habituelle, souvent appelée sommative ou traditionnelle : la note est le cumul pondéré des résultats. Toutes les évaluations sommatives comptent, celles du début autant que celles de la fin, chacune selon sa pondération, et aucune note n\'est révisée. Dans une pratique cumulative, un travail formatif reçoit une pondération de 0 : ce travail reste hors de la note et la pratique reste cumulative. Dans une pratique hybride, la pondération ne décide pas : c\'est le bloc où la production est rangée qui décide si la production entre dans la note. Dès qu\'une reprise est offerte, la pratique devient hybride.',
         voir: 'Conception › Pratiques'
     },
 

@@ -160,7 +160,7 @@ describe('Point 4 · « Ta note, en clair » quand un bloc utilisé est vide', (
         ]);
     });
 
-    it('MOT PROPOSÉ · le bloc Sélection vide : la fiche ne dit plus « Les 3 meilleures des 0 productions… comptent pour 65 % »', () => {
+    it('validé par Grégoire le 6 déc. · le bloc Sélection vide : la fiche ne dit plus « Les 3 meilleures des 0 productions… comptent pour 65 % »', () => {
         expect(fiche(config({ rangement: ranger([], TROIS) }), TROIS).phrases).toEqual([
             'Le bloc Sélection ne contient encore aucune production. Dès que le bloc Sélection contiendra une production, le bloc Sélection comptera pour 65 %.',
             'Les 3 productions du bloc Obligatoires comptent pour toute la note, à parts égales, tant que le bloc Sélection est vide.'

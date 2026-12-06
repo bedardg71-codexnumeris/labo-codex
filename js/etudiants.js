@@ -756,6 +756,17 @@ function aUneEvaluationDansLaListe(c, p) {
     return c > 0 || p > 0;
 }
 
+/**
+ * La moyenne C de l'en-tête (6 déc. 2026) : celle des actifs dont la complétion est un nombre, les 0 compris ; `null`
+ * (« — ») quand il n'y a aucun nombre, ou quand AUCUNE cellule C de ces actifs ne montre un nombre.
+ */
+function moyenneCompletionDeLaListe(indexActifs, valeursC, valeursP) {
+    const nombres = indexActifs.map(i => valeursC[i]).filter(estUnNombreDeLaListe);
+    const uneCelluleCMontreUnNombre = indexActifs.some(i => estUnNombreDeLaListe(valeursC[i]) && aUneEvaluationDansLaListe(valeursC[i], valeursP[i]));
+    if (nombres.length === 0 || !uneCelluleCMontreUnNombre) return null;
+    return nombres.reduce((s, v) => s + v, 0) / nombres.length;
+}
+
 /** La cellule C d'une ligne : le pourcentage, ou le tiret quand la complétion est inconnue (`Math.round(null)` vaut 0). */
 function celluleCompletionDeLaListe(c, couleur, tiret) {
     return estUnNombreDeLaListe(c)
@@ -970,8 +981,7 @@ function afficherListeEtudiantsConsultation() {
     // AUCUNE cellule C de la colonne ne montre un nombre, l'en-tête n'en montre pas non plus. Dès qu'une cellule en montre
     // un, la moyenne est celle d'avant, au chiffre près (les 0 comptent) : aucune moyenne chiffrée ne bouge.
     const valeursC_actifs = indexActifs.map(i => valeursC_tous[i]).filter(estUnNombreDeLaListe);
-    const uneCelluleCMontreUnNombre = indexActifs.some(i => estUnNombreDeLaListe(valeursC_tous[i]) && aUneEvaluationDansLaListe(valeursC_tous[i], valeursP_tous[i]));
-    const moyenneC = (valeursC_actifs.length > 0 && uneCelluleCMontreUnNombre) ? valeursC_actifs.reduce((s, v) => s + v, 0) / valeursC_actifs.length : null;
+    const moyenneC = moyenneCompletionDeLaListe(indexActifs, valeursC_tous, valeursP_tous);
 
     // Moyenne P : actifs ayant au moins une évaluation (C>0 OU P>0), comme l'Aperçu
     const indexActifsAvecEval = indexActifs.filter(i => aUneEvaluationDansLaListe(valeursC_tous[i], valeursP_tous[i]));

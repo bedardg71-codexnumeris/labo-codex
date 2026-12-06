@@ -1028,7 +1028,7 @@ async function copierPratiqueDansBibliothequeMat(pratique) {
     return importerPratiquesDansBibliotheque([EC ? EC.emporter(pratique) : pratique], { sourceLocale: true });
 }
 
-// MOT PROPOSÉ 2026-12-04 (fiches de la notation, point 2) — lu par l'enseignant·e après « Retirer de ce trimestre ».
+// Validé par Grégoire le 6 déc. 2026, texte inchangé (fiches de la notation, point 2 ; mot du 4 déc.) — lu par l'enseignant·e après « Retirer de ce trimestre ».
 // Texte d'avant : « Pratique retirée de ce trimestre ». Le geste nommé est celui de la colonne « Dans ta bibliothèque ».
 const motRetireeDuTrimestreMat = (nom) => `La pratique « ${nom} » est retirée de ce trimestre. La pratique « ${nom} » reste dans ta bibliothèque : `
     + `le geste « Utiliser dans ce trimestre » ramène la pratique « ${nom} » dans ce trimestre.`;
