@@ -227,6 +227,9 @@ const FORMES_ANTERIEURES_DES_MODELES = Object.freeze({
     'SOM-litterature': Object.freeze([
         Object.freeze({ nom: 'Modèle sommatif', description: 'Pour débuter avec une pratique sommative' })   // jusqu'au 28 nov. 2026
     ]),
+    'SPE-simple': Object.freeze([
+        Object.freeze({ nom: 'Modèle simple', description: 'Pour débuter avec PAN – Spécifications' })   // jusqu'au 3 déc. 2026 (retouches des points « i », livrées en 1.266.0)
+    ]),
     'STD-n-meilleurs': Object.freeze([
         Object.freeze({ nom: 'N meilleures évaluations', description: 'Garde les 7 meilleures évaluations sur 10, valorise la progression' })   // jusqu'au 2 déc. 2026
     ])

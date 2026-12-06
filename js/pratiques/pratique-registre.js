@@ -1251,10 +1251,20 @@ function lireModeleCumulatif() {
  * @returns {number}
  */
 function poidsStrictDeLaProduction(production) {
+    return ponderationSansValeur(production) ? 1 : Number(production.ponderation);
+}
+
+/**
+ * La pondération d'une production est-elle SANS VALEUR (champ vide, illisible, production introuvable) ? C'est le cas
+ * où la cumulative lui donne le poids de 1 (E1) ; une pondération de 0 a une valeur. Séparée le 4 déc. 2026 (fiches de
+ * la notation, point 4, #483) pour que le tableau de notation dise ce cas avec la règle du calcul, sans la recopier.
+ * @param {Object|undefined} production
+ * @returns {boolean}
+ */
+function ponderationSansValeur(production) {
     const brute = production ? production.ponderation : undefined;
-    if (brute === undefined || brute === null || brute === '') return 1;
-    const n = Number(brute);
-    return Number.isFinite(n) ? n : 1;
+    if (brute === undefined || brute === null || brute === '') return true;
+    return !Number.isFinite(Number(brute));
 }
 
 /**
@@ -1964,6 +1974,57 @@ window.NOMBRE_A_RETENIR_PAR_DEFAUT = NOMBRE_A_RETENIR_PAR_DEFAUT;
 window.obtenirPratiqueActive = obtenirPratiqueActive;
 window.obtenirIdPratiqueActive = obtenirIdPratiqueActive;
 window.resoudrePratiqueActive = resoudrePratiqueActive;
+/**
+ * FICHES DE LA NOTATION, POINT 1 (#1057, 4 déc. 2026) — UNE PRATIQUE QU'UN GROUPE-COURS EMPLOIE NE SE SUPPRIME PAS.
+ * Les groupes-cours du trimestre qui désignent la pratique (`groupesCours[].pratiqueId`), comparaison normalisée comme
+ * `getCoursUtilisantPratique`. Lecteur unique des chemins qui suppriment une pratique du trimestre : la fiche et le
+ * menu ⋮ (pratiques-gestion.js), le gestionnaire (pratique-manager.js), l'onglet Données (donnees-v2.js).
+ * Avant : la pratique partait, le pointeur du groupe restait, et plus aucune note ne se calculait.
+ * @returns {Array<Object>} les groupes-cours, tels qu'enregistrés
+ */
+function groupesCoursEmployantLaPratique(pratiqueId) {
+    if (!pratiqueId) return [];
+    const groupes = db.getSync(cle('groupesCours'), []);
+    const visee = normaliserIdPratique(pratiqueId);
+    return (Array.isArray(groupes) ? groupes : []).filter(g => g && g.pratiqueId && normaliserIdPratique(g.pratiqueId) === visee);
+}
+
+/** Le nom d'un groupe-cours comme l'application l'affiche (recalculé ; le nom enregistré en repli). */
+function _nomDuGroupeCoursPourRefus(groupe) {
+    if (typeof nomAfficheGroupeCours === 'function') return nomAfficheGroupeCours(groupe);
+    return groupe.nom || groupe.id || '';
+}
+
+/**
+ * Le refus, en clair : il nomme la pratique et les groupes-cours, et dit quoi faire. Nul quand aucun groupe ne l'emploie.
+ * Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) — lu par l'enseignant·e. Chaque phrase nomme la pratique et le groupe-cours dont elle parle.
+ * @param {string} nomPratique
+ * @param {string[]} nomsGroupes - les noms affichés des groupes-cours qui emploient la pratique
+ * @returns {string|null}
+ */
+function messageRefusSuppressionPratiqueEmployee(nomPratique, nomsGroupes) {
+    const noms = (nomsGroupes || []).filter(Boolean);
+    if (noms.length === 0) return null;
+    const pratique = `la pratique « ${nomPratique || 'sans nom'} »`;
+    const cites = noms.map(n => `« ${n} »`);
+    const liste = cites.length === 1 ? cites[0] : `${cites.slice(0, -1).join(', ')} et ${cites[cites.length - 1]}`;
+    const un = noms.length === 1;
+    return `Impossible de supprimer ${pratique}.\n\n`
+        + `${un ? 'Le groupe-cours' : 'Les groupes-cours'} ${liste} ${un ? 'emploie' : 'emploient'} ${pratique}.\n\n`
+        + `Choisis d'abord une autre pratique pour ${un ? 'ce groupe-cours' : 'ces groupes-cours'}, dans Cadre › Trimestre. `
+        + `Ensuite, ${pratique} pourra être supprimée.`;
+}
+
+/** Le refus pour une pratique du trimestre : le message, ou nul si aucun groupe-cours ne la désigne. */
+function refusSuppressionPratiqueEmployee(pratique) {
+    if (!pratique || !pratique.id) return null;
+    return messageRefusSuppressionPratiqueEmployee(pratique.nom, groupesCoursEmployantLaPratique(pratique.id).map(_nomDuGroupeCoursPourRefus));
+}
+
+window.ponderationSansValeur = ponderationSansValeur;
+window.groupesCoursEmployantLaPratique = groupesCoursEmployantLaPratique;
+window.messageRefusSuppressionPratiqueEmployee = messageRefusSuppressionPratiqueEmployee;
+window.refusSuppressionPratiqueEmployee = refusSuppressionPratiqueEmployee;
 window.designerPratiqueActive = designerPratiqueActive;
 window.trouverPratiqueEnBibliotheque = trouverPratiqueEnBibliotheque;
 window.obtenirTypePratiqueActive = obtenirTypePratiqueActive;

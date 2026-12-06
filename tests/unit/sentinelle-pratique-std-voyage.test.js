@@ -292,8 +292,12 @@ describe('V8 · les accroches du lot dans le code', () => {
 
     it('garder : la pratique du trimestre, emportée, par l\'écriture de la bibliothèque en source locale ; aucune écriture du trimestre', () => {
         const garder = corps('garderPratiqueDansBibliotheque');
-        expect(garder).toMatch(/importerPratiquesDansBibliotheque\(\[EC \? EC\.emporter\(pratique\) : pratique\], \{ sourceLocale: true \}\)/);
-        expect(garder).not.toMatch(/setSync|db\.modifier|db\.set\(|removeSync/);
+        // ↻ 4 déc. 2026 (fiches de la notation, point 2, #1066) : l'écriture est extraite (`copierPratiqueDansBibliothequeMat`),
+        // parce que « Retirer de ce trimestre » la lit aussi. La même ligne, un cran plus bas.
+        expect(garder).toContain('await copierPratiqueDansBibliothequeMat(pratique)');
+        const copier = corps('copierPratiqueDansBibliothequeMat');
+        expect(copier).toMatch(/importerPratiquesDansBibliotheque\(\[EC \? EC\.emporter\(pratique\) : pratique\], \{ sourceLocale: true \}\)/);
+        expect(garder + copier).not.toMatch(/setSync|db\.modifier|db\.set\(|removeSync/);
     });
 
     it('les deux imports d\'un autre trimestre passent par `importerPratiqueDepuisTrimestre`, qui dépose avant de copier', () => {

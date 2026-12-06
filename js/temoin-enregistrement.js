@@ -48,7 +48,8 @@
 // ne le réannonce donc pas à chaque auto-enregistrement (toutes les 1,5 s pendant
 // qu'on évalue). Seul le visuel réapparaît.
 //
-// Placement : en bas à gauche (sous 780 px, le « Non enregistré » prend place DANS la page,
+// Placement : en bas à gauche — le « Enregistré » passe en bas à droite ou au centre quand sa place couvrirait un
+// bouton (4 déc. 2026, `choisirLaPlaceDuSucces`) — (sous 780 px, le « Non enregistré » prend place DANS la page,
 // en tête du contenu — #1240 et lot 3, voir `placeDansLaPage`), loin du témoin du Codex (menu du haut, D4 / lot F)
 // et des toasts (en haut à droite). #986 : AU-DESSUS du clavier à l'écran de l'iPad,
 // qui le cachait (constat de Grégoire, 29 sept.) — voir `placerAuDessusDuClavier`. `pointer-events: none` hors du bouton Fermer :
@@ -208,6 +209,65 @@
     }
 
     /**
+     * FERMER LA NOTATION, POINT 6 (4 déc. 2026) — « ENREGISTRÉ » NE COUVRE PAS UN BOUTON. La règle est celle de #1240
+     * (« il ne doit jamais couvrir un bouton »), tenue jusqu'ici pour le seul « Non enregistré ». Le « Enregistré »,
+     * passager, flotte en bas à gauche : en vue simple, c'est exactement où se tient « Ouvrir le tableau » dès que
+     * l'écran « Ta pratique de notation » dépasse la fenêtre (mesuré sous Chromium à 1180 × 700 : bouton de y = 609 à
+     * 655, témoin de y = 652 à 684, mêmes x). Aucune place fixe n'est libre partout (en bas à droite, les boutons
+     * « Régler » : essayé, refusé par le banc). Le témoin choisit donc sa place quand il parle : en bas à gauche, sa
+     * place de toujours, sinon en bas à droite, sinon au centre — la première qui ne couvre ni bouton, ni lien, ni champ.
+     * Si les trois en couvrent un, il reste à gauche, comme avant. Il ne capte toujours aucun pointeur.
+     * Le « Non enregistré » ne bouge pas : sa place à gauche et dans la page est mesurée (27 sept., #1240).
+     */
+    const PLACES_DU_SUCCES = ['', 'temoin-a-droite', 'temoin-au-centre'];
+    const CE_QUI_SE_TOUCHE = 'button, a[href], input, select, textarea, label, [role="button"], [data-action]';
+    let suiviDePlace = 0;
+
+    function _poserLaPlace(temoin, place) {
+        PLACES_DU_SUCCES.forEach((classe) => { if (classe) temoin.classList.toggle(classe, classe === place); });
+    }
+
+    /** Le « Enregistré », à sa place actuelle, est-il posé sur quelque chose qui se touche ? Cinq points : ses coins et son centre. */
+    function _succesCouvreUnBouton(temoin) {
+        const succes = temoin.querySelector('.temoin-enregistrement-succes.visible');
+        if (!succes || typeof document.elementFromPoint !== 'function') return false;
+        const r = succes.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return false;
+        const points = [[r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2],
+            [(r.left + r.right) / 2, (r.top + r.bottom) / 2]];
+        // Le témoin ne capte aucun pointeur : `elementFromPoint` rend ce qu'il survole.
+        return points.some(([x, y]) => { const dessous = document.elementFromPoint(x, y); return !!(dessous && dessous.closest && dessous.closest(CE_QUI_SE_TOUCHE)); });
+    }
+
+    /** Garde la place tenue tant qu'elle ne couvre rien (le témoin ne saute pas sans raison) ; sinon, la première place libre. */
+    function choisirLaPlaceDuSucces() {
+        const temoin = document.getElementById(ID);
+        if (!temoin || !temoin.querySelector('.temoin-enregistrement-succes.visible')) return false;
+        if (!_succesCouvreUnBouton(temoin)) return true;
+        for (const place of PLACES_DU_SUCCES) {
+            _poserLaPlace(temoin, place);
+            if (!_succesCouvreUnBouton(temoin)) return true;
+        }
+        _poserLaPlace(temoin, '');
+        return true;
+    }
+
+    /**
+     * La place se choisit dès que le témoin parle, puis à chaque image tant qu'il est visible (deux secondes) : l'écran
+     * qui vient d'écrire se redessine souvent après coup (en vue simple, le message « Reprise enregistrée. » pousse les
+     * boutons vers le bas), et la page peut défiler sous lui.
+     */
+    function suivreLaPlaceDuSucces() {
+        suiviDePlace += 1;
+        const ceSuivi = suiviDePlace;
+        const image = () => {
+            if (ceSuivi !== suiviDePlace || !choisirLaPlaceDuSucces()) return;
+            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(image);
+        };
+        image();
+    }
+
+    /**
      * Lot F (D4) : une écriture réussie de l'usager rend le codex « pas à jour ». Le
      * témoin l'annonce par un événement ; `codex.js` l'écoute (un seul point d'accroche,
      * et ce module ne connaît pas le codex). Appelé par `enregistre`, et directement par
@@ -226,6 +286,7 @@
         const succes = temoin.querySelector('.temoin-enregistrement-succes');
         if (succes.textContent !== 'Enregistré') succes.textContent = 'Enregistré';
         succes.classList.add('visible');
+        suivreLaPlaceDuSucces();   // point 6 du 4 déc. 2026 : pas sur un bouton
         clearTimeout(minuterieEnregistre);
         minuterieEnregistre = setTimeout(() => succes.classList.remove('visible'), DUREE_ENREGISTRE_MS);
     }
@@ -237,6 +298,8 @@
         cleEchec = cle === undefined ? '' : cle;
         clearTimeout(minuterieEnregistre);
         temoin.querySelector('.temoin-enregistrement-succes').classList.remove('visible');
+        suiviDePlace += 1;
+        _poserLaPlace(temoin, '');   // le « Non enregistré » garde sa place mesurée, à gauche
         const echec = temoin.querySelector('.temoin-enregistrement-echec');
         const debut = verdict ? String(verdict) : 'Non enregistré';
         echec.querySelector('.temoin-enregistrement-echec-texte').textContent = geste
