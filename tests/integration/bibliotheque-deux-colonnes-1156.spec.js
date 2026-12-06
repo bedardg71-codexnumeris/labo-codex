@@ -603,7 +603,7 @@ test('pratiques : ⋮, les libellés et leurs actions ; la phrase dans la confir
     await ouvrirBibliotheque(page, 'pratiques');
     await expect(rangee(page, 'pratiques', 'bibliotheque', 'Modèle simple').locator('.biblio2-kebab')).toHaveCount(0);
 
-    const rt = () => rangee(page, 'pratiques', 'trimestre', 'PAN – Spécifications (démo)');
+    const rt = () => rangee(page, 'pratiques', 'trimestre', 'Par spécifications (démo)');
     const id = await rt().getAttribute('data-biblio-item-id');
     let menu = await ouvrirMenu(rt());
     await expect(menu.locator('.biblio-menu-item')).toHaveText(['Dupliquer', 'Exporter pour partager', 'Exporter (JSON)', 'Retirer de ce trimestre', 'Supprimer définitivement']);
@@ -643,7 +643,7 @@ test('pratiques : ⋮, les libellés et leurs actions ; la phrase dans la confir
     // ↻ 4 déc. 2026 (fiches de la notation, point 1, #1057) : « Hybride (démo) » est la pratique que le groupe-cours de la
     // démo emploie ; sa suppression est maintenant refusée (fiches-notation-pratique-employee). La pratique de la démo
     // sans exemplaire s'éprouve sur celle qu'aucun groupe n'emploie.
-    for (const nom of ['Modèle cumulatif', 'PAN – Spécifications (démo)']) {
+    for (const nom of ['Modèle cumulatif', 'Par spécifications (démo)']) {
         const r = rangee(page, 'pratiques', 'trimestre', nom);
         await r.locator('.biblio2-kebab').click();
         await r.getByRole('menuitem', { name: 'Supprimer définitivement' }).click();
@@ -652,7 +652,7 @@ test('pratiques : ⋮, les libellés et leurs actions ; la phrase dans la confir
     await expect(rangee(page, 'pratiques', 'bibliotheque', 'Modèle cumulatif').locator('.biblio2-passage')).toHaveCount(1);
     expect(questions).toEqual([
         `Supprimer définitivement la pratique «Modèle cumulatif» ?\n\nCette action est irréversible.\n\n${PHRASE_EXEMPLAIRE}`,
-        'Supprimer définitivement la pratique «PAN – Spécifications (démo)» ?\n\nCette action est irréversible.'
+        'Supprimer définitivement la pratique «Par spécifications (démo)» ?\n\nCette action est irréversible.'
     ]);
 });
 

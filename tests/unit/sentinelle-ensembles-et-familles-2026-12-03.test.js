@@ -110,7 +110,7 @@ describe('C · une seule liste de noms de familles : le registre', () => {
 
 describe('D · … et dans les phrases du code', () => {
     it.each(FICHIERS_FAMILLES)('%s', (fichier) => {
-        // Une pratique FOURNIE garde son nom (« PAN – Spécifications (démo) ») : ce n'est pas un nom de famille.
+        // Une pratique FOURNIE garde son nom (« Par spécifications (démo) » depuis la 1.267.0) : ce n'est pas un nom de famille.
         const restes = phrasesDuCode(fichier).filter((p) => ANCIENNE_FAMILLE.test(p.texte) && !/\(démo\)/.test(p.texte));
         expect(restes.map((p) => `${p.ou} ${p.texte}`)).toEqual([]);
     });
