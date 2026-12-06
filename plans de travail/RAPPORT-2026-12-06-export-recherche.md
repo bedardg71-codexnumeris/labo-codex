@@ -1,9 +1,9 @@
 # Rapport — l'export anonymisé pour la recherche, format 1.4 (6 déc. 2026)
 
-**Les quatre fiches sont codées, et #1073 est corrigée.** Rien n'est en ligne : aucun push sur `main`, une demande de fusion en brouillon. Aucun arrêt (aucune note ne bouge, aucun texte d'étudiant·e, aucune donnée enregistrée réécrite, aucun champ nominatif laissé dans l'export). Une suppression au sens strict : l'export ne lit plus trois champs, par décision du 15 oct. (#1074) — c'est la fiche elle-même.
+**Les quatre fiches sont codées, et #1073 est corrigée. Quatre points restent à trancher par toi (§ 5), dont un écart à la consigne : un lecteur 1.3 qui parcourt `resultats_ulterieurs` sans garde casse.** Rien n'est en ligne : aucun push sur `main`, une demande de fusion en brouillon. Aucun arrêt (aucune note ne bouge, aucun texte d'étudiant·e, aucune donnée enregistrée réécrite, aucun champ nominatif laissé dans l'export). Une suppression au sens strict : l'export ne lit plus trois champs, par décision du 15 oct. (#1074) — c'est la fiche elle-même.
 
-- **Branche** : `lot/export-recherche-2026-12-06`, partie de `origin/main` (`e874691c2`, la 1.266.1). Trois commits : `87bd43b` (#1073), `aa2ffbc` (les quatre fiches, format 1.4), puis le commit de la relecture croisée et de ce rapport.
-- **Fichiers de code touchés** : `js/trimestres.js`, `js/export-resultats-finaux.js` ; dans `index.html`, deux jetons `?v=` (`20261205a`, le jour du build exigé par le crochet anti-cache). Aucun fichier interdit, aucune zone protégée.
+- **Branche** : `lot/export-recherche-2026-12-06`, partie de `origin/main` (`e874691c2`, la 1.266.1). Commits : `87bd43b` (#1073), `aa2ffbc` (les quatre fiches, format 1.4), un rapport provisoire, puis le commit des corrections de la relecture croisée avec ce rapport.
+- **Fichiers de code touchés** : `js/trimestres.js`, `js/export-resultats-finaux.js` ; dans `index.html`, deux jetons `?v=` (`20261205b`, le jour du build exigé par le crochet anti-cache). Aucun fichier interdit, aucune zone protégée.
 - **Reste, hors de portée de cette session** : Safari réel et l'iPad ; le verdict WebKit du Mac ; la fusion.
 
 ## 1. Par fiche
@@ -25,9 +25,9 @@
 ### #1061 — les captures hebdomadaires partent
 
 - **Mesuré** : l'export lisait `cle('snapshots')` (l. 1988) ; le seul écrivain range sous `cle('snapshots') + '_' + obtenirIdContexteActif()` (`cleSnapshots`, `js/snapshots.js:87-93`). Dans la démo, sous Chromium, sur le code corrigé : 30 captures exportées, 10 élèves chacune ; avant, 0.
-- **Fait** : `capturesHebdomadairesExportees` (`js/trimestres.js:2002`) lit la clé du contexte actif, entière ; puis celles des autres groupes-cours du même cours, dont elle ne garde que les lignes des élèves exportés (une capture qui n'en garde aucune ne part pas). Chaque capture porte `contexte_capture`.
-- **Essai** : même banc, bloc #1061 (5 essais) : les captures du contexte actif partent ; celles d'un groupe-cours non exporté ne partent pas et son élève ne reçoit aucun code ; « Cours (tous groupes) » ; l'élève supprimé (#1013) ; une clé absente ou illisible. Break-tests : retour à la clé nue (3 rouges) ; fuite des lignes d'un groupe non exporté (3 rouges).
-- **Commit** : `aa2ffbc`.
+- **Fait** : `capturesHebdomadairesExportees` (`js/trimestres.js`) lit la clé du contexte actif, puis celles des groupes-cours du même cours. Une règle pour toutes : seules partent les lignes des élèves que l'export emporte, et une capture qui n'en garde aucune ne part pas. Chaque capture porte `contexte_capture`.
+- **Essai** : même banc, bloc #1061 (8 essais) : les captures du contexte actif partent ; celles d'un groupe-cours sans élève exporté ne partent pas ; « Cours (tous groupes) » sous la forme réelle d'`infoCours` ; un même DA dans un autre cours ; une capture sous le cours et une sous le groupe-cours ; un DA sorti de la liste ; l'élève supprimé (#1013) ; une clé absente ou illisible. Break-tests, sur le code final : retour à la clé nue (5 rouges) ; lignes hors liste (4 rouges) ; autre cours lu (3 rouges).
+- **Commit** : `aa2ffbc`, puis le commit de la relecture (la règle unique).
 
 ### #584 — les deux repères partent
 
@@ -51,9 +51,9 @@
 | copie non recevable : `criteres` vide, `note_finale` et `niveau_final` à `null` | changement de valeur, clés inchangées | commentaire |
 | `calculs.snapshots_hebdomadaires` n'est plus vide ; `[].contexte_capture` | correctif et ajout | `meta.champs_ajoutes`, commentaire |
 | `contexte.echelles[].seuil_minimal_reussite`, `.seuil_maitrise` | ajout | `meta.champs_ajoutes`, commentaire |
-| `meta.champs_retires`, `meta.champs_ajoutes` | ajout | — |
+| `meta.champs_retires`, `meta.champs_ajoutes`, `meta.notes_format` | ajout | `meta.champs_ajoutes` |
 
-`version_format` passe de `1.3` à `1.4`, avec la liste en commentaire au-dessus (`js/trimestres.js`, vers l. 2125), comme les versions d'avant. **Un lecteur du format 1.3 ne casse pas** : un essai le parcourt champ par champ, y compris `e.profil.programme` (lu « absent »). `meta.champs_ajoutes` répond à la réserve de #584 : dans un fichier d'avant 1.4, l'absence des repères ne veut pas dire « aucun repère posé ».
+`version_format` passe de `1.3` à `1.4`, avec la liste en commentaire au-dessus (`js/trimestres.js`, vers l. 2125), comme les versions d'avant. **Un lecteur du format 1.3 ne casse pas, à une exception près, dite** : un essai le parcourt champ par champ, y compris `e.profil.programme` (lu « absent ») ; un second essai montre qu'un lecteur qui parcourt `resultats_ulterieurs` sans garde lève une erreur (§ 5, point 1). `meta.notes_format` dit en clair, dans le fichier, ce qui change de valeur sans changer de nom. `meta.champs_ajoutes` répond à la réserve de #584 : dans un fichier d'avant 1.4, l'absence des repères ne veut pas dire « aucun repère posé ».
 
 **Source ou stock** (« tarir n'est pas réparer ») : source seulement. Les fichiers déjà remis à des chercheurs gardent le programme, les services adaptés, les résultats ultérieurs et les niveaux des copies non recevables, et n'ont aucune capture. Rien dans l'application ne peut les atteindre.
 
@@ -65,7 +65,27 @@
 
 ## 5. La relecture croisée
 
-À COMPLÉTER
+Un sous-agent neuf, sans mon contexte, a relu le diff entier (`e874691c2..aa2ffbc`) contre le texte du mandat et les entrées du BACKLOG. Onze constats, aucun bloquant. Il a aussi vérifié et trouvé corrects : aucun fichier interdit, `index.html` limité aux jetons, ni `console.*` ni écriture en base, le zéro-dette, les trois sites de #1249, tout `exportData` relu sans champ nominatif.
+
+**Corrigés** :
+
+| Constat | Ce que j'en ai fait |
+|---|---|
+| 2. Trois changements de valeur n'étaient dits que dans le code | `meta.notes_format` : cinq phrases dans le fichier (essai, break-test) |
+| 6. La règle des captures dépendait du mode ; une ligne d'un DA sorti de la liste partait dans le contexte actif, avec un code neuf | une règle unique : seules les lignes des élèves exportés ; commentaire réécrit ; essai, break-test |
+| 7. Deux essais de #1061 ne prouvaient pas leur titre (forme d'`infoCours` irréelle ; « autre cours » non discriminant) | forme réelle ; même DA dans deux cours ; capture sous le cours et sous le groupe-cours |
+| 8. L'en-tête du banc citait un rapport absent de HEAD | le rapport est commité |
+| 9. Commentaire inexact dans #1073 | réécrit |
+| 10. Noms cherchés entre guillemets, pause fixe dans le banc Chromium | recherche nue, prénom ajouté ; la pause est devenue une condition (le crochet de push l'avait refusée aussi) |
+
+**À trancher par toi** (laissés, décrits, avec recommandation) :
+
+1. **Écart à la consigne : `resultats_ulterieurs` absent casse un lecteur 1.3 strict.** Le format 1.2 promettait « jamais un champ absent ». Deux demandes du mandat se contredisent ici : « ne contient plus aucun des champs retirés » et « un lecteur 1.3 ne doit pas casser ». J'ai gardé l'absence : une liste vide se lirait « aucun résultat ultérieur » dans une analyse longitudinale, sans bruit ; une erreur fait ouvrir le fichier, où `champs_retires` et `notes_format` le disent. **Recommandation : garder l'absence.** L'inverse tient en une ligne (`resultats_ulterieurs: []`) et un essai à inverser, déjà écrit.
+2. **Les repères exportés peuvent contredire ceux que l'application applique.** Pour une échelle de départ restée sans seuils, l'export écrit `null` alors que `pattern` et `rai` des captures ont pu être calculés avec D et M prêtés. C'est dit dans `notes_format`. **Recommandation : laisser** (exporter un seuil que personne n'a posé serait exporter une supposition) ; l'autre voie serait un troisième champ, « seuils appliqués ».
+3. **Une capture ancienne peut porter la note d'une copie déclarée non recevable ensuite.** Une capture garde ses valeurs jusqu'à « Recalculer les captures » ; son P peut inclure la copie. #1061 ouvre ce chemin (avant, rien ne partait). Source ou stock : stock, chez l'enseignant·e. Dit dans `notes_format`. **Recommandation : laisser**, et dire à qui exporte de recalculer les captures d'abord ; réécrire les captures d'office est exclu.
+4. **Les gestes RLO d'une copie non recevable partent toujours** (`actions`, `ratios_cognitifs`), sans son niveau. Ce ne sont pas des niveaux, mais c'est une observation de la copie ; ta décision du 8 nov. ne le dit pas. **Recommandation : les retirer aussi** (`observe` resterait) ; je ne l'ai pas fait sans toi.
+
+Constat 11 (rien dans le diff pour #1086 et #1076) : conforme, ils sont au § 2.
 
 ## 6. Suppositions nommées, trouvailles, textes
 
@@ -73,9 +93,9 @@
 
 1. **La note d'une copie non recevable ne part pas** (`null`), parce qu'elle est calculée de ses niveaux ; précédent : `sansNoteNiNiveauxSiNonRecevable` (`js/synthese-retroaction-data.js`). Pas 0 : ce que la pratique en fait se lit dans les indices.
 2. **Un « soupçon » ne part pas comme statut** : ce n'est pas une non-recevabilité, et l'exporter serait une donnée neuve qui sort.
-3. **`profil` reste, vide**, pour le lecteur 1.3 ; **`resultats_ulterieurs` n'est pas gardé en liste vide** : une liste vide se lirait « aucun résultat », pas « non exporté ».
+3. **`profil` reste, vide**, pour le lecteur 1.3 ; **`resultats_ulterieurs` n'est pas gardé en liste vide** (§ 5, point 1).
 4. **Les repères partent tels qu'enregistrés**, sans les seuils prêtés à l'échelle de départ : « une supposition exportée est indiscernable d'une mesure » (commentaire de #542, même fonction).
-5. **« Chaque groupe-cours exporté »** : le contexte actif, plus les groupes-cours du même cours dont des élèves partent. Ce sont les élèves déjà filtrés qui décident, pas une recopie de la règle « tous groupes ».
+5. **« Chaque groupe-cours exporté »** : le contexte actif, plus les groupes-cours du même cours. Ce sont les élèves déjà filtrés qui décident des lignes, pas une recopie de la règle « tous groupes ». Conséquence : une ligne de capture d'un DA qui n'est plus dans la liste ne part pas, alors que ses présences et ses évaluations partent encore (code d'avant, non touché ; #1013 ne couvre que les élèves supprimés depuis le 2 oct.).
 6. **Le nom `contexte_capture`** plutôt que `id_groupe_cours` : dans la démo, les captures sont rangées sous l'identifiant du COURS (`demo_snapshots_demo-cours`), pas d'un groupe-cours.
 7. **Colonne « Cours » du CSV** : le nom du cours, comme dans la démo ; le code seulement s'il n'y a pas de nom.
 
@@ -89,7 +109,11 @@
 
 ## 7. Comptes finaux
 
-À COMPLÉTER
+- **Vitest entier**, depuis `tests/`, sur l'arbre final : 1 018 fichiers, 13 790 tests, tous verts. (Sur `e874691c2` : 1 017 fichiers.)
+- **Chromium, bancs du lot** : `export-recherche-format-1-4.spec.js` 2 sur 2 ; `eleve-supprime-masque-1013.spec.js` (il joue l'export recherche) 2 sur 2, sur l'arbre final.
+- **Chromium, bancs d'export et d'archivage** (16 fichiers, sur `aa2ffbc`) : 43 verts, 3 rouges. **Les trois sont rouges aussi sur `origin/main`** (rejoués dans un arbre à part) et ne touchent aucun fichier du lot : `1028-archiver-copies.spec.js:245` (attend « 193,0 Ko », lit « 188,5 Ko »), `e1-archiver-trimestre.spec.js:141`, `reserve-1025-ouvrir-archive-par-tranches.spec.js:159`. Non corrigés.
+- **Break-tests** : 14 joués, chacun fait rougir au moins un essai ; le code est revenu à l'octet près après chacun.
+- Le crochet de commit ne compare pas les noms à la liste privée (elle n'existe pas dans ce conteneur) : tous les noms des essais sont fictifs (`Tremblay-Banc`, `Alpaga`, `DEMO…`).
 
 ## 8. Trois gestes pour toi (aperçu, Chrome sur l'iPad, dans la démo)
 
@@ -97,4 +121,4 @@ Chacun a été joué sous Chromium d'abord (`export-recherche-format-1-4.spec.js
 
 1. **Entre dans la démo, puis Réglages › Données › « Captures et recherche » › « Générer l'export anonymisé ».** Deux fichiers se téléchargent. Attendu : `monitorage_demo_anonyme_<date>.json` et `table_correspondance_demo_PRIVE_<date>.json`.
 2. **Ouvre le fichier `…_anonyme_…` et cherche `snapshots_hebdomadaires`.** Attendu : une liste pleine (30 captures dans la démo, 10 élèves chacune) ; avant, `[]`. Plus haut, `version_format` vaut `1.4`.
-3. **Dans le même fichier, cherche `programme`, puis `plagiat`.** Attendu : `programme` n'apparaît qu'une fois, dans `champs_retires` ; `plagiat` apparaît une fois, sur une copie dont `criteres` est `{}` et `note_finale` est `null`.
+3. **Dans le même fichier, cherche `programme`, puis `"non_recevable": "plagiat"`.** Attendu : `programme` n'apparaît qu'une fois, dans `champs_retires` ; la copie « plagiat » de la démo porte `criteres` à `{}` et `note_finale` à `null`.

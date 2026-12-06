@@ -158,8 +158,8 @@ describe('#902 — le fichier anonymisé reste anonyme', () => {
  */
 describe('#908 — l\'en-tête du fichier dit ce que l\'application calcule', () => {
     // Les clés du fichier AVANT #908 (le diff du lot ne touche que des valeurs : mesuré sur le fichier produit).
-    // 6 déc. 2026 (format 1.4) : +2, `champs_retires` (#1074) et `champs_ajoutes` (#584) — le fichier dit lui-même ce qui a changé.
-    const CLES_META = ['version_monitorage', 'version_format', 'champs_retires', 'champs_ajoutes', 'date_export', 'trimestre', 'anonymisation'];
+    // 6 déc. 2026 (format 1.4) : +3, `champs_retires` (#1074), `champs_ajoutes` (#584) et `notes_format` — le fichier dit lui-même ce qui a changé.
+    const CLES_META = ['version_monitorage', 'version_format', 'champs_retires', 'champs_ajoutes', 'notes_format', 'date_export', 'trimestre', 'anonymisation'];
     const CLES_CALCULS = ['description', 'formules', 'snapshots_hebdomadaires', 'unites', 'indices_finaux', 'performance_par_critere'];
 
     // La version du dépôt, lue là où `release.mjs` l'écrit — jamais une constante recopiée ici.

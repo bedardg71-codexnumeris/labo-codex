@@ -109,7 +109,8 @@ function construireLignesSynthese(etudiants, contexte, simuler) {
         return [
             e.da, e.nom, e.prenom,
             // #1073 (6 déc. 2026) : le groupe du contexte quand il en porte un (la démo, les anciens espaces) ;
-            // sinon celui de la fiche de l'élève — la fiche de cours d'aujourd'hui n'a pas de numéro de groupe.
+            // sinon celui de la fiche de l'élève — `infoCours` n'a pas de groupe en « Cours (tous groupes) », ni
+            // tant qu'aucun groupe-cours ne l'a écrit.
             ctx.groupe || e.groupe || '', ctx.cours || '', ctx.trimestre || '',
             ctx.pratiqueCode || '', ctx.pratiqueNom || '',
             note, statut, nonComptees

@@ -1972,7 +1972,22 @@
         'contexte.echelles[].seuil_maitrise',
         'observations.evaluations[].non_recevable',
         'calculs.snapshots_hebdomadaires[].contexte_capture',
-        'profilsRLO[].non_recevable'
+        'profilsRLO[].non_recevable',
+        'meta.champs_retires',
+        'meta.champs_ajoutes',
+        'meta.notes_format'
+    ]);
+
+    /**
+     * Ce qui change de VALEUR au format 1.4 sans changer de nom, et ce qu'un champ neuf ne dit pas : écrit dans le
+     * fichier (`meta.notes_format`), parce qu'un jeu de données part sans le code qui l'a produit.
+     */
+    const NOTES_DU_FORMAT_1_4 = Object.freeze([
+        'Une copie non recevable (non_recevable : « plagiat » ou « ia ») part sans ses niveaux : criteres vide, note_finale et niveau_final à null (jamais 0). Avant 1.4, ces champs portaient ses niveaux et sa note, sans statut.',
+        'performance_par_critere ne compte plus les copies non recevables : nb_evaluations et taux_maitrise ne se comparent pas tels quels à ceux d\'un fichier 1.3.',
+        'resultats_ulterieurs est absent (et non une liste vide) : ces résultats ne sont plus exportés, ce qui ne veut pas dire qu\'il n\'y en a pas.',
+        'seuil_minimal_reussite et seuil_maitrise sont les repères ENREGISTRÉS sur l\'échelle ; null = aucun repère enregistré. Pour une échelle de départ restée sans seuils, l\'application lit D et M sur ses écrans (dépistage, niveau RàI) : pattern et rai des captures peuvent donc avoir été calculés avec ces seuils alors que l\'échelle exportée porte null.',
+        'snapshots_hebdomadaires était vide dans tout fichier d\'avant 1.4 (défaut de lecture) : son absence n\'y veut rien dire. Une capture garde les valeurs du jour où elle a été prise : son P peut inclure une copie déclarée non recevable ensuite. Une même semaine peut sortir sous plusieurs contexte_capture.'
     ]);
 
     /**
@@ -1987,42 +2002,40 @@
     }
 
     /**
-     * #1061 — les captures hebdomadaires que l'export emporte : celles des élèves qu'il exporte, lues là où les
-     * écrivains les rangent (`cle('snapshots') + '_' + <contexte>`, `cleSnapshots` de snapshots.js).
-     *   - Le contexte ACTIF (`obtenirIdContexteActif`, la règle de `cleSnapshots`) : ses captures partent entières.
-     *   - Les autres groupes-cours du même cours : seulement les lignes des élèves exportés, et une capture qui n'en
-     *     garde aucune ne part pas. En « Cours (tous groupes) », les élèves de ces groupes partent aussi ; hors de ce
-     *     mode, aucune de leurs lignes n'est retenue. La règle du mode n'est pas recopiée ici : ce sont les élèves
-     *     déjà filtrés par `obtenirDonneesSelonMode` qui décident.
-     * Chaque capture rendue est une COPIE qui porte `_idContexte` ; rien n'est écrit.
+     * #1061 — les captures hebdomadaires que l'export emporte, lues là où les écrivains les rangent
+     * (`cle('snapshots') + '_' + <contexte>`, `cleSnapshots` de snapshots.js).
+     * UNE RÈGLE, la même pour chaque clé lue : seules partent les lignes des élèves que l'export emporte (la liste
+     * déjà filtrée par `obtenirDonneesSelonMode`), et une capture qui n'en garde aucune ne part pas. La règle du
+     * contexte n'est donc pas recopiée ici. Une ligne dont le DA n'est plus dans la liste ne part pas (#1013).
+     * Clés lues : le contexte ACTIF (`obtenirIdContexteActif`, la règle de `cleSnapshots`), puis les groupes-cours
+     * du même cours — leurs élèves partent dès que la liste les porte (« Cours (tous groupes) », ou un groupe seul
+     * dont les fiches portent le `coursId` du cours).
+     * ⚠ Une même semaine peut donc sortir plusieurs fois pour un·e élève (capture prise sous le cours, puis sous son
+     * groupe-cours) : `contexte_capture` les distingue. Chaque capture rendue est une COPIE ; rien n'est écrit.
      * @param {Array} elevesExportes - les élèves du contexte (`obtenirDonneesSelonMode('groupeEtudiants')`)
      * @param {Function} garde - (da) => false pour un·e élève supprimé·e (#1013)
      * @returns {Array}
      */
     function capturesHebdomadairesExportees(elevesExportes, garde) {
-        const lire = (idContexte, retenir) => {
-            const rangees = db.getSync(cle('snapshots') + '_' + idContexte, null);
-            const hebdomadaires = (rangees && Array.isArray(rangees.hebdomadaires)) ? rangees.hebdomadaires : [];
-            return hebdomadaires.filter(s => s && typeof s === 'object').map(s => Object.assign({}, s, {
-                _idContexte: idContexte,
-                etudiants: Array.isArray(s.etudiants) ? s.etudiants.filter(e => e && garde(e.da) && retenir(e.da)) : []
-            }));
-        };
         const actif = obtenirIdContexteActif();
         if (!actif) return [];
-        const captures = lire(String(actif), () => true);
-
+        const exportes = new Set((elevesExportes || []).filter(e => e && e.da).map(e => String(e.da)));
         const infoCours = db.getSync('infoCours', null);
         const idCours = infoCours && infoCours.id;
         const groupesCours = db.getSync(cle('groupesCours'), []);
-        const exportes = new Set((elevesExportes || []).map(e => String(e && e.da)));
-        const vus = new Set([String(actif)]);
+        const contextes = [String(actif)];
         (Array.isArray(groupesCours) ? groupesCours : []).forEach(gc => {
-            if (!gc || !gc.id || !idCours || gc.coursId !== idCours || vus.has(String(gc.id))) return;
-            vus.add(String(gc.id));
-            lire(String(gc.id), da => exportes.has(String(da)))
-                .filter(s => s.etudiants.length > 0)
-                .forEach(s => captures.push(s));
+            if (gc && gc.id && idCours && gc.coursId === idCours && contextes.indexOf(String(gc.id)) === -1) contextes.push(String(gc.id));
+        });
+        const captures = [];
+        contextes.forEach(idContexte => {
+            const rangees = db.getSync(cle('snapshots') + '_' + idContexte, null);
+            const hebdomadaires = (rangees && Array.isArray(rangees.hebdomadaires)) ? rangees.hebdomadaires : [];
+            hebdomadaires.forEach(s => {
+                if (!s || typeof s !== 'object' || !Array.isArray(s.etudiants)) return;
+                const lignes = s.etudiants.filter(e => e && e.da && garde(e.da) && exportes.has(String(e.da)));
+                if (lignes.length > 0) captures.push(Object.assign({}, s, { _idContexte: idContexte, etudiants: lignes }));
+            });
         });
         return captures;
     }
@@ -2060,7 +2073,7 @@
             // #1061 (6 déc. 2026) : les captures se lisent LÀ OÙ ELLES SONT ÉCRITES, sous
             // `cle('snapshots') + '_' + <groupe-cours>` (`cleSnapshots`, snapshots.js). Ce bloc lisait la clé nue
             // `cle('snapshots')`, que plus personne n'écrit : `snapshots_hebdomadaires` partait vide, depuis le
-            // 15 juin 2026 au moins. Un groupe-cours exporté = une clé lue (`capturesHebdomadairesExportees`).
+            // 15 juin 2026 au moins. Seules les lignes des élèves exportés partent (`capturesHebdomadairesExportees`).
             const snapshots = capturesHebdomadairesExportees(tousLesEtudiants, garde);
             // #358 Option A : modèles de travail du trimestre ACTIF (cohérent avec les
             // étudiants/productions/évaluations namespacés collectés juste au-dessus).
@@ -2108,8 +2121,8 @@
             // Aussi anonymiser les DA présents dans les données mais pas dans la liste
             const dasPresences = [...new Set(presences.map(p => p.da).filter(Boolean))];
             const dasEvaluations = [...new Set(evaluations.map(e => e.etudiantDA).filter(Boolean))];
-            const dasSnapshots = [...new Set(snapshots.flatMap(s => (s.etudiants || []).map(e => e.da)).filter(Boolean))];
-            const tousLesDAs = [...new Set([...dasPresences, ...dasEvaluations, ...dasSnapshots])];
+            // #1061 : les captures ne portent que des élèves de la liste (`capturesHebdomadairesExportees`) : aucun DA neuf.
+            const tousLesDAs = [...new Set([...dasPresences, ...dasEvaluations])];
 
             for (const da of tousLesDAs) {
                 if (!daVersAnonyme[da]) {
@@ -2134,6 +2147,8 @@
                     //   - #1074, RETRAIT (dit dans le fichier : `meta.champs_retires`) : `profil.programme`,
                     //     `profil.services_adaptes` et `resultats_ulterieurs` ne partent plus. `profil` reste, vide :
                     //     un lecteur du format 1.3 qui écrit `e.profil.programme` lit « absent », il ne casse pas.
+                    //     ⚠ `resultats_ulterieurs` est ABSENT : un lecteur 1.3 qui le parcourt sans garde casse. C'est
+                    //     le seul point non compatible, voulu (une liste vide se lirait « aucun résultat ») et dit.
                     //   - #1249, ajout : `non_recevable` sur chaque évaluation et chaque profil RLO (`null`, « plagiat »
                     //     ou « ia »). Une copie non recevable part avec ce statut et SANS ses niveaux : `criteres` vide,
                     //     `note_finale` et `niveau_final` à `null` ; elle sort de `performance_par_critere`.
@@ -2147,6 +2162,7 @@
                     // absence d'un fichier ancien ne veut pas dire « aucun repère posé ».
                     champs_retires: CHAMPS_RETIRES_DE_L_EXPORT_ANONYMISE.slice(),
                     champs_ajoutes: CHAMPS_AJOUTES_AU_FORMAT_1_4.slice(),
+                    notes_format: NOTES_DU_FORMAT_1_4.slice(),
                     date_export: new Date().toISOString(),
                     trimestre: {
                         id: trimestre.id,

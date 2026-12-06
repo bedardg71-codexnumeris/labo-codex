@@ -34,7 +34,9 @@ test('démo — « Générer l\'export anonymisé » : le format 1.4, par le vra
     await page.goto(indexHtml);
     await attendreApplication(page);
     await page.evaluate(() => activerModeDemo());
-    await page.waitForTimeout(4000);
+    // La démo est en place quand ses élèves et ses captures sont lisibles (une condition, pas un délai).
+    await page.waitForFunction(() => (db.getSync(cle('groupeEtudiants'), []) || []).length > 5
+        && !!(db.getSync(cle('snapshots') + '_' + obtenirIdContexteActif(), null) || {}).hebdomadaires, null, { timeout: 30000 });
     const eleves = await page.evaluate(() => (db.getSync(cle('groupeEtudiants'), []) || []).map((e) => ({ da: e.da, nom: e.nom, prenom: e.prenom, programme: e.programme })));
     expect(eleves.length).toBeGreaterThan(5);
     expect(eleves.some((e) => e.programme), 'la démo donne un programme à ses élèves').toBe(true);
@@ -66,7 +68,7 @@ test('démo — « Générer l\'export anonymisé » : le format 1.4, par le vra
 
     // #1074 : aucune des trois clés, et aucun programme de la démo dans le texte.
     expect(texte).not.toMatch(/"(programme|services_adaptes|resultats_ulterieurs)"\s*:/);
-    for (const e of eleves) if (e.programme) expect(texte, 'programme ' + e.programme).not.toContain('"' + e.programme + '"');
+    for (const e of eleves) if (e.programme) expect(texte, 'programme ' + e.programme).not.toContain(e.programme);
     for (const e of fichier.observations.etudiants) expect(Object.keys(e).sort()).toEqual(['id_anonyme', 'profil', 'statut']);
 
     // #1249 : la copie non recevable de la démo.
@@ -85,7 +87,8 @@ test('démo — « Générer l\'export anonymisé » : le format 1.4, par le vra
     // Rien de nominatif dans le fichier anonyme.
     for (const e of eleves) {
         expect(texte, 'DA ' + e.da).not.toContain(e.da);
-        expect(texte, 'nom ' + e.nom).not.toContain('"' + e.nom + '"');
+        expect(texte, 'nom ' + e.nom).not.toContain(e.nom);
+        expect(texte, 'prénom ' + e.prenom).not.toContain(e.prenom);
     }
     expect(erreurs).toEqual([]);
 });

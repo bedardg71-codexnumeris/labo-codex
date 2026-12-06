@@ -200,15 +200,17 @@ describe('#1061 — les captures hebdomadaires se lisent là où elles sont écr
         expect(sortie.issue.nbSnapshots).toBe(2);
     });
 
-    it('les captures d\'un groupe-cours qui n\'est pas exporté ne partent pas, et son élève ne reçoit aucun code', async () => {
+    it('les captures d\'un groupe-cours dont aucun élève n\'est exporté ne partent pas, et son élève ne reçoit aucun code', async () => {
         const sortie = await exporter();
         expect(sortie.fichier.calculs.snapshots_hebdomadaires.some((c) => c.contexte_capture === 'GC9')).toBe(false);
         expect(Object.values(sortie.table.correspondances)).not.toContain(DA.AUTRE_GROUPE);
     });
 
-    it('« Cours (tous groupes) » : une clé lue par groupe-cours du cours, pas celles d\'un autre cours', async () => {
+    // La forme RÉELLE d'`infoCours` en « Cours (tous groupes) » (`trimestre-v2-orchestre.js`) : `id` = le cours,
+    // `_modeCours: true`, PAS de `_groupeCoursId`. Le contexte actif est alors le cours lui-même.
+    function storeTousGroupes() {
         const store = storeDuBanc();
-        store.infoCours = { id: 'COURS1', nom: 'Cours banc', _modeCours: true, _groupeCoursId: 'GCA' };
+        store.infoCours = { id: 'COURS1', nom: 'Cours banc', groupe: null, _modeCours: true };
         store.test_groupesCours = [
             { id: 'GCA', coursId: 'COURS1', groupeNum: '01', actif: true },
             { id: 'GCB', coursId: 'COURS1', groupeNum: '02' },
@@ -216,17 +218,49 @@ describe('#1061 — les captures hebdomadaires se lisent là où elles sont écr
         ];
         store.test_groupeEtudiants = [
             { da: DA.ALICE, nom: 'Tremblay-Banc', prenom: 'Alice', groupe: '01', coursId: 'COURS1', statut: 'actif' },
-            { da: DA.BOREAL, nom: 'Gagnon-Banc', prenom: 'Boréal', groupe: '02', coursId: 'COURS1', statut: 'actif' }
+            { da: DA.BOREAL, nom: 'Gagnon-Banc', prenom: 'Boréal', groupe: '02', coursId: 'COURS1', statut: 'actif' },
+            // Le MÊME DA qu'Alice, inscrit aussi à un autre cours : sa fiche de l'autre cours n'est pas exportée.
+            { da: DA.ALICE, nom: 'Tremblay-Banc', prenom: 'Alice', groupe: '01', coursId: 'AUTRE_COURS', statut: 'actif' }
         ];
         store.test_evaluationsSauvegardees = [];
         store.test_productions = [];
         store.test_snapshots_GCA = { interventions: [], hebdomadaires: [{ numSemaine: 1, dateSeance: '2026-08-27', etudiants: [{ da: DA.ALICE, A: 100, C: 50, P: 71 }] }] };
         store.test_snapshots_GCB = { interventions: [], hebdomadaires: [{ numSemaine: 1, dateSeance: '2026-08-28', etudiants: [{ da: DA.BOREAL, A: 90, C: 40, P: 66 }] }] };
-        const sortie = await exporter(store);
+        // L'autre cours : une capture d'Alice, DA exporté, P reconnaissable. Seul `gc.coursId === idCours` l'écarte.
+        store.test_snapshots_GC9 = { interventions: [], hebdomadaires: [{ numSemaine: 1, dateSeance: '2026-08-29', etudiants: [{ da: DA.ALICE, A: 12, C: 13, P: 14 }] }] };
+        return store;
+    }
+
+    it('« Cours (tous groupes) », forme réelle : une clé lue par groupe-cours du cours', async () => {
+        const sortie = await exporter(storeTousGroupes());
         const captures = sortie.fichier.calculs.snapshots_hebdomadaires;
         expect(captures.map((c) => c.contexte_capture)).toEqual(['GCA', 'GCB']);
         expect(sortie.da(captures[1].indices_par_etudiant[0].id_etudiant)).toBe(DA.BOREAL);
-        expect(Object.values(sortie.table.correspondances)).not.toContain(DA.AUTRE_GROUPE);
+    });
+
+    it('un même DA dans un autre cours : la capture de l\'autre cours ne part pas', async () => {
+        const sortie = await exporter(storeTousGroupes());
+        const captures = sortie.fichier.calculs.snapshots_hebdomadaires;
+        expect(captures.some((c) => c.contexte_capture === 'GC9')).toBe(false);
+        expect(captures.flatMap((c) => c.indices_par_etudiant).some((l) => l.P === 14)).toBe(false);
+    });
+
+    it('une capture prise sous le COURS et une sous le groupe-cours : les deux partent, `contexte_capture` les distingue', async () => {
+        const store = storeTousGroupes();
+        store.test_snapshots_COURS1 = { interventions: [], hebdomadaires: [{ numSemaine: 1, dateSeance: '2026-08-27', etudiants: [{ da: DA.ALICE, A: 100, C: 50, P: 70 }, { da: DA.BOREAL, A: 90, C: 40, P: 65 }] }] };
+        const captures = (await exporter(store)).fichier.calculs.snapshots_hebdomadaires;
+        expect(captures.map((c) => [c.contexte_capture, c.indices_par_etudiant.length])).toEqual([['COURS1', 2], ['GCA', 1], ['GCB', 1]]);
+    });
+
+    it('une ligne dont le DA n\'est plus dans la liste ne part pas, dans le contexte actif non plus, et ne reçoit aucun code', async () => {
+        const store = storeDuBanc();
+        store.test_snapshots_GC1.hebdomadaires[0].etudiants.push({ da: '2000077', A: 31, C: 32, P: 33 });
+        store.test_snapshots_GC1.hebdomadaires.push({ numSemaine: 3, dateSeance: '2026-09-10', etudiants: [{ da: '2000077', A: 31, C: 32, P: 33 }] });
+        const sortie = await exporter(store);
+        const captures = sortie.fichier.calculs.snapshots_hebdomadaires;
+        expect(captures.map((c) => c.semaine)).toEqual([1, 2]);
+        expect(captures[0].indices_par_etudiant).toHaveLength(2);
+        expect(Object.values(sortie.table.correspondances)).not.toContain('2000077');
     });
 
     it('la ligne d\'un·e élève supprimé·e ne part pas (#1013 tient toujours)', async () => {
@@ -284,33 +318,50 @@ describe('le format : 1.4, et un lecteur du format 1.3 ne casse pas', () => {
             'observations.evaluations[].non_recevable', 'calculs.snapshots_hebdomadaires[].contexte_capture']));
     });
 
-    it('un lecteur écrit pour 1.3 parcourt le fichier 1.4 sans exception', async () => {
+    it('`meta.notes_format` dit ce qui change de valeur sans changer de nom', async () => {
+        const { fichier } = await exporter();
+        const notes = fichier.meta.notes_format.join('\n');
+        for (const mot of ['non recevable', 'performance_par_critere', 'resultats_ulterieurs est absent', 'ENREGISTRÉS', 'snapshots_hebdomadaires était vide']) {
+            expect(notes, mot).toContain(mot);
+        }
+    });
+
+    /** Ce que lisait un lecteur 1.3, champ par champ ; `garde` : il tolère, ou non, l'absence de `resultats_ulterieurs`. */
+    const lecteur13 = (fichier, garde) => () => {
+        const sortie = [];
+        sortie.push(fichier.meta.version_format, fichier.meta.trimestre.id, fichier.meta.anonymisation.methode);
+        sortie.push(fichier.contexte.cours.code, fichier.contexte.grille_evaluation.criteres.length, fichier.contexte.calendrier.date_debut);
+        fichier.contexte.echelles.forEach((e) => e.niveaux.forEach((n) => sortie.push(n.code, n.min, n.max, n.valeur_calcul, n.niveau_solo)));
+        fichier.contexte.artefacts.forEach((a) => sortie.push(a.id, a.semaine));
+        fichier.observations.etudiants.forEach((e) => {
+            sortie.push(e.id_anonyme, e.statut, e.profil.programme, e.profil.services_adaptes);
+            (garde ? (e.resultats_ulterieurs || []) : e.resultats_ulterieurs).forEach((r) => sortie.push(r.cours, r.trimestre, r.note));
+        });
+        fichier.observations.presences.forEach((p) => sortie.push(p.id_etudiant, p.statut));
+        fichier.observations.evaluations.forEach((e) => {
+            sortie.push(e.id_etudiant, e.echelle_id, e.note_finale, e.niveau_final, e.reprise_de);
+            Object.keys(e.criteres).forEach((c) => sortie.push(e.criteres[c]));
+        });
+        fichier.calculs.snapshots_hebdomadaires.forEach((s) => s.indices_par_etudiant.forEach((l) => sortie.push(s.semaine, s.date, l.A, l.C, l.P)));
+        fichier.calculs.indices_finaux.forEach((l) => sortie.push(l.A_final, l.C_final, l.P_final, l.note_constructible));
+        fichier.calculs.performance_par_critere.forEach((p) => Object.keys(p).forEach((c) => sortie.push(p[c] && p[c].nb_PS)));
+        fichier.profilsRLO.forEach((p) => sortie.push(p.niveau_final, p.observe));
+        return sortie;
+    };
+
+    it('un lecteur écrit pour 1.3 parcourt le fichier 1.4 sans exception, `profil.programme` compris', async () => {
         const { fichier } = await exporter(storeDuBanc(), { activerActionsRLO: true });
-        // Ce que lisait un lecteur 1.3, champ par champ, y compris les trois retirés (#1074).
-        const lecteur13 = () => {
-            const sortie = [];
-            sortie.push(fichier.meta.version_format, fichier.meta.trimestre.id, fichier.meta.anonymisation.methode);
-            sortie.push(fichier.contexte.cours.code, fichier.contexte.grille_evaluation.criteres.length, fichier.contexte.calendrier.date_debut);
-            fichier.contexte.echelles.forEach((e) => e.niveaux.forEach((n) => sortie.push(n.code, n.min, n.max, n.valeur_calcul, n.niveau_solo)));
-            fichier.contexte.artefacts.forEach((a) => sortie.push(a.id, a.semaine));
-            fichier.observations.etudiants.forEach((e) => {
-                sortie.push(e.id_anonyme, e.statut, e.profil.programme, e.profil.services_adaptes);
-                (e.resultats_ulterieurs || []).forEach((r) => sortie.push(r.cours, r.trimestre, r.note));
-            });
-            fichier.observations.presences.forEach((p) => sortie.push(p.id_etudiant, p.statut));
-            fichier.observations.evaluations.forEach((e) => {
-                sortie.push(e.id_etudiant, e.echelle_id, e.note_finale, e.niveau_final, e.reprise_de);
-                Object.keys(e.criteres).forEach((c) => sortie.push(e.criteres[c]));
-            });
-            fichier.calculs.snapshots_hebdomadaires.forEach((s) => s.indices_par_etudiant.forEach((l) => sortie.push(s.semaine, s.date, l.A, l.C, l.P)));
-            fichier.calculs.indices_finaux.forEach((l) => sortie.push(l.A_final, l.C_final, l.P_final, l.note_constructible));
-            fichier.calculs.performance_par_critere.forEach((p) => Object.keys(p).forEach((c) => sortie.push(p[c] && p[c].nb_PS)));
-            fichier.profilsRLO.forEach((p) => sortie.push(p.niveau_final, p.observe));
-            return sortie;
-        };
-        expect(lecteur13).not.toThrow();
+        expect(lecteur13(fichier, true)).not.toThrow();
         // Les blocs que 1.3 portait sont toujours là, sous les mêmes noms.
         expect(Object.keys(fichier)).toEqual(expect.arrayContaining(['meta', 'contexte', 'observations', 'calculs']));
         expect(Object.keys(fichier.calculs)).toEqual(expect.arrayContaining(['description', 'formules', 'snapshots_hebdomadaires', 'unites', 'indices_finaux', 'performance_par_critere']));
+    });
+
+    it('LE SEUL POINT NON COMPATIBLE, dit : un lecteur 1.3 qui parcourt `resultats_ulterieurs` SANS garde casse', async () => {
+        // Assumé et écrit (commentaire de version, `meta.champs_retires`, `meta.notes_format`, rapport du lot) : une liste
+        // vide se lirait « aucun résultat ». Si Grégoire préfère la liste vide, cet essai s'inverse avec le code.
+        const { fichier } = await exporter(storeDuBanc(), { activerActionsRLO: true });
+        expect(lecteur13(fichier, false)).toThrow(TypeError);
+        expect(fichier.meta.champs_retires).toContain('observations.etudiants[].resultats_ulterieurs');
     });
 });
