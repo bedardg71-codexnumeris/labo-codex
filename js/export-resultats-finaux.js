@@ -108,7 +108,9 @@ function construireLignesSynthese(etudiants, contexte, simuler) {
         var nonComptees = (r && r.ecartees && typeof r.ecartees.total === 'number') ? r.ecartees.total : '';
         return [
             e.da, e.nom, e.prenom,
-            ctx.groupe || '', ctx.cours || '', ctx.trimestre || '',
+            // #1073 (6 déc. 2026) : le groupe du contexte quand il en porte un (la démo, les anciens espaces) ;
+            // sinon celui de la fiche de l'élève — la fiche de cours d'aujourd'hui n'a pas de numéro de groupe.
+            ctx.groupe || e.groupe || '', ctx.cours || '', ctx.trimestre || '',
             ctx.pratiqueCode || '', ctx.pratiqueNom || '',
             note, statut, nonComptees
         ];
@@ -155,7 +157,10 @@ function _collecterContexteActif() {
     return {
         etudiants: etudiants,
         contexte: {
-            cours: infoCours.nom || infoCours.titre || infoCours.cours || '',
+            // #1073 (6 déc. 2026) : la fiche de cours d'aujourd'hui range son nom sous `nomCours` (et son code sous
+            // `codeCours`) ; ce bloc ne lisait que `nom`, `titre` et `cours`, et la colonne « Cours » sortait vide
+            // hors de la démo. Même ordre de lecture que `export-pdf.js` ; le code en dernier repli.
+            cours: infoCours.nomCours || infoCours.nom || infoCours.titre || infoCours.cours || infoCours.codeCours || '',
             groupe: infoCours.groupe || infoCours.numeroGroupe || infoCours.numGroupe || '',
             trimestre: trimestre,
             pratiqueId: pratiqueId,
@@ -224,7 +229,8 @@ window._exportResultats = {
     construireLignesSynthese: construireLignesSynthese,
     genererCSVSynthese: genererCSVSynthese,
     ENTETES_SYNTHESE: ENTETES_SYNTHESE,
-    notesFinaliseesDe: _notesFinaliseesDe   // E7
+    notesFinaliseesDe: _notesFinaliseesDe,   // E7
+    collecterContexteActif: _collecterContexteActif   // #1073
 };
 
 })();
