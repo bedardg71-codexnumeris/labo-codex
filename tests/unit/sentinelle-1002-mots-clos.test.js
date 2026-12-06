@@ -153,13 +153,14 @@ describe('#1002 — l\'état gelé d\'un trimestre se dit « clos »', () => {
     });
 
     // Vrais choix 3 à 5 (Grégoire, 4 oct.) : les mots des Archives qui parlaient du trimestre.
-    it('les Archives parlent d\'un groupe-cours et nomment Vérifier et Faire revenir', () => {
+    it('les Archives parlent d\'un groupe-cours', () => {
         expect(lire('js', 'registre-longitudinal.js')).toContain('pas dans l\\\'archive d\\\'un groupe-cours.\'');
         expect(lire('js', 'reserve-reglages.js')).toContain('\' · liste mise à jour le \'');
         expect(lire('js', 'reserve-reglages.js')).not.toContain('dernière maj');
-        const aide = tranche(lire('js', 'accompagnement-contenu-popup.js'), '\'reglages-reserve\': {', 'voirAussi:', { longueurMin: 1000 });
-        expect(aide).toContain('<em>Vérifier</em> relit une archive copie par copie ; une archive vérifiée offre <em>Faire revenir</em>.');
-        expect(aide).toContain('d\'un groupe-cours archivé ?');
+        // ↻ Lot « points i » (2 déc. 2026) : la fiche « i » de la carte Archives est partie, avec ses deux phrases (« Vérifier
+        // relit une archive copie par copie… », « …d'un groupe-cours archivé ? »). Elles ne vivent dans aucune infobulle :
+        // celles de la carte ne portent que les colonnes et « Retirer ». Reste l'interdit : la fiche ne revient pas.
+        expect(lire('js', 'accompagnement-contenu-popup.js')).not.toContain('\'reglages-reserve\'');
         expect(index).toContain('→ <em>Archiver…</em>.');
         expect(index).not.toContain('Archiver dans les archives');
     });

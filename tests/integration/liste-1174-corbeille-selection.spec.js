@@ -232,6 +232,7 @@ test.describe('Porte #1174 · iPad, 820 px au doigt', () => {
         const m = await mesurerLaBarre(page, 820);
         expect(m.tactile, 'le banc émule bien un pointeur tactile').toBe(true);
         // 28 px à la souris ; 44 px au doigt par la règle T-A10 (`.btn`, styles.css), mesuré le 27 oct.
-        for (const b of m.boutons) expect(b.h, b.texte).toBeGreaterThanOrEqual(44);
+        // Arrondi : WebKit rend parfois 43,99997 px pour min-height: 44px (comme registre-longitudinal-915 ; verdict du 5 déc., 7 rouges sur 30 sans l'arrondi).
+        for (const b of m.boutons) expect(Math.round(b.h), b.texte).toBeGreaterThanOrEqual(44);
     });
 });

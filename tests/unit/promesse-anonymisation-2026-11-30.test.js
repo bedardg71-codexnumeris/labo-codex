@@ -77,15 +77,19 @@ describe('La promesse d’un codex data anonymisé', () => {
         expect(promessesTrouvees()).toEqual([]);
     });
 
-    it('la fiche « Informations confidentielles » s’ouvre sur le texte accepté par Grégoire le 30 nov., 16 h 14, mot pour mot', () => {
-        const ACCEPTE = "Cette fiche garde des informations sensibles dans ton navigateur seulement. L'application n'envoie "
-            + "jamais ces informations à un serveur, et le mode anonymisation les masque à l'écran. L'export de ton matériel "
-            + "pédagogique ne contient pas ces informations. Ton codex, tes archives et ton codex data contiennent ces "
-            + "informations, sans les anonymiser : ne partage pas ces fichiers sans y avoir pensé.";
-        const popup = lire('js/accompagnement-contenu-popup.js');
-        const fiche = tranche(popup, "'modal-confidentiel': {", "'modal-import': {");
-        const premier = textesDuJs(fiche).find((t) => t.length > 80);
-        expect(premier).toBe(ACCEPTE);
+    // ↻ Lot « points i » (2 déc. 2026) : la fiche « Informations confidentielles » est devenue l'infobulle du titre de la
+    // fenêtre (`confidentiel-titre`). Le texte accepté le 30 nov. n'y est plus mot pour mot : il est resserré en trois
+    // phrases (PROPOSÉ, plans de travail/TEXTES-2026-12-02-infobulles.md, n° 17, à relire par Grégoire). Ce que le banc
+    // tient reste le fond du constat C79 : le codex, les archives et le codex data emportent ces informations SANS les
+    // anonymiser, et l'écran le dit. Break-test (3 déc. 2026) : « sans les anonymiser » retiré de l'attendu → rouge.
+    it('l’infobulle « Informations confidentielles » dit que codex, archives et codex data les contiennent sans les anonymiser', () => {
+        const hover = lire('js/accompagnement-contenu-hover.js');
+        const texte = textesDuJs(tranche(hover, "'confidentiel-titre':", "'import-donnees-titre':")).join('');
+        expect(texte).toContain('le mode anonymisation les masque à l’écran');
+        expect(texte).toContain('Ton codex, tes archives et ton codex data les contiennent sans les anonymiser : ne partage pas ces fichiers sans y avoir pensé.');
+        // Et le titre de la fenêtre porte bien cette infobulle.
+        expect(lire('index.html')).toMatch(/<span data-tooltip="confidentiel-titre">Informations confidentielles<\/span>/);
+        expect(lire('js/accompagnement-contenu-popup.js')).not.toContain("'modal-confidentiel'");
     });
 
     it('le motif reconnaît les formes de la promesse retirée (témoin du motif)', () => {

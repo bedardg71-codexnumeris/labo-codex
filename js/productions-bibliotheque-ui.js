@@ -272,7 +272,6 @@ async function afficherBibliothequeProductions() {
     BibliothequeUI.creerFenetreDeuxColonnes({
         modalId: 'modalBibliothequeProductions',
         titre: 'Bibliothèque de productions',
-        aide: 'bibliotheque-fonctionnement',
         menuFichiers: [
             { label: 'Importer des productions', action: 'ouvrirFilePickerImportProductions' },
             { label: 'Importer le partage d\'une ou d\'un collègue', action: 'partageImport.ouvrirSelecteurFichier' },
@@ -333,8 +332,7 @@ async function afficherBibliothequeProductions() {
                 actionVoir: 'afficherProductionsTrimestreModal',
                 libelleVoir: 'Voir les productions',
                 actionTout: 'importerToutTrimestreModal',
-                tooltipTout: 'import-trimestre-tout-productions',
-                aide: 'import-autre-trimestre'
+                tooltipTout: 'import-trimestre-tout-productions'
             },
             partages: window.partageSection ? partageSection.rangeesDeuxColonnes('production') : null
         }

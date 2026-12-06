@@ -43,17 +43,29 @@ const aller = (page, section, sous) => page.evaluate(([s, ss]) => { afficherSect
 
 test('un titre qui répète son onglet n\'occupe plus l\'écran, mais reste le titre de la page pour les lecteurs d\'écran', async ({ page }) => {
     await ouvrir(page, 1180, 820);
+    // ↻ 2 déc. 2026, lot « points i » : « Saisie des présences » a perdu son « i » (fiche retirée) : son titre est
+    // masqué en entier. Un titre qui garde un contrôle (Conception › Productions, sa note « Conseil ») ne masque que
+    // son texte.
     await aller(page, 'suivi', 'suivi-saisie');
     const t = await page.evaluate(() => {
         const h2 = document.querySelector('#suivi-saisie h2');
-        const texte = h2.querySelector('.titre-page-texte-masque').getBoundingClientRect();
-        const i = h2.querySelector('.btn-aide-contextuelle').getBoundingClientRect();
-        return { nom: h2.textContent.replace(/\s+/g, ' ').trim(), largeurTexte: texte.width, iVisible: i.width >= 24 && i.height >= 24 };
+        const r = h2.getBoundingClientRect();
+        return { nom: h2.textContent.replace(/\s+/g, ' ').trim(), classe: h2.className, largeur: r.width, icones: h2.querySelectorAll('.btn-aide-contextuelle, .primo-aide').length };
     });
     expect(t.nom).toContain('Saisie des présences');
-    expect(t.largeurTexte).toBeLessThanOrEqual(1);
-    expect(t.iVisible, 'le « i » de l\'aide reste à l\'écran').toBe(true);
+    expect(t.classe).toContain('titre-page-masque');
+    expect(t.largeur).toBeLessThanOrEqual(1);
+    expect(t.icones).toBe(0);
     await expect(page.getByRole('heading', { name: /Saisie des présences/ })).toHaveCount(1);
+    await aller(page, 'conception', 'conception-productions');
+    const c = await page.evaluate(() => {
+        const h2 = document.querySelector('#conception-productions h2');
+        const texte = h2.querySelector('.titre-page-texte-masque').getBoundingClientRect();
+        const i = h2.querySelector('.primo-aide').getBoundingClientRect();
+        return { largeurTexte: texte.width, iVisible: i.width > 0 && i.height > 0 };
+    });
+    expect(c.largeurTexte).toBeLessThanOrEqual(1);
+    expect(c.iVisible, 'la note « Conseil » du titre reste à l\'écran').toBe(true);
     await aller(page, 'suivi', 'suivi-rencontres');
     await expect(page.locator('#suivi-rencontres h2')).toBeVisible();
 });

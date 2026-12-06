@@ -51,10 +51,20 @@ describe('nuance tâche/objectif — contenu des info-bulles', () => {
         // n'apparaît que dans le détail, découverte après la planification.
         expect(captured['cn-prod-detail-tache'].hover).toMatch(/n['’]annonce pas/i);
     });
+
+    // ↻ Lot « points i » (2 déc. 2026) : la fiche « Un détail de tâche bien construit » est partie ; ce qu'elle seule
+    // disait vit à la suite de l'infobulle du même bloc (texte PROPOSÉ, TEXTES-2026-12-02-infobulles.md, n° 9).
+    // Break-test (3 déc. 2026) : l'attendu altéré → rouge.
+    it('le détail de la tâche dit aussi la couverture, l\'ordre du travail, et qu\'il n\'est pas l\'objectif', () => {
+        const texte = captured['cn-prod-detail-tache'].hover;
+        expect(texte, 'couverture descendante').toMatch(/Chaque élément annoncé par la tâche y est traité/);
+        expect(texte, 'structure').toMatch(/une action par étape/);
+        expect(texte, 'le détail n\'est pas l\'objectif').toMatch(/pas la capacité visée/);
+    });
 });
 
 describe('nuance tâche/objectif — câblage du champ « Détail de la tâche »', () => {
-    it('le libellé porte son data-tooltip et son bouton d\'aide', () => {
+    it('le libellé porte son data-tooltip, et plus de bouton d\'aide', () => {
         // ⚠ DÉPLACÉ, PAS AFFAIBLI (#500, 25 août 2026). Ce libellé vivait dans
         // `index.html` ; depuis que les blocs de consignes sont RENDUS par
         // `productions.js`, c'est là qu'il faut le chercher. Ce que la garde
@@ -67,42 +77,10 @@ describe('nuance tâche/objectif — câblage du champ « Détail de la tâche �
         const entree = source.match(/champId: 'productionDetailTache'[\s\S]{0,600}?\}/);
         expect(entree, 'bloc ancré productionDetailTache trouvé').toBeTruthy();
         expect(entree[0]).toContain("tooltip: 'cn-prod-detail-tache'");
-        expect(entree[0]).toContain("aide: 'detail-tache-qualite'");
+        expect(entree[0], 'la fiche « i » est partie (2 déc. 2026)').not.toContain('aide:');
 
         // Et le rendu les pose réellement dans le DOM.
         expect(source).toContain('data-tooltip="${echapperHtml(a.tooltip)}"');
-        expect(source).toContain('data-aide="${echapperHtml(a.aide)}"');
-    });
-});
-
-describe('nuance tâche/objectif — pop-up des critères de qualité', () => {
-    let captured = null;
-    const fauxWin = { accompagnement: { ajouterEntrees: (e) => { captured = e; } } };
-    chargerScript('js/accompagnement-contenu-popup.js', {}, fauxWin);
-
-    it('detail-tache-qualite existe avec un titre et des sections', () => {
-        const entree = captured && captured['detail-tache-qualite'];
-        expect(entree, 'entrée detail-tache-qualite').toBeTruthy();
-        expect(entree.popup.titre.length).toBeGreaterThan(5);
-        expect(entree.popup.sections.length).toBeGreaterThan(1);
-    });
-
-    it('les 5 critères de qualité sont présents', () => {
-        const liste = captured['detail-tache-qualite'].popup.sections
-            .find((s) => s.type === 'liste');
-        expect(liste, 'section liste').toBeTruthy();
-        expect(liste.items.length).toBe(5);
-        const joint = liste.items.join(' ');
-        expect(joint, 'couverture descendante').toMatch(/laissé de côté/i);
-        expect(joint, 'débordement ascendant').toMatch(/surprise/i);
-        expect(joint, 'structure').toMatch(/étapes numérotées/i);
-        expect(joint, 'simplicité').toMatch(/redite|simple/i);
-        expect(joint, 'homogénéité').toMatch(/comparable/i);
-    });
-
-    it('les renvois « voir aussi » pointent vers des pop-ups qui existent', () => {
-        captured['detail-tache-qualite'].popup.voirAussi.forEach((cle) => {
-            expect(captured[cle], 'renvoi ' + cle).toBeTruthy();
-        });
+        expect(source).not.toContain('a.aide');
     });
 });

@@ -6,7 +6,8 @@
 # dans l'historique git. Référence : docs/securite/MODELE-MENACES.md §C-01,
 # §8.1 défense J.
 #
-# Deux contrôles :
+# Contrôles :
+#   0. anti-cache (#547), puis barrière des identités réelles (BLOQUANTS)
 #   1. innerHTML avec interpolation sans echapperHtml (BLOQUANT)
 #   2. db.set/setSync/localStorage.setItem sur clés sensibles (WARNING)
 #
@@ -39,6 +40,20 @@ RAZ='\033[0m'
 if command -v node >/dev/null 2>&1; then
     RACINE_DEPOT=$(git rev-parse --show-toplevel 2>/dev/null || echo '.')
     if ! node "$RACINE_DEPOT/scripts/verifier-anticache-stage.mjs"; then
+        exit 1
+    fi
+fi
+
+# === Contrôle 0 bis : barrière des identités réelles (10 nov. 2026) ===
+#
+# Le dépôt est public : une capture, un rapport brut ou un nom d'élève se
+# refusent ICI, avant d'entrer dans l'historique. Comme l'anti-cache, AVANT la
+# sortie anticipée de la Défense J : un commit qui n'ajoute qu'une image ou un
+# markdown doit être jugé. Ne lit que ce qui est AJOUTÉ. Sans node, on passe.
+# Doc : docs/securite/BARRIERE-IDENTITES.md
+if command -v node >/dev/null 2>&1; then
+    RACINE_DEPOT=$(git rev-parse --show-toplevel 2>/dev/null || echo '.')
+    if ! node "$RACINE_DEPOT/scripts/barriere-identites.mjs" --stage; then
         exit 1
     fi
 fi

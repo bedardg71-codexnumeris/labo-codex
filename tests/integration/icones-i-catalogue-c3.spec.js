@@ -47,7 +47,11 @@ async function creerEtOuvrir(page, modele) {
     expect(r.erreur).toBeNull();
 }
 
-test('C3 · dans Grilles de critères, le « i » du type de critère ouvre l’aide des trois types', async ({ page }) => {
+// ↻ 2 déc. 2026, lot « points i » : les icônes de la Conception qui désignaient une clé du catalogue sont parties avec
+// leurs fiches, et le repli qui les ouvrait aussi (accompagnement.js). Ce qui reste vrai, et que cet essai tient à
+// l'écran : dans l'éditeur d'une grille, chaque icône « Conseil » restante désigne un élément qui existe, et aucune ne
+// se plaint d'une cible introuvable quand on la touche.
+test('C3 · dans Grilles de critères, plus aucune icône ne désigne une fiche du catalogue ; chacune a son élément', async ({ page }) => {
     const erreurs = [], avertissements = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     page.on('console', (m) => { if (m.type() === 'warning' && /target non trouvé/.test(m.text())) avertissements.push(m.text()); });
@@ -55,15 +59,15 @@ test('C3 · dans Grilles de critères, le « i » du type de critère ouvre l’
     expect(await page.evaluate(() => document.body.classList.contains('aide-contextuelle-active'))).toBe(true);
     await creerEtOuvrir(page, F6);
 
-    const icone = page.locator('#listeCriteres .primo-aide[data-target="grille-type-critere-detail"]').first();
-    await expect(icone).toBeVisible();
-    await icone.click();
-    const aide = page.locator('.aide-contextuelle-modal.active');
-    await expect(aide).toBeVisible();
-    await expect(aide.locator('#aide-ctx-titre')).toHaveText(/Type de critère d’évaluation/);
-    await expect(aide.locator('.primo-popup-body')).toContainText('Algorithmique');
-    await aide.locator('[data-action="fermerAideContextuelle"]').click();
-    await expect(page.locator('.aide-contextuelle-modal.active')).toHaveCount(0);
+    await expect(page.locator('#listeCriteres')).toBeVisible();
+    await expect(page.locator('#listeCriteres .primo-aide[data-target="grille-type-critere-detail"]')).toHaveCount(0);
+    const cibles = await page.evaluate(() => [...document.querySelectorAll('#conception-grille-criteres .primo-aide')]
+        .map((i) => ({ cible: i.dataset.target, existe: !!document.getElementById(i.dataset.target) })));
+    expect(cibles.filter((c) => !c.existe)).toEqual([]);
+    for (const icone of await page.locator('#conception-grille-criteres .primo-aide:visible').all()) {
+        await icone.click();
+        await page.evaluate(() => window.accompagnement.fermerPopupPrimo());
+    }
     expect(avertissements).toEqual([]);
     expect(erreurs).toEqual([]);
 });

@@ -1405,7 +1405,7 @@
        `renderCarteSelection` et `renderCarteDisponible` sont partis au lot 6 (#1159).
 
        config = {
-         modalId, titre, aide,                 // aide : la clé `data-aide` du bouton ⓘ
+         modalId, titre,
          menuFichiers: [geste | {separateur} | {note}],   // « Importer ou exporter ▾ »
          champsFichier: [{id, accept, onChange}],          // les <input type="file"> du menu
          avantColonnes: html,                  // le bandeau des doublons (renderAvertissementDoublons)
@@ -1698,7 +1698,7 @@
         }).join('');
         var ouvert = o.ouvert || ctx.replis.has('import-trimestre');
         return '<details class="biblio2-repli" data-repli="import-trimestre"' + (ouvert ? ' open' : '') + '>' +
-            '<summary class="biblio2-repli-titre">' + echapperHtml(o.titre) + '</summary>' +
+            '<summary class="biblio2-repli-titre" data-tooltip="biblio-import-autre-trimestre">' + echapperHtml(o.titre) + '</summary>' +
             _renderImportEnTete(o.enTete) +
             '<div class="biblio2-import-ligne">' +
                 '<select id="' + echapperAttribut(o.selectId) + '" class="controle-form biblio2-select biblio2-import-select"' +
@@ -1716,11 +1716,6 @@
                 (o.actionTout
                     ? '<button type="button" data-action="' + echapperAttribut(o.actionTout) + '" class="btn btn-secondaire"' +
                       (o.tooltipTout ? ' data-tooltip="' + echapperAttribut(o.tooltipTout) + '"' : '') + '>Tout importer</button>'
-                    : '') +
-                (o.aide
-                    ? '<button type="button" class="btn-aide-contextuelle" data-aide="' + echapperAttribut(o.aide) + '"' +
-                      ' aria-label="Aide : importer depuis un autre trimestre" title="Aide : importer depuis un autre trimestre">' +
-                      '<span class="icone-info-aide taille-bouton" aria-hidden="true"></span></button>'
                     : '') +
             '</div>' +
             (o.phrase ? '<p class="biblio2-phrase">' + echapperHtml(o.phrase) + '</p>' : '') +
@@ -1947,7 +1942,7 @@
         return filtre;
     }
 
-    /** L'en-tête, sur une ligne : le titre, l'aide, « Importer ou exporter ▾ », la fermeture. */
+    /** L'en-tête, sur une ligne : le titre, « Importer ou exporter ▾ », la fermeture. (Le « i » est parti le 2 déc. 2026 : l'Aide dit la bibliothèque.) */
     function _renderEntete(config, idTitre) {
         var champsFichier = (config.champsFichier || []).map(function (c) {
             return '<input type="file" id="' + echapperAttribut(c.id) + '" accept="' + echapperAttribut(c.accept || '') + '"' +
@@ -1955,11 +1950,6 @@
         }).join('');
         return '<header class="biblio2-entete">' +
             '<h2 id="' + echapperAttribut(idTitre) + '" class="biblio2-titre">' + echapperHtml(config.titre) + '</h2>' +
-            (config.aide
-                ? '<button type="button" class="btn-aide-contextuelle" data-aide="' + echapperAttribut(config.aide) + '"' +
-                  ' title="Comment fonctionne la bibliothèque" aria-label="Comment fonctionne la bibliothèque">' +
-                  '<span class="icone-info-aide taille-bouton" aria-hidden="true"></span></button>'
-                : '') +
             '<span class="biblio2-entete-droite">' +
                 BibliothequeUI.renderMenuActions(config.menuFichiers, config.modalId + '-fichiers',
                     { libelle: 'Importer ou exporter ▾', classeBouton: 'biblio2-btn-fichiers' }) +

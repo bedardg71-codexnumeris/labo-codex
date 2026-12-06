@@ -71,6 +71,28 @@ function avecTerminee(bulles) {
     return r.bulles;
 }
 
+/**
+ * LE 2 DÉC. 2026 (lot « points i », mandat de Grégoire ; rapport plans de travail/RAPPORT-2026-12-02-points-i.md) : la
+ * fiche « i » des Interventions est retirée, et la bulle « Après l'intervention » des deux temps reprend ce qu'elle seule
+ * disait : la suite du bilan (reconduire, ajuster la cible ou référer) et les services au niveau 3. Texte PROPOSÉ, à
+ * relire par Grégoire sur l'aperçu. La ligne s'ajoute après « Une remontée n'est qu'un signe… », une fois par temps.
+ * Break-test (3 déc. 2026) : la ligne retirée du code → la bulle rougit dans les deux temps.
+ */
+const SUITE_DU_BILAN = "Selon le bilan : reconduire, ajuster la cible ou référer. Au niveau 3, pense aux services adaptés, à l'aide pédagogique individuelle (API) et aux centres d'aide.";
+function avecLaSuiteDuBilan(bulles) {
+    let faites = 0;
+    const out = bulles.map((bulle) => {
+        if (bulle.titre !== "Après l'intervention") return bulle;
+        const i = bulle.lignes.findIndex(([, x]) => x.startsWith("Une remontée n'est qu'un signe"));
+        if (i < 0) return bulle;
+        faites++;
+        const lignes = bulle.lignes.slice(0, i + 1).concat([['n', SUITE_DU_BILAN]], bulle.lignes.slice(i + 1));
+        return Object.assign({}, bulle, { lignes });
+    });
+    expect(faites, 'la suite du bilan (2 déc.) a trouvé sa bulle').toBe(1);
+    return out;
+}
+
 /** Ce que le code dit d'une bulle, dans la forme de la consigne. */
 function vuDuCode(b, k) {
     return {
@@ -94,7 +116,7 @@ function vuDeLaConsigne(c) {
 }
 
 describe.each(TEMPS)('§ %s · « %s » (%s), bulle par bulle', (repere, cle, nom, total) => {
-    const consigne = avecTerminee(repere === '3.1' ? retouchees(bullesDu(repere)) : sansLaCase(bullesDu(repere)));
+    const consigne = avecLaSuiteDuBilan(avecTerminee(repere === '3.1' ? retouchees(bullesDu(repere)) : sansLaCase(bullesDu(repere))));
     const code = P.textes[cle];
 
     it(`${total} bulles, numérotées « n sur ${total} », de part et d'autre`, () => {

@@ -150,9 +150,8 @@ Les données sont préfixées par trimestre (`h2026_groupeEtudiants`,
 
 ## Contraintes techniques
 
-**Architecture des données** : `docs/architecture/ECOSYSTEME-DONNEES.md` — quatre
-concepts (Codex, Archives, Codex data, Voûte). À lire AVANT de toucher à `codex.js`,
-`import-export.js`, `db.js` ou `travaux-stockage.js`.
+**Architecture des données** : `docs/architecture/ECOSYSTEME-DONNEES.md` — quatre concepts (Codex, Archives,
+Codex data, Voûte). À lire AVANT de toucher à `codex.js`, `import-export.js`, `db.js` ou `travaux-stockage.js`.
 
 - **Stack** : HTML5 / CSS3 / JS ES6+ pur (aucune dépendance externe sauf Chart.js), 100 % hors-ligne
 - **Stockage** : localStorage (< 200 Ko) + IndexedDB/memoryCache (> 200 Ko) via `db.js`
@@ -162,8 +161,7 @@ concepts (Codex, Archives, Codex data, Voûte). À lire AVANT de toucher à `cod
 
 ## Règles de sécurité — NON NÉGOCIABLES
 
-**Tout nouveau code DOIT les respecter.** (Audit du 26 mars 2026. Détail,
-exemples et modèle de menaces : skill `securite-donnees`.)
+**Tout nouveau code DOIT les respecter.** (Audit du 26 mars 2026. Détail, exemples et modèle de menaces : skill `securite-donnees`.)
 
 1. **`innerHTML` + données utilisateur** → `echapperHtml()`, sans exception : noms
    d'étudiants, titres de productions, texte libre, données importées.
@@ -176,6 +174,8 @@ exemples et modèle de menaces : skill `securite-donnees`.)
 5. **Tout chantier sécurité Phase 1+ ajoute ≥ 1 test** couvrant la défense livrée :
    fonction pure → Vitest `tests/unit/` ; navigateur → Playwright `tests/integration/`.
 6. **Aucun nom d'élève réel** dans le code, tests, rapports, plans, exemples : noms fictifs (22 sept. 2026).
+   **Le dépôt est PUBLIC : ce qui est réel (captures d'une vraie classe, `BUG_…`, exports, copies) se range dans `_prive-hors-depot/`** (ignoré),
+   jamais dans un dossier suivi. Une barrière le refuse au commit ET au push (`docs/securite/BARRIERE-IDENTITES.md`) : ⛔ pas de `--no-verify` pour la franchir.
 
 Avant un commit touchant `js/securite-*.js`, `js/import-export.js`,
 `js/cc-license.js` ou la CSP : `cd tests && npm test` — il enchaîne Vitest ET

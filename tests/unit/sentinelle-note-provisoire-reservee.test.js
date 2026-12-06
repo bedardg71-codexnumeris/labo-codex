@@ -295,7 +295,6 @@ describe('Les mots qui la remplacent, aux surfaces du niveau RàI', () => {
         ['js/atelier-algo.js', 'Jusqu’à ce que la note du cours s’affiche. Ensuite,'],
         ['js/tableau-bord-apercu.js', 'en attente de sa note du cours.'],
         ['js/accompagnement-contenu-hover.js', 'd’après la note du cours à ce jour, devant le seuil'],
-        ['js/accompagnement-contenu-popup.js', 'Niveau 1 (vert) — Note du cours à ce jour au seuil'],
         ['js/accompagnement-contenu-terme.js', 'Tant que la note du cours ne s’affiche pas, un signalement diagnostique'],
         ['js/guides-pedagogiques.js', 'Note du cours à ce jour sous ce seuil, palier 2'],
     ])('%s : « %s »', (fichier, mots) => {

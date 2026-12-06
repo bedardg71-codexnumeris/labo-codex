@@ -109,6 +109,16 @@ node_modules
 audit/reports/
 
 # Données réelles de classe — ne JAMAIS committer (PII étudiant·es)
+# LE DOSSIER PRIVÉ (décision de Grégoire, 10 nov. 2026) : c'est ICI que Grégoire
+# et les sessions du Mac rangent les captures et les rapports RÉELS (captures
+# d'écran d'une vraie classe, `BUG_…`, exports, copies). Tout y est ignoré, sauf
+# la note qui dit à quoi il sert. La barrière des identités refuse en plus tout
+# ajout forcé (`git add -f`) : scripts/barriere-identites.mjs.
+/_prive-hors-depot/*
+!/_prive-hors-depot/LISEZ-MOI.md
+# Rapports bruts téléchargés par l'application (js/rapport-bug.js), où qu'ils tombent.
+BUG_*
+FEEDBACK_*
 CODEX problématiques juin/
 *.codex.zip
 codex-*.zip

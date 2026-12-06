@@ -55,14 +55,11 @@ test('#1152 lot 2a · la recherche trouve les deux entrées neuves ; la popup et
     // 2. Le même texte des deux côtés, tel que la page l'affiche.
     const entree = await page.locator('#aide-bibliotheque-listes li').allTextContents();
     expect(entree.length).toBe(9);
+    // 2 déc. 2026, lot « points i » (décision 2 de Grégoire) : la fenêtre d'aide de la bibliothèque quitte l'écran,
+    // l'Aide reste seule à porter ce texte (sa copie validée est figée par le banc unitaire du lot 2a). La clé ne
+    // doit plus rien ouvrir.
     await page.evaluate(() => window.afficherAideContextuelle('bibliotheque-fonctionnement'));
-    const modal = page.locator('.aide-contextuelle-modal');
-    await expect(modal).toBeVisible();
-    await expect(modal).toContainText('Comment fonctionne la bibliothèque');
-    const popup = await modal.locator('li').allTextContents();
-    const net = (l) => l.map((t) => t.replace(/\s+/g, ' ').trim());
-    expect(net(popup)).toEqual(net(entree));
-    await page.evaluate(() => window.fermerAideContextuelle && window.fermerAideContextuelle());
+    await expect(page.locator('.aide-contextuelle-modal.active')).toHaveCount(0);
 
     // 3. Les captures pour la demande de relecture.
     if (process.env.CAPTURES_AIDE_2A) {

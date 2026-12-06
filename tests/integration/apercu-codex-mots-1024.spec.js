@@ -76,15 +76,19 @@ async function lireEtAnnuler(page) {
 
 const MOTS_DU_CODEX = { titre: 'Mettre à jour le codex', bouton: 'Mettre à jour' };
 
-/** Le « i » de la fenêtre ouverte : son nom lu par le lecteur d'écran, et le titre de l'aide qu'il ouvre. */
+/**
+ * 2 déc. 2026, lot « points i » : le « i » de la fenêtre et sa fiche « Ce que contient le fichier » sont partis. Le
+ * titre de la fenêtre porte l'infobulle qui les remplace, la même pour tous les appelants ; son texte, lu au catalogue,
+ * ne dit ni « export » ni « téléchargement » (24 oct.).
+ */
 async function lireAide(page) {
     await expect(page.locator('.export-preview-modal')).toBeVisible({ timeout: 30000 });
-    const nom = await page.locator('.export-preview-modal .btn-aide-contextuelle').getAttribute('aria-label');
-    await page.evaluate(() => document.querySelector('.export-preview-modal .btn-aide-contextuelle').click());
-    await expect(page.locator('#aide-ctx-titre')).toBeVisible({ timeout: 5000 });
-    const titre = (await page.locator('#aide-ctx-titre').innerText()).trim();
-    await page.evaluate(() => window.fermerAideContextuelle());
-    return { nom, titre };
+    return await page.evaluate(() => {
+        const m = document.querySelector('.export-preview-modal');
+        const cle = m.querySelector('.modal-titre').getAttribute('data-tooltip');
+        const texte = (window.accompagnement.obtenirEntree(cle) || {}).hover;
+        return { icones: m.querySelectorAll('.btn-aide-contextuelle').length, cle, texte };
+    });
 }
 
 test.describe('Fenêtre d\'aperçu — les mots du codex, et ceux des vrais téléchargements', () => {
@@ -97,8 +101,11 @@ test.describe('Fenêtre d\'aperçu — les mots du codex, et ceux des vrais tél
         // 1. Menu Codex › « Mettre à jour le codex ».
         await page.click('#btn-codex');
         await page.click('#codex-menu .codex-menu-item:not(.codex-menu-item--simple)[data-action="Codex.actionEnregistrer"]');
-        // Le « i » : une seule aide pour tous les appelants, sans « export » ni « téléchargement » (24 oct.).
-        expect(await lireAide(page)).toEqual({ nom: 'Aide : ce que contient le fichier', titre: 'Ce que contient le fichier' });
+        // L'infobulle du titre : une seule pour tous les appelants.
+        const aide = await lireAide(page);
+        expect({ icones: aide.icones, cle: aide.cle }).toEqual({ icones: 0, cle: 'export-apercu-titre' });
+        expect(aide.texte).toContain('ce qui va entrer dans le fichier');
+        expect(aide.texte).not.toMatch(/export|téléchargement/i);
         expect(await lireEtAnnuler(page)).toEqual(MOTS_DU_CODEX);
 
         // 2. Menu Codex › « Enregistrer sous » : même verbe (D4).

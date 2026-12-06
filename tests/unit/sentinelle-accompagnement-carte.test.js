@@ -23,7 +23,6 @@ import { tranche } from './_helpers/tranche.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(__dirname, '..', '..');
 const hover = readFileSync(path.join(racine, 'js', 'accompagnement-contenu-hover.js'), 'utf8');
-const popup = readFileSync(path.join(racine, 'js', 'accompagnement-contenu-popup.js'), 'utf8');
 const html = readFileSync(path.join(racine, 'index.html'), 'utf8');
 const carte = readFileSync(path.join(racine, 'js', 'planification-carte.js'), 'utf8');
 
@@ -96,14 +95,8 @@ describe('Accompagnement de la carte · il doit dire ce que l’app FAIT', () =>
         expect(t, 'la réserve sur les exports a disparu').toMatch(/[ÉE]valuation\s*»|comme avant/i);
     });
 
-    it('le guide long de la carte couvre copie / clone et le menu d’en-tête', () => {
-        const guide = popup.slice(popup.indexOf("'planification-alignement'"),
-            popup.indexOf("'labo-etudes'"));
-        expect(guide, 'le guide ne distingue pas copie et clone').toMatch(/clone/i);
-        expect(guide, 'le guide n’explique pas le menu d’en-tête').toMatch(/même famille|m[êe]me famille/i);
-        expect(guide, 'le guide n’indique pas comment décloner').toMatch(/D[ée]cloner/);
-    });
-
+    // ↻ Lot « points i » (2 déc. 2026) : la fiche « i » `planification-alignement` (« le guide long de la carte »)
+    // est partie du catalogue, orpheline ; son essai est parti avec elle.
     it('⚠ les deux menus d’en-tête gardent un `title` qui DIT quelque chose', () => {
         // Ils n'ont volontairement pas de `data-tooltip` (deux bulles sur un
         // <select> qu'on ouvre). Leur `title` est donc leur seul accompagnement :

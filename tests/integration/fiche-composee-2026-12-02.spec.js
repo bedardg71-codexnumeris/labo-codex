@@ -87,6 +87,23 @@ const toucher = async (page, selecteur) => {
     await cible.scrollIntoViewIfNeeded();
     await cible.tap();
 };
+/**
+ * LA SOURIS DU BANC, POSÉE SUR LA CARTE DE LA CASE, ET LA CARTE AU REPOS (4 déc. 2026, mesuré sous WebKit, assemblage 1.266.0).
+ * `.carte:hover` soulève une carte de 2 px en 0,2 s. Le clic sur « Créer » laisse la souris du banc à (607, 1065) ; la fiche
+ * s'ouvre dessous, et la carte « L'inscription des résultats » (20,1048 → 800,1213) se retrouve survolée un peu plus tard,
+ * quand WebKit refait son survol. Si le toucher du banc tombe pendant ce glissement, Playwright juge la case « not stable »,
+ * réessaie, et SON réessai replace la case dans la fenêtre : la page défile de 664 px, 3 ms AVANT `touchstart`, sans un seul
+ * appel de l'application (`scrollTo`, `scrollIntoView`, `focus` journalisés : aucun). Les essais D et F rougissaient alors
+ * par intermittence, sur `main` (1.265.0) comme sur le lot des « i » : ce n'est pas un défilement de la fiche.
+ * Sortir la souris de la fiche ne vaut pas mieux (mesuré, 9 rouges sur 10) : le toucher pose lui-même le survol sur la
+ * carte, qui se soulève alors APRÈS la mesure (2 px). L'état stable est donc celui-ci : la carte survolée, soulevée, immobile.
+ */
+const carteDeLaCaseAuRepos = () => document.getElementById('mat-carte-inscription').matches(':hover')
+    && [...document.querySelectorAll('#conteneurEditionPratique .carte')].every((carte) => carte.getAnimations().length === 0);
+async function sourisSurLaCarteDeLaCase(page) {
+    await page.locator('#mat-carte-inscription h3').first().hover();
+    await page.waitForFunction(carteDeLaCaseAuRepos);
+}
 // ↻ RÉANCRÉ le 4 déc. 2026 (assemblage 1.265.0, premier passage sous WebKit) : l'en-tête d'un accordéon se CLIQUE, il ne se
 // touche pas. Mesuré par une sonde : sous le WebKit de Playwright, `tap()` sur l'en-tête (chevron, titre, vide, centre) rend
 // touchstart et touchend, AUCUN clic, et l'accordéon reste fermé ; `click()` l'ouvre. Un `<div>` n'y reçoit pas le clic de
@@ -338,6 +355,10 @@ test('D · la page ne saute pas quand un bloc paraît ou part au-dessus du champ
     // La case est jouée là où la fiche s'ouvre (haut de page) : tout en bas d'une page, retirer une carte SOUS la case
     // raccourcit la page, et c'est le navigateur qui la ramène (un seul mouvement, sans retour ; rapport, retouches).
     await page.locator('#mat-inscription-points').scrollIntoViewIfNeeded();
+    // Le pire cas, posé exprès : la souris du banc hors de la fiche, la carte au repos sans survol. Sans l'appel qui suit,
+    // la garde posée juste avant le toucher rougit à tout coup (break-test du 4 déc. 2026 ; voir `sourisSurLaCarteDeLaCase`).
+    await page.mouse.move(0, 0);
+    await sourisSurLaCarteDeLaCase(page);
     const avantPoints = await haut('#mat-inscription-points');
     const defilement = () => page.evaluate(() => Math.round(window.scrollY));
     const defilementAvant = await defilement();
@@ -345,6 +366,7 @@ test('D · la page ne saute pas quand un bloc paraît ou part au-dessus du champ
     // geste) : on laisse passer deux images avant de compter, pour ne compter que ce que le geste provoque.
     await page.evaluate(() => new Promise((fini) => requestAnimationFrame(() => requestAnimationFrame(fini))));
     await page.evaluate(() => { window.__defilements = 0; window.addEventListener('scroll', () => { window.__defilements++; }, true); });
+    expect(await page.evaluate(carteDeLaCaseAuRepos), 'au moment du toucher, la carte de la case est survolée et immobile').toBe(true);
     await page.locator('#mat-inscription-points').tap();
     await expect(page.locator('#mat-carte-structure')).toBeHidden();
     await page.waitForFunction(() => (db.getSync(cle('pratiquesConfigurables'), [])[0].configuration || {}).inscription === 'points');
@@ -415,6 +437,7 @@ test('F · le chemin des retouches du 3 déc., à la taille de l\'iPad : « En p
 
     // 1 · La case « En points » : rien ne défile, et la carte de l'inscription précède ce qu'elle gouverne.
     await page.locator('#mat-inscription-points').scrollIntoViewIfNeeded();
+    await sourisSurLaCarteDeLaCase(page);
     await page.evaluate(() => new Promise((fini) => requestAnimationFrame(() => requestAnimationFrame(fini))));
     await page.evaluate(() => { window.__defilements = 0; window.addEventListener('scroll', () => { window.__defilements++; }, true); });
     await page.locator('#mat-inscription-points').tap();

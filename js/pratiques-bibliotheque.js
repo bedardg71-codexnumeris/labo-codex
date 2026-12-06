@@ -66,9 +66,7 @@ const MODELES_PRATIQUES_PREDEFINIS = {
     'SPE-simple': {
         id: 'SPE-simple',
         nom: 'Modèle simple',
-        // MOT PROPOSÉ 2026-12-04 (lot f, point 5) : avant, « Pour débuter avec PAN – Spécifications » ; la forme d'avant est
-        // rangée dans FORMES_ANTERIEURES_DES_MODELES, une copie rangée avant ce jour reste « fournie intacte ».
-        description: 'Pour débuter avec une pratique par spécifications',
+        description: 'Pour débuter avec la pratique Par spécifications',
         type: 'specifications',
         auteur: 'Demo Labo Codex',
         discipline: 'Général',
@@ -230,7 +228,7 @@ const FORMES_ANTERIEURES_DES_MODELES = Object.freeze({
         Object.freeze({ nom: 'Modèle sommatif', description: 'Pour débuter avec une pratique sommative' })   // jusqu'au 28 nov. 2026
     ]),
     'SPE-simple': Object.freeze([
-        Object.freeze({ nom: 'Modèle simple', description: 'Pour débuter avec PAN – Spécifications' })   // jusqu'au 4 déc. 2026
+        Object.freeze({ nom: 'Modèle simple', description: 'Pour débuter avec PAN – Spécifications' })   // jusqu'au 3 déc. 2026 (retouches des points « i », livrées en 1.266.0)
     ]),
     'STD-n-meilleurs': Object.freeze([
         Object.freeze({ nom: 'N meilleures évaluations', description: 'Garde les 7 meilleures évaluations sur 10, valorise la progression' })   // jusqu'au 2 déc. 2026

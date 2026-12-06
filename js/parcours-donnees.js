@@ -61,7 +61,6 @@
      */
     function lignesEtape3(chemin, copiesManquent) {
         var debut = [
-            note("Le « i » de l'aperçu te dit ce que contient le fichier."),
             note("Ton codex contient les noms, les DA et les productions de tes étudiant·es, et il n'est pas chiffré : quiconque a le fichier peut le lire."),
             note("Sa place est dans un lieu protégé : une clé USB chiffrée, ou un dossier synchronisé avec un infonuage chiffré, protégé par un mot de passe solide et une double authentification."),
             note("Ton appareil, lui, devrait avoir un mot de passe et un disque chiffré.")

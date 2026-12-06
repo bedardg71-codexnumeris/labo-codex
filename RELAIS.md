@@ -7,6 +7,40 @@
 
 ---
 
+## 6 DÉC. 2026, 0 H 05 (Claude Code) : **1.266.1 SUR `main` ET EN LIGNE — la cumulative dans le calcul à deux blocs (refactorisation interne, aucune ligne de Nouvelles)** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub en file
+
+**Le travail le plus récent vit sur `main`. Aucun travail en avance pour ce lot.** `main` avancé en avance rapide de `dd70da648` à `33ac0aa0e`, poussé le 5 déc. à 23 h 58 depuis `../labo-codex-assemblage-1.266.1` (`git push origin HEAD:main`). Aucun `--no-verify` ; port 22 sans expiration. Netlify : déploiement `6b14eb84da73002b5a4bf984`, `commit_ref` `33ac0aa0e`, publié à 23 h 59 ; son permalien sert `version.json` 1.266.1, build `1205-2040`, et huit fichiers comparés octet pour octet.
+
+- **Ce qui part** : `lot/cumulative-calcul-unique-2026-12-04` (`25bf4b16f`, demande n° 84), seul. Hors version, non touchés : n° 81, 82, 85, 87, 88. Rapport : `plans de travail/RAPPORT-2026-12-05-assemblage-1.266.1.md`.
+- **Aucun arrêt, aucun cas de délégation** (règle 18) : la base n'a pas bougé, aucun banc retouché.
+- **Aucune note ne change** : bancs d'équivalence verts au chiffre près après la réunion (cumulative 96 cas, hybride 213 cas). Vitest entier : 13 765 tests verts.
+- **Réunion** : un seul conflit, les jetons `?v=` d'`index.html` ; la garde anti-cache (#826) a refusé le jeton `20261204b` du lot pour `pratique-registre.js` (déjà servi), remplacé par un neuf.
+- **Balayage large** (règle 17) : 109 bancs sur 457, un à un, aucun rouge neuf (quatre essais rouges, tous connus). Périmètre : les bancs dont le nom porte un mot du mandat, plus ceux qui citent `sommative`, `cumulative`, `calculerNote` ou `note-finale` ; les onze mots cherchés dans le contenu en rendaient 265.
+- **Verdict WebKit complet du Mac** sur `33ac0aa0e`, de 21 h 25 à 23 h 57 : code 0, 2 103 essais, 2 061 verts, 23 au second essai, **19 rouges tous connus, aucun neuf**, 67 sautés. Mémoire libre de 77 à 84 %, aucun départ refusé pour la mémoire.
+- **L'outil du verdict** : 8b vert en 181 s. **18a coupé une fois à 8 min**, rejoué par la commande directe en 636 s (d'ordinaire 324 à 444 s) ; cause du ralentissement non cherchée.
+- ⚠ **Le verdict de GitHub (WebKit Linux) est rouge sur la 1.266.0** (`317bdfd1d`, run 47592850387, job « Playwright — verdict ») et l'était sur la 1.265.0. Celui de ce push (run 47610788095) était en file à la clôture. Non cherché : antérieur à cette version.
+- ⚠ **Le banc `pratiques-898-echelle-a-l-adoption`**, rouge connu, tombe avant sa comparaison « les trois écrans disent la même note » : cette comparaison n'est jugée par aucun passage.
+- **Liste privée de la barrière des noms** : toujours absente, comparaison sautée au crochet.
+- **Non jugé** : Safari réel et l'iPad ; `app.codexnumeris.org` lui-même (derrière Cloudflare Access, non contourné). Complexité non mesurée cette fois.
+
+---
+
+## 5 DÉC. 2026, 20 H 40 (Claude Code) : **1.266.0 SUR `main` ET EN LIGNE — « MOINS D'ICÔNES « i » : L'AIDE SE LIT DANS LES INFOBULLES »** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub pas regardé
+
+**Le travail le plus récent vit sur `main`. Aucun travail en avance pour ce lot.** `main` avancé en avance rapide de `d6bdb485d` à `317bdfd1d`, poussé à 20 h 23 depuis `../labo-codex-assemblage-1.266` (`git push origin HEAD:main`). Aucun `--no-verify` ; port 22 sans expiration. Netlify : déploiement `6b14b91991859633cc972dbd`, `commit_ref` `317bdfd1d`, publié à 20 h 24 ; son permalien sert `version.json` 1.266.0, build `1205-1226`, et sept fichiers comparés octet pour octet (`version.js`, `index.html`, `js/accompagnement.js`, `css/accompagnement.css`, `js/changelog-data.js`, `js/init-inline.js`, `js/main.js`).
+
+- **Ce qui part** : `lot/points-i-2026-12-02` (`182ecc6b7`, demande n° 83) et `lot/barriere-noms-reels-2026-12-04` (`cf9f58991`, n° 86), réunis sur `assemblage/1.266.0-2026-12-04` ; titre et six lignes de Nouvelles validés par Grégoire le 4 déc. à 18 h 23. Hors version, non touchés : n° 84, 85, 87, 88. Rapport : `plans de travail/RAPPORT-2026-12-04-assemblage-1.266.0.md` (onze sections, en-tête à jour).
+- **Sept relais, six arrêts avant celui-ci** (4 déc., 18 h 24, au 5 déc., 20 h 40), chacun sur un rouge hors base, chacun levé par une décision de Cowork ou de Grégoire : le banc `fiche-composee` D et F (la souris du banc sur une carte qui se soulève) ; `bareme-3-evaluer` aux intermittentes (#1349) ; le pointillé retiré sous un repère qui n'ouvre aucune infobulle ; **l'étiquette d'une case à cocher ou d'un bouton radio garde son geste** (décision de Grégoire, 5 déc., 11 h 34 : la toucher coche, infobulle au survol et à l'appui long, pas de pointillé ; 14 étiquettes) ; `pratique-restee-en-denotation` aux intermittentes (#1350) ; la mesure de `liste-1174-corbeille-selection` arrondie (WebKit rend 43,99997 px pour 44).
+- **Verdict WebKit complet du Mac** sur `317bdfd1d`, sous `caffeinate -i`, secteur, de 18 h 02 à 20 h 21 : code 0, 2 103 essais, 2 062 verts, 22 au second essai, **19 rouges tous connus, aucun neuf**, 67 sautés. Vitest vert au crochet (13 641).
+- **La base a changé** : deux essais de plus aux `echecsIntermittents` (#1349, #1350), mesurés rouges sur `main` aussi, causes non cherchées. `pratique-restee-en-denotation` ne tombe que lorsque d'autres bancs ont tourné avant lui dans le même passage (5 sur 6 sur `d6bdb485d`).
+- **L'outil du verdict** : `juger` refuse un sommet qui a bougé, donc tout commit, même de base ou de banc, coûte un verdict entier (1 h 45 à 2 h 10). Le 8b tient de nouveau sous les 8 minutes du chien de garde (179 s).
+- **Mémoire libre** : 75 à 81 % pendant le verdict final, aucun départ refusé. ⚠ Au verdict de l'après-midi, l'application Claude (sa machine virtuelle), Chrome et Drift ouverts ont fait glisser la mémoire à 56 % : la garde de `pas.sh` a refusé trois départs, rien n'a été forcé ; revenue à 79 % à leur fermeture.
+- **Liste privée de la barrière des noms** : NON branchée, ni lue, ni créée ; le crochet dit « liste privée absente […] comparaison des noms SAUTÉE ». À brancher par Grégoire.
+- **Complexité**, par rapport à la 1.265.0 : fichiers de plus de 1 000 lignes, 47 → 46, leurs lignes 107 271 → 105 642 (−1 629) ; fonctions au-dessus de 15 : 431 → 431 (0) ; au-dessus de 30 : 74 → 74 (0) ; somme des complexités au-dessus de 15 : 10 827 → 10 826 (−1).
+- **Non jugé** : Safari réel et l'iPad pour le lot des « i », dont le geste des étiquettes de case ; le verdict de GitHub (WebKit Linux) de ce push ; `app.codexnumeris.org` lui-même (derrière Cloudflare Access, non contourné).
+
+---
+
 ## 4 DÉC. 2026, 11 H 30 (Claude Code) : **1.265.0 SUR `main` ET EN LIGNE — « UN PARCOURS POUR OUVRIR TON SERVICE D'ORTHOPÉDAGOGIE, ET UNE FICHE DE PRATIQUE QUI SE COMPOSE SELON TES CHOIX »** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub pas regardé
 
 **Le travail le plus récent vit sur `main`. Aucun travail en avance pour ce lot.** `main` avancé en avance rapide de `34011778c` à `405107bdb`, poussé à 11 h 22 depuis `../labo-codex-assemblage-1.265` (`git push origin HEAD:main`), le main local de `../labo-codex-fusion` avancé ensuite. Aucun `--no-verify`. ⚠ Le port 22 de GitHub expirait : les pushs sont passés par `ssh.github.com:443`. Netlify : déploiement `6b12e8bf5aabc6ca273182e2`, `commit_ref` `405107bdb`, publié à 11 h 22 ; son permalien sert `version.json` 1.265.0, build `1204-0448`, et trois fichiers comparés octet pour octet (`js/changelog-data.js`, `js/orthopedagogie/parcours-orthopedagogie.js`, `js/pratiques-gestion.js`).

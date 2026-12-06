@@ -93,15 +93,15 @@ describe('#597 — l\'application dit ce qu\'elle ne peut pas décoder', () => {
         // Les libellés passent par formatsAcceptesLibelle(), qui n'annonce le
         // format que là où il est réellement lisible.
         expect(uiJs).toMatch(/function formatsAcceptesLibelle\(\)/);
-        expect(aideJs).toMatch(/function formatsAcceptesLibelle\(\)/);
         // Les deux textes appellent le helper au lieu d'écrire la liste.
         expect(uiJs).toMatch(/\$\{formatsAcceptesLibelle\(\)\} — ou clique pour parcourir/);
-        expect(aideJs).toMatch(/'Dépose tes fichiers \(' \+ formatsAcceptesLibelle\(\)/);
         // « HEIC » ne subsiste QUE dans le helper : une occurrence par fichier,
         // celle du retour conditionnel. Une seconde signalerait un texte figé.
         const occurrences = (txt) => (txt.match(/PDF, JPEG, PNG, HEIC/g) || []).length;
         expect(occurrences(uiJs)).toBe(1);
-        expect(occurrences(aideJs)).toBe(1);
+        // ↻ Lot « points i » (2 déc. 2026) : la fiche « i » `evaluations-importer` est partie, et son `formatsAcceptesLibelle` avec elle :
+        // le catalogue des fiches n'annonce plus aucun format.
+        expect(occurrences(aideJs)).toBe(0);
         // Le texte d'aide d'index.html ne l'annonce plus non plus.
         expect(lire('index.html')).not.toMatch(/Formats acceptés<\/strong> : PDF, JPEG, PNG, HEIC/);
     });

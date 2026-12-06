@@ -21,6 +21,21 @@
 
     var CHANGELOG = [
         {
+            // 1.266 (4 déc. 2026 : le ménage des « i », demande n° 83, réuni à l'assemblage du 4 déc. au soir) — titre et
+            // six lignes validés par Grégoire le 4 déc. à 18 h 23, mot pour mot ; seule la typographie du fichier est appliquée.
+            version: '1.266',
+            couleur: 'bleu',
+            titre: 'Moins d’icônes «&nbsp;i&nbsp;»&nbsp;: l’aide se lit dans les infobulles',
+            items: [
+                'La plupart des petites icônes «&nbsp;i&nbsp;» de l’ancienne aide sont parties. Ce qu’elles expliquaient se lit maintenant dans l’infobulle du mot lui-même ou dans le parcours «&nbsp;Lire ta classe et intervenir&nbsp;». Les explications en double sont retirées.',
+                'Un pointillé orange sous un mot signale qu’il porte une infobulle.',
+                'Sur l’iPad, un seul toucher sur un mot qui porte une infobulle l’ouvre, sans faire remonter la page ni ouvrir le menu voisin.',
+                'Les fenêtres «&nbsp;Conseil&nbsp;» qui restent tiennent dans l’écran et se ferment au premier toucher. Toucher leur icône «&nbsp;i&nbsp;» n’ouvre plus en même temps l’infobulle du titre.',
+                'Suivi › Groupe&nbsp;: la fenêtre «&nbsp;Conseil&nbsp;» des besoins d’intervention décrit maintenant les profils d’apprentissage tels que l’application les calcule.',
+                'Conception › Pratiques de notation&nbsp;: la flèche «&nbsp;Clique ici pour créer ta première pratique de notation.&nbsp;» est retirée.'
+            ]
+        },
+        {
             // 1.265 (4 déc. 2026 : la fiche composée et le parcours de l'orthopédagogie, réunis à l'assemblage du 4 déc.) — titre et
             // six lignes validés par Grégoire le 4 déc. à 4 h 43, mot pour mot ; seule la typographie du fichier est appliquée.
             version: '1.265',
