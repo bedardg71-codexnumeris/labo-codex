@@ -6,10 +6,9 @@
  * (forme, note, retrait, rendu) dans sentinelle-915-registre-longitudinal-lot3.test.js. Les essais d'ici qui
  * attendaient l'écriture namespacée `<trim>_resultatsUlterieurs` n'avaient plus d'objet : ce n'est pas une régression,
  * c'est le chantier qui retire ce qu'il remplace. Ce que cette sentinelle tient désormais :
- *   1. l'export : `observations.etudiants[].resultats_ulterieurs`, liste vide quand il n'y a rien, `version_format` 1.2,
- *      AUCUN DA dans le fichier produit (verrou structurel sur le JSON rendu) — le stock de #913 sort toujours, en repli ;
- *   2. lot 3, [A1] du cadrage : l'export porte une note du REGISTRE et une note du stock #913, en union sans doublon ;
- *      une fois le stock repris par le registre (`reprise913`), le registre fait foi seul ;
+ *   1. et 2. ⚠ RÉANCRÉS LE 6 DÉC. 2026 (#1074, décision de Grégoire du 15 oct.) : l'export anonymisé NE PORTE PLUS les
+ *      résultats ultérieurs (format 1.4). Ni le stock de #913, ni le registre n'y laissent rien ; AUCUN DA dans le
+ *      fichier produit (verrou structurel sur le JSON rendu) ;
  *   3. la clé `<trim>_resultatsUlterieurs` reste au registre des clés (le stock existe chez les gens et voyage avec
  *      l'archive), mais PLUS PERSONNE NE L'ÉCRIT ; l'ancien module, sa balise, sa zone du Cadre ont disparu.
  */
@@ -53,85 +52,49 @@ async function exporter(resultats, registre) {
     }
 }
 
-describe('#913 — la sortie dans l\'export de recherche', () => {
-    const RESULTATS = { '2000001': [
-        { cours: '601-102-MQ', trimestre: 'H2026', note: 78.5, intrus: 'ne voyage pas' },
-        { cours: '601-103-MQ', trimestre: 'A2026', note: 64 }
-    ] };
+describe('#1074 — les résultats ultérieurs NE PARTENT PLUS dans l\'export de recherche (format 1.4)', () => {
+    // RÉANCRÉ LE 6 DÉC. 2026 (#1074, décision de Grégoire du 15 oct. 2026). Les deux blocs d'ici tenaient la SORTIE des
+    // résultats ultérieurs (#913, puis le registre au lot 3 de #915) : l'export anonymisé ne les lit plus. Ce n'est pas
+    // une régression, c'est le lot qui retire ce qu'il remplace. Chaque source d'alors est rejouée ici, et rien n'en sort.
+    // Le reste du format 1.4 : sentinelle-export-recherche-format-1-4.test.js.
+    const STOCK_913 = { '2000001': [{ cours: '601-102-MQ', trimestre: 'H2026', note: 78.5 }], '2000002': [{ cours: '601-102-MQ', trimestre: 'H2026', note: 51.25 }] };
+    const registre = (eleve) => ({ format: 'registre-longitudinal', version: 1, modeles: { grilles: {}, echelles: {} },
+        eleves: { '2000001': Object.assign({ da: '2000001', nom: 'Tremblay-Banc', prenom: 'Alice', inscritLe: '2026-09-18', dossiers: [] }, eleve) } });
+    const SOURCES = {
+        'le stock de #913 (clé du trimestre)': [STOCK_913, undefined],
+        'le registre longitudinal': [null, registre({ resultatsUlterieurs: [{ cours: '601-103-MQ', trimestre: 'A2026', note: 64.75 }] })],
+        'le stock ET le registre': [STOCK_913, registre({ resultatsUlterieurs: [{ cours: '601-103-MQ', trimestre: 'A2026', note: 64.75 }] })],
+        'le stock repris par le registre (`reprise913`)': [STOCK_913, registre({ reprise913: true, resultatsUlterieurs: [{ cours: '601-103-MQ', trimestre: 'A2026', note: 64.75, origine: 'cadre' }] })]
+    };
 
-    it('les résultats sortent sous le BON élève anonymisé, trois champs recopiés, rien d\'autre', async () => {
-        const { parDA } = await exporter(RESULTATS);
-        expect(parDA['2000001'].resultats_ulterieurs).toEqual([
-            { cours: '601-102-MQ', trimestre: 'H2026', note: 78.5 },
-            { cours: '601-103-MQ', trimestre: 'A2026', note: 64 }
-        ]);
+    for (const [nom, [stock, reg]] of Object.entries(SOURCES)) {
+        it(nom + ' : aucun résultat ultérieur dans le fichier, ni la clé, ni les valeurs', async () => {
+            const { texte, fichier } = await exporter(stock, reg);
+            // Le nom ne reste que dans `meta.champs_retires`, qui dit le retrait : jamais comme clé.
+            expect(texte).not.toMatch(/"resultats_ulterieurs"\s*:/);
+            for (const valeur of ['601-102-MQ', '601-103-MQ', '78.5', '51.25', '64.75']) expect(texte, valeur).not.toContain(valeur);
+            for (const e of fichier.observations.etudiants) expect(Object.keys(e)).not.toContain('resultats_ulterieurs');
+        });
+    }
+
+    it('un registre étranger ou illisible : l\'export ne plante pas', async () => {
+        for (const etranger of [[], { format: 'autre', eleves: {} }, { format: 'registre-longitudinal' }]) {
+            const { fichier } = await exporter(STOCK_913, etranger);
+            expect(fichier.observations.etudiants).toHaveLength(2);
+        }
     });
 
-    it('un élève sans résultat sort avec une liste vide, jamais avec un champ absent', async () => {
-        const { parDA, fichier } = await exporter(RESULTATS);
-        expect(parDA['2000002'].resultats_ulterieurs).toEqual([]);
-        const sans = await exporter(null);
-        for (const e of sans.fichier.observations.etudiants) expect(e.resultats_ulterieurs).toEqual([]);
-        for (const e of fichier.observations.etudiants) expect(Object.keys(e)).toContain('resultats_ulterieurs');
-    });
-
-    it('version_format passe à 1.2 (1.3 depuis #1152, nb_PS)', async () => {
-        expect((await exporter(RESULTATS)).fichier.meta.version_format).toBe('1.3');
-    });
-
-    it('VERROU STRUCTUREL : aucun DA, aucun nom dans le fichier produit', async () => {
-        const { texte, table } = await exporter(RESULTATS);
+    it('VERROU STRUCTUREL : aucun DA, aucun nom dans le fichier produit ; version_format 1.4', async () => {
+        const { texte, table, fichier } = await exporter(STOCK_913, registre({ resultatsUlterieurs: [{ cours: '601-103-MQ', trimestre: 'A2026', note: 64.75 }] }));
         for (const e of ELEVES) {
             expect(texte, 'DA ' + e.da).not.toContain(e.da);
             expect(texte, 'nom ' + e.nom).not.toContain(e.nom);
             expect(texte, 'prénom ' + e.prenom).not.toContain(e.prenom);
         }
-        // Aucune clé du fichier ne ressemble à un DA (la forme rangée est { [da]: … } : elle ne doit pas sortir telle quelle).
-        expect(texte).not.toMatch(/"\d{7}"\s*:/);
-        expect(Object.values(table.correspondances)).toContain('2000001');
-    });
-});
-
-describe('#915 lot 3 — l\'export lit le registre par DA, et l\'ancienne clé en repli', () => {
-    const STOCK_913 = { '2000001': [{ cours: '601-102-MQ', trimestre: 'H2026', note: 78.5 }], '2000002': [{ cours: '601-102-MQ', trimestre: 'H2026', note: 51 }] };
-    const registre = (eleve) => ({ format: 'registre-longitudinal', version: 1, modeles: { grilles: {}, echelles: {} },
-        eleves: { '2000001': Object.assign({ da: '2000001', nom: 'Tremblay-Banc', prenom: 'Alice', inscritLe: '2026-09-18', dossiers: [] }, eleve) } });
-
-    it('[A1] une note saisie dans le registre ET une note du stock #913 sortent toutes deux, sans doublon, trois champs', async () => {
-        const { parDA } = await exporter(STOCK_913, registre({ resultatsUlterieurs: [
-            { cours: '601-103-MQ', trimestre: 'A2026', note: 64, intrus: 'ne voyage pas' },
-            { cours: '601-102-MQ', trimestre: 'H2026', note: 78.5 } // la même que le stock : UNE sortie
-        ] }));
-        expect(parDA['2000001'].resultats_ulterieurs).toEqual([
-            { cours: '601-103-MQ', trimestre: 'A2026', note: 64 },
-            { cours: '601-102-MQ', trimestre: 'H2026', note: 78.5 }
-        ]);
-        // Un·e élève NON inscrit·e : l'ancienne clé seule, comme avant le lot 3 — sans elle, sa note disparaîtrait en silence.
-        expect(parDA['2000002'].resultats_ulterieurs).toEqual([{ cours: '601-102-MQ', trimestre: 'H2026', note: 51 }]);
-    });
-
-    it('stock repris (`reprise913`) : le registre fait foi — un résultat retiré là-bas ne revient pas par l\'ancienne clé', async () => {
-        const { parDA } = await exporter(STOCK_913, registre({ reprise913: true, resultatsUlterieurs: [{ cours: '601-103-MQ', trimestre: 'A2026', note: 64, origine: 'cadre' }] }));
-        expect(parDA['2000001'].resultats_ulterieurs).toEqual([{ cours: '601-103-MQ', trimestre: 'A2026', note: 64 }]);
-        expect(parDA['2000002'].resultats_ulterieurs).toEqual([{ cours: '601-102-MQ', trimestre: 'H2026', note: 51 }]);
-    });
-
-    it('un registre étranger ou illisible : l\'export retombe sur l\'ancienne clé, sans planter', async () => {
-        for (const etranger of [[], { format: 'autre', eleves: {} }, { format: 'registre-longitudinal' }]) {
-            const { parDA } = await exporter(STOCK_913, etranger);
-            expect(parDA['2000001'].resultats_ulterieurs).toEqual([{ cours: '601-102-MQ', trimestre: 'H2026', note: 78.5 }]);
-        }
-    });
-
-    it('VERROU STRUCTUREL : le registre (rangé par DA, avec noms) ne fait sortir ni DA ni nom ; version_format reste 1.3 (#1152)', async () => {
-        const { texte, fichier } = await exporter(STOCK_913, registre({ resultatsUlterieurs: [{ cours: '601-103-MQ', trimestre: 'A2026', note: 64 }] }));
-        for (const e of ELEVES) {
-            expect(texte, 'DA ' + e.da).not.toContain(e.da);
-            expect(texte, 'nom ' + e.nom).not.toContain(e.nom);
-        }
         expect(texte).not.toMatch(/"\d{7}"\s*:/);
         expect(texte).not.toMatch(/reprise913|inscritLe|origine/);
-        expect(fichier.meta.version_format).toBe('1.3');
+        expect(Object.values(table.correspondances)).toContain('2000001');
+        expect(fichier.meta.version_format).toBe('1.4');
     });
 });
 

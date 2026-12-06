@@ -67,7 +67,7 @@ describe('#1152 · 1 — l\'export anonymisé compte les copies PS', () => {
         const fichier = await exporter();
         const [ligne] = fichier.calculs.performance_par_critere;
         expect(ligne.structure).toEqual({ nb_evaluations: 2, nb_PS: 1, nb_I: 0, nb_D: 0, nb_M: 1, nb_E: 0, taux_maitrise: 0.5 });
-        expect(fichier.meta.version_format).toBe('1.3');
+        expect(fichier.meta.version_format).toBe('1.4'); // 1.3 = #1152 (nb_PS) ; 1.4 = lot du 6 déc. 2026 (#1249, #1074, #1061, #584)
     });
 });
 

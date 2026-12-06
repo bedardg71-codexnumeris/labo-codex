@@ -1,0 +1,113 @@
+import { test, expect } from '@playwright/test';
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { attendreApplication } from './harness/attendre-application.js';
+import { ouvrirEspaceVide, mettreLaClasseEnPlace } from './harness/classe-de-banc.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
+
+// =======================================================================
+// L'EXPORT ANONYMISÉ POUR LA RECHERCHE, FORMAT 1.4, SUR LA VRAIE PAGE (lot du 6 déc. 2026)
+// =======================================================================
+//
+// Le pack démo (DA et noms manifestement fictifs, « DEMO004 »…), le vrai index.html, le vrai bouton
+// « Générer l'export anonymisé » de Réglages › Données, et les deux fichiers réellement téléchargés :
+//  · #1061 — les captures hebdomadaires partent (la démo en porte ; avant, la liste sortait vide) ;
+//  · #1074 — ni programme, ni services adaptés, ni résultats ultérieurs (la démo donne un programme à chaque élève) ;
+//  · #1249 — la copie « plagiat » de la démo part avec son statut, sans niveaux ni note ;
+//  · #584  — les deux repères partent avec chaque échelle ;
+//  · le fichier anonyme ne porte aucun DA ni nom de la démo.
+// Puis, dans un espace vide (classe de banc) : #1073, les colonnes Groupe et Cours du CSV de synthèse.
+// La logique fine est tenue par tests/unit/sentinelle-export-recherche-format-1-4.test.js.
+// Chromium ici ; le verdict WebKit se prend sur le Mac.
+
+async function lireTelechargement(telechargement) {
+    return fs.readFileSync(await telechargement.path(), 'utf8');
+}
+
+test('démo — « Générer l\'export anonymisé » : le format 1.4, par le vrai bouton', async ({ page }) => {
+    test.setTimeout(180000);
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    await page.goto(indexHtml);
+    await attendreApplication(page);
+    await page.evaluate(() => activerModeDemo());
+    await page.waitForTimeout(4000);
+    const eleves = await page.evaluate(() => (db.getSync(cle('groupeEtudiants'), []) || []).map((e) => ({ da: e.da, nom: e.nom, prenom: e.prenom, programme: e.programme })));
+    expect(eleves.length).toBeGreaterThan(5);
+    expect(eleves.some((e) => e.programme), 'la démo donne un programme à ses élèves').toBe(true);
+
+    await page.evaluate(() => { afficherSection('reglages'); afficherSousSection('reglages-donnees'); });
+    const bouton = page.locator('[data-action="exporterFormatRecherche"]');
+    // Le bouton vit dans l'accordéon « Captures et recherche », fermé à l'arrivée.
+    const accordeon = page.locator('#accordeon-captures-recherche');
+    if (await accordeon.evaluate((el) => el.classList.contains('ferme'))) await accordeon.locator('.accordeon-header').click();
+    await expect(accordeon).not.toHaveClass(/ferme/);
+    await expect(bouton).toBeVisible();
+
+    const telechargements = [];
+    page.on('download', (d) => telechargements.push(d));
+    await bouton.click();
+    // Le bouton appelle `exporterFormatRecherche` directement : deux téléchargements, sans fenêtre de résultat.
+    await expect.poll(() => telechargements.length, { timeout: 20000 }).toBe(2);
+
+    const anonyme = telechargements.find((d) => /_anonyme_/.test(d.suggestedFilename()));
+    const texte = await lireTelechargement(anonyme);
+    const fichier = JSON.parse(texte);
+
+    expect(fichier.meta.version_format).toBe('1.4');
+
+    // #1061 : des captures, avec des indices.
+    const captures = fichier.calculs.snapshots_hebdomadaires;
+    expect(captures.length).toBeGreaterThan(0);
+    expect(captures.every((c) => c.contexte_capture && c.indices_par_etudiant.length > 0)).toBe(true);
+
+    // #1074 : aucune des trois clés, et aucun programme de la démo dans le texte.
+    expect(texte).not.toMatch(/"(programme|services_adaptes|resultats_ulterieurs)"\s*:/);
+    for (const e of eleves) if (e.programme) expect(texte, 'programme ' + e.programme).not.toContain('"' + e.programme + '"');
+    for (const e of fichier.observations.etudiants) expect(Object.keys(e).sort()).toEqual(['id_anonyme', 'profil', 'statut']);
+
+    // #1249 : la copie non recevable de la démo.
+    const nonRecevables = fichier.observations.evaluations.filter((e) => e.non_recevable);
+    expect(nonRecevables.length).toBeGreaterThan(0);
+    for (const e of nonRecevables) expect(e).toMatchObject({ criteres: {}, note_finale: null, niveau_final: null });
+    expect(fichier.observations.evaluations.some((e) => e.non_recevable === null && Object.keys(e.criteres).length > 0)).toBe(true);
+
+    // #584 : les deux repères, sur chaque échelle (posés ou `null`).
+    expect(fichier.contexte.echelles.length).toBeGreaterThan(0);
+    for (const e of fichier.contexte.echelles) {
+        expect(Object.keys(e)).toEqual(expect.arrayContaining(['seuil_minimal_reussite', 'seuil_maitrise']));
+    }
+    expect(fichier.contexte.echelles.some((e) => e.seuil_minimal_reussite && e.seuil_maitrise)).toBe(true);
+
+    // Rien de nominatif dans le fichier anonyme.
+    for (const e of eleves) {
+        expect(texte, 'DA ' + e.da).not.toContain(e.da);
+        expect(texte, 'nom ' + e.nom).not.toContain('"' + e.nom + '"');
+    }
+    expect(erreurs).toEqual([]);
+});
+
+test('#1073 — espace vide : le CSV de synthèse porte le groupe et le nom du cours', async ({ page }) => {
+    test.setTimeout(180000);
+    await ouvrirEspaceVide(page, 1180);
+    await mettreLaClasseEnPlace(page);
+    const attendu = await page.evaluate(() => ({
+        cours: db.getSync('infoCours', {}).nomCours,
+        groupes: (db.getSync(cle('groupeEtudiants'), []) || []).map((e) => e.groupe)
+    }));
+    expect(attendu.cours).toBeTruthy();
+    const telechargement = page.waitForEvent('download');
+    await page.evaluate(() => exporterSyntheseResultatsCSV());
+    const lignes = (await lireTelechargement(await telechargement)).split('\r\n').filter(Boolean);
+    expect(lignes[0]).toContain('DA,Nom,Prénom,Groupe,Cours');
+    const cellules = lignes.slice(1).map((l) => l.split(','));
+    expect(cellules.length).toBe(attendu.groupes.length);
+    cellules.forEach((c, i) => {
+        expect(c[3], 'Groupe').toBe(attendu.groupes[i]);
+        expect(c[3]).not.toBe('');
+        expect(c[4], 'Cours').toBe(attendu.cours);
+    });
+});

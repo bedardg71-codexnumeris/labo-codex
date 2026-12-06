@@ -217,9 +217,10 @@ describe('D · les gestes sans bouton sont partis, le volet confidentiel suit la
         b.win.ouvrirModalConfidentiel(DA);
         expect(caseSA).toMatchObject({ checked: false, disabled: true });
         expect(bascules).toEqual([['confidentiel-services-details', false]]);
-        // La page : la case est en lecture et le dit ; l'export anonymisé lit `sa`.
+        // La page : la case est en lecture et le dit. ↻ 6 déc. 2026 (#1074, décision de Grégoire du 15 oct.) : l'export
+        // anonymisé ne porte plus les services adaptés — il ne lit ni `sa`, ni `servicesAdaptes`.
         expect(lire('index.html')).toMatch(/id="confidentiel-services-adaptes" disabled>[\s\S]{0,200}d'après la liste des étudiant·es/);
-        expect(sansCommentaires(lire('js/trimestres.js'))).toMatch(/services_adaptes: e\.sa === 'Oui' \|\| e\.sa === true/);
+        expect(sansCommentaires(lire('js/trimestres.js'))).not.toMatch(/services_adaptes\s*:|e\.sa\b/);
         expect(sansCommentaires(lire('js/trimestres.js'))).not.toMatch(/e\.servicesAdaptes/);
     });
 
