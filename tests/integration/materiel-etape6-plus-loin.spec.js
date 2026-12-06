@@ -47,7 +47,7 @@ async function creerEtConfirmer(page, modele) {
     expect(erreur).toBeNull();
 }
 
-for (const assistance of [true, false]) test('étape 6 · après une grille en points, « Aller plus loin » paraît et son lien ouvre l’aide des trois types — assistance ' + (assistance ? 'active' : 'désactivée'), async ({ page }) => {
+for (const assistance of [true, false]) test('étape 6 · après une grille en points, « Aller plus loin » paraît, sans lien — assistance ' + (assistance ? 'active' : 'désactivée'), async ({ page }) => {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     await ouvrirConception(page);
@@ -63,19 +63,9 @@ for (const assistance of [true, false]) test('étape 6 · après une grille en p
         'Ta grille note chaque critère en points. Labo Codex pourrait t’aider à suivre la progression de tes étudiant·es à partir d’elle, par exemple en décrivant, pour un critère, ce qu’on attend à chaque niveau.',
         'Un critère peut s’évaluer de trois façons : holistique (par niveaux), analytique (par points) ou algorithmique (par un calcul).'
     ]);
-    const lien = encadre.getByRole('button', { name: 'Les trois façons d’évaluer un critère' });
-    await expect(lien).toBeVisible();
-    const boite = await lien.boundingBox();
-    expect(boite.height).toBeGreaterThanOrEqual(44);   // cible tactile (iPad)
-
-    await lien.click();
-    const aide = page.locator('.aide-contextuelle-modal.active');
-    await expect(aide).toBeVisible();
-    await expect(aide.locator('#aide-ctx-titre')).toHaveText(/Type de critère d’évaluation/);
-    await expect(aide.locator('.primo-popup-body')).toContainText('Holistique');
-    await expect(aide.locator('.primo-popup-body')).toContainText('Analytique');
-    await expect(aide.locator('.primo-popup-body')).toContainText('Algorithmique');
-    await aide.locator('[data-action="fermerAideContextuelle"]').click();
+    // 2 déc. 2026, lot « points i » : le lien « Les trois façons d’évaluer un critère » et la fiche qu'il ouvrait sont
+    // partis (retrait voulu d'un texte validé, rapport du lot). L'encadré garde ses deux phrases, sans bouton.
+    await expect(encadre.locator('button, a')).toHaveCount(0);
     await expect(page.locator('.aide-contextuelle-modal.active')).toHaveCount(0);
     await expect(page.locator('#materiel-titre-cree')).toBeVisible();
     expect(erreurs).toEqual([]);

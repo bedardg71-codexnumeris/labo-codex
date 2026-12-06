@@ -543,7 +543,7 @@
         var estMaquette = (p.estMaquette === true);
         var b = '<div class="exploration-noeud-actions">';
         if (!estMaquette) {
-            b += '<button type="button" class="btn btn-tres-compact btn-secondaire" data-expl-action="deriver" data-id="' + id + '">Dériver une maquette</button>';
+            b += '<button type="button" class="btn btn-tres-compact btn-secondaire" data-expl-action="deriver" data-id="' + id + '" data-tooltip="expl-maquette">Dériver une maquette</button>';
         } else {
             b += '<button type="button" class="btn btn-tres-compact btn-secondaire" data-expl-action="comparer" data-id="' + id + '">Comparer</button>';
             b += '<button type="button" class="btn btn-tres-compact btn-principal" data-expl-action="adopter" data-id="' + id + '">Adopter</button>';
@@ -560,7 +560,7 @@
         h += '<div class="exploration-noeud-tete">';
         h += '<span class="exploration-noeud-nom">' + _esc(p.nom || 'Sans titre') + '</span> ';
         h += _badgeFamille(p);
-        if (estMaquette) h += ' <span class="exploration-tag-essai">maquette</span>';
+        if (estMaquette) h += ' <span class="exploration-tag-essai" data-tooltip="expl-maquette">maquette</span>';
         // D-5 péremption douce : badge discret si la maquette dort depuis longtemps.
         // SIGNAL seulement (jamais de suppression) — SPEC §9. Date = filiation.
         if (estMaquette && typeof ExplorationPratiques !== 'undefined'
@@ -585,7 +585,7 @@
         h += abouties.map(function (p) {
             return '<li class="exploration-noeud exploration-noeud--souche"><div class="exploration-noeud-tete">'
                 + '<span class="exploration-noeud-nom">' + _esc(p.nom || 'Sans titre') + '</span> ' + _badgeFamille(p)
-                + '<div class="exploration-noeud-actions"><button type="button" class="btn btn-tres-compact btn-secondaire" data-expl-action="deriver" data-id="' + _esc(p.id) + '">Dériver une maquette</button></div>'
+                + '<div class="exploration-noeud-actions"><button type="button" class="btn btn-tres-compact btn-secondaire" data-expl-action="deriver" data-id="' + _esc(p.id) + '" data-tooltip="expl-maquette">Dériver une maquette</button></div>'
                 + '</div></li>';
         }).join('');
         h += '</ul>';
@@ -732,8 +732,6 @@
                         // Lot 3 (7 nov. 2026) : le titre de la page, qui répète son onglet, ne reste que pour les lecteurs d'écran.
                         '<h2 class="comparateur-titre' + (titre === 'Exploration des pratiques' ? ' titre-page-controles' : '') + '" id="comparateur-titre-texte" tabindex="-1">' +
                             (titre === 'Exploration des pratiques' ? '<span class="titre-page-texte-masque">' + titre + '</span>' : titre) +
-                            // Bloc 1 des textes relus (15 oct. 2026, #364 T3) : l'aide du Comparateur.
-                            ' <button class="btn-aide-contextuelle" data-aide="comparateur-pratiques" aria-label="Aide : l’Exploration des pratiques" title="Aide : l’Exploration des pratiques"><span class="icone-info-aide taille-bouton" aria-hidden="true"></span></button>' +
                         '</h2>' +
                     '</div>' +
                 '</div>';
@@ -1147,7 +1145,7 @@
             ? 'Données réelles du groupe actif — mêmes étudiant·es pour toutes les colonnes, seules les règles de la pratique changent.'
             : 'Profils fictifs générés depuis ton échelle « ' + _esc(nomEch) + ' » — mêmes parcours pour toutes les colonnes, seules les règles changent.';
         return '<div class="comparateur-source-ctrl">'
-            + '<label class="comparateur-source-label">Source des données : '
+            + '<label class="comparateur-source-label" data-tooltip="expl-source">Source des données : '
             + '<select class="comparateur-source-select" aria-label="Source des données du banc">' + optF + optR + '</select></label>'
             + '<p class="comparateur-source text-muted">' + desc + '</p></div>';
     }

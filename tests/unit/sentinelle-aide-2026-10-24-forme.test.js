@@ -19,7 +19,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(__dirname, '..', '..');
 const html = readFileSync(path.join(racine, 'index.html'), 'utf8');
 const cfg = readFileSync(path.join(racine, 'js/config.js'), 'utf8');
-const popup = readFileSync(path.join(racine, 'js/accompagnement-contenu-popup.js'), 'utf8');
 
 const DEB = html.indexOf('<section id="section-aide"');
 const FIN = html.indexOf('fin section-aide');
@@ -212,18 +211,12 @@ describe('#1152 lot 1 · les décisions de mots de Grégoire (24 oct., 18 h 24)'
     ];
     const empreintes = (source) => new Set(source.normalize('NFC').split(/[^\p{L}]+/u).filter(Boolean)
         .map((mot) => createHash('sha256').update(mot).digest('hex')));
-    // La fiche « evaluations-annoter » seule, jusqu'à la clé suivante, sans ses commentaires de code.
-    const debutPopup = popup.indexOf("\n    'evaluations-annoter': {");
-    const finPopup = popup.slice(debutPopup + 1).search(/\n    '[a-z-]+': \{/) + debutPopup + 1;
-    const fichePopup = popup.slice(debutPopup, finPopup).replace(/\/\/[^\n]*/g, '');
+    // ↻ Lot « points i » (2 déc. 2026) : la troisième surface, la fiche « i » `evaluations-annoter`, est partie du catalogue.
 
-    it('D10 : aucun nom d\'exemple d\'avant ne reste dans les trois exemples', () => {
-        expect(debutPopup).toBeGreaterThan(-1);
-        expect(fichePopup).toContain('Formats de noms reconnus');
+    it('D10 : aucun nom d\'exemple d\'avant ne reste dans les deux exemples', () => {
         const surfaces = {
             snapshots: texte(carte('snapshots')),
             collaboration: texte(carte('collaboration')),
-            'popup evaluations-annoter': fichePopup,
         };
         for (const [nom, source] of Object.entries(surfaces)) {
             const presentes = EMPREINTES_NOMS_D_AVANT.filter((h) => empreintes(source).has(h));

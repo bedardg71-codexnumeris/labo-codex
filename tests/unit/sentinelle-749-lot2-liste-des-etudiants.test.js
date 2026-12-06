@@ -168,11 +168,7 @@ function monter(store, opts = {}) {
     for (const f of modules.slice(0, 2)) chargerScript(f, globaux, win);
     chargerAvecInterne('js/etudiants.js', globaux, win, ['chargerOptionsFiltres']);
     chargerAvecInterne('js/trimestre-v2-etudiants.js', globaux, win, ['donneesImportEnAttenteV2']);
-    // Le titre porte le bouton d'aide, comme dans index.html.
-    const boutonAide = elementDom({ tagName: 'BUTTON', attr_data_aide: 'suivi-liste' });
-    const titre = document.getElementById('titre-liste-etudiants');
-    titre._registre = { '[data-aide]': boutonAide };
-    return { win, store, journal, elements, notifs, compteurs, minuteries, document, boutonAide, interne: win.__audit['trimestre-v2-etudiants.js'], interneEtud: win.__audit['etudiants.js'],
+    return { win, store, journal, elements, notifs, compteurs, minuteries, document, interne: win.__audit['trimestre-v2-etudiants.js'], interneEtud: win.__audit['etudiants.js'],
         lignes() { return document.getElementById('tbody-suivi-liste').children; },
         das() { return document.getElementById('tableEtudiantsListe').classList.contains('u-hide') ? [] : this.lignes().map(tr => (tr.innerHTML.match(/<td>(\d{6,7})<\/td>/) || [])[1]); },
         moyA() { return document.getElementById('moy-a').textContent; } };
@@ -384,14 +380,19 @@ describe('#749 lot 2 · G — un DA en double refusé ; le groupe padé à l\'é
     });
 });
 
-describe('#749 lot 2 · H — le bouton d\'aide du titre survit au rendu', () => {
-    it('après un rendu, le bouton data-aide est à droite du titre', () => {
-        const b = monter(storeBase());
-        b.win.afficherListeEtudiantsConsultation();
-        const titre = b.document.getElementById('titre-liste-etudiants');
-        const conteneur = titre.children[0];
-        const partieDroite = conteneur.children[1];
-        expect(partieDroite.children[0]).toBe(b.boutonAide);
+// ↻ Lot « points i » (2 déc. 2026), retouché le 3 déc. : la fiche « i » de la liste est partie, puis l'icône « i » du
+// calcul des indices et sa fenêtre (le même texte se lit dans la note « Conseil » du Suivi du groupe). Le titre, qui
+// répète son onglet, est masqué ; le renvoi au Cadre (`suivi-liste-cadre`) est porté par la phrase grise de la page.
+// Break-test (4 déc. 2026) : l'icône remise dans index.html → rouge ; la clé retirée de la phrase → rouge.
+describe('#749 lot 2 · H — la page ne dessine plus de « i » ; la phrase grise porte le renvoi au Cadre', () => {
+    const page = (() => { const h = lire('index.html'); const a = h.indexOf('<div id="suivi-liste" class="sous-section">'); return h.slice(a, h.indexOf('<div id="suivi-interventions"', a)); })();
+    it('aucune icône « i » ni fenêtre de calcul dans la page, ni dans le rendu', () => {
+        expect(page.length).toBeGreaterThan(1000);
+        expect(page).not.toMatch(/primo-aide|icone-info-aide|btn-aide-contextuelle|note-calcul-indices-liste/);
+        expect(lire('js/etudiants.js')).not.toMatch(/primo-aide|icone-info-aide|note-calcul-indices-liste/);
+    });
+    it('la phrase grise porte `suivi-liste-cadre`', () => {
+        expect(page).toContain('<p class="text-muted" data-tooltip="suivi-liste-cadre">Parcours tout le groupe et ouvre le portfolio de chaque étudiant·e.</p>');
     });
 });
 

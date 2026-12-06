@@ -196,7 +196,6 @@ async function afficherBibliothequeAlignements() {
     BibliothequeUI.creerFenetreDeuxColonnes({
         modalId: MODAL_ID,
         titre: "Bibliothèque de cartes d'alignement",
-        aide: 'bibliotheque-fonctionnement',
         menuFichiers: [
             { label: 'Importer une carte', action: '_declencherImportAlignementFichier' },
             { note: 'Fichier .json' }

@@ -70,7 +70,6 @@ const TITRE = 'Aller plus loin avec ta grille';
 const EN_POINTS = 'Ta grille note chaque critère en points. Labo Codex pourrait t’aider à suivre la progression de tes étudiant·es à partir d’elle, par exemple en décrivant, pour un critère, ce qu’on attend à chaque niveau.';
 const A_NIVEAUX = 'Ta grille décrit ce qu’on attend à chaque niveau. Labo Codex pourrait t’aider à suivre la progression de tes étudiant·es à partir d’elle, par exemple en associant une rétroaction à chaque niveau.';
 const COMMUNE = 'Un critère peut s’évaluer de trois façons : holistique (par niveaux), analytique (par points) ou algorithmique (par un calcul).';
-const LIEN = 'Les trois façons d’évaluer un critère';
 
 /** La confirmation que Grégoire voit après « Créer ma grille », sur le résumé de la vraie création. */
 async function confirmation(m) {
@@ -115,29 +114,16 @@ describe('étape 6 · T — les textes, mot pour mot', () => {
     });
 });
 
-/* ================================================================ K — LE LIEN */
+/* ================================================================ K — LE LIEN, PARTI */
 
-describe('étape 6 · K — le lien ouvre l’aide existante sur les trois types de critères', () => {
-    it('K.a un bouton, son texte, et la clé de l’aide passée à `afficherAideContextuelle`', async () => {
+// ↻ Lot « points i » (2 déc. 2026) : le lien « Les trois façons d’évaluer un critère » (validé le 18 oct.) est parti avec la fiche « i »
+// `grille-type-critere-detail` ; la phrase commune de l'encadré dit les trois façons.
+describe('étape 6 · K — plus de lien vers une fiche « i »', () => {
+    it('K.a l’encadré ne porte aucun bouton', async () => {
         for (const d of [await enPoints(), await aNiveaux(), await aRetroactions()]) {
-            const liens = d.querySelectorAll('.materiel-plus-loin button');
-            expect(liens).toHaveLength(1);
-            expect(liens[0].textContent).toBe(LIEN);
-            expect(liens[0].getAttribute('type')).toBe('button');
-            expect(liens[0].getAttribute('data-action')).toBe('afficherAideContextuelle');
-            expect(liens[0].getAttribute('data-param')).toBe('grille-type-critere-detail');
+            expect(d.querySelectorAll('.materiel-plus-loin button')).toHaveLength(0);
+            expect(d.querySelector('.materiel-plus-loin').textContent).toContain('holistique (par niveaux), analytique (par points) ou algorithmique (par un calcul)');
         }
-    });
-    it('K.b la clé existe au catalogue des aides, avec ses trois types (aucun texte d’aide neuf)', () => {
-        let recues = {};
-        chargerScript('js/accompagnement-contenu-popup.js', {}, { accompagnement: { ajouterEntrees: (o) => { recues = o; } } });
-        const aide = recues['grille-type-critere-detail'] && recues['grille-type-critere-detail'].popup;
-        expect(aide && aide.titre).toBe('Type de critère d’évaluation');
-        expect(aide.sections[0].items.join(' ')).toMatch(/Holistique.*Analytique.*Algorithmique/);
-    });
-    it('K.c `afficherAideContextuelle` est bien offerte au dispatcher `data-action` (window)', () => {
-        const src = readFileSync(path.join(racine, 'js', 'accompagnement.js'), 'utf8');
-        expect(src).toMatch(/window\.afficherAideContextuelle\s*=\s*afficherAideContextuelle;/);
     });
 });
 

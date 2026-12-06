@@ -430,7 +430,10 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         // ↻ 4 déc. 2026 au soir (retouche de l'assistant, règle de l'application « étudiant·e », jamais « élève ») : au
         // récapitulatif, « tes élèves » devient « tes étudiant·es ». Le fichier de textes validé reste intact.
         const duSoir = (s, t) => ((s.repere === 'R11' || s.repere === 'A1') ? t.replace('tes élèves', 'tes étudiant·es') : t);
-        for (const s of sections.filter((x) => !PARTIS_LE_29.includes(x.repere))) for (const t of s.textes) expect(source(s.fichier), s.repere + ' : ' + t).toContain(duSoir(s, t));
+        // ↻ Lot « points i » (2 déc. 2026) : R13 et R14 étaient deux puces de la fiche « i » `construction-pratiques`, partie du catalogue.
+        const PARTIS_LE_2_DEC = ['R13', 'R14'];
+        for (const s of sections.filter((x) => !PARTIS_LE_29.includes(x.repere) && !PARTIS_LE_2_DEC.includes(x.repere))) for (const t of s.textes) expect(source(s.fichier), s.repere + ' : ' + t).toContain(duSoir(s, t));
+        for (const r of PARTIS_LE_2_DEC) for (const t of sections.find((x) => x.repere === r).textes) expect(source('js/accompagnement-contenu-popup.js'), r).not.toContain(t);
         for (const r of PARTIS_LE_29) expect(source('js/vue-simple.js'), r).not.toContain(sections.find((x) => x.repere === r).textes[0]);
     });
     it('chaque texte est à SA place : la bonne entrée, la bonne ligne', () => {

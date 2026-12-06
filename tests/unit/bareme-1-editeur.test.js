@@ -519,7 +519,8 @@ describe('barème 1 · I — aucun calcul ne lit le barème', () => {
         // (`synthese-retroaction-data.js` pour le PDF, `evaluation-retroaction.js` pour le bilan), par `bareme.texteAtteint` :
         // des affichages ; seuls les points entrent dans le champ, puis dans la note, comme avant. `evaluation-calcul.js`
         // n'y est toujours pas (I.c, et la sentinelle du lot 3 : `bareme-3-evaluer.test.js`).
-        expect(lecteurs.sort()).toEqual(['accompagnement-contenu-hover.js', 'accompagnement-contenu-popup.js', 'accompagnement-contenu-terme.js',
+        // ↻ Lot « points i » (2 déc. 2026) : la fiche « i » `grille-bareme` est partie : le catalogue des fiches ne nomme plus le barème.
+        expect(lecteurs.sort()).toEqual(['accompagnement-contenu-hover.js', 'accompagnement-contenu-terme.js',
             'bareme.js', 'evaluation-chargement.js', 'evaluation-retroaction.js', 'evaluation.js', 'export-pdf.js', 'grilles.js',
             'import-export.js', 'materiel-assistant.js', 'materiel-creation.js', 'partage-schemas.js', 'partage-validation.js',
             'synthese-retroaction-data.js']);

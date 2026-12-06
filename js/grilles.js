@@ -2377,7 +2377,6 @@ async function afficherBibliothequeGrilles() {
     BibliothequeUI.creerFenetreDeuxColonnes({
         modalId: 'modalBibliothequeGrilles',
         titre: 'Bibliothèque de grilles de critères',
-        aide: 'bibliotheque-fonctionnement',
         menuFichiers: [
             { label: 'Importer des grilles', action: 'ouvrirFilePickerImportGrilles' },
             { label: 'Importer le partage d\'une ou d\'un collègue', action: 'partageImport.ouvrirSelecteurFichier' },
@@ -2412,8 +2411,7 @@ async function afficherBibliothequeGrilles() {
                 actionVoir: 'afficherGrillesTrimestreModal',
                 libelleVoir: 'Voir les grilles',
                 actionTout: 'importerToutGrillesTrimestreModal',
-                tooltipTout: 'import-trimestre-tout-grilles',
-                aide: 'import-autre-trimestre'
+                tooltipTout: 'import-trimestre-tout-grilles'
             }
         },
         bibliotheque: {
@@ -3336,9 +3334,7 @@ function menuComplexiteSOLOCritere(critere, attrs) {
     if (!observationSOLOActive()) return '';
     return `
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; color: var(--gris-moyen);">Complexité SOLO du critère
-                        <span class="primo-aide" data-target="grille-niveau-solo"><span class="icone-info-aide taille-inline" aria-hidden="true"></span></span>
-                    </label>
+                    <label style="font-size: 0.85rem; color: var(--gris-moyen);" data-tooltip="cn-grille-solo">Complexité SOLO du critère</label>
                     <select class="controle-form"
                             ${attrs} data-champ="niveauSOLO">
                         <option value="aucun" ${critere.niveauSOLO === 'aucun' ? 'selected' : ''}>Aucun</option>
@@ -3568,7 +3564,6 @@ function afficherCriteresTemp() {
                 </div>
                 <div class="groupe-form">
                     <label data-tooltip="cn-grille-type-critere" style="font-size: 0.85rem; color: var(--gris-moyen);">Type
-                        <span class="primo-aide" data-target="grille-type-critere-detail"><span class="icone-info-aide taille-inline" aria-hidden="true"></span></span>
                     </label>
                     <select class="controle-form"
                             data-on-change="modifierTypeCritereTempHandler" data-critere-index="${index}">
@@ -5512,8 +5507,9 @@ async function changerEchelleDescripteursHandler(el) {
  * règle de Grégoire du 19 oct. pour cet éditeur ; l'iPad recharge une page mise en arrière-plan, #1031).
  * Un refus de points refuse les points seuls : le nom et le texte déjà écrits restent.
  * ⚠ Aucun calcul ne lit le barème (invariant 1) : une copie notée garde ses points, quoi qu'on change ici.
- * Textes (D1 à D3) : validé G. 20 oct. 9 h 23 (plans de travail/TEXTES-2026-10-20-bareme.md). Lot 2 : l'aide « i »
- * `grille-bareme` à côté du titre, et les bulles E1 à E6 (`BULLES_BAREME`, accompagnement-contenu-hover.js).
+ * Textes (D1 à D3) : validé G. 20 oct. 9 h 23 (plans de travail/TEXTES-2026-10-20-bareme.md). Lot 2 : les bulles
+ * E1 à E6 (`BULLES_BAREME`, accompagnement-contenu-hover.js) ; l'aide « i » `grille-bareme` du titre est partie le
+ * 2 déc. 2026 (l'Aide dit le barème presque mot pour mot).
  */
 const TEXTES_BAREME = {
     titre: 'Barème',
@@ -5539,7 +5535,7 @@ const BULLES_BAREME = {
 function rendreBaremeCritere(critere, ctx) {
     const lignes = window.bareme.tranchesDuCritere(critere).map(t => trancheBaremeHtml(t, critere, ctx));
     return `
-                <h4 class="grille-attendu-titre">${echapperHtml(TEXTES_BAREME.titre)} <span class="primo-aide" data-target="grille-bareme"><span class="icone-info-aide taille-inline" aria-hidden="true"></span></span></h4>
+                <h4 class="grille-attendu-titre">${echapperHtml(TEXTES_BAREME.titre)}</h4>
                 <p class="grille-attendu-mention" data-points-d-abord="${echapperHtml(String(ctx.index))}"${_aDesPoints(critere) ? ' hidden' : ''}>${echapperHtml(TEXTES_BAREME.pointsDAbord)}</p>
                 <div class="grille-bareme">${lignes.join('')}
                 </div>
@@ -6008,7 +6004,6 @@ function afficherCriteresGrille(grille) {
                 </div>
                 <div class="groupe-form">
                     <label data-tooltip="cn-grille-type-critere" style="font-size: 0.85rem; color: var(--gris-moyen);">Type
-                        <span class="primo-aide" data-target="grille-type-critere-detail"><span class="icone-info-aide taille-inline" aria-hidden="true"></span></span>
                     </label>
                     <select class="controle-form"
                             data-on-change="modifierTypeCritereGrilleHandler" data-grille-id="${grille.id}" data-critere-index="${index}">

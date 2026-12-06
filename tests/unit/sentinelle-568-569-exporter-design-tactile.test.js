@@ -31,8 +31,10 @@ describe('#569 · l\'écran Exporter les travaux', () => {
         const m = /\{ id: 'exporter', label: '([^']+)' \}/.exec(config);
         expect(m, 'libellé de navigation introuvable').toBeTruthy();
         expect(m[1]).toBe('Exporter');
-        // ↻ Lot 3 (7 nov. 2026) : le titre long reste, pour les lecteurs d'écran seulement ; le « i » reste à l'écran.
-        expect(ui).toContain('<h3 class="titre-page-controles"><span class="titre-page-texte-masque">' + titreLong('evaluations', 'exporter') + '</span> <button class="btn-aide-contextuelle" data-aide="archiver-travaux"');
+        // ↻ Lot 3 (7 nov. 2026) : le titre long reste, pour les lecteurs d'écran seulement.
+        // ↻ Lot « points i » (2 déc. 2026) : le « i » `archiver-travaux` est parti (les deux cartes se décrivent elles-mêmes) : le titre est masqué en entier.
+        expect(ui).toContain('<h3 class="titre-page-masque">' + titreLong('evaluations', 'exporter') + '</h3>');
+        expect(ui).not.toContain('data-aide="archiver-travaux"');
         expect(ui).not.toContain('<h3>Archivage des travaux');
     });
     it('sans fichier, le module rend un état vide au lieu de rien', () => {

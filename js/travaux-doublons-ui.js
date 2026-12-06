@@ -121,16 +121,16 @@
 
     function _libellePattern(pattern) {
         if (pattern === 'jeton') {
-            return { texte: 'Reprise via jeton — recommandé : garder les deux' };
+            return { texte: 'Reprise via jeton — recommandé : garder les deux', infobulle: 'doublons-famille-jeton' };
         }
-        return { texte: 'Plusieurs fichiers — décision manuelle' };
+        return { texte: 'Plusieurs fichiers — décision manuelle', infobulle: 'doublons-famille-plusieurs' };
     }
 
     function _libelleTagInformatif(indice) {
-        if (indice === 'mixte-pdf-image') return { texte: 'PDF + image' };
-        if (indice === 'memes-noms')      return { texte: 'mêmes noms' };
-        if (indice === 'dates-proches')   return { texte: 'dates proches (< 5 min)' };
-        if (indice === 'statuts-mixtes')  return { texte: 'statuts mixtes' };
+        if (indice === 'mixte-pdf-image') return { texte: 'PDF + image', infobulle: 'doublons-tag-mixte-pdf-image' };
+        if (indice === 'memes-noms')      return { texte: 'mêmes noms', infobulle: 'doublons-tag-memes-noms' };
+        if (indice === 'dates-proches')   return { texte: 'dates proches (< 5 min)', infobulle: 'doublons-tag-dates-proches' };
+        if (indice === 'statuts-mixtes')  return { texte: 'statuts mixtes', infobulle: 'doublons-tag-statuts-mixtes' };
         return null;
     }
 
@@ -252,7 +252,7 @@
         (d.indicesCause || []).forEach(function(indice) {
             var tag = _libelleTagInformatif(indice);
             if (!tag) return;
-            tagsHtml += '<span class="td-tag-info">' + echapperHtml(tag.texte) + '</span>';
+            tagsHtml += '<span class="td-tag-info" data-tooltip="' + echapperHtml(tag.infobulle) + '">' + echapperHtml(tag.texte) + '</span>';
         });
 
         // Bouton « Valider ce cas » : raccourci pour cocher Garder sur tous les fichiers
@@ -266,7 +266,7 @@
         var html = '<div class="td-carte" data-pattern="' + pattern + '">';
         html += '<div class="td-carte-entete">';
         html += '<strong>' + echapperHtml(nomComplet) + '</strong>';
-        html += '<span class="td-pattern-badge td-pattern-' + pattern + '">' +
+        html += '<span class="td-pattern-badge td-pattern-' + pattern + '" data-tooltip="' + echapperHtml(lib.infobulle) + '">' +
                 echapperHtml(lib.texte) + '</span>';
         html += '</div>';
         if (tagsHtml) html += '<div class="td-tags">' + tagsHtml + '</div>';

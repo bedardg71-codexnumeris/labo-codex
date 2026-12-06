@@ -463,7 +463,6 @@ function afficherBibliothequeTampons() {
     BibliothequeUI.creerFenetreDeuxColonnes({
         modalId: MODAL_ID,
         titre: 'Bibliothèque de tampons',
-        aide: 'bibliotheque-tampons-fonctionnement',   // la variante courte (verdict du lot 5, § 2.4)
         menuFichiers: [
             { label: 'Importer des tampons', action: 'tamponsBiblioClickImport' },
             { label: 'Exporter ta bibliothèque', action: 'tamponsBibliotheque.exporterBibliotheque' },

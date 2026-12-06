@@ -397,7 +397,7 @@ describe('A · l\'assistant comme écrivain : ce qu\'il écrit, ce que le moteur
         const { apres } = await rouvrirEtResauver(b, p0.id);
         const d = diff(p0, apres);
         noter('A3', { ecrit: p0.configuration, note, cacheApresPasse: cache && cache.actuel, noteApresPasse, diag: diag && diag.erreur, perdu: d });
-        expect(p0.configuration.typesTravaux).toBeUndefined();      // FIGE A-3, le reste : l'assistant ne collecte ni types ni forfaits (#899)
+        expect(p0.configuration.typesTravaux).toBeUndefined();      // FIGE A-3, le reste : l'assistant ne collecte ni types ni ensembles (#899)
         expect(p0.configuration.forfaits).toBeUndefined();
         // A-3 CORRIGÉ (1.142.24) — « non constructible » à la PREMIÈRE et à la DEUXIÈME passe. Avant : la passe d'indices
         // écrivait { P: 0, noteConstructible: false }, _lireIndiceStocke relisait ce 0 comme une note → « 0, final ».
@@ -886,7 +886,7 @@ describe('lot 29 · #899 : le récapitulatif d\'une spécification dit où régl
         expect(b.win.genererRecapitulatif()).not.toContain(LIGNE);
     });
 
-    it('réédition : la ligne se tait seulement si types ET forfaits sont présents', () => {
+    it('réédition : la ligne se tait seulement si types ET ensembles sont présents', () => {
         const types = [{ id: 'dissertation', nom: 'Dissertation' }];
         const forfaits = [{ note: 80, requis: { dissertation: 1 } }];
         const CAS = [[{ typesTravaux: types, forfaits }, false], [{ typesTravaux: types, tableBundles: forfaits }, false],
@@ -902,7 +902,7 @@ describe('lot 29 · #899 : le récapitulatif d\'une spécification dit où régl
 
 /* =============================================================================================
    LOT N4 (23 sept. 2026) · #713 volet plancher, #854 volet spécifications
-   Décision de Grégoire (23 sept., 8 h 20, réponse A) : sans forfait atteint et sans palier d'échec créé par le collègue,
+   Décision de Grégoire (23 sept., 8 h 20, réponse A) : sans ensemble atteint et sans palier d'échec créé par le collègue,
    AUCUNE NOTE, la cause nommée — ni 50, ni 0, ni une suite de notes par défaut.
    ============================================================================================= */
 const CAUSE_AUCUN_FORFAIT = 'Ta pratique ne dit pas quelle note donner quand aucun ensemble n\'est atteint.';  // ↻ 3 déc. 2026 : « ensemble » remplace « forfait »
@@ -930,7 +930,7 @@ function monterN4(pratique) {
     return b;
 }
 
-describe('lot N4 · #713 : aucun forfait atteint, aucun palier d\'échec créé → aucune note, la cause nommée', () => {
+describe('lot N4 · #713 : aucun ensemble atteint, aucun palier d\'échec créé → aucune note, la cause nommée', () => {
     it('« Modèle simple » adopté tel quel : Alice n\'a PAS de note (null, « — », export vide avec la cause) ; Chloé garde 70', () => {
         const b = monterN4(MODELE_SIMPLE);
         const alice = noteDe(b, DA.SOM, MODELE_SIMPLE.id);
@@ -953,7 +953,7 @@ describe('lot N4 · #713 : aucun forfait atteint, aucun palier d\'échec créé 
         expect(b.win.simulerIndices(DA.SPE, MODELE_SIMPLE.id).causeNonConstructible).toBeNull();
     });
 
-    it('le palier d\'échec CRÉÉ par le collègue (un forfait sans travaux) s\'applique : Alice 45, sans cause', () => {
+    it('le palier d\'échec CRÉÉ par le collègue (un ensemble sans travaux) s\'applique : Alice 45, sans cause', () => {
         const avecEchec = clone(MODELE_SIMPLE);
         avecEchec.configuration.forfaits.push({ id: 3, lettre: 'Échec', note: 45, travaux: {} });
         const b = monterN4(avecEchec);
@@ -964,7 +964,7 @@ describe('lot N4 · #713 : aucun forfait atteint, aucun palier d\'échec créé 
         expect(noteDe(b, DA.SPE, avecEchec.id).perf).toBe(70);
     });
 
-    it('sans forfaits configurés : aucune note pour personne, et la cause le dit ; avec un seul palier d\'échec, sa note', () => {
+    it('sans ensembles configurés : aucune note pour personne, et la cause le dit ; avec un seul palier d\'échec, sa note', () => {
         const sansForfaits = clone(MODELE_SIMPLE); sansForfaits.configuration.forfaits = [];
         const b = monterN4(sansForfaits);
         expect(noteDe(b, DA.SPE, sansForfaits.id).perf).toBeNull();
@@ -975,7 +975,7 @@ describe('lot N4 · #713 : aucun forfait atteint, aucun palier d\'échec créé 
         expect(b2.win.causeNoteNonConstructible(DA.SPE)).toBeNull();
     });
 
-    it('un élève dont la SEULE copie est un brouillon n\'a pas de note, et ne reçoit PAS la cause « aucun forfait atteint » (#706 : un brouillon ne compte nulle part)', () => {
+    it('un élève dont la SEULE copie est un brouillon n\'a pas de note, et ne reçoit PAS la cause « aucun ensemble atteint » (#706 : un brouillon ne compte nulle part)', () => {
         // Complément de la relecture de Cowork (mutation survivante : le filtre `evaluationEntreDansLaNote` de la cause).
         // À LA MAIN : Alice n'a qu'un projet à 60 NON ENREGISTRÉ → aucune copie ne compte → pas de note, et la cause
         // n'est pas celle d'un forfait manqué : aucune copie n'a été jugée.
@@ -1011,7 +1011,7 @@ describe('lot N4 · #854 volet spécifications : rouvrir puis enregistrer sans r
     // Ignoré, et nommé : `dateCreation` (l'assistant la réécrit ; sauvegarderPratique remet l'ancienne — le diff la saute
     // par prudence, comme partout dans ce banc). Aucune autre date n'est écrite par l'assistant. La CONFIGURATION se compare
     // par JSON.stringify : mêmes clés, mêmes valeurs, même ordre.
-    it('« Modèle simple » ADOPTÉ par l\'assistant, palier d\'échec ajouté : seuil (sous `seuilAcceptable`), types, forfaits, palier d\'échec — identiques ; la note ne bouge pas', async () => {
+    it('« Modèle simple » ADOPTÉ par l\'assistant, palier d\'échec ajouté : seuil (sous `seuilAcceptable`), types, ensembles, palier d\'échec — identiques ; la note ne bouge pas', async () => {
         const b = monterN4(MODELE_SIMPLE);
         const gabarit = b.win.obtenirToutesLesPratiquesBibliothequeSync(true).find(m => m.id === 'SPE-simple');
         const p0 = await creerParAssistant(b, { nom: 'Adoptée SPE-simple', _modeleAdopte: true, _gabaritSource: clone(gabarit), modeleChoisi: 'SPE-simple', calcNoteFinale: 'x' });
@@ -1031,7 +1031,7 @@ describe('lot N4 · #854 volet spécifications : rouvrir puis enregistrer sans r
         expect([noteDe(b, DA.SOM, p0.id).perf, noteDe(b, DA.SPE, p0.id).perf]).toEqual([45, 70]);
     });
 
-    it('SPE de l\'assistant, jetons actifs (délai sur reprise), types et forfaits posés ensuite par le formulaire : identique', async () => {
+    it('SPE de l\'assistant, jetons actifs (délai sur reprise), types et ensembles posés ensuite par le formulaire : identique', async () => {
         const b = monterN4(MODELE_SIMPLE);
         const p0 = await creerParAssistant(b, { nom: 'SPE jetons', calcNoteFinale: 'acceptable', seuilAcceptabilite: 70, utiliserJetons: true,
             nbJetonsDelai: 4, dureeDelaiJours: 5, delaiSurReprise: true, nbJetonsReprise: 3, modeleBundle: 'simple' });
@@ -1044,7 +1044,7 @@ describe('lot N4 · #854 volet spécifications : rouvrir puis enregistrer sans r
         expect(diff(avant, apres)).toEqual([]);
     });
 
-    it('modèle de forfaits autre que le défaut (« litterature ») : rouvrir PRÉSÉLECTIONNE le modèle enregistré, enregistrer sans toucher le garde', async () => {
+    it('modèle d\'ensembles autre que le défaut (« litterature ») : rouvrir PRÉSÉLECTIONNE le modèle enregistré, enregistrer sans toucher le garde', async () => {
         // Complément de la relecture de Cowork (mutation survivante : la relecture de `modeleBundle` — la fusion gardait
         // l'ancienne valeur quand rien n'était répondu, et l'écran, lui, ne présélectionnait rien).
         const b = monterN4(MODELE_SIMPLE);

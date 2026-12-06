@@ -31,19 +31,23 @@ const MOTS = (() => {
     return { presence: mots('MOTS_PRESENCE'), remise: mots('MOTS_REMISE') };
 })();
 
-describe('Bloc 1 — l\'aide du Comparateur', () => {
-    it('le titre dessiné par le Comparateur porte le bouton d\'aide, et sa fenêtre existe', () => {
-        const entete = tranche(lire('js/comparateur-pratiques.js'), 'function entete(titre) {', '\n    }');
-        expect(entete).toContain('data-aide="comparateur-pratiques"');
-        // ↻ #1152, lot 5 (29 oct. 2026) : l'écran porte le nom de son sous-onglet, « Exploration des pratiques » (décision de
-        // Cowork du 28 oct., plans de travail/TEXTES-2026-10-28-textes-d-ecran.md, « Décisions de Cowork sur le reste »).
-        expect(entete).toContain('aria-label="Aide : l’Exploration des pratiques"');
-        const fenetre = entree(POPUP, 'comparateur-pratiques');
-        expect(fenetre).toContain('titre: "Comprendre l\'Exploration des pratiques"');
-        for (const bout of ['deux ou trois pratiques de notation', '« Construction de la note »', '« Résultat – profils-types »',
-            'comparer n\'écrit rien', 'une copie d\'essai d\'une de tes pratiques', '« non constructible » n\'est pas un zéro',
-            '« Ce que ces réglages changent »']) {
-            expect(fenetre, bout).toContain(bout);
+// ↻ Lot « points i » (2 déc. 2026, décision 5 de Grégoire) : la fenêtre « Comprendre l'Exploration des pratiques » est
+// découpée en deux infobulles (d'où viennent les données ; les maquettes) ; le reste tombe (« Construction de la note »,
+// « Résultat – profils-types », le tiret « non constructible », « Ce que ces réglages changent »). Textes PROPOSÉS
+// (plans de travail/TEXTES-2026-12-02-infobulles.md, n° 21 et 22). Break-test (3 déc. 2026) : attendu altéré → rouge.
+describe('Bloc 1 — l\'aide de l\'Exploration, en deux infobulles', () => {
+    it('le titre n\'a plus de bouton d\'aide ; la source des données et les maquettes portent chacune leur infobulle', () => {
+        const comparateur = lire('js/comparateur-pratiques.js');
+        expect(tranche(comparateur, 'function entete(titre) {', '\n    }')).not.toContain('btn-aide-contextuelle');
+        expect(POPUP).not.toContain("'comparateur-pratiques'");
+        expect(comparateur).toContain('<label class="comparateur-source-label" data-tooltip="expl-source">Source des données : ');
+        expect(comparateur).toContain('<span class="exploration-tag-essai" data-tooltip="expl-maquette">maquette</span>');
+        expect(comparateur.match(/data-tooltip="expl-maquette">Dériver une maquette<\/button>/g)).toHaveLength(2);
+        for (const bout of ['des profils fictifs fabriqués à partir de ton échelle', 'ton groupe actif', 'comparer n’écrit rien']) {
+            expect(bulle('expl-source'), bout).toContain(bout);
+        }
+        for (const bout of ['une copie d’essai d’une de tes pratiques', 'adopte-la ou jette-la', 'elle n’apparaît nulle part ailleurs']) {
+            expect(bulle('expl-maquette'), bout).toContain(bout);
         }
     });
 
@@ -58,7 +62,7 @@ describe('Bloc 1 — l\'aide du Comparateur', () => {
             expect(e, `${cle} : un mot du code`).not.toMatch(/souche|pratique aboutie/i);
         }
         expect(entree(TERME, 'maquette-pratique')).toContain('« dormant »');
-        expect(entree(POPUP, 'comparateur-pratiques')).not.toMatch(/souche|pratique aboutie/i);
+        for (const cle of ['expl-source', 'expl-maquette']) expect(bulle(cle), cle).not.toMatch(/souche|pratique aboutie/i);
     });
 });
 
@@ -83,24 +87,22 @@ describe('Bloc 2 — l\'aide de l\'import d\'un trimestre à l\'autre', () => {
         expect(e).toContain('l’original reste intact');
     });
 
-    it('la fenêtre « Importer depuis un autre trimestre » et son bouton, dans les cinq bibliothèques', () => {
-        const fenetre = entree(POPUP, 'import-autre-trimestre');
-        expect(fenetre).toContain('Importer crée une copie.');
-        expect(fenetre).toContain('« (importée) »');
-        for (const [f] of BIBLIOTHEQUES) {
-            if (EN_DONNEES.includes(f)) continue;   // #1154, #1155 : en données, voir plus bas
-            expect(lire(f), f).toMatch(/Importer depuis un autre trimestre <button class="btn-aide-contextuelle" data-aide="import-autre-trimestre"/);
-        }
-        // ↻ #1154 (25 oct. 2026) : la bibliothèque des grilles passe en deux colonnes ; « Importer depuis un
-        // autre trimestre » y est dessinée par le composant (`_renderImportAutreTrimestre`, bibliotheque-ui.js),
-        // à qui grilles.js passe ses mots, son aide et son action. Même titre, même bouton d'aide.
-        // BREAK-TEST (25 oct.) : `aide: 'import-autre-trimestre'` retiré de grilles.js → ROUGE.
-        // ↻ #1155 (25 oct. 2026) : les échelles et les cartouches passent en deux colonnes à leur tour, même forme.
+    // ↻ Lot « points i » (2 déc. 2026) : la fenêtre « Importer depuis un autre trimestre » est devenue l'infobulle du repli
+    // (`biblio-import-autre-trimestre`), posée par le composant pour les cinq bibliothèques ; plus de bouton d'aide. « (importée) »
+    // n'y est plus. js/pratiques-gestion.js passe encore `aide:` au composant, qui ne le lit plus : le fichier était hors du
+    // lot (session voisine). Texte PROPOSÉ (TEXTES-2026-12-02-infobulles.md, n° 20). Break-test (3 déc. 2026) : attendu altéré → rouge.
+    it('l\'infobulle du repli « Importer depuis un autre trimestre », posée par le composant pour les cinq bibliothèques', () => {
+        expect(POPUP).not.toContain("'import-autre-trimestre'");
+        const texte = bulle('biblio-import-autre-trimestre');
+        expect(texte).toContain('Importer crée une copie dans ton trimestre actif');
+        expect(texte).toContain('le modèle d’origine reste intact');
         for (const f of EN_DONNEES) {
             expect(lire(f), f).toMatch(/importAutreTrimestre: \{\s*titre: 'Importer depuis un autre trimestre',/);
-            expect(lire(f), f).toContain("aide: 'import-autre-trimestre'");
+            if (f !== 'js/pratiques-gestion.js') expect(lire(f), f).not.toContain("aide: 'import-autre-trimestre'");
         }
-        expect(lire('js/bibliotheque-ui.js')).toMatch(/class="btn-aide-contextuelle" data-aide="' \+ echapperAttribut\(o\.aide\)/);
+        const composant = lire('js/bibliotheque-ui.js');
+        expect(composant).toContain(`'<summary class="biblio2-repli-titre" data-tooltip="biblio-import-autre-trimestre">' + echapperHtml(o.titre) + '</summary>'`);
+        expect(composant).not.toContain('o.aide');
     });
 
     const DANS_LA_BIBLIOTHEQUE = ['échelles', 'productions'];

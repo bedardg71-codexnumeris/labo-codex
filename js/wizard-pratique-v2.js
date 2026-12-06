@@ -111,7 +111,7 @@ const REGLES_SOMMATIVES_RETIREES = ['remplacement', 'plafonnement', 'portfolio']
 // réponse écrit un champ que la fiche lit déjà, ou n'écrit rien (elle choisit un chemin). Inventaire, réponse par
 // réponse : plans de travail/INVENTAIRE-2026-12-04-assistant-et-fiche.md.
 // Les textes entre guillemets du relais sont VALIDÉS par Grégoire : posés mot pour mot, ils ne se reformulent pas.
-// Un mot que le relais ne donnait pas porte « proposé par Claude Code (4 déc.), à relire ».
+// Les huit mots que le relais ne donnait pas (proposés le 4 déc.) portent « validé par Grégoire le 6 déc. 2026 ».
 // Déclarations de fonction → hoistées, donc appelables dans le littéral ETAPES_WIZARD.
 
 /** Les mots de la vue simple (les cartes de famille, l'inscription des résultats), lus à LEUR source : jamais recopiés. */
@@ -176,13 +176,13 @@ const TEXTES_VERDICT = Object.freeze({
     specifications: 'Chaque tâche est acceptable ou pas encore acceptable, et la note dépend du nombre de tâches acceptables.',
     cibles: 'Tu situes l\'étudiant·e sur une échelle de niveaux pour chaque cible, et la note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible.',
     denotation: 'Tu donnes une rétroaction sans chiffre pendant le trimestre, et tu poses toi-même la note du cours à la fin.',
-    // proposé par Claude Code (4 déc.), à relire : le bouton du verdict d'une pratique qu'on modifie (mot 4 du rapport).
+    // validé par Grégoire le 6 déc. 2026 : le bouton du verdict d'une pratique qu'on modifie (mot 4 du rapport).
     revenir: 'Revenir aux questions'
 });
 
 /**
  * Le titre du verdict d'une pratique alternative : il nomme la pratique par son nom de la liste unique (registre).
- * proposé par Claude Code (4 déc.), à relire : la forme du titre (mots 1 à 3 du rapport).
+ * validé par Grégoire le 6 déc. 2026 : la forme du titre (mots 1 à 3 du rapport).
  */
 function _titreVerdictAlternative(type) {
     const nom = _nomFamille(type);
@@ -451,7 +451,7 @@ const ETAPES_WIZARD = {
     'choix-alternative': {
         id: 'choix-alternative',
         get titre() { const M = _motsVueSimple(); return M ? M.alternative.titre : ''; },
-        // proposé par Claude Code (4 déc.), à relire : l'introduction de la vue simple dit « deux pratiques » (mot 5 du rapport).
+        // validé par Grégoire le 6 déc. 2026 : l'introduction de la vue simple dit « deux pratiques » (mot 5 du rapport).
         description: 'La famille alternative offre ici trois pratiques.',
         branche: 'commune',
         ordre: 3,
@@ -592,7 +592,7 @@ const ETAPES_WIZARD = {
     // lit aussi), le nombre de jetons sous « Jetons de reprise », le « Nombre à retenir ».
     'reglages-cumul': {
         id: 'reglages-cumul',
-        // proposé par Claude Code (4 déc.), à relire : le titre de l'écran des réglages (mot 6 du rapport).
+        // validé par Grégoire le 6 déc. 2026 : le titre de l'écran des réglages (mot 6 du rapport).
         titre: 'Les réglages de ta pratique',
         description: '',
         branche: 'cumul',

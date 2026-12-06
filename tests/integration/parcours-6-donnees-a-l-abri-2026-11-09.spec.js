@@ -47,7 +47,12 @@ const BRUITS_ATTENDUS = [
     /version\.json.*access control/i,
     /Cross origin requests are only supported/i,
     /Not allowed to load local resource/i,
-    /Failed to load resource/i
+    /Failed to load resource/i,
+    // 4 déc. 2026, assemblage de la 1.266.0 : depuis le lot « points i », le banc ouvre la fiche « Données démo », dont
+    // le bloc « Conseil » porte une ampoule en masque CSS (`.icone-inline--lightbulb`). En `file://`, WebKit refuse ce
+    // masque (origine nulle) et le dit deux fois, la seconde sans « Failed to load resource ». Fiche et CSS sont ceux
+    // de main ; servi en https, le masque se charge.
+    /^Origin null is not allowed by Access-Control-Allow-Origin/
 ];
 
 async function capture(page, nom) {
@@ -206,7 +211,8 @@ async function bulleSurLApercuSansCouvrirSesBoutons(page) {
             couvreAnnuler: touche(r('.export-preview-modal .btn-annuler')),
             couvreMiseEnGarde: touche(r('.export-preview-modal .export-preview-note')),
             couvreListe: touche(r('.export-preview-modal .export-preview-liste')),
-            couvreI: touche(r('.export-preview-modal .btn-aide-contextuelle')),
+            // 2 déc. 2026, lot « points i » : le « i » de l'aperçu est parti ; son titre porte l'infobulle à sa place.
+            couvreTitre: touche(r('.export-preview-modal .modal-titre[data-tooltip="export-apercu-titre"]')),
             aDroite: b.left >= r('.export-preview-modal').right,
             dansLaFenetre: b.left >= 0 && b.top >= 0 && b.right <= document.documentElement.clientWidth && b.bottom <= window.innerHeight
         };
@@ -216,8 +222,8 @@ async function bulleSurLApercuSansCouvrirSesBoutons(page) {
     expect({ couvreMettreAJour: g.couvreMettreAJour, couvreAnnuler: g.couvreAnnuler })
         .toEqual({ couvreMettreAJour: false, couvreAnnuler: false });
     if (largeur >= 1180) {
-        expect({ aDroite: g.aDroite, couvreMiseEnGarde: g.couvreMiseEnGarde, couvreListe: g.couvreListe, couvreI: g.couvreI })
-            .toEqual({ aDroite: true, couvreMiseEnGarde: false, couvreListe: false, couvreI: false });
+        expect({ aDroite: g.aDroite, couvreMiseEnGarde: g.couvreMiseEnGarde, couvreListe: g.couvreListe, couvreTitre: g.couvreTitre })
+            .toEqual({ aDroite: true, couvreMiseEnGarde: false, couvreListe: false, couvreTitre: false });
         // Ce qui est couvert se voit aussi au toucher : le milieu de chacun répond, pas la bulle.
         const libres = await page.evaluate(() => ['.export-preview-note', '.export-preview-liste', '.btn-confirmer', '.btn-annuler']
             .map((s) => {
@@ -240,10 +246,20 @@ async function bulleSurLApercuSansCouvrirSesBoutons(page) {
  * (l'aide sous l'aperçu : le milieu de l'aide répond par l'aperçu). Rétabli → vert.
  */
 async function aideDuIAuDessusDeLApercu(page, capturer) {
-    await page.click('.export-preview-modal .btn-aide-contextuelle');
+    // 2 déc. 2026, lot « points i » : la fiche « Ce que contient le fichier » et le « i » de l'aperçu sont partis (le
+    // titre porte l'infobulle `export-apercu-titre`). Le mécanisme, lui, vit toujours dans accompagnement.js : un « i »
+    // d'essai, posé DANS l'aperçu et visant une fiche qui reste, le tient encore.
+    await page.evaluate(() => {
+        const i = document.createElement('button');
+        i.className = 'btn-aide-contextuelle';
+        i.id = 'essai-i-de-l-apercu';
+        i.setAttribute('data-aide', 'accueil-donnees-demo');
+        i.textContent = 'i';
+        document.querySelector('.export-preview-modal .modal-titre').appendChild(i);
+    });
+    await page.click('#essai-i-de-l-apercu');
     const aide = page.locator('.aide-contextuelle-modal.active');
     await expect(aide).toBeVisible();
-    await expect(aide.locator('#aide-ctx-titre')).toContainText('Ce que contient le fichier');
     const g = await page.evaluate(() => {
         const m = document.querySelector('.aide-contextuelle-modal.active');
         const r = m.getBoundingClientRect();
@@ -268,6 +284,7 @@ async function aideDuIAuDessusDeLApercu(page, capturer) {
     await expect(page.locator('.aide-contextuelle-modal.active')).toHaveCount(0);
     await expect(page.locator('.export-preview-modal')).toBeVisible();
     expect(await page.evaluate(() => document.body.classList.contains('aide-par-dessus-les-fenetres'))).toBe(false);
+    await page.evaluate(() => document.getElementById('essai-i-de-l-apercu').remove());
     // Ouverte par sa clé (sans déclencheur), ou par un « i » posé dans la page (une couche basse), l'aide
     // reste à sa place habituelle. Le « i » de la page reçoit un vrai clic d'événement : l'aperçu, ouvert,
     // empêcherait le toucher, mais c'est le répartiteur des « i » (accompagnement.js) qui est jugé ici.
@@ -275,12 +292,12 @@ async function aideDuIAuDessusDeLApercu(page, capturer) {
     // ROUGE (« i » de la page : 100011). Rétabli → vert.
     const zAilleurs = await page.evaluate(() => {
         const lire = () => getComputedStyle(document.querySelector('.aide-contextuelle-modal.active')).zIndex;
-        window.afficherAideContextuelle('modal-export-preview');
+        window.afficherAideContextuelle('accueil-donnees-demo');
         const parCle = lire();
         window.fermerAideContextuelle();
         const i = document.createElement('button');
         i.className = 'btn-aide-contextuelle';
-        i.setAttribute('data-aide', 'modal-export-preview');
+        i.setAttribute('data-aide', 'accueil-donnees-demo');
         document.querySelector('main, #contenu, body').appendChild(i);
         i.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
         const parUnIDeLaPage = lire();
@@ -362,15 +379,15 @@ for (const clair of [false, true]) {
         // de la bulle 4.
         expect(await dit(page)).not.toContain('ta copie est faite');
         await bulleSurLApercuSansCouvrirSesBoutons(page);
-        // Le « i » de l'aperçu (bulle 2) : présent, l'aide dans les pages allumée (son défaut),
-        // et pas couvert par la bulle 3 à cette largeur. À 390 px, la bulle le couvre (rapport).
-        await expect(page.locator('.export-preview-modal .btn-aide-contextuelle')).toBeVisible();
+        // 2 déc. 2026, lot « points i » : l'aperçu n'a plus de « i » ; son titre porte l'infobulle, et la bulle 3 ne
+        // le couvre pas à cette largeur.
+        await expect(page.locator('.export-preview-modal .btn-aide-contextuelle')).toHaveCount(0);
         expect(await page.evaluate(() => {
-            const i = document.querySelector('.export-preview-modal .btn-aide-contextuelle');
-            const r = i.getBoundingClientRect();
-            const dessus = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
-            return !!(dessus && i.contains(dessus));
-        }), 'le « i » n’est pas couvert par la bulle').toBe(true);
+            const t = document.querySelector('.export-preview-modal .modal-titre[data-tooltip="export-apercu-titre"]');
+            const r = t.getBoundingClientRect();
+            const dessus = document.elementFromPoint(r.left + 10, (r.top + r.bottom) / 2);
+            return !!(dessus && t.contains(dessus));
+        }), 'le titre de l’aperçu n’est pas couvert par la bulle').toBe(true);
         await capture(page, `1180-${theme}-etape-3-fenetre-de-choix`);
 
         // Question 1 (9 nov.) : le « i » ouvre « Ce que contient le fichier » AU-DESSUS de l'aperçu

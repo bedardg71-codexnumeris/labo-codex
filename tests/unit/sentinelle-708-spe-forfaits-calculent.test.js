@@ -69,7 +69,7 @@ function monter(pratique) {
     return { win, store };
 }
 
-describe('#708 · la forme « forfaits » du gabarit calcule', () => {
+describe('#708 · la forme « ensembles » du gabarit calcule', () => {
     it('LE CAS QUI RENDAIT 0 À TOUTE LA CLASSE — le gabarit « Modèle simple » : 90 · 70 · aucune note, par la configurable et par la simulation', () => {
         const { win } = monter(GABARIT);
         const p = win.obtenirPratiqueParId('spe-gabarit');
@@ -93,14 +93,14 @@ describe('#708 · la forme « forfaits » du gabarit calcule', () => {
         const p = win.obtenirPratiqueParId('spe-moteur');
         expect([p.calculerPerformance(DA.A), p.calculerPerformance(DA.B), p.calculerPerformance(DA.C)]).toEqual([0.9, 0.7, null]);
     });
-    it('ce que l\'assistant écrit (ni types ni forfaits) reste NON CONSTRUCTIBLE — null, jamais 0, et l\'export le dit', () => {
+    it('ce que l\'assistant écrit (ni types ni ensembles) reste NON CONSTRUCTIBLE — null, jamais 0, et l\'export le dit', () => {
         const { win } = monter(ASSISTANT);
         expect(win.obtenirPratiqueParId('spe-assistant').calculerPerformance(DA.A)).toBeNull();
         const ligne = win._exportResultats.construireLignesSynthese([{ da: DA.A, nom: 'N', prenom: 'P' }], { pratiqueId: 'spe-assistant' }, win.simulerIndices)[0];
         // Lot N4 (#713) : l'export nomme la cause.
         expect([ligne[8], ligne[9]]).toEqual(['', 'non constructible – Ta pratique n\'a pas encore ses types de productions et ses ensembles : aucune note ne peut être calculée. Règle-les dans Conception → Pratiques de notation (clique sur la pratique).']);
     });
-    it('la traduction : seuil de la racine propagé aux types, note → noteFixe, lettre → label, travaux → requis, forfait sans travaux → palier plancher', () => {
+    it('la traduction : seuil de la racine propagé aux types, note → noteFixe, lettre → label, travaux → requis, ensemble sans travaux → palier plancher', () => {
         const { win } = monter(GABARIT);
         const n = win.normaliserConfigurationSpecifications({ seuilAcceptable: 75,
             typesTravaux: [{ id: 1, nom: 'Projet' }, { id: 2, nom: 'Examen', seuilAcceptable: 60 }],

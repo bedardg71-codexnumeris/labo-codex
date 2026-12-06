@@ -313,18 +313,15 @@ test('la dernière carte du trimestre ne se supprime toujours pas', async ({ pag
     await expect(rangee(page, 'trimestre', NOM_DEMO)).toHaveCount(1);
 });
 
-test('l’aide « Comment fonctionne la bibliothèque » : le texte validé, « le ramène »', async ({ page }) => {
+// 2 déc. 2026, lot « points i » (décision 2 de Grégoire) : la fenêtre d'aide « Comment fonctionne la bibliothèque »
+// quitte l'écran, l'Aide reste. L'en-tête de la fenêtre n'a plus de bouton d'aide, même l'aide dans les pages allumée.
+test('la fenêtre de la bibliothèque n’a plus de bouton d’aide dans son en-tête', async ({ page }) => {
     test.setTimeout(90000);
     await ouvrirDemo(page, 1440, 900);
     await page.evaluate(() => document.body.classList.add('aide-contextuelle-active'));
     await ouvrirBibliotheque(page);
-    await page.locator(SEL + ' .biblio2-entete .btn-aide-contextuelle[data-aide="bibliotheque-fonctionnement"]').click();
-    const modale = page.locator('.aide-contextuelle-modal.active');
-    await expect(modale.locator('#aide-ctx-titre')).toHaveText('Comment fonctionne la bibliothèque');
-    const texte = await texteVisible(modale.locator('.aide-contextuelle-body'));
-    expect(texte).toContain('« Dans ta bibliothèque » : ce que tu gardes pour tous tes trimestres.');
-    expect(texte).toContain('S\'il est dans ta bibliothèque, « ← Utiliser dans ce trimestre » le ramène.');
-    for (const ancien of ['badges de source', 'ta sélection', 'Disponibles']) expect(texte, ancien).not.toContain(ancien);
+    await expect(page.locator(SEL + ' .biblio2-entete')).toBeVisible();
+    await expect(page.locator(SEL + ' .btn-aide-contextuelle')).toHaveCount(0);
 });
 
 test('« Importer depuis un autre trimestre » au pied de « Dans ce trimestre » ; « Même cours » en tête, repli ouvert', async ({ page }) => {

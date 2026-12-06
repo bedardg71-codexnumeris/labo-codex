@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { titreLong } from './_helpers/titres-longs.js';
 import { tranche } from './_helpers/tranche.js';
 
 // SENTINELLE #893 (20 septembre 2026) — L'AIDE DE « EXPORTER ET ARCHIVER » DIT LA
@@ -28,8 +27,6 @@ const racine = path.resolve(__dirname, '..', '..');
 const lire = (...p) => readFileSync(path.join(racine, ...p), 'utf8');
 const ui = lire('js', 'travaux-ui.js');
 const index = lire('index.html');
-const fiches = lire('js', 'accompagnement-contenu-popup.js');
-const config = lire('js', 'config.js');
 
 // Ce que l'écran REND : la zone des cartes, du conteneur au bloc d'espace.
 const zoneCartes = tranche(ui, '<div class="travaux-archivage-options">', '<!-- Quota stockage -->', { longueurMin: 2000 });
@@ -39,10 +36,6 @@ const casesRendues = [...zoneCartes.matchAll(/<input type="checkbox"[^>]*>\s*([^
 // Ce que l'aide DIT : l'accordéon, jusqu'à la carte d'aide suivante.
 const aide = tranche(index, 'id="accordeon-aide-exporter-archiver"', '<!-- Carte:', { longueurMin: 800 });
 const modesAide = [...aide.matchAll(/<li><strong>([^<]+)<\/strong>/g)].map(m => m[1]);
-
-// Ce que la fiche contextuelle DIT (bouton « i » du titre de l'écran).
-const fiche = tranche(fiches, "'archiver-travaux': {", "voirAussi:", { longueurMin: 600 });
-const modesFiche = [...fiche.matchAll(/'<strong>([^<]+)<\/strong> :/g)].map(m => m[1]);
 
 describe('#893 · la mesure elle-même mesure quelque chose', () => {
     it('l\'écran rend deux cartes et deux cases, lues dans le code qui les rend', () => {
@@ -74,23 +67,8 @@ describe('#893 · l\'aide nomme les cartes rendues, et aucune autre', () => {
     });
 });
 
-describe('#893 · la fiche d\'accompagnement suit l\'écran', () => {
-    // ↻ « L'en-tête épuré » (7 nov. 2026) : l'onglet dit « Exporter », la page (et sa fiche) garde le titre long.
-    it('son titre est le titre long de la page', () => {
-        const m = /\{ id: 'exporter', label: '([^']+)' \}/.exec(config);
-        expect(m, 'libellé de navigation introuvable').toBeTruthy();
-        expect(fiche).toContain("titre: '" + titreLong('evaluations', 'exporter') + "'");
-        expect(fiche).not.toContain('Archivage des travaux');
-    });
-    it('ses modes sont les cartes rendues', () => {
-        expect(modesFiche).toEqual(titresRendus);
-    });
-    it('l\'inventaire vient de « Préparer et importer », pas d\'« Annoter et évaluer »', () => {
-        // ↻ Lot 3 « Les pages sans doublons » (7 nov. 2026) : les renvois d'onglet passent au libellé court.
-        expect(fiche).toContain('importé dans <strong>Préparer</strong>');
-        expect(fiche).not.toContain('<strong>Annoter et évaluer</strong>');
-    });
-});
+// ↻ Lot « points i » (2 déc. 2026) : la fiche « i » `archiver-travaux` est partie (doublon des deux cartes, qui se décrivent elles-mêmes) ;
+// ses trois essais sont partis avec elle. L'Aide reste tenue par les essais ci-dessus.
 
 describe('#893 · le bloc d\'espace parle français, accents compris', () => {
     // Borné à la fonction suivante : `proposerNettoyage` est hors périmètre (#892).

@@ -87,6 +87,9 @@ describe('M1 · les cinq modèles prédéfinis ne bougent pas', () => {
         // procédé : la forme d'avant remise, l'empreinte ne bouge pas ; la neuve se vérifie ici.
         expect(avant28['STD-n-meilleurs'].description).toBe('Garde les 7 meilleures évaluations, valorise la progression');
         avant28['STD-n-meilleurs'].description = 'Garde les 7 meilleures évaluations sur 10, valorise la progression';
+        // ↻ 3 déc. 2026 (retouches du lot des points « i » : une seule liste de noms de familles). Même procédé.
+        expect(avant28['SPE-simple'].description).toBe('Pour débuter avec la pratique Par spécifications');
+        avant28['SPE-simple'].description = 'Pour débuter avec PAN – Spécifications';
         expect(createHash('sha256').update(JSON.stringify(avant28)).digest('hex')).toBe(EMPREINTE_MODELES);
     });
     it('aucun modèle prédéfini n\'est de la famille « cibles », aucun ne porte d\'ensemble de cibles', () => {
@@ -145,7 +148,7 @@ describe('M3 · la liste « Choisis un modèle »', () => {
             { value: 'STD-n-recents', label: 'N plus récentes <span class="wizard-v2-modele-famille">HYB · Général</span>', description: 'Garde les 5 évaluations les plus récentes, valorise l&#39;état actuel' },
             { value: 'STD-n-meilleurs', label: 'N meilleures évaluations <span class="wizard-v2-modele-famille">HYB · Général</span>', description: 'Garde les 7 meilleures évaluations, valorise la progression' },
             { value: 'SOM-litterature', label: 'Modèle cumulatif <span class="wizard-v2-modele-famille">CUM · Général</span>', description: 'Pour débuter avec une pratique cumulative' },
-            { value: 'SPE-simple', label: 'Modèle simple <span class="wizard-v2-modele-famille">SPE · Général</span>', description: 'Pour débuter avec PAN – Spécifications' },
+            { value: 'SPE-simple', label: 'Modèle simple <span class="wizard-v2-modele-famille">SPE · Général</span>', description: 'Pour débuter avec la pratique Par spécifications' },
             { value: 'DEN-base', label: 'Modèle de base <span class="wizard-v2-modele-famille">DEN · Général</span>', description: win.MODELES_PRATIQUES_PREDEFINIS['DEN-base'].description.replace(/'/g, '&#39;') }
         ]);
     });
