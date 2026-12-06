@@ -7,6 +7,24 @@
 
 ---
 
+## 6 DÉC. 2026, 0 H 05 (Claude Code) : **1.266.1 SUR `main` ET EN LIGNE — la cumulative dans le calcul à deux blocs (refactorisation interne, aucune ligne de Nouvelles)** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub en file
+
+**Le travail le plus récent vit sur `main`. Aucun travail en avance pour ce lot.** `main` avancé en avance rapide de `dd70da648` à `33ac0aa0e`, poussé le 5 déc. à 23 h 58 depuis `../labo-codex-assemblage-1.266.1` (`git push origin HEAD:main`). Aucun `--no-verify` ; port 22 sans expiration. Netlify : déploiement `6b14eb84da73002b5a4bf984`, `commit_ref` `33ac0aa0e`, publié à 23 h 59 ; son permalien sert `version.json` 1.266.1, build `1205-2040`, et huit fichiers comparés octet pour octet.
+
+- **Ce qui part** : `lot/cumulative-calcul-unique-2026-12-04` (`25bf4b16f`, demande n° 84), seul. Hors version, non touchés : n° 81, 82, 85, 87, 88. Rapport : `plans de travail/RAPPORT-2026-12-05-assemblage-1.266.1.md`.
+- **Aucun arrêt, aucun cas de délégation** (règle 18) : la base n'a pas bougé, aucun banc retouché.
+- **Aucune note ne change** : bancs d'équivalence verts au chiffre près après la réunion (cumulative 96 cas, hybride 213 cas). Vitest entier : 13 765 tests verts.
+- **Réunion** : un seul conflit, les jetons `?v=` d'`index.html` ; la garde anti-cache (#826) a refusé le jeton `20261204b` du lot pour `pratique-registre.js` (déjà servi), remplacé par un neuf.
+- **Balayage large** (règle 17) : 109 bancs sur 457, un à un, aucun rouge neuf (quatre essais rouges, tous connus). Périmètre : les bancs dont le nom porte un mot du mandat, plus ceux qui citent `sommative`, `cumulative`, `calculerNote` ou `note-finale` ; les onze mots cherchés dans le contenu en rendaient 265.
+- **Verdict WebKit complet du Mac** sur `33ac0aa0e`, de 21 h 25 à 23 h 57 : code 0, 2 103 essais, 2 061 verts, 23 au second essai, **19 rouges tous connus, aucun neuf**, 67 sautés. Mémoire libre de 77 à 84 %, aucun départ refusé pour la mémoire.
+- **L'outil du verdict** : 8b vert en 181 s. **18a coupé une fois à 8 min**, rejoué par la commande directe en 636 s (d'ordinaire 324 à 444 s) ; cause du ralentissement non cherchée.
+- ⚠ **Le verdict de GitHub (WebKit Linux) est rouge sur la 1.266.0** (`317bdfd1d`, run 47592850387, job « Playwright — verdict ») et l'était sur la 1.265.0. Celui de ce push (run 47610788095) était en file à la clôture. Non cherché : antérieur à cette version.
+- ⚠ **Le banc `pratiques-898-echelle-a-l-adoption`**, rouge connu, tombe avant sa comparaison « les trois écrans disent la même note » : cette comparaison n'est jugée par aucun passage.
+- **Liste privée de la barrière des noms** : toujours absente, comparaison sautée au crochet.
+- **Non jugé** : Safari réel et l'iPad ; `app.codexnumeris.org` lui-même (derrière Cloudflare Access, non contourné). Complexité non mesurée cette fois.
+
+---
+
 ## 5 DÉC. 2026, 20 H 40 (Claude Code) : **1.266.0 SUR `main` ET EN LIGNE — « MOINS D'ICÔNES « i » : L'AIDE SE LIT DANS LES INFOBULLES »** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub pas regardé
 
 **Le travail le plus récent vit sur `main`. Aucun travail en avance pour ce lot.** `main` avancé en avance rapide de `d6bdb485d` à `317bdfd1d`, poussé à 20 h 23 depuis `../labo-codex-assemblage-1.266` (`git push origin HEAD:main`). Aucun `--no-verify` ; port 22 sans expiration. Netlify : déploiement `6b14b91991859633cc972dbd`, `commit_ref` `317bdfd1d`, publié à 20 h 24 ; son permalien sert `version.json` 1.266.0, build `1205-1226`, et sept fichiers comparés octet pour octet (`version.js`, `index.html`, `js/accompagnement.js`, `css/accompagnement.css`, `js/changelog-data.js`, `js/init-inline.js`, `js/main.js`).
