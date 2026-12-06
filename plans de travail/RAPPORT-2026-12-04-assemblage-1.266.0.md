@@ -1,17 +1,15 @@
 # Rapport — assemblage de la 1.266.0 (4 déc. 2026, soir)
 
-**Dernier relais (5 déc., 17 h 45) : ARRÊT AVANT LA MISE EN LIGNE, UNE SIXIÈME FOIS. Rien sur `main`, rien publié.**
+**Dernier relais (5 déc., 20 h 40) : LA 1.266.0 EST SUR `main` ET EN LIGNE. Verdict WebKit complet du Mac VERT.**
 
-- **Branche** : `assemblage/1.266.0-2026-12-04`, partie de `origin/main` = `d6bdb485d` (1.265.0, build 1204-0448).
-  Release 1.266.0, build 1205-1226, écrite, non publiée.
-- **Décision de Cowork appliquée** (`42eadac60`) : `pratique-restee-en-denotation` aux intermittentes de la base,
-  fiche #1350. L'outil ne rejuge pas un sommet qui a bougé : verdict reparti de zéro.
-- **Arrêt au premier demi-morceau (1a)** : `liste-1174-corbeille-selection`, essai iPad, un bouton mesuré à
-  43,99997 px pour 44 attendus (§ 10).
-- **Ce rouge est lié au lot des « i »** : 6 rouges sur 30 sur l'assemblage, 7 sur 30 sur le lot seul, **0 sur 30 sur
-  `main`**. La délégation de Cowork ne s'applique donc pas : arrêt.
-- **Décision demandée** (§ 10.3) : arrondir la mesure du banc, comme `registre-longitudinal-915` (recommandé ;
-  essayé sans committer : 0 rouge sur 40), puis verdict.
+- **`main`** : avance rapide de `d6bdb485d` à `317bdfd1d`, poussé à 20 h 23 sans contourner le crochet.
+  1.266.0, build 1205-1226.
+- **Netlify** : déploiement `6b14b91991859633cc972dbd`, `commit_ref` `317bdfd1d`, publié à 20 h 24 ; son permalien sert
+  `version.json` `{"build":"1205-1226","beta":"1.266.0"}` et sept fichiers identiques au dépôt (§ 11.3).
+- **Verdict** sur `317bdfd1d` : 2 103 essais, 2 062 verts, 22 au second essai, 19 rouges tous connus, aucun neuf.
+- **Décision de Cowork appliquée** (§ 11.1) : la mesure du banc `liste-1174-corbeille-selection` est arrondie.
+- **Délégations de Cowork (17 h 12 et étendue)** : aucune n'a eu à servir pendant ce verdict.
+- **Reste** : Safari réel et l'iPad ; les fiches #1349 et #1350 ; la liste privée, toujours non branchée (§ 11.4).
 
 ## 1. Ouverture : écarts entre le mandat et la mesure
 
@@ -500,3 +498,60 @@ semblable.
 
 **État laissé** : aucun jeton. `main` intact à `d6bdb485d`, la 1.265.0 en ligne. Assemblage à `42eadac60` plus ce
 rapport ; `lot/points-i-2026-12-02` à `b7729e74d`, arbre propre. Liste privée non branchée, ni lue, ni créée.
+
+## 11. Septième relais (5 déc., 17 h 50 à 20 h 40) : la retouche du banc, le verdict vert, la mise en ligne
+
+### 11.1 La retouche décidée par Cowork
+
+`tests/integration/liste-1174-corbeille-selection.spec.js`, ligne 236 : `expect(Math.round(b.h), b.texte)`, avec le
+commentaire de `registre-longitudinal-915`. Commit `182ecc6b7` sur `lot/points-i-2026-12-02`, poussé ; réuni dans
+l'assemblage (`317bdfd1d`), où seul ce fichier change. Aucun fichier servi touché : build 1205-1226 gardé, aucun jeton
+anti-cache neuf.
+
+**Preuve** : l'essai iPad seul, WebKit, sans reprise, trente passages : **0 rouge** avec l'arrondi ; **7 rouges sur
+30** sans (§ 10.2, même arbre). Le banc entier : 4 verts sur 4.
+
+### 11.2 Le verdict complet sur `317bdfd1d`
+
+De 18 h 02 à 20 h 21, depuis zéro, outil `pas.sh` au seuil d'origine, un passage à la fois, secteur, `caffeinate -i`.
+Mémoire libre : 78 % au départ, 75 à 81 % tout du long, 78 % à la fin ; **aucun départ refusé par la garde**.
+Le 8b a été joué par `pas.sh` comme les autres (179 s, vert, sous les 8 minutes du chien de garde) ; la commande à part
+prévue au mandat l'a trouvé « déjà jugé, rien rejoué ».
+
+`juger 20` : **code 0. 2 103 essais, 2 062 verts, 22 au second essai, 19 rouges tous connus, aucun neuf, 67 sautés.**
+Jeton écrit pour `317bdfd1d`.
+
+- **Rouges connus (19 essais, 14 bancs)** : `aide-lot-2c-bis-1152` (1), `carte-aide-materiel-2026-11-13` (1), `demo-deja-ouverte-troisieme-groupe-2026-11-23` (2), `groupe-nomme-son-cours-872b` (1), `je-regarde-commentaires-2026-11-22` (2), `je-regarde-lire-ta-classe-2026-11-22` (2), `je-regarde-recevoir-2026-11-17` (2), `lot-a-anonymisation-enregistre` (1), `nous-faisons-recevoir-2026-11-19` (2), `palette-evaluation-compacte` (1), `parcours-8-commentaires-2026-11-09` (1), `perspective-coins-2026-11-17` (1), `pratiques-898-echelle-a-l-adoption` (1), `profil-942-lecon-manquee` (1).
+- **Verts à ce verdict** : `liste-1174-corbeille-selection`, `pratique-restee-en-denotation` (20b, intermittente depuis
+  16 h), `bareme-3-evaluer` et `fiche-composee` (1a), `palette-evaluation-compacte` « un critère sans description ».
+- **Au second essai**, entre autres : `palette-retroaction-compacte` « décocher « Contexte » » (écart accepté par
+  Cowork), `parcours-1-et-2` « panneau… », `registre-longitudinal-915` R5, `texte-troue-reperes-enonces`.
+- **Aucun cas de délégation** : ni rouge à inscrire, ni autre retouche de banc pendant ce verdict.
+
+### 11.3 La mise en ligne
+
+- **Avant le push** : `origin/main` toujours à `d6bdb485d`, avance rapide possible ; zones protégées (`js/config.js`,
+  `js/navigation.js`, `noms_stables.json`) : diff vide.
+- **Push** : `git push origin HEAD:main` depuis `../labo-codex-assemblage-1.266`, à 20 h 23, `d6bdb485d..317bdfd1d`.
+  Aucun `--no-verify` ; le crochet a lu le jeton et lancé Vitest (vert). Port 22 de GitHub : pas d'expiration, le repli
+  `ssh.github.com:443` n'a pas servi.
+- **Netlify** (projet `codexnumeris-051225`) : déploiement `6b14b91991859633cc972dbd`, `commit_ref`
+  `317bdfd1d59e0eb8b1669b71e7342c3606ab04a2`, contexte production, état « ready », publié le 6 déc. à 1 h 24 UTC
+  (20 h 24 à Toronto). Par son permalien : `version.json` = `{"build":"1205-1226","beta":"1.266.0"}` ; `version.js`,
+  `index.html`, `js/accompagnement.js`, `css/accompagnement.css`, `js/changelog-data.js`, `js/init-inline.js` et
+  `js/main.js` identiques au commit, octet pour octet (`cmp`).
+- **Non vérifié** : `app.codexnumeris.org` lui-même, derrière Cloudflare Access, que je n'ai pas contourné ; l'adresse de
+  branche `main--…netlify.app` y redirige aussi.
+- **`RELAIS.md`** : entrée du 5 déc., 20 h 40, en tête, poussée sur `main` avec ce rapport (commit de documentation).
+
+### 11.4 Ce qui reste
+
+- **Non jugé** : Safari réel et l'iPad pour le lot des « i » (dont le geste des étiquettes de case, § 9) ; le verdict
+  de GitHub (WebKit Linux) de ce push.
+- **Fiches ouvertes par cette release** : #1349 (`bareme-3-evaluer`) et #1350 (`pratique-restee-en-denotation`), toutes
+  deux aux intermittentes de la base, causes non cherchées.
+- **Trouvailles signalées, non inscrites** (§ 6 à 9) : `.carte:hover` soulève la carte touchée ; l'ampoule « Conseil »
+  en `file://` ; `palette-retroaction-compacte`, la case recochée 700 ms après au premier passage.
+- **Liste privée** : non branchée, ni lue, ni créée. Le crochet dit toujours « liste privée absente […] comparaison des
+  noms SAUTÉE ».
+- **Hors version, non touchés** : n° 84, 85, 87, 88.
