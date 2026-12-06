@@ -7,6 +7,26 @@
 
 ---
 
+## 6 DÉC. 2026, 9 H 40 (Claude Code) : **1.267.0 SUR `main` ET EN LIGNE — « L'ASSISTANT DE PRATIQUE REPENSÉ, ET UNE NOTATION PLUS SÛRE »** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub en cours
+
+**Le travail le plus récent vit sur `main`. Un ajout attend la version suivante** : `df47e1a66` sur `lot/fiches-notation-2026-12-04` (la phrase du bloc Obligatoires, `regleAutre` dans la vue simple, les marques « validé »), posé à 3 h 40 après la réunion et laissé hors de la 1.267.0 par décision de Grégoire (6 déc., 7 h 03). `main` avancé en avance rapide de `e874691c2` à `6f01e3cff`, poussé le 6 déc. à 9 h 29 depuis `../labo-codex-assemblage-1.267.0` (`git push origin HEAD:main`). Aucun `--no-verify` ; port 22 sans expiration. Netlify : déploiement `6b1571323a2a8aaf2a99dd7e`, `commit_ref` `6f01e3cff`, publié à 9 h 29 ; son permalien sert `version.json` 1.267.0, build `1206-0338`, et neuf fichiers comparés octet pour octet.
+
+- **Ce qui part** : `lot/assistant-pratique-2026-12-04` (`ffada8a42`) et `lot/fiches-notation-2026-12-04` (`3443ef67d`), demandes n° 85, 87 et 88 ; dans la démo, « PAN – Spécifications (démo) » devient « Par spécifications (démo) ». Rapport : `plans de travail/RAPPORT-2026-12-06-assemblage-1.267.0.md`.
+- **Aucun cas de délégation** (règle 18) : la base n'a pas bougé, aucun banc retouché pour un rouge. Une fausse alerte à 16b, levée par mesure (rapport, § 10).
+- **Aucune note ne change** : bancs d'équivalence verts au chiffre près après la réunion (cumulative 96 cas, hybride 213 cas). Vitest entier : 13 843 tests verts.
+- **Balayage large** (règle 17) : 102 bancs un à un, aucun rouge neuf (quatre essais rouges, tous à la base).
+- **Verdict WebKit complet du Mac** sur `6f01e3cff`, en deux temps : 4 h 10 à 4 h 52 (10 demi-morceaux), puis 7 h 10 à 9 h 27 après un redémarrage (30 demi-morceaux). Code 0, 2 131 essais, 2 087 verts, 25 au second essai, **19 rouges tous connus, aucun neuf**, 67 sautés.
+- ⚠ **La mémoire a coûté un redémarrage.** Premier temps : de 80 à 53 % de mémoire libre en dix demi-morceaux, la garde (60 %) a refusé la suite, jamais forcée. Après le redémarrage : de 89 à 84 % sur trente demi-morceaux, compresseur de 66 à 666 Mo. Cause de la chute du premier temps : non trouvée.
+- **L'outil du verdict** : 8b par la commande directe, 390 s. **10a coupé une fois à 8 min**, rejoué par la commande directe en 264 s.
+- **Verts au second essai** : 25, dont quatre dans `entree-demo-2026-11-30` à 10a (la bulle absente au premier essai) ; rejoué seul deux fois sans reprise, 5 sur 5. Aucun n'est aux intermittentes ; un vert à la reprise ne bloque pas.
+- ⚠ **Le verdict de GitHub (WebKit Linux)** : rouge sur la 1.266.1 (run 47610788095) comme sur les deux versions d'avant ; celui de ce push (run 47661103875) était en cours à la clôture. Non cherché.
+- **Complexité**, par rapport à la 1.266.1 (mesurée ce matin sur `e874691c2`) : fichiers de plus de 1 000 lignes, 46 → 46, leurs lignes 105 642 → 105 998 (+356) ; fonctions au-dessus de 15 : 431 → 431 (0) ; au-dessus de 30 : 74 → 74 (0) ; somme des complexités au-dessus de 15 : 10 826 → 10 825 (−1).
+- **Liste privée de la barrière des noms** : toujours absente de ce Mac, comparaison sautée au crochet.
+- **Attendent Grégoire** (rapport, § 9) : les deux phrases du formatif au glossaire, marquées `MOT PROPOSÉ`, parties avec la version ; le menu « Type de pratique » qui dit « Cumulative » sous un badge « HYB » ; la moyenne C et son infobulle.
+- **Non jugé** : Safari réel et l'iPad ; `app.codexnumeris.org` lui-même (derrière Cloudflare Access, non contourné) ; ce que garde une démo déjà ouverte chez quelqu'un après le changement de nom.
+
+---
+
 ## 6 DÉC. 2026, 0 H 05 (Claude Code) : **1.266.1 SUR `main` ET EN LIGNE — la cumulative dans le calcul à deux blocs (refactorisation interne, aucune ligne de Nouvelles)** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub en file
 
 **Le travail le plus récent vit sur `main`. Aucun travail en avance pour ce lot.** `main` avancé en avance rapide de `dd70da648` à `33ac0aa0e`, poussé le 5 déc. à 23 h 58 depuis `../labo-codex-assemblage-1.266.1` (`git push origin HEAD:main`). Aucun `--no-verify` ; port 22 sans expiration. Netlify : déploiement `6b14eb84da73002b5a4bf984`, `commit_ref` `33ac0aa0e`, publié à 23 h 59 ; son permalien sert `version.json` 1.266.1, build `1205-2040`, et huit fichiers comparés octet pour octet.
