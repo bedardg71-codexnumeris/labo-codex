@@ -14886,6 +14886,12 @@ label:has(+ textarea:disabled) {
     gap: 10px;
 }
 
+/* Cible tactile (6 déc. 2026) : « Suivant → » mesurait 37 px de haut. Les quatre boutons du pied reçoivent le même
+   plancher, pour que la rangée reste d'une seule hauteur. */
+.wizard-v2-actions .btn {
+    min-height: 44px;
+}
+
 /* Responsive */
 @media (max-width: 600px) {
     .modal-contenu.wizard-v2 {

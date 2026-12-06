@@ -52,7 +52,7 @@ const lirePratiques = (page) => page.evaluate((T) => window.db.getSync(T + '_pra
 const calcul = (p) => ({ type: p.type, variante: p.variante, configuration: p.configuration, calcul_note: p.calcul_note, reglesSpeciales: p.reglesSpeciales, jetons: p.jetons });
 
 /** L'écran tient : la fenêtre dans l'écran, rien ne déborde en largeur, et le bouton du geste suivant se touche.
- *  36 px : « Suivant → » mesure 37 px de haut depuis avant ce lot (mesuré le 4 déc.) ; le plancher garde cette mesure. */
+ *  44 px : la cible tactile de l'iPad. « Suivant → » mesurait 37 px jusqu'au 6 déc. ; le pied de l'assistant pose le plancher. */
 async function tient(page, nom) {
     const m = await page.evaluate(() => {
         const f = document.querySelector('#modalWizardPratiqueV2 .modal-contenu').getBoundingClientRect();
@@ -60,7 +60,7 @@ async function tient(page, nom) {
         const cartes = [...document.querySelectorAll('#modalWizardPratiqueV2 .wizard-v2-famille-choisir')];
         const cibles = boutons.concat(cartes);
         cibles.forEach((b) => b.scrollIntoView({ block: 'nearest' }));
-        const dedans = cibles.map((b) => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth && r.height >= 36; });
+        const dedans = cibles.map((b) => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth && r.height >= 44; });
         const contenu = document.querySelector('#modalWizardPratiqueV2 .modal-contenu');
         return { gauche: f.left, droite: f.right, haut: f.top, bas: f.bottom, vw: window.innerWidth, vh: window.innerHeight,
             debordePage: document.documentElement.scrollWidth > window.innerWidth, debordeFenetre: contenu.scrollWidth > contenu.clientWidth + 1,
@@ -73,7 +73,7 @@ async function tient(page, nom) {
     expect(m.debordePage, nom + ' : la page ne défile pas en largeur').toBe(false);
     expect(m.debordeFenetre, nom + ' : la fenêtre ne défile pas en largeur').toBe(false);
     expect(m.cibles, nom + ' : un geste suivant existe').toBeGreaterThan(0);
-    expect(m.dedans, nom + ' : chaque bouton du geste suivant se touche, 36 px au moins').toEqual(m.dedans.map(() => true));
+    expect(m.dedans, nom + ' : chaque bouton du geste suivant se touche, 44 px au moins').toEqual(m.dedans.map(() => true));
 }
 
 /** Avance jusqu'au récapitulatif en remplissant ce qu'un écran exige (première réponse, « aucune » pour des cases). */
@@ -285,6 +285,31 @@ test('la modification s\'ouvre sur le verdict ; « Revenir aux questions » y ra
     expect({ ...apres[0], description: '', configuration: { ...apres[0].configuration, grilleId: null } }).toEqual(TEMOIN);
     expect(erreurs).toEqual([]);
 });
+
+// Finition du 6 déc. — la cible tactile. « Suivant → » mesurait 37 px de haut (trouvaille 4 du rapport) : sous les
+// 44 px d'un doigt sur l'iPad. Mesuré ici sur le bouton lui-même, puis sur la rangée entière du pied.
+for (const taille of TAILLES) {
+    test(`${taille.width} × ${taille.height} · « Suivant → » offre une cible de 44 px au moins, comme les autres boutons du pied`, async ({ page }) => {
+        await page.setViewportSize(taille);
+        await ouvrir(page, [TEMOIN]);
+        await page.evaluate(() => window.ouvrirWizardV2());
+        const hauteurs = () => page.evaluate(() => [...document.querySelectorAll('#modalWizardPratiqueV2 .wizard-v2-actions .btn')]
+            .filter((b) => b.offsetParent !== null).map((b) => ({ id: b.id, h: Math.round(b.getBoundingClientRect().height * 10) / 10 })));
+        const juger = async (ecran, attendus) => {
+            const vus = await hauteurs();
+            expect(vus.map((b) => b.id), ecran + ' : les boutons du pied').toEqual(attendus);
+            for (const b of vus) expect(b.h, ecran + ' : ' + b.id).toBeGreaterThanOrEqual(44);
+            expect(new Set(vus.map((b) => b.h)).size, ecran + ' : la rangée garde une seule hauteur').toBe(1);
+        };
+        await juger('les trois portes', ['wizard-v2-btn-annuler', 'wizard-v2-btn-suivant']);
+        await page.locator('#modalWizardPratiqueV2 .wizard-v2-radio-card:has(input[name="porteEntree"][value="decrire"])').click();
+        await suivant(page);
+        await juger('la question 1', ['wizard-v2-btn-annuler', 'wizard-v2-btn-precedent', 'wizard-v2-btn-suivant']);
+        await repondre(page, 'constructionNote', 'pas-certain');
+        await jusquAuRecapitulatif(page);
+        await juger('le récapitulatif', ['wizard-v2-btn-annuler', 'wizard-v2-btn-precedent', 'wizard-v2-btn-creer']);
+    });
+}
 
 // Retouche du 4 déc. au soir — la règle 0 étendue, par les vrais écrans. Les poids des deux blocs (70 et 30) diffèrent de
 // ceux que l'assistant relisait des modalités d'évaluation (65 et 35 par défaut) : avant la retouche, réenregistrer les
