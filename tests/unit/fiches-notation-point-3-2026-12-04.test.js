@@ -57,7 +57,28 @@ describe('la moyenne C de l\'en-tête', () => {
         const r = liste({ '2000001': { A: 90, C: null, P: 40, noteConstructible: true }, defaut: { A: 70, C: 100, P: 60, noteConstructible: true } });
         expect(r.rangees.find(x => x.includes('2000001'))).toMatch(/\|90 %\|—\|40 %\|/);
     });
+
+    // FINITION DU 6 DÉC. 2026 — vu par Grégoire sur l'aperçu : une pratique hybride, deux étudiant·es, aucune production.
+    // `calculerCompletion` rend `null` (rien d'assigné), l'écrivain stocke C: 0 SANS drapeau : `calculerTousLesIndices`
+    // rend donc le NOMBRE 0, `completionConstructible` vrai. Chaque cellule montrait « — », l'en-tête « moy=0 % ».
+    it('une pratique présente, aucune production (C: 0 et P: 0 pour tout le monde) : « — » en en-tête, comme dans chaque cellule', () => {
+        const r = liste({ defaut: { A: null, C: 0, P: 0, noteConstructible: true, completionConstructible: true } });
+        expect(r.rangees.length).toBeGreaterThan(0);
+        expect(r.rangees.every(x => /\|—\|—\|—\|/.test(x))).toBe(true);   // A, C et P : trois tirets par ligne
+        expect(r.moyC).toBe('—');
+        expect(r.moyP).toBe('—');
+    });
+    it('dès qu\'une cellule C montre un nombre, la moyenne est celle d\'avant : l\'étudiant·e sans rien y compte pour 0', () => {
+        const r = liste({ '2000001': { A: 90, C: 0, P: 0, noteConstructible: true }, defaut: { A: 70, C: 100, P: 60, noteConstructible: true } });
+        const n = r.rangees.length;
+        expect(r.rangees.find(x => x.includes('2000001'))).toMatch(/\|90.%\|—\|—\|/);
+        expect(r.moyC).toBe(`moy=${Math.round((100 * (n - 1)) / n)} %`);
+    });
 });
+
+/* BREAK-TEST (6 déc. 2026, js/etudiants.js ; source restaurée) :
+ *   3. `&& uneCelluleCMontreUnNombre` retiré de `moyenneC` → rouge : « une pratique présente, aucune production » (« moy=0 % »).
+ */
 
 /* BREAK-TESTS (5 déc. 2026, js/etudiants.js ; source restaurée après chacun) :
  *   1. `.filter(estUnNombreDeLaListe)` retiré de `valeursC_actifs` (la somme d'avant) → rouges : « sans pratique »

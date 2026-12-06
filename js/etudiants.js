@@ -808,6 +808,11 @@ function estUnNombreDeLaListe(v) {
     return typeof v === 'number' && !isNaN(v);
 }
 
+/** La règle des colonnes C et P d'une ligne : un nombre s'y écrit dès que C ou P dépasse 0 ; sinon deux tirets. L'en-tête la lit aussi (6 déc. 2026). */
+function aUneEvaluationDansLaListe(c, p) {
+    return c > 0 || p > 0;
+}
+
 /** La cellule C d'une ligne : le pourcentage, ou le tiret quand la complétion est inconnue (`Math.round(null)` vaut 0). */
 function celluleCompletionDeLaListe(c, couleur, tiret) {
     return estUnNombreDeLaListe(c)
@@ -1016,11 +1021,17 @@ function afficherListeEtudiantsConsultation() {
     // Fiches de la notation, point 3 (#1067, 4 déc. 2026) : une complétion ABSENTE (`null` : groupe-cours sans pratique,
     // rien à attendre) comptait pour 0 dans la somme, et l'en-tête disait « moy=0 % » sur du vide. Elle sort de la
     // moyenne ; sans aucun nombre, l'en-tête écrit « — ». Un 0 stocké avec ses drapeaux (#394) reste un 0 et compte.
+    // Finition du 6 déc. 2026 (vu par Grégoire sur l'aperçu : pratique hybride, aucune production, chaque cellule « — »,
+    // en-tête « moy=0 % »). Cause : sans rien d'assigné, `calculerCompletion` rend `null` et l'écrivain (portfolio.js)
+    // en fait un 0 SANS drapeau ; la cellule le cache (`aUneEvaluationDansLaListe`), l'en-tête le comptait. Règle : quand
+    // AUCUNE cellule C de la colonne ne montre un nombre, l'en-tête n'en montre pas non plus. Dès qu'une cellule en montre
+    // un, la moyenne est celle d'avant, au chiffre près (les 0 comptent) : aucune moyenne chiffrée ne bouge.
     const valeursC_actifs = indexActifs.map(i => valeursC_tous[i]).filter(estUnNombreDeLaListe);
-    const moyenneC = valeursC_actifs.length > 0 ? valeursC_actifs.reduce((s, v) => s + v, 0) / valeursC_actifs.length : null;
+    const uneCelluleCMontreUnNombre = indexActifs.some(i => estUnNombreDeLaListe(valeursC_tous[i]) && aUneEvaluationDansLaListe(valeursC_tous[i], valeursP_tous[i]));
+    const moyenneC = (valeursC_actifs.length > 0 && uneCelluleCMontreUnNombre) ? valeursC_actifs.reduce((s, v) => s + v, 0) / valeursC_actifs.length : null;
 
     // Moyenne P : actifs ayant au moins une évaluation (C>0 OU P>0), comme l'Aperçu
-    const indexActifsAvecEval = indexActifs.filter(i => valeursC_tous[i] > 0 || valeursP_tous[i] > 0);
+    const indexActifsAvecEval = indexActifs.filter(i => aUneEvaluationDansLaListe(valeursC_tous[i], valeursP_tous[i]));
     const valeursP_actifsAvecEval = indexActifsAvecEval.map(i => valeursP_tous[i]).filter(v => !enParStandards || v !== null);
     const nbActifsSansEval = indexActifs.length - indexActifsAvecEval.length;
     const moyenneP = valeursP_actifsAvecEval.length > 0 ? valeursP_actifsAvecEval.reduce((s, v) => s + v, 0) / valeursP_actifsAvecEval.length : null;
@@ -1264,7 +1275,7 @@ function afficherListeEtudiantsConsultation() {
         const assiduiteConnue = indices.A !== null && indices.A !== undefined;
 
         // Pour C et P : au moins une évaluation
-        const aEvaluations = indices.C > 0 || indices.P > 0;
+        const aEvaluations = aUneEvaluationDansLaListe(indices.C, indices.P);
 
         // Colonnes A-C-P avec couleurs
         const couleurA = assiduiteConnue ? obtenirCouleurAssiduite(Math.round(indices.A)) : '';
