@@ -10,6 +10,8 @@
 - **Fichiers interdits** : aucun n'est touché, `js/pack-demo-10.js` compris (voir point 5).
 - **WebKit** non passé (convenu). La suite Chromium entière non plus : seuls les bancs concernés (plus bas).
 
+- **Finition du 6 déc.** (section en fin de rapport) : `origin/main` (1.266.1) est réunie dans la branche ; le « moy=0 % » vu par Grégoire est corrigé ; la phrase du glossaire est posée ; le banc #898 juge de nouveau les trois notes ; quatre mots sont validés. Le nom de la pratique de la démo (point 5) reste à l'assemblage.
+
 ## Point 1 — une pratique qu'un groupe-cours emploie ne se supprime pas (#1057)
 
 | Fait | Fichier et ligne | Commit | Essai |
@@ -127,3 +129,73 @@ Tous sont lus par l'enseignant·e. Marqués `MOT PROPOSÉ 2026-12-04` dans le co
 4. **Espace vide, pratique cumulative, tableau de notation.** Une production sans pondération. ⮕ Sous son titre : « compte pour 1 tant que la pondération est vide » ; la mention part dès qu'une pondération est saisie, 0 compris.
 5. **Démo, bibliothèque des pratiques.** Lis la description de « Modèle simple ». ⮕ Elle ne dit plus « PAN ».
 6. **Démo, bibliothèque des pratiques.** Mets un modèle fourni dans le trimestre, modifie-le, garde-le dans ta bibliothèque, puis ouvre son ⋮ du côté bibliothèque. ⮕ « Revenir au modèle d'origine » ; après la question, la ligne redevient le modèle « fourni avec l'application » sans recharger. (Le chemin exact pour obtenir une copie modifiée sous l'identifiant du modèle n'a pas été rejoué à la main : le banc sème la copie directement.)
+
+## Finition du 6 déc. 2026
+
+Consigne de Cowork, après l'essai de Grégoire sur l'aperçu n° 88 (6 déc., 2 h 37 à 3 h 05, Chrome sur l'iPad). Branche `lot/fiches-notation-2026-12-04`, partie de `3ad1cc04b`. Rien n'est poussé sur `main`.
+
+### Réunion de `origin/main` (`e874691c2`, la 1.266.1)
+
+Par une fusion (`83ad916ec`). Trois conflits, aucun ne touche au calcul.
+
+- **`index.html`**, jetons `?v=` : le jeton qui a servi le contenu quand le contenu est celui d'un seul côté ; un jeton neuf quand les deux côtés ont changé le fichier, ou quand le même jeton aurait servi deux contenus (`js/guides-pedagogiques.js` et `js/donnees-v2.js` portaient `20261204b` des deux côtés, avec deux contenus). La sentinelle anti-cache exige ensuite un jeton du jour du build (`1205-2040`) pour tout fichier changé depuis la release : les quinze fichiers du lot portent `20261205fn6`.
+- **`js/pratiques-bibliotheque.js`** et **`tests/unit/sentinelle-modele-par-standards.test.js`** : la description de « Modèle simple ». `main` dit « Pour débuter avec la pratique Par spécifications » (retouches du 3 déc., en ligne depuis la 1.266.0) ; la branche proposait « Pour débuter avec une pratique par spécifications ». **Gardé : le texte de `main`**, déjà en ligne. Les deux intentions tiennent : plus de « PAN » dans la description, et la forme d'avant (« Pour débuter avec PAN – Spécifications ») reste rangée dans `FORMES_ANTERIEURES_DES_MODELES`, donc une copie rangée avant reste « fournie intacte ». La ligne « description de Modèle simple » du tableau des mots proposés, plus haut, est périmée.
+- **Zones protégées et fichiers interdits** (`js/config.js`, `js/navigation.js`, `noms_stables.json`, `js/wizard-pratique-v2.js`, `js/pack-demo-10.js`) : diff vide contre `origin/main`.
+- **Un jeton hors du lot a bougé** : `js/wizard-pratique-v2.js` passe de `?v=20261204c` (la ligne de `main`) à `?v=20261205a`. L'anti-cache refusait le commit : `20261204c` a déjà servi un autre contenu de ce fichier sur la branche de l'assistant (`ebccdc07`). Le fichier n'est pas touché, seule sa ligne d'`index.html` l'est. À l'assemblage, cette ligne sera de toute façon en conflit avec la branche de l'assistant.
+
+### Point 1 — « moy=0 % » au-dessus d'une colonne de tirets : corrigé
+
+- **Cause** (mesurée) : sans production assignée, `calculerCompletion` rend `null` ; l'écrivain des indices (`js/portfolio.js`, `_calculerEtStockerIndicesCPInterne`) en fait `C: 0` sans drapeau (`completionConstructible` n'est posé qu'en l'absence de pratique). `calculerTousLesIndices` rend donc le nombre 0. La cellule le cache par sa propre règle (deux tirets tant que ni C ni P ne dépassent 0) ; l'en-tête, lui, comptait ce 0. Le correctif du 5 déc. ne retirait que les `null` (groupe-cours sans pratique).
+- **Correctif** : `js/etudiants.js`, `moyenneCompletionDeLaListe` et `aUneEvaluationDansLaListe`. Quand aucune cellule C des actifs ne montre un nombre, l'en-tête écrit « — ». Dès qu'une cellule en montre un, la moyenne est celle d'avant, au chiffre près : un 0 stocké compte toujours. La règle « C ou P dépasse 0 » n'est plus écrite qu'à une place, lue par les cellules, par la moyenne P et par l'en-tête C.
+- **Essais** : `tests/unit/fiches-notation-point-3-2026-12-04.test.js`, deux essais neufs (la pratique présente sans production ; l'étudiant·e sans rien compte encore pour 0 à côté des autres). Break-test : la garde retirée, l'essai « une pratique présente, aucune production » rougit (« moy=0 % »). Remis.
+- **Le volet P** : inchangé (décidé).
+- **Ce qui reste, non corrigé** (supposition nommée) : j'ai lu « la même règle que les cellules » au sens étroit. Au sens large (sortir de la moyenne C tout·e étudiant·e dont la cellule montre un tiret), la moyenne C d'une vraie classe bougerait dès qu'un·e étudiant·e actif·ve n'a encore rien remis : c'est une moyenne affichée qui change, donc une décision de Grégoire, comme le volet P. Aujourd'hui cet·te étudiant·e montre « — » dans sa cellule et compte pour 0 dans l'en-tête. **Recommandation** : laisser jusqu'à la fin de l'automne. Deux détails du même ordre : l'info-bulle de l'en-tête dit encore « Moyenne C sur N actifs (les 0 % comptent) » à côté du tiret ; la source (`js/portfolio.js`) stocke toujours 0 pour une complétion sans objet, ce que lisent aussi le profil et le dépistage. Les corriger à la source toucherait d'autres écrans : hors lot.
+
+### Point 3 — la phrase du glossaire : posée
+
+`js/accompagnement-contenu-terme.js`, entrée « CUM — Cumulative » : la phrase du formatif est remplacée par les deux phrases proposées au point 4, marquées `MOT PROPOSÉ 2026-12-04`. Cette définition est le texte R1 que Grégoire a validé le 28 nov. : `sentinelle-familles-par-reglages-2026-11-28` la gardait mot pour mot et a rougi. Elle suit maintenant : R1 du 28 nov. avec la seule phrase du formatif remplacée ; le fichier validé (`plans de travail/TEXTES-2026-11-28-familles-par-reglages.md`) n'est pas touché.
+
+Le point 5 de (f) (le nom de la pratique de la démo) reste à l'assemblage, comme demandé.
+
+### Mots validés par Grégoire le 6 déc. (texte inchangé)
+
+La marque `MOT PROPOSÉ 2026-12-04` devient « Validé par Grégoire le 6 déc. 2026, texte inchangé » à cinq places : `js/pratiques/fiche-deux-blocs.js` (deux marques, les deux phrases de « Ta note, en clair » quand le bloc Sélection est vide), `js/tableau-notation.js` (« Consignes transmises »), `js/pratiques/pratique-registre.js` (le refus de supprimer une pratique employée), `js/pratiques-gestion.js` (le message de « Retirer de ce trimestre »). `tableau-notation-1.test.js` compte désormais deux marques « proposé » dans le tableau. Les autres marques restent.
+
+### Point 4 — le banc `pratiques-898-echelle-a-l-adoption`
+
+- **D'où vient la troisième entrée** (mesuré) : la question d'adoption offre toutes les échelles du trimestre (`obtenirEchellesOffertesAdoption`), et le pack de la démo en porte trois depuis la 1.261.0 (28 nov., `96cb3b5c7`) : la troisième est l'échelle de sa pratique « Par standards (démo) ». **Voulue** : c'est le matériel de la démo, et ses cinq niveaux portent une valeur. L'application n'est pas touchée ; l'attente du banc suit.
+- **La comparaison est jouée jusqu'au bout** : vert sous Chromium, avec les mesures imprimées (61,72 au profil et au Comparateur, 62 à l'export ; 62,62 et 63 pour la seconde pratique). Trouvaille dans mon propre lot : la note écrite à l'écran du profil était lue puis seulement imprimée ; elle est maintenant jugée.
+- **Elle peut échouer**, trois break-tests, chacun rouge, chacun remis : le Comparateur plus un point (`js/portfolio.js`) → rouge à « profil = Comparateur » ; la note écrite au profil plus un point → rouge à la ligne neuve ; la note exportée plus un point → rouge à la cellule du fichier.
+- **`scripts/playwright-baseline.json`** : le banc sort des échecs connus (19 au lieu de 20) et de la table des familles, avec une note datée. ⚠ Retrait fait depuis une passe Chromium : le vert WebKit reste à constater à l'assemblage, sur le Mac.
+
+### Point 5 — mesuré et décrit, rien de corrigé
+
+Mesures prises au navigateur sur la branche et sur `origin/main` : les deux rendent la même chose, à l'octet.
+
+**(a) Démo, Évaluation › Tableau de notation : « Ni tes productions ni ta pratique n'ont d'échelle… ».** Oui, c'est aussi le cas sur `main`. Cause : la pratique active de la démo, « Hybride (démo) », porte une échelle embarquée dont les quatre niveaux sont écrits dans une forme ancienne (`valeur_pourcentage`, `label`). Le tableau ne retient un niveau que s'il porte `valeurCalcul` ou des bornes (`valeurNumeriqueDuNiveau`) : il n'en trouve aucun. Ses deux replis sont vides aussi : aucune production de la démo ne porte d'`echelleId` (elles ont des grilles), et l'« Échelle de départ (IDME) » n'existe pas dans la démo. Le calcul de la note, lui, lit bien cette échelle (les notes de la démo existent). Inférence : le tableau n'a jamais été jouable dans la démo depuis qu'il existe, faute de banc qui l'ouvre là. **Recommandation** : inscrire ; le correctif le plus court est que le tableau lise l'échelle de la pratique par le même lecteur que le calcul, sans toucher au pack.
+
+**(b) Bibliothèque des pratiques, modèles fournis : deux hors de la démo, cinq dans la démo.** La bibliothèque passe ses lignes par `BibliothequeUI.filtrerParModeDemo`, qui masque hors de la démo tout item dont l'auteur·e est « Demo Labo Codex ». Trois des cinq modèles fournis portent cet auteur (« N plus récentes », « N meilleures évaluations », « Modèle simple ») ; les deux autres disent « Gabarit Labo Codex ». Je n'ai trouvé aucune décision qui demande cet écart, et l'assistant (« Partir d'un modèle ») offre les cinq hors de la démo. Inférence : non voulu, effet de bord d'une étiquette d'auteur lue comme marque de démo ; le même filtre a déjà été retiré de la colonne « Dans ce trimestre » le 9 nov. pour cette raison. **Recommandation** : inscrire ; à trancher par Grégoire, parce que montrer trois modèles de plus change ce qu'un espace neuf propose.
+
+### Preuves
+
+- **Vitest entier**, lancé depuis `tests/`, au sommet final du code : 1 022 fichiers, 13 810 essais, tous verts. Deux sentinelles ont rougi après la fusion et sont réglées : l'anti-cache (jetons du jour du build) et le cliquet de complexité (`afficherListeEtudiantsConsultation` descend de 41 à 40, la moyenne C étant sortie dans sa fonction ; la liste figée suit). Une troisième a rougi au point 3 (les textes du 28 nov.) et suit.
+- **Bancs d'équivalence, au chiffre près** : hybride, 221 essais verts (les 213 cas et leurs garde-fous) ; cumulative, 109 essais verts (les 96 cas et leurs garde-fous). Les deux fichiers sont identiques à ceux de `origin/main` et à ceux du sommet d'avant : aucune constante touchée.
+- **Bancs Chromium**, 32 fichiers en une passe (ceux des deux rapports, `pratiques-898-echelle-a-l-adoption`, ceux qui touchent la Liste et la bibliothèque des pratiques) : 158 essais, 148 verts, 6 sautés, 4 rouges dans la passe.
+  - `pratique-std-voyage`, trois rouges dans la passe : rejoué seul, 10 verts sur 10, sur la branche comme sur `main`. La passe tournait pendant que je jouais d'autres bancs en parallèle sur la même machine : inférence, un effet de charge. À rejouer sur le Mac.
+  - `bibliotheque-deux-colonnes-1156`, « Tout garder dans ma bibliothèque » (ligne 218) : **intermittent**. Rejoué seul sur la branche : 1 rouge puis 2 verts, et un rouge de plus pendant la passe ; vert sur `main` (3 fois), au sommet d'avant la fusion (2 fois) et à chacun des trois commits de cette session dans un arbre propre. Le rouge dit « 0 rangée lue, 13 attendues » : l'essai attend « aucun bouton de passage » puis lit les rangées sans attendre, et passe quand la liste est vide le temps d'un rendu. Inférence : une course dans l'essai, que rien de ce lot ne touche ; je n'ai pas prouvé qu'elle existe aussi sur `main`. Non corrigé, non inscrit : à surveiller au verdict du Mac.
+- **WebKit** : non joué (convenu), à l'assemblage sur le Mac.
+- **Hooks** : aucun contourné. La barrière des identités a tourné sans sa liste privée (absente du conteneur) : les noms n'ont pas été comparés ; les seuls noms ajoutés sont ceux des essais, fictifs.
+
+### Suppositions nommées
+
+- « La même règle que les cellules » lue au sens étroit (voir point 1).
+- La description de « Modèle simple » gardée est celle de `main`, parce qu'elle est en ligne et que celle de la branche n'a pas été relue (geste 5 sauté).
+- Les jetons : `20261205fn6` pour les fichiers du lot ; `js/wizard-pratique-v2.js` à `20261205a` sur le refus de l'anti-cache.
+- La troisième échelle offerte à l'adoption est jugée voulue parce qu'elle est le matériel de la démo et qu'elle est utilisable ; si Grégoire veut qu'une échelle « Par standards » ne soit pas offerte à un modèle hybride, c'est une règle neuve.
+- Le banc #898 sort des rouges connus sur un vert Chromium.
+- Les trouvailles du point 5 ne sont pas inscrites au BACKLOG par cette session : la consigne dit « décrire seulement ».
+
+### Deux gestes pour Grégoire (aperçu n° 88, Chrome sur l'iPad, espace vide)
+
+1. **Suivi › Étudiant·es.** Un groupe-cours avec une pratique hybride créée en vue simple, deux étudiant·es fictifs, aucune production. ⮕ L'en-tête de la colonne C montre « — », comme chaque cellule.
+2. **Glossaire, « CUM — Cumulative ».** ⮕ Lis les deux phrases du formatif (« Dans une pratique cumulative, un travail formatif reçoit une pondération de 0… ») : c'est un mot proposé, à accepter ou à corriger.
