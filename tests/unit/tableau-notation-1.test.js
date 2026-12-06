@@ -508,9 +508,9 @@ describe('F · les mots validés', () => {
         // ↻ 4 déc. 2026 (fermer la notation, point 12) : une seconde marque, datée, pour la troisième phrase de
         // `aucuneProduction` (« Consignes transmises »). Les mots du lot « points » restent sous leur marque unique.
         // ↻ 4 déc. 2026 (fiches de la notation, point 4) : une troisième, pour la mention `poidsDeUn`.
-        // ↻ 6 déc. 2026 : Grégoire a validé la phrase « Consignes transmises » sur l'aperçu ; sa marque devient « Validé ». Il en reste deux.
-        expect(marques('js/tableau-notation.js')).toBe(2);
-        expect(lire('js/tableau-notation.js')).toContain('MOT PROPOSÉ 2026-12-04 (fiches de la notation, point 4, #483)');
+        // ↻ 6 déc. 2026 : Grégoire a validé la phrase « Consignes transmises » sur l'aperçu ; sa marque devient « Validé ». Puis, à 3 h 10, tous les mots du 4 déc. : il reste la marque du lot « points ».
+        expect(marques('js/tableau-notation.js')).toBe(1);
+        expect(lire('js/tableau-notation.js')).toContain('Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) (fiches de la notation, point 4, #483)');
         expect(lire('js/tableau-notation.js')).toContain('Validé par Grégoire le 6 déc. 2026, texte inchangé (fermer la notation, point 12');
         expect(lire('js/tableau-notation.js')).toContain("PROPOSÉ par Claude Code, à relire : `aidePoints`, `sansPoints`, `legendeReprise`, `repriseInscrite`, `fermer`, `sur`.");
         expect(lire('js/evaluation-jetons.js')).not.toMatch(/tableau[^\n]*PROPOS/);

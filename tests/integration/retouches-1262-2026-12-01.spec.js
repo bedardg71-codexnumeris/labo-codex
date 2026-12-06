@@ -165,8 +165,10 @@ test('Cas 1 et 2 · le bloc Obligatoires coché et vide : la fiche le dit, et l\
     const enClair = await page.evaluate(() => [...document.querySelectorAll('#mat-note-en-clair p')].map((p) => p.textContent));
     expect(enClair.map(plat)).toEqual([
         'Les 6 meilleures des 9 productions du bloc Sélection comptent pour toute la note, tant que le bloc Obligatoires est vide.',
-        'Le bloc Obligatoires ne contient encore aucune production. Dès qu\'il en contiendra une, il comptera pour 35 %.',
+        'Le bloc Obligatoires ne contient encore aucune production. Dès que le bloc Obligatoires contiendra une production, le bloc Obligatoires comptera pour 35 %.',
         'L\'évaluation terminale compte à part, selon sa pondération.'
     ]);
     expect(erreurs).toEqual([]);
 });
+
+// ↻ 6 déc. 2026 (Grégoire, 3 h 10) : la phrase du bloc Obligatoires vide nomme le bloc (« Dès que le bloc Obligatoires contiendra une production… »).

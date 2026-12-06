@@ -73,7 +73,7 @@
         sur: (points, total) => `${points} sur ${total}`,
         aidePoints: 'Touche une case pour écrire le résultat de la production. Au clavier : un chiffre pour écrire, Retour arrière pour vider, les flèches pour se déplacer.',
         sansPoints: 'Cette production n’a pas encore de points. Touche son titre pour lui donner des points.',
-        // MOT PROPOSÉ 2026-12-04 (fiches de la notation, point 4, #483) — lu par l'enseignant·e, sous le titre d'une
+        // Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) (fiches de la notation, point 4, #483) — lu par l'enseignant·e, sous le titre d'une
         // colonne du tableau d'une pratique cumulative. Mention de Grégoire. Le calcul donne le poids de 1 à une
         // production dont la pondération est vide (E1, 28 oct.) ; le tableau la montrait comme hors de la note.
         poidsDeUn: 'compte pour 1 tant que la pondération est vide',

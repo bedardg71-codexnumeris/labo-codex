@@ -495,10 +495,10 @@
 
     /**
      * La phrase d'un bloc utilisé qui ne contient aucune production.
-     *   - Les deux blocs utilisés, l'autre rempli, bloc Obligatoires vide : le texte accepté par Grégoire le 2 déc. 2026,
-     *     mot pour mot.
+     *   - Les deux blocs utilisés, l'autre rempli, bloc Obligatoires vide : Validé par Grégoire le 6 déc. 2026 (3 h 10), posé tel quel. La phrase
+     *     acceptée le 2 déc. (« Dès qu'il en contiendra une, il comptera pour… ») nomme maintenant le bloc, comme sa symétrique.
      *   - Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) : le bloc Sélection vide (cas miroir) ; chaque phrase y nomme le bloc dont elle parle.
-     *   - MOT PROPOSÉ 2026-12-04 : un bloc vide sans part à venir à dire (utilisé seul, ou les deux blocs vides). Avant :
+     *   - Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) : un bloc vide sans part à venir à dire (utilisé seul, ou les deux blocs vides). Avant :
      *     « Les 6 meilleures des 0 productions du bloc Sélection comptent pour toute la note. »
      */
     function _phraseDuBlocVide(bloc, deuxBlocs, parts) {
@@ -506,7 +506,7 @@
         const vide = `Le bloc ${nom} ne contient encore aucune production.`;
         const autreVide = bloc === 'selection' ? parts.obligatoiresVide : parts.selectionVide;
         if (!deuxBlocs || autreVide) return vide;
-        if (bloc === 'obligatoires') return `${vide} Dès qu'il en contiendra une, il comptera pour ${pourcent(parts.aVenir.obligatoires)}.`;
+        if (bloc === 'obligatoires') return `${vide} Dès que le bloc Obligatoires contiendra une production, le bloc Obligatoires comptera pour ${pourcent(parts.aVenir.obligatoires)}.`;
         return `${vide} Dès que le bloc Sélection contiendra une production, le bloc Sélection comptera pour ${pourcent(parts.aVenir.selection)}.`;
     }
 
@@ -537,7 +537,7 @@
             phrases.push(`${n === 1 ? '1 production rangée' : n + ' productions rangées'} dans le bloc ${bloc} : `
                 + `${_enumerer(plan.rangees.map(p => '«' + INSECABLE + p.titre + INSECABLE + '»'))}.`);
         }
-        // MOT PROPOSÉ 2026-12-04 (lu par l'enseignant·e, dans l'annonce) : la phrase nomme la pratique et le bloc.
+        // Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) (lu par l'enseignant·e, dans l'annonce) : la phrase nomme la pratique et le bloc.
         if (ailleurs === 1) phrases.push(`La production d'un autre cours du trimestre est aussi rangée dans le bloc ${bloc} de cette pratique.`);
         else if (ailleurs > 1) phrases.push(`Les ${ailleurs} productions des autres cours du trimestre sont aussi rangées dans le bloc ${bloc} de cette pratique.`);
         return { titre: 'Les deux blocs sont utilisés', detail: phrases.join(' ') };

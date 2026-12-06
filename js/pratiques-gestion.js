@@ -129,7 +129,7 @@ const FAMILLES_TAXONOMIQUES = {
     // → « Hybride ». Les clés (ids internes) ne changent pas.
     // 28 nov. 2026 (familles par réglages) : ces deux entrées se lisent par la famille DÉDUITE (`familleDeLaPratique`), pas
     // par le type. Résumés de Grégoire (7 h 18).
-    // MOT PROPOSÉ 2026-12-04 (fermer la notation, point 10) : la parenthèse anglaise « (Traditional Grading) » est retirée
+    // Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) (fermer la notation, point 10) : la parenthèse anglaise « (Traditional Grading) » est retirée
     // de la description de la fiche, lue par l'enseignant·e ; « (Specifications Grading) » aussi, plus bas. Les deux
     // autres familles n'en portaient déjà plus (20 et 21 nov.). Le résumé de Grégoire (28 nov.) ne change pas.
     'sommative': { resume: 'Cumul pondéré de toutes les évaluations, sans reprise' },
@@ -3354,7 +3354,7 @@ async function dupliquerPratiqueMateriel(pratiqueId) {
  * garde de `supprimerPratiqueMateriel` tient le même refus pour un appel venu d'ailleurs. « Dupliquer » reste offert.
  * Hors du lot, inscrit au rapport : le menu ⋮ d'une rangée offre encore « Supprimer définitivement » sur cet exemple.
  */
-// MOT PROPOSÉ 2026-12-04 — le motif au survol du bouton grisé, lu par l'enseignant·e.
+// Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) — le motif au survol du bouton grisé, lu par l'enseignant·e.
 const MOTIF_SUPPRIMER_EXEMPLE_MAT = 'Un exemple fourni par Labo Codex ne se supprime pas.';
 
 /** La pratique est-elle un exemple de la démo ? Faux sans la Bibliothèque (un banc qui ne la charge pas). */

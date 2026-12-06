@@ -249,11 +249,10 @@
         reglerAnnuler: 'Annuler',
         regleNombre: 'Nombre de productions retenues',
         regleEnregistree: 'Règle enregistrée.',
-        // MOT PROPOSÉ 2026-12-04 (fermer la notation, point 12) — lu par l'enseignant·e. Texte d'avant : « La règle de
-        // cette pratique se change en vue étendue. », faux quand la vue étendue le refuse aussi (jetons réglés ailleurs,
-        // inscription figée par des résultats) et quand le réglage n'est pas la règle (reprise, niveaux, cibles).
-        // Les deux phrases disent seulement ce qui est vrai partout : la vue simple ne le change pas.
-        regleAutre: 'Ce réglage de ta pratique ne se change pas dans la vue simple.',
+        // Validé par Grégoire le 6 déc. 2026 (3 h 10), lus par l'enseignant·e. `regleAutre` REVIENT à la phrase d'avant le lot « fermer la
+        // notation » (le mot proposé le 4 déc., « Ce réglage de ta pratique ne se change pas dans la vue simple. », n'est pas retenu).
+        // `pratiqueAutre` garde la phrase proposée le 4 déc., validée telle quelle.
+        regleAutre: 'La règle de cette pratique se change en vue étendue.',
         pratiqueAutre: 'Les réglages de cette pratique ne se changent pas dans la vue simple.',
         // — les niveaux (standards)
         niveauxTitre: 'Tes niveaux',
