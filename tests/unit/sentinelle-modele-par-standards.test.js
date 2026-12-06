@@ -227,7 +227,7 @@ describe('M5 · le chemin de l\'assistant', () => {
         const r = { calcNoteFinale: 'cibles', typePratique: 'cibles' };
         expect(a.E['config-cibles'].suivant(r)).toBe('echelle-cibles');
         expect(a.E['echelle-cibles'].suivant(r)).toBe('infos-base');
-        expect(a.E['config-cibles'].precedent(r)).toBe('calcul-note-finale');
+        expect(a.E['config-cibles'].precedent(r)).toBe('niveau-retenu-cibles');   // ↻ 4 déc. 2026 : la question 3 précède les cibles
         expect(a.E['recapitulatif'].precedent(r)).toBe('infos-base');
     });
 });

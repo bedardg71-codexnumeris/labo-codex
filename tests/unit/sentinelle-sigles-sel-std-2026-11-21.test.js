@@ -87,10 +87,10 @@ describe('B · les autres producteurs de badges affichent le sigle', () => {
         chargerScript('js/wizard-pratique-v2.js', { db, cle: (k) => k, echapperHtml, normaliserIdPratique: (t) => t }, win);
         expect(win.TYPE_BADGES.standards).toMatchObject({ code: 'HYB', classe: 'sel' });   // ↻ 27 nov. 2026 : la classe (la couleur) reste
         expect(win.TYPE_BADGES.cibles).toMatchObject({ code: 'STD', classe: 'std', label: 'Par standards' });
-        const lien = win.ETAPES_WIZARD['calcul-note-finale'].champs.find(c => c.id === 'voie-rapide-lien');
-        expect(lien.description).toBe('Choisis directement ta famille de pratique (CUM, HYB ou PAN : STD, SPE, DEN) et passe à sa configuration.');   // ↻ 27 nov. 2026 (texte 6)
-        const carte = win.ETAPES_WIZARD['calcul-note-finale'].champs[0].options.find(o => o.value === 'cibles');
-        expect(carte.description).toBe('Tu inscris, pour chaque cible du cours, le niveau que l\'étudiant·e a démontré. La note vient des niveaux de chaque cible.');
+        // ↻ 4 déc. 2026 (l'assistant repensé) : le lien de la voie rapide (texte 6 du 27 nov.) et la carte « Par standards » de
+        // l'ancienne question 1 sont partis avec leurs écrans. Les sigles ne paraissent plus qu'au badge du récapitulatif.
+        expect(win.ETAPES_WIZARD['calcul-note-finale']).toBeUndefined();
+        expect(lire('js/wizard-pratique-v2.js')).not.toContain('CUM, HYB ou PAN');
     });
 
     it('le badge global, le Comparateur et l\'export passent par le sigle', () => {

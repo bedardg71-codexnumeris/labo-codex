@@ -242,8 +242,12 @@ describe('#903 · D — verrou structurel', () => {
         return t;
     };
     it('D.1 sauvegarderPratique conserve AVANT de remplacer l\'objet enregistré', () => {
-        const t = tranche(lire('js/wizard-pratique-v2.js'), 'async function sauvegarderPratique(', 'pratiques[index] = pratique;');
-        expect(t).toMatch(/conserverReglesRetirees\(pratique, existante\);/);
+        // ↻ 4 déc. 2026 au soir : les gardes vivent dans `_avecCeQueLaPratiqueGarde` (la construction à sec de la règle 0
+        // étendue passe par les mêmes) ; `sauvegarderPratique` l'appelle avant de remplacer l'objet.
+        const src = lire('js/wizard-pratique-v2.js');
+        const t = tranche(src, 'async function sauvegarderPratique(', 'pratiques[index] = pratique;');
+        expect(t).toMatch(/_avecCeQueLaPratiqueGarde\(pratique, existante, wizardState\.reponses\);/);
+        expect(tranche(src, 'function _avecCeQueLaPratiqueGarde(', 'return pratique;')).toMatch(/conserverReglesRetirees\(pratique, existante\);/);
     });
     it('D.2 les anciennes « Nouvelles » gardent leurs mots : on ne réécrit pas l\'histoire', () => {
         expect(lire('js/changelog-data.js')).toMatch(/remplacement/i);

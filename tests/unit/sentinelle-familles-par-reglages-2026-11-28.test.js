@@ -427,9 +427,12 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         // ↻ amendement 4 (29 nov., essai de Grégoire sur l'iPad) : V3, le nom « Cumulative par niveaux », part aussi ; une
         // pratique neuve s'appelle « Cumulative » ou « Hybride ».
         const PARTIS_LE_29 = ['V1', 'V3', 'V7'];
+        // ↻ 4 déc. 2026 au soir (retouche de l'assistant, règle de l'application « étudiant·e », jamais « élève ») : au
+        // récapitulatif, « tes élèves » devient « tes étudiant·es ». Le fichier de textes validé reste intact.
+        const duSoir = (s, t) => ((s.repere === 'R11' || s.repere === 'A1') ? t.replace('tes élèves', 'tes étudiant·es') : t);
         // ↻ Lot « points i » (2 déc. 2026) : R13 et R14 étaient deux puces de la fiche « i » `construction-pratiques`, partie du catalogue.
         const PARTIS_LE_2_DEC = ['R13', 'R14'];
-        for (const s of sections.filter((x) => !PARTIS_LE_29.includes(x.repere) && !PARTIS_LE_2_DEC.includes(x.repere))) for (const t of s.textes) expect(source(s.fichier), s.repere + ' : ' + t).toContain(t);
+        for (const s of sections.filter((x) => !PARTIS_LE_29.includes(x.repere) && !PARTIS_LE_2_DEC.includes(x.repere))) for (const t of s.textes) expect(source(s.fichier), s.repere + ' : ' + t).toContain(duSoir(s, t));
         for (const r of PARTIS_LE_2_DEC) for (const t of sections.find((x) => x.repere === r).textes) expect(source('js/accompagnement-contenu-popup.js'), r).not.toContain(t);
         for (const r of PARTIS_LE_29) expect(source('js/vue-simple.js'), r).not.toContain(sections.find((x) => x.repere === r).textes[0]);
     });
@@ -452,7 +455,7 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         expect(registre).toContain(`'retenu-et-reprise': '${t('R9')[2]}'`);
         const assistant = source('js/wizard-pratique-v2.js');
         expect(assistant).toContain(`'sommative': { code: 'CUM', classe: 'som', get label() { return _nomFamille('sommative'); }, description: '${t('R10')[0]}' }`);
-        expect(assistant).toContain(`'standards': { code: 'HYB', classe: 'sel', get label() { return _nomFamille('standards'); }, description: '${t('R11')[0]}' }`);
+        expect(assistant).toContain(`'standards': { code: 'HYB', classe: 'sel', get label() { return _nomFamille('standards'); }, description: '${t('R11')[0].replace('tes élèves', 'tes étudiant·es')}' }`);   // ↻ 4 déc. au soir : « tes étudiant·es »
         // R12 : le début seulement. La suite de la bulle (STD, SPE) porte les noms de la liste unique depuis la 1.265.0
         // (retouche décidée par Grégoire le 4 déc. 2026 : « Par standards », « Par spécifications », sans « PAN »).
         expect(source('js/accompagnement-contenu-hover.js')).toContain(`'cn-pratique-type':\n        '${t('R12')[0]} STD = par standards (un niveau par cible d'apprentissage), `

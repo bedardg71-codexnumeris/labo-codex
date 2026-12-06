@@ -127,8 +127,11 @@ describe('E · la fiche et l\'assistant lisent le registre, ils ne réécrivent 
         const win = { addEventListener() {}, removeEventListener() {}, echapperHtml: (t) => String(t) };
         chargerScript('js/wizard-pratique-v2.js', { db, cle: (k) => k, echapperHtml: (t) => String(t), normaliserIdPratique: REG.normaliserIdPratique }, win);
         for (const [type, nom] of Object.entries(NOMS)) expect(win.TYPE_BADGES[type].label, type).toBe(nom);
-        const cartes = win.ETAPES_WIZARD['voie-rapide'].champs[0].options.map((o) => o.label);
-        expect(cartes).toEqual(['Cumulative (CUM)', 'Hybride (HYB)', 'Par spécifications (SPE)', 'Dénotation (DEN)', 'Par standards']);
+        // ↻ 4 déc. 2026 (l'assistant repensé) : les cartes de la voie rapide sont parties ; les trois pratiques de
+        // l'alternative portent le nom de la liste unique, lu au rendu.
+        const cartes = win.ETAPES_WIZARD['choix-alternative'].getChampsDynamiques()[0].options.map((o) => o.label);
+        expect(cartes).toEqual([NOMS.specifications, NOMS.cibles, NOMS.denotation]);
+        expect(lire('js/wizard-pratique-v2.js')).toContain("label: echapperHtml(_nomFamille(o.value))");
         const source = lire('js/wizard-pratique-v2.js');
         const badges = tranche(source, 'const TYPE_BADGES = {', '\n};', { longueurMin: 200 });
         expect(badges).not.toMatch(/\blabel: '/);

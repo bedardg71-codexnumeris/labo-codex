@@ -61,7 +61,9 @@ async function ouvrirPratique(page) {
 async function ouvrirAssistant(page, etape) {
     await page.evaluate((etape) => {
         window.ouvrirWizardV2();
-        window.wizardState.reponses = { typePratique: 'standards', approcheEvaluation: 'par-artefacts' };
+        // ↻ 4 déc. 2026 (l'assistant repensé) : les réponses du parcours pour une pratique qui retient les meilleurs résultats.
+        window.wizardState.reponses = { porteEntree: 'decrire', constructionNote: 'cumul', repriseOfferte: 'non', resultatsQuiComptent: 'meilleurs',
+            typePratique: 'standards', approcheEvaluation: 'par-artefacts' };
         window.wizardState.etapeActuelle = etape;
         window.wizardState.historique = [];
         window.afficherEtapeWizardV2(etape);
@@ -73,17 +75,14 @@ test('CHIM · aucun « Artefact » : l\'assistant et la fiche disent « producti
     page.on('pageerror', (e) => erreurs.push(e.message));
     await poser(page, { productions: CHIMIE, evaluations: NOTES_CHIMIE, methodeSelection: 'meilleurs' });
 
-    await ouvrirAssistant(page, 'approche-evaluation');
-    await expect(page.locator('.wizard-v2-card-title').filter({ hasText: citations(1)[0] })).toBeVisible();
-    // ↻ 21 nov. 2026 : l'information sous la carte ne dit plus « En PAN – Standards » ; son texte est le repère A5 du
-    // renommage, accepté le 20 nov. (TEXTES-2026-11-20-selection-de-productions.md). Le fichier du 29 oct. reste intact.
-    const A5 = lire('plans de travail/TEXTES-2026-11-20-selection-de-productions.md').split(/^## /m).find(x => x.startsWith('A5 ·')).split('\n').find(l => l.startsWith('> ')).slice(2).trim();
-    expect(A5).toMatch(/^Ici, la note repose sur plusieurs productions/);
-    await expect(page.getByText(A5)).toBeVisible();
-    await expect(page.getByText(citations(1)[2])).toHaveCount(0);
-    await ouvrirAssistant(page, 'config-portfolio');
-    await expect(page.locator('#wizard-v2-description')).toHaveText(citations(2)[1]);
-    await expect(page.locator('label').filter({ hasText: 'Nombre de productions retenues pour la note finale' })).toBeVisible();
+    // ↻ 4 déc. 2026 (l'assistant repensé, décisions de Grégoire du 29 nov.) : les écrans « Approche d'évaluation » et « Les
+    // productions qui font la note » sont partis avec leurs mots (textes 1 et 2, repère A5). Le nombre à retenir se règle
+    // à l'écran des réglages, sous le mot de la fiche, le même dans les deux variantes.
+    expect(await page.evaluate(() => ['approche-evaluation', 'config-portfolio'].filter((id) => window.ETAPES_WIZARD[id]))).toEqual([]);
+    await ouvrirAssistant(page, 'reglages-cumul');
+    const motDeLaFiche = (await page.locator('label[for="mat-selection-nombre"]').textContent()).trim();
+    expect(motDeLaFiche).toContain('Nombre à retenir');
+    await expect(page.locator('#modalWizardPratiqueV2 label').filter({ hasText: motDeLaFiche })).toBeVisible();
     await expect(page.getByText('Utiliser un portfolio ?')).toHaveCount(0);
     await expect(page.getByText('Nombre d\'artefacts à soumettre')).toHaveCount(0);
     await page.evaluate(() => window.fermerWizardV2 && window.fermerWizardV2());
@@ -98,7 +97,7 @@ test('CHIM · aucun « Artefact » : l\'assistant et la fiche disent « producti
     expect(erreurs).toEqual([]);
 });
 
-test('GREG · six artefacts : la fiche et l\'assistant gardent leurs mots', async ({ page }) => {
+test('GREG · six artefacts : la fiche garde ses mots, l\'assistant dit le mot de la fiche', async ({ page }) => {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     await poser(page, { productions: GREG, evaluations: [[DA, 'A1', 60], [DA, 'T1', 82]], methodeSelection: 'meilleurs' });
@@ -108,7 +107,9 @@ test('GREG · six artefacts : la fiche et l\'assistant gardent leurs mots', asyn
     await expect(page.locator('label[for="mat-selection-nombre"]')).toContainText('Nombre à retenir');
     await expect(page.locator('label[for="mat-portfolio-minimum"]')).toHaveText(citations(6)[0]);
 
-    await ouvrirAssistant(page, 'approche-evaluation');
-    await expect(page.locator('.wizard-v2-card-title').filter({ hasText: 'Par artefacts (portfolio)' })).toBeVisible();
+    // ↻ 4 déc. 2026 : l'assistant ne dit plus « Par artefacts (portfolio) » ; son écran des réglages porte le mot de la fiche.
+    await ouvrirAssistant(page, 'reglages-cumul');
+    await expect(page.locator('#modalWizardPratiqueV2 label').filter({ hasText: 'Nombre à retenir' })).toBeVisible();
+    await expect(page.locator('#modalWizardPratiqueV2')).not.toContainText('portfolio');
     expect(erreurs).toEqual([]);
 });

@@ -64,7 +64,7 @@ const TYPE_BADGES = {
     // famille au récapitulatif : sarcelle pour « Hybride », bleu pour « Par standards ».
     // 27 nov. 2026 (trois familles, décision de Grégoire) : « Sommative » → « Cumulative » (CUM), « Par sélection de
     // productions » → « Hybride » (HYB). `classe` ne bouge pas : la couleur reste celle de la famille.
-    'standards': { code: 'HYB', classe: 'sel', get label() { return _nomFamille('standards'); }, description: 'Ta note se construit par cumul, mais une note peut être révisée : ta règle retient certaines productions, ou tes élèves ont des jetons de reprise. D\'autres productions peuvent compter d\'office.' },
+    'standards': { code: 'HYB', classe: 'sel', get label() { return _nomFamille('standards'); }, description: 'Ta note se construit par cumul, mais une note peut être révisée : ta règle retient certaines productions, ou tes étudiant·es ont des jetons de reprise. D\'autres productions peuvent compter d\'office.' },
     'specifications': { code: 'SPE', classe: 'spe', get label() { return _nomFamille('specifications'); }, description: 'Chaque travail est jugé acceptable ou non. La note finale dépend du nombre de spécifications réussies (ensembles).' },
     // #319 Lot 5 (#318) : DEN reconnue à l'édition (code/couleur du registre canonique,
     // --den-violet). Elle se crée aussi : la carte « Note finale posée, pas calculée » de
@@ -106,56 +106,256 @@ const REGLES_SOMMATIVES_RETIREES = ['remplacement', 'plafonnement', 'portfolio']
 // `reglesSpeciales: ['portfolio']` (SOM-C11 du banc du 28 oct.). Même traitement : la case sort, la clé reste.
 
 // ───────────────────────────────────────────────────────────────────────────
-// INFÉRENCE COMPORTEMENTALE (bug testeur 8 juin : « pas-certain »)
-// Le novice qui ne s'est pas reconnu dans les familles nommées ne se reconnaîtra
-// pas davantage en les reformulant. On l'interroge donc sur ce qu'il FAIT (gestes
-// observables) et on INFÈRE la famille. Un seul moteur de déduction (deduireTypePratique
-// consomme ces signaux) ; ces helpers ne font que cartographier signal → famille.
+// LE PARCOURS DU 29 NOV. 2026 (décisions de Grégoire ; cadre du 2 déc. ; lot du 4 déc.)
+// La fiche d'une pratique (Conception › Pratiques) est la référence. L'assistant n'ajoute aucun paramètre : chaque
+// réponse écrit un champ que la fiche lit déjà, ou n'écrit rien (elle choisit un chemin). Inventaire, réponse par
+// réponse : plans de travail/INVENTAIRE-2026-12-04-assistant-et-fiche.md.
+// Les textes entre guillemets du relais sont VALIDÉS par Grégoire : posés mot pour mot, ils ne se reformulent pas.
+// Les huit mots que le relais ne donnait pas (proposés le 4 déc.) portent « validé par Grégoire le 6 déc. 2026 ».
 // Déclarations de fonction → hoistées, donc appelables dans le littéral ETAPES_WIZARD.
 
-// Cartographie d'un signal vers la valeur canonique calcNoteFinale (pas la famille
-// directement : on réutilise ensuite les branches existantes de deduireTypePratique
-// ET le routage existant — zéro duplication du mapping famille→config).
-const _SIGNAUX_FAMILLE = {
-    uniteCorrection:   { pourcentage: 'moyenne', niveau: 'niveaux', mention: 'acceptable' },
-    sortReprise:       { compte: 'moyenne', remplacee: 'niveaux', exigence: 'acceptable' },
-    departagePratique: { somme: 'moyenne', maitrise: 'niveaux', exigences: 'acceptable' }
-};
-
-/**
- * Infère la valeur canonique `calcNoteFinale` à partir des gestes observables.
- * - départage répondu → tranche directement ;
- * - deux signaux concordants → la famille commune ;
- * - signaux divergents → null (l'étape route vers le départage comportemental) ;
- * - un seul signal présent → ce signal.
- * @returns {'moyenne'|'niveaux'|'acceptable'|null}
- */
-function _infererFamilleComportementale(reponses) {
-    const dep = _SIGNAUX_FAMILLE.departagePratique[reponses.departagePratique];
-    if (dep) return dep;
-    const u = _SIGNAUX_FAMILLE.uniteCorrection[reponses.uniteCorrection];
-    const r = _SIGNAUX_FAMILLE.sortReprise[reponses.sortReprise];
-    if (u && r) return (u === r) ? u : null;   // divergence → départage
-    return u || r || null;
+/** Les mots de la vue simple (les cartes de famille, l'inscription des résultats), lus à LEUR source : jamais recopiés. */
+function _motsVueSimple() {
+    return (typeof window !== 'undefined' && window.VueSimple && window.VueSimple.MOTS) || null;
 }
 
 /**
- * Routage après une étape d'inférence comportementale. Réutilise le moteur unique
- * (deduireTypePratique) puis les étapes de config existantes. Renvoie l'étape de
- * départage si les signaux divergent encore (jamais d'impasse, jamais « nomme ta méthode »).
+ * Un mot de la FICHE, lu dans la fiche elle-même (index.html) : la page porte la fiche et l'assistant, donc le mot a une
+ * seule source. Seuls les nœuds de texte directs comptent (un `label` qui enveloppe son champ ne rend que son libellé).
+ * Sans la fiche (un banc hors navigateur) : chaîne vide, aucun mot inventé.
  */
-function _etapeApresInference(reponses) {
-    // Tant que les DEUX gestes ne sont pas répondus, fin de traversée (renvoie null,
-    // comme les autres étapes sur réponse absente). Sans ce garde, le compteur d'étapes
-    // (calculerNbEtapes, traversée du graphe) bouclait : signaux absents → famille nulle
-    // → 'departage-pratique', dont le suivant rebouclait sur lui-même jusqu'au plafond
-    // (≈ 40 points parasites en tête de carte). Bug d'affichage 1.3.0.
-    if (!reponses.uniteCorrection || !reponses.sortReprise) return null;
-    const cls = deduireTypePratique(reponses);
-    if (cls.type === 'sommative') return 'regles-sommative';
-    if (cls.type === 'standards') return 'approche-evaluation';
-    if (cls.type === 'specifications') return 'config-specifications';
-    return 'departage-pratique'; // les deux signaux divergent → 3e question
+function _motDeLaFiche(selecteur) {
+    const el = (typeof document !== 'undefined' && document.querySelector) ? document.querySelector(selecteur) : null;
+    if (!el) return '';
+    return Array.from(el.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
+}
+
+/** « Jetons de reprise », le titre sous lequel la fiche règle la reprise (le `strong` qui précède `#mat-reprise-compte`). */
+function _titreJetonsDeRepriseDeLaFiche() {
+    const bloc = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById('mat-reprise-compte') : null;
+    const titre = bloc && bloc.parentElement ? bloc.parentElement.querySelector('strong') : null;
+    return titre ? titre.textContent.trim() : '';
+}
+
+// Question 3 du cumul, « Quels résultats comptent dans la note ? » — UNE question sert l'hybride et les standards
+// (décision de Grégoire, 29 nov.) : « Par standards » n'en offre que les réponses que sa fiche sait enregistrer.
+const REPONSES_RESULTATS_QUI_COMPTENT = Object.freeze([
+    { value: 'tous', label: 'Tous les résultats', description: 'Chaque production compte dans la note, du début à la fin du trimestre.' },
+    { value: 'recents', label: 'Les résultats les plus récents', description: 'Les premières productions servent à apprendre. Seules les dernières productions comptent dans la note.' },
+    { value: 'meilleurs', label: 'Les meilleurs résultats', description: 'Pour chaque étudiant·e, seuls ses meilleurs résultats comptent dans la note.' }
+]);
+
+// Question 2 des objectifs et des seuils, « Comment décides-tu qu'un objectif est atteint ? ». La valeur est le TYPE de
+// la pratique, celui du menu « Type de pratique » de la fiche.
+const REPONSES_DECISION_OBJECTIF = Object.freeze([
+    { value: 'specifications', label: 'Une tâche respecte ses exigences, ou elle ne les respecte pas encore',
+        description: 'Tu décris des tâches et les exigences de chaque tâche. La note dépend du nombre de tâches acceptables, et l\'étudiant·e peut choisir ses tâches d\'après la note visée.' },
+    { value: 'cibles', label: 'Je situe l\'étudiant·e sur une échelle de niveaux, pour chaque cible',
+        description: 'Tu écris les cibles d\'apprentissage de ton cours. Pour chaque cible, tu situes l\'étudiant·e de part et d\'autre du seuil minimal de réussite. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible.' },
+    { value: 'denotation', label: 'Je pose moi-même la note à la fin, d\'après les cibles atteintes',
+        description: 'Pendant le trimestre, tu donnes une rétroaction sans chiffre sur des cibles d\'apprentissage. À la fin du trimestre, tu poses toi-même la note du cours, d\'après les cibles que l\'étudiant·e a atteintes. Cette note n\'est pas calculée.' }
+]);
+
+// Les verdicts (points D, E et H : le seuil minimal de réussite ne paraît dans aucun).
+const TEXTES_VERDICT = Object.freeze({
+    retour: 'Si ce nom ne décrit pas ce que tu veux faire, tu peux revenir aux questions et changer une réponse.',
+    // Les deux familles qui cumulent, lues par la CLÉ de la famille déduite (`familleDeduiteDeLaPratique`, registre).
+    cumul: {
+        sommative: { titre: 'Ta pratique est cumulative',
+            raison: 'Tous les résultats comptent et aucun résultat n\'est repris. C\'est la notation habituelle : la note s\'obtient par cumul.' },
+        standards: { titre: 'Ta pratique est hybride',
+            raison: 'La note s\'obtient encore par cumul, mais le résultat d\'une production n\'est pas définitif.' }
+    },
+    // Ce qui rend la pratique hybride, d'après les deux réponses (la reprise, la règle).
+    motifs: {
+        reprise: 'Tu offres une possibilité de reprise.',
+        regle: 'Ta règle ne retient que certains résultats.',
+        repriseEtRegle: 'Tu offres une possibilité de reprise, et ta règle ne retient que certains résultats.'
+    },
+    alternative: 'Ta pratique est une pratique alternative de notation (PAN) : la note ne s\'obtient pas par cumul de points.',
+    specifications: 'Chaque tâche est acceptable ou pas encore acceptable, et la note dépend du nombre de tâches acceptables.',
+    cibles: 'Tu situes l\'étudiant·e sur une échelle de niveaux pour chaque cible, et la note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible.',
+    denotation: 'Tu donnes une rétroaction sans chiffre pendant le trimestre, et tu poses toi-même la note du cours à la fin.',
+    // validé par Grégoire le 6 déc. 2026 : le bouton du verdict d'une pratique qu'on modifie (mot 4 du rapport).
+    revenir: 'Revenir aux questions'
+});
+
+/**
+ * Le titre du verdict d'une pratique alternative : il nomme la pratique par son nom de la liste unique (registre).
+ * validé par Grégoire le 6 déc. 2026 : la forme du titre (mots 1 à 3 du rapport).
+ */
+function _titreVerdictAlternative(type) {
+    const nom = _nomFamille(type);
+    if (!nom) return '';
+    const minuscule = nom.charAt(0).toLowerCase() + nom.slice(1);
+    return type === 'denotation' ? 'Ta pratique est une pratique de ' + minuscule : 'Ta pratique est une pratique ' + minuscule;
+}
+
+/** La branche que les réponses ont prise : 'cumul', 'objectifs', ou null tant que rien ne le dit. */
+function _brancheDesReponses(r) {
+    if (r.porteEntree === 'modele') return null;   // un modèle adopté n'a pas de branche : sa configuration se copie
+    if (r.porteEntree === 'famille') {
+        if (r.familleChoisie === 'cumulative' || r.familleChoisie === 'hybride') return 'cumul';
+        return r.familleChoisie === 'alternative' ? 'objectifs' : null;
+    }
+    if (r.constructionNote === 'cumul' || r.constructionNote === 'objectifs') return r.constructionNote;
+    if (r.constructionNote === 'pas-certain') {
+        if (r.gesteEvaluation === 'points') return 'cumul';
+        if (r.gesteEvaluation === 'seuil') return 'objectifs';
+    }
+    return null;
+}
+
+/**
+ * LE TYPE qu'une pratique qui cumule range (la fiche le montre au menu « Type de pratique » ; l'assistant, qui déduit la
+ * famille, n'a pas de menu). Supposé (inventaire, § 4.2) : une règle qui retient des résultats demande le type qui
+ * sélectionne (`standards`) ; quand tout compte, une pratique NEUVE est du type cumulatif (`sommative` : chaque production
+ * compte selon sa pondération) et une pratique MODIFIÉE garde le type qu'elle a, pour que son calcul ne change pas.
+ */
+function _typeCumulDesReponses(r) {
+    if (r.resultatsQuiComptent === 'recents' || r.resultatsQuiComptent === 'meilleurs') return 'standards';
+    const enregistre = r._aOuverture && r._aOuverture.type;
+    return (enregistre === 'standards' || enregistre === 'sommative') ? enregistre : 'sommative';
+}
+
+/** Le bloc de jetons que la fiche écrit quand on y coche « Activer » : écrivain unique, celui de la vue simple. */
+function _blocRepriseDeclaree() {
+    const VSD = (typeof window !== 'undefined') ? window.VueSimpleDonnees : null;
+    return (VSD && VSD.blocRepriseDeclaree) ? VSD.blocRepriseDeclaree() : { actif: true, nombre: 1 };
+}
+
+/**
+ * L'APERÇU de la pratique que les réponses décrivent, pour en lire la famille par la règle de déduction en place
+ * (`familleDeduiteDeLaPratique`, registre) : l'assistant ne la recalcule pas autrement. Lecture seule.
+ */
+function _apercuDesReponses(r) {
+    const branche = _brancheDesReponses(r);
+    if (branche === 'objectifs') return r.decisionObjectif ? { type: r.decisionObjectif } : null;
+    if (branche !== 'cumul') return null;
+    const regle = r.resultatsQuiComptent || 'tous';
+    return {
+        type: _typeCumulDesReponses(r),
+        configuration: { portfolio: { methodeSelection: regle } },
+        jetons: r.repriseOfferte === 'oui' ? _blocRepriseDeclaree() : { actif: false }
+    };
+}
+
+/** La famille déduite : des réponses, ou, à l'ouverture d'une modification, de la pratique enregistrée telle quelle. */
+function _familleDuVerdict(r) {
+    if (typeof familleDeduiteDeLaPratique !== 'function') return null;
+    const enregistree = (wizardState.modeEdition && wizardState.historique.length === 0) ? _pratiqueEnModification() : null;
+    const lue = enregistree || _apercuDesReponses(r);
+    return lue ? familleDeduiteDeLaPratique(lue) : null;
+}
+
+/** La pratique enregistrée que l'assistant modifie, ou null. */
+function _pratiqueEnModification() {
+    if (!wizardState.modeEdition || !wizardState.pratiqueId) return null;
+    return (db.getSync(cle('pratiquesConfigurables'), null) || []).find(p => p && p.id === wizardState.pratiqueId) || null;
+}
+
+/** La phrase qui dit ce qui rend la pratique hybride, d'après les deux réponses ; aucune quand rien n'est repris et que tout compte. */
+function _motifDesReponses(r) {
+    const reprise = r.repriseOfferte === 'oui';
+    const regle = r.resultatsQuiComptent === 'recents' || r.resultatsQuiComptent === 'meilleurs';
+    if (reprise && regle) return [TEXTES_VERDICT.motifs.repriseEtRegle];
+    if (reprise) return [TEXTES_VERDICT.motifs.reprise];
+    return regle ? [TEXTES_VERDICT.motifs.regle] : [];
+}
+
+/** Le verdict à afficher : son titre et ses phrases. null tant qu'aucune famille ne se lit. */
+function _verdictDesReponses(r) {
+    const famille = _familleDuVerdict(r);
+    if (!famille) return null;
+    const cumul = TEXTES_VERDICT.cumul[famille.cle];
+    if (cumul) return { titre: cumul.titre, phrases: [cumul.raison].concat(cumul === TEXTES_VERDICT.cumul.standards ? _motifDesReponses(r) : []) };
+    if (!TEXTES_VERDICT[famille.type]) return null;
+    return { titre: _titreVerdictAlternative(famille.type), phrases: [TEXTES_VERDICT.alternative, TEXTES_VERDICT[famille.type]] };
+}
+
+/** L'étape des réglages qui suit la famille (après le verdict, ou après « Je sais ce que je veux »). */
+function _etapeDesReglages(r) {
+    const branche = _brancheDesReponses(r);
+    if (branche === 'cumul') return 'reglages-cumul';
+    if (branche !== 'objectifs') return null;
+    if (r.decisionObjectif === 'specifications') return 'config-specifications';
+    if (r.decisionObjectif === 'cibles') return 'niveau-retenu-cibles';
+    if (r.decisionObjectif === 'denotation') return 'config-denotation';
+    return null;
+}
+
+const _MODE_DE_LA_REGLE = { tous: 'tous', recents: 'derniers', meilleurs: 'n_meilleurs' };
+const _CALCUL_DU_TYPE = { sommative: 'moyenne', standards: 'niveaux', specifications: 'acceptable', denotation: 'jugement', cibles: 'cibles' };
+
+/**
+ * Pose, d'après les réponses du parcours, les réponses que la création lit depuis toujours (`calcNoteFinale`,
+ * `approcheEvaluation`, `modeSelectionPortfolio`) : un seul moteur de déduction (`deduireTypePratique`), une seule
+ * écriture (`creerPratiqueV2`). Sans réponse du parcours (un modèle adopté, un banc qui pose ses réponses) : rien.
+ * Une réponse INCHANGÉE depuis l'ouverture d'une modification ne réécrit pas la règle que la pratique porte.
+ */
+function _poserFamilleDesReponses(r) {
+    const branche = _brancheDesReponses(r);
+    if (branche === 'objectifs') {
+        if (_CALCUL_DU_TYPE[r.decisionObjectif]) r.calcNoteFinale = _CALCUL_DU_TYPE[r.decisionObjectif];
+        return;
+    }
+    if (branche !== 'cumul' || !r.resultatsQuiComptent) return;
+    const type = _typeCumulDesReponses(r);
+    r.calcNoteFinale = _CALCUL_DU_TYPE[type];
+    if (type !== 'standards') return;
+    r.approcheEvaluation = 'par-artefacts';
+    // RÈGLE 0 : la réponse n'a pas changé depuis l'ouverture d'une modification — la règle que la pratique porte reste
+    // telle quelle. Le moteur connaît plus de règles que les trois réponses (« recents-meilleurs ») : la réécrire d'après
+    // la réponse relue changerait la note sans qu'on l'ait demandé.
+    if (r._aOuverture && r._aOuverture.resultatsQuiComptent === r.resultatsQuiComptent) return;
+    // Une pratique à deux blocs dont on change la règle garde ses deux blocs : seule la règle du bloc « Sélection » change
+    // (`sauvegarderPratique`). « Tous les résultats » éteint la sélection, comme la case « Utiliser ce bloc » de la fiche.
+    if (r.modeSelectionPortfolio === 'hybride' && r.resultatsQuiComptent !== 'tous') {
+        r._regleDuBlocSelection = r.resultatsQuiComptent;
+        return;
+    }
+    r.modeSelectionPortfolio = _MODE_DE_LA_REGLE[r.resultatsQuiComptent];
+}
+
+/**
+ * Les réponses du parcours RELUES d'une pratique enregistrée (la modification s'ouvre sur son verdict, point G). La
+ * famille, la reprise et la règle se lisent par les lecteurs en place (registre, `lireModeleDeuxBlocs`, vue simple).
+ * `_aOuverture` garde ce qui a été lu : une réponse qui n'a pas changé n'écrit rien. Lecture seule.
+ */
+function _reponsesDuParcoursDepuisPratique(pratique) {
+    const famille = (typeof familleDeduiteDeLaPratique === 'function') ? familleDeduiteDeLaPratique(pratique) : null;
+    if (!famille) return {};
+    const cumule = famille.type === 'sommative' || famille.type === 'standards';
+    const lues = cumule ? _reponsesDuCumulLues(pratique, famille) : _reponsesDesObjectifsLues(pratique, famille);
+    return Object.assign(lues, { _aOuverture: Object.assign({ type: famille.type }, lues) });
+}
+
+/** Branche des objectifs : la pratique nommée et, pour « Par standards », le niveau retenu (règle du moteur). */
+function _reponsesDesObjectifsLues(pratique, famille) {
+    const lues = { constructionNote: 'objectifs', decisionObjectif: famille.type };
+    const NC = window.NoteCibles;
+    if (famille.type === 'cibles' && NC) {
+        lues.niveauRetenuCibles = NC.lireRegleRetenu(pratique.configuration || {}) === NC.REGLES_RETENU.RECENT ? 'recents' : 'meilleurs';
+    }
+    return lues;
+}
+
+/** Branche du cumul : la reprise, la règle, l'inscription et le nombre de jetons, tels que la fiche les montre. */
+function _reponsesDuCumulLues(pratique, famille) {
+    const config = pratique.configuration || {};
+    const selection = (famille.type === 'standards' && typeof window.lireModeleDeuxBlocs === 'function')
+        ? window.lireModeleDeuxBlocs(config).selection : null;
+    const VSD = window.VueSimpleDonnees;
+    const regle = selection && selection.regle === 'recents' ? 'recents' : 'meilleurs';
+    const lues = {
+        constructionNote: 'cumul',
+        repriseOfferte: famille.hybrideParReprises ? 'oui' : 'non',
+        resultatsQuiComptent: selection ? regle : 'tous',
+        inscription: (VSD && VSD.enPoints(pratique)) ? 'points' : 'niveaux'
+    };
+    const nombre = pratique.jetons && Number(pratique.jetons.nombre);
+    if (nombre > 0) lues.nombreJetons = nombre;
+    return lues;
 }
 
 /**
@@ -166,13 +366,14 @@ const ETAPES_WIZARD = {
     // ─────────────────────────────────────────────────────────────────────────
     // ENTRÉE — Deux portes (#319 Lot 2 a7)
     // Le novice rencontre du sens d'abord ; l'expert part d'un modèle et va vite.
-    // Étape de tête en CRÉATION uniquement (l'édition entre à 'calcul-note-finale').
+    // Étape de tête en CRÉATION uniquement (la modification s'ouvre sur le verdict). Trois portes depuis le 4 déc. 2026
+    // (point A) : la porte « Je sais ce que je veux » remplace le lien « Je sais déjà ce que je veux ».
     // ─────────────────────────────────────────────────────────────────────────
 
     'entree-pratique': {
         id: 'entree-pratique',
-        titre: 'Comment veux-tu créer ta pratique ?',
-        description: 'Pars d\'un modèle existant pour aller vite, ou décris ta pratique étape par étape.',
+        titre: 'Comment veux-tu créer ta pratique de notation ?',
+        description: '',
         branche: 'commune',
         ordre: 1,
         champs: [
@@ -184,17 +385,22 @@ const ETAPES_WIZARD = {
                     {
                         value: 'modele',
                         label: 'Partir d\'un modèle',
-                        description: 'Choisis un gabarit prêt à l\'emploi ou une de tes pratiques ; tu pourras la renommer et l\'ajuster ensuite.'
+                        description: 'Tu copies un modèle fourni avec l\'application ou une de tes pratiques. Tu pourras ensuite renommer ta copie et ajuster ses réglages.'
+                    },
+                    {
+                        value: 'famille',
+                        label: 'Je sais ce que je veux',
+                        description: 'Tu connais déjà ta famille de pratiques. Tu choisis cette famille et tu passes directement aux réglages de ta pratique.'
                     },
                     {
                         value: 'decrire',
                         label: 'Décrire ma pratique',
-                        description: 'Réponds à quelques questions sur ta façon de noter. L\'assistant identifie le type qui te correspond.'
+                        description: 'Tu réponds à quelques questions sur la façon dont tu veux construire la note. L\'assistant déduit de tes réponses la famille de pratiques qui te convient.'
                     }
                 ]
             }
         ],
-        suivant: (reponses) => reponses.porteEntree === 'modele' ? 'choix-modele' : 'calcul-note-finale',
+        suivant: (reponses) => ({ modele: 'choix-modele', famille: 'choix-famille', decrire: 'construction-note' })[reponses.porteEntree] || null,
         precedent: () => null
     },
 
@@ -220,41 +426,197 @@ const ETAPES_WIZARD = {
         precedent: () => 'entree-pratique'
     },
 
-    // Voie rapide (#319 Lot 2 a2) — atteinte par le lien « Je sais déjà ce que je
-    // veux » sous Q1. Choix DIRECT de famille (réutilise l'id 'calcNoteFinale' comme
-    // sous-questions-guidees) → saut à la branche de configuration. DEN incluse (#318).
-    // Atteinte hors-graphe : wizardV2VoieRapide n'empile pas Q1 → voie-rapide occupe
-    // la position de calcul-note-finale (compteur #134 cohérent).
-    'voie-rapide': {
-        id: 'voie-rapide',
-        titre: 'Choisis directement ta famille',
-        description: 'Tu sais déjà comment tu notes ? Choisis ta famille de pratique et passe directement à sa configuration.',
+    // ─────────────────────────────────────────────────────────────────────────
+    // « JE SAIS CE QUE JE VEUX » (point B) — les trois cartes de famille de la vue simple, leurs textes lus à la même
+    // source (`VueSimple.MOTS.familles`). Chaque carte porte son bouton ; l'écran n'a pas de « Suivant → ».
+    // ─────────────────────────────────────────────────────────────────────────
+
+    'choix-famille': {
+        id: 'choix-famille',
+        get titre() { const M = _motsVueSimple(); return M ? M.familles.titre : ''; },
+        get description() { const M = _motsVueSimple(); return M ? M.familles.intro : ''; },
+        branche: 'commune',
+        ordre: 2,
+        sansSuivant: true,
+        large: true,
+        champs: [{ id: 'familleChoisie', type: 'cartes-famille' }],
+        suivant: (reponses) => {
+            if (reponses.familleChoisie === 'cumulative') return 'reglages-cumul';
+            if (reponses.familleChoisie === 'hybride') return 'reprise-production';
+            return reponses.familleChoisie === 'alternative' ? 'choix-alternative' : null;
+        },
+        precedent: () => 'entree-pratique'
+    },
+
+    'choix-alternative': {
+        id: 'choix-alternative',
+        get titre() { const M = _motsVueSimple(); return M ? M.alternative.titre : ''; },
+        // validé par Grégoire le 6 déc. 2026 : l'introduction de la vue simple dit « deux pratiques » (mot 5 du rapport).
+        description: 'La famille alternative offre ici trois pratiques.',
+        branche: 'commune',
+        ordre: 3,
+        // Les textes de « Par spécifications » et de « Par standards » : ceux de la vue simple (`MOTS.modeles`). La carte de
+        // la dénotation, absente de la vue simple, prend le texte de la réponse 3 du point E.
+        getChampsDynamiques: () => {
+            const modeles = (_motsVueSimple() || { modeles: [] }).modeles;
+            const texteDe = (type) => {
+                const carte = modeles.find(m => m.famille === type);
+                return carte ? carte.texte : REPONSES_DECISION_OBJECTIF.find(o => o.value === type).description;
+            };
+            return [{
+                id: 'decisionObjectif',
+                type: 'radio-cards',
+                required: true,
+                options: REPONSES_DECISION_OBJECTIF.map(o => ({ value: o.value, label: echapperHtml(_nomFamille(o.value)), description: echapperHtml(texteDe(o.value)) }))
+            }];
+        },
+        suivant: (reponses) => _etapeDesReglages(reponses),
+        precedent: () => 'choix-famille'
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // « DÉCRIRE MA PRATIQUE » (points C à F)
+    // ─────────────────────────────────────────────────────────────────────────
+
+    'construction-note': {
+        id: 'construction-note',
+        titre: 'Comment veux-tu construire la note de ton cours ?',
+        description: '',
         branche: 'commune',
         ordre: 2,
         champs: [
             {
-                id: 'calcNoteFinale',
+                id: 'constructionNote',
                 type: 'radio-cards',
                 required: true,
                 options: [
-                    { value: 'moyenne', get label() { return _nomFamille('sommative') + ' (CUM)'; }, description: 'Note finale par cumul pondéré des évaluations.' },
-                    { value: 'niveaux', get label() { return _nomFamille('standards') + ' (HYB)'; }, description: 'Des niveaux (ex. I-D-M-E) ; la note retient certaines productions.' },
-                    { value: 'acceptable', get label() { return _nomFamille('specifications') + ' (SPE)'; }, description: 'Travaux acceptables ou non ; note selon les ensembles réussis.' },
-                    { value: 'jugement', get label() { return _nomFamille('denotation') + ' (DEN)'; }, description: 'Note finale certificative posée (non calculée) selon l\'atteinte de cibles d\'apprentissage explicites ; abandonne la fonction de tri.' },
-                    // Lot 1 de la pratique « Par standards » (21 nov. 2026).
-                    { value: 'cibles', get label() { return _nomFamille('cibles'); }, description: 'Un niveau par cible d\'apprentissage du cours. La note se construit d\'après les niveaux que l\'étudiant·e a démontrés pour chaque cible.' }
+                    { value: 'cumul', label: 'Par cumul', description: 'Chaque production donne des points, et la note s\'obtient en additionnant ces points.' },
+                    { value: 'objectifs', label: 'D\'après des objectifs et des seuils', description: 'Tu fixes des objectifs, et la note se construit d\'après les seuils que l\'étudiant·e atteint.' },
+                    { value: 'pas-certain', label: 'Je ne suis pas certain·e', description: 'L\'assistant te pose une question sur ce que tu fais concrètement quand tu évalues une production.' }
                 ]
             }
         ],
-        suivant: (reponses) => {
-            if (reponses.calcNoteFinale === 'moyenne') return 'regles-sommative';
-            if (reponses.calcNoteFinale === 'niveaux') return 'approche-evaluation';
-            if (reponses.calcNoteFinale === 'acceptable') return 'config-specifications';
-            if (reponses.calcNoteFinale === 'jugement') return 'config-denotation';
-            if (reponses.calcNoteFinale === 'cibles') return 'config-cibles';
-            return null;
-        },
-        precedent: () => 'calcul-note-finale'
+        suivant: (reponses) => ({ 'cumul': 'reprise-production', 'objectifs': 'decision-objectif', 'pas-certain': 'geste-evaluation' })[reponses.constructionNote] || null,
+        precedent: () => 'entree-pratique'
+    },
+
+    // Point F : UNE question remplace les anciens écrans « Identifions ta méthode » et « Une dernière précision ». Elle
+    // n'écrit rien : elle mène à la question 2 de l'une des deux branches.
+    'geste-evaluation': {
+        id: 'geste-evaluation',
+        titre: 'Quand tu évalues une production, que cherches-tu à établir ?',
+        description: '',
+        branche: 'commune',
+        ordre: 3,
+        champs: [
+            {
+                id: 'gesteEvaluation',
+                type: 'radio-cards',
+                required: true,
+                options: [
+                    { value: 'points', label: 'Combien de points cette production vaut', description: '' },
+                    { value: 'seuil', label: 'Si cette production atteint le seuil d\'un objectif', description: '' }
+                ]
+            }
+        ],
+        suivant: (reponses) => ({ points: 'reprise-production', seuil: 'decision-objectif' })[reponses.gesteEvaluation] || null,
+        precedent: () => 'construction-note'
+    },
+
+    // Point D, question 2. Fiche : le bloc de jetons (« Activer le système de jetons », sous « Jetons de reprise »).
+    'reprise-production': {
+        id: 'reprise-production',
+        titre: 'Une production peut-elle être reprise ?',
+        description: '',
+        branche: 'cumul',
+        ordre: 3,
+        champs: [
+            {
+                id: 'repriseOfferte',
+                type: 'radio-cards',
+                required: true,
+                options: [
+                    { value: 'non', label: 'Non, le résultat inscrit est définitif', description: 'Une fois que tu as inscrit le résultat d\'une production, ce résultat ne change plus.' },
+                    { value: 'oui', label: 'Oui, l\'étudiant·e peut la reprendre', description: 'Après ta rétroaction, l\'étudiant·e peut reprendre une production et améliorer son résultat.' }
+                ]
+            }
+        ],
+        suivant: () => 'resultats-comptes',
+        precedent: (reponses) => reponses.porteEntree === 'famille' ? 'choix-famille' : 'construction-note'
+    },
+
+    // Point D, question 3. Fiche : la « Règle » du bloc « Sélection » (`portfolio.methodeSelection`).
+    'resultats-comptes': {
+        id: 'resultats-comptes',
+        titre: 'Quels résultats comptent dans la note ?',
+        description: '',
+        branche: 'cumul',
+        ordre: 4,
+        champs: [
+            { id: 'resultatsQuiComptent', type: 'radio-cards', required: true, options: REPONSES_RESULTATS_QUI_COMPTENT },
+        ],
+        // Après « Choisir l'hybride » : la famille est déjà dite, pas de verdict (point B).
+        suivant: (reponses) => reponses.porteEntree === 'famille' ? 'reglages-cumul' : 'verdict',
+        precedent: () => 'reprise-production'
+    },
+
+    // Point E, question 2. Fiche : le « Type de pratique ».
+    'decision-objectif': {
+        id: 'decision-objectif',
+        titre: 'Comment décides-tu qu\'un objectif est atteint ?',
+        description: '',
+        branche: 'objectifs',
+        ordre: 3,
+        champs: [
+            { id: 'decisionObjectif', type: 'radio-cards', required: true, options: REPONSES_DECISION_OBJECTIF }
+        ],
+        suivant: () => 'verdict',
+        precedent: () => 'construction-note'
+    },
+
+    // LE VERDICT (points D, E, G, H). Il n'écrit rien : la famille se déduit des réglages, par la règle du registre. La
+    // modification d'une pratique s'ouvre ici (point G).
+    'verdict': {
+        id: 'verdict',
+        get titre() { const v = _verdictDesReponses(wizardState.reponses); return v ? v.titre : ''; },
+        description: '',
+        branche: 'commune',
+        ordre: 5,
+        champs: [{ id: 'verdict', type: 'verdict' }],
+        suivant: (reponses) => _etapeDesReglages(reponses),
+        precedent: (reponses) => _brancheDesReponses(reponses) === 'cumul' ? 'resultats-comptes' : 'decision-objectif'
+    },
+
+    // LES RÉGLAGES D'UNE PRATIQUE QUI CUMULE (point D) — ceux de la fiche qui ont un sens pour la famille déduite, avec
+    // les mots de la fiche, lus à leur source : l'inscription des résultats (`VueSimple.MOTS.inscription`, que la fiche
+    // lit aussi), le nombre de jetons sous « Jetons de reprise », le « Nombre à retenir ».
+    'reglages-cumul': {
+        id: 'reglages-cumul',
+        // validé par Grégoire le 6 déc. 2026 : le titre de l'écran des réglages (mot 6 du rapport).
+        titre: 'Les réglages de ta pratique',
+        description: '',
+        branche: 'cumul',
+        ordre: 6,
+        getChampsDynamiques: (reponses) => _champsDesReglagesDuCumul(reponses),
+        suivant: (reponses) => _typeCumulDesReponses(reponses) === 'standards' ? 'echelle-performance' : 'regles-sommative',
+        precedent: (reponses) => reponses.porteEntree === 'famille'
+            ? (reponses.familleChoisie === 'hybride' ? 'resultats-comptes' : 'choix-famille') : 'verdict'
+    },
+
+    // Après « Par standards » : la question 3 du cumul, avec ses seules réponses que la fiche sait enregistrer
+    // (`configuration.niveauRetenu`, en ligne depuis la 1.263.0).
+    'niveau-retenu-cibles': {
+        id: 'niveau-retenu-cibles',
+        titre: 'Quels résultats comptent dans la note ?',
+        description: '',
+        branche: 'cibles',
+        ordre: 3,
+        champs: [
+            { id: 'niveauRetenuCibles', type: 'radio-cards', required: true, default: 'meilleurs',
+                options: REPONSES_RESULTATS_QUI_COMPTENT.filter(o => o.value !== 'tous').reverse() }
+        ],
+        suivant: () => 'config-cibles',
+        precedent: (reponses) => reponses.porteEntree === 'famille' ? 'choix-alternative' : 'verdict'
     },
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -320,7 +682,7 @@ const ETAPES_WIZARD = {
             }
         ],
         suivant: () => 'infos-base',
-        precedent: () => 'voie-rapide'
+        precedent: (reponses) => reponses.porteEntree === 'famille' ? 'choix-alternative' : 'verdict'
     },
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -352,7 +714,7 @@ const ETAPES_WIZARD = {
         ],
         // Par le « Modèle par standards », l'échelle est déjà posée : son étape ne s'ouvre que si elle manque.
         suivant: (reponses) => (reponses._modeleParStandards && !_echelleDuModeleManque(reponses)) ? 'recapitulatif' : 'echelle-cibles',
-        precedent: (reponses) => reponses._modeleParStandards ? 'choix-modele' : 'calcul-note-finale'
+        precedent: (reponses) => reponses._modeleParStandards ? 'choix-modele' : 'niveau-retenu-cibles'
     },
 
     'echelle-cibles': {
@@ -419,140 +781,8 @@ const ETAPES_WIZARD = {
         }
     },
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // CLASSIFICATION COMPORTEMENTALE (Q1-Q5)
-    // Remplace l'ancien type-pratique par des questions concrètes
-    // ─────────────────────────────────────────────────────────────────────────
-
-    'calcul-note-finale': {
-        id: 'calcul-note-finale',
-        titre: 'Comment calcules-tu la note finale ?',
-        description: 'Cette question nous aide à identifier le type de pratique qui correspond à ta méthode.',
-        branche: 'commune',
-        ordre: 2,
-        champs: [
-            {
-                id: 'calcNoteFinale',
-                type: 'radio-cards',
-                required: true,
-                options: [
-                    {
-                        value: 'moyenne',
-                        label: 'Moyenne pondérée des évaluations',
-                        description: 'La note finale est calculée à partir de la moyenne des notes obtenues aux différentes évaluations, chacune ayant un poids.'
-                    },
-                    {
-                        value: 'niveaux',
-                        label: 'Niveaux de maîtrise (ex: I-D-M-E, A-B-C-D)',
-                        description: 'Tu utilises une échelle de niveaux pour évaluer la maîtrise des apprentissages, puis convertis en note.'
-                    },
-                    {
-                        value: 'acceptable',
-                        label: 'Acceptable / Non acceptable avec ensembles',
-                        description: 'Chaque travail est jugé acceptable ou non. La note finale dépend du nombre de spécifications réussies.'
-                    },
-                    {
-                        // #318 — DEN devient une famille de 1er rang. Distinctif : PAS « le jugement
-                        // professionnel » (commun à toutes les PAN — SKILL_pratiques_notation §2 bis),
-                        // mais une note finale POSÉE et non calculée ; abandon du tri, certification conservée.
-                        value: 'jugement',
-                        get label() { return 'Note finale posée, pas calculée (' + _nomFamille('denotation') + ')'; },
-                        description: 'Tu poses la note finale certificative (RREC) selon l\'atteinte de cibles d\'apprentissage explicites, plutôt que de la calculer. La rétroaction en cours de route reste qualitative.'
-                    },
-                    {
-                        // Lot 1 de la pratique « Par standards » (21 nov. 2026) : la cible est notée, pas la production.
-                        value: 'cibles',
-                        get label() { return 'Un niveau pour chaque cible d\'apprentissage (' + _nomFamille('cibles') + ')'; },
-                        description: 'Tu inscris, pour chaque cible du cours, le niveau que l\'étudiant·e a démontré. La note vient des niveaux de chaque cible.'
-                    },
-                    {
-                        value: 'pas-certain',
-                        label: 'Je ne suis pas certain·e',
-                        description: 'Des questions supplémentaires t\'aideront à identifier ta méthode.'
-                    }
-                ]
-            },
-            // Voie rapide (a2) : sortie expert, carte de même poids que les autres options.
-            { id: 'voie-rapide-lien', type: 'lien-action', texte: 'Je sais déjà ce que je veux', description: 'Choisis directement ta famille de pratique (CUM, HYB ou PAN : STD, SPE, DEN) et passe à sa configuration.', action: 'wizardV2VoieRapide' }
-        ],
-        suivant: (reponses) => {
-            if (reponses.calcNoteFinale === 'moyenne') return 'regles-sommative';
-            if (reponses.calcNoteFinale === 'niveaux') return 'approche-evaluation';
-            if (reponses.calcNoteFinale === 'acceptable') return 'config-specifications';
-            if (reponses.calcNoteFinale === 'jugement') return 'config-denotation'; // #318
-            if (reponses.calcNoteFinale === 'cibles') return 'config-cibles';      // lot 1 « Par standards »
-            if (reponses.calcNoteFinale === 'pas-certain') return 'sous-questions-guidees';
-            return null;
-        },
-        precedent: () => 'entree-pratique'
-    },
-
-    // Bug testeur 8 juin : cet écran reposait STRICTEMENT la même question que
-    // 'calcul-note-finale' (même champ calcNoteFinale, mêmes valeurs, juste reformulé).
-    // Reformuler ne lève pas l'incertitude. On change d'AXE : deux questions sur ce
-    // que l'enseignant FAIT (gestes observables), jamais sur le nom de sa méthode, et
-    // on INFÈRE la famille (deduireTypePratique consomme uniteCorrection/sortReprise).
-    'sous-questions-guidees': {
-        id: 'sous-questions-guidees',
-        titre: 'Identifions ta méthode',
-        description: 'Deux questions sur ce que tu fais concrètement — pas besoin de nommer ta méthode, on la déduit.',
-        branche: 'commune',
-        ordre: 2,
-        champs: [
-            {
-                id: 'uniteCorrection',
-                type: 'radio-cards',
-                required: true,
-                question: 'Sur une copie corrigée, tu inscris le plus souvent…',
-                options: [
-                    { value: 'pourcentage', label: 'Un pourcentage ou une note chiffrée', description: 'Ex. 78 %, 17 sur 20.' },
-                    { value: 'niveau', label: 'Un niveau ou une cote', description: 'Ex. A, I-D-M-E, 3 sur 4.' },
-                    { value: 'mention', label: 'Une mention atteint / non atteint', description: 'Ex. réussi, à reprendre.' }
-                ]
-            },
-            {
-                id: 'sortReprise',
-                type: 'radio-cards',
-                required: true,
-                question: 'Un·e étudiant·e rate un travail, le reprend et réussit. La première note…',
-                options: [
-                    { value: 'compte', label: 'Compte encore dans la moyenne', description: 'Les deux résultats pèsent dans la note finale.' },
-                    { value: 'remplacee', label: 'Est remplacée — seul le meilleur niveau compte', description: 'On retient le meilleur résultat, pas l\'historique.' },
-                    { value: 'exigence', label: 'N\'a pas vraiment de sens en soi', description: 'Ce qui compte, c\'est que l\'exigence finisse par être satisfaite.' }
-                ]
-            }
-        ],
-        suivant: (reponses) => _etapeApresInference(reponses),
-        precedent: () => 'calcul-note-finale'
-    },
-
-    // Départage comportemental — atteint UNIQUEMENT quand les deux signaux ci-dessus
-    // pointent des familles différentes (pratique hybride/floue). Jamais d'impasse,
-    // jamais de retour à « nomme ta méthode » : une 3e question sur le geste.
-    'departage-pratique': {
-        id: 'departage-pratique',
-        titre: 'Une dernière précision',
-        description: 'Tes deux réponses pointent vers des approches différentes — une question pour trancher.',
-        branche: 'commune',
-        ordre: 2,
-        champs: [
-            {
-                id: 'departagePratique',
-                type: 'radio-cards',
-                required: true,
-                question: 'À la fin de la session, la note d\'un·e étudiant·e reflète surtout…',
-                options: [
-                    { value: 'somme', label: 'La somme de ses résultats accumulés', description: 'La note additionne ou moyenne ce qui a été obtenu au fil de la session.' },
-                    { value: 'maitrise', label: 'Son niveau de maîtrise le plus avancé', description: 'Ce qui compte est le meilleur niveau atteint, pas l\'historique des essais.' },
-                    { value: 'exigences', label: 'Le nombre d\'exigences qu\'il a fini par satisfaire', description: 'La note dépend des exigences satisfaites, peu importe quand.' }
-                ]
-            }
-        ],
-        // Garde anti-auto-boucle : ne route qu'une fois le départage répondu (sinon
-        // null = fin de traversée, jamais un retour sur soi qui sature le compteur).
-        suivant: (reponses) => reponses.departagePratique ? _etapeApresInference(reponses) : null,
-        precedent: () => 'sous-questions-guidees'
-    },
+    // Les écrans « Comment calcules-tu la note finale ? », « Identifions ta méthode » et « Une dernière précision » sont
+    // retirés (4 déc. 2026) : les questions du parcours du 29 nov. les remplacent (plus haut).
 
     'regles-sommative': {
         id: 'regles-sommative',
@@ -585,7 +815,7 @@ const ETAPES_WIZARD = {
             const regles = deduireTypePratique(reponses).regles || [];
             return (regles.length > 0 && !regles.includes('aucune')) ? 'config-sommative-regles' : 'infos-base';
         },
-        precedent: () => 'calcul-note-finale'
+        precedent: () => 'reglages-cumul'
     },
 
     // Bloc 9 des textes relus (15 oct. 2026, décision de Grégoire) : les étapes « Nombre
@@ -661,98 +891,10 @@ const ETAPES_WIZARD = {
     // BRANCHE PAN-STANDARDS
     // ─────────────────────────────────────────────────────────────────────────
 
-    'approche-evaluation': {
-        id: 'approche-evaluation',
-        titre: 'Approche d\'évaluation',
-        description: 'Comment souhaites-tu structurer tes évaluations ?',
-        branche: 'standards',
-        ordre: 4,
-        // #443 (10 août 2026, décision Grégoire) — la carte « Par objectifs
-        // d'apprentissage » est RETIRÉE. Elle promettait « la note finale selon
-        // le niveau atteint pour chaque objectif » : #396 (5 août) avait déjà
-        // rerouté son calcul vers `conversion_niveaux` au lieu de la retirer, et
-        // #435 (9 août) a abattu le moteur sans repasser par cette surface. Le
-        // wizard proposait donc un paradigme qu'aucun moteur ne tenait plus —
-        // deux surfaces, deux vérités, exactement la confusion signalée au terrain.
-        //
-        // ⮕ L'étape est CONSERVÉE en écran d'information (arbitrage Grégoire) :
-        // elle nomme explicitement ce sur quoi PAN-Standards s'appuie, au lieu
-        // de le décider en coulisse. La carte unique est pré-cochée pour ne pas
-        // faire cliquer sur une question sans alternative.
-        champs: [
-            {
-                id: 'approcheEvaluation',
-                type: 'radio-cards',
-                required: true,
-                default: 'par-artefacts',
-                options: [
-                    {
-                        value: 'par-artefacts',
-                        get label() { return window.motsPoolStd().approche; },
-                        get description() { return window.motsPoolStd().approcheDescription; }
-                    }
-                ]
-            },
-            {
-                id: 'infoApprocheUnique',
-                type: 'info',
-                get texte() { return window.motsPoolStd().approcheInfo; }
-            }
-        ],
-        suivant: () => 'config-portfolio',   // bloc 9 (15 oct. 2026) : directement, sans les deux étapes retirées
-        precedent: () => 'calcul-note-finale'
-    },
-
-    // --- Branche artefacts ---
-
-    'config-portfolio': {
-        id: 'config-portfolio',
-        get titre() { return window.motsPoolStd().etapeTitre; },
-        get description() { return window.motsPoolStd().etapeDescription; },
-        branche: 'standards-artefacts',
-        ordre: 5,
-        champs: [
-            // 🆕 #24 : Mode de sélection pour construction de la note
-            {
-                id: 'modeSelectionPortfolio',
-                label: 'Construction de la note',
-                type: 'select',
-                options: [
-                    { value: 'n_meilleurs', get label() { return window.motsPoolStd().modeMeilleurs; } },
-                    { value: 'tous', get label() { return window.motsPoolStd().modeTous; } },
-                    { value: 'derniers', get label() { return window.motsPoolStd().modeDerniers; } },
-                    { value: 'hybride', label: 'Deux blocs (N meilleures + Obligatoires)' }
-                ],
-                default: 'n_meilleurs',
-                required: true,
-                aide: 'Deux blocs : combine les N meilleures productions et les productions obligatoires (par exemple, un examen final). Une fois la pratique créée, tu choisis lesquelles sont obligatoires dans Conception › Pratiques de notation.'
-            },
-            {
-                id: 'nbArtefactsRetenus',
-                get label() { return window.motsPoolStd().retenusAssistant; },
-                type: 'number',
-                min: 1,
-                max: 12,
-                default: 7,
-                required: true
-            },
-            {
-                // E9 (mesure du 28 oct. 2026) : ce minimum ne retient pas le calcul — un seul artefact donne déjà une
-                // note (STD-9). Il ne sert qu'aux messages du profil et au plafonnement de conformité, que l'assistant
-                // n'active pas (`reglesConformite`, STD-8). L'Aide ne doit pas le présenter comme un seuil de calcul.
-                id: 'minAvantCalculFormatif',
-                get label() { return window.motsPoolStd().minimum; },
-                type: 'number',
-                min: 0,
-                max: 5,
-                default: 3
-            }
-        ],
-        suivant: () => 'echelle-performance',
-        precedent: () => 'approche-evaluation'
-    },
-
-    // --- Branche objectifs ---
+    // Les écrans « Approche d'évaluation » (une carte unique, déjà cochée) et « Construction de la note » de l'assistant
+    // sont retirés (4 déc. 2026) : la question 3 du cumul et l'écran des réglages les remplacent. L'approche reste écrite
+    // d'office (`_poserFamilleDesReponses`) ; le minimum d'évaluations et les deux blocs se règlent dans la fiche, et une
+    // pratique qui les porte les garde (`reponsesDepuisPratique` les relit, la création les réécrit tels quels).
 
     // ─────────────────────────────────────────────────────────────────────────
     // BRANCHE PAN-SPÉCIFICATIONS
@@ -786,7 +928,7 @@ const ETAPES_WIZARD = {
             if (reponses.utiliserJetons) return 'config-jetons';
             return 'choix-modele-bundles';
         },
-        precedent: () => 'calcul-note-finale'   // bloc 9 : le précédent de l'ex-étape « Nombre d'évaluations »
+        precedent: (reponses) => reponses.porteEntree === 'famille' ? 'choix-alternative' : 'verdict'
     },
 
     'config-jetons': {
@@ -914,7 +1056,7 @@ const ETAPES_WIZARD = {
         ],
         suivant: () => 'grille-criteres',
         precedent: (reponses) => {
-            if (reponses.typePratique === 'standards') return 'config-portfolio';
+            if (reponses.typePratique === 'standards') return 'reglages-cumul';
             return 'choix-modele-bundles';
         }
     },
@@ -1191,21 +1333,25 @@ function etapeSuivanteV2() {
     // Sauvegarder les réponses
     sauvegarderReponsesEtape(wizardState.etapeActuelle);
 
-    // Auto-déduire le type de pratique après les étapes de classification
-    // ('voie-rapide' a2 : pose calcNoteFinale en direct → même déduction).
-    const etapesClassification = ['calcul-note-finale', 'sous-questions-guidees', 'voie-rapide', 'regles-sommative', 'approche-evaluation'];
-    if (etapesClassification.includes(wizardState.etapeActuelle)) {
-        const classification = deduireTypePratique(wizardState.reponses);
-        wizardState.reponses.typePratique = classification.type;
-        wizardState.reponses.typeVariante = classification.variante;
+    // Après « Choisir l'hybride » (point B) : sans reprise et sans sélection, la pratique serait cumulative. L'écran le
+    // dit avec la phrase de la vue simple, et attend.
+    if (wizardState.etapeActuelle === 'resultats-comptes' && _hybrideChoisieSeraitCumulative(wizardState.reponses)) {
+        const M = _motsVueSimple();
+        if (M && typeof notifications !== 'undefined') notifications.erreur(M.hybride.cumulative);
+        return;
     }
 
+    // Les réponses du parcours posent celles que la création lit, puis le type se déduit (un seul moteur). Le type
+    // n'est redéduit qu'aux étapes qui peuvent le changer : ailleurs, celui que la pratique ouverte porte reste.
+    _poserFamilleDesReponses(wizardState.reponses);
+    if (ETAPES_QUI_DISENT_LE_TYPE.includes(wizardState.etapeActuelle)) _poserTypeDeduit(wizardState.reponses);
+
     // #319 Lot 2 (a7) — Adoption d'un modèle : au départ de 'choix-modele', préparer le
-    // clonage (creerPratiqueV2 écrira le clone). La porte « décrire » nettoie tout état
+    // clonage (creerPratiqueV2 écrira le clone). Une autre porte nettoie tout état
     // d'adoption résiduel — l'utilisateur a pu revenir en arrière puis changer d'avis.
     if (wizardState.etapeActuelle === 'choix-modele') {
         preparerAdoptionModele(wizardState.reponses);
-    } else if (wizardState.etapeActuelle === 'entree-pratique' && wizardState.reponses.porteEntree === 'decrire') {
+    } else if (wizardState.etapeActuelle === 'entree-pratique' && wizardState.reponses.porteEntree !== 'modele') {
         reinitialiserAdoptionModele(wizardState.reponses);
     }
 
@@ -1234,15 +1380,22 @@ function etapePrecedenteV2() {
     }
 }
 
+/** Les étapes après lesquelles le type de la pratique peut avoir changé. */
+const ETAPES_QUI_DISENT_LE_TYPE = ['choix-alternative', 'resultats-comptes', 'decision-objectif', 'verdict', 'reglages-cumul', 'regles-sommative'];
+
+/** Le type et la variante, déduits des réponses par le moteur unique (`deduireTypePratique`). */
+function _poserTypeDeduit(r) {
+    const classification = deduireTypePratique(r);
+    r.typePratique = classification.type;
+    r.typeVariante = classification.variante;
+}
+
 /**
- * Voie rapide (#319 Lot 2 a2) — saut expert depuis le lien sous Q1 vers le choix
- * direct de famille. On N'EMPILE PAS Q1 (calcul-note-finale) : voie-rapide prend sa
- * position dans le parcours, donc le retour arrière ramène à l'écran d'entrée et le
- * compteur d'étapes (#134) reste cohérent. Le novice n'a aucun écran imposé.
+ * Après « Choisir l'hybride » : sans reprise et sans règle qui retient, la pratique décrite est cumulative (la règle de
+ * déduction, dans les mots des deux réponses ; `sentinelle-assistant-pratique-2026-12-04` tient les deux lectures ensemble).
  */
-function wizardV2VoieRapide() {
-    wizardState.etapeActuelle = 'voie-rapide';
-    afficherEtapeWizardV2('voie-rapide');
+function _hybrideChoisieSeraitCumulative(r) {
+    return r.porteEntree === 'famille' && r.familleChoisie === 'hybride' && _motifDesReponses(r).length === 0;
 }
 
 /**
@@ -1267,7 +1420,7 @@ function calculerNbEtapes() {
     // suit exactement les mêmes transitions et conditions que la navigation, donc le total
     // reste synchrone par construction selon les réponses actuelles.
     let count = 1; // point d'entrée du parcours (#319 Lot 2 : plus 'infos-base')
-    let etape = wizardState.etapeInitiale || 'calcul-note-finale';
+    let etape = wizardState.etapeInitiale || 'construction-note';
     let garde = 0;
     while (etape && garde++ < 50) {
         const suivante = obtenirEtapeSuivante(etape, wizardState.reponses);
@@ -1280,11 +1433,9 @@ function calculerNbEtapes() {
 
 /**
  * Progression affichée (numéro courant + total), avec l'invariant total ≥ numéro.
- * #343-T4b : 'voie-rapide' est atteinte HORS-GRAPHE (wizardV2VoieRapide ne passe pas
- * par obtenirEtapeSuivante), donc la projection de calculerNbEtapes (depuis etapeInitiale)
- * peut être plus courte que le chemin réellement parcouru lorsque les réponses courantes
- * ne reproduisent pas la branche prise → on observait « 3 sur 2 » sur le parcours DEN.
- * Le total affiché ne doit jamais être inférieur au numéro de l'étape courante.
+ * #343-T4b : la projection de calculerNbEtapes (depuis etapeInitiale) peut être plus courte que le chemin réellement
+ * parcouru (« Revenir aux questions » repart du verdict d'une modification) : le total affiché ne doit jamais être
+ * inférieur au numéro de l'étape courante.
  * @returns {{numActuel: number, numTotal: number}}
  */
 function calculerProgression() {
@@ -1311,7 +1462,7 @@ function calculerNumeroEtape() {
  */
 /** Bloc 3 (15 oct. 2026) : les étapes dont le titre porte une bulle. Les étapes d'identification
  * ont déjà une phrase d'explication sous leur titre ; elles n'en portent pas. */
-const ETAPES_AVEC_INFOBULLE = ['regles-sommative', 'config-sommative-regles', 'approche-evaluation', 'config-portfolio',
+const ETAPES_AVEC_INFOBULLE = ['regles-sommative', 'config-sommative-regles',
     'config-specifications', 'config-jetons', 'choix-modele-bundles', 'config-denotation', 'echelle-performance',
     'grille-criteres', 'recapitulatif'];
 
@@ -1335,6 +1486,10 @@ function afficherEtapeWizardV2(etapeId) {
 
     const descEl = document.getElementById('wizard-v2-description');
     if (descEl) descEl.textContent = etape.description || '';
+
+    // L'écran des trois cartes de famille élargit la fenêtre ; les autres gardent sa largeur.
+    const fenetre = document.querySelector('#modalWizardPratiqueV2 .modal-contenu');
+    if (fenetre) fenetre.classList.toggle('wizard-v2--large', !!etape.large);
 
     // Mettre à jour la progression
     mettreAJourProgression();
@@ -1427,8 +1582,12 @@ function genererChamp(champ) {
             return genererChampRow(champ);
         case 'info':
             return genererInfo(champ);
-        case 'lien-action':
-            return genererLienAction(champ);
+        case 'cartes-famille':
+            return genererCartesFamille();
+        case 'verdict':
+            return genererVerdict();
+        case 'sous-titre':
+            return genererSousTitre(champ);
         default:
             console.warn('[WizardV2] Type de champ inconnu:', champ.type);
             return '';
@@ -1436,28 +1595,124 @@ function genererChamp(champ) {
 }
 
 /**
- * Génère une carte-action (voie rapide a2), de même poids visuel que les cartes
- * d'options (demande Grégoire 7 juin). Carte CSP-safe (data-action, pas de handler
- * inline) ; clic + clavier gérés par le dispatcher de main.js (role="button"/tabindex).
- * Le bouton radio est DÉCORATIF : hors du groupe 'calcNoteFinale', `aria-hidden` et
- * neutralisé (`pointer-events:none`) — il aligne la carte sur les autres options sans
- * la rendre sélectionnable (l'action reste la navigation).
+ * Les trois cartes de famille de la vue simple (point B), leurs textes lus à la même source (`VueSimple.MOTS.familles`).
+ * Chaque carte porte son bouton (« Choisir la cumulative », « Choisir l'hybride », « Choisir l'alternative »).
+ * Sortie contrôlée : textes fixes de l'application, échappés ; aucune donnée de l'enseignant·e.
  */
-function genererLienAction(champ) {
-    const desc = champ.description
-        ? `<div class="wizard-v2-card-description">${echapperHtml(champ.description)}</div>`
+function genererCartesFamille() {
+    const M = _motsVueSimple();
+    if (!M) return '';
+    const F = M.familles;
+    const cartes = F.cartes.map(carte => {
+        const lignes = carte.lignes.map((ligne, i) =>
+            `<dt>${echapperHtml(F.intitules[i])}</dt><dd>${echapperHtml(ligne)}</dd>`).join('');
+        return `
+            <section class="wizard-v2-famille" data-famille="${echapperHtml(carte.cle)}">
+                <p class="wizard-v2-famille-etiquette">${echapperHtml(carte.etiquette)}</p>
+                <h3 class="wizard-v2-famille-titre">${echapperHtml(carte.titre)}</h3>
+                <p class="wizard-v2-famille-accroche">${echapperHtml(carte.accroche)}</p>
+                <dl class="wizard-v2-famille-lignes">${lignes}</dl>
+                <button type="button" class="btn btn-principal wizard-v2-famille-choisir" data-action="wizardV2ChoisirFamille" data-param="${echapperHtml(carte.cle)}">${echapperHtml(carte.lien)}</button>
+            </section>`;
+    }).join('');
+    return `<div class="wizard-v2-familles">${cartes}</div>`;
+}
+
+/**
+ * « Choisir la cumulative », « Choisir l'hybride », « Choisir l'alternative » (point B). La cumulative n'a rien à
+ * choisir : sans reprise, tout compte. L'hybride passe par ses deux réglages (la reprise, la règle) ; l'alternative par
+ * le choix de sa pratique. Rien n'est écrit avant « Créer la pratique ».
+ */
+function wizardV2ChoisirFamille(cleFamille) {
+    if (wizardState.etapeActuelle !== 'choix-famille') return;
+    if (['cumulative', 'hybride', 'alternative'].indexOf(cleFamille) < 0) return;
+    const r = wizardState.reponses;
+    r.familleChoisie = cleFamille;
+    if (cleFamille === 'cumulative') { r.repriseOfferte = 'non'; r.resultatsQuiComptent = 'tous'; }
+    _poserFamilleDesReponses(r);
+    _poserTypeDeduit(r);
+    const suivante = obtenirEtapeSuivante('choix-famille', r);
+    if (!suivante) return;
+    wizardState.historique.push('choix-famille');
+    wizardState.etapeActuelle = suivante;
+    afficherEtapeWizardV2(suivante);
+}
+
+/** Le verdict : ses phrases, la phrase de retour aux questions et, en modification, le bouton qui y ramène. */
+function genererVerdict() {
+    const verdict = _verdictDesReponses(wizardState.reponses);
+    if (!verdict) return '';
+    const phrases = verdict.phrases.map(p => `<p class="wizard-v2-verdict-phrase">${echapperHtml(p)}</p>`).join('');
+    // En création, « ← Précédent » ramène aux questions. La modification s'ouvre sur le verdict : elle a son bouton.
+    const revenir = (wizardState.modeEdition && wizardState.historique.length === 0)
+        ? `<button type="button" class="btn btn-secondaire wizard-v2-verdict-revenir" data-action="wizardV2RevenirAuxQuestions">${echapperHtml(TEXTES_VERDICT.revenir)}</button>`
         : '';
     return `
-        <div class="wizard-v2-champ">
-            <div class="wizard-v2-radio-card wizard-v2-radio-card--action" role="button" tabindex="0" data-action="${champ.action}">
-                <input type="radio" tabindex="-1" aria-hidden="true">
-                <div class="wizard-v2-card-content">
-                    <div class="wizard-v2-card-title">${echapperHtml(champ.texte)}</div>
-                    ${desc}
-                </div>
-            </div>
-        </div>
-    `;
+        <div class="wizard-v2-verdict">
+            ${phrases}
+            <p class="wizard-v2-verdict-retour">${echapperHtml(TEXTES_VERDICT.retour)}</p>
+            ${revenir}
+        </div>`;
+}
+
+/** Du verdict d'une pratique qu'on modifie, retour à la question 1, réponses relues de la pratique (point G). N'écrit rien. */
+function wizardV2RevenirAuxQuestions() {
+    if (wizardState.etapeActuelle !== 'verdict') return;
+    wizardState.historique.push('verdict');
+    wizardState.etapeActuelle = 'construction-note';
+    afficherEtapeWizardV2('construction-note');
+}
+
+/** Un intertitre de l'écran des réglages (le titre que la fiche donne au bloc). */
+function genererSousTitre(champ) {
+    return champ.texte ? `<div class="wizard-v2-champ"><p class="wizard-v2-question">${echapperHtml(champ.texte)}</p></div>` : '';
+}
+
+/** L'inscription des résultats est-elle figée ? Le verrou de la fiche et de l'écran simple (`aDesResultats`). */
+function _inscriptionFigee() {
+    const enregistree = _pratiqueEnModification();
+    const VSD = window.VueSimpleDonnees;
+    if (!enregistree || !VSD) return false;
+    return VSD.aDesResultats(enregistree, db.getSync(cle('groupesCours'), []) || [], db.getSync(cle('evaluationsSauvegardees'), []) || []);
+}
+
+/** Les jetons de la pratique modifiée sont-ils réglés ailleurs que dans le bloc de la fiche (elle les verrouille alors) ? */
+function _jetonsReglesAilleurs() {
+    const enregistree = _pratiqueEnModification();
+    const VSD = window.VueSimpleDonnees;
+    return !!(enregistree && VSD && VSD.jetonsReglesAilleurs(enregistree));
+}
+
+/**
+ * Les champs de l'écran des réglages d'une pratique qui cumule : ce qui n'a pas de sens ne paraît pas.
+ *   - l'inscription des résultats (la question et ses deux réponses, mots de la fiche) ; figée, elle le dit ;
+ *   - sous « Jetons de reprise », le nombre de jetons : seulement si une reprise est offerte ;
+ *   - le « Nombre à retenir » : seulement si la règle retient des résultats.
+ */
+function _champsDesReglagesDuCumul(reponses) {
+    const M = _motsVueSimple();
+    const I = M ? M.inscription : { question: '', points: '', niveaux: '', figee: '' };
+    const figee = _inscriptionFigee();
+    const champs = [{
+        id: 'inscription', type: 'radio-cards', required: true, question: I.question,
+        options: [
+            { value: 'points', label: echapperHtml(I.points), description: '', disabled: figee },
+            { value: 'niveaux', label: echapperHtml(I.niveaux), description: '', disabled: figee }
+        ]
+    }];
+    if (figee) champs.push({ id: 'infoInscriptionFigee', type: 'info', texte: I.figee });
+    if (reponses.repriseOfferte === 'oui') {
+        champs.push({ id: 'titreJetonsReprise', type: 'sous-titre', texte: _titreJetonsDeRepriseDeLaFiche() });
+        if (_jetonsReglesAilleurs()) {
+            champs.push({ id: 'infoJetonsAilleurs', type: 'info', texte: _motDeLaFiche('#mat-jetons-regles-ailleurs') });
+        } else {
+            champs.push({ id: 'nombreJetons', label: _motDeLaFiche('label[for="mat-jetons-nombre"]'), type: 'number', min: 1, max: 20, default: 1, required: true });
+        }
+    }
+    if (reponses.resultatsQuiComptent === 'recents' || reponses.resultatsQuiComptent === 'meilleurs') {
+        champs.push({ id: 'nbArtefactsRetenus', label: _motDeLaFiche('label[for="mat-selection-nombre"]'), type: 'number', min: 1, max: 20, default: 7, required: true });
+    }
+    return champs;
 }
 
 // Préfixe unique pour éviter conflits avec ancien wizard
@@ -2523,7 +2778,9 @@ function mettreAJourBoutons() {
     // Boutons Suivant/Créer
     const estDerniereEtape = wizardState.etapeActuelle === 'recapitulatif';
     if (btnSuivant) {
-        toggleDisplay(btnSuivant, !estDerniereEtape);
+        // L'écran des familles n'a pas de « Suivant → » : chaque carte porte son bouton (point B).
+        const etape = ETAPES_WIZARD[wizardState.etapeActuelle];
+        toggleDisplay(btnSuivant, !estDerniereEtape && !(etape && etape.sansSuivant));
     }
     if (btnCreer) {
         toggleDisplay(btnCreer, estDerniereEtape);
@@ -2768,17 +3025,7 @@ function restaurerValeursEtape(etapeId) {
  * @returns {{ type: string, variante: string, regles: string[], confiance: number }}
  */
 function deduireTypePratique(reponses) {
-    let q1 = reponses.calcNoteFinale;
-
-    // Cas « pas-certain » (bug testeur 8 juin) : ne PAS reposer la question nommée.
-    // On infère la famille à partir des gestes observables (unité de correction, sort
-    // de la reprise, départage éventuel) et on NORMALISE vers la valeur canonique —
-    // les branches ci-dessous produisent ensuite type + variante (moteur unique).
-    if (q1 === 'pas-certain') {
-        const inf = _infererFamilleComportementale(reponses);
-        if (!inf) return { type: null, variante: null, regles: [], confiance: 0 }; // divergent → départage
-        q1 = inf;
-    }
+    const q1 = reponses.calcNoteFinale;
 
     if (q1 === 'moyenne') {
         // #903 : une clé retirée qui traînerait dans les réponses ne s'écrit pas.
@@ -2844,13 +3091,19 @@ function wizardV2GererExclusionCheckbox(el) {
  * 🆕 FIX (20 jan 2026) : Async pour attendre la sauvegarde
  */
 async function creerPratiqueV2() {
-    const r = wizardState.reponses;
+    // `_reponsesASec` (retouche du 4 déc. au soir) : la même construction, sur les réponses lues à l'ouverture, sans rien
+    // écrire ni annoncer. Elle rend alors l'objet (voir `_neChangerQueCeQuiAChange`).
+    const r = _reponsesASec || wizardState.reponses;
 
     // Lire le nom final depuis le champ éditable du récapitulatif (si présent)
-    const champNomRecap = document.getElementById('wizard-v2-recap-nom');
+    const champNomRecap = _reponsesASec ? null : document.getElementById('wizard-v2-recap-nom');
     if (champNomRecap && champNomRecap.value.trim()) {
         r.nom = champNomRecap.value.trim();
     }
+
+    // 4 déc. 2026 : la famille des réponses du parcours se pose ICI aussi, pas seulement au fil des écrans — la création
+    // ne dépend pas du chemin qui y mène. Sans réponse du parcours (modèle adopté, banc), l'appel ne pose rien.
+    _poserFamilleDesReponses(r);
 
     // #319 Lot 2 (a7) — Adoption d'un modèle = CLONE FIDÈLE du gabarit. On copie sa
     // configuration intégrale et on court-circuite toute la reconstruction ci-dessous :
@@ -2897,10 +3150,7 @@ async function creerPratiqueV2() {
     // Les refus AVANT toute écriture (`_motifRefusAvantCreation`) : une Standards sans échelle (bug 31 mai) ; une
     // pratique par standards incomplète (lot 1, 21 nov. 2026).
     const refus = _motifRefusAvantCreation(typeFinal, r);
-    if (refus) {
-        notifications.erreur(refus);
-        return;
-    }
+    if (refus) return _direLeRefus(refus);
 
     const pratique = {
         id: wizardState.pratiqueId || genererIdUnique('pratique_'),
@@ -2921,25 +3171,10 @@ async function creerPratiqueV2() {
         configuration: {}
     };
 
-    // Bug 31 mai : méthode de calcul EXPLICITE par famille. Sans ça,
-    // construireConfigComplete défaute tout à 'conversion_niveaux' (IDME) → une
-    // pratique Sommative ou Spécifications serait calculée comme une PAN et exigerait
-    // une échelle. Le switch de PratiqueConfigurable.calculerPerformance attend ces codes.
-    if (typeFinal === 'sommative') {
-        pratique.calcul_note = { methode: 'moyenne_ponderee' };
-    } else if (typeFinal === 'specifications') {
-        pratique.calcul_note = { methode: 'specifications' };
-    } else if (typeFinal === 'denotation') {
-        // DEN couche 2 (#318) : la note est un jugement saisi (moteur DEN-1).
-        pratique.calcul_note = { methode: 'jugement_global' };
-    } else {
-        // #396 (5 août 2026) : la méthode de calcul dédiée « par objectif » est
-        // RETIRÉE (jamais fonctionnelle — décision D2). L'approche « par objectifs »
-        // vit dans Standards (fold Session C) et se calcule comme elle : conversion
-        // de niveaux. (#443 : l'approche par objectifs est retirée du wizard ;
-        // ce repli couvre toute la famille Standards, qui n'a plus qu'une voie.)
-        pratique.calcul_note = { methode: 'conversion_niveaux' };
-    }
+    // Bug 31 mai : méthode de calcul EXPLICITE par famille (`_METHODE_DU_TYPE`). Sans ça, construireConfigComplete
+    // défaute tout à 'conversion_niveaux' (IDME) → une pratique Sommative ou Spécifications serait calculée comme une PAN
+    // et exigerait une échelle. Le switch de PratiqueConfigurable.calculerPerformance attend ces codes.
+    pratique.calcul_note = { methode: _METHODE_DU_TYPE[typeFinal] || 'conversion_niveaux' };
 
     // Règles sommatives (stockées pour référence)
     if (classification.regles && classification.regles.length > 0) {
@@ -3033,9 +3268,169 @@ async function creerPratiqueV2() {
         _configurerPratiqueParStandards(r, pratique);   // lot 1 « Par standards » (refus déjà relus plus haut)
     }
 
+    // Les réglages du parcours (l'inscription, la reprise, le niveau retenu), chacun dans le champ de la fiche, puis la
+    // finalisation (sauvegarde + fermeture + notification + rafraîchissements).
+    return _finaliserAvecLesReglagesDuParcours(r, pratique);
+}
 
-    // Finaliser (sauvegarde + fermeture + notification + rafraîchissements).
+/** Les réponses de la construction « à sec » en cours, ou null. Voir `_neChangerQueCeQuiAChange`. */
+let _reponsesASec = null;
+
+/**
+ * La méthode de calcul de chaque type (extrait tel quel de `creerPratiqueV2`). `denotation` : la note est un jugement
+ * saisi (#318, moteur DEN-1). Tout autre type (la famille Standards, qui n'a plus qu'une voie depuis #443 ; la méthode
+ * « par objectif » est retirée, #396) : la conversion de niveaux. « Par standards » pose la sienne plus loin.
+ */
+const _METHODE_DU_TYPE = { sommative: 'moyenne_ponderee', specifications: 'specifications', denotation: 'jugement_global' };
+
+/** Un refus avant création : dit à l'écran, sauf pendant la construction à sec. Rien n'est écrit. */
+function _direLeRefus(refus) {
+    if (!_reponsesASec) notifications.erreur(refus);
+}
+
+/**
+ * LES RÉGLAGES DU PARCOURS QUI S'ÉCRIVENT À CÔTÉ DE LA CONFIGURATION RECONSTRUITE (4 déc. 2026) — chacun dans le champ
+ * que la fiche lit, par l'écrivain de la fiche :
+ *   - l'inscription des résultats : `configuration.inscription` (`VueSimpleDonnees.ecrireInscription`) ;
+ *   - la reprise : le bloc plat `jetons` (`VueSimpleDonnees.poserReprise`, le bloc que la fiche écrit en cochant « Activer ») ;
+ *   - pour « Par standards », le niveau retenu : `configuration.niveauRetenu`.
+ * RÈGLE 0 (celle de la fiche) : en modification, une réponse INCHANGÉE depuis l'ouverture n'écrit rien — la pratique
+ * garde ce qu'elle porte. L'inscription figée (un résultat existe) et des jetons réglés ailleurs ne se réécrivent pas.
+ * Changer le niveau retenu d'une pratique qui a des niveaux inscrits pose d'abord la question de la fiche.
+ * Mute `pratique`. Rend false si l'enseignant·e a refusé la question (rien ne doit alors s'écrire).
+ * @param {Object} r - les réponses @param {Object} pratique - l'objet reconstruit @param {?Object} existante
+ * @returns {Promise<boolean>}
+ */
+async function _ecrireReglagesDuParcours(r, pratique, existante) {
+    const ouverture = r._aOuverture || {};
+    if (pratique.type === 'sommative' || pratique.type === 'standards') {
+        _ecrireInscriptionDuParcours(r, ouverture, pratique, existante);
+        _ecrireRepriseDuParcours(r, ouverture, pratique, existante);
+    }
+    return pratique.type !== 'cibles' || _ecrireNiveauRetenuDuParcours(r, ouverture, pratique, existante);
+}
+
+/** L'inscription : la réponse si elle a changé (et qu'aucun résultat ne la fige), sinon le champ que la pratique porte. */
+function _ecrireInscriptionDuParcours(r, ouverture, pratique, existante) {
+    const VSD = window.VueSimpleDonnees;
+    const portee = existante && existante.configuration ? existante.configuration.inscription : undefined;
+    const change = !!VSD && r.inscription !== undefined && r.inscription !== ouverture.inscription && !(existante && _inscriptionFigee());
+    if (change) VSD.ecrireInscription(pratique.configuration, r.inscription);
+    else if (portee !== undefined) pratique.configuration.inscription = portee;
+}
+
+/** La reprise : le bloc de jetons de la fiche (écrivain de la vue simple) si la réponse a changé ; sinon, le nombre seul. */
+function _ecrireRepriseDuParcours(r, ouverture, pratique, existante) {
+    const VSD = window.VueSimpleDonnees;
+    if (!VSD || r.repriseOfferte === undefined || (existante && VSD.jetonsReglesAilleurs(existante))) return;
+    const nombre = Math.max(1, Math.min(20, parseInt(r.nombreJetons, 10) || 1));
+    if (r.repriseOfferte !== ouverture.repriseOfferte) {
+        pratique.jetons = VSD.poserReprise(existante || {}, r.repriseOfferte === 'oui').jetons;
+        if (r.repriseOfferte === 'oui') pratique.jetons.nombre = nombre;
+        return;
+    }
+    const nombreChange = existante && existante.jetons && r.repriseOfferte === 'oui' && r.nombreJetons !== undefined
+        && nombre !== Number(existante.jetons.nombre);
+    if (nombreChange) pratique.jetons = Object.assign({}, existante.jetons, { nombre });
+}
+
+/**
+ * Le niveau retenu d'une pratique par standards (`configuration.niveauRetenu`, la règle de la fiche). En modification,
+ * la question de la fiche est posée avant d'écrire ; un refus rend `false` et rien n'est écrit. Une pratique neuve qui
+ * retient le meilleur niveau n'écrit rien : c'est la lecture sans réglage.
+ */
+async function _ecrireNiveauRetenuDuParcours(r, ouverture, pratique, existante) {
+    const NC = window.NoteCibles;
+    if (!NC || r.niveauRetenuCibles === undefined || r.niveauRetenuCibles === ouverture.niveauRetenuCibles) return true;
+    const regle = r.niveauRetenuCibles === 'recents' ? NC.REGLES_RETENU.RECENT : NC.REGLES_RETENU.MEILLEUR;
+    if (!existante) {
+        if (regle === NC.REGLES_RETENU.RECENT) pratique.configuration.niveauRetenu = regle;
+        return true;
+    }
+    const demander = window.confirmerChangementRegleRetenu;
+    if (typeof demander === 'function' && !(await demander(existante.configuration, regle))) return false;
+    pratique.configuration.niveauRetenu = regle;
+    return true;
+}
+
+/** Les réglages du parcours, chacun dans le champ de la fiche, puis la sauvegarde. Un refus n'écrit rien. */
+async function _finaliserAvecLesReglagesDuParcours(r, pratique) {
+    const existante = _pratiqueEnModification();
+    if (!(await _ecrireReglagesDuParcours(r, pratique, existante))) return;
+    if (_reponsesASec) return existante ? _avecCeQueLaPratiqueGarde(pratique, existante, r) : null;   // à sec : l'objet, rien d'écrit
     await finaliserCreationPratique(pratique);
+}
+
+/**
+ * RÈGLE 0 ÉTENDUE À TOUT L'ENREGISTREMENT (retouche du 4 déc. 2026 au soir, décision de Cowork dite à Grégoire) — en
+ * modification, aucun champ que l'assistant ne montre pas, ou dont la réponse n'a pas changé, n'est réécrit.
+ * L'assistant reconstruit l'objet à neuf depuis ses réponses ; or relire une pratique en réponses perd ce que la fiche
+ * a réglé (les poids des deux blocs, relus des modalités d'évaluation ; un nombre d'obligatoires ; un verrou…).
+ * D'où : la MÊME construction est rejouée à sec sur les réponses telles que lues à l'ouverture (le témoin). Ce qui est
+ * identique dans le témoin et dans l'objet des réponses actuelles n'a pas été changé par l'enseignant·e : la valeur
+ * ENREGISTRÉE reste, telle quelle (absente si elle était absente). Seul ce qui diffère est écrit.
+ * Sans témoin (pratique neuve, refus à sec) : l'objet tel quel, comme avant.
+ * @param {Object} pratique - l'objet des réponses actuelles @param {Object} existante - l'objet enregistré
+ * @returns {Promise<Object>} l'objet à écrire
+ */
+async function _neChangerQueCeQuiAChange(pratique, existante) {
+    const ouverture = wizardState.reponsesALOuverture;
+    if (!ouverture || !wizardState.modeEdition || _reponsesASec) return pratique;
+    // La construction pose sur l'état de l'assistant ce qu'elle veut ranger avec la pratique : l'à-sec n'y touche pas.
+    const etat = { ensemble: wizardState.ensembleCiblesAEcrire, echelle: wizardState.echelleDeDepart, grille: wizardState.grilleDeBase };
+    let temoin = null;
+    _reponsesASec = JSON.parse(JSON.stringify(ouverture));
+    try {
+        temoin = await creerPratiqueV2();
+    } finally {
+        _reponsesASec = null;
+        wizardState.ensembleCiblesAEcrire = etat.ensemble; wizardState.echelleDeDepart = etat.echelle; wizardState.grilleDeBase = etat.grille;
+    }
+    if (!temoin) return pratique;
+    temoin.dateCreation = pratique.dateCreation;   // l'horloge n'est pas une réponse : une pratique sans date reste sans date
+    return _garderCeQuiNAPasChange(existante, temoin, pratique);
+}
+
+/**
+ * La fusion de la règle 0 étendue, champ par champ : identique au témoin → la valeur enregistrée ; différent → la valeur
+ * neuve. Les objets se descendent ; une liste se compare et se garde entière. Pure.
+ */
+function _garderCeQuiNAPasChange(enregistre, temoin, neuf) {
+    const copie = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+    if (JSON.stringify(temoin) === JSON.stringify(neuf)) return copie(enregistre);
+    const objet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+    if (!objet(temoin) || !objet(neuf) || !objet(enregistre)) return copie(neuf);
+    const fusion = {};
+    for (const champ of new Set([...Object.keys(enregistre), ...Object.keys(neuf), ...Object.keys(temoin)])) {
+        const valeur = _garderCeQuiNAPasChange(enregistre[champ], temoin[champ], neuf[champ]);
+        if (valeur !== undefined) fusion[champ] = valeur;
+    }
+    return fusion;
+}
+
+/**
+ * CE QU'UNE PRATIQUE DÉJÀ ENREGISTRÉE GARDE quand l'assistant la reconstruit (extrait tel quel de `sauvegarderPratique`,
+ * 4 déc. 2026 au soir, pour que la construction à sec passe par les mêmes gardes). Mute et rend `pratique`.
+ */
+function _avecCeQueLaPratiqueGarde(pratique, existante, r) {
+    // La construction réécrit dateCreation et force dansBibliotheque:true —
+    // l'édition ne change ni la date de naissance, ni le statut de sidebar
+    // (une maquette adoptée passe par « Adopter », pas par « Enregistrer »).
+    if (existante.dateCreation) pratique.dateCreation = existante.dateCreation;
+    if (existante.dansBibliotheque !== undefined) pratique.dansBibliotheque = existante.dansBibliotheque;
+    // L'étape auteur peut être sautée en édition : ne jamais remplacer par du vide.
+    if (!pratique.auteur && existante.auteur) pratique.auteur = existante.auteur;
+    if (!pratique.etablissement && existante.etablissement) pratique.etablissement = existante.etablissement;
+    conserverReglesRetirees(pratique, existante);
+    conserverReglagesSansLecteur(pratique, existante);           // lot N6 (#900)
+    conserverConfigurationSpecifications(pratique, existante);   // lot N4 (#854)
+    conserverCeQueLAssistantNEditePas(pratique, existante);      // #938 (inspireDe, metadata_cc… compris)
+    reglerLesDeuxBlocsDeLAssistant(pratique, existante);         // 29 nov. 2026 (calcul hybride unique)
+    // 4 déc. 2026 : la question 3, changée sur une pratique à deux blocs, change la règle du bloc « Sélection », et elle seule.
+    const regleChoisie = r._regleDuBlocSelection;
+    const categories = pratique.configuration && pratique.configuration.categories;
+    if (regleChoisie && categories && categories.actif && categories.selection) categories.selection.regle = regleChoisie;
+    return pratique;
 }
 
 /** Les deux blocs (Sélection, Obligatoires) d'une pratique de type `standards` : extrait tel quel de `creerPratiqueV2`. */
@@ -3160,7 +3555,8 @@ function pratiqueApercuDuRecapitulatif(r, classification) {
     const existante = (wizardState.modeEdition && wizardState.pratiqueId)
         ? (db.getSync(cle('pratiquesConfigurables'), null) || []).find(p => p && p.id === wizardState.pratiqueId) : null;
     const configuration = type === 'standards' ? _configurationStandardsDesReponses(r) : {};
-    if (!existante) return { type, configuration, jetons: { actif: false } };
+    // Une pratique neuve : les jetons sont refusés, sauf si le parcours offre une reprise (le bloc que la fiche écrit).
+    if (!existante) return { type, configuration, jetons: r.repriseOfferte === 'oui' ? _blocRepriseDeclaree() : { actif: false } };
     const jetonsDeLaConfiguration = existante.configuration && existante.configuration.jetons;
     if (jetonsDeLaConfiguration) configuration.jetons = jetonsDeLaConfiguration;
     return { type, configuration, config: existante.config, jetons: existante.jetons };
@@ -3510,8 +3906,9 @@ function conserverConfigurationSpecifications(pratique, existante) {
 const CHAMPS_EDITES_PAR_L_ASSISTANT = ['id', 'nom', 'auteur', 'etablissement', 'description', 'discipline', 'type',
     'variante', 'pratiques', 'dansBibliotheque', 'dateCreation', 'configuration', 'calcul_note', 'reglesSpeciales'];
 const CONFIGURATION_EDITEE_PAR_L_ASSISTANT = {
-    sommative: ['conditions_speciales'],
-    standards: ['approcheEvaluation', 'echelleId', 'grilleId', 'portfolio', 'categories'],
+    // `inscription` (4 déc. 2026) : écrite par `_ecrireReglagesDuParcours`, qui garde celle de la pratique si rien n'a changé.
+    sommative: ['conditions_speciales', 'inscription'],
+    standards: ['approcheEvaluation', 'echelleId', 'grilleId', 'portfolio', 'categories', 'inscription'],
     denotation: ['type', 'modeDEN', 'objectifs', 'suggestion', 'echelleId', 'grilleId'],
     cibles: ['type', 'ensembleCiblesId', 'echelleId', 'niveauSansDonnee']   // lot 1 « Par standards »
 };
@@ -3559,19 +3956,9 @@ async function sauvegarderPratique(pratique) {
         // inspireDe n'est JAMAIS effacé. #938 : l'enveloppe n'est plus une liste de
         // quatre champs, c'est tout ce que l'assistant n'édite pas (plus bas).
         const existante = pratiques[index];
-        // La construction réécrit dateCreation et force dansBibliotheque:true —
-        // l'édition ne change ni la date de naissance, ni le statut de sidebar
-        // (une maquette adoptée passe par « Adopter », pas par « Enregistrer »).
-        if (existante.dateCreation) pratique.dateCreation = existante.dateCreation;
-        if (existante.dansBibliotheque !== undefined) pratique.dansBibliotheque = existante.dansBibliotheque;
-        // L'étape auteur peut être sautée en édition : ne jamais remplacer par du vide.
-        if (!pratique.auteur && existante.auteur) pratique.auteur = existante.auteur;
-        if (!pratique.etablissement && existante.etablissement) pratique.etablissement = existante.etablissement;
-        conserverReglesRetirees(pratique, existante);
-        conserverReglagesSansLecteur(pratique, existante);           // lot N6 (#900)
-        conserverConfigurationSpecifications(pratique, existante);   // lot N4 (#854)
-        conserverCeQueLAssistantNEditePas(pratique, existante);      // #938 (inspireDe, metadata_cc… compris)
-        reglerLesDeuxBlocsDeLAssistant(pratique, existante);         // 29 nov. 2026 (calcul hybride unique)
+        _avecCeQueLaPratiqueGarde(pratique, existante, wizardState.reponses);
+        // Retouche du 4 déc. au soir : seul ce que l'enseignant·e a changé est écrit ; le reste garde la valeur enregistrée.
+        pratique = await _neChangerQueCeQuiAChange(pratique, existante);
         pratiques[index] = pratique;
     } else {
         reglerLesDeuxBlocsDeLAssistant(pratique, null);              // une pratique neuve
@@ -3602,12 +3989,10 @@ async function sauvegarderPratique(pratique) {
  */
 function ouvrirWizardV2(modeEdition = false, pratiqueId = null) {
 
-    // #319 Lot 2 (a6/a7) : infos-base n'est plus l'entrée. En CRÉATION, le parcours
-    // démarre à l'écran d'entrée à deux portes (entree-pratique). En ÉDITION, on entre
-    // directement à la classification (calcul-note-finale) — pas de choix de modèle au
-    // ré-ouvert d'une pratique existante. etapeInitiale sert aussi de point de départ
-    // au compteur de progression (calculerNbEtapes).
-    const etapeInitiale = modeEdition ? 'calcul-note-finale' : 'entree-pratique';
+    // En CRÉATION, le parcours démarre à l'écran d'entrée à trois portes. La MODIFICATION s'ouvre sur le verdict de la
+    // pratique (point G, 4 déc. 2026) : son titre, sa raison, la phrase de retour aux questions. `etapeInitiale` sert aussi
+    // de point de départ au compteur de progression (calculerNbEtapes).
+    let etapeInitiale = modeEdition ? 'verdict' : 'entree-pratique';
 
     // Réinitialiser l'état
     wizardState.etapeActuelle = etapeInitiale;
@@ -3615,6 +4000,7 @@ function ouvrirWizardV2(modeEdition = false, pratiqueId = null) {
     wizardState.historique = [];
     wizardState.reponses = {};
     wizardState.modeEdition = modeEdition;
+    wizardState.reponsesALOuverture = null;   // posées par `chargerPratiqueExistante`, en modification seulement
     wizardState.pratiqueId = pratiqueId;
     wizardState.echelleDeDepart = null;          // lot 1 « Par standards »
     wizardState.ensembleCiblesAEcrire = null;
@@ -3633,6 +4019,11 @@ function ouvrirWizardV2(modeEdition = false, pratiqueId = null) {
     // Si édition, charger les données existantes
     if (modeEdition && pratiqueId) {
         chargerPratiqueExistante(pratiqueId);
+        // Une pratique dont aucune famille ne se lit n'a pas de verdict : elle s'ouvre sur la question 1.
+        if (!_verdictDesReponses(wizardState.reponses)) {
+            etapeInitiale = 'construction-note';
+            wizardState.etapeActuelle = wizardState.etapeInitiale = etapeInitiale;
+        }
     }
 
     // Afficher le modal
@@ -3708,7 +4099,10 @@ function chargerPratiqueExistante(pratiqueId) {
         return;
     }
 
-    wizardState.reponses = reponsesDepuisPratique(pratique);
+    // Les réponses que la création lit, puis celles du parcours du 29 nov. (la reprise, la règle, l'inscription).
+    wizardState.reponses = Object.assign(reponsesDepuisPratique(pratique), _reponsesDuParcoursDepuisPratique(pratique));
+    // Retouche du 4 déc. au soir : TOUTES les réponses telles que lues, pour la règle 0 étendue (`_neChangerQueCeQuiAChange`).
+    wizardState.reponsesALOuverture = JSON.parse(JSON.stringify(wizardState.reponses));
     const conf = pratique.configuration;
     const typeLu = (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(pratique.type) : pratique.type);
     if (conf && typeLu === 'standards' && (conf.approcheEvaluation === 'par-objectifs' || conf.objectifs)) {
@@ -3919,12 +4313,10 @@ window.etapeSuivanteV2 = etapeSuivanteV2;
 window.etapePrecedenteV2 = etapePrecedenteV2;
 window.creerPratiqueV2 = creerPratiqueV2;
 window.deduireTypePratique = deduireTypePratique;
-// Bug testeur 8 juin : exposé pour la sentinelle d'inférence comportementale.
-window._etapeApresInference = _etapeApresInference;
-window._infererFamilleComportementale = _infererFamilleComportementale;
 window.wizardV2GererExclusionCheckbox = wizardV2GererExclusionCheckbox;
 window.wizardV2CreerGrilleDemo = wizardV2CreerGrilleDemo;
-window.wizardV2VoieRapide = wizardV2VoieRapide;
+window.wizardV2ChoisirFamille = wizardV2ChoisirFamille;           // « Je sais ce que je veux » (4 déc. 2026)
+window.wizardV2RevenirAuxQuestions = wizardV2RevenirAuxQuestions; // le verdict d'une pratique qu'on modifie
 window.wizardV2RafraichirEtapeCourante = wizardV2RafraichirEtapeCourante;
 window.wizardV2ModifierRepereEchelle = wizardV2ModifierRepereEchelle;   // #577
 window.wizardV2ProposerEchelleDepart = wizardV2ProposerEchelleDepart;   // lot 1 « Par standards »

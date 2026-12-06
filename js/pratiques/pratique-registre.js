@@ -1042,28 +1042,18 @@ const MOTS_POOL_STD = {
     artefacts: {
         approche: 'Par artefacts (portfolio)',
         variante: 'Par artefacts',
-        approcheDescription: 'Les étudiant·es soumettent des artefacts. La note finale est calculée à partir des N meilleurs artefacts.',
-        approcheInfo: 'Cette pratique s\'appuie sur le portfolio : c\'est la progression à travers les artefacts qui construit la note.',
-        etapeTitre: 'Configuration du portfolio',
-        etapeDescription: 'Paramètre la gestion des artefacts',
         modeMeilleurs: 'N meilleurs artefacts',
         modeTous: 'Tous les artefacts',
         modeDerniers: 'N derniers artefacts',
-        retenusAssistant: 'Nombre d\'artefacts retenus pour la note finale',
         retenusRecapitulatif: 'Artefacts retenus',
         minimum: 'Minimum d\'artefacts évalués pour un indice P fiable'
     },
     productions: {
         approche: 'Par productions',
         variante: 'Par productions',
-        approcheDescription: 'La note se calcule à partir de tes productions évaluées, sauf les diagnostiques.',
-        approcheInfo: 'Ici, la note repose sur plusieurs productions : à l\'étape suivante, tu choisis lesquelles elle retient (les meilleures, les dernières ou toutes).',
-        etapeTitre: 'Les productions qui font la note',
-        etapeDescription: 'Choisis combien en retenir, et lesquelles.',
         modeMeilleurs: 'N meilleures productions',
         modeTous: 'Toutes les productions',
         modeDerniers: 'N dernières productions',
-        retenusAssistant: 'Nombre de productions retenues pour la note finale',
         retenusRecapitulatif: 'Productions retenues',
         minimum: 'Minimum de productions évaluées pour un indice P fiable'
     }
