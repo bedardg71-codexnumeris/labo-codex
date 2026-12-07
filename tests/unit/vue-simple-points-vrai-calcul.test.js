@@ -167,7 +167,7 @@ describe('2 · l\'hybride en points sans sélection : le moteur cumulatif encore
 
     it('la pratique : type cumulatif, en points, une reprise déclarée ; famille déduite « Hybride » par ses reprises', () => {
         const b = banc({ pratique, productions: PRODUCTIONS, evaluations: ev });
-        expect(pratique).toMatchObject({ type: 'sommative', jetons: { actif: true, nombre: 1 } });
+        expect(pratique).toMatchObject({ type: 'sommative', jetons: { actif: true, nombreDelai: 0, nombreReprise: null } });
         expect(moteur(b)).toBe('SOM');
         expect(famille(b, pratique)).toMatchObject({ nom: 'Hybride', motif: 'reprise', hybrideParReprises: true });
     });
@@ -289,7 +289,7 @@ describe('4 · l\'hybride en niveaux : le tableau d\'avant ; la reprise garde le
     ev = inscrireNiveau(ev, DA.ALICE, N[1], 'D', 'reprise', 'meilleur');
 
     it('la pratique : type par niveaux, plus d\'inscription en points, la reprise gardée', () => {
-        expect(pratique).toMatchObject({ type: 'standards', pratiques: ['STD'], jetons: { actif: true, nombre: 1 } });
+        expect(pratique).toMatchObject({ type: 'standards', pratiques: ['STD'], jetons: { actif: true, nombreDelai: 0, nombreReprise: null } });
         expect(pratique.configuration.inscription).toBeUndefined();
         expect(V.enPoints(pratique)).toBe(false);
         const b = banc({ pratique, productions: N, evaluations: ev });

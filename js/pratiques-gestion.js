@@ -1711,7 +1711,10 @@ function remplirFormulairePratique(pratique) {
     const jetons = window.configJetonsResolueDeLaPratique(pratique);
     setCheckbox('mat-jetons-actif', jetons.actif);
     toggleSystemeJetonsMat(); // Afficher/masquer le contenu
-    setValeurChamp('mat-jetons-nombre', jetons.delai.nombre);
+    // Jetons séparés (décision de Grégoire, 4 déc. 2026) : chacun son nombre. Un bloc d'avant (un seul `nombre`) montre le
+    // même nombre dans les deux champs ; une reprise sans maximum (vue simple) laisse le champ de la reprise vide.
+    setValeurChamp('mat-jetons-nombre-delai', jetons.delai.nombre);
+    setValeurChamp('mat-jetons-nombre-reprise', Number.isFinite(jetons.reprise.nombre) ? jetons.reprise.nombre : '');
     setValeurChamp('mat-delai-duree', jetons.delai.dureeJours);
     setCheckbox('mat-delai-sur-reprise', jetons.delai.surReprise === true);  // #853 : absent = non (comportement antérieur)
     // Radio pour l'évaluation originale
@@ -1840,12 +1843,22 @@ function getCheckbox(id) {
 /** Ce que les champs des jetons de la fiche montraient à son ouverture (JSON), ou null avant toute ouverture. */
 let instantaneJetonsMat = null;
 
+/** Un nombre de jetons écrit dans son champ : un entier de 0 à 20 ; vide ou illisible, `siVide`. Lit le DOM. */
+function _nombreDeJetonsDuChampMat(id, siVide) {
+    const t = String(getValeurChamp(id) == null ? '' : getValeurChamp(id)).trim();
+    const n = parseInt(t, 10);
+    return (t === '' || !Number.isFinite(n) || n < 0) ? siVide : Math.min(20, n);
+}
+
 /** Le bloc plat de jetons, tel que les champs de la fiche le disent en ce moment. Lit le DOM, n'écrit rien. */
 function lireBlocJetonsMat() {
     const repriseOriginale = document.querySelector('input[name="mat-reprise-originale"]:checked');
     return {
         actif: getCheckbox('mat-jetons-actif'),
-        nombre: parseInt(getValeurChamp('mat-jetons-nombre')) || 2,  // 🆕 Beta 95.7 : défaut 2
+        // Jetons séparés (7 déc. 2026) : le délai et la reprise ont chacun leur nombre. 0 vaut 0. Le délai vide vaut 0 ;
+        // la reprise vide est une reprise offerte sans compter (`null`, sans maximum).
+        nombreDelai: _nombreDeJetonsDuChampMat('mat-jetons-nombre-delai', 0),
+        nombreReprise: _nombreDeJetonsDuChampMat('mat-jetons-nombre-reprise', null),
         delaiDuree: parseInt(getValeurChamp('mat-delai-duree')) || 2,  // 🆕 Beta 95.7 : défaut 2 jours
         delaiSurReprise: getCheckbox('mat-delai-sur-reprise'),  // #853 : réglage de la pratique
         repriseOriginale: repriseOriginale ? repriseOriginale.value : 'archiver',
@@ -1856,8 +1869,8 @@ function lireBlocJetonsMat() {
 
 /**
  * SANS DÉCLARATION, PAS DE JETONS (décision de Grégoire, 28 nov. 2026, 8 h 42) — le bloc de jetons que l'enregistrement
- * de la fiche doit écrire, ou `undefined` pour n'en écrire AUCUN. Une pratique qui porte déjà un bloc le voit récrit, comme
- * avant. Une pratique sans bloc n'en reçoit un que si les champs des jetons ont bougé depuis l'ouverture de la fiche : sans
+ * de la fiche doit écrire, ou `undefined` pour n'en écrire AUCUN. Une pratique qui porte déjà un bloc le voit récrit si les
+ * champs des jetons ont bougé, et gardé tel quel sinon (7 déc. 2026). Une pratique sans bloc n'en reçoit un que si les champs des jetons ont bougé depuis l'ouverture de la fiche : sans
  * geste sur les jetons, rien ne s'écrit, son badge et ce que l'élève reçoit ne changent pas. Pure.
  * @param {object|undefined} blocPorte - le bloc `jetons` que la pratique porte déjà
  * @param {object} blocDuFormulaire - `lireBlocJetonsMat()`
@@ -1865,8 +1878,12 @@ function lireBlocJetonsMat() {
  * @returns {object|undefined}
  */
 function blocJetonsAEcrireMat(blocPorte, blocDuFormulaire, instantane) {
-    if (blocPorte) return blocDuFormulaire;
-    return (instantane !== null && JSON.stringify(blocDuFormulaire) !== instantane) ? blocDuFormulaire : undefined;
+    const touche = instantane !== null && JSON.stringify(blocDuFormulaire) !== instantane;
+    // ↻ Jetons séparés (7 déc. 2026) : un bloc PORTÉ que l'enregistrement d'un champ voisin récrivait d'office est gardé
+    // TEL QUEL tant que les jetons n'ont pas bougé. Récrit, un bloc d'avant (un seul `nombre`) passerait aux deux nombres
+    // séparés sans geste ; la règle « tarir n'est pas réparer » le refuse. Un geste sur les jetons récrit, comme avant.
+    if (blocPorte) return touche ? blocDuFormulaire : blocPorte;
+    return touche ? blocDuFormulaire : undefined;
 }
 
 /**
@@ -1898,7 +1915,7 @@ function verrouillerJetonsReglesAilleursMat(pratique, garderFermes) {
 
 // #900 (lot N6) : les cases « Jetons de délai » et « Jetons de reprise » sont retirées — le moteur
 // (`evaluation-jetons.js`) ne lisait ni `delaiActif` ni `repriseActif`. Le titre de chaque type reste.
-const CHAMPS_JETONS_MAT = ['mat-jetons-actif', 'mat-jetons-nombre', 'mat-delai-duree',
+const CHAMPS_JETONS_MAT = ['mat-jetons-actif', 'mat-jetons-nombre-delai', 'mat-jetons-nombre-reprise', 'mat-delai-duree',
     'mat-delai-sur-reprise', 'mat-jeton-ciblee-actif', 'mat-ciblee-plafond'];
 
 /**

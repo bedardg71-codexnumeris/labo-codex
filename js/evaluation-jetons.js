@@ -69,6 +69,29 @@ function jetonsSansDeclaration() {
     return Object.assign(jetonsParDefaut(), { actif: false });
 }
 
+/**
+ * LES JETONS DE DÉLAI SÉPARÉS DES JETONS DE REPRISE (décision de Grégoire, 4 déc. 2026, 19 h 05) — les deux nombres du
+ * bloc plat. Depuis le 7 déc., la fiche écrit `nombreDelai` et `nombreReprise` ; la reprise déclarée de la vue simple
+ * écrit `nombreDelai: 0` et `nombreReprise: null`, une reprise offerte SANS COMPTER, qui n'a pas de maximum.
+ * LE STOCK : un bloc d'avant ne porte que `nombre`, qui vaut pour les deux, lu comme avant (`|| 2` compris : un ancien
+ * `nombre: 0` restait 2). Rien n'est réécrit. Un nombre neuf se lit tel quel : 0 vaut 0.
+ * @returns {{delai:number, reprise:number, repriseSansMaximum:boolean}} sans maximum : `reprise` vaut Infinity
+ */
+function _nombresDuBlocPlat(brut) {
+    const unique = brut.nombre || 2;
+    const entier = (v, repli) => { const n = Number(v); return (v !== null && v !== '' && Number.isFinite(n) && n >= 0) ? Math.floor(n) : repli; };
+    const delai = brut.nombreDelai !== undefined ? entier(brut.nombreDelai, unique) : unique;
+    const repriseSansMaximum = brut.nombreReprise === null;
+    const reprise = repriseSansMaximum ? Infinity
+        : (brut.nombreReprise !== undefined ? entier(brut.nombreReprise, unique) : unique);
+    return { delai, reprise, repriseSansMaximum };
+}
+
+/** Une reprise offerte sans compter (`reprise.sansMaximum`) : aucun « sur N » ne se dit ni ne se compare. */
+function repriseSansMaximum(config) {
+    return !!(config && config.reprise && (config.reprise.sansMaximum === true || config.reprise.nombre === Infinity));
+}
+
 function _normaliserConfigJetons(brut) {
     if (!brut || typeof brut !== 'object') return null;
 
@@ -78,19 +101,20 @@ function _normaliserConfigJetons(brut) {
     // `{ activer: false }` sur un défaut `actif: true`) : actifs.
     const refuse = brut.actif === false || brut.activer === false;
 
-    // Forme PLATE (marqueurs `nombre`/`delaiDuree`/`repriseOriginale`/`cibleeActif`).
-    const estPlat = brut.nombre !== undefined || brut.delaiDuree !== undefined
-        || brut.repriseOriginale !== undefined || brut.cibleeActif !== undefined;
+    // Forme PLATE (marqueurs `nombre`/`nombreDelai`/`nombreReprise`/`delaiDuree`/`repriseOriginale`/`cibleeActif`).
+    const estPlat = brut.nombre !== undefined || brut.nombreDelai !== undefined || brut.nombreReprise !== undefined
+        || brut.delaiDuree !== undefined || brut.repriseOriginale !== undefined || brut.cibleeActif !== undefined;
     if (estPlat) {
+        const nombres = _nombresDuBlocPlat(brut);
         return {
             actif: !refuse,
-            delai: Object.assign({ nombre: brut.nombre || 2, dureeJours: brut.delaiDuree || 2 },
+            delai: Object.assign({ nombre: nombres.delai, dureeJours: brut.delaiDuree || 2 },
                 _optionDelaiSurReprise(brut.delaiSurReprise)),
-            reprise: {
-                nombre: brut.nombre || 2,
+            reprise: Object.assign({
+                nombre: nombres.reprise,
                 maxParProduction: 1,
                 archiverOriginale: brut.repriseOriginale === 'archiver'
-            },
+            }, nombres.repriseSansMaximum ? { sansMaximum: true } : {}),
             repriseCiblee: {
                 actif: brut.cibleeActif || false,
                 plafondNote: brut.cibleePlafond || null
@@ -943,7 +967,7 @@ function obtenirTousTypesJetons() {
         id: 'delai',
         nom: 'Jeton de délai',
         description: 'Prolonge l\'échéance d\'une production',
-        nombreTotal: config.delai?.nombre || 2,
+        nombreTotal: config.delai?.nombre ?? 2,   // 7 déc. 2026 : 0 jeton de délai vaut 0
         predefini: true
     });
 
@@ -951,7 +975,7 @@ function obtenirTousTypesJetons() {
         id: 'reprise',
         nom: 'Jeton de reprise',
         description: 'Permet de refaire une évaluation',
-        nombreTotal: config.reprise?.nombre || 2,
+        nombreTotal: config.reprise?.nombre ?? 2,   // sans maximum : Infinity (`repriseSansMaximum`)
         predefini: true
     });
 
@@ -1121,6 +1145,7 @@ function retirerJetonPersonnalise(da, jetonId) {
 // Exporter les fonctions vers window pour qu'elles soient accessibles globalement
 window.obtenirConfigJetons = obtenirConfigJetons;
 window.jetonsDeclares = jetonsDeclares;   // #941 lot S3 (D5)
+window.repriseSansMaximum = repriseSansMaximum;   // jetons séparés (7 déc. 2026) : aucun « sur N » sans maximum
 window.obtenirConfigJetonsPratique = obtenirConfigJetonsPratique;
 window.configJetonsDeclareeDeLaPratique = configJetonsDeclareeDeLaPratique;   // familles par réglages (28 nov. 2026)
 window.configJetonsResolueDeLaPratique = configJetonsResolueDeLaPratique;   // jetons par défaut (29 oct. 2026) : le formulaire

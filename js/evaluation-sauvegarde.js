@@ -986,7 +986,9 @@ function peuplementOptJetons() {
         var type = types[i];
         var s = statut[type.id] || { utilises: 0, total: type.nombreTotal || 0 };
         var tokenIdx = Math.min(s.utilises, 2);
-        var tokenImg = '<img src="icons/outils-token' + tokenIdx + '-100.png" alt="' + s.utilises + '/' + s.total + '" class="jeton-icone" title="' + s.utilises + ' / ' + s.total + ' utilisés">';
+        // Jetons séparés (7 déc. 2026) : une reprise sans maximum (total Infinity) se dit sans « / N ».
+        var surTotal = Number.isFinite(s.total) ? '/' + s.total : '';
+        var tokenImg = '<img src="icons/outils-token' + tokenIdx + '-100.png" alt="' + s.utilises + surTotal + '" class="jeton-icone" title="' + s.utilises + (surTotal ? ' / ' + s.total : '') + ' utilisés">';
         var artefacts = jetonsParType[type.id] || [];
 
         if (type.predefini && mapPredefinis[type.id]) {

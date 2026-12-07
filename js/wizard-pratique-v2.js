@@ -218,10 +218,16 @@ function _typeCumulDesReponses(r) {
     return (enregistre === 'standards' || enregistre === 'sommative') ? enregistre : 'sommative';
 }
 
+/** Le nombre de jetons de REPRISE d'un bloc plat : `nombreReprise`, sinon l'ancien `nombre` unique ; NaN sans maximum. */
+function _nombreDeReprisesDuBloc(bloc) {
+    const brut = bloc.nombreReprise !== undefined ? bloc.nombreReprise : bloc.nombre;
+    return brut === null ? NaN : Number(brut);
+}
+
 /** Le bloc de jetons que la fiche écrit quand on y coche « Activer » : écrivain unique, celui de la vue simple. */
 function _blocRepriseDeclaree() {
     const VSD = (typeof window !== 'undefined') ? window.VueSimpleDonnees : null;
-    return (VSD && VSD.blocRepriseDeclaree) ? VSD.blocRepriseDeclaree() : { actif: true, nombre: 1 };
+    return (VSD && VSD.blocRepriseDeclaree) ? VSD.blocRepriseDeclaree() : { actif: true, nombreDelai: 0, nombreReprise: null };
 }
 
 /**
@@ -353,7 +359,9 @@ function _reponsesDuCumulLues(pratique, famille) {
         resultatsQuiComptent: selection ? regle : 'tous',
         inscription: (VSD && VSD.enPoints(pratique)) ? 'points' : 'niveaux'
     };
-    const nombre = pratique.jetons && Number(pratique.jetons.nombre);
+    // Jetons séparés (7 déc. 2026) : l'assistant règle la REPRISE. Son nombre : `nombreReprise`, sinon l'ancien `nombre`
+    // unique ; une reprise sans maximum (`nombreReprise: null`, la vue simple) n'a pas de nombre à relire.
+    const nombre = pratique.jetons && _nombreDeReprisesDuBloc(pratique.jetons);
     if (nombre > 0) lues.nombreJetons = nombre;
     return lues;
 }
@@ -1706,7 +1714,7 @@ function _champsDesReglagesDuCumul(reponses) {
         if (_jetonsReglesAilleurs()) {
             champs.push({ id: 'infoJetonsAilleurs', type: 'info', texte: _motDeLaFiche('#mat-jetons-regles-ailleurs') });
         } else {
-            champs.push({ id: 'nombreJetons', label: _motDeLaFiche('label[for="mat-jetons-nombre"]'), type: 'number', min: 1, max: 20, default: 1, required: true });
+            champs.push({ id: 'nombreJetons', label: _motDeLaFiche('label[for="mat-jetons-nombre-reprise"]').replace(/\s*:$/, ''), type: 'number', min: 1, max: 20, default: 1, required: true });
         }
     }
     if (reponses.resultatsQuiComptent === 'recents' || reponses.resultatsQuiComptent === 'meilleurs') {
@@ -3324,14 +3332,20 @@ function _ecrireRepriseDuParcours(r, ouverture, pratique, existante) {
     const VSD = window.VueSimpleDonnees;
     if (!VSD || r.repriseOfferte === undefined || (existante && VSD.jetonsReglesAilleurs(existante))) return;
     const nombre = Math.max(1, Math.min(20, parseInt(r.nombreJetons, 10) || 1));
+    // Jetons séparés (7 déc. 2026) : la question de l'assistant est celle des jetons de REPRISE ; le nombre s'écrit dans
+    // `nombreReprise`. Le délai n'est pas touché : 0 pour une reprise neuve (`blocRepriseDeclaree`), l'ancien `nombre`
+    // pour un bloc d'avant, qui continue de valoir pour le délai.
     if (r.repriseOfferte !== ouverture.repriseOfferte) {
         pratique.jetons = VSD.poserReprise(existante || {}, r.repriseOfferte === 'oui').jetons;
-        if (r.repriseOfferte === 'oui') pratique.jetons.nombre = nombre;
+        if (r.repriseOfferte === 'oui') pratique.jetons.nombreReprise = nombre;
         return;
     }
+    // Comparé à ce que l'écran montrait à l'ouverture (le nombre relu, sinon le défaut 1 du champ) : une reprise sans
+    // maximum qu'on traverse sans toucher au champ reste sans maximum.
+    const montre = ouverture.nombreJetons !== undefined ? ouverture.nombreJetons : 1;
     const nombreChange = existante && existante.jetons && r.repriseOfferte === 'oui' && r.nombreJetons !== undefined
-        && nombre !== Number(existante.jetons.nombre);
-    if (nombreChange) pratique.jetons = Object.assign({}, existante.jetons, { nombre });
+        && nombre !== Number(montre);
+    if (nombreChange) pratique.jetons = Object.assign({}, existante.jetons, { nombreReprise: nombre });
 }
 
 /**
