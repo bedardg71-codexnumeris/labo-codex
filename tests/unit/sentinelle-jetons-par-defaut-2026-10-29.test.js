@@ -123,7 +123,7 @@ function formulaire(pratique) {
     };
     chargerScript('js/pratiques/editeur-cibles.js', globaux, win);
     chargerScript('js/evaluation-jetons.js', Object.assign({ obtenirIdPratiqueActive: () => null }, globaux), win);
-    chargerAvecInterne('js/pratiques-gestion.js', globaux, win, ['appliquerFormulaireDansCollection']);
+    chargerAvecInterne('js/pratiques-gestion.js', globaux, win, ['appliquerFormulaireDansCollection', 'reposerInstantaneJetonsMat']);
     return { win, store, elements, radios, interne: win.__audit['pratiques-gestion.js'] };
 }
 /** La famille déduite d'une pratique, par le VRAI registre et le vrai lecteur des jetons de la fenêtre du banc. */
@@ -193,6 +193,21 @@ describe('B · le formulaire affiche ce que le moteur résout', () => {
         const apresGeste = f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables));
         expect(apresGeste[0].jetons).toMatchObject({ actif: true, nombreDelai: 1, nombreReprise: 3, delaiDuree: 4, cibleeActif: false });
         expect('nombre' in apresGeste[0].jetons).toBe(false);
+    });
+
+    // Jetons séparés (7 déc. 2026), trouvé sous Chromium : cocher, enregistrer, DÉCOCHER, enregistrer. Le décochage revient à
+    // l'état de l'ouverture ; sans le témoin reposé après l'écriture, il ne s'écrivait pas et le badge restait HYB.
+    it('(a7) cocher puis décocher, chacun enregistré : le décochage s\'écrit (le témoin suit le bloc enregistré)', async () => {
+        const f = formulaire({});
+        await f.win.chargerPratiquePourModif('PR');
+        f.elements['mat-jetons-actif'].checked = true;
+        f.store.test_pratiquesConfigurables = f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables));
+        expect(f.store.test_pratiquesConfigurables[0].jetons.actif).toBe(true);
+        f.interne.reposerInstantaneJetonsMat();
+        f.elements['mat-jetons-actif'].checked = false;
+        const ecrite = f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables));
+        expect(ecrite[0].jetons.actif).toBe(false);   // BREAK-TEST : rouge sans `reposerInstantaneJetonsMat`
+        expect(familleDe(f, ecrite[0]).sigle).toBe('CUM');
     });
 
     it('(a6) la décision d\'écrire, seule : `blocJetonsAEcrireMat`', () => {

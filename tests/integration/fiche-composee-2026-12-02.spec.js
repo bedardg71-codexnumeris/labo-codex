@@ -158,7 +158,7 @@ const ATTENDU = {
     // … avec des jetons de reprise : « Quel résultat compte après une reprise ? » paraît SOUS « Jetons de reprise », juste
     // avant « Évaluation originale » (suite des retouches, 4 déc. : deux réglages, deux lecteurs, côte à côte). Activer les
     // jetons n'ajoute rien à « L'inscription des résultats ». La reprise ciblée est cachée depuis #1152.
-    CPJ: { reglages: [...TETE, 'mat-inscription-points', 'mat-jetons-actif', 'mat-jetons-nombre', 'mat-delai-duree', 'mat-delai-sur-reprise', 'mat-reprise-compte', 'mat-reprise-originale'],
+    CPJ: { reglages: [...TETE, 'mat-inscription-points', 'mat-jetons-actif', 'mat-jetons-nombre-delai', 'mat-delai-duree', 'mat-delai-sur-reprise', 'mat-jetons-nombre-reprise', 'mat-reprise-compte', 'mat-reprise-originale'],
         cartes: ['Informations de base', 'L’inscription des résultats'], chaine: /^✓ Méthode Cumulative , réglée ! Groupe-cours/ },
     // Hybride, venue d'une cumulative qui n'a jamais réglé de sélection : « tout compte », le bloc Obligatoires seul.
     HY: { reglages: [...TETE, 'mat-inscription', 'mat-echelle-id', ...DEUX_BLOCS_TOUT_COMPTE],

@@ -130,12 +130,12 @@ test('(a) pratique : le nombre de jetons s\'écrit au changement de champ ; « E
     expect(await page.evaluate(() => !!document.querySelector('[data-action="sauvegarderPratiqueMaterielComplet"]'))).toBe(false);
 
     await changer(page, '#mat-jetons-actif', true);
-    await changer(page, '#mat-jetons-nombre', '7');
+    await changer(page, '#mat-jetons-nombre-reprise', '7');   // jetons séparés (7 déc. 2026) : le nombre de reprises
     expect(await temoinSucces(page)).toBe(true);
     const jetons = await page.evaluate((id) =>
         JSON.parse(JSON.stringify(((db.getSync(cle('pratiquesConfigurables'), []) || []).find(p => p.id === id) || {}).jetons || null)), id);
     expect(jetons && jetons.actif, 'la case « jetons » est en base').toBe(true);
-    expect(jetons && jetons.nombre, 'le nombre de jetons est en base').toBe(7);
+    expect(jetons && jetons.nombreReprise, 'le nombre de jetons de reprise est en base').toBe(7);
 });
 
 test('(b) grille neuve : rien avant « Créer la grille » ; « Fermer » pose la question ; Rester / Quitter sans créer', async ({ page }) => {

@@ -132,10 +132,10 @@ test.describe('Vue simple · les trois familles de pratiques', () => {
         expect(r.pratique).toMatchObject({ type: 'standards', configuration: { inscription: 'points' } });
         expect(r.pratique.configuration.portfolio).toMatchObject({ methodeSelection: 'meilleurs', nombreARetenir: 3 });
         expect(r.famille).toMatchObject({ nom: 'Hybride', motif: 'retenu-et-reprise' });
-        // ↻ amendement 4 (E) : la forme que la fiche de la vue étendue écrit elle-même avec 1 jeton.
-        expect(r.pratique.jetons).toEqual({ actif: true, nombre: 1, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' });
+        // ↻ jetons séparés (7 déc. 2026) : le bloc plat de la fiche, des reprises sans maximum et aucun délai.
+        expect(r.pratique.jetons).toEqual({ actif: true, nombreDelai: 0, nombreReprise: null, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' });
         expect(r.pratique.configuration.jetons).toBeUndefined();
-        expect(r.jetons).toMatchObject({ actif: true, reprise: { nombre: 1 } });
+        expect(r.jetons).toMatchObject({ actif: true, delai: { nombre: 0 }, reprise: { sansMaximum: true } });
 
         // 5 bis. « La reprise », entre la règle et les niveaux : « Régler » la retire ; la pratique retient encore, elle reste hybride.
         const blocs = await pratique.locator('.vs-bloc').evaluateAll((ns) => ns.map((n) => n.id));
@@ -146,7 +146,7 @@ test.describe('Vue simple · les trois familles de pratiques', () => {
         await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
         await expect(page.locator('#vs-bloc-reprise .vs-valeur')).toHaveText('Tu n’offres pas de possibilité de reprise.');
         await expect(pratique.locator('.vs-intro').first()).toHaveText('Famille Hybride');
-        expect((await pratiqueDuGroupe(page)).pratique.jetons).toMatchObject({ actif: false, nombre: 1 });
+        expect((await pratiqueDuGroupe(page)).pratique.jetons).toMatchObject({ actif: false, nombreDelai: 0, nombreReprise: null });   // jetons séparés (7 déc. 2026)
 
         // 6. L'accueil dit la famille déduite.
         await allerA(page, 'accueil');

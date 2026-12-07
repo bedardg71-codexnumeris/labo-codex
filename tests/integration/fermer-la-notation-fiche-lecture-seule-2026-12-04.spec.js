@@ -28,7 +28,7 @@ const ouvrirFiche = async (page, id) => {
     await page.evaluate((i) => chargerPratiquePourModif(i), id);
 };
 
-const CHAMPS_JETONS = ['mat-jetons-actif', 'mat-jetons-nombre', 'mat-delai-duree', 'mat-delai-sur-reprise', 'mat-jeton-ciblee-actif', 'mat-ciblee-plafond'];
+const CHAMPS_JETONS = ['mat-jetons-actif', 'mat-jetons-nombre-delai', 'mat-jetons-nombre-reprise', 'mat-delai-duree', 'mat-delai-sur-reprise', 'mat-jeton-ciblee-actif', 'mat-ciblee-plafond'];
 const etatDesJetons = (page) => page.evaluate((ids) => ({
     fermes: ids.filter((i) => document.getElementById(i) && document.getElementById(i).disabled),
     radiosFermees: [...document.querySelectorAll('input[name="mat-reprise-originale"]')].every((r) => r.disabled),

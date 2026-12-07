@@ -1840,8 +1840,21 @@ function getCheckbox(id) {
     return el ? el.checked : false;
 }
 
-/** Ce que les champs des jetons de la fiche montraient à son ouverture (JSON), ou null avant toute ouverture. */
+/** Ce que les champs des jetons de la fiche montraient à son ouverture (JSON), ou null avant toute ouverture. Reposé après
+ *  chaque enregistrement qui a écrit ces champs tels quels (`reposerInstantaneJetonsMat`). */
 let instantaneJetonsMat = null;
+
+/**
+ * Jetons séparés (7 déc. 2026) — le témoin de « l'enseignant·e n'y a pas touché » suit le bloc ENREGISTRÉ. Un bloc porté n'est
+ * récrit que si les champs diffèrent du témoin (`blocJetonsAEcrireMat`) ; sans ce repos, cocher puis décocher reviendrait à
+ * l'état de l'ouverture, et le décochage ne s'écrirait pas. Reposé seulement si la base porte exactement ce que les champs
+ * disent (une écriture refusée laisse le témoin tel quel).
+ */
+function reposerInstantaneJetonsMat() {
+    const enregistree = _pratiqueEnregistreeMat();
+    const bloc = lireBlocJetonsMat();
+    if (enregistree && enregistree.jetons && JSON.stringify(enregistree.jetons) === JSON.stringify(bloc)) instantaneJetonsMat = JSON.stringify(bloc);
+}
 
 /** Un nombre de jetons écrit dans son champ : un entier de 0 à 20 ; vide ou illisible, `siVide`. Lit le DOM. */
 function _nombreDeJetonsDuChampMat(id, siVide) {
@@ -2593,6 +2606,7 @@ async function sauvegarderConfigPratiqueMat() {
     const pratiqueAvant = _pratiqueEnregistreeMat();
     etatInscriptionAEcrireMat = lireEtatInscriptionMat();
     await modifierEtAnnoncer(cle('pratiquesConfigurables'), appliquerFormulaireDansCollection, [], { geste: 'Modifier la pratique' });
+    reposerInstantaneJetonsMat();   // jetons séparés (7 déc. 2026) : le témoin suit ce qui est enregistré
     rendreChainePratique();   // #1149, lot 3b : l'échelle choisie, une conversion vers DEN
     rafraichirBadgeFamilleMat();   // 28 nov. 2026 : un réglage changé (sélection, jetons de reprise) peut changer la famille
     reposerDoubleSeuilApresEcritureMat();   // lots 3 et 4 : une pratique par standards seulement
