@@ -21,6 +21,19 @@
 
     var CHANGELOG = [
         {
+            // 1.268 (7 déc. 2026 : demandes n° 90, 91 et 92, et l'ajout du 6 déc. à 3 h 10, réunis à l'assemblage du 7 déc.)
+            // PROVISOIRE : titre et lignes à valider par Grégoire avant la mise en ligne.
+            version: '1.268',
+            couleur: 'vert',
+            titre: 'Les résultats retenus en points, des jetons séparés et la vue d’orthopédagogie réorganisée',
+            items: [
+                'Dans une pratique en points qui retient certains résultats, les résultats retenus comptent maintenant selon leurs points&nbsp;: 10 sur 10 et 24 sur 40 donnent 34 sur 50, soit 68&nbsp;%. Les meilleurs résultats se choisissent toujours selon leur pourcentage.',
+                'Les jetons de délai et les jetons de reprise ont maintenant chacun leur nombre dans la fiche de la pratique. Une reprise offerte en vue simple n’ajoute plus de jeton de délai, et le PDF dit le nombre de reprises faites, sans maximum quand tu ne les comptes pas.',
+                'Vue d’orthopédagogie&nbsp;: «&nbsp;Dossiers&nbsp;» et «&nbsp;Réglages du service&nbsp;» passent dans le bandeau du haut. «&nbsp;Réglages du service&nbsp;» s’ouvre sur «&nbsp;Processus&nbsp;», «&nbsp;Échelle&nbsp;» et «&nbsp;Interventions&nbsp;» ; l’écran «&nbsp;Interventions&nbsp;» montre ta banque et permet d’y corriger un nom.',
+                'Dans la vue d’orthopédagogie, le menu de droite offre «&nbsp;Assistance&nbsp;», «&nbsp;Aide&nbsp;», «&nbsp;Signaler&nbsp;», «&nbsp;Soutenir&nbsp;» et «&nbsp;Vue étendue&nbsp;». L’Aide s’ouvre sans quitter la vue, et le parcours «&nbsp;Ouvrir ton service d’orthopédagogie&nbsp;» se lance depuis «&nbsp;Assistance&nbsp;».'
+            ]
+        },
+        {
             // 1.267 (6 déc. 2026 : l'assistant de pratique, « Fermer la notation » et les six décisions sans calcul, demandes n° 85, 87 et 88,
             // réunis à l'assemblage du 6 déc.) — titre et huit lignes validés par Grégoire le 6 déc. à 3 h 09, mot pour mot ; seule la typographie du fichier est appliquée.
             version: '1.267',
