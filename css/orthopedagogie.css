@@ -15,6 +15,15 @@ body.vue-ortho #entete-menu-panneau > :not(#menu-ortho-etendue) {
     display: none !important;
 }
 
+/* LE MENU OUVERT PASSE DEVANT LA BULLE DU PARCOURS (7 déc. 2026, arrêt de l'assemblage de la 1.268.0). Dans la vue, le
+   bouton du menu est à droite et son panneau s'ouvre sous la bulle du parcours (css/parcours.css, z-index 9002) : l'en-tête
+   collant (z-index 200) fait son propre contexte d'empilement, et les 10 000 du panneau n'y comptent que pour l'en-tête.
+   Mesuré sous WebKit à 1366 × 768 : « Vue étendue » ne recevait plus le clic. Le temps que le panneau est ouvert, l'en-tête
+   entier passe devant la bulle et ses flèches ; fermé, rien ne change. */
+body.vue-ortho .entete:has(#entete-menu-panneau:not([hidden])) {
+    z-index: 9003;
+}
+
 /* LE MENU DE LA VUE (lot 3, 7 déc. 2026, décidé par Grégoire le 2 déc.) : « Assistance », « Aide », « Signaler »,
    « Soutenir », un filet, « Vue étendue ». Les mêmes lignes, les mêmes icônes et les mêmes fenêtres qu'en vue étendue.
    Le `:not(#menu-vue-etendue)` ne change rien à ce qui est visé : il donne à la règle le poids qu'il faut pour

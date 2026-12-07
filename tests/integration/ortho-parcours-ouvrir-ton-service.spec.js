@@ -431,6 +431,14 @@ test.describe('Parcours de l\'orthopédagogie — un service déjà créé', () 
 
         // La vue quittée, le parcours se ferme de lui-même.
         await page.locator('#entete-menu-bouton').click();
+        // Le menu ouvert passe devant la bulle (arrêt de l'assemblage de la 1.268.0, WebKit, 1366 × 768) : au centre de
+        // « Vue étendue », c'est bien la ligne du menu qui reçoit le toucher, pas la bulle restée ouverte.
+        await expect(bulle(page)).toHaveCount(1);
+        expect(await page.locator('#menu-ortho-etendue').evaluate(el => {
+            const r = el.getBoundingClientRect();
+            const dessus = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return el.contains(dessus);
+        })).toBe(true);
         await page.locator('#menu-ortho-etendue').click();
         await expect(page.locator('body')).not.toHaveClass(/vue-ortho/);
         await expect(bulle(page)).toHaveCount(0);
