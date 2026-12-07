@@ -1853,14 +1853,20 @@ let instantaneJetonsMat = null;
 function reposerInstantaneJetonsMat() {
     const enregistree = _pratiqueEnregistreeMat();
     const bloc = lireBlocJetonsMat();
-    if (enregistree && enregistree.jetons && JSON.stringify(enregistree.jetons) === JSON.stringify(bloc)) instantaneJetonsMat = JSON.stringify(bloc);
+    if (!enregistree || !enregistree.jetons) return;
+    // Les deux clés mortes de #900 (`delaiActif`, `repriseActif`) que l'enregistrement garde sur un bloc d'avant ne sont pas des
+    // champs de la fiche : elles n'entrent pas dans la comparaison (relecture croisée du 7 déc.).
+    const porte = Object.assign({}, enregistree.jetons);
+    delete porte.delaiActif; delete porte.repriseActif;
+    if (JSON.stringify(porte) === JSON.stringify(bloc)) instantaneJetonsMat = JSON.stringify(bloc);
 }
 
-/** Un nombre de jetons écrit dans son champ : un entier de 0 à 20 ; vide ou illisible, `siVide`. Lit le DOM. */
+/** Un nombre de jetons écrit dans son champ : un entier ramené de 0 à 20 ; vide ou illisible, `siVide`. Lit le DOM. */
 function _nombreDeJetonsDuChampMat(id, siVide) {
     const t = String(getValeurChamp(id) == null ? '' : getValeurChamp(id)).trim();
     const n = parseInt(t, 10);
-    return (t === '' || !Number.isFinite(n) || n < 0) ? siVide : Math.min(20, n);
+    if (t === '' || !Number.isFinite(n)) return siVide;
+    return Math.max(0, Math.min(20, n));   // un nombre négatif tapé vaut 0, jamais « sans compter » (relecture croisée du 7 déc.)
 }
 
 /** Le bloc plat de jetons, tel que les champs de la fiche le disent en ce moment. Lit le DOM, n'écrit rien. */

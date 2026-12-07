@@ -210,6 +210,27 @@ describe('B · le formulaire affiche ce que le moteur résout', () => {
         expect(familleDe(f, ecrite[0]).sigle).toBe('CUM');
     });
 
+    it('(a8) le même chemin sur un bloc d\'avant qui porte les clés mortes de #900 : le décochage s\'écrit aussi', async () => {
+        const f = formulaire({ jetons: { actif: false, nombre: 2, delaiDuree: 2, delaiActif: true, repriseActif: true } });
+        await f.win.chargerPratiquePourModif('PR');
+        f.elements['mat-jetons-actif'].checked = true;
+        f.store.test_pratiquesConfigurables = f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables));
+        expect(f.store.test_pratiquesConfigurables[0].jetons).toMatchObject({ actif: true, delaiActif: true, repriseActif: true });
+        f.interne.reposerInstantaneJetonsMat();
+        f.elements['mat-jetons-actif'].checked = false;
+        const ecrite = f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables));
+        expect(ecrite[0].jetons.actif).toBe(false);
+    });
+
+    it('(a9) un nombre négatif tapé dans le champ de la reprise vaut 0, jamais « sans compter » ; vide, sans compter', async () => {
+        const f = formulaire({ jetons: { actif: true, nombre: 2, delaiDuree: 2 } });
+        await f.win.chargerPratiquePourModif('PR');
+        f.elements['mat-jetons-nombre-reprise'].value = '-1';
+        expect(f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables))[0].jetons.nombreReprise).toBe(0);
+        f.elements['mat-jetons-nombre-reprise'].value = '';
+        expect(f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables))[0].jetons.nombreReprise).toBeNull();
+    });
+
     it('(a6) la décision d\'écrire, seule : `blocJetonsAEcrireMat`', () => {
         const f = formulaire({});
         const bloc = { actif: false, nombre: 2 };
