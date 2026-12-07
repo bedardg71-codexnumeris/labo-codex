@@ -415,8 +415,8 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         return { repere, fichier, textes: s.split('\n').filter((l) => l.startsWith('> ')).map((l) => l.slice(2).trim()) };
     });
     // ↻ 6 déc. 2026 (finition du lot « fiches de la notation », point 4 de (f), consigne de Cowork) : dans R1, la phrase du
-    // formatif est REMPLACÉE par les deux phrases proposées au rapport du lot (f), marquées MOT PROPOSÉ dans le glossaire et
-    // pas encore relues par Grégoire. Le reste de R1 est celui du 28 nov., mot pour mot ; le fichier validé reste intact.
+    // formatif est REMPLACÉE par les deux phrases proposées au rapport du lot (f), validées par Grégoire le 6 déc. 2026
+    // (3 h 10), texte inchangé. Le reste de R1 est celui du 28 nov., mot pour mot ; le fichier validé reste intact.
     const R1_FORMATIF_DU_28_NOV = ' Un travail formatif reçoit une pondération de 0 : il reste hors de la note, et cela ne change pas la famille.';
     const R1_FORMATIF_PROPOSE = ' Dans une pratique cumulative, un travail formatif reçoit une pondération de 0 : ce travail reste hors de la note et la pratique reste cumulative. Dans une pratique hybride, la pondération ne décide pas : c\'est le bloc où la production est rangée qui décide si la production entre dans la note.';
     const telQuAujourdhui = (repere, texte) => {

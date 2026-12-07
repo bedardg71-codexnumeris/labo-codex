@@ -285,6 +285,6 @@ test('D · une pratique à deux blocs : l\'écran simple n\'offre plus de régle
     await page.locator('.navigation-vue-simple [data-onglet="simple-pratique"]').click();
     await expect(page.locator('#vs-bloc-regle')).toBeVisible();
     await expect(page.locator('#vs-bloc-regle [data-action="VueSimple.regler"]')).toHaveCount(0);
-    await expect(page.locator('#vs-bloc-regle')).toContainText('Ce réglage de ta pratique ne se change pas dans la vue simple.');   // ↻ 4 déc. 2026 (fermer la notation) : mot proposé
+    await expect(page.locator('#vs-bloc-regle')).toContainText('La règle de cette pratique se change en vue étendue.');   // ↻ 6 déc. 2026 (Grégoire, 3 h 10) : retour à la phrase d'avant le lot
     expect(erreurs).toEqual([]);
 });

@@ -48,7 +48,7 @@ describe('Cas 1 · la fiche d\'une hybride dont le bloc Obligatoires est coché 
     it('« Ta note, en clair » : les deux phrases acceptées, mot pour mot, puis la terminale', () => {
         expect(F.phrasesEnClair(etat, vide, true).map(sansInsecables)).toEqual([
             'Les 6 meilleures des 9 productions du bloc Sélection comptent pour toute la note, tant que le bloc Obligatoires est vide.',
-            'Le bloc Obligatoires ne contient encore aucune production. Dès qu\'il en contiendra une, il comptera pour 35 %.',
+            'Le bloc Obligatoires ne contient encore aucune production. Dès que le bloc Obligatoires contiendra une production, le bloc Obligatoires comptera pour 35 %.',
             'L\'évaluation terminale compte à part, selon sa pondération.'
         ]);
     });
@@ -253,3 +253,5 @@ describe('Cas 4 · « N meilleures évaluations » ne dit plus « sur 10 » ; la
  *   · « des » du profil — `_surOuDes` réduit à « sur » → 1 rouge.
  *   · Cas 4 — la paire d'avant retirée de FORMES_ANTERIEURES_DES_MODELES → 1 rouge.
  */
+
+// ↻ 6 déc. 2026 (Grégoire, 3 h 10) : la phrase du bloc Obligatoires vide nomme le bloc (« Dès que le bloc Obligatoires contiendra une production… »).

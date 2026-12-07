@@ -195,7 +195,17 @@ Mesures prises au navigateur sur la branche et sur `origin/main` : les deux rend
 - Le banc #898 sort des rouges connus sur un vert Chromium.
 - Les trouvailles du point 5 ne sont pas inscrites au BACKLOG par cette session : la consigne dit « décrire seulement ».
 
+### Ajout de 3 h 10 (décision de Grégoire) : deux textes posés, tous les autres mots validés
+
+- **Fiche d'une pratique, bloc Obligatoires vide** (`js/pratiques/fiche-deux-blocs.js`, `_phraseDuBlocVide`) : « Le bloc Obligatoires ne contient encore aucune production. Dès que le bloc Obligatoires contiendra une production, le bloc Obligatoires comptera pour 35 %. », le pourcentage restant calculé. Elle remplace la phrase acceptée le 2 déc. et devient symétrique de celle du bloc Sélection.
+- **Vue simple, sous un réglage non offert** (`js/vue-simple.js`, `regleAutre`) : retour à « La règle de cette pratique se change en vue étendue. ». `pratiqueAutre` garde « Les réglages de cette pratique ne se changent pas dans la vue simple. », validée.
+- **Toutes les marques `MOT PROPOSÉ 2026-12-04` restantes** deviennent « Validé par Grégoire le 6 déc. 2026, texte inchangé » : onze marques dans `js/tableau-notation.js`, `js/pratiques-gestion.js`, `js/donnees-v2.js`, `js/accompagnement-contenu-terme.js` (la phrase du glossaire), `js/pratiques/fiche-deux-blocs.js` et `js/pratiques/pratiques-predefines.js`. Il ne reste aucune marque du 4 déc. dans `js/`. Les tableaux « Mots proposés » des rapports de (e) et de (f) se lisent donc comme validés, sauf `regleAutre` (revenu à l'ancien texte) et la description de « Modèle simple » (celle de `main`).
+- **Non posées**, comme demandé : les trois phrases « facultative » du formulaire du groupe-cours et de l'Aide.
+- **Essais mis à jour** : `tests/unit/fermer-la-notation-point-4-2026-12-04.test.js`, `tests/unit/textes-retouches-1262-2026-12-02.test.js` et `tests/integration/retouches-1262-2026-12-01.spec.js` (la phrase du bloc Obligatoires) ; `tests/integration/fiche-complete-2026-12-02.spec.js` (`regleAutre`) ; `tests/unit/tableau-notation-1.test.js` (une seule marque « proposé » reste au tableau, celle du lot « points » du 29 nov.) ; `sentinelle-familles-par-reglages-2026-11-28` (commentaire). Chacun attendait l'ancien texte mot pour mot : c'est en changeant le texte qu'ils ont rougi, puis suivi.
+- **Preuves de l'ajout** : Vitest entier, 1 022 fichiers, 13 810 essais, verts. Chromium : `fiche-complete-2026-12-02`, `retouches-1262-2026-12-01`, `fermer-la-notation-fiche-lecture-seule`, `fiches-notation-ponderation-vide`, 15 verts sur 15. Jetons des sept fichiers touchés : `20261205fn7`.
+- **Supposé** : la marque écrite est « Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) » ; pour les deux textes posés à 3 h 10, « Validé par Grégoire le 6 déc. 2026 (3 h 10) ». Le geste 2 ci-dessous n'est plus une relecture : la phrase du glossaire est validée.
+
 ### Deux gestes pour Grégoire (aperçu n° 88, Chrome sur l'iPad, espace vide)
 
 1. **Suivi › Étudiant·es.** Un groupe-cours avec une pratique hybride créée en vue simple, deux étudiant·es fictifs, aucune production. ⮕ L'en-tête de la colonne C montre « — », comme chaque cellule.
-2. **Glossaire, « CUM — Cumulative ».** ⮕ Lis les deux phrases du formatif (« Dans une pratique cumulative, un travail formatif reçoit une pondération de 0… ») : c'est un mot proposé, à accepter ou à corriger.
+2. **Glossaire, « CUM — Cumulative ».** ⮕ Les deux phrases du formatif y sont (« Dans une pratique cumulative, un travail formatif reçoit une pondération de 0… »), validées à 3 h 10. Puis, dans la fiche d'une pratique hybride dont le bloc Obligatoires est vide : « Dès que le bloc Obligatoires contiendra une production, le bloc Obligatoires comptera pour … ».

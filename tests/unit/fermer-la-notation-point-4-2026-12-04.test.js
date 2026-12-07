@@ -156,7 +156,7 @@ describe('Point 4 · « Ta note, en clair » quand un bloc utilisé est vide', (
     it('le bloc Obligatoires vide : les deux phrases acceptées le 2 déc. 2026, mot pour mot (inchangées)', () => {
         expect(fiche(config({ nombre: 6, rangement: ranger(SEPT, []) }), SEPT).phrases).toEqual([
             'Les 6 meilleures des 7 productions du bloc Sélection comptent pour toute la note, tant que le bloc Obligatoires est vide.',
-            'Le bloc Obligatoires ne contient encore aucune production. Dès qu\'il en contiendra une, il comptera pour 35 %.'
+            'Le bloc Obligatoires ne contient encore aucune production. Dès que le bloc Obligatoires contiendra une production, le bloc Obligatoires comptera pour 35 %.'
         ]);
     });
 
@@ -196,3 +196,5 @@ describe('Point 4 · « Ta note, en clair » quand un bloc utilisé est vide', (
  *   4. `_phraseDuBlocVide` retirée de la branche du bloc Sélection (retour à « Les 3 meilleures des 0 productions… »)
  *      → rouges : « MOT PROPOSÉ · le bloc Sélection vide », « un bloc utilisé seul et vide », « aucune phrase… ».
  */
+
+// ↻ 6 déc. 2026 (Grégoire, 3 h 10) : la phrase du bloc Obligatoires vide nomme le bloc (« Dès que le bloc Obligatoires contiendra une production… »).

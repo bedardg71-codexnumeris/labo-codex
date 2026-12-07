@@ -992,7 +992,7 @@
             const trimestres = enumererTrimestres();
             trimestres.forEach(trim => {
                 const groupesCours = db.getSync(`${trim.id}_groupesCours`) || [];
-                // #1057 (4 déc. 2026) : comparaison normalisée, et le groupe-cours est nommé. MOT PROPOSÉ 2026-12-04.
+                // #1057 (4 déc. 2026) : comparaison normalisée, et le groupe-cours est nommé. Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.).
                 const norme = (id) => (typeof normaliserIdPratique === 'function' ? normaliserIdPratique(id) : id);
                 groupesCours.forEach(gc => {
                     if (gc && gc.pratiqueId && norme(gc.pratiqueId) === norme(pratiqueId)) {
