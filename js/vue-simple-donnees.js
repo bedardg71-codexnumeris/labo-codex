@@ -510,15 +510,22 @@
        règle du registre (`familleDeduiteDeLaPratique`, lot du 28 nov. 2026), que `vue-simple.js` interroge. */
 
     /**
-     * LA REPRISE DÉCLARÉE (amendement 4, 29 nov. 2026, décision de Grégoire après l'essai sur l'iPad) : EXACTEMENT le bloc
-     * que la fiche de la vue étendue écrit elle-même quand on y coche « Activer » avec 1 jeton (`lireBlocJetonsMat`,
-     * pratiques-gestion.js ; mesuré dans le navigateur le 29 nov.). La fiche affiche alors 1 et reste modifiable. Ce bloc
-     * plat n'a qu'UN nombre, qui vaut pour le délai et pour la reprise : il donne donc aussi un jeton de délai (2 jours), et
-     * la reprise ciblée y est active, comme dans une fiche qu'on vient de cocher. La vue simple ne compte pas les jetons et
-     * n'en accorde aucun : ce compte reste en vue étendue.
+     * LA REPRISE DÉCLARÉE (amendement 4, 29 nov. 2026, décision de Grégoire après l'essai sur l'iPad) : le bloc plat que la
+     * fiche de la vue étendue lit et écrit (`lireBlocJetonsMat`, pratiques-gestion.js), la reprise ciblée active comme dans
+     * une fiche qu'on vient de cocher.
+     * ↻ JETONS SÉPARÉS (décision de Grégoire, 4 déc. 2026, 19 h 05) : elle n'offre QUE des reprises. `nombreDelai: 0` :
+     * aucun jeton de délai (il n'existe que s'il est activé dans la fiche, « sans déclaration, pas de jetons »). Avant, le
+     * bloc n'avait qu'UN nombre (`nombre: 1`), qui donnait aussi un délai de deux jours. `nombreReprise: null` : une reprise
+     * offerte SANS COMPTER, qui n'a pas de maximum ; la vue simple ne compte pas les jetons, le PDF dit le nombre de reprises
+     * faites, sans « sur N ». La fiche montre le champ vide et reste modifiable.
      */
     function blocRepriseDeclaree() {
-        return { actif: true, nombre: 1, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' };
+        return { actif: true, nombreDelai: 0, nombreReprise: null, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' };
+    }
+
+    /** Le bloc porte-t-il déjà un réglage de nombres (l'ancien `nombre` unique, ou les deux nombres séparés) ? */
+    function _blocRegle(bloc) {
+        return !!bloc && (bloc.nombre !== undefined || bloc.nombreDelai !== undefined || bloc.nombreReprise !== undefined);
     }
 
     /** Les jetons de la pratique sont-ils réglés AILLEURS que dans le bloc plat de la fiche (`configuration.jetons`,
@@ -530,14 +537,14 @@
 
     /**
      * Offre ou retire la reprise, dans le bloc plat que la fiche lit et écrit. OFFRIR : un bloc déjà réglé (il porte un
-     * nombre) est rallumé tel quel ; sinon, le bloc de départ (`blocRepriseDeclaree`). RETIRER : le bloc est éteint, ses
+     * nombre, l'ancien unique ou les deux séparés : `_blocRegle`) est rallumé tel quel ; sinon, le bloc de départ (`blocRepriseDeclaree`). RETIRER : le bloc est éteint, ses
      * valeurs gardées, comme quand la fiche décoche « Activer ». Rien d'autre ne bouge : aucun résultat, aucune reprise déjà
      * faite (elles se lisent sur les évaluations, pas ici). Pure.
      */
     function poserReprise(pratique, offerte) {
         const p = _copie(pratique);
         const bloc = (p.jetons && typeof p.jetons === 'object') ? p.jetons : null;
-        if (offerte) p.jetons = (bloc && bloc.nombre !== undefined) ? Object.assign({}, bloc, { actif: true }) : blocRepriseDeclaree();
+        if (offerte) p.jetons = _blocRegle(bloc) ? Object.assign({}, bloc, { actif: true }) : blocRepriseDeclaree();
         else p.jetons = Object.assign({}, bloc || {}, { actif: false });
         return p;
     }

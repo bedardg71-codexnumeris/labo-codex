@@ -173,7 +173,7 @@ describe('#853 · aller-retour : formulaire de gestion → pratique enregistrée
             const f = monterFormulaire(pratique);
             await f.win.chargerPratiquePourModif('PR');
             expect(NOTE_AFFICHEE(f)).toBe(true);
-            for (const id of ['mat-jetons-actif', 'mat-delai-sur-reprise', 'mat-delai-duree', 'mat-jetons-nombre']) {
+            for (const id of ['mat-jetons-actif', 'mat-delai-sur-reprise', 'mat-delai-duree', 'mat-jetons-nombre-delai', 'mat-jetons-nombre-reprise']) {   // jetons séparés (7 déc. 2026) : deux nombres
                 expect(f.elements[id].disabled, id).toBe(true);
             }
             f.elements['mat-delai-sur-reprise'].checked = true;   // une case désactivée ne se coche pas ; le mutateur ne doit rien en faire

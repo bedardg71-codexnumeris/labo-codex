@@ -138,7 +138,7 @@ describe('A · ce que chaque bouton installe, et la famille déduite ensuite', (
             expect(p.configuration.portfolio).toMatchObject(cas.portfolio);
             if (cas.reprise) {
                 // ↻ amendement 4 (E) : le bloc PLAT que la fiche de la vue étendue écrit elle-même avec 1 jeton ; rien dans `configuration.jetons`.
-                expect(p.jetons).toEqual({ actif: true, nombre: 1, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' });
+                expect(p.jetons).toEqual({ actif: true, nombreDelai: 0, nombreReprise: null, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' });
                 expect(p.configuration.jetons).toBeUndefined();
             } else {
                 expect(p.configuration.jetons).toBeUndefined();
@@ -149,13 +149,14 @@ describe('A · ce que chaque bouton installe, et la famille déduite ensuite', (
         });
     }
 
-    it('la reprise déclarée, lue par le moteur : jetons actifs, UN jeton de reprise ; le bloc plat donne aussi un jeton de délai et la reprise ciblée (↻ amendement 4)', async () => {
+    // ↻ JETONS SÉPARÉS (décision de Grégoire, 4 déc. 2026, 19 h 05 ; lot du 7 déc.) : la vue simple n'offre QUE des reprises,
+    // sans compter ; plus de jeton de délai (avant : UN nombre pour les deux, donc 1 délai de 2 jours offert sans être demandé).
+    it('la reprise déclarée, lue par le moteur : jetons actifs, des reprises SANS MAXIMUM, AUCUN jeton de délai, la reprise ciblée (↻ jetons séparés)', async () => {
         const p = await creerHybride({ reprise: true, methode: 'tous' });
         const lu = b.win.configJetonsResolueDeLaPratique(p);
         expect(lu.actif).toBe(true);
-        expect(lu.reprise).toMatchObject({ nombre: 1, archiverOriginale: true });
-        // Le bloc de la fiche n'a qu'UN nombre, pour le délai et pour la reprise : c'est dit au rapport, pas caché ici.
-        expect(lu.delai).toMatchObject({ nombre: 1, dureeJours: 2 });
+        expect(lu.reprise).toMatchObject({ nombre: Infinity, sansMaximum: true, archiverOriginale: true });
+        expect(lu.delai).toMatchObject({ nombre: 0, dureeJours: 2 });   // BREAK-TEST : rouge si la vue simple offre encore un délai
         expect(lu.repriseCiblee.actif).toBe(true);
     });
 
@@ -436,11 +437,12 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
         expect(html).toContain('<button type="button" class="btn btn-neutre" data-action="VueSimple.retourFamilles">Revenir aux trois familles de pratiques</button>');
     });
 
-    it('E · la reprise est écrite sous la forme EXACTE de la fiche de la vue étendue (mesurée dans le navigateur le 29 nov.) ; la fiche la lit modifiable', async () => {
+    it('E · la reprise est écrite dans le bloc plat de la fiche de la vue étendue (↻ jetons séparés, 7 déc. 2026 : les deux nombres) ; la fiche la lit modifiable', async () => {
         const p = await creerHybride({ reprise: true, methode: 'tous' });
-        expect(p.jetons).toEqual({ actif: true, nombre: 1, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' });
+        expect(p.jetons).toEqual({ actif: true, nombreDelai: 0, nombreReprise: null, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' });
         expect(b.D.jetonsReglesAilleurs(p)).toBe(false);          // ni `configuration.jetons`, ni `config.jetons` : la fiche reste modifiable
-        expect(b.win.configJetonsResolueDeLaPratique(p).delai.nombre).toBe(1);   // le nombre que la fiche affiche dans « jetons alloués »
+        expect(b.win.configJetonsResolueDeLaPratique(p).delai.nombre).toBe(0);   // jetons séparés : aucun délai
+        expect(b.win.repriseSansMaximum(b.win.configJetonsResolueDeLaPratique(p))).toBe(true);   // la fiche laisse son champ vide
     });
 
     it('D9 · « La reprise » au réglage : lue par la règle de déduction ; « Régler » l\'offre ou la retire, et la famille suit', async () => {
@@ -458,7 +460,7 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
         b.win.document.getElementById('vs-reprise-offerte').checked = true;
         await b.VS.enregistrerReglage();
         let p = b.pratiqueDuGroupe();
-        expect(p.jetons).toEqual({ actif: true, nombre: 1, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' });
+        expect(p.jetons).toEqual({ actif: true, nombreDelai: 0, nombreReprise: null, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' });
         // ↻ amendement 5 : le nom posé par l'application suit la famille ; rien d'autre n'a bougé dans la pratique.
         expect(p.nom).toBe('Hybride');
         expect(Object.assign({}, p, { jetons: avant.jetons, nom: avant.nom })).toEqual(avant);
@@ -470,7 +472,7 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
         b.win.document.getElementById('vs-reprise-offerte').checked = false;
         await b.VS.enregistrerReglage();
         p = b.pratiqueDuGroupe();
-        expect(p.jetons).toEqual(Object.assign({ actif: true, nombre: 1, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' }, { actif: false }));
+        expect(p.jetons).toEqual(Object.assign({ actif: true, nombreDelai: 0, nombreReprise: null, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' }, { actif: false }));
         expect(reprise()).toBe('Tu n’offres pas de possibilité de reprise.');
         expect(p.nom).toBe('Cumulative');
         expect(ligne()).toBe('Cumulative');

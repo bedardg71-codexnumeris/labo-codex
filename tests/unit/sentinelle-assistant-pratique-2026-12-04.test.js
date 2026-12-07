@@ -242,7 +242,7 @@ describe('C · l\'écriture : chaque réponse écrit un champ que la fiche lit d
     it('la reprise écrit le bloc de jetons de la fiche (écrivain de la vue simple) et le nombre répondu', async () => {
         const p = await creer({ ...CUMUL, repriseOfferte: 'oui', resultatsQuiComptent: 'tous', inscription: 'points', nombreJetons: 4 });
         expect(p.type).toBe('sommative');
-        expect(p.jetons).toEqual({ ...win.VueSimpleDonnees.blocRepriseDeclaree(), nombre: 4 });
+        expect(p.jetons).toEqual({ ...win.VueSimpleDonnees.blocRepriseDeclaree(), nombreReprise: 4 });   // jetons séparés (7 déc. 2026) : le nombre de reprises, aucun délai
         expect(famille(p).hybrideParReprises).toBe(true);
     });
 
@@ -373,6 +373,31 @@ describe('D · la modification : le verdict d\'abord, et la règle 0', () => {
         expect(apres.type).toBe('sommative');
         expect(apres.jetons.actif).toBe(false);
         expect(famille(apres).cle).toBe('sommative');
+    });
+});
+
+describe('D bis · jetons séparés (7 déc. 2026) : l\'assistant règle le nombre de REPRISES', () => {
+    const SANS_MAX = () => ({ id: 'p-vs', nom: 'Hybride de la vue simple', type: 'sommative', variante: 'classique', pratiques: ['SOM'], dansBibliotheque: true,
+        configuration: { inscription: 'points' }, calcul_note: { methode: 'moyenne_ponderee' }, reglesSpeciales: ['aucune'],
+        jetons: { actif: true, nombreDelai: 0, nombreReprise: null, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' } });
+
+    it('une reprise sans maximum, traversée sans toucher au champ (il montre 1) : elle reste sans maximum', async () => {
+        store = ENREGISTREES().concat([SANS_MAX()]);
+        const apres = await reenregistrer('p-vs', (r) => { expect(r.nombreJetons).toBeUndefined(); r.nombreJetons = 1; });
+        expect(apres.jetons).toEqual(SANS_MAX().jetons);
+    });
+
+    it('un nombre répondu s\'écrit dans `nombreReprise` ; le délai ne bouge pas', async () => {
+        store = ENREGISTREES().concat([SANS_MAX()]);
+        const apres = await reenregistrer('p-vs', (r) => { r.nombreJetons = 4; });
+        expect(apres.jetons).toEqual(Object.assign(SANS_MAX().jetons, { nombreReprise: 4 }));
+    });
+
+    it('le stock : un bloc d\'avant (`nombre: 3`) relu 3 ; changé à 5, la reprise vaut 5 et le délai garde 3', async () => {
+        store = ENREGISTREES();
+        const apres = await reenregistrer('p-hyb', (r) => { expect(r.nombreJetons).toBe(3); r.nombreJetons = 5; });
+        expect(apres.jetons).toMatchObject({ nombre: 3, nombreReprise: 5 });
+        expect(apres.jetons.nombreDelai).toBeUndefined();
     });
 });
 

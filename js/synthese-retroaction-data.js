@@ -1337,7 +1337,9 @@
         ].filter(t => t.actif).map(t => ({
             nom:           t.nom,
             utilises:      t.utilisations.length,
-            max:           t.max,
+            // Jetons séparés (décision de Grégoire, 4 déc. 2026) : une reprise offerte sans compter n'a pas de maximum.
+            // `max: null` : le PDF dit le nombre de reprises faites, sans « sur N ». Plus jamais « 2 utilisés sur 1 ».
+            max:           Number.isFinite(t.max) ? t.max : null,
             artefacts:     t.utilisations
         }));
 

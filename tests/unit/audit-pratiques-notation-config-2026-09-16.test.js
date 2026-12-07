@@ -1130,7 +1130,14 @@ describe('lot N6 · une pratique NEUVE ne porte plus les champs sans lecteur (#9
     it('formulaire · standards enregistré : ni `varianteCalcul`, ni `decouplerPN`, ni `delaiActif` / `repriseActif`', async () => {
         const b = monter(jeuSTD({ a6Valide: true }));
         const p0 = await creerParAssistant(b, REPONSES_STD('derniers', { minAvantCalculFormatif: 2 }));
-        const { ecrite } = await enregistrerParFormulaire(p0);
+        const { ecrite: intouchee } = await enregistrerParFormulaire(p0);
+        // ↻ Jetons séparés (7 déc. 2026) : sans geste sur les jetons, le bloc porté est gardé tel quel.
+        expect(intouchee.jetons).toEqual(p0.jetons);
+        // Un geste sur les jetons (la durée du délai) : le bloc plat du formulaire est écrit.
+        const f = monterFormulaire(p0);
+        await f.win.chargerPratiquePourModif(p0.id);
+        f.elements['mat-delai-duree'].value = 5;
+        const ecrite = f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables))[0];
         expect(ecrite.configuration.varianteCalcul).toBeUndefined();
         expect('decouplerPN' in ecrite.configuration.portfolio).toBe(false);
         expect(ecrite.jetons).toBeDefined();                                               // le bloc plat du formulaire est écrit…

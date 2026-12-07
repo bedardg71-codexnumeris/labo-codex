@@ -123,7 +123,7 @@ function formulaire(pratique) {
     };
     chargerScript('js/pratiques/editeur-cibles.js', globaux, win);
     chargerScript('js/evaluation-jetons.js', Object.assign({ obtenirIdPratiqueActive: () => null }, globaux), win);
-    chargerAvecInterne('js/pratiques-gestion.js', globaux, win, ['appliquerFormulaireDansCollection']);
+    chargerAvecInterne('js/pratiques-gestion.js', globaux, win, ['appliquerFormulaireDansCollection', 'reposerInstantaneJetonsMat']);
     return { win, store, elements, radios, interne: win.__audit['pratiques-gestion.js'] };
 }
 /** La famille déduite d'une pratique, par le VRAI registre et le vrai lecteur des jetons de la fenêtre du banc. */
@@ -133,7 +133,7 @@ function familleDe(f, pratique) {
     return reg.familleDeduiteDeLaPratique(pratique);
 }
 const lu = (f) => ({
-    actif: f.elements['mat-jetons-actif'].checked, nombre: f.elements['mat-jetons-nombre'].value, duree: f.elements['mat-delai-duree'].value,
+    actif: f.elements['mat-jetons-actif'].checked, delai: f.elements['mat-jetons-nombre-delai'].value, reprise: f.elements['mat-jetons-nombre-reprise'].value, duree: f.elements['mat-delai-duree'].value,
     ciblee: f.elements['mat-jeton-ciblee-actif'].checked, archiver: f.radios[0].checked
 });
 
@@ -143,7 +143,7 @@ describe('B · le formulaire affiche ce que le moteur résout', () => {
     it('(a) une pratique sans réglage : la case s\'affiche DÉCOCHÉE, avec les valeurs du défaut pré-remplies', async () => {
         const f = formulaire({});
         await f.win.chargerPratiquePourModif('PR');
-        expect(lu(f)).toEqual({ actif: false, nombre: 2, duree: 2, ciblee: true, archiver: true });
+        expect(lu(f)).toEqual({ actif: false, delai: 2, reprise: 2, duree: 2, ciblee: true, archiver: true });
     });
 
     it('(a2) l\'enregistrer SANS toucher aux jetons n\'écrit aucun bloc : son badge reste CUM, l\'élève ne reçoit rien de neuf', async () => {
@@ -166,7 +166,7 @@ describe('B · le formulaire affiche ce que le moteur résout', () => {
         await f.win.chargerPratiquePourModif('PR');
         f.elements['mat-jetons-actif'].checked = true;
         const ecrite = f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables));
-        expect(ecrite[0].jetons).toMatchObject({ actif: true, nombre: 2, delaiDuree: 2 });
+        expect(ecrite[0].jetons).toMatchObject({ actif: true, nombreDelai: 2, nombreReprise: 2, delaiDuree: 2 });   // jetons séparés (7 déc. 2026)
         expect(moteur(ecrite[0]).obtenirConfigJetons().actif).toBe(true);
         expect(familleDe(f, ecrite[0])).toMatchObject({ sigle: 'HYB', motif: 'reprise' });
     });
@@ -174,17 +174,61 @@ describe('B · le formulaire affiche ce que le moteur résout', () => {
     it('(a4) RÉGLER un champ des jetons sans cocher écrit aussi le bloc (un refus explicite, avec la valeur réglée)', async () => {
         const f = formulaire({});
         await f.win.chargerPratiquePourModif('PR');
-        f.elements['mat-jetons-nombre'].value = 3;
+        f.elements['mat-jetons-nombre-reprise'].value = 3;
         const ecrite = f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables));
-        expect(ecrite[0].jetons).toMatchObject({ actif: false, nombre: 3 });
+        expect(ecrite[0].jetons).toMatchObject({ actif: false, nombreDelai: 2, nombreReprise: 3 });
         expect(familleDe(f, ecrite[0]).sigle).toBe('CUM');
     });
 
-    it('(a5) une pratique qui PORTE un bloc le voit récrit à chaque enregistrement, comme avant', async () => {
-        const f = formulaire({ jetons: { actif: true, nombre: 3, delaiDuree: 4, repriseOriginale: 'archiver', cibleeActif: false } });
+    // ↻ Jetons séparés (7 déc. 2026) : un bloc porté n'est récrit que par un geste sur les jetons ; sans geste, gardé tel quel
+    // (avant : récrit à chaque enregistrement ; un bloc d'avant serait passé aux deux nombres sans qu'on y touche).
+    it('(a5) une pratique qui PORTE un bloc : gardé TEL QUEL sans geste sur les jetons, récrit après un geste', async () => {
+        const bloc = { actif: true, nombre: 3, delaiDuree: 4, repriseOriginale: 'archiver', cibleeActif: false };
+        const f = formulaire({ jetons: clone(bloc) });
         await f.win.chargerPratiquePourModif('PR');
+        expect(lu(f)).toMatchObject({ delai: 3, reprise: 3 });   // le stock : le nombre unique vaut pour les deux
         const ecrite = f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables));
-        expect(ecrite[0].jetons).toMatchObject({ actif: true, nombre: 3, delaiDuree: 4, cibleeActif: false });
+        expect(ecrite[0].jetons).toEqual(bloc);
+        f.elements['mat-jetons-nombre-delai'].value = 1;
+        const apresGeste = f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables));
+        expect(apresGeste[0].jetons).toMatchObject({ actif: true, nombreDelai: 1, nombreReprise: 3, delaiDuree: 4, cibleeActif: false });
+        expect('nombre' in apresGeste[0].jetons).toBe(false);
+    });
+
+    // Jetons séparés (7 déc. 2026), trouvé sous Chromium : cocher, enregistrer, DÉCOCHER, enregistrer. Le décochage revient à
+    // l'état de l'ouverture ; sans le témoin reposé après l'écriture, il ne s'écrivait pas et le badge restait HYB.
+    it('(a7) cocher puis décocher, chacun enregistré : le décochage s\'écrit (le témoin suit le bloc enregistré)', async () => {
+        const f = formulaire({});
+        await f.win.chargerPratiquePourModif('PR');
+        f.elements['mat-jetons-actif'].checked = true;
+        f.store.test_pratiquesConfigurables = f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables));
+        expect(f.store.test_pratiquesConfigurables[0].jetons.actif).toBe(true);
+        f.interne.reposerInstantaneJetonsMat();
+        f.elements['mat-jetons-actif'].checked = false;
+        const ecrite = f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables));
+        expect(ecrite[0].jetons.actif).toBe(false);   // BREAK-TEST : rouge sans `reposerInstantaneJetonsMat`
+        expect(familleDe(f, ecrite[0]).sigle).toBe('CUM');
+    });
+
+    it('(a8) le même chemin sur un bloc d\'avant qui porte les clés mortes de #900 : le décochage s\'écrit aussi', async () => {
+        const f = formulaire({ jetons: { actif: false, nombre: 2, delaiDuree: 2, delaiActif: true, repriseActif: true } });
+        await f.win.chargerPratiquePourModif('PR');
+        f.elements['mat-jetons-actif'].checked = true;
+        f.store.test_pratiquesConfigurables = f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables));
+        expect(f.store.test_pratiquesConfigurables[0].jetons).toMatchObject({ actif: true, delaiActif: true, repriseActif: true });
+        f.interne.reposerInstantaneJetonsMat();
+        f.elements['mat-jetons-actif'].checked = false;
+        const ecrite = f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables));
+        expect(ecrite[0].jetons.actif).toBe(false);
+    });
+
+    it('(a9) un nombre négatif tapé dans le champ de la reprise vaut 0, jamais « sans compter » ; vide, sans compter', async () => {
+        const f = formulaire({ jetons: { actif: true, nombre: 2, delaiDuree: 2 } });
+        await f.win.chargerPratiquePourModif('PR');
+        f.elements['mat-jetons-nombre-reprise'].value = '-1';
+        expect(f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables))[0].jetons.nombreReprise).toBe(0);
+        f.elements['mat-jetons-nombre-reprise'].value = '';
+        expect(f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables))[0].jetons.nombreReprise).toBeNull();
     });
 
     it('(a6) la décision d\'écrire, seule : `blocJetonsAEcrireMat`', () => {
@@ -193,14 +237,16 @@ describe('B · le formulaire affiche ce que le moteur résout', () => {
         const ecrire = f.win.blocJetonsAEcrireMat;
         expect(ecrire(undefined, bloc, JSON.stringify(bloc))).toBeUndefined();              // sans bloc, intouché : rien
         expect(ecrire(undefined, { actif: true, nombre: 2 }, JSON.stringify(bloc))).toEqual({ actif: true, nombre: 2 });   // sans bloc, touché
-        expect(ecrire({ actif: false }, bloc, JSON.stringify(bloc))).toBe(bloc);            // un bloc porté : récrit
+        const porte = { actif: false };
+        expect(ecrire(porte, bloc, JSON.stringify(bloc))).toBe(porte);                    // un bloc porté, intouché : gardé (7 déc. 2026)
+        expect(ecrire(porte, { actif: true, nombre: 2 }, JSON.stringify(bloc))).toEqual({ actif: true, nombre: 2 });   // un bloc porté, touché : récrit
         expect(ecrire(undefined, bloc, null)).toBeUndefined();                             // aucune fiche ouverte : rien
     });
 
     it('une pratique « non » (bloc plat `actif: false`) : décochée', async () => {
         const f = formulaire({ jetons: { actif: false, nombre: 3, delaiDuree: 4, repriseOriginale: 'archiver', cibleeActif: true } });
         await f.win.chargerPratiquePourModif('PR');
-        expect(lu(f)).toEqual({ actif: false, nombre: 3, duree: 4, ciblee: true, archiver: true });
+        expect(lu(f)).toEqual({ actif: false, delai: 3, reprise: 3, duree: 4, ciblee: true, archiver: true });
     });
 
     it('un bloc plat sans « reprise ciblée » ni « l\'original » : l\'écran dit « non », comme le moteur (avant : « oui »)', async () => {

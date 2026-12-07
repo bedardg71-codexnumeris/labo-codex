@@ -130,7 +130,7 @@ test('une cumulative sans réglage : enregistrer sans toucher aux jetons n\'écr
         await sauvegarderConfigPratiqueMat();
     });
     rangee = await pratiqueRangee(page, 'PR_BANC_SANS_REGLAGE');
-    expect(rangee.jetons).toMatchObject({ actif: true, nombre: 2 });
+    expect(rangee.jetons).toMatchObject({ actif: true, nombreDelai: 2, nombreReprise: 2 });   // jetons séparés (7 déc. 2026)
     await expect(badge).toHaveText('HYB');
     await expect(badge).toHaveAttribute('title', 'Hybride : cette pratique offre des jetons de reprise.');
     await expect(phrase).not.toHaveClass(/u-hide/);

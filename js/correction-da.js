@@ -62,7 +62,7 @@
     // { [da]: … } — un conflit (les deux DA présents) ne se fusionne pas : il est compté,
     // et la clé n'est pas réécrite (voir `transformer`).
     // `estVide(entrée)` (facultatif) : une entrée VIDE sous le nouveau DA n'est pas un conflit,
-    // elle est remplacée — rien ne s'y perd (les jetons : `initialiserJetonsEtudiant` pose `{}`).
+    // elle est remplacée — rien ne s'y perd (les jetons : `initialiserJetonsEtudiant`, retirée le 7 déc. 2026 (#721), posait `{}` ; le stock en garde).
     function cleDObjet(obj, ancien, nouveau, etat, estVide) {
         if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return 0;
         const cles = Object.keys(obj).filter((k) => memeDA(k, ancien));

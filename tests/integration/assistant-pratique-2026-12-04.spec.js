@@ -145,7 +145,7 @@ for (const taille of TAILLES) {
 
         // Les réglages portent les mots de la fiche, lus dans la fiche.
         expect(await etape(page)).toBe('reglages-cumul');
-        const fiche = await page.evaluate(() => ({ jetons: document.querySelector('label[for="mat-jetons-nombre"]').textContent.trim(),
+        const fiche = await page.evaluate(() => ({ jetons: document.querySelector('label[for="mat-jetons-nombre-reprise"]').textContent.trim().replace(/\s*:$/, ''),
             retenir: document.querySelector('label[for="mat-selection-nombre"]').textContent.trim(),
             inscription: window.VueSimple.MOTS.inscription }));
         const reglages = page.locator('#modalWizardPratiqueV2 #wizard-v2-contenu');
@@ -167,7 +167,7 @@ for (const taille of TAILLES) {
         expect(neuve.type).toBe('standards');
         expect(neuve.configuration.inscription).toBe('points');
         expect(neuve.configuration.portfolio).toMatchObject({ methodeSelection: 'meilleurs', nombreARetenir: 3 });
-        expect(neuve.jetons).toMatchObject({ actif: true, nombre: 2 });
+        expect(neuve.jetons).toMatchObject({ actif: true, nombreDelai: 0, nombreReprise: 2 });   // jetons séparés (7 déc. 2026) : le nombre de reprises, aucun délai
         expect(await page.evaluate((p) => { const f = window.familleDeduiteDeLaPratique(p); return [f.cle, f.hybrideParReprises]; }, neuve)).toEqual(['standards', true]);
         expect(erreurs).toEqual([]);
     });
