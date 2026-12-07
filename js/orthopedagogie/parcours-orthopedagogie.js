@@ -7,17 +7,20 @@
    et 2 de l'orthopédagogie, § 9 et § 8). Son modèle : le « Nous faisons » de « Mettre ta classe en place »
    (js/parcours-classe.js). Le moteur (js/parcours-moteur.js) est réemployé.
 
-   · IL NE DÉMARRE JAMAIS DE LUI-MÊME. Deux entrées : la ligne du menu de la vue d'orthopédagogie, et l'offre posée sur
-     l'écran des trois questions (js/orthopedagogie/hote-orthopedagogie.js).
-   · IL N'EST PAS AU PANNEAU « ASSISTANCE » : il ne s'y inscrit pas (`Assistance.enregistrer` n'est pas appelé), ne porte
-     pas de numéro et ne retient rien sur l'appareil. « Plus tard » ferme la bulle ; relancé, il repart de la première
-     étape qui reste à faire.
+   · IL NE DÉMARRE JAMAIS DE LUI-MÊME. Deux entrées : « Assistance », dans le menu de la vue d'orthopédagogie (lot 3 de
+     la navigation, 7 déc. 2026 : le panneau, dans la vue, n'offre que ce parcours ; js/assistance.js), et l'offre posée
+     sur l'écran des trois questions (js/orthopedagogie/hote-orthopedagogie.js).
+   · IL NE S'INSCRIT PAS AU REGISTRE DE L'ASSISTANCE (`Assistance.enregistrer` n'est pas appelé) : hors de la vue, le
+     panneau ne le montre pas ; il ne porte pas de rang et ne retient rien sur l'appareil. « Plus tard » ferme la bulle ;
+     relancé, il repart de la première étape qui reste à faire.
    · CE QUI EXISTE FAIT L'ÉTAPE (la règle du parcours 3 depuis #1273) : un service déjà créé, un processus déjà
      enregistré, une intervention déjà au dossier ne bloquent rien ; le parcours va droit à ce qui reste.
    · Chaque étape avance quand l'état est RÉELLEMENT atteint, lu dans la page de la vue ou dans le magasin.
 
-   ⚠ LA NAVIGATION DE LA VUE SERA REFAITE (les onglets monteront dans le bandeau, « Processus et échelle » changera de
-   nom). Pour y survivre : chaque contrôle visé l'est par un repère stable, tenu dans `REPERES` et nulle part ailleurs ;
+   LA NAVIGATION DE LA VUE A ÉTÉ REFAITE le 7 déc. 2026 (lot 3) : les deux onglets sont dans le bandeau du haut
+   (#ortho-navigation, hors de l'hôte), « Processus et échelle » est devenu « Réglages du service », et sa deuxième rangée
+   (#ortho-sous-navigation) sépare « Processus » et « Échelle » en deux écrans. Les bulles 3 et 4 se jouent chacune sur
+   son écran. Pour survivre à la suite : chaque contrôle visé l'est par un repère stable, tenu dans `REPERES` et nulle part ailleurs ;
    le nom d'un onglet ou d'une section est LU à l'écran (`nomDe`), jamais recopié ; le libellé d'un bouton vient du
    point unique de la vue (`VueOrthopedagogie.MOTS`).
 
@@ -37,8 +40,11 @@
     var HOTE = '#orthopedagogie-hote';
     var REPERES = {
         page: '.ortho-page',
-        ongletDossiers: '.ortho-onglet[data-action="VueOrthopedagogie.aller"][data-param="dossiers"]',
-        ongletReglages: '.ortho-onglet[data-action="VueOrthopedagogie.aller"][data-param="reglages"]',
+        // Dans le bandeau du haut, hors de l'hôte (`DANS_LE_BANDEAU`)
+        ongletDossiers: '#ortho-navigation [data-action="VueOrthopedagogie.aller"][data-param="dossiers"]',
+        ongletReglages: '#ortho-navigation [data-action="VueOrthopedagogie.aller"][data-param="processus"]',
+        sousProcessus: '#ortho-sous-navigation [data-action="VueOrthopedagogie.aller"][data-param="processus"]',
+        sousEchelle: '#ortho-sous-navigation [data-action="VueOrthopedagogie.aller"][data-param="echelle"]',
         // L'écran des trois questions (dessiné par js/rencontres.js), et celui du choix d'un service
         questions: '#ortho-avant-service',
         dateDebut: '#rencontres-dateDebut',
@@ -47,7 +53,7 @@
         eleves: '#rencontres-eleves',
         creerService: '[data-action="creerMonService"]',
         choisirService: '[data-action="HoteOrthopedagogie.activer"]',
-        // « Processus et échelle »
+        // « Réglages du service » : les écrans « Processus » et « Échelle »
         titreProcessus: '#ortho-t-proc',
         titreEchelle: '#ortho-t-ech',
         echelle: '#ortho-echelle',
@@ -95,10 +101,15 @@
 
     function hote() { return document.querySelector(HOTE); }
 
-    /** L'élément d'un repère, dans l'hôte de la vue (le premier), ou rien. */
+    /** Les repères qui vivent dans le bandeau du haut, hors de l'hôte. */
+    var DANS_LE_BANDEAU = { ongletDossiers: true, ongletReglages: true, sousProcessus: true, sousEchelle: true };
+
+    /** L'élément d'un repère, dans l'hôte de la vue ou, pour la navigation, dans le bandeau (le premier), ou rien. */
     function r(nom) {
+        if (!REPERES[nom]) return null;
+        if (DANS_LE_BANDEAU[nom]) return document.querySelector(REPERES[nom]);
         var h = hote();
-        return h && REPERES[nom] ? h.querySelector(REPERES[nom]) : null;
+        return h ? h.querySelector(REPERES[nom]) : null;
     }
 
     function vu(nom) { var e = r(nom); return !!(e && M().visible(e)); }
@@ -120,7 +131,7 @@
 
     // ---------- Ce que la vue montre, ce que le magasin contient ----------
 
-    /** L'écran de la vue : 'creation' | 'choix' | 'dossiers' | 'dossier' | 'reglages', ou '' hors de la vue. */
+    /** L'écran de la vue : 'creation' | 'choix' | 'dossiers' | 'dossier' | 'processus' | 'echelle' | 'interventions', ou '' hors de la vue. */
     function ecran() {
         var p = r('page');
         return p ? String(p.getAttribute('data-ortho-ecran') || '') : '';
@@ -140,9 +151,9 @@
         try { return h && h.requetes ? h.requetes.service() : null; } catch (e) { return null; }
     }
 
-    /** Le service est actif et sa vue est à l'écran (les dossiers, un dossier, ou « Processus et échelle »). */
+    /** Le service est actif et sa vue est à l'écran (les dossiers, un dossier, ou un écran de « Réglages du service »). */
     function serviceOuvert() {
-        return !!service() && ['dossiers', 'dossier', 'reglages'].indexOf(ecran()) !== -1;
+        return !!service() && ['dossiers', 'dossier', 'processus', 'echelle', 'interventions'].indexOf(ecran()) !== -1;
     }
 
     function aUnProcessus() {
@@ -173,9 +184,9 @@
         return {
             titre: titre(),
             temps: 'Nous faisons',
-            // La ligne du menu de la vue
-            menuNom: 'Parcours guidé',
-            menuSous: titre(),
+            // Sa carte dans « Assistance », dans la vue (lot 3 de la navigation, 7 déc. 2026 ; PROPOSÉ, T191 de
+            // TEXTES-2026-12-07-ortho-navigation-et-menu.md). La ligne « Parcours guidé » du menu est retirée.
+            ligne: 'Un parcours te guide pas à pas, de la création de ton service jusqu\'à la relecture d\'un dossier.',
             // L'offre, sur l'écran des trois questions
             offre: 'C\'est ta première fois ? Un parcours te guide pas à pas, de la création de ton service jusqu\'à la relecture d\'un dossier.',
             offreBouton: 'Commencer le parcours'
@@ -323,13 +334,17 @@
         });
     }
 
-    /** Amène la vue à un de ses deux onglets (idempotent : sert aussi à la reprise). */
-    async function allerALOnglet(quel) {
+    /**
+     * Amène la vue à un écran : 'processus', 'echelle', ou 'dossiers' (un dossier ouvert y compte). Idempotent : sert
+     * aussi à la reprise.
+     */
+    async function allerALEcran(quel) {
         if (!serviceOuvert() || !V()) return;
         // Une étape relue depuis un dossier ouvert ne le referme pas : sa bulle se lit sans sa section.
         if (relecture() && ecran() === 'dossier') return;
-        if (quel === 'reglages' ? ecran() !== 'reglages' : ecran() === 'reglages') V().aller(quel);
-        await attendre(function () { return quel === 'reglages' ? ecran() === 'reglages' : ecran() !== 'reglages'; }, 1000);
+        var la = function () { return quel === 'dossiers' ? ['dossiers', 'dossier'].indexOf(ecran()) !== -1 : ecran() === quel; };
+        if (!la()) V().aller(quel);
+        await attendre(la, 1000);
     }
 
     var epOuvertIci = false;   // l'épisode en cours a été ouvert pendant l'étape « Une intervention » (un dossier qui n'en avait pas)
@@ -413,17 +428,20 @@
                     note('Les critères peuvent attendre.')
                 ]));
             },
-            avant: function () { return allerALOnglet('reglages'); },
+            avant: function () { return allerALEcran('processus'); },
             contour: function () { return vu('formProcessus') ? r('enregistrerProcessus') : r('ajouterProcessus'); },
             obstacles: obstacles,
             atteint: FAIT[2]
         },
         {
-            // 4. La même page, section « Échelle du service » : une explication, le bouton est dans la bulle.
+            // 4. L'écran « Échelle » de « Réglages du service » (lot 3, 7 déc. 2026 : il était la seconde section de la même
+            // page) : une explication, le bouton est dans la bulle.
             titre: 'L\'échelle',
             confirme: confirmation(2, 'C\'est fait : ton processus est enregistré.'),
             section: function () { return blocDe('titreEchelle'); },
-            lieuDit: function () { return 'Tu es dans la section « ' + nomDe('titreEchelle', mot('titreEchelle')) + ' » : c\'est là que se trouvent les niveaux.'; },
+            lieuDit: function () {
+                return lieu('ongletReglages', mot('ongletReglages'), 'sousEchelle', mot('sousEchelle'), ' : c\'est là que se trouvent les niveaux.');
+            },
             lignes: function () {
                 return [
                     note('Un niveau dit où en est l\'élève dans un processus, du plus bas au plus haut.'),
@@ -432,9 +450,10 @@
                     relecture() ? null : consigne(clique('Continuer'))
                 ];
             },
-            avant: function () { return allerALOnglet('reglages'); },
-            // La bulle évite l'échelle et les deux onglets de la vue (retouche du 3 déc. 2026 : elle les recouvrait).
-            zones: function () { return [r('echelle'), r('ongletDossiers'), r('ongletReglages')]; },
+            avant: function () { return allerALEcran('echelle'); },
+            // La bulle évite l'échelle et la navigation de la vue (retouche du 3 déc. 2026 : elle la recouvrait ; depuis le
+            // 7 déc., les onglets et la deuxième rangée sont dans le bandeau).
+            zones: function () { return [r('echelle'), r('ongletDossiers'), r('ongletReglages'), r('sousEchelle')]; },
             fleches: function () { return []; },
             atteint: FAIT[3],
             boutons: [{ libelle: 'Continuer', primaire: true, action: function () { echelleVue = true; } }]
@@ -464,7 +483,7 @@
                     consigne(clique(r('ouvrirDossier') ? mot('ouvrirDossier') : mot('relire'), ', à la ligne d\'un·e élève'))
                 ];
             },
-            avant: function () { return allerALOnglet('dossiers'); },
+            avant: function () { return allerALEcran('dossiers'); },
             contour: function () { return r('ouvrirDossier') || r('relireDossier'); },
             // Les dossiers déjà ouverts restent à portée : la bulle les évite, sans flèche (on peut en relire un).
             zones: function () { return [r('dossiersOuverts')]; },
@@ -608,7 +627,7 @@
     // CE QUI EXISTE FAIT L'ÉTAPE : faite, le parcours va droit à la première qui reste (le moteur n'avance que d'une étape
     // à la fois, et ouvrirait chacune : js/parcours-evaluer.js, #1273). Et la page d'une étape quittée (la vue revenue aux
     // dossiers pendant qu'une bulle parle du dossier ouvert) ramène à l'étape qui la retrouve.
-    var PAGE_DE = ['', '', 'reglages', 'reglages', '', 'dossier', 'dossier', 'dossier', 'dossier', 'dossier'];
+    var PAGE_DE = ['', '', 'processus', 'echelle', '', 'dossier', 'dossier', 'dossier', 'dossier', 'dossier'];
     var ETAPE_DU_DOSSIER = 4;   // « Un dossier » : celle qui ramène à un dossier ouvert
     ETAPES.forEach(function (e, k) {
         // Aucune bulle de ce parcours ne coupe ni n'estompe son texte (`entiere`, réglage facultatif du moteur).
@@ -630,7 +649,7 @@
             if (relecture()) return k < M().plusLoin();
             var page = PAGE_DE[k];
             if (page === 'dossier' && ecran() !== 'dossier') { M().allerA(ETAPE_DU_DOSSIER); return false; }
-            if (page === 'reglages' && ecran() !== 'reglages' && !(faite && faite())) { M().allerA(k); return false; }
+            if ((page === 'processus' || page === 'echelle') && ecran() !== page && !(faite && faite())) { M().allerA(k); return false; }
             if (!faite) return false;
             if (!faite()) { vuesAFaire[k] = true; return false; }
             var suite = premiereNonFaite();
@@ -691,16 +710,6 @@
             + '<p><button type="button" class="btn" data-action="ParcoursOrthopedagogie.lancer">' + esc(m.offreBouton) + '</button></p></div>';
     }
 
-    /** La ligne du menu de la vue : ses mots. */
-    function poserMotsDuMenu() {
-        var ligne = document.getElementById('menu-ortho-parcours');
-        if (!ligne) return;
-        var m = mots();
-        var a = ligne.querySelector('[data-ortho-mot="nom"]'), b = ligne.querySelector('[data-ortho-mot="sous"]');
-        if (a) a.textContent = m.menuNom;
-        if (b) b.textContent = m.menuSous;
-    }
-
     window.ParcoursOrthopedagogie = Object.freeze({
         lancer: lancer,
         terminer: terminer,
@@ -712,7 +721,4 @@
         reperes: REPERES,
         premiereNonFaite: premiereNonFaite
     });
-
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poserMotsDuMenu);
-    else poserMotsDuMenu();
 })();

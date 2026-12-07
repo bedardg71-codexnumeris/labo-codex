@@ -453,9 +453,12 @@ document.addEventListener('click', (event) => {
  * `suivi-rencontres`), et pour la vue d'orthopédagogie des mots fixes (« dossiers », « un dossier », « processus et
  * échelle », le type d'un formulaire). Jamais un nom d'élève, jamais un texte saisi, jamais l'identifiant d'un dossier.
  */
-const ECRANS_ORTHO = { dossiers: 'dossiers', dossier: 'un dossier', reglages: 'processus et échelle', creation: 'création du service', choix: 'choix du service' };
+// Lot 3 (7 déc. 2026) : « processus et échelle » devient trois écrans sous « Réglages du service » ; le formulaire « nom »
+// corrige un nom de la banque d'interventions.
+const ECRANS_ORTHO = { dossiers: 'dossiers', dossier: 'un dossier', processus: 'processus', echelle: 'échelle', interventions: 'interventions',
+    creation: 'création du service', choix: 'choix du service' };
 const FORMULAIRES_ORTHO = { seance: 'séance', observation: 'observation', intervention: 'intervention', fermer: 'fermer l\'épisode',
-    ouvrirEpisode: 'nouvel épisode', terminer: 'terminer l\'intervention', processus: 'processus' };
+    ouvrirEpisode: 'nouvel épisode', terminer: 'terminer l\'intervention', processus: 'processus', nom: 'nom d\'intervention' };
 
 /** Le nom de la vue du service, par le point unique (mots-nature.js, chargé avant ce fichier) ; sans lui, un mot neutre. */
 function nomVueService() {
@@ -475,10 +478,7 @@ function ecranAffiche(doc) {
     let morceaux;
     if (!idSection) return '';   // aucune section affichée (le chargement, un banc) : rien à dire
     if (d.body.classList.contains('vue-ortho')) {
-        const page = d.querySelector('#orthopedagogie-hote .ortho-page');
-        const ecran = page ? ECRANS_ORTHO[page.getAttribute('data-ortho-ecran')] : '';
-        const formulaire = page ? FORMULAIRES_ORTHO[page.getAttribute('data-ortho-formulaire')] : '';
-        morceaux = [nomVueService(), ecran, formulaire ? 'formulaire ' + formulaire : ''];
+        morceaux = morceauxVueOrtho(d, idSection);
     } else if (d.body.classList.contains('vue-simple')) {
         morceaux = ['vue simple', idSection.replace(/^simple-/, '')];
     } else {
@@ -486,6 +486,18 @@ function ecranAffiche(doc) {
         morceaux = ['vue étendue', idSection, sous ? String(sous.id || '') : ''];
     }
     return morceaux.filter(Boolean).join(' › ').replace(/\d{5,}/g, '#');
+}
+
+/**
+ * Les mots de l'écran de la vue d'orthopédagogie. Lot 3 (7 déc. 2026) : une section ouverte depuis le menu de la vue
+ * (l'Aide), la vue restant posée, se dit par son identifiant.
+ */
+function morceauxVueOrtho(d, idSection) {
+    if (idSection !== 'orthopedagogie') return [nomVueService(), idSection];
+    const page = d.querySelector('#orthopedagogie-hote .ortho-page');
+    const ecran = page ? ECRANS_ORTHO[page.getAttribute('data-ortho-ecran')] : '';
+    const formulaire = page ? FORMULAIRES_ORTHO[page.getAttribute('data-ortho-formulaire')] : '';
+    return [nomVueService(), ecran, formulaire ? 'formulaire ' + formulaire : ''];
 }
 
 let dernierEcran = '';

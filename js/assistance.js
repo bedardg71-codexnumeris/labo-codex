@@ -405,6 +405,7 @@
 
     /** Panneau ouvert, la fenêtre franchit le seuil du téléphone : la liste suit (refus, bouton). */
     function rafraichirListe() {
+        if (dansLaVueOrtho()) return;   // la liste de la vue n'a qu'un parcours, sans refus de largeur
         var liste = document.getElementById('assistance-parcours-liste');
         if (!liste || surTelephone() === listeTelephone) return;
         var focusDedans = liste.contains(document.activeElement)
@@ -506,7 +507,7 @@
      * n'annonce pas des boutons qu'il ne montre pas (16 nov. 2026, « Découvrir » seul en ligne).
      */
     function construireIntro() {
-        if (!premierModele()) {
+        if (!premierModele() || dansLaVueOrtho()) {
             var phrase = document.createElement('p');
             phrase.className = 'assistance-intro';
             phrase.textContent = INTRO_SANS_LES_TEMPS;
@@ -592,6 +593,56 @@
         return b;
     }
 
+    /**
+     * DANS LA VUE D'ORTHOPÉDAGOGIE (lot 3 de l'orthopédagogie, 7 déc. 2026). Le panneau y garde ce qui vaut ici, « Aide
+     * dans les pages », et n'offre qu'un parcours, celui de la vue (« Ouvrir ton service d'orthopédagogie »,
+     * js/orthopedagogie/parcours-orthopedagogie.js), qui était la ligne « Parcours guidé » du menu de la vue. Les neuf
+     * parcours de l'enseignant·e, la remise à neuf de la démo et « À venir » n'y sont pas : tous mènent à des écrans de
+     * la vue étendue. Le parcours de la vue ne s'inscrit toujours pas au registre : il ne porte ni rang, ni état retenu.
+     */
+    function dansLaVueOrtho() {
+        return !!document.body && document.body.classList.contains('vue-ortho') && !!window.ParcoursOrthopedagogie;
+    }
+
+    function construireParcoursDeLaVue() {
+        var P = window.ParcoursOrthopedagogie;
+        var mots = P.mots();
+        var li = document.createElement('li');
+        li.className = 'assistance-parcours-item';
+        li.dataset.parcours = 'orthopedagogie';
+        var pastille = document.createElement('span');
+        pastille.className = 'assistance-pastille';
+        pastille.setAttribute('aria-hidden', 'true');
+        pastille.textContent = '1';
+        li.appendChild(pastille);
+        var corps = document.createElement('div');
+        corps.className = 'assistance-parcours-corps';
+        var l1 = document.createElement('div');
+        l1.className = 'assistance-parcours-ligne1';
+        var h = document.createElement('h3');
+        h.className = 'assistance-parcours-titre';
+        h.id = 'assistance-parcours-titre-orthopedagogie';
+        h.textContent = mots.titre;
+        l1.appendChild(h);
+        corps.appendChild(l1);
+        var p = document.createElement('p');
+        p.className = 'assistance-parcours-ligne';
+        p.textContent = mots.ligne;
+        corps.appendChild(p);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'assistance-parcours-bouton';
+        btn.textContent = libelleDuBouton({ etat: 'a-faire' });
+        btn.setAttribute('aria-describedby', h.id);
+        btn.addEventListener('click', function () {
+            fermerPanneau({ sansRetourFocus: true });
+            P.lancer();
+        });
+        corps.appendChild(btn);
+        li.appendChild(corps);
+        return li;
+    }
+
     function construirePanneau() {
         var voile = document.createElement('div');
         voile.className = 'assistance-voile';
@@ -667,6 +718,17 @@
         intitule.id = 'assistance-intitule';
         intitule.textContent = 'Tes parcours';
         panneau.appendChild(intitule);
+
+        if (dansLaVueOrtho()) {
+            var seule = document.createElement('ol');
+            seule.className = 'assistance-parcours';
+            seule.id = 'assistance-parcours-liste';
+            seule.setAttribute('aria-labelledby', 'assistance-intitule');
+            seule.appendChild(construireParcoursDeLaVue());
+            panneau.appendChild(seule);
+            panneau.addEventListener('keydown', pieger);
+            return { voile: voile, panneau: panneau };
+        }
 
         if (offerts().length) {
             // La remise à neuf de la démo (12 nov. 2026), au-dessus de la liste : elle sert les modèles, et ne

@@ -33,6 +33,7 @@ const PAGE = `<!doctype html><html><body class="mode-clair">
     </section>
     <section id="section-simple-resultats" class="section"></section>
     <section id="section-orthopedagogie" class="section"><div id="orthopedagogie-hote"></div></section>
+    <section id="section-aide" class="section"></section>
     <div id="modalRapportBug"><textarea id="descriptionBug">Un défaut fictif</textarea><input id="prenomTesteur" value="Testeur"><button id="btn-dedans">dedans</button></div>
 </body></html>`;
 
@@ -143,10 +144,19 @@ describe('R4 · l\'écran affiché entre au journal', () => {
         await apresObservation();
         rendre('dossier', 'intervention');
         await apresObservation();
-        rendre('reglages');
+        // Lot 3 (7 déc. 2026) : trois écrans sous « Réglages du service », le formulaire qui corrige un nom, et l'Aide
+        // ouverte depuis le menu de la vue (la vue reste posée).
+        rendre('processus');
+        await apresObservation();
+        rendre('echelle');
+        await apresObservation();
+        rendre('interventions', 'nom');
+        await apresObservation();
+        afficher('aide');
         await apresObservation();
         expect(ecrans().slice(1)).toEqual(['vue d’orthopédagogie › création du service', 'vue d’orthopédagogie › dossiers', 'vue d’orthopédagogie › un dossier', 'vue d’orthopédagogie › un dossier › formulaire séance',
-            'vue d’orthopédagogie › un dossier › formulaire intervention', 'vue d’orthopédagogie › processus et échelle']);
+            'vue d’orthopédagogie › un dossier › formulaire intervention', 'vue d’orthopédagogie › processus', 'vue d’orthopédagogie › échelle',
+            'vue d’orthopédagogie › interventions › formulaire nom d\'intervention', 'vue d’orthopédagogie › aide']);
     });
     it('aucune fonction n\'est interceptée (#587) : un observateur de la page, et la vraie vue pose le type de son écran', () => {
         const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

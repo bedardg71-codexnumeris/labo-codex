@@ -85,6 +85,9 @@
         INTERVENTION_AUTRE_EPISODE: 'Cette intervention appartient à un autre épisode de service que la séance.',
         INTERVENTION_DEJA_TERMINEE: 'Cette intervention est déjà terminée.',
         INTERVENTION_PAS_TERMINEE: 'Cette intervention n\'est pas terminée.',
+        // Lot 3, navigation et menu (7 déc. 2026), PROPOSÉS : T176 et T177 (TEXTES-2026-12-07-ortho-navigation-et-menu.md)
+        INTERVENTION_NOM_INCONNU: 'Aucune intervention de ce service ne porte ce nom.',
+        INTERVENTION_NOM_PRIS: 'Une autre intervention du service porte déjà ce nom : garde-les distinctes, choisis un autre nom.',
         SANS_PROCESSUS: 'Choisis un processus.',
         PROCESSUS_SANS_NOM: 'Donne un nom au processus.',
         PROCESSUS_DOUBLE: 'Un processus porte déjà ce nom.',
@@ -412,6 +415,43 @@
             if (nom !== '' && !vus.has(cle)) vus.set(cle, nom);
         }));
         return Array.from(vus.values()).sort((a, b) => a.localeCompare(b, 'fr'));
+    }
+
+    /**
+     * LA BANQUE, AVEC SON USAGE (lot 3, 7 déc. 2026) : pour chaque nom de `banqueInterventions`, le nombre
+     * d'interventions qui le portent et le nombre de dossiers où il paraît. Pure.
+     * @returns {Array<{nom:string, interventions:number, dossiers:number}>}
+     */
+    function usagesBanque(service) {
+        const usages = new Map();
+        ((service && service.dossiers) || []).forEach(d => interventionsDuDossier(d).forEach(x => {
+            const cle = String(x.intervention.nom || '').trim().toLocaleLowerCase('fr');
+            if (cle === '') return;
+            const u = usages.get(cle) || { interventions: 0, dossiers: new Set() };
+            u.interventions += 1;
+            u.dossiers.add(d.id);
+            usages.set(cle, u);
+        }));
+        return banqueInterventions(service).map(nom => {
+            const u = usages.get(nom.toLocaleLowerCase('fr'));
+            return { nom, interventions: u.interventions, dossiers: u.dossiers.size };
+        });
+    }
+
+    /**
+     * Les refus d'une correction de nom dans la banque. Pure. Une correction qui ne change que la casse ou les espaces
+     * est permise ; un nom déjà porté par une AUTRE entrée de la banque est refusé : deux interventions distinctes
+     * confondues sous un même nom ne se sépareraient plus (ce serait une perte, pas une correction).
+     */
+    function motifsRefusNomIntervention(service, ancien, nouveau) {
+        const avant = String(ancien == null ? '' : ancien).trim().toLocaleLowerCase('fr');
+        const apres = texte(nouveau, LONGUEUR_NOM_INTERVENTION);
+        if (apres === '') return [MOTIFS.INTERVENTION_SANS_NOM];
+        const banque = banqueInterventions(service).map(n => n.toLocaleLowerCase('fr'));
+        if (avant === '' || banque.indexOf(avant) === -1) return [MOTIFS.INTERVENTION_NOM_INCONNU];
+        const cle = apres.toLocaleLowerCase('fr');
+        if (cle !== avant && banque.indexOf(cle) !== -1) return [MOTIFS.INTERVENTION_NOM_PRIS];
+        return [];
     }
 
     function motifsRefusSeance(saisie) {
@@ -844,6 +884,31 @@
         return r.ok ? { ok: true, intervention } : r;
     }
 
+    /**
+     * CORRIGE UN NOM DE LA BANQUE (lot 3, 7 déc. 2026). La banque n'est pas un stock (voir `banqueInterventions`) : le
+     * nom vit dans chaque intervention. Le corriger, c'est donc réécrire le champ `nom` de CHAQUE intervention du
+     * service qui le porte (sans égard à la casse), dans tous les dossiers et tous les épisodes, fermés compris. Rien
+     * d'autre ne change : ni l'id de l'intervention (les séances s'y rattachent par lui), ni le besoin, ni les dates.
+     * Rien ne s'efface : on revient en arrière en corrigeant de nouveau, puisqu'aucune fusion n'est permise.
+     * @returns {Promise<{ok:boolean, motif?:string, corrigees?:number}>}
+     */
+    async function corrigerNomIntervention(coursId, ancien, nouveau) {
+        let corrigees = 0;
+        const r = await _ecrire(coursId, 'Corriger le nom d\'une intervention', (service) => {
+            const refus = motifsRefusNomIntervention(service, ancien, nouveau);
+            if (refus.length) return refus[0];
+            const avant = String(ancien).trim().toLocaleLowerCase('fr');
+            const apres = texte(nouveau, LONGUEUR_NOM_INTERVENTION);
+            (service.dossiers || []).forEach(d => interventionsDuDossier(d).forEach(x => {
+                if (String(x.intervention.nom || '').trim().toLocaleLowerCase('fr') !== avant) return;
+                x.intervention.nom = apres;
+                corrigees += 1;
+            }));
+            return null;
+        });
+        return r.ok ? { ok: true, corrigees } : r;
+    }
+
     /** Termine une intervention (pose sa fin), ou la reprend (`fin` nul : la fin est retirée). Rien ne s'efface. */
     async function _poserFinIntervention(coursId, dossierId, interventionId, fin, geste) {
         return _ecrire(coursId, geste, (service) => {
@@ -921,7 +986,7 @@
         serviceNeuf, serviceDe, echelleDuProcessus, echelleDuService, processusDe, processusDepuisSaisie, motifsRefusProcessus,
         episodeNeuf, dossierNeuf, episodeOuvert, seancesDuDossier, motifsRefusSeance, seanceNeuve,
         episodeDeLaSeance, interventionsDuDossier, derniereSeanceDe, motifsRefusFermeture, motifsRefusIntervention, interventionNeuve,
-        banqueInterventions, episodeDeLaDate, episodeDeLObservation, episodeALInscription, daProvisoire,
+        banqueInterventions, usagesBanque, motifsRefusNomIntervention, corrigerNomIntervention, episodeDeLaDate, episodeDeLObservation, episodeALInscription, daProvisoire,
         versInscription, versObservation, relireDossier, nomDuNiveau, corrigerDA,
         cleStock, lire, lireService, magasinEnsembles, magasinObservations,
         enregistrerEchelle, enregistrerProcessus, ouvrirDossier, inscrireSeance, inscrireObservation, annulerObservation,

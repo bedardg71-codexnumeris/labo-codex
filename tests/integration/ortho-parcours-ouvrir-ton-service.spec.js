@@ -235,9 +235,10 @@ for (const cas of [{ nom: '1180 × 820 (iPad couché)', width: 1180, height: 820
             await page.locator('[data-action="creerMonService"]').click();
             await expect(page.locator('body')).toHaveClass(/vue-ortho/);
 
-            // 3. Un processus : la vue passe d'elle-même à « Processus et échelle ».
+            // 3. Un processus : la vue passe d'elle-même à « Réglages du service », écran « Processus » (↻ lot 3, 7 déc. 2026).
             m = await bulleN(page, 3, 'Un processus', { ...o, contour: true, confirme: 'C\'est fait : ton service est créé.' });
-            expect(m.texte).toContain('Tu es à l\'onglet « Processus et échelle », dans la section « Processus »');
+            expect(m.texte).toContain('Tu es à l\'onglet « Réglages du service », dans la section « Processus »');
+            await expect(page.locator('#ortho-sous-navigation [aria-current="page"]')).toHaveText('Processus');
             expect(m.enValeur).toEqual(['Clique sur « Ajouter un processus »']);
             await vue(page).getByRole('button', { name: 'Ajouter un processus' }).click();
             m = await tientEtNeCouvrePas(page, true);
@@ -248,9 +249,11 @@ for (const cas of [{ nom: '1180 × 820 (iPad couché)', width: 1180, height: 820
             expect(m.enValeur).toEqual(['Clique sur « Enregistrer le processus »']);
             await vue(page).getByRole('button', { name: 'Enregistrer le processus' }).click();
 
-            // 4. L'échelle : une explication, « Continuer » dans la bulle.
+            // 4. L'échelle : une explication, « Continuer » dans la bulle. ↻ Lot 3 (7 déc. 2026) : sur son propre écran, où la
+            // vue passe d'elle-même.
             m = await bulleN(page, 4, 'L\'échelle', { ...o, confirme: 'C\'est fait : ton processus est enregistré.' });
-            expect(m.texte).toContain('Tu es dans la section « Échelle du service »');
+            expect(m.texte).toContain('Tu es à l\'onglet « Réglages du service », dans la section « Échelle »');
+            await expect(page.locator('#ortho-sous-navigation [aria-current="page"]')).toHaveText('Échelle');
             expect(m.boutons).toContain('Continuer');
             await bulle(page).getByRole('button', { name: 'Continuer' }).click();
 
@@ -268,7 +271,7 @@ for (const cas of [{ nom: '1180 × 820 (iPad couché)', width: 1180, height: 820
             expect(m.texte).toContain('Clique sur « Ajouter un processus »');
             expect(m.texte).toContain('Écris le nom du processus, par exemple « Réviser son texte »');
             expect(m.texte).toContain('Clique sur « Enregistrer le processus »');
-            expect(m.texte).toContain('Tu es à l\'onglet « Processus et échelle », dans la section « Processus »');
+            expect(m.texte).toContain('Tu es à l\'onglet « Réglages du service », dans la section « Processus »');
             m = await relire(page, 4, 'L\'échelle', 0, o);
             expect(m.texte).toContain('Aucun niveau ne devient une note.');
             await bulle(page).getByRole('button', { name: RETOUR }).click();
@@ -369,11 +372,11 @@ test.describe('Parcours de l\'orthopédagogie — un service déjà créé', () 
         await repondreAuxTroisQuestions(page);
         await page.locator('[data-action="creerMonService"]').click();
         await expect(page.locator('body')).toHaveClass(/vue-ortho/);
-        await vue(page).getByRole('button', { name: 'Processus et échelle' }).click();
+        await page.locator('#ortho-navigation').getByRole('button', { name: 'Réglages du service' }).click();
         await vue(page).getByRole('button', { name: 'Ajouter un processus' }).click();
         await vue(page).locator('#ortho-processus-nom').fill('Réviser son texte');
         await vue(page).getByRole('button', { name: 'Enregistrer le processus' }).click();
-        await vue(page).getByRole('button', { name: 'Dossiers', exact: true }).click();
+        await page.locator('#ortho-navigation').getByRole('button', { name: 'Dossiers', exact: true }).click();
         await vue(page).locator('#ortho-eleves-sans-dossier .ortho-ligne', { hasText: 'Zoé Tremblay-Fictif' }).getByRole('button', { name: 'Ouvrir le dossier' }).click();
         await vue(page).getByRole('button', { name: 'Ajouter une intervention' }).click();
         await vue(page).locator('#ortho-intervention-nom').fill('Atelier de relecture guidée (fictif)');
@@ -382,11 +385,15 @@ test.describe('Parcours de l\'orthopédagogie — un service déjà créé', () 
         await expect(vue(page).locator('.ortho-succes')).toHaveText('Intervention ajoutée.');
         expect(await page.evaluate(() => window.ParcoursMoteur.actif())).toBe(false);
 
+        // ↻ Lot 3 (7 déc. 2026) : la ligne « Parcours guidé » est retirée ; « Assistance », dans la vue, n'offre que ce parcours.
         const lancerDuMenu = async () => {
             await page.locator('#entete-menu-bouton').click();
-            await expect(page.locator('#menu-ortho-parcours')).toContainText('Parcours guidé');
-            await expect(page.locator('#menu-ortho-parcours')).toContainText(TITRE);
-            await page.locator('#menu-ortho-parcours').click();
+            await page.locator('#btn-assistance-menu').click();
+            const panneau = page.locator('#panneau-assistance');
+            await expect(panneau.locator('.assistance-parcours-item')).toHaveCount(1);
+            await expect(panneau.locator('.assistance-parcours-titre')).toHaveText(TITRE);
+            await expect(panneau.locator('#assistance-a-venir')).toHaveCount(0);
+            await panneau.getByRole('button', { name: 'Commencer' }).click();
         };
 
         // Lancé depuis le dossier ouvert : la première bulle dit l'objectif et que le service existe.

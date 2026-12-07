@@ -99,9 +99,10 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await tientDansLaLargeur(page);
             await capture(page, `${largeur.nom}-1-dossiers`);
 
-            // Les processus d'abord (« Processus et échelle »), puis un niveau de l'échelle renommé.
-            await vue(page).getByRole('button', { name: 'Processus et échelle' }).click();
-            await expect(vue(page).locator('#ortho-echelle .ortho-niveau-ligne')).toHaveCount(5);
+            // Les processus d'abord, puis un niveau de l'échelle renommé. ↻ Lot 3 (7 déc. 2026) : « Réglages du service »,
+            // dans le bandeau ; « Processus » et « Échelle » sont deux écrans de sa deuxième rangée.
+            await page.locator('#ortho-navigation').getByRole('button', { name: 'Réglages du service' }).click();
+            await expect(page.locator('#ortho-sous-navigation [aria-current="page"]')).toHaveText('Processus');
             await vue(page).getByRole('button', { name: 'Ajouter un processus' }).click();
             await vue(page).locator('#ortho-processus-nom').fill('Réviser son texte');
             await vue(page).locator('#ortho-processus-criteres').fill('Relit à voix haute\nRepère ses erreurs');
@@ -111,6 +112,8 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await vue(page).locator('#ortho-processus-nom').fill('Planifier son écrit');
             await vue(page).getByRole('button', { name: 'Enregistrer le processus' }).click();
             await expect(vue(page).locator('#ortho-liste-processus .ortho-ligne')).toHaveCount(2);
+            await page.locator('#ortho-sous-navigation').getByRole('button', { name: 'Échelle' }).click();
+            await expect(vue(page).locator('#ortho-echelle .ortho-niveau-ligne')).toHaveCount(5);
             await vue(page).locator('[data-ortho-nom="2"]').fill('Y arrive avec aide');
             await vue(page).getByRole('button', { name: 'Enregistrer l\'échelle' }).click();
             await expect(vue(page).locator('.ortho-succes')).toHaveText('Échelle enregistrée.');
@@ -118,7 +121,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await capture(page, `${largeur.nom}-2-processus-et-echelle`);
 
             // Ouvrir le dossier de Zoé : un épisode s'ouvre d'office, daté du jour.
-            await vue(page).getByRole('button', { name: 'Dossiers', exact: true }).click();
+            await page.locator('#ortho-navigation').getByRole('button', { name: 'Dossiers', exact: true }).click();
             const ligneZoe = vue(page).locator('#ortho-eleves-sans-dossier .ortho-ligne', { hasText: 'Zoé Tremblay-Fictif' });
             await ligneZoe.getByRole('button', { name: 'Ouvrir le dossier' }).click();
             await expect(vue(page).locator('.ortho-nom-dossier')).toHaveText('Zoé Tremblay-Fictif');
@@ -229,8 +232,8 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
 
             // Le menu ramène à la vue étendue ; Suivi › Orthopédagogie montre la porte et les rencontres ; la porte ramène.
             await page.locator('#entete-menu-bouton').click();
-            // ↻ 2 déc. 2026 (retouche D2) : le menu de la vue garde aussi « Signaler ». Lot ortho 3 : et offre son parcours.
-            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Signaler', /^Vue étendue/, /^Parcours guidé/]);
+            // ↻ Lot 3, navigation et menu (7 déc. 2026) : le menu de la vue, décidé par Grégoire le 2 déc.
+            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Assistance', 'Aide', 'Signaler', 'Soutenir', /^Vue étendue/]);
             await page.locator('#menu-ortho-etendue').click();
             await expect(page.locator('body')).not.toHaveClass(/vue-ortho/);
             await expect(page.locator('#section-accueil')).toBeVisible();

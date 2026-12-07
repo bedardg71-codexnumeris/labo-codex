@@ -9,19 +9,31 @@
  * (js/orthopedagogie/hote-orthopedagogie.js) :
  *   requetes.service()        → { coursId, nom, eleves: [{ da, nom, prenom }] } ou null
  *   requetes.anonyme()        → vrai quand l'écran ne doit dire aucun nom
- *   requetes.versVueEtendue() → la personne demande la vue étendue
+ *   requetes.barres()         → { haut, bas } : les deux rangées de la navigation de la vue, dans le bandeau du haut
+ *                                (index.html, #ortho-navigation et #ortho-sous-navigation) ; la vue les remplit
+ *   requetes.montrer()        → la section de la vue revient à l'écran (on la quitte pour l'Aide, depuis le menu)
  * Elle n'écrit que par `DossiersService` (js/orthopedagogie/dossiers-service.js), seul écrivain du magasin.
  *
  * Mots de l'écran : PROPOSÉS, numérotés dans plans de travail/TEXTES-2026-12-02-ortho-lot-1.md (le numéro est en
  * commentaire à droite de chaque texte). Tutoiement ; seul·e l'intervenant·e les lit.
  * Sécurité : tout texte de l'intervenant·e passe par `esc` ; aucun gestionnaire en ligne (`data-action`).
+ *
+ * LA NAVIGATION (lot 3, 7 déc. 2026 ; plans de travail/RAPPORT-2026-12-07-ortho-navigation-et-menu.md) : deux onglets
+ * dans le bandeau du haut, « Dossiers » et « Réglages du service », à la manière de la navigation principale de la vue
+ * étendue ; sous « Réglages du service », une deuxième rangée, « Processus », « Échelle », « Interventions », à la manière
+ * de sa sous-navigation. Les écrans : 'dossiers' et 'dossier' (onglet « Dossiers ») ; 'processus', 'echelle' et
+ * 'interventions' (onglet « Réglages du service »). Le nom du second onglet est PROVISOIRE : il vit en UN point,
+ * `NOM_REGLAGES`, et tout texte qui le cite le lit là.
  */
 (function () {
     'use strict';
 
+    /** Le nom PROVISOIRE du second onglet (lot 3, 7 déc. 2026 : « Réglages du service ») : changer ici suffit. */
+    const NOM_REGLAGES = 'Réglages du service';                                                      // T2
+
     const MOTS = Object.freeze({
         ongletDossiers: 'Dossiers',                                                                  // T1
-        ongletReglages: 'Processus et échelle',                                                      // T2
+        ongletReglages: NOM_REGLAGES,                                                                // T2
         introDossiers: 'Un dossier par élève. Tu y inscris tes séances et tu y suis chaque processus.',   // T3
         aucunEleve: 'Ce service n\'a encore aucun·e élève. Ajoute-les dans la vue étendue, sous Cadre.',  // T4
         titreOuverts: 'Dossiers ouverts',                                                            // T5
@@ -34,7 +46,7 @@
         inscrireSeance: 'Inscrire une séance',                                                       // T14
         inscrireObservation: 'Inscrire une observation',                                             // T15
         titreProcessus: 'Processus',                                                                 // T16
-        aucunProcessus: 'Aucun processus pour l\'instant. Ajoute-les sous « Processus et échelle ».',   // T17
+        aucunProcessus: `Aucun processus pour l'instant. Ajoute-les sous « ${NOM_REGLAGES} », à « Processus ».`,   // T17
         dernierNiveau: 'Dernier niveau inscrit',                                                     // T18
         aucunNiveau: 'Aucun niveau inscrit',                                                         // T19
         le: (date) => `le ${date}`,                                                                  // T20
@@ -94,7 +106,6 @@
         sansService: 'Aucun service n\'est actif.',                                                  // T72
         pseudonyme: (n) => `Dossier ${n}`,                                                           // T73
         sansNom: 'Élève sans nom',                                                                   // T74
-        vueEtendue: 'Vue étendue',                                                                   // T75
         daLibelle: 'DA',                                                                             // T76
         // ===== Lot 2 (3 déc. 2026) : l'épisode de service, l'intervention, les retouches. PROPOSÉS, numérotés à la suite
         // dans plans de travail/TEXTES-2026-12-03-ortho-lot-2.md.
@@ -154,17 +165,34 @@
         // Les retouches de l'essai du 2 déc.
         choisirNiveau: 'Choisis…',                                                                   // T157
         niveauRequis: 'Choisis un niveau, ou « Aucun niveau, une simple remarque ».',                // T158
-        daProvisoire: 'DA provisoire'                                                                // T159
+        daProvisoire: 'DA provisoire',                                                               // T159
+        // ===== Lot 3 (7 déc. 2026) : la navigation et l'écran « Interventions ». PROPOSÉS, numérotés à la suite
+        // dans plans de travail/TEXTES-2026-12-07-ortho-navigation-et-menu.md.
+        navigation: 'Navigation de la vue',                                                          // T178
+        sousProcessus: 'Processus',                                                                  // T179
+        sousEchelle: 'Échelle',                                                                      // T180
+        sousInterventions: 'Interventions',                                                          // T181
+        introInterventions: 'Les interventions déjà employées dans ce service, une fois chacune. Tu y corriges un nom. Rien ne s\'efface ici.',   // T182
+        aucuneInterventionBanque: 'Aucune intervention pour l\'instant. Tu en ajoutes une dans le dossier d\'un·e élève.',   // T183
+        usage: (interventions, dossiers) => `${interventions === 1 ? '1 intervention' : `${interventions} interventions`}, ${dossiers === 1 ? '1 dossier' : `${dossiers} dossiers`}`,   // T184
+        corrigerNom: 'Corriger le nom',                                                              // T185
+        champNomCorrige: (nom) => `Nouveau nom pour « ${nom} »`,                                     // T186
+        aideCorriger: 'Le nom change dans chaque dossier où il paraît, épisodes fermés compris. Le besoin, les dates et les séances ne changent pas.',   // T187
+        boutonNom: 'Enregistrer le nom',                                                             // T188
+        faitNom: (n) => (n === 1 ? 'Nom corrigé dans 1 intervention.' : `Nom corrigé dans ${n} interventions.`)   // T189
     });
+
+    /** Les écrans de la vue, par onglet du bandeau. */
+    const ECRANS_REGLAGES = Object.freeze(['processus', 'echelle', 'interventions']);
 
     /** La valeur du menu « Niveau » qui veut dire « aucun niveau » : un choix explicite, jamais le départ du menu. */
     const SANS_NIVEAU = '__remarque';
 
     let _hote = null;
     let _requetes = null;
-    let _ecran = 'dossiers';        // 'dossiers' | 'dossier' | 'reglages'
+    let _ecran = 'dossiers';        // 'dossiers' | 'dossier' | 'processus' | 'echelle' | 'interventions'
     let _dossierId = null;
-    let _formulaire = null;         // null | { type: 'seance' | 'observation' | 'processus' | 'intervention' | 'fermer' | 'ouvrirEpisode' | 'terminer', … le brouillon }
+    let _formulaire = null;         // null | { type: 'seance' | 'observation' | 'processus' | 'intervention' | 'fermer' | 'ouvrirEpisode' | 'terminer' | 'nom', … le brouillon }
     let _ouverts = new Set();       // les replis ouverts (`data-repli`), relus à l'écran avant chaque rendu : un rendu ne les referme pas
     let _echelleBrouillon = null;   // les lignes de l'échelle en cours de saisie, ou null (celles du service)
     let _annulation = null;         // l'observation dont on a demandé l'annulation : elle se fait au second geste
@@ -213,15 +241,39 @@
         return `<div class="ortho-annonce" role="status" aria-live="polite"><p class="${classe}">${esc(_message.texte)}</p></div>`;
     }
 
-    function _ongletsHTML() {
-        const onglet = (ecran, mot) => `<button type="button" class="ortho-onglet${(_ecran === ecran || (ecran === 'dossiers' && _ecran === 'dossier')) ? ' actif' : ''}"
-            data-action="VueOrthopedagogie.aller" data-param="${ecran}"${_ecran === ecran ? ' aria-current="page"' : ''}>${esc(mot)}</button>`;
-        return `<nav class="ortho-onglets" aria-label="${esc(MOTS.ongletDossiers)}">${onglet('dossiers', MOTS.ongletDossiers)}${onglet('reglages', MOTS.ongletReglages)}
-            <button type="button" class="ortho-onglet ortho-onglet-etendue" data-action="VueOrthopedagogie.versVueEtendue">${esc(MOTS.vueEtendue)}</button></nav>`;
+    /** L'onglet du bandeau auquel appartient un écran : 'dossiers' ou 'reglages'. */
+    function ongletDe(ecran) { return ECRANS_REGLAGES.indexOf(ecran) !== -1 ? 'reglages' : 'dossiers'; }
+
+    /**
+     * Un bouton d'une rangée. `actif` : l'onglet de l'écran affiché. `aria-current` : « page » sur l'écran même ; « true »
+     * sur « Dossiers » quand un dossier est ouvert (on est DANS cet onglet, sur une page à lui).
+     */
+    function _boutonNav(ecran, mot, actif, courant) {
+        return `<button type="button" data-action="VueOrthopedagogie.aller" data-param="${esc(ecran)}"${actif ? ' class="actif"' : ''}${courant ? ` aria-current="${courant}"` : ''}>${esc(mot)}</button>`;
+    }
+
+    /**
+     * La rangée du haut, dans le bandeau : « Dossiers », « Réglages du service ». Hors de la section de la vue (l'Aide,
+     * ouverte par le menu), aucun onglet n'est actif : chacun y ramène. Pure (lit l'état de la vue).
+     * @param {boolean} [dansLaVue] - la section de la vue est à l'écran (défaut : oui)
+     */
+    function construireNavigationHTML(dansLaVue) {
+        const ici = dansLaVue !== false;
+        const onglet = ongletDe(_ecran);
+        return `<div class="navigation-boutons">
+            ${_boutonNav('dossiers', MOTS.ongletDossiers, ici && onglet === 'dossiers', ici && onglet === 'dossiers' ? (_ecran === 'dossiers' ? 'page' : 'true') : '')}
+            ${_boutonNav('processus', MOTS.ongletReglages, ici && onglet === 'reglages', ici && onglet === 'reglages' ? 'true' : '')}</div>`;
+    }
+
+    /** La deuxième rangée : sous « Réglages du service » seulement ; sous « Dossiers », rien. Pure. */
+    function construireSousNavigationHTML(dansLaVue) {
+        if (dansLaVue === false || ongletDe(_ecran) !== 'reglages') return '';
+        const mots = { processus: MOTS.sousProcessus, echelle: MOTS.sousEchelle, interventions: MOTS.sousInterventions };
+        return ECRANS_REGLAGES.map(e => _boutonNav(e, mots[e], _ecran === e, _ecran === e ? 'page' : '')).join('');
     }
 
     function _enteteHTML(service) {
-        return `<header class="ortho-entete"><h2 class="ortho-titre" id="ortho-titre" tabindex="-1">${esc(service.nom)}</h2>${_ongletsHTML()}</header>`;
+        return `<header class="ortho-entete"><h2 class="ortho-titre" id="ortho-titre" tabindex="-1">${esc(service.nom)}</h2></header>`;
     }
 
     /* ---------- L'écran des dossiers ---------- */
@@ -497,7 +549,7 @@
         if (!cibles.length) {
             return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-observation"><h4 class="ortho-titre-partie">${esc(MOTS.titreObservation)}</h4>
                 <p class="ortho-vide">${esc(MOTS.aucunProcessus)}</p>
-                <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.aller" data-param="reglages">${esc(MOTS.ongletReglages)}</button>
+                <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.aller" data-param="processus">${esc(MOTS.ongletReglages)}</button>
                     <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.fermer)}</button></div></div>`;
         }
         return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-observation"><h4 id="ortho-t-form" class="ortho-titre-partie">${esc(MOTS.titreObservation)}</h4>
@@ -536,7 +588,7 @@
             ${_episodesFermesHTML(lu, range)}`;
     }
 
-    /* ---------- L'écran « Processus et échelle » ---------- */
+    /* ---------- Les trois écrans de « Réglages du service » : « Processus », « Échelle », « Interventions » ---------- */
 
     function _lignesEchelle(range) {
         if (_echelleBrouillon) return _echelleBrouillon;
@@ -544,7 +596,7 @@
         return ((echelle && echelle.niveaux) || []).map(n => ({ code: n.code, nom: n.nom }));
     }
 
-    function _ecranReglagesHTML(service, range) {
+    function _ecranProcessusHTML(range) {
         const cibles = DS().processusDe(range);
         const f = (_formulaire && _formulaire.type === 'processus') ? _formulaire : null;
         const liste = cibles.map(c => `<li class="ortho-ligne" data-processus="${esc(c.id)}"><span class="ortho-ligne-nom">${esc(c.etiquette)}</span>
@@ -558,20 +610,47 @@
             <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.enregistrerProcessus">${esc(MOTS.boutonProcessus)}</button>
                 <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.fermer)}</button></div></div>`
             : `<div class="ortho-gestes"><button type="button" class="btn btn-principal" id="ortho-btn-processus" data-action="VueOrthopedagogie.ouvrirProcessus">${esc(MOTS.ajouterProcessus)}</button></div>`;
+        return `<section class="ortho-bloc" aria-labelledby="ortho-t-proc"><h3 id="ortho-t-proc" class="ortho-sous-titre">${esc(MOTS.titreProcessus)}</h3>
+                <p class="ortho-intro">${esc(MOTS.introProcessus)}</p>
+                ${cibles.length ? `<ul class="ortho-liste" id="ortho-liste-processus">${liste}</ul>` : ''}${formulaire}</section>`;
+    }
+
+    function _ecranEchelleHTML(range) {
         const lignes = _lignesEchelle(range);
         const echelle = lignes.map((n, i) => `<li class="ortho-niveau-ligne"><span class="ortho-libelle-discret">${esc(MOTS.niveauRang(i + 1))}</span>
             <label class="ortho-niveau-champ ortho-niveau-code"><span>${esc(MOTS.champCode)}</span><input type="text" class="controle-form" data-ortho-code="${i}" maxlength="${DS().LONGUEUR_CODE}" value="${esc(n.code)}"></label>
             <label class="ortho-niveau-champ ortho-niveau-nom"><span>${esc(MOTS.champNom)}</span><input type="text" class="controle-form" data-ortho-nom="${i}" maxlength="${DS().LONGUEUR_NOM_NIVEAU}" value="${esc(n.nom)}"></label>
             <button type="button" class="btn" data-action="VueOrthopedagogie.retirerNiveau" data-param="n${i}">${esc(MOTS.retirer)}</button></li>`).join('');
-        return `<section class="ortho-bloc" aria-labelledby="ortho-t-proc"><h3 id="ortho-t-proc" class="ortho-sous-titre">${esc(MOTS.titreProcessus)}</h3>
-                <p class="ortho-intro">${esc(MOTS.introProcessus)}</p>
-                ${cibles.length ? `<ul class="ortho-liste" id="ortho-liste-processus">${liste}</ul>` : ''}${formulaire}</section>
-            <section class="ortho-bloc" aria-labelledby="ortho-t-ech"><h3 id="ortho-t-ech" class="ortho-sous-titre">${esc(MOTS.titreEchelle)}</h3>
+        return `<section class="ortho-bloc" aria-labelledby="ortho-t-ech"><h3 id="ortho-t-ech" class="ortho-sous-titre">${esc(MOTS.titreEchelle)}</h3>
                 <p class="ortho-intro">${esc(MOTS.introEchelle)}</p>
                 ${range.propose ? `<p class="ortho-aide">${esc(MOTS.echelleProposee)}</p>` : ''}
                 <ol class="ortho-echelle" id="ortho-echelle">${echelle}</ol>
                 <div class="ortho-gestes"><button type="button" class="btn" data-action="VueOrthopedagogie.ajouterNiveau">${esc(MOTS.ajouterNiveau)}</button>
                     <button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.enregistrerEchelle">${esc(MOTS.boutonEchelle)}</button></div></section>`;
+    }
+
+    /**
+     * « Interventions » : la banque du service, telle qu'elle est rangée (une LECTURE des dossiers, js/orthopedagogie/
+     * dossiers-service.js, `usagesBanque`). Un nom s'y corrige ; rien ne s'y retire. Le formulaire s'ouvre à sa ligne.
+     */
+    function _ecranInterventionsHTML(range) {
+        const usages = DS().usagesBanque(range);
+        const f = (_formulaire && _formulaire.type === 'nom') ? _formulaire : null;
+        const lignes = usages.map((u, i) => {
+            const ouvert = f && f.rang === i;
+            const corps = ouvert ? `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-nom">
+                    <div class="groupe-form"><label for="ortho-nom-corrige">${esc(MOTS.champNomCorrige(u.nom))}</label>
+                        <input type="text" id="ortho-nom-corrige" class="controle-form" maxlength="${DS().LONGUEUR_NOM_INTERVENTION}" value="${esc(f.nom)}" aria-describedby="ortho-aide-nom"></div>
+                    <p class="ortho-aide" id="ortho-aide-nom">${esc(MOTS.aideCorriger)}</p>
+                    <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.enregistrerNom">${esc(MOTS.boutonNom)}</button>
+                        <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.fermer)}</button></div></div>`
+                : `<button type="button" class="btn" id="ortho-corriger-${i}" data-action="VueOrthopedagogie.ouvrirNom" data-param="n${i}">${esc(MOTS.corrigerNom)}</button>`;
+            return `<li class="ortho-ligne${ouvert ? ' ortho-ligne-ouverte' : ''}" data-intervention-banque="${i}"><span class="ortho-ligne-nom">${esc(u.nom)}</span>
+                <span class="ortho-ligne-detail">${esc(MOTS.usage(u.interventions, u.dossiers))}</span>${corps}</li>`;
+        }).join('');
+        return `<section class="ortho-bloc" aria-labelledby="ortho-t-banque"><h3 id="ortho-t-banque" class="ortho-sous-titre" tabindex="-1">${esc(MOTS.sousInterventions)}</h3>
+                <p class="ortho-intro">${esc(MOTS.introInterventions)}</p>
+                ${usages.length ? `<ul class="ortho-liste" id="ortho-banque">${lignes}</ul>` : `<p class="ortho-vide">${esc(MOTS.aucuneInterventionBanque)}</p>`}</section>`;
     }
 
     /** Le HTML de la vue pour un service lu (`requetes.service()`), ou le mot « aucun service ». */
@@ -580,7 +659,11 @@
         if (!service || !service.coursId) return `<div class="ortho-page"><p class="ortho-vide">${esc(MOTS.sansService)}</p></div>`;
         const range = DS().lireService(service.coursId);
         if (_ecran === 'dossier' && !range.dossiers.some(d => d.id === _dossierId)) { _ecran = 'dossiers'; _dossierId = null; _formulaire = null; }
-        const corps = _ecran === 'dossier' ? _ecranDossierHTML(service, range) : _ecran === 'reglages' ? _ecranReglagesHTML(service, range) : _ecranDossiersHTML(service, range);
+        const corps = _ecran === 'dossier' ? _ecranDossierHTML(service, range)
+            : _ecran === 'processus' ? _ecranProcessusHTML(range)
+            : _ecran === 'echelle' ? _ecranEchelleHTML(range)
+            : _ecran === 'interventions' ? _ecranInterventionsHTML(range)
+            : _ecranDossiersHTML(service, range);
         // `data-ortho-ecran` et `data-ortho-formulaire` : le TYPE d'écran, lu par le journal du rapport « Signaler » (js/rapport-bug.js). Des mots de code, jamais une donnée.
         return `<div class="ortho-page" data-ortho-ecran="${esc(_ecran)}" data-ortho-formulaire="${esc(_formulaire ? _formulaire.type : '')}">${_enteteHTML(service)}${_messageHTML()}${corps}</div>`;
     }
@@ -591,10 +674,30 @@
         const replis = (typeof _hote.querySelectorAll === 'function') ? Array.from(_hote.querySelectorAll('details[data-repli]')) : [];
         replis.forEach(r => { if (r.open) _ouverts.add(r.getAttribute('data-repli')); else _ouverts.delete(r.getAttribute('data-repli')); });
         _hote.innerHTML = construireHTML();   // security-ok: `construireHTML` échappe tout texte de l'intervenant·e (`esc`)
+        _rendreBarres(true);
         const cible = _focus ? _hote.querySelector('#' + (window.CSS && CSS.escape ? CSS.escape(_focus) : _focus)) : null;
         _focus = null;
         if (cible && typeof cible.focus === 'function') cible.focus({ preventScroll: false });
     }
+
+    /** Les deux rangées du bandeau (fournies par l'hôte). `dansLaVue` : faux quand l'Aide est à l'écran à la place de la vue. */
+    function _rendreBarres(dansLaVue) {
+        const b = (_requetes && typeof _requetes.barres === 'function') ? (_requetes.barres() || {}) : {};
+        const avecService = !!(_service() && _service().coursId);
+        if (b.haut) {
+            b.haut.innerHTML = avecService ? construireNavigationHTML(dansLaVue) : '';   // security-ok: mots fixes de la vue, échappés (`esc`)
+            b.haut.setAttribute('aria-label', MOTS.navigation);
+        }
+        if (b.bas) {
+            b.bas.setAttribute('aria-label', MOTS.ongletReglages);
+            const html = avecService ? construireSousNavigationHTML(dansLaVue) : '';
+            b.bas.innerHTML = html;   // security-ok: mots fixes de la vue, échappés (`esc`)
+            b.bas.hidden = html === '';
+        }
+    }
+
+    /** L'hôte a quitté la section de la vue (l'Aide) : les onglets restent, aucun n'est actif. */
+    function horsDeLaVue() { _rendreBarres(false); }
 
     /* ------------------------------------------------------------------ Les gestes */
 
@@ -606,7 +709,8 @@
     function _direRefus(r) { _dire('erreur', (r && r.motif) || MOTS.echec); }
 
     function aller(ecran) {
-        _ecran = ecran === 'reglages' ? 'reglages' : 'dossiers';
+        _ecran = ECRANS_REGLAGES.indexOf(ecran) !== -1 ? ecran : 'dossiers';
+        if (_requetes && typeof _requetes.montrer === 'function') _requetes.montrer();
         _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null;
         _focus = 'ortho-titre';
         rendre();
@@ -817,9 +921,34 @@
         rendre();
     }
 
+    /* ---------- « Interventions » : corriger un nom ---------- */
+
+    function ouvrirNom(param) {
+        const rang = Number(String(param).slice(1));
+        const u = DS().usagesBanque(DS().lireService(_coursId()))[rang];
+        if (!u) return;
+        _formulaire = { type: 'nom', rang, ancien: u.nom, nom: u.nom };
+        _message = null;
+        _focus = 'ortho-nom-corrige';
+        rendre();
+    }
+
+    async function enregistrerNom() {
+        const f = (_formulaire && _formulaire.type === 'nom') ? _formulaire : null;
+        if (!f) return;
+        f.nom = _valeur('ortho-nom-corrige');
+        const r = await DS().corrigerNomIntervention(_coursId(), f.ancien, f.nom);
+        if (!r.ok) { _direRefus(r); _focus = 'ortho-nom-corrige'; rendre(); return; }
+        _formulaire = null;
+        _dire('succes', MOTS.faitNom(r.corrigees));
+        _focus = 'ortho-t-banque';
+        rendre();
+    }
+
     function fermerFormulaire() {
+        const nom = (_formulaire && _formulaire.type === 'nom') ? _formulaire : null;
         _formulaire = null; _message = null;
-        _focus = _ecran === 'dossier' ? 'ortho-t-episode' : 'ortho-btn-processus';
+        _focus = _ecran === 'dossier' ? 'ortho-t-episode' : nom ? 'ortho-corriger-' + nom.rang : 'ortho-btn-processus';
         rendre();
     }
 
@@ -838,7 +967,6 @@
     function ouvrirProcessus(id) {
         const range = DS().lireService(_coursId());
         const cible = (typeof id === 'string') ? DS().processusDe(range).find(c => c.id === id) : null;
-        _lireEchelle();
         _formulaire = { type: 'processus', id: cible ? cible.id : null, etiquette: cible ? cible.etiquette : '', criteres: cible ? cible.criteres.map(k => k.texte).join('\n') : '' };
         _message = null; _focus = 'ortho-processus-nom';
         rendre();
@@ -848,7 +976,6 @@
         if (!_formulaire || _formulaire.type !== 'processus') return;
         _formulaire.etiquette = _valeur('ortho-processus-nom');
         _formulaire.criteres = _valeur('ortho-processus-criteres');
-        _lireEchelle();
         const r = await DS().enregistrerProcessus(_coursId(), _formulaire);
         if (!r.ok) { _direRefus(r); _focus = 'ortho-processus-nom'; rendre(); return; }
         _formulaire = null;
@@ -859,7 +986,7 @@
 
     /** Les lignes de l'échelle telles qu'elles sont à l'écran, gardées en brouillon (rien n'est écrit). */
     function _lireEchelle() {
-        if (!_hote || _ecran !== 'reglages') return;
+        if (!_hote || _ecran !== 'echelle') return;
         const codes = _hote.querySelectorAll('[data-ortho-code]');
         if (!codes.length) return;
         const lignes = [];
@@ -903,10 +1030,6 @@
         rendre();
     }
 
-    function versVueEtendue() {
-        if (_requetes && typeof _requetes.versVueEtendue === 'function') _requetes.versVueEtendue();
-    }
-
     /* ------------------------------------------------------------------ L'hôte */
 
     /** La vue montée dans l'hôte donné. Un autre service que le précédent : la vue repart de ses dossiers. */
@@ -921,17 +1044,21 @@
     /** L'hôte est quitté : il est vidé. L'écran où l'on était est gardé pour le retour (rien n'est mémorisé hors de la page). */
     function quitter() {
         if (_hote) _hote.innerHTML = '';   // security-ok: chaîne vide
+        const b = (_requetes && typeof _requetes.barres === 'function') ? (_requetes.barres() || {}) : {};
+        if (b.haut) b.haut.innerHTML = '';   // security-ok: chaîne vide
+        if (b.bas) { b.bas.innerHTML = ''; b.bas.hidden = true; }   // security-ok: chaîne vide
         _hote = null; _ouverts = new Set();
         _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null;
     }
 
     window.VueOrthopedagogie = {
-        MOTS, SANS_NIVEAU, dateEnMots, elevesSansDossier, construireHTML,
-        afficherDans, quitter, rendre,
+        MOTS, SANS_NIVEAU, ECRANS_REGLAGES, dateEnMots, elevesSansDossier, ongletDe, construireHTML, construireNavigationHTML, construireSousNavigationHTML,
+        afficherDans, quitter, rendre, horsDeLaVue,
         aller, relire, ouvrirDossier, ouvrirSeance, inscrireSeance, ouvrirObservation, choisirProcessus, inscrireObservation,
         fermerFormulaire, demanderAnnulation, garder, confirmerAnnulation,
         ouvrirFermer, fermerEpisode, rouvrirEpisode, ouvrirNouvelEpisode, ouvrirEpisode,
         ouvrirIntervention, choisirSuggestion, ajouterIntervention, ouvrirTerminer, terminerIntervention, reprendreIntervention, rattacherSeance,
-        ouvrirProcessus, enregistrerProcessus, ajouterNiveau, retirerNiveau, enregistrerEchelle, versVueEtendue
+        ouvrirProcessus, enregistrerProcessus, ajouterNiveau, retirerNiveau, enregistrerEchelle,
+        ouvrirNom, enregistrerNom
     };
 })();
