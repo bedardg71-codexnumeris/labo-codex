@@ -2606,9 +2606,9 @@ async function sauvegarderConfigPratiqueMat() {
     const pratiqueAvant = _pratiqueEnregistreeMat();
     etatInscriptionAEcrireMat = lireEtatInscriptionMat();
     await modifierEtAnnoncer(cle('pratiquesConfigurables'), appliquerFormulaireDansCollection, [], { geste: 'Modifier la pratique' });
-    reposerInstantaneJetonsMat();   // jetons séparés (7 déc. 2026) : le témoin suit ce qui est enregistré
     rendreChainePratique();   // #1149, lot 3b : l'échelle choisie, une conversion vers DEN
     rafraichirBadgeFamilleMat();   // 28 nov. 2026 : un réglage changé (sélection, jetons de reprise) peut changer la famille
+    reposerInstantaneJetonsMat();   // jetons séparés (7 déc. 2026) : le témoin suit ce qui est enregistré
     reposerDoubleSeuilApresEcritureMat();   // lots 3 et 4 : une pratique par standards seulement
     etatInscriptionAEcrireMat = null;
     suitesInscriptionMat(pratiqueAvant);   // 2 déc. 2026 : les suites de l'écran simple, si l'un des deux réglages a changé
