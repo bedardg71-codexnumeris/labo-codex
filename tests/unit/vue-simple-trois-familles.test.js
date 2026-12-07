@@ -717,7 +717,7 @@ describe('I · lot « points » : le réglage d\'une pratique en points', () => 
     it('D13 · l\'écran de l\'hybride dit la règle des résultats retenus (selon leurs points, 7 déc. 2026), sous les choix de sélection', async () => {
         await b.VS.choisirFamille('hybride');
         const html = b.ecran();
-        const phrase = 'Quand tu retiens des résultats, chaque résultat retenu compte selon les points de sa production.';   // ↻ 7 déc. 2026 (MOT PROPOSÉ)
+        const phrase = 'Quand tu retiens des résultats, chaque résultat retenu compte selon les points de sa production.';   // ↻ 7 déc. 2026 (validé par Grégoire)
         expect(html).toContain(`<p class="vs-note">${phrase}</p>`);
         expect(html.indexOf('value="meilleurs"')).toBeLessThan(html.indexOf(phrase));
     });

@@ -160,7 +160,7 @@
             ],
             cumulative: 'Sans reprise et sans sélection, ta pratique est cumulative.',
             // Lot « points » (29 nov. 2026 ; texte posé par Cowork) : sous les choix de sélection. ↻ 7 déc. 2026, décision de
-            // Grégoire du 4 déc. (les résultats retenus comptent selon leurs points) : MOT PROPOSÉ 2026-12-07, à relire. Avant :
+            // Grégoire du 4 déc. (les résultats retenus comptent selon leurs points) : texte validé par Grégoire le 7 déc. 2026, 15 h 45. Avant :
             // « …chaque résultat retenu compte autant que les autres, quel que soit le nombre de points de sa production. »
             partsEgales: 'Quand tu retiens des résultats, chaque résultat retenu compte selon les points de sa production.',
             // PROPOSÉ par Claude Code (29 nov. 2026), à relire : le bouton qui crée la pratique hybride.

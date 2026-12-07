@@ -107,7 +107,9 @@ Un sous-agent neuf, qui n'avait pas vu le travail, a relu le diff entier contre 
 
 Le texte que lit l'enseignant·e, sous les choix de sélection de la vue simple (« Choisir l'hybride ») :
 
-> MOT PROPOSÉ 2026-12-07 : « Quand tu retiens des résultats, chaque résultat retenu compte selon les points de sa production. »
+> MOT PROPOSÉ 2026-12-07, **validé par Grégoire le 7 déc. 2026, 15 h 45** : « Quand tu retiens des résultats, chaque résultat retenu compte selon les points de sa production. »
+
+Grégoire a aussi joué les trois gestes de la section 10 sur l'aperçu (7 déc., 15 h 44) : « Ça fonctionne ».
 
 Il remplace « Quand tu retiens des résultats, chaque résultat retenu compte autant que les autres, quel que soit le nombre de points de sa production. »
 
