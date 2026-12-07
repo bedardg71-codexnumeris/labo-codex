@@ -84,12 +84,12 @@ async function creerLeService(page, sombre) {
 
 /** Gestes 4 et 5 : un processus, puis le dossier de Zoé. */
 async function processusEtDossier(page) {
-    await vue(page).getByRole('button', { name: 'Processus et échelle' }).click();
+    await page.locator('#ortho-navigation').getByRole('button', { name: 'Réglages du service' }).click();   // ↻ lot 3 (7 déc. 2026) : dans le bandeau
     await vue(page).getByRole('button', { name: 'Ajouter un processus' }).click();
     await vue(page).locator('#ortho-processus-nom').fill('Réviser son texte');
     await vue(page).locator('#ortho-processus-criteres').fill('Relit à voix haute');
     await vue(page).getByRole('button', { name: 'Enregistrer le processus' }).click();
-    await vue(page).getByRole('button', { name: 'Dossiers', exact: true }).click();
+    await page.locator('#ortho-navigation').getByRole('button', { name: 'Dossiers', exact: true }).click();
     await vue(page).locator('#ortho-eleves-sans-dossier .ortho-ligne', { hasText: 'Zoé Tremblay-Fictif' }).getByRole('button', { name: 'Ouvrir le dossier' }).click();
     await expect(vue(page).locator('.ortho-nom-dossier')).toHaveText('Zoé Tremblay-Fictif');
 }

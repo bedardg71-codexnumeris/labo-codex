@@ -2555,6 +2555,9 @@
      * étendue : en vue simple, sa barre est masquée et l'on ne pourrait plus en sortir. On revient à l'écran simple courant.
      */
     function _surSectionEtendue() {
+        // Lot 3 de l'orthopédagogie (7 déc. 2026) : la vue d'orthopédagogie posée par-dessus ouvre l'Aide depuis son menu, et
+        // offre elle-même le retour ; la vue simple n'y reprend pas la page.
+        if (window.HoteOrthopedagogie && typeof window.HoteOrthopedagogie.estPosee === 'function' && window.HoteOrthopedagogie.estPosee()) return;
         if (estSimple()) aller(_ecran);
     }
 

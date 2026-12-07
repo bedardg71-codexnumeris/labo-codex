@@ -464,8 +464,11 @@ describe('M12 · la vue : elle reçoit son hôte, échappe tout, et ne dit aucun
         await m.DS.inscrireObservation(COURS, { dossierId: d.id, cibleId: p.id, niveau: 'A', noteBreve: 'Remarque ' + PIEGE, date: '2026-12-02', seanceId: seance.id,
             reponses: { [p.criteres[0].id]: true } });
         const service = { coursId: COURS, nom: 'Service ' + PIEGE, eleves: [{ da: '9000002', nom: PIEGE, prenom: 'Yan' }] };
-        const { hote, V } = monterVue(m, { service: () => service, anonyme: () => false, versVueEtendue() {} });
-        for (const ecran of [() => {}, () => V.relire(d.id), () => V.ouvrirObservation(seance.id), () => V.ouvrirSeance(), () => V.aller('reglages'), () => V.ouvrirProcessus(p.id)]) {
+        await m.DS.ajouterIntervention(COURS, d.id, { nom: 'Relecture ' + PIEGE, besoin: 'Besoin ' + PIEGE, debut: '2026-12-02' });
+        const { hote, V } = monterVue(m, { service: () => service, anonyme: () => false });
+        // Lot 3 (7 déc. 2026) : « Processus et échelle » devient trois écrans ; « Interventions » montre la banque et son formulaire.
+        for (const ecran of [() => {}, () => V.relire(d.id), () => V.ouvrirObservation(seance.id), () => V.ouvrirSeance(), () => V.aller('processus'), () => V.ouvrirProcessus(p.id),
+            () => V.aller('echelle'), () => V.aller('interventions'), () => V.ouvrirNom('n0')]) {
             ecran();
             expect(hote.innerHTML).toContain('ortho-page');
             // Le HTML rendu, LU COMME UN NAVIGATEUR le lit : aucun élément <img>, aucun attribut de gestionnaire (on…).
@@ -503,13 +506,18 @@ describe('M12 · la vue : elle reçoit son hôte, échappe tout, et ne dit aucun
         V.aller('dossiers');
         expect(hote.innerHTML).not.toContain('Inventé');
     });
-    it('la vue rapporte sa requête à l\'hôte, et sans service ne montre rien d\'autre qu\'un mot', () => {
+    it('sans service, la vue ne montre rien d\'autre qu\'un mot, et ses deux rangées du bandeau restent vides (lot 3, 7 déc. 2026)', () => {
         const m = monter();
-        let demandes = 0;
-        const { hote, V } = monterVue(m, { service: () => null, versVueEtendue: () => { demandes++; } });
+        const haut = { innerHTML: 'x', setAttribute() {} };
+        const bas = { innerHTML: 'x', hidden: false, setAttribute() {} };
+        let montrer = 0;
+        const { hote, V } = monterVue(m, { service: () => null, barres: () => ({ haut, bas }), montrer: () => { montrer++; } });
         expect(hote.innerHTML).toContain(m.win.echapperHtml(V.MOTS.sansService));
-        V.versVueEtendue();
-        expect(demandes).toBe(1);
+        expect(haut.innerHTML).toBe('');
+        expect(bas.innerHTML).toBe('');
+        expect(bas.hidden).toBe(true);
+        V.aller('processus');
+        expect(montrer).toBe(1);   // un onglet touché redemande la section de la vue à l'hôte
         expect(m.journal).toEqual([]);   // afficher n'écrit rien
     });
 });

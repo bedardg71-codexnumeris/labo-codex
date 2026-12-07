@@ -1110,7 +1110,10 @@ body.mode-clair {
 }
 
 /* === Navigation principale : des mots, sans icône ni cadre === */
-.navigation-principale {
+/* Lot 3 de l'orthopédagogie (7 déc. 2026) : la navigation de la vue d'orthopédagogie (#ortho-navigation) prend le même
+   dessin, sans la classe « navigation-principale » (câblée par main.js et navigation.js). */
+.navigation-principale,
+.navigation-vue-ortho {
     justify-self: center;
     min-width: 0;
 }
@@ -1121,6 +1124,7 @@ body.mode-clair {
 }
 
 .navigation-principale button,
+.navigation-vue-ortho button,
 .navigation-boutons .nav-bouton-lien {
     position: relative;
     display: inline-flex;
@@ -1143,26 +1147,31 @@ body.mode-clair {
 }
 
 .navigation-principale button:hover,
+.navigation-vue-ortho button:hover,
 .navigation-boutons .nav-bouton-lien:hover {
     color: white;
 }
 
 .navigation-principale button:focus,
+.navigation-vue-ortho button:focus,
 .navigation-boutons .nav-bouton-lien:focus {
     outline: none;
 }
 
 .navigation-principale button:focus-visible,
+.navigation-vue-ortho button:focus-visible,
 .navigation-boutons .nav-bouton-lien:focus-visible {
     box-shadow: var(--focus-ring);
 }
 
 /* Active : blanche, soulignée de 2 px dans l'orange de l'aide */
-.navigation-principale button.actif {
+.navigation-principale button.actif,
+.navigation-vue-ortho button.actif {
     color: white;
 }
 
-.navigation-principale button.actif::after {
+.navigation-principale button.actif::after,
+.navigation-vue-ortho button.actif::after {
     content: '';
     position: absolute;
     left: var(--nav-mot-marge);
@@ -1361,7 +1370,8 @@ body:not(.mode-demo) #menu-demo-quitter {
             mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
 }
 
-.sous-navigation button {
+.sous-navigation button,
+.entete-ortho-sous button {
     flex: 0 0 auto;
     height: 34px;
     padding: 0 14px;
@@ -1378,23 +1388,27 @@ body:not(.mode-demo) #menu-demo-quitter {
     transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.sous-navigation button:hover {
+.sous-navigation button:hover,
+.entete-ortho-sous button:hover {
     color: white;
     background: rgba(255, 255, 255, 0.06);
 }
 
-.sous-navigation button.actif {
+.sous-navigation button.actif,
+.entete-ortho-sous button.actif {
     color: white;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.10);
 }
 
-.sous-navigation button:focus {
+.sous-navigation button:focus,
+.entete-ortho-sous button:focus {
     outline: none;
 }
 
 /* Anneau intérieur : la rangée défile, un anneau extérieur y serait rogné. */
-.sous-navigation button:focus-visible {
+.sous-navigation button:focus-visible,
+.entete-ortho-sous button:focus-visible {
     box-shadow: inset 0 0 0 2px var(--focus-ring-color);
 }
 

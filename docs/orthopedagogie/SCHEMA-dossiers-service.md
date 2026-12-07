@@ -142,7 +142,8 @@ Cowork, tenue par le lot) : un nom, le besoin, un début, une fin facultative.
 | `fin` | AAAA-MM-JJ ou `null` | Facultative à la création. Posée par « Terminer l'intervention », retirée par « Reprendre ». Jamais avant le début. |
 | `horodatage` | texte ISO | Le moment de l'écriture (départage deux interventions du même jour). |
 
-Une intervention s'ajoute à l'épisode **en cours** seulement. Aucun geste ne la retire ni ne la renomme.
+Une intervention s'ajoute à l'épisode **en cours** seulement. Aucun geste ne la retire. Son nom se corrige seulement
+par `corrigerNomIntervention` (lot 3, ci-dessous), qui ne touche que ce champ.
 
 ### La banque d'interventions (lot 2) : une lecture, pas un stock
 
@@ -150,6 +151,14 @@ Une intervention s'ajoute à l'épisode **en cours** seulement. Aucun geste ne l
 dossiers et tous épisodes confondus, une fois chacun (sans égard à la casse, la première écriture gardée), par ordre
 alphabétique. Elle part vide et se remplit par l'usage. **Rien n'est rangé pour elle** : pas de champ, pas de clé.
 Aucun besoin n'y entre. Aucune intervention n'est fournie d'avance.
+
+**Lot 3 (7 déc. 2026)** : `usagesBanque(service)` rend, pour chaque nom de la banque, le nombre d'interventions et de
+dossiers qui le portent (écran « Interventions »). `corrigerNomIntervention(coursId, ancien, nouveau)` réécrit le
+`nom` de **toutes** les interventions qui portent l'ancien nom (sans égard à la casse), dans tous les dossiers et tous
+les épisodes, fermés compris. L'identité, le besoin, les dates et les séances rattachées ne changent pas. Une seule
+écriture, annulable comme les autres. Refus (`motifsRefusNomIntervention`) : nom vide, ancien nom inconnu
+(`INTERVENTION_NOM_INCONNU`), nouveau nom déjà dans la banque (`INTERVENTION_NOM_PRIS`) ; ce dernier refus évite une
+fusion qu'aucun geste ne saurait défaire. Changer la casse seule est permis.
 
 ### Séance
 
