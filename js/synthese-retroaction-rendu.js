@@ -820,7 +820,7 @@
         if (!jetons || !Array.isArray(jetons.types) || !jetons.types.length) return null;
 
         const lignes = jetons.types.map(t => {
-            // MOT PROPOSÉ 2026-12-07 (jetons séparés, point 4) : sans maximum (`max: null`), « Reprise : 2 », sans « / N ».
+            // MOT VALIDÉ 2026-12-07 par Grégoire (jetons séparés, point 4) : sans maximum (`max: null`), « Reprise : 2 », sans « / N ».
             // Lu par l'étudiant·e : attend le oui de Grégoire avant la mise en ligne.
             const compteur = (t.max === null || t.max === undefined)
                 ? `<div>${esc(t.nom)} : ${esc(t.utilises)}</div>`

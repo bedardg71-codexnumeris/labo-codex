@@ -1413,7 +1413,7 @@ function _rendreJetonsBilan(da) {
             if (e.jetonRepriseApplique || e.repriseDeId) jetonsUtilises.push('Reprise — ' + nomProd);
             if (e.jetonRepriseCibleeApplique) jetonsUtilises.push('Reprise ciblée — ' + nomProd);
         });
-        // MOT PROPOSÉ 2026-12-07 (jetons séparés) : une reprise offerte sans compter n'a pas de maximum ; le titre dit le
+        // MOT VALIDÉ 2026-12-07 par Grégoire (jetons séparés) : une reprise offerte sans compter n'a pas de maximum ; le titre dit le
         // nombre seul, sans « / N » (avant : « / Infinity »). Lu par l'étudiant·e : attend le oui de Grégoire.
         var html = (typeof maxJetons === 'number' && !Number.isFinite(maxJetons))
             ? '<h5>Jetons utilisés : ' + jetonsUtilises.length + '</h5>'
