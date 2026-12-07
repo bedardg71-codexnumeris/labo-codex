@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.268 (7 déc. 2026 : demandes n° 90, 91 et 92, et l'ajout du 6 déc. à 3 h 10, réunis à l'assemblage du 7 déc.)
-            // PROVISOIRE : titre et lignes à valider par Grégoire avant la mise en ligne.
+            // Titre et quatre lignes validés par Grégoire le 7 déc. 2026 à 16 h 15 (« Oui »), avec les textes proposés de la vue d'orthopédagogie (n° 2, 17, 176 à 191).
             version: '1.268',
             couleur: 'vert',
             titre: 'Les résultats retenus en points, des jetons séparés et la vue d’orthopédagogie réorganisée',
