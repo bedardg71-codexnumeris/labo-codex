@@ -220,14 +220,11 @@ for (const [L, H] of TAILLES) {
         const apres = await releve(page);
         const vignettes = (await page.evaluate(() => (db.getSync('demo_fichiersTravaux', []) || []).map((f) => f.id)));
         const vignetteDeLaDemo = (k) => vignettes.some((id) => k === 'db:thumbnail_' + id || k === 'ls:thumbnail_' + id);
-        // ⚠ TROUVAILLE (22 nov. 2026, rapport du lot) : ouvrir le profil d'un·e étudiant·e de la démo fait écrire à
-        // l'application, HORS de la démo, la clé globale `jetonsEtudiants` (`obtenirStatutJetonsEtudiant` →
-        // `initialiserJetonsEtudiant`, js/evaluation-jetons.js) : une entrée vide pour son DA. Ce n'est pas le code du
-        // parcours (le geste de la bulle 2 ouvre le profil, comme tout profil ouvert dans la démo) ; inscrite, pas corrigée
-        // ici. Elle est tolérée NOMMÉMENT, à cette valeur exacte : toute autre fuite rougit.
-        const FUITE_CONNUE = { 'db:jetonsEtudiants': '{"9900005":{}}', 'ls:jetonsEtudiants': '{"9900005":{}}' };
-        expect(Object.fromEntries(Object.keys(FUITE_CONNUE).map((k) => [k, apres[k] ?? null])), 'la fuite connue, telle quelle').toEqual(FUITE_CONNUE);
-        expect(ecarts(avant, apres, (k) => horsDeLaDemo(k) && !vignetteDeLaDemo(k) && !(k in FUITE_CONNUE)), 'aucune autre clé hors de la démo ne change').toEqual([]);
+        // ↻ #721 (7 déc. 2026) : la fuite connue du 22 nov. est tarie. Ouvrir le profil d'un·e étudiant·e de la démo écrivait,
+        // HORS de la démo, la clé globale `jetonsEtudiants` (`obtenirStatutJetonsEtudiant` → `initialiserJetonsEtudiant`,
+        // retirée). Elle n'est plus tolérée : toute clé hors de la démo qui change rougit, celle-là comprise.
+        expect(apres['db:jetonsEtudiants'] ?? null, 'plus de fuite de `jetonsEtudiants`').toBe(avant['db:jetonsEtudiants'] ?? null);
+        expect(ecarts(avant, apres, (k) => horsDeLaDemo(k) && !vignetteDeLaDemo(k)), 'aucune clé hors de la démo ne change').toEqual([]);
 
         // « Refaire » : l'évaluation de Tapir Doux et son intervention partent ; les huit autres évaluations restent.
         const autres = await page.evaluate(() => (db.getSync('demo_evaluationsSauvegardees', []) || []).filter((e) => String(e.etudiantDA) !== '9900005').map((e) => e.id).sort());

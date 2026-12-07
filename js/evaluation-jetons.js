@@ -1006,25 +1006,14 @@ function obtenirTousTypesJetons() {
 }
 
 /**
- * Initialise la structure de suivi des jetons pour un étudiant
- * @param {string} da - Code permanent de l'étudiant
- */
-function initialiserJetonsEtudiant(da) {
-    const jetons = db.getSync('jetonsEtudiants', {});
-
-    if (!jetons[da]) {
-        jetons[da] = {};
-        db.setSync('jetonsEtudiants', jetons);
-    }
-}
-
-/**
  * Obtient le statut de tous les jetons pour un étudiant
  * @param {string} da - Code permanent de l'étudiant
  * @returns {Object} Statut des jetons { typeId: { utilises, total, restants } }
  */
 function obtenirStatutJetonsEtudiant(da) {
-    initialiserJetonsEtudiant(da);
+    // #721 (jetons séparés, 7 déc. 2026 ; tari sans condition) : LIRE le statut n'écrit plus rien. Avant, il posait d'abord
+    // `jetonsEtudiants[da] = {}` (`initialiserJetonsEtudiant`, retirée) : ouvrir un profil, même dans la démo, écrivait la clé
+    // globale hors de la démo (trouvaille du 22 nov.). Le stock déjà écrit reste tel quel : des entrées vides, lues `|| 0`.
 
     const tousTypes = obtenirTousTypesJetons();
     const statut = {};

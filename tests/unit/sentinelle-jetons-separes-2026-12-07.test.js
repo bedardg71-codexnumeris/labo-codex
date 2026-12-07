@@ -182,3 +182,31 @@ describe('5 · l\'assistant écrit le nombre de reprises', () => {
         expect(source).toContain('_motDeLaFiche(\'label[for="mat-jetons-nombre-reprise"]\')');
     });
 });
+
+/* ============================================================== #721 — LIRE N'ÉCRIT PLUS (tari sans condition) */
+describe('#721 · lire le statut des jetons d\'un·e étudiant·e n\'écrit plus `jetonsEtudiants`', () => {
+    function monte(jetonsEtudiants) {
+        const store = { test_pratiquesConfigurables: [{ id: 'PR', type: 'sommative', jetons: { actif: true, nombre: 2, delaiDuree: 2 } }], test_evaluationsSauvegardees: [] };
+        if (jetonsEtudiants !== undefined) store.jetonsEtudiants = clone(jetonsEtudiants);
+        const ecrites = [];
+        const w = chargerScript('js/evaluation-jetons.js', {
+            db: { getSync: (k, d) => (k in store ? clone(store[k]) : (d !== undefined ? d : null)), setSync: (k, v) => { ecrites.push(k); store[k] = v; }, get: async () => null, set: async () => {} },
+            cle: (k) => 'test_' + k, obtenirIdPratiqueActive: () => 'PR'
+        });
+        return { w, store, ecrites };
+    }
+    it('sans clé : rien n\'est créé (BREAK-TEST : rouge si `initialiserJetonsEtudiant` revient)', () => {
+        const m = monte(undefined);
+        const statut = m.w.obtenirStatutJetonsEtudiant(DA);
+        expect(statut.delai).toMatchObject({ utilises: 0, total: 2, restants: 2 });
+        expect(m.ecrites).toEqual([]);
+        expect('jetonsEtudiants' in m.store).toBe(false);
+    });
+    it('le stock (des entrées vides posées avant) reste tel quel', () => {
+        const stock = { '9990002': {}, [DA]: {} };
+        const m = monte(stock);
+        m.w.obtenirStatutJetonsEtudiant('9990003');
+        expect(m.store.jetonsEtudiants).toEqual(stock);
+        expect(m.ecrites).toEqual([]);
+    });
+});
