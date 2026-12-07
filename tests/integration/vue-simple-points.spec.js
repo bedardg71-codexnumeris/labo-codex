@@ -233,7 +233,7 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         const erreurs = await ouvrir(page);
         await classe(page);
         await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
-        await expect(ecran(page, 'pratique')).toContainText('Quand tu retiens des résultats, chaque résultat retenu compte autant que les autres, quel que soit le nombre de points de sa production.');
+        await expect(ecran(page, 'pratique')).toContainText('Quand tu retiens des résultats, chaque résultat retenu compte selon les points de sa production.');
         await page.locator('#vs-hybride-reprise').check();
         await page.locator('#vs-hybride-creer').click();
         await expect(page.locator('#vs-bloc-regle')).toBeVisible();
@@ -352,7 +352,7 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         expect(erreurs).toEqual([]);
     });
 
-    test('avec sélection : les résultats retenus comptent à parts égales ; « Tous les résultats comptent » rend le poids des points', async ({ page }) => {
+    test('avec sélection : les résultats retenus comptent selon leurs points ; « Tous les résultats comptent » les fait tous compter', async ({ page }) => {
         const erreurs = await ouvrir(page);
         await classe(page);
         await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
@@ -363,11 +363,11 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         expect(await pratiqueDuGroupe(page)).toMatchObject({ nom: 'Hybride', type: 'standards', inscription: 'points', selection: 'meilleurs', motif: 'retenu' });
 
         await production(page, 'T1', 20); await production(page, 'T2', 30); await production(page, 'T3', 50);
-        // Ada : 20 sur 20 (100 %), 15 sur 30 (50 %), 10 sur 50 (20 %). Les 2 meilleurs, à parts égales : (100 + 50) ÷ 2 = 75
-        // (le poids des points donnerait 35 sur 50 = 70).
+        // Ada : 20 sur 20 (100 %), 15 sur 30 (50 %), 10 sur 50 (20 %). Les 2 meilleurs, selon leurs points : 35 sur 50 = 70
+        // (↻ 7 déc. 2026, décision de Grégoire du 4 déc. : avant, à parts égales, (100 + 50) ÷ 2 = 75).
         await ecrire(page, 1, 1, '20'); await ecrire(page, 1, 2, '15'); await ecrire(page, 1, 3, '10');
         await expect(cases(page)).toHaveText(['20', '15', '10', '+', '+', '+']);
-        await expect(notes(page).first()).toHaveText('75');
+        await expect(notes(page).first()).toHaveText('70');
         // Les deux retenus sont pleins, le troisième en contour.
         expect(await cases(page).evaluateAll((ns) => ns.slice(0, 3).map((n) => n.className.match(/tn-case--(plein|contour|vide)/)[1]))).toEqual(['plein', 'plein', 'contour']);
         await expect(page.locator('#vs-tableau-hote .badge-type-pratique')).toHaveText('HYB');
@@ -384,7 +384,7 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         await allerA(page, 'resultats');
         await expect(notes(page).first()).toHaveText('45');
         await expect(page.locator('#vs-total-points')).toHaveText('Total des productions : 100 points sur 100.');   // tout compte : la ligne revient
-        // « N dernières » (2) : (50 + 20) ÷ 2 = 35.
+        // « N dernières » (2) : 15 + 10 = 25 points sur 80 = 31,25 → 31 (↻ 7 déc. 2026 : avant, (50 + 20) ÷ 2 = 35).
         await allerA(page, 'pratique');
         await page.locator('#vs-bloc-regle [data-action="VueSimple.regler"]').click();
         await page.locator('input[name="vs-regle"][value="recents"]').check();
@@ -392,7 +392,7 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
         await expect(ecran(page, 'pratique').locator('.vs-succes')).toHaveText('Règle enregistrée. Ta pratique est maintenant hybride.');
         await allerA(page, 'resultats');
-        await expect(notes(page).first()).toHaveText('35');
+        await expect(notes(page).first()).toHaveText('31');
         await expect(page.locator('#vs-total-points')).toHaveCount(0);
         expect(await copies(page)).toHaveLength(3);   // aucun résultat n'a été réécrit par ces réglages
         expect(erreurs).toEqual([]);

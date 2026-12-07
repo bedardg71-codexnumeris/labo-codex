@@ -162,11 +162,24 @@ function _selectionnerArtefactsMobilisation(da, modele, portfolioActif) {
     const methodeSelection = deuxBlocs ? 'hybride-categories' : modele.cle;
     const nombreARetenir = modele.selection ? modele.selection.nombreARetenir : window.NOMBRE_A_RETENIR_PAR_DEFAUT;
     if (!portfolioActif) {
-        return { idsRetenus: new Set(), nombreARetenir, methodeSelection: modele.cle };
+        return { idsRetenus: new Set(), nombreARetenir, methodeSelection: modele.cle, selectionEnPoints: null };
     }
     const details = (typeof calculerDetailsNoteFinale === 'function') ? calculerDetailsNoteFinale(da) : null;
     const idsRetenus = new Set(((details && details.portfolio && details.portfolio.artefactsRetenus) || []).map(a => a.productionId));
-    return { idsRetenus, nombreARetenir, methodeSelection };
+    // En points (7 déc. 2026), le calcul pondère les retenues par leurs points : le bloc qu'il a additionné, pour que la
+    // carte « Méthodologie de calcul » dise SA moyenne, et non une moyenne simple refaite ici.
+    const blocSelection = details && details.portfolio && details.portfolio.blocs && details.portfolio.blocs.selection;
+    const selectionEnPoints = (blocSelection && blocSelection.repartition === 'ponderation') ? blocSelection : null;
+    return { idsRetenus, nombreARetenir, methodeSelection, selectionEnPoints };
+}
+
+/** L'indice P que dit la carte « Méthodologie de calcul » : en points, la moyenne du calcul (7 déc. 2026) ; sinon, la
+ *  moyenne simple des retenues, comme avant. */
+function _moyennePDeLaCarte(selectionEnPoints, artefactsRetenus) {
+    if (selectionEnPoints && selectionEnPoints.moyenne !== null) return Math.round(selectionEnPoints.moyenne);
+    return artefactsRetenus.length > 0
+        ? Math.round(artefactsRetenus.reduce((sum, a) => sum + (a.note || 0), 0) / artefactsRetenus.length)
+        : 0;
 }
 
 function _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif, methodeSelection, nombreARetenir, configCategories, nbRemis, minimumCompletion) {
@@ -393,6 +406,7 @@ function genererSectionMobilisationEngagement(da) {
     const idsRetenus = resultatSelection.idsRetenus;
     const nombreARetenir = resultatSelection.nombreARetenir;
     const methodeSelection = resultatSelection.methodeSelection;
+    const selectionEnPoints = resultatSelection.selectionEnPoints;
 
     // Marquer les artefacts retenus par la note
     artefacts.forEach(art => {
@@ -523,9 +537,9 @@ function genererSectionMobilisationEngagement(da) {
 
     // Calculer la moyenne des 3 meilleurs pour affichage en P
     const artefactsRetenus = artefacts.filter(a => a.retenu);
-    const moyenneP = artefactsRetenus.length > 0
-        ? Math.round(artefactsRetenus.reduce((sum, a) => sum + (a.note || 0), 0) / artefactsRetenus.length)
-        : 0;
+    // En points (7 déc. 2026) : la moyenne du bloc Sélection telle que le calcul l'a faite (selon les points de chaque
+    // retenue) ; ailleurs, la moyenne simple d'avant, inchangée.
+    const moyenneP = _moyennePDeLaCarte(selectionEnPoints, artefactsRetenus);
     // #922 (18 sept. 2026) — SOUS UNE SOMMATIVE, LA CARTE PERFORMANCE REDIT LE MOTEUR. Elle parlait portfolio (« 3
     // meilleures, maîtrise de standards »), listait « 0 meilleure production » et taisait P (« — ») : tout y lisait
     // la liste des artefacts, vide. Les copies comptées, leur poids et P viennent du récit — JAMAIS de `moyenneP`

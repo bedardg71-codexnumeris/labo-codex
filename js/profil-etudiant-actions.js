@@ -235,6 +235,7 @@ const noteRetenue = (e) => window.noteRetenueParLeCalcul(e);
  * @returns {{selection: ?Object, obligatoires: ?Object}} les deux blocs sous la même forme :
  *   `{ poids, moyenne, repartition, termes, diviseur, contribution }`.
  *   - `termes` : `{ note, poids }`. Bloc Sélection : une note retenue par terme, de la plus haute à la plus basse.
+ *     En points, chaque terme du bloc Sélection porte les points de sa production (`repartition` « ponderation »).
  *     Bloc Obligatoires : un terme par copie comptée, et un terme à 0 (`absente`) par production non remise que le
  *     calcul a comptée. `poids` : la pondération de la production (« selon la pondération »), sinon 1 ;
  *   - `diviseur` : ce par quoi le calcul a divisé la somme des termes ;
@@ -247,9 +248,10 @@ function _decrireBlocsDuCalcul(blocs, modele) {
     const selection = blocs.selection ? {
         poids: blocs.selection.poids,
         moyenne: blocs.selection.moyenne,
-        repartition: 'egales',
-        termes: blocs.selection.retenues.map(noteRetenue).sort((a, b) => b - a).map(note => ({ note, poids: 1 })),
-        diviseur: blocs.selection.retenues.length,
+        // En points (7 déc. 2026), le calcul pondère chaque retenue par ses points : la ligne dit les poids et leur somme.
+        repartition: blocs.selection.repartition,
+        termes: blocs.selection.termes.map(t => ({ note: noteRetenue(t.copie), poids: t.poids })).sort((a, b) => b.note - a.note),
+        diviseur: blocs.selection.denominateur,
         contribution: contribution(blocs.selection.moyenne, blocs.selection.poids),
         regle: modele.selection.regle,
         nombreARetenir: modele.selection.nombreARetenir

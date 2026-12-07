@@ -1201,7 +1201,7 @@ function lireModeleDeuxBlocs(configPratique) {
             // Le rangement PROPRE à la pratique (29 nov. 2026, soir), ou null : la lecture de repli (la catégorie de la production).
             rangementPropre: rangementPropreDeLaPratique(config),
             cle: 'hybride',
-            selection: { regle: (categories.selection && categories.selection.regle) || 'meilleurs', nombreARetenir, poids: poidsSelection },
+            selection: _marquerEnPoints(config, { regle: (categories.selection && categories.selection.regle) || 'meilleurs', nombreARetenir, poids: poidsSelection }),
             // Avant le lot, une obligatoire non remise valait toujours 0 en notes finales : c'est la lecture sans réglage.
             obligatoires: { repartition: reglages.repartition, nonRemise: reglages.nonRemise || 'zero', poids: poidsObligatoires }
         };
@@ -1220,8 +1220,84 @@ function lireModeleDeuxBlocs(configPratique) {
     return {
         rangement: 'pool',
         cle: methode,
-        selection: { regle: methode, nombreARetenir: portfolio.nombreARetenir || NOMBRE_A_RETENIR_PAR_DEFAUT, poids: 100 },
+        selection: _marquerEnPoints(config, { regle: methode, nombreARetenir: portfolio.nombreARetenir || NOMBRE_A_RETENIR_PAR_DEFAUT, poids: 100 }),
         obligatoires: null
+    };
+}
+
+/**
+ * EN POINTS, LES RÉSULTATS RETENUS COMPTENT SELON LEURS POINTS (décision de Grégoire du 4 déc. 2026, 19 h 01 ; lot du
+ * 7 déc.). Une pratique qui le dit elle-même (`configuration.inscription === 'points'`) marque son bloc Sélection
+ * `enPoints: true` ; ailleurs, le bloc ne porte pas la marque, et son modèle reste celui d'avant, au champ près.
+ * Le tri des « meilleures » ne change pas (le pourcentage) ; seule la moyenne du bloc change (`_moyenneDuBlocSelection`).
+ */
+function _marquerEnPoints(config, selection) {
+    if (config.inscription === 'points') selection.enPoints = true;
+    return selection;
+}
+
+/**
+ * Les points d'une production dans une pratique en points : sa pondération, un nombre plus grand que 0 ; null sinon (la
+ * même règle que `pointsDeLaProduction`, js/tableau-notation-donnees.js, qui dit les points au tableau).
+ * @param {Object|undefined} production
+ * @returns {?number}
+ */
+function _pointsDuCalcul(production) {
+    const brute = production ? production.ponderation : null;
+    const n = (brute === null || brute === undefined || brute === '') ? NaN : Number(brute);
+    return (Number.isFinite(n) && n > 0) ? n : null;
+}
+
+/**
+ * LA MOYENNE DU BLOC SÉLECTION et ce qu'elle a additionné.
+ *   - Hors points : la moyenne simple des notes retenues, à parts égales (l'expression d'avant le lot, au bit près).
+ *   - En points (`selection.enPoints`) : les points obtenus sur les points possibles des productions retenues, soit la
+ *     somme des pourcentages pondérés par les points, dans l'ordre des retenues, puis une seule division. Exemple de
+ *     Grégoire : 10/10 et 24/40 retenus donnent (100 × 10 + 60 × 40) ÷ 50 = 68, et non (100 + 60) ÷ 2 = 80.
+ *   - En points, deux replis gardent la note d'avant, au bit près : des points tous égaux (une seule retenue comprise :
+ *     le résultat est le même, et l'expression d'avant le garde au dernier chiffre) ; une retenue dont la production
+ *     n'a pas de points lisibles (pondération vide, nulle ou illisible, artefact) : le bloc compte alors à parts égales,
+ *     comme aujourd'hui, plutôt que de lui inventer un poids.
+ * @param {Array} retenues - non vide
+ * @param {Object} selection - le bloc Sélection du modèle
+ * @param {Array} productions
+ * @returns {{moyenne: number, termes: Array<{copie: Object, production: ?Object, poids: number}>, denominateur: number,
+ *            repartition: ('egales'|'ponderation')}}
+ */
+function _moyenneDuBlocSelection(retenues, selection, productions) {
+    const productionDe = (copie) => (productions || []).find(p => p && p.id === copie.productionId) || null;
+    const points = selection.enPoints ? retenues.map(copie => _pointsDuCalcul(productionDe(copie))) : null;
+    const selonLesPoints = !!points && points.every(p => p !== null) && points.some(p => p !== points[0]);
+    return selonLesPoints
+        ? _moyenneSelonLesPoints(retenues, points, productionDe)
+        : _moyenneAPartsEgales(retenues, productionDe);
+}
+
+/** Le bloc Sélection à parts égales : l'expression d'avant le lot du 7 déc. 2026, au bit près. */
+function _moyenneAPartsEgales(retenues, productionDe) {
+    const note = noteRetenueParLeCalcul;
+    return {
+        moyenne: retenues.reduce((s, e) => s + note(e), 0) / retenues.length,
+        termes: retenues.map(copie => ({ copie, production: productionDe(copie), poids: 1 })),
+        denominateur: retenues.length,
+        repartition: 'egales'
+    };
+}
+
+/** Le bloc Sélection en points : la somme des notes pondérées, dans l'ordre des retenues, puis une seule division. */
+function _moyenneSelonLesPoints(retenues, points, productionDe) {
+    const note = noteRetenueParLeCalcul;
+    let numerateur = 0;
+    let denominateur = 0;
+    retenues.forEach((copie, i) => {
+        numerateur += note(copie) * points[i];
+        denominateur += points[i];
+    });
+    return {
+        moyenne: numerateur / denominateur,
+        termes: retenues.map((copie, i) => ({ copie, production: productionDe(copie), poids: points[i] })),
+        denominateur,
+        repartition: 'ponderation'
     };
 }
 
@@ -1361,7 +1437,8 @@ function repartitionSelonPonderationPossible(productionsDuBloc) {
  * @param {boolean} entrees.estFinale - les notes finales sont cochées
  * @returns {{artefactsRetenus: Array, moyennePortfolio: ?number,
  *            blocs: {selection: ?Object, obligatoires: ?Object}}}
- *   `blocs.selection` : `{ copies, retenues, moyenne, poids }` ; `blocs.obligatoires` : `{ copies, productions,
+ *   `blocs.selection` : `{ copies, retenues, moyenne, poids, repartition, termes, denominateur }` (`termes` dans l'ordre de
+ *   `retenues` ; en points, `repartition` « ponderation » et chaque terme au poids de ses points) ; `blocs.obligatoires` : `{ copies, productions,
  *   repartition (celle qui a servi), nonRemise, absentesComptees, numerateur, denominateur, moyenne, poids, termes }`.
  *   `termes` : ce que le bloc a additionné, une entrée par copie, dans l'ordre de `copies` : `{ copie, production,
  *   poids }` (`poids` : 1 à parts égales). Un lecteur qui montre les poids les lit ici ; aucun ne les relit ailleurs.
@@ -1369,12 +1446,11 @@ function repartitionSelonPonderationPossible(productionsDuBloc) {
  */
 function calculerNoteDeuxBlocs(modele, entrees) {
     const { productions, estFinale } = entrees;
-    const note = noteRetenueParLeCalcul;
 
     // 1. Le rangement : quelles copies, et quelles productions, vont dans chaque bloc.
     const { copiesSelection, copiesObligatoires, productionsObligatoires } = _rangerDansLesDeuxBlocs(modele, entrees);
 
-    // 2. Le bloc Sélection : une partie de ses copies est retenue, moyenne simple.
+    // 2. Le bloc Sélection : une partie de ses copies est retenue (le tri, toujours par la note en pourcentage).
     const retenues = modele.selection
         ? _retenirSelonLaRegle(copiesSelection, modele.selection.regle, modele.selection.nombreARetenir,
             creerComparateurRecenceStd(productions))
@@ -1389,9 +1465,10 @@ function calculerNoteDeuxBlocs(modele, entrees) {
     let moyennePortfolio = null;
     let moyenneSelection = null;
     let moyenneObligatoires = null;
+    // Seule la moyenne du bloc Sélection change, et seulement en points (`_moyenneDuBlocSelection`, lot du 7 déc. 2026).
+    const calculSelection = retenues.length > 0 ? _moyenneDuBlocSelection(retenues, modele.selection, productions) : null;
     if (retenues.length > 0 || denominateur > 0) {
-        const moySel = retenues.length > 0
-            ? retenues.reduce((s, e) => s + note(e), 0) / retenues.length : 0;
+        const moySel = calculSelection ? calculSelection.moyenne : 0;
         const moyObl = denominateur > 0 ? numerateur / denominateur : 0;
         if (retenues.length > 0) moyenneSelection = moySel;
         if (denominateur > 0) moyenneObligatoires = moyObl;
@@ -1410,7 +1487,7 @@ function calculerNoteDeuxBlocs(modele, entrees) {
         moyennePortfolio,
         blocs: {
             selection: modele.selection
-                ? { copies: copiesSelection, retenues, moyenne: moyenneSelection, poids: modele.selection.poids }
+                ? _blocSelectionCalcule(modele.selection, copiesSelection, retenues, moyenneSelection, calculSelection)
                 : null,
             obligatoires: reglages
                 ? {
@@ -1424,6 +1501,18 @@ function calculerNoteDeuxBlocs(modele, entrees) {
                 }
                 : null
         }
+    };
+}
+
+/**
+ * Le bloc Sélection tel que le calcul le rend : ses copies, ses retenues, sa moyenne, son poids, et ce que la moyenne a
+ * additionné (7 déc. 2026 : en points, chaque retenue au poids de ses points ; sans retenue, aucun terme).
+ */
+function _blocSelectionCalcule(selection, copies, retenues, moyenne, calcul) {
+    const additionne = calcul || { repartition: 'egales', termes: [], denominateur: 0 };
+    return {
+        copies, retenues, moyenne, poids: selection.poids,
+        repartition: additionne.repartition, termes: additionne.termes, denominateur: additionne.denominateur
     };
 }
 
