@@ -676,8 +676,13 @@
             // ligne compacte « N erreurs sur M mots → X/P (Y%) » dans le PDF,
             // analogue à la boîte de résultat de l'app. Le commentaire texte
             // (générique ou personnalisé) est préservé tel quel.
-            const algo = (donneesAlgoCrit && typeof donneesAlgoCrit.erreurs === 'number' && typeof donneesAlgoCrit.mots === 'number') ? {
-                erreurs:      donneesAlgoCrit.erreurs,
+            // #1133 (décision de Grégoire du 8 déc. 2026, 11 h 56) : une évaluation en mode Catégories porte
+            // `totalErreurs` et pas `erreurs` ; elle reçoit la même ligne. Rien n'est réécrit dans les données.
+            const nbErreurs = !donneesAlgoCrit ? null
+                : (typeof donneesAlgoCrit.erreurs === 'number') ? donneesAlgoCrit.erreurs
+                : (typeof donneesAlgoCrit.totalErreurs === 'number') ? donneesAlgoCrit.totalErreurs : null;
+            const algo = (nbErreurs !== null && typeof donneesAlgoCrit.mots === 'number') ? {
+                erreurs:      nbErreurs,
                 // 21 oct. 2026 : la somme pondérée des codes posés, quand elle diffère du nombre d'erreurs.
                 sommePonderee: (typeof donneesAlgoCrit.sommePonderee === 'number') ? donneesAlgoCrit.sommePonderee : null,
                 mots:         donneesAlgoCrit.mots,

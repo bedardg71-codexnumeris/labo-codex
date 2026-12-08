@@ -12,8 +12,9 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 //     palette des codes invite à ajouter des sous-critères, et ne dit pas « français » ;
 //   · la grille démo livrée (« Français écrit », pack démo) : sa copie reçoit les mêmes codes qu'hier — le
 //     repli, à l'octet près, celui d'une copie sans grille ;
-//   · le PDF : une copie démo n'a PAS de ligne de calcul (ses vingt évaluations sont en mode Catégories,
-//     `totalErreurs` : #1133, mesuré) ; la ligne d'une copie fictive en mode simple prend la virgule.
+//   · le PDF : les vingt évaluations de la démo sont en mode Catégories (`totalErreurs`) ; depuis #1133
+//     (décision de Grégoire du 8 déc. 2026, 11 h 56), chacune a sa ligne « N erreurs sur M mots », comme une
+//     copie en mode simple (`erreurs`), qui prend la virgule. Avant, le PDF d'une copie démo n'en avait aucune.
 // Les montages : celui de `codes-par-grille-palette` (la copie ouverte par l'évènement) et celui de
 // `critere-algorithmique-dit-vrai`. Captures : CAPTURES_ETAPE0=<dossier>.
 
@@ -100,7 +101,7 @@ test('la grille démo livrée : sa copie reçoit les mêmes codes qu’hier — 
     expect(erreurs).toEqual([]);
 });
 
-test('le PDF : une copie démo n’a pas de ligne de calcul (mode Catégories, #1133) ; une copie en mode simple prend la virgule', async ({ page }) => {
+test('le PDF : une copie démo en mode Catégories a sa ligne de calcul (#1133) ; une copie en mode simple prend la virgule', async ({ page }) => {
     const erreurs = await ouvrir(page);
     const r = await page.evaluate(() => {
         const P = window.PACK_DEMARRAGE;
@@ -118,9 +119,13 @@ test('le PDF : une copie démo n’a pas de ligne de calcul (mode Catégories, #
         simple.donneesAlgorithmiques[id] = { erreurs: 7, mots: 400, noteCalculee: 20.25, pourcentage: 67.5 };   // sur 30, le poids du critère démo
         const simpleHtml = window.syntheseRetroactionRendu.rendreSyntheseHTML(window.syntheseRetroactionData.construireFeedback(simple, { id: 'F_DEMO' }, null));
         const ligne = (h) => ((h.match(/\d+ erreurs?[^<]*sur \d+ mots &rarr; <b[^>]*>[^<]*<\/b> \([^)]*\)/) || [''])[0]).replace(/<[^>]+>/g, '');
-        return { total: evs.length, enCategories, ligneDemo: ligne(demoHtml), ligneSimple: ligne(simpleHtml), simpleHtml };
+        // #1133 : les vingt, pas seulement la première.
+        const avecLigne = evs.filter((e) => ligne(window.syntheseRetroactionRendu.rendreSyntheseHTML(
+            window.syntheseRetroactionData.construireFeedback(JSON.parse(JSON.stringify(e)), { id: 'F_DEMO' }, null))) !== '').length;
+        return { total: evs.length, enCategories, avecLigne, ligneDemo: ligne(demoHtml), ligneSimple: ligne(simpleHtml), simpleHtml };
     });
-    expect(r).toMatchObject({ total: 20, enCategories: 20, ligneDemo: '' });
+    // Break-test (8 déc. 2026) : sans le repli sur `totalErreurs` (synthese-retroaction-data.js), `ligneDemo` revient à '' et `avecLigne` à 0.
+    expect(r).toMatchObject({ total: 20, enCategories: 20, avecLigne: 20, ligneDemo: '15 erreurs sur 500 mots &rarr; 15,00/30 (50,0&nbsp;%)' });
     expect(r.ligneSimple).toBe('7 erreurs sur 400 mots &rarr; 20,25/30 (67,5&nbsp;%)');   // #1137 : l'insécable est dans le texte échappé, `esc` le sérialise
     if (process.env.CAPTURES_ETAPE0) {
         const p = await page.context().newPage();
