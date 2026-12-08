@@ -27834,6 +27834,14 @@ body.mode-clair {
     padding: 0 4px 0 8px;
     border-radius: 9px;
 }
+/* ↻ 8 déc. 2026, police Luciole (plus large) : les noms s'allongeaient, et à 1180 pt deux étiquettes seulement tenaient
+   entières dans la barre (verdict WebKit de la 1.269.0). 3 px entre le symbole, le nom, le cadenas et le profil au lieu
+   de 6, et 6 px de marge à gauche, 3 à droite (8 et 4) : trois étiquettes tiennent (mesuré sous Chromium : 576 px pour
+   585). La taille du nom (14 pt, celle de l'ébauche) et la hauteur ne changent pas. */
+.travaux-fichiers-compact .annot-badge {
+    gap: 3px;
+    padding: 0 3px 0 6px;
+}
 .travaux-fichiers-compact .annot-badge:not(:has(.travaux-badge-profil)) {
     padding-right: 8px;
 }

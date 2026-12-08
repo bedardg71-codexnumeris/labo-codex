@@ -96,7 +96,12 @@ test('Outils d’observation : le champ du bas accepte 85, le désordre est refu
 const MESURER_CONTRASTE = `(selecteur) => {
     const element = [...document.querySelectorAll(selecteur)].find((e) => e.getClientRects().length > 0);
     if (!element) return null;
-    const canaux = (c) => c.match(/[\\d.]+/g).map(Number);
+    // ↻ 8 déc. 2026 (1.269.0, verdict WebKit) : un fond posé par color-mix() se lit « color(srgb r g b / a) », canaux de 0
+    // à 1 ; lus comme des octets, ils noircissaient le fond (mesuré : 4,11:1 au lieu d'environ 5,3:1 en mode clair).
+    const canaux = (c) => {
+        const v = c.match(/[\\d.]+/g).map(Number);
+        return c.startsWith('color(srgb') ? v.map((x, i) => (i < 3 ? x * 255 : x)) : v;
+    };
     const couches = [];
     for (let n = element; n; n = n.parentElement) {
         const c = canaux(getComputedStyle(n).backgroundColor);
