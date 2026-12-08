@@ -328,6 +328,9 @@
             })
         });
         if (texte(m.description)) g.description = texte(m.description);
+        // #1277 (8 déc. 2026) : la base d'une ligne « Conversion » de la dissection (« Résultat sur 80 »). Affichage
+        // seulement : aucun calcul ne la lit ; la note reste en points. Elle ne voyage pas au partage (non déclarée).
+        if (m.conversionSur > 0) g.conversionSur = m.conversionSur;
         return g;
     }
 
