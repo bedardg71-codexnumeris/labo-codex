@@ -73,7 +73,7 @@ test('« À propos » : la devise, quatre intertitres, trois liens ; « Par où 
     });
     expect(lu.repliable, 'toujours ouvert').toBe(false);
     expect(lu.devise).toEqual(['Suivre l’apprentissage. Soutenir l’enseignement.']);
-    expect(lu.intertitres).toEqual(['Ce que fait l’application', 'Le jugement humain', 'Un outil indépendant', 'Un accès gratuit et sécuritaire']);
+    expect(lu.intertitres).toEqual(['Ce que fait l’application', 'Une intelligence 100 % biologique : la tienne', 'Un outil indépendant et gratuit', 'Un accès sécuritaire']);   // 8 déc. 2026
     expect(lu.corps).not.toContain('Bienvenue dans Labo Codex');
     expect(lu.liens).toEqual(['Assistance', 'Guides pédagogiques']);   // 8 déc. 2026 : la communauté de pratique est retirée (renommée cet hiver)
     expect(lu.label).toEqual(['Par où commencer ?']);
@@ -223,13 +223,15 @@ test('le lien « Assistance » d’« À propos » ouvre le panneau des parcours
     await expect(page.locator('#panneau-assistance')).toBeVisible();
 });
 
-// 8 déc. 2026 (Grégoire) : la communauté de pratique « Labo Codex » sera renommée cet hiver, ses activités sont finies pour
-// l'automne : son paragraphe, son lien et le bouton « CoP » de l'en-tête sont retirés. Le banc du 16 nov. qui en jugeait la
-// présentation part avec eux ; ce qui reste à vérifier : plus aucun lien vers elle dans l'application.
-test('la communauté de pratique est retirée : aucun lien vers elle, ni dans « À propos », ni dans l\'en-tête', async ({ page }) => {
+// 8 déc. 2026 (Grégoire) : la communauté de pratique « Labo Codex » sera renommée cet hiver. Le bouton « CoP » de l'en-tête
+// et l'ancien paragraphe partent ; « À propos » n'y renvoie plus que par un lien dans le texte de l'aide (« intéresse »).
+test('la communauté de pratique : un seul lien, « intéresse » dans l\'aide ; plus rien dans l\'en-tête', async ({ page }) => {
     await ouvrirAccueilVide(page, 1180);
-    expect(await page.locator('a[href*="cop-labocodex"]').count()).toBe(0);
-    expect(await page.locator('#banniere-bienvenue').textContent()).not.toContain('communauté de pratique');
+    const liens = page.locator('a[href*="cop-labocodex"]');
+    await expect(liens).toHaveCount(1);
+    await expect(liens).toHaveText(/^intéresse/);
+    expect(await liens.evaluate((a) => !!a.closest('#banniere-bienvenue .apropos-aide'))).toBe(true);
+    await expect(liens).toHaveAttribute('rel', 'noopener noreferrer');
 });
 
 // ─── Captures pour Grégoire (CAPTURES_ACCUEIL=<dossier>) ─────────────────────────────────────

@@ -29819,30 +29819,6 @@ body.mode-clair {
     margin-bottom: 18px;
 }
 
-/* Encadré d'invitation à la Communauté de pratique (permanent) :
-   strong d'amorce en couleur d'accent, sans cadre. Remplace l'encadré d'accès cadré 3-30 juin 2026
-   (refermage abandonné le 2 juin 2026). Cf. js/accueil.js. */
-/* Lot 4 (7 nov. 2026) : pas de filet seul — la bande perd fond ET filet. Son amorce en gras
-   coloré suffit, comme « Certains concepts sont nouveaux ? » dans la colonne voisine. */
-.banniere-bienvenue-acces {
-    margin: 12px 0 18px 0;
-    padding: 0;
-}
-/* Spécificité (0,2,1) pour battre `.banniere-bienvenue p:last-of-type`
-   (margin-bottom:18px) : le <p> unique de l'encadré est aussi :last-of-type,
-   sinon il hérite des 18px et crée un faux « retour à la ligne » en bas. */
-.banniere-bienvenue .banniere-bienvenue-acces p {
-    margin: 0;
-    line-height: 1.6;
-}
-.banniere-bienvenue-acces strong {
-    color: var(--alerte-texte-attention, #d4b878);
-}
-.banniere-bienvenue-acces a {
-    color: var(--alerte-texte-attention, #d4b878);
-    text-decoration: underline;
-}
-
 .banniere-bienvenue-actions {
     display: flex;
     gap: 12px;
@@ -29859,8 +29835,7 @@ body.mode-clair {
     line-height: 1.25;
     color: var(--texte-principal);
 }
-.apropos-colonnes,
-.apropos-deux {
+.apropos-colonnes {
     display: grid;
     grid-template-columns: 1fr 1fr;
     column-gap: 40px;
@@ -29881,11 +29856,29 @@ body.mode-clair {
     padding-top: 20px;
     border-top: 1px solid var(--bordure-claire);
 }
-.banniere-bienvenue .apropos-deux .banniere-bienvenue-acces {
-    margin: 0 0 12px;
-}
-.banniere-bienvenue .apropos-concepts p {
+/* « À propos », refondu le 8 déc. 2026 (texte de Grégoire) : l'aide sur toute la largeur, sous les quatre colonnes. */
+.banniere-bienvenue .apropos-aide p {
     margin-bottom: 8px;
+}
+.banniere-bienvenue .apropos-aide strong {
+    color: var(--accent-primaire);
+}
+/* Un lien dans le fil du texte (« Envoie tes commentaires », « intéresse ») : souligné, couleur de l'accent. */
+.apropos-lien-texte {
+    display: inline;
+    padding: 0;
+    background: none;
+    border: none;
+    font: inherit;
+    color: var(--accent-primaire);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.apropos-lien-texte:focus-visible {
+    outline: 2px solid var(--accent-primaire);
+    outline-offset: 2px;
+    border-radius: 4px;
 }
 .banniere-bienvenue .apropos-liens {
     list-style: none;
@@ -29914,8 +29907,7 @@ body.mode-clair {
     border-radius: 4px;
 }
 @media (max-width: 819px) {
-    .apropos-colonnes,
-    .apropos-deux {
+    .apropos-colonnes {
         grid-template-columns: 1fr;
     }
     .banniere-bienvenue .apropos-devise {

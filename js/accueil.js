@@ -146,29 +146,27 @@ function genererBanniereBienvenue(options) {
             <div class="apropos-colonnes">
                 <section>
                     <h3 class="apropos-intertitre">Ce que fait l’application</h3>
-                    <p>Préparer ton cours, saisir les présences, évaluer les travaux, gérer les notes : ces gestes professionnels te sont familiers. Luciole les réunit dans un seul outil et en garde une mémoire que tu peux consulter quand tu veux. Semaine après semaine, elle t’offre un recul sur ta classe : tu vois non seulement comment ton groupe évolue et répond à ce que tu proposes, mais aussi où en est précisément chaque étudiant·e. Accompagner chacun·e avec bienveillance est exigeant : l’outil t’aide à y parvenir sans y laisser ta peau.</p>
+                    <p>Préparer tes cours, saisir les présences, évaluer les travaux, gérer les notes : ces gestes professionnels te sont familiers ? Luciole les réunit dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux. Semaine après semaine, l’application t’offre un recul sur ta classe : tu vois non seulement comment ton groupe évolue et répond à ce que tu proposes, mais aussi où en est précisément chaque étudiant·e.</p>
                 </section>
                 <section>
-                    <h3 class="apropos-intertitre">Le jugement humain</h3>
-                    <p>Il n’y a aucune intelligence artificielle dans l’application et aucune décision n’est prise à ta place. L’outil éclaire ton jugement professionnel, il ne le remplace pas. Il n’impose aucune pratique : tu le règles selon la tienne. Et si tu pratiques une notation alternative, il convertit tes résultats en note chiffrée finale, sans tableur.</p>
+                    <h3 class="apropos-intertitre">Une intelligence 100 % biologique : la tienne</h3>
+                    <p>Luciole a été conçue par un humain avec l’aide d’une intelligence artificielle, mais il n’y a aucune IA dans l’application et aucune décision n’est prise à ta place. Si tu pratiques une notation alternative, l’outil convertit tes résultats en note chiffrée finale, sans tableur. Il n’impose aucune pratique : tu le règles selon la tienne. Tes notes finales s’exportent aisément vers le système de gestion scolaire de ton collège.</p>
                 </section>
                 <section>
-                    <h3 class="apropos-intertitre">Un outil indépendant</h3>
-                    <p>Luciole fonctionne sur ton ordinateur, ta tablette et même ton téléphone. Pour passer de l’un à l’autre, tu enregistres ton codex, un fichier que tu transportes sur une clé USB ou dans ton nuage personnel. Conçue pour rester indépendante des géants du numérique, Luciole te laisse libre de tes choix sans t’isoler : tes notes finales s’exportent vers le système de gestion scolaire de ton collège.</p>
+                    <h3 class="apropos-intertitre">Un outil indépendant et gratuit</h3>
+                    <p>L’application fonctionne sur ton ordinateur, ta tablette et même ton téléphone. Pour passer de l’un à l’autre, tu utilises un fichier (le codex) que tu gardes sur une clé USB ou dans ton nuage personnel. Il n’y a ni frais, ni abonnement, ni publicité. Luciole (anciennement Labo Codex) est en bêta publique : ton expérience influence son développement. <button type="button" class="apropos-lien-texte" data-action="ouvrirModalRapportBug">Envoie tes commentaires</button> !</p>
                 </section>
                 <section>
-                    <h3 class="apropos-intertitre">Un accès gratuit et sécuritaire</h3>
-                    <p>Luciole est en bêta publique depuis le 3 juin 2026 : ton expérience influence sa construction. Pour entrer, tu donnes ton adresse de courriel et tu reçois un code. C’est la seule information que tu transmets. Tout le reste demeure dans le navigateur de ton appareil, protégé comme le reste de ton ordinateur par ton mot de passe de session et tes sauvegardes habituelles. Il n’y a ni frais, ni abonnement, ni publicité.</p>
+                    <h3 class="apropos-intertitre">Un accès sécuritaire</h3>
+                    <p>Pour entrer, tu donnes ton adresse courriel et tu reçois un code : c’est la seule information que tu transmets. Tes autres données ne passent par aucun serveur. Elles demeurent dans ton navigateur, protégées comme le reste de ton appareil par ton mot de passe de session et tes sauvegardes personnelles.</p>
                 </section>
             </div>
-            <div class="apropos-deux apropos-avec-filet">
-                <div class="apropos-concepts">
-                    <p><strong>Besoin d’un coup de main ?</strong> L’aide est accessible dans l’application, sous « Assistance ». Des parcours assistés t’y montrent les gestes un à un. Les guides pédagogiques sont là si tu veux aller plus loin.</p>
-                    <ul class="apropos-liens banniere-bienvenue-actions">
-                        <li><button type="button" class="apropos-lien" data-action="ouvrirPanneauAssistance">Assistance</button></li>
-                        <li><button type="button" class="apropos-lien" data-action="naviguerAccueilCarte" data-param="labo|labo-accompagnement">Guides pédagogiques</button></li>
-                    </ul>
-                </div>
+            <div class="apropos-aide apropos-avec-filet">
+                <p><strong>Besoin d’un coup de main ?</strong> L’aide est accessible dans l’application, sous « Assistance ». Des parcours assistés te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin. L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique d’utilisateurs de Luciole. Ses membres réfléchissent ensemble à leur pratique et construisent du matériel pédagogique et disciplinaire à partager. Ça t’<a class="apropos-lien-texte" href="https://www.aqpc.qc.ca/fr/cop-labocodex" target="_blank" rel="noopener noreferrer">intéresse<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a> ?</p>
+                <ul class="apropos-liens banniere-bienvenue-actions">
+                    <li><button type="button" class="apropos-lien" data-action="ouvrirPanneauAssistance">Assistance</button></li>
+                    <li><button type="button" class="apropos-lien" data-action="naviguerAccueilCarte" data-param="labo|labo-accompagnement">Guides pédagogiques</button></li>
+                </ul>
             </div>
             ${avecPortes ? `<div class="apropos-avec-filet">${genererPortesCommencer()}
             </div>` : ''}
