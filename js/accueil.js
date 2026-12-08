@@ -298,7 +298,6 @@ function afficherAccueilContenu(conteneur) {
                 </div>
             </div>
         </footer>
-        <p class="accueil-credit-police">Police et logo Luciole : Luciole © Laurent Bourcellier et Jonathan Perez, 2019, <a href="https://www.luciole-vision.com/" target="_blank" rel="noopener noreferrer">luciole-vision.com</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY 4.0<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a>.</p>
     `;
 
     // 11 nov. 2026 (Grégoire, 7 h 25) : la pastille d'« Accueil » se répète à côté de « Nouveautés »,

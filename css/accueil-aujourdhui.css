@@ -117,7 +117,3 @@
     .navigation-boutons .nav-bouton-lien { font-size: 13.5px; }
 }
 
-/* La mention de la police Luciole (CC BY 4.0, 8 déc. 2026) : obligatoire, discrète, sous le pied de page.
-   Le logo Luciole est fait des lettres de la police, adaptées : la mention le couvre aussi. */
-.accueil-credit-police { margin: 8px 0 24px; text-align: center; font-size: 0.75rem; color: var(--texte-muted); }
-.accueil-credit-police a { color: inherit; text-decoration: underline; }
