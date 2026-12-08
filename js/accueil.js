@@ -192,33 +192,39 @@ function basculerBanniereBienvenue() {
  * Les neuf tâches (consigne du 7 nov. 2026) : où chacune mène est écrit en bas de sa carte.
  * Toutes naviguent ; « Adopter ta pratique » ouvre en plus l'assistant de pratique, sur sa page.
  */
-const TACHES = [
-    // ESSAI (branche essai/police-luciole, 7 déc. 2026, 22 h 29, Grégoire) : sept tâches, des noms pour titres (comme la
-    // navigation et la vue simple), un verbe d'action pour le bouton. L'orthopédagogie part (elle a sa vue), les
-    // interventions aussi (elles sont dans le profil individuel). Rangée 1 : la conception et l'évaluation ; rangée 2 : le suivi.
-    { param: 'conception|conception-carte', icone: 'ico-acc-puzzle', titre: 'Ta préparation de cours', bouton: 'Préparer mon cours', desc: 'Alignement constructif des objectifs, leçons et évaluations.', chemin: 'Conception › Alignement' },
-    // Mène à Conception › Pratiques et y ouvre l'assistant (décision de Cowork, 7 nov. 2026).
-    { action: 'ouvrirWizardPratique', icone: 'ico-acc-data-sheet', titre: 'Ta pratique de notation', bouton: 'Régler ma pratique', desc: 'Construction de la note du cours, cumulative ou alternative.', chemin: 'Conception › Pratiques' },
-    { param: 'evaluations|evaluations-importer', icone: 'ico-acc-downloading', titre: 'Les travaux', bouton: 'Importer des travaux', desc: 'Fichiers PDF ou images des travaux d’étudiant·es.', chemin: 'Évaluation › Préparer' },
-    { param: 'evaluations|evaluations-annoter', icone: 'ico-acc-edit', titre: 'Les évaluations', bouton: 'Annoter et évaluer', desc: 'Annotation, niveaux ou note par critère, rétroaction automatisée.', chemin: 'Évaluation › Annoter' },
-    { param: 'suivi|suivi-saisie', icone: 'ico-acc-people', titre: 'Les présences', bouton: 'Saisir les présences', desc: 'Absences, retards et notes de séance.', chemin: 'Suivi › Présences' },
-    { param: 'suivi|suivi-groupe', icone: 'ico-acc-line-chart', titre: 'Ton groupe', bouton: 'Observer mon groupe', desc: 'Assiduité, complétion, performance et dépistage des difficultés d’apprentissage.', chemin: 'Suivi › Groupe' },
-    { param: 'suivi|suivi-profil', icone: 'ico-acc-profile', titre: 'Les profils', bouton: 'Consulter un profil', desc: 'Engagement, travaux, progression et accompagnement.', chemin: 'Suivi › Profils' }
+const PARCOURS = [
+    // ESSAI (branche essai/police-luciole, 7 déc. 2026, 23 h, Grégoire) : deux parcours de quatre étapes, comme la vue simple
+    // (« on situe où l'on est rapidement »), des raccourcis dans des parcours. Des noms pour titres, un verbe d'action pour
+    // le bouton. L'orthopédagogie part (elle a sa vue), les interventions aussi (elles sont dans le profil individuel).
+    { nom: 'Préparer et évaluer', taches: [
+        { param: 'conception|conception-carte', icone: 'ico-acc-puzzle', titre: 'Ta préparation de cours', bouton: 'Préparer mon cours', desc: 'Alignement constructif des objectifs, leçons et évaluations.' },
+        // Mène à Conception › Pratiques et y ouvre l'assistant (décision de Cowork, 7 nov. 2026).
+        { action: 'ouvrirWizardPratique', icone: 'ico-acc-data-sheet', titre: 'Ta pratique de notation', bouton: 'Régler ma pratique', desc: 'Construction de la note du cours, cumulative ou alternative.' },
+        { param: 'evaluations|evaluations-importer', icone: 'ico-acc-downloading', titre: 'Les travaux', bouton: 'Importer des travaux', desc: 'Fichiers PDF ou images des travaux d’étudiant·es.' },
+        { param: 'evaluations|evaluations-annoter', icone: 'ico-acc-edit', titre: 'Les évaluations', bouton: 'Annoter et évaluer', desc: 'Annotation, niveaux ou note par critère, rétroaction automatisée.' }
+    ] },
+    { nom: 'Suivre et conclure', taches: [
+        { param: 'suivi|suivi-saisie', icone: 'ico-acc-people', titre: 'Les présences', bouton: 'Saisir les présences', desc: 'Absences, retards et notes de séance.' },
+        { param: 'suivi|suivi-groupe', icone: 'ico-acc-line-chart', titre: 'Ton groupe', bouton: 'Observer mon groupe', desc: 'Assiduité, complétion, performance et dépistage des difficultés d’apprentissage.' },
+        { param: 'suivi|suivi-profil', icone: 'ico-acc-profile', titre: 'Les profils', bouton: 'Consulter un profil', desc: 'Engagement, travaux, progression et accompagnement.' },
+        { param: 'evaluations|evaluations-tableau', icone: 'ico-acc-data-sheet', titre: 'Les notes', bouton: 'Voir les notes', desc: 'La note de chaque étudiant·e dans le tableau de notation, prête pour ton relevé.' }
+    ] }
 ];
+const TACHES = PARCOURS.flatMap((p) => p.taches);
 
-function genererTache(t) {
+function genererTache(t, i) {
     // ESSAI (branche essai/police-luciole, 7 déc. 2026) : la tâche à la manière d'une étape de la vue simple : une colonne
     // sans boîte, l'icône, le titre, la description, puis un bouton qui porte un verbe d'action.
     const action = t.action
         ? `data-action="${t.action}"`
         : `data-action="naviguerAccueilCarte" data-param="${t.param}"`;
     return `
-            <div class="accueil-action">
-                <div class="accueil-action-icone"><span class="accueil-icone-mask ${t.icone}"></span></div>
+            <li class="accueil-action">
+                <div class="accueil-action-tete"><span class="accueil-action-rang" aria-hidden="true">${i + 1}</span><span class="accueil-action-icone"><span class="accueil-icone-mask ${t.icone}"></span></span></div>
                 <div class="accueil-action-titre">${t.titre}</div>
                 <div class="accueil-action-desc">${t.desc}</div>
                 <button type="button" class="btn btn-neutre accueil-action-bouton" ${action}>${t.bouton}</button>
-            </div>`;
+            </li>`;
 }
 
 /**
@@ -247,10 +253,11 @@ function afficherAccueilContenu(conteneur) {
     conteneur.innerHTML = `
         ${genererBanniereBienvenue()}
 
-        <div class="accueil-section-label">Tâches</div>
-        <div class="accueil-grille-actions">
-            ${TACHES.map(genererTache).join('')}
-        </div>
+        ${PARCOURS.map((p) => `
+        <div class="accueil-section-label">${p.nom}</div>
+        <ol class="accueil-grille-actions accueil-parcours">
+            ${p.taches.map(genererTache).join('')}
+        </ol>`).join('')}
 
         <footer class="accueil-pied">
             <div class="accueil-pied-moitie accueil-pied-application">
