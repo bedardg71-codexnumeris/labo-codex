@@ -160,3 +160,54 @@ Lecture (inférence) : l'écart de l'accueil est le contenu annoncé de la versi
 ## R4. Pour repartir
 
 Une décision suffit : l'écart de l'écran « accueil » est-il voulu ? Si oui, la suite reprend à la fin de l'étape 2 (référence commitée avec les deux écarts nommés au commentaire de tête, banc rejoué, push), puis étapes 3 à 6 sans changement. La mémoire libre est à 86 % : pas de redémarrage à prévoir.
+
+---
+
+# Seconde reprise (8 décembre, 14 h 40 à 18 h 30) — sommet `52bb0497e`
+
+**Issue : ARRÊT, verdict complet ROUGE (règle 18.3). Rien n'est parti.** `main` reste à `bf22d44fa`, la 1.268.0 reste en ligne, la demande n° 95 reste ouverte. Jeton écrit sur `52bb0497e`, code 1 : 2 133 essais en 20 morceaux, 2 079 verts, 27 au second essai, 27 rouges dont 18 connus et **9 nouveaux**, 67 sautés ; une réparée (`nous-faisons-evaluer-2026-11-20`, 1180 × 820).
+
+**Fait** : `parcours-4` départagé, fin du balayage large (73 bancs sur 73), intermittents comparés à `main`, verdict complet en 40 demi-morceaux, les cinq bancs rouges mesurés sur `main`, une retouche de banc (règle 18.2).
+**Reste** : corriger les six rouges du § S3 qui tiennent au nouveau look (quatre bancs), puis reprendre depuis le balayage large sur le nouveau sommet, en y ajoutant ces quatre bancs.
+
+## S1. `parcours-4`, le balayage, les intermittents
+
+Mac redémarré à 14 h 40 (mémoire libre 90 %, compresseur à 0). `parcours-4-recevoir-et-rendre` : 4 sur 4 deux fois sur la branche (111 s, 110 s) et une fois sur `main` (112 s). Le rouge de 13 h 48 ne s'est pas reproduit ; lecture retenue (inférence) : la machine saturée.
+
+Balayage large terminé : 73 sur 73. Codes non nuls : `demo-deja-ouverte-troisieme-groupe`, `palette-evaluation-compacte:308`, `parcours-8-commentaires:623`, tous à la base, et `parcours-4` (ci-dessus). Aucun rouge hors base.
+
+Neuf bancs au second essai. Six le sont à l'identique sur `main` (relevés de la 1.268.0 : `entree-demo`, `palette-retroaction-compacte:239`, `parcours-1-et-2:135`, `presences-lot-d:126`, `parcours-fleches:425`, `palette-evaluation-un-defilement-1214:196`) ; `parcours-5:425` l'est une fois sur deux sur `main` aujourd'hui ; `ortho-lot-1` est vert deux fois de chaque côté ; `t3:119` est vert trois fois de suite sur la branche (une course du banc, ligne 130, fichier que la branche ne touche pas).
+
+**Un figement à part** : `parcours-5:216` a attendu 300 s sur `#listeCriteres [data-critere-index="1"][data-champ="nom"]`, mémoire libre 87 % → 70 % pendant l'essai (compresseur : 1,65 M de pages). Le même figement, sur le même champ, figure au verdict de la 1.268.0 sur `main` (`nous-faisons-recevoir:130`, 7 déc.). Il ne vient donc pas de la branche ; sa cause n'est pas trouvée. Au verdict, `parcours-5` a passé sans figer (12a, 303 s).
+
+## S2. Le verdict complet
+
+40 demi-morceaux, mémoire libre de 86 % à 84 % du début à la fin. Coupés par le chien de garde à 8 min puis joués par la commande directe : 9b (702 s, `dissection-ipad` y attend 300 s), 12a (303 s au rejeu). Joués d'emblée par la commande directe : 5b (329 s), 17b (466 s).
+
+## S3. Les neuf rouges nouveaux : tous verts sur `main`
+
+Chacun des cinq bancs a été rejoué sur `main` (`bf22d44fa`), sans reprise : vert.
+
+| Banc | Essai | Mesure sur la branche | Lecture |
+|---|---|---|---|
+| `seuils-une-source` | :112, contraste de la pastille sous le seuil | mode clair : 4,11:1 pour 4,5 (fond 208, 193, 175 ; `main` : 218, 215, 210 et 5,05:1). Mode sombre : 6,25:1 (`main` : 4,87) | le fond sous la pastille est plus sombre en mode clair ; le texte orange brûlé n'a pas changé |
+| `barre-outils-compacte` | :284, à 1180 pt, chronomètre affiché | 2 étiquettes entières pour 3 attendues | les étiquettes sont plus larges |
+| `barre-outils-compacte` | :479, un code au numéro long | « WWWWWW » coupé (`clip`) dans sa tuile | idem |
+| `carte-aide-materiel-2026-11-13` | I2, 820 × 1180 | « le morceau : caché, aucune flèche ne l'a pour cible (pointes à 51 px) » | mise en page de l'étiquetage |
+| `dissection-ipad-2026-11-12` | P4 · P5 · P6, 820 × 1180 | même message, sur le tableau | même cause probable que la ligne précédente |
+| `dissection-ipad-2026-11-12` | P4 · P5 · P6, 1180 × 820 | délai de 300 s, sans message | à lire après correction du précédent |
+| `jeu-fourni-operations-2026-11-25` | trois essais | quatre 404 : `/fonts/luciole/Luciole-*.woff2` | le petit serveur du banc ne servait pas `fonts/` ; **retouché** (§ S4) |
+
+Les lectures de la dernière colonne sont des inférences, sauf la première et la dernière, mesurées. Aucun de ces rouges ne relève de la règle 18.1 (aucun n'est rouge sur `main`). Les six premiers traduisent un changement visible : règle 18.3, arrêt.
+
+Ces quatre bancs n'étaient pas dans la liste du balayage large : à y ajouter.
+
+## S4. Retouche de banc (règle 18.2)
+
+`jeu-fourni-operations-2026-11-25.spec.js` : `'fonts/'` ajouté à `DOSSIERS_SERVIS`, la liste des dossiers que sert le serveur du banc. Aucun fichier servi ne change ; précédent : `scripts/construire-publication.mjs` a reçu `'fonts'` dans ce même lot. Preuve : 5 sur 5 sous WebKit après la retouche (3 rouges avant). L'autre banc qui porte une liste `DOSSIERS_SERVIS` (`visionneuse-pdf-worker-echec-non-memorise`) est vert au verdict : laissé tel quel.
+
+## S5. Pour repartir
+
+Relevés hors dépôt : `~/Library/Caches/labo-codex-verdict/assemblage-1.269.0/` (`reprise/balayage.tsv`, `reprise/journaux/`, `juger-52bb0497e.txt`, `rouges.mjs`, `tour.sh`, `repere.sh`). Mémoire libre à 72 % après les mesures sur `main` : pas de redémarrage à prévoir pour un balayage, à relever avant un verdict.
+
+Décision qui remonte à Grégoire : aucune pour l'instant. Les corrections du § S3 sont du réglage de mise en page et de contraste ; si l'une demandait de changer l'orange brûlé lui-même (fixé le 30 octobre), elle lui reviendrait.
