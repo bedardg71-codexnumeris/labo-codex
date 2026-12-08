@@ -1724,6 +1724,10 @@
      * décision A du lot S1, copies déjà enregistrées comprises ; les grilles mixtes ne
      * changent pas).
      *
+     * #1200 (décision de Grégoire du 8 déc. 2026, 11 h 47) — 60 % pour tout le monde : c'est la
+     * note de passage du régime des études, pas le seuil minimal de l'échelle de chacun·e, qui
+     * n'y entre pas. Aucun PDF ne change.
+     *
      *   `'priorite'` — points / pondération sous 60 % : prioritaire, avec sa définition ;
      *   `'reussi'`   — 60 % et plus : absent de « Présentement », jamais « Ta force », jamais
      *                  « acquis » (60 % dit où commence l'échec, pas où commence l'acquis) ;
