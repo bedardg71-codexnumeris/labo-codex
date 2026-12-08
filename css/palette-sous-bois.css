@@ -1,0 +1,149 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ESSAI Luciole, palette « Sous-bois » (8 déc. 2026, branche essai/accueil-aujourdhui,
+   jamais fusionnée). Grégoire a retenu Sous-bois sur la page « Palettes Luciole » :
+   en sombre, la nuit d'été où vivent les lucioles (verts très sombres, texte un peu
+   chaud, accent jaune-vert, secondaire ambre) ; en clair, la même forêt en plein jour
+   (fond blanc à peine verdi, cartes blanches, accent olive foncé, ambre brûlé).
+   Feuille chargée EN DERNIER : elle ne fait que redéfinir les jetons d'Océan & Boussole
+   (styles.css), sans toucher aux règles. L'en-tête reste sombre dans les deux thèmes,
+   comme le veut « L'en-tête épuré ». Les couleurs de section, d'alerte et de pratique
+   ne changent pas. Contrastes WCAG mesurés à l'écriture (commentaires).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+    /* Rôles de la palette (sombre) */
+    --surface-page: #0e1913;
+    --surface-section: #121f17;
+    --surface-conteneur: #121f17;
+    --surface-carte: #16261c;
+    --surface-element: #213628;
+    --surface-input: rgba(180, 220, 106, 0.07);
+    --texte-principal: #e2eadb;          /* 12,8:1 sur la carte */
+    --texte-secondaire: #9fb39f;         /* 7,1:1 sur la carte */
+    --texte-muted: #93a893;              /* 6,2:1 sur la carte, 5,1:1 sur l'élément */
+    --accent-primaire: #b4dc6a;          /* 10,1:1 sur la carte */
+    --orange-accent: #e3b45a;            /* le secondaire ambre, 8,2:1 sur la carte */
+
+    /* Les anciens bleus et sarcelles, qui servent encore partout */
+    --bleu-principal: #1f3a28;
+    --bleu-fonce: #0e1913;
+    --bleu-moyen: #2a4632;
+    --bleu-clair: #b4dc6a;
+    --bleu-leger: #7fa05a;
+    --bleu-carte: #1b2e21;
+    --bleu-pale: #16261c;
+    --bleu-tres-pale: #121f17;
+    --bleu-meta: #b8d39a;
+    --sarcelle-principal: #1f3a28;
+    --sarcelle-fonce: #0e1913;
+    --sarcelle-moyen: #2a4632;
+    --sarcelle-clair: #b4dc6a;
+    --sarcelle-leger: #7fa05a;
+    --sarcelle-carte: #1b2e21;
+    --sarcelle-pale: #142219;
+    --sarcelle-tres-pale: #101c15;
+    --fond-page-sature: #101c15;
+    --fond-page-clair: #0e1913;
+    --gradient-fond-page: linear-gradient(135deg, #101c15 0%, #0e1913 100%);
+    --gradient-entete: linear-gradient(135deg, #0a140e 0%, #1b3024 100%);
+
+    --gris-fonce: #b8c6b4;
+    --gris-moyen: #9fb39f;
+    --gris-clair: #93a893;
+    --gris-tres-clair: #2e4434;
+    --gris-tres-pale: #121f17;
+
+    --biblio-id-texte: #b8d39a;
+    --biblio-id-fond: #121f17;
+    --biblio-id-bord: rgba(180, 220, 106, 0.30);
+
+    --bordure-claire: rgba(180, 220, 106, 0.18);
+    --bordure-moyenne: rgba(180, 220, 106, 0.28);
+    --table-hover: rgba(180, 220, 106, 0.10);
+
+    --shadow-subtil: 0 1px 4px rgba(4, 12, 6, 0.35);
+    --shadow-normal: 0 2px 8px rgba(4, 12, 6, 0.45);
+    --shadow-prononce: 0 4px 14px rgba(4, 12, 6, 0.55);
+    --shadow-fort: 0 8px 24px rgba(4, 12, 6, 0.6);
+
+    --btn-principal: #2c4a32;            /* blanc dessus : 9,9:1 */
+    --btn-principal-hover: #3a5e40;      /* 7,4:1 */
+
+    /* En-tête (sombre dans les deux thèmes) */
+    --entete-icone-claire: #cad6c2;
+    --entete-texte-pale: #bccbb4;        /* 6,1:1 sur la bande pâle */
+    --entete-bande-pale: rgba(180, 220, 106, 0.08);
+    --bg-bandeau-mediane: #172a1e;
+}
+
+body {
+    --entete-fond: linear-gradient(135deg, #0a140e 0%, #13221a 45%, #1b3024 75%, #0d1811 100%);
+    --entete-nav-inactif: #b6c6b0;       /* 7,8:1 sur le point le plus clair du dégradé */
+    --entete-onglet-inactif: #aebfa8;    /* 7,2:1 */
+}
+
+body.mode-clair {
+    /* Rôles de la palette (clair) */
+    --surface-page: #f1f5ec;
+    --surface-section: #ffffff;
+    --surface-conteneur: #ffffff;
+    --surface-carte: #ffffff;
+    --surface-element: #eaf0e3;
+    --surface-input: rgba(20, 50, 20, 0.05);
+    --texte-principal: #14201a;          /* 16,8:1 sur la carte */
+    --texte-secondaire: #4e604f;         /* 6,8:1 sur la carte */
+    --texte-muted: #56685a;              /* 5,4:1 sur la page */
+    --accent-primaire: #4a7318;          /* 4,8:1 sur l'élément, 4,9:1 sur la page */
+    --orange-accent: #80560c;            /* ambre brûlé, 6,5:1 sur la carte */
+
+    --bleu-principal: #1f3a24;
+    --bleu-fonce: #0e1913;
+    --bleu-moyen: #3a5a2a;
+    --bleu-clair: #4a7318;
+    --bleu-leger: #5f8c24;
+    --bleu-carte: #e9f0e1;
+    --bleu-pale: #e9f0e1;
+    --bleu-tres-pale: #f5f8f0;
+    --bleu-meta: #4a7318;
+    --fond-page-sature: #f1f5ec;
+    --fond-page-clair: #f5f8f0;
+
+    --gris-fonce: #2f3a31;
+    --gris-moyen: #5a6a5c;               /* 5,1:1 sur la page */
+    --gris-clair: #6a7a6b;               /* 4,6:1 sur la carte */
+    --gris-tres-clair: #d3dccb;
+    --gris-tres-pale: #f1f4ec;
+
+    --biblio-id-texte: #3e6418;          /* 6,1:1 */
+    --biblio-id-fond: #edf3e6;
+    --biblio-id-bord: #c3d4b2;
+
+    --bordure-claire: rgba(20, 50, 20, 0.10);
+    --bordure-moyenne: rgba(20, 50, 20, 0.16);
+    --table-hover: rgba(79, 122, 26, 0.08);
+
+    --shadow-subtil: 0 1px 3px rgba(20, 40, 20, 0.06), 0 2px 6px rgba(20, 40, 20, 0.08);
+    --shadow-normal: 0 2px 4px rgba(20, 40, 20, 0.08), 0 4px 12px rgba(20, 40, 20, 0.14);
+    --shadow-prononce: 0 4px 8px rgba(20, 40, 20, 0.10), 0 8px 20px rgba(20, 40, 20, 0.16);
+    --shadow-fort: 0 6px 12px rgba(20, 40, 20, 0.12), 0 12px 32px rgba(20, 40, 20, 0.18);
+
+    --btn-principal: #1f3a24;            /* blanc dessus : 12,4:1 */
+    --btn-principal-hover: #2c5030;
+
+    /* L'en-tête garde la nuit de Sous-bois */
+    --entete-fond: linear-gradient(135deg, #0a140e 0%, #13221a 45%, #1b3024 75%, #0d1811 100%);
+    --entete-menu-fond: #0e1913;
+    --entete-menu-texte: #e2eadb;
+    --bg-bandeau-mediane: #172a1e;
+}
+
+/* Le sélecteur du groupe, dans l'en-tête en clair : le voile marine écrit en dur
+   (styles.css) devient celui de la nuit de Sous-bois. */
+body.mode-clair .groupe-selecteur {
+    background-color: rgba(14, 25, 19, 0.6);
+}
+
+body.mode-clair .groupe-selecteur:hover,
+body.mode-clair .groupe-selecteur:focus-within {
+    background-color: rgba(14, 25, 19, 0.75);
+}
