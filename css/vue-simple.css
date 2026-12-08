@@ -198,12 +198,8 @@ body.vue-simple .codex-menu {
     border-radius: var(--radius-grand);
 }
 
-/* La note de confidentialité de l'accueil (10 nov. 2026) : discrète mais lisible, la couleur du texte secondaire
-   (`.vs-note`), jamais celle d'une alerte ; sa largeur de lecture bornée. */
-.vs-confidentialite {
-    margin: var(--espacement-moyen) 0 0;
-    max-width: 68ch;
-}
+/* ESSAI (8 déc. 2026) : la note de confidentialité est devenue la 4e colonne de « À propos ». */
+.vs-apropos { margin-top: 40px; }
 
 .vs-etapes--trois {
     grid-template-columns: repeat(3, minmax(0, 1fr));

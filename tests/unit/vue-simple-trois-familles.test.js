@@ -531,13 +531,13 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
         expect(lire(cartes())).toEqual(['·■ Coller ma liste', '·□ Choisir ma pratique', '·□ Ouvrir le tableau', '·□ Voir les notes']);
         // La classe a un·e étudiant·e.
         b.etudiants.push({ da: '9990001', nom: 'Albatros', prenom: 'Ada' });
-        expect(lire(cartes())).toEqual(['✓□ Voir ma classe', '·■ Choisir ma pratique', '·□ Ouvrir le tableau', '·□ Voir les notes']);
+        expect(lire(cartes())).toEqual(['✓□ Voir mes listes', '·■ Choisir ma pratique', '·□ Ouvrir le tableau', '·□ Voir les notes']);
         // Une pratique choisie.
         await b.VS.choisirFamille('cumulative');
-        expect(lire(cartes())).toEqual(['✓□ Voir ma classe', '✓□ Régler ma pratique', '·■ Ouvrir le tableau', '·□ Voir les notes']);
+        expect(lire(cartes())).toEqual(['✓□ Voir mes listes', '✓□ Régler ma pratique', '·■ Ouvrir le tableau', '·□ Voir les notes']);
         // Un résultat inscrit pour cette personne : « Ta note finale » devient l'étape à faire ; elle n'est jamais cochée.
         b.magasin.evaluationsSauvegardees = [{ id: 'E1', etudiantDA: '9990001', productionId: 'PROD_1', sansGrille: true, niveauFinal: 'M', noteFinale: 75 }];
-        expect(lire(cartes())).toEqual(['✓□ Voir ma classe', '✓□ Régler ma pratique', '✓□ Ouvrir le tableau', '·■ Voir les notes']);
+        expect(lire(cartes())).toEqual(['✓□ Voir mes listes', '✓□ Régler ma pratique', '✓□ Ouvrir le tableau', '·■ Voir les notes']);
         // Aucun bouton n'est grisé, à aucune étape.
         expect(b.win.document.getElementById('simple-accueil-contenu').innerHTML).not.toMatch(/vs-etape-lien"[^>]* disabled/);
         expect(b.ecritures.filter((k) => k === 'evaluationsSauvegardees')).toEqual([]);

@@ -125,6 +125,10 @@ function genererPortesCommencer() {
 /* ESSAI « Aujourd'hui » (8 déc. 2026, décisions de Grégoire du 7 déc., 21 h 38, et du 8 déc., 5 h 50 et 8 h 05) :
    « À propos » en bas, en quatre colonnes, toujours ouvert ; « Par où commencer ? » en haut tant qu'aucun
    trimestre n'existe, puis en bas avec « À propos ». `portes` dit si les portes restent dans la carte. */
+// La devise de « À propos », écrite une seule fois : la vue simple la lit ici (essai, 8 déc. 2026).
+const APROPOS_DEVISE = 'Suivre l’apprentissage. Soutenir l’enseignement.';
+window.APROPOS_DEVISE = APROPOS_DEVISE;
+
 function genererBanniereBienvenue(options) {
     const quatreColonnes = !!(options && options.quatreColonnes);
     const avecPortes = !quatreColonnes || !!(options && options.portes);
@@ -149,7 +153,7 @@ function genererBanniereBienvenue(options) {
                 <span class="banniere-chevron" aria-hidden="true"></span>
             </button>`}
             <div id="banniere-bienvenue-corps" class="banniere-bienvenue-corps">
-            <h2 class="apropos-devise">Suivre l’apprentissage. Soutenir l’enseignement.</h2>
+            <h2 class="apropos-devise">${APROPOS_DEVISE}</h2>
             <div class="apropos-colonnes">
                 <section>
                     <h3 class="apropos-intertitre">Ce que fait l’application</h3>

@@ -91,20 +91,3 @@
 .accueil-portes-haut { margin-bottom: 28px; }
 @media (max-width: 1023px) { .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: repeat(2, 1fr); row-gap: 16px; } }
 @media (max-width: 819px) { .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: 1fr; } }
-
-/* Le logo « luciole » (essai, 8 déc.) : le mot en Luciole grasse, le i sans point ; la luciole est son point,
-   jaune-vert, seul élément lumineux (ébauche « option point lumineux », arrêtée par Grégoire). */
-.logo-luciole {
-    display: inline-block; font-family: Luciole, Verdana, sans-serif; font-weight: 700;
-    font-size: 44px; line-height: 1; letter-spacing: 0.01em; color: #ffffff; white-space: nowrap;
-}
-.logo-luciole-i { position: relative; display: inline-block; }
-.logo-luciole-point {
-    position: absolute; left: 50%; top: -0.65em; transform: translateX(-50%); color: #a9d46f;
-    filter: drop-shadow(0 0 0.04em #a9d46f) drop-shadow(0 0 0.15em rgba(169, 212, 111, 0.7));
-}
-@media (prefers-reduced-motion: no-preference) {
-    .logo-luciole-point { animation: logo-luciole-lueur 3.2s ease-in-out infinite; }
-}
-@keyframes logo-luciole-lueur { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
-@media (max-width: 819px) { .logo-luciole { font-size: 30px; } }
