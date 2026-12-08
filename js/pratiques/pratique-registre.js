@@ -474,12 +474,60 @@ function methodeDeCalculDeLaPratique(pratiqueData) {
     return methodeDeLaFamille(p);
 }
 
+/**
+ * #579 (décisions de Grégoire du 8 déc. 2026, 11 h 49 et 12 h 01) — LA PRATIQUE LIT L'ÉCHELLE ELLE-MÊME.
+ *
+ * « Dupliquer » et « Dériver une variante » écrivent dans la copie une échelle FIGÉE (`config.echelle`, ses niveaux
+ * seulement, sans repères), qu'aucun écran n'édite : les évaluations `pratique-<id>` ne pouvaient pas recevoir de
+ * seuils. Lecture, sans aucune réécriture des données :
+ *   · une copie faite depuis ce correctif porte `config.echelle.suitSonEchelle` : elle lit toujours l'échelle
+ *     qu'elle nomme (`echelle_id`, sinon `config.echelleId` / `configuration.echelleId`) ;
+ *   · une copie figée DÉJÀ PRÉSENTE (option « Suivre si rien ne change », 12 h 01) lit l'échelle nommée seulement
+ *     si ses niveaux sont IDENTIQUES à la copie figée (code, min, max, valeurCalcul, dans l'ordre) : alors aucune
+ *     note ne bouge, et les repères, le nom et les libellés viennent de l'échelle. Sinon, la copie figée, comme hier.
+ *     Limite assumée : si l'on retouche ensuite les niveaux de l'échelle, une telle copie cesse de la suivre.
+ *   · échelle nommée introuvable, ou aucune référence : la copie figée, comme hier.
+ * Une évaluation verrouillée garde sa note remise (#1173) : rien ici ne la recalcule.
+ * @param {Object} pratiqueData
+ * @returns {Object|null} l'échelle à lire (forme de `config.echelle`), ou null sans `config.echelle`
+ */
+function _signatureDesNiveaux(niveaux) {
+    return JSON.stringify((Array.isArray(niveaux) ? niveaux : []).map((n) => [
+        n && n.code, n && n.min, n && n.max, n && (n.valeurCalcul === undefined ? null : n.valeurCalcul)]));
+}
+function _referenceDeLEchelle(pratique, figee) {
+    const config = pratique.config || {};
+    return figee.echelle_id || config.echelleId || (pratique.configuration && pratique.configuration.echelleId) || null;
+}
+function _echelleVivante(refId) {
+    const vivante = (typeof resoudreModeleParId === 'function')
+        ? resoudreModeleParId('echelle', refId)
+        : ((db.getSync(cle('echellesTemplates'), []) || []).find((e) => e && e.id === refId) || null);
+    return (vivante && Array.isArray(vivante.niveaux) && vivante.niveaux.length > 0) ? vivante : null;
+}
+function _echelleSuivie(figee, vivante) {
+    const lue = Object.assign({}, figee, { echelle_id: vivante.id, echelle_nom: vivante.nom, niveaux: vivante.niveaux });
+    ['seuilSuffisance', 'seuilMaitrise'].forEach((k) => { if (vivante[k] !== undefined) lue[k] = vivante[k]; else delete lue[k]; });
+    return lue;
+}
+function echelleLueDeLaPratique(pratiqueData) {
+    const p = pratiqueData || {};
+    const figee = (p.config || {}).echelle;
+    if (!figee || figee.introuvable) return figee || null;
+    const refId = _referenceDeLEchelle(p, figee);
+    const vivante = refId ? _echelleVivante(refId) : null;
+    if (!vivante) return figee;
+    const suivre = figee.suitSonEchelle === true || _signatureDesNiveaux(figee.niveaux) === _signatureDesNiveaux(vivante.niveaux);
+    return suivre ? _echelleSuivie(figee, vivante) : figee;
+}
+
 function construireConfigComplete(pratiqueData) {
     // Priorité : config interne > racine
     const config = pratiqueData.config || {};
 
     // Résoudre l'échelle (embarquée ou par référence ID)
-    let echelle = config.echelle || pratiqueData.echelle;
+    // #579 : l'embarquée passe par `echelleLueDeLaPratique` (l'échelle nommée, quand rien ne change ou que la copie la suit).
+    let echelle = echelleLueDeLaPratique(pratiqueData) || pratiqueData.echelle;
     // #590 (verdict de Cowork, 11 oct.) : la marque `introuvable` posée plus bas voyage dans les
     // données — « Dupliquer » et « Dériver une variante » embarquent la config résolue. Embarquée,
     // elle passerait avant toute référence et figerait la copie sur une échelle vide. Elle reste
@@ -2016,6 +2064,7 @@ function compterEvaluationsEcarteesDeLaNote(da, evaluations) {
 
 // Fonctions principales
 window.enregistrerPratique = enregistrerPratique;
+window.echelleLueDeLaPratique = echelleLueDeLaPratique;   // #579 : les lecteurs de `pratique-<id>` lisent ici
 // #706 — la règle unique de ce qui entre dans la note du cours, et son compte
 window.evaluationEntreDansLaNote = evaluationEntreDansLaNote;
 window.originaleEstRemplacee = originaleEstRemplacee;   // E4 (28 oct. 2026) — pour les récits qui nomment les remplacées

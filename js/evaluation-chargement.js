@@ -259,11 +259,13 @@ function _resoudreEchellePratique() {
     const pratiqueData = pratiquesConfigurables.find(p => p.id === pratiqueId);
     if (!pratiqueData) return null;
     if (!pratiqueData.config || !pratiqueData.config.echelle) return null;
+    // #579 (8 déc. 2026) : l'échelle que la pratique lit (`echelleLueDeLaPratique`, pratique-registre.js).
+    const echelleLue = (typeof window.echelleLueDeLaPratique === 'function') ? window.echelleLueDeLaPratique(pratiqueData) : pratiqueData.config.echelle;
     return {
         id: `pratique-${pratiqueId}`,
         nom: `${pratiqueData.config.nom} (Pratique active)`,
-        niveaux: pratiqueData.config.echelle.niveaux || [],
-        type: pratiqueData.config.echelle.type || 'niveaux',
+        niveaux: echelleLue.niveaux || [],
+        type: echelleLue.type || 'niveaux',
         source: 'pratique'
     };
 }
@@ -1153,10 +1155,13 @@ function cartoucheSelectionnee() {
         const pratiqueData = pratiquesConfigurables.find(p => p.id === pratiqueId);
 
         if (pratiqueData && pratiqueData.config && pratiqueData.config.echelle) {
+            const echelleLue = (typeof window.echelleLueDeLaPratique === 'function') ? window.echelleLueDeLaPratique(pratiqueData) : pratiqueData.config.echelle;   // #579
             echelleSelectionnee = {
                 id: echelleId,
-                niveaux: pratiqueData.config.echelle.niveaux || [],
-                type: pratiqueData.config.echelle.type || 'niveaux'
+                niveaux: echelleLue.niveaux || [],
+                type: echelleLue.type || 'niveaux',
+                seuilSuffisance: echelleLue.seuilSuffisance,
+                seuilMaitrise: echelleLue.seuilMaitrise
             };
         }
     } else {
@@ -1369,7 +1374,7 @@ function afficherCriteresDepuisGrille(grilleId, echelleId) {
         const pratiquesConfigurables = db.getSync(cle('pratiquesConfigurables'), null) || [];
         const pratiqueData = pratiquesConfigurables.find(p => p.id === pratiqueId);
         if (pratiqueData?.config?.echelle?.niveaux) {
-            niveauxDisponibles = pratiqueData.config.echelle.niveaux;
+            niveauxDisponibles = ((typeof window.echelleLueDeLaPratique === 'function') ? window.echelleLueDeLaPratique(pratiqueData) : pratiqueData.config.echelle).niveaux || [];   // #579
         }
     } else {
         const echelles = db.getSync(cle('echellesTemplates'), []);

@@ -84,7 +84,9 @@ function _echelleDePratiqueConfigurable(echelleId) {
     if (!Array.isArray(pratiques)) return null;
     var pratique = pratiques.find(function (p) { return p && p.id === pratiqueId; });
     if (!pratique || !pratique.config || !pratique.config.echelle) return null;
-    var echelle = pratique.config.echelle;
+    // #579 (8 déc. 2026) : l'échelle que la pratique lit (`echelleLueDeLaPratique`, pratique-registre.js) ;
+    // ses repères arrivent avec elle quand elle suit l'échelle nommée.
+    var echelle = (typeof window.echelleLueDeLaPratique === 'function') ? window.echelleLueDeLaPratique(pratique) : pratique.config.echelle;
     if (!Array.isArray(echelle.niveaux) || echelle.niveaux.length === 0) return null;
     return echelle;
 }

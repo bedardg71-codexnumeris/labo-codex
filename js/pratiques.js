@@ -693,6 +693,13 @@ async function dupliquerPratique(id, options = {}) {
         copie.config.id = copie.id;
         copie.config.nom = nouveauNom;
 
+        // #579 (décision de Grégoire du 8 déc. 2026, 11 h 49) — la copie LIT l'échelle qu'elle nomme : `config.echelle`
+        // reste écrite (la validation de sauvegarde l'exige), mais n'est plus qu'un instantané de repli
+        // (`echelleLueDeLaPratique`, pratique-registre.js). Une échelle intégrée sans référence reste la sienne.
+        if (copie.config.echelle && copie.config.echelle.echelle_id && !copie.config.echelle.introuvable) {
+            copie.config.echelle.suitSonEchelle = true;
+        }
+
         // Sauvegarder
         await PratiqueManager.sauvegarderPratique(copie);
 

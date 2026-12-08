@@ -1039,7 +1039,9 @@ function _afficherCriteresDepuisEvaluation(evaluation) {
         const pratiques = db.getSync(cle('pratiquesConfigurables'), null) || [];
         const p = pratiques.find(pr => pr.id === pratiqueId);
         if (p?.config?.echelle?.niveaux) {
-            p.config.echelle.niveaux.forEach(n => { niveauxMap[n.code] = n.nom || n.code; });
+            // #579 : l'échelle que la pratique lit.
+            const lue = (typeof window.echelleLueDeLaPratique === 'function') ? window.echelleLueDeLaPratique(p) : p.config.echelle;
+            (lue.niveaux || []).forEach(n => { niveauxMap[n.code] = n.nom || n.code; });
         }
     } else {
         const echelles = db.getSync(cle('echellesTemplates'), []);
