@@ -308,10 +308,10 @@
         return { retenue, note, parCible: new Map(retenue.lignes.map(l => [l.cible.id, l])) };
     }
 
-    /** La note telle que l'indice P l'arrondit (portfolio.js, `arrondirIndiceSurCent`) : la même partout. */
+    /** La note telle que l'indice P l'arrondit (#1076 : au dixième, `arrondirNoteAuDixieme`) : la même partout. */
     function noteArrondie(note) {
         if (typeof note !== 'number' || !Number.isFinite(note)) return null;
-        return (typeof window.arrondirIndiceSurCent === 'function') ? window.arrondirIndiceSurCent(note / 100) : Math.round(note);
+        return arrondirNoteAuDixieme(note);   // #1076 (8 déc. 2026) : la règle unique, au dixième
     }
 
     function _enteteHTML(ctx) {

@@ -244,9 +244,9 @@ describe('SOM — les cas qui changent la note', () => {
         expect(r(avecRegle)).toBeCloseTo(r(sans), 9);
         expect(r(sans)).toBeCloseTo(86, 9);
     });
-    it('SOM-C12 arrondi : 57,5 → P 58 (profil et Comparateur lisent 57,5 dans le récit)', () => {
+    it('SOM-C12 arrondi : 57,5 → P 57,5 au dixième, ↻ #1076 (avant : 58) (profil et Comparateur lisent 57,5 dans le récit)', () => {
         const b = banc({ pratique: somConfigurable(), productions: PROD_SOM, evaluations: remplacer(remplacer(COPIES_SOM, DA.ALICE, 'P1', { noteFinale: 50 }), DA.ALICE, 'P2', { noteFinale: 62.5 }) });
-        expect(note(b).P).toBe(58);
+        expect(note(b).P).toBe(57.5);
         expect(b.win.simulerIndices(DA.ALICE, 'som-banc').recit.synthese.noteFinale).toBeCloseTo(57.5, 9);
     });
     it('SOM-C13 aucune copie qui compte : non constructible (pas un 0)', () => {
@@ -297,7 +297,7 @@ describe('SPE — paliers et ensembles (forme écrite par l\'application)', () =
 describe('STD — sélection, portfolio, terminale', () => {
     const avec = (pratique, copies = COPIES_STD, productions = prodSTD()) => note(banc({ pratique, productions, evaluations: copies }));
     it('STD-1 « N meilleurs », N = 3 : (92 + 88 + 80) / 3 = 86,67 × 60 % + 82 × 40 % = 84,8 → P 85', () => {
-        expect(avec(std())).toMatchObject({ P: 85, comparateur: 85, profil: 84.8, export: [85, 'provisoire'] });   // E7 : avant « final »
+        expect(avec(std())).toMatchObject({ P: 84.8, comparateur: 84.8, profil: 84.8, export: [84.8, 'provisoire'] });   // E7 : avant « final »
     });
     it('STD-2 « Tous » : 77,5 × 60 % + 82 × 40 % = 79,3', () => {
         expect(avec(std({ methodeSelection: 'tous' })).profil).toBe(79.3);
@@ -307,14 +307,14 @@ describe('STD — sélection, portfolio, terminale', () => {
     });
     it('STD-4 provisoire : terminale pas encore évaluée → la note est le portfolio seul (86,67), « provisoire »', () => {
         const n = avec(std(), retirer(COPIES_STD, DA.ALICE, 'T1'));
-        expect(n).toMatchObject({ P: 87, profil: 86.67, export: [87, 'provisoire'] });
+        expect(n).toMatchObject({ P: 86.7, profil: 86.67, export: [86.7, 'provisoire'] });
     });
     it('STD-5 sans conteneur « Portfolio » : la terminale à 40 donne au pool le complément (60) → 84,8', () => {
         expect(avec(std(), COPIES_STD, prodSTD({ conteneur: false })).profil).toBe(84.8);
     });
     it('STD-6 « Notes finales » hors hybride : aucun effet sur la note (84,8), l\'export dit toujours « final » quand la terminale est là', () => {
-        expect(avec(std({ notesFinales: true }))).toMatchObject({ profil: 84.8, export: [85, 'final'] });
-        expect(avec(std({ notesFinales: true }), retirer(COPIES_STD, DA.ALICE, 'T1')).export).toEqual([87, 'provisoire']);
+        expect(avec(std({ notesFinales: true }))).toMatchObject({ profil: 84.8, export: [84.8, 'final'] });
+        expect(avec(std({ notesFinales: true }), retirer(COPIES_STD, DA.ALICE, 'T1')).export).toEqual([86.7, 'provisoire']);
     });
     it('STD-7 le niveau n\'est pas lu, seule la note : A4 niveau « I », note 92 → 84,8', () => {
         expect(avec(std(), remplacer(COPIES_STD, DA.ALICE, 'A4', { niveauFinal: 'I' })).profil).toBe(84.8);
@@ -360,7 +360,7 @@ describe('STD — les cas qui changent la note', () => {
         expect(avec(remplacer(COPIES_STD, DA.ALICE, 'T1', { statutIntegrite: 'ia' })).profil).toBe(52);
     });
     it('STD-C4 terminale « Incomplet » : hors note → provisoire, portfolio seul (86,67)', () => {
-        expect(avec(remplacer(COPIES_STD, DA.ALICE, 'T1', { travailEnCours: true }))).toMatchObject({ profil: 86.67, export: [87, 'provisoire'] });
+        expect(avec(remplacer(COPIES_STD, DA.ALICE, 'T1', { travailEnCours: true }))).toMatchObject({ profil: 86.67, export: [86.7, 'provisoire'] });
     });
     it('STD-C5 reprise de A4 pas encore réévaluée : l\'originale reste au pool → 84,8 (E4 : avant 81,4) ; réévaluée à 60 → 88, 80, 75 → 81,4 ; reprise de A1 réévaluée à 95 → 95, 92, 88', () => {
         expect(avec(reprise(COPIES_STD, DA.ALICE, 'A4')).profil).toBe(84.8);

@@ -132,7 +132,7 @@ describe('E1 — en sommative, une pondération de 0 vaut 0', () => {
     it('E1-b une pondération ABSENTE garde le poids 1 : (80 × 1 + 90 × 60) / 61 = 89,84 → 90', () => {
         const prod = [{ id: 'P1', titre: 'Dissertation', type: 'travail', coursId: 'GC1' }, PROD_SOM[1]];
         const n = avecSom(COPIES_SOM, prod);
-        expect(n.P).toBe(90);
+        expect(n.P).toBe(89.8);
         expect(n.recit.synthese.noteFinale).toBeCloseTo(5480 / 61, 9);
     });
     it('E1-c le récit nomme la production à pondération 0 sans la compter (le PDF ne la montre pas parmi les comptées)', () => {
@@ -207,8 +207,8 @@ describe('E7 — l\'export dit « provisoire » tant que « Notes finales » n\'
     });
     it('E7-b standards, case cochée : « final » avec la terminale, « provisoire » tant qu\'elle ne compte pas', () => {
         const fin = () => Object.assign(std(), { configuration: Object.assign(std().configuration, { notesFinales: true }) });
-        expect(note(banc({ pratique: fin(), productions: prodSTD(), evaluations: COPIES_STD })).export).toEqual([85, 'final']);
-        expect(note(banc({ pratique: fin(), productions: prodSTD(), evaluations: COPIES_STD.filter(e => e.productionId !== 'T1') })).export).toEqual([87, 'provisoire']);
+        expect(note(banc({ pratique: fin(), productions: prodSTD(), evaluations: COPIES_STD })).export).toEqual([84.8, 'final']);
+        expect(note(banc({ pratique: fin(), productions: prodSTD(), evaluations: COPIES_STD.filter(e => e.productionId !== 'T1') })).export).toEqual([86.7, 'provisoire']);
     });
     it('E7-d standards SANS production terminale (ajout de Cowork, 14 h 55 : la chimie, par exemple) : case cochée, « final » ; le profil ne la dit pas provisoire (avant : « provisoire » pour toujours)', () => {
         const fin = () => Object.assign(std(), { configuration: Object.assign(std().configuration, { notesFinales: true }) });
@@ -216,9 +216,9 @@ describe('E7 — l\'export dit « provisoire » tant que « Notes finales » n\'
         const n = note(banc({ pratique: fin(), productions: sansTerminale, evaluations: COPIES_STD.filter(e => e.productionId !== 'T1') }));
         expect(n.profil).toBe(86.67);   // le pool seul, à 100 % (le calcul n'a pas changé)
         expect(n.details.estProvisoire).toBe(false);
-        expect(n.export).toEqual([87, 'final']);
+        expect(n.export).toEqual([86.7, 'final']);
         const nonCochee = note(banc({ pratique: std(), productions: sansTerminale, evaluations: COPIES_STD.filter(e => e.productionId !== 'T1') }));
-        expect(nonCochee.export).toEqual([87, 'provisoire']);   // E7 : la case décide
+        expect(nonCochee.export).toEqual([86.7, 'provisoire']);   // E7 : la case décide
     });
     it('E7-c la sommative codée en dur (id « sommative », sans configuration) n\'a pas de case : « provisoire »', () => {
         const b = banc({ pratique: null, pratiqueId: 'sommative', productions: PROD_SOM, evaluations: COPIES_SOM });

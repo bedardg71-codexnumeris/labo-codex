@@ -302,7 +302,8 @@
     function _resultatEleve(da, ctx) {
         const r = (typeof simulerIndices === 'function') ? simulerIndices(da, ctx.pratiqueId) : null;
         const constructible = !!(r && r.noteConstructible);
-        const res = { note: constructible ? Math.round(r.P) : null, cause: r ? r.causeNonConstructible : null, comptent: new Set(), detail: '' };
+        // #1076 (8 déc. 2026) : la note au dixième (`arrondirNoteAuDixieme`, la règle unique).
+        const res = { note: constructible ? arrondirNoteAuDixieme(r.P) : null, cause: r ? r.causeNonConstructible : null, comptent: new Set(), detail: '' };
         const ids = new Set(ctx.productions.map(p => p.id));
         res.aDesCopies = ctx.evaluations.some(e => e && e.etudiantDA === da && ids.has(e.productionId));
         if (ctx.famille === 'STD') _completerStd(res, r && r.details, ctx);
@@ -516,7 +517,7 @@
         const detail = resultat.note === null
             ? (resultat.cause || (resultat.aDesCopies ? MOTS.nonCalculable : MOTS.enAttente))
             : resultat.detail;
-        const note = resultat.note === null ? '–' : (resultat.retenue ? formaterNoteNombre(resultat.note) : String(resultat.note));
+        const note = resultat.note === null ? '–' : formaterNoteNombre(resultat.note);   // #1076 : au dixième, à la française
         return `<td class="tn-note${resultat.retenue ? ' tn-note--retenue' : ''}"><span class="tn-note-valeur">${esc(note)}</span><span class="tn-note-detail">${esc(detail)}</span></td>`;
     }
 

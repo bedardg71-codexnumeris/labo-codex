@@ -162,7 +162,7 @@ describe('#716 · l\'identité : à une date postérieure à toutes les échéan
     }
     it('valeurs à la main (sommative) : Alice (84 × 40 + 90 × 60) / 100 = 87,6 → 88 ; Boréal (62 × 40 + 71 × 60) / 100 = 67,4 → 67', () => {
         const b = banc(JEUX.sommative);
-        expect([historique(b, DA.ALICE, FIN), historique(b, DA.BOREAL, FIN)]).toEqual([88, 67]);
+        expect([historique(b, DA.ALICE, FIN), historique(b, DA.BOREAL, FIN)]).toEqual([87.6, 67.4]);
     });
 });
 
@@ -190,11 +190,11 @@ describe('#716 · une date intermédiaire : la note du cours recalculée sur les
     it('la borne : une évaluation dont l\'échéance EST la date du snapshot y entre ; la veille, elle n\'y est pas (A4, due le 15 mars)', () => {
         const b = banc(JEUX['Standards « meilleurs »']);
         // Le 14 : A1-A3 = 60, 70, 88 → 72,67 → 73. Le 15 : les trois meilleures de 60, 70, 88, 92 → (88 + 92 + 70) / 3 = 83,33 → 83.
-        expect([historique(b, DA.ALICE, '2026-03-14'), historique(b, DA.ALICE, '2026-03-15')]).toEqual([73, 83]);
+        expect([historique(b, DA.ALICE, '2026-03-14'), historique(b, DA.ALICE, '2026-03-15')]).toEqual([72.7, 83.3]);
         expect(historique(b, DA.ALICE, '2026-03-15')).toBe(noteSurLesEchues(JEUX['Standards « meilleurs »'], '2026-03-15', ECHEANCES)[0]);
     });
     it('valeurs à la main (Standards « meilleurs », 10 mars) : Alice A1-A3 = 60, 70, 88 → 72,67 → 73 ; la terminale n\'est pas due', () => {
-        expect(historique(banc(JEUX['Standards « meilleurs »']), DA.ALICE, MI)).toBe(73);
+        expect(historique(banc(JEUX['Standards « meilleurs »']), DA.ALICE, MI)).toBe(72.7);
     });
 });
 

@@ -372,7 +372,7 @@ describe('A · l\'assistant comme écrivain : ce qu\'il écrit, ce que le moteur
         expect(attributs.attributs.find(x => x.axe === 'nbProductions').valeur).toBe('Toutes les productions évaluées (2 minimum)');
         expect(note.riche).toBe(77.32);
         expect(note.simule.noteFinale).toBe(77.32);
-        expect(note.export).toEqual({ note: 77, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
+        expect(note.export).toEqual({ note: 77.3, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
         // `note.perf` n'est pas jugé ici : dans ce banc, calculerPerformance rend null pour toute STD (A2 aussi — mesuré, cause
         // non cherchée). L'accord du chemin riche avec l'instance PAN-Standards est jugé par
         // sentinelle-715-tous-prend-toutes-les-productions.test.js.
@@ -531,7 +531,7 @@ describe('B · les modèles offerts, adoptés par l\'assistant, calculent-ils ?'
         expect(apres2.configuration.varianteCalcul).toBeUndefined();   // #900 (lot N6) : ni le gabarit ni l'assistant ne l'écrivent
         expect(avant.riche).toBe(78.52);
         expect(apresNote.riche).toBe(78.52);                          // « derniers » = « recents » (alias du moteur) : la note n'a pas bougé
-        expect(apresNote.export).toEqual({ note: 79, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
+        expect(apresNote.export).toEqual({ note: 78.5, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
     });
 
     it('B2 bis · la table de relecture connaît tout le vocabulaire du moteur', async () => {

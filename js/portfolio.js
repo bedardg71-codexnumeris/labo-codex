@@ -226,6 +226,17 @@ function arrondirIndiceSurCent(decimal) {
 }
 
 /**
+ * #1076 (Grégoire, 8 déc. 2026, 17 h 11, « Au dixième partout, maintenant ») — LA NOTE (l'indice P) sur 0-100, AU
+ * DIXIÈME, par la règle unique (`arrondirNoteAuDixieme`, note-pourcentage.js). La complétion (C) reste à l'entier
+ * (`arrondirIndiceSurCent`) : ce n'est pas une note. Mêmes deux sites que plus haut (parité, #307).
+ * @param {number} decimal - note sur 0-1
+ * @returns {number} note sur 0-100, au dixième
+ */
+function arrondirNoteSurCent(decimal) {
+    return arrondirNoteAuDixieme(decimal * 100);
+}
+
+/**
  * LA NOTE DU COURS D'UN ÉLÈVE, SUR 0-1, POUR LA PRATIQUE ACTIVE — ou null quand elle n'est pas constructible.
  *
  * Lot N2 (#716, 22 sept. 2026) : extraite de `calculerEtStockerIndicesCP` pour qu'il n'en existe qu'une
@@ -381,7 +392,7 @@ function _calculerEtStockerIndicesCPInterne() {
 
         // Convertir 0-1 → 0-100, demi vers le haut (arrondirIndiceSurCent)
         const C = C_decimal !== null ? arrondirIndiceSurCent(C_decimal) : 0;
-        const P = noteConstructible ? arrondirIndiceSurCent(P_decimal) : 0;
+        const P = noteConstructible ? arrondirNoteSurCent(P_decimal) : 0;   // #1076
 
         const entreeActuelle = {
             date: dateCalcul,
@@ -494,7 +505,7 @@ function _simulerIndicesInterne(da, pratiqueId) {
 
     // Mêmes arrondis que calculerEtStockerIndicesCP (0-1 → 0-100) : la même fonction, demi vers le haut.
     const C = C_decimal !== null && C_decimal !== undefined ? arrondirIndiceSurCent(C_decimal) : 0;
-    const P = P_decimal !== null && P_decimal !== undefined ? arrondirIndiceSurCent(P_decimal) : 0;
+    const P = P_decimal !== null && P_decimal !== undefined ? arrondirNoteSurCent(P_decimal) : 0;   // #1076
 
     // #326 (sous-item) — distinguer un « 0 » LÉGITIME (le moteur a calculé 0)
     // d'une note NON CONSTRUCTIBLE (P_decimal est resté null : soit le chemin riche STD
@@ -604,6 +615,7 @@ window.obtenirConfigPratiqueActive = obtenirConfigPratiqueActive;
 window.calculerEtStockerIndicesCP = calculerEtStockerIndicesCP;
 window.calculerNoteDuCours = calculerNoteDuCours;   // lot N2 (#716) — la note du cours, partagée avec le P historique des snapshots
 window.arrondirIndiceSurCent = arrondirIndiceSurCent;   // lot N2 (#716) — le même entier pour le P historique
+window.arrondirNoteSurCent = arrondirNoteSurCent;   // #1076 (8 déc. 2026) — la note au dixième, pour le P historique aussi
 window.obtenirDetailsCompletion = obtenirDetailsCompletion;   // #871 — la fraction affichée à côté de C
 window.causeNoteNonConstructible = causeNoteNonConstructible;   // lot N4 (#713) — la cause d'une note « — »
 window.obtenirIndicesCPAsync = obtenirIndicesCPAsync;

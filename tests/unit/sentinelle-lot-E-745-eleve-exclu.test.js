@@ -140,7 +140,7 @@ describe('lot E · #745 — l\'exclu se calcule par SA pratique', () => {
         // À LA MAIN : A = 4 séances sur 10 = 40. C = 4 remises sur 4 = 100. P = (85×20 + 70×20 + 55×30 + 50×30) / 100 = 62,5 → 63.
         // Le repli retiré rendait A 0 et P (85 + 70 + 55) / 3 = 70.
         const b = banc('som-banc');
-        expect(acp(b.win.calculerTousLesIndices(DA.EXCLU))).toEqual({ A: 40, C: 100, P: 63, noteConstructible: true });
+        expect(acp(b.win.calculerTousLesIndices(DA.EXCLU))).toEqual({ A: 40, C: 100, P: 62.5, noteConstructible: true });
     });
 
     it('(b) standards : P suit le portfolio de la pratique (les 2 meilleures copies : (85 + 70) / 2 = 78), pas « les 3 meilleures notes » (70)', () => {
@@ -148,7 +148,7 @@ describe('lot E · #745 — l\'exclu se calcule par SA pratique', () => {
         // Le repli retiré aurait rendu (85 + 70 + 55) / 3 = 70, quel que soit le nombre à retenir.
         const b = banc('std-banc');
         const i = b.win.calculerTousLesIndices(DA.EXCLU);
-        expect(acp(i)).toEqual({ A: 40, C: 100, P: 78, noteConstructible: true });
+        expect(acp(i)).toEqual({ A: 40, C: 100, P: 77.5, noteConstructible: true });
     });
 
     ['som-banc', 'std-banc'].forEach((pratiqueId) => {
@@ -167,19 +167,19 @@ describe('lot E · #745 — l\'exclu se calcule par SA pratique', () => {
     it('(d) son entrée n\'est plus FIGÉE au jour de l\'exclusion : une copie corrigée après coup déplace son P au recalcul suivant', () => {
         // Mesuré avant le lot sur le pack démo : l'entrée indicesCP d'un élève passé en décrochage survivait telle quelle, pour toujours.
         const b = banc('som-banc', { statut: 'actif' });
-        expect(b.win.calculerTousLesIndices(DA.EXCLU).P).toBe(63);
+        expect(b.win.calculerTousLesIndices(DA.EXCLU).P).toBe(62.5);
         const etu = b.store.test_groupeEtudiants; etu.find(e => e.da === DA.EXCLU).statut = 'décrochage';
         const copies = b.store.test_evaluationsSauvegardees; copies.find(e => e.id === 'E-' + DA.EXCLU + '-P4').noteFinale = 100;
         b.calculerTout();
         // À LA MAIN : (85×20 + 70×20 + 55×30 + 100×30) / 100 = 77,5 → 78.
-        expect(b.win.calculerTousLesIndices(DA.EXCLU).P).toBe(78);
+        expect(b.win.calculerTousLesIndices(DA.EXCLU).P).toBe(77.5);
     });
 
     it('(e) lu AVANT le premier recalcul (aucune entrée encore) : les mêmes nombres, calculés par les fonctions des producteurs — et RIEN n\'est écrit', () => {
         const b = banc('som-banc', { sansCalcul: true });
         expect(b.store.test_indicesCP).toBeUndefined();
         const n = b.journal.length;
-        expect(acp(b.win.calculerTousLesIndices(DA.EXCLU))).toEqual({ A: 40, C: 100, P: 63, noteConstructible: true });
+        expect(acp(b.win.calculerTousLesIndices(DA.EXCLU))).toEqual({ A: 40, C: 100, P: 62.5, noteConstructible: true });
         expect(acp(b.win.calculerTousLesIndices(DA.ASSIDU))).toEqual({ A: 100, C: 100, P: 77, noteConstructible: true });
         expect(b.journal.length).toBe(n);
     });

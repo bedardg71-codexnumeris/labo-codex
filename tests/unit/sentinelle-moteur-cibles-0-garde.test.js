@@ -126,7 +126,7 @@ const CAS = [
     { nom: 'SOM-1', monde: () => ({ pratique: SOM, productions: PROD_SOM, evaluations: COPIES_SOM }), production: 'P1',
         attendu: { [DA.ALICE]: { P: 86, comparateur: 86, profil: null, export: [86, 'provisoire'] } } },
     { nom: 'GREG-0', monde: () => ({ pratique: std(), productions: prodGreg(), evaluations: COPIES_GREG }), production: 'A4',
-        attendu: { [DA.ALICE]: { profil: 84.8, P: 85, comparateur: 85, export: [85, 'provisoire'] } } },
+        attendu: { [DA.ALICE]: { profil: 84.8, P: 84.8, comparateur: 84.8, export: [84.8, 'provisoire'] } } },
     { nom: 'GREG-1', monde: () => ({ pratique: sansPortfolio(), productions: prodGreg(), evaluations: COPIES_GREG }), production: 'A4',
         attendu: { [DA.ALICE]: { profil: 84.8 } } },
     { nom: 'GREG-2', monde: greg2, production: 'W1', attendu: { [DA.ALICE]: { profil: 84.8 } } },

@@ -151,7 +151,7 @@ describe('Sommative — la copie non recevable vaut 0 (P, Comparateur, captures)
         expect(recitDe(b, DA.ALICE).synthese.noteFinale).toBeCloseTo(54, 6);
     });
     it('TÉMOIN — Boréal, tout recevable : 67 partout (la valeur de #716)', () => {
-        expect(chemins(b, DA.BOREAL)).toEqual({ P: 67, comparateur: 67, capture: 67, profil: null });
+        expect(chemins(b, DA.BOREAL)).toEqual({ P: 67.4, comparateur: 67.4, capture: 67.4, profil: null });
     });
     it('TÉMOIN — la même copie RECEVABLE garde sa note : Alice 89', () => {
         const t = banc({ pratique: PRATIQUE_SOM, productions: PRODUCTIONS_SOM, evaluations: COPIES_SOM });
@@ -214,18 +214,18 @@ describe('Standards — hors du portfolio ; la terminale non recevable vaut 0', 
     });
     it('ARTEFACT non recevable (A4, 92) : sort du pool — les trois meilleures deviennent 88, 80, 75 → 81,4 (déjà vrai avant)', () => {
         const b = banc({ pratique: pratiqueSTD(), productions: productionsSTD(), evaluations: marquer(COPIES_STD, DA.ALICE, 'A4') });
-        expect(chemins(b, DA.ALICE)).toEqual({ P: 81, comparateur: 81, capture: 81, profil: 81.4 });
+        expect(chemins(b, DA.ALICE)).toEqual({ P: 81.4, comparateur: 81.4, capture: 81.4, profil: 81.4 });
     });
     // En « meilleurs », une copie à 0 sortirait d'elle-même des trois retenues : « récents » départage (A6, A5, A4 par numéro).
     it('« RÉCENTS », artefact non recevable (A4) : hors du pool, A6, A5, A3 → 81 × 60 % + 82 × 40 % = 81,4 (profil et instance)', () => {
         const b = banc({ pratique: pratiqueSTD({ methodeSelection: 'recents' }), productions: productionsSTD(), evaluations: marquer(COPIES_STD, DA.ALICE, 'A4') });
-        expect(chemins(b, DA.ALICE)).toEqual({ P: 81, comparateur: 81, capture: 81, profil: 81.4 });
+        expect(chemins(b, DA.ALICE)).toEqual({ P: 81.4, comparateur: 81.4, capture: 81.4, profil: 81.4 });
         expect(new b.win.PratiquePANStandards().calculerPerformance(DA.ALICE)).toBeCloseTo(0.814, 6);
     });
     it('HYBRIDE, notes finales : une obligatoire non recevable (A5) compte 0 — 80 / 2 = 40 aux obligatoires → 76,3 (déjà vrai avant)', () => {
         const b = banc({ pratique: pratiqueSTD({ hybride: true, notesFinales: true }), productions: productionsSTD(CATEGORIES), evaluations: marquer(COPIES_STD, DA.ALICE, 'A5') });
         const c = chemins(b, DA.ALICE);
-        expect([c.P, c.comparateur, c.profil]).toEqual([76, 76, 76.3]);
+        expect([c.P, c.comparateur, c.profil]).toEqual([76.3, 76.3, 76.3]);
     });
     it('TÉMOIN — tout recevable : Alice 84,8, Boréal inchangé entre les deux bancs', () => {
         const t = banc({ pratique: pratiqueSTD(), productions: productionsSTD(), evaluations: COPIES_STD });

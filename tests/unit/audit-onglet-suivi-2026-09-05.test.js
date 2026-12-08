@@ -489,7 +489,7 @@ describe('B · ce que C compte comme remis, et quel P le Suivi lit', () => {
             pratiqueP: { assidu: b.win.obtenirPratiqueParId('som-banc').calculerPerformance(DA.ASSIDU), absent: b.win.obtenirPratiqueParId('som-banc').calculerPerformance(DA.ABSENT), silence: b.win.obtenirPratiqueParId('som-banc').calculerPerformance(DA.SILENCE) }
         });
         expect([res.assidu.C, res.assidu.P, res.assidu.noteConstructible]).toEqual([100, 77, true]);
-        expect([res.absent.C, res.absent.P]).toEqual([100, 63]);
+        expect([res.absent.C, res.absent.P]).toEqual([100, 62.5]);
         expect([res.silence.C, res.silence.P, res.silence.noteConstructible]).toEqual([0, 0, false]);
         expect(res.incoherent).toBeNull();
         expect(res.pratiqueP.silence).toBeNull();
@@ -507,7 +507,7 @@ describe('B · ce que C compte comme remis, et quel P le Suivi lit', () => {
         const p = portrait(b, DA.ASSIDU);
         const ecartees = b.win.compterEvaluationsEcarteesDeLaNote(DA.ASSIDU);
         noter('B2', { p, ecartees });
-        expect(p.P).toBe(71);
+        expect(p.P).toBe(71.4);
         expect(ecartees).toEqual({ brouillons: 1, sansPortee: 0, total: 1 });
         expect(p.C).toBe(75);                     // le brouillon n'est PAS remis pour C — avant 100
         expect(p.performance3).toBe(0.7);         // ni un artefact du dépistage — avant 0,80 (90, 80, 70)
@@ -530,7 +530,7 @@ describe('B · ce que C compte comme remis, et quel P le Suivi lit', () => {
         const moy = b.win.calculerMoyennesCriteres(DA.ABSENT);
         noter('B3', { P: p.P, performance3: p.performance3, nbHistorique: ipb.historiqueComplet.length, scoresParArtefact: ipb.scoresParArtefact.map(r3), ipb: ipb.ipb, moyStructure: r3(moy.structure), rai: p.rai, suivi: p.suivi });
         // ↻ Valeurs D'APRÈS #730 (5 sept. 2026, soir) ; l'avant en commentaire.
-        expect(p.P).toBe(69);                                        // la note du cours REMPLACE (inchangé)
+        expect(p.P).toBe(68.5);                                        // la note du cours REMPLACE (inchangé)
         expect(p.performance3).toBe(0.65);                           // 50, 75, 70 — avant 0,60 (50, 75, 55 : l'originale remplacée était dedans)
         expect(ipb.historiqueComplet.length).toBe(4);                // quatre artefacts pour quatre productions — avant 5
         expect(r3(moy.structure)).toBe(r3((0.75 + 0.65 + 0.75 + 0.40) / 4)); // 0,6375 — avant 0,59 (l'originale pesait)
@@ -923,7 +923,7 @@ describe('F · les nombres du groupe sont-ils la somme des profils', () => {
         noter('F1', { enrichis, filtreP, filtreM });
         expect(enrichis).toEqual([
             { da: DA.ASSIDU, A: 100, C: 100, P: 77, niveau: 1, pattern: 'Stable', ipb: 0 },
-            { da: DA.ABSENT, A: 40, C: 100, P: 63, niveau: 2, pattern: 'Difficulté persistante', ipb: 3 },
+            { da: DA.ABSENT, A: 40, C: 100, P: 62.5, niveau: 2, pattern: 'Difficulté persistante', ipb: 3 },
             { da: DA.SILENCE, A: 100, C: 0, P: 0, niveau: 3, pattern: 'Non-participation', ipb: null }
         ]);
         expect(filtreP).toEqual([DA.ABSENT]);
@@ -940,8 +940,8 @@ describe('F · les nombres du groupe sont-ils la somme des profils', () => {
         const indices = b.win.calculerTousLesIndices(DA.ABSENT);
         const pratique = b.win.obtenirPratiqueParId('som-banc').calculerPerformance(DA.ABSENT);
         noter('F2', { stocke: b.store.test_indicesCP[DA.ABSENT] || null, profil: { A: indices.A, C: indices.C, P: indices.P }, pratique: r3(pratique) });
-        expect(b.store.test_indicesCP[DA.ABSENT].actuel).toMatchObject({ C: 100, P: 63, pratique: 'som-banc' });
-        expect(indices).toMatchObject({ A: 40, C: 100, P: 63, noteConstructible: true });
+        expect(b.store.test_indicesCP[DA.ABSENT].actuel).toMatchObject({ C: 100, P: 62.5, pratique: 'som-banc' });
+        expect(indices).toMatchObject({ A: 40, C: 100, P: 62.5, noteConstructible: true });
         expect(indices.horsGroupe).toBeUndefined();
         expect(r3(pratique)).toBe(0.625);
     });
@@ -1007,7 +1007,7 @@ describe('G · les sorties du Suivi et le volet confidentiel', () => {
         noter('G2', { champs: Object.keys(assidu), assidu, absentP: absent.P, cleEcrite, sensible: /SENSIBLE/.test(JSON.stringify(snap)) });
         expect(Object.keys(assidu).sort()).toEqual(['A', 'A_cumulatif', 'C', 'P', 'da', 'nom', 'pattern', 'rai'].sort());
         expect(assidu).toMatchObject({ A: 100, C: 100, P: 65, nom: 'Alice Assidu' });   // avant #716 : 53 (table I/D/M/E) ; avant #734 : 67
-        expect(absent.P).toBe(78);                       // avant #716 : 83 ; avant #734 : 67, le même que l'assidu
+        expect(absent.P).toBe(77.5);                       // avant #716 : 83 ; avant #734 : 67, le même que l'assidu
         expect(cleEcrite).toEqual(['test_snapshots_GC1']);
         expect(/SENSIBLE/.test(JSON.stringify(snap))).toBe(false);
     });

@@ -321,7 +321,7 @@ function calculerPerformance(da) {
         const indicesCP = obtenirIndicesCP(da);
 
         if (indicesCP && indicesCP.P !== undefined) {
-            return Math.round(indicesCP.P);
+            return arrondirNoteAuDixieme(indicesCP.P);   // #1076 (8 déc. 2026)
         }
     }
 
@@ -1222,7 +1222,7 @@ function afficherListeEtudiantsConsultation() {
         // Colonnes A-C-P avec couleurs
         const couleurA = assiduiteConnue ? obtenirCouleurAssiduite(Math.round(indices.A)) : '';
         const couleurC = obtenirCouleurCompletion(Math.round(indices.C));
-        const couleurP = obtenirCouleurPerformance(Math.round(indices.P), reperesP);
+        const couleurP = obtenirCouleurPerformance(arrondirNoteAuDixieme(indices.P), reperesP);   // #1076
 
         // Colonne A : afficher si l'assiduité est connue (même 0 %), sinon tiret
         if (assiduiteConnue) {
@@ -1237,7 +1237,7 @@ function afficherListeEtudiantsConsultation() {
             html += celluleCompletionDeLaListe(indices.C, couleurC, tiret);
             // Lot 4, borné à « Par standards » : une note en attente s'écrit « — », jamais « 0 % » (#394, règle 4).
             html += etudiant.sansNoteParStandards ? '<td class="etud-text-center">' + tiret + '</td>'
-                : '<td class="etud-text-center"><strong style="color: ' + couleurP + ';">' + formaterPourcentage(Math.round(indices.P)) + '</strong></td>';
+                : '<td class="etud-text-center"><strong style="color: ' + couleurP + ';">' + formaterNotePourcentage(indices.P) + '</strong></td>';   // #1076 : au dixième
         } else {
             html += '<td class="etud-text-center">' + tiret + '</td>';
             html += '<td class="etud-text-center">' + tiret + '</td>';

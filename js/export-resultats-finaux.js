@@ -67,12 +67,13 @@ function construireCSV(entetes, lignes) {
 // #706 — la dernière colonne dit combien d'évaluations de l'élève ont été écartées de la note
 // (brouillons non verrouillés, portée nulle), sur le modèle « 2 évaluations en brouillon,
 // non comptées » du profil ; vide quand la simulation ne le sait pas.
-// #723 (21 sept. 2026, tranché par Grégoire) : ce fichier sert à reporter les notes dans Léa —
-// il garde la note ARRONDIE À L'ENTIER (l'indice P de simulerIndices), et l'en-tête le dit, pour
-// qu'un 88 ici à côté d'un 87,6 au profil ne passe plus pour une erreur.
+// #723 (21 sept. 2026, tranché par Grégoire) : ce fichier sert à reporter les notes dans Léa — l'en-tête dit l'arrondi.
+// ↻ #1076 (8 déc. 2026, 17 h 11, « Au dixième partout ») : la note est ARRONDIE AU DIXIÈME (Léa l'accepte), la même
+// que le profil et le tableau ; avant, à l'entier. Un 59,6 n'est plus un 60.
 var ENTETES_SYNTHESE = [
     'DA', 'Nom', 'Prénom', 'Groupe', 'Cours', 'Trimestre',
-    'Pratique (code)', 'Pratique (nom)', 'Note finale (arrondie à l\'entier)', 'Statut', 'Non comptées',
+    // #1076 (Grégoire, 8 déc. 2026, 17 h 11) : au dixième, comme Léa l'accepte. Libellé PROPOSÉ (rapport du 8 déc.).
+    'Pratique (code)', 'Pratique (nom)', 'Note finale (arrondie au dixième)', 'Statut', 'Non comptées',
     // La note retenue (Grégoire, 8 déc. 2026, 17 h 14) : « Note finale » prend la note fixée par l'enseignant·e ; ces
     // deux colonnes disent laquelle et gardent la calculée. Mots PROPOSÉS (rapport du 8 déc.).
     'Note fixée par toi', 'Note calculée'
@@ -101,7 +102,7 @@ function construireLignesSynthese(etudiants, contexte, simuler) {
             // Lot N4 (#713) : la cause, quand la pratique en déclare une (`simulerIndices`, source unique).
             statut = (r && r.causeNonConstructible) ? 'non constructible – ' + r.causeNonConstructible : 'non constructible';
         } else {
-            note = r.P;
+            note = arrondirNoteAuDixieme(r.P);   // #1076 : la règle unique ; `P` l'est déjà, ceci le garantit
             // E7 (décision de Grégoire, 28 oct. 2026, 14 h 46) — « provisoire » tant que « Notes finales » n'est
             // pas cochée, pour toutes les familles ; en standards, une terminale qui ne compte pas encore garde aussi
             // « provisoire ». Avant : « final » pour toute sommative, spécification ou dénotation, case cochée ou non.

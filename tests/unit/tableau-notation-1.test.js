@@ -295,7 +295,7 @@ describe('C · le vrai moteur, sur un magasin sans horaire, sans enseignant, san
         // Sans la terminale, la note est celle des productions retenues seules (91,67 → 92), et elle reste provisoire.
         const sansTerminale = banc({ pratique: std(), productions: prodSTD(), evaluations: Object.entries(NIVEAUX_ALICE)
             .filter(([p]) => p !== 'T1').map(([p, c]) => sansGrille(DA.ALICE, p, c)) });
-        expect(lire(sansTerminale, DA.ALICE).P).toBe(92);
+        expect(lire(sansTerminale, DA.ALICE).P).toBe(91.7);
         expect(lire(sansTerminale, DA.ALICE).sim.details.estProvisoire).toBe(true);
     });
     it('C6 spécifications, mêlés : un jugement sans grille et une copie chiffrée (son seuil) comptent ensemble', () => {

@@ -160,7 +160,7 @@ const TERMINALE_SEULE_ARTEFACTS = texteRenomme('M5', FAMILLES_27)[1];
 /* ================================================================ A. LE POOL */
 describe('A · le pool sans « Artefact » prend les productions évaluées, quelle que soit leur pondération', () => {
     it('GREG-0 à GREG-2 : la pratique de Grégoire garde sa note, 84,8 (l\'invariant, décision Q2)', () => {
-        expect(avec(std(), prodGreg(), COPIES_GREG)).toMatchObject({ profil: 84.8, P: 85, comparateur: 85, export: [85, 'provisoire'], erreur: null });
+        expect(avec(std(), prodGreg(), COPIES_GREG)).toMatchObject({ profil: 84.8, P: 84.8, comparateur: 84.8, export: [84.8, 'provisoire'], erreur: null });
         const sansPortfolio = std(); sansPortfolio.configuration.portfolio.utiliser = false;   // GREG-1
         expect(avec(sansPortfolio, prodGreg(), COPIES_GREG).profil).toBe(84.8);
         // GREG-2 : une production pondérée de plus, « obligatoire », et A1 « sélection », hors hybride.
@@ -183,7 +183,7 @@ describe('A · le pool sans « Artefact » prend les productions évaluées, que
     it('CHIM-3 hybride, labos « sélection » (N = 2), examens « obligatoire », pondérés : 80,63 (avant : non constructible)', () => {
         // (80 + 90) / 2 × 65 + (60 + 85) / 2 × 35, sur 100.
         expect(avec(std({ categories: CATEGORIES }), prodChimie({ categories: CATEGORIES_CHIMIE }), COPIES_CHIMIE))
-            .toMatchObject({ profil: 80.63, P: 81, comparateur: 81 });
+            .toMatchObject({ profil: 80.63, P: 80.6, comparateur: 80.6 });
     });
 
     it('CHIM-4 l\'Examen 2 typé terminale (30 %), le reste pondéré : 75 × 70 % + 85 × 30 % = 78 (avant : non constructible ; erratum de Q3)', () => {
@@ -378,7 +378,7 @@ describe('E · l\'Aide, lot 4 (29 oct. 2026) : « Une production retenue non rec
     // Standards validée le 29 oct. à 5 h 12 était « lue, non mesurée pour une production qui n'est pas un artefact ».
     it('CHIM-1, Laboratoire 1 non recevable (plagiat) : hors du pool, (80 + 90 + 60 + 85) / 4 = 78,75 — pas un 0 (63)', () => {
         const copies = COPIES_CHIMIE.map(c => (c.etudiantDA === DA.ALICE && c.productionId === 'L1' ? Object.assign(clone(c), { statutIntegrite: 'plagiat' }) : c));
-        expect(avec(std({ methodeSelection: 'tous' }), prodChimie(), copies)).toMatchObject({ profil: 78.75, P: 79, erreur: null });
+        expect(avec(std({ methodeSelection: 'tous' }), prodChimie(), copies)).toMatchObject({ profil: 78.75, P: 78.8, erreur: null });
     });
 });
 
@@ -671,7 +671,7 @@ describe('H · lot 4 : les productions qui comptent, choisies à l\'écran', () 
         expect(avec(std({ methodeSelection: 'tous' }), prodChimie(), COPIES_CHIMIE)).toMatchObject({ profil: 77, P: 77, comparateur: 77, export: [77, 'provisoire'] });
         // (80 + 90 + 60 + 85) / 4 : sans le Laboratoire 1 (70).
         expect(avec(exclure(std({ methodeSelection: 'tous' }), ['L1']), prodChimie(), COPIES_CHIMIE))
-            .toMatchObject({ profil: 78.75, P: 79, comparateur: 79, export: [79, 'provisoire'], erreur: null });
+            .toMatchObject({ profil: 78.75, P: 78.8, comparateur: 78.8, export: [78.8, 'provisoire'], erreur: null });
         expect(avec(exclure(std({ methodeSelection: 'tous' }), ['PROD_ailleurs']), prodChimie(), COPIES_CHIMIE).profil).toBe(77);
         // « N meilleurs » (N = 3) : 90, 85, 80 avant comme après — L1 n'était pas retenue ; X2 exclue : 90, 80, 70 = 80.
         expect(avec(std(), prodChimie(), COPIES_CHIMIE).profil).toBe(85);
@@ -684,7 +684,7 @@ describe('H · lot 4 : les productions qui comptent, choisies à l\'écran', () 
         b.store.test_pratiquesConfigurables.push(autre);
         expect(Math.round(b.win.calculerDetailsNoteFinale(DA.ALICE).noteFinale * 100) / 100).toBe(77);
         expect(b.win.calculerDetailsNoteFinale(DA.ALICE, 'std-autre').noteFinale).toBe(78.75);
-        expect(b.win.simulerIndices(DA.ALICE, 'std-autre').P).toBe(79);
+        expect(b.win.simulerIndices(DA.ALICE, 'std-autre').P).toBe(78.8);
     });
 
     it('chaque lecteur du lot 2 retire L1 (avant : le pool des cinq)', async () => {
@@ -718,7 +718,7 @@ describe('H · lot 4 : les productions qui comptent, choisies à l\'écran', () 
     });
 
     it('GREG ne change pas (84,8), même avec un artefact dans la liste ; ses lecteurs non plus', async () => {
-        expect(avec(exclure(std(), ['A4', 'T1']), prodGreg(), COPIES_GREG)).toMatchObject({ profil: 84.8, P: 85, comparateur: 85 });
+        expect(avec(exclure(std(), ['A4', 'T1']), prodGreg(), COPIES_GREG)).toMatchObject({ profil: 84.8, P: 84.8, comparateur: 84.8 });
         expect(await lecteurs('GREG-0 A4 exclu')).toMatchObject({ note: 84.8, depistage: ['A1', 'A2', 'A3', 'A4', 'A5', 'A6'], retenues: ['A4', 'A3', 'A6'], minimum: 6 });
     });
 
