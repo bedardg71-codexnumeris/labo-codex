@@ -120,7 +120,8 @@ describe('Lot I bis (D9) : un seul terme, le codex', () => {
         expect(html).toContain('id="modalImport"');
         expect(importExport).toContain('function previsualiserImport(');
         expect(importExport).toContain('window.ouvrirModalImport = ouvrirModalImport;');
-        // Le NOM ENTIER : `ouvrirModalExportPDF` (export-pdf.js) est un autre geste, il reste.
+        // Le NOM ENTIER : `ouvrirModalExportPDF` (export-pdf.js) était un autre geste (retiré par #1128, 8 déc. 2026) ;
+        // la chaîne ci-dessous garde seulement l'épreuve du motif.
         const nomEntier = (nom) => new RegExp('(?<![A-Za-z0-9_-])' + nom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z0-9_-])');
         expect('await ouvrirModalExportPDF({})').not.toMatch(nomEntier('ouvrirModalExport'));
         expect('data-action="ouvrirModalExport"').toMatch(nomEntier('ouvrirModalExport'));

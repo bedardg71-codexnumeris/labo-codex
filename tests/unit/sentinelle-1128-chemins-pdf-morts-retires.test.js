@@ -33,8 +33,9 @@ import { tranche } from './_helpers/tranche.js';
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SRC = readFileSync(path.join(racine, 'js', 'export-pdf.js'), 'utf8');
 const INDEX = readFileSync(path.join(racine, 'index.html'), 'utf8');
-const JS = readdirSync(path.join(racine, 'js')).filter((f) => f.endsWith('.js'))
-    .map((f) => readFileSync(path.join(racine, 'js', f), 'utf8')).join('\n');
+// Tout js/, sous-dossiers compris (js/pratiques/…), relecture croisée du 8 déc.
+const JS = readdirSync(path.join(racine, 'js'), { recursive: true }).filter((f) => String(f).endsWith('.js'))
+    .map((f) => readFileSync(path.join(racine, 'js', String(f)), 'utf8')).join('\n');
 
 const RETIRES = [
     'ouvrirModalExportPDF', 'ouvrirModalExportPDFDepuisCartouche', 'fermerModalExportPDF',

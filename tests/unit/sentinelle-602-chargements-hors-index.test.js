@@ -15,7 +15,13 @@
  * BREAK-TESTS (faits le 8 déc. 2026) :
  *   · dans `trouverChargementsPerimes`, comparer `avant.jeton !== s.jeton` → B rouge ;
  *   · y sauter le cas « sans jeton » → C rouge ;
- *   · modifier `libs/libheif-bundle.js` sans toucher `heic-worker.js` → D rouge en le nommant.
+ *   · modifier `libs/libheif-bundle.js` sans toucher `heic-worker.js` → D rouge en le nommant ;
+ *   · `CHEMIN_WORKER_PDF` à `?v=3.11.175`, l'affectation littérale laissée → E rouge.
+ *
+ * E (relecture croisée du 8 déc.) : le worker PDF se charge VRAIMENT par `fetch(CHEMIN_WORKER_PDF)`
+ * (travaux-visionneuse.js), une constante que `chargementsDynamiques` ne lit pas ; seule l'affectation
+ * littérale de `workerSrc` est lue. E exige que les deux portent le même jeton : avancer l'un sans
+ * l'autre rougit, et D juge le littéral.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -89,5 +95,17 @@ describe('#602 · le dépôt : rien de modifié depuis la release précédente n
             .map((p) => `${p.chemin} (chargé par ${p.source}, ${p.raison})`);
         expect(perimes, 'Modifiés depuis la release précédente, servis hors d\'index.html sous leur ancienne URL :\n  '
             + perimes.join('\n  ') + '\nPoser un jeton neuf, à la main, dans le code appelant.').toEqual([]);
+    });
+});
+
+describe('#602 · le worker PDF : la constante du fetch et l\'affectation littérale portent le même jeton', () => {
+    it('E — CHEMIN_WORKER_PDF et workerSrc = \'…\' disent la même URL', () => {
+        const src = readFileSync(path.join(racine, 'js', 'travaux-visionneuse.js'), 'utf8');
+        const constante = /const CHEMIN_WORKER_PDF\s*=\s*'([^']+)'/.exec(src);
+        const litteral = /workerSrc\s*=\s*'([^']+)'/.exec(src);
+        expect(constante, 'CHEMIN_WORKER_PDF introuvable').not.toBeNull();
+        expect(litteral, 'affectation littérale de workerSrc introuvable').not.toBeNull();
+        expect(constante[1]).toMatch(/\?v=./);
+        expect(constante[1]).toBe(litteral[1]);
     });
 });

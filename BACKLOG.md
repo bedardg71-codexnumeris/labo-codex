@@ -2558,7 +2558,7 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   borné `{0,NNN}`, dont **31 lisent de la source** (`readFileSync`) — ce sont les candidats réels. Verts
   aujourd'hui, faux demain au premier commentaire ajouté ou retiré. Recenser, puis reborner par branche
   ceux qui asservissent une SÉQUENCE. Le 32ᵉ est celui de #613, déjà corrigé.
-  - ⏳ **8 déc. 2026** — En partie faite le 8 déc. 2026 (`lot/fiches-sans-gregoire-2026-12-08`) : trois bancs rebornés par branche, un commit chacun, chacun avec son break-test (`briqueB`, `poignee-redimension-noeud`, `retroaction-formative-424`) ; cliquet 32 → 27 lignes. Reste : les lignes du cliquet `tests/fixtures/cliquets/bornes-en-caracteres-616.json`.
+  - ⏳ **8 déc. 2026** — En partie faite le 8 déc. 2026 (`lot/fiches-sans-gregoire-2026-12-08`) : trois bancs rebornés par branche, un commit chacun, chacun avec son break-test (`briqueB`, `poignee-redimension-noeud`, `retroaction-formative-424`) ; cliquet 38 → 33 lignes (25 → 23 bancs). Reste : les lignes du cliquet `tests/fixtures/cliquets/bornes-en-caracteres-616.json`.
 - [x] **#614 — LIVRÉ le 30 août 2026 — S8 · Fusion de codex sans `validerMagicBytes` ; la purge #336 recense la corbeille et la modélisation** (constats S9, S10).
   `js/codex.js`. Commit `785f7887`.
   · **S9 livré** : `_fusionnerTravaux` valide les magic bytes AVANT `stockerBlob`. Un `travaux/FT_x.pdf`
@@ -8253,7 +8253,7 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   ⮕ **Ce qui rend ce trou dangereux n'est pas qu'il laisse passer un fichier périmé : c'est qu'il le
   laisse passer SANS RIEN DIRE.** Les trois filets rendent un vert. Même famille que [[#600]] — un
   contrôle incapable de distinguer « vérifié et bon » de « hors de mon périmètre ».
-  - ✅ **8 déc. 2026** — Faite le 8 déc. 2026 (`lot/fiches-sans-gregoire-2026-12-08`), option (a) : `trouverChargementsPerimes` (`scripts/verifier-anticache-stage.mjs`) ; la sentinelle `sentinelle-602-chargements-hors-index` refuse un fichier modifié servi hors d'index.html sous son ancien jeton en dur (ou sans jeton), `release.mjs` le nomme. Aucun jeton changé. L'option (b) (aucun jeton hors index.html) n'est pas prise.
+  - ✅ **8 déc. 2026** — Faite le 8 déc. 2026 (`lot/fiches-sans-gregoire-2026-12-08`), option (a) : le worker PDF, chargé par `fetch(CHEMIN_WORKER_PDF)`, est tenu par l'essai E (même jeton que l'affectation littérale) ; `trouverChargementsPerimes` (`scripts/verifier-anticache-stage.mjs`) ; la sentinelle `sentinelle-602-chargements-hors-index` refuse un fichier modifié servi hors d'index.html sous son ancien jeton en dur (ou sans jeton), `release.mjs` le nomme. Aucun jeton changé. L'option (b) (aucun jeton hors index.html) n'est pas prise.
 
   **MESURÉ le 30 août** (`grep -rnE "(new Worker|importScripts|workerSrc)" js/`) — trois cas, et le
   troisième n'était pas connu :
@@ -10249,7 +10249,7 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   - **Prudence** : c'est de la suppression de données — preview/comptage en console d'abord (patron `reparation-donnees-algorithmiques`), session dédiée avec tests. Se coordonne avec #334 session C (le snapshot haché règle la contribution (c)).
   - Concept de fichier ZIP transportable complexe pour non-technicien. Safari sans FSAPI (chaque save = nouveau téléchargement). iPad WebKit imposé.
   - Pistes : assistant premier lancement, détection navigateur + adaptation instructions, guidage remplacement fichier sur clé USB.
-  - ✅ **8 déc. 2026** — Prouvée close par disposition : « Retiré le 15 oct. 2026 (Cowork) » ci-dessous, sur la règle de Grégoire du 20 sept. 2026 (`plans de travail/DECISIONS-2026-10-15-groupe-1-fin.md`, question 2) ; l'aperçu et la purge manuelle restent tels quels.
+  - ✅ **8 déc. 2026** — Prouvée close par disposition : « Retiré le 15 oct. 2026 (Cowork) » ci-dessous, sur la règle de Grégoire du 20 sept. 2026 (`plans de travail/DECISIONS-2026-10-15-groupe-1-fin.md`, question 2) ; l'aperçu et la purge manuelle restent tels quels. ⚠ Close comme **abandonnée**, pas réglée : après l'ouverture d'un codex, les données Safari peuvent toujours doubler.
 
 ### Reserve / Archives — extension
 
