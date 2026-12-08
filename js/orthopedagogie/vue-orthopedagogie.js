@@ -190,7 +190,9 @@
 
     let _hote = null;
     let _requetes = null;
-    let _ecran = 'dossiers';        // 'dossiers' | 'dossier' | 'processus' | 'echelle' | 'interventions'
+    // ESSAI (8 déc. 2026, branche essai/accueil-aujourdhui) : l'écran 'accueil' (js/orthopedagogie/accueil-ortho.js) ouvre la vue.
+    let _ecran = 'accueil';         // 'accueil' | 'dossiers' | 'dossier' | 'processus' | 'echelle' | 'interventions'
+    let _semaine = 0;               // ESSAI : la semaine de l'agenda de l'accueil, en semaines depuis la semaine en cours
     let _dossierId = null;
     let _formulaire = null;         // null | { type: 'seance' | 'observation' | 'processus' | 'intervention' | 'fermer' | 'ouvrirEpisode' | 'terminer' | 'nom', … le brouillon }
     let _ouverts = new Set();       // les replis ouverts (`data-repli`), relus à l'écran avant chaque rendu : un rendu ne les referme pas
@@ -242,7 +244,7 @@
     }
 
     /** L'onglet du bandeau auquel appartient un écran : 'dossiers' ou 'reglages'. */
-    function ongletDe(ecran) { return ECRANS_REGLAGES.indexOf(ecran) !== -1 ? 'reglages' : 'dossiers'; }
+    function ongletDe(ecran) { return ecran === 'accueil' ? 'accueil' : ECRANS_REGLAGES.indexOf(ecran) !== -1 ? 'reglages' : 'dossiers'; }
 
     /**
      * Un bouton d'une rangée. `actif` : l'onglet de l'écran affiché. `aria-current` : « page » sur l'écran même ; « true »
@@ -261,6 +263,7 @@
         const ici = dansLaVue !== false;
         const onglet = ongletDe(_ecran);
         return `<div class="navigation-boutons">
+            ${window.AccueilOrtho ? _boutonNav('accueil', 'Accueil', ici && onglet === 'accueil', ici && onglet === 'accueil' ? 'page' : '') : ''}
             ${_boutonNav('dossiers', MOTS.ongletDossiers, ici && onglet === 'dossiers', ici && onglet === 'dossiers' ? (_ecran === 'dossiers' ? 'page' : 'true') : '')}
             ${_boutonNav('processus', MOTS.ongletReglages, ici && onglet === 'reglages', ici && onglet === 'reglages' ? 'true' : '')}</div>`;
     }
@@ -659,7 +662,9 @@
         if (!service || !service.coursId) return `<div class="ortho-page"><p class="ortho-vide">${esc(MOTS.sansService)}</p></div>`;
         const range = DS().lireService(service.coursId);
         if (_ecran === 'dossier' && !range.dossiers.some(d => d.id === _dossierId)) { _ecran = 'dossiers'; _dossierId = null; _formulaire = null; }
-        const corps = _ecran === 'dossier' ? _ecranDossierHTML(service, range)
+        if (_ecran === 'accueil' && !window.AccueilOrtho) _ecran = 'dossiers';   // ESSAI : sans le module de l'accueil, la vue d'avant
+        const corps = _ecran === 'accueil' ? window.AccueilOrtho.construire(service, range, { esc, decalage: _semaine, nom: (d) => nomDuDossier(d, range.dossiers.indexOf(d) + 1) })
+            : _ecran === 'dossier' ? _ecranDossierHTML(service, range)
             : _ecran === 'processus' ? _ecranProcessusHTML(range)
             : _ecran === 'echelle' ? _ecranEchelleHTML(range)
             : _ecran === 'interventions' ? _ecranInterventionsHTML(range)
@@ -709,12 +714,19 @@
     function _direRefus(r) { _dire('erreur', (r && r.motif) || MOTS.echec); }
 
     function aller(ecran) {
-        _ecran = ECRANS_REGLAGES.indexOf(ecran) !== -1 ? ecran : 'dossiers';
+        _ecran = ecran === 'accueil' ? 'accueil' : ECRANS_REGLAGES.indexOf(ecran) !== -1 ? ecran : 'dossiers';
+        _semaine = 0;
         if (_requetes && typeof _requetes.montrer === 'function') _requetes.montrer();
         _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null;
         _focus = 'ortho-titre';
         rendre();
         window.scrollTo(0, 0);
+    }
+
+    /** ESSAI : la semaine précédente ou suivante de l'agenda de l'accueil. */
+    function semaine(pas) {
+        _semaine += Number(pas) < 0 ? -1 : 1;
+        rendre();
     }
 
     function relire(dossierId) {
@@ -1037,7 +1049,7 @@
         const avant = _coursId();
         _hote = hote;
         _requetes = requetes || null;
-        if (_coursId() !== avant) { _ecran = 'dossiers'; _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null; }
+        if (_coursId() !== avant) { _ecran = 'accueil'; _semaine = 0; _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null; }
         rendre();
     }
 
@@ -1054,7 +1066,7 @@
     window.VueOrthopedagogie = {
         MOTS, SANS_NIVEAU, ECRANS_REGLAGES, dateEnMots, elevesSansDossier, ongletDe, construireHTML, construireNavigationHTML, construireSousNavigationHTML,
         afficherDans, quitter, rendre, horsDeLaVue,
-        aller, relire, ouvrirDossier, ouvrirSeance, inscrireSeance, ouvrirObservation, choisirProcessus, inscrireObservation,
+        aller, semaine, relire, ouvrirDossier, ouvrirSeance, inscrireSeance, ouvrirObservation, choisirProcessus, inscrireObservation,
         fermerFormulaire, demanderAnnulation, garder, confirmerAnnulation,
         ouvrirFermer, fermerEpisode, rouvrirEpisode, ouvrirNouvelEpisode, ouvrirEpisode,
         ouvrirIntervention, choisirSuggestion, ajouterIntervention, ouvrirTerminer, terminerIntervention, reprendreIntervention, rattacherSeance,

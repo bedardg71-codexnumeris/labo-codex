@@ -1,0 +1,156 @@
+/**
+ * ESSAI « Accueil » de la vue d'orthopédagogie (8 déc. 2026) — branche essai/accueil-aujourdhui, jamais à fusionner.
+ *
+ * D'après la maquette « Vue d'orthopédagogie, accueil » et l'accueil « Aujourd'hui » de la vue étendue : l'agenda de la
+ * semaine (les séances DÉJÀ inscrites, sans heure : le magasin n'en garde pas), puis trois blocs et quatre outils.
+ * LECTURE SEULE : rien n'y écrit. Les données viennent du service rangé (`DossiersService.lireService`), que la vue passe.
+ * Les mots sont PROPOSÉS par Claude Code, à relire par Grégoire. Tout texte de l'intervenant·e passe par `esc`.
+ *
+ * `construire(service, range, options)` rend le HTML ; options :
+ *   nom(dossier)   → le nom à l'écran (la vue gère l'anonymisation)
+ *   esc(t)         → l'échappement de la vue
+ *   decalage       → la semaine affichée, en semaines depuis la semaine en cours
+ *   aujourdhui     → Date (pour les tests)
+ */
+(function () {
+    'use strict';
+
+    const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+    const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    const MAX_LIGNES = 3;
+    const JOURS_SANS_SEANCE = 21;
+
+    const OUTILS = [
+        { ecran: 'dossiers', icone: 'ico-acc-people', titre: 'Dossiers', desc: 'Le dossier de chaque élève : ses épisodes de service, ses séances, ses observations.', bouton: 'Ouvrir les dossiers' },
+        { ecran: 'interventions', icone: 'ico-acc-edit', titre: 'Interventions', desc: 'Les interventions de ton service et les dossiers où elles servent.', bouton: 'Voir mes interventions' },
+        { ecran: 'processus', icone: 'ico-acc-line-chart', titre: 'Processus', desc: 'Les processus que tu observes et leurs critères.', bouton: 'Régler mes processus' },
+        { ecran: 'echelle', icone: 'ico-acc-data-sheet', titre: 'Échelle', desc: 'Les niveaux de ton échelle d’observation.', bouton: 'Régler mon échelle' }
+    ];
+
+    const pad = (n) => String(n).padStart(2, '0');
+    const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const dateDe = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+    const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+    const jourDuMois = (d) => (window.dateEnLettres ? window.dateEnLettres.jourEnLettres(d.getDate()) : String(d.getDate()));
+    const dateLongue = (d) => `${majuscule(JOURS[d.getDay()])} ${jourDuMois(d)} ${MOIS[d.getMonth()]}`;
+    const dateCourte = (d) => `${jourDuMois(d)} ${MOIS[d.getMonth()]}`;
+
+    /** Toutes les séances du service, chacune avec son dossier : [{ seance, dossier }], par date. */
+    function seancesDuService(range) {
+        const DS = window.DossiersService;
+        const rendu = [];
+        (range.dossiers || []).forEach((dossier) => DS.seancesDuDossier(dossier).forEach((x) => rendu.push({ seance: x.seance, dossier })));
+        return rendu.sort((a, b) => String(a.seance.date).localeCompare(String(b.seance.date)));
+    }
+
+    function suivis(range) {
+        const DS = window.DossiersService;
+        return (range.dossiers || []).filter((d) => DS.episodeOuvert(d));
+    }
+
+    function ligne(o, titre, sous, bouton, dossierId) {
+        return `<li class="auj-ligne"><div class="auj-ligne-texte"><div class="auj-ligne-titre">${o.esc(titre)}</div><div class="auj-attenue">${o.esc(sous)}</div></div>
+            <button type="button" class="btn btn-neutre auj-ligne-bouton" data-action="VueOrthopedagogie.relire" data-param="${o.esc(dossierId)}">${o.esc(bouton)}</button></li>`;
+    }
+
+    function agenda(o, range, seances, aujourdhui) {
+        const lundi = new Date(aujourdhui);
+        lundi.setDate(aujourdhui.getDate() - ((aujourdhui.getDay() + 6) % 7) + 7 * (o.decalage || 0));
+        const isoAuj = iso(aujourdhui);
+        const n = suivis(range).length;
+        const cols = [0, 1, 2, 3, 4].map((i) => {
+            const d = new Date(lundi); d.setDate(lundi.getDate() + i);
+            const di = iso(d);
+            const estAuj = di === isoAuj;
+            const pills = seances.filter((x) => x.seance.date === di)
+                .map((x) => `<div class="auj-pill${di < isoAuj ? ' auj-pill--passee' : ''}">${o.esc(o.nom(x.dossier))}</div>`).join('')
+                || '<div class="auj-pill auj-pill--vide" aria-hidden="true">—</div>';
+            return `<div class="auj-jour${estAuj ? ' auj-jour--aujourdhui' : ''}"${estAuj ? ' aria-current="date"' : ''}>
+                <div class="auj-jour-nom">${o.esc(majuscule(JOURS[d.getDay()]).slice(0, 3))}. ${o.esc(jourDuMois(d))}${estAuj ? ' · aujourd’hui' : ''}</div>${pills}</div>`;
+        }).join('');
+        return `<section class="auj-agenda" aria-labelledby="ortho-auj-semaine">
+            <h2 id="ortho-auj-semaine" class="auj-semaine"><strong>Semaine du ${o.esc(jourDuMois(lundi))} ${o.esc(MOIS[lundi.getMonth()])}</strong> <span class="auj-attenue">· ${o.esc(n === 1 ? '1 élève suivi·e' : `${n} élèves suivi·es`)}</span></h2>
+            <div class="auj-agenda-rangee">
+                <button type="button" class="auj-fleche" data-action="VueOrthopedagogie.semaine" data-param="-1" aria-label="Semaine précédente">‹</button>
+                <div class="auj-agenda-jours">${cols}</div>
+                <button type="button" class="auj-fleche" data-action="VueOrthopedagogie.semaine" data-param="1" aria-label="Semaine suivante">›</button>
+            </div>
+        </section>`;
+    }
+
+    function blocAujourdhui(o, seances, aujourdhui) {
+        const isoAuj = iso(aujourdhui);
+        const tete = `<h3 class="auj-bloc-titre" id="ortho-auj-b1">Aujourd’hui</h3><div class="auj-date">${o.esc(dateLongue(aujourdhui))}</div>`;
+        const duJour = seances.filter((x) => x.seance.date === isoAuj);
+        if (duJour.length) {
+            return tete + `<ul class="auj-liste">${duJour.map((x) => ligne(o, o.nom(x.dossier), x.seance.description || 'Séance inscrite', 'Voir le dossier', x.dossier.id)).join('')}</ul>`;
+        }
+        const derniere = seances.filter((x) => x.seance.date <= isoAuj).pop();
+        if (!derniere) return tete + '<p class="auj-attenue">Aucune séance inscrite pour l’instant.</p>';
+        const d = dateDe(derniere.seance.date);
+        return tete + `<p class="auj-attenue">Aucune séance inscrite aujourd’hui.</p>
+            <p class="auj-texte">Dernière séance : ${o.esc(o.nom(derniere.dossier))}, ${o.esc(d ? dateLongue(d).toLowerCase() : derniere.seance.date)}.</p>
+            <div class="auj-boutons"><button type="button" class="btn btn-neutre" data-action="VueOrthopedagogie.relire" data-param="${o.esc(derniere.dossier.id)}">Voir le dossier</button></div>`;
+    }
+
+    function blocEnAttente(o, range) {
+        const DS = window.DossiersService;
+        const tete = '<h3 class="auj-bloc-titre" id="ortho-auj-b2">En attente</h3>';
+        const items = [];
+        (range.dossiers || []).forEach((dossier) => DS.interventionsDuDossier(dossier).forEach((x) => {
+            if (x.intervention.fin) return;
+            const d = dateDe(x.intervention.debut);
+            items.push({ dossier, titre: x.intervention.nom || 'Intervention', sous: `${o.nom(dossier)} · en cours${d ? ' depuis le ' + dateCourte(d) : ''}` });
+        }));
+        if (!items.length) return tete + '<p class="auj-attenue">Aucune intervention en cours.</p>';
+        return tete + `<ul class="auj-liste">${items.slice(0, MAX_LIGNES).map((it) => ligne(o, it.titre, it.sous, 'Voir le dossier', it.dossier.id)).join('')}</ul>`
+            + (items.length > MAX_LIGNES ? `<p class="auj-attenue">Et ${o.esc(items.length - MAX_LIGNES)} autre${items.length - MAX_LIGNES > 1 ? 's' : ''}.</p>` : '');
+    }
+
+    function blocCeQuiRessort(o, range, aujourdhui) {
+        const DS = window.DossiersService;
+        const tete = '<h3 class="auj-bloc-titre" id="ortho-auj-b3">Ce qui ressort cette semaine</h3>';
+        const limite = new Date(aujourdhui); limite.setDate(aujourdhui.getDate() - JOURS_SANS_SEANCE);
+        const isoLimite = iso(limite);
+        const items = [];
+        suivis(range).forEach((dossier) => {
+            const derniere = DS.seancesDuDossier(dossier).map((x) => String(x.seance.date || '')).sort().pop() || '';
+            if (!derniere) items.push({ dossier, sous: 'Aucune séance depuis l’ouverture du dossier', cle: '' });
+            else if (derniere < isoLimite) {
+                const d = dateDe(derniere);
+                items.push({ dossier, sous: `Aucune séance depuis le ${d ? dateCourte(d) : derniere}`, cle: derniere });
+            }
+        });
+        if (!items.length) return tete + '<p class="auj-attenue">Rien de particulier pour l’instant.</p>';
+        items.sort((a, b) => a.cle.localeCompare(b.cle));
+        return tete + `<ul class="auj-liste">${items.slice(0, MAX_LIGNES).map((it) => ligne(o, o.nom(it.dossier), it.sous, 'Ouvrir', it.dossier.id)).join('')}</ul>`
+            + (items.length > MAX_LIGNES ? `<p class="auj-attenue">Et ${o.esc(items.length - MAX_LIGNES)} autre${items.length - MAX_LIGNES > 1 ? 's' : ''}.</p>` : '');
+    }
+
+    function outils(o) {
+        const carte = (t) => `<li class="auj-outil">
+                <div class="accueil-action-icone"><span class="accueil-icone-mask ${t.icone}"></span></div>
+                <div class="auj-outil-titre">${o.esc(t.titre)}</div>
+                <div class="auj-outil-desc">${o.esc(t.desc)}</div>
+                <button type="button" class="btn btn-neutre auj-outil-bouton" data-action="VueOrthopedagogie.aller" data-param="${o.esc(t.ecran)}">${o.esc(t.bouton)}</button>
+            </li>`;
+        return `<h2 class="auj-section-titre">Tes outils</h2><ol class="auj-outils">${OUTILS.map(carte).join('')}</ol>`;
+    }
+
+    function construire(service, range, options) {
+        const o = Object.assign({ esc: (t) => String(t), nom: () => '', decalage: 0 }, options || {});
+        const aujourdhui = o.aujourdhui || new Date();
+        const seances = seancesDuService(range);
+        return `<div class="auj ortho-accueil">
+            ${agenda(o, range, seances, aujourdhui)}
+            <section class="auj-blocs" aria-label="Où tu en es">
+                <section class="auj-bloc" aria-labelledby="ortho-auj-b1">${blocAujourdhui(o, seances, aujourdhui)}</section>
+                <section class="auj-bloc" aria-labelledby="ortho-auj-b2">${blocEnAttente(o, range)}</section>
+                <section class="auj-bloc" aria-labelledby="ortho-auj-b3">${blocCeQuiRessort(o, range, aujourdhui)}</section>
+            </section>
+            ${outils(o)}
+        </div>`;
+    }
+
+    window.AccueilOrtho = Object.freeze({ construire, OUTILS });
+})();
