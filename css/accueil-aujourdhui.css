@@ -102,3 +102,7 @@
 .accueil-portes-haut { margin-bottom: 28px; }
 @media (max-width: 1023px) { .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: repeat(2, 1fr); row-gap: 16px; } }
 @media (max-width: 819px) { .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: 1fr; } }
+
+/* ESSAI (8 déc., 8 h 35) : le logo Luciole de travail dans l'en-tête ; plus large que haut, il prend un peu plus de hauteur. */
+.entete-logo img.logo-entete--luciole { height: 68px; }
+@media (max-width: 819px) { .entete-logo img.logo-entete--luciole { height: 44px; } }
