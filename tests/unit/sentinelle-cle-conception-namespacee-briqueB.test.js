@@ -3,6 +3,16 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { tranche } from './_helpers/tranche.js';
+
+/**
+ * #616 — le bloc `if (!(window.estTrimestreArchive && window.estTrimestreArchive())) { … }` de la
+ * fonction nommée, commentaires ôtés. Un appel n'y figure que s'il est SOUS la garde.
+ */
+function blocGardeArchive(src, signature) {
+    const corps = tranche(src, signature, '\n}\n').replace(/\/\/[^\n]*/g, '');
+    return tranche(corps, 'if (!(window.estTrimestreArchive && window.estTrimestreArchive())) {', '\n    }');
+}
 
 // Lot B1 du PLAN-namespacing-par-trimestre — Brique B « éditeur de Conception ».
 // grilles.js EST l'éditeur des grilles de critères : ses 70 accès à grillesTemplates
@@ -93,9 +103,11 @@ describe('Lot B1 · grilles.js — éditeur de grilles namespacé par trimestre'
             expect(src).toContain("cle('grillesTemplates')");
         });
         it('GARDE archive : initialiserModuleGrilles saute la migration/injection en archive', () => {
-            expect(src).toMatch(
-                /estTrimestreArchive[\s\S]{0,160}migrerGrillesVersBibliotheque[\s\S]{0,160}assurerGrilleDeDepart/
-            );
+            // #616 (8 déc. 2026) : par branche, plus par distance — les deux appels vivent DANS le bloc
+            // gardé de `initialiserModuleGrilles`, pas à moins de 160 caractères de la garde.
+            const bloc = blocGardeArchive(src, 'async function initialiserModuleGrilles');
+            expect(bloc).toContain('migrerGrillesVersBibliotheque()');
+            expect(bloc).toContain('assurerGrilleDeDepart()');
         });
     });
 });
@@ -133,9 +145,8 @@ describe('Lot B2 · echelles.js — éditeur d’échelles namespacé par trimes
             expect(src).toContain("cle('echellesTemplates')");
         });
         it('GARDE archive : initialiserModuleEchelles saute la migration/injection en archive', () => {
-            expect(src).toMatch(
-                /estTrimestreArchive[\s\S]{0,200}migrerEchellesVersBibliotheque/
-            );
+            // #616 (8 déc. 2026) : par branche, plus par distance (jumeau de la garde des grilles).
+            expect(blocGardeArchive(src, 'async function initialiserModuleEchelles')).toContain('migrerEchellesVersBibliotheque()');
         });
     });
 });
