@@ -30693,6 +30693,10 @@ body.mode-clair {
 .materiel-accueil > .materiel-aide-interrupteur { margin: -12px 0; max-width: 780px; }
 @media (min-width: 1000px) {
     .materiel-accueil > .materiel-aide-interrupteur { max-width: min(780px, calc(100% - 396px)); }
+    /* ↻ 8 déc. 2026 (police Luciole, verdict WebKit de la 1.269.0) : la carte ouverte, les deux cartes de l'accueil
+       lui laissent la même colonne à droite. Pleine largeur, la zone de collage ne lui laissait que la bande du dessous,
+       trop basse à 1180 × 820 pour ses trois étapes : son texte défilait (151 px sous WebKit). */
+    .materiel-accueil:has(#materiel-aide-bascule:checked) > .materiel-collage { max-width: calc(100% - 396px); }
 }
 .dissection > .materiel-aide-interrupteur { margin: -4px 0; }
 .interrupteur { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; position: relative; -webkit-user-select: none; user-select: none; }
