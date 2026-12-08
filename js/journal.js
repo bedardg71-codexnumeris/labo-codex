@@ -285,6 +285,13 @@ function afficherJournal(evaluationId) {
         overlay.id = 'journal-modal-overlay';
         overlay.className = 'modal-overlay';
         document.body.appendChild(overlay);
+        // #814 : un toucher sur le voile, hors de la fenêtre, la ferme, comme
+        // « Propriétés du fichier » et les autres fenêtres de la Liste des
+        // évaluations (`js/liste-evaluations.js`). Posé une seule fois : le
+        // voile survit aux ouvertures, seul son contenu est réécrit.
+        overlay.addEventListener('click', function(e) {
+            if (e.target === overlay) fermerJournal();
+        });
     }
 
     overlay.innerHTML =
