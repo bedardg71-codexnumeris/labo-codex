@@ -1181,7 +1181,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const champ = document.getElementById('luc-' + k);
                 const sortie = document.getElementById('luc-' + k + '-val');
                 if (champ) champ.value = r[k];
-                if (sortie) sortie.textContent = String(r[k]).replace('.', ',') + champs[k];
+                if (sortie) sortie.textContent = formaterNombre(r[k]) + champs[k];   // note-pourcentage.js
             });
             bloc.classList.toggle('est-inactif', r.actives === false);
         }
@@ -1213,10 +1213,12 @@ document.addEventListener('DOMContentLoaded', function () {
     brancherReglagesLucioles();
 
     // Si « Réduire les animations » change pendant que l'application est ouverte.
-    if (window.matchMedia) {
+    function surveillerReduireAnimations() {
+        if (!window.matchMedia) return;
         const mqReduire = window.matchMedia('(prefers-reduced-motion: reduce)');
         if (mqReduire.addEventListener) mqReduire.addEventListener('change', genererBullesApprentissage);
     }
+    surveillerReduireAnimations();
 
     // Les bulles passent DERRIÈRE le contenu (z-index 0, sous les rangées à 1 et 2) et restent
     // visibles à travers son fond, sous le logo, les mots, les onglets et le groupe. Décision de
