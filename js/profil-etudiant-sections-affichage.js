@@ -3244,7 +3244,38 @@ function genererSectionProductions(da) {
             ${_legendeNormeHTML(norme)}
         </div>
         ${htmlNoteFinale}
+        ${_blocNoteRetenueHTML(da)}
     `;
+}
+
+/**
+ * La note retenue (Grégoire, 8 déc. 2026, 17 h 14 à 17 h 16) : sous la note calculée, un champ facultatif où
+ * l'enseignant·e fixe la note finale. Retenue : en gras avec « fixée par toi », la calculée à côté, plus pâle ; une
+ * alerte si le calcul a changé depuis. Champ vidé : la note calculée reprend sa place. Mots PROPOSÉS (rapport du 8 déc.).
+ */
+function _blocNoteRetenueHTML(da) {
+    if (!window.NoteRetenue) return '';
+    const NR = window.NoteRetenue;
+    const entree = NR.lire(da);
+    const etat = NR.appliquer(entree, NR.noteCalculee(da));
+    const fmt = (n) => (n === null ? '—' : formaterNotePourcentage(n));
+    const ligne = etat.retenue
+        ? `<p class="note-retenue-valeur"><strong>${echapperHtml(fmt(etat.note))}</strong> fixée par toi
+               <span class="u-texte-gris">· note calculée : ${echapperHtml(fmt(etat.calculee))}</span></p>`
+        : '';
+    const avant = entree && typeof entree.calculeeAuMoment === 'number' ? fmt(entree.calculeeAuMoment) : '—';
+    const alerte = etat.retenue && etat.calculAChange
+        ? `<div class="alerte alerte-attention" role="status">La note calculée a changé depuis que tu as fixé cette note (elle était de ${echapperHtml(avant)}).</div>`
+        : '';
+    const valeur = etat.retenue ? formaterNoteNombre(etat.note) : '';
+    return `
+        <div class="profil-carte note-retenue">
+            <h3 class="note-finale-titre">Note retenue</h3>
+            ${ligne}${alerte}
+            <label for="note-retenue-saisie" class="u-texte-gris">Note que tu fixes, sur 100 (vide : la note calculée compte)</label>
+            <input id="note-retenue-saisie" type="text" inputmode="decimal" class="controle-form" style="max-width: 8em;"
+                   value="${echapperHtml(valeur)}" data-on-change="fixerNoteRetenueDepuisProfil" data-da="${echapperHtml(da)}">
+        </div>`;
 }
 
 /**

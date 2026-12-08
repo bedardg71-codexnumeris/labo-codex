@@ -148,7 +148,7 @@ describe('1 · la cumulative en points : le moteur cumulatif, chaque production 
     it('l\'export CSV de la synthèse porte la note du moteur, arrondie à l\'entier', () => {
         const x = b.win._exportResultats;
         const etudiants = b.store.test_groupeEtudiants;
-        expect(x.ENTETES_SYNTHESE).toEqual(['DA', 'Nom', 'Prénom', 'Groupe', 'Cours', 'Trimestre', 'Pratique (code)', 'Pratique (nom)', 'Note finale (arrondie à l\'entier)', 'Statut', 'Non comptées']);
+        expect(x.ENTETES_SYNTHESE).toEqual(['DA', 'Nom', 'Prénom', 'Groupe', 'Cours', 'Trimestre', 'Pratique (code)', 'Pratique (nom)', 'Note finale (arrondie à l\'entier)', 'Statut', 'Non comptées', 'Note fixée par toi', 'Note calculée']);   // ↻ 8 déc. 2026 : la note retenue
         const lignes = x.construireLignesSynthese(etudiants, { pratiqueId: b.pratiqueId, pratiqueCode: 'SOM', pratiqueNom: 'Cumulative', notesFinales: false }, b.win.simulerIndices);
         const de = (da) => lignes.find(l => l[0] === da);
         expect([de(DA.ALICE)[6], de(DA.ALICE)[7], de(DA.ALICE)[8], de(DA.ALICE)[9]]).toEqual(['SOM', 'Cumulative', 59, 'provisoire']);

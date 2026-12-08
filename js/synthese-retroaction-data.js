@@ -957,6 +957,10 @@
         // #941 lot S3 (D5, relecture de Cowork du lot S1, § 2) — la mention sous la note ne parle
         // de jetons que si la pratique en déclare : la MÊME règle que le bloc « Jetons utilisés ».
         if (note) note.sansJetons = !(typeof jetonsDeclares === 'function' && jetonsDeclares());
+        // La note retenue (Grégoire, 8 déc. 2026, 17 h 16) : l'élève la lit À LA PLACE de la calculée, sans la calculée
+        // ni la marque « fixée par toi ». Seulement là où une note chiffrée est montrée (pas en niveaux seulement).
+        const retenue = (note && typeof note.moyenne === 'number' && typeof NoteRetenue === 'object') ? NoteRetenue.lire(da) : null;
+        if (retenue) note.noteRetenue = retenue.note;
         return {
             intro:         BILAN_INTRO,
             concentration: construireConcentration(evaluation, grille, echelle, historique, stats, aTravailler),

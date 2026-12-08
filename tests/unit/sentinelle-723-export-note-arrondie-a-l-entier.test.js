@@ -46,8 +46,10 @@ describe('#723 · la colonne de la note dit qu\'elle est arrondie à l\'entier',
     it('l\'en-tête ne diffère de celui de HEAD que par ce libellé ; les lignes de données sont identiques octet pour octet', () => {
         const csv = csvDuBanc();
         const finEntete = csv.indexOf('\r\n') + 2;
-        expect(csv.slice(0, finEntete)).toBe(ENTETE_DE_HEAD.replace(',Note finale,', ',' + LIBELLE + ','));
-        expect(csv.slice(finEntete)).toBe(LIGNES_DE_HEAD);
+        // ↻ 8 déc. 2026 (la note retenue) : deux colonnes au bout, « Note fixée par toi » (vide sans note fixée) et
+        // « Note calculée » (la note d'avant, telle quelle) ; le reste de chaque ligne reste octet pour octet.
+        expect(csv.slice(0, finEntete)).toBe(ENTETE_DE_HEAD.replace(',Note finale,', ',' + LIBELLE + ',').replace('Non comptées\r\n', 'Non comptées,Note fixée par toi,Note calculée\r\n'));
+        expect(csv.slice(finEntete)).toBe(LIGNES_DE_HEAD.split('\r\n').filter(Boolean).map((l) => l + ',,' + l.split(',').slice(-3)[0].replace(/^.*"/, '')).join('\r\n') + '\r\n');
     });
 });
 

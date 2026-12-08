@@ -304,6 +304,9 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* La note retenue (8 déc. 2026) : la note fixée par l'enseignant·e, plus grasse ; « fixée par toi · calculée : … » dessous. */
+.tn-note--retenue .tn-note-valeur { font-weight: 800; }
+
 .tn-note-detail {
     display: block;
     font-size: 0.75rem;

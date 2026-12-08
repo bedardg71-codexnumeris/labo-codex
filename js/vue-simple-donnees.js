@@ -192,7 +192,8 @@
      */
     const CLES_DE_RESULTATS = Object.freeze(['evaluationsSauvegardees', 'presences', 'fichiersTravaux', 'annotationsTravaux',
         'corbeilleFichiers', 'portfoliosEleves', 'interventions', 'jugementsDenotation', 'notesRapport',
-        'inscriptionsCibles']);   // lot 2 « Par standards » (21 nov. 2026) : les niveaux inscrits
+        'inscriptionsCibles',   // lot 2 « Par standards » (21 nov. 2026) : les niveaux inscrits
+        'notesRetenues']);   // la note retenue (8 déc. 2026)
     /** Les clés composées d'un groupe-cours (`<trim>_<préfixe><id>`) : présentes et non vides, elles portent des données. */
     const PREFIXES_DU_GROUPE = Object.freeze(['snapshots_', 'etudiantsSuivis_gc_', 'datesVerrouillees_gc_']);
     const CHAMPS_DA = ['etudiantDA', 'etudiantDa', 'da'];

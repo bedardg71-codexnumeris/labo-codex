@@ -125,6 +125,7 @@
             }
         },
         { nom: 'notesRapport', categorie: 'autres', deplacer: cleDObjet },
+        { nom: 'notesRetenues', categorie: 'resultats', deplacer: cleDObjet },   // la note retenue (8 déc. 2026)
         { nom: 'confidentielEtudiants', categorie: 'autres', deplacer: cleDObjet },
         { nom: 'chronoEvaluations', categorie: 'autres', deplacer: (v, a, n) => champDeTableau(v, 'etudiantDA', a, n) },
         { nom: 'elevesDesinscrits', categorie: 'autres', deplacer: (v, a, n) => champDeTableau(v, 'da', a, n) },

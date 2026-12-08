@@ -112,7 +112,7 @@
   "construireNoteProvisoire": 36
  },
  "js/synthese-retroaction-rendu.js": {
-  "renderRangeeNote": 41
+  "renderRangeeNote": 42
  },
  "js/tableau-bord-apercu.js": {
   "genererBarreDistribution": 58,

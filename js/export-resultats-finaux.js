@@ -72,7 +72,10 @@ function construireCSV(entetes, lignes) {
 // qu'un 88 ici à côté d'un 87,6 au profil ne passe plus pour une erreur.
 var ENTETES_SYNTHESE = [
     'DA', 'Nom', 'Prénom', 'Groupe', 'Cours', 'Trimestre',
-    'Pratique (code)', 'Pratique (nom)', 'Note finale (arrondie à l\'entier)', 'Statut', 'Non comptées'
+    'Pratique (code)', 'Pratique (nom)', 'Note finale (arrondie à l\'entier)', 'Statut', 'Non comptées',
+    // La note retenue (Grégoire, 8 déc. 2026, 17 h 14) : « Note finale » prend la note fixée par l'enseignant·e ; ces
+    // deux colonnes disent laquelle et gardent la calculée. Mots PROPOSÉS (rapport du 8 déc.).
+    'Note fixée par toi', 'Note calculée'
 ];
 
 /**
@@ -106,13 +109,25 @@ function construireLignesSynthese(etudiants, contexte, simuler) {
         }
         // #706 : le compte des écartées (brouillons + portée nulle), ou vide si inconnu.
         var nonComptees = (r && r.ecartees && typeof r.ecartees.total === 'number') ? r.ecartees.total : '';
+        var retenue = _noteRetenue(ctx, e.da, note);
         return [
             e.da, e.nom, e.prenom,
             ctx.groupe || '', ctx.cours || '', ctx.trimestre || '',
             ctx.pratiqueCode || '', ctx.pratiqueNom || '',
-            note, statut, nonComptees
+            retenue ? retenue.note : note, statut, nonComptees,
+            retenue ? 'oui' : '', note
         ];
     });
+}
+
+/**
+ * La note retenue d'un·e élève (`contexte.notesRetenues`, { [da]: {note} }, fourni par l'appelant : la fonction reste
+ * pure), ou null. La note retenue n'est pas arrondie : c'est celle que l'enseignant·e a écrite.
+ */
+function _noteRetenue(ctx, da, calculee) {
+    var e = ctx.notesRetenues && ctx.notesRetenues[String(da)];
+    if (!e || typeof e.note !== 'number' || !isFinite(e.note)) return null;
+    return { note: e.note, calculee: calculee };
 }
 
 /**
@@ -164,9 +179,16 @@ function _collecterContexteActif() {
             // 28 nov. 2026 : le sigle de la famille DÉDUITE des réglages (registre, lecteur unique).
             pratiqueCode: _siglePratiqueExportee(pratiqueId),
             pratiqueNom: (pratique && pratique.obtenirNom) ? pratique.obtenirNom() : '',
-            notesFinales: _notesFinaliseesDe(pratiqueId)
+            notesFinales: _notesFinaliseesDe(pratiqueId),
+            // La note retenue (8 déc. 2026) : lue par son propriétaire (js/note-retenue.js), passée à la fonction pure.
+            notesRetenues: _notesRetenuesDuTrimestre()
         }
     };
+}
+
+function _notesRetenuesDuTrimestre() {
+    var NR = window.NoteRetenue;
+    return NR ? (db.getSync(cle(NR.CLE), {}) || {}) : {};
 }
 
 // E7 — la case « Notes finales » de la pratique exportée, lue comme le calcul la lit (`configuration.notesFinales`).

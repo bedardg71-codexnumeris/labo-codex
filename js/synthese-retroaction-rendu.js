@@ -901,7 +901,7 @@
             return `(${addition}) &divide; ${esc(calc.diviseur)} = <b>${formaterNotePourcentage(calc.moyenne)}</b>`
                  + ` &times; ${formaterPourcentage(ponderation)} = <b>${formaterPoints(calc.contribution)}</b>`;
         };
-        const { selection: calcSel, obligatoires: calcObl } = blocsCalcules(note, estHybride);
+        const { selection: calcSel, obligatoires: calcObl } = _blocsCalculesAffiches(note, estHybride);
 
         // ----- Colonne gauche : sélection (les N meilleures) + calcul -----
         const badgePondSel = (estHybride && note.ponderationSelection != null) ? ` (${esc(formaterPourcentage(note.ponderationSelection))})` : '';
@@ -974,8 +974,9 @@
 
         // ----- Bloc résultat final (en BAS, comme l'app) -----
         // Phrase calculée + grand chiffre encadré + plafonnement + mention provisoire.
-        let resultatFinal = '';
-        if (typeof note.moyenne === 'number' && !isNaN(note.moyenne)) {
+        // La note retenue (8 déc. 2026) : son bloc à elle, sans calcul ; sinon le bloc de la note calculée, comme avant.
+        let resultatFinal = _resultatNoteRetenue(note, estFinale, mots);
+        if (!resultatFinal && typeof note.moyenne === 'number' && !isNaN(note.moyenne)) {
             let phraseFinale;
             if (estHybride && !note.erreurPonderation && calcSel && calcObl) {
                 phraseFinale = `${motDeLaLigneDeCalcul(note)} = ${formaterPoints(calcSel.contribution)} + ${formaterPoints(calcObl.contribution)} = ${esc(formaterNotePourcentage(note.moyenne))}`;
@@ -1014,6 +1015,29 @@
             : colGauche;
 
         return renderRangeeBilan(titreBloc, cols + resultatFinal, true);
+    }
+
+    /** La note retenue (8 déc. 2026) : aucune ligne de calcul, qui mènerait à la note calculée. */
+    function _blocsCalculesAffiches(note, estHybride) {
+        return typeof note.noteRetenue === 'number' ? {} : blocsCalcules(note, estHybride);
+    }
+
+    /**
+     * La note retenue (Grégoire, 8 déc. 2026, 17 h 16) : le grand chiffre est la note que l'enseignant·e a fixée, à la
+     * place de la calculée ; ni la ligne du calcul (elle mènerait à l'autre nombre), ni la marque « fixée par toi ».
+     * La mention provisoire reste, comme pour la note calculée.
+     */
+    function _resultatNoteRetenue(note, estFinale, mots) {
+        if (typeof note.noteRetenue !== 'number') return '';
+        const texteProvisoire = note.sansJetons ? mots.sansJetons : mots.avecJetons;
+        const mentionProvisoire = (!estFinale)
+            ? `<div style="margin-top: 4px; font-size: 9px; color: ${MUTED}; font-style: italic;">${esc(texteProvisoire)}</div>`
+            : '';
+        return `
+                <div style="margin-top: 12px; padding: 12px; border: 1px solid ${LINE}; border-radius: 4px; text-align: center;">
+                    <div style="font-size: 28px; font-weight: 800; margin-top: 6px;">${esc(formaterNotePourcentage(note.noteRetenue))}</div>
+                    ${mentionProvisoire}
+                </div>`;
     }
 
     function formaterDateLongue(iso) {

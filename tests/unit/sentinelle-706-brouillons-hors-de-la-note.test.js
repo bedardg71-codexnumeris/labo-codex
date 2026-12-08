@@ -224,7 +224,7 @@ describe('#706 · le profil et l\'export DISENT combien ont été écartées', (
         const X = b.win._exportResultats;
         expect(X.ENTETES_SYNTHESE[10]).toBe('Non comptées');
         const ligne = X.construireLignesSynthese([{ da: DA.STD, nom: 'N', prenom: 'P' }], { pratiqueId: 'std-banc' }, b.win.simulerIndices)[0];
-        expect(ligne.slice(8)).toEqual([79, 'provisoire', 1]);   // E7 (28 oct. 2026) : avant « final » ; « Notes finales » n'est pas cochée
+        expect(ligne.slice(8)).toEqual([79, 'provisoire', 1, '', 79]);   // ↻ 8 déc. 2026 : la note retenue (vide), la calculée   // E7 (28 oct. 2026) : avant « final » ; « Notes finales » n'est pas cochée
         const sans = X.construireLignesSynthese([{ da: DA.STD, nom: 'N', prenom: 'P' }], { pratiqueId: 'x' }, () => ({ P: 80, noteConstructible: true }))[0];
         expect(sans[10]).toBe('');
     });

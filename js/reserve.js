@@ -100,7 +100,9 @@ var CLES_FILTRER_PAR_DA = [
     'elevesDesinscrits',
     // Lot 2 « Par standards » (21 nov. 2026) : les niveaux inscrits. Chaque entrée (inscription ou annulation) porte `da` :
     // seules celles des élèves du groupe partent avec lui.
-    'inscriptionsCibles'
+    'inscriptionsCibles',
+    // La note retenue (8 déc. 2026) : un objet { [da]: entrée } ; celles des élèves du groupe partent avec lui.
+    'notesRetenues'
 ];
 
 // Clés à NE PAS filtrer (partagées entre groupes du même cours/trimestre)

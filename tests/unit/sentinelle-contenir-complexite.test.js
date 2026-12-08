@@ -34,6 +34,9 @@ const M = mesurerDepot(racine);   // une seule mesure pour tout le banc (≈ 0,5
 
 /** « fichier : nom » → raison. Vide au relevé du 12 oct. 2026. */
 const HAUSSES_ASSUMEES = {
+    // La note retenue (Grégoire, 8 déc. 2026) : un `!resultatFinal &&` devant le bloc de la note calculée ; le bloc de la
+    // note retenue et le choix des lignes de calcul sortent en fonctions (`_resultatNoteRetenue`, `_blocsCalculesAffiches`).
+    'js/synthese-retroaction-rendu.js : renderRangeeNote': 'la note retenue (8 déc. 2026) : 41 → 42, le bloc de la note fixée par l\'enseignant·e',
     // Le type de schéma `tablesCas` : un `case` d'une ligne, qui délègue à `_assainirTablesCas` (le registre des tables
     // de cas écarte une table illisible ; le type `array` aurait coercé une borne illisible en 0). +1, le minimum.
     'js/import-export.js : assainirObjet': 'lot 3b de la table de cas (26 oct. 2026) : 43 → 44, le type `tablesCas`',

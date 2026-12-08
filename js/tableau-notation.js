@@ -308,7 +308,21 @@
         if (ctx.famille === 'STD') _completerStd(res, r && r.details, ctx);
         else if (ctx.famille === 'SOM') _completerSom(res, da, ctx);
         else _completerSpe(res, da, ctx);
+        _appliquerNoteRetenue(res, da, constructible ? r.P : null);
         return res;
+    }
+
+    /**
+     * La note retenue (Grégoire, 8 déc. 2026, 17 h 14) : le tableau prend la note fixée par l'enseignant·e, marquée,
+     * la note calculée à côté (dans la case, sous la note). Rien n'est écrit. Mots PROPOSÉS.
+     */
+    function _appliquerNoteRetenue(res, da, calculee) {
+        const etat = window.NoteRetenue ? window.NoteRetenue.pour(da, calculee) : null;
+        if (!etat || !etat.retenue) return;
+        res.noteCalculee = res.note;
+        res.note = etat.note;
+        res.retenue = true;
+        res.detail = `fixée par toi · calculée : ${res.noteCalculee === null ? '–' : res.noteCalculee}`;
     }
 
     /** Cumulative en points : compte toute production dont la copie entre dans la note (la règle du registre) et qui a des points. */
@@ -502,8 +516,8 @@
         const detail = resultat.note === null
             ? (resultat.cause || (resultat.aDesCopies ? MOTS.nonCalculable : MOTS.enAttente))
             : resultat.detail;
-        const note = resultat.note === null ? '–' : String(resultat.note);
-        return `<td class="tn-note"><span class="tn-note-valeur">${esc(note)}</span><span class="tn-note-detail">${esc(detail)}</span></td>`;
+        const note = resultat.note === null ? '–' : (resultat.retenue ? formaterNoteNombre(resultat.note) : String(resultat.note));
+        return `<td class="tn-note${resultat.retenue ? ' tn-note--retenue' : ''}"><span class="tn-note-valeur">${esc(note)}</span><span class="tn-note-detail">${esc(detail)}</span></td>`;
     }
 
     function _comptesSpeHTML(resultat, ctx) {

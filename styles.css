@@ -14149,6 +14149,14 @@ label:has(+ textarea:disabled) {
     gap: 10px;
 }
 
+/* La note retenue (8 déc. 2026) : la note fixée par l'enseignant·e, sous la note calculée du profil. */
+.note-retenue { margin-top: 15px; }
+.note-retenue-valeur { margin: 0 0 10px 0; font-size: 1.05rem; }
+.note-retenue-valeur strong { font-size: 1.6rem; font-weight: 800; color: var(--texte-principal); }
+
+/* #1170 (8 déc. 2026) : la case d'une rangée de Groupe d'étudiant·es, à la taille d'un doigt sur l'iPad. */
+.v2-case-etudiant { width: 1.25rem; height: 1.25rem; cursor: pointer; }
+
 /* Badge provisoire (legacy — gardé pour compat éventuelle) */
 .note-finale-badge-provisoire {
     font-size: 0.8rem;

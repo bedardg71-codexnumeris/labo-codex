@@ -66,7 +66,8 @@ describe('#333 — construction des lignes de synthèse', () => {
     it('note réelle → valeur + statut « final »', () => {
         const lignes = X.construireLignesSynthese(etudiants, contexte, simuler);
         // #706 (5 sept. 2026) : 11e colonne « Non comptées » — vide quand la simulation ne porte pas `ecartees`.
-        expect(lignes[0]).toEqual(['9000113', 'Essai', 'Livia', '00001', 'Littérature', 'H2026', 'STD', 'PAN-Standards', 82, 'final', '']);
+        // ↻ 8 déc. 2026 (la note retenue) : « Note fixée par toi » vide, « Note calculée » = la note.
+        expect(lignes[0]).toEqual(['9000113', 'Essai', 'Livia', '00001', 'Littérature', 'H2026', 'STD', 'PAN-Standards', 82, 'final', '', '', 82]);
     });
 
     it('non constructible → note vide + statut « non constructible » (pas un 0)', () => {
