@@ -121,21 +121,19 @@ describe('A · #846 — le champ 2 du groupe-cours dit le même mot sur un servi
 // ─────────────────────────────────────────────────────────────────────────────
 // 19 oct. 2026 : « Importer des productions » devient « Importer des copies » (les productions sont les consignes).
 // 7 nov. 2026 : la neuvième, « Organiser tes rencontres » (consigne « L'accueil épuré »).
-const TACHES = ['Adopter ta pratique', 'Planifier ton cours', 'Saisir les présences', 'Importer des copies',
-    'Annoter et évaluer', 'Observer le groupe', 'Consulter un profil', 'Différencier les interventions',
-    'Organiser tes rencontres'];
+// ESSAI (essai/police-luciole, 7 déc. 2026) : sept tâches, des noms pour titres.
+const TACHES = ['Ta préparation de cours', 'Ta pratique de notation', 'Les travaux', 'Les évaluations',
+    'Les présences', 'Ton groupe', 'Les profils'];
 // 19 oct. 2026 : les descriptions des huit tâches, dans l'ordre des titres (relecture de Grégoire avec Cowork).
 const DESCRIPTIONS_TACHES = [
-    'Construction de la note du cours, cumulative ou alternative.',   // ↻ 28 nov. 2026 (second lot du renommage)
     'Alignement constructif des objectifs, leçons et évaluations.',
-    'Absences, retards et notes de séance.',
+    'Construction de la note du cours, cumulative ou alternative.',   // ↻ 28 nov. 2026 (second lot du renommage)
     'Fichiers PDF ou images des travaux d’étudiant·es.',
     'Annotation, niveaux ou note par critère, rétroaction automatisée.',
+    'Absences, retards et notes de séance.',
     'Assiduité, complétion, performance et dépistage des difficultés d’apprentissage.',
-    'Engagement, travaux, progression et accompagnement.',
-    'Niveaux de besoin, rencontres et bilans.',
-    'Service d’orthopédagogie : suivi en petit groupe ou en individuel.'
-];
+    'Engagement, travaux, progression et accompagnement.'
+]
 
 // Les mots arrêtés par Grégoire, dans l'ordre où l'accueil les rend.
 // 27 sept. 2026 — « Par où commencer ? » en trois étapes et la ligne de l'orthopédagogue gardée
@@ -224,7 +222,7 @@ describe('B1 · les portes sont dans « À propos », au-dessus des tâches, et 
         const { html } = rendreAccueil();
         const titres = [...html.matchAll(/<div class="accueil-action-titre">([^<]*)<\/div>/g)].map(m => m[1]);
         expect(titres).toEqual(TACHES);
-        expect(html.match(/class="accueil-action"/g)).toHaveLength(9);
+        expect(html.match(/class="accueil-action"/g)).toHaveLength(7);
         const carte = tranche(html, 'class="accueil-portes"', '<div class="accueil-section-label">Tâches</div>');
         expect(carte).not.toContain('accueil-action');
     });
@@ -235,7 +233,7 @@ describe('B1 · les portes sont dans « À propos », au-dessus des tâches, et 
         expect(lus('accueil-action-desc')).toEqual(DESCRIPTIONS_TACHES);
         // La règle de forme du 19 oct. (aucun deux-points) vaut pour les huit premières ; la neuvième, donnée
         // mot pour mot par Grégoire le 7 nov., en porte un.
-        DESCRIPTIONS_TACHES.slice(0, 8).forEach((d) => expect(d, d).not.toContain(':'));
+        DESCRIPTIONS_TACHES.forEach((d) => expect(d, d).not.toContain(':'));
         expect(html).not.toMatch(/accueil-utilitaire|accueil-aide-|accueil-grille-bas|type="checkbox"/);
     });
 });
@@ -253,8 +251,8 @@ describe('B2 · la porte de l\'orthopédagogie prend le chemin de la sous-naviga
         expect(lire('js/navigation.js')).toMatch(/'suivi-rencontres': 'nav-suivi-rencontres'/);
         // ↻ 2 déc. 2026 (orthopédagogie, lot 1 ; autorisation de Grégoire, 9 h 42, pour `js/config.js` ligne 80 seulement) : le libellé « Rencontres » devient « Orthopédagogie » ; l'identifiant `rencontres` ne change pas.
         expect(lire('js/config.js')).toMatch(/\{ id: 'rencontres', label: 'Orthopédagogie' \}/);
-        // Deux chemins vers les rencontres depuis l'accueil, et deux seulement : la porte et la neuvième tâche (7 nov.).
-        expect(html.match(/suivi\|suivi-rencontres/g)).toHaveLength(2);
+        // ESSAI (branche essai/police-luciole) : la tâche des rencontres est retirée, la porte reste le seul chemin.
+        expect(html.match(/suivi\|suivi-rencontres/g)).toHaveLength(1);
     });
 });
 

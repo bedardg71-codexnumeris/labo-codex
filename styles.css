@@ -31307,11 +31307,12 @@ body.mode-clair {
 /* L'accueil complet à la manière de la vue simple (même essai, 7 déc. 2026, 22 h) : trois colonnes séparées par des
    filets, l'icône en haut, le titre en gras, la description, un bouton en bas, aligné sur ceux de sa rangée. */
 #section-accueil .accueil-grille-actions {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 0;
 }
 #section-accueil .accueil-action,
 #section-accueil .accueil-action:hover {
+    grid-column: span 3;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -31323,17 +31324,28 @@ body.mode-clair {
     cursor: default;
     padding: 20px 20px;
 }
-#section-accueil .accueil-action:nth-child(3n+1) { padding-left: 0; }
-#section-accueil .accueil-action:not(:nth-child(3n+1)) { border-left: 1px solid var(--bordure-claire); }
-#section-accueil .accueil-action:nth-child(n+4) { border-top: 1px solid var(--bordure-claire); }
+/* Rangée 1 : quatre tâches (conception, évaluation) ; rangée 2 : trois (suivi), plus larges. */
+#section-accueil .accueil-action:nth-child(n+5) { grid-column: span 4; border-top: 1px solid var(--bordure-claire); }
+#section-accueil .accueil-action:nth-child(1),
+#section-accueil .accueil-action:nth-child(5) { padding-left: 0; }
+#section-accueil .accueil-action:not(:nth-child(1)):not(:nth-child(5)) { border-left: 1px solid var(--bordure-claire); }
 #section-accueil .accueil-action-icone { margin: 0 0 10px; }
 #section-accueil .accueil-action-titre { font-size: 1rem; font-weight: 700; }
 #section-accueil .accueil-action-desc { margin: 4px 0 14px; font-size: 0.88rem; line-height: 1.45; }
 #section-accueil .accueil-action-bouton { margin-top: auto; }
+@media (max-width: 779px) {
+    #section-accueil .accueil-grille-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #section-accueil .accueil-action,
+    #section-accueil .accueil-action:nth-child(n+5) { grid-column: auto; border-left: none; border-top: none; padding: 16px 16px; }
+    #section-accueil .accueil-action:nth-child(odd) { padding-left: 0; }
+    #section-accueil .accueil-action:nth-child(even) { border-left: 1px solid var(--bordure-claire); }
+    #section-accueil .accueil-action:nth-child(n+3) { border-top: 1px solid var(--bordure-claire); }
+}
 @media (max-width: 599px) {
     #section-accueil .accueil-grille-actions { grid-template-columns: 1fr; }
     #section-accueil .accueil-action,
-    #section-accueil .accueil-action:nth-child(3n+1) { padding: 16px 0; border-left: none; }
+    #section-accueil .accueil-action:nth-child(odd),
+    #section-accueil .accueil-action:nth-child(even) { padding: 16px 0; border-left: none; }
     #section-accueil .accueil-action + .accueil-action { border-top: 1px solid var(--bordure-claire); }
 }
 /* Même essai, l'accueil de la vue simple : la boîte des quatre étapes disparaît, ses filets restent. */

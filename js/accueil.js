@@ -193,31 +193,31 @@ function basculerBanniereBienvenue() {
  * Toutes naviguent ; « Adopter ta pratique » ouvre en plus l'assistant de pratique, sur sa page.
  */
 const TACHES = [
+    // ESSAI (branche essai/police-luciole, 7 déc. 2026, 22 h 29, Grégoire) : sept tâches, des noms pour titres (comme la
+    // navigation et la vue simple), un verbe d'action pour le bouton. L'orthopédagogie part (elle a sa vue), les
+    // interventions aussi (elles sont dans le profil individuel). Rangée 1 : la conception et l'évaluation ; rangée 2 : le suivi.
+    { param: 'conception|conception-carte', icone: 'ico-acc-puzzle', titre: 'Ta préparation de cours', bouton: 'Préparer mon cours', desc: 'Alignement constructif des objectifs, leçons et évaluations.', chemin: 'Conception › Alignement' },
     // Mène à Conception › Pratiques et y ouvre l'assistant (décision de Cowork, 7 nov. 2026).
-    { action: 'ouvrirWizardPratique', icone: 'ico-acc-data-sheet', titre: 'Adopter ta pratique', desc: 'Construction de la note du cours, cumulative ou alternative.', chemin: 'Conception › Pratiques' },
-    { param: 'conception|conception-carte', icone: 'ico-acc-puzzle', titre: 'Planifier ton cours', desc: 'Alignement constructif des objectifs, leçons et évaluations.', chemin: 'Conception › Alignement' },
-    { param: 'suivi|suivi-saisie', icone: 'ico-acc-people', titre: 'Saisir les présences', desc: 'Absences, retards et notes de séance.', chemin: 'Suivi › Présences' },
-    { param: 'evaluations|evaluations-importer', icone: 'ico-acc-downloading', titre: 'Importer des copies', desc: 'Fichiers PDF ou images des travaux d’étudiant·es.', chemin: 'Évaluation › Préparer' },
-    { param: 'evaluations|evaluations-annoter', icone: 'ico-acc-edit', titre: 'Annoter et évaluer', desc: 'Annotation, niveaux ou note par critère, rétroaction automatisée.', chemin: 'Évaluation › Annoter' },
-    { param: 'suivi|suivi-groupe', icone: 'ico-acc-line-chart', titre: 'Observer le groupe', desc: 'Assiduité, complétion, performance et dépistage des difficultés d’apprentissage.', chemin: 'Suivi › Groupe' },
-    { param: 'suivi|suivi-profil', icone: 'ico-acc-profile', titre: 'Consulter un profil', desc: 'Engagement, travaux, progression et accompagnement.', chemin: 'Suivi › Profils' },
-    { param: 'suivi|suivi-interventions', icone: 'ico-acc-pause-button', titre: 'Différencier les interventions', desc: 'Niveaux de besoin, rencontres et bilans.', chemin: 'Suivi › Interventions' },
-    { param: 'suivi|suivi-rencontres', icone: 'ico-acc-rencontres', titre: 'Organiser tes rencontres', desc: 'Service d’orthopédagogie : suivi en petit groupe ou en individuel.', chemin: 'Suivi › ' + motNature('service') }   // 2 déc. 2026 : le sous-onglet s'appelle « Orthopédagogie » (point unique : mots-nature.js)
+    { action: 'ouvrirWizardPratique', icone: 'ico-acc-data-sheet', titre: 'Ta pratique de notation', bouton: 'Régler ma pratique', desc: 'Construction de la note du cours, cumulative ou alternative.', chemin: 'Conception › Pratiques' },
+    { param: 'evaluations|evaluations-importer', icone: 'ico-acc-downloading', titre: 'Les travaux', bouton: 'Importer des travaux', desc: 'Fichiers PDF ou images des travaux d’étudiant·es.', chemin: 'Évaluation › Préparer' },
+    { param: 'evaluations|evaluations-annoter', icone: 'ico-acc-edit', titre: 'Les évaluations', bouton: 'Annoter et évaluer', desc: 'Annotation, niveaux ou note par critère, rétroaction automatisée.', chemin: 'Évaluation › Annoter' },
+    { param: 'suivi|suivi-saisie', icone: 'ico-acc-people', titre: 'Les présences', bouton: 'Saisir les présences', desc: 'Absences, retards et notes de séance.', chemin: 'Suivi › Présences' },
+    { param: 'suivi|suivi-groupe', icone: 'ico-acc-line-chart', titre: 'Ton groupe', bouton: 'Observer mon groupe', desc: 'Assiduité, complétion, performance et dépistage des difficultés d’apprentissage.', chemin: 'Suivi › Groupe' },
+    { param: 'suivi|suivi-profil', icone: 'ico-acc-profile', titre: 'Les profils', bouton: 'Consulter un profil', desc: 'Engagement, travaux, progression et accompagnement.', chemin: 'Suivi › Profils' }
 ];
 
 function genererTache(t) {
     // ESSAI (branche essai/police-luciole, 7 déc. 2026) : la tâche à la manière d'une étape de la vue simple : une colonne
-    // sans boîte, l'icône, le titre, la description, puis un bouton dont le libellé est le verbe du titre.
+    // sans boîte, l'icône, le titre, la description, puis un bouton qui porte un verbe d'action.
     const action = t.action
         ? `data-action="${t.action}"`
         : `data-action="naviguerAccueilCarte" data-param="${t.param}"`;
-    const verbe = t.titre.split(' ')[0];
     return `
             <div class="accueil-action">
                 <div class="accueil-action-icone"><span class="accueil-icone-mask ${t.icone}"></span></div>
                 <div class="accueil-action-titre">${t.titre}</div>
                 <div class="accueil-action-desc">${t.desc}</div>
-                <button type="button" class="btn btn-neutre accueil-action-bouton" ${action}>${verbe}</button>
+                <button type="button" class="btn btn-neutre accueil-action-bouton" ${action}>${t.bouton}</button>
             </div>`;
 }
 
