@@ -79,7 +79,7 @@ for (const demoDejaEntree of [false, true]) {
         await expect(page.locator('#mat-titre-pratique')).toHaveText('Hybride (démo)');
         expect(await fiche(page)).toEqual(Object.assign({ menu: NOM_HYBRIDE }, HYBRIDE_ATTENDUE));
         await expect(page.locator('#mat-pratique-type')).toHaveValue('standards');
-        expect(await page.locator('#mat-pratique-type option:checked').textContent()).toBe('Hybride');
+        expect(await page.locator('#mat-pratique-type option:checked').textContent()).toBe('Une sélection de résultats compte, avec les obligatoires');
 
         await page.locator('#menuPratiques').selectOption({ label: 'Par spécifications (démo)' });
         await expect(page.locator('#mat-titre-pratique')).toHaveText('Par spécifications (démo)');

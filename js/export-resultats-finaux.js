@@ -115,10 +115,18 @@ function construireLignesSynthese(etudiants, contexte, simuler) {
             e.da, e.nom, e.prenom,
             ctx.groupe || '', ctx.cours || '', ctx.trimestre || '',
             ctx.pratiqueCode || '', ctx.pratiqueNom || '',
-            retenue ? retenue.note : note, statut, nonComptees,
+            retenue ? retenue.note : note, _statutAvecRetenue(statut, retenue, note), nonComptees,
             retenue ? 'oui' : '', note
         ];
     });
+}
+
+/**
+ * Grégoire (8 déc. 2026, 21 h 33) : une note retenue posée là où le calcul ne se construit pas dit « fixée par toi » au
+ * Statut, pas « non constructible » ; la note calculée reste vide. Mot PROPOSÉ accepté (« fixée par toi », 21 h 32).
+ */
+function _statutAvecRetenue(statut, retenue, calculee) {
+    return (retenue && calculee === '') ? 'fixée par toi' : statut;
 }
 
 /**

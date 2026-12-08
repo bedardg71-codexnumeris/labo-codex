@@ -1549,13 +1549,12 @@ function pratiquePourLaChaine() {
     return (pratiqueOuverte && pratiqueOuverte.id === pratiqueEnEditionMateriel) ? pratiqueOuverte : null;
 }
 
-/** Le libellé de la famille d'une méthode, tel que la fiche l'affiche dans son menu « Type de pratique ». */
+/** Le nom de la famille d'une méthode, lu au registre (`nomDeLaFamille`). Le menu « Calcul de la note » de la fiche dit
+ *  le calcul en phrase depuis le 8 déc. 2026 : la chaîne garde le nom court de la famille, comme le badge. */
 function libelleDeLaMethode(methode) {
     const familles = window.METHODE_PAR_FAMILLE || {};
     const famille = Object.keys(familles).find(f => familles[f] === methode);
-    const menuType = document.getElementById('mat-pratique-type');
-    const option = (famille && menuType) ? [...menuType.options].find(o => o.value === famille) : null;
-    return option ? option.textContent.trim() : '';
+    return (famille && typeof nomDeLaFamille === 'function') ? nomDeLaFamille(famille) : '';
 }
 
 /** Dessine la chaîne de la pratique ouverte (`#chainePratique`) ; elle paraît et part avec la fiche. */
@@ -2201,7 +2200,7 @@ window.modifierCiblesDansAssistantMat = modifierCiblesDansAssistantMat;
    le verrou de l'écran simple (`aDesResultats`). Les mots sont ceux de l'écran simple, posés dans index.html par
    `data-vs-mot` : aucun n'est écrit ici.
    CE QUE LA FICHE NE FAIT PAS : changer le type. L'écran simple, qui n'a pas de menu du type, le pose avec l'inscription ;
-   ici le menu « Type de pratique » le dit, et l'enseignant·e le choisit.
+   ici le menu « Calcul de la note » le dit, et l'enseignant·e le choisit.
    =============================== */
 
 /** Les types de la fiche dont les résultats s'inscrivent au tableau en points ou en niveaux : les pratiques qui cumulent. */

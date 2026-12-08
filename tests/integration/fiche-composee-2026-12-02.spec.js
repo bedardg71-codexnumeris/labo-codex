@@ -454,11 +454,11 @@ test('F · le chemin des retouches du 3 déc., à la taille de l\'iPad : « En p
     await expect(page.locator('input[name="mat-reprise-originale"]').first()).toBeVisible();
     expect((await enregistree(page, id)).configuration.inscription).toBe('points');
 
-    // 3 · « Par spécifications » : le menu dit ce nom, et un ensemble s'ajoute.
+    // 3 · « Par spécifications » : le menu dit le calcul (« Calcul de la note », 8 déc. 2026), et un ensemble s'ajoute.
     const noms = await page.locator('#mat-pratique-type option').evaluateAll((os) => os.filter((o) => o.value).map((o) => o.textContent.trim()));
-    expect(noms).toEqual(['Cumulative', 'Hybride', 'Par spécifications', 'Dénotation', 'Par standards']);
-    expect(noms).toEqual(await page.evaluate(() => ['sommative', 'standards', 'specifications', 'denotation', 'cibles'].map((t) => window.nomDeLaFamille(t))));
-    await page.locator('#mat-pratique-type').selectOption({ label: 'Par spécifications' });
+    expect(noms).toEqual(['Tous les résultats comptent, chacun à son poids', 'Une sélection de résultats compte, avec les obligatoires',
+        'Le nombre de tâches acceptables fixe la note', 'Tu fixes la note à la fin, d\'après les cibles atteintes', 'Un niveau par cible fixe la note']);
+    await page.locator('#mat-pratique-type').selectOption('specifications');
     await page.waitForFunction(() => db.getSync(cle('pratiquesConfigurables'), [])[0].type === 'specifications');
     const fiche = page.locator('#mat-config-pan-specifications');
     await expect(fiche).toContainText('Ensembles de productions');
@@ -472,13 +472,13 @@ test('F · le chemin des retouches du 3 déc., à la taille de l\'iPad : « En p
     expect((await visibles(page)).chaine).toMatch(/^✓ Méthode Par spécifications /);
 
     // 4 · Le menu des types : passer par « Dénotation » puis rendre « Cumulative » ne laisse plus la méthode du jugement.
-    await page.locator('#mat-pratique-type').selectOption({ label: 'Dénotation' });
+    await page.locator('#mat-pratique-type').selectOption('denotation');
     await toucher(page, '#mat-den-cibles [data-action="EditeurCibles.ajouter"]');
     await page.locator('#mat-den-cibles .editeur-cibles-nom').first().fill('Lire un texte');
     await page.locator('#mat-den-cibles .editeur-cibles-nom').first().blur();
     await page.waitForFunction(() => { const p = db.getSync(cle('pratiquesConfigurables'), [])[0]; return p.type === 'denotation' && (p.calcul_note || {}).methode === 'jugement_global'; });
     expect((await visibles(page)).chaine).toMatch(/^✓ Méthode Dénotation /);
-    await page.locator('#mat-pratique-type').selectOption({ label: 'Cumulative' });
+    await page.locator('#mat-pratique-type').selectOption('sommative');
     await page.waitForFunction(() => db.getSync(cle('pratiquesConfigurables'), [])[0].type === 'sommative');
     const rendue = await enregistree(page, id);
     expect(rendue.calcul_note).toBeUndefined();

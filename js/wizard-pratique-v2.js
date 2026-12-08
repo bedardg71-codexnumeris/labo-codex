@@ -146,7 +146,7 @@ const REPONSES_RESULTATS_QUI_COMPTENT = Object.freeze([
 ]);
 
 // Question 2 des objectifs et des seuils, « Comment décides-tu qu'un objectif est atteint ? ». La valeur est le TYPE de
-// la pratique, celui du menu « Type de pratique » de la fiche.
+// la pratique, celui du menu « Calcul de la note » de la fiche.
 const REPONSES_DECISION_OBJECTIF = Object.freeze([
     { value: 'specifications', label: 'Une tâche respecte ses exigences, ou elle ne les respecte pas encore',
         description: 'Tu décris des tâches et les exigences de chaque tâche. La note dépend du nombre de tâches acceptables, et l\'étudiant·e peut choisir ses tâches d\'après la note visée.' },
@@ -207,7 +207,7 @@ function _brancheDesReponses(r) {
 }
 
 /**
- * LE TYPE qu'une pratique qui cumule range (la fiche le montre au menu « Type de pratique » ; l'assistant, qui déduit la
+ * LE TYPE qu'une pratique qui cumule range (la fiche le montre au menu « Calcul de la note » ; l'assistant, qui déduit la
  * famille, n'a pas de menu). Supposé (inventaire, § 4.2) : une règle qui retient des résultats demande le type qui
  * sélectionne (`standards`) ; quand tout compte, une pratique NEUVE est du type cumulatif (`sommative` : chaque production
  * compte selon sa pondération) et une pratique MODIFIÉE garde le type qu'elle a, pour que son calcul ne change pas.
@@ -568,7 +568,7 @@ const ETAPES_WIZARD = {
         precedent: () => 'reprise-production'
     },
 
-    // Point E, question 2. Fiche : le « Type de pratique ».
+    // Point E, question 2. Fiche : le « Calcul de la note ».
     'decision-objectif': {
         id: 'decision-objectif',
         titre: 'Comment décides-tu qu\'un objectif est atteint ?',

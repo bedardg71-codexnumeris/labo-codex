@@ -54,6 +54,12 @@ describe('la note retenue', () => {
             { notesRetenues: { '1': { note: 60 } } }, (da) => ({ P: da === '1' ? 59.6 : 81, noteConstructible: true }));
         expect(lignes[0].slice(8)).toEqual([60, 'provisoire', '', 'oui', 59.6]);
         expect(lignes[1].slice(8)).toEqual([81, 'provisoire', '', '', 81]);
+        // Grégoire (8 déc., 21 h 33) : sans note calculée, le Statut dit « fixée par toi » (plus « non constructible »).
+        const nc = construire([{ da: '3', nom: 'E', prenom: 'F' }], { notesRetenues: { '3': { note: 61 } } },
+            () => ({ P: 0, noteConstructible: false, causeNonConstructible: 'aucune copie' }));
+        expect(nc[0].slice(8)).toEqual([61, 'fixée par toi', '', 'oui', '']);
+        const ncSans = construire([{ da: '3', nom: 'E', prenom: 'F' }], {}, () => ({ P: 0, noteConstructible: false, causeNonConstructible: 'aucune copie' }));
+        expect(ncSans[0][9]).toBe('non constructible – aucune copie');
     });
 });
 
