@@ -42,7 +42,7 @@ test('bureau (1440) : bande du haut de 84 px, logo de 68, mots centrés sur la p
         const vu = b.cloneNode(true); vu.querySelectorAll('.u-lecteur-ecran').forEach((e) => e.remove());
         const s = getComputedStyle(b); return { mot: vu.textContent.trim(), h: b.getBoundingClientRect().height, taille: s.fontSize, graisse: s.fontWeight, icones: b.querySelectorAll('.nav-icon, img').length };
     }));
-    expect(mots.map((m) => m.mot)).toEqual(['Accueil', 'Cadre', 'Conception', 'Évaluation', 'Suivi', 'Labo']   // « CoP » retiré le 8 déc. 2026);
+    expect(mots.map((m) => m.mot)).toEqual(['Accueil', 'Cadre', 'Conception', 'Évaluation', 'Suivi', 'Labo']);   // « CoP » retiré le 8 déc. 2026
     for (const m of mots) {
         expect(m.h).toBeGreaterThanOrEqual(44);
         expect(m.taille).toBe('15px');
@@ -163,7 +163,7 @@ test('iPhone (390) : la liste des sept sections, l\'active marquée ; un choix c
     expect(await page.locator('#entete-sections-liste .entete-sections-item').evaluateAll((items) => items.map((i) => {
         const vu = i.cloneNode(true); vu.querySelectorAll('.u-lecteur-ecran').forEach((e) => e.remove()); return vu.textContent.trim();
     })))
-        .toEqual(['Accueil', 'Cadre', 'Conception', 'Évaluation', 'Suivi', 'Labo']   // « CoP » retiré le 8 déc. 2026);
+        .toEqual(['Accueil', 'Cadre', 'Conception', 'Évaluation', 'Suivi', 'Labo']);   // « CoP » retiré le 8 déc. 2026
     expect(await page.locator('#entete-sections-liste [aria-current="true"]').textContent()).toBe('Suivi');
     await page.locator('#entete-sections-liste [data-param="labo"]').click();
     await expect(page.locator('#entete-sections-liste')).toBeHidden();
