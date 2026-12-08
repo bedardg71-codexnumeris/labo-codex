@@ -323,7 +323,7 @@
         res.noteCalculee = res.note;
         res.note = etat.note;
         res.retenue = true;
-        res.detail = `fixée par toi · calculée : ${res.noteCalculee === null ? '–' : res.noteCalculee}`;
+        res.detail = `fixée par toi · calculée : ${res.noteCalculee === null ? '–' : formaterNoteNombre(res.noteCalculee)}`;   // #1076 : 87,6, la virgule
     }
 
     /** Cumulative en points : compte toute production dont la copie entre dans la note (la règle du registre) et qui a des points. */

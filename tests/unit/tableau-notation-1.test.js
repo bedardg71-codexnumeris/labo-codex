@@ -437,6 +437,14 @@ describe('F · les mots validés', () => {
         expect(finalisee).toContain('>Note finale<');
         expect(finalisee).not.toContain('Note provisoire');
     });
+    it('F1b la note retenue (8 déc. 2026) : la case dit « fixée par toi · calculée : 87,6 », la calculée à la française (#1076)', () => {
+        const html = chargerScript('js/tableau-notation.js', { db: { getSync: (k, d) => (d !== undefined ? d : null) }, echapperHtml: echapper, navigator: MAC,
+            simulerIndices: () => ({ noteConstructible: true, P: 87.6, details: null }) },
+        { lireModeleDeuxBlocs: registre.lireModeleDeuxBlocs, TableauNotationDonnees: donnees,
+            NoteRetenue: { pour: () => ({ retenue: true, note: 60 }) } }).TableauNotation.construireHTML(ctxStd());
+        expect(html).toContain('fixée par toi · calculée : 87,6');
+        expect(html).not.toContain('87.6');
+    });
     it('F2 les états sans tableau, la légende des spécifications, la sous-section et l\'avis du formulaire', () => {
         expect(ecran.construireHTML({ etat: 'autre-famille' })).toContain('Le tableau de notation sert aux pratiques par niveaux (cumulatives ou hybrides) et par spécifications. Pour la pratique de ce groupe-cours, la Liste reste la vue de tes évaluations.');
         expect(ecran.construireHTML({ etat: 'aucune-pratique' })).toContain('Ce groupe-cours n’a pas de pratique de notation. Choisis-en une dans Conception › Pratiques : le tableau suivra ses réglages.');
