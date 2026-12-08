@@ -1,5 +1,5 @@
 /**
- * ESSAI « Accueil » de la vue d'orthopédagogie (8 déc. 2026) — branche essai/accueil-aujourdhui, jamais à fusionner.
+ * « Accueil » de la vue d'orthopédagogie (8 déc. 2026), en ligne à la 1.269 pour être éprouvé.
  *
  * D'après la maquette « Vue d'orthopédagogie, accueil » et l'accueil « Aujourd'hui » de la vue étendue : l'agenda de la
  * semaine (les séances DÉJÀ inscrites, sans heure : le magasin n'en garde pas), puis trois blocs et quatre outils.

@@ -20,7 +20,7 @@
 // init-inline.js compare cette valeur au BUILD_ID lu depuis version.json :
 // si différent, Safari file:// a probablement un main.js périmé en cache,
 // et la séquence reload+bandeau s'enclenche. SYNCHRONISER À CHAQUE BUMP.
-window._SCRIPT_BUILD_main = '1208-0922';
+window._SCRIPT_BUILD_main = '1208-1047';
 
 /* ===============================
    FONCTION GLOBALE: Génération d'ID uniques
@@ -1014,7 +1014,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // dérive horizontale lente, densité dilatée, opacité réduite.
     // ===============================
 
-    // ESSAI Luciole (8 déc. 2026, branche essai/accueil-aujourdhui, jamais fusionnée) : les bulles
+    // Luciole (8 déc. 2026) : les bulles
     // deviennent des « traits de lucioles », réglés avec Grégoire sur une page d'essai à part.
     // Comme une photo à longue pose : une luciole trace lentement un trait fin, à vitesse constante,
     // s'éteint net au bout de son vol, puis le trait entier pâlit d'un seul tenant. Pas de queue qui

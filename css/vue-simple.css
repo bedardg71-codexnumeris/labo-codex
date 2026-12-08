@@ -198,7 +198,7 @@ body.vue-simple .codex-menu {
     border-radius: var(--radius-grand);
 }
 
-/* ESSAI (8 déc. 2026) : la note de confidentialité est devenue la 4e colonne de « À propos ». */
+/* (8 déc. 2026) : la note de confidentialité est devenue la 4e colonne de « À propos ». */
 .vs-apropos { margin-top: 40px; }
 
 .vs-etapes--trois {

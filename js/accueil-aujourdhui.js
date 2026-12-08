@@ -1,8 +1,7 @@
 /* ===================================
-   ACCUEIL « AUJOURD'HUI » — ESSAI (branche essai/accueil-aujourdhui, 8 déc. 2026)
+   ACCUEIL « AUJOURD'HUI » (8 déc. 2026, en ligne à la 1.269 pour être éprouvé)
 
-   ⚠ BRANCHE D'ESSAI, JAMAIS FUSIONNÉE. Sert à voir sur l'aperçu Netlify, avec de vraies
-   données importées, la maquette « Aujourd'hui, l'agenda de la semaine » (page de design).
+   La maquette « Aujourd'hui, l'agenda de la semaine » (page de design), dans l'application.
 
    Ce module LIT seulement : aucune écriture, aucune génération de cache. Le groupe-cours
    actif seul (essai en un groupe, décision de Grégoire du 8 déc., 6 h 10).

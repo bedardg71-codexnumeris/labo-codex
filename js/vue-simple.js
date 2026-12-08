@@ -39,15 +39,15 @@
         confidentialiteTete: 'Tes données restent chez toi.',
         confidentialite: (sauvegarder) => `Tout ce que tu entres ici est gardé dans ton navigateur, sur cet appareil. Rien n’est transmis à un serveur, personne d’autre n’y a accès. Pour en garder une copie, utilise « ${sauvegarder} ».`,
         sousTitreAccueil: 'Quatre étapes, de ta liste d’étudiant·es à ta note finale.',
-        /* ESSAI (8 déc. 2026, branche essai/accueil-aujourdhui) : « À propos » en bas, en quatre colonnes, sur la pratique de
+        /* (8 déc. 2026) : « À propos » en bas, en quatre colonnes, sur la pratique de
            notation seulement (Grégoire, 8 déc., 5 h 50). PROPOSÉ par Claude Code, à écrire avec lui : rien n'est arrêté.
            La 4e colonne reprend mot pour mot la note de confidentialité VALIDÉE le 10 nov., qui quitte le bas des cartes. */
         apropos: {
             titre: 'À propos',
             colonnes: [
-                { titre: 'Ce que fait cet outil', texte: 'Tu pratiques une notation alternative, ou tu veux en essayer une\u00a0? Cet outil fait une seule chose\u00a0: il convertit les résultats de tes étudiant·es en note chiffrée finale, selon la pratique que tu as choisie. Quatre étapes, sans tableur ni formule à construire. La vue étendue réunit le reste de ton enseignement\u00a0: préparation, présences, évaluations, suivi.' },
+                { titre: 'Ce que fait cet outil', texte: 'Tu pratiques une notation alternative, ou tu veux en essayer une\u00a0? Cet outil fait une seule chose\u00a0: il convertit les résultats de tes étudiant·es en note chiffrée finale, selon la pratique que tu as choisie. Quatre étapes, sans tableur ni formule à construire. La vue étendue réunit le reste de ton enseignement, de la préparation au suivi de tes étudiant·es.' },
                 { titre: 'Le jugement humain', texte: 'Il n’y a aucune intelligence artificielle dans l’outil et aucune décision n’est prise à ta place. Tu choisis ta pratique et tu la règles\u00a0; l’outil applique ta règle, la même pour tout le groupe. Les résultats que tu inscris restent les tiens.' },
-                { titre: 'Un outil indépendant', texte: 'L’outil fonctionne sur ton ordinateur, ta tablette et même ton téléphone. Pour passer de l’un à l’autre, tu enregistres ton codex, un fichier que tu transportes sur une clé USB ou dans ton nuage personnel. Tes notes finales s’exportent en CSV, prêtes pour le système de gestion scolaire de ton collège.' },
+                { titre: 'Un outil indépendant', texte: 'L’outil fonctionne sur ton ordinateur, ta tablette et même ton téléphone. Pour passer de l’un à l’autre, tu enregistres tes données dans un fichier que tu transportes sur une clé USB ou dans ton nuage personnel. Tes notes finales s’exportent en CSV, prêtes pour le système de gestion scolaire de ton collège.' },
                 { confidentialite: true }
             ]
         },
@@ -56,7 +56,7 @@
         // Cartes 2 et 3 : ACCEPTÉES par Grégoire, mot pour mot (22 nov. 2026, 9 h 12) — « Par standards » trouvable en vue simple.
         cartes: [
             // `lienFait` (amendement 4, 29 nov. 2026, mots de Grégoire) : le mot du bouton une fois l'étape faite.
-            // ↻ ESSAI (8 déc. 2026, branche essai/accueil-aujourdhui) : « Listes » à la place de « Ta classe », comme l'outil de la
+            // ↻ (8 déc. 2026) : « Listes » à la place de « Ta classe », comme l'outil de la
             // vue étendue (Grégoire, 8 déc., 5 h 39) ; l'écran ne change pas.
             { ecran: 'classe', titre: 'Listes', texte: 'Colle ta liste d’étudiant·es : DA, nom, prénom.', lien: 'Coller ma liste', lienFait: 'Voir mes listes' },
             // ↻ 29 nov. 2026 (trois familles) : la carte 2, ACCEPTÉE par Grégoire, mot pour mot (textes 2, 3 et 4).
@@ -702,7 +702,7 @@
             ${_aproposHTML()}`);
     }
 
-    /** ESSAI (8 déc. 2026) : « À propos » en quatre colonnes, toujours ouvert, mêmes classes que la vue étendue. */
+    /** (8 déc. 2026) : « À propos » en quatre colonnes, toujours ouvert, mêmes classes que la vue étendue. */
     function _aproposHTML() {
         const A = MOTS.apropos;
         const colonnes = A.colonnes.map((c) => `<section>

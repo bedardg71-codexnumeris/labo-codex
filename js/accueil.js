@@ -122,7 +122,7 @@ function genererPortesCommencer() {
                 </div>`;
 }
 
-/* ESSAI « Aujourd'hui » (8 déc. 2026, décisions de Grégoire du 7 déc., 21 h 38, et du 8 déc., 5 h 50 et 8 h 05) :
+/* « Aujourd'hui » (8 déc. 2026, décisions de Grégoire du 7 déc., 21 h 38, et du 8 déc., 5 h 50 et 8 h 05) :
    « À propos » en bas, en quatre colonnes, toujours ouvert ; « Par où commencer ? » en haut tant qu'aucun
    trimestre n'existe, puis en bas avec « À propos ». `portes` dit si les portes restent dans la carte. */
 // La devise de « À propos », écrite une seule fois : la vue simple la lit ici (essai, 8 déc. 2026).
@@ -259,7 +259,7 @@ function afficherAccueilContenu(conteneur) {
     // « · 1111-1040 », le mot « build » pour le lecteur d'écran seulement : « (build …) » ne tenait pas sur la ligne de
     // « Nouveautés » à 820 et à 390 px (mesuré sous WebKit : 36 px de trop), que Grégoire veut sur une même ligne (10 nov.).
     const build = window.BUILD_ID || '';
-    // ESSAI « Aujourd'hui » (8 déc. 2026, branche essai/accueil-aujourdhui, jamais à fusionner) : l'agenda de la
+    // « Aujourd'hui » (8 déc. 2026) : l'agenda de la
     // semaine, les trois blocs et les huit outils remplacent les tâches ; l'accueil d'avant (bannière, À propos) descend.
     let aujourdhui = '';
     try {
@@ -298,6 +298,7 @@ function afficherAccueilContenu(conteneur) {
                 </div>
             </div>
         </footer>
+        <p class="accueil-credit-police">Police et logo Luciole : Luciole © Laurent Bourcellier et Jonathan Perez, 2019, <a href="https://www.luciole-vision.com/" target="_blank" rel="noopener noreferrer">luciole-vision.com</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY 4.0<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a>.</p>
     `;
 
     // 11 nov. 2026 (Grégoire, 7 h 25) : la pastille d'« Accueil » se répète à côté de « Nouveautés »,

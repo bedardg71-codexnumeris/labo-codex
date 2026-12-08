@@ -87,7 +87,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
 
             // Le bandeau : deux onglets ; le titre de la page est le nom du service ; aucun onglet dans la page.
             await expect(haut(page)).toBeVisible();
-            await expect(haut(page).locator('button')).toHaveText(['Dossiers', 'Réglages du service']);
+            await expect(haut(page).locator('button')).toHaveText(['Dossiers', 'Réglages du service']);   // « Accueil » paraît au premier dossier (8 déc. 2026)
             await expect(haut(page).locator('[aria-current="page"]')).toHaveText('Dossiers');
             await expect(bas(page)).toBeHidden();
             await expect(vue(page).locator('.ortho-titre')).toHaveText('Aide en français (fictif)');
@@ -174,7 +174,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await expect(page.locator('#sous-navigation button')).toHaveCount(8);
             await expect(page.locator('#sous-navigation')).toBeVisible();
             await expect(page.locator('.bande-groupe')).toBeHidden();
-            await expect(haut(page).locator('button')).toHaveText(['Dossiers', 'Réglages du service']);
+            await expect(haut(page).locator('button')).toHaveText(['Accueil', 'Dossiers', 'Réglages du service']);   // le service a ses dossiers : « Accueil » paraît (8 déc. 2026)
             await expect(haut(page).locator('button.actif')).toHaveCount(0);
             const retour = page.locator('#ortho-retour-aide button');
             await expect(retour).toBeVisible();

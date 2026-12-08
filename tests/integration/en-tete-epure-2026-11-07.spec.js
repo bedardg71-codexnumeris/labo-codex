@@ -26,7 +26,7 @@ const boite = (page, sel) => page.evaluate((s) => {
     return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
 }, sel);
 
-test('bureau (1440) : bande du haut de 84 px, logo de 60, mots centrés sur la page, Codex · thème · menu à droite', async ({ page }) => {
+test('bureau (1440) : bande du haut de 84 px, logo de 68, mots centrés sur la page, Codex · thème · menu à droite', async ({ page }) => {
     const erreurs = [];
     await ouvrirDemo(page, 1440, erreurs);
     await page.evaluate(() => window.afficherSection('suivi'));
@@ -34,7 +34,7 @@ test('bureau (1440) : bande du haut de 84 px, logo de 60, mots centrés sur la p
     const logo = await boite(page, '.entete-logo img');
     const nav = await boite(page, '.navigation-boutons');
     expect(haut.height).toBe(84);
-    expect(logo.height).toBe(60);
+    expect(logo.height).toBe(68);   // le logo Luciole (8 déc. 2026)
     expect(Math.abs((nav.left + nav.right) / 2 - 720)).toBeLessThan(1);
     // Les mots : sans icône, 15 px demi-gras, zone de toucher d'au moins 44 px
     const mots = await page.evaluate(() => [...document.querySelectorAll('.navigation-principale:not(.navigation-vue-simple) .navigation-boutons > *')].map((b) => {
@@ -59,7 +59,7 @@ test('bureau (1440) : bande du haut de 84 px, logo de 60, mots centrés sur la p
         const a = getComputedStyle(b, '::after');
         return { onglet: b.getAttribute('data-onglet'), couleur: getComputedStyle(b).color, trait: a.height, fond: a.backgroundColor };
     });
-    expect(actif).toEqual({ onglet: 'suivi', couleur: 'rgb(255, 255, 255)', trait: '2px', fond: 'rgb(232, 146, 58)' });
+    expect(actif).toEqual({ onglet: 'suivi', couleur: 'rgb(255, 255, 255)', trait: '2px', fond: 'rgb(169, 212, 111)' });   // le jaune-vert de la luciole (8 déc. 2026)
     // À droite, dans l'ordre : Codex, thème, menu
     const ordre = await page.evaluate(() => [...document.querySelector('.entete-actions').children].map((e) => e.id));
     expect(ordre).toEqual(['codex-controle', 'btn-toggle-theme-nav', '']);
@@ -94,7 +94,7 @@ test('Accueil : pas de bande de navigation secondaire ; le slogan et l\'ancien b
     const haut = await boite(page, '.entete');
     const bande = await boite(page, '.bande-groupe');
     expect(bande.top).toBe(haut.bottom);
-    expect(await page.locator('.entete-logo img').evaluate((i) => i.currentSrc)).toMatch(/labo-codex-logo-couleur-sur-sombre\.svg$/);
+    expect(await page.locator('.entete-logo img').evaluate((i) => i.currentSrc)).toMatch(/luciole-logo-sur-sombre\.svg$/);
     expect(await page.locator('.entete-bloc').count()).toBe(0);
 });
 
@@ -124,13 +124,13 @@ test('iPad vertical (820) : la même disposition, mots à 7 px de marge, sur une
     expect(g.scroll).toBe(820);
 });
 
-test('iPhone (390) : variante C — 56 px, logo de 40, section active, onglets qui défilent, groupe sans horaire', async ({ page }) => {
+test('iPhone (390) : variante C — 56 px, logo de 44, section active, onglets qui défilent, groupe sans horaire', async ({ page }) => {
     const erreurs = [];
     await ouvrirDemo(page, 390, erreurs);
     await page.evaluate(() => window.afficherSection('suivi'));
     const haut = await boite(page, '.entete');
     expect(haut.height).toBe(56);
-    expect((await boite(page, '.entete-logo img')).height).toBe(40);
+    expect((await boite(page, '.entete-logo img')).height).toBe(44);   // le logo Luciole (8 déc. 2026)
     expect(await page.locator('.navigation-principale:not(.navigation-vue-simple)').isVisible()).toBe(false);
     await expect(page.locator('#entete-section-bouton')).toHaveText('Suivi');
     const bouton = await boite(page, '#entete-section-bouton');
@@ -241,7 +241,7 @@ test('anonymisation (820) : collée au sélecteur ; activée, contour et fond or
     await expect(anon).toHaveAttribute('aria-pressed', 'true');
     // Lu après la transition de 0,15 s
     await expect.poll(() => anon.evaluate((b) => ({ bord: getComputedStyle(b).borderTopColor, icone: getComputedStyle(b.querySelector('.header-icon')).backgroundColor })))
-        .toEqual({ bord: 'rgb(232, 146, 58)', icone: 'rgb(255, 255, 255)' });
+        .toEqual({ bord: 'rgb(169, 212, 111)', icone: 'rgb(255, 255, 255)' });
     expect(await page.evaluate(() => document.body.getAttribute('data-mode'))).toBe('anonymisation');
     await anon.click();
     await expect(anon).toHaveAttribute('aria-pressed', 'false');

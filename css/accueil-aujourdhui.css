@@ -1,4 +1,4 @@
-/* ESSAI « Aujourd'hui » (8 déc. 2026) — branche essai/accueil-aujourdhui, jamais à fusionner.
+/* « Aujourd'hui » (8 déc. 2026), en ligne à la 1.269 pour être éprouvé.
    D'après la maquette « Aujourd'hui, l'agenda de la semaine » : agenda sobre en lecture seule,
    trois blocs, huit outils en deux rangées de quatre, sans boîte ni ornement. */
 .auj { display: flex; flex-direction: column; gap: 24px; margin-bottom: 32px; }
@@ -20,7 +20,7 @@
 }
 .auj-jour { padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .auj-jour + .auj-jour { border-left: 1px solid var(--bordure-claire); }
-.auj-jour--aujourdhui { background: var(--bleu-tres-pale); }
+.auj-jour--aujourdhui { border-top: 3px solid var(--accent-primaire); padding-top: 5px; }   /* un trait de luciole en haut du jour, pas une carte dans la carte */
 .auj-jour-nom { font-size: 0.78rem; color: var(--texte-secondaire); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .auj-jour--aujourdhui .auj-jour-nom { color: var(--texte-principal); font-weight: 600; }
 .auj-pill {
@@ -103,6 +103,12 @@
 @media (max-width: 1023px) { .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: repeat(2, 1fr); row-gap: 16px; } }
 @media (max-width: 819px) { .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: 1fr; } }
 
-/* ESSAI (8 déc., 8 h 35) : le logo Luciole de travail dans l'en-tête ; plus large que haut, il prend un peu plus de hauteur. */
+/* Le logo Luciole dans l'en-tête (8 déc. 2026) : plus large que haut, il prend un peu plus de hauteur ; jusqu'à l'iPad
+   vertical, il descend à 44 px pour laisser la navigation centrée sans la toucher (mesuré à 820 : 16 px d'écart). */
 .entete-logo img.logo-entete--luciole { height: 68px; }
-@media (max-width: 819px) { .entete-logo img.logo-entete--luciole { height: 44px; } }
+@media (max-width: 1023px) { .entete-logo img.logo-entete--luciole { height: 44px; } }
+
+/* La mention de la police Luciole (CC BY 4.0, 8 déc. 2026) : obligatoire, discrète, sous le pied de page.
+   Le logo Luciole est fait des lettres de la police, adaptées : la mention le couvre aussi. */
+.accueil-credit-police { margin: 8px 0 24px; text-align: center; font-size: 0.75rem; color: var(--texte-muted); }
+.accueil-credit-police a { color: inherit; text-decoration: underline; }

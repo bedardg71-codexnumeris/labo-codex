@@ -190,9 +190,9 @@
 
     let _hote = null;
     let _requetes = null;
-    // ESSAI (8 déc. 2026, branche essai/accueil-aujourdhui) : l'écran 'accueil' (js/orthopedagogie/accueil-ortho.js) ouvre la vue.
+    // L'écran 'accueil' (js/orthopedagogie/accueil-ortho.js, 8 déc. 2026) ouvre la vue.
     let _ecran = 'accueil';         // 'accueil' | 'dossiers' | 'dossier' | 'processus' | 'echelle' | 'interventions'
-    let _semaine = 0;               // ESSAI : la semaine de l'agenda de l'accueil, en semaines depuis la semaine en cours
+    let _semaine = 0;               // la semaine de l'agenda de l'accueil, en semaines depuis la semaine en cours
     let _dossierId = null;
     let _formulaire = null;         // null | { type: 'seance' | 'observation' | 'processus' | 'intervention' | 'fermer' | 'ouvrirEpisode' | 'terminer' | 'nom', … le brouillon }
     let _ouverts = new Set();       // les replis ouverts (`data-repli`), relus à l'écran avant chaque rendu : un rendu ne les referme pas
@@ -254,16 +254,24 @@
         return `<button type="button" data-action="VueOrthopedagogie.aller" data-param="${esc(ecran)}"${actif ? ' class="actif"' : ''}${courant ? ` aria-current="${courant}"` : ''}>${esc(mot)}</button>`;
     }
 
+    /** « Accueil » paraît dès que le service a un dossier : avant, il n'aurait rien à montrer (la vue s'ouvre sur « Dossiers »). */
+    function _avecAccueil() {
+        const service = _service();
+        if (!window.AccueilOrtho || !service || !service.coursId || !DS()) return false;
+        return DS().lireService(service.coursId).dossiers.length > 0;
+    }
+
     /**
-     * La rangée du haut, dans le bandeau : « Dossiers », « Réglages du service ». Hors de la section de la vue (l'Aide,
+     * La rangée du haut, dans le bandeau : « Accueil » (dès le premier dossier), « Dossiers », « Réglages du service ». Hors de la section de la vue (l'Aide,
      * ouverte par le menu), aucun onglet n'est actif : chacun y ramène. Pure (lit l'état de la vue).
      * @param {boolean} [dansLaVue] - la section de la vue est à l'écran (défaut : oui)
      */
     function construireNavigationHTML(dansLaVue) {
         const ici = dansLaVue !== false;
         const onglet = ongletDe(_ecran);
+        const avecAccueil = _avecAccueil();
         return `<div class="navigation-boutons">
-            ${window.AccueilOrtho ? _boutonNav('accueil', 'Accueil', ici && onglet === 'accueil', ici && onglet === 'accueil' ? 'page' : '') : ''}
+            ${avecAccueil ? _boutonNav('accueil', 'Accueil', ici && onglet === 'accueil', ici && onglet === 'accueil' ? 'page' : '') : ''}
             ${_boutonNav('dossiers', MOTS.ongletDossiers, ici && onglet === 'dossiers', ici && onglet === 'dossiers' ? (_ecran === 'dossiers' ? 'page' : 'true') : '')}
             ${_boutonNav('processus', MOTS.ongletReglages, ici && onglet === 'reglages', ici && onglet === 'reglages' ? 'true' : '')}</div>`;
     }
@@ -662,7 +670,9 @@
         if (!service || !service.coursId) return `<div class="ortho-page"><p class="ortho-vide">${esc(MOTS.sansService)}</p></div>`;
         const range = DS().lireService(service.coursId);
         if (_ecran === 'dossier' && !range.dossiers.some(d => d.id === _dossierId)) { _ecran = 'dossiers'; _dossierId = null; _formulaire = null; }
-        if (_ecran === 'accueil' && !window.AccueilOrtho) _ecran = 'dossiers';   // ESSAI : sans le module de l'accueil, la vue d'avant
+        // L'accueil ouvre la vue ; sans son module, ou tant que le service n'a aucun dossier (l'accueil
+        // n'aurait rien à montrer, et c'est dans « Dossiers » qu'on crée le premier), la vue s'ouvre sur « Dossiers ».
+        if (_ecran === 'accueil' && (!window.AccueilOrtho || !range.dossiers.length)) _ecran = 'dossiers';
         const corps = _ecran === 'accueil' ? window.AccueilOrtho.construire(service, range, { esc, decalage: _semaine, nom: (d) => nomDuDossier(d, range.dossiers.indexOf(d) + 1) })
             : _ecran === 'dossier' ? _ecranDossierHTML(service, range)
             : _ecran === 'processus' ? _ecranProcessusHTML(range)
@@ -723,7 +733,7 @@
         window.scrollTo(0, 0);
     }
 
-    /** ESSAI : la semaine précédente ou suivante de l'agenda de l'accueil. */
+    /** la semaine précédente ou suivante de l'agenda de l'accueil. */
     function semaine(pas) {
         _semaine += Number(pas) < 0 ? -1 : 1;
         rendre();
