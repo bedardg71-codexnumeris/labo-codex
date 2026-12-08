@@ -18,9 +18,11 @@ describe('#587 · les deux paires réglées ne reviennent pas', () => {
         expect(defs).toEqual(['pratiques-gestion.js']);
         expect(poses).toHaveLength(1);
     });
-    it('export-pdf.js pose chacun de ses deux noms une seule fois', () => {
+    it('export-pdf.js pose chacun de ses deux noms au plus une fois', () => {
+        // #1128 (8 déc. 2026) : la modale `exportPDF-*` est retirée, morte depuis #496 ; ses deux
+        // noms ne sont plus posés du tout. La garde de #587 tient toujours : jamais deux poses.
         const src = lire('export-pdf.js');
-        expect(src.match(/window\.ouvrirModalExportPDF\s*=/g)).toHaveLength(1);
-        expect(src.match(/window\.fermerModalExportPDF\s*=/g)).toHaveLength(1);
+        expect((src.match(/window\.ouvrirModalExportPDF\s*=/g) || []).length).toBeLessThanOrEqual(1);
+        expect((src.match(/window\.fermerModalExportPDF\s*=/g) || []).length).toBeLessThanOrEqual(1);
     });
 });

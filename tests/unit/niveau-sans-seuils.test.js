@@ -155,8 +155,9 @@ describe('niveau sans seuils · P — la plage imprimée par le PDF d\'une éche
         expect(plageDuNiveau({ min: 55 })).toBe('55 % - 100 %');
     });
 
-    it('P.c les quatre sorties (aperçu et trois PDF) passent par cette fonction', () => {
-        expect(pdf.split('plageDuNiveau(n)').length - 1).toBe(5);   // la déclaration et quatre appels
+    // #1128 (8 déc. 2026) : la quatrième sortie, `exporterReferentielCompletPDF`, morte depuis #496, est retirée.
+    it('P.c les trois sorties (aperçu et deux PDF) passent par cette fonction', () => {
+        expect(pdf.split('plageDuNiveau(n)').length - 1).toBe(4);   // la déclaration et trois appels
         expect(pdf.split('formaterPourcentage(n.max ?? 100)').length - 1).toBe(1);   // dans la fonction seulement
     });
 });

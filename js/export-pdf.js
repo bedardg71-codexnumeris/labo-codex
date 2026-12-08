@@ -726,131 +726,6 @@ async function exporterProductionsPDF(productions, options = {}) {
 // EXPORT DES GRILLES DE CRITERES
 // =============================================================================
 
-/**
- * Exporte une grille de criteres en PDF
- */
-async function exporterGrillePDF(grille, options = {}) {
-    const doc = creerDocumentPDF();
-    let posY = ajouterEntetePage(doc, grille.nom || 'Grille de criteres');
-
-    const largeurPage = doc.internal.pageSize.getWidth();
-    const largeurContenu = largeurPage - PDF_CONFIG.marges.gauche - PDF_CONFIG.marges.droite;
-
-    // Description de la grille
-    if (grille.description) {
-        doc.setFontSize(PDF_CONFIG.polices.texteNormal);
-        doc.setTextColor(...PDF_CONFIG.couleurs.texteSecondaire);
-        doc.setFont('helvetica', 'italic');
-        const lignes = doc.splitTextToSize(grille.description, largeurContenu);
-        doc.text(lignes, PDF_CONFIG.marges.gauche, posY);
-        posY += lignes.length * 5 + 5;
-    }
-
-    // Tableau des criteres
-    if (grille.criteres && grille.criteres.length > 0) {
-        const donnees = grille.criteres.map(c => [
-            c.nom || '—',
-            c.description || '—',
-            c.ponderation ? formaterPourcentage(c.ponderation) : '—'
-        ]);
-
-        doc.autoTable({
-            startY: posY,
-            head: [['Critere', 'Description', 'Pond.']],
-            body: donnees,
-            theme: 'grid',
-            headStyles: {
-                fillColor: PDF_CONFIG.couleurs.titreSection,
-                textColor: [255, 255, 255],
-                fontStyle: 'bold',
-                fontSize: PDF_CONFIG.polices.texteNormal
-            },
-            bodyStyles: {
-                fontSize: PDF_CONFIG.polices.textePetit,
-                textColor: PDF_CONFIG.couleurs.textePrincipal
-            },
-            columnStyles: {
-                0: { cellWidth: largeurContenu * 0.25, fontStyle: 'bold' },
-                1: { cellWidth: largeurContenu * 0.60 },
-                2: { cellWidth: largeurContenu * 0.15, halign: 'center' }
-            },
-            margin: { left: PDF_CONFIG.marges.gauche, right: PDF_CONFIG.marges.droite }
-        });
-    }
-
-    finaliserDocument(doc);
-    doc.save(options.nomFichier || `grille-${grille.id || 'export'}.pdf`);
-}
-
-/**
- * Exporte toutes les grilles en un seul PDF
- */
-async function exporterToutesGrillesPDF(options = {}) {
-    const grilles = await db.get(cle('grillesTemplates')) || [];
-    if (grilles.length === 0) {
-        alert('Aucune grille a exporter.');
-        return;
-    }
-
-    const doc = creerDocumentPDF();
-    let premierePage = true;
-
-    for (const grille of grilles) {
-        if (!premierePage) {
-            doc.addPage();
-        }
-        premierePage = false;
-
-        let posY = ajouterEntetePage(doc, grille.nom || 'Grille de criteres');
-
-        const largeurPage = doc.internal.pageSize.getWidth();
-        const largeurContenu = largeurPage - PDF_CONFIG.marges.gauche - PDF_CONFIG.marges.droite;
-
-        // Description
-        if (grille.description) {
-            doc.setFontSize(PDF_CONFIG.polices.texteNormal);
-            doc.setTextColor(...PDF_CONFIG.couleurs.texteSecondaire);
-            doc.setFont('helvetica', 'italic');
-            const lignes = doc.splitTextToSize(grille.description, largeurContenu);
-            doc.text(lignes, PDF_CONFIG.marges.gauche, posY);
-            posY += lignes.length * 5 + 5;
-        }
-
-        // Tableau des criteres
-        if (grille.criteres && grille.criteres.length > 0) {
-            const donnees = grille.criteres.map(c => [
-                c.nom || '—',
-                c.description || '—',
-                c.ponderation ? formaterPourcentage(c.ponderation) : '—'
-            ]);
-
-            doc.autoTable({
-                startY: posY,
-                head: [['Critere', 'Description', 'Pond.']],
-                body: donnees,
-                theme: 'grid',
-                headStyles: {
-                    fillColor: PDF_CONFIG.couleurs.titreSection,
-                    textColor: [255, 255, 255],
-                    fontStyle: 'bold'
-                },
-                bodyStyles: {
-                    fontSize: PDF_CONFIG.polices.textePetit
-                },
-                columnStyles: {
-                    0: { cellWidth: largeurContenu * 0.25, fontStyle: 'bold' },
-                    1: { cellWidth: largeurContenu * 0.60 },
-                    2: { cellWidth: largeurContenu * 0.15, halign: 'center' }
-                },
-                margin: { left: PDF_CONFIG.marges.gauche, right: PDF_CONFIG.marges.droite }
-            });
-        }
-    }
-
-    finaliserDocument(doc);
-    doc.save(options.nomFichier || 'grilles-criteres.pdf');
-}
-
 // =============================================================================
 // EXPORT DES ECHELLES DE PERFORMANCE
 // =============================================================================
@@ -1096,176 +971,6 @@ async function exporterCartouchePDF(cartouche, options = {}) {
 // EXPORT COMPLET (REFERENTIEL PEDAGOGIQUE)
 // =============================================================================
 
-/**
- * Exporte le referentiel pedagogique complet en PDF
- * Inclut : Productions, Grilles, Echelles, Cartouches
- */
-async function exporterReferentielCompletPDF(options = {}) {
-    const doc = creerDocumentPDF();
-
-    // Page de couverture
-    const largeurPage = doc.internal.pageSize.getWidth();
-    const hauteurPage = doc.internal.pageSize.getHeight();
-
-    doc.setFontSize(24);
-    doc.setTextColor(...PDF_CONFIG.couleurs.titreSection);
-    doc.setFont('helvetica', 'bold');
-    doc.text('Referentiel Pedagogique', largeurPage / 2, hauteurPage / 3, { align: 'center' });
-
-    doc.setFontSize(14);
-    doc.setTextColor(...PDF_CONFIG.couleurs.texteSecondaire);
-    doc.setFont('helvetica', 'normal');
-    doc.text(options.cours || 'Cours', largeurPage / 2, hauteurPage / 3 + 15, { align: 'center' });
-    doc.text(options.trimestre || 'Trimestre', largeurPage / 2, hauteurPage / 3 + 25, { align: 'center' });
-
-    const dateExport = window.dateEnLettres(new Date(), {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-    });
-    doc.text(`Exporte le ${dateExport}`, largeurPage / 2, hauteurPage / 3 + 40, { align: 'center' });
-
-    doc.setFontSize(10);
-    doc.text('Genere par Monitorage Pedagogique', largeurPage / 2, hauteurPage - 30, { align: 'center' });
-
-    // Charger les donnees
-    const productions = await db.get(cle('productions')) || [];
-    const grilles = await db.get(cle('grillesTemplates')) || [];
-    const echelles = await db.get(cle('echellesTemplates')) || [];
-
-    // Section Productions
-    if (productions.length > 0) {
-        doc.addPage();
-        let posY = ajouterEntetePage(doc, '1. Productions');
-
-        const largeurContenu = largeurPage - PDF_CONFIG.marges.gauche - PDF_CONFIG.marges.droite;
-        // 🆕 Beta 98.3 : Résoudre via obtenirEcheanceEffective (multi-groupe)
-        const infoCoursExpFull = db.getSync('infoCours', null);
-        const gcIdExpFull = obtenirIdContexteActif(infoCoursExpFull);
-        const donnees = productions.map(p => {
-            const dateEch = (typeof obtenirEcheanceEffective === 'function')
-                ? obtenirEcheanceEffective(p, gcIdExpFull).date : p.dateEcheance;
-            return [
-                p.titre || '—',
-                p.type || '—',
-                p.ponderation ? formaterPourcentage(p.ponderation) : '—',
-                formaterDate(dateEch)
-            ];
-        });
-
-        doc.autoTable({
-            startY: posY,
-            head: [['Titre', 'Type', 'Pond.', 'Echeance']],
-            body: donnees,
-            theme: 'grid',
-            headStyles: {
-                fillColor: PDF_CONFIG.couleurs.titreSection,
-                textColor: [255, 255, 255],
-                fontStyle: 'bold'
-            },
-            bodyStyles: { fontSize: PDF_CONFIG.polices.textePetit },
-            columnStyles: {
-                0: { cellWidth: largeurContenu * 0.45 },
-                1: { cellWidth: largeurContenu * 0.20 },
-                2: { cellWidth: largeurContenu * 0.15, halign: 'center' },
-                3: { cellWidth: largeurContenu * 0.20 }
-            },
-            margin: { left: PDF_CONFIG.marges.gauche, right: PDF_CONFIG.marges.droite }
-        });
-    }
-
-    // Section Grilles
-    for (const grille of grilles) {
-        doc.addPage();
-        let posY = ajouterEntetePage(doc, `2. Grille : ${grille.nom}`);
-
-        const largeurContenu = largeurPage - PDF_CONFIG.marges.gauche - PDF_CONFIG.marges.droite;
-
-        if (grille.description) {
-            doc.setFontSize(PDF_CONFIG.polices.texteNormal);
-            doc.setTextColor(...PDF_CONFIG.couleurs.texteSecondaire);
-            doc.setFont('helvetica', 'italic');
-            const lignes = doc.splitTextToSize(grille.description, largeurContenu);
-            doc.text(lignes, PDF_CONFIG.marges.gauche, posY);
-            posY += lignes.length * 5 + 5;
-        }
-
-        if (grille.criteres && grille.criteres.length > 0) {
-            const donnees = grille.criteres.map(c => [
-                c.nom || '—',
-                c.description || '—',
-                c.ponderation ? formaterPourcentage(c.ponderation) : '—'
-            ]);
-
-            doc.autoTable({
-                startY: posY,
-                head: [['Critere', 'Description', 'Pond.']],
-                body: donnees,
-                theme: 'grid',
-                headStyles: {
-                    fillColor: PDF_CONFIG.couleurs.titreSection,
-                    textColor: [255, 255, 255],
-                    fontStyle: 'bold'
-                },
-                bodyStyles: { fontSize: PDF_CONFIG.polices.textePetit },
-                columnStyles: {
-                    0: { cellWidth: largeurContenu * 0.25, fontStyle: 'bold' },
-                    1: { cellWidth: largeurContenu * 0.60 },
-                    2: { cellWidth: largeurContenu * 0.15, halign: 'center' }
-                },
-                margin: { left: PDF_CONFIG.marges.gauche, right: PDF_CONFIG.marges.droite }
-            });
-        }
-    }
-
-    // Section Echelles
-    for (const echelle of echelles) {
-        doc.addPage();
-        let posY = ajouterEntetePage(doc, `3. Echelle : ${echelle.nom}`);
-
-        const largeurContenu = largeurPage - PDF_CONFIG.marges.gauche - PDF_CONFIG.marges.droite;
-
-        if (echelle.niveaux && echelle.niveaux.length > 0) {
-            const donnees = echelle.niveaux.map(n => [
-                n.code || '—',
-                n.nom || '—',
-                n.description || '—',
-                plageDuNiveau(n)
-            ]);
-
-            doc.autoTable({
-                startY: posY,
-                head: [['Code', 'Niveau', 'Description', 'Plage']],
-                body: donnees,
-                theme: 'grid',
-                headStyles: {
-                    fillColor: PDF_CONFIG.couleurs.titreSection,
-                    textColor: [255, 255, 255],
-                    fontStyle: 'bold'
-                },
-                bodyStyles: { fontSize: PDF_CONFIG.polices.textePetit },
-                columnStyles: {
-                    0: { cellWidth: largeurContenu * 0.10, halign: 'center', fontStyle: 'bold' },
-                    1: { cellWidth: largeurContenu * 0.25 },
-                    2: { cellWidth: largeurContenu * 0.45 },
-                    3: { cellWidth: largeurContenu * 0.20, halign: 'center' }
-                },
-                didParseCell: function(data) {
-                    if (data.section === 'body' && data.column.index === 0) {
-                        const code = data.cell.raw;
-                        const couleur = PDF_CONFIG.couleurs.textePrincipal;   // #593 : même gris pour tout code, quelle que soit l'échelle
-                        data.cell.styles.textColor = couleur;
-                    }
-                },
-                margin: { left: PDF_CONFIG.marges.gauche, right: PDF_CONFIG.marges.droite }
-            });
-        }
-    }
-
-    finaliserDocument(doc);
-    doc.save(options.nomFichier || 'referentiel-pedagogique.pdf');
-}
-
 // =============================================================================
 // EXPOSITION GLOBALE
 // =============================================================================
@@ -1281,19 +986,12 @@ window.ExportPDF = {
     // Productions
     exporterProductions: exporterProductionsPDF,
 
-    // Grilles
-    exporterGrille: exporterGrillePDF,
-    exporterToutesGrilles: exporterToutesGrillesPDF,
-
     // Echelles
     exporterEchelle: exporterEchellePDF,
     exporterToutesEchelles: exporterToutesEchellesPDF,
 
     // Cartouches
     exporterCartouche: exporterCartouchePDF,
-
-    // Complet
-    exporterReferentiel: exporterReferentielCompletPDF,
 
     // Apercus HTML
     apercuGrille: genererApercuGrille,
@@ -1361,26 +1059,6 @@ async function exporterCartoucheSelectionneeEnPDF() {
         });
     } catch (err) {
         console.error('[export-pdf] Erreur export cartouche:', err);
-        alert('Erreur lors de l\'export PDF. Consultez la console.');
-    }
-}
-
-/**
- * Exporte la grille actuellement selectionnee en PDF
- * Utilise la variable globale grilleTemplateActuelle
- */
-async function exporterGrilleSelectionneeEnPDF() {
-    try {
-        // grilleTemplateActuelle est definie dans config.js
-        if (!grilleTemplateActuelle) {
-            alert('Veuillez d\'abord selectionner une grille.');
-            return;
-        }
-        await exporterGrillePDF(grilleTemplateActuelle, {
-            nomFichier: `grille-${grilleTemplateActuelle.nom || 'export'}.pdf`
-        });
-    } catch (err) {
-        console.error('[export-pdf] Erreur export grille:', err);
         alert('Erreur lors de l\'export PDF. Consultez la console.');
     }
 }
@@ -1526,158 +1204,6 @@ function cacherTousLesApercusPDF() {
 // =============================================================================
 // MODAL EXPORT PDF COMBINE (Beta 95.7 - #30)
 // =============================================================================
-
-/**
- * Ouvre le modal d'export PDF avec preselection optionnelle
- * @param {Object} options - Options de preselection
- * @param {string} options.grilleId - ID de la grille a preselectionner
- * @param {string} options.echelleId - ID de l'echelle a preselectionner
- */
-async function ouvrirModalExportPDF(options = {}) {
-    const modal = document.getElementById('modalExportPDF');
-    if (!modal) return;
-
-    // Charger les options des dropdowns
-    await chargerOptionsExportPDF();
-
-    // Preselectionner si des options sont fournies
-    if (options.grilleId) {
-        const selectGrille = document.getElementById('exportPDF-grille');
-        if (selectGrille) selectGrille.value = options.grilleId;
-    }
-    if (options.echelleId) {
-        const selectEchelle = document.getElementById('exportPDF-echelle');
-        if (selectEchelle) selectEchelle.value = options.echelleId;
-    }
-
-    // Afficher le modal
-    modal.classList.remove('u-hide');
-
-    // Mettre a jour l'apercu
-    await mettreAJourApercuPDF();
-}
-
-/**
- * Ferme le modal d'export PDF
- */
-function fermerModalExportPDF() {
-    const modal = document.getElementById('modalExportPDF');
-    if (modal) modal.classList.add('u-hide');
-}
-
-/**
- * Charge les options de tous les dropdowns du modal
- */
-async function chargerOptionsExportPDF() {
-    const selectProduction = document.getElementById('exportPDF-production');
-    const selectGrille = document.getElementById('exportPDF-grille');
-    const selectEchelle = document.getElementById('exportPDF-echelle');
-
-    // Charger les productions
-    if (selectProduction) {
-        const cleProductions = cle('productions');
-        const productions = await db.get(cleProductions) || [];
-        selectProduction.innerHTML = '<option value="">-- Aucune (grille générique) --</option>' +
-            productions.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.titre || p.activiteApprentissage || p.description || 'Sans titre')}</option>`).join('');
-    }
-
-    // Charger les grilles
-    if (selectGrille) {
-        const grilles = await db.get(cle('grillesTemplates')) || [];
-        selectGrille.innerHTML = '<option value="">-- Sélectionner --</option>' +
-            grilles.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.nom || 'Sans nom')}</option>`).join('');
-    }
-
-    // Charger les echelles
-    if (selectEchelle) {
-        const echelles = await db.get(cle('echellesTemplates')) || [];
-        selectEchelle.innerHTML = '<option value="">-- Sélectionner --</option>' +
-            echelles.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.nom || 'Sans nom')}</option>`).join('');
-    }
-}
-
-/**
- * Met a jour l'apercu PDF quand les selections changent
- */
-async function mettreAJourApercuPDF() {
-    const productionId = document.getElementById('exportPDF-production')?.value;
-    const grilleId = document.getElementById('exportPDF-grille')?.value;
-    const echelleId = document.getElementById('exportPDF-echelle')?.value;
-    const cartoucheId = document.getElementById('exportPDF-cartouche')?.value;
-    const taillePolice = document.getElementById('exportPDF-taille-police')?.value || 'moyen';
-
-    const zoneApercu = document.getElementById('exportPDF-apercu');
-    const btnExporter = document.getElementById('exportPDF-btn-exporter');
-    const optionsProduction = document.getElementById('exportPDF-options-production');
-    const sectionCartouche = document.getElementById('exportPDF-section-cartouche');
-    const selectCartouche = document.getElementById('exportPDF-cartouche');
-
-    if (!zoneApercu) return;
-
-    // Afficher/masquer options production
-    if (optionsProduction) {
-        toggleDisplay(optionsProduction, !!productionId);
-    }
-
-    // Charger les cartouches disponibles pour la grille selectionnee
-    if (grilleId && sectionCartouche && selectCartouche) {
-        const cartouches = await db.get(cle(`cartouches_${grilleId}`)) || [];
-        if (cartouches.length > 0) {
-            sectionCartouche.classList.remove('u-hide');
-            const currentValue = selectCartouche.value;
-            selectCartouche.innerHTML = '<option value="">-- Sans rétroaction --</option>' +
-                cartouches.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nom || 'Cartouche sans nom')}</option>`).join('');
-            // Restaurer la selection si possible
-            if (currentValue && cartouches.find(c => c.id === currentValue)) {
-                selectCartouche.value = currentValue;
-            }
-        } else {
-            sectionCartouche.classList.add('u-hide');
-            selectCartouche.innerHTML = '<option value="">-- Sans rétroaction --</option>';
-        }
-    } else if (sectionCartouche) {
-        sectionCartouche.classList.add('u-hide');
-    }
-
-    // Si grille et echelle selectionnees, generer l'apercu
-    if (grilleId && echelleId) {
-        // Charger les donnees
-        const grilles = await db.get(cle('grillesTemplates')) || [];
-        const echelles = await db.get(cle('echellesTemplates')) || [];
-        const grille = grilles.find(g => g.id === grilleId);
-        const echelle = echelles.find(e => e.id === echelleId);
-
-        let production = null;
-        if (productionId) {
-            const cleProductions = cle('productions');
-            const productions = await db.get(cleProductions) || [];
-            production = productions.find(p => p.id === productionId);
-        }
-
-        let cartouche = null;
-        if (cartoucheId && grilleId) {
-            const cartouches = await db.get(cle(`cartouches_${grilleId}`)) || [];
-            cartouche = cartouches.find(c => c.id === cartoucheId);
-        }
-
-        if (grille && echelle) {
-            // Options d'affichage
-            const options = {
-                production: production,
-                inclureNomProduction: document.getElementById('exportPDF-prod-nom')?.checked,
-                inclureObjectif: document.getElementById('exportPDF-prod-objectif')?.checked,
-                inclureDescription: document.getElementById('exportPDF-prod-description')?.checked,
-                taillePolice: taillePolice
-            };
-
-            zoneApercu.innerHTML = genererApercuCombine(grille, echelle, cartouche, options);
-            if (btnExporter) btnExporter.disabled = false;
-        }
-    } else {
-        zoneApercu.innerHTML = '<p class="text-muted text-center" style="padding: 40px;">Sélectionne une grille et une échelle pour voir l\'aperçu</p>';
-        if (btnExporter) btnExporter.disabled = true;
-    }
-}
 
 /**
  * Genere l'apercu HTML combine (grille + echelle + cartouche optionnelle)
@@ -2893,65 +2419,6 @@ function genererApercuCombine(grille, echelle, cartouche = null, options = {}) {
 }
 
 /**
- * Exporte le PDF combine avec toutes les options du modal
- */
-async function exporterPDFCombine() {
-    const productionId = document.getElementById('exportPDF-production')?.value;
-    const grilleId = document.getElementById('exportPDF-grille')?.value;
-    const echelleId = document.getElementById('exportPDF-echelle')?.value;
-    const cartoucheId = document.getElementById('exportPDF-cartouche')?.value;
-    const taillePolice = document.getElementById('exportPDF-taille-police')?.value || 'moyen';
-
-    if (!grilleId || !echelleId) {
-        alert('Veuillez sélectionner une grille et une échelle.');
-        return;
-    }
-
-    try {
-        // Charger les donnees
-        const grilles = await db.get(cle('grillesTemplates')) || [];
-        const echelles = await db.get(cle('echellesTemplates')) || [];
-        const grille = grilles.find(g => g.id === grilleId);
-        const echelle = echelles.find(e => e.id === echelleId);
-
-        if (!grille || !echelle) {
-            alert('Grille ou échelle introuvable.');
-            return;
-        }
-
-        // Production (optionnel)
-        let production = null;
-        if (productionId) {
-            const cleProductions = cle('productions');
-            const productions = await db.get(cleProductions) || [];
-            production = productions.find(p => p.id === productionId);
-        }
-
-        // Cartouche (optionnel)
-        let cartouche = null;
-        if (cartoucheId) {
-            const cartouches = await db.get(cle(`cartouches_${grilleId}`)) || [];
-            cartouche = cartouches.find(c => c.id === cartoucheId);
-        }
-
-        // Options d'affichage
-        const options = {
-            production: production,
-            inclureNomProduction: document.getElementById('exportPDF-prod-nom')?.checked,
-            inclureObjectif: document.getElementById('exportPDF-prod-objectif')?.checked,
-            inclureDescription: document.getElementById('exportPDF-prod-description')?.checked,
-            taillePolice: taillePolice
-        };
-
-        await genererPDFCombine(grille, echelle, cartouche, options);
-
-    } catch (err) {
-        console.error('[export-pdf] Erreur export PDF combine:', err);
-        alert('Erreur lors de l\'export PDF. Consultez la console.');
-    }
-}
-
-/**
  * Genere le PDF combine avec jsPDF
  * @param {Object} grille - Grille de criteres
  * @param {Object} echelle - Echelle de performance
@@ -3232,39 +2699,11 @@ async function genererPDFCombine(grille, echelle, cartouche = null, options = {}
     doc.save(nomFichier);
 }
 
-/**
- * Ouvre le modal d'export PDF depuis la section Cartouches
- * Recupere la grille et l'echelle de la cartouche selectionnee
- */
-async function ouvrirModalExportPDFDepuisCartouche() {
-    const grilleId = document.getElementById('selectGrilleCartouche')?.value ||
-                     document.getElementById('selectGrilleRetroaction')?.value;
-    const echelleId = document.getElementById('selectEchelleCartouche')?.value;
-    const cartoucheId = document.getElementById('selectCartouche')?.value;
-
-    await ouvrirModalExportPDF({ grilleId, echelleId });
-
-    // Preselectionner la cartouche apres le chargement des options
-    setTimeout(async () => {
-        const selectCartouche = document.getElementById('exportPDF-cartouche');
-        if (selectCartouche && cartoucheId) {
-            selectCartouche.value = cartoucheId;
-            await mettreAJourApercuPDF();
-        }
-    }, 100);
-}
-
 // Exposer les fonctions du modal globalement
-window.ouvrirModalExportPDF = ouvrirModalExportPDF;
-window.ouvrirModalExportPDFDepuisCartouche = ouvrirModalExportPDFDepuisCartouche;
-window.fermerModalExportPDF = fermerModalExportPDF;
-window.mettreAJourApercuPDF = mettreAJourApercuPDF;
-window.exporterPDFCombine = exporterPDFCombine;
 
 // Exposer les fonctions globalement pour les onclick HTML
 window.exporterProductionsEnPDF = exporterProductionsEnPDF;
 window.exporterCartoucheSelectionneeEnPDF = exporterCartoucheSelectionneeEnPDF;
-window.exporterGrilleSelectionneeEnPDF = exporterGrilleSelectionneeEnPDF;
 window.exporterEchelleSelectionneeEnPDF = exporterEchelleSelectionneeEnPDF;
 
 // Exposer les fonctions d'apercu
@@ -3279,69 +2718,6 @@ window.cacherTousLesApercusPDF = cacherTousLesApercusPDF;
 // =============================================================================
 
 /**
- * Affiche le formulaire de preparation PDF dans la zone principale
- * Cache les autres contenus (accueil, formulaire grille)
- * @param {Object} options - Options de preselection
- * @param {string} options.grilleId - ID de la grille a preselectionner
- * @param {string} options.echelleId - ID de l'echelle a preselectionner
- * @param {string} options.cartoucheId - ID de la cartouche a preselectionner
- */
-async function afficherFormulairePreparationPDF(options = {}) {
-    const formulaire = document.getElementById('formulairePreparationPDF');
-    const accueil = document.getElementById('accueilGrilles');
-    const conteneurEdition = document.getElementById('conteneurEditionGrille');
-
-    if (!formulaire) return;
-
-    // Cacher les autres contenus
-    if (accueil) accueil.classList.add('u-hide');
-    if (conteneurEdition) conteneurEdition.classList.add('u-hide');
-
-    // Charger les options des dropdowns
-    await chargerOptionsPreparationPDF();
-
-    // Afficher le formulaire
-    formulaire.classList.remove('u-hide');
-
-    // Restaurer les derniers réglages sauvegardés
-    const reglages = restaurerReglagesPDF();
-
-    // Preselectionner la grille : priorite aux options, sinon réglages, sinon grille courante
-    const grilleId = options.grilleId ||
-        reglages?.grilleId ||
-        (typeof grilleTemplateActuelle !== 'undefined' && grilleTemplateActuelle?.id);
-    if (grilleId) {
-        const selectGrille = document.getElementById('prepPDF-grille');
-        if (selectGrille) selectGrille.value = grilleId;
-    }
-
-    // Preselectionner l'echelle : priorite aux options, sinon réglages, sinon globale
-    const echelleId = options.echelleId ||
-        reglages?.echelleId ||
-        (typeof echelleTemplateActuelle !== 'undefined' && echelleTemplateActuelle?.id);
-    if (echelleId) {
-        const selectEchelle = document.getElementById('prepPDF-echelle');
-        if (selectEchelle) selectEchelle.value = echelleId;
-    }
-
-    // Preselectionner la production depuis les réglages
-    if (reglages?.productionId) {
-        const selectProduction = document.getElementById('prepPDF-production');
-        if (selectProduction) selectProduction.value = reglages.productionId;
-    }
-
-    // Mettre a jour les options dependantes (cartouches, etc.)
-    await mettreAJourOptionsPreparationPDF();
-
-    // Preselectionner la cartouche : priorite aux options, sinon réglages
-    const cartoucheId = options.cartoucheId || reglages?.cartoucheId;
-    if (cartoucheId) {
-        const selectCartouche = document.getElementById('prepPDF-cartouche');
-        if (selectCartouche) selectCartouche.value = cartoucheId;
-    }
-}
-
-/**
  * Ferme le formulaire de preparation PDF et retourne a l'accueil
  */
 function fermerFormulairePreparationPDF() {
@@ -3350,41 +2726,6 @@ function fermerFormulairePreparationPDF() {
 
     if (formulaire) formulaire.classList.add('u-hide');
     if (accueil) accueil.classList.remove('u-hide');
-}
-
-/**
- * Charge les options de tous les dropdowns du formulaire de preparation
- * Filtre pour n'afficher que les elements dans la sidebar (dansBibliotheque !== false)
- */
-async function chargerOptionsPreparationPDF() {
-    const selectProduction = document.getElementById('prepPDF-production');
-    const selectGrille = document.getElementById('prepPDF-grille');
-    const selectEchelle = document.getElementById('prepPDF-echelle');
-
-    // Charger les productions (filtrées par dansBibliotheque)
-    if (selectProduction) {
-        const cleProductions = cle('productions');
-        const toutesProductions = await db.get(cleProductions) || [];
-        const productions = toutesProductions.filter(p => p.dansBibliotheque !== false);
-        selectProduction.innerHTML = '<option value="">-- Aucune (grille générique) --</option>' +
-            productions.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.titre || p.activiteApprentissage || p.description || 'Sans titre')}</option>`).join('');
-    }
-
-    // Charger les grilles (filtrées par dansBibliotheque)
-    if (selectGrille) {
-        const toutesGrilles = await db.get(cle('grillesTemplates')) || [];
-        const grilles = toutesGrilles.filter(g => g.dansBibliotheque !== false);
-        selectGrille.innerHTML = '<option value="">-- Sélectionner --</option>' +
-            grilles.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.nom || 'Sans nom')}</option>`).join('');
-    }
-
-    // Charger les echelles (filtrées par dansBibliotheque)
-    if (selectEchelle) {
-        const toutesEchelles = await db.get(cle('echellesTemplates')) || [];
-        const echelles = toutesEchelles.filter(e => e.dansBibliotheque !== false);
-        selectEchelle.innerHTML = '<option value="">-- Sélectionner --</option>' +
-            echelles.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.nom || 'Sans nom')}</option>`).join('');
-    }
 }
 
 /**
@@ -3869,35 +3210,6 @@ async function exporterPDFDepuisApercu() {
 }
 
 /**
- * Affiche le formulaire PDF depuis la section Echelles
- * BETA 96.1: Ouvre le modal au lieu de naviguer
- */
-async function afficherFormulairePDFDepuisEchelle() {
-    const echelleId = (typeof echelleTemplateActuelle !== 'undefined' && echelleTemplateActuelle?.id)
-        ? echelleTemplateActuelle.id
-        : null;
-
-    await afficherFormulairePDFInline({
-        echelleId: echelleId
-    });
-}
-
-/**
- * Affiche le formulaire PDF depuis la section Cartouches
- * BETA 96.1: Affiche le formulaire inline dans la zone principale
- */
-async function afficherFormulairePDFDepuisCartouche() {
-    const grilleId = document.getElementById('selectGrilleCartouche')?.value ||
-                     document.getElementById('selectGrilleRetroaction')?.value;
-    const cartoucheId = document.getElementById('selectCartouche')?.value;
-
-    await afficherFormulairePDFInline({
-        grilleId: grilleId,
-        cartoucheId: cartoucheId
-    });
-}
-
-/**
  * BETA 96.1: Affiche le formulaire PDF depuis la section Productions
  * Affiche le formulaire inline dans la zone principale
  */
@@ -4322,16 +3634,12 @@ async function ouvrirApercuPDFDepuisInline() {
 }
 
 // Exposer les nouvelles fonctions globalement
-window.afficherFormulairePreparationPDF = afficherFormulairePreparationPDF;
 window.fermerFormulairePreparationPDF = fermerFormulairePreparationPDF;
-window.chargerOptionsPreparationPDF = chargerOptionsPreparationPDF;
 window.mettreAJourOptionsPreparationPDF = mettreAJourOptionsPreparationPDF;
 window.ouvrirApercuPDF = ouvrirApercuPDF;
 window.rafraichirApercuPDF = rafraichirApercuPDF;
 window.fermerModalApercuPDF = fermerModalApercuPDF;
 window.exporterPDFDepuisApercu = exporterPDFDepuisApercu;
-window.afficherFormulairePDFDepuisEchelle = afficherFormulairePDFDepuisEchelle;
-window.afficherFormulairePDFDepuisCartouche = afficherFormulairePDFDepuisCartouche;
 window.afficherFormulairePDFDepuisProduction = afficherFormulairePDFDepuisProduction;
 // Modal de préparation PDF (Beta 96.1) — exportée plus haut (#587 : une seule pose).
 // Formulaire inline de préparation PDF (Beta 96.1)
