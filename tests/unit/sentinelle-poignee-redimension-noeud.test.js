@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { suitDansLaFonction } from './_helpers/tranche.js';
+import { suitDansLaFonction, tranche } from './_helpers/tranche.js';
 
 // Poignée de redimensionnement des blocs (exercice d'alignement 601-101,
 // 6 août 2026). Deux comportements, selon la nature du bloc :
@@ -112,9 +112,11 @@ describe('Poignée · mécanique', () => {
     it('le double-clic rend la main à la taille automatique', () => {
         // Sans retour possible, un bloc retaillé cesserait définitivement de
         // suivre son contenu.
-        expect(carte).toMatch(
-            /poignee\.addEventListener\('dblclick'[\s\S]{0,400}delete donnees\.metadata\.largeur/
-        );
+        // #616 (8 déc. 2026) : par branche, plus par distance — le retrait vit DANS le gestionnaire
+        // du double-clic, pas à moins de 400 caractères de sa pose.
+        const gestionnaire = tranche(carte, "poignee.addEventListener('dblclick', function(e) {", '\n        });')
+            .replace(/\/\/[^\n]*/g, '');
+        expect(gestionnaire).toContain('delete donnees.metadata.largeur;');
         expect(suitDansLaFonction(carte, /dblclick/, /el\.style\.width = '';/)).toBe(true);   // #616 : ordre dans la fonction, plus une distance
     });
 
