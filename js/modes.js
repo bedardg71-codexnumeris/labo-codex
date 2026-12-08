@@ -141,10 +141,17 @@ async function changerMode(nouveauMode) {
  * Rafraîchit le contenu affiché selon le mode actif
  * SANS recharger toute la page
  */
+/** 8 déc. 2026 : l'en-tête suit le mode (nom d'insecte du groupe en anonymisation, numéro sinon). */
+function _rafraichirEnteteSelonMode() {
+    if (typeof window.peuplerDropdownGroupeCoursActif === 'function') window.peuplerDropdownGroupeCoursActif();
+}
+
 function rafraichirContenuSelonMode() {
 
     // Sauvegarder la sous-section active
     const sousSectionSauvegardee = sousSectionActive;
+
+    _rafraichirEnteteSelonMode();
 
     // Déclencher l'événement AVANT le rafraîchissement
     window.dispatchEvent(new CustomEvent('modeChanged', {
@@ -1469,6 +1476,34 @@ function anonymiserGroupe(groupe) {
 }
 
 /**
+ * Mode anonymisé (Grégoire, 8 déc. 2026, 12 h 10) — LE NOM D'INSECTE D'UN GROUPE. Le sélecteur de l'en-tête
+ * montrait le vrai numéro du groupe (« 601-101 · gr. 00007 ») ; « Groupe 1 » aurait pu nommer un vrai groupe.
+ * Un nom d'insecte, dans l'ordre des groupes-cours du trimestre (puis les autres numéros, triés), d'une liste fixe ;
+ * aucun chiffre. Calculé à l'affichage, jamais écrit : le même numéro rend le même nom partout où on l'appelle.
+ * Les quatre premiers sont ceux de la décision ; la suite est PROPOSÉE (rapport du 8 déc., MOT PROPOSÉ).
+ */
+const INSECTES_GROUPES = ['Abeille', 'Libellule', 'Coccinelle', 'Grillon', 'Fourmi', 'Papillon', 'Luciole', 'Cigale',
+    'Bourdon', 'Sauterelle', 'Mante', 'Scarabée', 'Criquet', 'Guêpe', 'Phasme', 'Puceron'];
+
+/**
+ * @param {string} groupeNum - le numéro du groupe (« 00007 », « 7 »)
+ * @param {Array} [groupesCours] - les groupes-cours du trimestre (défaut : `cle('groupesCours')`)
+ * @param {Array} [etudiants] - les fiches du trimestre (défaut : `cle('groupeEtudiants')`)
+ * @returns {string} « Groupe Abeille » ; au-delà de la liste, « Groupe masqué »
+ */
+function nomAnonymeDuGroupe(groupeNum, groupesCours, etudiants) {
+    const norm = (g) => (typeof normaliserNumeroGroupe === 'function' ? normaliserNumeroGroupe(g) : String(g || ''));
+    const cible = norm(groupeNum);
+    const gcs = groupesCours || db.getSync(cle('groupesCours'), []) || [];
+    const fiches = etudiants || db.getSync(cle('groupeEtudiants'), []) || [];
+    const ordre = [];
+    gcs.forEach(gc => { const n = gc && gc.groupeNum ? norm(gc.groupeNum) : ''; if (n && !ordre.includes(n)) ordre.push(n); });
+    const autres = [...new Set(fiches.map(e => (e && e.groupe ? norm(e.groupe) : '')).filter(n => n && !ordre.includes(n)))].sort();
+    const rang = ordre.concat(autres).indexOf(cible);
+    return rang >= 0 && rang < INSECTES_GROUPES.length ? `Groupe ${INSECTES_GROUPES[rang]}` : 'Groupe masqué';
+}
+
+/**
  * Anonymise les données selon leur type
  * @param {string} cle - Type de données (groupeEtudiants, evaluationsSauvegardees, etc.)
  * @param {Array|Object} donnees - Données à anonymiser
@@ -1744,6 +1779,8 @@ window.ecrireEtAnnoncer = ecrireEtAnnoncer;
 window.annoncerEcritureUsager = annoncerEcritureUsager;
 window.anonymiserNom = anonymiserNom;
 window.anonymiserGroupe = anonymiserGroupe;
+window.nomAnonymeDuGroupe = nomAnonymeDuGroupe;   // 8 déc. 2026 : l'en-tête en mode anonymisé
+window.INSECTES_GROUPES = INSECTES_GROUPES;
 // 14 sept. 2026 : lu par la liste d'élèves du Cadre (trimestre-v2-etudiants.js), qui
 // affichait les vrais noms en anonymisation. Sans cet export, le nom est privé à cette IIFE.
 window.anonymiserDonnees = anonymiserDonnees;

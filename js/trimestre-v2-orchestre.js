@@ -68,6 +68,17 @@ function horaireSansSession(nomHoraire, session) {
     return reste;
 }
 
+/**
+ * Le libellé principal d'un groupe-cours dans l'en-tête (« 601-101 · gr. 00007 »). 8 déc. 2026 (Grégoire, 12 h 10) :
+ * en mode anonymisé, le nom d'insecte du groupe (`nomAnonymeDuGroupe`, modes.js), jamais son numéro.
+ */
+function _libellePrincipalGroupeEntete(sigle, groupe, groupesCours) {
+    if (db.getSync('modeApplication', 'normal') === 'anonymisation') {
+        return [sigle, nomAnonymeDuGroupe(groupe, groupesCours)].filter(Boolean).join(' · ');
+    }
+    return sigle ? `${sigle} · gr. ${groupe}` : `Groupe ${groupe}`;
+}
+
 async function peuplerDropdownGroupeCoursActif() {
     const selectHeader = document.getElementById('selectGroupeCoursHeader');
     if (!selectHeader) return;
@@ -131,7 +142,7 @@ async function peuplerDropdownGroupeCoursActif() {
             const groupe = gc.groupeNum || '00001';
 
             // 🆕 FIX (9 jan 2026) : Libellé lisible même sans cours
-            const principal = sigle ? `${sigle} · gr. ${groupe}` : `Groupe ${groupe}`;
+            const principal = _libellePrincipalGroupeEntete(sigle, groupe, tousGroupesCours);
             const secondaire = joindre(horaireSansSession(hor.nom, session), session);
 
             const selected = gcActif && !gcActif.modeCours && gc.id === gcActif.id ? ' selected' : '';
