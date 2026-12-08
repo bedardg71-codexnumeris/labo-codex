@@ -46,9 +46,6 @@
         { "nom": "chargerListeGrillesTemplates", "type": "async function", "ligne": 127, "role": "Charge la liste des grilles dans le sélecteur" },
         { "nom": "chargerGrilleTemplate", "type": "async function", "ligne": 162, "role": "Charge une grille spécifique pour édition" },
         { "nom": "afficherFormCritere", "type": "function", "ligne": 247, "role": "Affiche le formulaire d'ajout/modification d'un critère" },
-        { "nom": "sauvegarderCritere", "type": "async function", "ligne": 312, "role": "Enregistre un critère dans la grille en cours" },
-        { "nom": "sauvegarderEtFermer", "type": "async function", "ligne": 414, "role": "Sauvegarde le critère puis ferme le formulaire" },
-        { "nom": "annulerAjoutCritere", "type": "function", "ligne": 439, "role": "Annule l'ajout/modification de critère" },
         { "nom": "modifierCritere", "type": "function", "ligne": 468, "role": "Lance la modification d'un critère existant" },
         { "nom": "supprimerCritere", "type": "async function", "ligne": 499, "role": "Supprime un critère après confirmation" },
         { "nom": "afficherListeCriteres", "type": "function", "ligne": 539, "role": "Affiche tous les critères d'une grille" },
@@ -61,8 +58,7 @@
         { "nom": "supprimerGrille", "type": "async function", "ligne": 926, "role": "Supprime une grille après confirmation" },
         { "nom": "dupliquerGrille", "type": "async function", "ligne": 978, "role": "Duplique une grille depuis le modal" },
         { "nom": "getTypeCritereLabel", "type": "function", "ligne": 1185, "role": "Retourne le libellé d'un type de critère" },
-        { "nom": "calculerTotalPonderationCriteres", "type": "function", "ligne": 1216, "role": "Calcule et affiche le total des pondérations" },
-        { "nom": "enregistrerCommeGrille", "type": "function", "ligne": 1252, "role": "Alias de sauvegarde (compatibilité)" }
+        { "nom": "calculerTotalPonderationCriteres", "type": "function", "ligne": 1216, "role": "Calcule et affiche le total des pondérations" }
       ]
     }
   }
