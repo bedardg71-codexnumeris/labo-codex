@@ -74,7 +74,8 @@ describe('rien ne déborde : la publication ne contient que la liste blanche', (
         // demande de changer ce banc, délibérément.
         const racinePubliee = [...new Set([...fichiers].map((f) => f.split('/')[0]))].sort();
         // ⚠ ESSAI SEULEMENT (`apercu/essai-parcours`, 20 nov. 2026) : `departs.html` et `departs/`, les codex de départ.
-        expect(racinePubliee).toEqual(['autocollants', 'css', 'departs', 'departs.html', 'icons', 'img', 'index.html', 'js', 'libs',
+        // ⚠ ESSAI SEULEMENT (`essai/police-luciole`, 7 déc. 2026) : `fonts/`, la police Luciole.
+        expect(racinePubliee).toEqual(['autocollants', 'css', 'departs', 'departs.html', 'fonts', 'icons', 'img', 'index.html', 'js', 'libs',
             'styles.css', 'version.js', 'version.json']);
     });
 
