@@ -41,7 +41,7 @@ body.vue-simple #bandeau-mise-a-jour [data-action="afficherModalNouveautes"] {
 .entete-menu-filet {
     height: 1px;
     margin: 6px 12px;
-    background: rgba(106, 172, 184, 0.2);
+    background: color-mix(in srgb, var(--accent-primaire) 20%, transparent);
 }
 
 .entete-menu-vue {

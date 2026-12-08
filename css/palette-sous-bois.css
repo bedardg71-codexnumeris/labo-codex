@@ -21,14 +21,14 @@
     --texte-principal: #e2eadb;          /* 12,8:1 sur la carte */
     --texte-secondaire: #9fb39f;         /* 7,1:1 sur la carte */
     --texte-muted: #93a893;              /* 6,2:1 sur la carte, 5,1:1 sur l'élément */
-    --accent-primaire: #b4dc6a;          /* 10,1:1 sur la carte */
+    --accent-primaire: #a9d46f;          /* la luciole du logo, 9,5:1 sur la carte */
     --orange-accent: #e3b45a;            /* le secondaire ambre, 8,2:1 sur la carte */
 
     /* Les anciens bleus et sarcelles, qui servent encore partout */
     --bleu-principal: #1f3a28;
     --bleu-fonce: #0e1913;
     --bleu-moyen: #2a4632;
-    --bleu-clair: #b4dc6a;
+    --bleu-clair: #a9d46f;
     --bleu-leger: #7fa05a;
     --bleu-carte: #1b2e21;
     --bleu-pale: #16261c;
@@ -37,7 +37,7 @@
     --sarcelle-principal: #1f3a28;
     --sarcelle-fonce: #0e1913;
     --sarcelle-moyen: #2a4632;
-    --sarcelle-clair: #b4dc6a;
+    --sarcelle-clair: #a9d46f;
     --sarcelle-leger: #7fa05a;
     --sarcelle-carte: #1b2e21;
     --sarcelle-pale: #142219;
@@ -74,6 +74,21 @@
     --entete-texte-pale: #bccbb4;        /* 6,1:1 sur la bande pâle */
     --entete-bande-pale: rgba(180, 220, 106, 0.08);
     --bg-bandeau-mediane: #172a1e;
+    /* Rôles ajoutés par l'essai « Rôles de couleur » (8 déc. 2026, page validée par Grégoire) */
+    --secondaire: #e3b45a;               /* ambre : repères, graphiques, boutons secondaires */
+    --accent-survol: #c2e48e;
+    --texte-sur-plein: #ffffff;
+    --bordure-pleine: #5c7a60;           /* contour plein, filets pointillés */
+    /* Attention : l'orange, distinct de l'ambre */
+    --alerte-fond-attention: rgba(240, 138, 75, 0.12);
+    --alerte-bordure-attention: #f08a4b;
+    --alerte-texte-attention: #f4a374;   /* 7,6:1 sur la carte */
+    /* L'aide est un usage de l'accent : la même luciole, en aplat */
+    --acc-fond: #a9d46f;
+    --acc-surface: #9cc961;
+    --acc-surface-hover: #8fbd54;
+    --icone-aide-config: #a9d46f;
+    --nav-actif: #a9d46f;
 }
 
 body {
@@ -129,6 +144,14 @@ body.mode-clair {
 
     --btn-principal: #1f3a24;            /* blanc dessus : 12,4:1 */
     --btn-principal-hover: #2c5030;
+    --secondaire: #80560c;
+    --accent-survol: #3e6418;
+    --texte-sur-plein: #ffffff;
+    --bordure-pleine: #a9b8a2;
+    --alerte-fond-attention: rgba(163, 70, 15, 0.08);
+    --alerte-bordure-attention: #a3460f;
+    --alerte-texte-attention: #a3460f;   /* 5,5:1 sur la page */
+    --pastille-attention-fond: #a3460f;
 
     /* L'en-tête garde la nuit de Sous-bois */
     --entete-fond: linear-gradient(135deg, #0a140e 0%, #13221a 45%, #1b3024 75%, #0d1811 100%);

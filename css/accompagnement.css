@@ -125,14 +125,14 @@ nav [data-tooltip],
 }
 
 @keyframes tooltip-pulse {
-    0%, 100% { outline-color: color-mix(in srgb, var(--accent-primaire, #6aacb8) 40%, transparent); }
-    50%      { outline-color: color-mix(in srgb, var(--accent-primaire, #6aacb8) 80%, transparent); }
+    0%, 100% { outline-color: color-mix(in srgb, var(--accent-primaire, var(--accent-primaire)) 40%, transparent); }
+    50%      { outline-color: color-mix(in srgb, var(--accent-primaire, var(--accent-primaire)) 80%, transparent); }
 }
 
 .tooltip-cible-active {
-    outline: 4px solid var(--accent-primaire, #6aacb8);
+    outline: 4px solid var(--accent-primaire, var(--accent-primaire));
     outline-offset: -4px;
-    box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--accent-primaire, #6aacb8) 15%, transparent);
+    box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--accent-primaire, var(--accent-primaire)) 15%, transparent);
     animation: tooltip-pulse 1.8s ease-in-out infinite;
     transition: outline-color 0.2s ease;
 }
@@ -730,9 +730,9 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
 .aide-lien-voir-aussi {
     display: inline-block;
     padding: 6px 12px;
-    background: rgba(106, 172, 184, 0.15);
-    color: var(--accent-primaire, #6aacb8);
-    border: 1px solid rgba(106, 172, 184, 0.3);
+    background: color-mix(in srgb, var(--accent-primaire) 15%, transparent);
+    color: var(--accent-primaire, var(--accent-primaire));
+    border: 1px solid color-mix(in srgb, var(--accent-primaire) 30%, transparent);
     border-radius: var(--radius-petit, 4px);
     font-size: 0.85rem;
     cursor: pointer;
@@ -740,7 +740,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
 }
 
 .aide-lien-voir-aussi:hover {
-    background: rgba(106, 172, 184, 0.25);
+    background: color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     color: #8ecad6;
 }
 
@@ -764,8 +764,8 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
    ================================================================= */
 
 .bulle-decouverte {
-    background: var(--bleu-tres-pale, #0c1a22);
-    border: 1px solid var(--accent-primaire, #6aacb8);
+    background: var(--bleu-tres-pale, var(--surface-page));
+    border: 1px solid var(--accent-primaire, var(--accent-primaire));
     border-radius: var(--radius-moyen, 8px);
     padding: 10px 14px;
     font-size: 0.88rem;
@@ -828,7 +828,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
     padding: 12px 14px;
     background: var(--surface-carte);
     color: var(--texte-principal);
-    border: 1px solid var(--bordure, rgba(106, 172, 184, 0.25));
+    border: 1px solid var(--bordure, color-mix(in srgb, var(--accent-primaire) 25%, transparent));
     border-left: 3px solid var(--acc-fond);
     border-radius: 6px;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
@@ -920,7 +920,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
 .glossaire-filtre {
     padding: 6px 14px;
     background: transparent;
-    border: 1px solid var(--bordure, rgba(106, 172, 184, 0.25));
+    border: 1px solid var(--bordure, color-mix(in srgb, var(--accent-primaire) 25%, transparent));
     border-radius: 999px;
     color: var(--texte-principal);
     cursor: pointer;
@@ -975,7 +975,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
     display: flex;
     gap: 8px;
     font-size: 0.8rem;
-    color: var(--texte-secondaire, #8aa4b0);
+    color: var(--texte-secondaire, var(--texte-secondaire));
 }
 
 .glossaire-fiche-categorie {
@@ -994,8 +994,8 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
 .glossaire-fiche-etape-croisement   { background: rgba(239, 179, 50, 0.12); color: #b78300; }
 .glossaire-fiche-etape-observation  { background: rgba(34, 180, 120, 0.12); color: #138055; }
 .glossaire-fiche-etape-competence   { background: rgba(180, 100, 230, 0.12); color: #7a2dbf; }
-.glossaire-fiche-etape-transversal  { background: rgba(127, 127, 127, 0.1); color: var(--texte-secondaire, #8aa4b0); }
-.glossaire-fiche-etape-interface    { background: rgba(127, 127, 127, 0.1); color: var(--texte-secondaire, #8aa4b0); }
+.glossaire-fiche-etape-transversal  { background: rgba(127, 127, 127, 0.1); color: var(--texte-secondaire, var(--texte-secondaire)); }
+.glossaire-fiche-etape-interface    { background: rgba(127, 127, 127, 0.1); color: var(--texte-secondaire, var(--texte-secondaire)); }
 
 .glossaire-fiche-definition p {
     margin: 0 0 10px 0;
@@ -1009,11 +1009,11 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
 .glossaire-fiche-voir {
     margin-top: 10px;
     font-size: 0.85rem;
-    color: var(--texte-secondaire, #8aa4b0);
+    color: var(--texte-secondaire, var(--texte-secondaire));
 }
 
 .glossaire-vide {
-    color: var(--texte-secondaire, #8aa4b0);
+    color: var(--texte-secondaire, var(--texte-secondaire));
     font-style: italic;
     text-align: center;
     padding: 24px;

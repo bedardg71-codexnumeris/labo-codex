@@ -244,7 +244,7 @@ body.mode-clair {
     cursor: pointer;
 }
 .parcours-bulle-etape-rang { flex: none; min-width: 1.4em; color: var(--texte-secondaire); font-variant-numeric: tabular-nums; }
-.parcours-bulle-etape:hover:not(:disabled) { background: rgba(106, 172, 184, 0.15); }
+.parcours-bulle-etape:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-primaire) 15%, transparent); }
 .parcours-bulle-etape:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: -2px; }
 .parcours-bulle-etape:disabled { color: var(--texte-secondaire); opacity: 0.6; cursor: default; }
 .parcours-bulle-etape[aria-current="step"] { font-weight: 600; box-shadow: inset 0 0 0 1px var(--bordure-moyenne); }
@@ -587,7 +587,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
     cursor: pointer;
 }
 
-.assistance-fermer:hover { background: rgba(106, 172, 184, 0.15); }
+.assistance-fermer:hover { background: color-mix(in srgb, var(--accent-primaire) 15%, transparent); }
 .assistance-fermer:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-ring-color); outline: none; }
 .assistance-fermer img { width: 18px; height: 18px; }
 
@@ -676,7 +676,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
 }
 
 .assistance-modele-bouton:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
-.assistance-modele-bouton:hover { background: rgba(106, 172, 184, 0.15); }
+.assistance-modele-bouton:hover { background: color-mix(in srgb, var(--accent-primaire) 15%, transparent); }
 .assistance-modele-bouton.assistance-parcours-bouton--plein:hover { background: var(--acc-surface); }
 
 /* « Remettre la démo à neuf » : un geste discret, au-dessus de la liste. */
@@ -693,7 +693,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
     cursor: pointer;
 }
 
-.assistance-demo-neuf:hover { background: rgba(106, 172, 184, 0.15); }
+.assistance-demo-neuf:hover { background: color-mix(in srgb, var(--accent-primaire) 15%, transparent); }
 .assistance-demo-neuf:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
 
 .assistance-intitule {
@@ -866,7 +866,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
    dessous, ne pulse pas : on ne le touche pas. */
 .assistance-parcours-bouton--appel { animation: parcours-pulsation 2.6s ease-in-out infinite; }
 
-.assistance-parcours-bouton:hover { background: rgba(106, 172, 184, 0.15); }
+.assistance-parcours-bouton:hover { background: color-mix(in srgb, var(--accent-primaire) 15%, transparent); }
 
 .assistance-parcours-bouton--plein:hover { background: var(--acc-surface); }
 
@@ -921,7 +921,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
     width: 40px;
     height: 24px;
     border-radius: 12px;
-    background: rgba(106, 172, 184, 0.35);
+    background: color-mix(in srgb, var(--accent-primaire) 35%, transparent);
     transition: background-color 0.15s ease;
 }
 
