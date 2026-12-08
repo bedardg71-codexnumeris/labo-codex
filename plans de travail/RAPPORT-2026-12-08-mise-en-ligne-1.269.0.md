@@ -211,3 +211,46 @@ Ces quatre bancs n'étaient pas dans la liste du balayage large : à y ajouter.
 Relevés hors dépôt : `~/Library/Caches/labo-codex-verdict/assemblage-1.269.0/` (`reprise/balayage.tsv`, `reprise/journaux/`, `juger-52bb0497e.txt`, `rouges.mjs`, `tour.sh`, `repere.sh`). Mémoire libre à 72 % après les mesures sur `main` : pas de redémarrage à prévoir pour un balayage, à relever avant un verdict.
 
 Décision qui remonte à Grégoire : aucune pour l'instant. Les corrections du § S3 sont du réglage de mise en page et de contraste ; si l'une demandait de changer l'orange brûlé lui-même (fixé le 30 octobre), elle lui reviendrait.
+
+---
+
+# Troisième reprise (8 décembre, 18 h 33 à 18 h 55) — sommet `97e1f63ab`
+
+**Issue : ARRÊT à l'étape 2 (un banc corrigé reste rouge). Rien n'est parti.** `main` reste à `bf22d44fa`, la 1.268.0 reste en ligne, la demande n° 95 reste ouverte. Vitest, balayage large et verdict : non lancés. Aucun cas de délégation exercé, rien n'est entré à la base. Grégoire a demandé à 18 h 45 de finir l'étape en cours puis d'arrêter : le second passage des quatre bancs et `jeu-fourni-operations` n'ont pas été joués.
+
+## T1. Ouverture
+
+| Mesure | Attendu | Mesuré |
+|---|---|---|
+| `origin/main` | `bf22d44fa` | `bf22d44fa` |
+| `origin/essai/accueil-aujourdhui` | `97e1f63ab` | `97e1f63ab` |
+| `main` ancêtre de la branche | oui | oui |
+| `version.json` | 1.269.0, build `1208-1821` | 1.269.0, build `1208-1821` |
+| Arbre `../labo-codex-1.269.0` | avance rapide, propre | avancé de `e50e4ad5c` à `97e1f63ab`, propre |
+
+Mac redémarré à 18 h 31, sur secteur, 88 % de mémoire libre. Charge à 44 à 18 h 34 (suites du démarrage), à 5,8 à 18 h 37, avant le premier banc. Applications relevées par `ps` : Terminal, OneDrive, Little Snitch ; ni Chrome, ni Teams, ni Drift, ni l'application Claude.
+
+## T2. Les quatre bancs, premier passage sous WebKit
+
+Un à un, sous `caffeinate -i`, gardes de charge (6) et de mémoire (60 %). Mémoire libre : 88 % avant, 83 % après.
+
+| Banc | Résultat | Lecture |
+|---|---|---|
+| `seuils-une-source` | 6 verts sur 6 (8 s) | l'essai :112 passe |
+| `barre-outils-compacte` | 30 verts sur 30 (93 s) | les essais :284 et :479 passent |
+| `carte-aide-materiel-2026-11-13` | 8 verts, 1 rouge : I1 à 1180 × 820 | ce rouge est **à la base** (`scripts/playwright-baseline.json`, lignes 7 et 46) et figurait déjà aux échecs connus du verdict de `52bb0497e` ; l'essai corrigé, I2 à 820 × 1180, passe |
+| `dissection-ipad-2026-11-12` | 6 verts, **1 rouge hors base : P4 · P5 · P6 à 1180 × 820**, deux essais sur deux (706 s) | l'essai à 820 × 1180 passe ; celui à 1180 × 820 expire à 300 s |
+
+## T3. Le rouge de `dissection-ipad`, P4 · P5 · P6 à 1180 × 820
+
+Mesuré (journal de Playwright, les deux essais identiques) : le clic sur `#materiel-dissection [data-action="materielDissection.collerAutre"]` (« Quitter l'exemple ») n'aboutit jamais. Le bouton est visible, actif et stable ; après défilement, `#parcours-bulle` intercepte le pointeur, 560 tentatives de suite jusqu'au délai de 300 s. La bulle en place est « Ta grille, pas à pas », dont le texte dit : « Regarde chaque étiquette, puis la grille lue en dessous ; touche ensuite « Quitter l'exemple ». »
+
+Lecture (inférence, positions non mesurées) : à 1180 × 820, la bulle recouvre le bouton qu'elle demande de toucher. Le verdict de `52bb0497e` notait ce même essai « délai de 300 s, sans message, à lire après correction du précédent » : la retouche du harnais (`flecheVersMorceau`) a levé le rouge à 820 × 1180 et laisse voir celui-ci. Vert sur `main` (mesuré à la seconde reprise, § S3).
+
+Ce rouge ne relève ni de la règle 18.1 (vert sur `main`) ni de la règle 18.2 (une bulle qui couvre son bouton se voit à l'écran) : règle 18.3, arrêt. Les coordonnées de la bulle et du bouton restent à relever : la trace du second essai est dans `tests/test-results/` de l'arbre à part (non suivie).
+
+## T4. Pour repartir
+
+À corriger dans le nuage : le placement de la bulle « Ta grille, pas à pas » à 1180 × 820 dans l'exemple étiqueté, avec Luciole. Puis reprendre ce mandat à l'étape 2 sur le nouveau sommet (les quatre bancs deux fois, `jeu-fourni-operations` une fois).
+
+Relevés hors dépôt : `~/Library/Caches/labo-codex-verdict/assemblage-1.269.0/troisieme/` (`quatre.tsv`, `journaux/`).
