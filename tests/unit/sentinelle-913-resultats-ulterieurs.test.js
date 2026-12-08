@@ -44,7 +44,9 @@ async function exporter(resultats, registre) {
         const issue = await b.win.exporterFormatRecherche({ cleSecrete: 'CLE-DE-BANC-0123456789abcdefghij' });
         expect(issue, JSON.stringify(issue)).toMatchObject({ success: true });
         const fichier = JSON.parse(blobs[0]);
-        const table = JSON.parse(blobs[1]);
+        // #1060 (8 déc. 2026) : la table ne se télécharge plus ; elle est gardée sous `tableCorrespondance_<trimestre>`.
+        expect(blobs).toHaveLength(1);
+        const table = store.tableCorrespondance_test;
         const parDA = Object.fromEntries(fichier.observations.etudiants.map((e) => [table.correspondances[e.id_anonyme], e]));
         return { texte: blobs[0], fichier, table, parDA };
     } finally {

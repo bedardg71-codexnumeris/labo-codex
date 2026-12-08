@@ -152,3 +152,30 @@ Jeton : `js/trimestres.js?v=20261208a`.
 1. Entre dans la démo, puis Réglages › Données › « Captures et recherche » › « Générer l'export anonymisé ». Deux fichiers se téléchargent.
 2. Ouvre le fichier qui contient « anonyme » dans son nom et cherche « Recalculer les captures ». Attendu : une phrase qui dit de cliquer ce bouton avant d'exporter si des copies ont été déclarées non recevables depuis.
 3. Dans le même fichier, cherche « plagiat ». Attendu : la copie plagiée de la démo n'a ni niveaux ni note (`criteres` vide, `note_finale` à `null`).
+
+## 10. #1060 : la table de correspondance à part (8 déc. 2026)
+
+Ta décision (« Oui », 11 h 50) : la table qui relie chaque code anonyme au vrai DA ne se télécharge plus avec l'export.
+
+**Ce qui a changé**
+
+- `exporterFormatRecherche` (`js/trimestres.js`) ne télécharge plus que le fichier anonyme. La table reste gardée dans l'application sous `tableCorrespondance_<trimestre>` (clé et contenu inchangés ; chaque export la remplace, comme avant).
+- Nouveau bouton, Réglages › Données › « Captures et recherche », sous « Générer l'export anonymisé » : « Télécharger la table de correspondance ». Il ouvre une mise en garde ; rien ne part sans « Télécharger ». Sans export préalable, un message le dit.
+- La fenêtre de résultat de `lancerExportRecherche` (que rien n'appelle encore, trouvaille du § 6) et l'Aide (« Ce qui sort de l'application ») disent désormais la même chose.
+- Pas de chiffrement de la table : non décidé, hors de cette réponse.
+- Stock : les tables déjà téléchargées chez les gens restent dans leurs Téléchargements ; rien n'est réécrit.
+
+**Textes que lit l'enseignant·e, `MOT PROPOSÉ 2026-12-08`** (à corriger si tu veux)
+
+- Bouton : « Télécharger la table de correspondance ».
+- Mise en garde : « Cette table relie chaque code anonyme au vrai numéro de DA. Garde-la sur ton ordinateur et ne l'envoie jamais avec l'export pour la recherche. » Boutons « Annuler » et « Télécharger ».
+- Sans export : « Aucune table de correspondance. Génère d'abord l'export anonymisé : la table de ce trimestre est créée en même temps. »
+- Aide, paragraphe de l'export : « … un fichier qui ne porte ni nom ni DA ; chaque DA y devient un code tiré d'une clé secrète. La table de correspondance (« …_PRIVE_… »), qui garde cette clé et le DA de chaque code, reste dans l'application : « Télécharger la table de correspondance » la donne à part. Elle est nominative : ne l'envoie jamais avec l'export. Chaque export tire une nouvelle clé. » (Le fichier TEXTES du 28 oct. reste intact ; la retouche est appliquée dans sa sentinelle.)
+
+**Tests**
+
+- Vitest : quatre essais neufs (`sentinelle-export-recherche-format-1-4`, bloc #1060) : un seul fichier à l'export, table gardée ; « Annuler » ne donne rien ; confirmée, la table part telle que gardée, rien n'est écrit ; sans export, un message et aucun fichier. Trois bancs qui lisaient la table comme second téléchargement la lisent dans la base (`sentinelle-902`, `sentinelle-913`, `eleve-supprime-masque-1013`). Break-tests : téléchargement d'office remis, 41 rouges ; confirmation sautée, 1 rouge ; code remis à l'octet près.
+- Vitest entier : 13 924 / 13 925 ; seul rouge, l'anti-cache (§ 9), qui tombe à la release.
+- Chromium : `export-recherche-format-1-4.spec.js` joue le vrai bouton (mise en garde, « Annuler », puis « Télécharger ») ; l'horloge de la page est tenue et avancée de 2 s pour prouver qu'aucun second fichier ne suit (break-test : l'ancien téléchargement remis, rouge). `eleve-supprime-masque-1013.spec.js` vert.
+
+**Geste pour toi sur l'aperçu** (en plus des trois du § 9) : après « Générer l'export anonymisé », un seul fichier arrive. Touche « Télécharger la table de correspondance » : la mise en garde s'ouvre ; « Annuler » ne télécharge rien, « Télécharger » donne le fichier `…_PRIVE_…`.

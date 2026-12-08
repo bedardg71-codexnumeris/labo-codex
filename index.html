@@ -9704,6 +9704,10 @@
                                 <button class="btn btn-principal" data-action="exporterFormatRecherche">
                                     Générer l'export anonymisé
                                 </button>
+                                <!-- #1060 (8 déc. 2026) : la table ne part plus avec l'export ; à part, sur demande, après une mise en garde. MOT PROPOSÉ 2026-12-08 -->
+                                <button class="btn btn-neutre" data-action="telechargerTableCorrespondance">
+                                    Télécharger la table de correspondance
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -11432,7 +11436,7 @@
 
                             <p>«&nbsp;Exporter la synthèse (CSV)&nbsp;», dans Suivi › Groupe, carte «&nbsp;Résultats finaux&nbsp;»&nbsp;: une ligne par étudiant·e du groupe-cours actif (DA, nom, groupe, pratique, note finale arrondie à l'entier), pour reporter les notes dans Léa. Le fichier est nominatif&nbsp;: garde-le sur ton appareil.</p>
 
-                            <p>«&nbsp;Générer l'export anonymisé&nbsp;», dans Réglages › Données, pour la recherche en éducation&nbsp;: deux fichiers. Le premier ne porte ni nom ni DA&nbsp;; chaque DA y devient un code tiré d'une clé secrète. Le second, la table de correspondance («&nbsp;…_PRIVE_…&nbsp;»), garde cette clé et le DA de chaque code&nbsp;: il est nominatif et ne se partage pas. Chaque export tire une nouvelle clé.</p>
+                            <p>«&nbsp;Générer l'export anonymisé&nbsp;», dans Réglages › Données, pour la recherche en éducation&nbsp;: un fichier qui ne porte ni nom ni DA&nbsp;; chaque DA y devient un code tiré d'une clé secrète. La table de correspondance («&nbsp;…_PRIVE_…&nbsp;»), qui garde cette clé et le DA de chaque code, reste dans l'application&nbsp;: «&nbsp;Télécharger la table de correspondance&nbsp;» la donne à part. Elle est nominative&nbsp;: ne l'envoie jamais avec l'export. Chaque export tire une nouvelle clé.</p><!-- #1060, MOT PROPOSÉ 2026-12-08 -->
 
                             <p>«&nbsp;Signaler&nbsp;», dans le menu de l'en-tête&nbsp;: le rapport contient ta description, ton prénom, la version, ton navigateur, la section ouverte, des comptes (étudiant·es, productions, évaluations), l'état du stockage et tes 20 derniers gestes, sans le texte de ce que tu as cliqué. S'y ajoutent des informations techniques, dont ton appareil, le cours actif et les dernières erreurs de l'application. Tu le relis avant de l'envoyer par courriel, de le copier ou de le télécharger.</p>
                         </div>
@@ -11750,7 +11754,7 @@
     <script src="js/demo-activation.js?v=20261202b"></script> <!-- Les encarts de la démo retirés (1er déc.) : la sortie n’a plus d’encart à retirer -->
 
     <!-- PRIORITÉ 2: Données de base -->
-    <script src="js/trimestres.js?v=20261208a"></script> <!-- Export recherche (8 déc.) : la copie non recevable part sans ses gestes d’annotation ; recalculer les captures avant d’exporter · Orthopédagogie, lot 1 (2 déc.) : la clé globale dossiersService · Standards sans portfolio, lot 2 (29 oct.) : l’export recherche nomme le pool (clés inchangées) · #1006 (4 oct.) : « Exporter les données » retiré, sans écran ni lecteur · Fusion #374 : clé journeesSansCours dans CLES_NAMESPACEES (5 août) -->
+    <script src="js/trimestres.js?v=20261208b"></script> <!-- Export recherche (8 déc.) : #1060, la table de correspondance à part, sur demande ; la copie non recevable part sans ses gestes d’annotation ; recalculer les captures avant d’exporter · Orthopédagogie, lot 1 (2 déc.) : la clé globale dossiersService · Standards sans portfolio, lot 2 (29 oct.) : l’export recherche nomme le pool (clés inchangées) · #1006 (4 oct.) : « Exporter les données » retiré, sans écran ni lecteur · Fusion #374 : clé journeesSansCours dans CLES_NAMESPACEES (5 août) -->
     <script src="js/productions-namespace-garde.js?v=20261005a"></script> <!-- E2 (4 oct.) : seul le trimestre qu'on fait revenir, le temps du geste, n'est pas jugé · #340 : garde-fou anti-contamination productions inter-trimestres (db.set/setSync) -->
     <script src="js/horaire-fusion.js?v=20260821a"></script> <!-- CT-04 : source unique de la fusion entités horaires → horaireHebdo (dédup par jour ET heure) -->
     <script src="js/trimestre.js?v=20261012a"></script> <!-- #368 relais : numérotation paquet de 5, golden master officiel (5 août) -->

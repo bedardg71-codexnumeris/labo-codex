@@ -76,7 +76,8 @@ function storeDuBanc() {
 async function exporter(store, preferences) {
     const blobs = [];
     function Blob(parts) { blobs.push(parts.join('')); }
-    const banc = monter(store || storeDuBanc(), {
+    const donnees = store || storeDuBanc();
+    const banc = monter(donnees, {
         modules: ['js/indices.js', 'js/trimestres.js'],
         globaux: Object.assign({ Blob, URL: { createObjectURL: () => 'blob:banc', revokeObjectURL() {} }, crypto: globalThis.crypto, TextEncoder },
             preferences ? { obtenirPreference: (nom) => preferences[nom] } : {})
@@ -84,8 +85,10 @@ async function exporter(store, preferences) {
     try {
         const issue = await banc.win.exporterFormatRecherche({ cleSecrete: 'CLE-DE-BANC-0123456789abcdefghij' });
         expect(issue, JSON.stringify(issue)).toMatchObject({ success: true });
+        // #1060 (8 déc. 2026) : un seul fichier part ; la table reste gardée dans l'application.
+        expect(blobs.length, 'seul le fichier anonymisé se télécharge').toBe(1);
         const fichier = JSON.parse(blobs[0]);
-        const table = JSON.parse(blobs[1]);
+        const table = donnees.tableCorrespondance_test;
         const versDA = table.correspondances;
         return { issue, texte: blobs[0], fichier, table, da: (id) => versDA[id] };
     } finally {
@@ -376,5 +379,69 @@ describe('le format : 1.4, et un lecteur du format 1.3 ne casse pas', () => {
         const { fichier } = await exporter(storeDuBanc(), { activerActionsRLO: true });
         expect(lecteur13(fichier, false)).toThrow(TypeError);
         expect(fichier.meta.champs_retires).toContain('observations.etudiants[].resultats_ulterieurs');
+    });
+});
+
+describe('#1060 — la table de correspondance ne part plus avec l\'export (décision de Grégoire, 8 déc. 2026)', () => {
+    function bancTable(store, reponse) {
+        const blobs = [];
+        const dialogues = { confirmations: [], informations: [] };
+        function Blob(parts) { blobs.push(parts.join('')); }
+        const banc = monter(store, {
+            modules: ['js/indices.js', 'js/trimestres.js'],
+            globaux: { Blob, URL: { createObjectURL: () => 'blob:banc', revokeObjectURL() {} }, crypto: globalThis.crypto, TextEncoder,
+                uiDialogues: {
+                    confirmerAction: async (o) => { dialogues.confirmations.push(o); return reponse; },
+                    informer: async (o) => { dialogues.informations.push(o); }
+                } }
+        });
+        return { banc, blobs, dialogues };
+    }
+
+    it('l\'export ne télécharge qu\'un fichier, sans DA ; la table est gardée sous `tableCorrespondance_<trimestre>`', async () => {
+        const store = storeDuBanc();
+        const { banc, blobs } = bancTable(store, true);
+        try {
+            await banc.win.exporterFormatRecherche({ cleSecrete: 'CLE-DE-BANC-0123456789abcdefghij' });
+            banc.avancer && banc.avancer(1000);
+        } finally { banc.restaurerHorloge(); }
+        expect(blobs).toHaveLength(1);
+        expect(blobs[0]).not.toContain(DA.ALICE);
+        expect(Object.values(store.tableCorrespondance_test.correspondances)).toContain(DA.ALICE);
+    });
+
+    it('« Télécharger la table de correspondance » : rien ne part sans confirmation après la mise en garde', async () => {
+        const store = storeDuBanc();
+        const { banc, blobs, dialogues } = bancTable(store, false);
+        try {
+            await banc.win.exporterFormatRecherche({ cleSecrete: 'CLE-DE-BANC-0123456789abcdefghij' });
+            expect(await banc.win.telechargerTableCorrespondance()).toBe(false);
+        } finally { banc.restaurerHorloge(); }
+        expect(blobs).toHaveLength(1);
+        expect(dialogues.confirmations).toHaveLength(1);
+        expect(dialogues.confirmations[0].message).toContain('ne l\'envoie jamais avec l\'export');
+    });
+
+    it('confirmée, elle part seule, telle que gardée ; rien n\'est écrit', async () => {
+        const store = storeDuBanc();
+        const { banc, blobs } = bancTable(store, true);
+        try {
+            await banc.win.exporterFormatRecherche({ cleSecrete: 'CLE-DE-BANC-0123456789abcdefghij' });
+            const avant = JSON.stringify(store);
+            expect(await banc.win.telechargerTableCorrespondance()).toBe(true);
+            expect(JSON.stringify(store)).toBe(avant);
+        } finally { banc.restaurerHorloge(); }
+        expect(blobs).toHaveLength(2);
+        expect(JSON.parse(blobs[1])).toEqual(store.tableCorrespondance_test);
+    });
+
+    it('sans export préalable : un message, aucun fichier', async () => {
+        const { banc, blobs, dialogues } = bancTable(storeDuBanc(), true);
+        try {
+            expect(await banc.win.telechargerTableCorrespondance()).toBe(false);
+        } finally { banc.restaurerHorloge(); }
+        expect(blobs).toHaveLength(0);
+        expect(dialogues.confirmations).toHaveLength(0);
+        expect(dialogues.informations).toHaveLength(1);
     });
 });

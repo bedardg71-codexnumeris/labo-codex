@@ -51,9 +51,15 @@ test('démo — « Générer l\'export anonymisé » : le format 1.4, par le vra
 
     const telechargements = [];
     page.on('download', (d) => telechargements.push(d));
+    // L'horloge de la page est tenue : on la fait avancer (sans pause) au-delà des 500 ms où l'ancien code lançait la table.
+    await page.clock.install();
     await bouton.click();
-    // Le bouton appelle `exporterFormatRecherche` directement : deux téléchargements, sans fenêtre de résultat.
-    await expect.poll(() => telechargements.length, { timeout: 20000 }).toBe(2);
+    // Le bouton appelle `exporterFormatRecherche` directement, sans fenêtre de résultat. #1060 (8 déc. 2026) : un seul
+    // téléchargement, le fichier anonyme ; la table de correspondance n'est plus téléchargée d'office.
+    await expect.poll(() => telechargements.length, { timeout: 20000 }).toBe(1);
+    await page.clock.runFor(2000);
+    await expect.poll(async () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(true))))).toBe(true);
+    expect(telechargements.map((d) => d.suggestedFilename()).join(' ')).not.toMatch(/PRIVE/);
 
     const anonyme = telechargements.find((d) => /_anonyme_/.test(d.suggestedFilename()));
     const texte = await lireTelechargement(anonyme);
@@ -92,6 +98,24 @@ test('démo — « Générer l\'export anonymisé » : le format 1.4, par le vra
         expect(texte, 'nom ' + e.nom).not.toContain(e.nom);
         expect(texte, 'prénom ' + e.prenom).not.toContain(e.prenom);
     }
+
+    // #1060 : « Télécharger la table de correspondance », à part ; la mise en garde d'abord, « Annuler » ne donne rien.
+    const boutonTable = page.locator('[data-action="telechargerTableCorrespondance"]');
+    await expect(boutonTable).toBeVisible();
+    await boutonTable.click();
+    const dialogue = page.locator('#overlay-ui-dialogue');
+    await expect(dialogue).toContainText('ne l\'envoie jamais avec l\'export');
+    await dialogue.getByRole('button', { name: 'Annuler' }).click();
+    await expect(dialogue).toHaveCount(0);
+    // Bien après les 500 ms où l'ancien code lançait la table : toujours un seul fichier.
+    expect(telechargements).toHaveLength(1);
+    await boutonTable.click();
+    await dialogue.getByRole('button', { name: 'Télécharger' }).click();
+    await expect.poll(() => telechargements.length, { timeout: 10000 }).toBe(2);
+    const prive = telechargements[1];
+    expect(prive.suggestedFilename()).toMatch(/^table_correspondance_.+_PRIVE_.+\.json$/);
+    const table = JSON.parse(await lireTelechargement(prive));
+    expect(Object.keys(table.correspondances).length).toBeGreaterThan(5);
     expect(erreurs).toEqual([]);
 });
 

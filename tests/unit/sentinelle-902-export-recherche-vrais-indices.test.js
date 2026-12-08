@@ -53,7 +53,8 @@ function storeDuBanc() {
 async function exporter(store, globauxEnPlus) {
     const blobs = [];
     function Blob(parts) { blobs.push(parts.join('')); }
-    const banc = monter(store || storeDuBanc(), {
+    const donnees = store || storeDuBanc();
+    const banc = monter(donnees, {
         modules: ['js/indices.js', 'js/trimestres.js'],
         globaux: {
             // Le `document` du banc sait déjà créer un lien cliquable ; on ne fournit que ce que le navigateur apporte.
@@ -64,8 +65,10 @@ async function exporter(store, globauxEnPlus) {
     try {
         const resultat = await banc.win.exporterFormatRecherche({ cleSecrete: 'CLE-DE-BANC-0123456789abcdefghij' });
         expect(resultat, JSON.stringify(resultat)).toMatchObject({ success: true });
-        expect(blobs.length, 'le fichier anonymisé et la table de correspondance').toBe(2);
-        return { texte: blobs[0], fichier: JSON.parse(blobs[0]), table: JSON.parse(blobs[1]) };
+        // #1060 (8 déc. 2026) : seul le fichier anonymisé se télécharge ; la table reste gardée dans l'application.
+        expect(blobs.length, 'le fichier anonymisé seul').toBe(1);
+        const table = Object.entries(donnees).find(([k]) => k.startsWith('tableCorrespondance_'))[1];
+        return { texte: blobs[0], fichier: JSON.parse(blobs[0]), table };
     } finally {
         banc.restaurerHorloge();
     }

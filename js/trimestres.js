@@ -2095,13 +2095,7 @@
             // 3. Déterminer le trimestre — refonte chantier B : on cible le trimestre
             // ACTIF (où vivent les données via le namespacing), plus celui qui était
             // embarqué dans le cours (le cours ne porte plus de période).
-            const trimestres = db.getSync('trimestres', []);
-            let trimestre = trimestres.find(t => t.actif);
-
-            if (!trimestre && trimestres.length > 0) {
-                // Dernier fallback : premier trimestre disponible
-                trimestre = trimestres[0];
-            }
+            const trimestre = trimestreDeLExportRecherche();
 
             if (!trimestre) {
                 return { success: false, error: 'Aucun trimestre trouvé' };
@@ -2478,20 +2472,10 @@
             };
             db.setSync(`tableCorrespondance_${trimestre.id}`, tablePrivee);
 
-            // 9. Télécharger aussi la table de correspondance (fichier séparé)
-            const jsonTable = JSON.stringify(tablePrivee, null, 2);
-            const blobTable = new Blob([jsonTable], { type: 'application/json' });
-            const urlTable = URL.createObjectURL(blobTable);
-
-            const lienTable = document.createElement('a');
-            lienTable.href = urlTable;
-            lienTable.download = `table_correspondance_${trimestre.id}_PRIVE_${dateStr}.json`;
-
-            // Délai pour que le premier téléchargement se lance
-            setTimeout(() => {
-                lienTable.click();
-                URL.revokeObjectURL(urlTable);
-            }, 500);
+            // #1060 (décision de Grégoire, 8 déc. 2026) : la table ne se télécharge PLUS avec l'export. Les deux
+            // fichiers arrivaient ensemble dans Téléchargements ; les envoyer ensemble défaisait l'anonymisation
+            // (Loi 25). Elle reste gardée ici, et se télécharge à part, sur demande et après une mise en garde :
+            // `telechargerTableCorrespondance`.
 
             return {
                 success: true,
@@ -2778,6 +2762,51 @@
     }
 
     /**
+     * Le trimestre que vise l'export recherche : l'actif, sinon le premier (règle de `exporterFormatRecherche`).
+     * @returns {Object|undefined}
+     */
+    function trimestreDeLExportRecherche() {
+        const trimestres = db.getSync('trimestres', []);
+        return trimestres.find(t => t.actif) || trimestres[0];
+    }
+
+    /**
+     * #1060 (décision de Grégoire, 8 déc. 2026) — télécharge, à part et sur demande, la table de correspondance
+     * (code anonyme → DA) gardée par le dernier export recherche du trimestre. Une mise en garde d'abord ; rien
+     * ne part sans « Télécharger ». Rien n'est écrit.
+     * @returns {Promise<boolean>} true si le fichier est parti
+     */
+    async function telechargerTableCorrespondance() {
+        const trimestre = trimestreDeLExportRecherche();
+        const table = trimestre ? db.getSync(`tableCorrespondance_${trimestre.id}`, null) : null;
+        if (!table || !table.correspondances) {
+            // MOT PROPOSÉ 2026-12-08
+            await window.uiDialogues.informer({
+                titre: 'Aucune table de correspondance',
+                message: 'Génère d\'abord l\'export anonymisé : la table de ce trimestre est créée en même temps.'
+            });
+            return false;
+        }
+        // MOT PROPOSÉ 2026-12-08 (texte de la mise en garde, écran de l'enseignant·e seulement)
+        const accepte = await window.uiDialogues.confirmerAction({
+            titre: 'Table de correspondance',
+            message: 'Cette table relie chaque code anonyme au vrai numéro de DA. Garde-la sur ton ordinateur et ne l\'envoie jamais avec l\'export pour la recherche.',
+            texteConfirmer: 'Télécharger'
+        });
+        if (!accepte) return false;
+
+        const dateStr = new Date().toISOString().split('T')[0];
+        const blob = new Blob([JSON.stringify(table, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const lien = document.createElement('a');
+        lien.href = url;
+        lien.download = `table_correspondance_${trimestre.id}_PRIVE_${dateStr}.json`;
+        lien.click();
+        URL.revokeObjectURL(url);
+        return true;
+    }
+
+    /**
      * Lance l'export recherche depuis l'interface utilisateur
      * Affiche le résultat dans un modal
      */
@@ -2828,7 +2857,7 @@
                     <h2 class="modal-titre">Export généré avec succès</h2>
 
                     <div class="alerte alerte-succes">
-                        <strong>Deux fichiers ont été téléchargés</strong>
+                        <strong>L'export anonymisé a été téléchargé</strong>
                     </div>
 
                     <div class="liste-statistiques">
@@ -2852,8 +2881,8 @@
 
                     <div class="alerte alerte-attention">
                         <strong>Important</strong><br>
-                        Conserve la table de correspondance (<code>*_PRIVE_*.json</code>) en lieu sûr.
-                        Elle te permettra de retrouver les correspondances DA si nécessaire.
+                        La table de correspondance reste dans l'application ; « Télécharger la table de correspondance »
+                        la donne à part. Ne l'envoie jamais avec l'export.
                     </div>
 
                     <div class="modal-actions">
@@ -3007,6 +3036,7 @@
     window.exporterFormatRecherche = exporterFormatRecherche;
     window.genererCleAnonymisation = genererCleAnonymisation;
     window.lancerExportRecherche = lancerExportRecherche;
+    window.telechargerTableCorrespondance = telechargerTableCorrespondance;
     window.fermerModalExportRecherche = fermerModalExportRecherche;
 
     // Purge des trimestres orphelins (5.5.4)

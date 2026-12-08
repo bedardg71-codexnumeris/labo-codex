@@ -55,7 +55,14 @@ const titreDe = (id) => net(entree(id).querySelector('h3').textContent).replace(
 const PRESENCES = paragraphes('## Trou 3');
 const SUPPRIMER = paragraphes('## Trou 1');
 const RENCONTRES = citation('## Trou 5');
-const CE_QUI_SORT = paragraphes('## Trou 6');
+// ↻ 8 déc. 2026 (#1060, décision de Grégoire) : la table de correspondance ne se télécharge plus avec l'export, mais à
+// part, par « Télécharger la table de correspondance ». Le fichier TEXTES reste intact ; la retouche doit s'appliquer.
+const RETOUCHE_1060 = ['deux fichiers. Le premier ne porte ni nom ni DA ; chaque DA y devient un code tiré d\'une clé secrète. Le second, la table de correspondance (« …_PRIVE_… »), garde cette clé et le DA de chaque code : il est nominatif et ne se partage pas.',
+    'un fichier qui ne porte ni nom ni DA ; chaque DA y devient un code tiré d\'une clé secrète. La table de correspondance (« …_PRIVE_… »), qui garde cette clé et le DA de chaque code, reste dans l\'application : « Télécharger la table de correspondance » la donne à part. Elle est nominative : ne l\'envoie jamais avec l\'export.'];
+const CE_QUI_SORT = paragraphes('## Trou 6').map((p) => p.replace(...RETOUCHE_1060));
+it('#1060 : la retouche du 8 déc. s\'applique au texte de l\'Aide', () => {
+    expect(paragraphes('## Trou 6').some((p) => p.includes(RETOUCHE_1060[0]))).toBe(true);
+});
 // ↻ 27 nov. 2026 (trois familles, mandat du lot `lot/familles-cum-hyb-2026-11-27`, texte 25) : les titres « Cumulative. » et
 // « Hybride. » ; dans le paragraphe hybride, le mode « Hybride » s'appelle « Deux blocs » (texte 12, porté à l'Aide pour
 // qu'elle ne nomme pas un choix disparu du menu). Les fichiers TEXTES restent intacts : les retouches s'appliquent ici.
