@@ -42,7 +42,8 @@ Laissées ouvertes, et pourquoi :
 - #469 : des fonctions mortes qu'un banc exerce, les outils de console, `previsualiserConfigComplete`.
 - #992 : le codex est loin de la borne depuis le 14 oct., mais le défaut n'est pas traité.
 - #463 : la décision du 15 oct. ne couvre que les suppressions gardées.
-- #580, #548, #854 : seule une décision de Cowork est écrite (`LOTS-2026-10-15-fiches-a-toi.md`, lot G), alors que chaque fiche la confie à Grégoire (notes qui apparaissent, garde de ses données, jetons). **Recommandation** : lui montrer les trois lignes du lot G ; s'il les fait siennes, elles se ferment.
+- #580 : **fermée telle quelle** par Grégoire le 8 déc., 10 h 33 (les anciennes évaluations gardent « -- » dans leurs trimestres clos) ; cochée au BACKLOG.
+- #548, #854 : seule une décision de Cowork est écrite (`LOTS-2026-10-15-fiches-a-toi.md`, lot G), alors que chaque fiche la confie à Grégoire (notes qui apparaissent, garde de ses données, jetons). **Recommandation** : lui montrer les trois lignes du lot G ; s'il les fait siennes, elles se ferment.
 
 Écart avec la consigne : elle disait #992, #838 et #336 « pas trouvées sous forme de case ». Elles ont une case (l. 999, 1395 et 10223 du BACKLOG de `main`).
 

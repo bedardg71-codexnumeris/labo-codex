@@ -6264,7 +6264,7 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   qui tombait déjà systématiquement sur le repli avant #542 A2.
   ⏳ À traiter avec (e) du lot 2 : l'assistant (#577) touche la même zone.
 
-- [ ] **#580 — Deux reconstructions d'échelle à liste blanche dans `evaluation-chargement.js`.** **#580 (11 oct. 2026, lots 14 à 19) : la correction est RETIRÉE (`6f48c2ae` → `5f639758`).** Faire passer les menus de l'évaluation par `obtenirEchelleResolue` leur faisait reconnaître `idOriginal`, alors que le calcul (`evaluation-calcul.js` ≈ 1437) et la garde d'enregistrement (`evaluation-chargement.js` ≈ 2059) lisent l'id exact : une évaluation désignant une échelle par son ancien id voyait ses niveaux sans pouvoir être notée ni enregistrée. Aligner aussi le calcul ferait apparaître des notes sur des évaluations d'A2025 ou d'H2026 restées « -- », trimestres qui ne sont pas rouverts. **Décision de Grégoire** : aligner les trois (et accepter ces notes qui apparaissent), ou laisser les listes blanches.
+- [x] **#580 — Deux reconstructions d'échelle à liste blanche dans `evaluation-chargement.js`.** **#580 (11 oct. 2026, lots 14 à 19) : la correction est RETIRÉE (`6f48c2ae` → `5f639758`).** Faire passer les menus de l'évaluation par `obtenirEchelleResolue` leur faisait reconnaître `idOriginal`, alors que le calcul (`evaluation-calcul.js` ≈ 1437) et la garde d'enregistrement (`evaluation-chargement.js` ≈ 2059) lisent l'id exact : une évaluation désignant une échelle par son ancien id voyait ses niveaux sans pouvoir être notée ni enregistrée. Aligner aussi le calcul ferait apparaître des notes sur des évaluations d'A2025 ou d'H2026 restées « -- », trimestres qui ne sont pas rouverts. **Décision de Grégoire** : aligner les trois (et accepter ces notes qui apparaissent), ou laisser les listes blanches.
   Créé le 28 août 2026, relevé pendant #555 lot 2. `evaluation-chargement.js` fabrique DEUX objets
   échelle à partir d'une pratique configurable, en ne gardant que `id`, `nom`, `niveaux`, `type`,
   `source`. Ce sont des chemins PARALLÈLES de résolution — le patron que #542 A2 a défait ailleurs.
@@ -6273,7 +6273,7 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   ces deux chemins, sans que rien ne le dise — la même famille que le défaut de `dupliquerEchelle`
   corrigé au lot 2.
   ⮕ **Geste** : les faire passer par `obtenirEchelleResolue`, ou dire pourquoi ils ne le peuvent pas.
-  - ⏳ **8 déc. 2026** — Reste ouverte (remesurée le 8 déc. 2026) : seule une décision de Cowork est écrite (« on garde les listes blanches », `plans de travail/LOTS-2026-10-15-fiches-a-toi.md`, lot G) ; la fiche la confie à Grégoire, parce qu'aligner le calcul ferait paraître des notes.
+  - ✅ **8 déc. 2026** — Fermée telle quelle par décision de Grégoire (8 déc. 2026, 10 h 33, « oui » à la proposition du lot G de `plans de travail/LOTS-2026-10-15-fiches-a-toi.md`) : les listes blanches restent, le calcul n'est pas aligné, les anciennes évaluations gardent « -- » dans leurs trimestres clos. Aucun code changé.
 
 - [x] **#583 — Partager une échelle la prive de ses deux repères de maîtrise, à l'ÉMISSION.** ✅ **LIVRÉ en 1.159.9, en ligne le 25 sept. 2026 à 17 h 15** (Netlify, `37baafa1`, mesuré par Cowork) — coché le 26 sept. par le lot #643/#654/#637, à la demande de sa consigne ; preuve : `OU-EN-EST-ON.md`, bloc « FAIT EN 1.159.9 ».
   ✅ **25 sept. 2026 – Grégoire : on prolonge le format `v1` (option A du 28 août abandonnée) ;
