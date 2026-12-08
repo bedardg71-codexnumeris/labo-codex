@@ -177,7 +177,7 @@
             pratiques: ['all'],
             dansBibliotheque: true,
             dateCreation: '2026-01-02T00:00:00.000Z',
-            auteur: 'Labo Codex'
+            auteur: 'Luciole'
         },
         {
             id: 'GABARIT_GRILLE_CHECKLIST_SPE',
@@ -194,7 +194,7 @@
             pratiques: ['SPE'],
             dansBibliotheque: true,
             dateCreation: '2026-01-02T00:00:00.000Z',
-            auteur: 'Labo Codex'
+            auteur: 'Luciole'
         },
         {
             id: 'GABARIT_GRILLE_STD_OBJECTIFS',
@@ -210,7 +210,7 @@
             pratiques: ['STD'],
             dansBibliotheque: true,
             dateCreation: '2026-01-02T00:00:00.000Z',
-            auteur: 'Labo Codex'
+            auteur: 'Luciole'
         }
     ];
 

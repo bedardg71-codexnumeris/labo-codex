@@ -8,9 +8,10 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { auNomLuciole } from './nom-luciole.js';
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const lire = (f) => readFileSync(path.join(RACINE, f), 'utf8');
+const lire = (f) => auNomLuciole(readFileSync(path.join(RACINE, f), 'utf8'));
 export const CONSIGNE_22_NOV_SOIR = lire('plans de travail/CONSIGNE-2026-11-22-echelle-de-depart-et-parcours-6-7-8.md');
 
 /** Le bloc « Début. … Fin. » qui suit le repère (« 3.1 », « 3.2 », « 4.1 », « 4.2 », « 5. ») dans la consigne. */

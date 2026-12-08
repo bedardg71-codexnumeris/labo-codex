@@ -493,7 +493,7 @@ function dessinerLegende(doc, y, notation) {
     doc.setFontSize(7.5);
     doc.setTextColor(70, 70, 70);
 
-    const finPapier = 'case vide = séance à saisir (remplir au crayon, reporter dans Labo Codex)';
+    const finPapier = 'case vide = séance à saisir (remplir au crayon, reporter dans Luciole)';
     let segments;
     if (notation === 'presence') {
         segments = [

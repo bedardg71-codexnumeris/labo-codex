@@ -157,7 +157,7 @@ function genererBanniereBienvenue(options) {
             <div class="apropos-colonnes">
                 <section>
                     <h3 class="apropos-intertitre">Ce que fait l’application</h3>
-                    <p>Préparer ton cours, saisir les présences, évaluer les travaux, gérer les notes : ces gestes professionnels te sont familiers. Labo Codex les réunit dans un seul outil et en garde une mémoire que tu peux consulter quand tu veux. Semaine après semaine, elle t’offre un recul sur ta classe : tu vois non seulement comment ton groupe évolue et répond à ce que tu proposes, mais aussi où en est précisément chaque étudiant·e. Accompagner chacun·e avec bienveillance est exigeant : l’outil t’aide à y parvenir sans y laisser ta peau.</p>
+                    <p>Préparer ton cours, saisir les présences, évaluer les travaux, gérer les notes : ces gestes professionnels te sont familiers. Luciole les réunit dans un seul outil et en garde une mémoire que tu peux consulter quand tu veux. Semaine après semaine, elle t’offre un recul sur ta classe : tu vois non seulement comment ton groupe évolue et répond à ce que tu proposes, mais aussi où en est précisément chaque étudiant·e. Accompagner chacun·e avec bienveillance est exigeant : l’outil t’aide à y parvenir sans y laisser ta peau.</p>
                 </section>
                 <section>
                     <h3 class="apropos-intertitre">Le jugement humain</h3>
@@ -165,11 +165,11 @@ function genererBanniereBienvenue(options) {
                 </section>
                 <section>
                     <h3 class="apropos-intertitre">Un outil indépendant</h3>
-                    <p>Labo Codex fonctionne sur ton ordinateur, ta tablette et même ton téléphone. Pour passer de l’un à l’autre, tu enregistres ton codex, un fichier que tu transportes sur une clé USB ou dans ton nuage personnel. Conçu pour rester indépendant des géants du numérique, Labo Codex te laisse libre de tes choix sans t’isoler : tes notes finales s’exportent vers le système de gestion scolaire de ton collège.</p>
+                    <p>Luciole fonctionne sur ton ordinateur, ta tablette et même ton téléphone. Pour passer de l’un à l’autre, tu enregistres ton codex, un fichier que tu transportes sur une clé USB ou dans ton nuage personnel. Conçue pour rester indépendante des géants du numérique, Luciole te laisse libre de tes choix sans t’isoler : tes notes finales s’exportent vers le système de gestion scolaire de ton collège.</p>
                 </section>
                 <section>
                     <h3 class="apropos-intertitre">Un accès gratuit et sécuritaire</h3>
-                    <p>Labo Codex est en bêta publique depuis le 3 juin 2026 : ton expérience influence sa construction. Pour entrer, tu donnes ton adresse de courriel et tu reçois un code. C’est la seule information que tu transmets. Tout le reste demeure dans le navigateur de ton appareil, protégé comme le reste de ton ordinateur par ton mot de passe de session et tes sauvegardes habituelles. Il n’y a ni frais, ni abonnement, ni publicité.</p>
+                    <p>Luciole est en bêta publique depuis le 3 juin 2026 : ton expérience influence sa construction. Pour entrer, tu donnes ton adresse de courriel et tu reçois un code. C’est la seule information que tu transmets. Tout le reste demeure dans le navigateur de ton appareil, protégé comme le reste de ton ordinateur par ton mot de passe de session et tes sauvegardes habituelles. Il n’y a ni frais, ni abonnement, ni publicité.</p>
                 </section>
             </div>
             <div class="apropos-deux apropos-avec-filet">
@@ -286,7 +286,7 @@ function afficherAccueilContenu(conteneur) {
                     </div>
                     <span class="accueil-pied-tagline">Suivre l’apprentissage, soutenir l’enseignement.</span>
                 </div>
-                <img src="img/labo-codex-logo-blanc.svg" alt="Labo Codex" class="accueil-pied-logo">
+                <img src="img/luciole-logo-blanc.svg" alt="Luciole" class="accueil-pied-logo">
             </div>
             <div class="accueil-pied-moitie accueil-pied-codex-numeris">
                 <a href="https://codexnumeris.org" target="_blank" rel="noopener noreferrer" class="accueil-pied-logo-link">

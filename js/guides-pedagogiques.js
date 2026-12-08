@@ -47,7 +47,7 @@
     <li><strong>Relationnel</strong> — éléments intégrés en une structure cohérente</li>
     <li><strong>Abstrait étendu</strong> — la structure est transférée à d'autres contextes</li>
 </ul>
-<p>Dans Labo Codex, SOLO sert de fondement à l'échelle de performance IDME (Incomplet, Développement, Maîtrise, Étendu) et à l'observation des productions étudiantes via les tampons de la catégorie Compréhension.</p>
+<p>Dans Luciole, SOLO sert de fondement à l'échelle de performance IDME (Incomplet, Développement, Maîtrise, Étendu) et à l'observation des productions étudiantes via les tampons de la catégorie Compréhension.</p>
 <p class="guide-pedagogique-ref">Biggs, J. B., &amp; Collis, K. F. (1982). <em>Evaluating the Quality of Learning: The SOLO Taxonomy (Structure of the Observed Learning Outcome)</em>. Academic Press.</p>`
                 },
                 {
@@ -93,7 +93,7 @@
     <li><img src="autocollants/solo/comprehension-etendu.svg" alt="" class="guide-pedagogique-pictogramme"> <strong>Étendu</strong> — pour les passages qui transfèrent à d'autres contextes</li>
 </ul>
 <h4>Avec l'échelle de performance IDME</h4>
-<p>L'échelle IDME de Labo Codex est construite sur SOLO : chaque code correspond à un niveau cognitif. <strong>I</strong> ↔\uFE0E Unistructurel, <strong>D</strong> ↔\uFE0E Multistructurel, <strong>M</strong> ↔\uFE0E Relationnel, <strong>E</strong> ↔\uFE0E Abstrait étendu. Le niveau 0, « Aucun », sert quand l'évaluation n'est pas possible. Quand tu situes une production sur l'échelle, tu poses en fait un jugement sur la structure cognitive observable de la réponse.</p>
+<p>L'échelle IDME de Luciole est construite sur SOLO : chaque code correspond à un niveau cognitif. <strong>I</strong> ↔\uFE0E Unistructurel, <strong>D</strong> ↔\uFE0E Multistructurel, <strong>M</strong> ↔\uFE0E Relationnel, <strong>E</strong> ↔\uFE0E Abstrait étendu. Le niveau 0, « Aucun », sert quand l'évaluation n'est pas possible. Quand tu situes une production sur l'échelle, tu poses en fait un jugement sur la structure cognitive observable de la réponse.</p>
 <h4>Pour la rétroaction étudiante</h4>
 <p>Identifier le niveau SOLO d'une production aide à formuler une rétroaction <em>structurelle</em> plutôt que purement quantitative. Au lieu de « il manque des éléments », tu peux dire « tes éléments sont identifiés (Multistructurel), maintenant cherche à les relier (Relationnel) ». L'étudiant·e comprend ce qu'il faut faire pour progresser, pas seulement que ce n'est pas assez.</p>
 <div class="guide-pedagogique-astuce">Conseil pratique : commence par identifier le niveau dominant de la production, puis cherche les passages qui s'écartent (en mieux ou en moins bien). Les tampons servent à signaler ces passages dans le texte étudiant.</div>`
@@ -119,13 +119,13 @@
     <li><strong>P</strong> — <strong>Performance</strong> : la note pondérée obtenue selon la pratique de notation choisie.</li>
 </ul>
 <p>Ces trois indices, pris ensemble, fournissent un portrait rapide de la situation de chaque étudiant·e. Ils sont calculés automatiquement à partir des présences saisies et des productions évaluées – aucune saisie supplémentaire requise.</p>
-<p>Dans Labo Codex, ACP est utilisé dans plusieurs zones :</p>
+<p>Dans Luciole, ACP est utilisé dans plusieurs zones :</p>
 <ul>
     <li>Section « Engagement ACP » du profil individuel</li>
     <li>Section « Progression temporelle ACP » du profil (si Graphiques d'évolution activé)</li>
     <li>Vue d'ensemble du tableau de bord (Suivi du groupe)</li>
 </ul>
-<div class="guide-pedagogique-astuce">ACP est un cadre de lecture interne à Labo Codex, sans référence académique externe. C'est un outil de bord pour l'enseignant·e, pas un instrument de mesure standardisé.</div>`
+<div class="guide-pedagogique-astuce">ACP est un cadre de lecture interne à Luciole, sans référence académique externe. C'est un outil de bord pour l'enseignant·e, pas un instrument de mesure standardisé.</div>`
                 },
                 {
                     titre: 'Les trois indices en détail',
@@ -168,7 +168,7 @@
                     titre: 'Qu’est-ce que la RàI ?',
                     contenu: `
 <p>La <strong>Réponse à l'Intervention (RàI)</strong> est un modèle d'organisation pédagogique qui combine dépistage continu, interventions ajustées et données pour soutenir l'apprentissage de l'ensemble des étudiant·es.</p>
-<p>Dans Labo Codex, la RàI est <strong>une inspiration, pas un cadre normatif</strong>. Le modèle original (Fuchs, Fuchs &amp; Malone, 2017 ; Desrochers 2021) a été développé pour le primaire et le secondaire, dans des contextes où des équipes d'intervenants travaillent ensemble. L'app adapte ce modèle au cégep, où l'enseignant·e est souvent seul·e intervenant·e et où les compétences visées sont d'un autre ordre (analyse, argumentation, transfert, plutôt que décodage ou fluence).</p>
+<p>Dans Luciole, la RàI est <strong>une inspiration, pas un cadre normatif</strong>. Le modèle original (Fuchs, Fuchs &amp; Malone, 2017 ; Desrochers 2021) a été développé pour le primaire et le secondaire, dans des contextes où des équipes d'intervenants travaillent ensemble. L'app adapte ce modèle au cégep, où l'enseignant·e est souvent seul·e intervenant·e et où les compétences visées sont d'un autre ordre (analyse, argumentation, transfert, plutôt que décodage ou fluence).</p>
 <p>Quatre principes directeurs guident l'implémentation :</p>
 <ul>
     <li><strong>Le dépistage est un portrait</strong>, pas un diagnostic. Il sert à mieux intervenir, non à catégoriser.</li>
@@ -176,13 +176,13 @@
     <li><strong>Les données servent les décisions</strong>, pas l'inverse.</li>
     <li><strong>L'individualisation se fonde sur les données</strong> – le cycle <em>enseigner, évaluer, ajuster, réévaluer</em>.</li>
 </ul>
-<p>L'app fournit les données et les éclairages. Tu prends les décisions. Labo Codex ne prescrit jamais une intervention — il éclaire ton jugement professionnel.</p>
+<p>L'app fournit les données et les éclairages. Tu prends les décisions. Luciole ne prescrit jamais une intervention : elle éclaire ton jugement professionnel.</p>
 <p class="guide-pedagogique-ref">Desrochers, A. (dir.) (2021). <em>L'approche de la réponse à l'intervention et l'enseignement de la lecture-écriture</em>. Presses de l'Université du Québec. ISBN 978-2-7605-5404-7.</p>`
                 },
                 {
                     titre: 'Dépistage et patterns d’apprentissage',
                     contenu: `
-<p>Le dépistage de Labo Codex se construit automatiquement à partir des productions étudiantes que tu évalues. À chaque artefact, l'app calcule des indices et détecte des patterns.</p>
+<p>Le dépistage de Luciole se construit automatiquement à partir des productions étudiantes que tu évalues. À chaque artefact, l'app calcule des indices et détecte des patterns.</p>
 <h4>Quatre fonctions du dépistage</h4>
 <ul>
     <li><strong>Suivre les progrès</strong> de chaque étudiant·e dans le temps.</li>
@@ -191,7 +191,7 @@
     <li><strong>Évaluer l'efficacité de ton enseignement</strong>. Si plus de 20\u00a0% des étudiant·es sont en difficulté, c'est peut-être ton palier universel qu'il faut renforcer, pas nécessairement l'étudiant·e qui est en cause.</li>
 </ul>
 <h4>Cinq patterns observables</h4>
-<p>L'app classe automatiquement chaque étudiant·e dans des «patterns» multifactoriels. Ces patterns sont en réalité une combinaison d'observations faites à partir de ses productions récentes. Les plages de pourcentages sont basées sur des données empiriques recueillies avec Labo Codex par Grégoire Bédard à l'automne 2025. Étant donné les limites de l'échantillon, ce sont des hypothèses qui restent encore à valider empiriquement. Ces plages reposent sur SOLO et ACP :</p>
+<p>L'app classe automatiquement chaque étudiant·e dans des «patterns» multifactoriels. Ces patterns sont en réalité une combinaison d'observations faites à partir de ses productions récentes. Les plages de pourcentages sont basées sur des données empiriques recueillies avec l'application (alors nommée Labo Codex) par Grégoire Bédard à l'automne 2025. Étant donné les limites de l'échantillon, ce sont des hypothèses qui restent encore à valider empiriquement. Ces plages reposent sur SOLO et ACP :</p>
 <ul class="guide-pedagogique-patterns-liste">
     <li><span class="badge-pattern-stable">Progression stable</span> — pas de défi identifié, performance suffisante.</li>
     <li><span class="badge-pattern-defi-specifique">Défi spécifique</span> — performance générale au seuil de maîtrise de l'échelle ou au-dessus, mais un défi récurrent identifié sur un ou plusieurs critères.</li>
@@ -213,11 +213,11 @@
 <h4>Palier 3 — Intensif</h4>
 <p>Intervention individualisée pour les étudiant·es dont la difficulté persiste malgré le palier 2. Plus de temps, plus de fréquence, plus de personnalisation. C'est rare et coûteux en ressources — à utiliser pour les cas où c'est nécessaire – et à répartir dans une équipe intégrée.</p>
 <div class="guide-pedagogique-astuce"><strong>Principe contre-intuitif</strong> : si plus de 20\u00a0% de tes étudiant·es sont en difficulté, c'est ton <em>palier 1</em> qu'il faut renforcer en premier, pas multiplier les interventions de palier 2 ou 3. Quand l'enseignement universel échoue à grande échelle, intensifier individuellement masque le vrai problème.</div>
-<p>Dans Labo Codex, l'app suggère un niveau d'intervention à partir de ton seuil minimal de réussite : le « Seuil minimal de réussite » de ton échelle, ou la note de passage sans ce seuil. Note du cours à ce jour sous ce seuil, palier 2 ; avec une difficulté sur un critère de fondation, palier 3 ; « Difficulté persistante », au moins le palier 2, même avant la note ; « Non-participation », palier 3 ; un signalement diagnostique que tu as réglé, le palier que tu lui as donné, jusqu'à ce que la note du cours s'affiche ; le reste, palier 1 une fois la note du cours affichée, et « En attente » avant.</p>
+<p>Dans Luciole, l'app suggère un niveau d'intervention à partir de ton seuil minimal de réussite : le « Seuil minimal de réussite » de ton échelle, ou la note de passage sans ce seuil. Note du cours à ce jour sous ce seuil, palier 2 ; avec une difficulté sur un critère de fondation, palier 3 ; « Difficulté persistante », au moins le palier 2, même avant la note ; « Non-participation », palier 3 ; un signalement diagnostique que tu as réglé, le palier que tu lui as donné, jusqu'à ce que la note du cours s'affiche ; le reste, palier 1 une fois la note du cours affichée, et « En attente » avant.</p>
 <p>Dans Labo › Outils d'observation, tu peux activer la réponse du groupe\u00a0: elle compare la répartition de ton groupe au repère de la RàI, sans enlever aucun signal individuel. Le pattern et le défi nomment le besoin, mais c'est <strong>toi qui décides</strong>. L'app éclaire, tu juges.</p>`
                 },
                 {
-                    titre: 'La RàI en pratique dans Labo Codex',
+                    titre: 'La RàI en pratique dans Luciole',
                     contenu: `
 <p>Voici comment utiliser concrètement la RàI dans l'app :</p>
 <h4>1. Configure ta grille de dépistage</h4>
@@ -245,7 +245,7 @@
                 {
                     titre: 'Ce que mesure une moyenne pondérée',
                     contenu: `
-<p>La pratique <strong>sommative</strong> classique calcule une <strong>moyenne pondérée</strong> : chaque évaluation reçoit une note, chaque note pèse selon sa pondération, et la somme donne le résultat final. C'est la pratique la plus répandue dans le réseau collégial, et celle que Labo Codex propose par défaut.</p>
+<p>La pratique <strong>sommative</strong> classique calcule une <strong>moyenne pondérée</strong> : chaque évaluation reçoit une note, chaque note pèse selon sa pondération, et la somme donne le résultat final. C'est la pratique la plus répandue dans le réseau collégial, et celle que Luciole propose par défaut.</p>
 <p>Cette mécanique est claire et défendable. Mais il vaut la peine de regarder ce qu'elle mesure exactement – et ce qu'elle laisse de côté.</p>
 <h4>« Sommatif » ne veut pas dire « addition »</h4>
 <p>Le mot prête à confusion. Selon Scallon, cité par le Conseil supérieur de l'éducation, «&nbsp;[i]l ne s'agit pas […] d'additionner des résultats partiels pour établir une somme. Il s'agit plutôt de s'appuyer sur des accomplissements observés en cours de route pour éclairer le jugement qui devra être porté sur une performance terminale.&nbsp;» Autrement dit, le sommatif est censé être un <em>bilan</em>, pas une simple addition.</p>
@@ -255,7 +255,7 @@
                 {
                     titre: 'Tes règles spéciales',
                     contenu: `
-<p>Une pratique sommative n'est pas qu'une moyenne brute. Labo Codex te laisse régler plusieurs leviers qui changent ce que la note illustre.</p>
+<p>Une pratique sommative n'est pas qu'une moyenne brute. Luciole te laisse régler plusieurs leviers qui changent ce que la note illustre.</p>
 <h4>Le remplacement automatique = une reprise sans pénalité</h4>
 <p>Quand tu actives le <strong>remplacement automatique</strong>, une nouvelle production qui porte sur les mêmes apprentissages peut <em>remplacer</em> un résultat antérieur plus faible. C'est, concrètement, une <strong>forme de reprise sans pénalité</strong> : l'étudiant·e n'est plus figé·e dans sa première tentative. Beaucoup d'enseignant·es pratiquent déjà ce pilier des pratiques alternatives sans le nommer ainsi.</p>
 <h4>Les pondérations</h4>
@@ -309,7 +309,7 @@
 <p>Les <strong>pratiques alternatives de notation</strong> (PAN) gardent la note, mais en changent la logique : au lieu d'additionner des points, elles <strong>certifient l'atteinte</strong> de standards ou d'objectifs à la fin du parcours. On note encore, autrement. C'est le cas des pratiques Standards et Spécifications (page suivante).</p>
 <h4>Les PRÉN – réduire ou éliminer la note</h4>
 <p>Les <strong>pratiques de réduction ou d'élimination de la notation</strong> (PRÉN) vont plus loin : elles cherchent à <em>séparer</em> l'apprentissage et la rétroaction de la note elle-même. La <strong>dénotation</strong> (souvent appelée <em>ungrading</em>) appartient à cette famille.</p>
-<div class="guide-pedagogique-astuce">Dans Labo Codex, ces pratiques portent toutes, par commodité, le badge «&nbsp;PAN&nbsp;». La recherche est plus précise : Standards et Spécifications sont des PAN&nbsp;; la dénotation est une PRÉN. Le badge est un raccourci d'interface, pas une affirmation théorique.</div>
+<div class="guide-pedagogique-astuce">Dans Luciole, ces pratiques portent toutes, par commodité, le badge «&nbsp;PAN&nbsp;». La recherche est plus précise : Standards et Spécifications sont des PAN&nbsp;; la dénotation est une PRÉN. Le badge est un raccourci d'interface, pas une affirmation théorique.</div>
 <h4>Noter n'est pas évaluer</h4>
 <p>Cette distinction repose sur une idée simple : la <strong>notation</strong> a deux fonctions propres – <em>standardiser</em> (situer par rapport à un étalon) et <em>trier</em> (classer les personnes). Les PRÉN abandonnent le <strong>tri</strong> tout en conservant la <strong>certification</strong> : on peut, selon les mots de Girouard-Gagné et coll., soutenir et certifier des apprentissages «&nbsp;sans être notés&nbsp;», par la rétroaction et le jugement qualitatif. La note demeure quand le règlement l'exige, jamais pour classer.</p>
 <h4>Pourquoi dissocier la note de la rétroaction</h4>
@@ -318,20 +318,20 @@
                 {
                     titre: 'Les pratiques disponibles : Standards et Spécifications',
                     contenu: `
-<p>Labo Codex implémente actuellement <strong>deux PAN</strong> – deux manières concrètes de certifier l'atteinte plutôt que d'additionner. La pratique sommative reste offerte comme point de comparaison.</p>
+<p>Luciole implémente actuellement <strong>deux PAN</strong> – deux manières concrètes de certifier l'atteinte plutôt que d'additionner. La pratique sommative reste offerte comme point de comparaison.</p>
 <h4>Hybride (code STD, aussi appelée Maîtrise)</h4>
 <p>Tu évalues par <strong>niveaux de maîtrise</strong> (par exemple l'échelle IDME : Incomplet, Développement, Maîtrise, Étendu). La note est construite à partir de la démonstration de compétence, pas d'une moyenne. C'est la transposition, au collégial, de ce que le Conseil supérieur de l'éducation décrit comme le <em>bulletin descriptif</em> : «&nbsp;l'échelle de notation du bulletin descriptif repose sur l'atteinte de critères et correspond à des niveaux de maîtrise.&nbsp;» En anglais : <em>Standards-Based Grading</em>.</p>
 <h4>Par spécifications (code SPE)</h4>
 <p>Chaque travail est jugé <strong>conforme ou non conforme</strong> à des spécifications définies d'avance ; la note finale dépend du nombre de spécifications réussies (les «&nbsp;ensembles&nbsp;»). Le Conseil note d'ailleurs que la communication d'une évaluation certificative «&nbsp;peut également prendre une forme dichotomique : succès ou échec&nbsp;». En anglais : <em>Specifications Grading</em>.</p>
 <h4>Sommative (code SOM) – le point de contraste</h4>
-<p>La sommative classique calcule une moyenne pondérée. <strong>Ce n'est pas une PAN</strong> : c'est la pratique traditionnelle, celle dont le cumul de points est interrogé par le Conseil. Labo Codex la conserve parce qu'elle reste la pratique officielle dans bien des contextes et qu'elle facilite la transition. (Le guide <strong>« Comprendre sa pratique sommative »</strong> lui est consacré.)</p>
+<p>La sommative classique calcule une moyenne pondérée. <strong>Ce n'est pas une PAN</strong> : c'est la pratique traditionnelle, celle dont le cumul de points est interrogé par le Conseil. Luciole la conserve parce qu'elle reste la pratique officielle dans bien des contextes et qu'elle facilite la transition. (Le guide <strong>« Comprendre sa pratique sommative »</strong> lui est consacré.)</p>
 <div class="guide-pedagogique-astuce">Le choix entre Standards et Spécifications n'a pas à être tranché tout de suite, ni de façon définitive : commence par une pratique, sur une partie de ton cours, et ajuste.</div>`
                 },
                 {
                     titre: 'La dénotation : une PRÉN',
                     contenu: `
 <p>La troisième voie documentée par la recherche est la <strong>dénotation</strong> (ou <em>ungrading</em>) – une PRÉN. Plutôt que de noter chaque travail, l'enseignant·e mise sur la <strong>rétroaction qualitative</strong> et des <strong>cibles d'apprentissage</strong>, et n'établit une note certificative qu'à la fin. <strong>Ce n'est jamais «&nbsp;pas de note&nbsp;»</strong> : le règlement exige toujours une note finale ; c'est le rôle de <em>tri</em> de la note qui est abandonné, pas la certification.</p>
-<div class="guide-pedagogique-astuce"><strong>Statut dans Labo Codex.</strong> La dénotation est disponible&nbsp;: l'assistant de création la propose, et le jugement sur chaque cible se saisit dans le profil de l'étudiant·e.</div>
+<div class="guide-pedagogique-astuce"><strong>Statut dans Luciole.</strong> La dénotation est disponible&nbsp;: l'assistant de création la propose, et le jugement sur chaque cible se saisit dans le profil de l'étudiant·e.</div>
 <h4>Deux garde-fous à connaître</h4>
 <p><strong>Équité.</strong> Une note finale fondée sur un jugement global est la plus exposée aux biais implicites. C'est pourquoi une dénotation responsable s'appuie toujours sur des <strong>traces et des critères explicites</strong> (cibles nommées, atteinte consignée), jamais sur une impression d'ensemble.</p>
 <p><strong>Santé mentale.</strong> La dénotation n'est pas un bien universel : la recherche note que <strong>certain·es étudiant·es sont déstabilisé·es par l'absence de repères</strong> habituels comme les notes. La transition demande de l'accompagnement et de la transparence.</p>`
@@ -343,7 +343,7 @@
 <h4>Une pratique n'est pas une fin en soi</h4>
 <p>Le Conseil supérieur de l'éducation rappelle que la valeur informative d'une note, seule, est pauvre : elle «&nbsp;ne dit rien des forces et des faiblesses de la personne&nbsp;». Une PAN ne corrige cela que si elle est <strong>accompagnée de rétroaction</strong> et intégrée à un dispositif d'apprentissage (enseignement explicite, dépistage RàI). Seule, elle peut donner l'impression d'une notation laxiste ; intégrée, elle devient un système défendable.</p>
 <h4>Le jugement professionnel prime</h4>
-<p>Dans toutes ces pratiques, l'algorithme propose, mais c'est ton <strong>jugement professionnel</strong> qui tranche. Le Conseil le définit comme «&nbsp;un processus qui mène à une prise de décision&nbsp;» exigeant «&nbsp;rigueur, cohérence et transparence&nbsp;». Labo Codex calcule une suggestion ; il ne décide pas à ta place.</p>
+<p>Dans toutes ces pratiques, l'algorithme propose, mais c'est ton <strong>jugement professionnel</strong> qui tranche. Le Conseil le définit comme «&nbsp;un processus qui mène à une prise de décision&nbsp;» exigeant «&nbsp;rigueur, cohérence et transparence&nbsp;». Luciole calcule une suggestion ; elle ne décide pas à ta place.</p>
 <h4>Performance et dépistage : deux regards</h4>
 <p>Tu peux découpler la note (Performance) du dépistage (Niveau d'attention). La note suit la pratique choisie ; le dépistage, lui, regarde les productions les plus récentes – ce qui rejoint l'idée, citée par le Conseil d'après l'Ontario, de porter «&nbsp;une attention toute particulière aux preuves d'apprentissage les plus récentes&nbsp;».</p>
 <h4>Et le cadre légal ?</h4>

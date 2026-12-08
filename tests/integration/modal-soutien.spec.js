@@ -55,7 +55,7 @@ test('bouton Soutenir : ouvre la modale avec le bon contenu + liens', async ({ p
 
     const modal = page.locator('#modalSoutien');
     await expect(modal).toHaveClass(/\bactif\b/);
-    await expect(page.locator('#modalSoutien-titre')).toHaveText('Soutenir Labo Codex');
+    await expect(page.locator('#modalSoutien-titre')).toHaveText('Soutenir Luciole');
 
     // Les trois blocs (refonte #815, 10 sept. 2026 : « S'impliquer dans la
     // communauté » et « Soutenir financièrement » sont devenus « Avec ton temps »
@@ -67,7 +67,7 @@ test('bouton Soutenir : ouvre la modale avec le bon contenu + liens', async ({ p
     await expect(modal).toContainText('Offrir un abonnement de soutien'); // item ajouté (révision)
 
     // Le blogue dit sur QUOI il porte — demandé par Grégoire le 10 sept.
-    await expect(modal).toContainText('procédures, trucs et astuces de Labo Codex');
+    await expect(modal).toContainText('procédures, trucs et astuces de Luciole');
     await expect(modal).toContainText('analyses critiques sur la technologie, la pédagogie et l\'éducation');
 
     // Trois blocs cadrés, et deux colonnes qui les portent.

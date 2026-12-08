@@ -43,7 +43,7 @@ function ligneProductionBibliotheque(prod, auteurActif) {
         parts.push(formaterPourcentage(prod.ponderation));
     }
     const auteur = (prod.metadata_cc && prod.metadata_cc.auteur_original) || prod.auteur || '';
-    if (auteur && auteur !== auteurActif) parts.push('par ' + auteur);
+    if (auteur && auteur !== auteurActif) parts.push('par ' + (window.BibliothequeUI ? window.BibliothequeUI.auteurAffiche(auteur) : auteur));
     return parts.join(' · ');
 }
 

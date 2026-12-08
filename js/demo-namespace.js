@@ -252,7 +252,7 @@ function peuplerNamespace(pack) {
         annee: '2025',
         actif: false,
         isDemo: true,
-        auteur: 'Demo Labo Codex'
+        auteur: 'Demo Luciole'
     }]);
 
     // Enseignant démo : une entrée dans demo_enseignants.
@@ -262,7 +262,7 @@ function peuplerNamespace(pack) {
         nom: 'Primavera',
         courriel: '',
         isDemo: true,
-        auteur: 'Demo Labo Codex'
+        auteur: 'Demo Luciole'
     }]);
 
     // Horaire démo.
@@ -276,7 +276,7 @@ function peuplerNamespace(pack) {
             { id: 'SEANCE_DEMO_B', lettre: 'B', jour: 'Mercredi', heureDebut: '13:00', heureFin: '14:40', nombrePeriodes: 2, duree: 2, local: '1709' }
         ],
         isDemo: true,
-        auteur: 'Demo Labo Codex',
+        auteur: 'Demo Luciole',
         dateCreation: (pack._metadata && pack._metadata.date) || '2026-02-06'
     }].concat(troisieme.horaire ? [Object.assign({}, troisieme.horaire, { isDemo: true })] : []));
 
@@ -294,7 +294,7 @@ function peuplerNamespace(pack) {
             pratiqueId: 'demo-std-litt',
             actif: true,
             isDemo: true,
-            auteur: 'Demo Labo Codex',
+            auteur: 'Demo Luciole',
             dateCreation: (pack._metadata && pack._metadata.date) || '2026-02-06'
         }].concat(troisieme.groupeCours ? [Object.assign({}, troisieme.groupeCours, { isDemo: true })] : []));
     }

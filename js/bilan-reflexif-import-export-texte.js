@@ -606,7 +606,7 @@ function telechargerModele() {
     }
 }
 
-var PROMPT_IA_BILAN = `Tu m’aides à créer un questionnaire de bilan réflexif de fin de trimestre, à importer dans Labo Codex puis à recréer dans une application de formulaire en ligne. Produis UNIQUEMENT du texte respectant le format suivant, sans aucune autre prose autour.
+var PROMPT_IA_BILAN = `Tu m’aides à créer un questionnaire de bilan réflexif de fin de trimestre, à importer dans Luciole puis à recréer dans une application de formulaire en ligne. Produis UNIQUEMENT du texte respectant le format suivant, sans aucune autre prose autour.
 
 == FORMAT ==
 
@@ -696,7 +696,7 @@ Produis un questionnaire de bilan réflexif. Voici le contexte :
 - Nombre de blocs souhaités : [À COMPLÉTER, ex. 4-6]
 - Nombre approximatif de questions : [À COMPLÉTER, ex. 15-25]
 
-Une fois prêt, je copierai ton output et l’importerai dans Labo Codex via le bouton « Importer un questionnaire ».`;
+Une fois prêt, je copierai ton output et l’importerai dans Luciole via le bouton « Importer un questionnaire ».`;
 
 function copierPromptIA() {
     try {

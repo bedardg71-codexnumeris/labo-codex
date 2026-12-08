@@ -47,7 +47,9 @@
 
     // Chaîne technique réservée au matériel d'exemple embarqué : toute
     // occurrence dans un champ auteur d'un package entrant = USURPATION_DEMO.
-    partageSchemas.AUTEUR_RESERVE = 'Demo Labo Codex';
+    partageSchemas.AUTEUR_RESERVE = 'Demo Luciole';
+    // L'ancien nom (avant « Luciole », 8 déc. 2026) reste réservé : le matériel d'exemple déjà copié le porte.
+    partageSchemas.AUTEURS_RESERVES = ['Demo Luciole', 'Demo Labo Codex'];
     // Tout item dont l'ID commence par ce préfixe = item du pack démo, rejet.
     partageSchemas.PREFIXE_ID_DEMO = 'demo-';
 

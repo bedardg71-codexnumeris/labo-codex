@@ -228,7 +228,7 @@ async function exporterBibliotheque() {
         metadata_cc: {
             licence: 'CC BY-NC-SA 4.0',
             auteur_original: obtenirIdentiteCCUtilisateur(),
-            description_courte: 'Collection de tampons Labo Codex'
+            description_courte: 'Collection de tampons Luciole'
         }
     };
 
@@ -291,7 +291,7 @@ async function importerFichier(event) {
         var data = JSON.parse(texte);
 
         if (data.type !== 'monitorage-tampons' || !Array.isArray(data.tampons)) {
-            notifications.erreur('Format invalide', 'Ce fichier n\'est pas une collection de tampons Labo Codex');
+            notifications.erreur('Format invalide', 'Ce fichier n\'est pas une collection de tampons Luciole');
             event.target.value = '';
             return;
         }
@@ -438,7 +438,7 @@ function preparerDonneesBibliothequeTampons() {
         var auteur = meta.auteur_original || meta.auteur || '';
         var morceaux = [];
         if (!item.custom) morceaux.push('Intégré');
-        if (auteur && auteur !== auteurActif) morceaux.push('par ' + auteur);
+        if (auteur && auteur !== auteurActif) morceaux.push('par ' + (window.BibliothequeUI ? window.BibliothequeUI.auteurAffiche(auteur) : auteur));
         var rangee = {
             id: item.id,
             nom: nom,

@@ -383,7 +383,7 @@
     partageExport.exporterEntite = function (entite, type, options) {
         options = options || {};
         if (window.BibliothequeUI && BibliothequeUI.estItemDemo && BibliothequeUI.estItemDemo(entite)) {
-            alert('Le matériel de démonstration ne s\'exporte pas : il est déjà fourni avec Labo Codex.');
+            alert('Le matériel de démonstration ne s\'exporte pas : il est déjà fourni avec Luciole.');
             return Promise.resolve(false);
         }
         var aCompleter = type === 'grille' ? partageExport.messageGrilleACompleter(entite) : '';

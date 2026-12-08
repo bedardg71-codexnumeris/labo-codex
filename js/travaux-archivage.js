@@ -970,7 +970,7 @@
      * clair, `mode-clair`). Le nom passe en texte (`textContent`), jamais en HTML.
      */
     const TEXTE_ONGLET_ATTENTE = (nom) => [
-        `Labo Codex prépare la rétroaction de ${nom}.`,
+        `Luciole prépare la rétroaction de ${nom}.`,
         'Le PDF s\'affichera ici. Pour revenir à l\'application, ferme cet onglet.'
     ];
 

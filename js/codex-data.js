@@ -76,7 +76,7 @@ function _obtenirAuteur() {
         try { return window.obtenirIdentiteCCUtilisateur(); }
         catch (e) { /* fallback */ }
     }
-    return 'Utilisateur de Labo Codex';
+    return 'Utilisateur de Luciole';
 }
 
 /**
@@ -694,7 +694,7 @@ function _validerEtNormaliser(donnees) {
     }
     if (donnees.version > VERSION_SCHEMA) {
         throw new Error('Version du fichier (' + donnees.version +
-            ') trop récente. Version supportée : ' + VERSION_SCHEMA + '. Mets à jour Labo Codex.');
+            ') trop récente. Version supportée : ' + VERSION_SCHEMA + '. Mets à jour Luciole.');
     }
     if (!donnees.groupes || typeof donnees.groupes !== 'object') {
         throw new Error('Champ "groupes" absent ou invalide');

@@ -647,14 +647,14 @@
         }, 'package');
         if (erreurs.length) return rejet();
 
-        // ---- Niveau 6 — chaîne « Demo Labo Codex » réservée ---------------
+        // ---- Niveau 6 — chaînes « Demo Luciole » et « Demo Labo Codex » réservées ---------------
         var champsAuteur = [{ valeur: manifest.auteur.nom, champ: 'manifest.auteur.nom' }];
         (manifest.chaineAttribution || []).forEach(function (maillon, i) {
             champsAuteur.push({ valeur: maillon.auteur, champ: 'manifest.chaineAttribution[' + i + '].auteur' });
         });
         champsAuteur.forEach(function (c) {
-            if (c.valeur === schemas.AUTEUR_RESERVE) {
-                erreurs.push(erreur(6, 'USURPATION_DEMO', 'Chaîne d\'auteur réservée « ' + schemas.AUTEUR_RESERVE + ' »', { champ: c.champ }));
+            if (schemas.AUTEURS_RESERVES.indexOf(c.valeur) !== -1) {
+                erreurs.push(erreur(6, 'USURPATION_DEMO', 'Chaîne d\'auteur réservée « ' + c.valeur + ' »', { champ: c.champ }));
             }
         });
         schemas.TYPES_ENTITES.forEach(function (t) {
@@ -789,7 +789,10 @@
 
         // 6 — auteur réservé rejeté.
         var p6 = pkgFixture(); p6.manifest.auteur.nom = schemas.AUTEUR_RESERVE;
-        verifier(6, 'rejette auteur.nom « Demo Labo Codex »', v(p6).erreurs.some(function (e) { return e.code === 'USURPATION_DEMO'; }));
+        var p6b = pkgFixture(); p6b.manifest.auteur.nom = 'Demo Labo Codex';
+        verifier(6, 'rejette auteur.nom « Demo Luciole » et l\'ancien « Demo Labo Codex »', [p6, p6b].every(function (p) {
+            return v(p).erreurs.some(function (e) { return e.code === 'USURPATION_DEMO'; });
+        }));
 
         // 7 — champ inconnu rejeté.
         var p7 = pkgFixture(); p7.entites.grilles[0].champMystere = 'x';

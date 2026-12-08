@@ -127,7 +127,7 @@ for (const taille of TAILLES) {
         expect(vu.confirme).toBeNull();
         expect(vu.lignes).toEqual([
             "O À la fin de ce parcours, tu seras en mesure de mettre tes données à l'abri : ton codex à jour, rangé dans un lieu protégé.",
-            'E Tes données demeurent dans le navigateur de cet appareil : Labo Codex ne les envoie nulle part.',
+            'E Tes données demeurent dans le navigateur de cet appareil : Luciole ne les envoie nulle part.',
             "E Elles peuvent donc se perdre si tu effaces les données de sites, ou si tu changes de navigateur ou d'ordinateur.",
             "E Ton codex en est une copie complète, productions de tes étudiant·es comprises, dans un seul fichier que tu rouvres sur n'importe quel appareil.",
             "E Ce fichier ne change que quand tu le mets à jour : l'application ne le fait jamais à ta place.",

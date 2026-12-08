@@ -22,10 +22,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
 import { tranche } from './_helpers/tranche.js';
+import { auNomLuciole } from './_helpers/nom-luciole.js';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
-const CONSIGNE = lire('plans de travail/CONSIGNE-LOT-2026-11-08-parcours-6-donnees-a-l-abri.md');
+const CONSIGNE = auNomLuciole(lire('plans de travail/CONSIGNE-LOT-2026-11-08-parcours-6-donnees-a-l-abri.md'));
 
 /** Le parcours chargé seul : l'inscription au panneau est relevée, rien d'autre ne tourne. */
 function chargerLeParcours() {
@@ -44,7 +45,7 @@ function chargerLeParcours() {
 // navigateur, bulle par bulle, et à la bulle 3 chemin par chemin. La ligne du panneau, le refus, le haut du menu et le
 // rappel restent confrontés à leur consigne du 8 nov. La confirmation présente ou absente, la flèche, le crochet : jugés au
 // navigateur (tests/integration/nous-faisons-donnees-2026-11-19.spec.js).
-const NOUVELLE = lire('plans de travail/CONSIGNE-2026-11-19-nous-faisons-donnees.md');
+const NOUVELLE = auNomLuciole(lire('plans de travail/CONSIGNE-2026-11-19-nous-faisons-donnees.md'));
 const RELAIS = tranche(NOUVELLE, 'Bulle 1, « Pourquoi un codex »', '3. Tests.');
 
 /** Toutes les citations d'une ligne (« … »), guillemets équilibrés, dans l'ordre. */

@@ -37,7 +37,7 @@
         <div id="modalSoutien" class="modal-overlay actif" style="z-index: 10000;" data-close-on-bg="fermerModalSoutien">
             <div class="modal-contenu modal-soutien" role="dialog" aria-modal="true" aria-labelledby="modalSoutien-titre">
                 <button class="modal-fermer" data-action="fermerModalSoutien" aria-label="Fermer"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
-                <h3 class="modal-titre" id="modalSoutien-titre">Soutenir Labo Codex</h3>
+                <h3 class="modal-titre" id="modalSoutien-titre">Soutenir Luciole</h3>
 
                 <p class="soutien-intro">Voici plusieurs façons de contribuer, selon ton temps, ta voix et tes moyens.</p>
 
@@ -68,7 +68,7 @@
                             <ul class="soutien-liste">
                                 <li>
                                     <a class="soutien-action" href="https://codexnumeris.org/#/portal/signup/free" target="_blank" rel="noopener noreferrer">T'abonner gratuitement au blogue Codex Numeris</a>
-                                    <span class="soutien-detail">Le blogue du développeur&nbsp;: procédures, trucs et astuces de Labo Codex, et des analyses critiques sur la technologie, la pédagogie et l'éducation.</span>
+                                    <span class="soutien-detail">Le blogue du développeur&nbsp;: procédures, trucs et astuces de Luciole, et des analyses critiques sur la technologie, la pédagogie et l'éducation.</span>
                                 </li>
                             </ul>
                         </section>
@@ -78,7 +78,7 @@
                             <ul class="soutien-liste">
                                 <li>
                                     <a class="soutien-action" href="https://codexnumeris.org/#/portal/signup/68d7cf7691267900011c2b4c/yearly" target="_blank" rel="noopener noreferrer">Souscrire un abonnement de soutien au blogue</a>
-                                    <span class="soutien-detail">24 $ par année. C'est cet abonnement qui finance Labo Codex.</span>
+                                    <span class="soutien-detail">24 $ par année. C'est cet abonnement qui finance Luciole.</span>
                                 </li>
                                 <li>
                                     <a class="soutien-action" href="https://codexnumeris.org/#/portal/gift" target="_blank" rel="noopener noreferrer">Offrir un abonnement de soutien au blogue</a>

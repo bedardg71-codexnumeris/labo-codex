@@ -26,7 +26,7 @@ const TEXTE_VALIDE = [
     "",
     "> CONSIGNES : à lire par l'assistant, puis à laisser telles quelles.",
     ">",
-    "> Tu reçois ci-dessous la carte d'alignement d'un cours, telle que l'enseignant·e l'a construite dans Labo Codex. Tu en fais la lecture critique ; tu ne la réécris pas. L'enseignant·e décidera seul·e de ce qu'il faut modifier.",
+    "> Tu reçois ci-dessous la carte d'alignement d'un cours, telle que l'enseignant·e l'a construite dans Luciole. Tu en fais la lecture critique ; tu ne la réécris pas. L'enseignant·e décidera seul·e de ce qu'il faut modifier.",
     ">",
     "> LE PRINCIPE",
     "> Évaluer ce qu'on enseigne, et enseigner ce qu'on évalue, au même niveau d'exigence.",
