@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 // ⚠ ESSAI SEULEMENT (`apercu/essai-parcours`, 20 nov. 2026) : `departs.html` et `departs/`, les codex de départ des
 // parcours (plans de travail/CONSIGNE-2026-11-19-codex-de-depart.md, point 6). Cette branche ne se fusionne jamais.
 export const FICHIERS_RACINE = ['index.html', 'styles.css', 'version.js', 'version.json', 'departs.html'];
-export const DOSSIERS = ['js', 'css', 'icons', 'libs', 'img', 'autocollants', 'departs'];
+export const DOSSIERS = ['js', 'css', 'icons', 'libs', 'img', 'autocollants', 'departs', 'fonts'];
 
 // Jamais publiés, même à l'intérieur d'un dossier de la liste blanche.
 const EXCLUS = /(^|\/)(\.DS_Store|[^/]*\.md)$/i;

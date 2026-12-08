@@ -1,3 +1,9 @@
+/* ESSAI POLICE LUCIOLE (branche essai/police-luciole, 7 déc. 2026) : jamais fusionnée, pour voir seulement. */
+@font-face { font-family: 'Luciole'; src: url('fonts/luciole/Luciole-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Luciole'; src: url('fonts/luciole/Luciole-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Luciole'; src: url('fonts/luciole/Luciole-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Luciole'; src: url('fonts/luciole/Luciole-BoldItalic.woff2') format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+
 /* ===============================
    SYSTÈME DE DESIGN - Beta 99.02
    Convention: 100% français
@@ -984,7 +990,7 @@ html {
 }
 
 body {
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Luciole', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     font-size: 16px;
     line-height: 1.6;
     color: var(--texte-principal, #d0e0e4);
@@ -31294,4 +31300,83 @@ body.mode-clair {
     .deux-blocs-cartes { grid-template-columns: minmax(0, 1fr); }
     .deux-blocs-cartes > .deux-blocs-carte + .deux-blocs-carte { padding-left: 0; border-left: 0; padding-top: 18px; border-top: 1px solid var(--bordure-moyenne); }
     .deux-blocs-rangement-ligne { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 10px; }
+}
+
+/* ESSAI « LE TEXTE QUI FLOTTE » (branche essai/police-luciole, 7 déc. 2026) : jamais fusionnée.
+   L'accueil garde sa mise en page ; seuls les cadres disparaissent (fond, bordure, ombre). Les filets
+   qui séparent les parties restent. */
+#section-accueil .banniere-bienvenue,
+#section-accueil .banniere-bienvenue:hover,
+#section-accueil .accueil-porte {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    transform: none;
+}
+#section-accueil .banniere-bienvenue {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* L'accueil complet à la manière de la vue simple (même essai, 7 déc. 2026, 23 h) : deux parcours de quatre étapes
+   numérotées, séparées par des filets ; le numéro et l'icône en haut, le titre en gras, la description, un bouton en bas,
+   aligné sur ceux de sa rangée. */
+#section-accueil .accueil-parcours {
+    list-style: none;
+    margin: 0 0 28px;
+    padding: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+}
+#section-accueil .accueil-action,
+#section-accueil .accueil-action:hover {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+    cursor: default;
+    padding: 8px 20px 20px;
+}
+#section-accueil .accueil-action:first-child { padding-left: 0; }
+#section-accueil .accueil-action + .accueil-action { border-left: 1px solid var(--bordure-claire); }
+#section-accueil .accueil-action-tete { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+#section-accueil .accueil-action-rang {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--accent-primaire);
+    color: var(--accent-primaire);
+    font-weight: 600;
+    font-size: 0.9rem;
+    flex: none;
+}
+#section-accueil .accueil-action-icone { margin: 0; }
+#section-accueil .accueil-action-titre { font-size: 1rem; font-weight: 700; }
+#section-accueil .accueil-action-desc { margin: 4px 0 14px; font-size: 0.88rem; line-height: 1.45; }
+#section-accueil .accueil-action-bouton { margin-top: auto; }
+@media (max-width: 779px) {
+    #section-accueil .accueil-parcours { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #section-accueil .accueil-action { padding: 16px; }
+    #section-accueil .accueil-action:nth-child(odd) { padding-left: 0; border-left: none; }
+    #section-accueil .accueil-action:nth-child(n+3) { border-top: 1px solid var(--bordure-claire); }
+}
+@media (max-width: 599px) {
+    #section-accueil .accueil-parcours { grid-template-columns: 1fr; }
+    #section-accueil .accueil-action,
+    #section-accueil .accueil-action:nth-child(odd) { padding: 16px 0; border-left: none; }
+    #section-accueil .accueil-action + .accueil-action { border-left: none; border-top: 1px solid var(--bordure-claire); }
+}
+/* Même essai, l'accueil de la vue simple : la boîte des quatre étapes disparaît, ses filets restent. */
+#section-simple-accueil .vs-etapes {
+    background: transparent;
+    border: none;
+    padding-left: 0;
+    padding-right: 0;
 }
