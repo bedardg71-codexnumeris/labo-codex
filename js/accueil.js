@@ -240,14 +240,23 @@ function afficherAccueilContenu(conteneur) {
     // « · 1111-1040 », le mot « build » pour le lecteur d'écran seulement : « (build …) » ne tenait pas sur la ligne de
     // « Nouveautés » à 820 et à 390 px (mesuré sous WebKit : 36 px de trop), que Grégoire veut sur une même ligne (10 nov.).
     const build = window.BUILD_ID || '';
+    // ESSAI « Aujourd'hui » (8 déc. 2026, branche essai/accueil-aujourdhui, jamais à fusionner) : l'agenda de la
+    // semaine, les trois blocs et les huit outils remplacent les tâches ; l'accueil d'avant (bannière, À propos) descend.
+    let aujourdhui = '';
+    try {
+        if (window.AccueilAujourdhui && typeof window.AccueilAujourdhui.generer === 'function') aujourdhui = window.AccueilAujourdhui.generer();
+    } catch (e) {
+        console.warn('[Accueil] essai « Aujourd’hui » indisponible, retour aux tâches', e);
+    }
 
     conteneur.innerHTML = `
-        ${genererBanniereBienvenue()}
+        ${aujourdhui ? aujourdhui : `${genererBanniereBienvenue()}
 
         <div class="accueil-section-label">Tâches</div>
         <div class="accueil-grille-actions">
             ${TACHES.map(genererTache).join('')}
-        </div>
+        </div>`}
+        ${aujourdhui ? genererBanniereBienvenue() : ''}
 
         <footer class="accueil-pied">
             <div class="accueil-pied-moitie accueil-pied-application">
