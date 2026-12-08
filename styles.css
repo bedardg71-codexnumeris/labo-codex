@@ -31287,3 +31287,29 @@ body.mode-clair {
     .deux-blocs-cartes > .deux-blocs-carte + .deux-blocs-carte { padding-left: 0; border-left: 0; padding-top: 18px; border-top: 1px solid var(--bordure-moyenne); }
     .deux-blocs-rangement-ligne { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 10px; }
 }
+
+/* ESSAI « LE TEXTE QUI FLOTTE » (branche essai/police-luciole, 7 déc. 2026) : jamais fusionnée.
+   L'accueil garde sa mise en page ; seuls les cadres disparaissent (fond, bordure, ombre). Les filets
+   qui séparent les parties restent. */
+#section-accueil .banniere-bienvenue,
+#section-accueil .banniere-bienvenue:hover,
+#section-accueil .accueil-action,
+#section-accueil .accueil-action:hover,
+#section-accueil .accueil-porte {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    transform: none;
+}
+#section-accueil .banniere-bienvenue {
+    padding-left: 0;
+    padding-right: 0;
+}
+#section-accueil .accueil-action {
+    padding-left: 0;
+    padding-right: 0;
+}
+#section-accueil .accueil-action:hover .accueil-action-titre {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
