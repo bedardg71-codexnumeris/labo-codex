@@ -130,7 +130,9 @@ describe('lot 3a · F — critère et sous-critères ont la forme de l’éditeu
     }
 
     it('F.a les clés d’un critère créé à la main (« Créer l’objet critère »), plus son id', () => {
-        const editeur = cles('// Créer l\'objet critère\n    const critere = {', '\n    };');
+        // #1052 (8 déc. 2026) : l'ancre « Créer l'objet critère » vivait dans `sauvegarderCritere`, fonction morte retirée
+        // avec l'accord de Grégoire. Ses clés sont figées ici, telles que la fonction les écrivait (bf22d44, grilles.js:310-324).
+        const editeur = ['description', 'formule', 'niveauSOLO', 'nom', 'ponderation', 'type', 'verrouille'];
         const o = A.construire(exemple(), { id: (p) => p + (++compteur), maintenant: 'x' });
         const sansFacultatifs = Object.keys(o.grille.criteres[0]).filter(k => k !== 'descripteurs').sort();
         expect(sansFacultatifs).toEqual([...editeur, 'id'].sort());

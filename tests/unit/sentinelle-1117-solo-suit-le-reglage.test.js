@@ -130,7 +130,8 @@ describe('#1117 · A — le défaut d\'un critère neuf suit le réglage', () =>
 
     it('A.c les TROIS chemins de création à la main passent par la règle — aucun n\'écrit sa valeur en dur', () => {
         const code = sansCommentaires(source('js/grilles.js'));
-        expect(code.split('niveauSOLO: niveauSOLOCritereNeuf(observationSOLOActive())').length - 1).toBe(3);
+        // #1052 (8 déc. 2026) : `sauvegarderCritere`, l'un des trois, était morte et a été retirée ; il en reste deux.
+        expect(code.split('niveauSOLO: niveauSOLOCritereNeuf(observationSOLOActive())').length - 1).toBe(2);
         expect(code).not.toMatch(/niveauSOLO:\s*'(aucun|multistructurel)'/);
     });
 
