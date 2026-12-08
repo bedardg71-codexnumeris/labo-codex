@@ -188,17 +188,6 @@ function genererSectionRapport(da) {
         <div style="max-width: 900px;">
             <!-- Carte principale (Proposition 2) -->
             <div class="profil-carte">
-                <!-- En-tête minimaliste -->
-                <h3 style="margin: 0 0 20px 0; color: var(--accent-primaire); font-size: 1.1rem; border-bottom: 2px solid var(--bleu-pale); padding-bottom: 10px;">
-                    <span class="primo-aide" data-target="conseil-rapport"><span class="icone-info-aide taille-inline" aria-hidden="true"></span></span>
-                </h3>
-
-                <!-- Conseil Primo: Informations sur le rapport -->
-                <div id="conseil-rapport" class="carte-info-toggle carte-info-conseil" style="display: none;">
-                    <strong>À propos du rapport :</strong>
-                    <p>Le rapport est généré à la demande avec les données actuelles. Son texte ne s'enregistre nulle part : si tu le modifies, copie-le avant de quitter l'écran. Tes notes, dans le champ du dessous, s'enregistrent.</p>
-                </div>
-
                 <!-- Grid 2 colonnes : Paramètres + Actions -->
                 <div style="display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: start;">
                     <!-- Colonne gauche : Paramètres -->

@@ -146,7 +146,8 @@ describe('lot N6 · #899 — la flèche des pratiques de notation', () => {
         'js/pratiques/construction-attributs.js': ['Par production (réglée dans Conception → Productions)', 'Réglage global (note différée), dans Réglages → Préférences'],
         'js/pratiques-gestion.js': ['<strong>Labo → Exploration des pratiques</strong>'],   // ↻ #1152, retouche du lot 5 (29 oct. 2026) : plans de travail/VERDICT-RELECTURE-2026-10-29-aide-lot-5.md.
         'js/comparateur-pratiques.js': ['<strong>Conception → Échelles</strong>'],
-        'js/etudiants.js': ['<strong>Conception → Pratiques de notation</strong>']
+        // ↻ 8 déc. 2026 : la note A-C-P du Suivi (et son chemin) est partie avec son « i » ; il reste à js/etudiants.js de n'avoir aucun « › ».
+        'js/etudiants.js': []
     };
     for (const [f, phrases] of Object.entries(CHEMINS)) {
         it(`${f} : « → », et plus aucun « › » dans son code`, () => {

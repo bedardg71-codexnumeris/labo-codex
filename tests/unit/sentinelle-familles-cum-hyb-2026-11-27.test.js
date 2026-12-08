@@ -73,11 +73,13 @@ describe('B · les libellés hors registre', () => {
     });
     it('la fiche : le menu « Type », la légende, l\'encadré, le mode « Deux blocs »', () => {
         const html = lire('index.html');
-        expect(html).toMatch(/<option value="sommative">Cumulative<\/option>/);
-        expect(html).toMatch(/<option value="standards">Hybride<\/option>/);
+// ↻ 8 déc. 2026 (décision de Grégoire) : le menu dit le calcul (« Calcul de la note ») ; la note « i » des Pratiques est fondue dans la bulle `cn-pratique-type`, ses lignes sans balises.
+        expect(html).toMatch(/<option value="sommative">Tous les résultats comptent, chacun à son poids<\/option>/);
+        expect(html).toMatch(/<option value="standards">Une sélection de résultats compte, avec les obligatoires<\/option>/);
         // ↻ 28 nov. 2026 (familles par réglages, textes 4 et 5 de Grégoire).
-        expect(html).toContain('<strong>CUM</strong> (Cumulative) : toutes les évaluations sommatives comptent, chacune à sa pondération, sans reprise.');
-        expect(html).toContain('<strong>HYB</strong> (Hybride) : un cumul où une note peut être révisée, en retenant certaines productions ou en offrant des reprises.');
+        const bulles = lire('js/accompagnement-contenu-hover.js').replace(/\\'/g, '\'');
+        expect(bulles).toContain('CUM (Cumulative) : toutes les évaluations sommatives comptent, chacune à sa pondération, sans reprise.');
+        expect(bulles).toContain('HYB (Hybride) : un cumul où une note peut être révisée, en retenant certaines productions ou en offrant des reprises.');
         expect(html).toContain('<strong>Hybride</strong>&nbsp;: la note retient les résultats');
         // ↻ 29 nov. 2026 (calcul hybride unique) : le menu « Mode de sélection » et son option « Deux blocs » sont partis de
         // la fiche ; les deux blocs y sont deux cartes, chacune avec sa case « Utiliser ce bloc » (maquette du 28 nov.).

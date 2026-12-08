@@ -13,7 +13,7 @@
      5. le tableau de notation et l'export des résultats prennent la note retenue, marquée, la calculée à côté ;
      6. la rétroaction de l'élève montre la note retenue À LA PLACE de la calculée, sans la calculée ni la marque.
    Propriétaire unique de la clé (docs/DATA-OWNERSHIP.md). Écriture par le témoin commun (`modifierEtAnnoncer`).
-   Mots à l'écran : PROPOSÉS (rapport du 8 déc. 2026, MOT PROPOSÉ).
+   Mots à l'écran : acceptés tels quels par Grégoire (8 déc. 2026, 21 h 32).
    =============================== */
 
 (function () {

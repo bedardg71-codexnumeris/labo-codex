@@ -701,7 +701,7 @@ const GLOSSAIRE = {
         terme: 'Anonymisation',
         categorie: 'Interface',
         etape: 'interface',
-        // MOT PROPOSÉ 2026-12-08 (noms scouts) : la phrase sur les noms ; avant « Élève 1 », « Élève 2 »…
+        // MOT ACCEPTÉ 2026-12-08, 21 h 33 (noms scouts) : la phrase sur les noms ; avant « Élève 1 », « Élève 2 »…
         definition: 'Le mode anonymisé : chaque élève porte un nom scout, un animal suivi d’une qualité (« Marmotte Tenace »), et les groupes deviennent « Gr. A », « Gr. B »… (un insecte dans l’en-tête : « Groupe Abeille »). Tu travailles normalement : tout s’enregistre dans tes vraies données. Le bouton au masque, à droite du groupe actif, l’active et le coupe.',
         voir: 'En-tête › Groupe › Anonymisation'
     },

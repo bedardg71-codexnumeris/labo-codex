@@ -101,7 +101,9 @@ describe('B · les bulles G1, G2 et l\'assistant (A1, A2, A3)', () => {
         const SUITE_21 = 'STD = PAN par standards (un niveau par cible d\'apprentissage), SPE = PAN basée sur des spécifications (contrat)';
         expect(g5).toContain(SUITE_21);
         const g5du4 = g5.replace(SUITE_21, 'STD = par standards (un niveau par cible d\'apprentissage), SPE = par spécifications (contrat)');
-        expect(bulle).toContain(`'cn-pratique-type':\n        '${g5du4}'`);
+        // ↻ 8 déc. 2026 (décision de Grégoire) : la bulle des sigles est remplacée par les lignes de la note des Pratiques.
+        expect(bulle).not.toContain(g5du4);
+        expect(bulle).toContain(`'cn-pratique-type':\n        'CUM (Cumulative) : `);
         expect(bulle).not.toMatch(/PAN par standards|PAN basée sur des spécifications/);
         expect(/HYB = ([^(]*)\(/.exec(g5)[1]).not.toMatch(INTERDIT);   // ↻ 27 nov. 2026 : le sigle HYB
     });
@@ -120,7 +122,7 @@ describe('B · les bulles G1, G2 et l\'assistant (A1, A2, A3)', () => {
 /* ================================================================ C. CHAQUE ENDROIT CORRIGÉ */
 // [fichier, motif dont le groupe 1 est le nom affiché pour SEL à cet endroit, nombre d'endroits]. Mesuré le 21 nov. 2026.
 const ENDROITS = [
-    ['index.html', /<option value="standards">([^<]*)<\/option>/g, 1],                                     // F3
+    // ↻ 8 déc. 2026 : F3 retiré, le menu « Calcul de la note » dit le calcul, plus le nom (sentinelle-ensembles-et-familles).
     ['index.html', /<strong>([^<]*)<\/strong>&nbsp;: la note retient les résultats/g, 1],                    // F4
     // ↻ 29 nov. 2026 : la carte « Note » des échelles (« est utilisée dans la pratique … ») ne nomme plus aucune pratique ; son
     // texte, accepté par Grégoire, est jugé mot pour mot par echelle-de-depart-reussite-60-2026-11-29.test.js (A2). Endroit retiré.
@@ -130,9 +132,7 @@ const ENDROITS = [
     ['js/profil-etudiant-actions.js', /pratique: '([^']*)',/g, 2],                                           // P1, P2
     ['js/profil-etudiant-actions.js', /propre aux ([^:]*) :/g, 1],
     ['js/profil-etudiant-actions.js', /return 'Pratique ([^,]*), mais/g, 2],
-    ['js/etudiants.js', /\(isPAN \? '([^']*)'/g, 1],                                                         // l'aide des indices
-    ['js/etudiants.js', /<strong>([^<]*)<\/strong> : Moyenne des/g, 1],
-    ['js/etudiants.js', /pratique pédagogique choisie \(Cumulative, ([^,]*), ou autre\)/g, 1],   // ↻ 27 nov.
+    // ↻ 8 déc. 2026 : les trois endroits de js/etudiants.js (l'aide des indices du Suivi) sont partis avec leur « i ».
     ['js/comparateur-pratiques.js', /Pour certaines pratiques — surtout ([^—]*) —/g, 1],                      // la note de l'Exploration
     ['js/donnees-v2.js', /'pan-standards': '([^']*)'/g, 1],
     // ↻ 28 nov. 2026 (second lot du renommage, texte 26) : la carte « Méthodologie de calcul » du profil ne dit plus « Hybride »

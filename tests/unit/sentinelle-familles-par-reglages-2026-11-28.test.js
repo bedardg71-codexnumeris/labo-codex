@@ -300,7 +300,8 @@ describe('C · les lecteurs passent par la famille déduite', () => {
         expect(comp).toMatch(/var f = _famille\(id\);   \/\/ une pratique sans nom : le nom de sa famille déduite/);
         expect(lire('js/tableau-notation.js')).toContain('genererBadgeFamilleDeduiteHTML(familleDeduiteDeLaPratiqueActive())');
         expect(lire('js/profil-etudiant-sections-affichage.js')).toMatch(/function _nomPratiqueActivePanneau\(\) \{[^}]*familleDeduiteDeLaPratiqueActive\(\) : null;\s*\n\s*return \(famille && famille\.nom\) \|\| '—';/);
-        expect(lire('js/etudiants.js')).toMatch(/function _nomFamillePratiqueActive\(isPAN\) \{[^}]*familleDeduiteDeLaPratiqueActive\(\)/);
+        // ↻ 8 déc. 2026 : `_nomFamillePratiqueActive` (js/etudiants.js) est partie avec la note A-C-P du Suivi et son « i ».
+        expect(lire('js/etudiants.js')).not.toContain('_nomFamillePratiqueActive');
         expect(lire('js/export-resultats-finaux.js')).toContain('pratiqueCode: _siglePratiqueExportee(pratiqueId),');
     });
 });
@@ -444,7 +445,10 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         const duSoir = (s, t) => ((s.repere === 'R11' || s.repere === 'A1') ? t.replace('tes élèves', 'tes étudiant·es') : t);
         // ↻ Lot « points i » (2 déc. 2026) : R13 et R14 étaient deux puces de la fiche « i » `construction-pratiques`, partie du catalogue.
         const PARTIS_LE_2_DEC = ['R13', 'R14'];
-        for (const s of sections.filter((x) => !PARTIS_LE_29.includes(x.repere) && !PARTIS_LE_2_DEC.includes(x.repere))) for (const t of s.textes) expect(source(s.fichier), s.repere + ' : ' + t).toContain(telQuAujourdhui(s.repere, duSoir(s, t)));
+        // ↻ 8 déc. 2026 (les « i » tranchés par Grégoire) : R4 et R5 passent de la note des Pratiques à la bulle
+        // `cn-pratique-type`, sans balises ; R12 (le début de l'ancienne bulle) est remplacé. Jugés au test suivant.
+        const DEPLACES_LE_8_DEC = ['R4', 'R5', 'R12'];
+        for (const s of sections.filter((x) => !PARTIS_LE_29.includes(x.repere) && !PARTIS_LE_2_DEC.includes(x.repere) && !DEPLACES_LE_8_DEC.includes(x.repere))) for (const t of s.textes) expect(source(s.fichier), s.repere + ' : ' + t).toContain(telQuAujourdhui(s.repere, duSoir(s, t)));
         for (const r of PARTIS_LE_2_DEC) for (const t of sections.find((x) => x.repere === r).textes) expect(source('js/accompagnement-contenu-popup.js'), r).not.toContain(t);
         for (const r of PARTIS_LE_29) expect(source('js/vue-simple.js'), r).not.toContain(sections.find((x) => x.repere === r).textes[0]);
     });
@@ -468,17 +472,13 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         const assistant = source('js/wizard-pratique-v2.js');
         expect(assistant).toContain(`'sommative': { code: 'CUM', classe: 'som', get label() { return _nomFamille('sommative'); }, description: '${t('R10')[0]}' }`);
         expect(assistant).toContain(`'standards': { code: 'HYB', classe: 'sel', get label() { return _nomFamille('standards'); }, description: '${t('R11')[0].replace('tes élèves', 'tes étudiant·es')}' }`);   // ↻ 4 déc. au soir : « tes étudiant·es »
-        // R12 : le début seulement. La suite de la bulle (STD, SPE) porte les noms de la liste unique depuis la 1.265.0
-        // (retouche décidée par Grégoire le 4 déc. 2026 : « Par standards », « Par spécifications », sans « PAN »).
-        expect(source('js/accompagnement-contenu-hover.js')).toContain(`'cn-pratique-type':\n        '${t('R12')[0]} STD = par standards (un niveau par cible d'apprentissage), `
-            + 'SPE = par spécifications (contrat), DEN = dénotation (pratiques réduisant ou éliminant la notation).');
-        const html = lire('index.html');
-        expect(html.indexOf(t('R4')[0])).toBeLessThan(html.indexOf(t('R5')[0]));
-        // Les deux lignes vivent dans la carte « Note » des pratiques, avant celle de STD.
-        const carte = html.indexOf('id="note-pratiques"');
-        expect(carte).toBeGreaterThan(-1);
-        expect(html.indexOf(t('R4')[0])).toBeGreaterThan(carte);
-        expect(html.indexOf(t('R5')[0])).toBeLessThan(html.indexOf('<strong>STD</strong> (Par standards) : '));
+        // ↻ 8 déc. 2026 (décision de Grégoire) : la note « i » des Pratiques est fondue dans la bulle `cn-pratique-type` ;
+        // R4 et R5 en ouvrent le texte, sans balises, avant STD. R12, le début de l'ancienne bulle, n'y est plus.
+        const nu = (x) => x.replace(/<\/?strong>/g, '');
+        const bulle = source('js/accompagnement-contenu-hover.js');
+        expect(bulle).toContain(`'cn-pratique-type':\n        '${nu(t('R4')[0])} ${nu(t('R5')[0])} STD (Par standards) : `);
+        expect(bulle).not.toContain(t('R12')[0]);
+        expect(lire('index.html')).not.toContain('id="note-pratiques"');
     });
     it('aucun des textes remplacés ne reste à l\'écran', () => {
         const tout = ['index.html', 'js/accompagnement-contenu-terme.js', 'js/accompagnement-contenu-hover.js', 'js/accompagnement-contenu-popup.js',

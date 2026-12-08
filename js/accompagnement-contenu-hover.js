@@ -70,7 +70,7 @@ const TOOLTIPS = {
 
     // --- Bandeau d'identification ---
 
-    // MOT PROPOSÉ 2026-12-08 (noms scouts) ; avant « Élève 1 », « Élève 2 »…
+    // MOT ACCEPTÉ 2026-12-08, 21 h 33 (noms scouts) ; avant « Élève 1 », « Élève 2 »…
     'entete-mode-affichage':
         'Remplace les noms réels de tes étudiant·es par des noms scouts, un animal suivi d’une qualité (« Marmotte Tenace »). Utile quand tu présentes ton écran en réunion ou en formation.',
     'entete-signaler-bug':
@@ -364,8 +364,10 @@ const TOOLTIPS = {
 
     'cn-pratique-titre':
         'Assemblage final de ta pratique : type de notation, échelle, structure des évaluations et système de jetons. C\'est la recette complète de ta façon de construire la note.',
+    // 8 déc. 2026 (décision de Grégoire, 21 h 35) : la note « i » des Pratiques est fondue ici ; ses lignes, validées le
+    // 2 déc., remplacent la bulle des sigles. La bulle est posée sur « Calcul de la note ».
     'cn-pratique-type':
-        'CUM = cumulative (un cumul sans reprise ; souvent dite sommative), HYB = hybride (un cumul où une note peut être révisée), STD = par standards (un niveau par cible d\'apprentissage), SPE = par spécifications (contrat), DEN = dénotation (pratiques réduisant ou éliminant la notation).',
+        'CUM (Cumulative) : toutes les évaluations sommatives comptent, chacune à sa pondération, sans reprise. HYB (Hybride) : un cumul où une note peut être révisée, en retenant certaines productions ou en offrant des reprises. STD (Par standards) : un niveau par cible d\'apprentissage du cours ; la note vient du niveau retenu pour chaque cible, le meilleur ou le plus récent selon ton réglage. SPE (Par spécifications) : chaque travail est satisfaisant ou non ; la note est celle de l\'ensemble le plus haut dont tous les travaux requis sont satisfaisants. DEN (Dénotation) : la note n\'est pas calculée ; c\'est ton jugement, posé selon l\'atteinte des cibles d\'apprentissage.',
     'cn-pratique-echelle':
         'Échelle utilisée pour convertir les pourcentages en niveaux (ex. : I-D-M-E). Configurable dans Échelles.',
     'cn-pratique-jetons':
@@ -547,7 +549,7 @@ const TOOLTIPS = {
     // --- Observer (indices A-C-P) ---
 
     'tdb-observer':
-        'Indices A-C-P du groupe. Chaque barre place les étudiant·es selon un indice : plus un point est à droite, plus l\'indice est haut. Pour A, la droite veut dire « Aucune absence ou presque », la gauche « Absences très fréquentes » ; pour C, « Aucun travail manquant ou presque » et « Travaux manquants très fréquents ».',
+        'Indices A-C-P du groupe. Chaque barre place les étudiant·es selon un indice : plus un point est à droite, plus l\'indice est haut. Pour A, la droite veut dire « Aucune absence ou presque », la gauche « Absences très fréquentes » ; pour C, « Aucun travail manquant ou presque » et « Travaux manquants très fréquents ». Les mini-courbes de Gauss montrent la distribution du groupe : la ligne blanche est la moyenne (μ), les pointillés, un écart-type (σ) de part et d\'autre. Le calcul de A, C et P de chaque étudiant·e se lit dans son profil, « Méthodologie de calcul ».',
     'tdb-selecteur-indice':
         'Choisis l\'indice à visualiser : Assiduité (A), Complétion (C) ou Performance (P).',
     'tdb-assiduite':
@@ -576,7 +578,18 @@ const TOOLTIPS = {
     'tdb-selecteur-eleve-indiv':
         'Isole la trajectoire d\'un·e étudiant·e sur le graphique des productions.',
     'tdb-impact-jetons':
-        'Compare la trajectoire P avec et sans jeton de reprise. ■ = production avec jeton, □ = sans.',
+        'P avec jetons : moyenne de P des étudiant·es ayant utilisé au moins un jeton de reprise. P sans jetons : moyenne de P des étudiant·es n\'ayant jamais utilisé de jeton de reprise. ◼ = séance avec au moins un jeton de reprise appliqué, ☐ = séance sans jeton. Active les noms sous le graphique pour voir le parcours P de chaque utilisateur·trice de jeton ; pointe un ◼ pour voir le détail : production, note originale → note de reprise, delta.',
+    // 8 déc. 2026 (décision de Grégoire) : la note « i » des Trajectoires, découpée en une bulle par réglage, ses mots.
+    'tdb-trajectoires':
+        'Chaque ligne représente la trajectoire d\'un·e étudiant·e à travers les productions évaluables, dans l\'ordre des échéances.',
+    'tdb-trajectoires-mesure':
+        'Note finale : la note globale par production (champ « Note chiffrée » de l\'évaluation, /100). Habiletés : moyenne des critères cochés (niveaux IDME convertis en %) ; coche un seul critère pour isoler une habileté, combine-les pour une vue d\'ensemble. En mode Habiletés, les lignes pointillées et les lettres des niveaux dans la marge droite viennent de l\'échelle de tes évaluations (la plus fréquente, si elles n\'ont pas toutes la même). Le mode Note finale n\'en affiche pas : une note en pourcentage ne se situe pas dans une échelle de niveaux.',
+    'tdb-trajectoires-etudiant':
+        'Sélectionne un·e étudiant·e pour mettre sa courbe en relief, puis clique sur 👤 pour ouvrir son profil.',
+    'tdb-trajectoires-mediane':
+        'La ligne foncée avec losanges = score médian du groupe par production (50\u00a0% des étudiant·es au-dessus, 50\u00a0% en dessous). La bande grise = écart interquartile (Q25 à Q75) : elle couvre les 50\u00a0% d\'étudiant·es au centre ; plus la bande est étroite, plus le groupe est homogène. Les étudiant·es marqué·es inactif·ves ou abandon sont retiré·es du calcul de la médiane et de la bande.',
+    'tdb-trajectoires-sans-jetons':
+        'Le groupe sans ses reprises : à chaque production reprise, la note de la copie d\'origine remplace celle de la reprise (la médiane suit). Décoche pour revenir aux reprises. Tant qu\'une reprise n\'est pas réévaluée, elle garde d\'ordinaire la note de l\'original : la courbe n\'y bouge pas.',
     'tdb-selecteur-eleve-jetons':
         'Affiche la courbe P individuelle d\'un·e étudiant·e ayant utilisé un jeton de reprise.',
 
@@ -639,7 +652,7 @@ const TOOLTIPS = {
     'profil-travaux':
         'Travaux soumis par l\'étudiant·e. Les fichiers sont importés depuis Travaux > Import.',
     'profil-rapport':
-        'Rapport textuel configurable. Coche les sections à inclure et copie dans le presse-papier.',
+        'Rapport textuel configurable. Coche les sections à inclure et copie dans le presse-papier. Le rapport est généré à la demande avec les données actuelles. Son texte ne s\'enregistre nulle part : si tu le modifies, copie-le avant de quitter l\'écran. Tes notes, dans le champ du dessous, s\'enregistrent.',
     'profil-rapport-sections':
         'Coche les sections souhaitées : Identification, Assiduité, Complétion, Performance, Jetons, Date.',
 
@@ -853,8 +866,10 @@ const TOOLTIPS = {
 
     // --- Labo > Études ---
 
+    // 8 déc. 2026 (décision de Grégoire) : complétée par la note « i » de la carte, partie ; posée aussi sur le titre.
+    // Le symbole des séances avec dépôt suit le graphique (cercle vide, js/correlations-longitudinales.js), plus « ■ ».
     'labo-correlations-longitudinales':
-        'Corrélation de Pearson (r, axe gauche) entre A↔\uFE0EP et C↔\uFE0EP par séance — plus r est élevé, plus l\'indice prédit P. ■ = séance avec dépôt de production, ▼ = intervention de groupe. Les courbes P·[intervention] (axe droit, %) suivent la moyenne P des étudiant·es ciblé·es — compare-les à P contrôle pour estimer l\'effet de l\'intervention.',
+        'Corrélation de Pearson (r, axe gauche, de -1 à +1) entre A↔\uFE0EP et C↔\uFE0EP à chaque séance : plus r est élevé, plus l\'indice prédit P. A↔\uFE0EP perd son pouvoir prédictif quand l\'assiduité converge vers 100\u00a0% (effet plafond) ; C↔\uFE0EP gagne en force au fil du trimestre. Cercles vides ○ = séances avec dépôt de production ; cercles pleins ● = les autres. Triangles ▼ = interventions de groupe. Axe droit (%) : Moy. A/C/P, la moyenne du groupe entier ; P · [intervention], la moyenne de P des étudiant·es ciblé·es par cette intervention (groupe figé), à partir de sa date ; P contrôle, celle des étudiant·es n\'ayant jamais reçu d\'intervention. Si l\'écart entre P ciblés et P contrôle se réduit après une intervention, c\'est une piste : l\'intervention a peut-être joué, parmi d\'autres causes possibles. Pointe un point pour voir les productions, activités et interventions de la séance.',
 
     // =================================================================
     // COMPLÉMENT — clés présentes dans index.html, non couvertes par T1-T11

@@ -290,7 +290,7 @@ function choisirCategorieCulturelle() {
  * écartés, parce qu'un texte réel qui en nommerait un serait lu comme un pseudonyme à l'enregistrement ; de même
  * les noms d'usage courant (élan, kiwi, caribou, raton, saumon, tigre : relecture croisée du 8 déc.).
  * Qualités épicènes : elles s'accordent à tout animal. Affichage seulement : rien n'est écrit dans la liste
- * des élèves. MOT PROPOSÉ 2026-12-08 : les deux listes, à revoir par Grégoire.
+ * des élèves. MOT ACCEPTÉ 2026-12-08 : les deux listes, acceptées telles quelles par Grégoire (21 h 33).
  */
 const ANIMAUX_SCOUTS = {
     A: ['Antilope', 'Alouette', 'Alpaga', 'Addax'], B: ['Blaireau', 'Bison', 'Bernache', 'Bouquetin'],
@@ -312,7 +312,7 @@ const QUALITES_SCOUTES = {
     O: 'Optimiste', P: 'Paisible', Q: 'Quantique', R: 'Robuste', S: 'Sage', T: 'Tenace', U: 'Unique',
     V: 'Véloce', X: 'Xénophile', Y: 'Yé-yé', Z: 'Zen'
 };
-const QUALITE_SCOUTE_DE_REPLI = 'Sage';   // une initiale sans qualité (W, un chiffre…) : MOT PROPOSÉ
+const QUALITE_SCOUTE_DE_REPLI = 'Sage';   // une initiale sans qualité (W, un chiffre…) : MOT ACCEPTÉ (8 déc., 21 h 33)
 
 function _initialeScoute(texte) {
     const c = String(texte || '').trim().normalize('NFD').replace(/[̀-ͯ]/g, '').charAt(0).toUpperCase();
@@ -1570,7 +1570,7 @@ function anonymiserGroupe(groupe) {
  * montrait le vrai numéro du groupe (« 601-101 · gr. 00007 ») ; « Groupe 1 » aurait pu nommer un vrai groupe.
  * Un nom d'insecte, dans l'ordre des groupes-cours du trimestre (puis les autres numéros, triés), d'une liste fixe ;
  * aucun chiffre. Calculé à l'affichage, jamais écrit : le même numéro rend le même nom partout où on l'appelle.
- * Les quatre premiers sont ceux de la décision ; la suite est PROPOSÉE (rapport du 8 déc., MOT PROPOSÉ).
+ * Les quatre premiers sont ceux de la décision ; la suite, proposée au rapport du 8 déc., est acceptée telle quelle (21 h 33).
  */
 const INSECTES_GROUPES = ['Abeille', 'Libellule', 'Coccinelle', 'Grillon', 'Fourmi', 'Papillon', 'Luciole', 'Cigale',
     'Bourdon', 'Sauterelle', 'Mante', 'Scarabée', 'Criquet', 'Guêpe', 'Phasme', 'Puceron'];

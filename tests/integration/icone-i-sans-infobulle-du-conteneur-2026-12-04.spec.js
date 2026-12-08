@@ -26,8 +26,9 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 // WebKit de bureau ne reproduit PAS le défaut du toucher de l'icône (les deux « toucher l'icône » et les deux « arriver
 // et cliquer » y restent verts avant comme après). La preuve de ces quatre-là est celle de Chromium ; l'iPad reste à voir.
 
+// ↻ 8 déc. 2026 (les « i » tranchés par Grégoire) : `note-indicateurs` est partie, fondue dans la bulle `tdb-observer` ;
+// il reste une icône logée dans un titre porteur d'infobulle.
 const ICONES = [
-    { note: 'note-indicateurs', infobulle: 'tdb-observer' },
     { note: 'note-apprentissage', infobulle: 'tdb-intervenir' }
 ];
 
@@ -57,7 +58,7 @@ async function ouvrirSuiviGroupe(page) {
     await expect(page.locator('#suivi-groupe .primo-aide[data-target="note-apprentissage"]')).toBeVisible();
     // La première carte se redessine à l'arrivée : on attend que son icône soit le même nœud une demi-seconde durant.
     await page.evaluate(() => new Promise((fin) => {
-        const icone = () => document.querySelector('#suivi-groupe .primo-aide[data-target="note-indicateurs"]');
+        const icone = () => document.querySelector('#suivi-groupe .primo-aide[data-target="note-apprentissage"]');
         let vue = icone(), depuis = Date.now();
         const tic = setInterval(() => {
             const maintenant = icone();
@@ -68,7 +69,7 @@ async function ouvrirSuiviGroupe(page) {
     await page.clock.install();   // à partir d'ici, le temps de la page n'avance que par `runFor`
 }
 
-test('le recensement : deux icônes « i » sont logées dans un élément porteur d\'infobulle, celles de Suivi › Groupe', async ({ page }) => {
+test('le recensement : une icône « i » est logée dans un élément porteur d\'infobulle, celles de Suivi › Groupe', async ({ page }) => {
     await page.setViewportSize({ width: 1180, height: 820 });
     await ouvrirSuiviGroupe(page);
     const logees = await page.evaluate(() => [...document.querySelectorAll('[data-tooltip] .primo-aide, [data-tooltip] .btn-aide-contextuelle')]

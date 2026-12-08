@@ -1549,12 +1549,14 @@ function pratiquePourLaChaine() {
     return (pratiqueOuverte && pratiqueOuverte.id === pratiqueEnEditionMateriel) ? pratiqueOuverte : null;
 }
 
-/** Le nom de la famille d'une méthode, lu au registre (`nomDeLaFamille`). Le menu « Calcul de la note » de la fiche dit
- *  le calcul en phrase depuis le 8 déc. 2026 : la chaîne garde le nom court de la famille, comme le badge. */
+/** Le calcul d'une méthode, tel que la fiche le dit dans son menu « Calcul de la note » (8 déc. 2026 : l'étape « Méthode »
+ *  de la chaîne dit le calcul, comme le menu ; le nom de la famille reste au badge). */
 function libelleDeLaMethode(methode) {
     const familles = window.METHODE_PAR_FAMILLE || {};
     const famille = Object.keys(familles).find(f => familles[f] === methode);
-    return (famille && typeof nomDeLaFamille === 'function') ? nomDeLaFamille(famille) : '';
+    const menuType = document.getElementById('mat-pratique-type');
+    const option = (famille && menuType) ? [...menuType.options].find(o => o.value === famille) : null;
+    return option ? option.textContent.trim() : '';
 }
 
 /** Dessine la chaîne de la pratique ouverte (`#chainePratique`) ; elle paraît et part avec la fiche. */

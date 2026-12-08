@@ -151,27 +151,27 @@ const DEUX_BLOCS_TOUT_COMPTE = ['mat-bloc-selection-actif', 'mat-selection-regle
 const ATTENDU = {
     // Cumulative avec une grille : aucune échelle (sa méthode n'en exige pas) ; la seule case « En points ».
     CG: { reglages: [...TETE, 'mat-inscription-points'], cartes: ['Informations de base', 'L’inscription des résultats', 'Structure des évaluations'],
-        chaine: /^✓ Méthode Cumulative , réglée ! Pondération 0 % , à régler ! Groupe-cours/ },
+        chaine: /^✓ Méthode Tous les résultats comptent, chacun à son poids , réglée ! Pondération 0 % , à régler ! Groupe-cours/ },
     // Cumulative en points : la carte de la structure (le renvoi aux pondérations) et l'étape « Pondération » partent.
     CP: { reglages: [...TETE, 'mat-inscription-points'], cartes: ['Informations de base', 'L’inscription des résultats'],
-        chaine: /^✓ Méthode Cumulative , réglée ! Groupe-cours/ },
+        chaine: /^✓ Méthode Tous les résultats comptent, chacun à son poids , réglée ! Groupe-cours/ },
     // … avec des jetons de reprise : « Quel résultat compte après une reprise ? » paraît SOUS « Jetons de reprise », juste
     // avant « Évaluation originale » (suite des retouches, 4 déc. : deux réglages, deux lecteurs, côte à côte). Activer les
     // jetons n'ajoute rien à « L'inscription des résultats ». La reprise ciblée est cachée depuis #1152.
     CPJ: { reglages: [...TETE, 'mat-inscription-points', 'mat-jetons-actif', 'mat-jetons-nombre-delai', 'mat-delai-duree', 'mat-delai-sur-reprise', 'mat-jetons-nombre-reprise', 'mat-reprise-compte', 'mat-reprise-originale'],
-        cartes: ['Informations de base', 'L’inscription des résultats'], chaine: /^✓ Méthode Cumulative , réglée ! Groupe-cours/ },
+        cartes: ['Informations de base', 'L’inscription des résultats'], chaine: /^✓ Méthode Tous les résultats comptent, chacun à son poids , réglée ! Groupe-cours/ },
     // Hybride, venue d'une cumulative qui n'a jamais réglé de sélection : « tout compte », le bloc Obligatoires seul.
     HY: { reglages: [...TETE, 'mat-inscription', 'mat-echelle-id', ...DEUX_BLOCS_TOUT_COMPTE],
         cartes: ['Informations de base', 'L’inscription des résultats', 'Échelle de performance', 'Structure des évaluations'],
-        chaine: /^✓ Méthode Hybride , réglée ! Échelle à choisir , à régler ! Groupe-cours/ },
+        chaine: /^✓ Méthode Une sélection de résultats compte, avec les obligatoires , réglée ! Échelle à choisir , à régler ! Groupe-cours/ },
     SP: { reglages: [...TETE, 'mat-echelle-id', 'mat-spec-seuil'], cartes: ['Informations de base', 'Échelle de performance', 'Structure des évaluations'],
-        chaine: /^✓ Méthode Par spécifications , réglée ! Groupe-cours/ },
+        chaine: /^✓ Méthode Le nombre de tâches acceptables fixe la note , réglée ! Groupe-cours/ },
     DE: { reglages: [...TETE, 'mat-echelle-id', 'editeur-cibles-nom', 'mat-den-suggestion', 'mat-den-grille'],
-        cartes: ['Informations de base', 'Échelle de performance', 'Structure des évaluations'], chaine: /^✓ Méthode Dénotation , réglée ! Groupe-cours/ },
+        cartes: ['Informations de base', 'Échelle de performance', 'Structure des évaluations'], chaine: /^✓ Méthode Tu fixes la note à la fin, d'après les cibles atteintes , réglée ! Groupe-cours/ },
     // Par standards : le type ne se change pas ici ; son échelle se lit dans sa section ; sans cible terminale, le double seuil est verrouillé.
     ST: { reglages: ['mat-pratique-nom', 'mat-pratique-type [verrou]', 'mat-pratique-description', 'mat-pratique-discipline', 'mat-affichage-note', 'mat-notes-finales',
         'mat-cibles-niveau-retenu', 'mat-cibles-double-seuil [verrou]'], cartes: ['Informations de base', 'Structure des évaluations'],
-        chaine: /^✓ Méthode Par standards , réglée ! Groupe-cours/ }
+        chaine: /^✓ Méthode Un niveau par cible fixe la note , réglée ! Groupe-cours/ }
 };
 
 test.use({ hasTouch: true });
@@ -469,7 +469,7 @@ test('F · le chemin des retouches du 3 déc., à la taille de l\'iPad : « En p
     await page.waitForFunction(() => ((db.getSync(cle('pratiquesConfigurables'), [])[0].configuration || {}).forfaits || []).length === 1);
     await expect(page.locator('#mat-spec-forfaits-liste table tbody tr')).toHaveCount(1);
     await expect(page.locator('#conteneurEditionPratique')).not.toContainText(/forfait|bundle/i);
-    expect((await visibles(page)).chaine).toMatch(/^✓ Méthode Par spécifications /);
+    expect((await visibles(page)).chaine).toMatch(/^✓ Méthode Le nombre de tâches acceptables fixe la note /);
 
     // 4 · Le menu des types : passer par « Dénotation » puis rendre « Cumulative » ne laisse plus la méthode du jugement.
     await page.locator('#mat-pratique-type').selectOption('denotation');
@@ -477,13 +477,13 @@ test('F · le chemin des retouches du 3 déc., à la taille de l\'iPad : « En p
     await page.locator('#mat-den-cibles .editeur-cibles-nom').first().fill('Lire un texte');
     await page.locator('#mat-den-cibles .editeur-cibles-nom').first().blur();
     await page.waitForFunction(() => { const p = db.getSync(cle('pratiquesConfigurables'), [])[0]; return p.type === 'denotation' && (p.calcul_note || {}).methode === 'jugement_global'; });
-    expect((await visibles(page)).chaine).toMatch(/^✓ Méthode Dénotation /);
+    expect((await visibles(page)).chaine).toMatch(/^✓ Méthode Tu fixes la note à la fin, d'après les cibles atteintes /);
     await page.locator('#mat-pratique-type').selectOption('sommative');
     await page.waitForFunction(() => db.getSync(cle('pratiquesConfigurables'), [])[0].type === 'sommative');
     const rendue = await enregistree(page, id);
     expect(rendue.calcul_note).toBeUndefined();
     expect(await page.evaluate((p) => window.methodeDeCalculDeLaPratique(p), rendue)).toBe('moyenne_ponderee');
-    expect((await visibles(page)).chaine).toMatch(/^✓ Méthode Cumulative /);
+    expect((await visibles(page)).chaine).toMatch(/^✓ Méthode Tous les résultats comptent, chacun à son poids /);
     // Rien ne s'est effacé en chemin : l'ensemble ajouté et la cible écrite restent en base.
     expect(rendue.configuration.forfaits).toHaveLength(1);
     expect(rendue.configuration.objectifs.map((c) => c.nom)).toEqual(['Lire un texte']);

@@ -872,13 +872,6 @@ function genererSectionAccompagnement(da) {
     if (aucuneDonnee) {
         // Retourner un HTML simplifié pour l'état "en attente de données"
         return `
-            <!-- Détails de la section (masqué par défaut) -->
-            <div id="details-calculs-accompagnement-${da}" class="carte-info-toggle carte-info-note u-hide">
-                <strong>À propos de cette section</strong>
-                <br><br>
-                <strong>Objectif :</strong> Cette section centralise les indicateurs de suivi et l'historique complet des interventions RàI (Réponse à l'Intervention). Elle permet d'orienter les décisions d'accompagnement pédagogique et de documenter les observations spécifiques.
-            </div>
-
             <div class="profil-grid-3col">
                 <!-- Carte 1 : Contexte d'apprentissage (gauche) -->
                 <div class="profil-carte">
@@ -1047,16 +1040,6 @@ function genererSectionAccompagnement(da) {
     // Verrouillé par `tests/unit/sentinelle-542-3c3-depistage-sans-seuils.test.js`.
 
     let html = `
-        <!-- Détails de la section (masqué par défaut) -->
-        <div id="details-calculs-accompagnement-${da}" class="carte-info-toggle carte-info-note u-hide">
-            <strong>À propos de cette section</strong>
-            <br><br>
-            <strong>Objectif :</strong> Cette section centralise les indicateurs de suivi et l'historique complet des interventions RàI (Réponse à l'Intervention). Elle permet d'orienter les décisions d'accompagnement pédagogique et de documenter les observations spécifiques.
-            <br><br>
-            <strong>Contenu :</strong> la carte « Contexte d'apprentissage » (un badge sur A et C, et le bouton « Confidentiel ») • la carte « Observation de la structure des résultats d'apprentissage », si l'observation SOLO est activée • la carte « Modèle de la Réponse à l'intervention (RàI) » : le niveau, le pattern, le défi principal • l'historique des interventions et « + Nouvelle intervention »
-            <br><br>
-            <strong>Utilisation :</strong> Planifier intervention (base-toi sur le niveau RàI et les indicateurs affichés) • Nouvelle intervention (clique sur « + Nouvelle intervention ») • Consulter historique (clique sur «Consulter» pour voir les détails complets) • Notes individuelles (visibles directement sous chaque intervention)
-        </div>
 
         <!-- 🆕 NOUVEAU : Trois cartes côte à côte (RàI pédagogique + Contexte + Observation SOLO) -->
         <div class="${(() => {
@@ -2332,7 +2315,7 @@ const SECTIONS_PROFIL = [
       contenu: (da) => genererSectionProgression(da) },
     { id: 'performance',    libelle: 'Développement des habiletés', titre: 'Développement des habiletés', infobulle: 'profil-habiletes',      aide: 'performance',    pref: 'developpementVisible',
       contenu: (da) => genererSectionPerformance(da) },
-    { id: 'accompagnement', libelle: 'Accompagnement',              titre: 'Accompagnement',              infobulle: 'profil-accompagnement', aide: 'accompagnement', pref: 'activerRai',
+    { id: 'accompagnement', libelle: 'Accompagnement',              titre: 'Accompagnement',              infobulle: 'profil-accompagnement', aide: null,             pref: 'activerRai',
       contenu: (da) => genererSectionAccompagnement(da) },
     { id: 'travaux',        libelle: 'Travaux soumis',              titre: 'Travaux soumis',              infobulle: 'profil-travaux',        aide: null,             pref: null,
       contenu: (da) => genererSectionTravaux(da) },

@@ -1602,7 +1602,7 @@ function viderListeEtudiantsV2() {
    passent de quel cours à quel autre. Un DA par trimestre : la fiche change de cours, elle ne se
    double jamais. Garde d'arrêt de la consigne : un·e élève qui a déjà des évaluations ou des présences
    inscrites à son nom garde son cours (les présences portent leur cours ; le déplacer changerait où
-   elles comptent) ; la confirmation le dit. Mots PROPOSÉS (rapport du 8 déc., MOT PROPOSÉ).
+   elles comptent) ; la confirmation le dit. Mots acceptés tels quels par Grégoire (8 déc., 21 h 32).
    =============================== */
 
 /**

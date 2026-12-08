@@ -93,7 +93,10 @@ de les corriger s'ils ne vont pas :
 Le sélecteur d'élève de l'évaluation, qui disait « Élève 1, 2… » dans son propre ordre, porte maintenant le nom scout.
 Restent sur « Élève N », par un autre mécanisme : la Réserve (`reserve-ouvrir.js` 846) et le registre longitudinal.
 
-## MOT PROPOSÉ 2026-12-08 — à relire par Grégoire
+## Mots proposés le 8 déc. : tous acceptés tels quels (Grégoire, 21 h 32 à 21 h 35)
+
+Les marques « MOT PROPOSÉ » du code sont devenues « MOT ACCEPTÉ » ou « acceptés tels quels ».
+
 
 - **#1170** : bouton « Changer de cours » ; menu « Cours d'arrivée » ; case « Choisir » ; confirmation « N élèves passent
   de <A> à <B>. » (mots de la décision), puis « K élèves coché·es gardent leur cours : des évaluations ou des présences
@@ -109,7 +112,7 @@ Restent sur « Élève N », par un autre mécanisme : la Réserve (`reserve-ouv
 - **Noms scouts** : les listes `ANIMAUX_SCOUTS` et `QUALITES_SCOUTES` de `js/modes.js` ; le repli « Sage » ; l'aide
   « chaque élève porte un nom scout, un animal suivi d'une qualité (« Marmotte Tenace ») » et l'infobulle de l'en-tête.
 
-## Mesure seulement : le menu « Type de pratique » (rien changé)
+## Le menu « Calcul de la note » (accepté à 21 h 34, codé)
 
 Ce qui lit ces mots : les options de `#mat-pratique-type` (`index.html` ~5568) ; `libelleDeLaMethode`
 (`pratiques-gestion.js` 1553), qui recopie le texte de l'option dans l'étape « Méthode » de la chaîne de la fiche ;
@@ -126,7 +129,7 @@ Proposition :
 - `denotation` : « Tu fixes la note à la fin, d'après les cibles atteintes » ;
 - `cibles` : « Un niveau par cible fixe la note ».
 
-## Mesure seulement : les 13 icônes « i » de l'ancienne forme (rien changé)
+## Les 13 icônes « i » de l'ancienne forme (« Toutes, telles quelles », 21 h 35, codées)
 
 | Écran | Texte (début, exact) | Recommandation | Motif |
 |---|---|---|---|
@@ -144,7 +147,42 @@ Proposition :
 | Profil › Habiletés (`details-calculs-performance`) | « Méthodologie de calcul… Pratique de notation active… » | idem | idem |
 | Profil › Accompagnement (`details-calculs-accompagnement`) | « À propos de cette section… En attente de données… » | retirée | doublon de l'infobulle `profil-accompagnement` ; l'état « en attente » est dit dans la section |
 
+## Les décisions du soir, codées (commits après 6cd4f62)
+
+- **Export pour Léa** : le point décimal est gardé (59.5) ; un·e élève non constructible qui a une note retenue porte le
+  Statut « fixée par toi » (`_statutAvecRetenue`, js/export-resultats-finaux.js ; essai note-retenue (c), rouge sous
+  mutation).
+- **Menu « Calcul de la note »** : étiquette et cinq options telles que proposées. L'étape « Méthode » de la chaîne de la
+  fiche lit le menu : elle dit donc le calcul. Le nom de la famille reste au badge (`nomDeLaFamille`). Aucune donnée
+  enregistrée ne change (les `value` sont les mêmes). Essais réécrits : sentinelle-ensembles-et-familles (les options ne
+  sont plus les noms de famille), canonisation, familles-cum-hyb, renommage, specs fiche-composee et retouches-1262.
+- **Les 13 icônes**, ce qui est fait :
+  - retirées : Productions, Grilles, Cartouches (les quatre titres de Conception, devenus sans contrôle, sont masqués en
+    entier, comme les autres pages) ; la carte « À propos » de l'Accompagnement (`aide: null`) ;
+  - fondues en infobulle : Pratiques → `cn-pratique-type`, sur « Calcul de la note » (les lignes validées du 2 déc., sans
+    balises ; la bulle des sigles qu'elles remplacent part) ; indicateurs du Suivi → `tdb-observer` (la phrase des courbes
+    de Gauss, sans chiffre, et un renvoi à « Méthodologie de calcul » du profil, **mots neufs**) ; corrélations →
+    `labo-correlations-longitudinales`, posée aussi sur le titre ; jetons → `tdb-impact-jetons` ; rapport →
+    `profil-rapport` (l'en-tête vide qui ne portait que le « i » part aussi) ;
+  - découpée : Trajectoires, cinq bulles (titre, Mesure, Étudiant·e en relief, Médiane, Sans jetons ; le `title` de
+    « Sans jetons » part, la bulle le remplace) ;
+  - gardées : les deux « Méthodologie de calcul » du profil ;
+  - **suspendue : « Profils d'apprentissage »** (`note-apprentissage`). Le parcours 7 ne passe pas par la carte des
+    besoins d'intervention : l'y intégrer, c'est écrire une étape neuve de parcours, ce qui dépasse « telle quelle ».
+    L'icône reste. ⮕ À toi : une étape au parcours, ou une infobulle.
+- **Une erreur corrigée en chemin** : l'ancienne bulle des corrélations disait « ■ = séance avec dépôt » ; le graphique
+  dessine un cercle vide (js/correlations-longitudinales.js). La bulle dit maintenant ce que dit la note : « Cercles vides ○ ».
+- **Code parti avec la note A-C-P du Suivi** : `mettreAJourNoteIndicateurs`, `genererExplicationCalculIndices` et
+  `_nomFamillePratiqueActive` (plus aucun lecteur) ; leur essai sentinelle-note-indicateurs-acp-310 est retiré. Nouvel
+  essai : `tests/unit/icones-i-tranchees-2026-12-08.test.js`, rouge sous deux mutations (une bulle retirée de son repère,
+  l'« i » de l'Accompagnement rétabli).
+
 ## Ce que Grégoire vérifie sur l'aperçu
+
+Fait le 8 déc. au soir : la note au dixième (virgule au profil ; le Suivi et le Comparateur sans décimale, accepté tel
+quel) ; le mode anonymisé (Groupe Abeille, noms scouts). Laissés pour sa vraie classe, faute de données dans l'aperçu :
+la note retenue, l'export pour Léa, l'adresse « Bonjour Marmotte ! » (couverte par les bancs), « Changer de cours ».
+
 
 1. **Note au dixième** : ouvre le profil d'un·e élève ; la note du cours a une décimale (ex. 87,6 %). Même chiffre au
    tableau de notation, au Comparateur et au survol d'une bulle du Suivi.

@@ -89,7 +89,9 @@ describe('Renommage « Par sélection de productions » — les vingt textes acc
         // ↻ 4 déc. 2026 : A2 (la carte de la voie rapide) est partie avec la voie rapide.
         expect(assistant).not.toContain(section('A2').textes[1]);
         expect(assistant).toContain(`'<h4>${section('A3').textes[0]}</h4>'`);
-        expect(source('F3')).toContain(`<option value="standards">${section('F3').textes[0]}</option>`);
+        // ↻ 8 déc. 2026 (« Calcul de la note », décision de Grégoire) : l'option dit le calcul ; le nom F3 reste au badge (registre).
+        expect(source('F3')).toContain('<option value="standards">Une sélection de résultats compte, avec les obligatoires</option>');
+        expect(source('F3')).not.toContain(`<option value="standards">${section('F3').textes[0]}</option>`);
         expect(source('F10')).toContain(`return "${section('F10').textes[0]}";`);
         expect(source('P1').split(`pratique: '${section('P1').textes[0]}',`)).toHaveLength(3);   // P1 et P2 : deux endroits
     });

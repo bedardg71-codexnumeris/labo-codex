@@ -25,11 +25,13 @@ function titreDe(id) {
 }
 
 // ↻ Lot « points i » (2 déc. 2026) : huit pages ont perdu leur « i » (fiches retirées ou devenues infobulles) : leur titre est masqué en entier.
-const AVEC_CONTROLES = ['conception-productions', 'conception-grille-criteres',
-    'conception-retroactions', 'conception-pratiques-notation', 'suivi-groupe'];
+// ↻ 8 déc. 2026 (les 13 « i » tranchés par Grégoire) : Productions, Grilles, Cartouches et Pratiques perdent leur « i » :
+// masqués en entier.
+const AVEC_CONTROLES = ['suivi-groupe'];
 // ↻ Retouches du 3 déc. 2026 : « Liste des étudiant·es » (son « i » du calcul des indices) et « Apporter mon matériel » (sa fiche)
 // ont perdu leur icône : masqués en entier.
-const SANS_CONTROLES = ['suivi-liste', 'conception-materiel', 'conception-echelle-performance', 'suivi-interventions', 'calendrier-trimestre', 'calendrier-vue', 'suivi-saisie', 'suivi-profil', 'evaluations-liste', 'labo-etudes',
+const SANS_CONTROLES = ['conception-productions', 'conception-grille-criteres', 'conception-retroactions', 'conception-pratiques-notation',
+    'suivi-liste', 'conception-materiel', 'conception-echelle-performance', 'suivi-interventions', 'calendrier-trimestre', 'calendrier-vue', 'suivi-saisie', 'suivi-profil', 'evaluations-liste', 'labo-etudes',
     'conception-carte', 'labo-longitudinal', 'suivi-animation', 'labo-accompagnement', 'labo-rythme',
     'reglages-preferences', 'reglages-donnees', 'reglages-a-propos', 'aide-commencer', 'aide-cadre', 'aide-conception',
     'aide-evaluation', 'aide-suivi', 'aide-labo', 'aide-codex-archives', 'aide-reference'];

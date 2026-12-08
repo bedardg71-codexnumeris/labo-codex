@@ -1084,27 +1084,6 @@ function calculerDistributionPerformance(etudiants) {
  * Initialise le module du tableau de bord - aperçu
  * Appelée par main.js au chargement
  */
-/**
- * Injecte la note explicative A-C-P du Suivi du groupe (#note-indicateurs) — #310.
- * Source UNIQUE partagée avec la Liste des étudiant·es :
- * genererExplicationCalculIndices() (etudiants.js). Le terme production/artefact y
- * suit la pratique active (impossible depuis le HTML statique : CSP `script-src 'self'`).
- * Le complément propre à cette page (mini-courbes de Gauss) est passé en argument.
- */
-function mettreAJourNoteIndicateurs() {
-    const el = document.getElementById('note-indicateurs');
-    if (!el) return;
-    if (typeof genererExplicationCalculIndices !== 'function') {
-        console.warn('⚠️ genererExplicationCalculIndices indisponible — note A-C-P non injectée');
-        return;
-    }
-    // Microcopy interne (pas de donnée utilisateur) propre à la page Suivi du groupe.
-    const complementGauss = '<em class="u-texte-09" style="color: var(--gris-moyen)">'
-        + '💡 Les mini-courbes de Gauss montrent la distribution du groupe. '
-        + 'La ligne blanche = moyenne (μ), les pointillés = ±1 écart-type (σ).</em>';
-    el.innerHTML = genererExplicationCalculIndices(complementGauss);
-}
-
 // === SAISIR UNE BULLE AU DOIGT (7 septembre 2026, #540) ===
 //
 // Retour de Grégoire depuis l'iPad : « j'ai du mal à saisir les bulles blanches
@@ -1193,7 +1172,6 @@ function initialiserModuleTableauBordApercu() {
         chargerTableauBordApercu();
     }
 
-    // Note #note-indicateurs : injectée par chargerTableauBordApercu() à chaque rendu (#310).
 
     // Événements du panneau de suivi d'étudiants (délégation pour survivre aux rebuilds innerHTML)
     document.addEventListener('click', function(ev) {
@@ -1358,9 +1336,6 @@ function initialiserModuleTableauBordApercu() {
 
 function chargerTableauBordApercu() {
 
-    // Note explicative A-C-P (#note-indicateurs) — réinjectée à chaque rendu pour
-    // que le terme production/artefact suive la pratique active courante (#310).
-    mettreAJourNoteIndicateurs();
 
     // 🆕 FIX #220 (3 mars 2026) : Régénérer les séances complètes du groupe-cours actif
     // AVANT de calculer l'assiduité. Les seancesCompletes en cache peuvent être stale
