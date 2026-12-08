@@ -6,6 +6,15 @@
 (function() {
 'use strict';
 
+// Noms scouts (8 déc. 2026) : des données déjà anonymisées portent « Élève 32 » ou un nom scout
+// (« Marmotte Tenace ») ; on les affiche tels quels. `estPrenomAnonyme` vit dans modes.js.
+function _prenomDejaAnonyme(prenom) {
+    return typeof window.estPrenomAnonyme === 'function' ? window.estPrenomAnonyme(prenom) : !!(prenom && prenom.startsWith('Élève'));
+}
+function _nomDejaAnonyme(e) {
+    return `${e.prenom} ${e.nom || ''}`.trim();
+}
+
 /**
  * MODULE: apercu-contenu.js
  *
@@ -631,8 +640,8 @@ function genererPanneauSuiviEtudiants() {
 
         var nomAffiche;
         if (modeActif === 'anonymisation') {
-            if (e.prenom && e.prenom.startsWith('Élève')) {
-                nomAffiche = e.prenom;
+            if (_prenomDejaAnonyme(e.prenom)) {
+                nomAffiche = _nomDejaAnonyme(e);
             } else {
                 nomAffiche = (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
             }
@@ -2258,8 +2267,8 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
                 let nomAffiche;
                 if (modeActif === 'anonymisation') {
                     // Si les données sont déjà anonymisées (e.prenom commence par "Élève")
-                    if (e.prenom && e.prenom.startsWith('Élève')) {
-                        nomAffiche = e.prenom;
+                    if (_prenomDejaAnonyme(e.prenom)) {
+                        nomAffiche = _nomDejaAnonyme(e);
                     } else {
                         // Sinon, utiliser la fonction d'anonymisation
                         nomAffiche = (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
@@ -2317,8 +2326,8 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
                 let nomAffiche;
                 if (modeActif === 'anonymisation') {
                     // Si les données sont déjà anonymisées (e.prenom commence par "Élève")
-                    if (e.prenom && e.prenom.startsWith('Élève')) {
-                        nomAffiche = e.prenom;
+                    if (_prenomDejaAnonyme(e.prenom)) {
+                        nomAffiche = _nomDejaAnonyme(e);
                     } else {
                         // Sinon, utiliser la fonction d'anonymisation
                         nomAffiche = (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
@@ -2553,8 +2562,8 @@ function genererBarrePatterns(etudiantsSOM, etudiantsPAN, afficherSom, afficherP
             let nomAffiche;
             if (modeActif === 'anonymisation') {
                 // Si les données sont déjà anonymisées (e.prenom commence par "Élève")
-                if (e.prenom && e.prenom.startsWith('Élève')) {
-                    nomAffiche = e.prenom;
+                if (_prenomDejaAnonyme(e.prenom)) {
+                    nomAffiche = _nomDejaAnonyme(e);
                 } else {
                     // Sinon, utiliser la fonction d'anonymisation
                     nomAffiche = (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
@@ -2598,8 +2607,8 @@ function genererBarrePatterns(etudiantsSOM, etudiantsPAN, afficherSom, afficherP
             let nomAffiche;
             if (modeActif === 'anonymisation') {
                 // Si les données sont déjà anonymisées (e.prenom commence par "Élève")
-                if (e.prenom && e.prenom.startsWith('Élève')) {
-                    nomAffiche = e.prenom;
+                if (_prenomDejaAnonyme(e.prenom)) {
+                    nomAffiche = _nomDejaAnonyme(e);
                 } else {
                     // Sinon, utiliser la fonction d'anonymisation
                     nomAffiche = (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
@@ -2775,8 +2784,8 @@ function genererBarreRaI(etudiantsSOM, etudiantsPAN, afficherSom, afficherPan, n
             let nomAffiche;
             if (modeActif === 'anonymisation') {
                 // Si les données sont déjà anonymisées (e.prenom commence par "Élève")
-                if (e.prenom && e.prenom.startsWith('Élève')) {
-                    nomAffiche = e.prenom;
+                if (_prenomDejaAnonyme(e.prenom)) {
+                    nomAffiche = _nomDejaAnonyme(e);
                 } else {
                     // Sinon, utiliser la fonction d'anonymisation
                     nomAffiche = (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
@@ -2820,8 +2829,8 @@ function genererBarreRaI(etudiantsSOM, etudiantsPAN, afficherSom, afficherPan, n
             let nomAffiche;
             if (modeActif === 'anonymisation') {
                 // Si les données sont déjà anonymisées (e.prenom commence par "Élève")
-                if (e.prenom && e.prenom.startsWith('Élève')) {
-                    nomAffiche = e.prenom;
+                if (_prenomDejaAnonyme(e.prenom)) {
+                    nomAffiche = _nomDejaAnonyme(e);
                 } else {
                     // Sinon, utiliser la fonction d'anonymisation
                     nomAffiche = (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
@@ -3011,7 +3020,7 @@ function afficherAlerteNonParticipation(etudiants) {
     const lignes = nonParticipants.map(e => {
         let nomAffiche;
         if (modeActif === 'anonymisation') {
-            nomAffiche = (e.prenom && e.prenom.startsWith('Élève')) ? e.prenom :
+            nomAffiche = _prenomDejaAnonyme(e.prenom) ? _nomDejaAnonyme(e) :
                 (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
         } else {
             nomAffiche = `${e.nom}, ${e.prenom}`;
@@ -3074,7 +3083,7 @@ function afficherSignalementsDepistage(etudiants) {
     const lignes = etudiants.filter(e => bilan.parEleve[e.da]).map(e => {
         let nomAffiche;
         if (modeActif === 'anonymisation') {
-            nomAffiche = (e.prenom && e.prenom.startsWith('Élève')) ? e.prenom :
+            nomAffiche = _prenomDejaAnonyme(e.prenom) ? _nomDejaAnonyme(e) :
                 (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
         } else {
             nomAffiche = `${e.nom}, ${e.prenom}`;

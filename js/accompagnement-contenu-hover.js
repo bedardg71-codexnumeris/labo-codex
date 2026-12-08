@@ -70,8 +70,9 @@ const TOOLTIPS = {
 
     // --- Bandeau d'identification ---
 
+    // MOT PROPOSÉ 2026-12-08 (noms scouts) ; avant « Élève 1 », « Élève 2 »…
     'entete-mode-affichage':
-        'Remplace les noms réels de tes étudiant·es par « Élève 1 », « Élève 2 »… Utile quand tu présentes ton écran en réunion ou en formation.',
+        'Remplace les noms réels de tes étudiant·es par des noms scouts, un animal suivi d’une qualité (« Marmotte Tenace »). Utile quand tu présentes ton écran en réunion ou en formation.',
     'entete-signaler-bug':
         'Signale un problème technique OU envoie un commentaire sur l\'application — la fenêtre porte les deux modes. Le rapport, affiché avant l’envoi, porte la version, l’appareil et le navigateur, le nombre d’étudiant·es, de cours et de productions, tes 100 dernières actions et les 20 dernières erreurs. Une action garde le début du texte cliqué : relis le rapport avant de l’envoyer.',
 

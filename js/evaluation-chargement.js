@@ -91,8 +91,9 @@ function chargerListeEtudiantsEval() {
 
         // En mode anonymisation, afficher "Élève X" sans DA
         if (modeAnonymisation) {
-            // Générer nom anonyme "Élève 1", "Élève 2", etc.
-            option.textContent = `Élève ${index + 1}`;
+            // Noms scouts (8 déc. 2026) : le même nom que partout ailleurs (« Marmotte Tenace ») ;
+            // « Élève N » seulement là où le mapping ne répond pas (mode lecture seule).
+            option.textContent = (typeof anonymiserNom === 'function' && anonymiserNom(option.value)) || `Élève ${index + 1}`;
         } else {
             option.textContent = `${etudiant.prenom} ${etudiant.nom} (${etudiant.da})`;
         }
@@ -170,8 +171,9 @@ function filtrerEtudiantsParGroupe() {
 
         // En mode anonymisation, afficher "Élève X" sans DA
         if (modeAnonymisation) {
-            // Générer nom anonyme "Élève 1", "Élève 2", etc.
-            option.textContent = `Élève ${index + 1}`;
+            // Noms scouts (8 déc. 2026) : le même nom que partout ailleurs (« Marmotte Tenace ») ;
+            // « Élève N » seulement là où le mapping ne répond pas (mode lecture seule).
+            option.textContent = (typeof anonymiserNom === 'function' && anonymiserNom(option.value)) || `Élève ${index + 1}`;
         } else {
             option.textContent = `${etudiant.prenom} ${etudiant.nom} (${etudiant.da})`;
         }

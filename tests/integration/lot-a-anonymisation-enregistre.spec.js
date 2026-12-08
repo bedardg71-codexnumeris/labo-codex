@@ -133,6 +133,10 @@ test('(a)(c) une évaluation modifiée en anonymisation est encore là après re
     await page.waitForFunction(() => (document.getElementById('eval_c3') || {}).value === 'I', null, { timeout: 10000 });
     await page.waitForFunction(() => document.getElementById('afficherAdresse1').checked === false, null, { timeout: 10000 });
     await page.evaluate(() => window.attacherEvenementsMemorisation());
+    // ↻ 8 déc. 2026 (noms scouts) : la course mise au jour. `chargerEvaluationExistante` (evaluation.js) restaure les
+    // options d'affichage 350 ms après le chargement ; un clic sur « Adresse » tombé juste avant était défait (la case
+    // repasse à false et la rétroaction se refait sans « Bonjour »). On laisse passer ce délai avant les gestes.
+    await page.waitForTimeout(450);
 
     // LES GESTES : cocher « Adresse » (la rétroaction commence alors par « Bonjour ‹prénom› ! »),
     // puis Langue passe de I à M.
@@ -140,7 +144,7 @@ test('(a)(c) une évaluation modifiée en anonymisation est encore là après re
     await page.evaluate(() => { document.getElementById('eval_c3').value = 'M'; window.niveauSelectionne('c3'); });
     // Témoin : l'écran montre le pseudonyme, jamais le prénom.
     const ecran = await page.evaluate(() => document.getElementById('retroactionFinale1').value);
-    expect(ecran).toMatch(/Bonjour Élève \d+ !/);
+    expect(ecran).toMatch(/Bonjour Faucon !/);   // ↻ noms scouts (8 déc. 2026) : Fictkenzo devient « Faucon » ; avant « Élève N »
     expect(ecran).not.toContain('Fictkenzo');
 
     await page.waitForFunction(() => {
@@ -160,7 +164,7 @@ test('(a)(c) une évaluation modifiée en anonymisation est encore là après re
 
     // (c) Ce qui est écrit, ce sont les vraies valeurs.
     expect(base.retroactionFinale).toContain('Bonjour Fictkenzo !');
-    expect(JSON.stringify(base)).not.toMatch(/Élève \d+|Gr\. [A-Z]|ANONYME|etudiantDAReel|etudiantDAffichage/);
+    expect(JSON.stringify(base)).not.toMatch(/Élève \d+|Faucon|Tenace|Gr\. [A-Z]|ANONYME|etudiantDAReel|etudiantDAffichage/);
     expect(base.etudiantNom).toBe('Fictkenzo Témoin');
     expect(base.groupe).toBe('00007');
     expect(erreurs).toEqual([]);

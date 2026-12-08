@@ -66,7 +66,7 @@ describe('Lot A · B — une évaluation construite depuis l\'écran anonymisé 
         // Ce que les écrans lisent en anonymisation.
         const eleves = win.obtenirDonneesSelonMode('groupeEtudiants');
         const aurore = eleves.find(e => e.da === '3000001');
-        expect(aurore.prenom).toMatch(/^Élève \d+$/);          // témoin : la lecture substitue bien
+        expect([aurore.prenom, aurore.nom]).toEqual(['Antilope', 'Fidèle']);   // témoin : la lecture substitue bien (↻ noms scouts, 8 déc. 2026 ; avant « Élève N »)
         expect(aurore.groupe).toMatch(/^Gr\. [A-Z]$/);
         const evals = win.obtenirDonneesSelonMode('evaluationsSauvegardees');
         const texteAffiche = win.anonymiserTexteRetroaction(existante.retroactionFinale, '3000002');
@@ -81,7 +81,7 @@ describe('Lot A · B — une évaluation construite depuis l\'écran anonymisé 
         expect(win.sauvegarderDonneesSelonMode('evaluationsSauvegardees', evals)).toBe(true);
 
         const ecrit = store.test_evaluationsSauvegardees;
-        expect(toutLeTexte(ecrit)).not.toMatch(/Élève \d+|Gr\. [A-Z]|ANONYME|etudiantDAReel|etudiantDAffichage/);
+        expect(toutLeTexte(ecrit)).not.toMatch(/Élève \d+|Antilope|Blaireau|Fidèle|Gr\. [A-Z]|ANONYME|etudiantDAReel|etudiantDAffichage/);
         const neuve = ecrit.find(e => e.id === 'E_NEUVE');
         expect(neuve.etudiantNom).toBe('Aurore Fictif');
         expect(neuve.groupe).toBe('00001');
@@ -106,8 +106,8 @@ describe('Lot A · R1 — la garde ne touche que ce qui a changé depuis l\'entr
         const { win, store } = monter('normal', { test_evaluationsSauvegardees: [] });
         // Le mapping du trimestre existe déjà (une séance d'anonymisation antérieure).
         await win.changerMode('anonymisation');           // empreintes posées ici (R1)
-        const n = win.anonymiserNom('3000001');            // « Élève k » d'Aurore
-        expect(n).toMatch(/^Élève \d+$/);
+        const n = win.anonymiserNom('3000001');            // le nom scout d'Aurore Fictif (↻ 8 déc. 2026 ; avant « Élève k »)
+        expect(n).toBe('Antilope Fidèle');
         store.test_evaluationsSauvegardees = [
             { id: 'E_VOISINE', etudiantDA: '3000002', etudiantNom: 'Basile Inventé', retroactionFinale: `Comme ${n} du roman.` },
             { id: 'E_TOUCHEE', etudiantDA: '3000001', etudiantNom: 'Aurore Fictif', retroactionFinale: '' }
@@ -120,7 +120,7 @@ describe('Lot A · R1 — la garde ne touche que ce qui a changé depuis l\'entr
         win.sauvegarderDonneesSelonMode('evaluationsSauvegardees', evals);
         const ecrit = store.test_evaluationsSauvegardees;
         expect(ecrit.find(e => e.id === 'E_VOISINE').retroactionFinale).toBe(`Comme ${n} du roman.`);
-        expect(ecrit.find(e => e.id === 'E_TOUCHEE').retroactionFinale).toBe('Bonjour Aurore !');
+        expect(ecrit.find(e => e.id === 'E_TOUCHEE').retroactionFinale).toBe('Bonjour Aurore Fictif !');   // le nom scout entier rend le nom entier
     });
 
     it('une copie modifiée À NOUVEAU après une écriture gardée est encore rendue (empreintes reprises)', async () => {
@@ -132,7 +132,7 @@ describe('Lot A · R1 — la garde ne touche que ce qui a changé depuis l\'entr
         win.sauvegarderDonneesSelonMode('evaluationsSauvegardees', lus);
         lus[0].retroactionFinale = `Bonjour ${n} !`;
         win.sauvegarderDonneesSelonMode('evaluationsSauvegardees', lus);
-        expect(store.test_evaluationsSauvegardees[0].retroactionFinale).toBe('Bonjour Aurore !');
+        expect(store.test_evaluationsSauvegardees[0].retroactionFinale).toBe('Bonjour Aurore Fictif !');
     });
 });
 
@@ -149,7 +149,7 @@ describe('Lot A · C — la liste d\'élèves et les présences relues anonymis�
         const presences = [{ date: '2026-09-01', da: '3000001', periodesPresentes: 2, notes: 'Arrivée en retard' }];
         const { win, store } = monter('anonymisation', { test_presences: cloner(presences) });
         const lus = win.obtenirDonneesSelonMode('presences');
-        expect(lus[0].prenom).toMatch(/^Élève \d+$/);            // témoin
+        expect(lus[0].prenom).toBe('Antilope');                   // témoin (↻ noms scouts, 8 déc. 2026)
         win.sauvegarderDonneesSelonMode('presences', lus);
         expect(store.test_presences).toEqual(presences);
     });
