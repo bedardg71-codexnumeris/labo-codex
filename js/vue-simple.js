@@ -2499,7 +2499,7 @@
         if (sansNote !== null) { _ecrire(hote, tete + sansNote); return; }
         const enteteNote = r.finales ? T.noteFinale : T.noteProvisoire;
         const rangees = r.lignes.map((l) => `<tr><th scope="row">${esc(`${l.prenom} ${l.nom}`.trim())}</th>
-            <td class="vs-note-valeur">${esc(l.note === null ? '–' : String(l.note))}</td><td class="vs-note-detail">${esc(l.detail)}</td></tr>`).join('');
+            <td class="vs-note-valeur">${esc(l.note === null ? '–' : String(l.note))}</td><td class="vs-note-detail">${esc(l.detail)}${l.provisoire ? `<span class="vs-note-provisoire">${esc(l.provisoire)}</span>` : ''}</td></tr>`).join('');
         _ecrire(hote, `${tete}<p class="vs-intro">${esc(MOTS.noteIntro)}</p>
             <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="exporterSyntheseResultatsCSV">${esc(T.exporter)}</button>
                 <button type="button" class="btn btn-neutre" data-action="VueSimple.aller" data-param="resultats">${esc(MOTS.cartes[2].lien)}</button></p>

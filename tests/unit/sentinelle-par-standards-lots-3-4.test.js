@@ -344,11 +344,66 @@ describe('R9 · pendant la session, aucune note chiffrée tant qu\'une cible est
     it('au tableau et au profil, les cibles en attente se lisent dans le texte, sans bulle', () => {
         const e = monterEcran({ inscriptions: INSC() });
         const cellule = rangeeDe(e, 'Zoé Fictive').querySelector('.tc-cellule-note');
-        expect(cellule.textContent).toBe('En attenteStructurer, Dissertation');
-        expect(cellule.textContent).not.toMatch(/\d/);
+        // 8 déc. 2026 : la note provisoire (R16) s'ajoute sous l'attente ; l'attente elle-même ne porte toujours aucun chiffre.
+        expect(cellule.querySelector('.tc-note-etat').textContent + cellule.querySelector('.tc-note-detail').textContent).toBe('En attenteStructurer, Dissertation');
+        expect(cellule.querySelector('.tc-note-etat').textContent + cellule.querySelector('.tc-note-detail').textContent).not.toMatch(/\d/);
         const d = new JSDOM('<!doctype html><body>' + e.PC.panneau(ZOE) + '</body>').window.document;
         expect([...d.querySelectorAll('.pc-attente-liste li strong')].map(x => x.textContent)).toEqual(['Structurer', 'Dissertation']);
         expect(d.querySelector('.pc-note-valeur').textContent).toBe('Pas encore de note.');
+    });
+});
+
+/* ================================================================ R16 — la note provisoire, à côté de l'attente (8 déc. 2026) */
+describe('R16 · en attente, une note provisoire s\'ajoute à côté : les seules cibles évaluées, sans toucher à l\'attente', () => {
+    const ALLUME = Object.assign({}, CONF, { doubleSeuil: { actif: true, seuil: 60, plafond: 55 } });
+    it('« Avancé » (100) et « Ça y est presque » (50), la terminale sans donnée : provisoire 75, sur 2 cibles de 3 ; l\'attente et note null restent', () => {
+        const n16 = monter({ inscriptions: [I(ZOE, 'cib-a', '4', '2026-10-01'), I(ZOE, 'cib-b', '2', '2026-10-02')] }).eleve(ZOE).note;
+        expect(n16).toMatchObject({ etat: 'attente', note: null, moyenne: null });
+        expect(n16.enAttente.map(c => c.etiquette)).toEqual(['Dissertation']);
+        expect(n16.provisoire).toMatchObject({ note: 75, moyenne: 75, evaluees: 2, total: 3, plafonnement: null });
+    });
+    it('aucune cible évaluée : pas de provisoire, et aucune ligne au tableau', () => {
+        const e = monterEcran({ inscriptions: [I(ZOE, 'cib-a', '4', '2026-10-01'), I(YAN, 'cib-a', null, '2026-10-01')] });
+        expect(e.eleve(YAN).note).toMatchObject({ etat: 'attente', provisoire: null });
+        expect(rangeeDe(e, 'Yan Inventé').querySelector('.tc-note-provisoire')).toBeNull();
+    });
+    it('au tableau, sous « En attente », la ligne pâle « Provisoire : 75 % sur 2 cibles de 3 », lue aussi au lecteur d\'écran', () => {
+        const e = monterEcran({ inscriptions: [I(ZOE, 'cib-a', '4', '2026-10-01'), I(ZOE, 'cib-b', '2', '2026-10-02')] });
+        const cellule = rangeeDe(e, 'Zoé Fictive').querySelector('.tc-cellule-note');
+        expect(cellule.querySelector('.tc-note-provisoire').textContent).toBe('Provisoire : 75\u00a0% sur 2 cibles de 3');
+        expect(cellule.getAttribute('aria-label')).toBe('Zoé Fictive : pas encore de note, en attente de Dissertation. Provisoire : 75\u00a0% sur 2 cibles de 3');
+    });
+    it('une seule cible évaluée : « sur 1 cible de 3 », au singulier', () => {
+        const e = monterEcran({ inscriptions: [I(ZOE, 'cib-a', '3', '2026-10-01')] });
+        expect(rangeeDe(e, 'Zoé Fictive').querySelector('.tc-note-provisoire').textContent).toBe('Provisoire : 75\u00a0% sur 1 cible de 3');
+    });
+    it('double seuil allumé, la terminale évaluée sous le seuil : provisoire plafonnée à 55, et dite « plafonnée »', () => {
+        // (100 × 1 + 50 × 2) ÷ 3 = 66,67 ; la terminale vaut 50 < 60 : plafond 55.
+        const e = monterEcran({ conf: ALLUME, inscriptions: [I(ZOE, 'cib-a', '4', '2026-10-01'), I(ZOE, 'cib-c', '2', '2026-10-02')] });
+        const p = e.eleve(ZOE, ALLUME).note.provisoire;
+        expect(p.note).toBe(55);
+        expect(p.plafonnement).toMatchObject({ sousLeSeuil: true, applique: true, moyenneTerminales: 50 });
+        expect(rangeeDe(e, 'Zoé Fictive').querySelector('.tc-note-provisoire').textContent).toBe('Provisoire : 55\u00a0% sur 2 cibles de 3, plafonnée');
+    });
+    it('double seuil allumé, aucune terminale évaluée : aucun plafond', () => {
+        const p = monter({ conf: ALLUME, inscriptions: [I(ZOE, 'cib-a', '4', '2026-10-01'), I(ZOE, 'cib-b', '1', '2026-10-02')] }).eleve(ZOE, ALLUME).note.provisoire;
+        expect(p).toMatchObject({ note: 62.5, plafonnement: null });
+    });
+    it('« Notes finales » : la note est là, pas de provisoire', () => {
+        const finales = Object.assign({}, CONF, { notesFinales: true });
+        const n = monter({ inscriptions: [I(ZOE, 'cib-a', '4', '2026-10-01')] }).eleve(ZOE, finales).note;
+        expect(n).toMatchObject({ etat: 'note', provisoire: null });
+    });
+    it('vue simple, écran Note : `notesDuGroupe` porte la ligne provisoire à côté de l\'attente, la note reste vide ; l\'écran la montre', () => {
+        const e = monterEcran({ inscriptions: [I(ZOE, 'cib-a', '4', '2026-10-01'), I(ZOE, 'cib-b', '2', '2026-10-02')] });
+        const r = e.TC.notesDuGroupe(e.ctx);
+        const zoe = r.lignes.find(l => l.da === ZOE);
+        expect(zoe).toMatchObject({ note: null, detail: 'En attente : Dissertation', provisoire: 'Provisoire : 75\u00a0% sur 2 cibles de 3' });
+        expect(r.lignes.find(l => l.da === YAN).provisoire).toBe('');
+        expect(lire('js/vue-simple.js')).toMatch(/l\.provisoire \? `<span class="vs-note-provisoire">\$\{esc\(l\.provisoire\)\}<\/span>`/);
+    });
+    it('l\'export des résultats ne lit pas la note provisoire (écrans de l\'enseignant·e seulement)', () => {
+        expect(lire('js/export-resultats-finaux.js')).not.toMatch(/notesDuGroupe|phraseProvisoire|noteProvisoire|\.provisoire\b/);
     });
 });
 

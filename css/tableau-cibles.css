@@ -605,6 +605,17 @@
     font-style: italic;
 }
 
+/* La note provisoire (8 déc. 2026) : sous « En attente », en plus pâle que la note (Grégoire). */
+.tc-note-provisoire {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.78rem;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    color: var(--texte-secondaire);
+    opacity: 0.85;
+}
+
 /* Le niveau retenu en clair, au-dessus de l'historique (fenêtre d'une case, profil). */
 .tc-retenu {
     --tn-couleur: var(--accent-primaire);

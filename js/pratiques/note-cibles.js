@@ -43,6 +43,7 @@
  *      sans inscription : en attente pendant la session, 0 % à l'arrêt. (Tranché par Cowork, supposé.)
  *  12. Une valeur ponctuelle manquante : « non calculable », avec son motif, jamais un chiffre.
  *  15. Une reprise n'est jamais plafonnée : le niveau inscrit depuis une reprise est un niveau comme un autre.
+ *  16. En attente (règle 9), une note PROVISOIRE s'ajoute à côté, sans remplacer l'attente : `_noteProvisoire` (8 déc. 2026).
  *
  * Mots de l'écran : PROPOSÉS (plans de travail/TEXTES-2026-11-21-par-standards-lots-3-4.md).
  */
@@ -278,7 +279,8 @@
      * La note d'un·e étudiant·e à partir des niveaux retenus. Pure.
      * @param {{retenue:{ordre, lignes}, notesFinales:boolean, doubleSeuil:{actif, seuil, plafond}}} p
      * @returns {{etat:string, note:number|null, moyenne:number|null, motif:string|null, enAttente:Array, lignes:Array,
-     *            terminales:{moyenne:number|null, nombre:number}, doubleSeuil:Object, plafonnement:Object|null, notesFinales:boolean}}
+     *            terminales:{moyenne:number|null, nombre:number}, doubleSeuil:Object, plafonnement:Object|null, notesFinales:boolean,
+     *            provisoire:{note, moyenne, evaluees, total, plafonnement}|null}}
      *   `lignes` : { cible, niveau, valeur, poids, part, compte: 'retenu' | 'zero-arret' | 'attente' }
      */
     function calculerNote(p) {
@@ -287,7 +289,7 @@
         const notesFinales = q.notesFinales === true;
         const ds = Object.assign({}, DOUBLE_SEUIL_DEFAUT, q.doubleSeuil || {});
         const resultat = { etat: ETATS.NON_CALCULABLE, note: null, moyenne: null, motif: null, enAttente: [], lignes: [],
-            terminales: { moyenne: null, nombre: 0 }, doubleSeuil: ds, plafonnement: null, notesFinales };
+            terminales: { moyenne: null, nombre: 0 }, doubleSeuil: ds, plafonnement: null, notesFinales, provisoire: null };
         if (!retenue.ordre || !retenue.ordre.ok) { resultat.motif = (retenue.ordre && retenue.ordre.motif) || MOTIFS.ECHELLE_INTROUVABLE; return resultat; }
         if (retenue.lignes.length === 0) { resultat.motif = MOTIFS.AUCUNE_CIBLE; return resultat; }
         const lu = _lignesDeLaNote(retenue.lignes, notesFinales);
@@ -300,6 +302,7 @@
         if (resultat.enAttente.length) {
             resultat.etat = ETATS.ATTENTE;
             resultat.motif = MOTIFS.ATTENTE(resultat.enAttente.map(c => c.etiquette));
+            resultat.provisoire = _noteProvisoire(resultat.lignes, ds);
             return resultat;
         }
         resultat.moyenne = _moyennePonderee(resultat.lignes);
@@ -309,6 +312,26 @@
         resultat.etat = ETATS.NOTE;
         resultat.note = (resultat.plafonnement && resultat.plafonnement.sousLeSeuil) ? Math.min(resultat.moyenne, ds.plafond) : resultat.moyenne;
         return resultat;
+    }
+
+    /**
+     * Règle 16, LA NOTE PROVISOIRE (8 déc. 2026, décisions de Grégoire, 21 h 48 à 21 h 50 ; fiche
+     * FICHE-2026-12-08-note-provisoire-par-standards.md). La règle 9 (F7) reste : l'état demeure « en attente » et `note`
+     * reste null. À côté, pour les écrans de l'enseignant·e seulement (ni export ni rétroaction) : la moyenne pondérée des
+     * SEULES cibles qui ont un niveau retenu, avec leur nombre et le nombre de cibles. Le double seuil s'y applique sur les
+     * terminales déjà évaluées ; aucune terminale évaluée, aucun plafond (règle 8, inchangée). Aucune cible évaluée : null.
+     * @returns {{note:number, moyenne:number, evaluees:number, total:number, plafonnement:Object|null}|null}
+     */
+    function _noteProvisoire(lignes, ds) {
+        const evaluees = lignes.filter(l => l.compte === 'retenu');
+        if (!evaluees.length) return null;
+        const moyenne = _moyennePonderee(evaluees);
+        if (moyenne === null) return null;
+        const terminales = evaluees.filter(l => l.cible.terminale === true);
+        const lues = { moyenne: terminales.length ? _moyennePonderee(terminales) : null, nombre: terminales.length };
+        const plafonnement = _secondSeuil(ds, moyenne, lues);
+        const note = (plafonnement && plafonnement.sousLeSeuil) ? Math.min(moyenne, ds.plafond) : moyenne;
+        return { note, moyenne, evaluees: evaluees.length, total: lignes.length, plafonnement };
     }
 
     /**
