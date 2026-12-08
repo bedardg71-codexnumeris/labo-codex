@@ -65,12 +65,12 @@ describe('en-tête épuré · la bande du haut', () => {
             expect(readFileSync(path.join(racine, 'img', f)).equals(readFileSync(path.join(racine, 'Logo', f))), f).toBe(true);
         }
     });
-    it('l\'orange du logo sur sombre, inscrit en dur dans les SVG, est celui de --icone-aide-config : s\'il change, le signaler à Grégoire', () => {
-        const variable = css.match(/--icone-aide-config:\s*(#[0-9a-fA-F]{6})/)[1].toUpperCase();
-        for (const f of readdirSync(path.join(racine, 'Logo')).filter((n) => /couleur-sur-sombre(-16|-32)?\.svg$/.test(n))) {
-            expect(lire('Logo/' + f), `${f} : --icone-aide-config vaut ${variable}`).toContain('#E8923A');
-            expect(variable, `${f} : --icone-aide-config a changé, la couleur du logo est en dur`).toBe('#E8923A');
-        }
+    // ESSAI (8 déc. 2026, branche jamais fusionnée) : l'orange devient le jaune-vert de la luciole ; le logo de l'en-tête
+    // est le SVG Luciole de travail, dont le point porte la couleur de --icone-aide-config.
+    it('le point du logo Luciole sur sombre, inscrit en dur dans le SVG, est la couleur de --icone-aide-config', () => {
+        const variable = css.match(/--icone-aide-config:\s*(#[0-9a-fA-F]{6})/)[1].toLowerCase();
+        expect(variable).toBe('#a9d46f');
+        expect(lire('img/luciole-logo-sur-sombre.svg').toLowerCase()).toContain(variable);
     });
     it('la navigation principale : sept mots, sans icône, dans l\'en-tête', () => {
         const nav = tranche(entete, '<nav class="navigation-principale">', '</nav>');

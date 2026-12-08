@@ -306,7 +306,9 @@
 
     /* ═══════════════════════════════════════════
        PALETTE ACCOMPAGNEMENT
-       Fond orange chaud, texte sombre — identique 2 modes
+       ESSAI Luciole (8 déc. 2026, branche essai/accueil-aujourdhui) : l'orange devient le
+       jaune-vert de la luciole (#a9d46f), texte vert très foncé ; l'alerte reste orange.
+       Avant : fond orange chaud, texte sombre — identique 2 modes
        Base : #e8923a (retour à la palette orange initiale 27 mai 2026,
        après la bascule jaune doré du 26 mai qui créait une confusion
        chromatique avec --section-conception #dac16c — boutons d'aide
@@ -316,52 +318,52 @@
        ═══════════════════════════════════════════ */
 
     /* Surfaces */
-    --acc-fond:            #e8923a;   /* Fond principal de tous les composants */
-    --acc-surface:         #d4822e;   /* En-têtes, zones surélevées */
-    --acc-surface-hover:   #c87828;   /* Hover sur surfaces */
+    --acc-fond:            #a9d46f;   /* Fond principal de tous les composants */
+    --acc-surface:         #98c45e;   /* En-têtes, zones surélevées */
+    --acc-surface-hover:   #8ab851;   /* Hover sur surfaces */
 
     /* Bordures */
-    --acc-bordure:         #b06820;   /* Bordure standard */
-    --acc-bordure-active:  #8a5018;   /* Bordure focus/active */
+    --acc-bordure:         #6f9a3a;   /* Bordure standard */
+    --acc-bordure-active:  #4f7a1a;   /* Bordure focus/active */
 
     /* Texte */
-    --acc-texte:           #2a1404;   /* Texte principal (brun très foncé) — contraste AAA sur orange */
-    --acc-texte-doux:      #4a2e10;   /* Texte secondaire */
-    --acc-texte-leger:     #6a4820;   /* Texte tertiaire, annotations */
+    --acc-texte:           #14240a;   /* Texte principal (brun très foncé) — contraste AAA sur orange */
+    --acc-texte-doux:      #2a4012;   /* Texte secondaire */
+    --acc-texte-leger:     #3e5a24;   /* Texte tertiaire, annotations */
 
     /* Accent (texte foncé sur fond orange) */
-    --acc-accent:          #3a1e08;   /* Titres, liens, termes glossaire */
-    --acc-accent-vif:      #2a1404;   /* Titres principaux */
+    --acc-accent:          #1e3410;   /* Titres, liens, termes glossaire */
+    --acc-accent-vif:      #14240a;   /* Titres principaux */
 
     /* Bouton primaire (foncé sur orange) */
-    --acc-btn-prim:        #2a1404;
-    --acc-btn-prim-hover:  #3a1e08;
-    --acc-btn-prim-txt:    #f8e8d0;   /* Texte clair sur bouton foncé */
+    --acc-btn-prim:        #14240a;
+    --acc-btn-prim-hover:  #1e3410;
+    --acc-btn-prim-txt:    #eef6e0;   /* Texte clair sur bouton foncé */
 
     /* Bouton secondaire (contour foncé sur orange) */
-    --acc-btn-sec-bord:    #4a2e10;
-    --acc-btn-sec-txt:     #2a1404;
+    --acc-btn-sec-bord:    #2a4012;
+    --acc-btn-sec-txt:     #14240a;
 
     /* Blocs internes (conseil, exemple, alerte) */
-    --acc-conseil-fond:    #f0a858;   /* Orange plus clair */
-    --acc-conseil-bord:    #8a5018;
-    --acc-exemple-fond:    #eba64e;   /* Orange chaud */
+    --acc-conseil-fond:    #bfe08a;   /* Orange plus clair */
+    --acc-conseil-bord:    #4f7a1a;
+    --acc-exemple-fond:    #b4d97c;   /* Orange chaud */
     --acc-exemple-bord:    #3a5a78;   /* Bleu discret pour différencier — INCHANGÉ (contraste excellent sur orange) */
     --acc-alerte-fond:     #e07830;   /* Orange plus foncé/rouge (signal alerte) */
     --acc-alerte-bord:     #8a2e10;
 
     /* Dots progression tour guidé */
-    --acc-dot-inactif:     #c87828;
-    --acc-dot-actif:       #2a1404;
-    --acc-dot-vu:          #6a4820;
+    --acc-dot-inactif:     #8ab851;
+    --acc-dot-actif:       #14240a;
+    --acc-dot-vu:          #3e5a24;
 
     /* Icônes header aide + réglages (même teinte que le fond accompagnement) */
-    --icone-aide-config:   #e8923a;
+    --icone-aide-config:   #a9d46f;
 
     /* === Navigation active (Lot J phase 1) ===
        Conservé pour compatibilité éventuelle. Phase 2 utilise les 5 couleurs
        par section ci-dessous (Conception/Calendrier/Suivi/Évaluations/Labo). */
-    --nav-actif:           #e8923a;
+    --nav-actif:           #a9d46f;
 
     /* === Lot J phase 2 — 5 couleurs par grande section (identiques 2 modes) ===
        Appliquées via background-blend-mode: multiply au bouton actif de la
@@ -1308,7 +1310,7 @@ body.mode-clair {
 
 /* Aide ou Réglages ouverts (navigation.js pose .actif) */
 .entete-menu-item.actif {
-    background: rgba(232, 146, 58, 0.16);
+    background: rgba(169, 212, 111, 0.16);
 }
 
 .entete-menu-item .header-icon {
@@ -1485,7 +1487,7 @@ body:not(.mode-demo) #menu-demo-quitter {
 
 /* Activée : contour orange, fond orange léger, icône blanche (aria-pressed, modes.js) */
 .bande-groupe-anonymisation[aria-pressed="true"] {
-    background: rgba(232, 146, 58, 0.22);
+    background: rgba(169, 212, 111, 0.22);
     border-color: var(--icone-aide-config);
 }
 
