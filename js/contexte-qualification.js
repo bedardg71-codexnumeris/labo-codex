@@ -273,7 +273,7 @@ function reperesPerformance() {
 
 /**
  * La zone d'une performance. `'neutre'` : l'échelle ne dit rien ici (au-dessus de la note de passage,
- * sans repère), et l'écran ne colore donc pas.
+ * sans repère ; ou au-dessus du seuil minimal, sans seuil de maîtrise, #1198), et l'écran ne colore donc pas.
  * @param {number} pourcentage - 0-100
  * @param {Object} [reperes] - `reperesPerformance()`, déjà lus par l'appelant d'une boucle
  * @returns {'bas'|'signale'|'acquis'|'audela'|'neutre'}
@@ -284,7 +284,9 @@ function zonePerformance(pourcentage, reperes) {
     if (r.maitrise !== null && pourcentage >= r.maitrise) {
         return (r.audela !== null && pourcentage >= r.audela) ? 'audela' : 'acquis';
     }
-    if (r.suffisance !== null && pourcentage >= r.suffisance) return 'signale';
+    // #1198 (décision de Grégoire du 8 déc. 2026, 11 h 52) : sans seuil de maîtrise, rien n'est coloré au-dessus
+    // du seuil minimal, comme pour une échelle sans seuil ; l'application ne devine pas la maîtrise.
+    if (r.suffisance !== null && pourcentage >= r.suffisance) return r.maitrise === null ? 'neutre' : 'signale';
     return 'bas';
 }
 
@@ -369,7 +371,8 @@ function zonesDeLaBarre(indice, reperes) {
             coupes = [[r.passage / 100, 'neutre']];
         } else {
             coupes = [];
-            if (r.suffisance !== null) coupes.push([r.suffisance / 100, 'signale']);
+            // #1198 : même règle que `zonePerformance`, sans maîtrise le haut de la barre reste neutre.
+            if (r.suffisance !== null) coupes.push([r.suffisance / 100, r.maitrise === null ? 'neutre' : 'signale']);
             if (r.maitrise !== null) coupes.push([r.maitrise / 100, 'acquis']);
             if (r.audela !== null) coupes.push([r.audela / 100, 'audela']);
         }
