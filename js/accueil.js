@@ -206,15 +206,18 @@ const TACHES = [
 ];
 
 function genererTache(t) {
+    // ESSAI (branche essai/police-luciole, 7 déc. 2026) : la tâche à la manière d'une étape de la vue simple : une colonne
+    // sans boîte, l'icône, le titre, la description, puis un bouton dont le libellé est le verbe du titre.
     const action = t.action
         ? `data-action="${t.action}"`
         : `data-action="naviguerAccueilCarte" data-param="${t.param}"`;
+    const verbe = t.titre.split(' ')[0];
     return `
-            <div class="accueil-action" role="button" tabindex="0" ${action}>
+            <div class="accueil-action">
                 <div class="accueil-action-icone"><span class="accueil-icone-mask ${t.icone}"></span></div>
                 <div class="accueil-action-titre">${t.titre}</div>
                 <div class="accueil-action-desc">${t.desc}</div>
-                <div class="accueil-action-chemin">${t.chemin}</div>
+                <button type="button" class="btn btn-neutre accueil-action-bouton" ${action}>${verbe}</button>
             </div>`;
 }
 
