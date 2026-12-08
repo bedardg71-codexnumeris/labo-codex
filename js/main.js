@@ -1028,8 +1028,10 @@ document.addEventListener('DOMContentLoaded', function () {
     // la part de chaque bande (2 et 1). Toujours derrière le contenu (z-index 0) ; rien sous
     // « Réduire les animations » ; la boucle ne dessine pas quand l'onglet est caché.
     const CONTENEURS_BULLES = ['bulles-container', 'bulles-container-nav'];
-    const LUCIOLES_DEFAUT = { actives: true, traversee: true, irregulier: true, trainee: true, nombre: 3, vitesse: 40,
-        allumage: 1.2, extinction: 2, longueur: 100, irregularite: 15, intensite: 30, effacement: 4, pointe: true };
+    // Défauts de Grégoire du 8 déc., 16 h 20 : traversée, vol irrégulier et profondeur ; pas de traînée.
+    const LUCIOLES_DEFAUT = { actives: true, traversee: true, irregulier: true, profondeur: true, trainee: false, nombre: 3,
+        vitesse: 60, allumage: 1.2, extinction: 2, longueur: 100, irregularite: 15, effetProfondeur: 60, intensite: 30,
+        effacement: 4, pointe: true };
     let LUCIOLES = Object.assign({}, LUCIOLES_DEFAUT);
     let cielsLucioles = [];
     let boucleLucioles = 0;
@@ -1061,7 +1063,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const f = { traversee: traversee, debut: maintenant + delai, vit: hasard(0.8, 1.2), mul: 1, cibleMul: 1,
             allumee: !traversee, phase: 0, parcouru: 0, longueur: LUCIOLES.longueur * hasard(0.6, 1.3), age: 0,
             p1: hasard(0, 6.3), p2: hasard(0, 6.3), f1: hasard(0.15, 0.4), f2: hasard(0.6, 1.1), a1: hasard(0.2, 0.5), a2: hasard(0.1, 0.3),
-            trait: null, alpha: LUCIOLES.intensite / 100 * hasard(0.6, 1), epaisseur: hasard(0.7, 1.3), eclat: 0, finie: false };
+            trait: null, z: null, fz: hasard(0.04, 0.12), pz: hasard(0, 6.3), k: 1, alpha: LUCIOLES.intensite / 100 * hasard(0.6, 1), epaisseur: hasard(0.7, 1.3), eclat: 0, finie: false };
         if (traversee) {
             f.sens = Math.random() < 0.5 ? 1 : -1;
             f.x = f.sens > 0 ? -10 : ciel.l + 10;
@@ -1081,7 +1083,7 @@ document.addEventListener('DOMContentLoaded', function () {
         f.phase = Math.max(0.15, LUCIOLES.allumage * hasard(0.5, 1.5)) * 1000;
         // Sans traînée (15 h 53) : seulement des points lumineux, aucun trait de longue pose.
         if (LUCIOLES.trainee === false) { f.trait = { points: [], fin: 0 }; return; }
-        f.trait = { points: [[f.x, f.y]], fin: 0, tenue: hasard(300, 900),
+        f.trait = { profondeur: LUCIOLES.profondeur !== false, points: [[f.x, f.y, f.k]], fin: 0, tenue: hasard(300, 900),
             effacement: LUCIOLES.effacement * 1000 * hasard(0.7, 1.3), alpha: f.alpha, epaisseur: f.epaisseur };
         ciel.traces.push(f.trait);
     }
@@ -1133,19 +1135,35 @@ document.addEventListener('DOMContentLoaded', function () {
         f.eclat += ((f.allumee ? 1 : 0) - f.eclat) * Math.min(1, dt / 60);
     }
 
+    // Profondeur (16 h 03 à 16 h 16) : z va de 0 (loin) à 1 (près) et ondule lentement ; k, l'échelle de
+    // perspective, règle la taille, l'éclat, l'épaisseur du trait et la vitesse à l'écran. Quand la distance
+    // change vite, le vol passe en profondeur : la luciole bouge moins à l'écran (« plan », de 0,12 à 1).
+    function profondeurLuciole(f, s) {
+        if (LUCIOLES.profondeur === false) { f.k = 1; return 1; }
+        const effet = LUCIOLES.effetProfondeur / 100;
+        const z = Math.max(0, Math.min(1, 0.5 + 0.42 * Math.sin(f.age * f.fz * 6.28 + f.pz)
+            + 0.12 * Math.sin(f.age * f.fz * 2.3 * 6.28 + f.pz * 1.7)));
+        const avant = f.z === null ? z : f.z;
+        f.z = z;
+        f.k = 1 + (z - 0.5) * 2 * effet * 0.7;
+        const vz = Math.abs(z - avant) / Math.max(s, 0.001);
+        return Math.max(0.12, 1 - Math.min(1, vz / (6.28 * f.fz * 0.7)) * effet * 1.1);
+    }
+
     function avancerLuciole(ciel, f, dt, maintenant) {
         const irr = LUCIOLES.irregulier !== false ? LUCIOLES.irregularite / 100 : 0;
         const s = dt / 1000;
         f.age += s;
         f.angle += virageLuciole(ciel, f, s, irr);
         allureLuciole(f, s, irr);
-        const pas = LUCIOLES.vitesse * f.vit * f.mul * s;
+        const plan = profondeurLuciole(f, s);
+        const pas = LUCIOLES.vitesse * f.vit * f.mul * f.k * plan * s;
         f.x += Math.cos(f.angle) * pas;
         f.y = Math.max(3, Math.min(ciel.h - 3, f.y + Math.sin(f.angle) * pas * 0.8));
         f.parcouru += pas;
         if (f.trait && f.trait.points.length) {
             const dernier = f.trait.points[f.trait.points.length - 1];
-            if (Math.hypot(f.x - dernier[0], f.y - dernier[1]) >= 1.5) f.trait.points.push([f.x, f.y]);
+            if (Math.hypot(f.x - dernier[0], f.y - dernier[1]) >= 1.5) f.trait.points.push([f.x, f.y, f.k]);
         }
         lumiereLuciole(ciel, f, dt, maintenant);
     }
@@ -1160,6 +1178,26 @@ document.addEventListener('DOMContentLoaded', function () {
         cx.stroke();
     }
 
+    // Un ruban dont la largeur suit l'échelle de chaque point : le trait s'épaissit quand la luciole approche.
+    function tracerRuban(cx, points, epaisseur, alpha) {
+        if (points.length < 2 || alpha <= 0.005) return;
+        const gauche = [], droite = [];
+        for (let i = 0; i < points.length; i++) {
+            const p = points[Math.max(0, i - 1)], q = points[Math.min(points.length - 1, i + 1)];
+            const dx = q[0] - p[0], dy = q[1] - p[1], n = Math.hypot(dx, dy) || 1;
+            const w = Math.max(0.15, points[i][2] * epaisseur / 2);
+            gauche.push([points[i][0] - dy / n * w, points[i][1] + dx / n * w]);
+            droite.push([points[i][0] + dy / n * w, points[i][1] - dx / n * w]);
+        }
+        const contour = gauche.concat(droite.reverse());
+        cx.fillStyle = `rgba(190, 226, 130, ${alpha})`;
+        cx.beginPath();
+        cx.moveTo(contour[0][0], contour[0][1]);
+        for (let i = 1; i < contour.length; i++) cx.lineTo(contour[i][0], contour[i][1]);
+        cx.closePath();
+        cx.fill();
+    }
+
     // Un trait de longue pose : il reste, puis pâlit d'un seul tenant ; false quand il est effacé.
     function dessinerTrait(cx, t, maintenant) {
         let alpha = t.alpha;
@@ -1168,21 +1206,23 @@ document.addEventListener('DOMContentLoaded', function () {
             if (x > t.tenue + t.effacement) return false;
             if (x > t.tenue) alpha *= 1 - (x - t.tenue) / t.effacement;
         }
-        tracerLigne(cx, t.points, t.epaisseur * 4, alpha * 0.12);   // lueur large et pâle
-        tracerLigne(cx, t.points, t.epaisseur, alpha);              // le fil
+        const tracer = t.profondeur ? tracerRuban : tracerLigne;
+        tracer(cx, t.points, t.epaisseur * 4, alpha * 0.12);   // lueur large et pâle
+        tracer(cx, t.points, t.epaisseur * (t.profondeur ? 1.2 : 1), alpha);   // le fil
         return true;
     }
 
     function dessinerPointe(cx, f) {
         if ((LUCIOLES.pointe === false && LUCIOLES.trainee !== false) || f.eclat <= 0.02) return;
-        const b = f.alpha * f.eclat;
-        const g = cx.createRadialGradient(f.x, f.y, 0, f.x, f.y, 7);
+        const rayon = 7 * f.k;
+        const b = f.alpha * f.eclat * Math.min(1.4, 0.45 + 0.55 * f.k);
+        const g = cx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rayon);
         g.addColorStop(0, `rgba(235, 250, 170, ${Math.min(1, b * 1.6)})`);
-        g.addColorStop(0.35, `rgba(190, 226, 130, ${b * 0.6})`);
+        g.addColorStop(0.35 / Math.max(1, f.k), `rgba(190, 226, 130, ${b * 0.6})`);
         g.addColorStop(1, 'rgba(169, 212, 111, 0)');
         cx.fillStyle = g;
         cx.beginPath();
-        cx.arc(f.x, f.y, 7, 0, Math.PI * 2);
+        cx.arc(f.x, f.y, rayon, 0, Math.PI * 2);
         cx.fill();
     }
 
@@ -1219,6 +1259,7 @@ document.addEventListener('DOMContentLoaded', function () {
         cx.lineCap = 'round';
         cx.lineJoin = 'round';
         ciel.traces = ciel.traces.filter(function (t) { return dessinerTrait(cx, t, maintenant); });
+        ciel.lucioles.sort(function (a, b) { return (a.z || 0) - (b.z || 0); });   // les lointaines d'abord
         ciel.lucioles = ciel.lucioles.filter(function (f) {
             if (maintenant < f.debut) return true;
             avancerLuciole(ciel, f, dt, maintenant);
@@ -1265,8 +1306,22 @@ document.addEventListener('DOMContentLoaded', function () {
     // Réglages › Préférences › Expérience visuelle : les curseurs écrivent la préférence et l'en-tête
     // suit en direct. Les champs sont dans index.html dès le chargement (pas de handler inline).
     const CURSEURS_LUCIOLES = { nombre: '', vitesse: ' px/s', allumage: ' s', extinction: ' s', longueur: ' px',
-        irregularite: ' %', intensite: ' %', effacement: ' s' };
-    const CASES_LUCIOLES = { actives: 'luc-actives', traversee: 'luc-traversee', irregulier: 'luc-irregulier', trainee: 'luc-trainee', pointe: 'luc-pointe' };
+        irregularite: ' %', effetProfondeur: ' %', intensite: ' %', effacement: ' s' };
+    const CASES_LUCIOLES = { actives: 'luc-actives', traversee: 'luc-traversee', irregulier: 'luc-irregulier',
+        profondeur: 'luc-profondeur', trainee: 'luc-trainee', pointe: 'luc-pointe' };
+
+    // Une glissière sans effet avec les cases actuelles est grisée et bloquée (16 h 08 : « difficile de
+    // comprendre quelle glissière contrôle quoi »). data-si : active si la case est cochée ; data-sinon : l'inverse.
+    function griserReglagesLucioles() {
+        document.querySelectorAll('#luc-curseurs .lucioles-dependant').forEach(function (d) {
+            const idCase = d.getAttribute('data-si') || d.getAttribute('data-sinon');
+            const c = document.getElementById(idCase);
+            const coche = c ? c.checked : true;
+            const actif = d.hasAttribute('data-si') ? coche : !coche;
+            d.classList.toggle('est-inactif', !actif);
+            d.querySelectorAll('input').forEach(function (i) { i.disabled = !actif; });
+        });
+    }
 
     function remplirReglagesLucioles(r) {
         Object.keys(CASES_LUCIOLES).forEach(function (k) {
@@ -1281,6 +1336,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         const bloc = document.getElementById('luc-curseurs');
         if (bloc) bloc.classList.toggle('est-inactif', r.actives === false);
+        griserReglagesLucioles();
     }
 
     function lireFormulaireLucioles() {
