@@ -279,6 +279,7 @@ function afficherAccueilContenu(conteneur) {
 
         <footer class="accueil-pied">
             <div class="accueil-pied-moitie accueil-pied-application">
+                <img src="img/luciole-logo-sur-sombre.svg" alt="Luciole. Suivre l’apprentissage, soutenir l’enseignement" class="accueil-pied-logo accueil-pied-logo--luciole accueil-pied-logo--sombre" width="380" height="160"><img src="img/luciole-logo-sur-clair.svg" alt="Luciole. Suivre l’apprentissage, soutenir l’enseignement" class="accueil-pied-logo accueil-pied-logo--luciole accueil-pied-logo--clair" width="380" height="160">
                 <div class="accueil-pied-texte">
                     <div class="accueil-pied-ligne">
                         <span class="accueil-pied-version">Bêta publique ${version}${build ? ` <span class="accueil-pied-build">· <span class="u-lecteur-ecran">build </span>${build}</span>` : ''}</span>
@@ -286,7 +287,6 @@ function afficherAccueilContenu(conteneur) {
                     </div>
                     <span class="accueil-pied-tagline">Suivre l’apprentissage, soutenir l’enseignement.</span>
                 </div>
-                <img src="img/luciole-logo-blanc.svg" alt="Luciole" class="accueil-pied-logo">
             </div>
             <div class="accueil-pied-moitie accueil-pied-codex-numeris">
                 <a href="https://codexnumeris.org" target="_blank" rel="noopener noreferrer" class="accueil-pied-logo-link">

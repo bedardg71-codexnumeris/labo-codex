@@ -194,19 +194,20 @@ test('pied de page : deux moitiés symétriques autour d\'un filet, logos à la 
     const g = await page.evaluate(() => {
         const r = (s) => document.querySelector(s).getBoundingClientRect();
         const app = r('.accueil-pied-application'), cn = r('.accueil-pied-codex-numeris');
-        const logos = [...document.querySelectorAll('.accueil-pied-logo')].map((i) => i.getBoundingClientRect());
+        // 8 déc. 2026 : le logo Luciole a deux versions (claire, sombre), une seule affichée ; on lit les logos visibles.
+        const logos = [...document.querySelectorAll('.accueil-pied-logo')].map((i) => i.getBoundingClientRect()).filter((l) => l.height > 0);
         return {
             gauche: app.width, droite: cn.width,
             filet: getComputedStyle(document.querySelector('.accueil-pied-application')).borderRightWidth,
             logos: logos.map((l) => Math.round(l.height)),
-            logosAlignes: Math.abs(logos[0].top - logos[1].top),
+            logosAlignes: Math.abs((logos[0].top + logos[0].height / 2) - (logos[1].top + logos[1].height / 2)),
             version: document.querySelector('.accueil-pied-version').textContent.trim(),
             blogue: document.querySelector('.accueil-pied-codex-numeris a.accueil-pied-lien').textContent.trim()
         };
     });
     expect(Math.abs(g.gauche - g.droite)).toBeLessThanOrEqual(1);
     expect(g.filet).toBe('1px');
-    expect(g.logos).toEqual([46, 46]);
+    expect(g.logos).toEqual([68, 46]);   // le logo Luciole, celui de l'en-tête (8 déc. 2026), puis Codex Numeris
     expect(g.logosAlignes).toBeLessThanOrEqual(1);
     expect(g.version).toMatch(/^Bêta publique \d+\.\d+\.\d+ · build \d{4}-\d{4}$/);   // le build à côté (11 nov. 2026)
     expect(g.blogue).toBe('Le blog : codexnumeris.org (s’ouvre dans un nouvel onglet)');
