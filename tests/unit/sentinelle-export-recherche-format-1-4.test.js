@@ -139,6 +139,18 @@ describe('#1249 — une copie non recevable part avec son statut, sans ses nivea
         expect(profils[DA.ALICE + '/P2']).toMatchObject({ non_recevable: 'plagiat', niveau_final: null, observe: true });
         expect(profils[DA.CHLOE + '/P1']).toMatchObject({ non_recevable: null, niveau_final: 'I' });
     });
+
+    it('profils RLO : une copie non recevable part sans ses gestes d\'annotation, seule `observe` reste (décision du 8 déc.)', async () => {
+        const sortie = await exporter(storeDuBanc(), { activerActionsRLO: true });
+        const profils = Object.fromEntries(sortie.fichier.profilsRLO.map((p) => [sortie.da(p.id_etudiant) + '/' + p.id_artefact, p]));
+        // Alice, P2 : plagiat, annotée (repérage 2, liaison 1) ; rien de ses gestes ne part.
+        expect(profils[DA.ALICE + '/P2']).toEqual(expect.objectContaining({ observe: true, actions: null, ratios_cognitifs: null }));
+        // Témoin : Chloé, P1, recevable et annotée, garde ses gestes.
+        expect(profils[DA.CHLOE + '/P1'].actions.gestes_cognitifs).toMatchObject({ reperage: 1, total: 1 });
+        expect(profils[DA.CHLOE + '/P1'].ratios_cognitifs).toMatchObject({ reperage_pct: 100 });
+        // Aucune trace des gestes de la copie plagiée ailleurs dans les profils.
+        expect(JSON.stringify(profils[DA.ALICE + '/P2'])).not.toContain('reperage');
+    });
 });
 
 describe('#1074 — le programme, les services adaptés et les résultats ultérieurs ne partent plus', () => {
@@ -321,7 +333,8 @@ describe('le format : 1.4, et un lecteur du format 1.3 ne casse pas', () => {
     it('`meta.notes_format` dit ce qui change de valeur sans changer de nom', async () => {
         const { fichier } = await exporter();
         const notes = fichier.meta.notes_format.join('\n');
-        for (const mot of ['non recevable', 'performance_par_critere', 'resultats_ulterieurs est absent', 'ENREGISTRÉS', 'snapshots_hebdomadaires était vide']) {
+        for (const mot of ['non recevable', 'performance_par_critere', 'resultats_ulterieurs est absent', 'ENREGISTRÉS', 'snapshots_hebdomadaires était vide',
+            '« Recalculer les captures »', 'avant d\'exporter', 'sans ses gestes d\'annotation']) {
             expect(notes, mot).toContain(mot);
         }
     });

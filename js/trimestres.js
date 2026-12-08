@@ -1987,7 +1987,11 @@
         'performance_par_critere ne compte plus les copies non recevables : nb_evaluations et taux_maitrise ne se comparent pas tels quels à ceux d\'un fichier 1.3.',
         'resultats_ulterieurs est absent (et non une liste vide) : ces résultats ne sont plus exportés, ce qui ne veut pas dire qu\'il n\'y en a pas.',
         'seuil_minimal_reussite et seuil_maitrise sont les repères ENREGISTRÉS sur l\'échelle ; null = aucun repère enregistré. Pour une échelle de départ restée sans seuils, l\'application lit D et M sur ses écrans (dépistage, niveau RàI) : pattern et rai des captures peuvent donc avoir été calculés avec ces seuils alors que l\'échelle exportée porte null.',
-        'snapshots_hebdomadaires était vide dans tout fichier d\'avant 1.4 (défaut de lecture) : son absence n\'y veut rien dire. Une capture garde les valeurs du jour où elle a été prise : son P peut inclure une copie déclarée non recevable ensuite. Une même semaine peut sortir sous plusieurs contexte_capture.'
+        'snapshots_hebdomadaires était vide dans tout fichier d\'avant 1.4 (défaut de lecture) : son absence n\'y veut rien dire. Une capture garde les valeurs du jour où elle a été prise : son P peut inclure une copie déclarée non recevable ensuite. Une même semaine peut sortir sous plusieurs contexte_capture.',
+        // Décision de Grégoire du 8 déc. 2026 (point 3) : aucune réécriture automatique des captures ; le fichier le dit.
+        'Les captures hebdomadaires gardent leurs valeurs : l\'export ne les recalcule pas. Si des copies ont été déclarées non recevables depuis, cliquer « Recalculer les captures » (Réglages › Captures et recherche) avant d\'exporter.',
+        // Décision de Grégoire du 8 déc. 2026 (point 4).
+        'Une copie non recevable part aussi sans ses gestes d\'annotation : dans profilsRLO, actions et ratios_cognitifs à null ; seule la mention observe reste.'
     ]);
 
     /**
@@ -2151,7 +2155,8 @@
                     //     le seul point non compatible, voulu (une liste vide se lirait « aucun résultat ») et dit.
                     //   - #1249, ajout : `non_recevable` sur chaque évaluation et chaque profil RLO (`null`, « plagiat »
                     //     ou « ia »). Une copie non recevable part avec ce statut et SANS ses niveaux : `criteres` vide,
-                    //     `note_finale` et `niveau_final` à `null` ; elle sort de `performance_par_critere`.
+                    //     `note_finale` et `niveau_final` à `null` ; elle sort de `performance_par_critere`. Dans
+                    //     `profilsRLO`, ses `actions` et `ratios_cognitifs` sont `null` ; `observe` reste (8 déc.).
                     //   - #1061, correctif et ajout : `snapshots_hebdomadaires` n'est plus vide ; chaque capture porte
                     //     `contexte_capture`.
                     //   - #584, ajout : `seuil_minimal_reussite` et `seuil_maitrise` sur chaque échelle (le code du
@@ -2660,7 +2665,9 @@
                 ratios_cognitifs: null
             };
 
-            if (entry.observe) {
+            // #1249, décision de Grégoire du 8 déc. 2026 (point 4) : les gestes d'annotation d'une copie non recevable
+            // ne partent pas non plus (`actions` et `ratios_cognitifs` restent à null) ; seule la mention `observe` reste.
+            if (entry.observe && !entry.non_recevable) {
                 const reperage  = rlo.reperage  || 0;
                 const liaison   = rlo.liaison   || 0;
                 const ouverture = rlo.ouverture || 0;

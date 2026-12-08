@@ -122,3 +122,33 @@ Chacun a été joué sous Chromium d'abord (`export-recherche-format-1-4.spec.js
 1. **Entre dans la démo, puis Réglages › Données › « Captures et recherche » › « Générer l'export anonymisé ».** Deux fichiers se téléchargent. Attendu : `monitorage_demo_anonyme_<date>.json` et `table_correspondance_demo_PRIVE_<date>.json`.
 2. **Ouvre le fichier `…_anonyme_…` et cherche `snapshots_hebdomadaires`.** Attendu : une liste pleine (30 captures dans la démo, 10 élèves chacune) ; avant, `[]`. Plus haut, `version_format` vaut `1.4`.
 3. **Dans le même fichier, cherche `programme`, puis `"non_recevable": "plagiat"`.** Attendu : `programme` n'apparaît qu'une fois, dans `champs_retires` ; la copie « plagiat » de la démo porte `criteres` à `{}` et `note_finale` à `null`.
+
+## 9. Reprise du 8 déc. 2026 : tes quatre réponses codées
+
+Tes réponses du 8 déc. (11 h 38 et 11 h 39), toutes « oui » aux recommandations du § 5.
+
+**Remise à jour** : `origin/main` (`bf22d44fa`, la 1.268.0) réuni dans la branche, sans conflit. La 1.269.0 n'était pas encore sur `main` à 16 h 45 (UTC) ; elle touche `index.html` seulement en commun avec ce lot (jetons `?v=` de fichiers différents) : une réunion de plus, le moment venu, devrait passer sans conflit (supposition, non essayée).
+
+**Ce qui a changé** (`js/trimestres.js`) :
+
+1. Point 1 : rien (`resultats_ulterieurs` reste absent).
+2. Point 2 : rien dans le calcul ; `notes_format` disait déjà que les repères sont `null` pour une échelle de départ sans seuils (vérifié, phrase inchangée).
+3. Point 3 : une phrase de plus dans `notes_format` : les captures gardent leurs valeurs, l'export ne les recalcule pas ; si des copies ont été déclarées non recevables depuis, cliquer « Recalculer les captures » (Réglages › Captures et recherche) avant d'exporter. Aucune réécriture automatique.
+4. Point 4 : dans `profilsRLO`, une copie non recevable part avec `actions` et `ratios_cognitifs` à `null` ; seule `observe` reste. Dit aussi dans `notes_format` et dans le commentaire de version.
+
+Jeton : `js/trimestres.js?v=20261208a`.
+
+**Tests**
+
+- Vitest entier, depuis `tests/` : 1 026 fichiers, 13 920 tests, 13 919 verts. Le seul rouge, `sentinelle-anticache-fichiers-modifies`, attend des jetons du jour du build pour `js/trimestres.js` et `js/export-resultats-finaux.js` : il est rouge aussi sans mes changements (fichiers du lot du 6 déc.) et passe au vert à la release (`release.mjs --build-only`).
+- Essai neuf : `sentinelle-export-recherche-format-1-4.test.js` › « une copie non recevable part sans ses gestes d'annotation ». Break-test : la garde retirée, il rougit (1 rouge sur 25), code remis à l'octet près.
+- Chromium (simple indice ; WebKit se juge sur le Mac) : `export-recherche-format-1-4.spec.js` 2 sur 2, avec un contrôle neuf de la phrase « Recalculer les captures » ; `exports-2026-12-01`, `aide-exporter-archiver-893`, `lot-a2-verifier-archive` verts ; `e1-archiver-trimestre.spec.js:141` rouge, rouge aussi sur `origin/main` (rejoué dans un arbre à part), connu au § 7.
+- Aucun nom d'élève réel : les essais gardent leurs noms fictifs (`Tremblay-Banc`…).
+
+**Aperçu Netlify** : non joignable depuis le nuage ; l'adresse se lit sur la demande de fusion (deploy-preview).
+
+**Trois gestes pour toi sur l'aperçu** (Chrome sur l'iPad, dans la démo ; les deux premiers joués sous Chromium par le banc) :
+
+1. Entre dans la démo, puis Réglages › Données › « Captures et recherche » › « Générer l'export anonymisé ». Deux fichiers se téléchargent.
+2. Ouvre le fichier qui contient « anonyme » dans son nom et cherche « Recalculer les captures ». Attendu : une phrase qui dit de cliquer ce bouton avant d'exporter si des copies ont été déclarées non recevables depuis.
+3. Dans le même fichier, cherche « plagiat ». Attendu : la copie plagiée de la démo n'a ni niveaux ni note (`criteres` vide, `note_finale` à `null`).

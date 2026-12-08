@@ -60,6 +60,8 @@ test('démo — « Générer l\'export anonymisé » : le format 1.4, par le vra
     const fichier = JSON.parse(texte);
 
     expect(fichier.meta.version_format).toBe('1.4');
+    // Décision du 8 déc. 2026 (point 3) : le fichier dit de recalculer les captures avant d'exporter (geste 2 du rapport).
+    expect(texte).toContain('« Recalculer les captures »');
 
     // #1061 : des captures, avec des indices.
     const captures = fichier.calculs.snapshots_hebdomadaires;
