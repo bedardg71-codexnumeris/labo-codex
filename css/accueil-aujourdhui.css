@@ -32,7 +32,16 @@
 .auj-pill--vide { border: none; color: var(--texte-secondaire); padding-left: 0; }
 
 /* Les trois blocs */
-.auj-blocs { display: grid; grid-template-columns: repeat(3, 1fr); }
+/* Supports (8 déc., 7 h 33, Grégoire : « les sections ne sont pas assez distinctes ») : un panneau
+   commun pour les trois blocs, une carte par outil ; l'agenda reste une bande à filet. */
+.auj-blocs {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    background: var(--surface-carte, #1a3040); border: 1px solid rgba(106, 172, 184, 0.15);
+    border-radius: var(--radius-grand, 10px); padding: 20px 24px;
+}
+.mode-clair .auj-blocs, .mode-clair .auj-outil {
+    background: #ffffff; border-color: rgba(3, 46, 92, 0.08); box-shadow: var(--shadow-normal);
+}
 .auj-bloc { padding: 4px 20px; min-width: 0; }
 .auj-bloc:first-child { padding-left: 0; }
 .auj-bloc:last-child { padding-right: 0; }
@@ -55,18 +64,21 @@
 
 /* Les huit outils */
 .auj-section-titre { font-size: 0.78rem; font-weight: 600; color: var(--texte-secondaire); margin: 8px 0 -8px; }
-.auj-outils { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
-.auj-outil { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 4px 20px; min-width: 0; }
-.auj-outil:first-child { padding-left: 0; }
-.auj-outil + .auj-outil { border-left: 1px solid var(--bordure-claire); }
+.auj-outils { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.auj-outils--suite { margin-top: -12px; }
+.auj-outil {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px 18px; min-width: 0;
+    background: var(--surface-carte, #1a3040); border: 1px solid rgba(106, 172, 184, 0.15);
+    border-radius: var(--radius-grand, 10px);
+}
 .auj-outil-titre { font-weight: 700; color: var(--texte-principal); font-size: 0.95rem; }
 .auj-outil-desc { color: var(--texte-secondaire); font-size: 0.84rem; line-height: 1.4; }
 .auj-outil-bouton { margin-top: auto; min-height: 44px; }
 
 @media (max-width: 819px) {
     .auj-blocs { grid-template-columns: 1fr; }
+    .auj-blocs { padding: 8px 20px; }
     .auj-bloc, .auj-bloc:first-child, .auj-bloc:last-child { padding: 12px 0; }
     .auj-bloc + .auj-bloc { border-left: none; border-top: 1px solid var(--bordure-claire); }
-    .auj-outils { grid-template-columns: repeat(2, 1fr); row-gap: 16px; }
-    .auj-outil:nth-child(odd) { padding-left: 0; border-left: none; }
+    .auj-outils { grid-template-columns: repeat(2, 1fr); }
 }
