@@ -28,6 +28,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tranche } from './_helpers/tranche.js';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SRC = readFileSync(path.join(racine, 'js', 'export-pdf.js'), 'utf8');
@@ -68,7 +69,7 @@ describe('#1128 · les anciens chemins vers le PDF ne reviennent pas', () => {
     });
 
     it('D — la fermeture du formulaire reste appelée par l\'export vivant', () => {
-        const corps = SRC.slice(SRC.indexOf('async function exporterPDFDepuisApercu'));
-        expect(corps.slice(0, corps.indexOf('\n}\n'))).toMatch(/fermerFormulairePreparationPDF\(\)/);
+        const corps = tranche(SRC, 'async function exporterPDFDepuisApercu', '\n}\n');
+        expect(corps).toMatch(/fermerFormulairePreparationPDF\(\)/);
     });
 });
