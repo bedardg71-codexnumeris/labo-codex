@@ -536,45 +536,50 @@ async function ajouterMesProductionsALaBibliotheque() {
  */
 async function productionAvecSaGrilleDeDemo(prod) {
     if (!prod || !prod.grilleId || !BibliothequeUI.modeDemoActif()) return prod;
-    const grillesBiblio = (typeof obtenirToutesLesGrillesBibliotheque === 'function')
-        ? (await obtenirToutesLesGrillesBibliotheque() || []) : [];
-    const dejaGardee = grillesBiblio.find(g => g && (g.id === prod.grilleId
-        || (g.inspireDe && g.inspireDe.sourceId === prod.grilleId)));
+    const dejaGardee = await _exemplaireGardeDe(window.obtenirToutesLesGrillesBibliotheque, prod.grilleId);
     if (dejaGardee) return dejaGardee.id === prod.grilleId ? prod : Object.assign({}, prod, { grilleId: dejaGardee.id });
     const grille = (await db.get(cle('grillesTemplates')) || []).find(g => g && g.id === prod.grilleId);
     if (!grille) return prod;   // grille absente du trimestre : rien à emporter, la référence reste telle quelle
-
-    const copieMarquee = (source, prefixe) => {
-        const copie = BibliothequeUI.forkerItem(source, prefixe);
-        copie.nom = source.nom;   // la grille emportée garde son nom : ce n'est pas une « (copie) » que l'on édite
-        delete copie.estDemo;     // forkerItem ne retire que `isDemo` ; le pack pose `estDemo` sur ses échelles
-        return copie;
-    };
-
-    const grilleCopie = copieMarquee(grille, 'GRILLE_');
-    const echellesDesDescripteurs = (window.partageFormat && typeof window.partageFormat.echellesDesDescripteurs === 'function')
-        ? window.partageFormat.echellesDesDescripteurs(grilleCopie) : [];
-    if (echellesDesDescripteurs.length > 0 && typeof ajouterEchelleALaBibliotheque === 'function') {
-        const echellesBiblio = (typeof obtenirToutesLesEchellesBibliotheque === 'function')
-            ? (await obtenirToutesLesEchellesBibliotheque() || []) : [];
-        const echellesTrimestre = await db.get(cle('echellesTemplates')) || [];
-        const nouvelId = {};
-        for (const id of echellesDesDescripteurs) {
-            const gardee = echellesBiblio.find(e => e && (e.id === id || (e.inspireDe && e.inspireDe.sourceId === id)));
-            if (gardee) { nouvelId[id] = gardee.id; continue; }
-            const echelle = echellesTrimestre.find(e => e && e.id === id);
-            if (!echelle) continue;   // échelle absente : la référence reste, comme pour la grille
-            const echelleCopie = copieMarquee(echelle, 'ECHELLE_');
-            await ajouterEchelleALaBibliotheque(echelleCopie);
-            nouvelId[id] = echelleCopie.id;
-        }
-        (grilleCopie.criteres || []).forEach(c => {
-            const d = c && c.descripteurs;
-            if (d && typeof d === 'object' && nouvelId[d.echelleId]) d.echelleId = nouvelId[d.echelleId];
-        });
-    }
+    const grilleCopie = _copieSansMarqueDeDemo(grille, 'GRILLE_');
+    await _emporterEchellesDesDescripteurs(grilleCopie);
     await ajouterGrilleALaBibliotheque(grilleCopie);
     return Object.assign({}, prod, { grilleId: grilleCopie.id });
+}
+
+/** #1211 — l'exemplaire de la bibliothèque qui EST cet élément (même `id`) ou en est déjà une copie emportée. */
+async function _exemplaireGardeDe(lireBibliotheque, id) {
+    const liste = (typeof lireBibliotheque === 'function') ? (await lireBibliotheque() || []) : [];
+    return liste.find(x => x && (x.id === id || (x.inspireDe && x.inspireDe.sourceId === id))) || null;
+}
+
+/** #1211 — la copie emportée garde son nom (ce n'est pas une « (copie) » que l'on édite) et perd `isDemo` ET `estDemo`. */
+function _copieSansMarqueDeDemo(source, prefixe) {
+    const copie = BibliothequeUI.forkerItem(source, prefixe);
+    copie.nom = source.nom;
+    delete copie.estDemo;     // forkerItem ne retire que `isDemo` ; le pack pose `estDemo` sur ses échelles
+    return copie;
+}
+
+/** #1211 — comme #1090 : les échelles que nomment les descripteurs de la grille emportée la suivent, et elle les nomme. */
+async function _emporterEchellesDesDescripteurs(grilleCopie) {
+    const ids = (window.partageFormat && typeof window.partageFormat.echellesDesDescripteurs === 'function')
+        ? window.partageFormat.echellesDesDescripteurs(grilleCopie) : [];
+    if (ids.length === 0 || typeof ajouterEchelleALaBibliotheque !== 'function') return;
+    const echellesTrimestre = await db.get(cle('echellesTemplates')) || [];
+    const nouvelId = {};
+    for (const id of ids) {
+        const gardee = await _exemplaireGardeDe(window.obtenirToutesLesEchellesBibliotheque, id);
+        const echelle = gardee ? null : echellesTrimestre.find(e => e && e.id === id);
+        if (gardee) nouvelId[id] = gardee.id;
+        if (!echelle) continue;   // échelle absente ou déjà gardée : rien de plus à verser
+        const echelleCopie = _copieSansMarqueDeDemo(echelle, 'ECHELLE_');
+        await ajouterEchelleALaBibliotheque(echelleCopie);
+        nouvelId[id] = echelleCopie.id;
+    }
+    (grilleCopie.criteres || []).forEach(c => {
+        const d = c && c.descripteurs;
+        if (d && typeof d === 'object' && nouvelId[d.echelleId]) d.echelleId = nouvelId[d.echelleId];
+    });
 }
 
 /**
