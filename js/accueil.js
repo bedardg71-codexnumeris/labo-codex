@@ -95,8 +95,40 @@ function aproposReplie() {
     return !((typeof obtenirPreference === 'function') && obtenirPreference('banniereAccueilRepliee') === false);
 }
 
-function genererBanniereBienvenue() {
-    const replie = aproposReplie();
+function aUnTrimestreReel() {
+    const trimestres = typeof window.obtenirTrimestres === 'function' ? window.obtenirTrimestres() : [];
+    return trimestres.some((t) => t && t.id !== 'demo');
+}
+
+function genererPortesCommencer() {
+    return `
+                <div class="accueil-section-label">Par où commencer ?</div>
+                <div class="accueil-portes" id="accueil-portes">
+                    <div class="accueil-porte">
+                        <div class="accueil-porte-titre">Tu enseignes ?</div>
+                        <div class="accueil-porte-desc">Crée ton trimestre, ton cours et ton groupe, puis apporte ta grille d’évaluation.</div>
+                        <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="commencerParLeTrimestre">Commencer</button>
+                    </div>
+                    <div class="accueil-porte">
+                        <div class="accueil-porte-titre">${QUESTION_ORTHOPEDAGOGUE}</div>
+                        <div class="accueil-porte-desc">Décris ton service : son nom, la liste de tes étudiant·es et les dates de ton trimestre.</div>
+                        <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="naviguerAccueilCarte" data-param="suivi|suivi-rencontres">Commencer</button>
+                    </div>
+                    <div class="accueil-porte">
+                        <div class="accueil-porte-titre">Tu es conseiller·ère pédagogique ?</div>
+                        <div class="accueil-porte-desc">Explore un cours de démonstration déjà configuré, aux données fictives mais réalistes.</div>
+                        <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="explorerDonneesDemo">Explorer</button>
+                    </div>
+                </div>`;
+}
+
+/* ESSAI « Aujourd'hui » (8 déc. 2026, décisions de Grégoire du 7 déc., 21 h 38, et du 8 déc., 5 h 50 et 8 h 05) :
+   « À propos » en bas, en quatre colonnes, toujours ouvert ; « Par où commencer ? » en haut tant qu'aucun
+   trimestre n'existe, puis en bas avec « À propos ». `portes` dit si les portes restent dans la carte. */
+function genererBanniereBienvenue(options) {
+    const quatreColonnes = !!(options && options.quatreColonnes);
+    const avecPortes = !quatreColonnes || !!(options && options.portes);
+    const replie = quatreColonnes ? false : aproposReplie();
 
     // La colonne de droite : texte du 16 nov. 2026. Le lien vit HORS de la boîte `.banniere-bienvenue-acces`
     // (ses liens y sont dorés) : il se présente comme « Assistance » et « Guides pédagogiques ».
@@ -111,11 +143,11 @@ function genererBanniereBienvenue() {
             </div>`;
 
     return `
-        <div class="banniere-bienvenue carte ${replie ? 'est-replie' : ''}" id="banniere-bienvenue">
-            <button type="button" class="banniere-bienvenue-toggle" data-action="basculerBanniereBienvenue" aria-expanded="${replie ? 'false' : 'true'}" aria-controls="banniere-bienvenue-corps">
+        <div class="banniere-bienvenue carte ${replie ? 'est-replie' : ''}${quatreColonnes ? ' banniere-bienvenue--quatre' : ''}" id="banniere-bienvenue">
+            ${quatreColonnes ? '<h2 class="banniere-bienvenue-titre banniere-bienvenue-titre--fixe">À propos</h2>' : `<button type="button" class="banniere-bienvenue-toggle" data-action="basculerBanniereBienvenue" aria-expanded="${replie ? 'false' : 'true'}" aria-controls="banniere-bienvenue-corps">
                 <span class="banniere-bienvenue-titre">À propos</span>
                 <span class="banniere-chevron" aria-hidden="true"></span>
-            </button>
+            </button>`}
             <div id="banniere-bienvenue-corps" class="banniere-bienvenue-corps">
             <h2 class="apropos-devise">Suivre l’apprentissage. Soutenir l’enseignement.</h2>
             <div class="apropos-colonnes">
@@ -146,25 +178,8 @@ function genererBanniereBienvenue() {
                 </div>
                 ${paragrapheCommunaute}
             </div>
-            <div class="apropos-avec-filet">
-                <div class="accueil-section-label">Par où commencer ?</div>
-                <div class="accueil-portes" id="accueil-portes">
-                    <div class="accueil-porte">
-                        <div class="accueil-porte-titre">Tu enseignes ?</div>
-                        <div class="accueil-porte-desc">Crée ton trimestre, ton cours et ton groupe, puis apporte ta grille d’évaluation.</div>
-                        <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="commencerParLeTrimestre">Commencer</button>
-                    </div>
-                    <div class="accueil-porte">
-                        <div class="accueil-porte-titre">${QUESTION_ORTHOPEDAGOGUE}</div>
-                        <div class="accueil-porte-desc">Décris ton service : son nom, la liste de tes étudiant·es et les dates de ton trimestre.</div>
-                        <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="naviguerAccueilCarte" data-param="suivi|suivi-rencontres">Commencer</button>
-                    </div>
-                    <div class="accueil-porte">
-                        <div class="accueil-porte-titre">Tu es conseiller·ère pédagogique ?</div>
-                        <div class="accueil-porte-desc">Explore un cours de démonstration déjà configuré, aux données fictives mais réalistes.</div>
-                        <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="explorerDonneesDemo">Explorer</button>
-                    </div>
-                </div>
+            ${avecPortes ? `<div class="apropos-avec-filet">${genererPortesCommencer()}
+            </div>` : ''}
             </div>
             </div>
         </div>
@@ -250,13 +265,13 @@ function afficherAccueilContenu(conteneur) {
     }
 
     conteneur.innerHTML = `
-        ${aujourdhui ? aujourdhui : `${genererBanniereBienvenue()}
+        ${aujourdhui ? `${aUnTrimestreReel() ? '' : `<section class="accueil-portes-haut">${genererPortesCommencer()}</section>`}${aujourdhui}` : `${genererBanniereBienvenue()}
 
         <div class="accueil-section-label">Tâches</div>
         <div class="accueil-grille-actions">
             ${TACHES.map(genererTache).join('')}
         </div>`}
-        ${aujourdhui ? genererBanniereBienvenue() : ''}
+        ${aujourdhui ? genererBanniereBienvenue({ quatreColonnes: true, portes: aUnTrimestreReel() }) : ''}
 
         <footer class="accueil-pied">
             <div class="accueil-pied-moitie accueil-pied-application">

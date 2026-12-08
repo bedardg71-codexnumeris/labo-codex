@@ -46,7 +46,9 @@ describe('en-tête épuré · ce qui disparaît', () => {
 
 describe('en-tête épuré · la bande du haut', () => {
     it('le logo seul, en couleur sur sombre (lettres blanches, signes orange, 7 nov.)', () => {
-        expect(tranche(entete, '<h1 class="entete-logo">', '</h1>')).toMatch(/^<h1 class="entete-logo">\s*<img src="img\/labo-codex-logo-couleur-sur-sombre\.svg" alt="Labo Codex" class="logo-entete"/);
+        // ESSAI (8 déc. 2026, branche essai/accueil-aujourdhui, jamais à fusionner) : le logo « luciole » arrêté par
+        // Grégoire remplace l'image dans l'aperçu ; l'image reste dans le dépôt pour main.
+        expect(tranche(entete, '<h1 class="entete-logo">', '</h1>')).toMatch(/^<h1 class="entete-logo">[\s\S]*<span class="logo-luciole" role="img" aria-label="Luciole">/);
         expect(lire('img/labo-codex-logo-couleur-sur-sombre.svg')).toBe(lire('Logo/labo-codex-logo-couleur-sur-sombre.svg'));
     });
     it('favicon et icône d\'accueil en couleur : sur-clair par défaut, sur-sombre pour les onglets sombres ; les copies de img/ = les originaux de Logo/', () => {
