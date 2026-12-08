@@ -266,6 +266,14 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     gap: 8px;
 }
 
+/* ↻ 8 déc. 2026, police Luciole (plus large) : la rangée des gestes du dossier s'allongeait de 67 px ; à 1093 × 614,
+   « Ajouter une intervention » passait sous la bulle du parcours, qui n'a pas d'autre place (verdict WebKit arrêté).
+   11 px de côté au lieu de 15 : 24 px rendus sur la rangée. */
+.ortho-gestes .btn {
+    padding-left: 11px;
+    padding-right: 11px;
+}
+
 .ortho-lien {
     min-height: 44px;
     padding: 0 4px;

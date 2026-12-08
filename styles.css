@@ -4807,6 +4807,15 @@ textarea {
 }
 
 /* Inputs spéciaux pour saisie de présences */
+/* ↻ 8 déc. 2026, police Luciole (plus large) : à 820 px, « Prénom » et « Nom » s'élargissaient de 11 px et poussaient la
+   colonne des présences contre la bulle du parcours (étape 7 de « Mettre ta classe en place » : plus d'écart, plus de
+   flèche ; verdict WebKit arrêté). Le DA, sept chiffres, tient dans 84 px : la colonne rend 16 px. */
+@media (max-width: 1000px) {
+    table:has(> #tbody-saisie-presences) > thead th:first-child {
+        width: 84px;
+    }
+}
+
 #tbody-saisie-presences input[type="number"]:placeholder-shown {
     background-color: rgba(200, 160, 96, 0.1);
     border: 1px dashed var(--btn-annuler);
@@ -18592,6 +18601,9 @@ tr.ligne-import-ecartee td {
     box-shadow: 0 0 0 1px var(--bordure-claire);
 }
 .retro-vues-radios label { min-height: 32px; font-size: 12.5px; }
+/* ↻ 8 déc. 2026, police Luciole (plus large) : à 200 px, « Générale », « Spécifique » et « Bilan » ne tenaient plus sur une
+   rangée (verdict WebKit). Un cran plus petits, 12 px, comme les segments de la note juste dessous. */
+.retro-vues-radios label { font-size: 12px; }
 .eval-options-radios label { min-height: 30px; font-size: 12px; }
 .retro-vues-radios input,
 .eval-options-radios input,

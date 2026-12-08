@@ -107,6 +107,15 @@
    vertical, il descend à 44 px pour laisser la navigation centrée sans la toucher (mesuré à 820 : 16 px d'écart). */
 .entete-logo img.logo-entete--luciole { height: 68px; }
 @media (max-width: 1023px) { .entete-logo img.logo-entete--luciole { height: 44px; } }
+/* ↻ 8 déc. 2026, police Luciole (verdict WebKit arrêté) : plus large que l'ancienne, elle portait les mots à 493 px à
+   820, contre 449 avant ; la navigation touchait le logo (1 px d'écart sous WebKit). Entre 780 et 1000 px (iPad
+   vertical), les mots passent à 13,5 px et le logo à 36 px : mesuré sous Chromium à 820, 14 px d'écart de chaque côté. */
+@media (min-width: 780px) and (max-width: 1000px) {
+    .entete-logo img.logo-entete--luciole { height: 36px; }
+    .navigation-principale button,
+    .navigation-vue-ortho button,
+    .navigation-boutons .nav-bouton-lien { font-size: 13.5px; }
+}
 
 /* La mention de la police Luciole (CC BY 4.0, 8 déc. 2026) : obligatoire, discrète, sous le pied de page.
    Le logo Luciole est fait des lettres de la police, adaptées : la mention le couvre aussi. */
