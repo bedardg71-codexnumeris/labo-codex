@@ -541,10 +541,12 @@ describe('mesure · ce que l\'élève lit dans son PDF et dans le texte copié v
     });
 
     it('CONSTAT 4 (corrigé, #760) · le bloc « --- Observations --- » du texte Léa liste les tampons du catalogue courant, comme la spécifique', () => {
-        [H, A, G].forEach(x => {
+        // #1168 (8 déc. 2026) : le décompte est titré par le nom du critère algorithmique (G : « Langue ») ;
+        // sans critère algorithmique (H, A), par le libellé neutre de `libelleCritere`, comme au PDF.
+        [[H, 'Erreurs annotées'], [A, 'Erreurs annotées'], [G, 'Langue']].forEach(([x, titre]) => {
             expect(x.m.lea.generale).toContain('--- Observations ---\n\nOpérations\nRelation (×1) :');
             expect(x.m.lea.generale).toContain('Observations\nId. directrice (×2) :\nL\'idée directrice n\'est pas adéquatement identifiée.');
-            expect(x.m.lea.generale).toContain('--- Langue ---');
+            expect(x.m.lea.generale).toContain(`--- ${titre} ---`);
             // Le PDF de synthèse lit le même lecteur : mêmes catégories, dans l'ordre des réglages.
             const pdf = x.blocs.find(bl => roleDuBloc(bl) === 'tampons + erreurs annotées').texte;
             const rangs = ['Relation', 'Relationnel', 'Id. directrice'].map(n => pdf.indexOf(n));
