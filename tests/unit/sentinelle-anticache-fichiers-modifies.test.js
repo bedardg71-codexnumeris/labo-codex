@@ -40,6 +40,8 @@ import { fileURLToPath } from 'node:url';
 // de version, ou pas de jeton du tout) et les chargements par `importScripts` ou
 // `workerSrc` lui échappent. Le garde pre-commit (`verifier-anticache-stage.mjs`)
 // les NOMME au moment du commit ; `release.mjs` les nomme à la release.
+// ⮕ 8 déc. 2026 : la sentinelle `sentinelle-602-chargements-hors-index` les REFUSE
+// après coup (fichier modifié servi hors index.html sous son ancien jeton en dur).
 //
 // BREAK-TEST #675 (13 sept. 2026) — `-2` remis à `-1` dans `release.mjs` :
 // « bumpe le fichier du chantier », « bumpe le fichier de js/ que porte ce

@@ -25,6 +25,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
+import { chargementsDynamiques, trouverChargementsPerimes } from './verifier-anticache-stage.mjs';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 
@@ -226,6 +227,7 @@ function fichiersModifies(racine) {
     // (b) depuis la release precedente
     let depuisRelease = [];
     let libsDepuis = [];
+    let repereRelease = null;
     try {
       const commits = lignes(git(['log', '-2', '--format=%H', '--', 'version.json']));
       // Pas d'avant-dernier (depot jeune, greffe) : on part de la RACINE de
@@ -247,6 +249,7 @@ function fichiersModifies(racine) {
       // commit EST HEAD. Sur-bumper coute un rechargement ; sous-bumper sert un
       // fichier perime en silence (relecture Cowork, 13 sept. 2026).
       const repere = commits[1] || racines[racines.length - 1];
+      repereRelease = repere;
       depuisRelease = lignes(git(['diff', '--name-only', repere, 'HEAD', '--', 'js', 'styles.css', 'css']));
       libsDepuis = lignes(git(['diff', '--name-only', repere, 'HEAD', '--', 'libs']));
     } catch {
@@ -258,11 +261,42 @@ function fichiersModifies(racine) {
       aBumper: [...new Set(retenir([...travail, ...depuisRelease]))],
       // Meme filtre d'extension : un `libs/VERSIONS.md` n'a pas d'URL a bumper.
       horsPerimetre: [...new Set(retenir([...libsTravail, ...libsDepuis]))].sort(),
+      // #602 (8 dec. 2026) : de quoi juger les chargements hors index.html.
+      repere: repereRelease,
+      tous: [...new Set([...travail, ...depuisRelease, ...libsTravail, ...libsDepuis])],
     };
   } catch {
     // Pas de git (archive, tarball) : on ne bloque pas la release, mais on ne
     // fait pas semblant non plus — l'appelant affiche l'avertissement.
     return null;
+  }
+}
+
+// #602 (8 dec. 2026) — les chargements hors index.html dont le fichier a change
+// sous le meme jeton en dur (ou sans jeton). Lecture seule ; ne bloque jamais la
+// release : une panne de lecture se dit, elle ne se tait pas.
+function chargementsHorsIndexPerimes(racine, modifs) {
+  if (!modifs || !modifs.repere) return [];
+  try {
+    const git = (args) => execFileSync('git', args, {
+      cwd: racine, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024,
+    });
+    const sources = git(['ls-files', '--', 'js']).split('\n').map((l) => l.trim())
+      .filter((f) => f.endsWith('.js') && !f.includes('_archives/'));
+    const avant = new Map();
+    const apres = new Map();
+    for (const source of sources) {
+      let actuel;
+      try { actuel = readFileSync(join(racine, source), 'utf8'); } catch { continue; }
+      const sites = chargementsDynamiques(actuel, source);
+      if (!sites.length) continue;
+      apres.set(source, sites);
+      try { avant.set(source, chargementsDynamiques(git(['show', modifs.repere + ':' + source]), source)); } catch { /* source neuf */ }
+    }
+    return trouverChargementsPerimes(modifs.tous, avant, apres).map((p) =>
+      `${p.chemin} change, charge hors index.html par ${p.source} (${p.raison}) : poser un jeton neuf a la main (#602).`);
+  } catch {
+    return ['Chargements hors index.html illisibles : importScripts, workerSrc, new Worker NON verifies (#602).'];
   }
 }
 
@@ -381,6 +415,14 @@ if (modifies && modifies.horsPerimetre.length) {
     + modifies.horsPerimetre.join(', '));
   console.warn('    Jeton a poser a la main s\'il y en a un (index.html, importScripts de js/heic-worker.js) ;');
   console.warn('    chargees sans jeton, elles ne tiennent qu\'a la revalidation de netlify.toml.');
+}
+// #602 (8 dec. 2026) — LES FICHIERS SERVIS HORS D'INDEX.HTML. Un fichier tire
+// par importScripts, new Worker, workerSrc ou un `.src` sous un jeton ECRIT EN
+// DUR dans le code appelant n'est pas bumpe ici (le jeton vit dans le code,
+// pas dans index.html) : il est NOMME s'il a change sous le meme jeton. La
+// sentinelle Vitest `sentinelle-602-chargements-hors-index` le refuse.
+for (const ligne of chargementsHorsIndexPerimes(root, modifies)) {
+  console.warn('  ⚠ ' + ligne);
 }
 if (gitIndisponible) {
   console.log('  ⚠ git indisponible : seuls init-inline.js et main.js ont ete bumpes.');
