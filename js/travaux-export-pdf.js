@@ -1066,7 +1066,7 @@
                 // Lot N1b (21 sept. 2026) : l'entrée de bibliothèque que rend LA désignation — par son id,
                 // jamais « la première pratique du même type ». Sans pratique assignée : note complète.
                 const pActive = (typeof designerPratiqueActive === 'function') ? designerPratiqueActive().donnees : null;
-                if (pActive?.affichageNote === 'lettre') modeNotePreview = 'lettre';
+                if (typeof affichageNoteDeLaPratique === 'function' && affichageNoteDeLaPratique(pActive) === 'lettre') modeNotePreview = 'lettre';   // #1346
             } catch(e) { console.warn('[PDF-Export] pratique affichageNote preview fallback:', e.message || e); }
         }
 

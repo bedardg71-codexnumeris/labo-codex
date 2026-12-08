@@ -510,6 +510,24 @@ function _echelleSuivie(figee, vivante) {
     ['seuilSuffisance', 'seuilMaitrise'].forEach((k) => { if (vivante[k] !== undefined) lue[k] = vivante[k]; else delete lue[k]; });
     return lue;
 }
+/**
+ * #1346 (Grégoire, 8 déc. 2026, 12 h 00) — « AFFICHAGE DE LA NOTE » : UNE SEULE LECTURE.
+ * La fiche de la pratique écrit le choix à la racine (`pratique.affichageNote`,
+ * `appliquerFormulaireDansCollection`) ; le PDF de rétroaction le cherchait sous `configuration`,
+ * où personne ne l'écrit : sans choix enregistré dans l'évaluation, l'élève recevait la note
+ * complète même quand la fiche disait « lettre ». La racine l'emporte ; `configuration` puis
+ * `config` (pratique importée) servent de repli. Sans rien : « complet ».
+ * @param {Object|null} pratiqueData - l'entrée de bibliothèque de la pratique
+ * @returns {'complet'|'lettre'}
+ */
+function affichageNoteDeLaPratique(pratiqueData) {
+    const p = pratiqueData || {};
+    const choix = p.affichageNote
+        || (p.configuration && p.configuration.affichageNote)
+        || (p.config && p.config.affichageNote);
+    return choix === 'lettre' ? 'lettre' : 'complet';
+}
+
 function echelleLueDeLaPratique(pratiqueData) {
     const p = pratiqueData || {};
     const figee = (p.config || {}).echelle;
@@ -2064,6 +2082,7 @@ function compterEvaluationsEcarteesDeLaNote(da, evaluations) {
 
 // Fonctions principales
 window.enregistrerPratique = enregistrerPratique;
+window.affichageNoteDeLaPratique = affichageNoteDeLaPratique;   // #1346 : la fiche, l'évaluation, l'aperçu et le PDF lisent ici
 window.echelleLueDeLaPratique = echelleLueDeLaPratique;   // #579 : les lecteurs de `pratique-<id>` lisent ici
 // #706 — la règle unique de ce qui entre dans la note du cours, et son compte
 window.evaluationEntreDansLaNote = evaluationEntreDansLaNote;

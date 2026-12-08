@@ -1673,7 +1673,8 @@ function remplirFormulairePratique(pratique) {
     setValeurChamp('mat-pratique-discipline', pratique.discipline || '');
 
     // Affichage note
-    const affNote = pratique.affichageNote || pratique.configuration?.affichageNote || 'complet';
+    const affNote = (typeof affichageNoteDeLaPratique === 'function')   // #1346 : la même lecture que le PDF
+        ? affichageNoteDeLaPratique(pratique) : (pratique.affichageNote || 'complet');
     const radioComplet = document.getElementById('mat-affichage-note-complet');
     const radioLettre = document.getElementById('mat-affichage-note-lettre');
     if (affNote === 'lettre' && radioLettre) radioLettre.checked = true;

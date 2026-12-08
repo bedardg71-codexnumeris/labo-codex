@@ -1375,9 +1375,9 @@
         if (estEnPoints(evaluation)) return false;
         const choix = evaluation && evaluation.optionsAffichage && evaluation.optionsAffichage.affichageNote;
         if (choix) return choix === 'lettre';
-        const cfgPrat = (typeof obtenirConfigPratiqueActive === 'function') ? obtenirConfigPratiqueActive() : null;
-        const cfg = cfgPrat || {};
-        return (cfg.affichageNote || (cfg.configuration && cfg.configuration.affichageNote)) === 'lettre';
+        // #1346 : la pratique active entière (le choix de la fiche vit à sa racine), lue par la seule lecture.
+        const donnees = (typeof designerPratiqueActive === 'function') ? designerPratiqueActive().donnees : null;
+        return typeof affichageNoteDeLaPratique === 'function' && affichageNoteDeLaPratique(donnees) === 'lettre';
     }
 
     /**
