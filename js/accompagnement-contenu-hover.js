@@ -96,7 +96,7 @@ const TOOLTIPS = {
     // --- Soutien ---
 
     'entete-soutien':
-        'Plusieurs façons de soutenir Luciole : rejoindre la communauté de pratique, en parler à tes collègues, suivre le blogue ou contribuer financièrement.',
+        'Plusieurs façons de soutenir Luciole : en parler à tes collègues, suivre le blogue ou contribuer financièrement.',
 
     // =================================================================
     // T2 — RÉGLAGES — Configuration de base

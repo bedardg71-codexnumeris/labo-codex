@@ -7032,7 +7032,7 @@ const PACK_DEMARRAGE = {
         "STD"
       ],
       "metadata_cc": {
-        "auteur_original": "Luciole",
+        "auteur_original": "Labo Codex",
         "date_creation": "2026-01-08",
         "licence": "CC BY-NC-SA 4.0",
         "contributeurs": []
@@ -7088,7 +7088,7 @@ const PACK_DEMARRAGE = {
         "STD"
       ],
       "metadata_cc": {
-        "auteur_original": "Luciole",
+        "auteur_original": "Labo Codex",
         "date_creation": "2026-01-08",
         "licence": "CC BY-NC-SA 4.0",
         "contributeurs": []
@@ -7278,7 +7278,7 @@ const PACK_DEMARRAGE = {
       ],
       "dateModification": "2026-01-21T13:34:01.878Z",
       "metadata_cc": {
-        "auteur_original": "Luciole",
+        "auteur_original": "Labo Codex",
         "date_creation": "2026-01-08",
         "licence": "CC BY-NC-SA 4.0",
         "contributeurs": []
@@ -7420,7 +7420,7 @@ const PACK_DEMARRAGE = {
     {
       "id": "demo-std-litt",
       "nom": "Hybride (démo)",
-      "auteur": "Demo Luciole",
+      "auteur": "Demo Labo Codex",
       "calcul_note": { "methode": "conversion_niveaux" },
       "jetons": { "actif": true, "delai": { "nombre": 2, "dureeJours": 2 }, "reprise": { "nombre": 2, "maxParProduction": 1, "archiverOriginale": true }, "repriseCiblee": { "actif": true, "nombre": 2, "plafondNote": null } },
       "echelle": {
@@ -7446,7 +7446,7 @@ const PACK_DEMARRAGE = {
     {
       "id": "demo-spe-litt",
       "nom": "Par spécifications (démo)",
-      "auteur": "Demo Luciole",
+      "auteur": "Demo Labo Codex",
       "calcul_note": { "methode": "specifications" },
       "jetons": { "actif": true, "delai": { "nombre": 2, "dureeJours": 2 }, "reprise": { "nombre": 2, "maxParProduction": 1, "archiverOriginale": true }, "repriseCiblee": { "actif": true, "nombre": 2, "plafondNote": null } },
       "configuration": {
@@ -10065,7 +10065,7 @@ const PACK_DEMARRAGE = {
       "enseignantId": "ENS_DEMO",
       "pratiqueId": "demo-cib-litt",
       "actif": false,
-      "auteur": "Demo Luciole",
+      "auteur": "Demo Labo Codex",
       "dateCreation": "2026-11-22"
     },
     "horaire": {
@@ -10077,7 +10077,7 @@ const PACK_DEMARRAGE = {
         { "id": "SEANCE_DEMO_STD_A", "lettre": "A", "jour": "Mercredi", "heureDebut": "08:00", "heureFin": "09:40", "nombrePeriodes": 2, "duree": 2, "local": "1712" },
         { "id": "SEANCE_DEMO_STD_B", "lettre": "B", "jour": "Jeudi", "heureDebut": "13:00", "heureFin": "14:40", "nombrePeriodes": 2, "duree": 2, "local": "2309" }
       ],
-      "auteur": "Demo Luciole",
+      "auteur": "Demo Labo Codex",
       "dateCreation": "2026-11-22"
     },
     // Prénom : l'animal ; nom : la qualité (comme le premier groupe). Marmotte Pétillante porte le récit.
@@ -10151,7 +10151,7 @@ const PACK_DEMARRAGE = {
     "pratique": {
       "id": "demo-cib-litt",
       "nom": "Par standards (démo)",
-      "auteur": "Demo Luciole",
+      "auteur": "Demo Labo Codex",
       "description": "",
       "type": "cibles",
       "dansBibliotheque": true,

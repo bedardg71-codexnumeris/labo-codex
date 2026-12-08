@@ -68,7 +68,7 @@ test('le parcours : copie en démo, Garder, sortie, nouveau pack, rechargement, 
     await expect(page.locator('#modalBibliothequeGrilles'), 'la fenêtre ne s\'ouvre pas par-dessus l\'édition').toHaveCount(0);
     const gardee = await biblioGrille(page, copieId);
     expect(gardee.nom).toBe('Ma grille fictive');
-    expect(gardee.inspireDe.auteur).toBe('Luciole');
+    expect(gardee.inspireDe.auteur).toBe('Labo Codex');   // le pack démo garde l'ancien nom (fichier figé par release) ; l'écran dit « Luciole »
 
     // L'exemplaire est un instantané : ce qui change ensuite dans la démo ne le suit pas (rapport, § limites).
     await page.locator('#nomGrilleTemplate').fill('Autre nom fictif');

@@ -47,10 +47,6 @@
                             <h4 class="soutien-bloc-titre">Avec ton temps</h4>
                             <ul class="soutien-liste">
                                 <li>
-                                    <a class="soutien-action" href="https://www.aqpc.qc.ca/fr/cop-labocodex" target="_blank" rel="noopener noreferrer">Rejoindre la Communauté de pratique de l'AQPC</a>
-                                    <span class="soutien-detail">Développer tes connaissances, soutenir les autres, expérimenter les nouvelles fonctions, signaler des bugs et proposer des idées.</span>
-                                </li>
-                                <li>
                                     <span class="soutien-action">Expérimenter l'application et en parler à tes collègues</span>
                                     <span class="soutien-detail">Les accompagner dans leurs propres essais.</span>
                                 </li>

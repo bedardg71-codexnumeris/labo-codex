@@ -134,17 +134,6 @@ function genererBanniereBienvenue(options) {
     const avecPortes = !quatreColonnes || !!(options && options.portes);
     const replie = quatreColonnes ? false : aproposReplie();
 
-    // La colonne de droite : texte du 16 nov. 2026. Le lien vit HORS de la boîte `.banniere-bienvenue-acces`
-    // (ses liens y sont dorés) : il se présente comme « Assistance » et « Guides pédagogiques ».
-    const paragrapheCommunaute = `
-            <div class="apropos-communaute">
-                <div class="banniere-bienvenue-acces">
-                    <p><strong>Envie d’en parler avec des collègues ?</strong> L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique Labo Codex. Enseignant·es et conseiller·ères pédagogiques y réfléchissent ensemble à leur pratique et construisent du matériel pédagogique et disciplinaire à partager.</p>
-                </div>
-                <ul class="apropos-liens banniere-bienvenue-actions">
-                    <li><a class="apropos-lien" href="https://www.aqpc.qc.ca/fr/cop-labocodex" target="_blank" rel="noopener noreferrer">Joindre la communauté<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a></li>
-                </ul>
-            </div>`;
 
     return `
         <div class="banniere-bienvenue carte ${replie ? 'est-replie' : ''}${quatreColonnes ? ' banniere-bienvenue--quatre' : ''}" id="banniere-bienvenue">
@@ -180,7 +169,6 @@ function genererBanniereBienvenue(options) {
                         <li><button type="button" class="apropos-lien" data-action="naviguerAccueilCarte" data-param="labo|labo-accompagnement">Guides pédagogiques</button></li>
                     </ul>
                 </div>
-                ${paragrapheCommunaute}
             </div>
             ${avecPortes ? `<div class="apropos-avec-filet">${genererPortesCommencer()}
             </div>` : ''}

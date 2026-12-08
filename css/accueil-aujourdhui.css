@@ -113,7 +113,6 @@
 @media (min-width: 780px) and (max-width: 1000px) {
     .entete-logo img.logo-entete--luciole { height: 36px; }
     .navigation-principale button,
-    .navigation-vue-ortho button,
-    .navigation-boutons .nav-bouton-lien { font-size: 13.5px; }
+    .navigation-vue-ortho button { font-size: 13.5px; }
 }
 

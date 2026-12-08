@@ -1132,8 +1132,7 @@ body.mode-clair {
 }
 
 .navigation-principale button,
-.navigation-vue-ortho button,
-.navigation-boutons .nav-bouton-lien {
+.navigation-vue-ortho button {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -1155,20 +1154,17 @@ body.mode-clair {
 }
 
 .navigation-principale button:hover,
-.navigation-vue-ortho button:hover,
-.navigation-boutons .nav-bouton-lien:hover {
+.navigation-vue-ortho button:hover {
     color: white;
 }
 
 .navigation-principale button:focus,
-.navigation-vue-ortho button:focus,
-.navigation-boutons .nav-bouton-lien:focus {
+.navigation-vue-ortho button:focus {
     outline: none;
 }
 
 .navigation-principale button:focus-visible,
-.navigation-vue-ortho button:focus-visible,
-.navigation-boutons .nav-bouton-lien:focus-visible {
+.navigation-vue-ortho button:focus-visible {
     box-shadow: var(--focus-ring);
 }
 
@@ -29890,11 +29886,6 @@ body.mode-clair {
 }
 .banniere-bienvenue .apropos-concepts p {
     margin-bottom: 8px;
-}
-/* 16 nov. 2026 : la colonne de droite porte aussi un lien (« Joindre la communauté ») sous son
-   paragraphe ; même écart qu'à gauche entre le paragraphe et ses liens. */
-.banniere-bienvenue .apropos-deux .apropos-communaute .banniere-bienvenue-acces {
-    margin: 0 0 8px;
 }
 .banniere-bienvenue .apropos-liens {
     list-style: none;

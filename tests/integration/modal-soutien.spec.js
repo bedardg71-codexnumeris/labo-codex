@@ -77,11 +77,8 @@ test('bouton Soutenir : ouvre la modale avec le bon contenu + liens', async ({ p
     // Le bleu ne sert plus qu'aux liens : aucun titre de bloc n'est un lien.
     await expect(modal.locator('.soutien-bloc-titre a')).toHaveCount(0);
 
-    // CoP : lien externe AQPC (la CoP n'est pas une section interne) — sécurité rel/target.
-    const lienCoP = modal.locator('a[href="https://www.aqpc.qc.ca/fr/cop-labocodex"]');
-    await expect(lienCoP).toHaveCount(1);
-    await expect(lienCoP).toHaveAttribute('target', '_blank');
-    await expect(lienCoP).toHaveAttribute('rel', 'noopener noreferrer');
+    // 8 déc. 2026 : la communauté de pratique (AQPC) est retirée ; elle sera renommée cet hiver.
+    await expect(modal.locator('a[href*="cop-labocodex"]')).toHaveCount(0);
 
     // Liens du portail Codex Numeris câblés (révision) — destinations exactes + rel.
     for (const href of [

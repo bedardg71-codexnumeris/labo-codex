@@ -75,7 +75,7 @@ describe('en-tête épuré · la bande du haut', () => {
     it('la navigation principale : sept mots, sans icône, dans l\'en-tête', () => {
         const nav = tranche(entete, '<nav class="navigation-principale">', '</nav>');
         const mots = [...nav.matchAll(/<span class="nav-label">([^<]+)<\/span>/g)].map((m) => m[1]);
-        expect(mots).toEqual(['Accueil', 'Cadre', 'Conception', '&Eacute;valuation', 'Suivi', 'Labo', 'CoP']);
+        expect(mots).toEqual(['Accueil', 'Cadre', 'Conception', '&Eacute;valuation', 'Suivi', 'Labo']);   // « CoP » retiré le 8 déc. 2026
         expect(nav).not.toMatch(/<img|header-icon|nav-icon/);
     });
     it('à droite, dans l\'ordre : Codex, le thème, le menu (aria-label « Menu », aria-expanded)', () => {

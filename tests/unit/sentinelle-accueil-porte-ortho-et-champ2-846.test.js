@@ -167,8 +167,6 @@ const MOTS_BANDEAU = [
     'Luciole est en bêta publique depuis le 3 juin 2026\u00a0: ton expérience influence sa construction. Pour entrer, tu donnes ton adresse de courriel et tu reçois un code. C’est la seule information que tu transmets. Tout le reste demeure dans le navigateur de ton appareil, protégé comme le reste de ton ordinateur par ton mot de passe de session et tes sauvegardes habituelles. Il n’y a ni frais, ni abonnement, ni publicité.',
     'Besoin d’un coup de main\u00a0?',
     'L’aide est accessible dans l’application, sous «\u00a0Assistance\u00a0». Des parcours assistés t’y montrent les gestes un à un. Les guides pédagogiques sont là si tu veux aller plus loin.',
-    'Envie d’en parler avec des collègues\u00a0?',
-    'L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique Labo Codex. Enseignant·es et conseiller·ères pédagogiques y réfléchissent ensemble à leur pratique et construisent du matériel pédagogique et disciplinaire à partager.',
 ];
 // Ce que la carte ne dit plus (consigne du 15 nov. 2026).
 const MOTS_PARTIS_DU_BANDEAU = ['micro-données', 'SOLO', 'RàI', 'CoP', 'Modélisation', 'Pratique guidée', 'Tutoriels', 'codexnumeris.org/tutoriels',
@@ -308,15 +306,11 @@ describe('B3 · les mots viennent du rendu, et un seul endroit les écrit', () =
         const { html } = rendreAccueil();
         const bas = tranche(html, 'class="apropos-deux', 'class="accueil-portes"');
         const liens = [...bas.matchAll(/<(button|a) [^>]*class="apropos-lien"[^>]*>[\s\S]*?<\/\1>/g)].map(m => m[0]);
-        expect(liens).toHaveLength(3);
+        expect(liens).toHaveLength(2);   // 8 déc. 2026 : « Joindre la communauté » retiré avec la communauté de pratique
         // Lot « Les deux parcours » (8 nov. 2026) : « Visite guidée » devient « Assistance » et ouvre le panneau.
         expect(liens[0]).toMatch(/data-action="ouvrirPanneauAssistance">Assistance</);
         expect(liens[1]).toMatch(/data-action="naviguerAccueilCarte" data-param="labo\|labo-accompagnement">Guides pédagogiques</);
-        // 16 nov. 2026 : le lien de la communauté, après le paragraphe de droite, ouvert comme les liens externes
-        // de l'application (nouvel onglet, noopener noreferrer), et hors de la boîte dorée.
-        expect(liens[2]).toMatch(/^<a class="apropos-lien" href="https:\/\/www\.aqpc\.qc\.ca\/fr\/cop-labocodex" target="_blank" rel="noopener noreferrer">Joindre la communauté</);
-        expect(bas.indexOf(liens[2])).toBeGreaterThan(bas.indexOf('à partager.'));
-        expect(tranche(bas, 'class="banniere-bienvenue-acces"', '</div>')).not.toContain('apropos-lien');
+        expect(bas).not.toContain('cop-labocodex');
         expect(html).not.toContain('btn btn-secondaire');
     });
 
