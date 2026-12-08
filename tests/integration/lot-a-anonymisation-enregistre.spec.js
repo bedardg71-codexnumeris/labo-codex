@@ -129,14 +129,24 @@ async function ouvrirEvaluationTemoin(page, integrite = { statut: 'recevable', n
 test('(a)(c) une évaluation modifiée en anonymisation est encore là après rechargement, sans substitution écrite', async ({ page }) => {
     test.setTimeout(90000);
     const erreurs = brancherEcouteurs(page);
+    // Compte les minuteurs de 350 ms en vol (la restauration des options d'affichage, evaluation.js).
+    await page.addInitScript(() => {
+        const st = window.setTimeout;
+        window.__minuteurs350 = 0;
+        window.setTimeout = function (fn, ms, ...a) {
+            if (ms !== 350 || typeof fn !== 'function') return st(fn, ms, ...a);
+            window.__minuteurs350++;
+            return st(() => { try { fn(...a); } finally { window.__minuteurs350--; } }, ms);
+        };
+    });
     await ouvrirEvaluationTemoin(page);
     await page.waitForFunction(() => (document.getElementById('eval_c3') || {}).value === 'I', null, { timeout: 10000 });
     await page.waitForFunction(() => document.getElementById('afficherAdresse1').checked === false, null, { timeout: 10000 });
     await page.evaluate(() => window.attacherEvenementsMemorisation());
     // ↻ 8 déc. 2026 (noms scouts) : la course mise au jour. `chargerEvaluationExistante` (evaluation.js) restaure les
-    // options d'affichage 350 ms après le chargement ; un clic sur « Adresse » tombé juste avant était défait (la case
-    // repasse à false et la rétroaction se refait sans « Bonjour »). On laisse passer ce délai avant les gestes.
-    await page.waitForTimeout(450);
+    // options d'affichage par un minuteur de 350 ms ; un clic sur « Adresse » tombé juste avant était défait (la case
+    // repasse à false et la rétroaction se refait sans « Bonjour »). On attend que ces minuteurs soient passés.
+    await page.waitForFunction(() => window.__minuteurs350 === 0, null, { timeout: 10000 });
 
     // LES GESTES : cocher « Adresse » (la rétroaction commence alors par « Bonjour ‹prénom› ! »),
     // puis Langue passe de I à M.

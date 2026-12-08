@@ -2286,12 +2286,12 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
                 const duration = (8 - (ampNum - 8) * 0.4).toFixed(1); // 8s à 4s selon amplitude
                 // 🆕 BETA 98.9: Traitement visuel distinct pour élèves sans évaluation
                 const classesSansEval = (e.sansEvaluation || e.nonConstructible) ? ' barre-etudiant-sans-eval' : '';
-                const tooltipValeur = e.nonConstructible ? 'note non constructible' : (e.sansEvaluation ? `${accordTermeProduction('aucun', 1)} ${obtenirTermeProduction('singulier')} ${accordTermeProduction('evalue', 1)}` : formaterPourcentage(Math.round(e.valeur * 100)));
+                const tooltipValeur = e.nonConstructible ? 'note non constructible' : (e.sansEvaluation ? `${accordTermeProduction('aucun', 1)} ${obtenirTermeProduction('singulier')} ${accordTermeProduction('evalue', 1)}` : formaterPourcentage(arrondirNoteAuDixieme(e.valeur * 100)));
                                 lignesSOM += `<div class="barre-etudiant barre-etudiant-som${classesSansEval}"
                     style="left: ${positionFinale}%; animation-delay: ${animDelay}s; --amp: ${amplitude}px; --offsetX: ${offsetX}px; --jitterV: ${jitterV.toFixed(1)}px; --scaleUp: ${scaleUp}; --scaleDown: ${scaleDown}; --duration: ${duration}s;"
                     data-da="${e.da}"
                     data-nom="${echapperHtml(nomAffiche)}"
-                    data-valeur="${(e.sansEvaluation || e.nonConstructible) ? '' : formaterPourcentage(Math.round(e.valeur * 100))}"
+                    data-valeur="${(e.sansEvaluation || e.nonConstructible) ? '' : formaterPourcentage(arrondirNoteAuDixieme(e.valeur * 100))}"
                     title="${echapperHtml(nomAffiche)} : ${tooltipValeur}"></div>`;
             });
         });
@@ -2345,12 +2345,12 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
                 const duration = (8 - (ampNum - 8) * 0.4).toFixed(1); // 8s à 4s selon amplitude
                 // 🆕 BETA 98.9: Traitement visuel distinct pour élèves sans évaluation
                 const classesSansEval = (e.sansEvaluation || e.nonConstructible) ? ' barre-etudiant-sans-eval' : '';
-                const tooltipValeur = e.nonConstructible ? 'note non constructible' : (e.sansEvaluation ? `${accordTermeProduction('aucun', 1)} ${obtenirTermeProduction('singulier')} ${accordTermeProduction('evalue', 1)}` : formaterPourcentage(Math.round(e.valeur * 100)));
+                const tooltipValeur = e.nonConstructible ? 'note non constructible' : (e.sansEvaluation ? `${accordTermeProduction('aucun', 1)} ${obtenirTermeProduction('singulier')} ${accordTermeProduction('evalue', 1)}` : formaterPourcentage(arrondirNoteAuDixieme(e.valeur * 100)));
                                 lignesPAN += `<div class="barre-etudiant barre-etudiant-std${classesSansEval}"
                     style="left: ${positionFinale}%; animation-delay: ${animDelay}s; --amp: ${amplitude}px; --offsetX: ${offsetX}px; --jitterV: ${jitterV.toFixed(1)}px; --scaleUp: ${scaleUp}; --scaleDown: ${scaleDown}; --duration: ${duration}s;"
                     data-da="${e.da}"
                     data-nom="${echapperHtml(nomAffiche)}"
-                    data-valeur="${(e.sansEvaluation || e.nonConstructible) ? '' : formaterPourcentage(Math.round(e.valeur * 100))}"
+                    data-valeur="${(e.sansEvaluation || e.nonConstructible) ? '' : formaterPourcentage(arrondirNoteAuDixieme(e.valeur * 100))}"
                     title="${echapperHtml(nomAffiche)} : ${tooltipValeur}"></div>`;
             });
         });

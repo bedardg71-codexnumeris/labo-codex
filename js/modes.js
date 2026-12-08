@@ -287,21 +287,22 @@ function choisirCategorieCulturelle() {
  * de cet animal qui commence par l'initiale du nom (Mia Testeuse → « Marmotte Tenace »). Les initiales
  * restent devinables : accepté par Grégoire (« un secret de prof »). Les groupes restent des insectes :
  * aucun insecte ici. Les animaux des fables et des grands textes (renard, loup, corbeau, albatros…) sont
- * écartés, parce qu'un texte réel qui en nommerait un serait lu comme un pseudonyme à l'enregistrement.
+ * écartés, parce qu'un texte réel qui en nommerait un serait lu comme un pseudonyme à l'enregistrement ; de même
+ * les noms d'usage courant (élan, kiwi, caribou, raton, saumon, tigre : relecture croisée du 8 déc.).
  * Qualités épicènes : elles s'accordent à tout animal. Affichage seulement : rien n'est écrit dans la liste
  * des élèves. MOT PROPOSÉ 2026-12-08 : les deux listes, à revoir par Grégoire.
  */
 const ANIMAUX_SCOUTS = {
     A: ['Antilope', 'Alouette', 'Alpaga', 'Addax'], B: ['Blaireau', 'Bison', 'Bernache', 'Bouquetin'],
-    C: ['Castor', 'Caribou', 'Chevreuil', 'Colibri'], D: ['Daim', 'Dromadaire', 'Dingo', 'Dugong'],
-    E: ['Écureuil', 'Élan', 'Épervier', 'Eider'], F: ['Faucon', 'Fouine', 'Flamant', 'Furet'],
+    C: ['Castor', 'Coati', 'Chevreuil', 'Colibri'], D: ['Daim', 'Dromadaire', 'Dingo', 'Dugong'],
+    E: ['Écureuil', 'Étourneau', 'Épervier', 'Eider'], F: ['Faucon', 'Fouine', 'Flamant', 'Furet'],
     G: ['Girafe', 'Goéland', 'Guépard', 'Gazelle'], H: ['Hibou', 'Hérisson', 'Hermine', 'Harfang'],
     I: ['Ibis', 'Impala', 'Iguane', 'Isard'], J: ['Jaguar', 'Jaseur', 'Jabiru', 'Jacana'],
-    K: ['Koala', 'Kangourou', 'Kiwi', 'Kinkajou'], L: ['Lynx', 'Loutre', 'Lama', 'Lemming'],
+    K: ['Koala', 'Kangourou', 'Kakapo', 'Kinkajou'], L: ['Lynx', 'Loutre', 'Lama', 'Lemming'],
     M: ['Marmotte', 'Mésange', 'Mouflon', 'Macareux'], N: ['Narval', 'Nandou', 'Nasique'],
     O: ['Orignal', 'Otarie', 'Ocelot', 'Okapi'], P: ['Panda', 'Pélican', 'Puma', 'Phoque'],
-    Q: ['Quetzal', 'Quokka'], R: ['Raton', 'Rossignol', 'Rorqual', 'Rouge-gorge'],
-    S: ['Saumon', 'Sanglier', 'Suricate', 'Sittelle'], T: ['Tigre', 'Toucan', 'Tamia', 'Tatou'],
+    Q: ['Quetzal', 'Quokka'], R: ['Roitelet', 'Rossignol', 'Rorqual', 'Rouge-gorge'],
+    S: ['Sapajou', 'Sanglier', 'Suricate', 'Sittelle'], T: ['Tapir', 'Toucan', 'Tamia', 'Tatou'],
     U: ['Urubu', 'Unau'], V: ['Vison', 'Vautour', 'Vigogne', 'Varan'], W: ['Wapiti', 'Wombat', 'Wallaby'],
     X: ['Xérus', 'Xénope'], Y: ['Yack', 'Yapock'], Z: ['Zèbre', 'Zébu', 'Zorille']
 };

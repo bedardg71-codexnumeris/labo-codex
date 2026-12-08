@@ -135,7 +135,7 @@ describe('#326 — le banc affiche « non constructible » au lieu d\'un 0 tromp
     });
 
     it('un vrai 0 reste affiché comme nombre (r.P)', () => {
-        expect(srcBanc).toMatch(/comparateur-note">' \+ r\.P/);
+        expect(srcBanc).toMatch(/comparateur-note">' \+ formaterNoteNombre\(r\.P\)/);   // ↻ #1076 (8 déc. 2026) : la note à la française ; un 0 s'écrit « 0 »
     });
 
     it('le CSV écrit « non constructible » (distinct du vide et d\'un 0)', () => {

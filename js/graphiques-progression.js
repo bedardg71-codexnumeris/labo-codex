@@ -1052,7 +1052,9 @@ function creerGraphiqueIndividuel(canvasId, da) {
                             label: function(context) {
                                 const label = context.dataset.label || '';
                                 const valeurReelle = context.parsed.y;
-                                const value = (valeurReelle * 100).toFixed(0);
+                                // #1076 (8 déc. 2026) : la note P au dixième, comme au profil ; A et C restent à l'entier.
+                                const enP = /^(Performance \(P\)|P sans reprises)$/.test(label);
+                                const value = enP ? arrondirNoteAuDixieme(valeurReelle * 100) : Math.round(valeurReelle * 100);
                                 return `${label}\u00a0: ${formaterPourcentage(value)}`;
                             },
                             afterBody: function(tooltipItems) {

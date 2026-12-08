@@ -21,7 +21,7 @@ import { chargerScript } from './_helpers/charger-script.js';
 const ELEVES = [
     { da: '4000001', prenom: 'Mia', nom: 'Testeuse', groupe: '00001' },
     { da: '4000002', prenom: 'Maëlle', nom: 'Fictive', groupe: '00001' },
-    { da: '4000003', prenom: 'Éloi', nom: 'Wexler', groupe: '00001' }
+    { da: '4000003', prenom: 'Éloi', nom: 'Wouterfictif', groupe: '00001' }
 ];
 const cloner = (v) => JSON.parse(JSON.stringify(v));
 
@@ -46,11 +46,11 @@ describe('noms scouts · la règle', () => {
         expect(win.nomScout('Mia', 'Testeuse', pris)).toEqual({ prenom: 'Marmotte', nom: 'Tenace' });
         expect(win.nomScout('Maëlle', 'Fictive', pris)).toEqual({ prenom: 'Mésange', nom: 'Fidèle' });
         expect(win.nomScout('éloi', 'Ouellet', pris)).toEqual({ prenom: 'Écureuil', nom: 'Optimiste' });
-        expect(win.nomScout('Zoé', 'Wexler', pris).nom).toBe('Sage');          // W : aucune qualité, le repli
+        expect(win.nomScout('Zoé', 'Wouterfictif', pris).nom).toBe('Sage');          // W : aucune qualité, le repli
         // Les deux animaux en Q pris : le premier animal libre de la suite de l'alphabet.
         const q = new Set();
         ['Quetzal', 'Quokka'].forEach(a => q.add(a));
-        expect(win.nomScout('Quentin', 'Roy', q).prenom).toBe('Raton');
+        expect(win.nomScout('Quentin', 'Roy', q).prenom).toBe('Roitelet');
     });
 
     it('aucun insecte parmi les animaux (les groupes en portent), aucun animal en double', () => {
