@@ -169,7 +169,7 @@ Proposition :
   - gardées : les deux « Méthodologie de calcul » du profil ;
   - **suspendue : « Profils d'apprentissage »** (`note-apprentissage`). Le parcours 7 ne passe pas par la carte des
     besoins d'intervention : l'y intégrer, c'est écrire une étape neuve de parcours, ce qui dépasse « telle quelle ».
-    L'icône reste. ⮕ À toi : une étape au parcours, ou une infobulle.
+    L'icône reste : décision de Grégoire (8 déc., 17 h 20), « Garder l'icône ».
 - **Une erreur corrigée en chemin** : l'ancienne bulle des corrélations disait « ■ = séance avec dépôt » ; le graphique
   dessine un cercle vide (js/correlations-longitudinales.js). La bulle dit maintenant ce que dit la note : « Cercles vides ○ ».
 - **Code parti avec la note A-C-P du Suivi** : `mettreAJourNoteIndicateurs`, `genererExplicationCalculIndices` et
