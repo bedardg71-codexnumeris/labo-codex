@@ -52,7 +52,7 @@ test('#872 B · deux cours portent « 00001 » : deux entrées, liste, ajout, é
         const stock = () => JSON.parse(JSON.stringify(db.getSync(cle('groupeEtudiants'), []) || []));
         const menu = () => champ('v2-selectGroupe');
         const options = () => [...menu().options].map(o => ({ v: o.value, t: texte(o) }));
-        const dasListe = () => [...champ('v2-listeEtudiants').querySelectorAll('tbody tr')].map(tr => texte(tr.cells[0]));
+        const dasListe = () => [...champ('v2-listeEtudiants').querySelectorAll('tbody tr')].map(tr => texte(tr.cells[1]));   // #1170 : la case à cocher passe en tête
         const choisir = async (libelle) => {
             const o = [...menu().options].find(x => texte(x) === libelle);
             if (!o) return false;
