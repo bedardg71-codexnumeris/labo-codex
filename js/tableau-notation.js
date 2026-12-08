@@ -47,7 +47,10 @@
         cumulativeSansPoints: 'Le tableau sert aux pratiques dont les résultats s’inscrivent en points ou en niveaux. Dans la pratique de ce groupe-cours, ils viennent de tes évaluations avec une grille : la Liste reste leur vue.',
         cumulativeSansPointsGeste: (enPoints, titre) => `Pour inscrire tes résultats au tableau, ouvre la fiche de la pratique et choisis « ${enPoints} » sous « ${titre} ».`,
         aucunEleve: 'Aucun·e étudiant·e dans ce groupe-cours. Ajoute ta liste dans Cadre › Trimestre pour remplir le tableau.',
-        aucuneProduction: 'Aucune production n’entre dans la note de ta pratique. Crée tes productions dans Conception › Productions.',
+        // Validé par Grégoire le 6 déc. 2026, texte inchangé (fermer la notation, point 12 ; mot du 4 déc.) — lu par l'enseignant·e. La troisième phrase est ajoutée :
+        // une production n'entre au tableau que si la case « Consignes transmises » est cochée pour le groupe-cours
+        // (`_assignee`), et le message ne le disait pas. Les deux premières phrases ne changent pas.
+        aucuneProduction: 'Aucune production n’entre dans la note de ta pratique. Crée tes productions dans Conception › Productions. Une production entre au tableau quand la case « Consignes transmises » de cette production est cochée pour ce groupe-cours.',
         sansEchelle: 'Ni tes productions ni ta pratique n’ont d’échelle dont les niveaux portent une valeur : aucun niveau ne peut être saisi.',
         legendeStd: ['Plein : compte dans la note', 'Contour : évaluée, non retenue', 'Pointillé : à saisir', 'Point : évaluée avec une grille'],
         legendeSpe: ['✓ Acceptable', '✗ Non acceptable', 'Pointillé : à saisir', 'Point : évaluée avec une grille'],
@@ -70,6 +73,10 @@
         sur: (points, total) => `${points} sur ${total}`,
         aidePoints: 'Touche une case pour écrire le résultat de la production. Au clavier : un chiffre pour écrire, Retour arrière pour vider, les flèches pour se déplacer.',
         sansPoints: 'Cette production n’a pas encore de points. Touche son titre pour lui donner des points.',
+        // Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) (fiches de la notation, point 4, #483) — lu par l'enseignant·e, sous le titre d'une
+        // colonne du tableau d'une pratique cumulative. Mention de Grégoire. Le calcul donne le poids de 1 à une
+        // production dont la pondération est vide (E1, 28 oct.) ; le tableau la montrait comme hors de la note.
+        poidsDeUn: 'compte pour 1 tant que la pondération est vide',
         legendeReprise: '↻ : une reprise est inscrite. Touche la case pour voir les deux résultats.',
         repriseInscrite: 'une reprise est inscrite',
         fermer: 'Fermer'
@@ -582,8 +589,10 @@
         const hors = (p) => (g && ctx.hors && ctx.hors.has(p.id)) ? `<span class="tn-production-hors">${esc(g.motHors)}</span>` : '';
         // En points : sous le nom de la colonne, les points de la production (« /20 »).
         const points = (p) => { const n = ctx.points ? D().pointsDeLaProduction(p) : null; return n ? `<span class="tn-production-points">/${esc(D().formaterPoints(n))}</span>` : ''; };
+        // Cumulative : une production dont la pondération est vide compte pour 1 dans la note (la règle du registre).
+        const poidsDeUn = (p) => (ctx.famille === 'SOM' && window.ponderationSansValeur(p)) ? `<span class="tn-production-date" data-mention="poids-de-un">${esc(MOTS.poidsDeUn)}</span>` : '';
         const prods = ctx.productions.map(p =>
-            `<th scope="col" class="tn-col-production${hors(p) ? ' tn-col-production--hors' : ''}">${titre(p)}${points(p)}<span class="tn-production-date">${esc(_dateCourte(p))}</span>${ctx.points ? '' : autreEchelle(p)}${hors(p)}</th>`).join('');
+            `<th scope="col" class="tn-col-production${hors(p) ? ' tn-col-production--hors' : ''}">${titre(p)}${points(p)}${poidsDeUn(p)}<span class="tn-production-date">${esc(_dateCourte(p))}</span>${ctx.points ? '' : autreEchelle(p)}${hors(p)}</th>`).join('');
         const types = ctx.famille === 'SPE' ? ctx.types.map(t => `<th scope="col" class="tn-col-compte">${esc(t.nom || t.id)}</th>`).join('') : '';
         const note = ctx.config && ctx.config.notesFinales === true ? MOTS.noteFinale : MOTS.noteProvisoire;
         return `<thead><tr><th scope="col" class="tn-col-eleve">${esc(MOTS.eleve)}</th>${prods}${types}<th scope="col" class="tn-col-note">${esc(note)}</th></tr></thead>`;
@@ -948,7 +957,7 @@
             : D().appliquerSaisie(stock, { famille: ctx.famille, valeur, echelle: _echelleDe(ctx, productionId), contexte, points: o.points });
         if (r.action === 'inchange' || r.action === 'refuse') return r.action;
         if (sauvegarderDonneesSelonMode('evaluationsSauvegardees', r.evaluations, { geste: 'Tableau de notation' }) !== true) return 'echec';
-        _dernierGeste = _gestePourAnnuler(stock, r, da, productionId, aDeuxResultats);
+        _dernierGeste = Object.assign(_gestePourAnnuler(stock, r, da, productionId, aDeuxResultats), { horsDesCases: _empreinteHorsDesCases() });
         window._moyennesQualifies = null;
         window._moyennesToutes = null;
         _planifierIndices();
@@ -1003,8 +1012,24 @@
         return geste.lot ? (geste.groupes || []).indexOf(ici.groupe) >= 0 : la.groupe === ici.groupe;
     }
 
+    /**
+     * CE QUI S'ÉCRIT HORS DES CASES ET DONT UN RÉSULTAT DÉPEND (fermer la notation, point 9, 4 déc. 2026) : les productions
+     * (leurs points, leur nom, une colonne ajoutée ou retirée), les pratiques (leurs réglages) et la pratique que chaque
+     * groupe-cours désigne. L'amendement 7 (29 nov.) vidait la mémoire d'« Annuler » aux gestes de la VUE SIMPLE qui
+     * écrivent là ; en vue étendue, ces gestes se font dans d'autres écrans (Conception › Productions, la fiche d'une
+     * pratique, un import), que le tableau ne voit pas : au retour, « Annuler » restait actif et défaisait le résultat
+     * inscrit AVANT, par-dessus eux (mesuré sous Chromium, le 4 déc.). Le geste garde donc l'empreinte de cet état, et
+     * ne s'annule que si elle n'a pas changé : aucun écrivain n'a plus à penser au tableau.
+     * @returns {string}
+     */
+    function _empreinteHorsDesCases() {
+        return JSON.stringify([db.getSync(cle('productions'), []), db.getSync(cle('pratiquesConfigurables'), []),
+            (db.getSync(cle('groupesCours'), []) || []).map(g => g && [g.id, g.pratiqueId])]);
+    }
+
     function _gesteAnnulable() {
-        return !!_dernierGeste && _dernierGeste.cleStock === cle('evaluationsSauvegardees') && _auMemeLieu(_dernierGeste);
+        return !!_dernierGeste && _dernierGeste.cleStock === cle('evaluationsSauvegardees') && _auMemeLieu(_dernierGeste)
+            && (_dernierGeste.horsDesCases === undefined || _dernierGeste.horsDesCases === _empreinteHorsDesCases());
     }
 
     /**
@@ -1053,7 +1078,7 @@
 
     /** Vue simple : un geste qui a écrit plusieurs résultats d'un coup devient le dernier geste, que « Annuler » défait en entier. */
     function noterGesteLot(lot, groupes) {
-        _dernierGeste = (lot && lot.length) ? { cleStock: cle('evaluationsSauvegardees'), lieu: { simple: true, groupe: null }, groupes: groupes || [],
+        _dernierGeste = (lot && lot.length) ? { cleStock: cle('evaluationsSauvegardees'), lieu: { simple: true, groupe: null }, groupes: groupes || [], horsDesCases: _empreinteHorsDesCases(),
             lot: lot.map(x => ({ id: x.id, niveau: x.niveau, avant: x.avant, apres: x.apres })) } : null;
     }
 

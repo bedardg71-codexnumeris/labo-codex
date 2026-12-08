@@ -15,26 +15,121 @@ body.vue-ortho #entete-menu-panneau > :not(#menu-ortho-etendue) {
     display: none !important;
 }
 
-/* 2 déc. 2026 (retouche D2, demandée par Grégoire) : dans la vue, le menu garde aussi « Signaler » (la même ligne, la même
-   fenêtre que partout) : les orthopédagogues y vivent et envoient un rapport sans en sortir. Le `:not(#menu-vue-etendue)`
-   ne change rien à ce qui est visé : il donne à la règle le poids qu'il faut pour l'emporter sur celle de la vue simple,
-   quand la vue s'est ouverte par-dessus elle. « Aide » n'y est pas : elle ouvre une section de la vue étendue. */
-body.vue-ortho #entete-menu-panneau > #menu-ortho-etendue,
-body.vue-ortho #entete-menu-panneau > #menu-ortho-parcours,
-body.vue-ortho #entete-menu-panneau > [data-action="ouvrirModalRapportBug"]:not(#menu-vue-etendue) {
+/* LE MENU OUVERT PASSE DEVANT LA BULLE DU PARCOURS (7 déc. 2026, arrêt de l'assemblage de la 1.268.0). Dans la vue, le
+   bouton du menu est à droite et son panneau s'ouvre sous la bulle du parcours (css/parcours.css, z-index 9002) : l'en-tête
+   collant (z-index 200) fait son propre contexte d'empilement, et les 10 000 du panneau n'y comptent que pour l'en-tête.
+   Mesuré sous WebKit à 1366 × 768 : « Vue étendue » ne recevait plus le clic. Le temps que le panneau est ouvert, l'en-tête
+   entier passe devant la bulle et ses flèches ; fermé, rien ne change. */
+body.vue-ortho .entete:has(#entete-menu-panneau:not([hidden])) {
+    z-index: 9003;
+}
+
+/* LE MENU DE LA VUE (lot 3, 7 déc. 2026, décidé par Grégoire le 2 déc.) : « Assistance », « Aide », « Signaler »,
+   « Soutenir », un filet, « Vue étendue ». Les mêmes lignes, les mêmes icônes et les mêmes fenêtres qu'en vue étendue.
+   Le `:not(#menu-vue-etendue)` ne change rien à ce qui est visé : il donne à la règle le poids qu'il faut pour
+   l'emporter sur celle de la vue simple, quand la vue s'est ouverte par-dessus elle. Le rang des parcours de
+   l'enseignant·e (« 2 sur 9 ») ne se montre pas ici : « Assistance » n'y offre que le parcours de la vue (js/assistance.js). */
+body.vue-ortho #entete-menu-panneau > #btn-assistance-menu:not(#menu-vue-etendue),
+body.vue-ortho #entete-menu-panneau > [data-action="afficherSection"][data-param="aide"]:not(#menu-vue-etendue),
+body.vue-ortho #entete-menu-panneau > [data-action="ouvrirModalRapportBug"]:not(#menu-vue-etendue),
+body.vue-ortho #entete-menu-panneau > [data-action="ouvrirModalSoutien"]:not(#menu-vue-etendue),
+body.vue-ortho #entete-menu-panneau > #menu-ortho-etendue {
     display: flex !important;
 }
 
-/* Lot ortho-3 (2 déc. 2026) : la ligne du parcours n'existe que dans le menu de la vue. */
-body:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-parcours {
+body.vue-ortho #entete-menu-panneau > #menu-ortho-filet:not(#menu-vue-etendue) {
+    display: block !important;
+}
+
+body.vue-ortho #assistance-menu-rang {
+    display: none;
+}
+
+/* ---------- La navigation de la vue, dans le bandeau (lot 3, 7 déc. 2026) ---------- */
+
+/* Les deux rangées n'existent que dans la vue. Le dessin vient de styles.css (celui de la navigation principale et de
+   la navigation secondaire de la vue étendue) ; ici, seulement où elles se placent. */
+body:not(.vue-ortho) .navigation-vue-ortho,
+body:not(.vue-ortho) .entete-ortho-sous,
+.entete-ortho-sous[hidden] {
     display: none !important;
+}
+
+.entete-ortho-sous {
+    position: relative;
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 48px;
+    padding: 0 2.5vw;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: var(--entete-fond);
+    transition: background 0.3s ease;
+}
+
+.entete-ortho-sous::-webkit-scrollbar {
+    display: none;
+}
+
+/* Sous le seuil où la navigation principale se retire (779 px), les deux onglets passent sur une seconde rangée du
+   bandeau, comme ceux de la vue simple (css/vue-simple.css). */
+@media (max-width: 779px) {
+    body.vue-ortho .entete-ligne1 {
+        height: auto;
+        row-gap: 0;
+        padding-top: 6px;
+    }
+
+    body.vue-ortho .entete-ligne1 .navigation-vue-ortho {
+        display: block;
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: stretch;
+        overflow-x: auto;
+    }
+
+    .entete-ortho-sous {
+        justify-content: flex-start;
+        height: 44px;
+        padding: 0 16px;
+    }
+}
+
+/* ---------- L'Aide ouverte depuis la vue (lot 3, 7 déc. 2026) ---------- */
+
+/* La vue reste posée : la classe « vue-ortho » demeure, la section « aide » prend la page. Sa navigation secondaire
+   (ses huit onglets) reparaît ; la bande du groupe et la liste des sections de la vue étendue, non. La ligne de
+   retour se voit en tête de l'Aide. */
+body.vue-ortho:has(#section-aide.active) .entete-bas {
+    display: block !important;
+}
+
+body.vue-ortho .entete-bas .bande-groupe,
+body.vue-ortho .entete-bas .entete-section-mobile {
+    display: none !important;
+}
+
+.ortho-retour-aide {
+    display: none;
+    margin: 0 0 var(--espacement-moyen);
+}
+
+body.vue-ortho .ortho-retour-aide {
+    display: block;
+}
+
+.ortho-retour-aide .ortho-lien {
+    min-height: 44px;
+    font-size: 1rem;
 }
 
 /* 2 déc. 2026 (retouche D1, vue par Grégoire sur l'iPad) : le sous-titre « Crée ton service d'orthopédagogie » débordait
    du menu (210 px, mots sur une ligne) et son dernier mot était coupé. Les deux lignes de la vue laissent leur texte
    passer à la ligne, dans les trois menus (vue simple, vue étendue, vue d'orthopédagogie). */
 #menu-ortho-vue,
-#menu-ortho-parcours,
 #menu-ortho-etendue {
     height: auto;
     padding-top: 6px;
@@ -42,7 +137,6 @@ body:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-parcours {
 }
 
 #menu-ortho-vue .entete-menu-mot,
-#menu-ortho-parcours .entete-menu-mot,
 #menu-ortho-etendue .entete-menu-mot {
     min-width: 0;
     white-space: normal;
@@ -85,6 +179,10 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     align-items: center;
     justify-content: space-between;
     gap: 10px 20px;
+    /* Lot 3 (7 déc. 2026) : les onglets ont quitté cette rangée pour le bandeau ; elle garde leur hauteur (44 px), pour
+       que la page ne remonte pas sous les bulles du parcours, placées sur la page d'avant (mesuré à 1093 × 614 : 13 px
+       de moins suffisaient à faire passer la bulle « Un dossier » sur la ligne d'un autre élève). */
+    min-height: 44px;
 }
 
 .ortho-titre {
@@ -113,15 +211,6 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     color: var(--texte-principal);
     font: inherit;
     cursor: pointer;
-}
-
-.ortho-onglet.actif {
-    border-color: var(--accent-primaire);
-    font-weight: 600;
-}
-
-.ortho-onglet-etendue {
-    color: var(--texte-secondaire);
 }
 
 .ortho-onglet:focus-visible,

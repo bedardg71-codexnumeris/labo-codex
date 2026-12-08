@@ -1145,7 +1145,9 @@ describe('G · reprise, retrait, héritage', () => {
         expect(b.fichiers).toEqual([]);   // avant #617 : [{ id: 'F_REP', geste: 'corbeille' }]
         expect(repriseSubsiste).toBe(true);
     });
-    it('G7 · (N6, N7, H3) lire le statut des jetons ÉCRIT la clé NUE `jetonsEtudiants` ; « attribuer » un jeton prédéfini y écrit aussi, sans que le compte affiché en tienne compte', () => {
+    // ↻ #721 (7 déc. 2026, jetons séparés) : l'écriture à la LECTURE est tarie ; « attribuer » (sans bouton ni appelant depuis
+    // le 11 sept.) écrit encore, sans que le compte affiché bouge : constat gardé tel quel, plan au rapport du lot.
+    it('G7 · (N6, N7, H3) lire le statut des jetons N\'ÉCRIT PLUS la clé NUE `jetonsEtudiants` (#721) ; « attribuer » un jeton prédéfini y écrit, sans que le compte affiché en tienne compte', () => {
         const b = monter(jeuSOM(), { avecJetons: true });
         const avant = b.ecritures.length;
         const statut = b.win.obtenirStatutJetonsEtudiant(DA.SOM);
@@ -1153,7 +1155,7 @@ describe('G · reprise, retrait, héritage', () => {
         const ok = b.win.attribuerJetonPersonnalise(DA.SOM, 'delai', 'test');
         const statutApres = b.win.obtenirStatutJetonsEtudiant(DA.SOM);
         noter('G7', { ecritParLecture, types: Object.keys(statut), attribue: ok, storeJetons: b.store.jetonsEtudiants && b.store.jetonsEtudiants[DA.SOM].delai, delaiUtilisesAffiche: statutApres.delai.utilises, typesPersonnalises: Object.keys(statut).length });
-        expect(ecritParLecture).toEqual(['jetonsEtudiants']);
+        expect(ecritParLecture).toEqual([]);   // avant #721 : ['jetonsEtudiants']
         expect(ok).toBe(true);
         expect(b.store.jetonsEtudiants[DA.SOM].delai).toBe(1);
         expect(statutApres.delai.utilises).toBe(0);

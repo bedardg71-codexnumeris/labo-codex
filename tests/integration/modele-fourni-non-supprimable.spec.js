@@ -148,7 +148,14 @@ test('modèle fourni, avec un dossier : le ⋮ garde « Classer dans », sans «
     await expect(menu.locator('.biblio-menu-separateur')).toHaveCount(0);
 });
 
-test('copie DIFFÉRENTE du modèle : « Supprimer » reste offert, et le geste fait ce qu’il faisait (le modèle reprend sa place)', async ({ page }) => {
+// ↻ 4 déc. 2026 (lot f, point 6) : pour la copie MODIFIÉE d'un modèle fourni, le geste s'appelle « Revenir au modèle
+// d'origine », sa question dit que les modifications seront perdues et que le modèle revient tel qu'il est fourni ; le codex
+// est proposé avant ; le mécanisme est le même, et la bibliothèque montre le modèle d'origine tout de suite.
+// BREAK-TESTS (joués le 5 déc. 2026, puis remis) :
+//   M1 le libellé du menu remis à « Supprimer de ma bibliothèque »          → les deux essais ci-dessous rouges ;
+//   M2 la question remise à l'ancienne (« Supprimer définitivement… »)       → les deux essais rouges ;
+//   M3 la question qui nomme le modèle à la place de la copie               → l'essai « copie modifiée ET renommée » rouge.
+test('copie MODIFIÉE du modèle : le geste s’appelle « Revenir au modèle d’origine », la question le dit, et le modèle reprend sa place tout de suite', async ({ page }) => {
     test.setTimeout(90000);
     const dialogues = await ouvrir(page, { copie: 'differente', homonyme: true });
 
@@ -156,13 +163,42 @@ test('copie DIFFÉRENTE du modèle : « Supprimer » reste offert, et le geste f
     await expect(r.locator('.biblio2-rangee-meta')).toHaveText(/^Cumulative · par Gabarit Labo Codex/);
     await expect(groupeDoublon(page, NOM).locator('.biblio-doublon-action[data-param="' + ID_MODELE + '"]', { hasText: 'Supprimer' })).toHaveCount(1);
     await r.locator('.biblio2-kebab').click();
-    await page.locator(SEL + ' .biblio-menu-popover.actif').getByRole('menuitem', { name: 'Supprimer de ma bibliothèque' }).click();
+    const menu = page.locator(SEL + ' .biblio-menu-popover.actif');
+    await expect(menu.getByRole('menuitem', { name: 'Supprimer de ma bibliothèque' })).toHaveCount(0);
+    await menu.getByRole('menuitem', { name: 'Revenir au modèle d\'origine' }).click();
     await attendreRepos(page);
 
-    expect(dialogues).toEqual(['Supprimer définitivement la pratique « ' + NOM + ' » de la bibliothèque ?\n\nCette action est irréversible.']);
-    expect(await page.evaluate(() => window.__codex)).toBe(1);
-    expect(await idsBibliotheque(page), 'la copie différente est effacée, comme avant').toEqual([]);
-    // Le prédéfini reprend sa place : il est, lui, intact.
+    expect(dialogues).toEqual(['Revenir au modèle d\'origine « ' + NOM + ' » ?\n\n'
+        + 'Les modifications apportées à la pratique « ' + NOM + ' » dans ta bibliothèque seront perdues. '
+        + 'Le modèle « ' + NOM + ' » revient dans ta bibliothèque tel qu\'il est fourni avec l\'application.\n\n'
+        + 'Cette action est irréversible.']);
+    expect(await page.evaluate(() => window.__codex), 'le codex est proposé avant la question (#1007)').toBe(1);
+    expect(await idsBibliotheque(page), 'la copie modifiée est effacée, comme avant').toEqual([]);
+    // Le modèle d'origine reprend sa place TOUT DE SUITE, sans rechargement : la fenêtre est toujours là, la ligne dit
+    // « fourni avec l'application », et son ⋮ n'offre plus le geste.
+    await expect(page.locator(SEL + ' .biblio2-fenetre')).toBeVisible();
+    await expect(rangeeBiblio(page, NOM)).toHaveCount(1);
+    await expect(rangeeBiblio(page, NOM).locator('.biblio2-rangee-meta')).toHaveText('Cumulative · ' + MENTION);
+    await expect(rangeeBiblio(page, NOM).locator('.biblio2-kebab')).toHaveCount(0);
+});
+
+test('copie modifiée ET renommée : la question nomme la copie par SON nom, et le modèle par le sien', async ({ page }) => {
+    test.setTimeout(90000);
+    const dialogues = await ouvrir(page, { copie: 'differente' });
+    await page.evaluate(async () => {
+        const b = db.getSync('bibliothequePratiques', []) || [];
+        b[0].nom = 'Cumulative de Camille Fictive';
+        await db.set('bibliothequePratiques', b);   // security-ok: fixture littérale écrite par le banc, aucune source externe
+        await afficherBibliothequePratiques();
+    });
+    await attendreRepos(page);
+    const r = rangeeBiblio(page, 'Cumulative de Camille Fictive');
+    await r.locator('.biblio2-kebab').click();
+    await page.locator(SEL + ' .biblio-menu-popover.actif').getByRole('menuitem', { name: 'Revenir au modèle d\'origine' }).click();
+    await attendreRepos(page);
+    expect(dialogues[dialogues.length - 1]).toContain('Revenir au modèle d\'origine « ' + NOM + ' » ?');
+    expect(dialogues[dialogues.length - 1]).toContain('à la pratique « Cumulative de Camille Fictive » dans ta bibliothèque seront perdues');
+    await expect(rangeeBiblio(page, 'Cumulative de Camille Fictive')).toHaveCount(0);
     await expect(rangeeBiblio(page, NOM).locator('.biblio2-rangee-meta')).toHaveText('Cumulative · ' + MENTION);
 });
 

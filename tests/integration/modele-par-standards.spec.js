@@ -32,7 +32,7 @@ async function ouvrir(page) {
         window.db.setSync('groupeCoursActif', { id: GC, trimestreId: T });
     }, { T, GC });
     await page.evaluate(() => window.ouvrirWizardV2());
-    await expect(page.locator('#wizard-v2-titre')).toHaveText('Comment veux-tu créer ta pratique ?');
+    await expect(page.locator('#wizard-v2-titre')).toHaveText('Comment veux-tu créer ta pratique de notation ?');   // ↻ 4 déc. 2026 : le titre validé de l'entrée à trois portes
 }
 const suivant = (page) => page.locator('#wizard-v2-btn-suivant').click();
 const carte = (page, texte) => page.locator('.wizard-v2-radio-card', { hasText: texte });

@@ -233,9 +233,11 @@ describe('C · les lecteurs passent par la famille déduite', () => {
         expect(G.lignePratiqueBibliotheque(standardsToutes, '')).toBe('Cumulative');
         expect(G.lignePratiqueFournie({ type: 'sommative', jetons: J.refuses })).toBe('Cumulative · fourni avec l\'application');
         expect(G.obtenirDescriptionCourtePratique(sommativeAReprises)).toBe('Hybride - Un cumul où une note peut être révisée');
-        expect(G.obtenirDescriptionCourtePratique(standardsToutes)).toBe('Cumulative (Traditional Grading) - Cumul pondéré de toutes les évaluations, sans reprise');
+        expect(G.obtenirDescriptionCourtePratique(standardsToutes)).toBe('Cumulative - Cumul pondéré de toutes les évaluations, sans reprise');   // ↻ 4 déc. 2026 (fermer la notation, point 10) : sans la parenthèse anglaise, mot proposé
         expect(JSON.stringify(G.apercuPratiqueBibliotheque(standardsToutes, { echelles: [], grilles: [] }))).toContain('Cumulative - Cumul pondéré de toutes les évaluations, sans reprise');
         expect(G.familleDeLaPratique({ type: 'cibles' }).nom).toBe('Par standards');
+        // 4 déc. 2026 (fermer la notation, point 10) : aucune description de famille ne porte plus de parenthèse anglaise.
+        expect(G.obtenirDescriptionCourtePratique({ type: 'specifications' })).not.toMatch(/Grading|\(/);
     });
     it('l\'assistant : le récapitulatif montre la famille déduite des réponses (badge, nom, description, couleur)', () => {
         const BASE = { nom: 'Pratique du banc', typePratique: 'standards', calcNoteFinale: 'niveaux', approcheEvaluation: 'par-artefacts', nbArtefactsRetenus: 5, echelleId: 'E0' };
@@ -412,6 +414,16 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         const [repere, fichier] = s.split('\n')[0].split(' · ');
         return { repere, fichier, textes: s.split('\n').filter((l) => l.startsWith('> ')).map((l) => l.slice(2).trim()) };
     });
+    // ↻ 6 déc. 2026 (finition du lot « fiches de la notation », point 4 de (f), consigne de Cowork) : dans R1, la phrase du
+    // formatif est REMPLACÉE par les deux phrases proposées au rapport du lot (f), validées par Grégoire le 6 déc. 2026
+    // (3 h 10), texte inchangé. Le reste de R1 est celui du 28 nov., mot pour mot ; le fichier validé reste intact.
+    const R1_FORMATIF_DU_28_NOV = ' Un travail formatif reçoit une pondération de 0 : il reste hors de la note, et cela ne change pas la famille.';
+    const R1_FORMATIF_PROPOSE = ' Dans une pratique cumulative, un travail formatif reçoit une pondération de 0 : ce travail reste hors de la note et la pratique reste cumulative. Dans une pratique hybride, la pondération ne décide pas : c\'est le bloc où la production est rangée qui décide si la production entre dans la note.';
+    const telQuAujourdhui = (repere, texte) => {
+        if (repere !== 'R1') return texte;
+        expect(texte, 'R1 du fichier validé porte la phrase du 28 nov.').toContain(R1_FORMATIF_DU_28_NOV);
+        return texte.replace(R1_FORMATIF_DU_28_NOV, R1_FORMATIF_PROPOSE);
+    };
     /** La source, apostrophes désescapées (les textes vivent dans des chaînes JS entre apostrophes). */
     const source = (f) => lire(f).replace(/\\'/g, '\'');
 
@@ -427,23 +439,26 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         // ↻ amendement 4 (29 nov., essai de Grégoire sur l'iPad) : V3, le nom « Cumulative par niveaux », part aussi ; une
         // pratique neuve s'appelle « Cumulative » ou « Hybride ».
         const PARTIS_LE_29 = ['V1', 'V3', 'V7'];
+        // ↻ 4 déc. 2026 au soir (retouche de l'assistant, règle de l'application « étudiant·e », jamais « élève ») : au
+        // récapitulatif, « tes élèves » devient « tes étudiant·es ». Le fichier de textes validé reste intact.
+        const duSoir = (s, t) => ((s.repere === 'R11' || s.repere === 'A1') ? t.replace('tes élèves', 'tes étudiant·es') : t);
         // ↻ Lot « points i » (2 déc. 2026) : R13 et R14 étaient deux puces de la fiche « i » `construction-pratiques`, partie du catalogue.
         const PARTIS_LE_2_DEC = ['R13', 'R14'];
-        for (const s of sections.filter((x) => !PARTIS_LE_29.includes(x.repere) && !PARTIS_LE_2_DEC.includes(x.repere))) for (const t of s.textes) expect(source(s.fichier), s.repere + ' : ' + t).toContain(t);
+        for (const s of sections.filter((x) => !PARTIS_LE_29.includes(x.repere) && !PARTIS_LE_2_DEC.includes(x.repere))) for (const t of s.textes) expect(source(s.fichier), s.repere + ' : ' + t).toContain(telQuAujourdhui(s.repere, duSoir(s, t)));
         for (const r of PARTIS_LE_2_DEC) for (const t of sections.find((x) => x.repere === r).textes) expect(source('js/accompagnement-contenu-popup.js'), r).not.toContain(t);
         for (const r of PARTIS_LE_29) expect(source('js/vue-simple.js'), r).not.toContain(sections.find((x) => x.repere === r).textes[0]);
     });
     it('chaque texte est à SA place : la bonne entrée, la bonne ligne', () => {
         const t = (repere) => sections.find(s => s.repere === repere).textes;
         const glossaire = source('js/accompagnement-contenu-terme.js');
-        expect(glossaire).toMatch(new RegExp(`terme: 'CUM — Cumulative',[^}]*definition: '${t('R1')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}',`));
+        expect(glossaire).toMatch(new RegExp(`terme: 'CUM — Cumulative',[^}]*definition: '${telQuAujourdhui('R1', t('R1')[0]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}',`));
         expect(glossaire).toMatch(new RegExp(`terme: 'HYB — Hybride',[^}]*definition: '${t('R2')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}',`));
         // R3 : une phrase AJOUTÉE ; le reste de la définition de PAN n'a pas bougé.
         expect(glossaire).toContain('definition: \'Terme qui désigne les pratiques Standards (STD) et Spécifications (SPE). La Dénotation (DEN) est une PRÉN ; '
             + 'l\'application lui donne aussi le badge « PAN » par commodité. Dans le contexte PAN, les productions sont d\'abord des occasions '
             + 'd\'apprentissage et de mise en pratique, pas des épreuves évaluatives. ' + t('R3')[0] + '\',');
         const gestionSrc = source('js/pratiques-gestion.js');
-        expect(gestionSrc).toContain(`'sommative': { anglais: 'Traditional Grading', resume: '${t('R6')[0]}' }`);
+        expect(gestionSrc).toContain(`'sommative': { resume: '${t('R6')[0]}' }`);
         expect(gestionSrc).toContain(`'standards': { resume: '${t('R7')[0]}' }`);
         const registre = source('js/pratiques/pratique-registre.js');
         expect(registre).toContain(`'tout-compte': '${t('R8')[0]}'`);
@@ -452,7 +467,7 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         expect(registre).toContain(`'retenu-et-reprise': '${t('R9')[2]}'`);
         const assistant = source('js/wizard-pratique-v2.js');
         expect(assistant).toContain(`'sommative': { code: 'CUM', classe: 'som', get label() { return _nomFamille('sommative'); }, description: '${t('R10')[0]}' }`);
-        expect(assistant).toContain(`'standards': { code: 'HYB', classe: 'sel', get label() { return _nomFamille('standards'); }, description: '${t('R11')[0]}' }`);
+        expect(assistant).toContain(`'standards': { code: 'HYB', classe: 'sel', get label() { return _nomFamille('standards'); }, description: '${t('R11')[0].replace('tes élèves', 'tes étudiant·es')}' }`);   // ↻ 4 déc. au soir : « tes étudiant·es »
         // R12 : le début seulement. La suite de la bulle (STD, SPE) porte les noms de la liste unique depuis la 1.265.0
         // (retouche décidée par Grégoire le 4 déc. 2026 : « Par standards », « Par spécifications », sans « PAN »).
         expect(source('js/accompagnement-contenu-hover.js')).toContain(`'cn-pratique-type':\n        '${t('R12')[0]} STD = par standards (un niveau par cible d'apprentissage), `

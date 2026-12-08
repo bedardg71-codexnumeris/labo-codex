@@ -13,6 +13,7 @@
  * Deux moteurs existants, aucun modifié :
  *   · en points, tout compte : le moteur CUMULATIF (type `sommative`) — chaque production pèse ses points ;
  *   · en points, une sélection : le moteur PAR NIVEAUX (type `standards`) — les résultats retenus à PARTS ÉGALES.
+ *     ↻ 7 déc. 2026 (décision de Grégoire du 4 déc., 19 h 01) : les résultats retenus comptent SELON LEURS POINTS (section 3).
  *
  * Deux personnes fictives : Alice Fictive (2000001), Boréal Fictif (2000002).
  * BREAK-TESTS : journal en fin de fichier.
@@ -167,7 +168,7 @@ describe('2 · l\'hybride en points sans sélection : le moteur cumulatif encore
 
     it('la pratique : type cumulatif, en points, une reprise déclarée ; famille déduite « Hybride » par ses reprises', () => {
         const b = banc({ pratique, productions: PRODUCTIONS, evaluations: ev });
-        expect(pratique).toMatchObject({ type: 'sommative', jetons: { actif: true, nombre: 1 } });
+        expect(pratique).toMatchObject({ type: 'sommative', jetons: { actif: true, nombreDelai: 0, nombreReprise: null } });
         expect(moteur(b)).toBe('SOM');
         expect(famille(b, pratique)).toMatchObject({ nom: 'Hybride', motif: 'reprise', hybrideParReprises: true });
     });
@@ -243,26 +244,27 @@ describe('2 · l\'hybride en points sans sélection : le moteur cumulatif encore
 });
 
 /* ================================================================ 3. L'HYBRIDE EN POINTS, AVEC SÉLECTION */
-describe('3 · l\'hybride en points avec sélection : le moteur par niveaux ; les résultats retenus comptent À PARTS ÉGALES', () => {
+describe('3 · l\'hybride en points avec sélection : le moteur par niveaux ; les résultats retenus comptent SELON LEURS POINTS', () => {
     // Alice : 20 sur 20 (100 %), 15 sur 30 (50 %), 10 sur 50 (20 %).
+    // ↻ 7 déc. 2026 : avant, à parts égales (75, 35, 75) ; la décision de Grégoire du 4 déc. les fait compter selon leurs points.
     let ev = [];
     ev = inscrire(ev, DA.ALICE, P1, 20); ev = inscrire(ev, DA.ALICE, P2, 15); ev = inscrire(ev, DA.ALICE, P3, 10);
 
-    it('« Je retiens les meilleurs résultats », 2 : (100 + 50) ÷ 2 = 75 — et non 35 sur 50 = 70, que donnerait le poids des points', () => {
+    it('« Je retiens les meilleurs résultats », 2 : 20 + 15 = 35 points sur 50 = 70 — et non (100 + 50) ÷ 2 = 75, les parts égales d\'avant', () => {
         const pratique = pratiqueHybride({ reprise: false, methode: 'meilleurs', nombre: '2' });
         const b = banc({ pratique, productions: PRODUCTIONS, evaluations: ev });
         expect(pratique).toMatchObject({ type: 'standards', pratiques: ['STD'], jetons: { actif: false } });
         expect(pratique.configuration).toMatchObject({ type: 'standards', inscription: 'points', portfolio: { methodeSelection: 'meilleurs', nombreARetenir: 2 } });
         expect(moteur(b)).toBe('STD');
         expect(famille(b, pratique)).toMatchObject({ nom: 'Hybride', motif: 'retenu' });
-        expect(note(b, DA.ALICE)).toBe(arrondi(75));
+        expect(note(b, DA.ALICE)).toBe(arrondi(70));
         expect(b.win.simulerIndices(DA.ALICE, b.pratiqueId).details.portfolio.artefactsRetenus.map(r => r.productionId).sort()).toEqual(['P1', 'P2']);
     });
-    it('« Je retiens les résultats les plus récents », 2 : les deux dernières productions, (50 + 20) ÷ 2 = 35', () => {
+    it('« Je retiens les résultats les plus récents », 2 : les deux dernières productions, 15 + 10 = 25 points sur 80 = 31,25 → 31', () => {
         const pratique = pratiqueHybride({ reprise: false, methode: 'recents', nombre: '2' });
         const b = banc({ pratique, productions: PRODUCTIONS, evaluations: ev });
         expect(moteur(b)).toBe('STD');
-        expect(note(b, DA.ALICE)).toBe(arrondi(35));
+        expect(note(b, DA.ALICE)).toBe(arrondi(31.25));
     });
     it('la même pratique, réglée sur « Tous les résultats comptent » : le moteur cumulatif reprend, 45 points sur 100 → 45', () => {
         const retient = pratiqueHybride({ reprise: true, methode: 'meilleurs', nombre: '2' });
@@ -271,10 +273,10 @@ describe('3 · l\'hybride en points avec sélection : le moteur par niveaux ; le
         const b = banc({ pratique: tout, productions: PRODUCTIONS, evaluations: ev });
         expect(moteur(b)).toBe('SOM');
         expect(note(b, DA.ALICE)).toBe(arrondi(45));
-        // Et dans l'autre sens : la règle « les meilleurs » ramène le moteur par niveaux, 75.
+        // Et dans l'autre sens : la règle « les meilleurs » ramène le moteur par niveaux, 70 (35 points sur 50).
         const retour = V.poserRegleEnPoints(tout, { methode: 'meilleurs', nombre: 2 });
         retour.configuration.echelleId = 'E0';
-        expect(note(banc({ pratique: retour, productions: PRODUCTIONS, evaluations: ev }), DA.ALICE)).toBe(arrondi(75));
+        expect(note(banc({ pratique: retour, productions: PRODUCTIONS, evaluations: ev }), DA.ALICE)).toBe(arrondi(70));
     });
 });
 
@@ -289,7 +291,7 @@ describe('4 · l\'hybride en niveaux : le tableau d\'avant ; la reprise garde le
     ev = inscrireNiveau(ev, DA.ALICE, N[1], 'D', 'reprise', 'meilleur');
 
     it('la pratique : type par niveaux, plus d\'inscription en points, la reprise gardée', () => {
-        expect(pratique).toMatchObject({ type: 'standards', pratiques: ['STD'], jetons: { actif: true, nombre: 1 } });
+        expect(pratique).toMatchObject({ type: 'standards', pratiques: ['STD'], jetons: { actif: true, nombreDelai: 0, nombreReprise: null } });
         expect(pratique.configuration.inscription).toBeUndefined();
         expect(V.enPoints(pratique)).toBe(false);
         const b = banc({ pratique, productions: N, evaluations: ev });
@@ -344,6 +346,8 @@ describe('5 · ce qui ne change pas', () => {
  *   V1. La copie ne porte plus le pourcentage (les points bruts dans `noteFinale`) : 13 rouges.
  *   V2. « Le meilleur des deux » fait toujours compter la reprise : 4 rouges.
  *   V3. Une sélection en points garde le moteur cumulatif (le poids des points au lieu des parts égales) : 3 rouges.
+ *       ↻ 7 déc. 2026 : la section 3 attend maintenant le poids des points, DANS le moteur par niveaux ; V3 s'y lit encore
+ *       par l'essai du moteur (`moteur(b)` vaut « STD ») et par la retenue des « meilleurs » (P1, P2).
  *   V4. La pratique née ne dit pas qu'elle est en points : 4 rouges.
  *   V5. Une case accepte un résultat au-dessus des points de la production : 1 rouge.
  *   V6. Toute pratique cumulative entre en vue simple : 1 rouge.

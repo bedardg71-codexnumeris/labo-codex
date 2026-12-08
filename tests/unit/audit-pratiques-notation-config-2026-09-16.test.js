@@ -1026,7 +1026,8 @@ describe('lot N4 · #854 volet spécifications : rouvrir puis enregistrer sans r
         // (le gabarit adopté n'en porte pas ; c'est la méthode que le type désigne déjà), `etablissement: ''` et
         // `variante: 'bundles'` — comme pour toute famille qu'il enregistre. La note ci-dessous prouve qu'ils ne changent rien.
         noter('N4-reedition-enveloppe', diff(avant, apres));
-        expect(diff(avant, apres).map(d => d.chemin)).toEqual(['calcul_note.methode', 'etablissement', 'variante']);
+        // ↻ 4 déc. 2026 au soir (règle 0 étendue) : rouvrir et réenregistrer sans rien changer n'ajoute plus rien à l'enveloppe.
+        expect(diff(avant, apres).map(d => d.chemin)).toEqual([]);
         expect([noteDe(b, DA.SOM, p0.id).perf, noteDe(b, DA.SPE, p0.id).perf]).toEqual([45, 70]);
     });
 
@@ -1129,7 +1130,14 @@ describe('lot N6 · une pratique NEUVE ne porte plus les champs sans lecteur (#9
     it('formulaire · standards enregistré : ni `varianteCalcul`, ni `decouplerPN`, ni `delaiActif` / `repriseActif`', async () => {
         const b = monter(jeuSTD({ a6Valide: true }));
         const p0 = await creerParAssistant(b, REPONSES_STD('derniers', { minAvantCalculFormatif: 2 }));
-        const { ecrite } = await enregistrerParFormulaire(p0);
+        const { ecrite: intouchee } = await enregistrerParFormulaire(p0);
+        // ↻ Jetons séparés (7 déc. 2026) : sans geste sur les jetons, le bloc porté est gardé tel quel.
+        expect(intouchee.jetons).toEqual(p0.jetons);
+        // Un geste sur les jetons (la durée du délai) : le bloc plat du formulaire est écrit.
+        const f = monterFormulaire(p0);
+        await f.win.chargerPratiquePourModif(p0.id);
+        f.elements['mat-delai-duree'].value = 5;
+        const ecrite = f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables))[0];
         expect(ecrite.configuration.varianteCalcul).toBeUndefined();
         expect('decouplerPN' in ecrite.configuration.portfolio).toBe(false);
         expect(ecrite.jetons).toBeDefined();                                               // le bloc plat du formulaire est écrit…
@@ -1265,7 +1273,10 @@ describe('lot N6 · une pratique ANCIENNE qui porte ces champs : s\'ouvre, calcu
         b.win.wizardState.reponses = {}; b.win.chargerPratiqueExistante(p0.id);
         expect(b.win.wizardState.reponses.seuilAcceptabilite).toBe(70);
         const { apres } = await rouvrirEtResauver(b, p0.id);
-        expect(apres.configuration.seuilAcceptable).toBe(70);
+        // ↻ 4 déc. 2026 au soir (règle 0 étendue) : sans réponse changée, l'assistant ne convertit plus l'ancien nom en base ;
+        // le seuil reste 70 sous le nom qu'il portait, et la note reste 70.
+        expect(apres.configuration.seuilAcceptabilite).toBe(70);
+        expect('seuilAcceptable' in apres.configuration).toBe(false);
         expect(noteDe(b, DA.SPE, p0.id).perf).toBe(70);
     });
 
@@ -1346,7 +1357,10 @@ describe('calcul hybride unique · l\'assistant écrit le même modèle, sans ef
         const b = monter(jeuSTD(), { pratiques: [ancienne], pratiqueId: ancienne.id });
         expect(noteDe(b, DA.STD, ancienne.id).riche).toBe(77.32);
         const { apres } = await rouvrirEtResauver(b, ancienne.id);
-        expect(apres.configuration.categories.obligatoires.nonRemise).toBe('ignoree');
+        // ↻ 4 déc. 2026 au soir (règle 0 étendue) : sans réponse changée, aucun bloc n'est ajouté à l'objet ; le calcul le
+        // lit toujours « ignorée ».
+        expect('categories' in apres.configuration).toBe(false);
+        expect(b.win.lireModeleDeuxBlocs(apres.configuration).obligatoires.nonRemise).toBe('ignoree');
         expect(noteDe(b, DA.STD, ancienne.id).riche).toBe(77.32);
     });
 

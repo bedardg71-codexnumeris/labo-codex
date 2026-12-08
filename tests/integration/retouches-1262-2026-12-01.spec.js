@@ -81,8 +81,8 @@ for (const demoDejaEntree of [false, true]) {
         await expect(page.locator('#mat-pratique-type')).toHaveValue('standards');
         expect(await page.locator('#mat-pratique-type option:checked').textContent()).toBe('Hybride');
 
-        await page.locator('#menuPratiques').selectOption({ label: 'PAN – Spécifications (démo)' });
-        await expect(page.locator('#mat-titre-pratique')).toHaveText('PAN – Spécifications (démo)');
+        await page.locator('#menuPratiques').selectOption({ label: 'Par spécifications (démo)' });
+        await expect(page.locator('#mat-titre-pratique')).toHaveText('Par spécifications (démo)');
         await expect(page.locator('#mat-pratique-type')).toHaveValue('specifications');
 
         await page.locator('#menuPratiques').selectOption({ label: 'Par standards (démo)' });
@@ -151,6 +151,13 @@ test('Cas 1 et 2 · le bloc Obligatoires coché et vide : la fiche le dit, et l\
     expect(plat(await annonce.textContent())).toContain('9 productions rangées dans le bloc Sélection : « Artefact 1 », « Artefact 2 », '
         + '« Artefact 3 », « Artefact 4 », « Artefact 5 », « Artefact 6 », « Artefact 7 », « Artefact 8 » et « Artefact 9 ».');
     expect(await annonce.textContent()).not.toContain('Stratégies de lecture');   // les productions de l'autre cours
+    // ↻ 4 déc. 2026 (fermer la notation, point 3 ; MOT PROPOSÉ) : le rangement écrit couvre tout le trimestre, et l'annonce
+    // le dit maintenant en une phrase, sans nommer les productions de l'autre cours.
+    expect(plat(await annonce.textContent())).toContain('Les 2 productions des autres cours du trimestre sont aussi rangées dans le bloc Sélection de cette pratique.');
+    expect(await page.evaluate(() => {
+        const p = db.getSync('demo_pratiquesConfigurables', []).find((x) => /\(copie\)$/.test(x.nom));
+        return Object.keys(p.configuration.categories.rangement).length;
+    })).toBe(11);   // 9 du cours ouvert et 2 de l'autre cours : ce que l'annonce compte est ce qui est écrit
 
     await expect(page.locator('#mat-selection-etat')).toHaveText(/16,67/);
     expect(plat(await page.locator('#mat-selection-etat').textContent()))
@@ -158,8 +165,10 @@ test('Cas 1 et 2 · le bloc Obligatoires coché et vide : la fiche le dit, et l\
     const enClair = await page.evaluate(() => [...document.querySelectorAll('#mat-note-en-clair p')].map((p) => p.textContent));
     expect(enClair.map(plat)).toEqual([
         'Les 6 meilleures des 9 productions du bloc Sélection comptent pour toute la note, tant que le bloc Obligatoires est vide.',
-        'Le bloc Obligatoires ne contient encore aucune production. Dès qu\'il en contiendra une, il comptera pour 35 %.',
+        'Le bloc Obligatoires ne contient encore aucune production. Dès que le bloc Obligatoires contiendra une production, le bloc Obligatoires comptera pour 35 %.',
         'L\'évaluation terminale compte à part, selon sa pondération.'
     ]);
     expect(erreurs).toEqual([]);
 });
+
+// ↻ 6 déc. 2026 (Grégoire, 3 h 10) : la phrase du bloc Obligatoires vide nomme le bloc (« Dès que le bloc Obligatoires contiendra une production… »).

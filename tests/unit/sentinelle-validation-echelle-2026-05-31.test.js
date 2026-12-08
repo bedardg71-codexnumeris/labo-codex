@@ -67,11 +67,11 @@ describe('Bug #126 · le wizard pose une méthode de calcul par famille + bloque
     const wizard = readFileSync(path.join(racineProjet, 'js', 'wizard-pratique-v2.js'), 'utf8');
 
     it('pose moyenne_ponderee / specifications / conversion_niveaux selon la famille', () => {
-        expect(wizard).toMatch(/methode:\s*'moyenne_ponderee'/);
-        expect(wizard).toMatch(/methode:\s*'specifications'/);
+        // ↻ 4 déc. 2026 au soir : la chaîne de « si » est devenue la table `_METHODE_DU_TYPE`, mêmes valeurs.
+        expect(wizard).toMatch(/const _METHODE_DU_TYPE = \{ sommative: 'moyenne_ponderee', specifications: 'specifications', denotation: 'jugement_global' \};/);
+        expect(wizard).toMatch(/methode: _METHODE_DU_TYPE\[typeFinal\] \|\| 'conversion_niveaux'/);
         // #396 (5 août 2026) : 'pan_par_objectif' RETIRÉ (décision D2) — la branche
         // standards pose toujours conversion_niveaux, approche par objectifs comprise.
-        expect(wizard).toMatch(/methode:\s*'conversion_niveaux'/);
         expect(wizard).not.toMatch(/pan_par_objectif/);
     });
 

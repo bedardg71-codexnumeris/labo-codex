@@ -116,7 +116,7 @@ test('A · le chemin du testeur : le tableau nomme la condition et le geste ; «
 
     // Le tableau reçoit le groupe : il attend une production.
     await tableau(page);
-    await expect(page.locator('#evaluations-tableau .tn-etat-vide')).toHaveText('Aucune production n’entre dans la note de ta pratique. Crée tes productions dans Conception › Productions.');
+    await expect(page.locator('#evaluations-tableau .tn-etat-vide')).toHaveText('Aucune production n’entre dans la note de ta pratique. Crée tes productions dans Conception › Productions. Une production entre au tableau quand la case « Consignes transmises » de cette production est cochée pour ce groupe-cours.');   // ↻ 4 déc. 2026 (fermer la notation) : troisième phrase, mot proposé
     await page.locator('button[data-onglet="conception"]').click();
     await page.getByRole('button', { name: 'Productions', exact: true }).first().click();
     await page.locator('[data-action="creerNouvelleProduction"]').click();
@@ -285,6 +285,6 @@ test('D · une pratique à deux blocs : l\'écran simple n\'offre plus de régle
     await page.locator('.navigation-vue-simple [data-onglet="simple-pratique"]').click();
     await expect(page.locator('#vs-bloc-regle')).toBeVisible();
     await expect(page.locator('#vs-bloc-regle [data-action="VueSimple.regler"]')).toHaveCount(0);
-    await expect(page.locator('#vs-bloc-regle')).toContainText('La règle de cette pratique se change en vue étendue.');
+    await expect(page.locator('#vs-bloc-regle')).toContainText('La règle de cette pratique se change en vue étendue.');   // ↻ 6 déc. 2026 (Grégoire, 3 h 10) : retour à la phrase d'avant le lot
     expect(erreurs).toEqual([]);
 });

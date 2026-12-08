@@ -105,14 +105,15 @@ describe('B · les bulles G1, G2 et l\'assistant (A1, A2, A3)', () => {
         expect(bulle).not.toMatch(/PAN par standards|PAN basée sur des spécifications/);
         expect(/HYB = ([^(]*)\(/.exec(g5)[1]).not.toMatch(INTERDIT);   // ↻ 27 nov. 2026 : le sigle HYB
     });
-    it('l\'assistant : le nom du récapitulatif, la carte de la voie rapide, le titre de la configuration', () => {
+    it('l\'assistant : le nom du récapitulatif, le titre de la configuration', () => {
         const win = { addEventListener() {}, removeEventListener() {}, echapperHtml };
         chargerScript('js/wizard-pratique-v2.js', { db, cle: (k) => k, echapperHtml, normaliserIdPratique: (t) => t }, win);
         expect(win.TYPE_BADGES.standards.label).toBe(texte('A1')[0]);
-        const voieRapide = win.ETAPES_WIZARD['voie-rapide'].champs[0].options.find(o => o.value === 'niveaux');
-        expect(voieRapide.label).toBe(texte('A2')[0]);
+        // ↻ 4 déc. 2026 (l'assistant repensé) : A2, la carte de la voie rapide, est partie avec la voie rapide ; la famille
+        // « Hybride » se choisit par la carte lue de la vue simple, ou se déduit des réponses.
+        expect(win.ETAPES_WIZARD['voie-rapide']).toBeUndefined();
         expect(lire('js/wizard-pratique-v2.js')).toContain(`html += '<h4>${texte('A3')[0]}</h4>';`);
-        for (const t of [win.TYPE_BADGES.standards.label, voieRapide.label, texte('A3')[0]]) expect(t).not.toMatch(INTERDIT);
+        for (const t of [win.TYPE_BADGES.standards.label, texte('A3')[0]]) expect(t).not.toMatch(INTERDIT);
     });
 });
 

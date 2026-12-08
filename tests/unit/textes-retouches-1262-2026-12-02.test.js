@@ -48,7 +48,7 @@ describe('Cas 1 · la fiche d\'une hybride dont le bloc Obligatoires est coché 
     it('« Ta note, en clair » : les deux phrases acceptées, mot pour mot, puis la terminale', () => {
         expect(F.phrasesEnClair(etat, vide, true).map(sansInsecables)).toEqual([
             'Les 6 meilleures des 9 productions du bloc Sélection comptent pour toute la note, tant que le bloc Obligatoires est vide.',
-            'Le bloc Obligatoires ne contient encore aucune production. Dès qu\'il en contiendra une, il comptera pour 35 %.',
+            'Le bloc Obligatoires ne contient encore aucune production. Dès que le bloc Obligatoires contiendra une production, le bloc Obligatoires comptera pour 35 %.',
             'L\'évaluation terminale compte à part, selon sa pondération.'
         ]);
     });
@@ -83,7 +83,9 @@ describe('Cas 2 · l\'annonce nomme les productions du cours ouvert ; ses mots e
     it('le rangement écrit reste celui du plan (trouvaille n° 3, inscrite) ; l\'annonce reçoit la liste de la carte', () => {
         expect(bloc).toContain('const plan = F.planActiverSecondBloc(configAvant, _productionsDuTrimestreMat());');
         expect(bloc).toContain('await _ecrireRangementPropreMat(plan.rangement);');
-        expect(bloc).toContain('{ rangees: plan.rangees.filter(r => productions.some(p => p && p.id === r.id)) }');
+        // ↻ 4 déc. 2026 (fermer la notation, point 3) : la même liste, nommée, parce que l'annonce compte aussi les autres.
+        expect(bloc).toContain('const duCoursOuvert = plan.rangees.filter(r => productions.some(p => p && p.id === r.id));');
+        expect(bloc).toContain('{ rangees: duCoursOuvert, ailleurs: plan.rangees.length - duCoursOuvert.length }');
         expect(source).toContain('const { productions, terminalId } = window.lireProductionsStdDuCoursActif();\n    const rangementAvant');
     });
 
@@ -251,3 +253,5 @@ describe('Cas 4 · « N meilleures évaluations » ne dit plus « sur 10 » ; la
  *   · « des » du profil — `_surOuDes` réduit à « sur » → 1 rouge.
  *   · Cas 4 — la paire d'avant retirée de FORMES_ANTERIEURES_DES_MODELES → 1 rouge.
  */
+
+// ↻ 6 déc. 2026 (Grégoire, 3 h 10) : la phrase du bloc Obligatoires vide nomme le bloc (« Dès que le bloc Obligatoires contiendra une production… »).

@@ -19,6 +19,12 @@
  * Le banc de cette vue éteint le drapeau pour éprouver la vraie règle. Aucun·e utilisateur·rice n'a ce drapeau.
  *
  * Les mots « Orthopédagogie » viennent du point unique (js/mots-nature.js).
+ *
+ * LA NAVIGATION DE LA VUE (lot 3, 7 déc. 2026) : ses deux rangées vivent dans le bandeau du haut (index.html,
+ * #ortho-navigation et #ortho-sous-navigation, montrées par css/orthopedagogie.css sous « vue-ortho » seulement) ;
+ * l'hôte les donne à la vue (`requetes.barres`). L'AIDE s'ouvre depuis le menu de la vue SANS la quitter : la classe
+ * « vue-ortho » reste, la section « aide » prend la page, les deux onglets du bandeau restent offerts (aucun n'est
+ * actif) et une ligne en tête de l'Aide (#ortho-retour-aide) ramène à la vue (`revenirALaVue`). Rien n'est mémorisé.
  */
 (function () {
     'use strict';
@@ -50,7 +56,9 @@
             sousVueEtendue: 'Toutes les fonctions',                     // T79
             porteTitre: 'Tes dossiers sont dans la ' + nomVue.charAt(0).toLowerCase() + nomVue.slice(1) + '.',   // T80
             porteDetail: 'Tu y ouvres le dossier d’un·e élève, tu y inscris tes séances et tu y suis chaque processus. Les rencontres déjà tenues restent ici.',   // T81
-            porteBouton: 'Ouvrir la ' + nomVue.charAt(0).toLowerCase() + nomVue.slice(1)   // T82
+            porteBouton: 'Ouvrir la ' + nomVue.charAt(0).toLowerCase() + nomVue.slice(1),   // T82
+            // Lot 3 (7 déc. 2026), PROPOSÉ : la ligne en tête de l'Aide ouverte depuis la vue (TEXTES-2026-12-07-ortho-navigation-et-menu.md)
+            retourAide: 'Revenir à ta ' + nomVue.charAt(0).toLowerCase() + nomVue.slice(1)   // T190
         };
     }
 
@@ -96,7 +104,18 @@
         anonyme() {
             return typeof window.estModeAnonymisation === 'function' && window.estModeAnonymisation();
         },
-        versVueEtendue() { versEtendue(); }
+        /** Les deux rangées de la navigation de la vue, dans le bandeau du haut (index.html). */
+        barres() {
+            return { haut: document.getElementById('ortho-navigation'), bas: document.getElementById('ortho-sous-navigation') };
+        },
+        /** La vue redemande sa section (un onglet du bandeau, touché pendant que l'Aide est à l'écran). */
+        montrer() {
+            const section = document.getElementById('section-' + SECTION);
+            if (_posee && !_avantService && section && !section.classList.contains('active') && typeof afficherSection === 'function') {   // eslint-disable-line no-undef
+                afficherSection(SECTION);   // eslint-disable-line no-undef
+                window.scrollTo(0, 0);
+            }
+        }
     };
 
     /* ------------------------------------------------------------------ Poser, retirer */
@@ -113,6 +132,8 @@
         };
         poser('menu-ortho-vue', m.nomVue, (_estService() || _services().length > 0) ? m.sousNomVue : m.sousNomVueSansService);
         poser('menu-ortho-etendue', m.vueEtendue, m.sousVueEtendue);
+        const retour = document.querySelector('#ortho-retour-aide [data-ortho-mot="retour"]');
+        if (retour) retour.textContent = m.retourAide;
     }
 
     function _poser() {
@@ -248,6 +269,18 @@
 
     function estPosee() { return _posee; }
 
+    /** La ligne en tête de l'Aide, ouverte depuis la vue : la vue revient, à l'écran où on l'avait laissée. */
+    function revenirALaVue() {
+        if (!_posee || _avantService) return;
+        _poser();
+    }
+
+    /** Une section de la vue étendue a pris la page (l'Aide, depuis le menu de la vue) : les onglets du bandeau le disent. */
+    function _surSection() {
+        const section = document.getElementById('section-' + SECTION);
+        if (_posee && !_avantService && section && !section.classList.contains('active') && window.VueOrthopedagogie) window.VueOrthopedagogie.horsDeLaVue();
+    }
+
     /** La porte montrée dans Suivi, en vue étendue, sur un service actif (rendue par rencontres.js). Mots fixes. */
     function porteHTML() {
         const m = mots();
@@ -258,11 +291,12 @@
     }
 
     function demarrer() {
+        if (typeof window.addEventListener === 'function') window.addEventListener('sectionAffichee', _surSection);
         suivreContexte();
         if (typeof window.auDbPret === 'function') window.auDbPret(suivreContexte);
     }
 
-    window.HoteOrthopedagogie = { SECTION, ID_HOTE, mots, vueDeduite, destinationDuMenu, suivreContexte, versEtendue, versVue, revenir, activer, estPosee, porteHTML, requetes };
+    window.HoteOrthopedagogie = { SECTION, ID_HOTE, mots, vueDeduite, destinationDuMenu, suivreContexte, versEtendue, versVue, revenir, revenirALaVue, activer, estPosee, porteHTML, requetes };
 
     if (typeof document !== 'undefined' && document.addEventListener) {
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);

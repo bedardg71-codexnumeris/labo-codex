@@ -304,6 +304,35 @@
     }
 
     /**
+     * LA PART DE CHAQUE BLOC DANS LA NOTE DU PORTFOLIO, en pourcentage, TELLE QUE LE CALCUL L'APPLIQUE
+     * (`calculerNoteDeuxBlocs`, pratique-registre.js) : le seul endroit où la fiche la lit (4 déc. 2026).
+     *   - un seul bloc utilisé : ce bloc pèse 100 ;
+     *   - les deux blocs utilisés et l'un des deux sans production : l'autre pèse 100 (le calcul ne pondère que deux
+     *     blocs qui ont chacun une copie) ; la part du bloc vide est celle qu'il AURA dès sa première production ;
+     *   - les deux blocs remplis : chaque poids saisi, divisé par la somme des deux (65 et 35 : 65 et 35 ; 65 et 20 :
+     *     76,47 et 23,53).
+     * La fiche parle des productions, pas d'un·e étudiant·e : qui n'a encore aucune copie dans un bloc voit l'autre bloc
+     * faire toute sa note (limite connue, gardée).
+     * @returns {{selection: number, obligatoires: number, selectionVide: boolean, obligatoiresVide: boolean,
+     *            aVenir: {selection: number, obligatoires: number}}}
+     *   `selectionVide`, `obligatoiresVide` : seulement quand les deux blocs sont utilisés ; `aVenir` : les parts des deux
+     *   blocs une fois remplis l'un et l'autre.
+     */
+    function partsDesBlocs(etat, rangement) {
+        const deuxBlocs = etat.selection.actif && etat.obligatoires.actif;
+        if (!deuxBlocs) return { selection: 100, obligatoires: 100, selectionVide: false, obligatoiresVide: false, aVenir: { selection: 100, obligatoires: 100 } };
+        const somme = etat.selection.poids + etat.obligatoires.poids;
+        // Une somme nulle n'a pas de part à dire (le calcul diviserait par zéro) : les poids saisis, tels quels.
+        const aVenir = somme > 0
+            ? { selection: etat.selection.poids * 100 / somme, obligatoires: etat.obligatoires.poids * 100 / somme }
+            : { selection: etat.selection.poids, obligatoires: etat.obligatoires.poids };
+        const selectionVide = duBloc(rangement, 'selection').length === 0;
+        const obligatoiresVide = duBloc(rangement, 'obligatoires').length === 0;
+        if (selectionVide === obligatoiresVide) return Object.assign({ selectionVide, obligatoiresVide, aVenir }, aVenir);
+        return { selection: selectionVide ? aVenir.selection : 100, obligatoires: obligatoiresVide ? aVenir.obligatoires : 100, selectionVide, obligatoiresVide, aVenir };
+    }
+
+    /**
      * Les lignes d'état des deux cartes (maquette : « 6 productions dans ce bloc. Chaque production retenue vaut 16,25 %
      * de la note. »). La part est le poids du bloc divisé par le nombre de productions qui comptent ; un bloc seul
      * pèse 100. Sous « selon la pondération », les parts diffèrent : la phrase le dit.
@@ -312,16 +341,18 @@
      * ↻ 2 déc. 2026 (retouches de la 1.262, cas 1, texte accepté par Grégoire) : le pourcentage affiché est celui que le
      * calcul applique. Un bloc Obligatoires vide n'a aucune copie : le calcul (`calculerNoteDeuxBlocs`) donne alors toute
      * la part du portfolio au bloc Sélection, qui pèse 100 tant que l'autre est vide.
+     * ↻ 4 déc. 2026 (fermer la notation, point 4) : deux pourcentages restaient ceux des poids saisis. Le cas miroir (le
+     * bloc Sélection vide : le bloc Obligatoires pèse 100), et deux blocs dont les poids ne totalisent pas 100 (le calcul
+     * divise par leur somme : 65 et 20 font 76,47 et 23,53). Les parts se lisent maintenant à `partsDesBlocs`.
      * @param {boolean} avecTerminale
      * @returns {{selection: string, obligatoires: string}}
      */
     function lignesDEtat(etat, rangement, avecTerminale) {
-        const deuxBlocs = etat.selection.actif && etat.obligatoires.actif;
         const nbSelection = duBloc(rangement, 'selection').length;
         const obligatoires = duBloc(rangement, 'obligatoires');
-        const obligatoiresVide = deuxBlocs && obligatoires.length === 0;
-        const poidsSelection = (deuxBlocs && !obligatoiresVide) ? etat.selection.poids : 100;
-        const poidsObligatoires = deuxBlocs ? etat.obligatoires.poids : 100;
+        const parts = partsDesBlocs(etat, rangement);
+        const poidsSelection = parts.selection;
+        const poidsObligatoires = parts.obligatoires;
         const retenues = Math.min(etat.selection.nombre, nbSelection);
         const sansLaTerminale = avecTerminale ? ', sans compter l\'évaluation terminale' : '';
         const deLaNote = 'de la note' + sansLaTerminale;
@@ -419,33 +450,64 @@
      */
     function phrasesEnClair(etat, rangement, avecTerminale) {
         const deuxBlocs = etat.selection.actif && etat.obligatoires.actif;
-        const obligatoiresVide = deuxBlocs && duBloc(rangement, 'obligatoires').length === 0;
-        const part = (poids) => (obligatoiresVide ? 'pour toute la note, tant que le bloc Obligatoires est vide'
-            : (deuxBlocs ? `pour ${pourcent(poids)}` : 'pour toute la note'));
+        const parts = partsDesBlocs(etat, rangement);
+        // La part d'un bloc rempli : « pour 65 % », ou toute la note quand l'autre bloc est vide (ou n'est pas utilisé).
+        const part = (bloc) => {
+            if (!deuxBlocs) return 'pour toute la note';
+            const autreVide = bloc === 'selection' ? parts.obligatoiresVide : parts.selectionVide;
+            if (autreVide) return `pour toute la note, tant que le bloc ${NOM_DU_BLOC[bloc === 'selection' ? 'obligatoires' : 'selection']} est vide`;
+            return `pour ${pourcent(parts[bloc])}`;
+        };
         const phrases = [];
         if (etat.selection.actif) {
             const nb = duBloc(rangement, 'selection').length;
             const n = etat.selection.nombre;
-            if (nb === 1) {
+            if (nb === 0) {
+                phrases.push(_phraseDuBlocVide('selection', deuxBlocs, parts));
+            } else if (nb === 1) {
                 // Une seule production dans le bloc : rien n'est comparé, la règle ne se dit pas.
-                phrases.push(`La production du bloc Sélection compte ${part(etat.selection.poids)}.`);
+                phrases.push(`La production du bloc Sélection compte ${part('selection')}.`);
             } else {
                 const sujet = sujetDeLaRegle(etat.selection.regle, n);
-                phrases.push(`${sujet} des ${nb} productions du bloc Sélection ${n === 1 ? 'compte' : 'comptent'} ${part(etat.selection.poids)}.`);
+                phrases.push(`${sujet} des ${nb} productions du bloc Sélection ${n === 1 ? 'compte' : 'comptent'} ${part('selection')}.`);
             }
         }
-        if (obligatoiresVide) {
-            phrases.push(`Le bloc Obligatoires ne contient encore aucune production. Dès qu'il en contiendra une, il comptera pour ${pourcent(etat.obligatoires.poids)}.`);
-        } else if (etat.obligatoires.actif) {
+        if (etat.obligatoires.actif) {
             const productions = duBloc(rangement, 'obligatoires');
             const nb = productions.length;
-            const selonPonderation = etat.obligatoires.repartition === 'ponderation' && window.repartitionSelonPonderationPossible(productions);
-            const sujet = nb === 1 ? 'La production du bloc Obligatoires compte' : `Les ${nb} productions du bloc Obligatoires comptent`;
-            const maniere = nb === 1 ? '' : (selonPonderation ? ', selon la pondération de chacune' : ', à parts égales');
-            phrases.push(`${sujet} ${part(etat.obligatoires.poids)}${maniere}.`);
+            if (nb === 0) {
+                phrases.push(_phraseDuBlocVide('obligatoires', deuxBlocs, parts));
+            } else {
+                const selonPonderation = etat.obligatoires.repartition === 'ponderation' && window.repartitionSelonPonderationPossible(productions);
+                const sujet = nb === 1 ? 'La production du bloc Obligatoires compte' : `Les ${nb} productions du bloc Obligatoires comptent`;
+                const maniere = nb === 1 ? '' : (selonPonderation ? ', selon la pondération de chacune' : ', à parts égales');
+                // Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc. ; cas miroir, le bloc Sélection vide) : la manière passe avant « tant que… », pour
+                // que la phrase ne finisse pas sur « …est vide, à parts égales ».
+                const suite = parts.selectionVide
+                    ? `pour toute la note${maniere}, tant que le bloc Sélection est vide`
+                    : `${part('obligatoires')}${maniere}`;
+                phrases.push(`${sujet} ${suite}.`);
+            }
         }
         if (avecTerminale) phrases.push('L\'évaluation terminale compte à part, selon sa pondération.');
         return phrases;
+    }
+
+    /**
+     * La phrase d'un bloc utilisé qui ne contient aucune production.
+     *   - Les deux blocs utilisés, l'autre rempli, bloc Obligatoires vide : Validé par Grégoire le 6 déc. 2026 (3 h 10), posé tel quel. La phrase
+     *     acceptée le 2 déc. (« Dès qu'il en contiendra une, il comptera pour… ») nomme maintenant le bloc, comme sa symétrique.
+     *   - Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) : le bloc Sélection vide (cas miroir) ; chaque phrase y nomme le bloc dont elle parle.
+     *   - Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) : un bloc vide sans part à venir à dire (utilisé seul, ou les deux blocs vides). Avant :
+     *     « Les 6 meilleures des 0 productions du bloc Sélection comptent pour toute la note. »
+     */
+    function _phraseDuBlocVide(bloc, deuxBlocs, parts) {
+        const nom = NOM_DU_BLOC[bloc];
+        const vide = `Le bloc ${nom} ne contient encore aucune production.`;
+        const autreVide = bloc === 'selection' ? parts.obligatoiresVide : parts.selectionVide;
+        if (!deuxBlocs || autreVide) return vide;
+        if (bloc === 'obligatoires') return `${vide} Dès que le bloc Obligatoires contiendra une production, le bloc Obligatoires comptera pour ${pourcent(parts.aVenir.obligatoires)}.`;
+        return `${vide} Dès que le bloc Sélection contiendra une production, le bloc Sélection comptera pour ${pourcent(parts.aVenir.selection)}.`;
     }
 
     /** « A1, A2 et A3 » */
@@ -457,17 +519,28 @@
     /**
      * Ce que le geste « Utiliser ce bloc » annonce quand il active le second bloc (décision 4) : les productions rangées
      * dans le bloc d'origine, nommées pour qu'on puisse défaire à la main. Le rangement est écrit dans la pratique.
-     * @param {Object} plan - `planActiverSecondBloc`
+     * ↻ 4 déc. 2026 (fermer la notation, point 3) : le rangement écrit couvre tout le trimestre (une pratique peut servir
+     * plusieurs cours, et une production absente du rangement serait hors de la note), mais l'annonce ne nommait que les
+     * productions du cours ouvert. `plan.ailleurs` : le nombre de productions rangées qui sont d'un autre cours ; l'annonce
+     * le dit en une phrase, sans les nommer (elles ne sont pas à l'écran).
+     * @param {Object} plan - `planActiverSecondBloc` ; `rangees` : celles du cours ouvert ; `ailleurs` (facultatif) : le
+     *   nombre de productions des autres cours du trimestre rangées par le même geste
      * @returns {?{titre: string, detail: string}} null quand aucune production n'est rangée
      */
     function annonceSecondBloc(plan) {
         const n = plan.rangees.length;
-        if (n === 0) return null;
-        return {
-            titre: 'Les deux blocs sont utilisés',
-            detail: `${n === 1 ? '1 production rangée' : n + ' productions rangées'} dans le bloc ${NOM_DU_BLOC[plan.blocOrigine]} : `
-                + `${_enumerer(plan.rangees.map(p => '«' + INSECABLE + p.titre + INSECABLE + '»'))}.`
-        };
+        const ailleurs = Number(plan.ailleurs) || 0;
+        if (n === 0 && ailleurs === 0) return null;
+        const bloc = NOM_DU_BLOC[plan.blocOrigine];
+        const phrases = [];
+        if (n > 0) {
+            phrases.push(`${n === 1 ? '1 production rangée' : n + ' productions rangées'} dans le bloc ${bloc} : `
+                + `${_enumerer(plan.rangees.map(p => '«' + INSECABLE + p.titre + INSECABLE + '»'))}.`);
+        }
+        // Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) (lu par l'enseignant·e, dans l'annonce) : la phrase nomme la pratique et le bloc.
+        if (ailleurs === 1) phrases.push(`La production d'un autre cours du trimestre est aussi rangée dans le bloc ${bloc} de cette pratique.`);
+        else if (ailleurs > 1) phrases.push(`Les ${ailleurs} productions des autres cours du trimestre sont aussi rangées dans le bloc ${bloc} de cette pratique.`);
+        return { titre: 'Les deux blocs sont utilisés', detail: phrases.join(' ') };
     }
 
     /** Ce que le geste annonce quand il ne garde qu'un bloc (textes 18 et 19, acceptés le 29 nov. 2026). @returns {?{titre: string, detail: string}} */
@@ -496,7 +569,7 @@
         REGLES, CATEGORIE_DU_BLOC, NOM_DU_BLOC,
         etatDepuisConfiguration, ecrireDansConfiguration, rangerLesProductions,
         rangementDeDepart, rangementApresGeste, planActiverSecondBloc, planRevenirAUnBloc,
-        raisonPartsEgales, lignesDEtat, phraseNonRemise, alerteHorsDuPortfolio, alerteAucuneProductionRangee, texteDuTotal, phrasesEnClair, sujetDeLaRegle,
+        raisonPartsEgales, partsDesBlocs, lignesDEtat, phraseNonRemise, alerteHorsDuPortfolio, alerteAucuneProductionRangee, texteDuTotal, phrasesEnClair, sujetDeLaRegle,
         annonceSecondBloc, annonceUnSeulBloc
     };
 })();

@@ -159,8 +159,10 @@
                 { methode: 'meilleurs', mot: 'Je retiens les meilleurs résultats', aide: 'Pour chaque étudiant·e, seuls ses meilleurs résultats comptent dans la note.' }
             ],
             cumulative: 'Sans reprise et sans sélection, ta pratique est cumulative.',
-            // Lot « points » (29 nov. 2026, règle acceptée par Grégoire à 13 h 44 ; texte posé par Cowork) : sous les choix de sélection.
-            partsEgales: 'Quand tu retiens des résultats, chaque résultat retenu compte autant que les autres, quel que soit le nombre de points de sa production.',
+            // Lot « points » (29 nov. 2026 ; texte posé par Cowork) : sous les choix de sélection. ↻ 7 déc. 2026, décision de
+            // Grégoire du 4 déc. (les résultats retenus comptent selon leurs points) : texte validé par Grégoire le 7 déc. 2026, 15 h 45. Avant :
+            // « …chaque résultat retenu compte autant que les autres, quel que soit le nombre de points de sa production. »
+            partsEgales: 'Quand tu retiens des résultats, chaque résultat retenu compte selon les points de sa production.',
             // PROPOSÉ par Claude Code (29 nov. 2026), à relire : le bouton qui crée la pratique hybride.
             creer: 'Créer ma pratique hybride'
         },
@@ -249,7 +251,11 @@
         reglerAnnuler: 'Annuler',
         regleNombre: 'Nombre de productions retenues',
         regleEnregistree: 'Règle enregistrée.',
+        // Validé par Grégoire le 6 déc. 2026 (3 h 10), lus par l'enseignant·e. `regleAutre` REVIENT à la phrase d'avant le lot « fermer la
+        // notation » (le mot proposé le 4 déc., « Ce réglage de ta pratique ne se change pas dans la vue simple. », n'est pas retenu).
+        // `pratiqueAutre` garde la phrase proposée le 4 déc., validée telle quelle.
         regleAutre: 'La règle de cette pratique se change en vue étendue.',
+        pratiqueAutre: 'Les réglages de cette pratique ne se changent pas dans la vue simple.',
         // — les niveaux (standards)
         niveauxTitre: 'Tes niveaux',
         // VALIDÉE par Grégoire, mot pour mot (9 nov. 2026, 20 h 55) : plus de « sur 100 », un niveau peut valoir davantage.
@@ -1556,7 +1562,7 @@
         const noms = [nomFamille, pratique.nom].filter((x, i, t) => x && t.indexOf(x) === i).join(' · ');
         // Une pratique importée sous l'ancienne forme (`.config`) se lit en vue étendue, elle ne se règle pas ici.
         const reglable = !!pratique.configuration;
-        const blocs = !reglable ? `<p class="vs-note">${esc(MOTS.regleAutre)}</p>` : (cib ? _blocsCibHTML(pratique) : (std ? _blocsStdHTML(pratique) : _blocsSpeHTML(pratique)));
+        const blocs = !reglable ? `<p class="vs-note">${esc(MOTS.pratiqueAutre)}</p>` : (cib ? _blocsCibHTML(pratique) : (std ? _blocsStdHTML(pratique) : _blocsSpeHTML(pratique)));
         return `<p class="vs-intro"><span class="vs-libelle">${esc(MOTS.pratiqueModele)}</span> ${esc(noms)}</p>${_modeleFigeHTML(groupe)}
             <div id="vs-pratique-retour">${retourHTML || ''}${_questionMiseAJourHTML()}</div>${reglable ? _reglePartageeHTML(pratique) : ''}${blocs}
             <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="VueSimple.aller" data-param="resultats">${esc(MOTS.pratiqueSuite)}</button>${_changerModeleHTML(groupe)}</p>`;
@@ -1908,8 +1914,8 @@
             return _ecrireReglageQuiPeutChangerLaFamille(pratique, reglee, MOTS.inscription.enregistree, MOTS.inscription.titre);
         }
         if (_reglage === 'regle') {
-            // En points, le type que le calcul suit dépend de la règle (cumulatif quand tout compte, par niveaux à parts
-            // égales quand elle retient) ; en niveaux, rien ne change.
+            // En points, le type que le calcul suit dépend de la règle (cumulatif quand tout compte, par niveaux quand
+            // elle retient : les résultats retenus y comptent selon leurs points depuis le 7 déc. 2026) ; en niveaux, rien ne change.
             const regle = { methode: b.methode, nombre: b.nombre };
             const reglee = await _avecEchelle(D().enPoints(pratique) ? D().poserRegleEnPoints(pratique, regle) : D().poserRegleStd(pratique, regle));
             return _ecrireReglageQuiPeutChangerLaFamille(pratique, reglee, MOTS.regleEnregistree, MOTS.pratiqueRegle);
@@ -2269,8 +2275,8 @@
 
     /**
      * En points, QUAND TOUT COMPTE : le total des points des productions du tableau, et ce qui manque ou dépasse pour arriver
-     * à 100. La ligne ne bloque rien. Elle ne paraît pas quand la pratique retient une sélection (amendement 6) : les points
-     * n'y pèsent plus (les résultats retenus comptent à parts égales), « 100 points sur 100 » y serait trompeur. Le tableau
+     * à 100. La ligne ne bloque rien. Elle ne paraît pas quand la pratique retient une sélection (amendement 6) : seules
+     * les retenues comptent (selon leurs points, depuis le 7 déc. 2026), et « 100 points sur 100 » y serait trompeur. Le tableau
      * la pose juste au-dessus de lui, sous ses boutons (`avantLeTableau`).
      */
     function _totalDesPointsHTML(groupe) {
@@ -2550,6 +2556,9 @@
      * étendue : en vue simple, sa barre est masquée et l'on ne pourrait plus en sortir. On revient à l'écran simple courant.
      */
     function _surSectionEtendue() {
+        // Lot 3 de l'orthopédagogie (7 déc. 2026) : la vue d'orthopédagogie posée par-dessus ouvre l'Aide depuis son menu, et
+        // offre elle-même le retour ; la vue simple n'y reprend pas la page.
+        if (window.HoteOrthopedagogie && typeof window.HoteOrthopedagogie.estPosee === 'function' && window.HoteOrthopedagogie.estPosee()) return;
         if (estSimple()) aller(_ecran);
     }
 

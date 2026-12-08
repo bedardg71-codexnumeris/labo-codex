@@ -13,14 +13,19 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 // Pack démo, 768 px. Les deux gestes vivants, par leurs boutons réels :
 //   (1) l'assistant — « + Nouvelle pratique » → « Partir d'un modèle » → « N plus récentes » → « ✓ Créer la pratique » ;
 //   (2) la bibliothèque des pratiques — le bouton « Ajouter » de la carte « N meilleures évaluations ».
-// À chaque geste : la question paraît AU-DESSUS de ce qui l'a demandée, avec les mots de Grégoire, les DEUX échelles du
-// pack et un bouton « Adopter » inerte ; tant qu'on ne choisit pas, rien n'est écrit ; « Adopter » adopte.
+// À chaque geste : la question paraît AU-DESSUS de ce qui l'a demandée, avec les mots de Grégoire, les échelles du
+// pack (trois depuis la 1.261.0) et un bouton « Adopter » inerte ; tant qu'on ne choisit pas, rien n'est écrit ; « Adopter » adopte.
 // Puis la promesse du lot, sur un élève du pack : le profil, l'export (fichier lu) et le Comparateur disent la même note.
 //
 // ⚠ Stockage vidé UNE fois, avant le reload (pas en addInitScript : il se rejouerait au reload).
 
 const QUESTION = 'Ce modèle a besoin d\'une échelle de performance pour calculer la note. Choisis-la :';
 const DA = 'DEMO004';
+// ↻ 6 déc. 2026 (finition du lot « fiches de la notation ») : la question offre TOUTES les échelles du trimestre
+// (`obtenirEchellesOffertesAdoption`), et le pack de la démo en porte une troisième depuis la 1.261.0 (28 nov.), celle de
+// sa pratique « Par standards ». L'attente disait encore « les DEUX échelles du pack » : le banc tombait ici, ligne 100,
+// et la comparaison des trois notes, plus bas, n'était plus jouée.
+const ECHELLES_DE_LA_DEMO = ['IDME et niv 0', 'IDME 4 niv', 'Échelle de départ – Par standards'];
 
 test('#898 · les deux gestes d\'adoption demandent l\'échelle, et les trois écrans disent la même note', async ({ page }) => {
     test.setTimeout(180000);
@@ -97,8 +102,8 @@ test('#898 · les deux gestes d\'adoption demandent l\'échelle, et les trois é
     const q1 = await lireQuestion();
     expect(q1.titre).toBe('N plus récentes');
     expect(q1.question).toBe(QUESTION);
-    expect(q1.choix).toEqual(['IDME et niv 0', 'IDME 4 niv']);
-    expect(q1.coches).toEqual([false, false]);
+    expect(q1.choix).toEqual(ECHELLES_DE_LA_DEMO);
+    expect(q1.coches).toEqual([false, false, false]);
     expect(q1.boutons).toEqual(['Annuler', 'Adopter']);
     expect(q1.adopterInerte).toBe(true);
     expect(q1.auDessus, 'la question doit passer au-dessus de l\'assistant').toBe(true);
@@ -129,7 +134,7 @@ test('#898 · les deux gestes d\'adoption demandent l\'échelle, et les trois é
     const q2 = await lireQuestion();
     expect(q2.titre).toBe('N meilleures évaluations');
     expect(q2.question).toBe(QUESTION);
-    expect(q2.choix).toEqual(['IDME et niv 0', 'IDME 4 niv']);
+    expect(q2.choix).toEqual(ECHELLES_DE_LA_DEMO);
     expect(q2.adopterInerte).toBe(true);
     expect(q2.auDessus, 'la question doit passer au-dessus de la bibliothèque').toBe(true);
     expect(q2.dansLEcran).toBe(true);
@@ -173,6 +178,10 @@ test('#898 · les deux gestes d\'adoption demandent l\'échelle, et les trois é
         expect(ecrans.instance).toBe(true);
         expect(typeof ecrans.comparateur).toBe('number');
         expect(ecrans.profil).toBe(ecrans.comparateur);
+        // 6 déc. 2026 : la note ÉCRITE au profil est jugée aussi (elle était lue, puis seulement imprimée) : le texte de l'écran,
+        // relu comme un nombre, est la note du Comparateur à une décimale.
+        expect(ecrans.profilEcran, 'la note écrite au profil').toBeTruthy();
+        expect(parseFloat(ecrans.profilEcran.replace(',', '.').replace(/[^0-9.]/g, ''))).toBe(Math.round(ecrans.comparateur * 10) / 10);
         expect(ligne, 'la ligne de l\'élève dans le fichier exporté').toBeTruthy();
         expect(ligne).not.toMatch(/non constructible/i);
         // La note est la cellule qui précède le statut ; l'export écrit la note entière.
@@ -184,3 +193,10 @@ test('#898 · les deux gestes d\'adoption demandent l\'échelle, et les trois é
     }
     expect(erreurs).toEqual([]);
 });
+
+/* BREAK-TESTS (6 déc. 2026, Chromium ; chaque source restaurée après) — la comparaison des trois notes est jouée et peut échouer :
+ *   1. js/portfolio.js, `simulerIndices` : `noteFinale = d.noteFinale + 1` (le Comparateur ment d'un point) ;
+ *   2. js/profil-etudiant-sections-affichage.js : la note écrite au profil, plus un point ;
+ *   3. js/export-resultats-finaux.js : la note exportée, plus un point.
+ *   Résultats au rapport du lot (f), section « Finition du 6 déc. ».
+ */

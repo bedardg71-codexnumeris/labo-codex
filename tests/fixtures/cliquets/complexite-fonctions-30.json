@@ -16,7 +16,7 @@
   "ouvrirModalSuppressionRessource": 38
  },
  "js/etudiants.js": {
-  "afficherListeEtudiantsConsultation": 41
+  "afficherListeEtudiantsConsultation": 40
  },
  "js/evaluation-calcul.js": {
   "etatVivantEvaluationEnCours": 34
@@ -83,7 +83,7 @@
   "calculerDetailsNoteFinale": 47
  },
  "js/profil-etudiant-sections-affichage.js": {
-  "genererSectionMobilisationEngagement": 59,
+  "genererSectionMobilisationEngagement": 58,
   "genererSectionProductions": 64
  },
  "js/rencontres.js": {

@@ -88,10 +88,12 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
         await expect(page.locator('#orthopedagogie-hote .ortho-titre')).toHaveText('Aide en français (fictif)');
         await expect(page.locator('#orthopedagogie-hote #ortho-eleves-sans-dossier .ortho-ligne')).toHaveCount(1);
 
-        // Dans la vue : « Vue étendue » et, depuis la 1.265.0, « Parcours guidé » (l'entrée du parcours « Ouvrir ton service »).
+        // ↻ Lot 3 (7 déc. 2026) : dans la vue, « Assistance », « Aide », « Signaler », « Soutenir », puis « Vue étendue » ; la
+        // ligne « Parcours guidé » est retirée (le parcours est offert par « Assistance »).
         // « Vue étendue » ramène ; la ligne « Vue d'orthopédagogie » y est, avec son autre sous-titre.
         await page.locator('#entete-menu-bouton').click();
-        await expect(lignesDuMenu(page)).toHaveText(['Vue étendue', 'Parcours guidé']);
+        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Assistance', 'Aide', 'Signaler', 'Soutenir', /^Vue étendue/]);
+        await expect(lignesDuMenu(page)).toHaveText(['Vue étendue']);
         await page.locator('#menu-ortho-etendue').click();
         await expect(page.locator('body')).not.toHaveClass(/vue-ortho/);
         await page.locator('#entete-menu-bouton').click();
@@ -156,6 +158,7 @@ async function menuTient(page) {
             // Le TEXTE lui-même (une boîte peut tenir dans le menu pendant que son texte, sur une seule ligne, en sort).
             ligne.querySelectorAll('span').forEach((mot) => {
                 if (mot.children.length || !mot.textContent.trim()) return;
+                if (!mot.getClientRects().length) return;   // ↻ lot 3 (7 déc. 2026) : un mot masqué (le rang de l'Assistance, dans la vue) n'a pas de place à tenir
                 const etendue = document.createRange();
                 etendue.selectNodeContents(mot);
                 const r = etendue.getBoundingClientRect();
@@ -190,10 +193,10 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await expect(page.locator('#rencontres-intro-questions')).toHaveText('Pour ouvrir tes dossiers, l\'application a besoin de trois choses. Elle crée ensuite ton service d’orthopédagogie.');
             await expect(page.locator('#ortho-avant-service')).toContainText('Sans numéro de DA, un numéro provisoire est attribué. Tu pourras compléter la liste plus tard dans Cadre › Trimestre.');
 
-            // D1 — le menu de l'écran des trois questions (la vue est posée) : « Signaler » et « Vue étendue ».
+            // D1 — le menu de l'écran des trois questions (la vue est posée). ↻ Lot 3 (7 déc. 2026) : le menu de la vue.
             await page.locator('#entete-menu-bouton').click();
-            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Signaler', /^Vue étendue/, /^Parcours guidé/]);
-            expect(await menuTient(page)).toBe(3);
+            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Assistance', 'Aide', 'Signaler', 'Soutenir', /^Vue étendue/]);
+            expect(await menuTient(page)).toBe(5);
             await page.keyboard.press('Escape');
 
             // D3 — par la carte de l'accueil (vue étendue) : la phrase d'avant, inchangée.
@@ -210,12 +213,15 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await repondreAuxTroisQuestions(page);
             await expect(page.locator('body')).toHaveClass(/vue-ortho/);
 
-            // D2 — dans la vue : « Signaler » et « Vue étendue », pas « Aide ». La fenêtre du rapport s'ouvre sans quitter la vue.
-            await page.locator('#orthopedagogie-hote').getByRole('button', { name: 'Processus et échelle' }).click();
+            // D2 — dans la vue : la fenêtre du rapport s'ouvre sans quitter la vue. ↻ Lot 3 (7 déc. 2026) : « Aide » y est
+            // aussi ; « Réglages », « Explorer la démo » et « Vue simple », non.
+            await page.locator('#ortho-navigation').getByRole('button', { name: 'Réglages du service' }).click();
             await page.locator('#entete-menu-bouton').click();
-            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Signaler', /^Vue étendue/, /^Parcours guidé/]);
-            await expect(page.locator('#entete-menu-panneau > [data-param="aide"]')).toBeHidden();
-            expect(await menuTient(page)).toBe(3);
+            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Assistance', 'Aide', 'Signaler', 'Soutenir', /^Vue étendue/]);
+            await expect(page.locator('#entete-menu-panneau > [data-param="reglages"]')).toBeHidden();
+            await expect(page.locator('#menu-demo-explorer')).toBeHidden();
+            await expect(page.locator('#menu-vue-simple')).toBeHidden();
+            expect(await menuTient(page)).toBe(5);
             await page.locator('#entete-menu-panneau > [data-action="ouvrirModalRapportBug"]').click();
             await expect(page.locator('#modalRapportBug')).toBeVisible();
             await expect(page.locator('body')).toHaveClass(/vue-ortho/);
@@ -226,7 +232,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             const rapport = await page.locator('#rapportBugTexte').textContent();
             // Le journal a noté les écrans de la vue, et le clic qui ouvre la fenêtre ; aucun clic fait DANS la fenêtre (#1280).
             expect(rapport).toContain('écran: vue d’orthopédagogie › dossiers');
-            expect(rapport).toContain('écran: vue d’orthopédagogie › processus et échelle');
+            expect(rapport).toContain('écran: vue d’orthopédagogie › processus');
             const actions = rapport.split('\n').filter((l) => /^\[.*\] (clic|écran): /.test(l));
             expect(actions[actions.length - 1]).toContain('[ouvrirModalRapportBug]');
             expect(actions.join('\n')).not.toMatch(/descriptionBug|modalRapportBug/);

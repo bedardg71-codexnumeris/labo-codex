@@ -21,6 +21,36 @@
 
     var CHANGELOG = [
         {
+            // 1.268 (7 déc. 2026 : demandes n° 90, 91 et 92, et l'ajout du 6 déc. à 3 h 10, réunis à l'assemblage du 7 déc.)
+            // Titre et quatre lignes validés par Grégoire le 7 déc. 2026 à 16 h 15 (« Oui »), avec les textes proposés de la vue d'orthopédagogie (n° 2, 17, 176 à 191).
+            version: '1.268',
+            couleur: 'vert',
+            titre: 'Les résultats retenus en points, des jetons séparés et la vue d’orthopédagogie réorganisée',
+            items: [
+                'Dans une pratique en points qui retient certains résultats, les résultats retenus comptent maintenant selon leurs points&nbsp;: 10 sur 10 et 24 sur 40 donnent 34 sur 50, soit 68&nbsp;%. Les meilleurs résultats se choisissent toujours selon leur pourcentage.',
+                'Les jetons de délai et les jetons de reprise ont maintenant chacun leur nombre dans la fiche de la pratique. Une reprise offerte en vue simple n’ajoute plus de jeton de délai, et le PDF dit le nombre de reprises faites, sans maximum quand tu ne les comptes pas.',
+                'Vue d’orthopédagogie&nbsp;: «&nbsp;Dossiers&nbsp;» et «&nbsp;Réglages du service&nbsp;» passent dans le bandeau du haut. «&nbsp;Réglages du service&nbsp;» s’ouvre sur «&nbsp;Processus&nbsp;», «&nbsp;Échelle&nbsp;» et «&nbsp;Interventions&nbsp;» ; l’écran «&nbsp;Interventions&nbsp;» montre ta banque et permet d’y corriger un nom.',
+                'Dans la vue d’orthopédagogie, le menu de droite offre «&nbsp;Assistance&nbsp;», «&nbsp;Aide&nbsp;», «&nbsp;Signaler&nbsp;», «&nbsp;Soutenir&nbsp;» et «&nbsp;Vue étendue&nbsp;». L’Aide s’ouvre sans quitter la vue, et le parcours «&nbsp;Ouvrir ton service d’orthopédagogie&nbsp;» se lance depuis «&nbsp;Assistance&nbsp;».'
+            ]
+        },
+        {
+            // 1.267 (6 déc. 2026 : l'assistant de pratique, « Fermer la notation » et les six décisions sans calcul, demandes n° 85, 87 et 88,
+            // réunis à l'assemblage du 6 déc.) — titre et huit lignes validés par Grégoire le 6 déc. à 3 h 09, mot pour mot ; seule la typographie du fichier est appliquée.
+            version: '1.267',
+            couleur: 'vert',
+            titre: 'L’assistant de pratique repensé, et une notation plus sûre',
+            items: [
+                'Conception › Pratiques&nbsp;: l’assistant de pratique s’ouvre sur trois portes, «&nbsp;Partir d’un modèle&nbsp;», «&nbsp;Je sais ce que je veux&nbsp;» et «&nbsp;Décrire ma pratique&nbsp;». La porte «&nbsp;Décrire ma pratique&nbsp;» mène à un verdict qui nomme la famille de ta pratique&nbsp;: cumulative, hybride, par spécifications, par standards ou dénotation.',
+                'Quand tu rouvres une pratique dans l’assistant, l’assistant ne change que ce que tu modifies&nbsp;: une pratique à deux blocs garde ses poids.',
+                'Une pratique qu’un groupe-cours emploie ne se supprime plus&nbsp;: le message nomme le groupe-cours et dit quoi faire d’abord. «&nbsp;Retirer de ce trimestre&nbsp;» garde la pratique dans ta bibliothèque.',
+                'Fiche d’une pratique à deux blocs&nbsp;: les pourcentages sont justes quand un bloc est vide, et l’annonce de «&nbsp;Utiliser ce bloc&nbsp;» nomme aussi les productions des autres cours.',
+                'Tableau de notation&nbsp;: «&nbsp;Annuler&nbsp;» n’est plus offert après un changement fait ailleurs, comme une pondération modifiée. Sans production, le message explique la case «&nbsp;Consignes transmises&nbsp;». En cumulative, une colonne sans pondération porte la mention «&nbsp;compte pour 1 tant que la pondération est vide&nbsp;».',
+                'Liste des étudiant·es&nbsp;: un tiret remplace «&nbsp;0&nbsp;%&nbsp;» quand aucune complétion n’est connue.',
+                'Les noms des familles remplacent «&nbsp;PAN&nbsp;» partout, et «&nbsp;Cumulative&nbsp;» n’a plus de parenthèse en anglais. Un modèle fourni que tu as modifié offre «&nbsp;Revenir au modèle d’origine&nbsp;».',
+                'Le témoin «&nbsp;Enregistré&nbsp;» ne cache plus aucun bouton. Dans la démo, les exemples ne se suppriment plus.'
+            ]
+        },
+        {
             // 1.266 (4 déc. 2026 : le ménage des « i », demande n° 83, réuni à l'assemblage du 4 déc. au soir) — titre et
             // six lignes validés par Grégoire le 4 déc. à 18 h 23, mot pour mot ; seule la typographie du fichier est appliquée.
             version: '1.266',

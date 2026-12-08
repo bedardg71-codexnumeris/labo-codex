@@ -40,7 +40,7 @@ const FAMILLES = {
     SOM: { da: '1000001', nom: 'Sommative', prenom: 'Alice',
         productions: [{ id: 'P1', titre: 'Dissertation', type: 'travail', ponderation: 40, dateEcheance: '2026-02-01' }, { id: 'P2', titre: 'Examen', type: 'examen', ponderation: 60, dateEcheance: '2026-03-01' }],
         evaluations: [ev('EV_S1', '1000001', 'P1', 84, 'M'), ev('EV_S2', '1000001', 'P2', 90, 'E')],
-        reponses: { nom: 'Pratique (labo)', prenom: 'Test', nomAuteur: 'Labo', etablissement: 'Cégep banc', discipline: '*premier*', porteEntree: 'decrire', calcNoteFinale: 'moyenne', reglesSommatives: ['double_verrou'], nbEvaluationsPrevues: '4', seuilVaBien: '80', seuilDifficulte: '70', seuilGrandeDifficulte: '60',
+        reponses: { nom: 'Pratique (labo)', prenom: 'Test', nomAuteur: 'Labo', etablissement: 'Cégep banc', discipline: '*premier*', porteEntree: 'decrire', constructionNote: 'cumul', repriseOfferte: 'non', resultatsQuiComptent: 'tous', inscription: 'niveaux', reglesSommatives: ['double_verrou'], nbEvaluationsPrevues: '4', seuilVaBien: '80', seuilDifficulte: '70', seuilGrandeDifficulte: '60',
             nomEvalVerrouillee: 'Dissertation', seuilVerrou: '90', plafondVerrou: '50', afficherRang: true },
         attendu: 'moyenne pondérée 84×40 + 90×60 = 87,6 ; verrou « Dissertation < 90 → max 50 » APPLIQUÉ depuis le lot 29 (#897) : 50 au profil et à l\'export' },
     STD: { da: '1000002', nom: 'Standards', prenom: 'Boréal',
@@ -48,19 +48,19 @@ const FAMILLES = {
             { id: 'TERM', titre: 'Analyse finale', type: 'terminale', ponderation: 40, numero: 7, dateEcheance: '2026-05-01' },
             ...[1, 2, 3, 4, 5, 6].map(i => ({ id: 'A' + i, titre: 'Artefact ' + i, type: 'artefact-portfolio', numero: i, ponderation: 0, dateEcheance: '2026-0' + (1 + Math.floor(i / 3)) + '-1' + i }))],
         evaluations: [ev('EV_A1', '1000002', 'A1', 85, 'M', d(1)), ev('EV_A2', '1000002', 'A2', 60, 'D', d(2)), ev('EV_A3', '1000002', 'A3', 78, 'M', d(3)), ev('EV_A4', '1000002', 'A4', 70, 'D', d(4)), ev('EV_A5', '1000002', 'A5', 78, 'M', d(5)), ev('EV_TERM', '1000002', 'TERM', 82, 'M')],
-        reponses: { nom: 'Pratique (labo)', prenom: 'Test', nomAuteur: 'Labo', etablissement: 'Cégep banc', discipline: '*premier*', porteEntree: 'decrire', calcNoteFinale: 'niveaux', approcheEvaluation: 'par-artefacts', nbEvaluationsPrevues: '6', seuilVaBien: '80', seuilDifficulte: '70', seuilGrandeDifficulte: '60',
+        reponses: { nom: 'Pratique (labo)', prenom: 'Test', nomAuteur: 'Labo', etablissement: 'Cégep banc', discipline: '*premier*', porteEntree: 'decrire', constructionNote: 'cumul', repriseOfferte: 'non', resultatsQuiComptent: 'recents', inscription: 'niveaux', nbEvaluationsPrevues: '6', seuilVaBien: '80', seuilDifficulte: '70', seuilGrandeDifficulte: '60',
             utiliserPortfolio: true, nbArtefactsSoumis: '6', modeSelectionPortfolio: 'derniers', nbArtefactsRetenus: '4', minAvantCalculFormatif: '2', echelleId: 'E1', grilleId: 'G1' },
         attendu: 'les 4 derniers (A2 A3 A4 A5) = 71,5 → ×0,6 + 82×0,4 = 75,7 (banc A2)' },
     SPE: { da: '1000003', nom: 'Specifications', prenom: 'Chloé',
         productions: [{ id: 'D1', titre: 'Dissertation 1', type: 'dissertation', dateEcheance: '2026-02-01' }, { id: 'X1', titre: 'Examen 1', type: 'examen', dateEcheance: '2026-02-15' }],
         evaluations: [ev('EV_D1', '1000003', 'D1', 80, 'M'), ev('EV_X1', '1000003', 'X1', 90, 'E')],
-        reponses: { nom: 'Pratique (labo)', prenom: 'Test', nomAuteur: 'Labo', etablissement: 'Cégep banc', discipline: '*premier*', porteEntree: 'decrire', calcNoteFinale: 'acceptable', nbEvaluationsPrevues: '5', seuilVaBien: '80', seuilDifficulte: '70', seuilGrandeDifficulte: '60',
+        reponses: { nom: 'Pratique (labo)', prenom: 'Test', nomAuteur: 'Labo', etablissement: 'Cégep banc', discipline: '*premier*', porteEntree: 'decrire', constructionNote: 'objectifs', decisionObjectif: 'specifications', nbEvaluationsPrevues: '5', seuilVaBien: '80', seuilDifficulte: '70', seuilGrandeDifficulte: '60',
             seuilAcceptabilite: '70', utiliserJetons: true, nbJetonsDelai: '4', dureeDelaiJours: '5', delaiSurReprise: true, nbJetonsReprise: '3', modeleBundle: '*premier*' },
         attendu: 'aucun type de travail ni forfait n\'est écrit par l\'assistant → non constructible (banc A3)' },
     DEN: { da: '1000004', nom: 'Denotation', prenom: 'Dani',
         productions: [{ id: 'W1', titre: 'Travail 1', type: 'travail', dateEcheance: '2026-02-01' }, { id: 'W2', titre: 'Travail 2', type: 'travail', dateEcheance: '2026-03-01' }],
         evaluations: [ev('EV_W1', '1000004', 'W1', 85, 'M'), ev('EV_W2', '1000004', 'W2', 90, 'E')],
-        reponses: { nom: 'Pratique (labo)', prenom: 'Test', nomAuteur: 'Labo', etablissement: 'Cégep banc', discipline: '*premier*', porteEntree: 'decrire', calcNoteFinale: 'jugement', ciblesDenotation: ['Lire', 'Écrire'], methodeSuggestionDen: 'mediane', echelleId: 'E1', grilleId: 'G1' },
+        reponses: { nom: 'Pratique (labo)', prenom: 'Test', nomAuteur: 'Labo', etablissement: 'Cégep banc', discipline: '*premier*', porteEntree: 'decrire', constructionNote: 'objectifs', decisionObjectif: 'denotation', ciblesDenotation: ['Lire', 'Écrire'], methodeSuggestionDen: 'mediane', echelleId: 'E1', grilleId: 'G1' },
         attendu: 'sans jugement saisi : non calculable ; avec un jugement 78 aux deux cibles : 78 (banc A4)' }
 };
 
@@ -143,12 +143,8 @@ for (const [code, F] of Object.entries(FAMILLES)) {
                         poses.push(c.id + '=' + v);
                     }
                 }
-                // DEN : Q1 n'offre pas « jugement » ; c'est le lien « Je sais déjà ce que je veux » (voie rapide).
-                if (etape === 'calcul-note-finale' && reponses.calcNoteFinale === 'jugement') {
-                    const lien = document.querySelector('[data-action="wizardV2VoieRapide"]');
-                    if (lien) { lien.click(); return { etape, poses, voieRapide: true }; }
-                    return { etape, poses, voieRapide: 'LIEN INTROUVABLE' };
-                }
+                // ↻ 4 déc. 2026 (l'assistant repensé) : la voie rapide est retirée ; la dénotation se répond à « Comment
+                // décides-tu qu'un objectif est atteint ? », comme les deux autres pratiques alternatives.
                 document.getElementById('wizard-v2-btn-suivant').click();
                 return { etape, poses };
             }, { etape, reponses: F.reponses });
@@ -331,9 +327,13 @@ test('B-2 · « N plus récentes » adopté puis rouvert par l\'assistant : la m
     await page.evaluate((id) => window.editerPratique(id), adoptee.id);
     await page.waitForFunction(() => document.getElementById('modalWizardPratiqueV2')?.classList.contains('actif') && window.wizardState.modeEdition === true);
     // L'assistant exige aussi, à la réouverture, des champs que le gabarit ne porte pas (il les nomme : « Remplis : … »).
+    const ouverture = await page.evaluate(() => ({ etape: window.wizardState.etapeActuelle, titre: document.getElementById('wizard-v2-titre').textContent.trim(),
+        regle: window.wizardState.reponses.resultatsQuiComptent, mode: window.wizardState.reponses.modeSelectionPortfolio }));
     const vu = await parcourir({ echelleId: 'E1', nbEvaluationsPrevues: '6', seuilVaBien: '80', seuilDifficulte: '70', seuilGrandeDifficulte: '60',
         etablissement: 'Cégep banc', discipline: '*premier*' });
-    expect(vu.modeSelectionPortfolio, 'ce que le <select> de l\'étape portfolio affiche à la réouverture').toBe('derniers');
+    // ↻ 4 déc. 2026 (l'assistant repensé) : l'écran du portfolio et son <select> sont partis. La modification s'ouvre
+    // sur le verdict ; la règle relue de la pratique est la réponse « récents », et l'ancienne réponse reste « derniers ».
+    expect(ouverture).toEqual({ etape: 'verdict', titre: 'Ta pratique est hybride', regle: 'recents', mode: 'derniers' });
     expect(vu.nbArtefactsRetenus).toBe('5');
     await enregistrer();
     await page.waitForFunction(() => ((window.db.getSync(window.cle('pratiquesConfigurables'), []) || [])[0] || {}).configuration?.echelleId === 'E1', null, { timeout: 8000 });

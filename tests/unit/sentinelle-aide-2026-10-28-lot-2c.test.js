@@ -126,10 +126,14 @@ describe('#1152 lot 2c · ce que les entrées affirment, lu dans le code', () =>
         expect(t).not.toMatch(/gomme/i);
     });
 
-    it('jetons-reprise : le plafond par défaut est celui du champ de la pratique', () => {
-        const champ = doc.getElementById('mat-jetons-nombre');
-        expect(champ).toBeTruthy();
-        expect(texteDe('jetons-reprise')).toContain(`« Nombre de jetons alloués par étudiant·e » (${champ.getAttribute('value')} par défaut)`);
+    it('jetons-reprise : le plafond par défaut est celui des deux champs de la pratique (jetons séparés, 7 déc. 2026)', () => {
+        const delai = doc.getElementById('mat-jetons-nombre-delai');
+        const reprise = doc.getElementById('mat-jetons-nombre-reprise');
+        expect(delai && reprise).toBeTruthy();
+        expect(delai.getAttribute('value')).toBe(reprise.getAttribute('value'));
+        const libelle = (id) => net(doc.querySelector(`label[for="${id}"]`).textContent).replace(/\s*:$/, '');
+        expect(texteDe('jetons-reprise')).toContain(`« ${libelle('mat-jetons-nombre-delai')} » et « ${libelle('mat-jetons-nombre-reprise')} » (${delai.getAttribute('value')} par défaut)`);
+        expect(doc.getElementById('mat-jetons-nombre')).toBeNull();
     });
 
     it('liste-evaluations : les copies se restaurent pendant la durée de la corbeille', () => {

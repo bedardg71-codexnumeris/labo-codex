@@ -286,7 +286,9 @@
                   Talbert & Clark (2023)
            ──────────────────────────────────────────────────── */
         pan: {
-            titre: 'Modalités d’évaluation (PAN et sommative)',
+            // MOTS PROPOSÉS 2026-12-04 (lot f, point 5), trois titres de ce guide. Avant : « Modalités d’évaluation (PAN et
+            // sommative) », « Les PAN – renouveler la note », « PAN-Standards (code STD, aussi appelée Maîtrise) ».
+            titre: 'Modalités d’évaluation (pratiques alternatives et pratique cumulative)',
             cssPrefix: 'guide-pan',
             pages: [
                 {
@@ -303,7 +305,7 @@
                     titre: 'Deux familles d’alternatives',
                     contenu: `
 <p>Les alternatives au cumul de points ne sont pas toutes au même endroit. La recherche québécoise récente (Girouard-Gagné et coll., 2024) distingue <strong>deux familles</strong>, et la nuance compte.</p>
-<h4>Les PAN – renouveler la note</h4>
+<h4>Les pratiques alternatives de notation : renouveler la note</h4>
 <p>Les <strong>pratiques alternatives de notation</strong> (PAN) gardent la note, mais en changent la logique : au lieu d'additionner des points, elles <strong>certifient l'atteinte</strong> de standards ou d'objectifs à la fin du parcours. On note encore, autrement. C'est le cas des pratiques Standards et Spécifications (page suivante).</p>
 <h4>Les PRÉN – réduire ou éliminer la note</h4>
 <p>Les <strong>pratiques de réduction ou d'élimination de la notation</strong> (PRÉN) vont plus loin : elles cherchent à <em>séparer</em> l'apprentissage et la rétroaction de la note elle-même. La <strong>dénotation</strong> (souvent appelée <em>ungrading</em>) appartient à cette famille.</p>
@@ -317,7 +319,7 @@
                     titre: 'Les pratiques disponibles : Standards et Spécifications',
                     contenu: `
 <p>Labo Codex implémente actuellement <strong>deux PAN</strong> – deux manières concrètes de certifier l'atteinte plutôt que d'additionner. La pratique sommative reste offerte comme point de comparaison.</p>
-<h4>PAN-Standards (code STD, aussi appelée Maîtrise)</h4>
+<h4>Hybride (code STD, aussi appelée Maîtrise)</h4>
 <p>Tu évalues par <strong>niveaux de maîtrise</strong> (par exemple l'échelle IDME : Incomplet, Développement, Maîtrise, Étendu). La note est construite à partir de la démonstration de compétence, pas d'une moyenne. C'est la transposition, au collégial, de ce que le Conseil supérieur de l'éducation décrit comme le <em>bulletin descriptif</em> : «&nbsp;l'échelle de notation du bulletin descriptif repose sur l'atteinte de critères et correspond à des niveaux de maîtrise.&nbsp;» En anglais : <em>Standards-Based Grading</em>.</p>
 <h4>Par spécifications (code SPE)</h4>
 <p>Chaque travail est jugé <strong>conforme ou non conforme</strong> à des spécifications définies d'avance ; la note finale dépend du nombre de spécifications réussies (les «&nbsp;ensembles&nbsp;»). Le Conseil note d'ailleurs que la communication d'une évaluation certificative «&nbsp;peut également prendre une forme dichotomique : succès ou échec&nbsp;». En anglais : <em>Specifications Grading</em>.</p>

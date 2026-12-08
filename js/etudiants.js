@@ -746,6 +746,34 @@ function compterEvaluationsPourMinimum(productions, evaluations) {
  * est de la famille des cibles (« Par standards »).
  * @returns {boolean}
  */
+/** Une valeur d'indice qui se compte : un nombre, 0 compris ; ni `null`, ni `undefined`, ni `NaN` (point 3, 4 déc. 2026). */
+function estUnNombreDeLaListe(v) {
+    return typeof v === 'number' && !isNaN(v);
+}
+
+/** La règle des colonnes C et P d'une ligne : un nombre s'y écrit dès que C ou P dépasse 0 ; sinon deux tirets. L'en-tête la lit aussi (6 déc. 2026). */
+function aUneEvaluationDansLaListe(c, p) {
+    return c > 0 || p > 0;
+}
+
+/**
+ * La moyenne C de l'en-tête (6 déc. 2026) : celle des actifs dont la complétion est un nombre, les 0 compris ; `null`
+ * (« — ») quand il n'y a aucun nombre, ou quand AUCUNE cellule C de ces actifs ne montre un nombre.
+ */
+function moyenneCompletionDeLaListe(indexActifs, valeursC, valeursP) {
+    const nombres = indexActifs.map(i => valeursC[i]).filter(estUnNombreDeLaListe);
+    const uneCelluleCMontreUnNombre = indexActifs.some(i => estUnNombreDeLaListe(valeursC[i]) && aUneEvaluationDansLaListe(valeursC[i], valeursP[i]));
+    if (nombres.length === 0 || !uneCelluleCMontreUnNombre) return null;
+    return nombres.reduce((s, v) => s + v, 0) / nombres.length;
+}
+
+/** La cellule C d'une ligne : le pourcentage, ou le tiret quand la complétion est inconnue (`Math.round(null)` vaut 0). */
+function celluleCompletionDeLaListe(c, couleur, tiret) {
+    return estUnNombreDeLaListe(c)
+        ? '<td class="etud-text-center"><strong style="color: ' + couleur + ';">' + formaterPourcentage(Math.round(c)) + '</strong></td>'
+        : '<td class="etud-text-center">' + tiret + '</td>';
+}
+
 function listeEnParStandards() {
     return typeof obtenirTypePratiqueActive === 'function' && obtenirTypePratiqueActive() === 'cibles';
 }
@@ -943,12 +971,20 @@ function afficherListeEtudiantsConsultation() {
     const valeursA_actifs = indexActifs.map(i => valeursA_tous[i]).filter(v => v !== null);
     const moyenneA = valeursA_actifs.length > 0 ? valeursA_actifs.reduce((s, v) => s + v, 0) / valeursA_actifs.length : null;
 
-    // Moyenne C : tous les actifs (les 0% comptent)
-    const valeursC_actifs = indexActifs.map(i => valeursC_tous[i]);
-    const moyenneC = valeursC_actifs.length > 0 ? valeursC_actifs.reduce((s, v) => s + v, 0) / valeursC_actifs.length : null;
+    // Moyenne C : tous les actifs dont la complétion est un nombre (les 0 % comptent).
+    // Fiches de la notation, point 3 (#1067, 4 déc. 2026) : une complétion ABSENTE (`null` : groupe-cours sans pratique,
+    // rien à attendre) comptait pour 0 dans la somme, et l'en-tête disait « moy=0 % » sur du vide. Elle sort de la
+    // moyenne ; sans aucun nombre, l'en-tête écrit « — ». Un 0 stocké avec ses drapeaux (#394) reste un 0 et compte.
+    // Finition du 6 déc. 2026 (vu par Grégoire sur l'aperçu : pratique hybride, aucune production, chaque cellule « — »,
+    // en-tête « moy=0 % »). Cause : sans rien d'assigné, `calculerCompletion` rend `null` et l'écrivain (portfolio.js)
+    // en fait un 0 SANS drapeau ; la cellule le cache (`aUneEvaluationDansLaListe`), l'en-tête le comptait. Règle : quand
+    // AUCUNE cellule C de la colonne ne montre un nombre, l'en-tête n'en montre pas non plus. Dès qu'une cellule en montre
+    // un, la moyenne est celle d'avant, au chiffre près (les 0 comptent) : aucune moyenne chiffrée ne bouge.
+    const valeursC_actifs = indexActifs.map(i => valeursC_tous[i]).filter(estUnNombreDeLaListe);
+    const moyenneC = moyenneCompletionDeLaListe(indexActifs, valeursC_tous, valeursP_tous);
 
     // Moyenne P : actifs ayant au moins une évaluation (C>0 OU P>0), comme l'Aperçu
-    const indexActifsAvecEval = indexActifs.filter(i => valeursC_tous[i] > 0 || valeursP_tous[i] > 0);
+    const indexActifsAvecEval = indexActifs.filter(i => aUneEvaluationDansLaListe(valeursC_tous[i], valeursP_tous[i]));
     const valeursP_actifsAvecEval = indexActifsAvecEval.map(i => valeursP_tous[i]).filter(v => !enParStandards || v !== null);
     const nbActifsSansEval = indexActifs.length - indexActifsAvecEval.length;
     const moyenneP = valeursP_actifsAvecEval.length > 0 ? valeursP_actifsAvecEval.reduce((s, v) => s + v, 0) / valeursP_actifsAvecEval.length : null;
@@ -956,7 +992,7 @@ function afficherListeEtudiantsConsultation() {
     // Moyennes filtrées (≥ minimum d'évaluations seulement, parmi actifs)
     const etudiantsQualifies = etudiantsFiltres.filter(e => !estExclu(e) && !e.performanceInsuffisante && (e.indicesCalcules.C > 0 || e.indicesCalcules.P > 0));
     const vP_qualifies = etudiantsQualifies.filter(e => !e.sansNoteParStandards).map(e => e.indicesCalcules.P);
-    const vC_qualifies = etudiantsQualifies.map(e => e.indicesCalcules.C);
+    const vC_qualifies = etudiantsQualifies.map(e => e.indicesCalcules.C).filter(estUnNombreDeLaListe);
     const moyenneP_qualifies = vP_qualifies.length > 0 ? vP_qualifies.reduce((s, v) => s + v, 0) / vP_qualifies.length : null;
     const moyenneC_qualifies = vC_qualifies.length > 0 ? vC_qualifies.reduce((s, v) => s + v, 0) / vC_qualifies.length : null;
     const nbInsuffisants = etudiantsFiltres.filter(e => !estExclu(e) && e.performanceInsuffisante).length;
@@ -1181,7 +1217,7 @@ function afficherListeEtudiantsConsultation() {
         const assiduiteConnue = indices.A !== null && indices.A !== undefined;
 
         // Pour C et P : au moins une évaluation
-        const aEvaluations = indices.C > 0 || indices.P > 0;
+        const aEvaluations = aUneEvaluationDansLaListe(indices.C, indices.P);
 
         // Colonnes A-C-P avec couleurs
         const couleurA = assiduiteConnue ? obtenirCouleurAssiduite(Math.round(indices.A)) : '';
@@ -1197,7 +1233,8 @@ function afficherListeEtudiantsConsultation() {
 
         // Colonnes C et P : afficher si évaluations, sinon tiret
         if (aEvaluations) {
-            html += '<td class="etud-text-center"><strong style="color: ' + couleurC + ';">' + formaterPourcentage(Math.round(indices.C)) + '</strong></td>';
+            // Point 3 (4 déc. 2026) : une complétion absente s'écrit « — », jamais « 0 % » (`Math.round(null)` vaut 0).
+            html += celluleCompletionDeLaListe(indices.C, couleurC, tiret);
             // Lot 4, borné à « Par standards » : une note en attente s'écrit « — », jamais « 0 % » (#394, règle 4).
             html += etudiant.sansNoteParStandards ? '<td class="etud-text-center">' + tiret + '</td>'
                 : '<td class="etud-text-center"><strong style="color: ' + couleurP + ';">' + formaterPourcentage(Math.round(indices.P)) + '</strong></td>';

@@ -7,6 +7,45 @@
 
 ---
 
+## 7 DÉC. 2026, 21 H 50 (Claude Code) : **1.268.0 SUR `main` ET EN LIGNE — « LES RÉSULTATS RETENUS EN POINTS, DES JETONS SÉPARÉS ET LA VUE D'ORTHOPÉDAGOGIE RÉORGANISÉE »** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub en cours
+
+**Le travail le plus récent vit sur `main`.** `main` avancé en avance rapide de `f13567d70` à `e5880ccff`, poussé le 7 déc. à 21 h 45 depuis `../labo-codex-assemblage-1.268.0` (`git push origin HEAD:main`). Aucun `--no-verify` ; port 22 sans expiration. Netlify : déploiement `6b176f315eb6f0c76b4c059e`, `commit_ref` `e5880ccff`, publié à 21 h 45 ; son permalien sert `version.json` 1.268.0, build `1207-1742`, et six fichiers comparés octet pour octet.
+
+- **Ce qui part** : `lot/points-retenus-2026-12-07`, `lot/jetons-separes-2026-12-07`, `lot/ortho-3-navigation-et-menu-2026-12-07` et l'ajout du 6 déc. de `lot/fiches-notation-2026-12-04` (`df47e1a66`) ; demandes n° 90 à 93, marquées fusionnées par GitHub. Rapport : `plans de travail/RAPPORT-2026-12-07-assemblage-1.268.0.md` (§ 8 pour la reprise).
+- **Un arrêt, puis une reprise.** À 17 h 25, le balayage large a arrêté l'assemblage sur un défaut réel de la demande n° 92 (la bulle du parcours d'orthopédagogie recouvrait le menu ouvert de l'en-tête ; règle 18, cas 3). Corrigé dans le lot (`cf429ba39`, une règle dans `css/orthopedagogie.css`), réuni, release refaite (build `1207-1742`). À la reprise, le banc de l'arrêt est vert deux fois sous WebKit.
+- **Aucun cas de délégation** à la reprise (règle 18) : la base n'a pas bougé, aucun banc retouché.
+- **Vitest entier** : 13 894 tests verts. Bancs d'équivalence verts au chiffre près (cumulative 96 cas, hybride 213 cas).
+- **Balayage large** (règle 17) : 98 bancs un à un, 6 essais rouges sur 4 bancs, tous à la base, aucun neuf.
+- **Verdict WebKit complet du Mac** sur `e5880ccff`, d'un trait, de 18 h 45 à 21 h 43 : code 0, 2 133 essais, 2 086 verts, 29 au second essai, **18 rouges tous connus, aucun neuf**, 67 sautés.
+- **La mémoire a tenu** : de 81 à 79 % de mémoire libre sur les 40 demi-morceaux, Mac redémarré à 16 h 33, Chrome, Teams, Drift et l'application Claude fermés. Aucun redémarrage en cours de route.
+- **L'outil du verdict** : 8b par la commande directe (416 s). **Trois demi-morceaux coupés à 8 min** par le chien de garde, rejoués par la commande directe : 5b (582 s), 11a (272 s, le premier passage s'était figé), 17b (489 s). Le plan s'alourdit : trois demi-morceaux dépassent ou frôlent maintenant les 8 min.
+- **Verts au second essai** : 29. Trois bancs repassent au second essai à CHAQUE passage, sur `main` comme sur la branche (`entree-demo-2026-11-30`, 4 essais ; `palette-retroaction-compacte`, 1 ; `parcours-1-et-2-2026-11-08`, 1) : mesuré deux fois de chaque côté, cause non cherchée, rien d'inscrit au BACKLOG.
+- ⚠ **Le verdict de GitHub (WebKit Linux)** : run 47973335977 en cours à la clôture. Non attendu.
+- **Complexité**, par rapport à la 1.267.0 (mesurée ce soir sur `f13567d70`) : fichiers de plus de 1 000 lignes, 46 → 46, leurs lignes 105 998 → 106 040 (+42) ; fonctions au-dessus de 15 : 431 → 431 (0) ; au-dessus de 30 : 74 → 74 (0) ; somme des complexités au-dessus de 15 : 10 825 → 10 828 (+3).
+- **Non jugé** : Safari réel et l'iPad ; `app.codexnumeris.org` lui-même (derrière Cloudflare Access, non contourné) ; le menu de la vue d'orthopédagogie ouvert pendant une bulle, à d'autres largeurs que celles du banc.
+
+---
+
+## 6 DÉC. 2026, 9 H 40 (Claude Code) : **1.267.0 SUR `main` ET EN LIGNE — « L'ASSISTANT DE PRATIQUE REPENSÉ, ET UNE NOTATION PLUS SÛRE »** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub en cours
+
+**Le travail le plus récent vit sur `main`. Un ajout attend la version suivante** : `df47e1a66` sur `lot/fiches-notation-2026-12-04` (la phrase du bloc Obligatoires, `regleAutre` dans la vue simple, les marques « validé »), posé à 3 h 40 après la réunion et laissé hors de la 1.267.0 par décision de Grégoire (6 déc., 7 h 03). `main` avancé en avance rapide de `e874691c2` à `6f01e3cff`, poussé le 6 déc. à 9 h 29 depuis `../labo-codex-assemblage-1.267.0` (`git push origin HEAD:main`). Aucun `--no-verify` ; port 22 sans expiration. Netlify : déploiement `6b1571323a2a8aaf2a99dd7e`, `commit_ref` `6f01e3cff`, publié à 9 h 29 ; son permalien sert `version.json` 1.267.0, build `1206-0338`, et neuf fichiers comparés octet pour octet.
+
+- **Ce qui part** : `lot/assistant-pratique-2026-12-04` (`ffada8a42`) et `lot/fiches-notation-2026-12-04` (`3443ef67d`), demandes n° 85, 87 et 88 ; dans la démo, « PAN – Spécifications (démo) » devient « Par spécifications (démo) ». Rapport : `plans de travail/RAPPORT-2026-12-06-assemblage-1.267.0.md`.
+- **Aucun cas de délégation** (règle 18) : la base n'a pas bougé, aucun banc retouché pour un rouge. Une fausse alerte à 16b, levée par mesure (rapport, § 10).
+- **Aucune note ne change** : bancs d'équivalence verts au chiffre près après la réunion (cumulative 96 cas, hybride 213 cas). Vitest entier : 13 843 tests verts.
+- **Balayage large** (règle 17) : 102 bancs un à un, aucun rouge neuf (quatre essais rouges, tous à la base).
+- **Verdict WebKit complet du Mac** sur `6f01e3cff`, en deux temps : 4 h 10 à 4 h 52 (10 demi-morceaux), puis 7 h 10 à 9 h 27 après un redémarrage (30 demi-morceaux). Code 0, 2 131 essais, 2 087 verts, 25 au second essai, **19 rouges tous connus, aucun neuf**, 67 sautés.
+- ⚠ **La mémoire a coûté un redémarrage.** Premier temps : de 80 à 53 % de mémoire libre en dix demi-morceaux, la garde (60 %) a refusé la suite, jamais forcée. Après le redémarrage : de 89 à 84 % sur trente demi-morceaux, compresseur de 66 à 666 Mo. Cause de la chute du premier temps : non trouvée.
+- **L'outil du verdict** : 8b par la commande directe, 390 s. **10a coupé une fois à 8 min**, rejoué par la commande directe en 264 s.
+- **Verts au second essai** : 25, dont quatre dans `entree-demo-2026-11-30` à 10a (la bulle absente au premier essai) ; rejoué seul deux fois sans reprise, 5 sur 5. Aucun n'est aux intermittentes ; un vert à la reprise ne bloque pas.
+- ⚠ **Le verdict de GitHub (WebKit Linux)** : rouge sur la 1.266.1 (run 47610788095) comme sur les deux versions d'avant ; celui de ce push (run 47661103875) était en cours à la clôture. Non cherché.
+- **Complexité**, par rapport à la 1.266.1 (mesurée ce matin sur `e874691c2`) : fichiers de plus de 1 000 lignes, 46 → 46, leurs lignes 105 642 → 105 998 (+356) ; fonctions au-dessus de 15 : 431 → 431 (0) ; au-dessus de 30 : 74 → 74 (0) ; somme des complexités au-dessus de 15 : 10 826 → 10 825 (−1).
+- **Liste privée de la barrière des noms** : toujours absente de ce Mac, comparaison sautée au crochet.
+- **Attendent Grégoire** (rapport, § 9) : les deux phrases du formatif au glossaire, marquées `MOT PROPOSÉ`, parties avec la version ; le menu « Type de pratique » qui dit « Cumulative » sous un badge « HYB » ; la moyenne C et son infobulle.
+- **Non jugé** : Safari réel et l'iPad ; `app.codexnumeris.org` lui-même (derrière Cloudflare Access, non contourné) ; ce que garde une démo déjà ouverte chez quelqu'un après le changement de nom.
+
+---
+
 ## 6 DÉC. 2026, 0 H 05 (Claude Code) : **1.266.1 SUR `main` ET EN LIGNE — la cumulative dans le calcul à deux blocs (refactorisation interne, aucune ligne de Nouvelles)** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub en file
 
 **Le travail le plus récent vit sur `main`. Aucun travail en avance pour ce lot.** `main` avancé en avance rapide de `dd70da648` à `33ac0aa0e`, poussé le 5 déc. à 23 h 58 depuis `../labo-codex-assemblage-1.266.1` (`git push origin HEAD:main`). Aucun `--no-verify` ; port 22 sans expiration. Netlify : déploiement `6b14eb84da73002b5a4bf984`, `commit_ref` `33ac0aa0e`, publié à 23 h 59 ; son permalien sert `version.json` 1.266.1, build `1205-2040`, et huit fichiers comparés octet pour octet.

@@ -603,7 +603,7 @@ test('pratiques : ⋮, les libellés et leurs actions ; la phrase dans la confir
     await ouvrirBibliotheque(page, 'pratiques');
     await expect(rangee(page, 'pratiques', 'bibliotheque', 'Modèle simple').locator('.biblio2-kebab')).toHaveCount(0);
 
-    const rt = () => rangee(page, 'pratiques', 'trimestre', 'PAN – Spécifications (démo)');
+    const rt = () => rangee(page, 'pratiques', 'trimestre', 'Par spécifications (démo)');
     const id = await rt().getAttribute('data-biblio-item-id');
     let menu = await ouvrirMenu(rt());
     await expect(menu.locator('.biblio-menu-item')).toHaveText(['Dupliquer', 'Exporter pour partager', 'Exporter (JSON)', 'Retirer de ce trimestre', 'Supprimer définitivement']);
@@ -640,7 +640,10 @@ test('pratiques : ⋮, les libellés et leurs actions ; la phrase dans la confir
     // bibliothèque) porte la phrase ; une pratique de la démo, sans exemplaire, non.
     await rangee(page, 'pratiques', 'bibliotheque', 'Modèle cumulatif').locator('.biblio2-passage').click();
     await expect(rangee(page, 'pratiques', 'trimestre', 'Modèle cumulatif')).toHaveCount(1);
-    for (const nom of ['Modèle cumulatif', 'Hybride (démo)']) {
+    // ↻ 4 déc. 2026 (fiches de la notation, point 1, #1057) : « Hybride (démo) » est la pratique que le groupe-cours de la
+    // démo emploie ; sa suppression est maintenant refusée (fiches-notation-pratique-employee). La pratique de la démo
+    // sans exemplaire s'éprouve sur celle qu'aucun groupe n'emploie.
+    for (const nom of ['Modèle cumulatif', 'Par spécifications (démo)']) {
         const r = rangee(page, 'pratiques', 'trimestre', nom);
         await r.locator('.biblio2-kebab').click();
         await r.getByRole('menuitem', { name: 'Supprimer définitivement' }).click();
@@ -649,7 +652,7 @@ test('pratiques : ⋮, les libellés et leurs actions ; la phrase dans la confir
     await expect(rangee(page, 'pratiques', 'bibliotheque', 'Modèle cumulatif').locator('.biblio2-passage')).toHaveCount(1);
     expect(questions).toEqual([
         `Supprimer définitivement la pratique «Modèle cumulatif» ?\n\nCette action est irréversible.\n\n${PHRASE_EXEMPLAIRE}`,
-        'Supprimer définitivement la pratique «Hybride (démo)» ?\n\nCette action est irréversible.'
+        'Supprimer définitivement la pratique «Par spécifications (démo)» ?\n\nCette action est irréversible.'
     ]);
 });
 
@@ -683,7 +686,7 @@ test('pratiques : une maquette n’apparaît dans aucune colonne, la note la sig
     await expect(repli.getByRole('button', { name: 'Tout importer', includeHidden: true })).toHaveAttribute('data-tooltip', 'import-trimestre-tout-pratiques');
 });
 
-test('mesure : une pratique ramenée est un objet séparé ; une retirée absente de la bibliothèque devient introuvable (#1160)', async ({ page }) => {
+test('mesure : une pratique ramenée est un objet séparé ; une retirée absente de la bibliothèque y est copiée d\'abord (#1160, #1066)', async ({ page }) => {
     test.setTimeout(90000);
     await ouvrirDemo(page, 'pratiques', 1440, 900);
     await ouvrirBibliotheque(page, 'pratiques');
@@ -709,7 +712,9 @@ test('mesure : une pratique ramenée est un objet séparé ; une retirée absent
     await r.locator('.biblio2-kebab').click();
     await r.getByRole('menuitem', { name: 'Retirer de ce trimestre' }).click();
     await expect(rangee(page, 'pratiques', 'trimestre', 'Hybride (démo)')).toHaveCount(0);
-    await expect(page.locator(FAMILLES.pratiques.sel + ' .biblio2-rangee', { hasText: 'Hybride (démo)' })).toHaveCount(0);
+    // ↻ 4 déc. 2026 (fiches de la notation, point 2, #1066) : la mesure du 24 oct. disait « introuvable ». Corrigé : la
+    // pratique sans exemplaire est copiée dans la bibliothèque avant d'être retirée, et la colonne la montre.
+    await expect(rangee(page, 'pratiques', 'bibliotheque', 'Hybride (démo)')).toHaveCount(1);
     expect(await page.evaluate(() => (db.getSync(cle('pratiquesConfigurables'), []) || []).find(p => p.id === 'demo-std-litt').dansBibliotheque)).toBe(false);
 });
 

@@ -160,10 +160,9 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         expect(lignes).toEqual(['ouvrirPanneauAssistance', 'explorerDonneesDemo', 'desactiverModeDemo', 'afficherSection:aide', 'ouvrirModalRapportBug', 'ouvrirModalSoutien', 'afficherSection:reglages', 'VueSimple.basculer:simple', 'VueSimple.basculer:etendue',
             // ↻ 2 déc. 2026 (orthopédagogie, lot 1) : après un second filet, les deux lignes de la vue d'orthopédagogie ; une seule se voit,
             // et seulement sur un service (css/orthopedagogie.css). Les lignes d'avant n'ont pas bougé.
-            'HoteOrthopedagogie.versVue', 'HoteOrthopedagogie.versEtendue',
-            // ↻ 2 déc. 2026 (orthopédagogie, lot 3) : la ligne du parcours « Ouvrir ton service d'orthopédagogie », la dernière ; elle ne
-            // se voit que dans le menu de la vue d'orthopédagogie (css/orthopedagogie.css). Les lignes d'avant n'ont pas bougé.
-            'ParcoursOrthopedagogie.lancer']);
+            'HoteOrthopedagogie.versVue', 'HoteOrthopedagogie.versEtendue']);
+            // ↻ 7 déc. 2026 (orthopédagogie, lot 3 de la navigation) : la ligne « Parcours guidé » (`ParcoursOrthopedagogie.lancer`),
+            // ajoutée le 2 déc., est retirée : le parcours est offert par « Assistance », dans la vue. Les lignes d'avant n'ont pas bougé.
         expect(menu.indexOf('entete-menu-filet')).toBeGreaterThan(menu.indexOf('data-param="reglages"'));
         expect(menu.indexOf('entete-menu-filet')).toBeLessThan(menu.indexOf('menu-vue-simple'));
     });

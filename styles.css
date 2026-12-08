@@ -1110,7 +1110,10 @@ body.mode-clair {
 }
 
 /* === Navigation principale : des mots, sans icône ni cadre === */
-.navigation-principale {
+/* Lot 3 de l'orthopédagogie (7 déc. 2026) : la navigation de la vue d'orthopédagogie (#ortho-navigation) prend le même
+   dessin, sans la classe « navigation-principale » (câblée par main.js et navigation.js). */
+.navigation-principale,
+.navigation-vue-ortho {
     justify-self: center;
     min-width: 0;
 }
@@ -1121,6 +1124,7 @@ body.mode-clair {
 }
 
 .navigation-principale button,
+.navigation-vue-ortho button,
 .navigation-boutons .nav-bouton-lien {
     position: relative;
     display: inline-flex;
@@ -1143,26 +1147,31 @@ body.mode-clair {
 }
 
 .navigation-principale button:hover,
+.navigation-vue-ortho button:hover,
 .navigation-boutons .nav-bouton-lien:hover {
     color: white;
 }
 
 .navigation-principale button:focus,
+.navigation-vue-ortho button:focus,
 .navigation-boutons .nav-bouton-lien:focus {
     outline: none;
 }
 
 .navigation-principale button:focus-visible,
+.navigation-vue-ortho button:focus-visible,
 .navigation-boutons .nav-bouton-lien:focus-visible {
     box-shadow: var(--focus-ring);
 }
 
 /* Active : blanche, soulignée de 2 px dans l'orange de l'aide */
-.navigation-principale button.actif {
+.navigation-principale button.actif,
+.navigation-vue-ortho button.actif {
     color: white;
 }
 
-.navigation-principale button.actif::after {
+.navigation-principale button.actif::after,
+.navigation-vue-ortho button.actif::after {
     content: '';
     position: absolute;
     left: var(--nav-mot-marge);
@@ -1361,7 +1370,8 @@ body:not(.mode-demo) #menu-demo-quitter {
             mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
 }
 
-.sous-navigation button {
+.sous-navigation button,
+.entete-ortho-sous button {
     flex: 0 0 auto;
     height: 34px;
     padding: 0 14px;
@@ -1378,23 +1388,27 @@ body:not(.mode-demo) #menu-demo-quitter {
     transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.sous-navigation button:hover {
+.sous-navigation button:hover,
+.entete-ortho-sous button:hover {
     color: white;
     background: rgba(255, 255, 255, 0.06);
 }
 
-.sous-navigation button.actif {
+.sous-navigation button.actif,
+.entete-ortho-sous button.actif {
     color: white;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.10);
 }
 
-.sous-navigation button:focus {
+.sous-navigation button:focus,
+.entete-ortho-sous button:focus {
     outline: none;
 }
 
 /* Anneau intérieur : la rangée défile, un anneau extérieur y serait rogné. */
-.sous-navigation button:focus-visible {
+.sous-navigation button:focus-visible,
+.entete-ortho-sous button:focus-visible {
     box-shadow: inset 0 0 0 2px var(--focus-ring-color);
 }
 
@@ -7246,6 +7260,21 @@ body.chaines-etapes-masquees .barre-convergence {
     left: 16px;
     bottom: calc(16px + var(--temoin-hauteur-clavier, 0px));
     z-index: 11000;
+}
+
+/* Fermer la notation, point 6 (4 déc. 2026) — les deux autres places du « Enregistré », choisies par
+   temoin-enregistrement.js (`choisirLaPlaceDuSucces`) quand la place de gauche couvrirait un bouton. Le
+   « Non enregistré » ne les prend jamais. */
+.temoin-enregistrement.temoin-a-droite:not(.temoin-dans-le-flux),
+.temoin-dans-le-flux.temoin-a-droite .temoin-enregistrement-succes.visible {
+    left: auto;
+    right: 16px;
+}
+
+.temoin-enregistrement.temoin-au-centre:not(.temoin-dans-le-flux),
+.temoin-dans-le-flux.temoin-au-centre .temoin-enregistrement-succes.visible {
+    left: 50%;
+    transform: translateX(-50%);
 }
 
 /* Lot C #286 suite — helper d'icône SVG inline pour badges textuels.
@@ -14610,14 +14639,86 @@ label:has(+ textarea:disabled) {
     vertical-align: middle;
 }
 
-/* #319 Lot 2 (a2) — carte « voie rapide », même poids visuel que les options de Q1.
-   Réutilise .wizard-v2-radio-card ; le bouton radio est décoratif (neutralisé). */
-.wizard-v2-radio-card--action input[type="radio"] {
-    pointer-events: none;
+/* ASSISTANT DE PRATIQUE, PARCOURS DU 29 NOV. (lot du 4 déc. 2026)
+   « Je sais ce que je veux » : les trois cartes de famille de la vue simple, côte à côte quand la fenêtre le permet,
+   l'une sous l'autre sinon. L'écran des familles élargit la fenêtre (`wizard-v2--large`, posée par l'assistant). */
+.modal-contenu.wizard-v2.wizard-v2--large {
+    max-width: 1080px;
 }
-.wizard-v2-radio-card--action:focus-visible {
-    outline: 2px solid var(--accent-primaire);
-    outline-offset: 2px;
+.wizard-v2-familles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+}
+.wizard-v2-famille {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px 14px;
+    border: 2px solid var(--gris-clair);
+    border-radius: var(--radius-grand);
+}
+.wizard-v2-famille-etiquette {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--texte-secondaire);
+}
+.wizard-v2-famille-titre {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.3;
+}
+.wizard-v2-famille-accroche {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.38;
+}
+.wizard-v2-famille-lignes {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.33;
+}
+.wizard-v2-famille-lignes dt {
+    margin-top: 4px;
+    font-weight: 600;
+}
+.wizard-v2-famille-lignes dd {
+    margin: 0;
+    color: var(--texte-secondaire);
+}
+.wizard-v2-famille-choisir {
+    margin-top: auto;
+    min-height: 44px;
+}
+@media (max-width: 900px) {
+    .wizard-v2-familles {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Le verdict : la raison, puis la phrase de retour aux questions, en retrait. */
+.wizard-v2-verdict {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.wizard-v2-verdict-phrase {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.5;
+}
+.wizard-v2-verdict-retour {
+    margin: 6px 0 0;
+    color: var(--texte-secondaire);
+    line-height: 1.5;
+}
+.wizard-v2-verdict-revenir {
+    align-self: flex-start;
+    min-height: 44px;
 }
 
 /* Carte désactivée */
@@ -14812,6 +14913,12 @@ label:has(+ textarea:disabled) {
 .wizard-v2-actions-droite {
     display: flex;
     gap: 10px;
+}
+
+/* Cible tactile (6 déc. 2026) : « Suivant → » mesurait 37 px de haut. Les quatre boutons du pied reçoivent le même
+   plancher, pour que la rangée reste d'une seule hauteur. */
+.wizard-v2-actions .btn {
+    min-height: 44px;
 }
 
 /* Responsive */

@@ -60,7 +60,7 @@ describe('le panneau « Assistance » : le texte en quatre temps, mot pour mot',
     it('l’ancienne phrase de présentation ne paraît que sans parcours ouvert à deux temps, jamais avec les quatre lignes', () => {
         expect(ASSISTANCE.match(/Des parcours où tu fais les gestes toi-même/g)).toHaveLength(1);
         // La phrase est rendue, et la fonction rend la main, AVANT que les quatre lignes soient construites.
-        const sansLesTemps = tranche(ASSISTANCE, 'if (!premierModele()) {', "var intro = document.createElement('div');");
+        const sansLesTemps = tranche(ASSISTANCE, 'if (!premierModele() || dansLaVueOrtho()) {', "var intro = document.createElement('div');");
         expect(sansLesTemps).toContain('phrase.textContent = INTRO_SANS_LES_TEMPS;');
         expect(sansLesTemps).toContain('return phrase;');
         expect(sansLesTemps).not.toContain('QUATRE_TEMPS');
