@@ -498,7 +498,11 @@ async function ajouterMesProductionsALaBibliotheque() {
         }
 
         // Importer dans la Bibliothèque
-        const resultat = await importerDansBibliotheque(productions);
+        // #1211 : en démo, chaque exemplaire emporte une copie de sa grille ; une à une, pour qu'une grille partagée
+        // par deux productions ne soit emportée qu'une fois.
+        const aVerser = [];
+        for (const p of productions) aVerser.push(await productionAvecSaGrilleDeDemo(p));
+        const resultat = await importerDansBibliotheque(aVerser);
 
         // Rafraîchir l'affichage
         fermerModalBibliothequeProductions();
@@ -519,6 +523,61 @@ async function ajouterMesProductionsALaBibliotheque() {
 }
 
 /**
+ * #1211 (décision de Grégoire du 8 déc. 2026, 11 h 51) — UNE PRODUCTION GARDÉE PENDANT LA DÉMO EMPORTE UNE COPIE
+ * DE SA GRILLE, comme la grille emporte l'échelle de ses descripteurs (#1090). Sans elle, l'exemplaire de la
+ * bibliothèque nommait une grille du pack, qui n'existe que dans la démo : « grille introuvable » dans les vrais
+ * trimestres. Seulement en démo, seulement si la grille n'est pas déjà dans la bibliothèque (par son `id`, ou une
+ * copie déjà emportée, `inspireDe.sourceId`). La copie garde le nom de la grille, perd les marques de démo
+ * (`isDemo`, `estDemo`) et nomme sa source (`inspireDe`) ; ses échelles de descripteurs suivent, même règle.
+ * Rien n'est réécrit dans la démo ni dans un trimestre : seul l'exemplaire de la bibliothèque change de `grilleId`.
+ * Tarir n'est pas réparer : les exemplaires déjà gardés avant ce correctif gardent leur grille morte.
+ * @param {Object} prod - La production du trimestre (démo)
+ * @returns {Promise<Object>} La production à verser (la même, ou une copie qui nomme la grille emportée)
+ */
+async function productionAvecSaGrilleDeDemo(prod) {
+    if (!prod || !prod.grilleId || !BibliothequeUI.modeDemoActif()) return prod;
+    const grillesBiblio = (typeof obtenirToutesLesGrillesBibliotheque === 'function')
+        ? (await obtenirToutesLesGrillesBibliotheque() || []) : [];
+    const dejaGardee = grillesBiblio.find(g => g && (g.id === prod.grilleId
+        || (g.inspireDe && g.inspireDe.sourceId === prod.grilleId)));
+    if (dejaGardee) return dejaGardee.id === prod.grilleId ? prod : Object.assign({}, prod, { grilleId: dejaGardee.id });
+    const grille = (await db.get(cle('grillesTemplates')) || []).find(g => g && g.id === prod.grilleId);
+    if (!grille) return prod;   // grille absente du trimestre : rien à emporter, la référence reste telle quelle
+
+    const copieMarquee = (source, prefixe) => {
+        const copie = BibliothequeUI.forkerItem(source, prefixe);
+        copie.nom = source.nom;   // la grille emportée garde son nom : ce n'est pas une « (copie) » que l'on édite
+        delete copie.estDemo;     // forkerItem ne retire que `isDemo` ; le pack pose `estDemo` sur ses échelles
+        return copie;
+    };
+
+    const grilleCopie = copieMarquee(grille, 'GRILLE_');
+    const echellesDesDescripteurs = (window.partageFormat && typeof window.partageFormat.echellesDesDescripteurs === 'function')
+        ? window.partageFormat.echellesDesDescripteurs(grilleCopie) : [];
+    if (echellesDesDescripteurs.length > 0 && typeof ajouterEchelleALaBibliotheque === 'function') {
+        const echellesBiblio = (typeof obtenirToutesLesEchellesBibliotheque === 'function')
+            ? (await obtenirToutesLesEchellesBibliotheque() || []) : [];
+        const echellesTrimestre = await db.get(cle('echellesTemplates')) || [];
+        const nouvelId = {};
+        for (const id of echellesDesDescripteurs) {
+            const gardee = echellesBiblio.find(e => e && (e.id === id || (e.inspireDe && e.inspireDe.sourceId === id)));
+            if (gardee) { nouvelId[id] = gardee.id; continue; }
+            const echelle = echellesTrimestre.find(e => e && e.id === id);
+            if (!echelle) continue;   // échelle absente : la référence reste, comme pour la grille
+            const echelleCopie = copieMarquee(echelle, 'ECHELLE_');
+            await ajouterEchelleALaBibliotheque(echelleCopie);
+            nouvelId[id] = echelleCopie.id;
+        }
+        (grilleCopie.criteres || []).forEach(c => {
+            const d = c && c.descripteurs;
+            if (d && typeof d === 'object' && nouvelId[d.echelleId]) d.echelleId = nouvelId[d.echelleId];
+        });
+    }
+    await ajouterGrilleALaBibliotheque(grilleCopie);
+    return Object.assign({}, prod, { grilleId: grilleCopie.id });
+}
+
+/**
  * #1156 — « Garder dans ma bibliothèque → » : pour UNE production, ce que « Tout garder dans ma
  * bibliothèque » fait pour toutes — la même écriture (`importerDansBibliotheque`). Sans la
  * confirmation du geste groupé : il n'ajoute qu'un exemplaire, qui se supprime d'un geste.
@@ -533,7 +592,8 @@ async function garderProductionDansBibliotheque(id) {
             return;
         }
 
-        const resultat = await importerDansBibliotheque([prod]);
+        // #1211 : en démo, l'exemplaire emporte une copie de sa grille.
+        const resultat = await importerDansBibliotheque([await productionAvecSaGrilleDeDemo(prod)]);
 
         fermerModalBibliothequeProductions();
         await afficherBibliothequeProductions();
@@ -979,6 +1039,7 @@ window.fermerModalBibliothequeProductions = fermerModalBibliothequeProductions;
 window.ajouterProductionIndividuelle = ajouterProductionIndividuelle;
 window.ajouterMesProductionsALaBibliotheque = ajouterMesProductionsALaBibliotheque;
 window.garderProductionDansBibliotheque = garderProductionDansBibliotheque;
+window.productionAvecSaGrilleDeDemo = productionAvecSaGrilleDeDemo;   // #1211, lu par son banc
 window.afficherProductionsTrimestreModal = afficherProductionsTrimestreModal;
 window.importerToutTrimestreModal = importerToutTrimestreModal;
 window.importerUneProductionTrimestre = importerUneProductionTrimestre;
