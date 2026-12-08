@@ -102,3 +102,61 @@ Verdict complet : **non lancé** (un rouge du balayage se traite avant, règle 1
 Journaux des 66 bancs, relevés et mesures brutes, hors dépôt et à l'abri d'un redémarrage : `~/Library/Caches/labo-codex-verdict/assemblage-1.269.0/` (`balayage.tsv`, `journaux/`, `temoin/`, `mesures-*.jsonl`, `ortho-*.jsonl`). Le script `balayage.sh` du même dossier rejoue la liste, un banc à la fois, avec les gardes.
 
 La mémoire libre a perdu 18 points pendant le balayage (80 % à 62 %) et la garde du verdict refuse sous 60 % : un redémarrage du Mac est à prévoir avant la reprise.
+
+---
+
+# Reprise (8 décembre, 12 h 55 à 13 h 15) — sommet `8e190c366`
+
+**Issue : ARRÊT à l'étape 2 (référence épinglée). Rien n'est parti.** `main` reste à `bf22d44fa`, la 1.268.0 reste en ligne, la demande n° 95 reste ouverte. Vitest, balayage large et verdict : non lancés. Aucun cas de délégation exercé, rien n'est entré à la base.
+
+Motif : la référence de `vue-simple-modeles-actuels-epingles`, reprise sous WebKit, change ailleurs que dans `--tn-fixe-gauche`. Le mandat dit : tout autre écart, arrêt. La référence n'est donc ni commitée ni poussée.
+
+## R1. Ouverture
+
+| Mesure | Attendu | Mesuré |
+|---|---|---|
+| `origin/main` | `bf22d44fa` | `bf22d44fa` |
+| `origin/essai/accueil-aujourdhui` | `8e190c366` | `8e190c366` |
+| `main` ancêtre de la branche | oui | oui |
+| `version.json` | 1.269.0, build `1208-1229` | 1.269.0, build `1208-1229` |
+| Arbre `../labo-codex-1.269.0` | avance rapide, propre | avancé de `ed8f5d8da` à `8e190c366`, propre |
+
+Mac redémarré à 12 h 51, sur secteur, 85 % de mémoire libre. Charge à 12,9 à 12 h 55 (suites du démarrage), retombée sous 6 avant le premier banc (12 h 57). L'application Claude est ouverte : cette session y tourne. Les autres applications ouvertes n'ont pas pu être relevées (accès à System Events refusé) ; OneDrive et Little Snitch tournent en arrière-plan.
+
+## R2. Les six bancs corrigés, sous WebKit, deux fois chacun
+
+Un à un, sous `caffeinate -i`, gardes de charge (6) et de mémoire (60 %). **Douze passages, douze verts** (code 0). Mémoire libre : 85 % avant, 84 % après.
+
+| Banc | Passage 1 | Passage 2 |
+|---|---|---|
+| `fin-des-parcours-2026-11-20` | 4 verts | 3 verts, 1 au second essai (ligne 58, 1180 × 820 : la bulle lit « 3 sur 8 » quand le banc attend « 4 sur 8 », verte à la reprise) |
+| `demo-par-standards-2026-11-22` | 4 verts | 4 verts |
+| `ortho-parcours-ouvrir-ton-service` | 5 verts | 5 verts |
+| `en-tete-epure-2026-11-07` | 8 verts, 1 sauté | 8 verts, 1 sauté |
+| `pied-de-page-et-assistance-2026-11-10` | 4 verts | 4 verts |
+| `palette-retroaction-compacte` | 21 verts, 1 au second essai (ligne 239) | 21 verts, 1 au second essai (ligne 239) |
+
+Les essais nommés au § 3 de ce matin (lignes 100, A à 820, 200, 101, 41, 175) passent tous au premier essai, deux fois sur deux. La ligne 239 de `palette-retroaction-compacte` était déjà intermittente sur `main` ce matin. La ligne 58 de `fin-des-parcours` n'a pas été mesurée sur `main` : un essai sur deux, à comparer à `main` avant le verdict (règle 18, point 1).
+
+## R3. La référence épinglée : deux écarts, pas un
+
+Reprise par `EPINGLER=1 npx playwright test integration/vue-simple-modeles-actuels-epingles.spec.js` sur le code de la branche, sans `INDEX_HTML`. Diff : quatre lignes, dans quatre écrans.
+
+| Modèle | Écran | Écart |
+|---|---|---|
+| Cumulative par niveaux | résultats | `--tn-fixe-gauche` : 568,125 px → 556,484375 px. Rien d'autre. |
+| Par spécifications | résultats | `--tn-fixe-gauche` : 368,796875 px → 363,59375 px. Rien d'autre. |
+| Cumulative par niveaux | **accueil** | Carte 1 : le titre « Ta classe » devient « Listes », le bouton « Voir ma classe » devient « Voir mes listes ». Sous les quatre cartes, le paragraphe « Tes données restent chez toi. » laisse place à la carte « À propos » en quatre colonnes (« Ce que fait cet outil », « Le jugement humain », « Un outil indépendant », « Tes données restent chez toi »). |
+| Par spécifications | **accueil** | Le même. |
+
+Les écrans « choix », « pratique » et « note » des deux modèles sont identiques.
+
+**Correction du § 3 de ce matin.** J'y écrivais « un seul écart dans le HTML épinglé ». C'était faux : le banc compare les écrans dans l'ordre choix, pratique, note, résultats, accueil, et s'arrête au premier qui diffère. « Résultats » rougissait le premier et cachait « accueil ». La reprise complète de la référence montre les deux.
+
+Lecture (inférence) : l'écart de l'accueil est le contenu annoncé de la version (« À propos » en quatre colonnes, « Listes » en vue simple), entré par `fe27467bc`. Il ne vient pas de la police. Je ne l'ai pas tranché : le mandat ne permet que `--tn-fixe-gauche`, et ces deux libellés sont des mots que les enseignants lisent.
+
+État laissé : la référence au dépôt est intacte, l'arbre est propre, le sommet reste `8e190c366`. La référence reprise et son diff sont hors dépôt : `~/Library/Caches/labo-codex-verdict/assemblage-1.269.0/reprise/` (`reference-reprise-webkit-8e190c366.json`, `reference-reprise.diff`, `six.tsv`, `journaux/`).
+
+## R4. Pour repartir
+
+Une décision suffit : l'écart de l'écran « accueil » est-il voulu ? Si oui, la suite reprend à la fin de l'étape 2 (référence commitée avec les deux écarts nommés au commentaire de tête, banc rejoué, push), puis étapes 3 à 6 sans changement. La mémoire libre est à 86 % : pas de redémarrage à prévoir.
