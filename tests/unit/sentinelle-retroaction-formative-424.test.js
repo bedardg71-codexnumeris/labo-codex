@@ -26,6 +26,26 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(__dirname, '..', '..');
 const sourceCarte = readFileSync(path.join(racine, 'js', 'planification-carte.js'), 'utf8');
 
+/**
+ * #616 — les blocs `{ … }` ouverts par CHAQUE occurrence de la condition `ouverture` (qui finit
+ * par « { »), jusqu'à leur accolade fermante, commentaires blanchis. Jette si la condition est
+ * absente : une liste vide rendrait vert un essai négatif comme positif.
+ */
+function branchesSi(src, ouverture) {
+    const s = src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+        .replace(/(^|[^:\\'"`])(\/\/[^\n]*)/g, (m, a, b) => a + ' '.repeat(b.length));
+    const blocs = [];
+    for (let i = s.indexOf(ouverture); i !== -1; i = s.indexOf(ouverture, i + 1)) {
+        let p = 0;
+        for (let k = i + ouverture.length - 1; k < s.length; k++) {
+            if (s[k] === '{') p++;
+            else if (s[k] === '}' && --p === 0) { blocs.push(s.slice(i, k + 1)); break; }
+        }
+    }
+    if (!blocs.length) throw new Error('condition introuvable : ' + ouverture);
+    return blocs;
+}
+
 let api;
 
 beforeAll(() => {
@@ -114,15 +134,16 @@ describe('Lot E · structure de l’Inspecteur (bornes vérifiées avant chaque 
     const region = () => sourceCarte.slice(debut, fin);
 
     it('les ACTIVITÉS reçoivent le sélecteur « Rétroaction formative »', () => {
-        expect(region()).toMatch(
-            /TYPES_ACTIVITE\.indexOf\(donnees\.type\) !== -1[\s\S]{0,400}selecteurRetroactionHTML\('Rétroaction formative'/
-        );
+        // #616 (8 déc. 2026) : par branche, plus par distance — le sélecteur est posé DANS le bloc
+        // de la condition, pas à moins de 400 caractères d'elle.
+        expect(branchesSi(region(), 'if (TYPES_ACTIVITE.indexOf(donnees.type) !== -1) {')
+            .some((b) => b.includes("selecteurRetroactionHTML('Rétroaction formative'"))).toBe(true);
     });
 
     it('l’ÉVALUATION garde le sien, relibellé « Rétroaction sur le rendu »', () => {
-        expect(region()).toMatch(
-            /donnees\.type === 'evaluation'[\s\S]{0,900}selecteurRetroactionHTML\('Rétroaction sur le rendu'/
-        );
+        // #616 (8 déc. 2026) : par branche, plus par distance.
+        expect(branchesSi(region(), "if (donnees.type === 'evaluation') {")
+            .some((b) => b.includes("selecteurRetroactionHTML('Rétroaction sur le rendu'"))).toBe(true);
     });
 
     it('RATCHET : les listeners rétro/production sont posés APRÈS la dernière écriture innerHTML du panneau', () => {
