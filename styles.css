@@ -31313,3 +31313,10 @@ body.mode-clair {
     text-decoration: underline;
     text-underline-offset: 3px;
 }
+/* Même essai, l'accueil de la vue simple : la boîte des quatre étapes disparaît, ses filets restent. */
+#section-simple-accueil .vs-etapes {
+    background: transparent;
+    border: none;
+    padding-left: 0;
+    padding-right: 0;
+}
