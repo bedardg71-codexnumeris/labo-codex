@@ -83,7 +83,7 @@
     .auj-outils { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* « À propos » en bas, en quatre colonnes, toujours ouvert (essai, 8 déc.). */
+/* « À propos » en bas, en quatre colonnes (essai, 8 déc.) ; repliable depuis 19 h 02 (Grégoire). */
 /* Plus discret, hors bloc (Grégoire, 8 déc., 8 h 30) : ni fond, ni cadre, ni ombre ; un filet au-dessus, des textes en retrait. */
 .banniere-bienvenue.carte.banniere-bienvenue--quatre,
 .mode-clair .banniere-bienvenue.carte.banniere-bienvenue--quatre,
@@ -91,15 +91,17 @@
     background: none; border: none; border-top: 1px solid var(--bordure-claire); border-radius: 0;
     box-shadow: none; transform: none; padding: 20px 0 0;
 }
-.banniere-bienvenue--quatre .banniere-bienvenue-titre--fixe { margin: 0 0 2px; font-size: 0.85rem; font-weight: 600; color: var(--texte-secondaire); }
-.banniere-bienvenue.banniere-bienvenue--quatre .apropos-devise { font-size: 1.15rem; font-weight: 400; margin: 0 0 14px; color: var(--texte-secondaire); }
+.banniere-bienvenue--quatre .banniere-bienvenue-toggle { justify-content: flex-start; gap: 8px; width: auto; min-height: 44px; margin: 0 0 6px; color: var(--texte-secondaire); }
+.banniere-bienvenue.banniere-bienvenue--quatre.est-replie .banniere-bienvenue-toggle { margin-bottom: 0; }
+.banniere-bienvenue--quatre .banniere-bienvenue-toggle .banniere-bienvenue-titre { font-size: 0.85rem; font-weight: 600; color: inherit; }
+.banniere-bienvenue--quatre .banniere-bienvenue-toggle:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; border-radius: 4px; }
 .mode-clair .banniere-bienvenue--quatre .apropos-intertitre,
 .banniere-bienvenue--quatre .apropos-intertitre { font-size: 0.85rem; color: var(--texte-principal); }
 .banniere-bienvenue--quatre .apropos-colonnes p { color: var(--texte-secondaire); }
 .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: repeat(4, 1fr); column-gap: 28px; }
 .banniere-bienvenue--quatre .apropos-colonnes p { font-size: 0.85rem; line-height: 1.5; }
-/* Tant qu'aucun trimestre n'existe, « Par où commencer ? » ouvre la page. */
-.accueil-portes-haut { margin-bottom: 28px; }
+/* « Par où commencer ? » (les trois métiers) au bas de la page, sous « À propos » (Grégoire, 8 déc. 2026, 19 h 13). */
+.accueil-portes-bas { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--bordure-claire); }
 @media (max-width: 1023px) { .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: repeat(2, 1fr); row-gap: 16px; } }
 @media (max-width: 819px) { .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: 1fr; } }
 

@@ -16,13 +16,14 @@ import { ouvrirEspaceVide, ouvrirPanneau, capture } from './harness/classe-de-ba
 // Les deux ne paraissent qu'en vue étendue : la vue simple n'a ni ce pied de page ni l'entrée
 // « Assistance » (mesuré le 10 nov. sous WebKit, espace vide, 820 px). D'où ce banc, en vue
 // étendue, à 820 px (iPad en portrait) et à 390 px (téléphone), en clair et en sombre.
+// ↻ 8 déc. 2026, 19 h 02 (Grégoire) : la devise de l'application part du pied (elle est dans le logo) ; la version et
+//    le build sur une ligne, « Nouveautés » sur la suivante, alignés contre le filet.
 // Captures : CAPTURES_PARCOURS=1 → « plans de travail/captures-2026-11-10-pied-et-assistance/ ».
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DOSSIER = process.env.CAPTURES_PARCOURS
     ? path.resolve(__dirname, '..', '..', 'plans de travail', 'captures-2026-11-10-pied-et-assistance')
     : '';
-const DEVISE = 'Suivre l’apprentissage, soutenir l’enseignement.';
 
 async function poserLeTheme(page, theme) {
     await page.evaluate((clair) => {
@@ -50,35 +51,25 @@ for (const largeur of [820, 390]) {
             await page.evaluate(() => afficherSection('accueil'));
             const pied = page.locator('.accueil-pied-application');
             await expect(pied).toBeVisible();
-            const ligne = pied.locator('.accueil-pied-ligne');
             // Le build à côté de la version (Grégoire, 11 nov. 2026 : « c'est le lieu le plus rapide pour l'identifier »),
             // lu de version.js : celui du code chargé.
             const attendu = await page.evaluate(() => `Bêta publique ${window.__VERSION__.beta} · build ${window.__VERSION__.build}`);
             expect(attendu).toMatch(/^Bêta publique \d+\.\d+\.\d+ · build \d{4}-\d{4}$/);   // « build », lu au lecteur d'écran
-            await expect(ligne.locator('.accueil-pied-version')).toHaveText(attendu);
-            // Le libellé du lien, sans la pastille : depuis la fusion avec la pastille du pied (11 nov. 2026), un espace
-            // neuf a des Nouveautés non vues, et la pastille ajoute « (disponibles) » pour le lecteur d'écran — son banc
-            // est `pages-sans-doublons-2026-11-07`. Ici, on juge la ligne (le lien et la version côte à côte), avec elle.
-            await expect(ligne.locator('.accueil-pied-lien')).toHaveText(/^Nouveautés( \(disponibles\))?$/);
-            expect(await ligne.locator('.accueil-pied-lien').evaluate((b) => [...b.childNodes]
+            await expect(pied.locator('.accueil-pied-version')).toHaveText(attendu);
+            // Le libellé du lien, sans la pastille (son banc est `pages-sans-doublons-2026-11-07`).
+            const lienN = pied.locator('.accueil-pied-lien');
+            await expect(lienN).toHaveText(/^Nouveautés( \(disponibles\))?$/);
+            expect(await lienN.evaluate((b) => [...b.childNodes]
                 .filter((n) => !(n.nodeType === 1 && n.classList.contains('pastille-nouveautes')))
                 .map((n) => n.textContent).join(''))).toBe('Nouveautés');
-            const devise = pied.locator('.accueil-pied-tagline');
-            await expect(devise).toHaveText(DEVISE);
-            expect(await devise.evaluate((e) => getComputedStyle(e).fontStyle)).toBe('italic');
-            // Même style que la devise de Codex Numeris, à droite.
-            const styleDe = (sel) => page.locator(sel).evaluate((e) => { const s = getComputedStyle(e); return [s.fontSize, s.fontStyle, s.color].join(' '); });
-            expect(await styleDe('.accueil-pied-application .accueil-pied-tagline')).toBe(await styleDe('.accueil-pied-codex-numeris .accueil-pied-tagline'));
+            await expect(pied.locator('.accueil-pied-tagline'), 'plus de devise : elle est dans le logo').toHaveCount(0);
 
+            // Deux lignes : la version (une seule ligne), puis « Nouveautés » dessous, tous deux contre le filet.
             const version = await boite(page, '.accueil-pied-application .accueil-pied-version');
             const lien = await boite(page, '.accueil-pied-application .accueil-pied-lien');
-            const sousLaLigne = Math.max(version.bas, lien.bas);
-            expect((await boite(page, '.accueil-pied-application .accueil-pied-tagline')).haut, 'la devise sous la version et le lien').toBeGreaterThanOrEqual(sousLaLigne - 1);
-            // Côte à côte : même ligne, le lien à droite de la version — aussi sur un téléphone, où les deux
-            // moitiés du pied de page s'empilent pour leur laisser la place.
-            expect(Math.abs(version.milieu - lien.milieu), 'version et « Nouveautés » sur la même ligne').toBeLessThan(10);
-            expect(lien.gauche).toBeGreaterThan(version.droite);
             expect(version.bas - version.haut, 'la version sur une seule ligne').toBeLessThan(30);
+            expect(lien.haut, '« Nouveautés » sous la version').toBeGreaterThanOrEqual(version.bas - 1);
+            if (largeur > 600) expect(Math.abs(lien.droite - version.droite), 'alignés à droite, contre le filet').toBeLessThanOrEqual(1);
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'aucun débordement horizontal').toBe(true);
             await page.locator('.accueil-pied').scrollIntoViewIfNeeded();
             await capture(page, DOSSIER, `pied-${largeur}-${theme}`);

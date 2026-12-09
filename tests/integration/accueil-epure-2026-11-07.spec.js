@@ -52,33 +52,40 @@ async function poserUnTrimestre(page) {
 }
 
 // ↻ 8 déc. 2026 (« Aujourd'hui et tes outils », décision de Grégoire) : « Par où commencer ? » monte en haut tant qu'aucun
-// trimestre n'existe ; « À propos » descend au bas de l'accueil, toujours ouvert, en quatre colonnes, sans boîte.
-test('« À propos » : la devise, quatre intertitres, trois liens ; « Par où commencer ? » en haut et ses trois vrais boutons', async ({ page }) => {
+// trimestre n'existe ; « À propos » descend au bas de l'accueil, en quatre colonnes, sans boîte.
+// ↻ 8 déc. 2026, 19 h 02 (Grégoire) : repliable, ouvert la première fois ; la devise part (elle est dans le logo).
+test('« À propos » : repliable et ouvert, sans devise, quatre intertitres, deux liens ; « Par où commencer ? » en bas et ses trois vrais boutons', async ({ page }) => {
     await ouvrirAccueilVide(page, 1180);
     const lu = await page.evaluate(() => {
         const b = document.getElementById('banniere-bienvenue');
         const haut = document.getElementById('accueil-contenu');
         const txt = (racine, sel) => [...racine.querySelectorAll(sel)].map((e) => e.textContent.replace(/\s+/g, ' ').trim());
         return {
-            repliable: !!b.querySelector('.banniere-bienvenue-toggle'),
+            repliable: !!b.querySelector('h2 > .banniere-bienvenue-toggle[aria-expanded="true"]'),
+            ouvert: !b.classList.contains('est-replie'),
             devise: txt(b, '.apropos-devise'),
             intertitres: txt(b, '.apropos-intertitre'),
             liens: txt(b, '.apropos-lien'),
             label: txt(haut, '.accueil-section-label'),
             boutons: [...haut.querySelectorAll('.accueil-porte button')].map((e) => [e.tagName, e.textContent.trim(), e.className.includes('btn')]),
-            portesAvant: !!(document.querySelector('.accueil-porte').compareDocumentPosition(document.getElementById('auj-racine')) & Node.DOCUMENT_POSITION_FOLLOWING),
+            portesApres: !!(b.compareDocumentPosition(document.querySelector('.accueil-porte')) & Node.DOCUMENT_POSITION_FOLLOWING),
+            portesDansLaCarte: !!b.querySelector('.accueil-porte'),
             aproposApres: !!(document.getElementById('auj-racine').compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING),
             corps: b.textContent
         };
     });
-    expect(lu.repliable, 'toujours ouvert').toBe(false);
-    expect(lu.devise).toEqual(['Suivre l’apprentissage. Soutenir l’enseignement.']);
+    expect(lu.repliable, 'un bouton dans le titre').toBe(true);
+    expect(lu.ouvert, 'ouvert la première fois').toBe(true);
+    expect(lu.devise).toEqual([]);
+    expect(lu.corps).not.toContain('Suivre l’apprentissage');
     expect(lu.intertitres).toEqual(['Ce que fait l’application', 'Une intelligence 100 % biologique : la tienne', 'Un outil indépendant et gratuit', 'Un accès sécuritaire']);   // 8 déc. 2026
     expect(lu.corps).not.toContain('Bienvenue dans Labo Codex');
     expect(lu.liens).toEqual(['Assistance', 'Guides pédagogiques']);   // 8 déc. 2026 : la communauté de pratique est retirée (renommée cet hiver)
     expect(lu.label).toEqual(['Par où commencer ?']);
     expect(lu.boutons).toEqual([['BUTTON', 'Commencer', true], ['BUTTON', 'Commencer', true], ['BUTTON', 'Explorer', true]]);
-    expect(lu.portesAvant, 'sans trimestre, les portes avant « Aujourd’hui »').toBe(true);
+    // ↻ 8 déc. 2026, 19 h 13 (Grégoire) : les trois métiers au bas de la page, sous « À propos », hors de la carte qui se replie.
+    expect(lu.portesApres, 'les portes après « À propos »').toBe(true);
+    expect(lu.portesDansLaCarte, 'hors de la carte').toBe(false);
     expect(lu.aproposApres, '« À propos » après « Aujourd’hui »').toBe(true);
 
     // Quatre colonnes à 1180, deux sous 1024, une sous 820.
@@ -88,11 +95,39 @@ test('« À propos » : la devise, quatre intertitres, trois liens ; « Par où 
     expect(await colonnes()).toBe(1);
 });
 
-test('avec un trimestre, « Par où commencer ? » descend sous « Aujourd’hui »', async ({ page }) => {
+// 8 déc. 2026, 19 h 02 (Grégoire) : « À propos » garde le choix de la personne, et ce choix vaut pour les trois vues.
+test('« À propos » se replie, garde ce choix au retour et le partage avec la vue simple', async ({ page }) => {
+    await ouvrirAccueilVide(page, 1180);
+    await poserUnTrimestre(page);
+    const bouton = page.locator('#banniere-bienvenue .banniere-bienvenue-toggle');
+    await expect(page.locator('#banniere-bienvenue')).not.toHaveClass(/est-replie/);
+    await bouton.click();
+    await expect(page.locator('#banniere-bienvenue')).toHaveClass(/est-replie/);
+    await expect(bouton).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#banniere-bienvenue .apropos-colonnes')).toBeHidden();
+    expect(await page.evaluate(() => window.obtenirPreference('banniereAccueilRepliee'))).toBe(true);
+    await page.evaluate(() => window.afficherAccueil());
+    await expect(page.locator('#banniere-bienvenue'), 'replié au retour').toHaveClass(/est-replie/);
+    // La vue simple lit la même source et le même choix.
+    const vs = await page.evaluate(() => {
+        const hote = document.createElement('div');
+        hote.innerHTML = window.genererBanniereBienvenue({ quatreColonnes: true, portes: false, id: 'vs-apropos', classe: 'vs-apropos' });
+        const b = hote.firstElementChild;
+        return { replie: b.classList.contains('est-replie'), corps: b.querySelector('.banniere-bienvenue-toggle').getAttribute('aria-controls'), portes: !!b.querySelector('.accueil-porte') };
+    });
+    expect(vs).toEqual({ replie: true, corps: 'vs-apropos-corps', portes: false });
+    await bouton.click();
+    await expect(page.locator('#banniere-bienvenue')).not.toHaveClass(/est-replie/);
+    expect(await page.evaluate(() => window.obtenirPreference('banniereAccueilRepliee'))).toBe(false);
+});
+
+test('avec un trimestre, « Par où commencer ? » reste au bas de la page, visible même « À propos » replié', async ({ page }) => {
     await ouvrirAccueilVide(page, 1180);
     await poserUnTrimestre(page);
     const apres = await page.evaluate(() => !!(document.getElementById('auj-racine').compareDocumentPosition(document.querySelector('.accueil-porte')) & Node.DOCUMENT_POSITION_FOLLOWING));
     expect(apres).toBe(true);
+    await page.locator('#banniere-bienvenue .banniere-bienvenue-toggle').click();
+    await expect(page.locator('.accueil-portes-bas .accueil-porte').first()).toBeVisible();
 });
 
 test('plus d\'« Utilitaires » ni d\'« Aide » : ni case « Données démo » ni case « Assistance »', async ({ page }) => {

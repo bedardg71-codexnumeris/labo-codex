@@ -38,6 +38,10 @@ import { attendreApplication } from './harness/attendre-application.js';
 // carte 1 se lit « Listes » et « Voir mes listes », et la carte « À propos » en quatre colonnes remplace le paragraphe
 // « Tes données restent chez toi. ». Écrans « choix », « pratique » et « note » : identiques.
 //
+// ↻ 8 déc. 2026, 19 h 02 (Grégoire : le même « À propos » dans les trois vues, repliable, sans devise) — l'écran « accueil »
+// SEUL repris, sous Chromium (pas de WebKit dans le conteneur) : EPINGLER=1, puis les autres écrans remis tels quels. Le HTML
+// de l'accueil ne porte aucune mesure en pixels. À rejouer sous WebKit au verdict du Mac.
+//
 // L'horloge est fixée (le trimestre créé en coulisse suit la date du jour) ; les identifiants générés sont neutralisés.
 // Break-test (21 nov. 2026) : journal en fin de fichier.
 

@@ -158,7 +158,6 @@ const TITRE_BANDEAU = 'À propos';
 // 8 déc. 2026 : texte refondu par Grégoire (nom Luciole) ; l'aide sur toute la largeur, la communauté de pratique
 // sans son nom, un lien sur « intéresse » ; « Envoie tes commentaires » ouvre « Signaler ».
 const MOTS_BANDEAU = [
-    'Suivre l’apprentissage. Soutenir l’enseignement.',
     'Ce que fait l’application',
     'Préparer tes cours, saisir les présences, évaluer les travaux, gérer les notes\u00a0: ces gestes professionnels te sont familiers\u00a0? Luciole les réunit dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux. Semaine après semaine, l’application t’offre un recul sur ta classe\u00a0: tu vois non seulement comment ton groupe évolue et répond à ce que tu proposes, mais aussi où en est précisément chaque étudiant·e.',
     'Une intelligence 100\u00a0% biologique\u00a0: la tienne',
@@ -169,12 +168,14 @@ const MOTS_BANDEAU = [
     'Un accès sécuritaire',
     'Pour entrer, tu donnes ton adresse courriel et tu reçois un code\u00a0: c’est la seule information que tu transmets. Tes autres données ne passent par aucun serveur. Elles demeurent dans ton navigateur, protégées comme le reste de ton appareil par ton mot de passe de session et tes sauvegardes personnelles.',
     'Besoin d’un coup de main\u00a0?',
-    'L’aide est accessible dans l’application, sous «\u00a0Assistance\u00a0». Des parcours assistés te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin. L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique d’utilisateurs de Luciole. Ses membres réfléchissent ensemble à leur pratique et construisent du matériel pédagogique et disciplinaire à partager. Ça t’',
+    'L’aide est accessible dans l’application, sous «\u00a0Assistance\u00a0». Des parcours assistés te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin. L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique d’utilisateurs de Luciole. Ses membres réfléchissent ensemble à leur pratique et construisent du matériel didactique et disciplinaire à partager. Ça t’',
 ];
 // Ce que la carte ne dit plus (consigne du 15 nov. 2026).
 const MOTS_PARTIS_DU_BANDEAU = ['micro-données', 'SOLO', 'RàI', 'CoP', 'Modélisation', 'Pratique guidée', 'Tutoriels', 'codexnumeris.org/tutoriels',
     // 16 nov. 2026 : ce que le texte révisé ne dit plus.
-    'Un espace autonome', 'bouffées de dopamine', 'sobre en carbone', 'ressources libres', 'en préparation', 'Son code est ouvert'];
+    'Un espace autonome', 'bouffées de dopamine', 'sobre en carbone', 'ressources libres', 'en préparation', 'Son code est ouvert',
+    // 8 déc. 2026, 19 h 02 (Grégoire) : la devise part, elle est dans le logo.
+    'Suivre l’apprentissage. Soutenir l’enseignement.'];
 // 28 oct. 2026 : les trois portes, dans l'ordre (mots donnés par Grégoire). 7 nov. 2026 : de vrais
 // boutons, « Commencer », « Commencer », « Explorer », et la nouvelle phrase de la porte du conseiller.
 // « Commencer » est écrit deux fois : vérifié dans l'ordre du rendu, pas par l'unicité de B3.
@@ -435,21 +436,21 @@ describe('B5 · trois portes d\'entrée (28 oct. 2026), de vrais boutons (7 nov.
 //   F2 accueil.js — « Explorer » n'appelle plus activerModeDemo                                              → 3 rouges (avec T7)
 //   Empreinte sha256 de accueil.js identique après restauration (41c2eb5d18ab).
 
-describe('« À propos » repliée par défaut une fois qu\'on a un trimestre (Grégoire, 27 nov. 2026)', () => {
+// ↻ 8 déc. 2026, 19 h 02 (Grégoire) : « ouverte la première fois, et elle conserve la préférence de l'utilisateur ».
+// Remplace la décision du 27 nov. (repliée d'office dès qu'un trimestre existe) : le trimestre ne compte plus.
+describe('« À propos » ouverte la première fois, puis selon le choix de la personne (Grégoire, 8 déc. 2026)', () => {
     const repliee = (opts) => /id="banniere-bienvenue"/.test(rendreAccueil(opts).html)
         && /banniere-bienvenue carte est-replie/.test(rendreAccueil(opts).html);
     const AVEC = [{ id: 'a2026' }];
-    it('avec un trimestre et sans choix enregistré : repliée', () => {
-        expect(repliee({ trimestres: AVEC, preference: undefined })).toBe(true);
+    it('sans choix enregistré : ouverte, avec ou sans trimestre', () => {
+        expect(repliee({ trimestres: AVEC, preference: undefined })).toBe(false);
+        expect(repliee({ trimestres: [], preference: undefined })).toBe(false);
     });
-    it('avec un trimestre, ouverte par la personne (false enregistré) : elle reste ouverte', () => {
+    it('ouverte par la personne (false enregistré) : elle reste ouverte', () => {
         expect(repliee({ trimestres: AVEC, preference: false })).toBe(false);
     });
-    it('avec un trimestre, repliée par la personne : repliée', () => {
+    it('repliée par la personne : repliée, avec ou sans trimestre', () => {
         expect(repliee({ trimestres: AVEC, preference: true })).toBe(true);
-    });
-    it('sans trimestre (le nouveau venu), ou avec la démo seule : ouverte, quel que soit le choix', () => {
-        expect(repliee({ trimestres: [], preference: true })).toBe(false);
-        expect(repliee({ trimestres: [{ id: 'demo' }], preference: undefined })).toBe(false);
+        expect(repliee({ trimestres: [], preference: true })).toBe(true);
     });
 });

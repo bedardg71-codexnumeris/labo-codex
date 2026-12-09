@@ -858,3 +858,6 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     min-width: 0;
     box-sizing: border-box;
 }
+
+/* « À propos » sous les outils de l'accueil d'orthopédagogie (Grégoire, 8 déc. 2026, 19 h 02 : le même texte qu'ailleurs). */
+.ortho-apropos { margin-top: 40px; }

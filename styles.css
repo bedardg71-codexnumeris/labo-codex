@@ -29790,6 +29790,13 @@ body.mode-clair {
 .banniere-bienvenue-toggle .banniere-bienvenue-titre {
     margin: 0;
 }
+/* Le titre est un <h2> qui porte le bouton (8 déc. 2026) : il ne garde que son rôle de titre. */
+.banniere-bienvenue-tete {
+    margin: 0;
+    padding: 0;
+    border: none;
+    font: inherit;
+}
 /* Chevron CSS (triangle) : pointe vers le bas déplié, vers la droite replié. */
 .banniere-chevron {
     width: 0;
@@ -29825,16 +29832,9 @@ body.mode-clair {
     flex-wrap: wrap;
 }
 /* « À propos » — L'accueil épuré (7 nov. 2026, esquisse 64). La devise en grand et en graisse
-   légère ; les quatre paragraphes sur deux colonnes sous leurs intertitres ; sous un filet, les
+   légère (retirée le 8 déc. 2026 : elle est dans le logo) ; les quatre paragraphes sur deux colonnes sous leurs intertitres ; sous un filet, les
    concepts (trois liens texte) et la CoP ; sous un second filet, « Par où commencer ? ». Sous
    820 px, les colonnes s'empilent. */
-.banniere-bienvenue .apropos-devise {
-    margin: 4px 0 22px;
-    font-size: 1.9rem;
-    font-weight: 300;
-    line-height: 1.25;
-    color: var(--texte-principal);
-}
 .apropos-colonnes {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -29909,9 +29909,6 @@ body.mode-clair {
 @media (max-width: 819px) {
     .apropos-colonnes {
         grid-template-columns: 1fr;
-    }
-    .banniere-bienvenue .apropos-devise {
-        font-size: 1.5rem;
     }
 }
 

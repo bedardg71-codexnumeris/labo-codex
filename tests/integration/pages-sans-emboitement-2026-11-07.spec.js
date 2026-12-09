@@ -143,7 +143,8 @@ const EMBOITEES = ['evaluations/evaluations-liste', 'evaluations/evaluations-exp
 // Pas de filet seul (Grégoire, 7 nov.) : un encadré garde son fond ET son filet (alertes, guidage de la démo) ou perd
 // les deux. Ces deux blocs perdent les deux ; leur amorce en gras reste, mot pour mot.
 const SANS_CADRE = {
-    'accueil/section-accueil': ['.banniere-bienvenue-acces', 'Envie d’en parler avec des collègues\u00a0?'], // ↻ 15 nov. 2026 : nouvelle amorce
+    // ↻ 8 déc. 2026 : le texte de Grégoire remplace le bloc d'accès ; l'aide, sous les quatre colonnes, n'a pas de cadre.
+    'accueil/section-accueil': ['.apropos-aide p', 'Besoin d’un coup de main\u00a0?'],
     'labo/labo-comparateur': ['.comparateur-note-dev', 'Outil en développement']
 };
 // ↻ 19 nov. 2026 (lot descripteurs-grille) : dans l'éditeur de grilles, un texte de niveau dont le code n'existe pas
