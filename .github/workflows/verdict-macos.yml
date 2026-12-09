@@ -13,7 +13,8 @@
 # (scripts/playwright-baseline.json), pas contre la liste Linux, et sans
 # PW_EXCLURE_WEBKIT_LINUX (les cinq essais exclus sous Linux sont joués ici).
 #
-# Les machines : runners standard `macos-15` (M1, 3 cœurs, 7 Go), gratuits pour
+# Les machines : runners standard `macos-15-intel` (4 cœurs, 14 Go ; deuxième
+# essai, le M1 de 7 Go fermait des pages aux exports PDF), gratuits pour
 # un dépôt public ; 5 tâches macOS simultanées au plus sur un compte gratuit.
 # 10 morceaux, 5 à la fois : un morceau lent ne retient pas toute la file.
 # Durée : INCONNUE, c'est ce que l'essai mesure.
@@ -36,7 +37,7 @@ env:
 jobs:
   playwright:
     name: WebKit macOS ${{ matrix.morceau }}/10
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 150
     strategy:
       fail-fast: false
