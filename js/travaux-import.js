@@ -1476,6 +1476,68 @@
        =============================== */
 
     /**
+     * LE COMPTE DU DÉPÔT (9 déc. 2026, rapport iPad de Grégoire en 1.269.0).
+     *
+     * Vécu : 63 photos sélectionnées dans Fichiers (iCloud) pour l'artefact 9 de 24 élèves ;
+     * 15 élèves seulement ont eu leur copie, sans erreur ni « Non associé ». L'application
+     * prend ce que le sélecteur lui REMET : un fichier iCloud pas encore téléchargé sur
+     * l'iPad n'arrive pas, et un format refusé partait sans un mot (`console.warn`, absent
+     * du rapport). Rien ne laissait voir l'écart avant l'import.
+     *
+     * Ici : le compte reçu est DIT à chaque dépôt, et les refusés sont nommés. Le
+     * journal du rapport de bug garde les seuls nombres et extensions : jamais un nom de
+     * fichier, qui porte souvent le nom d'un élève (#1075, point 10).
+     * Ce que ce compte ne peut pas faire : voir un fichier que le sélecteur n'a pas remis.
+     * C'est à l'enseignant·e de comparer avec ce qu'il ou elle a sélectionné.
+     *
+     * Fonction pure (verrouillée par tests/unit/import-compte-au-depot.test.js).
+     * @param {number} nbRemis - fichiers remis par le sélecteur ou le glisser-déposer
+     * @param {string[]} nomsRefuses - noms des fichiers écartés (format non pris en charge)
+     * @returns {{type: string, message: string, details: string, journal: string}}
+     */
+    function bilanDuDepot(nbRemis, nomsRefuses) {
+        const refuses = nomsRefuses || [];
+        const recus = nbRemis - refuses.length;
+        const pl = (n, un, plusieurs) => (n > 1 ? plusieurs : un);
+        let message = recus + ' ' + pl(recus, 'fichier reçu', 'fichiers reçus');
+        if (refuses.length === 0) {
+            return { type: 'info', message: message + '.', details: '', journal: recus + ' ' + pl(recus, 'reçu', 'reçus') + ', 0 refusé' };
+        }
+        message += ', ' + refuses.length + ' ' + pl(refuses.length, 'refusé', 'refusés') + ' (format non pris en charge)';
+        const extensions = Array.from(new Set(refuses.map(n => {
+            const m = String(n || '').match(/\.[^.]+$/);
+            return m ? m[0].toLowerCase() : 'sans extension';
+        })));
+        return {
+            type: 'warning',
+            message: message,
+            details: refuses.join(', '),
+            journal: recus + ' ' + pl(recus, 'reçu', 'reçus') + ', ' + refuses.length + ' ' + pl(refuses.length, 'refusé', 'refusés') + ' (' + extensions.join(', ') + ')'
+        };
+    }
+
+    /**
+     * Dit le bilan d'un dépôt à l'écran et l'inscrit au journal du rapport de bug.
+     * @param {FileList|Array} fichiers - ce que le sélecteur ou le glisser-déposer a remis
+     * @param {Array} prepares - ce que la file a accepté
+     */
+    function annoncerDepot(fichiers, prepares) {
+        const remis = Array.from(fichiers || []);
+        const acceptes = new Set((prepares || []).map(p => p.fichierOriginal));
+        const nomsRefuses = remis.filter(f => !acceptes.has(f)).map(f => {
+            const nom = f && f.name ? f.name : '';
+            return typeof anonymiserNomFichier === 'function' ? anonymiserNomFichier(nom, '') : nom;
+        });
+        const bilan = bilanDuDepot(remis.length, nomsRefuses);
+        if (typeof window !== 'undefined' && typeof window.enregistrerAction === 'function') {
+            window.enregistrerAction('dépôt', bilan.journal);
+        }
+        if (typeof notifications !== 'undefined' && typeof notifications[bilan.type] === 'function') {
+            notifications[bilan.type](bilan.message, bilan.details);
+        }
+    }
+
+    /**
      * Initialise la zone de drag-and-drop
      * @param {HTMLElement} zone - L'element zone de depot
      * @param {Function} onFichiersAjoutes - Callback appele avec les fichiers prepares
@@ -1503,6 +1565,7 @@
             const fichiers = e.dataTransfer.files;
             if (fichiers.length > 0) {
                 const prepares = ajouterFichiersEnAttente(fichiers);
+                annoncerDepot(fichiers, prepares);
                 if (onFichiersAjoutes) {
                     onFichiersAjoutes(prepares);
                 }
@@ -1524,6 +1587,7 @@
             input.addEventListener('change', () => {
                 if (input.files.length > 0) {
                     const prepares = ajouterFichiersEnAttente(input.files);
+                    annoncerDepot(input.files, prepares);
                     if (onFichiersAjoutes) {
                         onFichiersAjoutes(prepares);
                     }
@@ -2916,6 +2980,7 @@
         reattacherBlobs: reattacherBlobs,
         // Drag & Drop
         initialiserDropZone: initialiserDropZone,
+        bilanDuDepot: bilanDuDepot,   // compte du dépôt (9 déc. 2026)
         // UI
         genererHTMLFileDAttente: genererHTMLFileDAttente,
         // Production globale
