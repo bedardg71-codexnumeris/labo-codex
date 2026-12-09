@@ -192,3 +192,41 @@ Aucun cas pris : les deux rouges du point 3 arrêtent la version, et retoucher l
 
 1. **Dans le nuage** : (a) le parcours « Évaluer » et l'étiquette « Description » de la dissection depuis « Conversion » ; (b) mesurer la fiche de la démo dont P passe au palier le plus bas, et décider si c'est l'arrondi au dixième qui la fait basculer (si oui, la question du repère, « < 65 » sur une valeur au dixième, peut remonter à Grégoire) ; (c) retoucher les six bancs du tableau du dessous.
 2. **Sur le Mac** : redémarrage, puis, sur le nouveau sommet, les huit bancs du § S4 un à un, puis le verdict complet directement (il a tenu à 82-85 % de bout en bout aujourd'hui).
+
+---
+
+## Troisième reprise (9 déc. 2026, 14 h 44 à 15 h 48) — VERDICT SUSPENDU par la garde de mémoire, rien n'est parti
+
+**Issue : verdict suspendu après 6a, aucun rouge hors base jusque-là.** La garde de mémoire a arrêté la suite après le demi-morceau 6a (mémoire libre 62 % → **45 %**) ; je ne l'ai pas forcée. `main` reste à `178165efd`, la 1.269.0 reste en ligne.
+
+**Dernier demi-morceau joué : 6a** (rapport reçu). **Reprise : au demi-morceau 6b**, après redémarrage, sur le **même sommet jugé `5cbfe1f74`** : l'état du verdict (11 passages) est gardé dans `~/Library/Caches/labo-codex-verdict/pw-morceaux/`. Ce rapport est poussé par un commit fait à côté (plomberie git) : l'arbre `../labo-codex-1.270.0` reste sur `5cbfe1f74`, le fichier du rapport y est seulement modifié, pour que la reprise ne remette pas l'état à zéro. Pour la mise en ligne, `main` avancera sur ce commit de rapport (il n'ajoute que ce fichier de `plans de travail/`, que le verdict ne sert pas), ou sur `5cbfe1f74` si on préfère le sommet jugé au chiffre près.
+
+### T1. Ouverture
+
+`origin/main` = `178165efd`, `origin/assemblage/1.270.0-2026-12-09` = `5cbfe1f74` (attendus), `main` ancêtre. `version.json` : 1.270.0, build `1209-1421`. Mac démarré à 14 h 43, secteur, 86 % libre. **Écart** : Google Chrome tournait, rouvert à l'ouverture de session (14 h 44) ; je ne l'ai pas fermé (environ 400 Mo, pas la cause principale de la baisse, voir T3). Arbre avancé de `fb66d6660` à `5cbfe1f74`, propre.
+
+### T2. Bancs, Vitest, équivalence
+
+18 bancs un à un sous WebKit, **tous verts** : les huit retouchés (`je-regarde-evaluer` 3/3, `seuils-une-source` 6/6, `golden-master-procedural-L2-0` 1/1, `pratiques-898` 1/1, `niveau-sans-seuils` 5/5, `materiel-dissection-1` 3/3, `materiel-dissection-sous-total` 3/3, `chaines-etapes-1149-lot-3b` 9/9) et les dix bancs `dissection` / `materiel-dissection-*`. Aucun banc ne porte `parcours-evaluer` dans son nom. Mémoire 87 % → 84 %. Vitest **14 014 / 14 014** ; équivalence **96** et **213 cas**.
+
+### T3. Verdict (1a à 6a)
+
+| Demi-morceau | Durée | Mémoire libre | Compresseur |
+|---|---|---|---|
+| 1a | 473 s | 86 → 82 % | 701 → 1 302 Mo |
+| 1b | 158 s | — | — |
+| 2a | 335 s | 80 → 65 % | 1 557 → 4 000 Mo |
+| 2b à 5b | 127 à 323 s chacun | 65 → 62 % | ~4 000 → 4 544 Mo |
+| 6a | 363 s | **62 → 45 %** | 4 544 → 6 616 Mo |
+
+Ce matin (même sommet de code à deux retouches près), 1a à 6a ont tenu à 84-85 %. La baisse se fait en deux marches, 2a et 6a, comme les gels de la mémoire accumulée déjà décrits au relais (cause non trouvée ; Chrome ouvert en plus).
+
+Rouges de 1a à 6a : **tous connus de la base** (`palette-evaluation-compacte:308`, `je-regarde-commentaires` B ×2, `groupe-nomme-son-cours-872b`, `je-regarde-lire-ta-classe` B ×2). Verts au second essai, hors base : `palette-evaluation-compacte` (bulle d'aide générale), `exports-2026-12-01` (A), `palette-evaluation-un-defilement-1214`, `temoin-enregistrement-lot-b` (360 et 768 px, sombre et clair ; déjà vu au passage de 14 h 06).
+
+### T4. Délégation
+
+Aucun cas.
+
+### T5. Pour la reprise
+
+Redémarrer le Mac, **quitter Chrome** avant de lancer, puis reprendre le verdict au demi-morceau **6b**, sommet `5cbfe1f74` inchangé (`LABO_RACINE=../labo-codex-1.270.0`, `suite-r2.sh` de `~/Library/Caches/labo-codex-verdict/assemblage-1.270.0/`). Ne PAS lancer `pas.sh 1 a` (il remettrait l'état à zéro).
