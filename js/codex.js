@@ -3589,6 +3589,14 @@ function _afficherAttentePartage(taille) {
 
 /** #994 : seulement quand le navigateur signale lui-même un manque d'espace (`QuotaExceededError`). */
 var MOTS_MANQUE_D_ESPACE = 'Ton appareil manque d\'espace : libères-en, puis réessaie.';
+/**
+ * 9 déc. 2026 (rapport de Grégoire, iPad, 1.269.0) : un codex de 766 Mo, la feuille de partage
+ * ouverte mais vide, puis AbortError ; enregistré après avoir libéré de l'espace. Le partage ne
+ * dit pas sa cause : la phrase reste au conditionnel. Exception à #994 (l'espace nommé seulement
+ * s'il est signalé), acceptée par Grégoire le 9 déc. 2026, 17 h 34.
+ */
+var MOTS_PARTAGE_VIDE = 'Si la feuille de partage est restée vide, vérifie l\'espace libre de ton iPad (Réglages › Général › Stockage).';
+var STRATEGIE_PARTAGE = 'partage (Enregistrer dans Fichiers)';
 
 function _direNonMisAJour(raison) {
     if (window.temoinEnregistrement) {
@@ -3708,7 +3716,9 @@ async function _ecrireLeCodexPrepare(resultat, reglage) {
         // navigateur le signale lui-même. Les autres refus (fenêtre de choix, partage,
         // téléchargement dit absent) ne disent pas leur cause : le message ne la devine pas.
         var manqueEspace = !!(sauvegarde.erreur && sauvegarde.erreur.name === 'QuotaExceededError');
-        var echec = reglage.echec(taille, manqueEspace);
+        // 9 déc. 2026 : le partage a échoué sans dire pourquoi ; l'espace libre est à vérifier.
+        var partageEchoue = !manqueEspace && sauvegarde.methode === 'echec' && sauvegarde.strategie === STRATEGIE_PARTAGE;
+        var echec = reglage.echec(taille, manqueEspace, partageEchoue);
         var geste = await uiDialogues.demanderAction({
             titre: echec.titre,
             message: echec.message,
@@ -3767,7 +3777,7 @@ async function _mettreAJourLeCodex(forcerDialogue) {
     var ecriture = await _ecrireLeCodexPrepare(resultat, {
         forcerDialogue: demanderOuEcrire,
         sansAdoption: copiesManquent,
-        echec: function(taille, manqueEspace) {
+        echec: function(taille, manqueEspace, partageEchoue) {
             // Le témoin le dit et reste ; le menu garde « pas à jour ».
             _direNonMisAJour('le fichier (' + taille + ') n\'a pas été enregistré. Tes données restent dans l\'application.');
             // Mots acceptés par Grégoire le 15 oct. 2026 (9 h 18, #994).
@@ -3775,6 +3785,7 @@ async function _mettreAJourLeCodex(forcerDialogue) {
                 titre: 'Codex non mis à jour',
                 message: 'Le fichier (' + taille + ') n\'a pas été enregistré. ' +
                          (manqueEspace ? MOTS_MANQUE_D_ESPACE + ' ' : '') +
+                         (partageEchoue ? MOTS_PARTAGE_VIDE + ' ' : '') +
                          'Tes données restent dans l\'application. ' +
                          'Si ça se répète, utilise « Signaler un bug » : le détail y sera.'
             };
@@ -3858,12 +3869,13 @@ async function ecrireCodexAPartAvantSuppression(premierePhrase) {
     var ecriture = await _ecrireLeCodexPrepare(resultat, {
         forcerDialogue: true,
         sansAdoption: true,
-        echec: function(taille, manqueEspace) {
+        echec: function(taille, manqueEspace, partageEchoue) {
             // Mots acceptés par Grégoire le 15 oct. 2026 (9 h 18, #994).
             return {
                 titre: 'Codex à part non écrit',
                 message: 'Le fichier (' + taille + ') n\'a pas été enregistré : rien n\'a été supprimé. ' +
                          (manqueEspace ? MOTS_MANQUE_D_ESPACE + ' ' : '') +
+                         (partageEchoue ? MOTS_PARTAGE_VIDE + ' ' : '') +
                          'Si ça se répète, utilise « Signaler un bug » : le détail y sera.'
             };
         }

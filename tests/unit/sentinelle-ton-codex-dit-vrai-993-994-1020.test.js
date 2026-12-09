@@ -166,7 +166,7 @@ function creerDb(initial = {}) {
  * refusée par `erreurEcriture` (un nom de DOMException). Les fenêtres sont journalisées ;
  * « Réessayer » n'est jamais choisi (demanderAction rend null : la fenêtre est fermée).
  */
-function monterCodex({ erreurEcriture, muter }) {
+function monterCodex({ erreurEcriture, muter, partage }) {
     const journal = { confirmations: [], fenetres: [], temoin: [] };
     const win = {
         addEventListener() {}, removeEventListener() {},
@@ -177,7 +177,9 @@ function monterCodex({ erreurEcriture, muter }) {
             nonEnregistre: (raison) => { journal.temoin.push(raison); },
             fermerSi() {}
         },
-        showSaveFilePicker: async () => ({
+        // 9 déc. 2026 : `partage` (un nom de DOMException) retire la fenêtre de choix ; c'est la
+        // feuille de partage de l'iPad qui refuse.
+        showSaveFilePicker: partage ? undefined : async () => ({
             createWritable: async () => ({
                 write: async () => { throw new DOMException('refus simulé', erreurEcriture); },
                 close: async () => {},
@@ -222,7 +224,10 @@ function monterCodex({ erreurEcriture, muter }) {
         creerDb({ h2026_productions: [{ id: 'P1', titre: 'Production fictive' }] }),
         { recupererBlob: async () => null, stockerBlob: async () => {} }, JSZip, undefined,
         (cb) => setTimeout(cb, 0), uiDialogues, undefined, setTimeout,
-        { userAgent: UA_MAC, userActivation: { isActive: true } },
+        Object.assign({ userAgent: UA_MAC, userActivation: { isActive: true } }, partage ? {
+            canShare: () => true,
+            share: async () => { throw new DOMException('refus simulé', partage); }
+        } : {}),
         { succes() {}, erreur() {}, info() {} });
     return { Codex: win.Codex, journal };
 }
@@ -242,8 +247,14 @@ async function mettreAJour(erreurEcriture, muter) {
     return journal;
 }
 
-async function codexAPart(erreurEcriture, muter) {
-    const { Codex, journal } = monterCodex({ erreurEcriture, muter });
+async function mettreAJourParLePartage(partage, muter) {
+    const { Codex, journal } = monterCodex({ partage, muter });
+    await Codex.actionEnregistrerSous();
+    return journal;
+}
+
+async function codexAPart(erreurEcriture, muter, partage) {
+    const { Codex, journal } = monterCodex({ erreurEcriture, muter, partage });
     const ecrit = await Codex.ecrireAPartAvantSuppression('Le trimestre Hiver 2032 sera supprimé.');
     return { ecrit, journal };
 }
@@ -302,7 +313,7 @@ describe('#994 · le codex à part : même règle, « rien n\'a été supprimé 
 
     it('break-test : sans la lecture de l\'erreur, le manque d\'espace se tait (rouge attendu)', async () => {
         const { journal } = await codexAPart('QuotaExceededError', (s) => s.replace(
-            'var echec = reglage.echec(taille, manqueEspace);', 'var echec = reglage.echec(taille, false);'));
+            'var echec = reglage.echec(taille, manqueEspace, partageEchoue);', 'var echec = reglage.echec(taille, false, partageEchoue);'));
         expect(journal.fenetres[0].message).not.toContain(ESPACE);
     });
 });
@@ -325,5 +336,44 @@ describe('#1020 · la fenêtre du codex à part dit ce que fera sa réouverture'
             "'Tes prochaines mises à jour n\\'y toucheront pas. ' +",
             "'Tes prochaines mises à jour n\\'y toucheront pas : il te permettra de revenir en arrière.' + '' +"));
         expect(journal.confirmations[0].message).not.toBe('Le trimestre Hiver 2032 sera supprimé.\n' + SUITE);
+    });
+});
+
+/* ---------- 9 déc. 2026 : la feuille de partage restée vide ---------- */
+
+const PARTAGE_VIDE = 'Si la feuille de partage est restée vide, vérifie l\'espace libre de ton iPad (Réglages › Général › Stockage).';
+
+describe('9 déc. 2026 · le partage échoue : l\'espace libre à vérifier, au conditionnel', () => {
+    it('partage refusé (AbortError) : la phrase, avant « Tes données restent » ; le témoin ne change pas', async () => {
+        const journal = await mettreAJourParLePartage('AbortError');
+        expect(journal.fenetres).toHaveLength(1);
+        expect(sansTaille(journal.fenetres[0].message)).toBe('Le fichier (<taille>) n\'a pas été enregistré. ' + PARTAGE_VIDE +
+            ' Tes données restent dans l\'application. ' + SIGNALER);
+        expect(journal.temoin[0]).not.toContain('partage');
+    });
+
+    it('partage refusé faute d\'espace signalé : la phrase du manque d\'espace seule', async () => {
+        const journal = await mettreAJourParLePartage('QuotaExceededError');
+        const message = journal.fenetres[0].message;
+        expect(message).toContain(ESPACE);
+        expect(message).not.toContain(PARTAGE_VIDE);
+    });
+
+    it('la fenêtre de choix (pas le partage) refuse : aucune phrase sur le partage', async () => {
+        const journal = await mettreAJour('NotAllowedError');
+        expect(journal.fenetres[0].message).not.toContain(PARTAGE_VIDE);
+    });
+
+    it('le codex à part, par le partage : la phrase, avant « Si ça se répète »', async () => {
+        const { ecrit, journal } = await codexAPart(undefined, undefined, 'AbortError');
+        expect(ecrit).toBe(false);
+        const f = journal.fenetres.find((x) => x.titre === 'Codex à part non écrit');
+        expect(sansTaille(f.message)).toBe('Le fichier (<taille>) n\'a pas été enregistré : rien n\'a été supprimé. ' + PARTAGE_VIDE + ' ' + SIGNALER);
+    });
+
+    it('break-test : sans la condition sur la stratégie, la fenêtre de choix la dirait aussi (rouge attendu)', async () => {
+        const journal = await mettreAJour('NotAllowedError', (c) => c.replace(
+            "sauvegarde.methode === 'echec' && sauvegarde.strategie === STRATEGIE_PARTAGE", "true"));
+        expect(journal.fenetres[0].message).toContain(PARTAGE_VIDE);
     });
 });
