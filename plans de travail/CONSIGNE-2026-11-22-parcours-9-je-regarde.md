@@ -79,13 +79,13 @@ La case de Marmotte Pétillante montre maintenant « 3 – Acquis » : c'est le 
 Bulle 10 « La note du cours ».
 (petit) C'est fait : tu as vu le niveau retenu et son historique.
 Dans la colonne « Note », Marmotte Pétillante avait « En attente » : il manquait un niveau à « La lecture stratégique ». Ses quatre autres cibles en avaient déjà un.
-Maintenant que chaque cible a un niveau retenu, sa note s'affiche : 69 %. Tant qu'une cible reste sans donnée, l'application ne chiffre pas la note : elle nomme ce qui manque.
+Maintenant que chaque cible a un niveau retenu, sa note s'affiche : 68,8 %. Tant qu'une cible reste sans donnée, l'application ne chiffre pas la note : elle nomme ce qui manque.
 → Touche « Suivant » (le tableau n'a pas de lien vers le profil : « Suivant » y mène le parcours)
 
 Bulle 11 « D'où vient la note ». Lieu : le profil de Marmotte Pétillante, section « Cibles ».
 (petit) C'est fait : tu as vu la note s'afficher au tableau.
 Tu es au profil de Marmotte Pétillante, à la section « Cibles ».
-La carte « Note du cours » donne 68,8 % : le profil garde la décimale que le tableau arrondit.
+La carte « Note du cours » donne aussi 68,8 % : le profil et le tableau disent le même chiffre.
 Son tableau détaille le calcul : pour chaque cible, le niveau retenu, ce qu'il vaut, son poids et sa part du total. « La rédaction », à « 2 – Ça y est presque », vaut 50 % ; les quatre autres, à « 3 – Acquis », valent 75 %.
 → Touche « Suivant »
 

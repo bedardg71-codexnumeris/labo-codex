@@ -55,7 +55,7 @@ Textes rédigés par Cowork d'après la mesure (`RAPPORT-2026-10-28-construction
 
 ✅ **Introduction et Sommative : validées par Grégoire le 28 oct. 2026 à 14 h 51** (« on garde »).
 
-> La note ne se construit pas de la même façon d'une pratique à l'autre. Le profil la montre à une décimale ; l'export pour Léa l'arrondit à l'entier.
+> La note ne se construit pas de la même façon d'une pratique à l'autre. Le profil la montre à une décimale, comme le tableau et l'export pour Léa.
 >
 > **Sommative.** La note est la moyenne de tes évaluations, chacune au poids de la pondération de sa production : une dissertation à 80 (40 %) et un examen à 90 (60 %) donnent (80 × 40 + 90 × 60) / 100 = 86. Seules comptent les copies évaluées et verrouillées ; un brouillon, une copie « Incomplet ; travail en cours » et une production diagnostique n'y entrent pas. Une production à pondération 0, comme un artefact de portfolio, n'y entre pas non plus ; une production facultative évaluée, si. Un travail non remis sort de la moyenne ; une copie non recevable y vaut 0. Pendant une reprise, l'originale compte jusqu'à ce que la reprise soit réévaluée et verrouillée. Un jeton de délai ne change rien à la note. Avec un « Verrou sur une évaluation », la note est plafonnée si cette évaluation reste sous son seuil. Sans aucune copie qui compte, la note n'est pas calculable : l'application ne met pas 0.
 

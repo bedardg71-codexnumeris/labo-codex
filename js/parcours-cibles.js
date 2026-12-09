@@ -187,7 +187,7 @@
             confirme: "C'est fait : tu as vu le niveau retenu et son historique.",
             lignes: [
                 ['n', "Dans la colonne « Note », Marmotte Pétillante avait « En attente » : il manquait un niveau à « La lecture stratégique ». Ses quatre autres cibles en avaient déjà un."],
-                ['n', "Maintenant que chaque cible a un niveau retenu, sa note s'affiche : 69\u00a0%. Tant qu'une cible reste sans donnée, l'application ne chiffre pas la note : elle nomme ce qui manque."],
+                ['n', "Maintenant que chaque cible a un niveau retenu, sa note s'affiche : 68,8\u00a0%. Tant qu'une cible reste sans donnée, l'application ne chiffre pas la note : elle nomme ce qui manque."],
                 ['c', "Touche « Suivant »"]
             ]
         },
@@ -196,7 +196,7 @@
             confirme: "C'est fait : tu as vu la note s'afficher au tableau.",
             lieu: "Tu es au profil de Marmotte Pétillante, à la section « Cibles ».",
             lignes: [
-                ['n', "La carte « Note du cours » donne 68,8\u00a0% : le profil garde la décimale que le tableau arrondit."],
+                ['n', "La carte « Note du cours » donne aussi 68,8\u00a0% : le profil et le tableau disent le même chiffre."],
                 ['n', "Son tableau détaille le calcul : pour chaque cible, le niveau retenu, ce qu'il vaut, son poids et sa part du total. « La rédaction », à « 2 – Ça y est presque », vaut 50\u00a0% ; les quatre autres, à « 3 – Acquis », valent 75\u00a0%."],
                 ['c', "Touche « Suivant »"]
             ]

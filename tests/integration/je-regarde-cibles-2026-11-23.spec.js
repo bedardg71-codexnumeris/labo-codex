@@ -13,7 +13,7 @@ import {
 //   A · la carte du panneau (un seul temps, sa ligne) ; les douze bulles, mot pour mot (les mots sont ceux de
 //       `ParcoursCibles.textes`, que la sentinelle confronte à la consigne), chaque forme à son tour ; ce que chaque
 //       bulle cite de l'écran, relu à l'écran (les cinq cibles et leurs poids, les critères essentiels, l'échelle, ✎,
-//       « Inscrire le niveau », les noms des productions, « 1er octobre 2025 », 69 %, 68,8 %, 50 % et 75 %) ; ce que
+//       « Inscrire le niveau », les noms des productions, « 1er octobre 2025 », 68,8 %, 50 % et 75 %) ; ce que
 //       « Remplir » pose ; la date de l'observation (celle de l'histoire, pas celle du jour) ; la bulle dans l'écran ;
 //       la fin (la suite suggérée, deux boutons) ; à la sortie de la démo, aucune clé hors de la démo ne change ;
 //       « Refaire » : seules les inscriptions de Marmotte Pétillante sur « La lecture stratégique » partent, et le
