@@ -80,24 +80,12 @@ function afficherAccueil() {
 const QUESTION_ORTHOPEDAGOGUE = 'Tu es orthopédagogue ?';
 
 /**
- * « L'accueil épuré » (consigne du 7 nov. 2026, esquisse 64) : « À propos » s'ouvre tant
- * qu'aucun trimestre n'existe : il porte « Par où commencer ? », dont le nouveau venu a besoin.
- * Ensuite, il garde le choix de la personne (préférence `banniereAccueilRepliee`). Le trimestre
- * de la démo ne compte pas.
- * Décision de Grégoire, 27 nov. 2026 (15 h 29) : avec un trimestre, la carte est REPLIÉE tant que
- * la personne ne l'a pas ouverte elle-même (elle prend beaucoup de place et s'imposait). Seul un
- * `false` enregistré, écrit quand on l'ouvre, la garde ouverte ; aucune préférence n'est réécrite.
+ * « À propos » se replie (Grégoire, 8 déc. 2026, 19 h 02) : ouvert la première fois, puis il garde le choix
+ * de la personne (préférence `banniereAccueilRepliee`, globale, la même dans les trois vues). Remplace la
+ * décision du 27 nov. (replié d'office dès qu'un trimestre existe). Aucune préférence n'est réécrite.
  */
 function aproposReplie() {
-    const trimestres = typeof window.obtenirTrimestres === 'function' ? window.obtenirTrimestres() : [];
-    const aUnTrimestre = trimestres.some((t) => t && t.id !== 'demo');
-    if (!aUnTrimestre) return false;
-    return !((typeof obtenirPreference === 'function') && obtenirPreference('banniereAccueilRepliee') === false);
-}
-
-function aUnTrimestreReel() {
-    const trimestres = typeof window.obtenirTrimestres === 'function' ? window.obtenirTrimestres() : [];
-    return trimestres.some((t) => t && t.id !== 'demo');
+    return (typeof obtenirPreference === 'function') && obtenirPreference('banniereAccueilRepliee') === true;
 }
 
 function genererPortesCommencer() {
@@ -123,85 +111,73 @@ function genererPortesCommencer() {
 }
 
 /* « Aujourd'hui » (8 déc. 2026, décisions de Grégoire du 7 déc., 21 h 38, et du 8 déc., 5 h 50 et 8 h 05) :
-   « À propos » en bas, en quatre colonnes, toujours ouvert ; « Par où commencer ? » en haut tant qu'aucun
-   trimestre n'existe, puis en bas avec « À propos ». `portes` dit si les portes restent dans la carte. */
-// La devise de « À propos », écrite une seule fois : la vue simple la lit ici (essai, 8 déc. 2026).
-const APROPOS_DEVISE = 'Suivre l’apprentissage. Soutenir l’enseignement.';
-window.APROPOS_DEVISE = APROPOS_DEVISE;
-
+   « À propos » en bas, en quatre colonnes. ↻ 8 déc., 19 h 13 (Grégoire) : « Par où commencer ? » (les trois métiers)
+   toujours en bas de la page, sous « À propos », hors de la carte qui se replie. `portes` ne sert plus qu'à l'accueil
+   de secours (sans « Aujourd'hui »).
+   8 déc. 2026, 19 h 02 (Grégoire) : le même texte dans les trois vues (étendue, simple, orthopédagogie), écrit
+   ici une seule fois ; `id` distingue les cartes, qui peuvent coexister dans la page. Repliable partout. La
+   devise part : elle est dans le logo. */
 function genererBanniereBienvenue(options) {
-    const quatreColonnes = !!(options && options.quatreColonnes);
-    const avecPortes = !quatreColonnes || !!(options && options.portes);
-    const replie = quatreColonnes ? false : aproposReplie();
-
-    // La colonne de droite : texte du 16 nov. 2026. Le lien vit HORS de la boîte `.banniere-bienvenue-acces`
-    // (ses liens y sont dorés) : il se présente comme « Assistance » et « Guides pédagogiques ».
-    const paragrapheCommunaute = `
-            <div class="apropos-communaute">
-                <div class="banniere-bienvenue-acces">
-                    <p><strong>Envie d’en parler avec des collègues ?</strong> L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique Labo Codex. Enseignant·es et conseiller·ères pédagogiques y réfléchissent ensemble à leur pratique et construisent du matériel pédagogique et disciplinaire à partager.</p>
-                </div>
-                <ul class="apropos-liens banniere-bienvenue-actions">
-                    <li><a class="apropos-lien" href="https://www.aqpc.qc.ca/fr/cop-labocodex" target="_blank" rel="noopener noreferrer">Joindre la communauté<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a></li>
-                </ul>
-            </div>`;
+    const o = options || {};
+    const quatreColonnes = !!o.quatreColonnes;
+    const avecPortes = !quatreColonnes || !!o.portes;
+    const id = o.id || 'banniere-bienvenue';
+    const replie = aproposReplie();
 
     return `
-        <div class="banniere-bienvenue carte ${replie ? 'est-replie' : ''}${quatreColonnes ? ' banniere-bienvenue--quatre' : ''}" id="banniere-bienvenue">
-            ${quatreColonnes ? '<h2 class="banniere-bienvenue-titre banniere-bienvenue-titre--fixe">À propos</h2>' : `<button type="button" class="banniere-bienvenue-toggle" data-action="basculerBanniereBienvenue" aria-expanded="${replie ? 'false' : 'true'}" aria-controls="banniere-bienvenue-corps">
+        <div class="banniere-bienvenue carte ${replie ? 'est-replie' : ''}${quatreColonnes ? ' banniere-bienvenue--quatre' : ''}${o.classe ? ` ${o.classe}` : ''}" id="${id}">
+            <h2 class="banniere-bienvenue-tete"><button type="button" class="banniere-bienvenue-toggle" data-action="basculerBanniereBienvenue" aria-expanded="${replie ? 'false' : 'true'}" aria-controls="${id}-corps">
                 <span class="banniere-bienvenue-titre">À propos</span>
                 <span class="banniere-chevron" aria-hidden="true"></span>
-            </button>`}
-            <div id="banniere-bienvenue-corps" class="banniere-bienvenue-corps">
-            <h2 class="apropos-devise">${APROPOS_DEVISE}</h2>
+            </button></h2>
+            <div id="${id}-corps" class="banniere-bienvenue-corps">
             <div class="apropos-colonnes">
                 <section>
                     <h3 class="apropos-intertitre">Ce que fait l’application</h3>
-                    <p>Préparer ton cours, saisir les présences, évaluer les travaux, gérer les notes : ces gestes professionnels te sont familiers. Labo Codex les réunit dans un seul outil et en garde une mémoire que tu peux consulter quand tu veux. Semaine après semaine, elle t’offre un recul sur ta classe : tu vois non seulement comment ton groupe évolue et répond à ce que tu proposes, mais aussi où en est précisément chaque étudiant·e. Accompagner chacun·e avec bienveillance est exigeant : l’outil t’aide à y parvenir sans y laisser ta peau.</p>
+                    <p>Préparer tes cours, saisir les présences, évaluer les travaux, gérer les notes : ces gestes professionnels te sont familiers ? Luciole les réunit dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux. Semaine après semaine, l’application t’offre un recul sur ta classe : tu vois non seulement comment ton groupe évolue et répond à ce que tu proposes, mais aussi où en est précisément chaque étudiant·e.</p>
                 </section>
                 <section>
-                    <h3 class="apropos-intertitre">Le jugement humain</h3>
-                    <p>Il n’y a aucune intelligence artificielle dans l’application et aucune décision n’est prise à ta place. L’outil éclaire ton jugement professionnel, il ne le remplace pas. Il n’impose aucune pratique : tu le règles selon la tienne. Et si tu pratiques une notation alternative, il convertit tes résultats en note chiffrée finale, sans tableur.</p>
+                    <h3 class="apropos-intertitre">Une intelligence 100 % biologique : la tienne</h3>
+                    <p>Luciole a été conçue par un humain avec l’aide d’une intelligence artificielle, mais il n’y a aucune IA dans l’application et aucune décision n’est prise à ta place. Si tu pratiques une notation alternative, l’outil convertit tes résultats en note chiffrée finale, sans tableur. Il n’impose aucune pratique : tu le règles selon la tienne. Tes notes finales s’exportent aisément vers le système de gestion scolaire de ton collège.</p>
                 </section>
                 <section>
-                    <h3 class="apropos-intertitre">Un outil indépendant</h3>
-                    <p>Labo Codex fonctionne sur ton ordinateur, ta tablette et même ton téléphone. Pour passer de l’un à l’autre, tu enregistres ton codex, un fichier que tu transportes sur une clé USB ou dans ton nuage personnel. Conçu pour rester indépendant des géants du numérique, Labo Codex te laisse libre de tes choix sans t’isoler : tes notes finales s’exportent vers le système de gestion scolaire de ton collège.</p>
+                    <h3 class="apropos-intertitre">Un outil indépendant et gratuit</h3>
+                    <p>L’application fonctionne sur ton ordinateur, ta tablette et même ton téléphone. Pour passer de l’un à l’autre, tu utilises un fichier (le codex) que tu gardes sur une clé USB ou dans ton nuage personnel. Il n’y a ni frais, ni abonnement, ni publicité. Luciole (anciennement Labo Codex) est en bêta publique : ton expérience influence son développement. <button type="button" class="apropos-lien-texte" data-action="ouvrirModalRapportBug">Envoie tes commentaires</button> !</p>
                 </section>
                 <section>
-                    <h3 class="apropos-intertitre">Un accès gratuit et sécuritaire</h3>
-                    <p>Labo Codex est en bêta publique depuis le 3 juin 2026 : ton expérience influence sa construction. Pour entrer, tu donnes ton adresse de courriel et tu reçois un code. C’est la seule information que tu transmets. Tout le reste demeure dans le navigateur de ton appareil, protégé comme le reste de ton ordinateur par ton mot de passe de session et tes sauvegardes habituelles. Il n’y a ni frais, ni abonnement, ni publicité.</p>
+                    <h3 class="apropos-intertitre">Un accès sécuritaire</h3>
+                    <p>Pour entrer, tu donnes ton adresse courriel et tu reçois un code : c’est la seule information que tu transmets. Tes autres données ne passent par aucun serveur. Elles demeurent dans ton navigateur, protégées comme le reste de ton appareil par ton mot de passe de session et tes sauvegardes personnelles.</p>
                 </section>
             </div>
-            <div class="apropos-deux apropos-avec-filet">
-                <div class="apropos-concepts">
-                    <p><strong>Besoin d’un coup de main ?</strong> L’aide est accessible dans l’application, sous « Assistance ». Des parcours assistés t’y montrent les gestes un à un. Les guides pédagogiques sont là si tu veux aller plus loin.</p>
-                    <ul class="apropos-liens banniere-bienvenue-actions">
-                        <li><button type="button" class="apropos-lien" data-action="ouvrirPanneauAssistance">Assistance</button></li>
-                        <li><button type="button" class="apropos-lien" data-action="naviguerAccueilCarte" data-param="labo|labo-accompagnement">Guides pédagogiques</button></li>
-                    </ul>
-                </div>
-                ${paragrapheCommunaute}
+            <div class="apropos-aide apropos-avec-filet">
+                <p><strong>Besoin d’un coup de main ?</strong> L’aide est accessible dans l’application, sous « Assistance ». Des parcours assistés te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin. L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique d’utilisateurs de Luciole. Ses membres réfléchissent ensemble à leur pratique et construisent du matériel didactique et disciplinaire à partager. Ça t’<a class="apropos-lien-texte" href="https://www.aqpc.qc.ca/fr/cop-labocodex" target="_blank" rel="noopener noreferrer">intéresse<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a> ?</p>
+                <ul class="apropos-liens banniere-bienvenue-actions">
+                    <li><button type="button" class="apropos-lien" data-action="ouvrirPanneauAssistance">Assistance</button></li>
+                    <li><button type="button" class="apropos-lien" data-action="naviguerAccueilCarte" data-param="labo|labo-accompagnement">Guides pédagogiques</button></li>
+                </ul>
             </div>
             ${avecPortes ? `<div class="apropos-avec-filet">${genererPortesCommencer()}
             </div>` : ''}
-            </div>
             </div>
         </div>
     `;
 }
 
 /**
- * Replie ou déplie « À propos ». L'état (préférence UI globale, non namespacée par
- * trimestre) est mémorisé via le système de préférences. Le <button> natif gère
- * Entrée/Espace et le focus ; seul le corps se masque, la barre de titre reste visible.
+ * Replie ou déplie « À propos ». L'état (préférence UI globale, non namespacée par trimestre) est
+ * mémorisé et appliqué à toutes les cartes « À propos » de la page (une par vue). Le <button> natif
+ * gère Entrée/Espace et le focus ; seul le corps se masque, la barre de titre reste visible.
+ * Le dispatcher passe le bouton touché ; sans lui, la carte de la vue étendue.
  */
-function basculerBanniereBienvenue() {
-    const banniere = document.getElementById('banniere-bienvenue');
-    if (!banniere) return;
-    const replie = !banniere.classList.contains('est-replie');
-    banniere.classList.toggle('est-replie', replie);
-    const toggle = banniere.querySelector('.banniere-bienvenue-toggle');
-    if (toggle) toggle.setAttribute('aria-expanded', replie ? 'false' : 'true');
+function basculerBanniereBienvenue(bouton) {
+    const source = (bouton && bouton.closest && bouton.closest('.banniere-bienvenue')) || document.getElementById('banniere-bienvenue');
+    if (!source) return;
+    const replie = !source.classList.contains('est-replie');
+    document.querySelectorAll('.banniere-bienvenue').forEach((banniere) => {
+        banniere.classList.toggle('est-replie', replie);
+        const toggle = banniere.querySelector('.banniere-bienvenue-toggle');
+        if (toggle) toggle.setAttribute('aria-expanded', replie ? 'false' : 'true');
+    });
     if (typeof definirPreference === 'function') {
         definirPreference('banniereAccueilRepliee', replie);
     }
@@ -269,36 +245,33 @@ function afficherAccueilContenu(conteneur) {
     }
 
     conteneur.innerHTML = `
-        ${aujourdhui ? `${aUnTrimestreReel() ? '' : `<section class="accueil-portes-haut">${genererPortesCommencer()}</section>`}${aujourdhui}` : `${genererBanniereBienvenue()}
+        ${aujourdhui ? aujourdhui : `${genererBanniereBienvenue()}
 
         <div class="accueil-section-label">Tâches</div>
         <div class="accueil-grille-actions">
             ${TACHES.map(genererTache).join('')}
         </div>`}
-        ${aujourdhui ? genererBanniereBienvenue({ quatreColonnes: true, portes: aUnTrimestreReel() }) : ''}
+        ${aujourdhui ? `${genererBanniereBienvenue({ quatreColonnes: true, portes: false })}
+        <section class="accueil-portes-bas">${genererPortesCommencer()}</section>` : ''}
 
         <footer class="accueil-pied">
             <div class="accueil-pied-moitie accueil-pied-application">
+                <img src="img/luciole-logo-sur-sombre.svg" alt="Luciole. Suivre l’apprentissage, soutenir l’enseignement" class="accueil-pied-logo accueil-pied-logo--luciole accueil-pied-logo--sombre" width="380" height="160"><img src="img/luciole-logo-sur-clair.svg" alt="Luciole. Suivre l’apprentissage, soutenir l’enseignement" class="accueil-pied-logo accueil-pied-logo--luciole accueil-pied-logo--clair" width="380" height="160">
                 <div class="accueil-pied-texte">
-                    <div class="accueil-pied-ligne">
-                        <span class="accueil-pied-version">Bêta publique ${version}${build ? ` <span class="accueil-pied-build">· <span class="u-lecteur-ecran">build </span>${build}</span>` : ''}</span>
-                        <button type="button" class="accueil-pied-lien" data-action="afficherModalNouveautes">Nouveautés<span class="pastille-nouveautes" data-annonce=" (disponibles)"></span></button>
-                    </div>
-                    <span class="accueil-pied-tagline">Suivre l’apprentissage, soutenir l’enseignement.</span>
+                    <span class="accueil-pied-version">Bêta publique ${version}${build ? ` <span class="accueil-pied-build">· <span class="u-lecteur-ecran">build </span>${build}</span>` : ''}</span>
+                    <button type="button" class="accueil-pied-lien" data-action="afficherModalNouveautes">Nouveautés<span class="pastille-nouveautes" data-annonce=" (disponibles)"></span></button>
                 </div>
-                <img src="img/labo-codex-logo-blanc.svg" alt="Labo Codex" class="accueil-pied-logo">
             </div>
             <div class="accueil-pied-moitie accueil-pied-codex-numeris">
-                <a href="https://codexnumeris.org" target="_blank" rel="noopener noreferrer" class="accueil-pied-logo-link">
-                    <img src="img/logo-codex-numeris.svg" alt="Codex Numeris" class="accueil-pied-logo">
-                </a>
                 <div class="accueil-pied-texte">
                     <a href="https://codexnumeris.org" target="_blank" rel="noopener noreferrer" class="accueil-pied-lien">Le blog : codexnumeris.org<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a>
                     <span class="accueil-pied-tagline">Réfléchir, expérimenter, partager.</span>
                 </div>
+                <a href="https://codexnumeris.org" target="_blank" rel="noopener noreferrer" class="accueil-pied-logo-link">
+                    <img src="img/logo-codex-numeris.svg" alt="Codex Numeris" class="accueil-pied-logo">
+                </a>
             </div>
         </footer>
-        <p class="accueil-credit-police">Police et logo Luciole : Luciole © Laurent Bourcellier et Jonathan Perez, 2019, <a href="https://www.luciole-vision.com/" target="_blank" rel="noopener noreferrer">luciole-vision.com</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY 4.0<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a>.</p>
     `;
 
     // 11 nov. 2026 (Grégoire, 7 h 25) : la pastille d'« Accueil » se répète à côté de « Nouveautés »,
@@ -510,6 +483,7 @@ window.initialiserAccueil = initialiserAccueil;
 window.definirModeExpert = definirModeExpert;
 window.naviguerAccueilCarte = naviguerAccueilCarte;
 window.basculerBanniereBienvenue = basculerBanniereBienvenue;
+window.genererBanniereBienvenue = genererBanniereBienvenue;   // la vue simple et l'accueil d'orthopédagogie la lisent (8 déc. 2026)
 window.ouvrirWizardPratique = ouvrirWizardPratique;
 window.commencerParLeTrimestre = commencerParLeTrimestre;
 window.explorerDonneesDemo = explorerDonneesDemo;

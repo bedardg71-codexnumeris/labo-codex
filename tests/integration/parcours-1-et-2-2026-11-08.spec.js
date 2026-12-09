@@ -145,7 +145,7 @@ test('panneau : titre, phrase, « Tes parcours », les parcours à faire, l’ai
     await expect(p.locator('.assistance-parcours-titre')).toHaveCount(await nParcours(page));
     expect(await deuxPremiers(p.locator('.assistance-parcours-titre'))).toEqual(['Découvrir', 'Mettre ta classe en place']);
     expect(await deuxPremiers(p.locator('.assistance-parcours-ligne'))).toEqual([
-        "Ce que Labo Codex te montre avant d'entrer en classe, sur une classe de démonstration.",
+        "Ce que Luciole te montre avant d'entrer en classe, sur une classe de démonstration.",
         "De ton trimestre à ta première saisie de présences : ta classe d'un coup d'œil."
     ]);
     expect(await deuxPremiers(p.locator('.assistance-parcours-etat'))).toEqual(['À faire', 'À faire']);

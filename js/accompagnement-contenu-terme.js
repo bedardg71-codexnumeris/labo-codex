@@ -364,7 +364,7 @@ const GLOSSAIRE = {
         terme: 'SOLO',
         categorie: 'Cadre théorique',
         etape: 'observation',
-        definition: 'Structure of Observed Learning Outcomes, développée par Biggs and Collis (1982). Taxonomie qui décrit la complexité croissante des réponses d\'apprentissage : préstructurel, unistructurel, multistructurel, relationnel, abstrait étendu. Dans Labo Codex, la taxonomie SOLO fonde les niveaux IDME et le dépistage des actions cognitives.',
+        definition: 'Structure of Observed Learning Outcomes, développée par Biggs and Collis (1982). Taxonomie qui décrit la complexité croissante des réponses d\'apprentissage : préstructurel, unistructurel, multistructurel, relationnel, abstrait étendu. Dans Luciole, la taxonomie SOLO fonde les niveaux IDME et le dépistage des actions cognitives.',
         voir: 'Labo › Observation'
     },
 
@@ -409,7 +409,7 @@ const GLOSSAIRE = {
         terme: 'Alignement pédagogique',
         categorie: 'Planification',
         etape: 'competence',
-        definition: 'Le lien de cohérence entre ce que tu vises (compétence, connaissances), comment tu l\'enseignes (activités, soutien) et comment tu le vérifies (évaluations). La carte mentale de Labo Codex rend ces liens visibles et signale les incohérences — un objectif sans production liée, une connaissance sans évaluation prévue. Ces alertes sont des pistes de réflexion, pas des erreurs à corriger.',
+        definition: 'Le lien de cohérence entre ce que tu vises (compétence, connaissances), comment tu l\'enseignes (activités, soutien) et comment tu le vérifies (évaluations). La carte mentale de Luciole rend ces liens visibles et signale les incohérences — un objectif sans production liée, une connaissance sans évaluation prévue. Ces alertes sont des pistes de réflexion, pas des erreurs à corriger.',
         voir: 'Conception › Alignement'
     },
 

@@ -90,6 +90,11 @@ describe('M1 · les cinq modèles prédéfinis ne bougent pas', () => {
         // ↻ 3 déc. 2026 (retouches du lot des points « i » : une seule liste de noms de familles). Même procédé.
         expect(avant28['SPE-simple'].description).toBe('Pour débuter avec la pratique Par spécifications');
         avant28['SPE-simple'].description = 'Pour débuter avec PAN – Spécifications';
+        // ↻ 8 déc. 2026 (le nom « Luciole ») : l'auteur des modèles fournis passe de « Labo Codex » à « Luciole ». Même procédé.
+        const ANCIEN = { 'Luciole': 'Labo Codex', 'Gabarit Luciole': 'Gabarit Labo Codex', 'Demo Luciole': 'Demo Labo Codex' };
+        Object.values(avant28).forEach((m) => {
+            if (m && m.auteur !== undefined) { expect(Object.keys(ANCIEN)).toContain(m.auteur); m.auteur = ANCIEN[m.auteur]; }
+        });
         expect(createHash('sha256').update(JSON.stringify(avant28)).digest('hex')).toBe(EMPREINTE_MODELES);
     });
     it('aucun modèle prédéfini n\'est de la famille « cibles », aucun ne porte d\'ensemble de cibles', () => {

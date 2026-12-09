@@ -3823,7 +3823,7 @@ function texteNombreCommentaires(n) {
 function ligneCartoucheBibliotheque(cartouche, auteurActif) {
     const parts = [texteNombreCommentaires(compterCommentairesCartouche(cartouche))];
     const auteur = (cartouche.metadata_cc && cartouche.metadata_cc.auteur_original) || cartouche.auteur || '';
-    if (auteur && auteur !== auteurActif) parts.push('par ' + auteur);
+    if (auteur && auteur !== auteurActif) parts.push('par ' + (window.BibliothequeUI ? window.BibliothequeUI.auteurAffiche(auteur) : auteur));
     return parts.join(' · ');
 }
 

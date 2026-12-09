@@ -55,7 +55,7 @@ test('bouton Soutenir : ouvre la modale avec le bon contenu + liens', async ({ p
 
     const modal = page.locator('#modalSoutien');
     await expect(modal).toHaveClass(/\bactif\b/);
-    await expect(page.locator('#modalSoutien-titre')).toHaveText('Soutenir Labo Codex');
+    await expect(page.locator('#modalSoutien-titre')).toHaveText('Soutenir Luciole');
 
     // Les trois blocs (refonte #815, 10 sept. 2026 : « S'impliquer dans la
     // communauté » et « Soutenir financièrement » sont devenus « Avec ton temps »
@@ -67,7 +67,7 @@ test('bouton Soutenir : ouvre la modale avec le bon contenu + liens', async ({ p
     await expect(modal).toContainText('Offrir un abonnement de soutien'); // item ajouté (révision)
 
     // Le blogue dit sur QUOI il porte — demandé par Grégoire le 10 sept.
-    await expect(modal).toContainText('procédures, trucs et astuces de Labo Codex');
+    await expect(modal).toContainText('procédures, trucs et astuces de Luciole');
     await expect(modal).toContainText('analyses critiques sur la technologie, la pédagogie et l\'éducation');
 
     // Trois blocs cadrés, et deux colonnes qui les portent.
@@ -77,11 +77,8 @@ test('bouton Soutenir : ouvre la modale avec le bon contenu + liens', async ({ p
     // Le bleu ne sert plus qu'aux liens : aucun titre de bloc n'est un lien.
     await expect(modal.locator('.soutien-bloc-titre a')).toHaveCount(0);
 
-    // CoP : lien externe AQPC (la CoP n'est pas une section interne) — sécurité rel/target.
-    const lienCoP = modal.locator('a[href="https://www.aqpc.qc.ca/fr/cop-labocodex"]');
-    await expect(lienCoP).toHaveCount(1);
-    await expect(lienCoP).toHaveAttribute('target', '_blank');
-    await expect(lienCoP).toHaveAttribute('rel', 'noopener noreferrer');
+    // 8 déc. 2026 : la communauté de pratique (AQPC) est retirée ; elle sera renommée cet hiver.
+    await expect(modal.locator('a[href*="cop-labocodex"]')).toHaveCount(0);
 
     // Liens du portail Codex Numeris câblés (révision) — destinations exactes + rel.
     for (const href of [

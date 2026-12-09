@@ -355,7 +355,7 @@
         if (typeof obtenirIdentiteCCUtilisateur === 'function') {
             return { nom: obtenirIdentiteCCUtilisateur() };
         }
-        return { nom: 'Utilisateur de Labo Codex' };
+        return { nom: 'Utilisateur de Luciole' };
     }
 
     /**

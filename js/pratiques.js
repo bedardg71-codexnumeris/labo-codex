@@ -995,7 +995,7 @@ async function afficherListePratiquesSidebar() {
         const estSelectionnee = p.id === pratiqueSelectionneeId;
         const activeClass = estSelectionnee ? ' active' : '';
         const nomAffiche = p.nom || p.id;
-        const auteur = p.auteur ? `par ${p.auteur}` : '';
+        const auteur = p.auteur ? `par ${window.BibliothequeUI ? window.BibliothequeUI.auteurAffiche(p.auteur) : p.auteur}` : '';
 
         html += `
             <div class="sidebar-item${activeClass}" data-action="chargerConfigurationPratique" data-param="${p.id}">

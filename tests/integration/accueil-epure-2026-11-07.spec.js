@@ -52,33 +52,40 @@ async function poserUnTrimestre(page) {
 }
 
 // ↻ 8 déc. 2026 (« Aujourd'hui et tes outils », décision de Grégoire) : « Par où commencer ? » monte en haut tant qu'aucun
-// trimestre n'existe ; « À propos » descend au bas de l'accueil, toujours ouvert, en quatre colonnes, sans boîte.
-test('« À propos » : la devise, quatre intertitres, trois liens ; « Par où commencer ? » en haut et ses trois vrais boutons', async ({ page }) => {
+// trimestre n'existe ; « À propos » descend au bas de l'accueil, en quatre colonnes, sans boîte.
+// ↻ 8 déc. 2026, 19 h 02 (Grégoire) : repliable, ouvert la première fois ; la devise part (elle est dans le logo).
+test('« À propos » : repliable et ouvert, sans devise, quatre intertitres, deux liens ; « Par où commencer ? » en bas et ses trois vrais boutons', async ({ page }) => {
     await ouvrirAccueilVide(page, 1180);
     const lu = await page.evaluate(() => {
         const b = document.getElementById('banniere-bienvenue');
         const haut = document.getElementById('accueil-contenu');
         const txt = (racine, sel) => [...racine.querySelectorAll(sel)].map((e) => e.textContent.replace(/\s+/g, ' ').trim());
         return {
-            repliable: !!b.querySelector('.banniere-bienvenue-toggle'),
+            repliable: !!b.querySelector('h2 > .banniere-bienvenue-toggle[aria-expanded="true"]'),
+            ouvert: !b.classList.contains('est-replie'),
             devise: txt(b, '.apropos-devise'),
             intertitres: txt(b, '.apropos-intertitre'),
             liens: txt(b, '.apropos-lien'),
             label: txt(haut, '.accueil-section-label'),
             boutons: [...haut.querySelectorAll('.accueil-porte button')].map((e) => [e.tagName, e.textContent.trim(), e.className.includes('btn')]),
-            portesAvant: !!(document.querySelector('.accueil-porte').compareDocumentPosition(document.getElementById('auj-racine')) & Node.DOCUMENT_POSITION_FOLLOWING),
+            portesApres: !!(b.compareDocumentPosition(document.querySelector('.accueil-porte')) & Node.DOCUMENT_POSITION_FOLLOWING),
+            portesDansLaCarte: !!b.querySelector('.accueil-porte'),
             aproposApres: !!(document.getElementById('auj-racine').compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING),
             corps: b.textContent
         };
     });
-    expect(lu.repliable, 'toujours ouvert').toBe(false);
-    expect(lu.devise).toEqual(['Suivre l’apprentissage. Soutenir l’enseignement.']);
-    expect(lu.intertitres).toEqual(['Ce que fait l’application', 'Le jugement humain', 'Un outil indépendant', 'Un accès gratuit et sécuritaire']);
+    expect(lu.repliable, 'un bouton dans le titre').toBe(true);
+    expect(lu.ouvert, 'ouvert la première fois').toBe(true);
+    expect(lu.devise).toEqual([]);
+    expect(lu.corps).not.toContain('Suivre l’apprentissage');
+    expect(lu.intertitres).toEqual(['Ce que fait l’application', 'Une intelligence 100 % biologique : la tienne', 'Un outil indépendant et gratuit', 'Un accès sécuritaire']);   // 8 déc. 2026
     expect(lu.corps).not.toContain('Bienvenue dans Labo Codex');
-    expect(lu.liens).toEqual(['Assistance', 'Guides pédagogiques', 'Joindre la communauté (s’ouvre dans un nouvel onglet)']);
+    expect(lu.liens).toEqual(['Assistance', 'Guides pédagogiques']);   // 8 déc. 2026 : la communauté de pratique est retirée (renommée cet hiver)
     expect(lu.label).toEqual(['Par où commencer ?']);
     expect(lu.boutons).toEqual([['BUTTON', 'Commencer', true], ['BUTTON', 'Commencer', true], ['BUTTON', 'Explorer', true]]);
-    expect(lu.portesAvant, 'sans trimestre, les portes avant « Aujourd’hui »').toBe(true);
+    // ↻ 8 déc. 2026, 19 h 13 (Grégoire) : les trois métiers au bas de la page, sous « À propos », hors de la carte qui se replie.
+    expect(lu.portesApres, 'les portes après « À propos »').toBe(true);
+    expect(lu.portesDansLaCarte, 'hors de la carte').toBe(false);
     expect(lu.aproposApres, '« À propos » après « Aujourd’hui »').toBe(true);
 
     // Quatre colonnes à 1180, deux sous 1024, une sous 820.
@@ -88,11 +95,39 @@ test('« À propos » : la devise, quatre intertitres, trois liens ; « Par où 
     expect(await colonnes()).toBe(1);
 });
 
-test('avec un trimestre, « Par où commencer ? » descend sous « Aujourd’hui »', async ({ page }) => {
+// 8 déc. 2026, 19 h 02 (Grégoire) : « À propos » garde le choix de la personne, et ce choix vaut pour les trois vues.
+test('« À propos » se replie, garde ce choix au retour et le partage avec la vue simple', async ({ page }) => {
+    await ouvrirAccueilVide(page, 1180);
+    await poserUnTrimestre(page);
+    const bouton = page.locator('#banniere-bienvenue .banniere-bienvenue-toggle');
+    await expect(page.locator('#banniere-bienvenue')).not.toHaveClass(/est-replie/);
+    await bouton.click();
+    await expect(page.locator('#banniere-bienvenue')).toHaveClass(/est-replie/);
+    await expect(bouton).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#banniere-bienvenue .apropos-colonnes')).toBeHidden();
+    expect(await page.evaluate(() => window.obtenirPreference('banniereAccueilRepliee'))).toBe(true);
+    await page.evaluate(() => window.afficherAccueil());
+    await expect(page.locator('#banniere-bienvenue'), 'replié au retour').toHaveClass(/est-replie/);
+    // La vue simple lit la même source et le même choix.
+    const vs = await page.evaluate(() => {
+        const hote = document.createElement('div');
+        hote.innerHTML = window.genererBanniereBienvenue({ quatreColonnes: true, portes: false, id: 'vs-apropos', classe: 'vs-apropos' });
+        const b = hote.firstElementChild;
+        return { replie: b.classList.contains('est-replie'), corps: b.querySelector('.banniere-bienvenue-toggle').getAttribute('aria-controls'), portes: !!b.querySelector('.accueil-porte') };
+    });
+    expect(vs).toEqual({ replie: true, corps: 'vs-apropos-corps', portes: false });
+    await bouton.click();
+    await expect(page.locator('#banniere-bienvenue')).not.toHaveClass(/est-replie/);
+    expect(await page.evaluate(() => window.obtenirPreference('banniereAccueilRepliee'))).toBe(false);
+});
+
+test('avec un trimestre, « Par où commencer ? » reste au bas de la page, visible même « À propos » replié', async ({ page }) => {
     await ouvrirAccueilVide(page, 1180);
     await poserUnTrimestre(page);
     const apres = await page.evaluate(() => !!(document.getElementById('auj-racine').compareDocumentPosition(document.querySelector('.accueil-porte')) & Node.DOCUMENT_POSITION_FOLLOWING));
     expect(apres).toBe(true);
+    await page.locator('#banniere-bienvenue .banniere-bienvenue-toggle').click();
+    await expect(page.locator('.accueil-portes-bas .accueil-porte').first()).toBeVisible();
 });
 
 test('plus d\'« Utilitaires » ni d\'« Aide » : ni case « Données démo » ni case « Assistance »', async ({ page }) => {
@@ -194,19 +229,20 @@ test('pied de page : deux moitiés symétriques autour d\'un filet, logos à la 
     const g = await page.evaluate(() => {
         const r = (s) => document.querySelector(s).getBoundingClientRect();
         const app = r('.accueil-pied-application'), cn = r('.accueil-pied-codex-numeris');
-        const logos = [...document.querySelectorAll('.accueil-pied-logo')].map((i) => i.getBoundingClientRect());
+        // 8 déc. 2026 : le logo Luciole a deux versions (claire, sombre), une seule affichée ; on lit les logos visibles.
+        const logos = [...document.querySelectorAll('.accueil-pied-logo')].map((i) => i.getBoundingClientRect()).filter((l) => l.height > 0);
         return {
             gauche: app.width, droite: cn.width,
             filet: getComputedStyle(document.querySelector('.accueil-pied-application')).borderRightWidth,
             logos: logos.map((l) => Math.round(l.height)),
-            logosAlignes: Math.abs(logos[0].top - logos[1].top),
+            logosAlignes: Math.abs((logos[0].top + logos[0].height / 2) - (logos[1].top + logos[1].height / 2)),
             version: document.querySelector('.accueil-pied-version').textContent.trim(),
             blogue: document.querySelector('.accueil-pied-codex-numeris a.accueil-pied-lien').textContent.trim()
         };
     });
     expect(Math.abs(g.gauche - g.droite)).toBeLessThanOrEqual(1);
     expect(g.filet).toBe('1px');
-    expect(g.logos).toEqual([46, 46]);
+    expect(g.logos).toEqual([46, 46]);   // le logo Luciole, celui de l'en-tête (8 déc. 2026), à la hauteur de Codex Numeris
     expect(g.logosAlignes).toBeLessThanOrEqual(1);
     expect(g.version).toMatch(/^Bêta publique \d+\.\d+\.\d+ · build \d{4}-\d{4}$/);   // le build à côté (11 nov. 2026)
     expect(g.blogue).toBe('Le blog : codexnumeris.org (s’ouvre dans un nouvel onglet)');
@@ -222,50 +258,15 @@ test('le lien « Assistance » d’« À propos » ouvre le panneau des parcours
     await expect(page.locator('#panneau-assistance')).toBeVisible();
 });
 
-// 16 nov. 2026 : « Joindre la communauté », sous le paragraphe de droite. Il se présente comme ses deux voisins,
-// s'ouvre dans un nouvel onglet, ne fait rien déborder, et les deux colonnes du bas partent de la même ligne.
-test('« Joindre la communauté » : même présentation que ses voisins, rien ne déborde, colonnes du bas alignées (1180, 1024, 820), empilées dessous', async ({ page }) => {
+// 8 déc. 2026 (Grégoire) : la communauté de pratique « Labo Codex » sera renommée cet hiver. Le bouton « CoP » de l'en-tête
+// et l'ancien paragraphe partent ; « À propos » n'y renvoie plus que par un lien dans le texte de l'aide (« intéresse »).
+test('la communauté de pratique : un seul lien, « intéresse » dans l\'aide ; plus rien dans l\'en-tête', async ({ page }) => {
     await ouvrirAccueilVide(page, 1180);
-    const mesurer = () => page.evaluate(() => {
-        const b = document.getElementById('banniere-bienvenue');
-        const r = (e) => e.getBoundingClientRect();
-        const style = (e) => { const c = getComputedStyle(e); return [c.color, c.fontWeight, c.fontSize, c.textDecorationLine, c.minHeight]; };
-        const [assistance, guides, communaute] = [...b.querySelectorAll('.apropos-deux .apropos-lien')];
-        const gauche = b.querySelector('.apropos-concepts');
-        const droite = b.querySelector('.apropos-communaute');
-        return {
-            href: communaute.getAttribute('href'), cible: communaute.target, rel: communaute.rel,
-            styles: [style(assistance), style(guides), style(communaute)],
-            hautGauche: Math.round(r(gauche).top), hautDroite: Math.round(r(droite).top),
-            gaucheDeDroite: Math.round(r(droite).left), gaucheDeGauche: Math.round(r(gauche).left),
-            lienDansSaColonne: r(communaute).left >= r(droite).left - 1 && r(communaute).right <= r(droite).right + 1,
-            hauteurLien: r(communaute).height,
-            ecartGauche: Math.round(r(assistance).top - r(gauche.querySelector('p')).bottom),
-            ecartDroite: Math.round(r(communaute).top - r(droite.querySelector('p')).bottom),
-            carteDeborde: b.scrollWidth > b.clientWidth + 1,
-            pageDeborde: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
-        };
-    });
-    for (const largeur of [1180, 1024, 820, 768, 390]) {
-        await page.setViewportSize({ width: largeur, height: 900 });
-        const m = await mesurer();
-        expect(m.href).toBe('https://www.aqpc.qc.ca/fr/cop-labocodex');
-        expect([m.cible, m.rel]).toEqual(['_blank', 'noopener noreferrer']);
-        expect(m.styles[2], `${largeur} : comme « Assistance »`).toEqual(m.styles[0]);
-        expect(m.styles[2], `${largeur} : comme « Guides pédagogiques »`).toEqual(m.styles[1]);
-        expect(m.hauteurLien, `${largeur} : cible tactile`).toBeGreaterThanOrEqual(44);
-        expect(m.lienDansSaColonne, `${largeur} : le lien tient dans sa colonne`).toBe(true);
-        expect(m.ecartDroite, `${largeur} : même écart paragraphe → liens des deux côtés`).toBe(m.ecartGauche);
-        expect(m.carteDeborde, `${largeur} : la carte ne déborde pas`).toBe(false);
-        expect(m.pageDeborde, `${largeur} : la page ne déborde pas`).toBe(false);
-        if (largeur >= 820) {
-            expect(m.hautDroite, `${largeur} : les deux colonnes partent de la même ligne`).toBe(m.hautGauche);
-            expect(m.gaucheDeDroite, `${largeur} : côte à côte`).toBeGreaterThan(m.gaucheDeGauche);
-        } else {
-            expect(m.hautDroite, `${largeur} : empilées`).toBeGreaterThan(m.hautGauche);
-            expect(m.gaucheDeDroite).toBe(m.gaucheDeGauche);
-        }
-    }
+    const liens = page.locator('a[href*="cop-labocodex"]');
+    await expect(liens).toHaveCount(1);
+    await expect(liens).toHaveText(/^intéresse/);
+    expect(await liens.evaluate((a) => !!a.closest('#banniere-bienvenue .apropos-aide'))).toBe(true);
+    await expect(liens).toHaveAttribute('rel', 'noopener noreferrer');
 });
 
 // ─── Captures pour Grégoire (CAPTURES_ACCUEIL=<dossier>) ─────────────────────────────────────

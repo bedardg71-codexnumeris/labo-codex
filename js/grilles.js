@@ -2044,7 +2044,7 @@ function ligneGrilleBibliotheque(grille, auteurActif) {
     parts.push(criteres.length + (criteres.length > 1 ? ' critères' : ' critère'));
     // Le bloc CC d'abord, puis le champ racine (la lecture de l'ancien `formaterAttribution`, retiré au #1159).
     const auteur = (grille.metadata_cc && grille.metadata_cc.auteur_original) || grille.auteur || '';
-    if (auteur && auteur !== auteurActif) parts.push('par ' + auteur);
+    if (auteur && auteur !== auteurActif) parts.push('par ' + (window.BibliothequeUI ? window.BibliothequeUI.auteurAffiche(auteur) : auteur));
     return parts.join(' · ');
 }
 

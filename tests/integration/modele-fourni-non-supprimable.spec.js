@@ -160,7 +160,7 @@ test('copie MODIFIÉE du modèle : le geste s’appelle « Revenir au modèle d�
     const dialogues = await ouvrir(page, { copie: 'differente', homonyme: true });
 
     const r = rangeeBiblio(page, NOM);
-    await expect(r.locator('.biblio2-rangee-meta')).toHaveText(/^Cumulative · par Gabarit Labo Codex/);
+    await expect(r.locator('.biblio2-rangee-meta')).toHaveText(/^Cumulative · par Gabarit Luciole/);   // l'ancien auteur du stock, dit au nouveau nom (8 déc. 2026)
     await expect(groupeDoublon(page, NOM).locator('.biblio-doublon-action[data-param="' + ID_MODELE + '"]', { hasText: 'Supprimer' })).toHaveCount(1);
     await r.locator('.biblio2-kebab').click();
     const menu = page.locator(SEL + ' .biblio-menu-popover.actif');

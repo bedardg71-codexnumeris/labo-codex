@@ -49,7 +49,7 @@
         verifiee: 'Signature vérifiée : la clé correspond à celle de tes imports précédents de {nom}.',
         nouveau: 'Premier import signé par {nom}. Sa clé de signature sera mémorisée : '
             + 'les prochains packages de cette personne devront porter la même. '
-            + 'Labo Codex ne peut pas garantir une identité au premier contact — '
+            + 'Luciole ne peut pas garantir une identité au premier contact — '
             + 'en cas de doute, confirme avec la personne par un autre canal.',
         cle_changee_titre: 'La clé de signature a changé',
         cle_changee: 'Ce package se présente comme venant de {nom}, mais sa signature '

@@ -93,7 +93,7 @@ function seederDemoSiNecessaire() {
         dateCreation: demo.metadata_cc.date_creation || '2026-02-07',
         dateModification: demo.metadata_cc.date_modification || '2026-02-17',
         dateAjoutBiblio: new Date().toISOString(),
-        auteur: demo.metadata_cc.auteur_original || 'Labo Codex',
+        auteur: demo.metadata_cc.auteur_original || 'Luciole',
         dansBibliotheque: true,
         metadata_cc: JSON.parse(JSON.stringify(demo.metadata_cc)),
         donnees: JSON.parse(JSON.stringify({
@@ -174,7 +174,7 @@ async function preparerDonneesBibliothequeAlignements() {
     var rangeesBibliotheque = biblioItems.map(function (item) {
         var ligne = compteNoeudsLiens(item.donnees);
         var auteur = item.auteur || (item.metadata_cc && item.metadata_cc.auteur_original) || '';
-        if (auteur && auteur !== auteurActif) ligne += ' · par ' + auteur;
+        if (auteur && auteur !== auteurActif) ligne += ' · par ' + (window.BibliothequeUI ? window.BibliothequeUI.auteurAffiche(auteur) : auteur);
         return {
             id: item.id,
             nom: item.nom || 'Sans titre',

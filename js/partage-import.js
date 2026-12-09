@@ -526,7 +526,7 @@
     // Texte validé par Grégoire le 25 sept. 2026. Sans raccourci clavier : il n'existe
     // pas sur iPad, et netlify.toml sert /*.html en `max-age=0, must-revalidate`
     // (chaque script porte son `?v=`) — un rechargement ordinaire suffit.
-    var TEXTE_VERSION_PLUS_RECENTE = 'Ce fichier vient d\'une version plus récente de Labo Codex. '
+    var TEXTE_VERSION_PLUS_RECENTE = 'Ce fichier vient d\'une version plus récente de Luciole. '
         + 'Recharge la page, puis importe-le de nouveau.';
     partageImport.TEXTE_VERSION_PLUS_RECENTE = TEXTE_VERSION_PLUS_RECENTE;
 
@@ -704,7 +704,7 @@
                 return afficherRejet('Signature refusée', [
                     sig.message + '.',
                     sig.code === 'SIGNATURE_ABSENTE'
-                        ? 'Labo Codex n\'accepte que des packages signés : demande à la personne de regénérer son export.'
+                        ? 'Luciole n\'accepte que des packages signés : demande à la personne de regénérer son export.'
                         : 'Le fichier a pu être altéré après sa création — ne l\'importe pas, demande un nouvel envoi.'
                 ]).then(function () { return { statut: 'rejete_signature', code: sig.code }; });
             }

@@ -20,10 +20,11 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerAvecInterne } from './_helpers/bac-suivi.js';
+import { auNomLuciole } from './_helpers/nom-luciole.js';
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const lire = (f) => readFileSync(path.join(RACINE, f), 'utf8');
-const TEXTES = lire('plans de travail/TEXTES-2026-10-28-guidage-demo.md');
+const TEXTES = auNomLuciole(lire('plans de travail/TEXTES-2026-10-28-guidage-demo.md'));
 
 /** La typographie de la consigne (§ 1.3) : insécable avant « ; : ? ! » et à l'intérieur des « ». Rien d'autre. */
 const typo = (s) => s.replace(/ ([;:?!])/g, ' $1').replace(/« /g, '« ').replace(/ »/g, ' »');

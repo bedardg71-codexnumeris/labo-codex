@@ -11,5 +11,5 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 // avant de lancer les tests d'isolation sandbox/CSP.
 test('charge index.html en WebKit headless', async ({ page }) => {
     await page.goto(indexHtml);
-    await expect(page).toHaveTitle(/Labo Codex/);
+    await expect(page).toHaveTitle(/Luciole/);
 });

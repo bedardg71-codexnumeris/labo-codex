@@ -69,7 +69,7 @@ describe('T5 — la garde se lève pour une écriture dans la démo', () => {
             { id: 'PROD_PACK', collection: 'productions', labelType: 'production' }
         ], { cible: 'a2026_evaluationsSauvegardees' });
         expect(v).not.toBe(null);
-        expect(v.message).toBe('La production « Évaluation terminale » est un exemple fourni par Labo Codex. '
+        expect(v.message).toBe('La production « Évaluation terminale » est un exemple fourni par Luciole. '
             + 'Clique sur « Dupliquer » dans sa bibliothèque pour en créer ta propre version avant de l\'utiliser.');
     });
 

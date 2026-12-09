@@ -60,7 +60,7 @@ for (const assistance of [true, false]) test('étape 6 · après une grille en p
     await expect(encadre).toBeVisible();
     await expect(encadre.locator('h3')).toHaveText('Aller plus loin avec ta grille');
     await expect(encadre.locator('p')).toHaveText([
-        'Ta grille note chaque critère en points. Labo Codex pourrait t’aider à suivre la progression de tes étudiant·es à partir d’elle, par exemple en décrivant, pour un critère, ce qu’on attend à chaque niveau.',
+        'Ta grille note chaque critère en points. Luciole pourrait t’aider à suivre la progression de tes étudiant·es à partir d’elle, par exemple en décrivant, pour un critère, ce qu’on attend à chaque niveau.',
         'Un critère peut s’évaluer de trois façons : holistique (par niveaux), analytique (par points) ou algorithmique (par un calcul).'
     ]);
     // 2 déc. 2026, lot « points i » : le lien « Les trois façons d’évaluer un critère » et la fiche qu'il ouvrait sont

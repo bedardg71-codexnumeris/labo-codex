@@ -74,7 +74,7 @@ function rendreEditeur() {
         '<li><strong>Distribue le lien</strong> \u2014 Partage le lien du formulaire \u00e0 tes \u00e9tudiants.</li>' +
         '<li><strong>Exporte les r\u00e9sultats en CSV</strong> \u2014 Une fois les r\u00e9ponses collect\u00e9es, exporte-les au format CSV depuis ton outil. Tu pourras ensuite les importer dans l\u2019onglet \u00ab\u00a0Importer les r\u00e9sultats\u00a0\u00bb.</li>' +
         '</ol>' +
-        '<div class="bilan-aide-astuce"><strong>Vocabulaire \u2014 attention :</strong> certaines applications de formulaire en ligne appellent \u00ab\u00a0Likert\u00a0\u00bb une question \u00e0 plusieurs \u00e9nonc\u00e9s partageant la m\u00eame \u00e9chelle, ce qui correspond \u00e0 notre <strong>Likert matriciel</strong>. Une \u00ab\u00a0Likert (1 \u00e9nonc\u00e9)\u00a0\u00bb dans Labo Codex devient g\u00e9n\u00e9ralement un type \u00ab\u00a0Choix\u00a0\u00bb \u00e0 4 options dans ces applications.</div>' +
+        '<div class="bilan-aide-astuce"><strong>Vocabulaire \u2014 attention :</strong> certaines applications de formulaire en ligne appellent \u00ab\u00a0Likert\u00a0\u00bb une question \u00e0 plusieurs \u00e9nonc\u00e9s partageant la m\u00eame \u00e9chelle, ce qui correspond \u00e0 notre <strong>Likert matriciel</strong>. Une \u00ab\u00a0Likert (1 \u00e9nonc\u00e9)\u00a0\u00bb dans Luciole devient g\u00e9n\u00e9ralement un type \u00ab\u00a0Choix\u00a0\u00bb \u00e0 4 options dans ces applications.</div>' +
         '<div class="bilan-aide-astuce">Certains outils de formulaire permettent d\u2019importer les questions directement depuis un document structur\u00e9. V\u00e9rifie si ton outil offre cette option \u2014 \u00e7a peut t\u2019\u00e9conomiser la saisie manuelle.</div>'
     ));
 

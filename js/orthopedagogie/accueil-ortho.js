@@ -149,6 +149,7 @@
                 <section class="auj-bloc" aria-labelledby="ortho-auj-b3">${blocCeQuiRessort(o, range, aujourdhui)}</section>
             </section>
             ${outils(o)}
+            ${typeof window.genererBanniereBienvenue === 'function' ? window.genererBanniereBienvenue({ quatreColonnes: true, portes: false, id: 'ortho-apropos', classe: 'ortho-apropos' }) : ''}
         </div>`;
     }
 

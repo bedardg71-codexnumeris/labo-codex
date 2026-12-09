@@ -563,7 +563,7 @@
     window.Assistance.enregistrer({
         id: ID,
         titre: 'Découvrir',
-        ligne: "Ce que Labo Codex te montre avant d'entrer en classe, sur une classe de démonstration.",
+        ligne: "Ce que Luciole te montre avant d'entrer en classe, sur une classe de démonstration.",
         total: ETAPES.length,
         lancer: lancer,
         // Les deux temps (12 nov. 2026) : ce parcours ne se joue que dans la démo ; il part de la même façon

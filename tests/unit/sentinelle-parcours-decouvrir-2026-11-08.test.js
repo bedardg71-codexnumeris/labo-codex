@@ -14,10 +14,11 @@ import { tranche } from './_helpers/tranche.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { auNomLuciole } from './_helpers/nom-luciole.js';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
-const CONSIGNE = lire('plans de travail/CONSIGNE-LOT-2026-11-08-parcours-1-et-2.md');
+const CONSIGNE = auNomLuciole(lire('plans de travail/CONSIGNE-LOT-2026-11-08-parcours-1-et-2.md'));
 const DECOUVRIR = lire('js/parcours-decouvrir.js');
 
 describe('« Découvrir » : la sortie', () => {
@@ -33,7 +34,7 @@ describe('« Découvrir » : la sortie', () => {
 describe('le panneau « Assistance » et l’aide disent les phrases de la consigne', () => {
     it('les lignes des deux parcours', () => {
         for (const [f, ligne] of [
-            ['js/parcours-decouvrir.js', "Ce que Labo Codex te montre avant d'entrer en classe, sur une classe de démonstration."],
+            ['js/parcours-decouvrir.js', "Ce que Luciole te montre avant d'entrer en classe, sur une classe de démonstration."],
             ['js/parcours-classe.js', "De ton trimestre à ta première saisie de présences : ta classe d'un coup d'œil."]
         ]) {
             expect(lire(f)).toContain(ligne);

@@ -243,7 +243,7 @@
             titre: 'Pourquoi un codex',
             lignes: function () {
                 return [
-                    note("Tes données demeurent dans le navigateur de cet appareil : Labo Codex ne les envoie nulle part."),
+                    note("Tes données demeurent dans le navigateur de cet appareil : Luciole ne les envoie nulle part."),
                     note("Elles peuvent donc se perdre si tu effaces les données de sites, ou si tu changes de navigateur ou d'ordinateur."),
                     note("Ton codex en est une copie complète, productions de tes étudiant·es comprises, dans un seul fichier que tu rouvres sur n'importe quel appareil."),
                     note("Ce fichier ne change que quand tu le mets à jour : l'application ne le fait jamais à ta place."),
@@ -380,7 +380,7 @@
                 lignes: [
                     ['n', "Dans la démo, tu visites le menu « Codex » sans rien y lancer : aucun fichier ne s'écrit. Rien ne touche à tes données."],
                     ['n', "Tes notes et les productions de tes étudiant·es, tu les gardes déjà quelque part : dans un classeur ou dans un dossier de ton ordinateur."],
-                    ['n', "Labo Codex, lui, les garde dans le navigateur de cet appareil, le logiciel qui t'affiche cette page : il ne les envoie nulle part."],
+                    ['n', "Luciole, elle, les garde dans le navigateur de cet appareil, le logiciel qui t'affiche cette page : elle ne les envoie nulle part."],
                     ['n', "Elles peuvent donc se perdre si tu effaces les données de sites, ou si tu changes de navigateur ou d'ordinateur."],
                     ['n', "Ton codex en est une copie complète, productions de tes étudiant·es comprises, dans un seul fichier que tu rouvres sur n'importe quel appareil."],
                     ['c', "Touche « Codex », en haut de l'écran"]

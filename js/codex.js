@@ -1718,7 +1718,7 @@ async function sauvegarderVersDestination(blob, nomFichier, options) {
             var handle = await window.showSaveFilePicker({
                 suggestedName: nomFichier,
                 types: [{
-                    description: 'Codex Labo Codex',
+                    description: 'Codex Luciole',
                     accept: { 'application/zip': ['.zip'] }
                 }]
             });
@@ -3372,7 +3372,7 @@ async function actionOuvrir() {
         try {
             var handles = await window.showOpenFilePicker({
                 types: [{
-                    description: 'Codex Labo Codex',
+                    description: 'Codex Luciole',
                     accept: { 'application/zip': ['.zip'] }
                 }],
                 multiple: false

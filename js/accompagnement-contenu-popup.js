@@ -94,7 +94,7 @@ const AIDE_CONTEXTUELLE = {
             },
             {
                 type: 'exemple',
-                contenu: "Tu ouvres la grille «\u00a0Grille-5 FR-HOLIS-20 H26\u00a0» de la démo et tu cliques sur «\u00a0Dupliquer pour créer ma grille\u00a0». Ta copie porte la ligne «\u00a0Inspiré de Grille-5 FR-HOLIS-20 H26 par Labo Codex\u00a0»\u00a0: c'est la reconnaissance d'origine qu'exige la licence."
+                contenu: "Tu ouvres la grille «\u00a0Grille-5 FR-HOLIS-20 H26\u00a0» de la démo et tu cliques sur «\u00a0Dupliquer pour créer ma grille\u00a0». Ta copie porte la ligne «\u00a0Inspiré de Grille-5 FR-HOLIS-20 H26 par Luciole\u00a0»\u00a0: c'est la reconnaissance d'origine qu'exige la licence."
             },
             {
                 // Lot « Les deux parcours », partie 2 (9 nov. 2026, option a de Grégoire) : la phrase sur le groupe

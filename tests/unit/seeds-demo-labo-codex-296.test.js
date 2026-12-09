@@ -24,6 +24,16 @@ describe('#296 — estItemDemo ne masque plus le contenu « Labo Codex »', () =
     it('un item « Demo Labo Codex » reste démo (masqué hors démo)', () => {
         expect(estItemDemo({ auteur: 'Demo Labo Codex' })).toBe(true);
     });
+    // Le nom « Luciole » (8 déc. 2026) : le nouveau marqueur, et l'ancien que portent les copies déjà enregistrées.
+    it('un item « Demo Luciole » est démo ; « Luciole » seul ne l’est pas', () => {
+        expect(estItemDemo({ auteur: 'Demo Luciole' })).toBe(true);
+        expect(estItemDemo({ auteur: 'Luciole' })).toBe(false);
+    });
+    it('l’affichage dit le nouveau nom, sans rien réécrire', () => {
+        const a = win.BibliothequeUI.auteurAffiche;
+        expect([a('Demo Labo Codex'), a('Gabarit Labo Codex'), a('Labo Codex'), a('Mathieu Fictif')])
+            .toEqual(['Demo Luciole', 'Gabarit Luciole', 'Luciole', 'Mathieu Fictif']);
+    });
     it('le flag isDemo prime toujours', () => {
         expect(estItemDemo({ isDemo: true })).toBe(true);
         expect(estItemDemo({ isDemo: true, auteur: 'Labo Codex' })).toBe(true);
@@ -37,14 +47,17 @@ describe('#296 — estItemDemo ne masque plus le contenu « Labo Codex »', () =
 describe('#296 — état des seeds après migration', () => {
     it('estItemDemo ne compare plus à « Labo Codex », seulement « Demo Labo Codex »', () => {
         const src = lire('js/bibliotheque-ui.js');
-        expect(src).toMatch(/auteur === 'Demo Labo Codex'/);
+        expect(src).toMatch(/auteur === BibliothequeUI\.AUTEUR_DEMO \|\| item\.auteur === 'Demo Labo Codex'/);
+        expect(src).toMatch(/BibliothequeUI\.AUTEUR_DEMO = 'Demo Luciole'/);
         expect(src).not.toMatch(/auteur === 'Labo Codex'/);
+        expect(src).not.toMatch(/auteur === 'Luciole'/);
     });
 
     it('demo-namespace : infra démo re-taguée « Demo Labo Codex »', () => {
         const src = lire('js/demo-namespace.js');
         expect(src).not.toMatch(/auteur: 'Labo Codex'/);
-        expect(src).toMatch(/auteur: 'Demo Labo Codex'/);
+        expect(src).toMatch(/auteur: 'Demo Luciole'/);
+        expect(src).not.toMatch(/auteur: 'Demo Labo Codex'/);
     });
 
     it('le résidu michel-calcul-diff est supprimé (fonction + id)', () => {
@@ -60,7 +73,8 @@ describe('#296 — état des seeds après migration', () => {
     it('les gabarits/exemples gardent « Labo Codex » (désormais visibles)', () => {
         // Non régression : on n'a PAS touché leur auteur — ils redeviennent
         // visibles via la finalisation du filtre, pas par un re-tag de masse.
-        expect(lire('js/gabarits-utils.js')).toMatch(/auteur: 'Labo Codex'/);
-        expect(lire('js/pratiques/pratiques-predefines.js')).toMatch(/auteur: 'Labo Codex'/);
+        // ↻ 8 déc. 2026 : leur auteur devient « Luciole » (le nom de l'application), toujours pas une marque de démo.
+        expect(lire('js/gabarits-utils.js')).toMatch(/auteur: 'Luciole'/);
+        expect(lire('js/pratiques/pratiques-predefines.js')).toMatch(/auteur: 'Luciole'/);
     });
 });

@@ -43,7 +43,7 @@ const MODELES_PRATIQUES_PREDEFINIS = {
         nom: 'Modèle de base',
         description: 'Rétroaction qualitative sur des cibles d\'apprentissage explicites ; la note finale certificative (RREC) est posée à la fin selon l\'atteinte des cibles, sans note chiffrée en cours de route.',
         type: 'denotation',
-        auteur: 'Gabarit Labo Codex',
+        auteur: 'Gabarit Luciole',
         discipline: 'Général',
         estGabarit: true,
         jetons: { actif: false },   // jetons par défaut (29 oct. 2026) : une pratique installée d'un modèle les refuse jusqu'à ce qu'on coche « Activer »
@@ -68,7 +68,7 @@ const MODELES_PRATIQUES_PREDEFINIS = {
         nom: 'Modèle simple',
         description: 'Pour débuter avec la pratique Par spécifications',
         type: 'specifications',
-        auteur: 'Demo Labo Codex',
+        auteur: 'Demo Luciole',
         discipline: 'Général',
         estGabarit: true,
         jetons: { actif: false },   // jetons par défaut (29 oct. 2026) : une pratique installée d'un modèle les refuse jusqu'à ce qu'on coche « Activer »
@@ -109,7 +109,7 @@ const MODELES_PRATIQUES_PREDEFINIS = {
         nom: 'Modèle cumulatif',
         description: 'Pour débuter avec une pratique cumulative',
         type: 'sommative',
-        auteur: 'Gabarit Labo Codex',
+        auteur: 'Gabarit Luciole',
         discipline: 'Général',
         estGabarit: true,
         jetons: { actif: false },   // jetons par défaut (29 oct. 2026) : une pratique installée d'un modèle les refuse jusqu'à ce qu'on coche « Activer »
@@ -176,7 +176,7 @@ const MODELES_PRATIQUES_PREDEFINIS = {
         // la forme d'avant est rangée dans FORMES_ANTERIEURES_DES_MODELES.
         description: 'Garde les 7 meilleures évaluations, valorise la progression',
         type: 'standards',
-        auteur: 'Demo Labo Codex',
+        auteur: 'Demo Luciole',
         discipline: 'Général',
         estGabarit: true,
         jetons: { actif: false },   // jetons par défaut (29 oct. 2026) : une pratique installée d'un modèle les refuse jusqu'à ce qu'on coche « Activer »
@@ -194,7 +194,7 @@ const MODELES_PRATIQUES_PREDEFINIS = {
         nom: 'N plus récentes',
         description: 'Garde les 5 évaluations les plus récentes, valorise l\'état actuel',
         type: 'standards',
-        auteur: 'Demo Labo Codex',
+        auteur: 'Demo Luciole',
         discipline: 'Général',
         estGabarit: true,
         jetons: { actif: false },   // jetons par défaut (29 oct. 2026) : une pratique installée d'un modèle les refuse jusqu'à ce qu'on coche « Activer »

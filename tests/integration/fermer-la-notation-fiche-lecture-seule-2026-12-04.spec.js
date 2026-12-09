@@ -76,7 +76,7 @@ test('dans la démo : « Supprimer » est grisé sur l\'exemple et la suppressio
     await ouvrirFiche(page, exemple);
     const bouton = page.locator('[data-action="supprimerPratiqueMaterielActive"]');
     await expect(bouton).toBeDisabled();
-    await expect(bouton).toHaveAttribute('title', 'Un exemple fourni par Labo Codex ne se supprime pas.');
+    await expect(bouton).toHaveAttribute('title', 'Un exemple fourni par Luciole ne se supprime pas.');
     await expect(page.locator('[data-action="dupliquerPratiqueMaterielActive"]')).toBeEnabled();
     // Un appel venu d'ailleurs que le bouton : refusé aussi. Les questions (codex, confirmation) sont acceptées d'office.
     await page.evaluate(async (i) => { await window.supprimerPratiqueMateriel(i); }, exemple);

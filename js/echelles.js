@@ -1039,7 +1039,7 @@ function ligneEchelleBibliotheque(echelle, auteurActif) {
     const nb = (echelle && Array.isArray(echelle.niveaux)) ? echelle.niveaux.filter(Boolean).length : 0;
     const parts = [nb + (nb > 1 ? ' niveaux' : ' niveau')];
     const auteur = (echelle.metadata_cc && echelle.metadata_cc.auteur_original) || echelle.auteur || '';
-    if (auteur && auteur !== auteurActif) parts.push('par ' + auteur);
+    if (auteur && auteur !== auteurActif) parts.push('par ' + (window.BibliothequeUI ? window.BibliothequeUI.auteurAffiche(auteur) : auteur));
     return parts.join(' · ');
 }
 

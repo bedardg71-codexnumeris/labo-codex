@@ -137,7 +137,7 @@ test('Optimisation : la case « Balance des blancs » vaut pour le lot ; la prod
     expect(erreurs).toEqual([]);
 });
 
-const ATTENTE = 'Labo Codex prépare la rétroaction de Cléo Cormoran. Le PDF s\'affichera ici. Pour revenir à l\'application, ferme cet onglet.';
+const ATTENTE = 'Luciole prépare la rétroaction de Cléo Cormoran. Le PDF s\'affichera ici. Pour revenir à l\'application, ferme cet onglet.';
 
 /** Exporter pour Léa, une seule évaluation prête : l'onglet, sa page d'attente, puis le PDF. */
 async function exporterUnSeulPdf(page, clair) {

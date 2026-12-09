@@ -197,6 +197,11 @@ describe('#329 P1 · validerPackage — 6 niveaux (spec §6 tests 3-14)', () => 
         expect(codes(v(p))).toContain('USURPATION_DEMO');
     });
 
+    it('6 · rejette aussi le nouveau nom « Demo Luciole » (USURPATION_DEMO)', () => {
+        const p = pkgFixture(); p.manifest.auteur.nom = 'Demo Luciole';
+        expect(codes(v(p))).toContain('USURPATION_DEMO');
+    });
+
     it('6b · rejette un ID d\'entité préfixé demo-', () => {
         const p = pkgFixture();
         p.entites.pratiques = [{ id: 'demo-std-litt', nom: 'P', configuration: {} }];

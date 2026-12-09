@@ -67,8 +67,8 @@ beforeEach(() => {
 /* ------------------------------------------------------------------ les modèles (figés) */
 
 const TITRE = 'Aller plus loin avec ta grille';
-const EN_POINTS = 'Ta grille note chaque critère en points. Labo Codex pourrait t’aider à suivre la progression de tes étudiant·es à partir d’elle, par exemple en décrivant, pour un critère, ce qu’on attend à chaque niveau.';
-const A_NIVEAUX = 'Ta grille décrit ce qu’on attend à chaque niveau. Labo Codex pourrait t’aider à suivre la progression de tes étudiant·es à partir d’elle, par exemple en associant une rétroaction à chaque niveau.';
+const EN_POINTS = 'Ta grille note chaque critère en points. Luciole pourrait t’aider à suivre la progression de tes étudiant·es à partir d’elle, par exemple en décrivant, pour un critère, ce qu’on attend à chaque niveau.';
+const A_NIVEAUX = 'Ta grille décrit ce qu’on attend à chaque niveau. Luciole pourrait t’aider à suivre la progression de tes étudiant·es à partir d’elle, par exemple en associant une rétroaction à chaque niveau.';
 const COMMUNE = 'Un critère peut s’évaluer de trois façons : holistique (par niveaux), analytique (par points) ou algorithmique (par un calcul).';
 
 /** La confirmation que Grégoire voit après « Créer ma grille », sur le résumé de la vraie création. */

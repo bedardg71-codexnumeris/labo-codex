@@ -502,16 +502,20 @@ async function nouveauGroupe(page, nomCours, liste) {
     await expect(ecran(page, 'classe').locator('.vs-succes')).toBeVisible();
 }
 
-test.describe('Vue simple · l\'accueil : le titre et la note de confidentialité (Grégoire, 10 nov. 2026)', () => {
+test.describe('Vue simple · l\'accueil : le titre et « À propos » (Grégoire, 10 nov. et 8 déc. 2026)', () => {
     test('le titre et la note sont à l\'accueil de la vue simple, absents de la vue étendue ; « Sauvegarder » est le mot du bouton', async ({ page }) => {
         const erreurs = await ouvrir(page);
         const accueil = ecran(page, 'accueil');
         await expect(accueil.locator('.vs-titre')).toHaveText('La notation alternative, simplifiée');
         await expect(accueil.locator('.vs-intro')).toHaveText('Quatre étapes, de ta liste d’étudiant·es à ta note finale.');
         // 8 déc. 2026 : la note devient la quatrième colonne de « À propos », au bas de l'accueil.
+        // ↻ 8 déc. 2026, 19 h 02 (Grégoire) : la vue simple prend l'« À propos » de la vue étendue, mot pour mot ; la note
+        // de confidentialité y cède la place à « Un accès sécuritaire ». Repliable, ouvert la première fois.
         const note = accueil.locator('.vs-apropos');
-        await expect(note.locator('.apropos-intertitre').last()).toHaveText('Tes données restent chez toi');
-        await expect(note.locator('section').last()).toContainText('Rien n’est transmis à un serveur');
+        await expect(note.locator('.apropos-intertitre')).toHaveText(['Ce que fait l’application', 'Une intelligence 100 % biologique : la tienne', 'Un outil indépendant et gratuit', 'Un accès sécuritaire']);
+        await expect(note.locator('section').last()).toContainText('Tes autres données ne passent par aucun serveur');
+        await expect(note.locator('.banniere-bienvenue-toggle')).toHaveAttribute('aria-expanded', 'true');
+        await expect(note.locator('.accueil-porte')).toHaveCount(0);
         await expect(page.locator('#btn-codex')).toContainText('Sauvegarder');
         // Sous les quatre cartes, pas au-dessus.
         const ordre = await page.evaluate(() => {
@@ -523,9 +527,10 @@ test.describe('Vue simple · l\'accueil : le titre et la note de confidentialit�
         await basculer(page, 'etendue');
         const visibles = await page.evaluate(() => {
             const vus = (texte) => [...document.querySelectorAll('body *')].filter((n) => n.children.length === 0 && n.checkVisibility && n.checkVisibility() && (n.textContent || '').includes(texte)).length;
-            return { titre: vus('La notation alternative, simplifiée'), note: vus('Rien n’est transmis à un serveur') };
+            const vs = document.querySelector('.vs-apropos');
+            return { titre: vus('La notation alternative, simplifiée'), note: !!(vs && vs.checkVisibility && vs.checkVisibility()) };
         });
-        expect(visibles).toEqual({ titre: 0, note: 0 });
+        expect(visibles).toEqual({ titre: 0, note: false });
         expect(erreurs).toEqual([]);
     });
 

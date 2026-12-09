@@ -22,7 +22,7 @@
 const PRATIQUE_PAN_STANDARDS_CINQ_NIVEAUX = {
     id: 'pan-standards-cinq-niveaux',
     nom: 'Hybride (5 niveaux)',   // Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) (lot f, point 5) : le nom de la famille que les réglages donnent, plus « PAN- » ; avant : « PAN-Standards (5 niveaux) »
-    auteur: 'Labo Codex',
+    auteur: 'Luciole',
     etablissement: 'Cégep',
     description: 'Système à 5 niveaux avec reprises multiples, niveau non rétrogradable',
     discipline: 'Général',
@@ -157,7 +157,7 @@ const PRATIQUE_PAN_STANDARDS_CINQ_NIVEAUX = {
 const PRATIQUE_SOMMATIVE_TRADITIONNELLE = {
     id: 'sommative-traditionnelle',
     nom: 'Cumulative habituelle',
-    auteur: 'Labo Codex',
+    auteur: 'Luciole',
     etablissement: 'Cégep',
     description: 'Moyenne pondérée habituelle avec critères fixes',
     discipline: 'Général',
@@ -263,7 +263,7 @@ const PRATIQUE_SOMMATIVE_TRADITIONNELLE = {
 const PRATIQUE_PAN_SPECIFICATIONS = {
     id: 'pan-specifications-notes-fixes',
     nom: 'Par spécifications (notes fixes)',   // Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) (lot f, point 5) : le nom de la famille que les réglages donnent, plus « PAN- » ; avant : « PAN-Spécifications (notes fixes) »
-    auteur: 'Labo Codex',
+    auteur: 'Luciole',
     etablissement: 'Cégep',
     description: 'Notes fixes (50, 60, 80, 100\u00a0%) selon critères atteints',
     discipline: 'Général',
@@ -359,7 +359,7 @@ const PRATIQUE_PAN_SPECIFICATIONS = {
 const PRATIQUE_PAN_MAITRISE = {
     id: 'pan-maitrise-json',
     nom: 'Hybride (IDME + SRPNF)',   // Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) (lot f, point 5) : le nom de la famille que les réglages donnent, plus « PAN- » ; avant : « PAN-Standards (IDME + SRPNF) »
-    auteur: 'Labo Codex',
+    auteur: 'Luciole',
     etablissement: 'Cégep',
     description: 'Échelle IDME 4 niveaux, critères SRPNF, sélection des N meilleurs artefacts',
     discipline: 'Général',
@@ -480,7 +480,7 @@ const PRATIQUE_PAN_MAITRISE = {
 const PRATIQUE_SOMMATIVE_REMPLACEMENT = {
     id: 'sommative-remplacement',
     nom: 'Cumulative avec remplacement',
-    auteur: 'Labo Codex',
+    auteur: 'Luciole',
     etablissement: 'Cégep',
     description: 'Évaluation finale peut remplacer mi-session si note supérieure. Valorise la progression.',
     discipline: 'Général',
@@ -588,7 +588,7 @@ const PRATIQUE_SOMMATIVE_REMPLACEMENT = {
 const PRATIQUE_PAN_JUGEMENT_GLOBAL = {
     id: 'pan-jugement-global',
     nom: 'Dénotation (jugement global)',   // Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) (lot f, point 5) : le nom de la famille que les réglages donnent, plus « PAN- » ; avant : « PAN-Jugement global »
-    auteur: 'Labo Codex',
+    auteur: 'Luciole',
     etablissement: 'Cégep',
     description: 'Calcul mode statistique comme suggestion. Jugement professionnel de l\'enseignante requis.',
     discipline: 'Général',

@@ -1050,6 +1050,11 @@ ${metadata.site_auteur ? `Site : ${metadata.site_auteur}` : ''}
 // PANNEAU MÉTADONNÉES EN LECTURE SEULE (Beta 95.1)
 // ============================================
 
+/** Le nom « Luciole » (8 déc. 2026) : un auteur enregistré sous l'ancien nom se dit au nouveau (bibliotheque-ui.js). */
+function auteurAfficheCC(auteur) {
+    return window.BibliothequeUI ? window.BibliothequeUI.auteurAffiche(auteur) : auteur;
+}
+
 /**
  * Génère le HTML du panneau métadonnées en lecture seule
  * @param {Object} ressource - La ressource avec ses métadonnées
@@ -1173,7 +1178,7 @@ function genererPanneauMetadonnees(ressource, typeRessource) {
         lignesHTML += `
             <div class="meta-ligne">
                 <span class="meta-label">Inspiré de</span>
-                <span class="meta-valeur">${echapperHtmlCC(inspireDe.nom)} par ${echapperHtmlCC(inspireDe.auteur || 'Inconnu')}${inspireSuffixe}</span>
+                <span class="meta-valeur">${echapperHtmlCC(inspireDe.nom)} par ${echapperHtmlCC(auteurAfficheCC(inspireDe.auteur) || 'Inconnu')}${inspireSuffixe}</span>
             </div>
         `;
     }

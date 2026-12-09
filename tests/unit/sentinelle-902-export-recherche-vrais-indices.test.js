@@ -189,7 +189,7 @@ describe('#908 — l\'en-tête du fichier dit ce que l\'application calcule', ()
 
     it('la description et les définitions de A, de C et de P, mot pour mot', async () => {
         const { calculs } = (await exporter()).fichier;
-        expect(calculs.description).toBe('Indices calculés par Labo Codex');
+        expect(calculs.description).toBe('Indices calculés par Luciole');
         expect(calculs.formules.indice_A).toBe('assiduité : périodes présentes ÷ périodes offertes, cumulées depuis le début du trimestre (%)');
         // C : proposé par Claude Code, validé par Grégoire (21 sept.) — « productions étudiantes » et la réserve sont de lui ;
         // la réserve vaut pour la classe PAN-Spécifications (acceptables ÷ requis).

@@ -223,7 +223,7 @@ test('#583 · à l\'écran : un repère orphelin est dit dans la prévisualisati
     expect(r.recue).toEqual({ s: 'I', m: undefined, a: false });
 
     expect(r.statut2).toBe('rejete_validation');
-    expect(r.puces[0]).toBe('Ce fichier vient d\'une version plus récente de Labo Codex. Recharge la page, puis importe-le de nouveau.');
+    expect(r.puces[0]).toBe('Ce fichier vient d\'une version plus récente de Luciole. Recharge la page, puis importe-le de nouveau.');
     expect(r.puces.slice(1).join(' ')).toContain('champ inconnu');
 
     expect(erreurs, `Erreurs console : ${erreurs.join(' | ')}`).toEqual([]);

@@ -155,25 +155,27 @@ const TITRE_BANDEAU = 'À propos';
 // Cowork) ; l'insécable (\u00a0) devant « : », « ? » et « ! ». « Tutoriels » part : deux liens.
 // 16 nov. 2026 : texte révisé par Grégoire (approuvé à 5 h 53), remplacé en entier ; « Un espace autonome » devient
 // « Un outil indépendant » ; l'insécable aussi à l'intérieur des guillemets ; un lien « Joindre la communauté ».
+// 8 déc. 2026 : texte refondu par Grégoire (nom Luciole) ; l'aide sur toute la largeur, la communauté de pratique
+// sans son nom, un lien sur « intéresse » ; « Envoie tes commentaires » ouvre « Signaler ».
 const MOTS_BANDEAU = [
-    'Suivre l’apprentissage. Soutenir l’enseignement.',
     'Ce que fait l’application',
-    'Préparer ton cours, saisir les présences, évaluer les travaux, gérer les notes\u00a0: ces gestes professionnels te sont familiers. Labo Codex les réunit dans un seul outil et en garde une mémoire que tu peux consulter quand tu veux. Semaine après semaine, elle t’offre un recul sur ta classe\u00a0: tu vois non seulement comment ton groupe évolue et répond à ce que tu proposes, mais aussi où en est précisément chaque étudiant·e. Accompagner chacun·e avec bienveillance est exigeant\u00a0: l’outil t’aide à y parvenir sans y laisser ta peau.',
-    'Le jugement humain',
-    'Il n’y a aucune intelligence artificielle dans l’application et aucune décision n’est prise à ta place. L’outil éclaire ton jugement professionnel, il ne le remplace pas. Il n’impose aucune pratique\u00a0: tu le règles selon la tienne. Et si tu pratiques une notation alternative, il convertit tes résultats en note chiffrée finale, sans tableur.',
-    'Un outil indépendant',
-    'Labo Codex fonctionne sur ton ordinateur, ta tablette et même ton téléphone. Pour passer de l’un à l’autre, tu enregistres ton codex, un fichier que tu transportes sur une clé USB ou dans ton nuage personnel. Conçu pour rester indépendant des géants du numérique, Labo Codex te laisse libre de tes choix sans t’isoler\u00a0: tes notes finales s’exportent vers le système de gestion scolaire de ton collège.',
-    'Un accès gratuit et sécuritaire',
-    'Labo Codex est en bêta publique depuis le 3 juin 2026\u00a0: ton expérience influence sa construction. Pour entrer, tu donnes ton adresse de courriel et tu reçois un code. C’est la seule information que tu transmets. Tout le reste demeure dans le navigateur de ton appareil, protégé comme le reste de ton ordinateur par ton mot de passe de session et tes sauvegardes habituelles. Il n’y a ni frais, ni abonnement, ni publicité.',
+    'Préparer tes cours, saisir les présences, évaluer les travaux, gérer les notes\u00a0: ces gestes professionnels te sont familiers\u00a0? Luciole les réunit dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux. Semaine après semaine, l’application t’offre un recul sur ta classe\u00a0: tu vois non seulement comment ton groupe évolue et répond à ce que tu proposes, mais aussi où en est précisément chaque étudiant·e.',
+    'Une intelligence 100\u00a0% biologique\u00a0: la tienne',
+    'Luciole a été conçue par un humain avec l’aide d’une intelligence artificielle, mais il n’y a aucune IA dans l’application et aucune décision n’est prise à ta place. Si tu pratiques une notation alternative, l’outil convertit tes résultats en note chiffrée finale, sans tableur. Il n’impose aucune pratique\u00a0: tu le règles selon la tienne. Tes notes finales s’exportent aisément vers le système de gestion scolaire de ton collège.',
+    'Un outil indépendant et gratuit',
+    'L’application fonctionne sur ton ordinateur, ta tablette et même ton téléphone. Pour passer de l’un à l’autre, tu utilises un fichier (le codex) que tu gardes sur une clé USB ou dans ton nuage personnel. Il n’y a ni frais, ni abonnement, ni publicité. Luciole (anciennement Labo Codex) est en bêta publique\u00a0: ton expérience influence son développement.',
+    'Envoie tes commentaires',
+    'Un accès sécuritaire',
+    'Pour entrer, tu donnes ton adresse courriel et tu reçois un code\u00a0: c’est la seule information que tu transmets. Tes autres données ne passent par aucun serveur. Elles demeurent dans ton navigateur, protégées comme le reste de ton appareil par ton mot de passe de session et tes sauvegardes personnelles.',
     'Besoin d’un coup de main\u00a0?',
-    'L’aide est accessible dans l’application, sous «\u00a0Assistance\u00a0». Des parcours assistés t’y montrent les gestes un à un. Les guides pédagogiques sont là si tu veux aller plus loin.',
-    'Envie d’en parler avec des collègues\u00a0?',
-    'L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique Labo Codex. Enseignant·es et conseiller·ères pédagogiques y réfléchissent ensemble à leur pratique et construisent du matériel pédagogique et disciplinaire à partager.',
+    'L’aide est accessible dans l’application, sous «\u00a0Assistance\u00a0». Des parcours assistés te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin. L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique d’utilisateurs de Luciole. Ses membres réfléchissent ensemble à leur pratique et construisent du matériel didactique et disciplinaire à partager. Ça t’',
 ];
 // Ce que la carte ne dit plus (consigne du 15 nov. 2026).
 const MOTS_PARTIS_DU_BANDEAU = ['micro-données', 'SOLO', 'RàI', 'CoP', 'Modélisation', 'Pratique guidée', 'Tutoriels', 'codexnumeris.org/tutoriels',
     // 16 nov. 2026 : ce que le texte révisé ne dit plus.
-    'Un espace autonome', 'bouffées de dopamine', 'sobre en carbone', 'ressources libres', 'en préparation', 'Son code est ouvert'];
+    'Un espace autonome', 'bouffées de dopamine', 'sobre en carbone', 'ressources libres', 'en préparation', 'Son code est ouvert',
+    // 8 déc. 2026, 19 h 02 (Grégoire) : la devise part, elle est dans le logo.
+    'Suivre l’apprentissage. Soutenir l’enseignement.'];
 // 28 oct. 2026 : les trois portes, dans l'ordre (mots donnés par Grégoire). 7 nov. 2026 : de vrais
 // boutons, « Commencer », « Commencer », « Explorer », et la nouvelle phrase de la porte du conseiller.
 // « Commencer » est écrit deux fois : vérifié dans l'ordre du rendu, pas par l'unicité de B3.
@@ -306,17 +308,15 @@ describe('B3 · les mots viennent du rendu, et un seul endroit les écrit', () =
 
     it('deux liens texte à gauche, mêmes actions ; « Tutoriels » est parti (15 nov. 2026) ; « Joindre la communauté » à droite (16 nov.)', () => {
         const { html } = rendreAccueil();
-        const bas = tranche(html, 'class="apropos-deux', 'class="accueil-portes"');
+        const bas = tranche(html, 'class="apropos-aide', 'class="accueil-portes"');
         const liens = [...bas.matchAll(/<(button|a) [^>]*class="apropos-lien"[^>]*>[\s\S]*?<\/\1>/g)].map(m => m[0]);
-        expect(liens).toHaveLength(3);
+        expect(liens).toHaveLength(2);   // 8 déc. 2026 : « Joindre la communauté » retiré avec la communauté de pratique
         // Lot « Les deux parcours » (8 nov. 2026) : « Visite guidée » devient « Assistance » et ouvre le panneau.
         expect(liens[0]).toMatch(/data-action="ouvrirPanneauAssistance">Assistance</);
         expect(liens[1]).toMatch(/data-action="naviguerAccueilCarte" data-param="labo\|labo-accompagnement">Guides pédagogiques</);
-        // 16 nov. 2026 : le lien de la communauté, après le paragraphe de droite, ouvert comme les liens externes
-        // de l'application (nouvel onglet, noopener noreferrer), et hors de la boîte dorée.
-        expect(liens[2]).toMatch(/^<a class="apropos-lien" href="https:\/\/www\.aqpc\.qc\.ca\/fr\/cop-labocodex" target="_blank" rel="noopener noreferrer">Joindre la communauté</);
-        expect(bas.indexOf(liens[2])).toBeGreaterThan(bas.indexOf('à partager.'));
-        expect(tranche(bas, 'class="banniere-bienvenue-acces"', '</div>')).not.toContain('apropos-lien');
+        // 8 déc. 2026 : la communauté revient, sans son nom, par un lien dans le texte (« intéresse »).
+        expect(bas).toMatch(/Ça t’<a class="apropos-lien-texte" href="https:\/\/www\.aqpc\.qc\.ca\/fr\/cop-labocodex" target="_blank" rel="noopener noreferrer">intéresse</);
+        expect(html).toMatch(/<button type="button" class="apropos-lien-texte" data-action="ouvrirModalRapportBug">Envoie tes commentaires<\/button>/);
         expect(html).not.toContain('btn btn-secondaire');
     });
 
@@ -436,21 +436,21 @@ describe('B5 · trois portes d\'entrée (28 oct. 2026), de vrais boutons (7 nov.
 //   F2 accueil.js — « Explorer » n'appelle plus activerModeDemo                                              → 3 rouges (avec T7)
 //   Empreinte sha256 de accueil.js identique après restauration (41c2eb5d18ab).
 
-describe('« À propos » repliée par défaut une fois qu\'on a un trimestre (Grégoire, 27 nov. 2026)', () => {
+// ↻ 8 déc. 2026, 19 h 02 (Grégoire) : « ouverte la première fois, et elle conserve la préférence de l'utilisateur ».
+// Remplace la décision du 27 nov. (repliée d'office dès qu'un trimestre existe) : le trimestre ne compte plus.
+describe('« À propos » ouverte la première fois, puis selon le choix de la personne (Grégoire, 8 déc. 2026)', () => {
     const repliee = (opts) => /id="banniere-bienvenue"/.test(rendreAccueil(opts).html)
         && /banniere-bienvenue carte est-replie/.test(rendreAccueil(opts).html);
     const AVEC = [{ id: 'a2026' }];
-    it('avec un trimestre et sans choix enregistré : repliée', () => {
-        expect(repliee({ trimestres: AVEC, preference: undefined })).toBe(true);
+    it('sans choix enregistré : ouverte, avec ou sans trimestre', () => {
+        expect(repliee({ trimestres: AVEC, preference: undefined })).toBe(false);
+        expect(repliee({ trimestres: [], preference: undefined })).toBe(false);
     });
-    it('avec un trimestre, ouverte par la personne (false enregistré) : elle reste ouverte', () => {
+    it('ouverte par la personne (false enregistré) : elle reste ouverte', () => {
         expect(repliee({ trimestres: AVEC, preference: false })).toBe(false);
     });
-    it('avec un trimestre, repliée par la personne : repliée', () => {
+    it('repliée par la personne : repliée, avec ou sans trimestre', () => {
         expect(repliee({ trimestres: AVEC, preference: true })).toBe(true);
-    });
-    it('sans trimestre (le nouveau venu), ou avec la démo seule : ouverte, quel que soit le choix', () => {
-        expect(repliee({ trimestres: [], preference: true })).toBe(false);
-        expect(repliee({ trimestres: [{ id: 'demo' }], preference: undefined })).toBe(false);
+        expect(repliee({ trimestres: [], preference: true })).toBe(true);
     });
 });

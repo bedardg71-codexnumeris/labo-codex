@@ -57,6 +57,17 @@
     }
 
     /**
+     * Le nom « Luciole » (8 déc. 2026). Le matériel fourni porte désormais « Demo Luciole », « Gabarit Luciole » ou
+     * « Luciole ». Les copies déjà enregistrées gardent l'ancien nom (rien n'est réécrit dans les données) : la marque
+     * de démo reconnaît les deux (`estItemDemo`, et le niveau 6 de partage-validation.js), et l'affichage dit le nouveau.
+     */
+    BibliothequeUI.AUTEUR_DEMO = 'Demo Luciole';
+    var AUTEURS_RENOMMES = { 'Demo Labo Codex': 'Demo Luciole', 'Gabarit Labo Codex': 'Gabarit Luciole', 'Labo Codex': 'Luciole' };
+    BibliothequeUI.auteurAffiche = function (auteur) {
+        return Object.prototype.hasOwnProperty.call(AUTEURS_RENOMMES, auteur) ? AUTEURS_RENOMMES[auteur] : auteur;
+    };
+
+    /**
      * Détermine si un item est un exemple démo.
      * Détection par flag isDemo ou par auteur démo `'Demo Labo Codex'`.
      *
@@ -71,7 +82,7 @@
     BibliothequeUI.estItemDemo = function (item) {
         if (!item) return false;
         if (item.isDemo === true) return true;
-        return item.auteur === 'Demo Labo Codex';
+        return item.auteur === BibliothequeUI.AUTEUR_DEMO || item.auteur === 'Demo Labo Codex';
     };
 
     /**
@@ -272,7 +283,7 @@
         if (!item || !item.inspireDe) return '';
         var src = item.inspireDe;
         var nom = src.nom || 'Inconnu';
-        var auteur = src.auteur || 'Inconnu';
+        var auteur = BibliothequeUI.auteurAffiche(src.auteur) || 'Inconnu';
         return 'Inspiré de ' + nom + ' par ' + auteur;
     };
 
@@ -310,7 +321,7 @@
         if (estDemo) {
             var idEchappe = (typeof echapperHtml === 'function') ? echapperHtml(item.id || '') : (item.id || '');
             var label = labelBouton || 'Dupliquer pour créer ma version';
-            var texte = texteBandeau || 'Exemple fourni par Labo Codex (lecture seule). Duplique-le pour créer ta propre version.';
+            var texte = texteBandeau || 'Exemple fourni par Luciole (lecture seule). Duplique-le pour créer ta propre version.';
             var bannerHTML = '<span class="bandeau-demo-readonly-texte">' + ((typeof echapperHtml === 'function') ? echapperHtml(texte) : texte) + '</span>' +
                 '<button type="button" class="btn btn-confirmer bandeau-demo-readonly-btn" data-action="' + dupliquerAction + '" data-param="' + idEchappe + '">' + ((typeof echapperHtml === 'function') ? echapperHtml(label) : label) + '</button>';
             if (!banner) {
@@ -417,7 +428,7 @@
                 return {
                     type: ref.labelType || 'élément',
                     nom: '',
-                    message: debutMessage(ref.labelType) + (TYPES_FEMININS.indexOf(ref.labelType) !== -1 ? ' sélectionnée' : ' sélectionné') + ' est un exemple fourni par Labo Codex. Clique sur « Dupliquer » dans sa bibliothèque pour en créer ta propre version avant de l\'utiliser.'
+                    message: debutMessage(ref.labelType) + (TYPES_FEMININS.indexOf(ref.labelType) !== -1 ? ' sélectionnée' : ' sélectionné') + ' est un exemple fourni par Luciole. Clique sur « Dupliquer » dans sa bibliothèque pour en créer ta propre version avant de l\'utiliser.'
                 };
             }
 
@@ -438,7 +449,7 @@
                     return {
                         type: ref.labelType || 'élément',
                         nom: nom,
-                        message: debutMessage(ref.labelType) + (nom ? ' « ' + nom + ' »' : '') + ' est un exemple fourni par Labo Codex. Clique sur « Dupliquer » dans sa bibliothèque pour en créer ta propre version avant de l\'utiliser.'
+                        message: debutMessage(ref.labelType) + (nom ? ' « ' + nom + ' »' : '') + ' est un exemple fourni par Luciole. Clique sur « Dupliquer » dans sa bibliothèque pour en créer ta propre version avant de l\'utiliser.'
                     };
                 }
             }
@@ -461,7 +472,7 @@
         };
         var auteurActif = (typeof obtenirIdentiteCCUtilisateur === 'function')
             ? obtenirIdentiteCCUtilisateur()
-            : 'Utilisateur·trice de Labo Codex';
+            : 'Utilisateur·trice de Luciole';
         // Clone profond pour éviter tout partage de références (ex. tableaux
         // `criteres`, `niveaux`, `commentaires`) entre la source démo et la copie.
         var copie = JSON.parse(JSON.stringify(source));

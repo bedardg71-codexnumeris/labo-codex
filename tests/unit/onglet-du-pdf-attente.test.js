@@ -23,7 +23,7 @@ import { chargerScript } from './_helpers/charger-script.js';
 import { tranche } from './_helpers/tranche.js';
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const ATTENTE = (nom) => `Labo Codex prépare la rétroaction de ${nom}. Le PDF s'affichera ici. Pour revenir à l'application, ferme cet onglet.`;
+const ATTENTE = (nom) => `Luciole prépare la rétroaction de ${nom}. Le PDF s'affichera ici. Pour revenir à l'application, ferme cet onglet.`;
 const UN_SEUL_PDF = 'Un seul PDF : il s\'ouvrira dans un nouvel onglet.';
 
 const SOMBRE = { '--surface-page': '#0c1a22', '--surface-carte': '#1a3040', '--texte-principal': '#d0e0e4', '--texte-muted': '#80a0b0', '--accent-primaire': '#6aacb8', '--bordure-moyenne': 'rgba(106, 172, 184, 0.35)' };

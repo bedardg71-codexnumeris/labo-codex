@@ -239,7 +239,7 @@ function lignePratiqueBibliotheque(pratique, auteurActif) {
     const famille = familleDeLaPratique(pratique);
     if (famille) parts.push(famille.nom);
     const auteur = (pratique.metadata_cc && pratique.metadata_cc.auteur_original) || pratique.auteur || '';
-    if (auteur && auteur !== auteurActif) parts.push('par ' + auteur);
+    if (auteur && auteur !== auteurActif) parts.push('par ' + (window.BibliothequeUI ? window.BibliothequeUI.auteurAffiche(auteur) : auteur));
     return parts.join(' · ');
 }
 
@@ -3394,7 +3394,7 @@ async function dupliquerPratiqueMateriel(pratiqueId) {
  * Hors du lot, inscrit au rapport : le menu ⋮ d'une rangée offre encore « Supprimer définitivement » sur cet exemple.
  */
 // Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) — le motif au survol du bouton grisé, lu par l'enseignant·e.
-const MOTIF_SUPPRIMER_EXEMPLE_MAT = 'Un exemple fourni par Labo Codex ne se supprime pas.';
+const MOTIF_SUPPRIMER_EXEMPLE_MAT = 'Un exemple fourni par Luciole ne se supprime pas.';
 
 /** La pratique est-elle un exemple de la démo ? Faux sans la Bibliothèque (un banc qui ne la charge pas). */
 function estPratiqueDeDemoMat(pratique) {

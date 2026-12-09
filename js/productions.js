@@ -2357,7 +2357,7 @@ async function enregistrerProductionModifiee(champ) {
     }
     if (demo) {
         // Mots provisoires de Claude Code (#1075, point 5), à Grégoire avant la release.
-        if (temoin) temoin.nonEnregistre('cet exemple fourni par Labo Codex est en lecture seule. Duplique-le pour créer ta production.', GESTE_MODIFIER_PRODUCTION, cleProductions);
+        if (temoin) temoin.nonEnregistre('cet exemple fourni par Luciole est en lecture seule. Duplique-le pour créer ta production.', GESTE_MODIFIER_PRODUCTION, cleProductions);
         return false;
     }
     if (!ecrit) return false;
