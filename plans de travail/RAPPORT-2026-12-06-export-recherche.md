@@ -179,3 +179,7 @@ Ta décision (« Oui », 11 h 50) : la table qui relie chaque code anonyme au vr
 - Chromium : `export-recherche-format-1-4.spec.js` joue le vrai bouton (mise en garde, « Annuler », puis « Télécharger ») ; l'horloge de la page est tenue et avancée de 2 s pour prouver qu'aucun second fichier ne suit (break-test : l'ancien téléchargement remis, rouge). `eleve-supprime-masque-1013.spec.js` vert.
 
 **Geste pour toi sur l'aperçu** (en plus des trois du § 9) : après « Générer l'export anonymisé », un seul fichier arrive. Touche « Télécharger la table de correspondance » : la mise en garde s'ouvre ; « Annuler » ne télécharge rien, « Télécharger » donne le fichier `…_PRIVE_…`.
+
+## 11. Gestes joués par Grégoire sur l'aperçu (9 déc. 2026, 17 h 41 à 17 h 46, Chrome sur l'iPad, démo)
+
+Aperçu `deploy-preview-89` (branche réunie à la 1.269.0, `678141f`). Les quatre sont verts : un seul téléchargement à l'export ; le bouton de la table, sa mise en garde (« Annuler » ne donne rien, « Télécharger » donne le fichier `…_PRIVE_…`) ; la phrase « Recalculer les captures » dans le fichier ; la copie « plagiat » sans niveaux ni note. Les textes du § 10 sont acceptés tels quels (« ça convient », 17 h 43) : les marques `MOT PROPOSÉ 2026-12-08` peuvent tomber. Recommandation retenue : le lot part dans la 1.271, pas dans la 1.270 en cours de verdict.
