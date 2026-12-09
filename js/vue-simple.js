@@ -39,12 +39,26 @@
         confidentialiteTete: 'Tes données restent chez toi.',
         confidentialite: (sauvegarder) => `Tout ce que tu entres ici est gardé dans ton navigateur, sur cet appareil. Rien n’est transmis à un serveur, personne d’autre n’y a accès. Pour en garder une copie, utilise « ${sauvegarder} ».`,
         sousTitreAccueil: 'Quatre étapes, de ta liste d’étudiant·es à ta note finale.',
+        /* (8 déc. 2026) : « À propos » en bas, en quatre colonnes, sur la pratique de
+           notation seulement (Grégoire, 8 déc., 5 h 50). PROPOSÉ par Claude Code, à écrire avec lui : rien n'est arrêté.
+           La 4e colonne reprend mot pour mot la note de confidentialité VALIDÉE le 10 nov., qui quitte le bas des cartes. */
+        apropos: {
+            titre: 'À propos',
+            colonnes: [
+                { titre: 'Ce que fait cet outil', texte: 'Tu pratiques une notation alternative, ou tu veux en essayer une\u00a0? Cet outil fait une seule chose\u00a0: il convertit les résultats de tes étudiant·es en note chiffrée finale, selon la pratique que tu as choisie. Quatre étapes, sans tableur ni formule à construire. La vue étendue réunit le reste de ton enseignement, de la préparation au suivi de tes étudiant·es.' },
+                { titre: 'Le jugement humain', texte: 'Il n’y a aucune intelligence artificielle dans l’outil et aucune décision n’est prise à ta place. Tu choisis ta pratique et tu la règles\u00a0; l’outil applique ta règle, la même pour tout le groupe. Les résultats que tu inscris restent les tiens.' },
+                { titre: 'Un outil indépendant', texte: 'L’outil fonctionne sur ton ordinateur, ta tablette et même ton téléphone. Pour passer de l’un à l’autre, tu enregistres tes données dans un fichier que tu transportes sur une clé USB ou dans ton nuage personnel. Tes notes finales s’exportent en CSV, prêtes pour le système de gestion scolaire de ton collège.' },
+                { confidentialite: true }
+            ]
+        },
         // PROPOSÉ par Claude Code (29 nov. 2026), à relire : ce que la coche d'une étape faite dit à un lecteur d'écran (invisible à l'écran).
         etapeFaite: 'Étape faite',
         // Cartes 2 et 3 : ACCEPTÉES par Grégoire, mot pour mot (22 nov. 2026, 9 h 12) — « Par standards » trouvable en vue simple.
         cartes: [
             // `lienFait` (amendement 4, 29 nov. 2026, mots de Grégoire) : le mot du bouton une fois l'étape faite.
-            { ecran: 'classe', titre: 'Ta classe', texte: 'Colle ta liste d’étudiant·es : DA, nom, prénom.', lien: 'Coller ma liste', lienFait: 'Voir ma classe' },
+            // ↻ (8 déc. 2026) : « Listes » à la place de « Ta classe », comme l'outil de la
+            // vue étendue (Grégoire, 8 déc., 5 h 39) ; l'écran ne change pas.
+            { ecran: 'classe', titre: 'Listes', texte: 'Colle ta liste d’étudiant·es : DA, nom, prénom.', lien: 'Coller ma liste', lienFait: 'Voir mes listes' },
             // ↻ 29 nov. 2026 (trois familles) : la carte 2, ACCEPTÉE par Grégoire, mot pour mot (textes 2, 3 et 4).
             { ecran: 'pratique', titre: 'Ta pratique de notation', texte: 'Choisis comment ta note se construit : par cumul, par objectifs et seuils, ou entre les deux. Tu règles ensuite la pratique que tu as choisie.', lien: 'Choisir ma pratique', lienFait: 'Régler ma pratique' },
             { ecran: 'resultats', titre: 'Tes résultats', texte: 'Inscris le résultat de chaque production dans un tableau : tes étudiant·es en lignes, tes productions ou tes cibles en colonnes.', lien: 'Ouvrir le tableau' },   // ↻ lot « points » (29 nov. 2026), texte posé par Cowork
@@ -52,7 +66,7 @@
         ],
         // PROPOSÉ par Claude Code (9 nov. 2026) ; « élève » remplacé par « étudiant·e » sur décision de Grégoire
         // ↻ 29 nov. 2026 : « Pratique de notation » (texte 1, accepté par Grégoire).
-        nav: { accueil: 'Accueil', classe: 'Classe', pratique: 'Pratique de notation', resultats: 'Résultats', note: 'Note finale' },
+        nav: { accueil: 'Accueil', classe: 'Listes', pratique: 'Pratique de notation', resultats: 'Résultats', note: 'Note finale' },
         // — Classe
         classeTitre: 'Ta classe',
         classeIntro: 'Colle ta liste d’étudiant·es, une ligne par étudiant·e : DA, nom, prénom.',
@@ -685,7 +699,23 @@
         _ecrire(hote, `<h2 class="vs-titre">${esc(MOTS.titreAccueil)}</h2>
             <p class="vs-intro">${esc(MOTS.sousTitreAccueil)}</p>
             <ol class="vs-etapes">${cartes}</ol>
-            <p class="vs-note vs-confidentialite"><strong>${esc(MOTS.confidentialiteTete)}</strong> ${esc(MOTS.confidentialite(MOTS.boutonSauvegarder))}</p>`);
+            ${_aproposHTML()}`);
+    }
+
+    /** (8 déc. 2026) : « À propos » en quatre colonnes, toujours ouvert, mêmes classes que la vue étendue. */
+    function _aproposHTML() {
+        const A = MOTS.apropos;
+        const colonnes = A.colonnes.map((c) => `<section>
+                    <h3 class="apropos-intertitre">${esc(c.confidentialite ? MOTS.confidentialiteTete.replace(/\.$/, '') : c.titre)}</h3>
+                    <p>${esc(c.confidentialite ? MOTS.confidentialite(MOTS.boutonSauvegarder) : c.texte)}</p>
+                </section>`).join('');
+        return `<div class="banniere-bienvenue carte banniere-bienvenue--quatre vs-apropos">
+            <h2 class="banniere-bienvenue-titre banniere-bienvenue-titre--fixe">${esc(A.titre)}</h2>
+            <div class="banniere-bienvenue-corps">
+                ${window.APROPOS_DEVISE ? `<p class="apropos-devise">${esc(window.APROPOS_DEVISE)}</p>` : ''}
+                <div class="apropos-colonnes">${colonnes}</div>
+            </div>
+        </div>`;
     }
 
     /* ============================== CLASSE ============================== */

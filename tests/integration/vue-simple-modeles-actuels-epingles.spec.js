@@ -32,6 +32,12 @@ import { attendreApplication } from './harness/attendre-application.js';
 // Mac. Seul écart, deux fois, pour « Par spécifications » (écrans « note » et « résultats ») : « quand aucun forfait n'est
 // atteint » se lit « quand aucun ensemble n'est atteint ».
 //
+// ↻ 8 déc. 2026 (1.269.0, police Luciole et nouvel accueil) — référence reprise par EPINGLER=1 sous WebKit, sur le Mac. Deux
+// écarts, chacun pour les deux modèles. Écran « résultats » : seule la valeur de --tn-fixe-gauche change (la police élargit
+// les colonnes fixes du tableau de notation). Écran « accueil », voulu par la version (décision de Grégoire, 8 déc.) : la
+// carte 1 se lit « Listes » et « Voir mes listes », et la carte « À propos » en quatre colonnes remplace le paragraphe
+// « Tes données restent chez toi. ». Écrans « choix », « pratique » et « note » : identiques.
+//
 // L'horloge est fixée (le trimestre créé en coulisse suit la date du jour) ; les identifiants générés sont neutralisés.
 // Break-test (21 nov. 2026) : journal en fin de fichier.
 

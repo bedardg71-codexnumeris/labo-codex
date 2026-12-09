@@ -1079,7 +1079,7 @@
 .oc-actions {
     position: sticky;
     bottom: 0;
-    background: var(--surface-carte, #1a3040);
+    background: var(--surface-carte, var(--surface-carte));
     padding-top: 8px;
 }
 
@@ -1192,7 +1192,7 @@
     height: 20px;
     border-radius: 50%;
     background: var(--accent-primaire);
-    color: var(--surface-carte, #1a3040);
+    color: var(--surface-carte, var(--surface-carte));
     font-size: 0.8rem;
     font-weight: 700;
     line-height: 20px;

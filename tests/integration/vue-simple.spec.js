@@ -232,7 +232,7 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
         await expect(page.locator('#section-simple-accueil')).toBeVisible();
         await expect(ecran(page, 'accueil').locator('.vs-titre')).toHaveText('La notation alternative, simplifiée');   // Grégoire, 10 nov., 13 h 39
         await expect(ecran(page, 'accueil').locator('.vs-etape')).toHaveCount(4);
-        await expect(page.locator('.navigation-vue-simple button')).toHaveText(['Accueil', 'Classe', 'Pratique de notation', 'Résultats', 'Note finale']);   // ↻ 29 nov. 2026 (texte 1)
+        await expect(page.locator('.navigation-vue-simple button')).toHaveText(['Accueil', 'Listes', 'Pratique de notation', 'Résultats', 'Note finale']);   // ↻ 29 nov. 2026 (texte 1) ; « Listes » le 8 déc. 2026
         await expect(page.locator('.navigation-principale:not(.navigation-vue-simple)')).toBeHidden();
         await expect(page.locator('#btn-codex .codex-label-btn')).toHaveText('Sauvegarder');
         await expect(page.locator('#btn-codex')).toHaveAttribute('aria-label', 'Sauvegarder');
@@ -502,21 +502,20 @@ async function nouveauGroupe(page, nomCours, liste) {
     await expect(ecran(page, 'classe').locator('.vs-succes')).toBeVisible();
 }
 
-const NOTE_CONFIDENTIALITE = 'Tes données restent chez toi. Tout ce que tu entres ici est gardé dans ton navigateur, sur cet appareil. Rien n’est transmis à un serveur, personne d’autre n’y a accès. Pour en garder une copie, utilise « Sauvegarder ».';
-
 test.describe('Vue simple · l\'accueil : le titre et la note de confidentialité (Grégoire, 10 nov. 2026)', () => {
     test('le titre et la note sont à l\'accueil de la vue simple, absents de la vue étendue ; « Sauvegarder » est le mot du bouton', async ({ page }) => {
         const erreurs = await ouvrir(page);
         const accueil = ecran(page, 'accueil');
         await expect(accueil.locator('.vs-titre')).toHaveText('La notation alternative, simplifiée');
         await expect(accueil.locator('.vs-intro')).toHaveText('Quatre étapes, de ta liste d’étudiant·es à ta note finale.');
-        const note = accueil.locator('.vs-confidentialite');
-        await expect(note).toHaveText(NOTE_CONFIDENTIALITE);
-        await expect(note.locator('strong')).toHaveText('Tes données restent chez toi.');
+        // 8 déc. 2026 : la note devient la quatrième colonne de « À propos », au bas de l'accueil.
+        const note = accueil.locator('.vs-apropos');
+        await expect(note.locator('.apropos-intertitre').last()).toHaveText('Tes données restent chez toi');
+        await expect(note.locator('section').last()).toContainText('Rien n’est transmis à un serveur');
         await expect(page.locator('#btn-codex')).toContainText('Sauvegarder');
         // Sous les quatre cartes, pas au-dessus.
         const ordre = await page.evaluate(() => {
-            const n = document.querySelector('#simple-accueil-contenu .vs-confidentialite');
+            const n = document.querySelector('#simple-accueil-contenu .vs-apropos');
             const cartes = document.querySelector('#simple-accueil-contenu .vs-etapes');
             return !!(cartes.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING);
         });
@@ -524,7 +523,7 @@ test.describe('Vue simple · l\'accueil : le titre et la note de confidentialit�
         await basculer(page, 'etendue');
         const visibles = await page.evaluate(() => {
             const vus = (texte) => [...document.querySelectorAll('body *')].filter((n) => n.children.length === 0 && n.checkVisibility && n.checkVisibility() && (n.textContent || '').includes(texte)).length;
-            return { titre: vus('La notation alternative, simplifiée'), note: vus('Tes données restent chez toi.') };
+            return { titre: vus('La notation alternative, simplifiée'), note: vus('Rien n’est transmis à un serveur') };
         });
         expect(visibles).toEqual({ titre: 0, note: 0 });
         expect(erreurs).toEqual([]);
@@ -538,7 +537,7 @@ test.describe('Vue simple · l\'accueil : le titre et la note de confidentialit�
             const m = await page.evaluate(() => {
                 const r = (sel) => document.querySelector(sel).getBoundingClientRect();
                 const premiere = r('#simple-accueil-contenu .vs-etape');
-                const note = r('#simple-accueil-contenu .vs-confidentialite');
+                const note = r('#simple-accueil-contenu .vs-apropos');
                 return { premiereEnHaut: premiere.top, hauteur: innerHeight, noteGauche: note.left, noteDroite: note.right, largeur: document.documentElement.clientWidth,
                     defilementHorizontal: document.documentElement.scrollWidth > document.documentElement.clientWidth };
             });

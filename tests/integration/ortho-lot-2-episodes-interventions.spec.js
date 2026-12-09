@@ -246,6 +246,8 @@ for (const cas of [{ nom: '1180-clair', width: 1180, height: 820, sombre: false 
             await page.reload();
             await attendreApplication(page);
             await expect(page.locator('body')).toHaveClass(/vue-ortho/);
+            // ↻ 8 déc. 2026 : un service qui a des dossiers s'ouvre sur son accueil ; « Dossiers » mène à la liste.
+            await page.locator('#ortho-navigation button', { hasText: 'Dossiers' }).click();
             await vue(page).getByRole('button', { name: 'Relire le dossier' }).click();
             await expect(vue(page).locator('#ortho-episode-en-cours .ortho-intervention-nom')).toHaveText(INTERVENTION);
             await expect(vue(page).locator('#ortho-episodes-fermes details.ortho-episode-ferme')).toHaveCount(1);

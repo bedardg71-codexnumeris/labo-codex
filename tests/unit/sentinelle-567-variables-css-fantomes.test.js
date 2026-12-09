@@ -53,7 +53,6 @@ const TOLEREES = {
     "--accent": 5,
     "--accent-primaire-hover": 1,
     "--accent-principal": 5,
-    "--accent-survol": 1,
     "--avertissement": 2,
     "--avertissement-fond": 1,
     "--blanc": 1,

@@ -7,6 +7,20 @@
 
 ---
 
+## 9 DÉC. 2026, 6 H 15 (Claude Code) : **1.269.0 SUR `main` ET EN LIGNE — LE NOUVEAU LOOK LUCIOLE (logo, police, couleurs)** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub en cours
+
+**Le travail le plus récent vit sur `main`.** `main` avancé en avance rapide de `bf22d44fa` à `5f9029638` (`essai/accueil-aujourdhui`), poussé le 9 déc. à 6 h 14 depuis `../labo-codex-1.269.0` (`git push origin HEAD:main`). Aucun `--no-verify`. Netlify : déploiement `6b19381c901670925946c838`, `commit_ref` `5f9029638`, publié à 6 h 14 ; son permalien sert `version.json` 1.269.0, build `1208-1821`, l'en-tête montre le logo Luciole, sept fichiers comparés octet pour octet.
+
+- **Ce qui part** : la branche `essai/accueil-aujourdhui`, demande n° 95, marquée fusionnée par GitHub. Rapport : `plans de travail/RAPPORT-2026-12-08-mise-en-ligne-1.269.0.md` (§ Q pour la quatrième reprise).
+- **Quatre reprises**, toutes dites au rapport. La dernière : balayage large 102 / 102 (rouges tous à la base), verdict sur `8dce40a16` avec un seul rouge hors base, `seuils-une-source`.
+- **Un cas de délégation** (règle 18, point 2) : `seuils-une-source` mesurait le contraste pendant la transition de fond du changement de mode (WebKit y rend `oklab(…)`, lu comme des octets). Retouche du banc seul (`5f9029638`) : il attend la fin des transitions. Aucun fichier servi ne change.
+- **Vitest entier** : 13 899 / 13 899. Bancs d'équivalence verts.
+- **Verdict WebKit complet du Mac** sur `5f9029638` : code 0, 2 133 essais, 2 084 verts, 32 au second essai, **17 rouges tous connus**, 67 sautés.
+- **La mémoire** : quatre arrêts de la garde de mémoire en une soirée, aucun forcé, Mac redémarré chaque fois. Un verdict ne tient que s'il commence juste après un redémarrage : 4a coûte ~10 points à lui seul.
+- ⚠ **Le verdict de GitHub (WebKit Linux)** : run 48289378252 en cours à la clôture. Non attendu.
+- **Complexité** (mesurée dans le nuage à la release, d'après le mandat) : 431 fonctions au-dessus de 15.
+- **Non jugé** : Safari réel et l'iPad ; `app.codexnumeris.org` lui-même (derrière Cloudflare Access, non contourné).
+
 ## 7 DÉC. 2026, 21 H 50 (Claude Code) : **1.268.0 SUR `main` ET EN LIGNE — « LES RÉSULTATS RETENUS EN POINTS, DES JETONS SÉPARÉS ET LA VUE D'ORTHOPÉDAGOGIE RÉORGANISÉE »** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub en cours
 
 **Le travail le plus récent vit sur `main`.** `main` avancé en avance rapide de `f13567d70` à `e5880ccff`, poussé le 7 déc. à 21 h 45 depuis `../labo-codex-assemblage-1.268.0` (`git push origin HEAD:main`). Aucun `--no-verify` ; port 22 sans expiration. Netlify : déploiement `6b176f315eb6f0c76b4c059e`, `commit_ref` `e5880ccff`, publié à 21 h 45 ; son permalien sert `version.json` 1.268.0, build `1207-1742`, et six fichiers comparés octet pour octet.

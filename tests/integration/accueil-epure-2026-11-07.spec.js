@@ -51,80 +51,48 @@ async function poserUnTrimestre(page) {
     });
 }
 
-const TACHES_ATTENDUES = [
-    ['Adopter ta pratique', 'Conception › Pratiques'],
-    ['Planifier ton cours', 'Conception › Alignement'],
-    ['Saisir les présences', 'Suivi › Présences'],
-    ['Importer des copies', 'Évaluation › Préparer'],
-    ['Annoter et évaluer', 'Évaluation › Annoter'],
-    ['Observer le groupe', 'Suivi › Groupe'],
-    ['Consulter un profil', 'Suivi › Profils'],
-    ['Différencier les interventions', 'Suivi › Interventions'],
-    ['Organiser tes rencontres', 'Suivi › Orthopédagogie']   // ↻ 2 déc. 2026 : le sous-onglet s'appelle « Orthopédagogie » (décision de Grégoire)
-];
-
-test('« À propos » : la devise, quatre intertitres, deux liens, « Par où commencer ? » et ses trois vrais boutons', async ({ page }) => {
+// ↻ 8 déc. 2026 (« Aujourd'hui et tes outils », décision de Grégoire) : « Par où commencer ? » monte en haut tant qu'aucun
+// trimestre n'existe ; « À propos » descend au bas de l'accueil, toujours ouvert, en quatre colonnes, sans boîte.
+test('« À propos » : la devise, quatre intertitres, trois liens ; « Par où commencer ? » en haut et ses trois vrais boutons', async ({ page }) => {
     await ouvrirAccueilVide(page, 1180);
     const lu = await page.evaluate(() => {
         const b = document.getElementById('banniere-bienvenue');
-        const txt = (sel) => [...b.querySelectorAll(sel)].map((e) => e.textContent.replace(/\s+/g, ' ').trim());
+        const haut = document.getElementById('accueil-contenu');
+        const txt = (racine, sel) => [...racine.querySelectorAll(sel)].map((e) => e.textContent.replace(/\s+/g, ' ').trim());
         return {
-            replie: b.classList.contains('est-replie'),
-            devise: txt('.apropos-devise'),
-            intertitres: txt('.apropos-intertitre'),
-            premier: b.querySelector('.apropos-colonnes p').textContent.trim().slice(0, 30),
-            liens: txt('.apropos-lien'),
-            label: txt('.accueil-section-label'),
-            boutons: [...b.querySelectorAll('.accueil-porte button')].map((e) => [e.tagName, e.textContent.trim(), e.className.includes('btn')]),
-            cp: b.querySelectorAll('.accueil-porte-desc')[2].textContent.trim(),
-            corps: b.textContent,
-            cop: !!b.querySelector('.apropos-deux .banniere-bienvenue-acces')
+            repliable: !!b.querySelector('.banniere-bienvenue-toggle'),
+            devise: txt(b, '.apropos-devise'),
+            intertitres: txt(b, '.apropos-intertitre'),
+            liens: txt(b, '.apropos-lien'),
+            label: txt(haut, '.accueil-section-label'),
+            boutons: [...haut.querySelectorAll('.accueil-porte button')].map((e) => [e.tagName, e.textContent.trim(), e.className.includes('btn')]),
+            portesAvant: !!(document.querySelector('.accueil-porte').compareDocumentPosition(document.getElementById('auj-racine')) & Node.DOCUMENT_POSITION_FOLLOWING),
+            aproposApres: !!(document.getElementById('auj-racine').compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING),
+            corps: b.textContent
         };
     });
-    expect(lu.replie, 'aucun trimestre : ouvert').toBe(false);
+    expect(lu.repliable, 'toujours ouvert').toBe(false);
     expect(lu.devise).toEqual(['Suivre l’apprentissage. Soutenir l’enseignement.']);
-    // ↻ 15 nov. 2026 : les quatre blocs et les deux paragraphes du bas changent de mots ; « Tutoriels » part.
-    // ↻ 16 nov. 2026 : texte révisé ; « Un espace autonome » devient « Un outil indépendant ».
     expect(lu.intertitres).toEqual(['Ce que fait l’application', 'Le jugement humain', 'Un outil indépendant', 'Un accès gratuit et sécuritaire']);
-    expect(lu.premier).toBe('Préparer ton cours, saisir les');
-    for (const parti of ['micro-données', 'SOLO', 'RàI', 'CoP', 'Modélisation', 'Pratique guidée', 'Tutoriels', 'Un espace autonome', 'bouffées de dopamine', 'sobre en carbone', 'ressources libres', 'en préparation', 'Son code est ouvert']) {
-        expect(lu.corps.split('Par où commencer')[0], parti).not.toContain(parti);
-    }
     expect(lu.corps).not.toContain('Bienvenue dans Labo Codex');
-    expect(lu.corps).not.toContain('Labo Codex est un outil de soutien');
-    // ↻ Lot « Les deux parcours » (8 nov. 2026) : « Visite guidée » devient « Assistance ».
-    // ↻ 16 nov. 2026 : un troisième lien, « Joindre la communauté », sous le paragraphe de droite.
     expect(lu.liens).toEqual(['Assistance', 'Guides pédagogiques', 'Joindre la communauté (s’ouvre dans un nouvel onglet)']);
     expect(lu.label).toEqual(['Par où commencer ?']);
     expect(lu.boutons).toEqual([['BUTTON', 'Commencer', true], ['BUTTON', 'Commencer', true], ['BUTTON', 'Explorer', true]]);
-    expect(lu.cp).toBe('Explore un cours de démonstration déjà configuré, aux données fictives mais réalistes.');
-    expect(lu.cop, 'la CoP, à droite des concepts').toBe(true);
+    expect(lu.portesAvant, 'sans trimestre, les portes avant « Aujourd’hui »').toBe(true);
+    expect(lu.aproposApres, '« À propos » après « Aujourd’hui »').toBe(true);
 
-    // Deux colonnes à 1180, empilées sous 820 px.
+    // Quatre colonnes à 1180, deux sous 1024, une sous 820.
     const colonnes = async () => page.evaluate(() => getComputedStyle(document.querySelector('.apropos-colonnes')).gridTemplateColumns.split(' ').length);
-    expect(await colonnes()).toBe(2);
-    await page.setViewportSize({ width: 819, height: 900 });
+    expect(await colonnes()).toBe(4);
+    await page.setViewportSize({ width: 390, height: 844 });
     expect(await colonnes()).toBe(1);
-    await page.setViewportSize({ width: 820, height: 900 });
-    expect(await colonnes()).toBe(2);
 });
 
-test('« À propos » : ouvert tant qu\'aucun trimestre n\'existe ; ensuite, le choix est retenu', async ({ page }) => {
+test('avec un trimestre, « Par où commencer ? » descend sous « Aujourd’hui »', async ({ page }) => {
     await ouvrirAccueilVide(page, 1180);
-    await page.click('.banniere-bienvenue-toggle');
-    await page.evaluate(() => window.afficherAccueil());
-    expect(await page.locator('#banniere-bienvenue').getAttribute('class'), 'sans trimestre, il se rouvre').not.toContain('est-replie');
-
-    // Le choix fait sans trimestre est gardé : dès qu'un trimestre existe, il s'applique.
     await poserUnTrimestre(page);
-    const classe = () => page.locator('#banniere-bienvenue').getAttribute('class');
-    expect(await classe(), 'avec un trimestre, le choix (replié) est retenu').toContain('est-replie');
-    await page.click('.banniere-bienvenue-toggle');
-    await page.evaluate(() => window.afficherAccueil());
-    expect(await classe(), 'rouvert, il reste ouvert').not.toContain('est-replie');
-    await page.click('.banniere-bienvenue-toggle');
-    await page.evaluate(() => window.afficherAccueil());
-    expect(await classe(), 'replié, il reste replié').toContain('est-replie');
+    const apres = await page.evaluate(() => !!(document.getElementById('auj-racine').compareDocumentPosition(document.querySelector('.accueil-porte')) & Node.DOCUMENT_POSITION_FOLLOWING));
+    expect(apres).toBe(true);
 });
 
 test('plus d\'« Utilitaires » ni d\'« Aide » : ni case « Données démo » ni case « Assistance »', async ({ page }) => {
@@ -134,7 +102,7 @@ test('plus d\'« Utilitaires » ni d\'« Aide » : ni case « Données démo » 
         cases: document.querySelectorAll('#accueil-contenu input[type="checkbox"]').length,
         texte: document.getElementById('accueil-contenu').textContent
     }));
-    expect(lu.labels).toEqual(['Par où commencer ?', 'Tâches']);
+    expect(lu.labels).toEqual(['Par où commencer ?']);
     expect(lu.cases).toBe(0);
     expect(lu.texte).not.toContain('Ton codex');
     expect(lu.texte).not.toContain('Données démo');
@@ -153,52 +121,55 @@ test('« Explorer » entre dans la démo ; « Quitter la démo », dans le bande
     await expect(page.locator('#parcours-bulle')).toHaveCount(0);
 });
 
-test('neuf tâches : trois colonnes à 1180, deux à 820, une à 390 ; chacune dit où elle mène', async ({ page }) => {
+// ↻ 8 déc. 2026 : les neuf tâches deviennent huit outils, en deux rangées de quatre dans l'ordre du trimestre ; chaque
+// outil a un titre (un nom), une phrase et un bouton (un verbe) qui mène où il le dit.
+const OUTILS_ATTENDUS = [
+    ['Préparation', 'Préparer mon cours'],
+    ['Listes', 'Voir mes listes'],
+    ['Pratique de notation', 'Régler ma pratique'],
+    ['Travaux', 'Importer des travaux'],
+    ['Évaluations', 'Annoter et évaluer'],
+    ['Suivi du groupe', 'Observer mon groupe'],
+    ['Suivi individuel', 'Consulter un profil'],
+    ['Résultats', 'Voir mes résultats']
+];
+
+test('huit outils : deux rangées de quatre à 1180, deux colonnes à 390 ; icônes d’une seule couleur', async ({ page }) => {
     await ouvrirAccueilVide(page, 1180);
     const lire = () => page.evaluate(() => {
-        const cartes = [...document.querySelectorAll('.accueil-action')];
+        const cartes = [...document.querySelectorAll('.auj-outil')];
         return {
-            cartes: cartes.map((c) => [c.querySelector('.accueil-action-titre').textContent.trim(), c.querySelector('.accueil-action-chemin').textContent.trim()]),
+            cartes: cartes.map((c) => [c.querySelector('.auj-outil-titre').textContent.trim(), c.querySelector('button').textContent.trim()]),
             colonnes: new Set(cartes.map((c) => Math.round(c.getBoundingClientRect().left))).size,
-            largeurMin: Math.min(...cartes.map((c) => c.getBoundingClientRect().width)),
-            icones: [...new Set(cartes.map((c) => getComputedStyle(c.querySelector('.accueil-icone-mask')).backgroundColor))],
-            lien: (() => { const a = document.querySelector('.apropos-lien'); return getComputedStyle(a).color; })()
+            icones: [...new Set(cartes.map((c) => getComputedStyle(c.querySelector('.accueil-icone-mask')).backgroundColor))]
         };
     });
     const l1180 = await lire();
-    expect(l1180.cartes).toEqual(TACHES_ATTENDUES);
-    expect(l1180.colonnes).toBe(3);
+    expect(l1180.cartes).toEqual(OUTILS_ATTENDUS);
+    expect(l1180.colonnes).toBe(4);
     expect(l1180.icones, 'une seule couleur d\'icône').toHaveLength(1);
-    expect(l1180.icones[0], 'celle des liens de la page').toBe(l1180.lien);
-    await page.setViewportSize({ width: 820, height: 900 });
-    const l820 = await lire();
-    expect(l820.colonnes).toBe(2);
-    expect(l820.largeurMin).toBeGreaterThanOrEqual(260);
     await page.setViewportSize({ width: 390, height: 844 });
-    expect((await lire()).colonnes).toBe(1);
+    expect((await lire()).colonnes).toBe(2);
 });
 
-// Les destinations : chaque carte mène où elle le dit (constat de la consigne). « Adopter ta
-// pratique » y ouvre en plus l'assistant (décision de Cowork, 7 nov.), jugé à part ci-dessous.
 const DESTINATIONS = [
-    ['Planifier ton cours', 'conception-carte'],
-    ['Saisir les présences', 'suivi-saisie'],
-    ['Importer des copies', 'evaluations-importer'],
+    ['Préparer mon cours', 'conception-carte'],
+    ['Voir mes listes', 'calendrier-trimestre'],
+    ['Importer des travaux', 'evaluations-importer'],
     ['Annoter et évaluer', 'evaluations-annoter'],
-    ['Observer le groupe', 'suivi-groupe'],
+    ['Observer mon groupe', 'suivi-groupe'],
     ['Consulter un profil', 'suivi-profil'],
-    ['Différencier les interventions', 'suivi-interventions'],
-    ['Organiser tes rencontres', 'suivi-rencontres']
+    ['Voir mes résultats', 'evaluations-tableau']
 ];
 
-test('chaque tâche mène où elle le dit', async ({ page }) => {
+test('chaque outil mène où il le dit', async ({ page }) => {
     test.setTimeout(90000);
     await ouvrirAccueilVide(page, 1180);
     await page.evaluate(() => window.activerModeDemo());
     await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true, null, { timeout: 30000 });
-    for (const [titre, sousSection] of DESTINATIONS) {
+    for (const [bouton, sousSection] of DESTINATIONS) {
         await page.evaluate(() => { window.afficherSection('accueil'); window.afficherAccueil(); });
-        await page.locator('.accueil-action', { hasText: titre }).click();
+        await page.locator('.auj-outil button', { hasText: bouton }).click();
         await page.waitForFunction((id) => {
             const el = document.getElementById(id);
             return el && el.classList.contains('active');
@@ -206,9 +177,9 @@ test('chaque tâche mène où elle le dit', async ({ page }) => {
     }
 });
 
-test('« Adopter ta pratique » mène à Conception › Pratiques et y ouvre l\'assistant ; le fermer laisse sur cette page', async ({ page }) => {
+test('« Régler ma pratique » mène à Conception › Pratiques et y ouvre l\'assistant ; le fermer laisse sur cette page', async ({ page }) => {
     await ouvrirAccueilVide(page, 1180);
-    await page.locator('.accueil-action', { hasText: 'Adopter ta pratique' }).click();
+    await page.locator('.auj-outil button', { hasText: 'Régler ma pratique' }).click();
     await page.waitForFunction(() => document.getElementById('conception-pratiques-notation').classList.contains('active'), null, { timeout: 5000 });
     const fenetre = page.locator('.modal-overlay.actif').first();
     await expect(fenetre).toBeVisible();

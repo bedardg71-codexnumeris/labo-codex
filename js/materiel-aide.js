@@ -85,13 +85,23 @@
         return b.bottom > 0 && b.top < window.innerHeight ? r : null;
     }
 
+    /**
+     * « Quitter l'exemple » (ou « Coller une autre grille »), dans l'en-tête de l'étiquetage : la carte ne le couvre pas.
+     * ↻ 8 déc. 2026 (police Luciole, verdict WebKit de la 1.269.0) : à 1180 × 820, la carte, posée en haut à gauche, en
+     * couvrait le bas (32 px sous Chromium) et prenait son toucher sous WebKit.
+     */
+    function sortieDeLEtiquetage() {
+        var b = qs('#materiel-dissection [data-action="materielDissection.collerAutre"]');
+        return vis(b) ? [b] : [];
+    }
+
     function zones() {
         if (dissectionOuverte()) {
-            if (exempleOuvert() === 'complet') return [el('dissection-palette'), el('dissection-canevas')];
+            if (exempleOuvert() === 'complet') return [el('dissection-palette'), el('dissection-canevas')].concat(sortieDeLEtiquetage());
             // La palette aussi, sans flèche (`fleches` ne nomme que les cibles de l'aide) : la carte ne se pose pas sur
             // les étiquettes qu'on prend (mesuré sous WebKit le 12 nov. : elle couvrait « Points »).
             var c = ciblesDeLAide(aideOuverte());
-            return (c.length ? c : [el('materiel-dissection')]).concat(vis(el('dissection-palette')) ? [el('dissection-palette')] : []);
+            return (c.length ? c : [el('materiel-dissection')]).concat(vis(el('dissection-palette')) ? [el('dissection-palette')] : [], sortieDeLEtiquetage());
         }
         return [qs('#materiel-accueil .materiel-collage')];
     }

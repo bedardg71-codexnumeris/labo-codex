@@ -201,7 +201,7 @@ test.describe('Vue simple · les trois familles de pratiques', () => {
         await allerA(page, 'accueil');
         const etapes = ecran(page, 'accueil').locator('.vs-etape');
         await expect(etapes.locator('.vs-etape-rang--faite')).toHaveCount(2);
-        await expect(etapes.locator('.vs-etape-lien')).toHaveText(['Voir ma classe', 'Régler ma pratique', 'Ouvrir le tableau', 'Voir les notes']);
+        await expect(etapes.locator('.vs-etape-lien')).toHaveText(['Voir mes listes', 'Régler ma pratique', 'Ouvrir le tableau', 'Voir les notes']);
         await expect(etapes.locator('.vs-etape-lien.btn-principal')).toHaveText(['Ouvrir le tableau']);
         await expect(etapes.locator('.vs-etape-lien:disabled')).toHaveCount(0);
         await expect(etapes.locator('.vs-etape-lien.btn-neutre')).toHaveCount(3);   // ↻ amendement 5 (29 nov. 2026) : les boutons secondaires sont neutres (fond clair, bordure)

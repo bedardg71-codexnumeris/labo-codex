@@ -293,7 +293,7 @@ describe('(d) tout ce que la barre dessine lit le même axe', () => {
     it('le voile n’a pas changé dans la feuille de style', () => {
         const css = readFileSync(path.join(RACINE, 'styles.css'), 'utf8');
         expect(css).toMatch(/\.barre-indicateur-overlay \{[^}]*background: rgba\(15, 30, 58, 0\.2\);/);
-        expect(css).toMatch(/\.mode-clair \.barre-indicateur-overlay \{\s*background: rgba\(3, 46, 92, 0\.12\);/);
+        expect(css).toMatch(/\.mode-clair \.barre-indicateur-overlay \{\s*background: color-mix\(in srgb, var\(--bleu-principal\) 12%, transparent\);/); // ESSAI palette en rôles (8 déc.)
     });
 });
 

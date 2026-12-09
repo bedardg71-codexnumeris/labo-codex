@@ -75,6 +75,10 @@
         // Préférence neuve : absente, elle vaut true ; rien à migrer.
         afficherChainesEtapes: true,
         animationPoints: true,
+        // Luciole (8 déc. 2026) : les traits de lucioles de l'en-tête.
+        // Les valeurs sont les choix de Grégoire ; Réglages › Préférences › Expérience visuelle les règle.
+        // Lu et écrit par main.js seul (objet complet, complété par ces défauts à la lecture).
+        luciolesEntete: { actives: true, nombre: 3, trace: 5, longueur: 100, intensite: 50, effacement: 3, pointe: true },
         chronoEvaluation: false,
         // La version des palettes qui en ont deux (consigne du 2 nov. 2026, § 1 ; lues par `travauxOutils.estPaletteCompacte`).
         // Codes : 'compacte' ou 'etendue' ; 'v' et 'h', écrites par ↕ et ↔ avant le lot, se lisent comme l'étendue.

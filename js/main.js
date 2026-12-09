@@ -20,7 +20,7 @@
 // init-inline.js compare cette valeur au BUILD_ID lu depuis version.json :
 // si différent, Safari file:// a probablement un main.js périmé en cache,
 // et la séquence reload+bandeau s'enclenche. SYNCHRONISER À CHAQUE BUMP.
-window._SCRIPT_BUILD_main = '1207-1742';
+window._SCRIPT_BUILD_main = '1208-1821';
 
 /* ===============================
    FONCTION GLOBALE: Génération d'ID uniques
@@ -1014,73 +1014,211 @@ document.addEventListener('DOMContentLoaded', function () {
     // dérive horizontale lente, densité dilatée, opacité réduite.
     // ===============================
 
-    // « Le nouvel en-tête » (7 nov. 2026) : les bulles se répartissent sur les DEUX bandes —
-    // la sombre (#bulles-container, dans <header>) et la pâle (#bulles-container-nav, dans
-    // <nav>, sticky). Chaque conteneur dit combien il en porte (data-bulles) et jusqu'où
-    // elles s'écartent de son axe (data-amplitude, en px) : la bande pâle est plus basse.
-    // Toujours derrière le contenu (z-index 0 ; le contenu des deux bandes est à 1).
+    // Luciole (8 déc. 2026) : les bulles
+    // deviennent des « traits de lucioles », réglés avec Grégoire sur une page d'essai à part.
+    // Comme une photo à longue pose : une luciole trace lentement un trait fin, à vitesse constante,
+    // s'éteint net au bout de son vol, puis le trait entier pâlit d'un seul tenant. Pas de queue qui
+    // la suit (rejeté : « pas ce qui se passe dans la nature »). Départs étalés, jamais en vague.
+    // Réglages retenus par Grégoire, offerts par défaut (préférence `luciolesEntete`, preferences.js) :
+    // 3 traits à la fois, tracé 5 s, 100 px, intensité 50 %, effacement 3 s, pointe lumineuse.
+    // Chacun les règle dans Réglages › Préférences › Expérience visuelle (8 déc. 2026, 9 h 29).
+    // Un canvas par bande : la sombre (#bulles-container, dans <header>) et celle du bas
+    // (#bulles-container-nav). data-lucioles dit la part de chaque bande (2 et 1 : deux tiers en haut).
+    // Toujours derrière le contenu (z-index 0) ; rien sous « Réduire les animations ».
     const CONTENEURS_BULLES = ['bulles-container', 'bulles-container-nav'];
-    const DUREE_VORTEX = 12;   // secondes — même vitesse angulaire pour toutes
-    const DUREE_DERIVE = 75;   // secondes — dérive horizontale
+    const LUCIOLES_DEFAUT = { actives: true, nombre: 3, trace: 5, longueur: 100, intensite: 50, effacement: 3, pointe: true };
+    let LUCIOLES = { trace: 5000, longueur: 100, intensite: 0.5, effacement: 3000, pointe: true };
 
-    function creerUneBulle(tailles, amplitudeMax) {
-        const taille = tailles[Math.floor(Math.random() * tailles.length)];
-        const trajectoire = document.createElement('div');
-        trajectoire.className = `bulle-trajectoire ${taille}`;
+    function lireReglagesLucioles() {
+        let r = null;
+        try { r = typeof obtenirPreference === 'function' ? obtenirPreference('luciolesEntete') : null; } catch (e) { r = null; }
+        return Object.assign({}, LUCIOLES_DEFAUT, (r && typeof r === 'object') ? r : {});
+    }
 
-        const bulle = document.createElement('div');
-        bulle.className = 'bulle';
-        trajectoire.appendChild(bulle);
+    // Les réglages en millisecondes et en fraction, pour le dessin ; les traits déjà en vol gardent les leurs.
+    function appliquerReglagesLucioles(r) {
+        LUCIOLES = { trace: r.trace * 1000, longueur: r.longueur, intensite: r.intensite / 100,
+            effacement: r.effacement * 1000, pointe: r.pointe !== false };
+        const parts = cielsLucioles.reduce(function (s, c) { return s + c.part; }, 0) || 1;
+        let reste = Math.max(0, Math.round(r.nombre));
+        cielsLucioles.forEach(function (ciel, i) {
+            ciel.nombre = i === cielsLucioles.length - 1 ? reste : Math.round(r.nombre * ciel.part / parts);
+            reste -= ciel.nombre;
+        });
+    }
+    let cielsLucioles = [];
+    let boucleLucioles = 0;
 
-        // Rayon (amplitude Y) aléatoire : près de l'axe ou loin (8 px à amplitudeMax)
-        const etendue = Math.max(0, amplitudeMax - 8);
-        const amp = 8 + Math.random() * etendue;
-        // Scale proportionnel au rayon — loin = plus de profondeur 3D (3 % à 18 %)
-        const scaleVar = 0.03 + (etendue > 0 ? (amp - 8) / etendue : 0) * 0.15;
-        const scaleUp = (1 + scaleVar).toFixed(3);
-        const scaleDown = (1 - scaleVar).toFixed(3);
+    function hasard(a, b) { return a + Math.random() * (b - a); }
 
-        // Phase aléatoire sur le cycle complet du vortex
-        const spinDelay = (-Math.random() * DUREE_VORTEX).toFixed(2);
-        // Offset X biaisé négatif : les bulles entrent depuis juste hors-champ à gauche.
-        const startX = `${(-20 - Math.random() * 60).toFixed(1)}px`;
+    function nouvelleLuciole(ciel, maintenant, delai) {
+        const pas = 2;
+        const n = Math.max(4, Math.round(LUCIOLES.longueur * hasard(0.6, 1.3) / pas));
+        let x = hasard(-20, ciel.l + 20), y = hasard(6, ciel.h - 6), angle = hasard(0, Math.PI * 2);
+        const f1 = hasard(0.01, 0.03), f2 = hasard(0.04, 0.08), a1 = hasard(0.01, 0.035), a2 = hasard(0.005, 0.02);
+        const p1 = hasard(0, 6.3), p2 = hasard(0, 6.3), biais = hasard(-0.012, 0.012);
+        const points = [[x, y]];
+        for (let i = 1; i < n; i++) {
+            angle += biais + a1 * Math.sin(i * f1 * pas + p1) + a2 * Math.sin(i * f2 * pas + p2);
+            x += Math.cos(angle) * pas;
+            y += Math.sin(angle) * pas * 0.8;
+            points.push([x, y]);
+        }
+        return {
+            points: points,
+            debut: maintenant + delai,
+            duree: LUCIOLES.trace * hasard(0.6, 1.4),
+            tenue: hasard(300, 900),
+            effacement: LUCIOLES.effacement * hasard(0.6, 1.4),
+            alpha: LUCIOLES.intensite * hasard(0.55, 1),
+            epaisseur: hasard(0.7, 1.3)
+        };
+    }
 
-        trajectoire.style.cssText = `
-            --start-x: ${startX};
-            --spin-amp: ${amp.toFixed(1)}px;
-            --spin-duration: ${DUREE_VORTEX}s;
-            --scale-up: ${scaleUp};
-            --scale-down: ${scaleDown};
-            --spin-delay: ${spinDelay}s;
-            --drift-duration: ${DUREE_DERIVE}s;
-        `;
+    function tracerLigne(cx, points, k, epaisseur, alpha) {
+        cx.lineWidth = epaisseur;
+        cx.strokeStyle = `rgba(190, 226, 130, ${alpha})`;
+        cx.beginPath();
+        cx.moveTo(points[0][0], points[0][1]);
+        for (let i = 1; i <= k; i++) cx.lineTo(points[i][0], points[i][1]);
+        cx.stroke();
+    }
 
-        return trajectoire;
+    // Dessine un trait ; false quand il a fini de s'effacer.
+    function dessinerLuciole(cx, tr, maintenant) {
+        const t = maintenant - tr.debut;
+        if (t < 0) return true;
+        if (t > tr.duree + tr.tenue + tr.effacement) return false;
+        const k = Math.min(tr.points.length - 1, Math.floor(t / tr.duree * (tr.points.length - 1)));
+        let alpha = tr.alpha * Math.min(1, t / 400);
+        if (t > tr.duree + tr.tenue) alpha *= 1 - (t - tr.duree - tr.tenue) / tr.effacement;
+        if (k >= 1) {
+            cx.lineCap = 'round';
+            cx.lineJoin = 'round';
+            tracerLigne(cx, tr.points, k, tr.epaisseur * 4, alpha * 0.12);   // lueur large et pâle
+            tracerLigne(cx, tr.points, k, tr.epaisseur, alpha);              // le fil
+        }
+        if (LUCIOLES.pointe && t < tr.duree) {   // la luciole elle-même, éteinte net en fin de vol
+            const [hx, hy] = tr.points[k];
+            const b = alpha * Math.min(1, (tr.duree - t) / 120);
+            const g = cx.createRadialGradient(hx, hy, 0, hx, hy, 7);
+            g.addColorStop(0, `rgba(235, 250, 170, ${Math.min(1, b * 1.6)})`);
+            g.addColorStop(0.35, `rgba(190, 226, 130, ${b * 0.6})`);
+            g.addColorStop(1, 'rgba(169, 212, 111, 0)');
+            cx.fillStyle = g;
+            cx.beginPath();
+            cx.arc(hx, hy, 7, 0, Math.PI * 2);
+            cx.fill();
+        }
+        return true;
+    }
+
+    function animerLucioles(maintenant) {
+        boucleLucioles = requestAnimationFrame(animerLucioles);
+        if (document.hidden) return;
+        cielsLucioles.forEach(function (ciel) {
+            const l = ciel.conteneur.clientWidth, h = ciel.conteneur.clientHeight;
+            if (!l || !h) return;   // bande cachée
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (l !== ciel.l || h !== ciel.h || dpr !== ciel.dpr) {
+                ciel.l = l; ciel.h = h; ciel.dpr = dpr;
+                ciel.canvas.width = l * dpr;
+                ciel.canvas.height = h * dpr;
+                ciel.cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            ciel.cx.clearRect(0, 0, l, h);
+            ciel.traits = ciel.traits.filter(function (tr) { return dessinerLuciole(ciel.cx, tr, maintenant); });
+            const cycle = LUCIOLES.trace + LUCIOLES.effacement + 600;
+            // Moins de traits demandés : ceux qui n'ont pas encore décollé sont retirés, les autres finissent leur vol.
+            if (ciel.traits.length > ciel.nombre) {
+                ciel.traits = ciel.traits.filter(function (tr, i) { return tr.debut <= maintenant || i < ciel.nombre; });
+            }
+            while (ciel.traits.length < ciel.nombre) {
+                ciel.traits.push(nouvelleLuciole(ciel, maintenant, hasard(0, ciel.premier ? cycle : cycle * 0.7)));
+            }
+            ciel.premier = false;
+        });
     }
 
     function genererBullesApprentissage() {
-        // Accessibilité (Phase 5.3 axe-core) : court-circuiter complètement si
-        // l'utilisateur a activé « Réduire les animations » dans son OS.
-        // Évite de polluer le DOM d'éléments décoratifs invisibles.
+        // Accessibilité (Phase 5.3 axe-core) : rien du tout si l'utilisateur a activé
+        // « Réduire les animations » dans son OS (macOS, iPadOS).
         const reduire = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const tailles = ['petite', 'moyenne', 'grande'];
-
+        const reglages = lireReglagesLucioles();
+        cancelAnimationFrame(boucleLucioles);
+        cielsLucioles = [];
         CONTENEURS_BULLES.forEach(function (id) {
-            const container = document.getElementById(id);
-            if (!container) return;
-            container.innerHTML = '';
-            if (reduire) return;
-            const nombre = parseInt(container.getAttribute('data-bulles'), 10) || 0;
-            const amplitudeMax = parseFloat(container.getAttribute('data-amplitude')) || 60;
-            for (let i = 0; i < nombre; i++) {
-                const bulle = creerUneBulle(tailles, amplitudeMax);
-                // Délai distribué sur tout le cycle de dérive → bulles espacées horizontalement
-                const delai = (-Math.random() * DUREE_DERIVE).toFixed(2);
-                bulle.style.animationDelay = `${delai}s`;
-                container.appendChild(bulle);
-            }
+            const conteneur = document.getElementById(id);
+            if (!conteneur) return;
+            conteneur.innerHTML = '';
+            if (reduire || reglages.actives === false) return;
+            const part = parseInt(conteneur.getAttribute('data-lucioles'), 10) || 0;
+            if (!part) return;
+            const canvas = document.createElement('canvas');
+            canvas.className = 'lucioles-ciel';
+            canvas.setAttribute('aria-hidden', 'true');
+            conteneur.appendChild(canvas);
+            cielsLucioles.push({ conteneur: conteneur, canvas: canvas, cx: canvas.getContext('2d'),
+                part: part, nombre: 0, traits: [], premier: true, l: 0, h: 0, dpr: 0 });
+        });
+        appliquerReglagesLucioles(reglages);
+        if (cielsLucioles.length) boucleLucioles = requestAnimationFrame(animerLucioles);
+    }
+
+    // Réglages › Préférences › Expérience visuelle : les curseurs écrivent la préférence et l'en-tête
+    // suit en direct. Les champs sont dans index.html dès le chargement (pas de handler inline).
+    function brancherReglagesLucioles() {
+        const champs = { nombre: ' trait(s)', trace: ' s', longueur: ' px', intensite: ' %', effacement: ' s' };
+        const actives = document.getElementById('luc-actives');
+        const pointe = document.getElementById('luc-pointe');
+        const bloc = document.getElementById('luc-curseurs');
+        const defaut = document.getElementById('luc-defaut');
+        if (!actives || !pointe || !bloc) return;
+        function remplir(r) {
+            actives.checked = r.actives !== false;
+            pointe.checked = r.pointe !== false;
+            Object.keys(champs).forEach(function (k) {
+                const champ = document.getElementById('luc-' + k);
+                const sortie = document.getElementById('luc-' + k + '-val');
+                if (champ) champ.value = r[k];
+                if (sortie) sortie.textContent = formaterNombre(r[k]) + champs[k];   // note-pourcentage.js
+            });
+            bloc.classList.toggle('est-inactif', r.actives === false);
+        }
+        function lireFormulaire() {
+            const r = { actives: actives.checked, pointe: pointe.checked };
+            Object.keys(champs).forEach(function (k) {
+                const champ = document.getElementById('luc-' + k);
+                r[k] = champ ? parseFloat(champ.value) : LUCIOLES_DEFAUT[k];
+            });
+            return r;
+        }
+        function enregistrer(regenerer) {
+            const r = lireFormulaire();
+            if (typeof definirPreference === 'function') definirPreference('luciolesEntete', r);
+            remplir(r);
+            if (regenerer) genererBullesApprentissage();
+            else appliquerReglagesLucioles(r);
+        }
+        remplir(lireReglagesLucioles());
+        bloc.addEventListener('input', function (e) { if (e.target.type === 'range') enregistrer(false); });
+        pointe.addEventListener('change', function () { enregistrer(false); });
+        actives.addEventListener('change', function () { enregistrer(true); });
+        if (defaut) defaut.addEventListener('click', function () {
+            if (typeof definirPreference === 'function') definirPreference('luciolesEntete', Object.assign({}, LUCIOLES_DEFAUT));
+            remplir(LUCIOLES_DEFAUT);
+            genererBullesApprentissage();
         });
     }
+    brancherReglagesLucioles();
+
+    // Si « Réduire les animations » change pendant que l'application est ouverte.
+    function surveillerReduireAnimations() {
+        if (!window.matchMedia) return;
+        const mqReduire = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mqReduire.addEventListener) mqReduire.addEventListener('change', genererBullesApprentissage);
+    }
+    surveillerReduireAnimations();
 
     // Les bulles passent DERRIÈRE le contenu (z-index 0, sous les rangées à 1 et 2) et restent
     // visibles à travers son fond, sous le logo, les mots, les onglets et le groupe. Décision de

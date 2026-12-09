@@ -1898,14 +1898,15 @@
 
     /**
      * La tuile d'un code de la version compacte : une case pour un ou deux caractères (un code libre de sous-critère
-     * va jusqu'à 20, `codesAnnotation`). Mesuré à 188 pt : 33 pt la case, soit 3 caractères à 11 pt ; 6 sur deux cases ;
-     * au-delà, toute la rangée, qui porte les 20.
+     * va jusqu'à 20, `codesAnnotation`). Mesuré à 188 pt : 33 pt la case, soit 3 caractères à 11 pt ; 5 sur deux cases ;
+     * au-delà, toute la rangée, qui porte les 20. ↻ 8 déc. 2026 : 6 avant la police Luciole, plus large ; « WWWWWW » ne
+     * tenait plus dans deux cases (verdict WebKit de la 1.269.0).
      */
     function _classeLongueurCode(numero) {
         const n = String(numero).length;
         if (n <= 2) return '';
         if (n === 3) return ' errfr-tuile-3';
-        return n <= 6 ? ' errfr-tuile-2-cases' : ' errfr-tuile-rangee';
+        return n <= 5 ? ' errfr-tuile-2-cases' : ' errfr-tuile-rangee';
     }
 
     /** Sous la grille de la version compacte : le numéro et le nom du code actif. */

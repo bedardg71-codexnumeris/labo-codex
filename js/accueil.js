@@ -95,8 +95,44 @@ function aproposReplie() {
     return !((typeof obtenirPreference === 'function') && obtenirPreference('banniereAccueilRepliee') === false);
 }
 
-function genererBanniereBienvenue() {
-    const replie = aproposReplie();
+function aUnTrimestreReel() {
+    const trimestres = typeof window.obtenirTrimestres === 'function' ? window.obtenirTrimestres() : [];
+    return trimestres.some((t) => t && t.id !== 'demo');
+}
+
+function genererPortesCommencer() {
+    return `
+                <div class="accueil-section-label">Par où commencer ?</div>
+                <div class="accueil-portes" id="accueil-portes">
+                    <div class="accueil-porte">
+                        <div class="accueil-porte-titre">Tu enseignes ?</div>
+                        <div class="accueil-porte-desc">Crée ton trimestre, ton cours et ton groupe, puis apporte ta grille d’évaluation.</div>
+                        <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="commencerParLeTrimestre">Commencer</button>
+                    </div>
+                    <div class="accueil-porte">
+                        <div class="accueil-porte-titre">${QUESTION_ORTHOPEDAGOGUE}</div>
+                        <div class="accueil-porte-desc">Décris ton service : son nom, la liste de tes étudiant·es et les dates de ton trimestre.</div>
+                        <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="naviguerAccueilCarte" data-param="suivi|suivi-rencontres">Commencer</button>
+                    </div>
+                    <div class="accueil-porte">
+                        <div class="accueil-porte-titre">Tu es conseiller·ère pédagogique ?</div>
+                        <div class="accueil-porte-desc">Explore un cours de démonstration déjà configuré, aux données fictives mais réalistes.</div>
+                        <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="explorerDonneesDemo">Explorer</button>
+                    </div>
+                </div>`;
+}
+
+/* « Aujourd'hui » (8 déc. 2026, décisions de Grégoire du 7 déc., 21 h 38, et du 8 déc., 5 h 50 et 8 h 05) :
+   « À propos » en bas, en quatre colonnes, toujours ouvert ; « Par où commencer ? » en haut tant qu'aucun
+   trimestre n'existe, puis en bas avec « À propos ». `portes` dit si les portes restent dans la carte. */
+// La devise de « À propos », écrite une seule fois : la vue simple la lit ici (essai, 8 déc. 2026).
+const APROPOS_DEVISE = 'Suivre l’apprentissage. Soutenir l’enseignement.';
+window.APROPOS_DEVISE = APROPOS_DEVISE;
+
+function genererBanniereBienvenue(options) {
+    const quatreColonnes = !!(options && options.quatreColonnes);
+    const avecPortes = !quatreColonnes || !!(options && options.portes);
+    const replie = quatreColonnes ? false : aproposReplie();
 
     // La colonne de droite : texte du 16 nov. 2026. Le lien vit HORS de la boîte `.banniere-bienvenue-acces`
     // (ses liens y sont dorés) : il se présente comme « Assistance » et « Guides pédagogiques ».
@@ -111,13 +147,13 @@ function genererBanniereBienvenue() {
             </div>`;
 
     return `
-        <div class="banniere-bienvenue carte ${replie ? 'est-replie' : ''}" id="banniere-bienvenue">
-            <button type="button" class="banniere-bienvenue-toggle" data-action="basculerBanniereBienvenue" aria-expanded="${replie ? 'false' : 'true'}" aria-controls="banniere-bienvenue-corps">
+        <div class="banniere-bienvenue carte ${replie ? 'est-replie' : ''}${quatreColonnes ? ' banniere-bienvenue--quatre' : ''}" id="banniere-bienvenue">
+            ${quatreColonnes ? '<h2 class="banniere-bienvenue-titre banniere-bienvenue-titre--fixe">À propos</h2>' : `<button type="button" class="banniere-bienvenue-toggle" data-action="basculerBanniereBienvenue" aria-expanded="${replie ? 'false' : 'true'}" aria-controls="banniere-bienvenue-corps">
                 <span class="banniere-bienvenue-titre">À propos</span>
                 <span class="banniere-chevron" aria-hidden="true"></span>
-            </button>
+            </button>`}
             <div id="banniere-bienvenue-corps" class="banniere-bienvenue-corps">
-            <h2 class="apropos-devise">Suivre l’apprentissage. Soutenir l’enseignement.</h2>
+            <h2 class="apropos-devise">${APROPOS_DEVISE}</h2>
             <div class="apropos-colonnes">
                 <section>
                     <h3 class="apropos-intertitre">Ce que fait l’application</h3>
@@ -146,25 +182,8 @@ function genererBanniereBienvenue() {
                 </div>
                 ${paragrapheCommunaute}
             </div>
-            <div class="apropos-avec-filet">
-                <div class="accueil-section-label">Par où commencer ?</div>
-                <div class="accueil-portes" id="accueil-portes">
-                    <div class="accueil-porte">
-                        <div class="accueil-porte-titre">Tu enseignes ?</div>
-                        <div class="accueil-porte-desc">Crée ton trimestre, ton cours et ton groupe, puis apporte ta grille d’évaluation.</div>
-                        <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="commencerParLeTrimestre">Commencer</button>
-                    </div>
-                    <div class="accueil-porte">
-                        <div class="accueil-porte-titre">${QUESTION_ORTHOPEDAGOGUE}</div>
-                        <div class="accueil-porte-desc">Décris ton service : son nom, la liste de tes étudiant·es et les dates de ton trimestre.</div>
-                        <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="naviguerAccueilCarte" data-param="suivi|suivi-rencontres">Commencer</button>
-                    </div>
-                    <div class="accueil-porte">
-                        <div class="accueil-porte-titre">Tu es conseiller·ère pédagogique ?</div>
-                        <div class="accueil-porte-desc">Explore un cours de démonstration déjà configuré, aux données fictives mais réalistes.</div>
-                        <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="explorerDonneesDemo">Explorer</button>
-                    </div>
-                </div>
+            ${avecPortes ? `<div class="apropos-avec-filet">${genererPortesCommencer()}
+            </div>` : ''}
             </div>
             </div>
         </div>
@@ -240,14 +259,23 @@ function afficherAccueilContenu(conteneur) {
     // « · 1111-1040 », le mot « build » pour le lecteur d'écran seulement : « (build …) » ne tenait pas sur la ligne de
     // « Nouveautés » à 820 et à 390 px (mesuré sous WebKit : 36 px de trop), que Grégoire veut sur une même ligne (10 nov.).
     const build = window.BUILD_ID || '';
+    // « Aujourd'hui » (8 déc. 2026) : l'agenda de la
+    // semaine, les trois blocs et les huit outils remplacent les tâches ; l'accueil d'avant (bannière, À propos) descend.
+    let aujourdhui = '';
+    try {
+        if (window.AccueilAujourdhui && typeof window.AccueilAujourdhui.generer === 'function') aujourdhui = window.AccueilAujourdhui.generer();
+    } catch (e) {
+        console.warn('[Accueil] essai « Aujourd’hui » indisponible, retour aux tâches', e);
+    }
 
     conteneur.innerHTML = `
-        ${genererBanniereBienvenue()}
+        ${aujourdhui ? `${aUnTrimestreReel() ? '' : `<section class="accueil-portes-haut">${genererPortesCommencer()}</section>`}${aujourdhui}` : `${genererBanniereBienvenue()}
 
         <div class="accueil-section-label">Tâches</div>
         <div class="accueil-grille-actions">
             ${TACHES.map(genererTache).join('')}
-        </div>
+        </div>`}
+        ${aujourdhui ? genererBanniereBienvenue({ quatreColonnes: true, portes: aUnTrimestreReel() }) : ''}
 
         <footer class="accueil-pied">
             <div class="accueil-pied-moitie accueil-pied-application">
@@ -270,6 +298,7 @@ function afficherAccueilContenu(conteneur) {
                 </div>
             </div>
         </footer>
+        <p class="accueil-credit-police">Police et logo Luciole : Luciole © Laurent Bourcellier et Jonathan Perez, 2019, <a href="https://www.luciole-vision.com/" target="_blank" rel="noopener noreferrer">luciole-vision.com</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY 4.0<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a>.</p>
     `;
 
     // 11 nov. 2026 (Grégoire, 7 h 25) : la pastille d'« Accueil » se répète à côté de « Nouveautés »,

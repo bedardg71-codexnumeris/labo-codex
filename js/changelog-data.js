@@ -21,6 +21,21 @@
 
     var CHANGELOG = [
         {
+            // 1.269 (8 déc. 2026 : le nouveau look Luciole, mis en ligne pour être éprouvé ; demande n° 95) — titre et six lignes
+            // validés par Grégoire le 8 déc. 2026 à 9 h 41 (« c'est bon ») ; logo, nom et police compris (ses choix de 9 h 40 et 10 h 39).
+            version: '1.269',
+            couleur: 'vert',
+            titre: 'Un nouveau look à l’essai&nbsp;: Luciole',
+            items: [
+                'L’application essaie un nouveau nom et un nouveau look&nbsp;: le logo Luciole, des verts de sous-bois et le jaune-vert de la luciole. Le thème clair et le thème sombre suivent la même palette. Dis-nous ce que tu en penses.',
+                'L’accueil de la vue étendue s’ouvre sur ta semaine&nbsp;: l’agenda des cours, ce qui t’attend aujourd’hui, les travaux en attente et ce qui ressort. Tes outils suivent, dans l’ordre du trimestre.',
+                '«&nbsp;À propos&nbsp;» descend au bas de l’accueil, en quatre colonnes, dans la vue étendue comme dans la vue simple.',
+                'Vue simple&nbsp;: «&nbsp;Ta classe&nbsp;» devient «&nbsp;Listes&nbsp;».',
+                'La vue d’orthopédagogie a maintenant son accueil&nbsp;: les séances de la semaine, les interventions en cours et les dossiers sans séance depuis trois semaines.',
+                'Dans l’en-tête, des traits de lucioles remplacent les bulles. Tu peux les régler dans les Préférences.'
+            ]
+        },
+        {
             // 1.268 (7 déc. 2026 : demandes n° 90, 91 et 92, et l'ajout du 6 déc. à 3 h 10, réunis à l'assemblage du 7 déc.)
             // Titre et quatre lignes validés par Grégoire le 7 déc. 2026 à 16 h 15 (« Oui »), avec les textes proposés de la vue d'orthopédagogie (n° 2, 17, 176 à 191).
             version: '1.268',

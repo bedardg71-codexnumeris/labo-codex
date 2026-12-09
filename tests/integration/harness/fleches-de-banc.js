@@ -157,9 +157,14 @@ export async function flecheVersMorceau(page, selecteur, contexte = '') {
         // 14 nov. 2026 : ce qu'une flèche VISE, c'est sa cible déclarée (`data-cible`, posée par le moteur), pas ce dont
         // sa pointe passe près. Une flèche vers l'étiquette de la légende finissait à 11 px du morceau caché, à 820 × 1180,
         // depuis que la bulle est moins haute (son bouton « Prendre une grille déjà créée » est parti) : rien ne le visait.
+        // ↻ 8 déc. 2026 (1.269.0, verdict WebKit) : la cible se compare à la part VISIBLE du morceau, dans le canevas. Défilé
+        // hors du canevas, le morceau « Introduction » passait, à 820 × 1180, sous l'étiquette de la légende à gauche que vise
+        // la bulle (4 px de recouvrement avec la police Luciole) : ce recouvrement de deux boîtes dont l'une est cachée
+        // n'est pas une flèche vers le morceau.
+        const vis = { left: Math.max(r.left, c.left), top: Math.max(r.top, c.top), right: Math.min(r.right, c.right), bottom: Math.min(r.bottom, c.bottom) };
         const visent = fleches.map((g) => {
             const [g0, h0, d0, b0] = (g.getAttribute('data-cible') || '').split(',').map(Number);
-            return Math.min(d0, r.right) - Math.max(g0, r.left) > 1 && Math.min(b0, r.bottom) - Math.max(h0, r.top) > 1;
+            return Math.min(d0, vis.right) - Math.max(g0, vis.left) > 1 && Math.min(b0, vis.bottom) - Math.max(h0, vis.top) > 1;
         });
         return { vu: x >= c.left && x <= c.right && y >= c.top && y <= c.bottom, pointes, visent, haut: cv.scrollTop, gauche: cv.scrollLeft };
     }, selecteur);
