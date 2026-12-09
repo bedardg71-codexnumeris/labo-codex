@@ -29638,15 +29638,21 @@ body.mode-clair {
 
 .journal-modal-fermer {
     position: absolute;
-    top: 1rem;
-    right: 1rem;
+    top: .5rem;
+    right: .5rem;
     background: none;
     border: none;
     font-size: 1.2rem;
     cursor: pointer;
     color: var(--texte-secondaire);
-    padding: .25rem .5rem;
+    padding: 0;
     border-radius: var(--radius-moyen);
+    /* #814 : cible tactile de 44 × 44 px (rendait 34 × 26 px sur l'iPad). */
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .journal-modal-fermer:hover {

@@ -160,6 +160,43 @@ export function chargementsDynamiques(source, fichierSource = '') {
 }
 
 /**
+ * #602, la moitié qui restait (8 déc. 2026) : un fichier MODIFIÉ, servi hors
+ * d'index.html sous un jeton ÉCRIT EN DUR, et dont le jeton n'a pas bougé.
+ *
+ * Fonction pure, partagée par `release.mjs` (qui le NOMME) et la sentinelle
+ * Vitest `sentinelle-602-chargements-hors-index` (qui ROUGIT). Elle ne pose
+ * aucun jeton : un jeton en dur reste l'affaire de qui change le fichier.
+ *
+ * Sont hors de cause : un jeton CALCULÉ (`'…?v=' + jetonAntiCache()`, il suit
+ * le build) ; un chargement dont le source appelant n'existait pas avant (le
+ * chemin est neuf, aucun navigateur ne l'a en cache). Un chargement SANS jeton
+ * d'un fichier modifié est périmé : son URL ne change jamais.
+ *
+ * @param {string[]} modifies - chemins modifiés depuis la release précédente (js/, libs/…)
+ * @param {Map<string, ReturnType<typeof chargementsDynamiques>>} sitesAvant - source -> sites, à la release précédente
+ * @param {Map<string, ReturnType<typeof chargementsDynamiques>>} sitesApres - source -> sites, maintenant
+ * @returns {{source: string, chemin: string, site: string, raison: string}[]}
+ */
+export function trouverChargementsPerimes(modifies, sitesAvant, sitesApres) {
+    const modifie = new Set(modifies);
+    const perimes = [];
+    for (const [source, sites] of sitesApres) {
+        for (const s of sites) {
+            if (!modifie.has(s.chemin) || s.calcule) continue;
+            if (!s.avecJeton) {
+                perimes.push({ source, chemin: s.chemin, site: s.site, raison: 'sans jeton' });
+                continue;
+            }
+            const avant = (sitesAvant.get(source) || []).find((a) => a.chemin === s.chemin);
+            if (avant && avant.jeton === s.jeton) {
+                perimes.push({ source, chemin: s.chemin, site: s.site, raison: 'jeton inchangé (' + s.jeton + ')' });
+            }
+        }
+    }
+    return perimes;
+}
+
+/**
  * Le cœur du premier refus : les fichiers stagés qui gardent le jeton de HEAD.
  *
  * @param {string[]} fichiersStages - chemins relatifs à la racine du dépôt

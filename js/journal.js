@@ -192,7 +192,7 @@ function formaterEntreeJournal(entree) {
                 detailsHtml += '<span class="journal-detail">Note : ' + formaterNotePourcentage(d.noteFinale) + '</span>';
             }
             if (d.niveauFinal) {
-                detailsHtml += '<span class="journal-detail">Niveau : ' + d.niveauFinal + '</span>';
+                detailsHtml += '<span class="journal-detail">Niveau : ' + echapperHtml(d.niveauFinal) + '</span>';
             }
             if (d.modification) {
                 detailsHtml += '<span class="journal-detail journal-detail--modif">Modification</span>';
@@ -203,7 +203,7 @@ function formaterEntreeJournal(entree) {
             if (d.criteres && d.criteres.length > 0) {
                 detailsHtml += '<span class="journal-detail">' + d.criteres.length + ' critère(s) évalué(s)</span>';
                 var niveaux = d.criteres.map(function(c) { return c.niveau; }).join(', ');
-                detailsHtml += '<span class="journal-detail">' + niveaux + '</span>';
+                detailsHtml += '<span class="journal-detail">' + echapperHtml(niveaux) + '</span>';
             }
             break;
 
@@ -221,7 +221,7 @@ function formaterEntreeJournal(entree) {
                 var typeLabel = d.type === 'reprise' ? 'Jeton de reprise' :
                     d.type === 'reprise_ciblee' ? 'Jeton de reprise ciblée' :
                     d.type === 'delai' ? 'Jeton de délai' : d.type;
-                detailsHtml += '<span class="journal-detail">' + typeLabel + '</span>';
+                detailsHtml += '<span class="journal-detail">' + echapperHtml(typeLabel) + '</span>';
             }
             break;
 
@@ -231,7 +231,7 @@ function formaterEntreeJournal(entree) {
                     detailsHtml += '<span class="journal-detail">Note : ' + formaterNotePourcentage(d.avant.noteFinale) + ' → ' + formaterNotePourcentage(d.apres.noteFinale) + '</span>';
                 }
                 if (d.avant.niveauFinal !== d.apres.niveauFinal) {
-                    detailsHtml += '<span class="journal-detail">Niveau : ' + d.avant.niveauFinal + ' → ' + d.apres.niveauFinal + '</span>';
+                    detailsHtml += '<span class="journal-detail">Niveau : ' + echapperHtml(d.avant.niveauFinal) + ' → ' + echapperHtml(d.apres.niveauFinal) + '</span>';
                 }
             }
             break;
@@ -241,7 +241,7 @@ function formaterEntreeJournal(entree) {
         '<div class="journal-entree-pastille" style="background:' + couleur + '"></div>' +
         '<div class="journal-entree-contenu">' +
             '<div class="journal-entree-date">' + dateStr + ' à ' + heureStr + '</div>' +
-            '<div class="journal-entree-action">' + label + '</div>' +
+            '<div class="journal-entree-action">' + echapperHtml(label) + '</div>' +
             (detailsHtml ? '<div class="journal-entree-details">' + detailsHtml + '</div>' : '') +
         '</div>' +
     '</div>';
@@ -285,13 +285,20 @@ function afficherJournal(evaluationId) {
         overlay.id = 'journal-modal-overlay';
         overlay.className = 'modal-overlay';
         document.body.appendChild(overlay);
+        // #814 : un toucher sur le voile, hors de la fenêtre, la ferme, comme
+        // « Propriétés du fichier » et les autres fenêtres de la Liste des
+        // évaluations (`js/liste-evaluations.js`). Posé une seule fois : le
+        // voile survit aux ouvertures, seul son contenu est réécrit.
+        overlay.addEventListener('click', function(e) {
+            if (e.target === overlay) fermerJournal();
+        });
     }
 
     overlay.innerHTML =
         '<div class="journal-modal">' +
             '<div class="journal-modal-entete">' +
                 '<h3>Journal de bord</h3>' +
-                '<span class="journal-modal-sous-titre">' + nomEtudiant + ' – ' + nomProduction + '</span>' +
+                '<span class="journal-modal-sous-titre">' + echapperHtml(nomEtudiant) + ' – ' + echapperHtml(nomProduction) + '</span>' +
                 '<button class="journal-modal-fermer" data-action="Journal.fermerJournal" title="Fermer"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>' +
             '</div>' +
             '<div class="journal-modal-corps">' + contenuHtml + '</div>' +
