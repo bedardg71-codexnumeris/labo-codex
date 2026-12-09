@@ -1845,11 +1845,22 @@
     function etiquetteDeLaPalette(type) { return qs('#dissection-palette .dissection-etiquette[data-type="' + type + '"]'); }
 
     /** Le premier geste de « Structure » qui reste : l'étiquette à prendre, puis le morceau à toucher. */
+    var etiquetteAmenee = null;
     function prochainGesteDeStructure() {
         var e = dissectionDuModele();
         var p = e ? gestesDeStructure(e).filter(function (x) { return !posee(e, x); })[0] : null;
-        if (!p) return null;
-        return e.actif === p[1] ? morceau(p[0]) : etiquetteDeLaPalette(p[1]);
+        if (!p) { etiquetteAmenee = null; return null; }
+        if (e.actif === p[1]) return morceau(p[0]);
+        var b = etiquetteDeLaPalette(p[1]);
+        // Assemblage 1.270.0 : depuis « Conversion » (#1277), la légende est plus longue ; la carte d'aide l'avait fait
+        // défiler vers une autre étiquette, et « Description » restait hors du cadre, sans pulsation. Amenée une fois,
+        // quand l'étiquette visée change (la personne garde la main sur le défilement ensuite), comme la carte d'aide.
+        if (b && p[1] !== etiquetteAmenee) {
+            etiquetteAmenee = p[1];
+            var d = dissection();
+            if (d && typeof d.amenerEtiquette === 'function') d.amenerEtiquette(b);
+        }
+        return b;
     }
 
     /** « Remplir » : la grille de l'exemple entre dans l'étiquetage, comme un collage, tenue pour jugée par niveaux. */

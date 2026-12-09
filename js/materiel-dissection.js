@@ -1790,6 +1790,8 @@
         exempleOuvert: exempleOuvert,
         aide: aide,
         amenerLeMorceauDesigne: amenerLeMorceauDesigne,
+        /** Une étiquette de la légende, amenée dans son cadre si elle en est sortie (le parcours « Évaluer » s'en sert). */
+        amenerEtiquette: amenerDansLaListe,
         consignes: consignes,
         fermer: fermer,
         reprendre: reprendre,
