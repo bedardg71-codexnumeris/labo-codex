@@ -67,6 +67,11 @@
         notePlafonnee: 'plafonnée',
         ditNote: (nom, note) => `${nom} : note ${note}`,
         ditNoteAttente: (nom, etiquettes) => `${nom} : pas encore de note, en attente de ${etiquettes.join(', ')}`,
+        // La note provisoire (8 déc. 2026) : mots ACCEPTÉS par Grégoire, 21 h 49 (« Provisoire : 72 % sur 3 cibles de 5 »),
+        // sous « En attente », en plus pâle ; écrans de l'enseignant·e seulement. Le singulier (« sur 1 cible de 5 ») et
+        // « , plafonnée » sous le double seuil : ajoutés par Claude Code, à relire.
+        noteProvisoire: (note, evaluees, total) => `Provisoire : ${note} sur ${evaluees} ${evaluees > 1 ? 'cibles' : 'cible'} de ${total}`,
+        noteProvisoirePlafonnee: ', plafonnée',
         ditNoteNonCalculable: (nom, motif) => `${nom} : note non calculable. ${motif}`,
         // L'historique d'une case : le niveau retenu, en clair.
         retenuTitre: 'Niveau retenu',
@@ -308,6 +313,18 @@
         return { retenue, note, parCible: new Map(retenue.lignes.map(l => [l.cible.id, l])) };
     }
 
+    /**
+     * La ligne de la note provisoire d'une note « en attente » (règle 16 de `NoteCibles`), arrondie comme la note ; '' sans
+     * cible évaluée. Écrans de l'enseignant·e seulement : ni l'export ni la rétroaction ne la lisent (Grégoire, 8 déc. 2026).
+     */
+    function phraseProvisoire(n) {
+        const p = n && n.provisoire;
+        if (!p || typeof p.note !== 'number') return '';
+        const arrondie = noteArrondie(p.note);
+        const valeur = (typeof window.formaterPourcentage === 'function') ? window.formaterPourcentage(arrondie) : `${arrondie} %`;
+        return MOTS.noteProvisoire(valeur, p.evaluees, p.total) + ((p.plafonnement && p.plafonnement.applique) ? MOTS.noteProvisoirePlafonnee : '');
+    }
+
     /** La note telle que l'indice P l'arrondit (#1076 : au dixième, `arrondirNoteAuDixieme`) : la même partout. */
     function noteArrondie(note) {
         if (typeof note !== 'number' || !Number.isFinite(note)) return null;
@@ -367,8 +384,11 @@
         }
         if (n.etat === N().ETATS.ATTENTE) {
             const etiquettes = n.enAttente.map(c => c.etiquette);
-            return `<td class="tn-cellule tn-note tc-cellule-note tc-cellule-note--attente" aria-label="${esc(MOTS.ditNoteAttente(nom, etiquettes))}">`
-                + `<span class="tc-note-etat">${esc(MOTS.noteEnAttente)}</span><span class="tc-note-detail">${esc(MOTS.noteAttenteDe(etiquettes))}</span></td>`;
+            const provisoire = phraseProvisoire(n);
+            const dit = MOTS.ditNoteAttente(nom, etiquettes) + (provisoire ? `. ${provisoire}` : '');
+            return `<td class="tn-cellule tn-note tc-cellule-note tc-cellule-note--attente" aria-label="${esc(dit)}">`
+                + `<span class="tc-note-etat">${esc(MOTS.noteEnAttente)}</span><span class="tc-note-detail">${esc(MOTS.noteAttenteDe(etiquettes))}</span>`
+                + `${provisoire ? `<span class="tc-note-provisoire">${esc(provisoire)}</span>` : ''}</td>`;
         }
         return `<td class="tn-cellule tn-note tc-cellule-note tc-cellule-note--attente" aria-label="${esc(MOTS.ditNoteNonCalculable(nom, n.motif || ''))}">`
             + `<span class="tc-note-etat">${esc(MOTS.noteNonCalculable)}</span>${ctx.ordre.ok ? `<span class="tc-note-detail">${esc(n.motif || '')}</span>` : ''}</td>`;
@@ -920,7 +940,8 @@
     /**
      * Vue simple, écran « Note finale » : la note de chaque étudiant·e, par le moteur des cibles (aucun calcul recopié),
      * arrondie comme l'indice P ; « En attente » et les cibles nommées ; ou le motif d'une note non calculable.
-     * @returns {{etat: 'cibles', videEtat: ?string, finales: boolean, lignes: Array<{da, nom, prenom, note: ?number, detail: string}>}}
+     * En attente, `provisoire` porte la ligne de la note provisoire ('' sinon) : l'écran la montre, l'export ne la lit pas.
+     * @returns {{etat: 'cibles', videEtat: ?string, finales: boolean, lignes: Array<{da, nom, prenom, note: ?number, detail: string, provisoire: string}>}}
      */
     function notesDuGroupe(base) {
         const ctx = completerContexte(base);
@@ -928,9 +949,9 @@
         const E = N().ETATS;
         const lignes = ctx.etudiants.map(e => {
             const n = eleveDuContexte(ctx, e.da).note;
-            const ligne = { da: e.da, nom: e.nom || '', prenom: e.prenom || '', note: null, detail: '' };
+            const ligne = { da: e.da, nom: e.nom || '', prenom: e.prenom || '', note: null, detail: '', provisoire: '' };
             if (n.etat === E.NOTE) Object.assign(ligne, { note: noteArrondie(n.note), detail: (n.plafonnement && n.plafonnement.applique) ? MOTS.notePlafonnee : '' });
-            else if (n.etat === E.ATTENTE) ligne.detail = `${MOTS.noteEnAttente} : ${MOTS.noteAttenteDe(n.enAttente.map(c => c.etiquette))}`;
+            else if (n.etat === E.ATTENTE) Object.assign(ligne, { detail: `${MOTS.noteEnAttente} : ${MOTS.noteAttenteDe(n.enAttente.map(c => c.etiquette))}`, provisoire: phraseProvisoire(n) });
             else ligne.detail = n.motif || MOTS.noteNonCalculable;
             return ligne;
         });

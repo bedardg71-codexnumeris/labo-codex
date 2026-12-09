@@ -711,6 +711,14 @@ body.vue-simple .codex-menu {
     font-size: 0.88rem;
 }
 
+/* La note provisoire (8 déc. 2026) : sous « En attente », en plus pâle (Grégoire). */
+.vs-note-provisoire {
+    display: block;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+}
+
 /* ---------- Une colonne du tableau : son titre la règle ; « ne compte pas » se lit ---------- */
 
 .tn-production-regler {
