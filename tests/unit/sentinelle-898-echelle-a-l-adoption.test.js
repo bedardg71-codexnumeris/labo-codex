@@ -293,7 +293,7 @@ describe('#898 · B — après le choix : l\'échelle est posée, l\'instance se
     for (const [nom, geste] of GESTES) {
         it(`B.1 [${nom}] « N plus récentes » + E1 : echelleId posé, instance, profil = export = Comparateur`, async () => {
             // À LA MAIN : 5 plus récents = A2..A6 → (60+78+70+78+95)/5 = 76,2 ; 0,6 × 76,2 + 0,4 × 82 = 78,52.
-            // Le profil et le Comparateur le disent au centième ; l'export écrit la note entière (79, « final »).
+            // Le profil et le Comparateur le disent au centième ; l'export écrit la note au dixième (78,5 ; ↻ #1076, 8 déc. 2026).
             const b = monter(jeuSTD(), { reponse: () => 'E1' });
             const adoptee = await geste(b, 'STD-n-recents');
             expect(adoptee, 'le modèle doit être adopté').not.toBeNull();
@@ -305,7 +305,7 @@ describe('#898 · B — après le choix : l\'échelle est posée, l\'instance se
             expect(e.comparateur).toBe(78.52);
             expect(e.profil).toBe(e.comparateur);
             expect(e.exportStatut).toBe('provisoire');   // E7 (28 oct. 2026) : avant « final » ; « Notes finales » n'est pas cochée
-            expect(e.exportNote).toBe(Math.round(e.comparateur));
+            expect(e.exportNote).toBe(Math.round(e.comparateur * 10) / 10);
         });
         it(`B.2 [${nom}] « N meilleures » + E1 : même parité`, async () => {
             const b = monter(jeuSTD(), { reponse: () => 'E1' });
@@ -317,7 +317,7 @@ describe('#898 · B — après le choix : l\'échelle est posée, l\'instance se
             expect(e.comparateur).toBe(79.4);
             expect(e.profil).toBe(e.comparateur);
             expect(e.exportStatut).toBe('provisoire');   // E7 (28 oct. 2026) : avant « final » ; « Notes finales » n'est pas cochée
-            expect(e.exportNote).toBe(Math.round(e.comparateur));
+            expect(e.exportNote).toBe(Math.round(e.comparateur * 10) / 10);
         });
         it(`B.3 [${nom}] c'est l'échelle CHOISIE qui est posée, pas la première de la liste`, async () => {
             const b = monter(jeuSTD(), { reponse: () => 'E2' });

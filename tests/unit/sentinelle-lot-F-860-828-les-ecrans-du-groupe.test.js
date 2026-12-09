@@ -243,7 +243,9 @@ describe('B · #860 — le repli et le code mort sont partis', () => {
     it('les mots que les collègues lisent : l\'Aide des trajectoires ne cite plus « 65 % (D) », la préférence ne promet plus les courbes du groupe', () => {
         const html = lire('index.html');
         expect(html).not.toContain('65 % (D)');
-        expect(html).toMatch(/Le mode <strong>Note finale<\/strong> n'en affiche pas/);
+        // ↻ 8 déc. 2026 : la note « i » des Trajectoires est découpée en bulles ; la phrase est dans `tdb-trajectoires-mesure`.
+        expect(lire('js/accompagnement-contenu-hover.js')).toContain("Le mode Note finale n\\'en affiche pas");
+        expect(html).not.toContain('id="note-trajectoires"');
         expect(html).not.toContain('Suivi du groupe › semaine par semaine, trajectoires');
         expect(lire('js/accompagnement-contenu-hover.js')).not.toContain('et sur les graphiques du Suivi du groupe.');
     });

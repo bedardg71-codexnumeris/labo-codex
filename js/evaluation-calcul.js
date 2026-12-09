@@ -1816,10 +1816,14 @@ function resoudreEchelleEvaluation(echelleId) {
         const pratiquesConfigurables = db.getSync(cle('pratiquesConfigurables'), null) || [];
         const pratiqueData = pratiquesConfigurables.find(p => p.id === pratiqueId);
         if (pratiqueData && pratiqueData.config && pratiqueData.config.echelle) {
+            // #579 (8 déc. 2026) : l'échelle que la pratique lit (`echelleLueDeLaPratique`), avec ses repères.
+            const echelleLue = (typeof window.echelleLueDeLaPratique === 'function') ? window.echelleLueDeLaPratique(pratiqueData) : pratiqueData.config.echelle;
             return {
                 id: id,
-                niveaux: pratiqueData.config.echelle.niveaux || [],
-                type: pratiqueData.config.echelle.type || 'niveaux'
+                niveaux: echelleLue.niveaux || [],
+                type: echelleLue.type || 'niveaux',
+                seuilSuffisance: echelleLue.seuilSuffisance,
+                seuilMaitrise: echelleLue.seuilMaitrise
             };
         }
         return null;

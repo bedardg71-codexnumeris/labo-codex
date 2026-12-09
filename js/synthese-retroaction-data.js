@@ -676,8 +676,13 @@
             // ligne compacte « N erreurs sur M mots → X/P (Y%) » dans le PDF,
             // analogue à la boîte de résultat de l'app. Le commentaire texte
             // (générique ou personnalisé) est préservé tel quel.
-            const algo = (donneesAlgoCrit && typeof donneesAlgoCrit.erreurs === 'number' && typeof donneesAlgoCrit.mots === 'number') ? {
-                erreurs:      donneesAlgoCrit.erreurs,
+            // #1133 (décision de Grégoire du 8 déc. 2026, 11 h 56) : une évaluation en mode Catégories porte
+            // `totalErreurs` et pas `erreurs` ; elle reçoit la même ligne. Rien n'est réécrit dans les données.
+            const nbErreurs = !donneesAlgoCrit ? null
+                : (typeof donneesAlgoCrit.erreurs === 'number') ? donneesAlgoCrit.erreurs
+                : (typeof donneesAlgoCrit.totalErreurs === 'number') ? donneesAlgoCrit.totalErreurs : null;
+            const algo = (nbErreurs !== null && typeof donneesAlgoCrit.mots === 'number') ? {
+                erreurs:      nbErreurs,
                 // 21 oct. 2026 : la somme pondérée des codes posés, quand elle diffère du nombre d'erreurs.
                 sommePonderee: (typeof donneesAlgoCrit.sommePonderee === 'number') ? donneesAlgoCrit.sommePonderee : null,
                 mots:         donneesAlgoCrit.mots,
@@ -952,6 +957,10 @@
         // #941 lot S3 (D5, relecture de Cowork du lot S1, § 2) — la mention sous la note ne parle
         // de jetons que si la pratique en déclare : la MÊME règle que le bloc « Jetons utilisés ».
         if (note) note.sansJetons = !(typeof jetonsDeclares === 'function' && jetonsDeclares());
+        // La note retenue (Grégoire, 8 déc. 2026, 17 h 16) : l'élève la lit À LA PLACE de la calculée, sans la calculée
+        // ni la marque « fixée par toi ». Seulement là où une note chiffrée est montrée (pas en niveaux seulement).
+        const retenue = (note && typeof note.moyenne === 'number' && typeof NoteRetenue === 'object') ? NoteRetenue.lire(da) : null;
+        if (retenue) note.noteRetenue = retenue.note;
         return {
             intro:         BILAN_INTRO,
             concentration: construireConcentration(evaluation, grille, echelle, historique, stats, aTravailler),
@@ -1370,9 +1379,9 @@
         if (estEnPoints(evaluation)) return false;
         const choix = evaluation && evaluation.optionsAffichage && evaluation.optionsAffichage.affichageNote;
         if (choix) return choix === 'lettre';
-        const cfgPrat = (typeof obtenirConfigPratiqueActive === 'function') ? obtenirConfigPratiqueActive() : null;
-        const cfg = cfgPrat || {};
-        return (cfg.affichageNote || (cfg.configuration && cfg.configuration.affichageNote)) === 'lettre';
+        // #1346 : la pratique active entière (le choix de la fiche vit à sa racine), lue par la seule lecture.
+        const donnees = (typeof designerPratiqueActive === 'function') ? designerPratiqueActive().donnees : null;
+        return typeof affichageNoteDeLaPratique === 'function' && affichageNoteDeLaPratique(donnees) === 'lettre';
     }
 
     /**
@@ -1723,6 +1732,10 @@
      * copies EN POINTS seulement (`evaluationEnPoints` : chaque critère porte ses points —
      * décision A du lot S1, copies déjà enregistrées comprises ; les grilles mixtes ne
      * changent pas).
+     *
+     * #1200 (décision de Grégoire du 8 déc. 2026, 11 h 47) — 60 % pour tout le monde : c'est la
+     * note de passage du régime des études, pas le seuil minimal de l'échelle de chacun·e, qui
+     * n'y entre pas. Aucun PDF ne change.
      *
      *   `'priorite'` — points / pondération sous 60 % : prioritaire, avec sa définition ;
      *   `'reussi'`   — 60 % et plus : absent de « Présentement », jamais « Ta force », jamais

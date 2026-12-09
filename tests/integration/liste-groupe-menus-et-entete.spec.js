@@ -79,7 +79,7 @@ test('liste du groupe · options vides « Choisir… » / « Aucune », en-tête
     expect(m.clair.classe).toBe(true);
     expect(m.sombre.classe).toBe(false);
     for (const mode of [m.clair, m.sombre]) {
-        expect(mode.entete.map(c => c.mot)).toEqual(['DA', 'Grp', 'Nom', 'Prénom', 'SA', 'Action', 'Remarque']);
+        expect(mode.entete.map(c => c.mot)).toEqual(['', 'DA', 'Grp', 'Nom', 'Prénom', 'SA', 'Action', 'Remarque']);   // #1170 : la case à cocher, sans mot (aria-label)
         for (const c of mode.entete) expect(c.contraste, JSON.stringify(c)).toBeGreaterThanOrEqual(4.5);
     }
 });

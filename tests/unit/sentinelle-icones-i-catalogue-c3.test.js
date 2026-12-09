@@ -44,7 +44,8 @@ describe('C3 — les icônes « i » de type primo-aide visent un élément de l
         const html = lire('index.html');
         const sources = [html].concat(readdirSync(path.join(racine, 'js')).filter((f) => f.endsWith('.js')).map((f) => lire('js/' + f))).join('\n');
         const cibles = [...new Set([...sources.matchAll(/class="primo-aide" data-target="([a-z0-9-]+)"/g)].map((m) => m[1]))];
-        expect(cibles.length, 'des icônes doivent être trouvées, sinon cet essai ne prouve rien').toBeGreaterThan(5);
+        // ↻ 8 déc. 2026 : les « i » statiques tranchés par Grégoire sont partis ; il en reste un (Suivi, besoins d'intervention).
+        expect(cibles.length, 'des icônes doivent être trouvées, sinon cet essai ne prouve rien').toBeGreaterThan(0);
         const catalogue = Object.keys(win.accompagnement.catalogue).filter((k) => win.accompagnement.catalogue[k].popup);
         expect(catalogue.length).toBeGreaterThan(0);
         expect(cibles.filter((c) => catalogue.includes(c)), 'icônes qui visent une fiche du catalogue').toEqual([]);

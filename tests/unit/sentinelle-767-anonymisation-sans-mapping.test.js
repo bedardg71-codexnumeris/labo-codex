@@ -37,7 +37,7 @@ describe('#767 · anonymisation sans mapping', () => {
         try { lus = win.obtenirDonneesSelonMode('groupeEtudiants'); } catch (e) { erreur = e.constructor.name + ': ' + e.message; }
         expect(erreur).toBe(null);
         expect(lus.length).toBe(2);
-        expect(lus.every(e => /^Élève \d+$/.test(e.prenom))).toBe(true);
+        expect(lus.map(e => [e.prenom, e.nom]).sort()).toEqual([['Antilope', 'Agile'], ['Blaireau', 'Agile']]);   // ↻ noms scouts (8 déc. 2026) : Alice Assidu, Boréal Absent ; avant « Élève N »
         expect(lus.map(e => e.nom)).not.toContain('Assidu');
         expect(journal).toContain('test_mapping_anonymisation');
         expect(Object.keys(store.test_mapping_anonymisation).sort()).toEqual(['2000001', '2000002']);
@@ -50,7 +50,8 @@ describe('#767 · anonymisation sans mapping', () => {
         let erreur = null, lus = null;
         try { lus = win.obtenirDonneesSelonMode('groupeEtudiants'); } catch (e) { erreur = e.constructor.name + ': ' + e.message; }
         expect(erreur).toBe(null);
-        expect(lus.every(e => /^Élève \d+$/.test(e.prenom))).toBe(true);
+        expect(lus.map(e => e.prenom).sort()).toEqual(['Antilope', 'Blaireau']);   // ↻ noms scouts (8 déc. 2026)
         expect(store.test_mapping_anonymisation['2000001']).toHaveProperty('numero');
+        expect(store.test_mapping_anonymisation['2000001'].format).toBe('scout');
     });
 });

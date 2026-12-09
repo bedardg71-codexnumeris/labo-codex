@@ -55,6 +55,8 @@
         // lequel est le total. Nom et aide : textes de la consigne du lot, proposés à Grégoire tels quels.
         { k: 'soustotal', nom: 'Sous-total', aide: 'Le total d’un groupe de critères', groupe: 'La grille' },
         { k: 'total', nom: 'Total', aide: 'La ligne du total', groupe: 'La grille' },
+        // #1277 (Grégoire, 8 déc. 2026, 12 h 00) : une conversion change l'affichage, pas la note ; aide PROPOSÉE.
+        { k: 'conversion', nom: 'Conversion', aide: 'Le total ramené sur une autre base (par ex. « Résultat sur 80 »)', groupe: 'La grille' },
         { k: 'critere', nom: 'Critère', aide: 'Ce que tu évalues', precision: 'Ce qui est attendu : la question que tu te poses devant la copie', groupe: 'Les critères' },
         { k: 'souscritere', nom: 'Élément observable', aide: 'Un sous-critère', precision: 'Ce que tu regardes dans toutes les copies pour juger du critère', groupe: 'Les critères' },
         // Relais du 12 nov. 2026, 11 h 25, point 3 (mots de Grégoire, 11 h 11) : un exemple de forme, « Points » posé sur un « / 10 ».
@@ -566,6 +568,15 @@
             if (n.length) x.R.totaux.push(n[n.length - 1]);
             x.R.totalNb = totalVise(x.R.totaux);
         },
+        // #1277 (Grégoire, 8 déc. 2026, 12 h 00) — UNE CONVERSION N'EST PAS UN TOTAL. « Résultat sur 80 » dit sur quelle
+        // base montrer la note ; elle n'entre jamais dans `R.totaux` (la règle #1106 ne l'additionne pas) et ne change pas
+        // la note, qui reste en points. Sa base est le dernier nombre écrit ; sans nombre, elle n'a pas de place.
+        conversion: function (x, id, tx) {
+            var n = nombres(tx);
+            if (!n.length || !(n[n.length - 1] > 0)) { sansPlace(x, id, tx, 'conversion', 'aucun nombre'); return; }
+            x.R.conversion = { t: tx, id: id, sur: n[n.length - 1] };
+            x.enCours = null;
+        },
         // Lot « étiquette Sous-total » (13 nov. 2026) : un « Sous-total » ferme la TRANCHE des critères lus depuis le
         // « Sous-total » précédent (ou depuis le début), pas depuis la « Section » : une section peut tenir deux
         // tableaux et deux sous-totaux. Il ferme aussi le critère en cours : ce qui suit n'est plus à lui. Il n'entre
@@ -782,7 +793,7 @@
         var M = D.morceauxLus(doc, rattachements);
         liens = liens || {};
         function typeDe(id) { var t = liens[id]; return TYPE[t] ? t : null; }
-        var R = { titre: [], description: [], criteres: [], niveaux: [], codes: [], total: null, totalNb: null, totaux: [], sousTotaux: [], sansEtiquette: 0, sansPlace: [], nb: {} };
+        var R = { titre: [], description: [], criteres: [], niveaux: [], codes: [], total: null, totalNb: null, totaux: [], sousTotaux: [], conversion: null, sansEtiquette: 0, sansPlace: [], nb: {} };
         var x = { R: R, table: !!doc && doc.mode === 'table', pos: M.pos, nivIdx: {}, avecNiveaux: false, section: null, enCours: null, parRangee: {}, suite: null,
             codeEnCours: null, codeParRangee: {} };
         lireNiveaux(x, M.ordre, M.texte, typeDe);
@@ -991,6 +1002,8 @@
             aClasser: [], manquesLecture: []
         };
         if (enNiveaux) m.nature = paire('descripteurs', 'choisi');
+        // #1277 : la base de la conversion suit la grille (affichage seulement, jamais dans la note).
+        if (R.conversion && R.conversion.sur > 0) m.conversionSur = R.conversion.sur;
         return m;
     };
 
@@ -1174,7 +1187,7 @@
     // Le code vit dans un identifiant posé sur la copie (`errfr_<code>`) : la règle de `codes-annotation.js`.
     var CODE_VALIDE = /^[A-Za-z0-9_-]{1,20}$/;
     // Les étiquettes d'une grille : avec des codes, elles n'auraient nulle part où aller.
-    var DE_GRILLE = ['titre', 'description', 'section', 'soustotal', 'total', 'critere', 'souscritere', 'ponderation', 'descripteur', 'points', 'niveau'];
+    var DE_GRILLE = ['titre', 'description', 'section', 'soustotal', 'total', 'conversion', 'critere', 'souscritere', 'ponderation', 'descripteur', 'points', 'niveau'];
 
     /** La dissection porte-t-elle une liste de codes (au moins un morceau étiqueté du groupe « Les codes ») ? */
     D.estListeDeCodes = function (R) {

@@ -123,7 +123,7 @@ export function completerMenuSelectionParDefaut(globaux, fauxWindow, document) {
 }
 
 const NOMS_NOTE_POURCENTAGE = ['formaterNombre', 'formaterPourcentage', 'formaterNotePourcentage',
-    'formaterNoteNombre', 'formaterPoints', 'ESPACE_INSECABLE'];
+    'formaterNoteNombre', 'arrondirNoteAuDixieme', 'formaterPoints', 'ESPACE_INSECABLE'];   // #1076 (8 déc. 2026)
 
 let poolStdDuRegistre = null;   // lot 2 des standards sans portfolio : voir chargerScript
 let motsDuRegistre = null;      // lot 5 des standards sans portfolio : voir chargerScript

@@ -295,7 +295,7 @@ describe('C · le vrai moteur, sur un magasin sans horaire, sans enseignant, san
         // Sans la terminale, la note est celle des productions retenues seules (91,67 → 92), et elle reste provisoire.
         const sansTerminale = banc({ pratique: std(), productions: prodSTD(), evaluations: Object.entries(NIVEAUX_ALICE)
             .filter(([p]) => p !== 'T1').map(([p, c]) => sansGrille(DA.ALICE, p, c)) });
-        expect(lire(sansTerminale, DA.ALICE).P).toBe(92);
+        expect(lire(sansTerminale, DA.ALICE).P).toBe(91.7);
         expect(lire(sansTerminale, DA.ALICE).sim.details.estProvisoire).toBe(true);
     });
     it('C6 spécifications, mêlés : un jugement sans grille et une copie chiffrée (son seuil) comptent ensemble', () => {
@@ -437,6 +437,14 @@ describe('F · les mots validés', () => {
         expect(finalisee).toContain('>Note finale<');
         expect(finalisee).not.toContain('Note provisoire');
     });
+    it('F1b la note retenue (8 déc. 2026) : la case dit « fixée par toi · calculée : 87,6 », la calculée à la française (#1076)', () => {
+        const html = chargerScript('js/tableau-notation.js', { db: { getSync: (k, d) => (d !== undefined ? d : null) }, echapperHtml: echapper, navigator: MAC,
+            simulerIndices: () => ({ noteConstructible: true, P: 87.6, details: null }) },
+        { lireModeleDeuxBlocs: registre.lireModeleDeuxBlocs, TableauNotationDonnees: donnees,
+            NoteRetenue: { pour: () => ({ retenue: true, note: 60 }) } }).TableauNotation.construireHTML(ctxStd());
+        expect(html).toContain('fixée par toi · calculée : 87,6');
+        expect(html).not.toContain('87.6');
+    });
     it('F2 les états sans tableau, la légende des spécifications, la sous-section et l\'avis du formulaire', () => {
         expect(ecran.construireHTML({ etat: 'autre-famille' })).toContain('Le tableau de notation sert aux pratiques par niveaux (cumulatives ou hybrides) et par spécifications. Pour la pratique de ce groupe-cours, la Liste reste la vue de tes évaluations.');
         expect(ecran.construireHTML({ etat: 'aucune-pratique' })).toContain('Ce groupe-cours n’a pas de pratique de notation. Choisis-en une dans Conception › Pratiques : le tableau suivra ses réglages.');
@@ -509,7 +517,9 @@ describe('F · les mots validés', () => {
         // `aucuneProduction` (« Consignes transmises »). Les mots du lot « points » restent sous leur marque unique.
         // ↻ 4 déc. 2026 (fiches de la notation, point 4) : une troisième, pour la mention `poidsDeUn`.
         // ↻ 6 déc. 2026 : Grégoire a validé la phrase « Consignes transmises » sur l'aperçu ; sa marque devient « Validé ». Puis, à 3 h 10, tous les mots du 4 déc. : il reste la marque du lot « points ».
-        expect(marques('js/tableau-notation.js')).toBe(1);
+        // ↻ 8 déc. 2026 : une seconde marque, pour « fixée par toi · calculée : » (la note retenue, rapport du 8 déc., MOT PROPOSÉ).
+        expect(marques('js/tableau-notation.js')).toBe(2);
+        expect(lire('js/tableau-notation.js')).toContain('la note calculée à côté (dans la case, sous la note). Rien n\'est écrit. Mots PROPOSÉS.');
         expect(lire('js/tableau-notation.js')).toContain('Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) (fiches de la notation, point 4, #483)');
         expect(lire('js/tableau-notation.js')).toContain('Validé par Grégoire le 6 déc. 2026, texte inchangé (fermer la notation, point 12');
         expect(lire('js/tableau-notation.js')).toContain("PROPOSÉ par Claude Code, à relire : `aidePoints`, `sansPoints`, `legendeReprise`, `repriseInscrite`, `fermer`, `sur`.");

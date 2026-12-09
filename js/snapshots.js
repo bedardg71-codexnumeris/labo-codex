@@ -309,7 +309,7 @@ function calculerIndicesHistoriques(da, dateLimite, evaluationsCache = null, use
             definirContexteSimulation({ evaluationsSauvegardees: echues, noteProvisoire: true });
             try {
                 const noteDecimale = calculerNoteDuCours(da, pratiqueP);
-                indiceP = (noteDecimale === null) ? null : arrondirIndiceSurCent(noteDecimale);
+                indiceP = (noteDecimale === null) ? null : arrondirNoteAuDixieme(noteDecimale * 100);   // #1076 : au dixième, la règle unique
             } catch (error) {
                 console.error('[calculerIndicesHistoriques] Note du cours non calculable :', error);
                 indiceP = null;

@@ -464,8 +464,8 @@ describe('A · quelle pratique calcule pour cet élève', () => {
         expect(details.erreur == null).toBe(true);
         expect(r2(details.noteFinale)).toBe(79.45);
         expect(simule.noteConstructible).toBe(true);
-        expect(simule.P).toBe(79);
-        expect(ligne[8]).toBe(79);
+        expect(simule.P).toBe(79.5);
+        expect(ligne[8]).toBe(79.5);
     });
 
     it('A4 · un pointeur « pan-specifications » (ou « specifications ») résout vers l\'instance registre SPE, jamais configurée : aucune note pour personne', () => {
@@ -546,8 +546,8 @@ describe('N1a · la pratique active se trouve d\'une seule façon', () => {
         const m = noter('N3', quatreSurfaces(b, DA.STD));
         expect(m.etat).toBe('ok');
         expect(m.profil).toBe(79.45);
-        expect(m.indice).toEqual({ P: 79, noteConstructible: true, pratique: 'standards' });
-        expect(m.export).toEqual({ id: 'standards', note: 79, statut: 'provisoire' });   // même statut que B2 (pratique assignée par son id) ; E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
+        expect(m.indice).toEqual({ P: 79.5, noteConstructible: true, pratique: 'standards' });
+        expect(m.export).toEqual({ id: 'standards', note: 79.5, statut: 'provisoire' });   // même statut que B2 (pratique assignée par son id) ; E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
         expect(b.store.test_groupesCours[0].pratiqueId).toBe('pan-standards');          // lecture tolérante : le pointeur n'est PAS réécrit
     });
 
@@ -559,8 +559,8 @@ describe('N1a · la pratique active se trouve d\'une seule façon', () => {
         jeu.pratiqueId = 'std-config';
         const m = noter('N4', quatreSurfaces(monter(jeu), DA.STD));
         expect(m.profil).toBe(79.45);
-        expect(m.indice).toEqual({ P: 79, noteConstructible: true, pratique: 'std-config' });
-        expect(m.export.note).toBe(79);
+        expect(m.indice).toEqual({ P: 79.5, noteConstructible: true, pratique: 'std-config' });
+        expect(m.export.note).toBe(79.5);
     });
 
     it('N5 · #713 — un pointeur « specifications » (ou « pan-specifications ») nu : « introuvable », non constructible partout ; plus de 50 % pour tout le monde', () => {
@@ -588,8 +588,8 @@ describe('N1a · la pratique active se trouve d\'une seule façon', () => {
     it('N7 · le pointeur « sommative » nu reste une pratique assignée (la seule famille du registre sans configuration) : 88 partout (87 avant E1)', () => {
         const m = noter('N7', quatreSurfaces(monter(jeuSOM(), { pratiqueId: 'sommative' }), DA.SOM));
         expect(m.etat).toBe('ok');
-        expect(m.indice).toEqual({ P: 88, noteConstructible: true, pratique: 'sommative' });   // E1 (28 oct. 2026) : l'Exercice à pondération 0 n'entre plus (87,6)
-        expect(m.export.note).toBe(88);
+        expect(m.indice).toEqual({ P: 87.6, noteConstructible: true, pratique: 'sommative' });   // E1 (28 oct. 2026) : l'Exercice à pondération 0 n'entre plus (87,6)
+        expect(m.export.note).toBe(87.6);
     });
 });
 
@@ -683,10 +683,10 @@ describe('B · les deux systèmes, la simulation, l\'indice stocké, l\'export, 
         expect(m.riche).toBeNull();                       // le chemin riche ne répond pas pour SOM
         expect(m.registreP).toBe(0.88);                   // 0,876 arrondi au centième (E1 ; avant 0,87)
         expect(m.configurableP).toBe(0.88);
-        expect(m.simule).toEqual({ P: 88, noteFinale: null, noteConstructible: true });
-        expect(m.indicesPasse1).toEqual({ P: 88, noteConstructible: true });  // ↻ #709 : juste dès la 1re passe (avant : { P: 0, noteConstructible: true }, voir F1)
-        expect(m.indicesPasse2).toEqual({ P: 88, noteConstructible: true });
-        expect(m.export).toEqual({ note: 88, statut: 'provisoire' });   // E1 (avant 87) ; E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
+        expect(m.simule).toEqual({ P: 87.6, noteFinale: null, noteConstructible: true });
+        expect(m.indicesPasse1).toEqual({ P: 87.6, noteConstructible: true });  // ↻ #709 : juste dès la 1re passe (avant : { P: 0, noteConstructible: true }, voir F1)
+        expect(m.indicesPasse2).toEqual({ P: 87.6, noteConstructible: true });
+        expect(m.export).toEqual({ note: 87.6, statut: 'provisoire' });   // E1 (avant 87) ; E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
         expect(m.profilNiveau).toBeNull(); expect(m.profilRaison).toBe('note-chiffree');
     });
 
@@ -696,10 +696,10 @@ describe('B · les deux systèmes, la simulation, l\'indice stocké, l\'export, 
         expect(m.famille).toBe('STD');
         expect(m.riche).toBe(79.45);
         expect(m.registreP).toBe(0.79);                   // 0,7945 → 0,79 ; même chaîne que le riche
-        expect(m.configurableP).toBe(0.79);               // lu dans indicesCP (après deux passes) — un cache
-        expect(m.simule).toEqual({ P: 79, noteFinale: 79.45, noteConstructible: true });
-        expect(m.indicesPasse2).toEqual({ P: 79, noteConstructible: true });
-        expect(m.export).toEqual({ note: 79, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
+        expect(m.configurableP).toBe(0.8);                // ↻ #1076 : P au dixième (79,5) → 0,795 → 0,8 ; lu dans indicesCP (après deux passes) — un cache
+        expect(m.simule).toEqual({ P: 79.5, noteFinale: 79.45, noteConstructible: true });
+        expect(m.indicesPasse2).toEqual({ P: 79.5, noteConstructible: true });
+        expect(m.export).toEqual({ note: 79.5, statut: 'provisoire' });   // E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
         expect(m.profilNiveau).toBe('M');
     });
 
@@ -732,7 +732,7 @@ describe('B · les deux systèmes, la simulation, l\'indice stocké, l\'export, 
         try { html = b.win.__audit.genererSectionPerformance(DA.STD); } catch (e) { erreur = e.constructor.name + ' : ' + e.message; }
         const m = noter('B3b', {
             erreur,
-            pGrand: html && (html.match(/profil-valeur-grande-bleu[\s\S]*?(\d+\u00A0%)<\/strong>/) || [])[1],
+            pGrand: html && (html.match(/profil-valeur-grande-bleu[\s\S]*?([\d,]+\u00A0%)<\/strong>/) || [])[1],
             niveauGrand: html && (html.match(/profil-valeur-grande-bleu[^>]*><span[^>]*>([^<]*)<\/span>/) || [])[1],
             methodeBloc: html && (html.match(/profil-liste-simple[\s\S]*?<strong>• ([^<]*)</) || [])[1],
             methodo: html && (html.match(/Calcul de l'indice P :<\/strong>\s*([^<]*)/) || [])[1]?.trim(),
@@ -740,7 +740,7 @@ describe('B · les deux systèmes, la simulation, l\'indice stocké, l\'export, 
             ecritures: b.ecritures.filter(k => k === 'test_portfoliosEleves').length
         });
         expect(erreur).toBeNull();
-        expect(m.pGrand).toMatch(/79\u00A0%/);
+        expect(m.pGrand).toMatch(/79,5\u00A0%/);
         // ↻ #714 (lot N3, 22 sept. 2026) — valeurs D'APRÈS. Avant : « Calcul impossible : aucune évaluation
         // disponible » et au moins une écriture de `portfoliosEleves` par rendu. Le panneau lit désormais
         // `calculerDetailsNoteFinale` et n'écrit rien (sentinelle-714-panneau-habiletes-lit-la-note).
@@ -1059,8 +1059,8 @@ describe('F · le zéro qui a l\'air d\'un résultat', () => {
         const s1 = som.win.calculerEtStockerIndicesCP()[DA.SOM].actuel, s2 = som.win.calculerEtStockerIndicesCP()[DA.SOM].actuel;
         const p1 = spe.win.calculerEtStockerIndicesCP()[DA.SPE].actuel, p2 = spe.win.calculerEtStockerIndicesCP()[DA.SPE].actuel;
         noter('F1', { SOM: [{ P: s1.P, c: s1.noteConstructible }, { P: s2.P, c: s2.noteConstructible }], SPE: [{ P: p1.P, c: p1.noteConstructible }, { P: p2.P, c: p2.noteConstructible }] });
-        expect([s1.P, s1.noteConstructible]).toEqual([88, true]);   // avant #709 : [0, true] ; avant E1 (28 oct. 2026) : 87
-        expect([s2.P, s2.noteConstructible]).toEqual([88, true]);
+        expect([s1.P, s1.noteConstructible]).toEqual([87.6, true]);   // avant #709 : [0, true] ; avant E1 (28 oct. 2026) : 87
+        expect([s2.P, s2.noteConstructible]).toEqual([87.6, true]);
         expect([p1.P, p1.noteConstructible]).toEqual([70, true]);   // avant #709 : [0, true]
         expect([p2.P, p2.noteConstructible]).toEqual([70, true]);
     });
@@ -1070,8 +1070,8 @@ describe('F · le zéro qui a l\'air d\'un résultat', () => {
         b.win.calculerEtStockerIndicesCP();
         const apres = b.win._exportResultats.construireLignesSynthese([ETUDIANTS[0]], { pratiqueId: 'som-banc' }, b.win.simulerIndices)[0];
         noter('F2', { avant: [avant[8], avant[9]], apres: [apres[8], apres[9]] });
-        expect([avant[8], avant[9]]).toEqual([88, 'provisoire']);   // avant #709 : [0, 'final'] ; E1 (avant 87) ; E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
-        expect([apres[8], apres[9]]).toEqual([88, 'provisoire']);   // E1 et E7 (28 oct. 2026) : avant [87, 'final']
+        expect([avant[8], avant[9]]).toEqual([87.6, 'provisoire']);   // avant #709 : [0, 'final'] ; E1 (avant 87) ; E7 (28 oct. 2026) : « provisoire » sans « Notes finales » (avant : « final »)
+        expect([apres[8], apres[9]]).toEqual([87.6, 'provisoire']);   // E1 et E7 (28 oct. 2026) : avant [87, 'final']
     });
     it('F3 · l\'export arrondit à l\'ENTIER (P) : 86,57 → 87 ; 79,45 → 79, alors que la section « Note finale de session » du profil affiche « 79.4 » (79,45 flottant → toFixed(1))', () => {
         const std = monter(jeuSTD()); std.win.calculerEtStockerIndicesCP(); std.win.calculerEtStockerIndicesCP();
@@ -1079,7 +1079,7 @@ describe('F · le zéro qui a l\'air d\'un résultat', () => {
         const brute = std.win.calculerDetailsNoteFinale(DA.STD).noteFinale;
         const profil = brute.toFixed(1);
         noter('F3', { export: l[8], profilSection: profil, brute, indiceP: std.win.calculerTousLesIndices(DA.STD).P });
-        expect(l[8]).toBe(79); expect(profil).toBe('79.4'); expect(brute).toBeCloseTo(79.45, 10);
+        expect(l[8]).toBe(79.5); expect(profil).toBe('79.4'); expect(brute).toBeCloseTo(79.45, 10);
     });
 });
 

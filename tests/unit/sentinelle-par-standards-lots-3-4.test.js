@@ -453,7 +453,7 @@ describe('R13 · les lecteurs : une seule note, null jamais 0, et le sens invers
         const insc = COMPLET();
         const p = monterPratique(insc).p;
         const e = monterEcran({ inscriptions: insc });
-        const attendu = Math.round(p.calculerPerformance(ZOE) * 100);
+        const attendu = String(Math.round(p.calculerPerformance(ZOE) * 1000) / 10).split('.').join(',');   // ↻ #1076 : au dixième
         expect(rangeeDe(e, 'Zoé Fictive').querySelector('.tc-note-valeur').textContent).toBe(`${attendu}\u00a0%`);
         const d = new JSDOM('<!doctype html><body>' + e.PC.panneau(ZOE) + '</body>').window.document;
         expect(d.querySelector('.pc-note-valeur strong').textContent).toBe('81,3\u00a0%');

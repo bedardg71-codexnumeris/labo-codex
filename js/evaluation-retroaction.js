@@ -237,7 +237,14 @@ function _rendreErreursFrancaisAnnotations(statsAnnot) {
         if (ra !== rb) return ra - rb;
         return parseInt(a[0].replace('errfr_', ''), 10) - parseInt(b[0].replace('errfr_', ''), 10);
     });
-    let texte = '--- Langue ---\n\n';
+    // #1168 (décision de Grégoire du 8 déc. 2026, 11 h 55) — le titre du décompte est le nom du critère algorithmique
+    // de la grille, comme au bilan (#581) et au PDF : plus de « Langue » écrit pour toute discipline. Grille introuvable :
+    // le nom que porte l'évaluation enregistrée (#686) ; aucun nom lisible : le libellé neutre de `libelleCritere`.
+    // Texte brut (la zone est un champ de texte, `value`) : rien à échapper ici.
+    const critereAlgo = window.enoncesAlgo.critereAlgorithmiqueOuNomme(grilleDef,
+        grilleDef ? null : _chargerEvaluationEnregistreeBilan(
+            (typeof window.etatVivantEvaluationEnCours === 'function') ? window.etatVivantEvaluationEnCours() : window.evaluationEnCours));
+    let texte = `--- ${window.enoncesAlgo.libelleCritere(critereAlgo)} ---\n\n`;
     for (const [type, count] of typesTriés) {
         const t = window.codesAnnotation.code(grilleDef, type);
         if (t.retroaction) texte += `Code ${t.numero} – ${t.nom} (×${count}) :\n${t.retroaction}\n\n`;
@@ -297,7 +304,7 @@ function _rendreNoteFinale() {
 function genererRetroaction(num) {
     // #764 (6 sept. 2026) — LA GÉNÉRALE S'ÉCRIT AVEC OU SANS CARTOUCHE. Elle sortait dès que
     // `cartoucheId` était vide : née cartouche, elle ignorait que la rétroaction d'un critère
-    // algorithmique (le paragraphe engendré au calcul), le décompte des codes « --- Langue --- »
+    // algorithmique (le paragraphe engendré au calcul), le décompte des codes (titré « --- Langue --- » jusqu'à #1168)
     // et la ligne « Note finale » n'en ont pas besoin. Sur la grille de Grégoire (un seul critère,
     // « Français écrit », algorithmique, sans cartouche), « Copier tout » ne livrait donc que la
     // spécifique et le bilan — « le texte est incomplet » (BUG_grégoire_2026-09-06_08-54-01, la

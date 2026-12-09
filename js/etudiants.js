@@ -321,7 +321,7 @@ function calculerPerformance(da) {
         const indicesCP = obtenirIndicesCP(da);
 
         if (indicesCP && indicesCP.P !== undefined) {
-            return Math.round(indicesCP.P);
+            return arrondirNoteAuDixieme(indicesCP.P);   // #1076 (8 déc. 2026)
         }
     }
 
@@ -341,104 +341,8 @@ function obtenirCouleurPerformance(performance, reperes) {
 
 // calculerCorrelationPearson → déplacé dans indices.js (#206)
 
-/**
- * Familles par réglages (28 nov. 2026) — le nom que l'aide donne à la pratique active : celui de sa famille DÉDUITE des
- * réglages (registre, lecteur unique). Sans registre : l'ancien repli par type. Texte sûr (noms du registre).
- */
-function _nomFamillePratiqueActive(isPAN) {
-    const famille = (typeof familleDeduiteDeLaPratiqueActive === 'function') ? familleDeduiteDeLaPratiqueActive() : null;
-    return (famille && famille.nom) || (isPAN ? 'Hybride' : 'Cumulative');
-}
-
-/**
- * Génère le contenu de la carte explicative sur le calcul des indices A-C-P.
- * Lue par la note « Conseil » du Suivi du groupe (#note-indicateurs, tableau-bord-apercu.js). Retouche du 3 déc. 2026 :
- * la Liste des étudiant·es n'en porte plus de copie (son « i » et sa fenêtre sont partis).
- * Le terme production/artefact suit la pratique active via obtenirTermeProduction()
- * — jamais codé en dur — pour rester cohérent avec les notes dynamiques des
- * autres pages (CSP `script-src 'self'` : impossible depuis du HTML statique).
- *
- * @param {string} complementHtml - HTML optionnel ajouté en pied (ex. la note
- *   propre à la page Suivi du groupe sur les mini-courbes de Gauss). Microcopy
- *   interne déjà sûr — aucune donnée utilisateur n'est injectée ici.
- * RETOUR:
- * - HTML formaté expliquant comment A, C et P sont calculés
- */
-function genererExplicationCalculIndices(complementHtml = '') {
-    // Récupérer la configuration de la pratique active
-    const config = db.getSync(cle('modalitesEvaluation'), null) || {};
-    // #328 L2-b1 : type dérivé de la SSOT (groupesCours), plus du miroir.
-    const pratique = ((typeof obtenirTypePratiqueActive === 'function')
-        ? obtenirTypePratiqueActive() : null);   // lot N1b : null sans pratique assignée — aucun repli
-    const isPAN = pratique === 'standards';
-
-    // Terme production/artefact dynamique (suit la pratique active) — #310.
-    const termeSing = (typeof obtenirTermeProduction === 'function')
-        ? obtenirTermeProduction('singulier') : 'artefact';
-    const termePlur = (typeof obtenirTermeProduction === 'function')
-        ? obtenirTermeProduction('pluriel') : 'artefacts';
-
-    // Récupérer les paramètres de configuration
-    const nbArtefacts = config.nombreArtefacts || 7;
-
-    // Lot N1b (21 sept. 2026) : sans pratique assignée, l'aide ne nomme aucune pratique (avant : « PAN-Standards »,
-    // le repli PRATIQUE_DEFAUT) et dit, pour P, la phrase du diagnostic du profil — aucun mot neuf.
-    let html = '<strong>Méthodes de calcul des indices' + (pratique ? ' (pratique active : ' + _nomFamillePratiqueActive(isPAN) + ')' : '') + '</strong><br><br>';
-
-    // A - Assiduité (TOUJOURS DYNAMIQUE - comportement cumulatif)
-    html += '<strong class="u-texte-bleu">A (Assiduité)</strong> : ';
-    html += 'Proportion des heures de présence parmi les heures de cours <strong>effectivement données jusqu\'à maintenant</strong>. ';
-    html += '<br>Formule : <code>A = (heures présentes / heures données) × 100</code>';
-    html += '<br><em class="etud-texte-gris-petit">→ Calculé uniquement sur les séances passées (pas sur le total prévu pour la session)</em>';
-    html += '<br><em class="etud-texte-gris-petit">→ Exemple : Si 8 séances données sur 15 prévues, un étudiant présent 8/8 a A = 100\u00a0% (pas 53\u00a0%)</em>';
-    html += '<br><em class="etud-texte-gris-petit">→ Indépendant de la pratique de notation (fait observable)</em>';
-
-    html += '<br><br>';
-
-    // C - Complétion (TOUJOURS DYNAMIQUE - mobilisation cumulée)
-    html += '<strong class="u-texte-bleu">C (Complétion)</strong> : ';
-    html += 'Proportion de travaux remis parmi les travaux <strong>effectivement réalisés jusqu\'à maintenant</strong>. ';
-    html += '<br>Formule : <code>C = (travaux remis / travaux réalisés) × 100</code>';
-    html += '<br><em class="etud-texte-gris-petit">→ Un ' + termeSing + ' devient "réalisé" dès qu\'une première évaluation existe pour celui-ci</em>';
-    html += '<br><em class="etud-texte-gris-petit">→ Exemple : Si 8 ' + termePlur + ' réalisés sur 10 prévus, un étudiant ayant remis 8/8 a C = 100\u00a0% (pas 80\u00a0%)</em>';
-    html += '<br><em class="etud-texte-gris-petit">→ Indépendant de la pratique de notation (mobilisation observable)</em>';
-
-    html += '<br><br>';
-
-    // P - Performance (DÉPEND TOUJOURS DE LA PRATIQUE - résultat pédagogique)
-    html += '<strong class="u-texte-bleu">P (Performance)</strong> : ';
-    html += '<strong>Calculé selon la pratique de notation en vigueur</strong>. ';
-
-    if (!pratique) {
-        const diagnostic = (typeof window._diagnostiquerNoteNonCalculable === 'function') ? window._diagnostiquerNoteNonCalculable() : '';
-        if (diagnostic) html += '<br>→ ' + echapperHtml(diagnostic);
-    } else if (isPAN) {
-        html += '<br>→ <strong>Hybride</strong> : Moyenne des <strong>' + nbArtefacts + ' meilleurs ' + termePlur + '</strong> selon l\'échelle IDME. ';
-        html += '<br><em class="etud-texte-gris-petit">&nbsp;&nbsp;&nbsp;Les niveaux IDME (Incomplet, Développement, Maîtrise, Étendu) sont convertis en pourcentages.</em>';
-        html += '<br><em class="etud-texte-gris-petit">&nbsp;&nbsp;&nbsp;Seuls les ' + nbArtefacts + ' meilleurs ' + termePlur + ' comptent dans le calcul de P</em>';
-    } else {
-        html += '<br>→ <strong>Cumulative</strong> : Moyenne pondérée de <strong>toutes les évaluations</strong>. ';
-        html += '<br><em class="etud-texte-gris-petit">&nbsp;&nbsp;&nbsp;Formule : <code>P = Σ(note × pondération) / Σ(pondérations)</code></em>';
-        html += '<br><em class="etud-texte-gris-petit">&nbsp;&nbsp;&nbsp;Toutes les évaluations comptent selon leur pondération</em>';
-    }
-
-    html += '<br><br>';
-    html += '<strong class="u-texte-bleu">Résumé</strong> : ';
-    html += '<strong>A et C</strong> mesurent le <strong>comportement cumulatif observable</strong> (contexte d\'apprentissage favorable ou non). ';
-    html += '<strong>P</strong> mesure la <strong>qualité de l\'apprentissage</strong> selon la pratique pédagogique choisie (Cumulative, Hybride, ou autre).';
-
-    html += '<br><br>';
-    html += '<em class="etud-texte-gris-moyen">💡 La pratique de notation et ses paramètres peuvent être modifiés dans <strong>Conception → Pratiques de notation</strong></em>';
-
-    // Complément propre à la page appelante (ex. mention Gauss du Suivi du groupe).
-    if (complementHtml) {
-        html += '<br><br>' + complementHtml;
-    }
-
-    return html;
-}
-// #310 : source unique exposée pour la page Suivi du groupe (tableau-bord-apercu.js).
-window.genererExplicationCalculIndices = genererExplicationCalculIndices;
+// La note « Méthodes de calcul des indices » du Suivi du groupe (#310, `genererExplicationCalculIndices`) est partie
+// le 8 déc. 2026 avec son « i » (décision de Grégoire) : le calcul de A, C et P se lit au profil, « Méthodologie de calcul ».
 
 /**
  * Met à jour les lignes moyenne et corrélation dans le thead
@@ -1222,7 +1126,7 @@ function afficherListeEtudiantsConsultation() {
         // Colonnes A-C-P avec couleurs
         const couleurA = assiduiteConnue ? obtenirCouleurAssiduite(Math.round(indices.A)) : '';
         const couleurC = obtenirCouleurCompletion(Math.round(indices.C));
-        const couleurP = obtenirCouleurPerformance(Math.round(indices.P), reperesP);
+        const couleurP = obtenirCouleurPerformance(arrondirNoteAuDixieme(indices.P), reperesP);   // #1076
 
         // Colonne A : afficher si l'assiduité est connue (même 0 %), sinon tiret
         if (assiduiteConnue) {
@@ -1237,7 +1141,7 @@ function afficherListeEtudiantsConsultation() {
             html += celluleCompletionDeLaListe(indices.C, couleurC, tiret);
             // Lot 4, borné à « Par standards » : une note en attente s'écrit « — », jamais « 0 % » (#394, règle 4).
             html += etudiant.sansNoteParStandards ? '<td class="etud-text-center">' + tiret + '</td>'
-                : '<td class="etud-text-center"><strong style="color: ' + couleurP + ';">' + formaterPourcentage(Math.round(indices.P)) + '</strong></td>';
+                : '<td class="etud-text-center"><strong style="color: ' + couleurP + ';">' + formaterNotePourcentage(indices.P) + '</strong></td>';   // #1076 : au dixième
         } else {
             html += '<td class="etud-text-center">' + tiret + '</td>';
             html += '<td class="etud-text-center">' + tiret + '</td>';

@@ -17,11 +17,13 @@ import { grilleSousTotaux } from './_helpers/grille-fictive-sous-totaux.js';
 
 const fenetreDom = new JSDOM('<!doctype html><html><body></body></html>').window;
 
-let D;
+let D, ASSISTANT;
 beforeAll(() => {
     const w = chargerScript('js/materiel-lecture.js', { DOMParser: fenetreDom.DOMParser });
+    chargerScript('js/materiel-assistant.js', {}, w);   // #1277 : la grille créée porte la base
     chargerScript('js/materiel-dissection-lecture.js', { DOMParser: fenetreDom.DOMParser }, w);
     D = w.materielDissectionLecture;
+    ASSISTANT = w.materielAssistant;
 });
 
 function comprise(grille) {
@@ -134,10 +136,45 @@ describe('#1106 n’a pas bougé : plusieurs « Total », aucun « Sous-total »
     });
 });
 
-describe('hors lot, état connu : la conversion étiquetée « Total » après un « Total »', () => {
-    it('« Résultat sur 80 » en « Total » : l’écart revient (58,5 + 80), les tranches restent justes', () => {
-        const R = comprise(grilleSousTotaux({ conversion: 'total' }));
+// #1277 (Grégoire, 8 déc. 2026, 12 h 00) — l'ancien essai « hors lot, état connu » (la conversion étiquetée « Total »
+// rendait l'écart 58,5 + 80) devient la règle : une étiquette « Conversion », jamais additionnée aux totaux ; la note
+// reste en points ; la base (80) suit la grille, pour l'affichage seulement.
+// Break-test : faire lire `conversion` comme un `total` (LIRE_CADRE) rend (a) rouge (138,5) ; retirer la ligne du
+// modèle (`m.conversionSur`) rend (b) rouge.
+describe('#1277 : « Résultat sur 80 » étiqueté « Conversion »', () => {
+    it('(a) l’étiquette existe, sous « Total » ; la conversion n’entre pas dans les totaux, la lecture est juste', () => {
+        const k = D.TYPES.map((t) => t.k);
+        expect(k.indexOf('conversion')).toBe(k.indexOf('total') + 1);
+        expect(D.TYPE.conversion.groupe).toBe('La grille');
+        const R = comprise(grilleSousTotaux({ conversion: 'conversion' }));
         expect(tranches(R).every((t) => t[2] === true)).toBe(true);
+        expect(R.totaux).toEqual([58.5]);
+        expect(R.conversion).toMatchObject({ sur: 80 });
+        expect(D.bilan(R)).toMatchObject({ somme: 58.5, total: 58.5, totalOk: true });
+    });
+
+    it('(b) la base suit le modèle, puis la grille créée ; les pondérations (la note) restent en points', () => {
+        const R = comprise(grilleSousTotaux({ conversion: 'conversion' }));
+        const m = D.modele(R, 'Grille fictive');
+        expect(m.conversionSur).toBe(80);
+        expect(m.criteres.map((c) => Number(c.ponderation.valeur.replace(',', '.'))).reduce((a, b) => a + b, 0)).toBe(58.5);
+        let n = 0;
+        const { grille } = ASSISTANT.construire(m, { id: (p) => p + (++n), maintenant: '2026-12-08T12:00:00Z' });
+        expect(grille.conversionSur).toBe(80);
+        expect(grille.criteres.reduce((a, c) => a + c.ponderation, 0)).toBe(58.5);
+    });
+
+    it('(c) une « Conversion » sans nombre n’a pas de place ; sans conversion, rien ne change', () => {
+        const sans = compriseTexte([['Grille fictive', 'titre'], ['Critère fictif 1', 'critere'], ['/ 70', 'ponderation'], ['Total : / 70', 'total'], ['Résultat converti', 'conversion']]);
+        expect(sans.conversion).toBeNull();
+        expect(sans.sansPlace.map((x) => [x.type, x.raison])).toEqual([['conversion', 'aucun nombre']]);
+        const R = comprise(grilleSousTotaux({}));
+        expect(R.conversion).toBeNull();
+        expect(D.modele(R, 'Grille fictive').conversionSur).toBeUndefined();
+    });
+
+    it('(d) le stock : « Résultat sur 80 » déjà étiqueté « Total » se lit comme avant (l’écart revient)', () => {
+        const R = comprise(grilleSousTotaux({ conversion: 'total' }));
         expect(D.bilan(R)).toMatchObject({ somme: 58.5, total: 138.5, totalOk: false });
     });
 });

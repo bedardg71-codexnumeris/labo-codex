@@ -40,6 +40,7 @@ ci-dessous.
 | `groupeEtudiants` | NS | `trimestre-v2.js` (via variable, 32 lecteurs) | etudiants, evaluation-*, indices, portfolio, profil-etudiant-*, travaux-*, statistiques | migrations (init), demo-activation | < 200 Ko |
 | `evaluationsSauvegardees` | NS | `evaluation-sauvegarde.js` (post-refactor 21 mai) | liste-evaluations, profil-etudiant-*, travaux-resolution, export-pdf (36 lecteurs) | **7 contourneurs : echelles, evaluation-jetons, evaluation-chargement, evaluation, liste-evaluations, migration-diagnostic, travaux-ui** (violation #2 ci-dessous) | ~1.2 Mo (IDB) |
 | `presences` | NS | `saisie-presences.js` | indices, profil-etudiant, presences-apercu (7 lecteurs) | — (corrigé Tier 6.4, avril 2026) | < 200 Ko |
+| `notesRetenues` | NS | `note-retenue.js` (8 déc. 2026 : la note finale fixée par l'enseignant·e, objet `{ [da]: {note, calculeeAuMoment, date} }`, par le témoin) | profil-etudiant-sections-affichage, tableau-notation, export-resultats-finaux, synthese-retroaction-data | — | < 200 Ko |
 | `fichiersTravaux` | NS | `travaux-stockage.js` | travaux-ui, travaux-export-pdf | `migration-diagnostic.js` (rétention IDB) | ~3.8 Mo (IDB) |
 | `annotationsTravaux` | NS | `travaux-stockage.js` | travaux-ui, travaux-export-pdf | `modelisation.js` (cas particulier outils) | < 200 Ko |
 | `corbeilleFichiers` | NS | `travaux-stockage.js` | travaux-ui | `migration-diagnostic.js` (rétention) | < 200 Ko |

@@ -155,7 +155,7 @@ describe('C · le vrai moteur : la note, le récit et le verrou lisent le même 
             expect(libre.calculerPerformance('2000009') * 100).toBeGreaterThan(sous.P);   // la moyenne libre dépasse le plafond
             expect(sous.P).toBe(55);
             const auSeuil = b.win.simulerIndices('2000010', b.pratiqueId);
-            expect(auSeuil.P).toBe(Math.round(libre.calculerPerformance('2000010') * 100));
+            expect(auSeuil.P).toBe(Math.round(libre.calculerPerformance('2000010') * 1000) / 10);
         } finally { b.restaurerHorloge(); }
     });
 });

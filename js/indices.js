@@ -577,7 +577,7 @@ function calculerTousLesIndices(da, _cacheIndicesA, _cacheIndicesCP) {
     return {
         A: (A === null) ? null : Math.round(A * 100),
         C: completionConstructible ? Math.round(C * 100) : null,
-        P: Math.round(P * 100),
+        P: arrondirNoteAuDixieme(P * 100),   // #1076 (8 déc. 2026) : la note au dixième
         pratique: pratique,
         noteConstructible: noteConstructible,
         completionConstructible: completionConstructible

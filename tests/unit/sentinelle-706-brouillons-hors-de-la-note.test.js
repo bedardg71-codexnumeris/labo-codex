@@ -167,7 +167,7 @@ describe('#706 · un brouillon n\'entre pas dans la note du cours — les quatre
         expect(d.recit.resultats.find(x => x.label === 'Artefact 6')).toMatchObject({ sort: 'ecarte', detail: 'évaluation non verrouillée · non comptée' });
         expect(r2(b.win.obtenirPratiqueParId('standards').calculerPerformance(DA.STD) * 100)).toBe(79.45);
         const s = b.win.simulerIndices(DA.STD, 'std-banc');
-        expect([s.P, r2(s.noteFinale), s.ecartees.total]).toEqual([79, 79.45, 1]);
+        expect([s.P, r2(s.noteFinale), s.ecartees.total]).toEqual([79.5, 79.45, 1]);
     });
     it('STD · une terminale en brouillon n\'est pas une terminale : note provisoire, pool seul (77,75)', () => {
         const b = monter(jeuSTD(BROUILLON0, { terminaleBrouillon: true }));
@@ -224,7 +224,7 @@ describe('#706 · le profil et l\'export DISENT combien ont été écartées', (
         const X = b.win._exportResultats;
         expect(X.ENTETES_SYNTHESE[10]).toBe('Non comptées');
         const ligne = X.construireLignesSynthese([{ da: DA.STD, nom: 'N', prenom: 'P' }], { pratiqueId: 'std-banc' }, b.win.simulerIndices)[0];
-        expect(ligne.slice(8)).toEqual([79, 'provisoire', 1]);   // E7 (28 oct. 2026) : avant « final » ; « Notes finales » n'est pas cochée
+        expect(ligne.slice(8)).toEqual([79.5, 'provisoire', 1, '', 79.5]);   // ↻ 8 déc. 2026 : la note retenue (vide), la calculée   // E7 (28 oct. 2026) : avant « final » ; « Notes finales » n'est pas cochée
         const sans = X.construireLignesSynthese([{ da: DA.STD, nom: 'N', prenom: 'P' }], { pratiqueId: 'x' }, () => ({ P: 80, noteConstructible: true }))[0];
         expect(sans[10]).toBe('');
     });

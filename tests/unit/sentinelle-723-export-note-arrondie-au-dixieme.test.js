@@ -2,6 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { chargerScript } from './_helpers/charger-script.js';
 import { pontsResolution } from './_helpers/ponts-resolution.js';   // lot N1a (21 sept. 2026)
 
+// ↻ #1076 (8 déc. 2026, Grégoire : « au dixième partout, maintenant ») — la note de l'export passe de
+// l'entier au dixième, et sa colonne le dit (« Note finale (arrondie au dixième) »). Les blocs « l'arrondi »
+// plus bas jugent maintenant le dixième ; le reste (le libellé suit la valeur, les lignes octet pour octet)
+// garde l'esprit de #723. Ce qui suit est l'en-tête d'origine, laissé pour l'histoire.
+//
 // SENTINELLE #723 (21 sept. 2026, tranché par Grégoire) — le fichier d'export des résultats finaux
 // sert à reporter les notes dans Léa : il GARDE la note arrondie à l'entier, et sa colonne le DIT
 // (« Note finale (arrondie à l'entier) »), pour qu'un 88 à côté d'un 87,6 au profil ne passe plus
@@ -12,7 +17,7 @@ import { pontsResolution } from './_helpers/ponts-resolution.js';   // lot N1a (
 // avant l'édition, pas recopiées du code neuf ; (3) l'arrondi est au plus proche, sur le vrai
 // `simulerIndices` (js/portfolio.js) : 75,7 → 76, et 74,5 → 75 comme au niveau imprimé (1.150.0).
 
-const LIBELLE = 'Note finale (arrondie à l\'entier)';
+const LIBELLE = 'Note finale (arrondie au dixième)';   // ↻ #1076 (avant : « arrondie à l'entier »)
 
 // Capturé sur HEAD : trois élèves (virgule dans un nom, tentative de formule, note non constructible).
 const LIGNES_DE_HEAD =
@@ -35,7 +40,7 @@ function csvDuBanc() {
         (da) => notes[da]);
 }
 
-describe('#723 · la colonne de la note dit qu\'elle est arrondie à l\'entier', () => {
+describe('#723 / #1076 · la colonne de la note dit qu\'elle est arrondie au dixième', () => {
     it('le libellé de la 9e colonne, dans ENTETES_SYNTHESE et dans le CSV produit', () => {
         const X = chargerScript('js/export-resultats-finaux.js')._exportResultats;
         expect(X.ENTETES_SYNTHESE[8]).toBe(LIBELLE);
@@ -46,8 +51,10 @@ describe('#723 · la colonne de la note dit qu\'elle est arrondie à l\'entier',
     it('l\'en-tête ne diffère de celui de HEAD que par ce libellé ; les lignes de données sont identiques octet pour octet', () => {
         const csv = csvDuBanc();
         const finEntete = csv.indexOf('\r\n') + 2;
-        expect(csv.slice(0, finEntete)).toBe(ENTETE_DE_HEAD.replace(',Note finale,', ',' + LIBELLE + ','));
-        expect(csv.slice(finEntete)).toBe(LIGNES_DE_HEAD);
+        // ↻ 8 déc. 2026 (la note retenue) : deux colonnes au bout, « Note fixée par toi » (vide sans note fixée) et
+        // « Note calculée » (la note d'avant, telle quelle) ; le reste de chaque ligne reste octet pour octet.
+        expect(csv.slice(0, finEntete)).toBe(ENTETE_DE_HEAD.replace(',Note finale,', ',' + LIBELLE + ',').replace('Non comptées\r\n', 'Non comptées,Note fixée par toi,Note calculée\r\n'));
+        expect(csv.slice(finEntete)).toBe(LIGNES_DE_HEAD.split('\r\n').filter(Boolean).map((l) => l + ',,' + l.split(',').slice(-3)[0].replace(/^.*"/, '')).join('\r\n') + '\r\n');
     });
 });
 
@@ -94,24 +101,35 @@ function noteExportee(win) {
     return win._exportResultats.construireLignesSynthese([{ da: DA, nom: 'Test', prenom: 'Étudiant' }], { pratiqueId: 'standards' }, win.simulerIndices)[0][8];
 }
 
-describe('#723 · l\'entier écrit est l\'arrondi AU PLUS PROCHE de la note du profil', () => {
-    it('75,7 au profil → 76 à l\'export (un plancher écrirait 75)', () => {
+describe('#1076 · le dixième écrit est l\'arrondi AU PLUS PROCHE de la note du profil (avant : l\'entier, #723)', () => {
+    it('75,7 au profil → 75,7 à l\'export (avant #1076 : 76)', () => {
         // « récents », 4 sur 5 : (60+78+70+78)/4 = 71,5 → 71,5 × 0,6 + 82 × 0,4 = 75,7
         const win = chaine([85, 60, 78, 70, 78], 'recents', 4);
         expect(win.calculerDetailsNoteFinale(DA).noteFinale).toBeCloseTo(75.7, 6);
-        expect(noteExportee(win)).toBe(76);
+        expect(noteExportee(win)).toBe(75.7);
     });
 
-    it('74,5 au profil → 75 à l\'export, comme au niveau imprimé (1.150.0)', () => {
+    it('74,5 au profil → 74,5 à l\'export : la demie n\'est plus montée à l\'entier (avant #1076 : 75)', () => {
         // « tous » : (69+70)/2 = 69,5 → (69,5 × 60 + 82 × 40) / 100 = 74,5
         const win = chaine([69, 70], 'tous', 2);
         expect(win.calculerDetailsNoteFinale(DA).noteFinale).toBe(74.5);
-        expect(noteExportee(win)).toBe(75);
+        expect(noteExportee(win)).toBe(74.5);
     });
 
-    it('77,32 au profil (#715, « tous ») → 77 à l\'export', () => {
+    it('77,32 au profil (#715, « tous ») → 77,3 à l\'export (la demie au dixième : voir 77,35 plus bas)', () => {
         const win = chaine([85, 60, 78, 70, 78], 'tous', 4);
         expect(win.calculerDetailsNoteFinale(DA).noteFinale).toBeCloseTo(77.32, 6);
-        expect(noteExportee(win)).toBe(77);
+        expect(noteExportee(win)).toBe(77.3);
+    });
+});
+
+describe('#1076 · l\'export arrondit au dixième le plus proche, la demie vers le haut', () => {
+    const X = () => chargerScript('js/export-resultats-finaux.js')._exportResultats;
+    const ecrit = (P) => X().construireLignesSynthese([{ da: '9', nom: 'N', prenom: 'P' }], { pratiqueId: 'p' }, () => ({ P, noteConstructible: true }))[0][8];
+    it('77,35 → 77,4 (un plancher écrirait 77,3) ; 59,96 → 60 ; 59,44996 → 59,4 ; 59,5 reste 59,5 (plus d\'échec monté à 60)', () => {
+        expect(ecrit(77.35)).toBe(77.4);
+        expect(ecrit(59.96)).toBe(60);
+        expect(ecrit(59.44996)).toBe(59.4);
+        expect(ecrit(59.5)).toBe(59.5);
     });
 });

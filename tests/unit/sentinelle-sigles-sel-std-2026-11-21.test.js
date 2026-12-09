@@ -154,13 +154,14 @@ describe('D · les textes qui disaient « STD » pour l\'ancienne famille disent
         expect(lire('js/productions.js')).toContain("mais n'entre pas dans le calcul HYB : ");
         expect(lire('js/productions.js')).not.toContain('calcul STD :');
         const html = lire('index.html');
-        expect(html).toContain('<strong>HYB</strong> (Hybride) : ');
-        expect(html).toContain('<strong>STD</strong> (Par standards) : ');
-        expect(html).not.toContain('<strong>STD</strong> (Standards)');
+        // ↻ 8 déc. 2026 : la carte « Note » des Pratiques est fondue dans la bulle `cn-pratique-type`.
         const bulles = lire('js/accompagnement-contenu-hover.js');
+        expect(bulles).toContain('HYB (Hybride) : ');
+        expect(bulles).toContain('STD (Par standards) : ');
+        expect(html).not.toContain('<strong>STD</strong> (Standards)');
         // ↻ G5, 21 nov., 7 h 44 (choix de Grégoire) : « PAN » passe de SEL à STD.
         // ↻ 28 nov. 2026 (familles par réglages, texte 12 de Grégoire) : le début de la bulle.
-        expect(bulles).toContain('HYB = hybride (un cumul où une note peut être révisée), STD = par standards (un niveau par cible d\\\'apprentissage)');   // ↻ 4 déc. 2026 (1.265.0) : sans « PAN », décision de Grégoire
+        expect(bulles).not.toContain('HYB = hybride');   // ↻ 8 déc. 2026 : la bulle des sigles est remplacée par les lignes de la note des Pratiques
         expect(bulles).not.toContain('STD = PAN basée sur des standards');
         expect(bulles).toContain('(CUM, HYB, STD, SPE, DEN)');
     });

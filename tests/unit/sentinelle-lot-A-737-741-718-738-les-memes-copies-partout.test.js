@@ -168,7 +168,7 @@ function lecture(b, da = DA.ASSIDU) {
 
 /** L'attendu des trois copies P1-P3, identique pour toutes les variantes. */
 function attenduTroisCopies(l) {
-    expect(l.P).toBe(71);
+    expect(l.P).toBe(71.4);
     expect([l.cSom, l.cConfigurable, l.cStd, l.cSnapshot, l.C]).toEqual([0.75, 0.75, 0.75, 75, 75]);
     expect(l.nbIPB).toBe(3);
     expect(l.scoreIPB).toBe(0.75);                                     // P3 : Structure M, Rigueur M

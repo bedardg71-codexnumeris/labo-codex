@@ -490,7 +490,7 @@
                     h += '<td class="comparateur-cellule comparateur-vide comparateur-nonconstr" title="' + titreNC + '" aria-label="' + titreNC + '">— <span class="comparateur-nonconstr-mot">non constructible</span></td>';
                     return;
                 }
-                h += '<td class="comparateur-cellule"><span class="comparateur-note">' + r.P + '</span></td>';
+                h += '<td class="comparateur-cellule"><span class="comparateur-note">' + formaterNoteNombre(r.P) + '</span></td>';   // #1076 : 87,6, la virgule
             });
             h += '</tr>';
         });
@@ -1048,7 +1048,7 @@
 
         var synth = recit.synthese || {};
         var noteFin = (synth.noteFinale !== null && synth.noteFinale !== undefined)
-            ? Math.round(synth.noteFinale) : null;
+            ? formaterNoteNombre(synth.noteFinale) : null;   // #1076 : au dixième, comme la cellule
         var synthHtml = '<div class="comparateur-recit-synthese">'
             + (synth.formuleTexte ? '<span class="comparateur-recit-formule">' + _esc(synth.formuleTexte) + '</span>' : '')
             + (noteFin !== null ? '<span class="comparateur-recit-notefinale">' + noteFin + '</span>' : '')

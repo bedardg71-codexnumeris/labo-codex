@@ -376,6 +376,7 @@ async function chargerListeEtudiantsV2() {
     // #885 : le bouton reste visible dès qu'il y a des élèves. Caché sous « Tous les groupes »,
     // Mathieu ne l'a jamais vu et a retiré ses élèves un par un. Il nomme le groupe visé ; sans
     // groupe choisi, il renvoie au menu (supprimerGroupeSelectionneV2).
+    _peuplerMenuChangementCoursV2();
     const btnSupprimerGroupe = document.getElementById('v2-btnSupprimerGroupe');
     if (btnSupprimerGroupe) {
         toggleDisplay(btnSupprimerGroupe, true);
@@ -404,6 +405,7 @@ async function chargerListeEtudiantsV2() {
         <table>
             <thead>
                 <tr>
+                    <th aria-label="Choisir"></th>
                     <th>DA</th>
                     <th>Grp</th>
                     <th>Nom</th>
@@ -428,6 +430,7 @@ async function chargerListeEtudiantsV2() {
         // Règle de sécurité 1 : noms, DA et groupe viennent d'un collage Omnivox — échappés.
         html += `
             <tr class="${classeStatut}">
+                <td style="text-align: center;"><input type="checkbox" class="v2-case-etudiant" data-da="${echapperHtml(e.da)}" aria-label="${echapperHtml(_libelleCaseEtudiantV2(e, daVisible))}"></td>
                 <td>${echapperHtml(daVisible || '—')}</td>
                 <td style="text-align: center;">${echapperHtml(groupe)}</td>
                 <td>${echapperHtml(e.nom || '—')}</td>
@@ -1591,6 +1594,102 @@ function viderListeEtudiantsV2() {
  * Supprime tous les étudiants du groupe sélectionné
  * 🆕 BETA 95.3 : Permet de supprimer un groupe entier
  */
+/* ===============================
+   CHANGER DE COURS (#1170, Grégoire, 8 déc. 2026, 11 h 57)
+   Aucun geste ne déplaçait un·e élève d'un cours à l'autre (#872 B : l'édition garde le cours ; #887 :
+   l'import le pose à l'arrivée et refuse un DA déjà inscrit). Ce geste écrit le `coursId` des fiches
+   COCHÉES, et rien d'autre, par le témoin commun, après une confirmation qui dit combien d'élèves
+   passent de quel cours à quel autre. Un DA par trimestre : la fiche change de cours, elle ne se
+   double jamais. Garde d'arrêt de la consigne : un·e élève qui a déjà des évaluations ou des présences
+   inscrites à son nom garde son cours (les présences portent leur cours ; le déplacer changerait où
+   elles comptent) ; la confirmation le dit. Mots acceptés tels quels par Grégoire (8 déc., 21 h 32).
+   =============================== */
+
+/**
+ * Ce que le geste ferait, sans rien écrire. Pure.
+ * @param {Array} etudiants - les fiches du trimestre
+ * @param {Array<string>} dasCoches
+ * @param {string} coursCibleId
+ * @param {Array} evaluations - `evaluationsSauvegardees` (etudiantDA)
+ * @param {Array} presences - `presences` (da)
+ * @returns {{aDeplacer: string[], dejaLa: string[], avecTraces: string[], depuis: Array<{coursId: string, n: number}>}}
+ */
+function planChangerDeCoursV2(etudiants, dasCoches, coursCibleId, evaluations, presences) {
+    const cible = String(coursCibleId || '');
+    const coches = new Set((dasCoches || []).map(String));
+    const traces = new Set();
+    (evaluations || []).forEach(ev => { if (ev && ev.etudiantDA != null) traces.add(String(ev.etudiantDA)); });
+    (presences || []).forEach(p => { if (p && p.da != null) traces.add(String(p.da)); });
+    const plan = { aDeplacer: [], dejaLa: [], avecTraces: [], depuis: [] };
+    const parSource = new Map();
+    (etudiants || []).forEach(e => {
+        const da = e && String(e.da);
+        if (!da || !coches.has(da)) return;
+        const source = String(e.coursId || '');
+        if (source === cible) { plan.dejaLa.push(da); return; }
+        if (traces.has(da)) { plan.avecTraces.push(da); return; }
+        plan.aDeplacer.push(da);
+        parSource.set(source, (parSource.get(source) || 0) + 1);
+    });
+    plan.depuis = Array.from(parSource, ([coursId, n]) => ({ coursId, n }));
+    return plan;
+}
+
+/** #1170 : le nom lu de la case d'une rangée (lecteur d'écran) ; en anonymisation, le pseudonyme. */
+function _libelleCaseEtudiantV2(e, daVisible) {
+    return 'Choisir ' + (_nomAfficheV2(e) || daVisible || '');
+}
+
+/** Le menu du cours d'arrivée : les cours offerts (comme l'import) ; caché s'il n'y en a pas deux. */
+function _peuplerMenuChangementCoursV2() {
+    const bloc = document.getElementById('v2-changementCours');
+    const select = document.getElementById('v2-coursCibleChangement');
+    if (!bloc || !select) return;
+    const { cours } = _coursOffertsAuRattachementV2();
+    const avant = select.value;
+    select.innerHTML = cours.map(c => `<option value="${echapperHtml(c.id)}">${echapperHtml(_libelleCoursRattachementV2(c) || ('Cours ' + c.id))}</option>`).join('');
+    if (cours.some(c => c.id === avant)) select.value = avant;
+    bloc.classList.toggle('u-hide', cours.length < 2);
+}
+
+/** « N élèves passent de <cours A> à <cours B> » — mots de la décision ; le reste est PROPOSÉ. */
+function _phraseChangementCoursV2(plan, coursCibleId) {
+    const nom = (id) => (id ? libelleCoursParIdV2(id) : 'aucun cours');
+    const total = plan.aDeplacer.length;
+    const sources = plan.depuis.map(d => (plan.depuis.length > 1 ? `${nom(d.coursId)} (${d.n})` : nom(d.coursId))).join(', ');
+    let phrase = `${total} ${total === 1 ? 'élève passe' : 'élèves passent'} de ${sources} à ${nom(coursCibleId)}.`;
+    if (plan.avecTraces.length) {
+        const k = plan.avecTraces.length;
+        phrase += `\n\n${k} ${k === 1 ? 'élève coché·e garde son cours' : 'élèves coché·es gardent leur cours'} : des évaluations ou des présences sont déjà inscrites à ${k === 1 ? 'son' : 'leur'} nom.`;
+    }
+    return phrase;
+}
+
+async function changerDeCoursV2() {
+    const geste = 'Changer de cours';
+    const dasCoches = Array.from(document.querySelectorAll('#v2-listeEtudiants .v2-case-etudiant:checked')).map(c => c.dataset.da);
+    if (!dasCoches.length) { notifications.erreur('Coche d\'abord les élèves qui changent de cours.'); return; }
+    const coursCibleId = String(document.getElementById('v2-coursCibleChangement')?.value || '');
+    if (!_coursOffertsAuRattachementV2().cours.some(c => c.id === coursCibleId)) { notifications.erreur('Choisis le cours d\'arrivée.'); return; }
+    const cleEtud = cle('groupeEtudiants');
+    const lire = (k) => db.getSync(cle(k), []) || [];
+    const plan = planChangerDeCoursV2(await db.get(cleEtud) || [], dasCoches, coursCibleId, lire('evaluationsSauvegardees'), lire('presences'));
+    if (!plan.aDeplacer.length) {
+        notifications.erreur(plan.avecTraces.length
+            ? 'Aucun·e élève ne change de cours : des évaluations ou des présences sont déjà inscrites à leur nom.'
+            : 'Les élèves coché·es sont déjà dans ce cours.');
+        return;
+    }
+    if (!confirm(_phraseChangementCoursV2(plan, coursCibleId))) return;
+    // Rejoué DANS la file : seules les fiches du plan, retrouvées par leur DA, et seulement leur `coursId`.
+    const aDeplacer = new Set(plan.aDeplacer);
+    try {
+        await modifierEtAnnoncer(cleEtud, (lus) => (lus || []).map(e => (e && aDeplacer.has(String(e.da)) ? { ...e, coursId: coursCibleId } : e)), [], { geste });
+    } catch (e) { return; }
+    chargerListeEtudiantsV2();
+    notifications.succes(_phraseChangementCoursV2({ ...plan, avecTraces: [] }, coursCibleId));
+}
+
 async function supprimerGroupeSelectionneV2() {
     const groupeSelectionne = getGroupeSelectionneV2();
     if (!groupeSelectionne) {
@@ -1742,6 +1841,8 @@ window.rafraichirRattachementEtudiantsV2 = rafraichirRattachementEtudiantsV2; //
 window.exporterEtudiantsV2 = exporterEtudiantsV2;
 window.reinitialiserEtudiantsV2 = reinitialiserEtudiantsV2;
 window.supprimerGroupeSelectionneV2 = supprimerGroupeSelectionneV2;
+window.changerDeCoursV2 = changerDeCoursV2;   // #1170
+window.planChangerDeCoursV2 = planChangerDeCoursV2;   // #1170 : le plan, lu par le banc
 window.viderListeEtudiantsV2 = viderListeEtudiantsV2;
 // Cadrage « Rencontres » (12 sept. 2026) : la lecture d'une liste collée, partagée avec rencontres.js.
 window.decouperLigneCollee = decouperLigneCollee;

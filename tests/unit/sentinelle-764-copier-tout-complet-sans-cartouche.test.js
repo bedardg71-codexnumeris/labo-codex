@@ -136,7 +136,10 @@ describe('#764 · « Copier tout » livre un texte complet', () => {
         expect(copie.texte, 'avant : la générale était vide (la zone montrait son texte d\'attente) et le collage commençait à « SPÉCIFIQUE »').toContain('=== RÉTROACTION GÉNÉRALE ===');
         expect(copie.texte).toContain('Critère 1 (Français écrit) — I');
         expect(copie.texte).toContain(RETRO_ALGO);
-        expect(copie.texte).toContain('--- Langue ---');
+        // #1168 (8 déc. 2026) : le décompte est titré par le nom du critère algorithmique, plus par « Langue ».
+        // Break-test : avec l'ancien `'--- Langue ---\n\n'` dans `_rendreErreursFrancaisAnnotations`, ces deux lignes rougissent.
+        expect(copie.texte).toContain('--- Français écrit ---');
+        expect(copie.texte).not.toContain('--- Langue ---');
         expect(copie.texte).toContain('Code 10 – Orthographe d\'usage ou éléments de typographie (×23) :');
         expect(copie.texte).toContain('Note finale : 23\u00A0%  |  Niveau : I');
         // Sans cartouche, aucun contexte de cartouche, et pas de « [Non défini] » à la place d'un commentaire.

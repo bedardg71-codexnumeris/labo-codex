@@ -1549,7 +1549,8 @@ function pratiquePourLaChaine() {
     return (pratiqueOuverte && pratiqueOuverte.id === pratiqueEnEditionMateriel) ? pratiqueOuverte : null;
 }
 
-/** Le libellé de la famille d'une méthode, tel que la fiche l'affiche dans son menu « Type de pratique ». */
+/** Le calcul d'une méthode, tel que la fiche le dit dans son menu « Calcul de la note » (8 déc. 2026 : l'étape « Méthode »
+ *  de la chaîne dit le calcul, comme le menu ; le nom de la famille reste au badge). */
 function libelleDeLaMethode(methode) {
     const familles = window.METHODE_PAR_FAMILLE || {};
     const famille = Object.keys(familles).find(f => familles[f] === methode);
@@ -1673,7 +1674,8 @@ function remplirFormulairePratique(pratique) {
     setValeurChamp('mat-pratique-discipline', pratique.discipline || '');
 
     // Affichage note
-    const affNote = pratique.affichageNote || pratique.configuration?.affichageNote || 'complet';
+    const affNote = (typeof affichageNoteDeLaPratique === 'function')   // #1346 : la même lecture que le PDF
+        ? affichageNoteDeLaPratique(pratique) : (pratique.affichageNote || 'complet');
     const radioComplet = document.getElementById('mat-affichage-note-complet');
     const radioLettre = document.getElementById('mat-affichage-note-lettre');
     if (affNote === 'lettre' && radioLettre) radioLettre.checked = true;
@@ -2200,7 +2202,7 @@ window.modifierCiblesDansAssistantMat = modifierCiblesDansAssistantMat;
    le verrou de l'écran simple (`aDesResultats`). Les mots sont ceux de l'écran simple, posés dans index.html par
    `data-vs-mot` : aucun n'est écrit ici.
    CE QUE LA FICHE NE FAIT PAS : changer le type. L'écran simple, qui n'a pas de menu du type, le pose avec l'inscription ;
-   ici le menu « Type de pratique » le dit, et l'enseignant·e le choisit.
+   ici le menu « Calcul de la note » le dit, et l'enseignant·e le choisit.
    =============================== */
 
 /** Les types de la fiche dont les résultats s'inscrivent au tableau en points ou en niveaux : les pratiques qui cumulent. */

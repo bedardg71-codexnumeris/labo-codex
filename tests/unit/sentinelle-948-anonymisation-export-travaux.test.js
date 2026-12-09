@@ -215,7 +215,7 @@ describe('#948 · R1 · anonymiserTexteRetroaction reconnaît tout le prénom', 
     it('prénom saisi avec un surnom entre parenthèses : pas d\'erreur de motif, remplacé', () => {
         const modes = monterModes({ etudiants: [{ da: '2600205', prenom: 'Anne (Annie)', nom: 'Poirier' }] });
         const sortie = modes.anonymiserTexteRetroaction('Bonjour Anne (Annie), bravo.', '2600205');
-        expect(sortie).toMatch(/^Bonjour Élève \d+, bravo\.$/);
+        expect(sortie).toBe('Bonjour Antilope, bravo.');   // ↻ noms scouts (8 déc. 2026) : avant « Élève N »
     });
 
     it('un prénom inclus dans un mot plus long n\'est pas touché ; hors anonymisation, rien ne change', () => {
@@ -267,10 +267,10 @@ describe('#948 · R1 · _evaluations.json ne porte aucun prénom réel', () => {
         expect(brut).not.toContain('Éloïse');
         expect(brut).not.toContain(e.da);
         const [evaluation] = JSON.parse(brut);
-        // Le numéro « Élève N » est tiré au hasard par genererMappingAnonyme.
-        expect(evaluation.retroactionFinale).toMatch(/^Bonjour Élève \d+, ton analyse progresse\.$/);
-        expect(evaluation.notesIntegrite).toMatch(/^Parlé avec Élève \d+ le 20 septembre\.$/);
-        expect(evaluation.criteres[0].retroaction).toMatch(/^Élève \d+, cite le texte\.$/);
+        // ↻ Noms scouts (8 déc. 2026) : Éloïse devient « Écureuil » (avant : « Élève N », tiré au hasard).
+        expect(evaluation.retroactionFinale).toBe('Bonjour Écureuil, ton analyse progresse.');
+        expect(evaluation.notesIntegrite).toBe('Parlé avec Écureuil le 20 septembre.');
+        expect(evaluation.criteres[0].retroaction).toBe('Écureuil, cite le texte.');
         expect(evaluation.criteres[1].critereId).toBe('C2');
     });
 });

@@ -24,8 +24,18 @@ const EVALUATIONS = [
     { id: 'E9', etudiantDA: '111', productionId: 'A9', niveauFinal: 'M', noteFinale: 81.25 }
 ];
 
+// #1346 (8 déc. 2026) : la seule lecture du choix de la fiche vit au registre ; le PDF la reçoit d'elle.
+const REGISTRE = (() => {
+    const g = { db: { getSync: (k, d) => (d !== undefined ? d : null), setSync: () => {}, get: async () => null, set: async () => {} }, cle: (k) => 'test_' + k };
+    const w = chargerScript('js/pratiques/pratique-configurable.js', g);
+    chargerScript('js/pratiques/pratique-registre.js', Object.assign({ PratiqueConfigurable: w.PratiqueConfigurable }, g), w);
+    return w;
+})();
+
 function charger(pratique) {
     const winData = chargerScript('js/synthese-retroaction-data.js', {
+        designerPratiqueActive: () => ({ donnees: pratique }),
+        affichageNoteDeLaPratique: REGISTRE.affichageNoteDeLaPratique,
         db: { getSync: (k, d) => (d !== undefined ? d : null), get: async () => null, set: async () => {}, setSync: () => {} },
         cle: (k) => 'test_' + k,
         evaluationNonRemise: () => false, evaluationTravailEnCours: () => false,   // 29 nov. 2026 : la liste des obligatoires lit ces deux règles du registre

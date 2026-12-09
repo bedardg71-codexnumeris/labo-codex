@@ -364,11 +364,12 @@ describe('Les gestes décrits sont ceux du code', () => {
         expect(bloc).toContain("voir: 'En-tête › Menu › Assistance'");
     });
 
-    it('le mode anonymisé : « Élève 1, Élève 2 », décrit d\'une seule façon', () => {
-        expect(lire('js/modes.js')).toContain('prenom: `Élève ${prochainNumero}`');
+    it('le mode anonymisé : les noms scouts (↻ 8 déc. 2026 ; avant « Élève 1, Élève 2 »), décrits d\'une seule façon', () => {
+        expect(lire('js/modes.js')).toContain('_entreeMappingScout(etudiant, prochainNumero');
         expect(AIDE).not.toContain('Cerf agile');
         expect(bulle('entete-mode-affichage')).not.toContain('noms fictifs ou numéros');
-        expect(bulle('entete-mode-affichage')).toContain('« Élève 1 »');
+        expect(bulle('entete-mode-affichage')).toContain('des noms scouts');
+        expect(bulle('entete-mode-affichage')).not.toContain('« Élève 1 »');
     });
 
     it('l\'échelle IDME d\'exemple n\'a plus de trou : ses bornes sont celles de l\'échelle de départ', () => {

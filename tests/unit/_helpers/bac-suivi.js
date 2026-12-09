@@ -156,7 +156,9 @@ export function monter(store, opts = {}) {
         obtenirIdContexteActif: winModes.obtenirIdContexteActif, contexteActifEstService: winModes.contexteActifEstService,
         // Lot N2 (#716) : le P historique des snapshots pose les évaluations échues dans le contexte de simulation.
         definirContexteSimulation: winModes.definirContexteSimulation, effacerContexteSimulation: winModes.effacerContexteSimulation,
-        contexteImposeNoteProvisoire: winModes.contexteImposeNoteProvisoire
+        contexteImposeNoteProvisoire: winModes.contexteImposeNoteProvisoire,
+        // 8 déc. 2026 : le nom d'insecte d'un groupe en mode anonymisé (l'en-tête le lit).
+        nomAnonymeDuGroupe: winModes.nomAnonymeDuGroupe
     });
     Object.assign(globaux, opts.globaux || {});
     // Lot 5 du cadrage 11 (12 sept. 2026), ↻ 30 oct. : la lettre du bilan d'une intervention se situe dans l'échelle

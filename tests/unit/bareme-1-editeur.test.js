@@ -537,7 +537,9 @@ describe('barème 1 · I — aucun calcul ne lit le barème', () => {
         // ↻ 27 nov. 2026 (#1090, lot conception) : `partage-format.js` lit `descripteurs.echelleId` pour EMPORTER au partage
         // l'échelle d'une grille (`echellesDesDescripteurs`), comme `import-export.js` le lit pour la rebrancher ; il ne
         // calcule ni note ni bilan.
-        expect(lecteurs.sort()).toEqual(['bareme.js', 'export-pdf.js', 'grilles.js', 'import-export.js', 'materiel-assistant.js', 'materiel-creation.js', 'partage-format.js']);
+        // ↻ 8 déc. 2026 (#1211) : `productions-bibliotheque-ui.js` lit `descripteurs.echelleId` pour EMPORTER dans la
+        // bibliothèque l'échelle de la grille d'une production gardée en démo ; il ne calcule ni note ni bilan.
+        expect(lecteurs.sort()).toEqual(['bareme.js', 'export-pdf.js', 'grilles.js', 'import-export.js', 'materiel-assistant.js', 'materiel-creation.js', 'partage-format.js', 'productions-bibliotheque-ui.js']);
     });
 
     it('I.c mêmes points, même note : la portée d’une évaluation enregistrée, avec et sans barème', () => {

@@ -280,7 +280,8 @@ describe('#1152 lot 2c bis · ce que les entrées affirment, lu dans le code', (
         expect(dites).toEqual(libelles);
         // Les icônes « i » : les sections dont `aide` n'est pas nul.
         const avecAide = [...table.matchAll(/libelle: '([^']+)'[^\n]*aide: '[a-z]+'/g)].map((m) => m[1]);
-        expect(avecAide).toEqual(['Engagement ACP', 'Développement des habiletés', 'Accompagnement']);
+        // ↻ 8 déc. 2026 (décision de Grégoire) : l'« i » de l'Accompagnement part, doublon de l'infobulle `profil-accompagnement`.
+        expect(avecAide).toEqual(['Engagement ACP', 'Développement des habiletés']);
         expect(t).toContain('L\'icône « i » d\'« Engagement ACP », de « Développement des habiletés » et d\'« Accompagnement » explique leurs calculs.');
         // #803 : l'astuce de l'étoile survit à la fusion.
         expect(t).toContain('la modalité réglée dans ta pratique');

@@ -290,7 +290,7 @@ describe('N7 · les lecteurs suivent le réglage', () => {
         expect(legendes).toContain('Une case montre le niveau retenu : le dernier niveau inscrit. Le petit nombre dit combien d’inscriptions elle porte.');
         expect(legendes.join(' ')).not.toMatch(/ne redescend pas/);
         const rangee = [...e.hote.querySelectorAll('tbody tr')].find(tr => tr.querySelector('.tn-eleve').textContent === 'Zoé Fictive');
-        expect(rangee.querySelector('.tc-note-valeur').textContent).toBe('69\u00a0%');
+        expect(rangee.querySelector('.tc-note-valeur').textContent).toBe('68,8\u00a0%');
     });
     it('sans réglage, le tableau d\'avant : la case montre 4, la légende d\'avant', () => {
         const e = monterEcran({ inscriptions: INSC(), conf: CONF });

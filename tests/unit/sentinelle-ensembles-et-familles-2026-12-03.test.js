@@ -98,10 +98,20 @@ describe('C · une seule liste de noms de familles : le registre', () => {
         const sigles = Object.keys(NOMS).map((type) => REG.familleDeduiteDeLaPratique({ type }).sigle);
         expect(sigles).toEqual(['CUM', 'HYB', 'SPE', 'DEN', 'STD']);
     });
-    it('le menu « Type de pratique » de la fiche dit ces noms, sans autre forme', () => {
+    // ↻ 8 déc. 2026 (accepté par Grégoire, 21 h 34) : le menu devient « Calcul de la note » et dit le calcul en phrase ;
+    // le NOM de la famille reste au badge et à la chaîne (`nomDeLaFamille`), il ne paraît plus dans le menu.
+    it('le menu « Calcul de la note » de la fiche dit le calcul, pas le nom de la famille', () => {
         const options = [...page.querySelectorAll('#mat-pratique-type option')].filter((o) => o.value);
         expect(options.map((o) => o.value)).toEqual(Object.keys(NOMS));
-        for (const o of options) expect(o.textContent.trim(), o.value).toBe(REG.nomDeLaFamille(o.value));
+        expect(options.map((o) => o.textContent.trim())).toEqual([
+            'Tous les résultats comptent, chacun à son poids',
+            'Une sélection de résultats compte, avec les obligatoires',
+            'Le nombre de tâches acceptables fixe la note',
+            'Tu fixes la note à la fin, d\'après les cibles atteintes',
+            'Un niveau par cible fixe la note'
+        ]);
+        for (const o of options) expect(o.textContent.trim(), o.value).not.toBe(REG.nomDeLaFamille(o.value));
+        expect(page.querySelector('label[for="mat-pratique-type"]').textContent.trim()).toBe('Calcul de la note');
     });
     it('aucune ancienne forme dans le texte de index.html', () => {
         expect(texteDeLaPage.match(new RegExp(ANCIENNE_FAMILLE.source, 'g')) || []).toEqual([]);

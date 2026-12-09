@@ -268,164 +268,6 @@ function afficherFormCritere(id = null) {
 }
 
 /* ===============================
-   FONCTION: SAUVEGARDER CRITÈRE
-   Enregistre un critère
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-/**
- * Sauvegarde un critère dans la grille
- * 
- * UTILISÉ PAR:
- * - Bouton "Ajouter et continuer" du formulaire
- * - sauvegarderEtFermer() pour sauvegarder puis fermer
- * 
- * FONCTIONNEMENT:
- * 1. Valide les champs obligatoires
- * 2. Crée l'objet critère
- * 3. Si grilleTemplateActuelle existe :
- *    - Ajoute ou modifie dans criteres[]
- *    - Sauvegarde auto de la grille
- * 4. Sinon : ajoute à tempCriteres
- * 5. Rafraîchit l'affichage
- * 6. Réinitialise le formulaire
- */
-async function sauvegarderCritere() {
-    const nom = document.getElementById('critereNom')?.value?.trim();
-    if (!nom) {
-        alert('Le nom du critère est obligatoire');
-        return;
-    }
-
-    // Vérifier qu'on a un nom de grille
-    const nomGrille = document.getElementById('nomGrilleTemplate')?.value?.trim();
-    if (!nomGrille) {
-        alert('Donne d\'abord un nom à la grille.');
-        const nomInput = document.getElementById('nomGrilleTemplate');
-        if (nomInput) nomInput.focus();
-        return;
-    }
-
-    // Créer l'objet critère
-    const critere = {
-        nom: nom,
-        description: document.getElementById('critereDescription')?.value?.trim() || '',
-        ponderation: parseInt(document.getElementById('criterePonderation')?.value) || 0,
-        type: document.getElementById('critereType')?.value || typeCritereParDefautEnCours(),
-        formule: document.getElementById('critereFormule')?.value?.trim() || '',
-        // Lot 4, volet B (4 sept. 2026) : le menu offre aussi « Aucun » (`'aucun'`), EN TÊTE
-        // (coup d'œil de Grégoire, retouche a) — ce critère ne nourrit pas la lecture SOLO ;
-        // il compte dans la note, le dépistage le saute. Le DÉFAUT reste « multistructurel » :
-        // un critère sans étiquette est une fondation, comme le lisent `calculerIPB` et
-        // l'export (#542) — l'ordre des options change, pas la valeur choisie.
-        // #1117 (19 oct. 2026) : « aucun » quand l'observation SOLO est désactivée.
-        niveauSOLO: niveauSOLOCritereNeuf(observationSOLOActive()),
-        verrouille: false
-    };
-
-    // Si on est en édition de grille existante
-    if (grilleTemplateActuelle) {
-        if (!critereEnEdition) critere.id = genererIdUnique('CR_');
-        const idEnEdition = critereEnEdition;
-
-        // Sauvegarder automatiquement la grille — le critère est posé sur la
-        // version EN BASE (#957), pas sur l'objet mémoire.
-        await sauvegarderGrilleTemplate(true, (g) => {  // true = sauvegarde silencieuse
-            if (!g.criteres) g.criteres = [];
-            if (idEnEdition) {
-                // Modifier le critère existant
-                const index = g.criteres.findIndex(c => c.id === idEnEdition);
-                if (index !== -1) g.criteres[index] = { ...g.criteres[index], ...critere };
-            } else {
-                // Ajouter nouveau critère
-                g.criteres.push(critere);
-            }
-        });
-        afficherListeCriteres(grilleTemplateActuelle.criteres, grilleTemplateActuelle.id);
-
-    } else {
-        // Mode création nouvelle grille - utiliser tempCriteres
-        if (!window.tempCriteres) {
-            window.tempCriteres = [];
-        }
-
-        if (critereEnEdition) {
-            const index = window.tempCriteres.findIndex(c => c.id === critereEnEdition);
-            if (index !== -1) {
-                window.tempCriteres[index] = { ...window.tempCriteres[index], ...critere };
-            }
-        } else {
-            critere.id = genererIdUnique('CR_');
-            window.tempCriteres.push(critere);
-        }
-
-        afficherListeCriteres(window.tempCriteres, null);
-    }
-
-    // Réinitialiser le formulaire
-    document.getElementById('critereNom').value = '';
-    document.getElementById('critereDescription').value = '';
-    document.getElementById('criterePonderation').value = '';
-    document.getElementById('critereType').value = typeCritereParDefautEnCours();
-    document.getElementById('critereFormule').value = '';
-    afficherChampFormule();
-
-    critereEnEdition = null;
-
-    // Notification
-    notifications.succes(`Critère "${nom}" ajouté et grille "${nomGrille}" enregistrée !`);
-}
-
-/* ===============================
-   FONCTION: SAUVEGARDER ET FERMER
-   Sauvegarde puis ferme le formulaire
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-/**
- * Sauvegarde un critère et ferme le formulaire
- * 
- * UTILISÉ PAR:
- * - Bouton "Ajouter et fermer" du formulaire
- * 
- * FONCTIONNEMENT:
- * Appelle sauvegarderCritere() puis annulerAjoutCritere()
- */
-async function sauvegarderEtFermer() {
-    await sauvegarderCritere();
-    setTimeout(() => {
-        annulerAjoutCritere();
-    }, 500);
-}
-
-/* ===============================
-   ❌ FONCTION: ANNULER AJOUT CRITÈRE
-   Ferme le formulaire de critère
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-/**
- * Annule l'ajout ou la modification d'un critère
- * 
- * UTILISÉ PAR:
- * - Bouton "Fermer" du formulaire
- * - sauvegarderEtFermer() après sauvegarde
- * 
- * FONCTIONNEMENT:
- * 1. Cache le formulaire
- * 2. Réaffiche le bouton d'ajout
- * 3. Réinitialise critereEnEdition
- */
-function annulerAjoutCritere() {
-    const form = document.getElementById('formAjoutCritere');
-    const btnAjouter = document.getElementById('btnAjouterCritere');
-
-    if (form) form.classList.add('u-hide');
-    if (btnAjouter) btnAjouter.classList.remove('u-hide');
-    critereEnEdition = null;
-}
-
-/* ===============================
    FONCTION: MODIFIER CRITÈRE
    Lance la modification d'un critère
    ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
@@ -534,7 +376,6 @@ async function supprimerCritere(id) {
  * 
  * UTILISÉ PAR:
  * - chargerGrilleTemplate() après chargement
- * - sauvegarderCritere() après ajout/modification
  * - supprimerCritere() après suppression
  * 
  * FONCTIONNEMENT:
@@ -633,9 +474,7 @@ function afficherChampFormule() {
  *   appliqué à la version EN BASE de la grille (jamais à `grilleTemplateActuelle`)
  *
  * UTILISÉ PAR:
- * - sauvegarderCritere() après chaque critère
  * - sauvegarderNomGrille() après changement de nom
- * - Bouton "Sauvegarder la grille" (enregistrerCommeGrille)
  * 
  * FONCTIONNEMENT:
  * 1. Valide le nom de la grille
@@ -823,7 +662,7 @@ async function sauvegarderGrilleTemplate(silencieux = false, appliquer = null) {
     // Relecture de Cowork (11 oct.) : « Supprimer un critère » passe aussi ici, non silencieux,
     // AVEC une modification à appliquer ; il ne doit pas confirmer un total (l'ajout et le
     // changement de pondération se taisent). Le geste explicite, lui, n'en apporte aucune :
-    // « Sauvegarder la grille » (enregistrerCommeGrille) et sauvegarderGrilleComplete.
+    // « Sauvegarder la grille » et sauvegarderGrilleComplete.
     const gesteExplicite = !silencieux && !appliquer;
     const criteresEnregistres = (grilleTemplateActuelle && grilleTemplateActuelle.criteres) || [];
     if (gesteExplicite && criteresEnregistres.length > 0) {
@@ -1382,28 +1221,6 @@ function calculerTotalPonderationCriteres(criteres) {
 }
 
 /* ===============================
-   FONCTION: ENREGISTRER COMME GRILLE
-   Alias de sauvegarde (compatibilité)
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-/**
- * Enregistre la grille (alias pour compatibilité)
- * 
- * UTILISÉ PAR:
- * - Bouton "Sauvegarder la grille"
- * 
- * FONCTIONNEMENT:
- * Appelle sauvegarderGrilleTemplate() et initialise les évaluations
- */
-function enregistrerCommeGrille() {
-    sauvegarderGrilleTemplate();
-    if (typeof initialiserEvaluationsIndividuelles === 'function') {
-        initialiserEvaluationsIndividuelles();
-    }
-}
-
-/* ===============================
    NOUVELLE VUE HIÉRARCHIQUE
    Affichage toutes les grilles avec leurs critères
    =============================== */
@@ -1799,9 +1616,6 @@ async function initialiserModuleGrilles() {
  * - chargerListeGrillesTemplates()
  * - chargerGrilleTemplate()
  * - afficherFormCritere(id)
- * - sauvegarderCritere()
- * - sauvegarderEtFermer()
- * - annulerAjoutCritere()
  * - modifierCritere(id)
  * - supprimerCritere(id)
  * - afficherListeCriteres(criteres, grilleId)
@@ -1815,7 +1629,6 @@ async function initialiserModuleGrilles() {
  * - dupliquerGrille(grilleId)
  * - getTypeCritereLabel(type)
  * - calculerTotalPonderationCriteres(criteres)
- * - enregistrerCommeGrille()
  * - initialiserModuleGrilles()
  * 
  * STRUCTURE D'UN CRITÈRE:
@@ -2109,9 +1922,6 @@ window.retourVueHierarchique = retourVueHierarchique;
 window.chargerListeGrillesTemplates = chargerListeGrillesTemplates;
 window.chargerGrilleTemplate = chargerGrilleTemplate;
 window.afficherFormCritere = afficherFormCritere;
-window.sauvegarderCritere = sauvegarderCritere;
-window.sauvegarderEtFermer = sauvegarderEtFermer;
-window.annulerAjoutCritere = annulerAjoutCritere;
 window.modifierCritere = modifierCritere;
 window.supprimerCritere = supprimerCritere;
 window.afficherListeCriteres = afficherListeCriteres;
@@ -2148,7 +1958,6 @@ window.calculerTotalPonderationCriteres = calculerTotalPonderationCriteres;
 // Export/Import avec licence CC
 window.exporterGrilles = exporterGrilles;
 window.importerGrilles = importerGrilles;
-window.enregistrerCommeGrille = enregistrerCommeGrille;
 window.initialiserModuleGrilles = initialiserModuleGrilles;
 // Exposée pour la sentinelle #358 (garde anti-resemage du global hérité).
 window.assurerGrilleDeDepart = assurerGrilleDeDepart;
@@ -6085,7 +5894,7 @@ async function modifierCritereGrille(grilleId, critereIndex, champ, valeur) {
     // La légende de #506 dit : « Champ obligatoire — l'enregistrement est refusé
     // sans lui. » Il ne l'était pas : une grille dont un critère avait un nom
     // VIDE s'enregistrait sans un mot. La « preuve » qu'en donnait la sentinelle
-    // vivait dans `sauvegarderCritere()`, qui lit `#critereNom` — un id absent
+    // vivait dans `sauvegarderCritere()` (retirée, #1052), qui lit `#critereNom` — un id absent
     // d'index.html, dans une fonction sans appelant vivant. Le test gardait du
     // code mort ; la promesse, elle, n'était tenue nulle part.
     //
@@ -6311,7 +6120,7 @@ async function ajouterCritereGrille(grilleId) {
             // portait ce seul niveau sur leur poids cumulé, et le PDF imprimait la
             // description du premier sous les quatre. Mesuré sur « Grille-5 FR-ALGO A26 » :
             // 4 critères sur 5 sans identifiant, 27 évaluations d'A26 sur cette grille.
-            // Le chemin modal (`sauvegarderCritere`) posait déjà l'identifiant ; celui-ci
+            // L'ancien chemin modal (`sauvegarderCritere`, retiré, #1052) posait déjà l'identifiant ; celui-ci
             // l'oubliait. Tarir n'est pas réparer : les grilles déjà écrites gardent leurs
             // critères sans identifiant — voir `scripts/diagnostic-674-criteres-sans-id.js`.
             id: genererIdUnique('CR_'),

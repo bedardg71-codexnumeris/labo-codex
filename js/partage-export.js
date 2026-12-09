@@ -365,19 +365,51 @@
      * « pondération » au lieu de « points », par la même règle que la garde de la note.
      * @returns {string} le message de refus, ou '' quand la grille peut partir
      */
-    partageExport.messageGrilleACompleter = function (grille) {
+    /** Les mots du refus, communs à la grille seule et à la grille emportée (#1110) : ou null quand rien ne manque. */
+    function _grilleACompleter(grille) {
         var criteres = (grille && Array.isArray(grille.criteres)) ? grille.criteres : [];
         var noms = criteres.filter(function (c) { return c && c.ponderationACompleter === true; })
             .map(function (c) { return c.nom || c.id; });
-        if (!noms.length) return '';
+        if (!noms.length) return null;
         var enPoints = typeof window.grilleEntierementEnPoints === 'function' && window.grilleEntierementEnPoints(grille);
         var un = noms.length === 1;
-        var manque = enPoints ? (un ? 'n\'a pas ses points' : 'n\'ont pas leurs points')
-            : (un ? 'n\'a pas sa pondération' : 'n\'ont pas leur pondération');
-        var donne = enPoints ? (un ? 'Donne-lui ses points' : 'Donne-leur leurs points')
-            : (un ? 'Donne-lui sa pondération' : 'Donne-leur leur pondération');
-        return 'Cette grille ne peut pas encore être partagée : ' + noms.length + (un ? ' critère ' : ' critères ')
-            + manque + ' (' + noms.join(', ') + '). ' + donne + ' dans « Grilles de critères », puis partage-la.';
+        return {
+            noms: noms, un: un,
+            manque: enPoints ? (un ? 'n\'a pas ses points' : 'n\'ont pas leurs points')
+                : (un ? 'n\'a pas sa pondération' : 'n\'ont pas leur pondération'),
+            donne: enPoints ? (un ? 'Donne-lui ses points' : 'Donne-leur leurs points')
+                : (un ? 'Donne-lui sa pondération' : 'Donne-leur leur pondération')
+        };
+    }
+
+    partageExport.messageGrilleACompleter = function (grille) {
+        var m = _grilleACompleter(grille);
+        if (!m) return '';
+        return 'Cette grille ne peut pas encore être partagée : ' + m.noms.length + (m.un ? ' critère ' : ' critères ')
+            + m.manque + ' (' + m.noms.join(', ') + '). ' + m.donne + ' dans « Grilles de critères », puis partage-la.';
+    };
+
+    /**
+     * #1110 (décision de Grégoire du 8 déc. 2026, 12 h 01) — une cartouche ou une production emporte sa grille dans le
+     * paquet : si cette grille a un critère « à compléter », le partage est refusé AVANT de rassembler le paquet, comme
+     * pour la grille seule. Mots acceptés tels quels par Grégoire (12 h 01).
+     * @param {Object} entite - la cartouche ou la production
+     * @param {'cartouche'|'production'} type
+     * @param {Object} [lecteurs] - ceux de l'export (`options.lecteurs`), sinon ceux de l'utilisateur·trice
+     * @returns {string} le message de refus, ou ''
+     */
+    partageExport.messageGrilleEmporteeACompleter = function (entite, type, lecteurs) {
+        if (!entite || !entite.grilleId || (type !== 'cartouche' && type !== 'production')) return '';
+        var lire = (lecteurs && typeof lecteurs.grilleParId === 'function') ? lecteurs
+            : (window.partageFormat && window.partageFormat.LECTEURS_UTILISATEUR) || null;
+        var grille = lire ? lire.grilleParId(entite.grilleId) : null;
+        var m = _grilleACompleter(grille);
+        if (!m) return '';
+        var cette = type === 'cartouche' ? 'Cette cartouche' : 'Cette production';
+        var la = type === 'cartouche' ? 'la cartouche' : 'la production';
+        return cette + ' ne peut pas encore être partagée : sa grille, « ' + (grille.nom || grille.id) + ' », a '
+            + m.noms.length + (m.un ? ' critère qui ' : ' critères qui ') + m.manque + ' (' + m.noms.join(', ') + '). '
+            + m.donne + ' dans « Grilles de critères », puis partage ' + la + '.';
     };
 
     partageExport.exporterEntite = function (entite, type, options) {
@@ -386,7 +418,8 @@
             alert('Le matériel de démonstration ne s\'exporte pas : il est déjà fourni avec Labo Codex.');
             return Promise.resolve(false);
         }
-        var aCompleter = type === 'grille' ? partageExport.messageGrilleACompleter(entite) : '';
+        var aCompleter = type === 'grille' ? partageExport.messageGrilleACompleter(entite)
+            : partageExport.messageGrilleEmporteeACompleter(entite, type, options.lecteurs);   // #1110
         if (aCompleter) {
             alert(aCompleter);
             return Promise.resolve(false);

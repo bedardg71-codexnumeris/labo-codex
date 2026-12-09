@@ -19,8 +19,9 @@ describe('Volet B étape 2 · canonisation de la production', () => {
     const gestion = lire('js/pratiques-gestion.js');
 
     it('Unité 2 · le <select> mat-pratique-type a des options canoniques (plus de value legacy)', () => {
-        expect(indexHtml).toMatch(/<option value="standards">Hybride<\/option>/);   // ↻ 21 nov. 2026, 7 h 44 : sans « PAN – » ; ↻ 27 nov. 2026 : « Hybride »
-        expect(indexHtml).toMatch(/<option value="specifications">Par spécifications<\/option>/);
+        // ↻ 21 nov. 2026, 7 h 44 : sans « PAN – » ; ↻ 27 nov. 2026 : « Hybride » ; ↻ 8 déc. 2026 : le menu « Calcul de la note » dit le calcul.
+        expect(indexHtml).toMatch(/<option value="standards">Une sélection de résultats compte, avec les obligatoires<\/option>/);
+        expect(indexHtml).toMatch(/<option value="specifications">Le nombre de tâches acceptables fixe la note<\/option>/);
         expect(indexHtml).not.toMatch(/<option value="pan-standards">/);
         expect(indexHtml).not.toMatch(/<option value="pan-specifications">/);
     });

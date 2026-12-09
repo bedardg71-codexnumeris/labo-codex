@@ -217,7 +217,7 @@ describe('#394 · L3/règle 4 — parité stocké ↔ simulé (« non constructi
         win.calculerEtStockerIndicesCP();
         const actuel = store.indicesCP[DA].actuel;
         expect(actuel.noteConstructible).toBe(true);
-        expect(actuel.P).toBe(83); // round(82,67)
+        expect(actuel.P).toBe(82.7); // 82,67 au dixième (↻ #1076 ; avant round → 83)
         const simule = win.simulerIndices(DA, 'standards');
         expect(actuel.P).toBe(simule.P);
     });

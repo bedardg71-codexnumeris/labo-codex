@@ -67,12 +67,16 @@ function construireCSV(entetes, lignes) {
 // #706 — la dernière colonne dit combien d'évaluations de l'élève ont été écartées de la note
 // (brouillons non verrouillés, portée nulle), sur le modèle « 2 évaluations en brouillon,
 // non comptées » du profil ; vide quand la simulation ne le sait pas.
-// #723 (21 sept. 2026, tranché par Grégoire) : ce fichier sert à reporter les notes dans Léa —
-// il garde la note ARRONDIE À L'ENTIER (l'indice P de simulerIndices), et l'en-tête le dit, pour
-// qu'un 88 ici à côté d'un 87,6 au profil ne passe plus pour une erreur.
+// #723 (21 sept. 2026, tranché par Grégoire) : ce fichier sert à reporter les notes dans Léa — l'en-tête dit l'arrondi.
+// ↻ #1076 (8 déc. 2026, 17 h 11, « Au dixième partout ») : la note est ARRONDIE AU DIXIÈME (Léa l'accepte), la même
+// que le profil et le tableau ; avant, à l'entier. Un 59,6 n'est plus un 60.
 var ENTETES_SYNTHESE = [
     'DA', 'Nom', 'Prénom', 'Groupe', 'Cours', 'Trimestre',
-    'Pratique (code)', 'Pratique (nom)', 'Note finale (arrondie à l\'entier)', 'Statut', 'Non comptées'
+    // #1076 (Grégoire, 8 déc. 2026, 17 h 11) : au dixième, comme Léa l'accepte. Libellé PROPOSÉ (rapport du 8 déc.).
+    'Pratique (code)', 'Pratique (nom)', 'Note finale (arrondie au dixième)', 'Statut', 'Non comptées',
+    // La note retenue (Grégoire, 8 déc. 2026, 17 h 14) : « Note finale » prend la note fixée par l'enseignant·e ; ces
+    // deux colonnes disent laquelle et gardent la calculée. Mots PROPOSÉS (rapport du 8 déc.).
+    'Note fixée par toi', 'Note calculée'
 ];
 
 /**
@@ -98,7 +102,7 @@ function construireLignesSynthese(etudiants, contexte, simuler) {
             // Lot N4 (#713) : la cause, quand la pratique en déclare une (`simulerIndices`, source unique).
             statut = (r && r.causeNonConstructible) ? 'non constructible – ' + r.causeNonConstructible : 'non constructible';
         } else {
-            note = r.P;
+            note = arrondirNoteAuDixieme(r.P);   // #1076 : la règle unique ; `P` l'est déjà, ceci le garantit
             // E7 (décision de Grégoire, 28 oct. 2026, 14 h 46) — « provisoire » tant que « Notes finales » n'est
             // pas cochée, pour toutes les familles ; en standards, une terminale qui ne compte pas encore garde aussi
             // « provisoire ». Avant : « final » pour toute sommative, spécification ou dénotation, case cochée ou non.
@@ -106,6 +110,7 @@ function construireLignesSynthese(etudiants, contexte, simuler) {
         }
         // #706 : le compte des écartées (brouillons + portée nulle), ou vide si inconnu.
         var nonComptees = (r && r.ecartees && typeof r.ecartees.total === 'number') ? r.ecartees.total : '';
+        var retenue = _noteRetenue(ctx, e.da, note);
         return [
             e.da, e.nom, e.prenom,
             // #1073 (6 déc. 2026) : le groupe du contexte quand il en porte un (la démo, les anciens espaces) ;
@@ -113,9 +118,28 @@ function construireLignesSynthese(etudiants, contexte, simuler) {
             // tant qu'aucun groupe-cours ne l'a écrit.
             ctx.groupe || e.groupe || '', ctx.cours || '', ctx.trimestre || '',
             ctx.pratiqueCode || '', ctx.pratiqueNom || '',
-            note, statut, nonComptees
+            retenue ? retenue.note : note, _statutAvecRetenue(statut, retenue, note), nonComptees,
+            retenue ? 'oui' : '', note
         ];
     });
+}
+
+/**
+ * Grégoire (8 déc. 2026, 21 h 33) : une note retenue posée là où le calcul ne se construit pas dit « fixée par toi » au
+ * Statut, pas « non constructible » ; la note calculée reste vide. Mot PROPOSÉ accepté (« fixée par toi », 21 h 32).
+ */
+function _statutAvecRetenue(statut, retenue, calculee) {
+    return (retenue && calculee === '') ? 'fixée par toi' : statut;
+}
+
+/**
+ * La note retenue d'un·e élève (`contexte.notesRetenues`, { [da]: {note} }, fourni par l'appelant : la fonction reste
+ * pure), ou null. La note retenue n'est pas arrondie : c'est celle que l'enseignant·e a écrite.
+ */
+function _noteRetenue(ctx, da, calculee) {
+    var e = ctx.notesRetenues && ctx.notesRetenues[String(da)];
+    if (!e || typeof e.note !== 'number' || !isFinite(e.note)) return null;
+    return { note: e.note, calculee: calculee };
 }
 
 /**
@@ -170,9 +194,16 @@ function _collecterContexteActif() {
             // 28 nov. 2026 : le sigle de la famille DÉDUITE des réglages (registre, lecteur unique).
             pratiqueCode: _siglePratiqueExportee(pratiqueId),
             pratiqueNom: (pratique && pratique.obtenirNom) ? pratique.obtenirNom() : '',
-            notesFinales: _notesFinaliseesDe(pratiqueId)
+            notesFinales: _notesFinaliseesDe(pratiqueId),
+            // La note retenue (8 déc. 2026) : lue par son propriétaire (js/note-retenue.js), passée à la fonction pure.
+            notesRetenues: _notesRetenuesDuTrimestre()
         }
     };
+}
+
+function _notesRetenuesDuTrimestre() {
+    var NR = window.NoteRetenue;
+    return NR ? (db.getSync(cle(NR.CLE), {}) || {}) : {};
 }
 
 // E7 — la case « Notes finales » de la pratique exportée, lue comme le calcul la lit (`configuration.notesFinales`).

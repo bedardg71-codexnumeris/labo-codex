@@ -72,8 +72,8 @@ test('#1221 — déposé en mode normal, puis anonymisé : l\'étape 2 ne porte 
     expect(r.apercu, 'la colonne « Aperçu » est rendue').toMatch(/Aper/);
     expect(r.champ, 'le champ « Étudiant·e » de la copie choisie est rendu').toBeDefined();
     expect(r.tout, 'aucun vrai nom dans l\'étape 2 anonymisée').not.toMatch(/Fictivenom|Fictiprenom/);
-    expect(r.apercu, 'l\'Aperçu nomme l\'élève anonymisé').toMatch(/Élève \d+/);
-    expect(r.champ, 'le champ nomme l\'élève anonymisé').toMatch(/Élève \d+/);
+    expect(r.apercu, 'l\'Aperçu nomme l\'élève anonymisé').toMatch(/Faucon Fidèle/);   // ↻ noms scouts (8 déc. 2026) ; avant « Élève N »
+    expect(r.champ, 'le champ nomme l\'élève anonymisé').toMatch(/Faucon Fidèle/);
     expect(dialogues.length, 'la fenêtre de retrait s\'est ouverte').toBe(1);
     expect(dialogues[0], 'la fenêtre de retrait ne nomme pas l\'élève').not.toMatch(/Fictivenom|Fictiprenom/);
     expect(r.apercuNormal, 'en mode normal, le vrai nom revient').toMatch(/Fictivenom/);

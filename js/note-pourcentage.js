@@ -68,10 +68,21 @@ function formaterPourcentage(valeur, decimales) {
     return nombre === '' ? '' : nombre + ESPACE_INSECABLE + '%';
 }
 
+/**
+ * #1076 (Grégoire, 8 déc. 2026, 17 h 11, « Au dixième partout, maintenant ») — LA SEULE FAÇON D'ARRONDIR UNE NOTE :
+ * au dixième, demi vers le haut. Léa accepte un dixième. Le produit flottant est d'abord ramené au millionième :
+ * 57,35 × 10 vaut 573,4999… en binaire, et `Math.round` seul rendait 57,3.
+ * @param {number} n - une note sur 100
+ * @returns {number} 57,25 → 57,3 ; 57,35 → 57,4 ; 59,5 → 59,5
+ */
+function arrondirNoteAuDixieme(n) {
+    return Math.round(Math.round(n * 10 * 1e6) / 1e6) / 10;
+}
+
 function formaterNoteNombre(note) {
     var n = _nombre(note);
     if (n === null) return '';
-    return _virgule(String(Math.round(n * 10) / 10));
+    return _virgule(String(arrondirNoteAuDixieme(n)));
 }
 
 function formaterNotePourcentage(note) {
@@ -89,6 +100,7 @@ var api = {
     formaterPourcentage: formaterPourcentage,
     formaterNotePourcentage: formaterNotePourcentage,
     formaterNoteNombre: formaterNoteNombre,
+    arrondirNoteAuDixieme: arrondirNoteAuDixieme,   // #1076
     formaterPoints: formaterPoints,
     ESPACE_INSECABLE: ESPACE_INSECABLE
 };

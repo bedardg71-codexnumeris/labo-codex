@@ -3,6 +3,10 @@ import { chargerScript } from './_helpers/charger-script.js';
 import { pontsResolution } from './_helpers/ponts-resolution.js';   // lot N1a (21 sept. 2026)
 
 // SENTINELLE (21 sept. 2026, décision de Grégoire) — UNE NOTE EXACTEMENT EN ,5 MONTE : 57,5 → 58.
+// ↻ #1076 (Grégoire, 8 déc. 2026, 17 h 11, « Au dixième partout, maintenant ») : l'indice P est AU DIXIÈME. La règle
+// reste demi vers le haut, un cran plus bas : 57,25 → 57,3 ; 57,35 → 57,4 (573,4999… en binaire : le piège revient au
+// dixième, d'où le nettoyage au millionième) ; 59,5 reste 59,5, et c'est un échec (Léa l'accepte au dixième). La
+// complétion (C) reste à l'entier. Le reste de l'histoire ci-dessous parle de l'entier d'avant.
 //
 // Trouvaille de 1.152.2 (#723) : l'indice P passait par `Math.round(noteFinale / 100 * 100)`, et
 // l'aller-retour perd quatre demies à la virgule flottante — 57,5 / 100 * 100 rend 57,49999999999999.
@@ -61,9 +65,9 @@ function chaine(notesArtefacts, terminale) {
     return { win, store };
 }
 
-/* Les trois lectures de l'entier : ce que lisent le profil et le Comparateur (`simulerIndices().P`),
+/* Les trois lectures de la note : ce que lisent le profil et le Comparateur (`simulerIndices().P`),
    ce que l'export écrit dans sa 9e colonne, ce que l'écrivain stocke dans `indicesCP`. */
-function lesTroisEntiers({ win, store }) {
+function lesTroisNotes({ win, store }) {
     const simule = win.simulerIndices(DA, 'standards').P;
     const exporte = win._exportResultats.construireLignesSynthese(
         [{ da: DA, nom: 'Test', prenom: 'Étudiant' }], { pratiqueId: 'standards' }, win.simulerIndices)[0][8];
@@ -71,75 +75,71 @@ function lesTroisEntiers({ win, store }) {
     const stocke = store.indicesCP[DA].actuel.P;
     return { simule, exporte, stocke };
 }
+const fr = (n) => String(n).replace('.', ',');
 
-describe('demies · une note exactement en ,5 monte, aux trois lectures, sur le vrai moteur', () => {
-    // La moyenne de deux entiers voisins vaut exactement la demie : (57 + 58) / 2 = 57,5.
-    [[14, 15, 15], [28, 29, 29], [56, 57, 57], [57, 58, 58], [74, 75, 75], [59, 60, 60]].forEach(([a, b, attendu]) => {
-        it(`${a},5 → ${attendu} au profil, à l'export et dans l'indice stocké`, () => {
+describe('demies · une note exactement au demi-dixième monte au dixième, aux trois lectures, sur le vrai moteur (#1076)', () => {
+    // La moyenne de deux dixièmes voisins vaut exactement le demi-dixième : (57,2 + 57,3) / 2 = 57,25.
+    [[57.2, 57.3, 57.3], [57.3, 57.4, 57.4], [78.4, 78.5, 78.5], [14.4, 14.5, 14.5], [59.4, 59.5, 59.5]].forEach(([a, b, attendu]) => {
+        it(`${fr((a + b) / 2)} → ${fr(attendu)} au profil, à l'export et dans l'indice stocké`, () => {
             const banc = chaine([a, b]);
-            expect(banc.win.calculerDetailsNoteFinale(DA).noteFinale).toBe(a + 0.5); // le montage donne bien la demie
-            expect(lesTroisEntiers(banc)).toEqual({ simule: attendu, exporte: attendu, stocke: attendu });
+            expect(banc.win.calculerDetailsNoteFinale(DA).noteFinale).toBeCloseTo((a + b) / 2, 9);
+            expect(lesTroisNotes(banc)).toEqual({ simule: attendu, exporte: attendu, stocke: attendu });
         });
     });
 
-    it('une note qui n\'est pas en ,5 ne bouge pas : 57,49 → 57 ; 57,51 → 58', () => {
-        const dessous = chaine([57.49]);
-        expect(dessous.win.calculerDetailsNoteFinale(DA).noteFinale).toBeCloseTo(57.49, 9);
-        expect(lesTroisEntiers(dessous)).toEqual({ simule: 57, exporte: 57, stocke: 57 });
-        const dessus = chaine([57.51]);
-        expect(dessus.win.calculerDetailsNoteFinale(DA).noteFinale).toBeCloseTo(57.51, 9);
-        expect(lesTroisEntiers(dessus)).toEqual({ simule: 58, exporte: 58, stocke: 58 });
+    it('une note déjà au dixième ne bouge plus : 57,5 reste 57,5 ; 59,5 reste 59,5 (avant : 58 et 60)', () => {
+        expect(lesTroisNotes(chaine([57, 58]))).toEqual({ simule: 57.5, exporte: 57.5, stocke: 57.5 });
+        expect(lesTroisNotes(chaine([59, 60]))).toEqual({ simule: 59.5, exporte: 59.5, stocke: 59.5 });
+    });
+
+    it('une note qui n\'est pas au demi-dixième ne bouge pas : 57,24 → 57,2 ; 57,26 → 57,3', () => {
+        expect(lesTroisNotes(chaine([57.24]))).toEqual({ simule: 57.2, exporte: 57.2, stocke: 57.2 });
+        expect(lesTroisNotes(chaine([57.26]))).toEqual({ simule: 57.3, exporte: 57.3, stocke: 57.3 });
     });
 });
 
-describe('demies · le nettoyage reste au MILLIONIÈME : une note à quatre décimales sous la demie ne monte pas', () => {
-    // Trou de preuve trouvé par la relecture croisée de Cowork (21 sept. 2026) : un nettoyage au millième (1e3) au
-    // lieu du millionième passait les dix essais — aucun ne posait une note juste SOUS une demie, à quatre décimales.
-    // 59,4996 n'est pas 59,5 : c'est 59. Un nettoyage trop large ferait d'un échec une réussite.
-    [[59.4996, 59], [57.4996, 57], [14.4996, 14], [59.5004, 60]].forEach(([note, attendu]) => {
-        it(`${String(note).replace('.', ',')} → ${attendu} aux trois lectures`, () => {
+describe('demies · le nettoyage reste au MILLIONIÈME : une note juste sous un demi-dixième ne monte pas', () => {
+    // Un nettoyage au millième ferait de 59,44996 (594,4996 dixièmes) un 594,5, donc 59,5.
+    [[59.44996, 59.4], [57.24996, 57.2], [14.44996, 14.4], [59.45004, 59.5]].forEach(([note, attendu]) => {
+        it(`${fr(note)} → ${fr(attendu)} aux trois lectures`, () => {
             const banc = chaine([note]);
             expect(banc.win.calculerDetailsNoteFinale(DA).noteFinale).toBeCloseTo(note, 9);
-            expect(lesTroisEntiers(banc)).toEqual({ simule: attendu, exporte: attendu, stocke: attendu });
+            expect(lesTroisNotes(banc)).toEqual({ simule: attendu, exporte: attendu, stocke: attendu });
         });
     });
 });
 
-describe('demies · le seuil de 60 : une note qui VAUT 59,5 donne 60, même abîmée par la virgule flottante', () => {
-    // Tranché par Grégoire le 21 sept. 2026, chiffre en main. Mesuré sur le VRAI moteur (portfolio 60, terminale 40,
-    // notes au dixième) : parmi les notes qui valent 59,5, celles que le calcul sort à 59,499999999999986 et que
-    // l'ancien aller-retour rendait à 59 — 857 sur 61 424 à deux productions, 36 189 sur 1 081 186 à trois, 12 819 sur
-    // 574 894 à quatre (1,4 à 3,3 %). Depuis ce lot : 60, comme le niveau imprimé de 1.150.0.
-    // ⚠ C'est une réussite : ne pas défaire sans lui. (À un seul cran de bruit, 59,49999999999999, l'ancien code
-    // retombait sur 60 par chance ; le montage ci-dessous est à deux crans, celui qui tombait.)
-    it('32,3 et 99,1 au portfolio, 50,2 à la terminale : le moteur sort 59,4999…, les trois lectures disent 60', () => {
+describe('demies · le seuil de 60 : une note qui VAUT 59,5 se lit 59,5, même abîmée par la virgule flottante', () => {
+    // Le montage du 21 sept. (portfolio 60, terminale 40) : le moteur sort 59,4999…, qui VAUT 59,5. Avant #1076 : 60 (une
+    // réussite, tranchée le 21 sept.). Depuis #1076 (8 déc. 2026, 17 h 11) : 59,5 au dixième, sous le seuil ; Grégoire l'a
+    // accepté en choisissant « Au dixième partout », et la note retenue (le même jour) lui laisse fixer la note finale.
+    it('32,3 et 99,1 au portfolio, 50,2 à la terminale : le moteur sort 59,4999…, les trois lectures disent 59,5', () => {
         const banc = chaine([32.3, 99.1], 50.2);
         const note = banc.win.calculerDetailsNoteFinale(DA).noteFinale;
-        expect(note).toBeLessThan(59.5);          // le montage reproduit bien le bruit…
+        expect(note).toBeLessThan(59.5);
         expect(note).toBeGreaterThan(59.4999999);
-        expect(Math.round(note / 100 * 100)).toBe(59); // … et c'est bien un cas que l'ancien arrondi faisait tomber
-        expect(lesTroisEntiers(banc)).toEqual({ simule: 60, exporte: 60, stocke: 60 });
+        expect(lesTroisNotes(banc)).toEqual({ simule: 59.5, exporte: 59.5, stocke: 59.5 });
     });
 });
 
-describe('demies · contre-épreuve sur TOUTES les valeurs à une décimale, de 0 à 100', () => {
-    it('l\'entier rendu par les deux sites = le demi vers le haut calculé EN ENTIERS (dixièmes), 1 001 valeurs', () => {
+describe('demies · contre-épreuve sur les valeurs au centième, de 55 à 65 (le seuil et ses abords)', () => {
+    it('la note rendue par les deux sites = le demi vers le haut calculé EN ENTIERS (centièmes), 1 001 valeurs', () => {
         const banc = chaine([0]);
         const ecarts = [];
-        for (let dixiemes = 0; dixiemes <= 1000; dixiemes++) {
-            banc.store.evaluationsSauvegardees[0].noteFinale = dixiemes / 10;
-            const attendu = Math.floor((dixiemes + 5) / 10); // aucun flottant : 575 → 58, 574 → 57
+        for (let centiemes = 5500; centiemes <= 6500; centiemes++) {
+            banc.store.evaluationsSauvegardees[0].noteFinale = centiemes / 100;
+            const attendu = Math.floor((centiemes + 5) / 10) / 10; // aucun flottant avant la division : 5725 → 57,3
             const note = banc.win.calculerDetailsNoteFinale(DA).noteFinale;
-            if (Math.abs(note - dixiemes / 10) > 1e-9) ecarts.push(`montage : ${dixiemes / 10} lu ${note}`);
-            const { simule, exporte, stocke } = lesTroisEntiers(banc);
+            if (Math.abs(note - centiemes / 100) > 1e-9) ecarts.push(`montage : ${centiemes / 100} lu ${note}`);
+            const { simule, exporte, stocke } = lesTroisNotes(banc);
             if (simule !== attendu || exporte !== attendu || stocke !== attendu) {
-                ecarts.push(`${dixiemes / 10} → profil ${simule}, export ${exporte}, stocké ${stocke} (attendu ${attendu})`);
+                ecarts.push(`${centiemes / 100} → profil ${simule}, export ${exporte}, stocké ${stocke} (attendu ${attendu})`);
             }
         }
         expect(ecarts).toEqual([]);
     });
 
-    it('la fonction seule, sur 0-1 : les 1 001 valeurs passées par l\'aller-retour ÷ 100, et C à 23 / 40', () => {
+    it('la fonction seule, sur 0-1 : les 10 001 valeurs au centième passées par l\'aller-retour ÷ 100, et C à l\'entier (23 / 40)', () => {
         const { win, store } = chaine([0]);
         // La fonction n'est pas exportée : on la juge par le repli `calculerPerformance` d'une pratique
         // factice, qui rend un indice sur 0-1 comme le font les familles SOM / SPE / DEN.
@@ -150,16 +150,14 @@ describe('demies · contre-épreuve sur TOUTES les valeurs à une décimale, de 
         const ecarts = [];
         try {
             win.obtenirPratiqueParId = (id) => (id === 'factice' ? factice : vrai(id));
-            for (let dixiemes = 0; dixiemes <= 1000; dixiemes++) {
-                decimalP = (dixiemes / 10) / 100;
+            for (let centiemes = 0; centiemes <= 10000; centiemes++) {
+                decimalP = (centiemes / 100) / 100;
                 const P = win.simulerIndices(DA, 'factice').P;
-                const attendu = Math.floor((dixiemes + 5) / 10);
-                if (P !== attendu) ecarts.push(`${dixiemes / 10} → ${P} (attendu ${attendu})`);
+                const attendu = Math.floor((centiemes + 5) / 10) / 10;
+                if (P !== attendu) ecarts.push(`${centiemes / 100} → ${P} (attendu ${attendu})`);
             }
-            decimalC = 23 / 40; // 57,5 % de remises : tombait à 57 par le même aller-retour
+            decimalC = 23 / 40; // 57,5 % de remises : la complétion n'est pas une note, elle reste à l'entier (58)
             expect(win.simulerIndices(DA, 'factice').C).toBe(58);
-            // Le site jumeau : l'écrivain résout la pratique active par LA résolution du registre
-            // (lot N1a, 21 sept. 2026) — la factice y répond aussi.
             win.resoudrePratiqueActive = () => ({ etat: 'ok', idBrut: 'factice', id: 'factice', donnees: null, configuration: null, pratique: factice });
             win.calculerEtStockerIndicesCP();
             expect(store.indicesCP[DA].actuel.C).toBe(58);

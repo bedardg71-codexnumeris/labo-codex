@@ -115,7 +115,7 @@ function cocherOptionsParDefaut() {
         // Lot N1b (21 sept. 2026) : l'entrée de bibliothèque que rend LA désignation (id brut, puis
         // normalisé — un ancien pointeur « pan-standards » y mène), jamais « la première du même type ».
         var pratiqueActive = (typeof designerPratiqueActive === 'function') ? designerPratiqueActive().donnees : null;
-        if (pratiqueActive?.affichageNote === 'lettre') {
+        if (typeof affichageNoteDeLaPratique === 'function' && affichageNoteDeLaPratique(pratiqueActive) === 'lettre') {   // #1346
             document.getElementById('affichageNoteLettre1').checked = true;
         } else {
             document.getElementById('affichageNoteComplet1').checked = true;
@@ -1039,7 +1039,9 @@ function _afficherCriteresDepuisEvaluation(evaluation) {
         const pratiques = db.getSync(cle('pratiquesConfigurables'), null) || [];
         const p = pratiques.find(pr => pr.id === pratiqueId);
         if (p?.config?.echelle?.niveaux) {
-            p.config.echelle.niveaux.forEach(n => { niveauxMap[n.code] = n.nom || n.code; });
+            // #579 : l'échelle que la pratique lit.
+            const lue = (typeof window.echelleLueDeLaPratique === 'function') ? window.echelleLueDeLaPratique(p) : p.config.echelle;
+            (lue.niveaux || []).forEach(n => { niveauxMap[n.code] = n.nom || n.code; });
         }
     } else {
         const echelles = db.getSync(cle('echellesTemplates'), []);

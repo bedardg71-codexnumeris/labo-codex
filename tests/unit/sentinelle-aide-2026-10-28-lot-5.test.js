@@ -53,11 +53,15 @@ describe('#1152, lot 5 — chaque texte validé paraît mot pour mot à sa place
         expect(section(14)).toMatch(/✅ \*\*Décidé par Grégoire le 28 oct\. 2026/);
     });
 
-    it('n° 1, 2, 8, 15 : les notes d\'index.html', () => {
-        for (const n of [1, 2, 8, 15]) {
-            expect(citations(n), `n° ${n}`).toHaveLength(1);
-            contient('index.html', citations(n)[0]);
-        }
+    // ↻ 8 déc. 2026 (les 13 « i » tranchés par Grégoire) : la note des Grilles (n° 2) est partie, doublon du glossaire ;
+    // celle des corrélations (n° 8 et 15) est fondue dans la bulle `labo-correlations-longitudinales`, mot pour mot.
+    it('n° 1, 2, 8, 15 : les notes d\'index.html, et ce qu\'elles sont devenues', () => {
+        for (const n of [1, 2, 8, 15]) expect(citations(n), `n° ${n}`).toHaveLength(1);
+        contient('index.html', citations(1)[0]);
+        expect(lire('index.html')).not.toContain(citations(2)[0]);
+        expect(lire('index.html')).not.toContain('id="note-grilles"');
+        const bulles = lire('js', 'accompagnement-contenu-hover.js').replace(/\\'/g, '\'');
+        for (const n of [8, 15]) expect(bulles, `n° ${n}`).toContain(citations(n)[0].replace(/\*\*/g, ''));
     });
 
     it('n° 3 : « Exporter ma config », sous le bouton et dans sa bulle', () => {
@@ -72,11 +76,12 @@ describe('#1152, lot 5 — chaque texte validé paraît mot pour mot à sa place
         contient('index.html', texte);
     });
 
-    it('n° 5 : la section Accompagnement du profil', () => {
+    // ↻ 8 déc. 2026 (décision de Grégoire) : la carte « À propos de cette section » de l'Accompagnement est partie, doublon
+    // de l'infobulle `profil-accompagnement`.
+    it('n° 5 : la section Accompagnement du profil n\'a plus sa carte « À propos »', () => {
         const [texte] = citations(5);
-        contient('js/profil-etudiant-sections-affichage.js', texte);
-        const neuf = section(5).match(/devient « (\(clique sur « \+ Nouvelle intervention »\)) »/)[1];
-        contient('js/profil-etudiant-sections-affichage.js', neuf);
+        expect(lire('js', 'profil-etudiant-sections-affichage.js')).not.toContain(texte.replace(/\*\*/g, ''));
+        expect(lire('js', 'profil-etudiant-sections-affichage.js')).not.toContain('details-calculs-accompagnement');
     });
 
     // ↻ Lot « points i » (2 déc. 2026) : n° 7 (les deux sections de la fiche « i » `construction-grilles`) est parti avec la fiche.

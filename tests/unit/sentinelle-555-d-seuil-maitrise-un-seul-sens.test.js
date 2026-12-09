@@ -58,6 +58,11 @@ const EMPLOIS_CONNUS = {
     'js/echelles.js': 8,
     // Le transport à l'import : `SCHEMAS_IMPORT.echelle.seuilMaitrise`.
     'js/import-export.js': 1,
+    // #579 (8 déc. 2026) : une évaluation `pratique-<id>` reçoit les repères (CODES de niveau) de l'échelle que la
+    // pratique lit (`echelleLueDeLaPratique`) : transportés par `resoudreEchelleEvaluation` et le chargement.
+    'js/evaluation-calcul.js': 2,
+    'js/evaluation-chargement.js': 2,
+    'js/pratiques/pratique-registre.js': 1,
     // #583 : le transport au PARTAGE (`SCHEMA_ENTITE.echelle.seuilMaitrise`), et le
     // libellé du repère orphelin retiré à la réception (`LIBELLES_REPERES`).
     'js/partage-schemas.js': 1,

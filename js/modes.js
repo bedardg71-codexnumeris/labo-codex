@@ -141,10 +141,17 @@ async function changerMode(nouveauMode) {
  * Rafraîchit le contenu affiché selon le mode actif
  * SANS recharger toute la page
  */
+/** 8 déc. 2026 : l'en-tête suit le mode (nom d'insecte du groupe en anonymisation, numéro sinon). */
+function _rafraichirEnteteSelonMode() {
+    if (typeof window.peuplerDropdownGroupeCoursActif === 'function') window.peuplerDropdownGroupeCoursActif();
+}
+
 function rafraichirContenuSelonMode() {
 
     // Sauvegarder la sous-section active
     const sousSectionSauvegardee = sousSectionActive;
+
+    _rafraichirEnteteSelonMode();
 
     // Déclencher l'événement AVANT le rafraîchissement
     window.dispatchEvent(new CustomEvent('modeChanged', {
@@ -275,6 +282,70 @@ function choisirCategorieCulturelle() {
 }
 
 /**
+ * Noms scouts (Grégoire, 8 déc. 2026, 17 h 43-17 h 44) — en mode anonymisé, chaque élève porte un nom
+ * scout : le prénom devient un animal qui commence par l'initiale du prénom, le nom de famille une qualité
+ * de cet animal qui commence par l'initiale du nom (Mia Testeuse → « Marmotte Tenace »). Les initiales
+ * restent devinables : accepté par Grégoire (« un secret de prof »). Les groupes restent des insectes :
+ * aucun insecte ici. Les animaux des fables et des grands textes (renard, loup, corbeau, albatros…) sont
+ * écartés, parce qu'un texte réel qui en nommerait un serait lu comme un pseudonyme à l'enregistrement ; de même
+ * les noms d'usage courant (élan, kiwi, caribou, raton, saumon, tigre : relecture croisée du 8 déc.).
+ * Qualités épicènes : elles s'accordent à tout animal. Affichage seulement : rien n'est écrit dans la liste
+ * des élèves. MOT ACCEPTÉ 2026-12-08 : les deux listes, acceptées telles quelles par Grégoire (21 h 33).
+ */
+const ANIMAUX_SCOUTS = {
+    A: ['Antilope', 'Alouette', 'Alpaga', 'Addax'], B: ['Blaireau', 'Bison', 'Bernache', 'Bouquetin'],
+    C: ['Castor', 'Coati', 'Chevreuil', 'Colibri'], D: ['Daim', 'Dromadaire', 'Dingo', 'Dugong'],
+    E: ['Écureuil', 'Étourneau', 'Épervier', 'Eider'], F: ['Faucon', 'Fouine', 'Flamant', 'Furet'],
+    G: ['Girafe', 'Goéland', 'Guépard', 'Gazelle'], H: ['Hibou', 'Hérisson', 'Hermine', 'Harfang'],
+    I: ['Ibis', 'Impala', 'Iguane', 'Isard'], J: ['Jaguar', 'Jaseur', 'Jabiru', 'Jacana'],
+    K: ['Koala', 'Kangourou', 'Kakapo', 'Kinkajou'], L: ['Lynx', 'Loutre', 'Lama', 'Lemming'],
+    M: ['Marmotte', 'Mésange', 'Mouflon', 'Macareux'], N: ['Narval', 'Nandou', 'Nasique'],
+    O: ['Orignal', 'Otarie', 'Ocelot', 'Okapi'], P: ['Panda', 'Pélican', 'Puma', 'Phoque'],
+    Q: ['Quetzal', 'Quokka'], R: ['Roitelet', 'Rossignol', 'Rorqual', 'Rouge-gorge'],
+    S: ['Sapajou', 'Sanglier', 'Suricate', 'Sittelle'], T: ['Tapir', 'Toucan', 'Tamia', 'Tatou'],
+    U: ['Urubu', 'Unau'], V: ['Vison', 'Vautour', 'Vigogne', 'Varan'], W: ['Wapiti', 'Wombat', 'Wallaby'],
+    X: ['Xérus', 'Xénope'], Y: ['Yack', 'Yapock'], Z: ['Zèbre', 'Zébu', 'Zorille']
+};
+const QUALITES_SCOUTES = {
+    A: 'Agile', B: 'Brave', C: 'Calme', D: 'Dynamique', E: 'Espiègle', F: 'Fidèle', G: 'Gracile',
+    H: 'Habile', I: 'Intrépide', J: 'Juste', K: 'Karatéka', L: 'Libre', M: 'Modeste', N: 'Noble',
+    O: 'Optimiste', P: 'Paisible', Q: 'Quantique', R: 'Robuste', S: 'Sage', T: 'Tenace', U: 'Unique',
+    V: 'Véloce', X: 'Xénophile', Y: 'Yé-yé', Z: 'Zen'
+};
+const QUALITE_SCOUTE_DE_REPLI = 'Sage';   // une initiale sans qualité (W, un chiffre…) : MOT ACCEPTÉ (8 déc., 21 h 33)
+
+function _initialeScoute(texte) {
+    const c = String(texte || '').trim().normalize('NFD').replace(/[̀-ͯ]/g, '').charAt(0).toUpperCase();
+    return /^[A-Z]$/.test(c) ? c : '';
+}
+
+/**
+ * Le nom scout d'un·e élève. `animauxPris` (Set) garde deux élèves de la même initiale distinct·es :
+ * Mia et Maëlle Fictives deviennent Marmotte et Mésange. Sans animal libre à cette initiale, le premier animal
+ * libre de la suite de l'alphabet ; sans aucun animal libre, null (l'appelant garde « Élève N »).
+ * @returns {{prenom: string, nom: string}|null}
+ */
+function nomScout(prenom, nom, animauxPris) {
+    const pris = animauxPris || new Set();
+    const lettres = Object.keys(ANIMAUX_SCOUTS);
+    const depart = Math.max(0, lettres.indexOf(_initialeScoute(prenom)));
+    let animal = null;
+    for (let i = 0; i < lettres.length && !animal; i++) {
+        animal = ANIMAUX_SCOUTS[lettres[(depart + i) % lettres.length]].find(a => !pris.has(a)) || null;
+    }
+    if (!animal) return null;
+    pris.add(animal);
+    return { prenom: animal, nom: QUALITES_SCOUTES[_initialeScoute(nom)] || QUALITE_SCOUTE_DE_REPLI };
+}
+
+function _entreeMappingScout(etudiant, numero, ordreAffichage, animauxPris) {
+    const scout = nomScout(etudiant.prenom, etudiant.nom, animauxPris);
+    const prenom = scout ? scout.prenom : `Élève ${numero}`;
+    const nom = scout ? scout.nom : '';
+    return { nom, prenom, nomComplet: (prenom + ' ' + nom).trim(), numero, ordreAffichage, format: 'scout' };
+}
+
+/**
  * Génère un mapping d'anonymisation pour les étudiants
  * @returns {Object} - Mapping DA réel → pseudonyme
  */
@@ -304,12 +375,13 @@ function genererMappingAnonyme() {
 
     // Vérifier si le mapping existe ET utilise le nouveau format
     if (Object.keys(mapping).length > 0) {
-        // Détecter l'ancien format (noms fictifs au lieu de "Élève X")
+        // Détecter l'ancien format. ↻ Noms scouts (8 déc. 2026) : un mapping « Élève X » d'avant est
+        // refait au format scout. Le mapping n'est qu'une table d'affichage, refaite au besoin
+        // (comme avant pour les noms fictifs) : il ne touche ni la liste ni les évaluations.
         const premierDA = Object.keys(mapping)[0];
         const premierMapping = mapping[premierDA];
 
-        const estAncienFormat = premierMapping.nom ||
-                               !premierMapping.prenom?.startsWith('Élève') ||
+        const estAncienFormat = premierMapping.format !== 'scout' ||
                                !premierMapping.hasOwnProperty('numero') ||
                                !premierMapping.hasOwnProperty('ordreAffichage');
 
@@ -325,14 +397,9 @@ function genererMappingAnonyme() {
                 let prochainNumero = numerosExistants.length > 0 ? Math.max(...numerosExistants) + 1 : 1;
                 let prochainOrdre = Object.values(mapping).reduce((max, m) => Math.max(max, m.ordreAffichage || 0), 0) + 1;
 
+                const animauxPris = new Set(Object.values(mapping).map(m => m.prenom));
                 manquants.forEach(etudiant => {
-                    mapping[etudiant.da] = {
-                        nom: '',
-                        prenom: `Élève ${prochainNumero}`,
-                        nomComplet: `Élève ${prochainNumero}`,
-                        numero: prochainNumero,
-                        ordreAffichage: prochainOrdre
-                    };
+                    mapping[etudiant.da] = _entreeMappingScout(etudiant, prochainNumero, prochainOrdre, animauxPris);
                     prochainNumero++;
                     prochainOrdre++;
                 });
@@ -345,7 +412,7 @@ function genererMappingAnonyme() {
         doitRegenerer = true;
     }
 
-    // Créer un nouveau mapping avec format "Élève X"
+    // Créer un nouveau mapping au format scout (noms scouts, 8 déc. 2026)
     // Créer un tableau de numéros et le mélanger (Fisher-Yates shuffle)
     const numeros = Array.from({ length: etudiantsReels.length }, (_, i) => i + 1);
     for (let i = numeros.length - 1; i > 0; i--) {
@@ -360,20 +427,25 @@ function genererMappingAnonyme() {
         [ordresAffichage[i], ordresAffichage[j]] = [ordresAffichage[j], ordresAffichage[i]];
     }
 
+    const animauxPris = new Set();
     etudiantsReels.forEach((etudiant, index) => {
-        const numero = numeros[index];
-
-        mapping[etudiant.da] = {
-            nom: '',
-            prenom: `Élève ${numero}`,
-            nomComplet: `Élève ${numero}`,
-            numero: numero,
-            ordreAffichage: ordresAffichage[index]
-        };
+        mapping[etudiant.da] = _entreeMappingScout(etudiant, numeros[index], ordresAffichage[index], animauxPris);
     });
 
     db.setSync(cleMapping, mapping);
     return mapping;
+}
+
+/**
+ * Le prénom lu est-il déjà un pseudonyme (« Élève 32 », ou l'animal d'un nom scout du mapping actuel) ?
+ * Les écrans qui reçoivent des données déjà anonymisées l'affichent tel quel, sans réanonymiser.
+ */
+function estPrenomAnonyme(prenom) {
+    if (typeof prenom !== 'string' || !prenom) return false;
+    if (prenom.startsWith('Élève')) return true;
+    if (modeActuel !== MODES.ANONYMISATION) return false;
+    const mapping = genererMappingAnonyme();
+    return Object.keys(mapping).some(da => mapping[da] && mapping[da].prenom === prenom);
 }
 
 /**
@@ -864,8 +936,36 @@ function obtenirDonneesSelonMode(cle) {
 const _CLES_SUBSTITUEES = ['groupeEtudiants', 'evaluationsSauvegardees', 'presences'];
 const _MOTIF_ELEVE_N = /(^|[^\p{L}\p{N}_])Élève (\d+)(?![\p{L}\p{N}_])/gu;
 
-function _estPseudonyme(valeur) {
-    return typeof valeur === 'string' && /^(Élève \d+|Anonyme|Étudiant Inconnu)$/.test(valeur.trim());
+function _estPseudonyme(valeur, scouts) {
+    if (typeof valeur !== 'string') return false;
+    return /^(Élève \d+|Anonyme|Étudiant Inconnu)$/.test(valeur.trim()) || !!(scouts && scouts.paires.has(valeur.trim()));
+}
+
+// Noms scouts (8 déc. 2026) : « Marmotte Tenace » → « Mia Testeuse » et « Marmotte » → « Mia », pour
+// le mapping actuel seulement. Même assomption que « Élève 12 » plus haut : un texte réel qui nommerait
+// déjà « Marmotte », avec la majuscule, serait lu comme un pseudonyme ; d'où les animaux des fables écartés
+// de la liste, et les champs de texte libre masqués en anonymisation (`poserChampTexteLibre`).
+function _pseudonymesScouts(mapping, parDA) {
+    const paires = new Map();
+    Object.keys(mapping).forEach(da => {
+        const m = mapping[da], eleve = parDA.get(String(da));
+        if (!m || m.format !== 'scout' || !eleve || !m.prenom || /^Élève \d+$/.test(m.prenom)) return;
+        if (m.nomComplet && m.nomComplet !== m.prenom) paires.set(m.nomComplet, `${eleve.prenom || ''} ${eleve.nom || ''}`.trim());
+        if (eleve.prenom) paires.set(m.prenom, eleve.prenom);
+    });
+    if (!paires.size) return null;
+    const alternatives = [...paires.keys()].sort((a, b) => b.length - a.length)
+        .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    return { paires, motif: new RegExp(`(^|[^\\p{L}\\p{N}_])(${alternatives})(?![\\p{L}\\p{N}_])`, 'gu') };
+}
+
+function _desanonymiserTexte(texte, prenomParNumero, scouts) {
+    let r = texte;
+    if (r.indexOf('Élève ') !== -1) {
+        r = r.replace(_MOTIF_ELEVE_N, (m, avant, n) => prenomParNumero.has(n) ? avant + prenomParNumero.get(n) : m);
+    }
+    if (scouts) r = r.replace(scouts.motif, (_m, avant, pseudo) => avant + scouts.paires.get(pseudo));
+    return r;
 }
 
 function _estGroupeSubstitue(valeur) {
@@ -874,18 +974,14 @@ function _estGroupeSubstitue(valeur) {
 
 // « Élève N » → prénom réel de l'élève que le mapping numérote N ; un N inconnu reste tel quel.
 // Rend le MÊME objet quand rien n'a changé : la garde parcourt tout le tableau à chaque écriture.
-function _desanonymiserChaines(valeur, prenomParNumero) {
-    if (typeof valeur === 'string') {
-        if (valeur.indexOf('Élève ') === -1) return valeur;
-        return valeur.replace(_MOTIF_ELEVE_N, (m, avant, n) =>
-            prenomParNumero.has(n) ? avant + prenomParNumero.get(n) : m);
-    }
+function _desanonymiserChaines(valeur, prenomParNumero, scouts) {
+    if (typeof valeur === 'string') return _desanonymiserTexte(valeur, prenomParNumero, scouts);
     if (!valeur || typeof valeur !== 'object') return valeur;
     let copie = null;
     const cles = Object.keys(valeur);
     for (let i = 0; i < cles.length; i++) {
         const avant = valeur[cles[i]];
-        const apres = _desanonymiserChaines(avant, prenomParNumero);
+        const apres = _desanonymiserChaines(avant, prenomParNumero, scouts);
         if (apres !== avant) {
             if (!copie) copie = Array.isArray(valeur) ? valeur.slice() : { ...valeur };
             copie[cles[i]] = apres;
@@ -954,6 +1050,7 @@ function retirerSubstitutionsAnonymisation(cle, donnees) {
             prenomParNumero.set(String(mapping[da].numero), eleve.prenom);
         }
     });
+    const scouts = _pseudonymesScouts(mapping, parDA);
     const groupesParLettre = {};
     const mappingGroupes = db.getSync('mapping_groupes_anonymes', {}) || {};
     Object.keys(mappingGroupes).forEach(reel => { groupesParLettre[mappingGroupes[reel]] = reel; });
@@ -963,7 +1060,7 @@ function retirerSubstitutionsAnonymisation(cle, donnees) {
     return donnees.map(item => {
         if (!item || typeof item !== 'object') return item;
         if (inchange(item)) return item;
-        const r = { ..._desanonymiserChaines(item, prenomParNumero) };
+        const r = { ..._desanonymiserChaines(item, prenomParNumero, scouts) };
         if (cleBase === 'evaluationsSauvegardees') {
             if (r.etudiantDAReel !== undefined) r.etudiantDA = r.etudiantDAReel;
             delete r.etudiantDAReel;
@@ -971,7 +1068,7 @@ function retirerSubstitutionsAnonymisation(cle, donnees) {
             const eleve = parDA.get(String(r.etudiantDA));
             // Le prénom seul a déjà été rendu par `_desanonymiserChaines` ; le nom complet, lui,
             // se reprend à la fiche (« Élève 32 » + nom vide ne dit pas le nom de famille).
-            if (_estPseudonyme(item.etudiantNom)) r.etudiantNom = eleve ? `${eleve.prenom} ${eleve.nom}` : '';
+            if (_estPseudonyme(item.etudiantNom, scouts)) r.etudiantNom = eleve ? `${eleve.prenom} ${eleve.nom}` : '';
             if (_estGroupeSubstitue(r.groupe)) r.groupe = groupeReel(r.groupe, eleve);
         } else {
             // groupeEtudiants, presences : les marqueurs de `anonymiserDonnees`.
@@ -986,7 +1083,7 @@ function retirerSubstitutionsAnonymisation(cle, donnees) {
                 } else if (_estGroupeSubstitue(r.groupe)) {
                     r.groupe = groupeReel(r.groupe, eleve);
                 }
-                if (_estPseudonyme(item.prenom) && eleve) { r.prenom = eleve.prenom; r.nom = eleve.nom; }
+                if (_estPseudonyme(item.prenom, scouts) && eleve) { r.prenom = eleve.prenom; r.nom = eleve.nom; }
             } else if (aMarqueur) {
                 // Une présence ne porte ni nom ni prénom : ceux-là viennent de l'anonymisation.
                 delete r.nom;
@@ -1469,6 +1566,34 @@ function anonymiserGroupe(groupe) {
 }
 
 /**
+ * Mode anonymisé (Grégoire, 8 déc. 2026, 12 h 10) — LE NOM D'INSECTE D'UN GROUPE. Le sélecteur de l'en-tête
+ * montrait le vrai numéro du groupe (« 601-101 · gr. 00007 ») ; « Groupe 1 » aurait pu nommer un vrai groupe.
+ * Un nom d'insecte, dans l'ordre des groupes-cours du trimestre (puis les autres numéros, triés), d'une liste fixe ;
+ * aucun chiffre. Calculé à l'affichage, jamais écrit : le même numéro rend le même nom partout où on l'appelle.
+ * Les quatre premiers sont ceux de la décision ; la suite, proposée au rapport du 8 déc., est acceptée telle quelle (21 h 33).
+ */
+const INSECTES_GROUPES = ['Abeille', 'Libellule', 'Coccinelle', 'Grillon', 'Fourmi', 'Papillon', 'Luciole', 'Cigale',
+    'Bourdon', 'Sauterelle', 'Mante', 'Scarabée', 'Criquet', 'Guêpe', 'Phasme', 'Puceron'];
+
+/**
+ * @param {string} groupeNum - le numéro du groupe (« 00007 », « 7 »)
+ * @param {Array} [groupesCours] - les groupes-cours du trimestre (défaut : `cle('groupesCours')`)
+ * @param {Array} [etudiants] - les fiches du trimestre (défaut : `cle('groupeEtudiants')`)
+ * @returns {string} « Groupe Abeille » ; au-delà de la liste, « Groupe masqué »
+ */
+function nomAnonymeDuGroupe(groupeNum, groupesCours, etudiants) {
+    const norm = (g) => (typeof normaliserNumeroGroupe === 'function' ? normaliserNumeroGroupe(g) : String(g || ''));
+    const cible = norm(groupeNum);
+    const gcs = groupesCours || db.getSync(cle('groupesCours'), []) || [];
+    const fiches = etudiants || db.getSync(cle('groupeEtudiants'), []) || [];
+    const ordre = [];
+    gcs.forEach(gc => { const n = gc && gc.groupeNum ? norm(gc.groupeNum) : ''; if (n && !ordre.includes(n)) ordre.push(n); });
+    const autres = [...new Set(fiches.map(e => (e && e.groupe ? norm(e.groupe) : '')).filter(n => n && !ordre.includes(n)))].sort();
+    const rang = ordre.concat(autres).indexOf(cible);
+    return rang >= 0 && rang < INSECTES_GROUPES.length ? `Groupe ${INSECTES_GROUPES[rang]}` : 'Groupe masqué';
+}
+
+/**
  * Anonymise les données selon leur type
  * @param {string} cle - Type de données (groupeEtudiants, evaluationsSauvegardees, etc.)
  * @param {Array|Object} donnees - Données à anonymiser
@@ -1744,6 +1869,10 @@ window.ecrireEtAnnoncer = ecrireEtAnnoncer;
 window.annoncerEcritureUsager = annoncerEcritureUsager;
 window.anonymiserNom = anonymiserNom;
 window.anonymiserGroupe = anonymiserGroupe;
+window.nomAnonymeDuGroupe = nomAnonymeDuGroupe;   // 8 déc. 2026 : l'en-tête en mode anonymisé
+window.nomScout = nomScout;                         // 8 déc. 2026 : les noms scouts des élèves
+window.estPrenomAnonyme = estPrenomAnonyme;
+window.INSECTES_GROUPES = INSECTES_GROUPES;
 // 14 sept. 2026 : lu par la liste d'élèves du Cadre (trimestre-v2-etudiants.js), qui
 // affichait les vrais noms en anonymisation. Sans cet export, le nom est privé à cette IIFE.
 window.anonymiserDonnees = anonymiserDonnees;

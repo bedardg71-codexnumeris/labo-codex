@@ -57,15 +57,19 @@ test('un titre qui répète son onglet n\'occupe plus l\'écran, mais reste le t
     expect(t.largeur).toBeLessThanOrEqual(1);
     expect(t.icones).toBe(0);
     await expect(page.getByRole('heading', { name: /Saisie des présences/ })).toHaveCount(1);
-    await aller(page, 'conception', 'conception-productions');
+    // ↻ 8 déc. 2026 : Conception › Productions a perdu son « i » (doublon du glossaire) ; le titre qui garde un contrôle
+    // est celui du Suivi du groupe (« Régler les outils d'observation »).
+    await aller(page, 'suivi', 'suivi-groupe');
     const c = await page.evaluate(() => {
-        const h2 = document.querySelector('#conception-productions h2');
+        const h2 = document.querySelector('#suivi-groupe h2');
         const texte = h2.querySelector('.titre-page-texte-masque').getBoundingClientRect();
-        const i = h2.querySelector('.primo-aide').getBoundingClientRect();
+        const i = h2.querySelector('.lien-reglages').getBoundingClientRect();
         return { largeurTexte: texte.width, iVisible: i.width > 0 && i.height > 0 };
     });
     expect(c.largeurTexte).toBeLessThanOrEqual(1);
-    expect(c.iVisible, 'la note « Conseil » du titre reste à l\'écran').toBe(true);
+    expect(c.iVisible, 'le contrôle du titre reste à l\'écran').toBe(true);
+    await aller(page, 'conception', 'conception-productions');
+    expect(await page.evaluate(() => document.querySelector('#conception-productions h2').className)).toContain('titre-page-masque');
     await aller(page, 'suivi', 'suivi-rencontres');
     await expect(page.locator('#suivi-rencontres h2')).toBeVisible();
 });

@@ -6,6 +6,15 @@
 (function() {
 'use strict';
 
+// Noms scouts (8 déc. 2026) : des données déjà anonymisées portent « Élève 32 » ou un nom scout
+// (« Marmotte Tenace ») ; on les affiche tels quels. `estPrenomAnonyme` vit dans modes.js.
+function _prenomDejaAnonyme(prenom) {
+    return typeof window.estPrenomAnonyme === 'function' ? window.estPrenomAnonyme(prenom) : !!(prenom && prenom.startsWith('Élève'));
+}
+function _nomDejaAnonyme(e) {
+    return `${e.prenom} ${e.nom || ''}`.trim();
+}
+
 /**
  * MODULE: apercu-contenu.js
  *
@@ -631,8 +640,8 @@ function genererPanneauSuiviEtudiants() {
 
         var nomAffiche;
         if (modeActif === 'anonymisation') {
-            if (e.prenom && e.prenom.startsWith('Élève')) {
-                nomAffiche = e.prenom;
+            if (_prenomDejaAnonyme(e.prenom)) {
+                nomAffiche = _nomDejaAnonyme(e);
             } else {
                 nomAffiche = (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
             }
@@ -1075,27 +1084,6 @@ function calculerDistributionPerformance(etudiants) {
  * Initialise le module du tableau de bord - aperçu
  * Appelée par main.js au chargement
  */
-/**
- * Injecte la note explicative A-C-P du Suivi du groupe (#note-indicateurs) — #310.
- * Source UNIQUE partagée avec la Liste des étudiant·es :
- * genererExplicationCalculIndices() (etudiants.js). Le terme production/artefact y
- * suit la pratique active (impossible depuis le HTML statique : CSP `script-src 'self'`).
- * Le complément propre à cette page (mini-courbes de Gauss) est passé en argument.
- */
-function mettreAJourNoteIndicateurs() {
-    const el = document.getElementById('note-indicateurs');
-    if (!el) return;
-    if (typeof genererExplicationCalculIndices !== 'function') {
-        console.warn('⚠️ genererExplicationCalculIndices indisponible — note A-C-P non injectée');
-        return;
-    }
-    // Microcopy interne (pas de donnée utilisateur) propre à la page Suivi du groupe.
-    const complementGauss = '<em class="u-texte-09" style="color: var(--gris-moyen)">'
-        + '💡 Les mini-courbes de Gauss montrent la distribution du groupe. '
-        + 'La ligne blanche = moyenne (μ), les pointillés = ±1 écart-type (σ).</em>';
-    el.innerHTML = genererExplicationCalculIndices(complementGauss);
-}
-
 // === SAISIR UNE BULLE AU DOIGT (7 septembre 2026, #540) ===
 //
 // Retour de Grégoire depuis l'iPad : « j'ai du mal à saisir les bulles blanches
@@ -1184,7 +1172,6 @@ function initialiserModuleTableauBordApercu() {
         chargerTableauBordApercu();
     }
 
-    // Note #note-indicateurs : injectée par chargerTableauBordApercu() à chaque rendu (#310).
 
     // Événements du panneau de suivi d'étudiants (délégation pour survivre aux rebuilds innerHTML)
     document.addEventListener('click', function(ev) {
@@ -1349,9 +1336,6 @@ function initialiserModuleTableauBordApercu() {
 
 function chargerTableauBordApercu() {
 
-    // Note explicative A-C-P (#note-indicateurs) — réinjectée à chaque rendu pour
-    // que le terme production/artefact suive la pratique active courante (#310).
-    mettreAJourNoteIndicateurs();
 
     // 🆕 FIX #220 (3 mars 2026) : Régénérer les séances complètes du groupe-cours actif
     // AVANT de calculer l'assiduité. Les seancesCompletes en cache peuvent être stale
@@ -2258,8 +2242,8 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
                 let nomAffiche;
                 if (modeActif === 'anonymisation') {
                     // Si les données sont déjà anonymisées (e.prenom commence par "Élève")
-                    if (e.prenom && e.prenom.startsWith('Élève')) {
-                        nomAffiche = e.prenom;
+                    if (_prenomDejaAnonyme(e.prenom)) {
+                        nomAffiche = _nomDejaAnonyme(e);
                     } else {
                         // Sinon, utiliser la fonction d'anonymisation
                         nomAffiche = (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
@@ -2277,12 +2261,12 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
                 const duration = (8 - (ampNum - 8) * 0.4).toFixed(1); // 8s à 4s selon amplitude
                 // 🆕 BETA 98.9: Traitement visuel distinct pour élèves sans évaluation
                 const classesSansEval = (e.sansEvaluation || e.nonConstructible) ? ' barre-etudiant-sans-eval' : '';
-                const tooltipValeur = e.nonConstructible ? 'note non constructible' : (e.sansEvaluation ? `${accordTermeProduction('aucun', 1)} ${obtenirTermeProduction('singulier')} ${accordTermeProduction('evalue', 1)}` : formaterPourcentage(Math.round(e.valeur * 100)));
+                const tooltipValeur = e.nonConstructible ? 'note non constructible' : (e.sansEvaluation ? `${accordTermeProduction('aucun', 1)} ${obtenirTermeProduction('singulier')} ${accordTermeProduction('evalue', 1)}` : formaterPourcentage(arrondirNoteAuDixieme(e.valeur * 100)));
                                 lignesSOM += `<div class="barre-etudiant barre-etudiant-som${classesSansEval}"
                     style="left: ${positionFinale}%; animation-delay: ${animDelay}s; --amp: ${amplitude}px; --offsetX: ${offsetX}px; --jitterV: ${jitterV.toFixed(1)}px; --scaleUp: ${scaleUp}; --scaleDown: ${scaleDown}; --duration: ${duration}s;"
                     data-da="${e.da}"
                     data-nom="${echapperHtml(nomAffiche)}"
-                    data-valeur="${(e.sansEvaluation || e.nonConstructible) ? '' : formaterPourcentage(Math.round(e.valeur * 100))}"
+                    data-valeur="${(e.sansEvaluation || e.nonConstructible) ? '' : formaterPourcentage(arrondirNoteAuDixieme(e.valeur * 100))}"
                     title="${echapperHtml(nomAffiche)} : ${tooltipValeur}"></div>`;
             });
         });
@@ -2317,8 +2301,8 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
                 let nomAffiche;
                 if (modeActif === 'anonymisation') {
                     // Si les données sont déjà anonymisées (e.prenom commence par "Élève")
-                    if (e.prenom && e.prenom.startsWith('Élève')) {
-                        nomAffiche = e.prenom;
+                    if (_prenomDejaAnonyme(e.prenom)) {
+                        nomAffiche = _nomDejaAnonyme(e);
                     } else {
                         // Sinon, utiliser la fonction d'anonymisation
                         nomAffiche = (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
@@ -2336,12 +2320,12 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
                 const duration = (8 - (ampNum - 8) * 0.4).toFixed(1); // 8s à 4s selon amplitude
                 // 🆕 BETA 98.9: Traitement visuel distinct pour élèves sans évaluation
                 const classesSansEval = (e.sansEvaluation || e.nonConstructible) ? ' barre-etudiant-sans-eval' : '';
-                const tooltipValeur = e.nonConstructible ? 'note non constructible' : (e.sansEvaluation ? `${accordTermeProduction('aucun', 1)} ${obtenirTermeProduction('singulier')} ${accordTermeProduction('evalue', 1)}` : formaterPourcentage(Math.round(e.valeur * 100)));
+                const tooltipValeur = e.nonConstructible ? 'note non constructible' : (e.sansEvaluation ? `${accordTermeProduction('aucun', 1)} ${obtenirTermeProduction('singulier')} ${accordTermeProduction('evalue', 1)}` : formaterPourcentage(arrondirNoteAuDixieme(e.valeur * 100)));
                                 lignesPAN += `<div class="barre-etudiant barre-etudiant-std${classesSansEval}"
                     style="left: ${positionFinale}%; animation-delay: ${animDelay}s; --amp: ${amplitude}px; --offsetX: ${offsetX}px; --jitterV: ${jitterV.toFixed(1)}px; --scaleUp: ${scaleUp}; --scaleDown: ${scaleDown}; --duration: ${duration}s;"
                     data-da="${e.da}"
                     data-nom="${echapperHtml(nomAffiche)}"
-                    data-valeur="${(e.sansEvaluation || e.nonConstructible) ? '' : formaterPourcentage(Math.round(e.valeur * 100))}"
+                    data-valeur="${(e.sansEvaluation || e.nonConstructible) ? '' : formaterPourcentage(arrondirNoteAuDixieme(e.valeur * 100))}"
                     title="${echapperHtml(nomAffiche)} : ${tooltipValeur}"></div>`;
             });
         });
@@ -2553,8 +2537,8 @@ function genererBarrePatterns(etudiantsSOM, etudiantsPAN, afficherSom, afficherP
             let nomAffiche;
             if (modeActif === 'anonymisation') {
                 // Si les données sont déjà anonymisées (e.prenom commence par "Élève")
-                if (e.prenom && e.prenom.startsWith('Élève')) {
-                    nomAffiche = e.prenom;
+                if (_prenomDejaAnonyme(e.prenom)) {
+                    nomAffiche = _nomDejaAnonyme(e);
                 } else {
                     // Sinon, utiliser la fonction d'anonymisation
                     nomAffiche = (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
@@ -2598,8 +2582,8 @@ function genererBarrePatterns(etudiantsSOM, etudiantsPAN, afficherSom, afficherP
             let nomAffiche;
             if (modeActif === 'anonymisation') {
                 // Si les données sont déjà anonymisées (e.prenom commence par "Élève")
-                if (e.prenom && e.prenom.startsWith('Élève')) {
-                    nomAffiche = e.prenom;
+                if (_prenomDejaAnonyme(e.prenom)) {
+                    nomAffiche = _nomDejaAnonyme(e);
                 } else {
                     // Sinon, utiliser la fonction d'anonymisation
                     nomAffiche = (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
@@ -2775,8 +2759,8 @@ function genererBarreRaI(etudiantsSOM, etudiantsPAN, afficherSom, afficherPan, n
             let nomAffiche;
             if (modeActif === 'anonymisation') {
                 // Si les données sont déjà anonymisées (e.prenom commence par "Élève")
-                if (e.prenom && e.prenom.startsWith('Élève')) {
-                    nomAffiche = e.prenom;
+                if (_prenomDejaAnonyme(e.prenom)) {
+                    nomAffiche = _nomDejaAnonyme(e);
                 } else {
                     // Sinon, utiliser la fonction d'anonymisation
                     nomAffiche = (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
@@ -2820,8 +2804,8 @@ function genererBarreRaI(etudiantsSOM, etudiantsPAN, afficherSom, afficherPan, n
             let nomAffiche;
             if (modeActif === 'anonymisation') {
                 // Si les données sont déjà anonymisées (e.prenom commence par "Élève")
-                if (e.prenom && e.prenom.startsWith('Élève')) {
-                    nomAffiche = e.prenom;
+                if (_prenomDejaAnonyme(e.prenom)) {
+                    nomAffiche = _nomDejaAnonyme(e);
                 } else {
                     // Sinon, utiliser la fonction d'anonymisation
                     nomAffiche = (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
@@ -3011,7 +2995,7 @@ function afficherAlerteNonParticipation(etudiants) {
     const lignes = nonParticipants.map(e => {
         let nomAffiche;
         if (modeActif === 'anonymisation') {
-            nomAffiche = (e.prenom && e.prenom.startsWith('Élève')) ? e.prenom :
+            nomAffiche = _prenomDejaAnonyme(e.prenom) ? _nomDejaAnonyme(e) :
                 (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
         } else {
             nomAffiche = `${e.nom}, ${e.prenom}`;
@@ -3074,7 +3058,7 @@ function afficherSignalementsDepistage(etudiants) {
     const lignes = etudiants.filter(e => bilan.parEleve[e.da]).map(e => {
         let nomAffiche;
         if (modeActif === 'anonymisation') {
-            nomAffiche = (e.prenom && e.prenom.startsWith('Élève')) ? e.prenom :
+            nomAffiche = _prenomDejaAnonyme(e.prenom) ? _nomDejaAnonyme(e) :
                 (typeof anonymiserNom === 'function' && anonymiserNom(e.da)) || 'Étudiant Anonyme';
         } else {
             nomAffiche = `${e.nom}, ${e.prenom}`;

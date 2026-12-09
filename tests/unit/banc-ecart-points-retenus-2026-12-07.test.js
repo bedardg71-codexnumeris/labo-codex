@@ -265,9 +265,9 @@ describe('B · le vrai moteur : la pratique née de la vue simple, les résultat
         expect(note(b, DA.ALICE)).toBe(80);
         expect(b.win.calculerDetailsNoteFinale(DA.ALICE, b.pratiqueId).portfolio.blocs.selection.repartition).toBe('egales');
     });
-    it('la cumulative en points : 10 + 24 + 10 = 44 points sur 70 → 63 (la règle d\'avant, inchangée)', () => {
+    it('la cumulative en points : 10 + 24 + 10 = 44 points sur 70 → 62,9 au dixième (↻ #1076 ; la règle d\'avant, inchangée)', () => {
         const b = banc({ pratique: cumulative(), productions: [PX, PY, PZ], evaluations: EV });
-        expect(note(b, DA.ALICE)).toBe(Math.round(44 / 70 * 100));
+        expect(note(b, DA.ALICE)).toBe(Math.round(44 / 70 * 1000) / 10);
     });
 });
 

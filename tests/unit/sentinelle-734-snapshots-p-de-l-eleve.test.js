@@ -66,7 +66,7 @@ describe('#734 · le P historique est celui de l\'élève (plomberie de snapshot
         const win = monter();
         const a = win.calculerIndicesHistoriques(ASSIDU, '2026-03-16');
         const b = win.calculerIndicesHistoriques(ABSENT, '2026-03-16');
-        expect([a.P, b.P]).toEqual([65, 78]);
+        expect([a.P, b.P]).toEqual([65, 77.5]);
         expect(win.__appels.every(x => x.provisoire === true)).toBe(true);   // décision 1A : la note historique est provisoire
         expect(win.__contexte()).toBeNull();                                  // le contexte est rendu
     });
