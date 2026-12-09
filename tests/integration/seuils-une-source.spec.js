@@ -114,10 +114,18 @@ const MESURER_CONTRASTE = `(selecteur) => {
     return { couleur: getComputedStyle(element).color, contraste: (haut + 0.05) / (bas + 0.05) };
 }`;
 
+// ↻ 9 déc. 2026 (1.269.0, verdict WebKit) : basculer le mode lance la transition de fond de `.etudiant-suivi-item` (0,2 s) ;
+// lue pendant ce temps, WebKit rend le fond en « oklab(…) », que MESURER_CONTRASTE prend pour des octets (4,12 et 4,37:1
+// mesurés sous charge, 4,5 au moins une fois la transition finie). On mesure donc l'écran arrêté, après les transitions.
+const basculer = (page, clair) => page.evaluate(async (c) => {
+    document.body.classList.toggle('mode-clair', c);
+    await Promise.allSettled(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished));
+}, clair);
+
 test('la zone sous le seuil est en orange brûlé dans les deux modes, à 4,5:1 au moins, dans les pastilles et la liste', async ({ page }) => {
     await demo(page);
     for (const [clair, pastille] of [[false, 'rgb(255, 154, 92)'], [true, 'rgb(148, 60, 0)']]) {
-        await page.evaluate((c) => document.body.classList.toggle('mode-clair', c), clair);
+        await basculer(page, clair);
         const p = await page.evaluate(`(${MESURER_CONTRASTE})('.prioritaire-indice-critique')`);
         expect(p.couleur).toBe(pastille);
         expect(p.contraste).toBeGreaterThanOrEqual(4.5);
@@ -125,7 +133,7 @@ test('la zone sous le seuil est en orange brûlé dans les deux modes, à 4,5:1 
     await page.evaluate(() => naviguerVers('suivi', 'liste'));
     await expect(page.locator('td strong[style*="--zone-bas-texte"]').first()).toBeAttached();
     for (const [clair, liste] of [[false, 'rgb(240, 126, 51)'], [true, 'rgb(168, 68, 0)']]) {
-        await page.evaluate((c) => document.body.classList.toggle('mode-clair', c), clair);
+        await basculer(page, clair);
         const l = await page.evaluate(`(${MESURER_CONTRASTE})('td strong[style*="--zone-bas-texte"]')`);
         expect(l.couleur).toBe(liste);
         expect(l.contraste).toBeGreaterThanOrEqual(4.5);
@@ -136,18 +144,18 @@ test('la zone sous le seuil est en orange brûlé dans les deux modes, à 4,5:1 
 test('le jaune suit le mode : pastilles à 4,5:1 au moins dans les deux, liste éclaircie en sombre', async ({ page }) => {
     await demo(page);
     for (const [clair, pastille] of [[false, 'rgb(255, 224, 130)'], [true, 'rgb(95, 82, 0)']]) {
-        await page.evaluate((c) => document.body.classList.toggle('mode-clair', c), clair);
+        await basculer(page, clair);
         const p = await page.evaluate(`(${MESURER_CONTRASTE})('.prioritaire-indice-attention')`);
         expect(p.couleur).toBe(pastille);
         expect(p.contraste).toBeGreaterThanOrEqual(4.5);
     }
     await page.evaluate(() => naviguerVers('suivi', 'liste'));
     await expect(page.locator('td strong[style*="--zone-signale-texte"]').first()).toBeAttached();
-    await page.evaluate(() => document.body.classList.remove('mode-clair'));
+    await basculer(page, false);
     const sombre = await page.evaluate(`(${MESURER_CONTRASTE})('td strong[style*="--zone-signale-texte"]')`);
     expect(sombre.couleur).toBe('rgb(250, 204, 21)');
     expect(sombre.contraste).toBeGreaterThanOrEqual(4.5);
-    await page.evaluate(() => document.body.classList.add('mode-clair'));
+    await basculer(page, true);
     const clair = await page.evaluate(`(${MESURER_CONTRASTE})('td strong[style*="--zone-signale-texte"]')`);
     expect(clair.couleur).toBe('rgb(202, 138, 4)');
 });
