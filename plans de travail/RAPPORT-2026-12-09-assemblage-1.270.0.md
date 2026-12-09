@@ -143,3 +143,52 @@ Aucun cas pris.
 1. **Pour Grégoire** : la phrase « Ce que fait l'application » de l'« À propos » en vue simple (retirer « saisir les présences » en vue simple, ou masquer ce passage en vue simple ; ce sont ses mots) ; et la taille des cibles du pied de page (46 px en vue simple, règle du banc).
 2. **Dans le nuage** : les deux défauts ci-dessus, et les attentes au dixième de `vue-simple`, `vue-simple-points`, `profil-921`, `profil-922` et `tableau-de-notation-1`. Les 51 autres bancs de ce passage étant verts, une reprise n'aurait à rejouer que ces bancs, puis le verdict.
 3. **Sur le Mac** : redémarrage, puis reprise depuis l'étape 2 sur le nouveau sommet, avec ces cinq bancs, puis le verdict directement après (mémoire au plus haut).
+
+---
+
+## Seconde reprise (9 déc. 2026, 11 h 04 à 14 h 06) — VERDICT ROUGE, rien n'est parti
+
+**Issue : verdict complet ROUGE sur `28deb3add`.** 30 rouges, dont 17 connus de la base et **13 hors base, dans 8 bancs**. Deux de ces bancs sont hors de la délégation (règle 18, point 3) : rien n'est publié. `main` reste à `178165efd`, la 1.269.0 reste en ligne, les demandes n° 89 et 97 à 100 restent ouvertes.
+
+### S1. Ouverture
+
+`origin/main` = `178165efd`, `origin/assemblage/1.270.0-2026-12-09` = `28deb3add` (attendus), `main` ancêtre. `version.json` : 1.270.0, build `1209-0944`. Mac démarré à 11 h 03 (charge 175 à 11 h 04, attendue sous 4), secteur, 87 % libre, Chrome, Teams et Drift fermés. Arbre avancé de `68b52daf7` à `28deb3add`, propre.
+
+### S2. Bancs touchés, Vitest, équivalence
+
+Un à un sous WebKit, tous verts : `vue-simple-points` 14/14, `vue-simple-modeles-actuels-epingles` 2/2, `profil-921` 3/3, `profil-922` 4/4, `tableau-de-notation-1` 22/22, `accueil-epure` 11/11, `accueil-porte-entree-640` 5/5, `en-tete-epure` 8/8, `pied-de-page-et-assistance` 4/4, puis `vue-simple` **61/61** en 2,9 min (joué en dernier ; mémoire 85 % → 85 %). Vitest **14 014 / 14 014** ; équivalence **96** et **213 cas**. Mémoire à 85 % : verdict enchaîné (étape 3).
+
+### S3. Verdict complet sous WebKit
+
+De 11 h 21 à 14 h 06, 40 demi-morceaux, `caffeinate -i`, une suite à la fois, gardes jamais forcées ; mémoire libre entre 82 et 85 % du début à la fin. 8b joué par la commande directe ; 9b et 15a coupés par le chien de garde à 8 min (sans rapport), rejoués par la commande directe (609 s et 307 s). Jeton `28deb3ad`, code 1 : **2 134 essais, 2 072 verts, 32 au second essai, 30 rouges (17 connus), 67 sautés.** Jugement complet : `~/Library/Caches/labo-codex-verdict/assemblage-1.270.0/jugement.txt`.
+
+### S4. Les 13 rouges hors base (8 bancs)
+
+**Hors délégation (point 3), motif de l'arrêt :**
+
+| Banc | Essais | Ce que WebKit mesure |
+|---|---|---|
+| `je-regarde-evaluer-2026-11-18` | B, 1180 × 820 et 820 × 1180 (deux essais chacun) | « pulsation posée sur `#dissection-palette .dissection-etiquette[data-type="description"]` » : **absent** (`harness/deux-temps-de-banc.js:101`). Le parcours « Évaluer » ne fait plus pulser l'étiquette « Description » dans « Apporter mon matériel ». Inférence : lié à l'étiquette « Conversion » ajoutée par #1277 (`cb6788ae5`, `js/materiel-dissection-lecture.js`), non vérifié. |
+| `seuils-une-source` | ligne 30 | Dans la démo, une pastille **P** est maintenant au palier le plus bas (classe `critique`) ; le banc dit qu'aucune fiche de ce pack n'a P sous le premier repère. `A 84 % R`, `C 80 % R`, `P 68 % J` sont toujours là. Cause non mesurée (piste : une valeur au bord du repère que l'arrondi au dixième fait passer de l'autre côté). Ce que l'écran signale aux enseignants change : à mesurer avant de retoucher. |
+
+**Attentes restées à l'ancien état (relèveraient du point 2 ; non retouchées, la version s'arrêtant de toute façon) :**
+
+| Banc | Ligne | Attendu → reçu | Cause |
+|---|---|---|---|
+| `golden-master-procedural-L2-0` | 62 | `P: 82` → `81.5` | note au dixième (#1076) |
+| `pratiques-898-echelle-a-l-adoption` | 30 | `62` → `61.7` | note au dixième |
+| `niveau-sans-seuils` (vue étendue, 5 essais) | 88, 105, 113, 129, 146 | `88` → `87,5` | note au dixième |
+| `materiel-dissection-1` | 91 | 17 étiquettes → 18 | « Conversion » ajoutée (#1277, décision de Grégoire du 8 déc., 12 h) |
+| `materiel-dissection-sous-total-2026-11-13` | 80 | 17 → 18 | idem |
+| `chaines-etapes-1149-lot-3b` | 346 | étape « Méthode » : `info: 'Cumulative'` → « Tous les résultats comptent, chacun à son poids » | la chaîne lit le menu « Calcul de la note » (`f70c0a646`, mots acceptés le 8 déc., 21 h 35) |
+
+**Intermittents (rouges puis verts au second essai, hors base)** : entre autres `aide-exporter-archiver-893`, `texte-troue-reperes-enonces`, `palette-retroaction-compacte`, `temoin-enregistrement-lot-b` (360 et 768 px), `je-regarde-donnees-2026-11-22` (1180 × 820), `nous-faisons-recevoir` (voie sans fichier) ; 32 essais au second essai en tout. Non mesurés sur `main`.
+
+### S5. Délégation
+
+Aucun cas pris : les deux rouges du point 3 arrêtent la version, et retoucher les six autres bancs aurait changé le sommet sans la débloquer.
+
+### S6. Recommandation
+
+1. **Dans le nuage** : (a) le parcours « Évaluer » et l'étiquette « Description » de la dissection depuis « Conversion » ; (b) mesurer la fiche de la démo dont P passe au palier le plus bas, et décider si c'est l'arrondi au dixième qui la fait basculer (si oui, la question du repère, « < 65 » sur une valeur au dixième, peut remonter à Grégoire) ; (c) retoucher les six bancs du tableau du dessous.
+2. **Sur le Mac** : redémarrage, puis, sur le nouveau sommet, les huit bancs du § S4 un à un, puis le verdict complet directement (il a tenu à 82-85 % de bout en bout aujourd'hui).
