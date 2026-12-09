@@ -69,3 +69,77 @@ Aucun cas pris. Les quatre bancs du § 3 auraient pu l'être (point 2) ; je les 
 1. **Pour Grégoire (mots)** : les bulles 10 et 11 de « Je regarde… les cibles ». Une proposition, à valider ou réécrire : bulle 10 « … sa note s'affiche : 68,8 %. … » ; bulle 11 à revoir entièrement, puisque le tableau et la carte du profil disent maintenant le même chiffre (par exemple « La carte « Note du cours » donne aussi 68,8 % : le tableau et le profil disent la même note. »). La sentinelle qui confronte `ParcoursCibles.textes` à la consigne (`CONSIGNE-2026-11-22-parcours-9-je-regarde.md`) devra suivre.
 2. **Dans le nuage** : retoucher les quatre bancs du § 3 au dixième, et chercher les autres textes servis qui citent une note entière ou parlent d'« arrondir » (`grep -rn "arrondi" js/parcours-*.js` et les autres parcours de la démo) ; le balayage n'a pas atteint les 52 bancs restants, dont `parcours-5` à `parcours-9`, `vue-simple-*`, `tableau-*` et `suivi-*`, qui pourraient porter le même écart.
 3. **Sur le Mac** : redémarrage, puis reprise de ce mandat depuis l'étape 3 sur le nouveau sommet (balayage complet, 129 bancs, avec un redémarrage prévu vers 80 bancs ; puis le verdict, de préférence juste après un redémarrage).
+
+---
+
+## Reprise (9 déc. 2026, 8 h 42 à 9 h 20) — ARRÊT au balayage, rien n'est parti
+
+**Issue : ARRÊT au balayage large.** `main` reste à `178165efd`, la 1.269.0 reste en ligne, le verdict n'a pas été lancé. Deux motifs, chacun suffisant : deux défauts de la demande n° 100 en vue simple, hors de la délégation (règle 18, point 3), et une mémoire libre à 39 % en fin de balayage (étape 4 : sous 70 %, redémarrage avant le verdict).
+
+### R1. Ouverture
+
+| Mesure | Attendu | Mesuré |
+|---|---|---|
+| `origin/main` | `178165efd` | `178165efd` |
+| `origin/assemblage/1.270.0-2026-12-09` | `d393140ce` | `d393140ce` |
+| `main` ancêtre de la branche | oui | oui |
+| `version.json` | 1.270.0, build `1209-0830` | 1.270.0, build `1209-0830` |
+| Démarrage | Mac redémarré | 8 h 42, démarré depuis 2 min (charge 180, attendue sous 6), sur secteur, 87 % libre ; Chrome, Teams et Drift fermés |
+
+Arbre `../labo-codex-1.270.0` avancé en avance rapide de `4553de5ea` à `d393140ce`, propre. Fichiers servis changés depuis `7f3bd5032` : `index.html` (jetons `?v=`, la phrase de l'Aide sur l'export pour Léa), `js/init-inline.js`, `js/main.js`, `js/parcours-cibles.js` (bulles 10 et 11). Parmi les 69 verts du premier passage, aucun ne lit ces textes (recherche dans `tests/integration`) ; `je-regarde-cibles` est rejoué à l'étape 2.
+
+### R2. Les cinq bancs de contrôle, Vitest, équivalence
+
+| Banc | Issue |
+|---|---|
+| `je-regarde-cibles-2026-11-23` | vert (un essai intermittent : 1180 × 820 a expiré à l'ouverture, ligne 131, puis passé) |
+| `demo-par-standards-2026-11-22` | 4 / 4 |
+| `par-standards-niveau-retenu` | 3 / 3 |
+| `par-standards-lots-3-4` | 7 / 7 |
+| `parcours-4-recevoir-et-rendre-2026-11-09`, seul | 4 / 4 en 1,9 min, mémoire 85 % → 85 % (le gel de 8 h 04 était bien la mémoire accumulée) |
+
+Vitest entier : **14 014 / 14 014**, 1 042 fichiers. Équivalence : **96 cas** (cumulative) et **213 cas** (hybride), verts.
+
+### R3. Balayage : les 52 bancs restants
+
+Joués un à un sous WebKit, `caffeinate -i`, gardes de charge et de mémoire, de 8 h 48 à 9 h 16. **45 verts, 7 rouges.** Avec le premier passage : **129 / 129 bancs joués.** Mémoire libre : 85 % → 60 % au 51ᵉ banc ; le dernier, `vue-simple` (6,8 min), l'a portée à **39 %**.
+
+**Deux rouges de la base** : `parcours-8-commentaires-2026-11-09:623` ; `profil-942-lecon-manquee:122`.
+
+**Deux défauts hors délégation (demande n° 100, « À propos » et pied de page)**, dans `vue-simple.spec.js` (deux essais chacun, rouges aux deux) :
+
+1. **Ligne 1377, à 1180 × 820 et 820 × 1180** : « tout ce qui se touche en vue simple mesure 46 px au moins ». Quinze cibles trop petites, les mêmes sur l'accueil vide, le menu et « Sauvegarder » : « À propos » 85,3 × 44, « Envoie tes commentaires » 166,8 × 20,4, un lien « … (s'ouvre dans un nouvel onglet) » 67,5 × 15,4, « Assistance » 90,1 × 44, « Guides pédagogiques » 180,1 × 44. Changement visible du pied de page (`eeab2da91`, « trois métiers en bas, pied réordonné »).
+2. **Ligne 1504** : « novice : aucun écran atteignable ne porte un mot de la liste ». L'accueil en vue simple montre, sous « Ce que fait l'application » (`js/accueil.js:136`), « Préparer tes cours, saisir les présences, évaluer les travaux, gérer les notes » : « présence » est un mot interdit de la vue simple, qui n'a pas de présences.
+
+Les deux touchent des mots ou une mise en page que l'utilisateur voit : ni une retouche de banc, ni une imprécision de mesure. Rien n'est retouché.
+
+**Attentes restées à l'entier (relèveraient du point 2 de la règle 18 ; non retouchées, la version s'arrêtant de toute façon)** : chaque valeur reçue, arrondie à l'entier, redonne l'attente.
+
+| Banc | Lignes (essai) | Attendu → reçu |
+|---|---|---|
+| `vue-simple` | 226 | 88 → 87,5 |
+| | 701, 802, 827, 982, 1096, 1137, 1209, 1476, 1584, 1652 | 78 → 78,3 |
+| | 760 | 62 → 62,2 |
+| | 939 | 103 → 102,5 |
+| | 1870 | 92 % → 91,7 % |
+| | 2053 | 81 % → 81,3 % |
+| `vue-simple-points` | 91, 355, 401 (assertions 144, 395, 428) | 31 → 31,3 ; 88 → 87,5 ; 63 → 62,5 |
+| `profil-921-note-de-session-sommative` | 79 (assertion 101) | 74 → 73,9 |
+| `profil-922-completion-sommative` | 144, 161 (assertions 150, 171) | 74 % → 73,9 % ; 74 → 73,9 |
+| `tableau-de-notation-1` | 129 (assertion 138) | 83 → 82,5 |
+
+**Intermittents (rouges puis verts)** : `parcours-7-lire-ta-classe` (1), `parcours-fleches` (1), `statut-incomplet-travail-en-cours` (2), `t3-retirer-les-copies-du-demo` (1). Non mesurés sur `main` (mémoire sous la garde).
+
+### R4. Verdict
+
+Non lancé.
+
+### R5. Délégation
+
+Aucun cas pris.
+
+### R6. Recommandation
+
+1. **Pour Grégoire** : la phrase « Ce que fait l'application » de l'« À propos » en vue simple (retirer « saisir les présences » en vue simple, ou masquer ce passage en vue simple ; ce sont ses mots) ; et la taille des cibles du pied de page (46 px en vue simple, règle du banc).
+2. **Dans le nuage** : les deux défauts ci-dessus, et les attentes au dixième de `vue-simple`, `vue-simple-points`, `profil-921`, `profil-922` et `tableau-de-notation-1`. Les 51 autres bancs de ce passage étant verts, une reprise n'aurait à rejouer que ces bancs, puis le verdict.
+3. **Sur le Mac** : redémarrage, puis reprise depuis l'étape 2 sur le nouveau sommet, avec ces cinq bancs, puis le verdict directement après (mémoire au plus haut).
