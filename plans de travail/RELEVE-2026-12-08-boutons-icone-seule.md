@@ -42,7 +42,25 @@ Les numéros renvoient aux tableaux par écran plus bas. Ce tri est une proposit
 | 136, 137 : ajuster à la largeur / hauteur (Modélisation) | **Mots « Largeur » et « Hauteur ».** Les infobulles de cette barre, écrites sans accents, sont à corriger. |
 | 94 Dupliquer, 149 poignée ⠿, 151 bascule de la bulle | **Icônes gardées** (conventions). |
 
-Restent à valider par Grégoire : les mots des 17 entrées du groupe « Mot ». La fiche des 35 boutons sans nom (`title` + `aria-label`) est recommandée, pas encore décidée.
+
+### Mots retenus par Grégoire pour le groupe « Mot » (9 déc. 2026)
+
+| Entrées | Décision |
+|---|---|
+| 3 : anonymisation (en-tête) | **Icône gardée** (choix de Grégoire), avec un `aria-label` en plus. |
+| 12, 90 : version de palette (carte, annotation) | Le mot de la version visée : **« Compacte »** ou **« Étendue »**. |
+| 43, 44 : réinitialiser (Calendrier › Trimestre) | **« Réinitialiser »** ; l'infobulle garde la phrase complète. |
+| 46, 47 : 👤 (Suivi › Groupe) | **« Voir le profil »** |
+| 49 : ✓ (Saisie des présences) | **« Tous présents »** |
+| 50 : ↻ (Saisie des présences) | **« Tous absents »** |
+| 63 : défaire le regroupement (Importer) | **« Séparer »** |
+| 81 : profil près du nom (Annoter) | **« Voir le profil »** |
+| 80 : profil sur la vignette (Annoter) | **Icône gardée** (place) |
+| 84 : ↺ (Annoter) | **« Effacer la saisie »** |
+| 114, 115, 116 : bande des palettes | **« Bibliothèque »**, **« Codes »**, **« Tampons »** |
+| 131 : croix du bandeau codex data (Labo) | **« Décharger »** |
+
+Reste à décider : la fiche qui donnerait un nom (`title` et `aria-label`) aux 35 boutons qui n'en ont aucun.
 
 **Indépendamment du tri, à faire partout : donner un nom aux boutons qui n'en ont aucun.** Il s'agit de 18 entrées (37, 38, 57, 58, 59–61, 62, 69, 70, 81, 129, 130, et 5 interrupteurs de 146) et de 17 fermetures (16 de la famille A, plus `planif-btn-fermer-panneau`). Leur ajouter `title` et `aria-label` ne coûte aucune place.
 
