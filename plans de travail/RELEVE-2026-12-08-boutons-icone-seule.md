@@ -29,6 +29,21 @@ Les numéros renvoient aux tableaux par écran plus bas. Ce tri est une proposit
 | **À discuter** | 26 | 13, 14, 62, 91, 118, 120, 123 « − » pour replier (proche du « − » de zoom ou de retrait) · 15–20 barre d'alignement (glyphes des logiciels de dessin) · 27, 145 « × » qui supprime au lieu de fermer · 68 réglages spécifiques · 89, 117, 119 engrenage « Personnaliser » · 94 dupliquer · 109, 110 ← → pour l'épaisseur · 136, 137 ajuster à la largeur ou à la hauteur · 149 poignée ⠿ · 151 bascule de la bulle sur téléphone |
 | **Icône gardée** (convention) | 110 | toutes les autres entrées, et toutes les fermetures |
 
+### Décisions de Grégoire sur les 26 « à discuter » (9 déc. 2026, fil du relevé)
+
+| Entrées | Décision |
+|---|---|
+| 13, 14, 62, 91, 118, 120, 123 : « − » de repli | **Icône gardée.** 62 reçoit infobulle et `aria-label` « Replier la palette ». |
+| 15–20 : barre d'alignement de la carte | **Glyphes gardés** (déjà nommés). |
+| 27 (mémo), 145 (bilan réflexif) : « × » qui supprime | **Remplacé par la corbeille**, sans mot. Le « × » reste réservé à « fermer ». |
+| 89, 117, 119 : engrenage « Personnaliser » | **Gardé**, avec un `aria-label` en plus. |
+| 68 : réglages spécifiques (engrenage) | **Gardé**, comme les autres engrenages. |
+| 109, 110 : ← → de l'épaisseur | **Remplacés par « − » et « + »**, sans mot. |
+| 136, 137 : ajuster à la largeur / hauteur (Modélisation) | **Mots « Largeur » et « Hauteur ».** Les infobulles de cette barre, écrites sans accents, sont à corriger. |
+| 94 Dupliquer, 149 poignée ⠿, 151 bascule de la bulle | **Icônes gardées** (conventions). |
+
+Restent à valider par Grégoire : les mots des 17 entrées du groupe « Mot ». La fiche des 35 boutons sans nom (`title` + `aria-label`) est recommandée, pas encore décidée.
+
 **Indépendamment du tri, à faire partout : donner un nom aux boutons qui n'en ont aucun.** Il s'agit de 18 entrées (37, 38, 57, 58, 59–61, 62, 69, 70, 81, 129, 130, et 5 interrupteurs de 146) et de 17 fermetures (16 de la famille A, plus `planif-btn-fermer-panneau`). Leur ajouter `title` et `aria-label` ne coûte aucune place.
 
 Limite : « bien compris » se juge ici du point de vue de qui connaît déjà l'app. Un nouveau testeur pourrait buter sur des icônes gardées. Seul un essai à l'écran le dirait.
