@@ -34,8 +34,9 @@ test('sans rien d’enregistré : les défauts 95 · 90 · 85 et les repères de
     expect(r.filtres).toContain('P < 65 %');
     // La fiche fictive de la capture du 30 oct. : A 84 et C 80 au palier le plus bas, P 68 entre les deux repères.
     expect(r.pastilles.flat()).toEqual(expect.arrayContaining(['A 84 % R', 'C 80 % R', 'P 68 % J']));
-    // Aucune fiche à P sous le premier repère dans ce pack : l'orange brûlé de P n'y paraît pas.
-    expect(r.pastilles.flat().some((t) => t.startsWith('P') && t.endsWith(' R'))).toBe(false);
+    // Une seule fiche à P sous le premier repère : 64,9 % depuis la note au dixième (#1076, 9 déc. 2026) ; elle
+    // s'affichait 65 % et passait le repère tant que la note était arrondie à l'unité.
+    expect(r.pastilles.flat().filter((t) => t.startsWith('P') && t.endsWith(' R'))).toEqual(['P 64,9 % R']);
     expect(r.fond).toHaveLength(3);
     // A : la première zone (orange brûlé) ferme à 85 %, soit (85 − 30) / 70 de la barre.
     expect(r.fond[0]).toContain('78.57');

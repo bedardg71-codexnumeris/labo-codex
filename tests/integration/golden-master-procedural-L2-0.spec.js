@@ -31,7 +31,7 @@ const DA = '9990001';
 const GOLDEN = {
     std: {
         C: 100,
-        P: 82,
+        P: 81.5,                       // ↻ 9 déc. 2026, #1076 : P arrondi au dixième, égal à la note finale (avant : 82, à l'unité)
         noteFinale: 81.5,
         portfolioMoyenne: 82.5,        // meilleurs 2 de {60, 75, 90} = (90+75)/2
         artefactsRetenus: ['GM_A3', 'GM_A2'],
@@ -39,7 +39,7 @@ const GOLDEN = {
         ponderations: { portfolio: 60, terminale: 40 }
     },
     stdActive: { noteFinale: 81.5 },   // sans pratiqueId → pratique active (parité)
-    som: { C: 100, P: 78, noteFinale: null },  // (60+75+90)×10 + 80×40 / 70 = 77,86
+    som: { C: 100, P: 77.9, noteFinale: null },  // (60+75+90)×10 + 80×40 / 70 = 77,86 → 77,9 au dixième (#1076, 9 déc. 2026 ; avant : 78)
     spe: { C: 100, P: 80, noteFinale: null },  // seuil 70 : 2 artefacts + terminale → palier 80
     // ↻ #709 (5 septembre 2026, arbitré par Grégoire après l'audit de la pratique de
     // notation, constat F-1) : la garde qui rendait P=0 sans entrée indicesCP[da].actuel est

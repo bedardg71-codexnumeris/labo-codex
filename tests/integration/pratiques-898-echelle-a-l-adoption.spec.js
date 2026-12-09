@@ -189,7 +189,7 @@ test('#898 · les deux gestes d\'adoption demandent l\'échelle, et les trois é
         // E7 (28 oct. 2026) : « provisoire » tant que « Notes finales » n'est pas cochée (avant : « final »).
         const iStatut = cellules.indexOf('provisoire');
         expect(iStatut, 'le statut « provisoire » dans la ligne exportée').toBeGreaterThan(0);
-        expect(cellules[iStatut - 1]).toBe(String(Math.round(ecrans.comparateur)));
+        expect(cellules[iStatut - 1]).toBe(String(Math.round(ecrans.comparateur * 10) / 10));   // #1076 : au dixième
     }
     expect(erreurs).toEqual([]);
 });

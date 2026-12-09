@@ -69,7 +69,7 @@ async function classeNoteeAvecUnNiveauAjoute(page, { nomDuPlusHaut = null } = {}
         for (const lettre of saisies[i]) { await page.keyboard.press(lettre); await page.keyboard.press('ArrowRight'); }
     }
     const notes = page.locator('#vs-tableau-hote .tn-note-valeur');
-    await expect(notes).toHaveText(['110', '88', '0', '75']);
+    await expect(notes).toHaveText(['110', '87,5', '0', '75']);   // #1076 : Boréal (E, M) à 87,5, au dixième
 
     await page.locator('#entete-menu-bouton').click();
     await page.locator('#menu-vue-etendue').click();

@@ -343,7 +343,7 @@ test('Pratiques : sommative (Pondération à 70 %, puis 110 % critique) ; standa
     expect(c.visible).toBe(true);
     expect(c.aria).toBe('Étapes de la pratique');
     expect(c.ids).toEqual(['methode', 'ponderation', 'groupe-cours']);
-    expect(c.etapes.methode).toMatchObject({ reglee: true, info: 'Cumulative' });   // ↻ 27 nov. 2026 : trois familles
+    expect(c.etapes.methode).toMatchObject({ reglee: true, info: 'Tous les résultats comptent, chacun à son poids' });   // ↻ 8 déc. 2026 : la chaîne lit le menu « Calcul de la note »
     expect(c.etapes.ponderation).toMatchObject({ reglee: false, attention: false, critique: false, info: '70 %' });
     expect(c.etapes['groupe-cours']).toMatchObject({ reglee: false, info: 'à activer' });
     // 110 % : critique.
@@ -368,7 +368,7 @@ test('Pratiques : sommative (Pondération à 70 %, puis 110 % critique) ; standa
     await OUVRIR.pratique(page, 'pratique_banc_std');
     c = await lireChaine(page, 'chainePratique');
     expect(c.ids).toEqual(['methode', 'echelle', 'groupe-cours']);
-    expect(c.etapes.methode.info).toBe('Hybride');   // ↻ 21 nov. 2026, 7 h 44 : plus de « PAN » pour cette pratique ; ↻ 27 nov. 2026 : « Hybride »
+    expect(c.etapes.methode.info).toBe('Une sélection de résultats compte, avec les obligatoires');   // ↻ 21 nov. 2026, 7 h 44 : plus de « PAN » ; ↻ 27 nov. : « Hybride » ; ↻ 8 déc. 2026 : le menu « Calcul de la note »
     expect(c.etapes.echelle).toMatchObject({ reglee: false, info: 'à choisir' });
     await cliquerSansEcrire(page, 'chainePratique', 'echelle');
     expect(await dansLaVue(page, '#mat-echelle-id')).toBe(true);
@@ -388,7 +388,7 @@ test('Pratiques : sommative (Pondération à 70 %, puis 110 % critique) ; standa
     await attendreRepos(page);
     c = await lireChaine(page, 'chainePratique');
     expect(c.ids).toEqual(['methode', 'groupe-cours']);
-    expect(c.etapes.methode.info).toBe('Par spécifications');   // ↻ 3 déc. 2026 : une seule liste de noms de familles
+    expect(c.etapes.methode.info).toBe('Le nombre de tâches acceptables fixe la note');   // ↻ 3 déc. 2026 : une seule liste de noms de familles ; ↻ 8 déc. : le menu « Calcul de la note »
     expect(await page.evaluate((a) => document.querySelector('#chainePratique [data-etape="methode"]') !== a, avant)).toBe(true);
 
     await page.evaluate(() => initialiserModulePratiquesMateriel());
