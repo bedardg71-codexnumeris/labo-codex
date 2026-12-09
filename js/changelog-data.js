@@ -21,6 +21,23 @@
 
     var CHANGELOG = [
         {
+            // 1.270 (9 déc. 2026 : demandes n° 89, 97, 98, 99 et 100, et l'essai des lucioles en profondeur, réunis à l'assemblage du 9 déc.)
+            // PROPOSÉ par le fil d'assemblage, à valider par Grégoire avant la mise en ligne.
+            version: '1.270',
+            couleur: 'vert',
+            titre: 'Luciole prend son nom, et la note au dixième',
+            items: [
+                'L’application s’appelle maintenant Luciole&nbsp;: le nom, l’icône au point lumineux et le logo du pied de page. «&nbsp;À propos&nbsp;» se replie et porte «&nbsp;Par où commencer&nbsp;?&nbsp;».',
+                'La note s’arrondit au dixième partout&nbsp;: profil, liste, tableau de notation, PDF et export. Une demie monte (57,25 donne 57,3).',
+                'Dans le profil d’un·e élève, tu peux fixer toi-même la «&nbsp;Note retenue&nbsp;». La note calculée reste visible à côté, et le PDF de l’élève montre la note que tu as fixée.',
+                '«&nbsp;Par standards&nbsp;»&nbsp;: sous «&nbsp;En attente&nbsp;», une note provisoire calculée sur les seules cibles évaluées, par exemple «&nbsp;Provisoire&nbsp;: 72&nbsp;% sur 3 cibles de 5&nbsp;». Elle n’apparaît que sur tes écrans.',
+                'Mode anonymisé&nbsp;: dans l’en-tête, les groupes prennent des noms d’insectes, et les élèves des noms d’animaux.',
+                'Un·e élève peut changer de cours tant qu’il ou elle n’a ni évaluation ni présence.',
+                'L’export anonymisé pour la recherche retire aussi le programme, les services adaptés et les résultats ultérieurs. La table qui relie chaque code au vrai DA se télécharge à part, après une mise en garde.',
+                'Les lucioles de l’en-tête traversent maintenant l’écran en profondeur, avec un vol irrégulier. Tu peux toujours les régler dans les Préférences.'
+            ]
+        },
+        {
             // 1.269 (8 déc. 2026 : le nouveau look Luciole, mis en ligne pour être éprouvé ; demande n° 95) — titre et six lignes
             // validés par Grégoire le 8 déc. 2026 à 9 h 41 (« c'est bon ») ; logo, nom et police compris (ses choix de 9 h 40 et 10 h 39).
             version: '1.269',
