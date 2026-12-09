@@ -50,15 +50,14 @@ describe('en-tête épuré · la bande du haut', () => {
         expect(tranche(entete, '<h1 class="entete-logo">', '</h1>')).toMatch(/<img src="img\/luciole-logo-sur-sombre\.svg" alt="Luciole[^"]*" class="logo-entete logo-entete--luciole"/);
         expect(lire('img/labo-codex-logo-couleur-sur-sombre.svg')).toBe(lire('Logo/labo-codex-logo-couleur-sur-sombre.svg'));
     });
-    it('favicon et icône d\'accueil en couleur : sur-clair par défaut, sur-sombre pour les onglets sombres ; les copies de img/ = les originaux de Logo/', () => {
+    // ↻ 8 déc. 2026 (Grégoire, piste B) : l'icône Luciole, le point lumineux seul, la même pour les onglets clairs et sombres.
+    it('favicon et icône d\'accueil Luciole (le point lumineux) ; les copies de img/ = les originaux de Logo/', () => {
         const tete = tranche(html, '<head>', '</head>');
         const icones = [...tete.matchAll(/<link rel="(icon|apple-touch-icon)"[^>]*>/g)].map((m) => m[0]);
         expect(icones).toEqual([
-            '<link rel="icon" type="image/png" sizes="32x32" href="img/labo-codex-icone-couleur-sur-clair-32.png">',
-            '<link rel="icon" type="image/png" sizes="16x16" href="img/labo-codex-icone-couleur-sur-clair-16.png">',
-            '<link rel="icon" type="image/png" sizes="32x32" href="img/labo-codex-icone-couleur-sur-sombre-32.png" media="(prefers-color-scheme: dark)">',
-            '<link rel="icon" type="image/png" sizes="16x16" href="img/labo-codex-icone-couleur-sur-sombre-16.png" media="(prefers-color-scheme: dark)">',
-            '<link rel="apple-touch-icon" sizes="180x180" href="img/labo-codex-icone-application-couleur-ios-180.png">',
+            '<link rel="icon" type="image/png" sizes="32x32" href="img/luciole-icone-32.png">',
+            '<link rel="icon" type="image/png" sizes="16x16" href="img/luciole-icone-16.png">',
+            '<link rel="apple-touch-icon" sizes="180x180" href="img/luciole-icone-application-180.png">',
         ]);
         for (const lien of icones) {
             const f = lien.match(/href="img\/([^"]+)"/)[1];
