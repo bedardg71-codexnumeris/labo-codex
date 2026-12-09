@@ -1,0 +1,71 @@
+# Rapport — verdict WebKit et mise en ligne de la 1.270.0 (9 décembre 2026)
+
+**Issue : ARRÊT au balayage large (règle 17). Rien n'est parti.** `main` reste à `178165efd`, la 1.269.0 reste en ligne, le verdict complet n'a pas été lancé, les demandes n° 89, 97, 98, 99 et 100 restent ouvertes.
+
+**Branche** : `assemblage/1.270.0-2026-12-09`, sommet mesuré `7f3bd5032` (ce rapport s'ajoute par-dessus, sans toucher au code). **Base** : `origin/main` à `178165efd`.
+
+Deux motifs d'arrêt, chacun suffisant :
+
+1. **Un rouge hors de la délégation (règle 18, point 3)** : la bulle 10 du parcours « Je regarde… les cibles » (`js/parcours-cibles.js`, ligne 190) dit « sa note s'affiche : 69 % », et la bulle 11 (ligne 199) dit « La carte « Note du cours » donne 68,8 % : le profil garde la décimale que le tableau arrondit ». Depuis la note au dixième partout (#1076, demande n° 98), le tableau des cibles affiche **68,8 %** : la bulle 10 cite un chiffre que l'écran ne montre plus, et la bulle 11 explique un arrondi qui n'existe plus. C'est un fichier servi et des mots que les utilisateurs lisent (règle 13) : ni une retouche de banc, ni à corriger sans le oui de Grégoire.
+2. **La garde de mémoire** : le banc `parcours-4-recevoir-et-rendre-2026-11-09` (voie sans fichier, ligne 345) a figé deux fois 5 min ; mémoire libre 78 % → 42 %, compresseur à 3,6 M pages, sans redescente. La garde refuse tout banc suivant ; je ne l'ai pas forcée. Le balayage s'est arrêté à **77 bancs sur 129**.
+
+## 1. Ouverture
+
+| Mesure | Attendu | Mesuré |
+|---|---|---|
+| `origin/main` | `178165efd` | `178165efd` |
+| `origin/assemblage/1.270.0-2026-12-09` | `7f3bd5032` | `7f3bd5032` |
+| `main` ancêtre de la branche | oui | oui |
+| `version.json` | 1.270.0, build `1209-0706` | 1.270.0, build `1209-0706` |
+| Démarrage | Mac redémarré | 7 h 17, démarré depuis 2 min (charge 147, attendue sous 8 avant Vitest), sur secteur, 85 % de mémoire libre |
+
+Applications : Teams, Chrome et Drift fermés (seuls l'agent de Teams et son pilote audio tournent) ; l'application Claude ouverte (session pilotée à distance). Arbre à part : `../labo-codex-1.270.0`, branche locale `assemblage/1.270.0-2026-12-09`, `tests/node_modules` lié à celui de l'arbre principal (verrou identique à `main`).
+
+## 2. Vitest et bancs d'équivalence
+
+Vitest entier depuis `tests/` : **14 014 / 14 014**, 1 042 fichiers, 60 s. Un essai de plus que le compte du nuage (14 013) : sans doute celui de `0ee1ea16c`, ajouté après le compte (inférence, non vérifiée). Banc d'équivalence de la cumulative : **96 cas** verts ; du calcul hybride : **213 cas** verts.
+
+## 3. Balayage large (règle 17) — 77 / 129
+
+129 bancs : 115 dont le nom contient l'un des 26 mots du mandat, plus les 30 bancs `.spec.js` ajoutés ou modifiés par la branche (le 31ᵉ fichier modifié est `harness/vue-simple-modeles-actuels.reference.json`, qui n'est pas un banc), doublons retirés. Joués un à un sous WebKit, sous `caffeinate -i`, gardes de charge (6) et de mémoire (60 %) avant chacun, de 7 h 24 à 8 h 04. **69 verts, 8 rouges.** 52 bancs non joués (ordre alphabétique, à partir de `parcours-5…`). Outils et journaux : `~/Library/Caches/labo-codex-verdict/assemblage-1.270.0/`.
+
+### Trois bancs rouges déjà dans la base
+
+`demo-deja-ouverte-troisieme-groupe-2026-11-23` (deux essais), `groupe-nomme-son-cours-872b` (B), `lot-a-anonymisation-enregistre` (R5).
+
+### Quatre bancs rouges hors base : des attentes restées à l'entier
+
+Chaque valeur reçue, arrondie à l'entier, rend exactement l'attente : la valeur calculée n'a pas changé, seule la précision affichée (#1076) et la note provisoire (demande n° 99) ont changé. Aucun de ces bancs n'est touché par la branche.
+
+| Banc | Essai | Attendu → reçu |
+|---|---|---|
+| `je-regarde-cibles-2026-11-23` | A, 1180 × 820 et 820 × 1180 | `69 %` → `68,8 %` (ligne 315) |
+| `demo-par-standards-2026-11-22` | B, 1180 × 820 et 820 × 1180 | Girafe Lumineuse `78 %` → `77,5 %` (ligne 32) ; à 820, le premier essai a d'abord expiré à la création du cours (`harness/deux-temps-de-banc.js:156`), le second casse sur la note |
+| `par-standards-niveau-retenu` | lignes 64 et 130 | `81 %` → `81,3 %` ; `83 %` → `82,5 %` |
+| `par-standards-lots-3-4` | ligne 75 | la case de Yan Inventé porte en plus « Provisoire : 75 % sur 1 cible de 3 » (mots acceptés par Grégoire le 8 déc., 21 h 49) |
+| | ligne 126 | export : `P: 56` → `P: 56.3` |
+| | ligne 148 | `19 %` → `18,8 %` |
+
+Ces quatre-là relèveraient du point 2 de la règle 18 (retouche de banc seule, précédent au dépôt : la branche a déjà régénéré au dixième les constantes d'équivalence et `sentinelle-834`). Je ne les ai pas retouchés : le premier d'entre eux révèle le défaut du motif 1, qui arrête de toute façon, et une retouche aurait changé le sommet pour rien.
+
+### Un banc figé (non jugé)
+
+`parcours-4-recevoir-et-rendre-2026-11-09`, ligne 345 (voie sans fichier, 1180 px) : `page.selectOption` dépasse 300 s, deux fois. C'est le gel décrit au relais de la 1.269.0 (« le gel suit la mémoire accumulée, pas un banc précis ») : non lu comme un défaut, à rejouer seul après redémarrage.
+
+### Essais intermittents (rouges puis verts à la reprise)
+
+Un essai chacun dans `aide-exporter-archiver-893`, `cours-depuis-un-devis`, `evaluation-lot-2026-11-27`, `exports-2026-12-01`, `parcours-1-et-2-2026-11-08` ; deux dans `je-regarde-cours-2026-11-19` ; trois dans `entree-demo-2026-11-30`. Non mesurés sur `main`.
+
+## 4. Verdict
+
+Non lancé.
+
+## 5. Délégation (règle 18)
+
+Aucun cas pris. Les quatre bancs du § 3 auraient pu l'être (point 2) ; je les laisse au correctif pour qu'ils partent avec lui.
+
+## 6. Recommandation, pour la reprise
+
+1. **Pour Grégoire (mots)** : les bulles 10 et 11 de « Je regarde… les cibles ». Une proposition, à valider ou réécrire : bulle 10 « … sa note s'affiche : 68,8 %. … » ; bulle 11 à revoir entièrement, puisque le tableau et la carte du profil disent maintenant le même chiffre (par exemple « La carte « Note du cours » donne aussi 68,8 % : le tableau et le profil disent la même note. »). La sentinelle qui confronte `ParcoursCibles.textes` à la consigne (`CONSIGNE-2026-11-22-parcours-9-je-regarde.md`) devra suivre.
+2. **Dans le nuage** : retoucher les quatre bancs du § 3 au dixième, et chercher les autres textes servis qui citent une note entière ou parlent d'« arrondir » (`grep -rn "arrondi" js/parcours-*.js` et les autres parcours de la démo) ; le balayage n'a pas atteint les 52 bancs restants, dont `parcours-5` à `parcours-9`, `vue-simple-*`, `tableau-*` et `suivi-*`, qui pourraient porter le même écart.
+3. **Sur le Mac** : redémarrage, puis reprise de ce mandat depuis l'étape 3 sur le nouveau sommet (balayage complet, 129 bancs, avec un redémarrage prévu vers 80 bancs ; puis le verdict, de préférence juste après un redémarrage).
