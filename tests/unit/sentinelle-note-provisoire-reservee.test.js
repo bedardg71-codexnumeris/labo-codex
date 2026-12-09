@@ -30,6 +30,8 @@ const EXCEPTIONS = [
     { fichier: 'index.html', contient: '(en pratique alternative de notation, la note provisoire)', nb: 1, motif: PRATIQUE_ALTERNATIVE },
     { fichier: 'js/changelog-data.js', contient: 'en tête de sa rétroaction et sa note provisoire', nb: 1, motif: 'Nouvelles déjà publiées' },
     { fichier: 'js/changelog-data.js', contient: 'Le bloc «&nbsp;Note provisoire&nbsp;» y garde', nb: 1, motif: 'Nouvelles déjà publiées' },
+    // 1.270 (9 déc. 2026) : la note provisoire de « Par standards », une pratique alternative (demande n° 99).
+    { fichier: 'js/changelog-data.js', contient: 'une note provisoire calculée sur les seules cibles évaluées', nb: 1, motif: PRATIQUE_ALTERNATIVE },
     { fichier: 'js/profil-etudiant-sections-affichage.js', contient: 'Note provisoire', nb: 3, motif: PRATIQUE_ALTERNATIVE },
     { fichier: 'index.html', contient: 'ou de « Note provisoire » (pratique alternative), et retire la liste', nb: 1, motif: PRATIQUE_ALTERNATIVE },
     { fichier: 'js/accompagnement-contenu-terme.js', contient: 'ou de « Note provisoire » (pratique alternative), et ne listent plus', nb: 1, motif: PRATIQUE_ALTERNATIVE },
