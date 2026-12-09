@@ -86,7 +86,7 @@ test('le tableau : la case montre le niveau retenu, « Données insuffisantes »
     const lea = rangee(page, 'Léa Imaginaire');
     await expect(lea.locator('.tc-case')).toHaveText(['Données insuffisantes', 'Données insuffisantes', 'Données insuffisantes']);
     await expect(lea.locator('.tc-cellule-note')).toHaveText('En attenteAnalyser, Structurer, Dissertation');   // l'évaluation à 95 n'est pas lue
-    await expect(rangee(page, 'Yan Inventé').locator('.tc-cellule-note')).toHaveText('En attenteStructurer, Dissertation');
+    await expect(rangee(page, 'Yan Inventé').locator('.tc-cellule-note')).toHaveText('En attenteStructurer, DissertationProvisoire : 75 % sur 1 cible de 3');   // demande n° 99 : la note provisoire, mots acceptés par Grégoire (8 déc., 21 h 49);
     await expect(page.locator('.tc-legende').first()).toHaveText('Une case montre le niveau retenu : le meilleur niveau inscrit, qui ne redescend pas. Le petit nombre dit combien d’inscriptions elle porte.');
     // La cible tactile d'une case sans donnée : 44 px au moins, dans les deux sens.
     const boite = await lea.locator('.tc-case').first().boundingBox();
@@ -132,16 +132,16 @@ test('les lecteurs : la liste écrit « — » (jamais « 0 % »), l\'export dit
             pratiqueNom: 'Par standards fictive', notesFinales: false }, window.simulerIndices);
         return { csv, icp: window.db.getSync(T + '_indicesCP') };
     }, { T });
-    expect(r.icp[ZOE].actuel).toMatchObject({ P: 56, noteConstructible: true });
+    expect(r.icp[ZOE].actuel).toMatchObject({ P: 56.3, noteConstructible: true });   // #1076 : au dixième
     expect(r.icp[LEA].actuel).toMatchObject({ noteConstructible: false });
     const lignes = r.csv.split('\r\n');
-    expect(lignes.find(l => l.startsWith(ZOE))).toContain(',56,provisoire,');
+    expect(lignes.find(l => l.startsWith(ZOE))).toContain(',56.3,provisoire,');
     expect(lignes.find(l => l.startsWith(LEA))).toContain(',,"non constructible – Pas encore de note : les cibles « Analyser », « Structurer », « Dissertation » sont sans donnée.');
     await page.evaluate(() => { window.afficherSection('suivi'); window.afficherSousSection('suivi-liste'); });
     const lea = page.locator('#tbody-suivi-liste tr', { hasText: 'Imaginaire' });
     await expect(lea).toBeVisible();
     await expect(lea).not.toContainText(ZERO_POURCENT);   // Léa a une copie (C à 100 %) et aucune note : P se lit « — »
-    await expect(page.locator('#tbody-suivi-liste tr', { hasText: 'Fictive' })).toContainText('56 %');
+    await expect(page.locator('#tbody-suivi-liste tr', { hasText: 'Fictive' })).toContainText('56,3 %');
     await expect(page.locator('#moy-p')).toHaveText('moy=56 %');   // Léa n'entre pas dans la moyenne
 });
 
@@ -149,7 +149,7 @@ test('l\'arrêt des notes : « Notes finales » cochée, une cible sans donnée 
     await installer(page, { configuration: { notesFinales: true } });
     await ouvrirTableau(page);
     await expect(rangee(page, 'Léa Imaginaire').locator('.tc-cellule-note')).toHaveText('0 %');   // un vrai 0 : décidé à l'arrêt
-    await expect(rangee(page, 'Yan Inventé').locator('.tc-cellule-note')).toHaveText('19 %');     // 75 ÷ 4 = 18,75
+    await expect(rangee(page, 'Yan Inventé').locator('.tc-cellule-note')).toHaveText('18,8 %');     // 75 ÷ 4 = 18,75 → 18,8 (#1076 : au dixième, la demie monte)
     await expect(page.locator('.tc-legende', { hasText: 'Notes finales' })).toBeVisible();
     const csv = await page.evaluate(({ T }) => window._exportResultats.genererCSVSynthese(window.db.getSync(T + '_groupeEtudiants'),
         { groupe: '01', cours: 'FRA101', trimestre: 'A2026', pratiqueId: 'cib-34', pratiqueCode: 'STD', pratiqueNom: 'Par standards fictive', notesFinales: true }, window.simulerIndices), { T });

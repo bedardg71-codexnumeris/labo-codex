@@ -29,8 +29,8 @@ const ORIENTATIONS = [[1180, 820], [820, 1180]];
 const TAILLES_A = [[1180, 900], [820, 1180]];
 const CIBLES = [['La lecture stratégique', 'Poids 25 · 25 %'], ['La lecture analytique', 'Poids 30 · 30 %'], ['Le plan', 'Poids 10 · 10 %'],
     ['La rédaction', 'Poids 25 · 25 %'], ['La révision', 'Poids 10 · 10 %']];
-const NOTES_DES_NEUF = [['Girafe Lumineuse', '78 %'], ['Panthère Cordiale', '95 %'], ['Tortue Prévenante', '55 %'], ['Chouette Charmante', '65 %'],
-    ['Kangourou Taquin', '43 %'], ['Colibri Radieux', '71 %'], ['Tigre Patient', '66 %'], ['Zèbre Gentil', '81 %'], ['Écureuil Joueur', '54 %']];
+const NOTES_DES_NEUF = [['Girafe Lumineuse', '77,5 %'], ['Panthère Cordiale', '95 %'], ['Tortue Prévenante', '55 %'], ['Chouette Charmante', '65 %'],
+    ['Kangourou Taquin', '42,5 %'], ['Colibri Radieux', '71,3 %'], ['Tigre Patient', '66,3 %'], ['Zèbre Gentil', '81,3 %'], ['Écureuil Joueur', '53,8 %']];
 const MARMOTTE = '9700001';
 
 const groupesDeLEntete = (page) => page.evaluate(() => [...document.querySelectorAll('#selectGroupeCoursHeader optgroup[label="Groupe-cours"] option')]
@@ -138,7 +138,7 @@ for (const [L, H] of ORIENTATIONS) {
         });
         await expect(caseDe(page, MARMOTTE, 'demo-cible-ls').locator('.tc-case-niveau')).toHaveText('3');
         await expect(caseDe(page, MARMOTTE, 'demo-cible-ls').locator('.tc-case-compte')).toHaveText('3');
-        expect(await texte(rangee(page, 'Marmotte Pétillante').locator('.tc-note-valeur'))).toBe('69 %');
+        expect(await texte(rangee(page, 'Marmotte Pétillante').locator('.tc-note-valeur'))).toBe('68,8 %');
         await caseDe(page, MARMOTTE, 'demo-cible-ls').click();
         await expect(fenetre.locator('.tc-retenu-niveau')).toContainText('Acquis');
         const entrees = fenetre.locator('.tc-historique-liste .tc-entree');

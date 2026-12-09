@@ -310,9 +310,9 @@ for (const [L, H] of TAILLES) {
         expect(await inscriptionsDeMarmotte(page)).toHaveLength(3);
         await fenetre(page).locator('.modal-actions [data-tc="fermer"]').click();
 
-        // ---- 10 · La note du cours : 69 %.
+        // ---- 10 · La note du cours : 68,8 % (#1076 : au dixième).
         await bulleEst(page, 9, -1, { boutons: ['Suivant'], contour: false });
-        expect(await texte(rangee(page).locator('.tc-note-valeur'))).toBe('69 %');
+        expect(await texte(rangee(page).locator('.tc-note-valeur'))).toBe('68,8 %');
         expect(await texte(page.locator('.tc-tableau thead .tc-col-note'))).toBe('Note');
         await dansLaBulle(page, 'Suivant').click();
 

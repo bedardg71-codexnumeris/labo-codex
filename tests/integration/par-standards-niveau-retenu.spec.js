@@ -66,10 +66,10 @@ test('la fiche : la question, « Garder la règle actuelle » n\'écrit rien, «
     page.on('pageerror', (e) => erreurs.push(e.message));
     await installer(page, AVEC_ZOE());
 
-    // Avant : le tableau retient 4 pour Zoé sur « Analyser » ; note (100 + 75 + 2 × 75) ÷ 4 = 81,25 → 81 %.
+    // Avant : le tableau retient 4 pour Zoé sur « Analyser » ; note (100 + 75 + 2 × 75) ÷ 4 = 81,25 → 81,3 % (#1076 : au dixième, la demie monte).
     await page.evaluate(() => { window.afficherSection('evaluations'); window.afficherSousSection('evaluations-liste'); window.TableauNotation.afficher(); });
     await expect(rangee(page, 'Zoé Fictive').locator('.tc-case[data-cible="cible_a"] .tc-case-niveau')).toHaveText('4');
-    await expect(rangee(page, 'Zoé Fictive').locator('.tc-note-valeur')).toHaveText('81 %');
+    await expect(rangee(page, 'Zoé Fictive').locator('.tc-note-valeur')).toHaveText('81,3 %');
 
     // La fiche : la question et ses deux réponses, mots pour mots ; « le meilleur » coché ; rien d'écrit.
     await page.evaluate(() => window.ouvrirReglagesPratique('cib-nr'));
@@ -103,7 +103,7 @@ test('la fiche : la question, « Garder la règle actuelle » n\'écrit rien, «
     // Le tableau suit : 2 pour Zoé ; (50 + 75 + 150) ÷ 4 = 68,75 → 69 % ; la légende dit la règle ; l'historique, le niveau plus élevé.
     await page.evaluate(() => { window.afficherSection('evaluations'); window.afficherSousSection('evaluations-liste'); window.TableauNotation.afficher(); });
     await expect(rangee(page, 'Zoé Fictive').locator('.tc-case[data-cible="cible_a"] .tc-case-niveau')).toHaveText('2');
-    await expect(rangee(page, 'Zoé Fictive').locator('.tc-note-valeur')).toHaveText('69 %');
+    await expect(rangee(page, 'Zoé Fictive').locator('.tc-note-valeur')).toHaveText('68,8 %');
     await expect(page.locator('.tc-legende').first()).toHaveText('Une case montre le niveau retenu : le dernier niveau inscrit. Le petit nombre dit combien d’inscriptions elle porte.');
     await rangee(page, 'Zoé Fictive').locator('.tc-case[data-cible="cible_a"]').click();
     await expect(page.locator('.tc-fenetre .tc-retenu-plus-haut')).toHaveText('Un niveau plus élevé, 4 · Avancé (le 1er octobre 2026), a déjà été démontré : le niveau retenu est le plus récent.');
@@ -170,10 +170,10 @@ test('dans la démo, en vue simple : inscrire un niveau plus bas, changer la rè
     await expect(page.locator('#simple-pratique-contenu .vs-succes')).toHaveText('Règle enregistrée.');
     await expect(bloc.locator('.vs-valeur')).toHaveText('Le niveau le plus récent de chaque cible');
 
-    // Le tableau suit : 2, et (50 × 25 + 100 × 30 + 75 × 10 + 100 × 25 + 75 × 10) ÷ 100 = 82,5 → 83 %.
+    // Le tableau suit : 2, et (50 × 25 + 100 × 30 + 75 × 10 + 100 × 25 + 75 × 10) ÷ 100 = 82,5 % (#1076 : au dixième).
     await onglet('resultats');
     await expect(pantere.locator('.tc-case-niveau').first()).toHaveText('2');
-    await expect(pantere.locator('.tc-note-valeur')).toHaveText('83 %');
+    await expect(pantere.locator('.tc-note-valeur')).toHaveText('82,5 %');
     await pantere.locator('.tc-case').first().click();
     await expect(page.locator('.tc-fenetre .tc-retenu-plus-haut')).toHaveText(/^Un niveau plus élevé, 4 · Avancé \(le .+\), a déjà été démontré : le niveau retenu est le plus récent\.$/);
     await page.locator('.tc-fenetre button', { hasText: 'Fermer' }).click();
