@@ -61,3 +61,28 @@ Sommet attendu : le commit qui ajoute cette section (sha au lancement) ; `origin
 
 5. Vert : comme l'étape 5 du premier mandat, build `1209-0944`. Rapport : section « Seconde reprise » au même fichier.
 ```
+
+## Troisième reprise, après le verdict rouge de 14 h 06 (pulsation de « Description », P au dixième, six bancs)
+
+Le verdict complet (rapport `fb66d6660`) a rendu 13 rouges hors base dans 8 bancs. Corrigé dans le nuage :
+- **Parcours « Évaluer »** : depuis « Conversion » (#1277), l'étiquette « Description » n'était plus dans la partie visible de la liste quand le parcours la faisait pulser. Le parcours amène maintenant l'étiquette visée dans la liste avant de la faire pulser (`js/parcours-evaluer.js`, `js/materiel-dissection.js`, export `amenerEtiquette`), commit `92964544c`.
+- **`seuils-une-source`** : mesuré, c'est la note au dixième (#1076, voulue) : la fiche de Jovial Castor a P à 64,9 %, qui s'affichait 65 % et passait le repère à l'unité ; elle passe maintenant sous « < 65 ». Le banc attend cette seule pastille, « P 64,9 % R ».
+- **Six bancs restés à l'ancien état** : `golden-master-procedural-L2-0` (P STD 81,5, P SOM 77,9), `pratiques-898-echelle-a-l-adoption` (export au dixième), `niveau-sans-seuils` (87,5), `materiel-dissection-1` et `materiel-dissection-sous-total-2026-11-13` (18 étiquettes), `chaines-etapes-1149-lot-3b` (trois libellés du menu « Calcul de la note » : « Tous les résultats comptent, chacun à son poids », « Une sélection de résultats compte, avec les obligatoires », « Le nombre de tâches acceptables fixe la note »).
+
+Sous Chromium : ces huit bancs verts. Release refaite en `--build-only` : 1.270.0, build `1209-1421`. Vitest 14 014 / 14 014.
+
+```
+Mandat : troisième reprise du verdict WebKit et de la mise en ligne de la 1.270.0. Mac REDÉMARRÉ juste avant, sur secteur, Chrome, Teams et Drift fermés. Feu vert de Grégoire (9 déc., 7 h 11) : vert = en ligne sans l'attendre ; au moindre rouge hors de la délégation, rien ne part. Règles 17 et 18 de `PROTOCOLE.md`. Aucun nom d'élève réel. La garde de mémoire n'est jamais forcée.
+
+Sommet attendu : le commit qui ajoute cette section (sha au lancement) ; `origin/main` attendu `178165efd`. Ne refais pas la release. Fichiers servis changés depuis ton rapport `fb66d6660` : `js/parcours-evaluer.js`, `js/materiel-dissection.js`, et les quatre points de version (`index.html` re-jetonné).
+
+1. Ouverture : `git fetch` ; deux sommets, `main` ancêtre (un écart : arrêt, rapport). Mémoire libre, secteur, heure. Arbre `../labo-codex-1.270.0` en avance rapide, propre.
+
+2. Sous WebKit, un à un : `je-regarde-evaluer-2026-11-18`, `seuils-une-source`, `golden-master-procedural-L2-0`, `pratiques-898-echelle-a-l-adoption`, `niveau-sans-seuils`, `materiel-dissection-1`, `materiel-dissection-sous-total-2026-11-13`, `chaines-etapes-1149-lot-3b`, puis les bancs dont le nom contient `dissection` ou `parcours-evaluer`. Un rouge hors base : arrêt, rapport. Puis Vitest entier et les deux bancs d'équivalence.
+
+3. Mémoire libre sous 70 % après l'étape 2 : pousse le rapport, arrête-toi et dis-le (redémarrage, puis verdict sur le même sommet). Sinon, enchaîne.
+
+4. Verdict complet sous WebKit (`pas.sh` ; le 8b par `node verdict-pas-a-pas.mjs <racine> jouer 8 20 b` ; un demi-morceau coupé par le chien de garde se rejoue par la même commande directe), sous `caffeinate -i`, une seule suite à la fois. Rouges connus : la base. Délégation : règle 18. Si la garde de mémoire refuse un morceau : pousse le rapport avec le dernier demi-morceau joué et arrête-toi (reprise après redémarrage au demi-morceau suivant).
+
+5. Vert : comme l'étape 5 du premier mandat, build `1209-1421`. Rapport : section « Troisième reprise » au même fichier.
+```
