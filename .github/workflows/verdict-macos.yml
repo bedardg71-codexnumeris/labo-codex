@@ -1,0 +1,148 @@
+# ESSAI — le verdict WebKit complet sur des Mac de GitHub (9 déc. 2026)
+#
+# Décision de Grégoire (9 déc. 2026, fil « Décider du verdict dans le nuage ») :
+# essayer un runner macOS, comparé au verdict du Mac sur le même commit. Le Mac
+# reste le juge du push ; ce workflow ne juge rien qui compte tant que Grégoire
+# n'a pas décidé. Il ne vit QUE sur la branche `essai/verdict-macos` et ne se
+# déclenche que là (jamais sur `main`, jamais sur une pull request).
+#
+# Pourquoi macOS : le WebKit de Playwright sous Linux n'est pas celui du Mac
+# (fiche 37, lot/verdict-github-juge : même commit vert puis rouge ; 44 rouges
+# hors liste sur la 1.268.0). Sur macOS, c'est le même navigateur que sur le
+# Mac de Grégoire : le jugement se fait donc contre la liste du Mac
+# (scripts/playwright-baseline.json), pas contre la liste Linux, et sans
+# PW_EXCLURE_WEBKIT_LINUX (les cinq essais exclus sous Linux sont joués ici).
+#
+# Les machines : runners standard `macos-15` (M1, 3 cœurs, 7 Go), gratuits pour
+# un dépôt public ; 5 tâches macOS simultanées au plus sur un compte gratuit.
+# 10 morceaux, 5 à la fois : un morceau lent ne retient pas toute la file.
+# Durée : INCONNUE, c'est ce que l'essai mesure.
+
+name: Essai verdict macOS
+run-name: "Essai verdict macOS — ${{ github.sha }}"
+
+on:
+  push:
+    branches: [essai/verdict-macos]
+  workflow_dispatch:
+
+concurrency:
+  group: essai-verdict-macos-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TOTAL: "10"
+
+jobs:
+  playwright:
+    name: WebKit macOS ${{ matrix.morceau }}/10
+    runs-on: macos-15
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        morceau: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: tests/package-lock.json
+
+      - name: Install dependencies
+        working-directory: tests
+        run: npm ci
+
+      - name: Machine
+        shell: bash
+        run: |
+          machine="$(sysctl -n machdep.cpu.brand_string), $(sysctl -n hw.ncpu) cœurs, $(( $(sysctl -n hw.memsize) / 1073741824 )) Go, macOS $(sw_vers -productVersion)"
+          echo "Machine : $machine"
+          echo "## Morceau ${{ matrix.morceau }} — $machine" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Navigateur WebKit
+        working-directory: tests
+        run: npx playwright install webkit
+
+      - name: Suite Playwright (WebKit macOS)
+        id: suite
+        working-directory: tests
+        shell: bash
+        env:
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.morceau }}.zip
+        run: |
+          filtres=$(node ../scripts/morceau-playwright.mjs ${{ matrix.morceau }} "$TOTAL")
+          debut=$(date +%s)
+          code=0
+          npm run test:int -- $filtres --reporter=blob,list || code=$?
+          duree=$(( ($(date +%s) - debut) / 60 ))
+          echo "Morceau ${{ matrix.morceau }} : code $code, $duree min de suite."
+          echo "Suite : code $code, **$duree min**." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rapport du morceau
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-${{ matrix.morceau }}
+          path: tests/blob-report/
+          if-no-files-found: error
+          retention-days: 7
+
+  verdict:
+    name: Verdict macOS (liste du Mac)
+    needs: playwright
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: tests/package-lock.json
+
+      - name: Install dependencies
+        working-directory: tests
+        run: npm ci
+
+      - name: Rapports des morceaux
+        uses: actions/download-artifact@v4
+        with:
+          pattern: blob-*
+          merge-multiple: true
+          path: tests/rapports-morceaux
+
+      - name: Compter les morceaux
+        working-directory: tests
+        shell: bash
+        run: |
+          recus=$(find rapports-morceaux -name '*.zip' 2>/dev/null | wc -l | tr -d ' ')
+          echo "Rapports reçus : $recus sur $TOTAL."
+          [ "$recus" = "$TOTAL" ] || { echo "::error::$recus rapport(s) sur $TOTAL — verdict NON JUGÉ"; echo "## ✗ NON JUGÉ — $recus rapport(s) sur $TOTAL" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+
+      - name: Fusionner et juger contre la liste du Mac
+        working-directory: tests
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: rapport.json
+        run: |
+          npx playwright merge-reports --config playwright.config.js --reporter=json rapports-morceaux
+          node ../scripts/juger-rapport-playwright.mjs rapport.json ../scripts/playwright-baseline.json
+
+      - name: Garder le rapport fusionné
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-fusionne
+          path: tests/rapport.json
+          retention-days: 14
