@@ -1,6 +1,8 @@
 # Rapport — verdict WebKit et mise en ligne de la 1.269.0 (8 décembre 2026)
 
-**Issue : ARRÊT au balayage large (règle 17). Rien n'est parti.** `main` reste à `bf22d44fa`, la 1.268.0 reste en ligne, le verdict complet n'a pas été lancé, la demande n° 95 reste ouverte.
+**Issue finale (quatrième reprise, 9 déc. 2026, 6 h 14) : LA 1.269.0 EST EN LIGNE**, `main` avancé à `5f9029638` (§ Q). Ci-dessous, l'issue du premier passage, conservée telle quelle.
+
+**Issue du premier passage : ARRÊT au balayage large (règle 17). Rien n'est parti.** `main` reste à `bf22d44fa`, la 1.268.0 reste en ligne, le verdict complet n'a pas été lancé, la demande n° 95 reste ouverte.
 
 **Branche** : `essai/accueil-aujourdhui`, sommet jugé `b3f94ead6` (ce rapport s'ajoute par-dessus, sans toucher au code). **Base** : `origin/main` à `bf22d44fa`.
 
@@ -254,3 +256,37 @@ Ce rouge ne relève ni de la règle 18.1 (vert sur `main`) ni de la règle 18.2 
 À corriger dans le nuage : le placement de la bulle « Ta grille, pas à pas » à 1180 × 820 dans l'exemple étiqueté, avec Luciole. Puis reprendre ce mandat à l'étape 2 sur le nouveau sommet (les quatre bancs deux fois, `jeu-fourni-operations` une fois).
 
 Relevés hors dépôt : `~/Library/Caches/labo-codex-verdict/assemblage-1.269.0/troisieme/` (`quatre.tsv`, `journaux/`).
+
+---
+
+## Q. Quatrième reprise (8 déc., 19 h 06, au 9 déc., 6 h 14) : VERT, EN LIGNE
+
+**Issue : la 1.269.0 est en ligne.** `main` avancé en avance rapide de `bf22d44fa` à `5f9029638`, poussé le 9 déc. à 6 h 14 depuis `../labo-codex-1.269.0` (`git push origin HEAD:main`, sans `--no-verify`). Demande n° 95 marquée fusionnée par GitHub (11 h 14 UTC). Netlify : déploiement `6b19381c901670925946c838`, `commit_ref` `5f9029638`, publié à 6 h 14 ; son permalien sert `version.json` 1.269.0, build `1208-1821`, et l'en-tête porte le logo Luciole (`img/luciole-logo-sur-sombre.svg`) ; `index.html`, `styles.css`, `js/main.js`, `js/changelog-data.js`, `version.js`, `version.json` et le logo identiques octet pour octet à l'arbre.
+
+### Q1. Ouverture et étapes 2 à 4
+
+Sommet jugé d'abord `8dce40a16`, `origin/main` `bf22d44fa`, inchangés à chaque ouverture. Étape 2 : neuf passages verts (`dissection-ipad`, `carte-aide-materiel` — I1 passe —, `seuils-une-source`, `barre-outils-compacte`, deux fois chacun ; `jeu-fourni-operations` une fois). Étape 3 : Vitest 13 899 / 13 899 (1 025 fichiers), équivalences cumulative et hybride vertes.
+
+Étape 4, balayage large : **102 / 102 bancs**, sur trois ouvertures (deux arrêts par la garde de mémoire, 19 h 50 et 20 h 28, Mac redémarré chaque fois). Rouges, tous dans la base : `demo-deja-ouverte-troisieme-groupe`, `nous-faisons-recevoir` (voie des fichiers), `palette-evaluation-compacte:308`, `parcours-8-commentaires:623`. Intermittents verts au second essai : `palette-evaluation-compacte:371`, `palette-evaluation-un-defilement-1214`, `palette-retroaction-compacte`, `parcours-1-et-2`, `parcours-5-monter-ton-cours`, `nous-faisons-recevoir:325`, `parcours-fleches`, `presences-lot-d-enregistrement`. Le gel d'un essai (5,0 min, compresseur à ~2,7 M pages sans redescente) a touché `nous-faisons-evaluer` puis `nous-faisons-recevoir:325` : il suit la mémoire accumulée, pas un banc (joué seul après redémarrage, `nous-faisons-evaluer` passe 5 / 5 en 2,2 min).
+
+### Q2. Verdict complet sur `8dce40a16`
+
+Joué de 20 h 59 à 0 h 05, avec un arrêt de la garde de mémoire après 4b (21 h 30, 63 → 52 %) et un redémarrage ; de 5a à 20b, mémoire stable entre 83 et 85 %. 5b et 11a coupés à 8 min par le chien de garde, verts rejoués en direct ; 8b en direct. Jeton **code 1** : 2 133 essais, 2 086 verts, 28 au second essai, 19 rouges dont 18 connus, 67 sautés.
+
+**Seul rouge hors base : `seuils-une-source:117`** (1b), la pastille en orange brûlé à 4,12 puis 4,37:1 (deux essais, deux valeurs). Seul, le banc passe 4 / 4.
+
+### Q3. Délégation, règle 18 point 2 : retouche de banc (`5f9029638`)
+
+Cause mesurée par une sonde (WebKit) : basculer `mode-clair` lance la transition de fond de `.etudiant-suivi-item` (0,2 s). Pendant celle-ci, `getComputedStyle` rend le fond en `oklab(…)`, que `MESURER_CONTRASTE` lit comme des octets ; 480 ms plus tard, `color(srgb …)`, bien lu. Sous la charge du verdict, la mesure tombait dans la fenêtre. Remède : `basculer()` attend la fin des transitions CSS avant de mesurer (précédents au dépôt : `presences-lot-d-enregistrement`, `fiche-composee`). **Aucun fichier servi ne change** ; seuils, couleurs et 4,5:1 inchangés. Preuve courte : 24 / 24 à quatre ouvriers avec le remède. Le commit a changé le sommet : verdict repris de zéro.
+
+### Q4. Verdict complet sur `5f9029638` : VERT
+
+Relancé à 0 h 12 (après un refus de la garde de charge à 14,5 : `mediaanalysisd` et le crochet de push), arrêté par la garde de mémoire après 4a (0 h 42, 80 → 53 % : relancé sans redémarrage, juste après le banc à quatre ouvriers) ; Mac redémarré, repris à 4b à 4 h 09 (89 %), fini à 6 h 13, mémoire stable entre 81 et 86 %. 13a coupé à 8 min, vert rejoué en direct ; 8b en direct. 1b vert : `seuils-une-source` passe.
+
+Jeton **code 0** : 2 133 essais, 2 084 verts, 32 au second essai, **17 rouges, tous connus**, 67 sautés. Verts au second essai hors base (instables, tolérés par le juge) : notamment `texte-troue-reperes-enonces`, `comptes-erreurs-stock-1142` (deux), `presences-lot-d-enregistrement`, `palette-evaluation-compacte` (bulle d'aide générale), `exports-2026-12-01` ; cause non cherchée, rien d'inscrit.
+
+### Q5. Ce qui n'est pas jugé
+
+Le verdict de GitHub (WebKit Linux) : run 48289378252 en cours à la clôture, non attendu. Safari réel et l'iPad. `app.codexnumeris.org` lui-même (derrière Cloudflare Access, non contourné).
+
+Relevés hors dépôt : `~/Library/Caches/labo-codex-verdict/assemblage-1.269.0/quatrieme/` (`verdict.log`, `balayage.tsv`, `jeton-8dce40a16.json`, `etat-8dce40a16.json`, `ETAPE-19h50.md`) ; passages : `~/Library/Caches/labo-codex-verdict/passages-verdict.tsv`.
