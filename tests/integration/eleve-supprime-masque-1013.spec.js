@@ -120,7 +120,9 @@ async function lireExportRecherche(page) {
         HTMLAnchorElement.prototype.click = function () {};
         try {
             const r = await exporterFormatRecherche({ cleSecrete: 'banc-1013' });
-            const table = JSON.parse(await blobs[1].text());
+            // #1060 (8 déc. 2026) : la table ne se télécharge plus ; elle est gardée sous `tableCorrespondance_<trimestre>`.
+            const trimestre = (db.getSync('trimestres', []) || []).find((t) => t.actif) || db.getSync('trimestres', [])[0];
+            const table = db.getSync('tableCorrespondance_' + trimestre.id, null);
             return { nbEvaluations: r.nbEvaluations, nbPresences: r.nbPresences, sonDA: Object.values(table.correspondances).includes(da) };
         } finally {
             URL.createObjectURL = origine;

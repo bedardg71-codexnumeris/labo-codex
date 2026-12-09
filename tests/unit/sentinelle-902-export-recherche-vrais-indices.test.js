@@ -53,7 +53,8 @@ function storeDuBanc() {
 async function exporter(store, globauxEnPlus) {
     const blobs = [];
     function Blob(parts) { blobs.push(parts.join('')); }
-    const banc = monter(store || storeDuBanc(), {
+    const donnees = store || storeDuBanc();
+    const banc = monter(donnees, {
         modules: ['js/indices.js', 'js/trimestres.js'],
         globaux: {
             // Le `document` du banc sait déjà créer un lien cliquable ; on ne fournit que ce que le navigateur apporte.
@@ -64,8 +65,10 @@ async function exporter(store, globauxEnPlus) {
     try {
         const resultat = await banc.win.exporterFormatRecherche({ cleSecrete: 'CLE-DE-BANC-0123456789abcdefghij' });
         expect(resultat, JSON.stringify(resultat)).toMatchObject({ success: true });
-        expect(blobs.length, 'le fichier anonymisé et la table de correspondance').toBe(2);
-        return { texte: blobs[0], fichier: JSON.parse(blobs[0]), table: JSON.parse(blobs[1]) };
+        // #1060 (8 déc. 2026) : seul le fichier anonymisé se télécharge ; la table reste gardée dans l'application.
+        expect(blobs.length, 'le fichier anonymisé seul').toBe(1);
+        const table = Object.entries(donnees).find(([k]) => k.startsWith('tableCorrespondance_'))[1];
+        return { texte: blobs[0], fichier: JSON.parse(blobs[0]), table };
     } finally {
         banc.restaurerHorloge();
     }
@@ -122,7 +125,7 @@ describe('#902 — indices_finaux porte les valeurs stockées', () => {
         expect(fichier.calculs.unites).toMatch(/note_constructible/);
         // 1.147.1 : depuis #743 (lot D), A_final peut aussi valoir null — la note le dit aux chercheurs.
         expect(fichier.calculs.unites).toMatch(/A_final vaut null/);
-        expect(fichier.meta.version_format).toBe('1.3'); // 1.1 = #902 ; 1.2 = #913 (resultats_ulterieurs, additif) ; 1.3 = #1152 (nb_PS, additif)
+        expect(fichier.meta.version_format).toBe('1.4'); // 1.4 = lot du 6 déc. 2026 (#1249, #1074, #1061, #584) ; 1.1 = #902 ; 1.2 = #913 (resultats_ulterieurs, additif) ; 1.3 = #1152 (nb_PS, additif)
     });
 });
 
@@ -158,7 +161,8 @@ describe('#902 — le fichier anonymisé reste anonyme', () => {
  */
 describe('#908 — l\'en-tête du fichier dit ce que l\'application calcule', () => {
     // Les clés du fichier AVANT #908 (le diff du lot ne touche que des valeurs : mesuré sur le fichier produit).
-    const CLES_META = ['version_monitorage', 'version_format', 'date_export', 'trimestre', 'anonymisation'];
+    // 6 déc. 2026 (format 1.4) : +3, `champs_retires` (#1074), `champs_ajoutes` (#584) et `notes_format` — le fichier dit lui-même ce qui a changé.
+    const CLES_META = ['version_monitorage', 'version_format', 'champs_retires', 'champs_ajoutes', 'notes_format', 'date_export', 'trimestre', 'anonymisation'];
     const CLES_CALCULS = ['description', 'formules', 'snapshots_hebdomadaires', 'unites', 'indices_finaux', 'performance_par_critere'];
 
     // La version du dépôt, lue là où `release.mjs` l'écrit — jamais une constante recopiée ici.
@@ -198,7 +202,7 @@ describe('#908 — l\'en-tête du fichier dit ce que l\'application calcule', ()
         expect(Object.keys(fichier.meta)).toEqual(CLES_META);
         expect(Object.keys(fichier.calculs)).toEqual(CLES_CALCULS);
         expect(Object.keys(fichier.calculs.formules)).toEqual(['indice_A', 'indice_C', 'indice_P']);
-        expect(fichier.meta.version_format).toBe('1.3');
+        expect(fichier.meta.version_format).toBe('1.4');
     });
 });
 

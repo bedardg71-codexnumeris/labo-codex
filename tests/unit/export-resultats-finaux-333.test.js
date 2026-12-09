@@ -115,3 +115,36 @@ describe('#333 — câblage UI', () => {
         expect(indexHtml).toContain('data-action="exporterSyntheseResultatsCSV"');
     });
 });
+
+// #1073 (6 déc. 2026) — les colonnes Groupe et Cours sortaient vides hors de la démo : la fiche de cours d'aujourd'hui
+// range son nom sous `nomCours` et n'a pas de numéro de groupe. Mesuré sous Chromium dans un espace vide (classe de banc).
+// Break-test joué le 6 déc. : sans `nomCours` au contexte, ou sans le repli sur la fiche de l'élève, ces essais rougissent.
+describe('#1073 — les colonnes Groupe et Cours du CSV de synthèse', () => {
+    const ELEVES_FICTIFS = [{ da: '2390001', nom: 'Alpaga', prenom: 'Alix', groupe: '00001' }, { da: '2390002', nom: 'Baobab', prenom: 'Basile', groupe: '00002' }];
+    const contexteAvec = (infoCours) => chargerScript('js/export-resultats-finaux.js', {
+        db: { getSync: (cle, defaut) => (cle === 'infoCours' ? infoCours : defaut) },
+        obtenirEtudiantsCoursActif: () => ELEVES_FICTIFS
+    })._exportResultats.collecterContexteActif().contexte;
+
+    it('la fiche de cours d\'aujourd\'hui (`nomCours`, `codeCours`, sans groupe) : la colonne Cours porte le nom du cours', () => {
+        const ctx = contexteAvec({ id: 'COURS_BANC', codeCours: '601-101-MQ', nomCours: 'Écriture et littérature' });
+        expect(ctx.cours).toBe('Écriture et littérature');
+        expect(ctx.groupe).toBe('');
+        expect(contexteAvec({ id: 'COURS_BANC', codeCours: '601-101-MQ' }).cours).toBe('601-101-MQ');
+    });
+
+    it('la fiche de la démo et des anciens espaces (`titre`, `groupe`) : rien ne change', () => {
+        const ctx = contexteAvec({ id: 'demo-cours', sigle: '601-101', titre: 'Cours fictif (Démo)', groupe: 'demo' });
+        expect(ctx).toMatchObject({ cours: 'Cours fictif (Démo)', groupe: 'demo' });
+    });
+
+    it('sans groupe au contexte, chaque ligne porte le groupe de la fiche de l\'élève ; avec, celui du contexte', () => {
+        const simuler = () => ({ P: 80, noteConstructible: true });
+        const sans = X.construireLignesSynthese(ELEVES_FICTIFS, { groupe: '', cours: 'Écriture et littérature' }, simuler);
+        expect(sans.map((l) => [l[3], l[4]])).toEqual([['00001', 'Écriture et littérature'], ['00002', 'Écriture et littérature']]);
+        const avec = X.construireLignesSynthese(ELEVES_FICTIFS, { groupe: 'demo', cours: 'C' }, simuler);
+        expect(avec.map((l) => l[3])).toEqual(['demo', 'demo']);
+        // Aucune note ne bouge : la note reste celle de la simulation.
+        expect(sans.map((l) => l[8])).toEqual([80, 80]);
+    });
+});

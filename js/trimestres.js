@@ -130,8 +130,9 @@
         // { [da]: [{ cours, trimestre, note }] } par trimestre. ⚠ #915 lot 3 (18 sept. 2026) :
         // PLUS AUCUN ÉCRIVAIN — la saisie vit dans le registre longitudinal (clé globale). La clé
         // reste au registre parce que le STOCK déjà écrit chez les gens existe : il voyage avec
-        // l'archive du trimestre, il est LU par registre-longitudinal.js (reprise) et par
-        // exporterFormatRecherche (repli), il n'est ni réécrit ni effacé.
+        // l'archive du trimestre, il est LU par registre-longitudinal.js (reprise), il n'est ni réécrit
+        // ni effacé. ↻ #1074 (6 déc. 2026) : `exporterFormatRecherche` ne le lit plus (l'export anonymisé
+        // ne porte plus les résultats ultérieurs).
         'resultatsUlterieurs',
         // #1012, l'élève désinscrit (2 oct. 2026) : la trace des DA supprimés, une liste
         // de { da, date } par trimestre. Seul « Supprimer » l'écrit
@@ -1956,6 +1957,94 @@
     }
 
     /**
+     * #1074 — ce que l'export anonymisé ne porte plus depuis le format 1.4, dit DANS le fichier (`meta.champs_retires`).
+     * Les chemins sont ceux du format 1.3. Verrouillé par `sentinelle-export-recherche-format-1-4.test.js`.
+     */
+    const CHAMPS_RETIRES_DE_L_EXPORT_ANONYMISE = Object.freeze([
+        'observations.etudiants[].profil.programme',
+        'observations.etudiants[].profil.services_adaptes',
+        'observations.etudiants[].resultats_ulterieurs'
+    ]);
+
+    /** Ce que le format 1.4 ajoute : avant lui, l'absence d'un de ces champs ne dit rien (#584). */
+    const CHAMPS_AJOUTES_AU_FORMAT_1_4 = Object.freeze([
+        'contexte.echelles[].seuil_minimal_reussite',
+        'contexte.echelles[].seuil_maitrise',
+        'observations.evaluations[].non_recevable',
+        'calculs.snapshots_hebdomadaires[].contexte_capture',
+        'profilsRLO[].non_recevable',
+        'meta.champs_retires',
+        'meta.champs_ajoutes',
+        'meta.notes_format'
+    ]);
+
+    /**
+     * Ce qui change de VALEUR au format 1.4 sans changer de nom, et ce qu'un champ neuf ne dit pas : écrit dans le
+     * fichier (`meta.notes_format`), parce qu'un jeu de données part sans le code qui l'a produit.
+     */
+    const NOTES_DU_FORMAT_1_4 = Object.freeze([
+        'Une copie non recevable (non_recevable : « plagiat » ou « ia ») part sans ses niveaux : criteres vide, note_finale et niveau_final à null (jamais 0). Avant 1.4, ces champs portaient ses niveaux et sa note, sans statut.',
+        'performance_par_critere ne compte plus les copies non recevables : nb_evaluations et taux_maitrise ne se comparent pas tels quels à ceux d\'un fichier 1.3.',
+        'resultats_ulterieurs est absent (et non une liste vide) : ces résultats ne sont plus exportés, ce qui ne veut pas dire qu\'il n\'y en a pas.',
+        'seuil_minimal_reussite et seuil_maitrise sont les repères ENREGISTRÉS sur l\'échelle ; null = aucun repère enregistré. Pour une échelle de départ restée sans seuils, l\'application lit D et M sur ses écrans (dépistage, niveau RàI) : pattern et rai des captures peuvent donc avoir été calculés avec ces seuils alors que l\'échelle exportée porte null.',
+        'snapshots_hebdomadaires était vide dans tout fichier d\'avant 1.4 (défaut de lecture) : son absence n\'y veut rien dire. Une capture garde les valeurs du jour où elle a été prise : son P peut inclure une copie déclarée non recevable ensuite. Une même semaine peut sortir sous plusieurs contexte_capture.',
+        // Décision de Grégoire du 8 déc. 2026 (point 3) : aucune réécriture automatique des captures ; le fichier le dit.
+        'Les captures hebdomadaires gardent leurs valeurs : l\'export ne les recalcule pas. Si des copies ont été déclarées non recevables depuis, cliquer « Recalculer les captures » (Réglages › Captures et recherche) avant d\'exporter.',
+        // Décision de Grégoire du 8 déc. 2026 (point 4).
+        'Une copie non recevable part aussi sans ses gestes d\'annotation : dans profilsRLO, actions et ratios_cognitifs à null ; seule la mention observe reste.'
+    ]);
+
+    /**
+     * #1249 — le statut d'une copie non recevable, tel qu'il part : « plagiat », « ia », ou `null` (recevable).
+     * La règle est celle du registre (`evaluationNonRecevable`, pratique-registre.js), pas une recopie : un
+     * « soupçon » n'est pas un statut de non-recevabilité et ne part pas.
+     * @param {Object} evaluation
+     * @returns {string|null}
+     */
+    function statutNonRecevable(evaluation) {
+        return window.evaluationNonRecevable(evaluation) ? evaluation.statutIntegrite : null;
+    }
+
+    /**
+     * #1061 — les captures hebdomadaires que l'export emporte, lues là où les écrivains les rangent
+     * (`cle('snapshots') + '_' + <contexte>`, `cleSnapshots` de snapshots.js).
+     * UNE RÈGLE, la même pour chaque clé lue : seules partent les lignes des élèves que l'export emporte (la liste
+     * déjà filtrée par `obtenirDonneesSelonMode`), et une capture qui n'en garde aucune ne part pas. La règle du
+     * contexte n'est donc pas recopiée ici. Une ligne dont le DA n'est plus dans la liste ne part pas (#1013).
+     * Clés lues : le contexte ACTIF (`obtenirIdContexteActif`, la règle de `cleSnapshots`), puis les groupes-cours
+     * du même cours — leurs élèves partent dès que la liste les porte (« Cours (tous groupes) », ou un groupe seul
+     * dont les fiches portent le `coursId` du cours).
+     * ⚠ Une même semaine peut donc sortir plusieurs fois pour un·e élève (capture prise sous le cours, puis sous son
+     * groupe-cours) : `contexte_capture` les distingue. Chaque capture rendue est une COPIE ; rien n'est écrit.
+     * @param {Array} elevesExportes - les élèves du contexte (`obtenirDonneesSelonMode('groupeEtudiants')`)
+     * @param {Function} garde - (da) => false pour un·e élève supprimé·e (#1013)
+     * @returns {Array}
+     */
+    function capturesHebdomadairesExportees(elevesExportes, garde) {
+        const actif = obtenirIdContexteActif();
+        if (!actif) return [];
+        const exportes = new Set((elevesExportes || []).filter(e => e && e.da).map(e => String(e.da)));
+        const infoCours = db.getSync('infoCours', null);
+        const idCours = infoCours && infoCours.id;
+        const groupesCours = db.getSync(cle('groupesCours'), []);
+        const contextes = [String(actif)];
+        (Array.isArray(groupesCours) ? groupesCours : []).forEach(gc => {
+            if (gc && gc.id && idCours && gc.coursId === idCours && contextes.indexOf(String(gc.id)) === -1) contextes.push(String(gc.id));
+        });
+        const captures = [];
+        contextes.forEach(idContexte => {
+            const rangees = db.getSync(cle('snapshots') + '_' + idContexte, null);
+            const hebdomadaires = (rangees && Array.isArray(rangees.hebdomadaires)) ? rangees.hebdomadaires : [];
+            hebdomadaires.forEach(s => {
+                if (!s || typeof s !== 'object' || !Array.isArray(s.etudiants)) return;
+                const lignes = s.etudiants.filter(e => e && e.da && garde(e.da) && exportes.has(String(e.da)));
+                if (lignes.length > 0) captures.push(Object.assign({}, s, { _idContexte: idContexte, etudiants: lignes }));
+            });
+        });
+        return captures;
+    }
+
+    /**
      * Exporte les données au format recherche (anonymisé)
      * Produit deux fichiers : données anonymisées + table de correspondance
      *
@@ -1985,11 +2074,11 @@
             const garde = (da) => !da || !supprimes.has(String(da));
             const evaluations = (obtenirDonneesSelonMode('evaluationsSauvegardees') || []).filter(e => garde(e.etudiantDA));
             const presences = (obtenirDonneesSelonMode('presences') || []).filter(p => garde(p.da));
-            const snapshotsRaw = db.getSync(cle('snapshots'), { hebdomadaires: [], interventions: [] });
-            // Les snapshots sont stockés comme { hebdomadaires: [...], interventions: [...], metadata: {...} }
-            // On exporte les snapshots hebdomadaires
-            const snapshots = (snapshotsRaw.hebdomadaires || []).map(s => (s && Array.isArray(s.etudiants))
-                ? Object.assign({}, s, { etudiants: s.etudiants.filter(e => garde(e && e.da)) }) : s);
+            // #1061 (6 déc. 2026) : les captures se lisent LÀ OÙ ELLES SONT ÉCRITES, sous
+            // `cle('snapshots') + '_' + <groupe-cours>` (`cleSnapshots`, snapshots.js). Ce bloc lisait la clé nue
+            // `cle('snapshots')`, que plus personne n'écrit : `snapshots_hebdomadaires` partait vide, depuis le
+            // 15 juin 2026 au moins. Seules les lignes des élèves exportés partent (`capturesHebdomadairesExportees`).
+            const snapshots = capturesHebdomadairesExportees(tousLesEtudiants, garde);
             // #358 Option A : modèles de travail du trimestre ACTIF (cohérent avec les
             // étudiants/productions/évaluations namespacés collectés juste au-dessus).
             const grilles = db.getSync(cle('grillesTemplates'), []);
@@ -1998,38 +2087,15 @@
             const indicesCP = db.getSync(cle('indicesCP'), {});
             // #902 : A ne vit pas dans indicesCP — sa source est indicesAssiduite (sommatif[da]).
             const indicesAssiduite = db.getSync(cle('indicesAssiduite'), {});
-            // #913 / #915 lot 3 : rangés par DA — le DA ne sort jamais, la sortie se fait sous id_anonyme.
-            // Deux sources : le REGISTRE longitudinal (clé globale, par DA) d'abord, et l'ancienne clé du
-            // trimestre en repli, en union sans doublon. Dès que le registre a REPRIS le stock d'un DA
-            // (`reprise913`), il fait foi seul : un résultat retiré là-bas ne revient pas par l'ancienne clé.
-            const resultatsUlterieurs = db.getSync(cle('resultatsUlterieurs'), {}) || {};
-            const registreLongitudinal = db.getSync('registreLongitudinal', null);
-            const inscritsAuRegistre = (registreLongitudinal && registreLongitudinal.format === 'registre-longitudinal'
-                && registreLongitudinal.eleves && typeof registreLongitudinal.eleves === 'object') ? registreLongitudinal.eleves : {};
-            const resultatsUlterieursDe = (da) => {
-                const inscrit = inscritsAuRegistre[da];
-                const duRegistre = inscrit && Array.isArray(inscrit.resultatsUlterieurs) ? inscrit.resultatsUlterieurs : [];
-                const duTrimestre = (inscrit && inscrit.reprise913) || !Array.isArray(resultatsUlterieurs[da]) ? [] : resultatsUlterieurs[da];
-                const vus = new Set();
-                // Trois champs recopiés un à un : rien d'autre de l'objet rangé ne voyage.
-                return duRegistre.concat(duTrimestre)
-                    .filter(r => r && typeof r === 'object')
-                    .map(r => ({ cours: r.cours, trimestre: r.trimestre, note: r.note }))
-                    .filter(r => { const k = r.cours + '\u0000' + r.trimestre + '\u0000' + r.note; if (vus.has(k)) return false; vus.add(k); return true; });
-            };
+            // #1074 (décision de Grégoire, 15 oct. 2026) : l'export anonymisé ne lit plus les résultats
+            // ultérieurs (ni la clé du trimestre, ni le registre longitudinal). Voir `observations.etudiants`.
             const cours = db.getSync('cours', []);
             const coursActif = cours.find(c => c.actif);
 
             // 3. Déterminer le trimestre — refonte chantier B : on cible le trimestre
             // ACTIF (où vivent les données via le namespacing), plus celui qui était
             // embarqué dans le cours (le cours ne porte plus de période).
-            const trimestres = db.getSync('trimestres', []);
-            let trimestre = trimestres.find(t => t.actif);
-
-            if (!trimestre && trimestres.length > 0) {
-                // Dernier fallback : premier trimestre disponible
-                trimestre = trimestres[0];
-            }
+            const trimestre = trimestreDeLExportRecherche();
 
             if (!trimestre) {
                 return { success: false, error: 'Aucun trimestre trouvé' };
@@ -2053,8 +2119,8 @@
             // Aussi anonymiser les DA présents dans les données mais pas dans la liste
             const dasPresences = [...new Set(presences.map(p => p.da).filter(Boolean))];
             const dasEvaluations = [...new Set(evaluations.map(e => e.etudiantDA).filter(Boolean))];
-            const dasSnapshots = [...new Set(snapshots.flatMap(s => (s.etudiants || []).map(e => e.da)).filter(Boolean))];
-            const tousLesDAs = [...new Set([...dasPresences, ...dasEvaluations, ...dasSnapshots])];
+            // #1061 : les captures ne portent que des élèves de la liste (`capturesHebdomadairesExportees`) : aucun DA neuf.
+            const tousLesDAs = [...new Set([...dasPresences, ...dasEvaluations])];
 
             for (const da of tousLesDAs) {
                 if (!daVersAnonyme[da]) {
@@ -2073,7 +2139,29 @@
                 meta: {
                     // #908 : la version du code CHARGÉ (version.js, #849) — « 6.0.0-beta95 » était écrit en dur depuis la Beta 95.
                     version_monitorage: typeof window.VERSION_MAJEURE === 'string' ? window.VERSION_MAJEURE : 'inconnue',
-                    version_format: '1.3', // #902 (1.1) : indices_finaux porte null et note_constructible ; #913 (1.2) : resultats_ulterieurs sous chaque élève ; #1152 (1.3) : nb_PS dans performance_par_critere — ajouts additifs
+                    // #902 (1.1) : indices_finaux porte null et note_constructible ; #913 (1.2) : resultats_ulterieurs sous
+                    // chaque élève ; #1152 (1.3) : nb_PS dans performance_par_critere — ajouts additifs.
+                    // 1.4 (6 déc. 2026), quatre fiches :
+                    //   - #1074, RETRAIT (dit dans le fichier : `meta.champs_retires`) : `profil.programme`,
+                    //     `profil.services_adaptes` et `resultats_ulterieurs` ne partent plus. `profil` reste, vide :
+                    //     un lecteur du format 1.3 qui écrit `e.profil.programme` lit « absent », il ne casse pas.
+                    //     ⚠ `resultats_ulterieurs` est ABSENT : un lecteur 1.3 qui le parcourt sans garde casse. C'est
+                    //     le seul point non compatible, voulu (une liste vide se lirait « aucun résultat ») et dit.
+                    //   - #1249, ajout : `non_recevable` sur chaque évaluation et chaque profil RLO (`null`, « plagiat »
+                    //     ou « ia »). Une copie non recevable part avec ce statut et SANS ses niveaux : `criteres` vide,
+                    //     `note_finale` et `niveau_final` à `null` ; elle sort de `performance_par_critere`. Dans
+                    //     `profilsRLO`, ses `actions` et `ratios_cognitifs` sont `null` ; `observe` reste (8 déc.).
+                    //   - #1061, correctif et ajout : `snapshots_hebdomadaires` n'est plus vide ; chaque capture porte
+                    //     `contexte_capture`.
+                    //   - #584, ajout : `seuil_minimal_reussite` et `seuil_maitrise` sur chaque échelle (le code du
+                    //     niveau, `null` quand le repère n'est pas posé).
+                    version_format: '1.4',
+                    // #584 (« à dire dans le fichier lui-même ») et #1074 : ce qu'un lecteur doit savoir pour ne pas
+                    // lire une absence comme une mesure. Avant 1.4, les deux repères n'étaient pas exportés : leur
+                    // absence d'un fichier ancien ne veut pas dire « aucun repère posé ».
+                    champs_retires: CHAMPS_RETIRES_DE_L_EXPORT_ANONYMISE.slice(),
+                    champs_ajoutes: CHAMPS_AJOUTES_AU_FORMAT_1_4.slice(),
+                    notes_format: NOTES_DU_FORMAT_1_4.slice(),
                     date_export: new Date().toISOString(),
                     trimestre: {
                         id: trimestre.id,
@@ -2201,7 +2289,16 @@
                             // (#542 lot 2). `null` plutôt qu'une valeur devinée : c'est
                             // la même règle que partout dans ce lot.
                             niveau_solo: n.niveauSOLO || null
-                        }))
+                        })),
+                        // #584 (arbitré par Grégoire le 28 août 2026, option A) : les deux repères partent, tels
+                        // qu'ENREGISTRÉS sur l'échelle — le code du niveau qui porte le seuil minimal de réussite
+                        // (`seuilSuffisance`) et celui du seuil de maîtrise (`seuilMaitrise`). `null` : repère non posé.
+                        // ⚠ Pas les seuils PRÊTÉS à une échelle de départ restée sans seuils (D et M, lecture des
+                        // écrans de l'enseignant·e, `contexte-qualification.js`) : rien n'est écrit là-bas, rien ne
+                        // sort d'ici. Le seuil d'une pratique par spécifications (`seuilReussite`, un pourcentage de
+                        // la note du cours) est une autre mesure : il ne part pas sous ces noms.
+                        seuil_minimal_reussite: ech.seuilSuffisance || null,
+                        seuil_maitrise: ech.seuilMaitrise || null
                     })),
 
                     calendrier: {
@@ -2229,15 +2326,12 @@
                     etudiants: etudiantsActifs.map(e => ({
                         id_anonyme: daVersAnonyme[e.da],
                         statut: e.statut || 'actif',
-                        profil: {
-                            programme: e.programme || '',
-                            // Lot 4 du cadrage 11 (11 sept. 2026) : une seule source, la liste
-                            // des étudiant·es (`sa`) — `e.servicesAdaptes` n'existait sur aucun
-                            // élève (c'était le booléen du volet confidentiel) : toujours faux.
-                            services_adaptes: e.sa === 'Oui' || e.sa === true
-                        },
-                        // #913 : une liste, vide quand il n'y a rien — jamais un champ absent.
-                        resultats_ulterieurs: resultatsUlterieursDe(e.da)
+                        // #1074 (décision de Grégoire, 15 oct. 2026) : le programme, les services adaptés et les
+                        // résultats ultérieurs ne partent plus. Dans un petit groupe, les trois réunis désignent une
+                        // personne aussi sûrement que son nom. `profil` reste, vide, pour le lecteur du format 1.3 ;
+                        // `resultats_ulterieurs` n'est pas gardé en liste vide : une liste vide se lirait « aucun
+                        // résultat », pas « non exporté ». Le retrait est dit dans `meta.champs_retires`.
+                        profil: {}
                     })),
 
                     presences: presences
@@ -2268,12 +2362,17 @@
                             // ancienne, ou une échelle disparue du trimestre. On ne
                             // choisit pas à sa place.
                             echelle_id: e.echelleId || null,
-                            criteres: (e.criteres || []).reduce((acc, c) => {
+                            // #1249 (décision de Grégoire, 8 nov. 2026 : « ses niveaux ne se lisent nulle part » vaut
+                            // aussi pour cet export) : une copie non recevable part avec son statut, sans ses niveaux.
+                            // La note de la copie est calculée de ses niveaux : elle ne part pas non plus (`null`,
+                            // jamais 0 — ce que la pratique fait d'une telle copie se lit dans les indices).
+                            non_recevable: statutNonRecevable(e),
+                            criteres: statutNonRecevable(e) ? {} : (e.criteres || []).reduce((acc, c) => {
                                 acc[normaliserNomCritere(c.critereNom)] = c.niveauSelectionne;
                                 return acc;
                             }, {}),
-                            note_finale: e.noteFinale,
-                            niveau_final: e.niveauFinal,
+                            note_finale: statutNonRecevable(e) ? null : e.noteFinale,
+                            niveau_final: statutNonRecevable(e) ? null : e.niveauFinal,
                             reprise_de: e.repriseDeId || null,
                             jeton_delai: e.jetonDelaiApplique || false,
                             jeton_reprise: e.jetonRepriseCibleeApplique || false
@@ -2296,6 +2395,10 @@
                     snapshots_hebdomadaires: snapshots.map(s => ({
                         semaine: s.numSemaine,
                         date: s.dateSeance,
+                        // #1061 : le contexte sous lequel la capture est rangée — l'identifiant interne du groupe-cours,
+                        // ou celui du cours quand `infoCours` n'a pas de groupe-cours (la démo). Ni nom, ni numéro de
+                        // groupe. En « Cours (tous groupes) », une même semaine sort une fois par groupe-cours.
+                        contexte_capture: s._idContexte,
                         indices_par_etudiant: (s.etudiants || [])
                             .filter(e => daVersAnonyme[e.da]) // Exclure si DA non anonymisable
                             .map(e => ({
@@ -2332,8 +2435,10 @@
                     }),
 
                     // #1055 : la distribution par critère ne compte pas le travail diagnostique.
+                    // #1249 : ni la copie non recevable — ses niveaux ne se lisent nulle part.
                     performance_par_critere: calculerPerformanceParCritere(etudiantsActifs,
-                        window.ProductionDiagnostique.filtrerEvaluations(evaluations, productions), daVersAnonyme, grilleRef)
+                        window.ProductionDiagnostique.filtrerEvaluations(evaluations, productions).filter(e => !statutNonRecevable(e)),
+                        daVersAnonyme, grilleRef)
                 }
             };
 
@@ -2367,20 +2472,10 @@
             };
             db.setSync(`tableCorrespondance_${trimestre.id}`, tablePrivee);
 
-            // 9. Télécharger aussi la table de correspondance (fichier séparé)
-            const jsonTable = JSON.stringify(tablePrivee, null, 2);
-            const blobTable = new Blob([jsonTable], { type: 'application/json' });
-            const urlTable = URL.createObjectURL(blobTable);
-
-            const lienTable = document.createElement('a');
-            lienTable.href = urlTable;
-            lienTable.download = `table_correspondance_${trimestre.id}_PRIVE_${dateStr}.json`;
-
-            // Délai pour que le premier téléchargement se lance
-            setTimeout(() => {
-                lienTable.click();
-                URL.revokeObjectURL(urlTable);
-            }, 500);
+            // #1060 (décision de Grégoire, 8 déc. 2026) : la table ne se télécharge PLUS avec l'export. Les deux
+            // fichiers arrivaient ensemble dans Téléchargements ; les envoyer ensemble défaisait l'anonymisation
+            // (Loi 25). Elle reste gardée ici, et se télécharge à part, sur demande et après une mise en garde :
+            // `telechargerTableCorrespondance`.
 
             return {
                 success: true,
@@ -2546,13 +2641,17 @@
                 id_artefact: e.productionId,
                 numero_artefact: numeroArtefact[e.productionId] || null,
                 type_artefact: prod.titre || prod.type || '',
-                niveau_final: e.niveauFinal || null,
+                // #1249 : même règle que `observations.evaluations` — le statut part, le niveau non.
+                non_recevable: statutNonRecevable(e),
+                niveau_final: statutNonRecevable(e) ? null : (e.niveauFinal || null),
                 observe: rlo !== null && rlo !== undefined,
                 actions: null,
                 ratios_cognitifs: null
             };
 
-            if (entry.observe) {
+            // #1249, décision de Grégoire du 8 déc. 2026 (point 4) : les gestes d'annotation d'une copie non recevable
+            // ne partent pas non plus (`actions` et `ratios_cognitifs` restent à null) ; seule la mention `observe` reste.
+            if (entry.observe && !entry.non_recevable) {
                 const reperage  = rlo.reperage  || 0;
                 const liaison   = rlo.liaison   || 0;
                 const ouverture = rlo.ouverture || 0;
@@ -2663,6 +2762,51 @@
     }
 
     /**
+     * Le trimestre que vise l'export recherche : l'actif, sinon le premier (règle de `exporterFormatRecherche`).
+     * @returns {Object|undefined}
+     */
+    function trimestreDeLExportRecherche() {
+        const trimestres = db.getSync('trimestres', []);
+        return trimestres.find(t => t.actif) || trimestres[0];
+    }
+
+    /**
+     * #1060 (décision de Grégoire, 8 déc. 2026) — télécharge, à part et sur demande, la table de correspondance
+     * (code anonyme → DA) gardée par le dernier export recherche du trimestre. Une mise en garde d'abord ; rien
+     * ne part sans « Télécharger ». Rien n'est écrit.
+     * @returns {Promise<boolean>} true si le fichier est parti
+     */
+    async function telechargerTableCorrespondance() {
+        const trimestre = trimestreDeLExportRecherche();
+        const table = trimestre ? db.getSync(`tableCorrespondance_${trimestre.id}`, null) : null;
+        if (!table || !table.correspondances) {
+            // MOT PROPOSÉ 2026-12-08
+            await window.uiDialogues.informer({
+                titre: 'Aucune table de correspondance',
+                message: 'Génère d\'abord l\'export anonymisé : la table de ce trimestre est créée en même temps.'
+            });
+            return false;
+        }
+        // MOT PROPOSÉ 2026-12-08 (texte de la mise en garde, écran de l'enseignant·e seulement)
+        const accepte = await window.uiDialogues.confirmerAction({
+            titre: 'Table de correspondance',
+            message: 'Cette table relie chaque code anonyme au vrai numéro de DA. Garde-la sur ton ordinateur et ne l\'envoie jamais avec l\'export pour la recherche.',
+            texteConfirmer: 'Télécharger'
+        });
+        if (!accepte) return false;
+
+        const dateStr = new Date().toISOString().split('T')[0];
+        const blob = new Blob([JSON.stringify(table, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const lien = document.createElement('a');
+        lien.href = url;
+        lien.download = `table_correspondance_${trimestre.id}_PRIVE_${dateStr}.json`;
+        lien.click();
+        URL.revokeObjectURL(url);
+        return true;
+    }
+
+    /**
      * Lance l'export recherche depuis l'interface utilisateur
      * Affiche le résultat dans un modal
      */
@@ -2713,7 +2857,7 @@
                     <h2 class="modal-titre">Export généré avec succès</h2>
 
                     <div class="alerte alerte-succes">
-                        <strong>Deux fichiers ont été téléchargés</strong>
+                        <strong>L'export anonymisé a été téléchargé</strong>
                     </div>
 
                     <div class="liste-statistiques">
@@ -2737,8 +2881,8 @@
 
                     <div class="alerte alerte-attention">
                         <strong>Important</strong><br>
-                        Conserve la table de correspondance (<code>*_PRIVE_*.json</code>) en lieu sûr.
-                        Elle te permettra de retrouver les correspondances DA si nécessaire.
+                        La table de correspondance reste dans l'application ; « Télécharger la table de correspondance »
+                        la donne à part. Ne l'envoie jamais avec l'export.
                     </div>
 
                     <div class="modal-actions">
@@ -2892,6 +3036,7 @@
     window.exporterFormatRecherche = exporterFormatRecherche;
     window.genererCleAnonymisation = genererCleAnonymisation;
     window.lancerExportRecherche = lancerExportRecherche;
+    window.telechargerTableCorrespondance = telechargerTableCorrespondance;
     window.fermerModalExportRecherche = fermerModalExportRecherche;
 
     // Purge des trimestres orphelins (5.5.4)

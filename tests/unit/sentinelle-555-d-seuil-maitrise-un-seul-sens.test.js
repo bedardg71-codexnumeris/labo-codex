@@ -67,6 +67,8 @@ const EMPLOIS_CONNUS = {
     // ↻ 27 nov. 2026 (fiche 5 du lot « Suivi ») : +2, l'échelle de départ sans seuils est lue à « M » pour
     // l'enseignant·e (le code prêté, et la garde « restée sans seuils »).
     'js/contexte-qualification.js': 6,
+    // #584 (6 déc. 2026) : l'export recherche LIT le code posé sur l'échelle (`seuil_maitrise: ech.seuilMaitrise`).
+    'js/trimestres.js': 1,
     // `rangDuCode(echelle.seuilMaitrise)` dans `zoneDuCodeDansNiveaux`.
     'js/profil-etudiant-calculs.js': 1,
     // #577 : l'assistant LIT le repère de l'échelle choisie (avertissement si
