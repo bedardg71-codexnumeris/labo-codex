@@ -60,7 +60,9 @@ Les numéros renvoient aux tableaux par écran plus bas. Ce tri est une proposit
 | 114, 115, 116 : bande des palettes | **« Bibliothèque »**, **« Codes »**, **« Tampons »** |
 | 131 : croix du bandeau codex data (Labo) | **« Décharger »** |
 
-Reste à décider : la fiche qui donnerait un nom (`title` et `aria-label`) aux 35 boutons qui n'en ont aucun.
+Décidé aussi (Grégoire, 9 déc., 18 h 05) : donner un nom (`title` et `aria-label`) aux 35 boutons qui n'en ont aucun, dans le même lot que les mots. Ajouter aussi l'`aria-label` à l'anonymisation (3), aux engrenages (89, 117, 119) et la fiche de la palette de préparation (62).
+
+**#1044 est entièrement tranchée.** Le lot à venir : poser les mots, remplacer les × qui suppriment par la corbeille (27, 145), « − » et « + » pour l'épaisseur (109, 110), corriger les infobulles sans accents de Modélisation, et nommer les 35. Les mots ajoutés aux barres étroites (palettes de 188 px, Saisie des présences) sont à vérifier sur iPad.
 
 **Indépendamment du tri, à faire partout : donner un nom aux boutons qui n'en ont aucun.** Il s'agit de 18 entrées (37, 38, 57, 58, 59–61, 62, 69, 70, 81, 129, 130, et 5 interrupteurs de 146) et de 17 fermetures (16 de la famille A, plus `planif-btn-fermer-panneau`). Leur ajouter `title` et `aria-label` ne coûte aucune place.
 
