@@ -146,12 +146,23 @@ function _rafraichirEnteteSelonMode() {
     if (typeof window.peuplerDropdownGroupeCoursActif === 'function') window.peuplerDropdownGroupeCoursActif();
 }
 
+/**
+ * 9 déc. 2026 (retour de Grégoire, 1.269.0) : l'accueil n'a pas de sous-section, il n'était donc jamais
+ * redessiné à la bascule ; « Ce qui ressort » gardait le vrai nom de l'élève sous le bandeau d'anonymisation.
+ */
+function _rafraichirAccueilSelonMode() {
+    if (typeof sectionActive !== 'undefined' && sectionActive === 'accueil' && typeof window.afficherAccueil === 'function') {
+        window.afficherAccueil();
+    }
+}
+
 function rafraichirContenuSelonMode() {
 
     // Sauvegarder la sous-section active
     const sousSectionSauvegardee = sousSectionActive;
 
     _rafraichirEnteteSelonMode();
+    _rafraichirAccueilSelonMode();
 
     // Déclencher l'événement AVANT le rafraîchissement
     window.dispatchEvent(new CustomEvent('modeChanged', {
