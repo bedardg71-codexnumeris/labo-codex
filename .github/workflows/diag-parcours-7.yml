@@ -1,0 +1,25 @@
+# DIAGNOSTIC D'ESSAI (9 déc. 2026) : parcours-7 seul, sur un Mac Intel de GitHub, avec les mesures du défilement
+# écrites au journal. Branche essai/verdict-macos seulement ; jamais à fusionner.
+name: Diagnostic parcours-7 (macOS Intel)
+on:
+  push:
+    branches: [essai/verdict-macos]
+    paths: ['tests/integration/parcours-7-lire-ta-classe-2026-11-09.spec.js', '.github/workflows/diag-parcours-7.yml']
+jobs:
+  diag:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: tests/package-lock.json
+      - working-directory: tests
+        run: npm ci
+      - working-directory: tests
+        run: npx playwright install webkit
+      - name: parcours-7, les deux essais sans grille désignée
+        working-directory: tests
+        run: npm run test:int -- 'integration/parcours-7-lire-ta-classe-2026-11-09\.spec\.js$' --grep "sans grille de dépistage désignée" --reporter=list

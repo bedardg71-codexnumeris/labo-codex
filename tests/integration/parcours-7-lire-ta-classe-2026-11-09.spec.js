@@ -372,7 +372,22 @@ async function parcourir(page, { largeur, theme, designee }) {
         const lien = '#profil-contenu-dynamique [data-action="ouvrirOutilsObservation"]';
         await contourSur(page, lien);
         await capture(page, `p7-etape-5a-${suffixe}`);
+        // DIAGNOSTIC D'ESSAI (branche essai/verdict-macos seulement, jamais à fusionner) : le défilement et les
+        // appels à scrollIntoView pendant 6 s après le clic, puis la position du menu.
+        await page.evaluate(() => {
+            window.__diagP7 = []; const t0 = performance.now();
+            const orig = Element.prototype.scrollIntoView;
+            Element.prototype.scrollIntoView = function (o) { window.__diagP7.push({ t: Math.round(performance.now() - t0), appel: 'scrollIntoView', id: this.id || this.className, o: JSON.stringify(o), y: Math.round(scrollY) }); return orig.call(this, o); };
+            let dernier = null;
+            (function f() { if (scrollY !== dernier) { window.__diagP7.push({ t: Math.round(performance.now() - t0), y: Math.round(scrollY) }); dernier = scrollY; } if (performance.now() - t0 < 6000) requestAnimationFrame(f); })();
+        });
         await page.click(lien);
+        await page.waitForTimeout(6000);
+        console.log('DIAG-P7 ' + suffixe + ' ' + JSON.stringify(await page.evaluate(() => {
+            const m = document.getElementById('v2-pref-grille-reference'); const b = m ? m.getBoundingClientRect() : null;
+            const e = document.querySelector('header.entete');
+            return { innerHeight, scrollHeight: document.documentElement.scrollHeight, menu: b && { top: Math.round(b.top), bottom: Math.round(b.bottom) }, entete: e ? Math.round(e.getBoundingClientRect().bottom) : null, journal: window.__diagP7 };
+        })));
         await contourSur(page, '#v2-pref-grille-reference');
         // « Puis : » dans Labo › Observation : la phrase du lieu, sans confirmation.
         await bulleDit(page, { titre: t[4].titre, confirme: '', lieuSuite: t[4].puis.lieuSuite, lignes: t[4].puis.lignes }, 'bulle 5, dans Labo › Observation');

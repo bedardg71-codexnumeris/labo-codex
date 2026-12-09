@@ -25,6 +25,7 @@ run-name: "Essai verdict macOS — ${{ github.sha }}"
 on:
   push:
     branches: [essai/verdict-macos]
+    paths: ['.github/workflows/verdict-macos.yml']
   workflow_dispatch:
 
 concurrency:
