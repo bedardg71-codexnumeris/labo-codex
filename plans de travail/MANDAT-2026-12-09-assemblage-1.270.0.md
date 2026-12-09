@@ -21,3 +21,23 @@ Contenu, déjà réuni dans le nuage sur `assemblage/1.270.0-2026-12-09`, sommet
 
 FEU VERT de Grégoire (9 déc., 7 h 11) : vert = en ligne sans l'attendre ; au moindre rouge hors de la délégation, rien ne part.
 ```
+
+## Reprise après l'arrêt de 8 h 04 (bulles au dixième, garde de mémoire)
+
+Le premier passage s'est arrêté au balayage (rapport `4553de5ea`, 77 bancs sur 129) : les bulles 10 et 11 de « Je regarde… les cibles » citaient 69 % et un arrondi du tableau ; quatre bancs attendaient encore la note entière ; la garde de mémoire a refusé la suite après le gel de `parcours-4`. Corrigé dans le nuage : les quatre bancs au dixième (`c057b0e32`, verts sous Chromium) ; les trois textes revus par Grégoire (9 déc., 8 h 26, « C'est bon ») : bulles 10 et 11, et la phrase de l'Aide sur l'export pour Léa (avec la consigne du parcours 9 et le fichier TEXTES de l'Aide, que lisent leurs sentinelles) ; release refaite en `--build-only` : 1.270.0, build `1209-0830`. Vitest 14 014 / 14 014 dans le nuage. Aucun autre texte servi ne cite une note entière ou un arrondi à l'entier (recherche dans `js/` et `index.html`).
+
+```
+Mandat : reprise du verdict WebKit et de la mise en ligne de la 1.270.0. Mac REDÉMARRÉ juste avant, sur secteur, Chrome, Teams et Drift fermés. Feu vert de Grégoire (9 déc., 7 h 11) : vert = en ligne sans l'attendre ; au moindre rouge hors de la délégation, rien ne part. Règles 17 et 18 de `PROTOCOLE.md`. Aucun nom d'élève réel nulle part. La garde de mémoire n'est jamais forcée.
+
+Sommet attendu : le commit qui ajoute cette section, par-dessus `release : 1.270.0, nouveau build` (son sha est dans le message de lancement) ; `origin/main` attendu `178165efd`. Ne refais pas la release.
+
+1. Ouverture : `git fetch` ; vérifie les deux sommets et que `main` est ancêtre de la branche (un écart : arrêt, rapport). Note mémoire libre, secteur, heure, applications ouvertes. Arbre `../labo-codex-1.270.0` en avance rapide, propre.
+
+2. Sous WebKit, un à un : `je-regarde-cibles-2026-11-23`, `demo-par-standards-2026-11-22`, `par-standards-niveau-retenu`, `par-standards-lots-3-4` (les quatre bancs retouchés), puis `parcours-4-recevoir-et-rendre-2026-11-09` seul. Un rouge hors base : arrêt, rapport. Puis Vitest entier et les deux bancs d'équivalence.
+
+3. Balayage large : reprends les 52 bancs non joués (à partir de `parcours-5…`, liste au rapport), plus les 69 verts du premier passage dont un fichier servi a changé depuis `7f3bd5032` s'il y en a (`git diff --name-only 7f3bd5032 HEAD`). Gardes de charge et de mémoire avant chacun ; si la mémoire libre descend sous la garde, pousse le rapport et arrête-toi en le disant (reprise après redémarrage). Intermittents : compare-les à `main` (règle 18, point 1).
+
+4. Verdict complet sous WebKit, de préférence après un redémarrage si la mémoire libre est sous 70 % à la fin du balayage : dans ce cas, pousse le rapport, arrête-toi et dis-le ; le verdict reprendra sur le même sommet. (`pas.sh` ; le 8b par `node verdict-pas-a-pas.mjs <racine> jouer 8 20 b` ; un demi-morceau coupé par le chien de garde se rejoue par la même commande directe.) Rouges connus : la base. Délégation : règle 18.
+
+5. Vert : comme l'étape 5 du premier mandat (avance rapide de `main` sur le sommet JUGÉ, push, `version.json` = 1.270.0 build `1209-0830`, Netlify, `RELAIS.md`, demandes n° 89, 97 à 100 fusionnées). Rapport : section « Reprise » au même fichier `plans de travail/RAPPORT-2026-12-09-assemblage-1.270.0.md`.
+```
