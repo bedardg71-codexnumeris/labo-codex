@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.270 (9 déc. 2026 : demandes n° 89, 97, 98, 99 et 100, et l'essai des lucioles en profondeur, réunis à l'assemblage du 9 déc.)
-            // PROPOSÉ par le fil d'assemblage, à valider par Grégoire avant la mise en ligne.
+            // Titre et huit lignes proposés par le fil d'assemblage, validés par Grégoire le 9 déc. 2026 à 7 h 10 (« Tel quel »).
             version: '1.270',
             couleur: 'vert',
             titre: 'Luciole prend son nom, et la note au dixième',
