@@ -41,3 +41,23 @@ Sommet attendu : le commit qui ajoute cette section, par-dessus `release : 1.270
 
 5. Vert : comme l'étape 5 du premier mandat (avance rapide de `main` sur le sommet JUGÉ, push, `version.json` = 1.270.0 build `1209-0830`, Netlify, `RELAIS.md`, demandes n° 89, 97 à 100 fusionnées). Rapport : section « Reprise » au même fichier `plans de travail/RAPPORT-2026-12-09-assemblage-1.270.0.md`.
 ```
+
+## Seconde reprise, après l'arrêt de 9 h 16 (« À propos » en vue simple, bancs au dixième)
+
+La reprise a joué les 129 bancs (rapport `68b52daf7`) et s'est arrêtée avant le verdict : en vue simple, les cibles de « À propos » et du pied faisaient moins de 46 px, et « saisir les présences » s'y lisait ; cinq bancs attendaient la note entière ; mémoire à 39 %. Corrigé dans le nuage : cibles à 46 px (`styles.css`, `css/accueil-aujourdhui.css`) ; « saisir les présences » tu en vue simple seulement (décision de Grégoire, 9 déc., 9 h 25 ; `js/accueil.js`, `js/vue-simple.js`) ; trouvé en chemin et corrigé : l'écran « Note finale » de la vue simple écrivait « 77.5 » (point) au lieu de « 77,5 » ; bancs au dixième (`vue-simple`, `vue-simple-points`, `profil-921`, `profil-922`, `tableau-de-notation-1`), « codex » toléré dans `.vs-apropos` (même texte dans les trois vues, Grégoire, 8 déc., 19 h 02), référence épinglée de la vue simple retouchée à la main (seuls les mots « saisir les présences, » retirés : ne la régénère pas hors du Mac). Sous Chromium : ces bancs verts. Release refaite en `--build-only` : 1.270.0, build `1209-0944`. Vitest 14 014 / 14 014.
+
+```
+Mandat : seconde reprise du verdict WebKit et de la mise en ligne de la 1.270.0. Mac REDÉMARRÉ juste avant, sur secteur, Chrome, Teams et Drift fermés. Feu vert de Grégoire (9 déc., 7 h 11) : vert = en ligne sans l'attendre ; au moindre rouge hors de la délégation, rien ne part. Règles 17 et 18 de `PROTOCOLE.md`. Aucun nom d'élève réel. La garde de mémoire n'est jamais forcée.
+
+Sommet attendu : le commit qui ajoute cette section (sha au lancement) ; `origin/main` attendu `178165efd`. Ne refais pas la release. Fichiers servis changés depuis ton rapport `68b52daf7` : `styles.css`, `css/accueil-aujourdhui.css`, `js/accueil.js`, `js/vue-simple.js`, et les quatre points de version.
+
+1. Ouverture : `git fetch` ; deux sommets, `main` ancêtre (un écart : arrêt, rapport). Mémoire libre, secteur, heure. Arbre `../labo-codex-1.270.0` en avance rapide, propre.
+
+2. Sous WebKit, un à un : `vue-simple`, `vue-simple-points`, `vue-simple-modeles-actuels-epingles`, `profil-921-note-de-session-sommative`, `profil-922-completion-sommative`, `tableau-de-notation-1`, puis les bancs dont le nom contient `accueil`, `pied`, `apropos` ou `en-tete` (le changement de `styles.css` touche « À propos » de la vue étendue aussi). Un rouge hors base : arrêt, rapport. Puis Vitest entier et les deux bancs d'équivalence.
+
+3. Mémoire libre sous 70 % après l'étape 2 : pousse le rapport, arrête-toi et dis-le (redémarrage, puis verdict sur le même sommet). Sinon, enchaîne.
+
+4. Verdict complet sous WebKit (`pas.sh` ; le 8b par `node verdict-pas-a-pas.mjs <racine> jouer 8 20 b` ; un demi-morceau coupé par le chien de garde se rejoue par la même commande directe), sous `caffeinate -i`, une seule suite à la fois. Rouges connus : la base. Délégation : règle 18. Si la garde de mémoire refuse un morceau : pousse le rapport avec le dernier demi-morceau joué et arrête-toi (reprise après redémarrage au demi-morceau suivant).
+
+5. Vert : comme l'étape 5 du premier mandat, build `1209-0944`. Rapport : section « Seconde reprise » au même fichier.
+```
