@@ -17,6 +17,22 @@ Abréviations : « titre » = attribut `title` (infobulle) ; « aria » = `aria-
 
 La consigne dit que la carte n'a plus de bouton à icône seule depuis le lot 3 (9 oct., `3fee7383b`). C'était vrai de la barre ce jour-là, mais le lot « Les pages sans doublons » (7 nov. 2026, esquisse 67) a remis **Annuler, Rétablir et Rechercher en icônes seules** (commentaire dans `index.html`, vers la ligne 4293). La carte garde aussi d'autres icônes seules : les panneaux, la barre d'alignement, les commandes d'objectif (tableau Conception › Carte).
 
+## Tri du 9 déc. 2026 : icône, mot, ou à discuter
+
+Critère retenu avec Grégoire le 9 déc. : **l'icône reste quand c'est une convention établie hors de l'app** (fermer, annuler, rétablir, loupe, corbeille, flèches de page, zoom − et +, outils de dessin, pastilles de couleur, ✓ et ✎ d'édition). **Un mot remplace l'icône quand elle est propre à l'app ou ambiguë.** Le principe du 9 oct. (« un mot est souvent plus explicite qu'une image ») s'applique donc au second groupe seulement : on ne paie pas en place un mot qu'une convention rend déjà.
+
+Les numéros renvoient aux tableaux par écran plus bas. Ce tri est une proposition : Grégoire tranche le groupe « à discuter » et valide les deux autres.
+
+| Groupe | Combien | Entrées |
+|---|---|---|
+| **Mot** (icône propre à l'app ou ambiguë) | 17 | 3 anonymisation · 12 et 90 versions de palette · 43, 44 réinitialiser (Calendrier) · 46, 47, 80, 81 profil (👤 et pictos) · 49 ✓ « tout le monde présent » · 50 ↻ et 84 ↺ réinitialiser · 63 défaire le regroupement · 114 bibliothèque de tampons · 115, 116 bascules des palettes Codes et Tampons · 131 décharger le codex data |
+| **À discuter** | 26 | 13, 14, 62, 91, 118, 120, 123 « − » pour replier (proche du « − » de zoom ou de retrait) · 15–20 barre d'alignement (glyphes des logiciels de dessin) · 27, 145 « × » qui supprime au lieu de fermer · 68 réglages spécifiques · 89, 117, 119 engrenage « Personnaliser » · 94 dupliquer · 109, 110 ← → pour l'épaisseur · 136, 137 ajuster à la largeur ou à la hauteur · 149 poignée ⠿ · 151 bascule de la bulle sur téléphone |
+| **Icône gardée** (convention) | 110 | toutes les autres entrées, et toutes les fermetures |
+
+**Indépendamment du tri, à faire partout : donner un nom aux boutons qui n'en ont aucun.** Il s'agit de 18 entrées (37, 38, 57, 58, 59–61, 62, 69, 70, 81, 129, 130, et 5 interrupteurs de 146) et de 17 fermetures (16 de la famille A, plus `planif-btn-fermer-panneau`). Leur ajouter `title` et `aria-label` ne coûte aucune place.
+
+Limite : « bien compris » se juge ici du point de vue de qui connaît déjà l'app. Un nouveau testeur pourrait buter sur des icônes gardées. Seul un essai à l'écran le dirait.
+
 ---
 
 ## 1. En-tête (toutes les vues)
