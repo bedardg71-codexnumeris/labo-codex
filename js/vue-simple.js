@@ -689,7 +689,7 @@
      *  19 h 02 : « le même pour la vue simple et pour l'ortho »), repliable comme lui. */
     function _aproposHTML() {
         return typeof window.genererBanniereBienvenue === 'function'
-            ? window.genererBanniereBienvenue({ quatreColonnes: true, portes: false, id: 'vs-apropos', classe: 'vs-apropos' })
+            ? window.genererBanniereBienvenue({ quatreColonnes: true, portes: false, id: 'vs-apropos', classe: 'vs-apropos', vueSimple: true })
             : '';
     }
 
@@ -2492,6 +2492,14 @@
 
     /* ============================== NOTE FINALE ============================== */
 
+    /** La note de l'écran « Note finale », écrite comme au tableau : au dixième, virgule décimale (#1076 ; assemblage 1.270.0,
+     *  l'écran écrivait « 77.5 » pendant que le tableau écrivait « 77,5 »). */
+    function _noteAffichee(note) {
+        if (note === null || note === undefined) return '–';
+        if (typeof note === 'number' && typeof window.formaterNoteNombre === 'function') return window.formaterNoteNombre(note);
+        return String(note);
+    }
+
     function _rendreNote() {
         const hote = _conteneur('note');
         if (!hote) return;
@@ -2504,7 +2512,7 @@
         if (sansNote !== null) { _ecrire(hote, tete + sansNote); return; }
         const enteteNote = r.finales ? T.noteFinale : T.noteProvisoire;
         const rangees = r.lignes.map((l) => `<tr><th scope="row">${esc(`${l.prenom} ${l.nom}`.trim())}</th>
-            <td class="vs-note-valeur">${esc(l.note === null ? '–' : String(l.note))}</td><td class="vs-note-detail">${esc(l.detail)}${l.provisoire ? `<span class="vs-note-provisoire">${esc(l.provisoire)}</span>` : ''}</td></tr>`).join('');
+            <td class="vs-note-valeur">${esc(_noteAffichee(l.note))}</td><td class="vs-note-detail">${esc(l.detail)}${l.provisoire ? `<span class="vs-note-provisoire">${esc(l.provisoire)}</span>` : ''}</td></tr>`).join('');
         _ecrire(hote, `${tete}<p class="vs-intro">${esc(MOTS.noteIntro)}</p>
             <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="exporterSyntheseResultatsCSV">${esc(T.exporter)}</button>
                 <button type="button" class="btn btn-neutre" data-action="VueSimple.aller" data-param="resultats">${esc(MOTS.cartes[2].lien)}</button></p>

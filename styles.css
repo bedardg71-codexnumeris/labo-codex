@@ -29885,10 +29885,13 @@ body.mode-clair {
 .banniere-bienvenue .apropos-aide strong {
     color: var(--accent-primaire);
 }
-/* Un lien dans le fil du texte (« Envoie tes commentaires », « intéresse ») : souligné, couleur de l'accent. */
+/* Un lien dans le fil du texte (« Envoie tes commentaires », « intéresse ») : souligné, couleur de l'accent.
+   Assemblage 1.270.0 : la cible tactile fait 46 px de haut sans écarter les lignes ; 14 px de remplissage en haut et
+   en bas, repris par une marge négative (la ligne garde sa hauteur). Un seul bloc : le lien ne se coupe plus en fin de ligne. */
 .apropos-lien-texte {
-    display: inline;
-    padding: 0;
+    display: inline-block;
+    padding: 14px 0;
+    margin: -14px 0;
     background: none;
     border: none;
     font: inherit;
@@ -29912,7 +29915,7 @@ body.mode-clair {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
+    min-height: 46px;   /* 46 px : le plancher de 44 plus l'arrondi de WebKit, comme toute la vue simple (assemblage 1.270.0) */
     padding: 0;
     background: none;
     border: none;

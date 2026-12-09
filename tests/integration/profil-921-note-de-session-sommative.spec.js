@@ -98,7 +98,7 @@ test('#921 · sommative configurable : la carte « Moyenne pondérée » paraît
     // Parité : l'écran ne calcule rien, il redit le moteur.
     expect(c.moteur.famille).toBe('SOM');
     expect(Math.abs(c.moteur.note - 73.94)).toBeLessThan(0.001);
-    expect(c.moteur.P).toBe(74);
+    expect(c.moteur.P).toBe(73.9);
     expect(erreurs).toEqual([]);
 });
 

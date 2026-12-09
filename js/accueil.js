@@ -124,7 +124,7 @@ function genererBanniereBienvenue(options) {
     const id = o.id || 'banniere-bienvenue';
     const replie = aproposReplie();
 
-    return `
+    const html = `
         <div class="banniere-bienvenue carte ${replie ? 'est-replie' : ''}${quatreColonnes ? ' banniere-bienvenue--quatre' : ''}${o.classe ? ` ${o.classe}` : ''}" id="${id}">
             <h2 class="banniere-bienvenue-tete"><button type="button" class="banniere-bienvenue-toggle" data-action="basculerBanniereBienvenue" aria-expanded="${replie ? 'false' : 'true'}" aria-controls="${id}-corps">
                 <span class="banniere-bienvenue-titre">À propos</span>
@@ -161,6 +161,8 @@ function genererBanniereBienvenue(options) {
             </div>
         </div>
     `;
+    // La vue simple n'a pas de présences (Grégoire, 9 déc. 2026, 9 h 25) : la phrase les y tait ; le texte reste écrit une fois.
+    return o.vueSimple ? html.replace('saisir les présences, ', '') : html;
 }
 
 /**

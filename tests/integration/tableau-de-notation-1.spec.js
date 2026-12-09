@@ -135,7 +135,7 @@ test.describe('Tableau de notation · standards', () => {
         await page.keyboard.press('ArrowRight');
         await expect(kase(page, 3, 2)).toBeFocused();
         await page.keyboard.press('d');
-        await expect(note(page, 3)).toHaveText('83');   // (100 + 65) / 2 = 82,5 → 83
+        await expect(note(page, 3)).toHaveText('82,5');   // (100 + 65) / 2 = 82,5 (#1076 : au dixième)
         await page.keyboard.press('Backspace');
         expect(await sansGrilleDe(page, '9990012', 'P2')).toBeUndefined();
         await expect(kase(page, 3, 2)).toHaveText('+');

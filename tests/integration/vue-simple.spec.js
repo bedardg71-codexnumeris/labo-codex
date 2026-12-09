@@ -29,7 +29,8 @@ const MOT_ELEVE = /[ée]l[èe]ves?\b/i;
 const OU_CODEX_EST_TOLERE = [
     '.modal-js-overlay',           // l'aperçu du geste d'enregistrement (« Mettre à jour le codex », « codex-manifeste.json »)
     '#overlay-backup-reminder',    // le rappel de sauvegarde (« Mets ton codex à jour »)
-    '.notification-succes'         // la confirmation ou l'échec du geste (« Codex mis à jour », « Codex non mis à jour »)
+    '.notification-succes',        // la confirmation ou l'échec du geste (« Codex mis à jour », « Codex non mis à jour »)
+    '.vs-apropos'                  // « À propos » : le même texte dans les trois vues (Grégoire, 8 déc. 2026, 19 h 02), qui présente le codex
 ];
 const PHRASE_CODEX = 'Tes données restent dans ce navigateur. Enregistre-les dans un fichier, ton codex, pour ne pas les perdre et pour les rouvrir ailleurs.';
 const LISTE = '9990001, Albatros, Ada\n9990002;Baobab;Boréal\n9990003\tCormoran\tChloé\n9990004 Dahlia Dario';
@@ -159,7 +160,7 @@ async function novice(page) {
     await caseTn(page, 2, 1).focus();
     await page.keyboard.press('i');
     // ↻ 29 nov. 2026 (décision de Grégoire) : dans un trimestre neuf, « D » vaut 60 (65 avant) ; la note d'Ada passe de 80 à 78.
-    await expect(noteTn(page, 1)).toHaveText('78');   // toutes les productions : E (100), M (75), D (60) → 235 / 3 = 78,3
+    await expect(noteTn(page, 1)).toHaveText('78,3');   // toutes les productions : E (100), M (75), D (60) → 235 / 3 = 78,3
 }
 
 /** L'empreinte des données : toutes les clés de `db` et tout `localStorage`, sauf le choix de la vue (qui n'est pas une donnée). */
@@ -304,7 +305,7 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
         await page.keyboard.press('d');
         await caseTn(page, 2, 1).focus();
         await page.keyboard.press('i');
-        await expect(noteTn(page, 1)).toHaveText('88');
+        await expect(noteTn(page, 1)).toHaveText('87,5');
         await expect(noteTn(page, 2)).toHaveText('40');
         const copies = await page.evaluate(() => window.db.getSync(window.cle('evaluationsSauvegardees'), []));
         expect(copies).toHaveLength(4);
@@ -314,13 +315,13 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
         await allerA(page, 'note');
         await expect(ecran(page, 'note').locator('.vs-notes tbody tr')).toHaveCount(4);
         await expect(ecran(page, 'note').locator('.vs-notes tbody tr').nth(0)).toContainText('Ada Albatros');
-        await expect(ecran(page, 'note').locator('.vs-note-valeur')).toHaveText(['88', '40', '–', '–']);
-        const simule = await page.evaluate(() => { const gc = window.db.getSync('groupeCoursActif', null); return Math.round(window.simulerIndices('9990001', gc.pratiqueId).P); });
-        expect(simule).toBe(88);   // la note de l'écran est celle de l'export
+        await expect(ecran(page, 'note').locator('.vs-note-valeur')).toHaveText(['87,5', '40', '–', '–']);
+        const simule = await page.evaluate(() => { const gc = window.db.getSync('groupeCoursActif', null); return window.arrondirNoteAuDixieme(window.simulerIndices('9990001', gc.pratiqueId).P); });
+        expect(simule).toBe(87.5);   // la note de l'écran est celle de l'export
         const [csv] = await Promise.all([page.waitForEvent('download'), ecran(page, 'note').locator('[data-action="exporterSyntheseResultatsCSV"]').click()]);
         const contenu = readFileSync(await csv.path(), 'utf8');
         expect(contenu).toMatch(/9990001[;,]"?Albatros"?[;,]"?Ada"?/);
-        expect(contenu.split(/\r?\n/).find((l) => l.includes('9990001'))).toContain('88');
+        expect(contenu.split(/\r?\n/).find((l) => l.includes('9990001'))).toContain('87.5');
         expect(contenu.split(/\r?\n/).filter((l) => /^"?999000\d/.test(l))).toHaveLength(4);
 
         // 7. Il sauvegarde : même place, même point d'état ; la phrase à l'ouverture ; un fichier s'écrit.
@@ -358,7 +359,7 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
         await expect(page.locator('#codex-indicateur')).toBeVisible();   // le même point d'état, dans les deux vues
         await page.evaluate(() => window.naviguerVers('evaluations', 'tableau'));   // sa sous-section depuis le 11 nov. 2026
         await expect(page.locator('#tableau-notation-hote .tn-case')).toHaveCount(12);
-        await expect(page.locator('#tableau-notation-hote tbody tr:nth-child(1) .tn-note-valeur')).toHaveText('88');
+        await expect(page.locator('#tableau-notation-hote tbody tr:nth-child(1) .tn-note-valeur')).toHaveText('87,5');
         await expect(page.locator('#tableau-notation-hote .tn-avis')).toBeVisible();   // en vue étendue, les mots validés ne bougent pas
         await page.evaluate(() => window.naviguerVers('suivi', 'liste'));
         await expect(page.locator('#suivi-liste')).toContainText('Albatros');
@@ -373,7 +374,7 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
         await expect(ecran(page, 'accueil').locator('.vs-etape-etat')).toHaveText(['4 étudiant·es', 'Hybride']);   // ↻ 29 nov. 2026 (décision de Grégoire, 9 h 58) : la famille DÉDUITE, plus le titre d'une carte — la règle a été réglée plus haut sur « N meilleures », la pratique « Cumulative par niveaux » se lit donc « Hybride »
         await allerA(page, 'resultats');
         await expect(page.locator('#vs-tableau-hote .tn-case')).toHaveCount(12);
-        await expect(noteTn(page, 1)).toHaveText('88');
+        await expect(noteTn(page, 1)).toHaveText('87,5');
         const apres = await empreinte(page);
         expect(sesDonnees(apres)).toEqual(sesDonnees(avant));
         expect(erreurs).toEqual([]);
@@ -706,7 +707,7 @@ test.describe('Vue simple · rien n\'est imposé, rien ne se règle avant d\'avo
         await page.evaluate(() => { const vrai = window.VueSimple.regler; window.VueSimple.regler = function () { window.__reglageOuvert(); return vrai.apply(this, arguments); }; });
         await novice(page);   // classe, modèle, trois productions, des résultats : aucun « Régler »
         await allerA(page, 'note');
-        await expect(ecran(page, 'note').locator('.vs-note-valeur')).toHaveText(['78', '40', '–', '–']);
+        await expect(ecran(page, 'note').locator('.vs-note-valeur')).toHaveText(['78,3', '40', '–', '–']);
         // ↻ lot « points » (29 nov. 2026) : ce banc suit le tableau des NIVEAUX. On n'y arrive plus sans réglage : l'hybride
         // naît en points, et « En niveaux » puis la reprise retirée sont deux réglages (`cumulativeEnNiveaux`). Ces deux-là, et
         // aucun autre, de la liste à la note. Le chemin SANS AUCUN réglage est maintenant celui de la cumulative en points
@@ -789,13 +790,13 @@ test.describe('Vue simple · A. par standards, les niveaux se règlent', () => {
         await caseTn(page, 1, 3).focus(); await page.keyboard.press('z');
         await caseTn(page, 2, 1).focus(); await page.keyboard.press('b');
         await caseTn(page, 2, 2).focus(); await page.keyboard.press('b');
-        await expect(noteTn(page, 1)).toHaveText('62');
+        await expect(noteTn(page, 1)).toHaveText('62,2');
         await expect(noteTn(page, 2)).toHaveText('82');
         expect((await copies(page)).map((c) => [c.niveauFinal, c.noteFinale]).sort()).toEqual([['A', 95], ['B', 82], ['B', 82], ['C', 61.5], ['Z', 30]]);
         // La règle « 2 meilleures » : Ada → (95 + 61,5) / 2 = 78,25 → 78.
         await reglerLesMeilleures(page, 2);
         await allerA(page, 'note');
-        await expect(ecran(page, 'note').locator('.vs-note-valeur')).toHaveText(['78', '82', '–', '–']);
+        await expect(ecran(page, 'note').locator('.vs-note-valeur')).toHaveText(['78,3', '82', '–', '–']);
         expect(erreurs).toEqual([]);
     });
 
@@ -814,12 +815,12 @@ test.describe('Vue simple · A. par standards, les niveaux se règlent', () => {
         await expect(caseTn(page, 1, 1)).not.toHaveClass(/tn-case--valeur-changee/);
         // La légende nomme le signe en vue simple aussi (fusion du 10 nov. : la branche était partie avant cette ligne).
         await expect(page.locator('#vs-tableau-hote .tn-legende-signe')).toBeVisible();
-        await expect(noteTn(page, 1)).toHaveText('78');   // la valeur écrite à la saisie reste : (100 + 75 + 60) / 3 = 78,3
+        await expect(noteTn(page, 1)).toHaveText('78,3');   // la valeur écrite à la saisie reste : (100 + 75 + 60) / 3 = 78,3
         await caseTn(page, 1, 2).focus();
         await page.keyboard.press('Backspace');
         await page.keyboard.press('m');   // ressaisi : M vaut 90
         await expect(caseTn(page, 1, 2)).not.toHaveClass(/tn-case--valeur-changee/);
-        await expect(noteTn(page, 1)).toHaveText('83');
+        await expect(noteTn(page, 1)).toHaveText('83,3');   // (100 + 90 + 60) / 3 = 83,3 (#1076)
         await expect(page.locator('#vs-tableau-hote .tn-legende-signe')).toHaveCount(0);   // plus aucune case ne le porte   // (100 + 90 + 60) / 3 = 83,3
         expect(erreurs).toEqual([]);
     });
@@ -971,9 +972,9 @@ test.describe('Vue simple · les seuils, la mise à jour des valeurs, les colonn
         await caseTn(page, 2, 1).focus(); await page.keyboard.press('x');
         await caseTn(page, 2, 2).focus(); await page.keyboard.press('e');
         await expect(noteTn(page, 1)).toHaveText('110');   // (110 + 110) / 2 : aucun plafond
-        await expect(noteTn(page, 2)).toHaveText('103');   // (110 + 95) / 2 = 102,5 → 103
+        await expect(noteTn(page, 2)).toHaveText('102,5');   // (110 + 95) / 2 = 102,5 → 103
         await allerA(page, 'note');
-        await expect(ecran(page, 'note').locator('.vs-note-valeur')).toHaveText(['110', '103', '–', '–']);
+        await expect(ecran(page, 'note').locator('.vs-note-valeur')).toHaveText(['110', '102,5', '–', '–']);
         const [csv] = await Promise.all([page.waitForEvent('download'), ecran(page, 'note').locator('[data-action="exporterSyntheseResultatsCSV"]').click()]);
         expect(readFileSync(await csv.path(), 'utf8').split(/\r?\n/).find((l) => l.includes('9990001'))).toContain(',110,');
         expect(erreurs).toEqual([]);
@@ -1016,7 +1017,7 @@ test.describe('Vue simple · les seuils, la mise à jour des valeurs, les colonn
         await expect(page.locator('#tn-annuler')).toBeEnabled();
         await page.locator('#tn-annuler').click();
         expect(await copies(page)).toEqual(avant);   // l'empreinte d'avant
-        await expect(noteTn(page, 1)).toHaveText('78');
+        await expect(noteTn(page, 1)).toHaveText('78,3');
         await expect(page.locator('#vs-tableau-hote .tn-case--valeur-changee')).toHaveCount(2);   // l'état « garder » : le signe, ressaisir
         expect(erreurs).toEqual([]);
     });
@@ -1111,17 +1112,17 @@ test.describe('Vue simple · les seuils, la mise à jour des valeurs, les colonn
         await expect(colonne.locator('.tn-production-hors')).toHaveText('ne compte pas');   // en toutes lettres, pas par la couleur seule
         await expect(page.locator('#vs-tableau-hote .tn-regle')).toHaveText('La note retient toutes les productions évaluées. 2 productions sur 3 comptent.');
         await expect(page.locator('#vs-tableau-hote .tn-case')).toHaveCount(12);   // la colonne reste, ses cases aussi
-        await expect(noteTn(page, 1)).toHaveText('88');   // (100 + 75) / 2 = 87,5 ; le D de la colonne écartée ne compte plus
+        await expect(noteTn(page, 1)).toHaveText('87,5');   // (100 + 75) / 2 = 87,5 ; le D de la colonne écartée ne compte plus
         expect(await copies(page)).toEqual(avant);   // aucun résultat touché
         const donnees = await page.evaluate(() => {
             const gc = window.db.getSync('groupeCoursActif', null);
             const pratique = window.db.getSync(window.cle('pratiquesConfigurables'), []).find((x) => x.id === gc.pratiqueId);
             const prods = window.db.getSync(window.cle('productions'), []);
-            return { exclues: pratique.configuration.productionsExclues, titres: prods.map((p) => [p.titre, p.dateEcheance]), idExclu: prods[2].id, simule: Math.round(window.simulerIndices('9990001', pratique.id).P) };
+            return { exclues: pratique.configuration.productionsExclues, titres: prods.map((p) => [p.titre, p.dateEcheance]), idExclu: prods[2].id, simule: window.arrondirNoteAuDixieme(window.simulerIndices('9990001', pratique.id).P) };
         });
         expect(donnees.exclues).toEqual([donnees.idExclu]);   // le champ de la vue étendue
         expect(donnees.titres[2]).toEqual(['Analyse finale', '2026-12-01']);
-        expect(donnees.simule).toBe(88);   // le calcul partagé donne la même note
+        expect(donnees.simule).toBe(87.5);   // le calcul partagé donne la même note
         await allerA(page, 'pratique');
         await expect(page.locator('#vs-bloc-regle .vs-valeur')).toHaveText('La note retient toutes les productions évaluées. 2 productions sur 3 comptent.');
         // La remettre dans la note.
@@ -1130,7 +1131,7 @@ test.describe('Vue simple · les seuils, la mise à jour des valeurs, les colonn
         await page.locator('#vs-colonne-compte').check();
         await page.locator('[data-action="VueSimple.enregistrerColonne"]').click();
         await expect(page.locator('#vs-tableau-hote .tn-production-hors')).toHaveCount(0);
-        await expect(noteTn(page, 1)).toHaveText('78');
+        await expect(noteTn(page, 1)).toHaveText('78,3');
         expect(erreurs).toEqual([]);
     });
 
@@ -1938,7 +1939,7 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
         await expect(noteCible(page, 1)).toContainText('En attente');
         await inscrire(page, 1, 2, '4');
         await inscrire(page, 1, 3, '4');
-        await expect(noteCible(page, 1)).toHaveText(/^92\s%$/);   // (75 + 100 + 100) / 3
+        await expect(noteCible(page, 1)).toHaveText(/^91,7\s%$/);   // (75 + 100 + 100) / 3
 
         // 4. Corriger une erreur : la dernière inscription, « Annuler » ; elle reste au stock, barrée.
         await caseCible(page, 1, 3).click();
@@ -1978,7 +1979,7 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
         // Les champs d'une ligne du CSV (virgules hors guillemets).
         const champs = (ligne) => (ligne.match(/("([^"]|"")*"|[^,]*)(,|$)/g) || []).map((c) => c.replace(/,$/, '').replace(/^"|"$/g, ''));
         const lignes = csv.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean).map(champs);
-        const colonne = lignes[0].indexOf('Note finale (arrondie à l\'entier)');
+        const colonne = lignes[0].indexOf('Note finale (arrondie au dixième)');
         const statut = lignes[0].indexOf('Statut');
         const de = (da) => lignes.find((l) => l[0] === da);
         expect(colonne).toBeGreaterThan(0);
@@ -2081,7 +2082,7 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
         await aucunMotInterdit(page, 'Pratique, enrichie');
         await allerA(page, 'resultats');
         await expect(noteCible(page, 1)).toHaveText(/^55\s%\s*plafonnée$/);   // (2 × 100 + 100 + 25) / 4 = 81,25, plafonnée : C terminale à 25 < 60
-        await expect(noteCible(page, 2)).toHaveText(/^81\s%$/);                // (2 × 100 + 25 + 100) / 4 = 81,25 : les poids comptent
+        await expect(noteCible(page, 2)).toHaveText(/^81,3\s%$/);              // (2 × 100 + 25 + 100) / 4 = 81,25 → 81,3 (#1076) : les poids comptent
         await expect(caseCible(page, 3, 1)).toHaveClass(/tc-case--remarques/);  // une case qui ne porte qu'une remarque le montre
         await caseCible(page, 3, 1).click();
         await expect(fenetre(page).locator('.tc-derniere-hote .tc-entree-niveau')).toHaveText('Remarque, sans niveau');
@@ -2092,7 +2093,7 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
         const rangees = ecran(page, 'note').locator('.vs-notes tbody tr');
         await expect(rangees.nth(0).locator('.vs-note-valeur')).toHaveText('55');
         await expect(rangees.nth(0).locator('.vs-note-detail')).toHaveText('plafonnée');
-        await expect(rangees.nth(1).locator('.vs-note-valeur')).toHaveText('81');
+        await expect(rangees.nth(1).locator('.vs-note-valeur')).toHaveText('81,3');
         await basculer(page, 'etendue');
         await basculer(page, 'simple');
         expect(differences(avant, await empreinte(page))).toEqual([]);   // lire, basculer, revenir : rien n'est écrit

@@ -141,7 +141,7 @@ test.describe('Vue simple · la cumulative en points', () => {
         await ecrire(page, 2, 1, '12,5');
         // Ada : 15 + 24 = 39 points sur 50 → 78. Boréal : 12,5 sur 20 → 62,5, arrondi à 63.
         await expect(cases(page)).toHaveText(['15', '24', '12,5', '+']);
-        await expect(notes(page)).toHaveText(['78', '63']);
+        await expect(notes(page)).toHaveText(['78', '62,5']);
         await expect(caseTn(page, 1, 1)).toHaveAttribute('aria-label', 'Ada Albatros, Travail 1 : 15 sur 20');
         expect((await copies(page)).find((c) => c.da === '9990001' && c.production === 'Travail 1')).toMatchObject({ note: 75, points: 15, sur: 20, niveau: '' });
 
@@ -161,7 +161,7 @@ test.describe('Vue simple · la cumulative en points', () => {
         await expect(cases(page)).toHaveText(['15', '24', '12,5', '+']);
         await ecrire(page, 1, 2, '');
         await expect(cases(page)).toHaveText(['15', '+', '12,5', '+']);
-        await expect(notes(page)).toHaveText(['75', '63']);
+        await expect(notes(page)).toHaveText(['75', '62,5']);
         await page.locator('#tn-annuler').click();
         await expect(cases(page)).toHaveText(['15', '24', '12,5', '+']);
 
@@ -208,22 +208,22 @@ test.describe('Vue simple · la cumulative en points', () => {
         await expect(page.locator('#vs-tableau-hote .tn-col-production').first()).toHaveText(/^Travail 1\/30/);
         await expect(caseTn(page, 1, 1)).toHaveText('22,5');   // 15 sur 20 devient 22,5 sur 30
         await expect(caseTn(page, 2, 1)).toHaveText('18,8');   // 12,5 sur 20 = 62,5 % → 18,75 sur 30, montré à une décimale
-        // Ada : 22,5 + 24 = 46,5 sur 60 → 77,5, arrondi à 78. La copie n'est pas réécrite : elle porte toujours 75 %.
-        await expect(notes(page).first()).toHaveText('78');
+        // Ada : 22,5 + 24 = 46,5 sur 60 → 77,5 (#1076 : au dixième). La copie n'est pas réécrite : elle porte toujours 75 %.
+        await expect(notes(page).first()).toHaveText('77,5');
         expect((await copies(page)).find((c) => c.da === '9990001' && c.production === 'Travail 1')).toMatchObject({ note: 75, points: 15, sur: 20 });
 
         // 11. L'écran « Note finale » lit la même note ; l'export porte la pratique et la note arrondie.
         await allerA(page, 'note');
         await expect(ecran(page, 'note').locator('.vs-notes tbody tr th')).toHaveText(['Ada Albatros', 'Boréal Baobab']);
-        await expect(ecran(page, 'note').locator('.vs-note-valeur').first()).toHaveText('78');
+        await expect(ecran(page, 'note').locator('.vs-note-valeur').first()).toHaveText('77,5');
         const csv = await page.evaluate(() => {
             const x = window._exportResultats;
             const etudiants = window.obtenirEtudiantsCoursActif();
             const id = window.obtenirIdPratiqueActive();
             return x.genererCSVSynthese(etudiants, { pratiqueId: id, pratiqueCode: window.obtenirPratiqueParId(id).obtenirCode(), pratiqueNom: 'Cumulative', notesFinales: false }, window.simulerIndices);
         });
-        expect(csv.split(/\r?\n/)[0]).toContain('Note finale (arrondie à l\'entier)');
-        expect(csv).toMatch(/9990001;?[^\n]*Albatros[^\n]*SOM[^\n]*Cumulative[^\n]*78[^\n]*provisoire/);
+        expect(csv.split(/\r?\n/)[0]).toContain('Note finale (arrondie au dixième)');
+        expect(csv).toMatch(/9990001;?[^\n]*Albatros[^\n]*SOM[^\n]*Cumulative[^\n]*77\.5[^\n]*provisoire/);
         expect(erreurs).toEqual([]);
     });
 });
@@ -392,7 +392,7 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
         await expect(ecran(page, 'pratique').locator('.vs-succes')).toHaveText('Règle enregistrée. Ta pratique est maintenant hybride.');
         await allerA(page, 'resultats');
-        await expect(notes(page).first()).toHaveText('31');
+        await expect(notes(page).first()).toHaveText('31,3');
         await expect(page.locator('#vs-total-points')).toHaveCount(0);
         expect(await copies(page)).toHaveLength(3);   // aucun résultat n'a été réécrit par ces réglages
         expect(erreurs).toEqual([]);
@@ -425,7 +425,7 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         // N1 : Maîtrise (75) au clavier, puis une reprise à Étendu (100). N2 : Étendu, repris à Développement (60).
         await caseTn(page, 1, 1).focus(); await page.keyboard.press('m');
         await caseTn(page, 1, 2).focus(); await page.keyboard.press('e');
-        await expect(notes(page).first()).toHaveText('88');   // (75 + 100) ÷ 2 = 87,5
+        await expect(notes(page).first()).toHaveText('87,5');   // (75 + 100) ÷ 2 = 87,5 (#1076)
         const panneau = page.locator('#vs-tableau-hote .tn-panneau');
         const reprendreEnNiveau = async (colonne, code) => {
             await caseTn(page, 1, colonne).click();

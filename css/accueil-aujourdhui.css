@@ -91,7 +91,7 @@
     background: none; border: none; border-top: 1px solid var(--bordure-claire); border-radius: 0;
     box-shadow: none; transform: none; padding: 20px 0 0;
 }
-.banniere-bienvenue--quatre .banniere-bienvenue-toggle { justify-content: flex-start; gap: 8px; width: auto; min-height: 44px; margin: 0 0 6px; color: var(--texte-secondaire); }
+.banniere-bienvenue--quatre .banniere-bienvenue-toggle { justify-content: flex-start; gap: 8px; width: auto; min-height: 46px; margin: 0 0 6px; color: var(--texte-secondaire); }
 .banniere-bienvenue.banniere-bienvenue--quatre.est-replie .banniere-bienvenue-toggle { margin-bottom: 0; }
 .banniere-bienvenue--quatre .banniere-bienvenue-toggle .banniere-bienvenue-titre { font-size: 0.85rem; font-weight: 600; color: inherit; }
 .banniere-bienvenue--quatre .banniere-bienvenue-toggle:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; border-radius: 4px; }
