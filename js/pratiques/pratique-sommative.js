@@ -36,6 +36,14 @@ class PratiqueSommative {
 
     constructor() {
         // ✅ DÉSACTIVÉ (7 déc 2025): Pour performance Safari
+        // #1176 (9 nov. 2026) : la règle d'une copie non recevable de la pratique qui délègue ici (sommative
+        // configurable, `pratique-configurable.js`). Absente : celle de la famille, la valeur d'avant ce lot (0).
+        this.sortCopieNonRecevable = undefined;
+    }
+
+    /** #1176 — la règle que ce calcul applique aux copies non recevables ('ecarter' | 'zero'). */
+    _sortCopieNonRecevable() {
+        return this.sortCopieNonRecevable || window.sortCopieNonRecevableDeLaPratique(null, 'sommative');
     }
 
     // ========================================================================
@@ -94,11 +102,13 @@ class PratiqueSommative {
             return { indiceP: null, termes: [] };
         }
         const productions = this._lireProductions();
+        // #1176 : une copie non recevable que la règle écarte sort comme une copie non remise ; gardée, elle vaut 0.
+        const regle = this._sortCopieNonRecevable();
         const copies = this._lireEvaluations().filter(e =>
-            e.etudiantDA === da && window.evaluationEntreDansLaNote(e)
+            e.etudiantDA === da && window.evaluationEntreDansLaNote(e) && !window.copieNonRecevableEcartee(e, regle)
         );
         const { moyennePortfolio, blocs } = window.calculerNoteDeuxBlocs(window.lireModeleCumulatif(), {
-            copies, productions, idsPool: [], terminalId: null, estFinale: false
+            copies, productions, idsPool: [], terminalId: null, estFinale: false, regleNonRecevable: regle
         });
         return {
             // ⚠ La note passe par l'indice (÷ 100) : le récit la relit × 100, et le banc d'équivalence fige ce chiffre.
@@ -139,7 +149,9 @@ class PratiqueSommative {
         };
 
         // CE QUE LE CALCUL UNIQUE A ADDITIONNÉ (4 déc. 2026) : les copies qui entrent dans la note et le poids de chacune.
-        // Le récit ne refiltre pas les copies et ne relit aucune pondération.
+        // Le récit ne refiltre pas les copies et ne relit aucune pondération. #1176 : une copie non recevable écartée
+        // n'est pas nommée, comme une copie non remise (le calcul ne l'a pas reçue).
+        const regle = this._sortCopieNonRecevable();
         const { indiceP, termes } = this.calculerDetailsPerformance(da);
         const poidsDeLaCopie = new Map(termes.map(t => [t.copie, t.poids]));
         const pondProd = (e) => poidsDeLaCopie.get(e);
@@ -171,7 +183,7 @@ class PratiqueSommative {
                 date: e.dateEvaluation || null,
                 niveau: niveauDuRecit(e),   // code BRUT — traduit par l'échelle à la vue ; #941 lot S1 : aucun en points
                 enPoints: estEnPoints(e),
-                note: (window.noteRetenueParLeCalcul(e) ?? null),   // la note que calculerPerformance retient (parité)
+                note: (window.noteRetenueParLeCalcul(e, regle) ?? null),   // la note que calculerPerformance retient (parité)
                 sort: 'compte',
                 // #921 — le poids en NOMBRE, pour qui écrit la ligne de calcul (profil) : `ponderation` est le poids que
                 // le calcul a donné à la copie (la pondération de sa production, 1 par défaut), `poids` sa part en %
@@ -189,7 +201,7 @@ class PratiqueSommative {
                 date: e.dateEvaluation || null,
                 niveau: niveauDuRecit(e),
                 enPoints: estEnPoints(e),
-                note: (window.noteRetenueParLeCalcul(e) ?? null),
+                note: (window.noteRetenueParLeCalcul(e, regle) ?? null),
                 sort: 'ecarte',
                 detail: 'pondération 0 · non comptée'
             });

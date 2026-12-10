@@ -1330,18 +1330,18 @@ function _pointsDuCalcul(production) {
  * @returns {{moyenne: number, termes: Array<{copie: Object, production: ?Object, poids: number}>, denominateur: number,
  *            repartition: ('egales'|'ponderation')}}
  */
-function _moyenneDuBlocSelection(retenues, selection, productions) {
+function _moyenneDuBlocSelection(retenues, selection, productions, regleNonRecevable) {
     const productionDe = (copie) => (productions || []).find(p => p && p.id === copie.productionId) || null;
     const points = selection.enPoints ? retenues.map(copie => _pointsDuCalcul(productionDe(copie))) : null;
     const selonLesPoints = !!points && points.every(p => p !== null) && points.some(p => p !== points[0]);
     return selonLesPoints
-        ? _moyenneSelonLesPoints(retenues, points, productionDe)
-        : _moyenneAPartsEgales(retenues, productionDe);
+        ? _moyenneSelonLesPoints(retenues, points, productionDe, regleNonRecevable)
+        : _moyenneAPartsEgales(retenues, productionDe, regleNonRecevable);
 }
 
 /** Le bloc Sélection à parts égales : l'expression d'avant le lot du 7 déc. 2026, au bit près. */
-function _moyenneAPartsEgales(retenues, productionDe) {
-    const note = noteRetenueParLeCalcul;
+function _moyenneAPartsEgales(retenues, productionDe, regleNonRecevable) {
+    const note = (e) => noteRetenueParLeCalcul(e, regleNonRecevable);
     return {
         moyenne: retenues.reduce((s, e) => s + note(e), 0) / retenues.length,
         termes: retenues.map(copie => ({ copie, production: productionDe(copie), poids: 1 })),
@@ -1351,8 +1351,8 @@ function _moyenneAPartsEgales(retenues, productionDe) {
 }
 
 /** Le bloc Sélection en points : la somme des notes pondérées, dans l'ordre des retenues, puis une seule division. */
-function _moyenneSelonLesPoints(retenues, points, productionDe) {
-    const note = noteRetenueParLeCalcul;
+function _moyenneSelonLesPoints(retenues, points, productionDe, regleNonRecevable) {
+    const note = (e) => noteRetenueParLeCalcul(e, regleNonRecevable);
     let numerateur = 0;
     let denominateur = 0;
     retenues.forEach((copie, i) => {
@@ -1462,8 +1462,8 @@ function _reglagesDuBlocObligatoires(categories) {
  * notes égales à la coupure (audit du 5 sept. 2026, D-2b). Une règle inconnue coupe à N dans l'ordre de stockage : le
  * comportement d'avant le lot, figé par le banc ; aucune pratique écrite par l'application n'en porte.
  */
-function _retenirSelonLaRegle(copies, regle, nombreARetenir, parRecence) {
-    const parNote = (a, b) => noteRetenueParLeCalcul(b) - noteRetenueParLeCalcul(a);
+function _retenirSelonLaRegle(copies, regle, nombreARetenir, parRecence, regleNonRecevable) {
+    const parNote = (a, b) => noteRetenueParLeCalcul(b, regleNonRecevable) - noteRetenueParLeCalcul(a, regleNonRecevable);
     let retenues = [...copies];
     if (regle === 'meilleurs' || regle === 'hybride') {
         retenues.sort(parNote);
@@ -1501,6 +1501,9 @@ function repartitionSelonPonderationPossible(productionsDuBloc) {
  * @param {Array} entrees.idsPool - `obtenirArtefactsIdsPoolStd` pour cette pratique
  * @param {?string} entrees.terminalId
  * @param {boolean} entrees.estFinale - les notes finales sont cochées
+ * @param {?string} [entrees.regleNonRecevable] - #1176 : la règle de LA pratique calculée pour une copie non recevable
+ *        (`sortCopieNonRecevableDeLaPratique`) ; absente, celle de la pratique active. L'appelant a déjà sorti de
+ *        `copies` celles que la règle écarte (`copieNonRecevableEcartee`) ; celles qui restent valent 0.
  * @returns {{artefactsRetenus: Array, moyennePortfolio: ?number,
  *            blocs: {selection: ?Object, obligatoires: ?Object}}}
  *   `blocs.selection` : `{ copies, retenues, moyenne, poids, repartition, termes, denominateur }` (`termes` dans l'ordre de
@@ -1511,7 +1514,7 @@ function repartitionSelonPonderationPossible(productionsDuBloc) {
  *   Les objets de `artefactsRetenus` sont ceux de `copies` (le récit compare par identité).
  */
 function calculerNoteDeuxBlocs(modele, entrees) {
-    const { productions, estFinale } = entrees;
+    const { productions, estFinale, regleNonRecevable } = entrees;
 
     // 1. Le rangement : quelles copies, et quelles productions, vont dans chaque bloc.
     const { copiesSelection, copiesObligatoires, productionsObligatoires } = _rangerDansLesDeuxBlocs(modele, entrees);
@@ -1519,12 +1522,12 @@ function calculerNoteDeuxBlocs(modele, entrees) {
     // 2. Le bloc Sélection : une partie de ses copies est retenue (le tri, toujours par la note en pourcentage).
     const retenues = modele.selection
         ? _retenirSelonLaRegle(copiesSelection, modele.selection.regle, modele.selection.nombreARetenir,
-            creerComparateurRecenceStd(productions))
+            creerComparateurRecenceStd(productions), regleNonRecevable)
         : [];
 
     // 3. Le bloc Obligatoires : toutes ses copies comptent.
     const reglages = modele.obligatoires;
-    const somme = _sommerLeBlocObligatoires(reglages, copiesObligatoires, productionsObligatoires, estFinale);
+    const somme = _sommerLeBlocObligatoires(reglages, copiesObligatoires, productionsObligatoires, estFinale, regleNonRecevable);
     const { numerateur, denominateur } = somme;
 
     // 4. La moyenne du pool. ⚠ Ordre des opérations figé par le banc (41 cas rougissent sous une forme égale).
@@ -1532,7 +1535,7 @@ function calculerNoteDeuxBlocs(modele, entrees) {
     let moyenneSelection = null;
     let moyenneObligatoires = null;
     // Seule la moyenne du bloc Sélection change, et seulement en points (`_moyenneDuBlocSelection`, lot du 7 déc. 2026).
-    const calculSelection = retenues.length > 0 ? _moyenneDuBlocSelection(retenues, modele.selection, productions) : null;
+    const calculSelection = retenues.length > 0 ? _moyenneDuBlocSelection(retenues, modele.selection, productions, regleNonRecevable) : null;
     if (retenues.length > 0 || denominateur > 0) {
         const moySel = calculSelection ? calculSelection.moyenne : 0;
         const moyObl = denominateur > 0 ? numerateur / denominateur : 0;
@@ -1616,12 +1619,12 @@ function _rangerDansLesDeuxBlocs(modele, entrees) {
  * @returns {{numerateur: number, denominateur: number, absentesComptees: boolean, selonPonderation: boolean,
  *            repartition: string, poidsDeLaProduction: function(?Object): number}}
  */
-function _sommerLeBlocObligatoires(reglages, copiesObligatoires, productionsObligatoires, estFinale) {
+function _sommerLeBlocObligatoires(reglages, copiesObligatoires, productionsObligatoires, estFinale, regleNonRecevable) {
     const aPartsEgales = () => 1;
     if (!reglages) {
         return { numerateur: 0, denominateur: 0, absentesComptees: false, selonPonderation: false, repartition: 'egales', poidsDeLaProduction: aPartsEgales };
     }
-    const note = noteRetenueParLeCalcul;
+    const note = (e) => noteRetenueParLeCalcul(e, regleNonRecevable);
     const absentesComptees = !!(estFinale && reglages.nonRemise === 'zero');
     const stricte = reglages.repartition === REPARTITION_STRICTE;
     const selonPonderation = stricte || (reglages.repartition === 'ponderation'
@@ -1793,41 +1796,116 @@ function evaluationNonRecevable(evaluation) {
 }
 
 /**
- * CE QUE VAUT UNE COPIE NON RECEVABLE DANS LE CALCUL DE LA NOTE — la règle par défaut, posée ICI seulement.
- * Décisions de Grégoire du 15 oct. 2026 (13 h 47, 14 h 36), telles que l'Aide les dit (`accordeon-aide-irrecevables`) :
- * en sommative elle vaut 0 (une reprise la remplace ; une pratique qui ne retient que les meilleures l'écarte si elle
- * n'en est pas, puisqu'elle vaut 0) ; en spécifications, un travail non satisfaisant ; en standards, elle sort du
- * portfolio, et une terminale non recevable vaut 0 (en hybride, notes finales cochées, l'obligatoire absente du pool
- * compte 0 au dénominateur) ; en dénotation, la note est un jugement saisi : aucune copie n'y entre par calcul.
- * ⚠ C'EST LA PRATIQUE DE GRÉGOIRE, PAS UNE VÉRITÉ (28 oct. 2026, 6 h 16) : un réglage de la pratique de notation devra
- * pouvoir la remplacer (chantier au BACKLOG). Il remplacera cet objet, et les familles n'auront rien à changer : aucune
- * ne relit `statutIntegrite`, toutes lisent `valeurCopieNonRecevable` ou `noteRetenueParLeCalcul`.
- * ⚠ Se lit AU CALCUL, sur le statut : les copies déjà verrouillées suivent sans qu'on écrive dans leurs données.
+ * #1176 (lot du 9 nov. 2026, consigne `CONSIGNE-LOT-2026-11-08-copie-non-recevable-choix.md`) — CE QUE VAUT UNE COPIE
+ * NON RECEVABLE DANS LA NOTE : L'UTILISATEUR CHOISIT. Décisions de Grégoire du 8 nov. 2026 (15 h 28 à 15 h 40).
+ * Ce n'est la pratique de personne : « c'est lui qui sait comment il gère dans sa classe ». Deux choix :
+ * - « l'écarter » : la copie est traitée EXACTEMENT comme une copie non remise, dans toutes les familles. Elle n'entre
+ *   dans aucun calcul de la note (sommative : hors de la moyenne ; spécifications : un travail non remis ; standards :
+ *   elle manque au portfolio, avec ce que la pratique fait déjà d'une copie manquante ; terminale : note provisoire,
+ *   puis 0 une fois les notes finales cochées, comme une terminale non remise, décision 4).
+ * - « lui mettre 0 » : 0 en sommative, un travail non satisfaisant en spécifications, 0 en standards (au portfolio
+ *   comme à la terminale). Dénotation : sans objet, la note est un jugement saisi.
+ * OÙ VIT LE CHOIX (décision 1) : la RÈGLE dans la pratique (`configuration.sortCopieNonRecevable`), et sur la COPIE
+ * (`evaluation.sortCopieNonRecevable`), qui la remplace pour cette copie-là. Les deux se lisent AU CALCUL.
+ * PRATIQUES EXISTANTES (décision 5) : sans règle écrite, la pratique se LIT comme son comportement d'avant ce lot
+ * (sommative : 0 ; spécifications : non satisfaisant ; standards : écartée). Rien n'est écrit dans
+ * `pratiquesConfigurables` tant que l'utilisateur ne choisit pas ; une copie sans le champ suit la règle.
+ * ⚠ La complétion (C) ne lit pas ce choix : non remise dans les deux cas (décision 3, `evaluationCompteCommeRemise`).
+ * ⚠ Les niveaux d'une copie non recevable restent hors des lectures dans les deux cas (#1228).
+ * ⚠ Aucune famille ne relit `statutIntegrite` : toutes passent par les quatre fonctions ci-dessous, en nommant la
+ * règle de LA pratique qu'elles calculent (le Comparateur en simule d'autres que l'active).
  * Les captures déjà prises gardent leurs valeurs jusqu'à « Recalculer les captures ».
  */
-const VALEUR_COPIE_NON_RECEVABLE_PAR_DEFAUT = Object.freeze({
-    note: 0,                  // sommative, terminale des standards
-    satisfaisante: false,     // spécifications
-    dansLePortfolio: false    // standards
+const SORTS_COPIE_NON_RECEVABLE = Object.freeze(['ecarter', 'zero']);
+
+const VALEUR_COPIE_NON_RECEVABLE = Object.freeze({
+    ecarter: Object.freeze({ sort: 'ecarter', entreDansLeCalcul: false, note: null, satisfaisante: false, dansLePortfolio: false }),
+    zero: Object.freeze({ sort: 'zero', entreDansLeCalcul: true, note: 0, satisfaisante: false, dansLePortfolio: true })
 });
 
-/**
- * @param {Object} evaluation
- * @returns {{note:number, satisfaisante:boolean, dansLePortfolio:boolean}|null} null : la copie est recevable
- */
-function valeurCopieNonRecevable(evaluation) {
-    return evaluationNonRecevable(evaluation) ? VALEUR_COPIE_NON_RECEVABLE_PAR_DEFAUT : null;
+function _sortCopieValide(sort) {
+    return SORTS_COPIE_NON_RECEVABLE.includes(sort) ? sort : null;
 }
 
 /**
- * La note qu'un calcul retient pour une copie : la sienne, ou ce que vaut une copie non recevable.
+ * La règle d'une pratique : celle qu'elle porte, sinon son comportement d'avant ce lot (décision 5).
+ * @param {Object|null} configuration - `.configuration` (ou `.config`) de l'entrée de bibliothèque ; null : aucune
+ * @param {string|null} famille - 'sommative' | 'standards' | 'specifications' | 'denotation' (normalisée ici)
+ * @returns {'ecarter'|'zero'|null} null : la famille n'a pas de règle (dénotation)
+ */
+function sortCopieNonRecevableDeLaPratique(configuration, famille) {
+    const ecrite = _sortCopieValide(configuration && configuration.sortCopieNonRecevable);
+    if (ecrite) return ecrite;
+    const f = normaliserIdPratique(famille || (configuration && configuration.type) || '');
+    if (f === 'denotation') return null;
+    if (f === 'standards') return 'ecarter';
+    return 'zero';   // sommative, spécifications, et une famille illisible : la valeur d'avant ce lot
+}
+
+/** La règle de la pratique active du groupe-cours ; null sans pratique (ou en dénotation). */
+function sortCopieNonRecevableDeLaPratiqueActive() {
+    const designation = designerPratiqueActive();
+    if (designation.etat !== 'ok') return null;
+    const donnees = designation.donnees;
+    return sortCopieNonRecevableDeLaPratique(donnees ? (donnees.configuration || donnees.config || null) : null, designation.famille);
+}
+
+/**
+ * Ce que vaut une copie : null si elle est recevable ; sinon le choix de la copie, à défaut la règle nommée.
+ * @param {Object} evaluation
+ * @param {string|null} [sortDeLaPratique] - la règle de la pratique qui calcule ; ABSENT (undefined) : celle de la
+ *        pratique active. Une règle illisible ou absente (dénotation, aucune pratique) : 0, la valeur d'avant ce lot.
+ * @returns {{sort:string, entreDansLeCalcul:boolean, note:(number|null), satisfaisante:boolean, dansLePortfolio:boolean}|null}
+ */
+function valeurCopieNonRecevable(evaluation, sortDeLaPratique) {
+    if (!evaluationNonRecevable(evaluation)) return null;
+    const regle = (sortDeLaPratique === undefined) ? sortCopieNonRecevableDeLaPratiqueActive() : sortDeLaPratique;
+    const sort = _sortCopieValide(evaluation.sortCopieNonRecevable) || _sortCopieValide(regle) || 'zero';
+    return VALEUR_COPIE_NON_RECEVABLE[sort];
+}
+
+/**
+ * La copie est non recevable ET écartée : elle sort du calcul comme une copie non remise (aucune place, aucune note).
+ * Ne décide rien d'autre : `evaluationEntreDansLaNote` reste la règle de ce qui compte (brouillons, portée nulle…).
+ * @param {Object} evaluation
+ * @param {string|null} [sortDeLaPratique] - comme `valeurCopieNonRecevable`
+ * @returns {boolean}
+ */
+function copieNonRecevableEcartee(evaluation, sortDeLaPratique) {
+    const valeur = valeurCopieNonRecevable(evaluation, sortDeLaPratique);
+    return !!valeur && !valeur.entreDansLeCalcul;
+}
+
+/**
+ * La note qu'un calcul retient pour une copie : la sienne, ou ce que vaut une copie non recevable (0 ; null si elle
+ * est écartée : l'appelant l'a déjà sortie par `copieNonRecevableEcartee`, ou la lit comme absente).
  * Ne décide pas si la copie entre dans la note (`evaluationEntreDansLaNote`) : seulement ce qu'elle y vaut.
  * @param {Object} evaluation
+ * @param {string|null} [sortDeLaPratique] - comme `valeurCopieNonRecevable`
  * @returns {number|null|undefined}
  */
-function noteRetenueParLeCalcul(evaluation) {
-    const valeur = valeurCopieNonRecevable(evaluation);
+function noteRetenueParLeCalcul(evaluation, sortDeLaPratique) {
+    const valeur = valeurCopieNonRecevable(evaluation, sortDeLaPratique);
     return valeur ? valeur.note : evaluation.noteFinale;
+}
+
+/**
+ * #1176 (décision 4 de Grégoire, 8 nov. 2026) — LA TERMINALE DE L'ÉLÈVE MANQUE : aucune copie (non remise), une copie
+ * « Non reçu », ou une copie non recevable que la règle écarte. Une fois les notes finales cochées, elle vaut alors 0.
+ * ⚠ Un brouillon, un « Incomplet ; travail en cours » ou une copie de portée nulle NE MANQUENT PAS (relecture du 9 nov.) :
+ * la décision ne les nomme pas ; la note reste provisoire pour eux, comme avant ce lot. Question remontée à Grégoire.
+ * Une originale remplacée par sa reprise ne compte pas ; une reprise pas encore évaluée, si (une copie est attendue).
+ * @param {Array} evaluations
+ * @param {string} da
+ * @param {string} productionId - la production terminale
+ * @param {string|null} [sortDeLaPratique] - comme `valeurCopieNonRecevable`
+ * @returns {boolean}
+ */
+function terminaleManquante(evaluations, da, productionId, sortDeLaPratique) {
+    const liste = evaluations || [];
+    const copies = liste.filter(e => e && e.etudiantDA === da && e.productionId === productionId
+        && !(e.remplaceeParId && originaleEstRemplacee(e, liste)));
+    return copies.every(e => evaluationNonRemise(e) || copieNonRecevableEcartee(e, sortDeLaPratique));
 }
 
 /**
@@ -2092,8 +2170,13 @@ window.compterEvaluationsEcarteesDeLaNote = compterEvaluationsEcarteesDeLaNote;
 window.evaluationNonRemise = evaluationNonRemise;
 // Lot 30 (17 sept. 2026) — une copie non recevable (plagiat, IA) n'est pas une remise pour la complétion
 window.evaluationNonRecevable = evaluationNonRecevable;
-// 28 oct. 2026 — ce que vaut une copie non recevable dans la note (règle par défaut, un seul endroit)
+// #1176 (9 nov. 2026) — ce que vaut une copie non recevable dans la note : la règle de la pratique, le choix de la copie
+window.SORTS_COPIE_NON_RECEVABLE = SORTS_COPIE_NON_RECEVABLE;
+window.sortCopieNonRecevableDeLaPratique = sortCopieNonRecevableDeLaPratique;
+window.sortCopieNonRecevableDeLaPratiqueActive = sortCopieNonRecevableDeLaPratiqueActive;
 window.valeurCopieNonRecevable = valeurCopieNonRecevable;
+window.copieNonRecevableEcartee = copieNonRecevableEcartee;
+window.terminaleManquante = terminaleManquante;   // #1176 : décision 4, la terminale non remise ou écartée
 window.noteRetenueParLeCalcul = noteRetenueParLeCalcul;
 window.libelleCopieNonRecevable = libelleCopieNonRecevable;   // ce que la copie montre à la place
 // Statut « Incomplet ; travail en cours » (25 oct. 2026) — hors de la note, remise pour C

@@ -412,25 +412,34 @@ describe('Une copie non recevable dans la note, famille par famille (décisions 
         expect(perf).toContain('window.calculerNoteDeuxBlocs(window.lireModeleCumulatif(), {');
         const somme = corps(lire('js/pratiques/pratique-registre.js'), '_sommerLeBlocObligatoires');
         expect(somme).not.toContain('statutIntegrite');
-        expect(somme).toContain('const note = noteRetenueParLeCalcul;');
+        // ↻ #1176 (porté sur la 1.270, 10 déc. 2026) : la note retenue se lit avec la règle de la pratique ; écartée, la copie sort avant.
+        expect(somme).toContain('const note = (e) => noteRetenueParLeCalcul(e, regleNonRecevable);');
+        expect(perf).toContain('!window.copieNonRecevableEcartee(e, regle)');
         expect(somme).toContain('numerateur: copiesObligatoires.reduce((s, e) => s + note(e) * poidsDeLaCopie(e), 0),');
         // E4 (28 oct. 2026) : la reprise remplace l'originale quand elle entre elle-même dans la note (`originaleEstRemplacee`).
         expect(corps(lire('js/pratiques/pratique-registre.js'), 'evaluationEntreDansLaNote')).toContain('if (evaluation.remplaceeParId && originaleEstRemplacee(evaluation, evaluations)) return false;');
-        expect(CARTE).toContain('<li>en cumulative, elle vaut 0, sauf si une reprise la remplace ;</li>');   // ↻ 28 nov. 2026 (second lot du renommage)
+        // ↻ #1176 : les lignes par famille cèdent la place au choix (texte validé par Grégoire, 9 nov., en Cowork ; les
+        // noms de familles suivent le renommage du 28 nov. : cumulative, hybride).
+        expect(CARTE).toContain('En cumulative, elle n\'entre pas dans la moyenne');
+        expect(CARTE).toContain('«&nbsp;Lui mettre 0&nbsp;» : 0 en cumulative, un travail non satisfaisant en spécifications, 0 en hybride, au portfolio comme à la terminale ; en «&nbsp;N meilleures&nbsp;», ce 0 ne compte que s\'il manque des productions.');
+        expect(CARTE).toContain('Une reprise remplace la copie non recevable, quel que soit son sort.');
         expect(CARTE, 'la clause des meilleures productions ne joue jamais en sommative').not.toMatch(/meilleures productions/);
     });
 
     it('spécifications : un travail non satisfaisant (sa note 0 reste sous le seuil)', () => {
         const spe = lire('js/pratiques/pratique-pan-specifications.js');
         expect(tranche(spe, '_estTravailAcceptable(evaluation, typeTravail) {', '\n    }')).toContain('return evaluation.noteFinale >= seuil;');
-        expect(CARTE).toContain('<li>en spécifications, elle compte comme un travail non satisfaisant ;</li>');
+        expect(CARTE).toContain('en spécifications, elle compte comme un travail non remis');   // ↻ #1176 : « l'écarter »
     });
 
     it('standards : hors du portfolio ; la terminale, et l\'obligatoire en hybride avec les notes finales, valent 0', () => {
         // ↻ 28 oct. 2026 : la règle est lue au registre (`valeurCopieNonRecevable`), plus sur le statut ; la terminale vaut 0 par lui.
         expect(corps(ACTIONS, '_filtrerEvaluationsArtefactsValides')).toMatch(/if \(nonRecevable && !nonRecevable\.dansLePortfolio\) return false;/);
         expect(corps(ACTIONS, '_obtenirNoteTerminaleEtudiant')).not.toContain('statutIntegrite');
-        expect(corps(ACTIONS, '_obtenirNoteTerminaleEtudiant')).toContain('window.noteRetenueParLeCalcul(evaluationTerminale)');
+        // ↻ #1176 : la terminale gardée vaut ce que dit la règle ; manquante, 0 une fois les notes finales cochées (`terminaleManquante`).
+        expect(corps(ACTIONS, '_obtenirNoteTerminaleEtudiant')).toContain('window.noteRetenueParLeCalcul(evaluationTerminale, regle)');
+        expect(corps(ACTIONS, '_obtenirNoteTerminaleEtudiant')).toContain('estFinale && window.terminaleManquante(evaluations, da, productionTerminale.id, regle)');
+        expect(corps(ACTIONS, '_obtenirNoteTerminaleEtudiant')).toContain(': (manqueAuxNotesFinales ? 0 : null);');
         // ↻ 29 nov. 2026 (calcul hybride unique) : la règle a quitté `_selectionnerArtefactsHybride` (retirée) pour LE
         // calcul à deux blocs du registre. Une obligatoire sans copie comptée vaut 0 en notes finales, sauf si la pratique
         // ignore la non-remise (réglage `nonRemise`) ; la terminale ne compte pas parmi les obligatoires.
@@ -440,15 +449,15 @@ describe('Une copie non recevable dans la note, famille par famille (décisions 
         expect(somme).toContain('denominateur: absentesComptees ? productionsObligatoires.length : copiesObligatoires.length,');
         // ↻ 29 nov. 2026 (soir) : le bloc d'une production se lit par le lecteur unique (le rangement de la pratique, sinon la catégorie).
         expect(corps(registre, '_rangerDansLesDeuxBlocs')).toContain("productionsObligatoires: horsConteneur.filter(p => blocDe(p) === 'obligatoire' && p.id !== terminalId)");
-        // ↻ 28 nov. 2026 (second lot du renommage) : « en standards » → « en hybride », « en mode hybride » → « à deux blocs ».
-        expect(CARTE).toContain("<li>en hybride, elle sort du portfolio : la compétence n'est jugée qu'à la reprise. Exceptions : une terminale non recevable vaut 0, et, à deux blocs une fois les notes finales cochées, une obligatoire non recevable aussi, comme une obligatoire non remise ;</li>");
+        // ↻ #1176 : texte validé par Grégoire (9 nov., en Cowork), aux noms du 28 nov. (« en hybride »).
+        expect(CARTE).toContain("en hybride, elle manque au portfolio, avec ce que ta pratique fait d'une copie manquante. Une terminale écartée laisse la note provisoire, puis vaut 0 une fois les notes finales cochées, comme une terminale non remise");
     });
 
     it('dénotation : la note est le jugement saisi, aucune copie n\'y entre par calcul', () => {
         const den = tranche(lire('js/pratiques/pratique-configurable.js'), '_calculerPerformanceDenotation(da) {', '\n    }');
         expect(den).toContain('lireJugementDenotation(pratiqueId, da)');
         expect(den).not.toMatch(/evaluationsSauvegardees|_lireEvaluations/);
-        expect(CARTE).toContain("<li>en dénotation, ta note est ton jugement : la copie n'y entre pas par calcul.</li>");
+        expect(CARTE).toContain("<li>En dénotation, ta note est ton jugement : la copie n'y entre pas par calcul.</li>");   // ↻ #1176 : la majuscule
     });
 
     it('les anciennes affirmations ne reviennent ni dans la carte ni dans l\'infobulle', () => {

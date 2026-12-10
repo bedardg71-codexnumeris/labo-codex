@@ -15,6 +15,12 @@
  * doit être identique (la note au dernier chiffre, les retenues dans leur ordre, le récit, la clé de méthode).
  * Aucune tolérance. Si un cas rougit, c'est une note qui change : on ne retouche pas la constante, on s'arrête.
  *
+ * ↻ #1176 porté sur la 1.270 (10 déc. 2026) : 200 lignes des constantes sont réécrites, et elles seules, pour les deux
+ * changements de note que Grégoire a décidés le 8 nov. (décision 4) : une terminale non recevable est écartée par la
+ * règle par défaut de l'hybride (la note reste provisoire ; avant, 0), élève 2000004, 92 cas provisoires ; une terminale
+ * manquante vaut 0 une fois les notes finales cochées (avant, provisoire), élèves 2000002 et 2000006, 108 cas finaux.
+ * Classement mesuré cas par cas avant la réécriture ; à confirmer par Grégoire avant toute fusion (rapport du 10 déc.).
+ *
  * Le banc devient la sentinelle du calcul unique (temps 3) : il reste, avec ses constantes.
  */
 import { describe, it, expect } from 'vitest';
@@ -82,8 +88,9 @@ describe('Banc d\'équivalence · ce que les constantes établissent', () => {
 
     it('ARRÊT — en notes finales, « Toutes » ignore une production non remise ; le bloc Obligatoires la compte 0', () => {
         // Élève 2000006 : deux copies sur six. « Toutes » : (71 + 84) / 2 = 77,5. Obligatoires : (71 + 84) / 6 = 25,83.
-        expect(note('ART_TOUT_OBL · tous-N6 · finale', '2000006')).toBe(77.5);
-        expect(note('ART_TOUT_OBL · deux-blocs-pleines-N4 (portfolio meilleurs) · finale', '2000006')).toBe(25.833333333333332);
+        // ↻ #1176 : sans terminale, aux notes finales, elle vaut 0 : 77,5 × 60 % = 46,5 (avant : 77,5, provisoire).
+        expect(note('ART_TOUT_OBL · tous-N6 · finale', '2000006')).toBe(46.5);
+        expect(note('ART_TOUT_OBL · deux-blocs-pleines-N4 (portfolio meilleurs) · finale', '2000006')).toBe(15.5);   // ↻ #1176 : 25,83 × 60 %, la terminale manquante vaut 0
         const differentes = Object.keys(ELEVES).filter(da =>
             note('ART_TOUT_OBL · tous-N6 · finale', da) !== note('ART_TOUT_OBL · deux-blocs-pleines-N4 (portfolio meilleurs) · finale', da));
         expect(differentes).toEqual(['2000002', '2000003', '2000004', '2000005', '2000006', '2000007', '2000008']);

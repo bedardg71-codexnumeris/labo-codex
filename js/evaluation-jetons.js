@@ -720,7 +720,7 @@ async function appliquerJetonReprise(evaluationOriginaleId, archiverOriginale, o
     // reprise accordée après un plagiat valait 0 et se montrait « Non recevable ». L'originale garde les siens.
     ['jetonDelaiApplique', 'dateApplicationJetonDelai', 'delaiAccorde', 'dureeDelaiJours',
         'jetonRepriseCibleeApplique', 'remplaceeParId', 'dateRemplacement', 'archivee',
-        'dateArchivage', 'reconcilieParDoublon', 'statutIntegrite', 'notesIntegrite',
+        'dateArchivage', 'reconcilieParDoublon', 'statutIntegrite', 'notesIntegrite', 'sortCopieNonRecevable',
         // Lot « Un mot pour ton étudiant·e » (supposition de Cowork, 9 nov. 2026) — la reprise part sans le mot :
         // il s'écrit pour une production précise. L'originale garde le sien.
         'motPourEtudiant'].forEach(champ => { delete nouvelleEvaluation[champ]; });
