@@ -19,11 +19,11 @@ Périmées, mesurées : #1062 (l'écrivain retiré le 23 nov., #1304 ; stock gar
 
 - Vitest complet : 14 030 verts, 2 rouges. Le premier, `sentinelle-anticache-fichiers-modifies`, est attendu sur une branche de lot (les jetons se posent à la release ; rouge aussi avec des jetons bumpés à la main, mesuré) ; la CI de la PR ne le compte pas. Le second, `sentinelle-858-decoupe-qui-refuse`, venait de mon banc #1054 (découpe par `indexOf`) : corrigé par `tranche()` le 10 déc. (3cc60b03), relevé par la CI.
 - Chromium : les deux specs neuves, `bilan-reflexif-rendu`, `barres-apercu-axe`, `graphique-suit-les-presences` : 8 sur 8 verts. WebKit à jouer sur le Mac à la réunion.
-- Sentinelle de l'Aide (lot 2d) : elle rougissait comme prévu au correctif de #1054 ; elle dit maintenant le correctif et garde l'Aide muette sur l'import.
+- Sentinelle de l'Aide (lot 2d) : elle rougissait comme prévu au correctif de #1054 ; elle dit maintenant le correctif. ↻ 10 déc., 8 h 51 : l'import et le rapport reviennent à l'Aide (mots validés par Grégoire), avec la sentinelle du lot 1 (commit d50f2dae).
 
 ## Pour Grégoire (une question par ligne)
 
-1. #1054 : l'import des résultats et le rapport d'analyse marchent ; veux-tu qu'on les rende à l'Aide (il faut quelques phrases, à valider) ?
+1. #1054 : l'import des résultats et le rapport d'analyse marchent ; veux-tu qu'on les rende à l'Aide (il faut quelques phrases, à valider) ? **Réponse, 10 déc., 8 h 51 : oui ; deux puces posées telles quelles.**
 2. #1199 : quand deux groupes d'un même cours ont des échelles différentes, chaque groupe lit maintenant la sienne ; ça te convient (je l'ai jugé technique) ?
 3. #1084 : le cas « En consolidation » entre dans « en difficulté sur les fondamentaux », comme ton exemple du 13 oct. ; confirmes-tu qu'il compte dans ce total ?
 4. #1195 : dans un ancien trimestre rouvert, quelle grille de dépistage lire : celle du même nom, ou une grille désignée par trimestre ?
