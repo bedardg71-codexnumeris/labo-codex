@@ -220,6 +220,37 @@ l'inscrit**, et n'en change plus.
 **Lire une version 2 avec un code de la version 1** : ce code-là la dit « d'une version plus récente », la lit comme
 vide et refuse d'écrire. Les lots 1 et 2 partent ensemble : aucun code de la version 1 n'est en ligne.
 
+## 2 ter. Lot 4 : la grille de codes, le relevé d'une copie (10 déc. 2026)
+
+**Version inchangée (2).** Trois champs neufs sur le service, tous facultatifs : absents, ils se lisent vides (et 30
+pour le seuil), et aucun n'est écrit avant le premier geste du lot 4. Le code de la 1.270 relit et réécrit le stock
+entier sans trier ses champs : il les garde tels quels (vérifié par le banc, C7). Plan :
+`plans de travail/PLAN-2026-12-10-ortho-lot-4-codes-sur-une-copie.md`.
+
+| Champ du service | Type | Sens |
+|---|---|---|
+| `codes` | liste de `{ id (COD_…), code, nom, famille }` | La grille de codes, dans l'ordre posé. `code` : 4 caractères au plus, sans espace, unique sans égard à la casse. `famille` : facultative (`''`). |
+| `seuilMotsParErreur` | entier, 1 à 1000 | Le seuil du diagnostic, en mots par erreur. Absent : 30. |
+| `releves` | liste de Relevé | Les copies relevées, tous dossiers confondus. On y ajoute ; rien ne s'efface. |
+
+**Relevé** : `{ id (REL_…), dossierId, seanceId, episodeId, date, mots, comptes, remarque, horodatage, annulation }`.
+- `dossierId` : l'identité du dossier, **jamais un DA**.
+- `seanceId` ou `episodeId` : la règle d'une observation (§ 2 bis). Dans une séance, `episodeId` est `null` et `date` est
+  celle de la séance ; sans séance, `episodeId` est l'épisode en cours à l'inscription.
+- `mots` : entier, 1 ou plus. `comptes` : **chaque code de la grille du moment**, 0 compris,
+  `{ codeId, code, nom, famille, nombre }` : lettres, nom et famille sont ceux du moment du relevé ; renommer un code ne
+  réécrit aucun relevé.
+- `annulation` : `null`, ou `{ horodatage }` posé par « Annuler » ; le relevé reste, barré.
+
+**Un code compté** (au moins 1 dans un relevé, annulé compris) ne se retire pas et ne change pas de lettres ; son nom et
+sa famille, oui. La règle des niveaux de l'échelle.
+
+**Le diagnostic** (`DossiersService.diagnostic`, lecture pure) : le nombre de mots, le total des erreurs, `motsParErreur`
+(mots ÷ erreurs ; `null` sans erreur), le même rapport par code et par famille nommée, et le seuil rendu **à côté, jamais
+comparé**. Aucune note, aucun niveau, aucun pourcentage.
+
+**Ce qui voyage** : comme le reste de la clé (§ 5). Le partage et l'export de recherche ne la lisent pas.
+
 ## 3. Ce que le dossier affiche
 
 `DossiersService.relireDossier(service, dossierId)` (lecture seule) rend :
@@ -278,7 +309,8 @@ Le lot 2 ne change rien à ce tableau : les épisodes fermés et les interventio
   (clés du trimestre) : inchangés, créés comme avant par Suivi › Orthopédagogie (`js/rencontres.js`).
 - Les rencontres déjà tenues (`<trimestre>_interventions`) : elles restent où elles sont, lisibles en vue étendue. Rien
   n'en est recopié ici.
-- Aucune copie d'élève, aucun code posé sur une copie, aucun tampon.
+- Aucune copie d'élève (aucune image), aucun tampon. Les codes d'une copie y sont **comptés** (lot 4, § 2 ter) ; leur pose
+  sur l'image de la copie est la suite (4b).
 
 ## 7. Garde-fous à l'écriture
 

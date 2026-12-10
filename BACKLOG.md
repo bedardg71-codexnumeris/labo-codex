@@ -189,7 +189,7 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
   1. ~~**Fermer et rouvrir un épisode de service à l'écran.**~~ **Fait au lot 2** (3 déc. 2026, `lot/ortho-2-episodes-interventions`).
   2. ~~**Les interventions et leur banque.**~~ **Fait au lot 2** (3 déc. 2026) : un nom, le besoin, un début, une fin facultative ; la banque est la liste des noms déjà employés.
   3. **Les tampons dans la vue.** `observation.tampons` est vide.
-  4. **Les codes sur une copie et le diagnostic erreurs sur mots**, sans note.
+  4. **Les codes sur une copie et le diagnostic erreurs sur mots**, sans note. **↻ 10 déc. 2026, moitié faite** (`lot/ortho-4-codes-sur-copie-2026-12-10`, non fusionnée) : la grille de codes du service, le relevé d'une copie (le compte de chaque code et le nombre de mots), le rapport erreurs-mots au total, par code et par famille, à côté du seuil. **Reste (4b)** : poser les codes sur l'image de la copie ; ses comptes iront dans le même relevé.
   5. **Les indices.**
   6. **Les sous-groupes.**
   7. **Le remplacement d'une orthopédagogue.**
