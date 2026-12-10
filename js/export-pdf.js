@@ -910,25 +910,7 @@ async function exporterCartoucheSelectionneeEnPDF() {
     }
 }
 
-/**
- * Exporte l'echelle actuellement selectionnee en PDF
- * Utilise la variable globale echelleTemplateActuelle
- */
-async function exporterEchelleSelectionneeEnPDF() {
-    try {
-        // echelleTemplateActuelle est definie dans echelles.js
-        if (!window.echelleTemplateActuelle) {
-            alert('Veuillez d\'abord selectionner une echelle.');
-            return;
-        }
-        await exporterEchellePDF(window.echelleTemplateActuelle, {
-            nomFichier: `echelle-${window.echelleTemplateActuelle.nom || 'export'}.pdf`
-        });
-    } catch (err) {
-        console.error('[export-pdf] Erreur export echelle:', err);
-        alert('Erreur lors de l\'export PDF. Consultez la console.');
-    }
-}
+// #1128 (10 déc. 2026) : `exporterEchelleSelectionneeEnPDF` est retirée avec le seul bouton qui l'appelait, dans la zone `#zoneApercuEchelle` (index.html) que rien ne rendait visible.
 
 // =============================================================================
 // FONCTIONS D'APERCU POUR L'INTERFACE
@@ -2439,7 +2421,6 @@ async function genererPDFCombine(grille, echelle, cartouche = null, options = {}
 // Exposer les fonctions globalement pour les onclick HTML
 window.exporterProductionsEnPDF = exporterProductionsEnPDF;
 window.exporterCartoucheSelectionneeEnPDF = exporterCartoucheSelectionneeEnPDF;
-window.exporterEchelleSelectionneeEnPDF = exporterEchelleSelectionneeEnPDF;
 
 
 // =============================================================================
