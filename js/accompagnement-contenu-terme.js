@@ -618,7 +618,7 @@ const GLOSSAIRE = {
         terme: 'Notes finales',
         categorie: 'Pratiques de notation',
         etape: 'transversal',
-        definition: 'Une case de la pratique de notation, à cocher quand les notes sont arrêtées. Les PDF de rétroaction titrent alors « Note finale », à la place de « Note actuelle du cours » (pratique cumulative) ou de « Note provisoire » (pratique alternative), et ne listent plus les « Artefacts à venir ». En mode « Deux blocs », une production obligatoire non remise compte alors pour zéro ; avant, elle est laissée de côté. En standards, une terminale non remise ou écartée compte alors pour zéro.',
+        definition: 'Une case de la pratique de notation, à cocher quand les notes sont arrêtées. Les PDF de rétroaction titrent alors « Note finale », à la place de « Note actuelle du cours » (pratique cumulative) ou de « Note provisoire » (pratique alternative), et ne listent plus les « Artefacts à venir ». En mode « Deux blocs », une production obligatoire non remise compte alors pour zéro ; avant, elle est laissée de côté. En hybride, une terminale non remise ou écartée compte alors pour zéro.',
         voir: 'Conception › Pratiques'
     },
 

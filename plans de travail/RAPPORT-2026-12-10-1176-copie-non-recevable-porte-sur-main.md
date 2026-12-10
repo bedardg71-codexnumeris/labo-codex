@@ -70,3 +70,9 @@ Le diff du lot (158ff5d..891b2e7) appliqué en trois voies : 45 conflits dans 17
   le lot le 9 nov.).
 - Un brouillon de terminale, un « travail en cours » ou une copie de portée nulle ne « manquent » pas : la note reste
   provisoire pour eux, même notes finales cochées (question déjà remontée le 9 nov.).
+
+## Décisions de Grégoire, 10 déc. 2026 (fil de la session 1)
+
+- 10 h 33 : « Oui, les deux ». Les deux changements de note de l'écart 1 sont confirmés ; le banc réécrit reste tel quel.
+- 10 h 33 : la phrase du glossaire dit « En hybride » : « En hybride, une terminale non remise ou écartée compte alors
+  pour zéro. » Les noms des familles de l'écart 2 sont donc ceux du 28 nov. partout.
