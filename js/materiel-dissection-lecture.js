@@ -508,6 +508,39 @@
 
     function intervalle(nn) { return [Math.min.apply(null, nn), Math.max.apply(null, nn)]; }
 
+    /**
+     * #1109 (Grégoire, 9 déc. 2026, 18 h 14, et 10 déc., 7 h 32) — UNE PARTIE QUI SE MULTIPLIE : « 23 points X 2 = / 46 ».
+     * La pondération est le dernier nombre (46) ; les points de ses niveaux, écrits sur 23, se multiplient par le facteur
+     * (18-23 → 36-46), pour que la note égale celle du « × 2 » de la grille d'origine (banc `materiel-1109-*`). Aucun
+     * multiplicateur n'entre dans la grille : elle ne porte que des points et une pondération, comme les autres.
+     * `null` si la ligne n'écrit pas « × facteur = total », ou si la base écrite ne donne pas ce total.
+     */
+    function multiplication(t) {
+        var m = String(t).match(/(?:(\d+(?:[.,]\d+)?)\s*(?:points?|pts?\.?)?\s*)?[x×*]\s*(\d+(?:[.,]\d+)?)\s*=\s*\/?\s*(\d+(?:[.,]\d+)?)/i);
+        if (!m) return null;
+        var n = function (v) { return v == null ? null : parseFloat(v.replace(',', '.')); };
+        var base = n(m[1]), facteur = n(m[2]), total = n(m[3]);
+        if (!(facteur > 0) || !(total > 0)) return null;
+        if (base != null && Math.abs(base * facteur - total) > 1e-9) return null;
+        return { base: base, facteur: facteur, ponderation: total };
+    }
+    D.multiplication = multiplication;
+
+    /** #1109 : des points multipliés, écrits comme `avecUnite` les écrit (« 36-46 », « 0 point »). */
+    function pointsEcrits(p) {
+        return p[0] === p[1] ? formaterNombre(p[0]) : formaterNombre(p[0]) + '-' + formaterNombre(p[1]);
+    }
+
+    /** #1109 : chaque critère qui se multiplie reçoit ses points multipliés (niveaux et réponses) ; ses réponses, leurs clés. */
+    function multiplierLesPoints(R) {
+        R.criteres.forEach(function (c) {
+            if (!(c.facteur > 0)) return;
+            var f = function (p) { return [p[0] * c.facteur, p[1] * c.facteur]; };
+            Object.keys(c.niv).forEach(function (k) { c.niv[k].pts = c.niv[k].pts.map(f); });
+            c.reponses.forEach(function (r) { r.pts = r.pts.map(f); if (r.ecrits.length) r.ecrits = [pointsEcrits(intervalle([].concat.apply([], r.pts)))]; });
+        });
+    }
+
     // ------------------------------------------------------------------
     // #1098 — UNE LIGNE DE CALCUL DE LA LANGUE (décision de Grégoire, 9 déc. 2026, 18 h 16) : collée, elle est PROPOSÉE
     // comme critère algorithmique, avec les nombres lus ; rien n'est créé sans le geste de l'enseignant·e, qui accepte
@@ -701,6 +734,16 @@
         ponderation: function (x, cr, id, tx, t) {
             var np = nombres(tx);
             if (!np.length) { sansPlace(x, id, tx, t, 'aucun nombre'); return; }
+            // #1109 : « 23 points X 2 = / 46 », ou « X 2 = / 46 » après « / 23 » : la pondération écrite au bout, et le facteur.
+            var mu = multiplication(tx);
+            if (mu && !cr.auto) {
+                if (cr.pond != null && cr.facteur == null && mu.base == null && Math.abs(cr.pond * mu.facteur - mu.ponderation) > 1e-9) {
+                    sansPlace(x, id, tx, t, 'son critère a déjà une pondération (' + formaterNombre(cr.pond) + ') ; une ligne de total prend l’étiquette « Total »'); return;
+                }
+                if (cr.facteur != null) { sansPlace(x, id, tx, t, 'son critère a déjà une pondération (' + formaterNombre(cr.pond) + ') ; une ligne de total prend l’étiquette « Total »'); return; }
+                cr.pond = mu.ponderation; cr.facteur = mu.facteur;
+                return;
+            }
             if (cr.auto && cr.reponses.length) { cr.reponses[cr.reponses.length - 1].pondApres = np[np.length - 1]; return; }
             // Lot 5 : une seconde Pondération (celle d'une ligne de total, après le dernier critère) ne
             // remplace plus en silence celle du critère. Texte validé G. 18 oct. 13 h 48.
@@ -866,6 +909,7 @@
             lireMorceau(x, id, t, M.texte[id]);
         });
         R.criteres = couperSansNom(R.criteres);
+        multiplierLesPoints(R);
         numeroterEtDeduire(R);
         fermerTranches(R);
         R.avecNiveaux = x.avecNiveaux;

@@ -914,7 +914,11 @@
             }
             tr.appendChild(tdn);
             var tdp = noeud('td');
-            if (c.pond != null) tdp.textContent = formaterNombre(c.pond);
+            if (c.pond != null && c.facteur > 0) {
+                // #1109 (Grégoire, 10 déc., 7 h 32) : les points de ses réponses sont multipliés ; mots PROPOSÉS par Claude Code.
+                tdp.appendChild(document.createTextNode(formaterNombre(c.pond) + ' '));
+                tdp.appendChild(noeud('span', 'dissection-deduit', '(points des réponses × ' + formaterNombre(c.facteur) + ')'));
+            } else if (c.pond != null) tdp.textContent = formaterNombre(c.pond);
             else if (c.pondDeduite != null) {
                 tdp.appendChild(document.createTextNode(formaterNombre(c.pondDeduite) + ' '));
                 tdp.appendChild(noeud('span', 'dissection-deduit', '(tirée des points)'));
