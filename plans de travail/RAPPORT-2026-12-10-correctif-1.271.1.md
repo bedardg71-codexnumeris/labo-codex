@@ -28,13 +28,13 @@ Mandat : `plans de travail/MANDAT-2026-12-10-correctif-1.271.1.md`. Session de C
 
 ## 5. Reprise
 
-Après redémarrage du Mac, sur secteur, seul Claude ouvert, dans le même arbre (sommet `306a2ae0e` inchangé) :
+Après redémarrage du Mac, sur secteur, seul Claude ouvert, dans le même arbre. ⚠ L'outil lie l'état au sha de HEAD : ce rapport ajoute un commit au-dessus du sommet jugé, donc l'arbre est remis en **HEAD détachée sur `306a2ae0e`** (`git checkout --detach 306a2ae0e`) ; sur un autre sha, le premier `jouer` effacerait les 20 demi-morceaux déjà reçus. Vérifier par `node ~/Library/Caches/labo-codex-verdict/verdict-pas-a-pas.mjs <arbre> etat 20` (« sha 306a2ae0e », sans « ≠ HEAD ») avant de relancer :
 
 ```
 ~/Library/Caches/labo-codex-verdict/correctif-1.271.1/boucle.sh >> ~/Library/Caches/labo-codex-verdict/correctif-1.271.1/boucle.log 2>&1
 ```
 
-Elle reprend au **11a** (l'état vit dans `~/Library/Caches/labo-codex-verdict/pw-morceaux`, hors de `/tmp`) ; 17b par la commande directe, coupés à 8 min rejoués en direct, arrêt à la garde. Puis `node ~/Library/Caches/labo-codex-verdict/verdict-pas-a-pas.mjs <arbre> juger 20`, et l'étape 5 du mandat si vert.
+Elle reprend au **11a** (l'état vit dans `~/Library/Caches/labo-codex-verdict/pw-morceaux`, hors de `/tmp`) ; 17b par la commande directe, coupés à 8 min rejoués en direct, arrêt à la garde. Puis, toujours sur `306a2ae0e`, `node ~/Library/Caches/labo-codex-verdict/verdict-pas-a-pas.mjs <arbre> juger 20`, et l'étape 5 du mandat si vert : `main` avance sur le sommet jugé `306a2ae0e`, puis les commits de rapport de la branche s'y ajoutent.
 
 ## 6. Ce qui n'a pas été fait
 
