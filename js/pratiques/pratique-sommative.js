@@ -437,19 +437,24 @@ class PratiqueSommative {
     /**
      * Identifie le pattern d'apprentissage de l'étudiant
      *
-     * Patterns universels (basés sur A-C-P) :
-     * - Difficulté persistante : P < 60% OU Engagement < 30%
-     * - Difficulté émergente : A ≥ 75% mais C ou P < 65%
-     * - Défi spécifique : P entre 70-80% avec défis identifiés
-     * - Stable : P entre 80-85% sans défis majeurs
-     * - Progression : P > 85% avec engagement soutenu
+     * Décision de Grégoire (9 déc. 2026, 17 h 22) : le classement suit les seuils de l'ÉCHELLE (seuil minimal de
+     * réussite, seuil de maîtrise), comme dans les autres pratiques. Les cinq bornes fixes (60, 65, 70, 80 et 85 % de P)
+     * et la mesure d'engagement sont retirées ; la règle est celle du dépistage (`identifierPatternActuel`,
+     * profil-etudiant-calculs.js, lue sur `bornesDepistage`) :
+     * - Difficulté persistante : P sous le seuil minimal de réussite (la note de passage, sans ce seuil)
+     * - Difficulté émergente : P sous le seuil de maîtrise, avec au moins un défi
+     * - Défi spécifique : P au seuil de maîtrise ou au-dessus (ou échelle sans ce seuil), avec au moins un défi
+     * - Stable : aucun défi
+     * « Progression » (P ≥ 85 %) n'existe plus : ce rangement des cinq bornes sur les deux seuils est une PROPOSITION,
+     * à valider par Grégoire avant toute fusion (rapport du 9 déc.). P reste celui de la pratique (tout le trimestre).
+     * Aucune note ne dépend de cette méthode, et aucun écran ne la lit aujourd'hui (#551) : le profil affiché au Suivi
+     * passe déjà par `identifierPatternActuel`.
      *
      * @param {string} da - Numéro de dossier d'admission
      * @returns {Object} { type, description, indices, couleur, recommandation }
      */
     identifierPattern(da) {
         if (!da || da.length !== 7) {
-            // console.warn('[SOM] DA invalide:', da);
             return {
                 type: 'inconnu',
                 description: 'DA invalide',
@@ -457,7 +462,6 @@ class PratiqueSommative {
             };
         }
 
-        // Calculer indices A-C-P
         const indiceP = this.calculerPerformance(da);
         const indiceC = this.calculerCompletion(da);
 
@@ -469,69 +473,44 @@ class PratiqueSommative {
             };
         }
 
-        // Calculer indice A (assiduité) si disponible
-        let indiceA = 0.85; // Valeur par défaut optimiste
-        try {
-            const indicesAssiduite = db.getSync('indicesAssiduiteDetailles', {});
-            if (indicesAssiduite[da]) {
-                indiceA = indicesAssiduite[da].actuel.A / 100;
+        const aDesDefis = this.detecterDefis(da).defis.length > 0;
+        const PATTERNS = {
+            'Difficulté persistante': {
+                type: 'difficulte-persistante',
+                description: 'Difficulté persistante - Sous le seuil minimal de réussite',
+                couleur: '#dc3545',
+                recommandation: 'Intervention intensive immédiate (Niveau 3 RàI)'
+            },
+            'Difficulté émergente': {
+                type: 'difficulte-emergente',
+                description: 'Difficulté émergente - Sous le seuil de maîtrise, avec des défis',
+                couleur: '#ff9800',
+                recommandation: 'Intervention préventive ciblée (Niveau 2 RàI)'
+            },
+            'Défi spécifique': {
+                type: 'defi-specifique',
+                description: 'Défi spécifique - Performance acceptable mais défis identifiés',
+                couleur: '#ffc107',
+                recommandation: 'Suivi régulier et renforcement (Niveau 1-2 RàI)'
+            },
+            'Stable': {
+                type: 'stable',
+                description: 'Stable - Progression régulière',
+                couleur: '#4caf50',
+                recommandation: 'Poursuivre les efforts'
             }
-        } catch (error) {
-            // console.warn('[SOM] Erreur lecture assiduité:', error);
-        }
-
-        // Calculer engagement E = (A × C × P)^(1/3)
-        const engagement = Math.pow(indiceA * indiceC * indiceP, 1/3);
-
-        // Détecter défis
-        const defis = this.detecterDefis(da);
-        const aDesDefis = defis.defis.length > 0;
-
-        // Identifier pattern
-        let patternType, description, couleur, recommandation;
-
-        if (indiceP < 0.60 || engagement < 0.30) {
-            patternType = 'difficulte-persistante';
-            description = 'Difficulté persistante - Engagement insuffisant';
-            couleur = '#dc3545';
-            recommandation = 'Intervention intensive immédiate (Niveau 3 RàI)';
-        } else if (indiceA >= 0.75 && (indiceC < 0.65 || indiceP < 0.65)) {
-            patternType = 'difficulte-emergente';
-            description = 'Difficulté émergente - Assiduité présente mais performance faible';
-            couleur = '#ff9800';
-            recommandation = 'Intervention préventive ciblée (Niveau 2 RàI)';
-        } else if (indiceP >= 0.70 && indiceP < 0.80 && aDesDefis) {
-            patternType = 'defi-specifique';
-            description = 'Défi spécifique - Performance acceptable mais défis identifiés';
-            couleur = '#ffc107';
-            recommandation = 'Suivi régulier et renforcement (Niveau 1-2 RàI)';
-        } else if (indiceP >= 0.80 && indiceP < 0.85) {
-            patternType = 'stable';
-            description = 'Stable - Performance satisfaisante sans défis majeurs';
-            couleur = '#4caf50';
-            recommandation = 'Maintenir l\'engagement et encourager';
-        } else if (indiceP >= 0.85) {
-            patternType = 'progression';
-            description = 'Progression - Excellente performance avec engagement soutenu';
-            couleur = '#388e3c';
-            recommandation = 'Valoriser les réussites et viser l\'excellence';
-        } else {
-            patternType = 'stable';
-            description = 'Stable - Progression régulière';
-            couleur = '#4caf50';
-            recommandation = 'Poursuivre les efforts';
-        }
+        };
+        const pattern = PATTERNS[window.identifierPatternActuel(indiceP, aDesDefis)];
 
         return {
-            type: patternType,
-            description: description,
+            type: pattern.type,
+            description: pattern.description,
             indices: {
-                A: indiceA,
                 C: indiceC,
                 P: indiceP
             },
-            couleur: couleur,
-            recommandation: recommandation
+            couleur: pattern.couleur,
+            recommandation: pattern.recommandation
         };
     }
 
@@ -665,10 +644,10 @@ class PratiqueSommative {
             ];
         }
 
-        // STABLE ou PROGRESSION (Niveau 1 RàI)
+        // STABLE (Niveau 1 RàI)
         else {
             cible.niveau = 1;
-            cible.couleur = pattern.type === 'progression' ? '#388e3c' : '#4caf50';
+            cible.couleur = '#4caf50';
             cible.cible = 'Maintien et consolidation';
             cible.strategies = [
                 'Encourager la persévérance',
