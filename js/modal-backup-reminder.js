@@ -216,7 +216,7 @@
 
         // security-ok: gabarit constant, aucune donnée utilisateur
         modal.innerHTML = `
-            <button class="modal-fermer" data-action="backupReminder.fermerPlusTard"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
+            <button title="Fermer" aria-label="Fermer" class="modal-fermer" data-action="backupReminder.fermerPlusTard"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
             <h3 class="modal-titre">Mets ton codex à jour</h3>
 
             <div class="modal-section">

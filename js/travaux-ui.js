@@ -2177,7 +2177,7 @@
             avant = `<div class="pipeline-groupe-encadre" data-groupe-id="${echapperHtml(groupeId)}">
                     <div class="pipeline-groupe-entete">
                         <span class="pipeline-groupe-badge">${suite.length} ${suite.some(g => g.estPDF) ? 'fichiers' : 'pages'} &rarr; 1 PDF</span>
-                        <button class="pipeline-groupe-defaire" data-stop data-action="travauxUI.defaireGroupePipeline" data-param="${echapperHtml(groupeId)}" title="Défaire le regroupement"><img src="icons/icons8-trash.svg" alt="" class="btn-delete-icon"></button>
+                        <button class="pipeline-groupe-defaire" data-stop data-action="travauxUI.defaireGroupePipeline" data-param="${echapperHtml(groupeId)}" title="Défaire le regroupement">Séparer</button>
                     </div>`;
         }
         return { avant: avant, apres: memeCle(index + 1) ? '' : '</div>' };
@@ -6614,8 +6614,8 @@
                 <div class="preview-quicklook-contenu">
                     <canvas id="pipeline-preview-canvas"></canvas>
                     ${state.totalPages > 1 ? `
-                    <button class="preview-quicklook-fleche preview-quicklook-prec" id="pipeline-prev-btn" data-stop data-action="travauxUI.previewPagePrec">&#x25C0;</button>
-                    <button class="preview-quicklook-fleche preview-quicklook-suiv" id="pipeline-next-btn" data-stop data-action="travauxUI.previewPageSuiv">&#x25B6;</button>
+                    <button class="preview-quicklook-fleche preview-quicklook-prec" id="pipeline-prev-btn" data-stop data-action="travauxUI.previewPagePrec" title="Page précédente" aria-label="Page précédente">&#x25C0;</button>
+                    <button class="preview-quicklook-fleche preview-quicklook-suiv" id="pipeline-next-btn" data-stop data-action="travauxUI.previewPageSuiv" title="Page suivante" aria-label="Page suivante">&#x25B6;</button>
                     <span class="preview-quicklook-page" id="pipeline-preview-page-info">1 / ${state.totalPages}</span>
                     ` : ''}
                 </div>

@@ -256,13 +256,13 @@ test.describe('La barre d’outils compacte', () => {
             const bandes = [...document.querySelectorAll('.annot-bande-soudee')].map((b) => [...b.children].map((c) => c.id));
             return {
                 bandes, pages: [w('travaux-btn-page-prec'), w('travaux-indicateur-page'), w('travaux-btn-page-suiv')], zoom: [w('travaux-btn-zoom100'), w('travaux-btn-plein-ecran')],
-                palettes: [...document.querySelectorAll('#annot-bande-palettes button')].map((b) => Math.round(b.getBoundingClientRect().width)),
+                palettes: [...document.querySelectorAll('#annot-bande-palettes button')].map((b) => b.textContent.trim()),   // #1044 : des mots
                 chronoIcone: Math.round(document.querySelector('.travaux-chrono-icone').getBoundingClientRect().width), chronoPolice: getComputedStyle(document.getElementById('chrono-badge')).fontSize
             };
         });
         expect(m).toEqual({
             bandes: [['travaux-btn-page-prec', 'travaux-indicateur-page', 'travaux-btn-page-suiv'], ['travaux-btn-zoom100', 'travaux-btn-plein-ecran']],
-            pages: [32, 40, 32], zoom: [46, 32], palettes: [32, 32, 32], chronoIcone: 15, chronoPolice: '13px'
+            pages: [32, 40, 32], zoom: [46, 32], palettes: ['Bibliothèque', 'Codes', 'Tampons'], chronoIcone: 15, chronoPolice: '13px'
         });
     });
 
@@ -273,12 +273,12 @@ test.describe('La barre d’outils compacte', () => {
             d.className = 'annot-toolbar';
             d.innerHTML = window.travauxOutils.genererHTMLBandePalettes().replace('id="annot-bande-palettes"', 'id="essai-bande"') + '<button class="travaux-btn-nav" id="essai-nav"></button>'; // security-ok: gabarit de l'application, sans donnée
             document.getElementById('section-evaluations').appendChild(d);
-            const b = [...d.querySelectorAll('#essai-bande button')].map((x) => Math.round(x.getBoundingClientRect().width));
+            const b = [...d.querySelectorAll('#essai-bande button')].map((x) => x.textContent.trim());   // #1044 : des mots
             const nav = Math.round(document.getElementById('essai-nav').getBoundingClientRect().height);
             d.remove();
             return { b, nav };
         });
-        expect(m).toEqual({ b: [32, 32, 32], nav: 44 }); // hors des bandes soudées, la règle des 44 px tient
+        expect(m).toEqual({ b: ['Bibliothèque', 'Codes', 'Tampons'], nav: 44 }); // hors des bandes soudées, la règle des 44 px tient
     });
 
     test('à 1180 pt, chronomètre affiché : trois étiquettes entières au moins, sans en couper une à gauche', async ({ page }) => {
