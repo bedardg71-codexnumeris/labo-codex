@@ -53,9 +53,13 @@ Session 6 du plan de la nuit (`/mnt/project-files/nuit-2026-12-09/PLAN-sessions-
 - **Commenter et oublier** : à l'arrivée, l'échelle de la cartouche se dépose avant que la copie ne soit refusée par la garde d'identité (« est déjà dans ce trimestre ») ; l'échelle reste alors dans le trimestre. Sans conséquence de note, rare.
 - **Inscrire, à décider par Grégoire** : quand ni ce trimestre ni la bibliothèque n'ont la grille, l'ancien message reste : « Importe d'abord la grille associée depuis la bibliothèque de grilles. » Il est devenu faux dans ce cas précis (la grille n'est nulle part). Je n'ai pas écrit de nouveau mot.
 
-## Ce qui attend Grégoire
+## Réponses de Grégoire (10 déc., 15 h 59, cartes du fil « Planifier la nuit sur la page de tri »)
 
-- Les deux avis neufs du geste (calqués sur ceux des pratiques, déjà validés) : « Cartouche ajoutée à la bibliothèque ! » et « Cette cartouche était déjà dans la bibliothèque. » Les garder ?
-- Le message « Importe d'abord la grille associée… » quand la grille n'est nulle part : quels mots ?
-- La supposition 1 (les deux échelles suivent) te convient-elle ?
-- Le verdict WebKit sur le Mac, à la réunion des branches après la mise en ligne de la 1.270.
+- Les deux avis du geste restent tels quels : « Cartouche ajoutée à la bibliothèque ! » et « Cette cartouche était déjà dans la bibliothèque. »
+- Quand la grille n'est ni dans ce trimestre ni dans la bibliothèque, le message devient, mot pour mot : « La grille de cette cartouche n'est ni dans ce trimestre ni dans ta bibliothèque. La cartouche ne peut pas être utilisée ici sans elle. » Posé dans `ajouterCartoucheIndividuelle` ; essai 2d de `cartouches-import-trimestre`. La trouvaille « à décider » ci-dessus est donc réglée.
+- Supposition 1 confirmée : « Oui, les deux » échelles suivent.
+- La 1.272 était déjà assemblée : ce lot vise la 1.273.
+
+## Ce qui attend encore Grégoire
+
+- Le verdict WebKit sur le Mac, à la réunion des branches.
