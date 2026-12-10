@@ -8,7 +8,6 @@
 Vitest complet vert à chaque étape (14 017 puis 14 051). Sentinelles neuves ou étendues, chacune avec ses break-tests rouges (#869 : 3 ; #1128 : 3 ; #434 : 1). Chromium : 43 essais voisins verts. WebKit non joué.
 
 ## Fiches de L3 non faites, et pourquoi
-- #722 : à Grégoire (la règle « Hybride » sans appelant, garder ou retirer).
 - #870 : change l'écran (règles CSS à poser), demande des captures avant et après : pas « sans écran ».
 - #1051 (lot 2, cycles), #469 (21 fonctions gardées banc par banc), #476 (volet complexité), #587 (navigation, zone protégée) : laborieuses ou protégées.
 - #690 : mesurer d'abord si une pratique prédéfinie a été adoptée (donnée de l'utilisateur).
@@ -16,6 +15,6 @@ Vitest complet vert à chaque étape (14 017 puis 14 051). Sentinelles neuves ou
 - #827 : sans effet tant que `/styles.css` reste revalidé ; rien à faire.
 - #402 (L12, L13), #393, #481, #615 : petits restes à trier, chacun une décision.
 
-## À Grégoire, une question par ligne
-- L'export PDF d'une échelle n'a plus aucune entrée à l'écran : lui redonner un bouton, ou le retirer ?
-- #722 : retirer `selectionnerArtefactsSelonModalite` avec son banc, ou la garder ?
+## Réponses de Grégoire (10 déc., 8 h 49)
+- L'export PDF d'une échelle : « On redonne ». Fait : « Exporter en PDF » dans la fiche d'une échelle, à côté de « Dupliquer » (banc `echelle-exporter-pdf-1128.spec.js`, Chromium vert ; WebKit à jouer).
+- #722 : « Retirer ». C'était déjà fait le 29 nov. ; fiche close.
