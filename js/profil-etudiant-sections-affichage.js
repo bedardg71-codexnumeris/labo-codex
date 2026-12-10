@@ -2547,7 +2547,9 @@ function _etiquettesEleveProfil(eleve) {
     }
     if (eleve.groupe) etiquettes.push(`<span class="rangee-selection-etiquette"><b>Groupe</b> ${echapperHtml(eleve.groupe)}</span>`);
     if (eleve.programme) {
-        const programme = typeof obtenirNomProgramme === 'function' ? obtenirNomProgramme(eleve.programme) : eleve.programme;
+        // #707 : un code absent de la table d'obtenirNomProgramme (qui rend alors '') s'affiche tel quel,
+        // comme dans le rapport des présences ; « Programme » n'est plus suivi de rien.
+        const programme = (typeof obtenirNomProgramme === 'function' ? obtenirNomProgramme(eleve.programme) : '') || eleve.programme;
         etiquettes.push(`<span class="rangee-selection-etiquette"><b>Programme</b> ${echapperHtml(programme)}</span>`);
     }
     if (eleve.sa === 'Oui') etiquettes.push('<span class="rangee-selection-etiquette rangee-selection-etiquette-mesure">Services adaptés</span>');
