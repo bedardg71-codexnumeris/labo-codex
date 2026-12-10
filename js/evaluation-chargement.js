@@ -547,6 +547,15 @@ function chargerEvaluationsEtudiant() {
  * @returns {string} La productionIdEffective utilisée (utile à l'appelant pour
  *                   remplirLabelsIdentite + preRemplirEvaluation).
  */
+/** #646 — l'écriture automatique en attente part avant que l'évaluation en cours change de copie (cf. l'appelant). */
+function _viderEcritureSiLaCopieChange(fichier, productionId) {
+    const enCours = evaluationEnCours;
+    if (!enCours) return;
+    if (enCours.etudiantDA !== (fichier.etudiantDA || '') || enCours.productionId !== (productionId || '')) {
+        _flusherAutoSave();
+    }
+}
+
 function demarrerEvaluationDepuisFichier(fichier, opts) {
     opts = Object.assign({ recreer: true }, opts || {});
     // Suspendre l'auto-save pendant le reset partiel + restauration depuis DB.
@@ -562,17 +571,28 @@ function demarrerEvaluationDepuisFichier(fichier, opts) {
         }
     }
 
+    // #646 (10 déc. 2026) — LA COPIE CHANGE : L'ÉCRITURE EN ATTENTE PART D'ABORD, comme au changement d'élève
+    // (`chargerEvaluationsEtudiant`). L'enregistrement automatique lit la note au moment d'écrire
+    // (`noteCalculeeCourante`, #572). Tant que le nom nu gardait l'évaluation d'avant, le calcul relancé par
+    // le rendu de la grille rendait encore SA note ; sur un seul objet, refait ci-dessous pour la copie
+    // suivante, ce calcul rend 0, et l'instantané en attente de la copie d'avant partait avec ce 0
+    // (banc #1142, essai 1). Écrit ici, il part avec sa note et l'écran de sa copie.
+    _viderEcritureSiLaCopieChange(fichier, productionIdEffective);
+
     if (!opts.recreer) {
         // Reset partiel (palettes éval déjà existantes, on change de fichier)
+        // #646 (10 déc. 2026) — un seul emplacement : l'évaluation en cours N'EST PLUS VIDÉE NI RENOMMÉE ICI.
+        // Avant, ce bloc remettait à zéro le pivot `window` (critères, données, élève, id) pendant que le nom
+        // nu gardait l'évaluation de la copie d'avant jusqu'au chargement du nouvel élève
+        // (`preRemplirEvaluation` → `chargerEvaluationsEtudiant`, +150 ms), menus compris. Sur un seul objet,
+        // la même remise à zéro laissait 150 ms où les menus nommaient encore l'élève d'avant et l'objet le
+        // suivant, vide : l'enregistrement automatique armé là écrivait l'évaluation d'avant avec une note de 0
+        // (banc #1142, essai 1, rouge sur l'ébauche). L'objet reste donc celui de la copie d'avant, cohérent
+        // avec ses menus, jusqu'à ce que `chargerEvaluationsEtudiant` vide l'écriture en attente et le refasse ;
+        // la garde #1142 (`copieEstCelleDeLEvaluationEnCours`) refuse d'ici là les annotations de la copie suivante.
         if (window.evaluationEnCours &&
             (window.evaluationEnCours.etudiantDA !== (fichier.etudiantDA || '') ||
              window.evaluationEnCours.productionId !== (productionIdEffective || ''))) {
-            window.evaluationEnCours.criteres = {};
-            window.evaluationEnCours.donneesAlgorithmiques = {};
-            window.evaluationEnCours.pointsAnalytiques = {};   // lot 2
-            window.evaluationEnCours.etudiantDA = fichier.etudiantDA || '';
-            window.evaluationEnCours.productionId = productionIdEffective || '';
-            delete window.evaluationEnCours.idModification;
             if (typeof desactiverFormulaireEvaluation === 'function') {
                 desactiverFormulaireEvaluation(false);
             }
@@ -716,6 +736,14 @@ function chargerProduction(productionNum) {
         return;
     }
 
+    // #646 (9 déc. 2026) — un seul emplacement : l'id de l'évaluation ouverte vit dans le même objet
+    // que la production. Une AUTRE production n'est plus cette évaluation-là : son id part ici, et
+    // `verifierEtChargerEvaluationExistante` repose celui de l'évaluation de la nouvelle production
+    // s'il y en a une. Laissé, « Enregistrer » écrirait ce formulaire dans l'évaluation d'avant.
+    if (evaluationEnCours.idModification && evaluationEnCours.productionId
+        && evaluationEnCours.productionId !== productionId) {
+        delete evaluationEnCours.idModification;
+    }
     evaluationEnCours.productionId = productionId;
 
     // Récupérer les infos de la production
@@ -1198,9 +1226,9 @@ function cartoucheSelectionnee() {
 
         // DÉTECTION AUTOMATIQUE : Si l'évaluation a des codes sauvegardés, forcer le mode catégorisation
         // Cela préserve les données existantes et la rétroaction précise
-        // #1034 — « Modifier » (`_initEvaluationEnCoursPourModif`) ne pose que le pivot `window` :
+        // #1034 — « Modifier » (`_initEvaluationEnCoursPourModif`) ne posait que le pivot `window` :
         // la liaison nue de config.js ne portait pas les codes de l'évaluation rouverte. Le pivot
-        // `window` d'une évaluation en modification est lu d'abord.
+        // `window` d'une évaluation en modification est lu d'abord. ↻ #646, 9 déc. 2026 : même objet désormais.
         const pivotModif = (window.evaluationEnCours && window.evaluationEnCours.idModification) ? window.evaluationEnCours : null;
         if ((pivotModif || evaluationEnCours)?.donneesAlgorithmiques?.[critere.id]?.codes) {
             categorisationActive = true;
@@ -1745,7 +1773,7 @@ function _maxDesPoints(critereId, champ) {
  * le pourcentage n'est jamais stocké, il se dérive dans `evaluation-calcul.js`. Un champ
  * vidé RETIRE l'entrée : le critère redevient « sans niveau » pour la portée (#674) et la
  * note se retient. Hors bornes, la valeur est ramenée dans [0, poids] et le champ le montre.
- * Écrit dans le nom nu, comme `niveauSelectionne` (#646 : deux emplacements).
+ * Écrit dans `evaluationEnCours`, comme `niveauSelectionne` (un seul emplacement depuis #646, 9 déc. 2026).
  */
 function pointsSaisis(critereId, el) {
     if (!evaluationEnCours) return;
@@ -2072,6 +2100,7 @@ function _debouncerAutoSave() {
     if (window._chargementsEvaluationEnCours > 0) return;
     if (window._timerAutoSave) clearTimeout(window._timerAutoSave);
     // Snapshot de l'état ACTUEL pour pouvoir flusher si l'utilisateur change d'élève.
+    // (↻ #646, 9 déc. 2026 : le nom nu et `window.` sont maintenant le même emplacement.)
     // #699 (G-2, audit du 5 sept. 2026) — pris LÀ OÙ LE CALCUL LIT : le nom nu l'emporte
     // (`etatVivantEvaluationEnCours`, evaluation-calcul.js). L'instantané pris sur `window`
     // seul écrivait la note neuve avec les critères anciens après une réouverture (spec WebKit
@@ -2187,7 +2216,7 @@ function criteresHorsGrille(evaluation, grille) {
  * Seulement en modification (`idModification`) ; construit par `textContent` (noms = données).
  */
 function _signalerCriteresHorsGrille(conteneur, grille) {
-    // Sur `window` : c'est là que l'ouverture pose `idModification` (le nom nu de config.js est un autre objet).
+    // L'ouverture pose `idModification` sur l'évaluation en cours (un seul emplacement depuis #646, 9 déc. 2026).
     const idModification = window.evaluationEnCours && window.evaluationEnCours.idModification;
     if (!conteneur || !idModification) return;
     const evaluation = db.getSync(cle('evaluationsSauvegardees'), []).find(e => e.id === idModification);
