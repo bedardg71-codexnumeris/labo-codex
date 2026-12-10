@@ -44,8 +44,7 @@
     // Nom de la clé au registre des trimestres (`window.cle` → `<trim>_jugementsDenotation`) ; c'est aussi le nom de
     // l'ANCIENNE clé nue, lue en repli (#1043).
     const CLE_JUGEMENTS = 'jugementsDenotation';
-    // #1043 : `<trim>_jugementsDenotation` + ce suffixe + l'id du groupe-cours. Mêmes suffixes pour `jetonsEtudiants`
-    // (evaluation-jetons.js) ; nommés par la Réserve et par CorrectionDA.
+    // #1043 : `<trim>_jugementsDenotation` + ce suffixe + l'id du groupe-cours ; nommé par la Réserve et par CorrectionDA.
     const SUFFIXE_GC = '_gc_';
     // Le stock de la 1.272 (clé par cours) : lu, plus jamais écrit.
     const SUFFIXE_COURS = '_c_';

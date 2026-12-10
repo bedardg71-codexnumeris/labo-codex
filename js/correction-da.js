@@ -192,7 +192,7 @@
         { nom: 'jetonsEtudiants_c_', compose: true, categorie: 'jetons', nommeAuRefus: true,
             deplacer: deplacerJetons, presentSous: jetonsPresentsSous, afficher: jetonsAffiches },
         {
-            nom: 'jugementsDenotation', categorie: 'denotation', nommeAuRefus: true, deplacer: deplacerJugements,
+            nom: 'jugementsDenotation', categorie: 'denotation', nommeAuRefus: true, deplacer: deplacerJugements, unites: pratiquesJugees,
             heriter: (v, a, n) => {
                 const ancienne = ancienStock('jugementsDenotation');
                 if (!ancienne || typeof ancienne !== 'object' || Array.isArray(ancienne)) return v;
@@ -204,8 +204,8 @@
                 return vue;
             }
         },
-        { nom: 'jugementsDenotation_gc_', compose: true, categorie: 'denotation', nommeAuRefus: true, deplacer: deplacerJugements },
-        { nom: 'jugementsDenotation_c_', compose: true, categorie: 'denotation', nommeAuRefus: true, deplacer: deplacerJugements },
+        { nom: 'jugementsDenotation_gc_', compose: true, categorie: 'denotation', nommeAuRefus: true, deplacer: deplacerJugements, unites: pratiquesJugees },
+        { nom: 'jugementsDenotation_c_', compose: true, categorie: 'denotation', nommeAuRefus: true, deplacer: deplacerJugements, unites: pratiquesJugees },
         // Orthopédagogie, lot 1 (2 déc. 2026) : les dossiers d'un service, hors trimestre. Seul l'ATTRIBUT `da` du dossier
         // suit ; son identité, ses séances et ses observations (qui portent l'identité du dossier, jamais un DA) ne
         // bougent pas. La règle vit chez le propriétaire (`DossiersService.corrigerDA`).
@@ -222,15 +222,14 @@
 
     /**
      * #1043, règle B — ce que le trimestre actif lit de l'ANCIENNE clé nue, tel que le rend son propriétaire
-     * (`denotationJugements.ancienneDuTrimestre`, `anciensJetonsDuTrimestre`). Sans le propriétaire (un banc qui ne
-     * monte que ce module), l'ancienne clé entière : le comportement d'avant la règle B.
+     * (`denotationJugements.ancienneDuTrimestre`). Sans le propriétaire (un banc qui ne monte que ce module),
+     * l'ancienne clé entière : le comportement d'avant la règle B.
+     * `jetonsEtudiants` n'a plus de propriétaire ni de lecteur (magasin retiré le 10 déc. 2026, evaluation-jetons.js) :
+     * son stock suit le DA comme avant, l'ancienne clé entière.
      */
     function ancienStock(nom) {
         if (nom === 'jugementsDenotation' && window.denotationJugements && window.denotationJugements.ancienneDuTrimestre) {
             return window.denotationJugements.ancienneDuTrimestre();
-        }
-        if (nom === 'jetonsEtudiants' && typeof window.anciensJetonsDuTrimestre === 'function') {
-            return window.anciensJetonsDuTrimestre();
         }
         return db.getSync(nom, null);
     }
@@ -252,6 +251,19 @@
     function deplacerJugements(v, a, n, e) {
         if (!v || typeof v !== 'object') return 0;
         return Object.keys(v).reduce((s, p) => s + cleDObjet(v[p], a, n, e), 0);
+    }
+
+    /**
+     * #1043 — LA FENÊTRE COMPTE UN JUGEMENT PAR PRATIQUE (décision de Grégoire, 10 déc. 2026, 16 h 54 : « Une fois par
+     * pratique »). Le même jugement peut être rangé à plusieurs endroits du trimestre (groupe-cours, cours, trimestre,
+     * ce qui est hérité de l'ancienne liste) : la fenêtre dit ce qui a été saisi, pas la façon dont c'est rangé.
+     * Rend les pratiques pour lesquelles cette clé porte une saisie de l'élève. Ce qui est DÉPLACÉ ne change pas :
+     * chaque entrée de chaque clé suit le DA.
+     */
+    function pratiquesJugees(v, da) {
+        if (!v || typeof v !== 'object' || Array.isArray(v)) return [];
+        return Object.keys(v).filter((p) => v[p] && typeof v[p] === 'object'
+            && Object.keys(v[p]).some((k) => memeDA(k, da) && v[p][k]));
     }
 
     /**
@@ -365,9 +377,17 @@
             };
         });
         const comptes = { evaluations: 0, presences: 0, copies: 0, resultats: 0, autres: 0, jetons: 0, denotation: 0, longitudinal: 0, inscriptions: 0, dossiers: 0 };
+        // `unites` : la famille se compte en unités distinctes, toutes ses clés confondues (un jugement par pratique).
+        const unites = {};
         parCle.forEach((c) => {
+            if (c.famille.unites) {
+                const vues = unites[c.famille.categorie] || (unites[c.famille.categorie] = new Set());
+                c.famille.unites(c.vue, ancien).forEach((u) => vues.add(String(u)));
+                return;
+            }
             comptes[c.famille.categorie] += c.famille.afficher ? c.famille.afficher(c.vue, ancien) : c.ancien;
         });
+        Object.keys(unites).forEach((categorie) => { comptes[categorie] += unites[categorie].size; });
         return { cleFiches, fiche, reprise, parCle, comptes };
     }
 

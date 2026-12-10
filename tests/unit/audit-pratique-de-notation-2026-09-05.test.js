@@ -1147,22 +1147,18 @@ describe('G · reprise, retrait, héritage', () => {
     });
     // ↻ #721 (7 déc. 2026, jetons séparés) : l'écriture à la LECTURE est tarie ; « attribuer » (sans bouton ni appelant depuis
     // le 11 sept.) écrit encore, sans que le compte affiché bouge : constat gardé tel quel, plan au rapport du lot.
-    it('G7 · (N6, N7, H3) lire le statut des jetons N\'ÉCRIT PLUS la clé NUE `jetonsEtudiants` (#721) ; « attribuer » un jeton prédéfini y écrit, sans que le compte affiché en tienne compte', () => {
+    it('G7 · (N6, N7, H3) lire le statut des jetons N\'ÉCRIT PLUS la clé NUE `jetonsEtudiants` (#721) ; ↻ #1043 : le geste « attribuer » est retiré, le constat H3 (il écrivait sans que le compte affiché en tienne compte) n\'a plus d\'objet', () => {
         const b = monter(jeuSOM(), { avecJetons: true });
         const avant = b.ecritures.length;
         const statut = b.win.obtenirStatutJetonsEtudiant(DA.SOM);
         const ecritParLecture = b.ecritures.slice(avant);
-        const ok = b.win.attribuerJetonPersonnalise(DA.SOM, 'delai', 'test');
-        const statutApres = b.win.obtenirStatutJetonsEtudiant(DA.SOM);
-        noter('G7', { ecritParLecture, types: Object.keys(statut), attribue: ok, storeJetons: b.store.test_jetonsEtudiants_gc_GC1 && b.store.test_jetonsEtudiants_gc_GC1[DA.SOM].delai, delaiUtilisesAffiche: statutApres.delai.utilises, typesPersonnalises: Object.keys(statut).length });
+        noter('G7', { ecritParLecture, types: Object.keys(statut), attribuer: typeof b.win.attribuerJetonPersonnalise, typesPersonnalises: Object.keys(statut).length });
         expect(ecritParLecture).toEqual([]);   // avant #721 : ['jetonsEtudiants']
-        expect(ok).toBe(true);
-        // ↻ #1043 (10 déc. 2026) : « attribuer » écrit dans la clé du groupe-cours actif du trimestre (`groupeCoursActif.id` du banc : GC1),
-        // plus jamais dans l'ancienne clé nue. Le constat H3 tient : le compte affiché ne bouge pas.
-        expect(b.store.test_jetonsEtudiants_gc_GC1[DA.SOM].delai).toBe(1);
-        expect('test_jetonsEtudiants' in b.store).toBe(false);
-        expect('jetonsEtudiants' in b.store).toBe(false);
-        expect(statutApres.delai.utilises).toBe(0);
+        // ↻ #1043 (10 déc. 2026, décision de Grégoire « Oui, retirer le code ») : le magasin des jetons personnalisés est
+        // retiré. Plus de geste, donc plus d'écriture hors du compte affiché.
+        expect(typeof b.win.attribuerJetonPersonnalise).toBe('undefined');
+        expect(typeof b.win.retirerJetonPersonnalise).toBe('undefined');
+        expect(Object.keys(b.store).filter((k) => k.includes('jetonsEtudiants'))).toEqual([]);
         expect(Object.keys(statut)).toEqual(['delai', 'reprise', 'repriseCiblee']);   // H1 : aucun type personnalisé n'existe
     });
     it('G8 · `archivee` n\'est lu par aucun calcul ; la seule décision est `remplaceeParId` — une originale « archivée » sans `remplaceeParId` compte', () => {

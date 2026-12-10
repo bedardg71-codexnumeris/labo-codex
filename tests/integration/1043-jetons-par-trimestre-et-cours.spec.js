@@ -76,7 +76,6 @@ test('#1043 · ni partage entre groupes-cours, ni entre cours, ni entre trimestr
         sortie.repriseC2 = compterJetonsUtilises(DA, 'reprise');
         cours('C1', 'GC_C1_B');
         sortie.delaiC1GroupeB = compterJetonsUtilises(DA, 'delai');
-        sortie.jetonsLusA2026 = lireJetonsEtudiant(DA);
 
         // Un autre trimestre, même cours C1 : ni la saisie ni les marques d'A2026 n'y paraissent.
         if (!db.getSync('trimestres', []).some((t) => t.id === 'h2027')) creerTrimestre('H', '2027', false);
@@ -91,7 +90,8 @@ test('#1043 · ni partage entre groupes-cours, ni entre cours, ni entre trimestr
         // L'ancienne liste : octet pour octet.
         sortie.ancienJugIntact = JSON.stringify(db.getSync('jugementsDenotation', null)) === JSON.stringify(ANCIEN_JUG);
         sortie.ancienJetIntact = JSON.stringify(db.getSync('jetonsEtudiants', null)) === JSON.stringify(ANCIEN_JET);
-        sortie.jetonsLusH2027 = lireJetonsEtudiant(DA);
+        // Le magasin des jetons personnalisés est retiré (décision du 10 déc., 16 h 56) : plus de geste ni de lecteur.
+        sortie.gestesRetires = [typeof window.attribuerJetonPersonnalise, typeof window.retirerJetonPersonnalise, typeof window.lireJetonsEtudiant];
         return sortie;
     }, { DA, PRAT, s50: saisie(50), s80: saisie(80), s90: saisie(90) });
 
@@ -111,6 +111,5 @@ test('#1043 · ni partage entre groupes-cours, ni entre cours, ni entre trimestr
     expect(r.t2delai).toBe(0);
     expect(r.ancienJugIntact, 'l\'ancienne liste des jugements n\'est jamais réécrite').toBe(true);
     expect(r.ancienJetIntact, 'l\'ancienne liste des jetons n\'est jamais réécrite').toBe(true);
-    expect(r.jetonsLusA2026.JETON_BANC, 'et elle reste lisible dans son trimestre').toBe(1);
-    expect(r.jetonsLusH2027, 'règle B : pas dans un autre').toEqual({});
+    expect(r.gestesRetires, 'le magasin des jetons personnalisés n\'a plus ni geste ni lecteur ; son stock reste (ligne du dessus)').toEqual(['undefined', 'undefined', 'undefined']);
 });

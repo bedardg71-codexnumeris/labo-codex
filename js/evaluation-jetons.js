@@ -994,7 +994,7 @@ async function retirerJetonReprise(evaluationId, options) {
    =============================== */
 
 /**
- * Récupère tous les types de jetons (prédéfinis + personnalisés)
+ * Récupère tous les types de jetons (tous prédéfinis depuis #1043)
  * @returns {Array} Liste de tous les types de jetons
  */
 function obtenirTousTypesJetons() {
@@ -1029,17 +1029,7 @@ function obtenirTousTypesJetons() {
         });
     }
 
-    // Jetons personnalisés
-    const typesPersonnalises = config.typesPersonnalises || [];
-    typesPersonnalises.forEach(jeton => {
-        typesJetons.push({
-            id: jeton.id,
-            nom: jeton.nom,
-            description: jeton.description,
-            nombreTotal: config.nombreParEleve || 2,
-            predefini: false
-        });
-    });
+    // Les types personnalisés ne sont plus rendus (#1043, 10 déc. 2026 : magasin retiré, voir plus bas).
 
     return typesJetons;
 }
@@ -1058,189 +1048,34 @@ function obtenirStatutJetonsEtudiant(da) {
     const statut = {};
 
     tousTypes.forEach(type => {
-        if (type.predefini) {
-            // Pour les jetons prédéfinis, compter depuis les évaluations
-            const utilises = compterJetonsUtilises(da, type.id);
-            statut[type.id] = {
-                nom: type.nom,
-                utilises: utilises,
-                total: type.nombreTotal,
-                restants: Math.max(0, type.nombreTotal - utilises)
-            };
-        } else {
-            // Pour les jetons personnalisés, lire le compte du groupe-cours actif (#1043)
-            const utilises = lireJetonsEtudiant(da)[type.id] || 0;
-            statut[type.id] = {
-                nom: type.nom,
-                utilises: utilises,
-                total: type.nombreTotal,
-                restants: Math.max(0, type.nombreTotal - utilises)
-            };
-        }
+        // Tous les types sont prédéfinis : le compte vient des évaluations marquées (#1043 : dans le groupe-cours actif).
+        const utilises = compterJetonsUtilises(da, type.id);
+        statut[type.id] = {
+            nom: type.nom,
+            utilises: utilises,
+            total: type.nombreTotal,
+            restants: Math.max(0, type.nombreTotal - utilises)
+        };
     });
 
     return statut;
 }
 
 /* ===============================
-   #1043 (10 déc. 2026) — `jetonsEtudiants`, PAR TRIMESTRE ET PAR GROUPE-COURS
-
-   Avant : une seule liste `jetonsEtudiants[da]` pour tous les trimestres et tous les cours (clé nue, #721).
-   · ÉCRITURE : `<trim>_jetonsEtudiants_gc_<groupeCoursId>` (le groupe-cours actif ; décision de Grégoire du 10 déc.
-     2026) ; `<trim>_jetonsEtudiants` sans groupe-cours actif.
-   · LECTURE de l'entrée d'un·e étudiant·e : la clé du groupe-cours, puis celle du COURS
-     (`<trim>_jetonsEtudiants_c_<coursId>`, le stock écrit pendant la 1.272, plus jamais écrit), puis celle du
-     trimestre, puis l'ANCIENNE clé nue, lue seulement dans le trimestre de sa date (règle B).
-   · L'ancienne clé n'est jamais écrite ni effacée (décision du 15 oct. 2026). À la première écriture pour un·e
-     étudiant·e, SON entrée héritée est recopiée dans la clé du groupe-cours, puis modifiée là.
-   Mêmes suffixes que `jugementsDenotation` (pratiques/denotation-jugements.js) ; nommé par la Réserve et CorrectionDA.
+   JETONS PERSONNALISÉS — LE MAGASIN `jetonsEtudiants` EST RETIRÉ (#1043, 10 déc. 2026)
    =============================== */
-const CLE_JETONS_ETUDIANTS = 'jetonsEtudiants';
-const SUFFIXE_GC_JETONS = '_gc_';
-// Le stock de la 1.272 (clé par cours) : lu, plus jamais écrit.
-const SUFFIXE_COURS_JETONS = '_c_';
 
-/**
- * La clé où S'ÉCRIVENT les jetons d'un groupe-cours du trimestre actif ; sans groupe-cours, la clé du trimestre. SANS
- * TRIMESTRE ACTIF (un espace où rien n'est encore créé), `cle()` rend le nom nu : tout se lit et s'écrit là, comme
- * avant le lot, sans suffixe.
- */
-function cleJetonsDuGroupeCours(groupeCoursId) {
-    const base = cle(CLE_JETONS_ETUDIANTS);
-    if (base === CLE_JETONS_ETUDIANTS) return base;
-    const id = (groupeCoursId === undefined) ? _groupeCoursActifDesJetons() : groupeCoursId;
-    return id ? base + SUFFIXE_GC_JETONS + id : base;
-}
-
-/** La clé du COURS, le stock écrit pendant la 1.272 : lecture seule depuis le rangement par groupe-cours. */
-function cleJetonsDuCours(coursId) {
-    const base = cle(CLE_JETONS_ETUDIANTS);
-    if (base === CLE_JETONS_ETUDIANTS) return base;
-    const id = (coursId === undefined) ? _coursActifDesJetons() : coursId;
-    return id ? base + SUFFIXE_COURS_JETONS + id : base;
-}
-
-function _lireObjetJetons(k) {
-    const v = db.getSync(k, null);
-    return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
-}
-
-/**
- * L'ANCIENNE clé nue, en lecture seule, réduite à ce que le trimestre actif a le droit d'en lire (règle B, décision du
- * 10 déc. 2026). La date d'une entrée de jetons est celle de son dernier geste (`_historique`) ; une entrée sans
- * geste daté n'est lue que si le trimestre ne peut pas juger (`regleDuStockAncien`, trimestres.js). Sans trimestre
- * actif, `cle()` rend déjà l'ancienne clé : rien de plus ancien à lire.
- * @returns {object} `{ [da]: entrée }`
- */
-function anciensJetonsDuTrimestre() {
-    if (cle(CLE_JETONS_ETUDIANTS) === CLE_JETONS_ETUDIANTS) return {};
-    const ancienne = _lireObjetJetons(CLE_JETONS_ETUDIANTS);
-    const estDuTrimestre = (typeof window.regleDuStockAncien === 'function') ? window.regleDuStockAncien() : () => true;
-    const vue = {};
-    Object.keys(ancienne).forEach((da) => {
-        const entree = ancienne[da];
-        if (!entree || typeof entree !== 'object') return;
-        const dates = (Array.isArray(entree._historique) ? entree._historique : [])
-            .map((h) => h && h.date).filter((d) => typeof d === 'string').sort();
-        if (estDuTrimestre(dates[dates.length - 1])) vue[da] = entree;
-    });
-    return vue;
-}
-
-/**
- * L'entrée de jetons d'un·e étudiant·e dans le groupe-cours actif : celle du groupe-cours, sinon celle du cours (stock
- * de la 1.272), sinon celle du trimestre, sinon celle de l'ancienne liste (règle B). Lecture seule ; rend `{}` sans entrée.
- * @param {string} da
- * @returns {object} `{ [jetonId]: nombre, _historique?: [] }`
- */
-function lireJetonsEtudiant(da) {
-    if (!da) return {};
-    const cles = [];
-    [cleJetonsDuGroupeCours(), cleJetonsDuCours(), cle(CLE_JETONS_ETUDIANTS)].forEach((k) => { if (cles.indexOf(k) === -1) cles.push(k); });
-    const sources = cles.map(_lireObjetJetons);
-    sources.push(anciensJetonsDuTrimestre());
-    for (let i = 0; i < sources.length; i++) {
-        const entree = sources[i][da];
-        if (entree && typeof entree === 'object') return entree;
-    }
-    return {};
-}
-
-/**
- * Écrit l'entrée d'un·e étudiant·e dans la clé du groupe-cours actif : l'entrée lue (héritage compris) est recopiée,
- * modifiée par `mutateur`, puis écrite. Dès qu'un trimestre est actif, l'ancienne clé nue n'est plus jamais écrite, ni
- * la clé du cours.
- * @returns {boolean}
- */
-function _ecrireJetonsEtudiant(da, mutateur) {
-    const cleCible = cleJetonsDuGroupeCours();
-    const entree = JSON.parse(JSON.stringify(lireJetonsEtudiant(da)));
-    mutateur(entree);
-    const jetons = _lireObjetJetons(cleCible);
-    jetons[da] = entree;
-    db.setSync(cleCible, jetons);
-    return true;
-}
-
-/**
- * Attribue (utilise) un jeton personnalisé à un étudiant
- * @param {string} da - Code permanent de l'étudiant
- * @param {string} jetonId - ID du type de jeton
- * @param {string} motif - Motif de l'utilisation (optionnel)
- * @returns {boolean} Succès ou échec
- */
-function attribuerJetonPersonnalise(da, jetonId, motif = '') {
-    const statut = obtenirStatutJetonsEtudiant(da);
-
-    // Vérifier que le jeton existe et qu'il en reste
-    if (!statut[jetonId]) {
-        console.error('Type de jeton introuvable:', jetonId);
-        return false;
-    }
-
-    if (statut[jetonId].restants <= 0) {
-        alert(`Plus de jetons "${statut[jetonId].nom}" disponibles pour cet·te étudiant·e.`);
-        return false;
-    }
-
-    // Incrémenter le compteur et l'historique, dans la clé du cours actif (#1043)
-    return _ecrireJetonsEtudiant(da, (entree) => {
-        entree[jetonId] = (entree[jetonId] || 0) + 1;
-        if (!entree._historique) entree._historique = [];
-        entree._historique.push({
-            jetonId: jetonId,
-            action: 'attribue',
-            motif: motif,
-            date: new Date().toISOString()
-        });
-    });
-}
-
-/**
- * Retire (annule l'utilisation de) un jeton personnalisé d'un étudiant
- * @param {string} da - Code permanent de l'étudiant
- * @param {string} jetonId - ID du type de jeton
- * @returns {boolean} Succès ou échec
- */
-function retirerJetonPersonnalise(da, jetonId) {
-    const entreeLue = lireJetonsEtudiant(da);
-
-    if (!entreeLue[jetonId] || entreeLue[jetonId] <= 0) {
-        console.error('Aucun jeton à retirer pour:', da, jetonId);
-        return false;
-    }
-
-    // Décrémenter le compteur et l'historique, dans la clé du cours actif (#1043)
-    return _ecrireJetonsEtudiant(da, (entree) => {
-        entree[jetonId] = Math.max(0, entree[jetonId] - 1);
-        if (!entree._historique) entree._historique = [];
-        entree._historique.push({
-            jetonId: jetonId,
-            action: 'retire',
-            date: new Date().toISOString()
-        });
-    });
-}
+// Décision de Grégoire (10 déc. 2026, 16 h 56) : « Oui, retirer le code ». `attribuerJetonPersonnalise` et
+// `retirerJetonPersonnalise` n'avaient plus ni bouton ni appelant depuis le 11 sept. 2026 (lot 4 du cadrage 11), et les
+// types personnalisés n'étaient jamais rendus (`obtenirConfigJetons` ne les transmet pas). Avec elles partent le
+// lecteur du magasin (`lireJetonsEtudiant`) et ses clés (`cleJetonsDuCours`, et le rangement par groupe-cours écrit le
+// même jour, qui n'a jamais été en ligne).
+// LE STOCK RESTE : rien n'est effacé ni réécrit. `jetonsEtudiants` (l'ancienne clé nue) et, s'il en existe,
+// `<trim>_jetonsEtudiants…` restent sur le disque, sans lecteur. Les deux noms restent au registre des trimestres
+// (`CLES_NAMESPACEES`, `CLES_SANS_RAPATRIEMENT`) pour que le démarrage ne déplace ni n'efface l'ancienne clé ; la
+// Réserve et CorrectionDA les nomment encore, pour que ce stock voyage et suive un DA corrigé comme avant.
+// Les jetons de délai et de reprise n'ont jamais eu de magasin : ce sont des marques sur les évaluations
+// (`compterJetonsUtilises`).
 
 /* ===============================
    JETON DE REPRISE CIBLÉE — PLUS D'APPLICATION (#563, 29 août 2026)
@@ -1274,15 +1109,9 @@ window.retirerJetonDelai = retirerJetonDelai;
 window.appliquerJetonReprise = appliquerJetonReprise;
 window.retirerJetonReprise = retirerJetonReprise;
 
-// Jetons personnalisés
+// Les types de jetons et leur statut
 window.obtenirTousTypesJetons = obtenirTousTypesJetons;
 window.obtenirStatutJetonsEtudiant = obtenirStatutJetonsEtudiant;
-window.attribuerJetonPersonnalise = attribuerJetonPersonnalise;
-window.retirerJetonPersonnalise = retirerJetonPersonnalise;
-window.lireJetonsEtudiant = lireJetonsEtudiant;   // #1043
-window.cleJetonsDuCours = cleJetonsDuCours;       // #1043 (stock de la 1.272, lecture)
-window.cleJetonsDuGroupeCours = cleJetonsDuGroupeCours;   // #1043
-window.anciensJetonsDuTrimestre = anciensJetonsDuTrimestre;   // #1043, règle B
 
 // #612 (T6.6) — le trou de #607 avait une seconde porte : `supprimerEvaluation`
 // (`js/liste-evaluations.js`), qui restaure l'originale d'une reprise depuis la

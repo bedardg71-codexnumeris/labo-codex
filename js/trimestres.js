@@ -218,7 +218,8 @@
         // de Grégoire, 9 déc. 2026 : « Les jetons ne sont pas transmissibles d'un trimestre à l'autre ou d'un cours à
         // l'autre. » ; groupe-cours plutôt que cours : sa décision du 10 déc.). Clé RÉELLE composée :
         // `<trim>_<nom>_gc_<groupeCoursId>` (`<trim>_<nom>` sans groupe-cours actif) ; `<trim>_<nom>_c_<coursId>`
-        // est le stock écrit pendant la 1.272, encore lu. Propriétaires : js/evaluation-jetons.js et js/pratiques/denotation-jugements.js. L'ANCIENNE clé nue
+        // est le stock écrit pendant la 1.272, encore lu. `jetonsEtudiants` n'a plus ni écrivain ni lecteur (magasin
+        // retiré le 10 déc. 2026) : le nom reste ici pour que son stock ne soit ni déplacé ni effacé. Propriétaires : js/evaluation-jetons.js et js/pratiques/denotation-jugements.js. L'ANCIENNE clé nue
         // reste lue en repli et n'est jamais effacée ni réécrite : voir CLES_SANS_RAPATRIEMENT ci-dessous.
         'jetonsEtudiants',
         'jugementsDenotation'
@@ -3136,8 +3137,8 @@
 
     /**
      * #1043, règle B (décision de Grégoire, 10 déc. 2026) — L'ANCIEN STOCK N'EST LU QUE DANS LE TRIMESTRE DE SA DATE.
-     * Les anciennes clés nues (`jugementsDenotation`, `jetonsEtudiants`) portent les saisies de tous les trimestres
-     * d'avant. Leurs propriétaires ne lisent une entrée que si sa date de saisie tombe dans le trimestre actif.
+     * L'ancienne clé nue `jugementsDenotation` porte les saisies de tous les trimestres d'avant. Son propriétaire ne
+     * lit une entrée que si sa date de saisie tombe dans le trimestre actif.
      *
      * Le trimestre d'une date : celui dont le début (`<trim>_cadreCalendrier.dateDebut`) est le plus récent à ne pas
      * la dépasser. Un trimestre court donc jusqu'au début du suivant : une note saisie après la fin des cours reste

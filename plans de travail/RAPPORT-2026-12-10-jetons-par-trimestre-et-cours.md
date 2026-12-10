@@ -162,3 +162,29 @@ Ce qui reste partagé, assumé :
 
 3. La fenêtre « Corriger le DA » : garder le compte par entrée, ou compter une fois par pratique ? (Avec une clé de plus par groupe, un élève peut afficher un jugement de plus pour la même pratique.)
 4. Le magasin dormant des jetons personnalisés : le retirer ?
+
+---
+
+# Suite du 10 déc. 2026, fin d'après-midi : tes quatre réponses
+
+Tes réponses ont été prises sur des cartes du fil « Planifier la nuit sur la page de tri » (10 déc., 16 h 53 à 16 h 56) et relues là avant de coder. Les quatre questions du rapport sont closes.
+
+1. **La règle du trimestre d'une date** (« Oui, cette règle ») : confirmée, rien à changer. Les points 1 et 3 de « Ce qui a été décidé en codant » tiennent.
+2. **La clé par groupe-cours** : décidée le 10 déc. à 15 h 22, codée plus haut.
+3. **« Corriger le DA » compte un jugement par pratique** (« Une fois par pratique »). Codé : la fenêtre additionne les pratiques distinctes pour lesquelles l'élève a une saisie, toutes clés du trimestre confondues. Ce qui est déplacé ne change pas : chaque entrée de chaque clé suit le DA. Break-test : sans la règle, deux essais rougissent.
+4. **Le magasin dormant des jetons personnalisés** (« Oui, retirer le code »). Retiré de `js/evaluation-jetons.js` : « attribuer », « retirer », le lecteur du magasin et ses clés, la branche des types personnalisés du statut. Les points 4 de la section précédente (date d'un ancien jeton) et la part « jetons » du point 6 n'ont donc plus d'objet.
+
+## Ce que le retrait laisse, assumé
+
+- **Rien n'est effacé ni réécrit.** L'ancienne clé `jetonsEtudiants` et, s'il en existe, les clés `<trimestre>_jetonsEtudiants…` restent sur le disque, sans lecteur.
+- Les deux noms restent au registre des trimestres. Sans eux, le démarrage déplacerait l'ancienne clé dans le trimestre actif puis l'effacerait.
+- Décidé seul, à corriger si tu le vois autrement : la Réserve et « Corriger le DA » nomment encore ces clés. Ce stock continue donc de voyager avec une archive et de suivre un DA corrigé, comme avant. Les en retirer est possible ; ça change les mots du refus « Ce DA porte déjà des jetons… » et une dizaine d'essais. Inscrit, pas fait.
+- Le compte des jetons de délai et de reprise n'est pas touché : il n'a jamais eu de magasin.
+- Le rangement des jetons personnalisés par groupe-cours, écrit le même jour, part avec le magasin. Il n'a jamais été en ligne.
+
+## Bancs de cette suite
+
+- Vitest, suite complète : 14 091 verts et 1 rouge sur 14 092 (un essai de `correction-da-976` qui fournissait encore la réponse du propriétaire retiré). Corrigé, puis relancé avec les deux autres bancs touchés : 117 verts. La suite complète n'a pas été relancée après cette retouche d'un banc.
+- Le compte d'essais baisse de 14 093 à 14 092 : cinq essais qui attribuaient ou lisaient un jeton personnalisé sont partis avec le magasin, trois essais neufs (section H de la sentinelle) et un essai neuf du compte par pratique sont entrés.
+- Chromium, 8 essais verts sur 4 fichiers : `976-corriger-le-da`, `1043-jetons-par-trimestre-et-cours`, `jetons-par-defaut-29-oct`, `je-regarde-lire-ta-classe-2026-11-22`.
+- **WebKit, iPad : non vus.**

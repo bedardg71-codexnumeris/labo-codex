@@ -364,7 +364,9 @@ describe('#1043 — les jetons et les jugements du trimestre, groupe par groupe 
         const stockDAvant = anciennes(m);
         const mesure = m.w.CorrectionDA.passeABlanc(ANCIEN, '');
         expect(mesure.comptes.jetons).toBe(1 + 3 + 4);   // l'ancienne clé (1), le cours A (3), le groupe-cours A (4)
-        expect(mesure.comptes.denotation).toBe(1 + 2 + 1);   // l'ancienne clé, le cours A, le cours B, le groupe-cours A
+        // ↻ décision de Grégoire (10 déc. 2026, 16 h 54) : un jugement par PRATIQUE. L'ancienne clé, le cours A, le cours B
+        // et le groupe-cours A portent quatre entrées de l'élève, toutes pour PR1 : la fenêtre en annonce UN.
+        expect(mesure.comptes.denotation).toBe(1);
         const res = await m.w.CorrectionDA.corriger(ANCIEN, NOUVEAU);
         expect(res.ok).toBe(true);
         expect(m.lire(`${T}_jetonsEtudiants_gc_GC_A`)).toEqual({ [NOUVEAU]: { J1: 4 }, [AUTRE]: { J1: 1 } });
@@ -375,6 +377,19 @@ describe('#1043 — les jetons et les jugements du trimestre, groupe par groupe 
         expect(m.lire('h2026_jugementsDenotation_c_COURS_A')).toEqual(DU_COURS.h2026_jugementsDenotation_c_COURS_A);
         expect(anciennes(m)).toBe(stockDAvant);
         expect(m.w.CorrectionDA.passeABlanc(NOUVEAU, '').comptes).toEqual(mesure.comptes);
+    });
+
+    it('la fenêtre compte un jugement par pratique : deux pratiques rangées à trois endroits font 2 ; tout est déplacé quand même', async () => {
+        const m = monter({ ajouts: {
+            [`${T}_jugementsDenotation_gc_GC_A`]: { PR1: { [ANCIEN]: { noteFinale: 91 } }, PR9: { [ANCIEN]: { noteFinale: 64 } } },
+            [`${T}_jugementsDenotation_c_COURS_A`]: { PR9: { [ANCIEN]: { noteFinale: 60 } }, PR7: { [AUTRE]: { noteFinale: 70 } } } } });
+        // L'ancienne clé du banc porte PR1 sous l'ancien DA ; PR7 n'est qu'à un autre élève.
+        expect(m.w.CorrectionDA.passeABlanc(ANCIEN, '').comptes.denotation).toBe(2);
+        const res = await m.w.CorrectionDA.corriger(ANCIEN, NOUVEAU);
+        expect(res.ok).toBe(true);
+        expect(m.lire(`${T}_jugementsDenotation_gc_GC_A`)).toEqual({ PR1: { [NOUVEAU]: { noteFinale: 91 } }, PR9: { [NOUVEAU]: { noteFinale: 64 } } });
+        expect(m.lire(`${T}_jugementsDenotation_c_COURS_A`)).toEqual({ PR9: { [NOUVEAU]: { noteFinale: 60 } }, PR7: { [AUTRE]: { noteFinale: 70 } } });
+        expect(m.w.CorrectionDA.passeABlanc(NOUVEAU, '').comptes.denotation).toBe(2);
     });
 
     it('un jugement déjà sous le nouveau DA dans la clé d\'un cours : refus, mots du 8 oct., rien d\'écrit', async () => {
@@ -397,19 +412,17 @@ describe('#1043 — les jetons et les jugements du trimestre, groupe par groupe 
         expect(m.lire(`${T}_jugementsDenotation`)).toEqual({ PR1: { [NOUVEAU]: { noteFinale: 90 } } });
     });
 
-    it('règle B (1.273) : ce que le trimestre actif ne lit pas de l\'ancienne clé n\'est pas recopié sous le nouveau DA', async () => {
+    it('règle B (1.273) : le jugement que le trimestre actif ne lit pas dans l\'ancienne clé n\'est pas recopié sous le nouveau DA', async () => {
         const m = monter();
-        // Les propriétaires disent que rien de l'ancienne liste n'est de ce trimestre (dates d'un autre trimestre).
+        // Le propriétaire dit que rien de l'ancienne liste des jugements n'est de ce trimestre (dates d'un autre trimestre).
+        // Les jetons n'ont plus de propriétaire (magasin retiré) : leur stock suit comme avant, l'ancienne clé entière.
         m.w.denotationJugements = { ancienneDuTrimestre: () => ({}) };
-        m.w.anciensJetonsDuTrimestre = () => ({});
         const stockDAvant = anciennes(m);
         const mesure = m.w.CorrectionDA.passeABlanc(ANCIEN, '');
-        expect(mesure.comptes.jetons).toBe(0);
         expect(mesure.comptes.denotation).toBe(0);
         const res = await m.w.CorrectionDA.corriger(ANCIEN, NOUVEAU);
         expect(res.ok).toBe(true);
         expect(m.lire(`${T}_jugementsDenotation`)).toBeNull();
-        expect(m.lire(`${T}_jetonsEtudiants`)).toBeNull();
         expect(anciennes(m)).toBe(stockDAvant);
     });
 
