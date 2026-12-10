@@ -241,7 +241,7 @@ test('anonymisation (820) : collée au sélecteur ; activée, contour et fond or
     await expect(anon).toHaveAttribute('aria-pressed', 'true');
     // Lu après la transition de 0,15 s
     await expect.poll(() => anon.evaluate((b) => ({ bord: getComputedStyle(b).borderTopColor, icone: getComputedStyle(b.querySelector('.header-icon')).backgroundColor })))
-        .toEqual({ bord: 'rgb(169, 212, 111)', icone: 'rgb(255, 255, 255)' });
+        .toEqual({ bord: 'rgb(169, 188, 203)', icone: 'rgb(255, 255, 255)' });   // l'ardoise du mode anonymisé, partout (choix de Grégoire, 9 déc. 2026)
     expect(await page.evaluate(() => document.body.getAttribute('data-mode'))).toBe('anonymisation');
     await anon.click();
     await expect(anon).toHaveAttribute('aria-pressed', 'false');
