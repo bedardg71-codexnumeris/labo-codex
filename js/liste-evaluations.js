@@ -182,127 +182,10 @@ let vueCorbeilleActive = false;
 // ============================================
 
 
-// ============================================
-// 🆕 CALCUL DE L'INDICE C (COMPLÉTION)
-// ============================================
-
-/**
- * Fonction orchestratrice : Calcule et sauvegarde les deux indices de complétion
- * Appelée après chaque modification d'évaluation
- * 
- * ARCHITECTURE: Identique à calculerEtSauvegarderIndicesAssiduite() dans saisie-presences.js
- */
-function calculerEtSauvegarderIndiceCompletion() {
-    // ⚠ (25 oct. 2026) Ce que rend cette fonction n'est lu par personne : son seul appelant
-    // (`initialiserListeEvaluations`) l'ignore depuis le retrait de l'écriture (Tier 6.2, ci-dessous).
-    // L'indice C affiché vient des pratiques (`calculerDetailsCompletion`) et des snapshots.
-
-    const etudiants = (typeof obtenirEtudiantsCoursActif === 'function')
-        ? obtenirEtudiantsCoursActif()
-        : obtenirDonneesSelonMode('groupeEtudiants');
-    
-    // Structure de sortie
-    const indices = {
-        sommatif: {},
-        alternatif: {},
-        dateCalcul: new Date().toISOString()
-    };
-    
-    // Filtrer les étudiants actifs
-    const etudiantsActifs = etudiants.filter(e => !estEtudiantExclu(e));
-    
-    // Calculer pour chaque étudiant
-    etudiantsActifs.forEach(etudiant => {
-        indices.sommatif[etudiant.da] = calculerCompletionSommative(etudiant.da);
-        indices.alternatif[etudiant.da] = calculerCompletionAlternative(etudiant.da);
-    });
-    
-    // SUPPRIMÉ (Tier 6.2, 3 avril 2026) : écriture dans cle('indicesEvaluation')
-    // La clé n'est lue par aucun module. Les indices C et P canoniques sont dans
-    // cle('indicesCP') (calculés par portfolio.js).
-
-    return indices;
-}
-
-/**
- * Calcule la complétion SOMMATIVE (depuis le début du trimestre)
- * Formule : Artefacts remis ÷ Total artefacts attendus
- * 
- * @param {string} da - Numéro DA de l'étudiant
- * @returns {number} - Indice entre 0 et 1
- */
-function calculerCompletionSommative(da) {
-    const evaluations = obtenirDonneesSelonMode('evaluationsSauvegardees');
-    // ✅ CORRECTION (29 déc 2025): Utiliser obtenirDonneesSelonMode() pour namespace
-    const productions = obtenirDonneesSelonMode('productions') || [];
-    
-    // Productions à évaluer (exclure portfolio)
-    const productionsAEvaluer = productions.filter(p => p.type !== 'portfolio');
-    const totalAttendus = productionsAEvaluer.length;
-    
-    if (totalAttendus === 0) {
-        console.warn('⚠️ Aucune production configurée');
-        return 0;
-    }
-    
-    // Compter les productions distinctes remises (exclure remplacées)
-    const evalsEtudiant = evaluations.filter(e => e.etudiantDA === da && !e.remplaceeParId);
-    const productionsDistinctes = new Set(evalsEtudiant.map(e => e.productionId));
-    const nbRemis = productionsDistinctes.size;
-    
-    const indice = nbRemis / totalAttendus;
-    
-    
-    return Math.min(indice, 1);
-}
-
-// G2-b (#436) : dénominateur de la complétion alternative. Valeur historique
-// EFFECTIVE (le champ de config qu'on croyait lire n'a jamais existé) —
-// gelée ici jusqu'à décision, parce qu'elle sort à l'écran. Voir le corps de
-// calculerCompletionAlternative.
-const NB_ARTEFACTS_COMPLETION_ALTERNATIVE = 3;
-
-/**
- * Calcule la complétion ALTERNATIVE (sur les N meilleurs artefacts)
- * Formule : Nombre de meilleurs artefacts remis ÷ N
- *
- * @param {string} da - Numéro DA de l'étudiant
- * @returns {number} - Indice entre 0 et 1
- */
-function calculerCompletionAlternative(da) {
-    const evaluations = obtenirDonneesSelonMode('evaluationsSauvegardees');
-
-    // G2-b (#436, 9 août 2026) — LECTURE FANTÔME RETIRÉE, VALEUR PRÉSERVÉE.
-    // Ce nombre lisait `configPAN.nombreArtefacts`, un champ du miroir qu'AUCUN
-    // code n'écrit : il rendait donc toujours 3, depuis toujours.
-    //
-    // ⚠ On ne le branche PAS sur la pratique active, alors que c'est ce que
-    // G2-b fait partout ailleurs. Motif : `indice = meilleurs.length / N`
-    // alimente `e.alternatif.completion`, l'indice C AFFICHÉ au tableau de
-    // bord. Passer de 3 à `nombreARetenir` (4) ou `nombreTotal` (10) changerait
-    // ce chiffre chez l'utilisateur — décision de sens, pas de nettoyage.
-    // Question ouverte consignée au BACKLOG (#436).
-    const nombreArtefacts = NB_ARTEFACTS_COMPLETION_ALTERNATIVE;
-
-    
-    // Récupérer les évaluations de cet étudiant
-    const evalsEtudiant = evaluations.filter(e => e.etudiantDA === da);
-    
-    if (evalsEtudiant.length === 0) {
-        return 0;
-    }
-    
-    // Trier par note décroissante et prendre les N meilleurs
-    const meilleurs = evalsEtudiant
-        .filter(e => e.noteFinale !== null && e.noteFinale !== undefined)
-        .sort((a, b) => (b.noteFinale || 0) - (a.noteFinale || 0))
-        .slice(0, nombreArtefacts);
-    
-    const indice = meilleurs.length / nombreArtefacts;
-    
-    
-    return Math.min(indice, 1);
-}
+// #869 (10 déc. 2026) : `calculerEtSauvegarderIndiceCompletion`, `calculerCompletionSommative` et
+// `calculerCompletionAlternative` sont retirées. Leur objet n'était plus écrit depuis Tier 6.2 (3 avril 2026)
+// et l'unique appelant (`initialiserListeEvaluations`) le jetait. L'indice C affiché vient des pratiques
+// (`calculerDetailsCompletion`) et des captures. La question du dénominateur de #436 (3) partait avec elles.
 
 /**
  * Initialise la page Liste des évaluations
@@ -310,9 +193,6 @@ function calculerCompletionAlternative(da) {
 function initialiserListeEvaluations() {
 
     try {
-        // 🆕 Calculer les indices de complétion
-        calculerEtSauvegarderIndiceCompletion();
-
         // Charger et afficher les données
         chargerDonneesEvaluations();
 
@@ -3410,7 +3290,6 @@ window.consulterEvaluationDepuisListe = consulterEvaluationDepuisListe;
 window.supprimerEvaluation = supprimerEvaluation;
 window._restaurerOriginaleSiReprise = restaurerOriginaleSiReprise;
 window.modifierEvaluationRemplacee = modifierEvaluationRemplacee;
-window.calculerEtSauvegarderIndiceCompletion = calculerEtSauvegarderIndiceCompletion;
 window.trierTableauParColonne = trierTableauParColonne;
 // #575 — exposée pour la sentinelle `sentinelle-575-ordre-niveaux-derive-echelle`,
 // qui exerce le tri réel plutôt qu'une copie. Même convention que

@@ -129,10 +129,15 @@ describe('G2-b · les valeurs affichées n’ont PAS bougé', () => {
     // elles rendaient toujours leur repli. Elles alimentent des nombres à
     // l'écran (indice C, barre de jetons) — les brancher sur la SSOT aurait
     // changé ce que l'utilisateur voit. Gelées explicitement, question ouverte.
-    it('le dénominateur de la complétion alternative reste sa valeur historique', () => {
+    // #869 (10 déc. 2026) : ce dénominateur vivait dans `calculerCompletionAlternative`, dont le
+    // résultat n'était plus écrit depuis Tier 6.2 (3 avril 2026) ni lu par personne : il ne
+    // sortait donc pas à l'écran. La fonction est retirée avec sa constante ; l'indice C affiché
+    // vient des pratiques (`calculerDetailsCompletion`). Ce qui est gardé : qu'elle ne revienne pas.
+    it('la complétion alternative morte (#869) ne revient pas', () => {
         const src = lire('js', 'liste-evaluations.js');
-        expect(src).toMatch(/const NB_ARTEFACTS_COMPLETION_ALTERNATIVE = 3;/);
-        expect(src).toMatch(/nombreArtefacts = NB_ARTEFACTS_COMPLETION_ALTERNATIVE/);
+        expect(src).not.toMatch(/function calculerCompletionAlternative\s*\(/);
+        expect(src).not.toMatch(/NB_ARTEFACTS_COMPLETION_ALTERNATIVE/);
+        expect(src).not.toMatch(/configPAN\.nombreArtefacts/);
     });
 
     it('le quota affiché des jetons reste sa valeur historique', () => {
