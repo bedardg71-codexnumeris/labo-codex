@@ -221,21 +221,29 @@
     }
 
     /**
-     * Vrai quand `condition` l'est trois passages de suite de la sonde (environ 360 ms). Au passage en mode Évaluer,
+     * Vrai quand `condition` l'est trois passages de suite de la sonde (environ 360 ms), après un état non rempli (#1299, ci-dessous). Au passage en mode Évaluer,
      * l'écran et l'évaluation gardent un instant les niveaux de la copie précédente (mesuré sous Chromium : l'étape 6
-     * avançait sans aucun niveau choisi) ; ils ne tiennent pas trois passages.
+     * avançait sans aucun niveau choisi) ; ils tiennent parfois plus de trois passages (#1299).
      */
     function tenu(condition) {
         var suite = 0;
+        var vuFaux = false;
         var garde = function () {
-            suite = condition() ? suite + 1 : 0;
-            return suite >= 3;
+            var ok = condition();
+            if (!ok) vuFaux = true;
+            suite = ok ? suite + 1 : 0;
+            // #1299 : les niveaux de la copie précédente tiennent parfois plus de trois passages (mesuré sous Chromium :
+            // « S, S, S, S » environ 800 ms, puis les menus se vident). Trois passages suffisent donc seulement après
+            // un état non rempli vu depuis l'entrée dans l'étape (les niveaux sont choisis ici) ; sinon, l'évaluation
+            // déjà complète à l'entrée (rouverte) doit tenir PASSAGES_SANS_VIDE passages (environ 1,4 s).
+            return suite >= 3 && (vuFaux || suite >= PASSAGES_SANS_VIDE);
         };
         // Remise à zéro à l'entrée de l'étape : sans elle, le compte d'un passage précédent (« Refaire » sans recharger
         // la page) laissait avancer l'étape dès la première sonde (relecture neuve du 9 nov.).
-        garde.reprendre = function () { suite = 0; };
+        garde.reprendre = function () { suite = 0; vuFaux = false; };
         return garde;
     }
+    var PASSAGES_SANS_VIDE = 12;
 
     function critereAAttribuer() {
         return champsDesCriteres().find(function (c) { return vis(c) && String(c.value || '').trim() === ''; }) || null;
