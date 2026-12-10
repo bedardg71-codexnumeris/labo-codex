@@ -1255,8 +1255,8 @@ function diagnostiquerSuiviApprentissage(da) {
         diagnostic = 'Difficulté constante';
         couleur = '#dc3545';
     } else if (dir === '↗') {
-        // ipb >= 3
-        diagnostic = 'Progression lente';
+        // ipb >= 3. « En consolidation » et non plus « Progression lente » (décision de Grégoire, 13 oct. 2026 ; #1084, 7.14).
+        diagnostic = 'En consolidation';
         couleur = '#2196f3';
     } else {
         diagnostic = 'Difficulté persistante';
