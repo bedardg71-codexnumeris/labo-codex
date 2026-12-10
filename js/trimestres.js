@@ -1557,6 +1557,11 @@
      * @param {string} trimestreId - ID du trimestre cible (ex: 'a2025')
      * @returns {Object} Résultat de la migration
      */
+    /** #1289 — le trimestre « demo » que la démo ouverte pose dans `trimestres` (demo-activation.js). */
+    function estLeTrimestreDeLaDemo(t) {
+        return !!t && (t.id === 'demo' || t.isDemo === true);
+    }
+
     function forcerMigration(trimestreId) {
 
         // 🔧 #464/CO-10 (21 août 2026) : l'écriture était INCONDITIONNELLE — tout
@@ -1599,9 +1604,10 @@
     function migrerResidusClesNues() {
         const FLAG = 'migration_residus_cles_nues_done';
         if (db.getSync(FLAG, false)) return { success: true, dejaFait: true };
-        const trimestres = obtenirTrimestres();
+        const trimestres = obtenirTrimestres().filter(t => !estLeTrimestreDeLaDemo(t));
         const actif = obtenirTrimestreActif();
-        if (!actif) return { success: true, sansTrimestre: true }; // pré-trimestre : rien à rapatrier (le flag n'est PAS posé)
+        // #1289 : la démo ouverte n'est pas un trimestre où rapatrier les résidus de la personne (voir forcerMigration).
+        if (!actif || estLeTrimestreDeLaDemo(actif)) return { success: true, sansTrimestre: true }; // pré-trimestre : rien à rapatrier (le flag n'est PAS posé)
 
         // dureePeriode : copie vers tous les trimestres, jamais d'écrasement
         const dureeNue = db.getSync('dureePeriode', null);
@@ -1659,7 +1665,11 @@
             if (calendrierNonNamespace !== null) {
                 // Les clés ne sont pas encore migrées, forcer la migration
                 const actif = obtenirTrimestreActif();
-                if (actif) {
+                // #1289 : jamais vers la démo. Les résidus nus sont le travail d'avant tout trimestre (une grille, une
+                // échelle composées sur un espace sans trimestre) ; « copiés seulement si la cible est vide, purgés dans
+                // tous les cas », ils disparaissaient au premier rechargement dans la démo, dont les clés sont pleines
+                // (mesuré sous Chromium le 10 déc. 2026). Ils attendent un trimestre réel.
+                if (actif && !estLeTrimestreDeLaDemo(actif)) {
                     return forcerMigration(actif.id);
                 }
             }
