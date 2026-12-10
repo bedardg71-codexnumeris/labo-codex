@@ -10296,20 +10296,12 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   - **Prérequis** : #35.
   - **Close le 15 oct. 2026, décision de Grégoire (11 h 40) : une étude ponctuelle hors de l'application**, à partir des exports et de l'ancien tableur ; pas d'outil. Détail : plans de travail/DECISIONS-2026-10-15-groupe-4.md.
 
-- [ ] 🟢 **#245** Interventions N3 dans le profil étudiant — progression temporelle
-  - Les interventions N3 (individuelles) ne sont pas significatives au niveau du groupe.
-  - Approche : marqueur sur la courbe P individuelle + delta P avant/après. Prérequis : graphique de progression individuel existant.
-
 - [x] 🟢 **#241** ✅ **LIVRÉ en 1.199.0 le 11 oct. 2026** (en ligne à 22 h 11, Netlify `commit_ref` `437d48ec`, verdict complet vert sur `2104120e`). Analyser l'impact des jetons de reprise sur P dans les courbes d'intervention
   - **11 oct. 2026 (lot 11) : livrée, `f690cfec`, non publiée.** Chaque courbe d'intervention et le contrôle portent `moyPSansReprises`, par le calcul du profil individuel extrait en `deltasReprisesParSeance` / `ecartReprisesALaSeance` (`impact-jetons.js`). Courbe pointillée « P sans reprises · <titre> » seulement si une reprise a changé P dans le groupe. Harnais avant/après contre HEAD : courbe individuelle identique. Sentinelle, 2 mutations rouges.
   - Quand un étudiant utilise un jeton, P change rétroactivement → masque l'effet réel d'une intervention.
   - Objectif : marquer les séances avec jetons, ou calculer un P « sans reprises » pour isoler l'effet net.
 
 ### Module Travaux — Phase 1 import (mars 2026, en suspens)
-
-- [ ] 🟢 **#177** Import par dossier complet Lea (A1)
-  - Lire le dossier téléchargé, parser noms `Nomdefamille_DA_Travail_Date`. Associer auto via DA.
-  - Gestion des doublons (garder le dépôt le plus récent).
 
 - [x] ✅ **Morte, cochée le 9 oct. 2026** (consigne de Cowork) : faite par `assemblerAuto` (`js/travaux-preparation.js:2376`), bouton « Assemblage auto » : regroupement par DA et production, trié par date de remise. Mesure : `plans de travail/MESURE-2026-10-09-fiches-rapides-et-intermediaires.md`. — 🟢 **#178** Assemblage multi-images par élève (A3)
   - Détecter fichiers multiples d'un même élève (même DA, même production).
@@ -10330,25 +10322,40 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   - 5 phases, 6 points d'entrée à migrer. Plans détaillés : `plans de travail/Plan — Machine a etats pour le chargement d'evaluations.txt` + `Contre-expertise — Machine a etats eval-chargement.md`.
   - **Priorité** : moyenne — à planifier quand les correctifs de session ne suffisent plus.
 
-### Rythme Phase 5 — Raffinements
-
-- [ ] 📦 🟢 **#268** Courbe d'apprentissage de l'évaluateur (tendance temporelle par activité)
-- [ ] 📦 🟢 **#269** Export du portrait temporel pour réflexion professionnelle
-- [ ] 📦 🟢 **#270** Drill-down par activité → détail productions/groupes
-- [ ] 📦 🟢 **#271** Planification multi-productions avec priorités
-
 ### Sécurité / Modes alternatifs
-
-- [ ] 🟢 **#47** Mot de passe optionnel pour sauvegarde/restauration
-  - AES-256 via Web Crypto API. Couvre la protection au repos (fichier exporté en local), distincte de la signature ECDSA prévue pour la Voûte (Défense F, juillet 2026).
-  - Décision D3 du 11 mai 2026 a écarté le chiffrement au repos pour la Voûte ; cet item reste pertinent pour les sauvegardes personnelles cloud/USB.
-  - À reconsidérer après Voûte Phase 1.
 
 - [x] 📦 🟢 **#33** Mode Tableur — Saisie directe des résultats (POST v1.0)
   - Utiliser l'app sans créer productions/grilles/échelles. Entrée directe des résultats comme dans un tableur.
   - Public cible : enseignants avec leur propre système d'évaluation ou voulant un outil simple.
   - Prérequis : documenter la logique complète avant codage.
   - **Close le 15 oct. 2026, décision de Grégoire (13 h 23) :** personne n'a demandé de mode sans grille ; à rouvrir à la demande d'un collègue. Détail : plans de travail/DECISIONS-2026-10-15-groupe-5.md.
+
+---
+
+## Idées
+
+> **Sorties des fiches ouvertes le 9 déc. 2026** (décision de Grégoire, 19 h 04) : des fonctions neuves d'avant l'été, sans travail prévu. Elles ne sont pas des cases à faire : une idée se rouvre en la remettant sous « A faire » avec une case `[ ]`, à la demande de Grégoire ou d'un collègue. Leur texte est gardé tel quel.
+
+- 💡 🟢 **#47** Mot de passe optionnel pour sauvegarde/restauration
+  - AES-256 via Web Crypto API. Couvre la protection au repos (fichier exporté en local), distincte de la signature ECDSA prévue pour la Voûte (Défense F, juillet 2026).
+  - Décision D3 du 11 mai 2026 a écarté le chiffrement au repos pour la Voûte ; cet item reste pertinent pour les sauvegardes personnelles cloud/USB.
+  - À reconsidérer après Voûte Phase 1.
+
+- 💡 🟢 **#177** Import par dossier complet Lea (A1)
+  - Lire le dossier téléchargé, parser noms `Nomdefamille_DA_Travail_Date`. Associer auto via DA.
+  - Gestion des doublons (garder le dépôt le plus récent).
+
+- 💡 🟢 **#245** Interventions N3 dans le profil étudiant — progression temporelle
+  - Les interventions N3 (individuelles) ne sont pas significatives au niveau du groupe.
+  - Approche : marqueur sur la courbe P individuelle + delta P avant/après. Prérequis : graphique de progression individuel existant.
+
+- 💡 📦 🟢 **#268** Courbe d'apprentissage de l'évaluateur (tendance temporelle par activité)
+
+- 💡 📦 🟢 **#269** Export du portrait temporel pour réflexion professionnelle
+
+- 💡 📦 🟢 **#270** Drill-down par activité → détail productions/groupes
+
+- 💡 📦 🟢 **#271** Planification multi-productions avec priorités
 
 ---
 
