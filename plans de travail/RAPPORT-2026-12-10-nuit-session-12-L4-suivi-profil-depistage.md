@@ -17,7 +17,7 @@ Périmées, mesurées : #1062 (l'écrivain retiré le 23 nov., #1304 ; stock gar
 
 ## Vérification
 
-- Vitest complet : 14 030 verts, 2 rouges, tous deux dans `sentinelle-anticache-fichiers-modifies` : attendu sur une branche de lot (les jetons se posent à la release ; rouge aussi avec des jetons bumpés à la main, mesuré).
+- Vitest complet : 14 030 verts, 2 rouges. Le premier, `sentinelle-anticache-fichiers-modifies`, est attendu sur une branche de lot (les jetons se posent à la release ; rouge aussi avec des jetons bumpés à la main, mesuré) ; la CI de la PR ne le compte pas. Le second, `sentinelle-858-decoupe-qui-refuse`, venait de mon banc #1054 (découpe par `indexOf`) : corrigé par `tranche()` le 10 déc. (3cc60b03), relevé par la CI.
 - Chromium : les deux specs neuves, `bilan-reflexif-rendu`, `barres-apercu-axe`, `graphique-suit-les-presences` : 8 sur 8 verts. WebKit à jouer sur le Mac à la réunion.
 - Sentinelle de l'Aide (lot 2d) : elle rougissait comme prévu au correctif de #1054 ; elle dit maintenant le correctif et garde l'Aide muette sur l'import.
 
