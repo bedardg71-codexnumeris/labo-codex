@@ -499,6 +499,26 @@ test('les neuf étapes en faisant les gestes, sans grille de dépistage désign�
     expect(erreurs, 'erreurs console').toEqual([]);
 });
 
+// La machine lente des Mac Intel de GitHub (9 déc. 2026) : le défilement doux n'y bougeait la page que 0,8 à 1 s
+// après le toucher, et le menu des grilles finissait au-dessus de l'écran. Rejouée partout en retardant de 300 ms le
+// départ de tout défilement doux : sans le correctif (le lien de l'étape 5 vise le menu), ce test rougit en Chromium
+// comme ceux d'au-dessus rougissaient sur Intel (mesuré le 10 déc., retards de 250 et 400 ms).
+test('sans grille de dépistage désignée, sur une machine lente : le menu des grilles reste à l’écran (1180 px, sombre)', async ({ page }) => {
+    test.setTimeout(240000);
+    await page.addInitScript(() => {
+        const defiler = Element.prototype.scrollIntoView;
+        Element.prototype.scrollIntoView = function (o) {
+            if (o && o.behavior === 'smooth') { setTimeout(() => defiler.call(this, o), 300); return; }
+            return defiler.call(this, o);
+        };
+    });
+    const erreurs = brancherEcouteurs(page);
+    await suivreLesReactions(page);
+    await groupeAvecUnePersonneAlEcart(page, {});
+    await parcourir(page, { largeur: 1180, theme: 'sombre', designee: false });
+    expect(erreurs, 'erreurs console').toEqual([]);
+});
+
 test('avec une grille de dépistage désignée, l’étape 4 mène à l’étape 6 (1180 px, sombre)', async ({ page }) => {
     test.setTimeout(240000);
     const erreurs = brancherEcouteurs(page);

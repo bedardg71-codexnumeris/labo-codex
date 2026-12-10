@@ -812,7 +812,13 @@
                 var menu = menuGrille();
                 if (menu) { amenerLeMenu(menu); return menu; }
                 var c = carteRai();
-                return c ? c.querySelector('[data-action="ouvrirOutilsObservation"]') : null;
+                var lien = c ? c.querySelector('[data-action="ouvrirOutilsObservation"]') : null;
+                // Le lien vise le menu lui-même : ouvrirOutilsObservation défile alors jusqu'à lui, en un seul
+                // défilement. Sans cible, il visait la sous-section, et ce défilement doux, parti tard sur une
+                // machine lente (0,8 à 1 s sur les Mac Intel de GitHub, 9 déc. 2026), emportait le menu hors de
+                // l'écran après qu'amenerLeMenu l'eut cru en place.
+                if (lien) lien.dataset.param = 'v2-pref-grille-reference';
+                return lien;
             },
             // La grille est enregistrée : son profil se rouvre à l'étape 6.
             atteint: function () {
@@ -963,9 +969,9 @@
         return s && M().visible(s) ? s : null;
     }
     /**
-     * ouvrirOutilsObservation défile, en douceur, vers le haut de la sous-section : le menu est amené
-     * dans la vue une fois ce défilement fini (la page immobile deux tours de suite), sans quoi les
-     * deux défilements se disputent la page. Une fois par arrivée : si la personne défile ensuite,
+     * Le lien de la carte RàI mène au menu (voir le contour de l'étape 5) ; ceci rattrape l'arrivée par un
+     * autre chemin. Le menu est amené dans la vue une fois la page immobile deux tours de suite, sans quoi
+     * deux défilements se disputeraient la page. Une fois par arrivée : si la personne défile ensuite,
      * le parcours ne la ramène pas.
      */
     function amenerLeMenu(menu) {
