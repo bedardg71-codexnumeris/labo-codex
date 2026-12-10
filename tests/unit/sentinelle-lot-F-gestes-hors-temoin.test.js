@@ -37,7 +37,9 @@ const ANNONCES = {
     'js/bilan-reflexif-csv.js': 1,
     'js/bilan-reflexif-rapport.js': 1,
     'js/boite-outils.js': 6,
-    'js/cartouches-bibliotheque.js': 1,   // + 1 silence (#982 : la migration au démarrage)
+    // ↻ 1 → 3 le 10 déc. 2026 (#1163) : l'ajout à la bibliothèque, jusque-là muet (#982, « la migration au démarrage »,
+    // périmé), a pour appelant « Garder dans ma bibliothèque → » ; + 1, l'arrivée de la grille ou de l'échelle d'une cartouche.
+    'js/cartouches-bibliotheque.js': 3,
     'js/cartouches.js': 5,
     'js/cc-license.js': 1,
     'js/cours.js': 4,   // #1159 (lot 6) : − 1, « Déposer dans les cours disponibles » (`partagerCours`) retiré
@@ -80,8 +82,7 @@ const ANNONCES = {
 
 // Les écritures de la machine qui se taisent (mesurées le 5 oct. 2026) : fichier → nombre.
 const SILENCES = {
-    // Seul appelant : la migration des cartouches au démarrage (cartouches.js, init).
-    'js/cartouches-bibliotheque.js': 1,
+    // ⚰ 'js/cartouches-bibliotheque.js' parti le 10 déc. 2026 (#1163) : son ajout à la bibliothèque est un geste.
     // Migrations et réparation des liens au chargement d'une carte (`machine`).
     'js/planification-donnees.js': 1
 };
