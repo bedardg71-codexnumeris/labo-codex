@@ -130,8 +130,9 @@ describe('#871 · assiduité : le pourcentage suit la fraction', () => {
             });
         });
         expect(bruts).toEqual([]);
-        // Compte figé : 2 (méthodologie) + 2 (statistiques) + 2 (pastilles d'absence) + 4 (deux sections sans appelant) + 2 (rapport).
-        expect(sitesFormates).toBe(12);
+        // Compte figé : 2 (méthodologie) + 2 (statistiques) + 2 (pastilles d'absence) + 2 (rapport).
+        // 12 → 8 le 10 déc. 2026 (#869) : les deux sections sans appelant, qui portaient 4 sites, sont retirées.
+        expect(sitesFormates).toBe(8);
         const definitions = [];
         ['js/profil-etudiant-helpers.js', ...fichiers].forEach(f => {
             const n = (readFileSync(path.join(RACINE, f), 'utf8').match(/function formaterNombrePeriodes\s*\(/g) || []).length;

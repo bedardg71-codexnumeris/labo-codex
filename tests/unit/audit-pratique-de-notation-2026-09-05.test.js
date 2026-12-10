@@ -321,7 +321,7 @@ function monter(jeu, opts = {}) {
         obtenirTermeProduction: fwd('obtenirTermeProduction'), accordTermeProduction: fwd('accordTermeProduction'),
         niveauxEtGradientDesEvaluations: fwd('niveauxEtGradientDesEvaluations'), diagnostiquerConversionNiveaux: fwd('diagnostiquerConversionNiveaux'),
         diagnostiquerGrilleReferenceDepistage: fwd('diagnostiquerGrilleReferenceDepistage'), obtenirGrilleReferenceDepistage: fwd('obtenirGrilleReferenceDepistage'),
-        couleurCssSure: fwd('couleurCssSure'), obtenirCouleurNiveauIDME: fwd('obtenirCouleurNiveauIDME'), obtenirIdsProductionsEvaluables: fwd('obtenirIdsProductionsEvaluables'),
+        couleurCssSure: fwd('couleurCssSure'), obtenirIdsProductionsEvaluables: fwd('obtenirIdsProductionsEvaluables'),
         obtenirNombreProductionsPourPatterns: fwd('obtenirNombreProductionsPourPatterns'), calculerDirectionsCriteres: fwd('calculerDirectionsCriteres')
     };
     // Tout export `window.X = …` des modules chargés est aussi joignable par nom nu (comme dans le

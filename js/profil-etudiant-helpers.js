@@ -120,33 +120,7 @@ function accordTermeProduction(motCle, nombre = 1, majuscule = false) {
     return forme;
 }
 
-/**
- * Obtient la couleur d'un niveau IDME depuis l'échelle configurée
- * @param {string} codeNiveau - Code du niveau (I, D, M, E, 0)
- * @returns {string} - Couleur CSS (hex ou var(--...))
- */
-function obtenirCouleurNiveauIDME(codeNiveau) {
-    if (!codeNiveau) return '#999999';
-
-    // Lire l'échelle IDME par défaut (première échelle trouvée)
-    const echelles = db.getSync(cle('echellesTemplates'), []);
-    const echelleIDME = echelles.find(e => e.nom && e.nom.toLowerCase().includes('idme')) || echelles[0];
-
-    if (!echelleIDME || !echelleIDME.niveaux) {
-        // Couleurs par défaut si pas d'échelle
-        const couleursDefaut = {
-            '0': '#9E9E9E',
-            'I': '#F44336',
-            'D': '#FF9800',
-            'M': '#4CAF50',
-            'E': '#2196F3'
-        };
-        return couleursDefaut[codeNiveau] || '#999999';
-    }
-
-    const niveau = echelleIDME.niveaux.find(n => n.code === codeNiveau);
-    return niveau ? niveau.couleur : '#999999';
-}
+// #869 (10 déc. 2026) : `obtenirCouleurNiveauIDME`, `genererBadgePratiqueProfil` et `genererBadgePatternProfil` sont retirées : aucun appelant dans `js/`, `index.html` ni `tests/` (seule leur exposition sur `window` les tenait). La couleur d'un niveau : `couleurDuNiveau`.
 
 /**
  * Situe un pourcentage dans les PLAGES de l'échelle fournie et rend le NIVEAU
@@ -1017,48 +991,6 @@ function initialiserModuleProfilEtudiant() {
    🔧 FONCTIONS HELPERS
    =============================== */
 
-/**
- * Génère un badge compact indiquant la pratique de notation pour le profil
- * DÉPRÉCIÉ: Utiliser genererBadgePratique() global à la place
- * Session C (#303) : paramètre modeComparatif retiré (mode comparatif supprimé).
- * @param {string} pratiqueUtilisee - 'SOM' ou 'PAN' (fourni par calculerTousLesIndices)
- * @returns {string} - HTML du badge
- */
-function genererBadgePratiqueProfil(pratiqueUtilisee) {
-    return genererBadgePratique(pratiqueUtilisee, true);
-}
-
-/**
- * Génère un badge de pattern (Beta 84)
- * @param {string} pattern - Pattern d'apprentissage
- * @returns {string} - HTML du badge
- */
-function genererBadgePatternProfil(pattern) {
-    let classe = '';
-
-    switch(pattern) {
-        case 'Difficulté persistante':
-            classe = 'badge-sys badge-pattern-difficulte-persistante';
-            break;
-        case 'Difficulté émergente':
-            classe = 'badge-sys badge-pattern-difficulte-emergente';
-            break;
-        case 'Défi spécifique':
-            classe = 'badge-sys badge-pattern-defi-specifique';
-            break;
-        case 'Stable':
-            classe = 'badge-sys badge-pattern-stable';
-            break;
-        case 'En progression':
-            classe = 'badge-sys badge-pattern-progression';
-            break;
-        default:
-            classe = 'badge-sys';
-    }
-
-    return `<span class="${classe}">${pattern}</span>`;
-}
-
 // calculerTousLesIndices → déplacé dans indices.js (#206)
 
 // #821 lot A (10 sept. 2026) — `interpreterMobilisation` (neuf branches par
@@ -1110,7 +1042,6 @@ function genererBadgePatternProfil(pattern) {
 window.obtenirTermeProduction = obtenirTermeProduction;
 window.genreTermeProduction = genreTermeProduction;
 window.accordTermeProduction = accordTermeProduction;
-window.obtenirCouleurNiveauIDME = obtenirCouleurNiveauIDME;
 window.situerPourcentageDansEchelle = situerPourcentageDansEchelle;
 window.interpreterNiveauAtteint = interpreterNiveauAtteint;
 window.obtenirNombreProductionsPourPatterns = obtenirNombreProductionsPourPatterns;
@@ -1131,8 +1062,6 @@ window.criteresDistinctsDesEvaluations = criteresDistinctsDesEvaluations;   // 2
 window.criteresDeLaGrillePourAffichage = criteresDeLaGrillePourAffichage;
 window.obtenirCriteresAvecValeurs = obtenirCriteresAvecValeurs;
 window.initialiserModuleProfilEtudiant = initialiserModuleProfilEtudiant;
-window.genererBadgePratiqueProfil = genererBadgePratiqueProfil;
-window.genererBadgePatternProfil = genererBadgePatternProfil;
 // `window.interpreterPerformance` retiré au pas 3c-3 de #542 — la fonction n'existe plus.
 window.niveauxEtGradientDesEvaluations = niveauxEtGradientDesEvaluations;  // #575 — UN dégradé, pour les deux blocs
 window.couleurCssSure = couleurCssSure;                    // #575 — la couleur utilisateur, filtrée, pour TOUS les sites

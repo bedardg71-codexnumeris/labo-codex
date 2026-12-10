@@ -152,14 +152,13 @@ describe('profil-etudiant — régression refactoring 2026-mai (canari + sentine
             // résultat n'était lu nulle part. Voir le commentaire de retrait dans
             // `js/profil-etudiant-helpers.js`.
             'obtenirTermeProduction',
-            'obtenirCouleurNiveauIDME',
             'obtenirNombreProductionsPourPatterns',
             'obtenirIdsProductionsEvaluables',
             'obtenirGrilleReferenceDepistage',
             'obtenirCriteresAvecValeurs',
             'initialiserModuleProfilEtudiant',
-            'genererBadgePratiqueProfil',
-            'genererBadgePatternProfil',
+            // #869 (10 déc. 2026) : `obtenirCouleurNiveauIDME`, `genererBadgePratiqueProfil`, `genererBadgePatternProfil`
+            // et `viderRapport` sont retirées, sans appelant ; elles sortent de cette liste.
             // Zone Qualification d'un contexte — 3 exports déplacés le 10 sept. 2026 (#821 lot A)
             // de la zone Helpers vers `js/contexte-qualification.js`, chargé dans le même sandbox.
             'interpreterMobilisation',
@@ -206,7 +205,6 @@ describe('profil-etudiant — régression refactoring 2026-mai (canari + sentine
             'genererSectionRapport',
             'genererEtAfficherRapport',
             'copierRapport',
-            'viderRapport',
             'sauvegarderPreferencesRapport',
             'restaurerPreferencesRapport',
             // Zone Actions cascade — 4 exports (session C 18 mai 2026 : 8 ; trois gestes sans bouton retirés par le lot 4 du cadrage 11 ;

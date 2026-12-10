@@ -445,54 +445,6 @@ function finaliserDocument(doc, optionsPied = {}) {
 // =============================================================================
 
 /**
- * Genere un apercu HTML d'une grille de criteres
- */
-function genererApercuGrille(grille) {
-    if (!grille) return '<p class="text-muted">Aucune grille selectionnee</p>';
-
-    let html = `
-        <div class="apercu-pdf">
-            <div class="apercu-pdf-entete">
-                <h3>${escapeHtml(grille.nom || 'Grille sans nom')}</h3>
-                <span class="apercu-pdf-date">Apercu - ${new Date().toLocaleDateString('fr-CA')}</span>
-            </div>
-    `;
-
-    if (grille.description) {
-        html += `<p class="apercu-pdf-description">${escapeHtml(grille.description)}</p>`;
-    }
-
-    if (grille.criteres && grille.criteres.length > 0) {
-        html += `
-            <table class="apercu-pdf-table">
-                <thead>
-                    <tr>
-                        <th style="width: 25%;">Critere</th>
-                        <th style="width: 60%;">Description</th>
-                        <th style="width: 15%; text-align: center;">Pond.</th>
-                    </tr>
-                </thead>
-                <tbody>
-        `;
-        grille.criteres.forEach(c => {
-            html += `
-                <tr>
-                    <td><strong>${escapeHtml(c.nom || '—')}</strong></td>
-                    <td>${escapeHtml(c.description || '—')}</td>
-                    <td style="text-align: center;">${c.ponderation ? formaterPourcentage(c.ponderation) : '—'}</td>
-                </tr>
-            `;
-        });
-        html += '</tbody></table>';
-    } else {
-        html += '<p class="text-muted">Aucun critere defini</p>';
-    }
-
-    html += '</div>';
-    return html;
-}
-
-/**
  * La plage d'un niveau, telle que le PDF d'une échelle l'imprime. Lot « niveau sans seuils » (10 nov. 2026) : un niveau
  * sans seuils (ajouté en vue simple : une valeur, pas encore de plage) imprimait « 0 % - 100 % », à côté de vraies plages.
  * Il imprime le tiret que ce PDF emploie déjà pour un champ absent. PROPOSÉ : ce PDF peut être remis à des étudiant·es.
@@ -547,108 +499,6 @@ function genererApercuEchelle(echelle) {
         html += '</tbody></table>';
     } else {
         html += '<p class="text-muted">Aucun niveau defini</p>';
-    }
-
-    html += '</div>';
-    return html;
-}
-
-/**
- * Genere un apercu HTML d'une liste de productions
- */
-function genererApercuProductions(productions) {
-    if (!productions || productions.length === 0) {
-        return '<p class="text-muted">Aucune production a afficher</p>';
-    }
-
-    let html = `
-        <div class="apercu-pdf">
-            <div class="apercu-pdf-entete">
-                <h3 data-tooltip="cn-prod-tableau">Productions pedagogiques</h3>
-                <span class="apercu-pdf-date">Apercu - ${new Date().toLocaleDateString('fr-CA')}</span>
-            </div>
-            <p class="apercu-pdf-info">${productions.length} production(s)</p>
-            <table class="apercu-pdf-table">
-                <thead>
-                    <tr>
-                        <th style="width: 45%;">Titre</th>
-                        <th style="width: 20%;">Type</th>
-                        <th style="width: 15%; text-align: center;">Pond.</th>
-                        <th style="width: 20%;">Echeance</th>
-                    </tr>
-                </thead>
-                <tbody>
-    `;
-
-    productions.forEach(p => {
-        // 🆕 Beta 98.3 : Résoudre via obtenirEcheanceEffective (multi-groupe)
-        const infoCoursExp = db.getSync('infoCours', null);
-        const gcIdExp = obtenirIdContexteActif(infoCoursExp);
-        const dateEcheanceExp = (typeof obtenirEcheanceEffective === 'function')
-            ? obtenirEcheanceEffective(p, gcIdExp).date : p.dateEcheance;
-        const dateFormatee = dateEcheanceExp ? new Date(dateEcheanceExp).toLocaleDateString('fr-CA') : '—';
-        html += `
-            <tr>
-                <td>${escapeHtml(p.titre || '—')}</td>
-                <td>${escapeHtml(p.type || '—')}</td>
-                <td style="text-align: center;">${p.ponderation ? formaterPourcentage(p.ponderation) : '—'}</td>
-                <td>${dateFormatee}</td>
-            </tr>
-        `;
-    });
-
-    html += '</tbody></table></div>';
-    return html;
-}
-
-/**
- * Genere un apercu HTML d'une cartouche de retroaction
- */
-function genererApercuCartouche(cartouche) {
-    if (!cartouche) return '<p class="text-muted">Aucune cartouche selectionnee</p>';
-
-    const criteres = cartouche.criteres || [];
-    const niveaux = cartouche.niveaux || [];
-    const commentaires = cartouche.commentaires || {};
-
-    let html = `
-        <div class="apercu-pdf apercu-pdf-paysage">
-            <div class="apercu-pdf-entete">
-                <h3>${escapeHtml(cartouche.nom || 'Cartouche sans nom')}</h3>
-                <span class="apercu-pdf-date">Apercu - ${new Date().toLocaleDateString('fr-CA')}</span>
-            </div>
-    `;
-
-    if (cartouche.contexte) {
-        html += `<p class="apercu-pdf-description">${escapeHtml(cartouche.contexte)}</p>`;
-    }
-
-    if (criteres.length === 0 || niveaux.length === 0) {
-        html += '<p class="text-muted">Cartouche incomplete (criteres ou niveaux manquants)</p>';
-    } else {
-        html += `
-            <table class="apercu-pdf-table apercu-pdf-table-matrice">
-                <thead>
-                    <tr>
-                        <th style="width: 15%;">Critere</th>
-        `;
-        niveaux.forEach(n => {
-            const couleurClass = `apercu-niveau-${(n.code || '').toUpperCase()}`;
-            html += `<th class="${couleurClass}">${escapeHtml(n.code || n.nom || '—')}</th>`;
-        });
-        html += '</tr></thead><tbody>';
-
-        criteres.forEach(c => {
-            html += `<tr><td><strong>${escapeHtml(c.nom || '—')}</strong></td>`;
-            niveaux.forEach(n => {
-                const cle = `${c.id}_${n.code}`;
-                const commentaire = commentaires[cle] || '—';
-                html += `<td class="apercu-cell-commentaire">${escapeHtml(commentaire)}</td>`;
-            });
-            html += '</tr>';
-        });
-
-        html += '</tbody></table>';
     }
 
     html += '</div>';
@@ -994,10 +844,7 @@ window.ExportPDF = {
     exporterCartouche: exporterCartouchePDF,
 
     // Apercus HTML
-    apercuGrille: genererApercuGrille,
-    apercuEchelle: genererApercuEchelle,
-    apercuProductions: genererApercuProductions,
-    apercuCartouche: genererApercuCartouche
+    apercuEchelle: genererApercuEchelle   // lu par niveau-sans-seuils.spec.js ; les aperçus de grille, de productions et de cartouche, sans lecteur, sont retirés (#1128, 10 déc. 2026)
 };
 
 // =============================================================================
@@ -1087,119 +934,7 @@ async function exporterEchelleSelectionneeEnPDF() {
 // FONCTIONS D'APERCU POUR L'INTERFACE
 // =============================================================================
 
-/**
- * Affiche l'apercu de la grille selectionnee dans la zone dediee
- */
-function afficherApercuGrilleSelectionnee() {
-    const zoneApercu = document.getElementById('zoneApercuGrille');
-    const contenuApercu = document.getElementById('contenuApercuGrille');
-    const btnExport = document.getElementById('btnPreparerPDFGrille');
-
-    if (!zoneApercu || !contenuApercu) return;
-
-    if (grilleTemplateActuelle) {
-        contenuApercu.innerHTML = genererApercuGrille(grilleTemplateActuelle);
-        zoneApercu.classList.add('visible');
-        if (btnExport) btnExport.classList.add('visible');
-    } else {
-        zoneApercu.classList.remove('visible');
-        if (btnExport) btnExport.classList.remove('visible');
-    }
-}
-
-/**
- * Affiche l'apercu de l'echelle selectionnee dans la zone dediee
- */
-function afficherApercuEchelleSelectionnee() {
-    const zoneApercu = document.getElementById('zoneApercuEchelle');
-    const contenuApercu = document.getElementById('contenuApercuEchelle');
-    const btnExport = document.getElementById('btnPreparerPDFEchelle');
-
-    if (!zoneApercu || !contenuApercu) return;
-
-    if (window.echelleTemplateActuelle) {
-        contenuApercu.innerHTML = genererApercuEchelle(window.echelleTemplateActuelle);
-        zoneApercu.classList.add('visible');
-        if (btnExport) btnExport.classList.add('visible');
-    } else {
-        zoneApercu.classList.remove('visible');
-        if (btnExport) btnExport.classList.remove('visible');
-    }
-}
-
-/**
- * Affiche l'apercu de la liste des productions
- */
-async function afficherApercuProductionsListe() {
-    const zoneApercu = document.getElementById('zoneApercuProductions');
-    const contenuApercu = document.getElementById('contenuApercuProductions');
-    const btnExport = document.getElementById('btnExporterProductionsPDF');
-
-    if (!zoneApercu || !contenuApercu) return;
-
-    try {
-        const productions = await db.get(cle('productions')) || [];
-        if (productions.length > 0) {
-            contenuApercu.innerHTML = genererApercuProductions(productions);
-            zoneApercu.classList.add('visible');
-            if (btnExport) btnExport.classList.add('visible');
-        } else {
-            zoneApercu.classList.remove('visible');
-            if (btnExport) btnExport.classList.remove('visible');
-        }
-    } catch (err) {
-        console.error('[export-pdf] Erreur affichage apercu productions:', err);
-    }
-}
-
-/**
- * Affiche l'apercu de la cartouche selectionnee
- */
-async function afficherApercuCartoucheSelectionnee() {
-    const zoneApercu = document.getElementById('zoneApercuCartouche');
-    const contenuApercu = document.getElementById('contenuApercuCartouche');
-    const btnExport = document.getElementById('btnPreparerPDFCartouche');
-
-    if (!zoneApercu || !contenuApercu) return;
-
-    try {
-        const grilleId = document.getElementById('selectGrilleRetroaction')?.value;
-        const cartoucheId = document.getElementById('selectCartouche')?.value;
-
-        if (grilleId && cartoucheId) {
-            let cartouches = await db.get(cle(`cartouches_${grilleId}`)) || [];
-            if (!Array.isArray(cartouches)) cartouches = [cartouches];
-
-            const cartouche = cartouches.find(c => c.id === cartoucheId);
-            if (cartouche) {
-                contenuApercu.innerHTML = genererApercuCartouche(cartouche);
-                zoneApercu.classList.add('visible');
-                if (btnExport) btnExport.classList.add('visible');
-                return;
-            }
-        }
-
-        zoneApercu.classList.remove('visible');
-        if (btnExport) btnExport.classList.remove('visible');
-    } catch (err) {
-        console.error('[export-pdf] Erreur affichage apercu cartouche:', err);
-    }
-}
-
-/**
- * Cache tous les apercus PDF
- */
-function cacherTousLesApercusPDF() {
-    ['zoneApercuGrille', 'zoneApercuEchelle', 'zoneApercuProductions', 'zoneApercuCartouche'].forEach(id => {
-        const zone = document.getElementById(id);
-        if (zone) zone.classList.remove('visible');
-    });
-
-    ['btnPreparerPDFGrille', 'btnPreparerPDFEchelle', 'btnExporterProductionsPDF', 'btnPreparerPDFCartouche'].forEach(id => {
-        const btn = document.getElementById(id);
-        if (btn) btn.classList.remove('visible');
-    });
-}
+// #1128 (10 déc. 2026) : les cinq fonctions d'aperçu de l'interface sont retirées (`afficherApercuGrilleSelectionnee`, `afficherApercuEchelleSelectionnee`, `afficherApercuProductionsListe`, `afficherApercuCartoucheSelectionnee`, `cacherTousLesApercusPDF`) : leurs zones `#zoneApercuGrille`, `#zoneApercuProductions` et `#zoneApercuCartouche` n'existent pas, et rien ne montrait `#zoneApercuEchelle`. Une seule avait un appelant (grilles.js), sans effet.
 
 // =============================================================================
 // MODAL EXPORT PDF COMBINE (Beta 95.7 - #30)
@@ -2706,12 +2441,6 @@ window.exporterProductionsEnPDF = exporterProductionsEnPDF;
 window.exporterCartoucheSelectionneeEnPDF = exporterCartoucheSelectionneeEnPDF;
 window.exporterEchelleSelectionneeEnPDF = exporterEchelleSelectionneeEnPDF;
 
-// Exposer les fonctions d'apercu
-window.afficherApercuGrilleSelectionnee = afficherApercuGrilleSelectionnee;
-window.afficherApercuEchelleSelectionnee = afficherApercuEchelleSelectionnee;
-window.afficherApercuProductionsListe = afficherApercuProductionsListe;
-window.afficherApercuCartoucheSelectionnee = afficherApercuCartoucheSelectionnee;
-window.cacherTousLesApercusPDF = cacherTousLesApercusPDF;
 
 // =============================================================================
 // WORKFLOW 2 ETAPES : FORMULAIRE INLINE + MODAL APERCU (Beta 95.7 - #30)
@@ -2720,169 +2449,18 @@ window.cacherTousLesApercusPDF = cacherTousLesApercusPDF;
 /**
  * Ferme le formulaire de preparation PDF et retourne a l'accueil
  */
+// #1128 (10 déc. 2026) : le formulaire caché qu'elle fermait est retiré d'index.html. Reste ce qu'elle fait
+// pour l'export vivant (`exporterPDFDepuisApercu`) : rendre l'accueil des grilles. Comportement inchangé.
 function fermerFormulairePreparationPDF() {
-    const formulaire = document.getElementById('formulairePreparationPDF');
     const accueil = document.getElementById('accueilGrilles');
-
-    if (formulaire) formulaire.classList.add('u-hide');
     if (accueil) accueil.classList.remove('u-hide');
 }
 
-/**
- * Met a jour les options du formulaire quand les selections changent
- * - Affiche/masque les options de production
- * - Charge les cartouches disponibles pour la grille selectionnee
- * - Active/desactive le bouton apercu
- */
-async function mettreAJourOptionsPreparationPDF() {
-    const productionId = document.getElementById('prepPDF-production')?.value;
-    const grilleId = document.getElementById('prepPDF-grille')?.value;
-    const echelleId = document.getElementById('prepPDF-echelle')?.value;
-
-    const optionsProduction = document.getElementById('prepPDF-options-production');
-    const sectionCartouche = document.getElementById('prepPDF-section-cartouche');
-    const selectCartouche = document.getElementById('prepPDF-cartouche');
-    const btnApercu = document.getElementById('prepPDF-btn-apercu');
-
-    // Afficher/masquer options production
-    if (optionsProduction) {
-        toggleDisplay(optionsProduction, !!productionId);
-    }
-
-    // Charger les cartouches disponibles pour la grille selectionnee
-    if (grilleId && sectionCartouche && selectCartouche) {
-        const cartouches = await db.get(cle(`cartouches_${grilleId}`)) || [];
-        if (cartouches.length > 0) {
-            sectionCartouche.classList.remove('u-hide');
-            const currentValue = selectCartouche.value;
-            selectCartouche.innerHTML = '<option value="">-- Sans rétroaction --</option>' +
-                cartouches.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nom || 'Cartouche sans nom')}</option>`).join('');
-            // Restaurer la selection si possible
-            if (currentValue && cartouches.find(c => c.id === currentValue)) {
-                selectCartouche.value = currentValue;
-            }
-        } else {
-            sectionCartouche.classList.add('u-hide');
-            selectCartouche.innerHTML = '<option value="">-- Sans rétroaction --</option>';
-        }
-    } else if (sectionCartouche) {
-        sectionCartouche.classList.add('u-hide');
-    }
-
-    // Activer/desactiver bouton apercu
-    if (btnApercu) {
-        btnApercu.disabled = !(grilleId && echelleId);
-    }
-}
-
-/**
- * Ouvre le modal d'apercu avec le contenu genere
- * Affiche une simulation de page PDF selon l'orientation choisie
- */
+// #1128 (10 déc. 2026) : `mettreAJourOptionsPreparationPDF` et `ouvrirApercuPDF`, branchées sur le seul
+// formulaire caché `#formulairePreparationPDF` (jamais ouvert), sont retirées avec lui. L'aperçu vivant :
+// `ouvrirApercuPDFPour`, depuis la fiche d'une production ou le formulaire inline.
 // Variable pour stocker les donnees chargees (evite de recharger a chaque rafraichissement)
 let _apercuPDFData = null;
-
-/**
- * Ouvre le modal d'apercu avec le contenu genere
- * Affiche une simulation de page PDF selon l'orientation choisie
- */
-async function ouvrirApercuPDF() {
-    const productionId = document.getElementById('prepPDF-production')?.value;
-    const grilleId = document.getElementById('prepPDF-grille')?.value;
-    const echelleId = document.getElementById('prepPDF-echelle')?.value;
-    const cartoucheId = document.getElementById('prepPDF-cartouche')?.value;
-
-    if (!grilleId || !echelleId) {
-        alert('Veuillez sélectionner une grille et une échelle.');
-        return;
-    }
-
-    const modal = document.getElementById('modalApercuPDF');
-    if (!modal) return;
-
-    try {
-        // Charger les donnees
-        const grilles = await db.get(cle('grillesTemplates')) || [];
-        const echelles = await db.get(cle('echellesTemplates')) || [];
-        const grille = grilles.find(g => g.id === grilleId);
-        const echelle = echelles.find(e => e.id === echelleId);
-
-        if (!grille || !echelle) {
-            alert('Grille ou échelle introuvable.');
-            return;
-        }
-
-        // Production (optionnel)
-        let production = null;
-        if (productionId) {
-            const cleProductions = cle('productions');
-            const productions = await db.get(cleProductions) || [];
-            production = productions.find(p => p.id === productionId);
-        }
-
-        // Cartouche (optionnel)
-        let cartouche = null;
-        if (cartoucheId) {
-            const cartouches = await db.get(cle(`cartouches_${grilleId}`)) || [];
-            cartouche = cartouches.find(c => c.id === cartoucheId);
-        }
-
-        // Charger les infos pour le pied de page et l'en-tête
-        // 🆕 BETA 96 FIX #30: Fonctions améliorées avec fallbacks
-        const nomEnseignant = obtenirNomEnseignantPDF();
-        const infosCours = obtenirInfosCoursPDF();
-        const nomCours = infosCours.sigleTitre;
-
-        // Stocker les donnees pour les rafraichissements ulterieurs
-        _apercuPDFData = {
-            grille: grille,
-            echelle: echelle,
-            cartouche: cartouche,
-            production: production,
-            nomEnseignant: nomEnseignant,
-            nomCours: nomCours,
-            infosCours: infosCours
-        };
-
-        // Afficher/masquer les options de production dans le modal
-        const optionsProd = document.getElementById('apercuPDF-options-production');
-        if (optionsProd) {
-            toggleDisplay(optionsProd, !!production);
-        }
-
-        // Restaurer les options du modal depuis les réglages sauvegardés
-        const reglages = restaurerReglagesPDF();
-        const selectOrientation = document.getElementById('apercuPDF-orientation');
-        const checkPiedEnseignant = document.getElementById('apercuPDF-pied-enseignant');
-        const checkPiedLicence = document.getElementById('apercuPDF-pied-licence');
-        const checkAfficherTrimestre = document.getElementById('apercuPDF-afficher-trimestre');
-
-        // Orientation : réglages sauvegardés, ou paysage si cartouche
-        if (selectOrientation) {
-            selectOrientation.value = reglages?.orientation || (cartouche ? 'paysage' : 'portrait');
-        }
-
-        // Restaurer les options de pied de page
-        if (checkPiedEnseignant) checkPiedEnseignant.checked = reglages?.piedEnseignant ?? true;
-        if (checkPiedLicence) checkPiedLicence.checked = reglages?.piedLicence ?? true;
-        if (checkAfficherTrimestre) checkAfficherTrimestre.checked = reglages?.afficherTrimestre ?? true;
-
-        poserCaseAutoevaluation(reglages);   // ↻ 20 nov. 2026 : le dernier choix
-
-        // Sauvegarder les réglages actuels
-        sauvegarderReglagesPDF();
-
-        // Afficher le modal (.modal-overlay utilise .actif)
-        modal.classList.add('actif');
-
-        // Generer l'apercu initial
-        rafraichirApercuPDF();
-
-    } catch (err) {
-        console.error('[export-pdf] Erreur ouverture apercu:', err);
-        alert('Erreur lors de la génération de l\'aperçu.');
-    }
-}
 
 /**
  * Rafraichit l'apercu PDF quand les options de mise en page changent
@@ -3635,8 +3213,6 @@ async function ouvrirApercuPDFDepuisInline() {
 
 // Exposer les nouvelles fonctions globalement
 window.fermerFormulairePreparationPDF = fermerFormulairePreparationPDF;
-window.mettreAJourOptionsPreparationPDF = mettreAJourOptionsPreparationPDF;
-window.ouvrirApercuPDF = ouvrirApercuPDF;
 window.rafraichirApercuPDF = rafraichirApercuPDF;
 window.fermerModalApercuPDF = fermerModalApercuPDF;
 window.exporterPDFDepuisApercu = exporterPDFDepuisApercu;

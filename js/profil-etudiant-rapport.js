@@ -8,7 +8,7 @@
    - genererSectionRapport : rendu UI de la section rapport
    - genererEtAfficherRapport : déclenche génération + affichage
    - copierRapport : copie dans le presse-papier
-   - viderRapport : reset
+   (`viderRapport` retirée le 10 déc. 2026, #869 : sans appelant)
    - sauvegarderPreferencesRapport / restaurerPreferencesRapport :
      persistance des préférences UI rapport (db.getSync/setSync)
    - obtenirNotesRapport / planifierEnregistrementNotesRapport /
@@ -363,22 +363,7 @@ function copierRapport(da) {
 
 }
 
-/**
- * Vide le contenu du rapport
- * @param {string} da - Numéro DA
- */
-function viderRapport(da) {
-    const textarea = document.getElementById(`textarea-rapport-${da}`);
-    const btnCopier = document.getElementById(`btn-copier-rapport-${da}`);
-
-    if (textarea) {
-        textarea.value = 'Clique sur "Générer le rapport" pour afficher le contenu…';
-    }
-
-    if (btnCopier) {
-        btnCopier.disabled = true;
-    }
-}
+// #869 (10 déc. 2026) : `viderRapport` est retirée, sans appelant ; elle cherchait un bouton `btn-copier-rapport-<da>` qui n'existe pas.
 
 /**
  * Le geste sur une case « Inclure … » : mémoriser, puis régénérer.
@@ -525,7 +510,6 @@ window.cocherSectionRapport = cocherSectionRapport;   // P-2 (lot 4 du cadrage 1
 window.genererSectionRapport = genererSectionRapport;
 window.genererEtAfficherRapport = genererEtAfficherRapport;
 window.copierRapport = copierRapport;
-window.viderRapport = viderRapport;
 window.obtenirNotesRapport = obtenirNotesRapport;                                   // #866
 window.planifierEnregistrementNotesRapport = planifierEnregistrementNotesRapport;   // #866 (data-on-input)
 window.enregistrerNotesRapport = enregistrerNotesRapport;                           // #866 (data-on-change)
