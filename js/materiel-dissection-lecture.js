@@ -61,6 +61,9 @@
         { k: 'souscritere', nom: 'Élément observable', aide: 'Un sous-critère', precision: 'Ce que tu regardes dans toutes les copies pour juger du critère', groupe: 'Les critères' },
         // Relais du 12 nov. 2026, 11 h 25, point 3 (mots de Grégoire, 11 h 11) : un exemple de forme, « Points » posé sur un « / 10 ».
         { k: 'ponderation', nom: 'Pondération', aide: 'Le poids d’un critère', precision: 'Sur combien il se note (par ex. « / 10 »)', groupe: 'Les critères' },
+        // #1098 (Grégoire, 9 déc. 2026, 18 h 16) : une ligne de calcul de la langue devient un critère algorithmique. Nom, aide
+        // et précision PROPOSÉS par Claude Code (nuit du 9 au 10 déc.) : ils reviennent à Grégoire avant la fusion.
+        { k: 'langue', nom: 'Calcul de la langue', aide: 'Une ligne qui compte les erreurs sur les mots', precision: 'Elle devient un critère algorithmique (par ex. « erreurs ___ / mots ___ »)', groupe: 'Les critères' },
         { k: 'descripteur', nom: 'Descripteur', aide: 'Ce que tu vois dans une copie, à un niveau donné', precision: 'Une réponse possible à la question du critère (une seule vaut pour une copie)', groupe: 'Les réponses' },
         { k: 'points', nom: 'Points', aide: 'Les points d’une réponse', precision: 'Ce qu’elle vaut, en chiffres (par ex. « 3 », « 4-5 »)', groupe: 'Les réponses' },
         { k: 'niveau', nom: 'Niveau', aide: 'Le nom d’un niveau de réussite', precision: 'Un stade de qualité du travail observé (par ex. « Sommaire », « Efficace »)', groupe: 'Les réponses' },
@@ -505,6 +508,57 @@
 
     function intervalle(nn) { return [Math.min.apply(null, nn), Math.max.apply(null, nn)]; }
 
+    // ------------------------------------------------------------------
+    // #1098 — UNE LIGNE DE CALCUL DE LA LANGUE (décision de Grégoire, 9 déc. 2026, 18 h 16) : collée, elle est PROPOSÉE
+    // comme critère algorithmique, avec les nombres lus ; rien n'est créé sans le geste de l'enseignant·e, qui accepte
+    // (l'étiquette « Calcul de la langue ») ou la laisse de côté (« À ignorer », que toute autre étiquette remplace).
+    // ------------------------------------------------------------------
+
+    var MOT_ERREUR = /\b(?:erreurs?|fautes?)\b/i;
+    var MOT_MOTS = /\bmots?\b/i;
+    // Une FORME de calcul, pas une phrase : des blancs à remplir (« ___ »), ou erreurs et mots joints par une division.
+    // « moins de 5 erreurs par 100 mots » (un descripteur, essai R.2b de l'étape 5b) n'en est pas une.
+    var BLANCS = /_{2,}|…{2,}|\.{4,}/;
+    var DIVISION = /\b(?:erreurs?|fautes?)\b[^/÷]{0,20}[/÷][^/÷]{0,25}\bmots?\b/i;
+
+    function nombreLu(m) { return m ? parseFloat(m[1].replace(',', '.')) : null; }
+
+    /**
+     * Ce qu'une ligne de calcul de la langue dit, ou `null` si ce n'en est pas une : `facteur`, le nombre qui suit un
+     * « × » (« (erreurs ÷ mots) × 100 » : 100), et `ponderation`, celui qui suit un « / » ou « sur » (« / 10 », « sur 10 ») ;
+     * `null` quand la ligne n'en écrit pas. Rien n'est inventé : un nombre absent reste absent.
+     */
+    D.ligneDeLangue = function (t) {
+        var s = propre(t);
+        if (!s || s.length > 300 || !MOT_ERREUR.test(s) || !MOT_MOTS.test(s)) return null;
+        if (!BLANCS.test(s) && !DIVISION.test(s)) return null;
+        var facteur = nombreLu(s.match(/[×x*]\s*(\d+(?:[.,]\d+)?)/i));
+        var ponderation = nombreLu(s.match(/(?:\/|\bsur)\s*(\d+(?:[.,]\d+)?)/i));
+        return { facteur: facteur > 0 ? facteur : null, ponderation: ponderation > 0 ? ponderation : null };
+    };
+
+    /**
+     * Les lignes de calcul de la langue à PROPOSER : les parties lues (rattachements compris) qui n'ont encore AUCUNE
+     * étiquette. Une partie acceptée, laissée de côté ou étiquetée autrement n'est plus proposée.
+     * @returns {Array<{id: string, t: string, lu: {facteur: ?number, ponderation: ?number}}>}
+     */
+    D.propositionsLangue = function (doc, liens, rattachements) {
+        if (!doc) return [];
+        var M = D.morceauxLus(doc, rattachements);
+        liens = liens || {};
+        return M.ordre.filter(function (id) { return !TYPE[liens[id]]; }).map(function (id) {
+            var lu = D.ligneDeLangue(M.texte[id]);
+            return lu ? { id: id, t: M.texte[id], lu: lu } : null;
+        }).filter(Boolean);
+    };
+
+    /** Le nom du critère : ce qui précède le deux-points (« Langue : … »), s'il ne nomme pas une donnée ; sinon « Langue » (PROPOSÉ). */
+    function nomDeLangue(t) {
+        var m = propre(t).match(/^([^:;(]{1,40}?)\s*[:(]/);
+        return m && !/erreur|faute|\bmots?\b|nombre|_/i.test(m[1]) ? m[1] : 'Langue';
+    }
+    D.nomDeLangue = nomDeLangue;
+
     // La lecture tient son état dans un contexte `x` : R (la grille comprise), table (bool), pos
     // (places des morceaux), nivIdx { colonne: rang du niveau }, avecNiveaux, section et enCours
     // (où l'on en est), parRangee { rangée: critère }, suite (ce qu'une « Suite » complète).
@@ -586,6 +640,14 @@
             if (!n.length) { sansPlace(x, id, tx, 'soustotal', 'aucun nombre'); return; }
             x.R.sousTotaux.push({ t: tx, id: id, ecrit: n[n.length - 1], somme: 0, ok: null });
             x.enCours = null;
+        },
+        // #1098 : la ligne acceptée ouvre un critère à elle ; une « Pondération » de sa rangée (ou qui la suit) s'y range.
+        langue: function (x, id, tx) {
+            var lu = D.ligneDeLangue(tx) || { facteur: null, ponderation: null };
+            var nc = nouveauCritere(x, nomDeLangue(tx), false);
+            nc.langue = { t: tx, facteur: lu.facteur };
+            if (lu.ponderation != null) nc.pond = lu.ponderation;
+            if (x.table) for (var i = 0; i < x.pos[id].rs; i++) x.parRangee[x.pos[id].r + i] = nc;
         },
         critere: function (x, id, tx) {
             var nc = nouveauCritere(x, tx, false);
@@ -990,6 +1052,8 @@
             // #1125 : en points, chaque niveau garde ses points à part ; `construire` en fait les tranches du barème.
             if (R.avecNiveaux && !enNiveaux) cr.pointsParCase = R.niveaux.map(function (n, i) { return pointsDuNiveau(c.niv[i]); });
             if (!R.avecNiveaux) cr.parCle = clesDesReponses(c.reponses);
+            // #1098 : un critère algorithmique, sans réponses ni niveaux ; `construire` en fait le calcul.
+            if (c.langue) { cr.langue = { facteur: c.langue.facteur }; delete cr.pointsParCase; delete cr.parCle; }
             return cr;
         });
         if (enNiveaux && criteres.length && criteres.every(function (c) { return !c.ponderation.valeur; })) window.materielLecture.partsEgales(criteres);

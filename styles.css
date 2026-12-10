@@ -31034,6 +31034,8 @@ body.mode-clair {
 .dis-t-nomcode { --dis-c: var(--dis-c-souscritere); --dis-h: var(--dis-h-souscritere); }
 .dis-t-poids { --dis-c: var(--dis-c-ponderation); --dis-h: var(--dis-h-ponderation); }
 .dis-t-commentaire { --dis-c: var(--dis-c-descripteur); --dis-h: var(--dis-h-descripteur); }
+/* #1098 (9 déc. 2026) : « Calcul de la langue » reprend le surligneur du critère, sans variable neuve (c'est un critère). */
+.dis-t-langue { --dis-c: var(--dis-c-critere); --dis-h: var(--dis-h-critere); }
 /* Lot 5 : « Couper » est un OUTIL, pas une étiquette : rien ne prend sa couleur ; son trait est en pointillé. */
 .dis-t-couper, .dis-t-rattacher { --dis-c: var(--texte-secondaire); --dis-h: transparent; }
 .dissection-outil .dissection-etiquette-trait { background: none; box-shadow: none; border-left: 3px dashed var(--dis-c); }
@@ -31145,6 +31147,13 @@ body.mode-clair {
 .dissection-resultat { display: flex; flex-direction: column; gap: 10px; background: var(--surface-carte); border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand); padding: 18px; min-width: 0; }
 .dissection-sous { color: var(--texte-secondaire); font-size: 0.92rem; }
 .dissection-logique { background: var(--surface-conteneur); border-left: 4px solid var(--accent-primaire); border-radius: var(--radius-petit); padding: 10px 12px; max-width: 80ch; line-height: 1.5; }
+/* #1098 : la proposition d'une ligne de calcul de la langue, sur le patron de la phrase de la logique lue. */
+.dissection-propositions { display: flex; flex-direction: column; gap: 8px; }
+.dissection-propositions:empty { display: none; }
+.dissection-proposition { background: var(--surface-conteneur); border-left: 4px solid var(--accent-primaire); border-radius: var(--radius-petit); padding: 10px 12px; max-width: 80ch; line-height: 1.5; display: flex; flex-direction: column; gap: 8px; }
+.dissection-proposition-titre { font-weight: 600; }
+.dissection-proposition-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dissection-proposition-actions .btn { min-height: 44px; }
 .dissection-constats { display: flex; flex-wrap: wrap; gap: 6px; }
 .dissection-constat { font-size: 0.88rem; border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-pill); padding: 3px 10px; background: var(--surface-conteneur); font-variant-numeric: tabular-nums; }
 .dissection-constat-ok { border-color: var(--alerte-bordure-succes); color: var(--alerte-texte-succes); }

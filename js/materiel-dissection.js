@@ -905,6 +905,7 @@
             var tr = noeud('tr'), tdn = noeud('td');
             if (c.nom) tdn.appendChild(noeud('div', 'dissection-crit-nom', c.nom));
             else tdn.appendChild(noeud('div', 'dissection-a-nommer', 'Critère à nommer (' + c.numero + ')'));
+            if (c.langue) tdn.appendChild(noeud('div', 'dissection-crit-desc', TEXTES_LANGUE.decrit(c)));
             c.desc.forEach(function (d) { tdn.appendChild(noeud('div', 'dissection-crit-desc', d)); });
             if (c.sous.length) {
                 var ul = noeud('ul');
@@ -960,12 +961,75 @@
         function vide() { var td = noeud('td'); td.appendChild(noeud('span', 'dissection-vide', '—')); return td; }
     }
 
+    // ------------------------------------------------------------------
+    // #1098 (Grégoire, 9 déc. 2026, 18 h 16) : une ligne de calcul de la langue, PROPOSÉE comme critère algorithmique.
+    // Rien ne se crée sans le geste : « En faire un critère algorithmique » pose l'étiquette « Calcul de la langue » ;
+    // « Laisser de côté » pose « À ignorer ». Les deux se changent comme toute étiquette. Textes PROPOSÉS par Claude Code
+    // (nuit du 9 au 10 déc.) : ils reviennent à Grégoire avant la fusion.
+    // ------------------------------------------------------------------
+
+    var TEXTES_LANGUE = {
+        titre: 'Une ligne ressemble à un calcul de la langue',
+        lu: function (p) {
+            var nombres = [];
+            if (p.lu.ponderation != null) nombres.push('sur ' + formaterNombre(p.lu.ponderation));
+            if (p.lu.facteur != null) nombres.push('facteur ' + formaterNombre(p.lu.facteur));
+            return '« ' + D().premiersMots(p.t) + ' » : l’application peut en faire un critère algorithmique (les erreurs divisées par les mots' +
+                (nombres.length ? ', ' + nombres.join(', ') : '') + ').';
+        },
+        accepter: 'En faire un critère algorithmique',
+        laisser: 'Laisser de côté',
+        acceptee: function (t) { return '« ' + t + ' » porte l’étiquette « Calcul de la langue » : elle deviendra un critère algorithmique.'; },
+        laissee: function (t) { return '« ' + t + ' » porte l’étiquette « À ignorer ». Une autre étiquette la remplace en tout temps.'; },
+        decrit: function (c) {
+            return 'Critère algorithmique : les erreurs divisées par les mots' + (c.langue.facteur != null ? ', facteur ' + formaterNombre(c.langue.facteur) : '');
+        }
+    };
+
+    function rendrePropositions() {
+        var z = el('dissection-propositions');
+        if (!z) return;
+        z.textContent = '';
+        if (!etat.doc || etat.exemple) return;
+        D().propositionsLangue(etat.doc, etat.liens, etat.rattachements).forEach(function (p) {
+            var bloc = noeud('div', 'dissection-proposition');
+            bloc.setAttribute('data-proposition', p.id);
+            bloc.appendChild(noeud('p', 'dissection-proposition-titre', TEXTES_LANGUE.titre));
+            bloc.appendChild(noeud('p', null, TEXTES_LANGUE.lu(p)));
+            var actions = noeud('div', 'dissection-proposition-actions');
+            [['accepter', 'langue', 'btn btn-principal'], ['laisser', 'ignorer', 'btn btn-secondaire']].forEach(function (x) {
+                var b = noeud('button', x[2], TEXTES_LANGUE[x[0]]);
+                b.type = 'button';
+                b.setAttribute('data-action', 'materielDissection.repondreLangue');
+                b.setAttribute('data-param', p.id);
+                b.setAttribute('data-param2', x[1]);
+                actions.appendChild(b);
+            });
+            bloc.appendChild(actions);
+            z.appendChild(bloc);
+        });
+    }
+
+    /** La réponse à une proposition : l'étiquette posée sur la partie, puis tout se relit, comme après un geste de la légende. */
+    function repondreLangue(id, type) {
+        if (!etat.doc || (type !== 'langue' && type !== 'ignorer') || etat.liens[id] || etat.rattachements[id] != null) return;
+        if (etat.morceaux.texte[id] == null) return;
+        etat.liens[id] = type;
+        marquer(id);
+        majPalette();
+        rendreLecture();
+        enregistrer();
+        dire((type === 'langue' ? TEXTES_LANGUE.acceptee : TEXTES_LANGUE.laissee)(mots(id)));
+        planifierDessin();
+    }
+
     function rendreLecture() {
         var cs = el('dissection-constats'), cp = el('dissection-comprise'), sp = el('dissection-sans-place'), lg = el('dissection-logique');
         if (!cs || !cp || !sp || !lg || !etat.doc) return;
         var R = lire(), b = D().bilan(R);
         cs.textContent = ''; cp.textContent = ''; sp.textContent = ''; lg.textContent = '';
         lg.classList.add('u-hide');
+        rendrePropositions();
         rendreCreer(R);
         if (!Object.keys(etat.liens).length) {
             cp.appendChild(noeud('p', 'dissection-vide', TEXTES_LEGENDE.lectureVide));
@@ -1805,6 +1869,7 @@
         annulerCoupe: annulerCoupe,
         creer: creer,
         ajouterCodes: ajouterCodes,
+        repondreLangue: repondreLangue,
         construireFeuille: construireFeuille,
         /** L'état de la dissection (lecture) — pour les bancs. */
         tenirPourNiveaux: tenirPourNiveaux,
