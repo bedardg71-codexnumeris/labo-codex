@@ -26,7 +26,7 @@
     const ADRESSES = Object.freeze({
         ancienne: 'app.codexnumeris.org',
         nouvelle: 'app.luciole.org',
-        migrationEnCours: true
+        migrationEnCours: false   // 10 déc. 2026 (1.271.1) : luciole.org n'est pas libre ; éteint jusqu'au choix d'une autre adresse
     });
 
     /**

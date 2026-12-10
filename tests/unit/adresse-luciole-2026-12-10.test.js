@@ -8,12 +8,15 @@ import { fileURLToPath } from 'node:url';
 // Aperçu de PR et localhost : ni l'un ni l'autre, sauf forçage par `?adresse=`.
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const source = readFileSync(path.join(racine, 'js', 'adresse-luciole.js'), 'utf8');
+const sourceLivree = readFileSync(path.join(racine, 'js', 'adresse-luciole.js'), 'utf8');
+// 10 déc. 2026 (1.271.1) : luciole.org n'est pas libre, le passage est éteint en ligne. Les bancs ci-dessous
+// éprouvent le passage ALLUMÉ (le même code, l'interrupteur à true) ; le dernier bloc, l'état livré.
+const source = sourceLivree.replace(/(\n\s+)migrationEnCours: false/, '$1migrationEnCours: true');
 
-function charger({ hote = 'localhost', recherche = '', trimestres = [], demo = false } = {}) {
+function charger({ hote = 'localhost', recherche = '', trimestres = [], demo = false, code = source } = {}) {
     const window = { location: { hostname: hote, search: recherche } };
     const db = { getSync: (k, d) => (k === 'trimestres' ? trimestres : k === 'demo-actif' ? (demo ? 'true' : null) : d) };
-    new Function('window', 'db', 'document', source)(window, db, undefined);
+    new Function('window', 'db', 'document', code)(window, db, undefined);
     return window;
 }
 
@@ -92,6 +95,17 @@ describe('ce que montre chaque adresse', () => {
     it('à la nouvelle adresse, la démo ouverte : pas de bloc d’arrivée', () => {
         const w = charger({ hote: 'app.luciole.org', trimestres: [{ id: 'demo', isDemo: true }], demo: true });
         expect(w.AdresseLuciole.genererArrivee()).toBe('');
+    });
+});
+
+describe('l’état livré (1.271.1) : éteint', () => {
+    it('ni bandeau ni accueil d’arrivée, à aucune adresse, même forcée', () => {
+        for (const [hote, recherche] of [['app.codexnumeris.org', ''], ['app.luciole.org', ''], [APERCU, '?adresse=ancienne'], [APERCU, '?adresse=nouvelle']]) {
+            const w = charger({ hote, recherche, code: sourceLivree });
+            expect(w.AdresseLuciole.adresseCourante()).toBe('autre');
+            expect(w.AdresseLuciole.bandeauVisible(w.AdresseLuciole.adresseCourante())).toBe(false);
+            expect(w.AdresseLuciole.genererArrivee()).toBe('');
+        }
     });
 });
 
