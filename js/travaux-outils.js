@@ -528,7 +528,7 @@
         let html = '<div class="palette-flottante-barre">';
         html += '<div class="palette-barre-gauche">';
         html += '<span class="palette-flottante-titre"><span class="palette-grip" aria-hidden="true" title="Glisser pour déplacer">⠿</span>Tampons</span>';
-        html += '<button class="palette-flottante-toggle" data-action="travauxOutils.ouvrirEditionRetroObservations" title="Personnaliser"><img src="' + ICONS_DIR + 'icon-gear.svg" alt="" class="outil-svg-icon palette-toggle-icon"></button>';
+        html += '<button class="palette-flottante-toggle" data-action="travauxOutils.ouvrirEditionRetroObservations" title="Personnaliser" aria-label="Personnaliser"><img src="' + ICONS_DIR + 'icon-gear.svg" alt="" class="outil-svg-icon palette-toggle-icon"></button>';
         html += '</div>';
         html += '<div class="palette-barre-droite">';
         html += htmlBoutonVersion('travaux-palette-tampons');
@@ -2075,7 +2075,7 @@
         var titreEngrenage = _copieGouvernee() ? _phraseSourceCodes() : 'Personnaliser';
         html += '<div class="palette-barre-gauche">';
         html += '<span class="palette-flottante-titre"><span class="palette-grip" aria-hidden="true" title="Glisser pour déplacer">⠿</span>Codes<span id="travaux-errfr-total-pastille" class="travaux-errfr-total-pastille u-hide"></span></span>';
-        html += '<button class="palette-flottante-toggle" data-action="travauxOutils.ouvrirEditionRetroErreursFr" title="' + echapperHtml(titreEngrenage) + '"><img src="' + ICONS_DIR + 'icon-gear.svg" alt="" class="outil-svg-icon palette-toggle-icon"></button>';
+        html += '<button class="palette-flottante-toggle" data-action="travauxOutils.ouvrirEditionRetroErreursFr" title="' + echapperHtml(titreEngrenage) + '" aria-label="' + echapperHtml(titreEngrenage) + '"><img src="' + ICONS_DIR + 'icon-gear.svg" alt="" class="outil-svg-icon palette-toggle-icon"></button>';
         html += '</div>';
         html += '<div class="palette-barre-droite">';
         html += htmlBoutonVersion('travaux-palette-erreurs-fr');
@@ -2402,15 +2402,16 @@
         return html + '</div>';
     }
 
-    /** Épaisseur : moins fin, glissière, plus épais, aperçu du trait, valeur. La même dans les deux versions. */
+    /** Épaisseur : plus fin (−), glissière, plus épais (+), aperçu du trait, valeur. La même dans les deux versions.
+     *  « − » et « + » remplacent ← et → (#1044, Grégoire, 9 déc. 2026) ; « Moins fin » disait l'inverse du geste. */
     function _htmlEpaisseurAnnotation() {
         const outilInit = getOutilActif();
         const minEp = outilInit.epaisseurMin || 1;
         const maxEp = outilInit.epaisseurMax || 20;
         let html = '<div class="annot-epaisseur">';
-        html += `<button class="travaux-btn-epaisseur-inc" data-action="travauxOutils.decrementerEpaisseur" title="Moins fin">←</button>`;
+        html += `<button class="travaux-btn-epaisseur-inc" data-action="travauxOutils.decrementerEpaisseur" title="Plus fin" aria-label="Plus fin">&#x2212;</button>`;
         html += `<input type="range" class="travaux-slider-epaisseur" id="travaux-slider-epaisseur" min="${minEp}" max="${maxEp}" value="${epaisseurActive}" data-on-input="travauxOutils.setEpaisseurActiveFromSlider" aria-label="Épaisseur du trait">`;
-        html += `<button class="travaux-btn-epaisseur-inc" data-action="travauxOutils.incrementerEpaisseur" title="Plus épais">→</button>`;
+        html += `<button class="travaux-btn-epaisseur-inc" data-action="travauxOutils.incrementerEpaisseur" title="Plus épais" aria-label="Plus épais">+</button>`;
         html += '<span class="annot-apercu-trait" aria-hidden="true"><span id="travaux-apercu-trait" style="' + _styleApercuTrait() + '"></span></span>';
         html += '<span id="travaux-epaisseur-px" class="travaux-epaisseur-px">' + getEpaisseurReellePixels() + ' px</span>';
         return html + '</div>';
@@ -2545,7 +2546,7 @@
         html += '<div class="palette-flottante-barre">';
         html += '<div class="palette-barre-gauche">';
         html += '<span class="palette-flottante-titre"><span class="palette-grip" aria-hidden="true" title="Glisser pour déplacer">⠿</span>Annotation</span>';
-        html += '<button class="palette-flottante-toggle" id="travaux-btn-reglages-annotation" title="Personnaliser"><img src="' + ICONS_DIR + 'icon-gear.svg" alt="" class="outil-svg-icon palette-toggle-icon"></button>';
+        html += '<button class="palette-flottante-toggle" id="travaux-btn-reglages-annotation" title="Personnaliser" aria-label="Personnaliser"><img src="' + ICONS_DIR + 'icon-gear.svg" alt="" class="outil-svg-icon palette-toggle-icon"></button>';
         html += '</div>';
         html += '<div class="palette-barre-droite">';
         html += htmlBoutonVersion('travaux-palette-flottante');
@@ -2564,11 +2565,12 @@
     /**
      * Les trois boutons des palettes, en bande soudée dans la barre d'outils, après le carrousel (partie G de la
      * consigne du 31 oct. 2026 ; ils étaient au bas de la palette d'annotation). Annoter et Modélisation la posent.
-     * Un bouton enfoncé montre que sa palette est ouverte (`majEtatBtnToggle`).
+     * Un bouton enfoncé montre que sa palette est ouverte (`majEtatBtnToggle`). La bibliothèque porte un mot depuis #1044
+     * (Grégoire, 9 déc. 2026) ; Codes et Tampons gardent leur icône (Grégoire, 10 déc. : elles fonctionnent bien).
      */
     function genererHTMLBandePalettes() {
         return '<div class="annot-bande-palettes" id="annot-bande-palettes">'
-            + '<button data-action="tamponsBibliotheque.afficherBibliothequeTampons" title="Bibliothèque de tampons" aria-label="Bibliothèque de tampons"><img src="' + ICONS_DIR + 'icons8-library-2.svg" alt="" class="outil-svg-icon"></button>'
+            + '<button data-action="tamponsBibliotheque.afficherBibliothequeTampons" title="Bibliothèque de tampons" aria-label="Bibliothèque de tampons">Biblioth\u00e8que</button>'
             + '<button id="btn-toggle-codes" data-action="travauxOutils.togglePaletteErreursFrancais" title="Afficher ou masquer la palette Codes" aria-label="Afficher ou masquer la palette Codes" aria-pressed="false"><img src="' + ICONS_DIR + 'icons8-traffic-light.svg" alt="" class="outil-svg-icon"></button>'
             + '<button id="btn-toggle-tampons" data-action="travauxOutils.togglePaletteAutocollants" title="Afficher ou masquer la palette Tampons" aria-label="Afficher ou masquer la palette Tampons" aria-pressed="false"><img src="' + ICONS_DIR + 'icons8-rubber-stamp.svg" alt="" class="outil-svg-icon"></button>'
             + '</div>';
