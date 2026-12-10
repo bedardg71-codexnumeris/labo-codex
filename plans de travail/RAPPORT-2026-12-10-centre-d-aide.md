@@ -62,8 +62,8 @@ faire de même.
 - **Vitest, suite complète** (depuis `tests/`) : 14 083 tests, 3 rouges au premier passage, tous dus à ce lot et corrigés :
   deux à la sentinelle de complexité (`construireHTML` passait de 14 à 17, `creerMonService` de 38 à 39 : le corps de
   l'écran et le type sortent en fonctions, les deux reviennent à 14 et 38), un à la sentinelle de l'Aide (l'entrée
-  « Cours » doit nommer chaque choix du menu « Nature » : texte C18). Après correction, je n'ai relancé que les bancs
-  touchés (13 fichiers, 217 tests verts), **pas** la suite entière.
+  « Cours » doit nommer chaque choix du menu « Nature » : texte C18). Après correction, les bancs touchés (13 fichiers,
+  217 tests), puis la suite entière sur le commit poussé (6e2973a) : **1 046 fichiers, 14 083 tests, tous verts**.
 - **Chromium** (indice, pas un verdict) : les 20 essais des six bancs d'orthopédagogie existants, verts ; un banc neuf,
   `tests/integration/centre-d-aide-lots-a-c-d.spec.js`, joue le chemin entier à 1180 et à 820 px : vert, aucune erreur en
   console, aucun débordement, boutons d'au moins 44 px.
