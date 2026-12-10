@@ -547,6 +547,15 @@ function chargerEvaluationsEtudiant() {
  * @returns {string} La productionIdEffective utilisée (utile à l'appelant pour
  *                   remplirLabelsIdentite + preRemplirEvaluation).
  */
+/** #646 — l'écriture automatique en attente part avant que l'évaluation en cours change de copie (cf. l'appelant). */
+function _viderEcritureSiLaCopieChange(fichier, productionId) {
+    const enCours = evaluationEnCours;
+    if (!enCours) return;
+    if (enCours.etudiantDA !== (fichier.etudiantDA || '') || enCours.productionId !== (productionId || '')) {
+        _flusherAutoSave();
+    }
+}
+
 function demarrerEvaluationDepuisFichier(fichier, opts) {
     opts = Object.assign({ recreer: true }, opts || {});
     // Suspendre l'auto-save pendant le reset partiel + restauration depuis DB.
@@ -568,11 +577,7 @@ function demarrerEvaluationDepuisFichier(fichier, opts) {
     // le rendu de la grille rendait encore SA note ; sur un seul objet, refait ci-dessous pour la copie
     // suivante, ce calcul rend 0, et l'instantané en attente de la copie d'avant partait avec ce 0
     // (banc #1142, essai 1). Écrit ici, il part avec sa note et l'écran de sa copie.
-    const enCoursAvant = evaluationEnCours;
-    if (enCoursAvant && (enCoursAvant.etudiantDA !== (fichier.etudiantDA || '')
-        || enCoursAvant.productionId !== (productionIdEffective || ''))) {
-        _flusherAutoSave();
-    }
+    _viderEcritureSiLaCopieChange(fichier, productionIdEffective);
 
     if (!opts.recreer) {
         // Reset partiel (palettes éval déjà existantes, on change de fichier)

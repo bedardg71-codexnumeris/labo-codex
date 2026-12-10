@@ -152,8 +152,10 @@ test('#646 · sans copie, même élève, autre production : c\'est l\'évaluatio
         menu.value = 'p920';
         menu.dispatchEvent(new Event('change', { bubbles: true }));
     });
-    await page.waitForFunction(() => (document.getElementById('eval_c1') || {}).value === 'I', null, { timeout: 10000 }).catch(() => {});
-    await page.waitForTimeout(1200);   // les minuteries du chargeur (300 + 350 ms) sont retombées
+    // Le chargeur a fini quand le niveau est au menu ET que l'id de l'évaluation est posé (ou, sans la garde, jamais).
+    await page.waitForFunction(() => (document.getElementById('eval_c1') || {}).value === 'I'
+        // eslint-disable-next-line no-undef
+        && (evaluationEnCours || {}).idModification === 'EVAL920', null, { timeout: 10000 }).catch(() => {});
     const ouverte = await page.evaluate(() => ({
         c1: (document.getElementById('eval_c1') || {}).value,
         // eslint-disable-next-line no-undef
