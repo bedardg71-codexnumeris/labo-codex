@@ -13,6 +13,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { tranche } from './_helpers/tranche.js';
 import { monter, storeBase, echelleAReperes, clone, RACINE } from './_helpers/bac-suivi.js';
 
 // Des plages volontairement loin de 60, 65, 70, 80 et 85 : rien ne peut passer par hasard.
@@ -67,7 +68,7 @@ describe('la cumulative classe selon les seuils de l\'échelle', () => {
         const profil = cumulative();
         expect(profil(null, 0).type).toBe('insuffisant');
         const code = readFileSync(path.join(RACINE, 'js/pratiques/pratique-sommative.js'), 'utf8');
-        const corps = code.slice(code.indexOf('    identifierPattern(da) {'), code.indexOf('    genererCibleIntervention(da) {'))
+        const corps = tranche(code, '    identifierPattern(da) {', '    genererCibleIntervention(da) {')
             .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
         expect(corps).toContain('window.identifierPatternActuel(');
         expect(corps).not.toMatch(/0\.(60|65|70|75|80|85|30)\b|engagement|'progression'/);
