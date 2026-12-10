@@ -2,7 +2,7 @@
 
 Session 6 du plan de la nuit (`/mnt/project-files/nuit-2026-12-09/PLAN-sessions-de-la-nuit.md`), dans le nuage. Décisions de Grégoire du 9 déc. à 18 h 19 (#1163) et 18 h 22 (#1165), consignées dans `decisions-2026-12-09-soir.md`.
 
-**Branche** : `lot/bibliotheques-source-2026-12-09`, partie de `3e79f2d5` (sommet de la 1.270 au lancement). La branche d'assemblage `assemblage/1.270.0-2026-12-09` n'est pas touchée. Ni fusion, ni release, ni changelog. Demande de fusion en brouillon. Mac non sollicité.
+**Branche** : `lot/bibliotheques-source-2026-12-09`, partie de `3e79f2d5` (sommet de la 1.270 au lancement), reportée le 10 déc. sur `main` (1.271.0, `21369a0`) à la reprise, sans conflit. La branche d'assemblage `assemblage/1.270.0-2026-12-09` n'est pas touchée. Ni fusion, ni release, ni changelog. Demande de fusion en brouillon. Mac non sollicité.
 
 ## Ce qui change
 
@@ -33,9 +33,10 @@ Session 6 du plan de la nuit (`/mnt/project-files/nuit-2026-12-09/PLAN-sessions-
 ## Mesuré, lu, non vu
 
 **Mesuré** :
-- Vitest complet : 14 035 essais, tous verts (deux cliquets ajustés, voir plus bas).
+- Vitest complet, après le report sur `main` (1.271.0) : 14 061 verts, 1 rouge attendu : `sentinelle-anticache-fichiers-modifies` (les quatre fichiers modifiés portent `?v=20261210a`, pas le jeton du build 1209-2339). Il se règle par `scripts/release.mjs` à l'assemblage ; aucune release n'est faite sur cette branche. Deux cliquets ajustés, voir plus bas.
+- À la reprise (10 déc.), l'essai `cartouches-import-trimestre` (2c) tombait : son banc charge `cartouches.js` sans `cartouches-bibliotheque.js`. `ajouterCartoucheIndividuelle` vérifie maintenant que `preparerArriveeCartouche` existe.
 - Essai neuf `tests/unit/bibliotheques-source-1163-1165.test.js` : 11 essais, modules réels. **13 mutations jouées une à une, toutes rouges** : sans la grille renommée, sans l'échelle renommée, sans la recherche d'exemplaire, sans la garde « déjà liée », sans le renommage des échelles des descripteurs à l'arrivée, sans le « déjà dans ce trimestre » de l'arrivée, sans le retrait de `estDemo`, sans l'`idOriginal` de « ← Utiliser », sans `lierCarteAExemplaire`, sans chacune des deux gardes contre le doublon, avec un mot d'état changé ; et, sous Chromium, sans `preparerArriveeCartouche`.
-- Chromium (`playwright.chromium.config.js`) : les deux bancs des fenêtres (`bibliotheque-deux-colonnes-1155`, `-1157`), avec deux essais neufs pour #1163 et les essais de #1157 réécrits : 25 verts. Bancs voisins (import et persistance des bibliothèques, copie profonde #1298, rendu de l'import d'un partage, mémos, barres de la Carte) : 61 verts.
+- Chromium (`playwright.chromium.config.js`) : les deux bancs des fenêtres (`bibliotheque-deux-colonnes-1155`, `-1157`), avec deux essais neufs pour #1163 et les essais de #1157 réécrits : 25 verts. Bancs voisins (import et persistance des bibliothèques, copie profonde #1298, rendu de l'import d'un partage, mémos, barres de la Carte) : 61 verts. Rejoués après le report sur `main` : les deux bancs du lot et deux voisins, 47 verts.
 - Complexité : aucune fonction neuve au-dessus de 15 (l'arrivée est extraite dans `preparerArriveeCartouche`).
 
 **Non vu** :
