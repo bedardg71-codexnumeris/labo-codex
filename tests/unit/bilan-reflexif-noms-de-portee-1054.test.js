@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as acorn from 'acorn';
+import { tranche } from './_helpers/tranche.js';
 
 // #1054 (10 déc. 2026) — l'import CSV du bilan réflexif s'arrêtait sur
 // « genId is not defined » et « CLE_RESULTATS is not defined » : chaque module
@@ -43,7 +44,7 @@ function analyser(source) {
 
 // Les exports de BilanReflexifCore, lus dans le fichier (clés de l'objet exposé).
 const sourceCore = readFileSync(path.join(dossierJs, 'bilan-reflexif-core.js'), 'utf8');
-const blocExport = sourceCore.slice(sourceCore.indexOf('window.BilanReflexifCore'));
+const blocExport = tranche(sourceCore, 'window.BilanReflexifCore', '};', { longueurMin: 200 });
 const exportsCore = new Set([...blocExport.matchAll(/^\s+([A-Za-z_$][\w$]*)\s*:/gm)].map(m => m[1]));
 // Les fonctions internes de bilan-reflexif.js exposées par window.BilanReflexif.
 const internesOrchestrateur = new Set(['rendreInterface']);
