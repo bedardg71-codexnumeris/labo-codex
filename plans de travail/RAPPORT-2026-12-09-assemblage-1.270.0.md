@@ -230,3 +230,27 @@ Aucun cas.
 ### T5. Pour la reprise
 
 Redémarrer le Mac, **quitter Chrome** avant de lancer, puis reprendre le verdict au demi-morceau **6b**, sommet `5cbfe1f74` inchangé (`LABO_RACINE=../labo-codex-1.270.0`, `suite-r2.sh` de `~/Library/Caches/labo-codex-verdict/assemblage-1.270.0/`). Ne PAS lancer `pas.sh 1 a` (il remettrait l'état à zéro).
+
+### T6. Reprise du verdict (16 h 48 à 18 h 38) : jeton ROUGE, deux rouges hors base
+
+Mac redémarré à 16 h 47, Chrome fermé, 87 % libre. État gardé (11 passages) : repris à 6b sur `5cbfe1f74`, mémoire stable entre 82 et 86 % jusqu'au bout. 9b coupé par le chien de garde, rejoué par la commande directe. Jeton `5cbfe1f7`, **code 1** : 2 134 essais, 2 081 verts, 33 au second essai, **20 rouges, dont 18 connus**, 67 sautés. Les 13 rouges hors base du passage de 14 h 06 ne reviennent pas. Deux rouges hors base, neufs :
+
+| Essai | Demi-morceau | Erreurs (essai, reprise) |
+|---|---|---|
+| `texte-troue-badges-dans-la-phrase` › « texte troué 3 » (ligne 60) | 7a | le badge `{projection}` relu en texte brut ; puis `#listeCriteres .palier-jetons-inconnus` absent |
+| `evaluation-lot-2026-11-27` › « Optimisation » (ligne 74) | 12b | la bulle à « 3 sur 8 » au lieu de « 4 sur 8 » ; puis un prédicat expiré (« Expected 1, Received 0 ») |
+
+### T7. Délégation, règle 18, point 1 : les deux essais entrent aux intermittentes
+
+Contre-mesure sur `main` (`178165efd`, arbre `../labo-codex-1.269.0`), WebKit, sans reprise sauf mention :
+
+| Essai | Assemblage | `main` |
+|---|---|---|
+| « texte troué 3 », seul (×4) | 4 verts sur 4 | 4 verts sur 4 |
+| « texte troué 3 », dans les douze bancs du 7a (avec reprise) | rouge au premier essai 1 fois sur 1 | rouge au premier essai **2 fois sur 3**, mêmes deux erreurs |
+| « Optimisation », seul | 4 verts sur 4 | **1 rouge sur 10**, même prédicat expiré |
+| « Optimisation », dans les onze bancs du 12b | vert (1 passage) | vert (1 passage) |
+
+Rouges sur `main` à un taux comparable ; les lots de la 1.270.0 ne touchent ni ces essais ni leur code (le seul changement du fichier `evaluation-lot-2026-11-27.spec.js` est la constante `ATTENTE` d'un autre essai, « Labo Codex » → « Luciole ») ; aucun sens fixé par Grégoire en jeu. Les deux entrent aux intermittentes de `scripts/playwright-baseline.json` (`_note20261209`), avec une fiche chacun au BACKLOG : **#1351** (texte troué 3) et **#1352** (Optimisation). Ce commit change le sommet : verdict repris de zéro (précédent : § Q3 du rapport de la 1.269.0).
+
+Verdict sur le nouveau sommet : voir T8.
