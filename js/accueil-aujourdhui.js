@@ -54,8 +54,14 @@
         } catch (e) { return null; }
     }
 
+    /** En mode anonymisé, le nom d'insecte du groupe (comme l'en-tête), jamais son numéro (9 déc. 2026). */
     function etiquetteGroupe(gc) {
-        return gc ? ('Gr. ' + (gc.groupeNum || '?')) : '';
+        if (!gc) return '';
+        if (typeof window.estModeAnonymisation === 'function' && window.estModeAnonymisation()
+            && typeof window.nomAnonymeDuGroupe === 'function') {
+            return window.nomAnonymeDuGroupe(gc.groupeNum);
+        }
+        return 'Gr. ' + (gc.groupeNum || '?');
     }
 
     function seancesDuGroupe(gc) {

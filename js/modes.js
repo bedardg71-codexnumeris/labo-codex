@@ -146,12 +146,28 @@ function _rafraichirEnteteSelonMode() {
     if (typeof window.peuplerDropdownGroupeCoursActif === 'function') window.peuplerDropdownGroupeCoursActif();
 }
 
+/**
+ * 9 déc. 2026 (retour de Grégoire, 1.269.0) : l'accueil et la vue d'orthopédagogie n'ont pas de sous-section, ils
+ * n'étaient donc jamais redessinés à la bascule ; « Ce qui ressort » gardait le vrai nom de l'élève sous le bandeau
+ * d'anonymisation, et la vue d'orthopédagogie les noms de ses dossiers (mesuré sur « Accueil » et « Dossiers »).
+ */
+function _rafraichirEcransSansSousSection() {
+    const section = typeof sectionActive !== 'undefined' ? sectionActive : null;
+    if (section === 'accueil' && typeof window.afficherAccueil === 'function') {
+        window.afficherAccueil();
+    } else if (section === 'orthopedagogie' && window.HoteOrthopedagogie && window.HoteOrthopedagogie.estPosee()
+        && window.VueOrthopedagogie) {
+        window.VueOrthopedagogie.rendre();
+    }
+}
+
 function rafraichirContenuSelonMode() {
 
     // Sauvegarder la sous-section active
     const sousSectionSauvegardee = sousSectionActive;
 
     _rafraichirEnteteSelonMode();
+    _rafraichirEcransSansSousSection();
 
     // Déclencher l'événement AVANT le rafraîchissement
     window.dispatchEvent(new CustomEvent('modeChanged', {

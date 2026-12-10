@@ -170,3 +170,139 @@ body.mode-clair .groupe-selecteur:hover,
 body.mode-clair .groupe-selecteur:focus-within {
     background-color: rgba(14, 25, 19, 0.75);
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Mode anonymisé : la brume ardoise couvre aussi les rôles de Sous-bois (9 déc. 2026).
+   Retour de Grégoire sur la 1.269.0 : en anonymisé, les boutons et les bleus passaient à
+   l'ardoise (bloc « BRUME ARDOISE » de styles.css) mais le fond, les surfaces et l'en-tête
+   restaient Sous-bois, parce que ces rôles-là n'existaient pas quand l'ardoise a été écrite.
+   Il aime le changement (« plus visible ») : on l'étend à tout l'écran, sans le retirer.
+   Mêmes sélecteurs que styles.css (spécificité 0,2,1) ; l'en-tête reste sombre dans les deux
+   thèmes, comme Sous-bois. Couleurs de section, d'alerte, de pratique et ambre secondaire
+   inchangées. Contrastes WCAG mesurés à l'écriture (commentaires).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+body[data-mode="anonymisation"]:not(.mode-clair) {
+    --surface-page: #0c1418;
+    --surface-section: #111c22;
+    --surface-conteneur: #111c22;
+    --surface-carte: #16232b;
+    --surface-element: #22323d;
+    --surface-input: rgba(169, 188, 203, 0.07);
+    --texte-principal: #dde5ea;          /* 12,6:1 sur la carte */
+    --texte-secondaire: #a3b2bd;         /* 7,4:1 sur la carte */
+    --texte-muted: #95a5b1;              /* 6,3:1 sur la carte, 5,2:1 sur l'élément */
+
+    --sarcelle-principal: #1a3040;
+    --sarcelle-fonce: #0a1418;
+    --sarcelle-moyen: #1e3848;
+    --sarcelle-clair: #5b7f94;
+    --sarcelle-leger: #4a6a80;
+    --sarcelle-carte: #162a34;
+    --sarcelle-pale: #111c22;
+    --sarcelle-tres-pale: #0e171c;
+    --gradient-fond-page: linear-gradient(135deg, #0e171c 0%, #0c1418 100%);
+    --gradient-entete: linear-gradient(135deg, #0f151a 0%, #24303c 100%);
+
+    --gris-fonce: #b8c4cc;
+    --gris-moyen: #a3b2bd;
+    --gris-clair: #95a5b1;
+    --gris-tres-clair: #2c3a44;
+    --gris-tres-pale: #111c22;
+
+    --biblio-id-texte: #b3c4d1;
+    --biblio-id-fond: #111c22;
+    --biblio-id-bord: rgba(169, 188, 203, 0.30);
+
+    --bordure-claire: rgba(169, 188, 203, 0.18);
+    --bordure-moyenne: rgba(169, 188, 203, 0.28);
+    --bordure-pleine: #5f7282;
+
+    --shadow-subtil: 0 1px 4px rgba(4, 8, 12, 0.35);
+    --shadow-normal: 0 2px 8px rgba(4, 8, 12, 0.45);
+    --shadow-prononce: 0 4px 14px rgba(4, 8, 12, 0.55);
+    --shadow-fort: 0 8px 24px rgba(4, 8, 12, 0.6);
+
+    --entete-icone-claire: #c6d0d9;
+    --entete-texte-pale: #b9c5cf;
+    --entete-bande-pale: rgba(169, 188, 203, 0.08);
+    --entete-nav-inactif: #b3c0cb;       /* 7,2:1 sur le point le plus clair du dégradé */
+    --entete-onglet-inactif: #aab8c4;
+
+    --accent-survol: #a9bccb;
+    --acc-fond: #a9bccb;
+    --acc-surface: #9ab0c0;
+    --acc-surface-hover: #8ba3b5;
+    --icone-aide-config: #a9bccb;
+    --nav-actif: #a9bccb;                /* 8,2:1 sur la carte */
+}
+
+body.mode-clair[data-mode="anonymisation"] {
+    --surface-page: #e9edf1;
+    --surface-section: #ffffff;
+    --surface-conteneur: #ffffff;
+    --surface-carte: #ffffff;
+    --surface-element: #eef2f5;
+    --surface-input: rgba(30, 45, 60, 0.05);
+    --texte-principal: #17202a;          /* 16,5:1 sur la carte */
+    --texte-secondaire: #4b5966;         /* 7,2:1 sur la carte */
+    --texte-muted: #55636f;              /* 5,3:1 sur la page */
+
+    --gradient-fond-page: linear-gradient(135deg, #e3e8ed 0%, #e9edf1 100%);
+
+    --gris-fonce: #2f3943;
+    --gris-moyen: #57656f;               /* 5,1:1 sur la page */
+    --gris-clair: #66737e;               /* 4,9:1 sur la carte */
+    --gris-tres-clair: #d0d7de;
+    --gris-tres-pale: #f0f3f6;
+
+    --biblio-id-texte: #3e5a70;          /* 6,3:1 */
+    --biblio-id-fond: #eaf0f4;
+    --biblio-id-bord: #bfcbd5;
+
+    --bordure-claire: rgba(30, 45, 60, 0.10);
+    --bordure-moyenne: rgba(30, 45, 60, 0.16);
+    --bordure-pleine: #a6b1bb;
+
+    --shadow-subtil: 0 1px 3px rgba(20, 30, 40, 0.06), 0 2px 6px rgba(20, 30, 40, 0.08);
+    --shadow-normal: 0 2px 4px rgba(20, 30, 40, 0.08), 0 4px 12px rgba(20, 30, 40, 0.14);
+    --shadow-prononce: 0 4px 8px rgba(20, 30, 40, 0.10), 0 8px 20px rgba(20, 30, 40, 0.16);
+    --shadow-fort: 0 6px 12px rgba(20, 30, 40, 0.12), 0 12px 32px rgba(20, 30, 40, 0.18);
+
+    --accent-survol: #3e5266;
+
+    /* L'en-tête prend la nuit ardoise, comme en sombre */
+    --entete-fond: linear-gradient(135deg, #0f151a 0%, #1c2530 40%, #24303c 70%, #151c23 100%);
+    --entete-menu-fond: #151c23;
+    --entete-menu-texte: #dde5ea;
+    --entete-icone-claire: #c6d0d9;
+    --entete-texte-pale: #b9c5cf;
+    --entete-bande-pale: rgba(169, 188, 203, 0.08);
+    --entete-nav-inactif: #b3c0cb;
+    --entete-onglet-inactif: #aab8c4;
+    --bg-bandeau-mediane: #202b36;
+    --nav-actif: #a9bccb;                /* sur l'en-tête sombre */
+    --acc-fond: #a9bccb;
+    --acc-surface: #9ab0c0;
+    --acc-surface-hover: #8ba3b5;
+    --icone-aide-config: #a9bccb;
+}
+
+body.mode-clair[data-mode="anonymisation"] .groupe-selecteur {
+    background-color: rgba(15, 21, 26, 0.6);
+}
+
+body.mode-clair[data-mode="anonymisation"] .groupe-selecteur:hover,
+body.mode-clair[data-mode="anonymisation"] .groupe-selecteur:focus-within {
+    background-color: rgba(15, 21, 26, 0.75);
+}
+
+/* Le bouton du masque, activé : son fond vert écrit en dur (styles.css) suit l'ardoise. */
+body[data-mode="anonymisation"] .bande-groupe-anonymisation[aria-pressed="true"] {
+    background: rgba(169, 188, 203, 0.22);
+}
+
+/* « Afficher DA réels », sur le bandeau sombre : en clair, il prenait le texte principal (sombre sur sombre). */
+body[data-mode="anonymisation"] .bandeau-anonymisation-label {
+    color: #ffffff;
+}
