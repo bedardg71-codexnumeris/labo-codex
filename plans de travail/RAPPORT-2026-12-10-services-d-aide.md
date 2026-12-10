@@ -51,3 +51,26 @@ nouvelles phrases, donc la relecture de Grégoire. ⚠ R2 cite un choix de menu 
   ils ne sont pas de ce lot.
 - **Non vu** : WebKit, iPad, Edge. À regarder sur le Mac : la barre de Suivi à 820 et à 390 px, où « Services d'aide »
   remplace « Orthopédagogie » (un caractère de plus).
+
+## 7. « À propos » de la 1.273 : texte PROPOSÉ (à valider par Grégoire à l'assemblage)
+
+Demande de Grégoire (10 déc., 16 h 04) : présenter, dans la description « À propos » de la 1.273, l'enseignement, les
+centres d'aide et les services adaptés comme intégrés dans Luciole.
+
+Un paragraphe de plus, sur le modèle des cinq qui existent (un titre, quelques phrases, tutoiement) :
+
+> **Trois façons d'aider, un même outil**
+> Luciole sert l'enseignement, les centres d'aide et les services adaptés. En classe, tu repères les élèves qui ont
+> besoin d'un coup de pouce et tu prévois tes interventions. En centre d'aide, tu accompagnes des élèves d'autres
+> groupes dans ta discipline, un trimestre à la fois. Aux services adaptés, tu tiens un dossier qui suit l'élève aussi
+> longtemps qu'il en a besoin. Les trois reposent sur la même idée : nommer un besoin, intervenir, puis observer le
+> progrès.
+
+Ligne des Nouvelles, proposée : « Services d'aide : Luciole accueille maintenant les centres d'aide, à côté des services
+adaptés (orthopédagogie). L'accueil demande "Tu offres un service d'aide ?" et le sous-onglet de Suivi s'appelle
+"Services d'aide". »
+
+Ce que ce texte ne doit pas promettre (état du code à la 1.273) : chaque personne travaille sur son appareil, rien ne
+circule d'un service à l'autre ; la section « Interventions » de l'enseignant n'a pas encore la structure des services
+(besoin, intervention, séances) ; les services adaptés n'ont qu'une spécialité, l'orthopédagogie ; le centre d'aide n'a
+pas encore ses bilans (lots F et G).
