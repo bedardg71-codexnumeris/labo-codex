@@ -46,6 +46,8 @@
 .auj-bloc:first-child { padding-left: 0; }
 .auj-bloc:last-child { padding-right: 0; }
 .auj-bloc + .auj-bloc { border-left: 1px solid var(--bordure-claire); }
+/* La salutation (10 déc. 2026) : au-dessus de « Aujourd'hui », dans la couleur du texte. */
+.auj-salutation { font-size: 1.3rem; font-weight: 700; line-height: 1.2; color: var(--texte-principal); margin: 0 0 10px; }
 .auj-bloc-titre { font-size: 0.78rem; text-transform: none; letter-spacing: 0.02em; font-weight: 600; color: var(--texte-secondaire); margin: 0 0 6px; }
 .auj-date { font-size: 1.15rem; font-weight: 700; color: var(--texte-principal); margin-bottom: 8px; }
 .auj-heure { font-size: 1rem; font-weight: 600; color: var(--texte-principal); }
