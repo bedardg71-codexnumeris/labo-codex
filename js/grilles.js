@@ -427,6 +427,9 @@ function afficherListeCriteres(criteres, grilleId) {
     `).join('');
 
     calculerTotalPonderationCriteres(criteres);
+    // #1103 (10 déc. 2026) : le total sous les critères suit aussi une grille CHARGÉE. Il ne suivait que les critères en
+    // création (`tempCriteres`) : une grille existante affichait « 0 % », quel que soit son total (mesuré sous Chromium).
+    afficherTotalPonderation(criteres);
 }
 
 /* ===============================
@@ -1040,10 +1043,17 @@ async function dupliquerGrille(grilleId) {
  * La dissection, lot 2a, C2 (verdict de Cowork, 18 oct. 2026) : une grille dont TOUS les critères
  * sont analytiques (`grilleEntierementEnPoints`, #941) compte des POINTS ; son total et sa colonne
  * de pondération le disent, sans « % », et ne se mesurent pas à 100. Affichage seulement : aucun
- * calcul ne change. Une grille mixte garde ses « % » (inscrit au BACKLOG).
+ * calcul ne change.
+ * #1103 (Grégoire, 10 déc. 2026, 16 h à 16 h 53, sur les deux captures) : une grille MIXTE, qui mêle des critères
+ * analytiques (en points) à d'autres, s'affiche EN POINTS elle aussi (« Total : 50 points ») ; la pondération de chaque
+ * critère holistique ou algorithmique se lit comme ses points. Avant, elle gardait ses « % », un total mesuré à 100 et
+ * l'avertissement « pas 100 % ». Affichage de Grilles de critères seulement : `grilleEntierementEnPoints` (la grille
+ * qui se note sans échelle, #941) ne change pas, ni aucun calcul.
  */
 function ponderationEnPoints(criteres) {
-    return typeof window.grilleEntierementEnPoints === 'function' && window.grilleEntierementEnPoints({ criteres: criteres || [] });
+    const liste = criteres || [];
+    if (typeof window.grilleEntierementEnPoints === 'function' && window.grilleEntierementEnPoints({ criteres: liste })) return true;
+    return liste.some(c => c && c.type === 'analytique');
 }
 
 /** « 30 points », « 1 point » ; ou « 30 % », hors d'une grille en points. Validé G. 18 oct. ; l'insécable et la virgule, #1137 (22 oct.). */

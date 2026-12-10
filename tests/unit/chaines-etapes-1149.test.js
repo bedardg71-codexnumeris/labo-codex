@@ -194,8 +194,11 @@ describe('#1149 · G — les trois étapes d\'une grille (fonction pure)', () =>
     it('G.d Pondération : une grille entièrement en points est réglée, « en points », quel que soit son total', () => {
         const p = etape(G.etapesChaineGrille([cr('A', 7, 'analytique'), cr('B', 30, 'analytique')], [], 'G1'), 'ponderation');
         expect(p).toMatchObject({ reglee: true, info: 'en points', ton: '' });
-        // Une grille mixte garde ses « % ».
+        // #1103 (Grégoire, 10 déc. 2026) : une grille mixte s'affiche en points elle aussi (avant : « 37 % », non réglée).
         expect(etape(G.etapesChaineGrille([cr('A', 7, 'analytique'), cr('B', 30)], [], 'G1'), 'ponderation'))
+            .toMatchObject({ reglee: true, info: 'en points', ton: '' });
+        // Sans aucun critère analytique, les « % » restent, mesurés à 100.
+        expect(etape(G.etapesChaineGrille([cr('A', 7), cr('B', 30)], [], 'G1'), 'ponderation'))
             .toMatchObject({ reglee: false, info: '37 %' });
     });
 
