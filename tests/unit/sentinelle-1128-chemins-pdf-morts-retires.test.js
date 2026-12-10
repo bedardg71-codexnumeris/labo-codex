@@ -69,7 +69,8 @@ describe('#1128 · les anciens chemins vers le PDF ne reviennent pas', () => {
     it('B — le chemin vivant reste posé : la fiche de production et l\'aperçu', () => {
         for (const n of ['afficherFormulairePDFDepuisProduction', 'ouvrirApercuPDFPour',
             'afficherFormulairePDFInline', 'ouvrirApercuPDFDepuisInline', 'exporterPDFDepuisApercu',
-            'rafraichirApercuPDF', 'fermerModalApercuPDF']) {
+            'rafraichirApercuPDF', 'fermerModalApercuPDF',
+            'exporterEchelleOuverteEnPDF']) {   // 10 déc. : le bouton de la fiche d'une échelle (Grégoire : « On redonne »)
             expect(SRC, n).toMatch(new RegExp('window\\.' + n + '\\s*=\\s*' + n + ';'));
         }
     });

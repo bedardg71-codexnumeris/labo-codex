@@ -910,7 +910,23 @@ async function exporterCartoucheSelectionneeEnPDF() {
     }
 }
 
-// #1128 (10 déc. 2026) : `exporterEchelleSelectionneeEnPDF` est retirée avec le seul bouton qui l'appelait, dans la zone `#zoneApercuEchelle` (index.html) que rien ne rendait visible.
+/**
+ * #1128 (10 déc. 2026, décision de Grégoire : « On redonne ») — le bouton « Exporter en PDF » de la fiche
+ * d'une échelle (`#btnExporterPDFEchelle`, index.html), montré par `chargerEchellePourModif` (echelles.js).
+ * L'ancienne entrée lisait `window.echelleTemplateActuelle`, qui n'existe pas (echelles.js la garde dans
+ * son IIFE) ; elle ne pouvait donc jamais exporter. L'échelle ouverte se lit par `window.echelleOuverte()`.
+ * Le bouton n'est montré qu'avec une échelle ouverte : sans elle, on sort sans rien dire.
+ */
+async function exporterEchelleOuverteEnPDF() {
+    const echelle = (typeof window.echelleOuverte === 'function') ? window.echelleOuverte() : null;
+    if (!echelle) return;
+    try {
+        await exporterEchellePDF(echelle, { nomFichier: `echelle-${echelle.nom || echelle.id}.pdf` });
+    } catch (err) {
+        console.error('[export-pdf] Erreur export echelle:', err);
+        alert('Erreur lors de l\'export PDF. Consultez la console.');
+    }
+}
 
 // =============================================================================
 // FONCTIONS D'APERCU POUR L'INTERFACE
@@ -2421,6 +2437,7 @@ async function genererPDFCombine(grille, echelle, cartouche = null, options = {}
 // Exposer les fonctions globalement pour les onclick HTML
 window.exporterProductionsEnPDF = exporterProductionsEnPDF;
 window.exporterCartoucheSelectionneeEnPDF = exporterCartoucheSelectionneeEnPDF;
+window.exporterEchelleOuverteEnPDF = exporterEchelleOuverteEnPDF;   // #1128 : le bouton de la fiche d'une échelle
 
 
 // =============================================================================

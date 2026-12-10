@@ -981,6 +981,8 @@ window.confirmerImportEchelles = async function(donnees) {
    =============================== */
 
 window.dupliquerEchelle = dupliquerEchelle;
+// #1128 (10 déc. 2026) : l'échelle ouverte dans la fiche, en lecture, pour son export PDF (export-pdf.js).
+window.echelleOuverte = function() { return echelleTemplateActuelle; };
 
 // Exports des fonctions existantes (pour compatibilité)
 window.initialiserModuleEchelles = initialiserModuleEchelles;
@@ -1663,6 +1665,8 @@ async function creerNouvelleEchelle() {
     // Note: Export/Import se font maintenant via la bibliothèque
     const btnDupliquer = document.getElementById('btnDupliquerEchelle');
     const btnSupprimer = document.getElementById('btnSupprimerEchelle');
+    const btnExporterPDF = document.getElementById('btnExporterPDFEchelle');   // #1128
+    if (btnExporterPDF) btnExporterPDF.classList.add('u-hide');
     if (btnDupliquer) btnDupliquer.classList.add('u-hide');
     if (btnSupprimer) btnSupprimer.classList.add('u-hide');
     rendreModeFicheEchelle(true);
@@ -2179,6 +2183,8 @@ async function chargerEchellePourModif(id) {
     // Afficher les boutons Dupliquer et Supprimer (mode édition)
     const btnDupliquer = document.getElementById('btnDupliquerEchelle');
     const btnSupprimer = document.getElementById('btnSupprimerEchelle');
+    const btnExporterPDF = document.getElementById('btnExporterPDFEchelle');   // #1128 : l'export PDF de l'échelle ouverte
+    if (btnExporterPDF) btnExporterPDF.classList.remove('u-hide');
     if (btnDupliquer) btnDupliquer.classList.remove('u-hide');
     if (btnSupprimer) btnSupprimer.classList.remove('u-hide');
     rendreModeFicheEchelle(false);
