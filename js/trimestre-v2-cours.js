@@ -670,7 +670,7 @@ function dupliquerCoursSelectionneV2() {
  * Gère différents formats de données (Beta 95)
  */
 function _remplirChampsInfosCours(cours) {
-    setValue('v2-natureCours', cours.nature === 'service' ? 'service' : 'cours');
+    _poserNatureFormCoursV2(cours.nature, cours.typeService);
     changerNatureCoursV2();
     setValue('v2-codeCours', cours.codeCours || cours.sigle || cours.code || '');
     setValue('v2-nomCours', cours.titre || cours.nomCours || '');
@@ -954,7 +954,8 @@ function changerNatureCoursV2() {
     _libellerMenuNatureCoursV2(select);
     const nature = select?.value === 'service' ? 'service' : 'cours';
     const service = nature === 'service';
-    const mots = motsNature(nature);
+    // Lot A du centre d'aide (10 déc. 2026) : un service a un type ; les mots suivent la fiche telle qu'elle est saisie.
+    const mots = motsNature({ nature: nature, typeService: _typeServiceFormCoursV2() });
     ['v2-champCodeCours', 'v2-ligneCompetence', 'v2-lignePonderation', 'v2-ligneDiscipline'].forEach(id => {
         const bloc = document.getElementById(id);
         if (bloc) bloc.classList.toggle('u-hide', service);
@@ -977,13 +978,36 @@ function changerNatureCoursV2() {
 /** Les options du menu Nature et sa phrase d'aide : le mot de chaque nature, depuis le point unique. */
 function _libellerMenuNatureCoursV2(select) {
     if (select && select.options) {
-        Array.from(select.options).forEach(opt => { opt.textContent = motNature(opt.value); });
+        // Lot A du centre d'aide : la troisième option porte la même valeur ('service') et son type dans `data-type-service`.
+        Array.from(select.options).forEach(opt => { opt.textContent = motNature({ nature: opt.value, typeService: _typeServiceDeLOption(opt) }); });
     }
     const aide = document.getElementById('v2-aideNatureCours');
     if (aide) {
-        const s = motsNature('service');
+        const s = motsNature({ nature: 'service', typeService: _typeServiceFormCoursV2() });   // le service choisi ; sans choix, celui d'orthopédagogie, comme avant
         aide.textContent = 'Un ' + s.objetLong + ' n\'a ni code, ni discipline, ni compétence : seul son nom est requis.';
     }
+}
+
+/** Le type de service que porte une option du menu Nature : 'centre-aide', ou '' (un cours, ou les services adaptés). */
+function _typeServiceDeLOption(opt) {
+    return (opt && opt.dataset && opt.dataset.typeService === 'centre-aide') ? 'centre-aide' : '';
+}
+
+/** Le type de service choisi dans le formulaire (l'option choisie du menu Nature) : 'centre-aide', ou ''. */
+function _typeServiceFormCoursV2() {
+    const select = document.getElementById('v2-natureCours');
+    if (!select || select.value !== 'service' || !select.options) return '';
+    return _typeServiceDeLOption(select.options[select.selectedIndex]);
+}
+
+/** Pose le menu Nature sur une fiche : 'cours', 'service', ou l'option « centre d'aide » (même valeur, autre option). */
+function _poserNatureFormCoursV2(nature, typeService) {
+    const select = document.getElementById('v2-natureCours');
+    setValue('v2-natureCours', nature === 'service' ? 'service' : 'cours');
+    if (!select || !select.options || nature !== 'service') return;
+    const voulu = typeService === 'centre-aide' ? 'centre-aide' : '';
+    const rang = Array.from(select.options).findIndex(opt => opt.value === 'service' && _typeServiceDeLOption(opt) === voulu);
+    if (rang !== -1) select.selectedIndex = rang;
 }
 
 /**
@@ -1114,6 +1138,7 @@ function _lireChampsInfosCoursDOM() {
     const heuresBrut = document.getElementById('v2-heuresEnseignement')?.value?.trim();
     return {
         nature: document.getElementById('v2-natureCours')?.value === 'service' ? 'service' : 'cours',
+        typeService: _typeServiceFormCoursV2(),
         codeCours: document.getElementById('v2-codeCours')?.value?.trim(),
         nomCours: document.getElementById('v2-nomCours')?.value?.trim(),
         discipline: document.getElementById('v2-disciplineCours')?.value?.trim(),
@@ -1227,7 +1252,7 @@ function _apresEcritureCoursV2(cours, creation) {
 async function sauvegarderCoursV2() {
     const d = _lireDonneesFormCoursV2();
     const creation = !coursEnEditionV2;
-    const motsFiche = motsNature(d.nature);
+    const motsFiche = motsNature(d);   // la fiche saisie : sa nature et, pour un service, son type (lot A du centre d'aide)
     const geste = creation ? motsFiche.creer : motsFiche.modifier;
 
     // Cadrage « Rencontres » (12 sept. 2026) — un SERVICE n'a que son nom. Les trois

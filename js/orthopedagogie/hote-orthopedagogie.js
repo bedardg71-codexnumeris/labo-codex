@@ -36,13 +36,20 @@
     let _avantService = null;    // 'questions' | 'choix' : l'écran d'avant la vue, tant qu'aucun service n'est actif (amendement du 2 déc.)
     let _etendueVoulue = null;   // l'id du contexte où la vue étendue a été demandée (mémoire de la page seulement)
 
-    function _nature() { return motNature('service'); }   // eslint-disable-line no-undef : le point unique (js/mots-nature.js), chargé bien avant
+    /**
+     * Les mots du service : ceux du TYPE du service actif (lot A du centre d'aide, 10 déc. 2026) ; sans service actif,
+     * ceux des services adaptés. Le point unique (js/mots-nature.js), chargé bien avant.
+     */
+    function _motsDuService() {
+        return _estService() ? motsNatureContexteActif() : motsNature('service');   // eslint-disable-line no-undef
+    }
+    function _nature() { return _motsDuService().nature; }
+    function _centreAide() { return _estService() && typeof typeServiceContexteActif === 'function' && typeServiceContexteActif() === 'centre-aide'; }   // eslint-disable-line no-undef
 
     /** Les mots de l'hôte (PROPOSÉS : TEXTES-2026-12-02-ortho-lot-1.md, T77 à T82). Le nom de la vue suit le point unique. */
     function mots() {
-        const nature = _nature();
-        // « d’ » : le mot du point unique commence par une voyelle. S'il change, cette élision se relit.
-        const nomVue = 'Vue d’' + nature.toLowerCase();
+        // Le nom de la vue, article compris, vient du point unique (`nomVue`) : « Vue d’orthopédagogie », « Vue du centre d’aide ».
+        const nomVue = _motsDuService().nomVue;
         return {
             nomVue: nomVue,                                             // T77
             sousNomVue: 'Tes dossiers et tes séances',                  // T78
@@ -55,7 +62,8 @@
             vueEtendue: 'Vue étendue',                                  // T75
             sousVueEtendue: 'Toutes les fonctions',                     // T79
             porteTitre: 'Tes dossiers sont dans la ' + nomVue.charAt(0).toLowerCase() + nomVue.slice(1) + '.',   // T80
-            porteDetail: 'Tu y ouvres le dossier d’un·e élève, tu y inscris tes séances et tu y suis chaque processus. Les rencontres déjà tenues restent ici.',   // T81
+            // Centre d'aide (10 déc. 2026) : ses processus s'appellent « besoins » (texte C15, proposé).
+            porteDetail: 'Tu y ouvres le dossier d’un·e élève, tu y inscris tes séances et tu y suis chaque ' + (_centreAide() ? 'besoin' : 'processus') + '. Les rencontres déjà tenues restent ici.',   // T81
             porteBouton: 'Ouvrir la ' + nomVue.charAt(0).toLowerCase() + nomVue.slice(1),   // T82
             // Lot 3 (7 déc. 2026), PROPOSÉ : la ligne en tête de l'Aide ouverte depuis la vue (TEXTES-2026-12-07-ortho-navigation-et-menu.md)
             retourAide: 'Revenir à ta ' + nomVue.charAt(0).toLowerCase() + nomVue.slice(1)   // T190
@@ -86,6 +94,16 @@
         return !(q.etendueVoulue !== null && q.etendueVoulue !== undefined && q.etendueVoulue === q.contexteId);
     }
 
+    /**
+     * La date de fin d'un trimestre (AAAA-MM-JJ) lue dans son calendrier (`<id>_cadreCalendrier`, `finTrimestre`, à défaut
+     * `finCours`), ou '' : lot C du centre d'aide, pour fermer l'épisode d'un trimestre passé à sa vraie fin.
+     */
+    function _finDuTrimestre(trimestreId) {
+        if (!trimestreId || typeof db === 'undefined') return '';   // eslint-disable-line no-undef
+        const cal = db.getSync(String(trimestreId) + '_cadreCalendrier', null);   // eslint-disable-line no-undef
+        return (cal && (cal.finTrimestre || cal.finCours)) ? String(cal.finTrimestre || cal.finCours) : '';
+    }
+
     /* ------------------------------------------------------------------ Les requêtes de la vue */
 
     const requetes = {
@@ -94,8 +112,14 @@
             const cours = (typeof coursDuContexteActif === 'function') ? coursDuContexteActif() : null;   // eslint-disable-line no-undef
             if (!cours || !cours.id || !(typeof estCoursService === 'function' && estCoursService(cours))) return null;   // eslint-disable-line no-undef
             const eleves = (typeof obtenirEtudiantsCoursActif === 'function') ? (obtenirEtudiantsCoursActif() || []) : [];   // eslint-disable-line no-undef
+            const trimestre = (typeof obtenirTrimestreActif === 'function') ? obtenirTrimestreActif() : null;   // eslint-disable-line no-undef
             return {
                 coursId: String(cours.id),
+                // Lot A du centre d'aide : le type ('centre-aide' ou 'services-adaptes'), par le point unique (modes.js).
+                typeService: (typeof typeServiceDe === 'function') ? typeServiceDe(cours) : 'services-adaptes',   // eslint-disable-line no-undef
+                // Lot C : le trimestre actif, sur lequel l'épisode d'un centre d'aide se cale, et la fin d'un trimestre.
+                trimestreId: trimestre && trimestre.id ? String(trimestre.id) : null,
+                finDuTrimestre: _finDuTrimestre,
                 nom: String(cours.nomCours || cours.nom || _nature()),
                 eleves: eleves.filter(Boolean).map(e => ({ da: e.da == null ? '' : String(e.da), nom: String(e.nom || ''), prenom: String(e.prenom || '') }))
                     .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'))

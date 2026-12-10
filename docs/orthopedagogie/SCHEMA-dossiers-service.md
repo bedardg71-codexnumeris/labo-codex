@@ -286,3 +286,39 @@ Le lot 2 ne change rien à ce tableau : les épisodes fermés et les interventio
   n'écrase jamais ce qu'on ne sait pas lire. La lecture, elle, le rend comme vide.
 - Aucun semis, aucune migration : la clé n'existe pas tant qu'un geste ne l'écrit pas.
 - La version 2 (2 déc. 2026) n'a demandé aucune migration : un champ de plus sur les observations neuves, la version 1 lue telle quelle. Une version qui obligerait à réécrire le stock se décide avec Grégoire : c'est un stock chez les gens.
+
+## 8. Le centre d'aide (lots A, C et D, 10 déc. 2026)
+
+Plan : `plans de travail/PLAN-2026-12-10-centre-d-aide.md`. Rapport : `plans de travail/RAPPORT-2026-12-10-centre-d-aide.md`.
+
+Un service a un **type**. Il ne vit pas dans ce magasin : c'est `cours.typeService` (clé globale `cours`), lu par
+`typeServiceDe` (`js/modes.js`, point unique). Seule la valeur `'centre-aide'` s'écrit ; **absent = services adaptés**
+(l'orthopédagogie), de sorte qu'aucun service existant n'est réécrit.
+
+La version du stock reste **2**. Quatre champs, tous **facultatifs** ; un stock qui n'en porte aucun se lit comme avant :
+
+| Champ | Où | Qui l'écrit | Ce qu'il dit |
+|---|---|---|---|
+| `coursEleves` | le service | centre d'aide, Réglages du service › Cours (`enregistrerCoursEleve`) | La courte liste des cours d'où viennent les élèves : `[{ id: 'CRSE_…', nom }]`. On ajoute, on renomme ; rien ne se retire. |
+| `trimestreId` | l'épisode | centre d'aide, toute écriture (`calerSurTrimestre`) | Le trimestre sur lequel l'épisode est calé. Au plus un épisode par trimestre et par dossier. |
+| `coursEleveId` | l'épisode | centre d'aide, le dossier (`poserCoursEleve`) | Le cours de l'élève ce trimestre-là : une identité de `coursEleves`. Un cours par épisode. |
+| `besoinsIds` | l'intervention | **les deux types** (`ajouterIntervention`) | Les processus du service auxquels l'intervention répond : des identités de `ensemble.cibles`. Le champ n'existe que s'il y en a au moins un ; le texte `besoin` peut alors être vide. |
+
+**Le calage sur le trimestre.** Au centre d'aide, la vue passe au magasin un `calage` (`{ trimestreId, finDe }`) à chaque
+écriture. Sans calage (les services adaptés), rien ne change. Avec un calage, `calerSurTrimestre` fait, au moment de
+l'écriture et jamais à la lecture :
+
+- l'épisode ouvert est de ce trimestre : rien ;
+- il ne nomme aucun trimestre (le service est devenu un centre d'aide après coup) : il prend celui-ci ;
+- il est d'un autre trimestre : il se ferme (`finCalee` : la fin de ce trimestre-là si elle est connue et passée, sinon
+  aujourd'hui ; jamais avant son début ni avant sa dernière séance) ;
+- ce trimestre a déjà son épisode, fermé : il se rouvre ; sinon un épisode neuf s'ouvre aujourd'hui.
+
+Un refus n'écrit rien : l'intervention voulue, les besoins et le cours se vérifient **avant** de caler.
+
+**La lecture.** `relireDossier(service, dossierId, trimestreId)` : avec un trimestre, `enCours` désigne l'épisode courant
+de ce trimestre (`episodeCourant`), pas « l'épisode sans fin ». L'épisode d'un trimestre quitté, qu'aucune écriture n'a
+encore fermé, se lit donc déjà comme un trimestre précédent.
+
+**`supprimerTrimestre`** n'atteint toujours pas cette clé : un épisode garde le `trimestreId` d'un trimestre supprimé. Il
+se lit alors comme un trimestre précédent, par ses dates.

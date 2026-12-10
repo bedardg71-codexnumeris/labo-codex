@@ -147,6 +147,7 @@ function afficherTroisQuestionsRencontres() {
  * Par la ligne « Vue d'orthopédagogie » du menu (`pourDossiers`, 2 déc. 2026, texte de Cowork) : on y vient pour ouvrir
  * des dossiers. Mots fixes, et le nom du service par le point unique.
  */
+let _optionsTroisQuestions = {};   // les options du dernier rendu des trois questions (lot A du centre d'aide : la phrase se réécrit au choix du type)
 function _introTroisQuestions(options, mots) {
     return options.pourDossiers
         ? `Pour ouvrir tes dossiers, l'application a besoin de trois choses. Elle crée ensuite ton ${mots.objetLong}.`
@@ -159,6 +160,7 @@ function _introTroisQuestions(options, mots) {
  */
 function afficherTroisQuestions(conteneur, options) {
     options = options || {};
+    _optionsTroisQuestions = options;
     const mots = motsNature('service');
     const trimestre = _trimestreActifOuNull();
     const questionTrimestre = options.sansTrimestre
@@ -194,6 +196,11 @@ function afficherTroisQuestions(conteneur, options) {
                     <label for="rencontres-nomService" class="label-formulaire">Nom du ${mots.objet} :</label>
                     <input type="text" id="rencontres-nomService" class="controle-form" required placeholder="Ex. Aide à la réussite en français">
                 </div>
+                <fieldset class="champ-formulaire u-m-0" id="rencontres-typeService">
+                    <legend class="label-formulaire">Type de service :</legend>
+                    <label><input type="radio" name="rencontres-typeService" value="" checked data-on-change="changerTypeServiceTroisQuestions"> ${echapperHtml(motsNature({ nature: 'service' }).nature)}</label>
+                    <label><input type="radio" name="rencontres-typeService" value="centre-aide" data-on-change="changerTypeServiceTroisQuestions"> ${echapperHtml(motsNature({ nature: 'service', typeService: 'centre-aide' }).nature)}</label>
+                </fieldset>
             </div>
             <div class="carte u-mb-15">
                 <h4 class="intervention-mt-0">3. Tes élèves</h4>
@@ -205,9 +212,27 @@ function afficherTroisQuestions(conteneur, options) {
             </div>
             <div style="display: flex; gap: 10px; justify-content: flex-end;">
                 ${options.retourPossible ? '<button type="button" data-action="afficherRencontres" class="btn btn-secondaire">Annuler</button>' : ''}
-                <button type="button" data-action="creerMonService" class="btn btn-principal">Créer mon ${mots.objetLong}</button>
+                <button type="button" data-action="creerMonService" class="btn btn-principal" id="rencontres-btnCreer">Créer mon ${mots.objetLong}</button>
             </div>
         </div>`;
+}
+
+/**
+ * Lot A du centre d'aide (10 déc. 2026) : le type choisi parmi les trois questions ('centre-aide', ou null : services
+ * adaptés, le départ). Le texte C14 (« Type de service : ») est PROPOSÉ.
+ */
+function _typeServiceTroisQuestions() {
+    const coche = document.querySelector('input[name="rencontres-typeService"]:checked');
+    return coche && coche.value === 'centre-aide' ? 'centre-aide' : null;
+}
+
+/** La première phrase et le bouton suivent le type choisi : « … ton service d’orthopédagogie » ou « … ton centre d’aide ». */
+function changerTypeServiceTroisQuestions() {
+    const mots = motsNature({ nature: 'service', typeService: _typeServiceTroisQuestions() });
+    const intro = document.getElementById('rencontres-intro-questions');
+    if (intro) intro.textContent = _introTroisQuestions(_optionsTroisQuestions, mots);
+    const bouton = document.getElementById('rencontres-btnCreer');
+    if (bouton) bouton.textContent = 'Créer mon ' + mots.objetLong;
 }
 
 /* ===============================
@@ -337,7 +362,8 @@ function _suiteDuMotDeCreation(mots) {
 async function creerMonService() {
     const nomService = (document.getElementById('rencontres-nomService')?.value || '').trim();
     const contenuEleves = document.getElementById('rencontres-eleves')?.value || '';
-    const mots = motsNature('service');
+    const typeService = _typeServiceTroisQuestions();
+    const mots = motsNature({ nature: 'service', typeService: typeService });
     if (!nomService) {
         notifications.erreur('Nom du ' + mots.objet + ' requis', 'Un nom suffit : il s\'affiche partout où un cours montre son code.');
         document.getElementById('rencontres-nomService')?.focus();
@@ -391,7 +417,7 @@ async function creerMonService() {
     }
 
     // 2. Le service : un cours de nature « service » (lot A).
-    const service = await CoursEntite.creer({ nature: 'service', nomCours: nomService });
+    const service = await CoursEntite.creer({ nature: 'service', nomCours: nomService, typeService });   // l'entité ne retient `typeService` que pour 'centre-aide'
     if (!service) {
         notifications.erreur(mots.ObjetLong + ' non créé', 'La fiche n\'a pas pu être enregistrée.');
         return;
@@ -477,6 +503,7 @@ window.afficherTroisQuestionsDans = function (conteneur) {
 window.listerServicesRencontres = function () { const t = _trimestreActifOuNull(); return t ? _servicesDuTrimestre(t) : []; };
 window.activerServiceRencontres = activerServiceRencontres;
 window.creerMonService = creerMonService;
+window.changerTypeServiceTroisQuestions = changerTypeServiceTroisQuestions;
 window.analyserListeEleves = analyserListeEleves;
 
 })();
