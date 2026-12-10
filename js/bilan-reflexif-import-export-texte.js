@@ -8,7 +8,7 @@
    Charger AVANT : bilan-reflexif.js (résidu)
 
    Dépendances :
-   - BilanReflexifCore : etat, sauvegarderQuestionnaire, afficherToast
+   - BilanReflexifCore : etat, sauvegarderQuestionnaire, afficherToast, rendreAideHTML
    - BilanReflexifEditeur : rendreEditeur (recharge la vue après import)
    - Globaux projet : echapperHtml, navigator (clipboard), Blob, URL,
      document.execCommand (fallback Safari file://)
@@ -26,6 +26,7 @@ var etat = BilanReflexifCore.etat;
 var genId = BilanReflexifCore.genId;
 var afficherToast = BilanReflexifCore.afficherToast;
 var sauvegarderQuestionnaire = BilanReflexifCore.sauvegarderQuestionnaire;
+var rendreAideHTML = BilanReflexifCore.rendreAideHTML;   // #1054 (entrée 8.60) : appelé sans être repris
 
 function formaterQuestionnaireEnTexte(q) {
     var lignes = [];

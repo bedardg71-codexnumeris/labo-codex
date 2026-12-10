@@ -21,8 +21,9 @@ beforeAll(() => {
     const db = { get: async () => null, getSync: (k, d) => (d !== undefined ? d : null), set: async () => {}, setSync: () => {} };
     const stubs = {
         db, cle: (k) => 'test_' + k, echapperHtml: (s) => String(s == null ? '' : s),
-        obtenirDonneesSelonMode: (k) => (k === 'evaluationsSauvegardees' ? [{ echelleId: 'E', noteFinale: 70, verrouillee: true }] : []),
-        obtenirPreference: () => null, obtenirEtudiantsCoursActif: () => [],
+        obtenirDonneesSelonMode: (k) => (k === 'evaluationsSauvegardees' ? [{ etudiantDA: '2000001', echelleId: 'E', noteFinale: 70, verrouillee: true }] : []),
+        // #1199 (10 déc. 2026) : la source de P lit les copies des élèves du groupe actif ; la copie est donc d'un élève du groupe.
+        obtenirPreference: () => null, obtenirEtudiantsCoursActif: () => [{ da: '2000001' }],
         designerPratiqueActive: () => ({ etat: 'ok', famille: 'standards' })
     };
     win = chargerScript('js/profil-etudiant-helpers.js', stubs);
