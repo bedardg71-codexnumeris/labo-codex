@@ -356,7 +356,11 @@ function importerDepuisBibliotheque(alignementBiblio) {
     // Le cours vient du contexte d'IMPORT (le cours actif ici), jamais de
     // l'item de bibliothèque : un alignement partagé par un collègue porterait
     // un coursId qui n'existe pas dans ce codex.
-    index.cartes.push(creerEntreeIndex(nouvelId, alignementBiblio.nom || 'Alignement importé'));
+    var entree = creerEntreeIndex(nouvelId, alignementBiblio.nom || 'Alignement importé');
+    // #1165 (9 déc. 2026) — « ← Utiliser dans ce trimestre » nomme l'exemplaire de la bibliothèque
+    // (patron de l'`idOriginal` des grilles). La reprise d'un autre trimestre n'en passe pas.
+    if (alignementBiblio.idOriginal) entree.idOriginal = alignementBiblio.idOriginal;
+    index.cartes.push(entree);
 
     // Deep-clone les données de la carte — TOUT le contenu, mémos compris (28 nov. 2026) :
     // c'est le chemin de la reprise d'un trimestre et de « Utiliser dans ce trimestre ». Un
@@ -386,6 +390,24 @@ function importerDepuisBibliotheque(alignementBiblio) {
  * @param {{avecMemos?: boolean}} [options]
  * @returns {Object|null} { nom, dateCreation, donnees: { compteur, compteurLiens, noeuds, liens[, memos] } }
  */
+/**
+ * #1165 (décision de Grégoire du 9 déc. 2026, 18 h 22) — « Garder dans ma bibliothèque → » lie la carte du
+ * trimestre à son exemplaire : son entrée d'index le nomme (`idOriginal`), comme une carte ramenée par
+ * « ← Utiliser ». Le nom vit côté trimestre parce que l'`id` d'une carte (`carte_<n>`) se répète d'un trimestre
+ * à l'autre : nommé côté bibliothèque, il lierait l'exemplaire à la `carte_1` de chaque trimestre. N'écrit que
+ * l'entrée de cette carte ; son contenu ne change pas.
+ * @returns {boolean} false si la carte n'est pas dans ce trimestre
+ */
+function lierCarteAExemplaire(carteId, exemplaireId) {
+    var donnees = getDonnees();
+    var cartes = (donnees && donnees.index && donnees.index.cartes) || [];
+    var entree = cartes.find(function (c) { return c && c.id === carteId; });
+    if (!entree || !exemplaireId) return false;
+    entree.idOriginal = exemplaireId;
+    setDonnees(donnees);
+    return true;
+}
+
 function exporterCartePourBibliotheque(carteId, options) {
     var donnees = getDonnees();
     if (!donnees || !donnees.cartes || !donnees.cartes[carteId]) return null;
@@ -623,6 +645,7 @@ window.planificationDonnees = {
     initialiserSiNecessaire: initialiserSiNecessaire,
     migrerDonneesProto: migrerDonneesProto,
     importerDepuisBibliotheque: importerDepuisBibliotheque,
+    lierCarteAExemplaire: lierCarteAExemplaire,   // #1165
     exporterCartePourBibliotheque: exporterCartePourBibliotheque,
     listerTrimestresAvecCartes: listerTrimestresAvecCartes,
     listerReprisesPourCours: listerReprisesPourCours,
