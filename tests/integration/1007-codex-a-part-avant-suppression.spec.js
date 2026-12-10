@@ -359,7 +359,8 @@ test.describe('#1007 — avant de supprimer, un codex à part', () => {
         await verifierFenetreDuCodexAPart(page, PHRASE_X1);
         await cliquerDansFenetre(page, 'Écrire le codex à part');
         const echec = await attendreFenetre(page, 'Codex à part non écrit');
-        expect(echec.texte).toMatch(/^Le fichier \(environ \d+ (Ko|Mo)\) n'a pas été enregistré : rien n'a été supprimé\. Si ça se répète, utilise « Signaler un bug » : le détail y sera\.$/);
+        // 10 déc. 2026 : la phrase de l'espace libre (641a48bcf) s'ajoute au message d'échec.
+        expect(echec.texte).toMatch(/^Le fichier \(environ \d+ (Ko|Mo)\) n'a pas été enregistré : rien n'a été supprimé\. Si la feuille de partage est restée vide, vérifie l'espace libre de ton iPad \(Réglages › Général › Stockage\)\. Si ça se répète, utilise « Signaler un bug » : le détail y sera\.$/);
         expect(echec.boutons).toEqual(['Fermer', 'Télécharger à la place', 'Réessayer']);
         await cliquerDansFenetre(page, 'Fermer');
         await aucuneFenetre(page);
