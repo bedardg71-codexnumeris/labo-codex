@@ -152,11 +152,11 @@ describe('N3 · la navigation de la vue, dans le bandeau', () => {
         expect(onglets()).toEqual([['Dossiers', false, null], ['Réglages du service', true, 'true']]);
         expect(bas.hidden).toBe(false);
         expect(bas.attrs['aria-label']).toBe('Réglages du service');
-        expect(rangee()).toEqual([['Processus', true, 'page'], ['Échelle', false, null], ['Interventions', false, null]]);
+        expect(rangee()).toEqual([['Processus', true, 'page'], ['Échelle', false, null], ['Codes', false, null], ['Interventions', false, null]]);   // ↻ 10 déc. 2026, ortho lot 4 : « Codes »
         V.aller('echelle');
-        expect(rangee()).toEqual([['Processus', false, null], ['Échelle', true, 'page'], ['Interventions', false, null]]);
+        expect(rangee()).toEqual([['Processus', false, null], ['Échelle', true, 'page'], ['Codes', false, null], ['Interventions', false, null]]);   // ↻ 10 déc. 2026, ortho lot 4 : « Codes »
         V.aller('interventions');
-        expect(rangee().map((x) => x[2])).toEqual([null, null, 'page']);
+        expect(rangee().map((x) => x[2])).toEqual([null, null, null, 'page']);   // ↻ 10 déc. 2026, ortho lot 4 : « Codes »
         // Hors de la vue (l'Aide, ouverte par le menu) : les onglets restent, aucun n'est actif ; la deuxième rangée se cache.
         V.horsDeLaVue();
         expect(onglets()).toEqual([['Dossiers', false, null], ['Réglages du service', false, null]]);
@@ -171,9 +171,9 @@ describe('N3 · la navigation de la vue, dans le bandeau', () => {
         V.aller('echelle');
         const doc = lire(haut.innerHTML + bas.innerHTML);
         const boutons = Array.from(doc.querySelectorAll('button'));
-        expect(boutons).toHaveLength(5);
+        expect(boutons).toHaveLength(6);   // ↻ 10 déc. 2026, ortho lot 4 : « Codes »
         expect(boutons.every((b) => b.getAttribute('data-action') === 'VueOrthopedagogie.aller')).toBe(true);
-        expect(boutons.map((b) => b.getAttribute('data-param'))).toEqual(['dossiers', 'processus', 'processus', 'echelle', 'interventions']);
+        expect(boutons.map((b) => b.getAttribute('data-param'))).toEqual(['dossiers', 'processus', 'processus', 'echelle', 'codes', 'interventions']);   // ↻ 10 déc. 2026, ortho lot 4 : « Codes »
         expect(Array.from(doc.querySelectorAll('*')).some((el) => Array.from(el.attributes).some((a) => /^on/i.test(a.name)))).toBe(false);
     });
 });

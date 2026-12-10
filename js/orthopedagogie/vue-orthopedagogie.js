@@ -179,11 +179,52 @@
         champNomCorrige: (nom) => `Nouveau nom pour « ${nom} »`,                                     // T186
         aideCorriger: 'Le nom change dans chaque dossier où il paraît, épisodes fermés compris. Le besoin, les dates et les séances ne changent pas.',   // T187
         boutonNom: 'Enregistrer le nom',                                                             // T188
-        faitNom: (n) => (n === 1 ? 'Nom corrigé dans 1 intervention.' : `Nom corrigé dans ${n} interventions.`)   // T189
+        faitNom: (n) => (n === 1 ? 'Nom corrigé dans 1 intervention.' : `Nom corrigé dans ${n} interventions.`),   // T189
+        // ===== Lot 4 (10 déc. 2026) : les codes d'une copie et le diagnostic erreurs-mots, sans note. PROPOSÉS, numérotés
+        // dans plans de travail/TEXTES-2026-12-10-ortho-lot-4-codes-sur-copie.md (T201 à T212 : les refus, dossiers-service.js).
+        sousCodes: 'Codes',                                                                          // T213
+        titreCodes: 'Grille de codes',                                                               // T214
+        introCodes: 'Les codes que tu poses sur une copie, chacun avec son nom. La famille est facultative : elle regroupe des codes dans le diagnostic. Aucun code ne devient une note.',   // T215
+        aucunCode: 'Aucun code pour l\'instant. Ajoute le premier.',                                  // T216
+        champCodeCopie: 'Code',                                                                      // T217
+        champNomCode: 'Nom',                                                                         // T218
+        champFamille: 'Famille (facultative)',                                                       // T219
+        codeRang: (n) => `Code ${n}`,                                                                // T220
+        ajouterCode: 'Ajouter un code',                                                              // T221
+        champSeuil: 'Seuil du diagnostic',                                                           // T222
+        seuilAvant: '1 erreur aux',                                                                  // T223
+        seuilApres: 'mots',                                                                          // T224
+        aideSeuil: '30 mots d\'office, comme à l\'épreuve uniforme de français. Il se lit à côté du rapport de chaque copie.',   // T225
+        boutonCodes: 'Enregistrer la grille',                                                        // T226
+        faitCodes: 'Grille de codes enregistrée.',                                                   // T227
+        // Le relevé d'une copie, dans le dossier
+        titreReleves: 'Copies relevées',                                                             // T228
+        aucunReleve: 'Aucune copie relevée pour l\'instant.',                                         // T229
+        releverCopie: 'Relever une copie',                                                           // T230
+        titreReleve: 'Relever les codes d\'une copie',                                                // T231
+        champMots: 'Nombre de mots de la copie',                                                     // T232
+        champSeanceReleve: 'Séance',                                                                 // T233
+        aucuneSeanceReleve: 'Aucune séance',                                                         // T234
+        champComptes: 'Combien de fois chaque code',                                                 // T235
+        champRemarqueReleve: 'Remarque (facultative)',                                               // T236
+        boutonReleve: 'Enregistrer le relevé',                                                       // T237
+        sansCodesReleve: 'Ta grille de codes est vide. Monte-la d\'abord, puis reviens relever la copie.',   // T238
+        allerCodes: 'Monter ma grille de codes',                                                     // T239
+        faitReleve: 'Copie relevée.',                                                                // T240
+        faitAnnulationReleve: 'Relevé annulé. Il reste au dossier, barré.',                          // T241
+        // Le diagnostic : le rapport erreurs-mots, jamais une note. L'arrondi est à l'unité (à confirmer par Grégoire).
+        unErreurAux: (motsParErreur) => { const n = Math.round(motsParErreur); return n <= 1 ? '1 erreur par mot' : `1 erreur aux ${n} mots`; },   // T242
+        aucuneErreur: (mots) => `Aucune erreur sur ${mots} mots`,                                    // T243
+        seuil: (n) => `Seuil : 1 erreur aux ${n} mots`,                                              // T244
+        motsEtErreurs: (mots, erreurs) => `${mots} mots, ${erreurs === 0 ? 'aucune erreur' : erreurs === 1 ? '1 erreur' : `${erreurs} erreurs`}`,   // T245
+        parCode: 'Par code',                                                                         // T246
+        parFamille: 'Par famille',                                                                   // T247
+        foisCode: (n) => (n === 0 ? 'aucune' : n === 1 ? '1 fois' : `${n} fois`),                    // T248
+        diagnosticLibelle: 'Rapport erreurs-mots'                                                    // T249
     });
 
     /** Les écrans de la vue, par onglet du bandeau. */
-    const ECRANS_REGLAGES = Object.freeze(['processus', 'echelle', 'interventions']);
+    const ECRANS_REGLAGES = Object.freeze(['processus', 'echelle', 'codes', 'interventions']);   // ↻ lot 4 (10 déc. 2026) : « Codes »
 
     /** La valeur du menu « Niveau » qui veut dire « aucun niveau » : un choix explicite, jamais le départ du menu. */
     const SANS_NIVEAU = '__remarque';
@@ -197,6 +238,7 @@
     let _formulaire = null;         // null | { type: 'seance' | 'observation' | 'processus' | 'intervention' | 'fermer' | 'ouvrirEpisode' | 'terminer' | 'nom', … le brouillon }
     let _ouverts = new Set();       // les replis ouverts (`data-repli`), relus à l'écran avant chaque rendu : un rendu ne les referme pas
     let _echelleBrouillon = null;   // les lignes de l'échelle en cours de saisie, ou null (celles du service)
+    let _codesBrouillon = null;     // lot 4 : les lignes de la grille de codes en cours de saisie ({ lignes, seuil }), ou null (celles du service)
     let _annulation = null;         // l'observation dont on a demandé l'annulation : elle se fait au second geste
     let _message = null;            // { type: 'succes' | 'erreur', texte }
     let _focus = null;              // l'id à qui rendre le focus après le rendu
@@ -279,7 +321,7 @@
     /** La deuxième rangée : sous « Réglages du service » seulement ; sous « Dossiers », rien. Pure. */
     function construireSousNavigationHTML(dansLaVue) {
         if (dansLaVue === false || ongletDe(_ecran) !== 'reglages') return '';
-        const mots = { processus: MOTS.sousProcessus, echelle: MOTS.sousEchelle, interventions: MOTS.sousInterventions };
+        const mots = { processus: MOTS.sousProcessus, echelle: MOTS.sousEchelle, codes: MOTS.sousCodes, interventions: MOTS.sousInterventions };
         return ECRANS_REGLAGES.map(e => _boutonNav(e, mots[e], _ecran === e, _ecran === e ? 'page' : '')).join('');
     }
 
@@ -444,15 +486,17 @@
     function _gestesEpisodeHTML(enCours, dernierFerme) {
         const seance = `<button type="button" class="btn${enCours ? ' btn-principal' : ''}" id="ortho-btn-seance" data-action="VueOrthopedagogie.ouvrirSeance">${esc(MOTS.inscrireSeance)}</button>`;
         const observation = `<button type="button" class="btn" id="ortho-btn-observation" data-action="VueOrthopedagogie.ouvrirObservation">${esc(MOTS.inscrireObservation)}</button>`;
+        // Lot 4 (10 déc. 2026) : relever les codes d'une copie.
+        const releve = `<button type="button" class="btn" id="ortho-btn-releve" data-action="VueOrthopedagogie.ouvrirReleve">${esc(MOTS.releverCopie)}</button>`;
         if (enCours) {
-            return `<div class="ortho-gestes" id="ortho-gestes-dossier">${seance}${observation}
+            return `<div class="ortho-gestes" id="ortho-gestes-dossier">${seance}${observation}${releve}
                 <button type="button" class="btn" id="ortho-btn-intervention" data-action="VueOrthopedagogie.ouvrirIntervention">${esc(MOTS.ajouterIntervention)}</button>
                 <button type="button" class="btn" id="ortho-btn-fermer-episode" data-action="VueOrthopedagogie.ouvrirFermer">${esc(MOTS.fermerEpisode)}</button></div>`;
         }
         const rouvrir = dernierFerme ? `<button type="button" class="btn" id="ortho-btn-rouvrir" data-action="VueOrthopedagogie.rouvrirEpisode" data-param="${esc(dernierFerme.episode.id)}">${esc(MOTS.rouvrirDernier(dateEnMots(dernierFerme.episode.fin)))}</button>` : '';
         return `<div class="ortho-gestes" id="ortho-gestes-dossier">
             <button type="button" class="btn btn-principal" id="ortho-btn-ouvrir-episode" data-action="VueOrthopedagogie.ouvrirNouvelEpisode">${esc(MOTS.ouvrirEpisode)}</button>
-            ${rouvrir}${seance}${observation}</div>`;
+            ${rouvrir}${seance}${observation}${releve}</div>`;
     }
 
     /** Le bloc du haut : l'épisode en cours (sa date de début, ses gestes, son contenu), ou le mot « aucun épisode en cours ». */
@@ -518,6 +562,7 @@
         if (f.type === 'seance') return _formulaireSeanceHTML(lu);
         if (f.type === 'observation') return _formulaireObservationHTML(service, lu);
         if (f.type === 'intervention') return _formulaireInterventionHTML(service);
+        if (f.type === 'releve') return _formulaireReleveHTML(service, lu);
         if (f.type === 'fermer') return _formulaireDateHTML({ id: 'ortho-form-fermer', titre: MOTS.titreFermer, aide: MOTS.aideFermer, champ: MOTS.champFin, action: 'VueOrthopedagogie.fermerEpisode', bouton: MOTS.fermerEpisode });
         if (f.type === 'ouvrirEpisode') return _formulaireDateHTML({ id: 'ortho-form-ouvrir-episode', titre: MOTS.titreOuvrirEpisode, champ: MOTS.champDebut, action: 'VueOrthopedagogie.ouvrirEpisode', bouton: MOTS.boutonOuvrirEpisode });
         if (f.type === 'terminer') return _formulaireDateHTML({ id: 'ortho-form-terminer', titre: MOTS.titreTerminer(f.nom), aide: MOTS.aideTerminer, champ: MOTS.champFin, action: 'VueOrthopedagogie.terminerIntervention', bouton: MOTS.boutonTerminer });
@@ -596,7 +641,110 @@
             </section>
             ${_blocEpisodeHTML(lu, range, _formulaireDuDossierHTML(range, lu))}
             <section class="ortho-bloc" aria-labelledby="ortho-t-processus"><h3 id="ortho-t-processus" class="ortho-sous-titre">${esc(MOTS.titreProcessus)}</h3>${_processusHTML(lu)}</section>
+            ${_relevesHTML(range, d.id)}
             ${_episodesFermesHTML(lu, range)}`;
+    }
+
+    /* ---------- Lot 4 (10 déc. 2026) : les codes d'une copie, le relevé, le diagnostic erreurs-mots ---------- */
+
+    /** Le rapport au total d'un diagnostic, en mots : « 1 erreur aux N mots », ou « Aucune erreur sur N mots ». */
+    function _rapportEnMots(d) {
+        return d.motsParErreur === null ? MOTS.aucuneErreur(d.mots) : MOTS.unErreurAux(d.motsParErreur);
+    }
+
+    /** Le geste d'un relevé : « Annuler », puis le second geste ; annulé, le mot le dit. */
+    function _gesteDeReleveHTML(id, annule) {
+        if (annule) return `<span class="ortho-etiquette-annulee">${esc(MOTS.annulee)}</span>`;
+        if (_annulation === id) {
+            return `<span class="ortho-trace-gestes"><button type="button" class="btn btn-secondaire" id="ortho-confirmer-${esc(id)}" data-action="VueOrthopedagogie.confirmerAnnulationReleve" data-param="${esc(id)}">${esc(MOTS.confirmerAnnulation)}</button>
+                <button type="button" class="btn" data-action="VueOrthopedagogie.garder">${esc(MOTS.garder)}</button></span>`;
+        }
+        return `<span class="ortho-trace-gestes"><button type="button" class="ortho-lien" data-action="VueOrthopedagogie.demanderAnnulation" data-param="${esc(id)}">${esc(MOTS.annuler)}</button></span>`;
+    }
+
+    /**
+     * Le détail d'un diagnostic, en UN tableau (les colonnes s'alignent) : par code (chaque code de la grille du moment,
+     * 0 compris), puis, s'il y en a, par famille nommée. Le titre du repli dit déjà « Par code » : la légende du tableau
+     * est pour le lecteur d'écran.
+     */
+    function _detailDiagnosticHTML(d) {
+        const ligne = (attr, tete, nom, nombre, rapport) => `<tr ${attr}><th scope="row">${tete}</th><td>${nom}</td><td>${esc(MOTS.foisCode(nombre))}</td><td>${rapport === null ? '' : esc(MOTS.unErreurAux(rapport))}</td></tr>`;
+        const codes = d.parCode.map(c => ligne(`data-code-compte="${esc(c.codeId)}"`, `<span class="ortho-code-pastille">${esc(c.code)}</span>`, esc(c.nom), c.nombre, c.motsParErreur)).join('');
+        const familles = d.parFamille.map(f => ligne('data-famille-compte', '', esc(f.famille), f.nombre, f.motsParErreur)).join('');
+        return `<table class="ortho-table-codes"><caption class="u-lecteur-ecran">${esc(MOTS.parCode)}</caption><tbody>${codes}</tbody>
+            ${familles ? `<tbody class="ortho-table-familles"><tr><th scope="rowgroup" colspan="4" class="ortho-libelle-discret">${esc(MOTS.parFamille)}</th></tr>${familles}</tbody>` : ''}</table>`;
+    }
+
+    /** « Copies relevées » : les relevés du dossier, du plus récent au plus ancien ; le rapport au total à côté du seuil. */
+    function _relevesHTML(range, dossierId) {
+        const lus = DS().relevesDuDossier(range, dossierId);
+        const corps = lus.length ? `<ol class="ortho-journal" id="ortho-liste-releves">${lus.map(x => {
+            const r = x.releve, d = x.diagnostic;
+            return `<li class="ortho-journal-entree ortho-releve${x.annule ? ' ortho-trace-annulee' : ''}" data-releve="${esc(r.id)}">
+                <div class="ortho-trace-tete"><span class="ortho-trace-date">${esc(dateEnMots(r.date))}</span>
+                    <span class="ortho-ligne-detail">${esc(MOTS.motsEtErreurs(d.mots, d.erreurs))}</span>${_gesteDeReleveHTML(r.id, x.annule)}</div>
+                <p class="ortho-rapport"><span class="ortho-libelle-discret">${esc(MOTS.diagnosticLibelle)}</span>
+                    <strong class="ortho-rapport-total">${esc(_rapportEnMots(d))}</strong>
+                    <span class="ortho-rapport-seuil">${esc(MOTS.seuil(d.seuil))}</span></p>
+                ${r.remarque ? `<p class="ortho-trace-texte">${esc(r.remarque)}</p>` : ''}
+                ${_repliHTML('releve-' + r.id, esc(MOTS.parCode), _detailDiagnosticHTML(d), 'ortho-releve-detail')}</li>`;
+        }).join('')}</ol>` : `<p class="ortho-vide">${esc(MOTS.aucunReleve)}</p>`;
+        return `<section class="ortho-bloc" id="ortho-releves" aria-labelledby="ortho-t-releves"><h3 id="ortho-t-releves" class="ortho-sous-titre">${esc(MOTS.titreReleves)}</h3>${corps}</section>`;
+    }
+
+    /** Le formulaire du relevé : la séance (facultative) ou la date, le nombre de mots, le compte de chaque code, une remarque. */
+    function _formulaireReleveHTML(range, lu) {
+        const f = _formulaire;
+        const codes = DS().codesDuService(range);
+        if (!codes.length) {
+            return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-releve"><h4 class="ortho-titre-partie" id="ortho-t-form">${esc(MOTS.titreReleve)}</h4>
+                <p class="ortho-vide">${esc(MOTS.sansCodesReleve)}</p>
+                <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.aller" data-param="codes">${esc(MOTS.allerCodes)}</button>
+                    <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.fermer)}</button></div></div>`;
+        }
+        const seances = DS().seancesDuDossier(lu.dossier).map(x => x.seance).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        const menu = seances.length ? `<div class="groupe-form"><label for="ortho-releve-seance">${esc(MOTS.champSeanceReleve)}</label>
+            <select id="ortho-releve-seance" class="controle-form"><option value="">${esc(MOTS.aucuneSeanceReleve)}</option>
+                ${seances.map(x => `<option value="${esc(x.id)}"${f.seanceId === x.id ? ' selected' : ''}>${esc(MOTS.seanceDu(dateEnMots(x.date)))}</option>`).join('')}</select></div>` : '';
+        const comptes = codes.map(c => `<label class="ortho-compte"><span class="ortho-code-pastille">${esc(c.code)}</span> <span class="ortho-compte-nom">${esc(c.nom)}</span>
+                <input type="number" class="controle-form ortho-champ-compte" min="0" max="${DS().COMPTE_MAX}" step="1" inputmode="numeric" data-ortho-compte="${esc(c.id)}" value="${esc(f.comptes[c.id] == null ? '' : f.comptes[c.id])}" placeholder="0"></label>`).join('');
+        return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-releve"><h4 class="ortho-titre-partie" id="ortho-t-form">${esc(MOTS.titreReleve)}</h4>
+            ${menu}
+            <div class="groupe-form"><label for="ortho-releve-date">${esc(MOTS.champDate)}</label>
+                <input type="date" id="ortho-releve-date" class="controle-form ortho-champ-date" value="${esc(f.date)}"></div>
+            <div class="groupe-form"><label for="ortho-releve-mots">${esc(MOTS.champMots)}</label>
+                <input type="number" id="ortho-releve-mots" class="controle-form ortho-champ-compte" min="1" max="${DS().MOTS_MAX}" step="1" inputmode="numeric" value="${esc(f.mots)}"></div>
+            <fieldset class="ortho-comptes"><legend>${esc(MOTS.champComptes)}</legend>${comptes}</fieldset>
+            <div class="groupe-form"><label for="ortho-releve-remarque">${esc(MOTS.champRemarqueReleve)}</label>
+                <textarea id="ortho-releve-remarque" class="controle-form" rows="2" maxlength="${DS().LONGUEUR_REMARQUE_RELEVE}">${esc(f.remarque)}</textarea></div>
+            <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.enregistrerReleve">${esc(MOTS.boutonReleve)}</button>
+                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.fermer)}</button></div></div>`;
+    }
+
+    /** Les lignes de la grille et le seuil : le brouillon s'il y en a un, sinon ce qui est rangé. */
+    function _lignesCodes(range) {
+        if (_codesBrouillon) return _codesBrouillon;
+        return { lignes: DS().codesDuService(range).map(c => ({ id: c.id, code: c.code, nom: c.nom, famille: c.famille || '' })), seuil: String(DS().seuilDuService(range)) };
+    }
+
+    /** « Codes » : la grille de codes du service (un code, un nom, une famille facultative) et le seuil du diagnostic. */
+    function _ecranCodesHTML(range) {
+        const b = _lignesCodes(range);
+        const lignes = b.lignes.map((c, i) => `<li class="ortho-niveau-ligne ortho-code-ligne"><span class="ortho-libelle-discret">${esc(MOTS.codeRang(i + 1))}</span>
+            <label class="ortho-niveau-champ ortho-niveau-code"><span>${esc(MOTS.champCodeCopie)}</span><input type="text" class="controle-form" data-ortho-code-copie="${i}" data-ortho-id="${esc(c.id || '')}" maxlength="${DS().LONGUEUR_CODE_COPIE}" autocapitalize="characters" spellcheck="false" value="${esc(c.code)}"></label>
+            <label class="ortho-niveau-champ ortho-niveau-nom"><span>${esc(MOTS.champNomCode)}</span><input type="text" class="controle-form" data-ortho-nom-code="${i}" maxlength="${DS().LONGUEUR_NOM_CODE}" value="${esc(c.nom)}"></label>
+            <label class="ortho-niveau-champ ortho-code-famille"><span>${esc(MOTS.champFamille)}</span><input type="text" class="controle-form" data-ortho-famille="${i}" maxlength="${DS().LONGUEUR_FAMILLE}" value="${esc(c.famille)}"></label>
+            <button type="button" class="btn" data-action="VueOrthopedagogie.retirerCode" data-param="c${i}">${esc(MOTS.retirer)}</button></li>`).join('');
+        return `<section class="ortho-bloc" aria-labelledby="ortho-t-codes"><h3 id="ortho-t-codes" class="ortho-sous-titre" tabindex="-1">${esc(MOTS.titreCodes)}</h3>
+                <p class="ortho-intro">${esc(MOTS.introCodes)}</p>
+                ${b.lignes.length ? `<ol class="ortho-echelle" id="ortho-codes">${lignes}</ol>` : `<p class="ortho-vide">${esc(MOTS.aucunCode)}</p>`}
+                <div class="ortho-gestes"><button type="button" class="btn" id="ortho-btn-ajouter-code" data-action="VueOrthopedagogie.ajouterCode">${esc(MOTS.ajouterCode)}</button></div>
+                <div class="groupe-form ortho-seuil"><label for="ortho-seuil">${esc(MOTS.champSeuil)}</label>
+                    <span class="ortho-seuil-ligne"><span>${esc(MOTS.seuilAvant)}</span>
+                    <input type="number" id="ortho-seuil" class="controle-form ortho-champ-compte" min="1" max="${DS().SEUIL_MAX}" step="1" inputmode="numeric" value="${esc(b.seuil)}" aria-describedby="ortho-aide-seuil">
+                    <span>${esc(MOTS.seuilApres)}</span></span>
+                    <p class="ortho-aide" id="ortho-aide-seuil">${esc(MOTS.aideSeuil)}</p></div>
+                <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.enregistrerCodes">${esc(MOTS.boutonCodes)}</button></div></section>`;
     }
 
     /* ---------- Les trois écrans de « Réglages du service » : « Processus », « Échelle », « Interventions » ---------- */
@@ -677,6 +825,7 @@
             : _ecran === 'dossier' ? _ecranDossierHTML(service, range)
             : _ecran === 'processus' ? _ecranProcessusHTML(range)
             : _ecran === 'echelle' ? _ecranEchelleHTML(range)
+            : _ecran === 'codes' ? _ecranCodesHTML(range)
             : _ecran === 'interventions' ? _ecranInterventionsHTML(range)
             : _ecranDossiersHTML(service, range);
         // `data-ortho-ecran` et `data-ortho-formulaire` : le TYPE d'écran, lu par le journal du rapport « Signaler » (js/rapport-bug.js). Des mots de code, jamais une donnée.
@@ -727,7 +876,7 @@
         _ecran = ecran === 'accueil' ? 'accueil' : ECRANS_REGLAGES.indexOf(ecran) !== -1 ? ecran : 'dossiers';
         _semaine = 0;
         if (_requetes && typeof _requetes.montrer === 'function') _requetes.montrer();
-        _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null;
+        _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null; _codesBrouillon = null;
         _focus = 'ortho-titre';
         rendre();
         window.scrollTo(0, 0);
@@ -1052,6 +1201,91 @@
         rendre();
     }
 
+    /* ---------- Lot 4 (10 déc. 2026) : la grille de codes, le relevé d'une copie ---------- */
+
+    /** Les lignes de la grille et le seuil tels qu'ils sont à l'écran, gardés en brouillon (rien n'est écrit). */
+    function _lireCodes() {
+        if (!_hote || _ecran !== 'codes') return;
+        const champs = _hote.querySelectorAll('[data-ortho-code-copie]');
+        const lignes = [];
+        champs.forEach((c, i) => {
+            const nom = _hote.querySelector(`[data-ortho-nom-code="${i}"]`);
+            const famille = _hote.querySelector(`[data-ortho-famille="${i}"]`);
+            lignes.push({ id: c.getAttribute('data-ortho-id') || null, code: c.value, nom: nom ? nom.value : '', famille: famille ? famille.value : '' });
+        });
+        const seuil = _hote.querySelector('#ortho-seuil');
+        _codesBrouillon = { lignes, seuil: seuil ? seuil.value : String(DS().seuilDuService(DS().lireService(_coursId()))) };
+    }
+
+    function ajouterCode() {
+        _lireCodes();
+        const b = _lignesCodes(DS().lireService(_coursId()));
+        _codesBrouillon = { lignes: b.lignes.concat([{ id: null, code: '', nom: '', famille: '' }]), seuil: b.seuil };
+        _message = null;
+        rendre();
+        const dernier = _hote.querySelector(`[data-ortho-code-copie="${_codesBrouillon.lignes.length - 1}"]`);
+        if (dernier) dernier.focus();
+    }
+
+    function retirerCode(param) {
+        _lireCodes();
+        const b = _lignesCodes(DS().lireService(_coursId()));
+        const lignes = b.lignes.slice();
+        lignes.splice(Number(String(param).slice(1)), 1);
+        _codesBrouillon = { lignes, seuil: b.seuil };
+        _message = null;
+        _focus = 'ortho-btn-ajouter-code';
+        rendre();
+    }
+
+    async function enregistrerCodes() {
+        _lireCodes();
+        const b = _lignesCodes(DS().lireService(_coursId()));
+        const r = await DS().enregistrerCodes(_coursId(), b.lignes, b.seuil);
+        if (!r.ok) { _direRefus(r); _focus = 'ortho-t-codes'; rendre(); return; }
+        _codesBrouillon = null;
+        _dire('succes', MOTS.faitCodes);
+        _focus = 'ortho-t-codes';
+        rendre();
+    }
+
+    function ouvrirReleve() {
+        _formulaire = { type: 'releve', date: DS().dateDuJour(), seanceId: '', mots: '', comptes: {}, remarque: '' };
+        _message = null; _annulation = null; _focus = 'ortho-releve-mots';
+        rendre();
+    }
+
+    function _lireReleve() {
+        const f = _formulaire;
+        f.seanceId = _valeur('ortho-releve-seance');
+        f.date = _valeur('ortho-releve-date');
+        f.mots = _valeur('ortho-releve-mots');
+        f.remarque = _valeur('ortho-releve-remarque');
+        f.comptes = {};
+        if (_hote) _hote.querySelectorAll('[data-ortho-compte]').forEach(el => { f.comptes[el.getAttribute('data-ortho-compte')] = el.value; });
+    }
+
+    async function enregistrerReleve() {
+        if (!_formulaire || _formulaire.type !== 'releve') return;
+        _lireReleve();
+        const f = _formulaire;
+        const r = await DS().releverCopie(_coursId(), { dossierId: _dossierId, seanceId: f.seanceId || null, date: f.date, mots: f.mots, comptes: f.comptes, remarque: f.remarque });
+        if (!r.ok) { _direRefus(r); _focus = 'ortho-releve-mots'; rendre(); return; }
+        _formulaire = null;
+        _ouverts.add('releve-' + r.releve.id);   // le détail du relevé neuf s'ouvre : c'est lui qu'on vient lire
+        _dire('succes', MOTS.faitReleve);
+        _focus = 'ortho-t-releves';
+        rendre();
+    }
+
+    async function confirmerAnnulationReleve(id) {
+        const r = await DS().annulerReleve(_coursId(), String(id));
+        _annulation = null;
+        if (!r.ok) _direRefus(r); else _dire('succes', MOTS.faitAnnulationReleve);
+        _focus = 'ortho-t-releves';
+        rendre();
+    }
+
     /* ------------------------------------------------------------------ L'hôte */
 
     /** La vue montée dans l'hôte donné. Un autre service que le précédent : la vue repart de ses dossiers. */
@@ -1059,7 +1293,7 @@
         const avant = _coursId();
         _hote = hote;
         _requetes = requetes || null;
-        if (_coursId() !== avant) { _ecran = 'accueil'; _semaine = 0; _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null; }
+        if (_coursId() !== avant) { _ecran = 'accueil'; _semaine = 0; _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null; _codesBrouillon = null; }
         rendre();
     }
 
@@ -1070,7 +1304,7 @@
         if (b.haut) b.haut.innerHTML = '';   // security-ok: chaîne vide
         if (b.bas) { b.bas.innerHTML = ''; b.bas.hidden = true; }   // security-ok: chaîne vide
         _hote = null; _ouverts = new Set();
-        _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null;
+        _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null; _codesBrouillon = null;
     }
 
     window.VueOrthopedagogie = {
@@ -1081,6 +1315,7 @@
         ouvrirFermer, fermerEpisode, rouvrirEpisode, ouvrirNouvelEpisode, ouvrirEpisode,
         ouvrirIntervention, choisirSuggestion, ajouterIntervention, ouvrirTerminer, terminerIntervention, reprendreIntervention, rattacherSeance,
         ouvrirProcessus, enregistrerProcessus, ajouterNiveau, retirerNiveau, enregistrerEchelle,
-        ouvrirNom, enregistrerNom
+        ouvrirNom, enregistrerNom,
+        ajouterCode, retirerCode, enregistrerCodes, ouvrirReleve, enregistrerReleve, confirmerAnnulationReleve
     };
 })();
