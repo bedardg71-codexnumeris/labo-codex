@@ -83,19 +83,27 @@
         return true;
     }
 
-    /** L'id du cours actif (celui que portent les évaluations, `obtenirContexteCoursActif`), ou null. */
+    /**
+     * L'id du cours actif, ou null : `infoCours.id`, lu au stockage (l'id que la sauvegarde pose sur une évaluation,
+     * et celui que compare le filtre de cours des lectures). `obtenirContexteCoursActif` (modes.js) n'est pas exposé
+     * sur `window` : ne pas s'y fier ici (mesuré le 10 déc. 2026 sous Chromium).
+     */
     function _coursActifId() {
-        const contexte = (typeof obtenirContexteCoursActif === 'function') ? obtenirContexteCoursActif() : null;
-        return (contexte && contexte.id) ? String(contexte.id) : null;
+        const infoCours = db.getSync('infoCours', null);
+        return (infoCours && infoCours.id) ? String(infoCours.id) : null;
     }
 
     /**
      * #1043 — la clé où vivent les jugements d'un cours du trimestre actif. Sans cours : la clé du trimestre.
+     * SANS TRIMESTRE ACTIF (un espace où rien n'est encore créé), `cle()` rend le nom nu : tout se lit et s'écrit là,
+     * comme avant le lot, sans suffixe de cours. Il n'y a alors ni trimestre ni ancienne liste à protéger, et ce qui
+     * s'y écrit reste lu en repli une fois le premier trimestre créé.
      * @param {string|null} [coursId] - absent : le cours actif
      */
     function cleDuCours(coursId) {
-        const id = (coursId === undefined) ? _coursActifId() : coursId;
         const base = cle(CLE_JUGEMENTS);
+        if (base === CLE_JUGEMENTS) return base;
+        const id = (coursId === undefined) ? _coursActifId() : coursId;
         return id ? base + SUFFIXE_COURS + id : base;
     }
 
@@ -190,8 +198,8 @@
      * Écrit le jugement saisi pour un couple (pratique, étudiant), dans la clé du
      * COURS actif du trimestre actif (#1043). C'est le SEUL point d'écriture de la
      * collection (le calcul DEN-1 ne fait que lire). Appelé par l'UI de saisie du
-     * profil (DEN-2). L'ancienne clé nue n'est jamais écrite : sans trimestre ni
-     * cours actif, `cle()` la rendrait, et l'écriture est refusée.
+     * profil (DEN-2). Dès qu'un trimestre est actif, l'ancienne clé nue n'est
+     * plus jamais écrite (voir `cleDuCours` pour l'espace sans trimestre).
      *
      * @param {string} pratiqueId
      * @param {string} da
@@ -201,7 +209,6 @@
     function ecrireJugementDenotation(pratiqueId, da, saisie) {
         if (!pratiqueId || !da) return false;
         const cleCible = cleDuCours();
-        if (cleCible === CLE_JUGEMENTS) return false;   // #1043 : jamais l'ancienne clé
         const tout = _lireObjet(cleCible);
         if (!tout[pratiqueId]) tout[pratiqueId] = {};
         tout[pratiqueId][da] = {

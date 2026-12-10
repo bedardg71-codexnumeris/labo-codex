@@ -78,6 +78,8 @@ const ESPACE = {
     [T + '_jugementsDenotation']: { PR_TRIM: deux({ noteFinale: 71 }, { noteFinale: 72, justification: 'SECRET2' }) },
     [T + '_jugementsDenotation_c_C1']: { PR_TRIM: deux({ noteFinale: 81 }, { noteFinale: 82, justification: 'SECRET2' }), PR_VIDE: { [DEUX]: { noteFinale: 50 } } },
     [T + '_jugementsDenotation_c_C_AUTRE']: { PR_TRIM: { [UN]: { noteFinale: 99, justification: 'AUTRE_COURS' } } },
+    //   Selon le chemin qui a écrit `infoCours`, la clé porte l'id du groupe-cours au lieu de celui du cours : elle part aussi.
+    [T + '_jugementsDenotation_c_GC_UN']: { PR_TRIM: deux({ noteFinale: 61 }, { noteFinale: 62, justification: 'SECRET2' }) },
     // — un niveau de plus : { sommatif: { [da]: … }, dateCalcul }
     [T + '_indicesAssiduite']: { sommatif: deux({ taux: 0.9 }, { taux: 0.4 }), dateCalcul: '2031-10-01' },
     // — les rencontres : une avec les deux élèves, une avec le seul élève du groupe 2
@@ -307,9 +309,14 @@ describe('#1043 · l\'archive d\'un groupe n\'emporte que les jetons et les juge
         expect(JSON.stringify(donnees)).not.toContain('AUTRE_COURS');
     }, 20000);
 
+    it('une clé rangée sous l\'id du groupe-cours part avec son groupe, réduite à ses élèves', async () => {
+        const { donnees } = await archiverLeGroupe1();
+        expect(donnees[T + '_jugementsDenotation_c_GC_UN']).toEqual({ PR_TRIM: { [UN]: { noteFinale: 61 } } });
+    }, 20000);
+
     it('BREAK-TEST : sans la règle du cours, la clé d\'un autre cours partirait', async () => {
         const { donnees } = await archiverLeGroupe1({ muter: { 'js/reserve.js': (s) => s.replace(
-            "if (!coursId || nomCourt.substring(prefixeCours.length) !== String(coursId)) return null;", '') } });
+            "if (ids.indexOf(suffixe) === -1) return null;", '') } });
         expect(JSON.stringify(donnees)).toContain('AUTRE_COURS');
     }, 20000);
 });

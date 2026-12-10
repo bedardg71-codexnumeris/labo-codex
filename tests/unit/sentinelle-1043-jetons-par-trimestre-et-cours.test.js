@@ -51,7 +51,6 @@ function monter(depart = {}) {
     const globaux = {
         db, cle: win.cle, obtenirTrimestreId: win.obtenirTrimestreId,
         obtenirIdPratiqueActive: () => 'PR',
-        obtenirContexteCoursActif: () => (store.infoCours ? clone(store.infoCours) : null),
         alert: () => {}, notifications: { erreur() {}, succes() {}, info() {} }
     };
     chargerScript('js/evaluation-jetons.js', globaux, win);
@@ -252,5 +251,22 @@ describe('#1043 · D — l\'ancienne clé reste lisible en repli et n\'est jamai
         expect(saisies.length).toBe(4);
         expect(saisies.filter((s) => s.da === DA).map((s) => s.source).sort()).toEqual(['COURS_A', 'COURS_B', 'ancienne']);
         expect(saisies.filter((s) => s.da === AUTRE).map((s) => s.source)).toEqual(['ancienne']);
+    });
+});
+
+/* ============================================================== E. SANS TRIMESTRE ACTIF */
+describe('#1043 · E — un espace sans trimestre : tout se lit et s\'écrit comme avant le lot', () => {
+    it('le jugement s\'écrit et se relit sous le nom nu, sans suffixe de cours ; un trimestre créé ensuite le lit en repli', () => {
+        const m = monter();
+        m.store.trimestres.forEach((t) => { t.actif = false; });
+        expect(m.win.cle('jugementsDenotation')).toBe('jugementsDenotation');
+        expect(m.DEN.ecrireJugementDenotation('PR_DEN', DA, SAISIE)).toBe(true);
+        expect(m.ecrites).toEqual(['jugementsDenotation']);
+        expect(m.DEN.lireJugementDenotation('PR_DEN', DA).noteFinale).toBe(78);
+        expect(m.win.attribuerJetonPersonnalise(DA, 'delai', 'banc')).toBe(true);
+        expect(m.store.jetonsEtudiants[DA].delai).toBe(1);
+        m.aller('a2026', 'COURS_A');
+        expect(m.DEN.lireJugementDenotation('PR_DEN', DA).noteFinale).toBe(78);
+        expect(m.win.lireJetonsEtudiant(DA).delai).toBe(1);
     });
 });

@@ -308,10 +308,15 @@ function jetonsDeclares() {
      lectures (`obtenirDonneesSelonMode`, modes.js). Sans cours actif, tout le trimestre est compté, comme avant.
    =============================== */
 
-/** L'id du cours actif, celui que portent les évaluations (`obtenirContexteCoursActif`, modes.js), ou null. */
+/**
+ * L'id du cours actif, ou null : `infoCours.id`, lu au stockage. C'est l'id que la sauvegarde pose sur une évaluation
+ * (`obtenirCoursActifId`, cours.js) et celui que compare le filtre de cours des lectures (modes.js).
+ * ⚠ `obtenirContexteCoursActif` (modes.js) n'est PAS exposé sur `window` : un `typeof … === 'function'` y rend faux
+ * dans l'app et vrai sous un banc qui le fournit (mesuré le 10 déc. 2026 sous Chromium, le cours n'était jamais vu).
+ */
 function _coursActifDesJetons() {
-    const contexte = (typeof obtenirContexteCoursActif === 'function') ? obtenirContexteCoursActif() : null;
-    return (contexte && contexte.id) ? String(contexte.id) : null;
+    const infoCours = db.getSync('infoCours', null);
+    return (infoCours && infoCours.id) ? String(infoCours.id) : null;
 }
 
 /**
@@ -1073,10 +1078,14 @@ function obtenirStatutJetonsEtudiant(da) {
 const CLE_JETONS_ETUDIANTS = 'jetonsEtudiants';
 const SUFFIXE_COURS_JETONS = '_c_';
 
-/** La clé des jetons d'un cours du trimestre actif ; sans cours, la clé du trimestre. */
+/**
+ * La clé des jetons d'un cours du trimestre actif ; sans cours, la clé du trimestre. SANS TRIMESTRE ACTIF (un espace où
+ * rien n'est encore créé), `cle()` rend le nom nu : tout se lit et s'écrit là, comme avant le lot, sans suffixe de cours.
+ */
 function cleJetonsDuCours(coursId) {
-    const id = (coursId === undefined) ? _coursActifDesJetons() : coursId;
     const base = cle(CLE_JETONS_ETUDIANTS);
+    if (base === CLE_JETONS_ETUDIANTS) return base;
+    const id = (coursId === undefined) ? _coursActifDesJetons() : coursId;
     return id ? base + SUFFIXE_COURS_JETONS + id : base;
 }
 
@@ -1108,12 +1117,11 @@ function lireJetonsEtudiant(da) {
 
 /**
  * Écrit l'entrée d'un·e étudiant·e dans la clé du cours actif : l'entrée lue (héritage compris) est recopiée, modifiée
- * par `mutateur`, puis écrite. Jamais dans l'ancienne clé : sans trimestre ni cours actif, rien n'est écrit.
+ * par `mutateur`, puis écrite. Dès qu'un trimestre est actif, l'ancienne clé nue n'est plus jamais écrite.
  * @returns {boolean}
  */
 function _ecrireJetonsEtudiant(da, mutateur) {
     const cleCible = cleJetonsDuCours();
-    if (cleCible === CLE_JETONS_ETUDIANTS) return false;
     const entree = JSON.parse(JSON.stringify(lireJetonsEtudiant(da)));
     mutateur(entree);
     const jetons = _lireObjetJetons(cleCible);

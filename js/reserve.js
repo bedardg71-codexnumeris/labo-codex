@@ -107,18 +107,6 @@ var CLES_FILTRER_PAR_DA = [
     'jetonsEtudiants'
 ];
 
-// #1043 (10 déc. 2026) — les jetons et les jugements de dénotation sont rangés par trimestre ET par cours :
-// `<trim>_<nom>_c_<coursId>`. Seule la clé du COURS du groupe archivé part, réduite aux élèves du groupe.
-// `jugementsDenotation` (avec ou sans cours) est rangée par pratique puis par DA : `{ [pratiqueId]: { [da]: saisie } }`.
-// L'ANCIENNE clé nue (une liste pour tous les trimestres) ne part pas avec un groupe : elle n'y est jamais partie.
-var PREFIXES_PAR_COURS = [
-    'jetonsEtudiants_c_',
-    'jugementsDenotation_c_'
-];
-var CLES_PAR_PRATIQUE_PUIS_DA = [
-    'jugementsDenotation'
-];
-
 // Clés à NE PAS filtrer (partagées entre groupes du même cours/trimestre)
 var CLES_SANS_FILTRE = [
     'productions',
@@ -244,6 +232,18 @@ function _garderLesDA(objet, das) {
     return garde ? sortie : null;
 }
 
+// #1043 (10 déc. 2026) — les jetons et les jugements de dénotation sont rangés par trimestre ET par cours :
+// `<trim>_<nom>_c_<coursId>`. Seule la clé du COURS du groupe archivé part, réduite aux élèves du groupe.
+// `jugementsDenotation` (avec ou sans cours) est rangée par pratique puis par DA : `{ [pratiqueId]: { [da]: saisie } }`.
+// L'ANCIENNE clé nue (une liste pour tous les trimestres) ne part pas avec un groupe : elle n'y est jamais partie.
+var PREFIXES_PAR_COURS = [
+    'jetonsEtudiants_c_',
+    'jugementsDenotation_c_'
+];
+var CLES_PAR_PRATIQUE_PUIS_DA = [
+    'jugementsDenotation'
+];
+
 /** #1043 — `{ [pratiqueId]: { [da]: … } }` → la part des DA du groupe, pratique par pratique, ou null. */
 function _garderLesDAParPratique(objet, das) {
     if (!objet || typeof objet !== 'object' || Array.isArray(objet)) return null;
@@ -270,7 +270,11 @@ function _garderLesDAParPratique(objet, das) {
 function _filtrerParDA(nomCourt, valeur, das, coursId) {
     var prefixeCours = PREFIXES_PAR_COURS.filter(function(p) { return nomCourt.indexOf(p) === 0; })[0];
     if (prefixeCours) {
-        if (!coursId || nomCourt.substring(prefixeCours.length) !== String(coursId)) return null;
+        // Un ou plusieurs ids : selon le chemin qui a écrit `infoCours`, son `id` est celui du cours ou celui du
+        // groupe-cours (modes.js, `obtenirIdContexteActif`) ; la clé porte l'un ou l'autre.
+        var suffixe = nomCourt.substring(prefixeCours.length);
+        var ids = (Array.isArray(coursId) ? coursId : [coursId]).filter(Boolean).map(String);
+        if (ids.indexOf(suffixe) === -1) return null;
         nomCourt = prefixeCours.substring(0, prefixeCours.length - '_c_'.length);
     }
     if (CLES_PAR_PRATIQUE_PUIS_DA.indexOf(nomCourt) !== -1) return _garderLesDAParPratique(valeur, das);
@@ -891,7 +895,7 @@ async function _collecterDonnees(trimestre, gc, onProg) {
 
         // Clés à filtrer par DA
         if (classe === 'par-da') {
-            var partDuGroupe = _filtrerParDA(nomCourt, valeur, dasDuGroupe, gc.coursId);
+            var partDuGroupe = _filtrerParDA(nomCourt, valeur, dasDuGroupe, [gc.coursId, gc.id]);
             if (partDuGroupe) donnees[cleComplete] = partDuGroupe;
             continue;
         }
