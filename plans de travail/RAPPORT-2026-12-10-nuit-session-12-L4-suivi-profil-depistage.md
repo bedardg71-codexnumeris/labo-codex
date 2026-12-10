@@ -24,7 +24,7 @@ Périmées, mesurées : #1062 (l'écrivain retiré le 23 nov., #1304 ; stock gar
 ## Pour Grégoire (une question par ligne)
 
 1. #1054 : l'import des résultats et le rapport d'analyse marchent ; veux-tu qu'on les rende à l'Aide (il faut quelques phrases, à valider) ? **Réponse, 10 déc., 8 h 51 : oui ; deux puces posées telles quelles.**
-2. #1199 : quand deux groupes d'un même cours ont des échelles différentes, chaque groupe lit maintenant la sienne ; ça te convient (je l'ai jugé technique) ?
+2. #1199 : quand deux groupes d'un même cours ont des échelles différentes, chaque groupe lit maintenant la sienne ; ça te convient (je l'ai jugé technique) ? **Réponse, 10 déc., 8 h 58 : « Ça convient ».**
 3. #1084 : le cas « En consolidation » entre dans « en difficulté sur les fondamentaux », comme ton exemple du 13 oct. ; confirmes-tu qu'il compte dans ce total ?
 4. #1195 : dans un ancien trimestre rouvert, quelle grille de dépistage lire : celle du même nom, ou une grille désignée par trimestre ?
 5. #1084 7.19 : nommer la cause « Décrochage » à l'écran demande une phrase ; laquelle ?
