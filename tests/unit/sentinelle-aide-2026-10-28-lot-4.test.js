@@ -131,7 +131,9 @@ describe('#1152 lot 4 · les textes validés, mot pour mot, lus dans le fichier 
         // ↻ 2 déc. 2026 (orthopédagogie, lot 1) : le sous-onglet « Rencontres » s'appelle « Orthopédagogie » (décision de Grégoire) ; la
         // ligne de navigation de l'Aide le suit. Le fichier TEXTES reste intact : la retouche s'applique ici, et elle doit s'appliquer.
         expect(net(navigation)).toContain('Suivi → Rencontres');
-        expect(texteDe('rencontres')).toContain(net(navigation).replace('Suivi → Rencontres', 'Suivi → Orthopédagogie'));
+        // ↻ 10 déc. 2026 (services d'aide, Grégoire, 15 h 40) : le sous-onglet s'appelle « Services d’aide » et la porte de l'accueil
+        // demande « Tu offres un service d’aide ? ». Le texte validé du 2 déc. : plans de travail/TEXTES-2026-12-02-ortho-lot-1.md, n° 104.
+        expect(texteDe('rencontres')).toContain(net('Navigation : Suivi → Services d’aide, ou « Tu offres un service d’aide ? » sur la page d\'accueil'));
         expect(corps).toHaveLength(2);
         for (const g of corps) expect(texteDe('rencontres')).toContain(net(sansGras(g.join(' '))));
 

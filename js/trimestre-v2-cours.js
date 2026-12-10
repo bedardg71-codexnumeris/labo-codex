@@ -973,13 +973,21 @@ function changerNatureCoursV2() {
     _coursDevis().suivreNature();   // un service n'a pas de devis (lot du 28 nov. 2026)
     const btnCreer = document.getElementById('v2-btnCreerCours');
     if (btnCreer) btnCreer.textContent = mots.creer;     // lot E2 : « Créer le cours » / « Créer le service »
+    // 10 déc. 2026 : la spécialité ne paraît que pour un service adapté (« Orthopédagogie », seule pour l'instant).
+    const specialite = document.getElementById('v2-ligneSpecialiteService');
+    if (specialite) specialite.classList.toggle('u-hide', !service || _typeServiceFormCoursV2() === 'centre-aide');
+    const libelle = document.getElementById('v2-labelSpecialiteService');
+    if (libelle) libelle.textContent = motsNature('services-aide').specialite;
+    const option = document.getElementById('v2-optionSpecialiteOrtho');
+    if (option) option.textContent = motsNature('services-aide').specialiteOrtho;
 }
 
 /** Les options du menu Nature et sa phrase d'aide : le mot de chaque nature, depuis le point unique. */
 function _libellerMenuNatureCoursV2(select) {
     if (select && select.options) {
         // Lot A du centre d'aide : la troisième option porte la même valeur ('service') et son type dans `data-type-service`.
-        Array.from(select.options).forEach(opt => { opt.textContent = motNature({ nature: opt.value, typeService: _typeServiceDeLOption(opt) }); });
+        // 10 déc. 2026 : un menu où l'on CHOISIT dit le type (« Services adaptés », « Centre d’aide »), pas la spécialité.
+        Array.from(select.options).forEach(opt => { opt.textContent = (opt.value === 'service' && !_typeServiceDeLOption(opt)) ? motsNature('services-aide').typeAdaptes : motNature({ nature: opt.value, typeService: _typeServiceDeLOption(opt) }); });
     }
     const aide = document.getElementById('v2-aideNatureCours');
     if (aide) {

@@ -73,7 +73,7 @@ async function creerLeService(page, sombre) {
     if (sombre) { await page.locator('#btn-toggle-theme-nav').click(); await expect(page.locator('body')).not.toHaveClass(/mode-clair/); }
     await page.locator('#entete-menu-bouton').click();
     await page.locator('#menu-vue-etendue').click();
-    await page.locator('.accueil-porte', { hasText: 'Tu es orthopédagogue ?' }).getByRole('button', { name: 'Commencer' }).click();
+    await page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' }).getByRole('button', { name: 'Commencer' }).click();
     await page.locator('#rencontres-dateDebut').fill('2026-08-24');
     await page.locator('#rencontres-dateFin').fill('2026-12-18');
     await page.locator('#rencontres-nomService').fill('Aide en français (fictif)');

@@ -77,7 +77,7 @@ function afficherAccueil() {
  * relayés par Cowork, recopiés tels quels ; insécables devant « : », « ? » et « ! »). Le lien « Tutoriels » part.
  */
 // La question de l'orthopédagogue, que dit la porte du milieu : écrite une fois (sentinelle #846, B3).
-const QUESTION_ORTHOPEDAGOGUE = 'Tu es orthopédagogue ?';
+const QUESTION_SERVICE_AIDE = motsNature('services-aide').question;   // 10 déc. 2026 : « Tu offres un service d’aide ? » (point unique : mots-nature.js)
 
 /**
  * « À propos » se replie (Grégoire, 8 déc. 2026, 19 h 02) : ouvert la première fois, puis il garde le choix
@@ -98,7 +98,7 @@ function genererPortesCommencer() {
                         <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="commencerParLeTrimestre">Commencer</button>
                     </div>
                     <div class="accueil-porte">
-                        <div class="accueil-porte-titre">${QUESTION_ORTHOPEDAGOGUE}</div>
+                        <div class="accueil-porte-titre">${QUESTION_SERVICE_AIDE}</div>
                         <div class="accueil-porte-desc">Décris ton service : son nom, la liste de tes étudiant·es et les dates de ton trimestre.</div>
                         <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="naviguerAccueilCarte" data-param="suivi|suivi-rencontres">Commencer</button>
                     </div>
@@ -199,7 +199,7 @@ const TACHES = [
     { param: 'suivi|suivi-groupe', icone: 'ico-acc-line-chart', titre: 'Observer le groupe', desc: 'Assiduité, complétion, performance et dépistage des difficultés d’apprentissage.', chemin: 'Suivi › Groupe' },
     { param: 'suivi|suivi-profil', icone: 'ico-acc-profile', titre: 'Consulter un profil', desc: 'Engagement, travaux, progression et accompagnement.', chemin: 'Suivi › Profils' },
     { param: 'suivi|suivi-interventions', icone: 'ico-acc-pause-button', titre: 'Différencier les interventions', desc: 'Niveaux de besoin, rencontres et bilans.', chemin: 'Suivi › Interventions' },
-    { param: 'suivi|suivi-rencontres', icone: 'ico-acc-rencontres', titre: 'Organiser tes rencontres', desc: 'Service d’orthopédagogie : suivi en petit groupe ou en individuel.', chemin: 'Suivi › ' + motNature('service') }   // 2 déc. 2026 : le sous-onglet s'appelle « Orthopédagogie » (point unique : mots-nature.js)
+    { param: 'suivi|suivi-rencontres', icone: 'ico-acc-rencontres', titre: 'Organiser tes rencontres', desc: 'Service d’orthopédagogie : suivi en petit groupe ou en individuel.', chemin: 'Suivi › ' + motsNature('services-aide').parapluie }   // 2 déc. 2026 : le sous-onglet s'appelle « Orthopédagogie » (point unique : mots-nature.js)
 ];
 
 function genererTache(t) {

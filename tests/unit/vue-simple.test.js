@@ -100,7 +100,7 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         accueil: [],
         conception: ['materiel:Mon matériel', 'carte:Alignement', 'productions:Productions', 'grille-criteres:Grilles', 'echelle-performance:Échelles', 'retroactions:Cartouches', 'pratiques-notation:Pratiques'],
         calendrier: ['trimestre:Trimestre', 'vue:Calendrier'],
-        suivi: ['groupe:Groupe', 'liste:Étudiant·es', 'saisie:Présences', 'profil:Profils', 'interventions:Interventions', 'rencontres:Orthopédagogie', 'animation:Animation'],   // ↻ 2 déc. 2026 : « Rencontres » devient « Orthopédagogie » (autorisation de Grégoire, 9 h 42)
+        suivi: ['groupe:Groupe', 'liste:Étudiant·es', 'saisie:Présences', 'profil:Profils', 'interventions:Interventions', 'rencontres:Services d’aide', 'animation:Animation'],   // ↻ 2 déc. 2026 : « Rencontres » devient « Orthopédagogie » (autorisation de Grégoire, 9 h 42)
         // 11 nov. 2026 : « Tableau de notation » entre après « Liste » (Grégoire, 7 h 33 ; zone protégée ouverte par lui, 7 h 39).
         evaluations: ['importer:Préparer', 'liste:Liste', 'tableau:Tableau de notation', 'annoter:Annoter', 'exporter:Exporter'],
         labo: ['accompagnement:Observation', 'modelisation:Modélisation', 'comparateur:Exploration', 'rythme:Rythme', 'etudes:Études', 'bilan:Bilan', 'longitudinal:Suivi longitudinal'],
@@ -126,7 +126,9 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         // `afficherGuidageDemo`, autorisation de Grégoire, 13 h 46, pour ce retrait seulement). Base précédente : c7fc3466….
         // Réempreinte de config.js le 2 déc. 2026 : le libellé « Rencontres » devient « Orthopédagogie », ligne 80 (autorisation
         // de Grégoire, 9 h 42, pour ce changement seulement). Base précédente : config 0ed9d3e5….
-        expect(empreinte('js/config.js')).toBe('c8a45e9ab90768d4f6d1297634c224c2857d764f2ef7d16b3db7eaa8d6be3d10');
+        // Réempreinte de config.js le 10 déc. 2026 : le libellé « Orthopédagogie » devient « Services d’aide », même ligne
+        // (autorisation de Grégoire, 15 h 40, pour ce changement seulement). Base précédente : config c8a45e9a….
+        expect(empreinte('js/config.js')).toBe('cc10fd9b4c723a9f849577711698c75af30f027f6f017af7025262ff95488ebd');
         expect(empreinte('js/navigation.js')).toBe('2a38d8c9812628ce480818fe1b550f86f4f3babc161afd9825a67e2bbc8bde36');
     });
 

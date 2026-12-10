@@ -57,7 +57,7 @@ function afficherRencontres() {
     if (!conteneur) return;
     // 2 déc. 2026 (orthopédagogie, lot 1) : le sous-onglet s'appelle « Orthopédagogie » ; le mot vient du point unique.
     const titre = document.querySelector('#rencontres-titre > span');
-    if (titre) titre.textContent = motNature('service');
+    if (titre) titre.textContent = motsNature('services-aide').parapluie;   // 10 déc. 2026 : « Services d’aide »
 
     // Lot E3 (D3) : une rencontre en cours de création reste à l'écran au retour sur le sous-onglet
     // (elle était perdue en silence) ; la question de sortie ne peut pas être posée en partant,
@@ -196,11 +196,14 @@ function afficherTroisQuestions(conteneur, options) {
                     <label for="rencontres-nomService" class="label-formulaire">Nom du ${mots.objet} :</label>
                     <input type="text" id="rencontres-nomService" class="controle-form" required placeholder="Ex. Aide à la réussite en français">
                 </div>
-                <fieldset class="champ-formulaire u-m-0" id="rencontres-typeService">
-                    <legend class="label-formulaire">Type de service :</legend>
-                    <label><input type="radio" name="rencontres-typeService" value="" checked data-on-change="changerTypeServiceTroisQuestions"> ${echapperHtml(motsNature({ nature: 'service' }).nature)}</label>
-                    <label><input type="radio" name="rencontres-typeService" value="centre-aide" data-on-change="changerTypeServiceTroisQuestions"> ${echapperHtml(motsNature({ nature: 'service', typeService: 'centre-aide' }).nature)}</label>
-                </fieldset>
+                <div class="champ-formulaire" id="rencontres-typeService" role="radiogroup" aria-labelledby="rencontres-typeService-titre">
+                    <span class="label-formulaire" id="rencontres-typeService-titre">Type de service :</span>
+                    <div class="u-flex-gap-20 u-flex-wrap">
+                    <label><input type="radio" name="rencontres-typeService" value="" checked data-on-change="changerTypeServiceTroisQuestions"> ${echapperHtml(motsNature('services-aide').typeAdaptes)}</label>
+                    <label><input type="radio" name="rencontres-typeService" value="centre-aide" data-on-change="changerTypeServiceTroisQuestions"> ${echapperHtml(motNature({ nature: 'service', typeService: 'centre-aide' }))}</label>
+                    </div>
+                </div>
+                ${_specialiteHTML('rencontres-specialite')}
             </div>
             <div class="carte u-mb-15">
                 <h4 class="intervention-mt-0">3. Tes élèves</h4>
@@ -233,6 +236,21 @@ function changerTypeServiceTroisQuestions() {
     if (intro) intro.textContent = _introTroisQuestions(_optionsTroisQuestions, mots);
     const bouton = document.getElementById('rencontres-btnCreer');
     if (bouton) bouton.textContent = 'Créer mon ' + mots.objetLong;
+    const specialite = document.getElementById('rencontres-specialite-groupe');
+    if (specialite) specialite.hidden = _typeServiceTroisQuestions() === 'centre-aide';
+}
+
+/**
+ * La spécialité d'un service adapté (10 déc. 2026) : un menu, où « Orthopédagogie » est seule pour l'instant. Rien ne
+ * s'écrit pour elle : un service sans `typeService` EST un service d'orthopédagogie. Le jour où une deuxième spécialité
+ * arrive (l'accompagnement éducatif), ce menu aura un champ à écrire.
+ */
+function _specialiteHTML(id) {
+    const m = motsNature('services-aide');
+    return `<div class="champ-formulaire u-m-0" id="${id}-groupe">
+                    <label for="${id}" class="label-formulaire">${echapperHtml(m.specialite)} :</label>
+                    <select id="${id}" class="controle-form"><option value="orthopedagogie" selected>${echapperHtml(m.specialiteOrtho)}</option></select>
+                </div>`;
 }
 
 /* ===============================

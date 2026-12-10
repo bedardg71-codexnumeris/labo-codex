@@ -83,7 +83,8 @@ describe('A · le point unique : un mot par nature, et nulle part ailleurs', () 
         // que Grégoire a fait passer de « Rencontres » à « Orthopédagogie » (autorisation du 2 déc., 9 h 42, pour ce changement
         // seulement). `config.js` est une zone protégée chargée avant tout : son libellé y reste une chaîne. Cette ligne, et elle
         // seule, est retirée avant la recherche ; elle doit s'y trouver une fois, telle quelle.
-        const EXCEPTION_CONFIG = "{ id: 'rencontres', label: 'Orthopédagogie' }";
+        // ↻ 10 déc. 2026 : le libellé devient « Services d’aide » (Grégoire, 15 h 40, autorisation pour cette même ligne).
+        const EXCEPTION_CONFIG = "{ id: 'rencontres', label: 'Services d’aide' }";
         expect(lire('js/config.js').split(EXCEPTION_CONFIG).length - 1, 'la ligne autorisée de config.js').toBe(1);
         for (const f of fichiers) {
             let code = lire('js/' + f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -191,13 +192,13 @@ describe('B · le formulaire du Cadre : la VALEUR reste \'service\' après l\'al
         const b = monterForm({ 'v2-natureCours': 'service' });
         b.win.changerNatureCoursV2();
         const opts = b.elements['v2-natureCours'].options;
-        expect(opts.map(o => o.textContent)).toEqual(['Enseignement', 'Orthopédagogie']);
+        expect(opts.map(o => o.textContent)).toEqual(['Enseignement', 'Services adaptés']);   // ↻ 10 déc. 2026 : le menu où l'on choisit dit le TYPE ; l'orthopédagogie en est la spécialité
         expect(b.elements['v2-labelNomCours'].innerHTML).toMatch(/^Nom du service <span/);
         expect(b.elements['v2-aideNatureCours'].textContent).toMatch(/^Un service d’orthopédagogie n'a ni code/);
         b.elements['v2-natureCours'].value = 'cours';
         b.win.changerNatureCoursV2();
         expect(b.elements['v2-labelNomCours'].innerHTML).toBe('Nom du cours');
-        expect(opts.map(o => o.textContent)).toEqual(['Enseignement', 'Orthopédagogie']);
+        expect(opts.map(o => o.textContent)).toEqual(['Enseignement', 'Services adaptés']);   // ↻ 10 déc. 2026 : le menu où l'on choisit dit le TYPE ; l'orthopédagogie en est la spécialité
     });
 
     // #1148 (24 oct. 2026) : la synthèse du cours (« Orthopédagogie », « Service d’orthopédagogie actif ») est

@@ -68,11 +68,11 @@ async function creerLeService(page) {
     await page.locator('#entete-menu-bouton').click();
     await page.locator('#menu-vue-etendue').click();
     await expect(page.locator('#section-accueil')).toBeVisible();
-    const porte = page.locator('.accueil-porte', { hasText: 'Tu es orthopédagogue ?' });
+    const porte = page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' });
     await porte.getByRole('button', { name: 'Commencer' }).click();
     await expect(page.locator('#suivi-rencontres')).toBeVisible();
-    await expect(page.locator('#rencontres-titre')).toHaveText('Orthopédagogie');   // posé par rencontres.js depuis le point unique
-    await expect(page.locator('#sous-navigation')).toContainText('Orthopédagogie');
+    await expect(page.locator('#rencontres-titre')).toHaveText('Services d’aide');   // posé par rencontres.js depuis le point unique
+    await expect(page.locator('#sous-navigation')).toContainText('Services d’aide');
     await expect(page.locator('#sous-navigation')).not.toContainText('Rencontres');
     await page.locator('#rencontres-dateDebut').fill('2026-08-24');
     await page.locator('#rencontres-dateFin').fill('2026-12-18');
