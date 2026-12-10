@@ -102,7 +102,21 @@ var CLES_FILTRER_PAR_DA = [
     // seules celles des élèves du groupe partent avec lui.
     'inscriptionsCibles',
     // La note retenue (8 déc. 2026) : un objet { [da]: entrée } ; celles des élèves du groupe partent avec lui.
-    'notesRetenues'
+    'notesRetenues',
+    // #1043 (10 déc. 2026) : les jetons écrits sans cours actif, un objet { [da]: entrée }.
+    'jetonsEtudiants'
+];
+
+// #1043 (10 déc. 2026) — les jetons et les jugements de dénotation sont rangés par trimestre ET par cours :
+// `<trim>_<nom>_c_<coursId>`. Seule la clé du COURS du groupe archivé part, réduite aux élèves du groupe.
+// `jugementsDenotation` (avec ou sans cours) est rangée par pratique puis par DA : `{ [pratiqueId]: { [da]: saisie } }`.
+// L'ANCIENNE clé nue (une liste pour tous les trimestres) ne part pas avec un groupe : elle n'y est jamais partie.
+var PREFIXES_PAR_COURS = [
+    'jetonsEtudiants_c_',
+    'jugementsDenotation_c_'
+];
+var CLES_PAR_PRATIQUE_PUIS_DA = [
+    'jugementsDenotation'
 ];
 
 // Clés à NE PAS filtrer (partagées entre groupes du même cours/trimestre)
@@ -196,8 +210,8 @@ var CLES_EXCLUES_ARCHIVE = [
 
 /**
  * #1021 — La règle d'une clé du trimestre (sans son préfixe) dans l'archive d'un groupe :
- * 'eleves', 'copies', 'annotations', 'groupe', 'par-gc', 'suffixe-gc', 'par-da',
- * 'sans-filtre', 'exclue' ; `null` pour une clé que personne n'a classée. Une clé `null`
+ * 'eleves', 'copies', 'annotations', 'groupe', 'par-gc', 'suffixe-gc', 'suffixe-cours',
+ * 'par-pratique-da', 'par-da', 'sans-filtre', 'exclue' ; `null` pour une clé que personne n'a classée. Une clé `null`
  * ne part pas (elle partait entière avant le lot) : le banc exige une règle pour chaque
  * nom du registre des trimestres (CLES_NAMESPACEES).
  */
@@ -207,6 +221,8 @@ function _classerCleTrimestre(nomCourt) {
     if (nomCourt === 'annotationsTravaux') return 'annotations';
     if (nomCourt === 'groupesCours') return 'groupe';
     if (PREFIXES_PAR_GC.some(function(p) { return nomCourt.indexOf(p) === 0; })) return 'suffixe-gc';
+    if (PREFIXES_PAR_COURS.some(function(p) { return nomCourt.indexOf(p) === 0; })) return 'suffixe-cours';   // #1043
+    if (CLES_PAR_PRATIQUE_PUIS_DA.indexOf(nomCourt) !== -1) return 'par-pratique-da';                        // #1043
     // Cartouches namespacés par trimestre : globales du trimestre
     if (nomCourt.indexOf('cartouches_') === 0) return 'sans-filtre';
     if (CLES_FILTRER_PAR_GC.indexOf(nomCourt) !== -1) return 'par-gc';
@@ -223,6 +239,18 @@ function _garderLesDA(objet, das) {
     var garde = false;
     Object.keys(objet).forEach(function(k) {
         if (das.has(String(k))) { sortie[k] = objet[k]; garde = true; }
+    });
+    return garde ? sortie : null;
+}
+
+/** #1043 — `{ [pratiqueId]: { [da]: … } }` → la part des DA du groupe, pratique par pratique, ou null. */
+function _garderLesDAParPratique(objet, das) {
+    if (!objet || typeof objet !== 'object' || Array.isArray(objet)) return null;
+    var sortie = {};
+    var garde = false;
+    Object.keys(objet).forEach(function(pratiqueId) {
+        var part = _garderLesDA(objet[pratiqueId], das);
+        if (part) { sortie[pratiqueId] = part; garde = true; }
     });
     return garde ? sortie : null;
 }
@@ -817,6 +845,26 @@ async function _collecterDonnees(trimestre, gc, onProg) {
             if (nomCourt.substring(prefixeGc.length) === groupeCoursId) {
                 donnees[cleComplete] = valeur;
             }
+            continue;
+        }
+
+        // #1043 : `<nom>_c_<coursId>` — seule la clé du cours du groupe archivé part, réduite à ses élèves.
+        if (classe === 'suffixe-cours') {
+            var prefixeCours = PREFIXES_PAR_COURS.filter(function(p) { return nomCourt.indexOf(p) === 0; })[0];
+            if (gc.coursId && nomCourt.substring(prefixeCours.length) === String(gc.coursId)) {
+                var nomSansCours = prefixeCours.substring(0, prefixeCours.length - '_c_'.length);
+                var partDuCours = CLES_PAR_PRATIQUE_PUIS_DA.indexOf(nomSansCours) !== -1
+                    ? _garderLesDAParPratique(valeur, dasDuGroupe)
+                    : _garderLesDA(valeur, dasDuGroupe);
+                if (partDuCours) donnees[cleComplete] = partDuCours;
+            }
+            continue;
+        }
+
+        // #1043 : rangée par pratique puis par DA (les jugements écrits sans cours actif).
+        if (classe === 'par-pratique-da') {
+            var partParPratique = _garderLesDAParPratique(valeur, dasDuGroupe);
+            if (partParPratique) donnees[cleComplete] = partParPratique;
             continue;
         }
 

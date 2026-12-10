@@ -17,8 +17,17 @@
  * Garde-fous (cf. NOTE-COWORK-modele-DEN.md / SPEC_DEN_couche2.md) :
  *  - RREC : DEN abandonne la fonction de TRI mais garde la CERTIFICATION — le
  *    moteur produit TOUJOURS un chiffre (59 ou la note saisie), jamais « pas de note ».
- *  - SSOT / namespacing : `jugementsDenotation` est namespacée par trimestre
- *    (`window.cle`) ; aucune autre source de la note DEN.
+ *  - SSOT / namespacing : `jugementsDenotation` est rangée par trimestre ET par cours (#1043,
+ *    10 déc. 2026) ; aucune autre source de la note DEN.
+ *
+ * #1043 — OÙ VIT UN JUGEMENT (règle de Grégoire, 9 déc. 2026 : rien ne passe d'un trimestre à l'autre ni d'un cours
+ * à l'autre). Mesuré le 8 oct. 2026 : `cle('jugementsDenotation')` rendait la clé NUE (absente du registre), donc
+ * une seule liste pour tous les trimestres et tous les cours. Depuis le lot :
+ *   · ÉCRITURE : `<trim>_jugementsDenotation_c_<coursId>` (le cours actif) ; `<trim>_jugementsDenotation` sans cours actif ;
+ *   · LECTURE d'un couple (pratique, élève) : la clé du cours, puis celle du trimestre, puis L'ANCIENNE clé nue ;
+ *   · l'ancienne clé n'est JAMAIS écrite ni effacée (décision du 15 oct. 2026). Le repli se fait saisie par saisie :
+ *     tant qu'un cours n'a rien écrit pour un élève, il lit ce que l'ancienne liste portait (la note ne bouge pas).
+ * La forme d'une clé ne change pas : `{ [pratiqueId]: { [da]: saisie } }`.
  *  - Taxonomie : badge « PAN » conservé en UI, mais DEN = PRÉN académiquement.
  *
  * @module denotation-jugements
@@ -26,8 +35,12 @@
 (function () {
     'use strict';
 
-    // Clé de stockage (namespacée par trimestre via window.cle).
+    // Nom de la clé au registre des trimestres (`window.cle` → `<trim>_jugementsDenotation`) ; c'est aussi le nom de
+    // l'ANCIENNE clé nue, lue en repli (#1043).
     const CLE_JUGEMENTS = 'jugementsDenotation';
+    // #1043 : `<trim>_jugementsDenotation` + ce suffixe + l'id du cours. Même suffixe pour `jetonsEtudiants`
+    // (evaluation-jetons.js) ; nommé par la Réserve et par CorrectionDA.
+    const SUFFIXE_COURS = '_c_';
 
     // Méthodes de suggestion statistique réutilisées de STD (mode/médiane/moyenne).
     const METHODES_SUGGESTION = ['mode', 'mediane', 'moyenne'];
@@ -70,17 +83,61 @@
         return true;
     }
 
-    /**
-     * Lit la collection complète des jugements DEN du trimestre actif.
-     * Lecture seule, namespacée.
-     * @returns {object} `{ [pratiqueId]: { [da]: saisie } }` (objet vide si rien)
-     */
-    function lireTousLesJugements() {
-        return db.getSync(cle(CLE_JUGEMENTS), {}) || {};
+    /** L'id du cours actif (celui que portent les évaluations, `obtenirContexteCoursActif`), ou null. */
+    function _coursActifId() {
+        const contexte = (typeof obtenirContexteCoursActif === 'function') ? obtenirContexteCoursActif() : null;
+        return (contexte && contexte.id) ? String(contexte.id) : null;
     }
 
     /**
-     * Lit le jugement saisi pour un couple (pratique, étudiant). Lecture seule.
+     * #1043 — la clé où vivent les jugements d'un cours du trimestre actif. Sans cours : la clé du trimestre.
+     * @param {string|null} [coursId] - absent : le cours actif
+     */
+    function cleDuCours(coursId) {
+        const id = (coursId === undefined) ? _coursActifId() : coursId;
+        const base = cle(CLE_JUGEMENTS);
+        return id ? base + SUFFIXE_COURS + id : base;
+    }
+
+    function _lireObjet(k) {
+        const v = db.getSync(k, null);
+        return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+    }
+
+    /** L'ANCIENNE clé nue, en lecture seule. Sans trimestre actif, `cle()` la rend déjà : rien de plus ancien à lire. */
+    function _lireAncienne() {
+        return (cle(CLE_JUGEMENTS) === CLE_JUGEMENTS) ? {} : _lireObjet(CLE_JUGEMENTS);
+    }
+
+    /** Les trois sources d'une lecture, de la plus proche à la plus ancienne. Lecture seule. */
+    function _sources() {
+        const cleCours = cleDuCours();
+        const cleTrimestre = cle(CLE_JUGEMENTS);
+        const sources = [_lireObjet(cleCours)];
+        if (cleTrimestre !== cleCours) sources.push(_lireObjet(cleTrimestre));
+        sources.push(_lireAncienne());
+        return sources;
+    }
+
+    /**
+     * Les jugements DEN que LIT le cours actif : ceux du cours, puis ceux du trimestre, puis l'ancienne liste, saisie
+     * par saisie (la plus proche gagne). Lecture seule.
+     * @returns {object} `{ [pratiqueId]: { [da]: saisie } }` (objet vide si rien)
+     */
+    function lireTousLesJugements() {
+        const vue = {};
+        _sources().reverse().forEach((source) => {
+            Object.keys(source).forEach((pratiqueId) => {
+                const parDA = source[pratiqueId];
+                if (!parDA || typeof parDA !== 'object') return;
+                vue[pratiqueId] = Object.assign(vue[pratiqueId] || {}, parDA);
+            });
+        });
+        return vue;
+    }
+
+    /**
+     * Lit le jugement saisi pour un couple (pratique, étudiant) dans le cours actif. Lecture seule.
      *
      * @param {string} pratiqueId - identifiant de la pratique DEN
      * @param {string} da - DA de l'étudiant
@@ -90,9 +147,36 @@
      */
     function lireJugementDenotation(pratiqueId, da) {
         if (!pratiqueId || !da) return null;
-        const parPratique = lireTousLesJugements()[pratiqueId];
-        if (!parPratique) return null;
-        return parPratique[da] || null;
+        const sources = _sources();
+        for (let i = 0; i < sources.length; i++) {
+            const parPratique = sources[i][pratiqueId];
+            if (parPratique && parPratique[da]) return parPratique[da];
+        }
+        return null;
+    }
+
+    /**
+     * #1043 — TOUTES les saisies d'une pratique que porte le trimestre actif, cours par cours, plus l'ancienne liste.
+     * Une pratique appartient au trimestre, pas à un cours : l'éditeur des cibles (une cible retirée est-elle cochée
+     * pour quelqu'un ?) regarde tous ses cours. Lecture seule.
+     * @returns {Array<{da:string, source:string, saisie:object}>} `source` : l'id du cours, 'trimestre' ou 'ancienne'
+     */
+    function saisiesDeLaPratique(pratiqueId) {
+        if (!pratiqueId) return [];
+        const base = cle(CLE_JUGEMENTS);
+        const prefixe = base + SUFFIXE_COURS;
+        const cles = (typeof db.keysSync === 'function')
+            ? db.keysSync().filter((k) => k === base || k.indexOf(prefixe) === 0).sort()
+            : Array.from(new Set([cleDuCours(), base]));
+        const saisies = [];
+        const verser = (objet, source) => {
+            const parDA = objet[pratiqueId];
+            if (!parDA || typeof parDA !== 'object') return;
+            Object.keys(parDA).forEach((da) => { if (parDA[da]) saisies.push({ da: da, source: source, saisie: parDA[da] }); });
+        };
+        cles.forEach((k) => verser(_lireObjet(k), k === base ? 'trimestre' : k.substring(prefixe.length)));
+        verser(_lireAncienne(), 'ancienne');
+        return saisies;
     }
 
     /**
@@ -103,9 +187,11 @@
     }
 
     /**
-     * Écrit le jugement saisi pour un couple (pratique, étudiant), namespacé
-     * par trimestre. C'est le SEUL point d'écriture de la collection (le calcul
-     * DEN-1 ne fait que lire). Appelé par l'UI de saisie du profil (DEN-2).
+     * Écrit le jugement saisi pour un couple (pratique, étudiant), dans la clé du
+     * COURS actif du trimestre actif (#1043). C'est le SEUL point d'écriture de la
+     * collection (le calcul DEN-1 ne fait que lire). Appelé par l'UI de saisie du
+     * profil (DEN-2). L'ancienne clé nue n'est jamais écrite : sans trimestre ni
+     * cours actif, `cle()` la rendrait, et l'écriture est refusée.
      *
      * @param {string} pratiqueId
      * @param {string} da
@@ -114,7 +200,9 @@
      */
     function ecrireJugementDenotation(pratiqueId, da, saisie) {
         if (!pratiqueId || !da) return false;
-        const tout = lireTousLesJugements();
+        const cleCible = cleDuCours();
+        if (cleCible === CLE_JUGEMENTS) return false;   // #1043 : jamais l'ancienne clé
+        const tout = _lireObjet(cleCible);
         if (!tout[pratiqueId]) tout[pratiqueId] = {};
         tout[pratiqueId][da] = {
             ciblesAtteintes: (saisie && saisie.ciblesAtteintes) || {},
@@ -122,14 +210,17 @@
             justification: (saisie && typeof saisie.justification === 'string') ? saisie.justification : '',
             date: (saisie && saisie.date) || _aujourdhui()
         };
-        db.setSync(cle(CLE_JUGEMENTS), tout);
-        if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(cle(CLE_JUGEMENTS));   // lot F : geste hors témoin (ecrireJugementDenotation)
+        db.setSync(cleCible, tout);
+        if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(cleCible);   // lot F : geste hors témoin (ecrireJugementDenotation)
         return true;
     }
 
     // Export public (SSOT de jugementsDenotation).
     window.denotationJugements = {
         CLE: CLE_JUGEMENTS,
+        SUFFIXE_COURS: SUFFIXE_COURS,
+        cleDuCours: cleDuCours,
+        saisiesDeLaPratique: saisiesDeLaPratique,
         METHODES_SUGGESTION: METHODES_SUGGESTION,
         estPratiqueDenotation: estPratiqueDenotation,
         estConfigDenotationValide: estConfigDenotationValide,

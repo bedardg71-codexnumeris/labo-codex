@@ -255,8 +255,9 @@ describe('#1007, lot 2b — B et C. cible de dénotation', () => {
         const win = chargerScript('js/pratiques/editeur-cibles.js', {
             Codex: codex, confirm: (m) => { questions.push(m); return true; }, document: fauxDocument()
         });
-        win.denotationJugements = { lireTousLesJugements: () => ({
-            PRAT_DEN: { 9000101: { ciblesAtteintes: { CIB_COCHEE: true, CIB_COCHEE_2: true } } } }) };
+        // ↻ #1043 (10 déc. 2026) : les jugements sont rangés par cours ; l'éditeur lit toutes les saisies de la pratique.
+        win.denotationJugements = { saisiesDeLaPratique: (id) => (id === 'PRAT_DEN'
+            ? [{ da: '9000101', source: 'COURS_BANC', saisie: { ciblesAtteintes: { CIB_COCHEE: true, CIB_COCHEE_2: true } } }] : []) };
         return win;
     }
     const anciennes = [{ id: 'CIB_COCHEE', nom: 'Thèse' }, { id: 'CIB_LIBRE', nom: 'Plan' }];
