@@ -2365,6 +2365,18 @@ function _cibleSansCopie(carte) {
     return carte.motif === 'non-participation' ? { cible: 'Non-participation', pattern: 'Non-participation', niveau: 3, couleur: '#dc3545' } : null;
 }
 
+/**
+ * L'enseignant·e a-t-il posé le statut « décrochage » dans la fiche de la personne, au groupe-cours actif (#554) ?
+ * Une seule règle, lue par la cible d'intervention et par la carte RàI du profil, qui la nomme (#1084, 7.19).
+ * @param {string} da
+ * @returns {boolean}
+ */
+function eleveEnDecrochage(da) {
+    if (typeof obtenirEtudiantsCoursActif !== 'function') return false;
+    const fiche = obtenirEtudiantsCoursActif().find(e => e.da === da);
+    return !!fiche && fiche.statut === 'décrochage';
+}
+
 function determinerCibleIntervention(da) {
     const indices = calculerTousLesIndices(da);
     // #328 L2-b1 : type dérivé de la SSOT (groupesCours), plus du miroir.
@@ -2393,10 +2405,7 @@ function determinerCibleIntervention(da) {
 
     // La mobilisation prime sur le dépistage : un élève décroché ne se lit pas
     // dans ses critères. #554 : le statut vient de la fiche du groupe-cours actif.
-    const fiche = (typeof obtenirEtudiantsCoursActif === 'function')
-        ? obtenirEtudiantsCoursActif().find(e => e.da === da) : null;
-    const interpMobilisation = interpreterMobilisation(indices.A / 100, indices.C / 100,
-        !!fiche && fiche.statut === 'décrochage');
+    const interpMobilisation = interpreterMobilisation(indices.A / 100, indices.C / 100, eleveEnDecrochage(da));
     if (interpMobilisation.code === 'decrochage') {
         return { cible: 'Décrochage', pattern: M, niveau: 3, couleur: '#9e9e9e' };
     }
@@ -2484,6 +2493,7 @@ window.determinerAlerteContextuelle = determinerAlerteContextuelle;
 window.libelleNiveauSOLO = libelleNiveauSOLO;
 window.nommerDefiAvecSOLO = nommerDefiAvecSOLO;   // lot 4, volet B
 window.determinerCibleIntervention = determinerCibleIntervention;
+window.eleveEnDecrochage = eleveEnDecrochage;
 window.depistagePeutJugerLaNonParticipation = depistagePeutJugerLaNonParticipation;   // #731 — la garde partagée des trois lecteurs
 
 })();
