@@ -1,0 +1,45 @@
+/* Le passage à app.luciole.org (10 déc. 2026) : le bandeau de l'ancienne adresse et le bloc d'arrivée
+   de la nouvelle (js/adresse-luciole.js). Dans le flux de la page : rien n'est couvert, rien n'est bloqué. */
+
+.bandeau-demenagement {
+    background: var(--surface-element);
+    color: var(--texte-principal);
+    border-left: 4px solid var(--accent-primaire);
+    padding: 10px 16px;
+    font-size: 0.9rem;
+}
+.bandeau-demenagement-contenu {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+    max-width: 95%; margin: 0 auto;
+}
+.bandeau-demenagement-texte { margin: 0; flex: 1 1 320px; line-height: 1.4; }
+.bandeau-demenagement-gestes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bandeau-demenagement-btn,
+.bandeau-demenagement-replier {
+    min-height: 44px; padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
+    display: inline-flex; align-items: center; text-decoration: none; font-family: inherit;
+}
+.bandeau-demenagement-btn {
+    background: var(--accent-primaire); color: var(--surface-carte); border: 1px solid var(--accent-primaire); font-weight: 600;
+}
+.bandeau-demenagement-replier {
+    background: transparent; color: var(--texte-principal); border: 1px solid var(--texte-secondaire);
+}
+.bandeau-demenagement-btn:hover,
+.bandeau-demenagement-replier:hover { filter: brightness(1.08); }
+.bandeau-demenagement-btn:focus-visible,
+.bandeau-demenagement-replier:focus-visible { outline: 2px solid var(--texte-principal); outline-offset: 2px; }
+
+/* Replié : la première phrase et le bouton « Afficher » seulement. */
+.bandeau-demenagement.est-replie .bandeau-demenagement-suite,
+.bandeau-demenagement.est-replie .bandeau-demenagement-btn { display: none; }
+.bandeau-demenagement.est-replie { padding-top: 4px; padding-bottom: 4px; }
+
+/* L'arrivée à app.luciole.org, l'espace vide : « Ouvrir un codex… » d'abord. */
+.arrivee-luciole {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+    border-left: 4px solid var(--accent-primaire);
+    margin-bottom: 24px;
+}
+.arrivee-luciole-phrase { margin: 0; flex: 1 1 320px; font-size: 1rem; line-height: 1.45; }
+.arrivee-luciole-bouton { min-height: 44px; }

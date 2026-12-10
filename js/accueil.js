@@ -246,7 +246,17 @@ function afficherAccueilContenu(conteneur) {
         console.warn('[Accueil] essai « Aujourd’hui » indisponible, retour aux tâches', e);
     }
 
+    // Le passage à app.luciole.org (10 déc. 2026) : à la nouvelle adresse, l'espace vide, « Ouvrir un codex… »
+    // vient d'abord. Partout ailleurs, la chaîne est vide (js/adresse-luciole.js décide).
+    let arrivee = '';
+    try {
+        if (window.AdresseLuciole && typeof window.AdresseLuciole.genererArrivee === 'function') arrivee = window.AdresseLuciole.genererArrivee();
+    } catch (e) {
+        console.warn('[Accueil] bloc d’arrivée indisponible', e);
+    }
+
     conteneur.innerHTML = `
+        ${arrivee}
         ${aujourdhui ? aujourdhui : `${genererBanniereBienvenue()}
 
         <div class="accueil-section-label">Tâches</div>

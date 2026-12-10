@@ -3878,6 +3878,20 @@
              (`hidden`) sous « Dossiers » et hors de la vue. -->
         <nav id="ortho-sous-navigation" class="entete-ortho-sous" hidden></nav>
 
+        <!-- BANDEAU DU DÉMÉNAGEMENT (consigne du 8 déc. 2026, jour J le 14 déc.) : à app.codexnumeris.org seulement
+             (js/adresse-luciole.js, qui le montre). Il ne bloque rien, se replie, et revient déplié à chaque visite.
+             Aucune redirection : il guide vers le codex, le seul chemin des données d'une adresse à l'autre. -->
+        <div id="bandeau-demenagement" class="bandeau-demenagement u-hide" role="region" aria-label="Déménagement">
+            <div class="bandeau-demenagement-contenu">
+                <p class="bandeau-demenagement-texte"><strong>Luciole déménage à app.luciole.org.</strong><span class="bandeau-demenagement-suite"> Tes données ne suivent pas toutes seules&nbsp;: mets à jour ton codex ici, puis ouvre-le là-bas.</span></p>
+                <div class="bandeau-demenagement-gestes">
+                    <button type="button" class="bandeau-demenagement-btn" data-action="Codex.actionEnregistrer">Mettre à jour le codex</button>
+                    <a class="bandeau-demenagement-btn" href="https://app.luciole.org" target="_blank" rel="noopener">Aller à app.luciole.org<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a>
+                    <button type="button" class="bandeau-demenagement-replier" data-action="basculerBandeauDemenagement" aria-expanded="true" aria-controls="bandeau-demenagement">Replier</button>
+                </div>
+            </div>
+        </div>
+
         <!-- BANDEAU ARCHIVAGE (affiché quand un trimestre archivé est actif) -->
         <div id="bandeau-archive" class="bandeau-archive u-hide">
             <div class="bandeau-archive-contenu">
@@ -11828,8 +11842,9 @@
     <script src="js/migrations.js?v=20260927d"></script> <!-- #374-bis : dédoublonnage par contenu (congés recréés à la main, 6 août) -->
 
     <!-- Page d'accueil (Chantier 3) -->
+    <script src="js/adresse-luciole.js?v=20261210a"></script> <!-- Le passage à app.luciole.org (10 déc.) : le bandeau de l’ancienne adresse, « Ouvrir un codex… » d’abord à la nouvelle -->
     <script src="js/accueil-aujourdhui.js?v=20261209a"></script> <!-- « Aujourd’hui » (8 déc.) -->
-    <script src="js/accueil.js?v=20261209d"></script> <!-- Orthopédagogie, lot 1 (2 déc.) : le chemin de la carte dit « Orthopédagogie » · La bulle revient tant qu’aucun de ses deux boutons n’est touché (1er déc., Grégoire) · L’entrée dans la démo en une bulle (30 nov.) : « Tu es dans la démo » remplace la fenêtre « Données démo » à la première entrée · « À propos » : texte révisé, « Joindre la communauté » (16 nov.) · « Commencer » lance le parcours « Mettre ta classe en place » (9 nov.) · Le texte de l’accueil (28 oct. au soir), remplacé en entier par Grégoire · Trois portes d’entrée (28 oct.) · Les textes des cartes de l’accueil (19 oct.), arrêtés par Grégoire · Refonte nav SP5 : data-param calendrier -->
+    <script src="js/accueil.js?v=20261210a"></script> <!-- Le passage à app.luciole.org (10 déc.) : « Ouvrir un codex… » d’abord, à la nouvelle adresse, l’espace vide · Orthopédagogie, lot 1 (2 déc.) : le chemin de la carte dit « Orthopédagogie » · La bulle revient tant qu’aucun de ses deux boutons n’est touché (1er déc., Grégoire) · L’entrée dans la démo en une bulle (30 nov.) : « Tu es dans la démo » remplace la fenêtre « Données démo » à la première entrée · « À propos » : texte révisé, « Joindre la communauté » (16 nov.) · « Commencer » lance le parcours « Mettre ta classe en place » (9 nov.) · Le texte de l’accueil (28 oct. au soir), remplacé en entier par Grégoire · Trois portes d’entrée (28 oct.) · Les textes des cartes de l’accueil (19 oct.), arrêtés par Grégoire · Refonte nav SP5 : data-param calendrier -->
     <!-- Guidage contextuel démo (Chantier 4) -->
 
     <!-- Changelog dynamique -->
@@ -11842,6 +11857,7 @@
          Un seul moteur pour hover, flèches didactiques, popups aide contextuelle,
          visite guidée et glossaire. API publique : window.accompagnement. -->
     <link rel="stylesheet" href="css/accompagnement.css?v=20261208b"> <!-- Parcours 6, corrections (9 nov.) : l’aide d’un « i » passe au-dessus de la fenêtre qui le porte (l’aperçu du codex) · La palette Évaluation compacte (1er nov.) · #1152, lot 3 (28 oct.) : le micro-popup d’un terme souligné passe au-dessus de l’aide contextuelle -->
+    <link rel="stylesheet" href="css/adresse-luciole.css?v=20261210a"> <!-- Le passage à app.luciole.org (10 déc.) -->
     <link rel="stylesheet" href="css/vue-simple.css?v=20261209b"> <!-- « Par standards » (21 nov.) : trois modèles, « À l’essai » · Vue simple (9 nov. 2026) -->
     <link rel="stylesheet" href="css/orthopedagogie.css?v=20261209b"> <!-- La rangée des gestes du dossier plus serrée (8 déc., police Luciole) · Le menu ouvert devant la bulle du parcours (7 déc., arrêt de l’assemblage) · Lot 3, navigation et menu (7 déc.) : les deux rangées du bandeau, le menu de la vue, l’Aide depuis la vue · Lot ortho-3 (2 déc.) : la ligne du parcours dans le menu de la vue, l’offre · Retouches D (2 déc.) : le sous-titre du menu passe à la ligne, « Signaler » dans le menu de la vue · Amendement (2 déc.) : la ligne du menu en vue simple · Lot 2 (3 déc.) : les replis à triangle, l’intervention · Orthopédagogie, lot 1 (2 déc. 2026) : la vue ; APRÈS vue-simple.css (à spécificité égale, elle l’emporte) -->
     <link rel="stylesheet" href="css/tableau-notation.css?v=20261209b"> <!-- Tableau de notation, lot 1 (9 nov. 2026) -->

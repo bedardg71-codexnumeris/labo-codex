@@ -140,7 +140,8 @@ describe('en-tête épuré · navigation secondaire et bande pâle', () => {
     it('la sous-navigation et la variante C vivent sous la bande du haut ; la bande pâle porte le groupe et l\'anonymisation, rien d\'autre', () => {
         expect(bas).toContain('id="sous-navigation" class="sous-navigation"');
         expect(bas).toContain('id="entete-section-bouton"');
-        const bande = tranche(bas, '<div id="bandeau-groupe-cours" class="bande-groupe">', '<!-- BANDEAU ARCHIVAGE');
+        // La tranche s'arrête à la fin de l'en-tête (10 déc. 2026) : le bandeau du déménagement, posé après, n'est pas dans la bande pâle
+        const bande = tranche(bas, '<div id="bandeau-groupe-cours" class="bande-groupe">', '<!-- LA VUE D\'ORTHOPÉDAGOGIE');
         expect(bande).toMatch(/<div class="groupe-selecteur">[\s\S]*<select id="selectGroupeCoursHeader"[\s\S]*<\/div>\s*<button id="btn-toggle-anonymisation-nav" class="bande-groupe-anonymisation"[^>]*data-action="basculerModeAnonymisation" aria-pressed="false">/);
         expect((bande.match(/<button /g) || []).length).toBe(1);
     });
