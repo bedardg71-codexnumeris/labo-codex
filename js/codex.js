@@ -411,6 +411,79 @@ function _sansLeDemo(donnees, part) {
     var p = part || _partDuDemo(donnees);
     var reste = {};
     Object.keys(donnees || {}).forEach(function(c) { if (!p.cles[c]) reste[c] = donnees[c]; });
+    return _commeHorsDeLaDemo(reste, donnees);
+}
+
+/**
+ * #1300 — la démo OUVERTE occupe des clés globales (`trimestres`, `trimestreActif`, `infoCours`,
+ * `groupeCoursActif`, `cours`, `listeCours`, `enseignants`, `modeApplication`, `etatTirage`,
+ * `seancesCompletes_gc_<id>`) et pose `demo-actif` et `demo-etat-precedent`. Retirer les clés
+ * `demo_*` ne suffit pas : un codex écrit pendant la démo portait ses valeurs, et le rouvrir
+ * mêlait la démo au réel (règle de Grégoire : jamais). Le codex prend donc ces clés telles que
+ * la SORTIE de la démo les rendrait (`desactiverModeDemo`, js/demo-activation.js), lues dans
+ * l'instantané d'entrée. Fonction pure : `reste` est déjà une copie ; `donnees` (avec ses
+ * clés `demo_*`) sert seulement à reconnaître les groupes-cours et les cours de la démo.
+ * Sans `demo-actif`, rien ne bouge. Vaut aussi à l'ouverture et à la fusion d'un codex écrit
+ * avant ce correctif (stock) : la base de l'appareil n'est pas touchée.
+ */
+function _commeHorsDeLaDemo(reste, donnees) {
+    if (!reste || reste['demo-actif'] !== 'true') return reste;
+    var etat = reste['demo-etat-precedent'];
+    etat = (etat && typeof etat === 'object') ? etat : null;
+    var actifId = etat && etat.trimestreActifId ? etat.trimestreActifId : null;
+
+    if (Array.isArray(reste.trimestres)) {
+        reste.trimestres = reste.trimestres
+            .filter(function(t) { return t && t.id !== 'demo'; })
+            .map(function(t) { return Object.assign({}, t, { actif: t.id === actifId }); });
+    }
+    if (actifId) reste.trimestreActif = actifId; else delete reste.trimestreActif;
+
+    ['infoCours', 'groupeCoursActif', 'etatTirage'].forEach(function(c) {
+        if (etat && etat[c]) reste[c] = etat[c]; else delete reste[c];
+    });
+    if (etat && etat.modeApplication) {
+        reste.modeApplication = etat.modeApplication === 'simulation' ? 'normal' : etat.modeApplication;
+    }
+
+    // Les cours de la démo (ceux du pack, rangés dans `demo_listeCours`, et ceux qu'on y a créés) :
+    // retirés seulement s'ils portent la marque de la démo, comme à la sortie.
+    var idsCoursDemo = {};
+    var pack = (typeof PACK_DEMARRAGE !== 'undefined' && PACK_DEMARRAGE) ? PACK_DEMARRAGE : null;
+    [].concat((pack && pack.listeCours) || [], (donnees && donnees.demo_listeCours) || []).forEach(function(c) {
+        if (c && c.id) idsCoursDemo[c.id] = true;
+    });
+    function coursDeLaDemo(c) {
+        return !!(c && (c.isDemo === true || c.estDemo === true) && (idsCoursDemo[c.id] || c.creeEnDemonstration === true));
+    }
+    ['cours', 'listeCours'].forEach(function(c) {
+        if (Array.isArray(reste[c])) reste[c] = reste[c].filter(function(x) { return !coursDeLaDemo(x); });
+    });
+    if (Array.isArray(reste.enseignants)) {
+        reste.enseignants = reste.enseignants.filter(function(e) { return !(e && e.id === 'ENS_DEMO'); });
+    }
+
+    // Les séances (clé sans préfixe, un cache que l'application régénère) d'un groupe-cours qu'aucun
+    // trimestre réel ne porte : celles de la démo. Par cette règle et non par `demo_groupesCours`,
+    // parce qu'un codex écrit avant ce correctif n'a plus ses clés `demo_*` (T2) : il faut le lire aussi.
+    var gcReels = {};
+    Object.keys(reste).forEach(function(c) {
+        if (!/(^|_)groupesCours$/.test(c) || !Array.isArray(reste[c])) return;
+        reste[c].forEach(function(g) { if (g && g.id) gcReels[g.id] = true; });
+    });
+    Object.keys(reste).forEach(function(c) {
+        if (c.indexOf('seancesCompletes_gc_') === 0 && !gcReels[c.slice('seancesCompletes_gc_'.length)]) delete reste[c];
+    });
+
+    // Une clé absente avant l'entrée et restée vide redevient absente.
+    ((etat && etat.absentes) || []).forEach(function(c) {
+        var v = reste[c];
+        var vide = c === 'modeApplication' ? v === 'normal' : (Array.isArray(v) && v.length === 0);
+        if (vide) delete reste[c];
+    });
+
+    delete reste['demo-actif'];
+    delete reste['demo-etat-precedent'];
     return reste;
 }
 
@@ -499,7 +572,10 @@ async function genererCodex(options = {}) {
     // 1 bis. T2 : le démo n'entre pas dans le codex (ni ses clés, ni ses fichiers, ni leurs
     //        vignettes). Les listes de fichiers et le manifeste se lisent après ce retrait.
     const partDuDemo = _partDuDemo(donnees);
+    const lues = donnees;
     donnees = _sansLeDemo(donnees, partDuDemo);
+    // #1300 : une clé que la démo ouverte a posée (`demo-actif`, ses séances…) sort aussi du manifeste.
+    const retireeHorsDemo = function(c) { return Object.prototype.hasOwnProperty.call(lues, c) && !Object.prototype.hasOwnProperty.call(donnees, c); };
     // 1 bis'. Vue simple (9 nov. 2026, décision de Cowork) : la vue voyage avec le FICHIER. Il porte la vue d'où il est
     //         enregistré ; ouvert sur un appareil qui n'a fait aucun choix, il s'ouvre dans cette vue. La marque s'écrit
     //         ICI, dans le fichier, jamais à la bascule. À l'OUVERTURE d'un fichier, elle arrive dans la base avec le reste
@@ -510,7 +586,7 @@ async function genererCodex(options = {}) {
     //        vignette. Sans risque : la marque n'est posée que si l'archive rend le même fichier.
     const auxArchives = _idsAuxArchives(donnees);
     Object.keys(auxArchives).forEach(function(id) { delete donnees['thumbnail_' + id]; });
-    const clesDuCodex = clesFiltrees.filter(function(c) { return !partDuDemo.cles[c] && !_estVignetteAuxArchives(c, auxArchives); });
+    const clesDuCodex = clesFiltrees.filter(function(c) { return !partDuDemo.cles[c] && !retireeHorsDemo(c) && !_estVignetteAuxArchives(c, auxArchives); });
 
     // 2. Construire le ZIP
     _prog(20, 'Préparation du ZIP…');
@@ -612,7 +688,10 @@ async function genererCodex(options = {}) {
     // 4. Manifeste
     const maintenant = new Date().toISOString();
     const auteur = _obtenirAuteur();
-    const trimestreActif = (typeof window.trimestreActif === 'string') ? window.trimestreActif : '';
+    // #1300 : la démo ouverte, le manifeste nomme le trimestre réel que la sortie rendrait, pas « demo ».
+    const trimestreActif = (lues['demo-actif'] === 'true')
+        ? (typeof donnees.trimestreActif === 'string' ? donnees.trimestreActif : '')
+        : ((typeof window.trimestreActif === 'string') ? window.trimestreActif : '');
 
     const manifeste = {
         formatVersion: FORMAT_VERSION,
