@@ -207,7 +207,12 @@ async function ouvrirParLaCase(page, fichier, { sauf = [], seulement = null } = 
     const boutonOuvrir = page.locator('#reglages-donnees [data-action="ouvrirModalImport"]');
     await expect(boutonOuvrir).toHaveText(/Ouvrir un Codex…/);
     await boutonOuvrir.click();
-    await page.setInputFiles('#fichierImport', fichier);
+    // #1301 : le fichier part en octets, pas par son chemin. Sous Chromium, un fichier écrit dans `test-results/`
+    // laissait la case vide : aucun `change`, `files.length` à 0, l'aperçu n'apparaissait jamais (mesuré le 10 déc.
+    // 2026 ; les fixtures de `fixtures/` passaient). Cause supposée, non prouvée : les « » et accents du dossier de
+    // l'essai. Les octets et le nom sont les mêmes : l'import ne voit aucune différence.
+    await page.setInputFiles('#fichierImport', { name: path.basename(fichier),
+        mimeType: fichier.endsWith('.zip') ? 'application/zip' : 'application/json', buffer: fs.readFileSync(fichier) });
     await page.waitForSelector('#modalPreviewConfigComplete');
     const cases = await page.evaluate(({ sauf, seulement }) => {
         const m = document.getElementById('modalPreviewConfigComplete');

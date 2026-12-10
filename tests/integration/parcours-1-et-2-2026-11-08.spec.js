@@ -34,12 +34,17 @@ async function capture(page, nom) {
     // Le pointeur du banc reste sur le dernier bouton touché : son infobulle n'est pas ce qu'on juge.
     await page.mouse.move(2, (page.viewportSize().height / 2) | 0);
     await page.evaluate(() => window.accompagnement && window.accompagnement.masquerHover && window.accompagnement.masquerHover());
-    // Le panneau glisse : la capture attend que les transitions soient finies.
+    await attendreFinDesGlissements(page);
+    await page.screenshot({ path: path.join(CAPTURES, nom + '.png') });
+}
+
+// Le panneau glisse : la capture ET la mesure de sa place attendent que les transitions soient finies (#1255 :
+// mesuré pendant le glissement, le bord droit était à −230 à −290 px sous Chromium, 5 rouges sur 5).
+async function attendreFinDesGlissements(page) {
     await page.waitForFunction(() => document.getAnimations()
         .filter((a) => a.effect && a.effect.target && a.effect.target.closest
             && a.effect.target.closest('#panneau-assistance, #parcours-bulle, #entete-menu-panneau'))
         .every((a) => a.playState !== 'running'));
-    await page.screenshot({ path: path.join(CAPTURES, nom + '.png') });
 }
 
 async function ouvrirEspaceVide(page, largeur, { clair = false, hauteur = 900 } = {}) {
@@ -154,9 +159,20 @@ test('panneau : titre, phrase, « Tes parcours », les parcours à faire, l’ai
     await expect(p.locator('.assistance-aide-ligne')).toHaveText('Infobulles et flèches qui expliquent ce que tu touches.');
 
     // Sous l'en-tête, ~430 px, collé à droite.
+    // #1255 : le bord droit se mesure à la fin du glissement (pendant, il était à −230 à −290 px sous Chromium), et
+    // contre le bord droit de la zone visible, lu sur un repère fixé à `right: 0` : sous Chromium, la barre de défilement
+    // de `::-webkit-scrollbar` (10 px, styles.css) mange le bord droit de la fenêtre sans que `innerWidth` ni
+    // `clientWidth` la retranchent (mesuré : panneau et page s'arrêtent à 1170, les deux disent 1180). Sans barre
+    // (WebKit du Mac), le repère est à `innerWidth` : l'attente ne change pas.
+    await attendreFinDesGlissements(page);
     const g = await page.evaluate(() => {
         const r = document.getElementById('panneau-assistance').getBoundingClientRect();
-        return { w: r.width, droite: window.innerWidth - r.right, haut: r.top, entete: document.querySelector('header.entete').getBoundingClientRect().bottom };
+        const repere = document.createElement('div');
+        repere.style.cssText = 'position:fixed;right:0;top:0;width:0;height:0;';
+        document.body.appendChild(repere);
+        const bordVisible = repere.getBoundingClientRect().right;
+        repere.remove();
+        return { w: r.width, droite: bordVisible - r.right, haut: r.top, entete: document.querySelector('header.entete').getBoundingClientRect().bottom };
     });
     expect(g.w).toBe(430);
     expect(g.droite).toBe(0);
