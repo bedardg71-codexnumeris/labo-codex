@@ -13351,7 +13351,13 @@ label:has(+ textarea:disabled) {
     display: flex;
     align-items: center;
     gap: 3px;
+    flex-wrap: wrap;   /* #1265 : à 390 px, les cinq filtres passent à la ligne au lieu de déborder du panneau */
+    row-gap: 4px;
+    min-width: 0;
 }
+.prioritaire-tri-zone > span { white-space: nowrap; }   /* #1265 : « Filtrer : » ne se casse pas avant ses deux-points */
+/* #1265 : la rangée du titre (« Suivi d'étudiant·es », filtres, « Réinitialiser ») passe à la ligne quand la place manque */
+#panneau-suivi-etudiants > .u-flex-between { flex-wrap: wrap; gap: 6px; }
 
 .prioritaire-tri-btn {
     padding: 1px 7px;
