@@ -347,8 +347,11 @@ describe('#976 — relecture de Cowork (8 oct., 15 h 41) : l\'attendu compte com
     });
 });
 
-describe('#1043 — les jetons et les jugements du trimestre, cours par cours, suivent le DA corrigé', () => {
+describe('#1043 — les jetons et les jugements du trimestre, groupe par groupe et cours par cours, suivent le DA corrigé', () => {
     const DU_COURS = {
+        // ↻ 10 déc. 2026 (1.273) : le rangement par groupe-cours ; les clés par cours sont le stock de la 1.272.
+        [`${T}_jetonsEtudiants_gc_GC_A`]: { [ANCIEN]: { J1: 4 }, [AUTRE]: { J1: 1 } },
+        [`${T}_jugementsDenotation_gc_GC_A`]: { PR1: { [ANCIEN]: { noteFinale: 91 }, [AUTRE]: { noteFinale: 71 } } },
         [`${T}_jetonsEtudiants_c_COURS_A`]: { [ANCIEN]: { J1: 3 }, [AUTRE]: { J1: 1 } },
         [`${T}_jugementsDenotation_c_COURS_A`]: { PR1: { [ANCIEN]: { noteFinale: 85 }, [AUTRE]: { noteFinale: 70 } } },
         [`${T}_jugementsDenotation_c_COURS_B`]: { PR1: { [ANCIEN]: { noteFinale: 62 } } },
@@ -360,10 +363,12 @@ describe('#1043 — les jetons et les jugements du trimestre, cours par cours, s
         const m = monter({ ajouts: DU_COURS });
         const stockDAvant = anciennes(m);
         const mesure = m.w.CorrectionDA.passeABlanc(ANCIEN, '');
-        expect(mesure.comptes.jetons).toBe(1 + 3);       // l'ancienne clé (1) et le cours A (3)
-        expect(mesure.comptes.denotation).toBe(1 + 2);   // l'ancienne clé, le cours A, le cours B
+        expect(mesure.comptes.jetons).toBe(1 + 3 + 4);   // l'ancienne clé (1), le cours A (3), le groupe-cours A (4)
+        expect(mesure.comptes.denotation).toBe(1 + 2 + 1);   // l'ancienne clé, le cours A, le cours B, le groupe-cours A
         const res = await m.w.CorrectionDA.corriger(ANCIEN, NOUVEAU);
         expect(res.ok).toBe(true);
+        expect(m.lire(`${T}_jetonsEtudiants_gc_GC_A`)).toEqual({ [NOUVEAU]: { J1: 4 }, [AUTRE]: { J1: 1 } });
+        expect(m.lire(`${T}_jugementsDenotation_gc_GC_A`)).toEqual({ PR1: { [NOUVEAU]: { noteFinale: 91 }, [AUTRE]: { noteFinale: 71 } } });
         expect(m.lire(`${T}_jetonsEtudiants_c_COURS_A`)).toEqual({ [NOUVEAU]: { J1: 3 }, [AUTRE]: { J1: 1 } });
         expect(m.lire(`${T}_jugementsDenotation_c_COURS_A`)).toEqual({ PR1: { [NOUVEAU]: { noteFinale: 85 }, [AUTRE]: { noteFinale: 70 } } });
         expect(m.lire(`${T}_jugementsDenotation_c_COURS_B`)).toEqual({ PR1: { [NOUVEAU]: { noteFinale: 62 } } });
@@ -390,6 +395,22 @@ describe('#1043 — les jetons et les jugements du trimestre, cours par cours, s
         expect(res.ok).toBe(true);
         expect(m.lire(`${T}_jetonsEtudiants`)).toEqual({ [NOUVEAU]: { J1: 5 } });
         expect(m.lire(`${T}_jugementsDenotation`)).toEqual({ PR1: { [NOUVEAU]: { noteFinale: 90 } } });
+    });
+
+    it('règle B (1.273) : ce que le trimestre actif ne lit pas de l\'ancienne clé n\'est pas recopié sous le nouveau DA', async () => {
+        const m = monter();
+        // Les propriétaires disent que rien de l'ancienne liste n'est de ce trimestre (dates d'un autre trimestre).
+        m.w.denotationJugements = { ancienneDuTrimestre: () => ({}) };
+        m.w.anciensJetonsDuTrimestre = () => ({});
+        const stockDAvant = anciennes(m);
+        const mesure = m.w.CorrectionDA.passeABlanc(ANCIEN, '');
+        expect(mesure.comptes.jetons).toBe(0);
+        expect(mesure.comptes.denotation).toBe(0);
+        const res = await m.w.CorrectionDA.corriger(ANCIEN, NOUVEAU);
+        expect(res.ok).toBe(true);
+        expect(m.lire(`${T}_jugementsDenotation`)).toBeNull();
+        expect(m.lire(`${T}_jetonsEtudiants`)).toBeNull();
+        expect(anciennes(m)).toBe(stockDAvant);
     });
 
     it('BREAK-TEST du repli : sans `heriter`, le jugement de l\'ancienne clé resterait sous l\'ancien DA (la note par dénotation disparaîtrait)', async () => {

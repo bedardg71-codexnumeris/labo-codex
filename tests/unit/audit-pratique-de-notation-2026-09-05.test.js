@@ -1154,12 +1154,12 @@ describe('G · reprise, retrait, héritage', () => {
         const ecritParLecture = b.ecritures.slice(avant);
         const ok = b.win.attribuerJetonPersonnalise(DA.SOM, 'delai', 'test');
         const statutApres = b.win.obtenirStatutJetonsEtudiant(DA.SOM);
-        noter('G7', { ecritParLecture, types: Object.keys(statut), attribue: ok, storeJetons: b.store.test_jetonsEtudiants_c_GC1 && b.store.test_jetonsEtudiants_c_GC1[DA.SOM].delai, delaiUtilisesAffiche: statutApres.delai.utilises, typesPersonnalises: Object.keys(statut).length });
+        noter('G7', { ecritParLecture, types: Object.keys(statut), attribue: ok, storeJetons: b.store.test_jetonsEtudiants_gc_GC1 && b.store.test_jetonsEtudiants_gc_GC1[DA.SOM].delai, delaiUtilisesAffiche: statutApres.delai.utilises, typesPersonnalises: Object.keys(statut).length });
         expect(ecritParLecture).toEqual([]);   // avant #721 : ['jetonsEtudiants']
         expect(ok).toBe(true);
-        // ↻ #1043 (10 déc. 2026) : « attribuer » écrit dans la clé du cours actif du trimestre (`infoCours.id` du banc : GC1),
+        // ↻ #1043 (10 déc. 2026) : « attribuer » écrit dans la clé du groupe-cours actif du trimestre (`groupeCoursActif.id` du banc : GC1),
         // plus jamais dans l'ancienne clé nue. Le constat H3 tient : le compte affiché ne bouge pas.
-        expect(b.store.test_jetonsEtudiants_c_GC1[DA.SOM].delai).toBe(1);
+        expect(b.store.test_jetonsEtudiants_gc_GC1[DA.SOM].delai).toBe(1);
         expect('test_jetonsEtudiants' in b.store).toBe(false);
         expect('jetonsEtudiants' in b.store).toBe(false);
         expect(statutApres.delai.utilises).toBe(0);

@@ -79,6 +79,11 @@ const ESPACE = {
     [T + '_jugementsDenotation_c_C1']: { PR_TRIM: deux({ noteFinale: 81 }, { noteFinale: 82, justification: 'SECRET2' }), PR_VIDE: { [DEUX]: { noteFinale: 50 } } },
     [T + '_jugementsDenotation_c_C_AUTRE']: { PR_TRIM: { [UN]: { noteFinale: 99, justification: 'AUTRE_COURS' } } },
     //   Selon le chemin qui a écrit `infoCours`, la clé porte l'id du groupe-cours au lieu de celui du cours : elle part aussi.
+    // ↻ 10 déc. 2026 (1.273) : le rangement par groupe-cours. La clé du groupe archivé part entière, celle de l'autre groupe reste.
+    [T + '_jetonsEtudiants_gc_GC_UN']: { [UN]: { J1: 5 } },
+    [T + '_jetonsEtudiants_gc_GC_DEUX']: { [DEUX]: { J1: 6, motif: 'SECRET2' } },
+    [T + '_jugementsDenotation_gc_GC_UN']: { PR_TRIM: { [UN]: { noteFinale: 88 } } },
+    [T + '_jugementsDenotation_gc_GC_DEUX']: { PR_TRIM: { [DEUX]: { noteFinale: 44, justification: 'SECRET2' } } },
     [T + '_jugementsDenotation_c_GC_UN']: { PR_TRIM: deux({ noteFinale: 61 }, { noteFinale: 62, justification: 'SECRET2' }) },
     // — un niveau de plus : { sommatif: { [da]: … }, dateCalcul }
     [T + '_indicesAssiduite']: { sommatif: deux({ taux: 0.9 }, { taux: 0.4 }), dateCalcul: '2031-10-01' },
@@ -314,6 +319,14 @@ describe('#1043 · l\'archive d\'un groupe n\'emporte que les jetons et les juge
         expect(donnees[T + '_jugementsDenotation_c_GC_UN']).toEqual({ PR_TRIM: { [UN]: { noteFinale: 61 } } });
     }, 20000);
 
+    it('la clé du groupe-cours archivé part entière ; celle d\'un autre groupe du même cours ne part pas (1.273)', async () => {
+        const { donnees } = await archiverLeGroupe1();
+        expect(donnees[T + '_jetonsEtudiants_gc_GC_UN']).toEqual({ [UN]: { J1: 5 } });
+        expect(donnees[T + '_jugementsDenotation_gc_GC_UN']).toEqual({ PR_TRIM: { [UN]: { noteFinale: 88 } } });
+        expect(donnees).not.toHaveProperty(T + '_jetonsEtudiants_gc_GC_DEUX');
+        expect(donnees).not.toHaveProperty(T + '_jugementsDenotation_gc_GC_DEUX');
+    }, 20000);
+
     it('BREAK-TEST : sans la règle du cours, la clé d\'un autre cours partirait', async () => {
         const { donnees } = await archiverLeGroupe1({ muter: { 'js/reserve.js': (s) => s.replace(
             "if (ids.indexOf(suffixe) === -1) return null;", '') } });
@@ -325,7 +338,7 @@ describe('#1021 · (c) chaque clé du trimestre a sa règle', () => {
     it('chaque nom de CLES_NAMESPACEES, et chaque famille composée, est classé par la Réserve', () => {
         const { reserve } = monter(creerDb({}));
         const composees = ['snapshots_GC_X', 'etudiantsSuivis_gc_GC_X', 'datesVerrouillees_gc_GC_X', 'cartouches_G1',
-            'jetonsEtudiants_c_C_X', 'jugementsDenotation_c_C_X'];   // #1043
+            'jetonsEtudiants_c_C_X', 'jugementsDenotation_c_C_X', 'jetonsEtudiants_gc_GC_X', 'jugementsDenotation_gc_GC_X'];   // #1043
         const sansRegle = [...registreDesTrimestres(), ...composees].filter((n) => reserve.classerCleTrimestre(n) === null);
         expect(sansRegle).toEqual([]);
     });

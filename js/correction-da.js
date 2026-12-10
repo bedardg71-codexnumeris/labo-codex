@@ -24,11 +24,13 @@
    les autres. Les autres globales qui portent un DA (états d'animation, validations d'écran) restent.
 
    #1043 (10 déc. 2026) — les jetons et les jugements ne sont plus globaux : ils vivent dans le
-   trimestre, par cours (`<trim>_<nom>_c_<coursId>`, et `<trim>_<nom>` sans cours). Leurs clés
-   du trimestre actif suivent comme les autres, en place. L'ANCIENNE clé nue reste lue en repli
-   par leurs propriétaires, et n'est jamais réécrite (décision du 15 oct.) : ce que l'élève y
-   portait sous l'ancien DA est RECOPIÉ dans la clé du trimestre, sous le nouveau DA
-   (`heriter`). L'ancienne clé garde son entrée telle quelle.
+   trimestre, par groupe-cours (`<trim>_<nom>_gc_<id>` ; `<trim>_<nom>_c_<coursId>` pour le stock
+   de la 1.272 ; `<trim>_<nom>` sans groupe-cours). Leurs clés du trimestre actif suivent comme
+   les autres, en place. L'ANCIENNE clé nue reste lue en repli par leurs propriétaires, et n'est
+   jamais réécrite (décision du 15 oct.) : ce que l'élève y portait sous l'ancien DA, ET QUE LE
+   TRIMESTRE ACTIF A LE DROIT DE LIRE (règle B : la date de la saisie tombe dans ce trimestre),
+   est RECOPIÉ dans la clé du trimestre, sous le nouveau DA (`heriter`). L'ancienne clé garde
+   son entrée telle quelle.
    =============================== */
 
 (function () {
@@ -176,20 +178,23 @@
                 return k;
             }
         },
-        // #1043 (10 déc. 2026) : les jetons et les jugements, par trimestre et par cours. La clé du trimestre (sans cours)
-        // reçoit aussi ce que l'ancienne clé nue portait sous l'ancien DA (`heriter`) ; les clés des cours suivent en place.
+        // #1043 (10 déc. 2026) : les jetons et les jugements, par trimestre et par groupe-cours. La clé du trimestre (sans
+        // groupe) reçoit aussi ce que l'ancienne clé nue portait sous l'ancien DA et que ce trimestre lit (`heriter`,
+        // règle B) ; les clés des groupes-cours (`_gc_`) et des cours (`_c_`, stock de la 1.272) suivent en place.
         // `nommeAuRefus` : le refus garde les mots validés le 8 oct. (« Ce DA porte déjà des jetons… »).
         {
             nom: 'jetonsEtudiants', categorie: 'jetons', nommeAuRefus: true,
             deplacer: deplacerJetons, presentSous: jetonsPresentsSous, afficher: jetonsAffiches,
-            heriter: (v, a, n) => heriterParDA(v, db.getSync('jetonsEtudiants', null), a, n, jetonsVides)
+            heriter: (v, a, n) => heriterParDA(v, ancienStock('jetonsEtudiants'), a, n, jetonsVides)
         },
+        { nom: 'jetonsEtudiants_gc_', compose: true, categorie: 'jetons', nommeAuRefus: true,
+            deplacer: deplacerJetons, presentSous: jetonsPresentsSous, afficher: jetonsAffiches },
         { nom: 'jetonsEtudiants_c_', compose: true, categorie: 'jetons', nommeAuRefus: true,
             deplacer: deplacerJetons, presentSous: jetonsPresentsSous, afficher: jetonsAffiches },
         {
             nom: 'jugementsDenotation', categorie: 'denotation', nommeAuRefus: true, deplacer: deplacerJugements,
             heriter: (v, a, n) => {
-                const ancienne = db.getSync('jugementsDenotation', null);
+                const ancienne = ancienStock('jugementsDenotation');
                 if (!ancienne || typeof ancienne !== 'object' || Array.isArray(ancienne)) return v;
                 let vue = v;
                 Object.keys(ancienne).forEach((p) => {
@@ -199,6 +204,7 @@
                 return vue;
             }
         },
+        { nom: 'jugementsDenotation_gc_', compose: true, categorie: 'denotation', nommeAuRefus: true, deplacer: deplacerJugements },
         { nom: 'jugementsDenotation_c_', compose: true, categorie: 'denotation', nommeAuRefus: true, deplacer: deplacerJugements },
         // Orthopédagogie, lot 1 (2 déc. 2026) : les dossiers d'un service, hors trimestre. Seul l'ATTRIBUT `da` du dossier
         // suit ; son identité, ses séances et ses observations (qui portent l'identité du dossier, jamais un DA) ne
@@ -213,6 +219,21 @@
         // `fichiers` — aucun lecteur (`listerBlobsEtudiant` sans appelant), déjà non tenu par
         // `reassocierFichier`, et le réécrire réécrirait chaque copie entière.
     ];
+
+    /**
+     * #1043, règle B — ce que le trimestre actif lit de l'ANCIENNE clé nue, tel que le rend son propriétaire
+     * (`denotationJugements.ancienneDuTrimestre`, `anciensJetonsDuTrimestre`). Sans le propriétaire (un banc qui ne
+     * monte que ce module), l'ancienne clé entière : le comportement d'avant la règle B.
+     */
+    function ancienStock(nom) {
+        if (nom === 'jugementsDenotation' && window.denotationJugements && window.denotationJugements.ancienneDuTrimestre) {
+            return window.denotationJugements.ancienneDuTrimestre();
+        }
+        if (nom === 'jetonsEtudiants' && typeof window.anciensJetonsDuTrimestre === 'function') {
+            return window.anciensJetonsDuTrimestre();
+        }
+        return db.getSync(nom, null);
+    }
 
     // { [da]: entrée de jetons }
     function deplacerJetons(v, a, n, e) { return cleDObjet(v, a, n, e, jetonsVides); }

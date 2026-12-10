@@ -74,7 +74,10 @@ async function demarrer(page) {
         ]));
         // (e) Une donnée dans chacune des trois globales.
         const jetons = db.getSync('jetonsEtudiants', {}) || {};
-        jetons[choisi.da] = { JETON_BANC: 1, _historique: [{ jetonId: 'JETON_BANC', action: 'attribue' }] };
+        // ↻ #1043, règle B (10 déc. 2026) : l'ancienne liste n'est lue que dans le trimestre de la date du geste. Le geste
+        // planté est daté du début du trimestre actif : il est de ce trimestre.
+        const debutActif = (db.getSync(cle('cadreCalendrier'), {}) || {}).dateDebut || '2026-10-08';
+        jetons[choisi.da] = { JETON_BANC: 1, _historique: [{ jetonId: 'JETON_BANC', action: 'attribue', date: debutActif }] };
         db.setSync('jetonsEtudiants', jetons);
         const cleDen = cle('jugementsDenotation');
         const den = db.getSync(cleDen, {}) || {};

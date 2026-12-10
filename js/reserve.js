@@ -179,7 +179,10 @@ var CLES_FILTRER_PAR_GC = [
 var PREFIXES_PAR_GC = [
     'snapshots_',
     'etudiantsSuivis_gc_',
-    'datesVerrouillees_gc_'
+    'datesVerrouillees_gc_',
+    // #1043 (10 déc. 2026) : les jetons et les jugements de dénotation, rangés par groupe-cours. La clé entière est au groupe.
+    'jetonsEtudiants_gc_',
+    'jugementsDenotation_gc_'
 ];
 
 // #1021 : ce qui ne voyage pas. Les états d'écran (une recherche tapée peut porter un nom) et
@@ -232,8 +235,9 @@ function _garderLesDA(objet, das) {
     return garde ? sortie : null;
 }
 
-// #1043 (10 déc. 2026) — les jetons et les jugements de dénotation sont rangés par trimestre ET par cours :
-// `<trim>_<nom>_c_<coursId>`. Seule la clé du COURS du groupe archivé part, réduite aux élèves du groupe.
+// #1043 (10 déc. 2026) — les jetons et les jugements de dénotation sont rangés par trimestre ET par groupe-cours
+// (`<trim>_<nom>_gc_<id>`, PREFIXES_PAR_GC : la clé du groupe archivé part entière). Le stock écrit pendant la 1.272
+// est rangé par cours, `<trim>_<nom>_c_<coursId>` : seule la clé du COURS du groupe part, réduite aux élèves du groupe.
 // `jugementsDenotation` (avec ou sans cours) est rangée par pratique puis par DA : `{ [pratiqueId]: { [da]: saisie } }`.
 // L'ANCIENNE clé nue (une liste pour tous les trimestres) ne part pas avec un groupe : elle n'y est jamais partie.
 var PREFIXES_PAR_COURS = [

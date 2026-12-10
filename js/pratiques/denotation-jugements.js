@@ -17,16 +17,22 @@
  * Garde-fous (cf. NOTE-COWORK-modele-DEN.md / SPEC_DEN_couche2.md) :
  *  - RREC : DEN abandonne la fonction de TRI mais garde la CERTIFICATION — le
  *    moteur produit TOUJOURS un chiffre (59 ou la note saisie), jamais « pas de note ».
- *  - SSOT / namespacing : `jugementsDenotation` est rangée par trimestre ET par cours (#1043,
+ *  - SSOT / namespacing : `jugementsDenotation` est rangée par trimestre ET par groupe-cours (#1043,
  *    10 déc. 2026) ; aucune autre source de la note DEN.
  *
  * #1043 — OÙ VIT UN JUGEMENT (règle de Grégoire, 9 déc. 2026 : rien ne passe d'un trimestre à l'autre ni d'un cours
  * à l'autre). Mesuré le 8 oct. 2026 : `cle('jugementsDenotation')` rendait la clé NUE (absente du registre), donc
  * une seule liste pour tous les trimestres et tous les cours. Depuis le lot :
- *   · ÉCRITURE : `<trim>_jugementsDenotation_c_<coursId>` (le cours actif) ; `<trim>_jugementsDenotation` sans cours actif ;
- *   · LECTURE d'un couple (pratique, élève) : la clé du cours, puis celle du trimestre, puis L'ANCIENNE clé nue ;
- *   · l'ancienne clé n'est JAMAIS écrite ni effacée (décision du 15 oct. 2026). Le repli se fait saisie par saisie :
- *     tant qu'un cours n'a rien écrit pour un élève, il lit ce que l'ancienne liste portait (la note ne bouge pas).
+ *   · ÉCRITURE : `<trim>_jugementsDenotation_gc_<groupeCoursId>` (le groupe-cours actif, comme `etudiantsSuivis` et
+ *     `datesVerrouillees` ; décision de Grégoire du 10 déc. 2026, « plus simple pour les distinguer ») ;
+ *     `<trim>_jugementsDenotation` sans groupe-cours actif ;
+ *   · LECTURE d'un couple (pratique, élève) : la clé du groupe-cours, puis celle du COURS
+ *     (`<trim>_jugementsDenotation_c_<coursId>`, le stock écrit pendant la 1.272, plus jamais écrit), puis celle du
+ *     trimestre, puis L'ANCIENNE clé nue ;
+ *   · l'ancienne clé n'est JAMAIS écrite ni effacée (décision du 15 oct. 2026). Le repli se fait saisie par saisie.
+ *     RÈGLE B (décision du 10 déc. 2026) : une saisie de l'ancienne liste n'est lue que dans le trimestre de sa date
+ *     (`regleDuStockAncien`, trimestres.js). Elle ne passe donc plus d'un trimestre à l'autre ; entre deux groupes du
+ *     même trimestre, elle reste lue tant que le groupe n'a rien écrit pour l'élève (on ne sait pas où elle a été saisie).
  * La forme d'une clé ne change pas : `{ [pratiqueId]: { [da]: saisie } }`.
  *  - Taxonomie : badge « PAN » conservé en UI, mais DEN = PRÉN académiquement.
  *
@@ -38,8 +44,10 @@
     // Nom de la clé au registre des trimestres (`window.cle` → `<trim>_jugementsDenotation`) ; c'est aussi le nom de
     // l'ANCIENNE clé nue, lue en repli (#1043).
     const CLE_JUGEMENTS = 'jugementsDenotation';
-    // #1043 : `<trim>_jugementsDenotation` + ce suffixe + l'id du cours. Même suffixe pour `jetonsEtudiants`
-    // (evaluation-jetons.js) ; nommé par la Réserve et par CorrectionDA.
+    // #1043 : `<trim>_jugementsDenotation` + ce suffixe + l'id du groupe-cours. Mêmes suffixes pour `jetonsEtudiants`
+    // (evaluation-jetons.js) ; nommés par la Réserve et par CorrectionDA.
+    const SUFFIXE_GC = '_gc_';
+    // Le stock de la 1.272 (clé par cours) : lu, plus jamais écrit.
     const SUFFIXE_COURS = '_c_';
 
     // Méthodes de suggestion statistique réutilisées de STD (mode/médiane/moyenne).
@@ -93,11 +101,27 @@
         return (infoCours && infoCours.id) ? String(infoCours.id) : null;
     }
 
+    /** L'id du groupe-cours actif, ou null : `groupeCoursActif.id`, lu au stockage (patron de `cleEtudiantsSuivis`). */
+    function _groupeCoursActifId() {
+        const gc = db.getSync('groupeCoursActif', null);
+        return (gc && gc.id) ? String(gc.id) : null;
+    }
+
     /**
-     * #1043 — la clé où vivent les jugements d'un cours du trimestre actif. Sans cours : la clé du trimestre.
-     * SANS TRIMESTRE ACTIF (un espace où rien n'est encore créé), `cle()` rend le nom nu : tout se lit et s'écrit là,
-     * comme avant le lot, sans suffixe de cours. Il n'y a alors ni trimestre ni ancienne liste à protéger, et ce qui
-     * s'y écrit reste lu en repli une fois le premier trimestre créé.
+     * #1043 — la clé où S'ÉCRIVENT les jugements d'un groupe-cours du trimestre actif. Sans groupe-cours : la clé du
+     * trimestre. SANS TRIMESTRE ACTIF (un espace où rien n'est encore créé), `cle()` rend le nom nu : tout se lit et
+     * s'écrit là, comme avant le lot, sans suffixe. Il n'y a alors ni trimestre ni ancienne liste à protéger.
+     * @param {string|null} [groupeCoursId] - absent : le groupe-cours actif
+     */
+    function cleDuGroupeCours(groupeCoursId) {
+        const base = cle(CLE_JUGEMENTS);
+        if (base === CLE_JUGEMENTS) return base;
+        const id = (groupeCoursId === undefined) ? _groupeCoursActifId() : groupeCoursId;
+        return id ? base + SUFFIXE_GC + id : base;
+    }
+
+    /**
+     * #1043 — la clé du COURS, le stock écrit pendant la 1.272 : LECTURE SEULE depuis le rangement par groupe-cours.
      * @param {string|null} [coursId] - absent : le cours actif
      */
     function cleDuCours(coursId) {
@@ -112,24 +136,40 @@
         return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
     }
 
-    /** L'ANCIENNE clé nue, en lecture seule. Sans trimestre actif, `cle()` la rend déjà : rien de plus ancien à lire. */
-    function _lireAncienne() {
-        return (cle(CLE_JUGEMENTS) === CLE_JUGEMENTS) ? {} : _lireObjet(CLE_JUGEMENTS);
+    /**
+     * L'ANCIENNE clé nue, en lecture seule, réduite à ce que le trimestre actif a le droit d'en lire (règle B : la
+     * date de la saisie tombe dans ce trimestre). Sans trimestre actif, `cle()` la rend déjà : rien de plus ancien.
+     * @returns {object} `{ [pratiqueId]: { [da]: saisie } }`
+     */
+    function ancienneDuTrimestre() {
+        if (cle(CLE_JUGEMENTS) === CLE_JUGEMENTS) return {};
+        const ancienne = _lireObjet(CLE_JUGEMENTS);
+        const estDuTrimestre = (typeof window.regleDuStockAncien === 'function') ? window.regleDuStockAncien() : () => true;
+        const vue = {};
+        Object.keys(ancienne).forEach((pratiqueId) => {
+            const parDA = ancienne[pratiqueId];
+            if (!parDA || typeof parDA !== 'object') return;
+            Object.keys(parDA).forEach((da) => {
+                if (!parDA[da] || !estDuTrimestre(parDA[da].date)) return;
+                if (!vue[pratiqueId]) vue[pratiqueId] = {};
+                vue[pratiqueId][da] = parDA[da];
+            });
+        });
+        return vue;
     }
 
-    /** Les trois sources d'une lecture, de la plus proche à la plus ancienne. Lecture seule. */
+    /** Les sources d'une lecture, de la plus proche à la plus ancienne (groupe-cours, cours, trimestre, ancienne). Lecture seule. */
     function _sources() {
-        const cleCours = cleDuCours();
-        const cleTrimestre = cle(CLE_JUGEMENTS);
-        const sources = [_lireObjet(cleCours)];
-        if (cleTrimestre !== cleCours) sources.push(_lireObjet(cleTrimestre));
-        sources.push(_lireAncienne());
+        const cles = [];
+        [cleDuGroupeCours(), cleDuCours(), cle(CLE_JUGEMENTS)].forEach((k) => { if (cles.indexOf(k) === -1) cles.push(k); });
+        const sources = cles.map(_lireObjet);
+        sources.push(ancienneDuTrimestre());
         return sources;
     }
 
     /**
-     * Les jugements DEN que LIT le cours actif : ceux du cours, puis ceux du trimestre, puis l'ancienne liste, saisie
-     * par saisie (la plus proche gagne). Lecture seule.
+     * Les jugements DEN que LIT le groupe-cours actif : les siens, puis ceux du cours (stock de la 1.272), puis ceux du
+     * trimestre, puis l'ancienne liste (règle B), saisie par saisie (la plus proche gagne). Lecture seule.
      * @returns {object} `{ [pratiqueId]: { [da]: saisie } }` (objet vide si rien)
      */
     function lireTousLesJugements() {
@@ -145,7 +185,7 @@
     }
 
     /**
-     * Lit le jugement saisi pour un couple (pratique, étudiant) dans le cours actif. Lecture seule.
+     * Lit le jugement saisi pour un couple (pratique, étudiant) dans le groupe-cours actif. Lecture seule.
      *
      * @param {string} pratiqueId - identifiant de la pratique DEN
      * @param {string} da - DA de l'étudiant
@@ -164,26 +204,29 @@
     }
 
     /**
-     * #1043 — TOUTES les saisies d'une pratique que porte le trimestre actif, cours par cours, plus l'ancienne liste.
-     * Une pratique appartient au trimestre, pas à un cours : l'éditeur des cibles (une cible retirée est-elle cochée
-     * pour quelqu'un ?) regarde tous ses cours. Lecture seule.
-     * @returns {Array<{da:string, source:string, saisie:object}>} `source` : l'id du cours, 'trimestre' ou 'ancienne'
+     * #1043 — TOUTES les saisies d'une pratique que porte le trimestre actif, groupe par groupe (et cours par cours
+     * pour le stock de la 1.272), plus ce que le trimestre lit de l'ancienne liste. Une pratique appartient au
+     * trimestre, pas à un groupe : l'éditeur des cibles (une cible retirée est-elle cochée pour quelqu'un ?) les
+     * regarde toutes. Lecture seule.
+     * @returns {Array<{da:string, source:string, saisie:object}>} `source` : l'id du groupe-cours ou du cours,
+     *   'trimestre' ou 'ancienne'
      */
     function saisiesDeLaPratique(pratiqueId) {
         if (!pratiqueId) return [];
         const base = cle(CLE_JUGEMENTS);
-        const prefixe = base + SUFFIXE_COURS;
+        const prefixes = [base + SUFFIXE_GC, base + SUFFIXE_COURS];
+        const prefixeDe = (k) => prefixes.filter((p) => k.indexOf(p) === 0)[0];
         const cles = (typeof db.keysSync === 'function')
-            ? db.keysSync().filter((k) => k === base || k.indexOf(prefixe) === 0).sort()
-            : Array.from(new Set([cleDuCours(), base]));
+            ? db.keysSync().filter((k) => k === base || prefixeDe(k)).sort()
+            : Array.from(new Set([cleDuGroupeCours(), cleDuCours(), base]));
         const saisies = [];
         const verser = (objet, source) => {
             const parDA = objet[pratiqueId];
             if (!parDA || typeof parDA !== 'object') return;
             Object.keys(parDA).forEach((da) => { if (parDA[da]) saisies.push({ da: da, source: source, saisie: parDA[da] }); });
         };
-        cles.forEach((k) => verser(_lireObjet(k), k === base ? 'trimestre' : k.substring(prefixe.length)));
-        verser(_lireAncienne(), 'ancienne');
+        cles.forEach((k) => verser(_lireObjet(k), k === base ? 'trimestre' : k.substring(prefixeDe(k).length)));
+        verser(ancienneDuTrimestre(), 'ancienne');
         return saisies;
     }
 
@@ -196,10 +239,10 @@
 
     /**
      * Écrit le jugement saisi pour un couple (pratique, étudiant), dans la clé du
-     * COURS actif du trimestre actif (#1043). C'est le SEUL point d'écriture de la
+     * GROUPE-COURS actif du trimestre actif (#1043). C'est le SEUL point d'écriture de la
      * collection (le calcul DEN-1 ne fait que lire). Appelé par l'UI de saisie du
      * profil (DEN-2). Dès qu'un trimestre est actif, l'ancienne clé nue n'est
-     * plus jamais écrite (voir `cleDuCours` pour l'espace sans trimestre).
+     * plus jamais écrite (voir `cleDuGroupeCours` pour l'espace sans trimestre).
      *
      * @param {string} pratiqueId
      * @param {string} da
@@ -208,7 +251,7 @@
      */
     function ecrireJugementDenotation(pratiqueId, da, saisie) {
         if (!pratiqueId || !da) return false;
-        const cleCible = cleDuCours();
+        const cleCible = cleDuGroupeCours();
         const tout = _lireObjet(cleCible);
         if (!tout[pratiqueId]) tout[pratiqueId] = {};
         tout[pratiqueId][da] = {
@@ -225,8 +268,11 @@
     // Export public (SSOT de jugementsDenotation).
     window.denotationJugements = {
         CLE: CLE_JUGEMENTS,
+        SUFFIXE_GC: SUFFIXE_GC,
         SUFFIXE_COURS: SUFFIXE_COURS,
+        cleDuGroupeCours: cleDuGroupeCours,
         cleDuCours: cleDuCours,
+        ancienneDuTrimestre: ancienneDuTrimestre,
         saisiesDeLaPratique: saisiesDeLaPratique,
         METHODES_SUGGESTION: METHODES_SUGGESTION,
         estPratiqueDenotation: estPratiqueDenotation,
