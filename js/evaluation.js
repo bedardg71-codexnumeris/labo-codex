@@ -1511,6 +1511,8 @@ function _chargerStatutsEtBadgesModif(evaluation) {
     const selectIntegrite = document.getElementById('statutIntegrite');
     const notesIntegrite = document.getElementById('notesIntegrite');
     if (selectIntegrite) {
+        // #1176 : le choix fait sur cette copie, à l'écran, avant le `change` qui montre le bloc.
+        if (typeof window.poserChoixCopieEcran === 'function') window.poserChoixCopieEcran(evaluation.sortCopieNonRecevable);
         selectIntegrite.value = evaluation.statutIntegrite || 'recevable';
         // Lot A, R4 : texte libre, masqué en anonymisation (`poserChampTexteLibre`, modes.js).
         if (notesIntegrite) {
@@ -1844,6 +1846,12 @@ function _extraireProprietesJetons(evalExistante) {
     };
 }
 
+/** #1176 : le choix fait sur la copie non recevable, tel que l'écran le porte (evaluation-sauvegarde.js), ou rien. */
+function _poserChoixCopieDeLEcran(evaluation) {
+    if (typeof window.poserChoixCopieNonRecevable !== 'function') return;
+    window.poserChoixCopieNonRecevable(evaluation, window.lireChoixCopieNonRecevableEcran());
+}
+
 function _lireChampsDOMMod(maintenant) {
     const champs = {
         echelleId: document.getElementById('selectEchelle1').value,
@@ -2053,6 +2061,8 @@ function sauvegarderEvaluationModifiee() {
         _lireChampsDOMMod(maintenant),
         proprietesJetons // Préserver toutes les propriétés de jetons en dernier
     );
+    // #1176 : le choix fait sur la copie, ou rien (elle suit la règle de sa pratique) — un choix ancien ne survit pas.
+    _poserChoixCopieDeLEcran(evaluations[indexEval]);
     // Lot « Un mot pour ton étudiant·e » — le mot de cette copie, s'il lui appartient (masqué : la base garde le sien).
     if (typeof window.enregistrerMotDeLaCopie === 'function') {
         window.enregistrerMotDeLaCopie(evaluations[indexEval], { etudiantDA: etudiantDA, productionId: productionId });
@@ -2459,6 +2469,7 @@ function desactiverFormulaireEvaluation(desactiver) {
         'selectEchelle1',
         'remiseProduction1',
         'statutIntegrite',  // Intégrité académique (recevabilité)
+        'sortNonRecevableEcarter', 'sortNonRecevableZero',   // #1176 — le sort de la copie non recevable
         'travailEnCours'    // Statut « Incomplet ; travail en cours » (25 oct. 2026)
     ];
 

@@ -206,7 +206,7 @@ function _obtenirConfigPortfolioCalcul(modalites, pratiqueIdDemande = null) {
 // window.obtenirArtefactsIdsPoolStd, pratique-registre.js) — plus de définition
 // locale qui pourrait dériver de celle des snapshots/replis.
 
-function _filtrerEvaluationsArtefactsValides(evaluations, da, artefactsIds, terminalId) {
+function _filtrerEvaluationsArtefactsValides(evaluations, da, artefactsIds, terminalId, regle) {
     return evaluations.filter(e => {
         if (e.etudiantDA !== da) return false;
         if (!artefactsIds.includes(e.productionId)) return false;
@@ -214,16 +214,19 @@ function _filtrerEvaluationsArtefactsValides(evaluations, da, artefactsIds, term
         // #706 — la règle unique du registre : remplacées, sans note, brouillons (non
         // verrouillées) et portée nulle n'entrent pas dans la note du cours.
         if (!window.evaluationEntreDansLaNote(e)) return false;
-        // Une copie non recevable sort du portfolio : la règle par défaut du registre (28 oct. 2026), pas une relecture du statut.
-        const nonRecevable = window.valeurCopieNonRecevable(e);
+        // #1176 : une copie non recevable écartée manque au portfolio, comme une copie non remise (le minimum et, en
+        // hybride, une obligatoire aux notes finales la comptent alors comme telle) ; gardée, elle y entre à 0.
+        // La règle est celle de la pratique calculée (le Comparateur en simule d'autres), pas une relecture du statut.
+        const nonRecevable = window.valeurCopieNonRecevable(e, regle);
         if (nonRecevable && !nonRecevable.dansLePortfolio) return false;
         return true;
     });
 }
 
-// La note qu'un calcul retient pour une copie (registre, 28 oct. 2026) : sa note, ou ce que vaut une copie non recevable.
-// Le calcul unique à deux blocs (`calculerNoteDeuxBlocs`, pratique-registre.js) trie et somme sur elle ; le récit la montre.
-const noteRetenue = (e) => window.noteRetenueParLeCalcul(e);
+// La note qu'un calcul retient pour une copie (registre) : sa note, ou ce que vaut une copie non recevable gardée (0).
+// Le calcul unique à deux blocs (`calculerNoteDeuxBlocs`, pratique-registre.js) trie et somme sur elle, avec la règle de
+// la pratique calculée (#1176) ; le récit la montre.
+const noteRetenueSelon = (regle) => (e) => window.noteRetenueParLeCalcul(e, regle);
 
 /**
  * Les deux blocs du calcul unique, décrits pour les lecteurs qui montrent la décomposition de la note (la carte de la
@@ -232,6 +235,7 @@ const noteRetenue = (e) => window.noteRetenueParLeCalcul(e);
  * propres copies, et sa ligne ne s'additionnait pas toujours.
  * @param {Object} blocs - `calculerNoteDeuxBlocs(...).blocs`
  * @param {Object} modele - `lireModeleDeuxBlocs` : la règle et le nombre à retenir du bloc Sélection
+ * @param {function(Object): ?number} noteRetenue - la note que le calcul a retenue pour une copie (#1176 : avec la règle de la pratique)
  * @returns {{selection: ?Object, obligatoires: ?Object}} les deux blocs sous la même forme :
  *   `{ poids, moyenne, repartition, termes, diviseur, contribution }`.
  *   - `termes` : `{ note, poids }`. Bloc Sélection : une note retenue par terme, de la plus haute à la plus basse.
@@ -243,7 +247,7 @@ const noteRetenue = (e) => window.noteRetenueParLeCalcul(e);
  *   - en plus, `selection.regle` et `selection.nombreARetenir` ; `obligatoires.nonRemise`, `.absentesComptees` et
  *     `.productionIds` (les productions du bloc, comptées ou non) ; un terme compté porte `evaluationId`, sa copie.
  */
-function _decrireBlocsDuCalcul(blocs, modele) {
+function _decrireBlocsDuCalcul(blocs, modele, noteRetenue) {
     const contribution = (moyenne, poids) => (moyenne === null || poids == null ? null : moyenne * poids / 100);
     const selection = blocs.selection ? {
         poids: blocs.selection.poids,
@@ -328,16 +332,26 @@ function _noteAttendSaTerminale(productionTerminale, noteTerminale) {
     return productionTerminale !== null && noteTerminale === null;
 }
 
-function _obtenirNoteTerminaleEtudiant(evaluations, da, productionTerminale) {
+/**
+ * La note de la terminale d'un élève. #1176 (décision 4 de Grégoire, 8 nov. 2026) : pendant le trimestre, une terminale
+ * qui manque (non remise, ou non recevable écartée) laisse la note provisoire, comme avant ; une fois les notes finales
+ * cochées, elle vaut 0, non remise comme écartée. ⚠ Le sort d'une terminale NON REMISE change aussi (accord explicite
+ * de Grégoire, 15 h 38). Une terminale non recevable gardée (« lui mettre 0 ») vaut 0 tout de suite. Un brouillon de
+ * terminale ne manque pas : provisoire, comme avant (`terminaleManquante`, registre).
+ */
+function _obtenirNoteTerminaleEtudiant(evaluations, da, productionTerminale, regle, estFinale) {
     if (!productionTerminale) return { noteTerminale: null, evaluationTerminale: null };
     // #706 : un brouillon de terminale n'est pas une terminale — la note reste provisoire.
     const evaluationTerminale = evaluations.find(e =>
         e.etudiantDA === da &&
         e.productionId === productionTerminale.id &&
-        window.evaluationEntreDansLaNote(e)
+        window.evaluationEntreDansLaNote(e) &&
+        !window.copieNonRecevableEcartee(e, regle)
     ) || null;
-    // 28 oct. 2026 : une terminale non recevable vaut ce que dit le registre (0 par défaut), pas sa note calculée.
-    const noteTerminale = evaluationTerminale ? window.noteRetenueParLeCalcul(evaluationTerminale) : null;
+    const manqueAuxNotesFinales = estFinale && window.terminaleManquante(evaluations, da, productionTerminale.id, regle);
+    const noteTerminale = evaluationTerminale
+        ? window.noteRetenueParLeCalcul(evaluationTerminale, regle)
+        : (manqueAuxNotesFinales ? 0 : null);
     return { noteTerminale, evaluationTerminale };
 }
 
@@ -410,6 +424,24 @@ function _niveauVu(evaluation) {
     if (!evaluation) return null;
     if (typeof niveauFinalAffichable === 'function') return niveauFinalAffichable(evaluation) || null;
     return evaluation.niveauFinal || null;
+}
+
+/**
+ * Une copie retenue, telle que les vues la lisent (le profil, le bilan et le PDF de l'élève). #1176 (relecture du 9 nov.) :
+ * une copie non recevable gardée à 0 (« lui mettre 0 ») entre au pool ; elle montre son libellé à la place de son niveau,
+ * et le 0 que le calcul retient à la place de sa note — jamais sa note ni ses niveaux d'origine (décision du 28 oct., #1228).
+ * `bloc` : « selection » ou « obligatoires », où le calcul a rangé cette copie.
+ */
+function _artefactRetenuVu(e, noteRetenue, bloc) {
+    const libelle = window.libelleCopieNonRecevable(e);
+    return {
+        productionId: e.productionId,
+        note: libelle ? noteRetenue(e) : e.noteFinale,
+        bloc: bloc,
+        niveau: libelle || _niveauVu(e),   // #941 lot S1 — affichage seulement
+        enPoints: !libelle && typeof evaluationEnPoints === 'function' && evaluationEnPoints(e),
+        nonRecevable: !!libelle
+    };
 }
 
 function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
@@ -501,7 +533,10 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
     const terminalId = productionTerminale?.id || null;
 
     const artefactsIds = window.obtenirArtefactsIdsPoolStd(productions, terminalId, cfg.configPratique);
-    const evaluationsArtefacts = _filtrerEvaluationsArtefactsValides(evaluations, da, artefactsIds, terminalId);
+    // #1176 : la règle de LA pratique calculée pour une copie non recevable (sans règle écrite : écartée).
+    const regleNonRecevable = window.sortCopieNonRecevableDeLaPratique(cfg.configPratique, 'standards');
+    const noteRetenue = noteRetenueSelon(regleNonRecevable);
+    const evaluationsArtefacts = _filtrerEvaluationsArtefactsValides(evaluations, da, artefactsIds, terminalId, regleNonRecevable);
 
     // Statut Provisoire/Finale lu tôt — pilote la règle « obligatoires non
     // remises = 0 » : appliquée uniquement en mode finale. En provisoire,
@@ -516,7 +551,7 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
 
     // LE calcul unique à deux blocs (registre, 29 nov. 2026) : les copies retenues et la moyenne du pool.
     const { artefactsRetenus, moyennePortfolio: moyenneBrute, blocs } = window.calculerNoteDeuxBlocs(modele, {
-        copies: evaluationsArtefacts, productions, idsPool: artefactsIds, terminalId, estFinale
+        copies: evaluationsArtefacts, productions, idsPool: artefactsIds, terminalId, estFinale, regleNonRecevable
     });
 
     // Plafonnement conformité (déficit d'artefacts)
@@ -566,7 +601,7 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
     }
 
     // Note terminale + agrégation finale
-    const { noteTerminale, evaluationTerminale } = _obtenirNoteTerminaleEtudiant(evaluations, da, productionTerminale);
+    const { noteTerminale, evaluationTerminale } = _obtenirNoteTerminaleEtudiant(evaluations, da, productionTerminale, regleNonRecevable, estFinale);
     const noteFinale = erreurConfiguration
         ? null
         : _calculerNoteFinaleAggregee(moyennePortfolio, noteTerminale, ponderationPortfolio, ponderationTerminale, totalPonderation);
@@ -642,6 +677,8 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
             _resultatsRecit.push(_resArtefact(e, 'ecarte',
                 e.verrouillee === false ? 'évaluation non verrouillée · non comptée' : 'sans critère évalué · non comptée'));
         });
+    // #1176 : une terminale qui manque aux notes finales (non remise ou écartée) s'inscrit ici à 0, « comptée » : elle
+    // compte bien, pour 0. Aucun mot neuf (relecture du 9 nov., à revoir avec Grégoire s'il veut la dire « manquante »).
     if (productionTerminale && noteTerminale !== null) {
         _resultatsRecit.push({
             label: productionTerminale.titre || productionTerminale.activiteApprentissage || 'Évaluation terminale',
@@ -686,16 +723,10 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
             moyenne: moyennePortfolio,
             ponderation: ponderationPortfolio,
             ponderationNormalisee: normaliser(ponderationPortfolio),
-            artefactsRetenus: artefactsRetenus.map(e => ({
-                productionId: e.productionId,
-                note: e.noteFinale,
-                bloc: _blocDeLaCopie(e),   // « selection » ou « obligatoires » : où le calcul a rangé cette copie
-                niveau: _niveauVu(e),   // #941 lot S1 — affichage seulement
-                enPoints: typeof evaluationEnPoints === 'function' && evaluationEnPoints(e)
-            })),
+            artefactsRetenus: artefactsRetenus.map(e => _artefactRetenuVu(e, noteRetenue, _blocDeLaCopie(e))),
             plafonnement: plafonnement,
             // 29 nov. 2026 — les deux blocs tels que le calcul unique les a additionnés (le PDF de l'élève les lit).
-            blocs: _decrireBlocsDuCalcul(blocs, modele)
+            blocs: _decrireBlocsDuCalcul(blocs, modele, noteRetenue)
         },
         terminal: {
             nom: productionTerminale?.titre || productionTerminale?.activiteApprentissage || productionTerminale?.description || 'Évaluation terminale',

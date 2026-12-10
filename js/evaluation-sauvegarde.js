@@ -232,6 +232,7 @@ function _lireChampsDOMSauv() {
         statutRemise: document.getElementById('remiseProduction1').value,
         statutIntegrite: document.getElementById('statutIntegrite').value || 'recevable',
         notesIntegrite: document.getElementById('notesIntegrite').value || '',
+        sortCopieNonRecevable: lireChoixCopieNonRecevableEcran(),   // #1176 — null : la copie suit la règle (retiré plus bas)
         noteFinale: (typeof window.noteCalculeeCourante === 'number') ? window.noteCalculeeCourante : 0,   // #572 — la valeur calculée, pas l'écran
         ponderationCouverte: (window.porteeCalculeeCourante && typeof window.porteeCalculeeCourante.ponderationCouverte === 'number') ? window.porteeCalculeeCourante.ponderationCouverte : null,   // #674 — la portée voyage avec la note
         niveauFinal: document.getElementById('niveauProduction1').textContent,
@@ -253,7 +254,7 @@ function _lireOptionsAffichageSauv() {
 
 function _construireObjetEvaluationSauv(ctx) {
     const { etudiant, production, grille, etudiantDA, productionId, grilleId, criteres, coursId, groupeCoursActif, maintenant } = ctx;
-    return Object.assign({
+    const evaluation = Object.assign({
         id: genererIdUnique('EVAL_'),
         etudiantDA: etudiantDA,
         etudiantNom: etudiant ? `${etudiant.prenom} ${etudiant.nom}` : '',
@@ -273,6 +274,8 @@ function _construireObjetEvaluationSauv(ctx) {
         pointsAnalytiques: JSON.parse(JSON.stringify(evaluationEnCours.pointsAnalytiques || {})),   // lot 2 — les points, sous leur nom
         verrouillee: true
     }, _lireChampsDOMSauv());
+    poserChoixCopieNonRecevable(evaluation, evaluation.sortCopieNonRecevable);   // #1176 : sans choix sur la copie, aucun champ
+    return evaluation;
 }
 
 function _appliquerProfilACOSauv(evaluation) {
@@ -575,15 +578,201 @@ function changerStatutRemise(num) {
 /**
  * L'avis « Travail non recevable » du formulaire — mots de Grégoire, validés le 28 oct. 2026 à 6 h 49 (« je garde »),
  * mot pour mot. La phrase du jeton, pour le plagiat seulement.
+ * ↻ #1176 — retrait VALIDÉ par Grégoire (9 nov. 2026, 10 h 08 à 10 h 13, en Cowork) : la phrase « Dans la note du cours,
+ * elle vaut ce que dit ta pratique : 0 en sommative, un travail non satisfaisant en spécifications, hors du portfolio en
+ * standards. » est retirée.
+ * Elle ne tient plus : le choix « l'écarter » ou « lui mettre 0 » s'affiche juste sous le menu, coché selon la règle de
+ * la pratique (`afficherChoixCopieNonRecevable`). Le reste est mot pour mot.
  */
 const AVIS_COPIE_NON_RECEVABLE = Object.freeze({
     titre: 'Travail non recevable',
     corps: 'Ton évaluation est gardée, mais la copie montre «\u00a0Non recevable\u00a0» au lieu de sa note et de ses niveaux, '
-        + 'jusque sur le PDF de l\'étudiant·e. Dans la note du cours, elle vaut ce que dit ta pratique\u00a0: 0 en cumulative, '
-        + 'un travail non satisfaisant en spécifications, hors du portfolio en hybride. Dans la complétion, elle compte '
+        + 'jusque sur le PDF de l\'étudiant·e. Dans la complétion, elle compte '
         + 'comme non remise. Retirer le statut fait tout revenir.',
     jeton: 'Un jeton de reprise peut être appliqué pour permettre une nouvelle remise.'
 });
+
+/**
+ * #1176 (9 nov. 2026, décision 1 de Grégoire du 8 nov.) — CE QUE LA COPIE NON RECEVABLE DEVIENT DANS LA NOTE, SUR LA COPIE.
+ * Quand l'utilisateur marque une copie « Non recevable », la règle de sa pratique apparaît déjà cochée, avec ce qu'elle
+ * fera à la note ; il la change pour cette copie-là. Le choix fait sur la copie s'enregistre (`sortCopieNonRecevable`) ;
+ * sans geste, rien ne s'écrit : la copie suit la règle de la pratique, lue au calcul (pratique-registre.js).
+ * TEXTES VALIDÉS PAR GRÉGOIRE, MOT POUR MOT (9 nov. 2026, 10 h 08 à 10 h 13, en Cowork) : ils ne vivent qu'ici ;
+ * sentinelle-textes-copie-non-recevable-valides-9-nov les exige. Une seule variante, la sienne : en standards, au pool
+ * (portfolio ou productions retenues), quand le mode de sélection de la pratique est « N meilleures », « lui mettre 0 »
+ * dit que ce 0 ne compte que s'il manque des productions (`zeroNMeilleures`) — c'est l'effet mesuré du calcul (rapport,
+ * § « Le minimum »). ↻ Décision de Cowork (9 nov. 2026, après le relevé de Grégoire) : la même phrase, mot pour mot,
+ * s'affiche aussi en mode hybride, dont la partie au choix (la Sélection) retient les meilleures. Les modes « Tous » et
+ * « N plus récentes » gardent le texte commun.
+ * Le mot du pool suit la règle du récit (décision Q1 du 28 oct.) : « portfolio » avec des « Artefact », sinon
+ * « productions retenues ». Dénotation : aucun choix, la note est un jugement saisi.
+ */
+const TEXTES_SORT_COPIE_NON_RECEVABLE = Object.freeze({
+    titre: 'Dans la note du cours\u00a0:',
+    regle: { ecarter: 'l\'écarter', zero: 'lui mettre 0' },
+    aide: (regle) => 'Règle de ta pratique\u00a0: ' + regle + '. Ton choix ne vaut que pour cette copie.',
+    aideSansPratique: 'Ton choix ne vaut que pour cette copie.',
+    sommative: {
+        ecarter: 'l\'écarter, comme une copie non remise\u00a0: elle n\'entre pas dans la moyenne',
+        zero: 'lui mettre 0\u00a0: elle compte pour 0 dans la moyenne'
+    },
+    specifications: {
+        ecarter: 'l\'écarter, comme un travail non remis',
+        zero: 'lui mettre 0\u00a0: elle compte comme un travail non satisfaisant'
+    },
+    standardsPortfolio: {
+        ecarter: 'l\'écarter, comme une copie non remise\u00a0: elle manque au portfolio',
+        zero: 'lui mettre 0\u00a0: elle entre au portfolio avec 0',
+        zeroNMeilleures: 'lui mettre 0\u00a0: elle entre au portfolio avec 0\u00a0; en «\u00a0N meilleures\u00a0», ce 0 ne compte que s\'il te manque des productions'
+    },
+    standardsProductions: {
+        ecarter: 'l\'écarter, comme une copie non remise\u00a0: elle manque aux productions retenues',
+        zero: 'lui mettre 0\u00a0: elle entre aux productions retenues avec 0',
+        zeroNMeilleures: 'lui mettre 0\u00a0: elle entre aux productions retenues avec 0\u00a0; en «\u00a0N meilleures\u00a0», ce 0 ne compte que s\'il te manque des productions'
+    },
+    standardsObligatoire: {
+        ecarter: 'l\'écarter, comme une obligatoire non remise\u00a0: elle vaut 0 une fois les notes finales cochées',
+        zero: 'lui mettre 0\u00a0: elle compte pour 0 tout de suite'
+    },
+    standardsTerminale: {
+        ecarter: 'l\'écarter, comme une terminale non remise\u00a0: la note reste provisoire, puis la terminale vaut 0 une fois les notes finales cochées',
+        zero: 'lui mettre 0\u00a0: la terminale vaut 0 tout de suite'
+    },
+    generique: {
+        ecarter: 'l\'écarter, comme une copie non remise',
+        zero: 'lui mettre 0'
+    }
+});
+
+/** Les deux choix, lus au registre (absent : aucun choix ne s'écrit). */
+function _sortsCopie() {
+    return window.SORTS_COPIE_NON_RECEVABLE || [];
+}
+
+function _estStatutNonRecevable(statut) {
+    return statut === 'plagiat' || statut === 'ia';
+}
+
+/**
+ * Les mots du choix, selon la famille de la pratique active et la place de la production dans la note. Au pool des
+ * standards, en « N meilleures » ou en hybride, « lui mettre 0 » prend la variante de Grégoire (9 nov. 2026).
+ * @returns {{ecarter:string, zero:string}}
+ */
+function _textesDuChoixCopie(famille, productionId) {
+    const T = TEXTES_SORT_COPIE_NON_RECEVABLE;
+    if (famille !== 'standards') return T[famille] || T.generique;   // sommative, specifications ; sinon (aucune pratique) : générique
+    const textes = T[_placeEnStandards(productionId)];
+    if (textes.zeroNMeilleures && _poolRetientLesMeilleures()) return { ecarter: textes.ecarter, zero: textes.zeroNMeilleures };
+    return textes;
+}
+
+/**
+ * Le pool de la pratique active retient-il les meilleures ? Vrai en « N meilleures » et en hybride (décision de Cowork du
+ * 9 nov. 2026 : la Sélection de l'hybride retient les N meilleures). La phrase dit ce que fait la NOTE : elle se lit comme
+ * le calcul (`_obtenirConfigPortfolioCalcul`, profil-etudiant-actions.js) — hybride si les catégories sont actives
+ * (`_selectionnerArtefactsHybride`) ; sinon `portfolio.methodeSelection`, « meilleurs » par défaut, et « hybride » écrit
+ * sans catégories actives se trie comme « meilleurs » (`_selectionnerArtefactsLegacy`). « Tous » et « N plus récentes » :
+ * non. L'ancien drapeau `portfolio.hybride` n'est pas lu : le calcul ne le lit plus (wizard-pratique-v2.js) ; seul, avec
+ * « Tous », l'écran des réglages dirait « Hybride » pendant que la note fait « Tous » (écart d'avant ce lot).
+ * Sans configuration de portfolio : non.
+ */
+function _poolRetientLesMeilleures() {
+    const configuration = (typeof window.obtenirConfigPratiqueActive === 'function') ? window.obtenirConfigPratiqueActive() : null;
+    const portfolio = configuration && configuration.portfolio;
+    if (!portfolio) return false;
+    if (configuration.categories && configuration.categories.actif) return true;
+    return ['meilleurs', 'hybride'].includes(portfolio.methodeSelection || 'meilleurs');
+}
+
+/** Standards : la place de la production — terminale, obligatoire (hybride), ou pool (portfolio / productions retenues). */
+function _placeEnStandards(productionId) {
+    const productions = (typeof obtenirDonneesSelonMode === 'function') ? (obtenirDonneesSelonMode('productions') || []) : [];
+    const production = productions.find(p => p && p.id === productionId) || {};
+    const terminale = window.identifierProductionTerminale(productions);
+    if (terminale && production.id === terminale.id) return 'standardsTerminale';
+    // Le bloc se lit par le lecteur unique du registre (le rangement de la pratique, sinon la catégorie) : port sur la 1.270.
+    const config = window.obtenirConfigPratiqueActive();
+    if (config && config.categories && config.categories.actif && window.blocDeLaProduction(config, production) === 'obligatoire') return 'standardsObligatoire';
+    return window.poolStdFaitDArtefacts(productions, terminale ? terminale.id : null) ? 'standardsPortfolio' : 'standardsProductions';
+}
+
+/**
+ * Montre (ou cache) le choix sous le menu « Intégrité académique ». Coché : le choix de la copie s'il y en a un, sinon
+ * la règle de la pratique active ; sans pratique, rien n'est coché (aucune règle à montrer).
+ * ⚠ LE CHOIX DE LA COPIE VIT SUR L'ÉCRAN (`data-choix-copie` du bloc), comme le statut dans son menu : l'application a
+ * deux « évaluation en cours » (le nom nu de config.js et `window.evaluationEnCours`), qui ne sont pas toujours le même
+ * objet (#699) — mesuré par la spec copie-non-recevable-choix-1176. Le chargeur d'une copie le pose
+ * (`poserChoixCopieEcran`), le geste le change, les trois écritures le lisent (`lireChoixCopieNonRecevableEcran`).
+ */
+function afficherChoixCopieNonRecevable() {
+    const bloc = document.getElementById('divSortNonRecevable');
+    if (!bloc) return;
+    const statut = (document.getElementById('statutIntegrite') || {}).value || 'recevable';
+    const famille = (typeof window.obtenirTypePratiqueActive === 'function') ? window.obtenirTypePratiqueActive() : null;
+    if (!_estStatutNonRecevable(statut)) bloc.setAttribute('data-choix-copie', '');   // recevable ou soupçonnée : le choix part
+    if (!_estStatutNonRecevable(statut) || famille === 'denotation') {
+        bloc.classList.add('u-hide');
+        return;
+    }
+    _remplirChoixCopie(bloc, famille);
+}
+
+/** Le chargeur d'une copie pose son choix (ou aucun) AVANT de poser son statut. */
+function poserChoixCopieEcran(choix) {
+    const bloc = document.getElementById('divSortNonRecevable');
+    if (bloc) bloc.setAttribute('data-choix-copie', _sortsCopie().includes(choix) ? choix : '');
+}
+
+/** La production de la copie à l'écran (le menu), pour dire la place qu'elle a dans la note. */
+function _productionDeLaCopie() {
+    const menu = document.getElementById('selectProduction1');
+    return (menu && menu.value) || (window.evaluationEnCours && window.evaluationEnCours.productionId) || null;
+}
+
+/** Les mots, la coche (le choix de la copie, sinon la règle) et le choix porté par le bloc. */
+function _remplirChoixCopie(bloc, famille) {
+    const lu = bloc.getAttribute('data-choix-copie');
+    const choix = _sortsCopie().includes(lu) ? lu : '';
+    const regle = (typeof window.sortCopieNonRecevableDeLaPratiqueActive === 'function') ? window.sortCopieNonRecevableDeLaPratiqueActive() : null;
+    const textes = _textesDuChoixCopie(famille, _productionDeLaCopie());
+    const T = TEXTES_SORT_COPIE_NON_RECEVABLE;
+    document.getElementById('titreSortNonRecevable').textContent = T.titre;
+    document.getElementById('libelleSortNonRecevableEcarter').textContent = textes.ecarter;
+    document.getElementById('libelleSortNonRecevableZero').textContent = textes.zero;
+    document.getElementById('aideSortNonRecevable').textContent = regle ? T.aide(T.regle[regle]) : T.aideSansPratique;
+    const coche = choix || regle || '';
+    document.getElementById('sortNonRecevableEcarter').checked = (coche === 'ecarter');
+    document.getElementById('sortNonRecevableZero').checked = (coche === 'zero');
+    bloc.setAttribute('data-choix-copie', choix);
+    bloc.classList.remove('u-hide');
+}
+
+/** Le geste sur la copie : son choix s'enregistre avec elle (auto-sauvegarde, comme le statut d'intégrité). */
+function changerSortCopieNonRecevable(el) {
+    if (!el || !_sortsCopie().includes(el.value)) return;
+    const bloc = document.getElementById('divSortNonRecevable');
+    if (bloc) bloc.setAttribute('data-choix-copie', el.value);
+    if (typeof window._debouncerAutoSave === 'function') window._debouncerAutoSave();
+}
+
+/**
+ * Le choix fait SUR LA COPIE, tel que l'écran le porte : null quand la copie suit la règle de sa pratique, ou quand
+ * elle n'est pas non recevable. Lu par les trois écritures (« Enregistrer », la modification, l'auto-sauvegarde).
+ * @returns {'ecarter'|'zero'|null}
+ */
+function lireChoixCopieNonRecevableEcran() {
+    const statut = (document.getElementById('statutIntegrite') || {}).value || 'recevable';
+    const bloc = document.getElementById('divSortNonRecevable');
+    const choix = bloc ? bloc.getAttribute('data-choix-copie') : null;
+    return (_estStatutNonRecevable(statut) && _sortsCopie().includes(choix)) ? choix : null;
+}
+
+/** Écrit le choix sur une évaluation (ou l'en retire : elle suit alors la règle de sa pratique). */
+function poserChoixCopieNonRecevable(evaluation, choix) {
+    if (!evaluation) return;
+    if (_sortsCopie().includes(choix)) evaluation.sortCopieNonRecevable = choix;
+    else delete evaluation.sortCopieNonRecevable;
+}
 
 /**
  * Décision de Grégoire (28 oct. 2026, 6 h 46) — SUR LE FORMULAIRE, LA NOTE ET LE NIVEAU D'UNE COPIE NON RECEVABLE CÈDENT
@@ -632,6 +821,7 @@ function changerStatutIntegrite() {
             delete evaluationEnCours.notesIntegrite;
         }
     }
+    afficherChoixCopieNonRecevable();   // #1176 : recevable ou soupçonnée, le choix fait sur la copie part avec le statut
 
     // Non recevable (plagiat ou IA) : un avis, et rien d'autre ne change dans le formulaire.
     // 28 oct. 2026 — LES CRITÈRES GARDENT L'ÉVALUATION DE L'ENSEIGNANT. Ce que vaut la copie dans la note se lit
@@ -1197,6 +1387,12 @@ window.changerStatutIntegrite = changerStatutIntegrite;
 window.changerTravailEnCours = changerTravailEnCours;
 window.afficherTravailEnCours = afficherTravailEnCours;
 window.afficherCopieNonRecevable = afficherCopieNonRecevable;   // 28 oct. 2026
+// #1176 (9 nov. 2026) — le sort de la copie non recevable, choisi sur la copie
+window.afficherChoixCopieNonRecevable = afficherChoixCopieNonRecevable;
+window.poserChoixCopieEcran = poserChoixCopieEcran;
+window.changerSortCopieNonRecevable = changerSortCopieNonRecevable;
+window.lireChoixCopieNonRecevableEcran = lireChoixCopieNonRecevableEcran;
+window.poserChoixCopieNonRecevable = poserChoixCopieNonRecevable;
 window.refuserVerrouTravailEnCours = refuserVerrouTravailEnCours;
 window.peuplementOptJetons = peuplementOptJetons;
 window.gererChangementCheckboxJetonDelai = gererChangementCheckboxJetonDelai;

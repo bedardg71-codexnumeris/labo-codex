@@ -307,9 +307,33 @@ class PratiqueConfigurable {
             // Classe absente → repli sur la valeur PLATE connue du store (#709 : null si vide).
             return this._lireIndiceStocke(da);
         }
-        const { indiceP, termes } = new window.PratiqueSommative().calculerDetailsPerformance(da);
+        // #1176 : l'instance jetable calcule avec la règle de CETTE pratique pour une copie non recevable.
+        const inst = this._instanceSommative();
+        const { indiceP, termes } = inst.calculerDetailsPerformance(da);
         if (indiceP === null || indiceP === undefined) return null;
-        return this._appliquerVerrousSommatifs(indiceP * 100, termes);
+        return this._appliquerVerrousSommatifs(indiceP * 100, termes, inst._sortCopieNonRecevable());
+    }
+
+    /**
+     * #1176 (9 nov. 2026) — LA RÈGLE DE CETTE PRATIQUE pour une copie non recevable (« l'écarter » ou « lui mettre 0 »),
+     * lue sur sa configuration ; sans règle écrite, celle de sa famille (registre). Les instances jetables auxquelles
+     * cette pratique délègue la reçoivent : elles calculent pour CETTE pratique, pas pour l'active.
+     * @param {string} famille - 'sommative' | 'specifications'
+     * @returns {'ecarter'|'zero'|null}
+     */
+    _sortCopieNonRecevable(famille) {
+        // Une pratique rangée sous `.config` seul (la forme d'import, #712) n'a pas de `.configuration` ici : sa
+        // configuration se relit comme le chemin des standards la lit (`obtenirConfigPratiqueActive`), relecture du 9 nov.
+        const configuration = this.config.configuration
+            || (typeof window.obtenirConfigPratiqueActive === 'function' ? window.obtenirConfigPratiqueActive(this.config.id) : null);
+        return window.sortCopieNonRecevableDeLaPratique(configuration || null, famille);
+    }
+
+    /** L'instance sommative jetable de cette pratique (note, verrou, récit), avec sa règle (#1176). */
+    _instanceSommative() {
+        const inst = new window.PratiqueSommative();
+        inst.sortCopieNonRecevable = this._sortCopieNonRecevable('sommative');
+        return inst;
     }
 
     /**
@@ -336,9 +360,11 @@ class PratiqueConfigurable {
      *
      * @param {number} note - moyenne pondérée (0-100)
      * @param {Array<{copie: Object, production: ?Object}>} termes - `PratiqueSommative.calculerDetailsPerformance`
+     *        (#1176 : une copie non recevable écartée n'y est pas, comme une copie non remise : le verrou ne s'applique pas)
+     * @param {?string} regle - #1176 : la règle de cette pratique pour une copie non recevable
      * @returns {number} la note, plafonnée si un verrou se déclenche
      */
-    _appliquerVerrousSommatifs(note, termes) {
+    _appliquerVerrousSommatifs(note, termes, regle) {
         const conditions = (this.config.calcul_note && this.config.calcul_note.conditions_speciales) || [];
         const verrous = conditions.filter(c => c && c.type === 'double_verrou' && c.condition && c.consequence);
         if (verrous.length === 0) return note;
@@ -352,8 +378,8 @@ class PratiqueConfigurable {
             for (const { copie, production } of termes) {
                 if (!production || normaliser(production.titre) !== cible) continue;
                 resultat = this.appliquerDoubleVerrou(
-                    // 28 oct. 2026 : une copie non recevable vaut ce que dit le registre (0 par défaut) — le verrou se déclenche.
-                    resultat, [{ nom: verrou.condition.evaluation, note: window.noteRetenueParLeCalcul(copie) }], verrou
+                    // #1176 : une copie non recevable gardée vaut 0 (registre) — le verrou se déclenche.
+                    resultat, [{ nom: verrou.condition.evaluation, note: window.noteRetenueParLeCalcul(copie, regle) }], verrou
                 );
             }
         }
@@ -450,7 +476,7 @@ class PratiqueConfigurable {
             // sous le nom de CETTE pratique. La note finale est celle de `_calculerPerformanceSommative` : le verrou
             // de #897 y est appliqué, et le récit dit quand il a plafonné la moyenne (`moyenneOriginale`).
             if (typeof window.PratiqueSommative !== 'function') return null;
-            const recit = new window.PratiqueSommative().decrireCalcul(da);
+            const recit = this._instanceSommative().decrireCalcul(da);
             if (!recit) return null;
             const moyenne = recit.synthese.noteFinale;
             const note = this._calculerPerformanceSommative(da);
@@ -603,6 +629,7 @@ class PratiqueConfigurable {
             seuilReussite: cfg.seuilReussite,
             seuilExcellence: cfg.seuilExcellence
         });
+        inst.sortCopieNonRecevable = this._sortCopieNonRecevable('specifications');   // #1176
         return inst;
     }
 

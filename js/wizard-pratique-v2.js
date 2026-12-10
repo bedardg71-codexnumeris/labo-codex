@@ -367,6 +367,67 @@ function _reponsesDuCumulLues(pratique, famille) {
 }
 
 /**
+ * #1176, port sur la 1.270 (9 déc. 2026) — les familles à qui l'assistant ne pose pas la question de la copie non
+ * recevable : la dénotation (la note est un jugement saisi) et « Par standards » (type `cibles`, née le 21 nov. 2026 :
+ * son calcul, `note-cibles.js`, ne lit pas cette règle ; question remontée à Grégoire).
+ */
+const FAMILLES_SANS_REGLE_NON_RECEVABLE_ASSISTANT = Object.freeze(['denotation', 'cibles']);
+
+/**
+ * #1176 — les deux réponses à « que devient une copie non recevable dans la note ? », dites pour la famille choisie.
+ * TEXTES VALIDÉS PAR GRÉGOIRE, MOT POUR MOT (9 nov. 2026, 10 h 08 à 10 h 13, en Cowork) ; « Lui mettre 0 » en standards est
+ * le sien. Exigés par sentinelle-textes-copie-non-recevable-valides-9-nov.
+ * @param {string} famille
+ * @returns {Array<{value:string,label:string,description:string}>}
+ */
+function optionsSortCopieNonRecevable(famille) {
+    const effets = {
+        sommative: ['Elle n\'entre pas dans la moyenne, comme une copie non remise.', 'Elle compte pour 0 dans la moyenne.'],
+        specifications: ['Elle compte comme un travail non remis.', 'Elle compte comme un travail non satisfaisant.'],
+        standards: ['Elle manque au portfolio, comme une copie non remise. Une terminale écartée laisse la note provisoire, puis vaut 0 une fois les notes finales cochées.',
+            'Elle entre au portfolio avec 0 ; en « N meilleures », ce 0 ne compte que s\'il te manque des productions. Une terminale vaut 0.']
+    }[famille] || ['Elle est traitée comme une copie non remise.', 'Elle vaut 0.'];
+    return [
+        { value: 'ecarter', label: 'L\'écarter', description: effets[0] },
+        { value: 'zero', label: 'Lui mettre 0', description: effets[1] }
+    ];
+}
+
+/**
+ * #1176 — la règle choisie à l'assistant, posée dans la configuration que le calcul lit (`.configuration`, sinon
+ * `.config`, la forme d'import #712) ; sans réponse ou en dénotation, rien n'est écrit.
+ * @param {Object} pratique - la pratique à écrire (mutée)
+ * @param {Object} r - les réponses de l'assistant
+ */
+function poserSortCopieNonRecevableAssistant(pratique, r) {
+    if (!pratique || !(window.SORTS_COPIE_NON_RECEVABLE || []).includes(r.sortCopieNonRecevable)) return;
+    const famille = (typeof normaliserIdPratique === 'function') ? normaliserIdPratique(pratique.type || r.typePratique) : (pratique.type || r.typePratique);
+    if (FAMILLES_SANS_REGLE_NON_RECEVABLE_ASSISTANT.includes(famille)) return;
+    // Rouvrir sans règle écrite : la réponse ne s'écrit que si elle change ce que la pratique lirait sans elle (décision 5 :
+    // la lecture n'est pas une écriture). Comparée à la famille FINALE (relecture du 9 nov.) : si la famille a changé à
+    // l'assistant, la réponse montrée s'écrit plutôt que de céder à la lecture de l'autre famille.
+    const lue = r._sortCopieNonRecevableLu;
+    if (lue && !lue.ecrite && r.sortCopieNonRecevable === window.sortCopieNonRecevableDeLaPratique(null, famille)) return;
+    const cible = pratique.configuration || pratique.config || (pratique.configuration = {});
+    cible.sortCopieNonRecevable = r.sortCopieNonRecevable;
+}
+
+/**
+ * #1176 — rouvrir une pratique montre sa règle telle que le calcul la lit (sans règle écrite : le comportement d'avant,
+ * décision 5), et retient si elle était écrite : ré-enregistrer sans y toucher n'écrit pas la lecture.
+ * @returns {Object} les réponses à poser (vide en dénotation, ou sans registre)
+ */
+function lireSortCopieNonRecevableAssistant(pratique, typeCanon) {
+    if (typeof window.sortCopieNonRecevableDeLaPratique !== 'function') return {};
+    const configuration = pratique.configuration || pratique.config || null;
+    if (FAMILLES_SANS_REGLE_NON_RECEVABLE_ASSISTANT.includes(typeCanon)) return {};
+    const regle = window.sortCopieNonRecevableDeLaPratique(configuration, typeCanon);
+    if (!regle) return {};
+    const ecrite = !!(configuration && configuration.sortCopieNonRecevable);
+    return { sortCopieNonRecevable: regle, _sortCopieNonRecevableLu: { regle, ecrite } };
+}
+
+/**
  * Configuration de toutes les étapes du wizard
  * Chaque étape définit son contenu, sa validation et sa navigation
  */
@@ -430,6 +491,10 @@ const ETAPES_WIZARD = {
             }
         ],
         // Le « Modèle par standards » (21 nov. 2026) n'est pas un gabarit qu'on clone : il ouvre l'étape des cibles.
+        // #1176 (port sur la 1.270) : un modèle adopté saute toujours au récapitulatif (promesse du 21 nov., et le parcours
+        // « Évaluer une première production » en dépend) ; il ne porte aucune règle écrite pour une copie non recevable et
+        // se lit donc comme une pratique d'avant le choix. La règle se choisit dans Conception → Pratiques. Le lot du 9 nov.
+        // posait la question ici aussi : rendu à Grégoire (rapport du 10 déc.).
         suivant: (reponses) => reponses._modeleParStandards ? 'config-cibles' : 'recapitulatif',
         precedent: () => 'entree-pratique'
     },
@@ -776,15 +841,46 @@ const ETAPES_WIZARD = {
         // on nomme/attribue la pratique une fois qu'on sait ce qu'elle est.
         suivant: () => 'recapitulatif',
         precedent: (reponses) => {
-            // Précédent = la dernière étape de configuration (ex-précédent du récap).
+            if (reponses.typePratique === 'denotation') return 'config-denotation';
+            if (reponses.typePratique === 'cibles') return 'echelle-cibles';   // lot 1 « Par standards »
+            return 'copie-non-recevable';   // #1176 (sautée en dénotation et en « Par standards »)
+        }
+    },
+
+    // #1176 (9 nov. 2026, décision 5 de Grégoire du 8 nov.) — UNE NOUVELLE PRATIQUE DEMANDE CE QUE VAUT UNE COPIE NON
+    // RECEVABLE, SANS RÉPONSE COCHÉE D'AVANCE. La réponse devient sa règle (`configuration.sortCopieNonRecevable`), que
+    // chaque copie marquée montre déjà cochée. Dénotation : sautée (la note est un jugement saisi) ; « Par standards »
+    // aussi (port sur la 1.270 : son calcul ne lit pas la règle). Un modèle adopté n'y passe pas (voir « choix-modele »). Textes validés par
+    // Grégoire, mot pour mot (9 nov. 2026, en Cowork), sans réponse cochée d'avance.
+    'copie-non-recevable': {
+        id: 'copie-non-recevable',
+        titre: 'Une copie non recevable',
+        description: 'Quand tu marques une copie non recevable (plagiat, IA non autorisée), que devient-elle dans la note\u00a0?',
+        branche: 'finale',
+        ordre: 8,
+        condition: (reponses) => !FAMILLES_SANS_REGLE_NON_RECEVABLE_ASSISTANT.includes(reponses.typePratique),
+        getChampsDynamiques: (reponses) => [
+            {
+                id: 'sortCopieNonRecevable',
+                type: 'radio-cards',
+                required: true,
+                options: optionsSortCopieNonRecevable(reponses.typePratique)
+            },
+            {
+                id: 'infoSortCopieNonRecevable',
+                type: 'info',
+                texte: 'C\'est ta règle. Quand tu marqueras une copie non recevable, elle apparaîtra déjà cochée, et tu pourras la changer pour cette copie-là. La règle elle-même se change dans les réglages de ta pratique.'
+            }
+        ],
+        suivant: () => 'infos-base',
+        precedent: (reponses) => {
+            // Précédent = la dernière étape de configuration (ex-précédent d'infos-base).
             // #900 (lot N6) : l'étape « Configuration sommative » (rang, moyenne du groupe) est retirée.
             if (reponses.typePratique === 'sommative') {
                 const regles = deduireTypePratique(reponses).regles || [];
                 return (regles.length > 0 && !regles.includes('aucune')) ? 'config-sommative-regles' : 'regles-sommative';
             }
             if (reponses.typePratique === 'specifications') return 'choix-modele-bundles';
-            if (reponses.typePratique === 'denotation') return 'config-denotation';
-            if (reponses.typePratique === 'cibles') return 'echelle-cibles';   // lot 1 « Par standards »
             return 'grille-criteres'; // PAN-Standards (portfolio — seule approche depuis #443)
         }
     },
@@ -821,7 +917,7 @@ const ETAPES_WIZARD = {
         // Bloc 9 (15 oct. 2026) : l'aiguillage de l'ex-étape « Tes seuils personnels », sa seule sortie sommative.
         suivant: (reponses) => {
             const regles = deduireTypePratique(reponses).regles || [];
-            return (regles.length > 0 && !regles.includes('aucune')) ? 'config-sommative-regles' : 'infos-base';
+            return (regles.length > 0 && !regles.includes('aucune')) ? 'config-sommative-regles' : 'copie-non-recevable';   // #1176
         },
         precedent: () => 'reglages-cumul'
     },
@@ -883,7 +979,7 @@ const ETAPES_WIZARD = {
 
             return champs;
         },
-        suivant: () => 'infos-base',
+        suivant: () => 'copie-non-recevable',   // #1176
         precedent: () => 'regles-sommative'
     },
 
@@ -1012,7 +1108,7 @@ const ETAPES_WIZARD = {
                 }
             ];
         },
-        suivant: () => 'infos-base',
+        suivant: () => 'copie-non-recevable',   // #1176
         precedent: (reponses) => {
             if (reponses.utiliserJetons) return 'config-jetons';
             return 'config-specifications';
@@ -1089,7 +1185,7 @@ const ETAPES_WIZARD = {
                 texte: 'La grille peut également être configurée plus tard dans Conception → Grilles de critères.'
             }
         ],
-        suivant: () => 'infos-base',
+        suivant: () => 'copie-non-recevable',   // #1176
         precedent: () => 'echelle-performance'
     },
 
@@ -3276,6 +3372,8 @@ async function creerPratiqueV2() {
         _configurerPratiqueParStandards(r, pratique);   // lot 1 « Par standards » (refus déjà relus plus haut)
     }
 
+    poserSortCopieNonRecevableAssistant(pratique, r);   // #1176 : la règle d'une copie non recevable, choisie à l'assistant
+
     // Les réglages du parcours (l'inscription, la reprise, le niveau retenu), chacun dans le champ de la fiche, puis la
     // finalisation (sauvegarde + fermeture + notification + rafraîchissements).
     return _finaliserAvecLesReglagesDuParcours(r, pratique);
@@ -4170,6 +4268,7 @@ function reponsesDepuisPratique(pratique) {
         reglesSommatives: (pratique.reglesSpeciales || pratique.configuration?.reglesSommatives || [])
             .filter(regle => !REGLES_SOMMATIVES_RETIREES.includes(regle))
     };
+    Object.assign(reponses, lireSortCopieNonRecevableAssistant(pratique, typeCanon));   // #1176
 
     // Ajouter la configuration spécifique
     if (pratique.configuration) {
