@@ -22,12 +22,11 @@
     var CHANGELOG = [
         {
             // 1.271 (10 déc. 2026) : déménagement, anonymisation de l'accueil, compte au dépôt, partage du codex.
-            // Ligne du déménagement validée par Grégoire (10 déc., 2 h 08 UTC) ; les trois autres proposées par le fil d'assemblage.
+            // 1.271.1 (10 déc., 6 h 31, Grégoire) : luciole.org n'est pas libre ; la ligne du déménagement part, le titre change.
             version: '1.271',
             couleur: 'vert',
-            titre: 'Luciole déménage à app.luciole.org',
+            titre: 'L’anonymisation suit l’accueil, et tes dépôts se comptent',
             items: [
-                'L’application déménage à app.luciole.org. À l’ancienne adresse, un bandeau t’invite à mettre ton codex à jour, puis à l’ouvrir à la nouvelle.',
                 'Mode anonymisé&nbsp;: l’accueil et la vue d’orthopédagogie changent aussi les noms dès que tu bascules, sans recharger la page.',
                 'Quand tu déposes des copies, Luciole dit combien de fichiers il a reçus et nomme ceux qu’il a refusés.',
                 'Sur iPad, si la feuille de partage reste vide pendant la mise à jour du codex, un message t’invite à vérifier l’espace libre de l’appareil.'
