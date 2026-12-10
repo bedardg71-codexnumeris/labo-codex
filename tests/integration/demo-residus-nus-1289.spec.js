@@ -18,7 +18,7 @@ import { attendreApplication } from './harness/attendre-application.js';
 // Jugé sous Chromium dans le conteneur ; Safari reste dû au Mac.
 
 async function rechargerDansLaDemo(page) {
-    await page.waitForTimeout(1000);   // laisser les écritures différées se poser
+    await page.evaluate(() => db.flush());   // les écritures différées posées, sans délai fixe
     await page.reload();
     await attendreApplication(page);
     expect(await enDemo(page)).toBe(true);

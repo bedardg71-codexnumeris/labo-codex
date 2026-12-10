@@ -430,24 +430,35 @@ function _commeHorsDeLaDemo(reste, donnees) {
     if (!reste || reste['demo-actif'] !== 'true') return reste;
     var etat = reste['demo-etat-precedent'];
     etat = (etat && typeof etat === 'object') ? etat : null;
-    var actifId = etat && etat.trimestreActifId ? etat.trimestreActifId : null;
+    _rendreLeCadreReel(reste, etat);
+    _retirerLesCoursDeLaDemo(reste, donnees);
+    _retirerLesSeancesSansGroupeReel(reste);
+    _effacerLesClesRedevenuesAbsentes(reste, etat);
+    delete reste['demo-actif'];
+    delete reste['demo-etat-precedent'];
+    return reste;
+}
 
+// #1300 — trimestres, trimestre actif, cours et groupe-cours actifs, tirage et mode : ceux de l'instantané d'entrée.
+function _rendreLeCadreReel(reste, etat) {
+    var actifId = etat && etat.trimestreActifId ? etat.trimestreActifId : null;
     if (Array.isArray(reste.trimestres)) {
         reste.trimestres = reste.trimestres
             .filter(function(t) { return t && t.id !== 'demo'; })
             .map(function(t) { return Object.assign({}, t, { actif: t.id === actifId }); });
     }
     if (actifId) reste.trimestreActif = actifId; else delete reste.trimestreActif;
-
     ['infoCours', 'groupeCoursActif', 'etatTirage'].forEach(function(c) {
         if (etat && etat[c]) reste[c] = etat[c]; else delete reste[c];
     });
     if (etat && etat.modeApplication) {
         reste.modeApplication = etat.modeApplication === 'simulation' ? 'normal' : etat.modeApplication;
     }
+}
 
-    // Les cours de la démo (ceux du pack, rangés dans `demo_listeCours`, et ceux qu'on y a créés) :
-    // retirés seulement s'ils portent la marque de la démo, comme à la sortie.
+// #1300 — les cours de la démo (ceux du pack, rangés dans `demo_listeCours`, et ceux qu'on y a créés) :
+// retirés seulement s'ils portent la marque de la démo, comme à la sortie ; l'enseignant de la démo aussi.
+function _retirerLesCoursDeLaDemo(reste, donnees) {
     var idsCoursDemo = {};
     var pack = (typeof PACK_DEMARRAGE !== 'undefined' && PACK_DEMARRAGE) ? PACK_DEMARRAGE : null;
     [].concat((pack && pack.listeCours) || [], (donnees && donnees.demo_listeCours) || []).forEach(function(c) {
@@ -462,10 +473,12 @@ function _commeHorsDeLaDemo(reste, donnees) {
     if (Array.isArray(reste.enseignants)) {
         reste.enseignants = reste.enseignants.filter(function(e) { return !(e && e.id === 'ENS_DEMO'); });
     }
+}
 
-    // Les séances (clé sans préfixe, un cache que l'application régénère) d'un groupe-cours qu'aucun
-    // trimestre réel ne porte : celles de la démo. Par cette règle et non par `demo_groupesCours`,
-    // parce qu'un codex écrit avant ce correctif n'a plus ses clés `demo_*` (T2) : il faut le lire aussi.
+// #1300 — les séances (clé sans préfixe, un cache que l'application régénère) d'un groupe-cours qu'aucun
+// trimestre réel ne porte : celles de la démo. Par cette règle et non par `demo_groupesCours`,
+// parce qu'un codex écrit avant ce correctif n'a plus ses clés `demo_*` (T2) : il faut le lire aussi.
+function _retirerLesSeancesSansGroupeReel(reste) {
     var gcReels = {};
     Object.keys(reste).forEach(function(c) {
         if (!/(^|_)groupesCours$/.test(c) || !Array.isArray(reste[c])) return;
@@ -474,17 +487,21 @@ function _commeHorsDeLaDemo(reste, donnees) {
     Object.keys(reste).forEach(function(c) {
         if (c.indexOf('seancesCompletes_gc_') === 0 && !gcReels[c.slice('seancesCompletes_gc_'.length)]) delete reste[c];
     });
+}
 
-    // Une clé absente avant l'entrée et restée vide redevient absente.
+// #1300 — une clé absente avant l'entrée dans la démo et restée vide redevient absente.
+function _effacerLesClesRedevenuesAbsentes(reste, etat) {
     ((etat && etat.absentes) || []).forEach(function(c) {
         var v = reste[c];
         var vide = c === 'modeApplication' ? v === 'normal' : (Array.isArray(v) && v.length === 0);
         if (vide) delete reste[c];
     });
+}
 
-    delete reste['demo-actif'];
-    delete reste['demo-etat-precedent'];
-    return reste;
+// #1300 — la démo ouverte, le manifeste nomme le trimestre réel que la sortie rendrait, pas « demo ».
+function _trimestreActifDuManifeste(lues, donnees) {
+    if (lues['demo-actif'] === 'true') return typeof donnees.trimestreActif === 'string' ? donnees.trimestreActif : '';
+    return (typeof window.trimestreActif === 'string') ? window.trimestreActif : '';
 }
 
 /**
@@ -688,10 +705,7 @@ async function genererCodex(options = {}) {
     // 4. Manifeste
     const maintenant = new Date().toISOString();
     const auteur = _obtenirAuteur();
-    // #1300 : la démo ouverte, le manifeste nomme le trimestre réel que la sortie rendrait, pas « demo ».
-    const trimestreActif = (lues['demo-actif'] === 'true')
-        ? (typeof donnees.trimestreActif === 'string' ? donnees.trimestreActif : '')
-        : ((typeof window.trimestreActif === 'string') ? window.trimestreActif : '');
+    const trimestreActif = _trimestreActifDuManifeste(lues, donnees);   // #1300
 
     const manifeste = {
         formatVersion: FORMAT_VERSION,
