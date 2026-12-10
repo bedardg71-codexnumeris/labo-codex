@@ -15674,28 +15674,8 @@ tr.ligne-import-ecartee td {
    Beta 95.7 - Tache #30
    =========================================================================== */
 
-/* Zone d'apercu dans l'interface */
-.zone-apercu-pdf {
-    display: none;
-    padding: 16px;
-    margin: 16px 0;
-    background: var(--surface-section, var(--surface-section));
-    border: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
-    border-radius: var(--radius-moyen, 8px);
-}
-
-.zone-apercu-pdf.visible {
-    display: block;
-}
-
-.zone-apercu-pdf-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
-}
+/* #1128 (10 déc. 2026) : `.zone-apercu-pdf` et ses actions sont retirées avec la dernière zone qui les portait
+   (`#zoneApercuEchelle`, jamais rendue visible). */
 
 /* Conteneur principal de l'apercu */
 .apercu-pdf {

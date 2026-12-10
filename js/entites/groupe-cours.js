@@ -10,7 +10,7 @@
    ⚠️ Surface RÉDUITE (27 juin 2026, zéro-dette) : l'ancien CRUD complet
    (creer/mettreAJour/supprimer/valider/definirActif + lectures par id/complet,
    libellé court, compter, tousTrims) n'avait AUCUN appelant vivant — seul
-   `js/_archives/entites-ui.js` (non chargé) les invoquait. Supprimés. Le module
+   l'ancien `entites-ui.js` des archives (non chargé, supprimé le 10 déc. 2026, #417-bis) les invoquait. Supprimés. Le module
    expose désormais uniquement ce qui est réellement consommé : lecture
    (`obtenirTous`), synchronisation infoCours (`synchroniserInfoCours`) et
    normalisation canonique (`normaliserCanonique`, migration #130/#306). Les
@@ -145,7 +145,7 @@ function genererLibelleGroupeCours(gc, cours, enseignant, horaire) {
  * portée par `groupeNum` — SEUL champ écrit par le chemin de création vivant
  * (`sauvegarderGroupeCoursV2`) et structurellement cohérent avec `nom` (même
  * champ de formulaire `#v2-gc-groupe`). Le champ legacy `groupe` n'est plus
- * écrit que par du code archivé (`js/_archives/`) ; il a pu réapparaître périmé
+ * écrit que par du code archivé (`js/_archives/`, vidé le 10 déc. 2026) ; il a pu réapparaître périmé
  * — voire inversé entre deux groupes (cas 601-101-MQ H26) — via une
  * reconstruction ou un import de codex ancien, et il GAGNE alors à tort dans les
  * lectures historiques `gc.groupe || gc.groupeNum`. On le retire.
