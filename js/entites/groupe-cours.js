@@ -10,7 +10,7 @@
    ⚠️ Surface RÉDUITE (27 juin 2026, zéro-dette) : l'ancien CRUD complet
    (creer/mettreAJour/supprimer/valider/definirActif + lectures par id/complet,
    libellé court, compter, tousTrims) n'avait AUCUN appelant vivant — seul
-   `js/_archives/entites-ui.js` (non chargé, supprimé le 10 déc. 2026, #417-bis) les invoquait. Supprimés. Le module
+   l'ancien `entites-ui.js` des archives (non chargé, supprimé le 10 déc. 2026, #417-bis) les invoquait. Supprimés. Le module
    expose désormais uniquement ce qui est réellement consommé : lecture
    (`obtenirTous`), synchronisation infoCours (`synchroniserInfoCours`) et
    normalisation canonique (`normaliserCanonique`, migration #130/#306). Les

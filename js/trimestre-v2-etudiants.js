@@ -16,7 +16,7 @@
    chargé AVANT ce fichier dans index.html) :
 
    Note : `peuplerDropdownGroupeCours` (sans `Actif`) avec `typeof === 'function'`
-   est défensif (legacy archivé `js/_archives/entites-ui.js`, supprimé le 10 déc. 2026, ne sera jamais
+   est défensif (legacy archivé `entites-ui.js`, supprimé le 10 déc. 2026, ne sera jamais
    trouvé en production) — conservé pour préservation comportementale stricte.
    =============================== */
 
