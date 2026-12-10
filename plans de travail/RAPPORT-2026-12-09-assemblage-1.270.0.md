@@ -254,3 +254,15 @@ Contre-mesure sur `main` (`178165efd`, arbre `../labo-codex-1.269.0`), WebKit, s
 Rouges sur `main` à un taux comparable ; les lots de la 1.270.0 ne touchent ni ces essais ni leur code (le seul changement du fichier `evaluation-lot-2026-11-27.spec.js` est la constante `ATTENTE` d'un autre essai, « Labo Codex » → « Luciole ») ; aucun sens fixé par Grégoire en jeu. Les deux entrent aux intermittentes de `scripts/playwright-baseline.json` (`_note20261209`), avec une fiche chacun au BACKLOG : **#1351** (texte troué 3) et **#1352** (Optimisation). Ce commit change le sommet : verdict repris de zéro (précédent : § Q3 du rapport de la 1.269.0).
 
 Verdict sur le nouveau sommet : voir T8.
+
+### T8. Verdict sur `87243186b` : VERT, et la 1.270.0 en ligne
+
+Lancé de zéro à 19 h 07 (83 % libre). 1a à 3b joués ; 2a a coûté 16 points de mémoire (81 → 65 %), 59 % après 3b. Arrêté avant 4a sur une limite d'usage, état gardé. Mac redémarré à 21 h 03, Chrome fermé, 87 % libre ; repris à 4a à 21 h 07 par `suite-r2.sh`, fini à 23 h 23, mémoire stable entre 83 et 86 %. 9b coupé à 8 min par le chien de garde, rejoué par la commande directe (912 s). Rouges de 1a à 3b et de 9b triés contre la base : tous connus ; verts au second essai hors base (tolérés) : `exports-2026-12-01` (A), `palette-evaluation-un-defilement-1214`, `lot-i-bis-la-case-ouvre-un-codex` (4), `nous-faisons-recevoir` (voie sans fichier).
+
+Jeton `87243186`, **code 0** : 2 134 essais, 2 087 verts, 29 au second essai, **18 rouges, tous connus**, 67 sautés. Les deux essais entrés à T7 ne sont pas rouges.
+
+**Issue : la 1.270.0 est en ligne.** `main` avancé en avance rapide de `178165efd` à `87243186b` (le sommet jugé, bout de la branche inchangé), poussé à 23 h 31 depuis `../labo-codex-1.270.0`, sans `--no-verify`. Netlify : déploiement `6b1a2b06c87bdab9a38371c2`, `commit_ref` `87243186b`, publié à 23 h 31 ; son permalien sert `version.json` 1.270.0, build `1209-1421`, `<title>Luciole</title>` et l'icône au point lumineux (`img/luciole-icone-32.png`, `-16.png`) ; `index.html`, `version.json`, `version.js`, `styles.css`, `js/main.js`, `js/changelog-data.js`, `js/parcours-evaluer.js`, `js/materiel-dissection.js` et les deux icônes identiques octet pour octet à l'arbre.
+
+Demandes : n° 99 et 100 marquées fusionnées par GitHub (4 h 30 UTC). N° 97 et 98 étaient déjà fermées sans fusion (22 h 53 et 23 h 13 UTC) ; leurs sommets sont ancêtres de `main`. **N° 89 reste ouverte** : sa branche a reçu après l'assemblage trois commits (`678141f1c` fusion de la 1.269.0, `c79657bbf` et `7dd07c750`, rapport) qui ne sont pas dans `main` ; je n'y ai pas touché.
+
+`RELAIS.md` : entrée du 9 déc., 23 h 35, sur `main`. Verdict de GitHub (WebKit Linux) : run 48472544145 en cours, non attendu.

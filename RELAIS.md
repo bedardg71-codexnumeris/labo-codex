@@ -7,6 +7,17 @@
 
 ---
 
+## 9 DÉC. 2026, 23 H 35 (Claude Code) : **1.270.0 SUR `main` ET EN LIGNE — « LUCIOLE PREND SON NOM, ET LA NOTE AU DIXIÈME »** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub en cours
+
+**Le travail le plus récent vit sur `main`.** `main` avancé en avance rapide de `178165efd` à `87243186b` (`assemblage/1.270.0-2026-12-09`), poussé le 9 déc. à 23 h 31 depuis `../labo-codex-1.270.0`. Aucun `--no-verify`. Netlify : déploiement `6b1a2b06c87bdab9a38371c2`, `commit_ref` `87243186b`, publié à 23 h 31 ; son permalien sert `version.json` 1.270.0, build `1209-1421`, le titre « Luciole » et l'icône au point lumineux ; dix fichiers comparés octet pour octet.
+
+- **Ce qui part** : demandes n° 99 et 100 marquées fusionnées par GitHub ; n° 97 et 98 étaient déjà fermées (leur contenu est dans `main`). ⚠ **N° 89 reste ouverte** : trois commits poussés sur sa branche après l'assemblage (une fusion de la 1.269.0 et deux commits de rapport, 22 h 31 à 22 h 47 UTC) ne sont pas dans la 1.270.0 ; son code, lui, y est. Rapport : `plans de travail/RAPPORT-2026-12-09-assemblage-1.270.0.md` (§ « Troisième reprise », T1 à T8).
+- **Un cas de délégation** (règle 18, point 1) : « texte troué 3 » (#1351) et « Optimisation » d'`evaluation-lot-2026-11-27` (#1352), rouges hors base au verdict sur `5cbfe1f74` et rouges aussi sur `main` à un taux comparable ; entrés aux intermittentes de la base (`87243186b`), verdict repris de zéro.
+- **Verdict WebKit complet du Mac** sur `87243186b` : code 0, 2 134 essais, 2 087 verts, 29 au second essai, **18 rouges tous connus**, 67 sautés. Joué en deux temps (1a à 3b à 19 h 07, arrêt avant 4a sur une limite d'usage ; Mac redémarré, 4a à 20b de 21 h 07 à 23 h 23, mémoire stable entre 83 et 86 %). 9b coupé par le chien de garde, rejoué en direct.
+- ⚠ **Le verdict de GitHub (WebKit Linux)** : run 48472544145 en cours à la clôture. Non attendu.
+- **Complexité** (mesurée dans le nuage à la release, d'après le mandat) : 429 fonctions au-dessus de 15 (431 à la 1.269.0), somme 10 789, 73 au-dessus de 30, 48 fichiers au-dessus de 1 000 lignes.
+- **Non jugé** : Safari réel et l'iPad ; `app.codexnumeris.org` lui-même (derrière Cloudflare Access, non contourné).
+
 ## 9 DÉC. 2026, 6 H 15 (Claude Code) : **1.269.0 SUR `main` ET EN LIGNE — LE NOUVEAU LOOK LUCIOLE (logo, police, couleurs)** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub en cours
 
 **Le travail le plus récent vit sur `main`.** `main` avancé en avance rapide de `bf22d44fa` à `5f9029638` (`essai/accueil-aujourdhui`), poussé le 9 déc. à 6 h 14 depuis `../labo-codex-1.269.0` (`git push origin HEAD:main`). Aucun `--no-verify`. Netlify : déploiement `6b19381c901670925946c838`, `commit_ref` `5f9029638`, publié à 6 h 14 ; son permalien sert `version.json` 1.269.0, build `1208-1821`, l'en-tête montre le logo Luciole, sept fichiers comparés octet pour octet.
