@@ -249,18 +249,18 @@ for (const largeur of [360, 768, 1024, 1180]) {
                 const b = document.getElementById('btnVerrouillerEvaluation');
                 const r = b.getBoundingClientRect();
                 const t = document.querySelector('#temoin-enregistrement .temoin-enregistrement-echec').getBoundingClientRect();
-                const voisin = b.closest('.groupe-boutons-colonne').querySelector('[data-action="reinitialiserFormulaire"]').getBoundingClientRect();
+                const voisin = b.parentElement.querySelector('[data-action="reinitialiserFormulaire"]').getBoundingClientRect();
                 const panneau = b.closest('.palette-flottante, .travaux-panneau-lateral').getBoundingClientRect();
                 return {
                     texte: b.textContent.trim(),
                     visible: r.width > 0 && r.height > 0,
                     coupe: b.scrollWidth > b.clientWidth + 1,
                     sousLeTemoin: r.left < t.right && r.right > t.left && r.top < t.bottom && r.bottom > t.top,
-                    sousLeVerrou: voisin.top >= r.bottom - 1,   // #1044 : « Effacer la saisie » a sa propre ligne, dessous
+                    memeLigne: Math.abs(voisin.top - r.top) < 4,
                     dansSonPanneau: r.left >= panneau.left - 1 && r.right <= panneau.right + 1
                 };
             });
-            expect(m).toEqual({ texte: 'Déverrouiller', visible: true, coupe: false, sousLeTemoin: false, sousLeVerrou: true, dansSonPanneau: true });
+            expect(m).toEqual({ texte: 'Déverrouiller', visible: true, coupe: false, sousLeTemoin: false, memeLigne: true, dansSonPanneau: true });
             expect(suivi.erreurs, suivi.erreurs.join(' | ')).toEqual([]);
         });
     }

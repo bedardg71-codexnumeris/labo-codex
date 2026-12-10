@@ -196,7 +196,7 @@ function rendreDetailsQuestion(q, blocId) {
             if (oi < opts.length - 1) {
                 row += '<button class="bilan-btn-mini" data-action="BilanReflexif.deplacerOption" data-bloc="' + bId + '" data-question="' + q.id + '" data-option="' + opt.id + '" data-direction="1" title="Descendre">↓</button>';
             }
-            row += '<button class="bilan-btn-mini" data-action="BilanReflexif.supprimerOption" data-bloc="' + bId + '" data-question="' + q.id + '" data-option="' + opt.id + '" data-confirm="Supprimer cette option ?" title="Supprimer" aria-label="Supprimer"><img src="icons/icons8-trash.svg" alt="" class="btn-delete-icon" style="width:12px;height:12px;"></button>' +
+            row += '<button class="bilan-btn-mini" data-action="BilanReflexif.supprimerOption" data-bloc="' + bId + '" data-question="' + q.id + '" data-option="' + opt.id + '" data-confirm="Supprimer cette option ?" title="Supprimer">×</button>' +
                 '</div>';
             optsHtml.push(row);
         }
@@ -226,7 +226,7 @@ function rendreDetailsQuestion(q, blocId) {
             if (ei < enonces.length - 1) {
                 rowE += '<button class="bilan-btn-mini" data-action="BilanReflexif.deplacerEnonce" data-bloc="' + bId + '" data-question="' + q.id + '" data-enonce="' + en.id + '" data-direction="1" title="Descendre">↓</button>';
             }
-            rowE += '<button class="bilan-btn-mini" data-action="BilanReflexif.supprimerEnonce" data-bloc="' + bId + '" data-question="' + q.id + '" data-enonce="' + en.id + '" data-confirm="Supprimer cet énoncé ?" title="Supprimer" aria-label="Supprimer"><img src="icons/icons8-trash.svg" alt="" class="btn-delete-icon" style="width:12px;height:12px;"></button>' +
+            rowE += '<button class="bilan-btn-mini" data-action="BilanReflexif.supprimerEnonce" data-bloc="' + bId + '" data-question="' + q.id + '" data-enonce="' + en.id + '" data-confirm="Supprimer cet énoncé ?" title="Supprimer">×</button>' +
                 '</div>';
             enonHtml.push(rowE);
         }
@@ -257,7 +257,7 @@ function rendreBlocHTML(bloc, indexBloc) {
     html.push('<span class="bilan-bloc-titre">' + echapperHtml(bloc.titre) + '</span>');
     html.push('<span class="bilan-bloc-badge">' + nbQuestions + ' question' + (nbQuestions > 1 ? 's' : '') + '</span>');
     html.push('</div>');
-    html.push('<button class="bilan-toggle' + (bloc.actif ? ' actif' : '') + '" data-action="BilanReflexif.toggleBloc" data-param="' + bloc.id + '" title="' + (bloc.actif ? 'D\u00e9sactiver' : 'Activer') + '" aria-label="' + (bloc.actif ? 'D\u00e9sactiver' : 'Activer') + '"></button>');
+    html.push('<button class="bilan-toggle' + (bloc.actif ? ' actif' : '') + '" data-action="BilanReflexif.toggleBloc" data-param="' + bloc.id + '" title="' + (bloc.actif ? 'D\u00e9sactiver' : 'Activer') + '"></button>');
     html.push('</div>');
 
     // Body (questions)

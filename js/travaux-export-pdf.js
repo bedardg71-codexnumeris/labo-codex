@@ -1352,9 +1352,9 @@
                     <canvas id="preview-pdf-canvas"></canvas>
                     <div class="preview-pdf-barre-bas">
                         ${totalPages > 1 ? `
-                        <button class="preview-quicklook-fleche preview-quicklook-prec" data-action="travauxExportPDF.previewPDFPagePrec" data-stop title="Page précédente" aria-label="Page précédente">&#x25C0;</button>
+                        <button class="preview-quicklook-fleche preview-quicklook-prec" data-action="travauxExportPDF.previewPDFPagePrec" data-stop>&#x25C0;</button>
                         <span class="preview-quicklook-page" id="preview-pdf-page-info">1 / ${totalPages}</span>
-                        <button class="preview-quicklook-fleche preview-quicklook-suiv" data-action="travauxExportPDF.previewPDFPageSuiv" data-stop title="Page suivante" aria-label="Page suivante">&#x25B6;</button>
+                        <button class="preview-quicklook-fleche preview-quicklook-suiv" data-action="travauxExportPDF.previewPDFPageSuiv" data-stop>&#x25B6;</button>
                         ` : ''}
                         <button class="btn btn-principal preview-pdf-telecharger" data-action="travauxExportPDF.telechargerDepuisPreview" data-stop>Télécharger PDF</button>
                     </div>

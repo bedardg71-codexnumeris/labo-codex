@@ -83,18 +83,17 @@
                         '</div>' +
                         travauxOutils.genererHTMLBandePalettes() +
                         '<div class="annot-toolbar-separateur"></div>' +
-                        // #1044 (Grégoire, 9 déc. 2026) : « Largeur » et « Hauteur » en mots ; les infobulles prennent leurs accents.
                         '<div class="annot-toolbar-outils">' +
-                            '<button id="model-btn-page-prec" class="travaux-btn-nav" data-action="travauxVisionneuse.pagePrecedente" disabled title="Page pr\u00e9c\u00e9dente" aria-label="Page pr\u00e9c\u00e9dente"><img src="icons/icon-chevron-left.svg" alt="" class="nav-seq-icon"></button>' +
+                            '<button id="model-btn-page-prec" class="travaux-btn-nav" data-action="travauxVisionneuse.pagePrecedente" disabled title="Page precedente"><img src="icons/icon-chevron-left.svg" alt="" class="nav-seq-icon"></button>' +
                             '<span id="model-indicateur-page">-- / --</span>' +
-                            '<button id="model-btn-page-suiv" class="travaux-btn-nav" data-action="travauxVisionneuse.pageSuivante" disabled title="Page suivante" aria-label="Page suivante"><img src="icons/icon-chevron-right.svg" alt="" class="nav-seq-icon"></button>' +
+                            '<button id="model-btn-page-suiv" class="travaux-btn-nav" data-action="travauxVisionneuse.pageSuivante" disabled title="Page suivante"><img src="icons/icon-chevron-right.svg" alt="" class="nav-seq-icon"></button>' +
                             '<span class="travaux-separateur"></span>' +
-                            '<button id="model-btn-fichier-prec" class="travaux-btn-nav" data-action="modelisation.fichierPrecedent" disabled title="Fichier pr\u00e9c\u00e9dent" aria-label="Fichier pr\u00e9c\u00e9dent"><img src="icons/icon-chevron-left.svg" alt="" class="nav-seq-icon"></button>' +
+                            '<button id="model-btn-fichier-prec" class="travaux-btn-nav" data-action="modelisation.fichierPrecedent" disabled title="Fichier precedent"><img src="icons/icon-chevron-left.svg" alt="" class="nav-seq-icon"></button>' +
                             '<span id="model-compteur-fichiers" class="model-compteur-fichiers"></span>' +
-                            '<button id="model-btn-fichier-suiv" class="travaux-btn-nav" data-action="modelisation.fichierSuivant" disabled title="Fichier suivant" aria-label="Fichier suivant"><img src="icons/icon-chevron-right.svg" alt="" class="nav-seq-icon"></button>' +
+                            '<button id="model-btn-fichier-suiv" class="travaux-btn-nav" data-action="modelisation.fichierSuivant" disabled title="Fichier suivant"><img src="icons/icon-chevron-right.svg" alt="" class="nav-seq-icon"></button>' +
                             '<span class="travaux-separateur"></span>' +
-                            '<button class="travaux-btn-zoom" data-action="travauxVisionneuse.zoomPleineLargeur" title="Ajuster \u00e0 la largeur">Largeur</button>' +
-                            '<button class="travaux-btn-zoom" data-action="travauxVisionneuse.zoomPleineHauteur" title="Ajuster \u00e0 la hauteur">Hauteur</button>' +
+                            '<button class="travaux-btn-nav" data-action="travauxVisionneuse.zoomPleineLargeur" title="Ajuster a la largeur"><img src="icons/icon-resize-horizontal.svg" alt="" class="nav-seq-icon"></button>' +
+                            '<button class="travaux-btn-nav" data-action="travauxVisionneuse.zoomPleineHauteur" title="Ajuster a la hauteur"><img src="icons/icon-resize-vertical.svg" alt="" class="nav-seq-icon"></button>' +
                             '<button class="travaux-btn-zoom" data-action="travauxVisionneuse.zoom100" title="Zoom 100\u00a0%">100\u00a0%</button>' +
                             '<span class="travaux-separateur"></span>' +
                             '<button class="travaux-btn-action" data-action="modelisation.fermerVisionneuse" title="Fermer le fichier">Fermer</button>' +

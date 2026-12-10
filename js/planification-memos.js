@@ -232,12 +232,7 @@ function construire(m) {
     fermer.className = 'planif-memo-supprimer';
     fermer.title = TEXTES.supprimer;
     fermer.setAttribute('aria-label', TEXTES.supprimer);
-    // La corbeille, pas « × » : le « × » est réservé à « fermer » (#1044, Grégoire, 9 déc. 2026).
-    // Dessinée en CSS (masque), pas en <img> : le mémo ne porte aucune balise née d'autre chose que l'application.
-    var corbeille = document.createElement('span');
-    corbeille.className = 'planif-memo-corbeille';
-    corbeille.setAttribute('aria-hidden', 'true');
-    fermer.appendChild(corbeille);
+    fermer.textContent = '×';
     barre.appendChild(fermer);
 
     var champ = document.createElement('textarea');
