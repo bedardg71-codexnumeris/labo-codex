@@ -7,6 +7,15 @@
 
 ---
 
+## 10 DÉC. 2026, 11 H 45 (Claude Code) : **1.271.1 SUR `main` ET EN LIGNE — le bandeau du déménagement éteint** — verdict WebKit complet du Mac VERT sur `306a2ae0e`
+
+**Le travail le plus récent vit sur `main`.** `main` avancé en avance rapide de `21369a0d2` à `306a2ae0e` (`correctif/1.271.1-bandeau-masque`, le sommet jugé), poussé le 10 déc. à 11 h 29 depuis `../labo-codex-1.271.1` (`git push origin HEAD:main`, HEAD détachée). Aucun `--no-verify`. Netlify : déploiement `6b1ad370c5ba091e88f214da`, `commit_ref` `306a2ae0e`, publié à 11 h 30 ; son permalien sert `version.json` 1.271.1, build `1210-0627` ; `js/adresse-luciole.js`, `index.html`, `js/changelog-data.js` et `version.json` comparés octet pour octet. `migrationEnCours: false` servi : `quelleAdresse` rend « autre » quel que soit l'hôte, le bandeau (`u-hide` dans `index.html`) ne peut plus paraître à app.codexnumeris.org. Aucune redirection (aucun fichier de redirection changé). Puis les deux commits de rapport et ce relais, en avance rapide.
+
+- **Ce qui part** : les Nouvelles de la 1.271 sans la ligne du déménagement, nouveau titre ; la nouvelle adresse devient `app.luciole.education` (luciole.org était pris) ; le passage éteint. Rapport : `plans de travail/RAPPORT-2026-12-10-correctif-1.271.1.md`.
+- **Hors dépôt, avec Grégoire** : `app.luciole.education` est dans l'application Access « Labo Codex », a son CNAME proxied vers `codexnumeris-051225.netlify.app`, et est alias du site Netlify. Mesuré : 302 vers la connexion Access, comme l'ancienne adresse. Le bandeau se rallumera par une version à part.
+- **Balayage** : 27 / 27 verts (aucun banc ne contient `nouvelles` ni `aujourd`). **Verdict WebKit complet du Mac** sur `306a2ae0e` : code 0, 2 136 essais, 2 093 verts, 25 au second essai, **18 rouges tous connus**, 67 sautés ; deux réparés (`carte-aide-materiel` I1, `nous-faisons-evaluer` 1180). Joué en trois temps : 1a à 7b, arrêt avec le processus ; 8a à 10b, garde de mémoire (49 %, compresseur à 6,2 Go au repos) ; Mac redémarré, 11a à 20b à 82-86 %.
+- **Non jugé** : Safari réel et l'iPad ; `app.codexnumeris.org` lui-même (derrière Cloudflare Access, non contourné) ; le verdict de GitHub.
+
 ## 10 DÉC. 2026, 5 H 50 (Claude Code) : **1.271.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `799780a43`
 
 **Le travail le plus récent vit sur `main`.** `main` avancé en avance rapide de `89c7dc920` à `799780a43` (`assemblage/1.271.0-2026-12-10`, le sommet jugé), poussé le 10 déc. à 5 h 45 depuis `../labo-codex-1.271.0`. Aucun `--no-verify`. Netlify : déploiement `6b1a82ade16b8dec67224976`, `commit_ref` `799780a43`, publié à 5 h 45 ; son permalien sert `version.json` 1.271.0, build `1209-2339` ; huit fichiers comparés octet pour octet. Le bandeau du déménagement paraît (permalien, `?adresse=ancienne`, mots validés) ; aucune redirection posée (le 302 attend Mathieu).

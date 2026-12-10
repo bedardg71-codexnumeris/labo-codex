@@ -2,7 +2,7 @@
 
 Mandat : `plans de travail/MANDAT-2026-12-10-correctif-1.271.1.md`. Session de Claude Code sur le Mac, 10 déc. 2026.
 
-**Issue : verdict SUSPENDU par la garde de mémoire après le demi-morceau 10b. Rien n'est parti.** `main` reste à `21369a0d2` (1.271.0). Aucun rouge hors base relevé à ce stade ; le jugement contre la base n'a pas encore eu lieu (il exige les 40 demi-morceaux).
+**Issue : VERT, 1.271.1 sur `main` et en ligne** (§ 7). Le verdict a d'abord été suspendu par la garde de mémoire après 10b (§ 4), puis repris après redémarrage du Mac.
 
 ## 1. Ouverture
 
@@ -41,3 +41,13 @@ Elle reprend au **11a** (l'état vit dans `~/Library/Caches/labo-codex-verdict/p
 Pas d'avance de `main`, pas de push sur `main`, pas de mise en ligne : la 1.271.0 reste servie : son `js/adresse-luciole.js` porte `migrationEnCours: true` (mesuré sur `21369a0d2`), donc le bandeau qui renvoie vers luciole.org, une adresse qui n'est pas à Grégoire, reste visible à app.codexnumeris.org tant que la 1.271.1 n'est pas en ligne.
 
 Hors mandat, fait avec Grégoire pendant l'attente (Cloudflare et Netlify, par ses gestes) : `app.luciole.education` est dans l'application Access « Labo Codex », a son CNAME vers `codexnumeris-051225.netlify.app` (proxied), et est alias du site Netlify (« Pending DNS verification », comme `app.codexnumeris.org`). Mesuré à 7 h 00 : `https://app.luciole.education` répond 302 vers la connexion Access, comme `app.codexnumeris.org`.
+
+## 7. Reprise et mise en ligne
+
+- Mac redémarré à 9 h 30 (Grégoire, « reprends ») : secteur, 88 % libre, compresseur 221 Mo, seuls Claude et le Finder. Reprise au 11a après la retombée de la charge, HEAD détachée sur `306a2ae0e`.
+- 11b et 17a coupés par le chien de garde de 8 min, rejoués en direct (11b : 596 s). La boucle s'est encore arrêtée avec mon processus à 10 h 26 ; relancée détachée (`nohup`) à 10 h 49. 20b reçu à 11 h 27. Mémoire stable entre 82 et 86 %, compresseur sous 700 Mo.
+- **Jugement** (`juger 20`, jeton `306a2ae0`) : **code 0**, 2 136 essais, 2 093 verts, 25 au second essai, **18 rouges, tous connus**, 67 sautés, aucun nouveau. Réparés : `carte-aide-materiel` I1 (1180 × 820), `nous-faisons-evaluer` (1180 × 820). Mêmes chiffres de rouges que la 1.271.0. Jugement complet : `~/Library/Caches/labo-codex-verdict/correctif-1.271.1/jugement.txt`. Aucun cas de délégation.
+- **Mise en ligne** : `origin/main` toujours `21369a0d2` ; `git push origin HEAD:main` depuis l'arbre, à 11 h 29 (`21369a0d2..306a2ae0e`), hooks passés. Netlify : déploiement `6b1ad370c5ba091e88f214da`, `commit_ref` `306a2ae0e`, publié à 11 h 30. Permalien : `version.json` = `{"build":"1210-0627","beta":"1.271.1"}` ; `js/adresse-luciole.js`, `index.html`, `js/changelog-data.js`, `version.json` identiques octet pour octet à l'arbre ; `migrationEnCours: false` servi.
+- **Bandeau** : avec `migrationEnCours: false`, `quelleAdresse` rend « autre » quel que soit l'hôte (forçage `?adresse=` compris), et le bandeau reste `u-hide` dans `index.html` : il ne paraît plus à app.codexnumeris.org. Constat par le code servi, pas par une visite (l'adresse est derrière Access, non contourné).
+- **Redirection** : aucune ; aucun fichier de redirection ni `netlify.toml` dans le diff `21369a0d2..306a2ae0e`.
+- Ensuite, en avance rapide sur `main` : les commits de rapport de la branche et le relais (`plans de travail/` et `RELAIS.md`, hors du verdict).
