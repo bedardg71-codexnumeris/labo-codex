@@ -26,7 +26,7 @@
     const ADRESSES = Object.freeze({
         ancienne: 'app.codexnumeris.org',
         nouvelle: 'app.luciole.education',   // 10 déc. 2026 : luciole.org était pris ; luciole.education acheté par Grégoire (6 h 38)
-        migrationEnCours: false   // 10 déc. 2026 (1.271.1) : éteint tant que app.luciole.education ne répond pas ; à rallumer ensuite
+        migrationEnCours: true   // rallumé après l'essai aller de Grégoire (10 déc. 2026, 11 h 47 : Safari à l'ancienne adresse vers Chrome à la nouvelle, « sans problème ») ; false éteint tout
     });
 
     /**

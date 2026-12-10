@@ -9,9 +9,11 @@ import { fileURLToPath } from 'node:url';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const sourceLivree = readFileSync(path.join(racine, 'js', 'adresse-luciole.js'), 'utf8');
-// 10 déc. 2026 (1.271.1) : luciole.org était pris ; l'adresse devient app.luciole.education, et le passage reste éteint tant qu'elle ne répond pas. Les bancs ci-dessous
-// éprouvent le passage ALLUMÉ (le même code, l'interrupteur à true) ; le dernier bloc, l'état livré.
+// 10 déc. 2026 : luciole.org était pris ; l'adresse est app.luciole.education. Éteint à la 1.271.1, le passage est
+// rallumé après l'essai aller de Grégoire (11 h 47). Les bancs éprouvent le passage ALLUMÉ, quel que soit l'état livré ;
+// le bloc « l'état livré » dit lequel part.
 const source = sourceLivree.replace(/(\n\s+)migrationEnCours: false/, '$1migrationEnCours: true');
+const sourceEteinte = sourceLivree.replace(/(\n\s+)migrationEnCours: true/, '$1migrationEnCours: false');
 
 function charger({ hote = 'localhost', recherche = '', trimestres = [], demo = false, code = source } = {}) {
     const window = { location: { hostname: hote, search: recherche } };
@@ -98,10 +100,18 @@ describe('ce que montre chaque adresse', () => {
     });
 });
 
-describe('l’état livré (1.271.1) : éteint', () => {
-    it('ni bandeau ni accueil d’arrivée, à aucune adresse, même forcée', () => {
+describe('l’état livré : allumé', () => {
+    it('le fichier livré porte l’interrupteur à true', () => {
+        expect(sourceLivree).toMatch(/\n\s+migrationEnCours: true/);
+        const w = charger({ hote: 'app.codexnumeris.org', code: sourceLivree });
+        expect(w.AdresseLuciole.bandeauVisible(w.AdresseLuciole.adresseCourante())).toBe(true);
+        const n = charger({ hote: 'app.luciole.education', code: sourceLivree });
+        expect(n.AdresseLuciole.genererArrivee()).toContain('Ouvrir un codex…');
+    });
+    it('éteint (interrupteur à false) : ni bandeau ni accueil d’arrivée, à aucune adresse, même forcée', () => {
+        expect(sourceEteinte).not.toBe(sourceLivree);
         for (const [hote, recherche] of [['app.codexnumeris.org', ''], ['app.luciole.education', ''], [APERCU, '?adresse=ancienne'], [APERCU, '?adresse=nouvelle']]) {
-            const w = charger({ hote, recherche, code: sourceLivree });
+            const w = charger({ hote, recherche, code: sourceEteinte });
             expect(w.AdresseLuciole.adresseCourante()).toBe('autre');
             expect(w.AdresseLuciole.bandeauVisible(w.AdresseLuciole.adresseCourante())).toBe(false);
             expect(w.AdresseLuciole.genererArrivee()).toBe('');
