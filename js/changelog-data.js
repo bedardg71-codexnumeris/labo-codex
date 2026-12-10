@@ -21,6 +21,24 @@
 
     var CHANGELOG = [
         {
+            // 1.272 (10 déc. 2026 : demandes n° 102 à 116, réunies à l'assemblage du 10 déc.)
+            // La ligne de l'orthopédagogie est validée par Grégoire (10 déc., 8 h 42). Le titre et les AUTRES lignes sont
+            // PROPOSÉS par le fil d'assemblage : rien ne part en ligne avant sa relecture.
+            version: '1.272',
+            couleur: 'vert',
+            titre: 'Un centre d’aide, et les codes d’une copie en orthopédagogie',
+            items: [
+                'Orthopédagogie&nbsp;: un nouvel onglet «&nbsp;Codes&nbsp;», dans les réglages du service, sert à définir ses codes d’erreurs. Dans le dossier d’un élève, «&nbsp;Relever une copie&nbsp;» compte les erreurs par code et donne le rapport erreurs-mots à côté du seuil choisi.',
+                'Un service peut maintenant être un centre d’aide&nbsp;: le suivi de chaque élève s’y range par trimestre, tu y notes le cours d’où il vient et les besoins auxquels répond chaque intervention.',
+                'Copie non recevable&nbsp;: chaque pratique choisit de l’écarter ou de lui mettre 0. En hybride, une terminale non remise ou écartée compte pour zéro une fois les notes finales cochées.',
+                'Les jetons de délai et de reprise se comptent maintenant par trimestre et par cours.',
+                'Une cartouche du trimestre se garde dans ta bibliothèque avec sa grille et son échelle, et une carte d’alignement déjà gardée ne s’offre plus en double.',
+                'Plusieurs boutons qui ne montraient qu’une icône portent maintenant un mot, et la corbeille remplace le «&nbsp;×&nbsp;» qui supprime.',
+                'Mon matériel&nbsp;: une partie notée «&nbsp;23 points × 2&nbsp;» garde sa pondération doublée, et une ligne de calcul de la langue peut devenir un critère algorithmique.',
+                'Les flèches orange de premier usage sont retirées.'
+            ]
+        },
+        {
             // 1.271 (10 déc. 2026) : déménagement, anonymisation de l'accueil, compte au dépôt, partage du codex.
             // 1.271.1 (10 déc., 6 h 31, Grégoire) : luciole.org n'est pas libre ; la ligne du déménagement part, le titre change.
             version: '1.271',
