@@ -72,7 +72,7 @@
 
    Helpers cross-module consommés (script-scope globaux, bare access OK
    via window.X fallthrough) :
-     · evaluationEnCours (let global config.js L145)
+     · evaluationEnCours (`var` global de config.js : le nom nu et `window.` sont le même emplacement, #646)
      · db.getSync, db.setSync (db.js global)
      · echapperHtml, cle (config.js global)
      · obtenirDonneesSelonMode, sauvegarderDonneesSelonMode (donnees-v2.js)
@@ -308,22 +308,23 @@ function _appliquerJetonDelaiSiCocheSauv(evaluation, etudiantDA, maintenant) {
 
 function _basculerEnModificationActiveSauv(existanteActive) {
     console.warn(`[Évaluation] Évaluation active existante détectée (${existanteActive.id}) — bascule en modification`);
-    // Sans copie ouverte depuis le chargement de la page, seul le `let evaluationEnCours` de
-    // config.js est posé (`chargerEvaluationsEtudiant`) : `window.evaluationEnCours` reste
-    // undefined. L'id n'était alors posé nulle part, `sauvegarderEvaluationModifiee` renvoyait
-    // à `sauvegarderEvaluation`, qui revenait ici : pile débordée, rien d'écrit, aucun message
-    // (#919, rapport du 18 sept. 2026 : trois enregistrements perdus en A24). Le pivot est donc
-    // garanti AVANT le renvoi, et PRÊTÉ le temps de l'enregistrement seulement : laissé en
-    // place, il garderait l'élève de cet instant, et la garde de `verifierEtChargerEvaluationExistante`
-    // (même élève, même production, id posé) sauterait le rechargement au retour sur cet élève.
-    const pivotPrete = !window.evaluationEnCours;
-    if (pivotPrete) window.evaluationEnCours = { idModification: existanteActive.id };
-    else window.evaluationEnCours.idModification = existanteActive.id;
+    // #919 (18 sept. 2026) : l'id n'était posé nulle part quand `window.evaluationEnCours` n'existait
+    // pas, `sauvegarderEvaluationModifiee` renvoyait à `sauvegarderEvaluation`, qui revenait ici :
+    // pile débordée, rien d'écrit. Le pivot était alors PRÊTÉ le temps de l'enregistrement.
+    // #646 (9 déc. 2026) : `evaluationEnCours` n'a plus qu'un emplacement (`var` de config.js). Dès
+    // qu'un élève est chargé, l'objet existe, et l'id y RESTE : c'est lui que « Déverrouiller » lit
+    // juste après (#1064, point 1 : le pivot repris laissait « Impossible de modifier une évaluation
+    // verrouillée »). La garde de `verifierEtChargerEvaluationExistante` lit désormais l'identité sur
+    // l'évaluation enregistrée, et un changement d'élève refait l'objet : l'id laissé ne saute aucun
+    // rechargement. Le prêt ne subsiste que si aucun objet n'existe (aucun élève chargé).
+    const pivotPrete = !evaluationEnCours;
+    if (pivotPrete) evaluationEnCours = { idModification: existanteActive.id };
+    else evaluationEnCours.idModification = existanteActive.id;
     try {
         // Patch §5.6 — promotion sauvegarderEvaluationModifiee vers résidu evaluation.js
         window.sauvegarderEvaluationModifiee();
     } finally {
-        if (pivotPrete) window.evaluationEnCours = undefined;
+        if (pivotPrete) evaluationEnCours = null;
     }
 }
 

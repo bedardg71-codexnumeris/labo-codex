@@ -15,6 +15,9 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 // Ce banc prouve d'abord (rouge sur le code de la 1.270, 3e79f2d5) :
 //   (1) le fait de langage : le nom existe sur `window`, et écrire l'un se lit par l'autre, dans les deux sens ;
 //   (2) le flux sans copie : après « Évaluer » depuis la Liste, les deux noms rendent le MÊME objet ;
+//   (4) la garde qui accompagne l'unification (verte avant comme après, rouge si la garde manque) : l'id de
+//       l'évaluation ouverte et la production choisie vivent maintenant dans le même objet ; changer de
+//       production sous le même élève doit ouvrir l'évaluation de CETTE production, et « Verrouiller » écrire en elle.
 //   (3) le symptôme de #1064 (1) : verrouiller puis déverrouiller aussitôt, sans copie ouverte, répondait
 //       « Impossible de modifier une évaluation verrouillée » et l'évaluation restait verrouillée.
 // Montage : celui du banc #919 (page fraîche, « Évaluer » depuis la Liste, les vrais boutons). Noms fictifs.
@@ -35,7 +38,9 @@ async function monter(page) {
         window.db.setSync('cours', [{ id: coursId, codeCours: 'FRA101', titre: 'Écriture et littérature' }]);
         window.db.setSync(T + '_groupesCours', [{ id: 'GC_919', trimestreId: T, coursId, groupeNum: '01', pratiqueId: 'sommative', actif: true }]);
         window.db.setSync(T + '_groupeEtudiants', [{ da: 'TEST919', nom: 'Gagnon', prenom: 'Léa', groupe: '01', coursId, groupeCoursId: 'GC_919' }]);
-        window.db.setSync(T + '_productions', [{ id: 'p919', titre: 'Analyse', type: 'travail', ponderation: 100, grilleId: 'G919', echelleId: 'E919', groupeCoursId: 'GC_919' }]);
+        window.db.setSync(T + '_productions', [
+            { id: 'p919', titre: 'Analyse', type: 'travail', ponderation: 50, grilleId: 'G919', echelleId: 'E919', groupeCoursId: 'GC_919' },
+            { id: 'p920', titre: 'Dissertation', type: 'travail', ponderation: 50, grilleId: 'G919', echelleId: 'E919', groupeCoursId: 'GC_919' }]);
         window.db.setSync(T + '_grillesTemplates', [{ id: 'G919', nom: 'Grille témoin', type: 'holistique', criteres: [
             { id: 'c1', nom: 'Contenu', ponderation: 100, type: 'holistique' }] }]);
         window.db.setSync(T + '_echellesTemplates', [{ id: 'E919', nom: 'IDME témoin', niveaux: [
@@ -47,6 +52,11 @@ async function monter(page) {
             groupeCoursId: 'GC_919', coursId, statutRemise: 'remis', statutIntegrite: 'recevable',
             criteres: [{ critereId: 'c1', niveauSelectionne: 'M' }], noteFinale: 80,
             dateEvaluation: '2024-10-20T12:00:00.000Z', verrouillee: false
+        }, {
+            id: 'EVAL920', etudiantDA: 'TEST919', productionId: 'p920', grilleId: 'G919', echelleId: 'E919', cartoucheId: '',
+            groupeCoursId: 'GC_919', coursId, statutRemise: 'remis', statutIntegrite: 'recevable',
+            criteres: [{ critereId: 'c1', niveauSelectionne: 'I' }], noteFinale: 40,
+            dateEvaluation: '2024-10-27T12:00:00.000Z', verrouillee: false
         }]);
         window.trimestreActif = T;
         window.db.setSync('trimestreActif', T);
@@ -125,6 +135,45 @@ test('#1064 (1) · sans copie : verrouiller, puis déverrouiller aussitôt, dév
 
     expect(refus, 'aucun refus : « Impossible de modifier une évaluation verrouillée » était le symptôme').toEqual([]);
     expect(await lireEvaluation(page), 'déverrouillée, niveau intact').toEqual({ verrouillee: false, c1: 'M' });
-    expect(await page.evaluate((T) => window.db.getSync(T + '_evaluationsSauvegardees', []).length, T), 'ni perdue, ni doublée').toBe(1);
+    expect(await page.evaluate((T) => window.db.getSync(T + '_evaluationsSauvegardees', []).length, T), 'ni perdue, ni doublée').toBe(2);
+    expect(erreurs).toEqual([]);
+});
+
+test('#646 · sans copie, même élève, autre production : c\'est l\'évaluation de cette production qui s\'ouvre et qui est écrite', async ({ page }) => {
+    const erreurs = await monter(page);
+    await ouvrirSansCopie(page);
+    // Verrouiller puis déverrouiller : l'id de EVAL919 est posé sur l'évaluation en cours, et il y reste.
+    await page.evaluate(() => document.getElementById('btnVerrouillerEvaluation').click());
+    await page.waitForFunction((T) => (window.db.getSync(T + '_evaluationsSauvegardees', []).find((x) => x.id === 'EVAL919') || {}).verrouillee === true, T, { timeout: 10000 });
+
+    // L'autre production, par le vrai menu.
+    await page.evaluate(() => {
+        const menu = document.getElementById('selectProduction1');
+        menu.value = 'p920';
+        menu.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await page.waitForFunction(() => (document.getElementById('eval_c1') || {}).value === 'I', null, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(1200);   // les minuteries du chargeur (300 + 350 ms) sont retombées
+    const ouverte = await page.evaluate(() => ({
+        c1: (document.getElementById('eval_c1') || {}).value,
+        // eslint-disable-next-line no-undef
+        id: (evaluationEnCours || {}).idModification || null,
+        // eslint-disable-next-line no-undef
+        production: (evaluationEnCours || {}).productionId || null
+    }));
+    expect(ouverte, 'le formulaire porte l\'évaluation de la seconde production').toEqual({ c1: 'I', id: 'EVAL920', production: 'p920' });
+
+    await page.evaluate(() => {
+        const niveau = document.getElementById('eval_c1');
+        niveau.value = 'E';
+        niveau.dispatchEvent(new Event('change', { bubbles: true }));
+        document.getElementById('btnVerrouillerEvaluation').click();
+    });
+    await page.waitForFunction((T) => (window.db.getSync(T + '_evaluationsSauvegardees', []).find((x) => x.id === 'EVAL920') || {}).verrouillee === true, T, { timeout: 10000 }).catch(() => {});
+    const stock = await page.evaluate((T) => window.db.getSync(T + '_evaluationsSauvegardees', [])
+        .map((e) => ({ id: e.id, production: e.productionId, c1: ((e.criteres || []).find((c) => c.critereId === 'c1') || {}).niveauSelectionne, verrouillee: e.verrouillee === true })), T);
+    expect(stock, 'chacune sa production et son niveau : rien d\'écrit dans l\'évaluation d\'avant').toEqual([
+        { id: 'EVAL919', production: 'p919', c1: 'M', verrouillee: true },
+        { id: 'EVAL920', production: 'p920', c1: 'E', verrouillee: true }]);
     expect(erreurs).toEqual([]);
 });

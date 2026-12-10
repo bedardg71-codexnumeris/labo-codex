@@ -603,20 +603,25 @@ function verifierEtChargerEvaluationExistante() {
     const etudiantDA = document.getElementById('selectEtudiantEval')?.value;
     const productionId = document.getElementById('selectProduction1')?.value;
 
-    // Ne pas écraser si modifierEvaluation a déjà chargé une évaluation spécifique
-    // pour ce même étudiant+production (protège originale remplacée ET reprise)
-    if (window.evaluationEnCours?.idModification &&
-        window.evaluationEnCours?.etudiantDA === etudiantDA &&
-        window.evaluationEnCours?.productionId === productionId) {
-        return;
-    }
-
     if (!etudiantDA || !productionId) {
         return;
     }
 
-    // Chercher une évaluation existante
     const evaluations = obtenirDonneesSelonMode('evaluationsSauvegardees') || [];
+
+    // Ne pas écraser si modifierEvaluation a déjà chargé une évaluation spécifique
+    // pour ce même étudiant+production (protège originale remplacée ET reprise).
+    // #646 (9 déc. 2026) — l'identité se lit sur l'évaluation ENREGISTRÉE que `idModification`
+    // désigne, pas sur les champs du pivot : depuis qu'il n'y a qu'un emplacement, `chargerProduction`
+    // écrit la production choisie dans le même objet que l'id, et la comparaison des champs du pivot
+    // au menu serait toujours vraie. Une production changée sous le même élève doit recharger.
+    const idOuvert = evaluationEnCours?.idModification;
+    const ouverte = idOuvert ? evaluations.find(e => e.id === idOuvert) : null;
+    if (ouverte && ouverte.etudiantDA === etudiantDA && ouverte.productionId === productionId) {
+        return;
+    }
+
+    // Chercher une évaluation existante
     const evaluationExistante = evaluations.find(e =>
         e.etudiantDA === etudiantDA &&
         e.productionId === productionId &&
@@ -1394,7 +1399,7 @@ function _initEvaluationEnCoursPourModif(evaluation, evaluationId) {
         dateApplicationJetonRepriseCiblee: evaluation.dateApplicationJetonRepriseCiblee,
         criteres: {},
         // Retouche du 4 sept. 2026 — les points d'un critère analytique, sur l'objet `window`
-        // aussi (#646) : le bilan les y lit (`_collecterCriteresBilan`), comme l'autre chemin de
+        // aussi (#646 ; un seul objet depuis le 9 déc. 2026) : le bilan les y lit (`_collecterCriteresBilan`), comme l'autre chemin de
         // réouverture (`verifierEtChargerEvaluationExistante`) les y remet déjà.
         pointsAnalytiques: (evaluation.pointsAnalytiques && typeof evaluation.pointsAnalytiques === 'object')
             ? JSON.parse(JSON.stringify(evaluation.pointsAnalytiques)) : {},
