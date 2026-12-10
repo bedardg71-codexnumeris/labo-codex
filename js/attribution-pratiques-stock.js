@@ -127,6 +127,36 @@ function reparer(pratiques, proposees, lieu) {
     return ecrites;
 }
 
+/** La liste à la console, une ligne par pratique. */
+function _dire(rapport) {
+    console.warn('[#342] ' + rapport.examinees + ' pratique(s) examinée(s) (bibliothèque et trimestre ' + rapport.trimestre + ', utilisateur actif « '
+        + rapport.auteurActif + ' ») : ' + rapport.proposees.length + ' auteur(s) à corriger proposé(s), ' + rapport.sansProposition.length
+        + ' sans proposition (à toi de trancher), ' + rapport.auteurAbsent + ' sans auteur (non listées).');
+    rapport.proposees.forEach(function(l) { console.warn('[#342] ' + l.lieu + ' · « ' + l.nom + ' » (' + l.id + ') : « ' + l.affiche + ' » → « ' + l.proposition + ' » — ' + l.pourquoi); });
+    rapport.sansProposition.forEach(function(l) { console.warn('[#342] SANS PROPOSITION ' + l.lieu + ' · « ' + l.nom + ' » (' + l.id + ') : « ' + l.affiche + ' » — ' + l.pourquoi); });
+}
+
+/**
+ * L'écriture des pratiques proposées, sur des copies : au-delà de 25 Ki, le tableau que `getSync` rend EST le cache
+ * mémoire. Rend la liste des pratiques écrites, ou null si rien n'a pu l'être.
+ */
+function _ecrire(bibliotheque, duTrimestre, proposees) {
+    var bibAEcrire = _copie(bibliotheque);
+    var ecritesBib = reparer(bibAEcrire, proposees, 'bibliotheque');
+    if (ecritesBib.length && db.setSync(CLE_BIBLIOTHEQUE, bibAEcrire) === false) {
+        console.warn('[#342] L\'écriture de la bibliothèque a échoué : rien n\'est réparé.');
+        return null;
+    }
+    if (ecritesBib.length && window.annoncerEcritureUsager) window.annoncerEcritureUsager(CLE_BIBLIOTHEQUE);
+    var triAEcrire = _copie(duTrimestre);
+    var ecritesTri = reparer(triAEcrire, proposees, 'trimestre');
+    if (ecritesTri.length && sauvegarderDonneesSelonMode('pratiquesConfigurables', triAEcrire, { geste: 'Réparation de l\'auteur des pratiques (#342)' }) !== true) {
+        console.warn('[#342] L\'écriture des pratiques du trimestre a échoué : ' + ecritesBib.length + ' pratique(s) de la bibliothèque réparée(s), aucune du trimestre.');
+        return ecritesBib;
+    }
+    return ecritesBib.concat(ecritesTri);
+}
+
 /**
  * La fonction de console. Sans paramètre : la mesure, rien d'écrit. `{ reparer: true }` : la
  * réparation des pratiques proposées par la MÊME mesure, refaite au moment d'écrire.
@@ -143,11 +173,7 @@ async function verifier(options) {
     var duTrimestre = db.getSync(cle('pratiquesConfigurables'), []) || [];
     var rapport = mesurer(bibliotheque, duTrimestre, auteurActif);
     var sortie = _copie(rapport);
-    console.warn('[#342] ' + rapport.examinees + ' pratique(s) examinée(s) (bibliothèque et trimestre ' + rapport.trimestre + ', utilisateur actif « '
-        + auteurActif + ' ») : ' + rapport.proposees.length + ' auteur(s) à corriger proposé(s), ' + rapport.sansProposition.length
-        + ' sans proposition (à toi de trancher), ' + rapport.auteurAbsent + ' sans auteur (non listées).');
-    rapport.proposees.forEach(function(l) { console.warn('[#342] ' + l.lieu + ' · « ' + l.nom + ' » (' + l.id + ') : « ' + l.affiche + ' » → « ' + l.proposition + ' » — ' + l.pourquoi); });
-    rapport.sansProposition.forEach(function(l) { console.warn('[#342] SANS PROPOSITION ' + l.lieu + ' · « ' + l.nom + ' » (' + l.id + ') : « ' + l.affiche + ' » — ' + l.pourquoi); });
+    _dire(rapport);
     if (!options || options.reparer !== true) return sortie;
 
     // ⛔ L'ÉCRITURE : un codex à jour d'abord, et rien d'autre que les pratiques proposées.
@@ -155,26 +181,10 @@ async function verifier(options) {
         console.warn('[#342] Réparation refusée : mets d\'abord ton codex à jour (menu Codex), puis relance. Rien n\'est écrit.');
         return null;
     }
-    sortie.ecrites = [];
-    if (rapport.proposees.length === 0) return sortie;
-
-    // Sur des copies : au-delà de 25 Ki, le tableau que `getSync` rend EST le cache mémoire.
-    var bibAEcrire = _copie(bibliotheque);
-    var ecritesBib = reparer(bibAEcrire, rapport.proposees, 'bibliotheque');
-    if (ecritesBib.length && db.setSync(CLE_BIBLIOTHEQUE, bibAEcrire) === false) {
-        console.warn('[#342] L\'écriture de la bibliothèque a échoué : rien n\'est réparé.');
-        return null;
-    }
-    var triAEcrire = _copie(duTrimestre);
-    var ecritesTri = reparer(triAEcrire, rapport.proposees, 'trimestre');
-    if (ecritesTri.length && sauvegarderDonneesSelonMode('pratiquesConfigurables', triAEcrire, { geste: 'Réparation de l\'auteur des pratiques (#342)' }) !== true) {
-        console.warn('[#342] L\'écriture des pratiques du trimestre a échoué : ' + ecritesBib.length + ' pratique(s) de la bibliothèque réparée(s), aucune du trimestre.');
-        sortie.ecrites = ecritesBib;
-        return sortie;
-    }
-    if (ecritesBib.length && window.annoncerEcritureUsager) window.annoncerEcritureUsager(CLE_BIBLIOTHEQUE);
-    sortie.ecrites = ecritesBib.concat(ecritesTri);
-    console.warn('[#342] ' + sortie.ecrites.length + ' auteur(s) corrigé(s).');
+    var ecrites = rapport.proposees.length ? _ecrire(bibliotheque, duTrimestre, rapport.proposees) : [];
+    if (ecrites === null) return null;
+    sortie.ecrites = ecrites;
+    console.warn('[#342] ' + ecrites.length + ' auteur(s) corrigé(s).');
     return sortie;
 }
 
