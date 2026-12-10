@@ -884,6 +884,21 @@
         tr.appendChild(tdr);
     }
 
+    /** La case « Pondération » d'un critère compris : écrite, multipliée (#1109), tirée des points, ou absente. */
+    function celluleDePonderation(c) {
+        var tdp = noeud('td');
+        if (c.pond != null && c.facteur > 0) {
+            // #1109 (Grégoire, 10 déc., 7 h 32) : les points de ses réponses sont multipliés ; mots PROPOSÉS par Claude Code.
+            tdp.appendChild(document.createTextNode(formaterNombre(c.pond) + ' '));
+            tdp.appendChild(noeud('span', 'dissection-deduit', '(points des réponses × ' + formaterNombre(c.facteur) + ')'));
+        } else if (c.pond != null) tdp.textContent = formaterNombre(c.pond);
+        else if (c.pondDeduite != null) {
+            tdp.appendChild(document.createTextNode(formaterNombre(c.pondDeduite) + ' '));
+            tdp.appendChild(noeud('span', 'dissection-deduit', '(tirée des points)'));
+        } else tdp.appendChild(noeud('span', 'dissection-vide', '—'));
+        return tdp;
+    }
+
     function tableComprise(R) {
         var nCol = R.avecNiveaux ? R.niveaux.length : 1;
         var t = noeud('table', 'dissection-table-comprise');
@@ -913,17 +928,7 @@
                 tdn.appendChild(ul);
             }
             tr.appendChild(tdn);
-            var tdp = noeud('td');
-            if (c.pond != null && c.facteur > 0) {
-                // #1109 (Grégoire, 10 déc., 7 h 32) : les points de ses réponses sont multipliés ; mots PROPOSÉS par Claude Code.
-                tdp.appendChild(document.createTextNode(formaterNombre(c.pond) + ' '));
-                tdp.appendChild(noeud('span', 'dissection-deduit', '(points des réponses × ' + formaterNombre(c.facteur) + ')'));
-            } else if (c.pond != null) tdp.textContent = formaterNombre(c.pond);
-            else if (c.pondDeduite != null) {
-                tdp.appendChild(document.createTextNode(formaterNombre(c.pondDeduite) + ' '));
-                tdp.appendChild(noeud('span', 'dissection-deduit', '(tirée des points)'));
-            } else tdp.appendChild(noeud('span', 'dissection-vide', '—'));
-            tr.appendChild(tdp);
+            tr.appendChild(celluleDePonderation(c));
             if (R.avecNiveaux) {
                 for (var i = 0; i < nCol; i++) {
                     var cell = c.niv[i], td = noeud('td');

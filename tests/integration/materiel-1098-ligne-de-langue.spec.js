@@ -90,10 +90,9 @@ test('#1098 · la ligne de la langue est proposée ; acceptée, la grille créé
 
     await page.locator('#dissection-nom-grille').fill('Texte argumentatif (fictif)');
     await page.locator('[data-action="materielDissection.creer"]').click();
-    const g = await page.waitForFunction(() => {
-        const l = db.getSync(cle('grillesTemplates'), []) || [];
-        return l.length ? l[l.length - 1] : null;
-    }, null, { timeout: 10000 }).then((h) => h.jsonValue());
+    // Par son nom : le trimestre neuf peut recevoir ses grilles de départ pendant le banc (l'ordre n'est pas sûr).
+    const g = await page.waitForFunction((nom) => (db.getSync(cle('grillesTemplates'), []) || []).find((x) => x && x.nom === nom) || null,
+        'Texte argumentatif (fictif)', { timeout: 10000 }).then((h) => h.jsonValue());
     expect(g.criteres.map((c) => [c.nom, c.type, c.ponderation])).toEqual([['Thèse', 'analytique', 20], ['Langue', 'algorithmique', 10]]);
     expect(g.criteres[1]).toMatchObject({ modeleFormule: 'penalite_normalisee', paramsFormule: { facteurNormalisation: 100 } });
     expect(erreurs).toEqual([]);

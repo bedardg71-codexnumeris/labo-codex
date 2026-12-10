@@ -71,10 +71,9 @@ test('#1109 · la partie « × 2 » : pondération 46, tranches doublées dans l
     if (CAPTURES) await page.locator('.dissection-resultat').screenshot({ path: path.join(CAPTURES, '1109-tranches-doublees.png') });
     await page.locator('#dissection-nom-grille').fill('Rédaction (fictive)');
     await page.locator('[data-action="materielDissection.creer"]').click();
-    const g = await page.waitForFunction(() => {
-        const l = db.getSync(cle('grillesTemplates'), []) || [];
-        return l.length ? l[l.length - 1] : null;
-    }, null, { timeout: 10000 }).then((h) => h.jsonValue());
+    // Par son nom : le trimestre neuf peut recevoir ses grilles de départ pendant le banc (l'ordre n'est pas sûr).
+    const g = await page.waitForFunction((nom) => (db.getSync(cle('grillesTemplates'), []) || []).find((x) => x && x.nom === nom) || null,
+        'Rédaction (fictive)', { timeout: 10000 }).then((h) => h.jsonValue());
     expect(g.criteres[0].ponderation).toBe(46);
     expect(g.criteres[0].bareme.map((t) => [t.pointsMin, t.pointsMax])).toEqual([[24, 46], [0, 22]]);
     expect(erreurs).toEqual([]);

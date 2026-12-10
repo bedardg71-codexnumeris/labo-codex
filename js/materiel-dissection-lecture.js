@@ -526,6 +526,20 @@
     }
     D.multiplication = multiplication;
 
+    /**
+     * #1109 : une pondération qui se multiplie, rangée sous son critère. Après « / 23 », « X 2 = / 46 » la complète si
+     * 23 × 2 = 46 ; sinon, ou si le critère a déjà son facteur, c'est une seconde pondération (la raison du lot 5).
+     */
+    function lireMultiplication(x, cr, id, tx, t, mu) {
+        var complete = cr.pond == null || mu.base != null || Math.abs(cr.pond * mu.facteur - mu.ponderation) < 1e-9;
+        if (cr.facteur != null || !complete) {
+            sansPlace(x, id, tx, t, 'son critère a déjà une pondération (' + formaterNombre(cr.pond) + ') ; une ligne de total prend l’étiquette « Total »');
+            return;
+        }
+        cr.pond = mu.ponderation;
+        cr.facteur = mu.facteur;
+    }
+
     /** #1109 : des points multipliés, écrits comme `avecUnite` les écrit (« 36-46 », « 0 point »). */
     function pointsEcrits(p) {
         return p[0] === p[1] ? formaterNombre(p[0]) : formaterNombre(p[0]) + '-' + formaterNombre(p[1]);
@@ -736,14 +750,7 @@
             if (!np.length) { sansPlace(x, id, tx, t, 'aucun nombre'); return; }
             // #1109 : « 23 points X 2 = / 46 », ou « X 2 = / 46 » après « / 23 » : la pondération écrite au bout, et le facteur.
             var mu = multiplication(tx);
-            if (mu && !cr.auto) {
-                if (cr.pond != null && cr.facteur == null && mu.base == null && Math.abs(cr.pond * mu.facteur - mu.ponderation) > 1e-9) {
-                    sansPlace(x, id, tx, t, 'son critère a déjà une pondération (' + formaterNombre(cr.pond) + ') ; une ligne de total prend l’étiquette « Total »'); return;
-                }
-                if (cr.facteur != null) { sansPlace(x, id, tx, t, 'son critère a déjà une pondération (' + formaterNombre(cr.pond) + ') ; une ligne de total prend l’étiquette « Total »'); return; }
-                cr.pond = mu.ponderation; cr.facteur = mu.facteur;
-                return;
-            }
+            if (mu && !cr.auto) { lireMultiplication(x, cr, id, tx, t, mu); return; }
             if (cr.auto && cr.reponses.length) { cr.reponses[cr.reponses.length - 1].pondApres = np[np.length - 1]; return; }
             // Lot 5 : une seconde Pondération (celle d'une ligne de total, après le dernier critère) ne
             // remplace plus en silence celle du critère. Texte validé G. 18 oct. 13 h 48.
