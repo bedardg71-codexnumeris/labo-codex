@@ -17,3 +17,15 @@ Contenu, réuni dans le nuage sur `assemblage/1.272.0-2026-12-10` (sommet : le c
 
 5. Issue : rapport `plans de travail/RAPPORT-2026-12-10-assemblage-1.272.0.md` (ouverture, balayage, verdict, chaque cas de délégation), poussé sur la branche d'assemblage. `main` NE BOUGE PAS, rien ne part chez Netlify : la mise en ligne fera l'objet d'une consigne à part, après l'accord de Grégoire et sa relecture des Nouvelles.
 ```
+
+## Reprise du 10 déc., 19 h (Toronto) : la demande n° 112 est retirée
+
+Le premier verdict (sommet `31b6c82c`) a été suspendu à 20 demi-morceaux sur 40 : `barre-outils-compacte` (« à 1180 pt, chronomètre affiché ») est vert sur `main` (30/30) et rouge sur l'assemblage, par le lot #1044 (demande n° 112). Grégoire a choisi de reporter ce lot à la 1.273 (18 h 48). Sur la branche : la réunion du lot est défaite (`git revert -m 1`), la ligne des boutons quitte les Nouvelles (les autres sont validées, « Tel quel », 15 h 16), le build est refait (`release.mjs --build-only`, version 1.272.0 inchangée). Les jetons restent par cours dans la 1.272 (groupe-cours et règle B : 1.273) ; les 72 textes du centre d'aide partent comme proposés.
+
+```
+Reprise du mandat ci-dessus sur le NOUVEAU sommet de `origin/assemblage/1.272.0-2026-12-10` (le commit qui ajoute cette reprise, sha au lancement), SANS mise en ligne. Mêmes règles, mêmes gardes. `git fetch`, avance l'arbre `../labo-codex-1.272.0` sur ce sommet. L'ancien état de verdict (sommet `31b6c82c`) ne vaut plus.
+1. Vitest entier, vert.
+2. Balayage ciblé sous WebKit : `barre-outils-compacte` (l'essai « à 1180 pt, chronomètre affiché » doit être VERT), `palette-evaluation-compacte`, et les bancs que la demande n° 112 touchait (`git diff --name-only d44970b7^1 d44970b7 -- tests/integration`), plus les bancs dont le nom contient `bouton`, `palette`, `barre`, `memo`, `bilan`, `presence`, `modelisation`. Le reste du balayage large du premier passage (191 bancs, aucun rouge neuf) vaut encore : le retrait ne touche que les fichiers de ce lot.
+3. Verdict complet sous WebKit, de 1a à 20b, puis jugement. Rouges connus : la base.
+4. Rapport `plans de travail/RAPPORT-2026-12-10-assemblage-1.272.0.md` poussé sur la branche d'assemblage. `main` NE BOUGE PAS, rien ne part chez Netlify : la mise en ligne attend l'accord de Grégoire.
+```

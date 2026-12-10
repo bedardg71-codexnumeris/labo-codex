@@ -21,9 +21,9 @@
 
     var CHANGELOG = [
         {
-            // 1.272 (10 déc. 2026 : demandes n° 102 à 116, réunies à l'assemblage du 10 déc.)
-            // La ligne de l'orthopédagogie est validée par Grégoire (10 déc., 8 h 42). Le titre et les AUTRES lignes sont
-            // PROPOSÉS par le fil d'assemblage : rien ne part en ligne avant sa relecture.
+            // 1.272 (10 déc. 2026 : demandes n° 102 à 116 sauf la n° 112, réunies à l'assemblage du 10 déc.)
+            // Titre et lignes validés par Grégoire le 10 déc. (ortho : 8 h 42 ; le reste : 15 h 16, « Tel quel »).
+            // La ligne des boutons à icône seule est partie avec la demande n° 112, reportée à la 1.273 (18 h 48).
             version: '1.272',
             couleur: 'vert',
             titre: 'Un centre d’aide, et les codes d’une copie en orthopédagogie',
@@ -33,7 +33,6 @@
                 'Copie non recevable&nbsp;: chaque pratique choisit de l’écarter ou de lui mettre 0. En hybride, une terminale non remise ou écartée compte pour zéro une fois les notes finales cochées.',
                 'Les jetons de délai et de reprise se comptent maintenant par trimestre et par cours.',
                 'Une cartouche du trimestre se garde dans ta bibliothèque avec sa grille et son échelle, et une carte d’alignement déjà gardée ne s’offre plus en double.',
-                'Plusieurs boutons qui ne montraient qu’une icône portent maintenant un mot, et la corbeille remplace le «&nbsp;×&nbsp;» qui supprime.',
                 'Mon matériel&nbsp;: une partie notée «&nbsp;23 points × 2&nbsp;» garde sa pondération doublée, et une ligne de calcul de la langue peut devenir un critère algorithmique.',
                 'Les flèches orange de premier usage sont retirées.'
             ]
