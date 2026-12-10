@@ -177,7 +177,7 @@ describe('#1152 lot 2a, retouche · les entrées disent le mot de l\'écran', ()
 
     it('cours : la nature dit les mots du menu, lus dans js/mots-nature.js', () => {
         const mots = [...lire('js', 'mots-nature.js').matchAll(/^\s*nature: '([^']+)'/gm)].map((m) => m[1]);
-        expect(mots).toEqual(['Enseignement', 'Orthopédagogie']);
+        expect(mots).toEqual(['Enseignement', 'Orthopédagogie', 'Centre d’aide']);   // ↻ 10 déc. 2026, lot A du centre d'aide : un troisième mot au menu
         const t = entree('cours');
         for (const mot of mots) expect(t).toContain(`« ${mot} »`);
         expect(t).not.toContain('cours ou service');

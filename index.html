@@ -6373,6 +6373,9 @@
                                                 <!-- Les libellés viennent de js/mots-nature.js (changerNatureCoursV2 les pose) : aucun mot en dur ici. -->
                                                 <option value="cours"></option>
                                                 <option value="service"></option>
+                                                <!-- Lot A du centre d'aide (10 déc. 2026) : un centre d'aide EST un service (même valeur) ; son type se lit
+                                                     dans `data-type-service` (js/trimestre-v2-cours.js, `_typeServiceFormCoursV2`). -->
+                                                <option value="service" data-type-service="centre-aide"></option>
                                             </select>
                                             <span class="u-texte-075 u-texte-gris" id="v2-aideNatureCours"></span>
                                         </div>
@@ -10090,7 +10093,7 @@
                             </h3>
                         </div>
                         <div class="accordeon-contenu">
-                            <p>Cadre › Trimestre, accordéon Cours et services. Choisis la nature : « Enseignement » ou « Orthopédagogie ». Pour un cours, le code, la pondération et la discipline sont obligatoires ; les autres champs sont facultatifs. L'horaire a son propre accordéon.</p>
+                            <p>Cadre › Trimestre, accordéon Cours et services. Choisis la nature : « Enseignement », « Orthopédagogie » ou « Centre d’aide ». Pour un cours, le code, la pondération et la discipline sont obligatoires ; les autres champs sont facultatifs. L'horaire a son propre accordéon.</p>
                         </div>
                     </div>
 

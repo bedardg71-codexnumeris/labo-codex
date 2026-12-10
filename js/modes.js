@@ -663,6 +663,25 @@ function contexteActifEstService() {
     return estCoursService(coursDuContexteActif());
 }
 
+/**
+ * LE TYPE D'UN SERVICE (centre d'aide, lot A, 10 déc. 2026 ; plan : plans de travail/PLAN-2026-12-10-centre-d-aide.md).
+ * Deux types : 'centre-aide' (l'accompagnement dans une discipline) et 'services-adaptes' (l'orthopédagogie et les
+ * autres intervenant·es des services adaptés). En base, seul `typeService: 'centre-aide'` s'écrit : ABSENT = services
+ * adaptés, de sorte qu'aucun service existant n'est réécrit. Un cours (pas un service) n'a pas de type : null.
+ * Point unique — ne pas recopier le test.
+ * @param {Object|null} cours
+ * @returns {'centre-aide'|'services-adaptes'|null}
+ */
+function typeServiceDe(cours) {
+    if (!estCoursService(cours)) return null;
+    return cours.typeService === 'centre-aide' ? 'centre-aide' : 'services-adaptes';
+}
+
+/** Le type du service du contexte actif, ou null quand le contexte n'est pas un service. */
+function typeServiceContexteActif() {
+    return typeServiceDe(coursDuContexteActif());
+}
+
 function obtenirContexteCoursActif() {
     const infoCours = db.getSync('infoCours', null);
     if (!infoCours || !infoCours.id) return infoCours;
@@ -2126,6 +2145,8 @@ window.obtenirIdContexteActif = obtenirIdContexteActif;
 window.coursDuContexteActif = coursDuContexteActif;
 window.estCoursService = estCoursService;
 window.contexteActifEstService = contexteActifEstService;
+window.typeServiceDe = typeServiceDe;
+window.typeServiceContexteActif = typeServiceContexteActif;
 window.etudiantDansCoursActif = etudiantDansCoursActif;
 window.lirePointeurPratiqueGroupeCours = lirePointeurPratiqueGroupeCours;
 
