@@ -214,14 +214,15 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(t).not.toMatch(/Quatre familles|Les trois dernières sont des PAN|PAN – Spécifications|PAN – Dénotation/);
     });
 
-    it('bilan-reflexif : #1054 n\'est pas corrigée, l\'import et le rapport restent hors de l\'Aide ; les mots de l\'écran', () => {
-        // Le jour où le module CSV déclare `genId` et `CLE_RESULTATS`, ce banc rougit : c'est le moment de rendre l'import et le
-        // rapport à l'Aide (audit du 24 oct., verdict final : « retirer l'import des résultats jusqu'au correctif »).
+    it('bilan-reflexif : #1054 corrigée (10 déc. 2026), l\'import et le rapport restent hors de l\'Aide en attendant leurs mots ; les mots de l\'écran', () => {
+        // Ce banc a rougi le jour prévu : le module CSV déclare `genId` et `CLE_RESULTATS` (#1054, 10 déc. 2026,
+        // branche lot/L4-suivi-profil-depistage-2026-12-10). Rendre l'import et le rapport à l'Aide (audit du 24 oct.,
+        // verdict final) demande des mots que lit l'utilisateur : ils reviennent à Grégoire. Jusque-là, l'Aide se tait.
         const csv = lire('js', 'bilan-reflexif-csv.js');
         expect(csv).toContain('genId()');
-        expect(csv).not.toMatch(/var genId\b|function genId\b|genId\s*=/);
+        expect(csv).toMatch(/var genId = BilanReflexifCore\.genId;/);
         expect(csv).toContain('CLE_RESULTATS()');
-        expect(csv).not.toMatch(/var CLE_RESULTATS\b|function CLE_RESULTATS\b|CLE_RESULTATS\s*=/);
+        expect(csv).toMatch(/var CLE_RESULTATS = BilanReflexifCore\.CLE_RESULTATS;/);
         const t = texteDe('bilan-reflexif');
         expect(t).not.toMatch(/Importer les résultats|Rapport d'analyse|CSV|glisser/);
         const nav = lire('js', 'bilan-reflexif.js');
