@@ -461,6 +461,23 @@
     }
 
     /**
+     * #1089 (10 déc. 2026) — le tampon est-il dessiné par une image d'Icons8 (`autocollants/icons8-*`) ? Lu sur l'image
+     * réellement chargée (une image personnalisée la remplace), sinon sur le catalogue. Le PDF qui en porte une le
+     * mentionne (licence d'Icons8 : « Mention Icons8 anywhere in the document »).
+     * @param {string} id - ID de l'autocollant
+     * @returns {boolean}
+     */
+    function tamponEstIcons8(id) {
+        const img = imagesAutocollants[id];
+        let src = img ? (img.getAttribute && img.getAttribute('src')) || img.src || '' : '';
+        if (!src) {
+            const a = getAutocollant(id);
+            src = (a && a.fichier) ? DOSSIER_AUTOCOLLANTS + a.fichier : '';
+        }
+        return /(^|\/)autocollants\/icons8-[^/?#]+$/.test(String(src).split(/[?#]/)[0]);
+    }
+
+    /**
      * Retourne l'objet autocollant du catalogue (ou null). #240 : utilisé par
      * l'annotation pour détecter un tampon texte (`texteTampon`) vs image.
      * @param {string} id - ID de l'autocollant
@@ -4678,6 +4695,7 @@
         getEpaisseurActive: getEpaisseurActive,
         getTailleTexte: getTailleTexte,
         getImageAutocollant: getImageAutocollant,
+        tamponEstIcons8: tamponEstIcons8,
         getAutocollant: getAutocollant,
         getPromesseAutocollant: getPromesseAutocollant,
         attendreChargementAutocollants: attendreChargementAutocollants,

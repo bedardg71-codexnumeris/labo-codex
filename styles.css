@@ -1990,6 +1990,17 @@ body:not(.mode-demo) #menu-demo-quitter {
     padding: var(--espacement-grand);
 }
 
+/* #1089 (10 déc. 2026) : le crédit d'Icons8, au bas de chaque page, discret. */
+.pied-application {
+    padding: 0 var(--espacement-grand) var(--espacement-moyen);
+    text-align: center;
+    font-size: 0.75rem;
+}
+.pied-application a {
+    color: var(--gris-moyen);
+    text-decoration: underline;
+}
+
 /* ===============================
    SÉLECTEUR DE MODE
    =============================== */

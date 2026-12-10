@@ -31,6 +31,42 @@
     // de CETTE copie, pas de la copie ouverte à l'écran. Null = repli (position
     // dans l'ordre, comme hier).
     let _grilleExport = null;
+
+    /*
+     * #1089 (10 déc. 2026, décision de Grégoire du 9 déc., 18 h 51) — LA MENTION D'ICONS8 DANS LE PDF. La licence
+     * d'Icons8, pour un imprimé : « Mention Icons8 anywhere in the document ». Une copie annotée qui porte au moins un
+     * tampon dessiné par une image d'Icons8 reçoit, au bas de sa dernière page annotée, une ligne discrète liée à
+     * icons8.com ; une copie sans tel tampon n'en reçoit pas. Les mots attendent Grégoire avant toute fusion.
+     */
+    const MENTION_ICONS8 = 'Icônes : Icons8 (icons8.com)';
+
+    function annotationPorteIcons8(annotation) {
+        if (!annotation || !Array.isArray(annotation.pages)) return false;
+        if (typeof travauxOutils === 'undefined' || typeof travauxOutils.tamponEstIcons8 !== 'function') return false;
+        return annotation.pages.some(p => p && Array.isArray(p.stickers)
+            && p.stickers.some(stk => stk && travauxOutils.tamponEstIcons8(stk.autocollantId)));
+    }
+
+    function _mentionnerIcons8(doc, annotation) {
+        if (!annotationPorteIcons8(annotation)) return;
+        const n = doc.getNumberOfPages();
+        doc.setPage(n);
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const taille = Math.max(8, Math.round(pageW * 0.011));
+        const marge = taille;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(taille);
+        const largeur = doc.getTextWidth(MENTION_ICONS8);
+        const x = pageW - marge - largeur;
+        const y = pageH - marge;
+        // Un fond blanc sous la ligne : elle reste lisible sur une page numérisée.
+        doc.setFillColor(255, 255, 255);
+        doc.rect(x - taille * 0.3, y - taille, largeur + taille * 0.6, taille * 1.3, 'F');
+        doc.setTextColor(90, 90, 90);
+        doc.textWithLink(MENTION_ICONS8, x, y, { url: 'https://icons8.com' });
+        doc.setTextColor(0, 0, 0);
+    }
     function _poserGrilleExport(fichier) {
         _grilleExport = (typeof codesAnnotation !== 'undefined' && fichier) ? codesAnnotation.grilleDeCopie(fichier) : null;
     }
@@ -228,6 +264,7 @@
                 doc.addImage(dataUrl, 'JPEG', 0, 0, viewport.width, viewport.height);
             }
 
+            _mentionnerIcons8(doc, annotation);
             return doc;
         } finally {
             // Sans destroy(), le worker PDF.js retient l'ArrayBuffer + les polices
@@ -277,6 +314,7 @@
 
         const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
         doc.addImage(dataUrl, 'JPEG', 0, 0, w, h);
+        _mentionnerIcons8(doc, annotation);
 
         return doc;
     }
@@ -1305,6 +1343,7 @@
                 }
             }
 
+            _mentionnerIcons8(doc, annotation);
             return doc.output('blob');
         } finally {
             // Voir exporterDepuisPDF : meme leak worker PDF.js sans destroy(). (ultrareview 2)
@@ -1481,7 +1520,8 @@
         fermerPreviewPDF: fermerPreviewPDF,
         previewPDFPagePrec: previewPDFPagePrec,
         previewPDFPageSuiv: previewPDFPageSuiv,
-        compterAnnotationsDetailees: compterAnnotationsDetailees
+        compterAnnotationsDetailees: compterAnnotationsDetailees,
+        annotationPorteIcons8: annotationPorteIcons8
     };
 
 })();
