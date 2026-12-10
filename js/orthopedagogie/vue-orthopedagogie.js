@@ -369,7 +369,7 @@
     }
 
     /** L'onglet du bandeau auquel appartient un écran : 'dossiers' ou 'reglages'. */
-    function ongletDe(ecran) { return ecran === 'accueil' ? 'accueil' : ECRANS_REGLAGES_CENTRE_AIDE.indexOf(ecran) !== -1 ? 'reglages' : 'dossiers'; }
+    function ongletDe(ecran) { return ecran === 'accueil' ? 'accueil' : (ECRANS_REGLAGES.indexOf(ecran) !== -1 || ECRANS_REGLAGES_CENTRE_AIDE.indexOf(ecran) !== -1) ? 'reglages' : 'dossiers'; }
 
     /**
      * Un bouton d'une rangée. `actif` : l'onglet de l'écran affiché. `aria-current` : « page » sur l'écran même ; « true »

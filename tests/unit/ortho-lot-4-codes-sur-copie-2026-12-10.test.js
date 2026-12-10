@@ -310,6 +310,17 @@ describe('C8 · la vue', () => {
         expect(rangee).toEqual([['Processus', null], ['Échelle', null], ['Codes', 'page'], ['Interventions', null]]);
         expect(V.ongletDe('codes')).toBe('reglages');
     });
+    // Assemblage de la 1.272.0 (10 déc. 2026) : les outils de codes sont propres aux services adaptés (lot B du centre d'aide).
+    it('au centre d\'aide, « Codes » ne paraît pas et son écran ne s\'ouvre pas', () => {
+        const m = monter();
+        const { hote, bas, V } = monterVue(m, Object.assign({}, SERVICE, { typeService: 'centre-aide' }));
+        V.aller('processus');
+        const mots = Array.from(lire(bas.innerHTML).querySelectorAll('button')).map((b) => b.getAttribute('data-param'));
+        expect(mots).toEqual(['processus', 'echelle', 'interventions', 'cours']);
+        V.aller('codes');
+        expect(Array.from(lire(bas.innerHTML).querySelectorAll('button')).some((b) => b.getAttribute('aria-current') === 'page')).toBe(false);
+        expect(hote.innerHTML).not.toMatch(/Grille de codes/);
+    });
     it('l\'écran « Codes » : les lignes de la grille, le seuil, tout échappé, aucun gestionnaire en ligne', async () => {
         const m = monter();
         const PIEGE = '<img src=x onerror="alert(1)">';
