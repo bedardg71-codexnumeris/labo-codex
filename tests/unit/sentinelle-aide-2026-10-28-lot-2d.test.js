@@ -214,22 +214,28 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(t).not.toMatch(/Quatre familles|Les trois dernières sont des PAN|PAN – Spécifications|PAN – Dénotation/);
     });
 
-    it('bilan-reflexif : #1054 corrigée (10 déc. 2026), l\'import et le rapport restent hors de l\'Aide en attendant leurs mots ; les mots de l\'écran', () => {
+    it('bilan-reflexif : #1054 corrigée (10 déc. 2026), l\'import et le rapport reviennent à l\'Aide ; les mots de l\'écran', () => {
         // Ce banc a rougi le jour prévu : le module CSV déclare `genId` et `CLE_RESULTATS` (#1054, 10 déc. 2026,
         // branche lot/L4-suivi-profil-depistage-2026-12-10). Rendre l'import et le rapport à l'Aide (audit du 24 oct.,
-        // verdict final) demande des mots que lit l'utilisateur : ils reviennent à Grégoire. Jusque-là, l'Aide se tait.
+        // verdict final) : mots validés par Grégoire le 10 déc. 2026 à 8 h 51, tels quels.
         const csv = lire('js', 'bilan-reflexif-csv.js');
         expect(csv).toContain('genId()');
         expect(csv).toMatch(/var genId = BilanReflexifCore\.genId;/);
         expect(csv).toContain('CLE_RESULTATS()');
         expect(csv).toMatch(/var CLE_RESULTATS = BilanReflexifCore\.CLE_RESULTATS;/);
         const t = texteDe('bilan-reflexif');
-        expect(t).not.toMatch(/Importer les résultats|Rapport d'analyse|CSV|glisser/);
+        expect(t).not.toMatch(/glisser/);
+        expect(t).toContain('choisis le fichier CSV exporté de ton formulaire en ligne ou de ton tableur, puis fais correspondre chaque colonne à sa question.');
+        expect(t).toContain('il s\'ouvre une fois des résultats importés. Il donne une vue d\'ensemble (répondants, réponses favorables) puis le détail question par question, et s\'exporte en PDF.');
+        expect(lire('js', 'bilan-reflexif-csv.js')).toContain('accept=".csv,.tsv,.txt"');
+        expect(lire('js', 'bilan-reflexif-rapport.js')).toContain('Exporter en PDF');
         const nav = lire('js', 'bilan-reflexif.js');
+        expect(nav).toContain('data-param="import">Importer les r\\u00e9sultats</button>');
+        expect(nav).toContain('data-param="rapport"\' + (hasResultats ? \'\' : \' disabled\') + \'>Rapport d\\u2019analyse</button>');
         for (const [vue, onglet] of [['editeur', 'Questionnaire'], ['parcours', 'Parcours'], ['reflexion', 'Auto-r\\u00e9flexion']]) {
             expect(nav).toContain(`data-param="${vue}">${onglet}</button>`);
         }
-        expect([...entree('bilan-reflexif').querySelectorAll('li > strong')].map((s) => net(s.textContent))).toEqual(['« Questionnaire »', '« Parcours »', '« Auto-réflexion »']);
+        expect([...entree('bilan-reflexif').querySelectorAll('li > strong')].map((s) => net(s.textContent))).toEqual(['« Questionnaire »', '« Parcours »', '« Auto-réflexion »', '« Importer les résultats »', '« Rapport d\'analyse »']);
         expect(lire('js', 'bilan-reflexif-editeur.js')).toContain('>Copier les questions</button>');
         expect(t).toContain('« Copier les questions »');
         expect(lire('js', 'bilan-reflexif-editeur.js')).toContain('ne collecte pas le nom ni le courriel');
