@@ -671,29 +671,17 @@ test('820 × 600 : un orange affiché avant le lancement ne couvre pas la bulle'
 // Corrections du 9 nov. (décision 3 de Cowork) : pendant tout parcours, l'aide dans les pages se tait.
 // Break-test (9 nov., Chromium) : le garde de `afficherBulleDecouverte` retiré (accompagnement.js) → ROUGE
 // (une bulle de découverte en plein parcours) ; celui de `afficherHover` retiré → ROUGE. Rétablis → verts.
-test('pendant un parcours, l’aide dans les pages se tait (bulle de découverte, flèche, infobulle) ; hors parcours, elle parle', async ({ page }) => {
+test('pendant un parcours, l’aide dans les pages se tait (bulle de découverte, infobulle) ; hors parcours, elle parle', async ({ page }) => {
     test.setTimeout(60000);
     await ouvrirEspace(page, 1180);
     await page.evaluate(() => { definirPreference('accompagnementActif', true); document.body.classList.add('aide-contextuelle-active'); });
     const cle = await page.evaluate(() => Object.keys(window.accompagnement.catalogue).find((k) => window.accompagnement.catalogue[k].hover));
     expect(cle, 'une aide de survol au catalogue').toBeTruthy();
-    // Hors parcours, une flèche paraît ; elle restera affichée quand le parcours commencera.
-    await page.evaluate(() => window.accompagnement.afficherFleche('banc-p8-fleche', { sectionActive: 'banc', cibleSelector: '#btn-codex', message: 'Flèche du banc', direction: 'bas' }));
-    await expect(page.locator('#fleche-didactique-host')).toBeVisible();
     await ouvrirPanneau(page);
     await item(page).locator('.assistance-parcours-bouton').click();
     await attendreTitre(page, 'Ta grille');
-    // Celle qui était là se cache ; aucune autre ne s'ouvre.
-    await expect(page.locator('#fleche-didactique-host')).toBeHidden();
     await page.evaluate(() => window.accompagnement.afficherBulleDecouverte({ cible: '#btn-codex', message: 'Bulle du banc' }));
     await expect(page.locator('.bulle-decouverte')).toHaveCount(0);
-    // Une flèche demandée en plein parcours ne se pose pas (relecture du 9 nov. : le CSS la cachait, le garde n'était
-    // pas éprouvé). Elle se pose 150 ms après l'appel (AUTO_DELAI_STABILISATION) : on regarde après ce délai, mesuré
-    // dans la page, si sa cible a reçu sa marque. Break-test : les deux gardes d'`afficherAutoReveal` retirés → ROUGE.
-    expect(await page.evaluate(() => new Promise((ok) => {
-        window.accompagnement.afficherFleche('banc-p8-fleche-2', { sectionActive: 'banc', cibleSelector: '#btn-codex', message: 'Flèche du banc, 2', direction: 'bas' });
-        setTimeout(() => ok(document.querySelectorAll('.fleche-didactique-cible').length), 400);
-    }))).toBe(0);
     // La bulle d'une description touchée n'est pas une aide : elle reste pendant un parcours.
     // Break-test : `:not(.tooltip-bulle--ancree)` retiré de css/accompagnement.css → ROUGE.
     await page.evaluate(() => { const c = document.getElementById('btn-codex'); window.basculerBulleAncree(c, c, 'Description du banc'); });

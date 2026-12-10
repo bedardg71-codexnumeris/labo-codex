@@ -20,12 +20,6 @@ function afficherAccueil() {
     const conteneur = document.getElementById('accueil-contenu');
     if (!conteneur) return;
 
-    // L'accueil n'émet pas `sectionAffichee` (pas de sous-section) : une flèche
-    // didactique d'une autre section pourrait persister à l'écran. On la masque.
-    if (window.accompagnement && typeof window.accompagnement.masquerFleche === 'function') {
-        window.accompagnement.masquerFleche();
-    }
-
     afficherAccueilContenu(conteneur);
 }
 

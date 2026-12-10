@@ -1721,7 +1721,7 @@ function gererAffichageBoutonPrimo(mode) {
 
 /**
  * Les 4 sous-systèmes d'accompagnement (visite guidée, aide contextuelle,
- * tooltips hover, flèches didactiques) sont pilotés par la pref unique
+ * tooltips hover) sont pilotés par la pref unique
  * `accompagnementActif` depuis le 20 avril 2026. Les fonctions ci-dessous
  * redirigent vers window.accompagnement pour préserver la rétrocompat des
  * appelants existants (parcours-apprentissage.js, modes.js internal usages).
