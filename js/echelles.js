@@ -3828,6 +3828,10 @@ function reinitialiserEditeurEchellesApresBascule() {
     echelleTemplateActuelle = null;
     window._niveauxNouvelleEchelle = null;
     window._reperesNouvelleEchelle = null;
+    // #1079 (2.11, 2.21) : l'éditeur ouvert se ferme aussi (même geste que « Fermer », sans question).
+    const conteneur = document.getElementById('conteneurEditionEchelle');
+    if (conteneur && !conteneur.classList.contains('u-hide') && document.getElementById('accueilEchelles')
+        && document.getElementById('nomEchelleTemplate')) annulerFormEchelle();
 }
 window.reinitialiserEditeurEchellesApresBascule = reinitialiserEditeurEchellesApresBascule;
 window.creerNouvelleEchelle = creerNouvelleEchelle;

@@ -3095,7 +3095,12 @@ window.sauvegarderCartoucheComplete = sauvegarderCartoucheComplete;
 // 🆕 #466/CO-16+CO-20 (21 août 2026) : appelé par changerTrimestreActifV2 — les
 // DEUX sources de la cartouche courante (variable globale + window.cartoucheActuel,
 // cf. CO-20) sont remises à null ensemble à la bascule.
-function reinitialiserEditeurCartouchesApresBascule() { cartoucheActuel = null; window.cartoucheActuel = null; }
+function reinitialiserEditeurCartouchesApresBascule() {
+    cartoucheActuel = null; window.cartoucheActuel = null;
+    // #1079 (2.11, 2.21) : l'éditeur ouvert se ferme aussi (même geste que « Fermer », sans question).
+    const info = document.getElementById('infoCartouche');
+    if (info && !info.classList.contains('u-hide') && document.getElementById('nomCartouche') && document.getElementById('contexteCartouche')) annulerFormCartouche();
+}
 window.reinitialiserEditeurCartouchesApresBascule = reinitialiserEditeurCartouchesApresBascule;
 
 // Wrappers délégation (Phase 5)

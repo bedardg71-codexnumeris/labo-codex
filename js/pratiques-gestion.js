@@ -4147,7 +4147,14 @@ window.afficherListePratiquesMateriel = afficherListePratiquesMateriel;
 // 🆕 #466/CO-16 (21 août 2026) : appelé par changerTrimestreActifV2 (même patron
 // que grilles/échelles) — le pointeur d'édition ne survit pas à la bascule
 // (l'auto-save avalait ses échecs en console.warn : modifications perdues).
-function reinitialiserEditeurPratiquesApresBascule() { pratiqueEnEditionMateriel = null; }
+function reinitialiserEditeurPratiquesApresBascule() {
+    pratiqueEnEditionMateriel = null;
+    // #1079 (2.11, 2.21) : l'éditeur ouvert se ferme aussi ; l'accueil revient (comme après une suppression).
+    const conteneurEdition = document.getElementById('conteneurEditionPratique');
+    const accueil = document.getElementById('accueilPratiques');
+    if (conteneurEdition) conteneurEdition.classList.add('u-hide');
+    if (accueil) accueil.classList.remove('u-hide');
+}
 window.reinitialiserEditeurPratiquesApresBascule = reinitialiserEditeurPratiquesApresBascule;
 window.afficherBibliothequePratiques = afficherBibliothequePratiques;
 window.fermerModalBibliothequePratiques = fermerModalBibliothequePratiques;

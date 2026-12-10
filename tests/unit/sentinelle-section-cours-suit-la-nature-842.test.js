@@ -221,9 +221,13 @@ describe('3 · la phrase des éléments obligatoires suit la nature, et n\'annon
         expect(gc).toMatch(/<span data-mot-nature="elementsObligatoires">renseigne les 5 éléments obligatoires/);
         expect(gc).toMatch(/<span data-mot-nature="nbElementsObligatoires">5 éléments obligatoires<\/span>/);
         expect(gc).toMatch(/des séances<span data-mot-nature="horaireFacultatif"><\/span><\/li>/);
-        expect(gc).toMatch(/data-mot-nature="elementsObligatoiresForm">Renseigne les 5 éléments obligatoires/);
+        // #848 (b), 10 déc. 2026 : la phrase du FORMULAIRE suit le cours choisi au champ 2 (option A de Grégoire,
+        // 12 sept.) ; elle quitte la marque du contexte pour son id, posée par mettreAJourNomGroupeCoursV2
+        // (sentinelle-848-phrase-suit-le-cours-choisi.test.js).
+        expect(gc).toMatch(/id="v2-gc-elementsObligatoires">Renseigne les 5 éléments obligatoires/);
+        expect(gc).not.toMatch(/data-mot-nature="elementsObligatoiresForm"/);
         const horsMarque = [...gc.matchAll(/5 éléments obligatoires/g)].length;
-        expect(horsMarque, 'chaque « 5 éléments obligatoires » est sous une marque').toBe(3);
+        expect(horsMarque, 'chaque « 5 éléments obligatoires » est sous une marque (deux) ou sous l\'id du formulaire (une)').toBe(3);
     });
 });
 
