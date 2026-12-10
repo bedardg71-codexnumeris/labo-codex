@@ -86,7 +86,8 @@ describe('lot E · structurel : l\'expression n\'est plus recopiée hors de mode
     // #1061 (6 déc. 2026) : 19 → 20, l'export recherche lit les captures du contexte actif (`capturesHebdomadairesExportees`,
     // trimestres.js), par le point unique — la règle de `cleSnapshots`, pas une recopie.
     // #1128 (8 déc. 2026) : 20 → 19, `exporterReferentielCompletPDF` (export-pdf.js), mort depuis #496, est retiré (réunion de la 1.270.0).
-    it('les onze fichiers mesurés appellent bien le point unique (dix-neuf appels : dix-huit sites et le helper de snapshots)', () => {
+    // #1128 suite (10 déc. 2026) : 19 → 18, `genererApercuProductions` (export-pdf.js), sans lecteur depuis le retrait des aperçus de l'interface, est retirée.
+    it('les onze fichiers mesurés appellent bien le point unique (dix-huit appels : dix-sept sites et le helper de snapshots)', () => {
         const fichiers = ['correlations-longitudinales.js', 'export-pdf.js', 'graphiques-progression.js', 'impact-jetons.js', 'planification-carte.js', 'productions.js', 'profil-etudiant-calculs.js', 'trimestres.js', 'profil-etudiant-sections-affichage.js', 'snapshots.js', 'pratiques/pratique-pan-standards.js'];
         let total = 0;
         for (const f of fichiers) {
@@ -94,7 +95,7 @@ describe('lot E · structurel : l\'expression n\'est plus recopiée hors de mode
             expect(n, f).toBeGreaterThan(0);
             total += n;
         }
-        expect(total).toBe(19);
+        expect(total).toBe(18);
     });
 });
 

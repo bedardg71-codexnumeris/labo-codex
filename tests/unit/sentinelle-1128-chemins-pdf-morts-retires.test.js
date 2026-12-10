@@ -21,6 +21,19 @@
  * `fermerFormulairePreparationPDF` est appelée par le chemin VIVANT (`exporterPDFDepuisApercu`) ;
  * `genererApercuGrille` a un appelant (`afficherApercuGrilleSelectionnee`, appelée par grilles.js).
  *
+ * SUITE DU 10 DÉC. 2026 (session de nuit, lot L3, sur `3e79f2d5`) : le reste mesuré par la fiche est retiré.
+ *   · le formulaire caché `#formulairePreparationPDF` d'index.html (jamais ouvert) et ses deux fonctions
+ *     branchées, mettreAJourOptionsPreparationPDF et ouvrirApercuPDF ;
+ *   · les cinq fonctions d'aperçu de l'interface : afficherApercuGrilleSelectionnee (seule appelée, par
+ *     grilles.js, sans effet : `#zoneApercuGrille` n'existe pas), afficherApercuEchelleSelectionnee,
+ *     afficherApercuProductionsListe, afficherApercuCartoucheSelectionnee, cacherTousLesApercusPDF ;
+ *   · les générateurs qui ne servaient qu'à elles : genererApercuGrille, genererApercuProductions,
+ *     genererApercuCartouche (et leurs entrées de `window.ExportPDF`). `genererApercuEchelle` reste :
+ *     `ExportPDF.apercuEchelle` est lu par niveau-sans-seuils.spec.js.
+ *   `fermerFormulairePreparationPDF` reste (D) : elle rend l'accueil des grilles après l'export vivant.
+ *   Ces noms-là sont gardés dans les commentaires de retrait : le banc E cherche une définition, un appel,
+ *   une pose sur `window` ou une chaîne (`data-action`), pas le mot nu.
+ *
  * BREAK-TEST (fait le 8 déc. 2026) : remettre `window.exporterPDFCombine = …` → A rouge ;
  * retirer `window.ouvrirApercuPDFPour` → B rouge.
  */
@@ -61,12 +74,22 @@ describe('#1128 · les anciens chemins vers le PDF ne reviennent pas', () => {
         }
     });
 
-    it('C — chaque data-action du formulaire caché pointe encore sur une fonction posée', () => {
-        const form = /<div id="formulairePreparationPDF"[\s\S]*?<!-- Formulaire d'édition de grille -->/.exec(INDEX);
-        expect(form, 'formulaire caché introuvable').not.toBeNull();
-        const noms = [...form[0].matchAll(/data-(?:action|on-change)="([A-Za-z0-9_]+)"/g)].map((m) => m[1]);
-        expect(noms.length).toBeGreaterThan(0);
-        for (const n of noms) expect(SRC, n).toMatch(new RegExp('window\\.' + n + '\\s*=\\s*' + n + ';'));
+    it('C — le formulaire caché est retiré d\'index.html (10 déc. 2026), et rien ne le cherche', () => {
+        expect(INDEX).not.toMatch(/id="formulairePreparationPDF"/);
+        expect(INDEX).not.toMatch(/id="prepPDF-/);
+        expect(JS).not.toMatch(/getElementById\('(?:formulairePreparationPDF|prepPDF-[\w-]+)'\)/);
+    });
+
+    it('E — le reste retiré le 10 déc. n\'est ni défini, ni appelé, ni posé, ni nommé en data-action', () => {
+        const SUITE = [
+            'mettreAJourOptionsPreparationPDF', 'ouvrirApercuPDF',
+            'afficherApercuGrilleSelectionnee', 'afficherApercuEchelleSelectionnee', 'afficherApercuProductionsListe',
+            'afficherApercuCartoucheSelectionnee', 'cacherTousLesApercusPDF',
+            'genererApercuGrille', 'genererApercuProductions', 'genererApercuCartouche',
+        ];
+        const vivant = (n, src) => new RegExp('\\b' + n + '\\s*\\(|window\\.' + n + '\\b|[\'"]' + n + '[\'"]|:\\s*' + n + '\\b').test(src);
+        expect(SUITE.filter((n) => vivant(n, JS) || vivant(n, INDEX))).toEqual([]);
+        expect(SRC).toMatch(/apercuEchelle:\s*genererApercuEchelle/);
     });
 
     it('D — la fermeture du formulaire reste appelée par l\'export vivant', () => {
