@@ -7,6 +7,16 @@
 
 ---
 
+## 10 DÉC. 2026, 5 H 50 (Claude Code) : **1.271.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `799780a43`
+
+**Le travail le plus récent vit sur `main`.** `main` avancé en avance rapide de `89c7dc920` à `799780a43` (`assemblage/1.271.0-2026-12-10`, le sommet jugé), poussé le 10 déc. à 5 h 45 depuis `../labo-codex-1.271.0`. Aucun `--no-verify`. Netlify : déploiement `6b1a82ade16b8dec67224976`, `commit_ref` `799780a43`, publié à 5 h 45 ; son permalien sert `version.json` 1.271.0, build `1209-2339` ; huit fichiers comparés octet pour octet. Le bandeau du déménagement paraît (permalien, `?adresse=ancienne`, mots validés) ; aucune redirection posée (le 302 attend Mathieu).
+
+- **Ce qui part** : l'accueil et la vue d'ortho redessinés à la bascule d'anonymisation, le compte au dépôt, la phrase de l'espace libre de l'iPad, les bancs raffermis (#1301, #1255, #1268), le ménage (n° 101 : liste « Idées », #869, #1128), le passage à app.luciole.org. ⚠ **Demandes n° 101 et 89 restent ouvertes sur GitHub** : la base de 101 est `assemblage/1.270.0-2026-12-09` (pas `main`) ; la tête de 89 porte une fusion de la 1.269.0 absente de `main` (ses deux commits de rapport sont entrés par copie). Leur contenu est en ligne ; rien n'y a été touché. Rapport : `plans de travail/RAPPORT-2026-12-10-assemblage-1.271.0.md`.
+- **Un cas de délégation** (règle 18, point 2) : `1007-codex-a-part-avant-suppression` (X1, feuille de partage) lit la phrase de l'espace libre (`799780a43`).
+- **Balayage large** : 99 / 99 bancs, 2 rouges de la base, 1 retouché. **Verdict WebKit complet du Mac** sur `799780a43` : code 0, 2 136 essais, 2 088 verts, 30 au second essai, **18 rouges tous connus**, 67 sautés. Joué en deux temps (1a à 4a dans la nuit, arrêt par la garde de mémoire à 51 % ; Mac redémarré, 4b à 20b de 3 h 24 à 5 h 43 à 82-85 %).
+- **Complexité** (1.270.0 → 1.271.0, `node tests/unit/_helpers/complexite.js`) : au-dessus de 15, 429 → 428 ; somme 10 789 → 10 767 ; au-dessus de 30, 73 → 73 ; fichiers au-dessus de 1 000 lignes, 48 → 48.
+- **Non jugé** : Safari réel et l'iPad ; `app.codexnumeris.org` lui-même (derrière Cloudflare Access, non contourné) ; le verdict de GitHub.
+
 ## 9 DÉC. 2026, 23 H 35 (Claude Code) : **1.270.0 SUR `main` ET EN LIGNE — « LUCIOLE PREND SON NOM, ET LA NOTE AU DIXIÈME »** — verdict WebKit complet du Mac VERT sur ce commit ; verdict de GitHub en cours
 
 **Le travail le plus récent vit sur `main`.** `main` avancé en avance rapide de `178165efd` à `87243186b` (`assemblage/1.270.0-2026-12-09`), poussé le 9 déc. à 23 h 31 depuis `../labo-codex-1.270.0`. Aucun `--no-verify`. Netlify : déploiement `6b1a2b06c87bdab9a38371c2`, `commit_ref` `87243186b`, publié à 23 h 31 ; son permalien sert `version.json` 1.270.0, build `1209-1421`, le titre « Luciole » et l'icône au point lumineux ; dix fichiers comparés octet pour octet.
