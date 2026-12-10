@@ -59,7 +59,9 @@ function semis() {
         [`${T}_notesRapport`]: { [ANCIEN]: 'à revoir' },
         [`${T}_confidentielEtudiants`]: { [ANCIEN]: { categorie: 'x' } },
         [`${T}_mapping_anonymisation`]: { [ANCIEN]: { numero: 1 }, [AUTRE]: { numero: 2 } },
-        // Les trois globales (sans préfixe). La copie datée du dossier garde le DA de sa capture.
+        // Le registre longitudinal (global). La copie datée du dossier garde le DA de sa capture.
+        // ↻ #1043 (10 déc. 2026) : `jetonsEtudiants` et `jugementsDenotation` sans préfixe sont les ANCIENNES clés nues, le
+        // stock d'avant : lues en repli, jamais réécrites. Ce que l'élève y porte est recopié dans la clé du trimestre.
         registreLongitudinal: { format: 'registre-longitudinal', version: 1, eleves: {
             [ANCIEN]: { da: ANCIEN, nom: 'Coquille', dossiers: [{ trimestre: 'h2026', evaluations: [{ etudiantDA: ANCIEN }] }] },
             [AUTRE]: { da: AUTRE, nom: 'Témoin', dossiers: [] }
@@ -77,7 +79,8 @@ function semis() {
 
 const NOMS = ['evaluationsSauvegardees', 'presences', 'indicesAssiduite', 'indicesCP', 'indicesPatternsRaI', 'indicesEvaluation',
     'portfoliosEleves', 'resultatsUlterieurs', 'interventions', 'notesRapport', 'confidentielEtudiants', 'chronoEvaluations',
-    'elevesDesinscrits', 'fichiersTravaux', 'corbeilleFichiers', 'annotationsTravaux', 'groupeEtudiants'];
+    'elevesDesinscrits', 'fichiersTravaux', 'corbeilleFichiers', 'annotationsTravaux', 'groupeEtudiants',
+    'jetonsEtudiants', 'jugementsDenotation'];   // #1043 : au registre des trimestres
 
 function monter(options = {}) {
     const magasin = new Map();
@@ -107,9 +110,14 @@ function monter(options = {}) {
     return { w, magasin, temoin, lire: (k) => (magasin.has(k) ? JSON.parse(magasin.get(k)) : null) };
 }
 
-// Toutes les occurrences d'un DA dans les clés d'un trimestre et dans les trois globales (texte
+// Toutes les occurrences d'un DA dans les clés d'un trimestre et dans le registre longitudinal (texte
 // sérialisé : clés d'objet, champs, éléments de tableau, préfixes d'id — tout).
-const GLOBALES = ['registreLongitudinal', 'jetonsEtudiants', 'jugementsDenotation'];
+// ↻ #1043 : les deux anciennes clés nues n'y sont plus comptées, elles ne bougent pas (`ANCIENNES`).
+const GLOBALES = ['registreLongitudinal'];
+const ANCIENNES = ['jetonsEtudiants', 'jugementsDenotation'];
+const anciennes = (m) => JSON.stringify(ANCIENNES.map((k) => m.magasin.get(k)));
+// Ce que la clé du trimestre reçoit de l'ancienne clé nue, sous le nouveau DA : une entrée de jetons, un jugement.
+const HERITES = 2;
 function occurrences(magasin, prefixe, da) {
     let n = 0;
     for (const [k, v] of magasin) if (k.startsWith(prefixe) || GLOBALES.includes(k)) n += v.split(da).length - 1;
@@ -138,6 +146,7 @@ describe('#976 — un DA corrigé garde tout, dans le trimestre actif seulement'
 
     it('après : mêmes nombres sous le nouveau DA, zéro sous l\'ancien, rien d\'autre ne bouge', async () => {
         const autreTrimestre = JSON.stringify([...m.magasin].filter(([k]) => k.startsWith('h2026_')));
+        const stockDAvant = anciennes(m);
         const occAncien = occurrences(m.magasin, T + '_', ANCIEN);
         const occAutre = occurrences(m.magasin, T + '_', AUTRE);
         const avant = m.w.CorrectionDA.passeABlanc(ANCIEN, '').comptes;
@@ -147,7 +156,7 @@ describe('#976 — un DA corrigé garde tout, dans le trimestre actif seulement'
         expect(m.w.CorrectionDA.passeABlanc(NOUVEAU, '').comptes).toEqual(avant);
         // Zéro sous l'ancien, hors des noms de fichiers déposés (gardés tels quels, exprès).
         expect(occurrences(m.magasin, T + '_', ANCIEN)).toBe(RESTENT);
-        expect(occurrences(m.magasin, T + '_', NOUVEAU)).toBe(occAncien - RESTENT);
+        expect(occurrences(m.magasin, T + '_', NOUVEAU)).toBe(occAncien - RESTENT + HERITES);
         expect(occurrences(m.magasin, T + '_', AUTRE)).toBe(occAutre);
         expect(JSON.stringify([...m.magasin].filter(([k]) => k.startsWith('h2026_')))).toBe(autreTrimestre);
 
@@ -167,8 +176,11 @@ describe('#976 — un DA corrigé garde tout, dans le trimestre actif seulement'
         expect(Object.keys(reg).sort()).toEqual([AUTRE, NOUVEAU]);
         expect(reg[NOUVEAU].da).toBe(NOUVEAU);
         expect(reg[NOUVEAU].dossiers[0].evaluations[0].etudiantDA).toBe(ANCIEN);   // la capture datée
-        expect(m.lire('jetonsEtudiants')).toEqual({ [NOUVEAU]: { J1: 1, _historique: [{ jetonId: 'J1', action: 'attribue' }] }, [AUTRE]: {} });
-        expect(m.lire('jugementsDenotation')).toEqual({ PR1: { [NOUVEAU]: { noteFinale: 80 }, [AUTRE]: { noteFinale: 70 } }, PR2: { [AUTRE]: { noteFinale: 60 } } });
+        // #1043 : les anciennes clés nues sont intactes ; la clé du trimestre porte, sous le nouveau DA, ce que l'élève y
+        // avait (et rien de l'autre élève : l'ancienne clé n'est pas recopiée en bloc).
+        expect(anciennes(m)).toBe(stockDAvant);
+        expect(m.lire(`${T}_jetonsEtudiants`)).toEqual({ [NOUVEAU]: { J1: 1, _historique: [{ jetonId: 'J1', action: 'attribue' }] } });
+        expect(m.lire(`${T}_jugementsDenotation`)).toEqual({ PR1: { [NOUVEAU]: { noteFinale: 80 } } });
         expect(m.temoin.dits).toEqual([['enregistre', `${T}_groupeEtudiants`]]);
     });
 });
@@ -210,7 +222,8 @@ describe('#976 — un échec au milieu : ni doublon ni perte, et la reprise fini
             expect(res.raison).toMatch(/Rien n'est perdu/);
 
             // Ni doublon ni perte : chaque occurrence est sous l'un OU l'autre DA, jamais les deux.
-            expect(occurrences(m.magasin, T + '_', ANCIEN) + occurrences(m.magasin, T + '_', NOUVEAU)).toBe(total + 1);   // + la marque
+            // ↻ #1043 : + ce que la clé du trimestre a déjà reçu de l'ancienne clé nue (les jetons, à la 16e écriture).
+            expect(occurrences(m.magasin, T + '_', ANCIEN) + occurrences(m.magasin, T + '_', NOUVEAU)).toBe(total + 1 + (echouerA === 17 ? 1 : 0));   // + la marque
             const sousAncien = m.w.CorrectionDA.passeABlanc(ANCIEN, '').comptes;
             const sousNouveau = m.w.CorrectionDA.passeABlanc(NOUVEAU, '').comptes;
             for (const k of Object.keys(avant)) expect(sousAncien[k] + sousNouveau[k], k).toBe(avant[k]);
@@ -224,8 +237,8 @@ describe('#976 — un échec au milieu : ni doublon ni perte, et la reprise fini
                 expect(m.lire('registreLongitudinal').eleves).toHaveProperty(ANCIEN);
             }
             if (echouerA === 17) {
-                expect(m.lire('jetonsEtudiants')).toHaveProperty(NOUVEAU);
-                expect(m.lire('jugementsDenotation').PR1).toHaveProperty(ANCIEN);
+                expect(m.lire(`${T}_jetonsEtudiants`)).toHaveProperty(NOUVEAU);
+                expect(m.lire(`${T}_jugementsDenotation`)).toBeNull();
             }
 
             // Une reprise vers un AUTRE DA est refusée ; vers le même, elle finit.
@@ -236,6 +249,10 @@ describe('#976 — un échec au milieu : ni doublon ni perte, et la reprise fini
             expect(m.w.CorrectionDA.passeABlanc(NOUVEAU, '').comptes).toEqual(avant);
             expect(occurrences(m.magasin, T + '_', ANCIEN)).toBe(RESTENT);
             expect(m.lire(`${T}_groupeEtudiants`)[0]).not.toHaveProperty('correctionDA');
+            // #1043 : après la reprise, une seule copie sous le nouveau DA, et les anciennes clés nues comme au départ.
+            expect(m.lire(`${T}_jetonsEtudiants`)).toEqual({ [NOUVEAU]: { J1: 1, _historique: [{ jetonId: 'J1', action: 'attribue' }] } });
+            expect(m.lire(`${T}_jugementsDenotation`)).toEqual({ PR1: { [NOUVEAU]: { noteFinale: 80 } } });
+            expect(anciennes(m)).toBe(anciennes(monter()));
         });
     }
 });
@@ -290,7 +307,8 @@ describe('#976 — jetons : une entrée VIDE sous le nouveau DA n\'est pas un co
         expect(m.w.CorrectionDA.passeABlanc(ANCIEN, '').comptes.jetons).toBe(2);
         const res = await m.w.CorrectionDA.corriger(ANCIEN, NOUVEAU);
         expect(res.ok).toBe(true);
-        expect(m.lire('jetonsEtudiants')).toEqual({ [NOUVEAU]: { J1: 2, _historique: [{ jetonId: 'J1' }] }, [AUTRE]: {} });
+        expect(m.lire(`${T}_jetonsEtudiants`)).toEqual({ [NOUVEAU]: { J1: 2, _historique: [{ jetonId: 'J1' }] } });
+        expect(m.lire('jetonsEtudiants')).toEqual({ [ANCIEN]: { J1: 2, _historique: [{ jetonId: 'J1' }] }, [NOUVEAU]: {}, [AUTRE]: {} });   // #1043 : intacte
     });
     it('une entrée qui porte un historique n\'est pas vide : refus, rien d\'écrit', async () => {
         const m = monter({ ajouts: { jetonsEtudiants: { [ANCIEN]: { J1: 1 }, [NOUVEAU]: { _historique: [{ jetonId: 'J1', action: 'retire' }] } } } });
@@ -309,18 +327,78 @@ describe('#976 — relecture de Cowork (8 oct., 15 h 41) : l\'attendu compte com
         const res = await m.w.CorrectionDA.corriger(ANCIEN, NOUVEAU);
         expect(res).toEqual(expect.objectContaining({ ok: true }));
         expect(m.lire('jetonsEtudiants')).toEqual({ [NOUVEAU]: {}, [AUTRE]: {} });
+        expect(m.lire(`${T}_jetonsEtudiants`)).toBeNull();   // #1043 : rien à hériter, rien d'écrit
         expect(m.lire(`${T}_groupeEtudiants`)[0].da).toBe(NOUVEAU);
     });
     it('variante : les deux entrées existent, vides toutes les deux — une seule reste, sous le nouveau DA', async () => {
         const m = monter({ ajouts: { jetonsEtudiants: { [ANCIEN]: {}, [NOUVEAU]: { _historique: [] }, [AUTRE]: {} } } });
         const res = await m.w.CorrectionDA.corriger(ANCIEN, NOUVEAU);
         expect(res.ok).toBe(true);
-        expect(m.lire('jetonsEtudiants')).toEqual({ [NOUVEAU]: {}, [AUTRE]: {} });
+        // ↻ #1043 : deux entrées vides dans l'ancienne clé nue. Rien à hériter : elle reste telle quelle, rien n'est écrit.
+        expect(m.lire('jetonsEtudiants')).toEqual({ [ANCIEN]: {}, [NOUVEAU]: { _historique: [] }, [AUTRE]: {} });
+        expect(m.lire(`${T}_jetonsEtudiants`)).toBeNull();
     });
     it('variante : l\'ancienne remplie, la nouvelle vide — les jetons passent, l\'entrée vide est remplacée', async () => {
         const m = monter({ ajouts: { jetonsEtudiants: { [ANCIEN]: { J1: 1 }, [NOUVEAU]: {} } } });
         const res = await m.w.CorrectionDA.corriger(ANCIEN, NOUVEAU);
         expect(res.ok).toBe(true);
-        expect(m.lire('jetonsEtudiants')).toEqual({ [NOUVEAU]: { J1: 1 } });
+        expect(m.lire(`${T}_jetonsEtudiants`)).toEqual({ [NOUVEAU]: { J1: 1 } });
+        expect(m.lire('jetonsEtudiants')).toEqual({ [ANCIEN]: { J1: 1 }, [NOUVEAU]: {} });   // #1043 : intacte
+    });
+});
+
+describe('#1043 — les jetons et les jugements du trimestre, cours par cours, suivent le DA corrigé', () => {
+    const DU_COURS = {
+        [`${T}_jetonsEtudiants_c_COURS_A`]: { [ANCIEN]: { J1: 3 }, [AUTRE]: { J1: 1 } },
+        [`${T}_jugementsDenotation_c_COURS_A`]: { PR1: { [ANCIEN]: { noteFinale: 85 }, [AUTRE]: { noteFinale: 70 } } },
+        [`${T}_jugementsDenotation_c_COURS_B`]: { PR1: { [ANCIEN]: { noteFinale: 62 } } },
+        // Un autre trimestre : pas touché.
+        'h2026_jugementsDenotation_c_COURS_A': { PR1: { [ANCIEN]: { noteFinale: 55 } } }
+    };
+
+    it('les clés des cours du trimestre actif passent en place ; un autre trimestre et les anciennes clés ne bougent pas', async () => {
+        const m = monter({ ajouts: DU_COURS });
+        const stockDAvant = anciennes(m);
+        const mesure = m.w.CorrectionDA.passeABlanc(ANCIEN, '');
+        expect(mesure.comptes.jetons).toBe(1 + 3);       // l'ancienne clé (1) et le cours A (3)
+        expect(mesure.comptes.denotation).toBe(1 + 2);   // l'ancienne clé, le cours A, le cours B
+        const res = await m.w.CorrectionDA.corriger(ANCIEN, NOUVEAU);
+        expect(res.ok).toBe(true);
+        expect(m.lire(`${T}_jetonsEtudiants_c_COURS_A`)).toEqual({ [NOUVEAU]: { J1: 3 }, [AUTRE]: { J1: 1 } });
+        expect(m.lire(`${T}_jugementsDenotation_c_COURS_A`)).toEqual({ PR1: { [NOUVEAU]: { noteFinale: 85 }, [AUTRE]: { noteFinale: 70 } } });
+        expect(m.lire(`${T}_jugementsDenotation_c_COURS_B`)).toEqual({ PR1: { [NOUVEAU]: { noteFinale: 62 } } });
+        expect(m.lire('h2026_jugementsDenotation_c_COURS_A')).toEqual(DU_COURS.h2026_jugementsDenotation_c_COURS_A);
+        expect(anciennes(m)).toBe(stockDAvant);
+        expect(m.w.CorrectionDA.passeABlanc(NOUVEAU, '').comptes).toEqual(mesure.comptes);
+    });
+
+    it('un jugement déjà sous le nouveau DA dans la clé d\'un cours : refus, mots du 8 oct., rien d\'écrit', async () => {
+        const m = monter({ ajouts: Object.assign({}, DU_COURS, {
+            [`${T}_jugementsDenotation_c_COURS_B`]: { PR1: { [ANCIEN]: { noteFinale: 62 }, [NOUVEAU]: { noteFinale: 40 } } } }) });
+        const avant = JSON.stringify([...m.magasin]);
+        const res = await m.w.CorrectionDA.corriger(ANCIEN, NOUVEAU);
+        expect(res.ok).toBe(false);
+        expect(res.refus).toBe('Ce DA porte déjà un jugement de dénotation : rien n\'a été déplacé.');
+        expect(JSON.stringify([...m.magasin])).toBe(avant);
+    });
+
+    it('la clé du trimestre porte déjà l\'entrée de l\'élève : elle passe, l\'ancienne clé nue n\'y est pas reversée', async () => {
+        const m = monter({ ajouts: {
+            [`${T}_jetonsEtudiants`]: { [ANCIEN]: { J1: 5 } },
+            [`${T}_jugementsDenotation`]: { PR1: { [ANCIEN]: { noteFinale: 90 } } } } });
+        const res = await m.w.CorrectionDA.corriger(ANCIEN, NOUVEAU);
+        expect(res.ok).toBe(true);
+        expect(m.lire(`${T}_jetonsEtudiants`)).toEqual({ [NOUVEAU]: { J1: 5 } });
+        expect(m.lire(`${T}_jugementsDenotation`)).toEqual({ PR1: { [NOUVEAU]: { noteFinale: 90 } } });
+    });
+
+    it('BREAK-TEST du repli : sans `heriter`, le jugement de l\'ancienne clé resterait sous l\'ancien DA (la note par dénotation disparaîtrait)', async () => {
+        const m = monter();
+        const famille = m.w.CorrectionDA.FAMILLES.find((f) => f.nom === 'jugementsDenotation');
+        expect(typeof famille.heriter).toBe('function');
+        expect(famille.heriter(null, ANCIEN, NOUVEAU)).toEqual({ PR1: { [ANCIEN]: { noteFinale: 80 } } });
+        delete famille.heriter;
+        expect((await m.w.CorrectionDA.corriger(ANCIEN, NOUVEAU)).ok).toBe(true);
+        expect(m.lire(`${T}_jugementsDenotation`)).toBeNull();
     });
 });

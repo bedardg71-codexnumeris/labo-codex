@@ -210,8 +210,8 @@ var CLES_EXCLUES_ARCHIVE = [
 
 /**
  * #1021 — La règle d'une clé du trimestre (sans son préfixe) dans l'archive d'un groupe :
- * 'eleves', 'copies', 'annotations', 'groupe', 'par-gc', 'suffixe-gc', 'suffixe-cours',
- * 'par-pratique-da', 'par-da', 'sans-filtre', 'exclue' ; `null` pour une clé que personne n'a classée. Une clé `null`
+ * 'eleves', 'copies', 'annotations', 'groupe', 'par-gc', 'suffixe-gc', 'par-da',
+ * 'sans-filtre', 'exclue' ; `null` pour une clé que personne n'a classée. Une clé `null`
  * ne part pas (elle partait entière avant le lot) : le banc exige une règle pour chaque
  * nom du registre des trimestres (CLES_NAMESPACEES).
  */
@@ -221,8 +221,9 @@ function _classerCleTrimestre(nomCourt) {
     if (nomCourt === 'annotationsTravaux') return 'annotations';
     if (nomCourt === 'groupesCours') return 'groupe';
     if (PREFIXES_PAR_GC.some(function(p) { return nomCourt.indexOf(p) === 0; })) return 'suffixe-gc';
-    if (PREFIXES_PAR_COURS.some(function(p) { return nomCourt.indexOf(p) === 0; })) return 'suffixe-cours';   // #1043
-    if (CLES_PAR_PRATIQUE_PUIS_DA.indexOf(nomCourt) !== -1) return 'par-pratique-da';                        // #1043
+    // #1043 : par élève aussi ; `_filtrerParDA` ne garde que la clé du cours du groupe, et connaît la forme par pratique.
+    if (PREFIXES_PAR_COURS.some(function(p) { return nomCourt.indexOf(p) === 0; })) return 'par-da';
+    if (CLES_PAR_PRATIQUE_PUIS_DA.indexOf(nomCourt) !== -1) return 'par-da';
     // Cartouches namespacés par trimestre : globales du trimestre
     if (nomCourt.indexOf('cartouches_') === 0) return 'sans-filtre';
     if (CLES_FILTRER_PAR_GC.indexOf(nomCourt) !== -1) return 'par-gc';
@@ -262,9 +263,17 @@ function _garderLesDAParPratique(objet, das) {
  *     `notesIndividuelles` et `snapshotAvant` sont réduits au groupe (avant le lot, le filtre
  *     cherchait un `da` qu'une rencontre n'a pas : AUCUNE ne partait) ;
  *   - `indicesAssiduite` : `{ sommatif: { [da]: … }, dateCalcul }` (même raison : ne partait pas) ;
+ *   - #1043 : `<nom>_c_<coursId>` ne part que pour le cours du groupe (`coursId`) ; `jugementsDenotation`, avec ou sans
+ *     cours, est rangée par pratique puis par DA ;
  *   - sinon `{ [da]: … }`.
  */
-function _filtrerParDA(nomCourt, valeur, das) {
+function _filtrerParDA(nomCourt, valeur, das, coursId) {
+    var prefixeCours = PREFIXES_PAR_COURS.filter(function(p) { return nomCourt.indexOf(p) === 0; })[0];
+    if (prefixeCours) {
+        if (!coursId || nomCourt.substring(prefixeCours.length) !== String(coursId)) return null;
+        nomCourt = prefixeCours.substring(0, prefixeCours.length - '_c_'.length);
+    }
+    if (CLES_PAR_PRATIQUE_PUIS_DA.indexOf(nomCourt) !== -1) return _garderLesDAParPratique(valeur, das);
     if (nomCourt === 'interventions') {
         if (!Array.isArray(valeur)) return null;
         var rencontres = valeur.filter(function(it) {
@@ -848,26 +857,6 @@ async function _collecterDonnees(trimestre, gc, onProg) {
             continue;
         }
 
-        // #1043 : `<nom>_c_<coursId>` — seule la clé du cours du groupe archivé part, réduite à ses élèves.
-        if (classe === 'suffixe-cours') {
-            var prefixeCours = PREFIXES_PAR_COURS.filter(function(p) { return nomCourt.indexOf(p) === 0; })[0];
-            if (gc.coursId && nomCourt.substring(prefixeCours.length) === String(gc.coursId)) {
-                var nomSansCours = prefixeCours.substring(0, prefixeCours.length - '_c_'.length);
-                var partDuCours = CLES_PAR_PRATIQUE_PUIS_DA.indexOf(nomSansCours) !== -1
-                    ? _garderLesDAParPratique(valeur, dasDuGroupe)
-                    : _garderLesDA(valeur, dasDuGroupe);
-                if (partDuCours) donnees[cleComplete] = partDuCours;
-            }
-            continue;
-        }
-
-        // #1043 : rangée par pratique puis par DA (les jugements écrits sans cours actif).
-        if (classe === 'par-pratique-da') {
-            var partParPratique = _garderLesDAParPratique(valeur, dasDuGroupe);
-            if (partParPratique) donnees[cleComplete] = partParPratique;
-            continue;
-        }
-
         // Clés à filtrer par groupeCoursId (tableau d'entrées)
         if (classe === 'par-gc') {
             if (Array.isArray(valeur)) {
@@ -902,7 +891,7 @@ async function _collecterDonnees(trimestre, gc, onProg) {
 
         // Clés à filtrer par DA
         if (classe === 'par-da') {
-            var partDuGroupe = _filtrerParDA(nomCourt, valeur, dasDuGroupe);
+            var partDuGroupe = _filtrerParDA(nomCourt, valeur, dasDuGroupe, gc.coursId);
             if (partDuGroupe) donnees[cleComplete] = partDuGroupe;
             continue;
         }

@@ -326,8 +326,11 @@
         const etudiants = lireBrut(cleFiches) || [];
         const fiche = ficheDe(etudiants, ancien);
         const reprise = !!(fiche && fiche[MARQUE] && nouveau && memeDA(fiche[MARQUE].vers, nouveau));
+        // #1043 : sans nouveau DA donné (la fenêtre qui compte), une correction arrêtée en chemin hérite vers SON DA,
+        // celui de la marque : ce qui est déjà passé sous lui n'est pas compté une seconde fois sous l'ancien.
+        const versHeritage = nouveau || (fiche && fiche[MARQUE] && fiche[MARQUE].vers) || '';
         const parCle = clesDuTrimestre().map(({ cle: k, famille }) => {
-            const v = avecHeritage(famille, lireBrut(k), ancien, nouveau);   // #1043
+            const v = avecHeritage(famille, lireBrut(k), ancien, versHeritage);   // #1043
             const t = nouveau ? transformer(famille, v, ancien, nouveau) : { conflit: false };
             return {
                 cle: k, famille, vue: v,
