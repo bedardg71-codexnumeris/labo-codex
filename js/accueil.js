@@ -246,7 +246,7 @@ function afficherAccueilContenu(conteneur) {
         console.warn('[Accueil] essai « Aujourd’hui » indisponible, retour aux tâches', e);
     }
 
-    // Le passage à app.luciole.org (10 déc. 2026) : à la nouvelle adresse, l'espace vide, « Ouvrir un codex… »
+    // Le passage à app.luciole.education (10 déc. 2026) : à la nouvelle adresse, l'espace vide, « Ouvrir un codex… »
     // vient d'abord. Partout ailleurs, la chaîne est vide (js/adresse-luciole.js décide).
     let arrivee = '';
     try {
