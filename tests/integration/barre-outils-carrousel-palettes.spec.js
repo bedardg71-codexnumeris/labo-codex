@@ -123,9 +123,8 @@ test.describe('La barre d’outils', () => {
             });
             console.log('Barre à', largeur, 'px →', JSON.stringify(m));
             expect(m.dedans).toBe(true);
-            // #1044 (9 déc. 2026) : la bande porte trois mots (« Bibliothèque », « Codes », « Tampons ») ; 98 px avec les
-            // icônes, 216 avec les mots (Chromium, police Luciole). Le carrousel garde sa place à 820 px.
-            expect(m.bande).toBeLessThan(230);
+            // #1044 : « Bibliothèque » en mot, Codes et Tampons en icônes (10 déc.) ; 98 px avec les trois icônes.
+            expect(m.bande).toBeLessThan(170);
             expect(m.carrousel).toBeGreaterThan(150);
         });
     }

@@ -1829,10 +1829,8 @@
     // retirés (la poignée du coin élargit ou allonge à la main). Le choix est une préférence, lue ici seulement :
     // les valeurs d'avant le lot (`dispositionPaletteCodes` à 'v' ou 'h', ↕ et ↔) se lisent comme l'étendue, un choix
     // « compacte » est gardé ; rien n'est réécrit tant qu'on ne touche pas au bouton. Défaut : l'étendue.
-    // Le bouton porte le mot de la version où il mène (#1044, Grégoire, 9 déc. 2026) : les deux pictos de disposition
-    // ne se lisaient pas. Constantes, aucune donnée.
-    const MOT_VERSION_COMPACTE = 'Compacte';
-    const MOT_VERSION_ETENDUE = '\u00c9tendue';
+    const ICONE_VERSION_COMPACTE = '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>';
+    const ICONE_VERSION_ETENDUE = '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true" fill="currentColor"><rect x="1" y="1.5" width="4" height="4" rx="1"/><rect x="7" y="2.5" width="8" height="2" rx="1"/><rect x="1" y="10.5" width="4" height="4" rx="1"/><rect x="7" y="11.5" width="8" height="2" rx="1"/></svg>';
     const ID_PALETTE_EVALUATION = 'travaux-palette-eval-droite';
     const VERSIONS_PALETTES = {
         'travaux-palette-flottante': { pref: 'paletteAnnotationCompacte', classe: 'annotation-compacte' },
@@ -1858,7 +1856,7 @@
         const compacte = estPaletteCompacte(id);
         const texte = _texteBoutonVersion(compacte);
         return '<button class="palette-flottante-toggle palette-bouton-version" data-action="travauxOutils.basculerVersionPalette" data-param="' + echapperHtml(id)
-            + '" title="' + echapperHtml(texte) + '" aria-label="' + echapperHtml(texte) + '">' + (compacte ? MOT_VERSION_ETENDUE : MOT_VERSION_COMPACTE) + '</button>';
+            + '" title="' + echapperHtml(texte) + '" aria-label="' + echapperHtml(texte) + '">' + (compacte ? ICONE_VERSION_ETENDUE : ICONE_VERSION_COMPACTE) + '</button>';
     }
 
     /** La palette porte la version choisie, et son bouton dit l'autre. Rien n'est écrit. */
@@ -1872,7 +1870,7 @@
         const bouton = palette.querySelector(':scope > .palette-flottante-barre .palette-bouton-version');
         if (bouton) {
             const texte = _texteBoutonVersion(compacte);
-            bouton.textContent = compacte ? MOT_VERSION_ETENDUE : MOT_VERSION_COMPACTE;
+            bouton.innerHTML = compacte ? ICONE_VERSION_ETENDUE : ICONE_VERSION_COMPACTE; // security-ok: constante, aucune donnée
             bouton.title = texte;
             bouton.setAttribute('aria-label', texte);
         }
@@ -2567,14 +2565,14 @@
     /**
      * Les trois boutons des palettes, en bande soudée dans la barre d'outils, après le carrousel (partie G de la
      * consigne du 31 oct. 2026 ; ils étaient au bas de la palette d'annotation). Annoter et Modélisation la posent.
-     * Un bouton enfoncé montre que sa palette est ouverte (`majEtatBtnToggle`). Ils portent un mot depuis #1044
-     * (Grégoire, 9 déc. 2026) : leurs trois icônes étaient propres à l'app.
+     * Un bouton enfoncé montre que sa palette est ouverte (`majEtatBtnToggle`). La bibliothèque porte un mot depuis #1044
+     * (Grégoire, 9 déc. 2026) ; Codes et Tampons gardent leur icône (Grégoire, 10 déc. : elles fonctionnent bien).
      */
     function genererHTMLBandePalettes() {
         return '<div class="annot-bande-palettes" id="annot-bande-palettes">'
             + '<button data-action="tamponsBibliotheque.afficherBibliothequeTampons" title="Bibliothèque de tampons" aria-label="Bibliothèque de tampons">Biblioth\u00e8que</button>'
-            + '<button id="btn-toggle-codes" data-action="travauxOutils.togglePaletteErreursFrancais" title="Afficher ou masquer la palette Codes" aria-label="Afficher ou masquer la palette Codes" aria-pressed="false">Codes</button>'
-            + '<button id="btn-toggle-tampons" data-action="travauxOutils.togglePaletteAutocollants" title="Afficher ou masquer la palette Tampons" aria-label="Afficher ou masquer la palette Tampons" aria-pressed="false">Tampons</button>'
+            + '<button id="btn-toggle-codes" data-action="travauxOutils.togglePaletteErreursFrancais" title="Afficher ou masquer la palette Codes" aria-label="Afficher ou masquer la palette Codes" aria-pressed="false"><img src="' + ICONS_DIR + 'icons8-traffic-light.svg" alt="" class="outil-svg-icon"></button>'
+            + '<button id="btn-toggle-tampons" data-action="travauxOutils.togglePaletteAutocollants" title="Afficher ou masquer la palette Tampons" aria-label="Afficher ou masquer la palette Tampons" aria-pressed="false"><img src="' + ICONS_DIR + 'icons8-rubber-stamp.svg" alt="" class="outil-svg-icon"></button>'
             + '</div>';
     }
 
