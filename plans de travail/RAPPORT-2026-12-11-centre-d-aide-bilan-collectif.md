@@ -67,6 +67,6 @@ l'accompagnatrice. Plan : `PLAN-2026-12-10-centre-d-aide.md`, lot G.
 
 - Les 26 textes (B1 à B26) sont proposés, à relire : `TEXTES-2026-12-11-centre-d-aide-bilan-collectif.md`.
 - Les suppositions du § 3.
-- À l'assemblage : les jetons `?v=` (le fichier neuf porte `20261211a`), la ligne des Nouvelles, et la rencontre avec la
+- À l'assemblage : les jetons `?v=` (le fichier neuf porte `20261210bc`, jour du build exigé par la sentinelle anti-cache), la ligne des Nouvelles, et la rencontre avec la
   demande n° 118 (qui touche aussi la vue des services d'aide).
 - Lot F (bilan individuel, texte à copier-coller, les deux types) : décidé le 11 déc., pas commencé.
