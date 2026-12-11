@@ -39,7 +39,13 @@ const BOUTONS = [
     // #1079 (11 déc. 2026) : « Supprimer » et « Dupliquer » se révèlent ensemble, par `_montrerBoutonsFicheExistanteCoursV2(true)`,
     // qui passe toujours par classList (jamais style.display) ; le motif suit ce point unique, et exige son appel.
     { fichier: ['js', 'trimestre-v2-cours.js'], id: 'v2-btnSupprimerCours',
-        revele: /\['v2-btnSupprimerCours', 'v2-btnDupliquerCours'\]\.forEach\([\s\S]{0,200}?classList\[existante \? 'remove' : 'add'\]\('u-hide'\)[\s\S]*_montrerBoutonsFicheExistanteCoursV2\(true\);|_montrerBoutonsFicheExistanteCoursV2\(true\);[\s\S]*\['v2-btnSupprimerCours', 'v2-btnDupliquerCours'\]\.forEach\([\s\S]{0,200}?classList\[existante \? 'remove' : 'add'\]\('u-hide'\)/ },
+        revele: (src) => {
+            const debut = src.indexOf('function _montrerBoutonsFicheExistanteCoursV2(existante) {');
+            const corps = debut < 0 ? '' : src.slice(debut, src.indexOf('\n}', debut));
+            return corps.includes("['v2-btnSupprimerCours', 'v2-btnDupliquerCours'].forEach(")
+                && corps.includes("classList[existante ? 'remove' : 'add']('u-hide')")
+                && src.includes('_montrerBoutonsFicheExistanteCoursV2(true);');
+        } },
     { fichier: ['js', 'trimestre-v2-groupes-cours.js'], id: 'v2-btnSupprimerGroupeCours' }
 ];
 
@@ -62,7 +68,8 @@ describe('révéler un élément `.u-hide` — classList, jamais style.display',
             const motif = new RegExp(
                 "getElementById\\('" + id + "'\\)[\\s\\S]{0,600}?classList\\.remove\\('u-hide'\\)"
             );
-            expect(src).toMatch(revele || motif);
+            if (revele) expect(revele(src), 'le point unique révèle par classList, et il est appelé').toBe(true);
+            else expect(src).toMatch(motif);
         });
 
         it(`B · ${nom} ne prétend PAS révéler ${id} par style.display`, () => {
