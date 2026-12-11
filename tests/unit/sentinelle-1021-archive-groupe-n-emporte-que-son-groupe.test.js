@@ -126,9 +126,7 @@ const GARDE_DU_GROUPE_1 = {
     evaluationsSauvegardees_backup_v1: (v) => v.length === 1 && v[0].etudiantDA === UN,
     chronoEvaluations: (v) => v.length === 1 && v[0].etudiantDA === UN,
     etudiantsSuivis: (v) => v.length === 1 && v[0].da === UN,
-    // #1043
-    jetonsEtudiants: (v) => Object.keys(v).join() === UN && v[UN].J1 === 1,
-    jetonsEtudiants_c_C1: (v) => Object.keys(v).join() === UN && v[UN].J1 === 3,
+    // #1043 (↻ 11 déc. 2026 : le stock des jetons personnalisés ne voyage plus, voir le describe #1043 plus bas)
     jugementsDenotation: (v) => Object.keys(v).join() === 'PR_TRIM' && Object.keys(v.PR_TRIM).join() === UN && v.PR_TRIM[UN].noteFinale === 71,
     jugementsDenotation_c_C1: (v) => Object.keys(v).join() === 'PR_TRIM' && Object.keys(v.PR_TRIM).join() === UN && v.PR_TRIM[UN].noteFinale === 81,
     indicesCP: (v) => Object.keys(v).join() === UN,
@@ -321,10 +319,15 @@ describe('#1043 · l\'archive d\'un groupe n\'emporte que les jetons et les juge
 
     it('la clé du groupe-cours archivé part entière ; celle d\'un autre groupe du même cours ne part pas (1.273)', async () => {
         const { donnees } = await archiverLeGroupe1();
-        expect(donnees[T + '_jetonsEtudiants_gc_GC_UN']).toEqual({ [UN]: { J1: 5 } });
         expect(donnees[T + '_jugementsDenotation_gc_GC_UN']).toEqual({ PR_TRIM: { [UN]: { noteFinale: 88 } } });
-        expect(donnees).not.toHaveProperty(T + '_jetonsEtudiants_gc_GC_DEUX');
         expect(donnees).not.toHaveProperty(T + '_jugementsDenotation_gc_GC_DEUX');
+    }, 20000);
+
+    it('le stock des jetons personnalisés ne voyage plus : aucune de ses clés ne part, et aucune n\'est dite « sans règle » (11 déc. 2026)', async () => {
+        const { donnees } = await archiverLeGroupe1();
+        expect(Object.keys(donnees).filter((k) => k.includes('jetonsEtudiants'))).toEqual([]);
+        const { reserve } = monter(creerDb({}));
+        ['jetonsEtudiants', 'jetonsEtudiants_c_C1', 'jetonsEtudiants_gc_GC_UN'].forEach((n) => expect(reserve.classerCleTrimestre(n), n).toBe('exclue'));
     }, 20000);
 
     it('BREAK-TEST : sans la règle du cours, la clé d\'un autre cours partirait', async () => {

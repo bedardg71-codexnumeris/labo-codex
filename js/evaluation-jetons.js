@@ -1072,8 +1072,9 @@ function obtenirStatutJetonsEtudiant(da) {
 // même jour, qui n'a jamais été en ligne).
 // LE STOCK RESTE : rien n'est effacé ni réécrit. `jetonsEtudiants` (l'ancienne clé nue) et, s'il en existe,
 // `<trim>_jetonsEtudiants…` restent sur le disque, sans lecteur. Les deux noms restent au registre des trimestres
-// (`CLES_NAMESPACEES`, `CLES_SANS_RAPATRIEMENT`) pour que le démarrage ne déplace ni n'efface l'ancienne clé ; la
-// Réserve et CorrectionDA les nomment encore, pour que ce stock voyage et suive un DA corrigé comme avant.
+// (`CLES_NAMESPACEES`, `CLES_SANS_RAPATRIEMENT`) pour que le démarrage ne déplace ni n'efface l'ancienne clé. Les
+// Archives (reserve.js) et CorrectionDA ne les nomment plus (décision du 11 déc. 2026) : ce stock ne voyage pas avec
+// une archive et ne suit pas un DA corrigé.
 // Les jetons de délai et de reprise n'ont jamais eu de magasin : ce sont des marques sur les évaluations
 // (`compterJetonsUtilises`).
 

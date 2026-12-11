@@ -102,9 +102,7 @@ var CLES_FILTRER_PAR_DA = [
     // seules celles des élèves du groupe partent avec lui.
     'inscriptionsCibles',
     // La note retenue (8 déc. 2026) : un objet { [da]: entrée } ; celles des élèves du groupe partent avec lui.
-    'notesRetenues',
-    // #1043 (10 déc. 2026) : les jetons écrits sans cours actif, un objet { [da]: entrée }.
-    'jetonsEtudiants'
+    'notesRetenues'
 ];
 
 // Clés à NE PAS filtrer (partagées entre groupes du même cours/trimestre)
@@ -180,8 +178,7 @@ var PREFIXES_PAR_GC = [
     'snapshots_',
     'etudiantsSuivis_gc_',
     'datesVerrouillees_gc_',
-    // #1043 (10 déc. 2026) : les jetons et les jugements de dénotation, rangés par groupe-cours. La clé entière est au groupe.
-    'jetonsEtudiants_gc_',
+    // #1043 (10 déc. 2026) : les jugements de dénotation, rangés par groupe-cours. La clé entière est au groupe.
     'jugementsDenotation_gc_'
 ];
 
@@ -196,7 +193,11 @@ var CLES_EXCLUES_ARCHIVE = [
     'pipeline_queue',
     'archivesBundles',
     // La dissection, lot 11 (19 oct. 2026) : le brouillon d'une grille en cours d'étiquetage.
-    'brouillonDissection'
+    'brouillonDissection',
+    // #1043 (décision de Grégoire, 11 déc. 2026) : le stock des jetons personnalisés, sans écrivain ni lecteur depuis
+    // le retrait de leur magasin. Il reste sur le disque et ne voyage plus. Ses clés composées
+    // (`jetonsEtudiants_c_<id>`, `jetonsEtudiants_gc_<id>`) : voir `_classerCleTrimestre`.
+    'jetonsEtudiants'
 ];
 
 /**
@@ -211,6 +212,7 @@ function _classerCleTrimestre(nomCourt) {
     if (nomCourt === 'fichiersTravaux') return 'copies';
     if (nomCourt === 'annotationsTravaux') return 'annotations';
     if (nomCourt === 'groupesCours') return 'groupe';
+    if (nomCourt.indexOf('jetonsEtudiants_') === 0) return 'exclue';   // #1043 : stock sans lecteur, ne voyage plus
     if (PREFIXES_PAR_GC.some(function(p) { return nomCourt.indexOf(p) === 0; })) return 'suffixe-gc';
     // #1043 : par élève aussi ; `_filtrerParDA` ne garde que la clé du cours du groupe, et connaît la forme par pratique.
     if (PREFIXES_PAR_COURS.some(function(p) { return nomCourt.indexOf(p) === 0; })) return 'par-da';
@@ -235,13 +237,12 @@ function _garderLesDA(objet, das) {
     return garde ? sortie : null;
 }
 
-// #1043 (10 déc. 2026) — les jetons et les jugements de dénotation sont rangés par trimestre ET par groupe-cours
+// #1043 (10 déc. 2026) — les jugements de dénotation sont rangés par trimestre ET par groupe-cours
 // (`<trim>_<nom>_gc_<id>`, PREFIXES_PAR_GC : la clé du groupe archivé part entière). Le stock écrit pendant la 1.272
 // est rangé par cours, `<trim>_<nom>_c_<coursId>` : seule la clé du COURS du groupe part, réduite aux élèves du groupe.
 // `jugementsDenotation` (avec ou sans cours) est rangée par pratique puis par DA : `{ [pratiqueId]: { [da]: saisie } }`.
 // L'ANCIENNE clé nue (une liste pour tous les trimestres) ne part pas avec un groupe : elle n'y est jamais partie.
 var PREFIXES_PAR_COURS = [
-    'jetonsEtudiants_c_',
     'jugementsDenotation_c_'
 ];
 var CLES_PAR_PRATIQUE_PUIS_DA = [
