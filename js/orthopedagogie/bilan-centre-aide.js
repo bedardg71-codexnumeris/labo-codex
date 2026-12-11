@@ -3,7 +3,7 @@
  *
  * Décisions de Grégoire (11 déc. 2026, 9 h 21 et 9 h 22) : six chiffres, sans aucun nom d'élève ; la sortie est un
  * TABLEAU À COPIER-COLLER. La lecture (constats, pistes) reste à l'accompagnatrice, dans son propre document.
- * Plan : plans de travail/PLAN-2026-12-10-centre-d-aide.md, lot G. Mots : PROPOSÉS, numérotés B1 à B26 dans
+ * Plan : plans de travail/PLAN-2026-12-10-centre-d-aide.md, lot G. Mots : validés par Grégoire le 11 déc. 2026, numérotés B1 à B26 dans
  * plans de travail/TEXTES-2026-12-11-centre-d-aide-bilan-collectif.md.
  *
  * LECTURE SEULE : rien n'y écrit. Les données viennent du service rangé (`DossiersService.lireService`), que la vue passe.
@@ -25,11 +25,11 @@
 
     const PALIER = 6;   // « 6 et plus » : le service offre jusqu'à six rencontres (bilan qui a inspiré le lot)
 
-    // PROPOSÉS (B1 à B26). Aucun n'est validé tant que Grégoire ne l'a pas relu.
+    // B1 à B26, validés par Grégoire le 11 déc. 2026 (« étudiant·e » à la place d'« élève »).
     const MOTS = Object.freeze({
         onglet: 'Bilan',                                                                              // B1
         titre: 'Bilan du trimestre',                                                                  // B2
-        intro: 'Les chiffres de ton centre d\'aide pour ce trimestre. Aucun nom d\'élève n\'y paraît : tu peux les coller tels quels dans ton rapport.',   // B3
+        intro: 'Les chiffres de ton centre d\'aide pour ce trimestre. Aucun nom d\'étudiant·e n\'y paraît : tu peux les coller tels quels dans ton rapport.',   // B3
         sansTrimestre: 'Aucun trimestre n\'est actif : le bilan se fait pour un trimestre.',          // B4
         vide: 'Aucune séance inscrite ce trimestre : le bilan se remplira avec tes premières séances.',   // B5
         copier: 'Copier le bilan',                                                                    // B6
@@ -37,13 +37,13 @@
         echecCopie: 'La copie n\'a pas fonctionné. Sélectionne le texte ci-dessous et copie-le.',     // B8
         texteACopier: 'Le bilan, en texte',                                                           // B9
         titreEnsemble: 'En bref',                                                                     // B10
-        eleves: 'Élèves rencontrés',                                                                  // B11
+        eleves: 'Étudiant·es rencontré·es',                                                                  // B11
         seances: 'Séances',                                                                           // B12
-        titreParSeances: 'Élèves selon le nombre de séances',                                         // B13
+        titreParSeances: 'Étudiant·es selon le nombre de séances',                                         // B13
         colSeances: 'Nombre de séances',                                                              // B14
-        colEleves: 'Élèves',                                                                          // B15
+        colEleves: 'Étudiant·es',                                                                          // B15
         etPlus: (n) => `${n} et plus`,                                                                // B16
-        titreParCours: 'Élèves par cours',                                                            // B17
+        titreParCours: 'Étudiant·es par cours',                                                            // B17
         colCours: 'Cours',                                                                            // B18
         coursNonPrecise: 'Cours non précisé',                                                         // B19
         titreBesoins: 'Besoins, du plus fréquent au moins fréquent',                                  // B20

@@ -156,26 +156,26 @@ describe('G4 · le texte à coller', () => {
             'Aide en lecture (fictif)',
             '',
             'En bref',
-            'Élèves rencontrés\t3',
+            'Étudiant·es rencontré·es\t3',
             'Séances\t10',
             '',
-            'Élèves selon le nombre de séances',
-            'Nombre de séances\tÉlèves',
+            'Étudiant·es selon le nombre de séances',
+            'Nombre de séances\tÉtudiant·es',
             '1\t1', '2\t1', '3\t0', '4\t0', '5\t0', '6 et plus\t1',
             '',
-            'Élèves par cours',
-            'Cours\tÉlèves',
+            'Étudiant·es par cours',
+            'Cours\tÉtudiant·es',
             '101 (fictif)\t2',
             'Cours non précisé\t1',
             '',
             'Besoins, du plus fréquent au moins fréquent',
-            'Besoin\tÉlèves\tInterventions',
+            'Besoin\tÉtudiant·es\tInterventions',
             'Organiser ses idées (fictif)\t2\t2',
             'Comprendre le texte (fictif)\t1\t2',
             'Sans besoin rattaché\t\t1',
             '',
             'Interventions, de la plus fréquente à la moins fréquente',
-            'Intervention\tÉlèves\tFois',
+            'Intervention\tÉtudiant·es\tFois',
             'Lecture guidée (fictif)\t1\t2',
             'Atelier libre (fictif)\t1\t1',
             'Plan (fictif)\t1\t1',
@@ -191,7 +191,7 @@ describe('G4 · le texte à coller', () => {
         expect(t).toContain('\nCours avec tabulation\t1\n');
         // Un tableau sans ligne ne paraît pas (ni son titre).
         expect(t).not.toContain('Besoins, du plus');
-        expect(t).not.toContain('Élèves selon le nombre');
+        expect(t).not.toContain('Étudiant·es selon le nombre');
     });
 });
 
@@ -222,7 +222,7 @@ describe('V1 · l\'écran « Bilan »', () => {
         expect(v.V.construireSousNavigationHTML()).toBe('');
         expect(v.q('#ortho-t-bilan').textContent).toBe('Bilan du trimestre : Automne 2026');
         expect(v.tous('[data-bilan]').map((s) => s.getAttribute('data-bilan'))).toEqual(['ensemble', 'seances', 'cours', 'besoins', 'interventions']);
-        expect(v.tous('[data-bilan="ensemble"] tbody tr').map((r) => r.textContent)).toEqual(['Élèves rencontrés3', 'Séances10']);
+        expect(v.tous('[data-bilan="ensemble"] tbody tr').map((r) => r.textContent)).toEqual(['Étudiant·es rencontré·es3', 'Séances10']);
         expect(v.tous('[data-bilan="cours"] tbody th').map((c) => c.textContent)).toEqual(['101 (fictif)', 'Cours non précisé']);
         expect(v.q('#ortho-btn-copier-bilan').getAttribute('data-action')).toBe('VueOrthopedagogie.copierBilan');
         expect(v.q('#ortho-bilan-texte')).toBe(null);

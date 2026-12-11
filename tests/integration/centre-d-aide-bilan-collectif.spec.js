@@ -114,7 +114,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await page.locator('#ortho-navigation').getByRole('button', { name: 'Bilan', exact: true }).click();
             await expect(vue(page).locator('#ortho-t-bilan')).toHaveText(/^Bilan du trimestre : \S/);
             const rangees = (cle) => vue(page).locator(`[data-bilan="${cle}"] tbody tr`).evaluateAll((trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent.trim())));
-            expect(await rangees('ensemble')).toEqual([['Élèves rencontrés', '2'], ['Séances', '3']]);
+            expect(await rangees('ensemble')).toEqual([['Étudiant·es rencontré·es', '2'], ['Séances', '3']]);
             expect(await rangees('seances')).toEqual([['1', '1'], ['2', '1'], ['3', '0'], ['4', '0'], ['5', '0'], ['6 et plus', '0']]);
             expect(await rangees('cours')).toEqual([['101 (fictif)', '1'], ['Cours non précisé', '1']]);
             expect(await rangees('besoins')).toEqual([['Comprendre le texte (fictif)', '1', '1']]);
@@ -131,9 +131,9 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             const lignes = colle.split('\n');
             expect(lignes[0]).toMatch(/^Bilan du trimestre : \S/);
             expect(lignes[1]).toBe('Aide en lecture (fictif)');
-            expect(colle).toContain('\nÉlèves rencontrés\t2\nSéances\t3\n');
-            expect(colle).toContain('\nCours\tÉlèves\n101 (fictif)\t1\nCours non précisé\t1\n');
-            expect(colle).toContain('\nBesoin\tÉlèves\tInterventions\nComprendre le texte (fictif)\t1\t1\n');
+            expect(colle).toContain('\nÉtudiant·es rencontré·es\t2\nSéances\t3\n');
+            expect(colle).toContain('\nCours\tÉtudiant·es\n101 (fictif)\t1\nCours non précisé\t1\n');
+            expect(colle).toContain('\nBesoin\tÉtudiant·es\tInterventions\nComprendre le texte (fictif)\t1\t1\n');
             for (const nom of ['Tremblay', 'Zoé', 'Yan', 'Inventé', '9990002']) expect(colle).not.toContain(nom);
             await expect(vue(page).locator('#ortho-bilan-texte')).toHaveCount(0);
             await capture(page, `bilan-${largeur.nom}-2-copie`);
