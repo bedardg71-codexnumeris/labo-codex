@@ -283,14 +283,13 @@ function changerCoursSelectionneV2(coursId) {
     const etatVide = document.getElementById('cours-etat-vide');
     const formulaire = document.getElementById('cours-formulaire-edition');
     const listeGroupes = document.getElementById('v2-listeGroupes');
-    const btnSupprimer = document.getElementById('v2-btnSupprimerCours');
 
     if (!coursId) {
         // Afficher l'état vide
         if (etatVide) etatVide.classList.remove('u-hide');
         if (formulaire) formulaire.classList.add('u-hide');
         if (listeGroupes) listeGroupes.innerHTML = '<p class="text-muted">Sélectionne un cours pour voir ses groupes.</p>';
-        if (btnSupprimer) btnSupprimer.classList.add('u-hide');
+        _montrerBoutonsFicheExistanteCoursV2(false);
         coursEnEditionV2 = null;
         modeFormCoursV2 = null;
         _cacherBandeauEdition();
@@ -332,7 +331,7 @@ function changerCoursSelectionneV2(coursId) {
         _mettreAJourBoutonActiverCours(coursId);
         if (etatVide) etatVide.classList.add('u-hide');
         if (formulaire) formulaire.classList.remove('u-hide');
-        if (btnSupprimer) btnSupprimer.classList.remove('u-hide');
+        _montrerBoutonsFicheExistanteCoursV2(true);
 
         // Mettre à jour le titre (#842 : « Modifier le cours » / « Modifier le service », selon la fiche)
         _titrerFormCoursV2('modifier');
@@ -389,8 +388,7 @@ async function supprimerCoursV2() {
     chargerDropdownCoursV2();
 
     // Masquer le bouton supprimer et afficher l'état vide
-    const btnSupprimer = document.getElementById('v2-btnSupprimerCours');
-    if (btnSupprimer) btnSupprimer.classList.add('u-hide');
+    _montrerBoutonsFicheExistanteCoursV2(false);
 
     const etatVide = document.getElementById('cours-etat-vide');
     const formulaire = document.getElementById('cours-formulaire-edition');
@@ -557,8 +555,7 @@ async function nouveauCoursV2() {
     _coursDevis().preparerCreation();
 
     // Masquer le bouton Supprimer (mode création)
-    const btnSupprimer = document.getElementById('v2-btnSupprimerCours');
-    if (btnSupprimer) btnSupprimer.classList.add('u-hide');
+    _montrerBoutonsFicheExistanteCoursV2(false);
 
 }
 
@@ -608,62 +605,54 @@ async function modifierCoursSelectionneV2() {
         // de cliquer Modifier), donc rien ne se voyait — mais la ligne laissait
         // croire qu'elle révélait, et le jour où l'autre chemin bougerait le
         // bouton disparaîtrait en silence.
-        const btnSupprimer = document.getElementById('v2-btnSupprimerCours');
-        if (btnSupprimer) btnSupprimer.classList.remove('u-hide');
+        _montrerBoutonsFicheExistanteCoursV2(true);
 
         formulaire.scrollIntoView({ behavior: 'smooth' });
     }
 }
 
 /**
- * Duplique le cours actuellement sélectionné
- * Crée une copie avec un nouvel ID et ouvre le formulaire en mode création
+ * #1079 (2.105, 2.106) — « Dupliquer » : la fiche ouverte devient le point de départ d'une fiche NEUVE.
+ * Décision de Grégoire (15 oct. 2026 : « il faudrait créer le bouton »), codée le 11 déc. 2026. La fonction
+ * existait sans appelant et visait un formulaire disparu ; elle suit maintenant le chemin de `nouveauCoursV2`
+ * (lot E2) : la fiche passe en création, rien n'est écrit avant « Créer le cours ». La source n'est pas touchée.
+ * Le code est repris tel quel : la création pose alors sa question habituelle sur le code déjà pris.
  */
 function dupliquerCoursSelectionneV2() {
     const selectCours = document.getElementById('v2-selectCours');
-    const coursId = selectCours?.value;
-
-    if (!coursId) {
-        alert('Veuillez sélectionner un cours à dupliquer.');
+    const coursId = coursEnEditionV2 || (selectCours && selectCours.value);
+    const source = coursId ? (db.getSync('cours', []) || []).find(c => c && c.id === coursId) : null;
+    if (!source) {
+        console.warn('[Cours V2] Dupliquer : aucune fiche ouverte');
         return;
     }
 
-    // Trouver le cours
-    const cours = db.getSync('cours', []);
-    const coursSelectionne = cours.find(c => c.id === coursId) || db.getSync('infoCours', null);
-
-    if (!coursSelectionne) {
-        alert('Cours non trouvé.');
-        return;
-    }
-
-    // Ouvrir le formulaire en mode création (pas d'édition)
+    // La fiche passe en création, comme « + Nouveau cours » — mais remplie.
     coursEnEditionV2 = null;
     _cacherBandeauEdition();
     _mettreAJourBoutonActiverCours(null);
+    _montrerBoutonsFicheExistanteCoursV2(false);
+    if (selectCours) selectCours.value = '';
 
-    const formulaire = document.getElementById('v2-formulaireCours');
-    const apercu = document.getElementById('v2-apercuCours');
-    const btnTexte = document.getElementById('v2-btnTexteCours');
+    const etatVide = document.getElementById('cours-etat-vide');
+    const formulaire = document.getElementById('cours-formulaire-edition');
+    if (etatVide) etatVide.classList.add('u-hide');
+    if (formulaire) formulaire.classList.remove('u-hide');
 
-    if (formulaire) {
-        formulaire.classList.remove('u-hide');
-        if (apercu) apercu.classList.add('u-hide');
-        _titrerFormCoursV2('dupliquer'); // #842
-        if (btnTexte) btnTexte.textContent = 'Créer la copie';
+    remplirFormCoursV2(source);   // sans fiche en édition : la copie ne retient aucun devis (lot du 28 nov.)
+    const nomCours = document.getElementById('v2-nomCours');
+    if (nomCours && nomCours.value) nomCours.value = nomCours.value + ' (copie)';
+    _titrerFormCoursV2('dupliquer'); // #842 : « Dupliquer le cours » / « Dupliquer le service »
+    rendreModeFicheCoursV2(true);
+    if (formulaire && typeof formulaire.scrollIntoView === 'function') formulaire.scrollIntoView({ behavior: 'smooth' });
+}
 
-        // Remplir les champs avec les données du cours existant
-        remplirFormCoursV2(coursSelectionne);
-
-        // Modifier le nom pour indiquer que c'est une copie
-        const nomCours = document.getElementById('v2-nomCours');
-        if (nomCours && nomCours.value) {
-            nomCours.value = nomCours.value + ' (copie)';
-        }
-
-        formulaire.scrollIntoView({ behavior: 'smooth' });
-    }
-
+/** « Supprimer » et « Dupliquer » ne valent que pour une fiche qui existe (jamais en création). */
+function _montrerBoutonsFicheExistanteCoursV2(existante) {
+    ['v2-btnSupprimerCours', 'v2-btnDupliquerCours'].forEach(function(id) {
+        const btn = document.getElementById(id);
+        if (btn) btn.classList[existante ? 'remove' : 'add']('u-hide');
+    });
 }
 
 /**

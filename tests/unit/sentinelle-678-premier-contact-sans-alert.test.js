@@ -45,7 +45,7 @@ describe('#678 · A — les alertes restantes du parcours sont toutes nommées',
         'js/trimestre-v2-init.js': {},
         'js/saisie-presences.js': {},
         'js/trimestre-v2-liste.js': {},
-        'js/trimestre-v2-cours.js': { supprimerCoursV2: 1, modifierCoursSelectionneV2: 2, dupliquerCoursSelectionneV2: 2 },
+        'js/trimestre-v2-cours.js': { supprimerCoursV2: 1, modifierCoursSelectionneV2: 2 },   // #1079 (11 déc. 2026) : dupliquerCoursSelectionneV2 a son bouton, et plus d'alert()
         'js/trimestre-v2-horaires.js': { confirmerSeanceV2: 3 },
         'js/trimestre-v2-etudiants.js': { sauvegarderGroupeEtudiantsV2: 1 },
         // ↻ #1152, lot 5 (29 oct. 2026) : ouvrirAideGroupeCours, sans appelant, est retiré (code mort, TEXTES-2026-10-28-textes-d-ecran.md).

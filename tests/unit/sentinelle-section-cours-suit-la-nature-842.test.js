@@ -314,6 +314,35 @@ describe('5 · #842 — le titre du formulaire et le bandeau suivent la FICHE ; 
         expect(titre(b), 'formulaire fermé : rien à re-titrer').toBe(apres);
     });
 
+    // #1079 (2.105, 2.106) — 11 déc. 2026 : « Dupliquer » a son bouton (décision de Grégoire, 15 oct.).
+    // Break-test : `_montrerBoutonsFicheExistanteCoursV2(true)` retiré de changerCoursSelectionneV2 → rouge (bouton caché) ;
+    // `_cacherBandeauEdition()` retiré de dupliquerCoursSelectionneV2 → rouge.
+    it('#1079 : « Dupliquer » paraît sur une fiche existante, ouvre une fiche NEUVE remplie, et n\'écrit rien', async () => {
+        const b = monterForm({ service: false });
+        const cache = (id) => b.document.getElementById(id).classList.contains('u-hide');
+        expect(lire('index.html')).toMatch(/<button id="v2-btnDupliquerCours" class="btn u-hide" data-action="dupliquerCoursSelectionneV2">Dupliquer<\/button>/);
+        b.document.getElementById('v2-btnDupliquerCours').classList.add('u-hide');   // l'état livré par index.html
+        b.win.changerCoursSelectionneV2('C1');
+        expect(cache('v2-btnDupliquerCours')).toBe(false);
+        expect(cache('v2-btnSupprimerCours')).toBe(false);
+        const avant = JSON.stringify(b.store.cours);
+
+        b.win.dupliquerCoursSelectionneV2();
+        expect(titre(b)).toBe('Dupliquer le cours');
+        expect(b.elements['v2-nomCours'].value).toBe('Écriture (copie)');
+        expect(b.elements['v2-codeCours'].value).toBe('601-101-MQ');
+        expect(b.elements['v2-selectCours'].value).toBe('');
+        expect(cache('v2-btnCreerCours')).toBe(false);          // en création : « Créer le cours »
+        expect(cache('v2-btnDupliquerCours')).toBe(true);        // ni « Dupliquer » ni « Supprimer » sur une fiche pas encore créée
+        expect(cache('v2-btnSupprimerCours')).toBe(true);
+        expect(cache('v2-bandeauModeEdition')).toBe(true);      // la source n'est plus en édition
+        expect(JSON.stringify(b.store.cours)).toBe(avant);       // rien n'est écrit avant « Créer »
+
+        b.win.changerCoursSelectionneV2('C1');
+        await b.win.nouveauCoursV2();
+        expect(cache('v2-btnDupliquerCours')).toBe(true);
+    });
+
     it('#848 (a) : l\'option vide du menu Cours nomme le choix, service actif ou non', () => {
         const etat = { service: true };
         const b = monterForm(etat);
