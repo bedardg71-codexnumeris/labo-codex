@@ -59,7 +59,7 @@ function monter({ quitter = true, echec = false } = {}) {
         prompt: () => null, alert() {}, confirm: () => true, toggleDisplay() {}
     }, win);
     const champ = (id) => document.getElementById(id);
-    return { win, store, champ, ecrits, temoin, toasts, fiches, questions, modifierEtAnnoncer };
+    return { win, store, champ, ecrits, temoin, toasts, fiches, questions, modifierEtAnnoncer, quitter: (v) => { quitter = v; } };
 }
 
 describe('lot E2 · fiche existante — champ par champ, par le témoin', () => {
@@ -101,7 +101,7 @@ describe('lot E2 · fiche existante — champ par champ, par le témoin', () => 
         }
         expect(e.temoin.nonEnregistre).not.toHaveBeenCalled();
         // « Fermer » : le champ redevient modifiable pour l'ajout, la phrase se cache.
-        e.win.fermerFicheEtudiantV2();
+        await e.win.fermerFicheEtudiantV2();   // #1079 (2.3) : le geste attend la question de sortie
         expect(e.champ('v2-etudiantDA').readOnly).toBe(false);
         expect(e.champ('v2-etudiantDAAide').classList.contains('u-hide')).toBe(true);
     });
@@ -110,16 +110,49 @@ describe('lot E2 · fiche existante — champ par champ, par le témoin', () => 
         const html = readFileSync(path.resolve(__dirname, '../../index.html'), 'utf8');
         // #976 (8 oct. 2026) : la phrase renvoie au geste « Corriger le DA… » (mots de Grégoire).
         expect(html).toContain('<p id="v2-etudiantDAAide" class="texte-aide u-mt-5 u-hide">Le DA relie les évaluations et les présences de l\'étudiant·e. Pour corriger une coquille, utilise «&nbsp;Corriger le DA…&nbsp;» : ses données suivent.</p>');
-        expect(html.match(/<input[^>]*id="v2-etudiantDA"[^>]*>/)[0]).not.toMatch(/data-on-change/);
+        // #1079 (2.3), 11 déc. 2026 : le DA n'ÉCRIT toujours rien ; en ajout, il fait seulement paraître « Fermer ».
+        expect(html.match(/<input[^>]*id="v2-etudiantDA"[^>]*>/)[0]).not.toMatch(/sauvegarderChampEtudiantV2|soumettreEtudiantV2/);
+        expect(html.match(/<input[^>]*id="v2-etudiantDA"[^>]*>/)[0]).toMatch(/data-on-change="suivreSaisieAjoutEtudiantV2"/);
     });
 
     it('« Fermer » ramène au formulaire d\'ajout', async () => {
         const e = monter();
         await e.win.editerEtudiantV2('1000001');
-        e.win.fermerFicheEtudiantV2();
+        await e.win.fermerFicheEtudiantV2();   // #1079 (2.3) : le geste attend la question de sortie
         expect(e.champ('v2-etudiantDA').value).toBe('');
         expect(e.champ('v2-btnSoumettreEtudiant').classList.contains('u-hide')).toBe(false);
         expect(e.champ('v2-btnAnnulerEdition').classList.contains('u-hide')).toBe(true);
+    });
+
+    // #1079 (2.3) — décision de Grégoire (11 déc. 2026) : « Fermer » dans le formulaire d'AJOUT, avec la question existante.
+    // Break-test : la question retirée de fermerFicheEtudiantV2 → « Rester » rougit (la saisie est vidée).
+    it('#1079 (2.3) : en ajout, « Fermer » paraît avec la saisie ; « Rester » la garde, « Quitter sans ajouter » la vide', async () => {
+        const e = monter();
+        const cache = () => e.champ('v2-btnAnnulerEdition').classList.contains('u-hide');
+        expect(cache()).toBe(true);                               // formulaire vide : pas de « Fermer »
+        e.champ('v2-etudiantDA').value = '1000009';
+        e.win.suivreSaisieAjoutEtudiantV2();
+        expect(cache()).toBe(false);
+        e.champ('v2-etudiantNom').value = 'Blais';
+        expect(await e.win.sauvegarderChampEtudiantV2()).toBe(false);   // en ajout, un champ n'écrit rien
+        expect(e.store.test_groupeEtudiants).toHaveLength(1);
+
+        e.quitter(false);                                          // « Rester »
+        await e.win.fermerFicheEtudiantV2();
+        expect(e.questions).toEqual(['eleve']);
+        expect(e.champ('v2-etudiantNom').value).toBe('Blais');
+        expect(cache()).toBe(false);
+
+        e.quitter(true);                                           // « Quitter sans ajouter »
+        await e.win.fermerFicheEtudiantV2();
+        expect(e.champ('v2-etudiantDA').value).toBe('');
+        expect(e.champ('v2-etudiantNom').value).toBe('');
+        expect(cache()).toBe(true);
+        expect(e.store.test_groupeEtudiants).toHaveLength(1);
+
+        e.champ('v2-etudiantNom').value = 'Blais'; await e.win.sauvegarderChampEtudiantV2();
+        e.champ('v2-etudiantNom').value = ''; await e.win.sauvegarderChampEtudiantV2();
+        expect(cache()).toBe(true);                               // saisie vidée à la main : « Fermer » repart
     });
 
     it('un échec d\'écriture : aucun message', async () => {

@@ -99,9 +99,9 @@ async function ajouterALaBibliotheque(production) {
         let auteur = productionSafe.auteur;
         if (!auteur && typeof obtenirProfilAuteurActifSync === 'function') {
             const profil = obtenirProfilAuteurActifSync();
-            auteur = profil?.auteur_original || 'Inconnu';
+            auteur = profil?.auteur_original;
         }
-        if (!auteur) auteur = 'Inconnu';
+        if (!auteur) auteur = (typeof AUTEUR_SANS_PROFIL === 'string' ? AUTEUR_SANS_PROFIL : 'Inconnu');   // #1079 (2.115)
 
         // Marquer comme partagée et ajouter métadonnées
         const productionBiblio = {

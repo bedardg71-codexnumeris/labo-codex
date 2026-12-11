@@ -36,7 +36,16 @@ const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 
 const lire = (...p) => readFileSync(path.join(racine, ...p), 'utf8');
 
 const BOUTONS = [
-    { fichier: ['js', 'trimestre-v2-cours.js'], id: 'v2-btnSupprimerCours' },
+    // #1079 (11 déc. 2026) : « Supprimer » et « Dupliquer » se révèlent ensemble, par `_montrerBoutonsFicheExistanteCoursV2(true)`,
+    // qui passe toujours par classList (jamais style.display) ; le motif suit ce point unique, et exige son appel.
+    { fichier: ['js', 'trimestre-v2-cours.js'], id: 'v2-btnSupprimerCours',
+        revele: (src) => {
+            const debut = src.indexOf('function _montrerBoutonsFicheExistanteCoursV2(existante) {');
+            const corps = debut < 0 ? '' : src.slice(debut, src.indexOf('\n}', debut));
+            return corps.includes("['v2-btnSupprimerCours', 'v2-btnDupliquerCours'].forEach(")
+                && corps.includes("classList[existante ? 'remove' : 'add']('u-hide')")
+                && src.includes('_montrerBoutonsFicheExistanteCoursV2(true);');
+        } },
     { fichier: ['js', 'trimestre-v2-groupes-cours.js'], id: 'v2-btnSupprimerGroupeCours' }
 ];
 
@@ -50,7 +59,7 @@ describe('révéler un élément `.u-hide` — classList, jamais style.display',
         expect(css).toMatch(/\.u-hide\s*\{\s*display:\s*none\s*!important;?\s*\}/);
     });
 
-    BOUTONS.forEach(({ fichier, id }) => {
+    BOUTONS.forEach(({ fichier, id, revele }) => {
         const nom = fichier[fichier.length - 1];
 
         it(`A · ${nom} révèle ${id} par classList.remove('u-hide')`, () => {
@@ -59,7 +68,8 @@ describe('révéler un élément `.u-hide` — classList, jamais style.display',
             const motif = new RegExp(
                 "getElementById\\('" + id + "'\\)[\\s\\S]{0,600}?classList\\.remove\\('u-hide'\\)"
             );
-            expect(src).toMatch(motif);
+            if (revele) expect(revele(src), 'le point unique révèle par classList, et il est appelé').toBe(true);
+            else expect(src).toMatch(motif);
         });
 
         it(`B · ${nom} ne prétend PAS révéler ${id} par style.display`, () => {

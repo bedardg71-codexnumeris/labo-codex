@@ -260,12 +260,13 @@
 
     /**
      * Retourne l'auteur de l'utilisateur actif depuis le profil enseignant
-     * actif (cc-license.js). Fallback « Inconnu » si indisponible.
+     * actif (cc-license.js). #1079 (2.115) : sans profil, le mot du point unique (« Utilisateur·rice de Luciole »).
      */
     BibliothequeUI.obtenirAuteurActif = function () {
-        if (typeof obtenirProfilAuteurActifSync !== 'function') return 'Inconnu';
+        var sansProfil = (typeof AUTEUR_SANS_PROFIL === 'string' ? AUTEUR_SANS_PROFIL : 'Inconnu');
+        if (typeof obtenirProfilAuteurActifSync !== 'function') return sansProfil;
         var profil = obtenirProfilAuteurActifSync();
-        return (profil && profil.auteur_original) || 'Inconnu';
+        return (profil && profil.auteur_original) || sansProfil;
     };
 
     // `ajouterOptgroupDemo` est parti avec le lot « Les deux parcours », partie 2 (9 nov. 2026, option a de
@@ -1428,6 +1429,7 @@
        rangee  = { id, nom, ligne, afficherId?, marqueHtml?, dossier?,
                    apercu: {paragraphes, lignes: [[nom, type, valeur]], total: [libellé, valeur]},
                    passage: {label, action, param, param2?, sens: 'versBibliotheque'|'versTrimestre'|null}
+                   voisin?: {label, action, param, title?}   (#1079 : un second geste, secondaire, avant le passage)
                    OU etat: 'texte de l'état calme',
                    menu: [geste | {separateur}] }
        dossiers = { biblio, reps: [{id, nom}], refreshFn, masquerLibelle }
@@ -1549,8 +1551,16 @@
             contenu = '<span class="biblio2-fleche-large" aria-hidden="true">←</span>' +
                 '<span class="biblio2-fleche-etroite" aria-hidden="true">↑</span> ' + contenu;
         }
-        return '<button type="button" class="btn biblio2-passage" ' + _btnAttrs(p) +
+        return _renderVoisin(r.voisin) + '<button type="button" class="btn biblio2-passage" ' + _btnAttrs(p) +
             (p.title ? ' title="' + echapperAttribut(p.title) + '"' : '') + '>' + contenu + '</button>';
+    }
+
+    // #1079 (2.28), 11 déc. 2026 : un geste voisin du passage, facultatif et secondaire (« Consulter » à côté de
+    // « Rouvrir », bibliothèque des trimestres). Même forme que `passage` : {label, action, param, title?}.
+    function _renderVoisin(v) {
+        if (!v) return '';
+        return '<button type="button" class="btn biblio2-voisin" ' + _btnAttrs(v) +
+            (v.title ? ' title="' + echapperAttribut(v.title) + '"' : '') + '>' + echapperHtml(v.label) + '</button>';
     }
 
     /**

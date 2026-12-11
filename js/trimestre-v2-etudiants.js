@@ -681,12 +681,35 @@ if (window.uiDialogues) window.uiDialogues.declarerFicheEnCreation('eleve', etud
  * Dans le formulaire d'ajout, rien : c'est « Ajouter l'étudiant·e » qui écrit.
  */
 async function sauvegarderChampEtudiantV2() {
-    if (etudiantEnEditionIndex < 0) return false;
+    if (etudiantEnEditionIndex < 0) {
+        _montrerFermerSelonLaSaisieV2();   // #1079 (2.3) : en ajout, « Fermer » paraît avec la première saisie
+        return false;
+    }
     return soumettreEtudiantV2();
 }
 
-/** Lot E2 (D3) : « Annuler » devient « Fermer » — retour au formulaire d'ajout. */
-function fermerFicheEtudiantV2() {
+/**
+ * #1079 (2.3) — décision de Grégoire (11 déc. 2026) : le formulaire d'AJOUT a aussi son « Fermer ».
+ * Ce formulaire reste toujours à l'écran : « Fermer » n'y paraît donc que s'il porte une saisie (un bouton
+ * qui ne ferait rien sur un formulaire vide n'aurait pas de sens), et disparaît quand la saisie est vidée.
+ */
+function _montrerFermerSelonLaSaisieV2() {
+    const btn = document.getElementById('v2-btnAnnulerEdition');
+    if (btn) btn.classList[etudiantEnAjoutSaisi() ? 'remove' : 'add']('u-hide');
+}
+
+/** #1079 (2.3) : le champ DA n'écrit jamais de lui-même (lot E2) ; en ajout, il fait seulement paraître « Fermer ». */
+function suivreSaisieAjoutEtudiantV2() {
+    if (etudiantEnEditionIndex < 0) _montrerFermerSelonLaSaisieV2();
+}
+
+/**
+ * Lot E2 (D3) : « Annuler » devient « Fermer » — retour au formulaire d'ajout.
+ * #1079 (2.3) : en ajout, avec une saisie, la question existante (« Cet·te étudiant·e n'est pas encore
+ * ajouté·e. ») ; « Rester » garde la saisie. Avant, cette question ne venait qu'en ouvrant une autre fiche.
+ */
+async function fermerFicheEtudiantV2() {
+    if (window.uiDialogues && !(await window.uiDialogues.quitterCreationSiConfirme('eleve'))) return;
     reinitialiserFormEtudiantV2();
 }
 
@@ -1831,6 +1854,7 @@ window.soumettreEtudiantV2 = soumettreEtudiantV2;
 window.fermerFicheEtudiantV2 = fermerFicheEtudiantV2;
 window.corrigerDAEtudiantV2 = corrigerDAEtudiantV2; // #976
 window.sauvegarderChampEtudiantV2 = sauvegarderChampEtudiantV2;
+window.suivreSaisieAjoutEtudiantV2 = suivreSaisieAjoutEtudiantV2;   // #1079 (2.3)
 window.creerNouveauGroupeV2 = creerNouveauGroupeV2;
 window.filtrerParGroupeV2 = filtrerParGroupeV2;
 window.importerFichierEtudiantsV2 = importerFichierEtudiantsV2;

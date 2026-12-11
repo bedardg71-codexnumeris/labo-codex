@@ -253,6 +253,32 @@ for (const largeur of [1440, 820]) {
             expect(erreurs).toEqual([]);
         });
 
+        // #1079 (2.28, 2.33) — décisions et mots de Grégoire (11 déc. 2026). Break-test : `voisin` retiré de la rangée
+        // d'un trimestre clos (trimestre-v2-liste.js) → rouge (aucun « Consulter »).
+        test('les trimestres : un trimestre clos offre « Consulter » à côté de « Rouvrir » ; « Consulter » l\'ouvre en lecture seule, sans le rouvrir', async ({ page }) => {
+            const erreurs = await ouvrirDemo(page, largeur);
+            const fen = await ouvrir(page, 'trimestres');
+            await repli(fen).locator('summary').click();
+            const rc = rangeeId(fen, 'h2032');
+            const consulter = rc.locator('.biblio2-rangee-actions > .biblio2-voisin');
+            await expect(consulter).toHaveText('Consulter');
+            await expect(consulter).toHaveAttribute('title', 'Ouvrir en lecture seule');
+            await expect(consulter).toHaveAttribute('data-action', 'changerTrimestreActifV2');
+            await expect(rc.locator('.biblio2-rangee-actions > .biblio2-passage')).toHaveAttribute('title', 'Rouvrir pour permettre les modifications');
+            // Un trimestre ouvert n'a pas ce geste : « Activer » suffit.
+            await expect(rangeeId(fen, 'h2033').locator('.biblio2-voisin')).toHaveCount(0);
+            // Les deux boutons tiennent dans la rangée, 44 px chacun, sans se chevaucher.
+            const boites = await rc.evaluate((li) => [...li.querySelectorAll('.biblio2-voisin, .biblio2-passage')].map(b => { const r = b.getBoundingClientRect(); return { g: r.left, d: r.right, h: r.height, largeurFenetre: innerWidth }; }));
+            expect(boites).toHaveLength(2);
+            expect(boites[0].h).toBeGreaterThanOrEqual(44);
+            expect(boites[0].d).toBeLessThanOrEqual(boites[1].g);
+            expect(boites[1].d).toBeLessThanOrEqual(boites[1].largeurFenetre);
+
+            await consulter.click();
+            await expect.poll(() => page.evaluate(() => ({ actif: obtenirTrimestreActif().id, clos: obtenirTrimestreActif().archive === true }))).toEqual({ actif: 'h2032', clos: true });
+            expect(erreurs).toEqual([]);
+        });
+
         test('les trimestres : un nom hostile s\'affiche en texte', async ({ page }) => {
             await ouvrirDemo(page, largeur);
             const fen = await ouvrir(page, 'trimestres');

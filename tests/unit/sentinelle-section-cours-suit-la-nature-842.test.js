@@ -76,7 +76,8 @@ function monterMots() { return chargerScript('js/mots-nature.js', {}, { addEvent
 const MOTS_1_136_0_HORS_SERVICE = {
     // #846 (12 sept., 10 h 25) : `choisirObjetGC` a quitté le point unique — le champ 2 ne suit plus la nature
     // (verrouillé dans sentinelle-accueil-porte-ortho-et-champ2-846.test.js).
-    choisirObjet: 'Sélectionner un cours...', choisirPersonneGC: '— Choisir un enseignant —',
+    // #848 (a) (11 déc. 2026) : `choisirObjet` l'a quitté aussi — le menu de Cadre › Cours nomme un choix.
+    choisirPersonneGC: '— Choisir un enseignant —',
     nouveau: 'Nouveau cours', modifier: 'Modifier le cours', dupliquer: 'Dupliquer le cours', Objet: 'Cours', objet: 'cours',
     elementsObligatoires: 'renseigne les 5 éléments obligatoires : trimestre, cours, numéro de groupe, horaire et enseignant·e. La pratique de notation est facultative.',
     nbElementsObligatoires: '5 éléments obligatoires', elementsObligatoiresForm: 'Renseigne les 5 éléments obligatoires (la pratique de notation est facultative).', horaireFacultatif: ''
@@ -168,7 +169,10 @@ describe('2 · verrou structurel étendu — aucune option vide nommant une pers
         // #846 : le champ 2 ne lit plus le contexte — il nomme un choix (verrou dans la sentinelle 846).
         expect(corpsTv2).toMatch(/<option value="">— Choisir un cours ou un service —<\/option>/);
         const cours = sansCommentaires(lire('js/trimestre-v2-cours.js'));
-        expect(cours).toMatch(/<option value="">' \+ echapperHtml\(motsNatureContexteActif\(\)\.choisirObjet\) \+ '<\/option>/);
+        // #848 (a) (11 déc. 2026) : le menu de Cadre › Cours ne lit plus le contexte non plus.
+        expect(cours).toMatch(/<option value="">Sélectionner un cours ou un service\.\.\.<\/option>/);
+        expect(cours).not.toMatch(/choisirObjet/);
+        for (const nature of ['cours', 'service']) expect(monterMots().MOTS_NATURE[nature], nature).not.toHaveProperty('choisirObjet');
     });
 
     it('index.html : une option vide qui nomme une personne porte data-mot-nature (le point unique la re-pose)', () => {
@@ -246,9 +250,12 @@ describe('4 · hors service, les mots de la section Cours sont ceux de 1.136.0 (
         expect(section).toContain('Pour créer un nouveau cours, clique <strong>+ Nouveau cours</strong>.');
         // #1148 (24 oct. 2026) : le libellé du menu passe au lecteur d'écran (la rangée de sélection) ; l'aperçu
         // du cours et sa synthèse vide sont partis.
-        expect(section).toContain('<label class="u-lecteur-ecran" for="v2-selectCours"><span data-mot-nature="Objet">Cours</span></label>');
+        // #848 (a) (11 déc. 2026, mots de Grégoire) : libellé, option vide et état vide nomment le choix, sans suivre le contexte.
+        expect(section).toContain('<label class="u-lecteur-ecran" for="v2-selectCours">Cours ou service</label>');
+        expect(section).toContain('<option value="">Sélectionner un cours ou un service...</option>');
         expect(section).not.toContain('aucunObjet');
-        expect(section).toContain('<p>Sélectionne un <span data-mot-nature="objet">cours</span> pour l\'éditer ou crée un nouveau cours.</p>');
+        expect(section).toContain('<p>Sélectionne un cours ou un service pour l\'éditer, ou crée un nouveau cours.</p>');
+        expect(section).not.toMatch(/data-mot-nature="[oO]bjet"/);
         expect(section).toContain('<strong>Mode modification</strong> — <span id="v2-bandeauObjet">Cours</span> <strong id="v2-bandeauCodeCours"></strong>.');
         // #1149, lot 3a (24 oct. 2026) : la barre du Trimestre est dessinée par le composant commun ; l'étape
         // « Cours » y porte toujours `data-mot-nature="Objet"` (relu par appliquerMotsNatureCadre), posé par
@@ -307,14 +314,43 @@ describe('5 · #842 — le titre du formulaire et le bandeau suivent la FICHE ; 
         expect(titre(b), 'formulaire fermé : rien à re-titrer').toBe(apres);
     });
 
-    it('l\'option vide du menu Cours suit le contexte actif : « Sélectionner un service... »', () => {
+    // #1079 (2.105, 2.106) — 11 déc. 2026 : « Dupliquer » a son bouton (décision de Grégoire, 15 oct.).
+    // Break-test : `_montrerBoutonsFicheExistanteCoursV2(true)` retiré de changerCoursSelectionneV2 → rouge (bouton caché) ;
+    // `_cacherBandeauEdition()` retiré de dupliquerCoursSelectionneV2 → rouge.
+    it('#1079 : « Dupliquer » paraît sur une fiche existante, ouvre une fiche NEUVE remplie, et n\'écrit rien', async () => {
+        const b = monterForm({ service: false });
+        const cache = (id) => b.document.getElementById(id).classList.contains('u-hide');
+        expect(lire('index.html')).toMatch(/<button id="v2-btnDupliquerCours" class="btn u-hide" data-action="dupliquerCoursSelectionneV2">Dupliquer<\/button>/);
+        b.document.getElementById('v2-btnDupliquerCours').classList.add('u-hide');   // l'état livré par index.html
+        b.win.changerCoursSelectionneV2('C1');
+        expect(cache('v2-btnDupliquerCours')).toBe(false);
+        expect(cache('v2-btnSupprimerCours')).toBe(false);
+        const avant = JSON.stringify(b.store.cours);
+
+        b.win.dupliquerCoursSelectionneV2();
+        expect(titre(b)).toBe('Dupliquer le cours');
+        expect(b.elements['v2-nomCours'].value).toBe('Écriture (copie)');
+        expect(b.elements['v2-codeCours'].value).toBe('601-101-MQ');
+        expect(b.elements['v2-selectCours'].value).toBe('');
+        expect(cache('v2-btnCreerCours')).toBe(false);          // en création : « Créer le cours »
+        expect(cache('v2-btnDupliquerCours')).toBe(true);        // ni « Dupliquer » ni « Supprimer » sur une fiche pas encore créée
+        expect(cache('v2-btnSupprimerCours')).toBe(true);
+        expect(cache('v2-bandeauModeEdition')).toBe(true);      // la source n'est plus en édition
+        expect(JSON.stringify(b.store.cours)).toBe(avant);       // rien n'est écrit avant « Créer »
+
+        b.win.changerCoursSelectionneV2('C1');
+        await b.win.nouveauCoursV2();
+        expect(cache('v2-btnDupliquerCours')).toBe(true);
+    });
+
+    it('#848 (a) : l\'option vide du menu Cours nomme le choix, service actif ou non', () => {
         const etat = { service: true };
         const b = monterForm(etat);
         b.win.chargerDropdownCoursV2();
-        expect(b.elements['v2-selectCours'].options[0].textContent).toBe('Sélectionner un service...');
+        expect(b.elements['v2-selectCours'].options[0].textContent).toBe('Sélectionner un cours ou un service...');
         etat.service = false;
         b.win.chargerDropdownCoursV2();
-        expect(b.elements['v2-selectCours'].options[0].textContent).toBe('Sélectionner un cours...');
+        expect(b.elements['v2-selectCours'].options[0].textContent).toBe('Sélectionner un cours ou un service...');
     });
 
     it('la VALEUR ne bouge pas : ouvrir, re-titrer, enregistrer un service laisse nature \'service\' en base (rien d\'autre que des mots)', async () => {

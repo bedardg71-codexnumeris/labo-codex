@@ -13,17 +13,26 @@
 // MÉTADONNÉES CC PAR DÉFAUT
 // ============================================
 
+// #1079 (2.115) — décision de Grégoire (11 déc. 2026, 8 h 17 et 8 h 44) : ce que l'utilisateur partage SANS profil
+// est signé « Utilisateur·rice de Luciole » (avant : « Inconnu » ici, « Utilisateur de Luciole » au format de partage
+// et au codex data — trois chemins, deux mots). « Inconnu » reste le mot d'un matériel REÇU dont l'auteur manque
+// (`resoudreAuteurSource`, « Inspiré de … par Inconnu »). Point unique : aucun autre fichier n'écrit ce mot.
+// Toujours aucun nom deviné ni coordonnée (#342). Stock : les fichiers déjà partagés gardent « Inconnu », qui
+// reste reconnu comme « pas d'auteur » (AUTEURS_NON_ATTRIBUES) ; rien n'est réécrit.
+const AUTEUR_SANS_PROFIL = 'Utilisateur·rice de Luciole';
+const AUTEURS_NON_ATTRIBUES = Object.freeze(['', 'Inconnu', AUTEUR_SANS_PROFIL, 'Utilisateur de Luciole', 'Non spécifié', 'Unknown']);
+
 const CC_LICENSE_DEFAULTS = {
     licence: "CC BY-NC-SA 4.0",
     licence_url: "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     licence_resume: "Attribution - Pas d'utilisation commerciale - Partage dans les mêmes conditions 4.0 International",
     // #342 : aucune coordonnée personnelle par défaut. Sans identité résolue
-    // (Cadre › Trimestre › Enseignant·e ou enseignant marqué actif), l'auteur est « Inconnu »
+    // (Cadre › Trimestre › Enseignant·e ou enseignant marqué actif), l'auteur est AUTEUR_SANS_PROFIL
     // et NI courriel NI site ne sont gravés — plutôt qu'un nom ou des coordonnées
     // posés silencieusement (le repli gravait le nom d'un collègue sur une
     // pratique de Grégoire). Quand un enseignant réel est résolu, ses propres
     // courriel/site sont utilisés.
-    auteur_original: "Inconnu",
+    auteur_original: AUTEUR_SANS_PROFIL,
     email_auteur: "",
     site_auteur: ""
 };
@@ -43,7 +52,7 @@ const CC_LICENSE_DEFAULTS = {
  * Cadre › Trimestre › Enseignant·e (le dropdown `v2-selectEnseignant`), avec fallback
  * sur l'enseignant marqué `actif`. #342 : plus de repli silencieux sur le
  * premier enseignant de la liste — sans désignation explicite, on retourne
- * `null` (l'auteur deviendra « Inconnu » en aval). Les entrées `isDemo: true`
+ * `null` (l'auteur deviendra AUTEUR_SANS_PROFIL en aval). Les entrées `isDemo: true`
  * sont toujours exclues.
  *
  * @returns {Object|null} Profil (auteur_original, email_auteur, institution,
@@ -79,7 +88,7 @@ function obtenirProfilAuteurActifSync() {
         // (premier de la liste) sur le matériel — c'est lui qui a stampé le nom
         // d'un collègue sur une pratique de Grégoire.
         if (!enseignant) {
-            console.warn('[CC License] #342 : aucun enseignant désigné (ni sélection Cadre › Trimestre › Enseignant·e, ni marqué actif) — attribution « Inconnu ».');
+            console.warn('[CC License] #342 : aucun enseignant désigné (ni sélection Cadre › Trimestre › Enseignant·e, ni marqué actif) — attribution sans nom (« ' + AUTEUR_SANS_PROFIL + ' »).');
             return null;
         }
 
@@ -101,16 +110,16 @@ function obtenirProfilAuteurActifSync() {
 
 /**
  * Retourne le nom de l'identité CC de l'utilisateur (chaîne). #342 : fallback
- * `"Inconnu"` si aucun enseignant n'est désigné (ni sélectionné dans Cadre ›
+ * AUTEUR_SANS_PROFIL si aucun enseignant n'est désigné (ni sélectionné dans Cadre ›
  * Trimestre › Enseignant·e, ni marqué actif) — on n'invente jamais un auteur. À utiliser
  * partout où on veut tracer « qui est l'utilisateur » pour CC BY
  * (auteur_original, contributeurs).
  *
- * @returns {string} Nom complet ou « Inconnu ».
+ * @returns {string} Nom complet ou AUTEUR_SANS_PROFIL (« Utilisateur·rice de Luciole »).
  */
 function obtenirIdentiteCCUtilisateur() {
     const profil = obtenirProfilAuteurActifSync();
-    return (profil && profil.auteur_original) || 'Inconnu';
+    return (profil && profil.auteur_original) || AUTEUR_SANS_PROFIL;
 }
 
 // ============================================
@@ -428,6 +437,8 @@ function obtenirNomEnseignantActif() {
 window.ajouterContributeurSiNecessaire = ajouterContributeurSiNecessaire;
 window.obtenirNomEnseignantActif = obtenirNomEnseignantActif;
 window.obtenirIdentiteCCUtilisateur = obtenirIdentiteCCUtilisateur;
+window.AUTEUR_SANS_PROFIL = AUTEUR_SANS_PROFIL;           // #1079 (2.115) : lus par leur banc
+window.AUTEURS_NON_ATTRIBUES = AUTEURS_NON_ATTRIBUES;
 
 // ============================================
 // VALIDATION LICENCE
@@ -1094,7 +1105,7 @@ function genererPanneauMetadonnees(ressource, typeRessource) {
 
     // Déterminer l'auteur
     // 🆕 Beta 95.4 : Utiliser l'auteur stocké, ou fallback selon le type
-    const valeursIgnorees = ['', 'Inconnu', 'Non spécifié', 'Unknown'];
+    const valeursIgnorees = AUTEURS_NON_ATTRIBUES;   // #1079 (2.115) : l'ancien et le nouveau mot du « sans profil »
     let auteur = meta.auteur_original || meta.auteur || ressource.auteur || '';
 
     if (!auteur || valeursIgnorees.includes(auteur)) {

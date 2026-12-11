@@ -12,6 +12,9 @@ import { chargerScript } from './_helpers/charger-script.js';
 // du registre = lignée de test chimie).
 // Décision Grégoire (19 juin) : retirer le nom personnel par défaut ; sans
 // identité résolue, l'auteur est « Inconnu ».
+// ↻ #1079 (2.115), décision de Grégoire (11 déc. 2026) : le mot du « sans profil » devient « Utilisateur·rice de Luciole »
+// (point unique AUTEUR_SANS_PROFIL) ; toujours aucun nom deviné, aucune coordonnée. « Inconnu » reste le mot d'un
+// matériel REÇU sans auteur, et reste reconnu comme « pas d'auteur » dans les fichiers déjà partagés (stock).
 //
 // On charge l'IIFE dans le sandbox (chargerScript) en injectant un faux `db` :
 // document.getElementById renvoie null (pas de dropdown) → on exerce les replis
@@ -26,19 +29,19 @@ function charger(enseignants) {
     return chargerScript('js/cc-license.js', { db });
 }
 
-describe('#342 — attribution CC : pas de nom deviné, défaut « Inconnu »', () => {
-    it('aucun enseignant réel → « Inconnu »', () => {
+describe('#342 — attribution CC : pas de nom deviné, défaut « Utilisateur·rice de Luciole »', () => {
+    it('aucun enseignant réel → « Utilisateur·rice de Luciole »', () => {
         const win = charger([{ id: 'd1', prenom: 'Primo', nom: 'Primavera', isDemo: true }]);
-        expect(win.obtenirIdentiteCCUtilisateur()).toBe('Inconnu');
+        expect(win.obtenirIdentiteCCUtilisateur()).toBe('Utilisateur·rice de Luciole');
     });
 
-    it('plusieurs enseignants réels mais AUCUN désigné → « Inconnu » (plus de repli [0])', () => {
+    it('plusieurs enseignants réels mais AUCUN désigné → « Utilisateur·rice de Luciole » (plus de repli [0])', () => {
         const win = charger([
             { id: 'e1', prenom: 'Bruno', nom: 'Voisard' },   // 1ʳᵉ entrée — l'ancien fautif
             { id: 'e2', prenom: 'Grégoire', nom: 'Bédard' }
         ]);
         const identite = win.obtenirIdentiteCCUtilisateur();
-        expect(identite).toBe('Inconnu');
+        expect(identite).toBe('Utilisateur·rice de Luciole');
         expect(identite).not.toBe('Bruno Voisard');   // cœur de la régression #342
     });
 
@@ -52,8 +55,26 @@ describe('#342 — attribution CC : pas de nom deviné, défaut « Inconnu »', 
 
     it('le défaut applicatif ne grave plus un nom personnel', () => {
         // Verrou statique : auteur_original par défaut = « Inconnu », pas un nom.
-        expect(src).toContain('auteur_original: "Inconnu"');
+        expect(src).toContain("const AUTEUR_SANS_PROFIL = 'Utilisateur·rice de Luciole';");
+        expect(src).toContain('auteur_original: AUTEUR_SANS_PROFIL,');
         expect(src).not.toContain('auteur_original: "Grégoire Bédard"');
+    });
+
+    // #1079 (2.115) — break-test : 'Inconnu' retiré d'AUTEURS_NON_ATTRIBUES → rouge (un fichier d'avant afficherait « Inconnu » en auteur).
+    it('#1079 (2.115) : un seul mot, écrit à un seul endroit ; l\'ancien et le nouveau restent reconnus comme « pas d\'auteur »', () => {
+        const win = charger([]);
+        expect(win.AUTEUR_SANS_PROFIL).toBe('Utilisateur·rice de Luciole');
+        for (const v of ['', 'Inconnu', 'Utilisateur·rice de Luciole', 'Utilisateur de Luciole']) expect(win.AUTEURS_NON_ATTRIBUES, v).toContain(v);
+        const racine = path.resolve(__dirname, '..', '..', 'js');
+        const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
+        // Aucun autre fichier n'écrit le mot (ni son ancêtre) : ils lisent le point unique.
+        for (const f of ['partage-format.js', 'codex-data.js', 'bibliotheque-ui.js', 'partage-section.js', 'grilles.js',
+            'cartouches-bibliotheque.js', 'echelles-bibliotheque.js', 'grilles-bibliotheque.js', 'pratiques-bibliotheque.js', 'productions-bibliotheque.js']) {
+            expect(lire(f), f).not.toMatch(/Utilisateur(·rice)? de Luciole'/);
+            expect(lire(f), f).toContain("typeof AUTEUR_SANS_PROFIL === 'string' ? AUTEUR_SANS_PROFIL : 'Inconnu'");
+        }
+        // Le matériel REÇU sans auteur garde « Inconnu » (décision du 11 déc., 8 h 44).
+        expect(lire('bibliotheque-ui.js')).toContain("|| itemSource.auteurOriginal\n            || 'Inconnu';");
     });
 
     it('plus de repli silencieux sur enseignantsReels[0]', () => {
@@ -63,7 +84,7 @@ describe('#342 — attribution CC : pas de nom deviné, défaut « Inconnu »', 
     it('identité inconnue → métadonnées SANS courriel ni site personnels', () => {
         const win = charger([]);   // aucun enseignant → profil null
         const meta = win.ajouterMetadonnéesCC({}, 'grille', 'Ma grille').metadata;
-        expect(meta.auteur_original).toBe('Inconnu');
+        expect(meta.auteur_original).toBe('Utilisateur·rice de Luciole');
         expect(meta.email_auteur).toBe('');
         expect(meta.site_auteur).toBe('');
     });

@@ -515,8 +515,8 @@ function appliquerMotsNatureCadre() {
     // #841 : chaque menu lit AUSSI le point unique quand il se reconstruit (trimestre-v2-enseignants.js,
     // trimestre-v2.js, trimestre-v2-cours.js) — ici, on re-pose le mot à chaque activation sans repeupler.
     // #846 : le champ 2 du groupe-cours (v2-gc-cours) n'y est plus — il nomme un choix, pas le contexte.
-    const OPTIONS_VIDES = { 'v2-selectEnseignant': 'choisirPersonne', 'v2-gc-enseignant': 'choisirPersonneGC',
-        'v2-selectCours': 'choisirObjet' };
+    // #848 (a) (11 déc. 2026) : le menu de Cadre › Cours (v2-selectCours) non plus, pour la même raison.
+    const OPTIONS_VIDES = { 'v2-selectEnseignant': 'choisirPersonne', 'v2-gc-enseignant': 'choisirPersonneGC' };
     Object.entries(OPTIONS_VIDES).forEach(([id, cle]) => {
         const sel = document.getElementById(id);
         const vide = sel && sel.options && Array.from(sel.options).find(o => o.value === '');

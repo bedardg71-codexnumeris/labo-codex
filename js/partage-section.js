@@ -115,7 +115,7 @@
         var copie = JSON.parse(JSON.stringify(item));
         copie.id = genererIdUnique(PREFIXES_ID[type]);
         copie.auteur = (window.BibliothequeUI && window.BibliothequeUI.obtenirAuteurActif)
-            ? window.BibliothequeUI.obtenirAuteurActif() : 'Inconnu';
+            ? window.BibliothequeUI.obtenirAuteurActif() : (typeof AUTEUR_SANS_PROFIL === 'string' ? AUTEUR_SANS_PROFIL : 'Inconnu');
         copie.dansBibliotheque = true;
         copie.isDemo = false;
         copie.dateCreation = new Date().toISOString();

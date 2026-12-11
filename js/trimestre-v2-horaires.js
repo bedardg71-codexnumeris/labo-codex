@@ -997,6 +997,23 @@ function sauvegarderHoraireV2() {
  * Supprime l'horaire en cours d'édition
  * Beta 95.2 - Les horaires changent à chaque trimestre, pas de banque nécessaire
  */
+/** #1065 — les noms des groupes-cours qui désignent cet horaire (fonction pure). */
+function groupesCoursEmployantHoraire(horaireId, groupesCours) {
+    if (!horaireId) return [];
+    return (Array.isArray(groupesCours) ? groupesCours : [])
+        .filter(gc => gc && gc.horaireId === horaireId)
+        .map(gc => gc.nom || gc.id || 'sans nom');
+}
+
+/** #1065 — la phrase du refus. Au singulier, les mots de Grégoire (11 déc. 2026, 8 h 12) ; le pluriel en est dérivé. */
+function phraseHoraireEmploye(noms) {
+    if (noms.length === 1) {
+        return `Cet horaire sert au groupe-cours ${noms[0]}. Donne-lui d'abord un autre horaire, puis supprime celui-ci.`;
+    }
+    const liste = noms.slice(0, -1).join(', ') + ' et ' + noms[noms.length - 1];
+    return `Cet horaire sert aux groupes-cours ${liste}. Donne-leur d'abord un autre horaire, puis supprime celui-ci.`;
+}
+
 async function supprimerHoraireV2() {
     if (!horaireEnEditionId) {
         notifications.erreur('Aucun horaire sélectionné');
@@ -1009,6 +1026,16 @@ async function supprimerHoraireV2() {
 
     if (!horaire) {
         notifications.erreur('Horaire introuvable');
+        return;
+    }
+
+    // #1065 (11 déc. 2026, décision de Grégoire) : un horaire qu'un groupe-cours emploie ne se supprime pas.
+    // Avant, la suppression laissait au groupe-cours un `horaireId` sans horaire (sa carte disait « — »).
+    // Refuser plutôt que détacher : l'horaire est obligatoire pour un groupe-cours d'enseignement.
+    // Source tarie seulement : un `horaireId` déjà orphelin dans une base (stock) n'est pas réécrit.
+    const employePar = groupesCoursEmployantHoraire(horaireEnEditionId, db.getSync(cle('groupesCours'), []));
+    if (employePar.length > 0) {
+        notifications.erreur('Horaire non supprimé', phraseHoraireEmploye(employePar));
         return;
     }
 
@@ -1052,6 +1079,8 @@ async function supprimerHoraireV2() {
     notifications.succes(`Horaire "${nomHoraire}" supprimé`);
 }
 window.supprimerHoraireV2 = supprimerHoraireV2;
+window.groupesCoursEmployantHoraire = groupesCoursEmployantHoraire;   // #1065 : lus par leur banc
+window.phraseHoraireEmploye = phraseHoraireEmploye;
 window.majResumeFormatHoraireV2 = majResumeFormatHoraireV2;
 // #540 lot D — le recoupement horaire ↔ devis du cours.
 window.majRecoupementHoraireV2 = majRecoupementHoraireV2;

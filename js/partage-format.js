@@ -355,7 +355,7 @@
         if (typeof obtenirIdentiteCCUtilisateur === 'function') {
             return { nom: obtenirIdentiteCCUtilisateur() };
         }
-        return { nom: 'Utilisateur de Luciole' };
+        return { nom: (typeof AUTEUR_SANS_PROFIL === 'string' ? AUTEUR_SANS_PROFIL : 'Inconnu') };   // #1079 (2.115) : le mot du point unique (cc-license.js)
     }
 
     /**

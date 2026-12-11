@@ -52,7 +52,8 @@ import { pathToFileURL } from 'node:url';
 const REPLIS_HISTORIQUES_CONNUS = ['Bruno Voisard', 'Primo Primavera'];
 
 // Valeurs d'auteur considérées « non attribuées » (légitimes, pas une erreur).
-const VALEURS_NON_ATTRIBUEES = ['', 'inconnu', 'anonyme', 'non spécifié', 'non specifie', 'unknown'];
+const VALEURS_NON_ATTRIBUEES = ['', 'inconnu', 'anonyme', 'non spécifié', 'non specifie', 'unknown',
+    'utilisateur·rice de luciole', 'utilisateur de luciole'];   // #1079 (2.115), 11 déc. 2026 : le mot du « sans profil » (cc-license.js) et son ancêtre
 
 function normaliser(s) {
     return String(s || '').trim();

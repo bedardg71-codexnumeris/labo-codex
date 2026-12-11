@@ -99,7 +99,7 @@
      * la marque « exemple » part quand même, et c'est elle qui bloquait
      * l'édition.
      */
-    const AUTEURS_NON_IDENTIFIES = ['inconnu', 'anonyme', ''];
+    const AUTEURS_NON_IDENTIFIES = ['inconnu', 'anonyme', '', 'utilisateur·rice de luciole', 'utilisateur de luciole'];   // #1079 (2.115) : le mot du « sans profil » depuis le 11 déc. 2026
 
     function _auteurActif() {
         const retenir = (valeur) => {
