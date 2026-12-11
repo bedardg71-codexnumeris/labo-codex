@@ -213,7 +213,7 @@ La 1.272.0 est en ligne et la demande n° 107 est fusionnée. `main` (`7f465c1`)
 
 ## Bancs de cette suite
 
-- Vitest, suite complète, après la fusion de `main` : 14 289 verts sur 14 289 (1 065 fichiers). Limite : lancé avec le Vitest déjà installé dans le nuage ; `main` a monté la version exigée et l'installation n'a pas été refaite.
+- Vitest, suite complète, après la fusion de `main` : 14 289 verts sur 14 289 (1 065 fichiers), sous Vitest 5.1.2 (la version que `main` exige), installation refaite.
 - `correction-da-976.test.js` : 26 essais. Cinq essais sur la façon dont les jetons suivaient le DA sont remplacés par quatre essais qui montrent que le stock reste octet pour octet. L'échec simulé sur la dénotation est passé de la 17e à la 16e écriture.
 - `sentinelle-1021-archive-groupe…` : 17 essais ; aucune clé de jetons ne part, aucune n'est sans règle.
 - Chromium, 2 essais verts : `976-corriger-le-da` (la fenêtre sans la ligne des jetons, le stock resté sous l'ancien DA) et `1043-jetons-par-trimestre-et-cours`. Lancés avant la fusion de `main`, pas après.
