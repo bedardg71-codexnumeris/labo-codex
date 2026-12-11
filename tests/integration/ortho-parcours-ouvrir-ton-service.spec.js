@@ -35,7 +35,7 @@ const patternsAttendus = [/version\.json/i, /Cross origin requests/i, /Not allow
 const CAPTURES = process.env.ORTHO_CAPTURES || '';
 const TOTAL = 10;
 let nCapture = 0;
-const TITRE = 'Ouvrir ton service d’orthopédagogie';
+const TITRE = 'Ouvrir ton service';   // ↻ 11 déc. 2026 (Grégoire, 8 h 31) : sans nommer une spécialité
 const OBJECTIF = 'd\'ouvrir le dossier d\'un·e élève, d\'y inscrire une intervention, une séance et une observation, puis de le relire';
 
 async function ouvrir(page) {

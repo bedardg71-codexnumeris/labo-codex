@@ -176,8 +176,9 @@
 
     function motsDuService() { return window.motsNature('service'); }
 
-    /** Le nom du parcours : « Ouvrir ton service d'orthopédagogie » (le nom du service vient du point unique). */
-    function titre() { return 'Ouvrir ton ' + motsDuService().objetLong; }
+    /** Le nom du parcours : « Ouvrir ton service », sans nommer une spécialité (validé par Grégoire, 11 déc. 2026, 8 h 31 ;
+     *  le mot « service » vient du point unique). */
+    function titre() { return 'Ouvrir ton ' + motsDuService().objet; }
 
     /** Les mots des deux entrées. Une seule écriture. */
     function mots() {
@@ -357,7 +358,7 @@
             lieuDit: function () {
                 if (serviceOuvert()) return 'Tu es dans ta ' + String(H().mots().nomVue || '').toLowerCase() + '.';
                 return ecran() === 'choix' ? 'Tu es à l\'écran qui liste tes services.'
-                    : 'Tu es à l\'écran qui crée ton ' + motsDuService().objetLong + '.';
+                    : 'Tu es à l\'écran qui crée ton ' + motsDuService().objet + '.';
             },
             lignes: function () {
                 return [

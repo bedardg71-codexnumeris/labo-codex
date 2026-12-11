@@ -157,7 +157,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             const panneau = page.locator('#panneau-assistance');
             await expect(panneau).toBeVisible();
             await expect(panneau.locator('.assistance-parcours-item')).toHaveCount(1);
-            await expect(panneau.locator('.assistance-parcours-titre')).toHaveText('Ouvrir ton service d’orthopédagogie');
+            await expect(panneau.locator('.assistance-parcours-titre')).toHaveText('Ouvrir ton service');
             await expect(panneau.getByRole('button', { name: 'Commencer' })).toBeVisible();
             await expect(panneau.locator('#assistance-a-venir')).toHaveCount(0);
             await capture(page, `${largeur.nom}-lot3-4-assistance`);

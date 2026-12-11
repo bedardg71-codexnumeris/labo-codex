@@ -48,7 +48,15 @@ Conséquence mécanique, PROPOSÉE : l'Aide (Suivi › Rencontres) cite le bouto
 |---|---|---|---|
 | S14 | … Elle crée ensuite ton service, visible dans Cadre, tel quel. / … Elle crée ensuite ton service. | phrase d'introduction des trois questions, type « Services adaptés » (le centre d'aide garde « ton centre d’aide ») | … ton service d’orthopédagogie… |
 
+## Validés par Grégoire le 11 déc. à 8 h 31 (parcours assisté)
+
+| N° | Texte | Où | Avant |
+|---|---|---|---|
+| S15 | Ouvrir ton service | titre du parcours assisté (Assistance, bulles) | Ouvrir ton service d’orthopédagogie |
+| S16 | Tu es à l'écran qui crée ton service. | première bulle du parcours | … ton service d’orthopédagogie. |
+
 ## Reste à faire
 
-Le parcours assisté « Ouvrir ton service » (Assistance) est écrit en entier pour l'orthopédagogie : il demande plus
-qu'une phrase.
+Joué dans un centre d'aide, le parcours cite encore les libellés et les notions des services adaptés (« processus »,
+« épisode de service », le champ du besoin) alors que l'écran dit « besoin », « Ce trimestre », « Précision » : il lit
+`VueOrthopedagogie.MOTS` et non les mots du type affiché. Lu dans le code, pas joué. À soumettre à Grégoire.
