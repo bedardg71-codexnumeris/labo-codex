@@ -16,7 +16,7 @@ import { attendreApplication } from './harness/attendre-application.js';
 //   - rien n'est écrit par l'écran ni par la copie ; aucune erreur en console, aucun débordement, boutons d'au moins 44 px.
 // Le calcul lui-même est tenu par tests/unit/centre-d-aide-bilan-collectif-2026-12-11.test.js.
 //
-// CE QUE CE BANC NE COUVRE PAS : WebKit et l'iPad (le presse-papiers y a ses propres règles : à juger sur le Mac) ;
+// CE QUE CE BANC NE COUVRE PAS : le vrai presse-papiers de WebKit et de l'iPad (il est doublé ici : à juger sur le Mac) ;
 // le collage dans un traitement de texte. Élèves, cours, besoin et intervention fictifs.
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -51,7 +51,7 @@ async function seance(page, texte) {
 
 for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', width: 820, height: 1180 }]) {
     test.describe(`Centre d'aide, bilan du trimestre — à ${largeur.nom} px de large`, () => {
-        test.use({ viewport: { width: largeur.width, height: largeur.height }, permissions: ['clipboard-read', 'clipboard-write'] });
+        test.use({ viewport: { width: largeur.width, height: largeur.height } });
 
         test('deux élèves, trois séances : l\'écran les compte, « Copier le bilan » en donne le texte, rien n\'est écrit', async ({ page }) => {
             const erreurs = [];
@@ -125,9 +125,16 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await capture(page, `bilan-${largeur.nom}-1-ecran`);
 
             // « Copier le bilan » : le presse-papiers reçoit les mêmes chiffres, en lignes et tabulations.
+            // WebKit ne connaît pas la permission « clipboard-write » de Playwright : le presse-papiers est doublé, comme
+            // dans retroaction-760-759-observations-et-copie et palette-retroaction-compacte (retouche du 11 déc. 2026, règle 18).
+            await page.evaluate(() => {
+                window.__copiesBilan = [];
+                Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window.__copiesBilan.push(t); return Promise.resolve(); } } });
+            });
             await vue(page).locator('#ortho-btn-copier-bilan').click();
             await expect(vue(page).locator('.ortho-succes')).toHaveText('Bilan copié. Colle-le dans ton document : il s\'y range en tableau.');
-            const colle = await page.evaluate(() => navigator.clipboard.readText());
+            expect(await page.evaluate(() => window.__copiesBilan.length), 'une seule écriture au presse-papiers').toBe(1);
+            const colle = await page.evaluate(() => window.__copiesBilan[0]);
             const lignes = colle.split('\n');
             expect(lignes[0]).toMatch(/^Bilan du trimestre : \S/);
             expect(lignes[1]).toBe('Aide en lecture (fictif)');
