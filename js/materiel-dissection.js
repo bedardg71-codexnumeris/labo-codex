@@ -888,7 +888,7 @@
     function celluleDePonderation(c) {
         var tdp = noeud('td');
         if (c.pond != null && c.facteur > 0) {
-            // #1109 (Grégoire, 10 déc., 7 h 32) : les points de ses réponses sont multipliés ; mots PROPOSÉS par Claude Code.
+            // #1109 (Grégoire, 10 déc., 7 h 32) : les points de ses réponses sont multipliés ; mots validés par Grégoire le 10 déc. (16 h à 16 h 53).
             tdp.appendChild(document.createTextNode(formaterNombre(c.pond) + ' '));
             tdp.appendChild(noeud('span', 'dissection-deduit', '(points des réponses × ' + formaterNombre(c.facteur) + ')'));
         } else if (c.pond != null) tdp.textContent = formaterNombre(c.pond);
@@ -973,8 +973,8 @@
     // ------------------------------------------------------------------
     // #1098 (Grégoire, 9 déc. 2026, 18 h 16) : une ligne de calcul de la langue, PROPOSÉE comme critère algorithmique.
     // Rien ne se crée sans le geste : « En faire un critère algorithmique » pose l'étiquette « Calcul de la langue » ;
-    // « Laisser de côté » pose « À ignorer ». Les deux se changent comme toute étiquette. Textes PROPOSÉS par Claude Code
-    // (nuit du 9 au 10 déc.) : ils reviennent à Grégoire avant la fusion.
+    // « Laisser de côté » pose « À ignorer ». Les deux se changent comme toute étiquette. Le titre et les deux boutons : validés par
+    // Grégoire le 10 déc. 2026 (16 h à 16 h 53) ; la phrase de la proposition, les lignes d'état et la description, validées le 11 déc. (8 h 25).
     // ------------------------------------------------------------------
 
     var TEXTES_LANGUE = {

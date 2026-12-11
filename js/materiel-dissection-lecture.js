@@ -61,8 +61,8 @@
         { k: 'souscritere', nom: 'Élément observable', aide: 'Un sous-critère', precision: 'Ce que tu regardes dans toutes les copies pour juger du critère', groupe: 'Les critères' },
         // Relais du 12 nov. 2026, 11 h 25, point 3 (mots de Grégoire, 11 h 11) : un exemple de forme, « Points » posé sur un « / 10 ».
         { k: 'ponderation', nom: 'Pondération', aide: 'Le poids d’un critère', precision: 'Sur combien il se note (par ex. « / 10 »)', groupe: 'Les critères' },
-        // #1098 (Grégoire, 9 déc. 2026, 18 h 16) : une ligne de calcul de la langue devient un critère algorithmique. Nom, aide
-        // et précision PROPOSÉS par Claude Code (nuit du 9 au 10 déc.) : ils reviennent à Grégoire avant la fusion.
+        // #1098 (Grégoire, 9 déc. 2026, 18 h 16) : une ligne de calcul de la langue devient un critère algorithmique. Nom et aide
+        // validés par Grégoire le 10 déc. 2026 (16 h à 16 h 53) ; la précision, acceptée « telle quelle » le 10 déc. (19 h 26).
         { k: 'langue', nom: 'Calcul de la langue', aide: 'Une ligne qui compte les erreurs sur les mots', precision: 'Elle devient un critère algorithmique (par ex. « erreurs ___ / mots ___ »)', groupe: 'Les critères' },
         { k: 'descripteur', nom: 'Descripteur', aide: 'Ce que tu vois dans une copie, à un niveau donné', precision: 'Une réponse possible à la question du critère (une seule vaut pour une copie)', groupe: 'Les réponses' },
         { k: 'points', nom: 'Points', aide: 'Les points d’une réponse', precision: 'Ce qu’elle vaut, en chiffres (par ex. « 3 », « 4-5 »)', groupe: 'Les réponses' },
@@ -599,7 +599,7 @@
         }).filter(Boolean);
     };
 
-    /** Le nom du critère : ce qui précède le deux-points (« Langue : … »), s'il ne nomme pas une donnée ; sinon « Langue » (PROPOSÉ). */
+    /** Le nom du critère : ce qui précède le deux-points (« Langue : … »), s'il ne nomme pas une donnée ; sinon « Langue » (validé G. 10 déc. 2026). */
     function nomDeLangue(t) {
         var m = propre(t).match(/^([^:;(]{1,40}?)\s*[:(]/);
         return m && !/erreur|faute|\bmots?\b|nombre|_/i.test(m[1]) ? m[1] : 'Langue';
