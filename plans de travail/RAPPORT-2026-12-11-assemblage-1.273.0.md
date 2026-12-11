@@ -1,6 +1,6 @@
-# Rapport : verdict WebKit de la 1.273.0 (rapport d'étape)
+# Rapport : verdict WebKit et mise en ligne de la 1.273.0
 
-Mandat : `plans de travail/MANDAT-2026-12-11-assemblage-1.273.0.md`. Écrit le 11 déc. 2026 à 14 h (Toronto) par la session du Mac. **Rien n'est en ligne, `main` n'a pas bougé (7f465c1).**
+Mandat : `plans de travail/MANDAT-2026-12-11-assemblage-1.273.0.md`. Écrit le 11 déc. 2026 à 14 h (Toronto) par la session du Mac. Complété le 11 déc. à 18 h 30 (Toronto). **La 1.273.0 est sur `main` et en ligne** (`360c4ae3b`, voir §5).
 
 ## 1. Ouverture
 
@@ -33,6 +33,18 @@ Les libellés neufs sont ceux que Grégoire a validés (Nouvelles 1.273, points 
 
 `parcours-4-recevoir-et-rendre` : l'essai « voie sans fichier » a figé (coupé à 7 min), mémoire libre 82 % → 57 %, 63 % ensuite, compresseur à 1,9 M pages, sans redescente. Même gel que les 8 et 10 déc. (il suit la mémoire accumulée, pas un banc). La garde (60 %) n'a pas été forcée. Restent 55 bancs, puis le verdict : un redémarrage du Mac est demandé avant de reprendre.
 
+## 3 bis. Fin du balayage (après le redémarrage)
+
+Les 55 bancs restants joués de 13 h 55 à 14 h 22 : **192 / 192**. Deux rouges, tous deux à la base (`parcours-8-commentaires` 820 px, `profil-942-lecon-manquee`) ; deux seconds essais (`parcours-fleches`, `tampons-masques-bibliotheque-1216`). Aucun rouge neuf. Relevé : `~/Library/Caches/labo-codex-verdict/assemblage-1.273.0/balayage.tsv`.
+
 ## 4. Verdict
 
-Pas commencé. Sommet à juger : celui de la branche après ce rapport.
+Verdict WebKit complet sur `360c4ae3b`, de 14 h 23 à 17 h 02, en 20 morceaux : **code 0, 2 169 essais, 2 125 verts, 26 au second essai, 18 rouges tous connus (aucun nouveau), 67 sautés, aucun non joué.** Deux rouges de la base sont repassés au vert (`carte-aide-materiel` I1, `nous-faisons-evaluer` 1180 × 820). Jugement : `~/Library/Caches/labo-codex-verdict/assemblage-1.273.0/jugement-360c4ae3b.txt`.
+
+## 5. Mise en ligne
+
+Sur le feu vert de Grégoire (le 11 déc. : vert avec des rouges connus seulement, en ligne sans attendre). `main` avancé en avance rapide de `7f465c1c7` à `360c4ae3b`, poussé à 17 h 03 depuis `../labo-codex-1.273.0`. Netlify : déploiement `6b1c73215ee56b543cba1507`, `commit_ref` `360c4ae3b`, publié à 17 h 03 ; son permalien sert `version.json` 1.273.0, build `1211-1228` ; `index.html`, `js/changelog-data.js`, `js/main.js`, `styles.css`, `js/config.js` comparés octet pour octet (vérifié à 18 h 20). Le bandeau du passage vers app.luciole.education est rallumé (`migrationEnCours: true`).
+
+La session du Mac (Fable) s'est arrêtée sur sa limite d'usage juste après le push ; ce §3 bis, le §4, le §5 et le relais ont été écrits ensuite par une autre session, d'après les relevés du cache.
+
+**Non jugé** : Safari réel et l'iPad ; `app.codexnumeris.org` lui-même (derrière Cloudflare Access) ; le verdict de GitHub.

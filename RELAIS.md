@@ -7,6 +7,15 @@
 
 ---
 
+## 11 DÉC. 2026, 18 H 30 (Claude Code) : **1.273.0 SUR `main` ET EN LIGNE — « L’enseignement, les centres d’aide et les services adaptés, dans une même application »** — verdict WebKit complet du Mac VERT sur `360c4ae3b`
+
+**Le travail le plus récent vit sur `main`.** `main` avancé en avance rapide de `7f465c1c7` à `360c4ae3b` (`assemblage/1.273.0-2026-12-11`, le sommet jugé), poussé le 11 déc. à 17 h 03 depuis `../labo-codex-1.273.0`, sur le feu vert de Grégoire (en ligne sans attendre si le verdict ne porte que des rouges connus). Netlify : déploiement `6b1c73215ee56b543cba1507`, `commit_ref` `360c4ae3b`, publié à 17 h 03 ; son permalien sert `version.json` 1.273.0, build `1211-1228` ; cinq fichiers comparés octet pour octet. Le bandeau du passage vers app.luciole.education est RALLUMÉ (`migrationEnCours: true`). Puis ce relais et le rapport, en avance rapide.
+
+- **Ce qui part** : les demandes n° 117 à 122 (la n° 119 remplace la n° 112), les commits tardifs des n° 102, 106 et 110, le bandeau du passage et la salutation de l'accueil. Nouvelles validées par Grégoire (« tel quel », 11 déc., 12 h 27). Rapport : `plans de travail/RAPPORT-2026-12-11-assemblage-1.273.0.md`.
+- **Balayage** : 192 / 192 bancs, aucun rouge neuf ; trois retouches de banc par délégation (règle 18, point 2 : `5b769b7f7`, `64153eca1`, `9f742c633`). **Verdict WebKit complet** sur `360c4ae3b` : code 0, 2 169 essais, 2 125 verts, 26 au second essai, **18 rouges tous connus**, 67 sautés.
+- La session du Mac s'est arrêtée sur sa limite d'usage juste après le push ; le rapport final et ce relais viennent d'une autre session, d'après les relevés du cache.
+- **Non jugé** : Safari réel et l'iPad ; `app.codexnumeris.org` lui-même (derrière Cloudflare Access) ; le verdict de GitHub.
+
 ## 11 DÉC. 2026, 5 H (Claude Code) : **1.272.0 SUR `main` ET EN LIGNE — « Un centre d'aide, et les codes d'une copie en orthopédagogie »** — verdict WebKit complet du Mac VERT sur `5e368bea6`
 
 **Le travail le plus récent vit sur `main`.** `main` avancé en avance rapide de `4ef52e342` à `5e368bea6` (`assemblage/1.272.0-2026-12-10`, le sommet jugé), poussé le 11 déc. à 4 h 42 depuis `../labo-codex-1.272.0` (`git push origin <sha>:refs/heads/main`), sur l'accord écrit de Grégoire (« oui on pousse », « feu vert pour la mise en ligne »). Aucun `--no-verify`. Netlify : déploiement `6b1bc59b42769ba84ad5819d`, `commit_ref` `5e368bea6`, publié à 4 h 43 ; son permalien sert `version.json` 1.272.0, build `1210-1849` ; cinq fichiers comparés octet pour octet. Le bandeau du déménagement reste masqué (rien ne change depuis la 1.271.1). Puis ce relais et le rapport, en avance rapide.
