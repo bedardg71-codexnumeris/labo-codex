@@ -306,6 +306,7 @@
     let _codesBrouillon = null;     // lot 4 : les lignes de la grille de codes en cours de saisie ({ lignes, seuil }), ou null (celles du service)
     let _annulation = null;         // l'observation dont on a demandé l'annulation : elle se fait au second geste
     let _message = null;            // { type: 'succes' | 'erreur', texte }
+    let _bilanEchec = false;        // lot G : la copie du bilan a échoué, son texte se montre à sélectionner
     let _focus = null;              // l'id à qui rendre le focus après le rendu
 
     const DS = () => window.DossiersService;
@@ -368,8 +369,8 @@
         return `<div class="ortho-annonce" role="status" aria-live="polite"><p class="${classe}">${esc(_message.texte)}</p></div>`;
     }
 
-    /** L'onglet du bandeau auquel appartient un écran : 'dossiers' ou 'reglages'. */
-    function ongletDe(ecran) { return ecran === 'accueil' ? 'accueil' : (ECRANS_REGLAGES.indexOf(ecran) !== -1 || ECRANS_REGLAGES_CENTRE_AIDE.indexOf(ecran) !== -1) ? 'reglages' : 'dossiers'; }
+    /** L'onglet du bandeau auquel appartient un écran : 'accueil', 'dossiers', 'reglages', ou 'bilan' (centre d'aide, lot G). */
+    function ongletDe(ecran) { return ecran === 'accueil' ? 'accueil' : ecran === 'bilan' ? 'bilan' : (ECRANS_REGLAGES.indexOf(ecran) !== -1 || ECRANS_REGLAGES_CENTRE_AIDE.indexOf(ecran) !== -1) ? 'reglages' : 'dossiers'; }
 
     /**
      * Un bouton d'une rangée. `actif` : l'onglet de l'écran affiché. `aria-current` : « page » sur l'écran même ; « true »
@@ -386,6 +387,10 @@
         return DS().lireService(service.coursId).dossiers.length > 0;
     }
 
+    /** « Bilan » (lot G, 11 déc. 2026) : au centre d'aide seulement, et si son module est chargé. */
+    function _avecBilan() { return _estCentreAide() && !!window.BilanCentreAide; }
+    function _boutonBilan(actif) { return _avecBilan() ? _boutonNav('bilan', window.BilanCentreAide.MOTS.onglet, actif, actif ? 'page' : '') : ''; }
+
     /**
      * La rangée du haut, dans le bandeau : « Accueil » (dès le premier dossier), « Dossiers », « Réglages du service ». Hors de la section de la vue (l'Aide,
      * ouverte par le menu), aucun onglet n'est actif : chacun y ramène. Pure (lit l'état de la vue).
@@ -398,7 +403,8 @@
         return `<div class="navigation-boutons">
             ${avecAccueil ? _boutonNav('accueil', 'Accueil', ici && onglet === 'accueil', ici && onglet === 'accueil' ? 'page' : '') : ''}
             ${_boutonNav('dossiers', M().ongletDossiers, ici && onglet === 'dossiers', ici && onglet === 'dossiers' ? (_ecran === 'dossiers' ? 'page' : 'true') : '')}
-            ${_boutonNav('processus', M().ongletReglages, ici && onglet === 'reglages', ici && onglet === 'reglages' ? 'true' : '')}</div>`;
+            ${_boutonNav('processus', M().ongletReglages, ici && onglet === 'reglages', ici && onglet === 'reglages' ? 'true' : '')}
+            ${_boutonBilan(ici && onglet === 'bilan')}</div>`;
     }
 
     /** La deuxième rangée : sous « Réglages du service » seulement ; sous « Dossiers », rien. Pure. */
@@ -973,7 +979,8 @@
                 centreAide: _estCentreAide(), trimestreId: _trimestreCale() });
         }
         const ecrans = { dossier: () => _ecranDossierHTML(service, range), processus: () => _ecranProcessusHTML(range), echelle: () => _ecranEchelleHTML(range), codes: () => _ecranCodesHTML(range),
-            interventions: () => _ecranInterventionsHTML(range), cours: () => _ecranCoursHTML(range) };
+            interventions: () => _ecranInterventionsHTML(range), cours: () => _ecranCoursHTML(range),
+            bilan: () => window.BilanCentreAide.construire(service, range, { esc, echecCopie: _bilanEchec }) };
         return (ecrans[_ecran] || (() => _ecranDossiersHTML(service, range)))();
     }
 
@@ -987,6 +994,7 @@
         // n'aurait rien à montrer, et c'est dans « Dossiers » qu'on crée le premier), la vue s'ouvre sur « Dossiers ».
         if (_ecran === 'accueil' && (!window.AccueilOrtho || !range.dossiers.length)) _ecran = 'dossiers';
         if (_ecran === 'cours' && !_estCentreAide()) { _ecran = 'processus'; _formulaire = null; }
+        if (_ecran === 'bilan' && !_avecBilan()) { _ecran = 'dossiers'; _formulaire = null; }   // « Bilan » n'existe qu'au centre d'aide (lot G)
         if (_ecran === 'codes' && _estCentreAide()) { _ecran = 'processus'; _formulaire = null; }   // « Codes » n'existe qu'aux services adaptés (lot B)   // « Cours » n'existe qu'au centre d'aide
         const corps = _corpsHTML(service, range);
         // `data-ortho-ecran` et `data-ortho-formulaire` : le TYPE d'écran, lu par le journal du rapport « Signaler » (js/rapport-bug.js). Des mots de code, jamais une donnée.
@@ -1038,13 +1046,32 @@
     }
 
     function aller(ecran) {
-        _ecran = ecran === 'accueil' ? 'accueil' : _ecransReglages().indexOf(ecran) !== -1 ? ecran : 'dossiers';
-        _semaine = 0;
+        _ecran = ecran === 'accueil' ? 'accueil' : (ecran === 'bilan' && _avecBilan()) ? 'bilan' : _ecransReglages().indexOf(ecran) !== -1 ? ecran : 'dossiers';
+        _semaine = 0; _bilanEchec = false;
         if (_requetes && typeof _requetes.montrer === 'function') _requetes.montrer();
         _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null; _codesBrouillon = null;
         _focus = 'ortho-titre';
         rendre();
         window.scrollTo(0, 0);
+    }
+
+    /**
+     * « Copier le bilan » (centre d'aide, lot G) : le bilan du trimestre en texte, au presse-papiers. Sans presse-papiers
+     * (navigateur qui le refuse), le texte se montre à l'écran, à sélectionner.
+     */
+    async function copierBilan() {
+        const service = _service();
+        if (!service || !service.coursId || !service.trimestreId || !_avecBilan()) return;
+        const B = window.BilanCentreAide;
+        const texte = B.enTexte(B.calculer(DS().lireService(service.coursId), service.trimestreId), { nomService: service.nom, nomTrimestre: service.nomDuTrimestre });
+        let copie = false;
+        try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { await navigator.clipboard.writeText(texte); copie = true; }
+        } catch (e) { copie = false; }
+        _bilanEchec = !copie;
+        _dire(copie ? 'succes' : 'erreur', copie ? B.MOTS.copie : B.MOTS.echecCopie);
+        _focus = copie ? 'ortho-btn-copier-bilan' : 'ortho-bilan-texte';
+        rendre();
     }
 
     /** la semaine précédente ou suivante de l'agenda de l'accueil. */
@@ -1515,7 +1542,7 @@
         ouvrirIntervention, choisirSuggestion, ajouterIntervention, ouvrirTerminer, terminerIntervention, reprendreIntervention, rattacherSeance,
         ouvrirProcessus, enregistrerProcessus, ajouterNiveau, retirerNiveau, enregistrerEchelle,
         ouvrirNom, enregistrerNom,
-        poserCoursEleve, ouvrirCours, enregistrerCours,
+        poserCoursEleve, ouvrirCours, enregistrerCours, copierBilan,
         ajouterCode, retirerCode, enregistrerCodes, ouvrirReleve, enregistrerReleve, confirmerAnnulationReleve
     };
 })();

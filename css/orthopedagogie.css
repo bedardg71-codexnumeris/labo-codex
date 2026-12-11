@@ -879,6 +879,42 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     white-space: nowrap;
 }
 
+/* ---------- Centre d'aide, lot G : les tableaux du bilan du trimestre ---------- */
+
+.ortho-table-bilan {
+    width: 100%;
+    max-width: 640px;
+    border-collapse: collapse;
+    margin: 8px 0;
+    color: var(--texte-principal);
+}
+
+.ortho-table-bilan th,
+.ortho-table-bilan td {
+    padding: 6px 8px;
+    border-top: 1px solid var(--bordure-claire);
+    text-align: left;
+    vertical-align: baseline;
+    overflow-wrap: anywhere;
+}
+
+.ortho-table-bilan thead th {
+    border-top: 0;
+    font-weight: 600;
+}
+
+.ortho-table-bilan tbody th {
+    font-weight: normal;
+}
+
+.ortho-table-bilan td,
+.ortho-table-bilan thead th:not(:first-child) {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
 /* ---------- iPad en portrait et plus étroit ---------- */
 
 @media (max-width: 900px) {

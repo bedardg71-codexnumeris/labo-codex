@@ -104,6 +104,9 @@
         return (cal && (cal.finTrimestre || cal.finCours)) ? String(cal.finTrimestre || cal.finCours) : '';
     }
 
+    /** Le nom d'un trimestre (« Automne 2026 »), ou ''. */
+    function _nomDuTrimestre(trimestre) { return (trimestre && trimestre.nom) ? String(trimestre.nom) : ''; }
+
     /* ------------------------------------------------------------------ Les requêtes de la vue */
 
     const requetes = {
@@ -120,6 +123,8 @@
                 // Lot C : le trimestre actif, sur lequel l'épisode d'un centre d'aide se cale, et la fin d'un trimestre.
                 trimestreId: trimestre && trimestre.id ? String(trimestre.id) : null,
                 finDuTrimestre: _finDuTrimestre,
+                // Lot G (bilan du trimestre) : le nom du trimestre actif, pour le titre du bilan.
+                nomDuTrimestre: _nomDuTrimestre(trimestre),
                 nom: String(cours.nomCours || cours.nom || _nature()),
                 eleves: eleves.filter(Boolean).map(e => ({ da: e.da == null ? '' : String(e.da), nom: String(e.nom || ''), prenom: String(e.prenom || '') }))
                     .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'))
