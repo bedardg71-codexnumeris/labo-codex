@@ -138,3 +138,4 @@ Jugement (`juger 20`) : **2 163 essais, 2 112 verts, 32 au second essai, 19 roug
 3. `ortho-menu-vue-orthopedagogie` 112 : intermittent, 3 sur 42 sur l'assemblage, 3 sur 41 sur `main`.
 4. Le commentaire de l'entrée 1.272 de `js/changelog-data.js` dit encore « proposés » pour des lignes que Grégoire a validées (« Tel quel », 10 déc.) : à mettre à jour à la prochaine release.
 5. Mémoire du Mac : un second verdict sans redémarrage perd neuf points dès le 1b (mesuré deux fois, 19 h 15 et 22 h 26). Un verdict par redémarrage.
+6. Demandes GitHub n° 102 à 116, lues le 11 déc. à 4 h 55, aucune fermée à la main : onze dans `main` et affichées « fusionnées » (103, 104, 105, 107, 108, 109, 111, 113, 114, 115, 116) ; la n° 112 affichée « fusionnée » d'office parce que ses commits sont dans l'histoire, alors que `6e7c01c31` en retire le contenu (la 1.273 demandera une demande neuve, qui défait ce retrait) ; les n° 102, 106 et 110, brouillons, ouvertes et hors de `main`.
