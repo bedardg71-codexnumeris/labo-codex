@@ -1,9 +1,9 @@
-# ESSAI (11 déc. 2026) : le banc parcours-7 de la 1.272.0, entier, sur un Mac Intel de GitHub, pour vérifier le
+# ESSAI (11 déc. 2026) : le banc parcours-7, entier, avec le correctif de l'étape 6, sur un Mac Intel de GitHub, pour vérifier le
 # correctif du menu des grilles (PR n° 108) là où le défaut paraissait. Branche d'essai seulement ; jamais à fusionner.
 name: Essai parcours-7 (macOS Intel)
 on:
   push:
-    branches: [essai/parcours-7-intel-1.272]
+    branches: [essai/parcours-7-etape-6-intel]
 jobs:
   essai:
     runs-on: macos-15-intel
