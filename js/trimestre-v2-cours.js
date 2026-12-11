@@ -192,8 +192,9 @@ function chargerDropdownCoursV2() {
         return texte || `Cours ${c.id || 'sans identifiant'}`;
     };
 
-    // #842 (12 sept. 2026) : le mot de l'option vide suit le contexte actif, depuis le point unique.
-    select.innerHTML = '<option value="">' + echapperHtml(motsNatureContexteActif().choisirObjet) + '</option>';
+    // #848 (a) (11 déc. 2026) : le menu liste les cours ET les services ; son option vide nomme ce choix,
+    // quel que soit le contexte actif (même règle que #846). Mots de Grégoire, 11 déc., 7 h 33.
+    select.innerHTML = '<option value="">Sélectionner un cours ou un service...</option>';
 
     // Toutes les descriptions de cours, sans distinction de période.
     let coursAfficher = [...tousCours];

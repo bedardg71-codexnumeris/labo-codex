@@ -24,6 +24,9 @@
    Consigne du 12 sept. 2026, 10 h 25 (#846) : un mot qui nomme un CHOIX possible ne suit pas
    le contexte. Le champ 2 du groupe-cours (« Cours ou service ») et son option vide ont quitté
    cette table : on peut y choisir un cours comme un service, quel que soit le contexte actif.
+   #848 (a) (11 déc. 2026) : le menu de Cadre › Cours suit la même règle (son option vide, son
+   libellé et son état vide disent « un cours ou un service », écrits dans index.html et
+   trimestre-v2-cours.js) ; `choisirObjet` a quitté cette table.
 
    Chargé juste après db.js : tout module qui écrit une nature à l'écran le trouve.
    =============================== */
@@ -44,7 +47,6 @@ const MOTS_NATURE = Object.freeze({
         profil: 'Profil enseignant',     // Cadre › Enseignant·e, sélecteur
         choisirPersonne: 'Sélectionner un enseignant·e', // option vide du sélecteur de profil (v2-selectEnseignant)
         choisirPersonneGC: '— Choisir un enseignant —',   // option vide du champ 5 du groupe-cours (v2-gc-enseignant)
-        choisirObjet: 'Sélectionner un cours...',        // option vide du menu Cours du Cadre (v2-selectCours)
         nouveau: 'Nouveau cours',                         // titre du formulaire (création)
         modifier: 'Modifier le cours',                    // titre du formulaire (édition)
         dupliquer: 'Dupliquer le cours',                  // titre du formulaire (duplication)
@@ -68,7 +70,6 @@ const MOTS_NATURE = Object.freeze({
         profil: 'Profil orthopédagogue',
         choisirPersonne: 'Sélectionner un·e orthopédagogue',
         choisirPersonneGC: '— Choisir un·e orthopédagogue —',
-        choisirObjet: 'Sélectionner un service...',
         nouveau: 'Nouveau service',
         modifier: 'Modifier le service',
         dupliquer: 'Dupliquer le service',
@@ -95,7 +96,6 @@ const MOTS_NATURE = Object.freeze({
         profil: 'Profil accompagnateur·rice',                                               // C7
         choisirPersonne: 'Sélectionner un·e accompagnateur·rice',                           // C8
         choisirPersonneGC: '— Choisir un·e accompagnateur·rice —',                          // C9
-        choisirObjet: 'Sélectionner un service...',
         nouveau: 'Nouveau service',
         modifier: 'Modifier le service',
         dupliquer: 'Dupliquer le service',
