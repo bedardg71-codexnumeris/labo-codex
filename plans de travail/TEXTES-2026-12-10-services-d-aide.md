@@ -55,8 +55,25 @@ Conséquence mécanique, PROPOSÉE : l'Aide (Suivi › Rencontres) cite le bouto
 | S15 | Ouvrir ton service | titre du parcours assisté (Assistance, bulles) | Ouvrir ton service d’orthopédagogie |
 | S16 | Tu es à l'écran qui crée ton service. | première bulle du parcours | … ton service d’orthopédagogie. |
 
-## Reste à faire
+## Validés par Grégoire le 11 déc. à 8 h 47 (parcours assisté joué dans un centre d'aide)
 
-Joué dans un centre d'aide, le parcours cite encore les libellés et les notions des services adaptés (« processus »,
-« épisode de service », le champ du besoin) alors que l'écran dit « besoin », « Ce trimestre », « Précision » : il lit
-`VueOrthopedagogie.MOTS` et non les mots du type affiché. Lu dans le code, pas joué. À soumettre à Grégoire.
+Les bulles d'un service adapté ne changent pas. Les deux boutons de la bulle 3 sont cités sous le nom qu'ils portent à
+l'écran (« Ajouter un besoin », « Enregistrer le besoin »).
+
+| N° | Bulle | Service adapté (inchangé) | Centre d'aide |
+|---|---|---|---|
+| P1 | 3, titre | Un processus | Un besoin |
+| P2 | 3 | Un processus est ce que tu suis chez l'élève au fil du temps, par exemple « Réviser son texte ». | Un besoin est ce que tu suis chez l'élève au fil du temps, par exemple « Réviser son texte ». |
+| P3 | 3 | Écris le nom du processus, par exemple « Réviser son texte » | Écris le nom du besoin, par exemple « Réviser son texte » |
+| P4 | 4, confirmation | C'est fait : ton processus est enregistré. | C'est fait : ton besoin est enregistré. |
+| P5 | 4 | Un niveau dit où en est l'élève dans un processus, du plus bas au plus haut. | Un niveau dit où en est l'élève pour un besoin, du plus bas au plus haut. |
+| P6 | 6 | Un épisode de service est une période où tu suis l'élève. Il s'est ouvert avec le dossier. | Ce que tu inscris se range dans le trimestre en cours. |
+| P7 | 6 | Écris le besoin auquel elle répond, par exemple « Repérer ses erreurs d'accord sans aide » | Coche le besoin auquel elle répond |
+| P8 | 8 | Tu es devant la séance, dans le même épisode de service. | Tu es devant la séance, dans le même trimestre. |
+| P9 | 8 | Choisis un processus | Choisis un besoin |
+| P10 | 9 | Chaque processus montre le dernier niveau que tu as inscrit. | Chaque besoin montre le dernier niveau que tu as inscrit. |
+| P11 | 10 | L'épisode de service montre ton intervention, sa séance et ton observation. | Le trimestre montre ton intervention, sa séance et ton observation. |
+
+Banc : tests/integration/centre-d-aide-parcours.spec.js (Chromium, 1180 × 820 ; quatre mutations détectées). Non vu :
+WebKit, les autres tailles d'écran. Non traité : un dossier du centre d'aide sans rien d'inscrit ce trimestre, où la
+bulle 6 d'un service adapté ferait ouvrir un épisode (au centre d'aide, il s'ouvre tout seul à la première écriture).
