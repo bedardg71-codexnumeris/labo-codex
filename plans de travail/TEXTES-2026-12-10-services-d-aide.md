@@ -33,6 +33,15 @@ Deux conséquences mécaniques, PROPOSÉES : « Un service existe déjà dans ce
 d’orthopédagogie existe déjà… », le service existant pouvant être un centre d'aide) ; « Un service d’aide se crée ici en
 trois questions. » (fin de l'infobulle).
 
+## Validé par Grégoire le 11 déc. à 7 h 11
+
+| N° | Texte | Où | Avant |
+|---|---|---|---|
+| S13 | Créer mon service | bouton des trois questions, pour les deux types | Créer mon service d’orthopédagogie ; Créer mon centre d’aide |
+
+Conséquence mécanique, PROPOSÉE : l'Aide (Suivi › Rencontres) cite le bouton sous son nouveau nom. La phrase
+d'introduction du même écran (« Elle crée ensuite ton service d’orthopédagogie… ») n'a pas changé.
+
 ## Reste à faire
 
 Le parcours assisté « Ouvrir ton service » (Assistance) est écrit en entier pour l'orthopédagogie : il demande plus

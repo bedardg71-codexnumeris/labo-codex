@@ -230,8 +230,8 @@ for (const cas of [{ nom: '1180 × 820 (iPad couché)', width: 1180, height: 820
             await expect(bulle(page).locator('.parcours-bulle-ligne--geste:not(.est-faite)')).toHaveText('Écris le nom de ton service');
             await repondreAuxTroisQuestions(page);
             m = await tientEtNeCouvrePas(page, true);
-            expect(m.enValeur).toEqual(['Clique sur « Créer mon service d’orthopédagogie »']);
-            expect(m.texte).toContain('Clique sur « Créer mon service d’orthopédagogie »');
+            expect(m.enValeur).toEqual(['Clique sur « Créer mon service »']);
+            expect(m.texte).toContain('Clique sur « Créer mon service »');
             await page.locator('[data-action="creerMonService"]').click();
             await expect(page.locator('body')).toHaveClass(/vue-ortho/);
 

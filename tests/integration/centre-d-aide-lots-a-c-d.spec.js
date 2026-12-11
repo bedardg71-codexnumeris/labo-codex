@@ -66,7 +66,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await page.locator('#menu-vue-etendue').click();
             await page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' }).getByRole('button', { name: 'Commencer' }).click();
             await expect(page.locator('#suivi-rencontres')).toBeVisible();
-            await expect(page.locator('#rencontres-btnCreer')).toHaveText('Créer mon service d’orthopédagogie');
+            await expect(page.locator('#rencontres-btnCreer')).toHaveText('Créer mon service');
             // ↻ 10 déc. 2026 (services d'aide) : le type par défaut est « Services adaptés », avec sa spécialité, « Orthopédagogie » ;
             // la spécialité se retire quand on choisit « Centre d'aide ».
             await expect(page.locator('#rencontres-typeService label')).toHaveText(['Services adaptés', 'Centre d’aide']);
@@ -75,7 +75,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             if (CAPTURES) await page.screenshot({ path: path.join(CAPTURES, 'services-' + largeur.nom + '-trois-questions.png'), fullPage: true });
             await page.locator('input[name="rencontres-typeService"][value="centre-aide"]').check();
             await expect(page.locator('#rencontres-specialite-groupe')).toBeHidden();
-            await expect(page.locator('#rencontres-btnCreer')).toHaveText('Créer mon centre d’aide');
+            await expect(page.locator('#rencontres-btnCreer')).toHaveText('Créer mon service');   // ↻ 11 déc. 2026 : même bouton pour les deux types
             await expect(page.locator('#rencontres-intro-questions')).toContainText('centre d’aide');
             await page.locator('#rencontres-dateDebut').fill('2026-08-24');
             await page.locator('#rencontres-dateFin').fill('2026-12-18');

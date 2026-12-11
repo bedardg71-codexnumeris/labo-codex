@@ -218,7 +218,7 @@ function afficherTroisQuestions(conteneur, options) {
             </div>
             <div style="display: flex; gap: 10px; justify-content: flex-end;">
                 ${options.retourPossible ? '<button type="button" data-action="afficherRencontres" class="btn btn-secondaire">Annuler</button>' : ''}
-                <button type="button" data-action="creerMonService" class="btn btn-principal" id="rencontres-btnCreer">Créer mon ${mots.objetLong}</button>
+                <button type="button" data-action="creerMonService" class="btn btn-principal" id="rencontres-btnCreer">Créer mon ${mots.objet}</button>
             </div>
         </div>`;
 }
@@ -232,13 +232,13 @@ function _typeServiceTroisQuestions() {
     return coche && coche.value === 'centre-aide' ? 'centre-aide' : null;
 }
 
-/** La première phrase et le bouton suivent le type choisi : « … ton service d’orthopédagogie » ou « … ton centre d’aide ». */
+/** La première phrase suit le type choisi : « … ton service d’orthopédagogie » ou « … ton centre d’aide ». Le bouton, lui, dit
+ *  « Créer mon service » pour les deux types (mots de Grégoire, 11 déc. 2026, 7 h 11). */
 function changerTypeServiceTroisQuestions() {
     const mots = motsNature({ nature: 'service', typeService: _typeServiceTroisQuestions() });
     const intro = document.getElementById('rencontres-intro-questions');
     if (intro) intro.textContent = _introTroisQuestions(_optionsTroisQuestions, mots);
     const bouton = document.getElementById('rencontres-btnCreer');
-    if (bouton) bouton.textContent = 'Créer mon ' + mots.objetLong;
     const specialite = document.getElementById('rencontres-specialite-groupe');
     if (specialite) specialite.hidden = _typeServiceTroisQuestions() === 'centre-aide';
 }
