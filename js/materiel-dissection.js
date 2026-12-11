@@ -974,7 +974,7 @@
     // #1098 (Grégoire, 9 déc. 2026, 18 h 16) : une ligne de calcul de la langue, PROPOSÉE comme critère algorithmique.
     // Rien ne se crée sans le geste : « En faire un critère algorithmique » pose l'étiquette « Calcul de la langue » ;
     // « Laisser de côté » pose « À ignorer ». Les deux se changent comme toute étiquette. Le titre et les deux boutons : validés par
-    // Grégoire le 10 déc. 2026 (16 h à 16 h 53) ; la phrase de la proposition, la ligne d'état et la description, PROPOSÉES, restent à valider.
+    // Grégoire le 10 déc. 2026 (16 h à 16 h 53) ; la phrase de la proposition, les lignes d'état et la description, validées le 11 déc. (8 h 25).
     // ------------------------------------------------------------------
 
     var TEXTES_LANGUE = {
