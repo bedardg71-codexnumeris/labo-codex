@@ -260,7 +260,7 @@ test.describe('#476 volet 2 · caractérisation — grilles', () => {
         expect(r.msgs[0]).toEqual(['prompt-defaut', 'Grille source (copie)']);
         expect(r.copie.nom).toBe('NOM CHOISI');
         expect(r.copie.prefixeId).toBe('GRILLE');
-        expect(r.copie.auteur).toBe('Inconnu');            // profil CC absent → repli
+        expect(r.copie.auteur).toBe('Utilisateur·rice de Luciole');   // profil CC absent → le mot du « sans profil » (#1079, 2.115, 11 déc. 2026 ; avant : « Inconnu »)
         expect(r.copie.isDemo).toBe(false);
         // ✅ CONVERGÉ (D5) — provenance complète, `sourceId` compris. AVANT :
         // trois clés construites à la main, sans `sourceId` : on ne pouvait pas
@@ -290,7 +290,7 @@ test.describe('#476 volet 2 · caractérisation — grilles', () => {
         expect(r.n).toBe(2);
         expect(r.msgs).toEqual([]);                         // aucune sortie utilisateur
         expect(r.copie.nom).toBe('Grille source (copie)');  // nommerCopie, pas d'invite
-        expect(r.copie.auteur).toBe('Inconnu');
+        expect(r.copie.auteur).toBe('Utilisateur·rice de Luciole');
         expect(r.copie.isDemo).toBe(false);
         // ✅ CONVERGÉ (D5) — provenance complète, `sourceId` compris.
         expect(r.copie.inspireDe).toEqual(['auteur', 'date', 'nom', 'sourceId']);
@@ -340,7 +340,7 @@ test.describe('#476 volet 2 · caractérisation — grilles', () => {
         // tous ses champs. Dupliquer un exemple depuis la barre latérale rendait
         // une copie QU'ON NE POUVAIT TOUJOURS PAS MODIFIER, soit exactement ce que
         // le geste est censé débloquer.
-        expect(r.copie.auteur).toBe('Inconnu');
+        expect(r.copie.auteur).toBe('Utilisateur·rice de Luciole');
         expect(r.copie.isDemo).toBe(false);
         expect(r.copie.inspireDe).toEqual(['auteur', 'date', 'nom', 'sourceId']);
         expect(r.copie.metadata_cc).toBe('absent');
@@ -413,7 +413,7 @@ test.describe('#476 volet 2 · caractérisation — échelles', () => {
         expect(r.msgs[0]).toEqual(['prompt-defaut', 'Echelle source (copie)']);
         expect(r.copie.nom).toBe('NOM CHOISI');
         expect(r.copie.prefixeId).toBe('ECH');
-        expect(r.copie.auteur).toBe('Inconnu');
+        expect(r.copie.auteur).toBe('Utilisateur·rice de Luciole');
         expect(r.copie.isDemo).toBe(false);
         // ⚠ DIVERGENCE AVEC SA JUMELLE `dupliquerGrille` : celle-ci passe par
         // `BibliothequeUI.forgerInspireDe` (4 clés, dont `sourceId`), là où
@@ -439,7 +439,7 @@ test.describe('#476 volet 2 · caractérisation — échelles', () => {
         expect(r.n).toBe(2);
         expect(r.msgs).toEqual([]);
         expect(r.copie.nom).toBe('Echelle source (copie)');
-        expect(r.copie.auteur).toBe('Inconnu');
+        expect(r.copie.auteur).toBe('Utilisateur·rice de Luciole');
         expect(r.copie.isDemo).toBe(false);
         expect(r.copie.inspireDe).toEqual(['auteur', 'date', 'nom', 'sourceId']);
         expect(r.copie.dansBibliotheque).toBe(true);
@@ -479,7 +479,7 @@ test.describe('#476 volet 2 · caractérisation — échelles', () => {
         expect(r.copie.verrouille).toBe(false);
         // ✅ CONVERGÉ (D1 + D4 + D5) — même correctif que côté grilles : c'était
         // le même angle mort, sur la même voie « barre latérale ».
-        expect(r.copie.auteur).toBe('Inconnu');
+        expect(r.copie.auteur).toBe('Utilisateur·rice de Luciole');
         expect(r.copie.isDemo).toBe(false);
         expect(r.copie.inspireDe).toEqual(['auteur', 'date', 'nom', 'sourceId']);
         expect(r.copie.metadata_cc).toBe('absent');
@@ -536,7 +536,7 @@ test.describe('#476 volet 2 · caractérisation — cartouches', () => {
         expect(r.n).toBe(2);
         expect(r.copie.nom).toBe('Cartouche source (copie)');
         expect(r.copie.prefixeId).toBe('CART');
-        expect(r.copie.auteur).toBe('Inconnu');
+        expect(r.copie.auteur).toBe('Utilisateur·rice de Luciole');
         expect(r.copie.isDemo).toBe(false);
         expect(r.copie.inspireDe).toEqual(['auteur', 'date', 'nom', 'sourceId']);
         expect(r.copie.dansBibliotheque).toBe(true);
@@ -561,7 +561,7 @@ test.describe('#476 volet 2 · caractérisation — cartouches', () => {
         expect(r.n).toBe(2);
         expect(r.msgs).toEqual([]);
         expect(r.copie.nom).toBe('Cartouche source (copie)');
-        expect(r.copie.auteur).toBe('Inconnu');
+        expect(r.copie.auteur).toBe('Utilisateur·rice de Luciole');
         expect(r.copie.isDemo).toBe(false);
         expect(r.copie.inspireDe).toEqual(['auteur', 'date', 'nom', 'sourceId']);
         expect(r.copie.dansBibliotheque).toBe(true);
@@ -662,7 +662,7 @@ test.describe('#476 volet 2 · caractérisation — productions', () => {
         expect(r.copie.titre).toBe('Prod source (copie)');
         expect(r.copie.activite).toBe('Activite');
         expect(r.copie.description).toBe('Desc');
-        expect(r.copie.auteur).toBe('Inconnu');
+        expect(r.copie.auteur).toBe('Utilisateur·rice de Luciole');
         expect(r.copie.isDemo).toBe(false);
         expect(r.copie.inspireDe).toEqual(['auteur', 'date', 'nom', 'sourceId']);
         // #489 (15 oct. 2026) : le verrou d'une production entière est retiré, la copie ne porte plus le champ.
@@ -692,7 +692,7 @@ test.describe('#476 volet 2 · caractérisation — productions', () => {
         expect(r.copie.titre).toBe('Prod source (copie)');
         expect(r.copie.activite).toBe('Activite');
         expect(r.copie.description).toBe('Desc');
-        expect(r.copie.auteur).toBe('Inconnu');
+        expect(r.copie.auteur).toBe('Utilisateur·rice de Luciole');
         expect(r.copie.isDemo).toBe(false);
         expect(r.copie.inspireDe).toEqual(['auteur', 'date', 'nom', 'sourceId']);
         expect(r.copie.dansBibliotheque).toBe(true);
@@ -787,7 +787,7 @@ test.describe('#476 volet 2 · caractérisation — pratiques', () => {
         expect(r.msgs[0]).toEqual(['prompt-defaut', 'Pratique source (copie)']);
         expect(r.copie.nom).toBe('NOM CHOISI');
         expect(r.copie.prefixeId).toBe('pratique');
-        expect(r.copie.auteur).toBe('Inconnu');
+        expect(r.copie.auteur).toBe('Utilisateur·rice de Luciole');
         expect(r.copie.isDemo).toBe(false);
         expect(r.copie.inspireDe).toEqual(['auteur', 'date', 'nom', 'sourceId']);
         expect(r.copie.dansBibliotheque).toBe(true);
@@ -812,7 +812,7 @@ test.describe('#476 volet 2 · caractérisation — pratiques', () => {
         expect(r.n).toBe(2);
         expect(r.msgs).toEqual([]);
         expect(r.copie.nom).toBe('Pratique source (copie)');
-        expect(r.copie.auteur).toBe('Inconnu');
+        expect(r.copie.auteur).toBe('Utilisateur·rice de Luciole');
         expect(r.copie.isDemo).toBe(false);
         expect(r.copie.inspireDe).toEqual(['auteur', 'date', 'nom', 'sourceId']);
         expect(r.copie.dansBibliotheque).toBe(true);
@@ -856,7 +856,7 @@ test.describe('#476 volet 2 · caractérisation — pratiques', () => {
         // `pratiques-gestion.js` n'était pas dans la liste surveillée par la
         // sentinelle CO-24, d'où l'oubli.
         expect(r.copie.nom).toBe('Pratique source (copie)');
-        expect(r.copie.auteur).toBe('Inconnu');
+        expect(r.copie.auteur).toBe('Utilisateur·rice de Luciole');
         expect(r.copie.isDemo).toBe(false);
         expect(r.copie.inspireDe).toEqual(['auteur', 'date', 'nom', 'sourceId']);
         expect(r.copie.aDateCreation).toBe(true);

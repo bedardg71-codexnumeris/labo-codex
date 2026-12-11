@@ -66,7 +66,7 @@ async function ajouterEchelleALaBibliotheque(echelle) {
         }
 
         // 🆕 Beta 95.4 : Obtenir l'auteur depuis le profil enseignant si non défini
-        const auteur = echelleSafe.auteur || (typeof obtenirProfilAuteurActifSync === 'function' ? obtenirProfilAuteurActifSync()?.auteur_original : null) || 'Inconnu';
+        const auteur = echelleSafe.auteur || (typeof obtenirProfilAuteurActifSync === 'function' ? obtenirProfilAuteurActifSync()?.auteur_original : null) || (typeof AUTEUR_SANS_PROFIL === 'string' ? AUTEUR_SANS_PROFIL : 'Inconnu');   // #1079 (2.115)
 
         const echelleBiblio = {
             ...echelleSafe,

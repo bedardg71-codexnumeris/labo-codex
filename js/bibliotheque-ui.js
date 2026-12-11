@@ -260,12 +260,13 @@
 
     /**
      * Retourne l'auteur de l'utilisateur actif depuis le profil enseignant
-     * actif (cc-license.js). Fallback « Inconnu » si indisponible.
+     * actif (cc-license.js). #1079 (2.115) : sans profil, le mot du point unique (« Utilisateur·rice de Luciole »).
      */
     BibliothequeUI.obtenirAuteurActif = function () {
-        if (typeof obtenirProfilAuteurActifSync !== 'function') return 'Inconnu';
+        var sansProfil = (typeof AUTEUR_SANS_PROFIL === 'string' ? AUTEUR_SANS_PROFIL : 'Inconnu');
+        if (typeof obtenirProfilAuteurActifSync !== 'function') return sansProfil;
         var profil = obtenirProfilAuteurActifSync();
-        return (profil && profil.auteur_original) || 'Inconnu';
+        return (profil && profil.auteur_original) || sansProfil;
     };
 
     // `ajouterOptgroupDemo` est parti avec le lot « Les deux parcours », partie 2 (9 nov. 2026, option a de

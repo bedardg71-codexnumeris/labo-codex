@@ -86,7 +86,7 @@ async function ajouterGrilleALaBibliotheque(grille) {
         }
 
         // 🆕 Beta 95.4 : Obtenir l'auteur depuis le profil enseignant si non défini
-        const auteur = grilleSafe.auteur || (typeof obtenirProfilAuteurActifSync === 'function' ? obtenirProfilAuteurActifSync()?.auteur_original : null) || 'Inconnu';
+        const auteur = grilleSafe.auteur || (typeof obtenirProfilAuteurActifSync === 'function' ? obtenirProfilAuteurActifSync()?.auteur_original : null) || (typeof AUTEUR_SANS_PROFIL === 'string' ? AUTEUR_SANS_PROFIL : 'Inconnu');   // #1079 (2.115)
 
         const grilleBiblio = {
             ...grilleSafe,

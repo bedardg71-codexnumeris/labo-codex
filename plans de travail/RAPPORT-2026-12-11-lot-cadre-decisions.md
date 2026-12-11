@@ -16,9 +16,9 @@ Décisions de Grégoire (11 déc., 7 h 26 à 8 h 18, Toronto), une par tour, à 
 
 #1290 (lecture seule voulue), #346, #1079 (2.27), note « Groupe associé ». Les fiches livrées en 1.272.0 par la PR n° 109 (#1300, #1299, #1289, #1063) sont cochées.
 
-## Arrêté, à remontrer à Grégoire
+## Codé après une seconde question (8 h 44)
 
-- **#1079 (2.115)** — « Utilisateur·rice de Luciole ». J'avais dit « trois endroits » : c'était faux. « Inconnu » sert d'auteur par défaut à une douzaine d'endroits (`cc-license.js`, `bibliotheque-ui.js`, les cinq `*-bibliotheque.js`, `grilles.js`, `partage-section.js`), les Nouvelles l'ont annoncé (« mention « Inconnu » »), et `cc-license.js` le reconnaît comme « pas d'auteur » (`valeursIgnorees`). Il couvre aussi un autre cas : l'auteur inconnu d'un matériel REÇU. Le changer touche ce qui voyage dans les fichiers partagés. Rien codé.
+- **#1079 (2.115)** — J'avais dit « trois endroits » : c'était faux. « Inconnu » servait d'auteur par défaut à une douzaine d'endroits et de valeur reconnue comme « pas d'auteur ». Décision précisée par Grégoire : ce que l'utilisateur partage SANS profil est signé « Utilisateur·rice de Luciole » ; « Inconnu » reste pour un matériel REÇU sans auteur. Un point unique, `AUTEUR_SANS_PROFIL` (`js/cc-license.js`), lu par les dix autres fichiers. Source et stock : les fichiers déjà partagés gardent « Inconnu », toujours reconnu comme « pas d'auteur » (`AUTEURS_NON_ATTRIBUES`) ; rien n'est réécrit. Les deux scripts d'audit et de réparation reconnaissent les deux mots. Les Nouvelles de l'époque (« mention « Inconnu » ») ne sont pas réécrites.
 
 ## Ce que j'ai décidé seul (à corriger en dix secondes si ça ne convient pas)
 
@@ -31,7 +31,7 @@ Décisions de Grégoire (11 déc., 7 h 26 à 8 h 18, Toronto), une par tour, à 
 
 ## Vérifié
 
-- Vitest complet : 3 rouges trouvés après le lot (classe CSS sans règle, cliquet de complexité 427 → 426, sentinelle u-hide), réglés ; les fichiers en cause et les sentinelles voisines sont verts. Le Vitest de la PR fait foi pour le passage complet.
+- Vitest complet vert après le dernier commit. En route : 3 rouges du lot (classe CSS sans règle, cliquet de complexité 427 → 426, sentinelle u-hide), puis 1 rouge vu par le Vitest de la PR (#616, une borne en caractères dans la sentinelle u-hide que j'avais retouchée) : réglés.
 - Break-tests : #1065, « Dupliquer », « Fermer » rougissent quand on retire leur garde.
 - Chromium : `bibliotheque-liste-1159` 16/16 (dont « Consulter » à 1440 et 820 px) ; 44 verts sur 47 parmi les bancs du Cadre. Les 3 rouges (`1028-archiver-copies:245`, `clore-et-alleger-un-trimestre:327`, `groupe-nomme-son-cours-872b`) rougissent aussi sur `main` : hors branche.
 - Safari et iPad : dus au Mac.

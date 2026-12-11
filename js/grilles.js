@@ -964,10 +964,10 @@ async function dupliquerGrille(grilleId) {
         return;
     }
 
-    // Auteur de l'utilisateur actif (CC BY) ; fallback « Inconnu » si pas défini
+    // Auteur de l'utilisateur actif (CC BY) ; sans profil, le mot du point unique (#1079, 2.115)
     const auteurActif = (typeof obtenirProfilAuteurActifSync === 'function'
         ? obtenirProfilAuteurActifSync()?.auteur_original
-        : null) || 'Inconnu';
+        : null) || (typeof AUTEUR_SANS_PROFIL === 'string' ? AUTEUR_SANS_PROFIL : 'Inconnu');
 
     // Créer la nouvelle grille. Elle devient un nouvel original de l'utilisateur,
     // avec trace d'origine `inspireDe` (respect CC BY quel que soit l'auteur source).
