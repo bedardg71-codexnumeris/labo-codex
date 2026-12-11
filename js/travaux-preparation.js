@@ -2503,9 +2503,9 @@
                 <div class="prep-header-bar">
                     <button class="btn btn-petit" data-action="travauxPreparation.fermer">&#x2190; Retour</button>
                     <div class="prep-header-nav">
-                        <button class="btn-icon" id="prep-btn-prec" data-action="travauxPreparation.fichierPrecedent">&#x2190;</button>
+                        <button class="btn-icon" id="prep-btn-prec" data-action="travauxPreparation.fichierPrecedent" title="Fichier pr\u00e9c\u00e9dent" aria-label="Fichier pr\u00e9c\u00e9dent">&#x2190;</button>
                         <div class="prep-header-carousel" id="prep-header-carousel"></div>
-                        <button class="btn-icon" id="prep-btn-suiv" data-action="travauxPreparation.fichierSuivant">&#x2192;</button>
+                        <button class="btn-icon" id="prep-btn-suiv" data-action="travauxPreparation.fichierSuivant" title="Fichier suivant" aria-label="Fichier suivant">&#x2192;</button>
                         <span id="prep-navigation" style="font-size:0.8rem; margin-left:6px;" class="texte-muted"></span>
                         <span id="prep-nb-ops" class="texte-muted" style="font-size:0.8rem; margin-left:4px;"></span>
                     </div>
@@ -2539,9 +2539,9 @@
                     <!-- Barre de zoom -->
                     <div class="prep-zoom-bar" id="prep-zoom-bar">
                         <button class="prep-btn-zoom" data-zoom="fit">Fit</button>
-                        <button class="prep-btn-zoom" data-zoom="0.5">50\u00a0%</button>
-                        <button class="prep-btn-zoom" data-zoom="1">100\u00a0%</button>
-                        <button class="prep-btn-zoom" data-zoom="1.5">150\u00a0%</button>
+                        <button class="prep-btn-zoom" data-zoom="0.5" title="Zoom 50\u00a0%" aria-label="Zoom 50\u00a0%">50\u00a0%</button>
+                        <button class="prep-btn-zoom" data-zoom="1" title="Zoom 100\u00a0%" aria-label="Zoom 100\u00a0%">100\u00a0%</button>
+                        <button class="prep-btn-zoom" data-zoom="1.5" title="Zoom 150\u00a0%" aria-label="Zoom 150\u00a0%">150\u00a0%</button>
                         <span class="prep-zoom-info" id="prep-zoom-info">100\u00a0%</span>
                     </div>
 
@@ -2549,7 +2549,7 @@
                     <div class="prep-palette prep-palette-etendu" id="prep-palette-outils" style="top:12px; left:12px;">
                         <div class="prep-palette-barre" data-drag="prep-palette-outils">
                             <span class="prep-palette-titre">Réglages spécifiques</span>
-                            <button class="prep-palette-toggle" data-action="travauxPreparation.togglePalette" data-param="outils">&#x2212;</button>
+                            <button class="prep-palette-toggle" data-action="travauxPreparation.togglePalette" data-param="outils" title="Replier la palette" aria-label="Replier la palette">&#x2212;</button>
                         </div>
                         <div class="prep-palette-contenu">
 
@@ -2730,7 +2730,13 @@
         if (!palette) return;
         palette.classList.toggle('replie');
         const btn = palette.querySelector('.prep-palette-toggle');
-        if (btn) btn.textContent = palette.classList.contains('replie') ? '+' : '\u2212';
+        if (btn) {
+            const replie = palette.classList.contains('replie');
+            btn.textContent = replie ? '+' : '\u2212';
+            // Le nom suit le geste (#1044) : « Replier la palette », puis « Déplier la palette » une fois repliée.
+            btn.title = replie ? 'D\u00e9plier la palette' : 'Replier la palette';
+            btn.setAttribute('aria-label', btn.title);
+        }
     }
 
     /**

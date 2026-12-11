@@ -1668,11 +1668,10 @@ function chargerTableauPresences(dateStr, estVerrouille) {
         const btnReinitCol = colonnePresenceTitre.querySelector('[data-action="reinitialiserSaisie"]');
         if (btnTous) {
             const libelle = `Mettre tout le monde présent (${nombrePeriodesSeance} périodes)`;
+            // #1044 (Grégoire, 9 déc. 2026) : le bouton dit « Tous présents » en mots ; le nombre de périodes
+            // passe dans l'infobulle seulement. Son nom est son mot (pas d'aria-label qui le contredirait).
             btnTous.title = libelle;
-            btnTous.setAttribute('aria-label', libelle);
             btnTous.disabled = !!estVerrouille;
-            const visible = btnTous.querySelector('span[aria-hidden="true"]');
-            if (visible) visible.textContent = `✓ ${nombrePeriodesSeance} pér.`;
         }
         if (btnReinitCol) btnReinitCol.disabled = !!estVerrouille;
     }

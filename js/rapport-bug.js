@@ -197,7 +197,7 @@ function ouvrirModalRapportsArchives() {
     const modalHTML = `
         <div id="modalRapportsArchives" class="modal-overlay actif" style="z-index: 10001;">
             <div class="modal-contenu modal-compact">
-                <button class="modal-fermer" data-action="fermerModalRapportsArchives"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
+                <button title="Fermer" aria-label="Fermer" class="modal-fermer" data-action="fermerModalRapportsArchives"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
                 <h3 class="modal-titre">Rapports archivés (${archives.length})</h3>
                 <div class="modal-section" id="listeRapportsArchives" style="max-height: 55vh; overflow-y: auto;">
                     ${listeHTML}
@@ -1009,7 +1009,7 @@ function ouvrirModalRapportBug() {
     const modalHTML = `
         <div id="modalRapportBug" class="modal-overlay actif" style="z-index: 10000;">
             <div class="modal-contenu" style="max-width: 700px;">
-                <button class="modal-fermer" data-action="fermerModalRapportBug"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
+                <button title="Fermer" aria-label="Fermer" class="modal-fermer" data-action="fermerModalRapportBug"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
                 <h3 class="modal-titre">Signaler un bug ou donner ton avis</h3>
 
                 <div class="modal-section">

@@ -36,6 +36,8 @@ describe('#783 · un seul gabarit pour l\'en-tête de la colonne Présence', () 
         expect(th).toContain('data-tooltip="presences-presence-col"');
         expect(th).toContain('data-action="tousPresents"');
         expect(th).toContain('data-action="reinitialiserSaisie"');
-        expect(th).toContain('<span aria-hidden="true">');
+        // #1044 (9 déc. 2026) : des mots à la place de ✓ et ↻.
+        expect(th).toContain('Tous présents');
+        expect(th).toContain('Tous absents');
     });
 });

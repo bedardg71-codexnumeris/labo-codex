@@ -746,7 +746,7 @@ function reassignerSelectionEval() {
     overlay.className = 'modal-overlay actif';
     overlay.innerHTML =
         '<div class="modal-contenu modal-compact" style="max-width: 560px;">' +
-            '<button class="modal-fermer" data-action="fermerOverlayParent"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>' +
+            '<button title="Fermer" aria-label="Fermer" class="modal-fermer" data-action="fermerOverlayParent"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>' +
             '<h3 class="modal-titre">Réassigner ' + ids.length + (ids.length > 1 ? ' copies' : ' copie') + '</h3>' +
             '<label for="reassigner-selection-cible" style="font-size: 0.85em; color: var(--texte-secondaire);">Production cible :</label>' +
             '<select id="reassigner-selection-cible" class="controle-form" style="margin: 4px 0 12px 0; width: 100%;">' +
@@ -927,7 +927,7 @@ function mettreSelectionALaCorbeille() {
     overlay.className = 'modal-overlay actif';
     overlay.innerHTML =
         '<div class="modal-contenu modal-compact" style="max-width: 480px;">' +
-            '<button class="modal-fermer" data-action="fermerOverlayParent"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>' +
+            '<button title="Fermer" aria-label="Fermer" class="modal-fermer" data-action="fermerOverlayParent"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>' +
             '<h3 class="modal-titre">Mettre ' + copies + ' à la corbeille ?</h3>' +
             '<div class="reassigner-recap">' + genererRecapCorbeilleHTML(recap) + '</div>' +
             '<div class="modal-actions" style="display:flex;gap:8px">' +
@@ -1978,7 +1978,7 @@ function ouvrirProprieteFichier(fichierId) {
     overlay.className = 'modal-overlay actif';
     overlay.innerHTML =
         '<div class="modal-contenu modal-compact" style="max-width: 520px;">' +
-            '<button class="modal-fermer" data-action="fermerOverlayParent"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>' +
+            '<button title="Fermer" aria-label="Fermer" class="modal-fermer" data-action="fermerOverlayParent"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>' +
             '<h3 class="modal-titre">Propri\u00e9t\u00e9s du fichier</h3>' +
             apercuHTML +
             '<div class="prop-fichier-definition" id="prop-fichier-definition"><span class="prop-fichier-definition-titre">' + echapperHtml(MOTS_DEFINITION_FICHIER.titre) + '</span><span>' + echapperHtml(MOTS_DEFINITION_FICHIER.lecture) + '</span></div>' +
@@ -2202,7 +2202,7 @@ function confirmerSuppressionFichier(fichierId, da) {
     overlay.className = 'modal-overlay actif';
     overlay.innerHTML = `
         <div class="modal-contenu modal-compact" style="max-width: 440px;">
-            <button class="modal-fermer" data-action="fermerOverlayParent"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
+            <button title="Fermer" aria-label="Fermer" class="modal-fermer" data-action="fermerOverlayParent"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
             <h3 class="modal-titre">Déplacer à la corbeille ?</h3>
             <p style="margin: 8px 0 16px 0; font-size: 0.9em;">
                 Déplacer le fichier de <strong>${echapperHtml(nomEtudiant)}</strong> à la corbeille ?<br>
@@ -3115,7 +3115,7 @@ async function supprimerFichierDefinitivement(id) {
     overlay.className = 'modal-overlay actif';
     overlay.innerHTML = `
         <div class="modal-contenu modal-compact" style="max-width: 440px;">
-            <button class="modal-fermer" data-action="fermerOverlayParent"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
+            <button title="Fermer" aria-label="Fermer" class="modal-fermer" data-action="fermerOverlayParent"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
             <h3 class="modal-titre">Supprimer définitivement ?</h3>
             <p style="margin: 8px 0 16px 0; font-size: 0.9em;">
                 ${phrasePortee}
@@ -3214,7 +3214,7 @@ async function viderTouteCorbeille() {
     overlay.className = 'modal-overlay actif';
     overlay.innerHTML = `
         <div class="modal-contenu modal-compact" style="max-width: 440px;">
-            <button class="modal-fermer" data-action="fermerOverlayParent"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
+            <button title="Fermer" aria-label="Fermer" class="modal-fermer" data-action="fermerOverlayParent"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
             <h3 class="modal-titre">Vider la corbeille ?</h3>
             <p style="margin: 8px 0 16px 0; font-size: 0.9em;">
                 Supprimer définitivement les <strong>${corbeille.length}</strong> fichier(s) de la corbeille ?
