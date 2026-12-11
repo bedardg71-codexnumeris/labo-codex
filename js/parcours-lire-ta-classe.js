@@ -947,6 +947,9 @@
             titre: T_P[5].titre,
             confirme: function () { return memoire.parLaGrille ? T_P[5].apresLaGrille.confirme : confirmation(5, T_P[5].confirme)(); },
             lieu: function () { return memoire.parLaGrille; },
+            // Revenue de Labo › Observation, l'étape dit le lieu et s'ouvre en haut de la page : le bouton que vise la
+            // flèche restait sous l'écran à 1180 × 820 (vers 970 px, mesuré le 11 déc. 2026). `amener` le pose sous l'en-tête.
+            amener: true,
             lieuVerbe: function () { return memoire.parLaGrille ? T_P[5].apresLaGrille.lieuVerbe : ''; },
             lignes: function () { return lignesDe(T_P[5].lignes); }
         }),

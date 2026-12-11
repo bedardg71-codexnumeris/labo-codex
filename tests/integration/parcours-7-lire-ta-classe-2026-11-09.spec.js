@@ -406,6 +406,12 @@ async function parcourir(page, { largeur, theme, designee }) {
     await expect(page.locator('#contenuProfilEtudiant [data-action="changerSectionProfil"][data-param="accompagnement"]')).toHaveAttribute('aria-current', 'true');
     const nouvelle = page.locator('#profil-contenu-dynamique [data-action="naviguerVersNouvelleIntervention"]', { hasText: '+ Nouvelle intervention' });
     await expect(nouvelle).toBeVisible();
+    // Le bouton que vise la flèche est à l'écran, en entier, sans que l'essai l'y amène (11 déc. 2026). Revenue de
+    // Labo › Observation, l'étape dit le lieu et s'ouvrait en haut de la page : à 1180 × 820, le bouton restait sous
+    // l'écran (vers 970 px). Le relevé des ouvertures ne le voyait que sur une machine lente (Mac Intel de GitHub) :
+    // ailleurs, l'essai quittait l'étape avant qu'elle soit jugée, et le `click` de Playwright défilait à sa place.
+    await expect(nouvelle, 'étape 6 : « + Nouvelle intervention » à l’écran avant le toucher').toBeInViewport({ ratio: 1 });
+    await flecheVers(page, '#profil-contenu-dynamique [data-action="naviguerVersNouvelleIntervention"].btn-principal', 'étape 6');
     await capture(page, `p7-etape-6-${suffixe}`);
     await nouvelle.click();
 
