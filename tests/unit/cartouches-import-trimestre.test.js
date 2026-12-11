@@ -117,7 +117,7 @@ function monter(initial) {
         obtenirTrimestres: () => TRIMESTRES,
         obtenirTrimestreId: () => 'h2026',
         obtenirToutesLesCartouchesBibliotheque: async () => (await db.get('bibliothequeCartouches')) || [],
-        alert: () => {}, confirm: () => true
+        alert: (m) => notifs.push({ type: 'alert', m }), confirm: () => true
     }, chargerScript('js/cartouche-correspondance.js', {}));   // #1144 : chargé avant cartouches.js, comme dans index.html
 
     return { win, db, notifs };
@@ -206,6 +206,17 @@ describe('Cartouches · import depuis un autre trimestre', () => {
         expect(ajoutee.grilleId).toBe('GRILLE_LOCALE');
         expect(ajoutee.criteres).toEqual([{ id: 'CR_neuf_1', nom: 'Structure' }]);
         expect(ajoutee.commentaires).toEqual({ CR_neuf_1_I: 'À retravailler.' });
+    });
+
+    it('2d · #1163 — la grille n\'est ni dans ce trimestre ni dans la bibliothèque : le message validé (10 déc. 2026), rien n\'est écrit', async () => {
+        const { win, db, notifs } = ctx;
+        await db.set('bibliothequeCartouches', [CARTOUCHE('CART_BIB', 'Fictive de la bibliothèque')]);   // security-ok: littéral de banc, aucune source externe
+        await win.ajouterCartoucheIndividuelle('CART_BIB', 'GRILLE_A25');
+        expect(notifs.filter((n) => n.type === 'alert').map((n) => n.m)).toEqual([
+            'La grille de cette cartouche n\'est ni dans ce trimestre ni dans ta bibliothèque. La cartouche ne peut pas être utilisée ici sans elle.'
+        ]);
+        expect(await db.get('cartouches_GRILLE_A25')).toBeNull();
+        expect(await db.get('h2026_grillesTemplates')).toEqual([]);
     });
 
     it('3 · réimporter la même cartouche est REFUSÉ par la garde d\'identité', async () => {

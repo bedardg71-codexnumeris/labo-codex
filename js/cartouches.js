@@ -4516,7 +4516,10 @@ async function ajouterCartoucheIndividuelle(id, grilleId) {
 
         // Les messages vivent HORS du mutateur : la file ne porte que l'écriture.
         if (grilleManquante) {
-            alert('Importe d\'abord la grille associée depuis la bibliothèque de grilles.');
+            // #1163 — depuis que la grille se dépose à l'arrivée, ce cas veut dire qu'elle n'est nulle part.
+            // Validé par Grégoire le 10 déc. 2026 (15 h 59), mot pour mot. Texte d'avant : « Importe d'abord la grille
+            // associée depuis la bibliothèque de grilles. », devenu faux (elle n'y est pas).
+            alert('La grille de cette cartouche n\'est ni dans ce trimestre ni dans ta bibliothèque. La cartouche ne peut pas être utilisée ici sans elle.');
             return;
         }
         if (nomEnConflit) {
