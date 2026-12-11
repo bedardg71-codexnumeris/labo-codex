@@ -57,6 +57,10 @@ assisté « Ouvrir ton service », écrit en entier pour l'orthopédagogie : **i
 Demande de Grégoire (10 déc., 16 h 04) : présenter, dans la description « À propos » de la 1.273, l'enseignement, les
 centres d'aide et les services adaptés comme intégrés dans Luciole.
 
+**11 déc., 8 h 55 : le premier paragraphe d'« À propos » (« Ce que fait l'application ») est récrit par Grégoire et
+VALIDÉ ; il est codé (`js/accueil.js`).** Il nomme déjà les trois usages : le paragraphe ci-dessous, proposé la veille
+et NON validé, ferait en partie doublon. À Grégoire de dire s'il le garde.
+
 Un paragraphe de plus, sur le modèle des cinq qui existent (un titre, quelques phrases, tutoiement) :
 
 > **Trois façons d'aider, un même outil**

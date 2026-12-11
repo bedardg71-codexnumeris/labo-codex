@@ -1627,7 +1627,7 @@ test.describe('Vue simple · elle ne nomme rien qui n\'existe pas', () => {
         await page.locator('#entete-menu-bouton').click();
         // ↻ 2 déc. 2026 (1.264.0) : la ligne « Vue d’orthopédagogie » ferme le menu, toujours offerte (6055e53a7 ; jugée par
         // ortho-menu-vue-orthopedagogie). Rien d'autre : ni parcours, ni démo, ni Assistance.
-        await expect(page.locator('#entete-menu-panneau > button:visible')).toHaveText([/^\s*Vue étendue\s*Toutes les fonctions\s*$/, /^\s*Vue d’orthopédagogie\s*Crée ton service d’orthopédagogie\s*$/]);
+        await expect(page.locator('#entete-menu-panneau > button:visible')).toHaveText([/^\s*Vue étendue\s*Toutes les fonctions\s*$/, /^\s*Vue des services d’aide\s*Crée ton service d’aide\s*$/]);   // ↻ 10 déc. 2026 (services d'aide, S3 et S5)
         await expect(page.locator('#entete-menu-panneau > :visible:not(button):not([role="separator"])')).toHaveCount(0);
         await expect(page.locator('#btn-assistance-menu')).toBeHidden();
         await page.keyboard.press('Escape');
@@ -1642,7 +1642,7 @@ test.describe('Vue simple · elle ne nomme rien qui n\'existe pas', () => {
         // En vue étendue, le menu habituel, puis sous un filet, « Vue simple » ; l'Assistance y est toujours.
         await basculer(page, 'etendue');
         await page.locator('#entete-menu-bouton').click();
-        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText([/Assistance/, /Explorer la démo/, /Aide/, /Signaler/, /Soutenir/, /Réglages/, /Vue simple\s*Ta notation seulement/, /Vue d’orthopédagogie/]);   // ↻ 2 déc. 2026 : la ligne toujours offerte
+        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText([/Assistance/, /Explorer la démo/, /Aide/, /Signaler/, /Soutenir/, /Réglages/, /Vue simple\s*Ta notation seulement/, /Vue des services d’aide/]);   // ↻ 2 déc. 2026 : la ligne toujours offerte ; ↻ 10 déc. : son nom (S3)
         await expect(page.locator('#entete-menu-panneau .entete-menu-filet:visible')).toHaveCount(2);   // ↻ 2 déc. 2026 : le filet des vues et celui de l'orthopédagogie
         expect(await page.evaluate(() => window.accompagnement.estActif())).toBe(true);
         expect(erreurs).toEqual([]);

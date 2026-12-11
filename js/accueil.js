@@ -128,7 +128,7 @@ function genererBanniereBienvenue(options) {
             <div class="apropos-colonnes">
                 <section>
                     <h3 class="apropos-intertitre">Ce que fait l’application</h3>
-                    <p>Préparer tes cours, saisir les présences, évaluer les travaux, gérer les notes : ces gestes professionnels te sont familiers ? Luciole les réunit dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux. Semaine après semaine, l’application t’offre un recul sur ta classe : tu vois non seulement comment ton groupe évolue et répond à ce que tu proposes, mais aussi où en est précisément chaque étudiant·e.</p>
+                    <p>Tu enseignes et tu prépares tes cours, saisis les présences, évalues les travaux et gères les notes ? Tu accompagnes des élèves dans un centre d’aide et tu planifies tes rencontres, notes leurs besoins et suis leurs progrès d’une session à l’autre ? Tu offres un service adapté et tu ouvres des dossiers, consignes tes interventions et documentes chaque épisode de service ? Luciole réunit ces gestes dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux. Semaine après semaine, l’application t’offre un recul sur ton travail : tu vois non seulement comment ton groupe ou les élèves que tu suis évoluent et répondent à ce que tu proposes, mais aussi où en est précisément chaque étudiant·e.</p>
                 </section>
                 <section>
                     <h3 class="apropos-intertitre">Une intelligence 100 % biologique : la tienne</h3>
@@ -156,7 +156,7 @@ function genererBanniereBienvenue(options) {
         </div>
     `;
     // La vue simple n'a pas de présences (Grégoire, 9 déc. 2026, 9 h 25) : la phrase les y tait ; le texte reste écrit une fois.
-    return o.vueSimple ? html.replace('saisir les présences, ', '') : html;
+    return o.vueSimple ? html.replace('saisis les présences, ', '') : html;
 }
 
 /**
