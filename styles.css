@@ -31331,3 +31331,88 @@ body.mode-clair {
     .deux-blocs-cartes > .deux-blocs-carte + .deux-blocs-carte { padding-left: 0; border-left: 0; padding-top: 18px; border-top: 1px solid var(--bordure-moyenne); }
     .deux-blocs-rangement-ligne { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 10px; }
 }
+
+/* ===============================
+   #1044 (Grégoire, 9 déc. 2026) : les boutons qui portent un MOT à la place d'une icône propre à l'app.
+   Critère : l'icône reste quand c'est une convention établie hors de l'app ; un mot la remplace quand elle
+   est propre à l'app ou ambiguë. Relevé : plans de travail/RELEVE-2026-12-08-boutons-icone-seule.md.
+   Les largeurs fixes des anciens boutons carrés cèdent à la largeur du mot ; la hauteur reste.
+   =============================== */
+
+/* Version de la palette des nœuds (carte) : « Compacte » ou « Étendue », le mot de la version où l'on va. Les palettes
+   d'Annoter et d'Évaluer gardent leurs deux pictos (Grégoire, 10 déc. : le mot bousculait leur largeur). */
+.planif-palette-version {
+    width: auto;
+    padding: 0 3px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1;
+    white-space: nowrap;
+}
+.planif-palette-version { border-color: var(--planif-couleur-bordure); }
+@media (pointer: coarse) {
+    .planif-palette-version { width: auto; min-width: 44px; padding: 0 8px; }
+}
+
+/* Calendrier › Trimestre : « Réinitialiser » en coin de bloc. Un mot ne grossit pas au survol. */
+#calendrier-trimestre .btn-reset-bloc {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.btn-reset-bloc:hover { transform: none; }
+
+/* Suivi › Groupe : « Voir le profil » dans l'en-tête de carte (fond foncé). */
+.btn-voir-profil {
+    width: auto;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+@media (pointer: coarse) {
+    .btn-voir-profil { width: auto; font-size: 0.85rem; }
+}
+
+/* Importer : « Séparer » dans l'en-tête d'un regroupement. */
+.pipeline-groupe-defaire {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* Annoter : « Voir le profil » près du nom de l'élève. */
+.btn-profil-rapide {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-primaire);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+    opacity: 0.85;
+}
+
+/* Labo : « Décharger » dans le bandeau du codex data. */
+.bandeau-labo-codex-data-fermer {
+    padding: 2px 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Carte : la corbeille du mémo (le « × » est réservé à « fermer »). */
+.planif-memo-corbeille {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    vertical-align: middle;
+    pointer-events: none;
+    background-color: currentColor;   /* la couleur du bouton, survol compris */
+    -webkit-mask: url('icons/icons8-trash.svg') center / contain no-repeat;
+    mask: url('icons/icons8-trash.svg') center / contain no-repeat;
+}

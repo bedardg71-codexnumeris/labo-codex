@@ -112,7 +112,7 @@ function rendreParcours() {
         var qt = qTrans[q];
         var actifT = p.questionsTransversales[qt.id] !== false;
         html.push('<div class="bilan-transversale">');
-        html.push('<button class="bilan-toggle' + (actifT ? ' actif' : '') + '" data-action="BilanReflexif.toggleTransversale" data-param="' + qt.id + '" title="' + (actifT ? 'D\u00e9sactiver' : 'Activer') + '"></button>');
+        html.push('<button class="bilan-toggle' + (actifT ? ' actif' : '') + '" data-action="BilanReflexif.toggleTransversale" data-param="' + qt.id + '" title="' + (actifT ? 'D\u00e9sactiver' : 'Activer') + '" aria-label="' + (actifT ? 'D\u00e9sactiver' : 'Activer') + '"></button>');
         html.push('<span class="bilan-transversale-texte"' + (actifT ? '' : ' style="opacity:.45"') + '>' + echapperHtml(qt.texte) + '</span>');
         html.push('</div>');
     }
@@ -177,7 +177,7 @@ function rendreQuestionParActiviteHTML(question, index, parcours) {
     var typeLabel = typeLabels[question.type] || question.type;
 
     html.push('<div class="bilan-question" style="' + (question.actif ? '' : 'opacity:.45') + '">');
-    html.push('<button class="bilan-toggle' + (question.actif ? ' actif' : '') + '" data-action="BilanReflexif.toggleQuestionParActivite" data-param="' + question.id + '" style="align-self:center;flex-shrink:0"></button>');
+    html.push('<button class="bilan-toggle' + (question.actif ? ' actif' : '') + '" data-action="BilanReflexif.toggleQuestionParActivite" data-param="' + question.id + '" title="' + (question.actif ? 'D\u00e9sactiver' : 'Activer') + '" aria-label="' + (question.actif ? 'D\u00e9sactiver' : 'Activer') + '" style="align-self:center;flex-shrink:0"></button>');
     html.push('<span class="bilan-question-num">' + lettre + ')</span>');
 
     if (etat.questionEnEdition === question.id) {

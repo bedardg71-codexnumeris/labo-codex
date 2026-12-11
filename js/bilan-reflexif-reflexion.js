@@ -20,6 +20,11 @@ var genId = BilanReflexifCore.genId;
 var sauvegarderReflexion = BilanReflexifCore.sauvegarderReflexion;
 var tronquer = BilanReflexifCore.tronquer;
 
+/** Le nom d'un interrupteur, selon ce qu'il fera (#1044 : ils n'en avaient aucun). */
+function nomBascule(actif) {
+    return actif ? 'D\u00e9sactiver' : 'Activer';
+}
+
 /* ===============================
    SECTION 3c : AUTO-RÉFLEXION DE L'ENSEIGNANT
    =============================== */
@@ -58,7 +63,7 @@ function rendreReflexion() {
     html.push('<span class="bilan-bloc-titre">Ma perception de l\u2019enseignement</span>');
     html.push('<span class="bilan-bloc-badge">' + nbActifA + ' question' + (nbActifA > 1 ? 's' : '') + ' miroir' + (nbActifA > 1 ? 's' : '') + '</span>');
     html.push('</div>');
-    html.push('<button class="bilan-toggle' + (blocA.actif ? ' actif' : '') + '" data-action="BilanReflexif.toggleBlocReflexion" data-param="blocA"></button>');
+    html.push('<button class="bilan-toggle' + (blocA.actif ? ' actif' : '') + '" data-action="BilanReflexif.toggleBlocReflexion" data-param="blocA" title="' + nomBascule(blocA.actif) + '" aria-label="' + nomBascule(blocA.actif) + '"></button>');
     html.push('</div>');
     html.push('<div class="bilan-bloc-body"' + (blocA.actif ? '' : ' style="display:none"') + '>');
 
@@ -83,7 +88,7 @@ function rendreReflexion() {
     html.push('<span class="bilan-bloc-titre">Mes observations par activit\u00e9</span>');
     html.push('<span class="bilan-bloc-badge">' + activites.length + ' activit\u00e9' + (activites.length > 1 ? 's' : '') + '</span>');
     html.push('</div>');
-    html.push('<button class="bilan-toggle' + (blocB.actif ? ' actif' : '') + '" data-action="BilanReflexif.toggleBlocReflexion" data-param="blocB"></button>');
+    html.push('<button class="bilan-toggle' + (blocB.actif ? ' actif' : '') + '" data-action="BilanReflexif.toggleBlocReflexion" data-param="blocB" title="' + nomBascule(blocB.actif) + '" aria-label="' + nomBascule(blocB.actif) + '"></button>');
     html.push('</div>');
     html.push('<div class="bilan-bloc-body"' + (blocB.actif ? '' : ' style="display:none"') + '>');
 
@@ -107,7 +112,7 @@ function rendreReflexion() {
     html.push('<span class="bilan-bloc-titre">Bilan de ma pratique</span>');
     html.push('<span class="bilan-bloc-badge">' + nbActifC + ' question' + (nbActifC > 1 ? 's' : '') + '</span>');
     html.push('</div>');
-    html.push('<button class="bilan-toggle' + (blocC.actif ? ' actif' : '') + '" data-action="BilanReflexif.toggleBlocReflexion" data-param="blocC"></button>');
+    html.push('<button class="bilan-toggle' + (blocC.actif ? ' actif' : '') + '" data-action="BilanReflexif.toggleBlocReflexion" data-param="blocC" title="' + nomBascule(blocC.actif) + '" aria-label="' + nomBascule(blocC.actif) + '"></button>');
     html.push('</div>');
     html.push('<div class="bilan-bloc-body"' + (blocC.actif ? '' : ' style="display:none"') + '>');
 
@@ -138,7 +143,7 @@ function rendreQuestionMiroirLikertHTML(question, modeApres) {
     var echelle = BILAN_REFLEXIF_DATA.ECHELLE_LIKERT4;
 
     html.push('<div class="bilan-question" style="flex-wrap:wrap;' + (question.actif ? '' : 'opacity:.45') + '">');
-    html.push('<button class="bilan-toggle' + (question.actif ? ' actif' : '') + '" data-action="BilanReflexif.toggleQuestionReflexion" data-param="blocA" data-param2="' + question.id + '" style="align-self:flex-start;flex-shrink:0;margin-top:2px"></button>');
+    html.push('<button class="bilan-toggle' + (question.actif ? ' actif' : '') + '" data-action="BilanReflexif.toggleQuestionReflexion" data-param="blocA" data-param2="' + question.id + '" title="' + nomBascule(question.actif) + '" aria-label="' + nomBascule(question.actif) + '" style="align-self:flex-start;flex-shrink:0;margin-top:2px"></button>');
     html.push('<div style="flex:1;min-width:0">');
     html.push('<div class="bilan-question-texte">' + echapperHtml(question.texte) + '</div>');
 
@@ -223,7 +228,7 @@ function rendreQuestionSyntheseHTML(question, modeApres) {
     var valeurAutre = question.reponses ? question.reponses[modeApres ? 'avant' : 'apres'] : '';
 
     html.push('<div class="bilan-question" style="flex-wrap:wrap;' + (question.actif ? '' : 'opacity:.45') + '">');
-    html.push('<button class="bilan-toggle' + (question.actif ? ' actif' : '') + '" data-action="BilanReflexif.toggleQuestionReflexion" data-param="blocC" data-param2="' + question.id + '" style="align-self:flex-start;flex-shrink:0;margin-top:2px"></button>');
+    html.push('<button class="bilan-toggle' + (question.actif ? ' actif' : '') + '" data-action="BilanReflexif.toggleQuestionReflexion" data-param="blocC" data-param2="' + question.id + '" title="' + nomBascule(question.actif) + '" aria-label="' + nomBascule(question.actif) + '" style="align-self:flex-start;flex-shrink:0;margin-top:2px"></button>');
     html.push('<div style="flex:1;min-width:0">');
     html.push('<div class="bilan-question-texte">' + echapperHtml(question.texte) + '</div>');
 
