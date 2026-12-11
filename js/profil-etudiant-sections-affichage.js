@@ -871,10 +871,14 @@ function genererSectionAccompagnement(da) {
     // #1205 : la règle vit dans profil-etudiant-calculs.js, lue aussi par la colonne RàI de la liste.
     const aucuneDonnee = aucuneDonneeDeSuivi(da, indices);
 
+    // #1084, 7.88 (intention scellée #836 ; Grégoire, 13 oct. et 10 déc. 2026) : sur un service, la carte RàI ne
+    // s'affiche pas, dans aucun des deux états de l'écran. Point unique de la règle : `contexteActifEstService` (modes.js).
+    const surService = typeof contexteActifEstService === 'function' && contexteActifEstService();
+
     if (aucuneDonnee) {
         // Retourner un HTML simplifié pour l'état "en attente de données"
         return `
-            <div class="profil-grid-3col">
+            <div class="${surService ? 'profil-grid-2col' : 'profil-grid-3col'}">
                 <!-- Carte 1 : Contexte d'apprentissage (gauche) -->
                 <div class="profil-carte">
                     <h2 class="profil-section-titre-sous" data-tooltip="profil-accomp-contexte">Contexte d'apprentissage</h2>
@@ -896,7 +900,7 @@ function genererSectionAccompagnement(da) {
                     <p class="profil-texte-petit-gris">L'analyse SOLO sera disponible après les premières évaluations.</p>
                 </div>
 
-                <!-- Carte 3 : Modèle de la Réponse à l'intervention (RàI) (droite) -->
+                ${surService ? '' : `<!-- Carte 3 : Modèle de la Réponse à l'intervention (RàI) (droite) -->
                 <div class="profil-carte">
                     <h2 class="profil-section-titre-sous" data-tooltip="profil-accomp-rai">Modèle de la Réponse à l'intervention (RàI)</h2>
                     <p class="u-mb-8"><button type="button" class="lien-reglages" data-action="ouvrirOutilsObservation" title="Ouvrir Labo › Outils d'observation, où se règlent le dépistage et ses seuils">Régler les outils d'observation</button></p>
@@ -904,7 +908,7 @@ function genererSectionAccompagnement(da) {
                         En attente de données
                     </div>
                     <p class="profil-texte-petit-gris">Les indicateurs RàI seront disponibles après la saisie des premières données.</p>
-                </div>
+                </div>`}
             </div>
         ` + _historiqueInterventionsHTML(da, interventions);   // #1112 : le suivi documenté reste visible sans donnée
     }
@@ -1049,9 +1053,9 @@ function genererSectionAccompagnement(da) {
         <!-- 🆕 NOUVEAU : Trois cartes côte à côte (RàI pédagogique + Contexte + Observation SOLO) -->
         <div class="${(() => {
             const afficherSOLO = obtenirPreference('afficherDescriptionsSOLO') !== false;
-            return afficherSOLO ? 'profil-grid-3col' : 'profil-grid-2col';
+            return (afficherSOLO && !surService) ? 'profil-grid-3col' : 'profil-grid-2col';
         })()}">
-            <!-- Carte RàI : positionnée à droite via order (26 mai PM2) -->
+            ${surService ? '' : `<!-- Carte RàI : positionnée à droite via order (26 mai PM2) -->
             <div class="profil-carte" style="order: 3">
                 <h2 class="profil-section-titre-sous" data-tooltip="profil-accomp-rai">Modèle de la Réponse à l'intervention (RàI)</h2>
                 <p class="u-mb-8"><button type="button" class="lien-reglages" data-action="ouvrirOutilsObservation" title="Ouvrir Labo › Outils d'observation, où se règlent le dépistage et ses seuils">Régler les outils d'observation</button></p>
@@ -1235,6 +1239,8 @@ function genererSectionAccompagnement(da) {
 
                 <p class="profil-texte-detail">${niveauRai.description}</p>
                 ${niveauRai.defi !== 'Aucun' ? `<p class="u-texte-09 u-texte-gris" style="margin-top: 8px;"><strong>Défi principal :</strong> ${echapperHtml(niveauRai.defi)}</p>` : ''}
+                <!-- #1084, 7.19 : la cause « Décrochage » (statut de la fiche, #554) se lit ici. Mots validés par Grégoire, 10 déc. 2026. -->
+                ${eleveEnDecrochage(da) ? `<p class="u-texte-09 u-texte-gris" style="margin-top: 8px;"><strong>Décrochage :</strong> la mobilisation passe avant les critères.</p>` : ''}
 
                 ${(() => {
                     // Indicateur de mobilisation dans la carte RàI
@@ -1250,7 +1256,7 @@ function genererSectionAccompagnement(da) {
                         '<strong>Mobilisation :</strong> ' + alertes.join(' · ') +
                         '</div>';
                 })()}
-            </div>
+            </div>`}
 
             <!-- Carte Contexte d'apprentissage : positionnée à gauche via order (26 mai PM2) -->
             <div class="profil-carte" style="order: 1">

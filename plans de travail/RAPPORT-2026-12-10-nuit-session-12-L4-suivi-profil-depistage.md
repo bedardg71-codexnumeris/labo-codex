@@ -27,10 +27,12 @@ Périmées, mesurées : #1062 (l'écrivain retiré le 23 nov., #1304 ; stock gar
 2. #1199 : quand deux groupes d'un même cours ont des échelles différentes, chaque groupe lit maintenant la sienne ; ça te convient (je l'ai jugé technique) ? **Réponse, 10 déc., 8 h 58 : « Ça convient ».**
 3. #1084 : le cas « En consolidation » entre dans « en difficulté sur les fondamentaux », comme ton exemple du 13 oct. ; confirmes-tu qu'il compte dans ce total ? **Réponse, 10 déc., 9 h : il reste dans le total (après un « on le sort » retiré par Grégoire lui-même).**
 4. #1195 : dans un ancien trimestre rouvert, quelle grille de dépistage lire : celle du même nom, ou une grille désignée par trimestre ? **Tranchée le 10 déc., 8 h 53 (decisions-2026-12-10.md) : une grille par trimestre ; dans un ancien trimestre sans grille, l'écran propose d'en choisir une.**
-5. #1084 7.19 : nommer la cause « Décrochage » à l'écran demande une phrase ; laquelle ?
-6. #1084 7.88 : masquer la carte RàI sur un service (intention scellée) : je peux le faire sans mot neuf ; on y va ?
+5. #1084 7.19 : nommer la cause « Décrochage » à l'écran demande une phrase ; laquelle ? **Réponse, 10 déc., 15 h 58 (carte du fil de tri) : « Décrochage : la mobilisation passe avant les critères. », dans la carte RàI du profil. Codé : règle unique `eleveEnDecrochage` (le statut posé dans la fiche, #554), banc `tests/unit/carte-rai-dit-le-decrochage-1084.test.js`.**
+6. #1084 7.88 : masquer la carte RàI sur un service (intention scellée) : je peux le faire sans mot neuf ; on y va ? **Réponse, 10 déc., 16 h (carte du fil de tri) : « Oui, la masquer ». Codé dans les deux états de l'écran (avec données, « En attente ») par `contexteActifEstService` ; banc `tests/unit/carte-rai-masquee-sur-un-service-1084.test.js`.**
 
 Gardées sans y toucher : #1322 et #1203 (tes décisions d'attendre), #1206 (voisine de #1203), #978 (attend un cas réel), #1118 (chantier avec invitations à écrire), #465 (moteur, laborieuse), #551 (recoupe la cumulative de la session 1), #1194 (non mesurable), #1086 (A.36 contredit la règle #394 de l'export recherche ; A.52 et A.58 à voir à l'écran), #1084 7.37, 7.49 et 7.92.
+
+Suite du 10 déc. (jour) : les six questions sont répondues ; 7.19 et 7.88 codées sur la même branche, pour la 1.273.
 
 ## Trouvailles
 
