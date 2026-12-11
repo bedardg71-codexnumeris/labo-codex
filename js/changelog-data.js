@@ -21,6 +21,22 @@
 
     var CHANGELOG = [
         {
+            // 1.273 (11 déc. 2026 : demandes n° 102, 106, 110, 117 à 122, le bandeau du passage et la salutation, réunis à l'assemblage du 11 déc.)
+            // Titre et lignes PROPOSÉS par le fil d'assemblage, à relire par Grégoire avant la mise en ligne.
+            version: '1.273',
+            couleur: 'vert',
+            titre: 'L’enseignement, les centres d’aide et les services adaptés, dans une même application',
+            items: [
+                'Luciole réunit maintenant trois façons d’accompagner les étudiant·es&nbsp;: l’enseignement, le centre d’aide et les services adaptés (l’orthopédagogie). Les trois partagent la même façon de suivre les besoins et les interventions, et se complètent.',
+                'L’accueil demande «&nbsp;Tu offres un service d’aide&nbsp;?&nbsp;», et le sous-onglet de Suivi s’appelle maintenant «&nbsp;Services d’aide&nbsp;». En créant ton service, tu choisis entre un centre d’aide et un service adapté.',
+                'Centre d’aide&nbsp;: un onglet «&nbsp;Bilan&nbsp;» résume le trimestre en six chiffres, à copier-coller dans ton document.',
+                'Les boutons qui n’avaient qu’une icône portent maintenant un mot, quand le geste est propre à Luciole.',
+                'Cadre&nbsp;: un trimestre clos s’ouvre en «&nbsp;Consulter&nbsp;» sans être rouvert, «&nbsp;Dupliquer&nbsp;» a son bouton sur la fiche d’un cours, et un horaire qu’un groupe-cours emploie ne se supprime plus.',
+                'L’accueil te salue par ton prénom, selon l’heure de la journée.',
+                'L’application déménage à app.luciole.education. À l’ancienne adresse, un bandeau t’invite à mettre ton codex à jour, puis à l’ouvrir à la nouvelle.'
+            ]
+        },
+        {
             // 1.272 (10 déc. 2026 : demandes n° 102 à 116 sauf la n° 112, réunies à l'assemblage du 10 déc.)
             // Titre et lignes validés par Grégoire le 10 déc. (ortho : 8 h 42 ; le reste : 15 h 16, « Tel quel »).
             // La ligne des boutons à icône seule est partie avec la demande n° 112, reportée à la 1.273 (18 h 48).
