@@ -217,9 +217,14 @@ function ouvrirBibliothequeTrimestreV2() {
     function rangeeTrim(t, estClos) {
         const estActif = !!t.actif;
         let passage = null;
+        let voisin = null;
         const menu = [];
         if (estClos) {
-            passage = { label: 'Rouvrir', action: 'confirmerDesarchivage', param: t.id, title: 'Restaurer ce trimestre comme actif' };
+            // #1079 (2.33), mots de Grégoire (11 déc. 2026) : « Rouvrir » rend modifiable, il n'active pas.
+            passage = { label: 'Rouvrir', action: 'confirmerDesarchivage', param: t.id, title: 'Rouvrir pour permettre les modifications' };
+            // #1079 (2.28), décision de Grégoire (11 déc. 2026) : « Consulter » ouvre le trimestre clos en lecture seule,
+            // le geste du menu « Trimestre actif » — pour ne pas le rouvrir seulement pour le regarder.
+            if (!estActif) voisin = { label: 'Consulter', action: 'changerTrimestreActifV2', param: t.id, title: 'Ouvrir en lecture seule' };
             // E1 (#1022) : archiver un trimestre clos entier, hors du navigateur (mots dans ReserveTrimestre.MOTS)
             if (window.ReserveTrimestre) {
                 menu.push({ label: ReserveTrimestre.MOTS.menu, action: ReserveTrimestre.ACTION, param: t.id, title: ReserveTrimestre.MOTS.menuTitre });
@@ -252,6 +257,7 @@ function ouvrirBibliothequeTrimestreV2() {
             nom: t.nom || t.id,
             ligne: estClos ? 'Clos' : (estActif ? 'Actif' : 'Ouvert'),
             passage: passage,
+            voisin: voisin,
             menu: menu
         };
     }
