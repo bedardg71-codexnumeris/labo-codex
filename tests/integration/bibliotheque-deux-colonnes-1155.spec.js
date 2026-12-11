@@ -423,7 +423,7 @@ test('cartouches : les deux titres, les boutons du milieu partis, « Importer ou
     });
 });
 
-test('cartouches : les intertitres de grille dans les deux colonnes ; « Filtrer par grille » filtre la bibliothèque ; aucun passage dans ce trimestre', async ({ page }) => {
+test('cartouches : les intertitres de grille dans les deux colonnes ; « Filtrer par grille » filtre la bibliothèque ; « Garder → » sur chaque rangée du trimestre', async ({ page }) => {
     test.setTimeout(90000);
     await ouvrirDemo(page, 'cartouches', 1440, 900);
     await semerCartouchesBibliotheque(page, [
@@ -442,10 +442,11 @@ test('cartouches : les intertitres de grille dans les deux colonnes ; « Filtrer
     expect(ordre.indexOf('Stratégies de lecture')).toBeLessThan(ordre.indexOf('# Grille-5 FR-ALGO-20 H26'));
     expect(ordre.indexOf('Analyse littéraire')).toBeGreaterThan(ordre.indexOf('# Grille-5 FR-ALGO-20 H26'));
 
-    // Aucune rangée du trimestre ne porte de passage (consigne, § 2.2), sur une tranche non vide.
+    // #1163 (10 déc. 2026) : chaque rangée du trimestre sans exemplaire porte « Garder dans ma bibliothèque → »
+    // (avant : aucun passage, consigne du lot 2, § 2.2), sur une tranche non vide.
     const nbTrimestre = await trimestre.locator(':scope > .biblio2-rangee').count();
     expect(nbTrimestre).toBeGreaterThanOrEqual(9);
-    await expect(trimestre.locator('.biblio2-passage')).toHaveCount(0);
+    await expect(trimestre.locator('.biblio2-passage')).toHaveCount(nbTrimestre);
 
     // « Dans ta bibliothèque » : ses intertitres, puis le filtre de la barre.
     const biblio = colonne(page, 'cartouches', 'bibliotheque').locator('.biblio2-liste').first();
@@ -667,4 +668,52 @@ test('captures pour Grégoire : échelles et cartouches, Mac 1440 clair et sombr
         await page.keyboard.press('Escape');
         await expect(page.locator(FAMILLES[famille].sel)).toHaveCount(0);
     }
+});
+
+// #1163 (décision de Grégoire du 9 déc. 2026, 18 h 19) — « Garder dans ma bibliothèque → » une cartouche du trimestre : elle
+// emporte sa grille (en démo, une copie sans marque de démo) ; à l'arrivée dans un trimestre qui n'a pas la grille, la
+// grille se dépose (avant : « Importe d'abord la grille associée »).
+test('cartouches (#1163) : « Garder → » emporte la grille ; la rangée dit « Aussi » ; la bibliothèque nomme une grille gardée', async ({ page }) => {
+    test.setTimeout(90000);
+    await ouvrirDemo(page, 'cartouches', 1440, 900);
+    await ouvrirBibliotheque(page, 'cartouches');
+    // La démo a deux « Stratégies de lecture » sous Grille-4 : la rangée est prise par son `id` (`GAB1759269075967`).
+    const ID = 'GAB1759269075967';
+    const rt = () => colonne(page, 'cartouches', 'trimestre').locator('.biblio2-rangee[data-biblio-item-id="' + ID + '"]');
+    await expect(rt().locator('.biblio2-passage')).toHaveText('Garder dans ma bibliothèque →', { useInnerText: true });
+    await rt().locator('.biblio2-passage').click();
+    await expect(rt().locator('.biblio2-etat')).toHaveText('✓ Aussi dans ta bibliothèque');
+    await expect(rt().locator('.biblio2-passage')).toHaveCount(0);
+    await expect(rangee(page, 'cartouches', 'bibliotheque', 'Stratégies de lecture').locator('.biblio2-etat')).toHaveText('✓ Déjà dans ce trimestre');
+    const etat = await page.evaluate((id) => ({
+        cartouches: (db.getSync('bibliothequeCartouches', []) || []).filter(c => c.id === id),
+        grilles: db.getSync('bibliothequeGrilles', []) || []
+    }), ID);
+    expect(etat.cartouches.length, 'un seul exemplaire').toBe(1);
+    const grille = etat.grilles.find(g => g.id === etat.cartouches[0].grilleId);
+    expect(grille, 'la grille nommée est dans la bibliothèque').toBeTruthy();
+    expect([grille.nom, grille.isDemo, grille.inspireDe && grille.inspireDe.sourceId]).toEqual(['Grille-4', false, GRILLE_4]);
+});
+
+test('cartouches (#1163) : « ← Utiliser » dépose la grille de la bibliothèque quand ce trimestre ne l’a pas', async ({ page }) => {
+    test.setTimeout(90000);
+    await ouvrirDemo(page, 'cartouches', 1440, 900);
+    await page.evaluate(async () => {
+        const biblio = db.getSync('bibliothequeGrilles', []) || [];
+        await db.set('bibliothequeGrilles', biblio.concat([{ id: 'GRILLE_BANC_ARRIVEE', nom: 'Grille fictive à déposer',   // security-ok: fixture littérale écrite par le banc, aucune source externe
+            criteres: [{ id: 'CR1', nom: 'Critère fictif', ponderation: 50 }, { id: 'CR2', nom: 'Second critère fictif', ponderation: 50 }] }]));
+    });
+    await semerCartouchesBibliotheque(page, [cartoucheFictive('CART_BANC_ARRIVEE', 'Cartouche fictive à déposer', 'GRILLE_BANC_ARRIVEE', 'Grille fictive à déposer')]);
+    await ouvrirBibliotheque(page, 'cartouches');
+    const rb = () => rangee(page, 'cartouches', 'bibliotheque', 'Cartouche fictive à déposer');
+    await rb().locator('.biblio2-passage').click();
+    await expect(rangee(page, 'cartouches', 'trimestre', 'Cartouche fictive à déposer')).toHaveCount(1);
+    await expect(rb().locator('.biblio2-etat')).toHaveText('✓ Déjà dans ce trimestre');
+    const etat = await page.evaluate(() => {
+        const grille = (db.getSync(cle('grillesTemplates'), []) || []).find(g => g.idOriginal === 'GRILLE_BANC_ARRIVEE');
+        return { grille, cartouches: grille ? (db.getSync(cle('cartouches_' + grille.id), []) || []) : [] };
+    });
+    expect(etat.grille, 'la grille est déposée dans ce trimestre').toBeTruthy();
+    expect(etat.grille.id).not.toBe('GRILLE_BANC_ARRIVEE');
+    expect(etat.cartouches.map(c => c.idOriginal)).toEqual(['CART_BANC_ARRIVEE']);
 });

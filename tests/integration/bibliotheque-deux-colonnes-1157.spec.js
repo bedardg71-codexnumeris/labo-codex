@@ -20,8 +20,8 @@ const dossierCaptures = process.env.CAPTURES_1157 || null;
 // Conception › Carte d'alignement :
 //   · les deux titres et leurs phrases, mot pour mot ; « Partager », « Ajouter » et « Importer une carte
 //     (JSON) » partis ; « Importer ou exporter ▾ » : « Importer une carte », la note « Fichier .json » ;
-//   · AUCUNE relation entre une carte et son exemplaire : aucun état calme, aucun « Tout garder », le
-//     passage reste offert sur chaque rangée après un passage ;
+//   · #1165 (10 déc. 2026) : une carte gardée ou ramenée nomme son exemplaire ; après un passage, l'état
+//     calme (« ✓ Aussi… », « ✓ Déjà… ») remplace le passage des deux rangées ; aucun « Tout garder » ;
 //   · « Garder → » ouvre la fenêtre des métadonnées puis ajoute un exemplaire (annulée : rien) ;
 //     « ← Utiliser » ajoute une carte au trimestre ;
 //   · la ligne en clair (« 17 nœuds · 12 liens », le pluriel réel, « par <auteur> ») ; l'aperçu (la
@@ -143,7 +143,7 @@ test('les deux titres, les boutons d’avant partis, « Importer ou exporter ▾
     expect(await selecteur.element().getAttribute('data-on-change')).toBe('_importerAlignementFichierChange');
 });
 
-test('« Garder → » ouvre la fenêtre des métadonnées puis ajoute un exemplaire ; aucun état calme après', async ({ page }) => {
+test('« Garder → » ouvre la fenêtre des métadonnées puis ajoute un exemplaire ; l’état calme après (#1165)', async ({ page }) => {
     test.setTimeout(90000);
     await ouvrirDemo(page, 1440, 900);
     await page.evaluate(() => {
@@ -174,15 +174,19 @@ test('« Garder → » ouvre la fenêtre des métadonnées puis ajoute un exempl
     expect(neuf.id).not.toBe('carte_1');
     expect(neuf.metadata_cc.licence).toBe('CC BY-NC-SA 4.0');
 
-    // Aucune relation : le passage reste offert, aucun état calme, aucun « Tout garder ».
-    await expect(rt().locator('.biblio2-passage')).toHaveCount(1);
+    // #1165 : la carte nomme son exemplaire ; l'état calme remplace le passage des deux côtés ; aucun « Tout garder ».
+    await expect(rt().locator('.biblio2-passage')).toHaveCount(0);
+    await expect(rt().locator('.biblio2-etat')).toHaveText('✓ Aussi dans ta bibliothèque');
     expect(await rangees(page, 'bibliotheque').count(), 'la tranche des rangées n’est pas vide').toBe(2);
-    await expect(page.locator(SEL + ' .biblio2-etat')).toHaveCount(0);
+    const rbNeuve = rangees(page, 'bibliotheque').filter({ has: page.locator('.biblio2-etat') });
+    await expect(rbNeuve).toHaveCount(1);
+    await expect(rbNeuve.locator('.biblio2-etat')).toHaveText('✓ Déjà dans ce trimestre');
     await expect(page.locator(SEL + ' button', { hasText: 'Tout garder' })).toHaveCount(0);
-    await expect(rangees(page, 'bibliotheque').locator('.biblio2-passage')).toHaveCount(2);
+    await expect(rangees(page, 'bibliotheque').locator('.biblio2-passage')).toHaveCount(1);
+    expect(await indexCartes(page).then(i => i.cartes.find(c => c.id === 'carte_1').idOriginal)).toBe(neuf.id);
 });
 
-test('« ← Utiliser » ajoute une carte au trimestre ; le passage reste offert', async ({ page }) => {
+test('« ← Utiliser » ajoute une carte au trimestre, qui nomme son exemplaire ; l’état calme après (#1165)', async ({ page }) => {
     test.setTimeout(90000);
     await ouvrirDemo(page, 1440, 900);
     await semerBibliotheque(page, [carteFictive('ALI_BANC_1', 'Carte fictive Oméga', 3, 2)]);
@@ -199,9 +203,11 @@ test('« ← Utiliser » ajoute une carte au trimestre ; le passage reste offert
     expect(neuve.id).not.toBe('ALI_BANC_1');
     expect(await page.evaluate((id) => window.planificationDonnees.chargerCarte(id).noeuds.length, neuve.id)).toBe(3);
 
-    await expect(rb().locator('.biblio2-passage')).toHaveCount(1);
-    await expect(rangee(page, 'trimestre', 'Carte fictive Oméga').locator('.biblio2-passage')).toHaveCount(1);
-    await expect(page.locator(SEL + ' .biblio2-etat')).toHaveCount(0);
+    expect(neuve.idOriginal).toBe('ALI_BANC_1');
+    await expect(rb().locator('.biblio2-passage')).toHaveCount(0);
+    await expect(rb().locator('.biblio2-etat')).toHaveText('✓ Déjà dans ce trimestre');
+    await expect(rangee(page, 'trimestre', 'Carte fictive Oméga').locator('.biblio2-passage')).toHaveCount(0);
+    await expect(rangee(page, 'trimestre', 'Carte fictive Oméga').locator('.biblio2-etat')).toHaveText('✓ Aussi dans ta bibliothèque');
 });
 
 test('la ligne en clair, l’aperçu ; une carte sans rien de plus n’a pas de bouton', async ({ page }) => {

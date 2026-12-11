@@ -378,14 +378,16 @@
      */
     function ciblesRetireesCochees(pratiqueId, anciennes, nouvelles) {
         const gardes = new Set((nouvelles || []).map(c => c && c.id));
-        const jugements = (window.denotationJugements && pratiqueId)
-            ? (window.denotationJugements.lireTousLesJugements()[pratiqueId] || {}) : {};
+        // #1043 (10 déc. 2026) : les jugements sont rangés par cours. Une pratique appartient au trimestre : toutes ses
+        // saisies sont regardées, cours par cours, et un·e étudiant·e n'est compté·e qu'une fois.
+        const saisies = (window.denotationJugements && pratiqueId)
+            ? window.denotationJugements.saisiesDeLaPratique(pratiqueId) : [];
         return (anciennes || [])
             .filter(c => c && c.id && !gardes.has(c.id))
             .map(c => ({
                 cible: c,
-                nbEleves: Object.keys(jugements).filter(da => jugements[da]
-                    && jugements[da].ciblesAtteintes && jugements[da].ciblesAtteintes[c.id] === true).length
+                nbEleves: new Set(saisies.filter(s => s.saisie.ciblesAtteintes
+                    && s.saisie.ciblesAtteintes[c.id] === true).map(s => String(s.da))).size
             }))
             .filter(r => r.nbEleves > 0);
     }

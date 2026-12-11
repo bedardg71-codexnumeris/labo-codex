@@ -3095,7 +3095,12 @@ window.sauvegarderCartoucheComplete = sauvegarderCartoucheComplete;
 // 🆕 #466/CO-16+CO-20 (21 août 2026) : appelé par changerTrimestreActifV2 — les
 // DEUX sources de la cartouche courante (variable globale + window.cartoucheActuel,
 // cf. CO-20) sont remises à null ensemble à la bascule.
-function reinitialiserEditeurCartouchesApresBascule() { cartoucheActuel = null; window.cartoucheActuel = null; }
+function reinitialiserEditeurCartouchesApresBascule() {
+    cartoucheActuel = null; window.cartoucheActuel = null;
+    // #1079 (2.11, 2.21) : l'éditeur ouvert se ferme aussi (même geste que « Fermer », sans question).
+    const info = document.getElementById('infoCartouche');
+    if (info && !info.classList.contains('u-hide') && document.getElementById('nomCartouche') && document.getElementById('contexteCartouche')) annulerFormCartouche();
+}
 window.reinitialiserEditeurCartouchesApresBascule = reinitialiserEditeurCartouchesApresBascule;
 
 // Wrappers délégation (Phase 5)
@@ -3901,9 +3906,9 @@ async function preparerDonneesBibliothequeCartouches() {
 
     const auteurActif = BibliothequeUI.obtenirAuteurActif();
 
-    // Colonne « Dans ce trimestre », groupée par grille (#146). Pas de « Garder → » : la fenêtre
-    // d'avant n'avait aucun geste qui verse une cartouche dans la bibliothèque (consigne du lot 2,
-    // § 2.2 ; inscrit). L'état calme paraît quand la relation unique le dit.
+    // Colonne « Dans ce trimestre », groupée par grille (#146). #1163 (9 déc. 2026) : « Garder dans ma
+    // bibliothèque → » sur chaque rangée que la relation unique ne lie à aucun exemplaire (patron des
+    // pratiques, #1164) ; sinon, l'état calme. Pas de « Tout garder » : un geste par rangée.
     const rangeesTrimestre = parGroupe(cartouchesDansBibliotheque, c => c.grilleNom || 'Grille inconnue').map(({ c: cartouche, g }) => {
         const rangee = {
             id: cartouche.id,
@@ -3920,7 +3925,11 @@ async function preparerDonneesBibliothequeCartouches() {
                 { label: 'Supprimer définitivement', action: 'supprimerCartoucheDefinitivement', param: cartouche.id, param2: cartouche.grilleId, classe: 'btn-supprimer', title: 'Supprimer définitivement' }
             ]
         };
-        if (toutesBibliotheque.some(ex => BibliothequeUI.lieeAExemplaire(cartouche, ex))) rangee.etat = 'Aussi dans ta bibliothèque';
+        if (toutesBibliotheque.some(ex => BibliothequeUI.lieeAExemplaire(cartouche, ex))) {
+            rangee.etat = 'Aussi dans ta bibliothèque';
+        } else {
+            rangee.passage = { label: 'Garder dans ma bibliothèque', action: 'garderCartoucheDansBibliotheque', param: cartouche.id, param2: cartouche.grilleId, sens: 'versBibliotheque' };
+        }
         return rangee;
     });
 
@@ -4439,6 +4448,11 @@ async function ajouterCartoucheIndividuelle(id, grilleId) {
         if (!grilleLocale) {
             grilleLocale = grilles.find(g => g.idOriginal === grilleId);
         }
+        // #1163 (9 déc. 2026) — la grille d'une cartouche de la bibliothèque se dépose à l'arrivée, avec ses
+        // échelles, quand ce trimestre ne l'a pas (avant : « Importe d'abord la grille »). Voir `preparerArriveeCartouche`.
+        const arrivee = typeof window.preparerArriveeCartouche === 'function'
+            ? await window.preparerArriveeCartouche(id, grilleId, grilleLocale) : { grilleLocale, echelle: {} };
+        grilleLocale = arrivee.grilleLocale;
         const grilleIdLocal = grilleLocale ? grilleLocale.id : grilleId;
 
         // ⚠ La garde d'identité de #476 doit voir la collection telle qu'elle est
@@ -4477,6 +4491,7 @@ async function ajouterCartoucheIndividuelle(id, grilleId) {
                     id: nouvelId,
                     idOriginal: cartoucheSource.id,
                     grilleId: grilleIdLocal,
+                    ...arrivee.echelle,
                     dansBibliotheque: true,
                     dateImport: new Date().toISOString()
                 };
@@ -4531,6 +4546,36 @@ async function ajouterCartoucheIndividuelle(id, grilleId) {
     } catch (error) {
         console.error('Erreur lors de l\'ajout:', error);
         alert('Erreur lors de l\'ajout de la cartouche');
+    }
+}
+
+/**
+ * #1163 (décision de Grégoire du 9 déc. 2026, 18 h 19) — « Garder dans ma bibliothèque → » : une cartouche du
+ * trimestre entre dans la bibliothèque, avec sa grille et ses échelles (`garderCartoucheMat`,
+ * js/cartouches-bibliotheque.js). Rien n'est retiré ni réécrit dans le trimestre.
+ * @param {string} id - la cartouche du trimestre
+ * @param {string} grilleId - sa grille du trimestre (le magasin est `cartouches_<grilleId>`)
+ */
+async function garderCartoucheDansBibliotheque(id, grilleId) {
+    try {
+        const cartouche = (await db.get(cle(`cartouches_${grilleId}`)) || []).find(c => c && c.id === id);
+        if (!cartouche) {
+            alert('Cartouche introuvable');
+            return;
+        }
+        const resultat = await window.garderCartoucheMat(cartouche);
+
+        fermerModalBibliothequeCartouches();
+        await afficherBibliothequeCartouches();
+
+        if (resultat.ajoutee) {
+            notifications.succes('Cartouche ajoutée à la bibliothèque !');
+        } else {
+            notifications.info('Cette cartouche était déjà dans la bibliothèque.');
+        }
+    } catch (error) {
+        console.error('Erreur lors de l\'ajout à la bibliothèque:', error);
+        alert('Erreur lors de l\'ajout de la cartouche à la bibliothèque.');
     }
 }
 
@@ -4730,6 +4775,7 @@ window.afficherBibliothequeCartouches = afficherBibliothequeCartouches;
 window.retirerCartoucheDeBibliotheque = retirerCartoucheDeBibliotheque;
 window.fermerModalBibliothequeCartouches = fermerModalBibliothequeCartouches;
 window.ajouterCartoucheIndividuelle = ajouterCartoucheIndividuelle;
+window.garderCartoucheDansBibliotheque = garderCartoucheDansBibliotheque;   // #1163
 window.dupliquerCartoucheBibliotheque = dupliquerCartoucheBibliotheque;
 window.dupliquerEtEditerCartouche = dupliquerEtEditerCartouche;
 window.supprimerCartoucheDefinitivement = supprimerCartoucheDefinitivement;

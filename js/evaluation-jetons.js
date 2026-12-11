@@ -291,43 +291,63 @@ function jetonsDeclares() {
     return (config && config.actif) ? config : null;
 }
 
+/* ===============================
+   #1043 (10 déc. 2026) — UN COMPTE DE JETONS PAR TRIMESTRE ET PAR COURS
+
+   Règle de Grégoire (9 déc. 2026, 18 h 10) : « Les jetons ne sont pas transmissibles d'un trimestre à l'autre ou
+   d'un cours à l'autre. »
+
+   Mesuré : un jeton de délai ou de reprise n'a pas de compteur. C'est une marque sur une ÉVALUATION
+   (`jetonDelaiApplique`, `jetonRepriseApplique`), et le compte est le nombre d'évaluations marquées. Les évaluations
+   sont déjà rangées par trimestre ; chacune porte le cours où elle a été faite (`coursId`). Avant le lot, le compte
+   prenait toutes les évaluations du trimestre : un·e étudiant·e inscrit·e à deux cours du même trimestre y partageait
+   ses jetons. Le cours d'un jeton est donc celui de l'évaluation qui le porte.
+
+   · Le cours demandé (celui de l'évaluation sur laquelle on agit), sinon le cours actif.
+   · Une évaluation SANS `coursId` (d'avant) compte dans chaque cours : la même règle que le filtre de cours des
+     lectures (`obtenirDonneesSelonMode`, modes.js). Sans cours actif, tout le trimestre est compté, comme avant.
+   =============================== */
+
 /**
- * Compte le nombre de jetons utilisés par un étudiant pour un type donné
+ * L'id du cours actif, ou null : `infoCours.id`, lu au stockage. C'est l'id que la sauvegarde pose sur une évaluation
+ * (`obtenirCoursActifId`, cours.js) et celui que compare le filtre de cours des lectures (modes.js).
+ * ⚠ `obtenirContexteCoursActif` (modes.js) n'est PAS exposé sur `window` : un `typeof … === 'function'` y rend faux
+ * dans l'app et vrai sous un banc qui le fournit (mesuré le 10 déc. 2026 sous Chromium, le cours n'était jamais vu).
+ */
+function _coursActifDesJetons() {
+    const infoCours = db.getSync('infoCours', null);
+    return (infoCours && infoCours.id) ? String(infoCours.id) : null;
+}
+
+/**
+ * Compte le nombre de jetons utilisés par un étudiant pour un type donné, dans UN cours du trimestre actif (#1043).
  * @param {string} da - Code permanent de l'étudiant
- * @param {string} type - Type de jeton ('delai' ou 'reprise')
+ * @param {string} type - Type de jeton ('delai', 'reprise' ou 'repriseCiblee')
+ * @param {string|null} [coursId] - le cours où compter ; absent : le cours actif
  * @returns {number} Nombre de jetons utilisés
  */
-function compterJetonsUtilises(da, type) {
+function compterJetonsUtilises(da, type, coursId) {
     // IMPORTANT: Utiliser directement db.getSync pour accéder aux données réelles
     const evaluations = db.getSync(cle('evaluationsSauvegardees'), []);
+    const cours = coursId ? String(coursId) : _coursActifDesJetons();
+    const marque = { delai: 'jetonDelaiApplique', reprise: 'jetonRepriseApplique', repriseCiblee: 'jetonRepriseCibleeApplique' }[type];
+    if (!marque) return 0;
 
-    if (type === 'delai') {
-        return evaluations.filter(e =>
-            e.etudiantDA === da &&
-            e.jetonDelaiApplique === true
-        ).length;
-    } else if (type === 'reprise') {
-        return evaluations.filter(e =>
-            e.etudiantDA === da &&
-            e.jetonRepriseApplique === true
-        ).length;
-    } else if (type === 'repriseCiblee') {
-        return evaluations.filter(e =>
-            e.etudiantDA === da &&
-            e.jetonRepriseCibleeApplique === true
-        ).length;
-    }
-
-    return 0;
+    return evaluations.filter(e =>
+        e.etudiantDA === da &&
+        e[marque] === true &&
+        (!cours || !e.coursId || String(e.coursId) === cours)
+    ).length;
 }
 
 /**
  * Vérifie si un étudiant a encore des jetons disponibles
  * @param {string} da - Code permanent de l'étudiant
  * @param {string} type - Type de jeton ('delai' ou 'reprise')
+ * @param {string|null} [coursId] - #1043 : le cours où compter ; absent : le cours actif
  * @returns {boolean} true si des jetons sont disponibles
  */
-function verifierDisponibiliteJeton(da, type) {
+function verifierDisponibiliteJeton(da, type, coursId) {
     const config = obtenirConfigJetons();
 
     // Vérifier que les jetons sont activés
@@ -336,7 +356,7 @@ function verifierDisponibiliteJeton(da, type) {
     }
 
     // Compter les jetons utilisés
-    const utilises = compterJetonsUtilises(da, type);
+    const utilises = compterJetonsUtilises(da, type, coursId);
 
     // Comparer avec le nombre disponible
     if (type === 'delai') {
@@ -452,9 +472,10 @@ function appliquerJetonDelai(evaluationId) {
 
     // Vérifier la disponibilité des jetons de délai pour cet étudiant
     const da = evaluation.etudiantDA;
-    if (!verifierDisponibiliteJeton(da, 'delai')) {
+    // #1043 : le compte est celui du cours de CETTE évaluation.
+    if (!verifierDisponibiliteJeton(da, 'delai', evaluation.coursId)) {
         const config = obtenirConfigJetons();
-        const utilises = compterJetonsUtilises(da, 'delai');
+        const utilises = compterJetonsUtilises(da, 'delai', evaluation.coursId);
         notifications.erreur(
             'Jetons épuisés',
             `Plus de jetons de délai disponibles (${utilises}/${config.delai.nombre} utilisés)`
@@ -626,9 +647,10 @@ async function appliquerJetonReprise(evaluationOriginaleId, archiverOriginale, o
     }
 
     // Vérifier la disponibilité des jetons de reprise pour cet étudiant
-    if (!verifierDisponibiliteJeton(da, 'reprise')) {
+    // #1043 : le compte est celui du cours de CETTE évaluation.
+    if (!verifierDisponibiliteJeton(da, 'reprise', evaluationOriginale.coursId)) {
         const config = obtenirConfigJetons();
-        const utilises = compterJetonsUtilises(da, 'reprise');
+        const utilises = compterJetonsUtilises(da, 'reprise', evaluationOriginale.coursId);
         if (!silencieux) notifications.erreur(
             'Jetons épuisés',
             'Plus de jetons de reprise disponibles (' + utilises + '/' + config.reprise.nombre + ' utilisés)'
@@ -698,7 +720,7 @@ async function appliquerJetonReprise(evaluationOriginaleId, archiverOriginale, o
     // reprise accordée après un plagiat valait 0 et se montrait « Non recevable ». L'originale garde les siens.
     ['jetonDelaiApplique', 'dateApplicationJetonDelai', 'delaiAccorde', 'dureeDelaiJours',
         'jetonRepriseCibleeApplique', 'remplaceeParId', 'dateRemplacement', 'archivee',
-        'dateArchivage', 'reconcilieParDoublon', 'statutIntegrite', 'notesIntegrite',
+        'dateArchivage', 'reconcilieParDoublon', 'statutIntegrite', 'notesIntegrite', 'sortCopieNonRecevable',
         // Lot « Un mot pour ton étudiant·e » (supposition de Cowork, 9 nov. 2026) — la reprise part sans le mot :
         // il s'écrit pour une production précise. L'originale garde le sien.
         'motPourEtudiant'].forEach(champ => { delete nouvelleEvaluation[champ]; });
@@ -1029,9 +1051,8 @@ function obtenirStatutJetonsEtudiant(da) {
                 restants: Math.max(0, type.nombreTotal - utilises)
             };
         } else {
-            // Pour les jetons personnalisés, lire depuis jetonsEtudiants
-            const jetons = db.getSync('jetonsEtudiants', {});
-            const utilises = jetons[da]?.[type.id] || 0;
+            // Pour les jetons personnalisés, lire le compte du cours actif (#1043)
+            const utilises = lireJetonsEtudiant(da)[type.id] || 0;
             statut[type.id] = {
                 nom: type.nom,
                 utilises: utilises,
@@ -1042,6 +1063,71 @@ function obtenirStatutJetonsEtudiant(da) {
     });
 
     return statut;
+}
+
+/* ===============================
+   #1043 (10 déc. 2026) — `jetonsEtudiants`, PAR TRIMESTRE ET PAR COURS
+
+   Avant : une seule liste `jetonsEtudiants[da]` pour tous les trimestres et tous les cours (clé nue, #721).
+   · ÉCRITURE : `<trim>_jetonsEtudiants_c_<coursId>` (le cours actif) ; `<trim>_jetonsEtudiants` sans cours actif.
+   · LECTURE de l'entrée d'un·e étudiant·e : la clé du cours, puis celle du trimestre, puis l'ANCIENNE clé nue.
+   · L'ancienne clé n'est jamais écrite ni effacée (décision du 15 oct. 2026). À la première écriture pour un·e
+     étudiant·e, SON entrée héritée est recopiée dans la clé du cours, puis modifiée là.
+   Même suffixe que `jugementsDenotation` (pratiques/denotation-jugements.js) ; nommé par la Réserve et CorrectionDA.
+   =============================== */
+const CLE_JETONS_ETUDIANTS = 'jetonsEtudiants';
+const SUFFIXE_COURS_JETONS = '_c_';
+
+/**
+ * La clé des jetons d'un cours du trimestre actif ; sans cours, la clé du trimestre. SANS TRIMESTRE ACTIF (un espace où
+ * rien n'est encore créé), `cle()` rend le nom nu : tout se lit et s'écrit là, comme avant le lot, sans suffixe de cours.
+ */
+function cleJetonsDuCours(coursId) {
+    const base = cle(CLE_JETONS_ETUDIANTS);
+    if (base === CLE_JETONS_ETUDIANTS) return base;
+    const id = (coursId === undefined) ? _coursActifDesJetons() : coursId;
+    return id ? base + SUFFIXE_COURS_JETONS + id : base;
+}
+
+function _lireObjetJetons(k) {
+    const v = db.getSync(k, null);
+    return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+}
+
+/**
+ * L'entrée de jetons d'un·e étudiant·e dans le cours actif : celle du cours, sinon celle du trimestre, sinon celle de
+ * l'ancienne liste. Lecture seule ; rend `{}` sans entrée.
+ * @param {string} da
+ * @returns {object} `{ [jetonId]: nombre, _historique?: [] }`
+ */
+function lireJetonsEtudiant(da) {
+    if (!da) return {};
+    const cleCours = cleJetonsDuCours();
+    const cleTrimestre = cle(CLE_JETONS_ETUDIANTS);
+    const cles = [cleCours];
+    if (cleTrimestre !== cleCours) cles.push(cleTrimestre);
+    // Sans trimestre actif, `cle()` rend déjà l'ancienne clé : rien de plus ancien à lire.
+    if (cleTrimestre !== CLE_JETONS_ETUDIANTS) cles.push(CLE_JETONS_ETUDIANTS);
+    for (let i = 0; i < cles.length; i++) {
+        const entree = _lireObjetJetons(cles[i])[da];
+        if (entree && typeof entree === 'object') return entree;
+    }
+    return {};
+}
+
+/**
+ * Écrit l'entrée d'un·e étudiant·e dans la clé du cours actif : l'entrée lue (héritage compris) est recopiée, modifiée
+ * par `mutateur`, puis écrite. Dès qu'un trimestre est actif, l'ancienne clé nue n'est plus jamais écrite.
+ * @returns {boolean}
+ */
+function _ecrireJetonsEtudiant(da, mutateur) {
+    const cleCible = cleJetonsDuCours();
+    const entree = JSON.parse(JSON.stringify(lireJetonsEtudiant(da)));
+    mutateur(entree);
+    const jetons = _lireObjetJetons(cleCible);
+    jetons[da] = entree;
+    db.setSync(cleCible, jetons);
+    return true;
 }
 
 /**
@@ -1065,23 +1151,17 @@ function attribuerJetonPersonnalise(da, jetonId, motif = '') {
         return false;
     }
 
-    // Incrémenter le compteur
-    const jetons = db.getSync('jetonsEtudiants', {});
-    if (!jetons[da]) jetons[da] = {};
-    jetons[da][jetonId] = (jetons[da][jetonId] || 0) + 1;
-
-    // Ajouter l'historique (optionnel)
-    if (!jetons[da]._historique) jetons[da]._historique = [];
-    jetons[da]._historique.push({
-        jetonId: jetonId,
-        action: 'attribue',
-        motif: motif,
-        date: new Date().toISOString()
+    // Incrémenter le compteur et l'historique, dans la clé du cours actif (#1043)
+    return _ecrireJetonsEtudiant(da, (entree) => {
+        entree[jetonId] = (entree[jetonId] || 0) + 1;
+        if (!entree._historique) entree._historique = [];
+        entree._historique.push({
+            jetonId: jetonId,
+            action: 'attribue',
+            motif: motif,
+            date: new Date().toISOString()
+        });
     });
-
-    db.setSync('jetonsEtudiants', jetons);
-
-    return true;
 }
 
 /**
@@ -1091,27 +1171,23 @@ function attribuerJetonPersonnalise(da, jetonId, motif = '') {
  * @returns {boolean} Succès ou échec
  */
 function retirerJetonPersonnalise(da, jetonId) {
-    const jetons = db.getSync('jetonsEtudiants', {});
+    const entreeLue = lireJetonsEtudiant(da);
 
-    if (!jetons[da] || !jetons[da][jetonId] || jetons[da][jetonId] <= 0) {
+    if (!entreeLue[jetonId] || entreeLue[jetonId] <= 0) {
         console.error('Aucun jeton à retirer pour:', da, jetonId);
         return false;
     }
 
-    // Décrémenter le compteur
-    jetons[da][jetonId] = Math.max(0, jetons[da][jetonId] - 1);
-
-    // Ajouter à l'historique
-    if (!jetons[da]._historique) jetons[da]._historique = [];
-    jetons[da]._historique.push({
-        jetonId: jetonId,
-        action: 'retire',
-        date: new Date().toISOString()
+    // Décrémenter le compteur et l'historique, dans la clé du cours actif (#1043)
+    return _ecrireJetonsEtudiant(da, (entree) => {
+        entree[jetonId] = Math.max(0, entree[jetonId] - 1);
+        if (!entree._historique) entree._historique = [];
+        entree._historique.push({
+            jetonId: jetonId,
+            action: 'retire',
+            date: new Date().toISOString()
+        });
     });
-
-    db.setSync('jetonsEtudiants', jetons);
-
-    return true;
 }
 
 /* ===============================
@@ -1151,6 +1227,8 @@ window.obtenirTousTypesJetons = obtenirTousTypesJetons;
 window.obtenirStatutJetonsEtudiant = obtenirStatutJetonsEtudiant;
 window.attribuerJetonPersonnalise = attribuerJetonPersonnalise;
 window.retirerJetonPersonnalise = retirerJetonPersonnalise;
+window.lireJetonsEtudiant = lireJetonsEtudiant;   // #1043
+window.cleJetonsDuCours = cleJetonsDuCours;       // #1043
 
 // #612 (T6.6) — le trou de #607 avait une seconde porte : `supprimerEvaluation`
 // (`js/liste-evaluations.js`), qui restaure l'originale d'une reprise depuis la

@@ -52,6 +52,6 @@ describe('#796 · où le bandeau dit-il de trouver les nouveautés', () => {
 
     it('la carte de l\'accueil ouvre bien cette modale', () => {
         const accueil = lire('js/accueil.js');
-        expect(suitDansLaFonction(accueil, /data-action="afficherModalNouveautes"/, /Nouveaut/), "data-action=\"afficherModalNouveautes\"[\\s\\S]{0,400}Nouveaut").toBe(true);   // #616 : ordre dans la fonction, plus une distance
+        expect(suitDansLaFonction(accueil, /data-action="afficherModalNouveautes"/, /Nouveaut/), "data-action=\"afficherModalNouveautes\" puis « Nouveaut », dans la même fonction").toBe(true);   // #616 : ordre dans la fonction, plus une distance
     });
 });

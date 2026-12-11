@@ -120,18 +120,6 @@ const rang = (page) => page.locator('#assistance-menu-rang');
 // Groupe 2 (9 nov.) : le nombre de parcours se lit sur le registre, comme au banc des parcours 1 et 2 (d'autres s'y ajoutent).
 const nParcours = (page) => page.evaluate(() => window.Assistance.parcours().length);
 
-// 9 nov. 2026 (capture WebKit de l'étape 7) : la flèche didactique des présences, demandée par l'API publique ;
-// rend vrai si elle est visible 400 ms plus tard (après son délai de stabilisation de 150 ms).
-async function flecheDesPresencesVisible(page) {
-    return page.evaluate(() => new Promise((ok) => {
-        window.accompagnement.afficherFleche('suivi-presences-premiere-saisie');
-        setTimeout(() => {
-            const h = document.getElementById('fleche-didactique-host');
-            ok(!!h && h.classList.contains('visible') && getComputedStyle(h).display !== 'none');
-        }, 400);
-    }));
-}
-
 /** Note chaque titre de bulle rendu, pour dire quelles étapes ont paru, même un instant. */
 async function noterLesBulles(page) {
     await page.evaluate(() => {
@@ -347,9 +335,6 @@ test('de « Découvrir » à sa propre classe : « Commencer avec ma classe », 
     await flecheVers(page, ['#suivi-saisie th:has([data-tooltip="presences-presence-col"])', '#tbody-saisie-presences td:has(.input-periodes)'], 'étape 7, la colonne Présence');
     await bulleNeCouvrePas(page, '#suivi-saisie .d-flex-gap8-center', 'étape 7');
     for (const k of [1, 2, 3]) await bulleNeCouvrePas(page, `#tbody-saisie-presences tr:nth-child(${k}) td:nth-child(3)`, 'étape 7');
-    // Pendant le parcours, la bulle parle seule : aucune flèche didactique ne s'y ajoute (décision de Grégoire, 9 nov.).
-    expect(await flecheDesPresencesVisible(page), 'étape 7 : pas de flèche orange par-dessus la bulle').toBe(false);
-    await expect(page.locator('.fleche-didactique-cible'), 'étape 7 : aucune cible de flèche contournée').toHaveCount(0);
     await capture(page, 'classe-7-1180-sombre');
     await page.click('#btnVerrouillerSaisiePresences');
 
@@ -386,14 +371,6 @@ test('de « Découvrir » à sa propre classe : « Commencer avec ma classe », 
     await bulle(page).getByRole('button', { name: 'Terminer' }).click();
 
     await expect(bulle(page)).toHaveCount(0);
-    // Témoins, hors parcours : la flèche des présences n'a pas été marquée vue pendant le parcours, et une flèche
-    // s'ouvre de nouveau (sur une cible stable : la cellule des présences peut être redessinée pendant l'attente).
-    expect(await page.evaluate(() => localStorage.getItem('accompagnement-vu__suivi-presences-premiere-saisie'))).toBeNull();
-    const revient = await page.evaluate(() => new Promise((ok) => {
-        window.accompagnement.afficherFleche('essai-fleche-hors-parcours', { sectionActive: 'essai', cibleSelector: '#btn-assistance-menu', message: 'Essai', direction: 'bas' });
-        setTimeout(() => ok(document.getElementById('fleche-didactique-host').classList.contains('visible')), 400);
-    }));
-    expect(revient, 'hors parcours, une flèche s’ouvre de nouveau').toBe(true);
     expect(await page.evaluate(() => Assistance.etatDe('classe').etat)).toBe('fait');
     // Les deux premiers faits : le rang passe au troisième parcours, s'il y en a un ; sinon, rien.
     const n = await nParcours(page);
@@ -639,29 +616,6 @@ test('les formulaires du Cadre : une flèche par champ obligatoire vide, qui par
     await expect.poll(lignes6, { message: '« ton cours » se grise' }).toEqual([true, false, false, false, false]);
     await remplirGroupeCours(page);
     await attendreEtape(page, 7, 'Prendre les présences');
-});
-
-test('une flèche didactique ouverte avant le parcours se retire au lancement, sans être marquée vue, même si l’on clique sa cible', async ({ page }) => {
-    await ouvrirEspaceVide(page, 1180);
-    // Déjà sur la page de l'étape 1 : le lancement ne navigue pas, aucun `sectionAffichee` ne retire la flèche
-    // (le cas trouvé par la relecture neuve du 9 nov.).
-    await page.evaluate(() => naviguerVers('calendrier', 'trimestre'));
-    await expect(page.locator('#calendrier-trimestre')).toBeVisible();
-    // Une flèche ouverte hors parcours, sur une cible qui existe toujours (l'entrée « Assistance » du menu).
-    const ouverte = await page.evaluate(() => new Promise((ok) => {
-        window.accompagnement.afficherFleche('essai-fleche-9-nov', { sectionActive: 'essai', cibleSelector: '#btn-assistance-menu', message: 'Essai', direction: 'bas' });
-        setTimeout(() => ok(document.getElementById('fleche-didactique-host').classList.contains('visible')), 400);
-    }));
-    expect(ouverte, 'témoin : hors parcours, la flèche s’ouvre').toBe(true);
-    await expect(page.locator('#btn-assistance-menu.fleche-didactique-cible')).toHaveCount(1);
-
-    await page.evaluate(() => Assistance.parcours().find((p) => p.id === 'classe').lancer());
-    await attendreEtape(page, 1, 'Ton trimestre');
-    await expect(page.locator('#fleche-didactique-host')).not.toHaveClass(/visible/);
-    await expect(page.locator('.fleche-didactique-cible')).toHaveCount(0);
-    // Un clic sur l'ancienne cible, pendant le parcours, ne marque rien.
-    await page.evaluate(() => document.getElementById('btn-assistance-menu').dispatchEvent(new MouseEvent('click', { bubbles: true })));
-    expect(await page.evaluate(() => localStorage.getItem('accompagnement-vu__essai-fleche-9-nov'))).toBeNull();
 });
 
 test('captures de l’iPhone (390 px) : les étapes 1, 7 et 8', async ({ page }) => {

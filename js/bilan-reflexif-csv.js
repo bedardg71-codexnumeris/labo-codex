@@ -8,12 +8,13 @@
    Charger AVANT : bilan-reflexif.js (résidu)
 
    Dépendances :
-   - BilanReflexifCore : etat, afficherToast, tronquer
+   - BilanReflexifCore : etat, afficherToast, tronquer, genId, CLE_RESULTATS
    - BILAN_REFLEXIF_DATA : ECHELLE_LIKERT4, MAPPING_LIKERT,
      COLONNES_IGNOREES_PATTERNS
    - Globaux projet : echapperHtml, db, window.cle
-   - window.BilanReflexif (lookup tardif) : afficherVue — appelée à la fin
-     de confirmerImport pour rafraîchir la nav, jamais au load.
+   - window.BilanReflexif (lookup tardif) : rendreInterface, afficherVue —
+     appelées à la fin de confirmerImport et de chargerResultatsDemo pour
+     rafraîchir la vue, jamais au load.
 
    Pures testées par tests/unit/bilan-reflexif.test.js :
    - detecterSeparateur, parserCSV, normaliserTexte, similitudeTexte,
@@ -30,6 +31,13 @@
 var etat = BilanReflexifCore.etat;
 var afficherToast = BilanReflexifCore.afficherToast;
 var tronquer = BilanReflexifCore.tronquer;
+// #1054 : ces deux noms étaient appelés sans être repris du core (ReferenceError
+// à l'import CSV et au chargement des résultats de démonstration).
+var genId = BilanReflexifCore.genId;
+var CLE_RESULTATS = BilanReflexifCore.CLE_RESULTATS;
+// rendreInterface vit dans la portée fermée de bilan-reflexif.js (chargé après) :
+// lookup tardif, comme bilan-reflexif-rapport.js.
+function rendreInterface() { BilanReflexif.rendreInterface(); }
 
 /* ===============================
    SECTION 4 : PARSEUR CSV ET IMPORT

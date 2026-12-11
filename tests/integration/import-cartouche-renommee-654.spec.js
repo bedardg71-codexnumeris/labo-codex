@@ -23,11 +23,16 @@ const patternsAttendus = [
     /Origin null is not allowed by Access-Control-Allow-Origin/i
 ];
 const estErreurAttendue = (msg) => patternsAttendus.some((re) => re.test(msg));
+// #1301 : le même refus que « Not allowed to load local resource ….svg » de WebKit, dit par Chromium. Sous file://,
+// une icône chargée en `mask-image` (icons8-check.svg, styles.css) est refusée, et Chromium ne nomme le fichier que
+// dans `location().url` : l'essai lit l'adresse, pour ne laisser passer qu'une icône, jamais une autre ressource.
+const estIconeRefuseeChromium = (msg) => /Failed to load resource: net::ERR_FAILED/.test(msg.text())
+    && /^file:.*\/icons\/[^/]+\.(svg|png)$/.test((msg.location() || {}).url || '');
 
 async function ouvrir(page, erreurs) {
     page.on('pageerror', (e) => { const m = `pageerror: ${e.message}`; if (!estErreurAttendue(m)) erreurs.push(m); });
     page.on('console', (msg) => {
-        if (msg.type() === 'error') { const m = `console.error: ${msg.text()}`; if (!estErreurAttendue(m)) erreurs.push(m); }
+        if (msg.type() === 'error') { const m = `console.error: ${msg.text()}`; if (!estErreurAttendue(m) && !estIconeRefuseeChromium(msg)) erreurs.push(m); }
     });
     page.on('dialog', (d) => d.accept().catch(() => {}));
     await page.goto(indexHtml);

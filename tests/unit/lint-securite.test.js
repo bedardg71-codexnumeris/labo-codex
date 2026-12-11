@@ -49,9 +49,11 @@ describe('Défense I · F · lint sécurité statique', () => {
     // Le script audite ~112 fichiers .js (~8 s sur Mac M3). On invoque
     // une seule fois et on partage la sortie entre les assertions.
     let sortie;
+    // #1111 : le délai du crochet est donné ici. Le défaut de Vitest (10 s) tenait de justesse (6,6 s sur le runner de
+    // GitHub sous Vitest 2) ; sous Vitest 5, plus de fichiers en parallèle, le script a pris plus de 10 s (run 48549301282).
     beforeAll(() => {
         sortie = execFileSync('bash', [scriptAudit], { encoding: 'utf8' });
-    });
+    }, 60000);
 
     it('F.15 · audit-innerhtml.sh · nombre de cas suspects ≤ baseline', () => {
         // Parse la ligne « ⚠ Suspect (interpolation sans echapperHtml) : N »

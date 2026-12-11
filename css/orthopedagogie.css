@@ -774,6 +774,111 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     margin-bottom: var(--espacement-moyen);
 }
 
+/* ---------- Lot 4 (10 déc. 2026) : la grille de codes, le relevé d'une copie, le rapport erreurs-mots ---------- */
+
+/* Une ligne de la grille : le rang, le code, le nom, la famille, « Retirer ». */
+.ortho-code-ligne {
+    grid-template-columns: 70px 90px minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+/* Le code, lu d'un coup d'œil : une pastille à sa longueur (quatre caractères au plus), jamais un cercle qui rogne. */
+.ortho-code-pastille {
+    display: inline-block;
+    min-width: 2.2em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--bordure-claire);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--texte-principal);
+}
+
+.ortho-seuil-ligne {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--texte-principal);
+}
+
+.ortho-champ-compte {
+    width: 7em;
+    min-height: 44px;
+}
+
+.ortho-comptes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 8px 16px;
+    margin: 0 0 12px;
+    padding: 12px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: 8px;
+}
+
+.ortho-comptes > legend {
+    padding: 0 4px;
+    color: var(--texte-principal);
+}
+
+.ortho-compte {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    color: var(--texte-principal);
+}
+
+.ortho-compte-nom {
+    overflow-wrap: anywhere;
+}
+
+.ortho-rapport {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin: 6px 0;
+    color: var(--texte-principal);
+}
+
+.ortho-rapport-total {
+    font-size: 1.05rem;
+}
+
+.ortho-rapport-seuil {
+    color: var(--texte-secondaire);
+}
+
+.ortho-table-codes {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    color: var(--texte-principal);
+}
+
+.ortho-table-familles th[scope="rowgroup"] {
+    padding-top: 14px;
+    white-space: normal;
+}
+
+.ortho-table-codes th,
+.ortho-table-codes td {
+    padding: 6px 8px;
+    border-top: 1px solid var(--bordure-claire);
+    text-align: left;
+    vertical-align: baseline;
+    overflow-wrap: anywhere;
+}
+
+.ortho-table-codes th {
+    font-weight: normal;
+    width: 1%;
+    white-space: nowrap;
+}
+
 /* ---------- iPad en portrait et plus étroit ---------- */
 
 @media (max-width: 900px) {
@@ -794,6 +899,10 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 @media (max-width: 640px) {
     .ortho-niveau-ligne {
         grid-template-columns: 90px minmax(0, 1fr);
+    }
+
+    .ortho-code-ligne .ortho-code-famille {
+        grid-column: 1 / -1;
     }
 
     .ortho-niveau-ligne > .ortho-libelle-discret,

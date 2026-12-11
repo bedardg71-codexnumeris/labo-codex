@@ -70,6 +70,16 @@ const ESPACE = {
     [T + '_resultatsUlterieurs']: deux([{ cours: 'X', note: 70 }], [{ cours: 'SECRET2', note: 71 }]),
     [T + '_notesRapport']: deux('Note fictive', 'Note SECRET2'),
     [T + '_confidentielEtudiants']: deux({ texte: 'Confidentiel fictif' }, { texte: 'SECRET2' }),
+    // — #1043 (10 déc. 2026) : les jetons et les jugements, par trimestre et par cours. Le groupe 1 et le groupe 2 sont du
+    //   cours C1 ; `C_AUTRE` est un autre cours du trimestre, où le même élève UN a un autre compte : il ne part pas.
+    [T + '_jetonsEtudiants']: deux({ J1: 1 }, { J1: 2, motif: 'SECRET2' }),
+    [T + '_jetonsEtudiants_c_C1']: deux({ J1: 3 }, { J1: 4, motif: 'SECRET2' }),
+    [T + '_jetonsEtudiants_c_C_AUTRE']: { [UN]: { J1: 9, motif: 'AUTRE_COURS' } },
+    [T + '_jugementsDenotation']: { PR_TRIM: deux({ noteFinale: 71 }, { noteFinale: 72, justification: 'SECRET2' }) },
+    [T + '_jugementsDenotation_c_C1']: { PR_TRIM: deux({ noteFinale: 81 }, { noteFinale: 82, justification: 'SECRET2' }), PR_VIDE: { [DEUX]: { noteFinale: 50 } } },
+    [T + '_jugementsDenotation_c_C_AUTRE']: { PR_TRIM: { [UN]: { noteFinale: 99, justification: 'AUTRE_COURS' } } },
+    //   Selon le chemin qui a écrit `infoCours`, la clé porte l'id du groupe-cours au lieu de celui du cours : elle part aussi.
+    [T + '_jugementsDenotation_c_GC_UN']: { PR_TRIM: deux({ noteFinale: 61 }, { noteFinale: 62, justification: 'SECRET2' }) },
     // — un niveau de plus : { sommatif: { [da]: … }, dateCalcul }
     [T + '_indicesAssiduite']: { sommatif: deux({ taux: 0.9 }, { taux: 0.4 }), dateCalcul: '2031-10-01' },
     // — les rencontres : une avec les deux élèves, une avec le seul élève du groupe 2
@@ -111,6 +121,11 @@ const GARDE_DU_GROUPE_1 = {
     evaluationsSauvegardees_backup_v1: (v) => v.length === 1 && v[0].etudiantDA === UN,
     chronoEvaluations: (v) => v.length === 1 && v[0].etudiantDA === UN,
     etudiantsSuivis: (v) => v.length === 1 && v[0].da === UN,
+    // #1043
+    jetonsEtudiants: (v) => Object.keys(v).join() === UN && v[UN].J1 === 1,
+    jetonsEtudiants_c_C1: (v) => Object.keys(v).join() === UN && v[UN].J1 === 3,
+    jugementsDenotation: (v) => Object.keys(v).join() === 'PR_TRIM' && Object.keys(v.PR_TRIM).join() === UN && v.PR_TRIM[UN].noteFinale === 71,
+    jugementsDenotation_c_C1: (v) => Object.keys(v).join() === 'PR_TRIM' && Object.keys(v.PR_TRIM).join() === UN && v.PR_TRIM[UN].noteFinale === 81,
     indicesCP: (v) => Object.keys(v).join() === UN,
     indicesPatternsRaI: (v) => Object.keys(v).join() === UN,
     indicesEvaluation: (v) => Object.keys(v).join() === UN,
@@ -286,10 +301,31 @@ describe('#1021 · (a) (b) l\'archive du groupe 1', () => {
     }, 20000);
 });
 
+describe('#1043 · l\'archive d\'un groupe n\'emporte que les jetons et les jugements de SON cours', () => {
+    it('rien d\'un autre cours du trimestre ne part, même pour un élève du groupe', async () => {
+        const { donnees } = await archiverLeGroupe1();
+        expect(donnees).not.toHaveProperty(T + '_jetonsEtudiants_c_C_AUTRE');
+        expect(donnees).not.toHaveProperty(T + '_jugementsDenotation_c_C_AUTRE');
+        expect(JSON.stringify(donnees)).not.toContain('AUTRE_COURS');
+    }, 20000);
+
+    it('une clé rangée sous l\'id du groupe-cours part avec son groupe, réduite à ses élèves', async () => {
+        const { donnees } = await archiverLeGroupe1();
+        expect(donnees[T + '_jugementsDenotation_c_GC_UN']).toEqual({ PR_TRIM: { [UN]: { noteFinale: 61 } } });
+    }, 20000);
+
+    it('BREAK-TEST : sans la règle du cours, la clé d\'un autre cours partirait', async () => {
+        const { donnees } = await archiverLeGroupe1({ muter: { 'js/reserve.js': (s) => s.replace(
+            "if (ids.indexOf(suffixe) === -1) return null;", '') } });
+        expect(JSON.stringify(donnees)).toContain('AUTRE_COURS');
+    }, 20000);
+});
+
 describe('#1021 · (c) chaque clé du trimestre a sa règle', () => {
     it('chaque nom de CLES_NAMESPACEES, et chaque famille composée, est classé par la Réserve', () => {
         const { reserve } = monter(creerDb({}));
-        const composees = ['snapshots_GC_X', 'etudiantsSuivis_gc_GC_X', 'datesVerrouillees_gc_GC_X', 'cartouches_G1'];
+        const composees = ['snapshots_GC_X', 'etudiantsSuivis_gc_GC_X', 'datesVerrouillees_gc_GC_X', 'cartouches_G1',
+            'jetonsEtudiants_c_C_X', 'jugementsDenotation_c_C_X'];   // #1043
         const sansRegle = [...registreDesTrimestres(), ...composees].filter((n) => reserve.classerCleTrimestre(n) === null);
         expect(sansRegle).toEqual([]);
     });

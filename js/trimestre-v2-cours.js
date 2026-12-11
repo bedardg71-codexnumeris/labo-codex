@@ -507,7 +507,7 @@ function activerCoursV2() {
     // Invariant single-active : ce cours actif, les autres non
     tousLesCours.forEach(c => { c.actif = (c.id === coursEnEditionV2); });
     db.setSync('cours', tousLesCours);
-    db.setSync('infoCours', cible);
+    db.setSync('infoCours', _avecLeGroupeCoursActif(cible, db.getSync('infoCours', null)));   // #1063
 
     notifications.succes(motsNature(cible).ObjetLong + ' activé', cible.codeCours || cible.nomCours || cible.id);
 
@@ -1195,8 +1195,27 @@ function _avecLeDevisRetenu(d) {
 function _resyncInfoCoursSiActif(coursSauve) {
     const info = db.getSync('infoCours', null);
     if (info && coursSauve && info.id === coursSauve.id) {
-        db.setSync('infoCours', coursSauve);
+        db.setSync('infoCours', _avecLeGroupeCoursActif(coursSauve, info));
     }
+}
+
+/**
+ * #1063 — `infoCours` est aussi le miroir du GROUPE-COURS actif (`_definirInfoCoursModeGroupeCours`,
+ * trimestre-v2-orchestre.js) : `_groupeCoursId`, `_source`, `_modeCours`, `groupe`. Le Cadre le
+ * réécrivait avec la seule fiche du cours, et `obtenirIdContexteActif` (modes.js) retombait sur
+ * l'id du COURS : l'intervention s'estampillait au cours (visible dans ses deux groupes, ce qui
+ * défait #746) et les captures prenaient la clé du cours (C et P vides). Les champs du groupe
+ * restent tant que le groupe-cours actif appartient à ce cours ; sinon, le miroir est celui du
+ * cours seul, comme avant. Tarit la source : les estampilles et captures déjà écrites restent
+ * (« Recalculer les captures » refait les captures).
+ */
+function _avecLeGroupeCoursActif(cours, info) {
+    const gc = db.getSync('groupeCoursActif', null);
+    const id = info && info._groupeCoursId;
+    if (!id || !cours || !gc || gc.id !== id || gc.coursId !== cours.id) return cours;
+    const champs = { _groupeCoursId: id };
+    ['_source', '_modeCours', 'groupe'].forEach(c => { if (info[c] !== undefined) champs[c] = info[c]; });
+    return { ...cours, ...champs };
 }
 
 // Auto-activation : uniquement le tout PREMIER cours créé. Pour activer un autre
@@ -1411,6 +1430,8 @@ window._deriverSessionAnneeTrimestreActif = _deriverSessionAnneeTrimestreActif;
 // testée directement (sentinelle `sentinelle-fusion-cours-442`). Vérifier
 // l'EXPORT réel, pas la présence de l'appel (leçon du 10 août).
 window._fusionnerListeCoursDansCours = _fusionnerListeCoursDansCours;
+// #1063 : exportées pour le banc (sentinelle-1063-infocours-garde-le-groupe.test.js).
+window._resyncInfoCoursSiActif = _resyncInfoCoursSiActif;
 
 // #540 (26 août 2026) — EXPORT MANQUANT, trouvé en faisant le lot A.
 // `index.html:6535` câble `data-on-input="proposerHeuresEnseignementDepuisPonderation"`,

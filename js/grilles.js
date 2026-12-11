@@ -1934,6 +1934,11 @@ window.sauvegarderGrilleTemplate = sauvegarderGrilleTemplate;
 function reinitialiserEditeurGrillesApresBascule() {
     grilleTemplateActuelle = null;
     window.tempCriteres = [];
+    // #1079 (2.11, 2.21) : l'éditeur ouvert se ferme aussi. Ses pointeurs vidés, il montrait encore la grille de
+    // l'ancien trimestre, que plus rien ne désignait. Même geste que « Fermer » (annulerFormGrille), sans question :
+    // le tampon de création est déjà vidé ci-dessus (#625).
+    const conteneur = document.getElementById('conteneurEditionGrille');
+    if (conteneur && !conteneur.classList.contains('u-hide') && document.getElementById('accueilGrilles')) annulerFormGrille();
 }
 window.reinitialiserEditeurGrillesApresBascule = reinitialiserEditeurGrillesApresBascule;
 window.sauvegarderNomGrille = sauvegarderNomGrille;

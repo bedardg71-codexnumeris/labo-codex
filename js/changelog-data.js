@@ -21,6 +21,23 @@
 
     var CHANGELOG = [
         {
+            // 1.272 (10 déc. 2026 : demandes n° 102 à 116 sauf la n° 112, réunies à l'assemblage du 10 déc.)
+            // Titre et lignes validés par Grégoire le 10 déc. (ortho : 8 h 42 ; le reste : 15 h 16, « Tel quel »).
+            // La ligne des boutons à icône seule est partie avec la demande n° 112, reportée à la 1.273 (18 h 48).
+            version: '1.272',
+            couleur: 'vert',
+            titre: 'Un centre d’aide, et les codes d’une copie en orthopédagogie',
+            items: [
+                'Orthopédagogie&nbsp;: un nouvel onglet «&nbsp;Codes&nbsp;», dans les réglages du service, sert à définir ses codes d’erreurs. Dans le dossier d’un élève, «&nbsp;Relever une copie&nbsp;» compte les erreurs par code et donne le rapport erreurs-mots à côté du seuil choisi.',
+                'Un service peut maintenant être un centre d’aide&nbsp;: le suivi de chaque élève s’y range par trimestre, tu y notes le cours d’où il vient et les besoins auxquels répond chaque intervention.',
+                'Copie non recevable&nbsp;: chaque pratique choisit de l’écarter ou de lui mettre 0. En hybride, une terminale non remise ou écartée compte pour zéro une fois les notes finales cochées.',
+                'Les jetons de délai et de reprise se comptent maintenant par trimestre et par cours.',
+                'Une cartouche du trimestre se garde dans ta bibliothèque avec sa grille et son échelle, et une carte d’alignement déjà gardée ne s’offre plus en double.',
+                'Mon matériel&nbsp;: une partie notée «&nbsp;23 points × 2&nbsp;» garde sa pondération doublée, et une ligne de calcul de la langue peut devenir un critère algorithmique.',
+                'Les flèches orange de premier usage sont retirées.'
+            ]
+        },
+        {
             // 1.271 (10 déc. 2026) : déménagement, anonymisation de l'accueil, compte au dépôt, partage du codex.
             // 1.271.1 (10 déc., 6 h 31, Grégoire) : luciole.org n'est pas libre ; la ligne du déménagement part, le titre change.
             version: '1.271',

@@ -116,7 +116,7 @@ for (const cas of [{ nom: '1180-clair', width: 1180, height: 820, sombre: false 
             await expect(vue(page).locator('#ortho-t-episode')).toHaveText('Épisode de service en cours');
             await expect(vue(page).locator('#ortho-episode-depuis')).toHaveText('Depuis le 3 décembre 2026.');
             await expect(vue(page).locator('#ortho-dossier-detail')).toHaveText('DA provisoire · Dossier ouvert le 3 décembre 2026.');
-            await expect(vue(page).locator('#ortho-gestes-dossier button')).toHaveText(['Inscrire une séance', 'Inscrire une observation', 'Ajouter une intervention', 'Fermer l\'épisode']);
+            await expect(vue(page).locator('#ortho-gestes-dossier button')).toHaveText(['Inscrire une séance', 'Inscrire une observation', 'Relever une copie', 'Ajouter une intervention', 'Fermer l\'épisode']);   // ↻ 10 déc. 2026, ortho lot 4 : « Relever une copie »
 
             // Geste 6 : une intervention qui répond à un besoin. La banque est vide : aucune suggestion.
             await vue(page).getByRole('button', { name: 'Ajouter une intervention' }).click();
@@ -184,7 +184,7 @@ for (const cas of [{ nom: '1180-clair', width: 1180, height: 820, sombre: false 
             await expect(vue(page).locator('.ortho-succes')).toHaveText('Épisode fermé. Il reste au dossier, sous « Épisodes fermés ».');
             await expect(vue(page).locator('#ortho-t-episode')).toHaveText('Aucun épisode de service en cours');
             await expect(traces).toHaveAttribute('open', '');   // le repli ouvert au geste 9 l'est encore
-            await expect(vue(page).locator('#ortho-gestes-dossier button')).toHaveText(['Ouvrir un nouvel épisode', 'Rouvrir l\'épisode fermé le 3 décembre 2026', 'Inscrire une séance', 'Inscrire une observation']);
+            await expect(vue(page).locator('#ortho-gestes-dossier button')).toHaveText(['Ouvrir un nouvel épisode', 'Rouvrir l\'épisode fermé le 3 décembre 2026', 'Inscrire une séance', 'Inscrire une observation', 'Relever une copie']);   // ↻ 10 déc. 2026, ortho lot 4 : « Relever une copie »
 
             // Geste 11 : l'épisode fermé est replié, avec son triangle ; ouvert, il se relit par intervention, sans aucun geste.
             const ferme = vue(page).locator('#ortho-episodes-fermes details.ortho-episode-ferme');

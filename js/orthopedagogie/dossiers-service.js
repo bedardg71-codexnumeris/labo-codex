@@ -70,6 +70,15 @@
     const LONGUEUR_BESOIN = 600;
     const LONGUEUR_COURS_ELEVE = 40;
     const NOM_ECHELLE = 'Échelle du service';
+    // Lot 4 (10 déc. 2026) : les codes d'une copie.
+    const LONGUEUR_CODE_COPIE = 4;      // décision de Grégoire, 24 nov. 2026 : au-delà, un code couvre trop de la copie
+    const LONGUEUR_NOM_CODE = 60;
+    const LONGUEUR_FAMILLE = 60;
+    const LONGUEUR_REMARQUE_RELEVE = 600;
+    const SEUIL_DEPART = 30;            // 1 erreur aux 30 mots, comme à l'épreuve uniforme (24 nov. 2026) ; réglable
+    const SEUIL_MAX = 1000;
+    const MOTS_MAX = 100000;
+    const COMPTE_MAX = 9999;
 
     /* ------------------------------------------------------------------ Les refus, en mots (PROPOSÉS, T83 à T98) */
     const MOTIFS = Object.freeze({
@@ -110,7 +119,20 @@
         ECHELLE_VIDE: 'L\'échelle a besoin d\'au moins deux niveaux.',
         NIVEAU_INCOMPLET: 'Chaque niveau a besoin d\'un code et d\'un nom.',
         CODE_DOUBLE: (code) => `Deux niveaux portent le code « ${code} » : chaque code doit être unique.`,
-        CODE_INSCRIT: (code) => `Le niveau « ${code} » est déjà inscrit dans un dossier : tu peux changer son nom, pas le retirer ni changer son code.`
+        CODE_INSCRIT: (code) => `Le niveau « ${code} » est déjà inscrit dans un dossier : tu peux changer son nom, pas le retirer ni changer son code.`,
+        // Lot 4 (10 déc. 2026), les codes d'une copie, PROPOSÉS : T201 à T213 (TEXTES-2026-12-10-ortho-lot-4-codes-sur-copie.md)
+        CODE_COPIE_INCOMPLET: 'Chaque code a besoin de ses lettres et d\'un nom.',                                          // T201
+        CODE_COPIE_LONG: (code) => `Le code « ${code} » est trop long : 4 caractères au plus.`,                               // T202
+        CODE_COPIE_ESPACE: (code) => `Le code « ${code} » contient une espace : écris-le d'un seul tenant.`,                   // T203
+        CODE_COPIE_DOUBLE: (code) => `Deux codes s'écrivent « ${code} » : chaque code doit être unique.`,                       // T204
+        CODE_COPIE_COMPTE: (code) => `Le code « ${code} » est déjà compté dans une copie : tu peux changer son nom ou sa famille, pas le retirer ni changer ses lettres.`,   // T205
+        SEUIL: 'Le seuil s\'écrit en mots : un nombre entier, de 1 à 1000.',                                                  // T206
+        SANS_CODES: 'Ta grille de codes est vide : monte-la d\'abord, à l\'écran « Codes ».',                                  // T207
+        MOTS_COPIE: 'Écris le nombre de mots de la copie : un nombre entier, 1 ou plus.',                                     // T208
+        COMPTE_CODE: (code) => `Le compte du code « ${code} » doit être un nombre entier, 0 ou plus.`,                         // T209
+        CODE_COPIE_INCONNU: 'Un des codes comptés n\'est plus dans ta grille : ferme le relevé et rouvre-le.',                  // T210
+        RELEVE_INTROUVABLE: 'Ce relevé est introuvable.',                                                                      // T211
+        RELEVE_DEJA_ANNULE: 'Ce relevé est déjà annulé.'                                                                       // T212
     });
 
     /* ------------------------------------------------------------------ Petits outils */
@@ -746,6 +768,211 @@
         return n ? (n.nom || n.code) : String(code == null ? '' : code);
     }
 
+    /* ------------------------------------------------------------------ Lot 4 : les codes d'une copie (fonctions pures) */
+
+    /*
+     * LES CODES D'UNE COPIE ET LE DIAGNOSTIC ERREURS-MOTS, SANS NOTE (lot 4, 10 déc. 2026 ; BACKLOG #1342, point 4).
+     * Plan : plans de travail/PLAN-2026-12-10-ortho-lot-4-codes-sur-une-copie.md. Schéma : § 2 ter.
+     *
+     * Le service porte SA grille de codes (`service.codes`) et son seuil en mots par erreur (`service.seuilMotsParErreur`,
+     * 30 d'office). Un RELEVÉ (`service.releves`) est le compte de chaque code sur une copie, avec le nombre de mots de la
+     * copie : le diagnostic en est la lecture (le rapport erreurs-mots au total, par code, par famille). Aucune note, aucun
+     * niveau, aucun pourcentage. La pose des codes SUR L'IMAGE de la copie est la moitié suivante (4b) : elle versera ses
+     * comptes dans cette même forme.
+     *
+     * CHAMPS NEUFS, VERSION INCHANGÉE (2) : absents, ils se lisent vides (et 30 pour le seuil) ; aucun n'est écrit tant
+     * qu'un geste du lot 4 ne l'écrit pas. Le code de la 1.270 relit et réécrit le stock entier : il les garde tels quels.
+     */
+
+    /** La grille de codes d'un service, dans l'ordre où l'intervenant·e les a posés ; absente : vide. */
+    function codesDuService(service) {
+        return (service && Array.isArray(service.codes)) ? service.codes.filter(c => c && c.id) : [];
+    }
+
+    /** Le seuil du service, en mots par erreur ; absent ou illisible : 30. */
+    function seuilDuService(service) {
+        const s = service ? Number(service.seuilMotsParErreur) : NaN;
+        return (Number.isInteger(s) && s >= 1 && s <= SEUIL_MAX) ? s : SEUIL_DEPART;
+    }
+
+    /** Un entier lu d'une saisie (nombre ou texte de chiffres) ; '' ou absent : `vide` ; illisible : null. */
+    function entierSaisi(v, vide) {
+        if (v === null || v === undefined || String(v).trim() === '') return vide;
+        if (typeof v === 'number') return Number.isInteger(v) ? v : null;
+        return /^\d+$/.test(String(v).trim()) ? Number(String(v).trim()) : null;
+    }
+
+    /** Le seuil saisi, ou null s'il est refusé (un entier de 1 à 1000). */
+    function seuilSaisi(v) {
+        const n = entierSaisi(v, null);
+        return (n !== null && n >= 1 && n <= SEUIL_MAX) ? n : null;
+    }
+
+    /** Les relevés d'un service ; absents : vide. */
+    function relevesDuService(service) {
+        return (service && Array.isArray(service.releves)) ? service.releves.filter(r => r && r.id) : [];
+    }
+
+    /** Les identités de codes déjà COMPTÉS (au moins 1) dans un relevé du service, annulé ou non : une trace reste une trace. */
+    function codesComptes(service) {
+        const ids = new Set();
+        relevesDuService(service).forEach(r => (Array.isArray(r.comptes) ? r.comptes : []).forEach(c => {
+            if (c && c.codeId && Number(c.nombre) > 0) ids.add(String(c.codeId));
+        }));
+        return ids;
+    }
+
+    /** Les lignes saisies, nettoyées ; une ligne entièrement vide est ignorée. Le code n'est PAS tronqué : trop long, il est refusé. */
+    function _lignesDeCodes(saisis) {
+        return (Array.isArray(saisis) ? saisis : []).map(l => ({
+            id: (l && l.id) ? String(l.id) : null,
+            code: String(l && l.code != null ? l.code : '').trim(),
+            nom: texte(l && l.nom, LONGUEUR_NOM_CODE),
+            famille: texte(l && l.famille, LONGUEUR_FAMILLE)
+        })).filter(l => l.code !== '' || l.nom !== '' || l.famille !== '');
+    }
+
+    /**
+     * Les codes à ranger, à partir des lignes saisies : chacun garde son identité (par `id`, sinon par ses lettres, sans
+     * égard à la casse), ou en reçoit une neuve.
+     */
+    function codesDepuisSaisie(saisis, anciens) {
+        const avant = Array.isArray(anciens) ? anciens.filter(c => c && c.id) : [];
+        const pris = new Set();
+        return _lignesDeCodes(saisis).map(l => {
+            const parId = l.id ? avant.find(c => c.id === l.id && !pris.has(c.id)) : null;
+            const parCode = parId || avant.find(c => !pris.has(c.id) && codeNorme(c.code) === codeNorme(l.code));
+            const id = parCode ? parCode.id : idNeuf('COD_');
+            pris.add(id);
+            return { id, code: l.code, nom: l.nom, famille: l.famille };
+        });
+    }
+
+    /**
+     * Les refus d'une grille de codes posée : une ligne sans lettres ou sans nom ; un code de plus de 4 caractères ; une
+     * espace dans un code ; deux fois le même code (sans égard à la casse) ; un code déjà compté dans une copie qui disparaît
+     * ou change de lettres (ses comptes ne se reliraient plus). Une grille vide est permise.
+     * @param {Array<{id?, code, nom, famille?}>} saisis
+     * @param {Object} [service] - pour les codes déjà comptés
+     */
+    function motifsRefusCodes(saisis, service) {
+        const lignes = _lignesDeCodes(saisis);
+        if (lignes.some(l => l.code === '' || l.nom === '')) return [MOTIFS.CODE_COPIE_INCOMPLET];
+        const long = lignes.find(l => Array.from(l.code).length > LONGUEUR_CODE_COPIE);
+        if (long) return [MOTIFS.CODE_COPIE_LONG(long.code)];
+        const espace = lignes.find(l => /\s/.test(l.code));
+        if (espace) return [MOTIFS.CODE_COPIE_ESPACE(espace.code)];
+        const vus = new Set();
+        for (const l of lignes) {
+            const c = codeNorme(l.code);
+            if (vus.has(c)) return [MOTIFS.CODE_COPIE_DOUBLE(l.code)];
+            vus.add(c);
+        }
+        if (service) {
+            const anciens = codesDuService(service);
+            const ranges = codesDepuisSaisie(saisis, anciens);
+            const comptes = codesComptes(service);
+            for (const ancien of anciens) {
+                if (!comptes.has(ancien.id)) continue;
+                const apres = ranges.find(c => c.id === ancien.id);
+                if (!apres || codeNorme(apres.code) !== codeNorme(ancien.code)) return [MOTIFS.CODE_COPIE_COMPTE(ancien.code)];
+            }
+        }
+        return [];
+    }
+
+    /**
+     * Les refus d'un relevé saisi, dans l'ordre où l'écran les dit. `comptes` : { [codeId]: nombre } ; un code absent vaut 0.
+     * @returns {string[]}
+     */
+    function motifsRefusReleve(service, saisie) {
+        const q = saisie || {};
+        const dossier = ((service && service.dossiers) || []).find(d => d && d.id === q.dossierId);
+        if (!dossier) return [MOTIFS.DOSSIER_INTROUVABLE];
+        const codes = codesDuService(service);
+        if (!codes.length) return [MOTIFS.SANS_CODES];
+        return _refusDeLaCopie(dossier, q).concat(_refusDesComptes(codes, q.comptes)).slice(0, 1);
+    }
+
+    /** La séance, la date et le nombre de mots d'un relevé saisi : le premier refus, ou rien. */
+    function _refusDeLaCopie(dossier, q) {
+        if (q.seanceId && !seancesDuDossier(dossier).some(x => x.seance.id === q.seanceId)) return [MOTIFS.SEANCE_INTROUVABLE];
+        if (!q.seanceId && !dateValide(q.date)) return [MOTIFS.DATE];
+        const mots = entierSaisi(q.mots, null);
+        return (mots === null || mots < 1 || mots > MOTS_MAX) ? [MOTIFS.MOTS_COPIE] : [];
+    }
+
+    /** Les comptes d'un relevé saisi : un code inconnu, ou un compte qui n'est pas un entier de 0 à 9999. */
+    function _refusDesComptes(codes, saisis) {
+        const comptes = (saisis && typeof saisis === 'object') ? saisis : {};
+        const connus = new Set(codes.map(c => c.id));
+        if (Object.keys(comptes).some(id => !connus.has(id))) return [MOTIFS.CODE_COPIE_INCONNU];
+        const mauvais = codes.find(c => { const n = entierSaisi(comptes[c.id], 0); return n === null || n < 0 || n > COMPTE_MAX; });
+        return mauvais ? [MOTIFS.COMPTE_CODE(mauvais.code)] : [];
+    }
+
+    /**
+     * Un relevé neuf (la saisie déjà acceptée par `motifsRefusReleve`). Chaque code de la grille y paraît, 0 compris, avec
+     * ses lettres, son nom et sa famille DE CE MOMENT : renommer un code plus tard ne réécrit pas un relevé.
+     */
+    function releveNeuf(service, saisie, maintenant) {
+        const q = saisie || {};
+        const dossier = service.dossiers.find(d => d && d.id === q.dossierId);
+        const seance = q.seanceId ? seancesDuDossier(dossier).find(x => x.seance.id === q.seanceId).seance : null;
+        const date = seance ? String(seance.date) : String(q.date);
+        const comptes = (q.comptes && typeof q.comptes === 'object') ? q.comptes : {};
+        return {
+            id: idNeuf('REL_'),
+            dossierId: String(dossier.id),
+            seanceId: seance ? String(seance.id) : null,
+            episodeId: seance ? null : episodeALInscription(dossier, date),
+            date,
+            mots: entierSaisi(q.mots, null),
+            comptes: codesDuService(service).map(c => ({ codeId: c.id, code: c.code, nom: c.nom, famille: c.famille || '', nombre: entierSaisi(comptes[c.id], 0) })),
+            remarque: texte(q.remarque, LONGUEUR_REMARQUE_RELEVE),
+            horodatage: (maintenant || new Date()).toISOString(),
+            annulation: null
+        };
+    }
+
+    /**
+     * LE DIAGNOSTIC d'un relevé : le rapport erreurs-mots, en mots par erreur (« 1 erreur aux N mots »), au total, par
+     * code, par famille nommée. `motsParErreur` est null quand il n'y a aucune erreur. Le seuil est rendu à côté, jamais
+     * comparé : aucune note, aucun niveau, aucun pourcentage. Pure.
+     */
+    function diagnostic(releve, seuil) {
+        const mots = Number(releve && releve.mots) || 0;
+        const rapport = (n) => (n > 0 && mots > 0 ? mots / n : null);
+        const comptes = (releve && Array.isArray(releve.comptes)) ? releve.comptes.filter(Boolean) : [];
+        const parCode = comptes.map(c => {
+            const nombre = Number(c.nombre) || 0;
+            return { codeId: c.codeId, code: c.code, nom: c.nom, famille: c.famille || '', nombre, motsParErreur: rapport(nombre) };
+        });
+        const familles = new Map();
+        parCode.forEach(c => {
+            const nom = String(c.famille || '').trim();
+            if (nom === '') return;
+            const cle = nom.toLocaleLowerCase('fr');
+            const f = familles.get(cle) || { famille: nom, nombre: 0 };
+            f.nombre += c.nombre;
+            familles.set(cle, f);
+        });
+        const erreurs = parCode.reduce((s, c) => s + c.nombre, 0);
+        return {
+            mots, erreurs, motsParErreur: rapport(erreurs), seuil: Number(seuil) || SEUIL_DEPART, parCode,
+            parFamille: Array.from(familles.values()).map(f => ({ famille: f.famille, nombre: f.nombre, motsParErreur: rapport(f.nombre) }))
+        };
+    }
+
+    /** Les relevés d'un dossier, du plus récent au plus ancien, chacun avec son diagnostic au seuil du service. Pure. */
+    function relevesDuDossier(service, dossierId) {
+        const seuil = seuilDuService(service);
+        // Même date et même moment d'écriture (une horloge figée, deux gestes dans la même milliseconde) : le dernier rangé d'abord.
+        return relevesDuService(service).map((releve, rang) => ({ releve, rang })).filter(x => x.releve.dossierId === dossierId)
+            .sort((a, b) => plusRecentDAbord(a.releve, b.releve) || b.rang - a.rang)
+            .map(({ releve }) => ({ releve, annule: !!releve.annulation, diagnostic: diagnostic(releve, seuil) }));
+    }
+
     /* ------------------------------------------------------------------ La correction d'un DA (fonction pure) */
 
     /**
@@ -1165,6 +1392,60 @@
             magasin: magasinObservations(coursId, q.seanceId || null, calage) });
     }
 
+    /* ------------------------------------------------------------------ Lot 4 : la grille de codes, le relevé (10 déc. 2026) */
+
+    /**
+     * Pose la grille de codes du service et son seuil (en mots par erreur). `seuil` absent : celui du service reste.
+     * Un code garde son identité (par `id`, sinon par ses lettres) ; un code déjà compté ne se retire pas et ne change pas
+     * de lettres.
+     */
+    async function enregistrerCodes(coursId, saisis, seuil) {
+        const garde = seuil === undefined;
+        const s = garde ? null : seuilSaisi(seuil);
+        if (!garde && s === null) return { ok: false, motif: MOTIFS.SEUIL };
+        if (motifsRefusCodes(saisis).length) return { ok: false, motif: motifsRefusCodes(saisis)[0] };
+        return _ecrire(coursId, 'Enregistrer les codes', (service) => {
+            const refus = motifsRefusCodes(saisis, service);
+            if (refus.length) return refus[0];
+            service.codes = codesDepuisSaisie(saisis, codesDuService(service));
+            service.seuilMotsParErreur = garde ? seuilDuService(service) : s;
+            return null;
+        });
+    }
+
+    /**
+     * Relève les codes d'une copie dans le dossier d'un·e élève : la date (ou la séance, qui donne la sienne), le nombre
+     * de mots, le compte de chaque code, une remarque facultative. Rattaché au dossier par son identité, jamais par un DA ;
+     * sans séance, à l'épisode en cours (la règle d'une observation sans séance, § 2 bis).
+     * @param {{dossierId, date?, seanceId?, mots, comptes:{[codeId]:number}, remarque?}} saisie
+     */
+    async function releverCopie(coursId, saisie) {
+        const lu = lireService(coursId);
+        if (!lu) return { ok: false, motif: MOTIFS.SANS_SERVICE };
+        const avant = motifsRefusReleve(lu, saisie);
+        if (avant.length) return { ok: false, motif: avant[0] };
+        let releve = null;
+        const r = await _ecrire(coursId, 'Relever les codes d\'une copie', (service) => {
+            const refus = motifsRefusReleve(service, saisie);
+            if (refus.length) return refus[0];
+            releve = releveNeuf(service, saisie);
+            service.releves = relevesDuService(service).concat([releve]);
+            return null;
+        });
+        return r.ok ? { ok: true, releve } : r;
+    }
+
+    /** Annule un relevé : il reste, marqué (`annulation`) ; rien ne s'efface. */
+    async function annulerReleve(coursId, releveId) {
+        return _ecrire(coursId, 'Annuler un relevé', (service) => {
+            const releve = relevesDuService(service).find(x => x.id === releveId);
+            if (!releve) return MOTIFS.RELEVE_INTROUVABLE;
+            if (releve.annulation) return MOTIFS.RELEVE_DEJA_ANNULE;
+            releve.annulation = { horodatage: new Date().toISOString() };
+            return null;
+        });
+    }
+
     /** Annule une observation : une entrée de plus, l'observation reste. */
     async function annulerObservation(coursId, observationId) {
         return window.InscriptionsCibles.annuler(observationId, '', { geste: 'Annuler une observation', magasin: magasinObservations(coursId, null) });
@@ -1186,6 +1467,11 @@
         fermerEpisode, rouvrirEpisode, ouvrirEpisode, ajouterIntervention, terminerIntervention, reprendreIntervention, rattacherSeance,
         // Centre d'aide (lots C et D, 10 déc. 2026)
         episodeDuTrimestre, episodeCourant, finCalee, calerSurTrimestre, coursElevesDe, nomDuCoursEleve, motifsRefusCoursEleve,
-        besoinsSaisis, besoinsDeLIntervention, enregistrerCoursEleve, poserCoursEleve
+        besoinsSaisis, besoinsDeLIntervention, enregistrerCoursEleve, poserCoursEleve,
+        // Lot 4 (10 déc. 2026) : les codes d'une copie, le diagnostic erreurs-mots
+        LONGUEUR_CODE_COPIE, LONGUEUR_NOM_CODE, LONGUEUR_FAMILLE, LONGUEUR_REMARQUE_RELEVE, SEUIL_DEPART, SEUIL_MAX, MOTS_MAX, COMPTE_MAX,
+        codesDuService, seuilDuService, seuilSaisi, relevesDuService, codesComptes, codesDepuisSaisie, motifsRefusCodes,
+        motifsRefusReleve, releveNeuf, diagnostic, relevesDuDossier,
+        enregistrerCodes, releverCopie, annulerReleve
     };
 })();

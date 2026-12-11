@@ -13351,7 +13351,13 @@ label:has(+ textarea:disabled) {
     display: flex;
     align-items: center;
     gap: 3px;
+    flex-wrap: wrap;   /* #1265 : à 390 px, les cinq filtres passent à la ligne au lieu de déborder du panneau */
+    row-gap: 4px;
+    min-width: 0;
 }
+.prioritaire-tri-zone > span { white-space: nowrap; }   /* #1265 : « Filtrer : » ne se casse pas avant ses deux-points */
+/* #1265 : la rangée du titre (« Suivi d'étudiant·es », filtres, « Réinitialiser ») passe à la ligne quand la place manque */
+#panneau-suivi-etudiants > .u-flex-between { flex-wrap: wrap; gap: 6px; }
 
 .prioritaire-tri-btn {
     padding: 1px 7px;
@@ -15674,28 +15680,8 @@ tr.ligne-import-ecartee td {
    Beta 95.7 - Tache #30
    =========================================================================== */
 
-/* Zone d'apercu dans l'interface */
-.zone-apercu-pdf {
-    display: none;
-    padding: 16px;
-    margin: 16px 0;
-    background: var(--surface-section, var(--surface-section));
-    border: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
-    border-radius: var(--radius-moyen, 8px);
-}
-
-.zone-apercu-pdf.visible {
-    display: block;
-}
-
-.zone-apercu-pdf-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
-}
+/* #1128 (10 déc. 2026) : `.zone-apercu-pdf` et ses actions sont retirées avec la dernière zone qui les portait
+   (`#zoneApercuEchelle`, jamais rendue visible). */
 
 /* Conteneur principal de l'apercu */
 .apercu-pdf {
@@ -27764,6 +27750,18 @@ body.mode-clair {
     width: 20px;
     height: 20px;
 }
+
+/* #1176 (9 nov. 2026) — le sort d'une copie non recevable dans la note : deux boutons radio, cibles de 44 px (iPad). */
+.choix-sort-non-recevable .bloc-option-label {
+    align-items: center;
+    min-height: 44px;
+}
+.choix-sort-non-recevable input[type="radio"] {
+    margin: 0;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
 .travaux-panneau-droite.travail-en-cours #listeCriteresGrille1,
 .travaux-panneau-droite.travail-en-cours #noteFinale1 {
     display: none;
@@ -31034,6 +31032,8 @@ body.mode-clair {
 .dis-t-nomcode { --dis-c: var(--dis-c-souscritere); --dis-h: var(--dis-h-souscritere); }
 .dis-t-poids { --dis-c: var(--dis-c-ponderation); --dis-h: var(--dis-h-ponderation); }
 .dis-t-commentaire { --dis-c: var(--dis-c-descripteur); --dis-h: var(--dis-h-descripteur); }
+/* #1098 (9 déc. 2026) : « Calcul de la langue » reprend le surligneur du critère, sans variable neuve (c'est un critère). */
+.dis-t-langue { --dis-c: var(--dis-c-critere); --dis-h: var(--dis-h-critere); }
 /* Lot 5 : « Couper » est un OUTIL, pas une étiquette : rien ne prend sa couleur ; son trait est en pointillé. */
 .dis-t-couper, .dis-t-rattacher { --dis-c: var(--texte-secondaire); --dis-h: transparent; }
 .dissection-outil .dissection-etiquette-trait { background: none; box-shadow: none; border-left: 3px dashed var(--dis-c); }
@@ -31145,6 +31145,13 @@ body.mode-clair {
 .dissection-resultat { display: flex; flex-direction: column; gap: 10px; background: var(--surface-carte); border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand); padding: 18px; min-width: 0; }
 .dissection-sous { color: var(--texte-secondaire); font-size: 0.92rem; }
 .dissection-logique { background: var(--surface-conteneur); border-left: 4px solid var(--accent-primaire); border-radius: var(--radius-petit); padding: 10px 12px; max-width: 80ch; line-height: 1.5; }
+/* #1098 : la proposition d'une ligne de calcul de la langue, sur le patron de la phrase de la logique lue. */
+.dissection-propositions { display: flex; flex-direction: column; gap: 8px; }
+.dissection-propositions:empty { display: none; }
+.dissection-proposition { background: var(--surface-conteneur); border-left: 4px solid var(--accent-primaire); border-radius: var(--radius-petit); padding: 10px 12px; max-width: 80ch; line-height: 1.5; display: flex; flex-direction: column; gap: 8px; }
+.dissection-proposition-titre { font-weight: 600; }
+.dissection-proposition-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dissection-proposition-actions .btn { min-height: 44px; }
 .dissection-constats { display: flex; flex-wrap: wrap; gap: 6px; }
 .dissection-constat { font-size: 0.88rem; border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-pill); padding: 3px 10px; background: var(--surface-conteneur); font-variant-numeric: tabular-nums; }
 .dissection-constat-ok { border-color: var(--alerte-bordure-succes); color: var(--alerte-texte-succes); }

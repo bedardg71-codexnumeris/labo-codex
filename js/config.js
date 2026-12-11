@@ -189,8 +189,14 @@ let productionEnEdition = null;
  * - chargerProduction() pour initialiser
  * - Fonctions d'évaluation pour stocker temporairement les données
  * - sauvegarderEvaluation() pour persister dans localStorage
+ *
+ * ⚠ `var`, ET NON `let` (#646, 9 déc. 2026, accord de Grégoire pour ce seul défaut). Un `let` de
+ * premier niveau ne crée aucune propriété sur `window` : le nom nu `evaluationEnCours` et
+ * `window.evaluationEnCours` étaient alors DEUX emplacements, que les modules d'évaluation
+ * écrivaient chacun de leur côté. Avec `var`, les deux noms désignent le même emplacement.
+ * Sentinelle : tests/unit/sentinelle-646-evaluation-en-cours-un-emplacement.test.js.
  */
-let evaluationEnCours = null;
+var evaluationEnCours = null;
 
 /**
  * Objet contenant la grille de critères actuellement en cours de création/modification

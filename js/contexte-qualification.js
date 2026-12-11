@@ -167,8 +167,14 @@ function _echelleDeLaPerformance() {
     const toutes = obtenirDonneesSelonMode('evaluationsSauvegardees') || [];
     const productions = obtenirDonneesSelonMode('productions') || [];
     const diag = window.ProductionDiagnostique;
+    // #1199 (10 déc. 2026) : les copies du GROUPE actif. `obtenirDonneesSelonMode` ne filtre que par cours
+    // (`infoCours.id` est l'id du cours) : deux groupes-cours d'un même cours aux échelles différentes se disaient
+    // « divergentes ». `obtenirEtudiantsCoursActif` garde le mode « cours » (tous groupes fusionnés).
+    const dasDuGroupe = (typeof obtenirEtudiantsCoursActif === 'function')
+        ? new Set((obtenirEtudiantsCoursActif() || []).map((e) => String(e.da)))
+        : null;
     const copies = (diag ? diag.filtrerEvaluations(toutes, productions) : toutes)
-        .filter((e) => e && window.evaluationEntreDansLaNote(e));
+        .filter((e) => e && (!dasDuGroupe || dasDuGroupe.has(String(e.etudiantDA))) && window.evaluationEntreDansLaNote(e));
 
     const parSignature = new Map();
     new Set(copies.map((e) => e.echelleId || '')).forEach((id) => {

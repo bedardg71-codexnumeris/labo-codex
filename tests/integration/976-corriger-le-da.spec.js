@@ -116,7 +116,9 @@ const temoinEchec = (page) => page.evaluate(() => {
 // Ce que le trimestre actif porte sous un DA (la passe à blanc), et le texte brut de ses clés.
 const mesurer = (page, da) => page.evaluate((da) => {
     const prefixe = obtenirTrimestreId() + '_';
-    const globales = ['registreLongitudinal', 'jetonsEtudiants', cle('jugementsDenotation')];
+    // #1043 : les jetons et les jugements sont rangés sous le trimestre ; l'ancienne liste nue
+    // « jetonsEtudiants » n'est plus comptée ici, elle est lue à part (elle ne doit jamais bouger).
+    const globales = ['registreLongitudinal'];
     let brut = 0;
     for (const k of db.keysSync()) {
         if (!k.startsWith(prefixe) && !globales.includes(k)) continue;
@@ -167,14 +169,17 @@ test.describe('#976 — « Corriger le DA… » sur le pack démo', () => {
         await expect.poll(() => temoinSucces(page), { timeout: 15000 }).toBe(true);
         const apres = await mesurer(page, NOUVEAU);
         expect(apres.comptes).toEqual(avant.comptes);
-        expect(apres.brut).toBe(avant.brut);
+        // #1043 : + 1, l'entrée de l'ancienne liste nue est recopiée sous le trimestre au nouveau DA.
+        expect(apres.brut).toBe(avant.brut + 1);
         expect((await mesurer(page, ancien)).brut).toBe(0);
         const globalesApres = await page.evaluate(({ ancien, nouveau }) => ({
-            jeton: Object.keys(db.getSync('jetonsEtudiants', {})).filter((k) => k === ancien || k === nouveau),
+            jeton: Object.keys(db.getSync(cle('jetonsEtudiants'), {})).filter((k) => k === ancien || k === nouveau),
+            // L'ancienne liste nue n'est jamais réécrite (décision du 15 oct.) : elle garde l'ancien DA.
+            jetonAncienneListe: Object.keys(db.getSync('jetonsEtudiants', {})).filter((k) => k === ancien || k === nouveau),
             den: Object.keys(db.getSync(cle('jugementsDenotation'), {}).PRAT_BANC_976),
             reg: [db.getSync('registreLongitudinal', {}).eleves[nouveau]?.da, !!db.getSync('registreLongitudinal', {}).eleves[ancien]]
         }), { ancien, nouveau: NOUVEAU });
-        expect(globalesApres).toEqual({ jeton: [NOUVEAU], den: [NOUVEAU], reg: [NOUVEAU, false] });
+        expect(globalesApres).toEqual({ jeton: [NOUVEAU], jetonAncienneListe: [ancien], den: [NOUVEAU], reg: [NOUVEAU, false] });
         await expect(page.locator('#v2-etudiantDA')).toHaveValue(NOUVEAU);
         await page.evaluate(() => db.flush());
 

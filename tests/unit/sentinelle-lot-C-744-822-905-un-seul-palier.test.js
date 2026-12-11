@@ -109,7 +109,7 @@ describe('A · #744 — la carte RàI donne seule le palier, sur les écrans du 
         expect(corpsCible).not.toMatch(/niveau\s*:\s*suivi\./);
     });
 
-    it('A6 · l\'Aide dit ce que le code rend : huit diagnostics, « Difficulté récente », « Progression lente », plus de colonne « Niveau RàI »', () => {
+    it('A6 · l\'Aide dit ce que le code rend : huit diagnostics, « Difficulté récente », « En consolidation » (#1084, 10 déc. 2026 ; « Progression lente » avant), plus de colonne « Niveau RàI »', () => {
         const html = lire('index.html');
         // ↻ #1152, lot 2c bis (28 oct. 2026) : le sous-titre « Comment interpréter les diagnostics ? » part avec le resserrement de la
         // carte, le tableau reste (audit du 24 oct., verdict final de `suivi-apprentissage` ; consigne
