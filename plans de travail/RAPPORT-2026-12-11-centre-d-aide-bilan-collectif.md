@@ -70,3 +70,18 @@ l'accompagnatrice. Plan : `PLAN-2026-12-10-centre-d-aide.md`, lot G.
 - À l'assemblage : les jetons `?v=` (le fichier neuf porte `20261210bc`, jour du build exigé par la sentinelle anti-cache), la ligne des Nouvelles, et la rencontre avec la
   demande n° 118 (qui touche aussi la vue des services d'aide).
 - Lot F (bilan individuel, texte à copier-coller, les deux types) : décidé le 11 déc., pas commencé.
+
+## Décisions de Grégoire après la livraison (11 déc. 2026, heure de Toronto)
+
+- 9 h 45 : les 26 textes (B1 à B26) sont validés, avec « étudiant·e » à la place d'« élève » (B3, B11, B13, B15, B17).
+- 9 h 47 : un·e étudiant·e rencontré·e n'a pas forcément de dossier : certaines rencontres sont ponctuelles et
+  imprévues. Constat lu dans le code : une séance ne s'inscrit que dans l'épisode d'un dossier, pour un·e étudiant·e
+  déjà sur la liste du centre d'aide. **Ce bilan ne compte donc pas les rencontres ponctuelles** : limite connue de
+  ce lot, à dire aux Nouvelles si le bilan part avant le geste ci-dessous.
+- 12 h 13 : la rencontre ponctuelle porte le nom de l'étudiant·e ; le nom est facultatif. Sans nom, la date et
+  l'horodatage de l'entrée en font une rencontre « sans nom », comptée quand même.
+- 12 h 13 : les rencontres sans nom s'ajoutent au nombre de rencontres mais paraissent sur leur propre ligne
+  (« Rencontres sans nom »), hors du compte des étudiant·es différent·es (proposé par la session, accepté : « ok »).
+
+**Pas codé dans ce lot** : le geste « Rencontre ponctuelle » (date, cours, besoin, intervention, nom facultatif), sa
+ligne au bilan, et le bilan individuel (lot F). Les mots de ce geste restent à proposer et à faire valider.
