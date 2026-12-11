@@ -152,9 +152,12 @@ function afficherTroisQuestionsRencontres() {
  */
 let _optionsTroisQuestions = {};   // les options du dernier rendu des trois questions (lot A du centre d'aide : la phrase se réécrit au choix du type)
 function _introTroisQuestions(options, mots) {
+    // ↻ 11 déc. 2026 (Grégoire, 7 h 52) : un service adapté se dit « ton service », sans nommer une spécialité ; le centre
+    // d'aide garde son nom.
+    const objet = _typeServiceTroisQuestions() === 'centre-aide' ? mots.objetLong : mots.objet;
     return options.pourDossiers
-        ? `Pour ouvrir tes dossiers, l'application a besoin de trois choses. Elle crée ensuite ton ${mots.objetLong}.`
-        : `Pour tenir tes rencontres ici, l'application a besoin de trois choses. Elle crée ensuite ton ${mots.objetLong}, visible dans Cadre, tel quel.`;
+        ? `Pour ouvrir tes dossiers, l'application a besoin de trois choses. Elle crée ensuite ton ${objet}.`
+        : `Pour tenir tes rencontres ici, l'application a besoin de trois choses. Elle crée ensuite ton ${objet}, visible dans Cadre, tel quel.`;
 }
 
 /**
@@ -232,13 +235,12 @@ function _typeServiceTroisQuestions() {
     return coche && coche.value === 'centre-aide' ? 'centre-aide' : null;
 }
 
-/** La première phrase suit le type choisi : « … ton service d’orthopédagogie » ou « … ton centre d’aide ». Le bouton, lui, dit
+/** La première phrase suit le type choisi : « … ton service » (services adaptés) ou « … ton centre d’aide ». Le bouton, lui, dit
  *  « Créer mon service » pour les deux types (mots de Grégoire, 11 déc. 2026, 7 h 11). */
 function changerTypeServiceTroisQuestions() {
     const mots = motsNature({ nature: 'service', typeService: _typeServiceTroisQuestions() });
     const intro = document.getElementById('rencontres-intro-questions');
     if (intro) intro.textContent = _introTroisQuestions(_optionsTroisQuestions, mots);
-    const bouton = document.getElementById('rencontres-btnCreer');
     const specialite = document.getElementById('rencontres-specialite-groupe');
     if (specialite) specialite.hidden = _typeServiceTroisQuestions() === 'centre-aide';
 }

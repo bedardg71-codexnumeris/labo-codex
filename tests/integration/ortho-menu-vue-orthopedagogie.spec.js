@@ -190,7 +190,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
 
             // D3 — par le menu : la phrase qui parle de dossiers ; « 3. Tes élèves » garde sa phrase.
             await ligneOrtho(page).click();
-            await expect(page.locator('#rencontres-intro-questions')).toHaveText('Pour ouvrir tes dossiers, l\'application a besoin de trois choses. Elle crée ensuite ton service d’orthopédagogie.');
+            await expect(page.locator('#rencontres-intro-questions')).toHaveText('Pour ouvrir tes dossiers, l\'application a besoin de trois choses. Elle crée ensuite ton service.');
             await expect(page.locator('#ortho-avant-service')).toContainText('Sans numéro de DA, un numéro provisoire est attribué. Tu pourras compléter la liste plus tard dans Cadre › Trimestre.');
 
             // D1 — le menu de l'écran des trois questions (la vue est posée). ↻ Lot 3 (7 déc. 2026) : le menu de la vue.
@@ -209,7 +209,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await menuTient(page);   // D1 — le menu de la vue étendue, toutes ses lignes
             await page.keyboard.press('Escape');
             await page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' }).getByRole('button', { name: 'Commencer' }).click();
-            await expect(page.locator('#rencontres-intro-questions')).toHaveText('Pour tenir tes rencontres ici, l\'application a besoin de trois choses. Elle crée ensuite ton service d’orthopédagogie, visible dans Cadre, tel quel.');
+            await expect(page.locator('#rencontres-intro-questions')).toHaveText('Pour tenir tes rencontres ici, l\'application a besoin de trois choses. Elle crée ensuite ton service, visible dans Cadre, tel quel.');
             await repondreAuxTroisQuestions(page);
             await expect(page.locator('body')).toHaveClass(/vue-ortho/);
 

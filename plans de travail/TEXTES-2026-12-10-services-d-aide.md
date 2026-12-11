@@ -39,8 +39,14 @@ trois questions. » (fin de l'infobulle).
 |---|---|---|---|
 | S13 | Créer mon service | bouton des trois questions, pour les deux types | Créer mon service d’orthopédagogie ; Créer mon centre d’aide |
 
-Conséquence mécanique, PROPOSÉE : l'Aide (Suivi › Rencontres) cite le bouton sous son nouveau nom. La phrase
-d'introduction du même écran (« Elle crée ensuite ton service d’orthopédagogie… ») n'a pas changé.
+Conséquence mécanique, PROPOSÉE : l'Aide (Suivi › Rencontres) cite le bouton sous son nouveau nom.
+
+À 7 h 52, Grégoire demande que la phrase d'introduction du même écran change aussi. Mots PROPOSÉS par le fil (il a dit
+« oui » au changement, pas à ces mots) :
+
+| N° | Texte | Où | Avant |
+|---|---|---|---|
+| S14 | … Elle crée ensuite ton service, visible dans Cadre, tel quel. / … Elle crée ensuite ton service. | phrase d'introduction des trois questions, type « Services adaptés » (le centre d'aide garde « ton centre d’aide ») | … ton service d’orthopédagogie… |
 
 ## Reste à faire
 

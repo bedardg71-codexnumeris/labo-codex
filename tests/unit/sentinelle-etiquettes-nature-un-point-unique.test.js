@@ -280,11 +280,11 @@ describe('E · Rencontres : les mots du § 2 B', () => {
             contexteActifEstService: () => false, estCoursService: (c) => !!c && c.nature === 'service' }, win);
         return { win, elements };
     }
-    it('les trois questions : « ton service d’orthopédagogie », « Créer mon service » (↻ 11 déc. 2026, mots de Grégoire) ; la porte : « Créer un service d’orthopédagogie » et l\'orthopédagogie nommée', () => {
+    it('les trois questions : « ton service », « Créer mon service » (↻ 11 déc. 2026, Grégoire) ; la porte : « Créer un service d’orthopédagogie » et l\'orthopédagogie nommée', () => {
         const b = monterRencontres({ trimestres: [{ id: 'a2026', nom: 'Automne 2026', actif: true }], infoCours: null, cours: [] });
         b.win.afficherRencontres();
         const q = b.elements.conteneurRencontres.innerHTML;
-        expect(q).toContain('Elle crée ensuite ton service d’orthopédagogie, visible dans Cadre, tel quel.');
+        expect(q).toContain('Elle crée ensuite ton service, visible dans Cadre, tel quel.');
         expect(q).toContain('>Créer mon service</button>');
         expect(q).toContain('2. Le nom de ton service</h4>');
         const c = monterRencontres({ trimestres: [{ id: 'a2026', actif: true }], cours: [{ id: 'C1', codeCours: '601-101-MQ' }], test_groupesCours: [{ id: 'GC1', coursId: 'C1', trimestreId: 'a2026' }], infoCours: { id: 'C1', _groupeCoursId: 'GC1' } });
