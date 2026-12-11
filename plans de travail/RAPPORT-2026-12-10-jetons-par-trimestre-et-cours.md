@@ -188,3 +188,35 @@ Tes réponses ont été prises sur des cartes du fil « Planifier la nuit sur la
 - Le compte d'essais baisse de 14 093 à 14 092 : cinq essais qui attribuaient ou lisaient un jeton personnalisé sont partis avec le magasin, trois essais neufs (section H de la sentinelle) et un essai neuf du compte par pratique sont entrés.
 - Chromium, 8 essais verts sur 4 fichiers : `976-corriger-le-da`, `1043-jetons-par-trimestre-et-cours`, `jetons-par-defaut-29-oct`, `je-regarde-lire-ta-classe-2026-11-22`.
 - **WebKit, iPad : non vus.**
+
+---
+
+# Suite du 11 déc. 2026 : tes trois réponses du matin
+
+Prises sur des cartes de ce fil, entre 7 h 15 et 7 h 19. Dans cette section, « les Archives » désigne ce que le code appelle encore la Réserve (`js/reserve.js`) : le nom a changé à l'écran, pas dans les fichiers.
+
+1. **Un trimestre actif sans date de début lit tout l'ancien stock** (« Oui, tout lire ») : confirmé, rien à changer.
+2. **Le compte des jetons de délai et de reprise se fait par groupe-cours** (« Oui, par groupe-cours ») : confirmé, rien à changer.
+3. **Le vieux stock des jetons personnalisés n'est plus nommé** (« Non, ne plus le nommer »). Codé. Ce point remplace le troisième tiret de « Ce que le retrait laisse, assumé », plus haut.
+
+## Ce qui change avec le point 3
+
+- **« Corriger le DA »** ne déplace plus ce stock, ne le compte plus, et ne refuse plus à cause de lui. Le refus « Ce DA porte déjà des jetons… » ne peut plus paraître.
+- **Un effet à l'écran, sans mot neuf** : dans la fenêtre « Corriger le DA », sous « Suivent aussi : », la ligne « • N jetons » ne paraît plus.
+- **Les Archives** n'emportent plus ces clés avec un groupe. Elles sont classées « exclue », donc aucune archive ne les signale comme une clé sans règle.
+- **Rien n'est effacé ni réécrit.** Le stock reste sur le disque sous le DA qu'il porte. Les deux noms restent au registre des trimestres, pour que le démarrage ne déplace ni n'efface l'ancienne clé.
+- Assumé : une archive faite avant ce lot contient encore ces clés. À l'import, elles reviennent sur le disque comme avant, sans lecteur. Non mesuré.
+
+## La branche est ramenée sur `main`
+
+La 1.272.0 est en ligne et la demande n° 107 est fusionnée. `main` (`7f465c1`) a été fusionné dans la branche, sans conflit. La demande n° 117 vise maintenant `main`.
+
+## Bancs de cette suite
+
+- Vitest, suite complète, après la fusion de `main` : 14 289 verts sur 14 289 (1 065 fichiers). Limite : lancé avec le Vitest déjà installé dans le nuage ; `main` a monté la version exigée et l'installation n'a pas été refaite.
+- `correction-da-976.test.js` : 26 essais. Cinq essais sur la façon dont les jetons suivaient le DA sont remplacés par quatre essais qui montrent que le stock reste octet pour octet. L'échec simulé sur la dénotation est passé de la 17e à la 16e écriture.
+- `sentinelle-1021-archive-groupe…` : 17 essais ; aucune clé de jetons ne part, aucune n'est sans règle.
+- Chromium, 2 essais verts : `976-corriger-le-da` (la fenêtre sans la ligne des jetons, le stock resté sous l'ancien DA) et `1043-jetons-par-trimestre-et-cours`. Lancés avant la fusion de `main`, pas après.
+- **WebKit, iPad : non vus.**
+
+Il ne reste aucune question ouverte sur ce lot.
