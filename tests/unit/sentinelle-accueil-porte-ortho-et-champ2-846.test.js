@@ -134,7 +134,7 @@ const DESCRIPTIONS_TACHES = [
     'Assiduité, complétion, performance et dépistage des difficultés d’apprentissage.',
     'Engagement, travaux, progression et accompagnement.',
     'Niveaux de besoin, rencontres et bilans.',
-    'Service d’orthopédagogie : suivi en petit groupe ou en individuel.'
+    'Centre d’aide ou services adaptés : suivi en petit groupe ou en individuel.'   // ↻ 10 déc. 2026 (Grégoire, 19 h 50)
 ];
 
 // Les mots arrêtés par Grégoire, dans l'ordre où l'accueil les rend.

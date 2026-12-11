@@ -116,14 +116,17 @@ function afficherPorteVersUnService(conteneur, trimestre) {
         '<li><button type="button" class="lien-reglages" data-action="activerServiceRencontres" data-param="' + echapperHtml(s.id) + '">'
         + echapperHtml(s.nom) + '</button></li>').join('');
     const mots = motsNature('service');
+    // 10 déc. 2026 (services d'aide, phrases validées par Grégoire à 19 h 50) : la porte ne nomme plus une spécialité.
+    const aide = motsNature('services-aide');
+    const centre = motNature({ nature: 'service', typeService: 'centre-aide' });
     conteneur.innerHTML = `
         <div class="carte">
-            <p class="text-muted">Les rencontres d'orthopédagogie se tiennent dans un <strong>${mots.objetLong}</strong> — dans Cadre, un cours de nature « ${mots.nature} », sans code ni horaire. Le groupe-cours actif est un cours d'enseignement : ses interventions sont sous <strong>Suivi › Interventions</strong>.</p>
+            <p class="text-muted">Les rencontres d'un ${aide.objetLong} se tiennent dans un <strong>${mots.objet}</strong> : dans Cadre, un cours de nature « ${centre} » ou « ${aide.typeAdaptes} », sans code ni horaire. Le groupe-cours actif est un cours d'enseignement : ses interventions sont sous <strong>Suivi › Interventions</strong>.</p>
             ${services.length > 0 ? `
-            <p class="u-mb-10">Un ${mots.objetLong} existe déjà dans ce trimestre. Active-le pour tenir tes rencontres :</p>
+            <p class="u-mb-10">Un ${mots.objet} existe déjà dans ce trimestre. Active-le pour tenir tes rencontres :</p>
             <ul class="u-mb-15">${liens}</ul>` : ''}
-            <p class="text-muted u-texte-09 u-mb-10">Tu es orthopédagogue et tu reçois des élèves hors d'un groupe-cours ?
-                <button type="button" class="lien-reglages" data-action="afficherTroisQuestionsRencontres">Créer un ${mots.objetLong}</button></p>
+            <p class="text-muted u-texte-09 u-mb-10">Tu reçois des élèves hors d'un groupe-cours ?
+                <button type="button" class="lien-reglages" data-action="afficherTroisQuestionsRencontres">Créer un ${aide.objetLong}</button></p>
         </div>`;
 }
 

@@ -38,13 +38,13 @@ service d'orthopédagogie. Un service existant garde son nom partout (« Orthop�
 
 ## 5. Ce qui n'est pas fait
 
-Cinq phrases parlent encore d'orthopédagogie aux portes (R1 à R5 du fichier TEXTES) : **inscrire**. Elles demandent de
-nouvelles phrases, donc la relecture de Grégoire. ⚠ R2 cite un choix de menu sous son ancien mot.
+Quatre autres phrases des portes ont été validées à 19 h 50 et codées (S9 à S12 du fichier TEXTES). Reste le parcours
+assisté « Ouvrir ton service », écrit en entier pour l'orthopédagogie : **inscrire**, il demande plus qu'une phrase.
 
 ## 6. Vérifications
 
 - Vitest : banc neuf `tests/unit/services-d-aide-portes-2026-12-10.test.js` (7 tests). Suite entière, depuis
-  `tests/` : 1 047 fichiers, 14 090 tests, verts. Onze bancs existants étaient épinglés aux anciens mots ; chacun est retouché avec une note datée.
+  `tests/` : 1 047 fichiers, 14 090 tests, verts (relancée après les phrases S9 à S12). Onze bancs existants étaient épinglés aux anciens mots ; chacun est retouché avec une note datée.
 - `tests/unit/vue-simple.test.js` : réempreinte de `js/config.js` (une ligne changée, autorisée).
 - Chromium (indice) : les bancs d'orthopédagogie, du menu et du centre d'aide, verts. Trois essais de
   `en-tete-epure-2026-11-07.spec.js` sont rouges en Chromium **avant comme après** ce lot (mesuré en retirant le lot) :

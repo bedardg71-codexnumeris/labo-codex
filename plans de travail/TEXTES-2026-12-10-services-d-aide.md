@@ -20,14 +20,20 @@
 | S7 | Choisis la nature : « Enseignement », « Services adaptés » ou « Centre d’aide ». | Aide › Cadre › Cours | … « Orthopédagogie » ou « Centre d’aide ». |
 | S8 | Suivi › Services d’aide | chemin de la tâche « Organiser tes rencontres » (accueil) ; message du codex sur les dossiers | Suivi › Orthopédagogie |
 
-## Phrases qui parlent encore d'orthopédagogie aux portes, NON touchées (à décider)
+## Validés par Grégoire le 10 déc. à 19 h 50
 
-| N° | Texte actuel | Où |
-|---|---|---|
-| R1 | Service d’orthopédagogie : suivi en petit groupe ou en individuel. | accueil, tâche « Organiser tes rencontres » |
-| R2 | Les rencontres d'orthopédagogie se tiennent dans un service d’orthopédagogie — dans Cadre, un cours de nature « Orthopédagogie », sans code ni horaire. | Suivi › Services d'aide, quand le contexte est un cours |
-| R3 | Tu es orthopédagogue et tu reçois des élèves hors d'un groupe-cours ? Créer un service d’orthopédagogie | même endroit |
-| R4 | Tiens tes rencontres d’orthopédagogie, individuelles ou en sous-groupe… | infobulle du sous-onglet |
-| R5 | Le parcours assisté « Ouvrir ton service » | Assistance (écrit pour l'orthopédagogie) |
+| N° | Texte | Où | Avant |
+|---|---|---|---|
+| S9 | Centre d’aide ou services adaptés : suivi en petit groupe ou en individuel. | accueil, tâche « Organiser tes rencontres » | Service d’orthopédagogie : suivi en petit groupe ou en individuel. |
+| S10 | Les rencontres d'un service d’aide se tiennent dans un service : dans Cadre, un cours de nature « Centre d’aide » ou « Services adaptés », sans code ni horaire. | Suivi › Services d'aide, quand le contexte est un cours | Les rencontres d'orthopédagogie se tiennent dans un service d’orthopédagogie — dans Cadre, un cours de nature « Orthopédagogie », sans code ni horaire. |
+| S11 | Tu reçois des élèves hors d'un groupe-cours ? Créer un service d’aide | même endroit | Tu es orthopédagogue et tu reçois des élèves hors d'un groupe-cours ? Créer un service d’orthopédagogie |
+| S12 | Tiens les rencontres de ton service d’aide, individuelles ou en sous-groupe : date, participants, notes par élève, bilan. | infobulle du sous-onglet | Tiens tes rencontres d’orthopédagogie, individuelles ou en sous-groupe… |
 
-⚠ R2 nomme un choix de menu qui n'existe plus sous ce mot (« Orthopédagogie » est devenu « Services adaptés »).
+Deux conséquences mécaniques, PROPOSÉES : « Un service existe déjà dans ce trimestre. » (au lieu de « Un service
+d’orthopédagogie existe déjà… », le service existant pouvant être un centre d'aide) ; « Un service d’aide se crée ici en
+trois questions. » (fin de l'infobulle).
+
+## Reste à faire
+
+Le parcours assisté « Ouvrir ton service » (Assistance) est écrit en entier pour l'orthopédagogie : il demande plus
+qu'une phrase.
