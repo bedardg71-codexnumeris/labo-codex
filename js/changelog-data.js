@@ -22,12 +22,12 @@
     var CHANGELOG = [
         {
             // 1.273 (11 déc. 2026 : demandes n° 102, 106, 110, 117 à 122, le bandeau du passage et la salutation, réunis à l'assemblage du 11 déc.)
-            // Titre et lignes PROPOSÉS par le fil d'assemblage, à relire par Grégoire avant la mise en ligne.
+            // Titre et sept lignes proposés par le fil d'assemblage, validés par Grégoire le 11 déc. 2026 à 12 h 27 (« tel quel »).
             version: '1.273',
             couleur: 'vert',
             titre: 'L’enseignement, les centres d’aide et les services adaptés, dans une même application',
             items: [
-                'Luciole réunit maintenant trois façons d’accompagner les étudiant·es&nbsp;: l’enseignement, le centre d’aide et les services adaptés (l’orthopédagogie). Les trois partagent la même façon de suivre les besoins et les interventions, et se complètent.',
+                'Luciole réunit maintenant trois façons d’accompagner les étudiant·es&nbsp;: l’enseignement, le centre d’aide et les services adaptés (l’orthopédagogie). Les trois vivent dans la même application et se complètent.',
                 'L’accueil demande «&nbsp;Tu offres un service d’aide&nbsp;?&nbsp;», et le sous-onglet de Suivi s’appelle maintenant «&nbsp;Services d’aide&nbsp;». En créant ton service, tu choisis entre un centre d’aide et un service adapté.',
                 'Centre d’aide&nbsp;: un onglet «&nbsp;Bilan&nbsp;» résume le trimestre en six chiffres, à copier-coller dans ton document.',
                 'Les boutons qui n’avaient qu’une icône portent maintenant un mot, quand le geste est propre à Luciole.',
