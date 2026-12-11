@@ -31,7 +31,7 @@ Les libellés neufs sont ceux que Grégoire a validés (Nouvelles 1.273, points 
 
 ### Mémoire : arrêt à 13 h 52
 
-`parcours-4-recevoir-et-rendre` : l'essai « voie sans fichier » a figé (coupé à 7 min), mémoire libre 82 % → 57 %, 63 % ensuite, compresseur à 1,9 M pages, sans redescente. Même gel que les 8 et 10 déc. (il suit la mémoire accumulée, pas un banc). La garde (60 %) n'a pas été forcée. Reste 60 bancs, puis le verdict : un redémarrage du Mac est demandé avant de reprendre.
+`parcours-4-recevoir-et-rendre` : l'essai « voie sans fichier » a figé (coupé à 7 min), mémoire libre 82 % → 57 %, 63 % ensuite, compresseur à 1,9 M pages, sans redescente. Même gel que les 8 et 10 déc. (il suit la mémoire accumulée, pas un banc). La garde (60 %) n'a pas été forcée. Restent 55 bancs, puis le verdict : un redémarrage du Mac est demandé avant de reprendre.
 
 ## 4. Verdict
 
