@@ -2565,13 +2565,15 @@
     /**
      * Les trois boutons des palettes, en bande soudée dans la barre d'outils, après le carrousel (partie G de la
      * consigne du 31 oct. 2026 ; ils étaient au bas de la palette d'annotation). Annoter et Modélisation la posent.
-     * Un bouton enfoncé montre que sa palette est ouverte (`majEtatBtnToggle`).
+     * Un bouton enfoncé montre que sa palette est ouverte (`majEtatBtnToggle`). Codes : une tuile au croisillon ;
+     * Tampons : une empreinte, cercle et étoile (#1044, Grégoire, 11 déc. 2026 ; le feu de circulation et le tampon
+     * encreur étaient peu explicites, et un mot faisait perdre une étiquette de copie à 1180 pt).
      */
     function genererHTMLBandePalettes() {
         return '<div class="annot-bande-palettes" id="annot-bande-palettes">'
             + '<button data-action="tamponsBibliotheque.afficherBibliothequeTampons" title="Bibliothèque de tampons" aria-label="Bibliothèque de tampons"><img src="' + ICONS_DIR + 'icons8-library-2.svg" alt="" class="outil-svg-icon"></button>'
-            + '<button id="btn-toggle-codes" data-action="travauxOutils.togglePaletteErreursFrancais" title="Afficher ou masquer la palette Codes" aria-label="Afficher ou masquer la palette Codes" aria-pressed="false"><img src="' + ICONS_DIR + 'icons8-traffic-light.svg" alt="" class="outil-svg-icon"></button>'
-            + '<button id="btn-toggle-tampons" data-action="travauxOutils.togglePaletteAutocollants" title="Afficher ou masquer la palette Tampons" aria-label="Afficher ou masquer la palette Tampons" aria-pressed="false"><img src="' + ICONS_DIR + 'icons8-rubber-stamp.svg" alt="" class="outil-svg-icon"></button>'
+            + '<button id="btn-toggle-codes" data-action="travauxOutils.togglePaletteErreursFrancais" title="Afficher ou masquer la palette Codes" aria-label="Afficher ou masquer la palette Codes" aria-pressed="false"><img src="' + ICONS_DIR + 'icon-palette-codes.svg" alt="" class="outil-svg-icon"></button>'
+            + '<button id="btn-toggle-tampons" data-action="travauxOutils.togglePaletteAutocollants" title="Afficher ou masquer la palette Tampons" aria-label="Afficher ou masquer la palette Tampons" aria-pressed="false"><img src="' + ICONS_DIR + 'icon-palette-tampons.svg" alt="" class="outil-svg-icon"></button>'
             + '</div>';
     }
 

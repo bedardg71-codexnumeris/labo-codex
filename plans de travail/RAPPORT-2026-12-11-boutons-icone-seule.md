@@ -50,16 +50,14 @@ Mesures du 10 déc. au soir (Chromium, barre de 1180 pt, chronomètre affiché) 
 | « Bibliothèque » + deux icônes | 163 px | 532 px | 2 |
 | Trois mots | 216 px | 479 px | 2 |
 
-Trois étiquettes demandent environ 570 px : tout mot dans la bande en fait perdre une. Grégoire tranche le 11 déc. : trois icônes. Il juge les icônes de Codes et de Tampons peu explicites ; la question reste ouverte, à traiter autrement que par un mot (un autre dessin, par exemple).
+Trois étiquettes demandent environ 570 px : tout mot dans la bande en fait perdre une. Grégoire tranche le 11 déc. : trois icônes. Il juge les icônes de Codes et de Tampons peu explicites : deux dessins neufs les remplacent (Grégoire, 11 déc., 8 h 41, sur planche) : une tuile au croisillon « # » pour Codes (`icons/icon-palette-codes.svg`), une empreinte en cercle et étoile pour Tampons (`icons/icon-palette-tampons.svg`). Dessins de la session, pas d'Icons8 ; les deux anciens fichiers, qui ne servaient que là, sont retirés.
 
 ## Trouvailles en chemin
 
-- Le bouton « − » de l'épaisseur s'appelait « Moins fin » alors qu'il amincit le trait. **Corrigé maintenant** en « Plus fin » (même geste, nom juste) : à confirmer par Grégoire.
+- Le bouton « − » de l'épaisseur s'appelait « Moins fin » alors qu'il amincit le trait. **Corrigé maintenant** en « Plus fin » (même geste, nom juste) : accepté par Grégoire le 11 déc.
 - La barre de zoom de la préparation porte un bouton « Fit » (anglais), `js/travaux-preparation.js`. **Inscrire et continuer** : hors du lot, son mot revient à Grégoire.
 
 ## Ce qui attend Grégoire
 
-- « Plus fin » au lieu de « Moins fin » : d'accord ?
 - Les mots de la Saisie des présences : à regarder sur l'iPad.
-- Les icônes de Codes et de Tampons, peu explicites : un autre dessin ?
 - « Fit » dans la préparation : quel mot ?
