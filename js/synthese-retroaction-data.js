@@ -1483,7 +1483,9 @@
         // La copie remise que le calcul ne compte pas (28 oct. 2026 : une non recevable montre son libellé, sans résultat).
         const autre = comptee ? null : evaluations.find(e => e.productionId === prod.id && e.etudiantDA === da && !e.remplaceeParId
             && !(typeof evaluationNonRemise === 'function' && evaluationNonRemise(e)));
-        const libelle = autre ? libelleNonRecevable(autre) : null;
+        // #1176 (9 nov. 2026) : gardée (« lui mettre 0 »), une obligatoire non recevable est COMPTÉE ; elle montre aussi son
+        // libellé à la place de son niveau, avec le 0 que le calcul a additionné (`terme.note`), jamais sa note d'origine.
+        const libelle = libelleNonRecevable(autre || comptee);
         const motSansResultat = (autre && !libelle) ? motDUneCopieNonComptee(autre) : null;
         return {
             titre:    prod.titre || 'Production',

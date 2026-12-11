@@ -20,7 +20,7 @@
 // init-inline.js compare cette valeur au BUILD_ID lu depuis version.json :
 // si différent, Safari file:// a probablement un main.js périmé en cache,
 // et la séquence reload+bandeau s'enclenche. SYNCHRONISER À CHAQUE BUMP.
-window._SCRIPT_BUILD_main = '1210-0852';
+window._SCRIPT_BUILD_main = '1210-1849';
 
 /* ===============================
    FONCTION GLOBALE: Génération d'ID uniques
@@ -356,6 +356,9 @@ window.naviguerVersReglagesTrimestre = function() {
     if (typeof afficherSousSection === 'function') afficherSousSection('calendrier-trimestre');
 };
 window.naviguerVersReglagesTrimestreDepuisPresences = window.naviguerVersReglagesTrimestre;
+// #800 (niveau 3, assumé) : reload nu. Le bouton n'apparaît que si `version.json` vient de répondre
+// (le serveur vivait une seconde avant) et ne suit aucune écriture de données ; sinon : `rechargerSiLeServeurRepond`.
+// Même choix, même motif, pour les trois reloads de `reinitialiserDonnees` (import-export.js) : rien à préserver.
 window.rechargerPage = function() { window.location.reload(); };
 window.ouvrirImportTxtCartouche = function() {
     var el = document.getElementById('fichier-import-txt-cartouche');

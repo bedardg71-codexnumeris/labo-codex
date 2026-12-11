@@ -31,6 +31,15 @@
  * UNE ÉCHELLE PAR SERVICE (`echelleId`), rangée dans une LISTE (`echelles`) : le jour où un processus porte la sienne
  * (`cible.echelleId`), les dossiers déjà remplis ne sont pas réécrits. Chaque observation garde l'échelle de sa pose.
  *
+ * LE CENTRE D'AIDE (lots A, C et D, 10 déc. 2026 ; plans de travail/PLAN-2026-12-10-centre-d-aide.md). Le TYPE d'un service
+ * (`cours.typeService`, lu par `typeServiceDe`, modes.js) ne vit pas ici : ce module reçoit de la vue un `calage`
+ * (`{ trimestreId, finDe }`) quand le service est un centre d'aide, et rien sinon. Avec un calage, L'ÉPISODE SE CALE SUR LE
+ * TRIMESTRE : au plus un épisode par trimestre et par dossier (`episode.trimestreId`), ouvert, rouvert ou fermé sans
+ * geste par `calerSurTrimestre` au moment d'une écriture. Sans calage (les services adaptés), rien ne change.
+ * Trois ajouts au stock, tous FACULTATIFS, sans changer la version (comme le lot 4) : `service.coursEleves` (la courte
+ * liste des cours des élèves, que le service définit), `episode.trimestreId` et `episode.coursEleveId` (le cours de
+ * l'élève ce trimestre-là), `intervention.besoinsIds` (les processus du service auxquels elle répond ; les deux types).
+ *
  * AUCUNE NOTE : ce module ne calcule ni ne lit aucune note. Il lit le DERNIER niveau inscrit
  * (`NoteCibles.retenirParCible`, règle « recent »).
  *
@@ -59,7 +68,17 @@
     const LONGUEUR_NOM_NIVEAU = 60;
     const LONGUEUR_NOM_INTERVENTION = 120;
     const LONGUEUR_BESOIN = 600;
+    const LONGUEUR_COURS_ELEVE = 40;
     const NOM_ECHELLE = 'Échelle du service';
+    // Lot 4 (10 déc. 2026) : les codes d'une copie.
+    const LONGUEUR_CODE_COPIE = 4;      // décision de Grégoire, 24 nov. 2026 : au-delà, un code couvre trop de la copie
+    const LONGUEUR_NOM_CODE = 60;
+    const LONGUEUR_FAMILLE = 60;
+    const LONGUEUR_REMARQUE_RELEVE = 600;
+    const SEUIL_DEPART = 30;            // 1 erreur aux 30 mots, comme à l'épreuve uniforme (24 nov. 2026) ; réglable
+    const SEUIL_MAX = 1000;
+    const MOTS_MAX = 100000;
+    const COMPTE_MAX = 9999;
 
     /* ------------------------------------------------------------------ Les refus, en mots (PROPOSÉS, T83 à T98) */
     const MOTIFS = Object.freeze({
@@ -88,13 +107,32 @@
         // Lot 3, navigation et menu (7 déc. 2026), PROPOSÉS : T176 et T177 (TEXTES-2026-12-07-ortho-navigation-et-menu.md)
         INTERVENTION_NOM_INCONNU: 'Aucune intervention de ce service ne porte ce nom.',
         INTERVENTION_NOM_PRIS: 'Une autre intervention du service porte déjà ce nom : garde-les distinctes, choisis un autre nom.',
+        // Centre d'aide (10 déc. 2026), PROPOSÉS : C40 à C44 (plans de travail/TEXTES-2026-12-10-centre-d-aide.md)
+        BESOIN_INTROUVABLE: 'Un des éléments cochés n\'existe plus dans ce service. Recharge la page.',
+        COURS_ELEVE_SANS_NOM: 'Donne un nom au cours.',
+        COURS_ELEVE_DOUBLE: 'Un cours porte déjà ce nom.',
+        COURS_ELEVE_INTROUVABLE: 'Ce cours est introuvable.',
+        SANS_TRIMESTRE: 'Aucun trimestre n\'est actif.',
         SANS_PROCESSUS: 'Choisis un processus.',
         PROCESSUS_SANS_NOM: 'Donne un nom au processus.',
         PROCESSUS_DOUBLE: 'Un processus porte déjà ce nom.',
         ECHELLE_VIDE: 'L\'échelle a besoin d\'au moins deux niveaux.',
         NIVEAU_INCOMPLET: 'Chaque niveau a besoin d\'un code et d\'un nom.',
         CODE_DOUBLE: (code) => `Deux niveaux portent le code « ${code} » : chaque code doit être unique.`,
-        CODE_INSCRIT: (code) => `Le niveau « ${code} » est déjà inscrit dans un dossier : tu peux changer son nom, pas le retirer ni changer son code.`
+        CODE_INSCRIT: (code) => `Le niveau « ${code} » est déjà inscrit dans un dossier : tu peux changer son nom, pas le retirer ni changer son code.`,
+        // Lot 4 (10 déc. 2026), les codes d'une copie, PROPOSÉS : T201 à T213 (TEXTES-2026-12-10-ortho-lot-4-codes-sur-copie.md)
+        CODE_COPIE_INCOMPLET: 'Chaque code a besoin de ses lettres et d\'un nom.',                                          // T201
+        CODE_COPIE_LONG: (code) => `Le code « ${code} » est trop long : 4 caractères au plus.`,                               // T202
+        CODE_COPIE_ESPACE: (code) => `Le code « ${code} » contient une espace : écris-le d'un seul tenant.`,                   // T203
+        CODE_COPIE_DOUBLE: (code) => `Deux codes s'écrivent « ${code} » : chaque code doit être unique.`,                       // T204
+        CODE_COPIE_COMPTE: (code) => `Le code « ${code} » est déjà compté dans une copie : tu peux changer son nom ou sa famille, pas le retirer ni changer ses lettres.`,   // T205
+        SEUIL: 'Le seuil s\'écrit en mots : un nombre entier, de 1 à 1000.',                                                  // T206
+        SANS_CODES: 'Ta grille de codes est vide : monte-la d\'abord, à l\'écran « Codes ».',                                  // T207
+        MOTS_COPIE: 'Écris le nombre de mots de la copie : un nombre entier, 1 ou plus.',                                     // T208
+        COMPTE_CODE: (code) => `Le compte du code « ${code} » doit être un nombre entier, 0 ou plus.`,                         // T209
+        CODE_COPIE_INCONNU: 'Un des codes comptés n\'est plus dans ta grille : ferme le relevé et rouvre-le.',                  // T210
+        RELEVE_INTROUVABLE: 'Ce relevé est introuvable.',                                                                      // T211
+        RELEVE_DEJA_ANNULE: 'Ce relevé est déjà annulé.'                                                                       // T212
     });
 
     /* ------------------------------------------------------------------ Petits outils */
@@ -296,9 +334,14 @@
 
     /* ------------------------------------------------------------------ Le dossier, l'épisode, la séance (fonctions pures) */
 
-    /** Un épisode de service neuf, ouvert : un début, pas de fin. */
-    function episodeNeuf(debut) {
-        return { id: idNeuf('EPI_'), debut: String(debut), fin: null, interventions: [], seances: [] };
+    /**
+     * Un épisode de service neuf, ouvert : un début, pas de fin. `trimestreId` (centre d'aide seulement) : le trimestre
+     * sur lequel il se cale ; absent, le champ n'existe pas.
+     */
+    function episodeNeuf(debut, trimestreId) {
+        const episode = { id: idNeuf('EPI_'), debut: String(debut), fin: null, interventions: [], seances: [] };
+        if (trimestreId) episode.trimestreId = String(trimestreId);
+        return episode;
     }
 
     /**
@@ -306,8 +349,9 @@
      * nom et le prénom sont des attributs, recopiés de la liste du service au moment de l'ouverture.
      * @param {{da?:string, nom?:string, prenom?:string}} eleve
      * @param {string} aujourdhui - AAAA-MM-JJ
+     * @param {string} [trimestreId] - centre d'aide seulement : le trimestre du premier épisode
      */
-    function dossierNeuf(eleve, aujourdhui) {
+    function dossierNeuf(eleve, aujourdhui, trimestreId) {
         const e = eleve || {};
         return {
             id: idNeuf('DOS_'),
@@ -315,7 +359,7 @@
             nom: texte(e.nom, 100),
             prenom: texte(e.prenom, 100),
             dateOuverture: String(aujourdhui),
-            episodes: [episodeNeuf(aujourdhui)]
+            episodes: [episodeNeuf(aujourdhui, trimestreId)]
         };
     }
 
@@ -364,6 +408,97 @@
         return ((episode && episode.seances) || []).filter(Boolean).map(x => String(x.date || '')).sort().pop() || '';
     }
 
+    /* ------------------------------------------------------------------ Centre d'aide : l'épisode calé sur le trimestre (lot C, fonctions pures) */
+
+    /** Le calage reçu de la vue, s'il en est un : `{ trimestreId, finDe }` avec un trimestre nommé. Sinon null. */
+    function calageValide(calage) {
+        return (calage && calage.trimestreId) ? calage : null;
+    }
+
+    /** L'épisode d'un dossier calé sur un trimestre (le plus récent s'il y en avait deux), ou null. */
+    function episodeDuTrimestre(dossier, trimestreId) {
+        const tid = String(trimestreId || '');
+        const episodes = (dossier && Array.isArray(dossier.episodes)) ? dossier.episodes : [];
+        const siens = tid === '' ? [] : episodes.filter(e => e && e.id && String(e.trimestreId || '') === tid);
+        return siens.length ? siens[siens.length - 1] : null;
+    }
+
+    /**
+     * L'épisode COURANT d'un dossier. Sans trimestre (les services adaptés) : l'épisode ouvert. Avec un trimestre (le
+     * centre d'aide) : l'épisode ouvert s'il est de ce trimestre ou s'il n'en nomme aucun (ouvert avant que le service
+     * devienne un centre d'aide) ; sinon l'épisode de ce trimestre, même fermé (on est revenu à un trimestre déjà
+     * visité : la prochaine écriture le rouvre) ; sinon aucun. Lecture seule.
+     */
+    function episodeCourant(dossier, trimestreId) {
+        const ouvert = episodeOuvert(dossier);
+        if (!trimestreId) return ouvert;
+        const tid = String(trimestreId);
+        if (ouvert && (!ouvert.trimestreId || String(ouvert.trimestreId) === tid)) return ouvert;
+        return episodeDuTrimestre(dossier, tid);
+    }
+
+    /**
+     * La date où se ferme l'épisode d'un trimestre qu'on quitte : la fin de ce trimestre si elle est connue et passée,
+     * sinon aujourd'hui ; jamais avant son début ni avant sa dernière séance (elle sortirait de son épisode).
+     */
+    function finCalee(episode, finDe, aujourdhui) {
+        const plancher = [String(episode.debut || ''), derniereSeanceDe(episode)].sort().pop();
+        const duTrimestre = typeof finDe === 'function' ? String(finDe(episode.trimestreId) || '') : '';
+        const candidat = (dateValide(duTrimestre) && duTrimestre <= String(aujourdhui)) ? duTrimestre : String(aujourdhui);
+        return candidat >= plancher ? candidat : plancher;
+    }
+
+    /**
+     * CALE LE DOSSIER SUR LE TRIMESTRE du calage, EN PLACE, au moment d'une écriture (centre d'aide). Au bout : l'épisode
+     * de ce trimestre est ouvert, et c'est le seul.
+     *   - l'épisode ouvert est de ce trimestre : rien ;
+     *   - il ne nomme aucun trimestre : il prend celui-ci (SUPPOSITION du lot : un épisode ouvert avant que le service
+     *     devienne un centre d'aide est celui du trimestre où l'on écrit) ;
+     *   - il est d'un autre trimestre : il se ferme (`finCalee`), ses interventions sans fin restent sans fin ;
+     *   - ce trimestre a déjà son épisode, fermé : il se rouvre ; sinon un épisode neuf s'ouvre aujourd'hui.
+     * @returns {{episode:Object, ouvert:boolean, rouvert:boolean}} l'épisode courant ; `ouvert` : il vient d'être créé
+     */
+    function calerSurTrimestre(dossier, calage, aujourdhui) {
+        const tid = String(calage.trimestreId);
+        const jour = String(aujourdhui || dateDuJour());
+        dossier.episodes = Array.isArray(dossier.episodes) ? dossier.episodes : [];
+        const ouvert = episodeOuvert(dossier);
+        if (ouvert && !ouvert.trimestreId) ouvert.trimestreId = tid;
+        if (ouvert && String(ouvert.trimestreId) === tid) return { episode: ouvert, ouvert: false, rouvert: false };
+        if (ouvert) ouvert.fin = finCalee(ouvert, calage.finDe, jour);
+        const deja = episodeDuTrimestre(dossier, tid);
+        if (deja) { deja.fin = null; return { episode: deja, ouvert: false, rouvert: true }; }
+        const neuf = episodeNeuf(jour, tid);
+        dossier.episodes.push(neuf);
+        return { episode: neuf, ouvert: true, rouvert: false };
+    }
+
+    /* ------------------------------------------------------------------ Centre d'aide : les cours des élèves (lot C, fonctions pures) */
+
+    /** La courte liste des cours des élèves que le service définit : [{ id, nom }]. Absente : vide. */
+    function coursElevesDe(service) {
+        return ((service && Array.isArray(service.coursEleves)) ? service.coursEleves : []).filter(c => c && c.id);
+    }
+
+    /** Le nom d'un cours de la liste par son identité, ou ''. */
+    function nomDuCoursEleve(service, id) {
+        const c = id ? coursElevesDe(service).find(x => x.id === id) : null;
+        return c ? String(c.nom || '') : '';
+    }
+
+    /** Les refus d'un cours saisi : sans nom ; un nom déjà porté par un AUTRE cours de la liste (sans égard à la casse) ; une identité inconnue. */
+    function motifsRefusCoursEleve(service, saisie) {
+        const q = saisie || {};
+        const nom = texte(q.nom, LONGUEUR_COURS_ELEVE);
+        if (nom === '') return [MOTIFS.COURS_ELEVE_SANS_NOM];
+        const liste = coursElevesDe(service);
+        const id = q.id ? String(q.id) : null;
+        if (id && !liste.some(c => c.id === id)) return [MOTIFS.COURS_ELEVE_INTROUVABLE];
+        const cle = nom.toLocaleLowerCase('fr');
+        if (liste.some(c => c.id !== id && String(c.nom || '').trim().toLocaleLowerCase('fr') === cle)) return [MOTIFS.COURS_ELEVE_DOUBLE];
+        return [];
+    }
+
     /**
      * Les refus d'une fermeture d'épisode : une date invalide ; une fin avant le début ; une fin avant une séance de
      * l'épisode (elle se retrouverait hors de son épisode).
@@ -376,11 +511,20 @@
         return [];
     }
 
-    /** Les refus d'une intervention saisie : sans nom, sans besoin, un début invalide, une fin invalide ou avant le début. */
+    /** Les identités de processus qu'une saisie d'intervention rattache (`besoinsIds`) : des textes non vides, une fois chacun. */
+    function besoinsSaisis(saisie) {
+        const brut = (saisie && Array.isArray(saisie.besoinsIds)) ? saisie.besoinsIds : [];
+        return Array.from(new Set(brut.map(x => String(x == null ? '' : x).trim()).filter(Boolean)));
+    }
+
+    /**
+     * Les refus d'une intervention saisie : sans nom ; sans besoin (ni processus rattaché, ni texte : lot D du centre
+     * d'aide, 10 déc. 2026, l'un des deux suffit) ; un début invalide ; une fin invalide ou avant le début.
+     */
     function motifsRefusIntervention(saisie) {
         const q = saisie || {};
         if (texte(q.nom, LONGUEUR_NOM_INTERVENTION) === '') return [MOTIFS.INTERVENTION_SANS_NOM];
-        if (texte(q.besoin, LONGUEUR_BESOIN) === '') return [MOTIFS.INTERVENTION_SANS_BESOIN];
+        if (texte(q.besoin, LONGUEUR_BESOIN) === '' && !besoinsSaisis(q).length) return [MOTIFS.INTERVENTION_SANS_BESOIN];
         if (!dateValide(q.debut)) return [MOTIFS.DATE];
         const fin = String(q.fin == null ? '' : q.fin).trim();
         if (fin !== '' && !dateValide(fin)) return [MOTIFS.DATE];
@@ -388,11 +532,15 @@
         return [];
     }
 
-    /** Une intervention neuve : la réponse à un besoin pendant un épisode. Quatre champs saisis, son identité, son moment. */
+    /**
+     * Une intervention neuve : la réponse à un besoin pendant un épisode. Quatre champs saisis, son identité, son moment.
+     * `besoinsIds` (lot D du centre d'aide) : les processus du service auxquels elle répond ; le champ n'existe que s'il
+     * y en a au moins un. Le texte du besoin reste, pour nuancer (il peut alors être vide).
+     */
     function interventionNeuve(saisie, maintenant) {
         const q = saisie || {};
         const fin = String(q.fin == null ? '' : q.fin).trim();
-        return {
+        const intervention = {
             id: idNeuf('INT_'),
             nom: texte(q.nom, LONGUEUR_NOM_INTERVENTION),
             besoin: texte(q.besoin, LONGUEUR_BESOIN),
@@ -400,6 +548,15 @@
             fin: fin === '' ? null : fin,
             horodatage: (maintenant || new Date()).toISOString()
         };
+        const lies = besoinsSaisis(q);
+        if (lies.length) intervention.besoinsIds = lies;
+        return intervention;
+    }
+
+    /** Les processus du service auxquels une intervention répond (`besoinsIds`), dans l'ordre du service. Aucun : vide. */
+    function besoinsDeLIntervention(service, intervention) {
+        const lies = new Set((intervention && Array.isArray(intervention.besoinsIds)) ? intervention.besoinsIds.map(String) : []);
+        return lies.size ? processusDe(service).filter(c => lies.has(c.id)) : [];
     }
 
     /**
@@ -553,9 +710,11 @@
      *     (chacune avec ses séances, et chaque séance avec ses observations), ses `seancesSansIntervention`, et ses
      *     `observationsSansSeance`. Une observation SANS séance n'appartient à aucune intervention : elle se lit dans
      *     l'épisode qu'elle nomme (`episodeId`, version 2), à sa date ; sans ce champ, dans celui de sa date.
+     * `trimestreId` (centre d'aide seulement) : l'épisode `enCours` est alors l'épisode COURANT de ce trimestre
+     * (`episodeCourant`), et les autres se lisent comme des épisodes passés, même celui qu'aucune écriture n'a encore fermé.
      * @returns {{dossier, processus:Array, episodes:Array, seances:number}|null}
      */
-    function relireDossier(service, dossierId) {
+    function relireDossier(service, dossierId, trimestreId) {
         const dossier = service ? (service.dossiers || []).find(d => d && d.id === dossierId) : null;
         if (!dossier) return null;
         const IC = window.InscriptionsCibles;
@@ -586,13 +745,14 @@
         const parDate = (a, b) => plusRecentDAbord(a.inscription, b.inscription);
         const sansSeance = duDossier.filter(o => !seanceParId.has(o.inscription.seanceId));
         const tous = (dossier.episodes || []).filter(e => e && e.id);
+        const courant = trimestreId ? episodeCourant(dossier, trimestreId) : null;
         const lireSeance = (seance) => ({ seance, observations: duDossier.filter(o => o.inscription.seanceId === seance.id).sort(parDate) });
         const episodes = tous.map((episode, rang) => {
             const lues = ((episode.seances) || []).filter(x => x && x.id).slice().sort(plusRecentDAbord).map(lireSeance);
             const interventions = ((episode.interventions) || []).filter(x => x && x.id);
             const connues = new Set(interventions.map(x => x.id));
             return {
-                episode, rang, enCours: !episode.fin,
+                episode, rang, enCours: trimestreId ? episode === courant : !episode.fin,
                 interventions: interventions.slice().sort((a, b) => plusRecentDAbord({ date: a.debut, horodatage: a.horodatage }, { date: b.debut, horodatage: b.horodatage }))
                     .map(intervention => ({ intervention, seances: lues.filter(x => x.seance.interventionId === intervention.id) })),
                 seancesSansIntervention: lues.filter(x => !connues.has(x.seance.interventionId)),
@@ -606,6 +766,211 @@
     function nomDuNiveau(echelle, code) {
         const n = ((echelle && echelle.niveaux) || []).find(x => x && codeNorme(x.code) === codeNorme(code));
         return n ? (n.nom || n.code) : String(code == null ? '' : code);
+    }
+
+    /* ------------------------------------------------------------------ Lot 4 : les codes d'une copie (fonctions pures) */
+
+    /*
+     * LES CODES D'UNE COPIE ET LE DIAGNOSTIC ERREURS-MOTS, SANS NOTE (lot 4, 10 déc. 2026 ; BACKLOG #1342, point 4).
+     * Plan : plans de travail/PLAN-2026-12-10-ortho-lot-4-codes-sur-une-copie.md. Schéma : § 2 ter.
+     *
+     * Le service porte SA grille de codes (`service.codes`) et son seuil en mots par erreur (`service.seuilMotsParErreur`,
+     * 30 d'office). Un RELEVÉ (`service.releves`) est le compte de chaque code sur une copie, avec le nombre de mots de la
+     * copie : le diagnostic en est la lecture (le rapport erreurs-mots au total, par code, par famille). Aucune note, aucun
+     * niveau, aucun pourcentage. La pose des codes SUR L'IMAGE de la copie est la moitié suivante (4b) : elle versera ses
+     * comptes dans cette même forme.
+     *
+     * CHAMPS NEUFS, VERSION INCHANGÉE (2) : absents, ils se lisent vides (et 30 pour le seuil) ; aucun n'est écrit tant
+     * qu'un geste du lot 4 ne l'écrit pas. Le code de la 1.270 relit et réécrit le stock entier : il les garde tels quels.
+     */
+
+    /** La grille de codes d'un service, dans l'ordre où l'intervenant·e les a posés ; absente : vide. */
+    function codesDuService(service) {
+        return (service && Array.isArray(service.codes)) ? service.codes.filter(c => c && c.id) : [];
+    }
+
+    /** Le seuil du service, en mots par erreur ; absent ou illisible : 30. */
+    function seuilDuService(service) {
+        const s = service ? Number(service.seuilMotsParErreur) : NaN;
+        return (Number.isInteger(s) && s >= 1 && s <= SEUIL_MAX) ? s : SEUIL_DEPART;
+    }
+
+    /** Un entier lu d'une saisie (nombre ou texte de chiffres) ; '' ou absent : `vide` ; illisible : null. */
+    function entierSaisi(v, vide) {
+        if (v === null || v === undefined || String(v).trim() === '') return vide;
+        if (typeof v === 'number') return Number.isInteger(v) ? v : null;
+        return /^\d+$/.test(String(v).trim()) ? Number(String(v).trim()) : null;
+    }
+
+    /** Le seuil saisi, ou null s'il est refusé (un entier de 1 à 1000). */
+    function seuilSaisi(v) {
+        const n = entierSaisi(v, null);
+        return (n !== null && n >= 1 && n <= SEUIL_MAX) ? n : null;
+    }
+
+    /** Les relevés d'un service ; absents : vide. */
+    function relevesDuService(service) {
+        return (service && Array.isArray(service.releves)) ? service.releves.filter(r => r && r.id) : [];
+    }
+
+    /** Les identités de codes déjà COMPTÉS (au moins 1) dans un relevé du service, annulé ou non : une trace reste une trace. */
+    function codesComptes(service) {
+        const ids = new Set();
+        relevesDuService(service).forEach(r => (Array.isArray(r.comptes) ? r.comptes : []).forEach(c => {
+            if (c && c.codeId && Number(c.nombre) > 0) ids.add(String(c.codeId));
+        }));
+        return ids;
+    }
+
+    /** Les lignes saisies, nettoyées ; une ligne entièrement vide est ignorée. Le code n'est PAS tronqué : trop long, il est refusé. */
+    function _lignesDeCodes(saisis) {
+        return (Array.isArray(saisis) ? saisis : []).map(l => ({
+            id: (l && l.id) ? String(l.id) : null,
+            code: String(l && l.code != null ? l.code : '').trim(),
+            nom: texte(l && l.nom, LONGUEUR_NOM_CODE),
+            famille: texte(l && l.famille, LONGUEUR_FAMILLE)
+        })).filter(l => l.code !== '' || l.nom !== '' || l.famille !== '');
+    }
+
+    /**
+     * Les codes à ranger, à partir des lignes saisies : chacun garde son identité (par `id`, sinon par ses lettres, sans
+     * égard à la casse), ou en reçoit une neuve.
+     */
+    function codesDepuisSaisie(saisis, anciens) {
+        const avant = Array.isArray(anciens) ? anciens.filter(c => c && c.id) : [];
+        const pris = new Set();
+        return _lignesDeCodes(saisis).map(l => {
+            const parId = l.id ? avant.find(c => c.id === l.id && !pris.has(c.id)) : null;
+            const parCode = parId || avant.find(c => !pris.has(c.id) && codeNorme(c.code) === codeNorme(l.code));
+            const id = parCode ? parCode.id : idNeuf('COD_');
+            pris.add(id);
+            return { id, code: l.code, nom: l.nom, famille: l.famille };
+        });
+    }
+
+    /**
+     * Les refus d'une grille de codes posée : une ligne sans lettres ou sans nom ; un code de plus de 4 caractères ; une
+     * espace dans un code ; deux fois le même code (sans égard à la casse) ; un code déjà compté dans une copie qui disparaît
+     * ou change de lettres (ses comptes ne se reliraient plus). Une grille vide est permise.
+     * @param {Array<{id?, code, nom, famille?}>} saisis
+     * @param {Object} [service] - pour les codes déjà comptés
+     */
+    function motifsRefusCodes(saisis, service) {
+        const lignes = _lignesDeCodes(saisis);
+        if (lignes.some(l => l.code === '' || l.nom === '')) return [MOTIFS.CODE_COPIE_INCOMPLET];
+        const long = lignes.find(l => Array.from(l.code).length > LONGUEUR_CODE_COPIE);
+        if (long) return [MOTIFS.CODE_COPIE_LONG(long.code)];
+        const espace = lignes.find(l => /\s/.test(l.code));
+        if (espace) return [MOTIFS.CODE_COPIE_ESPACE(espace.code)];
+        const vus = new Set();
+        for (const l of lignes) {
+            const c = codeNorme(l.code);
+            if (vus.has(c)) return [MOTIFS.CODE_COPIE_DOUBLE(l.code)];
+            vus.add(c);
+        }
+        if (service) {
+            const anciens = codesDuService(service);
+            const ranges = codesDepuisSaisie(saisis, anciens);
+            const comptes = codesComptes(service);
+            for (const ancien of anciens) {
+                if (!comptes.has(ancien.id)) continue;
+                const apres = ranges.find(c => c.id === ancien.id);
+                if (!apres || codeNorme(apres.code) !== codeNorme(ancien.code)) return [MOTIFS.CODE_COPIE_COMPTE(ancien.code)];
+            }
+        }
+        return [];
+    }
+
+    /**
+     * Les refus d'un relevé saisi, dans l'ordre où l'écran les dit. `comptes` : { [codeId]: nombre } ; un code absent vaut 0.
+     * @returns {string[]}
+     */
+    function motifsRefusReleve(service, saisie) {
+        const q = saisie || {};
+        const dossier = ((service && service.dossiers) || []).find(d => d && d.id === q.dossierId);
+        if (!dossier) return [MOTIFS.DOSSIER_INTROUVABLE];
+        const codes = codesDuService(service);
+        if (!codes.length) return [MOTIFS.SANS_CODES];
+        return _refusDeLaCopie(dossier, q).concat(_refusDesComptes(codes, q.comptes)).slice(0, 1);
+    }
+
+    /** La séance, la date et le nombre de mots d'un relevé saisi : le premier refus, ou rien. */
+    function _refusDeLaCopie(dossier, q) {
+        if (q.seanceId && !seancesDuDossier(dossier).some(x => x.seance.id === q.seanceId)) return [MOTIFS.SEANCE_INTROUVABLE];
+        if (!q.seanceId && !dateValide(q.date)) return [MOTIFS.DATE];
+        const mots = entierSaisi(q.mots, null);
+        return (mots === null || mots < 1 || mots > MOTS_MAX) ? [MOTIFS.MOTS_COPIE] : [];
+    }
+
+    /** Les comptes d'un relevé saisi : un code inconnu, ou un compte qui n'est pas un entier de 0 à 9999. */
+    function _refusDesComptes(codes, saisis) {
+        const comptes = (saisis && typeof saisis === 'object') ? saisis : {};
+        const connus = new Set(codes.map(c => c.id));
+        if (Object.keys(comptes).some(id => !connus.has(id))) return [MOTIFS.CODE_COPIE_INCONNU];
+        const mauvais = codes.find(c => { const n = entierSaisi(comptes[c.id], 0); return n === null || n < 0 || n > COMPTE_MAX; });
+        return mauvais ? [MOTIFS.COMPTE_CODE(mauvais.code)] : [];
+    }
+
+    /**
+     * Un relevé neuf (la saisie déjà acceptée par `motifsRefusReleve`). Chaque code de la grille y paraît, 0 compris, avec
+     * ses lettres, son nom et sa famille DE CE MOMENT : renommer un code plus tard ne réécrit pas un relevé.
+     */
+    function releveNeuf(service, saisie, maintenant) {
+        const q = saisie || {};
+        const dossier = service.dossiers.find(d => d && d.id === q.dossierId);
+        const seance = q.seanceId ? seancesDuDossier(dossier).find(x => x.seance.id === q.seanceId).seance : null;
+        const date = seance ? String(seance.date) : String(q.date);
+        const comptes = (q.comptes && typeof q.comptes === 'object') ? q.comptes : {};
+        return {
+            id: idNeuf('REL_'),
+            dossierId: String(dossier.id),
+            seanceId: seance ? String(seance.id) : null,
+            episodeId: seance ? null : episodeALInscription(dossier, date),
+            date,
+            mots: entierSaisi(q.mots, null),
+            comptes: codesDuService(service).map(c => ({ codeId: c.id, code: c.code, nom: c.nom, famille: c.famille || '', nombre: entierSaisi(comptes[c.id], 0) })),
+            remarque: texte(q.remarque, LONGUEUR_REMARQUE_RELEVE),
+            horodatage: (maintenant || new Date()).toISOString(),
+            annulation: null
+        };
+    }
+
+    /**
+     * LE DIAGNOSTIC d'un relevé : le rapport erreurs-mots, en mots par erreur (« 1 erreur aux N mots »), au total, par
+     * code, par famille nommée. `motsParErreur` est null quand il n'y a aucune erreur. Le seuil est rendu à côté, jamais
+     * comparé : aucune note, aucun niveau, aucun pourcentage. Pure.
+     */
+    function diagnostic(releve, seuil) {
+        const mots = Number(releve && releve.mots) || 0;
+        const rapport = (n) => (n > 0 && mots > 0 ? mots / n : null);
+        const comptes = (releve && Array.isArray(releve.comptes)) ? releve.comptes.filter(Boolean) : [];
+        const parCode = comptes.map(c => {
+            const nombre = Number(c.nombre) || 0;
+            return { codeId: c.codeId, code: c.code, nom: c.nom, famille: c.famille || '', nombre, motsParErreur: rapport(nombre) };
+        });
+        const familles = new Map();
+        parCode.forEach(c => {
+            const nom = String(c.famille || '').trim();
+            if (nom === '') return;
+            const cle = nom.toLocaleLowerCase('fr');
+            const f = familles.get(cle) || { famille: nom, nombre: 0 };
+            f.nombre += c.nombre;
+            familles.set(cle, f);
+        });
+        const erreurs = parCode.reduce((s, c) => s + c.nombre, 0);
+        return {
+            mots, erreurs, motsParErreur: rapport(erreurs), seuil: Number(seuil) || SEUIL_DEPART, parCode,
+            parFamille: Array.from(familles.values()).map(f => ({ famille: f.famille, nombre: f.nombre, motsParErreur: rapport(f.nombre) }))
+        };
+    }
+
+    /** Les relevés d'un dossier, du plus récent au plus ancien, chacun avec son diagnostic au seuil du service. Pure. */
+    function relevesDuDossier(service, dossierId) {
+        const seuil = seuilDuService(service);
+        // Même date et même moment d'écriture (une horloge figée, deux gestes dans la même milliseconde) : le dernier rangé d'abord.
+        return relevesDuService(service).map((releve, rang) => ({ releve, rang })).filter(x => x.releve.dossierId === dossierId)
+            .sort((a, b) => plusRecentDAbord(a.releve, b.releve) || b.rang - a.rang)
+            .map(({ releve }) => ({ releve, annule: !!releve.annulation, diagnostic: diagnostic(releve, seuil) }));
     }
 
     /* ------------------------------------------------------------------ La correction d'un DA (fonction pure) */
@@ -706,7 +1071,7 @@
      * Le magasin des observations, pour `InscriptionsCibles`. Ce que le module ajoute AU BOUT de la liste est rangé comme
      * observation, rattaché à `seanceId` s'il est donné. Rien de ce qui précède n'est réécrit.
      */
-    function magasinObservations(coursId, seanceId) {
+    function magasinObservations(coursId, seanceId, calage) {
         return {
             lire: () => { const s = lireService(coursId); return s ? s.observations.filter(Boolean).map(versInscription) : []; },
             modifier: async (mutateur, defaut, options) => {
@@ -716,8 +1081,14 @@
                     const apres = mutateur(avant);
                     if (apres === undefined) return MOTIFS.SANS_SERVICE;   // le module a refusé : son motif à lui est déjà dit
                     const neuves = (Array.isArray(apres) ? apres : []).slice(avant.length);
-                    const episodeDe = (e) => (seanceId || e.type !== 'inscription') ? null
-                        : episodeALInscription(service.dossiers.find(d => d && d.id === e.da), e.date);
+                    // Centre d'aide : une observation sans séance se range dans l'épisode du trimestre, calé au besoin.
+                    const cale = calageValide(calage);
+                    const episodeDe = (e) => {
+                        if (seanceId || e.type !== 'inscription') return null;
+                        const dossier = service.dossiers.find(d => d && d.id === e.da);
+                        if (cale && dossier) return calerSurTrimestre(dossier, cale).episode.id;
+                        return episodeALInscription(dossier, e.date);
+                    };
                     service.observations = service.observations.concat(neuves.map(e => versObservation(e, seanceId, episodeDe(e))));
                     rendu = apres;
                     return null;
@@ -775,14 +1146,15 @@
      * Ouvre le dossier d'un·e élève : son premier épisode s'ouvre d'office aujourd'hui. Un·e élève qui a déjà un dossier
      * (même DA) n'en reçoit pas un second.
      */
-    async function ouvrirDossier(coursId, eleve) {
+    async function ouvrirDossier(coursId, eleve, calage) {
         let dossier = null;
+        const cale = calageValide(calage);
         const r = await _ecrire(coursId, 'Ouvrir un dossier', (service) => {
             const e = eleve || {};
             if (texte(e.nom, 100) === '' && texte(e.prenom, 100) === '') return MOTIFS.SANS_NOM;
             const da = texte(e.da, 20);
             if (da !== '' && service.dossiers.some(d => d && String(d.da) === da)) return MOTIFS.DOSSIER_DEJA_OUVERT;
-            dossier = dossierNeuf(e, dateDuJour());
+            dossier = dossierNeuf(e, dateDuJour(), cale ? cale.trimestreId : null);
             service.dossiers.push(dossier);
             return null;
         });
@@ -801,16 +1173,20 @@
      * (`ouvertDOffice` le dit à l'appelant, qui le dit à l'écran). `saisie.interventionId` (facultatif) la rattache à une
      * intervention DE CET ÉPISODE.
      */
-    async function inscrireSeance(coursId, dossierId, saisie) {
+    async function inscrireSeance(coursId, dossierId, saisie, calage) {
         const refus = motifsRefusSeance(saisie);
         if (refus.length) return { ok: false, motif: refus[0] };
         let seance = null, ouvertDOffice = false;
+        const cale = calageValide(calage);
         const r = await _ecrire(coursId, 'Inscrire une séance', (service) => {
             const dossier = _dossierDe(service, dossierId);
             if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
-            let episode = episodeOuvert(dossier);
             const voulue = saisie && saisie.interventionId ? String(saisie.interventionId) : null;
-            if (voulue && !(episode && (episode.interventions || []).some(x => x && x.id === voulue))) return MOTIFS.INTERVENTION_AUTRE_EPISODE;
+            // Centre d'aide : l'épisode est celui du trimestre. L'intervention voulue se vérifie AVANT de caler (un refus
+            // n'écrit rien) : elle doit appartenir à l'épisode courant de ce trimestre.
+            const vise = cale ? episodeCourant(dossier, cale.trimestreId) : episodeOuvert(dossier);
+            if (voulue && !(vise && (vise.interventions || []).some(x => x && x.id === voulue))) return MOTIFS.INTERVENTION_AUTRE_EPISODE;
+            let episode = cale ? calerSurTrimestre(dossier, cale).episode : vise;
             if (!episode) { episode = episodeNeuf(dateDuJour()); dossier.episodes.push(episode); ouvertDOffice = true; }
             episode.seances = Array.isArray(episode.seances) ? episode.seances : [];
             seance = seanceNeuve(saisie);
@@ -867,14 +1243,18 @@
     }
 
     /** Ajoute une intervention à l'épisode EN COURS du dossier : un nom, le besoin, un début, une fin facultative. */
-    async function ajouterIntervention(coursId, dossierId, saisie) {
+    async function ajouterIntervention(coursId, dossierId, saisie, calage) {
         const refus = motifsRefusIntervention(saisie);
         if (refus.length) return { ok: false, motif: refus[0] };
         let intervention = null;
+        const cale = calageValide(calage);
         const r = await _ecrire(coursId, 'Ajouter une intervention', (service) => {
             const dossier = _dossierDe(service, dossierId);
             if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
-            const episode = episodeOuvert(dossier);
+            // Lot D : chaque besoin rattaché est un processus de CE service.
+            const connus = new Set(processusDe(service).map(c => c.id));
+            if (besoinsSaisis(saisie).some(id => !connus.has(id))) return MOTIFS.BESOIN_INTROUVABLE;
+            const episode = cale ? calerSurTrimestre(dossier, cale).episode : episodeOuvert(dossier);
             if (!episode) return MOTIFS.EPISODE_INTROUVABLE;
             episode.interventions = Array.isArray(episode.interventions) ? episode.interventions : [];
             intervention = interventionNeuve(saisie);
@@ -948,12 +1328,52 @@
         });
     }
 
+    /* ------------------------------------------------------------------ Centre d'aide, lot C : les cours des élèves (10 déc. 2026) */
+
+    /**
+     * Ajoute un cours à la liste du service, ou renomme celui qui porte `saisie.id`. Rien ne se retire : un cours déjà
+     * choisi dans un dossier garde son identité, son nom seul change.
+     * @returns {Promise<{ok:boolean, motif?:string, cours?:{id:string, nom:string}}>}
+     */
+    async function enregistrerCoursEleve(coursId, saisie) {
+        let cours = null;
+        const r = await _ecrire(coursId, saisie && saisie.id ? 'Renommer un cours' : 'Ajouter un cours', (service) => {
+            const refus = motifsRefusCoursEleve(service, saisie);
+            if (refus.length) return refus[0];
+            const nom = texte(saisie.nom, LONGUEUR_COURS_ELEVE);
+            service.coursEleves = coursElevesDe(service);
+            if (saisie.id) { cours = service.coursEleves.find(c => c.id === String(saisie.id)); cours.nom = nom; return null; }
+            cours = { id: idNeuf('CRSE_'), nom };
+            service.coursEleves.push(cours);
+            return null;
+        });
+        return r.ok ? { ok: true, cours } : r;
+    }
+
+    /**
+     * Pose le cours de l'élève sur l'épisode du trimestre (calé au besoin), ou le retire (`coursEleveId` nul). Un cours
+     * par épisode (décision de Grégoire, 10 déc. 2026). Demande un calage : le geste n'existe qu'au centre d'aide.
+     */
+    async function poserCoursEleve(coursId, dossierId, coursEleveId, calage) {
+        const cale = calageValide(calage);
+        if (!cale) return { ok: false, motif: MOTIFS.SANS_TRIMESTRE };
+        return _ecrire(coursId, 'Choisir le cours de l\'élève', (service) => {
+            const dossier = _dossierDe(service, dossierId);
+            if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
+            const voulu = coursEleveId ? String(coursEleveId) : null;
+            if (voulu && !coursElevesDe(service).some(c => c.id === voulu)) return MOTIFS.COURS_ELEVE_INTROUVABLE;
+            const episode = calerSurTrimestre(dossier, cale).episode;
+            if (voulu) episode.coursEleveId = voulu; else delete episode.coursEleveId;
+            return null;
+        });
+    }
+
     /**
      * Inscrit une observation sur un processus : un niveau, ou une simple remarque, avec ses critères. Elle porte toujours
      * sa date ; `seanceId` la rattache à une séance du dossier (facultatif). Passe par `InscriptionsCibles.inscrire`.
      * @param {{dossierId, cibleId, niveau, noteBreve, reponses, date, seanceId}} saisie - `reponses` : { [critereId]: true|false }
      */
-    async function inscrireObservation(coursId, saisie) {
+    async function inscrireObservation(coursId, saisie, calage) {
         const q = saisie || {};
         const IC = window.InscriptionsCibles;
         const service = lireService(coursId);
@@ -969,7 +1389,61 @@
         const refus = IC.motifsRefus(entree, echelle);
         if (refus.length) return { ok: false, motif: refus[0] };
         return IC.inscrire([entree], { geste: IC.lireNiveau(q.niveau) === null ? 'Inscrire une remarque' : 'Inscrire un niveau',
-            magasin: magasinObservations(coursId, q.seanceId || null) });
+            magasin: magasinObservations(coursId, q.seanceId || null, calage) });
+    }
+
+    /* ------------------------------------------------------------------ Lot 4 : la grille de codes, le relevé (10 déc. 2026) */
+
+    /**
+     * Pose la grille de codes du service et son seuil (en mots par erreur). `seuil` absent : celui du service reste.
+     * Un code garde son identité (par `id`, sinon par ses lettres) ; un code déjà compté ne se retire pas et ne change pas
+     * de lettres.
+     */
+    async function enregistrerCodes(coursId, saisis, seuil) {
+        const garde = seuil === undefined;
+        const s = garde ? null : seuilSaisi(seuil);
+        if (!garde && s === null) return { ok: false, motif: MOTIFS.SEUIL };
+        if (motifsRefusCodes(saisis).length) return { ok: false, motif: motifsRefusCodes(saisis)[0] };
+        return _ecrire(coursId, 'Enregistrer les codes', (service) => {
+            const refus = motifsRefusCodes(saisis, service);
+            if (refus.length) return refus[0];
+            service.codes = codesDepuisSaisie(saisis, codesDuService(service));
+            service.seuilMotsParErreur = garde ? seuilDuService(service) : s;
+            return null;
+        });
+    }
+
+    /**
+     * Relève les codes d'une copie dans le dossier d'un·e élève : la date (ou la séance, qui donne la sienne), le nombre
+     * de mots, le compte de chaque code, une remarque facultative. Rattaché au dossier par son identité, jamais par un DA ;
+     * sans séance, à l'épisode en cours (la règle d'une observation sans séance, § 2 bis).
+     * @param {{dossierId, date?, seanceId?, mots, comptes:{[codeId]:number}, remarque?}} saisie
+     */
+    async function releverCopie(coursId, saisie) {
+        const lu = lireService(coursId);
+        if (!lu) return { ok: false, motif: MOTIFS.SANS_SERVICE };
+        const avant = motifsRefusReleve(lu, saisie);
+        if (avant.length) return { ok: false, motif: avant[0] };
+        let releve = null;
+        const r = await _ecrire(coursId, 'Relever les codes d\'une copie', (service) => {
+            const refus = motifsRefusReleve(service, saisie);
+            if (refus.length) return refus[0];
+            releve = releveNeuf(service, saisie);
+            service.releves = relevesDuService(service).concat([releve]);
+            return null;
+        });
+        return r.ok ? { ok: true, releve } : r;
+    }
+
+    /** Annule un relevé : il reste, marqué (`annulation`) ; rien ne s'efface. */
+    async function annulerReleve(coursId, releveId) {
+        return _ecrire(coursId, 'Annuler un relevé', (service) => {
+            const releve = relevesDuService(service).find(x => x.id === releveId);
+            if (!releve) return MOTIFS.RELEVE_INTROUVABLE;
+            if (releve.annulation) return MOTIFS.RELEVE_DEJA_ANNULE;
+            releve.annulation = { horodatage: new Date().toISOString() };
+            return null;
+        });
     }
 
     /** Annule une observation : une entrée de plus, l'observation reste. */
@@ -979,7 +1453,7 @@
 
     window.DossiersService = {
         CLE, CLE_DEMO, FORMAT, VERSION, MOTIFS, NOM_ECHELLE,
-        LONGUEUR_DESCRIPTION, LONGUEUR_ETIQUETTE, LONGUEUR_CODE, LONGUEUR_NOM_NIVEAU, LONGUEUR_NOM_INTERVENTION, LONGUEUR_BESOIN,
+        LONGUEUR_DESCRIPTION, LONGUEUR_ETIQUETTE, LONGUEUR_CODE, LONGUEUR_NOM_NIVEAU, LONGUEUR_NOM_INTERVENTION, LONGUEUR_BESOIN, LONGUEUR_COURS_ELEVE,
         dateDuJour, dateValide,
         stockVide, etatDuStock, lireStock,
         niveauxDOffice, codesInscrits, motifsRefusNiveaux, echelleDeDepart,
@@ -990,6 +1464,14 @@
         versInscription, versObservation, relireDossier, nomDuNiveau, corrigerDA,
         cleStock, lire, lireService, magasinEnsembles, magasinObservations,
         enregistrerEchelle, enregistrerProcessus, ouvrirDossier, inscrireSeance, inscrireObservation, annulerObservation,
-        fermerEpisode, rouvrirEpisode, ouvrirEpisode, ajouterIntervention, terminerIntervention, reprendreIntervention, rattacherSeance
+        fermerEpisode, rouvrirEpisode, ouvrirEpisode, ajouterIntervention, terminerIntervention, reprendreIntervention, rattacherSeance,
+        // Centre d'aide (lots C et D, 10 déc. 2026)
+        episodeDuTrimestre, episodeCourant, finCalee, calerSurTrimestre, coursElevesDe, nomDuCoursEleve, motifsRefusCoursEleve,
+        besoinsSaisis, besoinsDeLIntervention, enregistrerCoursEleve, poserCoursEleve,
+        // Lot 4 (10 déc. 2026) : les codes d'une copie, le diagnostic erreurs-mots
+        LONGUEUR_CODE_COPIE, LONGUEUR_NOM_CODE, LONGUEUR_FAMILLE, LONGUEUR_REMARQUE_RELEVE, SEUIL_DEPART, SEUIL_MAX, MOTS_MAX, COMPTE_MAX,
+        codesDuService, seuilDuService, seuilSaisi, relevesDuService, codesComptes, codesDepuisSaisie, motifsRefusCodes,
+        motifsRefusReleve, releveNeuf, diagnostic, relevesDuDossier,
+        enregistrerCodes, releverCopie, annulerReleve
     };
 })();

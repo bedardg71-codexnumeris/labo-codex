@@ -221,6 +221,25 @@ describe('B1 · le groupe-cours : l\'horaire est facultatif pour un service, req
         expect(c.elements['v2-gc-horaireRequis'].classList.contains('u-hide')).toBe(false);
         expect(c.elements['v2-gc-horaireFacultatif'].classList.contains('u-hide')).toBe(true);
     });
+    // #848 (b), option A de Grégoire (12 sept. 2026), codé le 10 déc. : la phrase des éléments obligatoires du
+    // formulaire suit le cours CHOISI au champ 2, quel que soit le contexte actif (ce banc n'en pose aucun ; le
+    // contexte « service » ne la change plus : appliquerMotsNatureCadre ne la touche plus, voir la sentinelle #842).
+    it('#848 (b) : la phrase des éléments obligatoires suit le cours choisi au champ 2', async () => {
+        const mots = { addEventListener() {} };
+        chargerScript('js/mots-nature.js', {}, mots);
+        const b = monterGC('C_SERVICE', '');
+        b.win.motsNature = mots.motsNature;
+        globalThis.motsNature = mots.motsNature;
+        try {
+            b.win.mettreAJourNomGroupeCoursV2();
+            expect(b.elements['v2-gc-elementsObligatoires'].textContent).toBe(mots.MOTS_NATURE.service.elementsObligatoiresForm);
+            const c = monterGC('C_COURS', 'HOR1');
+            c.win.mettreAJourNomGroupeCoursV2();
+            expect(c.elements['v2-gc-elementsObligatoires'].textContent).toBe(mots.MOTS_NATURE.cours.elementsObligatoiresForm);
+        } finally {
+            delete globalThis.motsNature;
+        }
+    });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

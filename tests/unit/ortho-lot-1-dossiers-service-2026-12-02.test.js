@@ -525,8 +525,9 @@ describe('M12 · la vue : elle reçoit son hôte, échappe tout, et ne dit aucun
 describe('M13 · l\'hôte : la vue se déduit du contexte', () => {
     function hote() {
         const win = {};
+        // ↻ 10 déc. 2026 (centre d'aide, lot A) : le nom de la vue, article compris, se lit au point unique (`nomVue`) ; l'hôte ne le compose plus.
         chargerScript('js/orthopedagogie/hote-orthopedagogie.js', { document: undefined, motNature: () => 'Orthopédagogie',
-            motsNature: () => ({ objetLong: 'service d’orthopédagogie' }) }, win);
+            motsNature: () => ({ objetLong: 'service d’orthopédagogie', nature: 'Orthopédagogie', nomVue: 'Vue d’orthopédagogie' }) }, win);
         return win.HoteOrthopedagogie;
     }
     it('`vueDeduite` : sur un service, oui ; sur un cours, non ; vue étendue demandée pour CE service, non ; piloté par un banc, non', () => {

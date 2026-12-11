@@ -3,7 +3,9 @@
  *
  * Fusionne en un seul moteur les 6 modules historiques :
  *   - tooltips.js                (mode hover)
- *   - fleches-didactiques.js     (mode autoReveal)
+ *   - fleches-didactiques.js     (mode autoReveal — retiré le 9 déc. 2026 avec ses six flèches,
+ *                                  décision de Grégoire ; les clés `accompagnement-vu__*` déjà écrites
+ *                                  chez les gens restent, plus rien ne les lit)
  *   - primo-tooltips.js          (mode popup — déclencheur)
  *   - aide-contextuelle.js       (mode popup — rendu riche)
  *   - guidage.js                 (mode tour — retiré le 8 nov. 2026 : les parcours
@@ -15,17 +17,14 @@
  *   - js/accompagnement-contenu-hover.js   (~283 entrées mode hover)
  *   - js/accompagnement-contenu-popup.js   (~40 entrées mode popup)
  *   - js/accompagnement-contenu-terme.js   (48 entrées mode terme)
- * Les entrées mode autoReveal sont déclarées directement ici.
  *
  * Rétrocompatibilité :
  *   - Les attributs HTML existants (~220 usages : data-tooltip, data-aide,
  *     data-target, data-glossaire) fonctionnent sans modification.
  *   - Globals conservés pour le dispatcher data-action de main.js :
- *     masquerFlecheDidactique, fermerPopupPrimo, fermerAideContextuelle.
+ *     fermerPopupPrimo, fermerAideContextuelle.
  *   - API sémantique : window.afficherAideContextuelle (ouverture par clé).
  *   - Toute autre API passe par window.accompagnement.*
- *   - Les flags localStorage fleche-vue__* sont migrés vers accompagnement-vu__*
- *     au premier chargement (flag accompagnement-migration-v1).
  *   - Les 4 anciennes prefs (tooltips, aideContextuelle, tourGuide,
  *     flechesDidactiquesActives) sont consolidées dans `accompagnementActif`
  *     (flag accompagnement-pref-migration-v2). La valeur migrée reprend la
@@ -40,15 +39,11 @@
 // CORE — utilitaires partagés, préférence unifiée, migration
 // ============================================================================
 
-const CLE_VUE_PREFIXE = 'accompagnement-vu__';
-const CLE_VUE_ANCIEN_PREFIXE = 'fleche-vue__';
-const CLE_MIGRATION = 'accompagnement-migration-v1';
 const CLE_MIGRATION_PREF = 'accompagnement-pref-migration-v2';
 
 // ---- Catalogue unifié (Phase 2+) --------------------------------------------
 // Une entrée par concept pédagogique. Chaque entrée peut porter plusieurs modes :
 //   hover      → string (bulle sobre au hover/long-press)
-//   autoReveal → { sectionActive, cibleSelector, message, direction, priorite }
 //   popup      → { titre, sections, voirAussi } (sera alimenté en Phase 3)
 //   tour       → { ordre, titre, texte, actions, correspond } (Phase 4)
 //   terme      → { resume, fiche, categorie, etape, voir } (Phase 5)
@@ -83,52 +78,6 @@ function lireFlag(cle) {
 
 function ecrireFlag(cle, valeur) {
     try { localStorage.setItem(cle, valeur ? '1' : '0'); } catch (e) { /* quota */ }
-}
-
-function estVue(id) {
-    return lireFlag(CLE_VUE_PREFIXE + id);
-}
-
-function marquerVue(id) {
-    try { localStorage.setItem(CLE_VUE_PREFIXE + id, '1'); } catch (e) { /* quota */ }
-}
-
-function reinitialiserVue(id) {
-    try {
-        if (id == null) {
-            const aSupprimer = [];
-            for (let i = 0; i < localStorage.length; i++) {
-                const k = localStorage.key(i);
-                if (k && k.indexOf(CLE_VUE_PREFIXE) === 0) aSupprimer.push(k);
-            }
-            aSupprimer.forEach(k => localStorage.removeItem(k));
-        } else {
-            localStorage.removeItem(CLE_VUE_PREFIXE + id);
-        }
-    } catch (e) { /* ignore */ }
-}
-
-// ---- Migration idempotente des flags fleche-vue__ ---------------------------
-
-function migrerPersistance() {
-    try {
-        if (lireFlag(CLE_MIGRATION)) return;
-        const aMigrer = [];
-        for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i);
-            if (k && k.indexOf(CLE_VUE_ANCIEN_PREFIXE) === 0) aMigrer.push(k);
-        }
-        aMigrer.forEach(function(k) {
-            const id = k.substring(CLE_VUE_ANCIEN_PREFIXE.length);
-            try {
-                localStorage.setItem(CLE_VUE_PREFIXE + id, '1');
-                localStorage.removeItem(k);
-            } catch (e) { /* ignore */ }
-        });
-        ecrireFlag(CLE_MIGRATION, true);
-    } catch (e) {
-        console.warn('[Accompagnement] migration persistance ignorée :', e.message || e);
-    }
 }
 
 // Migration idempotente des 4 anciennes prefs (tooltips, aideContextuelle,
@@ -200,7 +149,7 @@ function ecrirePref(cle, valeur) {
 }
 
 // Préférence unique depuis le 20 avril 2026. Les 4 sous-systèmes (tooltips
-// hover, aide popup, flèches autoReveal, visite guidée) partagent cette pref.
+// hover, aide popup) partagent cette pref.
 function estAccompagnementActif() {
     // Vue simple (9 nov. 2026, arrêté par Grégoire) : aucun parcours ne se lance ni ne se propose, et les infobulles,
     // flèches et bulles nomment des objets de la vue étendue. La préférence n'est pas touchée : elle reprend en vue étendue.
@@ -239,44 +188,9 @@ function parcoursEnCours() {
 function prefTooltipsActive() { return estAccompagnementActif(); }
 function prefAideActive()     { return estAccompagnementActif(); }
 function prefTourActif()      { return estAccompagnementActif(); }
-function prefFlechesActives() { return estAccompagnementActif(); }
-
-// ---- Positionnement partagé (4 directions + clamp viewport) -----------------
-
-const MARGE_VIEWPORT = 8;
-const MARGE_CIBLE = 12;
-
-function positionner(hote, cible, direction) {
-    const rectCible = cible.getBoundingClientRect();
-    const rectH = hote.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    let top, left;
-
-    if (direction === 'haut') {
-        top = rectCible.top - rectH.height - MARGE_CIBLE;
-        left = rectCible.left + (rectCible.width / 2) - (rectH.width / 2);
-    } else if (direction === 'bas') {
-        top = rectCible.bottom + MARGE_CIBLE;
-        left = rectCible.left + (rectCible.width / 2) - (rectH.width / 2);
-    } else if (direction === 'gauche') {
-        top = rectCible.top + (rectCible.height / 2) - (rectH.height / 2);
-        left = rectCible.left - rectH.width - MARGE_CIBLE;
-    } else { // droite
-        top = rectCible.top + (rectCible.height / 2) - (rectH.height / 2);
-        left = rectCible.right + MARGE_CIBLE;
-    }
-
-    left = Math.max(MARGE_VIEWPORT, Math.min(left, vw - rectH.width - MARGE_VIEWPORT));
-    top = Math.max(MARGE_VIEWPORT, Math.min(top, vh - rectH.height - MARGE_VIEWPORT));
-
-    hote.style.top = top + 'px';
-    hote.style.left = left + 'px';
-}
 
 function masquerTout() {
     masquerHover();
-    masquerAutoReveal();
     fermerPopup();
     fermerMicroPopupGlossaire();
 }
@@ -479,11 +393,8 @@ function afficherHover(cible, auToucher, sansContour) {
     const cle = cible.dataset.tooltip;
     if (!cle) return;
 
-    // Multi-trigger (§7.6 du plan) : si l'entrée n'a pas de `.hover` explicite
-    // mais a un `autoReveal.message`, on l'utilise en mode hover. Permet qu'une
-    // flèche didactique déjà dismiss reste consultable au long-press / survol.
     const entree = CATALOGUE_ACCOMPAGNEMENT[cle];
-    const texte = entree && (entree.hover || (entree.autoReveal && entree.autoReveal.message));
+    const texte = entree && entree.hover;
     if (!texte) return;
 
     if (auToucher) masquerHover();
@@ -696,276 +607,6 @@ function initialiserHover() {
     document.querySelectorAll('#checkbox-tooltips, #checkbox-tooltips-accueil').forEach(cb => cb.checked = actif);
 }
 
-
-// ============================================================================
-// MODE AUTO-REVEAL — flèche-pointeur sur sectionAffichee (ex-fleches-didactiques.js)
-// ============================================================================
-
-// Les 6 flèches didactiques : peuplées directement dans le catalogue unifié. (La septième, « Clique ici pour créer ta
-// première pratique de notation. », est retirée le 4 déc. 2026 à la demande de Grégoire.)
-ajouterEntrees({
-    'conception-grilles-nouvelle': {
-        autoReveal: {
-            sectionActive: 'conception-grille-criteres',
-            cibleSelector: 'button[data-action="creerNouvelleGrille"]',
-            message: 'Clique ici pour créer ta première grille de critères.',
-            direction: 'haut',
-            priorite: 10,
-            condition: function() {
-                var locales = (db.getSync(cle('grillesTemplates'), []) || [])
-                    .filter(function(g) { return g.dansBibliotheque !== false; });
-                return locales.length === 0;
-            }
-        }
-    },
-    'conception-echelles-nouvelle': {
-        autoReveal: {
-            sectionActive: 'conception-echelle-performance',
-            cibleSelector: 'button[data-action="creerNouvelleEchelle"]',
-            message: 'Clique ici pour créer ta première échelle de performance.',
-            direction: 'haut',
-            priorite: 10,
-            condition: function() {
-                var locales = (db.getSync(cle('echellesTemplates'), []) || [])
-                    .filter(function(e) { return e.dansBibliotheque !== false; });
-                return locales.length === 0;
-            }
-        }
-    },
-    'conception-cartouches-nouvelle': {
-        autoReveal: {
-            sectionActive: 'conception-retroactions',
-            cibleSelector: 'button[data-action="creerNouvelleCartouche"]',
-            message: 'Clique ici pour créer ta première cartouche de rétroaction.',
-            direction: 'haut',
-            priorite: 10,
-            condition: function() {
-                // cartouches stockées par grille (clé `cartouches_<grilleId>`) : on teste si
-                // au moins une cartouche locale existe pour une grille quelconque
-                var grilles = db.getSync(cle('grillesTemplates'), []) || [];
-                for (var i = 0; i < grilles.length; i++) {
-                    var cs = db.getSync(cle('cartouches_' + grilles[i].id), []) || [];
-                    if (cs.length > 0) return false;
-                }
-                return true;
-            }
-        }
-    },
-    'conception-productions-nouvelle': {
-        autoReveal: {
-            sectionActive: 'conception-productions',
-            cibleSelector: 'button[data-action="creerNouvelleProduction"]',
-            message: 'Clique ici pour créer ta première production étudiante.',
-            direction: 'haut',
-            priorite: 10,
-            condition: function() {
-                if (typeof cle !== 'function') return true;
-                var prods = (db.getSync(cle('productions'), []) || [])
-                    .filter(function(p) { return p.dansBibliotheque !== false; });
-                return prods.length === 0;
-            }
-        }
-    },
-    'suivi-presences-premiere-saisie': {
-        autoReveal: {
-            sectionActive: 'suivi-saisie',
-            cibleSelector: '#tbody-saisie-presences .input-periodes:first-of-type',
-            message: 'Clique dans une cellule pour saisir des périodes de présence.',
-            direction: 'haut',
-            priorite: 5
-        }
-    },
-    'evaluations-annoter-tampons': {
-        autoReveal: {
-            sectionActive: 'evaluations-annoter',
-            cibleSelector: '#btn-toggle-tampons',
-            message: 'Tu peux apposer des tampons pour commenter rapidement un travail.',
-            direction: 'gauche',
-            priorite: 5
-        }
-    }
-});
-
-// Helper : obtenir la config autoReveal d'une entrée
-function obtenirAutoReveal(id) {
-    const entree = CATALOGUE_ACCOMPAGNEMENT[id];
-    return (entree && entree.autoReveal) || null;
-}
-
-const AUTO_DELAI_STABILISATION = 150;
-let autoHote = null;
-let autoFlecheActive = null;
-let autoCibleActive = null;
-let autoTimerAffichage = null;
-let autoRepositionnerTimer = null;
-
-function autoObtenirHote() {
-    if (autoHote) return autoHote;
-    autoHote = document.createElement('div');
-    autoHote.id = 'fleche-didactique-host';
-    autoHote.className = 'fleche-didactique';
-    autoHote.innerHTML =
-        '<div class="fleche-didactique-pointeur" aria-hidden="true"></div>' +
-        '<div class="fleche-didactique-corps">' +
-            '<p class="fleche-didactique-message"></p>' +
-            '<button type="button" class="fleche-didactique-close" aria-label="Fermer" data-action="masquerFlecheDidactique">×</button>' +
-        '</div>';
-    document.body.appendChild(autoHote);
-    return autoHote;
-}
-
-function masquerAutoReveal() {
-    if (autoTimerAffichage) {
-        clearTimeout(autoTimerAffichage);
-        autoTimerAffichage = null;
-    }
-    if (autoCibleActive) {
-        autoCibleActive.classList.remove('fleche-didactique-cible');
-        autoCibleActive = null;
-    }
-    if (autoHote) autoHote.classList.remove('visible');
-    autoFlecheActive = null;
-}
-
-function fermerEtMarquerAutoReveal() {
-    if (autoFlecheActive) marquerVue(autoFlecheActive);
-    masquerAutoReveal();
-}
-
-function autoPositionner(cible, direction) {
-    const h = autoObtenirHote();
-    h.style.top = '0';
-    h.style.left = '0';
-    h.setAttribute('data-direction', direction);
-    positionner(h, cible, direction);
-}
-
-// Pendant un parcours, aucune flèche didactique (lot « Les deux parcours », partie 2) : elle n'est pas marquée vue,
-// elle reviendra hors parcours. `parcoursEnCours` est défini plus haut (groupe 3 : une seule définition).
-function afficherAutoReveal(id, optionsExterne) {
-    if (!prefFlechesActives()) return;
-    if (estVue(id)) return;
-    if (parcoursEnCours()) return;
-
-    const entree = (optionsExterne && optionsExterne.sectionActive)
-        ? optionsExterne
-        : obtenirAutoReveal(id);
-
-    if (!entree) {
-        console.warn('[Accompagnement/flèches] Entrée inconnue :', id);
-        return;
-    }
-
-    // Condition optionnelle : la flèche ne s'affiche que si elle retourne true.
-    // Utile pour « première X » qui doit disparaître dès qu'un item existe.
-    if (typeof entree.condition === 'function') {
-        try {
-            if (!entree.condition()) return;
-        } catch (e) {
-            console.warn('[Accompagnement/flèches] Erreur condition :', id, e);
-            return;
-        }
-    }
-
-    if (autoTimerAffichage) clearTimeout(autoTimerAffichage);
-
-    autoTimerAffichage = setTimeout(function() {
-        autoTimerAffichage = null;
-        if (parcoursEnCours()) return;   // un parcours lancé pendant le délai de stabilisation
-        const cible = document.querySelector(entree.cibleSelector);
-        if (!cible) {
-            console.warn('[Accompagnement/flèches] Cible introuvable pour "' + id + '" : ' + entree.cibleSelector);
-            return;
-        }
-
-        if (autoFlecheActive && autoFlecheActive !== id) masquerAutoReveal();
-
-        autoFlecheActive = id;
-        autoCibleActive = cible;
-        autoCibleActive.classList.add('fleche-didactique-cible');
-
-        const h = autoObtenirHote();
-        h.querySelector('.fleche-didactique-message').textContent = entree.message;
-
-        requestAnimationFrame(function() {
-            autoPositionner(cible, entree.direction);
-            h.classList.add('visible');
-        });
-    }, AUTO_DELAI_STABILISATION);
-}
-
-// Tagge les cibles des autoReveal de la section courante avec data-tooltip
-// pour permettre le multi-trigger (§7.6) : même après dismiss de la flèche,
-// un hover / long-press sur la cible affichera la même aide en mode bulle
-// sobre. Léger délai pour laisser le DOM se stabiliser.
-function taggerCiblesAutoReveal(idSousSection) {
-    setTimeout(function() {
-        for (const id in CATALOGUE_ACCOMPAGNEMENT) {
-            const ar = CATALOGUE_ACCOMPAGNEMENT[id].autoReveal;
-            if (!ar || ar.sectionActive !== idSousSection || !ar.cibleSelector) continue;
-            let targets;
-            try { targets = document.querySelectorAll(ar.cibleSelector); } catch (e) { continue; }
-            targets.forEach(function(t) {
-                if (!t.dataset.tooltip) t.dataset.tooltip = id;
-            });
-        }
-    }, AUTO_DELAI_STABILISATION);
-}
-
-let _autoRevealInitialise = false;
-function initialiserAutoReveal() {
-    if (_autoRevealInitialise) return;
-    _autoRevealInitialise = true;
-    window.addEventListener('sectionAffichee', function(ev) {
-        const idSousSection = ev.detail && ev.detail.idSousSection;
-        if (!idSousSection) return;
-
-        if (autoFlecheActive) masquerAutoReveal();
-
-        // Multi-trigger : tagguer les cibles de cette section qu'une flèche
-        // soit vue ou non, pour que l'aide reste consultable au hover.
-        taggerCiblesAutoReveal(idSousSection);
-
-        if (!prefFlechesActives()) return;
-
-        let candidate = null;
-        for (const id in CATALOGUE_ACCOMPAGNEMENT) {
-            const entree = CATALOGUE_ACCOMPAGNEMENT[id].autoReveal;
-            if (!entree) continue;
-            if (entree.sectionActive !== idSousSection) continue;
-            if (estVue(id)) continue;
-            if (!candidate || entree.priorite > candidate.entree.priorite) {
-                candidate = { id: id, entree: entree };
-            }
-        }
-        if (candidate) afficherAutoReveal(candidate.id);
-    });
-
-    document.addEventListener('click', function(ev) {
-        if (!autoFlecheActive || !autoCibleActive) return;
-        if (parcoursEnCours()) return;   // 9 nov. 2026 : pendant un parcours, un clic ne marque aucune flèche vue
-        const entree = obtenirAutoReveal(autoFlecheActive);
-        if (entree && ev.target.closest(entree.cibleSelector) === autoCibleActive) {
-            fermerEtMarquerAutoReveal();
-        }
-    }, true);
-
-    function reposDebounced() {
-        if (!autoFlecheActive || !autoCibleActive) return;
-        if (autoRepositionnerTimer) return;
-        autoRepositionnerTimer = requestAnimationFrame(function() {
-            autoRepositionnerTimer = null;
-            if (autoFlecheActive && autoCibleActive && document.body.contains(autoCibleActive)) {
-                const entree = obtenirAutoReveal(autoFlecheActive);
-                if (entree) autoPositionner(autoCibleActive, entree.direction);
-            } else {
-                masquerAutoReveal();
-            }
-        });
-    }
-    window.addEventListener('scroll', reposDebounced, { passive: true, capture: true });
-    window.addEventListener('resize', reposDebounced);
-}
 
 // ============================================================================
 // MODE POPUP — modale riche au clic sur l'icône info (fusion primo-tooltips + aide-contextuelle)
@@ -1671,7 +1312,6 @@ window.accompagnement = {
     estActif: estAccompagnementActif,
     definirActif: definirAccompagnementActif,
     masquerTout: masquerTout,
-    reinitialiserVue: reinitialiserVue,
     ajouterEntrees: ajouterEntrees,
     obtenirEntree: obtenirEntree,
     catalogue: CATALOGUE_ACCOMPAGNEMENT,
@@ -1679,10 +1319,6 @@ window.accompagnement = {
     // Hover
     afficherHover: afficherHover,
     masquerHover: masquerHover,
-
-    // Auto-reveal
-    afficherFleche: afficherAutoReveal,
-    masquerFleche: masquerAutoReveal,
 
     // Popup
     afficherAide: afficherAideContextuelle,
@@ -1704,7 +1340,6 @@ window.accompagnement = {
 // ---- Globals nécessaires au dispatcher data-action de main.js ---------------
 // Ces 4 noms sont référencés dans des attributs HTML data-action et/ou des
 // handlers de rendu DOM. main.js:608 fait `fn = window[action]; fn()`.
-window.masquerFlecheDidactique = fermerEtMarquerAutoReveal;
 window.basculerBulleAncree = basculerBulleAncree;
 window.fermerPopupPrimo = fermerPopupPrimo;
 window.fermerAideContextuelle = fermerAideContextuelle;
@@ -1741,7 +1376,6 @@ window.afficherAideContextuelle = afficherAideContextuelle;
 // ============================================================================
 
 function initialiserTout() {
-    migrerPersistance();
     migrerPrefAccompagnement();
     // Synchroniser les body classes au démarrage pour refléter la pref
     // (utilisées par CSS pour la visibilité des .btn-aide-contextuelle et
@@ -1750,7 +1384,6 @@ function initialiserTout() {
     document.body.classList.toggle('tour-guide-actif', actif);
     document.body.classList.toggle('aide-contextuelle-active', actif);
     initialiserHover();
-    initialiserAutoReveal();
     initialiserPopup();
     initialiserTerme();
 }

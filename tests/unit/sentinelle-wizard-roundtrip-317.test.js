@@ -136,8 +136,8 @@ describe('#134 · calculerNbEtapes dérive du graphe réel', () => {
         win.wizardState.reponses = reponses;
         win.wizardState.etapeInitiale = ENTREE;
         expect(win.calculerNbEtapes()).toBe(compterParGraphe(reponses));
-        // question 1, reprise, résultats, verdict, réglages, règles spéciales, informations, récapitulatif
-        expect(win.calculerNbEtapes()).toBe(8);
+        // question 1, reprise, résultats, verdict, réglages, règles spéciales, copie non recevable (#1176), informations, récapitulatif
+        expect(win.calculerNbEtapes()).toBe(9);
     });
 
     it('coïncide avec le déroulé réel — parcours hybride (une règle qui retient)', () => {

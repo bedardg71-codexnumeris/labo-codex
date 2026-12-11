@@ -2982,8 +2982,6 @@
                  plusLoin: 0, toutFait: false };
         document.body.classList.add('parcours-actif');
         signaler();
-        // 9 nov. 2026 : une flèche didactique déjà ouverte se retire, sans être marquée vue (la bulle parle seule).
-        if (window.accompagnement && typeof window.accompagnement.masquerFleche === 'function') window.accompagnement.masquerFleche();
         document.addEventListener('keydown', surTouche, true);
         window.addEventListener('resize', surRedimension);
         // En capture : le défilement d'un conteneur (une fiche, une fenêtre, le canevas) redessine aussi, sans attendre la sonde.

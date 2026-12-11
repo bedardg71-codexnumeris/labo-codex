@@ -179,9 +179,15 @@ describe('#1152 lot 1 · les quatre retraits (§5) : motifs mesurés au texte d\
         // ↻ 23 nov. 2026 : la case de report est retirée de l'écran (#1304) ; l'entrée ne la décrit plus du tout.
         expect(t).not.toMatch(/Le report se fait une seule fois|Reporter les présences/);
     });
-    it('bilan-reflexif : plus de partie « Importer les résultats » tant que #1054 n\'est pas corrigée', () => {
+    it('bilan-reflexif : « Importer les résultats » ne revient qu\'avec #1054 corrigée, et sans l\'ancien texte', () => {
+        // ↻ 10 déc. 2026 : #1054 corrigée (le module CSV déclare `genId` et `CLE_RESULTATS`) ; l'import revient à l'Aide
+        // avec les mots validés par Grégoire (8 h 51). Le texte d'avant le retrait ne revient pas.
         const t = texte(carte('bilan-reflexif'));
-        expect(t).not.toMatch(/Importer les résultats/);
+        const csv = readFileSync(path.join(racine, 'js', 'bilan-reflexif-csv.js'), 'utf8');
+        if (/Importer les résultats/.test(t)) {
+            expect(csv).toMatch(/var genId = BilanReflexifCore\.genId;/);
+            expect(csv).toMatch(/var CLE_RESULTATS = BilanReflexifCore\.CLE_RESULTATS;/);
+        }
         expect(t).not.toMatch(/Mapping intelligent des colonnes/);
     });
     it('lecons : plus de suppression d\'un bloc par la corbeille tant que #1070 n\'est pas corrigée', () => {

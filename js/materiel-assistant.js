@@ -324,6 +324,7 @@
                 var par = textesParNiveau(m, c);
                 // Les descripteurs vivent dans la grille (décision 2 du cadrage), liés à l'échelle créée avec eux.
                 if (Object.keys(par).length) cr.descripteurs = { echelleId: echelleId, parNiveau: par };
+                if (c.langue) algorithmique(cr, c.langue);
                 return cr;
             })
         });
@@ -332,6 +333,26 @@
         // seulement : aucun calcul ne la lit ; la note reste en points. Elle ne voyage pas au partage (non déclarée).
         if (m.conversionSur > 0) g.conversionSur = m.conversionSur;
         return g;
+    }
+
+    /**
+     * #1098 (Grégoire, 9 déc. 2026, 18 h 16) — UNE LIGNE DE CALCUL DE LA LANGUE ACCEPTÉE DEVIENT UN CRITÈRE ALGORITHMIQUE.
+     * Le calcul tout fait qui la dit (`evaluation-formules.js`, « penalite_normalisee » : la pondération moins les erreurs
+     * divisées par les mots, fois la longueur fixée) ; le facteur LU sur la ligne, sinon rien d'écrit (le départ du
+     * calcul, comme un critère neuf de l'éditeur). Ses deux noms sont ceux de la ligne : « erreur » et « mot ». Puis les
+     * marques d'un critère algorithmique NEUF, celles de l'éditeur (`avecProjectionNeuve`, grilles.js), si elles sont là.
+     */
+    function algorithmique(cr, langue) {
+        cr.type = 'algorithmique';
+        delete cr.descripteurs;
+        cr.modeleFormule = 'penalite_normalisee';
+        if (langue.facteur > 0) {
+            cr.paramsFormule = { facteurNormalisation: langue.facteur };
+            cr.facteurNormalisation = langue.facteur;   // le miroir de compatibilité (#667), dérivé
+        }
+        cr.noms = { erreurs: { singulier: 'erreur', pluriel: 'erreurs' }, mots: { singulier: 'mot', pluriel: 'mots' } };
+        if (typeof window.avecProjectionNeuve === 'function') window.avecProjectionNeuve(cr);
+        return cr;
     }
 
     /**
@@ -352,6 +373,7 @@
         var g = construireGrille(m, ctx, nomGrille, null);
         g.type = 'analytique';
         g.criteres.forEach(function (c, i) {
+            if (c.type === 'algorithmique') return;   // #1098 : la ligne de la langue garde son calcul
             c.type = 'analytique';
             delete c.descripteurs;
             var mc = m.criteres[i];

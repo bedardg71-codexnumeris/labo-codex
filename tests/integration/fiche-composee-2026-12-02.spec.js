@@ -144,7 +144,10 @@ const PAR_STANDARDS = { id: 'p-std', nom: 'Par standards fictive', type: 'cibles
 /* CE QUE CHAQUE FORME MONTRE. `[verrou]` : visible et verrouillé (un réglage qui a un sens, mais que l'état de la fiche
    n'offre pas). L'accordéon des jetons est replié, sauf pour CPJ. Le dernier titre de carte, « Système de jetons », n'est
    pas un titre de carte bleue : il n'est pas dans ces listes. */
-const TETE = ['mat-pratique-nom', 'mat-pratique-type', 'mat-pratique-description', 'mat-pratique-discipline', 'mat-affichage-note', 'mat-notes-finales'];
+/* ↻ 10 déc. 2026 (#1176) : « mat-sort-non-recevable » (écarter la copie ou lui mettre 0) se montre pour toutes les familles
+   sauf la dénotation et « Par standards » (`FAMILLES_SANS_REGLE_NON_RECEVABLE_MAT`, `js/pratiques-gestion.js`). */
+const TETE_SANS_REGLE = ['mat-pratique-nom', 'mat-pratique-type', 'mat-pratique-description', 'mat-pratique-discipline', 'mat-affichage-note', 'mat-notes-finales'];
+const TETE = ['mat-pratique-nom', 'mat-pratique-type', 'mat-pratique-description', 'mat-pratique-discipline', 'mat-affichage-note', 'mat-sort-non-recevable', 'mat-notes-finales'];
 const DEUX_BLOCS_TOUT_COMPTE = ['mat-bloc-selection-actif', 'mat-selection-regle [verrou]', 'mat-selection-nombre [verrou]', 'mat-selection-ponderation [verrou]',
     'mat-bloc-obligatoires-actif [verrou]', 'mat-obligatoires-repartition', 'mat-obligatoires-repartition [verrou]', 'mat-obligatoires-ponderation [verrou]',
     'mat-obligatoires-non-remise', 'mat-portfolio-minimum'];
@@ -166,7 +169,7 @@ const ATTENDU = {
         chaine: /^✓ Méthode Une sélection de résultats compte, avec les obligatoires , réglée ! Échelle à choisir , à régler ! Groupe-cours/ },
     SP: { reglages: [...TETE, 'mat-echelle-id', 'mat-spec-seuil'], cartes: ['Informations de base', 'Échelle de performance', 'Structure des évaluations'],
         chaine: /^✓ Méthode Le nombre de tâches acceptables fixe la note , réglée ! Groupe-cours/ },
-    DE: { reglages: [...TETE, 'mat-echelle-id', 'editeur-cibles-nom', 'mat-den-suggestion', 'mat-den-grille'],
+    DE: { reglages: [...TETE_SANS_REGLE, 'mat-echelle-id', 'editeur-cibles-nom', 'mat-den-suggestion', 'mat-den-grille'],
         cartes: ['Informations de base', 'Échelle de performance', 'Structure des évaluations'], chaine: /^✓ Méthode Tu fixes la note à la fin, d'après les cibles atteintes , réglée ! Groupe-cours/ },
     // Par standards : le type ne se change pas ici ; son échelle se lit dans sa section ; sans cible terminale, le double seuil est verrouillé.
     ST: { reglages: ['mat-pratique-nom', 'mat-pratique-type [verrou]', 'mat-pratique-description', 'mat-pratique-discipline', 'mat-affichage-note', 'mat-notes-finales',

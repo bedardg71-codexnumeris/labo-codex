@@ -1,4 +1,4 @@
-/* Le passage à app.luciole.org (10 déc. 2026) : le bandeau de l'ancienne adresse et le bloc d'arrivée
+/* Le passage à app.luciole.education (10 déc. 2026) : le bandeau de l'ancienne adresse et le bloc d'arrivée
    de la nouvelle (js/adresse-luciole.js). Dans le flux de la page : rien n'est couvert, rien n'est bloqué. */
 
 .bandeau-demenagement {
@@ -35,7 +35,7 @@
 .bandeau-demenagement.est-replie .bandeau-demenagement-btn { display: none; }
 .bandeau-demenagement.est-replie { padding-top: 4px; padding-bottom: 4px; }
 
-/* L'arrivée à app.luciole.org, l'espace vide : « Ouvrir un codex… » d'abord. */
+/* L'arrivée à app.luciole.education, l'espace vide : « Ouvrir un codex… » d'abord. */
 .arrivee-luciole {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
     border-left: 4px solid var(--accent-primaire);

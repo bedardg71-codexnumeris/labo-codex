@@ -20,12 +20,6 @@ function afficherAccueil() {
     const conteneur = document.getElementById('accueil-contenu');
     if (!conteneur) return;
 
-    // L'accueil n'émet pas `sectionAffichee` (pas de sous-section) : une flèche
-    // didactique d'une autre section pourrait persister à l'écran. On la masque.
-    if (window.accompagnement && typeof window.accompagnement.masquerFleche === 'function') {
-        window.accompagnement.masquerFleche();
-    }
-
     afficherAccueilContenu(conteneur);
 }
 
@@ -246,7 +240,7 @@ function afficherAccueilContenu(conteneur) {
         console.warn('[Accueil] essai « Aujourd’hui » indisponible, retour aux tâches', e);
     }
 
-    // Le passage à app.luciole.org (10 déc. 2026) : à la nouvelle adresse, l'espace vide, « Ouvrir un codex… »
+    // Le passage à app.luciole.education (10 déc. 2026) : à la nouvelle adresse, l'espace vide, « Ouvrir un codex… »
     // vient d'abord. Partout ailleurs, la chaîne est vide (js/adresse-luciole.js décide).
     let arrivee = '';
     try {

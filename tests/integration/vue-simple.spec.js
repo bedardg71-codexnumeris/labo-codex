@@ -1636,7 +1636,7 @@ test.describe('Vue simple · elle ne nomme rien qui n\'existe pas', () => {
         expect(await page.evaluate(() => window.accompagnement.estActif())).toBe(false);
         await collerLaClasse(page);
         for (const nom of ['pratique', 'resultats', 'note', 'accueil']) await allerA(page, nom);
-        const propose = await page.evaluate(() => [...document.querySelectorAll('body [class*="parcours-"], body [id*="assistance"], body [class*="tour-"], body [class*="fleche-didactique"], body [class*="primo-aide"], body .btn-aide-contextuelle')]
+        const propose = await page.evaluate(() => [...document.querySelectorAll('body [class*="parcours-"], body [id*="assistance"], body [class*="tour-"], body [class*="primo-aide"], body .btn-aide-contextuelle')]
             .filter((n) => (n.checkVisibility ? n.checkVisibility() : n.offsetParent !== null)).map((n) => n.id || n.className));
         expect(propose).toEqual([]);
         // En vue étendue, le menu habituel, puis sous un filet, « Vue simple » ; l'Assistance y est toujours.

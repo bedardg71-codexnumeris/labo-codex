@@ -71,7 +71,7 @@
        unifiée utils-notifications.js). Wrapper local `_notifSucces` retiré.
 
    Helpers cross-module consommés (script-scope globaux, bare access OK) :
-     · evaluationEnCours (let global config.js L145)
+     · evaluationEnCours (`var` global de config.js : le nom nu et `window.` sont le même emplacement, #646)
      · db.getSync (db.js global)
      · echapperHtml (config.js global) — ⚠ cette ligne annonçait « 0 usage
        ici car aucun innerHTML interpole » : c'était FAUX au moins depuis
@@ -1442,7 +1442,7 @@ function genererRetroactionBilan() {
     // #699 (G-2, audit du 5 sept. 2026) — LA MÊME SOURCE QUE LE CALCUL : le nom nu quand il
     // existe (`etatVivantEvaluationEnCours`, evaluation-calcul.js), `window` sinon, comme avant.
     // Le bilan lisait `window` seul et nommait encore l'ancien défi après un niveau changé (spec
-    // WebKit #699, mesure G3 du banc).
+    // WebKit #699, mesure G3 du banc). ↻ #646, 9 déc. 2026 : un seul emplacement désormais.
     var ec = (typeof window.etatVivantEvaluationEnCours === 'function') ? window.etatVivantEvaluationEnCours() : window.evaluationEnCours;
     if (!ec || !ec.etudiantDA || !ec.grilleId) {
         conteneur.innerHTML = '<p class="eval-vide">Sélectionne un étudiant et une grille pour voir le bilan.</p>';

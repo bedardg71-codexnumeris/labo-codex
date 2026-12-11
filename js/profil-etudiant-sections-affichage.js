@@ -102,8 +102,10 @@ function _construireArtefactMobilisation(art, evaluation) {
         titre: art.titre,
         description: art.description || art.titre,
         remis: estRemis,
-        note: evaluation?.noteFinale ?? null,
-        niveau: _niveauVuProfil(evaluation),   // #941 lot S1 — aucun pour une copie en points
+        // #1176 (relecture du 9 nov.) : une copie non recevable gardée à 0 peut être retenue ; elle montre le 0 que le calcul
+        // retient (écartée : rien), jamais sa note ni son niveau d'origine (#1228). La moyenne de la carte la lit ainsi.
+        note: estNonRecevable ? (window.noteRetenueParLeCalcul(evaluation) ?? null) : (evaluation?.noteFinale ?? null),
+        niveau: estNonRecevable ? null : _niveauVuProfil(evaluation),   // #941 lot S1 — aucun pour une copie en points
         // #575 — l'échelle de CETTE évaluation, pour que la vue n'ait pas à la
         // deviner. Sans elle, le badge choisissait « l'échelle active, sinon la
         // première » et pouvait colorer un code avec la couleur d'un autre.
@@ -880,6 +882,9 @@ function genererSectionAccompagnement(da) {
                         En attente de données
                     </div>
                     <p class="profil-texte-petit-gris">Le contexte sera analysé après la saisie des premières données.</p>
+                    <button data-action="ouvrirModalConfidentiel" data-param="${echapperHtml(da)}" class="btn btn-secondaire" style="margin-top: 12px; font-size: 0.85rem;" data-tooltip="profil-confidentiel">
+                        <img src="icons/icon-lock.svg" alt="" class="btn-inline-icon"> Confidentiel ${_pastilleConfidentielVisible(da) ? '<span>\u25CF</span>' : ''}
+                    </button>
                 </div>
 
                 <!-- Carte 2 : Observation SOLO (centre) -->
@@ -901,7 +906,7 @@ function genererSectionAccompagnement(da) {
                     <p class="profil-texte-petit-gris">Les indicateurs RàI seront disponibles après la saisie des premières données.</p>
                 </div>
             </div>
-        `;
+        ` + _historiqueInterventionsHTML(da, interventions);   // #1112 : le suivi documenté reste visible sans donnée
     }
 
     // 🆕 NOUVEAU : Utiliser les fonctions séparées pour RàI pédagogique et contexte
@@ -1499,6 +1504,20 @@ function genererSectionAccompagnement(da) {
             })()}
         </div>
 
+    `;
+
+    html += _historiqueInterventionsHTML(da, interventions);
+    return html;
+}
+
+/**
+ * #1112 (10 déc. 2026) — l'historique des interventions et « + Nouvelle intervention », sortis de
+ * `genererSectionAccompagnement` pour paraître AUSSI quand l'élève n'a encore aucune donnée : l'orthopédagogue,
+ * sur un service sans évaluation, ne trouvait pas le suivi (« Où est-ce qu'on peut voir le suivi ? »). Même HTML
+ * qu'avant, mot pour mot.
+ */
+function _historiqueInterventionsHTML(da, interventions) {
+    let html = `
         <!-- Historique compact -->
         <div class="u-mt-15">
             <div class="u-flex-between u-mb-10">
@@ -2547,7 +2566,9 @@ function _etiquettesEleveProfil(eleve) {
     }
     if (eleve.groupe) etiquettes.push(`<span class="rangee-selection-etiquette"><b>Groupe</b> ${echapperHtml(eleve.groupe)}</span>`);
     if (eleve.programme) {
-        const programme = typeof obtenirNomProgramme === 'function' ? obtenirNomProgramme(eleve.programme) : eleve.programme;
+        // #707 : un code absent de la table d'obtenirNomProgramme (qui rend alors '') s'affiche tel quel,
+        // comme dans le rapport des présences ; « Programme » n'est plus suivi de rien.
+        const programme = (typeof obtenirNomProgramme === 'function' ? obtenirNomProgramme(eleve.programme) : '') || eleve.programme;
         etiquettes.push(`<span class="rangee-selection-etiquette"><b>Programme</b> ${echapperHtml(programme)}</span>`);
     }
     if (eleve.sa === 'Oui') etiquettes.push('<span class="rangee-selection-etiquette rangee-selection-etiquette-mesure">Services adaptés</span>');

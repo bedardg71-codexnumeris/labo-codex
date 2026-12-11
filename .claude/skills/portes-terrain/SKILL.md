@@ -129,6 +129,13 @@ la forme qui gagne.*
    faut refaire le geste. À défaut, l'export pré-remplit les lignes vides — un
    pis-aller, et il a échoué du premier coup.
 
+3. **Un champ, un nombre** (#488 d, 24 août ; consigné le 10 déc. 2026). Le libellé
+   d'un champ de mesure qui contient « / », « et » ou « puis » fusionne deux mesures :
+   la réponse « aucune » à « Portent le badge / me surprennent » (#486) n'a rien dit.
+   Avant de publier, relire chaque libellé de mesure avec ce motif en tête, et couper
+   en deux champs tout libellé qui y répond. (Le contrôle automatique, dans le
+   générateur de l'artefact, reste à faire : #488.)
+
 ⚠ **Le presse-papiers peut être refusé dans un cadre** : toujours doubler d'un
 `<textarea>` visible et présélectionné. Le bouton ne doit jamais échouer en
 silence — c'est le défaut qu'il est censé corriger.

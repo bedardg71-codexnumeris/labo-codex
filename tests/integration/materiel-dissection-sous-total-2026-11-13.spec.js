@@ -83,7 +83,7 @@ test('S1 · « Sous-total » dans la légende, avant « Total », à sa couleur 
     const grille = grilleSousTotaux();
     await ouvrir(page, grille);
     const legende = await page.evaluate(() => [...document.querySelectorAll('#dissection-palette .dissection-etiquette:not(.dissection-outil)')].map((b) => b.getAttribute('data-type')));
-    expect(legende.length).toBe(18);   // « Conversion » (#1277)
+    expect(legende.length).toBe(19);   // « Conversion » (#1277), « Calcul de la langue » (#1098)
     expect(legende.indexOf('soustotal'), '« Sous-total » juste avant « Total »').toBe(legende.indexOf('total') - 1);
     const bouton = page.locator(etiquette('soustotal'));
     await expect(bouton.locator('.dissection-etiquette-nom')).toHaveText('Sous-total');

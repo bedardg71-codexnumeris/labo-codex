@@ -220,6 +220,37 @@ l'inscrit**, et n'en change plus.
 **Lire une version 2 avec un code de la version 1** : ce code-là la dit « d'une version plus récente », la lit comme
 vide et refuse d'écrire. Les lots 1 et 2 partent ensemble : aucun code de la version 1 n'est en ligne.
 
+## 2 ter. Lot 4 : la grille de codes, le relevé d'une copie (10 déc. 2026)
+
+**Version inchangée (2).** Trois champs neufs sur le service, tous facultatifs : absents, ils se lisent vides (et 30
+pour le seuil), et aucun n'est écrit avant le premier geste du lot 4. Le code de la 1.270 relit et réécrit le stock
+entier sans trier ses champs : il les garde tels quels (vérifié par le banc, C7). Plan :
+`plans de travail/PLAN-2026-12-10-ortho-lot-4-codes-sur-une-copie.md`.
+
+| Champ du service | Type | Sens |
+|---|---|---|
+| `codes` | liste de `{ id (COD_…), code, nom, famille }` | La grille de codes, dans l'ordre posé. `code` : 4 caractères au plus, sans espace, unique sans égard à la casse. `famille` : facultative (`''`). |
+| `seuilMotsParErreur` | entier, 1 à 1000 | Le seuil du diagnostic, en mots par erreur. Absent : 30. |
+| `releves` | liste de Relevé | Les copies relevées, tous dossiers confondus. On y ajoute ; rien ne s'efface. |
+
+**Relevé** : `{ id (REL_…), dossierId, seanceId, episodeId, date, mots, comptes, remarque, horodatage, annulation }`.
+- `dossierId` : l'identité du dossier, **jamais un DA**.
+- `seanceId` ou `episodeId` : la règle d'une observation (§ 2 bis). Dans une séance, `episodeId` est `null` et `date` est
+  celle de la séance ; sans séance, `episodeId` est l'épisode en cours à l'inscription.
+- `mots` : entier, 1 ou plus. `comptes` : **chaque code de la grille du moment**, 0 compris,
+  `{ codeId, code, nom, famille, nombre }` : lettres, nom et famille sont ceux du moment du relevé ; renommer un code ne
+  réécrit aucun relevé.
+- `annulation` : `null`, ou `{ horodatage }` posé par « Annuler » ; le relevé reste, barré.
+
+**Un code compté** (au moins 1 dans un relevé, annulé compris) ne se retire pas et ne change pas de lettres ; son nom et
+sa famille, oui. La règle des niveaux de l'échelle.
+
+**Le diagnostic** (`DossiersService.diagnostic`, lecture pure) : le nombre de mots, le total des erreurs, `motsParErreur`
+(mots ÷ erreurs ; `null` sans erreur), le même rapport par code et par famille nommée, et le seuil rendu **à côté, jamais
+comparé**. Aucune note, aucun niveau, aucun pourcentage.
+
+**Ce qui voyage** : comme le reste de la clé (§ 5). Le partage et l'export de recherche ne la lisent pas.
+
 ## 3. Ce que le dossier affiche
 
 `DossiersService.relireDossier(service, dossierId)` (lecture seule) rend :
@@ -278,7 +309,8 @@ Le lot 2 ne change rien à ce tableau : les épisodes fermés et les interventio
   (clés du trimestre) : inchangés, créés comme avant par Suivi › Orthopédagogie (`js/rencontres.js`).
 - Les rencontres déjà tenues (`<trimestre>_interventions`) : elles restent où elles sont, lisibles en vue étendue. Rien
   n'en est recopié ici.
-- Aucune copie d'élève, aucun code posé sur une copie, aucun tampon.
+- Aucune copie d'élève (aucune image), aucun tampon. Les codes d'une copie y sont **comptés** (lot 4, § 2 ter) ; leur pose
+  sur l'image de la copie est la suite (4b).
 
 ## 7. Garde-fous à l'écriture
 
@@ -286,3 +318,39 @@ Le lot 2 ne change rien à ce tableau : les épisodes fermés et les interventio
   n'écrase jamais ce qu'on ne sait pas lire. La lecture, elle, le rend comme vide.
 - Aucun semis, aucune migration : la clé n'existe pas tant qu'un geste ne l'écrit pas.
 - La version 2 (2 déc. 2026) n'a demandé aucune migration : un champ de plus sur les observations neuves, la version 1 lue telle quelle. Une version qui obligerait à réécrire le stock se décide avec Grégoire : c'est un stock chez les gens.
+
+## 8. Le centre d'aide (lots A, C et D, 10 déc. 2026)
+
+Plan : `plans de travail/PLAN-2026-12-10-centre-d-aide.md`. Rapport : `plans de travail/RAPPORT-2026-12-10-centre-d-aide.md`.
+
+Un service a un **type**. Il ne vit pas dans ce magasin : c'est `cours.typeService` (clé globale `cours`), lu par
+`typeServiceDe` (`js/modes.js`, point unique). Seule la valeur `'centre-aide'` s'écrit ; **absent = services adaptés**
+(l'orthopédagogie), de sorte qu'aucun service existant n'est réécrit.
+
+La version du stock reste **2**. Quatre champs, tous **facultatifs** ; un stock qui n'en porte aucun se lit comme avant :
+
+| Champ | Où | Qui l'écrit | Ce qu'il dit |
+|---|---|---|---|
+| `coursEleves` | le service | centre d'aide, Réglages du service › Cours (`enregistrerCoursEleve`) | La courte liste des cours d'où viennent les élèves : `[{ id: 'CRSE_…', nom }]`. On ajoute, on renomme ; rien ne se retire. |
+| `trimestreId` | l'épisode | centre d'aide, toute écriture (`calerSurTrimestre`) | Le trimestre sur lequel l'épisode est calé. Au plus un épisode par trimestre et par dossier. |
+| `coursEleveId` | l'épisode | centre d'aide, le dossier (`poserCoursEleve`) | Le cours de l'élève ce trimestre-là : une identité de `coursEleves`. Un cours par épisode. |
+| `besoinsIds` | l'intervention | **les deux types** (`ajouterIntervention`) | Les processus du service auxquels l'intervention répond : des identités de `ensemble.cibles`. Le champ n'existe que s'il y en a au moins un ; le texte `besoin` peut alors être vide. |
+
+**Le calage sur le trimestre.** Au centre d'aide, la vue passe au magasin un `calage` (`{ trimestreId, finDe }`) à chaque
+écriture. Sans calage (les services adaptés), rien ne change. Avec un calage, `calerSurTrimestre` fait, au moment de
+l'écriture et jamais à la lecture :
+
+- l'épisode ouvert est de ce trimestre : rien ;
+- il ne nomme aucun trimestre (le service est devenu un centre d'aide après coup) : il prend celui-ci ;
+- il est d'un autre trimestre : il se ferme (`finCalee` : la fin de ce trimestre-là si elle est connue et passée, sinon
+  aujourd'hui ; jamais avant son début ni avant sa dernière séance) ;
+- ce trimestre a déjà son épisode, fermé : il se rouvre ; sinon un épisode neuf s'ouvre aujourd'hui.
+
+Un refus n'écrit rien : l'intervention voulue, les besoins et le cours se vérifient **avant** de caler.
+
+**La lecture.** `relireDossier(service, dossierId, trimestreId)` : avec un trimestre, `enCours` désigne l'épisode courant
+de ce trimestre (`episodeCourant`), pas « l'épisode sans fin ». L'épisode d'un trimestre quitté, qu'aucune écriture n'a
+encore fermé, se lit donc déjà comme un trimestre précédent.
+
+**`supprimerTrimestre`** n'atteint toujours pas cette clé : un épisode garde le `trimestreId` d'un trimestre supprimé. Il
+se lit alors comme un trimestre précédent, par ses dates.

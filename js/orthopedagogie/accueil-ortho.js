@@ -11,6 +11,9 @@
  *   esc(t)         → l'échappement de la vue
  *   decalage       → la semaine affichée, en semaines depuis la semaine en cours
  *   aujourdhui     → Date (pour les tests)
+ *   centreAide     → vrai pour un service de type « centre d'aide » (10 déc. 2026) : ses mots (« besoins », « trimestres »)
+ *   trimestreId    → au centre d'aide, le trimestre actif : un·e élève « suivi·e » a un épisode CE trimestre, et seules
+ *                    les interventions de cet épisode sont « en attente »
  */
 (function () {
     'use strict';
@@ -25,6 +28,14 @@
         { ecran: 'interventions', icone: 'ico-acc-edit', titre: 'Interventions', desc: 'Les interventions de ton service et les dossiers où elles servent.', bouton: 'Voir mes interventions' },
         { ecran: 'processus', icone: 'ico-acc-line-chart', titre: 'Processus', desc: 'Les processus que tu observes et leurs critères.', bouton: 'Régler mes processus' },
         { ecran: 'echelle', icone: 'ico-acc-data-sheet', titre: 'Échelle', desc: 'Les niveaux de ton échelle d’observation.', bouton: 'Régler mon échelle' }
+    ];
+
+    // Centre d'aide (10 déc. 2026) : les mêmes outils, dans ses mots. PROPOSÉS (TEXTES-2026-12-10-centre-d-aide.md, C72 à C75).
+    const OUTILS_CENTRE_AIDE = [
+        { ecran: 'dossiers', icone: 'ico-acc-people', titre: 'Dossiers', desc: 'Le dossier de chaque élève : ses trimestres, ses séances, ses observations.', bouton: 'Ouvrir les dossiers' },
+        OUTILS[1],
+        { ecran: 'processus', icone: 'ico-acc-line-chart', titre: 'Besoins', desc: 'Les besoins que tu suis chez tes élèves et leurs critères.', bouton: 'Régler mes besoins' },
+        OUTILS[3]
     ];
 
     const pad = (n) => String(n).padStart(2, '0');
@@ -43,9 +54,14 @@
         return rendu.sort((a, b) => String(a.seance.date).localeCompare(String(b.seance.date)));
     }
 
-    function suivis(range) {
+    /** L'épisode qui compte « maintenant » : l'épisode ouvert ; au centre d'aide (`trimestreId`), celui du trimestre actif. */
+    function episodeCourant(dossier, trimestreId) {
         const DS = window.DossiersService;
-        return (range.dossiers || []).filter((d) => DS.episodeOuvert(d));
+        return trimestreId ? DS.episodeCourant(dossier, trimestreId) : DS.episodeOuvert(dossier);
+    }
+
+    function suivis(range, trimestreId) {
+        return (range.dossiers || []).filter((d) => episodeCourant(d, trimestreId));
     }
 
     function ligne(o, titre, sous, bouton, dossierId) {
@@ -57,7 +73,7 @@
         const lundi = new Date(aujourdhui);
         lundi.setDate(aujourdhui.getDate() - ((aujourdhui.getDay() + 6) % 7) + 7 * (o.decalage || 0));
         const isoAuj = iso(aujourdhui);
-        const n = suivis(range).length;
+        const n = suivis(range, o.trimestreId).length;
         const cols = [0, 1, 2, 3, 4].map((i) => {
             const d = new Date(lundi); d.setDate(lundi.getDate() + i);
             const di = iso(d);
@@ -99,6 +115,7 @@
         const items = [];
         (range.dossiers || []).forEach((dossier) => DS.interventionsDuDossier(dossier).forEach((x) => {
             if (x.intervention.fin) return;
+            if (o.trimestreId && x.episode !== episodeCourant(dossier, o.trimestreId)) return;   // centre d'aide : celles de ce trimestre
             const d = dateDe(x.intervention.debut);
             items.push({ dossier, titre: x.intervention.nom || 'Intervention', sous: `${o.nom(dossier)} · en cours${d ? ' depuis le ' + dateCourte(d) : ''}` });
         }));
@@ -113,7 +130,7 @@
         const limite = new Date(aujourdhui); limite.setDate(aujourdhui.getDate() - JOURS_SANS_SEANCE);
         const isoLimite = iso(limite);
         const items = [];
-        suivis(range).forEach((dossier) => {
+        suivis(range, o.trimestreId).forEach((dossier) => {
             const derniere = DS.seancesDuDossier(dossier).map((x) => String(x.seance.date || '')).sort().pop() || '';
             if (!derniere) items.push({ dossier, sous: 'Aucune séance depuis l’ouverture du dossier', cle: '' });
             else if (derniere < isoLimite) {
@@ -134,7 +151,7 @@
                 <div class="auj-outil-desc">${o.esc(t.desc)}</div>
                 <button type="button" class="btn btn-neutre auj-outil-bouton" data-action="VueOrthopedagogie.aller" data-param="${o.esc(t.ecran)}">${o.esc(t.bouton)}</button>
             </li>`;
-        return `<h2 class="auj-section-titre">Tes outils</h2><ol class="auj-outils">${OUTILS.map(carte).join('')}</ol>`;
+        return `<h2 class="auj-section-titre">Tes outils</h2><ol class="auj-outils">${(o.centreAide ? OUTILS_CENTRE_AIDE : OUTILS).map(carte).join('')}</ol>`;
     }
 
     function construire(service, range, options) {
@@ -153,5 +170,5 @@
         </div>`;
     }
 
-    window.AccueilOrtho = Object.freeze({ construire, OUTILS });
+    window.AccueilOrtho = Object.freeze({ construire, OUTILS, OUTILS_CENTRE_AIDE });
 })();

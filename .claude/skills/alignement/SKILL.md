@@ -89,13 +89,18 @@ Elles sont regroupées en trois niveaux :
 | **Compétence** | Énoncé ministériel, éléments et critères de performance | 4EF0 : Analyser des textes littéraires |
 | **Idées maîtresses** | Concepts-parapluies qui organisent le contenu | Postures de lecture (ELLAC), structures de texte |
 | **Connaissances** | Déclaratives (quoi), procédurales (comment), conditionnelles (quand) | Marqueurs de relation (D), rédiger un plan (P), choisir la posture appropriée (C) |
+
+> Les types de nœud de l'app suivent Anderson et Krathwohl (factuelle, conceptuelle, procédurale,
+> métacognitive) ; dans les faits, D/P/C est plus utilisé, et c'est vers lui qu'il faut orienter
+> (Grégoire, 28 août 2026, #589).
 | **Connaissances préalables** | Savoirs requis avant un nouvel apprentissage | Phrase/proposition, unités de sens |
 
 **Niveau COMMENT (les stratégies d'enseignement) :**
 
 | Catégorie | Description | Exemple 601-101-MQ |
 |-----------|-------------|---------------------|
-| **Stratégies cognitives** | Démarches explicites enseignées aux élèves | 20 stratégies de lecture, stratégies d'écriture |
+| **Exposé** | Le temps de parole de l'enseignant·e | Présentation d'une notion |
+| **Les cinq phases de l'enseignement explicite** | Les étapes d'une leçon enseignée explicitement | Modelage, pratique guidée, pratique autonome |
 | **Dispositifs de soutien** | Étayage, outils structurants, retrait graduel | Référentiels, schémas, pratique guidée → autonome |
 | **Révision et réutilisation** | Occasions de pratique suffisantes, réparties, cumulatives, variées | Rappels en début de séance, exercices de transfert |
 
@@ -107,8 +112,12 @@ Elles sont regroupées en trois niveaux :
 | **Séances** | Rencontres physiques (héritées du calendrier) | Lundi 10h-12h, local D-123 |
 | **Leçons** | Unités d'enseignement avec structure interne | Leçon : Repérer les marqueurs de relation |
 | **Activités** | Actions concrètes dans une leçon | Modelage (10 min), pratique guidée (15 min) |
+| **Évaluations** | Le pivot de la vérification de l'alignement | Artefact 3, l'examen final |
 
-### ⚠⚠ Le cadre ci-dessus et les TYPES implémentés ne coïncident pas
+(Les stratégies cognitives sont sorties du cadre le 28 août 2026, décision de Grégoire, #589 :
+aucun type de nœud ne leur correspond.)
+
+### Le cadre ci-dessus et les TYPES implémentés (accordés le 28 août 2026, #589)
 
 Constat du 16 août 2026, en relisant ce skill après un chantier sur les types.
 Les trois tableaux décrivent le cadre **théorique** ; l'application implémente un
@@ -119,28 +128,20 @@ liste des types de nœuds se trompe. Correspondance réelle :
 |---|---|---|
 | Compétence | `competence` | ✅ |
 | Idées maîtresses | `idee-maitresse` | ✅ |
-| Connaissances **D/P/C** | `factuelle` `conceptuelle` `procedurale` `metacognitive` | ⚠ **taxonomie différente** — l'app suit Anderson & Krathwohl (4 catégories), le cadre ci-dessus suit déclaratif/procédural/conditionnel (3) |
+| Connaissances **D/P/C** | `factuelle` `conceptuelle` `procedurale` `metacognitive` | ✅ Anderson reste dans l'app, avec une remarque qui oriente vers D/P/C (#589) |
 | Connaissances préalables | *(aucun type)* — case « Préalable » de l'Inspecteur | ⚠ modificateur, plus une couleur depuis le 16 août |
-| Stratégies cognitives | *(aucun type)* | ❌ **jamais implémenté** |
 | Dispositifs de soutien | `soutien` | ✅ (renommé) |
 | Révision et réutilisation | `revision` | ✅ (renommé) |
 | Séquences · Leçons · Activités | `sequence` `lecon` `activite` | ✅ |
 | Séances | *(aucun type)* — héritées du calendrier | ✅ par conception |
-| — | `expose` | ⚠ **absent du cadre** (ajouté le 8 août : le temps de parole du prof) |
-| — | `evaluation` | ⚠ **absent du cadre**, alors que c'est le pivot de la vérification |
-| — | les 5 phases d'enseignement explicite | ⚠ absentes du cadre (ajoutées le 7 août) |
+| Exposé | `expose` | ✅ accueilli au cadre (#589) |
+| Évaluations | `evaluation` | ✅ accueilli au cadre (#589) |
+| Les cinq phases | les 5 phases d'enseignement explicite | ✅ accueillies au cadre (#589) |
 
-⏳ **Trois questions ouvertes, à trancher avec Grégoire — ce ne sont pas des bugs :**
-1. Le cadre parle de connaissances **D/P/C**, l'app propose **Anderson**. Lequel
-   fait foi ? (Le §5 « Parcours suggéré » dit encore « (D/P/C) ».)
-2. Les **stratégies cognitives** n'ont jamais eu de type de nœud. Manque à
-   combler, ou catégorie à retirer du cadre ?
-3. **Exposé**, **Évaluation** et les cinq phases existent dans l'app sans figurer
-   au cadre. Le cadre doit-il les accueillir ?
-
-⮕ Tant que ces trois points ne sont pas tranchés, **le code fait foi pour les
-types de nœuds** ; ce cadre reste la référence pédagogique, pas le schéma de
-données.
+✅ **Les trois questions du 16 août, tranchées par Grégoire le 28 août 2026 (#589)** : D/P/C ou
+Anderson ⇒ Anderson reste, avec une remarque qui oriente vers D/P/C ; les stratégies cognitives ⇒
+retirées du cadre ; Exposé, Évaluation et les cinq phases ⇒ le cadre les accueille. Aucune ne
+change un type de nœud : le cadre s'aligne sur ce que l'application fait déjà.
 
 ### L'alignement comme réseau de liens
 
@@ -290,7 +291,7 @@ accueille tous les chemins de pensée. Voici un parcours typique :
    tout l'enseignement ?
 
 3. **Décliner les connaissances** — Pour chaque idée maîtresse, quelles
-   connaissances (D/P/C) ? Quels préalables ?
+   connaissances (D/P/C ; l'app les range selon Anderson) ? Quels préalables ?
 
 4. **Esquisser les séquences** — Regrouper les apprentissages en séquences
    progressives (simple → complexe) sur les 15 semaines

@@ -111,7 +111,8 @@ test('audit · parcours sommatif, grille en points sans échelle choisie — ce 
     await attendre(page, () => document.getElementById('modalWizardPratiqueV2')?.classList.contains('actif'));
     const reponses = { nom: 'Pratique sommative (audit)', prenom: 'Prof', nomAuteur: 'Banc', etablissement: 'Cégep banc', discipline: '*premier*', porteEntree: 'decrire',
         // ↻ 4 déc. 2026 (l'assistant repensé) : les réponses du parcours d'aujourd'hui, pour la même pratique.
-        constructionNote: 'cumul', repriseOfferte: 'non', resultatsQuiComptent: 'tous', inscription: 'niveaux', reglesSommatives: ['aucune'], nbEvaluationsPrevues: '3', seuilVaBien: '80', seuilDifficulte: '70', seuilGrandeDifficulte: '60' };
+        constructionNote: 'cumul', repriseOfferte: 'non', resultatsQuiComptent: 'tous', inscription: 'niveaux', reglesSommatives: ['aucune'], nbEvaluationsPrevues: '3', seuilVaBien: '80', seuilDifficulte: '70', seuilGrandeDifficulte: '60',
+            sortCopieNonRecevable: 'zero' };   // #1176 : l'étape « Une copie non recevable »
     const parcoursAssistant = [];
     for (let tour = 0; tour < 20; tour++) {
         const etape = await page.evaluate(() => window.wizardState.etapeActuelle);

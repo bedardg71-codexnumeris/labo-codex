@@ -539,7 +539,9 @@ describe('barème 1 · I — aucun calcul ne lit le barème', () => {
         // calcule ni note ni bilan.
         // ↻ 8 déc. 2026 (#1211) : `productions-bibliotheque-ui.js` lit `descripteurs.echelleId` pour EMPORTER dans la
         // bibliothèque l'échelle de la grille d'une production gardée en démo ; il ne calcule ni note ni bilan.
-        expect(lecteurs.sort()).toEqual(['bareme.js', 'export-pdf.js', 'grilles.js', 'import-export.js', 'materiel-assistant.js', 'materiel-creation.js', 'partage-format.js', 'productions-bibliotheque-ui.js']);
+        // ↻ 10 déc. 2026 (#1163) : `cartouches-bibliotheque.js` lit `descripteurs.echelleId` pour EMPORTER dans la
+        // bibliothèque, puis DÉPOSER à l'arrivée, l'échelle de la grille d'une cartouche gardée ; il ne calcule ni note ni bilan.
+        expect(lecteurs.sort()).toEqual(['bareme.js', 'cartouches-bibliotheque.js', 'export-pdf.js', 'grilles.js', 'import-export.js', 'materiel-assistant.js', 'materiel-creation.js', 'partage-format.js', 'productions-bibliotheque-ui.js']);
     });
 
     it('I.c mêmes points, même note : la portée d’une évaluation enregistrée, avec et sans barème', () => {

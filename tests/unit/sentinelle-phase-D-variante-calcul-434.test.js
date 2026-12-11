@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { suitDansLaFonction } from './_helpers/tranche.js';
 
 // =======================================================================
 // SENTINELLE — #434 Phase D (sélecteur unique) · #435 ablation par-objectifs
@@ -86,7 +87,8 @@ describe('#434 · le champ legacy est parti, sans reste', () => {
 
 describe('#435 · cliquet d’absence — le chemin par-objectifs ne revient pas', () => {
     it('le moteur STD ne route plus et n’a plus les quatre modes', () => {
-        expect(sourcePanStd).not.toMatch(/varianteCalcul === 'par-objectifs'[\s\S]{0,120}_calculerPerformanceParObjectifs/);
+        // #616 (10 déc. 2026) : « le routage puis l'appel, dans la même fonction », plus une distance de 120 caractères.
+        expect(suitDansLaFonction(sourcePanStd, "varianteCalcul === 'par-objectifs'", '_calculerPerformanceParObjectifs')).toBe(false);
         for (const morte of ['_calculerPerformanceParObjectifs(da)', '_calculerModeComptage(da',
                              '_calculerModeMoyennePonderee(da', '_calculerModeSeuilsCritiques(da',
                              '_calculerModeHolistique(da', '_convertirNoteEnNiveau(note)']) {

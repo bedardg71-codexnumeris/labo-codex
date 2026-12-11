@@ -143,12 +143,13 @@ function apercuAlignementBibliotheque(item) {
 }
 
 /**
- * Les rangées des deux colonnes. AUCUNE RELATION n'est enregistrée entre une carte et son
- * exemplaire : « Garder → » (`partagerAlignement`) et « ← Utiliser »
- * (`ajouterAlignementDepuisBibliotheque`) donnent chacun un `id` neuf sans nommer la source.
- * Il n'y a donc ni état calme (« ✓ Aussi… », « ✓ Déjà… ») ni « Tout garder » : le passage
- * reste offert sur chaque rangée, comme « Partager » et « Ajouter » avant (consigne du lot 4,
- * § 1.1 ; le lien est inscrit, pas ajouté).
+ * Les rangées des deux colonnes. #1165 (décision de Grégoire du 9 déc. 2026, 18 h 22) : une carte et
+ * son exemplaire sont liés par la relation unique (`BibliothequeUI.lieeAExemplaire`) : « Garder → »
+ * (`partagerAlignement`) et « ← Utiliser » (`ajouterAlignementDepuisBibliotheque`) posent tous deux
+ * l'`idOriginal` de l'entrée d'index de la carte. Liée : l'état calme (« ✓ Aussi dans ta
+ * bibliothèque », « ✓ Déjà dans ce trimestre »), pas de passage, donc plus de doublon. Une carte
+ * gardée ou ramenée avant ce jour n'a pas ce lien (rien n'est réécrit) : son passage reste offert.
+ * Pas de « Tout garder » : un geste par rangée.
  */
 async function preparerDonneesBibliothequeAlignements() {
     var biblioItems = await obtenirTousLesAlignementsBibliotheque();
@@ -157,11 +158,10 @@ async function preparerDonneesBibliothequeAlignements() {
     var auteurActif = BibliothequeUI.obtenirAuteurActif();
 
     var rangeesTrimestre = cartesActives.map(function (carte) {
-        return {
+        var rangee = {
             id: carte.id,
             nom: carte.nom || 'Sans titre',
             ligne: compteNoeudsLiens(window.planificationDonnees.chargerCarte(carte.id)),
-            passage: { label: 'Garder dans ma bibliothèque', action: 'partagerAlignement', param: carte.id, sens: 'versBibliotheque' },
             menu: [
                 { label: 'Dupliquer', action: 'dupliquerAlignementDuTrimestre', param: carte.id, title: 'Créer une copie dans ce trimestre' },
                 { label: 'Exporter', action: 'exporterAlignementJSON', param: carte.id, title: 'Télécharger en JSON' },
@@ -169,22 +169,35 @@ async function preparerDonneesBibliothequeAlignements() {
                 { label: 'Supprimer définitivement', action: 'supprimerAlignementDuTrimestre', param: carte.id, classe: 'btn-supprimer', title: 'Supprimer cette carte de ce trimestre' }
             ]
         };
+        if (biblioItems.some(function (ex) { return BibliothequeUI.lieeAExemplaire(carte, ex); })) {
+            rangee.etat = 'Aussi dans ta bibliothèque';
+        } else {
+            rangee.passage = { label: 'Garder dans ma bibliothèque', action: 'partagerAlignement', param: carte.id, sens: 'versBibliotheque' };
+        }
+        return rangee;
     });
 
     var rangeesBibliotheque = biblioItems.map(function (item) {
         var ligne = compteNoeudsLiens(item.donnees);
         var auteur = item.auteur || (item.metadata_cc && item.metadata_cc.auteur_original) || '';
         if (auteur && auteur !== auteurActif) ligne += ' · par ' + (window.BibliothequeUI ? window.BibliothequeUI.auteurAffiche(auteur) : auteur);
-        return {
+        var dejaPresent = cartesActives.some(function (c) { return BibliothequeUI.lieeAExemplaire(c, item); });
+        var rangee = {
             id: item.id,
             nom: item.nom || 'Sans titre',
             ligne: ligne,
             apercu: apercuAlignementBibliotheque(item),
-            passage: { label: 'Utiliser dans ce trimestre', action: 'ajouterAlignementDepuisBibliotheque', param: item.id, sens: 'versTrimestre' },
+            dejaPresent: dejaPresent,
             menu: [
                 { label: 'Supprimer de ma bibliothèque', action: 'supprimerAlignementDeBibliotheque', param: item.id, classe: 'btn-supprimer', title: 'Supprimer de la bibliothèque' }
             ]
         };
+        if (dejaPresent) {
+            rangee.etat = 'Déjà dans ce trimestre';
+        } else {
+            rangee.passage = { label: 'Utiliser dans ce trimestre', action: 'ajouterAlignementDepuisBibliotheque', param: item.id, sens: 'versTrimestre' };
+        }
+        return rangee;
     });
 
     return { rangeesTrimestre: rangeesTrimestre, rangeesBibliotheque: rangeesBibliotheque };
@@ -270,6 +283,11 @@ function fermerModalBibliothequeAlignements() {
  * Partage un alignement du trimestre actif → Bibliothèque
  */
 async function partagerAlignement(carteId) {
+    // #1165 — déjà liée à un exemplaire : l'écran n'offre plus le passage ; un appel tardif n'écrit pas de doublon.
+    var indexActuel = window.planificationDonnees.getIndex();
+    var carteVisee = indexActuel && (indexActuel.cartes || []).find(function (c) { return c && c.id === carteId; });
+    var exemplaires = await obtenirTousLesAlignementsBibliotheque();
+    if (carteVisee && exemplaires.some(function (ex) { return BibliothequeUI.lieeAExemplaire(carteVisee, ex); })) return;
     // Mémos (28 nov. 2026) : « Garder dans ma bibliothèque » — la carte y garde ses mémos.
     var exportData = window.planificationDonnees.exporterCartePourBibliotheque(carteId, { avecMemos: true });
     if (!exportData) {
@@ -301,6 +319,8 @@ async function partagerAlignement(carteId) {
     };
 
     await ajouterAlignementALaBibliotheque(item);
+    // #1165 — la carte gardée nomme son exemplaire.
+    window.planificationDonnees.lierCarteAExemplaire(carteId, item.id);
 
     // Rafraîchir la modale
     fermerModalBibliothequeAlignements();
@@ -321,9 +341,14 @@ async function ajouterAlignementDepuisBibliotheque(biblioId) {
         return;
     }
 
+    // #1165 — déjà dans ce trimestre (liée) : l'écran n'offre plus le passage ; un appel tardif n'ajoute pas de doublon.
+    var indexActuel = window.planificationDonnees.getIndex();
+    if (((indexActuel && indexActuel.cartes) || []).some(function (c) { return BibliothequeUI.lieeAExemplaire(c, item); })) return;
+
     var nouvelId = window.planificationDonnees.importerDepuisBibliotheque({
         nom: item.nom,
-        donnees: item.donnees
+        donnees: item.donnees,
+        idOriginal: item.id   // #1165 : la carte ramenée nomme son exemplaire
     });
 
     if (!nouvelId) {
