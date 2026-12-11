@@ -1510,8 +1510,10 @@ function genererInterpretationSuiviFondamentaux() {
     // #744 (lot C, 17 sept. 2026) : le suivi des fondations dit « Difficulté récente »
     // (IPB = 1, → ou ↘) ; « Difficulté émergente » est le pattern de la carte RàI, pas le sien.
     var recente = compteurs['Difficulté récente'] || 0;
-    // ⚠ « Progression lente » (IPB ≥ 3, ↗) entre dans `total` et dans aucune phrase :
-    // constat du 17 sept., laissé tel quel — la phrase à écrire est un mot de Grégoire.
+    // « En consolidation » (IPB ≥ 3, ↗) : un critère resté sous le seuil sur au moins trois productions, dont les
+    // résultats montent. Il entre dans la phrase des difficultés, « (1 récente, 2 constantes, 1 en consolidation) »
+    // (décision de Grégoire, 13 oct. 2026 ; #1084, 7.14). Avant, il comptait dans `total` sans entrer dans aucune phrase.
+    var consolidation = compteurs['En consolidation'] || 0;
     var constante = compteurs['Difficulté constante'] || 0;
     var persistante = compteurs['Difficulté persistante'] || 0;
 
@@ -1537,13 +1539,14 @@ function genererInterpretationSuiviFondamentaux() {
         messages.push(plateau + ' (' + formaterPourcentage(pct(plateau)) + ') en plateau — consolidation ou stagnation à surveiller');
     }
 
-    // Difficultés actives (récente + constante + persistante)
-    var diffActives = recente + constante + persistante;
+    // Difficultés actives (récente + constante + persistante + en consolidation)
+    var diffActives = recente + constante + persistante + consolidation;
     if (diffActives > 0) {
         var details = [];
         if (recente > 0) details.push(recente + ' récente' + (recente > 1 ? 's' : ''));
         if (constante > 0) details.push(constante + ' constante' + (constante > 1 ? 's' : ''));
         if (persistante > 0) details.push(persistante + ' persistante' + (persistante > 1 ? 's' : ''));
+        if (consolidation > 0) details.push(consolidation + ' en consolidation');
         messages.push(diffActives + ' (' + formaterPourcentage(pct(diffActives)) + ') en difficulté sur les fondamentaux (' + details.join(', ') + ')');
     }
 

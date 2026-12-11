@@ -69,7 +69,8 @@ describe('#1128 · les anciens chemins vers le PDF ne reviennent pas', () => {
     it('B — le chemin vivant reste posé : la fiche de production et l\'aperçu', () => {
         for (const n of ['afficherFormulairePDFDepuisProduction', 'ouvrirApercuPDFPour',
             'afficherFormulairePDFInline', 'ouvrirApercuPDFDepuisInline', 'exporterPDFDepuisApercu',
-            'rafraichirApercuPDF', 'fermerModalApercuPDF']) {
+            'rafraichirApercuPDF', 'fermerModalApercuPDF',
+            'exporterEchelleOuverteEnPDF']) {   // 10 déc. : le bouton de la fiche d'une échelle (Grégoire : « On redonne »)
             expect(SRC, n).toMatch(new RegExp('window\\.' + n + '\\s*=\\s*' + n + ';'));
         }
     });
@@ -77,6 +78,7 @@ describe('#1128 · les anciens chemins vers le PDF ne reviennent pas', () => {
     it('C — le formulaire caché est retiré d\'index.html (10 déc. 2026), et rien ne le cherche', () => {
         expect(INDEX).not.toMatch(/id="formulairePreparationPDF"/);
         expect(INDEX).not.toMatch(/id="prepPDF-/);
+        expect(INDEX).not.toMatch(/id="zoneApercuEchelle"|class="zone-apercu-pdf/);
         expect(JS).not.toMatch(/getElementById\('(?:formulairePreparationPDF|prepPDF-[\w-]+)'\)/);
     });
 
@@ -86,6 +88,7 @@ describe('#1128 · les anciens chemins vers le PDF ne reviennent pas', () => {
             'afficherApercuGrilleSelectionnee', 'afficherApercuEchelleSelectionnee', 'afficherApercuProductionsListe',
             'afficherApercuCartoucheSelectionnee', 'cacherTousLesApercusPDF',
             'genererApercuGrille', 'genererApercuProductions', 'genererApercuCartouche',
+            'exporterEchelleSelectionneeEnPDF',   // 10 déc., reprise : avec la zone `#zoneApercuEchelle`, jamais montrée
         ];
         const vivant = (n, src) => new RegExp('\\b' + n + '\\s*\\(|window\\.' + n + '\\b|[\'"]' + n + '[\'"]|:\\s*' + n + '\\b').test(src);
         expect(SUITE.filter((n) => vivant(n, JS) || vivant(n, INDEX))).toEqual([]);

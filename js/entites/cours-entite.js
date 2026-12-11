@@ -37,6 +37,9 @@ const CLE_COURS = 'cours';
  *   porte peut n'avoir aucun horaire. Ce qui affiche un code vide affiche son nom (règle appliquée site par site,
  *   sans changer l'affichage d'un cours qui a un code). Le mot « orthopédagogie » n'apparaît nulle part : un
  *   enseignant qui reçoit des élèves à son bureau a le même service.
+ * @property {string} [typeService] - Seulement sur un service, et seulement la valeur 'centre-aide' (lot A du centre
+ *   d'aide, 10 déc. 2026). ABSENT = services adaptés (l'orthopédagogie) : aucun service existant n'est réécrit. Lu par
+ *   `typeServiceDe` (modes.js), point unique.
  * @property {string} dateCreation - Date de création ISO
  * @property {string} dateModification - Date de dernière modification ISO
  */
@@ -82,6 +85,17 @@ async function chercherDoublonCode(donnees, opts) {
  * @param {boolean} [options.doublonAssume] - true = l'utilisateur a confirmé
  * @returns {Promise<Cours|null>} - Le cours créé, ou null si la garde a refusé
  */
+/**
+ * Pose `typeService` sur une fiche, ou le retire : il ne s'écrit que pour 'centre-aide', et seulement sur un service
+ * (lot A du centre d'aide, 10 déc. 2026). Toute autre valeur (services adaptés) = champ absent.
+ * @param {Object} fiche - la fiche du cours, modifiée en place
+ * @param {*} voulu - le type demandé
+ */
+function _retenirTypeService(fiche, voulu) {
+    if (fiche.nature === 'service' && voulu === 'centre-aide') fiche.typeService = 'centre-aide';
+    else delete fiche.typeService;
+}
+
 /** Pose `devisCode` (le code du devis rangé dont le cours vient) quand il est donné ; jamais une copie du devis. */
 function _retenirDevis(cours, donnees) {
     if (typeof donnees.devisCode === 'string' && donnees.devisCode.trim()) cours.devisCode = donnees.devisCode.trim();
@@ -121,6 +135,8 @@ async function creerCours(donnees, options) {
     };
     // Lot « Créer un cours à partir d'un devis rangé » (28 nov. 2026) : le champ n'existe que sur un cours qui en vient.
     _retenirDevis(nouveauCours, donnees);
+    // Lot A du centre d'aide (10 déc. 2026) : le champ n'existe que sur un service de type « centre d'aide ».
+    _retenirTypeService(nouveauCours, donnees.typeService);
 
     cours.push(nouveauCours);
     await db.set(CLE_COURS, cours);
@@ -246,6 +262,12 @@ async function mettreAJourCours(coursId, modifications, options) {
             cours[index][champ] = modifications[champ];
         }
     });
+
+    // Lot A du centre d'aide (10 déc. 2026) : `typeService` ne s'écrit que pour 'centre-aide', sur un service ; toute autre
+    // valeur transmise (services adaptés) le retire. Un cours d'enseignement n'en porte jamais.
+    if (modifications.typeService !== undefined || modifications.nature !== undefined) {
+        _retenirTypeService(cours[index], modifications.typeService !== undefined ? modifications.typeService : cours[index].typeService);
+    }
 
     cours[index].dateModification = new Date().toISOString();
 

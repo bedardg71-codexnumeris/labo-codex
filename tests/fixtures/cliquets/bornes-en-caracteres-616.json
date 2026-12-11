@@ -4,7 +4,6 @@
  "sentinelle-478-parcours-rentree.test.js": 1,
  "sentinelle-542-pas4-solo-critere-configure.test.js": 2,
  "sentinelle-555-replis-seuil-defi.test.js": 1,
- "sentinelle-796-bandeau-ou-sont-les-nouveautes.test.js": 1,
  "sentinelle-818b-curseurs-seuils-interpretation-branches.test.js": 1,
  "sentinelle-ablation-vue-lecon-filtrage.test.js": 1,
  "sentinelle-audit-aide-lot-A-chemins-et-libelles.test.js": 1,
@@ -19,7 +18,6 @@
  "sentinelle-menu-vue-carte.test.js": 1,
  "sentinelle-modale-export-gabarits.test.js": 1,
  "sentinelle-objectif-lecon-metadata.test.js": 2,
- "sentinelle-phase-D-variante-calcul-434.test.js": 1,
  "sentinelle-poignee-redimension-noeud.test.js": 1,
  "sentinelle-reveler-u-hide-2026-08-10.test.js": 2
 }

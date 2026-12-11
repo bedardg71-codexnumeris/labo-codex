@@ -158,7 +158,7 @@ for (const taille of TAILLES) {
         await tient(page, 'les réglages');
 
         const vus = await jusquAuRecapitulatif(page, (e) => tient(page, 'l\'écran ' + e));
-        expect(vus).toEqual(['reglages-cumul', 'echelle-performance', 'grille-criteres', 'infos-base', 'recapitulatif']);
+        expect(vus).toEqual(['reglages-cumul', 'echelle-performance', 'grille-criteres', 'copie-non-recevable', 'infos-base', 'recapitulatif']);   // ↻ #1176 : la question de la copie non recevable
         await page.locator('#wizard-v2-btn-creer').click();
         await expect.poll(async () => (await lirePratiques(page)).length).toBe(2);
 

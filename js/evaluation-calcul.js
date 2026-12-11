@@ -52,7 +52,7 @@
        L741), exporté via window.genererRetroaction depuis le résidu.
 
    Helpers cross-module consommés (script-scope globaux, donc bare access OK) :
-     · evaluationEnCours (let global config.js L145)
+     · evaluationEnCours (`var` global de config.js : le nom nu et `window.` sont le même emplacement, #646)
      · db.getSync (db.js global)
      · document.getElementById, Math.*, parseInt, console.warn/error (natifs)
 
@@ -328,6 +328,7 @@ function _panneauAppartientALEvaluation(critereId) {
  * comparée, aucune horloge : l'élève (et la production, quand les deux la portent) du fichier
  * annoté, contre les DEUX pivots — le nom nu que le calcul écrit, et `window`, que les chargeurs
  * posent (deux objets distincts, cf. `etatVivantEvaluationEnCours`).
+ * ↻ #646, 9 déc. 2026 : les deux noms désignent maintenant le même objet ; la comparaison reste vraie telle quelle.
  * Aucune évaluation ouverte (Annoter seul) : rien à contaminer, vrai. Fichier introuvable : faux.
  *
  * @param {string} fichierId - le fichier dont viennent les annotations
@@ -1563,7 +1564,11 @@ function afficherCalculActuel() {
 /**
  * L'instantané que la porte donne à l'auto-save pour écrire le brouillon.
  *
- * ⚠⚠ `evaluationEnCours` DÉSIGNE DEUX EMPLACEMENTS (#646, constat du 31 août) : le nom
+ * ↻ #646, 9 déc. 2026 — CE QUI SUIT DÉCRIT L'ÉTAT D'AVANT : `config.js` déclare maintenant un `var`, les deux
+ * noms sont un seul emplacement, et cette règle lit donc un seul objet. Elle reste la règle unique des trois
+ * lecteurs (porte, auto-save, bilan).
+ *
+ * ⚠⚠ `evaluationEnCours` DÉSIGNAIT DEUX EMPLACEMENTS (#646, constat du 31 août) : le nom
  * nu (`let` de `config.js`, qui ne crée aucune propriété sur `window`), où
  * `niveauSelectionne` écrit les niveaux et que `calculerNote` vient de lire ; et
  * `window.evaluationEnCours`, que le flux Travaux crée à part
@@ -1603,8 +1608,10 @@ function _instantanePourBrouillon() {
  * réouverture les y pose en premier, et `_majEvaluationExistanteAutoSave` refuse de toute façon
  * d'écraser la base par un objet vide.
  *
- * Ce n'est pas la réunification des deux emplacements (#646, inscrite) : c'est le chemin qui
- * fait lire à l'écriture ce que le calcul a lu, en attendant.
+ * Ce n'était pas la réunification des deux emplacements (#646) : c'était le chemin qui faisait lire
+ * à l'écriture ce que le calcul avait lu, en attendant. ↻ #646, 9 déc. 2026 : la réunification est faite
+ * (`var` de config.js) ; `nu` et `w` ci-dessous sont le même objet, et les replis de l'un sur l'autre
+ * ne départagent plus rien.
  */
 function etatVivantEvaluationEnCours() {
     const nu = (typeof evaluationEnCours !== 'undefined' && evaluationEnCours && typeof evaluationEnCours === 'object') ? evaluationEnCours : null;

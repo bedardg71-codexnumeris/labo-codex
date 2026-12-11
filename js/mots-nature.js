@@ -77,9 +77,45 @@ const MOTS_NATURE = Object.freeze({
         elementsObligatoires: 'renseigne les 4 éléments obligatoires : trimestre, service d’orthopédagogie, numéro de groupe et orthopédagogue. L’horaire et la pratique de notation sont facultatifs.',
         nbElementsObligatoires: '4 éléments obligatoires',
         elementsObligatoiresForm: 'Renseigne les 4 éléments obligatoires (l’horaire et la pratique de notation sont facultatifs).',
-        horaireFacultatif: ' (facultatif)'
+        horaireFacultatif: ' (facultatif)',
+        nomVue: 'Vue d’orthopédagogie'                    // lot A du centre d'aide : le nom de la vue, avec son article
+    }),
+    // Lot A du centre d'aide (10 déc. 2026) : un service de TYPE « centre d'aide » (`typeService: 'centre-aide'`,
+    // `typeServiceDe`, modes.js). Sa valeur de nature reste 'service'. Mots PROPOSÉS (plans de travail/
+    // TEXTES-2026-12-10-centre-d-aide.md, C1 à C11) ; « accompagnateur·rice » décidé par Grégoire le 10 déc.
+    centreAide: Object.freeze({
+        nature: 'Centre d’aide',                                                            // C1
+        objet: 'service',
+        Objet: 'Service',
+        objetLong: 'centre d’aide',                                                         // C2
+        ObjetLong: 'Centre d’aide',                                                         // C3
+        personne: 'accompagnateur·rice',                                                    // C4
+        Personne: 'Accompagnateur·rice',                                                    // C5
+        personneCourt: 'Accomp.',                                                           // C6
+        profil: 'Profil accompagnateur·rice',                                               // C7
+        choisirPersonne: 'Sélectionner un·e accompagnateur·rice',                           // C8
+        choisirPersonneGC: '— Choisir un·e accompagnateur·rice —',                          // C9
+        choisirObjet: 'Sélectionner un service...',
+        nouveau: 'Nouveau service',
+        modifier: 'Modifier le service',
+        dupliquer: 'Dupliquer le service',
+        creer: 'Créer le service',
+        pasEncoreCree: 'Ce service n\'est pas encore créé.',
+        elementsObligatoires: 'renseigne les 4 éléments obligatoires : trimestre, centre d’aide, numéro de groupe et accompagnateur·rice. L’horaire et la pratique de notation sont facultatifs.',   // C10
+        nbElementsObligatoires: '4 éléments obligatoires',
+        elementsObligatoiresForm: 'Renseigne les 4 éléments obligatoires (l’horaire et la pratique de notation sont facultatifs).',
+        horaireFacultatif: ' (facultatif)',
+        nomVue: 'Vue du centre d’aide'                                                      // C11
     })
 });
+
+/**
+ * Les mots d'un TYPE de service : 'centre-aide' ou, pour toute autre valeur, les services adaptés (l'orthopédagogie).
+ * @param {string|null} type
+ */
+function motsTypeService(type) {
+    return type === 'centre-aide' ? MOTS_NATURE.centreAide : MOTS_NATURE.service;
+}
 
 /**
  * Les mots d'une nature. Toute valeur autre que 'service' est un cours — même règle que
@@ -88,11 +124,15 @@ const MOTS_NATURE = Object.freeze({
  * @returns {typeof MOTS_NATURE.cours}
  */
 function motsNature(nature) {
-    const n = (nature && typeof nature === 'object') ? nature.nature : nature;
-    return n === 'service' ? MOTS_NATURE.service : MOTS_NATURE.cours;
+    // Lot A du centre d'aide : un OBJET cours porte son type ; la chaîne 'service' seule, les services adaptés.
+    if (nature && typeof nature === 'object') {
+        if (nature.nature !== 'service') return MOTS_NATURE.cours;
+        return motsTypeService(nature.typeService === 'centre-aide' ? 'centre-aide' : null);
+    }
+    return nature === 'service' ? MOTS_NATURE.service : MOTS_NATURE.cours;
 }
 
-/** Le mot de la nature seul : « Enseignement » ou « Orthopédagogie ». */
+/** Le mot de la nature seul : « Enseignement », « Orthopédagogie » ou, pour un objet cours de type centre d’aide, « Centre d’aide ». */
 function motNature(nature) {
     return motsNature(nature).nature;
 }
@@ -105,7 +145,8 @@ function motNature(nature) {
  */
 function motsNatureContexteActif() {
     const estService = typeof contexteActifEstService === 'function' && contexteActifEstService();
-    return estService ? MOTS_NATURE.service : MOTS_NATURE.cours;
+    if (!estService) return MOTS_NATURE.cours;
+    return motsTypeService(typeof typeServiceContexteActif === 'function' ? typeServiceContexteActif() : null);
 }
 
 window.MOTS_NATURE = MOTS_NATURE;

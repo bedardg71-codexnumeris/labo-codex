@@ -4,7 +4,7 @@
   "genererPanneauMetadonnees": 59
  },
  "js/codex.js": {
-  "genererCodex": 32,
+  "genererCodex": 31,
   "chargerCodex": 75,
   "actionExporterSelection": 37
  },
@@ -22,7 +22,7 @@
   "etatVivantEvaluationEnCours": 34
  },
  "js/evaluation-chargement.js": {
-  "demarrerEvaluationDepuisFichier": 42
+  "demarrerEvaluationDepuisFichier": 40
  },
  "js/evaluation-jetons.js": {
   "retirerJetonReprise": 33

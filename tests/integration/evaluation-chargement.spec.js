@@ -108,8 +108,9 @@ test('Défense refactor · sentinelle exports browser evaluation', async ({ page
         supprimerEvaluation: typeof window.supprimerEvaluation,
         evaluerProduction: typeof window.evaluerProduction,
         editerFichierDepuisEvaluation: typeof window.editerFichierDepuisEvaluation,
-        // État pivot (PAS initialisé au chargement — créé à la 1re sauvegarde)
-        evaluationEnCoursEstUndefined: typeof window.evaluationEnCours === 'undefined'
+        // État pivot : aucune évaluation ouverte au chargement. Depuis #646 (10 déc. 2026), `evaluationEnCours` est un
+        // `var` de config.js : la propriété existe sur `window` et vaut `null` (avant : absente de `window`).
+        evaluationEnCoursEstNull: window.evaluationEnCours === null && 'evaluationEnCours' in window
     }));
 
     expect(surface.sauvegarderEvaluation).toBe('function');
@@ -138,5 +139,5 @@ test('Défense refactor · sentinelle exports browser evaluation', async ({ page
     expect(surface.supprimerEvaluation).toBe('function');
     expect(surface.evaluerProduction).toBe('function');
     expect(surface.editerFichierDepuisEvaluation).toBe('function');
-    expect(surface.evaluationEnCoursEstUndefined).toBe(true);
+    expect(surface.evaluationEnCoursEstNull).toBe(true);
 });

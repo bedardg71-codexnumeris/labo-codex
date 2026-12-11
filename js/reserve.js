@@ -102,7 +102,9 @@ var CLES_FILTRER_PAR_DA = [
     // seules celles des élèves du groupe partent avec lui.
     'inscriptionsCibles',
     // La note retenue (8 déc. 2026) : un objet { [da]: entrée } ; celles des élèves du groupe partent avec lui.
-    'notesRetenues'
+    'notesRetenues',
+    // #1043 (10 déc. 2026) : les jetons écrits sans cours actif, un objet { [da]: entrée }.
+    'jetonsEtudiants'
 ];
 
 // Clés à NE PAS filtrer (partagées entre groupes du même cours/trimestre)
@@ -207,6 +209,9 @@ function _classerCleTrimestre(nomCourt) {
     if (nomCourt === 'annotationsTravaux') return 'annotations';
     if (nomCourt === 'groupesCours') return 'groupe';
     if (PREFIXES_PAR_GC.some(function(p) { return nomCourt.indexOf(p) === 0; })) return 'suffixe-gc';
+    // #1043 : par élève aussi ; `_filtrerParDA` ne garde que la clé du cours du groupe, et connaît la forme par pratique.
+    if (PREFIXES_PAR_COURS.some(function(p) { return nomCourt.indexOf(p) === 0; })) return 'par-da';
+    if (CLES_PAR_PRATIQUE_PUIS_DA.indexOf(nomCourt) !== -1) return 'par-da';
     // Cartouches namespacés par trimestre : globales du trimestre
     if (nomCourt.indexOf('cartouches_') === 0) return 'sans-filtre';
     if (CLES_FILTRER_PAR_GC.indexOf(nomCourt) !== -1) return 'par-gc';
@@ -227,6 +232,30 @@ function _garderLesDA(objet, das) {
     return garde ? sortie : null;
 }
 
+// #1043 (10 déc. 2026) — les jetons et les jugements de dénotation sont rangés par trimestre ET par cours :
+// `<trim>_<nom>_c_<coursId>`. Seule la clé du COURS du groupe archivé part, réduite aux élèves du groupe.
+// `jugementsDenotation` (avec ou sans cours) est rangée par pratique puis par DA : `{ [pratiqueId]: { [da]: saisie } }`.
+// L'ANCIENNE clé nue (une liste pour tous les trimestres) ne part pas avec un groupe : elle n'y est jamais partie.
+var PREFIXES_PAR_COURS = [
+    'jetonsEtudiants_c_',
+    'jugementsDenotation_c_'
+];
+var CLES_PAR_PRATIQUE_PUIS_DA = [
+    'jugementsDenotation'
+];
+
+/** #1043 — `{ [pratiqueId]: { [da]: … } }` → la part des DA du groupe, pratique par pratique, ou null. */
+function _garderLesDAParPratique(objet, das) {
+    if (!objet || typeof objet !== 'object' || Array.isArray(objet)) return null;
+    var sortie = {};
+    var garde = false;
+    Object.keys(objet).forEach(function(pratiqueId) {
+        var part = _garderLesDA(objet[pratiqueId], das);
+        if (part) { sortie[pratiqueId] = part; garde = true; }
+    });
+    return garde ? sortie : null;
+}
+
 /**
  * #1021 — La part d'une clé par DA qui revient au groupe, ou null.
  *   - tableau d'entrées portant `da` ou `etudiantDA` ;
@@ -234,9 +263,21 @@ function _garderLesDA(objet, das) {
  *     `notesIndividuelles` et `snapshotAvant` sont réduits au groupe (avant le lot, le filtre
  *     cherchait un `da` qu'une rencontre n'a pas : AUCUNE ne partait) ;
  *   - `indicesAssiduite` : `{ sommatif: { [da]: … }, dateCalcul }` (même raison : ne partait pas) ;
+ *   - #1043 : `<nom>_c_<coursId>` ne part que pour le cours du groupe (`coursId`) ; `jugementsDenotation`, avec ou sans
+ *     cours, est rangée par pratique puis par DA ;
  *   - sinon `{ [da]: … }`.
  */
-function _filtrerParDA(nomCourt, valeur, das) {
+function _filtrerParDA(nomCourt, valeur, das, coursId) {
+    var prefixeCours = PREFIXES_PAR_COURS.filter(function(p) { return nomCourt.indexOf(p) === 0; })[0];
+    if (prefixeCours) {
+        // Un ou plusieurs ids : selon le chemin qui a écrit `infoCours`, son `id` est celui du cours ou celui du
+        // groupe-cours (modes.js, `obtenirIdContexteActif`) ; la clé porte l'un ou l'autre.
+        var suffixe = nomCourt.substring(prefixeCours.length);
+        var ids = (Array.isArray(coursId) ? coursId : [coursId]).filter(Boolean).map(String);
+        if (ids.indexOf(suffixe) === -1) return null;
+        nomCourt = prefixeCours.substring(0, prefixeCours.length - '_c_'.length);
+    }
+    if (CLES_PAR_PRATIQUE_PUIS_DA.indexOf(nomCourt) !== -1) return _garderLesDAParPratique(valeur, das);
     if (nomCourt === 'interventions') {
         if (!Array.isArray(valeur)) return null;
         var rencontres = valeur.filter(function(it) {
@@ -854,7 +895,7 @@ async function _collecterDonnees(trimestre, gc, onProg) {
 
         // Clés à filtrer par DA
         if (classe === 'par-da') {
-            var partDuGroupe = _filtrerParDA(nomCourt, valeur, dasDuGroupe);
+            var partDuGroupe = _filtrerParDA(nomCourt, valeur, dasDuGroupe, [gc.coursId, gc.id]);
             if (partDuGroupe) donnees[cleComplete] = partDuGroupe;
             continue;
         }

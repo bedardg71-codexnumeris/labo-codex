@@ -1,7 +1,7 @@
 /* ===================================
-   LE PASSAGE À app.luciole.org (consigne du 8 déc. 2026, jour J le 14 déc.)
+   LE PASSAGE À app.luciole.education (consigne du 8 déc. 2026, jour J le 14 déc.)
 
-   Le navigateur range les données par adresse : app.luciole.org s'ouvre vide. Le chemin des
+   Le navigateur range les données par adresse : app.luciole.education s'ouvre vide. Le chemin des
    données est le codex : « Mettre à jour le codex » à l'ancienne adresse, « Ouvrir un codex… »
    à la nouvelle. Ce module ne déplace aucune donnée : il guide.
 
@@ -25,8 +25,8 @@
 
     const ADRESSES = Object.freeze({
         ancienne: 'app.codexnumeris.org',
-        nouvelle: 'app.luciole.org',
-        migrationEnCours: true
+        nouvelle: 'app.luciole.education',   // 10 déc. 2026 : luciole.org était pris ; luciole.education acheté par Grégoire (6 h 38)
+        migrationEnCours: false   // 10 déc. 2026 (1.271.1) : éteint tant que app.luciole.education ne répond pas ; à rallumer ensuite
     });
 
     /**

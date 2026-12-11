@@ -99,7 +99,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             // « Réglages du service » : la deuxième rangée, trois écrans.
             await haut(page).getByRole('button', { name: 'Réglages du service' }).click();
             await expect(bas(page)).toBeVisible();
-            await expect(bas(page).locator('button')).toHaveText(['Processus', 'Échelle', 'Interventions']);
+            await expect(bas(page).locator('button')).toHaveText(['Processus', 'Échelle', 'Codes', 'Interventions']);   // ↻ 10 déc. 2026, ortho lot 4 : « Codes »
             await expect(bas(page).locator('[aria-current="page"]')).toHaveText('Processus');
             await expect(haut(page).locator('button.actif')).toHaveText('Réglages du service');
             await expect(vue(page).locator('#ortho-t-proc')).toBeVisible();

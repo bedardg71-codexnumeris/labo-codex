@@ -303,6 +303,14 @@ function mettreAJourNomGroupeCoursV2(triggerEl) {
     const marqueFacultatif = document.getElementById('v2-gc-horaireFacultatif');
     if (marqueRequis) marqueRequis.classList.toggle('u-hide', estService);
     if (marqueFacultatif) marqueFacultatif.classList.toggle('u-hide', !estService);
+    // #848, (b) (Grégoire, 12 sept. 2026, option A) : la phrase des éléments obligatoires du formulaire suit le cours
+    // CHOISI au champ 2, comme l'astérisque de l'horaire et le refus à l'enregistrement, et non plus le contexte actif
+    // (sur un service, choisir un cours : la phrase disait l'horaire facultatif, l'enregistrement le réclamait).
+    // Sans choix : les mots d'un cours, comme l'astérisque. Les mots sont ceux de js/mots-nature.js, inchangés.
+    const phraseObligatoires = document.getElementById('v2-gc-elementsObligatoires');
+    if (phraseObligatoires && typeof motsNature === 'function') {
+        phraseObligatoires.textContent = motsNature(estService ? 'service' : 'cours').elementsObligatoiresForm;
+    }
 
     const groupeNum = document.getElementById('v2-gc-groupe')?.value;
     const horaireHidden = document.getElementById('v2-gc-horaire');

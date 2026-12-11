@@ -554,7 +554,7 @@ describe('E11 · la vue du lot 2', () => {
         v.V.relire(s.dossier.id);
         expect(v.q('#ortho-t-episode').textContent).toBe(v.V.MOTS.titreEpisodeEnCours);
         expect(v.q('#ortho-episode-depuis').textContent).toMatch(/^Depuis le \d{4}\/\d+\/\d+\.$/);
-        expect(v.tous('#ortho-gestes-dossier button').map(b => b.textContent)).toEqual([v.V.MOTS.inscrireSeance, v.V.MOTS.inscrireObservation, v.V.MOTS.ajouterIntervention, v.V.MOTS.fermerEpisode]);
+        expect(v.tous('#ortho-gestes-dossier button').map(b => b.textContent)).toEqual([v.V.MOTS.inscrireSeance, v.V.MOTS.inscrireObservation, v.V.MOTS.releverCopie, v.V.MOTS.ajouterIntervention, v.V.MOTS.fermerEpisode]);   // ↻ 10 déc. 2026, ortho lot 4 : « Relever une copie »
         expect(v.q('#ortho-episode-en-cours .ortho-intervention-nom').textContent).toBe(RELECTURE.nom);
         expect(v.q('#ortho-episode-en-cours .ortho-besoin').textContent).toContain(RELECTURE.besoin);
         expect(v.q('#ortho-episode-en-cours .ortho-intervention .ortho-seance-description').textContent).toBe('Relecture d\'un paragraphe.');
@@ -564,7 +564,7 @@ describe('E11 · la vue du lot 2', () => {
         await m.DS.fermerEpisode(COURS, s.dossier.id, s.episodeId, AUJOURDHUI);
         v.V.rendre();
         expect(v.q('#ortho-t-episode').textContent).toBe(v.V.MOTS.titreAucunEpisode);
-        expect(v.tous('#ortho-gestes-dossier button').map(b => b.id)).toEqual(['ortho-btn-ouvrir-episode', 'ortho-btn-rouvrir', 'ortho-btn-seance', 'ortho-btn-observation']);
+        expect(v.tous('#ortho-gestes-dossier button').map(b => b.id)).toEqual(['ortho-btn-ouvrir-episode', 'ortho-btn-rouvrir', 'ortho-btn-seance', 'ortho-btn-observation', 'ortho-btn-releve']);   // ↻ 10 déc. 2026, ortho lot 4 : « Relever une copie »
         const ferme = v.q('#ortho-episodes-fermes details.ortho-episode-ferme');
         expect(ferme.open).toBe(false);
         expect(ferme.querySelector('summary').textContent).toContain('Épisode de service du ');

@@ -56,7 +56,7 @@ describe('A · le retrait : un seul calcul additionne', () => {
         const verrou = corps(configurable, '_appliquerVerrousSommatifs');
         expect(verrou).toContain('for (const { copie, production } of termes) {');
         expect(verrou).not.toMatch(/obtenirDonneesSelonMode|_lireEvaluations|evaluationEntreDansLaNote|_lireProductions/);
-        expect(corps(configurable, '_calculerPerformanceSommative')).toContain('return this._appliquerVerrousSommatifs(indiceP * 100, termes);');
+        expect(corps(configurable, '_calculerPerformanceSommative')).toContain('return this._appliquerVerrousSommatifs(indiceP * 100, termes, inst._sortCopieNonRecevable());');   // ↻ #1176 : la règle de la pratique suit
     });
     it('A4 la règle du poids vit au registre, à un seul endroit, et aucune pratique enregistrée ne peut porter la répartition stricte', () => {
         const source = lire('js/pratiques/pratique-registre.js');

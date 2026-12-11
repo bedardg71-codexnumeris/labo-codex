@@ -499,6 +499,26 @@ test('les neuf étapes en faisant les gestes, sans grille de dépistage désign�
     expect(erreurs, 'erreurs console').toEqual([]);
 });
 
+// La machine lente des Mac Intel de GitHub (9 déc. 2026) : le défilement doux n'y bougeait la page que 0,8 à 1 s
+// après le toucher, et le menu des grilles finissait au-dessus de l'écran. Rejouée partout en retardant de 300 ms le
+// départ de tout défilement doux : sans le correctif (le lien de l'étape 5 vise le menu), ce test rougit en Chromium
+// comme ceux d'au-dessus rougissaient sur Intel (mesuré le 10 déc., retards de 250 et 400 ms).
+test('sans grille de dépistage désignée, sur une machine lente : le menu des grilles reste à l’écran (1180 px, sombre)', async ({ page }) => {
+    test.setTimeout(240000);
+    await page.addInitScript(() => {
+        const defiler = Element.prototype.scrollIntoView;
+        Element.prototype.scrollIntoView = function (o) {
+            if (o && o.behavior === 'smooth') { setTimeout(() => defiler.call(this, o), 300); return; }
+            return defiler.call(this, o);
+        };
+    });
+    const erreurs = brancherEcouteurs(page);
+    await suivreLesReactions(page);
+    await groupeAvecUnePersonneAlEcart(page, {});
+    await parcourir(page, { largeur: 1180, theme: 'sombre', designee: false });
+    expect(erreurs, 'erreurs console').toEqual([]);
+});
+
 test('avec une grille de dépistage désignée, l’étape 4 mène à l’étape 6 (1180 px, sombre)', async ({ page }) => {
     test.setTimeout(240000);
     const erreurs = brancherEcouteurs(page);
@@ -695,7 +715,7 @@ test('« Plus tard » ferme la bulle, le parcours attend à la même étape ; «
     expect(erreurs, 'erreurs console').toEqual([]);
 });
 
-test('les refus validés le 9 nov. : la démo, l’option RàI décochée, le mode anonymisation', async ({ page }) => {
+test('les refus validés le 9 nov. : la démo, l’option RàI décochée, le mode anonymisation, un service (#1267)', async ({ page }) => {
     test.setTimeout(180000);
     const erreurs = brancherEcouteurs(page);
     await suivreLesReactions(page);
@@ -725,6 +745,32 @@ test('les refus validés le 9 nov. : la démo, l’option RàI décochée, le mo
     await page.keyboard.press('Escape');
     await page.evaluate(() => changerMode(MODES.NORMAL));
     await attendreRepos(page);
+
+    // #1267 : le refus « service » (un service d'orthopédagogie n'a pas de groupe à lire). Le banc ne crée pas un service
+    // par le Cadre : il donne au cours du groupe-cours actif la nature d'un service (`nature: 'service'`, que lit
+    // `estCoursService`, modes.js), le temps du refus, puis la lui rend.
+    const natureAvant = await page.evaluate(() => {
+        const cours = db.getSync('cours', []);
+        const gc = db.getSync('groupeCoursActif', null);
+        const c = cours.find((x) => x && gc && x.id === gc.coursId);
+        const avant = c ? (c.nature === undefined ? null : c.nature) : 'aucun cours actif';
+        if (c) { c.nature = 'service'; db.setSync('cours', cours); }
+        return avant;
+    });
+    expect(natureAvant, 'témoin : le groupe-cours actif a un cours, qui n\'est pas un service').not.toBe('aucun cours actif');
+    expect(await page.evaluate(() => contexteActifEstService()), 'témoin : le contexte actif est un service').toBe(true);
+    await commencer(page);
+    await expect(item(page).locator('.assistance-parcours-refus')).toHaveText(valides.service);
+    await expect(bulle(page)).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await page.evaluate((nature) => {
+        const cours = db.getSync('cours', []);
+        const gc = db.getSync('groupeCoursActif', null);
+        const c = cours.find((x) => x && gc && x.id === gc.coursId);
+        if (nature === null) delete c.nature; else c.nature = nature;
+        db.setSync('cours', cours);
+    }, natureAvant);
+    expect(await page.evaluate(() => contexteActifEstService())).toBe(false);
 
     await page.evaluate(() => activerModeDemo());
     await attendreRepos(page);

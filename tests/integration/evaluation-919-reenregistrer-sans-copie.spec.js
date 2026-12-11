@@ -61,8 +61,11 @@ test('#919 · page fraîche, sans copie : « Enregistrer » par-dessus une éval
     await page.waitForFunction(() => (document.getElementById('selectEtudiantEval') || {}).value === 'TEST919'
         && (document.getElementById('eval_c1') || {}).value === 'M', null, { timeout: 10000 });
 
-    // La prémisse du bug, mesurée et non supposée : aucune copie ouverte, donc aucun pivot window.
-    expect(await page.evaluate(() => window.evaluationEnCours === undefined)).toBe(true);
+    // La prémisse du bug d'alors (aucune copie ouverte, donc aucun pivot `window`) n'existe plus depuis #646
+    // (9 déc. 2026) : `evaluationEnCours` n'a qu'un emplacement, que le chargement de l'élève pose. Le geste
+    // vécu reste le même, et son issue aussi.
+    // eslint-disable-next-line no-undef
+    expect(await page.evaluate(() => !!window.evaluationEnCours && window.evaluationEnCours === evaluationEnCours)).toBe(true);
 
     await page.evaluate(() => {
         const niveau = document.getElementById('eval_c1');

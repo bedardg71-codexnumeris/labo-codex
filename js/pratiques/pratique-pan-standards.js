@@ -72,6 +72,17 @@ function suggererNoteHolistique(niveauxParObjectif, methode) {
     }
 }
 
+/**
+ * #1176 — « Notes finalisées » cochée sur la pratique, lue comme le chemin riche (`calculerDetailsNoteFinale`) : une capture
+ * se calcule toujours en provisoire (#716, `contexteImposeNoteProvisoire`).
+ * @param {Object|null} configuration
+ * @returns {boolean}
+ */
+function _notesFinalesCochees(configuration) {
+    if (!configuration || configuration.notesFinales !== true) return false;
+    return !(typeof contexteImposeNoteProvisoire === 'function' && contexteImposeNoteProvisoire());
+}
+
 class PratiquePANStandards {
 
     constructor() {
@@ -123,6 +134,23 @@ class PratiquePANStandards {
      * @param {string} da - Numéro de dossier d'admission
      * @returns {number} Indice P entre 0 et 1, ou null si pas de données
      */
+    /**
+     * Les copies d'un élève sur les artefacts du pool. #706 : la règle unique du registre (remplacées, sans note,
+     * brouillons, portée nulle : hors note). #1176 : une copie non recevable écartée manque au portfolio, comme une
+     * copie non remise ; gardée, elle y entre à 0 (registre), comme au chemin riche.
+     * @param {Array} evaluations @param {string} da @param {Array<string>} artefactsIds
+     * @param {?string} regle - la règle de la pratique pour une copie non recevable
+     * @returns {Array}
+     */
+    _copiesDuPool(evaluations, da, artefactsIds, regle) {
+        return evaluations.filter(e =>
+            e.etudiantDA === da &&
+            artefactsIds.includes(e.productionId) &&
+            window.evaluationEntreDansLaNote(e) &&
+            !window.copieNonRecevableEcartee(e, regle)
+        );
+    }
+
     calculerPerformance(da) {
         if (!da || da.length !== 7) {
             // console.warn('[PAN] DA invalide:', da);
@@ -144,6 +172,7 @@ class PratiquePANStandards {
         // Lire configuration
         const config = this._lireConfiguration();
         const portfolioActif = config.portfolioActif;
+        const regle = config.sortCopieNonRecevable;   // #1176 : la règle de la pratique pour une copie non recevable
 
         // Si portfolio désactivé, retourner null (productions indépendantes)
         if (!portfolioActif) {
@@ -163,15 +192,7 @@ class PratiquePANStandards {
         const terminalId = productionTerminale?.id || null;
         const artefactsIds = window.obtenirArtefactsIdsPoolStd(productions, terminalId);
 
-        // Filtrer les évaluations de cet étudiant sur les artefacts du pool — #706 : la règle
-        // unique du registre (remplacées, sans note, brouillons, portée nulle : hors note).
-        // 28 oct. 2026 : une copie non recevable sort du portfolio (règle par défaut du registre), comme au chemin riche.
-        const evaluationsEleve = evaluations.filter(e =>
-            e.etudiantDA === da &&
-            artefactsIds.includes(e.productionId) &&
-            window.evaluationEntreDansLaNote(e) &&
-            (!window.valeurCopieNonRecevable(e) || window.valeurCopieNonRecevable(e).dansLePortfolio)
-        );
+        const evaluationsEleve = this._copiesDuPool(evaluations, da, artefactsIds, regle);
 
         if (evaluationsEleve.length === 0) {
             return null;
@@ -179,9 +200,10 @@ class PratiquePANStandards {
 
         // LE calcul unique à deux blocs (registre, 29 nov. 2026) : cette instance ne refait plus sa sélection. Elle lit
         // le modèle de la même configuration que la note du profil ; les notes finales ne s'y lisent pas (un indice,
-        // calculé au fil de la session).
+        // calculé au fil de la session). #1176 : une copie non recevable gardée au pool y vaut 0 (la règle de la pratique,
+        // passée au calcul) ; celle que la règle écarte n'y est pas (filtre ci-dessus).
         const { moyennePortfolio } = window.calculerNoteDeuxBlocs(window.lireModeleDeuxBlocs(config.configPratique), {
-            copies: evaluationsEleve, productions, idsPool: artefactsIds, terminalId, estFinale: false
+            copies: evaluationsEleve, productions, idsPool: artefactsIds, terminalId, estFinale: false, regleNonRecevable: regle
         });
         if (moyennePortfolio === null) {
             return null;
@@ -193,16 +215,8 @@ class PratiquePANStandards {
             return moyennePortfolio / 100;
         }
 
-        // Trouver l'évaluation de l'étudiant sur l'évaluation terminale (#706 : un brouillon
-        // de terminale n'est pas une terminale — la note reste provisoire)
-        const evalTerminale = evaluations.find(e =>
-            e.etudiantDA === da &&
-            e.productionId === productionTerminale.id &&
-            window.evaluationEntreDansLaNote(e)
-        );
-
-        // Si l'évaluation terminale n'est pas encore faite, note provisoire = pool seul
-        if (!evalTerminale) {
+        const noteTerminale = this._noteTerminaleRetenue(evaluations, da, productionTerminale.id, config);
+        if (noteTerminale === null) {
             return moyennePortfolio / 100;
         }
 
@@ -229,10 +243,33 @@ class PratiquePANStandards {
 
         const moyennePonderee = (
             (moyennePortfolio * ponderationPortfolio / totalPonderation) +
-            (window.noteRetenueParLeCalcul(evalTerminale) * ponderationTerminale / totalPonderation)   // 28 oct. : non recevable → 0
+            (noteTerminale * ponderationTerminale / totalPonderation)   // #1176 : gardée non recevable → 0 ; manquante aux notes finales → 0
         );
 
         return moyennePonderee / 100;
+    }
+
+    /**
+     * #1176 — la note de la terminale d'un élève : celle que le calcul retient pour sa copie (#706 : un brouillon de
+     * terminale n'est pas une terminale ; une terminale non recevable écartée non plus, comme une non remise). Manquante
+     * (non remise, ou écartée) : null pendant le trimestre (la note reste provisoire, le pool seul), 0 une fois les notes
+     * finales cochées (décision 4 de Grégoire, 8 nov. 2026 ; parité avec `_obtenirNoteTerminaleEtudiant`,
+     * profil-etudiant-actions.js). Un brouillon ne manque pas (`terminaleManquante`) : provisoire.
+     * @param {Array} evaluations @param {string} da @param {string} terminalId
+     * @param {Object} config - `_lireConfiguration()` : `sortCopieNonRecevable`, `notesFinales`
+     * @returns {number|null}
+     */
+    _noteTerminaleRetenue(evaluations, da, terminalId, config) {
+        const regle = config.sortCopieNonRecevable;
+        const evalTerminale = evaluations.find(e =>
+            e.etudiantDA === da &&
+            e.productionId === terminalId &&
+            window.evaluationEntreDansLaNote(e) &&
+            !window.copieNonRecevableEcartee(e, regle)
+        );
+        if (evalTerminale) return window.noteRetenueParLeCalcul(evalTerminale, regle);
+        const manqueAuxNotesFinales = config.notesFinales && window.terminaleManquante(evaluations, da, terminalId, regle);
+        return manqueAuxNotesFinales ? 0 : null;
     }
 
     // Lot 2 des standards sans portfolio (29 oct. 2026) : `calculerPerformanceRecente` est retirée — aucun appelant
@@ -480,12 +517,14 @@ class PratiquePANStandards {
      */
     _lireConfiguration() {
         let configPratique = null;
+        let configuration = null;   // #1176 : la configuration de la pratique active, pour la règle et les notes finales
 
         if (this.config && this.config.modalites && this.config.modalites.configPAN) {
             // Instance simulée (#307) : config injectée, pas de lecture du stockage.
             configPratique = this.config.modalites.configPAN;
         } else if (typeof obtenirConfigPratiqueActive === 'function') {
             configPratique = obtenirConfigPratiqueActive() || null;
+            configuration = configPratique;
         }
         const portfolio = (configPratique && configPratique.portfolio) || null;
 
@@ -494,7 +533,11 @@ class PratiquePANStandards {
             portfolioActif: portfolio ? portfolio.actif !== false : true,
             // 29 nov. 2026 : la méthode, le nombre à retenir et les deux blocs ne se lisent plus ici. Le calcul unique
             // (`lireModeleDeuxBlocs`, pratique-registre.js) les lit de cette configuration, comme la note du profil.
-            configPratique: configPratique || {}
+            configPratique: configPratique || {},
+            // #1176 : la règle de la pratique (sans règle écrite : écartée, le comportement d'avant) ; les notes finales,
+            // lues comme le chemin riche (une capture se calcule en provisoire, #716).
+            sortCopieNonRecevable: window.sortCopieNonRecevableDeLaPratique(configuration, 'standards'),
+            notesFinales: _notesFinalesCochees(configuration)
         };
     }
 

@@ -277,11 +277,15 @@ describe('« Recevoir les productions, rendre tes rétroactions » : la garde de
         return voieChoisie === 'fichiers' ? v.fichiers[5] : v['sans-fichier'][0];
     }
 
-    it.each(['fichiers', 'sans-fichier'])('voie %s : trois sondes à la première entrée, trois de nouveau à la suivante', async (voieChoisie) => {
+    // #1299 (10 déc. 2026) : l'évaluation est complète dès l'entrée (aucun état non rempli vu) ; la garde attend donc
+    // douze passages, et non plus trois (sentinelle-1299-garde-etape-6-recevoir.test.js). Le compte repart de zéro.
+    const douze = (etape6) => Array.from({ length: 12 }, () => etape6.atteint());
+    const ATTENDU = [...Array(11).fill(false), true];
+    it.each(['fichiers', 'sans-fichier'])('voie %s : douze sondes à la première entrée, douze de nouveau à la suivante', async (voieChoisie) => {
         const etape6 = sonde(voieChoisie);
         await etape6.avant();
-        expect([etape6.atteint(), etape6.atteint(), etape6.atteint()]).toEqual([false, false, true]);
+        expect(douze(etape6)).toEqual(ATTENDU);
         await etape6.avant();   // la rentrée dans l'étape (« Refaire », sans recharger la page)
-        expect([etape6.atteint(), etape6.atteint(), etape6.atteint()]).toEqual([false, false, true]);
+        expect(douze(etape6)).toEqual(ATTENDU);
     });
 });

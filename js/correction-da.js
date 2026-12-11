@@ -17,11 +17,18 @@
      autres passent. Entre l'échec et la reprise, rien n'est perdu ni doublé, mais les
      données déjà passées ne s'affichent plus sous la fiche.
 
-   Trois clés GLOBALES portent des résultats de l'élève : le registre longitudinal, les
-   jetons, les jugements de dénotation. Elles suivent aussi (décision de Grégoire, 8 oct.,
-   14 h 50), avec les mêmes garanties : une écriture par clé, un conflit refuse sans rien
-   écrire, comptées par la passe à blanc et par le recompte, reprises comme les autres.
-   Les autres globales qui portent un DA (états d'animation, validations d'écran) restent.
+   Trois familles hors des boucles du registre portent des résultats de l'élève : le registre
+   longitudinal, les jetons, les jugements de dénotation. Elles suivent aussi (décision de
+   Grégoire, 8 oct., 14 h 50), avec les mêmes garanties : une écriture par clé, un conflit
+   refuse sans rien écrire, comptées par la passe à blanc et par le recompte, reprises comme
+   les autres. Les autres globales qui portent un DA (états d'animation, validations d'écran) restent.
+
+   #1043 (10 déc. 2026) — les jetons et les jugements ne sont plus globaux : ils vivent dans le
+   trimestre, par cours (`<trim>_<nom>_c_<coursId>`, et `<trim>_<nom>` sans cours). Leurs clés
+   du trimestre actif suivent comme les autres, en place. L'ANCIENNE clé nue reste lue en repli
+   par leurs propriétaires, et n'est jamais réécrite (décision du 15 oct.) : ce que l'élève y
+   portait sous l'ancien DA est RECOPIÉ dans la clé du trimestre, sous le nouveau DA
+   (`heriter`). L'ancienne clé garde son entrée telle quelle.
    =============================== */
 
 (function () {
@@ -156,8 +163,8 @@
         },
         { nom: 'etudiantsSuivis_gc_', compose: true, categorie: 'autres', deplacer: (v, a, n) => champDeTableau(v, 'da', a, n) },
         { nom: 'mapping_anonymisation', brute: true, categorie: 'autres', deplacer: cleDObjet },
-        // Les trois globales (décision du 8 oct., 14 h 50). `cleReelle` : la clé que lit leur
-        // propriétaire (registre-longitudinal.js, evaluation-jetons.js, denotation-jugements.js).
+        // Les globales (décision du 8 oct., 14 h 50). `cleReelle` : la clé que lit leur
+        // propriétaire (registre-longitudinal.js, dossiers-service.js).
         {
             nom: 'registreLongitudinal', globale: true, cleReelle: () => 'registreLongitudinal', categorie: 'longitudinal',
             // `eleves[da]` et son champ `da`. Les copies datées du dossier gardent le DA qu'elles
@@ -169,27 +176,30 @@
                 return k;
             }
         },
+        // #1043 (10 déc. 2026) : les jetons et les jugements, par trimestre et par cours. La clé du trimestre (sans cours)
+        // reçoit aussi ce que l'ancienne clé nue portait sous l'ancien DA (`heriter`) ; les clés des cours suivent en place.
+        // `nommeAuRefus` : le refus garde les mots validés le 8 oct. (« Ce DA porte déjà des jetons… »).
         {
-            nom: 'jetonsEtudiants', globale: true, cleReelle: () => 'jetonsEtudiants', categorie: 'jetons',
-            deplacer: (v, a, n, e) => cleDObjet(v, a, n, e, jetonsVides),
-            // Ce qui compte comme « déjà sous le nouveau DA » : une entrée qui n'est pas vide.
-            presentSous: (v, da) => (v && typeof v === 'object'
-                ? Object.keys(v).filter((k) => memeDA(k, da) && !jetonsVides(v[k])).length : 0),
-            // La fenêtre compte les jetons attribués, pas l'entrée.
-            afficher: (v, da) => {
-                const k = v && typeof v === 'object' ? Object.keys(v).find((x) => memeDA(x, da)) : null;
-                if (!k || !v[k] || typeof v[k] !== 'object') return 0;
-                return Object.keys(v[k]).filter((j) => j !== '_historique')
-                    .reduce((s, j) => s + (typeof v[k][j] === 'number' && v[k][j] > 0 ? v[k][j] : 0), 0);
+            nom: 'jetonsEtudiants', categorie: 'jetons', nommeAuRefus: true,
+            deplacer: deplacerJetons, presentSous: jetonsPresentsSous, afficher: jetonsAffiches,
+            heriter: (v, a, n) => heriterParDA(v, db.getSync('jetonsEtudiants', null), a, n, jetonsVides)
+        },
+        { nom: 'jetonsEtudiants_c_', compose: true, categorie: 'jetons', nommeAuRefus: true,
+            deplacer: deplacerJetons, presentSous: jetonsPresentsSous, afficher: jetonsAffiches },
+        {
+            nom: 'jugementsDenotation', categorie: 'denotation', nommeAuRefus: true, deplacer: deplacerJugements,
+            heriter: (v, a, n) => {
+                const ancienne = db.getSync('jugementsDenotation', null);
+                if (!ancienne || typeof ancienne !== 'object' || Array.isArray(ancienne)) return v;
+                let vue = v;
+                Object.keys(ancienne).forEach((p) => {
+                    const part = heriterParDA(vue && vue[p], ancienne[p], a, n);
+                    if (part !== (vue && vue[p])) { vue = Object.assign({}, vue); vue[p] = part; }
+                });
+                return vue;
             }
         },
-        {
-            nom: 'jugementsDenotation', globale: true, cleReelle: () => cle('jugementsDenotation'), categorie: 'denotation',
-            deplacer: (v, a, n, e) => {
-                if (!v || typeof v !== 'object') return 0;
-                return Object.keys(v).reduce((s, p) => s + cleDObjet(v[p], a, n, e), 0);
-            }
-        },
+        { nom: 'jugementsDenotation_c_', compose: true, categorie: 'denotation', nommeAuRefus: true, deplacer: deplacerJugements },
         // Orthopédagogie, lot 1 (2 déc. 2026) : les dossiers d'un service, hors trimestre. Seul l'ATTRIBUT `da` du dossier
         // suit ; son identité, ses séances et ses observations (qui portent l'identité du dossier, jamais un DA) ne
         // bougent pas. La règle vit chez le propriétaire (`DossiersService.corrigerDA`).
@@ -203,6 +213,53 @@
         // `fichiers` — aucun lecteur (`listerBlobsEtudiant` sans appelant), déjà non tenu par
         // `reassocierFichier`, et le réécrire réécrirait chaque copie entière.
     ];
+
+    // { [da]: entrée de jetons }
+    function deplacerJetons(v, a, n, e) { return cleDObjet(v, a, n, e, jetonsVides); }
+    // Ce qui compte comme « déjà sous le nouveau DA » : une entrée qui n'est pas vide.
+    function jetonsPresentsSous(v, da) {
+        return v && typeof v === 'object' ? Object.keys(v).filter((k) => memeDA(k, da) && !jetonsVides(v[k])).length : 0;
+    }
+    // La fenêtre compte les jetons attribués, pas l'entrée.
+    function jetonsAffiches(v, da) {
+        const k = v && typeof v === 'object' ? Object.keys(v).find((x) => memeDA(x, da)) : null;
+        if (!k || !v[k] || typeof v[k] !== 'object') return 0;
+        return Object.keys(v[k]).filter((j) => j !== '_historique')
+            .reduce((s, j) => s + (typeof v[k][j] === 'number' && v[k][j] > 0 ? v[k][j] : 0), 0);
+    }
+    // { [pratiqueId]: { [da]: saisie } }
+    function deplacerJugements(v, a, n, e) {
+        if (!v || typeof v !== 'object') return 0;
+        return Object.keys(v).reduce((s, p) => s + cleDObjet(v[p], a, n, e), 0);
+    }
+
+    /**
+     * #1043 — CE QUE LA CLÉ DU TRIMESTRE HÉRITE DE L'ANCIENNE CLÉ NUE, pour les deux DA de la correction. Rend la valeur
+     * du trimestre, augmentée (une copie) ou telle quelle ; l'ancienne clé n'est que lue.
+     *   · sous l'ANCIEN DA : l'entrée de l'ancienne clé, si le trimestre ne porte rien pour cet élève (ni sous l'ancien
+     *     DA, ni sous le nouveau : une correction reprise l'a déjà fait passer). Elle sera déplacée avec le reste ;
+     *   · sous le NOUVEAU DA : l'entrée de l'ancienne clé, si le trimestre n'en porte pas. L'élève corrigé la lirait en
+     *     repli comme si elle était à lui : la passe à blanc la compte, et le geste est refusé (mots du 8 oct.).
+     * `estVide` : une entrée vide (les `{}` que #721 a laissés) n'est ni héritée ni un conflit.
+     */
+    function heriterParDA(duTrimestre, ancienne, ancien, nouveau, estVide) {
+        if (!ancienne || typeof ancienne !== 'object' || Array.isArray(ancienne)) return duTrimestre;
+        const ici = (duTrimestre && typeof duTrimestre === 'object' && !Array.isArray(duTrimestre)) ? duTrimestre : {};
+        const porte = (obj, da) => Object.keys(obj).filter((k) => memeDA(k, da) && !(estVide && estVide(obj[k])));
+        const ajouts = {};
+        if (nouveau && porte(ici, nouveau).length === 0) {
+            porte(ancienne, nouveau).forEach((k) => { ajouts[k] = ancienne[k]; });
+        }
+        if (porte(ici, ancien).length === 0 && !(nouveau && porte(ici, nouveau).length > 0)) {
+            porte(ancienne, ancien).forEach((k) => { ajouts[k] = ancienne[k]; });
+        }
+        return Object.keys(ajouts).length ? Object.assign({}, cloner(ici), cloner(ajouts)) : duTrimestre;
+    }
+
+    /** #1043 — la valeur d'une clé telle que la correction la voit : avec ce qu'elle hérite de l'ancienne clé nue. */
+    function avecHeritage(famille, valeur, ancien, nouveau) {
+        return famille.heriter ? famille.heriter(valeur, ancien, nouveau) : valeur;
+    }
 
     // Une entrée de jetons sans jeton ni historique : rien à perdre.
     function jetonsVides(entree) {
@@ -269,11 +326,14 @@
         const etudiants = lireBrut(cleFiches) || [];
         const fiche = ficheDe(etudiants, ancien);
         const reprise = !!(fiche && fiche[MARQUE] && nouveau && memeDA(fiche[MARQUE].vers, nouveau));
+        // #1043 : sans nouveau DA donné (la fenêtre qui compte), une correction arrêtée en chemin hérite vers SON DA,
+        // celui de la marque : ce qui est déjà passé sous lui n'est pas compté une seconde fois sous l'ancien.
+        const versHeritage = nouveau || (fiche && fiche[MARQUE] && fiche[MARQUE].vers) || '';
         const parCle = clesDuTrimestre().map(({ cle: k, famille }) => {
-            const v = lireBrut(k);
+            const v = avecHeritage(famille, lireBrut(k), ancien, versHeritage);   // #1043
             const t = nouveau ? transformer(famille, v, ancien, nouveau) : { conflit: false };
             return {
-                cle: k, famille,
+                cle: k, famille, vue: v,
                 ancien: compter(famille, v, ancien),
                 nouveau: !nouveau ? 0 : (famille.presentSous ? famille.presentSous(v, nouveau) : compter(famille, v, nouveau)),
                 conflit: t.conflit,
@@ -285,7 +345,7 @@
         });
         const comptes = { evaluations: 0, presences: 0, copies: 0, resultats: 0, autres: 0, jetons: 0, denotation: 0, longitudinal: 0, inscriptions: 0, dossiers: 0 };
         parCle.forEach((c) => {
-            comptes[c.famille.categorie] += c.famille.afficher ? c.famille.afficher(lireBrut(c.cle), ancien) : c.ancien;
+            comptes[c.famille.categorie] += c.famille.afficher ? c.famille.afficher(c.vue, ancien) : c.ancien;
         });
         return { cleFiches, fiche, reprise, parCle, comptes };
     }
@@ -309,9 +369,9 @@
         // En reprise, le nouveau DA porte déjà ce qui est passé au premier essai (le premier essai
         // a refusé toute donnée antérieure sous ce DA) : seul un conflit de clés d'objet bloque.
         const deja = mesure.parCle.filter((c) => c.conflit || (c.nouveau > 0 && !mesure.reprise));
-        const dejaHors = deja.filter((c) => c.famille.globale);
+        const dejaHors = deja.filter((c) => c.famille.globale || c.famille.nommeAuRefus);
         if (dejaHors.length) {
-            return 'Ce DA porte déjà ' + dejaHors.map((c) => LIBELLES_GLOBALES[c.famille.categorie]).join(', ') +
+            return 'Ce DA porte déjà ' + Array.from(new Set(dejaHors.map((c) => LIBELLES_GLOBALES[c.famille.categorie]))).join(', ') +
                 ' : rien n\'a été déplacé.';
         }
         if (deja.length) return 'Des données portent déjà ce DA dans ce trimestre : rien n\'a été déplacé.';
@@ -370,7 +430,7 @@
             for (const c of mesure.parCle) {
                 if (c.ancien === 0) continue;
                 await ecrire(c.cle, (lus) => {
-                    const t = transformer(c.famille, lus, ancien, nouveau);
+                    const t = transformer(c.famille, avecHeritage(c.famille, lus, ancien, nouveau), ancien, nouveau);   // #1043
                     if (t.conflit) throw new Error('conflit');
                     return t.n ? t.valeur : undefined;
                 });

@@ -213,8 +213,23 @@
         'inscriptionsCibles',
         // 🆕 La note retenue (8 déc. 2026) : la note finale fixée par l'enseignant·e, un objet { [da]: entrée }.
         // Propriétaire : js/note-retenue.js. Nommée aussi par CorrectionDA, la Réserve et le retrait d'un groupe.
-        'notesRetenues'
+        'notesRetenues',
+        // 🆕 #1043 (10 déc. 2026) : les jetons et les jugements de dénotation, par trimestre ET par cours (règle de
+        // Grégoire, 9 déc. 2026 : « Les jetons ne sont pas transmissibles d'un trimestre à l'autre ou d'un cours à
+        // l'autre. »). Clé RÉELLE composée : `<trim>_<nom>_c_<coursId>` (une par cours ; `<trim>_<nom>` sans cours
+        // actif). Propriétaires : js/evaluation-jetons.js et js/pratiques/denotation-jugements.js. L'ANCIENNE clé nue
+        // reste lue en repli et n'est jamais effacée ni réécrite : voir CLES_SANS_RAPATRIEMENT ci-dessous.
+        'jetonsEtudiants',
+        'jugementsDenotation'
     ];
+
+    // #1043 (10 déc. 2026) — LES CLÉS DU REGISTRE DONT L'ANCIENNE CLÉ NUE RESTE EN PLACE. Les trois boucles du
+    // démarrage (`forcerMigration`, `migrerResidusClesNues`, `migrerVersMultiTrimestres`) copient un résidu nu vers
+    // le trimestre actif puis l'EFFACENT. Pour ces deux clés, l'ancienne liste porte les données de TOUS les
+    // trimestres d'avant : la verser dans le seul trimestre actif serait faux, et l'effacer est exclu (décision de
+    // Grégoire du 15 oct. 2026 : rien n'est effacé ni réécrit). Les boucles les sautent ; leurs propriétaires lisent
+    // l'ancienne clé en repli, sans jamais l'écrire.
+    const CLES_SANS_RAPATRIEMENT = ['jetonsEtudiants', 'jugementsDenotation'];
 
     // 🆕 #464/CT-26 : clés inconnues déjà signalées (un seul warn par clé et par
     // session — cle() est la primitive la plus appelée de l'app).
@@ -1557,6 +1572,11 @@
      * @param {string} trimestreId - ID du trimestre cible (ex: 'a2025')
      * @returns {Object} Résultat de la migration
      */
+    /** #1289 — le trimestre « demo » que la démo ouverte pose dans `trimestres` (demo-activation.js). */
+    function estLeTrimestreDeLaDemo(t) {
+        return !!t && (t.id === 'demo' || t.isDemo === true);
+    }
+
     function forcerMigration(trimestreId) {
 
         // 🔧 #464/CO-10 (21 août 2026) : l'écriture était INCONDITIONNELLE — tout
@@ -1568,6 +1588,7 @@
         // du travail pré-trimestre (reproductible) est préservée.
         let clesMigrees = 0;
         CLES_NAMESPACEES.forEach(nomCle => {
+            if (CLES_SANS_RAPATRIEMENT.includes(nomCle)) return;   // #1043 : l'ancienne clé reste en place
             const valeur = db.getSync(nomCle, null);
             if (valeur !== null) {
                 const nouvelleCle = `${trimestreId}_${nomCle}`;
@@ -1599,9 +1620,10 @@
     function migrerResidusClesNues() {
         const FLAG = 'migration_residus_cles_nues_done';
         if (db.getSync(FLAG, false)) return { success: true, dejaFait: true };
-        const trimestres = obtenirTrimestres();
+        const trimestres = obtenirTrimestres().filter(t => !estLeTrimestreDeLaDemo(t));
         const actif = obtenirTrimestreActif();
-        if (!actif) return { success: true, sansTrimestre: true }; // pré-trimestre : rien à rapatrier (le flag n'est PAS posé)
+        // #1289 : la démo ouverte n'est pas un trimestre où rapatrier les résidus de la personne (voir forcerMigration).
+        if (!actif || estLeTrimestreDeLaDemo(actif)) return { success: true, sansTrimestre: true }; // pré-trimestre : rien à rapatrier (le flag n'est PAS posé)
 
         // dureePeriode : copie vers tous les trimestres, jamais d'écrasement
         const dureeNue = db.getSync('dureePeriode', null);
@@ -1617,6 +1639,7 @@
         let rapatriees = 0;
         CLES_NAMESPACEES.forEach(nomCle => {
             if (nomCle === 'dureePeriode') return;
+            if (CLES_SANS_RAPATRIEMENT.includes(nomCle)) return;   // #1043 : l'ancienne clé reste en place
             const valeur = db.getSync(nomCle, null);
             if (valeur === null) return;
             const nouvelleCle = `${actif.id}_${nomCle}`;
@@ -1659,7 +1682,11 @@
             if (calendrierNonNamespace !== null) {
                 // Les clés ne sont pas encore migrées, forcer la migration
                 const actif = obtenirTrimestreActif();
-                if (actif) {
+                // #1289 : jamais vers la démo. Les résidus nus sont le travail d'avant tout trimestre (une grille, une
+                // échelle composées sur un espace sans trimestre) ; « copiés seulement si la cible est vide, purgés dans
+                // tous les cas », ils disparaissaient au premier rechargement dans la démo, dont les clés sont pleines
+                // (mesuré sous Chromium le 10 déc. 2026). Ils attendent un trimestre réel.
+                if (actif && !estLeTrimestreDeLaDemo(actif)) {
                     return forcerMigration(actif.id);
                 }
             }
@@ -1710,6 +1737,7 @@
         // Renommer les clés existantes avec le préfixe
         let clesMigrees = 0;
         CLES_NAMESPACEES.forEach(nomCle => {
+            if (CLES_SANS_RAPATRIEMENT.includes(nomCle)) return;   // #1043 : l'ancienne clé reste en place
             const valeur = db.getSync(nomCle, null);
             if (valeur !== null) {
                 const nouvelleCle = `${trimestreId}_${nomCle}`;
@@ -3113,5 +3141,6 @@
     // Constantes exportées pour debug
     window.CLES_NAMESPACEES = CLES_NAMESPACEES;
     window.CLES_GLOBALES = CLES_GLOBALES;
+    window.CLES_SANS_RAPATRIEMENT = CLES_SANS_RAPATRIEMENT;   // #1043
 
 })();

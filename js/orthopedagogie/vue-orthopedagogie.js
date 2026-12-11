@@ -179,11 +179,116 @@
         champNomCorrige: (nom) => `Nouveau nom pour « ${nom} »`,                                     // T186
         aideCorriger: 'Le nom change dans chaque dossier où il paraît, épisodes fermés compris. Le besoin, les dates et les séances ne changent pas.',   // T187
         boutonNom: 'Enregistrer le nom',                                                             // T188
-        faitNom: (n) => (n === 1 ? 'Nom corrigé dans 1 intervention.' : `Nom corrigé dans ${n} interventions.`)   // T189
+        faitNom: (n) => (n === 1 ? 'Nom corrigé dans 1 intervention.' : `Nom corrigé dans ${n} interventions.`),   // T189
+        // ===== Centre d'aide, lots C et D (10 déc. 2026). PROPOSÉS, numérotés dans plans de travail/TEXTES-2026-12-10-centre-d-aide.md.
+        // Lot D (les deux types) : les processus du service auxquels une intervention répond.
+        champBesoinsLies: 'Processus auxquels elle répond (facultatif)',                             // C22
+        besoinsLiesLibelle: 'Processus',                                                             // C23
+        // Lot C (centre d'aide seulement) : un épisode d'un trimestre passé qu'aucune écriture n'a encore fermé ; les cours des élèves.
+        episodePasseSansFin: (debut) => `Depuis le ${debut}`,                                        // C24
+        sousCours: 'Cours',                                                                          // C25
+        titreCours: 'Cours des élèves',                                                              // C26
+        introCours: 'Les cours d\'où viennent tes élèves, par exemple 101, 102 et 103. Dans chaque dossier, tu choisis le cours de l\'élève ce trimestre. Rien ne s\'efface ici.',   // C27
+        aucunCours: 'Aucun cours pour l\'instant.',                                                  // C28
+        ajouterCours: 'Ajouter un cours',                                                            // C29
+        champNomCours: 'Nom du cours',                                                               // C30
+        aideNomCours: 'Un nom court suffit.',                                                        // C31
+        boutonCours: 'Enregistrer le cours',                                                         // C32
+        renommer: 'Renommer',                                                                        // C33
+        faitCours: 'Cours enregistré.',                                                              // C34
+        champCoursEleve: 'Cours de l\'élève ce trimestre',                                           // C35
+        aucunCoursEleve: 'Non précisé',                                                              // C36
+        sansListeCours: `Pour préciser le cours de l'élève, ajoute tes cours sous « ${NOM_REGLAGES} », à « Cours ».`,   // C37
+        faitCoursEleve: (nom) => `Cours de l'élève : ${nom}.`,                                       // C38
+        faitCoursEleveRetire: 'Cours de l\'élève : non précisé.',                                    // C39
+        coursEleveLibelle: 'Cours de l\'élève',                                                       // C45
+        // ===== Lot 4 (10 déc. 2026) : les codes d'une copie et le diagnostic erreurs-mots, sans note. PROPOSÉS, numérotés
+        // dans plans de travail/TEXTES-2026-12-10-ortho-lot-4-codes-sur-copie.md (T201 à T212 : les refus, dossiers-service.js).
+        sousCodes: 'Codes',                                                                          // T213
+        titreCodes: 'Grille de codes',                                                               // T214
+        introCodes: 'Les codes que tu poses sur une copie, chacun avec son nom. La famille est facultative : elle regroupe des codes dans le diagnostic. Aucun code ne devient une note.',   // T215
+        aucunCode: 'Aucun code pour l\'instant. Ajoute le premier.',                                  // T216
+        champCodeCopie: 'Code',                                                                      // T217
+        champNomCode: 'Nom',                                                                         // T218
+        champFamille: 'Famille (facultative)',                                                       // T219
+        codeRang: (n) => `Code ${n}`,                                                                // T220
+        ajouterCode: 'Ajouter un code',                                                              // T221
+        champSeuil: 'Seuil du diagnostic',                                                           // T222
+        seuilAvant: '1 erreur aux',                                                                  // T223
+        seuilApres: 'mots',                                                                          // T224
+        aideSeuil: '30 mots d\'office, comme à l\'épreuve uniforme de français. Il se lit à côté du rapport de chaque copie.',   // T225
+        boutonCodes: 'Enregistrer la grille',                                                        // T226
+        faitCodes: 'Grille de codes enregistrée.',                                                   // T227
+        // Le relevé d'une copie, dans le dossier
+        titreReleves: 'Copies relevées',                                                             // T228
+        aucunReleve: 'Aucune copie relevée pour l\'instant.',                                         // T229
+        releverCopie: 'Relever une copie',                                                           // T230
+        titreReleve: 'Relever les codes d\'une copie',                                                // T231
+        champMots: 'Nombre de mots de la copie',                                                     // T232
+        champSeanceReleve: 'Séance',                                                                 // T233
+        aucuneSeanceReleve: 'Aucune séance',                                                         // T234
+        champComptes: 'Combien de fois chaque code',                                                 // T235
+        champRemarqueReleve: 'Remarque (facultative)',                                               // T236
+        boutonReleve: 'Enregistrer le relevé',                                                       // T237
+        sansCodesReleve: 'Ta grille de codes est vide. Monte-la d\'abord, puis reviens relever la copie.',   // T238
+        allerCodes: 'Monter ma grille de codes',                                                     // T239
+        faitReleve: 'Copie relevée.',                                                                // T240
+        faitAnnulationReleve: 'Relevé annulé. Il reste au dossier, barré.',                          // T241
+        // Le diagnostic : le rapport erreurs-mots, jamais une note. L'arrondi est à l'unité (à confirmer par Grégoire).
+        unErreurAux: (motsParErreur) => { const n = Math.round(motsParErreur); return n <= 1 ? '1 erreur par mot' : `1 erreur aux ${n} mots`; },   // T242
+        aucuneErreur: (mots) => `Aucune erreur sur ${mots} mots`,                                    // T243
+        seuil: (n) => `Seuil : 1 erreur aux ${n} mots`,                                              // T244
+        motsEtErreurs: (mots, erreurs) => `${mots} mots, ${erreurs === 0 ? 'aucune erreur' : erreurs === 1 ? '1 erreur' : `${erreurs} erreurs`}`,   // T245
+        parCode: 'Par code',                                                                         // T246
+        parFamille: 'Par famille',                                                                   // T247
+        foisCode: (n) => (n === 0 ? 'aucune' : n === 1 ? '1 fois' : `${n} fois`),                    // T248
+        diagnosticLibelle: 'Rapport erreurs-mots'                                                    // T249
     });
 
-    /** Les écrans de la vue, par onglet du bandeau. */
-    const ECRANS_REGLAGES = Object.freeze(['processus', 'echelle', 'interventions']);
+    /**
+     * LES MOTS DU CENTRE D'AIDE (lots A, C et D, 10 déc. 2026) : ceux de la vue, et par-dessus ce qui change. Les processus
+     * s'y appellent « besoins » (décision de Grégoire, 10 déc. : chaque service définit sa courte liste de besoins) et
+     * l'épisode de service y est le trimestre. PROPOSÉS : C46 à C71 (plans de travail/TEXTES-2026-12-10-centre-d-aide.md).
+     */
+    const MOTS_CENTRE_AIDE = Object.freeze(Object.assign({}, MOTS, {
+        introDossiers: 'Un dossier par élève. Tu y inscris tes séances et tu y suis chaque besoin.',  // C46
+        titreProcessus: 'Besoins',                                                                   // C47
+        aucunProcessus: `Aucun besoin pour l'instant. Ajoute-les sous « ${NOM_REGLAGES} », à « Besoins ».`,   // C48
+        champProcessus: 'Besoin',                                                                    // C49
+        choisirProcessus: 'Choisis un besoin',                                                       // C50
+        introProcessus: 'Un besoin est ce que tu suis d\'une séance à l\'autre chez tes élèves. Ses critères sont facultatifs.',   // C51
+        ajouterProcessus: 'Ajouter un besoin',                                                       // C52
+        champNomProcessus: 'Nom du besoin',                                                          // C53
+        boutonProcessus: 'Enregistrer le besoin',                                                    // C54
+        faitProcessus: 'Besoin enregistré.',                                                         // C55
+        sousProcessus: 'Besoins',                                                                    // C56
+        titreEpisodeEnCours: 'Ce trimestre',                                                         // C57
+        titreAucunEpisode: 'Rien d\'inscrit ce trimestre',                                           // C58
+        aucunEpisodeAide: 'Inscris une séance, une observation ou une intervention : le suivi du trimestre s\'ouvre tout seul. Les trimestres précédents restent lisibles plus bas.',   // C59
+        titreFermes: 'Trimestres précédents',                                                        // C60
+        episodeFerme: (debut, fin) => `Du ${debut} au ${fin}`,                                       // C61
+        faitSeanceEpisode: 'Séance inscrite.',                                                       // C62
+        episodeVide: 'Rien d\'inscrit ce trimestre pour l\'instant.',                                // C63
+        champBesoinsLies: 'Besoins auxquels elle répond',                                            // C64
+        besoinsLiesLibelle: 'Besoins',                                                               // C65
+        champBesoin: 'Précision (facultative)',                                                      // C66
+        besoinLibelle: 'Précision'                                                                   // C67
+    }));
+
+    /** Les refus du magasin, redits dans les mots du centre d'aide (C68 à C71). Les autres se disent tels quels. */
+    function _motifsCentreAide() {
+        const m = DS().MOTIFS;
+        return new Map([
+            [m.SANS_PROCESSUS, 'Choisis un besoin.'],                                               // C68
+            [m.PROCESSUS_SANS_NOM, 'Donne un nom au besoin.'],                                      // C69
+            [m.PROCESSUS_DOUBLE, 'Un besoin porte déjà ce nom.'],                                   // C70
+            [m.INTERVENTION_SANS_BESOIN, 'Coche au moins un besoin, ou écris une précision.']       // C71
+        ]);
+    }
+
+    /** Les écrans de la vue, par onglet du bandeau. Le centre d'aide (lot C) en a un de plus : « Cours ». */
+    const ECRANS_REGLAGES = Object.freeze(['processus', 'echelle', 'codes', 'interventions']);   // ↻ lot 4 (10 déc. 2026) : « Codes » (services adaptés seulement : lot B du centre d'aide)
+    const ECRANS_REGLAGES_CENTRE_AIDE = Object.freeze(['processus', 'echelle', 'interventions', 'cours']);
 
     /** La valeur du menu « Niveau » qui veut dire « aucun niveau » : un choix explicite, jamais le départ du menu. */
     const SANS_NIVEAU = '__remarque';
@@ -191,12 +296,14 @@
     let _hote = null;
     let _requetes = null;
     // L'écran 'accueil' (js/orthopedagogie/accueil-ortho.js, 8 déc. 2026) ouvre la vue.
-    let _ecran = 'accueil';         // 'accueil' | 'dossiers' | 'dossier' | 'processus' | 'echelle' | 'interventions'
+    let _ecran = 'accueil';         // 'accueil' | 'dossiers' | 'dossier' | 'processus' | 'echelle' | 'interventions' | 'cours' (centre d'aide)
     let _semaine = 0;               // la semaine de l'agenda de l'accueil, en semaines depuis la semaine en cours
     let _dossierId = null;
-    let _formulaire = null;         // null | { type: 'seance' | 'observation' | 'processus' | 'intervention' | 'fermer' | 'ouvrirEpisode' | 'terminer' | 'nom', … le brouillon }
+    let _formulaire = null;         // null | { type: 'seance' | 'observation' | 'processus' | 'intervention' | 'fermer' | 'ouvrirEpisode' | 'terminer' | 'nom' | 'cours', … le brouillon }
+    let _motsCourants = MOTS;       // les mots du type du service affiché, relus à chaque rendu (`_suivreType`)
     let _ouverts = new Set();       // les replis ouverts (`data-repli`), relus à l'écran avant chaque rendu : un rendu ne les referme pas
     let _echelleBrouillon = null;   // les lignes de l'échelle en cours de saisie, ou null (celles du service)
+    let _codesBrouillon = null;     // lot 4 : les lignes de la grille de codes en cours de saisie ({ lignes, seuil }), ou null (celles du service)
     let _annulation = null;         // l'observation dont on a demandé l'annulation : elle se fait au second geste
     let _message = null;            // { type: 'succes' | 'erreur', texte }
     let _focus = null;              // l'id à qui rendre le focus après le rendu
@@ -211,6 +318,24 @@
     /* ------------------------------------------------------------------ Lire */
 
     function _service() { return (_requetes && typeof _requetes.service === 'function') ? _requetes.service() : null; }
+
+    /* ---------- Le type du service (centre d'aide, 10 déc. 2026) : ses mots, ses écrans, son calage ---------- */
+
+    function _estCentreAide() { const s = _service(); return !!(s && s.typeService === 'centre-aide'); }
+    /** Les mots à l'écran : ceux du type du service affiché au dernier rendu. */
+    function M() { return _motsCourants; }
+    /** Relit le type du service : ses mots. Appelée en tête de tout rendu. */
+    function _suivreType() { _motsCourants = _estCentreAide() ? MOTS_CENTRE_AIDE : MOTS; }
+    function _ecransReglages() { return _estCentreAide() ? ECRANS_REGLAGES_CENTRE_AIDE : ECRANS_REGLAGES; }
+    /**
+     * Le calage donné au magasin : au centre d'aide, l'épisode se cale sur le trimestre actif (`DossiersService.
+     * calerSurTrimestre`). Null pour les services adaptés, et tant qu'aucun trimestre n'est actif.
+     */
+    function _calage() {
+        const s = _service();
+        return (s && s.typeService === 'centre-aide' && s.trimestreId) ? { trimestreId: s.trimestreId, finDe: s.finDuTrimestre } : null;
+    }
+    function _trimestreCale() { const c = _calage(); return c ? c.trimestreId : null; }
     function _anonyme() { return !!(_requetes && typeof _requetes.anonyme === 'function' && _requetes.anonyme()); }
 
     /** « 2 décembre 2026 », par la seule source des dates en lettres (js/date-en-lettres.js) ; illisible : telle quelle. */
@@ -222,9 +347,9 @@
 
     /** Le nom d'un dossier à l'écran ; en anonymisation, son rang parmi les dossiers du service. */
     function nomDuDossier(dossier, rang) {
-        if (_anonyme()) return MOTS.pseudonyme(rang);
+        if (_anonyme()) return M().pseudonyme(rang);
         const nom = [dossier.prenom, dossier.nom].map(x => String(x || '').trim()).filter(Boolean).join(' ');
-        return nom || MOTS.sansNom;
+        return nom || M().sansNom;
     }
 
     /** Les élèves du service qui n'ont pas de dossier (par DA ; sans DA, par nom et prénom). */
@@ -244,7 +369,7 @@
     }
 
     /** L'onglet du bandeau auquel appartient un écran : 'dossiers' ou 'reglages'. */
-    function ongletDe(ecran) { return ecran === 'accueil' ? 'accueil' : ECRANS_REGLAGES.indexOf(ecran) !== -1 ? 'reglages' : 'dossiers'; }
+    function ongletDe(ecran) { return ecran === 'accueil' ? 'accueil' : (ECRANS_REGLAGES.indexOf(ecran) !== -1 || ECRANS_REGLAGES_CENTRE_AIDE.indexOf(ecran) !== -1) ? 'reglages' : 'dossiers'; }
 
     /**
      * Un bouton d'une rangée. `actif` : l'onglet de l'écran affiché. `aria-current` : « page » sur l'écran même ; « true »
@@ -272,15 +397,15 @@
         const avecAccueil = _avecAccueil();
         return `<div class="navigation-boutons">
             ${avecAccueil ? _boutonNav('accueil', 'Accueil', ici && onglet === 'accueil', ici && onglet === 'accueil' ? 'page' : '') : ''}
-            ${_boutonNav('dossiers', MOTS.ongletDossiers, ici && onglet === 'dossiers', ici && onglet === 'dossiers' ? (_ecran === 'dossiers' ? 'page' : 'true') : '')}
-            ${_boutonNav('processus', MOTS.ongletReglages, ici && onglet === 'reglages', ici && onglet === 'reglages' ? 'true' : '')}</div>`;
+            ${_boutonNav('dossiers', M().ongletDossiers, ici && onglet === 'dossiers', ici && onglet === 'dossiers' ? (_ecran === 'dossiers' ? 'page' : 'true') : '')}
+            ${_boutonNav('processus', M().ongletReglages, ici && onglet === 'reglages', ici && onglet === 'reglages' ? 'true' : '')}</div>`;
     }
 
     /** La deuxième rangée : sous « Réglages du service » seulement ; sous « Dossiers », rien. Pure. */
     function construireSousNavigationHTML(dansLaVue) {
         if (dansLaVue === false || ongletDe(_ecran) !== 'reglages') return '';
-        const mots = { processus: MOTS.sousProcessus, echelle: MOTS.sousEchelle, interventions: MOTS.sousInterventions };
-        return ECRANS_REGLAGES.map(e => _boutonNav(e, mots[e], _ecran === e, _ecran === e ? 'page' : '')).join('');
+        const mots = { processus: M().sousProcessus, echelle: M().sousEchelle, codes: M().sousCodes, interventions: M().sousInterventions, cours: M().sousCours };
+        return _ecransReglages().map(e => _boutonNav(e, mots[e], _ecran === e, _ecran === e ? 'page' : '')).join('');
     }
 
     function _enteteHTML(service) {
@@ -297,33 +422,33 @@
             const n = DS().seancesDuDossier(d).length;
             return `<li class="ortho-ligne">
                 <span class="ortho-ligne-nom">${esc(nomDuDossier(d, i + 1))}</span>
-                <span class="ortho-ligne-detail">${esc(MOTS.compteSeances(n))}</span>
-                <button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.relire" data-param="${esc(d.id)}">${esc(MOTS.relire)}</button>
+                <span class="ortho-ligne-detail">${esc(M().compteSeances(n))}</span>
+                <button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.relire" data-param="${esc(d.id)}">${esc(M().relire)}</button>
             </li>`;
         }).join('');
         const aOuvrir = sans.map((e, i) => {
-            const nom = anonyme ? MOTS.pseudonyme(dossiers.length + i + 1) : ([e.prenom, e.nom].map(x => String(x || '').trim()).filter(Boolean).join(' ') || MOTS.sansNom);
+            const nom = anonyme ? M().pseudonyme(dossiers.length + i + 1) : ([e.prenom, e.nom].map(x => String(x || '').trim()).filter(Boolean).join(' ') || M().sansNom);
             return `<li class="ortho-ligne">
                 <span class="ortho-ligne-nom">${esc(nom)}</span>
-                <button type="button" class="btn" data-action="VueOrthopedagogie.ouvrirDossier" data-param="e${i}">${esc(MOTS.ouvrirDossier)}</button>
+                <button type="button" class="btn" data-action="VueOrthopedagogie.ouvrirDossier" data-param="e${i}">${esc(M().ouvrirDossier)}</button>
             </li>`;
         }).join('');
-        if (!dossiers.length && !sans.length) return `<p class="ortho-intro">${esc(MOTS.introDossiers)}</p><p class="ortho-vide">${esc(MOTS.aucunEleve)}</p>`;
-        return `<p class="ortho-intro">${esc(MOTS.introDossiers)}</p>
-            ${dossiers.length ? `<section class="ortho-bloc" aria-labelledby="ortho-t-ouverts"><h3 id="ortho-t-ouverts" class="ortho-sous-titre">${esc(MOTS.titreOuverts)}</h3><ul class="ortho-liste" id="ortho-dossiers-ouverts">${ouverts}</ul></section>` : ''}
-            ${sans.length ? `<section class="ortho-bloc" aria-labelledby="ortho-t-sans"><h3 id="ortho-t-sans" class="ortho-sous-titre">${esc(MOTS.titreSansDossier)}</h3><ul class="ortho-liste" id="ortho-eleves-sans-dossier">${aOuvrir}</ul></section>` : ''}`;
+        if (!dossiers.length && !sans.length) return `<p class="ortho-intro">${esc(M().introDossiers)}</p><p class="ortho-vide">${esc(M().aucunEleve)}</p>`;
+        return `<p class="ortho-intro">${esc(M().introDossiers)}</p>
+            ${dossiers.length ? `<section class="ortho-bloc" aria-labelledby="ortho-t-ouverts"><h3 id="ortho-t-ouverts" class="ortho-sous-titre">${esc(M().titreOuverts)}</h3><ul class="ortho-liste" id="ortho-dossiers-ouverts">${ouverts}</ul></section>` : ''}
+            ${sans.length ? `<section class="ortho-bloc" aria-labelledby="ortho-t-sans"><h3 id="ortho-t-sans" class="ortho-sous-titre">${esc(M().titreSansDossier)}</h3><ul class="ortho-liste" id="ortho-eleves-sans-dossier">${aOuvrir}</ul></section>` : ''}`;
     }
 
     /* ---------- L'écran d'un dossier ---------- */
 
     /** Ce qu'on peut faire d'une trace : rien si elle est annulée (le mot le dit), « Annuler », puis le second geste. */
     function _gesteDeTraceHTML(id, annulee, annulable) {
-        if (annulee) return `<span class="ortho-etiquette-annulee">${esc(MOTS.annulee)}</span>`;
+        if (annulee) return `<span class="ortho-etiquette-annulee">${esc(M().annulee)}</span>`;
         if (_annulation === id) {
-            return `<span class="ortho-trace-gestes"><button type="button" class="btn btn-secondaire" id="ortho-confirmer-${esc(id)}" data-action="VueOrthopedagogie.confirmerAnnulation" data-param="${esc(id)}">${esc(MOTS.confirmerAnnulation)}</button>
-                <button type="button" class="btn" data-action="VueOrthopedagogie.garder">${esc(MOTS.garder)}</button></span>`;
+            return `<span class="ortho-trace-gestes"><button type="button" class="btn btn-secondaire" id="ortho-confirmer-${esc(id)}" data-action="VueOrthopedagogie.confirmerAnnulation" data-param="${esc(id)}">${esc(M().confirmerAnnulation)}</button>
+                <button type="button" class="btn" data-action="VueOrthopedagogie.garder">${esc(M().garder)}</button></span>`;
         }
-        return annulable ? `<span class="ortho-trace-gestes"><button type="button" class="ortho-lien" data-action="VueOrthopedagogie.demanderAnnulation" data-param="${esc(id)}">${esc(MOTS.annuler)}</button></span>` : '';
+        return annulable ? `<span class="ortho-trace-gestes"><button type="button" class="ortho-lien" data-action="VueOrthopedagogie.demanderAnnulation" data-param="${esc(id)}">${esc(M().annuler)}</button></span>` : '';
     }
 
     /** Une trace : sa date, son niveau ou « Remarque », ses critères respectés, sa remarque ; annulée, elle est barrée. */
@@ -336,11 +461,11 @@
         const respectes = (i.criteres || []).filter(k => k && k.respecte === true).map(k => `<li>${esc(k.texte)}</li>`).join('');
         const ou = (o.avecProcessus && t.cible) ? `<span class="ortho-trace-processus">${esc(t.cible.etiquette)}</span>` : '';
         const quand = o.sansDate ? '' : `<span class="ortho-trace-date">${esc(dateEnMots(i.date))}</span>`;
-        const seance = (o.avecSeance && t.seance) ? `<span class="ortho-trace-seance">${esc(MOTS.seanceDu(dateEnMots(t.seance.date)))}</span>` : '';
+        const seance = (o.avecSeance && t.seance) ? `<span class="ortho-trace-seance">${esc(M().seanceDu(dateEnMots(t.seance.date)))}</span>` : '';
         const geste = _gesteDeTraceHTML(i.id, annulee, o.annulable);
         return `<li class="ortho-trace${annulee ? ' ortho-trace-annulee' : ''}" data-observation="${esc(i.id)}">
             <div class="ortho-trace-tete">${quand}${ou}
-                <span class="ortho-niveau${niveau === null ? ' ortho-niveau-remarque' : ''}">${esc(niveau === null ? MOTS.remarque : DS().nomDuNiveau(echelle, niveau))}</span>${seance}${geste}</div>
+                <span class="ortho-niveau${niveau === null ? ' ortho-niveau-remarque' : ''}">${esc(niveau === null ? M().remarque : DS().nomDuNiveau(echelle, niveau))}</span>${seance}${geste}</div>
             ${i.noteBreve ? `<p class="ortho-trace-texte">${esc(i.noteBreve)}</p>` : ''}
             ${respectes ? `<ul class="ortho-trace-criteres">${respectes}</ul>` : ''}
         </li>`;
@@ -358,17 +483,17 @@
     }
 
     function _processusHTML(lu) {
-        if (!lu.processus.length) return `<p class="ortho-vide">${esc(MOTS.aucunProcessus)}</p>`;
+        if (!lu.processus.length) return `<p class="ortho-vide">${esc(M().aucunProcessus)}</p>`;
         return '<ul class="ortho-processus" id="ortho-processus">' + lu.processus.map(p => {
             const etat = p.niveau
-                ? `<span class="ortho-niveau" data-ortho="dernier-niveau">${esc(p.niveau.nom || p.niveau.code)}</span> <span class="ortho-ligne-detail">${esc(MOTS.le(dateEnMots(p.dernier.date)))}</span>`
-                : `<span class="ortho-niveau ortho-niveau-aucun" data-ortho="dernier-niveau">${esc(MOTS.aucunNiveau)}</span>`;
+                ? `<span class="ortho-niveau" data-ortho="dernier-niveau">${esc(p.niveau.nom || p.niveau.code)}</span> <span class="ortho-ligne-detail">${esc(M().le(dateEnMots(p.dernier.date)))}</span>`
+                : `<span class="ortho-niveau ortho-niveau-aucun" data-ortho="dernier-niveau">${esc(M().aucunNiveau)}</span>`;
             const traces = p.traces.length
-                ? _repliHTML('traces-' + p.cible.id, esc(MOTS.traces(p.traces.length)),
+                ? _repliHTML('traces-' + p.cible.id, esc(M().traces(p.traces.length)),
                     `<ul class="ortho-liste-traces">${p.traces.map(t => _traceHTML(t, p.echelle, { avecSeance: true })).join('')}</ul>`, 'ortho-traces') : '';
             return `<li class="ortho-processus-ligne" data-processus="${esc(p.cible.id)}">
                 <div class="ortho-processus-tete"><span class="ortho-ligne-nom">${esc(p.cible.etiquette)}</span>
-                    <span class="ortho-processus-etat"><span class="ortho-libelle-discret">${esc(MOTS.dernierNiveau)}</span> ${etat}</span></div>
+                    <span class="ortho-processus-etat"><span class="ortho-libelle-discret">${esc(M().dernierNiveau)}</span> ${etat}</span></div>
                 ${p.motif ? `<p class="ortho-erreur">${esc(p.motif)}</p>` : ''}${traces}
             </li>`;
         }).join('') + '</ul>';
@@ -385,19 +510,19 @@
     function _menuRattacherHTML(seance, interventions) {
         if (!interventions.length) return '';
         const id = 'ortho-rattacher-' + seance.id;
-        const options = interventions.map(i => `<option value="${esc(i.id)}"${seance.interventionId === i.id ? ' selected' : ''}>${esc(i.fin ? MOTS.optionTerminee(i.nom) : i.nom)}</option>`).join('');
-        return `<div class="ortho-rattacher"><label for="${esc(id)}">${esc(MOTS.champIntervention)}</label>
-            <select id="${esc(id)}" class="controle-form ortho-select-court" aria-label="${esc(MOTS.interventionDeLaSeance(dateEnMots(seance.date)))}"
+        const options = interventions.map(i => `<option value="${esc(i.id)}"${seance.interventionId === i.id ? ' selected' : ''}>${esc(i.fin ? M().optionTerminee(i.nom) : i.nom)}</option>`).join('');
+        return `<div class="ortho-rattacher"><label for="${esc(id)}">${esc(M().champIntervention)}</label>
+            <select id="${esc(id)}" class="controle-form ortho-select-court" aria-label="${esc(M().interventionDeLaSeance(dateEnMots(seance.date)))}"
                 data-on-change="VueOrthopedagogie.rattacherSeance" data-param="${esc(seance.id)}">
-                <option value="">${esc(MOTS.aucuneIntervention)}</option>${options}</select></div>`;
+                <option value="">${esc(M().aucuneIntervention)}</option>${options}</select></div>`;
     }
 
     /** Une séance : sa date, sa description, ses observations. `o.lecture` : un épisode fermé, sans geste. */
     function _seanceHTML(x, service, o) {
-        const obs = x.observations.length ? _listeTracesHTML(x.observations, service, o.lecture) : `<p class="ortho-vide">${esc(MOTS.aucuneObservationSeance)}</p>`;
+        const obs = x.observations.length ? _listeTracesHTML(x.observations, service, o.lecture) : `<p class="ortho-vide">${esc(M().aucuneObservationSeance)}</p>`;
         const gestes = o.lecture ? '' : `${_menuRattacherHTML(x.seance, o.interventions)}
-            <div class="ortho-gestes"><button type="button" class="btn" data-action="VueOrthopedagogie.ouvrirObservation" data-param="${esc(x.seance.id)}">${esc(MOTS.observerDansSeance)}</button></div>`;
-        return `<li class="ortho-journal-entree ortho-journal-seance" data-seance="${esc(x.seance.id)}"><h5 class="ortho-journal-titre">${esc(MOTS.seanceDu(dateEnMots(x.seance.date)))}</h5>
+            <div class="ortho-gestes"><button type="button" class="btn" data-action="VueOrthopedagogie.ouvrirObservation" data-param="${esc(x.seance.id)}">${esc(M().observerDansSeance)}</button></div>`;
+        return `<li class="ortho-journal-entree ortho-journal-seance" data-seance="${esc(x.seance.id)}"><h5 class="ortho-journal-titre">${esc(M().seanceDu(dateEnMots(x.seance.date)))}</h5>
             <p class="ortho-seance-description">${esc(x.seance.description)}</p>${obs}${gestes}</li>`;
     }
 
@@ -405,18 +530,25 @@
         return `<ol class="ortho-journal">${seances.map(x => _seanceHTML(x, service, o)).join('')}</ol>`;
     }
 
+    /** Lot D : les processus (« besoins », au centre d'aide) auxquels une intervention répond, par leur nom d'aujourd'hui. */
+    function _besoinsLiesHTML(service, intervention) {
+        const lies = DS().besoinsDeLIntervention(service, intervention);
+        if (!lies.length) return '';
+        return `<p class="ortho-besoin ortho-besoins-lies"><span class="ortho-libelle-discret">${esc(M().besoinsLiesLibelle)}</span> ${lies.map(c => `<span class="ortho-niveau ortho-niveau-remarque" data-besoin="${esc(c.id)}">${esc(c.etiquette)}</span>`).join(' ')}</p>`;
+    }
+
     /** Une intervention : son nom, ses dates, le besoin auquel elle répond, ses séances et leurs observations. */
     function _interventionHTML(x, service, o) {
         const i = x.intervention;
-        const dates = i.fin ? MOTS.interventionDuAu(dateEnMots(i.debut), dateEnMots(i.fin)) : MOTS.interventionDepuis(dateEnMots(i.debut));
-        const seances = x.seances.length ? _seancesHTML(x.seances, service, o) : `<p class="ortho-vide">${esc(MOTS.aucuneSeanceIntervention)}</p>`;
+        const dates = i.fin ? M().interventionDuAu(dateEnMots(i.debut), dateEnMots(i.fin)) : M().interventionDepuis(dateEnMots(i.debut));
+        const seances = x.seances.length ? _seancesHTML(x.seances, service, o) : `<p class="ortho-vide">${esc(M().aucuneSeanceIntervention)}</p>`;
         const geste = o.lecture ? '' : `<div class="ortho-gestes">${i.fin
-            ? `<button type="button" class="btn" data-action="VueOrthopedagogie.reprendreIntervention" data-param="${esc(i.id)}">${esc(MOTS.reprendre)}</button>`
-            : `<button type="button" class="btn" data-action="VueOrthopedagogie.ouvrirTerminer" data-param="${esc(i.id)}">${esc(MOTS.terminer)}</button>`}</div>`;
+            ? `<button type="button" class="btn" data-action="VueOrthopedagogie.reprendreIntervention" data-param="${esc(i.id)}">${esc(M().reprendre)}</button>`
+            : `<button type="button" class="btn" data-action="VueOrthopedagogie.ouvrirTerminer" data-param="${esc(i.id)}">${esc(M().terminer)}</button>`}</div>`;
         return `<li class="ortho-intervention${i.fin ? ' ortho-intervention-terminee' : ''}" data-intervention="${esc(i.id)}">
             <div class="ortho-intervention-tete"><h5 class="ortho-intervention-nom">${esc(i.nom)}</h5>
-                <span class="ortho-ligne-detail">${esc(dates)}</span>${i.fin ? `<span class="ortho-niveau ortho-niveau-remarque">${esc(MOTS.terminee)}</span>` : ''}</div>
-            <p class="ortho-besoin"><span class="ortho-libelle-discret">${esc(MOTS.besoinLibelle)}</span> ${esc(i.besoin)}</p>
+                <span class="ortho-ligne-detail">${esc(dates)}</span>${i.fin ? `<span class="ortho-niveau ortho-niveau-remarque">${esc(M().terminee)}</span>` : ''}</div>
+            ${_besoinsLiesHTML(service, i)}${i.besoin ? `<p class="ortho-besoin"><span class="ortho-libelle-discret">${esc(M().besoinLibelle)}</span> ${esc(i.besoin)}</p>` : ''}
             ${seances}${geste}</li>`;
     }
 
@@ -425,34 +557,57 @@
         const o = { lecture, interventions: e.interventions.map(x => x.intervention) };
         const parties = [];
         if (e.interventions.length) {
-            parties.push(`<div class="ortho-partie" data-ortho-partie="interventions"><h4 class="ortho-titre-partie">${esc(MOTS.titreInterventions)}</h4>
+            parties.push(`<div class="ortho-partie" data-ortho-partie="interventions"><h4 class="ortho-titre-partie">${esc(M().titreInterventions)}</h4>
                 <ul class="ortho-interventions">${e.interventions.map(x => _interventionHTML(x, service, o)).join('')}</ul></div>`);
         }
         if (e.seancesSansIntervention.length) {
-            parties.push(`<div class="ortho-partie" data-ortho-partie="seances"><h4 class="ortho-titre-partie">${esc(e.interventions.length ? MOTS.titreSansIntervention : MOTS.titreSeances)}</h4>
+            parties.push(`<div class="ortho-partie" data-ortho-partie="seances"><h4 class="ortho-titre-partie">${esc(e.interventions.length ? M().titreSansIntervention : M().titreSeances)}</h4>
                 ${_seancesHTML(e.seancesSansIntervention, service, o)}</div>`);
         }
         if (e.observationsSansSeance.length) {
             const echelleDe = (x) => DS().echelleDuProcessus(service, x.cible);
-            parties.push(`<div class="ortho-partie" data-ortho-partie="observations"><h4 class="ortho-titre-partie">${esc(MOTS.titreObsSansSeance)}</h4>
+            parties.push(`<div class="ortho-partie" data-ortho-partie="observations"><h4 class="ortho-titre-partie">${esc(M().titreObsSansSeance)}</h4>
                 <ul class="ortho-liste-traces">${e.observationsSansSeance.map(x => _traceHTML(x, echelleDe(x), { avecProcessus: true, annulable: !lecture })).join('')}</ul></div>`);
         }
-        return parties.length ? parties.join('') : `<p class="ortho-vide">${esc(MOTS.episodeVide)}</p>`;
+        return parties.length ? parties.join('') : `<p class="ortho-vide">${esc(M().episodeVide)}</p>`;
     }
 
     /** Les gestes offerts sous l'épisode en cours, ou sans épisode en cours. Cachés tant qu'un formulaire est ouvert. */
     function _gestesEpisodeHTML(enCours, dernierFerme) {
-        const seance = `<button type="button" class="btn${enCours ? ' btn-principal' : ''}" id="ortho-btn-seance" data-action="VueOrthopedagogie.ouvrirSeance">${esc(MOTS.inscrireSeance)}</button>`;
-        const observation = `<button type="button" class="btn" id="ortho-btn-observation" data-action="VueOrthopedagogie.ouvrirObservation">${esc(MOTS.inscrireObservation)}</button>`;
-        if (enCours) {
+        const seance = `<button type="button" class="btn${(enCours || _estCentreAide()) ? ' btn-principal' : ''}" id="ortho-btn-seance" data-action="VueOrthopedagogie.ouvrirSeance">${esc(M().inscrireSeance)}</button>`;
+        const observation = `<button type="button" class="btn" id="ortho-btn-observation" data-action="VueOrthopedagogie.ouvrirObservation">${esc(M().inscrireObservation)}</button>`;
+        // Lot 4 (10 déc. 2026) : relever les codes d'une copie (services adaptés seulement).
+        const releve = `<button type="button" class="btn" id="ortho-btn-releve" data-action="VueOrthopedagogie.ouvrirReleve">${esc(M().releverCopie)}</button>`;
+        // Centre d'aide (lot C) : l'épisode suit le trimestre, sans geste. Ni « Fermer », ni « Ouvrir », ni « Rouvrir » ; et
+        // l'intervention s'ajoute même quand rien n'est encore inscrit ce trimestre (l'écriture ouvre son épisode).
+        if (_estCentreAide()) {
             return `<div class="ortho-gestes" id="ortho-gestes-dossier">${seance}${observation}
-                <button type="button" class="btn" id="ortho-btn-intervention" data-action="VueOrthopedagogie.ouvrirIntervention">${esc(MOTS.ajouterIntervention)}</button>
-                <button type="button" class="btn" id="ortho-btn-fermer-episode" data-action="VueOrthopedagogie.ouvrirFermer">${esc(MOTS.fermerEpisode)}</button></div>`;
+                <button type="button" class="btn" id="ortho-btn-intervention" data-action="VueOrthopedagogie.ouvrirIntervention">${esc(M().ajouterIntervention)}</button></div>`;
         }
-        const rouvrir = dernierFerme ? `<button type="button" class="btn" id="ortho-btn-rouvrir" data-action="VueOrthopedagogie.rouvrirEpisode" data-param="${esc(dernierFerme.episode.id)}">${esc(MOTS.rouvrirDernier(dateEnMots(dernierFerme.episode.fin)))}</button>` : '';
+        if (enCours) {
+            return `<div class="ortho-gestes" id="ortho-gestes-dossier">${seance}${observation}${releve}
+                <button type="button" class="btn" id="ortho-btn-intervention" data-action="VueOrthopedagogie.ouvrirIntervention">${esc(M().ajouterIntervention)}</button>
+                <button type="button" class="btn" id="ortho-btn-fermer-episode" data-action="VueOrthopedagogie.ouvrirFermer">${esc(M().fermerEpisode)}</button></div>`;
+        }
+        const rouvrir = dernierFerme ? `<button type="button" class="btn" id="ortho-btn-rouvrir" data-action="VueOrthopedagogie.rouvrirEpisode" data-param="${esc(dernierFerme.episode.id)}">${esc(M().rouvrirDernier(dateEnMots(dernierFerme.episode.fin)))}</button>` : '';
         return `<div class="ortho-gestes" id="ortho-gestes-dossier">
-            <button type="button" class="btn btn-principal" id="ortho-btn-ouvrir-episode" data-action="VueOrthopedagogie.ouvrirNouvelEpisode">${esc(MOTS.ouvrirEpisode)}</button>
-            ${rouvrir}${seance}${observation}</div>`;
+            <button type="button" class="btn btn-principal" id="ortho-btn-ouvrir-episode" data-action="VueOrthopedagogie.ouvrirNouvelEpisode">${esc(M().ouvrirEpisode)}</button>
+            ${rouvrir}${seance}${observation}${releve}</div>`;
+    }
+
+    /**
+     * Centre d'aide (lot C) : le cours de l'élève ce trimestre, choisi dans la courte liste du service ; rien pour les
+     * services adaptés. `episode` : celui du trimestre, ou null si rien n'y est encore inscrit (choisir un cours l'ouvre).
+     */
+    function _coursEleveHTML(service, episode) {
+        if (!_estCentreAide()) return '';
+        const liste = DS().coursElevesDe(service);
+        if (!liste.length) return `<p class="ortho-aide" id="ortho-cours-eleve-aide">${esc(M().sansListeCours)}</p>`;
+        const choisi = episode ? String(episode.coursEleveId || '') : '';
+        return `<div class="ortho-rattacher" id="ortho-cours-eleve-ligne"><label for="ortho-cours-eleve">${esc(M().champCoursEleve)}</label>
+            <select id="ortho-cours-eleve" class="controle-form ortho-select-court" data-on-change="VueOrthopedagogie.poserCoursEleve">
+                <option value="">${esc(M().aucunCoursEleve)}</option>
+                ${liste.map(c => `<option value="${esc(c.id)}"${c.id === choisi ? ' selected' : ''}>${esc(c.nom)}</option>`).join('')}</select></div>`;
     }
 
     /** Le bloc du haut : l'épisode en cours (sa date de début, ses gestes, son contenu), ou le mot « aucun épisode en cours ». */
@@ -462,21 +617,31 @@
         const gestes = formulaireHTML || _gestesEpisodeHTML(enCours, dernierFerme);
         if (!enCours) {
             return `<section class="ortho-bloc" id="ortho-episode-en-cours" data-ortho-episode="aucun" aria-labelledby="ortho-t-episode">
-                <h3 id="ortho-t-episode" class="ortho-sous-titre" tabindex="-1">${esc(MOTS.titreAucunEpisode)}</h3>
-                <p class="ortho-intro">${esc(MOTS.aucunEpisodeAide)}</p>${gestes}</section>`;
+                <h3 id="ortho-t-episode" class="ortho-sous-titre" tabindex="-1">${esc(M().titreAucunEpisode)}</h3>
+                <p class="ortho-intro">${esc(M().aucunEpisodeAide)}</p>${_coursEleveHTML(service, null)}${gestes}</section>`;
         }
         return `<section class="ortho-bloc" id="ortho-episode-en-cours" data-ortho-episode="${esc(enCours.episode.id)}" aria-labelledby="ortho-t-episode">
-            <h3 id="ortho-t-episode" class="ortho-sous-titre" tabindex="-1">${esc(MOTS.titreEpisodeEnCours)}</h3>
-            <p class="ortho-ligne-detail" id="ortho-episode-depuis">${esc(MOTS.episodeDepuis(dateEnMots(enCours.episode.debut)))}</p>
-            ${gestes}${_episodeCorpsHTML(enCours, service, false)}</section>`;
+            <h3 id="ortho-t-episode" class="ortho-sous-titre" tabindex="-1">${esc(M().titreEpisodeEnCours)}</h3>
+            <p class="ortho-ligne-detail" id="ortho-episode-depuis">${esc(M().episodeDepuis(dateEnMots(enCours.episode.debut)))}</p>
+            ${_coursEleveHTML(service, enCours.episode)}${gestes}${_episodeCorpsHTML(enCours, service, false)}</section>`;
+    }
+
+    /**
+     * Le titre d'un épisode passé : ses dates. Au centre d'aide, un épisode d'un autre trimestre qu'aucune écriture n'a
+     * encore fermé se lit ici sans date de fin, et le cours de l'élève ce trimestre-là suit les dates.
+     */
+    function _titreEpisodePasse(service, episode) {
+        const dates = episode.fin ? M().episodeFerme(dateEnMots(episode.debut), dateEnMots(episode.fin)) : M().episodePasseSansFin(dateEnMots(episode.debut));
+        const cours = _estCentreAide() ? DS().nomDuCoursEleve(service, episode.coursEleveId) : '';
+        return cours ? `${dates} · ${M().coursEleveLibelle} : ${cours}` : dates;
     }
 
     /** Les épisodes fermés : repliés, du plus récent au plus ancien, lisibles en entier, sans geste. */
     function _episodesFermesHTML(lu, service) {
         const fermes = lu.episodes.filter(e => !e.enCours);
         if (!fermes.length) return '';
-        return `<section class="ortho-bloc" id="ortho-episodes-fermes" aria-labelledby="ortho-t-fermes"><h3 id="ortho-t-fermes" class="ortho-sous-titre">${esc(MOTS.titreFermes)}</h3>
-            ${fermes.map(e => _repliHTML('episode-' + e.episode.id, esc(MOTS.episodeFerme(dateEnMots(e.episode.debut), dateEnMots(e.episode.fin))),
+        return `<section class="ortho-bloc" id="ortho-episodes-fermes" aria-labelledby="ortho-t-fermes"><h3 id="ortho-t-fermes" class="ortho-sous-titre">${esc(M().titreFermes)}</h3>
+            ${fermes.map(e => _repliHTML('episode-' + e.episode.id, esc(_titreEpisodePasse(service, e.episode)),
                 `<div class="ortho-episode-corps">${_episodeCorpsHTML(e, service, true)}</div>`, 'ortho-episode-ferme')).join('')}</section>`;
     }
 
@@ -489,26 +654,33 @@
             <div class="groupe-form"><label for="ortho-date-unique">${esc(p.champ)}</label>
                 <input type="date" id="ortho-date-unique" class="controle-form ortho-champ-date" value="${esc(_formulaire.date)}"></div>
             <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="${esc(p.action)}">${esc(p.bouton)}</button>
-                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.renoncer)}</button></div></div>`;
+                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(M().renoncer)}</button></div></div>`;
     }
 
     function _formulaireInterventionHTML(service) {
         const f = _formulaire;
         const banque = DS().banqueInterventions(service);
-        const suggestions = banque.length ? `<div class="ortho-banque" id="ortho-banque"><span class="ortho-libelle-discret">${esc(MOTS.banque)}</span>
+        const suggestions = banque.length ? `<div class="ortho-banque" id="ortho-banque"><span class="ortho-libelle-discret">${esc(M().banque)}</span>
             ${banque.map((nom, i) => `<button type="button" class="btn ortho-suggestion" data-action="VueOrthopedagogie.choisirSuggestion" data-param="b${i}">${esc(nom)}</button>`).join('')}</div>` : '';
-        return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-intervention"><h4 class="ortho-titre-partie" id="ortho-t-form">${esc(MOTS.titreIntervention)}</h4>
-            <div class="groupe-form"><label for="ortho-intervention-nom">${esc(MOTS.champNomIntervention)}</label>
+        // Lot D : les processus du service (les « besoins », au centre d'aide) auxquels elle répond, à cocher.
+        const cibles = DS().processusDe(service);
+        const coches = new Set(f.besoinsIds || []);
+        const lies = cibles.length ? `<fieldset class="ortho-criteres" id="ortho-intervention-besoins"><legend>${esc(M().champBesoinsLies)}</legend>
+            ${cibles.map(c => `<label class="ortho-critere"><input type="checkbox" data-ortho-besoin="${esc(c.id)}"${coches.has(c.id) ? ' checked' : ''}> <span>${esc(c.etiquette)}</span></label>`).join('')}</fieldset>`
+            : (_estCentreAide() ? `<p class="ortho-aide" id="ortho-intervention-sans-besoins">${esc(M().aucunProcessus)}</p>` : '');
+        return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-intervention"><h4 class="ortho-titre-partie" id="ortho-t-form">${esc(M().titreIntervention)}</h4>
+            <div class="groupe-form"><label for="ortho-intervention-nom">${esc(M().champNomIntervention)}</label>
                 <input type="text" id="ortho-intervention-nom" class="controle-form" maxlength="${DS().LONGUEUR_NOM_INTERVENTION}" value="${esc(f.nom)}"></div>
             ${suggestions}
-            <div class="groupe-form"><label for="ortho-intervention-besoin">${esc(MOTS.champBesoin)}</label>
+            ${lies}
+            <div class="groupe-form"><label for="ortho-intervention-besoin">${esc(M().champBesoin)}</label>
                 <textarea id="ortho-intervention-besoin" class="controle-form" rows="3" maxlength="${DS().LONGUEUR_BESOIN}">${esc(f.besoin)}</textarea></div>
-            <div class="ortho-dates"><div class="groupe-form"><label for="ortho-intervention-debut">${esc(MOTS.champDebut)}</label>
+            <div class="ortho-dates"><div class="groupe-form"><label for="ortho-intervention-debut">${esc(M().champDebut)}</label>
                     <input type="date" id="ortho-intervention-debut" class="controle-form ortho-champ-date" value="${esc(f.debut)}"></div>
-                <div class="groupe-form"><label for="ortho-intervention-fin">${esc(MOTS.champFinFacultative)}</label>
+                <div class="groupe-form"><label for="ortho-intervention-fin">${esc(M().champFinFacultative)}</label>
                     <input type="date" id="ortho-intervention-fin" class="controle-form ortho-champ-date" value="${esc(f.fin)}"></div></div>
-            <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.ajouterIntervention">${esc(MOTS.boutonIntervention)}</button>
-                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.renoncer)}</button></div></div>`;
+            <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.ajouterIntervention">${esc(M().boutonIntervention)}</button>
+                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(M().renoncer)}</button></div></div>`;
     }
 
     /** Le formulaire ouvert dans le dossier, ou '' : il prend la place des gestes de l'épisode. */
@@ -518,9 +690,10 @@
         if (f.type === 'seance') return _formulaireSeanceHTML(lu);
         if (f.type === 'observation') return _formulaireObservationHTML(service, lu);
         if (f.type === 'intervention') return _formulaireInterventionHTML(service);
-        if (f.type === 'fermer') return _formulaireDateHTML({ id: 'ortho-form-fermer', titre: MOTS.titreFermer, aide: MOTS.aideFermer, champ: MOTS.champFin, action: 'VueOrthopedagogie.fermerEpisode', bouton: MOTS.fermerEpisode });
-        if (f.type === 'ouvrirEpisode') return _formulaireDateHTML({ id: 'ortho-form-ouvrir-episode', titre: MOTS.titreOuvrirEpisode, champ: MOTS.champDebut, action: 'VueOrthopedagogie.ouvrirEpisode', bouton: MOTS.boutonOuvrirEpisode });
-        if (f.type === 'terminer') return _formulaireDateHTML({ id: 'ortho-form-terminer', titre: MOTS.titreTerminer(f.nom), aide: MOTS.aideTerminer, champ: MOTS.champFin, action: 'VueOrthopedagogie.terminerIntervention', bouton: MOTS.boutonTerminer });
+        if (f.type === 'releve') return _formulaireReleveHTML(service, lu);
+        if (f.type === 'fermer') return _formulaireDateHTML({ id: 'ortho-form-fermer', titre: M().titreFermer, aide: M().aideFermer, champ: M().champFin, action: 'VueOrthopedagogie.fermerEpisode', bouton: M().fermerEpisode });
+        if (f.type === 'ouvrirEpisode') return _formulaireDateHTML({ id: 'ortho-form-ouvrir-episode', titre: M().titreOuvrirEpisode, champ: M().champDebut, action: 'VueOrthopedagogie.ouvrirEpisode', bouton: M().boutonOuvrirEpisode });
+        if (f.type === 'terminer') return _formulaireDateHTML({ id: 'ortho-form-terminer', titre: M().titreTerminer(f.nom), aide: M().aideTerminer, champ: M().champFin, action: 'VueOrthopedagogie.terminerIntervention', bouton: M().boutonTerminer });
         return '';
     }
 
@@ -528,19 +701,19 @@
         const f = _formulaire;
         const enCours = lu.episodes.find(e => e.enCours) || null;
         const interventions = enCours ? enCours.interventions.map(x => x.intervention) : [];
-        const menu = interventions.length ? `<div class="groupe-form"><label for="ortho-seance-intervention">${esc(MOTS.champIntervention)}</label>
-            <select id="ortho-seance-intervention" class="controle-form"><option value="">${esc(MOTS.aucuneIntervention)}</option>
-                ${interventions.map(i => `<option value="${esc(i.id)}"${f.interventionId === i.id ? ' selected' : ''}>${esc(i.fin ? MOTS.optionTerminee(i.nom) : i.nom)}</option>`).join('')}</select></div>` : '';
-        return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-seance"><h4 id="ortho-t-form" class="ortho-titre-partie">${esc(MOTS.titreSeance)}</h4>
-            ${enCours ? '' : `<p class="ortho-avis" id="ortho-seance-avis">${esc(MOTS.seanceOuvrira)}</p>`}
-            <div class="groupe-form"><label for="ortho-seance-date">${esc(MOTS.champDate)}</label>
+        const menu = interventions.length ? `<div class="groupe-form"><label for="ortho-seance-intervention">${esc(M().champIntervention)}</label>
+            <select id="ortho-seance-intervention" class="controle-form"><option value="">${esc(M().aucuneIntervention)}</option>
+                ${interventions.map(i => `<option value="${esc(i.id)}"${f.interventionId === i.id ? ' selected' : ''}>${esc(i.fin ? M().optionTerminee(i.nom) : i.nom)}</option>`).join('')}</select></div>` : '';
+        return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-seance"><h4 id="ortho-t-form" class="ortho-titre-partie">${esc(M().titreSeance)}</h4>
+            ${(enCours || _estCentreAide()) ? '' : `<p class="ortho-avis" id="ortho-seance-avis">${esc(M().seanceOuvrira)}</p>`}
+            <div class="groupe-form"><label for="ortho-seance-date">${esc(M().champDate)}</label>
                 <input type="date" id="ortho-seance-date" class="controle-form ortho-champ-date" value="${esc(f.date)}"></div>
             ${menu}
-            <div class="groupe-form"><label for="ortho-seance-description">${esc(MOTS.champDescription)}</label>
+            <div class="groupe-form"><label for="ortho-seance-description">${esc(M().champDescription)}</label>
                 <textarea id="ortho-seance-description" class="controle-form" rows="4" maxlength="${DS().LONGUEUR_DESCRIPTION}" aria-describedby="ortho-seance-aide">${esc(f.description)}</textarea>
-                <p class="ortho-aide" id="ortho-seance-aide">${esc(MOTS.aideDescription)}</p></div>
-            <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.inscrireSeance">${esc(MOTS.boutonSeance)}</button>
-                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.fermer)}</button></div></div>`;
+                <p class="ortho-aide" id="ortho-seance-aide">${esc(M().aideDescription)}</p></div>
+            <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.inscrireSeance">${esc(M().boutonSeance)}</button>
+                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(M().fermer)}</button></div></div>`;
     }
 
     function _formulaireObservationHTML(service, lu) {
@@ -551,52 +724,155 @@
         const echelle = DS().echelleDuProcessus(service, cible);
         const options = cibles.map(c => `<option value="${esc(c.id)}"${c.id === f.cibleId ? ' selected' : ''}>${esc(c.etiquette)}</option>`).join('');
         const niveaux = ((echelle && echelle.niveaux) || []).map(n => `<option value="${esc(n.code)}"${String(n.code) === String(f.niveau) ? ' selected' : ''}>${esc(n.nom)}</option>`).join('');
-        const criteres = (cible && cible.criteres.length) ? `<fieldset class="ortho-criteres"><legend>${esc(MOTS.champCriteres)}</legend>
+        const criteres = (cible && cible.criteres.length) ? `<fieldset class="ortho-criteres"><legend>${esc(M().champCriteres)}</legend>
             ${cible.criteres.map(k => `<label class="ortho-critere"><input type="checkbox" data-ortho-critere="${esc(k.id)}"${f.reponses[k.id] ? ' checked' : ''}> <span>${esc(k.texte)}</span></label>`).join('')}</fieldset>` : '';
-        const date = seance ? `<p class="ortho-aide" id="ortho-observation-ou">${esc(MOTS.dansLaSeance(dateEnMots(seance.date)))}</p>`
-            : `<p class="ortho-aide" id="ortho-observation-ou">${esc(MOTS.sansSeance)}</p>
-               <div class="groupe-form"><label for="ortho-observation-date">${esc(MOTS.champDate)}</label>
+        const date = seance ? `<p class="ortho-aide" id="ortho-observation-ou">${esc(M().dansLaSeance(dateEnMots(seance.date)))}</p>`
+            : `<p class="ortho-aide" id="ortho-observation-ou">${esc(M().sansSeance)}</p>
+               <div class="groupe-form"><label for="ortho-observation-date">${esc(M().champDate)}</label>
                 <input type="date" id="ortho-observation-date" class="controle-form ortho-champ-date" value="${esc(f.date)}"></div>`;
         if (!cibles.length) {
-            return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-observation"><h4 class="ortho-titre-partie">${esc(MOTS.titreObservation)}</h4>
-                <p class="ortho-vide">${esc(MOTS.aucunProcessus)}</p>
-                <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.aller" data-param="processus">${esc(MOTS.ongletReglages)}</button>
-                    <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.fermer)}</button></div></div>`;
+            return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-observation"><h4 class="ortho-titre-partie">${esc(M().titreObservation)}</h4>
+                <p class="ortho-vide">${esc(M().aucunProcessus)}</p>
+                <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.aller" data-param="processus">${esc(M().ongletReglages)}</button>
+                    <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(M().fermer)}</button></div></div>`;
         }
-        return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-observation"><h4 id="ortho-t-form" class="ortho-titre-partie">${esc(MOTS.titreObservation)}</h4>
+        return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-observation"><h4 id="ortho-t-form" class="ortho-titre-partie">${esc(M().titreObservation)}</h4>
             ${date}
-            <div class="groupe-form"><label for="ortho-observation-processus">${esc(MOTS.champProcessus)}</label>
+            <div class="groupe-form"><label for="ortho-observation-processus">${esc(M().champProcessus)}</label>
                 <select id="ortho-observation-processus" class="controle-form" data-on-change="VueOrthopedagogie.choisirProcessus">
-                    <option value="">${esc(MOTS.choisirProcessus)}</option>${options}</select></div>
-            <div class="groupe-form"><label for="ortho-observation-niveau">${esc(MOTS.champNiveau)}</label>
-                <select id="ortho-observation-niveau" class="controle-form"><option value="">${esc(MOTS.choisirNiveau)}</option>${niveaux}
-                    <option value="${SANS_NIVEAU}"${f.niveau === SANS_NIVEAU ? ' selected' : ''}>${esc(MOTS.sansNiveau)}</option></select></div>
+                    <option value="">${esc(M().choisirProcessus)}</option>${options}</select></div>
+            <div class="groupe-form"><label for="ortho-observation-niveau">${esc(M().champNiveau)}</label>
+                <select id="ortho-observation-niveau" class="controle-form"><option value="">${esc(M().choisirNiveau)}</option>${niveaux}
+                    <option value="${SANS_NIVEAU}"${f.niveau === SANS_NIVEAU ? ' selected' : ''}>${esc(M().sansNiveau)}</option></select></div>
             ${criteres}
-            <div class="groupe-form"><label for="ortho-observation-remarque">${esc(MOTS.champRemarque)}</label>
+            <div class="groupe-form"><label for="ortho-observation-remarque">${esc(M().champRemarque)}</label>
                 <textarea id="ortho-observation-remarque" class="controle-form" rows="3" maxlength="${window.InscriptionsCibles.LONGUEUR_NOTE_BREVE}">${esc(f.noteBreve)}</textarea></div>
-            <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.inscrireObservation">${esc(MOTS.boutonObservation)}</button>
-                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.fermer)}</button></div></div>`;
+            <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.inscrireObservation">${esc(M().boutonObservation)}</button>
+                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(M().fermer)}</button></div></div>`;
     }
 
     /** Le DA dans la tête du dossier : tu en anonymisation ; « DA provisoire », sans le numéro, pour un DA fabriqué par l'application. */
     function _daHTML(dossier) {
         if (!dossier.da || _anonyme()) return '';
-        return (DS().daProvisoire(dossier.da) ? esc(MOTS.daProvisoire) : esc(MOTS.daLibelle) + ' ' + esc(dossier.da)) + ' · ';
+        return (DS().daProvisoire(dossier.da) ? esc(M().daProvisoire) : esc(M().daLibelle) + ' ' + esc(dossier.da)) + ' · ';
     }
 
     function _ecranDossierHTML(service, range) {
-        const lu = DS().relireDossier(range, _dossierId);
+        const lu = DS().relireDossier(range, _dossierId, _trimestreCale());
         if (!lu) return `<p class="ortho-erreur">${esc(DS().MOTIFS.DOSSIER_INTROUVABLE)}</p>`;
         const d = lu.dossier;
         const rang = range.dossiers.findIndex(x => x.id === d.id) + 1;
-        return `<p><button type="button" class="ortho-lien" data-action="VueOrthopedagogie.aller" data-param="dossiers">‹ ${esc(MOTS.retour)}</button></p>
+        return `<p><button type="button" class="ortho-lien" data-action="VueOrthopedagogie.aller" data-param="dossiers">‹ ${esc(M().retour)}</button></p>
             <section class="ortho-bloc ortho-dossier-tete" aria-labelledby="ortho-t-dossier">
                 <h3 id="ortho-t-dossier" class="ortho-nom-dossier" tabindex="-1">${esc(nomDuDossier(d, rang))}</h3>
-                <p class="ortho-ligne-detail" id="ortho-dossier-detail">${_daHTML(d)}${esc(MOTS.dossierOuvertLe(dateEnMots(d.dateOuverture)))}</p>
+                <p class="ortho-ligne-detail" id="ortho-dossier-detail">${_daHTML(d)}${esc(M().dossierOuvertLe(dateEnMots(d.dateOuverture)))}</p>
             </section>
             ${_blocEpisodeHTML(lu, range, _formulaireDuDossierHTML(range, lu))}
-            <section class="ortho-bloc" aria-labelledby="ortho-t-processus"><h3 id="ortho-t-processus" class="ortho-sous-titre">${esc(MOTS.titreProcessus)}</h3>${_processusHTML(lu)}</section>
+            <section class="ortho-bloc" aria-labelledby="ortho-t-processus"><h3 id="ortho-t-processus" class="ortho-sous-titre">${esc(M().titreProcessus)}</h3>${_processusHTML(lu)}</section>
+            ${_estCentreAide() ? '' : _relevesHTML(range, d.id)}
             ${_episodesFermesHTML(lu, range)}`;
+    }
+
+    /* ---------- Lot 4 (10 déc. 2026) : les codes d'une copie, le relevé, le diagnostic erreurs-mots ---------- */
+
+    /** Le rapport au total d'un diagnostic, en mots : « 1 erreur aux N mots », ou « Aucune erreur sur N mots ». */
+    function _rapportEnMots(d) {
+        return d.motsParErreur === null ? M().aucuneErreur(d.mots) : M().unErreurAux(d.motsParErreur);
+    }
+
+    /** Le geste d'un relevé : « Annuler », puis le second geste ; annulé, le mot le dit. */
+    function _gesteDeReleveHTML(id, annule) {
+        if (annule) return `<span class="ortho-etiquette-annulee">${esc(M().annulee)}</span>`;
+        if (_annulation === id) {
+            return `<span class="ortho-trace-gestes"><button type="button" class="btn btn-secondaire" id="ortho-confirmer-${esc(id)}" data-action="VueOrthopedagogie.confirmerAnnulationReleve" data-param="${esc(id)}">${esc(M().confirmerAnnulation)}</button>
+                <button type="button" class="btn" data-action="VueOrthopedagogie.garder">${esc(M().garder)}</button></span>`;
+        }
+        return `<span class="ortho-trace-gestes"><button type="button" class="ortho-lien" data-action="VueOrthopedagogie.demanderAnnulation" data-param="${esc(id)}">${esc(M().annuler)}</button></span>`;
+    }
+
+    /**
+     * Le détail d'un diagnostic, en UN tableau (les colonnes s'alignent) : par code (chaque code de la grille du moment,
+     * 0 compris), puis, s'il y en a, par famille nommée. Le titre du repli dit déjà « Par code » : la légende du tableau
+     * est pour le lecteur d'écran.
+     */
+    function _detailDiagnosticHTML(d) {
+        const ligne = (attr, tete, nom, nombre, rapport) => `<tr ${attr}><th scope="row">${tete}</th><td>${nom}</td><td>${esc(M().foisCode(nombre))}</td><td>${rapport === null ? '' : esc(M().unErreurAux(rapport))}</td></tr>`;
+        const codes = d.parCode.map(c => ligne(`data-code-compte="${esc(c.codeId)}"`, `<span class="ortho-code-pastille">${esc(c.code)}</span>`, esc(c.nom), c.nombre, c.motsParErreur)).join('');
+        const familles = d.parFamille.map(f => ligne('data-famille-compte', '', esc(f.famille), f.nombre, f.motsParErreur)).join('');
+        return `<table class="ortho-table-codes"><caption class="u-lecteur-ecran">${esc(M().parCode)}</caption><tbody>${codes}</tbody>
+            ${familles ? `<tbody class="ortho-table-familles"><tr><th scope="rowgroup" colspan="4" class="ortho-libelle-discret">${esc(M().parFamille)}</th></tr>${familles}</tbody>` : ''}</table>`;
+    }
+
+    /** « Copies relevées » : les relevés du dossier, du plus récent au plus ancien ; le rapport au total à côté du seuil. */
+    function _relevesHTML(range, dossierId) {
+        const lus = DS().relevesDuDossier(range, dossierId);
+        const corps = lus.length ? `<ol class="ortho-journal" id="ortho-liste-releves">${lus.map(x => {
+            const r = x.releve, d = x.diagnostic;
+            return `<li class="ortho-journal-entree ortho-releve${x.annule ? ' ortho-trace-annulee' : ''}" data-releve="${esc(r.id)}">
+                <div class="ortho-trace-tete"><span class="ortho-trace-date">${esc(dateEnMots(r.date))}</span>
+                    <span class="ortho-ligne-detail">${esc(M().motsEtErreurs(d.mots, d.erreurs))}</span>${_gesteDeReleveHTML(r.id, x.annule)}</div>
+                <p class="ortho-rapport"><span class="ortho-libelle-discret">${esc(M().diagnosticLibelle)}</span>
+                    <strong class="ortho-rapport-total">${esc(_rapportEnMots(d))}</strong>
+                    <span class="ortho-rapport-seuil">${esc(M().seuil(d.seuil))}</span></p>
+                ${r.remarque ? `<p class="ortho-trace-texte">${esc(r.remarque)}</p>` : ''}
+                ${_repliHTML('releve-' + r.id, esc(M().parCode), _detailDiagnosticHTML(d), 'ortho-releve-detail')}</li>`;
+        }).join('')}</ol>` : `<p class="ortho-vide">${esc(M().aucunReleve)}</p>`;
+        return `<section class="ortho-bloc" id="ortho-releves" aria-labelledby="ortho-t-releves"><h3 id="ortho-t-releves" class="ortho-sous-titre">${esc(M().titreReleves)}</h3>${corps}</section>`;
+    }
+
+    /** Le formulaire du relevé : la séance (facultative) ou la date, le nombre de mots, le compte de chaque code, une remarque. */
+    function _formulaireReleveHTML(range, lu) {
+        const f = _formulaire;
+        const codes = DS().codesDuService(range);
+        if (!codes.length) {
+            return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-releve"><h4 class="ortho-titre-partie" id="ortho-t-form">${esc(M().titreReleve)}</h4>
+                <p class="ortho-vide">${esc(M().sansCodesReleve)}</p>
+                <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.aller" data-param="codes">${esc(M().allerCodes)}</button>
+                    <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(M().fermer)}</button></div></div>`;
+        }
+        const seances = DS().seancesDuDossier(lu.dossier).map(x => x.seance).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        const menu = seances.length ? `<div class="groupe-form"><label for="ortho-releve-seance">${esc(M().champSeanceReleve)}</label>
+            <select id="ortho-releve-seance" class="controle-form"><option value="">${esc(M().aucuneSeanceReleve)}</option>
+                ${seances.map(x => `<option value="${esc(x.id)}"${f.seanceId === x.id ? ' selected' : ''}>${esc(M().seanceDu(dateEnMots(x.date)))}</option>`).join('')}</select></div>` : '';
+        const comptes = codes.map(c => `<label class="ortho-compte"><span class="ortho-code-pastille">${esc(c.code)}</span> <span class="ortho-compte-nom">${esc(c.nom)}</span>
+                <input type="number" class="controle-form ortho-champ-compte" min="0" max="${DS().COMPTE_MAX}" step="1" inputmode="numeric" data-ortho-compte="${esc(c.id)}" value="${esc(f.comptes[c.id] == null ? '' : f.comptes[c.id])}" placeholder="0"></label>`).join('');
+        return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-releve"><h4 class="ortho-titre-partie" id="ortho-t-form">${esc(M().titreReleve)}</h4>
+            ${menu}
+            <div class="groupe-form"><label for="ortho-releve-date">${esc(M().champDate)}</label>
+                <input type="date" id="ortho-releve-date" class="controle-form ortho-champ-date" value="${esc(f.date)}"></div>
+            <div class="groupe-form"><label for="ortho-releve-mots">${esc(M().champMots)}</label>
+                <input type="number" id="ortho-releve-mots" class="controle-form ortho-champ-compte" min="1" max="${DS().MOTS_MAX}" step="1" inputmode="numeric" value="${esc(f.mots)}"></div>
+            <fieldset class="ortho-comptes"><legend>${esc(M().champComptes)}</legend>${comptes}</fieldset>
+            <div class="groupe-form"><label for="ortho-releve-remarque">${esc(M().champRemarqueReleve)}</label>
+                <textarea id="ortho-releve-remarque" class="controle-form" rows="2" maxlength="${DS().LONGUEUR_REMARQUE_RELEVE}">${esc(f.remarque)}</textarea></div>
+            <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.enregistrerReleve">${esc(M().boutonReleve)}</button>
+                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(M().fermer)}</button></div></div>`;
+    }
+
+    /** Les lignes de la grille et le seuil : le brouillon s'il y en a un, sinon ce qui est rangé. */
+    function _lignesCodes(range) {
+        if (_codesBrouillon) return _codesBrouillon;
+        return { lignes: DS().codesDuService(range).map(c => ({ id: c.id, code: c.code, nom: c.nom, famille: c.famille || '' })), seuil: String(DS().seuilDuService(range)) };
+    }
+
+    /** « Codes » : la grille de codes du service (un code, un nom, une famille facultative) et le seuil du diagnostic. */
+    function _ecranCodesHTML(range) {
+        const b = _lignesCodes(range);
+        const lignes = b.lignes.map((c, i) => `<li class="ortho-niveau-ligne ortho-code-ligne"><span class="ortho-libelle-discret">${esc(M().codeRang(i + 1))}</span>
+            <label class="ortho-niveau-champ ortho-niveau-code"><span>${esc(M().champCodeCopie)}</span><input type="text" class="controle-form" data-ortho-code-copie="${i}" data-ortho-id="${esc(c.id || '')}" maxlength="${DS().LONGUEUR_CODE_COPIE}" autocapitalize="characters" spellcheck="false" value="${esc(c.code)}"></label>
+            <label class="ortho-niveau-champ ortho-niveau-nom"><span>${esc(M().champNomCode)}</span><input type="text" class="controle-form" data-ortho-nom-code="${i}" maxlength="${DS().LONGUEUR_NOM_CODE}" value="${esc(c.nom)}"></label>
+            <label class="ortho-niveau-champ ortho-code-famille"><span>${esc(M().champFamille)}</span><input type="text" class="controle-form" data-ortho-famille="${i}" maxlength="${DS().LONGUEUR_FAMILLE}" value="${esc(c.famille)}"></label>
+            <button type="button" class="btn" data-action="VueOrthopedagogie.retirerCode" data-param="c${i}">${esc(M().retirer)}</button></li>`).join('');
+        return `<section class="ortho-bloc" aria-labelledby="ortho-t-codes"><h3 id="ortho-t-codes" class="ortho-sous-titre" tabindex="-1">${esc(M().titreCodes)}</h3>
+                <p class="ortho-intro">${esc(M().introCodes)}</p>
+                ${b.lignes.length ? `<ol class="ortho-echelle" id="ortho-codes">${lignes}</ol>` : `<p class="ortho-vide">${esc(M().aucunCode)}</p>`}
+                <div class="ortho-gestes"><button type="button" class="btn" id="ortho-btn-ajouter-code" data-action="VueOrthopedagogie.ajouterCode">${esc(M().ajouterCode)}</button></div>
+                <div class="groupe-form ortho-seuil"><label for="ortho-seuil">${esc(M().champSeuil)}</label>
+                    <span class="ortho-seuil-ligne"><span>${esc(M().seuilAvant)}</span>
+                    <input type="number" id="ortho-seuil" class="controle-form ortho-champ-compte" min="1" max="${DS().SEUIL_MAX}" step="1" inputmode="numeric" value="${esc(b.seuil)}" aria-describedby="ortho-aide-seuil">
+                    <span>${esc(M().seuilApres)}</span></span>
+                    <p class="ortho-aide" id="ortho-aide-seuil">${esc(M().aideSeuil)}</p></div>
+                <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.enregistrerCodes">${esc(M().boutonCodes)}</button></div></section>`;
     }
 
     /* ---------- Les trois écrans de « Réglages du service » : « Processus », « Échelle », « Interventions » ---------- */
@@ -611,33 +887,33 @@
         const cibles = DS().processusDe(range);
         const f = (_formulaire && _formulaire.type === 'processus') ? _formulaire : null;
         const liste = cibles.map(c => `<li class="ortho-ligne" data-processus="${esc(c.id)}"><span class="ortho-ligne-nom">${esc(c.etiquette)}</span>
-            <span class="ortho-ligne-detail">${esc(MOTS.compteCriteres(c.criteres.length))}</span>
-            <button type="button" class="btn" data-action="VueOrthopedagogie.ouvrirProcessus" data-param="${esc(c.id)}">${esc(MOTS.modifier)}</button></li>`).join('');
+            <span class="ortho-ligne-detail">${esc(M().compteCriteres(c.criteres.length))}</span>
+            <button type="button" class="btn" data-action="VueOrthopedagogie.ouvrirProcessus" data-param="${esc(c.id)}">${esc(M().modifier)}</button></li>`).join('');
         const formulaire = f ? `<div class="ortho-formulaire" id="ortho-form-processus">
-            <div class="groupe-form"><label for="ortho-processus-nom">${esc(MOTS.champNomProcessus)}</label>
+            <div class="groupe-form"><label for="ortho-processus-nom">${esc(M().champNomProcessus)}</label>
                 <input type="text" id="ortho-processus-nom" class="controle-form" maxlength="${DS().LONGUEUR_ETIQUETTE}" value="${esc(f.etiquette)}"></div>
-            <div class="groupe-form"><label for="ortho-processus-criteres">${esc(MOTS.champCriteresProcessus)}</label>
+            <div class="groupe-form"><label for="ortho-processus-criteres">${esc(M().champCriteresProcessus)}</label>
                 <textarea id="ortho-processus-criteres" class="controle-form" rows="4">${esc(f.criteres)}</textarea></div>
-            <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.enregistrerProcessus">${esc(MOTS.boutonProcessus)}</button>
-                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.fermer)}</button></div></div>`
-            : `<div class="ortho-gestes"><button type="button" class="btn btn-principal" id="ortho-btn-processus" data-action="VueOrthopedagogie.ouvrirProcessus">${esc(MOTS.ajouterProcessus)}</button></div>`;
-        return `<section class="ortho-bloc" aria-labelledby="ortho-t-proc"><h3 id="ortho-t-proc" class="ortho-sous-titre">${esc(MOTS.titreProcessus)}</h3>
-                <p class="ortho-intro">${esc(MOTS.introProcessus)}</p>
+            <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.enregistrerProcessus">${esc(M().boutonProcessus)}</button>
+                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(M().fermer)}</button></div></div>`
+            : `<div class="ortho-gestes"><button type="button" class="btn btn-principal" id="ortho-btn-processus" data-action="VueOrthopedagogie.ouvrirProcessus">${esc(M().ajouterProcessus)}</button></div>`;
+        return `<section class="ortho-bloc" aria-labelledby="ortho-t-proc"><h3 id="ortho-t-proc" class="ortho-sous-titre">${esc(M().titreProcessus)}</h3>
+                <p class="ortho-intro">${esc(M().introProcessus)}</p>
                 ${cibles.length ? `<ul class="ortho-liste" id="ortho-liste-processus">${liste}</ul>` : ''}${formulaire}</section>`;
     }
 
     function _ecranEchelleHTML(range) {
         const lignes = _lignesEchelle(range);
-        const echelle = lignes.map((n, i) => `<li class="ortho-niveau-ligne"><span class="ortho-libelle-discret">${esc(MOTS.niveauRang(i + 1))}</span>
-            <label class="ortho-niveau-champ ortho-niveau-code"><span>${esc(MOTS.champCode)}</span><input type="text" class="controle-form" data-ortho-code="${i}" maxlength="${DS().LONGUEUR_CODE}" value="${esc(n.code)}"></label>
-            <label class="ortho-niveau-champ ortho-niveau-nom"><span>${esc(MOTS.champNom)}</span><input type="text" class="controle-form" data-ortho-nom="${i}" maxlength="${DS().LONGUEUR_NOM_NIVEAU}" value="${esc(n.nom)}"></label>
-            <button type="button" class="btn" data-action="VueOrthopedagogie.retirerNiveau" data-param="n${i}">${esc(MOTS.retirer)}</button></li>`).join('');
-        return `<section class="ortho-bloc" aria-labelledby="ortho-t-ech"><h3 id="ortho-t-ech" class="ortho-sous-titre">${esc(MOTS.titreEchelle)}</h3>
-                <p class="ortho-intro">${esc(MOTS.introEchelle)}</p>
-                ${range.propose ? `<p class="ortho-aide">${esc(MOTS.echelleProposee)}</p>` : ''}
+        const echelle = lignes.map((n, i) => `<li class="ortho-niveau-ligne"><span class="ortho-libelle-discret">${esc(M().niveauRang(i + 1))}</span>
+            <label class="ortho-niveau-champ ortho-niveau-code"><span>${esc(M().champCode)}</span><input type="text" class="controle-form" data-ortho-code="${i}" maxlength="${DS().LONGUEUR_CODE}" value="${esc(n.code)}"></label>
+            <label class="ortho-niveau-champ ortho-niveau-nom"><span>${esc(M().champNom)}</span><input type="text" class="controle-form" data-ortho-nom="${i}" maxlength="${DS().LONGUEUR_NOM_NIVEAU}" value="${esc(n.nom)}"></label>
+            <button type="button" class="btn" data-action="VueOrthopedagogie.retirerNiveau" data-param="n${i}">${esc(M().retirer)}</button></li>`).join('');
+        return `<section class="ortho-bloc" aria-labelledby="ortho-t-ech"><h3 id="ortho-t-ech" class="ortho-sous-titre">${esc(M().titreEchelle)}</h3>
+                <p class="ortho-intro">${esc(M().introEchelle)}</p>
+                ${range.propose ? `<p class="ortho-aide">${esc(M().echelleProposee)}</p>` : ''}
                 <ol class="ortho-echelle" id="ortho-echelle">${echelle}</ol>
-                <div class="ortho-gestes"><button type="button" class="btn" data-action="VueOrthopedagogie.ajouterNiveau">${esc(MOTS.ajouterNiveau)}</button>
-                    <button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.enregistrerEchelle">${esc(MOTS.boutonEchelle)}</button></div></section>`;
+                <div class="ortho-gestes"><button type="button" class="btn" data-action="VueOrthopedagogie.ajouterNiveau">${esc(M().ajouterNiveau)}</button>
+                    <button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.enregistrerEchelle">${esc(M().boutonEchelle)}</button></div></section>`;
     }
 
     /**
@@ -650,35 +926,69 @@
         const lignes = usages.map((u, i) => {
             const ouvert = f && f.rang === i;
             const corps = ouvert ? `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-nom">
-                    <div class="groupe-form"><label for="ortho-nom-corrige">${esc(MOTS.champNomCorrige(u.nom))}</label>
+                    <div class="groupe-form"><label for="ortho-nom-corrige">${esc(M().champNomCorrige(u.nom))}</label>
                         <input type="text" id="ortho-nom-corrige" class="controle-form" maxlength="${DS().LONGUEUR_NOM_INTERVENTION}" value="${esc(f.nom)}" aria-describedby="ortho-aide-nom"></div>
-                    <p class="ortho-aide" id="ortho-aide-nom">${esc(MOTS.aideCorriger)}</p>
-                    <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.enregistrerNom">${esc(MOTS.boutonNom)}</button>
-                        <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(MOTS.fermer)}</button></div></div>`
-                : `<button type="button" class="btn" id="ortho-corriger-${i}" data-action="VueOrthopedagogie.ouvrirNom" data-param="n${i}">${esc(MOTS.corrigerNom)}</button>`;
+                    <p class="ortho-aide" id="ortho-aide-nom">${esc(M().aideCorriger)}</p>
+                    <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.enregistrerNom">${esc(M().boutonNom)}</button>
+                        <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(M().fermer)}</button></div></div>`
+                : `<button type="button" class="btn" id="ortho-corriger-${i}" data-action="VueOrthopedagogie.ouvrirNom" data-param="n${i}">${esc(M().corrigerNom)}</button>`;
             return `<li class="ortho-ligne${ouvert ? ' ortho-ligne-ouverte' : ''}" data-intervention-banque="${i}"><span class="ortho-ligne-nom">${esc(u.nom)}</span>
-                <span class="ortho-ligne-detail">${esc(MOTS.usage(u.interventions, u.dossiers))}</span>${corps}</li>`;
+                <span class="ortho-ligne-detail">${esc(M().usage(u.interventions, u.dossiers))}</span>${corps}</li>`;
         }).join('');
-        return `<section class="ortho-bloc" aria-labelledby="ortho-t-banque"><h3 id="ortho-t-banque" class="ortho-sous-titre" tabindex="-1">${esc(MOTS.sousInterventions)}</h3>
-                <p class="ortho-intro">${esc(MOTS.introInterventions)}</p>
-                ${usages.length ? `<ul class="ortho-liste" id="ortho-banque">${lignes}</ul>` : `<p class="ortho-vide">${esc(MOTS.aucuneInterventionBanque)}</p>`}</section>`;
+        return `<section class="ortho-bloc" aria-labelledby="ortho-t-banque"><h3 id="ortho-t-banque" class="ortho-sous-titre" tabindex="-1">${esc(M().sousInterventions)}</h3>
+                <p class="ortho-intro">${esc(M().introInterventions)}</p>
+                ${usages.length ? `<ul class="ortho-liste" id="ortho-banque">${lignes}</ul>` : `<p class="ortho-vide">${esc(M().aucuneInterventionBanque)}</p>`}</section>`;
+    }
+
+    /**
+     * « Cours » (centre d'aide, lot C) : la courte liste des cours d'où viennent les élèves. On y ajoute un cours, on y
+     * renomme un cours ; rien ne s'y retire (un cours choisi dans un dossier garde son identité).
+     */
+    function _ecranCoursHTML(range) {
+        const liste = DS().coursElevesDe(range);
+        const f = (_formulaire && _formulaire.type === 'cours') ? _formulaire : null;
+        const formulaire = (id) => `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-cours">
+                <div class="groupe-form"><label for="ortho-cours-nom">${esc(M().champNomCours)}</label>
+                    <input type="text" id="ortho-cours-nom" class="controle-form" maxlength="${DS().LONGUEUR_COURS_ELEVE}" value="${esc(f.nom)}" aria-describedby="ortho-aide-cours"></div>
+                <p class="ortho-aide" id="ortho-aide-cours">${esc(M().aideNomCours)}</p>
+                <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.enregistrerCours">${esc(M().boutonCours)}</button>
+                    <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(M().fermer)}</button></div></div>`;
+        const lignes = liste.map((c, i) => {
+            const ouvert = f && f.id === c.id;
+            return `<li class="ortho-ligne${ouvert ? ' ortho-ligne-ouverte' : ''}" data-cours-eleve="${esc(c.id)}"><span class="ortho-ligne-nom">${esc(c.nom)}</span>
+                ${ouvert ? formulaire(c.id) : `<button type="button" class="btn" id="ortho-renommer-cours-${i}" data-action="VueOrthopedagogie.ouvrirCours" data-param="${esc(c.id)}">${esc(M().renommer)}</button>`}</li>`;
+        }).join('');
+        const ajout = (f && !f.id) ? formulaire(null)
+            : `<div class="ortho-gestes"><button type="button" class="btn btn-principal" id="ortho-btn-cours" data-action="VueOrthopedagogie.ouvrirCours">${esc(M().ajouterCours)}</button></div>`;
+        return `<section class="ortho-bloc" aria-labelledby="ortho-t-cours"><h3 id="ortho-t-cours" class="ortho-sous-titre" tabindex="-1">${esc(M().titreCours)}</h3>
+                <p class="ortho-intro">${esc(M().introCours)}</p>
+                ${liste.length ? `<ul class="ortho-liste" id="ortho-liste-cours">${lignes}</ul>` : `<p class="ortho-vide">${esc(M().aucunCours)}</p>`}${ajout}</section>`;
     }
 
     /** Le HTML de la vue pour un service lu (`requetes.service()`), ou le mot « aucun service ». */
+    /** Le corps de l'écran courant (`_ecran`, déjà ramené à un écran qui existe par `construireHTML`). */
+    function _corpsHTML(service, range) {
+        if (_ecran === 'accueil') {
+            return window.AccueilOrtho.construire(service, range, { esc, decalage: _semaine, nom: (d) => nomDuDossier(d, range.dossiers.indexOf(d) + 1),
+                centreAide: _estCentreAide(), trimestreId: _trimestreCale() });
+        }
+        const ecrans = { dossier: () => _ecranDossierHTML(service, range), processus: () => _ecranProcessusHTML(range), echelle: () => _ecranEchelleHTML(range), codes: () => _ecranCodesHTML(range),
+            interventions: () => _ecranInterventionsHTML(range), cours: () => _ecranCoursHTML(range) };
+        return (ecrans[_ecran] || (() => _ecranDossiersHTML(service, range)))();
+    }
+
     function construireHTML() {
+        _suivreType();
         const service = _service();
-        if (!service || !service.coursId) return `<div class="ortho-page"><p class="ortho-vide">${esc(MOTS.sansService)}</p></div>`;
+        if (!service || !service.coursId) return `<div class="ortho-page"><p class="ortho-vide">${esc(M().sansService)}</p></div>`;
         const range = DS().lireService(service.coursId);
         if (_ecran === 'dossier' && !range.dossiers.some(d => d.id === _dossierId)) { _ecran = 'dossiers'; _dossierId = null; _formulaire = null; }
         // L'accueil ouvre la vue ; sans son module, ou tant que le service n'a aucun dossier (l'accueil
         // n'aurait rien à montrer, et c'est dans « Dossiers » qu'on crée le premier), la vue s'ouvre sur « Dossiers ».
         if (_ecran === 'accueil' && (!window.AccueilOrtho || !range.dossiers.length)) _ecran = 'dossiers';
-        const corps = _ecran === 'accueil' ? window.AccueilOrtho.construire(service, range, { esc, decalage: _semaine, nom: (d) => nomDuDossier(d, range.dossiers.indexOf(d) + 1) })
-            : _ecran === 'dossier' ? _ecranDossierHTML(service, range)
-            : _ecran === 'processus' ? _ecranProcessusHTML(range)
-            : _ecran === 'echelle' ? _ecranEchelleHTML(range)
-            : _ecran === 'interventions' ? _ecranInterventionsHTML(range)
-            : _ecranDossiersHTML(service, range);
+        if (_ecran === 'cours' && !_estCentreAide()) { _ecran = 'processus'; _formulaire = null; }
+        if (_ecran === 'codes' && _estCentreAide()) { _ecran = 'processus'; _formulaire = null; }   // « Codes » n'existe qu'aux services adaptés (lot B)   // « Cours » n'existe qu'au centre d'aide
+        const corps = _corpsHTML(service, range);
         // `data-ortho-ecran` et `data-ortho-formulaire` : le TYPE d'écran, lu par le journal du rapport « Signaler » (js/rapport-bug.js). Des mots de code, jamais une donnée.
         return `<div class="ortho-page" data-ortho-ecran="${esc(_ecran)}" data-ortho-formulaire="${esc(_formulaire ? _formulaire.type : '')}">${_enteteHTML(service)}${_messageHTML()}${corps}</div>`;
     }
@@ -697,14 +1007,15 @@
 
     /** Les deux rangées du bandeau (fournies par l'hôte). `dansLaVue` : faux quand l'Aide est à l'écran à la place de la vue. */
     function _rendreBarres(dansLaVue) {
+        _suivreType();
         const b = (_requetes && typeof _requetes.barres === 'function') ? (_requetes.barres() || {}) : {};
         const avecService = !!(_service() && _service().coursId);
         if (b.haut) {
             b.haut.innerHTML = avecService ? construireNavigationHTML(dansLaVue) : '';   // security-ok: mots fixes de la vue, échappés (`esc`)
-            b.haut.setAttribute('aria-label', MOTS.navigation);
+            b.haut.setAttribute('aria-label', M().navigation);
         }
         if (b.bas) {
-            b.bas.setAttribute('aria-label', MOTS.ongletReglages);
+            b.bas.setAttribute('aria-label', M().ongletReglages);
             const html = avecService ? construireSousNavigationHTML(dansLaVue) : '';
             b.bas.innerHTML = html;   // security-ok: mots fixes de la vue, échappés (`esc`)
             b.bas.hidden = html === '';
@@ -721,13 +1032,16 @@
     function _valeur(id) { const el = _hote && _hote.querySelector('#' + id); return el ? el.value : ''; }
 
     /** Le résultat d'une écriture : son motif s'il y en a un, sinon le mot commun de l'échec. */
-    function _direRefus(r) { _dire('erreur', (r && r.motif) || MOTS.echec); }
+    function _direRefus(r) {
+        const motif = r && r.motif;
+        _dire('erreur', (motif && _estCentreAide() && _motifsCentreAide().get(motif)) || motif || M().echec);
+    }
 
     function aller(ecran) {
-        _ecran = ecran === 'accueil' ? 'accueil' : ECRANS_REGLAGES.indexOf(ecran) !== -1 ? ecran : 'dossiers';
+        _ecran = ecran === 'accueil' ? 'accueil' : _ecransReglages().indexOf(ecran) !== -1 ? ecran : 'dossiers';
         _semaine = 0;
         if (_requetes && typeof _requetes.montrer === 'function') _requetes.montrer();
-        _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null;
+        _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null; _codesBrouillon = null;
         _focus = 'ortho-titre';
         rendre();
         window.scrollTo(0, 0);
@@ -753,10 +1067,10 @@
         const range = DS().lireService(service.coursId);
         const eleve = elevesSansDossier(service.eleves, range.dossiers)[Number(String(param).slice(1))];
         if (!eleve) return;
-        const r = await DS().ouvrirDossier(service.coursId, eleve);
+        const r = await DS().ouvrirDossier(service.coursId, eleve, _calage());
         if (!r.ok) { _direRefus(r); rendre(); return; }
         _ecran = 'dossier'; _dossierId = r.dossier.id; _formulaire = null;
-        _dire('succes', MOTS.faitDossier);
+        _dire('succes', M().faitDossier);
         _focus = 'ortho-t-dossier';
         rendre();
         window.scrollTo(0, 0);
@@ -773,10 +1087,10 @@
         _formulaire.date = _valeur('ortho-seance-date');
         _formulaire.description = _valeur('ortho-seance-description');
         _formulaire.interventionId = _valeur('ortho-seance-intervention');
-        const r = await DS().inscrireSeance(_coursId(), _dossierId, _formulaire);
+        const r = await DS().inscrireSeance(_coursId(), _dossierId, _formulaire, _calage());
         if (!r.ok) { _direRefus(r); _focus = 'ortho-seance-description'; rendre(); return; }
         _formulaire = null;
-        _dire('succes', r.ouvertDOffice ? MOTS.faitSeanceEpisode : MOTS.faitSeance);
+        _dire('succes', r.ouvertDOffice ? M().faitSeanceEpisode : M().faitSeance);
         _focus = 'ortho-t-dossier';
         rendre();
     }
@@ -816,12 +1130,12 @@
         _formulaire.date = _valeur('ortho-date-unique');
         const id = _formulaire.episodeId;
         const r = await DS().fermerEpisode(_coursId(), _dossierId, id, _formulaire.date, dateEnMots);
-        _conclure(r, MOTS.faitFermer);
+        _conclure(r, M().faitFermer);
     }
 
     async function rouvrirEpisode(episodeId) {
         const r = await DS().rouvrirEpisode(_coursId(), _dossierId, String(episodeId));
-        _conclure(r, MOTS.faitRouvrir, 'ortho-t-dossier');
+        _conclure(r, M().faitRouvrir, 'ortho-t-dossier');
     }
 
     function ouvrirNouvelEpisode() { _ouvrirDate('ouvrirEpisode'); }
@@ -829,13 +1143,13 @@
     async function ouvrirEpisode() {
         if (!_formulaire || _formulaire.type !== 'ouvrirEpisode') return;
         _formulaire.date = _valeur('ortho-date-unique');
-        _conclure(await DS().ouvrirEpisode(_coursId(), _dossierId, _formulaire.date), MOTS.faitOuvrirEpisode);
+        _conclure(await DS().ouvrirEpisode(_coursId(), _dossierId, _formulaire.date), M().faitOuvrirEpisode);
     }
 
     /* ---------- Lot 2 : l'intervention ---------- */
 
     function ouvrirIntervention() {
-        _formulaire = { type: 'intervention', nom: '', besoin: '', debut: DS().dateDuJour(), fin: '' };
+        _formulaire = { type: 'intervention', nom: '', besoin: '', besoinsIds: [], debut: DS().dateDuJour(), fin: '' };
         _message = null; _annulation = null; _focus = 'ortho-intervention-nom';
         rendre();
     }
@@ -844,6 +1158,7 @@
         const f = _formulaire;
         f.nom = _valeur('ortho-intervention-nom');
         f.besoin = _valeur('ortho-intervention-besoin');
+        f.besoinsIds = Array.from(_hote.querySelectorAll('[data-ortho-besoin]')).filter(c => c.checked).map(c => c.getAttribute('data-ortho-besoin'));
         f.debut = _valeur('ortho-intervention-debut');
         f.fin = _valeur('ortho-intervention-fin');
     }
@@ -861,7 +1176,7 @@
     async function ajouterIntervention() {
         if (!_formulaire || _formulaire.type !== 'intervention') return;
         _lireIntervention();
-        _conclure(await DS().ajouterIntervention(_coursId(), _dossierId, _formulaire), MOTS.faitIntervention, 'ortho-intervention-nom');
+        _conclure(await DS().ajouterIntervention(_coursId(), _dossierId, _formulaire, _calage()), M().faitIntervention, 'ortho-intervention-nom');
     }
 
     function _interventionDuDossier(id) {
@@ -879,11 +1194,11 @@
     async function terminerIntervention() {
         if (!_formulaire || _formulaire.type !== 'terminer') return;
         _formulaire.date = _valeur('ortho-date-unique');
-        _conclure(await DS().terminerIntervention(_coursId(), _dossierId, _formulaire.id, _formulaire.date), MOTS.faitTerminer);
+        _conclure(await DS().terminerIntervention(_coursId(), _dossierId, _formulaire.id, _formulaire.date), M().faitTerminer);
     }
 
     async function reprendreIntervention(id) {
-        _conclure(await DS().reprendreIntervention(_coursId(), _dossierId, String(id)), MOTS.faitReprendre, 'ortho-t-dossier');
+        _conclure(await DS().reprendreIntervention(_coursId(), _dossierId, String(id)), M().faitReprendre, 'ortho-t-dossier');
     }
 
     /** Le menu d'une séance déjà inscrite : la rattacher à une intervention de son épisode, ou la détacher. */
@@ -891,7 +1206,7 @@
         const interventionId = (el && el.value) || null;
         const intervention = interventionId ? _interventionDuDossier(interventionId) : null;
         const r = await DS().rattacherSeance(_coursId(), _dossierId, String(seanceId), interventionId);
-        if (!r.ok) _direRefus(r); else _dire('succes', intervention ? MOTS.faitRattacher(intervention.nom) : MOTS.faitDetacher);
+        if (!r.ok) _direRefus(r); else _dire('succes', intervention ? M().faitRattacher(intervention.nom) : M().faitDetacher);
         _formulaire = null;
         _focus = 'ortho-rattacher-' + String(seanceId);
         rendre();
@@ -930,15 +1245,15 @@
         _lireObservation();
         const f = _formulaire;
         // Le menu « Niveau » part sans choix : inscrire demande un niveau, ou « Aucun niveau, une simple remarque », dit exprès.
-        if (f.cibleId && f.niveau === '') { _dire('erreur', MOTS.niveauRequis); _focus = 'ortho-observation-niveau'; rendre(); return; }
+        if (f.cibleId && f.niveau === '') { _dire('erreur', M().niveauRequis); _focus = 'ortho-observation-niveau'; rendre(); return; }
         const service = DS().lireService(_coursId());
         const dossier = service.dossiers.find(d => d.id === _dossierId);
         const seance = (f.seanceId && dossier) ? (DS().seancesDuDossier(dossier).find(x => x.seance.id === f.seanceId) || {}).seance : null;
         const r = await DS().inscrireObservation(_coursId(), { dossierId: _dossierId, cibleId: f.cibleId, niveau: f.niveau === SANS_NIVEAU ? null : f.niveau,
-            noteBreve: f.noteBreve, reponses: f.reponses, date: seance ? seance.date : f.date, seanceId: seance ? seance.id : null });
+            noteBreve: f.noteBreve, reponses: f.reponses, date: seance ? seance.date : f.date, seanceId: seance ? seance.id : null }, _calage());
         if (!r.ok) { _direRefus(r); _focus = 'ortho-observation-processus'; rendre(); return; }
         _formulaire = null;
-        _dire('succes', MOTS.faitObservation);
+        _dire('succes', M().faitObservation);
         _focus = 'ortho-t-dossier';
         rendre();
     }
@@ -962,15 +1277,47 @@
         const r = await DS().corrigerNomIntervention(_coursId(), f.ancien, f.nom);
         if (!r.ok) { _direRefus(r); _focus = 'ortho-nom-corrige'; rendre(); return; }
         _formulaire = null;
-        _dire('succes', MOTS.faitNom(r.corrigees));
+        _dire('succes', M().faitNom(r.corrigees));
         _focus = 'ortho-t-banque';
+        rendre();
+    }
+
+    /* ---------- Centre d'aide, lot C : les cours des élèves ---------- */
+
+    /** Le menu du dossier : le cours de l'élève ce trimestre, ou « Non précisé ». Écrit au choix, comme le menu d'une séance. */
+    async function poserCoursEleve(el) {
+        const id = (el && el.value) || null;
+        const r = await DS().poserCoursEleve(_coursId(), _dossierId, id, _calage());
+        if (!r.ok) _direRefus(r);
+        else _dire('succes', id ? M().faitCoursEleve(DS().nomDuCoursEleve(DS().lireService(_coursId()), id)) : M().faitCoursEleveRetire);
+        _focus = 'ortho-cours-eleve';
+        rendre();
+    }
+
+    /** `id` : le cours à renommer ; absent (ou l'élément cliqué) : un cours neuf. */
+    function ouvrirCours(id) {
+        const cours = (typeof id === 'string') ? DS().coursElevesDe(DS().lireService(_coursId())).find(c => c.id === id) : null;
+        _formulaire = { type: 'cours', id: cours ? cours.id : null, nom: cours ? cours.nom : '' };
+        _message = null; _focus = 'ortho-cours-nom';
+        rendre();
+    }
+
+    async function enregistrerCours() {
+        if (!_formulaire || _formulaire.type !== 'cours') return;
+        _formulaire.nom = _valeur('ortho-cours-nom');
+        const r = await DS().enregistrerCoursEleve(_coursId(), _formulaire);
+        if (!r.ok) { _direRefus(r); _focus = 'ortho-cours-nom'; rendre(); return; }
+        _formulaire = null;
+        _dire('succes', M().faitCours);
+        _focus = 'ortho-btn-cours';
         rendre();
     }
 
     function fermerFormulaire() {
         const nom = (_formulaire && _formulaire.type === 'nom') ? _formulaire : null;
+        const cours = !!(_formulaire && _formulaire.type === 'cours');
         _formulaire = null; _message = null;
-        _focus = _ecran === 'dossier' ? 'ortho-t-episode' : nom ? 'ortho-corriger-' + nom.rang : 'ortho-btn-processus';
+        _focus = _ecran === 'dossier' ? 'ortho-t-episode' : nom ? 'ortho-corriger-' + nom.rang : cours ? 'ortho-btn-cours' : 'ortho-btn-processus';
         rendre();
     }
 
@@ -980,7 +1327,7 @@
     async function confirmerAnnulation(id) {
         const r = await DS().annulerObservation(_coursId(), String(id));
         _annulation = null;
-        if (!r.ok) _direRefus(r); else _dire('succes', MOTS.faitAnnulation);
+        if (!r.ok) _direRefus(r); else _dire('succes', M().faitAnnulation);
         _focus = 'ortho-t-dossier';
         rendre();
     }
@@ -1001,7 +1348,7 @@
         const r = await DS().enregistrerProcessus(_coursId(), _formulaire);
         if (!r.ok) { _direRefus(r); _focus = 'ortho-processus-nom'; rendre(); return; }
         _formulaire = null;
-        _dire('succes', MOTS.faitProcessus);
+        _dire('succes', M().faitProcessus);
         _focus = 'ortho-btn-processus';
         rendre();
     }
@@ -1047,8 +1394,93 @@
         const r = await DS().enregistrerEchelle(_coursId(), lignes);
         if (!r.ok) { _direRefus(r); rendre(); return; }
         _echelleBrouillon = null;
-        _dire('succes', MOTS.faitEchelle);
+        _dire('succes', M().faitEchelle);
         _focus = 'ortho-titre';
+        rendre();
+    }
+
+    /* ---------- Lot 4 (10 déc. 2026) : la grille de codes, le relevé d'une copie ---------- */
+
+    /** Les lignes de la grille et le seuil tels qu'ils sont à l'écran, gardés en brouillon (rien n'est écrit). */
+    function _lireCodes() {
+        if (!_hote || _ecran !== 'codes') return;
+        const champs = _hote.querySelectorAll('[data-ortho-code-copie]');
+        const lignes = [];
+        champs.forEach((c, i) => {
+            const nom = _hote.querySelector(`[data-ortho-nom-code="${i}"]`);
+            const famille = _hote.querySelector(`[data-ortho-famille="${i}"]`);
+            lignes.push({ id: c.getAttribute('data-ortho-id') || null, code: c.value, nom: nom ? nom.value : '', famille: famille ? famille.value : '' });
+        });
+        const seuil = _hote.querySelector('#ortho-seuil');
+        _codesBrouillon = { lignes, seuil: seuil ? seuil.value : String(DS().seuilDuService(DS().lireService(_coursId()))) };
+    }
+
+    function ajouterCode() {
+        _lireCodes();
+        const b = _lignesCodes(DS().lireService(_coursId()));
+        _codesBrouillon = { lignes: b.lignes.concat([{ id: null, code: '', nom: '', famille: '' }]), seuil: b.seuil };
+        _message = null;
+        rendre();
+        const dernier = _hote.querySelector(`[data-ortho-code-copie="${_codesBrouillon.lignes.length - 1}"]`);
+        if (dernier) dernier.focus();
+    }
+
+    function retirerCode(param) {
+        _lireCodes();
+        const b = _lignesCodes(DS().lireService(_coursId()));
+        const lignes = b.lignes.slice();
+        lignes.splice(Number(String(param).slice(1)), 1);
+        _codesBrouillon = { lignes, seuil: b.seuil };
+        _message = null;
+        _focus = 'ortho-btn-ajouter-code';
+        rendre();
+    }
+
+    async function enregistrerCodes() {
+        _lireCodes();
+        const b = _lignesCodes(DS().lireService(_coursId()));
+        const r = await DS().enregistrerCodes(_coursId(), b.lignes, b.seuil);
+        if (!r.ok) { _direRefus(r); _focus = 'ortho-t-codes'; rendre(); return; }
+        _codesBrouillon = null;
+        _dire('succes', M().faitCodes);
+        _focus = 'ortho-t-codes';
+        rendre();
+    }
+
+    function ouvrirReleve() {
+        _formulaire = { type: 'releve', date: DS().dateDuJour(), seanceId: '', mots: '', comptes: {}, remarque: '' };
+        _message = null; _annulation = null; _focus = 'ortho-releve-mots';
+        rendre();
+    }
+
+    function _lireReleve() {
+        const f = _formulaire;
+        f.seanceId = _valeur('ortho-releve-seance');
+        f.date = _valeur('ortho-releve-date');
+        f.mots = _valeur('ortho-releve-mots');
+        f.remarque = _valeur('ortho-releve-remarque');
+        f.comptes = {};
+        if (_hote) _hote.querySelectorAll('[data-ortho-compte]').forEach(el => { f.comptes[el.getAttribute('data-ortho-compte')] = el.value; });
+    }
+
+    async function enregistrerReleve() {
+        if (!_formulaire || _formulaire.type !== 'releve') return;
+        _lireReleve();
+        const f = _formulaire;
+        const r = await DS().releverCopie(_coursId(), { dossierId: _dossierId, seanceId: f.seanceId || null, date: f.date, mots: f.mots, comptes: f.comptes, remarque: f.remarque });
+        if (!r.ok) { _direRefus(r); _focus = 'ortho-releve-mots'; rendre(); return; }
+        _formulaire = null;
+        _ouverts.add('releve-' + r.releve.id);   // le détail du relevé neuf s'ouvre : c'est lui qu'on vient lire
+        _dire('succes', M().faitReleve);
+        _focus = 'ortho-t-releves';
+        rendre();
+    }
+
+    async function confirmerAnnulationReleve(id) {
+        const r = await DS().annulerReleve(_coursId(), String(id));
+        _annulation = null;
+        if (!r.ok) _direRefus(r); else _dire('succes', M().faitAnnulationReleve);
+        _focus = 'ortho-t-releves';
         rendre();
     }
 
@@ -1059,7 +1491,8 @@
         const avant = _coursId();
         _hote = hote;
         _requetes = requetes || null;
-        if (_coursId() !== avant) { _ecran = 'accueil'; _semaine = 0; _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null; }
+        _suivreType();
+        if (_coursId() !== avant) { _ecran = 'accueil'; _semaine = 0; _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null; _codesBrouillon = null; }
         rendre();
     }
 
@@ -1070,17 +1503,19 @@
         if (b.haut) b.haut.innerHTML = '';   // security-ok: chaîne vide
         if (b.bas) { b.bas.innerHTML = ''; b.bas.hidden = true; }   // security-ok: chaîne vide
         _hote = null; _ouverts = new Set();
-        _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null;
+        _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null; _codesBrouillon = null;
     }
 
     window.VueOrthopedagogie = {
-        MOTS, SANS_NIVEAU, ECRANS_REGLAGES, dateEnMots, elevesSansDossier, ongletDe, construireHTML, construireNavigationHTML, construireSousNavigationHTML,
+        MOTS, MOTS_CENTRE_AIDE, SANS_NIVEAU, ECRANS_REGLAGES, ECRANS_REGLAGES_CENTRE_AIDE, dateEnMots, elevesSansDossier, ongletDe, construireHTML, construireNavigationHTML, construireSousNavigationHTML,
         afficherDans, quitter, rendre, horsDeLaVue,
         aller, semaine, relire, ouvrirDossier, ouvrirSeance, inscrireSeance, ouvrirObservation, choisirProcessus, inscrireObservation,
         fermerFormulaire, demanderAnnulation, garder, confirmerAnnulation,
         ouvrirFermer, fermerEpisode, rouvrirEpisode, ouvrirNouvelEpisode, ouvrirEpisode,
         ouvrirIntervention, choisirSuggestion, ajouterIntervention, ouvrirTerminer, terminerIntervention, reprendreIntervention, rattacherSeance,
         ouvrirProcessus, enregistrerProcessus, ajouterNiveau, retirerNiveau, enregistrerEchelle,
-        ouvrirNom, enregistrerNom
+        ouvrirNom, enregistrerNom,
+        poserCoursEleve, ouvrirCours, enregistrerCours,
+        ajouterCode, retirerCode, enregistrerCodes, ouvrirReleve, enregistrerReleve, confirmerAnnulationReleve
     };
 })();

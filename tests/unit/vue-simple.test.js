@@ -126,7 +126,9 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         // `afficherGuidageDemo`, autorisation de Grégoire, 13 h 46, pour ce retrait seulement). Base précédente : c7fc3466….
         // Réempreinte de config.js le 2 déc. 2026 : le libellé « Rencontres » devient « Orthopédagogie », ligne 80 (autorisation
         // de Grégoire, 9 h 42, pour ce changement seulement). Base précédente : config 0ed9d3e5….
-        expect(empreinte('js/config.js')).toBe('c8a45e9ab90768d4f6d1297634c224c2857d764f2ef7d16b3db7eaa8d6be3d10');
+        // Réempreinte de config.js le 10 déc. 2026 : `let evaluationEnCours` devient `var` et son commentaire le dit (#646,
+        // autorisation de Grégoire, 9 déc., 18 h 07, pour ce seul défaut). Base précédente : config c8a45e9a….
+        expect(empreinte('js/config.js')).toBe('9ab89d3ca1681c82af428ca026e2978f170a3ea599a7970c358573f9d9e3230e');
         expect(empreinte('js/navigation.js')).toBe('2a38d8c9812628ce480818fe1b550f86f4f3babc161afd9825a67e2bbc8bde36');
     });
 
