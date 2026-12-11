@@ -1559,7 +1559,7 @@
     function _renderVoisin(v) {
         if (!v) return '';
         return '<button type="button" class="btn biblio2-voisin" ' + _btnAttrs(v) +
-            (v.title ? ' title="' + echapperAttribut(v.title) + '"' : '') + '>' + echapperHtml(v.label) + '</button> ';
+            (v.title ? ' title="' + echapperAttribut(v.title) + '"' : '') + '>' + echapperHtml(v.label) + '</button>';
     }
 
     /**

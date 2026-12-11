@@ -5565,6 +5565,8 @@ body:not(.mode-clair) .badge-source--partage {
 }
 .biblio2-fenetre .btn.biblio2-passage { background: var(--btn-principal); color: white; }
 .biblio2-fenetre .btn.biblio2-passage:hover { background: var(--btn-principal-hover); }
+/* #1079 (11 déc. 2026) : le geste voisin du passage (« Consulter » à côté de « Rouvrir ») reste secondaire, le passage garde seul la couleur forte */
+.biblio2-fenetre .btn.biblio2-voisin { margin-right: 6px; }
 .biblio2-btn-texte {
     min-height: 44px;
     padding: 0 6px;
