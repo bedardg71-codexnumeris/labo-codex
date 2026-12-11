@@ -54,7 +54,14 @@ const titreDe = (id) => net(entree(id).querySelector('h3').textContent).replace(
 
 const PRESENCES = paragraphes('## Trou 3');
 const SUPPRIMER = paragraphes('## Trou 1');
-const RENCONTRES = citation('## Trou 5');
+// ↻ 11 déc. 2026 (services d'aide, mots de Grégoire, 7 h 11) : le bouton des trois questions dit « Créer mon service » pour les
+// deux types ; l'Aide, qui le cite, le suit. Le fichier TEXTES reste intact : la retouche s'applique ici, et elle doit s'appliquer.
+const RETOUCHE_BOUTON_SERVICE = ['« Créer mon service d\'orthopédagogie » crée le tout', '« Créer mon service » crée le tout'];
+const retoucherBouton = (t) => (typeof t === 'string' ? t.replace(...RETOUCHE_BOUTON_SERVICE) : t.map(retoucherBouton));
+const RENCONTRES = retoucherBouton(citation('## Trou 5'));
+it('services d\'aide : la retouche du 11 déc. s\'applique au texte de l\'Aide', () => {
+    expect(citation('## Trou 5').flat(Infinity).some((t) => t.includes(RETOUCHE_BOUTON_SERVICE[0]))).toBe(true);
+});
 // ↻ 8 déc. 2026 (#1060, décision de Grégoire) : la table de correspondance ne se télécharge plus avec l'export, mais à
 // part, par « Télécharger la table de correspondance ». Le fichier TEXTES reste intact ; la retouche doit s'appliquer.
 const RETOUCHE_1060 = ['deux fichiers. Le premier ne porte ni nom ni DA ; chaque DA y devient un code tiré d\'une clé secrète. Le second, la table de correspondance (« …_PRIVE_… »), garde cette clé et le DA de chaque code : il est nominatif et ne se partage pas.',
@@ -131,7 +138,9 @@ describe('#1152 lot 4 · les textes validés, mot pour mot, lus dans le fichier 
         // ↻ 2 déc. 2026 (orthopédagogie, lot 1) : le sous-onglet « Rencontres » s'appelle « Orthopédagogie » (décision de Grégoire) ; la
         // ligne de navigation de l'Aide le suit. Le fichier TEXTES reste intact : la retouche s'applique ici, et elle doit s'appliquer.
         expect(net(navigation)).toContain('Suivi → Rencontres');
-        expect(texteDe('rencontres')).toContain(net(navigation).replace('Suivi → Rencontres', 'Suivi → Orthopédagogie'));
+        // ↻ 10 déc. 2026 (services d'aide, Grégoire, 15 h 40) : le sous-onglet s'appelle « Services d’aide » et la porte de l'accueil
+        // demande « Tu offres un service d’aide ? ». Le texte validé du 2 déc. : plans de travail/TEXTES-2026-12-02-ortho-lot-1.md, n° 104.
+        expect(texteDe('rencontres')).toContain(net('Navigation : Suivi → Services d’aide, ou « Tu offres un service d’aide ? » sur la page d\'accueil'));
         expect(corps).toHaveLength(2);
         for (const g of corps) expect(texteDe('rencontres')).toContain(net(sansGras(g.join(' '))));
 
@@ -170,8 +179,9 @@ describe('#1152 lot 4 · chaque libellé cité entre « » existe à l\'écran',
     const COMPOSES = {
         'Mettre à jour, puis supprimer': () => codex.includes('\'Mettre à jour, puis \' + verbe') && codex.includes('.infinitif || \'supprimer\''),
         'Supprimer sans mettre à jour': () => codex.includes('Verbe + \' sans mettre à jour\'') && codex.includes('verbe.charAt(0).toUpperCase() + verbe.slice(1)'),
-        'Créer mon service d\'orthopédagogie': () => lire('js', 'rencontres.js').includes('Créer mon ${mots.objetLong}</button>')
-            && lire('js', 'mots-nature.js').includes('objetLong: \'service d’orthopédagogie\''),
+        // ↻ 11 déc. 2026 : le bouton dit « Créer mon service » pour les deux types (mots de Grégoire, 7 h 11).
+        'Créer mon service': () => lire('js', 'rencontres.js').includes('Créer mon ${mots.objet}</button>')
+            && lire('js', 'mots-nature.js').includes('objet: \'service\''),
         '…_PRIVE_…': () => lire('js', 'trimestres.js').includes('table_correspondance_${trimestre.id}_PRIVE_${dateStr}.json')
     };
 

@@ -77,7 +77,7 @@ const configurationsOnglets = {
         { id: 'interventions', label: 'Interventions' },
         // Cadrage « Rencontres » (12 sept. 2026, autorisation de Grégoire pour cette zone protégée) :
         // les rencontres d'un service — ou d'un groupe-cours — tenues dans l'app, vocabulaire « rencontre ».
-        { id: 'rencontres', label: 'Orthopédagogie' },
+        { id: 'rencontres', label: 'Services d’aide' },
         { id: 'animation', label: 'Animation' }
     ],
     'evaluations': [

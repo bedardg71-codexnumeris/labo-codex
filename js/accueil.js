@@ -71,7 +71,7 @@ function afficherAccueil() {
  * relayés par Cowork, recopiés tels quels ; insécables devant « : », « ? » et « ! »). Le lien « Tutoriels » part.
  */
 // La question de l'orthopédagogue, que dit la porte du milieu : écrite une fois (sentinelle #846, B3).
-const QUESTION_ORTHOPEDAGOGUE = 'Tu es orthopédagogue ?';
+const QUESTION_SERVICE_AIDE = motsNature('services-aide').question;   // 10 déc. 2026 : « Tu offres un service d’aide ? » (point unique : mots-nature.js)
 
 /**
  * « À propos » se replie (Grégoire, 8 déc. 2026, 19 h 02) : ouvert la première fois, puis il garde le choix
@@ -92,7 +92,7 @@ function genererPortesCommencer() {
                         <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="commencerParLeTrimestre">Commencer</button>
                     </div>
                     <div class="accueil-porte">
-                        <div class="accueil-porte-titre">${QUESTION_ORTHOPEDAGOGUE}</div>
+                        <div class="accueil-porte-titre">${QUESTION_SERVICE_AIDE}</div>
                         <div class="accueil-porte-desc">Décris ton service : son nom, la liste de tes étudiant·es et les dates de ton trimestre.</div>
                         <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="naviguerAccueilCarte" data-param="suivi|suivi-rencontres">Commencer</button>
                     </div>
@@ -128,7 +128,7 @@ function genererBanniereBienvenue(options) {
             <div class="apropos-colonnes">
                 <section>
                     <h3 class="apropos-intertitre">Ce que fait l’application</h3>
-                    <p>Préparer tes cours, saisir les présences, évaluer les travaux, gérer les notes : ces gestes professionnels te sont familiers ? Luciole les réunit dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux. Semaine après semaine, l’application t’offre un recul sur ta classe : tu vois non seulement comment ton groupe évolue et répond à ce que tu proposes, mais aussi où en est précisément chaque étudiant·e.</p>
+                    <p>Tu enseignes et tu prépares tes cours, saisis les présences, évalues les travaux et gères les notes ? Tu accompagnes des étudiant·es dans un centre d’aide et tu planifies tes rencontres, notes leurs besoins et suis leurs progrès d’une session à l’autre ? Tu offres un service adapté et tu ouvres des dossiers, consignes tes interventions et documentes chaque épisode de service ? Luciole réunit ces gestes dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux. Semaine après semaine, l’application t’offre un recul sur ton travail : tu vois non seulement comment ton groupe ou les étudiant·es que tu suis évoluent et répondent à ce que tu proposes, mais aussi où en est précisément chaque étudiant·e.</p>
                 </section>
                 <section>
                     <h3 class="apropos-intertitre">Une intelligence 100 % biologique : la tienne</h3>
@@ -156,7 +156,7 @@ function genererBanniereBienvenue(options) {
         </div>
     `;
     // La vue simple n'a pas de présences (Grégoire, 9 déc. 2026, 9 h 25) : la phrase les y tait ; le texte reste écrit une fois.
-    return o.vueSimple ? html.replace('saisir les présences, ', '') : html;
+    return o.vueSimple ? html.replace('saisis les présences, ', '') : html;
 }
 
 /**
@@ -193,7 +193,7 @@ const TACHES = [
     { param: 'suivi|suivi-groupe', icone: 'ico-acc-line-chart', titre: 'Observer le groupe', desc: 'Assiduité, complétion, performance et dépistage des difficultés d’apprentissage.', chemin: 'Suivi › Groupe' },
     { param: 'suivi|suivi-profil', icone: 'ico-acc-profile', titre: 'Consulter un profil', desc: 'Engagement, travaux, progression et accompagnement.', chemin: 'Suivi › Profils' },
     { param: 'suivi|suivi-interventions', icone: 'ico-acc-pause-button', titre: 'Différencier les interventions', desc: 'Niveaux de besoin, rencontres et bilans.', chemin: 'Suivi › Interventions' },
-    { param: 'suivi|suivi-rencontres', icone: 'ico-acc-rencontres', titre: 'Organiser tes rencontres', desc: 'Service d’orthopédagogie : suivi en petit groupe ou en individuel.', chemin: 'Suivi › ' + motNature('service') }   // 2 déc. 2026 : le sous-onglet s'appelle « Orthopédagogie » (point unique : mots-nature.js)
+    { param: 'suivi|suivi-rencontres', icone: 'ico-acc-rencontres', titre: 'Organiser tes rencontres', desc: motNature({ nature: 'service', typeService: 'centre-aide' }) + ' ou ' + motsNature('services-aide').typeAdaptes.toLowerCase() + ' : suivi en petit groupe ou en individuel.', chemin: 'Suivi › ' + motsNature('services-aide').parapluie }   // 2 déc. 2026 : le sous-onglet s'appelle « Orthopédagogie » (point unique : mots-nature.js)
 ];
 
 function genererTache(t) {

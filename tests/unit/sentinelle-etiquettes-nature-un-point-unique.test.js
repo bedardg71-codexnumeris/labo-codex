@@ -83,7 +83,8 @@ describe('A · le point unique : un mot par nature, et nulle part ailleurs', () 
         // que Grégoire a fait passer de « Rencontres » à « Orthopédagogie » (autorisation du 2 déc., 9 h 42, pour ce changement
         // seulement). `config.js` est une zone protégée chargée avant tout : son libellé y reste une chaîne. Cette ligne, et elle
         // seule, est retirée avant la recherche ; elle doit s'y trouver une fois, telle quelle.
-        const EXCEPTION_CONFIG = "{ id: 'rencontres', label: 'Orthopédagogie' }";
+        // ↻ 10 déc. 2026 : le libellé devient « Services d’aide » (Grégoire, 15 h 40, autorisation pour cette même ligne).
+        const EXCEPTION_CONFIG = "{ id: 'rencontres', label: 'Services d’aide' }";
         expect(lire('js/config.js').split(EXCEPTION_CONFIG).length - 1, 'la ligne autorisée de config.js').toBe(1);
         for (const f of fichiers) {
             let code = lire('js/' + f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -191,13 +192,13 @@ describe('B · le formulaire du Cadre : la VALEUR reste \'service\' après l\'al
         const b = monterForm({ 'v2-natureCours': 'service' });
         b.win.changerNatureCoursV2();
         const opts = b.elements['v2-natureCours'].options;
-        expect(opts.map(o => o.textContent)).toEqual(['Enseignement', 'Orthopédagogie']);
+        expect(opts.map(o => o.textContent)).toEqual(['Enseignement', 'Services adaptés']);   // ↻ 10 déc. 2026 : le menu où l'on choisit dit le TYPE ; l'orthopédagogie en est la spécialité
         expect(b.elements['v2-labelNomCours'].innerHTML).toMatch(/^Nom du service <span/);
         expect(b.elements['v2-aideNatureCours'].textContent).toMatch(/^Un service d’orthopédagogie n'a ni code/);
         b.elements['v2-natureCours'].value = 'cours';
         b.win.changerNatureCoursV2();
         expect(b.elements['v2-labelNomCours'].innerHTML).toBe('Nom du cours');
-        expect(opts.map(o => o.textContent)).toEqual(['Enseignement', 'Orthopédagogie']);
+        expect(opts.map(o => o.textContent)).toEqual(['Enseignement', 'Services adaptés']);   // ↻ 10 déc. 2026 : le menu où l'on choisit dit le TYPE ; l'orthopédagogie en est la spécialité
     });
 
     // #1148 (24 oct. 2026) : la synthèse du cours (« Orthopédagogie », « Service d’orthopédagogie actif ») est
@@ -279,20 +280,22 @@ describe('E · Rencontres : les mots du § 2 B', () => {
             contexteActifEstService: () => false, estCoursService: (c) => !!c && c.nature === 'service' }, win);
         return { win, elements };
     }
-    it('les trois questions : « ton service d’orthopédagogie », « Créer mon service d’orthopédagogie » ; la porte : « Créer un service d’orthopédagogie » et l\'orthopédagogie nommée', () => {
+    it('les trois questions : « ton service », « Créer mon service » (↻ 11 déc. 2026, Grégoire) ; la porte : « Créer un service d’orthopédagogie » et l\'orthopédagogie nommée', () => {
         const b = monterRencontres({ trimestres: [{ id: 'a2026', nom: 'Automne 2026', actif: true }], infoCours: null, cours: [] });
         b.win.afficherRencontres();
         const q = b.elements.conteneurRencontres.innerHTML;
-        expect(q).toContain('Elle crée ensuite ton service d’orthopédagogie, visible dans Cadre, tel quel.');
-        expect(q).toContain('>Créer mon service d’orthopédagogie</button>');
+        expect(q).toContain('Elle crée ensuite ton service, visible dans Cadre, tel quel.');
+        expect(q).toContain('>Créer mon service</button>');
         expect(q).toContain('2. Le nom de ton service</h4>');
         const c = monterRencontres({ trimestres: [{ id: 'a2026', actif: true }], cours: [{ id: 'C1', codeCours: '601-101-MQ' }], test_groupesCours: [{ id: 'GC1', coursId: 'C1', trimestreId: 'a2026' }], infoCours: { id: 'C1', _groupeCoursId: 'GC1' } });
         c.win.afficherRencontres();
         const p = c.elements.conteneurRencontres.innerHTML;
-        expect(p).toContain('>Créer un service d’orthopédagogie</button>');
-        expect(p).toMatch(/Les rencontres d'orthopédagogie se tiennent dans un <strong>service d’orthopédagogie<\/strong>/);
-        expect(p).toContain('un cours de nature « Orthopédagogie »');
-        expect(p).toContain('Tu es orthopédagogue');
+        // ↻ 10 déc. 2026 (services d'aide, phrases validées par Grégoire à 19 h 50) : la porte ne nomme plus une spécialité.
+        expect(p).toContain('>Créer un service d’aide</button>');
+        expect(p).toMatch(/Les rencontres d'un service d’aide se tiennent dans un <strong>service<\/strong> : dans Cadre/);
+        expect(p).toContain('un cours de nature « Centre d’aide » ou « Services adaptés », sans code ni horaire.');
+        expect(p).toContain('Tu reçois des élèves hors d\'un groupe-cours ?');
+        expect(p).not.toContain('orthopédagogue');
     });
 });
 
@@ -304,7 +307,7 @@ describe('F · les infobulles du Cadre et du sous-onglet sont bâties sur le poi
         chargerScript('js/accompagnement-contenu-hover.js', {}, win);
         expect(entrees['reglages-cours'].hover).toContain('ton service d’orthopédagogie');
         expect(entrees['reglages-cours'].hover).toContain('Un cours d’enseignement porte les informations du devis ministériel');
-        expect(entrees['nav-suivi-rencontres'].hover).toContain('Un service d’orthopédagogie se crée ici en trois questions.');
+        expect(entrees['nav-suivi-rencontres'].hover).toBe('Tiens les rencontres de ton service d’aide, individuelles ou en sous-groupe : date, participants, notes par élève, bilan. Un service d’aide se crée ici en trois questions.');   // ↻ 10 déc. 2026 (Grégoire, 19 h 50)
     });
 });
 

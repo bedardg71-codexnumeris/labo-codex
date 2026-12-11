@@ -110,6 +110,26 @@ const MOTS_NATURE = Object.freeze({
 });
 
 /**
+ * LES SERVICES D'AIDE (10 déc. 2026, décision de Grégoire) : le mot qui coiffe les deux types de service, « Centre d'aide »
+ * et « Services adaptés » ; l'enseignement reste à part. Ce sont les mots des PORTES D'ENTRÉE, là où aucun service n'est
+ * encore choisi : la carte de l'accueil, le sous-onglet de Suivi, la ligne du menu, le choix du type. Une fois le service
+ * créé, ses mots sont ceux de son type (`motsNature`). L'orthopédagogie est une SPÉCIALITÉ des services adaptés, la seule
+ * pour l'instant : rien ne s'écrit en base pour elle (un service sans `typeService` reste un service d'orthopédagogie).
+ * Se lit par `motsNature('services-aide')` : le même point d'entrée que les autres mots, pour que tout module qui a
+ * `motsNature` les ait aussi. Textes validés par Grégoire le 10 déc. : S1 à S4 ; les autres sont PROPOSÉS (plans de travail/
+ * TEXTES-2026-12-10-services-d-aide.md).
+ */
+const MOTS_SERVICES_AIDE = Object.freeze({
+    parapluie: 'Services d’aide',                       // S2 : le sous-onglet de Suivi
+    question: 'Tu offres un service d’aide ?',          // S1 : la carte de l'accueil
+    nomVue: 'Vue des services d’aide',                  // S3 : la ligne du menu tant qu'aucun service n'est actif
+    typeAdaptes: 'Services adaptés',                    // S4 : le choix du type
+    specialite: 'Spécialité',                           // S4
+    specialiteOrtho: 'Orthopédagogie',                  // S4 : la seule spécialité pour l'instant
+    objetLong: 'service d’aide'                         // S5, proposé : « Crée ton service d’aide »
+});
+
+/**
  * Les mots d'un TYPE de service : 'centre-aide' ou, pour toute autre valeur, les services adaptés (l'orthopédagogie).
  * @param {string|null} type
  */
@@ -129,6 +149,7 @@ function motsNature(nature) {
         if (nature.nature !== 'service') return MOTS_NATURE.cours;
         return motsTypeService(nature.typeService === 'centre-aide' ? 'centre-aide' : null);
     }
+    if (nature === 'services-aide') return MOTS_SERVICES_AIDE;   // les mots des portes d'entrée (10 déc. 2026)
     return nature === 'service' ? MOTS_NATURE.service : MOTS_NATURE.cours;
 }
 
@@ -153,5 +174,6 @@ window.MOTS_NATURE = MOTS_NATURE;
 window.motsNature = motsNature;
 window.motNature = motNature;
 window.motsNatureContexteActif = motsNatureContexteActif;
+window.MOTS_SERVICES_AIDE = MOTS_SERVICES_AIDE;
 
 })();

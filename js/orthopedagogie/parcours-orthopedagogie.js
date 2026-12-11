@@ -78,6 +78,7 @@
         formIntervention: '#ortho-form-intervention',
         nomIntervention: '#ortho-intervention-nom',
         besoin: '#ortho-intervention-besoin',
+        besoinACocher: '#ortho-form-intervention [data-ortho-besoin]',
         enregistrerIntervention: '[data-action="VueOrthopedagogie.ajouterIntervention"]',
         intervention: '#ortho-episode-en-cours [data-intervention]',
         inscrireSeance: '#ortho-btn-seance',
@@ -167,6 +168,12 @@
         return !!e && e.getAttribute('data-ortho-episode') !== 'aucun';
     }
 
+    /** Au centre d'aide : un besoin de la liste du service est coché dans le formulaire de l'intervention. */
+    function besoinCoche() {
+        var h = hote();
+        return !!h && [].some.call(h.querySelectorAll(REPERES.besoinACocher), function (c) { return c.checked; });
+    }
+
     function traceOuverte() {
         var d = r('traces');
         return !!(d && d.open);
@@ -176,8 +183,9 @@
 
     function motsDuService() { return window.motsNature('service'); }
 
-    /** Le nom du parcours : « Ouvrir ton service d'orthopédagogie » (le nom du service vient du point unique). */
-    function titre() { return 'Ouvrir ton ' + motsDuService().objetLong; }
+    /** Le nom du parcours : « Ouvrir ton service », sans nommer une spécialité (validé par Grégoire, 11 déc. 2026, 8 h 31 ;
+     *  le mot « service » vient du point unique). */
+    function titre() { return 'Ouvrir ton ' + motsDuService().objet; }
 
     /** Les mots des deux entrées. Une seule écriture. */
     function mots() {
@@ -193,8 +201,21 @@
         };
     }
 
-    /** Un libellé de la vue, mot pour mot (`VueOrthopedagogie.MOTS`). */
-    function mot(cle) { var v = V(); return v && v.MOTS && typeof v.MOTS[cle] === 'string' ? v.MOTS[cle] : ''; }
+    /**
+     * LE CENTRE D'AIDE (11 déc. 2026, phrases P1 à P11 validées par Grégoire à 8 h 47 : plans de travail/
+     * TEXTES-2026-12-10-services-d-aide.md). Joué dans un centre d'aide, le parcours dit « besoin » là où un service adapté
+     * dit « processus », et « le trimestre » là où il dit « épisode de service » ; les bulles d'un service adapté ne
+     * changent pas. Avant que le service existe (bulles 1 et 2), rien ne dépend du type.
+     */
+    function centreAide() { var s = service(); return !!s && s.typeService === 'centre-aide'; }
+    /** L'une ou l'autre phrase, selon le type du service. */
+    function selon(adaptes, centre) { return centreAide() ? centre : adaptes; }
+
+    /** Un libellé de la vue, mot pour mot, dans les mots du type affiché (`VueOrthopedagogie.MOTS` ou `MOTS_CENTRE_AIDE`). */
+    function mot(cle) {
+        var v = V(), mots = v && (centreAide() && v.MOTS_CENTRE_AIDE ? v.MOTS_CENTRE_AIDE : v.MOTS);
+        return mots && typeof mots[cle] === 'string' ? mots[cle] : '';
+    }
 
     function note(texte) { return { texte: texte, note: true }; }
     function consigne(texte) { return { texte: texte, geste: true }; }
@@ -314,8 +335,9 @@
     var vuesAFaire = {};
 
     function confirmation(k, texte) {
-        var dire = function () { return vuesAFaire[k] && !relecture() ? texte : ''; };
-        dire.texte = texte;
+        var lire = function () { return typeof texte === 'function' ? texte() : texte; };
+        var dire = function () { return vuesAFaire[k] && !relecture() ? lire() : ''; };
+        Object.defineProperty(dire, 'texte', { get: lire });
         return dire;
     }
 
@@ -357,7 +379,7 @@
             lieuDit: function () {
                 if (serviceOuvert()) return 'Tu es dans ta ' + String(H().mots().nomVue || '').toLowerCase() + '.';
                 return ecran() === 'choix' ? 'Tu es à l\'écran qui liste tes services.'
-                    : 'Tu es à l\'écran qui crée ton ' + motsDuService().objetLong + '.';
+                    : 'Tu es à l\'écran qui crée ton ' + motsDuService().objet + '.';
             },
             lignes: function () {
                 return [
@@ -407,7 +429,8 @@
         },
         {
             // 3. « Processus et échelle », section « Processus ».
-            titre: 'Un processus',
+            // Le moteur lit `titre` comme un texte : un accesseur le rend selon le type du service.
+            get titre() { return selon('Un processus', 'Un besoin'); },
             confirme: confirmation(1, 'C\'est fait : ton service est créé.'),
             section: function () { return blocDe('titreProcessus'); },
             lieuDit: function () {
@@ -417,13 +440,13 @@
             lignes: function () {
                 // Deux temps, comme aux bulles 6 à 8 : la notion et le bouton qui ouvre le formulaire ; puis ses champs.
                 var un = [
-                    note('Un processus est ce que tu suis chez l\'élève au fil du temps, par exemple « Réviser son texte ».'),
+                    note(selon('Un processus', 'Un besoin') + ' est ce que tu suis chez l\'élève au fil du temps, par exemple « Réviser son texte ».'),
                     consigne(clique(mot('ajouterProcessus')))
                 ];
                 if (relecture()) un = relu(un);
                 else if (!vu('formProcessus')) return un;
                 return (relecture() ? un : []).concat(gestes([
-                    { texte: 'Écris le nom du processus' + exemple('Réviser son texte'), champs: champs('nomProcessus') },
+                    { texte: selon('Écris le nom du processus', 'Écris le nom du besoin') + exemple('Réviser son texte'), champs: champs('nomProcessus') },
                     bouton(clique(mot('boutonProcessus'))),
                     note('Les critères peuvent attendre.')
                 ]));
@@ -437,14 +460,14 @@
             // 4. L'écran « Échelle » de « Réglages du service » (lot 3, 7 déc. 2026 : il était la seconde section de la même
             // page) : une explication, le bouton est dans la bulle.
             titre: 'L\'échelle',
-            confirme: confirmation(2, 'C\'est fait : ton processus est enregistré.'),
+            confirme: confirmation(2, function () { return selon('C\'est fait : ton processus est enregistré.', 'C\'est fait : ton besoin est enregistré.'); }),
             section: function () { return blocDe('titreEchelle'); },
             lieuDit: function () {
                 return lieu('ongletReglages', mot('ongletReglages'), 'sousEchelle', mot('sousEchelle'), ' : c\'est là que se trouvent les niveaux.');
             },
             lignes: function () {
                 return [
-                    note('Un niveau dit où en est l\'élève dans un processus, du plus bas au plus haut.'),
+                    note(selon('Un niveau dit où en est l\'élève dans un processus, du plus bas au plus haut.', 'Un niveau dit où en est l\'élève pour un besoin, du plus bas au plus haut.')),
                     note('L\'application propose une échelle de départ. Tu pourras renommer ses niveaux ici, plus tard.'),
                     note('Aucun niveau ne devient une note.'),
                     relecture() ? null : consigne(clique('Continuer'))
@@ -513,7 +536,8 @@
                 }
                 // Deux temps, pour que la bulle reste courte : les notions d'abord, les champs une fois le formulaire ouvert.
                 var un = [
-                    note('Un épisode de service est une période où tu suis l\'élève. ' + (epOuvertIci ? 'Tu viens de l\'ouvrir.' : 'Il s\'est ouvert avec le dossier.')),
+                    note(selon('Un épisode de service est une période où tu suis l\'élève. ' + (epOuvertIci ? 'Tu viens de l\'ouvrir.' : 'Il s\'est ouvert avec le dossier.'),
+                        'Ce que tu inscris se range dans le trimestre en cours.')),
                     note('Une intervention est ce que tu mets en place pour répondre à un besoin de l\'élève.'),
                     consigne(clique(mot('ajouterIntervention')))
                 ];
@@ -521,7 +545,10 @@
                 else if (!vu('formIntervention')) return un;
                 return (relecture() ? un : []).concat(gestes([
                     { texte: 'Écris le nom de l\'intervention' + exemple('Relecture ciblée des accords'), champs: champs('nomIntervention') },
-                    { texte: 'Écris le besoin auquel elle répond' + exemple('Repérer ses erreurs d\'accord sans aide'), champs: champs('besoin') },
+                    // Au centre d'aide, le besoin se coche dans la liste du service (lot D) ; le champ de texte n'y est qu'une précision.
+                    centreAide()
+                        ? { texte: 'Coche le besoin auquel elle répond', champs: champs('besoinACocher'), fait: function () { return besoinCoche(); } }
+                        : { texte: 'Écris le besoin auquel elle répond' + exemple('Repérer ses erreurs d\'accord sans aide'), champs: champs('besoin') },
                     bouton(clique(mot('boutonIntervention')))
                 ]));
             },
@@ -566,7 +593,7 @@
             confirme: confirmation(6, 'C\'est fait : la séance est inscrite.'),
             section: function () { return r('episode'); },
             lieuDit: function () {
-                return vu('formObservation') && !relecture() ? dansLeFormulaire('titreObservation') : 'Tu es devant la séance, dans le même épisode de service.';
+                return vu('formObservation') && !relecture() ? dansLeFormulaire('titreObservation') : selon('Tu es devant la séance, dans le même épisode de service.', 'Tu es devant la séance, dans le même trimestre.');
             },
             lignesVivantes: true,
             lignes: function () {
@@ -577,7 +604,7 @@
                 if (relecture()) un = relu(un);
                 else if (!vu('formObservation')) return un;
                 return (relecture() ? un : []).concat(gestes([
-                    { texte: 'Choisis un processus', champs: champs('processusObserve') },
+                    { texte: selon('Choisis un processus', 'Choisis un besoin'), champs: champs('processusObserve') },
                     { texte: 'Choisis le niveau que tu observes', champs: champs('niveauObserve') },
                     note('Tu peux écrire une remarque' + exemple('Identifie mieux les verbes') + '.'),
                     bouton(clique(mot('boutonObservation')))
@@ -595,7 +622,7 @@
             lieuDit: function () { return 'Tu es dans la section « ' + nomDe('titreProcessusDossier', mot('titreProcessus')) + ' » : c\'est là que tu lis où en est l\'élève.'; },
             lignes: function () {
                 return [
-                    note('Chaque processus montre le dernier niveau que tu as inscrit.'),
+                    note(selon('Chaque processus', 'Chaque besoin') + ' montre le dernier niveau que tu as inscrit.'),
                     note('Une trace est une observation gardée au dossier, avec sa date.'),
                     relecture() ? { texte: clique(nomDe('titreTraces', '')), fait: fait } : consigne(clique(nomDe('titreTraces', '')))
                 ];
@@ -612,7 +639,7 @@
             lieuDit: 'Tu es dans le dossier de l\'élève. Fais défiler la page pour le relire de haut en bas.',
             lignes: function () {
                 return [
-                    note('L\'épisode de service montre ton intervention, sa séance et ton observation.'),
+                    note(selon('L\'épisode de service', 'Le trimestre') + ' montre ton intervention, sa séance et ton observation.'),
                     note('Tout ce que tu inscriras s\'ajoutera ici, à sa date.'),
                     consigne(clique('Terminer'))
                 ];

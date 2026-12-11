@@ -49,13 +49,14 @@
     /** Les mots de l'hôte (PROPOSÉS : TEXTES-2026-12-02-ortho-lot-1.md, T77 à T82). Le nom de la vue suit le point unique. */
     function mots() {
         // Le nom de la vue, article compris, vient du point unique (`nomVue`) : « Vue d’orthopédagogie », « Vue du centre d’aide ».
-        const nomVue = _motsDuService().nomVue;
+        // 10 déc. 2026 : tant qu'aucun service n'est actif, la ligne dit « Vue des services d’aide » (le type n'est pas choisi).
+        const nomVue = _estService() ? _motsDuService().nomVue : motsNature('services-aide').nomVue;   // eslint-disable-line no-undef
         return {
             nomVue: nomVue,                                             // T77
             sousNomVue: 'Tes dossiers et tes séances',                  // T78
             // 2 déc. 2026 (amendement) : le sous-titre de la ligne tant qu'aucun service n'existe. Texte de Grégoire ; le
             // nom du service vient du point unique.
-            sousNomVueSansService: 'Crée ton ' + motsNature('service').objetLong,   // T172   // eslint-disable-line no-undef
+            sousNomVueSansService: 'Crée ton ' + motsNature('services-aide').objetLong,   // T172   // eslint-disable-line no-undef
             revenir: 'Revenir sans créer',                              // T173
             titreChoix: 'Choisis ton ' + motsNature('service').objet,   // T174   // eslint-disable-line no-undef
             revenirChoix: 'Revenir',                                    // T175

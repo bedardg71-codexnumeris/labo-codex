@@ -134,7 +134,7 @@ const DESCRIPTIONS_TACHES = [
     'Assiduité, complétion, performance et dépistage des difficultés d’apprentissage.',
     'Engagement, travaux, progression et accompagnement.',
     'Niveaux de besoin, rencontres et bilans.',
-    'Service d’orthopédagogie : suivi en petit groupe ou en individuel.'
+    'Centre d’aide ou services adaptés : suivi en petit groupe ou en individuel.'   // ↻ 10 déc. 2026 (Grégoire, 19 h 50)
 ];
 
 // Les mots arrêtés par Grégoire, dans l'ordre où l'accueil les rend.
@@ -157,9 +157,11 @@ const TITRE_BANDEAU = 'À propos';
 // « Un outil indépendant » ; l'insécable aussi à l'intérieur des guillemets ; un lien « Joindre la communauté ».
 // 8 déc. 2026 : texte refondu par Grégoire (nom Luciole) ; l'aide sur toute la largeur, la communauté de pratique
 // sans son nom, un lien sur « intéresse » ; « Envoie tes commentaires » ouvre « Signaler ».
+// 11 déc. 2026 : premier paragraphe récrit par Grégoire (validé à 8 h 55) pour dire les trois usages : enseignement,
+// centre d'aide, service adapté.
 const MOTS_BANDEAU = [
     'Ce que fait l’application',
-    'Préparer tes cours, saisir les présences, évaluer les travaux, gérer les notes\u00a0: ces gestes professionnels te sont familiers\u00a0? Luciole les réunit dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux. Semaine après semaine, l’application t’offre un recul sur ta classe\u00a0: tu vois non seulement comment ton groupe évolue et répond à ce que tu proposes, mais aussi où en est précisément chaque étudiant·e.',
+    'Tu enseignes et tu prépares tes cours, saisis les présences, évalues les travaux et gères les notes\u00a0? Tu accompagnes des étudiant·es dans un centre d’aide et tu planifies tes rencontres, notes leurs besoins et suis leurs progrès d’une session à l’autre\u00a0? Tu offres un service adapté et tu ouvres des dossiers, consignes tes interventions et documentes chaque épisode de service\u00a0? Luciole réunit ces gestes dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux. Semaine après semaine, l’application t’offre un recul sur ton travail\u00a0: tu vois non seulement comment ton groupe ou les étudiant·es que tu suis évoluent et répondent à ce que tu proposes, mais aussi où en est précisément chaque étudiant·e.',
     'Une intelligence 100\u00a0% biologique\u00a0: la tienne',
     'Luciole a été conçue par un humain avec l’aide d’une intelligence artificielle, mais il n’y a aucune IA dans l’application et aucune décision n’est prise à ta place. Si tu pratiques une notation alternative, l’outil convertit tes résultats en note chiffrée finale, sans tableur. Il n’impose aucune pratique\u00a0: tu le règles selon la tienne. Tes notes finales s’exportent aisément vers le système de gestion scolaire de ton collège.',
     'Un outil indépendant et gratuit',
@@ -182,7 +184,7 @@ const MOTS_PARTIS_DU_BANDEAU = ['micro-données', 'SOLO', 'RàI', 'CoP', 'Modél
 const MOTS_PORTES = [
     'Par où commencer ?',
     'Tu enseignes ?', 'Crée ton trimestre, ton cours et ton groupe, puis apporte ta grille d’évaluation.', '>Commencer<',
-    'Tu es orthopédagogue ?', 'Décris ton service : son nom, la liste de tes étudiant·es et les dates de ton trimestre.', '>Commencer<',
+    'Tu offres un service d’aide ?', 'Décris ton service : son nom, la liste de tes étudiant·es et les dates de ton trimestre.', '>Commencer<',
     'Tu es conseiller·ère pédagogique ?', 'Explore un cours de démonstration déjà configuré, aux données fictives mais réalistes.', '>Explorer<'];
 const MOTS_UNIQUES_PORTES = MOTS_PORTES.filter(m => !m.startsWith('>') && m !== 'Par où commencer ?');
 
@@ -245,7 +247,7 @@ describe('B1 · les portes sont dans « À propos », au-dessus des tâches, et 
 describe('B2 · la porte de l\'orthopédagogie prend le chemin de la sous-navigation', () => {
     it('« Commencer » mène à Suivi › Rencontres par naviguerAccueilCarte, la route de la sous-navigation', () => {
         const { html, win, appels } = rendreAccueil();
-        const porte = tranche(html, 'Tu es orthopédagogue ?', 'Tu es conseiller');
+        const porte = tranche(html, 'Tu offres un service d’aide ?', 'Tu es conseiller');
         const m = porte.match(/<button type="button" class="btn btn-principal accueil-porte-bouton" data-action="([^"]+)" data-param="([^"]+)">Commencer<\/button>/);
         expect(m, 'un bouton natif (clavier, Entrée/Espace)').not.toBeNull();
         expect(m[1]).toBe('naviguerAccueilCarte');
@@ -254,7 +256,7 @@ describe('B2 · la porte de l\'orthopédagogie prend le chemin de la sous-naviga
         expect(appels).toEqual([['section', 'suivi'], ['sous-section', 'suivi-rencontres']]);
         expect(lire('js/navigation.js')).toMatch(/'suivi-rencontres': 'nav-suivi-rencontres'/);
         // ↻ 2 déc. 2026 (orthopédagogie, lot 1 ; autorisation de Grégoire, 9 h 42, pour `js/config.js` ligne 80 seulement) : le libellé « Rencontres » devient « Orthopédagogie » ; l'identifiant `rencontres` ne change pas.
-        expect(lire('js/config.js')).toMatch(/\{ id: 'rencontres', label: 'Orthopédagogie' \}/);
+        expect(lire('js/config.js')).toMatch(/\{ id: 'rencontres', label: 'Services d’aide' \}/);   // ↻ 10 déc. 2026 : « Services d’aide » (Grégoire, 15 h 40)
         // Deux chemins vers les rencontres depuis l'accueil, et deux seulement : la porte et la neuvième tâche (7 nov.).
         expect(html.match(/suivi\|suivi-rencontres/g)).toHaveLength(2);
     });
@@ -299,7 +301,7 @@ describe('B3 · les mots viennent du rendu, et un seul endroit les écrit', () =
         const { html } = rendreAccueil();
         const bandeau = tranche(html, 'id="banniere-bienvenue"', 'class="accueil-portes"');
         expect(bandeau).not.toMatch(/<ol[\s>]/);
-        expect(bandeau).not.toContain('Tu es orthopédagogue ?');
+        expect(bandeau).not.toContain('Tu offres un service d’aide ?');
         expect(html).not.toContain('Décris ton service dans Suivi › Rencontres');
         expect(html).not.toContain('Une belle occasion de développement professionnel');
         expect(bandeau).not.toContain('—');
@@ -361,7 +363,7 @@ describe('B5 · trois portes d\'entrée (28 oct. 2026), de vrais boutons (7 nov.
         const p = portes(html);
         expect(p).toHaveLength(3);
         const titres = p.map(c => c.match(/<div class="accueil-porte-titre">([^<]*)<\/div>/)[1]);
-        expect(titres).toEqual(['Tu enseignes ?', 'Tu es orthopédagogue ?', 'Tu es conseiller·ère pédagogique ?']);
+        expect(titres).toEqual(['Tu enseignes ?', 'Tu offres un service d’aide ?', 'Tu es conseiller·ère pédagogique ?']);
         const boutons = p.map((c) => c.match(/<button type="button" class="btn btn-principal accueil-porte-bouton" data-action="[^"]+"[^>]*>([^<]+)<\/button>/)[1]);
         expect(boutons).toEqual(['Commencer', 'Commencer', 'Explorer']);
         p.forEach((c) => expect(c).toMatch(/<div class="accueil-porte-desc">[^<]+<\/div>/));

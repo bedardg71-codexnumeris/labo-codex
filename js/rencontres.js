@@ -57,7 +57,7 @@ function afficherRencontres() {
     if (!conteneur) return;
     // 2 déc. 2026 (orthopédagogie, lot 1) : le sous-onglet s'appelle « Orthopédagogie » ; le mot vient du point unique.
     const titre = document.querySelector('#rencontres-titre > span');
-    if (titre) titre.textContent = motNature('service');
+    if (titre) titre.textContent = motsNature('services-aide').parapluie;   // 10 déc. 2026 : « Services d’aide »
 
     // Lot E3 (D3) : une rencontre en cours de création reste à l'écran au retour sur le sous-onglet
     // (elle était perdue en silence) ; la question de sortie ne peut pas être posée en partant,
@@ -116,14 +116,17 @@ function afficherPorteVersUnService(conteneur, trimestre) {
         '<li><button type="button" class="lien-reglages" data-action="activerServiceRencontres" data-param="' + echapperHtml(s.id) + '">'
         + echapperHtml(s.nom) + '</button></li>').join('');
     const mots = motsNature('service');
+    // 10 déc. 2026 (services d'aide, phrases validées par Grégoire à 19 h 50) : la porte ne nomme plus une spécialité.
+    const aide = motsNature('services-aide');
+    const centre = motNature({ nature: 'service', typeService: 'centre-aide' });
     conteneur.innerHTML = `
         <div class="carte">
-            <p class="text-muted">Les rencontres d'orthopédagogie se tiennent dans un <strong>${mots.objetLong}</strong> — dans Cadre, un cours de nature « ${mots.nature} », sans code ni horaire. Le groupe-cours actif est un cours d'enseignement : ses interventions sont sous <strong>Suivi › Interventions</strong>.</p>
+            <p class="text-muted">Les rencontres d'un ${aide.objetLong} se tiennent dans un <strong>${mots.objet}</strong> : dans Cadre, un cours de nature « ${centre} » ou « ${aide.typeAdaptes} », sans code ni horaire. Le groupe-cours actif est un cours d'enseignement : ses interventions sont sous <strong>Suivi › Interventions</strong>.</p>
             ${services.length > 0 ? `
-            <p class="u-mb-10">Un ${mots.objetLong} existe déjà dans ce trimestre. Active-le pour tenir tes rencontres :</p>
+            <p class="u-mb-10">Un ${mots.objet} existe déjà dans ce trimestre. Active-le pour tenir tes rencontres :</p>
             <ul class="u-mb-15">${liens}</ul>` : ''}
-            <p class="text-muted u-texte-09 u-mb-10">Tu es orthopédagogue et tu reçois des élèves hors d'un groupe-cours ?
-                <button type="button" class="lien-reglages" data-action="afficherTroisQuestionsRencontres">Créer un ${mots.objetLong}</button></p>
+            <p class="text-muted u-texte-09 u-mb-10">Tu reçois des élèves hors d'un groupe-cours ?
+                <button type="button" class="lien-reglages" data-action="afficherTroisQuestionsRencontres">Créer un ${aide.objetLong}</button></p>
         </div>`;
 }
 
@@ -149,9 +152,12 @@ function afficherTroisQuestionsRencontres() {
  */
 let _optionsTroisQuestions = {};   // les options du dernier rendu des trois questions (lot A du centre d'aide : la phrase se réécrit au choix du type)
 function _introTroisQuestions(options, mots) {
+    // ↻ 11 déc. 2026 (Grégoire, 7 h 52) : un service adapté se dit « ton service », sans nommer une spécialité ; le centre
+    // d'aide garde son nom.
+    const objet = _typeServiceTroisQuestions() === 'centre-aide' ? mots.objetLong : mots.objet;
     return options.pourDossiers
-        ? `Pour ouvrir tes dossiers, l'application a besoin de trois choses. Elle crée ensuite ton ${mots.objetLong}.`
-        : `Pour tenir tes rencontres ici, l'application a besoin de trois choses. Elle crée ensuite ton ${mots.objetLong}, visible dans Cadre, tel quel.`;
+        ? `Pour ouvrir tes dossiers, l'application a besoin de trois choses. Elle crée ensuite ton ${objet}.`
+        : `Pour tenir tes rencontres ici, l'application a besoin de trois choses. Elle crée ensuite ton ${objet}, visible dans Cadre, tel quel.`;
 }
 
 /**
@@ -196,11 +202,14 @@ function afficherTroisQuestions(conteneur, options) {
                     <label for="rencontres-nomService" class="label-formulaire">Nom du ${mots.objet} :</label>
                     <input type="text" id="rencontres-nomService" class="controle-form" required placeholder="Ex. Aide à la réussite en français">
                 </div>
-                <fieldset class="champ-formulaire u-m-0" id="rencontres-typeService">
-                    <legend class="label-formulaire">Type de service :</legend>
-                    <label><input type="radio" name="rencontres-typeService" value="" checked data-on-change="changerTypeServiceTroisQuestions"> ${echapperHtml(motsNature({ nature: 'service' }).nature)}</label>
-                    <label><input type="radio" name="rencontres-typeService" value="centre-aide" data-on-change="changerTypeServiceTroisQuestions"> ${echapperHtml(motsNature({ nature: 'service', typeService: 'centre-aide' }).nature)}</label>
-                </fieldset>
+                <div class="champ-formulaire" id="rencontres-typeService" role="radiogroup" aria-labelledby="rencontres-typeService-titre">
+                    <span class="label-formulaire" id="rencontres-typeService-titre">Type de service :</span>
+                    <div class="u-flex-gap-20 u-flex-wrap">
+                    <label><input type="radio" name="rencontres-typeService" value="" checked data-on-change="changerTypeServiceTroisQuestions"> ${echapperHtml(motsNature('services-aide').typeAdaptes)}</label>
+                    <label><input type="radio" name="rencontres-typeService" value="centre-aide" data-on-change="changerTypeServiceTroisQuestions"> ${echapperHtml(motNature({ nature: 'service', typeService: 'centre-aide' }))}</label>
+                    </div>
+                </div>
+                ${_specialiteHTML('rencontres-specialite')}
             </div>
             <div class="carte u-mb-15">
                 <h4 class="intervention-mt-0">3. Tes élèves</h4>
@@ -212,7 +221,7 @@ function afficherTroisQuestions(conteneur, options) {
             </div>
             <div style="display: flex; gap: 10px; justify-content: flex-end;">
                 ${options.retourPossible ? '<button type="button" data-action="afficherRencontres" class="btn btn-secondaire">Annuler</button>' : ''}
-                <button type="button" data-action="creerMonService" class="btn btn-principal" id="rencontres-btnCreer">Créer mon ${mots.objetLong}</button>
+                <button type="button" data-action="creerMonService" class="btn btn-principal" id="rencontres-btnCreer">Créer mon ${mots.objet}</button>
             </div>
         </div>`;
 }
@@ -226,13 +235,27 @@ function _typeServiceTroisQuestions() {
     return coche && coche.value === 'centre-aide' ? 'centre-aide' : null;
 }
 
-/** La première phrase et le bouton suivent le type choisi : « … ton service d’orthopédagogie » ou « … ton centre d’aide ». */
+/** La première phrase suit le type choisi : « … ton service » (services adaptés) ou « … ton centre d’aide ». Le bouton, lui, dit
+ *  « Créer mon service » pour les deux types (mots de Grégoire, 11 déc. 2026, 7 h 11). */
 function changerTypeServiceTroisQuestions() {
     const mots = motsNature({ nature: 'service', typeService: _typeServiceTroisQuestions() });
     const intro = document.getElementById('rencontres-intro-questions');
     if (intro) intro.textContent = _introTroisQuestions(_optionsTroisQuestions, mots);
-    const bouton = document.getElementById('rencontres-btnCreer');
-    if (bouton) bouton.textContent = 'Créer mon ' + mots.objetLong;
+    const specialite = document.getElementById('rencontres-specialite-groupe');
+    if (specialite) specialite.hidden = _typeServiceTroisQuestions() === 'centre-aide';
+}
+
+/**
+ * La spécialité d'un service adapté (10 déc. 2026) : un menu, où « Orthopédagogie » est seule pour l'instant. Rien ne
+ * s'écrit pour elle : un service sans `typeService` EST un service d'orthopédagogie. Le jour où une deuxième spécialité
+ * arrive (l'accompagnement éducatif), ce menu aura un champ à écrire.
+ */
+function _specialiteHTML(id) {
+    const m = motsNature('services-aide');
+    return `<div class="champ-formulaire u-m-0" id="${id}-groupe">
+                    <label for="${id}" class="label-formulaire">${echapperHtml(m.specialite)} :</label>
+                    <select id="${id}" class="controle-form"><option value="orthopedagogie" selected>${echapperHtml(m.specialiteOrtho)}</option></select>
+                </div>`;
 }
 
 /* ===============================

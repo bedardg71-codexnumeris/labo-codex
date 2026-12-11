@@ -834,7 +834,7 @@ const TOOLTIPS = {
     'nav-suivi-interventions':
         'Planifie et documente les interventions RàI de niveaux 2 (préventif) et 3 (intensif).',
     'nav-suivi-rencontres':
-        'Tiens tes rencontres d’orthopédagogie, individuelles ou en sous-groupe : date, participants, notes par élève, bilan. Un ' + motsNature('service').objetLong + ' se crée ici en trois questions.',
+        'Tiens les rencontres de ton ' + motsNature('services-aide').objetLong + ', individuelles ou en sous-groupe : date, participants, notes par élève, bilan. Un ' + motsNature('services-aide').objetLong + ' se crée ici en trois questions.',
     'nav-labo-etudes':
         'Deux études de ton groupe, « Dynamique des corrélations » et « Impact des jetons sur la performance » : des pistes de réflexion, pas des preuves.',
     'nav-labo-rythme':

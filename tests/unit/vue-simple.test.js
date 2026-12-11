@@ -100,7 +100,7 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         accueil: [],
         conception: ['materiel:Mon matériel', 'carte:Alignement', 'productions:Productions', 'grille-criteres:Grilles', 'echelle-performance:Échelles', 'retroactions:Cartouches', 'pratiques-notation:Pratiques'],
         calendrier: ['trimestre:Trimestre', 'vue:Calendrier'],
-        suivi: ['groupe:Groupe', 'liste:Étudiant·es', 'saisie:Présences', 'profil:Profils', 'interventions:Interventions', 'rencontres:Orthopédagogie', 'animation:Animation'],   // ↻ 2 déc. 2026 : « Rencontres » devient « Orthopédagogie » (autorisation de Grégoire, 9 h 42)
+        suivi: ['groupe:Groupe', 'liste:Étudiant·es', 'saisie:Présences', 'profil:Profils', 'interventions:Interventions', 'rencontres:Services d’aide', 'animation:Animation'],   // ↻ 2 déc. 2026 : « Rencontres » devient « Orthopédagogie » (autorisation de Grégoire, 9 h 42)
         // 11 nov. 2026 : « Tableau de notation » entre après « Liste » (Grégoire, 7 h 33 ; zone protégée ouverte par lui, 7 h 39).
         evaluations: ['importer:Préparer', 'liste:Liste', 'tableau:Tableau de notation', 'annoter:Annoter', 'exporter:Exporter'],
         labo: ['accompagnement:Observation', 'modelisation:Modélisation', 'comparateur:Exploration', 'rythme:Rythme', 'etudes:Études', 'bilan:Bilan', 'longitudinal:Suivi longitudinal'],
@@ -128,7 +128,9 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         // de Grégoire, 9 h 42, pour ce changement seulement). Base précédente : config 0ed9d3e5….
         // Réempreinte de config.js le 10 déc. 2026 : `let evaluationEnCours` devient `var` et son commentaire le dit (#646,
         // autorisation de Grégoire, 9 déc., 18 h 07, pour ce seul défaut). Base précédente : config c8a45e9a….
-        expect(empreinte('js/config.js')).toBe('9ab89d3ca1681c82af428ca026e2978f170a3ea599a7970c358573f9d9e3230e');
+        // Réempreinte de config.js le 10 déc. 2026 : le libellé « Orthopédagogie » devient « Services d’aide », même ligne
+        // (autorisation de Grégoire, 15 h 40, pour ce changement seulement). Base précédente : config 9ab89d3c….
+        expect(empreinte('js/config.js')).toBe('e6562d514bdaa6c7ecf91ae984cb1cf80ce4d10a8af94f567369164a6314dc74');
         expect(empreinte('js/navigation.js')).toBe('2a38d8c9812628ce480818fe1b550f86f4f3babc161afd9825a67e2bbc8bde36');
     });
 

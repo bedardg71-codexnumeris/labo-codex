@@ -179,7 +179,9 @@ describe('#1152 lot 2a, retouche · les entrées disent le mot de l\'écran', ()
         const mots = [...lire('js', 'mots-nature.js').matchAll(/^\s*nature: '([^']+)'/gm)].map((m) => m[1]);
         expect(mots).toEqual(['Enseignement', 'Orthopédagogie', 'Centre d’aide']);   // ↻ 10 déc. 2026, lot A du centre d'aide : un troisième mot au menu
         const t = entree('cours');
-        for (const mot of mots) expect(t).toContain(`« ${mot} »`);
+        // ↻ 10 déc. 2026 (services d'aide) : le menu où l'on choisit dit le TYPE, « Services adaptés », dont l'orthopédagogie est la spécialité.
+        const typeAdaptes = lire('js', 'mots-nature.js').match(/typeAdaptes: '([^']+)'/)[1];
+        for (const mot of mots.map((m) => (m === 'Orthopédagogie' ? typeAdaptes : m))) expect(t).toContain(`« ${mot} »`);
         expect(t).not.toContain('cours ou service');
         expect(t).toContain('les autres champs sont facultatifs');
     });

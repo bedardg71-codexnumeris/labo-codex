@@ -84,7 +84,7 @@ describe('#1152 lot 2c bis · le Suivi', () => {
         // précédent, qui lit la page, couvre l'ordre. Sans conséquence aujourd'hui.
         const rangs = SUIVI.map((id) => texteDe(id).match(/Navigation : Suivi → (.+?)(?:,|$| [A-ZÀ-Ý«])/))
             .filter(Boolean)
-            .map((m) => onglets.findIndex((o) => m[1].startsWith(o)));
+            .map((m) => onglets.findIndex((o) => m[1].startsWith(net(o))));   // ↻ 10 déc. 2026 : « Services d’aide » porte une apostrophe, que `net` ramène comme dans le texte de l'Aide
         expect(rangs.length).toBeGreaterThanOrEqual(6);
         expect(rangs).not.toContain(-1);
         expect(rangs).toEqual([...rangs].sort((x, y) => x - y));

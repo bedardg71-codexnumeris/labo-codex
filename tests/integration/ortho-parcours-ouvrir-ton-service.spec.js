@@ -35,7 +35,7 @@ const patternsAttendus = [/version\.json/i, /Cross origin requests/i, /Not allow
 const CAPTURES = process.env.ORTHO_CAPTURES || '';
 const TOTAL = 10;
 let nCapture = 0;
-const TITRE = 'Ouvrir ton service d’orthopédagogie';
+const TITRE = 'Ouvrir ton service';   // ↻ 11 déc. 2026 (Grégoire, 8 h 31) : sans nommer une spécialité
 const OBJECTIF = 'd\'ouvrir le dossier d\'un·e élève, d\'y inscrire une intervention, une séance et une observation, puis de le relire';
 
 async function ouvrir(page) {
@@ -230,8 +230,8 @@ for (const cas of [{ nom: '1180 × 820 (iPad couché)', width: 1180, height: 820
             await expect(bulle(page).locator('.parcours-bulle-ligne--geste:not(.est-faite)')).toHaveText('Écris le nom de ton service');
             await repondreAuxTroisQuestions(page);
             m = await tientEtNeCouvrePas(page, true);
-            expect(m.enValeur).toEqual(['Clique sur « Créer mon service d’orthopédagogie »']);
-            expect(m.texte).toContain('Clique sur « Créer mon service d’orthopédagogie »');
+            expect(m.enValeur).toEqual(['Clique sur « Créer mon service »']);
+            expect(m.texte).toContain('Clique sur « Créer mon service »');
             await page.locator('[data-action="creerMonService"]').click();
             await expect(page.locator('body')).toHaveClass(/vue-ortho/);
 
