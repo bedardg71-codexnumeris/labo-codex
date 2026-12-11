@@ -9,7 +9,7 @@
      - l'agenda de la semaine (lundi-vendredi), en lecture : obtenirSeancesCompletesDuGroupe
        (lecture stricte, jamais de génération) ; « Semaine N sur M » : numeroSemaine des
        séances et seancesPrevuesDuGroupeCours ;
-     - « Aujourd'hui » : la date, la séance du jour (ou la prochaine), son local, la leçon de
+     - « Aujourd'hui » : la salutation (« Bon matin Grégoire ! », 10 déc. 2026), la date, la séance du jour (ou la prochaine), son local, la leçon de
        la carte du cours dont la semaine et le rang correspondent ; les boutons ;
      - « En attente » : les travaux reçus et pas encore évalués, par production ;
      - « Ce qui ressort » : absent·es aux deux dernières dates de présences saisies, travaux
@@ -62,6 +62,36 @@
             return window.nomAnonymeDuGroupe(gc.groupeNum);
         }
         return 'Gr. ' + (gc.groupeNum || '?');
+    }
+
+    /* La salutation (Grégoire, 10 déc. 2026, 10 h 13-10 h 21) : « Bon matin Grégoire ! » juste avant
+       « Aujourd'hui ». La formule suit l'heure de l'appareil ; le prénom vient du profil désigné dans
+       Cadre › Trimestre › Enseignant·e (choisi, sinon marqué actif ; jamais le profil de démonstration,
+       jamais le premier de la liste : même règle que la licence CC, #342). Sans profil : la formule seule.
+       En mode anonymisé : « Luciole brillante ». Calculée au dessin de l'accueil : une page restée
+       ouverte garde sa formule jusqu'au prochain dessin (subtilités à ajouter à l'usage). */
+    const NOM_ANONYME_UTILISATEUR = 'Luciole brillante';
+
+    function formuleSelonHeure(h) {
+        if (h >= 5 && h < 12) return 'Bon matin';
+        if (h >= 12 && h < 18) return 'Bon après-midi';
+        if (h >= 18 && h < 21) return 'Bonsoir';
+        return 'Bonne soirée';
+    }
+
+    function prenomUtilisateur() {
+        try {
+            const reels = (db.getSync('enseignants', []) || []).filter((e) => e && !e.isDemo);
+            const choix = document.getElementById('v2-selectEnseignant');
+            const ens = (choix && choix.value && reels.find((e) => e.id === choix.value)) || reels.find((e) => e.actif);
+            return ens && ens.prenom ? String(ens.prenom).trim() : '';
+        } catch (e) { return ''; }
+    }
+
+    function salutation(maintenant) {
+        const anonyme = typeof window.estModeAnonymisation === 'function' && window.estModeAnonymisation();
+        const nom = anonyme ? NOM_ANONYME_UTILISATEUR : prenomUtilisateur();
+        return formuleSelonHeure(maintenant.getHours()) + (nom ? ' ' + nom : '') + '\u202f!';
     }
 
     function seancesDuGroupe(gc) {
@@ -143,7 +173,7 @@
         const isoAuj = iso(aujourdhui);
         const toutes = listeSeances(seancesParDate);
         const duJour = seancesParDate[isoAuj] || [];
-        const tete = `<h3 class="auj-bloc-titre" id="auj-b1">Aujourd’hui</h3><div class="auj-date">${esc(dateLongue(aujourdhui))}</div>`;
+        const tete = `<p class="auj-salutation">${esc(salutation(new Date()))}</p><h3 class="auj-bloc-titre" id="auj-b1">Aujourd’hui</h3><div class="auj-date">${esc(dateLongue(aujourdhui))}</div>`;
         if (!gc) {
             return tete + '<p class="auj-attenue">Aucun groupe-cours actif. Choisis-en un dans l’en-tête.</p>';
         }
@@ -319,5 +349,5 @@
         racine.outerHTML = genererAgenda(gc, seancesDuGroupe(gc), new Date());
     }
 
-    window.AccueilAujourdhui = { generer: genererAujourdhui, semaine: semaine, _leconDeLaSeance: leconDeLaSeance };
+    window.AccueilAujourdhui = { generer: genererAujourdhui, semaine: semaine, _leconDeLaSeance: leconDeLaSeance, _formuleSelonHeure: formuleSelonHeure, _salutation: salutation };
 })();
