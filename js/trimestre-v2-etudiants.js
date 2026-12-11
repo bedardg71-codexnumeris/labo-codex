@@ -944,7 +944,6 @@ async function corrigerDAEtudiantV2() {
     ];
     // Décision de Grégoire (8 oct., 14 h 50) : les trois globales suivent ; la fenêtre les compte quand il y en a.
     const hors = [];
-    if (c.jetons) hors.push('• ' + c.jetons + ' ' + pluriel(c.jetons, 'jeton', 'jetons'));
     if (c.denotation) hors.push('• ' + c.denotation + ' ' + pluriel(c.denotation, 'jugement de dénotation', 'jugements de dénotation'));
     if (c.longitudinal) hors.push('• ' + c.longitudinal + ' ' + pluriel(c.longitudinal, 'entrée au suivi longitudinal', 'entrées au suivi longitudinal'));
     if (hors.length) lignes.push('', 'Suivent aussi :', ...hors);   // mots validés par Grégoire, 8 oct., 15 h 41

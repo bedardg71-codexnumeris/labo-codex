@@ -214,10 +214,12 @@
         // 🆕 La note retenue (8 déc. 2026) : la note finale fixée par l'enseignant·e, un objet { [da]: entrée }.
         // Propriétaire : js/note-retenue.js. Nommée aussi par CorrectionDA, la Réserve et le retrait d'un groupe.
         'notesRetenues',
-        // 🆕 #1043 (10 déc. 2026) : les jetons et les jugements de dénotation, par trimestre ET par cours (règle de
-        // Grégoire, 9 déc. 2026 : « Les jetons ne sont pas transmissibles d'un trimestre à l'autre ou d'un cours à
-        // l'autre. »). Clé RÉELLE composée : `<trim>_<nom>_c_<coursId>` (une par cours ; `<trim>_<nom>` sans cours
-        // actif). Propriétaires : js/evaluation-jetons.js et js/pratiques/denotation-jugements.js. L'ANCIENNE clé nue
+        // 🆕 #1043 (10 déc. 2026) : les jetons et les jugements de dénotation, par trimestre ET par groupe-cours (règle
+        // de Grégoire, 9 déc. 2026 : « Les jetons ne sont pas transmissibles d'un trimestre à l'autre ou d'un cours à
+        // l'autre. » ; groupe-cours plutôt que cours : sa décision du 10 déc.). Clé RÉELLE composée :
+        // `<trim>_<nom>_gc_<groupeCoursId>` (`<trim>_<nom>` sans groupe-cours actif) ; `<trim>_<nom>_c_<coursId>`
+        // est le stock écrit pendant la 1.272, encore lu. `jetonsEtudiants` n'a plus ni écrivain ni lecteur (magasin
+        // retiré le 10 déc. 2026) : le nom reste ici pour que son stock ne soit ni déplacé ni effacé. Propriétaires : js/evaluation-jetons.js et js/pratiques/denotation-jugements.js. L'ANCIENNE clé nue
         // reste lue en repli et n'est jamais effacée ni réécrite : voir CLES_SANS_RAPATRIEMENT ci-dessous.
         'jetonsEtudiants',
         'jugementsDenotation'
@@ -3142,5 +3144,42 @@
     window.CLES_NAMESPACEES = CLES_NAMESPACEES;
     window.CLES_GLOBALES = CLES_GLOBALES;
     window.CLES_SANS_RAPATRIEMENT = CLES_SANS_RAPATRIEMENT;   // #1043
+
+    /**
+     * #1043, règle B (décision de Grégoire, 10 déc. 2026) — L'ANCIEN STOCK N'EST LU QUE DANS LE TRIMESTRE DE SA DATE.
+     * L'ancienne clé nue `jugementsDenotation` porte les saisies de tous les trimestres d'avant. Son propriétaire ne
+     * lit une entrée que si sa date de saisie tombe dans le trimestre actif.
+     *
+     * Le trimestre d'une date : celui dont le début (`<trim>_cadreCalendrier.dateDebut`) est le plus récent à ne pas
+     * la dépasser. Un trimestre court donc jusqu'au début du suivant : une note saisie après la fin des cours reste
+     * la sienne. Une date d'avant tous les débuts connus va au plus ancien.
+     *
+     * Rend le prédicat `(date) => boolean`, calculé une fois (le moteur lit élève par élève).
+     *   · sans trimestre actif, ou si le trimestre actif n'a pas de date de début : tout est lu, comme avant (on ne
+     *     peut pas juger) ;
+     *   · une entrée sans date lisible n'est pas lue (rien ne dit qu'elle est de ce trimestre).
+     * Lecture seule.
+     */
+    function regleDuStockAncien() {
+        const tout = () => true;
+        const actifId = obtenirTrimestreId();
+        if (!actifId) return tout;
+        const debutDe = (id) => {
+            const cadre = db.getSync(`${id}_cadreCalendrier`, null);
+            const d = cadre && cadre.dateDebut;
+            return (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d)) ? d.slice(0, 10) : null;
+        };
+        const debutActif = debutDe(actifId);
+        if (!debutActif) return tout;
+        const debuts = obtenirTrimestres().map((t) => t && t.id && debutDe(t.id)).filter(Boolean).sort();
+        return (date) => {
+            if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(date)) return false;
+            const jour = date.slice(0, 10);
+            let porteur = debuts[0];
+            debuts.forEach((d) => { if (d <= jour) porteur = d; });
+            return porteur === debutActif;
+        };
+    }
+    window.regleDuStockAncien = regleDuStockAncien;   // #1043, règle B
 
 })();

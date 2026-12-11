@@ -11,6 +11,14 @@
  *   D. L'ancienne clé reste lisible (repli, lecture seule) et intacte ; la note par dénotation ne bouge pas.
  *
  * AVANT LE CODE (mesuré le 10 déc. 2026 sur `3e79f2d5`) : B, C et A rougissent.
+ *
+ * ↻ 10 déc. 2026, décision de Grégoire (1.273) : le rangement se fait par GROUPE-COURS (`_gc_`), plus par cours. Le
+ * banc pose un groupe-cours avec chaque cours (`COURS_A` → `GC_A`). Deux sections neuves :
+ *   F. Deux groupes du même cours ne partagent rien ; le stock de la 1.272 (`_c_`) reste lu et n'est plus écrit.
+ *   G. Règle B : l'ancienne liste n'est lue que dans le trimestre de la date de la saisie.
+ *   H. Le magasin des jetons personnalisés est retiré (décision du 10 déc., 16 h 56) : plus de geste ni de lecteur,
+ *      le stock reste sur le disque, intact. Les essais qui attribuaient ou lisaient un jeton personnalisé sont partis
+ *      avec lui ; le compte des délais et des reprises (des marques sur les évaluations) garde les siens.
  */
 import { describe, it, expect, vi } from 'vitest';
 import { chargerScript } from './_helpers/charger-script.js';
@@ -42,7 +50,8 @@ function monter(depart = {}) {
         h2027_pratiquesConfigurables: [clone(PRATIQUE)],
         a2026_evaluationsSauvegardees: [],
         h2027_evaluationsSauvegardees: [],
-        infoCours: { id: 'COURS_A' }
+        infoCours: { id: 'COURS_A' },
+        groupeCoursActif: { id: 'GC_A', coursId: 'COURS_A' }
     }, clone(depart));
     const ecrites = [];
     const db = dbDepuisStore(store, ecrites);
@@ -56,9 +65,12 @@ function monter(depart = {}) {
     chargerScript('js/evaluation-jetons.js', globaux, win);
     chargerScript('js/pratiques/denotation-jugements.js', globaux, win);
     espion.mockRestore();
-    const aller = (trimestreId, coursId) => {
+    // `groupeCoursId` absent : le groupe-cours qui va avec le cours (`COURS_A` → `GC_A`) ; `null` : aucun groupe-cours.
+    const aller = (trimestreId, coursId, groupeCoursId) => {
         store.trimestres.forEach((t) => { t.actif = t.id === trimestreId; });
         store.infoCours = coursId ? { id: coursId } : null;
+        const gc = (groupeCoursId === undefined) ? (coursId ? coursId.replace('COURS_', 'GC_') : null) : groupeCoursId;
+        store.groupeCoursActif = gc ? { id: gc, coursId: coursId } : null;
     };
     return { store, ecrites, win, aller, DEN: win.denotationJugements };
 }
@@ -105,15 +117,6 @@ describe('#1043 · A — les deux clés sont au registre, et le démarrage laiss
 
 /* ============================================================== B. DEUX TRIMESTRES */
 describe('#1043 · B — deux trimestres ne partagent plus leurs jetons ni leurs jugements', () => {
-    it('un jeton attribué en A2026 n\'existe pas en H2027', () => {
-        const m = monter();
-        expect(m.win.attribuerJetonPersonnalise(DA, 'delai', 'banc')).toBe(true);
-        expect(m.win.lireJetonsEtudiant(DA).delai).toBe(1);
-        m.aller('h2027', 'COURS_A');
-        expect(m.win.lireJetonsEtudiant(DA).delai, 'H2027 ne voit pas le jeton d\'A2026').toBeUndefined();
-        expect('jetonsEtudiants' in m.store, 'rien n\'est écrit dans l\'ancienne clé').toBe(false);
-    });
-
     it('un jugement saisi en A2026 n\'existe pas en H2027 (même pratique, même DA, même cours)', () => {
         const m = monter();
         expect(m.DEN.ecrireJugementDenotation('PR_DEN', DA, SAISIE)).toBe(true);
@@ -171,20 +174,6 @@ describe('#1043 · C — deux cours du même trimestre ne partagent plus leurs j
         expect(m.win.compterJetonsUtilises(DA, 'delai')).toBe(2);
     });
 
-    it('un jeton attribué dans le cours A n\'existe pas dans le cours B', () => {
-        const m = monter();
-        m.win.attribuerJetonPersonnalise(DA, 'delai', 'banc');
-        m.aller('a2026', 'COURS_B');
-        expect(m.win.lireJetonsEtudiant(DA).delai).toBeUndefined();
-        m.win.attribuerJetonPersonnalise(DA, 'delai', 'banc');
-        m.win.attribuerJetonPersonnalise(DA, 'delai', 'banc');
-        expect(m.win.lireJetonsEtudiant(DA).delai).toBe(2);
-        m.aller('a2026', 'COURS_A');
-        expect(m.win.lireJetonsEtudiant(DA).delai).toBe(1);
-        expect(Object.keys(m.store).filter((k) => k.includes('jetonsEtudiants')).sort())
-            .toEqual(['a2026_jetonsEtudiants_c_COURS_A', 'a2026_jetonsEtudiants_c_COURS_B']);
-    });
-
     it('un jugement saisi dans le cours A n\'existe pas dans le cours B (même pratique, même DA)', () => {
         const m = monter();
         m.DEN.ecrireJugementDenotation('PR_DEN', DA, SAISIE);
@@ -195,7 +184,7 @@ describe('#1043 · C — deux cours du même trimestre ne partagent plus leurs j
         m.aller('a2026', 'COURS_A');
         expect(m.DEN.lireJugementDenotation('PR_DEN', DA).noteFinale).toBe(78);
         expect(Object.keys(m.store).filter((k) => k.includes('jugementsDenotation')).sort())
-            .toEqual(['a2026_jugementsDenotation_c_COURS_A', 'a2026_jugementsDenotation_c_COURS_B']);
+            .toEqual(['a2026_jugementsDenotation_gc_GC_A', 'a2026_jugementsDenotation_gc_GC_B']);
     });
 });
 
@@ -211,28 +200,18 @@ describe('#1043 · D — l\'ancienne clé reste lisible en repli et n\'est jamai
         expect(m.ecrites, 'lire n\'écrit rien').toEqual([]);
     });
 
-    it('écrire un jugement n\'écrit que la clé du cours : l\'ancienne clé reste intacte, l\'autre élève garde le sien', () => {
+    it('écrire un jugement n\'écrit que la clé du groupe-cours : l\'ancienne clé reste intacte, l\'autre élève garde le sien', () => {
         const m = monter({ jugementsDenotation: JUGEMENTS });
         m.DEN.ecrireJugementDenotation('PR_DEN', DA, Object.assign({}, SAISIE, { noteFinale: 85 }));
         expect(m.store.jugementsDenotation, 'l\'ancienne clé').toEqual(JUGEMENTS);
-        expect(m.ecrites).toEqual(['a2026_jugementsDenotation_c_COURS_A']);
+        expect(m.ecrites).toEqual(['a2026_jugementsDenotation_gc_GC_A']);
         expect(m.DEN.lireJugementDenotation('PR_DEN', DA).noteFinale).toBe(85);
         expect(m.DEN.lireJugementDenotation('PR_DEN', AUTRE).noteFinale, 'repli par élève : l\'autre lit encore l\'ancienne').toBe(70);
         // La clé du cours ne porte que ce qui y a été écrit : l'ancienne n'y est pas recopiée en bloc.
-        expect(m.store.a2026_jugementsDenotation_c_COURS_A).toEqual({ PR_DEN: { [DA]: Object.assign({}, SAISIE, { noteFinale: 85 }) } });
+        expect(m.store.a2026_jugementsDenotation_gc_GC_A).toEqual({ PR_DEN: { [DA]: Object.assign({}, SAISIE, { noteFinale: 85 }) } });
     });
 
-    it('les jetons d\'avant se lisent en repli ; attribuer recopie l\'entrée de l\'élève dans la clé du cours, sans toucher l\'ancienne', () => {
-        const m = monter({ jetonsEtudiants: JETONS });
-        expect(m.win.lireJetonsEtudiant(DA)).toEqual(JETONS[DA]);
-        m.win.attribuerJetonPersonnalise(DA, 'delai', 'banc');
-        expect(m.store.jetonsEtudiants, 'l\'ancienne clé').toEqual(JETONS);
-        expect(m.win.lireJetonsEtudiant(DA)).toMatchObject({ J1: 1, delai: 1 });
-        expect(m.win.lireJetonsEtudiant(AUTRE)).toEqual({ J1: 2 });
-        expect(Object.keys(m.store.a2026_jetonsEtudiants_c_COURS_A)).toEqual([DA]);
-    });
-
-    it('sans cours actif, lecture et écriture se font dans la clé du trimestre', () => {
+    it('sans cours ni groupe-cours actif, lecture et écriture se font dans la clé du trimestre', () => {
         const m = monter({ jugementsDenotation: JUGEMENTS });
         m.aller('a2026', null);
         m.DEN.ecrireJugementDenotation('PR_DEN', DA, Object.assign({}, SAISIE, { noteFinale: 90 }));
@@ -249,7 +228,7 @@ describe('#1043 · D — l\'ancienne clé reste lisible en repli et n\'est jamai
         const saisies = m.DEN.saisiesDeLaPratique('PR_DEN');
         // DA : cours A, cours B et l'ancienne clé ; AUTRE : l'ancienne clé. L'éditeur compte des élèves distincts.
         expect(saisies.length).toBe(4);
-        expect(saisies.filter((s) => s.da === DA).map((s) => s.source).sort()).toEqual(['COURS_A', 'COURS_B', 'ancienne']);
+        expect(saisies.filter((s) => s.da === DA).map((s) => s.source).sort()).toEqual(['GC_A', 'GC_B', 'ancienne']);
         expect(saisies.filter((s) => s.da === AUTRE).map((s) => s.source)).toEqual(['ancienne']);
     });
 });
@@ -263,10 +242,155 @@ describe('#1043 · E — un espace sans trimestre : tout se lit et s\'écrit com
         expect(m.DEN.ecrireJugementDenotation('PR_DEN', DA, SAISIE)).toBe(true);
         expect(m.ecrites).toEqual(['jugementsDenotation']);
         expect(m.DEN.lireJugementDenotation('PR_DEN', DA).noteFinale).toBe(78);
-        expect(m.win.attribuerJetonPersonnalise(DA, 'delai', 'banc')).toBe(true);
-        expect(m.store.jetonsEtudiants[DA].delai).toBe(1);
         m.aller('a2026', 'COURS_A');
         expect(m.DEN.lireJugementDenotation('PR_DEN', DA).noteFinale).toBe(78);
-        expect(m.win.lireJetonsEtudiant(DA).delai).toBe(1);
+    });
+});
+
+/* ============================================================== F. DEUX GROUPES DU MÊME COURS (1.273) */
+describe('#1043 · F — le rangement est par groupe-cours : deux groupes du même cours ne partagent rien', () => {
+    const evalDuGroupe = (id, gc, da = DA) => ({ id, etudiantDA: da, coursId: 'COURS_A', groupeCoursId: gc, productionId: 'P_' + id, jetonDelaiApplique: true });
+
+    it('un jugement saisi dans le groupe 1 n\'existe pas dans le groupe 2 du même cours', () => {
+        const m = monter();
+        m.DEN.ecrireJugementDenotation('PR_DEN', DA, SAISIE);
+        m.aller('a2026', 'COURS_A', 'GC_A2');
+        expect(m.DEN.lireJugementDenotation('PR_DEN', DA)).toBeNull();
+        m.DEN.ecrireJugementDenotation('PR_DEN', DA, Object.assign({}, SAISIE, { noteFinale: 62 }));
+        m.aller('a2026', 'COURS_A', 'GC_A');
+        expect(m.DEN.lireJugementDenotation('PR_DEN', DA).noteFinale).toBe(78);
+        expect(Object.keys(m.store).filter((k) => k.includes('jugementsDenotation')).sort())
+            .toEqual(['a2026_jugementsDenotation_gc_GC_A', 'a2026_jugementsDenotation_gc_GC_A2']);
+    });
+
+    it('les délais pris dans le groupe 1 ne sont pas comptés dans le groupe 2 du même cours', () => {
+        const m = monter({ a2026_evaluationsSauvegardees: [evalDuGroupe('E1', 'GC_A'), evalDuGroupe('E2', 'GC_A')] });
+        expect(m.win.compterJetonsUtilises(DA, 'delai'), 'groupe 1').toBe(2);
+        expect(m.win.verifierDisponibiliteJeton(DA, 'delai'), 'groupe 1 : épuisés').toBe(false);
+        m.aller('a2026', 'COURS_A', 'GC_A2');
+        expect(m.win.compterJetonsUtilises(DA, 'delai'), 'groupe 2').toBe(0);
+        expect(m.win.verifierDisponibiliteJeton(DA, 'delai'), 'groupe 2 : entiers').toBe(true);
+    });
+
+    it('le compte se fait dans le groupe-cours DEMANDÉ (celui de l\'évaluation), quel que soit le groupe affiché', () => {
+        const m = monter({ a2026_evaluationsSauvegardees: [evalDuGroupe('E1', 'GC_A'), evalDuGroupe('E2', 'GC_A')] });
+        m.aller('a2026', 'COURS_A', 'GC_A2');
+        expect(m.win.compterJetonsUtilises(DA, 'delai', 'COURS_A', 'GC_A')).toBe(2);
+        expect(m.win.verifierDisponibiliteJeton(DA, 'delai', 'COURS_A', 'GC_A')).toBe(false);
+    });
+
+    it('une évaluation d\'avant, sans groupe-cours, retombe sur la règle du cours', () => {
+        const m = monter({ a2026_evaluationsSauvegardees: [evalAvecDelai('E0', 'COURS_A'), evalDuGroupe('E1', 'GC_A')] });
+        expect(m.win.compterJetonsUtilises(DA, 'delai'), 'groupe 1 : la sienne et celle sans groupe').toBe(2);
+        m.aller('a2026', 'COURS_A', 'GC_A2');
+        expect(m.win.compterJetonsUtilises(DA, 'delai'), 'groupe 2 : celle sans groupe, du même cours').toBe(1);
+        m.aller('a2026', 'COURS_B');
+        expect(m.win.compterJetonsUtilises(DA, 'delai'), 'autre cours : aucune').toBe(0);
+    });
+
+    it('un geste sur une évaluation sans groupe-cours compte dans son cours, pas dans le groupe affiché', () => {
+        const m = monter({ a2026_evaluationsSauvegardees: [evalDuGroupe('E1', 'GC_A'), evalDuGroupe('E2', 'GC_A2')] });
+        expect(m.win.compterJetonsUtilises(DA, 'delai', 'COURS_A')).toBe(2);
+    });
+
+    it('le stock de la 1.272 (clé par cours) reste lu par les groupes de ce cours, et n\'est plus jamais écrit', () => {
+        const DU_COURS = { PR_DEN: { [DA]: clone(SAISIE), [AUTRE]: Object.assign(clone(SAISIE), { noteFinale: 70 }) } };
+        const m = monter({ a2026_jugementsDenotation_c_COURS_A: DU_COURS });
+        expect(m.DEN.lireJugementDenotation('PR_DEN', DA)).toEqual(SAISIE);
+        m.DEN.ecrireJugementDenotation('PR_DEN', DA, Object.assign({}, SAISIE, { noteFinale: 85 }));
+        expect(m.ecrites).toEqual(['a2026_jugementsDenotation_gc_GC_A']);
+        expect(m.store.a2026_jugementsDenotation_c_COURS_A, 'la clé du cours est intacte').toEqual(DU_COURS);
+        expect(m.DEN.lireJugementDenotation('PR_DEN', DA).noteFinale, 'le groupe-cours passe devant').toBe(85);
+        expect(m.DEN.lireJugementDenotation('PR_DEN', AUTRE).noteFinale, 'repli par élève sur la clé du cours').toBe(70);
+        m.aller('a2026', 'COURS_B');
+        expect(m.DEN.lireJugementDenotation('PR_DEN', AUTRE), 'un autre cours ne lit pas ce stock').toBeNull();
+        const sources = m.DEN.saisiesDeLaPratique('PR_DEN').map((x) => x.da + '@' + x.source).sort();
+        expect(sources).toEqual([AUTRE + '@COURS_A', DA + '@COURS_A', DA + '@GC_A'].sort());
+    });
+});
+
+/* ============================================================== G. RÈGLE B : L'ANCIEN STOCK, DANS LE TRIMESTRE DE SA DATE */
+describe('#1043 · G — règle B : l\'ancienne liste n\'est lue que dans le trimestre de la date de la saisie', () => {
+    const CALENDRIERS = {
+        a2026_cadreCalendrier: { dateDebut: '2026-08-24', dateFin: '2026-12-11' },
+        h2027_cadreCalendrier: { dateDebut: '2027-01-18', dateFin: '2027-05-14' }
+    };
+    const saisieDu = (date, note) => Object.assign(clone(SAISIE), { date, noteFinale: note });
+    const D_APRES_FIN = '9990003';
+    const D_SANS_DATE = '9990004';
+    const D_AVANT_TOUT = '9990005';
+    const JUGEMENTS = { PR_DEN: {
+        [DA]: saisieDu('2026-12-01', 78),            // pendant A2026
+        [AUTRE]: saisieDu('2027-02-01', 70),         // pendant H2027
+        [D_APRES_FIN]: saisieDu('2026-12-28', 66),   // après la fin des cours d'A2026, avant le début d'H2027
+        [D_AVANT_TOUT]: saisieDu('2025-10-01', 55),  // avant tout trimestre connu : au plus ancien
+        [D_SANS_DATE]: { ciblesAtteintes: { c1: true }, noteFinale: 50, justification: '' }
+    } };
+    const JETONS = {
+        [DA]: { J1: 1, _historique: [{ jetonId: 'J1', action: 'attribue', date: '2026-09-15T12:00:00.000Z' }] },
+        [AUTRE]: { J1: 2, _historique: [{ jetonId: 'J1', date: '2026-09-15T12:00:00.000Z' }, { jetonId: 'J1', date: '2027-02-02T12:00:00.000Z' }] },
+        [D_SANS_DATE]: { J1: 3 }
+    };
+    const depart = () => Object.assign({ jugementsDenotation: JUGEMENTS, jetonsEtudiants: JETONS }, CALENDRIERS);
+
+    it('en A2026 : les saisies datées d\'A2026 (jusqu\'au début d\'H2027) et d\'avant tout trimestre ; pas celle d\'H2027, ni celle sans date', () => {
+        const m = monter(depart());
+        expect(m.DEN.lireJugementDenotation('PR_DEN', DA).noteFinale).toBe(78);
+        expect(m.DEN.lireJugementDenotation('PR_DEN', D_APRES_FIN).noteFinale, 'saisie après la fin des cours : encore A2026').toBe(66);
+        expect(m.DEN.lireJugementDenotation('PR_DEN', D_AVANT_TOUT).noteFinale, 'avant tout début connu : le plus ancien trimestre').toBe(55);
+        expect(m.DEN.lireJugementDenotation('PR_DEN', AUTRE), 'saisie d\'H2027').toBeNull();
+        expect(m.DEN.lireJugementDenotation('PR_DEN', D_SANS_DATE), 'sans date').toBeNull();
+        expect(Object.keys(m.DEN.lireTousLesJugements().PR_DEN).sort()).toEqual([DA, D_APRES_FIN, D_AVANT_TOUT].sort());
+        expect(m.DEN.saisiesDeLaPratique('PR_DEN').map((x) => x.da).sort()).toEqual([DA, D_APRES_FIN, D_AVANT_TOUT].sort());
+        expect(m.ecrites, 'lire n\'écrit rien').toEqual([]);
+        expect(m.store.jugementsDenotation, 'l\'ancienne clé est intacte').toEqual(JUGEMENTS);
+    });
+
+    it('en H2027 : seule la saisie datée d\'H2027 (le même élève, la même pratique ne paraissent plus déjà jugés)', () => {
+        const m = monter(depart());
+        m.aller('h2027', 'COURS_A');
+        expect(m.DEN.lireJugementDenotation('PR_DEN', DA), 'la saisie d\'A2026 ne passe pas en H2027').toBeNull();
+        expect(m.DEN.lireJugementDenotation('PR_DEN', D_APRES_FIN)).toBeNull();
+        expect(m.DEN.lireJugementDenotation('PR_DEN', AUTRE).noteFinale).toBe(70);
+        expect(m.DEN.saisiesDeLaPratique('PR_DEN').map((x) => x.da)).toEqual([AUTRE]);
+    });
+
+    it('un trimestre actif sans date de début ne peut pas juger : tout est lu, comme avant', () => {
+        const m = monter(Object.assign(depart(), { a2026_cadreCalendrier: { session: 'A', annee: '2026' } }));
+        expect(Object.keys(m.DEN.lireTousLesJugements().PR_DEN).length).toBe(5);
+    });
+
+    it('la règle ne touche que l\'ancienne liste : une saisie du groupe-cours se lit quelle que soit sa date', () => {
+        const m = monter(depart());
+        m.DEN.ecrireJugementDenotation('PR_DEN', AUTRE, saisieDu('2027-02-01', 91));
+        expect(m.DEN.lireJugementDenotation('PR_DEN', AUTRE).noteFinale).toBe(91);
+    });
+});
+
+/* ============================================================== H. LE MAGASIN DES JETONS PERSONNALISÉS EST RETIRÉ */
+describe('#1043 · H — le magasin des jetons personnalisés est retiré : plus de geste ni de lecteur, le stock reste', () => {
+    const JETONS = { [DA]: { J1: 1, _historique: [{ jetonId: 'J1', action: 'attribue', date: '2026-09-15T12:00:00.000Z' }] }, [AUTRE]: {} };
+    const STOCK = { jetonsEtudiants: JETONS, a2026_jetonsEtudiants: { [DA]: { J1: 2 } }, a2026_jetonsEtudiants_c_COURS_A: { [DA]: { J1: 3 } } };
+
+    it('les gestes et le lecteur n\'existent plus', () => {
+        const m = monter();
+        ['attribuerJetonPersonnalise', 'retirerJetonPersonnalise', 'lireJetonsEtudiant', 'cleJetonsDuCours', 'cleJetonsDuGroupeCours', 'anciensJetonsDuTrimestre']
+            .forEach((nom) => expect(typeof m.win[nom], nom).toBe('undefined'));
+    });
+
+    it('le statut ne rend que les types prédéfinis, comptés sur les évaluations ; le stock n\'y entre pas et n\'est pas touché', () => {
+        const m = monter(Object.assign({ a2026_evaluationsSauvegardees: [evalAvecDelai('E1', 'COURS_A')] }, STOCK));
+        const statut = m.win.obtenirStatutJetonsEtudiant(DA);
+        expect(Object.keys(statut).every((id) => ['delai', 'reprise', 'repriseCiblee'].includes(id))).toBe(true);
+        expect(statut.delai).toMatchObject({ utilises: 1, total: 2, restants: 1 });
+        expect(m.win.obtenirTousTypesJetons().every((t) => t.predefini === true)).toBe(true);
+        expect(m.ecrites, 'lire le statut n\'écrit rien').toEqual([]);
+        Object.keys(STOCK).forEach((k) => expect(m.store[k], k).toEqual(STOCK[k]));
+    });
+
+    it('les deux noms restent au registre : le démarrage ne déplace ni n\'efface le stock (section A)', () => {
+        const m = monter();
+        expect(m.win.CLES_NAMESPACEES).toContain('jetonsEtudiants');
+        expect(m.win.CLES_SANS_RAPATRIEMENT).toContain('jetonsEtudiants');
     });
 });

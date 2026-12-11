@@ -74,7 +74,10 @@ async function demarrer(page) {
         ]));
         // (e) Une donnée dans chacune des trois globales.
         const jetons = db.getSync('jetonsEtudiants', {}) || {};
-        jetons[choisi.da] = { JETON_BANC: 1, _historique: [{ jetonId: 'JETON_BANC', action: 'attribue' }] };
+        // ↻ #1043, règle B (10 déc. 2026) : l'ancienne liste n'est lue que dans le trimestre de la date du geste. Le geste
+        // planté est daté du début du trimestre actif : il est de ce trimestre.
+        const debutActif = (db.getSync(cle('cadreCalendrier'), {}) || {}).dateDebut || '2026-10-08';
+        jetons[choisi.da] = { JETON_BANC: 1, _historique: [{ jetonId: 'JETON_BANC', action: 'attribue', date: debutActif }] };
         db.setSync('jetonsEtudiants', jetons);
         const cleDen = cle('jugementsDenotation');
         const den = db.getSync(cleDen, {}) || {};
@@ -144,7 +147,9 @@ test.describe('#976 — « Corriger le DA… » sur le pack démo', () => {
         expect(avant.comptes.evaluations, 'l\'élève choisi porte des évaluations').toBeGreaterThan(0);
         expect(avant.comptes.presences, 'et des présences').toBeGreaterThan(0);
         expect(avant.comptes.copies).toBe(1);
-        expect([avant.comptes.jetons, avant.comptes.denotation, avant.comptes.longitudinal]).toEqual([1, 1, 1]);
+        // ↻ 11 déc. 2026 (décision de Grégoire) : le stock des jetons personnalisés n'est plus nommé. Il n'est plus compté,
+        // la ligne « • 1 jeton » ne paraît plus, et il reste sous l'ancien DA.
+        expect([avant.comptes.jetons, avant.comptes.denotation, avant.comptes.longitudinal]).toEqual([undefined, 1, 1]);
 
         // (a) Le bouton, le codex proposé, la fenêtre.
         await ouvrirFiche(page, ancien);
@@ -160,7 +165,7 @@ test.describe('#976 — « Corriger le DA… » sur le pack démo', () => {
         expect(f.texte).toContain(avant.comptes.presences + ' présence');
         expect(f.texte).toContain('1 copie');
         expect(f.texte).toContain('dans ce trimestre seulement');
-        expect(f.texte).toContain('Suivent aussi :\n• 1 jeton\n• 1 jugement de dénotation\n• 1 entrée au suivi longitudinal');
+        expect(f.texte).toContain('Suivent aussi :\n• 1 jugement de dénotation\n• 1 entrée au suivi longitudinal');
         expect(f.boutons).toEqual(['Annuler', 'Corriger le DA']);
 
         // (b) La correction.
@@ -169,8 +174,8 @@ test.describe('#976 — « Corriger le DA… » sur le pack démo', () => {
         await expect.poll(() => temoinSucces(page), { timeout: 15000 }).toBe(true);
         const apres = await mesurer(page, NOUVEAU);
         expect(apres.comptes).toEqual(avant.comptes);
-        // #1043 : + 1, l'entrée de l'ancienne liste nue est recopiée sous le trimestre au nouveau DA.
-        expect(apres.brut).toBe(avant.brut + 1);
+        // ↻ 11 déc. 2026 : plus de « + 1 ». L'entrée de jetons de l'ancienne liste nue n'est plus recopiée sous le trimestre.
+        expect(apres.brut).toBe(avant.brut);
         expect((await mesurer(page, ancien)).brut).toBe(0);
         const globalesApres = await page.evaluate(({ ancien, nouveau }) => ({
             jeton: Object.keys(db.getSync(cle('jetonsEtudiants'), {})).filter((k) => k === ancien || k === nouveau),
@@ -179,7 +184,7 @@ test.describe('#976 — « Corriger le DA… » sur le pack démo', () => {
             den: Object.keys(db.getSync(cle('jugementsDenotation'), {}).PRAT_BANC_976),
             reg: [db.getSync('registreLongitudinal', {}).eleves[nouveau]?.da, !!db.getSync('registreLongitudinal', {}).eleves[ancien]]
         }), { ancien, nouveau: NOUVEAU });
-        expect(globalesApres).toEqual({ jeton: [NOUVEAU], jetonAncienneListe: [ancien], den: [NOUVEAU], reg: [NOUVEAU, false] });
+        expect(globalesApres).toEqual({ jeton: [], jetonAncienneListe: [ancien], den: [NOUVEAU], reg: [NOUVEAU, false] });
         await expect(page.locator('#v2-etudiantDA')).toHaveValue(NOUVEAU);
         await page.evaluate(() => db.flush());
 
