@@ -89,7 +89,7 @@ describe('lot C · A — le dossier de la bibliothèque : la corbeille, la confi
         expect(html).toContain('Mes dossiers');
         expect(html).not.toContain('✕');
         expect(html).not.toContain('btn-supprimer');
-        expect(compter(html, 'icons8-trash.svg')).toBe(2);
+        expect(compter(html, 'luciole/supprimer.svg')).toBe(2);
         expect(html).toMatch(/data-action="BibliothequeUI\.repertoires\.supprimer" data-param="echelles" data-param2="R1" data-confirm="Supprimer ce dossier \? Son contenu n(?:'|&#x27;)est pas supprimé : les éléments repassent en « non classées »\."/);
         expect(html).toContain('aria-label="Supprimer le dossier"');
         expect(html).toContain('class="btn-mini btn-icone-nu"');
@@ -135,7 +135,7 @@ describe('lot C · C — l\'éditeur d\'échelles : la table et les deux cartes'
             expect(coin).toMatch(new RegExp('data-action="deplacerNiveauEchelleHaut" data-param="ECH_A" data-param2="' + i + '"'));
             expect(coin).toMatch(new RegExp('data-action="deplacerNiveauEchelleBas" data-param="ECH_A" data-param2="' + i + '"'));
             expect(coin).toMatch(new RegExp('data-action="supprimerNiveauEchelle" data-param="ECH_A" data-param2="' + i + '"'));
-            expect(coin.indexOf('pipeline-btn-reorder')).toBeLessThan(coin.indexOf('icons8-trash.svg'));
+            expect(coin.indexOf('pipeline-btn-reorder')).toBeLessThan(coin.indexOf('luciole/supprimer.svg'));
             // La grille commence par le code : la première cellule n'est plus « Ordre ».
             const grille = tranche(c, 'class="echelle-niveau-grille"');
             expect(grille.indexOf('data-champ="code"')).toBeLessThan(grille.indexOf('data-champ="nom"'));
@@ -159,7 +159,7 @@ describe('lot C · C — l\'éditeur d\'échelles : la table et les deux cartes'
         win._niveauxNouvelleEchelle = [NIVEAUX()[0]];
         win.afficherNiveauxNouvelleEchelle();
         const seul = document.getElementById('tableauNiveauxEchelle').innerHTML;
-        expect(seul).not.toContain('icons8-trash.svg');
+        expect(seul).not.toContain('luciole/supprimer.svg');
         expect(compter(seul, 'class="bloc-coin-outils"')).toBe(1);
     });
 });

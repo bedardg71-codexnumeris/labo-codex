@@ -17,10 +17,10 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 //   C  la carte se compose selon le type ; elle ne paraît pas pour une pratique par spécifications.
 // Un espace neuf, né en vue simple (deux étudiant·es fictif·ves), jamais la démo : ses pratiques sont en lecture seule.
 
-// `net::ERR_FAILED` : le masque CSS d'une icône de l'assistant (`icons/icons8-process.svg`, styles.css), que Chromium
+// `net::ERR_FAILED` : le masque CSS d'une icône de l'assistant (`icons/luciole/pratique.svg`, styles.css), que Chromium
 // refuse de charger depuis `file://`. Mesuré le 2 déc. 2026 : c'est la seule ressource en cause, et elle existe.
 // ↻ 2 déc. 2026 (assemblage 1.263.0), sous WebKit : la MÊME ressource, dite autrement. Sondé (requestfailed) : une seule
-// requête échoue sur tout le chemin, `icons/icons8-process.svg` (type image), à l'ouverture de l'assistant, lancée par le
+// requête échoue sur tout le chemin, `icons/luciole/pratique.svg` (type image), à l'ouverture de l'assistant, lancée par le
 // masque de `.icone-inline--guide` (styles.css) ; WebKit la refuse depuis `file://` et écrit deux lignes en console,
 // « Origin null is not allowed by Access-Control-Allow-Origin » puis « Failed to load resource: Origin null… ». C'est le
 // banc (pas d'origine sous `file://`), pas le code du lot : en ligne, la page et l'icône ont la même origine. Le même

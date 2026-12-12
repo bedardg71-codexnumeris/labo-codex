@@ -170,7 +170,7 @@ async function pipetteSurB(page) {
     await page.locator('[data-action="travauxUI.ouvrirPreparationFichier"]').click();
     await page.locator('#prep-btn-confirmer').waitFor({ state: 'visible' });
     await expect(page.locator('#prep-balance-consigne')).toBeHidden();
-    await expect(page.locator('#prep-btn-balance img[src="icons/icon-pipette.svg"]')).toHaveCount(1);
+    await expect(page.locator('#prep-btn-balance img[src="icons/luciole/pipette.svg"]')).toHaveCount(1);
     await page.locator('#prep-btn-balance').click();
     await expect(page.locator('#prep-balance-consigne')).toBeVisible();
     await expect(page.locator('#prep-balance-consigne')).toHaveText('Touche une zone blanche de la feuille.');

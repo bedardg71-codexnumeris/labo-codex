@@ -299,14 +299,14 @@
 
     /* ---------------------------- Tes outils ---------------------------- */
     const OUTILS = [
-        { param: 'conception|conception-carte', icone: 'ico-acc-puzzle', titre: 'Préparation', desc: 'Alignement constructif des objectifs, leçons et évaluations.', bouton: 'Préparer mon cours' },
-        { param: 'calendrier|calendrier-trimestre', icone: 'ico-acc-people', titre: 'Listes', desc: 'Inscrire tes groupes et tenir les listes à jour en cours de session.', bouton: 'Voir mes listes' },
-        { action: 'ouvrirWizardPratique', icone: 'ico-acc-data-sheet', titre: 'Pratique de notation', desc: 'Construction de la note du cours, cumulative ou alternative.', bouton: 'Régler ma pratique' },
-        { param: 'evaluations|evaluations-importer', icone: 'ico-acc-downloading', titre: 'Travaux', desc: 'Fichiers PDF ou images des travaux d’étudiant·es.', bouton: 'Importer des travaux' },
-        { param: 'evaluations|evaluations-annoter', icone: 'ico-acc-edit', titre: 'Évaluations', desc: 'Annotation, niveaux ou note par critère, rétroaction automatisée.', bouton: 'Annoter et évaluer' },
-        { param: 'suivi|suivi-groupe', icone: 'ico-acc-line-chart', titre: 'Suivi du groupe', desc: 'Assiduité, complétion, performance et dépistage des difficultés.', bouton: 'Observer mon groupe' },
-        { param: 'suivi|suivi-profil', icone: 'ico-acc-profile', titre: 'Suivi individuel', desc: 'Engagement, travaux, progression et accompagnement.', bouton: 'Consulter un profil' },
-        { param: 'evaluations|evaluations-tableau', icone: 'ico-acc-data-sheet', titre: 'Résultats', desc: 'Le tableau des résultats et la note finale, prête pour ton relevé.', bouton: 'Voir mes résultats' }
+        { param: 'conception|conception-carte', icone: 'ico-acc-planifier', titre: 'Préparation', desc: 'Alignement constructif des objectifs, leçons et évaluations.', bouton: 'Préparer mon cours' },
+        { param: 'calendrier|calendrier-trimestre', icone: 'ico-acc-groupe', titre: 'Listes', desc: 'Inscrire tes groupes et tenir les listes à jour en cours de session.', bouton: 'Voir mes listes' },
+        { action: 'ouvrirWizardPratique', icone: 'ico-acc-pratique', titre: 'Pratique de notation', desc: 'Construction de la note du cours, cumulative ou alternative.', bouton: 'Régler ma pratique' },
+        { param: 'evaluations|evaluations-importer', icone: 'ico-acc-importer', titre: 'Travaux', desc: 'Fichiers PDF ou images des travaux d’étudiant·es.', bouton: 'Importer des travaux' },
+        { param: 'evaluations|evaluations-annoter', icone: 'ico-acc-annoter', titre: 'Évaluations', desc: 'Annotation, niveaux ou note par critère, rétroaction automatisée.', bouton: 'Annoter et évaluer' },
+        { param: 'suivi|suivi-groupe', icone: 'ico-acc-observer', titre: 'Suivi du groupe', desc: 'Assiduité, complétion, performance et dépistage des difficultés.', bouton: 'Observer mon groupe' },
+        { param: 'suivi|suivi-profil', icone: 'ico-acc-profil', titre: 'Suivi individuel', desc: 'Engagement, travaux, progression et accompagnement.', bouton: 'Consulter un profil' },
+        { param: 'evaluations|evaluations-tableau', icone: 'ico-acc-resultats', titre: 'Résultats', desc: 'Le tableau des résultats et la note finale, prête pour ton relevé.', bouton: 'Voir mes résultats' }
     ];
 
     function genererOutils() {

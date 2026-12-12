@@ -105,7 +105,7 @@ const entete = (page) => page.locator(`${GRILLE} .travaux-compteurs-groupe`);
 async function marqueesEtLaissees(page) {
     return page.evaluate((grille) => ({
         marquees: Array.from(document.querySelectorAll(`${grille} .annot-badge`))
-            .filter((b) => b.querySelector('img[src="icons/icon-open-lock.svg"]')).map((b) => b.dataset.etudiantDa).sort(),
+            .filter((b) => b.querySelector('img[src="icons/luciole/deverrouille.svg"]')).map((b) => b.dataset.etudiantDa).sort(),
         laissees: window.travauxArchivage.selectionnerEvaluationsLea('pnv', null, false).nonVerrouillees.map((e) => e.etudiantDA).sort()
     }), GRILLE);
 }
@@ -124,11 +124,11 @@ test('Archivage · une seule non verrouillée : pastille orange et cadenas ouver
     const erreurs = await monter(page);
     const compteur = await ouvrirArchivage(page);
 
-    await attendreCase(page, 'TESTN2', { classe: 'non-enregistree', texte: 'Non verrouillée', cadenas: 'icons/icon-open-lock.svg' });
+    await attendreCase(page, 'TESTN2', { classe: 'non-enregistree', texte: 'Non verrouillée', cadenas: 'icons/luciole/deverrouille.svg' });
     await expect(caseDe(page, 'TESTN2').locator('.travaux-badge-verrou'))
         .toHaveAttribute('title', 'Évaluation non verrouillée : laissée de côté par l’export');
-    await attendreCase(page, 'TESTN1', { classe: 'evalue', texte: 'Évalué', cadenas: 'icons/icon-lock.svg' });
-    await attendreCase(page, 'TESTN3', { classe: 'evalue', texte: 'Évalué', cadenas: 'icons/icon-lock.svg' });
+    await attendreCase(page, 'TESTN1', { classe: 'evalue', texte: 'Évalué', cadenas: 'icons/luciole/verrouille.svg' });
+    await attendreCase(page, 'TESTN3', { classe: 'evalue', texte: 'Évalué', cadenas: 'icons/luciole/verrouille.svg' });
 
     // La case reste à sa place dans la grille : l'ordre des copies ne bouge pas.
     const ordre = await page.locator(`${GRILLE} .annot-badge`).evaluateAll((bs) => bs.map((b) => b.dataset.etudiantDa));
@@ -157,7 +157,7 @@ test('Archivage · une seule non verrouillée : pastille orange et cadenas ouver
         window.db.setSync(cle, window.db.getSync(cle, []).map((e) => e.id === 'EVTESTN2' ? Object.assign({}, e, { verrouillee: true }) : e));
     }, T);
     const compteurApres = await ouvrirArchivage(page);
-    await attendreCase(page, 'TESTN2', { classe: 'evalue', texte: 'Évalué', cadenas: 'icons/icon-lock.svg' });
+    await attendreCase(page, 'TESTN2', { classe: 'evalue', texte: 'Évalué', cadenas: 'icons/luciole/verrouille.svg' });
     await expect(entete(page).locator('.travaux-compteur-pill.evalue')).toHaveText('3 évalués');
     await expect(entete(page).locator('.travaux-compteur-pill.non-enregistree')).toHaveCount(0);
     await expect(compteurApres).not.toContainText('laissée de côté');
@@ -179,7 +179,7 @@ test('Archivage · reprise non verrouillée et doublon divergent : les cases mar
     test.setTimeout(120000);
     await monter(page, { doublon: true, reprise: true });
     await ouvrirArchivage(page);
-    await expect(caseDe(page, 'TESTN2').locator('img[src="icons/icon-open-lock.svg"]')).toHaveCount(1);
+    await expect(caseDe(page, 'TESTN2').locator('img[src="icons/luciole/deverrouille.svg"]')).toHaveCount(1);
     const etat = await marqueesEtLaissees(page);
     // TESTN3 : sa reprise n'est pas verrouillée, l'élève est laissé de côté. TESTN1 : le doublon verrouillé part, pas de marque.
     expect(etat.laissees).toEqual(['TESTN2', 'TESTN3']);
@@ -205,7 +205,7 @@ test('Carrousel d\'annotation · rien ne change : la copie non verrouillée y re
     const badge = carrousel.locator('.annot-badge[data-etudiant-da="TESTN2"]');
     await expect(badge).toHaveCount(1);
     await expect(badge.locator('.travaux-badge-pill')).toHaveClass(/(^| )evalue( |$)/);
-    await expect(carrousel.locator('img[src="icons/icon-open-lock.svg"]')).toHaveCount(0);
+    await expect(carrousel.locator('img[src="icons/luciole/deverrouille.svg"]')).toHaveCount(0);
     await expect(carrousel.locator('.travaux-badge-pill.non-enregistree')).toHaveCount(0);
     await expect(carrousel.locator('.travaux-compteur-pill.non-enregistree')).toHaveCount(0);
 });

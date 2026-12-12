@@ -2625,7 +2625,7 @@
                                                data-on-input="travauxPreparation.changerExpositionHandler">
                                     </div>
                                     <div class="prep-btn-row">
-                                        <button class="prep-btn" id="prep-btn-balance" data-action="travauxPreparation.activerBalanceBlancs"><img src="icons/icon-pipette.svg" alt="" class="prep-btn-icone">Balance des blancs</button>
+                                        <button class="prep-btn" id="prep-btn-balance" data-action="travauxPreparation.activerBalanceBlancs"><img src="icons/luciole/pipette.svg" alt="" class="prep-btn-icone">Balance des blancs</button>
                                         <button class="prep-btn" data-action="travauxPreparation.basculerNiveauxDeGris">Niveaux de gris</button>
                                     </div>
                                     <p class="prep-balance-consigne" id="prep-balance-consigne" role="status" hidden>Touche une zone blanche de la feuille.</p>

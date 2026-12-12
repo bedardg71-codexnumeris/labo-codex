@@ -12,7 +12,8 @@ const racineCss = path.join(racineProjet, 'css');
 //
 // Avant le Lot A, ~34 sites dans js/ rendaient l'icône d'aide via le glyphe
 // Unicode ✴ (U+2734) ou son entité HTML &#x2734;, ou son échappement
-// JavaScript ✴. Le Lot A uniformise vers <img src="icons/icons8-info.svg">.
+// JavaScript ✴. Le Lot A uniformise vers <img src="icons/icons8-info.svg">,
+// devenue icons/luciole/information.svg le 11 déc. 2026 (dessins de Luciole).
 // Si un commit réintroduit une de ces 3 formes dans js/*.js (hors _archives),
 // ce test échoue et bloque la régression.
 
@@ -44,7 +45,7 @@ describe('Lot A · Sentinelle statique · 0 ✴ résiduel dans js/', () => {
         expect(
             violations,
             `Régression Lot A détectée :\n${violations.join('\n')}\n` +
-            `Utiliser <img src="icons/icons8-info.svg" alt="" class="btn-aide-icon"> ` +
+            `Utiliser <img src="icons/luciole/information.svg" alt="" class="btn-aide-icon"> ` +
             `(boutons) ou class="btn-inline-icon" (spans/bullets) à la place.`
         ).toEqual([]);
     });
@@ -73,7 +74,7 @@ describe('Lot A · Sentinelle statique · 0 ✴ résiduel dans js/', () => {
         expect(
             violations,
             `Régression Lot A détectée :\n${violations.join('\n')}\n` +
-            `Utiliser <img src="icons/icons8-info.svg" alt="" class="btn-aide-icon"> ou class="btn-inline-icon" à la place.`
+            `Utiliser <img src="icons/luciole/information.svg" alt="" class="btn-aide-icon"> ou class="btn-inline-icon" à la place.`
         ).toEqual([]);
     });
 
@@ -82,7 +83,7 @@ describe('Lot A · Sentinelle statique · 0 ✴ résiduel dans js/', () => {
         expect(
             existsSync(cheminOrphelin),
             `icons/icon-info.svg ne devrait plus exister depuis le Lot A (sous-lot 3, 26 mai 2026). ` +
-            `Utiliser icons/icons8-info.svg comme asset SVG d'icône info.`
+            `Utiliser icons/luciole/information.svg comme asset SVG d'icône info.`
         ).toBe(false);
     });
 });

@@ -1042,7 +1042,7 @@
                         </div>
                         <div id="travaux-drop-zone" class="travaux-drop-zone">
                             <div class="travaux-drop-zone-contenu">
-                                <div class="travaux-drop-zone-icone"><img src="icons/icon-plus.svg" alt="" class="drop-zone-icon"></div>
+                                <div class="travaux-drop-zone-icone"><img src="icons/luciole/importer.svg" alt="" class="drop-zone-icon"></div>
                                 <p>Glisse tes fichiers ici</p>
                                 <p class="texte-muted">${formatsAcceptesLibelle()} — ou clique pour parcourir</p>
                             </div>
@@ -1081,7 +1081,7 @@
                     const sansProduction = queue.filter(f => !f.productionId).length;
                     if (sansProduction > 0) {
                         return `<div class="info-box info-box--attention" style="margin-top: 12px;">
-                            <img src="icons/icons8-high-priority.svg" alt="" class="alerte-icone"> ${sansProduction} ${window.pluriel(sansProduction, 'fichier', 'fichiers')} ${window.pluriel(sansProduction, "n'est associé", 'ne sont associés')} à aucune production.
+                            <img src="icons/luciole/avertissement.svg" alt="" class="alerte-icone"> ${sansProduction} ${window.pluriel(sansProduction, 'fichier', 'fichiers')} ${window.pluriel(sansProduction, "n'est associé", 'ne sont associés')} à aucune production.
                             Vérifie que les productions ont été créées dans « Productions étudiantes » (onglet Conception).
                         </div>`;
                     }
@@ -1342,17 +1342,17 @@
                         <div class="annot-toolbar-separateur"></div>
                         <div class="annot-toolbar-outils">
                             <div class="annot-bande-soudee">
-                                <button id="travaux-btn-page-prec" class="travaux-btn-nav" data-action="travauxVisionneuse.pagePrecedente" disabled title="Page précédente" aria-label="Page précédente"><img src="icons/icon-chevron-left.svg" alt="" class="nav-seq-icon"></button>
+                                <button id="travaux-btn-page-prec" class="travaux-btn-nav" data-action="travauxVisionneuse.pagePrecedente" disabled title="Page précédente" aria-label="Page précédente"><img src="icons/luciole/precedent.svg" alt="" class="nav-seq-icon"></button>
                                 <span id="travaux-indicateur-page">--/--</span>
-                                <button id="travaux-btn-page-suiv" class="travaux-btn-nav" data-action="travauxVisionneuse.pageSuivante" disabled title="Page suivante" aria-label="Page suivante"><img src="icons/icon-chevron-right.svg" alt="" class="nav-seq-icon"></button>
+                                <button id="travaux-btn-page-suiv" class="travaux-btn-nav" data-action="travauxVisionneuse.pageSuivante" disabled title="Page suivante" aria-label="Page suivante"><img src="icons/luciole/suivant.svg" alt="" class="nav-seq-icon"></button>
                             </div>
                             <div class="annot-bande-soudee">
                                 <button id="travaux-btn-zoom100" class="travaux-btn-zoom" data-action="travauxVisionneuse.zoom100" title="Remettre à 100\u00a0%">100\u00a0%</button>
-                                <button class="travaux-btn-nav" id="travaux-btn-plein-ecran" data-action="travauxUI.togglePleinEcran" title="Plein \u00e9cran"><img src="icons/icon-fit-to-width.svg" alt="" class="nav-seq-icon"></button>
+                                <button class="travaux-btn-nav" id="travaux-btn-plein-ecran" data-action="travauxUI.togglePleinEcran" title="Plein \u00e9cran"><img src="icons/luciole/plein-ecran.svg" alt="" class="nav-seq-icon"></button>
                             </div>
                             <!-- Retour testeur du 23 sept. 2026 — le chronomètre revient dans la barre : en palette, il prenait de la place sur la copie. -->
                             <div id="travaux-chrono-toolbar" class="travaux-chrono-toolbar u-hide" title="Démarre à la 1re annotation et s'arrête au verrouillage.">
-                                <img src="icons/icons8-stopwatch.svg" alt="Chronomètre" class="nav-seq-icon travaux-chrono-icone">
+                                <img src="icons/luciole/chronometre.svg" alt="Chronomètre" class="nav-seq-icon travaux-chrono-icone">
                                 <span id="chrono-badge" class="travaux-chrono-badge">--:--</span>
                                 <button id="chrono-btn-pause" class="chrono-btn-etat" data-action="travauxUI.togglePauseChrono" style="display:none" title="Pause">\u23f8\ufe0f</button>
                             </div>
@@ -1769,8 +1769,8 @@
      * site garde son enveloppe et sa taille. N'y entrent que des constantes.
      */
     const SIGNES_APERCU_ABSENT = {
-        echec:   { icone: 'icons/icons8-warning.svg',   texte: 'Aperçu impossible' },
-        absent:  { icone: 'icons/icon-unavailable.svg', texte: 'Sans aperçu' },
+        echec:   { icone: 'icons/luciole/avertissement.svg',   texte: 'Aperçu impossible' },
+        absent:  { icone: 'icons/luciole/vide.svg', texte: 'Sans aperçu' },
         attente: { icone: '',                           texte: 'Aperçu en cours\u2026' }
     };
 
@@ -2260,8 +2260,8 @@
                 ${caseReunir}
                 <span class="pipeline-fichier-numero">${index + 1}</span>
                 <div class="pipeline-reorder-btns">
-                    <button class="pipeline-btn-reorder" data-stop data-action="travauxUI.monterFichierPipeline" data-param="${index}" ${bloqueHaut ? 'disabled' : ''} title="Monter"><img src="icons/icon-chevron-up.svg" alt="" class="editeur-page-icon"></button>
-                    <button class="pipeline-btn-reorder" data-stop data-action="travauxUI.descendreFichierPipeline" data-param="${index}" ${bloqueBas ? 'disabled' : ''} title="Descendre"><img src="icons/icon-chevron-down.svg" alt="" class="editeur-page-icon"></button>
+                    <button class="pipeline-btn-reorder" data-stop data-action="travauxUI.monterFichierPipeline" data-param="${index}" ${bloqueHaut ? 'disabled' : ''} title="Monter"><img src="icons/luciole/haut.svg" alt="" class="editeur-page-icon"></button>
+                    <button class="pipeline-btn-reorder" data-stop data-action="travauxUI.descendreFichierPipeline" data-param="${index}" ${bloqueBas ? 'disabled' : ''} title="Descendre"><img src="icons/luciole/bas.svg" alt="" class="editeur-page-icon"></button>
                 </div>
                 <div class="pipeline-fichier-thumb-col" id="pipeline-original-${index}">
                     ${thumb ? `<img src="${thumb}" alt="">` : `<span class="pipeline-icone-placeholder">${icone}</span>`}
@@ -2271,7 +2271,7 @@
                     <span class="pipeline-meta-resolution"${f.heicRaison ? ` title="${echapperHtml(f.heicRaison)}"` : ''}>${lignesMeta(resolution)}</span>
                     <span class="pipeline-meta-taille">${poids}</span>
                 </div>
-                <button class="pipeline-btn-retirer" data-stop data-action="travauxUI.retirerFichierPipeline" data-param="${index}" title="Retirer ce fichier"><img src="icons/icons8-trash.svg" alt="" class="btn-delete-icon"></button>
+                <button class="pipeline-btn-retirer" data-stop data-action="travauxUI.retirerFichierPipeline" data-param="${index}" title="Retirer ce fichier"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>
             </div>`;
 
             colGauche += cadre.apres; // fin d'un groupe multi-fichiers : la fin de SA suite de lignes
@@ -2345,7 +2345,7 @@
         const optionsDpi = [['0', 'désactivée'], ['200', '200 dpi'], ['250', '250 dpi'], ['300', '300 dpi']]
             .map(([v, libelle]) => `<option value="${v}"${v === dpiPipelineChoisi ? ' selected' : ''}>${libelle}</option>`)
             .join('');
-        colCentre += `<div class="pipeline-reglages-ligne" style="display:flex; align-items:center; gap:10px; margin:8px 0 4px 0;"><label style="white-space:nowrap;">Rés. max. <select id="pipeline-opt-dpi" data-on-change="travauxUI.mettreAJourPreviewsPipeline" class="controle-form-compact" style="width:auto;display:inline-block;font-size:inherit;padding:2px 4px;">${optionsDpi}</select></label>${htmlCaseBalanceDuLot()}<button class="btn btn-secondaire" ${btnReglagesDisabled ? 'disabled' : ''} data-action="travauxUI.ouvrirPreparationFichier" data-param="${fichierSelectionneIndex}" title="Réglages spécifiques" aria-label="Réglages spécifiques"><img src="icons/icon-gear.svg" alt="" class="btn-inline-icon"></button></div>`;
+        colCentre += `<div class="pipeline-reglages-ligne" style="display:flex; align-items:center; gap:10px; margin:8px 0 4px 0;"><label style="white-space:nowrap;">Rés. max. <select id="pipeline-opt-dpi" data-on-change="travauxUI.mettreAJourPreviewsPipeline" class="controle-form-compact" style="width:auto;display:inline-block;font-size:inherit;padding:2px 4px;">${optionsDpi}</select></label>${htmlCaseBalanceDuLot()}<button class="btn btn-secondaire" ${btnReglagesDisabled ? 'disabled' : ''} data-action="travauxUI.ouvrirPreparationFichier" data-param="${fichierSelectionneIndex}" title="Réglages spécifiques" aria-label="Réglages spécifiques"><img src="icons/luciole/reglages.svg" alt="" class="btn-inline-icon"></button></div>`;
 
         // Alerte globale : blobs manquants après restauration session
         const nbBlobsManquants = queue.filter(f => !f.fichier && !f.reglagesEnRejeu).length;
@@ -3224,9 +3224,9 @@
             : '';
 
         const verrou = laisseeDeCote
-            ? '<span class="travaux-badge-verrou" title="Évaluation non verrouillée\u00a0: laissée de côté par l\u2019export"><img src="icons/icon-open-lock.svg" alt="" class="btn-inline-icon"></span>'
+            ? '<span class="travaux-badge-verrou" title="Évaluation non verrouillée\u00a0: laissée de côté par l\u2019export"><img src="icons/luciole/deverrouille.svg" alt="" class="btn-inline-icon"></span>'
             : (evaluation && evaluation.verrouillee)
-                ? '<span class="travaux-badge-verrou" title="Évaluation verrouillée"><img src="icons/icon-lock.svg" alt="" class="btn-inline-icon"></span>'
+                ? '<span class="travaux-badge-verrou" title="Évaluation verrouillée"><img src="icons/luciole/verrouille.svg" alt="" class="btn-inline-icon"></span>'
                 : '';
 
         // Badge evalue/remis sur la page d'archivage → previsualisation PDF complete
@@ -3241,13 +3241,13 @@
         // Permet de retirer les copies multiples directement depuis la grille de fichiers.
         const estVueArchivage = (action === 'ouvrirPreviewInline');
         const boutonSupprimer = estVueArchivage
-            ? `<button class="travaux-badge-supprimer" data-stop data-action="travauxUI.supprimerFichierBadge" data-param="${f.id}" title="Déplacer ce fichier à la corbeille"><img src="icons/icons8-trash.svg" alt="" class="btn-delete-icon"></button>`
+            ? `<button class="travaux-badge-supprimer" data-stop data-action="travauxUI.supprimerFichierBadge" data-param="${f.id}" title="Déplacer ce fichier à la corbeille"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>`
             : '';
 
         // Le profil de CET élève, sans changer de copie (partie G). La vue Archivage n'en a pas : elle sert à exporter
         // et à retirer des copies, et son étiquette porte déjà une corbeille.
         const boutonProfil = (!estVueArchivage && etudiant)
-            ? `<button class="travaux-badge-profil" data-stop data-action="ouvrirProfilDepuisAnnotation" data-param="${echapperHtml(f.etudiantDA)}" title="Voir le profil de l\u2019\u00e9tudiant\u00b7e" aria-label="Voir le profil de l\u2019\u00e9tudiant\u00b7e"><img src="icons/icon-profile.svg" alt="" class="btn-inline-icon"></button>`
+            ? `<button class="travaux-badge-profil" data-stop data-action="ouvrirProfilDepuisAnnotation" data-param="${echapperHtml(f.etudiantDA)}" title="Voir le profil de l\u2019\u00e9tudiant\u00b7e" aria-label="Voir le profil de l\u2019\u00e9tudiant\u00b7e"><img src="icons/luciole/profil.svg" alt="" class="btn-inline-icon"></button>`
             : '';
 
         return `<div class="annot-badge${estSelFusion ? ' annot-badge-fusion-selectionne' : ''}${estRemplacee ? ' eval-remplacee' : ''}" data-fichier-id="${f.id}" data-etudiant-da="${f.etudiantDA || ''}" draggable="true" data-drag-data="text/fichier-id:${f.id}" data-action="${actionName}" data-param="${f.id}" title="${echapperHtml(typeof anonymiserNomFichier === 'function' ? anonymiserNomFichier(f.nomFichier, f.etudiantDA) : f.nomFichier)}${estRemplacee ? ' (Remplacée par reprise)' : ''}${estReprise ? ' (Reprise)' : ''}">
@@ -6433,9 +6433,9 @@
         conteneurTravail.innerHTML = `
             <div class="travaux-zone-document" id="travaux-split-document-container">
                 <div class="travaux-toolbar">
-                    <button id="travaux-split-btn-page-prec" class="btn-icon" data-action="travauxVisionneuse.pagePrecedente" disabled aria-label="Page précédente" title="Page précédente"><img src="icons/icon-chevron-left.svg" alt="" class="nav-seq-icon"></button>
+                    <button id="travaux-split-btn-page-prec" class="btn-icon" data-action="travauxVisionneuse.pagePrecedente" disabled aria-label="Page précédente" title="Page précédente"><img src="icons/luciole/precedent.svg" alt="" class="nav-seq-icon"></button>
                     <span id="travaux-indicateur-page">--/--</span>
-                    <button id="travaux-split-btn-page-suiv" class="btn-icon" data-action="travauxVisionneuse.pageSuivante" disabled aria-label="Page suivante" title="Page suivante"><img src="icons/icon-chevron-right.svg" alt="" class="nav-seq-icon"></button>
+                    <button id="travaux-split-btn-page-suiv" class="btn-icon" data-action="travauxVisionneuse.pageSuivante" disabled aria-label="Page suivante" title="Page suivante"><img src="icons/luciole/suivant.svg" alt="" class="nav-seq-icon"></button>
                     <button class="btn btn-petit" data-action="travauxAnnotation.basculerAnnotation">Annoter</button>
                     <button class="btn-icon" data-action="travauxUI.fermerVueCoteACote" title="Fermer"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
                 </div>
@@ -7052,10 +7052,10 @@
                     <span class="editeur-page-num">${index + 1}</span>
                     <img class="editeur-page-thumb" src="${page.dataUrl}" alt="Page ${index + 1}">
                     <div class="editeur-page-actions">
-                        <button class="editeur-page-btn" data-stop data-action="travauxUI.monterPageEditeur" data-param="${index}" ${index === 0 ? 'disabled' : ''} title="Monter"><img src="icons/icon-chevron-up.svg" alt="" class="editeur-page-icon"></button>
-                        <button class="editeur-page-btn" data-stop data-action="travauxUI.descendrePageEditeur" data-param="${index}" ${index === editionPages.length - 1 ? 'disabled' : ''} title="Descendre"><img src="icons/icon-chevron-down.svg" alt="" class="editeur-page-icon"></button>
-                        <button class="editeur-page-btn" data-stop data-action="travauxUI.pivoterPageEditeur" data-param="${index}" title="Pivoter 90°"><img src="icons/icon-rotate.svg" alt="" class="editeur-page-icon"></button>
-                        <button class="editeur-page-btn editeur-page-btn-supprimer" data-stop data-action="travauxUI.supprimerPageEditeur" data-param="${index}" title="Supprimer" ${editionPages.length <= 1 ? 'disabled' : ''}><img src="icons/icons8-trash.svg" alt="" class="btn-delete-icon"></button>
+                        <button class="editeur-page-btn" data-stop data-action="travauxUI.monterPageEditeur" data-param="${index}" ${index === 0 ? 'disabled' : ''} title="Monter"><img src="icons/luciole/haut.svg" alt="" class="editeur-page-icon"></button>
+                        <button class="editeur-page-btn" data-stop data-action="travauxUI.descendrePageEditeur" data-param="${index}" ${index === editionPages.length - 1 ? 'disabled' : ''} title="Descendre"><img src="icons/luciole/bas.svg" alt="" class="editeur-page-icon"></button>
+                        <button class="editeur-page-btn" data-stop data-action="travauxUI.pivoterPageEditeur" data-param="${index}" title="Pivoter 90°"><img src="icons/luciole/pivoter.svg" alt="" class="editeur-page-icon"></button>
+                        <button class="editeur-page-btn editeur-page-btn-supprimer" data-stop data-action="travauxUI.supprimerPageEditeur" data-param="${index}" title="Supprimer" ${editionPages.length <= 1 ? 'disabled' : ''}><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>
                     </div>
                 </div>`;
         });
@@ -8058,7 +8058,7 @@
         document.body.classList.toggle('travaux-plein-ecran-actif', _pleinEcranActif);
         var btn = document.getElementById('travaux-btn-plein-ecran');
         if (btn) {
-            btn.innerHTML = _pleinEcranActif ? '<img src="icons/icon-collapse.svg" alt="" class="nav-seq-icon">' : '<img src="icons/icon-fit-to-width.svg" alt="" class="nav-seq-icon">';
+            btn.innerHTML = _pleinEcranActif ? '<img src="icons/luciole/quitter-plein-ecran.svg" alt="" class="nav-seq-icon">' : '<img src="icons/luciole/plein-ecran.svg" alt="" class="nav-seq-icon">';
             btn.title = _pleinEcranActif ? 'Quitter le plein \u00e9cran' : 'Plein \u00e9cran';
         }
     }

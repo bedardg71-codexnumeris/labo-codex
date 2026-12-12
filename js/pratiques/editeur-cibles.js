@@ -49,9 +49,9 @@
             <li class="editeur-cibles-ligne" data-cible-id="${echapper(cible.id)}">
                 <input type="text" class="controle-form editeur-cibles-nom" value="${echapper(cible.nom || '')}"
                        aria-label="Nom de la cible" placeholder="Nom de la cible">
-                <button type="button" class="btn-icone-nu pipeline-btn-reorder" data-action="EditeurCibles.monter" title="Monter" aria-label="Monter"><img src="icons/icon-chevron-up.svg" alt=""></button>
-                <button type="button" class="btn-icone-nu pipeline-btn-reorder" data-action="EditeurCibles.descendre" title="Descendre" aria-label="Descendre"><img src="icons/icon-chevron-down.svg" alt=""></button>
-                <button type="button" class="btn-icone-nu" data-action="EditeurCibles.retirer" title="Retirer" aria-label="Retirer"><img src="icons/icons8-trash.svg" alt="" class="btn-delete-icon"></button>
+                <button type="button" class="btn-icone-nu pipeline-btn-reorder" data-action="EditeurCibles.monter" title="Monter" aria-label="Monter"><img src="icons/luciole/haut.svg" alt=""></button>
+                <button type="button" class="btn-icone-nu pipeline-btn-reorder" data-action="EditeurCibles.descendre" title="Descendre" aria-label="Descendre"><img src="icons/luciole/bas.svg" alt=""></button>
+                <button type="button" class="btn-icone-nu" data-action="EditeurCibles.retirer" title="Retirer" aria-label="Retirer"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>
             </li>`;
     }
 
@@ -159,7 +159,7 @@
                     <input type="checkbox" class="editeur-cibles-critere-essentiel"${k.essentiel ? ' checked' : ''}>
                     <span>Critère essentiel</span>
                 </label>
-                <button type="button" class="btn-icone-nu" data-action="EditeurCibles.retirerCritere" title="Retirer ce critère" aria-label="Retirer ce critère"><img src="icons/icons8-trash.svg" alt="" class="btn-delete-icon"></button>
+                <button type="button" class="btn-icone-nu" data-action="EditeurCibles.retirerCritere" title="Retirer ce critère" aria-label="Retirer ce critère"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>
             </li>`;
     }
 
@@ -185,9 +185,9 @@
                         <span>Cible terminale</span>
                     </label>
                     <span class="editeur-cibles-std-gestes">
-                        <button type="button" class="btn-icone-nu pipeline-btn-reorder" data-action="EditeurCibles.monter" title="Monter" aria-label="Monter la cible"><img src="icons/icon-chevron-up.svg" alt=""></button>
-                        <button type="button" class="btn-icone-nu pipeline-btn-reorder" data-action="EditeurCibles.descendre" title="Descendre" aria-label="Descendre la cible"><img src="icons/icon-chevron-down.svg" alt=""></button>
-                        <button type="button" class="btn-icone-nu" data-action="EditeurCibles.retirer" title="Retirer la cible" aria-label="Retirer la cible"><img src="icons/icons8-trash.svg" alt="" class="btn-delete-icon"></button>
+                        <button type="button" class="btn-icone-nu pipeline-btn-reorder" data-action="EditeurCibles.monter" title="Monter" aria-label="Monter la cible"><img src="icons/luciole/haut.svg" alt=""></button>
+                        <button type="button" class="btn-icone-nu pipeline-btn-reorder" data-action="EditeurCibles.descendre" title="Descendre" aria-label="Descendre la cible"><img src="icons/luciole/bas.svg" alt=""></button>
+                        <button type="button" class="btn-icone-nu" data-action="EditeurCibles.retirer" title="Retirer la cible" aria-label="Retirer la cible"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>
                     </span>
                 </div>
                 <label class="editeur-cibles-champ editeur-cibles-champ--enonce">

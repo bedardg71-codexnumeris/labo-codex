@@ -252,7 +252,7 @@ const formeDuVerrou = (page, idBouton, idPalette) => page.evaluate(([idBouton, i
         mot: b.textContent.trim(), cadenas: (b.querySelector('img') || {}).src?.split('/').pop(),
         enHaut: premier === b, uneLigne: r.height <= Math.max(36, lh + 12) && b.scrollWidth <= b.clientWidth + 1,
         dansLaPalette: r.left >= p.getBoundingClientRect().left - 0.5 && r.right <= p.getBoundingClientRect().right + 0.5,
-        cadenasEnTete: document.querySelectorAll('#btnVerrouPalette, .palette-flottante-barre img[src*="lock"]').length
+        cadenasEnTete: document.querySelectorAll('#btnVerrouPalette, .palette-flottante-barre img[src*="verrouille"]').length
     };
 }, [idBouton, idPalette]);
 
@@ -263,7 +263,7 @@ for (const vp of [{ width: 1180, height: 820 }, { width: 1280, height: 720 }]) {
         await allerAAnnoter(page);
         await ouvrir(page, 'FTA1024');
         await page.waitForFunction(() => { const b = document.getElementById('travaux-annot-btn-verrou'); return b && !b.parentElement.classList.contains('u-hide'); }, null, { timeout: 10000 });
-        const attendu = { mot: 'Déverrouiller', cadenas: 'icon-lock.svg', enHaut: true, uneLigne: true, dansLaPalette: true, cadenasEnTete: 0 };
+        const attendu = { mot: 'Déverrouiller', cadenas: 'verrouille.svg', enHaut: true, uneLigne: true, dansLaPalette: true, cadenasEnTete: 0 };
         expect(await formeDuVerrou(page, 'travaux-annot-btn-verrou', 'travaux-palette-flottante'), 'Annotation étendue').toEqual(attendu);
         await page.evaluate(() => document.querySelector('#travaux-palette-flottante .palette-bouton-version').click());
         expect(await page.evaluate(() => document.getElementById('travaux-palette-flottante').classList.contains('annotation-compacte'))).toBe(true);

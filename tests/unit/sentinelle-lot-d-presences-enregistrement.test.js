@@ -264,7 +264,7 @@ describe('« Verrouiller la saisie » (21 oct. 2026) : un seul bouton, et l’é
         const btn = b.elements[BOUTON];
         expect(btn.textContent).toBe('Déverrouiller la saisie');
         expect(btn.disabled).toBe(false);
-        expect(b.elements['etat-seance-presences'].innerHTML).toBe('<img src="icons/icon-lock.svg" alt="" class="btn-inline-icon"> Séance verrouillée');
+        expect(b.elements['etat-seance-presences'].innerHTML).toBe('<img src="icons/luciole/verrouille.svg" alt="" class="btn-inline-icon"> Séance verrouillée');
         // Le même bouton déverrouille.
         try { b.win.basculerVerrouillageDateActive(); } catch { /* idem */ }
         expect(store['test_datesVerrouillees_gc_GC1']).toEqual([]);

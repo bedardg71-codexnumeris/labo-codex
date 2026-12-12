@@ -160,9 +160,9 @@
                 <span class="travaux-reference-etiquette">${echapperHtml(MOTS.etiquette)}</span>
                 <select id="travaux-reference-choix" class="travaux-reference-choix" aria-label="${echapperHtml(MOTS.menu)}"></select>
                 <div class="annot-bande-soudee">
-                    <button class="travaux-btn-nav" id="travaux-reference-page-prec" data-action="travauxReference.pagePrecedente" title="Page précédente" aria-label="Page précédente" disabled><img src="icons/icon-chevron-left.svg" alt="" class="nav-seq-icon"></button>
+                    <button class="travaux-btn-nav" id="travaux-reference-page-prec" data-action="travauxReference.pagePrecedente" title="Page précédente" aria-label="Page précédente" disabled><img src="icons/luciole/precedent.svg" alt="" class="nav-seq-icon"></button>
                     <span class="travaux-reference-indicateur" id="travaux-reference-indicateur">--/--</span>
-                    <button class="travaux-btn-nav" id="travaux-reference-page-suiv" data-action="travauxReference.pageSuivante" title="Page suivante" aria-label="Page suivante" disabled><img src="icons/icon-chevron-right.svg" alt="" class="nav-seq-icon"></button>
+                    <button class="travaux-btn-nav" id="travaux-reference-page-suiv" data-action="travauxReference.pageSuivante" title="Page suivante" aria-label="Page suivante" disabled><img src="icons/luciole/suivant.svg" alt="" class="nav-seq-icon"></button>
                 </div>
                 <div class="annot-bande-soudee">
                     <button class="travaux-btn-nav" data-action="travauxReference.zoomArriere" title="Zoom arrière" aria-label="Zoom arrière">−</button>

@@ -691,7 +691,7 @@ function genererSectionMobilisationEngagement(da) {
                                         ${echapperHtml(art.description)}
                                     </span>
                                     <span class="badge-completion-numero">
-                                        ${art.estNonRecevable ? '<img src="icons/icons8-high-priority.svg" alt="" class="alerte-icone">' : ''}P${art.indexOriginal}
+                                        ${art.estNonRecevable ? '<img src="icons/luciole/avertissement.svg" alt="" class="alerte-icone">' : ''}P${art.indexOriginal}
                                     </span>
                                 </span>
                             `).join('')}
@@ -887,7 +887,7 @@ function genererSectionAccompagnement(da) {
                     </div>
                     <p class="profil-texte-petit-gris">Le contexte sera analysé après la saisie des premières données.</p>
                     <button data-action="ouvrirModalConfidentiel" data-param="${echapperHtml(da)}" class="btn btn-secondaire" style="margin-top: 12px; font-size: 0.85rem;" data-tooltip="profil-confidentiel">
-                        <img src="icons/icon-lock.svg" alt="" class="btn-inline-icon"> Confidentiel ${_pastilleConfidentielVisible(da) ? '<span>\u25CF</span>' : ''}
+                        <img src="icons/luciole/confidentiel.svg" alt="" class="btn-inline-icon"> Confidentiel ${_pastilleConfidentielVisible(da) ? '<span>\u25CF</span>' : ''}
                     </button>
                 </div>
 
@@ -1289,7 +1289,7 @@ function genererSectionAccompagnement(da) {
                 </p>
 
                 <button data-action="ouvrirModalConfidentiel" data-param="${da}" class="btn btn-secondaire" style="margin-top: 12px; font-size: 0.85rem;" data-tooltip="profil-confidentiel">
-                    <img src="icons/icon-lock.svg" alt="" class="btn-inline-icon"> Confidentiel ${_pastilleConfidentielVisible(da) ? '<span>\u25CF</span>' : ''}
+                    <img src="icons/luciole/confidentiel.svg" alt="" class="btn-inline-icon"> Confidentiel ${_pastilleConfidentielVisible(da) ? '<span>\u25CF</span>' : ''}
                 </button>
             </div>
 

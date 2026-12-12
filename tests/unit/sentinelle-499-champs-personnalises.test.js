@@ -217,8 +217,8 @@ describe('#504 · AE — flèches et × reprennent le patron existant', () => {
         // (travaux-ui.js) : en inventer une seconde, c'est deux écrans qui ne
         // se ressemblent plus.
         expect(uiBlocs).toContain('class="pipeline-btn-reorder"');
-        expect(uiBlocs).toContain('icons/icon-chevron-up.svg');
-        expect(uiBlocs).toContain('icons/icon-chevron-down.svg');
+        expect(uiBlocs).toContain('icons/luciole/haut.svg');
+        expect(uiBlocs).toContain('icons/luciole/bas.svg');
     });
 
     it('AE.b LE POINT DÉCISIF : le × n\'est plus un bouton PLEIN', () => {
@@ -227,7 +227,7 @@ describe('#504 · AE — flèches et × reprennent le patron existant', () => {
         // local et réversible : lui donner ce poids visuel fait mentir la
         // couleur.
         expect(uiBlocs).toContain('btn-delete-icon');
-        expect(uiBlocs).toContain('icons/icons8-trash.svg');
+        expect(uiBlocs).toContain('icons/luciole/supprimer.svg');
         expect(sansCommentaires(uiBlocs)).not.toContain('btn btn-supprimer');
     });
 

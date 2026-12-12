@@ -85,13 +85,13 @@
                         '<div class="annot-toolbar-separateur"></div>' +
                         // #1044 (Grégoire, 9 déc. 2026) : « Largeur » et « Hauteur » en mots ; les infobulles prennent leurs accents.
                         '<div class="annot-toolbar-outils">' +
-                            '<button id="model-btn-page-prec" class="travaux-btn-nav" data-action="travauxVisionneuse.pagePrecedente" disabled title="Page pr\u00e9c\u00e9dente" aria-label="Page pr\u00e9c\u00e9dente"><img src="icons/icon-chevron-left.svg" alt="" class="nav-seq-icon"></button>' +
+                            '<button id="model-btn-page-prec" class="travaux-btn-nav" data-action="travauxVisionneuse.pagePrecedente" disabled title="Page pr\u00e9c\u00e9dente" aria-label="Page pr\u00e9c\u00e9dente"><img src="icons/luciole/precedent.svg" alt="" class="nav-seq-icon"></button>' +
                             '<span id="model-indicateur-page">-- / --</span>' +
-                            '<button id="model-btn-page-suiv" class="travaux-btn-nav" data-action="travauxVisionneuse.pageSuivante" disabled title="Page suivante" aria-label="Page suivante"><img src="icons/icon-chevron-right.svg" alt="" class="nav-seq-icon"></button>' +
+                            '<button id="model-btn-page-suiv" class="travaux-btn-nav" data-action="travauxVisionneuse.pageSuivante" disabled title="Page suivante" aria-label="Page suivante"><img src="icons/luciole/suivant.svg" alt="" class="nav-seq-icon"></button>' +
                             '<span class="travaux-separateur"></span>' +
-                            '<button id="model-btn-fichier-prec" class="travaux-btn-nav" data-action="modelisation.fichierPrecedent" disabled title="Fichier pr\u00e9c\u00e9dent" aria-label="Fichier pr\u00e9c\u00e9dent"><img src="icons/icon-chevron-left.svg" alt="" class="nav-seq-icon"></button>' +
+                            '<button id="model-btn-fichier-prec" class="travaux-btn-nav" data-action="modelisation.fichierPrecedent" disabled title="Fichier pr\u00e9c\u00e9dent" aria-label="Fichier pr\u00e9c\u00e9dent"><img src="icons/luciole/precedent.svg" alt="" class="nav-seq-icon"></button>' +
                             '<span id="model-compteur-fichiers" class="model-compteur-fichiers"></span>' +
-                            '<button id="model-btn-fichier-suiv" class="travaux-btn-nav" data-action="modelisation.fichierSuivant" disabled title="Fichier suivant" aria-label="Fichier suivant"><img src="icons/icon-chevron-right.svg" alt="" class="nav-seq-icon"></button>' +
+                            '<button id="model-btn-fichier-suiv" class="travaux-btn-nav" data-action="modelisation.fichierSuivant" disabled title="Fichier suivant" aria-label="Fichier suivant"><img src="icons/luciole/suivant.svg" alt="" class="nav-seq-icon"></button>' +
                             '<span class="travaux-separateur"></span>' +
                             '<button class="travaux-btn-zoom" data-action="travauxVisionneuse.zoomPleineLargeur" title="Ajuster \u00e0 la largeur">Largeur</button>' +
                             '<button class="travaux-btn-zoom" data-action="travauxVisionneuse.zoomPleineHauteur" title="Ajuster \u00e0 la hauteur">Hauteur</button>' +
@@ -144,7 +144,7 @@
                 '<div class="annot-badge' + actif + '" data-id="' + f.id + '" data-action="modelisation.ouvrirFichier" data-param="' + f.id + '" title="' + f.nomFichier + '">' +
                     '<span class="annot-badge-nom">' + tronquerNom(f.nomFichier, 22) + '</span>' +
                     '<span class="travaux-badge-pill ' + statut.classe + '">' + statut.texte + '</span>' +
-                    '<button class="annot-badge-supprimer" data-stop data-action="modelisation.supprimerFichier" data-param="' + f.id + '" title="Supprimer"><img src="icons/icons8-trash.svg" alt="" class="btn-delete-icon"></button>' +
+                    '<button class="annot-badge-supprimer" data-stop data-action="modelisation.supprimerFichier" data-param="' + f.id + '" title="Supprimer"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>' +
                 '</div>';
         });
         zone.innerHTML = html;

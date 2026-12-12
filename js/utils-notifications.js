@@ -14,14 +14,14 @@
 //   notifications.info   (message, details = '', options = {})
 //
 // options.icone (info uniquement) : 'lightbulb' → bascule l'icône info vers
-//   icons8-bulb.svg (sémantique « conseil »). Cf. Lot C #286 (29 sites 💡).
+//   icons/luciole/conseil.svg (sémantique « conseil »). Cf. Lot C #286 (29 sites 💡).
 //
 // Icône SVG injectée automatiquement selon le type — les callers ne mettent
 // plus d'emoji dans le message. Mapping :
-//   succes  → icons/icons8-check.svg
-//   erreur  → icons/icon-cancel.svg
-//   warning → icons/icons8-warning.svg
-//   info    → icons/icons8-info.svg  (ou icons8-bulb.svg si options.icone)
+//   succes  → icons/luciole/succes.svg
+//   erreur  → icons/luciole/erreur.svg
+//   warning → icons/luciole/avertissement.svg
+//   info    → icons/luciole/information.svg  (ou icons/luciole/conseil.svg si options.icone)
 //
 // Sécurité : icône via document.createElement('img') + img.src ; texte via
 // textContent (jamais innerHTML). Immunisé contre XSS sans dépendance à
@@ -61,13 +61,13 @@
 
     const CONFIG = {
         // duree: null = reste jusqu'à « OK » (#1224).
-        succes:  { fond: null,                                role: 'status', duree: 3000, icone: 'icons/icons8-check.svg',   alt: 'Succès' },
-        erreur:  { fond: 'var(--rouge-erreur)',               role: 'alert',  duree: null, icone: 'icons/icon-cancel.svg',    alt: 'Erreur' },
-        warning: { fond: 'var(--orange-attention, #e8a838)',  role: 'alert',  duree: null, icone: 'icons/icons8-warning.svg', alt: 'Avertissement' },
-        info:    { fond: null,                                role: 'status', duree: 3000, icone: 'icons/icons8-info.svg',    alt: 'Information' }
+        succes:  { fond: null,                                role: 'status', duree: 3000, icone: 'icons/luciole/succes.svg',   alt: 'Succès' },
+        erreur:  { fond: 'var(--rouge-erreur)',               role: 'alert',  duree: null, icone: 'icons/luciole/erreur.svg',    alt: 'Erreur' },
+        warning: { fond: 'var(--orange-attention, #e8a838)',  role: 'alert',  duree: null, icone: 'icons/luciole/avertissement.svg', alt: 'Avertissement' },
+        info:    { fond: null,                                role: 'status', duree: 3000, icone: 'icons/luciole/information.svg',    alt: 'Information' }
     };
 
-    const ICONE_LIGHTBULB = { src: 'icons/icons8-bulb.svg', alt: 'Conseil' };
+    const ICONE_LIGHTBULB = { src: 'icons/luciole/conseil.svg', alt: 'Conseil' };
 
     function _construireNotif(type, message, details, options) {
         const conf = CONFIG[type];

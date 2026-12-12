@@ -1,0 +1,122 @@
+# Portes terrain du 12 déc. 2026 : les icônes de Luciole
+
+> Lot `claude/sharp-bell-1y73ss`, partie de `main` à `e505416` (1.273.0), avec le rangement de
+> `claude/nifty-lamport-sivsi4` (`873091466`) fusionné. Rapport : `RAPPORT-2026-12-12-icones-luciole.md`.
+> **Markdown jumeau** : Claude Code écrit cette trace, Cowork publie l'artefact (bouton « Copier mes résultats »).
+>
+> **Ce lot ne touche aucune donnée.** Il change des images, rien d'autre : un raté se voit, se signale et se
+> corrige. D'où une liste courte. Les vérifications qu'une machine pouvait faire sont faites (§4) ; restent celles
+> que seul Safari peut trancher, sur le Mac et sur l'iPad.
+>
+> Un échec devient un item de backlog, avec le numéro de la porte.
+
+---
+
+## §0 · Préalable
+
+**0.1  Le lot est en ligne** · *à faire seulement quand l'assemblage annonce ce lot*
+
+┌ POURQUOI ─────────────────────────────────────────────────────────────┐
+│ Ce lot vit sur une branche : tant qu'il n'est pas sur `main` et        │
+│ déployé, l'application en ligne montre encore les anciennes icônes,   │
+│ et toute porte ci-dessous serait un faux rouge.                       │
+└────────────────────────────────────────────────────────────────────────┘
+
+- [ ] Ouvre `https://app.codexnumeris.org`, recharge avec vidage du cache, et lis le numéro en bas de page.
+      ⮕ Attendu : le numéro de la version qui annonce « les icônes de Luciole ». S'il est plus ancien, arrête ici.
+
+---
+
+## §2 · Interface
+
+**2.1  Les icônes dessinées en masque s'affichent dans Safari** · *Mac et iPad*
+
+┌ POURQUOI ─────────────────────────────────────────────────────────────┐
+│ Les icônes de l'accueil et de l'en-tête sont des pochoirs colorés par │
+│ l'application. Si Safari refusait le nouveau dessin, tu verrais un    │
+│ carré plein ou une case vide à la place de l'image. Le navigateur de  │
+│ la session ne peut pas imiter Safari.                                 │
+└────────────────────────────────────────────────────────────────────────┘
+
+- [ ] Sur le Mac, dans Safari, va à l'Accueil, en mode sombre.
+      ⮕ Attendu : chaque carte de « Tes outils » montre un dessin au trait vert (Préparation : trois cases reliées ;
+      Listes : deux personnes ; Pratique de notation : une balance ; Travaux : une feuille où entre une flèche).
+      Aucun carré plein, aucune case vide. `Safari Mac`
+- [ ] Bascule en mode clair (le cercle à moitié plein, en haut à droite).
+      ⮕ Attendu : les mêmes dessins, lisibles sur fond clair. `Safari Mac`
+- [ ] Ouvre le menu ≡ en haut à droite.
+      ⮕ Attendu : Assistance, Explorer la démo, Aide, Signaler (un drapeau), Soutenir (un cœur au trait, et non plus
+      plein), Réglages ; les six dessins de même taille, les mots alignés. `Safari Mac`
+- [ ] Refais les trois gestes ci-dessus sur l'iPad.
+      ⮕ Attendu : le même résultat. `iPad`
+
+**2.2  La palette d'annotation et sa barre**
+
+┌ POURQUOI ─────────────────────────────────────────────────────────────┐
+│ C'est l'écran qui porte le plus d'icônes neuves (une vingtaine). Ce   │
+│ sont des images, pas des pochoirs, mais Safari les colore lui-même :  │
+│ un dessin trop pâle ou invisible en mode clair ne se voit qu'à l'œil. │
+└────────────────────────────────────────────────────────────────────────┘
+
+- [ ] Sur l'iPad, ouvre une copie dans Annoter, en mode sombre.
+      ⮕ Attendu : dans la palette Annotation, chaque tuile a son dessin (Déplacer : quatre flèches ; Sélection : un
+      pointeur ; Dupliquer : deux feuilles ; Stylo, Surligneur, Texte, Cercle, Rectangle, Polygone à points pleins,
+      Droite, Pointillée, Ondulée ; Annuler, Supprimer, Rétablir en bas). `iPad`
+- [ ] Bascule en mode clair, sans quitter la copie.
+      ⮕ Attendu : les mêmes dessins, foncés sur fond clair, aucun ne disparaît. `iPad`
+- [ ] Regarde la barre au-dessus de la copie, à droite.
+      ⮕ Attendu : Bibliothèque (des livres), Codes (un « # » dans un carré arrondi), Tampons (une étoile dans un
+      cercle), les flèches de page, Plein écran (quatre coins). `iPad`
+
+**2.3  Le menu du codex, sans icônes**
+
+┌ POURQUOI ─────────────────────────────────────────────────────────────┐
+│ Tu as retiré les icônes de ce menu et demandé qu'il occupe moins de   │
+│ place. Chaque ligne garde une hauteur pensée pour le doigt : c'est ce │
+│ qu'il faut confirmer sur l'iPad.                                      │
+└────────────────────────────────────────────────────────────────────────┘
+
+- [ ] Sur l'iPad, touche « Codex » en haut à droite.
+      ⮕ Attendu : une liste de mots, sans images, les quatre blocs séparés par un trait fin. `iPad`
+- [ ] Touche « Archiver… », puis ferme la fenêtre qui s'ouvre.
+      ⮕ Attendu : la fenêtre « Archiver » s'ouvre du premier coup, et son titre porte une boîte d'archives. `iPad`
+
+---
+
+## §3 · Décisions (ce ne sont pas des vérifications)
+
+Trois choix que la correspondance ne tranchait pas. Je les ai posés pour finir le lot ; chacun se défait en une
+minute. **Écris ta réponse dans le champ** : une case cochée ne dit pas laquelle.
+
+**3.1  La vue d'orthopédagogie** · *champ de saisie*
+Son accueil a quatre outils que le document ne nomme pas. Chacun a pris le dessin qui remplace son ancienne image :
+Dossiers → deux personnes (comme « Listes »), Interventions → le crayon (comme « Annoter »), Processus ou Besoins →
+la courbe (comme « Observer »), Échelle → le tableau (comme « Résultats »). Une même image sert donc deux fonctions,
+dans deux vues différentes.
+⮕ Ta réponse : garder, ou nommer le dessin voulu pour chacun.
+
+**3.2  Le titre « Plusieurs fichiers par étudiant »** · *champ de saisie*
+Il portait l'ancien classeur, devenu « Archiver ». Une boîte d'archives sur une fenêtre de doublons aurait menti :
+j'ai retiré l'icône, comme pour « Comparaison de codex ».
+⮕ Ta réponse : sans icône, ou une image à nommer.
+
+**3.3  Six anciens fichiers gardés en place** · *champ de saisie*
+`icon-bug`, `icon-black-and-white`, `icon-tune`, `icon-pencil`, `icon-profile` et `icon-combo-chart` ne servent plus
+à l'application, mais les deux référentiels de couleurs de `plans de travail/` les affichent encore. Je les ai
+laissés dans `icons/`, selon le critère de la session du rangement, qui en avait gardé six autres pour la même raison.
+⮕ Ta réponse : les laisser, ou les ranger dans `icons/inutilisees/` (les référentiels montreraient alors des cases
+vides).
+
+---
+
+## §4 · Ce que je n'ai pas pu vérifier
+
+- **Safari et l'iPad** : WebKit n'existe pas dans le conteneur. Tout le rendu a été vu sous Chromium (captures avant
+  et après de l'accueil, de l'en-tête, des deux menus, de la palette d'annotation, des cinq notifications).
+- **Le verdict Playwright du projet** (WebKit) n'a pas été pris ici. Les specs touchées ont tourné sous Chromium, à
+  titre indicatif seulement (voir le rapport).
+- **Les dessins écrits dans le code**, hors de l'inventaire de Luciole, n'ont pas été touchés : « Effacer la page »,
+  la loupe de la carte d'alignement, les deux boutons de version des palettes (compacte ou étendue), la flèche des
+  catégories de tampons, les trois illustrations du matériel, le petit chevron des menus de l'en-tête, les deux
+  engrenages de la boîte à outils (« Questions Flash », « Tirage au sort »).
+- **Les tampons** (`autocollants/`) ne font pas partie de ce lot : dix-neuf d'entre eux sont des fichiers d'Icons8.

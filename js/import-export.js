@@ -2979,7 +2979,7 @@ function afficherModalPreviewConfigComplete(config) {
                 <div style="background: var(--alerte-fond-succes, #e8f5e9); border: 1px solid var(--vert-succes); border-radius: 8px;
                      padding: 15px; margin-bottom: 20px;">
                     <div style="display: flex; align-items: center; gap: 12px;">
-                        <img src="icons/icons8-library-2.svg" alt="" style="width: 32px; height: 32px;">
+                        <img src="icons/luciole/bibliotheque.svg" alt="" style="width: 32px; height: 32px;">
                         <div>
                             <strong style="color: var(--vert-succes); font-size: 1.1rem;">Configuration pédagogique partagée</strong>
                             <p style="margin: 4px 0 0 0; font-size: 0.9rem; color: var(--gris-moyen);">

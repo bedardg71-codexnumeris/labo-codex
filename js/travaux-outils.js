@@ -159,21 +159,21 @@
         position: {
             id: 'position',
             nom: 'D\u00e9placer la page',
-            icone: '<img src="' + ICONS_DIR + 'icon-drag.svg" alt="D\u00e9placer la page" class="outil-svg-icon">',
+            icone: '<img src="' + ICONS_DIR + 'luciole/deplacer.svg" alt="D\u00e9placer la page" class="outil-svg-icon">',
             curseur: 'move',
             type: 'position'
         },
         selection: {
             id: 'selection',
             nom: 'S\u00e9lection',
-            icone: '<img src="' + ICONS_DIR + 'icon-move-right.svg" alt="S\u00e9lection" class="outil-svg-icon">',
+            icone: '<img src="' + ICONS_DIR + 'luciole/selection.svg" alt="S\u00e9lection" class="outil-svg-icon">',
             curseur: 'grab',
             type: 'selection'
         },
         stylo: {
             id: 'stylo',
             nom: 'Stylo',
-            icone: '<img src="' + ICONS_DIR + 'icon-pencil.svg" alt="Stylo" class="outil-svg-icon">',
+            icone: '<img src="' + ICONS_DIR + 'luciole/stylo.svg" alt="Stylo" class="outil-svg-icon">',
             curseur: 'crosshair',
             epaisseurDefaut: 2,
             epaisseurMin: 1,
@@ -186,7 +186,7 @@
         surligneur: {
             id: 'surligneur',
             nom: 'Surligneur',
-            icone: '<img src="' + ICONS_DIR + 'icon-marker-pen.svg" alt="Surligneur" class="outil-svg-icon">',
+            icone: '<img src="' + ICONS_DIR + 'luciole/surligneur.svg" alt="Surligneur" class="outil-svg-icon">',
             curseur: 'crosshair',
             type: 'surligneur',
             epaisseurDefaut: 20,
@@ -198,7 +198,7 @@
         texte: {
             id: 'texte',
             nom: 'Texte',
-            icone: '<img src="' + ICONS_DIR + 'icon-text.svg" alt="Texte" class="outil-svg-icon">',
+            icone: '<img src="' + ICONS_DIR + 'luciole/texte.svg" alt="Texte" class="outil-svg-icon">',
             curseur: 'text',
             tailleDefaut: 14,
             tailleMin: 10,
@@ -207,7 +207,7 @@
         cercle: {
             id: 'cercle',
             nom: 'Cercle',
-            icone: '<img src="' + ICONS_DIR + 'icon-circle.svg" alt="Cercle" class="outil-svg-icon">',
+            icone: '<img src="' + ICONS_DIR + 'luciole/cercle.svg" alt="Cercle" class="outil-svg-icon">',
             curseur: 'crosshair',
             type: 'forme',
             epaisseurDefaut: 2,
@@ -216,7 +216,7 @@
         fleche: {
             id: 'fleche',
             nom: 'Ligne',
-            icone: '<img src="' + ICONS_DIR + 'icon-line.svg" alt="Ligne" class="outil-svg-icon">',
+            icone: '<img src="' + ICONS_DIR + 'luciole/ligne.svg" alt="Ligne" class="outil-svg-icon">',
             curseur: 'crosshair',
             type: 'forme',
             epaisseurDefaut: 2
@@ -224,7 +224,7 @@
         rectangle: {
             id: 'rectangle',
             nom: 'Rectangle',
-            icone: '<img src="' + ICONS_DIR + 'icon-square.svg" alt="Rectangle" class="outil-svg-icon">',
+            icone: '<img src="' + ICONS_DIR + 'luciole/rectangle.svg" alt="Rectangle" class="outil-svg-icon">',
             curseur: 'crosshair',
             type: 'forme',
             epaisseurDefaut: 2,
@@ -234,7 +234,7 @@
         polygone: {
             id: 'polygone',
             nom: 'Polygone',
-            icone: '<img src="' + ICONS_DIR + 'icon-polygon.svg" alt="Polygone" class="outil-svg-icon">',
+            icone: '<img src="' + ICONS_DIR + 'luciole/polygone.svg" alt="Polygone" class="outil-svg-icon">',
             curseur: 'crosshair',
             type: 'forme',
             epaisseurDefaut: 2,
@@ -245,7 +245,7 @@
         ondule: {
             id: 'ondule',
             nom: 'Vague',
-            icone: '<img src="' + ICONS_DIR + 'icon-squiggly-line.svg" alt="Vague" class="outil-svg-icon">',
+            icone: '<img src="' + ICONS_DIR + 'luciole/vague.svg" alt="Vague" class="outil-svg-icon">',
             curseur: 'crosshair',
             type: 'forme',
             epaisseurDefaut: 2
@@ -253,7 +253,7 @@
         pointille: {
             id: 'pointille',
             nom: 'Pointill\u00e9',
-            icone: '<img src="' + ICONS_DIR + 'icon-dashed-line.svg" alt="Pointill\u00e9" class="outil-svg-icon">',
+            icone: '<img src="' + ICONS_DIR + 'luciole/pointille.svg" alt="Pointill\u00e9" class="outil-svg-icon">',
             curseur: 'crosshair',
             type: 'forme',
             epaisseurDefaut: 2,
@@ -528,7 +528,7 @@
         let html = '<div class="palette-flottante-barre">';
         html += '<div class="palette-barre-gauche">';
         html += '<span class="palette-flottante-titre"><span class="palette-grip" aria-hidden="true" title="Glisser pour déplacer">⠿</span>Tampons</span>';
-        html += '<button class="palette-flottante-toggle" data-action="travauxOutils.ouvrirEditionRetroObservations" title="Personnaliser" aria-label="Personnaliser"><img src="' + ICONS_DIR + 'icon-gear.svg" alt="" class="outil-svg-icon palette-toggle-icon"></button>';
+        html += '<button class="palette-flottante-toggle" data-action="travauxOutils.ouvrirEditionRetroObservations" title="Personnaliser" aria-label="Personnaliser"><img src="' + ICONS_DIR + 'luciole/reglages.svg" alt="" class="outil-svg-icon palette-toggle-icon"></button>';
         html += '</div>';
         html += '<div class="palette-barre-droite">';
         html += htmlBoutonVersion('travaux-palette-tampons');
@@ -2075,7 +2075,7 @@
         var titreEngrenage = _copieGouvernee() ? _phraseSourceCodes() : 'Personnaliser';
         html += '<div class="palette-barre-gauche">';
         html += '<span class="palette-flottante-titre"><span class="palette-grip" aria-hidden="true" title="Glisser pour déplacer">⠿</span>Codes<span id="travaux-errfr-total-pastille" class="travaux-errfr-total-pastille u-hide"></span></span>';
-        html += '<button class="palette-flottante-toggle" data-action="travauxOutils.ouvrirEditionRetroErreursFr" title="' + echapperHtml(titreEngrenage) + '" aria-label="' + echapperHtml(titreEngrenage) + '"><img src="' + ICONS_DIR + 'icon-gear.svg" alt="" class="outil-svg-icon palette-toggle-icon"></button>';
+        html += '<button class="palette-flottante-toggle" data-action="travauxOutils.ouvrirEditionRetroErreursFr" title="' + echapperHtml(titreEngrenage) + '" aria-label="' + echapperHtml(titreEngrenage) + '"><img src="' + ICONS_DIR + 'luciole/reglages.svg" alt="" class="outil-svg-icon palette-toggle-icon"></button>';
         html += '</div>';
         html += '<div class="palette-barre-droite">';
         html += htmlBoutonVersion('travaux-palette-erreurs-fr');
@@ -2388,7 +2388,7 @@
         // Une seule forme (consigne du 2 nov. 2026, § 4) : le cadenas et un mot, comme dans Paramètres (`_poserMotsDuVerrou`).
         return '<div class="groupe-boutons-ligne u-hide">'
             + '<button id="travaux-annot-btn-verrou" class="btn btn-principal btn-tres-compact btn-verrou-evaluation u-flex-1" data-action="basculerVerrouDepuisAnnotation"'
-            + ' title="Verrouiller l\u2019\u00e9valuation" aria-label="Verrouiller l\u2019\u00e9valuation"><img src="' + ICONS_DIR + 'icon-open-lock.svg" alt="" class="btn-inline-icon"><span>Verrouiller</span></button>'
+            + ' title="Verrouiller l\u2019\u00e9valuation" aria-label="Verrouiller l\u2019\u00e9valuation"><img src="' + ICONS_DIR + 'luciole/deverrouille.svg" alt="" class="btn-inline-icon"><span>Verrouiller</span></button>'
             + '</div>';
     }
 
@@ -2430,7 +2430,7 @@
 
         html += '<div class="annot-bande">';
         html += _boutonOutilAnnot('position') + _boutonOutilAnnot('selection');
-        html += '<button class="travaux-btn-outil" id="travaux-btn-dupliquer" data-action="travauxAnnotation.dupliquerSelection" title="Dupliquer la sélection"><img src="' + ICONS_DIR + 'icon-duplicate.svg" alt="Dupliquer" class="outil-svg-icon"></button>';
+        html += '<button class="travaux-btn-outil" id="travaux-btn-dupliquer" data-action="travauxAnnotation.dupliquerSelection" title="Dupliquer la sélection"><img src="' + ICONS_DIR + 'luciole/copier.svg" alt="Dupliquer" class="outil-svg-icon"></button>';
         html += '</div>';
 
         html += '<hr class="separateur-horizontal">';
@@ -2461,9 +2461,9 @@
         // Supprimer, Rétablir, puis « Effacer la page ». Collés au bas de la palette quand elle défile.
         html += '<div class="annot-bas-compacte">';
         html += '<div class="annot-bande">';
-        html += '<button id="travaux-btn-undo" class="btn btn-secondaire btn-tres-compact btn-icon-compact" data-action="travauxAnnotation.annuler" disabled title="Annuler (Ctrl+Z)"><img src="' + ICONS_DIR + 'icon-undo.svg" alt="Annuler" class="outil-svg-icon"></button>';
-        html += '<button id="travaux-btn-supprimer" class="btn btn-secondaire btn-tres-compact btn-icon-compact" data-action="travauxAnnotation.supprimerSelection" disabled title="Supprimer la sélection (Delete)"><img src="' + ICONS_DIR + 'icons8-trash.svg" alt="Supprimer" class="outil-svg-icon"></button>';
-        html += '<button id="travaux-btn-redo" class="btn btn-secondaire btn-tres-compact btn-icon-compact" data-action="travauxAnnotation.retablir" disabled title="Rétablir (Ctrl+Y)"><img src="' + ICONS_DIR + 'icon-redo.svg" alt="Rétablir" class="outil-svg-icon"></button>';
+        html += '<button id="travaux-btn-undo" class="btn btn-secondaire btn-tres-compact btn-icon-compact" data-action="travauxAnnotation.annuler" disabled title="Annuler (Ctrl+Z)"><img src="' + ICONS_DIR + 'luciole/annuler.svg" alt="Annuler" class="outil-svg-icon"></button>';
+        html += '<button id="travaux-btn-supprimer" class="btn btn-secondaire btn-tres-compact btn-icon-compact" data-action="travauxAnnotation.supprimerSelection" disabled title="Supprimer la sélection (Delete)"><img src="' + ICONS_DIR + 'luciole/supprimer.svg" alt="Supprimer" class="outil-svg-icon"></button>';
+        html += '<button id="travaux-btn-redo" class="btn btn-secondaire btn-tres-compact btn-icon-compact" data-action="travauxAnnotation.retablir" disabled title="Rétablir (Ctrl+Y)"><img src="' + ICONS_DIR + 'luciole/retablir.svg" alt="Rétablir" class="outil-svg-icon"></button>';
         html += '</div>';
         // Elle n'efface que la page affichée (`effacerPage`), comme son nom le dit désormais.
         html += '<button class="annot-effacer" data-action="travauxAnnotation.effacerPage" title="Effacer toutes les annotations de cette page">Effacer la page</button>';
@@ -2509,7 +2509,7 @@
         let html = _htmlVerrouAnnotation();
 
         html += '<div class="annot-tuiles annot-tuiles-3">' + _tuileOutilAnnot('position') + _tuileOutilAnnot('selection')
-            + _tuileAnnot({ classe: 'travaux-btn-outil', reste: ' id="travaux-btn-dupliquer" data-action="travauxAnnotation.dupliquerSelection" title="Dupliquer la sélection"' }, icone('icon-duplicate.svg'), 'Dupliquer')
+            + _tuileAnnot({ classe: 'travaux-btn-outil', reste: ' id="travaux-btn-dupliquer" data-action="travauxAnnotation.dupliquerSelection" title="Dupliquer la sélection"' }, icone('luciole/copier.svg'), 'Dupliquer')
             + '</div>';
 
         html += _groupeTuilesAnnot('Outils', ['stylo', 'surligneur', 'texte'].map(_tuileOutilAnnot));
@@ -2526,9 +2526,9 @@
         // quand elle défile : Annuler reste visible, quelle que soit la hauteur de la zone. « Effacer la page » en couleur
         // d'alerte ; son comportement ne change pas.
         html += '<div class="annot-tuiles annot-tuiles-4 annot-actions">';
-        html += _tuileAnnot({ classe: 'btn-annot-action', reste: ' id="travaux-btn-undo" data-action="travauxAnnotation.annuler" disabled title="Annuler (Ctrl+Z)"' }, icone('icon-undo.svg'), 'Annuler');
-        html += _tuileAnnot({ classe: 'btn-annot-action', reste: ' id="travaux-btn-supprimer" data-action="travauxAnnotation.supprimerSelection" disabled title="Supprimer la sélection (Delete)"' }, icone('icons8-trash.svg'), 'Supprimer');
-        html += _tuileAnnot({ classe: 'btn-annot-action', reste: ' id="travaux-btn-redo" data-action="travauxAnnotation.retablir" disabled title="Rétablir (Ctrl+Y)"' }, icone('icon-redo.svg'), 'Rétablir');
+        html += _tuileAnnot({ classe: 'btn-annot-action', reste: ' id="travaux-btn-undo" data-action="travauxAnnotation.annuler" disabled title="Annuler (Ctrl+Z)"' }, icone('luciole/annuler.svg'), 'Annuler');
+        html += _tuileAnnot({ classe: 'btn-annot-action', reste: ' id="travaux-btn-supprimer" data-action="travauxAnnotation.supprimerSelection" disabled title="Supprimer la sélection (Delete)"' }, icone('luciole/supprimer.svg'), 'Supprimer');
+        html += _tuileAnnot({ classe: 'btn-annot-action', reste: ' id="travaux-btn-redo" data-action="travauxAnnotation.retablir" disabled title="Rétablir (Ctrl+Y)"' }, icone('luciole/retablir.svg'), 'Rétablir');
         html += _tuileAnnot({ classe: 'btn-annot-action annot-tuile-alerte', reste: ' data-action="travauxAnnotation.effacerPage" title="Effacer toutes les annotations de cette page"' }, ICONE_EFFACER_PAGE, 'Effacer la page');
         html += '</div>';
         return html;
@@ -2546,7 +2546,7 @@
         html += '<div class="palette-flottante-barre">';
         html += '<div class="palette-barre-gauche">';
         html += '<span class="palette-flottante-titre"><span class="palette-grip" aria-hidden="true" title="Glisser pour déplacer">⠿</span>Annotation</span>';
-        html += '<button class="palette-flottante-toggle" id="travaux-btn-reglages-annotation" title="Personnaliser" aria-label="Personnaliser"><img src="' + ICONS_DIR + 'icon-gear.svg" alt="" class="outil-svg-icon palette-toggle-icon"></button>';
+        html += '<button class="palette-flottante-toggle" id="travaux-btn-reglages-annotation" title="Personnaliser" aria-label="Personnaliser"><img src="' + ICONS_DIR + 'luciole/reglages.svg" alt="" class="outil-svg-icon palette-toggle-icon"></button>';
         html += '</div>';
         html += '<div class="palette-barre-droite">';
         html += htmlBoutonVersion('travaux-palette-flottante');
@@ -2571,9 +2571,9 @@
      */
     function genererHTMLBandePalettes() {
         return '<div class="annot-bande-palettes" id="annot-bande-palettes">'
-            + '<button data-action="tamponsBibliotheque.afficherBibliothequeTampons" title="Bibliothèque de tampons" aria-label="Bibliothèque de tampons"><img src="' + ICONS_DIR + 'icons8-library-2.svg" alt="" class="outil-svg-icon"></button>'
-            + '<button id="btn-toggle-codes" data-action="travauxOutils.togglePaletteErreursFrancais" title="Afficher ou masquer la palette Codes" aria-label="Afficher ou masquer la palette Codes" aria-pressed="false"><img src="' + ICONS_DIR + 'icon-palette-codes.svg" alt="" class="outil-svg-icon"></button>'
-            + '<button id="btn-toggle-tampons" data-action="travauxOutils.togglePaletteAutocollants" title="Afficher ou masquer la palette Tampons" aria-label="Afficher ou masquer la palette Tampons" aria-pressed="false"><img src="' + ICONS_DIR + 'icon-palette-tampons.svg" alt="" class="outil-svg-icon"></button>'
+            + '<button data-action="tamponsBibliotheque.afficherBibliothequeTampons" title="Bibliothèque de tampons" aria-label="Bibliothèque de tampons"><img src="' + ICONS_DIR + 'luciole/bibliotheque.svg" alt="" class="outil-svg-icon"></button>'
+            + '<button id="btn-toggle-codes" data-action="travauxOutils.togglePaletteErreursFrancais" title="Afficher ou masquer la palette Codes" aria-label="Afficher ou masquer la palette Codes" aria-pressed="false"><img src="' + ICONS_DIR + 'luciole/palette-codes.svg" alt="" class="outil-svg-icon"></button>'
+            + '<button id="btn-toggle-tampons" data-action="travauxOutils.togglePaletteAutocollants" title="Afficher ou masquer la palette Tampons" aria-label="Afficher ou masquer la palette Tampons" aria-pressed="false"><img src="' + ICONS_DIR + 'luciole/palette-tampons.svg" alt="" class="outil-svg-icon"></button>'
             + '</div>';
     }
 

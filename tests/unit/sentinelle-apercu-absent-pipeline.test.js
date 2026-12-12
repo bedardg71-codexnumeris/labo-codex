@@ -41,7 +41,7 @@ describe('contenuApercuAbsent — un signe par état', () => {
 
     it('un HEIC non décodé montre le triangle d\'avertissement', () => {
         const html = contenuApercuAbsent({ heicEchec: true, fichier: {} });
-        expect(html).toContain('icons/icons8-warning.svg');
+        expect(html).toContain('icons/luciole/avertissement.svg');
         expect(html).toContain('aria-label="Aperçu impossible"');
     });
 
@@ -54,19 +54,19 @@ describe('contenuApercuAbsent — un signe par état', () => {
 
     it('un fichier sans rien à lire montre le cercle barré', () => {
         const html = contenuApercuAbsent({});
-        expect(html).toContain('icons/icon-unavailable.svg');
+        expect(html).toContain('icons/luciole/vide.svg');
         expect(html).toContain('aria-label="Sans aperçu"');
     });
 
     it('l\'état forcé l\'emporte sur ce que le fichier laisse deviner', () => {
-        expect(contenuApercuAbsent({ fichier: {} }, { etat: 'echec' })).toContain('icons8-warning.svg');
+        expect(contenuApercuAbsent({ fichier: {} }, { etat: 'echec' })).toContain('luciole/avertissement.svg');
         expect(contenuApercuAbsent({}, { etat: 'attente' })).toContain('pipeline-apercu-points');
     });
 
     it('un PDF garde son 📄, sauf en échec', () => {
         expect(contenuApercuAbsent({ estPDF: true, fichier: {} })).toBe('&#x1F4C4;');
         expect(contenuApercuAbsent({ typeMIME: 'application/pdf' }, { etat: 'attente' })).toBe('&#x1F4C4;');
-        expect(contenuApercuAbsent({ estPDF: true }, { etat: 'echec' })).toContain('icons8-warning.svg');
+        expect(contenuApercuAbsent({ estPDF: true }, { etat: 'echec' })).toContain('luciole/avertissement.svg');
     });
 
     it('avec texte, le mot s\'écrit sous le signe (grand aperçu)', () => {
@@ -125,7 +125,7 @@ describe('écran d\'import — les sites passent tous par contenuApercuAbsent', 
     it('le bouton « Réglages spécifiques » porte l\'engrenage', () => {
         const bouton = SOURCE.match(/<button[^>]*title="Réglages spécifiques"[^>]*>[\s\S]*?<\/button>/);
         expect(bouton, 'bouton introuvable').not.toBeNull();
-        expect(bouton[0]).toContain('icons/icon-gear.svg');
+        expect(bouton[0]).toContain('icons/luciole/reglages.svg');
         expect(SOURCE).not.toContain('icons8-photo-editor.svg');
     });
 

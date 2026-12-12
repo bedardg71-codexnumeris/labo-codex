@@ -580,7 +580,7 @@ function _afficherChoixFichier() {
         'style="display: none" data-on-change="ReserveOuvrir.onFichierChoisi">' +
         '<div style="text-align: center; padding: 24px 16px;">' +
         '<button data-action="ReserveOuvrir.declencherInput" class="btn btn-confirmer">' +
-        '<img src="icons/icon-import.svg" alt="" class="btn-inline-icon">' +
+        '<img src="icons/luciole/importer.svg" alt="" class="btn-inline-icon">' +
         'Choisir un fichier .zip d\'archive&hellip;</button>' +
         '<p style="margin-top: 14px; font-size: 0.82rem; color: var(--texte-secondaire); line-height: 1.5;">' +
         'Si tu viens d’archiver depuis Safari, ton fichier ZIP est dans ton dossier ' +
@@ -597,7 +597,7 @@ function _afficherChoixDossier() {
         'style="display: none" data-on-change="ReserveOuvrir.onFichierChoisi">' +
         '<div style="text-align: center; padding: 24px 16px;">' +
         '<button data-action="ReserveOuvrir.actionChoisirDossier" class="btn btn-confirmer">' +
-        '<img src="icons/icon-filing-cabinet.svg" alt="" class="btn-inline-icon">' +
+        '<img src="icons/luciole/archiver.svg" alt="" class="btn-inline-icon">' +
         'Choisir le dossier de ma archives&hellip;</button>' +
         '<p style="margin-top: 12px; font-size: 0.82rem; color: var(--texte-secondaire); line-height: 1.5;">' +
         'Pas encore de dossier configur&eacute; sur ce navigateur.' +

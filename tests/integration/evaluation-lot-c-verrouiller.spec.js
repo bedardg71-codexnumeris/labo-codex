@@ -265,7 +265,7 @@ test('lot C (b)(c) · verrouiller, un seul message ; déverrouiller par le même
         const b = document.getElementById('btnVerrouillerEvaluation');
         return { bouton: b.textContent.trim(), titre: b.title, boutonEteint: b.disabled, cadenas: (b.querySelector('img') || {}).src?.split('/').pop() };
     });
-    expect(await etat()).toEqual({ bouton: 'Verrouiller', titre: 'Verrouiller l’évaluation', boutonEteint: false, cadenas: 'icon-open-lock.svg' });
+    expect(await etat()).toEqual({ bouton: 'Verrouiller', titre: 'Verrouiller l’évaluation', boutonEteint: false, cadenas: 'deverrouille.svg' });
 
     const cliquer = (id) => page.evaluate((id) => { window.__messages = []; document.getElementById(id).click(); return window.__messages.slice(); }, id);
 
@@ -273,7 +273,7 @@ test('lot C (b)(c) · verrouiller, un seul message ; déverrouiller par le même
     expect(verrou, 'un seul message pour le verrouillage').toEqual(['succes:Évaluation verrouillée : Daniel Témoin – Portrait témoin']);
     expect((await evc(page)).verrouillee).toBe(true);
     expect(await compte(), 'verrouillée : dans la note').toBe(true);
-    expect(await etat()).toEqual({ bouton: 'Déverrouiller', titre: 'Déverrouiller l’évaluation', boutonEteint: false, cadenas: 'icon-lock.svg' });
+    expect(await etat()).toEqual({ bouton: 'Déverrouiller', titre: 'Déverrouiller l’évaluation', boutonEteint: false, cadenas: 'verrouille.svg' });
 
     const deverrou = await cliquer('btnVerrouillerEvaluation');
     expect(deverrou).toEqual(['succes:Évaluation déverrouillée : Daniel Témoin – Portrait témoin']);

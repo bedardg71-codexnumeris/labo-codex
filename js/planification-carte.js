@@ -3755,7 +3755,7 @@ function ouvrirPanneau(id) {
     var btnCloner = document.getElementById('planif-btn-cloner');
     if (btnCloner) {
         btnCloner.disabled = false;
-        btnCloner.innerHTML = '<img src="icons/icon-copy.svg" alt="" class="btn-inline-icon"> ' + // security-ok: ternaire de deux littéraux statiques, aucune donnée utilisateur
+        btnCloner.innerHTML = '<img src="icons/luciole/copier.svg" alt="" class="btn-inline-icon"> ' + // security-ok: ternaire de deux littéraux statiques, aucune donnée utilisateur
             (estConteneurP ? 'Dupliquer' : 'Copier');
         btnCloner.onclick = function() {
             dupliquerNoeud(id, false, false);

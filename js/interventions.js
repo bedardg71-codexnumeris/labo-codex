@@ -435,7 +435,7 @@ function afficherListeInterventions() {
                 ${V().boutonNouvelle}
             </button>
             ${raiActif ? `<button data-action="ouvrirGuidePedagogique" data-param="rai" class="btn btn-secondaire" title="Guide RàI">
-                <img src="icons/icon-book.svg" alt="" class="btn-inline-icon"> Guide RàI
+                <img src="icons/luciole/guide.svg" alt="" class="btn-inline-icon"> Guide RàI
             </button>` : ''}
         </div>
     `;

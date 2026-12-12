@@ -321,7 +321,7 @@ describe('lot 4 · C.D — les sous-critères : UNE seule liste (lot A du 5 sept
         expect(bloc).toContain('data-champ="nom"');
         expect(bloc).toContain('data-champ="ponderation"');
         // Retouche c (4 sept.) : la suppression est la corbeille en coin, avec le triplet.
-        expect(bloc).toMatch(/data-action="supprimerSousCritere" data-param="G1" data-param2="0" data-param3="1"[^>]*><img src="icons\/icons8-trash\.svg"/);
+        expect(bloc).toMatch(/data-action="supprimerSousCritere" data-param="G1" data-param2="0" data-param3="1"[^>]*><img src="icons\/luciole\/supprimer\.svg"/);
         expect(bloc).not.toContain('btn-supprimer');
         expect(bloc).toContain('data-action="ajouterSousCritere"');
         expect(bloc).toContain('sous-criteres-compteur">(2)');
@@ -538,7 +538,7 @@ describe('lot 4 · C.G — coup d\'œil de Grégoire : corbeille partout, chevro
         expect(edition).not.toContain('✕');
         // Critère et deux sous-critères : une corbeille chacun. ↻ Lot 3a (ébauche du 26 oct.) : un palier se retire
         // par le lien « Retirer ce palier », au pied de sa rangée — même action, même identifiant.
-        const corbeilles = (edition.match(/icons8-trash\.svg/g) || []).length;
+        const corbeilles = (edition.match(/luciole\/supprimer\.svg/g) || []).length;
         const paliers = (edition.match(/class="table-cas-rangee"/g) || []).length;
         expect(paliers).toBeGreaterThan(1);
         expect(corbeilles).toBe(1 + 2);
@@ -554,7 +554,7 @@ describe('lot 4 · C.G — coup d\'œil de Grégoire : corbeille partout, chevro
         expect(creation).not.toContain('btn-supprimer');
         expect(creation).not.toContain('✕');
         expect(creation).toMatch(/data-action="supprimerPalierProjectionTemp" data-param="0" data-param2="0">Retirer ce palier<\/button>/);
-        expect(creation).toMatch(/data-action="supprimerCritereTemp" data-param="0"[^>]*><img src="icons\/icons8-trash\.svg"/);
+        expect(creation).toMatch(/data-action="supprimerCritereTemp" data-param="0"[^>]*><img src="icons\/luciole\/supprimer\.svg"/);
     });
 
     it('G.b les chevrons remplacent la pile « Ordre » : en coin, sur la même ligne que la corbeille, mêmes actions', () => {
@@ -571,7 +571,7 @@ describe('lot 4 · C.G — coup d\'œil de Grégoire : corbeille partout, chevro
         expect(coins[0]).toMatch(/data-action="deplacerCritereGrilleHaut" data-param="G10" data-param2="0" disabled/);
         expect(coins[0]).toMatch(/data-action="deplacerCritereGrilleBas" data-param="G10" data-param2="0"\s*>/);
         expect(coins[1]).toMatch(/data-action="deplacerCritereGrilleBas" data-param="G10" data-param2="1" disabled/);
-        expect(coins[0].indexOf('pipeline-btn-reorder')).toBeLessThan(coins[0].indexOf('icons8-trash.svg'));
+        expect(coins[0].indexOf('pipeline-btn-reorder')).toBeLessThan(coins[0].indexOf('luciole/supprimer.svg'));
         // La rangée laisse la place au coin.
         expect(html).toContain('class="critere-rangee"');
         // En création aussi.

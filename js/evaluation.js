@@ -1950,7 +1950,7 @@ function _ajouterCadenasBadgesMod() {
             verrou = document.createElement('span');
             verrou.className = 'travaux-badge-verrou';
             verrou.title = 'Évaluation verrouillée';
-            verrou.innerHTML = '<img src="icons/icon-lock.svg" alt="" class="btn-inline-icon">';
+            verrou.innerHTML = '<img src="icons/luciole/verrouille.svg" alt="" class="btn-inline-icon">';
             badge.appendChild(verrou);
         }
     });
@@ -2396,7 +2396,7 @@ function _deverrouillerEvaluation(evaluations, index) {
                 const span = document.createElement('span');
                 span.className = 'travaux-badge-verrou';
                 span.title = 'Évaluation verrouillée';
-                span.innerHTML = '<img src="icons/icon-lock.svg" alt="" class="btn-inline-icon">';
+                span.innerHTML = '<img src="icons/luciole/verrouille.svg" alt="" class="btn-inline-icon">';
                 if (btnSupp) badge.insertBefore(span, btnSupp);
                 else badge.appendChild(span);
             } else if (!estVerrouillee && verrouExistant) {
@@ -2433,7 +2433,7 @@ function _poserCadenasDesBadges(estVerrouillee) {
                 const pill = badge.querySelector('.travaux-badge-pill');
                 if (pill) pill.after(verrou);
             }
-            verrou.innerHTML = '<img src="icons/icon-lock.svg" alt="" class="btn-inline-icon">';
+            verrou.innerHTML = '<img src="icons/luciole/verrouille.svg" alt="" class="btn-inline-icon">';
             verrou.title = 'Évaluation verrouillée';
         } else {
             if (verrou) verrou.remove();
@@ -2549,7 +2549,7 @@ function desactiverFormulaireEvaluation(desactiver) {
  * est retiré. Le `title` et l'`aria-label` disent l'objet : l'évaluation.
  */
 function _poserMotsDuVerrou(btn, estVerrouillee) {
-    const icone = estVerrouillee ? 'icon-lock.svg' : 'icon-open-lock.svg';
+    const icone = estVerrouillee ? 'luciole/verrouille.svg' : 'luciole/deverrouille.svg';
     const mot = estVerrouillee ? 'D\u00e9verrouiller' : 'Verrouiller';
     btn.innerHTML = '<img src="icons/' + icone + '" alt="" class="btn-inline-icon"><span>' + mot + '</span>'; // security-ok: constantes, aucune donnée
     btn.title = mot + ' l\u2019\u00e9valuation';

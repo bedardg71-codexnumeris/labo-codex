@@ -47,10 +47,10 @@ window.boutonsReordonnerBloc = function(o) {
         : ` data-param3="${window.echapperHtml ? window.echapperHtml(String(o.param3)) : String(o.param3)}"`;
     return `<button type="button" class="pipeline-btn-reorder" title="Monter" aria-label="Monter ${quoi}"
                 data-action="${o.actionHaut}" data-param="${p}"${p2}${p3}${o.premier ? ' disabled' : ''}
-                ><img src="icons/icon-chevron-up.svg" alt=""></button>
+                ><img src="icons/luciole/haut.svg" alt=""></button>
             <button type="button" class="pipeline-btn-reorder" title="Descendre" aria-label="Descendre ${quoi}"
                 data-action="${o.actionBas}" data-param="${p}"${p2}${p3}${o.dernier ? ' disabled' : ''}
-                ><img src="icons/icon-chevron-down.svg" alt=""></button>`;
+                ><img src="icons/luciole/bas.svg" alt=""></button>`;
 };
 
 /**
@@ -81,7 +81,7 @@ window.boutonRetirerBloc = function(o) {
     const coin = o.coin ? ' bloc-retirer-coin' : '';
     return `<button type="button" class="btn-mini btn-icone-nu${coin}" title="${titre}" aria-label="${titre}"
                 data-action="${o.action}" data-param="${p}"${p2}${p3}${confirme}${inactif}
-                ><img src="icons/icons8-trash.svg" alt="" class="btn-delete-icon"></button>`;
+                ><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>`;
 };
 
 

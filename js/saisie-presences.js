@@ -1187,7 +1187,7 @@ function _rafraichirEtatSeance(dateStr) {
 
     if (etat) {
         if (lignes.length > 0 && verrouillee) {
-            etat.innerHTML = '<img src="icons/icon-lock.svg" alt="" class="btn-inline-icon"> Séance verrouillée';   // statique
+            etat.innerHTML = '<img src="icons/luciole/verrouille.svg" alt="" class="btn-inline-icon"> Séance verrouillée';   // statique
         } else {
             etat.textContent = lignes.length === 0 ? '' : (nonSaisie ? 'Séance non saisie' : 'Séance saisie');
         }
