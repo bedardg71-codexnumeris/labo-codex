@@ -14,16 +14,18 @@
 
 ## §0 · Préalable
 
-**0.1  Le lot est en ligne** · *à faire seulement quand l'assemblage annonce ce lot*
+**0.1  Le lot est en ligne** · *à faire une fois la fusion dans `main` annoncée*
 
 ┌ POURQUOI ─────────────────────────────────────────────────────────────┐
-│ Ce lot vit sur une branche : tant qu'il n'est pas sur `main` et        │
-│ déployé, l'application en ligne montre encore les anciennes icônes,   │
-│ et toute porte ci-dessous serait un faux rouge.                       │
+│ Tant que ce lot n'est pas déployé, l'application en ligne montre      │
+│ encore les anciennes icônes, et toute porte ci-dessous serait un faux │
+│ rouge. Le numéro de version ne change pas (1.273.0) : c'est le build  │
+│ qui le dit.                                                           │
 └────────────────────────────────────────────────────────────────────────┘
 
 - [ ] Ouvre `https://app.codexnumeris.org`, recharge avec vidage du cache, et lis le numéro en bas de page.
-      ⮕ Attendu : le numéro de la version qui annonce « les icônes de Luciole ». S'il est plus ancien, arrête ici.
+      ⮕ Attendu : « 1.273.0 · build 1211-2112 », ou un build plus récent. Si tu lis « build 1211-1228 », la mise
+      en ligne n'est pas faite : arrête ici.
 
 ---
 

@@ -2,8 +2,10 @@
 
 > Branche `claude/sharp-bell-1y73ss`, partie de `main` à `e505416` (1.273.0). Elle porte le paquet déposé par
 > Cowork (`9eb9da3`) et le rangement de `claude/nifty-lamport-sivsi4` (`873091466`, 63 icônes sans citation
-> dans `icons/inutilisees/`), fusionné ici à la demande de Grégoire. Aucune fusion vers `main`, aucun bump de
-> version, rien au changelog : c'est l'affaire de l'assemblage.
+> dans `icons/inutilisees/`), fusionné ici à la demande de Grégoire. **Fusion dans `main` demandée par Grégoire le
+> 11 déc. au soir**, après le verdict WebKit de GitHub sur la branche (sa consigne : pas de fusion sans verdict).
+> Numéro de version inchangé (1.273.0), rien au changelog ; build refait par `release.mjs --build-only` :
+> `1211-2112`, pour que le bas de page dise si ce lot est en ligne.
 > **Fait** : les 61 dessins du paquet rangés dans `icons/luciole/`, plus `processus` et `echelle` pour l'accueil de
 > l'orthopédagogie (décision 3.1, tranchée par Grégoire) : 63 fichiers. Tous les usages remplacés selon « Icônes de Luciole -
 > dessins arrêtés » (copies base64 comprises), menu du codex sans icônes et resserré, titre « Comparaison de codex »
@@ -46,7 +48,7 @@ avec la décision 3.1 (section « Accueil de l'orthopédagogie » du document).
 de 44 px par ligne reste (cible tactile de l'iPad). Mesuré à 1280 × 900, sans codex ouvert : 220 × 423 px avant,
 220 × 395 après. Seul « Mettre à jour dans un autre fichier… », sur deux lignes, gagne en hauteur.
 
-**Jetons `?v=`** : les 27 fichiers JS et CSS modifiés passent à `20261211l`. Le jour est celui du build de `version.json` (`1211-1228`), que la sentinelle `sentinelle-anticache-fichiers-modifies` exige ; un premier jeton daté du 12 a été refusé par elle au pré-push. L'assemblage les rebumpera avec le build.
+**Jetons `?v=`** : les 27 fichiers JS et CSS modifiés passent à `20261211l`. Le jour est celui du build de `version.json` (`1211-1228`), que la sentinelle `sentinelle-anticache-fichiers-modifies` exige ; un premier jeton daté du 12 a été refusé par elle au pré-push. L'assemblage les rebumpera avec le build. Au build refait avant la fusion (`1211-2112`), `release.mjs` les a rebumpés : `20261211m` (`20261211n` pour `accueil-ortho.js`, déjà rebumpé par la décision 3.1), plus `main.js`, `init-inline.js` et `changelog-data.js`, qu'il reprend à chaque build.
 
 ## 3. Ce que la correspondance ne permettait pas de trancher
 
@@ -92,7 +94,7 @@ des exports d'Icons8).
   écrite, trait de 1,5 dans `processus.svg` ; chacune rougit, verte une fois restaurée. Les quatre outils de
   l'accueil ortho vus sous Chromium (cases insérées dans la vraie page, pas la vue montée).
 - **Sentinelle des icônes suivies par git** : verte.
-- **Tests mis à jour** (chemins des anciennes icônes) : 6 unitaires, 11 d'intégration. `verrou-palette-annotation-1024`
+- **Tests mis à jour** (chemins des anciennes icônes) : 6 unitaires, 10 d'intégration (`import-cartouche-renommee-654` touché deux fois). `verrou-palette-annotation-1024`
   cherchait `img[src*="lock"]` : le motif devient `verrouille`, sinon le test serait passé à vide. Cinq autres
   specs, trouvées par la série Chromium puis par un balayage des anciens noms, visaient un dessin remplacé :
   `evaluation-926` (`icon-open-lock` → `deverrouille`), `barre-outils-carrousel-palettes` (`icon-profile` →
