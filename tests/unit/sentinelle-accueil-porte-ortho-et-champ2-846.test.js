@@ -159,9 +159,10 @@ const TITRE_BANDEAU = 'À propos';
 // sans son nom, un lien sur « intéresse » ; « Envoie tes commentaires » ouvre « Signaler ».
 // 11 déc. 2026 : premier paragraphe récrit par Grégoire (validé à 8 h 55) pour dire les trois usages : enseignement,
 // centre d'aide, service adapté.
+// 12 déc. 2026 : la phrase « Semaine après semaine… » retirée du premier paragraphe (demande de Grégoire).
 const MOTS_BANDEAU = [
     'Ce que fait l’application',
-    'Tu enseignes et tu prépares tes cours, saisis les présences, évalues les travaux et gères les notes\u00a0? Tu accompagnes des étudiant·es dans un centre d’aide et tu planifies tes rencontres, notes leurs besoins et suis leurs progrès d’une session à l’autre\u00a0? Tu offres un service adapté et tu ouvres des dossiers, consignes tes interventions et documentes chaque épisode de service\u00a0? Luciole réunit ces gestes dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux. Semaine après semaine, l’application t’offre un recul sur ton travail\u00a0: tu vois non seulement comment ton groupe ou les étudiant·es que tu suis évoluent et répondent à ce que tu proposes, mais aussi où en est précisément chaque étudiant·e.',
+    'Tu enseignes et tu prépares tes cours, saisis les présences, évalues les travaux et gères les notes\u00a0? Tu accompagnes des étudiant·es dans un centre d’aide et tu planifies tes rencontres, notes leurs besoins et suis leurs progrès d’une session à l’autre\u00a0? Tu offres un service adapté et tu ouvres des dossiers, consignes tes interventions et documentes chaque épisode de service\u00a0? Luciole réunit ces gestes dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux.',
     'Une intelligence 100\u00a0% biologique\u00a0: la tienne',
     'Luciole a été conçue par un humain avec l’aide d’une intelligence artificielle, mais il n’y a aucune IA dans l’application et aucune décision n’est prise à ta place. Si tu pratiques une notation alternative, l’outil convertit tes résultats en note chiffrée finale, sans tableur. Il n’impose aucune pratique\u00a0: tu le règles selon la tienne. Tes notes finales s’exportent aisément vers le système de gestion scolaire de ton collège.',
     'Un outil indépendant et gratuit',
@@ -177,7 +178,9 @@ const MOTS_PARTIS_DU_BANDEAU = ['micro-données', 'SOLO', 'RàI', 'CoP', 'Modél
     // 16 nov. 2026 : ce que le texte révisé ne dit plus.
     'Un espace autonome', 'bouffées de dopamine', 'sobre en carbone', 'ressources libres', 'en préparation', 'Son code est ouvert',
     // 8 déc. 2026, 19 h 02 (Grégoire) : la devise part, elle est dans le logo.
-    'Suivre l’apprentissage. Soutenir l’enseignement.'];
+    'Suivre l’apprentissage. Soutenir l’enseignement.',
+    // 12 déc. 2026 (Grégoire) : la phrase du recul hebdomadaire part.
+    'Semaine après semaine', 'recul sur ton travail'];
 // 28 oct. 2026 : les trois portes, dans l'ordre (mots donnés par Grégoire). 7 nov. 2026 : de vrais
 // boutons, « Commencer », « Commencer », « Explorer », et la nouvelle phrase de la porte du conseiller.
 // « Commencer » est écrit deux fois : vérifié dans l'ordre du rendu, pas par l'unicité de B3.
