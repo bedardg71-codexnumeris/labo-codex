@@ -102,7 +102,7 @@
 .banniere-bienvenue--quatre .apropos-colonnes p { color: var(--texte-secondaire); }
 .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: repeat(4, 1fr); column-gap: 28px; }
 .banniere-bienvenue--quatre .apropos-colonnes p { font-size: 0.85rem; line-height: 1.5; }
-.banniere-bienvenue--quatre .apropos-colonnes p strong { color: var(--texte-principal); font-weight: 600; } /* 12 déc. 2026 (Grégoire) : un repère en gras par colonne */
+.banniere-bienvenue--quatre .apropos-colonnes p strong { font-weight: 600; } /* 12 déc. 2026 (Grégoire) : un repère en gras par colonne, dans le gris du paragraphe pour laisser les intertitres seuls en foncé */
 /* « Par où commencer ? » (les trois métiers) au bas de la page, sous « À propos » (Grégoire, 8 déc. 2026, 19 h 13). */
 .accueil-portes-bas { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--bordure-claire); }
 @media (max-width: 1023px) { .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: repeat(2, 1fr); row-gap: 16px; } }

@@ -128,7 +128,7 @@ function genererBanniereBienvenue(options) {
             <div class="apropos-colonnes">
                 <section>
                     <h3 class="apropos-intertitre">Ce que fait l’application</h3>
-                    <p>Tu <strong>enseignes</strong> et tu prépares tes cours, saisis les présences, évalues les travaux et gères les notes ? Tu <strong>accompagnes</strong> des étudiant·es dans un centre d’aide et tu planifies tes rencontres, notes leurs besoins et suis leurs progrès d’une session à l’autre ? Tu <strong>offres un service adapté</strong> et tu ouvres des dossiers, consignes tes interventions et documentes chaque épisode de service ? Luciole réunit ces gestes dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux.</p>
+                    <p>Tu enseignes et tu prépares tes cours, saisis les présences, évalues les travaux et gères les notes ? Tu accompagnes des étudiant·es dans un centre d’aide et tu planifies tes rencontres, notes leurs besoins et suis leurs progrès d’une session à l’autre ? Tu offres un service adapté et tu ouvres des dossiers, consignes tes interventions et documentes chaque épisode de service ? Luciole <strong>réunit ces gestes dans un seul outil</strong>, les garde en mémoire et tu peux y revenir quand tu veux.</p>
                 </section>
                 <section>
                     <h3 class="apropos-intertitre">Une intelligence 100 % biologique : la tienne</h3>
