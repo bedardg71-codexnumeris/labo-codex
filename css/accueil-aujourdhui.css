@@ -111,9 +111,10 @@
 .banniere-bienvenue--quatre .apropos-colonnes--aide .apropos-lien { font-size: 0.85rem; }
 /* Pied de page (12 déc. 2026, ébauche, Grégoire 8 h 40) : sans le logo Luciole ; une ligne « Luciole, bêta publique,
    build » et « Nouveautés » ; dessous, le logo de Codex Numeris (lien vers le blogue) et sa devise. */
-.accueil-pied { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; text-align: center; gap: 16px 64px; }
+.accueil-pied { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
 /* Le point lumineux de Luciole (12 déc. 2026, 8 h 51) au-dessus de la version, en pendant du logo de Codex Numeris. */
 .accueil-pied-luciole { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.accueil-pied-luciole .accueil-pied-logo { height: 23px; }   /* moitié du logo de Codex Numeris (Grégoire, 8 h 58) */
 .accueil-pied-ligne { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 16px; margin: 0; }
 .accueil-pied-codex-numeris { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-left: 0; }
 .accueil-pied-build { font-size: inherit; }   /* la taille de la version (Grégoire, 12 déc., 8 h 47) */
