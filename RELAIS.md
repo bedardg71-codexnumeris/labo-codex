@@ -7,6 +7,19 @@
 
 ---
 
+## 11 DÉC. 2026, 20 H (Claude Code) : **ICÔNES INUTILISÉES RANGÉES, SUR `claude/nifty-lamport-sivsi4`, NON FUSIONNÉ : VERDICT PLAYWRIGHT NON PRIS**
+
+Mandat : relais du Projet « Application Labo Codex » (11 déc., mesure sur `e505416`), puis accord de Grégoire pour fusionner vers `main` après le verdict Playwright. **Le travail le plus récent vit sur `claude/nifty-lamport-sivsi4` (`873091466`), partie de `e505416`.** Pas de rapport de lot : le message du commit porte la mesure.
+
+- **Ce que la branche porte** : 63 icônes que rien ne cite, déplacées par `git mv` de `icons/` vers `icons/inutilisees/` (renommages purs, aucune ligne de code touchée). Rien n'est supprimé : Grégoire décidera plus tard de les retirer. 81 restent dans `icons/`, dont six que l'application ne cite pas mais que `plans de travail/REFERENTIEL-COULEURS-JAUNE.html` et `REFERENTIEL-COULEURS-SECTIONS.html` affichent en masque CSS (`../icons/…`) : `icons8-anonymous-mask`, `icon-home`, `icon-calendar`, `icons8-mind-map`, `icon-pulse`, `icon-juggler`.
+- **Pourquoi la fusion attend** : `node scripts/verifier-playwright.mjs` rend le code 2 dans le conteneur infonuagique (WebKit introuvable, #456). Consigne de Grégoire : pas de fusion sans verdict.
+- **Bancs** : Vitest complet vert (1 071 fichiers, 14 334 tests) ; sentinelle des icônes suivies verte, et rouge quand une icône citée est déplacée ; aucun chemin `icons/…` cité devenu absent. **Non jugé** : Playwright, Safari réel, l'iPad.
+- **Pour fusionner, sur le Mac** : ce relais est un commit de `main` que la branche n'a pas, donc la fusion n'est plus une avance rapide. Rebaser la branche sur `origin/main` (aucun conflit possible : elle ne touche que `icons/`), prendre le verdict sur le nouveau sommet (`cd tests && node ../scripts/verifier-playwright.mjs`), puis `git checkout main && git merge --ff-only claude/nifty-lamport-sivsi4 && git push origin main`. Ensuite, repasser ce relais à « aucun travail en avance ».
+- **Pour la session qui intégrera les nouvelles icônes** : ne refais pas le rangement. Tant que la fusion n'est pas faite, `main` ne l'a pas.
+- **Trouvaille** : `icon-wordbook.svg` n'existe plus, mais les deux référentiels de couleurs l'affichent encore (image déjà cassée). Niveau 3 : sans conséquence dans l'application.
+
+---
+
 ## 11 DÉC. 2026, 18 H 30 (Claude Code) : **1.273.0 SUR `main` ET EN LIGNE — « L’enseignement, les centres d’aide et les services adaptés, dans une même application »** — verdict WebKit complet du Mac VERT sur `360c4ae3b`
 
 **Le travail le plus récent vit sur `main`.** `main` avancé en avance rapide de `7f465c1c7` à `360c4ae3b` (`assemblage/1.273.0-2026-12-11`, le sommet jugé), poussé le 11 déc. à 17 h 03 depuis `../labo-codex-1.273.0`, sur le feu vert de Grégoire (en ligne sans attendre si le verdict ne porte que des rouges connus). Netlify : déploiement `6b1c73215ee56b543cba1507`, `commit_ref` `360c4ae3b`, publié à 17 h 03 ; son permalien sert `version.json` 1.273.0, build `1211-1228` ; cinq fichiers comparés octet pour octet. Le bandeau du passage vers app.luciole.education est RALLUMÉ (`migrationEnCours: true`). Puis ce relais et le rapport, en avance rapide.
