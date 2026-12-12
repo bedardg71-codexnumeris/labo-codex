@@ -90,7 +90,14 @@ des exports d'Icons8).
   il admet maintenant `icons/luciole/x.svg`, ce sous-dossier seul. Vertes sous Chromium (25 + 4) ; `evaluation-926`
   rougit avec l'ancien motif. `palette-annotation-disposition` cherche encore `icon-line-width` : c'est une
   absence vérifiée (l'icône a quitté la palette avant ce lot), laissée telle quelle.
-- **Vitest** : 1 072 fichiers, 14 341 tests verts (avant le resserrement du menu et les jetons ; repassé avant le
-  commit, voir le relais).
-- **Playwright** : WebKit absent du conteneur, verdict non pris. Les specs touchées ont tourné sous Chromium, à
-  titre indicatif ; les échecs relevés sont comparés à `main` sous Chromium (voir le relais).
+- **Vitest** : 1 072 fichiers, 14 341 tests verts, au pré-push de `3360a0b`.
+- **Playwright** : WebKit absent du conteneur, **verdict non pris**. À titre indicatif, sous Chromium, les 61 specs
+  qui touchent les icônes, le menu du codex, l'en-tête ou les palettes (375 essais) : 326 passés, 26 sautés,
+  23 échoués. Chaque échec a été rejoué sur `main` (`e505416`) sous Chromium :
+  - 19 échouent aussi sur `main` : ils tiennent à Chromium (sélecteur de fichiers, barre de défilement), pas à ce
+    lot (`bulle-et-bandeau` ×4, `bulle-sur-telephone`, `codex-1012` ×2, `codex-1182`, `codex-1186` ×2,
+    `en-tete-epure` ×3, `lot-i-bis` ×2, `lot-j0-bis`, `nous-faisons-recevoir`, `parcours-2-ma-classe`,
+    `parcours-fleches` :425) ;
+  - 2 étaient du lot : `import-cartouche-renommee-654`, corrigé (ci-dessus) ;
+  - 2 passent seuls sur la branche (`je-regarde-recevoir` :99, `parcours-fleches` :315) : ils ont échoué pendant
+    que `main` tournait à côté, sous la charge.
