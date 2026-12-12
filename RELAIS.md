@@ -7,6 +7,18 @@
 
 ---
 
+## 11 DÉC. 2026, 21 H 30 (Claude Code) : **LES ICÔNES DE LUCIOLE SUR `main` — 1.273.0, build 1211-2112** — verdict WebKit de GitHub ROUGE, sans aucun rouge propre au lot sur `ccf77021d` (run 48918231825)
+
+Mandat : intégrer les 61 dessins de Luciole (Projet « Application Labo Codex », 11 déc.), puis la décision 3.1 (accueil de l'orthopédagogie, deux dessins de plus), puis « Fusionne la branche dans main » (Grégoire). **Aucun travail en avance : `claude/sharp-bell-1y73ss` est fusionnée, et avec elle le rangement de `claude/nifty-lamport-sivsi4` (`873091466`), qu'elle portait.** L'entrée du 11 déc., 20 h, est donc close.
+
+- **Ce que `main` reçoit** : 63 dessins dans `icons/luciole/` ; tous les usages remplacés, copies base64 des masques comprises ; menu du codex sans icônes et resserré ; compensations de taille retirées ; 120 anciennes icônes dans `icons/inutilisees/` (63 du rangement, 57 de l'intégration), rien de supprimé. Rapport : `plans de travail/RAPPORT-2026-12-12-icones-luciole.md`.
+- **Version** : numéro inchangé (1.273.0), rien au changelog ; build refait (`release.mjs --build-only`) pour que le bas de page dise si le lot est en ligne : `1211-2112`.
+- **Bancs** : Vitest complet vert (1 072 fichiers, 14 342 tests) sur `ccf77021d`. Verdict WebKit : run GitHub à la demande sur la branche, même SHA (WebKit absent du conteneur, `verifier-playwright.mjs` y rend le code 2) : 2 164 essais, 27 specs « nouvellement rouges » contre `playwright-baseline-linux.json`, toutes les 27 déjà rouges au dernier push de `main` (`360c4ae3b`, run 48885233885, 38 rouges) : aucune régression, 11 rouges de moins. Le rouge de GitHub tient à cette baseline Linux, périmée (rouge aussi aux pushes `5e368bea6` et `306a2ae0e` ; 18 de ses specs sont redevenues vertes). Fusion faite sur ce constat, à la demande de Grégoire ; le verdict WebKit du Mac n'a pas été pris. **Non jugé** : Safari réel, l'iPad.
+- **Reste** : portes terrain `plans de travail/PORTES-TERRAIN-2026-12-12-icones-luciole.md` (Safari Mac et iPad, décisions 3.2 et 3.3) ; l'artefact est à publier par Cowork.
+- **Trouvaille inscrite (issue 2)** : la loupe dessinée dans le code de la carte d'alignement fait double emploi avec `processus.svg` ; à revoir avec les autres dessins écrits dans le code.
+
+---
+
 ## 11 DÉC. 2026, 20 H (Claude Code) : **ICÔNES INUTILISÉES RANGÉES, SUR `claude/nifty-lamport-sivsi4`, NON FUSIONNÉ : VERDICT PLAYWRIGHT NON PRIS**
 
 Mandat : relais du Projet « Application Labo Codex » (11 déc., mesure sur `e505416`), puis accord de Grégoire pour fusionner vers `main` après le verdict Playwright. **Le travail le plus récent vit sur `claude/nifty-lamport-sivsi4` (`873091466`), partie de `e505416`.** Pas de rapport de lot : le message du commit porte la mesure.

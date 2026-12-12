@@ -104,7 +104,8 @@ des exports d'Icons8).
   rougit avec l'ancien motif. `palette-annotation-disposition` cherche encore `icon-line-width` : c'est une
   absence vérifiée (l'icône a quitté la palette avant ce lot), laissée telle quelle.
 - **Vitest** : 1 072 fichiers, 14 341 tests verts, au pré-push de `3360a0b`.
-- **Playwright** : WebKit absent du conteneur, **verdict non pris**. À titre indicatif, sous Chromium, les 61 specs
+- **Playwright, verdict WebKit de GitHub** (run à la demande 48918231825, sur `ccf77021d`, avant la fusion) : **rouge, sans rouge propre au lot**. 2 164 essais ; les 27 specs « nouvellement rouges » contre la baseline Linux l'étaient toutes déjà au dernier push de `main` (`360c4ae3b`, run 48885233885, 38 rouges). Le verdict WebKit du Mac n'a pas été pris (WebKit absent du conteneur).
+- **Playwright sous Chromium, avant** : WebKit absent du conteneur, verdict non pris ici. À titre indicatif, sous Chromium, les 61 specs
   qui touchent les icônes, le menu du codex, l'en-tête ou les palettes (375 essais) : 326 passés, 26 sautés,
   23 échoués. Chaque échec a été rejoué sur `main` (`e505416`) sous Chromium :
   - 19 échouent aussi sur `main` : ils tiennent à Chromium (sélecteur de fichiers, barre de défilement), pas à ce
