@@ -44,7 +44,7 @@ de Luciole des fichiers hérités ; le script de publication copie `icons/` en e
 de 44 px par ligne reste (cible tactile de l'iPad). Mesuré à 1280 × 900, sans codex ouvert : 220 × 423 px avant,
 220 × 395 après. Seul « Mettre à jour dans un autre fichier… », sur deux lignes, gagne en hauteur.
 
-**Jetons `?v=`** : les 27 fichiers JS et CSS modifiés passent à `20261212i`.
+**Jetons `?v=`** : les 27 fichiers JS et CSS modifiés passent à `20261211l`. Le jour est celui du build de `version.json` (`1211-1228`), que la sentinelle `sentinelle-anticache-fichiers-modifies` exige ; un premier jeton daté du 12 a été refusé par elle au pré-push. L'assemblage les rebumpera avec le build.
 
 ## 3. Ce que la correspondance ne permettait pas de trancher
 
