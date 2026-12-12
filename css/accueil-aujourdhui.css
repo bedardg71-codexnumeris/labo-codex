@@ -111,9 +111,10 @@
 .banniere-bienvenue--quatre .apropos-colonnes--aide .apropos-lien { font-size: 0.85rem; }
 /* Pied de page (12 déc. 2026, ébauche, Grégoire 8 h 40) : sans le logo Luciole ; une ligne « Luciole, bêta publique,
    build » et « Nouveautés » ; dessous, le logo de Codex Numeris (lien vers le blogue) et sa devise. */
-.accueil-pied { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.accueil-pied-ligne { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; margin: 0; }
-.accueil-pied-codex-numeris { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-left: 0; }
+.accueil-pied { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+.accueil-pied-ligne { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 16px; margin: 0; }
+.accueil-pied-codex-numeris { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-left: 0; }
+.accueil-pied-build { font-size: inherit; }   /* la taille de la version (Grégoire, 12 déc., 8 h 47) */
 .accueil-pied-version, .accueil-pied-tagline { font-size: 0.85rem; }
 .accueil-pied-logo-link:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 4px; border-radius: 4px; }
 /* « Par où commencer ? » (les trois métiers) au bas de la page, sous « À propos » (Grégoire, 8 déc. 2026, 19 h 13). */
