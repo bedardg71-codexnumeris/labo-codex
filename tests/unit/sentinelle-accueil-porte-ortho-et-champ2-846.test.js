@@ -159,17 +159,18 @@ const TITRE_BANDEAU = 'À propos';
 // sans son nom, un lien sur « intéresse » ; « Envoie tes commentaires » ouvre « Signaler ».
 // 11 déc. 2026 : premier paragraphe récrit par Grégoire (validé à 8 h 55) pour dire les trois usages : enseignement,
 // centre d'aide, service adapté.
-// 12 déc. 2026 : la phrase « Semaine après semaine… » retirée du premier paragraphe (demande de Grégoire).
+// 12 déc. 2026 : la phrase « Semaine après semaine… » retirée du premier paragraphe (demande de Grégoire) ;
+// un repère en gras par colonne (<strong>, choisis par Grégoire à 7 h 47).
 const MOTS_BANDEAU = [
     'Ce que fait l’application',
-    'Tu enseignes et tu prépares tes cours, saisis les présences, évalues les travaux et gères les notes\u00a0? Tu accompagnes des étudiant·es dans un centre d’aide et tu planifies tes rencontres, notes leurs besoins et suis leurs progrès d’une session à l’autre\u00a0? Tu offres un service adapté et tu ouvres des dossiers, consignes tes interventions et documentes chaque épisode de service\u00a0? Luciole réunit ces gestes dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux.',
+    'Tu <strong>enseignes</strong> et tu prépares tes cours, saisis les présences, évalues les travaux et gères les notes\u00a0? Tu <strong>accompagnes</strong> des étudiant·es dans un centre d’aide et tu planifies tes rencontres, notes leurs besoins et suis leurs progrès d’une session à l’autre\u00a0? Tu <strong>offres un service adapté</strong> et tu ouvres des dossiers, consignes tes interventions et documentes chaque épisode de service\u00a0? Luciole réunit ces gestes dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux.',
     'Une intelligence 100\u00a0% biologique\u00a0: la tienne',
-    'Luciole a été conçue par un humain avec l’aide d’une intelligence artificielle, mais il n’y a aucune IA dans l’application et aucune décision n’est prise à ta place. Si tu pratiques une notation alternative, l’outil convertit tes résultats en note chiffrée finale, sans tableur. Il n’impose aucune pratique\u00a0: tu le règles selon la tienne. Tes notes finales s’exportent aisément vers le système de gestion scolaire de ton collège.',
+    'Luciole a été conçue par un humain avec l’aide d’une intelligence artificielle, mais il n’y a <strong>aucune IA dans l’application</strong> et aucune décision n’est prise à ta place. Si tu pratiques une <strong>notation alternative</strong>, l’outil convertit tes résultats en note chiffrée finale, sans tableur. Il n’impose aucune pratique\u00a0: tu le règles selon la tienne. Tes notes finales s’exportent aisément vers le système de gestion scolaire de ton collège.',
     'Un outil indépendant et gratuit',
-    'L’application fonctionne sur ton ordinateur, ta tablette et même ton téléphone. Pour passer de l’un à l’autre, tu utilises un fichier (le codex) que tu gardes sur une clé USB ou dans ton nuage personnel. Il n’y a ni frais, ni abonnement, ni publicité. Luciole (anciennement Labo Codex) est en bêta publique\u00a0: ton expérience influence son développement.',
+    'L’application fonctionne sur ton ordinateur, ta tablette et même ton téléphone. Pour passer de l’un à l’autre, tu utilises un fichier (le codex) que tu gardes sur une clé USB ou dans ton nuage personnel. Il n’y a <strong>ni frais, ni abonnement, ni publicité</strong>. Luciole (anciennement Labo Codex) est en bêta publique\u00a0: ton expérience influence son développement.',
     'Envoie tes commentaires',
     'Un accès sécuritaire',
-    'Pour entrer, tu donnes ton adresse courriel et tu reçois un code\u00a0: c’est la seule information que tu transmets. Tes autres données ne passent par aucun serveur. Elles demeurent dans ton navigateur, protégées comme le reste de ton appareil par ton mot de passe de session et tes sauvegardes personnelles.',
+    'Pour entrer, tu donnes ton adresse courriel et tu reçois un code\u00a0: c’est la seule information que tu transmets. Tes autres données ne passent par <strong>aucun serveur</strong>. Elles demeurent dans ton navigateur, protégées comme le reste de ton appareil par ton mot de passe de session et tes sauvegardes personnelles.',
     'Besoin d’un coup de main\u00a0?',
     'L’aide est accessible dans l’application, sous «\u00a0Assistance\u00a0». Des parcours assistés te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin. L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique d’utilisateurs de Luciole. Ses membres réfléchissent ensemble à leur pratique et construisent du matériel didactique et disciplinaire à partager. Ça t’',
 ];

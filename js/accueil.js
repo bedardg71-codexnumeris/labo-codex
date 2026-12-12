@@ -128,19 +128,19 @@ function genererBanniereBienvenue(options) {
             <div class="apropos-colonnes">
                 <section>
                     <h3 class="apropos-intertitre">Ce que fait l’application</h3>
-                    <p>Tu enseignes et tu prépares tes cours, saisis les présences, évalues les travaux et gères les notes ? Tu accompagnes des étudiant·es dans un centre d’aide et tu planifies tes rencontres, notes leurs besoins et suis leurs progrès d’une session à l’autre ? Tu offres un service adapté et tu ouvres des dossiers, consignes tes interventions et documentes chaque épisode de service ? Luciole réunit ces gestes dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux.</p>
+                    <p>Tu <strong>enseignes</strong> et tu prépares tes cours, saisis les présences, évalues les travaux et gères les notes ? Tu <strong>accompagnes</strong> des étudiant·es dans un centre d’aide et tu planifies tes rencontres, notes leurs besoins et suis leurs progrès d’une session à l’autre ? Tu <strong>offres un service adapté</strong> et tu ouvres des dossiers, consignes tes interventions et documentes chaque épisode de service ? Luciole réunit ces gestes dans un seul outil, les garde en mémoire et tu peux y revenir quand tu veux.</p>
                 </section>
                 <section>
                     <h3 class="apropos-intertitre">Une intelligence 100 % biologique : la tienne</h3>
-                    <p>Luciole a été conçue par un humain avec l’aide d’une intelligence artificielle, mais il n’y a aucune IA dans l’application et aucune décision n’est prise à ta place. Si tu pratiques une notation alternative, l’outil convertit tes résultats en note chiffrée finale, sans tableur. Il n’impose aucune pratique : tu le règles selon la tienne. Tes notes finales s’exportent aisément vers le système de gestion scolaire de ton collège.</p>
+                    <p>Luciole a été conçue par un humain avec l’aide d’une intelligence artificielle, mais il n’y a <strong>aucune IA dans l’application</strong> et aucune décision n’est prise à ta place. Si tu pratiques une <strong>notation alternative</strong>, l’outil convertit tes résultats en note chiffrée finale, sans tableur. Il n’impose aucune pratique : tu le règles selon la tienne. Tes notes finales s’exportent aisément vers le système de gestion scolaire de ton collège.</p>
                 </section>
                 <section>
                     <h3 class="apropos-intertitre">Un outil indépendant et gratuit</h3>
-                    <p>L’application fonctionne sur ton ordinateur, ta tablette et même ton téléphone. Pour passer de l’un à l’autre, tu utilises un fichier (le codex) que tu gardes sur une clé USB ou dans ton nuage personnel. Il n’y a ni frais, ni abonnement, ni publicité. Luciole (anciennement Labo Codex) est en bêta publique : ton expérience influence son développement. <button type="button" class="apropos-lien-texte" data-action="ouvrirModalRapportBug">Envoie tes commentaires</button> !</p>
+                    <p>L’application fonctionne sur ton ordinateur, ta tablette et même ton téléphone. Pour passer de l’un à l’autre, tu utilises un fichier (le codex) que tu gardes sur une clé USB ou dans ton nuage personnel. Il n’y a <strong>ni frais, ni abonnement, ni publicité</strong>. Luciole (anciennement Labo Codex) est en bêta publique : ton expérience influence son développement. <button type="button" class="apropos-lien-texte" data-action="ouvrirModalRapportBug">Envoie tes commentaires</button> !</p>
                 </section>
                 <section>
                     <h3 class="apropos-intertitre">Un accès sécuritaire</h3>
-                    <p>Pour entrer, tu donnes ton adresse courriel et tu reçois un code : c’est la seule information que tu transmets. Tes autres données ne passent par aucun serveur. Elles demeurent dans ton navigateur, protégées comme le reste de ton appareil par ton mot de passe de session et tes sauvegardes personnelles.</p>
+                    <p>Pour entrer, tu donnes ton adresse courriel et tu reçois un code : c’est la seule information que tu transmets. Tes autres données ne passent par <strong>aucun serveur</strong>. Elles demeurent dans ton navigateur, protégées comme le reste de ton appareil par ton mot de passe de session et tes sauvegardes personnelles.</p>
                 </section>
             </div>
             <div class="apropos-aide apropos-avec-filet">
