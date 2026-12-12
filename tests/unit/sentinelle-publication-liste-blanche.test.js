@@ -75,8 +75,10 @@ describe('rien ne déborde : la publication ne contient que la liste blanche', (
         const racinePubliee = [...new Set([...fichiers].map((f) => f.split('/')[0]))].sort();
         // ⚠ ESSAI SEULEMENT (`apercu/essai-parcours`, 20 nov. 2026) : `departs.html` et `departs/`, les codex de départ.
         // ⚠ ESSAI SEULEMENT (`essai/police-luciole`, 7 déc. 2026) : `fonts/`, la police Luciole.
-        expect(racinePubliee).toEqual(['autocollants', 'css', 'departs', 'departs.html', 'fonts', 'icons', 'img', 'index.html', 'js', 'libs',
+        // 12 déc. 2026 (Grégoire) : `Logo/`, mais seulement ses fichiers « luciole-* » (logos et icônes de Luciole).
+        expect(racinePubliee).toEqual(['Logo', 'autocollants', 'css', 'departs', 'departs.html', 'fonts', 'icons', 'img', 'index.html', 'js', 'libs',
             'styles.css', 'version.js', 'version.json']);
+        expect([...fichiers].filter((f) => f.startsWith('Logo/') && !/^Logo\/luciole-[^/]+$/.test(f))).toEqual([]);
     });
 
     it('aucun document Markdown n\'est publié, même dans un dossier permis', () => {

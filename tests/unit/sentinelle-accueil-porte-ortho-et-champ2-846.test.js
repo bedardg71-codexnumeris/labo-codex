@@ -172,7 +172,9 @@ const MOTS_BANDEAU = [
     'Un accès sécuritaire',
     'Pour entrer, tu donnes ton adresse courriel et tu reçois un code\u00a0: c’est la seule information que tu transmets. Tes autres données ne passent par <strong>aucun serveur</strong>. Elles demeurent dans ton navigateur, protégées comme le reste de ton appareil par ton mot de passe de session et tes sauvegardes personnelles.',
     'Besoin d’un coup de main\u00a0?',
-    'L’aide est accessible dans l’application, sous «\u00a0Assistance\u00a0». Des parcours assistés te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin. L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique d’utilisateurs de Luciole. Ses membres réfléchissent ensemble à leur pratique et construisent du matériel didactique et disciplinaire à partager. Ça t’',
+    'L’aide est accessible dans l’application, sous «\u00a0Assistance\u00a0». Des <strong>parcours assistés</strong> te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin.',
+    'Une communauté de pratique',
+    'L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique d’utilisateurs de Luciole. Ses membres réfléchissent ensemble à leur <strong>pratique</strong> et construisent du <strong>matériel</strong> didactique et disciplinaire à partager. Ça t’',
 ];
 // Ce que la carte ne dit plus (consigne du 15 nov. 2026).
 const MOTS_PARTIS_DU_BANDEAU = ['micro-données', 'SOLO', 'RàI', 'CoP', 'Modélisation', 'Pratique guidée', 'Tutoriels', 'codexnumeris.org/tutoriels',

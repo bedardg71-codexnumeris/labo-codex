@@ -29858,9 +29858,6 @@ body.mode-clair {
 .banniere-bienvenue .apropos-aide p {
     margin-bottom: 8px;
 }
-.banniere-bienvenue .apropos-aide strong {
-    color: var(--accent-primaire);
-}
 /* Un lien dans le fil du texte (« Envoie tes commentaires », « intéresse ») : souligné, couleur de l'accent.
    Assemblage 1.270.0 : la cible tactile fait 46 px de haut sans écarter les lignes ; 14 px de remplissage en haut et
    en bas, repris par une marge négative (la ligne garde sa hauteur). Un seul bloc : le lien ne se coupe plus en fin de ligne. */

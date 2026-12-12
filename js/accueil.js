@@ -143,12 +143,19 @@ function genererBanniereBienvenue(options) {
                     <p>Pour entrer, tu donnes ton adresse courriel et tu reçois un code : c’est la seule information que tu transmets. Tes autres données ne passent par <strong>aucun serveur</strong>. Elles demeurent dans ton navigateur, protégées comme le reste de ton appareil par ton mot de passe de session et tes sauvegardes personnelles.</p>
                 </section>
             </div>
-            <div class="apropos-aide apropos-avec-filet">
-                <p><strong>Besoin d’un coup de main ?</strong> L’aide est accessible dans l’application, sous « Assistance ». Des parcours assistés te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin. L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique d’utilisateurs de Luciole. Ses membres réfléchissent ensemble à leur pratique et construisent du matériel didactique et disciplinaire à partager. Ça t’<a class="apropos-lien-texte" href="https://www.aqpc.qc.ca/fr/cop-labocodex" target="_blank" rel="noopener noreferrer">intéresse<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a> ?</p>
-                <ul class="apropos-liens banniere-bienvenue-actions">
+            <div class="apropos-colonnes apropos-colonnes--aide apropos-avec-filet">
+                <section class="apropos-aide">
+                    <h3 class="apropos-intertitre">Besoin d’un coup de main ?</h3>
+                    <p>L’aide est accessible dans l’application, sous « Assistance ». Des <strong>parcours assistés</strong> te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin.</p>
+                    <ul class="apropos-liens banniere-bienvenue-actions">
                     <li><button type="button" class="apropos-lien" data-action="ouvrirPanneauAssistance">Assistance</button></li>
                     <li><button type="button" class="apropos-lien" data-action="naviguerAccueilCarte" data-param="labo|labo-accompagnement">Guides pédagogiques</button></li>
                 </ul>
+                </section>
+                <section class="apropos-aide">
+                    <h3 class="apropos-intertitre">Une communauté de pratique</h3>
+                    <p>L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique d’utilisateurs de Luciole. Ses membres réfléchissent ensemble à leur <strong>pratique</strong> et construisent du <strong>matériel</strong> didactique et disciplinaire à partager. Ça t’<a class="apropos-lien-texte" href="https://www.aqpc.qc.ca/fr/cop-labocodex" target="_blank" rel="noopener noreferrer">intéresse<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a> ?</p>
+                </section>
             </div>
             ${avecPortes ? `<div class="apropos-avec-filet">${genererPortesCommencer()}
             </div>` : ''}
@@ -261,21 +268,18 @@ function afficherAccueilContenu(conteneur) {
         <section class="accueil-portes-bas">${genererPortesCommencer()}</section>` : ''}
 
         <footer class="accueil-pied">
-            <div class="accueil-pied-moitie accueil-pied-application">
-                <img src="img/luciole-logo-sur-sombre.svg" alt="Luciole. Suivre l’apprentissage, soutenir l’enseignement" class="accueil-pied-logo accueil-pied-logo--luciole accueil-pied-logo--sombre" width="380" height="160"><img src="img/luciole-logo-sur-clair.svg" alt="Luciole. Suivre l’apprentissage, soutenir l’enseignement" class="accueil-pied-logo accueil-pied-logo--luciole accueil-pied-logo--clair" width="380" height="160">
-                <div class="accueil-pied-texte">
-                    <span class="accueil-pied-version">Bêta publique ${version}${build ? ` <span class="accueil-pied-build">· <span class="u-lecteur-ecran">build </span>${build}</span>` : ''}</span>
-                    <button type="button" class="accueil-pied-lien" data-action="afficherModalNouveautes">Nouveautés<span class="pastille-nouveautes" data-annonce=" (disponibles)"></span></button>
-                </div>
+            <div class="accueil-pied-luciole">
+            <img src="Logo/luciole-point-sur-sombre.svg" alt="" class="accueil-pied-logo accueil-pied-logo--luciole accueil-pied-logo--sombre" width="41" height="41"><img src="Logo/luciole-point-sur-clair.svg" alt="" class="accueil-pied-logo accueil-pied-logo--luciole accueil-pied-logo--clair" width="41" height="41">
+            <p class="accueil-pied-ligne">
+                <span class="accueil-pied-version">Luciole, bêta publique ${version}${build ? ` <span class="accueil-pied-build">· <span class="u-lecteur-ecran">build </span>${build}</span>` : ''}</span>
+                <button type="button" class="accueil-pied-lien" data-action="afficherModalNouveautes">Nouveautés<span class="pastille-nouveautes" data-annonce=" (disponibles)"></span></button>
+            </p>
             </div>
-            <div class="accueil-pied-moitie accueil-pied-codex-numeris">
-                <div class="accueil-pied-texte">
-                    <a href="https://codexnumeris.org" target="_blank" rel="noopener noreferrer" class="accueil-pied-lien">Le blog : codexnumeris.org<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a>
-                    <span class="accueil-pied-tagline">Réfléchir, expérimenter, partager.</span>
-                </div>
+            <div class="accueil-pied-codex-numeris">
                 <a href="https://codexnumeris.org" target="_blank" rel="noopener noreferrer" class="accueil-pied-logo-link">
-                    <img src="img/logo-codex-numeris.svg" alt="Codex Numeris" class="accueil-pied-logo">
+                    <img src="img/logo-codex-numeris.svg" alt="Codex Numeris, le blogue (s’ouvre dans un nouvel onglet)" class="accueil-pied-logo">
                 </a>
+                <span class="accueil-pied-tagline">Réfléchir, expérimenter, partager.</span>
             </div>
         </footer>
     `;
