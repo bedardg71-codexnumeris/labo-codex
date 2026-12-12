@@ -268,10 +268,13 @@ function afficherAccueilContenu(conteneur) {
         <section class="accueil-portes-bas">${genererPortesCommencer()}</section>` : ''}
 
         <footer class="accueil-pied">
+            <div class="accueil-pied-luciole">
+            <img src="img/luciole-point-sur-sombre.svg" alt="" class="accueil-pied-logo accueil-pied-logo--luciole accueil-pied-logo--sombre" width="41" height="41"><img src="img/luciole-point-sur-clair.svg" alt="" class="accueil-pied-logo accueil-pied-logo--luciole accueil-pied-logo--clair" width="41" height="41">
             <p class="accueil-pied-ligne">
                 <span class="accueil-pied-version">Luciole, bêta publique ${version}${build ? ` <span class="accueil-pied-build">· <span class="u-lecteur-ecran">build </span>${build}</span>` : ''}</span>
                 <button type="button" class="accueil-pied-lien" data-action="afficherModalNouveautes">Nouveautés<span class="pastille-nouveautes" data-annonce=" (disponibles)"></span></button>
             </p>
+            </div>
             <div class="accueil-pied-codex-numeris">
                 <a href="https://codexnumeris.org" target="_blank" rel="noopener noreferrer" class="accueil-pied-logo-link">
                     <img src="img/logo-codex-numeris.svg" alt="Codex Numeris, le blogue (s’ouvre dans un nouvel onglet)" class="accueil-pied-logo">
