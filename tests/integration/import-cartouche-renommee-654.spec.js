@@ -26,8 +26,9 @@ const estErreurAttendue = (msg) => patternsAttendus.some((re) => re.test(msg));
 // #1301 : le même refus que « Not allowed to load local resource ….svg » de WebKit, dit par Chromium. Sous file://,
 // une icône chargée en `mask-image` (luciole/succes.svg, styles.css) est refusée, et Chromium ne nomme le fichier que
 // dans `location().url` : l'essai lit l'adresse, pour ne laisser passer qu'une icône, jamais une autre ressource.
+// Les dessins de Luciole vivent dans `icons/luciole/` (12 déc. 2026) : ce sous-dossier-là, et lui seul, est admis.
 const estIconeRefuseeChromium = (msg) => /Failed to load resource: net::ERR_FAILED/.test(msg.text())
-    && /^file:.*\/icons\/[^/]+\.(svg|png)$/.test((msg.location() || {}).url || '');
+    && /^file:.*\/icons\/(?:luciole\/)?[^/]+\.(svg|png)$/.test((msg.location() || {}).url || '');
 
 async function ouvrir(page, erreurs) {
     page.on('pageerror', (e) => { const m = `pageerror: ${e.message}`; if (!estErreurAttendue(m)) erreurs.push(m); });

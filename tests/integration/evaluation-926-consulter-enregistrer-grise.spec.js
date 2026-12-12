@@ -83,7 +83,7 @@ async function consulter(page, evalId, da, c1) {
 }
 
 const etat = (page) => page.evaluate(() => ({
-    cadenasOuvert: /icon-open-lock/.test(document.getElementById('btnVerrouillerEvaluation').innerHTML),
+    cadenasOuvert: /luciole\/deverrouille\.svg/.test(document.getElementById('btnVerrouillerEvaluation').innerHTML),
     enregistrerEteint: document.getElementById('btnVerrouillerEvaluation').disabled,
     bouton: document.getElementById('btnVerrouillerEvaluation').textContent.trim(),   // lot C (D1)
     niveauEteint: document.getElementById('eval_c1').disabled

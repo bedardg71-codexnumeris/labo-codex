@@ -9,7 +9,7 @@ const lire = (page, id) => page.evaluate((id) => {
     const r = (el) => el.getBoundingClientRect();
     const grip = b.querySelector('.palette-grip');
     const titre = b.querySelector('.palette-flottante-titre');
-    const engrenage = b.querySelector('img[src*="icon-gear"]').closest('button');
+    const engrenage = b.querySelector('img[src*="luciole/reglages.svg"]').closest('button');
     const droite = [...b.querySelector('.palette-barre-droite').querySelectorAll('button')];
     return {
         gauche: [...b.querySelector('.palette-barre-gauche').children].map((e) => e.tagName),

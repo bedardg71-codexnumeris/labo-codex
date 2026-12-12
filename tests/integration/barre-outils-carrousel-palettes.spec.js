@@ -19,7 +19,7 @@ test.describe('La barre d’outils', () => {
             return {
                 retro: e.querySelectorAll('.travaux-badge-retro').length,
                 profil: e.querySelectorAll('.travaux-badge-profil[data-action="ouvrirProfilDepuisAnnotation"][data-param][data-stop]').length,
-                icone: !!e.querySelector('.travaux-badge-profil img[src*="icon-profile"]'),
+                icone: !!e.querySelector('.travaux-badge-profil img[src*="luciole/profil.svg"]'),
                 fenetre: [typeof ui.afficherRetroaction, typeof ui.sauvegarderRetroactionDepuisModal, typeof ui.fermerModalRetroaction],
                 module: typeof ui.ouvrirProfilDepuisAnnotation
             };

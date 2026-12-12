@@ -81,8 +81,15 @@ des exports d'Icons8).
   fichier de `icons/inutilisees/` n'est cité. **Éprouvée** : rouge sur une copie base64 altérée, un trait de 1,5,
   un chemin vers un fichier absent et un ancien fichier recité ; verte une fois les fichiers restaurés.
 - **Sentinelle des icônes suivies par git** : verte.
-- **Tests mis à jour** (chemins des anciennes icônes) : 6 unitaires, 6 d'intégration. `verrou-palette-annotation-1024`
-  cherchait `img[src*="lock"]` : le motif devient `verrouille`, sinon le test serait passé à vide.
+- **Tests mis à jour** (chemins des anciennes icônes) : 6 unitaires, 11 d'intégration. `verrou-palette-annotation-1024`
+  cherchait `img[src*="lock"]` : le motif devient `verrouille`, sinon le test serait passé à vide. Cinq autres
+  specs, trouvées par la série Chromium puis par un balayage des anciens noms, visaient un dessin remplacé :
+  `evaluation-926` (`icon-open-lock` → `deverrouille`), `barre-outils-carrousel-palettes` (`icon-profile` →
+  `profil`), `palettes-entetes-meme-ordre` et `palettes-une-famille` (`icon-gear` → `reglages`), et
+  `import-cartouche-renommee-654`, dont le filtre des icônes refusées par Chromium n'admettait que `icons/x.svg` :
+  il admet maintenant `icons/luciole/x.svg`, ce sous-dossier seul. Vertes sous Chromium (25 + 4) ; `evaluation-926`
+  rougit avec l'ancien motif. `palette-annotation-disposition` cherche encore `icon-line-width` : c'est une
+  absence vérifiée (l'icône a quitté la palette avant ce lot), laissée telle quelle.
 - **Vitest** : 1 072 fichiers, 14 341 tests verts (avant le resserrement du menu et les jetons ; repassé avant le
   commit, voir le relais).
 - **Playwright** : WebKit absent du conteneur, verdict non pris. Les specs touchées ont tourné sous Chromium, à

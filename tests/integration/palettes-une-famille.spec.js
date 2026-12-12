@@ -77,7 +77,7 @@ for (const vp of FORMATS) {
             const lire = () => page.evaluate((id) => {
                 const b = document.querySelector(`#${id} > .palette-flottante-barre`);
                 const r = (sel) => b.querySelector(sel).getBoundingClientRect();
-                const titre = r('.palette-flottante-titre'), pastille = r('#travaux-errfr-total-pastille'), roue = r('img[src*="icon-gear"]'), version = r('.palette-bouton-version');
+                const titre = r('.palette-flottante-titre'), pastille = r('#travaux-errfr-total-pastille'), roue = r('img[src*="luciole/reglages.svg"]'), version = r('.palette-bouton-version');
                 return {
                     uneLigne: titre.height < 22 && Math.abs(pastille.top - titre.top) < 6,
                     pastille: b.querySelector('#travaux-errfr-total-pastille').textContent,
