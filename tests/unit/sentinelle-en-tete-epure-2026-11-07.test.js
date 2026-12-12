@@ -47,35 +47,35 @@ describe('en-tête épuré · ce qui disparaît', () => {
 describe('en-tête épuré · la bande du haut', () => {
     it('le logo seul, en couleur sur sombre (lettres blanches, signes orange, 7 nov.)', () => {
         // ESSAI (8 déc. 2026, branche essai/accueil-aujourdhui, jamais à fusionner) : le logo Luciole de travail.
-        expect(tranche(entete, '<h1 class="entete-logo">', '</h1>')).toMatch(/<img src="img\/luciole-logo-sur-sombre\.svg" alt="Luciole[^"]*" class="logo-entete logo-entete--luciole"/);
+        expect(tranche(entete, '<h1 class="entete-logo">', '</h1>')).toMatch(/<img src="Logo\/luciole-logo-sur-sombre\.svg" alt="Luciole[^"]*" class="logo-entete logo-entete--luciole"/);
         expect(lire('img/labo-codex-logo-couleur-sur-sombre.svg')).toBe(lire('Logo/labo-codex-logo-couleur-sur-sombre.svg'));
     });
     // ↻ 8 déc. 2026 (Grégoire, piste B) : l'icône Luciole, le point lumineux seul, la même pour les onglets clairs et sombres.
-    it('favicon et icône d\'accueil Luciole (le point lumineux) ; les copies de img/ = les originaux de Logo/', () => {
+    it('favicon et icône d\'accueil Luciole (le point lumineux) ; servies depuis Logo/ (12 déc. 2026)', () => {
         const tete = tranche(html, '<head>', '</head>');
         const icones = [...tete.matchAll(/<link rel="(icon|apple-touch-icon)"[^>]*>/g)].map((m) => m[0]);
         expect(icones).toEqual([
-            '<link rel="icon" type="image/png" sizes="32x32" href="img/luciole-icone-32.png?v=20261210a">',
-            '<link rel="icon" type="image/png" sizes="16x16" href="img/luciole-icone-16.png?v=20261210a">',
-            '<link rel="icon" type="image/png" sizes="192x192" href="img/luciole-icone-application-192.png?v=20261210a">',
-            '<link rel="icon" type="image/png" sizes="512x512" href="img/luciole-icone-application-512.png?v=20261210a">',
-            '<link rel="apple-touch-icon" sizes="180x180" href="img/luciole-icone-application-180.png?v=20261210a">',
-            '<link rel="apple-touch-icon" sizes="167x167" href="img/luciole-icone-application-167.png?v=20261210a">',
-            '<link rel="apple-touch-icon" sizes="152x152" href="img/luciole-icone-application-152.png?v=20261210a">',
+            '<link rel="icon" type="image/png" sizes="32x32" href="Logo/luciole-icone-32.png?v=20261210a">',
+            '<link rel="icon" type="image/png" sizes="16x16" href="Logo/luciole-icone-16.png?v=20261210a">',
+            '<link rel="icon" type="image/png" sizes="192x192" href="Logo/luciole-icone-application-192.png?v=20261210a">',
+            '<link rel="icon" type="image/png" sizes="512x512" href="Logo/luciole-icone-application-512.png?v=20261210a">',
+            '<link rel="apple-touch-icon" sizes="180x180" href="Logo/luciole-icone-application-180.png?v=20261210a">',
+            '<link rel="apple-touch-icon" sizes="167x167" href="Logo/luciole-icone-application-167.png?v=20261210a">',
+            '<link rel="apple-touch-icon" sizes="152x152" href="Logo/luciole-icone-application-152.png?v=20261210a">',
         ]);
         // ↻ 10 déc. 2026 : chaque lien porte un jeton ?v= ; la taille annoncée est celle du fichier.
         for (const lien of icones) {
-            const f = lien.match(/href="img\/([^"?]+)\?v=\d{8}[a-z]"/)[1];
+            const f = lien.match(/href="Logo\/([^"?]+)\?v=\d{8}[a-z]"/)[1];
             const taille = Number(lien.match(/sizes="(\d+)x\1"/)[1]);
-            expect(readFileSync(path.join(racine, 'img', f)).readUInt32BE(16), f).toBe(taille);
-            expect(readFileSync(path.join(racine, 'img', f)).readUInt32BE(20), f).toBe(taille);
-            expect(readFileSync(path.join(racine, 'img', f)).equals(readFileSync(path.join(racine, 'Logo', f))), f).toBe(true);
+            expect(readFileSync(path.join(racine, 'Logo', f)).readUInt32BE(16), f).toBe(taille);
+            expect(readFileSync(path.join(racine, 'Logo', f)).readUInt32BE(20), f).toBe(taille);
+            expect(existsSync(path.join(racine, 'img', f)), `${f} : plus de copie dans img/ (12 déc. 2026, Grégoire : les logos Luciole vivent dans Logo/)`).toBe(false);
         }
         // Le favicon.ico de la racine (pages sans lien d'icône) : un ICO qui porte le 32 et le 16 de img/.
         const ico = readFileSync(path.join(racine, 'favicon.ico'));
         expect([ico.readUInt16LE(0), ico.readUInt16LE(2), ico.readUInt16LE(4)]).toEqual([0, 1, 2]);
         for (const f of ['luciole-icone-32.png', 'luciole-icone-16.png']) {
-            expect(ico.includes(readFileSync(path.join(racine, 'img', f))), f).toBe(true);
+            expect(ico.includes(readFileSync(path.join(racine, 'Logo', f))), f).toBe(true);
         }
     });
     // ESSAI (8 déc. 2026, branche jamais fusionnée) : l'orange devient le jaune-vert de la luciole ; le logo de l'en-tête
@@ -83,7 +83,7 @@ describe('en-tête épuré · la bande du haut', () => {
     it('le point du logo Luciole sur sombre, inscrit en dur dans le SVG, est la couleur de --icone-aide-config', () => {
         const variable = css.match(/--icone-aide-config:\s*(#[0-9a-fA-F]{6})/)[1].toLowerCase();
         expect(variable).toBe('#a9d46f');
-        expect(lire('img/luciole-logo-sur-sombre.svg').toLowerCase()).toContain(variable);
+        expect(lire('Logo/luciole-logo-sur-sombre.svg').toLowerCase()).toContain(variable);
     });
     it('la navigation principale : sept mots, sans icône, dans l\'en-tête', () => {
         const nav = tranche(entete, '<nav class="navigation-principale">', '</nav>');

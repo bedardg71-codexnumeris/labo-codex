@@ -23,6 +23,10 @@ import { fileURLToPath } from 'node:url';
 export const FICHIERS_RACINE = ['index.html', 'styles.css', 'version.js', 'version.json', 'departs.html'];
 export const DOSSIERS = ['js', 'css', 'icons', 'libs', 'img', 'autocollants', 'departs', 'fonts'];
 
+// 12 déc. 2026 (Grégoire) : les logos et icônes de Luciole vivent dans Logo/, servis de là. Du dossier Logo/ (archives
+// de Labo Codex comprises), seuls les fichiers « luciole-* » sont publiés.
+export const LOGO = { dossier: 'Logo', motif: /^luciole-/ };
+
 // Jamais publiés, même à l'intérieur d'un dossier de la liste blanche.
 const EXCLUS = /(^|\/)(\.DS_Store|[^/]*\.md)$/i;
 
@@ -43,6 +47,10 @@ export function construire(destination, racine = racineDepot) {
             recursive: true,
             filter: (s) => !EXCLUS.test(path.relative(racine, s).split(path.sep).join('/')),
         });
+    }
+    mkdirSync(path.join(destination, LOGO.dossier), { recursive: true });
+    for (const nom of readdirSync(path.join(racine, LOGO.dossier))) {
+        if (LOGO.motif.test(nom)) cpSync(path.join(racine, LOGO.dossier, nom), path.join(destination, LOGO.dossier, nom));
     }
     return lister(destination);
 }
