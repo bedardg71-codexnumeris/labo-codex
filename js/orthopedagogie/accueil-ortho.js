@@ -23,21 +23,22 @@
     const MAX_LIGNES = 3;
     const JOURS_SANS_SEANCE = 21;
 
-    // Icônes (12 déc. 2026) : la correspondance de Luciole ne nomme pas cette vue ; chaque outil prend
-    // le dessin qui a succédé à son ancienne image (people → groupe, edit → annoter, line-chart → observer,
-    // data-sheet → resultats). Provisoire, à arbitrer par Grégoire.
+    // Icônes : correspondance arrêtée par Grégoire le 11 déc. 2026 (« Icônes de Luciole : dessins arrêtés »,
+    // section « Accueil de l'orthopédagogie ») : Dossiers → profil, Interventions → interventions,
+    // Processus et Besoins → processus, Échelle → echelle. Une image par fonction : les images provisoires
+    // (groupe, annoter, observer, resultats) servaient déjà ailleurs.
     const OUTILS = [
-        { ecran: 'dossiers', icone: 'ico-acc-groupe', titre: 'Dossiers', desc: 'Le dossier de chaque élève : ses épisodes de service, ses séances, ses observations.', bouton: 'Ouvrir les dossiers' },
-        { ecran: 'interventions', icone: 'ico-acc-annoter', titre: 'Interventions', desc: 'Les interventions de ton service et les dossiers où elles servent.', bouton: 'Voir mes interventions' },
-        { ecran: 'processus', icone: 'ico-acc-observer', titre: 'Processus', desc: 'Les processus que tu observes et leurs critères.', bouton: 'Régler mes processus' },
-        { ecran: 'echelle', icone: 'ico-acc-resultats', titre: 'Échelle', desc: 'Les niveaux de ton échelle d’observation.', bouton: 'Régler mon échelle' }
+        { ecran: 'dossiers', icone: 'ico-acc-profil', titre: 'Dossiers', desc: 'Le dossier de chaque élève : ses épisodes de service, ses séances, ses observations.', bouton: 'Ouvrir les dossiers' },
+        { ecran: 'interventions', icone: 'ico-acc-interventions', titre: 'Interventions', desc: 'Les interventions de ton service et les dossiers où elles servent.', bouton: 'Voir mes interventions' },
+        { ecran: 'processus', icone: 'ico-acc-processus', titre: 'Processus', desc: 'Les processus que tu observes et leurs critères.', bouton: 'Régler mes processus' },
+        { ecran: 'echelle', icone: 'ico-acc-echelle', titre: 'Échelle', desc: 'Les niveaux de ton échelle d’observation.', bouton: 'Régler mon échelle' }
     ];
 
     // Centre d'aide (10 déc. 2026) : les mêmes outils, dans ses mots. PROPOSÉS (TEXTES-2026-12-10-centre-d-aide.md, C72 à C75).
     const OUTILS_CENTRE_AIDE = [
-        { ecran: 'dossiers', icone: 'ico-acc-groupe', titre: 'Dossiers', desc: 'Le dossier de chaque élève : ses trimestres, ses séances, ses observations.', bouton: 'Ouvrir les dossiers' },
+        { ecran: 'dossiers', icone: 'ico-acc-profil', titre: 'Dossiers', desc: 'Le dossier de chaque élève : ses trimestres, ses séances, ses observations.', bouton: 'Ouvrir les dossiers' },
         OUTILS[1],
-        { ecran: 'processus', icone: 'ico-acc-observer', titre: 'Besoins', desc: 'Les besoins que tu suis chez tes élèves et leurs critères.', bouton: 'Régler mes besoins' },
+        { ecran: 'processus', icone: 'ico-acc-processus', titre: 'Besoins', desc: 'Les besoins que tu suis chez tes élèves et leurs critères.', bouton: 'Régler mes besoins' },
         OUTILS[3]
     ];
 

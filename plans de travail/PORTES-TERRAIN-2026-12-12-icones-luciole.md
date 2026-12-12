@@ -85,15 +85,12 @@
 
 ## §3 · Décisions (ce ne sont pas des vérifications)
 
-Trois choix que la correspondance ne tranchait pas. Je les ai posés pour finir le lot ; chacun se défait en une
-minute. **Écris ta réponse dans le champ** : une case cochée ne dit pas laquelle.
+Deux choix que la correspondance ne tranchait pas restent ouverts. Je les ai posés pour finir le lot ; chacun se
+défait en une minute. **Écris ta réponse dans le champ** : une case cochée ne dit pas laquelle.
 
-**3.1  La vue d'orthopédagogie** · *champ de saisie*
-Son accueil a quatre outils que le document ne nomme pas. Chacun a pris le dessin qui remplace son ancienne image :
-Dossiers → deux personnes (comme « Listes »), Interventions → le crayon (comme « Annoter »), Processus ou Besoins →
-la courbe (comme « Observer »), Échelle → le tableau (comme « Résultats »). Une même image sert donc deux fonctions,
-dans deux vues différentes.
-⮕ Ta réponse : garder, ou nommer le dessin voulu pour chacun.
+**3.1  La vue d'orthopédagogie** · *tranchée le 11 déc., plus de réponse attendue*
+Dossiers → profil, Interventions → interventions, Processus et Besoins → la loupe (`processus`, neuf), Échelle →
+l'échelle (`echelle`, neuf). C'est en place sur la branche.
 
 **3.2  Le titre « Plusieurs fichiers par étudiant »** · *champ de saisie*
 Il portait l'ancien classeur, devenu « Archiver ». Une boîte d'archives sur une fenêtre de doublons aurait menti :
@@ -118,5 +115,8 @@ vides).
 - **Les dessins écrits dans le code**, hors de l'inventaire de Luciole, n'ont pas été touchés : « Effacer la page »,
   la loupe de la carte d'alignement, les deux boutons de version des palettes (compacte ou étendue), la flèche des
   catégories de tampons, les trois illustrations du matériel, le petit chevron des menus de l'en-tête, les deux
-  engrenages de la boîte à outils (« Questions Flash », « Tirage au sort »).
+  engrenages de la boîte à outils (« Questions Flash », « Tirage au sort »). La loupe de la carte fait maintenant
+  double emploi avec celle des processus : elle sera revue avec ces dessins, pas dans ce lot.
+- **L'accueil de l'orthopédagogie** n'a été vu que sous Chromium, ses quatre cases insérées dans la vraie page :
+  le même mécanisme de masque que les tâches de l'accueil (porte 2.1), d'où aucune porte à part.
 - **Les tampons** (`autocollants/`) ne font pas partie de ce lot : dix-neuf d'entre eux sont des fichiers d'Icons8.

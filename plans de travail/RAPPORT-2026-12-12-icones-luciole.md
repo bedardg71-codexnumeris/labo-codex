@@ -4,11 +4,12 @@
 > Cowork (`9eb9da3`) et le rangement de `claude/nifty-lamport-sivsi4` (`873091466`, 63 icônes sans citation
 > dans `icons/inutilisees/`), fusionné ici à la demande de Grégoire. Aucune fusion vers `main`, aucun bump de
 > version, rien au changelog : c'est l'affaire de l'assemblage.
-> **Fait** : les 61 dessins rangés dans `icons/luciole/`, tous les usages remplacés selon « Icônes de Luciole -
+> **Fait** : les 61 dessins du paquet rangés dans `icons/luciole/`, plus `processus` et `echelle` pour l'accueil de
+> l'orthopédagogie (décision 3.1, tranchée par Grégoire) : 63 fichiers. Tous les usages remplacés selon « Icônes de Luciole -
 > dessins arrêtés » (copies base64 comprises), menu du codex sans icônes et resserré, titre « Comparaison de codex »
 > sans icône, compensations de taille retirées, 57 anciens fichiers rangés dans `icons/inutilisees/`, dossier de
 > dépôt `plans de travail/icones-luciole-2026-12-11/` retiré, sentinelle neuve.
-> **Reste** : trois décisions de Grégoire (portes 3.1 à 3.3), le verdict Playwright WebKit, les portes Safari et
+> **Reste** : deux décisions de Grégoire (portes 3.2 et 3.3), le verdict Playwright WebKit, les portes Safari et
 > iPad une fois le lot en ligne. Portes : `PORTES-TERRAIN-2026-12-12-icones-luciole.md`.
 
 ## 1. Emplacement et nommage
@@ -16,7 +17,8 @@
 `icons/luciole/<nom>.svg`, les noms du document tels quels (français, sans accent). Le sous-dossier sépare le jeu
 de Luciole des fichiers hérités ; le script de publication copie `icons/` en entier, sous-dossiers compris
 (`scripts/construire-publication.mjs`). Les 61 fichiers sont identiques, à l'octet, aux blocs de code du document
-(mesuré avant le rangement).
+(mesuré avant le rangement). `processus.svg` et `echelle.svg` ont été ajoutés ensuite, au contenu exact transmis
+avec la décision 3.1 (section « Accueil de l'orthopédagogie » du document).
 
 ## 2. Les remplacements faits
 
@@ -48,11 +50,13 @@ de 44 px par ligne reste (cible tactile de l'iPad). Mesuré à 1280 × 900, sans
 
 ## 3. Ce que la correspondance ne permettait pas de trancher
 
-Posé pour finir le lot, et nommé. Les trois premiers attendent Grégoire (portes 3.1 à 3.3).
+Posé pour finir le lot, et nommé. Le premier est tranché ; les deux suivants attendent Grégoire (portes 3.2 et 3.3).
 
-1. **Accueil de la vue d'orthopédagogie** (`js/orthopedagogie/accueil-ortho.js`), absent du document. Chaque outil
-   prend le successeur de son ancienne image : Dossiers → groupe, Interventions → annoter, Processus/Besoins →
-   observer, Échelle → resultats. Provisoire, et dit dans le code.
+1. **Accueil de la vue d'orthopédagogie** (`js/orthopedagogie/accueil-ortho.js`), absent du paquet. **Tranché par
+   Grégoire le 11 déc.** : Dossiers → profil, Interventions → interventions, Processus (et Besoins, au centre
+   d'aide) → `processus` (neuf), Échelle → `echelle` (neuf). Motif : chaque image provisoire (groupe, annoter,
+   observer, resultats) avait déjà une autre fonction ailleurs. Les deux masques neufs sont copiés en base64 dans
+   `index.html`, comme les autres `ico-acc-*` ; le commentaire du code porte la correspondance arrêtée.
 2. **Titre « Plusieurs fichiers par étudiant »** (fenêtre des doublons) : il portait le classeur. Une boîte
    d'archives y aurait menti ; l'icône est retirée.
 3. **Six anciens fichiers gardés dans `icons/`** parce que les deux référentiels de couleurs les affichent :
@@ -64,6 +68,8 @@ Posé pour finir le lot, et nommé. Les trois premiers attendent Grégoire (port
 5. *Hors de l'inventaire, non touchés* : les dessins écrits dans le code (Effacer la page, loupe de la carte, boutons
    de version des palettes, flèche des catégories de tampons, illustrations du matériel, chevron des menus de
    l'en-tête, engrenages de la boîte à outils) et les tampons d'`autocollants/`.
+   **Trouvaille, inscrite (issue 2)** : la loupe de la carte d'alignement fait maintenant double emploi avec
+   `processus.svg`. Elle sera revue avec les autres dessins écrits dans le code, pas dans ce lot.
 
 ## 4. Icons8
 
@@ -75,11 +81,16 @@ des exports d'Icons8).
 
 ## 5. Tests
 
-- **Sentinelle neuve** `tests/unit/sentinelle-icones-luciole-copies.test.js` : les 61 fichiers suivent les normes
+- **Sentinelle neuve** `tests/unit/sentinelle-icones-luciole-copies.test.js` : les 63 fichiers suivent les normes
   (24 × 24, trait de 2, arrondi, `currentColor` seulement, un titre) ; chaque copie base64 est le fichier source à
-  l'octet près (11 + 9 + 1) ; aucun chemin `icons/…` cité par l'application ne mène à un fichier absent ; aucun
+  l'octet près (13 + 9 + 1) ; toute classe `ico-acc-*` citée dans `js/` a sa copie vérifiée dans `index.html` (garde
+  ajoutée avec la décision 3.1 : aucun test ne couvre l'accueil de l'orthopédagogie, et une classe sans masque y
+  rendrait une case vide) ; aucun chemin `icons/…` cité par l'application ne mène à un fichier absent ; aucun
   fichier de `icons/inutilisees/` n'est cité. **Éprouvée** : rouge sur une copie base64 altérée, un trait de 1,5,
-  un chemin vers un fichier absent et un ancien fichier recité ; verte une fois les fichiers restaurés.
+  un chemin vers un fichier absent et un ancien fichier recité ; verte une fois les fichiers restaurés. Rééprouvée
+  après l'ajout des deux fichiers : `echelle.svg` absent, copie de `processus` altérée, classe `ico-acc-echele` mal
+  écrite, trait de 1,5 dans `processus.svg` ; chacune rougit, verte une fois restaurée. Les quatre outils de
+  l'accueil ortho vus sous Chromium (cases insérées dans la vraie page, pas la vue montée).
 - **Sentinelle des icônes suivies par git** : verte.
 - **Tests mis à jour** (chemins des anciennes icônes) : 6 unitaires, 11 d'intégration. `verrou-palette-annotation-1024`
   cherchait `img[src*="lock"]` : le motif devient `verrouille`, sinon le test serait passé à vide. Cinq autres

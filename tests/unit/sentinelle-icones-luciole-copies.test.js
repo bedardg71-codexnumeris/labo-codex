@@ -4,8 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // SENTINELLE — les icônes de Luciole (dessins arrêtés avec Grégoire le 11 déc. 2026,
-// intégrés le 12 déc.). Trois gardes :
-//   1. les 61 fichiers de icons/luciole/ suivent les normes arrêtées : grille 24 × 24,
+// intégrés le 12 déc. ; processus et echelle ajoutés le 12 déc. pour l'accueil de
+// l'orthopédagogie, décision 3.1). Trois gardes :
+//   1. les 63 fichiers de icons/luciole/ suivent les normes arrêtées : grille 24 × 24,
 //      trait de 2, bouts et angles arrondis, aucune couleur dans le fichier (currentColor) ;
 //   2. chaque copie base64 d'un masque (accueil, en-tête, aide) est le fichier source à
 //      l'octet près : une copie retouchée à la main dériverait sans que rien ne le dise ;
@@ -49,7 +50,8 @@ const COPIES = {
         '.ico-acc-planifier ': 'planifier', '.ico-acc-groupe ': 'groupe', '.ico-acc-presences ': 'presences',
         '.ico-acc-pratique ': 'pratique', '.ico-acc-resultats ': 'resultats', '.ico-acc-importer ': 'importer',
         '.ico-acc-annoter ': 'annoter', '.ico-acc-observer ': 'observer', '.ico-acc-profil ': 'profil',
-        '.ico-acc-interventions ': 'interventions', '.ico-acc-rencontres ': 'rencontres'
+        '.ico-acc-interventions ': 'interventions', '.ico-acc-rencontres ': 'rencontres',
+        '.ico-acc-processus ': 'processus', '.ico-acc-echelle ': 'echelle'
     },
     'styles.css': {
         '\n.ico-bug {': 'signaler', '\n.ico-coeur {': 'soutenir', '\n.ico-mask-anon {': 'confidentialite',
@@ -62,8 +64,8 @@ const COPIES = {
 describe('icônes de Luciole — normes, copies base64, chemins', () => {
     const fichiers = readdirSync(dossierLuciole).filter((n) => n.endsWith('.svg')).sort();
 
-    it('les 61 dessins arrêtés sont rangés dans icons/luciole/', () => {
-        expect(fichiers.length).toBe(61);
+    it('les 63 dessins arrêtés sont rangés dans icons/luciole/', () => {
+        expect(fichiers.length).toBe(63);
     });
 
     it('chaque dessin suit les normes : 24 × 24, trait de 2, arrondi, currentColor seulement, un titre', () => {
@@ -99,6 +101,18 @@ describe('icônes de Luciole — normes, copies base64, chemins', () => {
             expect(ecarts).toEqual([]);
         });
     }
+
+    it('toute classe ico-acc-* citée dans js/ a sa copie vérifiée dans index.html', () => {
+        // Une classe sans masque rend une case vide, sans erreur nulle part (accueil de l'orthopédagogie).
+        const verifiees = new Set(Object.keys(COPIES['index.html']).map((s) => s.trim().slice(1)));
+        const orphelines = [];
+        for (const rel of fichiersJs('js')) {
+            for (const m of lire(rel).matchAll(/\bico-acc-[a-z]+\b/g)) {
+                if (!verifiees.has(m[0])) orphelines.push(`${rel} → ${m[0]}`);
+            }
+        }
+        expect(orphelines).toEqual([]);
+    });
 
     it('aucun chemin icons/… cité par l’application ne mène à un fichier absent', () => {
         const absents = [];
