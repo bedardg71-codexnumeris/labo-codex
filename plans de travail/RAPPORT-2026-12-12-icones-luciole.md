@@ -9,10 +9,11 @@
 > **Fait** : les 61 dessins du paquet rangés dans `icons/luciole/`, plus `processus` et `echelle` pour l'accueil de
 > l'orthopédagogie (décision 3.1, tranchée par Grégoire) : 63 fichiers. Tous les usages remplacés selon « Icônes de Luciole -
 > dessins arrêtés » (copies base64 comprises), menu du codex sans icônes et resserré, titre « Comparaison de codex »
-> sans icône, compensations de taille retirées, 57 anciens fichiers rangés dans `icons/inutilisees/`, dossier de
+> sans icône, compensations de taille retirées, 63 anciens fichiers rangés dans `icons/inutilisees/`, dossier de
 > dépôt `plans de travail/icones-luciole-2026-12-11/` retiré, sentinelle neuve.
-> **Reste** : deux décisions de Grégoire (portes 3.2 et 3.3), le verdict Playwright WebKit, les portes Safari et
-> iPad une fois le lot en ligne. Portes : `PORTES-TERRAIN-2026-12-12-icones-luciole.md`.
+> **Portes terrain closes le 12 déc.** (relevé de Grégoire : 10 réussies, 0 échec). Décisions 3.2 (sans icône) et
+> 3.3 (les six fichiers gardés rangés dans `icons/inutilisees/`) appliquées. **Reste** : rien pour ce lot.
+> Portes : `PORTES-TERRAIN-2026-12-12-icones-luciole.md`.
 
 ## 1. Emplacement et nommage
 
@@ -60,10 +61,12 @@ Posé pour finir le lot, et nommé. Le premier est tranché ; les deux suivants 
    observer, resultats) avait déjà une autre fonction ailleurs. Les deux masques neufs sont copiés en base64 dans
    `index.html`, comme les autres `ico-acc-*` ; le commentaire du code porte la correspondance arrêtée.
 2. **Titre « Plusieurs fichiers par étudiant »** (fenêtre des doublons) : il portait le classeur. Une boîte
-   d'archives y aurait menti ; l'icône est retirée.
-3. **Six anciens fichiers gardés dans `icons/`** parce que les deux référentiels de couleurs les affichent :
-   `icon-bug`, `icon-black-and-white`, `icon-tune`, `icon-pencil`, `icon-profile`, `icon-combo-chart`. Même critère
-   que la session du rangement.
+   d'archives y aurait menti ; l'icône est retirée. **Confirmé par Grégoire le 12 déc. : sans icône.**
+3. **Six anciens fichiers** (`icon-bug`, `icon-black-and-white`, `icon-tune`, `icon-pencil`, `icon-profile`,
+   `icon-combo-chart`), d'abord gardés dans `icons/` parce que les deux référentiels de couleurs les affichent.
+   **Grégoire a tranché le 12 déc. : rangés dans `icons/inutilisees/`.** Les deux référentiels de couleurs
+   (`plans de travail/REFERENTIEL-COULEURS-*.html`) montrent désormais des cases vides à leur place, ce qu'il a
+   accepté en choisissant ; leurs chemins n'ont pas été réécrits.
 4. *Tranché par inférence, même image et même fonction* : le titre « Ouvrir une archive » → archiver ; le bouton
    « Voir le profil » de l'annotation → profil ; l'icône du système d'aide (`.icone-info-aide`) → information ;
    « Réglages spécifiques » de la préparation des copies → reglages.

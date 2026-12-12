@@ -7,6 +7,17 @@
 
 ---
 
+## 12 DÉC. 2026, 3 H 50 (Claude Code) : **PORTES TERRAIN DES ICÔNES DE LUCIOLE CLOSES — 10 réussies, 0 échec ; six anciens fichiers rangés (décision 3.3)**
+
+Mandat : le relevé de Grégoire (artefact « Portes terrain des icônes », publié par Claude Code à sa demande). **Si tu lis cette entrée sur `main`, le lot y est** ; sinon il attend sur `claude/sharp-bell-1y73ss` l'accord de Grégoire pour la fusion.
+
+- **Relevé** : 10 portes réussies sur 10 (Safari Mac, iPad), aucun échec, rien au backlog. Le lot de l'entrée précédente est jugé sur Safari réel.
+- **Décisions** : 3.2, le titre « Plusieurs fichiers par étudiant » reste sans icône (état livré, aucun changement) ; 3.3, `icon-bug`, `icon-black-and-white`, `icon-tune`, `icon-pencil`, `icon-profile` et `icon-combo-chart` rangés dans `icons/inutilisees/` (126 fichiers en tout). Les référentiels `plans de travail/REFERENTIEL-COULEURS-*.html` montrent des cases vides à leur place, ce qu'il a accepté en choisissant.
+- **Version** : inchangée (1.273.0, build 1211-2112) ; aucun fichier de l'application ne change d'aspect. Vitest complet vert (1 072 fichiers, 14 342 tests).
+- **Reste** : rien pour ce lot. Toujours en attente ailleurs : la trouvaille de la loupe (issue 2, entrée précédente).
+
+---
+
 ## 11 DÉC. 2026, 21 H 30 (Claude Code) : **LES ICÔNES DE LUCIOLE SUR `main` — 1.273.0, build 1211-2112** — verdict WebKit de GitHub ROUGE, sans aucun rouge propre au lot sur `ccf77021d` (run 48918231825)
 
 Mandat : intégrer les 61 dessins de Luciole (Projet « Application Labo Codex », 11 déc.), puis la décision 3.1 (accueil de l'orthopédagogie, deux dessins de plus), puis « Fusionne la branche dans main » (Grégoire). **Aucun travail en avance : `claude/sharp-bell-1y73ss` est fusionnée, et avec elle le rangement de `claude/nifty-lamport-sivsi4` (`873091466`), qu'elle portait.** L'entrée du 11 déc., 20 h, est donc close.
