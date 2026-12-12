@@ -109,17 +109,13 @@
 @media (min-width: 1024px) { .banniere-bienvenue--quatre .apropos-colonnes--aide > section { grid-column: span 2; } }
 .banniere-bienvenue--quatre .apropos-colonnes--aide .apropos-liens { margin: 4px 0 0; }
 .banniere-bienvenue--quatre .apropos-colonnes--aide .apropos-lien { font-size: 0.85rem; }
-/* Pied de page (12 déc. 2026, ébauche) : sans le logo Luciole (il est dans l'en-tête) ; deux lignes de texte deviennent
-   une seule de chaque côté, au corps du texte d'« À propos ». */
-.accueil-pied { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 32px; }
-.accueil-pied-application { justify-content: flex-start; text-align: left; padding-right: 0; border-right: none; }
-.accueil-pied-codex-numeris { padding-left: 0; }
-.accueil-pied-texte, .accueil-pied-application .accueil-pied-texte { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 16px; }
+/* Pied de page (12 déc. 2026, ébauche, Grégoire 8 h 40) : sans le logo Luciole ; une ligne « Luciole, bêta publique,
+   build » et « Nouveautés » ; dessous, le logo de Codex Numeris (lien vers le blogue) et sa devise. */
+.accueil-pied { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.accueil-pied-ligne { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; margin: 0; }
+.accueil-pied-codex-numeris { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-left: 0; }
 .accueil-pied-version, .accueil-pied-tagline { font-size: 0.85rem; }
-@media (max-width: 600px) {
-    .accueil-pied-application { padding-bottom: 0; border-bottom: none; }
-    .accueil-pied { justify-content: flex-start; }
-}
+.accueil-pied-logo-link:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 4px; border-radius: 4px; }
 /* « Par où commencer ? » (les trois métiers) au bas de la page, sous « À propos » (Grégoire, 8 déc. 2026, 19 h 13). */
 .accueil-portes-bas { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--bordure-claire); }
 @media (max-width: 1023px) { .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: repeat(2, 1fr); row-gap: 16px; } }

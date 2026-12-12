@@ -154,7 +154,7 @@ function genererBanniereBienvenue(options) {
                 </section>
                 <section class="apropos-aide">
                     <h3 class="apropos-intertitre">Une communauté de pratique</h3>
-                    <p>L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique d’utilisateurs de Luciole. Ses membres réfléchissent ensemble à leur pratique et construisent du <strong>matériel didactique et disciplinaire</strong> à partager. Ça t’<a class="apropos-lien-texte" href="https://www.aqpc.qc.ca/fr/cop-labocodex" target="_blank" rel="noopener noreferrer">intéresse<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a> ?</p>
+                    <p>L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique d’utilisateurs de Luciole. Ses membres réfléchissent ensemble à leur <strong>pratique</strong> et construisent du <strong>matériel</strong> didactique et disciplinaire à partager. Ça t’<a class="apropos-lien-texte" href="https://www.aqpc.qc.ca/fr/cop-labocodex" target="_blank" rel="noopener noreferrer">intéresse<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a> ?</p>
                 </section>
             </div>
             ${avecPortes ? `<div class="apropos-avec-filet">${genererPortesCommencer()}
@@ -268,20 +268,15 @@ function afficherAccueilContenu(conteneur) {
         <section class="accueil-portes-bas">${genererPortesCommencer()}</section>` : ''}
 
         <footer class="accueil-pied">
-            <div class="accueil-pied-moitie accueil-pied-application">
-                <div class="accueil-pied-texte">
-                    <span class="accueil-pied-version">Bêta publique ${version}${build ? ` <span class="accueil-pied-build">· <span class="u-lecteur-ecran">build </span>${build}</span>` : ''}</span>
-                    <button type="button" class="accueil-pied-lien" data-action="afficherModalNouveautes">Nouveautés<span class="pastille-nouveautes" data-annonce=" (disponibles)"></span></button>
-                </div>
-            </div>
-            <div class="accueil-pied-moitie accueil-pied-codex-numeris">
-                <div class="accueil-pied-texte">
-                    <a href="https://codexnumeris.org" target="_blank" rel="noopener noreferrer" class="accueil-pied-lien">Le blog : codexnumeris.org<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a>
-                    <span class="accueil-pied-tagline">Réfléchir, expérimenter, partager.</span>
-                </div>
+            <p class="accueil-pied-ligne">
+                <span class="accueil-pied-version">Luciole, bêta publique ${version}${build ? ` <span class="accueil-pied-build">· <span class="u-lecteur-ecran">build </span>${build}</span>` : ''}</span>
+                <button type="button" class="accueil-pied-lien" data-action="afficherModalNouveautes">Nouveautés<span class="pastille-nouveautes" data-annonce=" (disponibles)"></span></button>
+            </p>
+            <div class="accueil-pied-codex-numeris">
                 <a href="https://codexnumeris.org" target="_blank" rel="noopener noreferrer" class="accueil-pied-logo-link">
-                    <img src="img/logo-codex-numeris.svg" alt="Codex Numeris" class="accueil-pied-logo">
+                    <img src="img/logo-codex-numeris.svg" alt="Codex Numeris, le blogue (s’ouvre dans un nouvel onglet)" class="accueil-pied-logo">
                 </a>
+                <span class="accueil-pied-tagline">Réfléchir, expérimenter, partager.</span>
             </div>
         </footer>
     `;
