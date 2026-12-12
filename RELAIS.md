@@ -7,6 +7,17 @@
 
 ---
 
+## 12 DÉC. 2026, 4 H 15 (Claude Code) : **LE BLEU D'UN INSTANT À L'OUVERTURE, CORRIGÉ — 1.273.0, build 1212-0908**
+
+Mandat (Grégoire) : « À l'ouverture de la page et au rechargement, l'ancien look bleu apparaît pendant une fraction de seconde avant de revenir au vert sous-bois actuel. » Branche `claude/sharp-bell-1y73ss`.
+
+- **Cause** : neuf feuilles de style se chargeaient dans le `<body>` d'`index.html`, `css/palette-sous-bois.css` comprise (depuis le 8 déc., avant le lot des icônes). Une feuille dans le `<body>` ne retarde pas le premier affichage : la page se peignait avec la seule palette de `styles.css`, l'ancien bleu. **Mesuré sous Chromium**, palette retardée de 3 s : avant, première peinture à 0,2 s, en-tête bleu à l'écran ; après, première peinture à 3,08 s, juste après la palette (3,05 s).
+- **Correctif** : les neuf liens remontés à la fin du `<head>`, dans le même ordre et après le `<style>` : la cascade ne change pas (rendu final de l'accueil identique au pixel près). Le seul `<style>` injecté à l'exécution (`bilan-reflexif-core.js`, dans le `<head>`) ne partage aucun sélecteur avec ces neuf feuilles. Sentinelle neuve `tests/unit/sentinelle-feuilles-de-style-dans-head.test.js` (aucune feuille après `</head>` ; Sous-bois la dernière), éprouvée sur les deux gardes.
+- **Version** : numéro inchangé, build refait (`release.mjs --build-only`) : `1212-0908`. Vitest complet vert (1 073 fichiers, 14 344 tests). Chromium sur 8 specs de l'en-tête, des palettes et de l'accueil : 66 passés, 3 rouges d'`en-tete-epure-2026-11-07`, rouges aussi sans la modification (déjà dans la série Chromium du 11 déc.). **Non jugé** : WebKit, Safari réel.
+- **Source ou stock** : source seulement ; aucune donnée en jeu.
+
+---
+
 ## 12 DÉC. 2026, 3 H 50 (Claude Code) : **PORTES TERRAIN DES ICÔNES DE LUCIOLE CLOSES — 10 réussies, 0 échec ; six anciens fichiers rangés (décision 3.3)**
 
 Mandat : le relevé de Grégoire (artefact « Portes terrain des icônes », publié par Claude Code à sa demande). **Si tu lis cette entrée sur `main`, le lot y est** ; sinon il attend sur `claude/sharp-bell-1y73ss` l'accord de Grégoire pour la fusion.
