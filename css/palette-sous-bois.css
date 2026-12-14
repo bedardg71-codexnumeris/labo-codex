@@ -11,6 +11,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
+    --fond-lucioles: #08110c;   /* la bande des lucioles du suivi du groupe (14 déc. 2026) : plus foncée que la page, même famille */
     /* Rôles de la palette (sombre) */
     --surface-page: #0e1913;
     --surface-section: #121f17;
@@ -98,6 +99,7 @@ body {
 }
 
 body.mode-clair {
+    --fond-lucioles: #0e1913;   /* la bande des lucioles du suivi du groupe (14 déc. 2026) : plus foncée que la page, même famille */
     /* Rôles de la palette (clair) */
     --surface-page: #f1f5ec;
     --surface-section: #ffffff;
@@ -183,6 +185,7 @@ body.mode-clair .groupe-selecteur:focus-within {
    ═══════════════════════════════════════════════════════════════════════════ */
 
 body[data-mode="anonymisation"]:not(.mode-clair) {
+    --fond-lucioles: #070c0e;   /* la bande des lucioles du suivi du groupe (14 déc. 2026) : plus foncée que la page, même famille */
     --surface-page: #0c1418;
     --surface-section: #111c22;
     --surface-conteneur: #111c22;
@@ -238,6 +241,7 @@ body[data-mode="anonymisation"]:not(.mode-clair) {
 }
 
 body.mode-clair[data-mode="anonymisation"] {
+    --fond-lucioles: #0c1418;   /* la bande des lucioles du suivi du groupe (14 déc. 2026) : plus foncée que la page, même famille */
     --surface-page: #e9edf1;
     --surface-section: #ffffff;
     --surface-conteneur: #ffffff;

@@ -13160,12 +13160,14 @@ label:has(+ textarea:disabled) {
 }
 
 /* LA NUIT DES LUCIOLES (14 déc. 2026) : les trois bandes du suivi du groupe ne sont plus peintes en dégradé ; un fond
-   sombre et une ligne fine au milieu, sur lesquels les lucioles portent la couleur de leur place. Les voiles qui
+   sombre (teinte de la palette) et une ligne fine au milieu, sur lesquels les lucioles portent la couleur de leur place. Les voiles qui
    assombrissaient le dégradé n'ont plus rien à voiler. */
 .barre-indicateur,
 .barre-patterns,
 .barre-rai {
-    background: #111b2c;
+    /* La teinte vient de la palette (`--fond-lucioles`, css/palette-sous-bois.css) : un ton plus foncé que la page,
+       dans sa famille, et foncé aussi en mode clair, sans quoi les lucioles s'éteignent. */
+    background: var(--fond-lucioles, #111b2c);
 }
 .barre-indicateur::before,
 .barre-patterns::before,
