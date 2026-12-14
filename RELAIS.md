@@ -7,6 +7,17 @@
 
 ---
 
+## 14 DÉC. 2026, 18 H 20 (Claude Code) : **1.274.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `57bb322ae`
+
+Mandat : `plans de travail/MANDAT-2026-12-14-assemblage-1.274.0.md` (accord de Grégoire, 14 déc., 6 h 22 : « Oui, et en ligne si vert »). **Aucun travail en avance : `assemblage/1.274.0-2026-12-14` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-14-assemblage-1.274.0.md`.
+
+- **Contenu** : PR 130, 132, 133, 134 (toutes MERGED) et les trois décisions codées le matin.
+- **Bancs** : Vitest complet vert ; balayage large 176 / 176 ; verdict WebKit sur `57bb322ae` code 0 (2174 essais, 23 rouges tous connus). Sept bancs retouchés (règle 18.2), périmés par les patchs 1.273.1 à 1.273.7 ; cinq essais du pied de page à la base (18.1, #1354) ; deux intermittentes rouges aussi sur `main` à la base (18.1, #1355, #1356).
+- **En ligne** : Netlify `6b20786b5d4aed7bc492a2d2`, `commit_ref` `57bb322ae`, `version.json` 1.274.0 (build 1214-0614).
+- **Reste** : #1354 avec Grégoire. Trois redémarrages du Mac pour ce verdict (garde de mémoire).
+
+---
+
 ## 12 DÉC. 2026, 3 H 50 (Claude Code) : **PORTES TERRAIN DES ICÔNES DE LUCIOLE CLOSES — 10 réussies, 0 échec ; six anciens fichiers rangés (décision 3.3)**
 
 Mandat : le relevé de Grégoire (artefact « Portes terrain des icônes », publié par Claude Code à sa demande). **Si tu lis cette entrée sur `main`, le lot y est** ; sinon il attend sur `claude/sharp-bell-1y73ss` l'accord de Grégoire pour la fusion.
