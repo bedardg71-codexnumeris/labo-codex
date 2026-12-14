@@ -13809,21 +13809,23 @@ label:has(+ textarea:disabled) {
 }
 
 .barre-gauss-svg path {
-    fill: color-mix(in srgb, var(--bleu-principal) 25%, transparent);
-    stroke: color-mix(in srgb, var(--bleu-principal) 60%, transparent);
+    /* Les lucioles (14 déc. 2026) : sur la bande sombre, la cloche n'est plus qu'un voile à peine visible et un trait
+       discret. Un remplissage plus clair (0,4) faisait pâlir le fond et éteignait les lucioles qu'il couvrait. */
+    fill: rgba(230, 237, 245, 0.05);
+    stroke: rgba(230, 237, 245, 0.35);
     stroke-width: 1.5;
 }
 
 /* Ligne verticale pour la moyenne μ */
 .barre-gauss-svg .ligne-mu {
-    stroke: color-mix(in srgb, var(--bleu-principal) 75%, transparent);
+    stroke: rgba(230, 237, 245, 0.35);
     stroke-width: 2;
     stroke-dasharray: none;
 }
 
 /* Lignes verticales pour ±σ */
 .barre-gauss-svg .ligne-sigma {
-    stroke: color-mix(in srgb, var(--bleu-principal) 45%, transparent);
+    stroke: rgba(230, 237, 245, 0.25);
     stroke-width: 1;
     stroke-dasharray: 4 3;
 }
@@ -26890,17 +26892,7 @@ body.mode-clair {
    PARITÉ SOMBRE / CLAIR — Corrections visuelles
    =============================== */
 
-/* 1. Courbes de Gauss — traits blancs en mode clair */
-.mode-clair .barre-gauss-svg path {
-    fill: rgba(255, 255, 255, 0.4);
-    stroke: rgba(255, 255, 255, 0.8);
-}
-.mode-clair .barre-gauss-svg .ligne-mu {
-    stroke: rgba(255, 255, 255, 0.9);
-}
-.mode-clair .barre-gauss-svg .ligne-sigma {
-    stroke: rgba(255, 255, 255, 0.6);
-}
+/* 1. Courbes de Gauss : mêmes dans les deux modes depuis les lucioles (14 déc. 2026), la bande étant sombre partout. */
 
 /* 2. Overlays des barres — opacité ajustée pour fond clair */
 .mode-clair .barre-indicateur-overlay {
