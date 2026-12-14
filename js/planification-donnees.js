@@ -149,6 +149,10 @@ function getDonnees() {
  */
 function setDonnees(donnees, options) {
     try {
+        // #1140 (14 déc. 2026) : un GESTE sur la carte d'un trimestre clos est refusé à voix haute.
+        // Les écritures de la machine (`discret`, `machine`) ne sont pas touchées : relevées au rapport.
+        if (!(options && (options.discret || options.machine)) && window.refuserSiTrimestreClos &&
+            window.refuserSiTrimestreClos(cle(CLE_DONNEES), 'Modifier la carte')) return false;
         db.setSync(cle(CLE_DONNEES), donnees);
         // #982 : un geste sur la carte dit « Enregistré » ; une transformation de la
         // machine au chargement (`machine`) prévient le codex sans rien afficher.
@@ -536,6 +540,8 @@ function idsProductionsVivantes() {
  * @returns {string|null} id de la nouvelle carte, ou null si échec
  */
 function importerCarteDepuisTrimestre(trimestreSourceId, carteId) {
+    // #1140 : trimestre clos, l'import d'une carte est refusé avant toute écriture.
+    if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle(CLE_DONNEES), 'Importer une carte')) return null;
     try {
         const source = db.getSync(cleSource(CLE_DONNEES, trimestreSourceId), null);
         if (!source || !source.cartes || !source.cartes[carteId]) return null;

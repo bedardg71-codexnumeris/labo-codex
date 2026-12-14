@@ -915,6 +915,7 @@ function _construireSection(typeRessource, libelle, items) {
     html += '<ul style="margin: 0; padding: 6px 10px; list-style: none;">';
     items.forEach(function(item, idx) {
         var doublon = !!item._doublon;
+        var marque = _marqueSuppression(item, doublon);   // #463
         var refManquante = !!(item._refGrilleManquante || item._refEchelleManquante);
         var libelleItem = item.nom || item.titre || item.id;
 
@@ -922,6 +923,7 @@ function _construireSection(typeRessource, libelle, items) {
         var attrsRef = '';
         if (item._refGrille) attrsRef += ' data-ref-grille="' + _echapper(item._refGrille) + '"';
         if (item._refEchelle) attrsRef += ' data-ref-echelle="' + _echapper(item._refEchelle) + '"';
+        attrsRef += marque.attr;
 
         html += '<li style="padding: 3px 0; font-size: 0.85rem; ' + (doublon ? 'opacity: 0.55;' : '') + '">';
         html += '<label class="reserve-ouvrir-item" style="display: flex; align-items: center; gap: 6px; cursor: pointer;" ' +
@@ -930,7 +932,7 @@ function _construireSection(typeRessource, libelle, items) {
         html += '<input type="checkbox" class="reserve-ouvrir-checkbox" data-on-change="ReserveOuvrir.onChangerSelection"' + (doublon ? ' disabled' : '') + '>';
         html += '<span>' + _echapper(libelleItem) + '</span>';
 
-        var infos = [];
+        var infos = marque.infos;
         if (doublon) {
             infos.push('<span style="color: var(--texte-secondaire);">d&eacute;j&agrave; pr&eacute;sent</span>');
         }
@@ -949,6 +951,17 @@ function _construireSection(typeRessource, libelle, items) {
     html += '</ul>';
     html += '</div>';
     return html;
+}
+
+/**
+ * #463 (14 déc. 2026) — une ressource supprimée dans le trimestre actif (`marquerRessourceSupprimee`) : la ligne porte
+ * `data-supprimee` (« Tout » la saute, `onCheckTout`) et le dit, sauf si elle est déjà là (doublon). Mots proposés.
+ * @returns {{attr: string, infos: string[]}}
+ */
+function _marqueSuppression(item, doublon) {
+    var supprimee = !!(item.id && typeof window.estRessourceSupprimee === 'function' && window.estRessourceSupprimee(item.id));
+    if (!supprimee) return { attr: '', infos: [] };
+    return { attr: ' data-supprimee="1"', infos: doublon ? [] : ['<span style="color: var(--texte-secondaire);">supprim&eacute;e dans ce trimestre</span>'] };
 }
 
 function _majCompteur() {
@@ -1007,6 +1020,7 @@ function onCheckTout(param) {
     if (!modal) return;
     modal.querySelectorAll('label.reserve-ouvrir-item[data-type="' + type + '"]').forEach(function(label) {
         var input = label.querySelector('input.reserve-ouvrir-checkbox');
+        if (etat && label.getAttribute('data-supprimee') === '1') return;   // #463 : reste décochée
         if (input && !input.disabled) input.checked = etat;
     });
     _majCompteur();
@@ -1088,6 +1102,11 @@ function _collecterSelection() {
     return sel;
 }
 
+/** #1140 (14 déc. 2026) : trimestre actif clos, le réimport est refusé à voix haute (refus commun de modes.js). */
+function _reimportRefuseTrimestreClos() {
+    return !!(window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle('grillesTemplates'), 'Réimporter depuis les Archives'));
+}
+
 async function appliquerReimport() {
     var selection = _collecterSelection();
     if (!selection) {
@@ -1098,6 +1117,7 @@ async function appliquerReimport() {
     var total = selection.grilles.length + selection.echelles.length + selection.tampons.length +
                 selection.productions.length + selection.cartouches.length + selection.pratiques.length;
     if (total === 0) return;
+    if (_reimportRefuseTrimestreClos()) return;   // #1140 : avant toute écriture
 
     var toggleCopie = document.getElementById('reserve-ouvrir-toggle-copie');
     var copieEnDouble = !!(toggleCopie && toggleCopie.checked);

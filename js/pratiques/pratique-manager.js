@@ -75,6 +75,10 @@ const PratiqueManager = {
             throw new Error('Groupe-cours actif introuvable dans la liste des groupes-cours du trimestre.');
         }
 
+        // #1140 (14 déc. 2026) : trimestre clos, refusé à voix haute (l'appelant reçoit une erreur).
+        if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle('groupesCours'), 'Appliquer la pratique au cours')) {
+            throw new Error('Ce trimestre est clos, en lecture seule : la pratique n\'a pas été appliquée.');
+        }
         groupesCours[index].pratiqueId = pratiqueId;
         db.setSync(cle('groupesCours'), groupesCours);
 
@@ -195,6 +199,11 @@ const PratiqueManager = {
      *   prédéfinies posées sans geste ; sinon le codex apprend l'écriture
      */
     async sauvegarderPratique(pratique, options) {
+        // #1140 : un geste dans un trimestre clos est refusé à voix haute ; une pose discrète (machine) passe.
+        if (!(options && options.discret) && window.refuserSiTrimestreClos &&
+            window.refuserSiTrimestreClos(cle('pratiquesConfigurables'), 'Enregistrer la pratique')) {
+            throw new Error('Ce trimestre est clos, en lecture seule : la pratique n\'a pas été enregistrée.');
+        }
         const pratiques = db.getSync(cle('pratiquesConfigurables'), null) || [];
 
         // Vérifier unicité de l'ID
@@ -223,6 +232,10 @@ const PratiqueManager = {
      * @param {string} pratiqueId - ID de la pratique à supprimer
      */
     async supprimerPratique(pratiqueId) {
+        // #1140 : trimestre clos, refusé à voix haute.
+        if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle('pratiquesConfigurables'), 'Supprimer la pratique')) {
+            throw new Error('Ce trimestre est clos, en lecture seule : la pratique n\'a pas été supprimée.');
+        }
         const pratiques = db.getSync(cle('pratiquesConfigurables'), null) || [];
         const index = pratiques.findIndex(p => p.id === pratiqueId);
 

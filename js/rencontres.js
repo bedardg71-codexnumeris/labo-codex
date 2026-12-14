@@ -375,6 +375,11 @@ function _suiteDuMotDeCreation(mots) {
         + ' ; Cadre montre le ' + mots.objet + ' tel quel.';
 }
 
+/** #1140 (14 déc. 2026) : « Créer mon service » dans un trimestre clos est refusé à voix haute (refus commun de modes.js). */
+function _serviceRefuseTrimestreClos() {
+    return !!(window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle('groupeEtudiants'), 'Créer le service'));
+}
+
 /**
  * Crée le trimestre (au besoin), le service, ses élèves et son groupe-cours, puis active le
  * groupe-cours et revient à la liste. Chaque geste passe par le chemin existant du Cadre :
@@ -426,6 +431,7 @@ async function creerMonService() {
             return;
         }
         if (typeof changerTrimestreActif === 'function') changerTrimestreActif(idTrimestre);
+        if (_serviceRefuseTrimestreClos()) return;   // #1140 : le trimestre de ces dates existait déjà et il est clos
         // security-ok: deux valeurs d'<input type="date"> (AAAA-MM-JJ), lues par genererCalendrierComplet comme des dates ; même forme que sauvegarderCadreCalendrierV2
         db.setSync(cle('cadreCalendrier'), {
             dateDebut: dateDebut, finCours: dateFin, finTrimestre: dateFin, remiseNotes: '',
@@ -438,6 +444,8 @@ async function creerMonService() {
             return;
         }
     }
+
+    if (_serviceRefuseTrimestreClos()) return;   // #1140 : trimestre clos, avant le cours (clé globale) et les élèves
 
     // 2. Le service : un cours de nature « service » (lot A).
     const service = await CoursEntite.creer({ nature: 'service', nomCours: nomService, typeService });   // l'entité ne retient `typeService` que pour 'centre-aide'

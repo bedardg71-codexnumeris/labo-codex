@@ -246,6 +246,7 @@
        =============================== */
 
     function ouvrirFichierLocal() {
+        if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle(CLE_FICHIERS), 'Ouvrir un fichier de modélisation')) return;   // #1140 : trimestre clos
         var input = document.createElement('input');
         input.type = 'file';
         // #597 : ce sélecteur annonce le .heic, que ce chemin ne convertit pas (le blob est rangé tel quel,
@@ -415,6 +416,7 @@
        =============================== */
 
     async function supprimerFichierModelisation(id) {
+        if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle(CLE_FICHIERS), 'Supprimer un fichier de modélisation')) return;   // #1140 : avant le blob
         // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
         if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('fichierModelisation'))) return;
         if (!confirm('Supprimer ce fichier et ses annotations ?')) return;

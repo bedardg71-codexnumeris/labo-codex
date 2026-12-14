@@ -20,8 +20,9 @@ import { chargerScript } from './_helpers/charger-script.js';
 //   B. REFUS si une clé de DONNÉES référence le cours (productions…) —
 //      aucune confirmation demandée, rien n'est écrit ;
 //   C. REFUS si un groupe-cours dépendant porte des évaluations ;
-//   D. REFUS si des captures hebdomadaires (snapshots) existent pour un
-//      groupe-cours dépendant ;
+//   D. REFUS si des captures hebdomadaires (snapshots) NON VIDES existent pour
+//      un groupe-cours dépendant ; #844 (14 déc. 2026) : une capture VIDE part
+//      avec la fiche et la confirmation le dit (D2 à D4) ;
 //   E. cas supprimable (groupes-cours vides seulement) : refuser la
 //      confirmation n'écrit rien ;
 //   F. confirmer supprime TOUS les exemplaires de l'id (doublons #442
@@ -117,11 +118,11 @@ describe('#449 · suppression de fiche de cours gardée par recensement', () => 
         expect(alertes.join(' ')).toMatch(/groupe 00008/);
     });
 
-    it('D · REFUS si des snapshots existent pour un groupe-cours dépendant', async () => {
+    it('D · REFUS si des snapshots non vides existent pour un groupe-cours dépendant', async () => {
         const { win, journal, alertes } = charger({
             cours: [FICHE],
             h2026_groupesCours: [{ id: 'GC1', coursId: 'C1' }],
-            h2026_snapshots_GC1: { semaines: [] }
+            h2026_snapshots_GC1: { hebdomadaires: [{ numSemaine: 3 }], interventions: [], metadata: {} }
         });
 
         const fait = await win.supprimerFicheCoursAvecGarde('C1');
@@ -129,6 +130,45 @@ describe('#449 · suppression de fiche de cours gardée par recensement', () => 
         expect(fait).toBe(false);
         expect(journal).toHaveLength(0);
         expect(alertes.join(' ')).toMatch(/h2026_snapshots_GC1/);
+    });
+
+    it('D2 · #844 : des captures VIDES partent avec la fiche, et la confirmation le dit', async () => {
+        const { win, store, confirms } = charger({
+            cours: [FICHE],
+            h2026_groupesCours: [{ id: 'GC1', coursId: 'C1' }],
+            h2026_snapshots_GC1: { hebdomadaires: [], interventions: [], metadata: { version: '1.0.0' } },
+            h2026_snapshots_GC9: { hebdomadaires: [], interventions: [] }   // un autre groupe-cours : reste
+        }, { confirmReponse: true });
+
+        const fait = await win.supprimerFicheCoursAvecGarde('C1');
+
+        expect(fait).toBe(true);
+        expect(confirms[0]).toMatch(/h2026_snapshots_GC1 : captures hebdomadaires vides \(aucune semaine capturée\), retirées/);
+        expect('h2026_snapshots_GC1' in store).toBe(false);
+        expect('h2026_snapshots_GC9' in store).toBe(true);
+    });
+
+    it('D3 · #844 : refuser la confirmation laisse les captures vides en place', async () => {
+        const { win, store, journal } = charger({
+            cours: [FICHE],
+            h2026_groupesCours: [{ id: 'GC1', coursId: 'C1' }],
+            h2026_snapshots_GC1: { hebdomadaires: [], interventions: [] }
+        }, { confirmReponse: false });
+
+        expect(await win.supprimerFicheCoursAvecGarde('C1')).toBe(false);
+        expect(journal).toHaveLength(0);
+        expect('h2026_snapshots_GC1' in store).toBe(true);
+    });
+
+    it('D4 · #844 : les captures rangées sous l\'id du cours sont les siennes ; une intervention suffit à bloquer', async () => {
+        const vide = charger({ cours: [FICHE], h2026_snapshots_C1: { hebdomadaires: [], interventions: [] } }, { confirmReponse: true });
+        expect(await vide.win.supprimerFicheCoursAvecGarde('C1')).toBe(true);
+        expect('h2026_snapshots_C1' in vide.store).toBe(false);
+
+        const pleine = charger({ cours: [FICHE], h2026_snapshots_C1: { hebdomadaires: [], interventions: [{ id: 'I1' }] } });
+        expect(await pleine.win.supprimerFicheCoursAvecGarde('C1')).toBe(false);
+        expect(pleine.journal).toHaveLength(0);
+        expect(pleine.alertes.join(' ')).toMatch(/captures hebdomadaires : h2026_snapshots_C1/);
     });
 
     it('E · cas supprimable : refuser la confirmation n\'écrit rien', async () => {

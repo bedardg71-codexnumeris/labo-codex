@@ -3510,6 +3510,8 @@ async function appliquerPratiqueAuCours(pratiqueId) {
         alert('Fonction d\'application non disponible.');
         return;
     }
+    // #1140 (14 déc. 2026) : trimestre clos, refusé à voix haute avant toute écriture (modalités, groupe-cours).
+    if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle('groupesCours'), 'Appliquer la pratique au cours')) return;
 
     const succes = await appliquerConfigurationPratique(pratiqueId);
     if (!succes) {

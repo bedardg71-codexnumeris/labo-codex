@@ -429,7 +429,9 @@ async function _toutesClesStockage() {
  * @param {string} coursId
  * @returns {Promise<{fiches: Array, refs: Array, gcDependants: Array,
  *   porteDonnees: Array, risqueGC: Array, clesSnapshots: string[],
- *   pointeurVise: boolean}>}
+ *   clesSnapshotsVides: string[], pointeurVise: boolean}>}
+ *   `clesSnapshots` : les captures hebdomadaires qui PORTENT quelque chose (refus) ;
+ *   `clesSnapshotsVides` : celles qui n'ont aucune semaine ni intervention (#844 : elles partent avec la fiche).
  */
 async function recenserDependancesCours(coursId) {
     const magasin = db.getSync('cours', []) || [];
@@ -466,7 +468,7 @@ async function recenserDependancesCours(coursId) {
 
     // Ce que chaque groupe-cours dépendant porte réellement.
     const risqueGC = [];
-    const clesSnapshots = [];
+    const clesCaptures = [];
     for (const d of gcDependants) {
         d.nbEtu = 0; d.nbEval = 0; d.nbPres = 0;
         try {
@@ -479,13 +481,43 @@ async function recenserDependancesCours(coursId) {
         } catch (e) { /* comptage best-effort */ }
         if (d.nbEtu || d.nbEval || d.nbPres) risqueGC.push(d);
         const cleSnap = d.prefixe + 'snapshots_' + d.gc.id;
-        if (toutes.indexOf(cleSnap) !== -1) clesSnapshots.push(cleSnap);
+        if (toutes.indexOf(cleSnap) !== -1) clesCaptures.push(cleSnap);
+    }
+    // #844 (14 déc. 2026) : les captures rangées sous l'id du COURS lui-même (`obtenirIdContexteActif`
+    // retombe sur `infoCours.id` sans groupe-cours actif) sont aussi les siennes ; elles échappaient au recensement.
+    toutes.forEach(k => {
+        if ((k === 'snapshots_' + coursId || k.endsWith('_snapshots_' + coursId)) && clesCaptures.indexOf(k) === -1) clesCaptures.push(k);
+    });
+    // #844 : une capture VIDE n'est pas une donnée ; elle part avec la fiche. Une capture qui porte quelque chose bloque.
+    const clesSnapshots = [];
+    const clesSnapshotsVides = [];
+    for (const k of clesCaptures) {
+        let valeur;
+        try { valeur = await db.get(k, null); } catch (e) { valeur = undefined; }
+        (capturesSontVides(valeur) ? clesSnapshotsVides : clesSnapshots).push(k);
     }
 
     const infoCours = db.getSync('infoCours', null);
     const pointeurVise = !!(infoCours && (infoCours.id === coursId || infoCours.coursId === coursId));
 
-    return { fiches, refs, gcDependants, porteDonnees, risqueGC, clesSnapshots, pointeurVise };
+    return { fiches, refs, gcDependants, porteDonnees, risqueGC, clesSnapshots, clesSnapshotsVides, pointeurVise };
+}
+
+/**
+ * #844 (décision de Grégoire, 10 déc. 2026, 7 h 21) — une capture hebdomadaire est VIDE quand elle n'a ni semaine
+ * (`hebdomadaires`) ni intervention (`interventions`) : la structure que `initialiserModuleSnapshots` pose à
+ * l'ouverture d'un groupe-cours. Tout le reste compte comme une donnée, par prudence : une valeur illisible, une
+ * clé inconnue, une liste non vide.
+ * @param {*} valeur
+ * @returns {boolean}
+ */
+function capturesSontVides(valeur) {
+    if (valeur === null) return true;   // clé listée mais sans valeur
+    if (!valeur || typeof valeur !== 'object' || Array.isArray(valeur)) return false;
+    const connues = ['hebdomadaires', 'interventions', 'metadata'];
+    if (Object.keys(valeur).some(k => connues.indexOf(k) === -1)) return false;
+    const videOuAbsente = (l) => l === undefined || (Array.isArray(l) && l.length === 0);
+    return videOuAbsente(valeur.hebdomadaires) && videOuAbsente(valeur.interventions);
 }
 
 /**
@@ -533,7 +565,9 @@ async function supprimerFicheCoursAvecGarde(coursId) {
     const f = plan.fiches[0];
     const nom = (f.codeCours || f.sigle || f.code || coursId) + (f.nomCours ? ' — ' + f.nomCours : '');
 
-    const details = plan.refs.map(r => '· ' + r.cle + ' : ' + r.retire.length + ' groupe(s)-cours vide(s) retiré(s)');
+    const details = plan.refs.map(r => '· ' + r.cle + ' : ' + r.retire.length + ' groupe(s)-cours vide(s) retiré(s)')
+        // #844 : mots proposés, à relire par Grégoire avant fusion.
+        .concat(plan.clesSnapshotsVides.map(k => '· ' + k + ' : captures hebdomadaires vides (aucune semaine capturée), retirées'));
     // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('cours'))) return false;
     if (!confirm('Supprimer la fiche « ' + nom + ' » ?\n\n' +
@@ -552,6 +586,7 @@ async function supprimerFicheCoursAvecGarde(coursId) {
     // dernier. Tous les exemplaires portant cet id partent ensemble (les
     // doublons #442 ne doivent pas survivre à leur fiche).
     for (const r of plan.refs) { await db.set(r.cle, r.garde); }
+    for (const k of plan.clesSnapshotsVides) { await db.remove(k); }   // #844 : relues vides au second recensement
     const magasin = db.getSync('cours', []) || [];
     db.setSync('cours', magasin.filter(c => !(c && c.id === coursId)));
     if (window.annoncerEcritureUsager) window.annoncerEcritureUsager('cours');   // lot F : geste hors témoin (supprimer une fiche de cours)

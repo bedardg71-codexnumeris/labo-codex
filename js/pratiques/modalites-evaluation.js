@@ -50,6 +50,10 @@
      * @param {{discret?: boolean}} [options]
      */
     function _ecrire(modalites, options) {
+        // #1140 (14 déc. 2026) : un geste dans un trimestre clos est refusé à voix haute ; la migration,
+        // l'ouverture et le démo (`discret`) ne sont pas touchés.
+        if (!(options && options.discret) && window.refuserSiTrimestreClos &&
+            window.refuserSiTrimestreClos(cle('modalitesEvaluation'), 'Modifier les modalités d\'évaluation')) return false;
         db.setSync(cle('modalitesEvaluation'), modalites);
         if (!(options && options.discret) && window.annoncerEcritureUsager) {
             window.annoncerEcritureUsager(cle('modalitesEvaluation'));

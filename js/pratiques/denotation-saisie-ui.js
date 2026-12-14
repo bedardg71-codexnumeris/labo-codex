@@ -237,6 +237,7 @@
             justification: justification
         });
 
+        if (ok === null) return;   // #1140 : trimestre clos, le témoin l'a dit
         if (ok) {
             _notifSucces('Jugement enregistré.');
             recalculerGarde(da);

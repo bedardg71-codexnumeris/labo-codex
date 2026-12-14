@@ -311,14 +311,34 @@
     }
 
     /**
+     * #1140 (14 déc. 2026) — un geste sur les copies d'un trimestre CLOS est refusé à voix haute
+     * (le témoin dit « Non enregistré – ‹geste› : ce trimestre est clos… »), par le refus commun de
+     * modes.js. Les écritures de la machine (`discret` : migrations, purge, drapeau « exporté ») ne
+     * sont pas touchées : elles sont relevées au rapport. L'archivage des copies (#1028,
+     * `nettoyerFichiersArchives`) passe `archivage` : retirer les copies exportées d'un trimestre
+     * clos est son but. « Permission d'écriture » cochée laisse tout passer (modes.js).
+     * Appelée EN TÊTE de chaque geste, avant tout blob effacé ou écrit.
+     * @param {string} cleEcrite
+     * @param {string} geste - les mots du témoin
+     * @param {{discret?: boolean, archivage?: boolean}} [options]
+     * @returns {boolean} true si le geste est refusé
+     */
+    function _refuseSiClos(cleEcrite, geste, options) {
+        if (options && (options.discret || options.archivage)) return false;
+        return !!(window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cleEcrite, geste));
+    }
+
+    /**
      * Sauvegarde la liste des fichiers travaux
      * @param {Array} fichiers - Liste mise a jour
      * @param {{discret?: boolean}} [options] - voir _signalerSiGeste
      */
     function sauvegarderFichiersTravaux(fichiers, options) {
+        if (_refuseSiClos(cle('fichiersTravaux'), (options && options.geste) || 'Modifier les copies', options)) return false;
         db.setSync(cle('fichiersTravaux'), fichiers);
         _signalerSiGeste(cle('fichiersTravaux'), options);
         _recompterLesCopiesDuDemo();
+        return true;
     }
 
     /**
@@ -335,6 +355,7 @@
      * @returns {Object} Le fichier ajoute avec son ID
      */
     function ajouterFichierTravail(metadonnees) {
+        if (_refuseSiClos(cle('fichiersTravaux'), 'Importer une copie')) return null;   // #1140
         const fichiers = obtenirFichiersTravaux();
         const id = genererIdUnique('FT_');
 
@@ -388,7 +409,8 @@
      * @param {string} id - ID du fichier
      * @returns {Promise<boolean>} true si supprime
      */
-    async function supprimerFichierTravail(id) {
+    async function supprimerFichierTravail(id, options) {
+        if (_refuseSiClos(cle('fichiersTravaux'), 'Supprimer une copie', options)) return false;   // #1140, avant le blob
         // Supprimer le blob
         try {
             await supprimerBlob(id);
@@ -403,7 +425,7 @@
         const index = fichiers.findIndex(f => f.id === id);
         if (index !== -1) {
             fichiers.splice(index, 1);
-            sauvegarderFichiersTravaux(fichiers);
+            sauvegarderFichiersTravaux(fichiers, options && options.archivage ? { archivage: true } : undefined);
             return true;
         }
         return false;
@@ -499,8 +521,7 @@
 
         Object.assign(fichiers[idx], modifsSafe);
         fichiers[idx].dateModification = new Date().toISOString();
-        sauvegarderFichiersTravaux(fichiers);
-        return true;
+        return sauvegarderFichiersTravaux(fichiers) !== false;   // #1140 : false si le trimestre est clos
     }
 
     /**
@@ -534,9 +555,7 @@
             }
         }
 
-        if (compteur > 0) {
-            sauvegarderFichiersTravaux(fichiers, options);
-        }
+        if (compteur > 0 && sauvegarderFichiersTravaux(fichiers, options) === false) return 0;   // #1140
         return compteur;
     }
 
@@ -605,9 +624,7 @@
         }
 
         fichiers[idx].dateModification = new Date().toISOString();
-        sauvegarderFichiersTravaux(fichiers);
-
-        return true;
+        return sauvegarderFichiersTravaux(fichiers) !== false;   // #1140 : false si le trimestre est clos
     }
 
     /**
@@ -638,9 +655,7 @@
             compteur++;
         }
 
-        if (compteur > 0) {
-            sauvegarderFichiersTravaux(fichiers);
-        }
+        if (compteur > 0 && sauvegarderFichiersTravaux(fichiers) === false) return 0;   // #1140
         return compteur;
     }
 
@@ -931,8 +946,10 @@
      * @param {{discret?: boolean}} [options] - voir _signalerSiGeste
      */
     function sauvegarderAnnotations(annotations, options) {
+        if (_refuseSiClos(cle('annotationsTravaux'), 'Modifier les annotations', options)) return false;   // #1140
         db.setSync(cle('annotationsTravaux'), annotations);
         _signalerSiGeste(cle('annotationsTravaux'), options);
+        return true;
     }
 
     /**
@@ -1026,9 +1043,11 @@
      * @param {{discret?: boolean}} [options] - voir _signalerSiGeste
      */
     function sauvegarderCorbeille(corbeille, options) {
+        if (_refuseSiClos(cle('corbeilleFichiers'), 'Modifier la corbeille', options)) return false;   // #1140
         db.setSync(cle('corbeilleFichiers'), corbeille);
         _signalerSiGeste(cle('corbeilleFichiers'), options);
         _recompterLesCopiesDuDemo();
+        return true;
     }
 
     /**
@@ -1062,6 +1081,7 @@
     function deplacerEnCorbeilleLot(ids) {
         const voulus = new Set(ids || []);
         if (voulus.size === 0) return 0;
+        if (_refuseSiClos(cle('corbeilleFichiers'), 'Mettre à la corbeille')) return 0;   // #1140
         const fichiers = obtenirFichiersTravaux();
         const dateSuppression = new Date().toISOString();
         const restants = [];
@@ -1088,6 +1108,7 @@
      * @returns {boolean} true si restauré
      */
     function restaurerDeCorbeille(id) {
+        if (_refuseSiClos(cle('corbeilleFichiers'), 'Restaurer de la corbeille')) return false;   // #1140
         const corbeille = obtenirCorbeilleComplete();
         const index = corbeille.findIndex(f => f.id === id);
         if (index === -1) return false;
@@ -1113,6 +1134,7 @@
      * @returns {Promise<boolean>}
      */
     async function supprimerDefinitivement(id) {
+        if (_refuseSiClos(cle('corbeilleFichiers'), 'Supprimer définitivement')) return false;   // #1140, avant le blob
         // Supprimer le blob
         try {
             await supprimerBlob(id);
@@ -1159,6 +1181,9 @@
      * @returns {Promise<number>} Nombre de fichiers purgés
      */
     async function purgerCorbeilleExpiree() {
+        // #1140 (14 déc. 2026, décision de Grégoire, 5 h 58) : ouvrir un trimestre CLOS épargne sa corbeille.
+        // C'était la seule écriture sans geste qui détruisait une donnée d'élève (copies et annotations).
+        if (typeof estTrimestreArchive === 'function' && estTrimestreArchive()) return 0;   // global (trimestres.js)
         const corbeille = obtenirCorbeilleComplete();
         const maintenant = Date.now();
         const expirees = [];
@@ -1216,6 +1241,7 @@
             return 0;
         }
         if (fichiers.length === 0) return 0;
+        if (_refuseSiClos(cle('corbeilleFichiers'), 'Vider la corbeille')) return 0;   // #1140, avant les blobs
 
         const aDetruire = new Set(fichiers.map(f => f.id));
 
@@ -1427,7 +1453,7 @@
                 continue;
             }
             try {
-                if (await supprimerFichierTravail(id)) supprimes++;
+                if (await supprimerFichierTravail(id, { archivage: true })) supprimes++;   // #1140 : permis en trimestre clos
             } catch (e) {
                 console.warn(`[Travaux-Stockage] Erreur nettoyage ${id}:`, e);
             }
