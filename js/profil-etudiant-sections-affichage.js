@@ -2344,6 +2344,10 @@ const SECTIONS_PROFIL = [
       contenu: (da) => genererSectionProgression(da) },
     { id: 'performance',    libelle: 'Développement des habiletés', titre: 'Développement des habiletés', infobulle: 'profil-habiletes',      aide: 'performance',    pref: 'developpementVisible',
       contenu: (da) => genererSectionPerformance(da) },
+    // Lot A de la 1.275 (14 déc. 2026) : « Traces d'apprentissage », dans toutes les pratiques, à la place de l'onglet
+    // « Gestes cognitifs ». Visible dès qu'une catégorie de tampons est « d'observation » (js/traces-apprentissage.js).
+    { id: 'traces',         libelle: 'Traces d’apprentissage',      titre: 'Traces d’apprentissage',      infobulle: '',                      aide: null,             pref: 'tracesActif',
+      contenu: (da) => window.TracesApprentissage.panneau(da) },
     { id: 'accompagnement', libelle: 'Accompagnement',              titre: 'Accompagnement',              infobulle: 'profil-accompagnement', aide: null,             pref: 'activerRai',
       contenu: (da) => genererSectionAccompagnement(da) },
     { id: 'travaux',        libelle: 'Travaux soumis',              titre: 'Travaux soumis',              infobulle: 'profil-travaux',        aide: null,             pref: null,
@@ -2368,7 +2372,10 @@ function _lirePrefsProfil() {
                                   && window.denotationSaisie.estActive()),
         // Lots 3 et 4 « Par standards » : section « Cibles » visible seulement quand la pratique active est par standards.
         ciblesActif:          !!(window.ProfilCibles && typeof window.ProfilCibles.estActive === 'function'
-                                  && window.ProfilCibles.estActive())
+                                  && window.ProfilCibles.estActive()),
+        // Lot A de la 1.275 : « Traces d'apprentissage », dès qu'une catégorie de tampons est d'observation.
+        tracesActif:          !!(window.TracesApprentissage && typeof window.TracesApprentissage.estActive === 'function'
+                                  && window.TracesApprentissage.estActive())
     };
 }
 
@@ -3928,8 +3935,7 @@ function genererSectionPerformance(da) {
     if (!portfolio) {
         return genererOngletsDeveloppement(da, {
             criteres: graphiqueCriteres,
-            forcesDefis: barresSRPNF,
-            gestesCognitifs: genererConteneurGestesCognitifs(da)
+            forcesDefis: barresSRPNF
         });
     }
 
@@ -3939,8 +3945,7 @@ function genererSectionPerformance(da) {
     if (tousLesArtefactsPortfolio.length === 0) {
         return genererOngletsDeveloppement(da, {
             criteres: graphiqueCriteres,
-            forcesDefis: barresSRPNF,
-            gestesCognitifs: genererConteneurGestesCognitifs(da)
+            forcesDefis: barresSRPNF
         });
     }
 
@@ -4048,7 +4053,7 @@ ${noteLue ? `
 
             <hr class="profil-separateur">
 
-            <!-- Onglets Critères / Forces et défis / Gestes cognitifs (avril 2026) -->
+            <!-- Onglets Critères / Forces et défis (avril 2026 ; « Gestes cognitifs » retiré au lot A de la 1.275) -->
             ${genererOngletsDeveloppement(da, {
                 criteres: graphiqueCriteres,
                 forcesDefis: `
@@ -4056,8 +4061,7 @@ ${noteLue ? `
                 <div style="margin: 20px 0;">
                 ${_genererBlocForcesDefisSRPNF(da)}
                 </div>
-                `,
-                gestesCognitifs: genererConteneurGestesCognitifs(da)
+                `
             })}
 
     </div>

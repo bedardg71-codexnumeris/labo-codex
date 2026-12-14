@@ -189,12 +189,9 @@ describe('profil-etudiant — régression refactoring 2026-mai (canari + sentine
             // Zone Diagnostics — 8 exports (session B 18 mai 2026 : tous promus window.X ;
             // #824, 11 sept. 2026 : `genererDiagnosticCriteres` / `SRPNF` / `Generique` retirées,
             // aucun appelant — voir le commentaire de retrait dans `js/profil-etudiant-diagnostics.js`)
+            // Lot A de la 1.275 (14 déc. 2026) : les quatre blocs RLO retirés avec le profil « Gestes cognitifs ».
             '_genererBarresSRPNF',
-            'genererBlocProfilRLO',
-            'genererConteneurGestesCognitifs',
-            'genererNoteRLO',
             'genererOngletsDeveloppement',
-            'genererBlocEvolutionRLO',
             // changerOngletDeveloppement : déjà listé ci-dessus (zone Sections affichage)
             // Zone Navigation (résidu) — 2 exports
             'naviguerVersIntervention',

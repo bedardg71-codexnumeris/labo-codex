@@ -140,14 +140,13 @@ test.describe('Le jeu fourni « Opérations » se dessine partout (un espace neu
         await expect(texte('action-ouverture'), 'jamais rangée : la phrase fournie').toHaveValue(OPERATIONS[2][2]);
     });
 
-    test('la palette d’Annoter : « Opérations » et ses six tuiles, images chargées et visibles, quand la préférence « Observation des actions » est allumée', async ({ page }) => {
+    // ↻ #1316, lot A de la 1.275 (14 déc. 2026) : la préférence « Observation des actions » est retirée ; « Opérations »
+    // paraît dans la palette d'un espace neuf, pour tout le monde.
+    test('la palette d’Annoter : « Opérations » et ses six tuiles, images chargées et visibles, dans un espace neuf', async ({ page }) => {
         const suivi = await ouvrirCopie(page, origine + '/index.html');
         await modeClair(page);
         const tuile = (id) => page.locator(`.travaux-autocollant-item[data-param="${id}"]`).first();
-        // MESURÉ : dans un espace neuf, la préférence est éteinte et la palette ne montre pas la catégorie.
-        await expect(tuile('action-reperage')).toHaveCount(0);
-        for (const id of MANQUES) await expect(tuile(id), 'les trois manques, eux, sont sous « Observations » : visibles sans la préférence').toHaveCount(1);
-        await page.evaluate(() => { window.definirPreference('activerActionsRLO', true); window.travauxOutils.rechargerTamponsPersonnalises(); });
+        for (const id of MANQUES) await expect(tuile(id), 'les trois manques sont sous « Observations »').toHaveCount(1);
         for (const [id, nom] of OPERATIONS) {
             await expect(tuile(id)).toHaveCount(1);
             await expect(tuile(id).locator('.travaux-autocollant-nom')).toHaveText(nom);

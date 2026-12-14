@@ -2023,8 +2023,27 @@
         'snapshots_hebdomadaires était vide dans tout fichier d\'avant 1.4 (défaut de lecture) : son absence n\'y veut rien dire. Une capture garde les valeurs du jour où elle a été prise : son P peut inclure une copie déclarée non recevable ensuite. Une même semaine peut sortir sous plusieurs contexte_capture.',
         // Décision de Grégoire du 8 déc. 2026 (point 3) : aucune réécriture automatique des captures ; le fichier le dit.
         'Les captures hebdomadaires gardent leurs valeurs : l\'export ne les recalcule pas. Si des copies ont été déclarées non recevables depuis, cliquer « Recalculer les captures » (Réglages › Captures et recherche) avant d\'exporter.',
-        // Décision de Grégoire du 8 déc. 2026 (point 4).
+        // Décision de Grégoire du 8 déc. 2026 (point 4). ↻ 1.5 : profilsRLO est retiré ; la même règle vaut pour tracesApprentissage.
         'Une copie non recevable part aussi sans ses gestes d\'annotation : dans profilsRLO, actions et ratios_cognitifs à null ; seule la mention observe reste.'
+    ]);
+
+    /**
+     * FORMAT 1.5 (lot A de la 1.275, 14 déc. 2026, décisions Q4 et Q5 de Grégoire) : « Traces d'apprentissage ».
+     * Les listes `champs_retires`, `champs_ajoutes` et `notes_format` sont CUMULATIVES depuis 1.3 : un lecteur d'un format
+     * plus ancien y trouve tout ce qui a changé depuis le sien.
+     */
+    const CHAMPS_RETIRES_AU_FORMAT_1_5 = Object.freeze([
+        'profilsRLO'
+    ]);
+    const CHAMPS_AJOUTES_AU_FORMAT_1_5 = Object.freeze([
+        'tracesApprentissage'
+    ]);
+    const NOTES_DU_FORMAT_1_5 = Object.freeze([
+        'profilsRLO (Repérage, Liaison, Ouverture : six tampons fixes, compte figé à l\'enregistrement de l\'évaluation) est retiré. tracesApprentissage le remplace : les tampons des catégories que l\'enseignant·e dit « d\'observation », quels qu\'ils soient, comptés sur l\'annotation telle qu\'elle est au moment de l\'export. Les deux ne se comparent pas.',
+        'tracesApprentissage.tampons est le catalogue des colonnes : chaque tampon suivi (identifiant, nom, catégorie, critère déclaré). retire : true = un tampon supprimé, gardé sous son dernier nom. Chaque copie porte un compte pour CHAQUE tampon du catalogue (0 compris).',
+        'tracesApprentissage.copies : une entrée par évaluation, comme observations.evaluations. observe : false = aucune annotation trouvée pour la copie (ce n\'est pas « zéro tampon »). Une copie non recevable part avec observe et sans ses comptes (comptes à null).',
+        'tracesApprentissage.hors_copie : en « Par standards », les tampons inscrits à l\'écran Observer, par élève, en observation et en conversation. Ceux qu\'on inscrit pour une production n\'y sont pas : ce sont les tampons des copies, déjà comptés.',
+        'Sans catégorie d\'observation choisie, tracesApprentissage part avec des listes vides : aucun tampon n\'était suivi.'
     ]);
 
     /**
@@ -2188,13 +2207,16 @@
                     //     `contexte_capture`.
                     //   - #584, ajout : `seuil_minimal_reussite` et `seuil_maitrise` sur chaque échelle (le code du
                     //     niveau, `null` quand le repère n'est pas posé).
-                    version_format: '1.4',
+                    //   1.5 (lot A de la 1.275, 14 déc. 2026) : `profilsRLO` RETIRÉ (dit dans `meta.champs_retires`) ;
+                    //     `tracesApprentissage` AJOUTÉ (les tampons des catégories d'observation, par copie et hors copie).
+                    //     Les anciens relevés `actionsRLO` restent dans les évaluations, ni lus ni exportés (Q5).
+                    version_format: '1.5',
                     // #584 (« à dire dans le fichier lui-même ») et #1074 : ce qu'un lecteur doit savoir pour ne pas
                     // lire une absence comme une mesure. Avant 1.4, les deux repères n'étaient pas exportés : leur
                     // absence d'un fichier ancien ne veut pas dire « aucun repère posé ».
-                    champs_retires: CHAMPS_RETIRES_DE_L_EXPORT_ANONYMISE.slice(),
-                    champs_ajoutes: CHAMPS_AJOUTES_AU_FORMAT_1_4.slice(),
-                    notes_format: NOTES_DU_FORMAT_1_4.slice(),
+                    champs_retires: CHAMPS_RETIRES_DE_L_EXPORT_ANONYMISE.concat(CHAMPS_RETIRES_AU_FORMAT_1_5),
+                    champs_ajoutes: CHAMPS_AJOUTES_AU_FORMAT_1_4.concat(CHAMPS_AJOUTES_AU_FORMAT_1_5),
+                    notes_format: NOTES_DU_FORMAT_1_4.concat(NOTES_DU_FORMAT_1_5),
                     date_export: new Date().toISOString(),
                     trimestre: {
                         id: trimestre.id,
@@ -2475,14 +2497,8 @@
                 }
             };
 
-            // 6bis. Profils RLO — conditionnel au toggle `activerActionsRLO`
-            // (étape 9 du chantier RLO, spec SPEC-EXPORT-GRAPHIQUE-RLO.md)
-            if (typeof obtenirPreference === 'function' &&
-                obtenirPreference('activerActionsRLO') === true) {
-                exportData.profilsRLO = construireProfilsRLO(
-                    evaluations, productions, daVersAnonyme
-                );
-            }
+            // 6bis. Traces d'apprentissage (format 1.5, lot A de la 1.275) : remplace `profilsRLO`. Toujours présent.
+            exportData.tracesApprentissage = construireTracesApprentissage(evaluations, productions, daVersAnonyme);
 
             // 7. Générer et télécharger le fichier anonymisé
             const jsonAnonyme = JSON.stringify(exportData, null, 2);
@@ -2618,7 +2634,7 @@
     }
 
     /**
-     * Les productions que l'export recherche nomme « artefacts » (`contexte.artefacts`, `numero_artefact` des profils RLO).
+     * Les productions que l'export recherche nomme « artefacts » (`contexte.artefacts`, `numero_artefact` des traces d'apprentissage).
      * Lot 2 des standards sans portfolio (29 oct. 2026) : en standards, le pool de la note (`obtenirIdsPoolStdDuCorpus`),
      * sans les productions diagnostiques (#1055, comme `performance_par_critere`) ; avant, les seuls « Artefact », et une
      * pratique sans artefacts exportait une liste vide. Hors standards, les « Artefact », comme avant. Aucune clé ne change.
@@ -2635,89 +2651,100 @@
     }
 
     /**
-     * Construit la section `profilsRLO` de l'export recherche.
+     * Construit la section `tracesApprentissage` de l'export recherche (format 1.5, lot A de la 1.275).
      *
-     * Produit une entrée par évaluation qui contient le champ `actionsRLO`,
-     * que celui-ci soit `null` (artefact non observé) ou peuplé. Les
-     * évaluations sans champ `actionsRLO` sont ignorées (pas de donnée
-     * disponible — on ne suppose rien).
+     * Le catalogue (`tampons`) : chaque tampon suivi offert à l'écran (`tamponsDObservation`), plus ceux qu'une copie ou
+     * une inscription porte (masqués, retirés). Une entrée par ÉVALUATION (`copies`), comme `observations.evaluations` et
+     * comme l'ancien `profilsRLO` : l'annotation de sa copie est lue EN DIRECT (`trouverFichierPourEvaluation`), et chaque
+     * tampon du catalogue y a son compte (0 compris). Hors copie (`hors_copie`) : par élève, les tampons inscrits en
+     * observation et en conversation (« Par standards »). Sans catégorie d'observation : des listes vides.
      *
-     * @param {Array} evaluations - Évaluations du trimestre actif
+     * @param {Array} evaluations - Évaluations du trimestre actif (élèves supprimés déjà écartés)
      * @param {Array} productions - Productions du trimestre actif
      * @param {Object} daVersAnonyme - Table DA → ID anonyme (SHA-256 tronqué)
-     * @returns {Array} Liste des profils RLO (vide si aucune évaluation qualifie)
+     * @returns {{categories_suivies: Array, tampons: Array, copies: Array, hors_copie: Array}}
      */
-    function construireProfilsRLO(evaluations, productions, daVersAnonyme) {
-        // Numéro d'artefact = ordre chronologique par date d'échéance
-        const artefactsPortfolio = productionsNommeesArtefacts(productions);
-        const artefactsOrdonnes = artefactsPortfolio.slice().sort((a, b) => {
+    function construireTracesApprentissage(evaluations, productions, daVersAnonyme) {
+        const outils = window.travauxOutils, T = window.TracesApprentissage;
+        const vide = { categories_suivies: [], tampons: [], copies: [], hors_copie: [] };
+        if (!outils || typeof outils.tamponSuivi !== 'function' || !T) return vide;
+        const categories = outils.nomsCategoriesObservation();
+        if (categories.length === 0) return vide;
+
+        const catalogue = new Map();
+        const auCatalogue = (t) => {
+            if (!catalogue.has(t.id)) catalogue.set(t.id, { id: t.id, nom: t.nom, categorie_id: t.categorieId, categorie_nom: t.categorieNom,
+                critere: t.critere || '', retire: !!t.retire });
+        };
+        (typeof outils.tamponsDObservation === 'function' ? outils.tamponsDObservation() : []).forEach(auCatalogue);
+
+        // Numéro d'artefact = ordre chronologique par date d'échéance (la règle de l'ancien `profilsRLO`).
+        const artefactsOrdonnes = productionsNommeesArtefacts(productions).slice().sort((a, b) => {
             const da = obtenirDateEcheance(a.id, productions) || '';
             const db = obtenirDateEcheance(b.id, productions) || '';
             return String(da).localeCompare(String(db));
         });
         const numeroArtefact = {};
-        artefactsOrdonnes.forEach((art, idx) => {
-            numeroArtefact[art.id] = idx + 1;
-        });
+        artefactsOrdonnes.forEach((art, idx) => { numeroArtefact[art.id] = idx + 1; });
 
-        const arrondir = v => Math.round(v * 10) / 10;
-        const profils = [];
-
+        const resolution = window.travauxResolution, stockage = window.travauxStockage;
+        const lus = [];
         for (const e of evaluations) {
             if (!daVersAnonyme[e.etudiantDA]) continue;
-            if (!('actionsRLO' in e)) continue;
+            const fichier = (resolution && stockage) ? resolution.trouverFichierPourEvaluation(e) : null;
+            const annotation = fichier ? stockage.obtenirAnnotationFichier(fichier.id) : null;
+            const comptes = annotation ? T.compterAnnotation(annotation, outils.tamponSuivi) : null;
+            if (comptes) comptes.forEach(({ tampon }) => auCatalogue(tampon));
+            lus.push({ e, comptes });
+        }
 
-            const rlo = e.actionsRLO;
+        const daAnonymes = Object.keys(daVersAnonyme);
+        const I = window.InscriptionsCibles;
+        const inscriptions = (I && typeof I.lireToutes === 'function') ? I.lireToutes() : [];
+        const horsCopie = [];
+        if (inscriptions.length) {
+            daAnonymes.forEach(da => {
+                const t = T.calculer({ da, fichiers: [], annotations: [], inscriptions, inscrits: I, lireTampon: outils.tamponSuivi,
+                    categories: categories.map(c => c.id) });
+                if (t.total === 0) return;
+                const parOrigine = { observation: {}, conversation: {} };
+                t.tampons.forEach(x => {
+                    auCatalogue(x);
+                    if (x.observation) parOrigine.observation[x.id] = x.observation;
+                    if (x.conversation) parOrigine.conversation[x.id] = x.conversation;
+                });
+                horsCopie.push({ id_etudiant: daVersAnonyme[da], observation: parOrigine.observation, conversation: parOrigine.conversation });
+            });
+        }
+
+        const ids = Array.from(catalogue.keys());
+        const copies = lus.map(({ e, comptes }) => {
             const prod = productions.find(p => p.id === e.productionId) || {};
-            const entry = {
+            const nonRecevable = statutNonRecevable(e);
+            let colonnes = null;
+            // #1249 (décision du 8 déc. 2026, point 4) : une copie non recevable part sans ses gestes d'annotation.
+            if (comptes && !nonRecevable) {
+                colonnes = {};
+                ids.forEach(id => { colonnes[id] = comptes.has(id) ? comptes.get(id).n : 0; });
+            }
+            return {
                 id_etudiant: daVersAnonyme[e.etudiantDA],
                 id_artefact: e.productionId,
                 numero_artefact: numeroArtefact[e.productionId] || null,
                 type_artefact: prod.titre || prod.type || '',
-                // #1249 : même règle que `observations.evaluations` — le statut part, le niveau non.
-                non_recevable: statutNonRecevable(e),
-                niveau_final: statutNonRecevable(e) ? null : (e.niveauFinal || null),
-                observe: rlo !== null && rlo !== undefined,
-                actions: null,
-                ratios_cognitifs: null
+                non_recevable: nonRecevable,
+                niveau_final: nonRecevable ? null : (e.niveauFinal || null),
+                observe: comptes !== null,
+                comptes: colonnes
             };
+        });
 
-            // #1249, décision de Grégoire du 8 déc. 2026 (point 4) : les gestes d'annotation d'une copie non recevable
-            // ne partent pas non plus (`actions` et `ratios_cognitifs` restent à null) ; seule la mention `observe` reste.
-            if (entry.observe && !entry.non_recevable) {
-                const reperage  = rlo.reperage  || 0;
-                const liaison   = rlo.liaison   || 0;
-                const ouverture = rlo.ouverture || 0;
-                const incertain = rlo.incertain || 0;
-                const incomplet = rlo.incomplet || 0;
-                const inexact   = rlo.inexact   || 0;
-                const totalCog  = reperage + liaison + ouverture;
-                const totalDif  = incertain + incomplet + inexact;
-
-                entry.actions = {
-                    gestes_cognitifs: {
-                        reperage, liaison, ouverture, total: totalCog
-                    },
-                    gestes_en_difficulte: {
-                        incertain, incomplet, inexact, total: totalDif
-                    },
-                    total_general: totalCog + totalDif
-                };
-                entry.ratios_cognitifs = totalCog > 0 ? {
-                    reperage_pct:  arrondir((reperage  / totalCog) * 100),
-                    liaison_pct:   arrondir((liaison   / totalCog) * 100),
-                    ouverture_pct: arrondir((ouverture / totalCog) * 100)
-                } : {
-                    reperage_pct: 0.0,
-                    liaison_pct: 0.0,
-                    ouverture_pct: 0.0
-                };
-            }
-
-            profils.push(entry);
-        }
-
-        return profils;
+        return {
+            categories_suivies: categories.map(c => ({ id: c.id, nom: c.nom })),
+            tampons: Array.from(catalogue.values()),
+            copies,
+            hors_copie: horsCopie
+        };
     }
 
     /**

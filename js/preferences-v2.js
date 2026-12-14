@@ -91,11 +91,6 @@
             solo.checked = obtenirPreference('afficherDescriptionsSOLO') !== false;
         }
 
-        const actionsRlo = document.getElementById('v2-pref-actions-rlo');
-        if (actionsRlo) {
-            actionsRlo.checked = obtenirPreference('activerActionsRLO') === true;
-        }
-
         const graphiques = document.getElementById('v2-pref-graphiques');
         if (graphiques) {
             graphiques.checked = obtenirPreference('afficherGraphiques') !== false;
@@ -317,7 +312,6 @@
         // Préférences utilisateur : via l'API centralisée
         definir('activerRai', document.getElementById('v2-pref-rai')?.checked !== false);
         definir('afficherDescriptionsSOLO', document.getElementById('v2-pref-solo')?.checked !== false);
-        definir('activerActionsRLO', document.getElementById('v2-pref-actions-rlo')?.checked === true);
         // ⛔ #806 — LE DEUXIÈME CHEMIN QUI EFFAÇAIT LE CHOIX DE GRÉGOIRE.
         // `sauvegarderPreferencesV2` écrit TOUT le panneau à chaque `change` de
         // N'IMPORTE LEQUEL de ses contrôles. Le `|| ''` transformait donc un
@@ -347,9 +341,9 @@
         definir('chronoEvaluation', document.getElementById('v2-pref-chrono-eval')?.checked === true);
         definir('sisDefaut', document.getElementById('v2-pref-sis')?.value || 'lea');
 
-        // Les toggles `activerActionsRLO` (catégorie `action`) et
-        // `afficherDescriptionsSOLO` (catégorie `comprehension`) régissent
-        // l'affichage de catégories dans la palette de tampons. Rafraîchir la
+        // Le toggle `afficherDescriptionsSOLO` (catégorie `comprehension`) régit
+        // l'affichage d'une catégorie dans la palette de tampons (`activerActionsRLO`,
+        // qui régissait `action`, est retiré au lot A de la 1.275). Rafraîchir la
         // palette si elle est ouverte (no-op si la palette n'est pas rendue — DOM-safe).
         if (typeof travauxOutils !== 'undefined' && travauxOutils.rafraichirPalettesApresPersonnalisation) {
             travauxOutils.rafraichirPalettesApresPersonnalisation();

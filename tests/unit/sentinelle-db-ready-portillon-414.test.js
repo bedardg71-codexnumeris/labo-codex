@@ -280,8 +280,8 @@ describe('#414 · cliquet — un seul endroit sait attendre la DB', () => {
         // se redétache du portillon, elle redevient silencieusement morte.
         const attendus = [
             ['preferences.js', 'migrerPreferencesV3'],
-            ['travaux-outils.js', 'migrerIdsActionsRLO'],
-            ['actions-rlo.js', 'migrerActionsRLOEvaluations']
+            ['travaux-outils.js', 'migrerIdsActionsRLO']
+            // ['actions-rlo.js', 'migrerActionsRLOEvaluations'] : retirée avec le module au lot A de la 1.275 (14 déc. 2026).
         ];
         for (const [fichier, fonction] of attendus) {
             const code = readFileSync(path.join(dossierJs, fichier), 'utf8');

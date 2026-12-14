@@ -2708,6 +2708,9 @@ var LIBELLES_DES_CLES = {
     // Tampons d'observation, lot 1 (24 nov. 2026) : une DONNÉE, pas un réglage de l'appareil (elle n'est pas dans
     // REGLAGES_DE_L_APPAREIL). Mots acceptés par Grégoire le 24 nov. 2026 (TEXTES-2026-11-24-tampons-observation-lot-1.md).
     categoriesObservation: { nom: 'tes catégories de tampons d\'observation', ou: 'Annotation › Tampons', unite: 'catégorie' },
+    // Lot A de la 1.275 (14 déc. 2026) : les tampons à soi supprimés, gardés sous leur dernier nom (traces d'apprentissage).
+    // Une DONNÉE (hors REGLAGES_DE_L_APPAREIL). Mots PROPOSÉS (TEXTES-2026-12-14-traces-apprentissage.md, T13).
+    tamponsRetires: { nom: 'les noms de tes tampons supprimés', ou: 'Annotation › Tampons', unite: 'tampon', entrees: _nomDuTampon },
     brouillonDissection: { nom: 'ta grille en cours dans « Apporter mon matériel »', titre: 'Ta grille en cours',
         ou: 'Conception › Apporter mon matériel', cote: _coteDeLaGrilleEnCours },
     // Lot « Le devis ministériel » (28 nov. 2026) : la réserve des devis numérisés, une liste à `id` (la fusion la

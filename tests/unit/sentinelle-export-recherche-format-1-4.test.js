@@ -136,23 +136,15 @@ describe('#1249 — une copie non recevable part avec son statut, sans ses nivea
         expect(perf[DA.BOREAL].rigueur).toMatchObject({ nb_evaluations: 1, nb_I: 1, nb_M: 0 });
     });
 
-    it('profils RLO (quand ils partent) : même règle, le statut sans le niveau', async () => {
+    // ↻ Lot A de la 1.275 (14 déc. 2026, format 1.5) : `profilsRLO` est retiré ; `tracesApprentissage` le remplace, avec la
+    // même règle pour une copie non recevable (le statut sans le niveau, `observe` sans les comptes). Ses essais :
+    // sentinelle-traces-apprentissage-lot-a-1-275.test.js.
+    it('`profilsRLO` ne part plus, même avec l\'ancienne préférence rangée ; le retrait est dit', async () => {
         const sortie = await exporter(storeDuBanc(), { activerActionsRLO: true });
-        const profils = Object.fromEntries(sortie.fichier.profilsRLO.map((p) => [sortie.da(p.id_etudiant) + '/' + p.id_artefact, p]));
-        expect(profils[DA.ALICE + '/P2']).toMatchObject({ non_recevable: 'plagiat', niveau_final: null, observe: true });
-        expect(profils[DA.CHLOE + '/P1']).toMatchObject({ non_recevable: null, niveau_final: 'I' });
-    });
-
-    it('profils RLO : une copie non recevable part sans ses gestes d\'annotation, seule `observe` reste (décision du 8 déc.)', async () => {
-        const sortie = await exporter(storeDuBanc(), { activerActionsRLO: true });
-        const profils = Object.fromEntries(sortie.fichier.profilsRLO.map((p) => [sortie.da(p.id_etudiant) + '/' + p.id_artefact, p]));
-        // Alice, P2 : plagiat, annotée (repérage 2, liaison 1) ; rien de ses gestes ne part.
-        expect(profils[DA.ALICE + '/P2']).toEqual(expect.objectContaining({ observe: true, actions: null, ratios_cognitifs: null }));
-        // Témoin : Chloé, P1, recevable et annotée, garde ses gestes.
-        expect(profils[DA.CHLOE + '/P1'].actions.gestes_cognitifs).toMatchObject({ reperage: 1, total: 1 });
-        expect(profils[DA.CHLOE + '/P1'].ratios_cognitifs).toMatchObject({ reperage_pct: 100 });
-        // Aucune trace des gestes de la copie plagiée ailleurs dans les profils.
-        expect(JSON.stringify(profils[DA.ALICE + '/P2'])).not.toContain('reperage');
+        expect('profilsRLO' in sortie.fichier).toBe(false);
+        expect(sortie.fichier.meta.champs_retires).toContain('profilsRLO');
+        // Les relevés `actionsRLO` restent dans les évaluations rangées (Q5) : rien d'eux ne part.
+        expect(sortie.texte).not.toContain('reperage');
     });
 });
 
@@ -187,7 +179,8 @@ describe('#1074 — le programme, les services adaptés et les résultats ultér
         expect(fichier.meta.champs_retires).toEqual([
             'observations.etudiants[].profil.programme',
             'observations.etudiants[].profil.services_adaptes',
-            'observations.etudiants[].resultats_ulterieurs'
+            'observations.etudiants[].resultats_ulterieurs',
+            'profilsRLO'   // ↻ format 1.5 (lot A de la 1.275) : les listes de `meta` sont cumulatives depuis 1.3
         ]);
     });
 
@@ -325,9 +318,9 @@ describe('#584 — les deux repères partent avec chaque échelle', () => {
 });
 
 describe('le format : 1.4, et un lecteur du format 1.3 ne casse pas', () => {
-    it('`version_format` vaut 1.4 et le fichier nomme ce que 1.4 ajoute', async () => {
+    it('`version_format` vaut 1.5 (↻ lot A de la 1.275) et le fichier nomme encore ce que 1.4 ajoute', async () => {
         const { fichier } = await exporter();
-        expect(fichier.meta.version_format).toBe('1.4');
+        expect(fichier.meta.version_format).toBe('1.5');
         expect(fichier.meta.champs_ajoutes).toEqual(expect.arrayContaining([
             'contexte.echelles[].seuil_minimal_reussite', 'contexte.echelles[].seuil_maitrise',
             'observations.evaluations[].non_recevable', 'calculs.snapshots_hebdomadaires[].contexte_capture']));
@@ -361,7 +354,8 @@ describe('le format : 1.4, et un lecteur du format 1.3 ne casse pas', () => {
         fichier.calculs.snapshots_hebdomadaires.forEach((s) => s.indices_par_etudiant.forEach((l) => sortie.push(s.semaine, s.date, l.A, l.C, l.P)));
         fichier.calculs.indices_finaux.forEach((l) => sortie.push(l.A_final, l.C_final, l.P_final, l.note_constructible));
         fichier.calculs.performance_par_critere.forEach((p) => Object.keys(p).forEach((c) => sortie.push(p[c] && p[c].nb_PS)));
-        fichier.profilsRLO.forEach((p) => sortie.push(p.niveau_final, p.observe));
+        // `profilsRLO` n'a jamais été garanti (absent sans l'option « Observation des actions ») : un lecteur 1.3 le gardait.
+        (fichier.profilsRLO || []).forEach((p) => sortie.push(p.niveau_final, p.observe));
         return sortie;
     };
 

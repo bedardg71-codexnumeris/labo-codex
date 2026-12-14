@@ -1,0 +1,79 @@
+/* ============================================================================
+   LES TRACES D'APPRENTISSAGE — lot A de la 1.275 (14 déc. 2026)
+   La section du profil (js/traces-apprentissage.js). Elle reprend les pièces de la section « Cibles » :
+   `.pc-titre`, `.tc-aide`, `.pc-defilement`, `.tc-tampon` (css/tableau-cibles.css) et `.tableau` (styles.css).
+   ============================================================================ */
+
+.ta-panneau {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ta-panneau > .tc-aide {
+    margin: 0;
+}
+
+.ta-sous-titre {
+    margin: 0 0 8px;
+    color: var(--texte-principal);
+    font-size: 1rem;
+}
+
+.ta-tableau {
+    margin: 0;
+}
+
+/* Le nom d'un tampon se lit sur la surface, pas dans l'en-tête plein du tableau commun. */
+.ta-tableau tbody th[scope="row"] {
+    background: transparent;
+    color: var(--texte-principal);
+    font-weight: 400;
+    text-align: left;
+}
+
+.ta-tableau .ta-critere th {
+    background: var(--surface-conteneur);
+    color: var(--texte-secondaire);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.ta-nombre {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* En tête de colonne (par production), la pastille du tampon reste lisible sur le fond plein de l'en-tête, dans les deux
+   thèmes : le dessin passe en clair (un emoji garde ses couleurs). */
+.ta-tableau--productions thead .tc-tampon {
+    border-color: rgba(255, 255, 255, 0.5);
+    color: inherit;
+    white-space: nowrap;
+}
+
+.ta-tableau--productions thead .tc-tampon-image,
+.mode-clair .ta-tableau--productions thead .tc-tampon-image {
+    filter: invert(1);
+}
+
+.ta-tableau--productions thead .tc-tampon-image--emoji,
+.mode-clair .ta-tableau--productions thead .tc-tampon-image--emoji {
+    filter: none;
+}
+
+.ta-zero {
+    color: var(--texte-secondaire);
+}
+
+.ta-retire {
+    color: var(--texte-secondaire);
+    font-size: 0.8rem;
+}
+
+.ta-note {
+    margin: 0;
+    color: var(--texte-secondaire);
+    font-size: 0.85rem;
+}

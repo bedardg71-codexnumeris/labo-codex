@@ -1,6 +1,6 @@
 /**
  * accompagnement-contenu-terme.js
- * Catalogue de contenu pour le mode `terme` (glossaire — 74 termes).
+ * Catalogue de contenu pour le mode `terme` (glossaire — 72 termes).
  * Source : docs/refonte-textes/glossaire-bloc6.md (19 avril 2026) ; le glossaire statique de l'Aide y est versé
  * le 28 oct. 2026 (#1152, lot 3) : le seul glossaire, celui que « En savoir plus » ouvre.
  *
@@ -368,31 +368,15 @@ const GLOSSAIRE = {
         voir: 'Labo › Observation'
     },
 
-    'aco-actions-cognitives-observees': {
-        cle: 'aco-actions-cognitives-observees',
-        terme: 'ACO — Actions Cognitives Observées',
+    // Lot A de la 1.275 (14 déc. 2026) : « ACO », « RLO » et « Profil ACO » retirés avec le profil « Gestes cognitifs ».
+    // Définition PROPOSÉE, à valider par Grégoire (plans de travail/TEXTES-2026-12-14-traces-apprentissage.md, T12).
+    'traces-d-apprentissage': {
+        cle: 'traces-d-apprentissage',
+        terme: 'Traces d\u2019apprentissage',
         categorie: 'Tableau de bord / Travaux',
         etape: 'observation',
-        definition: 'Trois actions cognitives observables que tu peux repérer sur les copies de tes étudiant·es à l\'aide de tampons ou estampes : Repérage (identifier un élément), Liaison (relier des éléments entre eux) et Ouverture (transférer, généraliser, critiquer). Les résultats alimentent le profil ACO et l\'export de recherche. Cette mesure est subjective — elle dépend des traces que laisse l\'étudiant·e et de la lecture qu\'en fait l\'enseignant·e. La dynamique ressemble à une mycorrhization : des connexions cognitives invisibles se forment en profondeur, et ce n\'est que plus tard qu\'on voit l\'émergence des fruits à la surface.',
-        voir: 'Évaluation › Annoter · Suivi › Profils'
-    },
-
-    'rlo-reperage-liaison-ouverture': {
-        cle: 'rlo-reperage-liaison-ouverture',
-        terme: 'RLO — Repérage, Liaison, Ouverture',
-        categorie: 'Cadre théorique',
-        etape: 'observation',
-        definition: 'Les trois actions cognitives qui composent l\'ACO. Le Repérage consiste à identifier un élément pertinent. La Liaison consiste à relier des éléments entre eux (comparer, organiser, expliquer les relations). L\'Ouverture consiste à aller au-delà du donné (transférer, généraliser, émettre des hypothèses, critiquer). Ces trois actions correspondent aux niveaux de complexité croissante de la taxonomie SOLO.',
-        voir: 'Évaluation › Annoter'
-    },
-
-    'profil-aco': {
-        cle: 'profil-aco',
-        terme: 'Profil ACO',
-        categorie: 'Tableau de bord',
-        etape: 'observation',
-        definition: 'Le portrait des actions cognitives observées chez un·e étudiant·e, construit à partir des annotations RLO sur ses copies. Le profil ACO montre la répartition entre repérage, liaison et ouverture — il rend visible le type de pensée que l\'étudiant·e mobilise, pas seulement le résultat obtenu. C\'est un outil d\'observation, pas une note.',
-        voir: 'Suivi › Profils'
+        definition: 'Ce que tu notes de l\u2019apprentissage d\u2019un\u00b7e \u00e9tudiant\u00b7e avec les tampons de tes cat\u00e9gories d\u2019observation. Une trace vient d\u2019une production (un tampon pos\u00e9 sur sa copie), d\u2019une observation en classe ou d\u2019une conversation (\u00e0 l\u2019\u00e9cran Observer, en \u00ab Par standards \u00bb). La section \u00ab Traces d\u2019apprentissage \u00bb du profil les compte, sur le trimestre et par production, rang\u00e9es par crit\u00e8re quand le tampon en d\u00e9clare un. C\u2019est un outil d\u2019observation, pas une note.',
+        voir: '\u00c9valuation \u203a Annoter \u00b7 Suivi \u203a Profils'
     },
 
     'engagement-cognitif': {

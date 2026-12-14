@@ -90,7 +90,6 @@
      · Journal.capturerFinEvaluation (journal.js namespace)
      · travauxUI, travauxVisionneuse, travauxStockage, travauxResolution
        (travaux-*.js namespaces)
-     · actionsRLO.agregerActionsRLO (actions-rlo.js namespace)
      · BibliothequeUI.verifierReferencesPasDemo (bibliotheque-ui.js)
      · cartoucheSelectionnee (chargement.js, déjà window.X session A)
      · window.calculerNote (calcul.js session B 1er sous-module, déjà
@@ -278,17 +277,6 @@ function _construireObjetEvaluationSauv(ctx) {
     return evaluation;
 }
 
-function _appliquerProfilACOSauv(evaluation) {
-    // Profil ACO — uniquement si l'observation des actions est activée.
-    // null explicite quand toggle activé mais pas d'annotation : distingue « pas de données »
-    // de « zéro geste observé » (objet aux compteurs à zéro).
-    if (typeof obtenirPreference === 'function' && obtenirPreference('activerActionsRLO') === true) {
-        evaluation.actionsRLO = (typeof actionsRLO !== 'undefined' && actionsRLO.agregerActionsRLO)
-            ? actionsRLO.agregerActionsRLO(evaluation)
-            : null;
-    }
-}
-
 function _appliquerJetonDelaiSiCocheSauv(evaluation, etudiantDA, maintenant) {
     const checkboxDelai = document.getElementById('checkboxJetonDelai');
     if (!checkboxDelai || !checkboxDelai.checked) return;
@@ -446,7 +434,7 @@ function sauvegarderEvaluation() {
     if (typeof window.enregistrerMotDeLaCopie === 'function') {
         window.enregistrerMotDeLaCopie(evaluation, { etudiantDA: etudiantDA, productionId: productionId });
     }
-    _appliquerProfilACOSauv(evaluation);
+    // Lot A de la 1.275 : plus de relevé `actionsRLO` écrit ici ; les tampons se comptent en direct (traces-apprentissage.js).
     _appliquerJetonDelaiSiCocheSauv(evaluation, etudiantDA, maintenant);
 
     // Garde-fou : si une évaluation active existe déjà pour ce couple étudiant+production,
