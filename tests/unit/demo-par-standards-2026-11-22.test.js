@@ -109,7 +109,8 @@ describe('A · le troisième groupe : son cours, son groupe-cours, dix totems ne
     });
 
     it('un cours à lui (dans listeCours, où l\'entrée et la sortie de la démo lisent les cours) et un groupe-cours à lui', () => {
-        expect(PACK.listeCours.map(c => c.id)).toEqual(['demo-cours', 'demo-cours-std']);
+        // ↻ 14 déc. 2026 : le service d'orthopédagogie fictif a aussi son cours, en troisième (demo-service-ortho-2026-12-14.test.js).
+        expect(PACK.listeCours.map(c => c.id)).toEqual(['demo-cours', 'demo-cours-std', 'demo-service-ortho']);
         const cours = PACK.listeCours[1];
         expect([cours.sigle, cours.titre, cours.groupe]).toEqual(['601-998-DM', 'Lire et écrire par cibles (Démo)', '00003']);
         const gc = BLOC.groupeCours;
@@ -167,13 +168,14 @@ describe('C · « Remettre la démo à neuf » verse le troisième groupe dans l
     it('trois groupes au total : le premier, le troisième (marqué isDemo) ; le deuxième reste à monter', async () => {
         const r = await remettreANeuf();
         expect(r.ok).toBe(true);
-        expect(r.store.demo_groupesCours.map(g => [g.id, g.isDemo])).toEqual([['GC_DEMO', true], ['GC_DEMO_STD', true]]);
+        // ↻ 14 déc. 2026 : plus le groupe-cours du service d'orthopédagogie fictif, sans horaire, et ses quatre élèves.
+        expect(r.store.demo_groupesCours.map(g => [g.id, g.isDemo])).toEqual([['GC_DEMO', true], ['GC_DEMO_STD', true], ['GC_DEMO_ORTHO', true]]);
         expect(r.store.demo_horaires.map(h => [h.id, h.isDemo])).toEqual([['HOR_DEMO', true], ['HOR_DEMO_STD', true]]);
-        expect(r.store.demo_listeCours.map(c => c.id)).toEqual(['demo-cours', 'demo-cours-std']);
+        expect(r.store.demo_listeCours.map(c => c.id)).toEqual(['demo-cours', 'demo-cours-std', 'demo-service-ortho']);
         const dix = r.store.demo_groupeEtudiants.filter(e => e.coursId === 'demo-cours-std');
         expect(dix).toHaveLength(10);
         expect(dix.every(e => e.isDemo === true)).toBe(true);
-        expect(r.store.demo_groupeEtudiants).toHaveLength(20);
+        expect(r.store.demo_groupeEtudiants).toHaveLength(24);
         expect(pratiqueDuGroupe(r.store).isDemo).toBe(true);
         expect(r.store.demo_ensemblesCibles.map(e => e.id)).toEqual(['ENSC_DEMO_STD']);
         expect(r.store.demo_inscriptionsCibles).toHaveLength(49);
@@ -213,7 +215,7 @@ describe('C · « Remettre la démo à neuf » verse le troisième groupe dans l
         await win.initialiserDemoNamespace();
         expect(store.demo_groupesCours.slice(0, 2), 'le deuxième groupe monté par la personne reste').toEqual(avant.demo_groupesCours);
         expect(store.demo_groupeEtudiants[0]).toEqual(avant.demo_groupeEtudiants[0]);
-        expect(store.demo_groupesCours.map(g => g.id)).toEqual(['GC_DEMO', 'GC_MONTE', 'GC_DEMO_STD']);
+        expect(store.demo_groupesCours.map(g => g.id)).toEqual(['GC_DEMO', 'GC_MONTE', 'GC_DEMO_STD', 'GC_DEMO_ORTHO']);   // ↻ 14 déc. 2026 : le service fictif aussi
         expect(PACK._metadata.version).toBe('21.3');
     });
 
