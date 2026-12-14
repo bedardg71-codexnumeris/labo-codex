@@ -6819,15 +6819,16 @@ a.soutien-action:focus {
 }
 
 /* La pastille : l'icône « succès » en vert quand l'étape est réglée, l'icône « avertissement » en orange sinon
-   (icons/luciole/, en masque : la couleur vient du fond). ↻ 14 déc. 2026, demande de Grégoire : les icônes SVG de
+   (icons/luciole/, en masque : la couleur vient du fond ; écrites ici en data:, comme les autres masques, car un
+   masque chargé d'un fichier est refusé par WebKit en file:// : verdict de la 1.275.0). ↻ 14 déc. 2026, demande de Grégoire : les icônes SVG de
    Luciole à la place des caractères ✓ et « ! », qui restent dans `.bc-check` pour les bancs, hors de l'écran. */
 .bc-noeud {
     flex-shrink: 0;
     width: 16px;
     height: 16px;
     background-color: var(--alerte-texte-attention);
-    -webkit-mask: url('icons/luciole/avertissement.svg') center / contain no-repeat;
-    mask: url('icons/luciole/avertissement.svg') center / contain no-repeat;
+    -webkit-mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTAuMyA0LjNhMiAyIDAgMCAxIDMuNCAwbDcuNiAxMy4yYTIgMiAwIDAgMS0xLjcgM0g0LjRhMiAyIDAgMCAxLTEuNy0zWiIvPjxwYXRoIGQ9Ik0xMiA5LjV2NE0xMiAxN2guMDEiLz48L3N2Zz4=") center / contain no-repeat;
+    mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTAuMyA0LjNhMiAyIDAgMCAxIDMuNCAwbDcuNiAxMy4yYTIgMiAwIDAgMS0xLjcgM0g0LjRhMiAyIDAgMCAxLTEuNy0zWiIvPjxwYXRoIGQ9Ik0xMiA5LjV2NE0xMiAxN2guMDEiLz48L3N2Zz4=") center / contain no-repeat;
 }
 
 .bc-check {
@@ -6836,8 +6837,8 @@ a.soutien-action:focus {
 
 .bc-etape.bc-complet .bc-noeud {
     background-color: var(--vert-succes, #4caf50);
-    -webkit-mask-image: url('icons/luciole/succes.svg');
-    mask-image: url('icons/luciole/succes.svg');
+    -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI5Ii8+PHBhdGggZD0iTTggMTIuM2wyLjcgMi43TDE2IDkuNyIvPjwvc3ZnPg==");
+    mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI5Ii8+PHBhdGggZD0iTTggMTIuM2wyLjcgMi43TDE2IDkuNyIvPjwvc3ZnPg==");
 }
 
 /* Une étape à régler : fond orange léger. */
@@ -6892,8 +6893,8 @@ body.chaines-etapes-masquees .barre-convergence {
     width: 12px;
     height: 12px;
     background-color: var(--texte-muted);
-    -webkit-mask: url('icons/luciole/suivant.svg') center / contain no-repeat;
-    mask: url('icons/luciole/suivant.svg') center / contain no-repeat;
+    -webkit-mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNOSA2bDYgNi02IDYiLz48L3N2Zz4=") center / contain no-repeat;
+    mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNOSA2bDYgNi02IDYiLz48L3N2Zz4=") center / contain no-repeat;
     opacity: 0.7;
 }
 

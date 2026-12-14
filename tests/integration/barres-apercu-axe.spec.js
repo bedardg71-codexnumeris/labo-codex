@@ -41,7 +41,12 @@ const allerALApercu = async (page) => {
     await expect(page.locator('.distribution-container .barre-indicateur')).toHaveCount(3);
 };
 const LIRE_BARRES = () => [...document.querySelectorAll('.distribution-container')].slice(0, 3).map((c) => ({
+    // Depuis les lucioles (1.275.0, demande n° 142), la bande n'est plus peinte : chaque luciole porte la couleur du fond
+    // des zones à sa place (`--c`). Le placement des arrêts du fond (78,57 %, 25 %, 50 %) est jugé au chiffre près par
+    // `tests/unit/sentinelle-barres-apercu-2026-10-30.test.js` ; ici, sous WebKit, la bande reste sans peinture et chaque
+    // luciole a sa couleur.
     fond: c.querySelector('.barre-indicateur').style.background,
+    couleurs: [...c.querySelectorAll('.barre-indicateur .barre-etudiant')].map((e) => e.style.getPropertyValue('--c').trim()),
     voile: c.querySelectorAll('.barre-indicateur-overlay').length,
     graduations: [...c.querySelectorAll('.barre-graduation')].map((g) => g.textContent.replace(/ /g, ' ')),
     cassure: c.querySelector('.barre-graduation-cassure')?.textContent.replace(/ /g, ' ') ?? null
@@ -54,8 +59,11 @@ test('sans choix : proportionnel, voile gardé, rien sous les barres, et un chan
     const barres = await page.evaluate(LIRE_BARRES);
     expect(barres.map((b) => b.voile)).toEqual([1, 1, 1]);
     expect(barres.flatMap((b) => b.graduations)).toEqual([]);
-    expect(barres[0].fond).toContain('78.57');
-    expect(barres[2].fond).toContain('50%');
+    expect(barres.map((b) => b.fond)).toEqual(['', '', '']);
+    barres.forEach((b) => {
+        expect(b.couleurs.length).toBeGreaterThan(0);
+        b.couleurs.forEach((c) => expect(c).toMatch(/^#[0-9a-f]{6}$/));
+    });
 
     await allerAuReglage(page);
     await expect(page.locator('#v2-axe-barres-proportionnel')).toBeChecked();
@@ -80,9 +88,9 @@ test('deux segments : le geste s’enregistre, A et C cassent au seuil le plus b
     expect(barres[0].cassure).toBe('85 %');
     expect(barres[1].cassure).toBe('85 %');
     expect(barres[0].graduations).toEqual(['30 %', '85 %', '90 %', '95 %', '100 %']);
-    expect(barres[0].fond).toContain('25%');
     expect(barres[2].graduations).toEqual([]);
-    expect(barres[2].fond).toContain('50%');
+    expect(barres.map((b) => b.fond)).toEqual(['', '', '']);
+    barres.forEach((b) => b.couleurs.forEach((c) => expect(c).toMatch(/^#[0-9a-f]{6}$/)));
     expect(barres.map((b) => b.voile)).toEqual([1, 1, 1]);
 
     // Le seuil est lu à sa source : changer le champ déplace la cassure, dans l'exemple et sur l'Aperçu.
