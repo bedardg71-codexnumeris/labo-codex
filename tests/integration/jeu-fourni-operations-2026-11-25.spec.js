@@ -22,7 +22,7 @@ import { ouvrirCopie, attendre, pointCanevas } from './harness/banc-copie-annota
 const racineProjet = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
     '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
-const DOSSIERS_SERVIS = ['js/', 'css/', 'icons/', 'img/', 'libs/', 'autocollants/', 'fonts/'];
+const DOSSIERS_SERVIS = ['js/', 'css/', 'icons/', 'img/', 'libs/', 'autocollants/', 'fonts/', 'Logo/'];   // ↻ 1.274.0 : les logos de Luciole vivent dans Logo/ depuis le 12 déc. (a32107d9b)
 const FICHIERS_SERVIS = ['index.html', 'styles.css', 'version.js', 'version.json', 'noms_stables.json'];
 const estServi = (relatif) => FICHIERS_SERVIS.includes(relatif) || DOSSIERS_SERVIS.some((d) => relatif.startsWith(d));
 

@@ -78,7 +78,7 @@ test('« À propos » : repliable et ouvert, sans devise, quatre intertitres, de
     expect(lu.ouvert, 'ouvert la première fois').toBe(true);
     expect(lu.devise).toEqual([]);
     expect(lu.corps).not.toContain('Suivre l’apprentissage');
-    expect(lu.intertitres).toEqual(['Ce que fait l’application', 'Une intelligence 100 % biologique : la tienne', 'Un outil indépendant et gratuit', 'Un accès sécuritaire']);   // 8 déc. 2026
+    expect(lu.intertitres).toEqual(['Ce que fait l’application', 'Une intelligence 100 % biologique : la tienne', 'Un outil indépendant et gratuit', 'Un accès sécuritaire', 'Besoin d’un coup de main ?', 'Une communauté de pratique']);   // 8 déc. 2026 ; ↻ 1.274.0 : les deux de l'aide (1.273.3)
     expect(lu.corps).not.toContain('Bienvenue dans Labo Codex');
     expect(lu.liens).toEqual(['Assistance', 'Guides pédagogiques']);   // 8 déc. 2026 : la communauté de pratique est retirée (renommée cet hiver)
     expect(lu.label).toEqual(['Par où commencer ?']);
@@ -104,7 +104,8 @@ test('« À propos » se replie, garde ce choix au retour et le partage avec la 
     await bouton.click();
     await expect(page.locator('#banniere-bienvenue')).toHaveClass(/est-replie/);
     await expect(bouton).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.locator('#banniere-bienvenue .apropos-colonnes')).toBeHidden();
+    await expect(page.locator('#banniere-bienvenue .apropos-colonnes')).toHaveCount(2);   // ↻ 1.274.0 : deux rangées depuis la 1.273.3
+    for (const rangee of await page.locator('#banniere-bienvenue .apropos-colonnes').all()) await expect(rangee).toBeHidden();
     expect(await page.evaluate(() => window.obtenirPreference('banniereAccueilRepliee'))).toBe(true);
     await page.evaluate(() => window.afficherAccueil());
     await expect(page.locator('#banniere-bienvenue'), 'replié au retour').toHaveClass(/est-replie/);

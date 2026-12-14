@@ -144,7 +144,8 @@ const EMBOITEES = ['evaluations/evaluations-liste', 'evaluations/evaluations-exp
 // les deux. Ces deux blocs perdent les deux ; leur amorce en gras reste, mot pour mot.
 const SANS_CADRE = {
     // ↻ 8 déc. 2026 : le texte de Grégoire remplace le bloc d'accès ; l'aide, sous les quatre colonnes, n'a pas de cadre.
-    'accueil/section-accueil': ['.apropos-aide p', 'Besoin d’un coup de main\u00a0?'],
+    // ↻ 1.274.0 : depuis la 1.273.3, « Besoin d’un coup de main ? » est un intertitre ; le premier gras du paragraphe est « parcours assistés ».
+    'accueil/section-accueil': ['.apropos-aide p', 'parcours assistés'],
     'labo/labo-comparateur': ['.comparateur-note-dev', 'Outil en développement']
 };
 // ↻ 19 nov. 2026 (lot descripteurs-grille) : dans l'éditeur de grilles, un texte de niveau dont le code n'existe pas

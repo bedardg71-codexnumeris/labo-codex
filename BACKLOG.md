@@ -142,6 +142,10 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 ## A faire
 
+### #1354 · Les bancs du pied de page visent l'ancien pied, redessiné le 13 déc. (1.273.3), 14 décembre 2026 (mesuré au balayage de l'assemblage de la 1.274.0 ; inscrit sous la règle 18, point 1, sans code)
+
+- [ ] **#1354 – Réécrire `pied-de-page-et-assistance-2026-11-10` et l'essai « pied de page : deux moitiés symétriques » d'`accueil-epure-2026-11-07` pour le pied de page centré.** Bloque la base : ces cinq essais y sont entrés le 14 déc. (`_note20261214`). Ils cherchent `.accueil-pied-application`, que la 1.273.3 a retirée (`js/accueil.js`, `<footer class="accueil-pied">`) ; rouges sur `main` (5e9b7cdb6) comme sur l'assemblage. À écrire avec Grégoire : ce que le pied doit montrer (ordre, alignement, taille des logos, « Nouveautés » à 820 et 390 px). En passant : les règles `.accueil-pied-application` de `index.html` (l. 922, 937, 1014) ne visent plus rien.
+
 ### #1352 · `evaluation-lot-2026-11-27` › « Optimisation » : la bulle reste à « 3 sur 8 », par intermittence, 9 décembre 2026 (mesuré au verdict WebKit du Mac par l'assemblage de la 1.270.0 ; inscrit par délégation, règle 18 point 1, sans code)
 
 - [ ] **#1352 – Au banc, « Optimisation : la case « Balance des blancs » vaut pour le lot… » échoue par intermittence sous WebKit.** Non vécu par Grégoire : mesuré au banc seulement. Au demi-morceau 12b du verdict sur `5cbfe1f74`, rouge à l'essai (`#parcours-bulle .parcours-bulle-rang` : « 3 sur 8 » au lieu de « 4 sur 8 ») et à la reprise (un prédicat expiré, « Expected 1, Received 0 »). Mesures du 9 déc., WebKit, sans reprise : seul, 1 rouge sur 10 sur `main` (`178165efd`), même prédicat expiré ; 0 sur 4 sur l'assemblage ; dans les onze bancs du 12b, vert des deux côtés (un passage chacun). L'essai est aux intermittentes de `scripts/playwright-baseline.json` (`_note20261209`). **À établir** : quel délai la bulle attend. Cause non cherchée. Une fois réglé, l'essai sort des intermittentes. Rapport : `plans de travail/RAPPORT-2026-12-09-assemblage-1.270.0.md`, section « Troisième reprise », T7.
