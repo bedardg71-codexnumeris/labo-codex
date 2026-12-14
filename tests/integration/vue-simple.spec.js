@@ -513,8 +513,8 @@ test.describe('Vue simple · l\'accueil : le titre et « À propos » (Grégoire
         // ↻ 8 déc. 2026, 19 h 02 (Grégoire) : la vue simple prend l'« À propos » de la vue étendue, mot pour mot ; la note
         // de confidentialité y cède la place à « Un accès sécuritaire ». Repliable, ouvert la première fois.
         const note = accueil.locator('.vs-apropos');
-        await expect(note.locator('.apropos-intertitre')).toHaveText(['Ce que fait l’application', 'Une intelligence 100 % biologique : la tienne', 'Un outil indépendant et gratuit', 'Un accès sécuritaire']);
-        await expect(note.locator('section').last()).toContainText('Tes autres données ne passent par aucun serveur');
+        await expect(note.locator('.apropos-intertitre')).toHaveText(['Ce que fait l’application', 'Une intelligence 100 % biologique : la tienne', 'Un outil indépendant et gratuit', 'Un accès sécuritaire', 'Besoin d’un coup de main ?', 'Une communauté de pratique']);   // ↻ 14 déc. 2026 (1.274.0) : les deux intertitres d'« À propos » ajoutés par la 1.273.3
+        await expect(note.locator('section:not(.apropos-aide)').last()).toContainText('Tes autres données ne passent par aucun serveur');   // ↻ 1.274.0 : « À propos » finit par la rangée de l'aide (1.273.3)
         await expect(note.locator('.banniere-bienvenue-toggle')).toHaveAttribute('aria-expanded', 'true');
         await expect(note.locator('.accueil-porte')).toHaveCount(0);
         await expect(page.locator('#btn-codex')).toContainText('Sauvegarder');

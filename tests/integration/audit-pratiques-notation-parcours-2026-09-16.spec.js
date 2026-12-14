@@ -42,7 +42,8 @@ const FAMILLES = {
         evaluations: [ev('EV_S1', '1000001', 'P1', 84, 'M'), ev('EV_S2', '1000001', 'P2', 90, 'E')],
         reponses: { nom: 'Pratique (labo)', prenom: 'Test', nomAuteur: 'Labo', etablissement: 'Cégep banc', discipline: '*premier*', porteEntree: 'decrire', constructionNote: 'cumul', repriseOfferte: 'non', resultatsQuiComptent: 'tous', inscription: 'niveaux', reglesSommatives: ['double_verrou'], nbEvaluationsPrevues: '4', seuilVaBien: '80', seuilDifficulte: '70', seuilGrandeDifficulte: '60',
             nomEvalVerrouillee: 'Dissertation', seuilVerrou: '90', plafondVerrou: '50', afficherRang: true,
-            sortCopieNonRecevable: 'zero' },   // #1176 : l'étape « Une copie non recevable »
+            sortCopieNonRecevable: 'zero',   // #1176 : l'étape « Une copie non recevable »
+            sortNonRemis: 'zero' },   // #738 (1.274.0) : l'étape « Un travail non remis » d'une cumulative ; 0 = ce qu'elle faisait sans règle écrite
         attendu: 'moyenne pondérée 84×40 + 90×60 = 87,6 ; verrou « Dissertation < 90 → max 50 » APPLIQUÉ depuis le lot 29 (#897) : 50 au profil et à l\'export' },
     STD: { da: '1000002', nom: 'Standards', prenom: 'Boréal',
         productions: [{ id: 'PORT', titre: 'Portfolio', type: 'portfolio', ponderation: 60, regles: { nombreARetenir: 3, minimumCompletion: 1, nombreTotal: 6 } },

@@ -195,7 +195,9 @@ for (const cas of [{ nom: '1180-clair', width: 1180, height: 820, sombre: false 
             await expect(ferme.locator('.ortho-intervention-nom')).toHaveText(INTERVENTION);
             await expect(ferme.locator('.ortho-seance-description')).toHaveText('Relecture d\'un paragraphe écrit la semaine passée.');
             await expect(ferme.locator('.ortho-trace .ortho-niveau')).toHaveText(['Acquis']);
-            await expect(ferme.locator('button, select')).toHaveCount(0);
+            // ↻ 14 déc. 2026 (1.274.0, centre d'aide lot F) : un seul geste dans l'épisode fermé, « Copier le bilan » de cet épisode.
+            await expect(ferme.locator('button, select')).toHaveCount(1);
+            await expect(ferme.locator('button[data-action="VueOrthopedagogie.copierBilanIndividuel"]')).toHaveCount(1);
             await tientDansLaLargeur(page);
             await capture(page, `${cas.nom}-3-episode-ferme`);
 
