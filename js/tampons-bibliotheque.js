@@ -170,6 +170,18 @@ async function ajouterDepuisBibliotheque(tamponId) {
         return;
     }
 
+    // 14 déc. 2026 — un tampon intégré retiré revient dans la palette : on lève son masque (et celui de sa
+    // catégorie), sans l'écrire dans `tamponsPersonnalises`, où il ferait doublon (#1167).
+    var autocollants = (typeof travauxOutils !== 'undefined' && travauxOutils.obtenirAutocollants)
+        ? travauxOutils.obtenirAutocollants() : [];
+    var integre = autocollants.find(function(a) { return a.id === tampon.id && !a.custom && !a.legacy; });
+    if (integre) {
+        _leverMasque(integre);
+        notifications.succes('Tampon « ' + integre.nom + ' » remis dans ta palette');
+        rafraichirModal();
+        return;
+    }
+
     // Ajouter aux tampons personnalisés
     customs.push({
         id: tampon.id,
@@ -340,7 +352,19 @@ async function importerFichier(event) {
 function _tamponsPalette() {
     var autocollants = (typeof travauxOutils !== 'undefined' && travauxOutils.obtenirAutocollants)
         ? travauxOutils.obtenirAutocollants() : [];
-    return autocollants.filter(function(a) { return !a.legacy && a.categorie !== 'jeton'; });
+    return autocollants.filter(function(a) { return !a.legacy && a.categorie !== 'jeton' && !_integreRetire(a); });
+}
+
+/**
+ * 14 déc. 2026 (Grégoire) — un tampon intégré retiré de la palette (`elementsMasques`, ou sa catégorie dans
+ * `categoriesMasquees`) n'est plus « dans ta palette » : la colonne le montrait quand même, sans moyen de l'en
+ * retirer. Un tampon à soi n'est jamais masqué par son id : la fenêtre des réglages le retire en l'effaçant.
+ */
+function _integreRetire(tampon) {
+    if (!tampon || tampon.custom) return false;
+    var elemMasques = db.getSync('elementsMasques', null) || [];
+    var catsMasquees = db.getSync('categoriesMasquees', null) || [];
+    return elemMasques.indexOf(tampon.id) !== -1 || catsMasquees.indexOf(tampon.categorie) !== -1;
 }
 
 /**
@@ -351,7 +375,7 @@ function _idsPalette() {
     var ids = new Set(db.getSync('tamponsPersonnalises', []).map(function(c) { return c.id; }));
     var autocollants = (typeof travauxOutils !== 'undefined' && travauxOutils.obtenirAutocollants)
         ? travauxOutils.obtenirAutocollants() : [];
-    autocollants.forEach(function(a) { ids.add(a.id); });
+    autocollants.forEach(function(a) { if (!_integreRetire(a)) ids.add(a.id); });
     return ids;
 }
 
@@ -412,6 +436,8 @@ function preparerDonneesBibliothequeTampons() {
                 { label: 'Exporter', action: 'tamponsBibliotheque.exporterUnTampon', param: t.id, title: 'Télécharger en JSON' }
             ]
         };
+        // Un tampon intégré se retire comme dans les réglages de la palette (il est masqué, rien n'est effacé).
+        if (!t.custom) rangee.menu.push({ label: 'Retirer de ma palette', action: 'tamponsBibliotheque.retirerDeLaPalette', param: t.id, title: 'Retirer ce tampon de ta palette ; il reste dans ta bibliothèque' });
         if (idsBiblio.has(t.id)) rangee.etat = 'Aussi dans ta bibliothèque';
         else rangee.passage = { label: 'Garder dans ma bibliothèque', action: 'tamponsBibliotheque.partagerTampon', param: t.id, sens: 'versBibliotheque' };
         return rangee;
@@ -495,6 +521,55 @@ function fermerModal() {
 /** Après un geste : la fenêtre se redessine en gardant le défilement et les aperçus ouverts. */
 function rafraichirModal() {
     if (document.getElementById(MODAL_ID)) afficherBibliothequeTampons();
+}
+
+/** Range le masque d'un tampon intégré, puis la palette d'Annoter se redessine. */
+function _ecrireMasques(elemMasques, catsMasquees) {
+    db.setSync('elementsMasques', elemMasques.length > 0 ? elemMasques : null);
+    if (catsMasquees) db.setSync('categoriesMasquees', catsMasquees.length > 0 ? catsMasquees : null);
+    if (window.annoncerEcritureUsager) window.annoncerEcritureUsager('elementsMasques');   // lot F : geste hors témoin (retirer un tampon de la palette, ou l'y remettre)
+    if (typeof travauxOutils !== 'undefined' && travauxOutils.rechargerTamponsPersonnalises) travauxOutils.rechargerTamponsPersonnalises();
+}
+
+function _leverMasque(integre) {
+    var elemMasques = (db.getSync('elementsMasques', null) || []).filter(function(id) { return id !== integre.id; });
+    var catsMasquees = (db.getSync('categoriesMasquees', null) || []).filter(function(c) { return c !== integre.categorie; });
+    _ecrireMasques(elemMasques, catsMasquees);
+}
+
+/**
+ * 14 déc. 2026 (Grégoire) — « Retirer de ma palette », depuis la colonne de gauche : le même geste que dans les
+ * réglages de la palette, pour un tampon intégré (son id entre dans `elementsMasques`). Il est d'abord gardé dans
+ * la bibliothèque s'il n'y est pas : c'est de là que « Utiliser dans ma palette » le ramène ; sans cela, seul
+ * « Réinitialiser » le ferait revenir. Sur les copies où il est posé, il reste (le lecteur ne tait aucun tampon posé).
+ */
+async function retirerDeLaPalette(tamponId) {
+    var autocollants = (typeof travauxOutils !== 'undefined' && travauxOutils.obtenirAutocollants)
+        ? travauxOutils.obtenirAutocollants() : [];
+    var integre = autocollants.find(function(a) { return a.id === tamponId && !a.custom && !a.legacy; });
+    if (!integre) return;
+    var dejaGarde = obtenirTousSync().some(function(t) { return t.id === tamponId; });
+    if (!dejaGarde) {
+        var entree = {
+            id: integre.id,
+            nom: integre.nom,
+            fichier: integre.fichier || '',
+            categorie: integre.categorie || 'observations',
+            imageBase64: await _capturerImageBase64(tamponId),
+            custom: false,
+            metadata_cc: {
+                licence: 'CC BY-NC-SA 4.0',
+                auteur_original: obtenirIdentiteCCUtilisateur(),
+                description_courte: integre.nom
+            }
+        };
+        if (!(await ajouterALaBibliotheque(_avecCritere(entree)))) return;
+    }
+    var elemMasques = db.getSync('elementsMasques', null) || [];
+    if (elemMasques.indexOf(tamponId) === -1) elemMasques.push(tamponId);
+    _ecrireMasques(elemMasques, null);
+    notifications.succes('Tampon « ' + integre.nom + ' » retiré de ta palette ; il reste dans ta bibliothèque');
+    rafraichirModal();
 }
 
 async function supprimerDeBibliotheque(tamponId) {
@@ -652,6 +727,8 @@ window.tamponsBibliotheque = {
     fermerModal: fermerModal,
     partagerTampon: partagerTampon,
     ajouterDepuisBibliotheque: ajouterDepuisBibliotheque,
+    retirerDeLaPalette: retirerDeLaPalette,
+    preparerDonnees: preparerDonneesBibliothequeTampons,
     supprimerDeBibliotheque: supprimerDeBibliotheque,
     exporterBibliotheque: exporterBibliotheque,
     exporterUnTampon: exporterUnTampon,

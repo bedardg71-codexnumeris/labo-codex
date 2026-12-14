@@ -72,7 +72,7 @@ const ANNONCES = {
     'js/repertoires-bibliotheque.js': 1,
     'js/saisie-presences.js': 1,
     'js/tableau-bord-apercu.js': 1,
-    'js/tampons-bibliotheque.js': 2,
+    'js/tampons-bibliotheque.js': 3,   // 14 déc. 2026 : retirer un tampon intégré de la palette, ou l'y remettre
     'js/travaux-doublons-ui.js': 1,
     'js/travaux-outils.js': 7,
     'js/travaux-stockage.js': 1,
