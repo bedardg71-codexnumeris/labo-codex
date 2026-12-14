@@ -61,6 +61,7 @@
 .auj-ligne-texte { min-width: 0; }
 .auj-ligne-titre { color: var(--texte-principal); font-size: 0.9rem; font-weight: 600; }
 .auj-ligne-bouton { flex: 0 0 auto; min-height: 44px; }
+.auj-total { margin-top: 6px; }   /* le temps estimé de tout ce qui attend (14 déc. 2026) */
 .auj-voir { margin: 6px 0 0; }
 .auj-lien { background: none; border: none; padding: 0; color: var(--accent-primaire); cursor: pointer; font: inherit; font-size: 0.85rem; min-height: 44px; }
 

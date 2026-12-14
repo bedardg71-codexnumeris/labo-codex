@@ -325,6 +325,20 @@
         };
     }
 
+    /**
+     * La colonne « Temps estimé » de « Estimation de la charge », pour qui la lit
+     * hors du Labo (l'accueil, 14 déc. 2026). Le même chemin que `afficherRythme` :
+     * durées, moyennes des originaux (#1235), puis `estimerCharge`. Lecture seule.
+     * @returns {Array} les lots d'`estimerCharge` (tempsEstimeMs, marge comprise)
+     */
+    function estimationsDeLaCharge() {
+        var statsMap = {};
+        calculerStatsParActivite(collecterDurees()).forEach(function (s) {
+            if (!s.reprise) statsMap[s.activite] = s;
+        });
+        return estimerCharge(statsMap);
+    }
+
     /* ===============================
        FORMATAGE
        =============================== */
@@ -1353,6 +1367,8 @@
         collecterDurees: collecterDurees,
         calculerStatsParActivite: calculerStatsParActivite,
         estimerCharge: estimerCharge,
+        estimationsDeLaCharge: estimationsDeLaCharge,
+        formaterDureeTexte: formaterDureeTexte,
         sauvegarderPreferences: sauvegarderPreferences,
         verifierBienEtre: verifierBienEtre,
         arreterRappelPause: arreterRappelPause

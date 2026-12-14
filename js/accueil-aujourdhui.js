@@ -11,7 +11,8 @@
        séances et seancesPrevuesDuGroupeCours ;
      - « Aujourd'hui » : la salutation (« Bon matin Grégoire ! », 10 déc. 2026), la date, la séance du jour (ou la prochaine), son local, la leçon de
        la carte du cours dont la semaine et le rang correspondent ; les boutons ;
-     - « En attente » : les travaux reçus et pas encore évalués, par production ;
+     - « En attente » : les travaux reçus et pas encore évalués, par production, avec le temps
+       estimé de « Rythme de travail » (Labo), lu tel quel, et leur total (14 déc. 2026) ;
      - « Ce qui ressort » : absent·es aux deux dernières dates de présences saisies, travaux
        non remis après l'échéance ;
      - « Tes outils » : huit outils, dans l'ordre du trimestre.
@@ -223,7 +224,37 @@
             <button type="button" class="btn btn-neutre auj-ligne-bouton" data-action="naviguerAccueilCarte" data-param="${param}">${bouton}</button></li>`;
     }
 
-    function genererEnAttente(donnees) {
+    /**
+     * Temps estimé (14 déc. 2026, demande de Grégoire) : la colonne « Temps estimé » de
+     * « Rythme de travail » (Labo), LUE telle quelle par `Rythme.estimationsDeLaCharge` :
+     * copies restantes × moyenne de l'activité × marge des préférences. Rien n'est recalculé
+     * ici. Les lots du groupe-cours actif (ou sans groupe, legacy) ; sans groupe actif, tous.
+     * Une production dont l'activité n'a jamais été chronométrée n'a pas de temps : la ligne
+     * reste muette et le total ne la compte pas.
+     */
+    const MOTS_TEMPS = {
+        ligne: (duree) => ' · environ ' + duree,
+        total: (duree) => 'Environ ' + duree + ' en tout, d’après ton rythme de travail'
+    };
+
+    function tempsParProduction(gc) {
+        const R = window.Rythme;
+        if (!R || typeof R.estimationsDeLaCharge !== 'function') return null;
+        try {
+            const parProduction = new Map();
+            (R.estimationsDeLaCharge() || []).forEach((est) => {
+                if (!est || !(est.copiesRestantes > 0) || !(est.tempsEstimeMs > 0)) return;
+                if (gc && est.gcId && est.gcId !== gc.id) return;
+                parProduction.set(est.productionId, (parProduction.get(est.productionId) || 0) + est.tempsEstimeMs);
+            });
+            return parProduction;
+        } catch (e) {
+            console.warn('[Aujourd’hui] temps estimé illisible', e);
+            return null;
+        }
+    }
+
+    function genererEnAttente(donnees, gc) {
         const tete = '<h3 class="auj-bloc-titre" id="auj-b2">En attente</h3>';
         if (!donnees) return tete + '<p class="auj-attenue">Rien à afficher.</p>';
         const parProduction = new Map();
@@ -231,14 +262,21 @@
             if (!['importe', 'annote', 'recu'].includes(l._workflow)) return;
             parProduction.set(l.productionId, (parProduction.get(l.productionId) || 0) + 1);
         });
+        const temps = parProduction.size ? tempsParProduction(gc) : null;
         const items = [...parProduction.entries()].map(([id, n]) => {
             const p = donnees.productions.find((x) => x.id === id) || {};
-            return { n, titre: p.titre || p.nom || 'Production' };
+            return { n, titre: p.titre || p.nom || 'Production', ms: temps ? (temps.get(id) || 0) : 0 };
         }).sort((a, b) => b.n - a.n);
         if (!items.length) return tete + '<p class="auj-attenue">Aucun travail reçu n’attend d’évaluation.</p>';
+        const duree = (ms) => esc(window.Rythme.formaterDureeTexte(ms));
         const html = items.slice(0, MAX_LIGNES).map((it) =>
-            ligneHTML(`${esc(it.n)} ${it.n > 1 ? 'travaux' : 'travail'} · ${esc(it.titre)}`, 'Reçus, pas encore évalués', 'Évaluer', 'evaluations|evaluations-liste')).join('');
+            ligneHTML(`${esc(it.n)} ${it.n > 1 ? 'travaux' : 'travail'} · ${esc(it.titre)}`,
+                'Reçus, pas encore évalués' + (it.ms > 0 ? MOTS_TEMPS.ligne(duree(it.ms)) : ''),
+                'Évaluer', 'evaluations|evaluations-liste')).join('');
+        // Le total couvre TOUT ce qui attend, lignes au-delà des trois affichées comprises.
+        const totalMs = items.reduce((s, it) => s + it.ms, 0);
         return tete + `<ul class="auj-liste">${html}</ul>`
+            + (totalMs > 0 ? `<p class="auj-attenue auj-total">${MOTS_TEMPS.total(duree(totalMs))}</p>` : '')
             + (items.length > MAX_LIGNES ? `<p class="auj-voir"><button type="button" class="auj-lien" data-action="naviguerAccueilCarte" data-param="evaluations|evaluations-liste">Voir tout (${esc(items.length)})</button></p>` : '');
     }
 
@@ -337,7 +375,7 @@
             ${genererAgenda(gc, seancesParDate, aujourdhui)}
             <section class="auj-blocs" aria-label="Où tu en es">
                 <section class="auj-bloc" aria-labelledby="auj-b1">${genererBlocAujourdhui(gc, seancesParDate, aujourdhui)}</section>
-                <section class="auj-bloc" aria-labelledby="auj-b2">${genererEnAttente(donnees)}</section>
+                <section class="auj-bloc" aria-labelledby="auj-b2">${genererEnAttente(donnees, gc)}</section>
                 <section class="auj-bloc" aria-labelledby="auj-b3">${genererCeQuiRessort(gc, donnees, aujourdhui)}</section>
             </section>
             ${genererOutils()}
@@ -352,5 +390,5 @@
         racine.outerHTML = genererAgenda(gc, seancesDuGroupe(gc), new Date());
     }
 
-    window.AccueilAujourdhui = { generer: genererAujourdhui, semaine: semaine, _leconDeLaSeance: leconDeLaSeance, _formuleSelonHeure: formuleSelonHeure, _salutation: salutation };
+    window.AccueilAujourdhui = { generer: genererAujourdhui, semaine: semaine, _leconDeLaSeance: leconDeLaSeance, _formuleSelonHeure: formuleSelonHeure, _salutation: salutation, _genererEnAttente: genererEnAttente };
 })();
