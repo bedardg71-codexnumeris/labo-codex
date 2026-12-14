@@ -4,10 +4,9 @@
  * Sous-module extrait de profil-etudiant.js (session B refactor, 18 mai 2026).
  *
  * Périmètre : génération HTML des diagnostics SRPNF / Critères / Générique,
- * blocs RLO (Profil, Évolution, Gestes cognitifs, Note),
- * onglets de développement.
+ * onglets de développement (les blocs RLO, retirés au lot A de la 1.275).
  *
- * 11 fonctions, 11 exports window.X (convention systématique session A décision b).
+ * 3 fonctions, 3 exports window.X (convention systématique session A décision b ; 11 avant le lot A de la 1.275).
  *
  * Appels privés résiduels (helpers, calculs, rapport) résolvent via chaîne de
  * scope global (window.X exposés par les sous-modules chargés AVANT celui-ci).
@@ -150,164 +149,22 @@ function _genererBarresSRPNF(da) {
     `;
 }
 
-/**
- * Bloc « Profil ACO (actions cognitives observées) » — étape 8.
- * Affiché dans « Développement des habiletés », conditionné au toggle
- * `activerActionsRLO` et à la présence d'au moins une évaluation avec
- * annotations d'actions RLO pour cet étudiant.
- */
-function genererBlocProfilRLO(da) {
-    if (typeof actionsRLO === 'undefined' || !actionsRLO.agregerProfilRLOEtudiant) return '';
-    const profil = actionsRLO.agregerProfilRLOEtudiant(da);
-    if (!profil) return '';
-
-    const entete = `
-        <div class="u-flex-between-mb15">
-            <div>
-                <strong style="font-size:1.05rem;">Profil ACO (actions cognitives observées)</strong>
-                <div class="texte-muted" style="font-size:0.8rem; margin-top:2px;">
-                    ${profil.nbEvaluationsObservees} évaluation${profil.nbEvaluationsObservees > 1 ? 's' : ''} annotée${profil.nbEvaluationsObservees > 1 ? 's' : ''} sur ${profil.nbEvaluations}
-                </div>
-            </div>
-            ${profil.total > 0 ? `
-                <div style="text-align:right; font-size:0.85rem; color:var(--texte-secondaire);">
-                    <span>${profil.total} tampon${profil.total > 1 ? 's' : ''} observé${profil.total > 1 ? 's' : ''}</span>
-                </div>
-            ` : ''}
-        </div>`;
-
-    // État vide : aucune annotation `action-*` observée sur les évaluations du DA.
-    if (profil.total === 0) {
-        return `
-            <section class="bloc-rlo-cumulatif">
-                ${entete}
-                <div class="info-box info-box--info" style="margin: 0;">
-                    <div style="display: flex; gap: 10px; align-items: start;">
-                        <div style="flex: 1;">
-                            <strong style="color: var(--alerte-texte-information); display: block; margin-bottom: 5px;">Aucune action cognitive observée</strong>
-                            <p style="margin: 0; color: var(--alerte-texte-information); font-size: 0.9rem; line-height: 1.5;">
-                                Pose des tampons <strong>Repérage</strong>, <strong>Liaison</strong> ou <strong>Ouverture</strong>
-                                (ou les tampons en difficulté) sur les travaux annotés pour alimenter ce profil.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        `;
-    }
-
-    const ligneCognitive = [
-        { nom: 'Repérage',  n: profil.reperage },
-        { nom: 'Liaison',   n: profil.liaison },
-        { nom: 'Ouverture', n: profil.ouverture }
-    ];
-    const ligneDifficulte = [
-        { nom: 'Incertain', n: profil.incertain },
-        { nom: 'Incomplet', n: profil.incomplet },
-        { nom: 'Inexact',   n: profil.inexact }
-    ];
-
-    const maxCog = Math.max(profil.reperage, profil.liaison, profil.ouverture, 1);
-    const maxDif = Math.max(profil.incertain, profil.incomplet, profil.inexact, 1);
-
-    const rendreBarre = (items, maxVal, couleur) => items.map(i => {
-        const pct = Math.round((i.n / maxVal) * 100);
-        return `
-            <div style="display:grid; grid-template-columns: 100px 1fr 40px; gap:8px; align-items:center; margin-bottom:4px;">
-                <span style="font-size:0.8rem; color:var(--texte-secondaire);">${i.nom}</span>
-                <div style="background:var(--surface-conteneur); border-radius:3px; height:10px; position:relative; overflow:hidden;">
-                    <div style="background:${couleur}; height:100%; width:${pct}%; transition:width 300ms ease;"></div>
-                </div>
-                <span style="font-size:0.9rem; font-weight:600; text-align:right;">${i.n}</span>
-            </div>`;
-    }).join('');
-
-    const pctCog = Math.round((profil.totalCognitifs / profil.total) * 100);
-    const pctDif = 100 - pctCog;
-
-    return `
-        <section class="bloc-rlo-cumulatif">
-            ${entete}
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
-                <div>
-                    <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;">
-                        <span style="font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:var(--texte-secondaire);">Gestes cognitifs</span>
-                        <span style="font-size:0.8rem; color:var(--texte-secondaire);">${profil.totalCognitifs} · ${formaterPourcentage(pctCog)}</span>
-                    </div>
-                    ${rendreBarre(ligneCognitive, maxCog, 'var(--bleu-principal, #3b82f6)')}
-                </div>
-                <div>
-                    <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;">
-                        <span style="font-size:0.8rem; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:var(--texte-secondaire);">Gestes en difficulté</span>
-                        <span style="font-size:0.8rem; color:var(--texte-secondaire);">${profil.totalDifficultes} · ${formaterPourcentage(pctDif)}</span>
-                    </div>
-                    ${rendreBarre(ligneDifficulte, maxDif, 'var(--orange-accent, #f59e0b)')}
-                </div>
-            </div>
-        </section>
-    `;
-}
+// Lot A de la 1.275 (14 déc. 2026) : les blocs RLO (« Profil ACO », son évolution, sa note) et le conteneur de l'onglet
+// « Gestes cognitifs » sont retirés avec actions-rlo.js. Les tampons d'observation se lisent dans la section « Traces
+// d'apprentissage » du profil (js/traces-apprentissage.js), dans toutes les pratiques.
 
 /**
- * Conteneur unique des blocs RLO pour l'onglet « Gestes cognitifs ».
- * Fusionne le cumulatif et le graphique d'évolution dans une seule carte
- * (au lieu de deux cartes empilées), avec un séparateur visuel entre les deux
- * blocs et la note discrète d'interprétation placée à la fin.
- */
-function genererConteneurGestesCognitifs(da) {
-    const cumulatif = genererBlocProfilRLO(da);
-    const evolution = genererBlocEvolutionRLO(da);
-    const note      = genererNoteRLO(da);
-    if (!cumulatif && !evolution && !note) return '';
-
-    const separateur = (cumulatif && evolution)
-        ? '<hr class="bloc-rlo-separateur">'
-        : '';
-
-    return `
-        <div class="bloc-rlo-conteneur">
-            ${cumulatif}
-            ${separateur}
-            ${evolution}
-            ${note}
-        </div>
-    `;
-}
-
-/**
- * Note discrète d'interprétation des données RLO — spécification 17 avril 2026.
- * Affichée après le dernier élément RLO visible (bloc cumulatif ou graphique).
- * Condition : toggle actif ET ≥ 1 évaluation avec des tampons `action-*` observés.
- */
-function genererNoteRLO(da) {
-    if (typeof actionsRLO === 'undefined' || !actionsRLO.agregerProfilRLOEtudiant) return '';
-    const profil = actionsRLO.agregerProfilRLOEtudiant(da);
-    if (!profil || profil.total === 0) return '';
-    return `
-        <p class="profil-note-rlo">
-            Ces données reflètent les observations posées lors de l'annotation. Elles ne constituent pas un relevé exhaustif des gestes cognitifs présents dans la production.
-        </p>
-    `;
-}
-
-/**
- * Onglets « Développement des habiletés » — trois vues : Critères, Forces et défis,
- * Gestes cognitifs. Réduit le scroll vertical en scindant les trois pavés.
- * Persistance de l'onglet actif via localStorage (`profilOngletDeveloppementActif`).
- * L'onglet Gestes cognitifs est omis si le toggle `activerActionsRLO` est désactivé.
+ * Onglets « Développement des habiletés » — deux vues : Critères, Forces et défis.
+ * Réduit le scroll vertical en scindant les pavés.
+ * Persistance de l'onglet actif via localStorage (`profilOngletDeveloppementActif`) : un onglet persisté qui n'existe
+ * plus (« gestes-cognitifs », retiré au lot A de la 1.275) retombe sur « Critères ».
  */
 function genererOngletsDeveloppement(da, contenus) {
-    const ongletRLOActif = typeof obtenirPreference === 'function' &&
-        obtenirPreference('activerActionsRLO') === true;
     const CLE_PERSISTANCE = 'profilOngletDeveloppementActif';
     const onglets = [
         { id: 'criteres',         libelle: 'Critères',          contenu: contenus.criteres || '' },
         { id: 'forces-defis',     libelle: 'Forces et défis',   contenu: contenus.forcesDefis || '' }
     ];
-    if (ongletRLOActif) {
-        onglets.push({ id: 'gestes-cognitifs', libelle: 'Gestes cognitifs',
-            contenu: contenus.gestesCognitifs || '' });
-    }
 
     const actifPersiste = db.getSync(CLE_PERSISTANCE, null);
     let idActif = onglets.find(o => o.id === actifPersiste) ? actifPersiste : 'criteres';
@@ -342,7 +199,7 @@ function genererOngletsDeveloppement(da, contenus) {
  * Persisté dans localStorage. Si le panel devenu visible contient un canvas
  * Chart.js non encore rendu (création différée parent display:none), relance
  * la création du graphique approprié.
- * @param {string} idOnglet - 'criteres' | 'forces-defis' | 'gestes-cognitifs'
+ * @param {string} idOnglet - 'criteres' | 'forces-defis'
  * @param {string} da
  */
 function changerOngletDeveloppement(idOnglet, da) {
@@ -370,100 +227,13 @@ function changerOngletDeveloppement(idOnglet, da) {
             if (canvas && typeof creerGraphiqueCriteres === 'function') {
                 creerGraphiqueCriteres(canvas.id, da);
             }
-        } else if (idOnglet === 'gestes-cognitifs') {
-            const canvas = document.getElementById('graphique-evolution-rlo-' + da);
-            if (canvas && typeof creerGraphiqueEvolutionRLO === 'function') {
-                creerGraphiqueEvolutionRLO(canvas.id, da);
-            }
         }
     }, 50);
-}
-
-/**
- * Graphique d'évolution des gestes cognitifs (Repérage / Liaison / Ouverture)
- * — spec SPEC-EXPORT-GRAPHIQUE-RLO.md, étape 9.
- *
- * Affiché sous le bloc cumulatif « Profil ACO » quand :
- *   - toggle `activerActionsRLO` actif ;
- *   - préférence `afficherGraphiques` non désactivée ;
- *   - au moins 2 évaluations avec tampons `action-*` (ratios calculables).
- */
-function genererBlocEvolutionRLO(da) {
-    if (typeof actionsRLO === 'undefined' || !actionsRLO.obtenirEvolutionRLOEtudiant) return '';
-    if (typeof obtenirPreference === 'function' && obtenirPreference('afficherGraphiques') === false) return '';
-
-    const donnees = actionsRLO.obtenirEvolutionRLOEtudiant(da);
-    if (!donnees || donnees.nbObserves < 2) return '';
-
-    const canvasId = 'graphique-evolution-rlo-' + da;
-    setTimeout(function() {
-        if (typeof creerGraphiqueEvolutionRLO === 'function') {
-            creerGraphiqueEvolutionRLO(canvasId, da);
-        }
-    }, 120);
-
-    // Terme dépendant des réglages de l'utilisateur (artefact / production / ...)
-    const termeSingulierMaj = typeof obtenirTermeProduction === 'function'
-        ? obtenirTermeProduction('singulier', true) : 'Artefact';
-    const termeSing = typeof obtenirTermeProduction === 'function'
-        ? obtenirTermeProduction('singulier') : 'artefact';
-    const prefixeCourt = termeSing.charAt(0).toUpperCase()
-        + termeSing.substring(1, 3).toLowerCase() + '.';
-
-    // Équivalent textuel (accessible) : tableau des ratios par production
-    const lignesAccessibles = donnees.artefacts.map(function(a) {
-        const r = a.ratios;
-        const niv = a.niveauFinal ? echapperHtml(a.niveauFinal) : '—';
-        const cellTete = `<th scope="row">${prefixeCourt} ${a.numero}</th>`;
-        if (!r) {
-            return `<tr>${cellTete}<td>${niv}</td><td colspan="3">Non observé</td></tr>`;
-        }
-        return `<tr>${cellTete}<td>${niv}</td>`
-            + `<td>${formaterPourcentage(r.reperage, 1)}</td>`
-            + `<td>${formaterPourcentage(r.liaison, 1)}</td>`
-            + `<td>${formaterPourcentage(r.ouverture, 1)}</td></tr>`;
-    }).join('');
-
-    return `
-        <section class="bloc-rlo-evolution">
-            <div class="u-flex-between-mb15">
-                <div>
-                    <strong style="font-size:1.05rem;">Évolution des gestes cognitifs</strong>
-                    <div class="texte-muted" style="font-size:0.8rem; margin-top:2px;">
-                        Ratios Repérage / Liaison / Ouverture par artefact
-                    </div>
-                </div>
-            </div>
-            <div style="background: var(--surface-conteneur, #142428); padding: 12px; border-radius: 6px; height: 260px;">
-                <canvas id="${canvasId}" aria-label="Graphique d'évolution des gestes cognitifs"></canvas>
-            </div>
-            <details style="margin-top:8px;">
-                <summary class="texte-muted" style="font-size:0.8rem; cursor:pointer;">Voir les données en tableau</summary>
-                <table style="margin-top:8px; width:100%; font-size:0.85rem; border-collapse:collapse;">
-                    <caption style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">Ratios cognitifs par artefact</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">${termeSingulierMaj}</th>
-                            <th scope="col">IDME</th>
-                            <th scope="col">Repérage</th>
-                            <th scope="col">Liaison</th>
-                            <th scope="col">Ouverture</th>
-                        </tr>
-                    </thead>
-                    <tbody>${lignesAccessibles}</tbody>
-                </table>
-            </details>
-        </section>
-    `;
 }
 
 
     // === EXPORTS window.X (convention systématique session A décision b) ===
     window._genererBarresSRPNF              = _genererBarresSRPNF;
-    window.genererBlocProfilRLO             = genererBlocProfilRLO;
-    window.genererConteneurGestesCognitifs  = genererConteneurGestesCognitifs;
-    window.genererNoteRLO                   = genererNoteRLO;
     window.genererOngletsDeveloppement      = genererOngletsDeveloppement;
     window.changerOngletDeveloppement       = changerOngletDeveloppement;
-    window.genererBlocEvolutionRLO          = genererBlocEvolutionRLO;
 })();

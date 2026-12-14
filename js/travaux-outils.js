@@ -1087,8 +1087,8 @@
      * dans l'ordre de la palette (les catégories, puis leurs tampons), sans les catégories ni les tampons masqués. Chaque
      * entrée est ce qu'une inscription COPIE au moment du geste : `{ id, nom, categorieId, categorieNom, critere, emoji }`.
      * Jamais l'image (elle se cherche par `imageDuTampon`). Sans catégorie d'observation : `[]`.
-     * SUPPOSITION NOMMÉE : une catégorie fournie cochée « d'observation » est offerte même si sa préférence (actions RLO,
-     * taxonomie SOLO) la retire de la palette d'Annoter : la cocher est un choix explicite.
+     * SUPPOSITION NOMMÉE : une catégorie fournie cochée « d'observation » est offerte même si sa préférence (taxonomie
+     * SOLO) la retire de la palette d'Annoter : la cocher est un choix explicite.
      */
     function tamponsDObservation() {
         var cats = obtenirCategoriesObservation();
@@ -1147,6 +1147,92 @@
         if (!a) return null;
         var src = imagesAutocollants[id] ? imagesAutocollants[id].src : (a.fichier ? DOSSIER_AUTOCOLLANTS + a.fichier : '');
         return src ? { src: src, emoji: tamponGardeSesCouleurs(id) } : null;
+    }
+
+    // =========================================================================
+    // TAMPONS RETIRÉS — « Traces d'apprentissage », lot A de la 1.275 (14 déc. 2026)
+    // =========================================================================
+    // Décision de Grégoire (14 déc. 2026, 9 h 09, Q3 du cadrage) : un tampon supprimé reste compté sous son DERNIER NOM.
+    // Un tampon posé ne garde que son identifiant (`autocollantId`) : sans rien de plus, sa trace devenait muette le jour
+    // où le tampon quittait `tamponsPersonnalises`. `tamponsRetires` (globale, comme `tamponsPersonnalises`) garde, pour
+    // chaque tampon à soi retiré, ce qu'il était au moment du retrait : `{ [id]: { nom, categorie, categorieNom, critere,
+    // emoji, retireLe } }`. C'est une DONNÉE (elle voyage avec le codex, hors de REGLAGES_DE_L_APPAREIL), écrite aux
+    // trois gestes qui retirent un tampon à soi : enregistrer la fenêtre des tampons, la réinitialiser, importer un jeu
+    // (qui remplace). Rien n'y est jamais effacé ; un tampon qui revient (même identifiant) est relu au présent, et son
+    // entrée reste sans effet.
+    // Les tampons FOURNIS ne se suppriment pas (on les retire de sa palette : ils restent connus) : pas d'entrée.
+    const CLE_TAMPONS_RETIRES = 'tamponsRetires';
+
+    function obtenirTamponsRetires() {
+        var lus = db.getSync(CLE_TAMPONS_RETIRES, null);
+        return (lus && typeof lus === 'object' && !Array.isArray(lus)) ? lus : {};
+    }
+
+    /** Ce que sont les tampons à soi, maintenant : `{ [id]: { nom, categorie, categorieNom, critere, emoji } }`. À prendre
+     *  AVANT un geste qui peut en retirer (l'import change les catégories avant les tampons). */
+    function _photographierTamponsASoi() {
+        var photo = {};
+        var nomsCat = obtenirNomsCategories();
+        var perso = obtenirCategoriesPerso();
+        var persObs = obtenirPersonnalisationObservations();
+        (db.getSync('tamponsPersonnalises', null) || []).forEach(function(c) {
+            if (!c || !c.id) return;
+            var catId = c.categorie || 'diagnostic';
+            var aSoi = perso.find(function(x) { return x && x.id === catId; });
+            var pers = persObs[c.id] || {};
+            var enMemoire = AUTOCOLLANTS.find(function(a) { return a.id === c.id; });
+            photo[c.id] = {
+                nom: (enMemoire && enMemoire.nom) || c.nom || '',
+                categorie: catId,
+                categorieNom: nomsCat[catId] || (aSoi && aSoi.nom) || NOMS_CATEGORIES_DEFAUT[catId] || catId,
+                critere: normaliserCritereTampon(pers.critere),
+                emoji: (typeof pers.emoji === 'string') ? pers.emoji : ''
+            };
+        });
+        return photo;
+    }
+
+    /** Après le geste : chaque tampon de la photo qui n'est plus dans `tamponsPersonnalises` entre au registre. */
+    function _retenirTamponsRetires(photo) {
+        var restants = new Set((db.getSync('tamponsPersonnalises', null) || []).map(function(c) { return c && c.id; }));
+        var registre = obtenirTamponsRetires();
+        var ajoutes = 0;
+        var maintenant = new Date().toISOString();
+        Object.keys(photo || {}).forEach(function(id) {
+            if (restants.has(id)) return;
+            registre[id] = Object.assign({}, photo[id], { retireLe: maintenant });
+            ajoutes++;
+        });
+        if (ajoutes > 0) db.setSync(CLE_TAMPONS_RETIRES, registre);
+    }
+
+    /**
+     * UN TAMPON SUIVI (lot A de la 1.275) : un tampon posé, s'il compte comme trace d'apprentissage à cet instant. D'abord
+     * au présent (`tamponDObservation`) ; sinon, s'il a été retiré, sous son dernier nom, quand la catégorie où il vivait
+     * est encore « d'observation » (marqué `retire: true`). Sinon null. Même forme que `tamponDObservation`.
+     * SUPPOSITION NOMMÉE : un tampon d'une catégorie à soi SUPPRIMÉE ne compte plus (sa catégorie n'est plus d'observation).
+     */
+    function tamponSuivi(id) {
+        var present = tamponDObservation(id);
+        if (present) return present;
+        if (AUTOCOLLANTS.some(function(a) { return a.id === id && !a.custom; })) return null;   // fourni, hors observation
+        var r = obtenirTamponsRetires()[id];
+        if (!r || !r.categorie || obtenirCategoriesObservation().indexOf(r.categorie) === -1) return null;
+        var aSoi = obtenirCategoriesPerso().find(function(c) { return c && c.id === r.categorie; });
+        var nomCat = obtenirNomsCategories()[r.categorie] || (aSoi && aSoi.nom) || NOMS_CATEGORIES_DEFAUT[r.categorie] || r.categorieNom || r.categorie;
+        return { id: id, nom: r.nom || id, categorieId: r.categorie, categorieNom: nomCat,
+            critere: normaliserCritereTampon(r.critere), emoji: (typeof r.emoji === 'string') ? r.emoji : '', retire: true };
+    }
+
+    /** Les noms des catégories d'observation, dans l'ordre de la palette (ce que la section du profil nomme). */
+    function nomsCategoriesObservation() {
+        var cats = obtenirCategoriesObservation();
+        var nomsCat = obtenirNomsCategories();
+        var perso = obtenirCategoriesPerso();
+        return obtenirOrdreCategories().filter(function(id) { return cats.indexOf(id) !== -1; }).map(function(id) {
+            var aSoi = perso.find(function(c) { return c && c.id === id; });
+            return { id: id, nom: nomsCat[id] || (aSoi && aSoi.nom) || NOMS_CATEGORIES_DEFAUT[id] || id };
+        });
     }
 
     /**
@@ -1944,11 +2030,9 @@
         const nomsCat = obtenirNomsCategories();
         var catsMasquees = db.getSync('categoriesMasquees', null) || [];
         var elemMasques = db.getSync('elementsMasques', null) || [];
-        // Toggle RLO : la catégorie `action` ne s'affiche dans la palette que
-        // si l'observation des actions est activée (sinon les 6 tampons RLO
-        // polluent l'espace de travail de l'enseignant).
-        var actionsRloActif = (typeof obtenirPreference === 'function')
-            && obtenirPreference('activerActionsRLO') === true;
+        // #1316 (1.275, décision de Grégoire du 14 déc. 2026) : la catégorie `action` (« Opérations ») paraît pour tout
+        // le monde. La préférence « Observation des actions » qui la cachait est retirée avec le profil « Gestes
+        // cognitifs » ; on retire la catégorie de sa palette comme les autres (masques, PR 136).
         // Toggle SOLO : la catégorie `comprehension` (tampons Unistructurel /
         // Multistructurel / Relationnel / Étendu) suit la préférence Taxonomie
         // SOLO (défaut : activée), sur le même patron que la catégorie `action`.
@@ -1999,7 +2083,6 @@
         var repliees = _categoriesTamponsRepliees();
         obtenirOrdreCategories().forEach(function(catId) {
             if (catsMasquees.indexOf(catId) !== -1) return;
-            if (catId === 'action' && !actionsRloActif) return;
             if (catId === 'comprehension' && !soloActif) return;
             var nomCat = nomsCat[catId] || catId;
             var coulCat = couleursCat[catId];
@@ -3702,7 +3785,9 @@
         (db.getSync('tamponsPersonnalises', null) || []).forEach(function(c) {
             if (c && c.id && categoriesRendues.indexOf(c.categorie || 'diagnostic') === -1) customs.push(c);
         });
+        var photoAvant = _photographierTamponsASoi();   // lot A de la 1.275 : un tampon retiré garde son dernier nom
         db.setSync('tamponsPersonnalises', customs);
+        _retenirTamponsRetires(photoAvant);
         // Synchroniser AUTOCOLLANTS avec les customs
         for (var i = AUTOCOLLANTS.length - 1; i >= 0; i--) {
             if (AUTOCOLLANTS[i].custom) AUTOCOLLANTS.splice(i, 1);
@@ -3719,6 +3804,7 @@
 
     function reinitialiserRetroObservations() {
         if (!confirm('R\u00e9initialiser tous les tampons, cat\u00e9gories, couleurs et r\u00e9troactions ?\n\nCette action est irr\u00e9versible. Pense \u00e0 exporter tes tampons avant si tu veux les conserver.')) return;
+        var photoAvant = _photographierTamponsASoi();   // lot A de la 1.275 : les traces déjà posées gardent leurs noms
         // Nettoyer les ordres des categories perso avant de les supprimer
         obtenirCategoriesPerso().forEach(function(cat) {
             db.setSync('ordreAutocollants_' + cat.id, null);
@@ -3741,6 +3827,7 @@
         db.setSync('couleursCategories', null);
         // Supprimer les tampons personnalises
         db.setSync('tamponsPersonnalises', null);
+        _retenirTamponsRetires(photoAvant);
         if (window.annoncerEcritureUsager) window.annoncerEcritureUsager('tamponsPersonnalises');   // lot F : geste hors témoin (réinitialiser les tampons)
         for (var i = AUTOCOLLANTS.length - 1; i >= 0; i--) {
             if (AUTOCOLLANTS[i].custom) AUTOCOLLANTS.splice(i, 1);
@@ -4223,6 +4310,7 @@
             var couleursCat = {};
             var catsPerso = [];
             var ordreCategories = [];
+            var photoAvant = _photographierTamponsASoi();   // lot A de la 1.275 : avant que les catégories changent
             var catsObservation = [];   // tampons d'observation : la liste suit le fichier, comme le reste (l'import remplace)
             categoriesImport.forEach(function(cat) {
                 nomsCat[cat.id] = cat.nom;
@@ -4273,6 +4361,7 @@
                 }
             });
             db.setSync('tamponsPersonnalises', customs.length > 0 ? customs : null);
+            _retenirTamponsRetires(photoAvant);
             sauvegarderPersonnalisationObservations(persObj);
             sauvegarderRetroactionsObservations(retroObj);
 
@@ -4793,6 +4882,10 @@
         tamponDObservation: tamponDObservation,   // lot 3 : un tampon posé sur une production, lu au présent
         imageDuTampon: imageDuTampon,
         declarerCritereTampon: declarerCritereTampon,
+        // Lot A de la 1.275, « Traces d'apprentissage » : un tampon posé qui compte (retiré compris), les catégories suivies.
+        tamponSuivi: tamponSuivi,
+        obtenirTamponsRetires: obtenirTamponsRetires,
+        nomsCategoriesObservation: nomsCategoriesObservation,
         // Wrappers delegation (Phase 5)
         setEpaisseurActiveFromSlider: setEpaisseurActiveFromSlider,
         ouvrirFilePickerImportTampons: ouvrirFilePickerImportTampons,

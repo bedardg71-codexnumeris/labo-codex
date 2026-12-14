@@ -272,12 +272,12 @@ describe('#1152 lot 2c bis · ce que les entrées affirment, lu dans le code', (
         const affichage = lire('js', 'profil-etudiant-sections-affichage.js');
         const table = tranche(affichage, 'const SECTIONS_PROFIL = [', '];');
         const libelles = [...table.matchAll(/libelle: '([^']+)'/g)].map((m) => m[1]);
-        expect(libelles).toHaveLength(9);
+        expect(libelles).toHaveLength(10);   // ↻ lot A de la 1.275 (14 déc. 2026) : « Traces d’apprentissage »
         const t = texteDe('profil-etudiant');
-        expect(t).toContain('jusqu\'à neuf sections en boutons');
+        expect(t).toContain('jusqu\'à dix sections en boutons');
         // Les sections, dans l'ordre de la rangée.
         const dites = [...entree('profil-etudiant').querySelectorAll('li > strong')].map((s) => net(s.textContent).replace(/^« | »$/g, ''));
-        expect(dites).toEqual(libelles);
+        expect(dites).toEqual(libelles.map(net));   // ↻ lot A de la 1.275 : « Traces d’apprentissage » porte une apostrophe
         // Les icônes « i » : les sections dont `aide` n'est pas nul.
         const avecAide = [...table.matchAll(/libelle: '([^']+)'[^\n]*aide: '[a-z]+'/g)].map((m) => m[1]);
         // ↻ 8 déc. 2026 (décision de Grégoire) : l'« i » de l'Accompagnement part, doublon de l'infobulle `profil-accompagnement`.

@@ -449,9 +449,11 @@ describe('H · rien en dur, et les lecteurs du champ', () => {
     });
     it('seuls le module propriétaire, l\'écran « Observer » et le tableau des cibles lisent les tampons d\'une inscription', () => {
         const lecteurs = fichiersJs.filter((f) => /lireTampons|construireTampons|rapprocherTampons|dejaInscritALaDate|tamponsLusHTML/.test(lire(f))).sort();
-        expect(lecteurs).toEqual(['js/observation-cibles.js', 'js/pratiques/inscriptions-cibles.js', 'js/tableau-cibles.js']);
+        // ↻ Lot A de la 1.275 (14 déc. 2026) : la section « Traces d'apprentissage » du profil compte les tampons des
+        // inscriptions (lecture seule, par `lireTampons`) et dessine leur image ; l'export recherche lit le catalogue offert.
+        expect(lecteurs).toEqual(['js/observation-cibles.js', 'js/pratiques/inscriptions-cibles.js', 'js/tableau-cibles.js', 'js/traces-apprentissage.js']);
         const offrent = fichiersJs.filter((f) => /tamponsDObservation|imageDuTampon/.test(lire(f))).sort();
-        expect(offrent).toEqual(['js/observation-cibles.js', 'js/tableau-cibles.js', 'js/travaux-outils.js']);
+        expect(offrent).toEqual(['js/observation-cibles.js', 'js/tableau-cibles.js', 'js/traces-apprentissage.js', 'js/travaux-outils.js', 'js/trimestres.js']);
     });
     it('l\'écran « Observer » ne donne pas aux tampons la classe des critères, et n\'écrit qu\'une inscription par geste', () => {
         const source = lire('js/observation-cibles.js');

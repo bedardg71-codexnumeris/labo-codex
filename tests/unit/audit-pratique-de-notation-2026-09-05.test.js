@@ -316,7 +316,7 @@ function monter(jeu, opts = {}) {
         situerPourcentageDansEchelle: fwd('situerPourcentageDansEchelle'), interpreterNiveauAtteint: fwd('interpreterNiveauAtteint'), lireNiveauNoteGlobale: fwd('lireNiveauNoteGlobale'),
         // Le panneau « Développement des habiletés » du profil référence par nom nu des exports d'autres IIFE.
         _genererBarresSRPNF: fwd('_genererBarresSRPNF'),
-        genererConteneurGestesCognitifs: fwd('genererConteneurGestesCognitifs'), genererOngletsDeveloppement: fwd('genererOngletsDeveloppement'),
+        genererOngletsDeveloppement: fwd('genererOngletsDeveloppement'),   // « Gestes cognitifs » retiré au lot A de la 1.275
         calculerMoyennesCriteres: fwd('calculerMoyennesCriteres'), diagnostiquerForcesChallenges: fwd('diagnostiquerForcesChallenges'),
         obtenirTermeProduction: fwd('obtenirTermeProduction'), accordTermeProduction: fwd('accordTermeProduction'),
         niveauxEtGradientDesEvaluations: fwd('niveauxEtGradientDesEvaluations'), diagnostiquerConversionNiveaux: fwd('diagnostiquerConversionNiveaux'),

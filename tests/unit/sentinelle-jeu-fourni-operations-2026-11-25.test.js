@@ -145,11 +145,15 @@ describe('(d) un tampon « action-incertain » déjà posé sur une copie reste 
         expect(lus(o, { 'action-incertain': 2 })).toEqual([['observations', 'Observations', [['action-incertain', 'Incertain', MANQUES[0][3]]]]]);
         expect(ecritures).toEqual([]);
     });
-    it('le profil des actions le compte toujours : il compte par identifiant, pas par catégorie', () => {
-        const source = lire('js/actions-rlo.js');
-        for (const [id] of MANQUES) expect(source).toContain(`'${id}'`);
-        expect(source, 'témoin : aucun regroupement par catégorie dans ce module').not.toMatch(/categorie\s*===/);
+    // ↻ Lot A de la 1.275 (14 déc. 2026) : le profil des actions (actions-rlo.js, six identifiants en dur) est retiré. La
+    // section « Traces d'apprentissage » lit chaque tampon posé AU PRÉSENT, par sa catégorie actuelle (`tamponSuivi`) :
+    // « action-incertain » compte quand « Observations » est une catégorie d'observation, sous son nom à elle.
+    it('la section « Traces d\'apprentissage » le lit par sa catégorie actuelle, sans identifiant en dur', () => {
+        const source = lire('js/traces-apprentissage.js');
+        for (const [id] of MANQUES) expect(source).not.toContain(`'${id}'`);
+        expect(source).toContain('lireTampon: outils.tamponSuivi');
         expect(source.length, 'règle 10 : la source lue n\'est pas vide').toBeGreaterThan(3000);
+        expect(existsSync(path.join(RACINE, 'js', 'actions-rlo.js')), 'le module retiré ne revient pas').toBe(false);
     });
 });
 

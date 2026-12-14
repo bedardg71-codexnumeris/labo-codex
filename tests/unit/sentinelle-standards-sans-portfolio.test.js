@@ -408,14 +408,15 @@ const PAS_REMIS = { GREG: ['A6', 'T1'], CHIM: ['L3', 'X2'] };
 async function lecteurs(nom, { partiel = false } = {}) {
     const c = CAS[nom]();
     if (partiel) c.evaluations = c.evaluations.filter(e => e.etudiantDA !== DA.ALICE || !PAS_REMIS[nom.slice(0, 4)].includes(e.productionId));
-    c.evaluations = c.evaluations.map(e => Object.assign({}, e, { actionsRLO: null }));   // le profil RLO : une entrée par copie
+    // ↻ Lot A de la 1.275 (14 déc. 2026) : `profilsRLO` (une entrée par copie) est remplacé par `tracesApprentissage.copies`,
+    // numéroté par la même règle. Une catégorie d'observation suffit pour que la section parte ; aucun tampon n'est posé.
     const blobs = [];
+    const travauxOutils = { nomsCategoriesObservation: () => [{ id: 'cat-fictive', nom: 'Fictive' }], tamponsDObservation: () => [], tamponSuivi: () => null };
     const b = banc(Object.assign(c, {
-        prefs: { activerActionsRLO: true },
-        globauxEnPlus: { Blob: function (parts) { blobs.push(parts.join('')); }, URL: { createObjectURL: () => 'blob:banc', revokeObjectURL() {} }, crypto: globalThis.crypto, TextEncoder },
+        globauxEnPlus: { Blob: function (parts) { blobs.push(parts.join('')); }, URL: { createObjectURL: () => 'blob:banc', revokeObjectURL() {} }, crypto: globalThis.crypto, TextEncoder, travauxOutils },
         modules: [{ chemin: 'js/profil-etudiant-sections-affichage.js', internes: ['genererSectionMobilisationEngagement'] },
             { chemin: 'js/synthese-retroaction-data.js', internes: ['construireNoteProvisoire'] },
-            { chemin: 'js/etudiants.js', internes: ['compterEvaluationsPourMinimum'] }, 'js/trimestres.js']
+            { chemin: 'js/etudiants.js', internes: ['compterEvaluationsPourMinimum'] }, 'js/traces-apprentissage.js', 'js/trimestres.js']
     }));
     Object.assign(b.store, { trimestres: [{ id: 'test', nom: 'Automne banc', session: 'A', annee: 2026, actif: true }],
         cours: [{ id: 'GC1', sigle: '601-101', titre: 'Cours banc', groupe: '01', actif: true }], test_snapshots: { hebdomadaires: [], interventions: [] } });
@@ -428,7 +429,7 @@ async function lecteurs(nom, { partiel = false } = {}) {
     } finally { b.restaurerHorloge(); }
     const fichier = JSON.parse(blobs[0]);
     const numeros = {};
-    (fichier.profilsRLO || []).forEach(x => { numeros[x.id_artefact] = x.numero_artefact; });
+    (fichier.tracesApprentissage.copies || []).forEach(x => { numeros[x.id_artefact] = x.numero_artefact; });
     return {
         note: Math.round(w.calculerDetailsNoteFinale(DA.ALICE).noteFinale * 100) / 100,
         depistage: w.obtenirIdsProductionsEvaluables(b.store.test_productions),

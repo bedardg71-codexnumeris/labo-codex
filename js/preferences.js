@@ -54,7 +54,8 @@
     const DEFAUTS = {
         // --- Observation ---
         afficherDescriptionsSOLO: true,
-        activerActionsRLO: false,
+        // `activerActionsRLO` (« Observation des actions ») : retirée au lot A de la 1.275 (14 déc. 2026) avec le profil
+        // « Gestes cognitifs ». Une valeur déjà rangée chez quelqu'un reste en place, sans lecteur.
 
         // --- Dépistage (RàI) ---
         activerRai: true,

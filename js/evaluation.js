@@ -1896,14 +1896,6 @@ function _lireOptionsAffichageMod() {
     };
 }
 
-function _appliquerProfilACOMod(evalModifiee) {
-    if (typeof obtenirPreference === 'function' && obtenirPreference('activerActionsRLO') === true) {
-        evalModifiee.actionsRLO = (typeof actionsRLO !== 'undefined' && actionsRLO.agregerActionsRLO)
-            ? actionsRLO.agregerActionsRLO(evalModifiee)
-            : null;
-    }
-}
-
 function _marquerModificationJournalMod(evalModifiee, dureeMs) {
     if (typeof Journal === 'undefined') return;
     Journal.capturerFinEvaluation(evalModifiee, dureeMs);
@@ -2073,7 +2065,7 @@ function sauvegarderEvaluationModifiee() {
         window.enregistrerMotDeLaCopie(evaluations[indexEval], { etudiantDA: etudiantDA, productionId: productionId });
     }
 
-    _appliquerProfilACOMod(evaluations[indexEval]);
+    // Lot A de la 1.275 : plus de relevé `actionsRLO` écrit ici ; les tampons se comptent en direct (traces-apprentissage.js).
 
     // Persister la durée d'évaluation (modification)
     const dureeMsModif = (typeof travauxUI !== 'undefined' && travauxUI.getDureeMs)
