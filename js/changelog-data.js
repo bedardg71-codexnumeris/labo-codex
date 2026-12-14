@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.274 (14 déc. 2026 : demandes n° 130, 132, 133 et 134, réunies à l'assemblage du 14 déc.)
-            // Titre et lignes PROPOSÉS par le fil « Proposer le lot de la nuit », à valider par Grégoire.
+            // Titre et sept lignes proposés par le fil « Proposer le lot de la nuit », validés par Grégoire le 14 déc. 2026 à 6 h 22 (Toronto).
             version: '1.274',
             couleur: 'vert',
             titre: 'Le centre d’aide au complet, et un trimestre clos qui le reste',
