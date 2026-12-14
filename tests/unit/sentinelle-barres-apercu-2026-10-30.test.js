@@ -241,9 +241,15 @@ describe('(d) tout ce que la barre dessine lit le même axe', () => {
         // L'axe attendu est écrit ici, sans passer par le code : 30-85 dans le premier quart, 85-100 dans le reste.
         const position = (v) => (v <= 0.85 ? (v - 0.3) / (0.85 - 0.3) * 25 : 25 + (v - 0.85) / (1 - 0.85) * 75);
         expect(lefts(html).sort((a, b) => a - b)).toEqual(placesAttendues(i, win, position, 0.85));
-        // Le fond : le seuil le plus bas tombe au quart de la barre, là où la graduation le dit.
-        const fond = html.match(/class="barre-indicateur" style="background: ([^;]+);/)[1];
+        // Le fond : le seuil le plus bas tombe au quart de la barre, là où la graduation le dit. Depuis les lucioles
+        // (14 déc. 2026), la bande n'est plus peinte : chaque point porte la couleur de ce fond à sa place (`--c`).
+        expect(html).toContain('<div class="barre-indicateur">');
+        const fond = i.fondDeLaBarre(win.zonesDeLaBarre('A'), 0.85);
         expect(fond).toContain(' 25%');
+        const lucioles = [...html.matchAll(/style="left: ([\d.]+)%[^"]*--c: rgb\(([^)]*)\);"/g)];
+        expect(lucioles.length).toBe(ETUDIANTS.length);
+        lucioles.forEach((m) => couleurA(lireFond(fond), parseFloat(m[1]))
+            .forEach((c, n) => expect(Math.abs(c - Number(m[2].split(',')[n])), `point à ${m[1]} %, canal ${n}`).toBeLessThanOrEqual(0.5)));
         // La moyenne affichée (arrondie, comme à l'écran) : 89 %.
         const moyenne = Math.round(ETUDIANTS.reduce((s, e) => s + e.valeur, 0) / ETUDIANTS.length * 100);
         const gauche = (motif) => parseFloat(html.match(motif)[1]);

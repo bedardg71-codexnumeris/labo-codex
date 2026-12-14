@@ -156,6 +156,34 @@ function fondDeLaBarre(zones, cassure = null) {
 }
 
 /**
+ * LA COULEUR D'UNE LUCIOLE (14 déc. 2026) : la couleur qu'aurait un fond `linear-gradient(to right, …)` à une place
+ * donnée (0-100 %). La bande n'est plus peinte ; chaque luciole porte la couleur de sa place (`--c`), et comme elle ne
+ * bouge qu'à la verticale, cette couleur ne change pas pendant sa trajectoire.
+ * @param {string} fond - un fond CSS fait d'arrêts « #rrggbb N% » ou « rgb(r, g, b) N% » (`fondDeLaBarre`, FOND_PATTERNS, FOND_RAI)
+ * @param {number} place - la place sur la barre, en %
+ * @returns {string} « rgb(r, g, b) »
+ */
+function couleurDuFond(fond, place) {
+    const arrets = [...fond.matchAll(/(#[0-9a-fA-F]{6}|rgb\(([^)]*)\))\s+(-?[\d.]+(?:e-?\d+)?)%/g)].map((m) => ({
+        canaux: m[2] ? m[2].split(',').map((c) => parseFloat(c)) : [0, 1, 2].map((i) => parseInt(m[1].slice(1 + i * 2, 3 + i * 2), 16)),
+        place: parseFloat(m[3])
+    }));
+    if (arrets.length === 0) return 'rgb(232, 238, 245)';
+    const p = Math.max(arrets[0].place, Math.min(arrets[arrets.length - 1].place, place));
+    let k = arrets.findIndex((a) => a.place >= p);
+    if (k <= 0) k = 1;
+    const avant = arrets[k - 1] || arrets[0];
+    const apres = arrets[k] || avant;
+    const t = apres.place === avant.place ? 1 : (p - avant.place) / (apres.place - avant.place);
+    return `rgb(${[0, 1, 2].map((i) => Math.round(avant.canaux[i] + (apres.canaux[i] - avant.canaux[i]) * t)).join(', ')})`;
+}
+
+// Les teintes des bandes des profils et de la RàI, qui étaient dans styles.css (.barre-patterns, .barre-rai) :
+// elles ne peignent plus la bande, elles colorent les lucioles.
+const FOND_PATTERNS = 'linear-gradient(to right, #22c55e 0%, #14b8a6 25%, #0ea5e9 50%, #3b82f6 75%, #6366f1 100%)';
+const FOND_RAI = 'linear-gradient(to right, #0ea5e9 0%, #3b82f6 25%, #6366f1 50%, #8b5cf6 75%, #6b21a8 100%)';
+
+/**
  * Les graduations d'une barre de A ou de C : le début de l'axe, ses seuils, 100 %. Celle de la cassure est marquée.
  * Une graduation trop près de la précédente ou de 100 % s'efface ; le début, la cassure et 100 % restent.
  * @returns {string} HTML
@@ -2110,6 +2138,7 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
     // moyenne et la place des points les lisent toutes les trois.
     const zonesBarre = window.zonesDeLaBarre(type);
     const cassure = cassureDeLaBarre(type);
+    const fondBarre = fondDeLaBarre(zonesBarre, cassure);   // ne peint plus la bande : il colore les lucioles
 
     // Calculer les moyennes pour affichage
     // 🆕 BETA 98.9: Exclure les élèves sansEvaluation du calcul de moyenne P
@@ -2266,7 +2295,7 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
                 const classesSansEval = (e.sansEvaluation || e.nonConstructible) ? ' barre-etudiant-sans-eval' : '';
                 const tooltipValeur = e.nonConstructible ? 'note non constructible' : (e.sansEvaluation ? `${accordTermeProduction('aucun', 1)} ${obtenirTermeProduction('singulier')} ${accordTermeProduction('evalue', 1)}` : formaterPourcentage(arrondirNoteAuDixieme(e.valeur * 100)));
                                 lignesSOM += `<div class="barre-etudiant barre-etudiant-som${classesSansEval}"
-                    style="left: ${positionFinale}%; animation-delay: ${animDelay}s; --amp: ${amplitude}px; --offsetX: ${offsetX}px; --jitterV: ${jitterV.toFixed(1)}px; --scaleUp: ${scaleUp}; --scaleDown: ${scaleDown}; --duration: ${duration}s;"
+                    style="left: ${positionFinale}%; animation-delay: ${animDelay}s; --amp: ${amplitude}px; --offsetX: ${offsetX}px; --jitterV: ${jitterV.toFixed(1)}px; --scaleUp: ${scaleUp}; --scaleDown: ${scaleDown}; --duration: ${duration}s; --c: ${couleurDuFond(fondBarre, positionFinale)};"
                     data-da="${e.da}"
                     data-nom="${echapperHtml(nomAffiche)}"
                     data-valeur="${(e.sansEvaluation || e.nonConstructible) ? '' : formaterPourcentage(arrondirNoteAuDixieme(e.valeur * 100))}"
@@ -2325,7 +2354,7 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
                 const classesSansEval = (e.sansEvaluation || e.nonConstructible) ? ' barre-etudiant-sans-eval' : '';
                 const tooltipValeur = e.nonConstructible ? 'note non constructible' : (e.sansEvaluation ? `${accordTermeProduction('aucun', 1)} ${obtenirTermeProduction('singulier')} ${accordTermeProduction('evalue', 1)}` : formaterPourcentage(arrondirNoteAuDixieme(e.valeur * 100)));
                                 lignesPAN += `<div class="barre-etudiant barre-etudiant-std${classesSansEval}"
-                    style="left: ${positionFinale}%; animation-delay: ${animDelay}s; --amp: ${amplitude}px; --offsetX: ${offsetX}px; --jitterV: ${jitterV.toFixed(1)}px; --scaleUp: ${scaleUp}; --scaleDown: ${scaleDown}; --duration: ${duration}s;"
+                    style="left: ${positionFinale}%; animation-delay: ${animDelay}s; --amp: ${amplitude}px; --offsetX: ${offsetX}px; --jitterV: ${jitterV.toFixed(1)}px; --scaleUp: ${scaleUp}; --scaleDown: ${scaleDown}; --duration: ${duration}s; --c: ${couleurDuFond(fondBarre, positionFinale)};"
                     data-da="${e.da}"
                     data-nom="${echapperHtml(nomAffiche)}"
                     data-valeur="${(e.sansEvaluation || e.nonConstructible) ? '' : formaterPourcentage(arrondirNoteAuDixieme(e.valeur * 100))}"
@@ -2407,7 +2436,7 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
             <h4 class="tb-titre-simple" style="margin-bottom: 4px;" data-tooltip="${{A:'tdb-assiduite',C:'tdb-completion',P:'tdb-performance'}[type]}">${label}</h4>
             <div style="position: relative; margin-top: 20px; margin-bottom: ${interpretationFinale ? '8px' : '0'};">
                 ${moyennePositionneeHTML}
-                <div class="barre-indicateur" style="background: ${fondDeLaBarre(zonesBarre, cassure)};">
+                <div class="barre-indicateur">
                     <div class="barre-indicateur-overlay"></div>
                     ${svgGauss}
                     ${lignesSOM}
@@ -2558,7 +2587,7 @@ function genererBarrePatterns(etudiantsSOM, etudiantsPAN, afficherSom, afficherP
             const scaleDown = (1 - scaleVar).toFixed(2);
             const duration = (8 - (ampNum - 8) * 0.4).toFixed(1); // 8s à 4s selon amplitude
             lignesSOM += `<div class="barre-etudiant barre-etudiant-som"
-                style="left: ${positionFinale}%; animation-delay: ${animDelay}s; --amp: ${amplitude}px; --offsetX: ${offsetX}px; --jitterV: ${jitterV.toFixed(1)}px; --scaleUp: ${scaleUp}; --scaleDown: ${scaleDown}; --duration: ${duration}s;"
+                style="left: ${positionFinale}%; animation-delay: ${animDelay}s; --amp: ${amplitude}px; --offsetX: ${offsetX}px; --jitterV: ${jitterV.toFixed(1)}px; --scaleUp: ${scaleUp}; --scaleDown: ${scaleDown}; --duration: ${duration}s; --c: ${couleurDuFond(FOND_PATTERNS, positionFinale)};"
                 data-da="${e.da}"
                 data-nom="${echapperHtml(nomAffiche)}"
                 data-pattern="${pattern}"
@@ -2603,7 +2632,7 @@ function genererBarrePatterns(etudiantsSOM, etudiantsPAN, afficherSom, afficherP
             const scaleDown = (1 - scaleVar).toFixed(2);
             const duration = (8 - (ampNum - 8) * 0.4).toFixed(1); // 8s à 4s selon amplitude
             lignesPAN += `<div class="barre-etudiant barre-etudiant-std"
-                style="left: ${positionFinale}%; animation-delay: ${animDelay}s; --amp: ${amplitude}px; --offsetX: ${offsetX}px; --jitterV: ${jitterV.toFixed(1)}px; --scaleUp: ${scaleUp}; --scaleDown: ${scaleDown}; --duration: ${duration}s;"
+                style="left: ${positionFinale}%; animation-delay: ${animDelay}s; --amp: ${amplitude}px; --offsetX: ${offsetX}px; --jitterV: ${jitterV.toFixed(1)}px; --scaleUp: ${scaleUp}; --scaleDown: ${scaleDown}; --duration: ${duration}s; --c: ${couleurDuFond(FOND_PATTERNS, positionFinale)};"
                 data-da="${e.da}"
                 data-nom="${echapperHtml(nomAffiche)}"
                 data-pattern="${pattern}"
@@ -2730,7 +2759,7 @@ function genererBarreRaI(etudiantsSOM, etudiantsPAN, afficherSom, afficherPan, n
 
     // 3 zones du spectre lumineux avec transitions douces
     // Bleu → Mauve → Violet (niveau 1 → niveau 3)
-    // Gradient maintenant défini dans styles.css (.barre-rai)
+    // Les teintes de la RàI colorent les lucioles (FOND_RAI) ; la bande elle-même est sombre (styles.css, .barre-rai)
 
     // Mapper les niveaux aux positions (centre de chaque zone)
     const positionNiveau = {
@@ -2780,7 +2809,7 @@ function genererBarreRaI(etudiantsSOM, etudiantsPAN, afficherSom, afficherPan, n
             const scaleDown = (1 - scaleVar).toFixed(2);
             const duration = (8 - (ampNum - 8) * 0.4).toFixed(1); // 8s à 4s selon amplitude
             lignesSOM += `<div class="barre-etudiant barre-etudiant-som"
-                style="left: ${positionFinale}%; animation-delay: ${animDelay}s; --amp: ${amplitude}px; --offsetX: ${offsetX}px; --jitterV: ${jitterV.toFixed(1)}px; --scaleUp: ${scaleUp}; --scaleDown: ${scaleDown}; --duration: ${duration}s;"
+                style="left: ${positionFinale}%; animation-delay: ${animDelay}s; --amp: ${amplitude}px; --offsetX: ${offsetX}px; --jitterV: ${jitterV.toFixed(1)}px; --scaleUp: ${scaleUp}; --scaleDown: ${scaleDown}; --duration: ${duration}s; --c: ${couleurDuFond(FOND_RAI, positionFinale)};"
                 data-da="${e.da}"
                 data-nom="${echapperHtml(nomAffiche)}"
                 data-niveau="${niveau}"
@@ -2825,7 +2854,7 @@ function genererBarreRaI(etudiantsSOM, etudiantsPAN, afficherSom, afficherPan, n
             const scaleDown = (1 - scaleVar).toFixed(2);
             const duration = (8 - (ampNum - 8) * 0.4).toFixed(1); // 8s à 4s selon amplitude
             lignesPAN += `<div class="barre-etudiant barre-etudiant-std"
-                style="left: ${positionFinale}%; animation-delay: ${animDelay}s; --amp: ${amplitude}px; --offsetX: ${offsetX}px; --jitterV: ${jitterV.toFixed(1)}px; --scaleUp: ${scaleUp}; --scaleDown: ${scaleDown}; --duration: ${duration}s;"
+                style="left: ${positionFinale}%; animation-delay: ${animDelay}s; --amp: ${amplitude}px; --offsetX: ${offsetX}px; --jitterV: ${jitterV.toFixed(1)}px; --scaleUp: ${scaleUp}; --scaleDown: ${scaleDown}; --duration: ${duration}s; --c: ${couleurDuFond(FOND_RAI, positionFinale)};"
                 data-da="${e.da}"
                 data-nom="${echapperHtml(nomAffiche)}"
                 data-niveau="${niveau}"
