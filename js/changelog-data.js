@@ -21,6 +21,22 @@
 
     var CHANGELOG = [
         {
+            // 1.274 (14 déc. 2026 : demandes n° 130, 132, 133 et 134, réunies à l'assemblage du 14 déc.)
+            // Titre et lignes PROPOSÉS par le fil « Proposer le lot de la nuit », à valider par Grégoire.
+            version: '1.274',
+            couleur: 'vert',
+            titre: 'Le centre d’aide au complet, et un trimestre clos qui le reste',
+            items: [
+                'Centre d’aide&nbsp;: «&nbsp;Rencontres ponctuelles&nbsp;», sous «&nbsp;Dossiers&nbsp;», inscrit un·e étudiant·e qui passe sans être sur ta liste, sans ouvrir de dossier. Le nom est facultatif&nbsp;: le bilan du trimestre compte aussi les «&nbsp;Rencontres sans nom&nbsp;».',
+                'Centre d’aide et services adaptés&nbsp;: le bilan d’un dossier (séances, interventions, derniers niveaux, remarques) se copie d’un bouton, pour le coller dans ton document.',
+                'Pratique cumulative&nbsp;: en la créant, tu choisis ce que devient un travail non remis, 0 ou hors du calcul. Tes pratiques actuelles gardent le 0.',
+                'Pratique cumulative&nbsp;: la note du cours paraît dès la première copie.',
+                'Pratique par spécifications&nbsp;: une nouvelle pratique part des seuils de ton échelle.',
+                'Un trimestre clos reste en lecture seule&nbsp;: un geste qui le modifierait est refusé, et le témoin le dit. Ouvrir un trimestre clos ne vide plus sa corbeille.',
+                'Supprimer un cours ou un service emporte aussi ses captures hebdomadaires vides.'
+            ]
+        },
+        {
             // 1.273 (11 déc. 2026 : demandes n° 102, 106, 110, 117 à 122, le bandeau du passage et la salutation, réunis à l'assemblage du 11 déc.)
             // Titre et sept lignes proposés par le fil d'assemblage, validés par Grégoire le 11 déc. 2026 à 12 h 27 (« tel quel »).
             version: '1.273',
