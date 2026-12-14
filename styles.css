@@ -6675,6 +6675,11 @@ a.soutien-action:focus {
    (Trimestre, 6 étapes → Groupe-cours, puis les chaînes de la Conception, #1149).
    =============================== */
 
+/* #1146 (14 déc. 2026) : la chaîne d'Évaluation › Préparer (travaux-ui.js), sous la ligne des fichiers en file. */
+.preparer-chaine {
+    margin-top: 8px;
+}
+
 .barre-convergence {
     display: flex;
     align-items: center;

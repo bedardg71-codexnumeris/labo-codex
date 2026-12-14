@@ -200,7 +200,7 @@ test.describe('Vue simple · les trois familles de pratiques', () => {
         // L'accueil montre l'avancement : deux coches, UN bouton plein (« Ouvrir le tableau »), aucun bouton grisé.
         await allerA(page, 'accueil');
         const etapes = ecran(page, 'accueil').locator('.vs-etape');
-        await expect(etapes.locator('.vs-etape-rang--faite')).toHaveCount(2);
+        await expect(ecran(page, 'accueil').locator('#vs-chaine-accueil .bc-complet')).toHaveCount(2);   // ↻ #1146 : la coche passe à la chaîne
         await expect(etapes.locator('.vs-etape-lien')).toHaveText(['Voir mes listes', 'Régler ma pratique', 'Ouvrir le tableau', 'Voir les notes']);
         await expect(etapes.locator('.vs-etape-lien.btn-principal')).toHaveText(['Ouvrir le tableau']);
         await expect(etapes.locator('.vs-etape-lien:disabled')).toHaveCount(0);

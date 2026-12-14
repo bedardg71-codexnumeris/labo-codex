@@ -34,8 +34,6 @@
         // ARRÊTÉ par Grégoire (9 nov. 2026, 19 h 35) : « étudiant·e », « étudiant·es » partout en vue simple, jamais « élève » ;
         // le texte de la carte 4, mot pour mot.
         sousTitreAccueil: 'Quatre étapes, de ta liste d’étudiant·es à ta note finale.',
-        // PROPOSÉ par Claude Code (29 nov. 2026), à relire : ce que la coche d'une étape faite dit à un lecteur d'écran (invisible à l'écran).
-        etapeFaite: 'Étape faite',
         // Cartes 2 et 3 : ACCEPTÉES par Grégoire, mot pour mot (22 nov. 2026, 9 h 12) — « Par standards » trouvable en vue simple.
         cartes: [
             // `lienFait` (amendement 4, 29 nov. 2026, mots de Grégoire) : le mot du bouton une fois l'étape faite.
@@ -50,6 +48,8 @@
         // PROPOSÉ par Claude Code (9 nov. 2026) ; « élève » remplacé par « étudiant·e » sur décision de Grégoire
         // ↻ 29 nov. 2026 : « Pratique de notation » (texte 1, accepté par Grégoire).
         nav: { accueil: 'Accueil', classe: 'Listes', pratique: 'Pratique de notation', resultats: 'Résultats', note: 'Note finale' },
+        // #1146 (14 déc. 2026) : le nom de la chaîne de l'accueil, pour le lecteur d'écran. PROPOSÉ par Claude Code.
+        chaineAccueil: 'Étapes de ta note',
         // — Classe
         classeTitre: 'Ta classe',
         classeIntro: 'Colle ta liste d’étudiant·es, une ligne par étudiant·e : DA, nom, prénom.',
@@ -665,15 +665,15 @@
         const hote = _conteneur('accueil');
         if (!hote) return;
         const etats = _etatDesCartes();
-        // Amendement 4 : une coche à la place du numéro d'une étape faite ; UN bouton plein, celui de la première étape qui
-        // n'est pas faite ; les autres sont secondaires. Rien n'est grisé : toutes les étapes restent accessibles.
+        // Amendement 4 : UN bouton plein, celui de la première étape qui n'est pas faite ; les autres sont secondaires. Rien
+        // n'est grisé : toutes les étapes restent accessibles.
+        // #1146 (14 déc. 2026 ; décision de Grégoire du 10 déc., 8 h 51) : le numéro des cartes, et la coche d'une étape
+        // faite, passent à la chaîne d'étapes de la vue étendue (`ChaineEtapes.dessiner`, le dessin de la barre du
+        // Trimestre), posée au-dessus des cartes. Ses mots sont ceux de la barre de la vue simple (`MOTS.nav`) ; l'état d'une
+        // carte (« 10 étudiant·es », la pratique choisie) est aussi l'info de son étape.
         const faites = _etapesFaites();
         const prochaine = (MOTS.cartes.find((c) => !faites[c.ecran]) || {}).ecran;
-        const rang = (c, i) => (faites[c.ecran]
-            ? `<span class="vs-etape-rang vs-etape-rang--faite" aria-hidden="true">✓</span><span class="u-lecteur-ecran">${esc(MOTS.etapeFaite)}</span>`
-            : `<span class="vs-etape-rang" aria-hidden="true">${i + 1}</span>`);
-        const cartes = MOTS.cartes.map((c, i) => `<li class="vs-etape">
-                ${rang(c, i)}
+        const cartes = MOTS.cartes.map((c) => `<li class="vs-etape">
                 <h3 class="vs-etape-titre">${esc(c.titre)}</h3>
                 <p class="vs-etape-texte">${esc(c.texte)}</p>
                 ${etats[c.ecran] ? `<p class="vs-etape-etat">${esc(etats[c.ecran])}</p>` : ''}
@@ -681,8 +681,25 @@
             </li>`).join('');
         _ecrire(hote, `<h2 class="vs-titre">${esc(MOTS.titreAccueil)}</h2>
             <p class="vs-intro">${esc(MOTS.sousTitreAccueil)}</p>
+            <nav class="vs-chaine" id="vs-chaine-accueil"></nav>
             <ol class="vs-etapes">${cartes}</ol>
             ${_aproposHTML()}`);
+        _dessinerChaineAccueil(faites, etats);
+    }
+
+    /** #1146 : la chaîne des quatre étapes de l'accueil. « Note finale » est l'arrivée ; elle n'est jamais réglée (aucune
+     *  trace ne dit qu'elle est faite, amendement 4). Le clic ouvre l'écran de l'étape, comme le bouton de sa carte. */
+    function _dessinerChaineAccueil(faites, etats) {
+        const nav = document.getElementById('vs-chaine-accueil');
+        if (!nav || !window.ChaineEtapes) return;
+        const etapes = MOTS.cartes.map((c, i) => ({
+            id: c.ecran,
+            libelle: MOTS.nav[c.ecran],
+            info: etats[c.ecran] || '',
+            reglee: !!faites[c.ecran],
+            arrivee: i === MOTS.cartes.length - 1
+        }));
+        window.ChaineEtapes.dessiner(nav, etapes, { libelle: MOTS.chaineAccueil, surClic: (ecran) => aller(ecran) });
     }
 
     /** « À propos » : le même texte que la vue étendue, écrit une seule fois dans accueil.js (Grégoire, 8 déc. 2026,

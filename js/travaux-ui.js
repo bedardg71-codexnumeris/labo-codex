@@ -951,6 +951,51 @@
     }
 
     /**
+     * #1146 (14 déc. 2026 ; décision de Grégoire du 10 déc., 8 h 51) : les étapes de Préparer, dessinées comme la barre
+     * du Trimestre (`ChaineEtapes.dessiner`), à la place des numéros. Fichiers › Traitement › Association › Prêtes à
+     * annoter. Lue dans la file d'attente et les copies déjà importées du groupe ; rien n'est écrit.
+     * - Fichiers : réglée dès qu'un fichier attend dans la file.
+     * - Traitement : réglée quand aucun fichier de la file n'est en aperçu ni « À optimiser ».
+     * - Association : réglée quand chaque fichier de la file a sa production et son étudiant·e (une reprise par jeton
+     *   n'a pas à nommer d'étudiant·e ici).
+     * - Prêtes à annoter (arrivée) : réglée quand la file est vide et que le groupe a des copies importées.
+     * Le clic descend à la zone de dépôt, aux fichiers déposés, ou ouvre la Liste des copies.
+     * @param {Array} queue - la file d'attente (`travauxImport.obtenirFileDAttente()`)
+     * @param {Array} fichiersTravaux - les copies importées du groupe actif
+     */
+    function dessinerChainePreparer(queue, fichiersTravaux) {
+        const nav = document.getElementById('preparer-chaine');
+        if (!nav || !window.ChaineEtapes) return;
+        const n = queue.length;
+        const enTraitement = queue.filter(f => f.pipelineStatut === 'apercu' || f.pipelineStatut === 'a-optimiser').length;
+        const sansAssociation = queue.filter(f => !f.productionId || (!f.etudiantDA && !f.estReprise)).length;
+        const importees = fichiersTravaux.length;
+        const pluriel = window.pluriel;
+        window.ChaineEtapes.dessiner(nav, [
+            { id: 'fichiers', libelle: 'Fichiers', reglee: n > 0,
+                info: `${n} ${pluriel(n, 'fichier', 'fichiers')}` },
+            { id: 'traitement', libelle: 'Traitement', reglee: n > 0 && enTraitement === 0,
+                info: enTraitement > 0 ? `${enTraitement} à optimiser` : '', ton: enTraitement > 0 ? 'attention' : undefined },
+            { id: 'association', libelle: 'Association', reglee: n > 0 && sansAssociation === 0,
+                info: sansAssociation > 0 ? `${sansAssociation} à associer` : '', ton: sansAssociation > 0 ? 'attention' : undefined },
+            { id: 'pretes', libelle: 'Prêtes à annoter', arrivee: true, reglee: n === 0 && importees > 0,
+                info: importees > 0 ? `${importees} ${pluriel(importees, 'copie', 'copies')}` : '' }
+        ], { libelle: 'Étapes de la préparation', surClic: suivreEtapePreparer });
+    }
+
+    /** Le clic sur une étape de Préparer : la zone de dépôt, les fichiers déposés, ou la Liste des copies. */
+    function suivreEtapePreparer(idEtape) {
+        if (idEtape === 'pretes') {
+            if (typeof afficherSousSection === 'function') afficherSousSection('evaluations-liste');
+            return;
+        }
+        const cible = idEtape === 'fichiers'
+            ? document.getElementById('travaux-drop-zone')
+            : (document.querySelector('#pipeline-etapes-groupe .pipeline-3col-grid') || document.getElementById('travaux-drop-zone'));
+        if (cible) cible.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /**
      * Affiche la sous-section Import en mode pipeline vertical
      */
     function afficherImport() {
@@ -983,29 +1028,6 @@
                     Dépose les copies numérisées (PDF ou images) : le processus les optimise,
                     regroupe les pages d'une même copie et les associe à une production, prêtes à annoter.
                 </p>
-                <div class="zero-state-etapes">
-                    <div class="zero-state-etape">
-                        <span class="etape-numero">1</span>
-                        <div>
-                            <strong>Dépose tes fichiers</strong>
-                            <small>Glisse des PDF ou images dans la zone ci-dessous</small>
-                        </div>
-                    </div>
-                    <div class="zero-state-etape">
-                        <span class="etape-numero">2</span>
-                        <div>
-                            <strong>Traite et identifie</strong>
-                            <small>Le processus optimise et associe automatiquement</small>
-                        </div>
-                    </div>
-                    <div class="zero-state-etape">
-                        <span class="etape-numero">3</span>
-                        <div>
-                            <strong>Importe et annote</strong>
-                            <small>Les fichiers sont stockés et prêts à annoter</small>
-                        </div>
-                    </div>
-                </div>
             </div>` : '';
 
         conteneur.innerHTML = `
@@ -1017,6 +1039,10 @@
                         ${queue.length > 0 ? `${queue.length} ${window.pluriel(queue.length, 'fichier', 'fichiers')} en file — ${window.TailleFichier.dire(queue.reduce((s, f) => s + f.tailleFichier, 0), { decimales: 1 })}` : ''}
                     </div>
                 </div>
+
+                <!-- #1146 (14 déc. 2026) : la chaîne des étapes, le dessin de la barre du Trimestre (js/chaine-etapes.js),
+                     à la place des numéros ; dessinée après le rendu (dessinerChainePreparer). -->
+                <nav class="preparer-chaine" id="preparer-chaine" aria-label="Étapes de la préparation"></nav>
 
                 ${fsapiDispo && !dossierTaitEnDemo ? `
                 <div class="travaux-fsapi-config" data-tooltip="travaux-fsapi-config">
@@ -1037,7 +1063,6 @@
                     <!-- ETAPE 1 : Zone d'entree -->
                     <div class="pipeline-etape">
                         <div class="pipeline-etape-header">
-                            <span class="pipeline-etape-numero">1</span>
                             <span class="pipeline-etape-titre">Sélection des fichiers</span>
                         </div>
                         <div id="travaux-drop-zone" class="travaux-drop-zone">
@@ -1055,7 +1080,6 @@
                     <!-- ETAPE 2 : Fichiers deposes (3 colonnes) -->
                     <div class="pipeline-etape">
                         <div class="pipeline-etape-header">
-                            <span class="pipeline-etape-numero">2</span>
                             <span class="pipeline-etape-titre" data-tooltip="travaux-pipeline-optimisation">Optimisation</span>
                             <span class="pipeline-etape-compteur">${nbImages} ${window.pluriel(nbImages, 'image', 'images')}</span>
                         </div>
@@ -1090,6 +1114,8 @@
 
             </div>
         `;
+
+        dessinerChainePreparer(queue, fichiersTravaux);
 
         // Initialiser le drag-drop
         const dropZone = document.getElementById('travaux-drop-zone');

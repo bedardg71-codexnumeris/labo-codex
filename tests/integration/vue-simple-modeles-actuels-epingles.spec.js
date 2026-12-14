@@ -41,6 +41,9 @@ import { attendreApplication } from './harness/attendre-application.js';
 // ↻ 8 déc. 2026, 19 h 02 (Grégoire : le même « À propos » dans les trois vues, repliable, sans devise) — l'écran « accueil »
 // SEUL repris, sous Chromium (pas de WebKit dans le conteneur) : EPINGLER=1, puis les autres écrans remis tels quels. Le HTML
 // de l'accueil ne porte aucune mesure en pixels. À rejouer sous WebKit au verdict du Mac.
+// ↻ 14 déc. 2026 (#1146, décision de Grégoire du 10 déc., 8 h 51) — l'écran « accueil » seul, repris par EPINGLER=1 sous
+// Chromium (pas de WebKit dans le conteneur) : la chaîne d'étapes commune (`#vs-chaine-accueil`) au-dessus des cartes, sans le
+// numéro ni la coche des cartes. Les autres écrans de la référence sont ceux d'avant, remis tels quels. À rejouer sous WebKit.
 //
 // L'horloge est fixée (le trimestre créé en coulisse suit la date du jour) ; les identifiants générés sont neutralisés.
 // Break-test (21 nov. 2026) : journal en fin de fichier.
