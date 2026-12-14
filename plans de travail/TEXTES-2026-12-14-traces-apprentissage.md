@@ -1,6 +1,6 @@
-# Textes à valider — « Traces d'apprentissage », lot A de la 1.275 (14 déc. 2026)
+# Textes VALIDÉS — « Traces d'apprentissage », lot A de la 1.275 (14 déc. 2026)
 
-Tous PROPOSÉS par Claude (Opus). Rien n'est publié. Chaque ligne se valide, se corrige ou se retire.
+Proposés par Claude (Opus), VALIDÉS EN BLOC par Grégoire le 14 déc. 2026 à 10 h 03 (Toronto), tels quels (T1 à T15).
 Code : `js/traces-apprentissage.js` (MOTS), `index.html` (aide du profil), `js/accompagnement-contenu-terme.js` (glossaire), `js/codex.js` (fusion).
 
 ## La section du profil
