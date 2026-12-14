@@ -46,6 +46,15 @@ class PratiqueSommative {
         return this.sortCopieNonRecevable || window.sortCopieNonRecevableDeLaPratique(null, 'sommative');
     }
 
+    /**
+     * #738 — la règle du non-remis de la pratique qui calcule : posée par la pratique configurable qui délègue
+     * (`sortNonRemis`) ; une instance sans règle compte le non-remis comme avant (« zero »).
+     * @returns {'zero'|'ecarter'}
+     */
+    _sortNonRemis() {
+        return this.sortNonRemis || window.sortNonRemisDeLaPratique(null, 'sommative');
+    }
+
     // ========================================================================
     // MÉTHODES D'IDENTITÉ (Interface IPratique)
     // ========================================================================
@@ -104,8 +113,11 @@ class PratiqueSommative {
         const productions = this._lireProductions();
         // #1176 : une copie non recevable que la règle écarte sort comme une copie non remise ; gardée, elle vaut 0.
         const regle = this._sortCopieNonRecevable();
+        // #738 : un travail non remis sort du calcul si la pratique le dit ; sinon il y entre avec sa note, comme avant.
+        const regleNonRemis = this._sortNonRemis();
         const copies = this._lireEvaluations().filter(e =>
             e.etudiantDA === da && window.evaluationEntreDansLaNote(e) && !window.copieNonRecevableEcartee(e, regle)
+            && !window.nonRemisEcarte(e, regleNonRemis)
         );
         const { moyennePortfolio, blocs } = window.calculerNoteDeuxBlocs(window.lireModeleCumulatif(), {
             copies, productions, idsPool: [], terminalId: null, estFinale: false, regleNonRecevable: regle
@@ -222,6 +234,24 @@ class PratiqueSommative {
                     note: (e.noteFinale ?? null),
                     sort: 'ecarte',
                     detail: e.verrouillee === false ? 'évaluation non verrouillée · non comptée' : 'sans critère évalué · non comptée'
+                });
+            });
+
+        // #738 — non remis, hors du calcul par la règle de la pratique : nommés, non comptés.
+        const regleNonRemis = this._sortNonRemis();
+        evaluations
+            .filter(e => e.etudiantDA === da && window.evaluationEntreDansLaNote(e) && !window.copieNonRecevableEcartee(e, regle)
+                && window.nonRemisEcarte(e, regleNonRemis))
+            .slice().sort(parDate)
+            .forEach(e => {
+                resultats.push({
+                    label: titreProd(e.productionId),
+                    date: e.dateEvaluation || null,
+                    niveau: niveauDuRecit(e),
+                    enPoints: estEnPoints(e),
+                    note: null,
+                    sort: 'ecarte',
+                    detail: 'non remise · hors du calcul'
                 });
             });
 

@@ -104,7 +104,11 @@ const GOLDEN = {
         configuration: {
             seuilAcceptable: 100,
             jetons: { activer: true, delai: { nombre: 3, dureeJours: 3 }, reprise: { nombre: 2 } },
-            modeleBundle: 'standard'
+            modeleBundle: 'standard',
+            // #1193 (14 déc. 2026, décision de Grégoire du 10 déc.) — LE CONTRAT CHANGE, DÉLIBÉRÉMENT : une pratique neuve
+            // porte ses deux seuils, ceux de l'échelle ; ici aucune échelle n'en dit, ce sont les défauts du moteur.
+            seuilReussite: 60,
+            seuilExcellence: 80
         },
         calcul_note: { methode: 'specifications' }
     }

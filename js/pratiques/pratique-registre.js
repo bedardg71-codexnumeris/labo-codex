@@ -1851,6 +1851,41 @@ function sortCopieNonRecevableDeLaPratiqueActive() {
 }
 
 /**
+ * #738 (décision de Grégoire du 10 déc. 2026, 7 h 22) — CE QUE VAUT UN TRAVAIL NON REMIS DANS LA NOTE D'UNE CUMULATIVE,
+ * choisi à la création de la pratique, sur le patron de la copie non recevable (#1176) : « 0 » (il entre dans la
+ * moyenne avec la note de sa copie, 0 d'ordinaire) ou « hors du calcul » (il n'y entre pas, comme une production
+ * sans copie). La RÈGLE vit dans la pratique (`configuration.sortNonRemis`) ; sans règle écrite, une cumulative se lit
+ * comme avant, avec son 0 : aucune note existante ne change, rien n'est écrit dans `pratiquesConfigurables`.
+ * ⚠ La complétion (C) ne lit pas cette règle : un non-remis n'y compte jamais (16 sept. 2026, `evaluationCompteCommeRemise`).
+ * ⚠ Les autres familles n'ont pas cette règle (null) : leur non-remis garde le traitement de leur moteur.
+ * « Non remis » : `evaluationNonRemise` (« non-remis » ou « non-recu »). Une copie sans note n'entre déjà dans aucune note.
+ */
+const SORTS_NON_REMIS = Object.freeze(['zero', 'ecarter']);
+
+/**
+ * La règle du non-remis d'une pratique : celle qu'elle porte, sinon « zero » (le comportement d'avant #738).
+ * @param {Object|null} configuration - `.configuration` (ou `.config`) de l'entrée de bibliothèque ; null : aucune
+ * @param {string|null} famille - la famille ; seule la cumulative (`sommative`) a cette règle
+ * @returns {'zero'|'ecarter'|null} null : la famille n'a pas cette règle
+ */
+function sortNonRemisDeLaPratique(configuration, famille) {
+    const f = normaliserIdPratique(famille || (configuration && configuration.type) || '');
+    if (f !== 'sommative') return null;
+    const ecrite = configuration && configuration.sortNonRemis;
+    return SORTS_NON_REMIS.includes(ecrite) ? ecrite : 'zero';
+}
+
+/**
+ * La copie est un travail non remis que la règle de la pratique sort du calcul (#738).
+ * @param {Object} evaluation
+ * @param {string|null} sortNonRemis - la règle de la pratique qui calcule (`sortNonRemisDeLaPratique`)
+ * @returns {boolean}
+ */
+function nonRemisEcarte(evaluation, sortNonRemis) {
+    return sortNonRemis === 'ecarter' && evaluationNonRemise(evaluation);
+}
+
+/**
  * Ce que vaut une copie : null si elle est recevable ; sinon le choix de la copie, à défaut la règle nommée.
  * @param {Object} evaluation
  * @param {string|null} [sortDeLaPratique] - la règle de la pratique qui calcule ; ABSENT (undefined) : celle de la
@@ -2173,6 +2208,9 @@ window.evaluationNonRecevable = evaluationNonRecevable;
 // #1176 (9 nov. 2026) — ce que vaut une copie non recevable dans la note : la règle de la pratique, le choix de la copie
 window.SORTS_COPIE_NON_RECEVABLE = SORTS_COPIE_NON_RECEVABLE;
 window.sortCopieNonRecevableDeLaPratique = sortCopieNonRecevableDeLaPratique;
+window.SORTS_NON_REMIS = SORTS_NON_REMIS;                         // #738 : le non-remis d'une cumulative
+window.sortNonRemisDeLaPratique = sortNonRemisDeLaPratique;
+window.nonRemisEcarte = nonRemisEcarte;
 window.sortCopieNonRecevableDeLaPratiqueActive = sortCopieNonRecevableDeLaPratiqueActive;
 window.valeurCopieNonRecevable = valeurCopieNonRecevable;
 window.copieNonRecevableEcartee = copieNonRecevableEcartee;

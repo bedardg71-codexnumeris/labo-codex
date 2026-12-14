@@ -849,9 +849,11 @@ function afficherListeEtudiantsConsultation() {
     // premier ; les DEUX replis sur le miroir `configPAN.portfolio` sont retirés.
     // Ils ne pouvaient servir que quand la SSOT était muette — auquel cas le miroir
     // est, par construction, encore plus périmé qu'elle.
-    const configPratiqueActiveTab = typeof obtenirConfigPratiqueActive === 'function' ? obtenirConfigPratiqueActive() : null;
-    const configPortfolioTab = configPratiqueActiveTab?.portfolio || {};
-    const minimumCompletionTab = configPortfolioTab.minimumCompletion || 3;
+    // #1203 / #1206 (14 déc. 2026) : le minimum est celui de la note provisoire du profil et du niveau — standards
+    // seulement ; ailleurs (cumulative comprise) il vaut 0 et personne n'est « sous le minimum ». Avant :
+    // `minimumCompletion || 3` dès que la pratique avait un objet `portfolio`, quelle que soit sa famille.
+    const minimumCompletionTab = (typeof window.minimumDeLaNoteProvisoire === 'function')
+        ? window.minimumDeLaNoteProvisoire(null).minimum : 0;
 
     const evalsParDA = compterEvaluationsPourMinimum(obtenirDonneesSelonMode('productions') || [],
         obtenirDonneesSelonMode('evaluationsSauvegardees') || []);
@@ -865,7 +867,7 @@ function afficherListeEtudiantsConsultation() {
         // Un élève exclu (abandon, inactif, décrochage) n'est jamais « insuffisant » :
         // il est hors des moyennes, hors du compte « (N) » de ≥ Min., et sa ligne reste
         // grisée par son statut, pas par le filtre (relecture adverse, 11 sept. 2026).
-        e.performanceInsuffisante = !estExclu(e) && nbEvals < minimumCompletionTab;
+        e.performanceInsuffisante = minimumCompletionTab > 0 && !estExclu(e) && nbEvals < minimumCompletionTab;
     });
 
     // #750 (lot D, 19 sept. 2026, tranché par Grégoire le 16) — LA MOYENNE A DE LA LISTE SUIT LA RÈGLE DU

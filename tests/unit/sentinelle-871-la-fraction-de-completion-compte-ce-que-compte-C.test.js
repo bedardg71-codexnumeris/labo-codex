@@ -51,7 +51,9 @@ function copies() {
     return l;
 }
 
-const MODULES = ['js/interpretation-config.js', 'js/contexte-qualification.js', 'js/pratiques/pratique-configurable.js',
+// #1203/#1206 (14 déc. 2026) : la fiche Performance lit le minimum de la note provisoire, qui compte les copies par
+// `compterEvaluationsPourMinimum` (etudiants.js, chargé avant elle dans index.html).
+const MODULES = ['js/etudiants.js', 'js/interpretation-config.js', 'js/contexte-qualification.js', 'js/pratiques/pratique-configurable.js',
     'js/pratiques/pratique-registre.js', 'js/pratiques/pratique-manager.js', 'js/pratiques/pratique-sommative.js',
     'js/pratiques/pratique-pan-standards.js', 'js/pratiques/pratique-pan-specifications.js',
     'js/pratiques/denotation-jugements.js', 'js/portfolio.js', 'js/indices.js', { chemin: 'js/saisie-presences.js', internes: [] },

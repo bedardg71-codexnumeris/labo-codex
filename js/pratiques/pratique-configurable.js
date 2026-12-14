@@ -329,10 +329,22 @@ class PratiqueConfigurable {
         return window.sortCopieNonRecevableDeLaPratique(configuration || null, famille);
     }
 
-    /** L'instance sommative jetable de cette pratique (note, verrou, récit), avec sa règle (#1176). */
+    /**
+     * #738 (14 déc. 2026) — LA RÈGLE DU NON-REMIS DE CETTE PRATIQUE (cumulative), lue sur sa configuration comme celle
+     * de la copie non recevable ; sans règle écrite, « zero » (le comportement d'avant).
+     * @returns {'zero'|'ecarter'|null}
+     */
+    _sortNonRemis() {
+        const configuration = this.config.configuration
+            || (typeof window.obtenirConfigPratiqueActive === 'function' ? window.obtenirConfigPratiqueActive(this.config.id) : null);
+        return window.sortNonRemisDeLaPratique(configuration || null, 'sommative');
+    }
+
+    /** L'instance sommative jetable de cette pratique (note, verrou, récit), avec ses règles (#1176, #738). */
     _instanceSommative() {
         const inst = new window.PratiqueSommative();
         inst.sortCopieNonRecevable = this._sortCopieNonRecevable('sommative');
+        inst.sortNonRemis = this._sortNonRemis();
         return inst;
     }
 
