@@ -849,6 +849,33 @@ function _normaliserNomCritere(nom) {
 }
 
 /**
+ * #1322 — DEUX NOMS NORMALISÉS VALENT-ILS LE MÊME CRITÈRE POUR LE DÉPISTAGE ? Égalité, ou l'un commence par l'autre
+ * (« structure » répond à « structuredutexte »). Le rapprochement par le début est celui d'aujourd'hui, et il reste :
+ * la décision de Grégoire (10 déc. 2026, 8 h 56) est de MESURER d'abord ce qu'il change sur ses vraies grilles.
+ * Seule `mesurerSansRapprochementParLeDebut` le suspend, le temps d'un calcul en lecture seule
+ * (`RapprochementCriteres.verifier()`, js/rapprochement-criteres-mesure.js). Les deux lecteurs (`trouverCritereDepistage`
+ * et le score de l'IPB) passent par ici : une seule règle.
+ */
+let _rapprochementParLeDebut = true;
+
+function _nomsDeCritereSeRepondent(nomA, nomB) {
+    if (nomA === nomB) return true;
+    return _rapprochementParLeDebut && (nomA.startsWith(nomB) || nomB.startsWith(nomA));
+}
+
+/**
+ * Fait tourner `fn` comme si deux noms ne se répondaient qu'à l'égalité (majuscules, accents et espaces mis à part),
+ * puis rétablit la règle, même sur une erreur. Synchrone : `fn` ne doit rien attendre. N'écrit rien.
+ * @param {Function} fn
+ * @returns {*} ce que rend `fn`
+ */
+function mesurerSansRapprochementParLeDebut(fn) {
+    const avant = _rapprochementParLeDebut;
+    _rapprochementParLeDebut = false;
+    try { return fn(); } finally { _rapprochementParLeDebut = avant; }
+}
+
+/**
  * Le critère de la grille de référence qui répond à un critère d'ÉVALUATION —
  * ou `null` si le dépistage ne le lit pas.
  *
@@ -872,10 +899,10 @@ function trouverCritereDepistage(nomCritere, grille) {
     if (!nomEval) return null;
     const reference = grille.criteres.find(c => {
         const nomRef = _normaliserNomCritere(c && c.nom);
-        return !!nomRef && (nomRef === nomEval || nomRef.startsWith(nomEval) || nomEval.startsWith(nomRef));
+        return !!nomRef && _nomsDeCritereSeRepondent(nomRef, nomEval);
     });
     if (!reference) {
-        console.warn(`  ⚠️ Critère "${nomCritere}" non trouvé dans grille de référence`);
+        if (_rapprochementParLeDebut) console.warn(`  ⚠️ Critère "${nomCritere}" non trouvé dans grille de référence`);
         return null;
     }
     return estCritereSurveilleParDepistage(reference) ? reference : null;
@@ -1074,7 +1101,7 @@ function _calculerScoreMultiArtefactIPB(ev, nomsMulti, cacheTables) {
         if (score === null) return;
         var nomEval = _normaliserNomCritere(cs.critereNom);
         nomsMulti.forEach(function (cm) {
-            if (cm.nom === nomEval || cm.nom.startsWith(nomEval) || nomEval.startsWith(cm.nom)) {
+            if (_nomsDeCritereSeRepondent(cm.nom, nomEval)) {
                 scores[cm.nom] = score;
             }
         });
@@ -2491,6 +2518,7 @@ window.convertirNiveauEnScore = convertirNiveauEnScore;
 window.tableConversionPourEvaluation = tableConversionPourEvaluation;
 window.scoreCritereEvaluation = scoreCritereEvaluation;
 window.trouverCritereDepistage = trouverCritereDepistage;   // #740 — l'appariement partagé des lecteurs
+window.mesurerSansRapprochementParLeDebut = mesurerSansRapprochementParLeDebut;   // #1322 — la mesure de RapprochementCriteres, en lecture seule
 // #542 A3 — consommée par `profil-etudiant-sections-affichage.js` (carte RàI).
 window.diagnostiquerConversionNiveaux = diagnostiquerConversionNiveaux;
 window.calculerMoyennesCriteres = calculerMoyennesCriteres;

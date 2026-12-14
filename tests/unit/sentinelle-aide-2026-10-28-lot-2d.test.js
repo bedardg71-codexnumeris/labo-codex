@@ -178,7 +178,10 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(normaliser).toMatch(/toLowerCase\(\)/);
         expect(normaliser).toMatch(/normalize\('NFD'\)/);
         expect(normaliser).toMatch(/replace\(\/\\s\+\/g, ''\)/);
-        expect(calculs).toMatch(/nomRef === nomEval \|\| nomRef\.startsWith\(nomEval\) \|\| nomEval\.startsWith\(nomRef\)/);
+        // #1322 (14 déc. 2026) : la règle est la même, passée dans une seule fonction pour la mesure en lecture seule.
+        expect(tranche(calculs, 'function _nomsDeCritereSeRepondent(', '\n}')).toMatch(/if \(nomA === nomB\) return true;\s*return _rapprochementParLeDebut && \(nomA\.startsWith\(nomB\) \|\| nomB\.startsWith\(nomA\)\);/);
+        expect(calculs).toMatch(/let _rapprochementParLeDebut = true;/);
+        expect(calculs).toMatch(/return !!nomRef && _nomsDeCritereSeRepondent\(nomRef, nomEval\);/);
         expect(calculs).toContain('#739 : les points d\'abord, le\n * niveau sinon');
         // La pondération ne sert qu'au second tri, à un point près.
         expect(calculs).toMatch(/if \(Math\.abs\(b\.score - a\.score\) > 0\.01\) return b\.score - a\.score;\s*\/\/ Tri secondaire : par pondération[^\n]*\n\s*return b\.ponderation - a\.ponderation;/);
