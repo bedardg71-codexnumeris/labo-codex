@@ -18,7 +18,7 @@ async function ouvrirDemo(page, largeur, hauteur) {
     await page.evaluate(async () => { await window.activerModeDemo(); });
     await page.waitForFunction(() => window.trimestreActif === 'demo', null, { timeout: 20000 });
     await page.evaluate(() => window.naviguerVers('suivi', 'groupe'));
-    await page.waitForTimeout(600);
+    await page.waitForFunction(() => document.querySelector('#section-suivi.active') !== null, null, { timeout: 20000 });
 }
 
 const mesures = (page) => page.evaluate(() => {
