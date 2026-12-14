@@ -1181,6 +1181,9 @@
      * @returns {Promise<number>} Nombre de fichiers purgés
      */
     async function purgerCorbeilleExpiree() {
+        // #1140 (14 déc. 2026, décision de Grégoire, 5 h 58) : ouvrir un trimestre CLOS épargne sa corbeille.
+        // C'était la seule écriture sans geste qui détruisait une donnée d'élève (copies et annotations).
+        if (typeof estTrimestreArchive === 'function' && estTrimestreArchive()) return 0;   // global (trimestres.js)
         const corbeille = obtenirCorbeilleComplete();
         const maintenant = Date.now();
         const expirees = [];

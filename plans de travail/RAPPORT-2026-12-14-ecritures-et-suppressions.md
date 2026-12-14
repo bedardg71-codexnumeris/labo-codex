@@ -81,8 +81,8 @@ sans rien écrire, et le témoin le dit. Refuser à l'entrée de chacun des gest
 | **travaux-stockage.js `purgerCorbeilleExpiree`** | **efface pour de bon les copies en corbeille depuis plus de 30 jours, et leurs annotations** | **La seule qui détruit une donnée d'élève.** Ouvrir un vieux trimestre clos vide sa corbeille. |
 | modalites-evaluation.js `nettoyerLegacy` | `modalitesEvaluation` | Idempotente |
 
-**Question pour toi (une seule)** : la purge de la corbeille doit-elle épargner un trimestre clos ? Je n'ai rien
-changé.
+**Tranché par Grégoire (14 déc., 5 h 58) : épargner.** `purgerCorbeilleExpiree` ne purge plus rien quand le trimestre
+actif est clos (`estTrimestreArchive`). Banc : `tests/unit/1140-corbeille-trimestre-clos.test.js`.
 
 ## #844 : la suppression d'un cours ou d'un service emporte ses captures vides
 
@@ -150,3 +150,9 @@ Archives › ouvrir (le registre de la ligne voisine « déjà présent »).
    définitivement », « Écrire dans « Mes notes » »…), tous dans le diff.
 3. Au verdict WebKit : ouvrir un trimestre clos et vérifier que rien d'attendu ne manque, maintenant que le refus
    de #1075 agit.
+
+
+## Décisions de Grégoire avant l'assemblage (14 déc. 2026, 5 h 58-5 h 59, Toronto)
+
+- Corbeille d'un trimestre clos : épargnée (codé).
+- Mots de #844, de #463 et noms de gestes du témoin : acceptés tels quels.
