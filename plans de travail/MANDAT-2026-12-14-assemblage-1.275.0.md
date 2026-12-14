@@ -2,7 +2,7 @@
 
 Écrit le 14 déc. 2026 vers 18 h 40 (Toronto) par le fil « Assembler la version 1.275.0 » (Opus). Réunion, release et Vitest faits dans le nuage ; le Mac joue le balayage et le verdict sous WebKit. Nouvelles 1.275 (titre et huit lignes) PROPOSÉES, à valider par Grégoire. **Mise en ligne : seulement si Grégoire l'a dite au lancement** (ligne « Feu vert » ci-dessous). Un rouge hors délégation : rien ne part.
 
-Feu vert de mise en ligne : (à remplir au lancement : « oui, en ligne si vert » ou « non, verdict seul »).
+Feu vert de mise en ligne : **OUI, en ligne si vert** (Grégoire, 14 déc. 18 h 37, carte de décision du fil). **Condition** : les Nouvelles 1.275 et les textes des PR 136 et 141 étaient encore à valider au lancement. L'étape 6 n'est jouée que si le fil « Assembler la version 1.275.0 » a écrit à cette session que les textes sont validés tels quels. Sans ce message à la fin du verdict : rapport poussé, arrêt, en le disant. Si un texte change, le fil pousse un commit correctif et le dit : ne le prends pas toi-même.
 
 ```
 Mandat : verdict WebKit de la 1.275.0. Session de Claude Code dans le dossier du dépôt, sur secteur, Chrome, Teams et Drift fermés. Règles 17 (balayage large) et 18 (délégation) de `PROTOCOLE.md`. Aucun nom d'élève réel. Mémoire du Mac : 16 Go ; la garde de mémoire n'est jamais forcée.
@@ -19,5 +19,5 @@ Contenu, réuni dans le nuage sur `assemblage/1.275.0-2026-12-14` (sommet : le c
 
 5. Rapport `plans de travail/RAPPORT-2026-12-14-assemblage-1.275.0.md` (ouverture, balayage, verdict, chaque cas de délégation), poussé sur la branche d'assemblage.
 
-6. MISE EN LIGNE, seulement si la ligne « Feu vert » dit oui ET si le verdict est vert (aucun rouge hors base ni hors délégation) : `main` avance EN RAPIDE sur le sommet de la branche d'assemblage (`git push origin assemblage/1.275.0-2026-12-14:main`, jamais de force) ; vérifie que Netlify publie le déploiement de production de ce sha et que `version.json` servi dit 1.275.0 ; écris le RELAIS (`RELAIS.md`) et le rapport final sur `main`. Puis ferme comme fusionnées les demandes n° 135 à 143 si GitHub ne l'a pas fait. Sans feu vert, ou un rouge hors délégation : RIEN ne part, rapport poussé, arrêt.
+6. MISE EN LIGNE, seulement si la ligne « Feu vert » dit oui, si le fil d'assemblage a confirmé les textes validés ET si le verdict est vert (aucun rouge hors base ni hors délégation) : `main` avance EN RAPIDE sur le sommet de la branche d'assemblage (`git push origin assemblage/1.275.0-2026-12-14:main`, jamais de force) ; vérifie que Netlify publie le déploiement de production de ce sha et que `version.json` servi dit 1.275.0 ; écris le RELAIS (`RELAIS.md`) et le rapport final sur `main`. Puis ferme comme fusionnées les demandes n° 135 à 143 si GitHub ne l'a pas fait. Sans feu vert, ou un rouge hors délégation : RIEN ne part, rapport poussé, arrêt.
 ```
