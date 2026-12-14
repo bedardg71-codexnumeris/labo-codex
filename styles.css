@@ -1119,6 +1119,16 @@ body.mode-clair {
     width: auto;
 }
 
+/* Le logo Luciole (8 déc. 2026) : plus large que haut, il prend un peu plus de hauteur ; jusqu'à l'iPad vertical, il
+   descend à 44 px pour laisser la navigation centrée sans la toucher (mesuré à 820 : 16 px d'écart) ; entre 780 et
+   1000 px, à 36 px (police Luciole, mots de la navigation à 13,5 px : 14 px d'écart à 820 sous Chromium).
+   13 déc. 2026 : déplacé ici depuis css/accueil-aujourdhui.css, chargé en bas de page ; au chargement, le logo
+   paraissait un instant à la hauteur de l'ancien (60 px) avant de prendre la sienne (constat de Grégoire). La double classe garde le dessus sur la règle à 40 px plus bas
+   (≤ 779 px), comme quand ces règles venaient après styles.css. */
+.entete-logo img.logo-entete.logo-entete--luciole { height: 68px; }
+@media (max-width: 1023px) { .entete-logo img.logo-entete.logo-entete--luciole { height: 44px; } }
+@media (min-width: 780px) and (max-width: 1000px) { .entete-logo img.logo-entete.logo-entete--luciole { height: 36px; } }
+
 /* === Navigation principale : des mots, sans icône ni cadre === */
 /* Lot 3 de l'orthopédagogie (7 déc. 2026) : la navigation de la vue d'orthopédagogie (#ortho-navigation) prend le même
    dessin, sans la classe « navigation-principale » (câblée par main.js et navigation.js). */

@@ -125,15 +125,12 @@
 @media (max-width: 1023px) { .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: repeat(2, 1fr); row-gap: 16px; } }
 @media (max-width: 819px) { .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: 1fr; } }
 
-/* Le logo Luciole dans l'en-tête (8 déc. 2026) : plus large que haut, il prend un peu plus de hauteur ; jusqu'à l'iPad
-   vertical, il descend à 44 px pour laisser la navigation centrée sans la toucher (mesuré à 820 : 16 px d'écart). */
-.entete-logo img.logo-entete--luciole { height: 68px; }
-@media (max-width: 1023px) { .entete-logo img.logo-entete--luciole { height: 44px; } }
+/* Les hauteurs du logo Luciole sont dans styles.css depuis le 13 déc. 2026 (chargées ici, en bas de page, le logo
+   paraissait plus petit un instant au chargement). */
 /* ↻ 8 déc. 2026, police Luciole (verdict WebKit arrêté) : plus large que l'ancienne, elle portait les mots à 493 px à
    820, contre 449 avant ; la navigation touchait le logo (1 px d'écart sous WebKit). Entre 780 et 1000 px (iPad
    vertical), les mots passent à 13,5 px et le logo à 36 px : mesuré sous Chromium à 820, 14 px d'écart de chaque côté. */
 @media (min-width: 780px) and (max-width: 1000px) {
-    .entete-logo img.logo-entete--luciole { height: 36px; }
     .navigation-principale button,
     .navigation-vue-ortho button { font-size: 13.5px; }
 }
