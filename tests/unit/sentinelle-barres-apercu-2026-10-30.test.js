@@ -246,10 +246,10 @@ describe('(d) tout ce que la barre dessine lit le même axe', () => {
         expect(html).toContain('<div class="barre-indicateur">');
         const fond = i.fondDeLaBarre(win.zonesDeLaBarre('A'), 0.85);
         expect(fond).toContain(' 25%');
-        const lucioles = [...html.matchAll(/style="left: ([\d.]+)%[^"]*--c: rgb\(([^)]*)\);"/g)];
+        const lucioles = [...html.matchAll(/style="left: ([\d.]+)%[^"]*--c: (#[0-9a-f]{6});"/g)];
         expect(lucioles.length).toBe(ETUDIANTS.length);
         lucioles.forEach((m) => couleurA(lireFond(fond), parseFloat(m[1]))
-            .forEach((c, n) => expect(Math.abs(c - Number(m[2].split(',')[n])), `point à ${m[1]} %, canal ${n}`).toBeLessThanOrEqual(0.5)));
+            .forEach((c, n) => expect(Math.abs(c - canauxDe(m[2])[n]), `point à ${m[1]} %, canal ${n}`).toBeLessThanOrEqual(0.5)));
         // La moyenne affichée (arrondie, comme à l'écran) : 89 %.
         const moyenne = Math.round(ETUDIANTS.reduce((s, e) => s + e.valeur, 0) / ETUDIANTS.length * 100);
         const gauche = (motif) => parseFloat(html.match(motif)[1]);

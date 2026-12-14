@@ -161,21 +161,23 @@ function fondDeLaBarre(zones, cassure = null) {
  * bouge qu'à la verticale, cette couleur ne change pas pendant sa trajectoire.
  * @param {string} fond - un fond CSS fait d'arrêts « #rrggbb N% » ou « rgb(r, g, b) N% » (`fondDeLaBarre`, FOND_PATTERNS, FOND_RAI)
  * @param {number} place - la place sur la barre, en %
- * @returns {string} « rgb(r, g, b) »
+ * @returns {string} « #rrggbb »
  */
 function couleurDuFond(fond, place) {
     const arrets = [...fond.matchAll(/(#[0-9a-fA-F]{6}|rgb\(([^)]*)\))\s+(-?[\d.]+(?:e-?\d+)?)%/g)].map((m) => ({
         canaux: m[2] ? m[2].split(',').map((c) => parseFloat(c)) : [0, 1, 2].map((i) => parseInt(m[1].slice(1 + i * 2, 3 + i * 2), 16)),
         place: parseFloat(m[3])
     }));
-    if (arrets.length === 0) return 'rgb(232, 238, 245)';
+    if (arrets.length === 0) return '#e8eef5';
     const p = Math.max(arrets[0].place, Math.min(arrets[arrets.length - 1].place, place));
     let k = arrets.findIndex((a) => a.place >= p);
     if (k <= 0) k = 1;
     const avant = arrets[k - 1] || arrets[0];
     const apres = arrets[k] || avant;
     const t = apres.place === avant.place ? 1 : (p - avant.place) / (apres.place - avant.place);
-    return `rgb(${[0, 1, 2].map((i) => Math.round(avant.canaux[i] + (apres.canaux[i] - avant.canaux[i]) * t)).join(', ')})`;
+    // En #rrggbb, pas en rgb(…) : une parenthèse suivie d'un nombre (« rgb(100, … ») se lirait, dans le HTML de la
+    // barre, comme le « (100 %) » d'un décompte (sentinelle-niveau-au-critere, § 4).
+    return '#' + [0, 1, 2].map((i) => Math.round(avant.canaux[i] + (apres.canaux[i] - avant.canaux[i]) * t).toString(16).padStart(2, '0')).join('');
 }
 
 // Les teintes des bandes des profils et de la RàI, qui étaient dans styles.css (.barre-patterns, .barre-rai) :
