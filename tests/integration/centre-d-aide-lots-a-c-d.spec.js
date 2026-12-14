@@ -113,7 +113,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await expect(vue(page)).toContainText('Ce trimestre');
             await expect(vue(page).getByRole('button', { name: /épisode/i })).toHaveCount(0);
             await vue(page).locator('#ortho-cours-eleve').selectOption({ label: '102 (fictif)' });
-            await expect(vue(page).locator('.ortho-succes')).toHaveText('Cours de l\'élève : 102 (fictif).');
+            await expect(vue(page).locator('.ortho-succes')).toHaveText('Cours de l\'étudiant·e : 102 (fictif).');
 
             // Une intervention rattachée à un besoin, sans précision écrite.
             await vue(page).locator('#ortho-btn-intervention').click();

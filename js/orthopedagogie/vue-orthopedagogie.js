@@ -196,12 +196,12 @@
         boutonCours: 'Enregistrer le cours',                                                         // C32
         renommer: 'Renommer',                                                                        // C33
         faitCours: 'Cours enregistré.',                                                              // C34
-        champCoursEleve: 'Cours de l\'élève ce trimestre',                                           // C35
+        champCoursEleve: 'Cours de l\'étudiant·e ce trimestre',                                           // C35
         aucunCoursEleve: 'Non précisé',                                                              // C36
-        sansListeCours: `Pour préciser le cours de l'élève, ajoute tes cours sous « ${NOM_REGLAGES} », à « Cours ».`,   // C37
-        faitCoursEleve: (nom) => `Cours de l'élève : ${nom}.`,                                       // C38
-        faitCoursEleveRetire: 'Cours de l\'élève : non précisé.',                                    // C39
-        coursEleveLibelle: 'Cours de l\'élève',                                                       // C45
+        sansListeCours: `Pour préciser le cours de l'étudiant·e, ajoute tes cours sous « ${NOM_REGLAGES} », à « Cours ».`,   // C37
+        faitCoursEleve: (nom) => `Cours de l'étudiant·e : ${nom}.`,                                       // C38
+        faitCoursEleveRetire: 'Cours de l\'étudiant·e : non précisé.',                                    // C39
+        coursEleveLibelle: 'Cours de l\'étudiant·e',                                                       // C45
         // ===== Lot 4 (10 déc. 2026) : les codes d'une copie et le diagnostic erreurs-mots, sans note. PROPOSÉS, numérotés
         // dans plans de travail/TEXTES-2026-12-10-ortho-lot-4-codes-sur-copie.md (T201 à T212 : les refus, dossiers-service.js).
         sousCodes: 'Codes',                                                                          // T213
@@ -251,7 +251,10 @@
      * l'épisode de service y est le trimestre. PROPOSÉS : C46 à C71 (plans de travail/TEXTES-2026-12-10-centre-d-aide.md).
      */
     const MOTS_CENTRE_AIDE = Object.freeze(Object.assign({}, MOTS, {
-        introDossiers: 'Un dossier par élève. Tu y inscris tes séances et tu y suis chaque besoin.',  // C46
+        introDossiers: 'Un dossier par étudiant·e. Tu y inscris tes séances et tu y suis chaque besoin.',  // C46 (« étudiant·e », Grégoire, 14 déc. 6 h 02)
+        // T4 et T6 redits pour le centre d'aide : « étudiant·e » sur tout l'écran « Dossiers » (Grégoire, 14 déc. 6 h 02).
+        aucunEleve: 'Ce service n\'a encore aucun·e étudiant·e. Ajoute-les dans la vue étendue, sous Cadre.',  // C46b
+        titreSansDossier: 'Étudiant·es sans dossier',                                                // C46c
         titreProcessus: 'Besoins',                                                                   // C47
         aucunProcessus: `Aucun besoin pour l'instant. Ajoute-les sous « ${NOM_REGLAGES} », à « Besoins ».`,   // C48
         champProcessus: 'Besoin',                                                                    // C49
@@ -272,7 +275,22 @@
         champBesoinsLies: 'Besoins auxquels elle répond',                                            // C64
         besoinsLiesLibelle: 'Besoins',                                                               // C65
         champBesoin: 'Précision (facultative)',                                                      // C66
-        besoinLibelle: 'Précision'                                                                   // C67
+        besoinLibelle: 'Précision',                                                                  // C67
+        // La rencontre ponctuelle, sans dossier (14 déc. 2026), PROPOSÉS : R1 à R14 (plans de travail/TEXTES-2026-12-14-centre-d-aide-complet.md)
+        titreRencontres: 'Rencontres ponctuelles',                                                   // R1
+        introRencontres: 'Un·e étudiant·e passe sans être sur ta liste ? Inscris la rencontre ici, sans ouvrir de dossier. Le nom est facultatif : sans nom, la rencontre compte quand même au bilan.',   // R2
+        inscrireRencontre: 'Inscrire une rencontre ponctuelle',                                      // R3
+        titreFormRencontre: 'Nouvelle rencontre ponctuelle',                                         // R4
+        champNomRencontre: 'Nom de l\'étudiant·e (facultatif)',                                      // R5
+        champCoursRencontre: 'Cours de l\'étudiant·e',                                               // R6
+        champBesoinsRencontre: 'Besoins auxquels elle a répondu',                                    // R7
+        champInterventionRencontre: 'Intervention (facultative)',                                    // R8
+        boutonRencontre: 'Inscrire la rencontre',                                                    // R9
+        faitRencontre: 'Rencontre inscrite.',                                                        // R10
+        faitAnnulationRencontre: 'Rencontre annulée : le bilan ne la compte plus.',                  // R11
+        sansNomRencontre: 'Sans nom',                                                                // R12
+        nomMasque: 'Nom masqué',                                                                     // R13
+        aucuneRencontre: 'Aucune rencontre ponctuelle ce trimestre.'                                 // R14
     }));
 
     /** Les refus du magasin, redits dans les mots du centre d'aide (C68 à C71). Les autres se disent tels quels. */
@@ -299,7 +317,7 @@
     let _ecran = 'accueil';         // 'accueil' | 'dossiers' | 'dossier' | 'processus' | 'echelle' | 'interventions' | 'cours' (centre d'aide)
     let _semaine = 0;               // la semaine de l'agenda de l'accueil, en semaines depuis la semaine en cours
     let _dossierId = null;
-    let _formulaire = null;         // null | { type: 'seance' | 'observation' | 'processus' | 'intervention' | 'fermer' | 'ouvrirEpisode' | 'terminer' | 'nom' | 'cours', … le brouillon }
+    let _formulaire = null;         // null | { type: 'seance' | 'observation' | 'processus' | 'intervention' | 'fermer' | 'ouvrirEpisode' | 'terminer' | 'nom' | 'cours' | 'rencontre' (centre d'aide, sur « Dossiers »), … le brouillon }
     let _motsCourants = MOTS;       // les mots du type du service affiché, relus à chaque rendu (`_suivreType`)
     let _ouverts = new Set();       // les replis ouverts (`data-repli`), relus à l'écran avant chaque rendu : un rendu ne les referme pas
     let _echelleBrouillon = null;   // les lignes de l'échelle en cours de saisie, ou null (celles du service)
@@ -307,6 +325,7 @@
     let _annulation = null;         // l'observation dont on a demandé l'annulation : elle se fait au second geste
     let _message = null;            // { type: 'succes' | 'erreur', texte }
     let _bilanEchec = false;        // lot G : la copie du bilan a échoué, son texte se montre à sélectionner
+    let _bilanIndividuelEchec = null;   // lot F : la copie du bilan d'un épisode a échoué : { episodeId, texte }, montré à sélectionner
     let _focus = null;              // l'id à qui rendre le focus après le rendu
 
     const DS = () => window.DossiersService;
@@ -439,10 +458,72 @@
                 <button type="button" class="btn" data-action="VueOrthopedagogie.ouvrirDossier" data-param="e${i}">${esc(M().ouvrirDossier)}</button>
             </li>`;
         }).join('');
-        if (!dossiers.length && !sans.length) return `<p class="ortho-intro">${esc(M().introDossiers)}</p><p class="ortho-vide">${esc(M().aucunEleve)}</p>`;
+        const ponctuelles = _rencontresHTML(range);
+        if (!dossiers.length && !sans.length) return `<p class="ortho-intro">${esc(M().introDossiers)}</p><p class="ortho-vide">${esc(M().aucunEleve)}</p>${ponctuelles}`;
         return `<p class="ortho-intro">${esc(M().introDossiers)}</p>
             ${dossiers.length ? `<section class="ortho-bloc" aria-labelledby="ortho-t-ouverts"><h3 id="ortho-t-ouverts" class="ortho-sous-titre">${esc(M().titreOuverts)}</h3><ul class="ortho-liste" id="ortho-dossiers-ouverts">${ouverts}</ul></section>` : ''}
-            ${sans.length ? `<section class="ortho-bloc" aria-labelledby="ortho-t-sans"><h3 id="ortho-t-sans" class="ortho-sous-titre">${esc(M().titreSansDossier)}</h3><ul class="ortho-liste" id="ortho-eleves-sans-dossier">${aOuvrir}</ul></section>` : ''}`;
+            ${sans.length ? `<section class="ortho-bloc" aria-labelledby="ortho-t-sans"><h3 id="ortho-t-sans" class="ortho-sous-titre">${esc(M().titreSansDossier)}</h3><ul class="ortho-liste" id="ortho-eleves-sans-dossier">${aOuvrir}</ul></section>` : ''}
+            ${ponctuelles}`;
+    }
+
+    /* ---------- Centre d'aide : les rencontres ponctuelles, sans dossier (14 déc. 2026) ---------- */
+
+    /** Le nom d'une rencontre ponctuelle à l'écran : « Sans nom » ; en anonymisation, « Nom masqué » (aucun rang : elle n'a pas de dossier). */
+    function _nomDeRencontre(r) {
+        if (String(r.nom || '').trim() === '') return M().sansNomRencontre;
+        return _anonyme() ? M().nomMasque : r.nom;
+    }
+
+    /** Une rencontre de la liste : sa date, son nom, son cours, son intervention, ses besoins ; « Annuler », puis le second geste. */
+    function _rencontreHTML(r, range) {
+        const cours = DS().nomDuCoursEleve(range, r.coursEleveId);
+        const besoins = DS().besoinsDeLIntervention(range, { besoinsIds: r.besoinsIds }).map(c => c.etiquette);
+        const details = [cours ? `${M().coursEleveLibelle} : ${cours}` : '', r.intervention || '', besoins.join(', ')].filter(Boolean).join(' · ');
+        const geste = _annulation === r.id
+            ? `<span class="ortho-trace-gestes"><button type="button" class="btn btn-secondaire" id="ortho-confirmer-${esc(r.id)}" data-action="VueOrthopedagogie.confirmerAnnulationRencontre" data-param="${esc(r.id)}">${esc(M().confirmerAnnulation)}</button>
+                <button type="button" class="btn" data-action="VueOrthopedagogie.garder">${esc(M().garder)}</button></span>`
+            : `<span class="ortho-trace-gestes"><button type="button" class="ortho-lien" data-action="VueOrthopedagogie.demanderAnnulation" data-param="${esc(r.id)}">${esc(M().annuler)}</button></span>`;
+        return `<li class="ortho-ligne ortho-rencontre" data-rencontre="${esc(r.id)}">
+                <span class="ortho-ligne-nom">${esc(dateEnMots(r.date))} · ${esc(_nomDeRencontre(r))}</span>
+                ${details ? `<span class="ortho-ligne-detail">${esc(details)}</span>` : ''}${geste}</li>`;
+    }
+
+    /**
+     * La section des rencontres ponctuelles : au centre d'aide, avec un trimestre actif, seulement. Le formulaire prend la
+     * place du bouton quand il est ouvert.
+     */
+    function _rencontresHTML(range) {
+        if (!_estCentreAide() || !_trimestreCale()) return '';
+        const liste = DS().rencontresDuTrimestre(range, _trimestreCale());
+        const corps = (_formulaire && _formulaire.type === 'rencontre') ? _formulaireRencontreHTML(range)
+            : `<div class="ortho-gestes"><button type="button" class="btn" id="ortho-btn-rencontre" data-action="VueOrthopedagogie.ouvrirRencontre">${esc(M().inscrireRencontre)}</button></div>`;
+        return `<section class="ortho-bloc" id="ortho-rencontres-ponctuelles" aria-labelledby="ortho-t-rencontres"><h3 id="ortho-t-rencontres" class="ortho-sous-titre" tabindex="-1">${esc(M().titreRencontres)}</h3>
+            <p class="ortho-intro">${esc(M().introRencontres)}</p>${corps}
+            ${liste.length ? `<ul class="ortho-liste" id="ortho-rencontres">${liste.map(r => _rencontreHTML(r, range)).join('')}</ul>` : `<p class="ortho-vide">${esc(M().aucuneRencontre)}</p>`}</section>`;
+    }
+
+    function _formulaireRencontreHTML(range) {
+        const f = _formulaire;
+        const cours = DS().coursElevesDe(range);
+        const menuCours = cours.length ? `<div class="groupe-form"><label for="ortho-rencontre-cours">${esc(M().champCoursRencontre)}</label>
+                <select id="ortho-rencontre-cours" class="controle-form ortho-select-court"><option value="">${esc(M().aucunCoursEleve)}</option>
+                ${cours.map(c => `<option value="${esc(c.id)}"${c.id === f.coursEleveId ? ' selected' : ''}>${esc(c.nom)}</option>`).join('')}</select></div>` : '';
+        const cibles = DS().processusDe(range);
+        const coches = new Set(f.besoinsIds || []);
+        const besoins = cibles.length ? `<fieldset class="ortho-criteres" id="ortho-rencontre-besoins"><legend>${esc(M().champBesoinsRencontre)}</legend>
+            ${cibles.map(c => `<label class="ortho-critere"><input type="checkbox" data-ortho-besoin="${esc(c.id)}"${coches.has(c.id) ? ' checked' : ''}> <span>${esc(c.etiquette)}</span></label>`).join('')}</fieldset>` : '';
+        const banque = DS().banqueInterventions(range);
+        return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-rencontre"><h4 class="ortho-titre-partie" id="ortho-t-form">${esc(M().titreFormRencontre)}</h4>
+            <div class="groupe-form"><label for="ortho-rencontre-date">${esc(M().champDate)}</label>
+                <input type="date" id="ortho-rencontre-date" class="controle-form ortho-champ-date" value="${esc(f.date)}"></div>
+            <div class="groupe-form"><label for="ortho-rencontre-nom">${esc(M().champNomRencontre)}</label>
+                <input type="text" id="ortho-rencontre-nom" class="controle-form" autocomplete="off" maxlength="${DS().LONGUEUR_NOM_RENCONTRE}" value="${esc(f.nom)}"></div>
+            ${menuCours}${besoins}
+            <div class="groupe-form"><label for="ortho-rencontre-intervention">${esc(M().champInterventionRencontre)}</label>
+                <input type="text" id="ortho-rencontre-intervention" class="controle-form" autocomplete="off" maxlength="${DS().LONGUEUR_NOM_INTERVENTION}" value="${esc(f.intervention)}"${banque.length ? ' list="ortho-rencontre-banque"' : ''}>
+                ${banque.length ? `<datalist id="ortho-rencontre-banque">${banque.map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>` : ''}</div>
+            <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.inscrireRencontre">${esc(M().boutonRencontre)}</button>
+                <button type="button" class="btn" data-action="VueOrthopedagogie.fermerFormulaire">${esc(M().renoncer)}</button></div></div>`;
     }
 
     /* ---------- L'écran d'un dossier ---------- */
@@ -648,7 +729,7 @@
         if (!fermes.length) return '';
         return `<section class="ortho-bloc" id="ortho-episodes-fermes" aria-labelledby="ortho-t-fermes"><h3 id="ortho-t-fermes" class="ortho-sous-titre">${esc(M().titreFermes)}</h3>
             ${fermes.map(e => _repliHTML('episode-' + e.episode.id, esc(_titreEpisodePasse(service, e.episode)),
-                `<div class="ortho-episode-corps">${_episodeCorpsHTML(e, service, true)}</div>`, 'ortho-episode-ferme')).join('')}</section>`;
+                `<div class="ortho-episode-corps">${_boutonBilanIndividuelHTML(e.episode, false)}${_episodeCorpsHTML(e, service, true)}</div>`, 'ortho-episode-ferme')).join('')}</section>`;
     }
 
     /* ---------- Les formulaires du dossier ---------- */
@@ -772,11 +853,32 @@
             <section class="ortho-bloc ortho-dossier-tete" aria-labelledby="ortho-t-dossier">
                 <h3 id="ortho-t-dossier" class="ortho-nom-dossier" tabindex="-1">${esc(nomDuDossier(d, rang))}</h3>
                 <p class="ortho-ligne-detail" id="ortho-dossier-detail">${_daHTML(d)}${esc(M().dossierOuvertLe(dateEnMots(d.dateOuverture)))}</p>
+                ${_bilanIndividuelHTML(lu)}
             </section>
             ${_blocEpisodeHTML(lu, range, _formulaireDuDossierHTML(range, lu))}
             <section class="ortho-bloc" aria-labelledby="ortho-t-processus"><h3 id="ortho-t-processus" class="ortho-sous-titre">${esc(M().titreProcessus)}</h3>${_processusHTML(lu)}</section>
             ${_estCentreAide() ? '' : _relevesHTML(range, d.id)}
             ${_episodesFermesHTML(lu, range)}`;
+    }
+
+    /* ---------- Lot F (14 déc. 2026) : le bilan individuel, à copier-coller ---------- */
+
+    /** Le bouton du bilan d'un épisode. `enCours` : celui de la tête du dossier ; sinon, celui d'un épisode passé. */
+    function _boutonBilanIndividuelHTML(episode, enCours) {
+        const B = window.BilanIndividuel;
+        if (!B) return '';
+        const ca = _estCentreAide();
+        const mot = enCours ? (ca ? B.MOTS.copierTrimestre : B.MOTS.copierEnCours) : (ca ? B.MOTS.copierTrimestrePasse : B.MOTS.copierEpisode);
+        const id = 'ortho-btn-bilan-' + episode.id;
+        const secours = (_bilanIndividuelEchec && _bilanIndividuelEchec.episodeId === episode.id) ? `<div class="groupe-form"><label for="ortho-bilan-individuel-texte">${esc(B.MOTS.texteACopier)}</label>
+                <textarea id="ortho-bilan-individuel-texte" class="controle-form" rows="12" readonly>${esc(_bilanIndividuelEchec.texte)}</textarea></div>` : '';
+        return `<div class="ortho-gestes"><button type="button" class="btn" id="${esc(id)}" data-action="VueOrthopedagogie.copierBilanIndividuel" data-param="${esc(episode.id)}">${esc(mot)}</button></div>${secours}`;
+    }
+
+    /** Dans la tête du dossier : le bilan de l'épisode en cours (au centre d'aide : du trimestre) ; rien s'il n'y en a pas. */
+    function _bilanIndividuelHTML(lu) {
+        const enCours = lu.episodes.find(e => e.enCours);
+        return enCours ? _boutonBilanIndividuelHTML(enCours.episode, true) : '';
     }
 
     /* ---------- Lot 4 (10 déc. 2026) : les codes d'une copie, le relevé, le diagnostic erreurs-mots ---------- */
@@ -1047,7 +1149,7 @@
 
     function aller(ecran) {
         _ecran = ecran === 'accueil' ? 'accueil' : (ecran === 'bilan' && _avecBilan()) ? 'bilan' : _ecransReglages().indexOf(ecran) !== -1 ? ecran : 'dossiers';
-        _semaine = 0; _bilanEchec = false;
+        _semaine = 0; _bilanEchec = false; _bilanIndividuelEchec = null;
         if (_requetes && typeof _requetes.montrer === 'function') _requetes.montrer();
         _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null; _codesBrouillon = null;
         _focus = 'ortho-titre';
@@ -1074,6 +1176,64 @@
         rendre();
     }
 
+    /**
+     * « Copier le bilan » d'un épisode (lot F, les deux types) : le bilan individuel en texte, au presse-papiers. Sans
+     * presse-papiers, le texte se montre sous le bouton, à sélectionner. Rien n'est écrit.
+     */
+    async function copierBilanIndividuel(episodeId) {
+        const service = _service();
+        const B = window.BilanIndividuel;
+        if (!service || !service.coursId || !_dossierId || !B) return;
+        const range = DS().lireService(service.coursId);
+        const bilan = B.calculer(range, _dossierId, String(episodeId), _trimestreCale());
+        if (!bilan) return;
+        const rang = range.dossiers.findIndex(x => x.id === _dossierId) + 1;
+        const texte = B.enTexte(bilan, { nom: nomDuDossier(bilan.dossier, rang), nomService: service.nom, date: dateEnMots,
+            besoin: M().champProcessus, besoins: M().titreProcessus });
+        let copie = false;
+        try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { await navigator.clipboard.writeText(texte); copie = true; }
+        } catch (e) { copie = false; }
+        _bilanIndividuelEchec = copie ? null : { episodeId: String(episodeId), texte };
+        _dire(copie ? 'succes' : 'erreur', copie ? B.MOTS.copie : B.MOTS.echecCopie);
+        _focus = copie ? 'ortho-btn-bilan-' + String(episodeId) : 'ortho-bilan-individuel-texte';
+        // Un bilan d'un épisode passé : son repli reste ouvert (le bouton y est).
+        if (!copie) _ouverts.add('episode-' + String(episodeId));
+        rendre();
+    }
+
+    /* ---------- Centre d'aide : la rencontre ponctuelle (14 déc. 2026) ---------- */
+
+    function ouvrirRencontre() {
+        _formulaire = { type: 'rencontre', date: DS().dateDuJour(), nom: '', coursEleveId: '', besoinsIds: [], intervention: '' };
+        _message = null; _annulation = null; _focus = 'ortho-rencontre-date';
+        rendre();
+    }
+
+    async function inscrireRencontre() {
+        if (!_formulaire || _formulaire.type !== 'rencontre') return;
+        const f = _formulaire;
+        f.date = _valeur('ortho-rencontre-date');
+        f.nom = _valeur('ortho-rencontre-nom');
+        f.coursEleveId = _valeur('ortho-rencontre-cours');
+        f.intervention = _valeur('ortho-rencontre-intervention');
+        f.besoinsIds = _hote ? Array.from(_hote.querySelectorAll('#ortho-rencontre-besoins input[data-ortho-besoin]')).filter(x => x.checked).map(x => x.getAttribute('data-ortho-besoin')) : [];
+        const r = await DS().inscrireRencontrePonctuelle(_coursId(), f, _calage());
+        if (!r.ok) { _direRefus(r); _focus = 'ortho-rencontre-date'; rendre(); return; }
+        _formulaire = null;
+        _dire('succes', M().faitRencontre);
+        _focus = 'ortho-t-rencontres';
+        rendre();
+    }
+
+    async function confirmerAnnulationRencontre(id) {
+        const r = await DS().annulerRencontrePonctuelle(_coursId(), String(id));
+        _annulation = null;
+        if (!r.ok) _direRefus(r); else _dire('succes', M().faitAnnulationRencontre);
+        _focus = 'ortho-t-rencontres';
+        rendre();
+    }
+
     /** la semaine précédente ou suivante de l'agenda de l'accueil. */
     function semaine(pas) {
         _semaine += Number(pas) < 0 ? -1 : 1;
@@ -1082,6 +1242,7 @@
 
     function relire(dossierId) {
         if (String(dossierId) !== _dossierId) _ouverts = new Set();
+        _bilanIndividuelEchec = null;
         _ecran = 'dossier'; _dossierId = String(dossierId); _formulaire = null; _annulation = null; _message = null;
         _focus = 'ortho-t-dossier';
         rendre();
@@ -1343,8 +1504,9 @@
     function fermerFormulaire() {
         const nom = (_formulaire && _formulaire.type === 'nom') ? _formulaire : null;
         const cours = !!(_formulaire && _formulaire.type === 'cours');
+        const rencontre = !!(_formulaire && _formulaire.type === 'rencontre');
         _formulaire = null; _message = null;
-        _focus = _ecran === 'dossier' ? 'ortho-t-episode' : nom ? 'ortho-corriger-' + nom.rang : cours ? 'ortho-btn-cours' : 'ortho-btn-processus';
+        _focus = _ecran === 'dossier' ? 'ortho-t-episode' : rencontre ? 'ortho-btn-rencontre' : nom ? 'ortho-corriger-' + nom.rang : cours ? 'ortho-btn-cours' : 'ortho-btn-processus';
         rendre();
     }
 
@@ -1542,7 +1704,8 @@
         ouvrirIntervention, choisirSuggestion, ajouterIntervention, ouvrirTerminer, terminerIntervention, reprendreIntervention, rattacherSeance,
         ouvrirProcessus, enregistrerProcessus, ajouterNiveau, retirerNiveau, enregistrerEchelle,
         ouvrirNom, enregistrerNom,
-        poserCoursEleve, ouvrirCours, enregistrerCours, copierBilan,
+        poserCoursEleve, ouvrirCours, enregistrerCours, copierBilan, copierBilanIndividuel,
+        ouvrirRencontre, inscrireRencontre, confirmerAnnulationRencontre,
         ajouterCode, retirerCode, enregistrerCodes, ouvrirReleve, enregistrerReleve, confirmerAnnulationReleve
     };
 })();
