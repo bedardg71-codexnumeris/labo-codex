@@ -517,11 +517,15 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
     });
 
     it('F13, F14 · l\'accueil montre l\'avancement : une coche par étape faite, UN bouton plein (la première étape à faire), le mot du bouton suit l\'état', async () => {
+        // ↻ #1146 (14 déc. 2026) : la coche d'une étape faite est passée de la carte à la chaîne d'étapes commune
+        // (`ChaineEtapes.dessiner`), lue ici par un témoin à sa place : `reglee` de l'étape de même rang.
+        let chaine = [];
+        b.win.ChaineEtapes = { dessiner: (nav, etapes) => { chaine = etapes; } };
         const cartes = () => {
             b.VS.aller('accueil');
             const html = b.win.document.getElementById('simple-accueil-contenu').innerHTML;
-            return html.split('<li class="vs-etape">').slice(1).map((li) => ({
-                faite: li.includes('vs-etape-rang--faite'),
+            return html.split('<li class="vs-etape">').slice(1).map((li, i) => ({
+                faite: !!(chaine[i] && chaine[i].reglee),
                 plein: /class="btn btn-principal vs-etape-lien"/.test(li),
                 mot: (li.match(/vs-etape-lien"[^>]*>([^<]*)<\/button>/) || [])[1]
             }));

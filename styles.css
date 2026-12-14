@@ -6773,6 +6773,11 @@ a.soutien-action:focus {
    (Trimestre, 6 étapes → Groupe-cours, puis les chaînes de la Conception, #1149).
    =============================== */
 
+/* #1146 (14 déc. 2026) : la chaîne d'Évaluation › Préparer (travaux-ui.js), sous la ligne des fichiers en file. */
+.preparer-chaine {
+    margin-top: 8px;
+}
+
 .barre-convergence {
     display: flex;
     align-items: center;
@@ -6813,31 +6818,26 @@ a.soutien-action:focus {
     outline-offset: 1px;
 }
 
-/* La pastille : coche verte quand l'étape est réglée, « ! » orange sinon. */
+/* La pastille : l'icône « succès » en vert quand l'étape est réglée, l'icône « avertissement » en orange sinon
+   (icons/luciole/, en masque : la couleur vient du fond). ↻ 14 déc. 2026, demande de Grégoire : les icônes SVG de
+   Luciole à la place des caractères ✓ et « ! », qui restent dans `.bc-check` pour les bancs, hors de l'écran. */
 .bc-noeud {
     flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     width: 16px;
     height: 16px;
-    border-radius: 50%;
-    background: var(--alerte-texte-attention);
+    background-color: var(--alerte-texte-attention);
+    -webkit-mask: url('icons/luciole/avertissement.svg') center / contain no-repeat;
+    mask: url('icons/luciole/avertissement.svg') center / contain no-repeat;
 }
 
 .bc-check {
-    font-size: 10px;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--surface-carte);
+    display: none;
 }
 
 .bc-etape.bc-complet .bc-noeud {
-    background: var(--vert-succes, #4caf50);
-}
-
-.bc-etape.bc-complet .bc-check {
-    color: #fff;
+    background-color: var(--vert-succes, #4caf50);
+    -webkit-mask-image: url('icons/luciole/succes.svg');
+    mask-image: url('icons/luciole/succes.svg');
 }
 
 /* Une étape à régler : fond orange léger. */
@@ -6885,14 +6885,15 @@ body.chaines-etapes-masquees .barre-convergence {
     display: none;
 }
 
-/* Le chevron discret entre deux étapes (l'élément `.bc-liaison` du composant). */
+/* Le chevron discret entre deux étapes (l'élément `.bc-liaison` du composant) : l'icône « suivant » de Luciole
+   (↻ 14 déc. 2026 ; avant, deux bordures tournées). */
 .bc-liaison {
     flex-shrink: 0;
-    width: 10px;
-    height: 10px;
-    border-top: 1.5px solid var(--texte-muted);
-    border-right: 1.5px solid var(--texte-muted);
-    transform: rotate(45deg) scale(0.6);
+    width: 12px;
+    height: 12px;
+    background-color: var(--texte-muted);
+    -webkit-mask: url('icons/luciole/suivant.svg') center / contain no-repeat;
+    mask: url('icons/luciole/suivant.svg') center / contain no-repeat;
     opacity: 0.7;
 }
 
@@ -6906,7 +6907,7 @@ body.chaines-etapes-masquees .barre-convergence {
     .barre-convergence { gap: 0; padding: 3px 4px; }
     .bc-etape { gap: 4px; padding: 0 6px; }
     .bc-label, .bc-info { font-size: 0.74rem; }
-    .bc-liaison { width: 8px; margin: 0 -1px; }
+    .bc-liaison { width: 10px; margin: 0 -1px; }
 }
 
 /* L'arrivée (le Groupe-cours du Trimestre, les Évaluations de la carte) : son nom en gras. */

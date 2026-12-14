@@ -141,7 +141,8 @@ describe('5 · la frise compacte, dans le composant commun', () => {
         const css = lire('styles.css');
         expect(css).toMatch(/\n\.barre-convergence \{[^}]*min-height: 38px;/);
         expect(css).toMatch(/\n\.bc-etape:not\(\.bc-complet\) \{\s*background: color-mix\(in srgb, var\(--alerte-texte-attention\) 14%, transparent\);/);
-        expect(css).toMatch(/\n\.bc-liaison \{[^}]*transform: rotate\(45deg\)/);
+        // ↻ 14 déc. 2026 (Grégoire) : le chevron est l'icône « suivant » de Luciole, en masque, au lieu de deux bordures tournées.
+        expect(css).toMatch(/\n\.bc-liaison \{[^}]*mask: url\('icons\/luciole\/suivant\.svg'\)/);
         expect(css).not.toMatch(/bc-liaison-ok|bc-liaison-finale/);
     });
 });

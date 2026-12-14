@@ -220,24 +220,16 @@ body.vue-simple .codex-menu {
     border-left: 1px solid var(--bordure-claire);
 }
 
-.vs-etape-rang {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    margin-bottom: 10px;
-    border-radius: 50%;
-    border: 1px solid var(--accent-primaire);
-    color: var(--accent-primaire);
-    font-weight: 600;
-    font-size: 0.9rem;
+/* #1146 (14 déc. 2026) : le numéro et la coche des cartes de l'accueil (`.vs-etape-rang`) ont laissé la place à la
+   chaîne d'étapes commune (js/chaine-etapes.js), posée au-dessus des cartes. */
+.vs-chaine {
+    margin: 16px 0 0;
 }
 
-/* Une étape faite (amendement 4) : une coche à la place du numéro, pleine. */
-.vs-etape-rang--faite {
-    background: var(--accent-primaire);
-    color: var(--surface-carte);
+/* Comme tout ce qui se touche en vue simple : 46 px au moins (vue-simple.spec.js, cibles tactiles). */
+.vs-chaine .bc-etape {
+    min-height: 46px;
+    min-width: 46px;
 }
 
 .vs-etape-titre {
