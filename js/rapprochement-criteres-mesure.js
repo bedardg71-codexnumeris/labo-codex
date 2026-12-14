@@ -47,9 +47,9 @@ function rapprochementsParLeDebut(evaluations, grille) {
             if (!n || refs.some(function(r) { return r.norm === n; })) return;
             refs.forEach(function(r) {
                 if (!r.norm.startsWith(n) && !n.startsWith(r.norm)) return;
-                var cle = c.critereNom + '\u0000' + r.nom;
-                if (!paires[cle]) paires[cle] = { critereEvalue: c.critereNom, critereDeLaGrille: r.nom, copies: 0 };
-                paires[cle].copies++;
+                var cleDeLaPaire = c.critereNom + '\u0000' + r.nom;
+                if (!paires[cleDeLaPaire]) paires[cleDeLaPaire] = { critereEvalue: c.critereNom, critereDeLaGrille: r.nom, copies: 0 };
+                paires[cleDeLaPaire].copies++;
             });
         });
     });

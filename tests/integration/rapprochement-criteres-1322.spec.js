@@ -17,7 +17,9 @@ async function ouvrirLaDemo(page) {
         && window.RapprochementCriteres, null, { timeout: 60000 });
     await page.evaluate(() => window.activerModeDemo());
     await page.waitForFunction(() => window.trimestreActif === 'demo', null, { timeout: 60000 });
-    await page.waitForTimeout(1500);
+    await page.waitForFunction(() => !!window.obtenirGrilleReferenceDepistage()
+        && (window.obtenirEtudiantsCoursActif() || []).length > 0
+        && (window.db.getSync(window.cle('evaluationsSauvegardees'), []) || []).length > 0, null, { timeout: 60000 });
 }
 
 test('sans renommage : rien n\'est rapproché par le début, aucun élève ne change', async ({ page }) => {
