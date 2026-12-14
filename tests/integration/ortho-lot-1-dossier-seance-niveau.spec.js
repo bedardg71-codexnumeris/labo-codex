@@ -203,7 +203,8 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
                     trimestreActif: window.cle('inscriptionsCibles'),
                     trimestre: ['inscriptionsCibles', 'ensemblesCibles', 'pratiquesConfigurables'].map((k) => window.cle(k)).filter((k) => {
                         const v = window.db.getSync(k, null); return Array.isArray(v) ? v.length > 0 : !!v; }),
-                    prefixees: cles.filter((k) => /dossiersService/.test(k)),
+                    // ↻ 14 déc. 2026 : `demo_dossiersService` vient du pack (le service fictif de la démo), comme les autres `demo_*`.
+                    prefixees: cles.filter((k) => /dossiersService/.test(k) && k.indexOf('demo_') !== 0),
                     // Rien ne mémorise la vue : aucune clé à son nom, et le choix de vue de l'appareil dit « etendue » (le clic du menu).
                     local: Object.keys(window.localStorage).filter((k) => /ortho/i.test(k)),
                     choix: window.localStorage.getItem(window.VueSimpleDonnees.CLE_CHOIX) };
@@ -235,7 +236,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             // Le menu ramène à la vue étendue ; Suivi › Orthopédagogie montre la porte et les rencontres ; la porte ramène.
             await page.locator('#entete-menu-bouton').click();
             // ↻ Lot 3, navigation et menu (7 déc. 2026) : le menu de la vue, décidé par Grégoire le 2 déc.
-            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Assistance', 'Aide', 'Signaler', 'Soutenir', /^Vue étendue/]);
+            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Assistance', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', /^Vue étendue/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
             await page.locator('#menu-ortho-etendue').click();
             await expect(page.locator('body')).not.toHaveClass(/vue-ortho/);
             await expect(page.locator('#section-accueil')).toBeVisible();

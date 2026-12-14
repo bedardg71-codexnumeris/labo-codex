@@ -59,7 +59,8 @@ for (const [L, H] of TAILLES_A) {
         page.on('pageerror', (e) => erreurs.push(e.message));
         await ouvrirEspaceVide(page, L, H);
         await entrerDansLaDemo(page);
-        expect(await groupesDeLEntete(page)).toEqual([['GC_DEMO', '601-101 · gr. 0demo'], ['GC_DEMO_STD', '601-998-DM · gr. 00003']]);
+        // ↻ 14 déc. 2026 : la démo porte aussi le service d'orthopédagogie fictif (son groupe-cours, sans horaire).
+        expect(await groupesDeLEntete(page)).toEqual([['GC_DEMO', '601-101 · gr. 0demo'], ['GC_DEMO_STD', '601-998-DM · gr. 00003'], ['GC_DEMO_ORTHO', 'Orthopédagogie (démo) · gr. 00001']]);
         expect(await page.evaluate(() => ParcoursClasse.deuxiemeGroupe()), 'le troisième groupe n\'est pas le deuxième').toBe(null);
         expect(await page.evaluate(() => db.getSync('groupeCoursActif', null).id), 'la démo ouvre sur le premier groupe').toBe('GC_DEMO');
         await page.evaluate(() => desactiverModeDemo());
@@ -74,10 +75,11 @@ for (const [L, H] of TAILLES_A) {
         await expect(bulle(page)).toHaveCount(0);
         expect(await enDemo(page)).toBe(true);
         const trois = await groupesDeLEntete(page);
-        expect(trois.map(([id]) => id).slice(0, 2)).toEqual(['GC_DEMO', 'GC_DEMO_STD']);
-        expect(trois).toHaveLength(3);
-        expect(trois[2][1]).toBe('601-999-DM · gr. 00002');
-        expect(await page.evaluate(() => ParcoursClasse.deuxiemeGroupe().id), 'le deuxième groupe est celui que la personne a monté').toBe(trois[2][0]);
+        // ↻ 14 déc. 2026 : plus le service d'orthopédagogie fictif ; le groupe monté par la personne vient après.
+        expect(trois.map(([id]) => id).slice(0, 3)).toEqual(['GC_DEMO', 'GC_DEMO_STD', 'GC_DEMO_ORTHO']);
+        expect(trois).toHaveLength(4);
+        expect(trois[3][1]).toBe('601-999-DM · gr. 00002');
+        expect(await page.evaluate(() => ParcoursClasse.deuxiemeGroupe().id), 'le deuxième groupe est celui que la personne a monté').toBe(trois[3][0]);
         expect(erreurs).toEqual([]);
     });
 }
