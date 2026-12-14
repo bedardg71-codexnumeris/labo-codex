@@ -142,6 +142,10 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 ## A faire
 
+### #1355 · `dupliquer-copie-profonde-1298-cache` › « Utiliser dans ce trimestre » (portrait) : le texte du niveau D lu « undefined », par intermittence, 14 décembre 2026 (mesuré au verdict WebKit de l'assemblage de la 1.274.0 ; inscrit sous la règle 18, point 1, sans code)
+
+- [ ] **#1355 – Au banc, après d'autres bancs du même passage, la grille de la bibliothèque relue n'a plus le texte du niveau D.** Non vécu par Grégoire : mesuré au banc seulement. « Expected: "Texte fictif du niveau D, dans la bibliothèque." Received: undefined ». Seul, toujours vert ; dans les douze bancs du demi-morceau 9a, rouge au premier essai sur `main` (2 sur 3) comme sur l'assemblage. Entré aux intermittentes de la base le 14 déc. (`_note20261214`). Piste : un état laissé par un banc précédent du passage (ordre), à mesurer avant tout correctif.
+
 ### #1354 · Les bancs du pied de page visent l'ancien pied, redessiné le 13 déc. (1.273.3), 14 décembre 2026 (mesuré au balayage de l'assemblage de la 1.274.0 ; inscrit sous la règle 18, point 1, sans code)
 
 - [ ] **#1354 – Réécrire `pied-de-page-et-assistance-2026-11-10` et l'essai « pied de page : deux moitiés symétriques » d'`accueil-epure-2026-11-07` pour le pied de page centré.** Bloque la base : ces cinq essais y sont entrés le 14 déc. (`_note20261214`). Ils cherchent `.accueil-pied-application`, que la 1.273.3 a retirée (`js/accueil.js`, `<footer class="accueil-pied">`) ; rouges sur `main` (5e9b7cdb6) comme sur l'assemblage. À écrire avec Grégoire : ce que le pied doit montrer (ordre, alignement, taille des logos, « Nouveautés » à 820 et 390 px). En passant : les règles `.accueil-pied-application` de `index.html` (l. 922, 937, 1014) ne visent plus rien.
