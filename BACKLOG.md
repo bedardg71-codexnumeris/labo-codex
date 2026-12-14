@@ -142,6 +142,10 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 ## A faire
 
+### #1356 · `palette-evaluation-compacte` › « la bulle d’aide générale du nom » : une autre aide la remplace au survol, par intermittence, 14 décembre 2026 (mesuré au verdict WebKit de l'assemblage de la 1.274.0 ; inscrit sous la règle 18, point 1, sans code)
+
+- [ ] **#1356 – Au banc, la bulle d'aide générale du nom de critère est remplacée par celle du critère algorithmique au survol d'une autre aide.** Non vécu par Grégoire : mesuré au banc seulement. « le survol d’une autre aide ne la remplace pas », puis délai de 30 s dépassé. Banc seul : rouge au premier essai 2 fois sur 2 sur `main`, 1 fois sur 2 sur l'assemblage, repris au second. Entré aux intermittentes de la base le 14 déc. (`_note20261214`). L'essai voisin « la bulle : toucher un nom… » est déjà à la base. À mesurer sur iPad avant tout correctif : s'il se voit à la main, c'est un défaut, pas un banc.
+
 ### #1355 · `dupliquer-copie-profonde-1298-cache` › « Utiliser dans ce trimestre » (portrait) : le texte du niveau D lu « undefined », par intermittence, 14 décembre 2026 (mesuré au verdict WebKit de l'assemblage de la 1.274.0 ; inscrit sous la règle 18, point 1, sans code)
 
 - [ ] **#1355 – Au banc, après d'autres bancs du même passage, la grille de la bibliothèque relue n'a plus le texte du niveau D.** Non vécu par Grégoire : mesuré au banc seulement. « Expected: "Texte fictif du niveau D, dans la bibliothèque." Received: undefined ». Seul, toujours vert ; dans les douze bancs du demi-morceau 9a, rouge au premier essai sur `main` (2 sur 3) comme sur l'assemblage. Entré aux intermittentes de la base le 14 déc. (`_note20261214`). Piste : un état laissé par un banc précédent du passage (ordre), à mesurer avant tout correctif.
