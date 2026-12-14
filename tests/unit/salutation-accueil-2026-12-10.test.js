@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 // LA SALUTATION DE L'ACCUEIL (Grégoire, 10 déc. 2026) : « Bon matin Grégoire ! » juste avant « Aujourd'hui ».
 // La formule suit l'heure ; le prénom vient du profil désigné (choisi, sinon actif ; jamais la démo,
-// jamais le premier de la liste) ; « Luciole brillante » en mode anonymisé ; la formule seule sans profil.
+// jamais le premier de la liste quand il y en a plusieurs) ; « Luciole brillante » en mode anonymisé ; la formule seule sans profil.
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const source = readFileSync(path.join(racine, 'js', 'accueil-aujourdhui.js'), 'utf8');
@@ -49,8 +49,14 @@ describe('le prénom', () => {
         expect(charger({ enseignants: PROFS, choisi: 'p1' })._salutation(a(13))).toBe('Bon après-midi Alexis' + FIN);
     });
     it('aucun profil désigné : la formule seule, pas le premier de la liste', () => {
-        const sansActif = [{ id: 'p1', prenom: 'Alexis' }, { id: 'demo', prenom: 'Primo', isDemo: true, actif: true }];
+        const sansActif = [{ id: 'p1', prenom: 'Alexis' }, { id: 'p3', prenom: 'Camille' }, { id: 'demo', prenom: 'Primo', isDemo: true, actif: true }];
         expect(charger({ enseignants: sansActif })._salutation(a(19))).toBe('Bonsoir' + FIN);
+    });
+    // 13 déc. 2026 (Grégoire, iPad) : au chargement, le menu du Cadre est vide et le profil unique n'est pas marqué
+    // actif ; le prénom ne paraissait qu'après un aller-retour dans la navigation.
+    it('un seul profil réel, ni choisi ni actif : son prénom quand même', () => {
+        const seul = [{ id: 'p1', prenom: 'Grégoire' }, { id: 'demo', prenom: 'Primo', isDemo: true, actif: true }];
+        expect(charger({ enseignants: seul })._salutation(a(21))).toBe('Bonne soirée Grégoire' + FIN);
     });
     it('en mode anonymisé : Luciole brillante, jamais le vrai prénom', () => {
         const s = charger({ enseignants: PROFS, anonyme: true })._salutation(a(22));
