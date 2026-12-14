@@ -13078,33 +13078,31 @@ label:has(+ textarea:disabled) {
     }
 }
 
-/* Point représentant un étudiant (scatter plot) */
-/* BETA 96.2: Effet sphère 3D avec highlight décentré */
-/* Animation tourbillon 3D permanente */
+/* LES LUCIOLES DU SUIVI DU GROUPE (14 déc. 2026, Grégoire). Chaque élève est une petite luciole qui garde le
+   mouvement vertical des anciennes billes (`float-vertical`). La bande colorée n'est plus peinte : chaque luciole
+   prend la couleur que la bande aurait à sa place (`--c`, posée par `couleurDuFond` dans tableau-bord-apercu.js) ;
+   le mouvement étant vertical, sa couleur ne change pas pendant sa trajectoire. Réglages retenus sur la page
+   d'aperçu : fond sombre, ligne fine au milieu, 10 px, lueur 10. Les états qui avaient leur couleur à eux la
+   disent autrement : élève suivi = anneau dans sa teinte de suivi, prioritaire = clignote, sans évaluation =
+   grise et sans lueur, point touché = immobile, grossi, anneau blanc. */
 .barre-etudiant {
     position: absolute;
     width: 10px;
     height: 10px;
     border-radius: 50%;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
     z-index: 10;
     transform: translate(-50%, -50%);
     top: 50%;
     border: none;
-    /* Effet sphère : gradient radial avec highlight en haut-gauche */
     background: radial-gradient(
-        circle at 30% 30%,
-        #ffffff 0%,
-        #f0f4f8 25%,
-        #c8d4e0 60%,
-        #a0b0c0 100%
+        circle at 50% 50%,
+        color-mix(in srgb, #ffffff 70%, var(--c, #e8eef5)) 0%,
+        var(--c, #e8eef5) 55%,
+        color-mix(in srgb, #000000 18%, var(--c, #e8eef5)) 100%
     );
-    /* Ombre portée + reflet subtil en bas */
-    box-shadow:
-        2px 3px 6px rgba(0, 0, 0, 0.4),
-        inset 0 -1px 2px rgba(0, 0, 0, 0.1);
-    /* Animation verticale - durée proportionnelle à l'amplitude */
+    box-shadow: 0 0 10px 2.5px color-mix(in srgb, var(--c, #e8eef5) 75%, transparent);
     animation: float-vertical var(--duration, 6s) linear infinite;
 }
 
@@ -13116,73 +13114,47 @@ label:has(+ textarea:disabled) {
     top: calc(50% + var(--jitterV, 0px));
 }
 
-/* Animation et grossissement au hover - point devient noir avec effet 3D */
-/* ⚠ SOUS `hover: hover` DEPUIS LE 7 SEPTEMBRE 2026 (#540). Sur iPad, un élément
+/* La luciole survolée grossit et prend un anneau blanc ; elle garde sa couleur.
+   ⚠ SOUS `hover: hover` DEPUIS LE 7 SEPTEMBRE 2026 (#540). Sur iPad, un élément
    qui porte un style `:hover` fait du PREMIER toucher un survol simulé : il
    grossit, et le clic ne part qu'au toucher suivant. Sur une bulle de 10 px qui
-   oscille, ce premier toucher pour rien est indiscernable d'un raté — et le
-   journal de Grégoire montre exactement ça, cinq touchers de suite sur le fond
-   de la barre. La souris garde son survol, le doigt n'en simule plus. */
+   oscille, ce premier toucher pour rien est indiscernable d'un raté. La souris
+   garde son survol, le doigt n'en simule plus. */
 @media (hover: hover) {
     .barre-etudiant:hover {
         z-index: 20;
-        transform: translate(-50%, -50%) scale(1.4); /* 🆕 BETA 96.2: Grossissement au hover */
-        background: linear-gradient(135deg, rgba(40, 40, 40, 0.95) 0%, rgba(10, 10, 10, 0.9) 100%);
-        /* 🆕 BETA 96.2: Ombres pour effet verre bombé noir */
+        transform: translate(-50%, -50%) scale(1.4);
         box-shadow:
-            0 6px 16px rgba(0, 0, 0, 0.35),
-            0 0 20px rgba(255, 255, 255, 0.3),
-            0 0 0 2px rgba(255, 255, 255, 0.85),
-            inset 0 -3px 6px rgba(0, 0, 0, 0.3);
+            0 0 0 2px rgba(255, 255, 255, 0.9),
+            0 0 12px 3px color-mix(in srgb, var(--c, #e8eef5) 80%, transparent);
         /* BETA 97.5: Stopper l'animation au hover pour stabiliser le tooltip */
         animation: none;
     }
 }
 
-/* Point sélectionné au clic - couleur bleue distincte */
+/* Point touché : immobile, grossi, anneau blanc (cerné de sombre pour se détacher de la lueur). */
 .barre-etudiant.selected {
     z-index: 25;
-    background: linear-gradient(135deg, #4a90d9 0%, #2563eb 100%);
-    box-shadow:
-        3px 3px 6px rgba(37, 99, 235, 0.5),
-        0 0 0 2px rgba(255, 255, 255, 0.9),
-        inset -1px -1px 2px rgba(0, 50, 150, 0.2),
-        inset 1px 1px 2px rgba(255, 255, 255, 0.6);
-    animation: none; /* Arrête l'animation pour faciliter la lecture */
+    animation: none;
     transform: translate(-50%, -50%) scale(1.3);
-}
-
-/* 🆕 BETA 98.9: Point distinctif pour élèves sans évaluation (barre P) */
-.barre-etudiant-sans-eval {
-    background: radial-gradient(
-        circle at 30% 30%,
-        #ff6b6b 0%,
-        #e84057 40%,
-        #c0392b 100%
-    );
     box-shadow:
-        2px 3px 6px rgba(0, 0, 0, 0.4),
-        0 0 0 2px rgba(232, 64, 87, 0.6),
-        inset 0 -1px 2px rgba(0, 0, 0, 0.2);
-    animation-name: float-vertical, pulse-sans-eval;
-    animation-duration: var(--duration, 6s), 2s;
-    animation-timing-function: linear, ease-in-out;
-    animation-iteration-count: infinite, infinite;
+        0 0 0 2px #ffffff,
+        0 0 0 3px rgba(0, 0, 0, 0.45),
+        0 0 10px 2.5px color-mix(in srgb, var(--c, #e8eef5) 75%, transparent);
 }
 
-@keyframes pulse-sans-eval {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.6; }
+/* Sans évaluation : luciole éteinte, grise et sans lueur (elle n'a pas de position réelle à colorer). */
+.barre-etudiant-sans-eval {
+    background: #5d6a78;
+    box-shadow: none;
+    opacity: 0.75;
 }
 
 @media (hover: hover) {
     .barre-etudiant-sans-eval:hover {
-        background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
-        box-shadow:
-            0 6px 16px rgba(232, 64, 87, 0.4),
-            0 0 20px rgba(232, 64, 87, 0.3),
-            0 0 0 2px rgba(255, 255, 255, 0.85),
-            inset 0 -3px 6px rgba(0, 0, 0, 0.3);
+        background: #7a8796;
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+        opacity: 1;
         animation: none;
     }
 }
@@ -13214,99 +13186,111 @@ label:has(+ textarea:disabled) {
 
 /* Point pour SOM - même style uniforme */
 .barre-etudiant-som {
-    /* Hérité de .barre-etudiant - blanc par défaut */
     opacity: 1;
 }
 
 /* Point pour PAN - même style uniforme */
 .barre-etudiant-std {
-    /* Hérité de .barre-etudiant - blanc par défaut */
     opacity: 1;
 }
 
-/* ===== Suivi d'étudiants (tracked) — 5 couleurs distinctes ===== */
+/* ===== Élèves suivis (bouton individuel de « Détails ») : un anneau dans la teinte de suivi ===== */
+.barre-etudiant.tracked-0 { --anneau: #3878b0; }
+.barre-etudiant.tracked-1 { --anneau: #6848a8; }
+.barre-etudiant.tracked-2 { --anneau: #30a078; }
+.barre-etudiant.tracked-3 { --anneau: #2898b8; }
+.barre-etudiant.tracked-4 { --anneau: #5070a0; }
 
-/* Palette ocean saturée : danger, laiton, succès, sarcelle, alerte */
-.barre-etudiant.tracked-0 {
-    background: radial-gradient(circle at 30% 30%, #70b8e8 0%, #3878b0 50%, #1a4870 100%) !important;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), 2px 3px 6px rgba(0, 0, 0, 0.35), inset -1px -1px 2px rgba(0, 0, 0, 0.2), inset 1px 1px 2px rgba(255, 255, 255, 0.3);
-    z-index: 18;
-}
-
-.barre-etudiant.tracked-1 {
-    background: radial-gradient(circle at 30% 30%, #a888e0 0%, #6848a8 50%, #382868 100%) !important;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), 2px 3px 6px rgba(0, 0, 0, 0.35), inset -1px -1px 2px rgba(0, 0, 0, 0.2), inset 1px 1px 2px rgba(255, 255, 255, 0.3);
-    z-index: 18;
-}
-
-.barre-etudiant.tracked-2 {
-    background: radial-gradient(circle at 30% 30%, #60d8b0 0%, #30a078 50%, #186048 100%) !important;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), 2px 3px 6px rgba(0, 0, 0, 0.35), inset -1px -1px 2px rgba(0, 0, 0, 0.2), inset 1px 1px 2px rgba(255, 255, 255, 0.3);
-    z-index: 18;
-}
-
-.barre-etudiant.tracked-3 {
-    background: radial-gradient(circle at 30% 30%, #58d0e8 0%, #2898b8 50%, #106070 100%) !important;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), 2px 3px 6px rgba(0, 0, 0, 0.35), inset -1px -1px 2px rgba(0, 0, 0, 0.2), inset 1px 1px 2px rgba(255, 255, 255, 0.3);
-    z-index: 18;
-}
-
+.barre-etudiant.tracked-0,
+.barre-etudiant.tracked-1,
+.barre-etudiant.tracked-2,
+.barre-etudiant.tracked-3,
 .barre-etudiant.tracked-4 {
-    background: radial-gradient(circle at 30% 30%, #88a8d0 0%, #5070a0 50%, #304060 100%) !important;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), 2px 3px 6px rgba(0, 0, 0, 0.35), inset -1px -1px 2px rgba(0, 0, 0, 0.2), inset 1px 1px 2px rgba(255, 255, 255, 0.3);
     z-index: 18;
 }
 
-/* Tracked + selected : conserve la couleur trackée avec l'anneau blanc */
-.barre-etudiant.tracked-0.selected,
-.barre-etudiant.tracked-1.selected,
-.barre-etudiant.tracked-2.selected,
-.barre-etudiant.tracked-3.selected,
-.barre-etudiant.tracked-4.selected {
-    outline: 2px solid white;
-    outline-offset: 2px;
+.barre-etudiant.tracked-0::after,
+.barre-etudiant.tracked-1::after,
+.barre-etudiant.tracked-2::after,
+.barre-etudiant.tracked-3::after,
+.barre-etudiant.tracked-4::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 2px solid var(--anneau);
+    pointer-events: none;
 }
 
-/* ===== Prioritaire — point corail + anneau blanc (clinique) ===== */
+/* ===== Prioritaire : la luciole clignote, dans sa couleur de position ===== */
 .barre-etudiant.prioritaire {
-    background: radial-gradient(circle at 30% 30%, #ff8a70, #d85a40, #902818) !important;
+    z-index: 19;
+    animation:
+        float-vertical var(--duration, 6s) linear infinite,
+        luciole-clignote 1.6s ease-in-out infinite;
+}
+
+@keyframes luciole-clignote {
+    0%, 100% {
+        box-shadow: 0 0 2px 0 color-mix(in srgb, var(--c, #e8eef5) 40%, transparent);
+        filter: brightness(0.85);
+    }
+    50% {
+        box-shadow: 0 0 14px 5px var(--c, #e8eef5);
+        filter: brightness(1.25);
+    }
+}
+
+/* Sans animation (préférence ou système), le clignotement devient un halo fixe plus large. */
+.animation-points-desactivee .barre-etudiant.prioritaire {
+    animation: none;
     box-shadow:
-        0 0 0 2px rgba(255, 255, 255, 0.7),
-        2px 3px 6px rgba(0, 0, 0, 0.35),
-        inset -1px -1px 2px rgba(0, 0, 0, 0.2),
-        inset 1px 1px 2px rgba(255, 255, 255, 0.15);
-    z-index: 19;
+        0 0 0 4px color-mix(in srgb, var(--c, #e8eef5) 35%, transparent),
+        0 0 10px var(--c, #e8eef5);
 }
 
-/* Tracked + prioritaire : garde la couleur tracked, garde l'anneau blanc */
-.barre-etudiant.prioritaire.tracked-0 {
-    background: radial-gradient(circle at 30% 30%, #70b8e8 0%, #3878b0 50%, #1a4870 100%) !important;
-    z-index: 19;
-}
-.barre-etudiant.prioritaire.tracked-1 {
-    background: radial-gradient(circle at 30% 30%, #a888e0 0%, #6848a8 50%, #382868 100%) !important;
-    z-index: 19;
-}
-.barre-etudiant.prioritaire.tracked-2 {
-    background: radial-gradient(circle at 30% 30%, #60d8b0 0%, #30a078 50%, #186048 100%) !important;
-    z-index: 19;
-}
-.barre-etudiant.prioritaire.tracked-3 {
-    background: radial-gradient(circle at 30% 30%, #58d0e8 0%, #2898b8 50%, #106070 100%) !important;
-    z-index: 19;
-}
-.barre-etudiant.prioritaire.tracked-4 {
-    background: radial-gradient(circle at 30% 30%, #88a8d0 0%, #5070a0 50%, #304060 100%) !important;
-    z-index: 19;
+@media (prefers-reduced-motion: reduce) {
+    .barre-etudiant.prioritaire {
+        animation: none !important;
+        box-shadow:
+            0 0 0 4px color-mix(in srgb, var(--c, #e8eef5) 35%, transparent),
+            0 0 10px var(--c, #e8eef5);
+    }
 }
 
-/* Prioritaire + selected : anneau blanc */
-.barre-etudiant.prioritaire.selected {
-    outline: 2px solid white;
-    outline-offset: 2px;
+/* LA NUIT DES LUCIOLES (14 déc. 2026) : les trois bandes du suivi du groupe ne sont plus peintes en dégradé ; un fond
+   sombre (teinte de la palette) et une ligne fine au milieu, sur lesquels les lucioles portent la couleur de leur place. Les voiles qui
+   assombrissaient le dégradé n'ont plus rien à voiler. */
+.barre-indicateur,
+.barre-patterns,
+.barre-rai {
+    /* La teinte vient de la palette (`--fond-lucioles`, css/palette-sous-bois.css) : un ton plus foncé que la page,
+       dans sa famille, et foncé aussi en mode clair, sans quoi les lucioles s'éteignent. */
+    background: var(--fond-lucioles, #111b2c);
+}
+.barre-indicateur::before,
+.barre-patterns::before,
+.barre-rai::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: rgba(230, 237, 245, 0.18);
+    pointer-events: none;
+}
+.barre-indicateur-overlay,
+.barre-patterns-overlay,
+.barre-rai-overlay,
+.mode-clair .barre-indicateur-overlay,
+.mode-clair .barre-patterns-overlay,
+.mode-clair .barre-rai-overlay {
+    display: none;
 }
 
 /* Panneau de suivi d'étudiants */
+
 .panneau-suivi-etudiants {
     display: none;
     background: var(--bleu-tres-pale);
@@ -13926,21 +13910,23 @@ label:has(+ textarea:disabled) {
 }
 
 .barre-gauss-svg path {
-    fill: color-mix(in srgb, var(--bleu-principal) 25%, transparent);
-    stroke: color-mix(in srgb, var(--bleu-principal) 60%, transparent);
+    /* Les lucioles (14 déc. 2026) : sur la bande sombre, la cloche n'est plus qu'un voile à peine visible et un trait
+       discret. Un remplissage plus clair (0,4) faisait pâlir le fond et éteignait les lucioles qu'il couvrait. */
+    fill: rgba(230, 237, 245, 0.05);
+    stroke: rgba(230, 237, 245, 0.35);
     stroke-width: 1.5;
 }
 
 /* Ligne verticale pour la moyenne μ */
 .barre-gauss-svg .ligne-mu {
-    stroke: color-mix(in srgb, var(--bleu-principal) 75%, transparent);
+    stroke: rgba(230, 237, 245, 0.35);
     stroke-width: 2;
     stroke-dasharray: none;
 }
 
 /* Lignes verticales pour ±σ */
 .barre-gauss-svg .ligne-sigma {
-    stroke: color-mix(in srgb, var(--bleu-principal) 45%, transparent);
+    stroke: rgba(230, 237, 245, 0.25);
     stroke-width: 1;
     stroke-dasharray: 4 3;
 }
@@ -13951,13 +13937,6 @@ label:has(+ textarea:disabled) {
     height: 55px;
     border-radius: var(--radius-grand);
     position: relative;
-    background: linear-gradient(to right,
-        #22c55e 0%,   /* Vert */
-        #14b8a6 25%,  /* Cyan/Sarcelle */
-        #0ea5e9 50%,  /* Bleu ciel */
-        #3b82f6 75%,  /* Bleu */
-        #6366f1 100%  /* Indigo */
-    );
     box-shadow: var(--shadow-subtil);
     overflow: hidden;
     perspective: 500px;
@@ -13981,13 +13960,6 @@ label:has(+ textarea:disabled) {
     height: 55px;
     border-radius: var(--radius-grand);
     position: relative;
-    background: linear-gradient(to right,
-        #0ea5e9 0%,   /* Bleu ciel */
-        #3b82f6 25%,  /* Bleu */
-        #6366f1 50%,  /* Indigo */
-        #8b5cf6 75%,  /* Violet */
-        #6b21a8 100%  /* Mauve foncé */
-    );
     box-shadow: var(--shadow-subtil);
     overflow: hidden;
     perspective: 500px;
@@ -27021,17 +26993,7 @@ body.mode-clair {
    PARITÉ SOMBRE / CLAIR — Corrections visuelles
    =============================== */
 
-/* 1. Courbes de Gauss — traits blancs en mode clair */
-.mode-clair .barre-gauss-svg path {
-    fill: rgba(255, 255, 255, 0.4);
-    stroke: rgba(255, 255, 255, 0.8);
-}
-.mode-clair .barre-gauss-svg .ligne-mu {
-    stroke: rgba(255, 255, 255, 0.9);
-}
-.mode-clair .barre-gauss-svg .ligne-sigma {
-    stroke: rgba(255, 255, 255, 0.6);
-}
+/* 1. Courbes de Gauss : mêmes dans les deux modes depuis les lucioles (14 déc. 2026), la bande étant sombre partout. */
 
 /* 2. Overlays des barres — opacité ajustée pour fond clair */
 .mode-clair .barre-indicateur-overlay {
@@ -27044,23 +27006,8 @@ body.mode-clair {
     background: color-mix(in srgb, var(--bleu-principal) 30%, transparent);
 }
 
-/* 3. Points étudiants 3D — ombres renforcées pour profondeur */
-.mode-clair .barre-etudiant {
-    box-shadow:
-        2px 3px 8px color-mix(in srgb, var(--bleu-principal) 35%, transparent),
-        inset 0 -1px 2px rgba(0, 0, 0, 0.15);
-}
-/* Même garde que le mode sombre (#540) : le mode clair a sa propre règle de
-   survol, et sans elle l'iPad y garderait le premier toucher inerte. */
-@media (hover: hover) {
-    .mode-clair .barre-etudiant:hover {
-        box-shadow:
-            0 6px 16px color-mix(in srgb, var(--bleu-principal) 30%, transparent),
-            0 0 20px color-mix(in srgb, var(--bleu-principal) 15%, transparent),
-            0 0 0 2px color-mix(in srgb, var(--bleu-principal) 60%, transparent),
-            inset 0 -3px 6px rgba(0, 0, 0, 0.3);
-    }
-}
+/* 3. Points étudiants : les lucioles (14 déc. 2026) brillent de la même façon dans les deux modes,
+   sur la même bande sombre ; plus de règle propre au mode clair. */
 
 /* 4. Tooltip points étudiants — fond blanc en mode clair */
 .mode-clair .barre-etudiant-info {
@@ -27152,32 +27099,7 @@ body.mode-clair {
     border-color: rgba(216, 90, 64, 0.5);
 }
 
-/* 7. Points trackés sur barres — anneau blanc + ombre */
-.mode-clair .barre-etudiant.tracked-0,
-.mode-clair .barre-etudiant.tracked-1,
-.mode-clair .barre-etudiant.tracked-2,
-.mode-clair .barre-etudiant.tracked-3,
-.mode-clair .barre-etudiant.tracked-4 {
-    box-shadow:
-        0 0 0 2px rgba(255, 255, 255, 0.85),
-        2px 3px 6px rgba(0, 0, 0, 0.25),
-        inset -1px -1px 2px rgba(0, 0, 0, 0.15),
-        inset 1px 1px 2px rgba(255, 255, 255, 0.4);
-}
-
-/* 8. Points prioritaires en mode clair — même anneau blanc que mode sombre */
-.mode-clair .barre-etudiant.prioritaire,
-.mode-clair .barre-etudiant.prioritaire.tracked-0,
-.mode-clair .barre-etudiant.prioritaire.tracked-1,
-.mode-clair .barre-etudiant.prioritaire.tracked-2,
-.mode-clair .barre-etudiant.prioritaire.tracked-3,
-.mode-clair .barre-etudiant.prioritaire.tracked-4 {
-    box-shadow:
-        0 0 0 2px rgba(255, 255, 255, 0.85),
-        2px 3px 6px rgba(0, 0, 0, 0.25),
-        inset -1px -1px 2px rgba(0, 0, 0, 0.2),
-        inset 1px 1px 2px rgba(255, 255, 255, 0.15);
-}
+/* 7 et 8. Points suivis et prioritaires : voir les lucioles (anneau, clignotement), mêmes dans les deux modes. */
 
 .mode-clair .btn-toggle-prioritaire.actif {
     background: var(--rouge-danger);
