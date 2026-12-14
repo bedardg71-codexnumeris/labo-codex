@@ -1054,7 +1054,9 @@ h1, h2, h3, h4 {
    =============================== */
 
 body {
-    --entete-fond: linear-gradient(135deg, #0a1820 0%, #142a38 40%, #1a3848 70%, #0e2028 100%);
+    /* 13 déc. 2026 : la nuit de Sous-bois dès styles.css. palette-sous-bois.css se charge en dernier, au bas du
+       <body> ; avant elle, l'en-tête montrait le bleu d'avant Luciole pendant le chargement (Grégoire, iPad). */
+    --entete-fond: linear-gradient(135deg, #0a140e 0%, #13221a 45%, #1b3024 75%, #0d1811 100%);
     /* Mots de la navigation principale, inactifs (maquette ~#AFC0D6) et onglets de la
        navigation secondaire, inactifs (~#A9BACD). Contrastes mesurés : tableau du rapport. */
     --entete-nav-inactif: #afc0d6;
@@ -26528,7 +26530,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
    var(--bleu-principal) → #0f1e3a en clair normal ; le mode anonymisation les redéfinit (brume
    ardoise), l'en-tête suit (D2). */
 body.mode-clair {
-    --entete-fond: linear-gradient(135deg, var(--bleu-principal) 0%, var(--bleu-fonce) 100%);
+    --entete-fond: linear-gradient(135deg, #0a140e 0%, #13221a 45%, #1b3024 75%, #0d1811 100%);   /* 13 déc. 2026 : Sous-bois dès le chargement, comme en sombre */
 }
 
 /* La bande pâle du groupe, en clair */
