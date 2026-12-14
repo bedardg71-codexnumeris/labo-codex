@@ -46,6 +46,22 @@ const PACK_DEMARRAGE = {
       "enseignant": "Primo Primavera",
       "actif": true
     }
+,
+    // Le service d'orthopédagogie fictif (14 déc. 2026) : un cours de nature « service » ; son bloc, `serviceOrthopedagogie`, plus bas.
+    {
+      "id": "demo-service-ortho",
+      "sigle": "",
+      "codeCours": "",
+      "titre": "Orthopédagogie (démo)",
+      "nomCours": "Orthopédagogie (démo)",
+      "nature": "service",
+      "session": "A",
+      "annee": "2025",
+      "trimestreId": "demo",
+      "groupe": "00001",
+      "enseignant": "Primo Primavera",
+      "actif": true
+    }
   ],
   "cadreCalendrier": {
     "dateDebut": "2025-08-21",
@@ -10281,6 +10297,1054 @@ const PACK_DEMARRAGE = {
             { "id": "demo-crit-nuance", "texte": "Nuance", "essentiel": false, "respecte": false }
           ] }
       ]
+    }
+  },
+  // LE SERVICE D'ORTHOPÉDAGOGIE FICTIF (14 déc. 2026, demande de Grégoire) : un banc pour essayer le service, ses codes et
+  // le relevé d'une copie, et suivre le développement de cette partie. Quatre élèves fictifs (l'animal, puis la qualité),
+  // distincts du groupe d'enseignement : un dossier riche (six séances, deux copies relevées), un dossier dont un épisode
+  // est fermé puis un nouveau ouvert, un dossier avec une intervention terminée et une en cours, un dossier neuf.
+  // `dossiersService` : le stock entier de `demo_dossiersService` (schéma version 2, docs/orthopedagogie/SCHEMA-dossiers-service.md).
+  "serviceOrthopedagogie": {
+    "groupeCours": {
+      "id": "GC_DEMO_ORTHO",
+      "nom": "Démonstration - Orthopédagogie (démo) - 00001",
+      "trimestreId": "demo",
+      "coursId": "demo-service-ortho",
+      "groupeNum": "00001",
+      "horaireId": null,
+      "enseignantId": "ENS_DEMO",
+      "pratiqueId": null,
+      "actif": false,
+      "auteur": "Demo Labo Codex",
+      "dateCreation": "2026-12-14"
+    },
+    "groupeEtudiants": [
+      {
+        "id": 1764000000001,
+        "da": "ORTHO01",
+        "groupe": "00001",
+        "nom": "Studieuse",
+        "prenom": "Loutre",
+        "programme": "200.B1",
+        "sa": "",
+        "caf": "",
+        "coursId": "demo-service-ortho"
+      },
+      {
+        "id": 1764000000002,
+        "da": "ORTHO02",
+        "groupe": "00001",
+        "nom": "Songeur",
+        "prenom": "Hibou",
+        "programme": "081.06",
+        "sa": "",
+        "caf": "",
+        "coursId": "demo-service-ortho"
+      },
+      {
+        "id": 1764000000003,
+        "da": "ORTHO03",
+        "groupe": "00001",
+        "nom": "Appliqué",
+        "prenom": "Renard",
+        "programme": "310.B1",
+        "sa": "",
+        "caf": "",
+        "coursId": "demo-service-ortho"
+      },
+      {
+        "id": 1764000000004,
+        "da": "ORTHO04",
+        "groupe": "00001",
+        "nom": "Curieuse",
+        "prenom": "Libellule",
+        "programme": "500.A1",
+        "sa": "",
+        "caf": "",
+        "coursId": "demo-service-ortho"
+      }
+    ],
+    "dossiersService": {
+      "format": "dossiers-service",
+      "version": 2,
+      "services": {
+        "demo-service-ortho": {
+          "coursId": "demo-service-ortho",
+          "echelleId": "ECHS_DEMO_ORTHO",
+          "echelles": [
+            {
+              "id": "ECHS_DEMO_ORTHO",
+              "nom": "Échelle du service",
+              "niveaux": [
+                {
+                  "code": "1",
+                  "nom": "En apprentissage",
+                  "description": "",
+                  "min": 0.0,
+                  "max": 24.99,
+                  "valeurCalcul": 0.0,
+                  "couleur": "var(--gris-moyen)"
+                },
+                {
+                  "code": "2",
+                  "nom": "Ça y est presque",
+                  "description": "",
+                  "min": 25.0,
+                  "max": 49.99,
+                  "valeurCalcul": 33.33,
+                  "couleur": "var(--gris-moyen)"
+                },
+                {
+                  "code": "3",
+                  "nom": "Acquis",
+                  "description": "",
+                  "min": 50.0,
+                  "max": 74.99,
+                  "valeurCalcul": 66.67,
+                  "couleur": "var(--gris-moyen)"
+                },
+                {
+                  "code": "4",
+                  "nom": "Avancé",
+                  "description": "",
+                  "min": 75.0,
+                  "max": 100,
+                  "valeurCalcul": 100.0,
+                  "couleur": "var(--gris-moyen)"
+                }
+              ],
+              "dateCreation": "2025-02-03T14:00:00.000Z",
+              "dateModification": "2025-02-03T14:00:00.000Z"
+            }
+          ],
+          "ensemble": {
+            "id": "ENSS_DEMO_ORTHO",
+            "coursId": "demo-service-ortho",
+            "cibles": [
+              {
+                "id": "PROC_DEMO_PLAN",
+                "etiquette": "Planifier son texte",
+                "enonce": "",
+                "criteres": [
+                  {
+                    "id": "CRIT_DEMO_PLAN_1",
+                    "texte": "Dégage une idée directrice",
+                    "essentiel": false
+                  },
+                  {
+                    "id": "CRIT_DEMO_PLAN_2",
+                    "texte": "Ordonne ses idées avant de rédiger",
+                    "essentiel": false
+                  }
+                ],
+                "poids": 1,
+                "terminale": false
+              },
+              {
+                "id": "PROC_DEMO_REV",
+                "etiquette": "Réviser son texte",
+                "enonce": "",
+                "criteres": [
+                  {
+                    "id": "CRIT_DEMO_REV_1",
+                    "texte": "Relit une phrase à la fois",
+                    "essentiel": false
+                  },
+                  {
+                    "id": "CRIT_DEMO_REV_2",
+                    "texte": "Applique une stratégie de vérification",
+                    "essentiel": false
+                  }
+                ],
+                "poids": 1,
+                "terminale": false
+              },
+              {
+                "id": "PROC_DEMO_OGRAM",
+                "etiquette": "Orthographe grammaticale",
+                "enonce": "",
+                "criteres": [
+                  {
+                    "id": "CRIT_DEMO_OGRAM_1",
+                    "texte": "Repère le donneur d'accord",
+                    "essentiel": false
+                  },
+                  {
+                    "id": "CRIT_DEMO_OGRAM_2",
+                    "texte": "Accorde le verbe avec son sujet",
+                    "essentiel": false
+                  }
+                ],
+                "poids": 1,
+                "terminale": false
+              }
+            ],
+            "dateCreation": "2025-02-03T14:00:00.000Z",
+            "dateModification": "2025-02-03T14:00:00.000Z"
+          },
+          "dossiers": [
+            {
+              "id": "DOS_DEMO_LOUTRE",
+              "da": "ORTHO01",
+              "nom": "Studieuse",
+              "prenom": "Loutre",
+              "dateOuverture": "2025-09-08",
+              "episodes": [
+                {
+                  "id": "EPI_DEMO_LOUTRE_1",
+                  "debut": "2025-09-08",
+                  "fin": null,
+                  "interventions": [
+                    {
+                      "id": "INT_DEMO_LOUTRE_ACC",
+                      "nom": "Révision ciblée des accords",
+                      "besoin": "Repérer le donneur d'accord dans le groupe du nom et dans la phrase.",
+                      "debut": "2025-09-15",
+                      "fin": null,
+                      "horodatage": "2025-09-15T14:30:00.000Z",
+                      "besoinsIds": [
+                        "PROC_DEMO_REV",
+                        "PROC_DEMO_OGRAM"
+                      ]
+                    }
+                  ],
+                  "seances": [
+                    {
+                      "id": "SEA_DEMO_LOUTRE_1",
+                      "date": "2025-09-08",
+                      "description": "Première rencontre : portrait de l'élève, copie diagnostique de 400 mots relevée.",
+                      "interventionId": null,
+                      "horodatage": "2025-09-08T15:00:00.000Z"
+                    },
+                    {
+                      "id": "SEA_DEMO_LOUTRE_2",
+                      "date": "2025-09-15",
+                      "description": "Modélisation : repérer le donneur d'accord avec une flèche, sur trois phrases du texte.",
+                      "interventionId": "INT_DEMO_LOUTRE_ACC",
+                      "horodatage": "2025-09-15T15:00:00.000Z"
+                    },
+                    {
+                      "id": "SEA_DEMO_LOUTRE_3",
+                      "date": "2025-09-22",
+                      "description": "Pratique guidée sur un paragraphe : l'élève trace les flèches, je vérifie.",
+                      "interventionId": "INT_DEMO_LOUTRE_ACC",
+                      "horodatage": "2025-09-22T15:00:00.000Z"
+                    },
+                    {
+                      "id": "SEA_DEMO_LOUTRE_4",
+                      "date": "2025-10-06",
+                      "description": "Plan d'une dissertation : idée directrice et ordre des arguments, avant la rédaction.",
+                      "interventionId": null,
+                      "horodatage": "2025-10-06T15:00:00.000Z"
+                    },
+                    {
+                      "id": "SEA_DEMO_LOUTRE_5",
+                      "date": "2025-10-20",
+                      "description": "Relecture d'un brouillon en deux passes : d'abord les accords, ensuite la ponctuation.",
+                      "interventionId": "INT_DEMO_LOUTRE_ACC",
+                      "horodatage": "2025-10-20T15:00:00.000Z"
+                    },
+                    {
+                      "id": "SEA_DEMO_LOUTRE_6",
+                      "date": "2025-11-03",
+                      "description": "Copie de fin d'étape relevée ; l'élève relit seule avec sa liste de vérification.",
+                      "interventionId": "INT_DEMO_LOUTRE_ACC",
+                      "horodatage": "2025-11-03T15:00:00.000Z"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "DOS_DEMO_HIBOU",
+              "da": "ORTHO02",
+              "nom": "Songeur",
+              "prenom": "Hibou",
+              "dateOuverture": "2025-02-03",
+              "episodes": [
+                {
+                  "id": "EPI_DEMO_HIBOU_1",
+                  "debut": "2025-02-03",
+                  "fin": "2025-04-28",
+                  "interventions": [
+                    {
+                      "id": "INT_DEMO_HIBOU_PLAN",
+                      "nom": "Planifier avant d'écrire",
+                      "besoin": "Commencer à rédiger sans plan : les idées arrivent dans le désordre.",
+                      "debut": "2025-02-10",
+                      "fin": "2025-04-28",
+                      "horodatage": "2025-02-10T14:30:00.000Z",
+                      "besoinsIds": [
+                        "PROC_DEMO_PLAN"
+                      ]
+                    }
+                  ],
+                  "seances": [
+                    {
+                      "id": "SEA_DEMO_HIBOU_1",
+                      "date": "2025-02-03",
+                      "description": "Première rencontre : l'élève décrit comment il s'y prend pour écrire.",
+                      "interventionId": null,
+                      "horodatage": "2025-02-03T15:00:00.000Z"
+                    },
+                    {
+                      "id": "SEA_DEMO_HIBOU_2",
+                      "date": "2025-02-17",
+                      "description": "Construire un plan à partir d'une question ouverte, en trois blocs.",
+                      "interventionId": "INT_DEMO_HIBOU_PLAN",
+                      "horodatage": "2025-02-17T15:00:00.000Z"
+                    },
+                    {
+                      "id": "SEA_DEMO_HIBOU_3",
+                      "date": "2025-04-14",
+                      "description": "L'élève apporte son plan fait seul ; on le compare au texte rédigé.",
+                      "interventionId": "INT_DEMO_HIBOU_PLAN",
+                      "horodatage": "2025-04-14T15:00:00.000Z"
+                    }
+                  ]
+                },
+                {
+                  "id": "EPI_DEMO_HIBOU_2",
+                  "debut": "2025-09-10",
+                  "fin": null,
+                  "interventions": [],
+                  "seances": [
+                    {
+                      "id": "SEA_DEMO_HIBOU_4",
+                      "date": "2025-09-17",
+                      "description": "Retour au service à sa demande : nouveau cours, nouveaux textes. Bilan de ce qui tient depuis l'hiver.",
+                      "interventionId": null,
+                      "horodatage": "2025-09-17T15:00:00.000Z"
+                    },
+                    {
+                      "id": "SEA_DEMO_HIBOU_5",
+                      "date": "2025-10-01",
+                      "description": "Relecture d'un texte argumentatif : l'élève repère lui-même ses accords oubliés.",
+                      "interventionId": null,
+                      "horodatage": "2025-10-01T15:00:00.000Z"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "DOS_DEMO_RENARD",
+              "da": "ORTHO03",
+              "nom": "Appliqué",
+              "prenom": "Renard",
+              "dateOuverture": "2025-09-04",
+              "episodes": [
+                {
+                  "id": "EPI_DEMO_RENARD_1",
+                  "debut": "2025-09-04",
+                  "fin": null,
+                  "interventions": [
+                    {
+                      "id": "INT_DEMO_RENARD_RELIRE",
+                      "nom": "Stratégies de relecture",
+                      "besoin": "Relit son texte sans rien y trouver ; ne sait pas quoi chercher.",
+                      "debut": "2025-09-12",
+                      "fin": "2025-10-09",
+                      "horodatage": "2025-09-12T14:30:00.000Z",
+                      "besoinsIds": [
+                        "PROC_DEMO_REV"
+                      ]
+                    },
+                    {
+                      "id": "INT_DEMO_RENARD_CONJ",
+                      "nom": "Conjugaison des verbes fréquents",
+                      "besoin": "Confond les terminaisons en -é, -er et -ait des verbes du premier groupe.",
+                      "debut": "2025-10-16",
+                      "fin": null,
+                      "horodatage": "2025-10-16T14:30:00.000Z",
+                      "besoinsIds": [
+                        "PROC_DEMO_OGRAM"
+                      ]
+                    }
+                  ],
+                  "seances": [
+                    {
+                      "id": "SEA_DEMO_RENARD_1",
+                      "date": "2025-09-12",
+                      "description": "Une liste de vérification courte, construite avec l'élève à partir de ses erreurs.",
+                      "interventionId": "INT_DEMO_RENARD_RELIRE",
+                      "horodatage": "2025-09-12T15:00:00.000Z"
+                    },
+                    {
+                      "id": "SEA_DEMO_RENARD_2",
+                      "date": "2025-09-25",
+                      "description": "Relecture à rebours, phrase par phrase, sur un paragraphe de son dernier texte.",
+                      "interventionId": "INT_DEMO_RENARD_RELIRE",
+                      "horodatage": "2025-09-25T15:00:00.000Z"
+                    },
+                    {
+                      "id": "SEA_DEMO_RENARD_3",
+                      "date": "2025-10-09",
+                      "description": "L'élève relit seul un texte neuf avec sa liste ; on compare nos relevés.",
+                      "interventionId": "INT_DEMO_RENARD_RELIRE",
+                      "horodatage": "2025-10-09T15:00:00.000Z"
+                    },
+                    {
+                      "id": "SEA_DEMO_RENARD_4",
+                      "date": "2025-10-16",
+                      "description": "Le truc du verbe « mordre » pour -é et -er ; exercices sur ses propres phrases.",
+                      "interventionId": "INT_DEMO_RENARD_CONJ",
+                      "horodatage": "2025-10-16T15:00:00.000Z"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "DOS_DEMO_LIBELLULE",
+              "da": "ORTHO04",
+              "nom": "Curieuse",
+              "prenom": "Libellule",
+              "dateOuverture": "2025-11-24",
+              "episodes": [
+                {
+                  "id": "EPI_DEMO_LIBELLULE_1",
+                  "debut": "2025-11-24",
+                  "fin": null,
+                  "interventions": [],
+                  "seances": []
+                }
+              ]
+            }
+          ],
+          "observations": [
+            {
+              "id": "INSC_DEMO_L1",
+              "type": "inscription",
+              "ensembleId": "ENSS_DEMO_ORTHO",
+              "cibleId": "PROC_DEMO_OGRAM",
+              "niveau": "1",
+              "echelleId": "ECHS_DEMO_ORTHO",
+              "date": "2025-09-08",
+              "horodatage": "2025-09-08T16:00:00.000Z",
+              "productionId": null,
+              "origine": "observation",
+              "noteBreve": "Accorde rarement l'adjectif éloigné du nom.",
+              "criteres": [
+                {
+                  "id": "CRIT_DEMO_OGRAM_1",
+                  "texte": "Repère le donneur d'accord",
+                  "essentiel": false,
+                  "respecte": null
+                },
+                {
+                  "id": "CRIT_DEMO_OGRAM_2",
+                  "texte": "Accorde le verbe avec son sujet",
+                  "essentiel": false,
+                  "respecte": null
+                }
+              ],
+              "tampons": [],
+              "dossierId": "DOS_DEMO_LOUTRE",
+              "seanceId": "SEA_DEMO_LOUTRE_1"
+            },
+            {
+              "id": "INSC_DEMO_L2",
+              "type": "inscription",
+              "ensembleId": "ENSS_DEMO_ORTHO",
+              "cibleId": "PROC_DEMO_REV",
+              "niveau": "1",
+              "echelleId": "ECHS_DEMO_ORTHO",
+              "date": "2025-09-15",
+              "horodatage": "2025-09-15T16:00:00.000Z",
+              "productionId": null,
+              "origine": "observation",
+              "noteBreve": "Relit d'un seul trait, sans stratégie.",
+              "criteres": [
+                {
+                  "id": "CRIT_DEMO_REV_1",
+                  "texte": "Relit une phrase à la fois",
+                  "essentiel": false,
+                  "respecte": null
+                },
+                {
+                  "id": "CRIT_DEMO_REV_2",
+                  "texte": "Applique une stratégie de vérification",
+                  "essentiel": false,
+                  "respecte": null
+                }
+              ],
+              "tampons": [],
+              "dossierId": "DOS_DEMO_LOUTRE",
+              "seanceId": "SEA_DEMO_LOUTRE_2"
+            },
+            {
+              "id": "INSC_DEMO_L3",
+              "type": "inscription",
+              "ensembleId": "ENSS_DEMO_ORTHO",
+              "cibleId": "PROC_DEMO_OGRAM",
+              "niveau": "2",
+              "echelleId": "ECHS_DEMO_ORTHO",
+              "date": "2025-09-22",
+              "horodatage": "2025-09-22T16:00:00.000Z",
+              "productionId": null,
+              "origine": "observation",
+              "noteBreve": "Trouve le donneur quand on lui pose la question.",
+              "criteres": [
+                {
+                  "id": "CRIT_DEMO_OGRAM_1",
+                  "texte": "Repère le donneur d'accord",
+                  "essentiel": false,
+                  "respecte": true
+                },
+                {
+                  "id": "CRIT_DEMO_OGRAM_2",
+                  "texte": "Accorde le verbe avec son sujet",
+                  "essentiel": false,
+                  "respecte": null
+                }
+              ],
+              "tampons": [],
+              "dossierId": "DOS_DEMO_LOUTRE",
+              "seanceId": "SEA_DEMO_LOUTRE_3"
+            },
+            {
+              "id": "INSC_DEMO_L4",
+              "type": "inscription",
+              "ensembleId": "ENSS_DEMO_ORTHO",
+              "cibleId": "PROC_DEMO_PLAN",
+              "niveau": "2",
+              "echelleId": "ECHS_DEMO_ORTHO",
+              "date": "2025-10-06",
+              "horodatage": "2025-10-06T16:00:00.000Z",
+              "productionId": null,
+              "origine": "observation",
+              "noteBreve": "Idée directrice claire ; l'ordre des arguments reste à justifier.",
+              "criteres": [
+                {
+                  "id": "CRIT_DEMO_PLAN_1",
+                  "texte": "Dégage une idée directrice",
+                  "essentiel": false,
+                  "respecte": true
+                },
+                {
+                  "id": "CRIT_DEMO_PLAN_2",
+                  "texte": "Ordonne ses idées avant de rédiger",
+                  "essentiel": false,
+                  "respecte": null
+                }
+              ],
+              "tampons": [],
+              "dossierId": "DOS_DEMO_LOUTRE",
+              "seanceId": "SEA_DEMO_LOUTRE_4"
+            },
+            {
+              "id": "INSC_DEMO_L5",
+              "type": "inscription",
+              "ensembleId": "ENSS_DEMO_ORTHO",
+              "cibleId": "PROC_DEMO_REV",
+              "niveau": "2",
+              "echelleId": "ECHS_DEMO_ORTHO",
+              "date": "2025-10-20",
+              "horodatage": "2025-10-20T16:00:00.000Z",
+              "productionId": null,
+              "origine": "observation",
+              "noteBreve": "Fait deux passes quand on le lui rappelle.",
+              "criteres": [
+                {
+                  "id": "CRIT_DEMO_REV_1",
+                  "texte": "Relit une phrase à la fois",
+                  "essentiel": false,
+                  "respecte": null
+                },
+                {
+                  "id": "CRIT_DEMO_REV_2",
+                  "texte": "Applique une stratégie de vérification",
+                  "essentiel": false,
+                  "respecte": true
+                }
+              ],
+              "tampons": [],
+              "dossierId": "DOS_DEMO_LOUTRE",
+              "seanceId": "SEA_DEMO_LOUTRE_5"
+            },
+            {
+              "id": "INSC_DEMO_L6",
+              "type": "inscription",
+              "ensembleId": "ENSS_DEMO_ORTHO",
+              "cibleId": "PROC_DEMO_OGRAM",
+              "niveau": "3",
+              "echelleId": "ECHS_DEMO_ORTHO",
+              "date": "2025-11-03",
+              "horodatage": "2025-11-03T16:00:00.000Z",
+              "productionId": null,
+              "origine": "observation",
+              "noteBreve": "Accords du groupe du nom réussis presque partout, même à distance.",
+              "criteres": [
+                {
+                  "id": "CRIT_DEMO_OGRAM_1",
+                  "texte": "Repère le donneur d'accord",
+                  "essentiel": false,
+                  "respecte": true
+                },
+                {
+                  "id": "CRIT_DEMO_OGRAM_2",
+                  "texte": "Accorde le verbe avec son sujet",
+                  "essentiel": false,
+                  "respecte": true
+                }
+              ],
+              "tampons": [],
+              "dossierId": "DOS_DEMO_LOUTRE",
+              "seanceId": "SEA_DEMO_LOUTRE_6"
+            },
+            {
+              "id": "INSC_DEMO_H1",
+              "type": "inscription",
+              "ensembleId": "ENSS_DEMO_ORTHO",
+              "cibleId": "PROC_DEMO_PLAN",
+              "niveau": "1",
+              "echelleId": "ECHS_DEMO_ORTHO",
+              "date": "2025-02-17",
+              "horodatage": "2025-02-17T16:00:00.000Z",
+              "productionId": null,
+              "origine": "observation",
+              "noteBreve": "Rédige sans plan ; les idées se répètent.",
+              "criteres": [
+                {
+                  "id": "CRIT_DEMO_PLAN_1",
+                  "texte": "Dégage une idée directrice",
+                  "essentiel": false,
+                  "respecte": null
+                },
+                {
+                  "id": "CRIT_DEMO_PLAN_2",
+                  "texte": "Ordonne ses idées avant de rédiger",
+                  "essentiel": false,
+                  "respecte": null
+                }
+              ],
+              "tampons": [],
+              "dossierId": "DOS_DEMO_HIBOU",
+              "seanceId": "SEA_DEMO_HIBOU_2"
+            },
+            {
+              "id": "INSC_DEMO_H2",
+              "type": "inscription",
+              "ensembleId": "ENSS_DEMO_ORTHO",
+              "cibleId": "PROC_DEMO_PLAN",
+              "niveau": "3",
+              "echelleId": "ECHS_DEMO_ORTHO",
+              "date": "2025-04-14",
+              "horodatage": "2025-04-14T16:00:00.000Z",
+              "productionId": null,
+              "origine": "observation",
+              "noteBreve": "Plan en trois blocs fait seul, suivi à la rédaction.",
+              "criteres": [
+                {
+                  "id": "CRIT_DEMO_PLAN_1",
+                  "texte": "Dégage une idée directrice",
+                  "essentiel": false,
+                  "respecte": true
+                },
+                {
+                  "id": "CRIT_DEMO_PLAN_2",
+                  "texte": "Ordonne ses idées avant de rédiger",
+                  "essentiel": false,
+                  "respecte": true
+                }
+              ],
+              "tampons": [],
+              "dossierId": "DOS_DEMO_HIBOU",
+              "seanceId": "SEA_DEMO_HIBOU_3"
+            },
+            {
+              "id": "INSC_DEMO_H3",
+              "type": "inscription",
+              "ensembleId": "ENSS_DEMO_ORTHO",
+              "cibleId": "PROC_DEMO_PLAN",
+              "niveau": "3",
+              "echelleId": "ECHS_DEMO_ORTHO",
+              "date": "2025-09-17",
+              "horodatage": "2025-09-17T16:00:00.000Z",
+              "productionId": null,
+              "origine": "observation",
+              "noteBreve": "Acquis maintenu depuis l'hiver.",
+              "criteres": [
+                {
+                  "id": "CRIT_DEMO_PLAN_1",
+                  "texte": "Dégage une idée directrice",
+                  "essentiel": false,
+                  "respecte": true
+                },
+                {
+                  "id": "CRIT_DEMO_PLAN_2",
+                  "texte": "Ordonne ses idées avant de rédiger",
+                  "essentiel": false,
+                  "respecte": true
+                }
+              ],
+              "tampons": [],
+              "dossierId": "DOS_DEMO_HIBOU",
+              "seanceId": "SEA_DEMO_HIBOU_4"
+            },
+            {
+              "id": "INSC_DEMO_H4",
+              "type": "inscription",
+              "ensembleId": "ENSS_DEMO_ORTHO",
+              "cibleId": "PROC_DEMO_REV",
+              "niveau": "2",
+              "echelleId": "ECHS_DEMO_ORTHO",
+              "date": "2025-10-01",
+              "horodatage": "2025-10-01T16:00:00.000Z",
+              "productionId": null,
+              "origine": "observation",
+              "noteBreve": "Voit ses erreurs quand il relit à voix basse.",
+              "criteres": [
+                {
+                  "id": "CRIT_DEMO_REV_1",
+                  "texte": "Relit une phrase à la fois",
+                  "essentiel": false,
+                  "respecte": true
+                },
+                {
+                  "id": "CRIT_DEMO_REV_2",
+                  "texte": "Applique une stratégie de vérification",
+                  "essentiel": false,
+                  "respecte": null
+                }
+              ],
+              "tampons": [],
+              "dossierId": "DOS_DEMO_HIBOU",
+              "seanceId": "SEA_DEMO_HIBOU_5"
+            },
+            {
+              "id": "INSC_DEMO_R1",
+              "type": "inscription",
+              "ensembleId": "ENSS_DEMO_ORTHO",
+              "cibleId": "PROC_DEMO_REV",
+              "niveau": "1",
+              "echelleId": "ECHS_DEMO_ORTHO",
+              "date": "2025-09-12",
+              "horodatage": "2025-09-12T16:00:00.000Z",
+              "productionId": null,
+              "origine": "observation",
+              "noteBreve": "Ne sait pas quoi chercher en relisant.",
+              "criteres": [
+                {
+                  "id": "CRIT_DEMO_REV_1",
+                  "texte": "Relit une phrase à la fois",
+                  "essentiel": false,
+                  "respecte": null
+                },
+                {
+                  "id": "CRIT_DEMO_REV_2",
+                  "texte": "Applique une stratégie de vérification",
+                  "essentiel": false,
+                  "respecte": null
+                }
+              ],
+              "tampons": [],
+              "dossierId": "DOS_DEMO_RENARD",
+              "seanceId": "SEA_DEMO_RENARD_1"
+            },
+            {
+              "id": "INSC_DEMO_R2",
+              "type": "inscription",
+              "ensembleId": "ENSS_DEMO_ORTHO",
+              "cibleId": "PROC_DEMO_REV",
+              "niveau": "3",
+              "echelleId": "ECHS_DEMO_ORTHO",
+              "date": "2025-10-09",
+              "horodatage": "2025-10-09T16:00:00.000Z",
+              "productionId": null,
+              "origine": "observation",
+              "noteBreve": "Utilise sa liste sans rappel ; trouve la plupart de ses erreurs.",
+              "criteres": [
+                {
+                  "id": "CRIT_DEMO_REV_1",
+                  "texte": "Relit une phrase à la fois",
+                  "essentiel": false,
+                  "respecte": true
+                },
+                {
+                  "id": "CRIT_DEMO_REV_2",
+                  "texte": "Applique une stratégie de vérification",
+                  "essentiel": false,
+                  "respecte": true
+                }
+              ],
+              "tampons": [],
+              "dossierId": "DOS_DEMO_RENARD",
+              "seanceId": "SEA_DEMO_RENARD_3"
+            },
+            {
+              "id": "INSC_DEMO_R3",
+              "type": "inscription",
+              "ensembleId": "ENSS_DEMO_ORTHO",
+              "cibleId": "PROC_DEMO_OGRAM",
+              "niveau": "1",
+              "echelleId": "ECHS_DEMO_ORTHO",
+              "date": "2025-10-16",
+              "horodatage": "2025-10-16T16:00:00.000Z",
+              "productionId": null,
+              "origine": "observation",
+              "noteBreve": "Terminaisons -é / -er confondues dans la moitié des cas.",
+              "criteres": [
+                {
+                  "id": "CRIT_DEMO_OGRAM_1",
+                  "texte": "Repère le donneur d'accord",
+                  "essentiel": false,
+                  "respecte": null
+                },
+                {
+                  "id": "CRIT_DEMO_OGRAM_2",
+                  "texte": "Accorde le verbe avec son sujet",
+                  "essentiel": false,
+                  "respecte": null
+                }
+              ],
+              "tampons": [],
+              "dossierId": "DOS_DEMO_RENARD",
+              "seanceId": "SEA_DEMO_RENARD_4"
+            },
+            {
+              "id": "INSC_DEMO_R4",
+              "type": "inscription",
+              "ensembleId": "ENSS_DEMO_ORTHO",
+              "cibleId": "PROC_DEMO_OGRAM",
+              "niveau": null,
+              "echelleId": null,
+              "date": "2025-10-23",
+              "horodatage": "2025-10-23T16:00:00.000Z",
+              "productionId": null,
+              "origine": "observation",
+              "noteBreve": "Remarque hors séance : l'enseignante de français note moins d'erreurs de conjugaison dans son dernier travail.",
+              "criteres": [
+                {
+                  "id": "CRIT_DEMO_OGRAM_1",
+                  "texte": "Repère le donneur d'accord",
+                  "essentiel": false,
+                  "respecte": null
+                },
+                {
+                  "id": "CRIT_DEMO_OGRAM_2",
+                  "texte": "Accorde le verbe avec son sujet",
+                  "essentiel": false,
+                  "respecte": null
+                }
+              ],
+              "tampons": [],
+              "dossierId": "DOS_DEMO_RENARD",
+              "seanceId": null,
+              "episodeId": "EPI_DEMO_RENARD_1"
+            }
+          ],
+          "codes": [
+            {
+              "id": "COD_DEMO_ACC",
+              "code": "ACC",
+              "nom": "Accords",
+              "famille": "Grammaire"
+            },
+            {
+              "id": "COD_DEMO_CONJ",
+              "code": "CONJ",
+              "nom": "Conjugaison",
+              "famille": "Grammaire"
+            },
+            {
+              "id": "COD_DEMO_SYN",
+              "code": "SYN",
+              "nom": "Syntaxe",
+              "famille": "Grammaire"
+            },
+            {
+              "id": "COD_DEMO_USA",
+              "code": "USA",
+              "nom": "Orthographe d'usage",
+              "famille": "Lexique"
+            },
+            {
+              "id": "COD_DEMO_VOC",
+              "code": "VOC",
+              "nom": "Vocabulaire",
+              "famille": "Lexique"
+            },
+            {
+              "id": "COD_DEMO_PON",
+              "code": "PON",
+              "nom": "Ponctuation",
+              "famille": ""
+            }
+          ],
+          "seuilMotsParErreur": 30,
+          "releves": [
+            {
+              "id": "REL_DEMO_LOUTRE_1",
+              "dossierId": "DOS_DEMO_LOUTRE",
+              "seanceId": "SEA_DEMO_LOUTRE_1",
+              "episodeId": null,
+              "date": "2025-09-08",
+              "mots": 412,
+              "comptes": [
+                {
+                  "codeId": "COD_DEMO_ACC",
+                  "code": "ACC",
+                  "nom": "Accords",
+                  "famille": "Grammaire",
+                  "nombre": 7
+                },
+                {
+                  "codeId": "COD_DEMO_CONJ",
+                  "code": "CONJ",
+                  "nom": "Conjugaison",
+                  "famille": "Grammaire",
+                  "nombre": 3
+                },
+                {
+                  "codeId": "COD_DEMO_SYN",
+                  "code": "SYN",
+                  "nom": "Syntaxe",
+                  "famille": "Grammaire",
+                  "nombre": 2
+                },
+                {
+                  "codeId": "COD_DEMO_USA",
+                  "code": "USA",
+                  "nom": "Orthographe d'usage",
+                  "famille": "Lexique",
+                  "nombre": 4
+                },
+                {
+                  "codeId": "COD_DEMO_VOC",
+                  "code": "VOC",
+                  "nom": "Vocabulaire",
+                  "famille": "Lexique",
+                  "nombre": 1
+                },
+                {
+                  "codeId": "COD_DEMO_PON",
+                  "code": "PON",
+                  "nom": "Ponctuation",
+                  "famille": "",
+                  "nombre": 2
+                }
+              ],
+              "remarque": "Copie diagnostique.",
+              "horodatage": "2025-09-08T16:30:00.000Z",
+              "annulation": null
+            },
+            {
+              "id": "REL_DEMO_LOUTRE_2",
+              "dossierId": "DOS_DEMO_LOUTRE",
+              "seanceId": "SEA_DEMO_LOUTRE_6",
+              "episodeId": null,
+              "date": "2025-11-03",
+              "mots": 455,
+              "comptes": [
+                {
+                  "codeId": "COD_DEMO_ACC",
+                  "code": "ACC",
+                  "nom": "Accords",
+                  "famille": "Grammaire",
+                  "nombre": 3
+                },
+                {
+                  "codeId": "COD_DEMO_CONJ",
+                  "code": "CONJ",
+                  "nom": "Conjugaison",
+                  "famille": "Grammaire",
+                  "nombre": 1
+                },
+                {
+                  "codeId": "COD_DEMO_SYN",
+                  "code": "SYN",
+                  "nom": "Syntaxe",
+                  "famille": "Grammaire",
+                  "nombre": 2
+                },
+                {
+                  "codeId": "COD_DEMO_USA",
+                  "code": "USA",
+                  "nom": "Orthographe d'usage",
+                  "famille": "Lexique",
+                  "nombre": 3
+                },
+                {
+                  "codeId": "COD_DEMO_VOC",
+                  "code": "VOC",
+                  "nom": "Vocabulaire",
+                  "famille": "Lexique",
+                  "nombre": 1
+                },
+                {
+                  "codeId": "COD_DEMO_PON",
+                  "code": "PON",
+                  "nom": "Ponctuation",
+                  "famille": "",
+                  "nombre": 1
+                }
+              ],
+              "remarque": "Copie de fin d'étape.",
+              "horodatage": "2025-11-03T16:30:00.000Z",
+              "annulation": null
+            },
+            {
+              "id": "REL_DEMO_RENARD_1",
+              "dossierId": "DOS_DEMO_RENARD",
+              "seanceId": null,
+              "episodeId": "EPI_DEMO_RENARD_1",
+              "date": "2025-10-23",
+              "mots": 380,
+              "comptes": [
+                {
+                  "codeId": "COD_DEMO_ACC",
+                  "code": "ACC",
+                  "nom": "Accords",
+                  "famille": "Grammaire",
+                  "nombre": 2
+                },
+                {
+                  "codeId": "COD_DEMO_CONJ",
+                  "code": "CONJ",
+                  "nom": "Conjugaison",
+                  "famille": "Grammaire",
+                  "nombre": 6
+                },
+                {
+                  "codeId": "COD_DEMO_SYN",
+                  "code": "SYN",
+                  "nom": "Syntaxe",
+                  "famille": "Grammaire",
+                  "nombre": 1
+                },
+                {
+                  "codeId": "COD_DEMO_USA",
+                  "code": "USA",
+                  "nom": "Orthographe d'usage",
+                  "famille": "Lexique",
+                  "nombre": 2
+                },
+                {
+                  "codeId": "COD_DEMO_VOC",
+                  "code": "VOC",
+                  "nom": "Vocabulaire",
+                  "famille": "Lexique",
+                  "nombre": 0
+                },
+                {
+                  "codeId": "COD_DEMO_PON",
+                  "code": "PON",
+                  "nom": "Ponctuation",
+                  "famille": "",
+                  "nombre": 2
+                }
+              ],
+              "remarque": "Travail remis en français, relevé hors séance.",
+              "horodatage": "2025-10-23T16:30:00.000Z",
+              "annulation": null
+            }
+          ],
+          "dateCreation": "2025-02-03T14:00:00.000Z",
+          "dateModification": "2025-11-24T15:00:00.000Z"
+        }
+      }
     }
   }
 };

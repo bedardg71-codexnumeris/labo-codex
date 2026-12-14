@@ -26,7 +26,18 @@ import { describe, it, expect } from 'vitest';
 import { chargerScript } from './_helpers/charger-script.js';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
-const PACK = chargerScript('js/pack-demo-10.js').PACK_DEMARRAGE;
+/*
+ * ↻ 14 déc. 2026 : le pack porte aussi le service d'orthopédagogie fictif, qui arrive dans une démo déjà installée par
+ * la même règle (jugé à part : demo-service-ortho-2026-12-14.test.js). Ce banc juge le SEUL troisième groupe : son pack
+ * est le vrai, sans ce bloc ni son cours.
+ */
+const PACK = (() => {
+    const p = clone(chargerScript('js/pack-demo-10.js').PACK_DEMARRAGE);
+    const coursOrtho = p.serviceOrthopedagogie.groupeCours.coursId;
+    delete p.serviceOrthopedagogie;
+    p.listeCours = p.listeCours.filter(c => c.id !== coursOrtho);
+    return p;
+})();
 
 /** Le pack tel qu'il était avant le troisième groupe : ni bloc, ni son cours dans `listeCours`. */
 function packDAvant() {

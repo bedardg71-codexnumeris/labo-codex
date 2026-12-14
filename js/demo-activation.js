@@ -668,6 +668,13 @@ async function desactiverModeDemo() {
             rafraichirContenuSelonMode();
         }
 
+        // 10. La vue d'orthopédagogie suit le contexte rendu (14 déc. 2026) : les pointeurs sont remis par la base, sans
+        //     passer par le changement de contexte qui la prévient. Sortie depuis la vue, sur un vrai service : sa vue
+        //     revient, avec ses dossiers ; sur un cours : la vue se retire.
+        if (window.HoteOrthopedagogie && typeof window.HoteOrthopedagogie.suivreContexte === 'function') {
+            window.HoteOrthopedagogie.suivreContexte();
+        }
+
     } catch (error) {
         console.error('[Phase5.C] Erreur désactivation démo :', error);
         // Fallback minimal : au moins masquer le bandeau et retirer le flag

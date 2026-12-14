@@ -37,6 +37,14 @@ body.vue-ortho #entete-menu-panneau > #menu-ortho-etendue {
     display: flex !important;
 }
 
+/* LA DÉMO DANS LE MENU DE LA VUE (14 déc. 2026, Grégoire) : « Explorer la démo » ouvre le service d'orthopédagogie fictif
+   de la démo (js/accueil.js, `explorerDonneesDemo`) ; en démo, « Quitter la démo ». Une seule des deux, comme en vue
+   étendue (styles.css, « mode-demo »). */
+body.vue-ortho:not(.mode-demo) #entete-menu-panneau > #menu-demo-explorer:not(#menu-vue-etendue),
+body.vue-ortho.mode-demo #entete-menu-panneau > #menu-demo-quitter:not(#menu-vue-etendue) {
+    display: flex !important;
+}
+
 body.vue-ortho #entete-menu-panneau > #menu-ortho-filet:not(#menu-vue-etendue) {
     display: block !important;
 }

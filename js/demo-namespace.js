@@ -176,12 +176,32 @@ function ajoutsDuGroupeParStandards(pack) {
 }
 
 /**
+ * Le service d'orthopédagogie fictif de la démo (14 déc. 2026) : ce que son bloc du pack (`pack.serviceOrthopedagogie`)
+ * ajoute. Son cours est dans `pack.listeCours` (comme celui du troisième groupe : la sortie de la démo le retire par son
+ * id). Le groupe-cours n'a pas d'horaire, comme un service créé par Suivi › Rencontres. `dossiers` : le stock entier de
+ * `demo_dossiersService`, ou null.
+ * Pure : ne lit que le pack.
+ * @param {Object} pack
+ * @returns {{groupeEtudiants: Array, groupeCours: (Object|null), dossiers: (Object|null)}}
+ */
+function ajoutsDuServiceOrtho(pack) {
+    const bloc = pack && pack.serviceOrthopedagogie;
+    if (!bloc || typeof bloc !== 'object') return { groupeEtudiants: [], groupeCours: null, dossiers: null };
+    return {
+        groupeEtudiants: Array.isArray(bloc.groupeEtudiants) ? bloc.groupeEtudiants : [],
+        groupeCours: bloc.groupeCours || null,
+        dossiers: (bloc.dossiersService && typeof bloc.dossiersService === 'object') ? bloc.dossiersService : null
+    };
+}
+
+/**
  * Peuple le namespace demo_* avec toutes les données du pack.
  * Écrit uniquement dans demo_*, ne touche aucune clé globale.
  */
 function peuplerNamespace(pack) {
     if (!pack) return;
     const troisieme = ajoutsDuGroupeParStandards(pack);
+    const ortho = ajoutsDuServiceOrtho(pack);
 
     // Collections directement issues du pack.
     // Note : 'presences' est traité séparément plus bas — le pack le stocke
@@ -210,6 +230,9 @@ function peuplerNamespace(pack) {
         let valeur = pack[nom];
         if (troisieme.collections[nom] && troisieme.collections[nom].length) {
             valeur = (Array.isArray(valeur) ? valeur : []).concat(troisieme.collections[nom]);
+        }
+        if (nom === 'groupeEtudiants' && ortho.groupeEtudiants.length) {
+            valeur = (Array.isArray(valeur) ? valeur : []).concat(ortho.groupeEtudiants);
         }
         if (valeur !== undefined) {
             // 🆕 #464/CO-02 (21 août 2026) : estampiller isDemo:true sur chaque item
@@ -296,12 +319,33 @@ function peuplerNamespace(pack) {
             isDemo: true,
             auteur: 'Demo Luciole',
             dateCreation: (pack._metadata && pack._metadata.date) || '2026-02-06'
-        }].concat(troisieme.groupeCours ? [Object.assign({}, troisieme.groupeCours, { isDemo: true })] : []));
+        }].concat(troisieme.groupeCours ? [Object.assign({}, troisieme.groupeCours, { isDemo: true })] : [])
+            .concat(ortho.groupeCours ? [Object.assign({}, ortho.groupeCours, { isDemo: true })] : []));
     }
+
+    // Le service d'orthopédagogie fictif : ses dossiers, dans la clé de la démo (jamais la clé réelle).
+    if (ortho.dossiers) db.setSync(cleDemo('dossiersService'), ortho.dossiers);
 
     // Carte mentale démo (alignement pédagogique).
     // Constante définie plus haut dans ce module depuis Phase 5.A.
     db.setSync(cleDemo('planification_mindmap'), CARTE_DEMO_ALIGNEMENT);
+}
+
+/**
+ * Ajout seulement, par identité (skill integrite-globaux, § 3.2, « push sans replace ») : un item n'entre que si aucun
+ * item de même id n'est dans la clé ; aucun item existant n'est réécrit ni retiré. Marqué `isDemo`. Commun aux deux
+ * versements dans une démo déjà installée (le troisième groupe, le service d'orthopédagogie fictif).
+ */
+function ajouterSansRemplacer(nomCle, items) {
+    const actuel = db.getSync(nomCle, null);
+    const liste = Array.isArray(actuel) ? actuel.slice() : [];
+    let ajoute = false;
+    items.forEach(function(item) {
+        if (!item || !item.id || liste.some(function(x) { return x && x.id === item.id; })) return;
+        liste.push(Object.assign({}, item, { isDemo: true }));
+        ajoute = true;
+    });
+    if (ajoute) db.setSync(nomCle, liste);
 }
 
 /**
@@ -337,17 +381,6 @@ function verserGroupeParStandardsSiAbsent(pack) {
         horaires: troisieme.horaire ? [troisieme.horaire] : [],
         groupesCours: [troisieme.groupeCours]
     });
-    function ajouterSansRemplacer(nomCle, items) {
-        const actuel = db.getSync(nomCle, null);
-        const liste = Array.isArray(actuel) ? actuel.slice() : [];
-        let ajoute = false;
-        items.forEach(function(item) {
-            if (!item || !item.id || liste.some(function(x) { return x && x.id === item.id; })) return;
-            liste.push(Object.assign({}, item, { isDemo: true }));
-            ajoute = true;
-        });
-        if (ajoute) db.setSync(nomCle, liste);
-    }
     Object.keys(ajouts).forEach(function(nom) { ajouterSansRemplacer(cleDemo(nom), ajouts[nom]); });
     if (db.getSync('demo-actif', null) === 'true') {
         // `cours` seul : `listeCours`, clé d'héritage, est vidée dans `cours` à chaque démarrage (trimestre-v2-cours.js).
@@ -357,6 +390,65 @@ function verserGroupeParStandardsSiAbsent(pack) {
         if (typeof window.peuplerDropdownGroupeCoursActif === 'function') window.peuplerDropdownGroupeCoursActif();
     }
     console.warn('[DEMO-INIT] Le troisième groupe (« Par standards ») ajouté à la démo déjà installée');
+    return true;
+}
+
+/**
+ * LE SERVICE D'ORTHOPÉDAGOGIE FICTIF, DANS UNE DÉMO DÉJÀ INSTALLÉE (14 déc. 2026). Même règle que le troisième groupe
+ * (`verserGroupeParStandardsSiAbsent`) : la version du pack ne change pas, rien de ce qu'on a fait dans la démo n'est
+ * réécrit, et le bloc arrive seul quand il manque.
+ *   · « Quand il manque » : `demo_groupesCours` existe et n'a pas le groupe-cours du service. Déjà là, rien.
+ *   · Ajout seulement, par identité : son cours, son groupe-cours, ses élèves.
+ *   · Ses dossiers : le stock entier si `demo_dossiersService` est absent ; sinon, s'il est lisible (même format, version
+ *     pas plus récente) et n'a pas ce service, le service s'y ajoute, et rien d'autre n'y change. Illisible : rien.
+ *   · La démo ouverte au chargement : son cours rejoint aussi `cours`, et l'en-tête est repeuplé.
+ * Idempotente. Jugée par tests/unit/demo-service-ortho-2026-12-14.test.js.
+ * @param {Object} pack
+ * @returns {boolean} true si le bloc a été versé
+ */
+/** Le stock de `demo_dossiersService` est-il lisible et pas plus récent que celui du pack ? (règle d'`etatDuStock`) */
+function stockDeDossiersLisible(actuel, stock) {
+    return !!actuel && typeof actuel === 'object' && !Array.isArray(actuel) && actuel.format === stock.format
+        && !!actuel.services && typeof actuel.services === 'object' && !Array.isArray(actuel.services)
+        && typeof actuel.version === 'number' && actuel.version <= stock.version;
+}
+
+/**
+ * Les dossiers du service fictif, dans une démo déjà installée : le stock entier si `demo_dossiersService` est absent ;
+ * sinon chaque service du pack qui manque s'y ajoute, et rien d'autre n'y change. Illisible : rien.
+ */
+function verserDossiersDuPack(stock) {
+    if (!stock || !stock.services) return;
+    const actuel = db.getSync(cleDemo('dossiersService'), null);
+    if (actuel === null || actuel === undefined) { db.setSync(cleDemo('dossiersService'), stock); return; }
+    if (!stockDeDossiersLisible(actuel, stock)) return;
+    const manquants = Object.keys(stock.services).filter(function(id) { return !actuel.services[id]; });
+    if (!manquants.length) return;
+    const services = Object.assign({}, actuel.services);
+    manquants.forEach(function(id) { services[id] = stock.services[id]; });
+    db.setSync(cleDemo('dossiersService'), Object.assign({}, actuel, { services: services }));
+}
+
+function verserServiceOrthoSiAbsent(pack) {
+    const ortho = ajoutsDuServiceOrtho(pack);
+    const gc = ortho.groupeCours;
+    if (!gc || !gc.id) return false;
+    const groupes = db.getSync(cleDemo('groupesCours'), null);
+    if (!Array.isArray(groupes)) return false;   // démo jamais installée : peuplerNamespace la versera entière
+    if (groupes.some(function(g) { return g && g.id === gc.id; })) return false;
+
+    const coursDuService = (pack.listeCours || []).filter(function(c) { return c && c.id === gc.coursId; });
+    ajouterSansRemplacer(cleDemo('listeCours'), coursDuService);
+    ajouterSansRemplacer(cleDemo('groupesCours'), [gc]);
+    ajouterSansRemplacer(cleDemo('groupeEtudiants'), ortho.groupeEtudiants);
+
+    verserDossiersDuPack(ortho.dossiers);
+
+    if (db.getSync('demo-actif', null) === 'true') {
+        ajouterSansRemplacer('cours', coursDuService);
+        if (typeof window.peuplerDropdownGroupeCoursActif === 'function') window.peuplerDropdownGroupeCoursActif();
+    }
+    console.warn('[DEMO-INIT] Le service d\'orthopédagogie fictif ajouté à la démo déjà installée');
     return true;
 }
 
@@ -389,6 +481,7 @@ async function initialiserDemoNamespace() {
         if (versionInstallee === versionPack) {
             // Déjà à jour, rien à refresh — sauf le troisième groupe, s'il manque (ajout seulement).
             verserGroupeParStandardsSiAbsent(pack);
+            verserServiceOrthoSiAbsent(pack);   // 14 déc. 2026 : le service d'orthopédagogie fictif, s'il manque
             return;
         }
 
@@ -428,6 +521,7 @@ async function reinstallerDemoDuPack() {
 
 window.reinstallerDemoDuPack = reinstallerDemoDuPack;
 window.ajoutsDuGroupeParStandards = ajoutsDuGroupeParStandards;
+window.ajoutsDuServiceOrtho = ajoutsDuServiceOrtho;
 // Le parcours 9 l'appelle avant sa première bulle (une démo déjà ouverte reçoit le troisième groupe s'il lui manque).
 window.verserGroupeParStandardsSiAbsent = async function() {
     const pack = await chargerPackDemarrage();

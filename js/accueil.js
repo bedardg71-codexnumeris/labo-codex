@@ -368,7 +368,11 @@ function commencerParLeTrimestre() {
  */
 async function explorerDonneesDemo() {
     if (typeof estEnModeDemo === 'function' && estEnModeDemo()) return;
+    // 14 déc. 2026 (Grégoire) : depuis la vue d'orthopédagogie, la démo s'ouvre sur SON service d'orthopédagogie fictif,
+    // et la vue reste à l'écran. La bulle « Tu es dans la démo » n'y paraît pas : sa visite est celle de l'enseignement.
+    var depuisLaVueOrtho = typeof document !== 'undefined' && !!document.body && document.body.classList.contains('vue-ortho');
     if (typeof activerModeDemo === 'function') await activerModeDemo();
+    if (depuisLaVueOrtho) { await ouvrirLeServiceDeLaDemo(); return; }
     // La bulle « Tu es dans la démo », à CHAQUE entrée tant que la personne n'a touché aucun de ses deux boutons
     // (`aideDemoVue`, écrite par ces boutons seuls : voir plus bas) ; rien si la démo n'est pas entrée (un import en cours
     // l'empêche). Elle paraît que l'aide dans les pages soit allumée ou non : c'est une information d'entrée, pas une
@@ -380,6 +384,24 @@ async function explorerDonneesDemo() {
     var moteur = window.ParcoursMoteur;
     if (!moteur || typeof moteur.lancer !== 'function' || moteur.actif()) return;
     montrerBulleEntreeDemo();
+}
+
+/**
+ * Le service d'orthopédagogie fictif de la démo devient le contexte actif (14 déc. 2026) : son groupe-cours est celui de la
+ * démo dont le cours est un service (js/pack-demo-10.js, `serviceOrthopedagogie`). Rien si la démo n'est pas entrée (un
+ * import en cours l'empêche) ou si elle n'a pas de service. La vue d'orthopédagogie se déduit du contexte
+ * (js/orthopedagogie/hote-orthopedagogie.js) : rien d'autre à poser.
+ */
+async function ouvrirLeServiceDeLaDemo() {
+    if (!(typeof estEnModeDemo === 'function' && estEnModeDemo())) return;
+    var cours = db.getSync('cours', []) || [];
+    var estService = function(id) { return cours.some(function(c) { return c && c.id === id && typeof estCoursService === 'function' && estCoursService(c); }); };
+    var gc = (db.getSync('demo_groupesCours', []) || []).find(function(g) { return g && g.id && estService(g.coursId); });
+    if (!gc || typeof changerGroupeCoursActifV2 !== 'function') return;
+    await changerGroupeCoursActifV2(gc.id);
+    if (typeof peuplerDropdownGroupeCoursActif === 'function') {
+        try { await peuplerDropdownGroupeCoursActif(); } catch (e) { console.warn('[Démo] en-tête non rafraîchi :', e); }
+    }
 }
 
 /* =================================================================

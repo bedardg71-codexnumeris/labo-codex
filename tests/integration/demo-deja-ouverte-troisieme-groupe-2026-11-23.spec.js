@@ -40,6 +40,10 @@ async function rendreLaDemoDAvant(page) {
         const ids = new Set();
         Object.values(a.collections).forEach((l) => l.forEach((x) => x && x.id && ids.add(x.id)));
         ids.add(a.groupeCours.id); ids.add(a.horaire.id); ids.add(a.groupeCours.coursId);
+        // ↻ 14 déc. 2026 : une démo d'avant n'avait pas non plus le service d'orthopédagogie fictif (versé par la même règle).
+        const o = window.ajoutsDuServiceOrtho(pack);
+        o.groupeEtudiants.forEach((x) => ids.add(x.id)); ids.add(o.groupeCours.id); ids.add(o.groupeCours.coursId);
+        db.removeSync('demo_dossiersService');
         for (const k of await db.keys()) {
             if (k.indexOf('demo_') !== 0) continue;
             const v = db.getSync(k, null);
@@ -111,7 +115,7 @@ for (const [L, H] of TAILLES) {
         {
             const a = JSON.parse(avant['db:cours']), b = JSON.parse(apres['db:cours']);
             expect(b.slice(0, a.length).map((c) => c.id), '`cours` garde ses cours').toEqual(a.map((c) => c.id));
-            expect(b.slice(a.length).map((c) => [c.id, c.isDemo]), '`cours` reçoit le cours du troisième groupe').toEqual([['demo-cours-std', true]]);
+            expect(b.slice(a.length).map((c) => [c.id, c.isDemo]), '`cours` reçoit le cours du troisième groupe').toEqual([['demo-cours-std', true], ['demo-service-ortho', true]]);   // ↻ 14 déc. 2026 : et celui du service fictif
         }
         const s = await page.evaluate(() => ({
             groupes: db.getSync('demo_groupesCours', []).map((g) => g.id),
@@ -120,12 +124,12 @@ for (const [L, H] of TAILLES) {
             ensemble: db.getSync('demo_ensemblesCibles', []).map((e) => e.id),
             deuxieme: ParcoursClasse.deuxiemeGroupe().id
         }));
-        expect(s.groupes).toEqual(['GC_DEMO', sienId, 'GC_DEMO_STD']);
+        expect(s.groupes).toEqual(['GC_DEMO', sienId, 'GC_DEMO_STD', 'GC_DEMO_ORTHO']);   // ↻ 14 déc. 2026 : le service fictif, versé après
         expect(s.dix).toBe(10);
         expect(s.productions).toEqual(['Stratégies de lecture sur « Deux-Rives »', 'Stratégies de lecture sur « Marine »']);
         expect(s.ensemble).toEqual(['ENSC_DEMO_STD']);
         expect(s.deuxieme, '« le deuxième groupe » reste celui de la personne').toBe(sienId);
-        expect(await groupesDeLEntete(page), 'l\'en-tête offre les trois groupes (le troisième, versé après, à la suite)').toEqual(['GC_DEMO', sienId, 'GC_DEMO_STD']);
+        expect(await groupesDeLEntete(page), 'l\'en-tête offre les trois groupes (le troisième, versé après, à la suite)').toEqual(['GC_DEMO', sienId, 'GC_DEMO_STD', 'GC_DEMO_ORTHO']);
 
         // 4. Idempotent : un second rechargement ne change aucune des clés que le versement écrit. (Les caches que
         //    l'application recalcule de l'horaire à chaque démarrage, `demo_horaireHebdo` et `demo_calendrierComplet`,
