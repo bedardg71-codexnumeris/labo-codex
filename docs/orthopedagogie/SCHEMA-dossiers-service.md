@@ -354,3 +354,26 @@ encore fermé, se lit donc déjà comme un trimestre précédent.
 
 **`supprimerTrimestre`** n'atteint toujours pas cette clé : un épisode garde le `trimestreId` d'un trimestre supprimé. Il
 se lit alors comme un trimestre précédent, par ses dates.
+
+## 9. La rencontre ponctuelle, sans dossier (centre d'aide, 14 déc. 2026)
+
+Décisions de Grégoire (11 déc. 2026, 9 h 47 et 12 h 13). Rapport : `plans de travail/RAPPORT-2026-12-14-centre-d-aide-complet.md`.
+
+**Version inchangée (2).** Un champ neuf sur le service, facultatif : absent, il se lit vide ; rien n'est écrit avant
+la première rencontre inscrite. Le code de la 1.273 relit et réécrit le stock entier sans trier ses champs : il le garde.
+
+| Champ du service | Type | Sens |
+|---|---|---|
+| `rencontresPonctuelles` | liste de Rencontre | Les rencontres tenues hors de tout dossier. On y ajoute ; rien ne s'efface. |
+
+**Rencontre** : `{ id (RPO_…), date, trimestreId, nom, coursEleveId, besoinsIds?, intervention, horodatage, annulation }`.
+- `trimestreId` : le trimestre actif au moment de l'inscription (le calage) ; sans trimestre actif, rien ne s'écrit.
+- `nom` : facultatif (`''` = « sans nom »). Ce n'est **pas** un dossier : aucun dossier n'est ouvert ni touché. Le bilan
+  rapproche un nom d'un dossier du service qui porte le même (« Prénom Nom » ou « Nom Prénom », sans égard à la casse).
+- `coursEleveId` : une identité de `coursEleves`, ou `null`. `besoinsIds` : la règle de l'intervention (absent s'il n'y
+  en a aucun). `intervention` : un nom, comme ceux de la banque ; il n'entre pas dans la banque (`banqueInterventions` ne
+  lit que les dossiers) et « Corriger le nom » ne le touche pas.
+- `annulation` : `null`, ou `{ horodatage }` posé par « Annuler » ; la rencontre reste, et plus rien ne la compte.
+
+**Ce qui voyage** : comme le reste de la clé (§ 5). ⚠ Le `nom` est écrit en clair, comme le nom d'un dossier.
+

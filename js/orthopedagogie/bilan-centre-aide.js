@@ -16,6 +16,11 @@
  *   · un besoin compte pour un·e élève dès qu'une de ses interventions du trimestre y est rattachée (`besoinsIds`) ;
  *     une intervention sans besoin rattaché se compte à part (« Sans besoin rattaché ») plutôt que de disparaître ;
  *   · une intervention se reconnaît à son nom, sans égard à la casse (comme la banque d'interventions).
+ *   · LES RENCONTRES PONCTUELLES (14 déc. 2026, sans dossier : `DossiersService.rencontresDuTrimestre`) sont des séances.
+ *     Nommées, elles comptent leur étudiant·e : le dossier qui porte le même nom, sinon le nom lui-même (deux rencontres
+ *     au même nom, sans égard à la casse ni aux espaces : une personne). Sans nom, elles ont leur ligne, « Rencontres sans
+ *     nom » (décision de Grégoire, 11 déc., 12 h 13), et n'entrent dans aucune colonne « Étudiant·es » ni dans le tableau
+ *     des cours ; elles comptent dans les séances, et leur besoin et leur intervention dans « Interventions » et « Fois ».
  *
  * `calculer(range, trimestreId)` rend les chiffres (pur) ; `enTexte(bilan, o)` le tableau à coller (pur : des lignes,
  * des tabulations) ; `construire(service, range, o)` le HTML de l'écran. Tout texte de l'accompagnatrice passe par `esc`.
@@ -52,7 +57,9 @@
         sansBesoin: 'Sans besoin rattaché',                                                           // B23
         titreInterventions: 'Interventions, de la plus fréquente à la moins fréquente',               // B24
         colIntervention: 'Intervention',                                                              // B25
-        colFois: 'Fois'                                                                               // B26
+        colFois: 'Fois',                                                                              // B26
+        // 14 déc. 2026 : la ligne des rencontres sans nom (décidée par Grégoire le 11 déc., 12 h 13 : « Rencontres sans nom »)
+        sansNom: 'Rencontres sans nom'                                                                // B27
     });
 
     const DS = () => window.DossiersService;
@@ -66,23 +73,68 @@
 
     const parFrequence = (a, b) => (b.eleves - a.eleves) || ((b.interventions || 0) - (a.interventions || 0)) || a.nom.localeCompare(b.nom, 'fr');
 
+    /** La clé d'un nom écrit à la main : minuscules, espaces resserrées, sans égard aux accents composés ou non. */
+    const cleNom = (v) => String(v == null ? '' : v).normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('fr');
+
     /**
-     * Les six chiffres d'un trimestre. Pure.
+     * L'identité d'un·e étudiant·e d'une rencontre ponctuelle nommée : le dossier du service qui porte ce nom (« Prénom
+     * Nom » ou « Nom Prénom », sans égard à la casse), sinon le nom lui-même. SUPPOSITION (14 déc. 2026) : deux rencontres
+     * au même nom sont la même personne ; une rencontre au nom d'un dossier est celle de cet·te étudiant·e.
+     */
+    function identiteDuNom(dossiers, nom) {
+        const cle = cleNom(nom);
+        const d = dossiers.find((x) => x && x.id && (cleNom([x.prenom, x.nom].join(' ')) === cle || cleNom([x.nom, x.prenom].join(' ')) === cle));
+        return d ? 'D:' + d.id : 'N:' + cle;
+    }
+
+    /**
+     * Les six chiffres d'un trimestre, et les rencontres sans nom. Pure.
+     *
+     * LES RENCONTRES PONCTUELLES (14 déc. 2026 ; décisions de Grégoire du 11 déc., 12 h 13) comptent comme des séances.
+     * Nommées, elles comptent leur étudiant·e (avec son dossier s'il en a un au même nom). Sans nom, elles ne comptent
+     * dans aucune colonne « Étudiant·es » : elles ont leur ligne, `sansNom`, et s'ajoutent aux séances, aux besoins et aux
+     * interventions par leur nombre (« Interventions », « Fois »). Une rencontre annulée ne compte nulle part.
      * @param {object} range - le service rangé (`DossiersService.lireService`)
      * @param {string} trimestreId
-     * @returns {{eleves:number, seances:number, parSeances:Array<{seances:number, etPlus:boolean, eleves:number}>,
+     * @returns {{eleves:number, sansNom:number, seances:number, parSeances:Array<{seances:number, etPlus:boolean, eleves:number}>,
      *   parCours:Array<{nom:string, eleves:number}>, besoins:Array<{nom:string, eleves:number, interventions:number}>,
      *   sansBesoin:number, interventions:Array<{nom:string, eleves:number, interventions:number}>}}
      *   `parCours[].nom` vaut '' pour « cours non précisé » ; `sansBesoin` : les interventions sans besoin rattaché.
      */
     function calculer(range, trimestreId) {
         const service = range || {};
-        const rencontres = [];   // un·e élève rencontré·e : { dossier, episodes, seances }
-        (service.dossiers || []).forEach((dossier) => {
+        const dossiers = (service.dossiers || []).filter((d) => d && d.id);
+        // Un·e étudiant·e rencontré·e, par son identité : { seances, coursId } ; `coursId` : le dernier cours connu.
+        const personnes = new Map();
+        const personne = (cle) => { if (!personnes.has(cle)) personnes.set(cle, { seances: 0, coursId: '', coursDuDossier: false }); return personnes.get(cle); };
+        // Ce qui se compte comme une intervention : { cle (identité, ou null sans nom), nom, besoinsIds }.
+        const actes = [];
+        dossiers.forEach((dossier) => {
             const episodes = episodesDuTrimestre(dossier, trimestreId);
             const seances = episodes.reduce((n, e) => n + ((e.seances || []).filter((s) => s && s.id).length), 0);
-            if (seances > 0) rencontres.push({ dossier, episodes, seances });
+            if (seances === 0) return;
+            const p = personne('D:' + dossier.id);
+            p.seances += seances;
+            const avecCours = episodes.filter((e) => e.coursEleveId);
+            if (avecCours.length) { p.coursId = avecCours[avecCours.length - 1].coursEleveId; p.coursDuDossier = true; }
+            episodes.forEach((e) => (e.interventions || []).forEach((i) => {
+                if (i && i.id) actes.push({ cle: 'D:' + dossier.id, nom: i.nom, besoinsIds: i.besoinsIds, intervention: i });
+            }));
         });
+        let sansNom = 0;
+        // Dans l'ordre d'inscription : le premier nom d'intervention écrit est celui qu'on garde (la règle de la banque).
+        const duTrimestre = new Set(DS().rencontresDuTrimestre(service, trimestreId));
+        DS().rencontresPonctuellesDe(service).filter((r) => duTrimestre.has(r)).forEach((r) => {
+            const cle = cleNom(r.nom) === '' ? null : identiteDuNom(dossiers, r.nom);
+            if (cle === null) sansNom += 1;
+            else {
+                const p = personne(cle);
+                p.seances += 1;
+                if (r.coursEleveId && !p.coursDuDossier) p.coursId = r.coursEleveId;   // le cours du dossier ce trimestre prime
+            }
+            if (String(r.intervention || '').trim() !== '' || (r.besoinsIds || []).length) actes.push({ cle, nom: r.intervention, besoinsIds: r.besoinsIds });
+        });
+        const rencontres = Array.from(personnes.values());
 
         const parSeances = [];
         for (let n = 1; n <= PALIER; n++) {
@@ -91,8 +143,7 @@
 
         const cours = new Map();
         rencontres.forEach((r) => {
-            const avecCours = r.episodes.filter((e) => e.coursEleveId);
-            const nom = avecCours.length ? DS().nomDuCoursEleve(service, avecCours[avecCours.length - 1].coursEleveId) : '';
+            const nom = r.coursId ? DS().nomDuCoursEleve(service, r.coursId) : '';
             cours.set(nom, (cours.get(nom) || 0) + 1);
         });
         const parCours = Array.from(cours, ([nom, eleves]) => ({ nom, eleves }))
@@ -102,26 +153,28 @@
         const besoins = new Map();         // id du processus → { eleves: Set, interventions }
         const noms = new Map();            // nom d'intervention (minuscules) → { nom, eleves: Set, interventions }
         let sansBesoin = 0;
-        rencontres.forEach((r) => r.episodes.forEach((e) => (e.interventions || []).forEach((i) => {
-            if (!i || !i.id) return;
-            const lies = DS().besoinsDeLIntervention(service, i);
+        actes.forEach((a) => {
+            const lies = DS().besoinsDeLIntervention(service, { besoinsIds: a.besoinsIds });
             if (!lies.length) sansBesoin += 1;
             lies.forEach((c) => {
                 const b = besoins.get(c.id) || { eleves: new Set(), interventions: 0 };
-                b.eleves.add(r.dossier.id); b.interventions += 1;
+                if (a.cle) b.eleves.add(a.cle);
+                b.interventions += 1;
                 besoins.set(c.id, b);
             });
-            const nom = String(i.nom || '').trim();
+            const nom = String(a.nom || '').trim();
             if (nom === '') return;
             const cle = nom.toLocaleLowerCase('fr');
             const u = noms.get(cle) || { nom, eleves: new Set(), interventions: 0 };
-            u.eleves.add(r.dossier.id); u.interventions += 1;
+            if (a.cle) u.eleves.add(a.cle);
+            u.interventions += 1;
             noms.set(cle, u);
-        })));
+        });
 
         return {
             eleves: rencontres.length,
-            seances: rencontres.reduce((n, r) => n + r.seances, 0),
+            sansNom,
+            seances: rencontres.reduce((n, r) => n + r.seances, 0) + sansNom,
             parSeances,
             parCours,
             besoins: cibles.filter((c) => besoins.has(c.id))
@@ -137,7 +190,7 @@
         const besoins = bilan.besoins.map((b) => [b.nom, b.eleves, b.interventions]);
         if (bilan.sansBesoin > 0) besoins.push([MOTS.sansBesoin, '', bilan.sansBesoin]);
         return [
-            { cle: 'ensemble', titre: MOTS.titreEnsemble, colonnes: null, lignes: [[MOTS.eleves, bilan.eleves], [MOTS.seances, bilan.seances]] },
+            { cle: 'ensemble', titre: MOTS.titreEnsemble, colonnes: null, lignes: [[MOTS.eleves, bilan.eleves]].concat(bilan.sansNom > 0 ? [[MOTS.sansNom, bilan.sansNom]] : [], [[MOTS.seances, bilan.seances]]) },
             { cle: 'seances', titre: MOTS.titreParSeances, colonnes: [MOTS.colSeances, MOTS.colEleves],
                 lignes: bilan.parSeances.map((p) => [p.etPlus ? MOTS.etPlus(p.seances) : String(p.seances), p.eleves]) },
             { cle: 'cours', titre: MOTS.titreParCours, colonnes: [MOTS.colCours, MOTS.colEleves],
@@ -183,7 +236,7 @@
         const titre = `<h3 id="ortho-t-bilan" class="ortho-sous-titre" tabindex="-1">${esc(MOTS.titre + (service.nomDuTrimestre ? ' : ' + service.nomDuTrimestre : ''))}</h3>`;
         if (!service.trimestreId) return `<section class="ortho-bloc" aria-labelledby="ortho-t-bilan">${titre}<p class="ortho-vide">${esc(MOTS.sansTrimestre)}</p></section>`;
         const bilan = calculer(range, service.trimestreId);
-        if (bilan.eleves === 0) return `<section class="ortho-bloc" aria-labelledby="ortho-t-bilan">${titre}<p class="ortho-vide">${esc(MOTS.vide)}</p></section>`;
+        if (bilan.eleves === 0 && bilan.sansNom === 0) return `<section class="ortho-bloc" aria-labelledby="ortho-t-bilan">${titre}<p class="ortho-vide">${esc(MOTS.vide)}</p></section>`;
         const texte = o.echecCopie ? `<div class="groupe-form"><label for="ortho-bilan-texte">${esc(MOTS.texteACopier)}</label>
                 <textarea id="ortho-bilan-texte" class="controle-form" rows="12" readonly>${esc(enTexte(bilan, { nomService: service.nom, nomTrimestre: service.nomDuTrimestre }))}</textarea></div>` : '';
         return `<section class="ortho-bloc" aria-labelledby="ortho-t-bilan">${titre}

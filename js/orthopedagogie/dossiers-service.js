@@ -79,6 +79,8 @@
     const SEUIL_MAX = 1000;
     const MOTS_MAX = 100000;
     const COMPTE_MAX = 9999;
+    // Rencontre ponctuelle (14 déc. 2026)
+    const LONGUEUR_NOM_RENCONTRE = 120;
 
     /* ------------------------------------------------------------------ Les refus, en mots (PROPOSÉS, T83 à T98) */
     const MOTIFS = Object.freeze({
@@ -132,7 +134,11 @@
         COMPTE_CODE: (code) => `Le compte du code « ${code} » doit être un nombre entier, 0 ou plus.`,                         // T209
         CODE_COPIE_INCONNU: 'Un des codes comptés n\'est plus dans ta grille : ferme le relevé et rouvre-le.',                  // T210
         RELEVE_INTROUVABLE: 'Ce relevé est introuvable.',                                                                      // T211
-        RELEVE_DEJA_ANNULE: 'Ce relevé est déjà annulé.'                                                                       // T212
+        RELEVE_DEJA_ANNULE: 'Ce relevé est déjà annulé.',                                                                      // T212
+        // Rencontre ponctuelle (14 déc. 2026), PROPOSÉS : R20 à R22 (plans de travail/TEXTES-2026-12-14-centre-d-aide-complet.md)
+        RENCONTRE_INTROUVABLE: 'Cette rencontre est introuvable.',                                                             // R20
+        RENCONTRE_DEJA_ANNULEE: 'Cette rencontre est déjà annulée.',                                                           // R21
+        COURS_ELEVE_INCONNU: 'Ce cours n\'est plus dans la liste du service. Recharge la page.'                                 // R22
     });
 
     /* ------------------------------------------------------------------ Petits outils */
@@ -992,6 +998,62 @@
         return touches;
     }
 
+    /* ------------------------------------------------------------------ Centre d'aide : la rencontre ponctuelle (14 déc. 2026, fonctions pures) */
+
+    /*
+     * LA RENCONTRE PONCTUELLE, SANS DOSSIER (décisions de Grégoire, 11 déc. 2026, 9 h 47 et 12 h 13). Un·e étudiant·e passe
+     * au centre d'aide sans être sur la liste du service : la rencontre s'inscrit quand même, hors de tout dossier. Elle
+     * porte sa date, le trimestre où elle est inscrite, le cours de l'étudiant·e, les besoins auxquels elle a répondu,
+     * l'intervention (un nom, comme la banque) et un NOM FACULTATIF. Sans nom, c'est une rencontre « sans nom » : comptée
+     * quand même au bilan, sur sa propre ligne. L'horodatage dit le moment de l'entrée.
+     *
+     * CHAMP NEUF, VERSION INCHANGÉE (2) : `service.rencontresPonctuelles`, absent = vide ; rien n'est écrit avant le premier
+     * geste. Comme un relevé : on ajoute, on n'efface pas ; une erreur s'annule (`annulation`), la rencontre reste.
+     */
+
+    /** Les rencontres ponctuelles d'un service (annulées comprises), dans l'ordre d'inscription ; absentes : vide. */
+    function rencontresPonctuellesDe(service) {
+        return (service && Array.isArray(service.rencontresPonctuelles)) ? service.rencontresPonctuelles.filter(r => r && r.id) : [];
+    }
+
+    /** Les rencontres ponctuelles NON ANNULÉES d'un trimestre, la plus récente d'abord. */
+    function rencontresDuTrimestre(service, trimestreId) {
+        const tid = String(trimestreId || '');
+        if (tid === '') return [];
+        return rencontresPonctuellesDe(service).filter(r => !r.annulation && String(r.trimestreId || '') === tid)
+            .slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.horodatage || '').localeCompare(String(a.horodatage || '')));
+    }
+
+    /** Les refus d'une rencontre saisie : une date invalide ; un cours ou un besoin qui n'est pas (ou plus) du service. Le reste est facultatif. */
+    function motifsRefusRencontre(service, saisie) {
+        const q = saisie || {};
+        if (!dateValide(q.date)) return [MOTIFS.DATE];
+        const cours = String(q.coursEleveId == null ? '' : q.coursEleveId).trim();
+        if (cours !== '' && !coursElevesDe(service).some(c => c.id === cours)) return [MOTIFS.COURS_ELEVE_INCONNU];
+        const connus = new Set(processusDe(service).map(c => c.id));
+        if (besoinsSaisis(q).some(id => !connus.has(id))) return [MOTIFS.BESOIN_INTROUVABLE];
+        return [];
+    }
+
+    /** Une rencontre ponctuelle neuve. `besoinsIds` n'existe que s'il y en a au moins un (la règle de l'intervention). */
+    function rencontreNeuve(saisie, trimestreId, maintenant) {
+        const q = saisie || {};
+        const cours = String(q.coursEleveId == null ? '' : q.coursEleveId).trim();
+        const rencontre = {
+            id: idNeuf('RPO_'),
+            date: String(q.date),
+            trimestreId: String(trimestreId),
+            nom: texte(q.nom, LONGUEUR_NOM_RENCONTRE),
+            coursEleveId: cours === '' ? null : cours,
+            intervention: texte(q.intervention, LONGUEUR_NOM_INTERVENTION),
+            horodatage: (maintenant || new Date()).toISOString(),
+            annulation: null
+        };
+        const lies = besoinsSaisis(q);
+        if (lies.length) rencontre.besoinsIds = lies;
+        return rencontre;
+    }
+
     /* ================================================================== LE STOCKAGE */
 
     function cleStock() {
@@ -1446,6 +1508,37 @@
         });
     }
 
+    /**
+     * Inscrit une rencontre ponctuelle, SANS DOSSIER (centre d'aide, 14 déc. 2026). Le trimestre vient du calage : sans
+     * trimestre actif, rien ne s'écrit. Aucun dossier n'est ouvert ni touché.
+     * @param {{date, nom?, coursEleveId?, besoinsIds?, intervention?}} saisie
+     */
+    async function inscrireRencontrePonctuelle(coursId, saisie, calage) {
+        const cale = calageValide(calage);
+        if (!cale) return { ok: false, motif: MOTIFS.SANS_TRIMESTRE };
+        if (!dateValide(saisie && saisie.date)) return { ok: false, motif: MOTIFS.DATE };
+        let rencontre = null;
+        const r = await _ecrire(coursId, 'Inscrire une rencontre ponctuelle', (service) => {
+            const refus = motifsRefusRencontre(service, saisie);
+            if (refus.length) return refus[0];
+            rencontre = rencontreNeuve(saisie, cale.trimestreId);
+            service.rencontresPonctuelles = rencontresPonctuellesDe(service).concat([rencontre]);
+            return null;
+        });
+        return r.ok ? { ok: true, rencontre } : r;
+    }
+
+    /** Annule une rencontre ponctuelle : elle reste, marquée (`annulation`) ; le bilan ne la compte plus. */
+    async function annulerRencontrePonctuelle(coursId, rencontreId) {
+        return _ecrire(coursId, 'Annuler une rencontre ponctuelle', (service) => {
+            const rencontre = rencontresPonctuellesDe(service).find(x => x.id === rencontreId);
+            if (!rencontre) return MOTIFS.RENCONTRE_INTROUVABLE;
+            if (rencontre.annulation) return MOTIFS.RENCONTRE_DEJA_ANNULEE;
+            rencontre.annulation = { horodatage: new Date().toISOString() };
+            return null;
+        });
+    }
+
     /** Annule une observation : une entrée de plus, l'observation reste. */
     async function annulerObservation(coursId, observationId) {
         return window.InscriptionsCibles.annuler(observationId, '', { geste: 'Annuler une observation', magasin: magasinObservations(coursId, null) });
@@ -1472,6 +1565,9 @@
         LONGUEUR_CODE_COPIE, LONGUEUR_NOM_CODE, LONGUEUR_FAMILLE, LONGUEUR_REMARQUE_RELEVE, SEUIL_DEPART, SEUIL_MAX, MOTS_MAX, COMPTE_MAX,
         codesDuService, seuilDuService, seuilSaisi, relevesDuService, codesComptes, codesDepuisSaisie, motifsRefusCodes,
         motifsRefusReleve, releveNeuf, diagnostic, relevesDuDossier,
-        enregistrerCodes, releverCopie, annulerReleve
+        enregistrerCodes, releverCopie, annulerReleve,
+        // Centre d'aide : la rencontre ponctuelle, sans dossier (14 déc. 2026)
+        LONGUEUR_NOM_RENCONTRE, rencontresPonctuellesDe, rencontresDuTrimestre, motifsRefusRencontre, rencontreNeuve,
+        inscrireRencontrePonctuelle, annulerRencontrePonctuelle
     };
 })();
