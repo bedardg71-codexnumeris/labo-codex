@@ -132,6 +132,9 @@ function monter(store, opts = {}) {
         calculerTousLesIndices: (da) => indices[da] || { A: 90, C: 100, P: 80, noteConstructible: true },
         calculerEtSauvegarderIndicesAssiduite: () => { compteurs.assiduite++; }, calculerEtStockerIndicesCP: () => { compteurs.cp++; },
         obtenirConfigPratiqueActive: () => ({ portfolio: { minimumCompletion: 3 } }), obtenirInterventionsEtudiant: () => [], obtenirTypePratiqueActive: () => 'standards',
+        // #1203/#1206 (14 déc. 2026) : la liste lit le minimum de la note provisoire (profil-etudiant-calculs.js, non chargé
+        // ici) ; pour cette pratique « standards » à portfolio, ce minimum vaut 3 (règle éprouvée dans minimum-note-provisoire-1203).
+        minimumDeLaNoteProvisoire: () => ({ minimum: 3, compte: 0, sousLeMinimum: true }),
         obtenirTermeProduction: () => 'artefact', obtenirCodePratique: () => 'STD', obtenirCoursActifId: () => 'GC1',
         afficherSousSection() {}, afficherProfilComplet() {}, reattacherEvenementsToggles() {}, afficherSection() {}, naviguerVers() {},
         afficherNotificationCopiee() {}, toggleDisplay() {}, toggleAccordeonV2() {},

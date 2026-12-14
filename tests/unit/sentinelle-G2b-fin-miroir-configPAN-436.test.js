@@ -159,7 +159,10 @@ describe('G2-b · les lectures migrées visent bien la SSOT', () => {
     });
 
     it('le minimum de complétion des écrans de suivi vient de la pratique active', () => {
-        expect(lire('js', 'etudiants.js')).toMatch(/configPratiqueActiveTab\?\.portfolio \|\| \{\}/);
+        // ↻ 14 déc. 2026 (#1203/#1206) : la liste lit le minimum de la note provisoire du profil, qui lit la pratique
+        // active (`obtenirConfigPratiqueActive`), plus le miroir — la même SSOT, par un seul lecteur.
+        expect(lire('js', 'etudiants.js')).toMatch(/window\.minimumDeLaNoteProvisoire\(null\)\.minimum/);
+        expect(lire('js', 'profil-etudiant-calculs.js')).toMatch(/function _minimumDeLaNoteProvisoire\(\) \{[^}]*obtenirConfigPratiqueActive\(\)/);
         expect(lire('js', 'profil-etudiant-sections-affichage.js'))
             .toMatch(/configPratiqueActive\?\.portfolio \|\| \{\}/);
     });

@@ -311,7 +311,27 @@ class PratiqueConfigurable {
         const inst = this._instanceSommative();
         const { indiceP, termes } = inst.calculerDetailsPerformance(da);
         if (indiceP === null || indiceP === undefined) return null;
-        return this._appliquerVerrousSommatifs(indiceP * 100, termes, inst._sortCopieNonRecevable());
+        return this._appliquerVerrousSommatifs(indiceP * 100, termes.concat(this._nonRemisEcartesPourLeVerrou(inst, da, termes)),
+            inst._sortCopieNonRecevable());
+    }
+
+    /**
+     * #738 (décision de Grégoire, 14 déc. 2026, 6 h 01) — UN NON-REMIS ÉCARTÉ DÉCLENCHE QUAND MÊME LE VERROU. Hors de la
+     * moyenne, il n'est pas dans `termes` ; sans ceci, ne pas remettre l'évaluation nommée vaudrait mieux qu'y échouer.
+     * Il entre au verrou avec 0 (« comme un résultat sous le seuil »), seulement si aucune copie COMPTÉE de la même
+     * production n'existe (une reprise remise et notée décide seule).
+     * @returns {Array<{copie: Object, production: ?Object, noteVerrou: number}>}
+     */
+    _nonRemisEcartesPourLeVerrou(inst, da, termes) {
+        const regleNonRemis = inst._sortNonRemis();
+        if (regleNonRemis !== 'ecarter' || typeof window.nonRemisEcarte !== 'function') return [];
+        const regle = inst._sortCopieNonRecevable();
+        const comptees = new Set(termes.map(t => t && t.copie && t.copie.productionId));
+        const productions = inst._lireProductions() || [];
+        return inst._lireEvaluations()
+            .filter(e => e.etudiantDA === da && window.evaluationEntreDansLaNote(e) && !window.copieNonRecevableEcartee(e, regle)
+                && window.nonRemisEcarte(e, regleNonRemis) && !comptees.has(e.productionId))
+            .map(copie => ({ copie, production: productions.find(p => p && p.id === copie.productionId) || null, noteVerrou: 0 }));
     }
 
     /**
@@ -329,10 +349,22 @@ class PratiqueConfigurable {
         return window.sortCopieNonRecevableDeLaPratique(configuration || null, famille);
     }
 
-    /** L'instance sommative jetable de cette pratique (note, verrou, récit), avec sa règle (#1176). */
+    /**
+     * #738 (14 déc. 2026) — LA RÈGLE DU NON-REMIS DE CETTE PRATIQUE (cumulative), lue sur sa configuration comme celle
+     * de la copie non recevable ; sans règle écrite, « zero » (le comportement d'avant).
+     * @returns {'zero'|'ecarter'|null}
+     */
+    _sortNonRemis() {
+        const configuration = this.config.configuration
+            || (typeof window.obtenirConfigPratiqueActive === 'function' ? window.obtenirConfigPratiqueActive(this.config.id) : null);
+        return window.sortNonRemisDeLaPratique(configuration || null, 'sommative');
+    }
+
+    /** L'instance sommative jetable de cette pratique (note, verrou, récit), avec ses règles (#1176, #738). */
     _instanceSommative() {
         const inst = new window.PratiqueSommative();
         inst.sortCopieNonRecevable = this._sortCopieNonRecevable('sommative');
+        inst.sortNonRemis = this._sortNonRemis();
         return inst;
     }
 
@@ -375,11 +407,13 @@ class PratiqueConfigurable {
         for (const verrou of verrous) {
             const cible = normaliser(verrou.condition.evaluation);
             if (!cible) continue;
-            for (const { copie, production } of termes) {
+            for (const { copie, production, noteVerrou } of termes) {
                 if (!production || normaliser(production.titre) !== cible) continue;
+                // #738 : un non-remis écarté arrive avec `noteVerrou` 0 (`_nonRemisEcartesPourLeVerrou`).
+                const note = typeof noteVerrou === 'number' ? noteVerrou : window.noteRetenueParLeCalcul(copie, regle);
                 resultat = this.appliquerDoubleVerrou(
                     // #1176 : une copie non recevable gardée vaut 0 (registre) — le verrou se déclenche.
-                    resultat, [{ nom: verrou.condition.evaluation, note: window.noteRetenueParLeCalcul(copie, regle) }], verrou
+                    resultat, [{ nom: verrou.condition.evaluation, note }], verrou
                 );
             }
         }

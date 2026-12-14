@@ -78,7 +78,9 @@ const EMPLOIS_CONNUS = {
     'js/profil-etudiant-calculs.js': 1,
     // #577 : l'assistant LIT le repère de l'échelle choisie (avertissement si
     // absent, récapitulatif) — trois lectures, toutes sur l'échelle.
-    'js/wizard-pratique-v2.js': 3,
+    // ↻ 14 déc. 2026 (#1193) : 3 → 5, `seuilsDeDepartSpecifications` LIT le code de maîtrise de l'échelle de départ
+    // (garde « sans seuils » + résolution du minimum) : le même sens, le code de niveau.
+    'js/wizard-pratique-v2.js': 5,
     // #593 : le modèle de cartouche remis à l'assistant LIT le repère de
     // l'échelle (`echelle.seuilMaitrise`, deux fois : garde + résolution du
     // niveau) pour nommer le niveau « Maîtrisé à partir de » — sur l'échelle.

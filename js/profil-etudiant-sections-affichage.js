@@ -396,7 +396,11 @@ function genererSectionMobilisationEngagement(da) {
     const configPratiqueActive = typeof obtenirConfigPratiqueActive === 'function' ? obtenirConfigPratiqueActive() : null;
     const configPortfolio = configPratiqueActive?.portfolio || {};
     const portfolioActif = configPortfolio.actif !== false;
-    const minimumCompletion = configPortfolio.minimumCompletion || 3;
+    // #1203 / #1206 (14 déc. 2026) : le « — » de la fiche suit la règle du niveau (`noteDuCoursAffichee`) : le minimum
+    // ne vaut qu'en standards, et il se compte comme le niveau le compte. Avant : `minimumCompletion || 3` dès que le
+    // portfolio n'était pas désactivé, sommative ou cumulative comprises, et 3 en standards sans objet `portfolio`.
+    const noteProvisoire = window.minimumDeLaNoteProvisoire(da);
+    const minimumCompletion = noteProvisoire.minimum;
 
     // Le modèle à deux blocs que le calcul lit (29 nov. 2026) : sa méthode, son nombre à retenir, ses deux blocs.
     const modele = window.lireModeleDeuxBlocs(configPratiqueActive || {});
@@ -484,7 +488,7 @@ function genererSectionMobilisationEngagement(da) {
     const aucuneDonneeCompletion = productionsC ? completionEnAttente : nbTotal === 0;
     const aucuneDonneePerformance = nbRetenus === 0;
     // P insuffisant : pas assez d'évaluations pour calculer une note fiable
-    const performanceInsuffisante = portfolioActif && nbRemis < minimumCompletion && nbRemis > 0;
+    const performanceInsuffisante = nbRemis > 0 && noteProvisoire.sousLeMinimum;
 
     // Détection globale "aucune donnée" pour section Engagement
     const aucuneDonnee = aucuneDonneeAssiduite && aucuneDonneeCompletion;
@@ -719,7 +723,7 @@ function genererSectionMobilisationEngagement(da) {
                 <ul class="profil-liste-simple">
                     <li><strong>• ${recitSOM
                         ? `Moyenne pondérée des ${obtenirTermeProduction('pluriel')} ${accordTermeProduction('evalue', 2)}`
-                        : _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif, methodeSelection, nombreARetenir, configCategories, nbRemis, minimumCompletion)}</strong></li>
+                        : _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif, methodeSelection, nombreARetenir, configCategories, noteProvisoire.compte, minimumCompletion)}</strong></li>
                 </ul>
 
                 <hr class="profil-separateur">

@@ -413,6 +413,36 @@ function poserSortCopieNonRecevableAssistant(pratique, r) {
 }
 
 /**
+ * #738 — la règle du non-remis choisie à l'assistant, posée dans la configuration que le calcul lit ; seulement pour une
+ * cumulative. Rouverte sans règle écrite, la réponse ne s'écrit que si elle change ce que la pratique lit déjà (« zero »).
+ * @param {Object} pratique - la pratique à écrire (mutée)
+ * @param {Object} r - les réponses de l'assistant
+ */
+function poserSortNonRemisAssistant(pratique, r) {
+    if (!pratique || !(window.SORTS_NON_REMIS || []).includes(r.sortNonRemis)) return;
+    const famille = (typeof normaliserIdPratique === 'function') ? normaliserIdPratique(pratique.type || r.typePratique) : (pratique.type || r.typePratique);
+    if (famille !== 'sommative') return;
+    const lue = r._sortNonRemisLu;
+    if (lue && !lue.ecrite && r.sortNonRemis === window.sortNonRemisDeLaPratique(null, famille)) return;
+    const cible = pratique.configuration || pratique.config || (pratique.configuration = {});
+    cible.sortNonRemis = r.sortNonRemis;
+}
+
+/**
+ * #738 — rouvrir une cumulative montre sa règle du non-remis telle que le calcul la lit (« zero » sans règle écrite),
+ * et retient si elle était écrite : ré-enregistrer sans y toucher n'écrit pas la lecture.
+ * @returns {Object} les réponses à poser (vide hors cumulative)
+ */
+function lireSortNonRemisAssistant(pratique, typeCanon) {
+    if (typeof window.sortNonRemisDeLaPratique !== 'function' || typeCanon !== 'sommative') return {};
+    const configuration = pratique.configuration || pratique.config || null;
+    const regle = window.sortNonRemisDeLaPratique(configuration, typeCanon);
+    if (!regle) return {};
+    const ecrite = !!(configuration && configuration.sortNonRemis);
+    return { sortNonRemis: regle, _sortNonRemisLu: { regle, ecrite } };
+}
+
+/**
  * #1176 — rouvrir une pratique montre sa règle telle que le calcul la lit (sans règle écrite : le comportement d'avant,
  * décision 5), et retient si elle était écrite : ré-enregistrer sans y toucher n'écrit pas la lecture.
  * @returns {Object} les réponses à poser (vide en dénotation, ou sans registre)
@@ -843,8 +873,41 @@ const ETAPES_WIZARD = {
         precedent: (reponses) => {
             if (reponses.typePratique === 'denotation') return 'config-denotation';
             if (reponses.typePratique === 'cibles') return 'echelle-cibles';   // lot 1 « Par standards »
+            if (reponses.typePratique === 'sommative') return 'non-remis-cumulative';   // #738 (cumulative seulement)
             return 'copie-non-recevable';   // #1176 (sautée en dénotation et en « Par standards »)
         }
+    },
+
+    // #738 (décision de Grégoire du 10 déc. 2026, 7 h 22) — UNE CUMULATIVE DEMANDE CE QUE VAUT UN TRAVAIL NON REMIS DANS
+    // LA NOTE, sur le patron de la copie non recevable (#1176), sans réponse cochée d'avance. La réponse devient sa règle
+    // (`configuration.sortNonRemis`, registre). Rouverte sans règle écrite, la pratique montre « 0 », ce qu'elle fait
+    // déjà, et rien n'est écrit si l'on n'y touche pas. La complétion ne change pas. MOTS PROPOSÉS, À FAIRE VALIDER PAR
+    // GRÉGOIRE AVANT FUSION (rapport du 14 déc. 2026).
+    'non-remis-cumulative': {
+        id: 'non-remis-cumulative',
+        titre: 'Un travail non remis',
+        description: 'Quand tu inscris qu\'un travail n\'a pas été remis, que devient-il dans la note\u00a0?',
+        branche: 'finale',
+        ordre: 9,
+        condition: (reponses) => reponses.typePratique === 'sommative',
+        champs: [
+            {
+                id: 'sortNonRemis',
+                type: 'radio-cards',
+                required: true,
+                options: [
+                    { value: 'zero', label: 'Il compte pour 0', description: 'Il entre dans la moyenne avec 0.' },
+                    { value: 'ecarter', label: 'Il sort du calcul', description: 'Il n\'entre pas dans la moyenne, comme un travail pas encore évalué. Il reste non remis dans la complétion.' }
+                ]
+            },
+            {
+                id: 'infoSortNonRemis',
+                type: 'info',
+                texte: 'C\'est ta règle pour toute la pratique. Elle se change en rouvrant ta pratique dans l\'assistant.'
+            }
+        ],
+        suivant: () => 'infos-base',
+        precedent: () => 'copie-non-recevable'
     },
 
     // #1176 (9 nov. 2026, décision 5 de Grégoire du 8 nov.) — UNE NOUVELLE PRATIQUE DEMANDE CE QUE VAUT UNE COPIE NON
@@ -872,7 +935,7 @@ const ETAPES_WIZARD = {
                 texte: 'C\'est ta règle. Quand tu marqueras une copie non recevable, elle apparaîtra déjà cochée, et tu pourras la changer pour cette copie-là. La règle elle-même se change dans les réglages de ta pratique.'
             }
         ],
-        suivant: () => 'infos-base',
+        suivant: (reponses) => reponses.typePratique === 'sommative' ? 'non-remis-cumulative' : 'infos-base',   // #738
         precedent: (reponses) => {
             // Précédent = la dernière étape de configuration (ex-précédent d'infos-base).
             // #900 (lot N6) : l'étape « Configuration sommative » (rang, moyenne du groupe) est retirée.
@@ -1020,6 +1083,26 @@ const ETAPES_WIZARD = {
                 default: 100,
                 required: true,
                 help: '100\u00a0% = toutes les spécifications doivent être respectées'
+            },
+            // #1193 (décision de Grégoire, 10 déc. 2026, 7 h 22) : une pratique NEUVE part des deux seuils de l'échelle
+            // (`seuilsDeDepartSpecifications`), modifiables ici. Rouverte, elle montre les siens (`reponsesDepuisPratique`).
+            {
+                id: 'seuilReussiteSpe',
+                label: 'Seuil minimal de réussite (%)',
+                type: 'number',
+                min: 1,
+                max: 100,
+                get default() { return seuilsDeDepartSpecifications().reussite; },
+                help: 'Sous ce seuil, les travaux qui manquent pour réussir passent en priorité dans le suivi. Il part du seuil de ton échelle.'
+            },
+            {
+                id: 'seuilExcellenceSpe',
+                label: 'Seuil de maîtrise (%)',
+                type: 'number',
+                min: 1,
+                max: 100,
+                get default() { return seuilsDeDepartSpecifications().excellence; },
+                help: 'Une note à ce seuil ou au-dessus se lit comme une maîtrise dans le suivi. Il part du seuil de ton échelle.'
             },
             {
                 id: 'utiliserJetons',
@@ -3322,6 +3405,7 @@ async function creerPratiqueV2() {
                 activer: r.utiliserJetons || false
             }
         };
+        poserSeuilsSpecificationsAssistant(pratique.configuration, r);   // #1193
 
         if (r.utiliserJetons) {
             pratique.configuration.jetons = {
@@ -3373,6 +3457,7 @@ async function creerPratiqueV2() {
     }
 
     poserSortCopieNonRecevableAssistant(pratique, r);   // #1176 : la règle d'une copie non recevable, choisie à l'assistant
+    poserSortNonRemisAssistant(pratique, r);   // #738 : le non-remis d'une cumulative, choisi à l'assistant
 
     // Les réglages du parcours (l'inscription, la reprise, le niveau retenu), chacun dans le champ de la fiche, puis la
     // finalisation (sauvegarde + fermeture + notification + rafraîchissements).
@@ -3969,6 +4054,64 @@ function conserverReglagesSansLecteur(pratique, existante) {
     return pratique;
 }
 
+/** Les seuils que le moteur des spécifications applique à une pratique qui n'en porte pas (`PratiquePanSpecifications`). */
+const SEUILS_SPECIFICATIONS_SANS_REGLAGE = Object.freeze({ reussite: 60, excellence: 80 });
+
+/**
+ * #1193 (décision de Grégoire, 10 déc. 2026, 7 h 22) — LES SEUILS D'UNE PRATIQUE PAR SPÉCIFICATIONS NEUVE, ceux de
+ * l'échelle de départ de la bibliothèque du trimestre (`ECHELLE_IDME_DEPART`) : le minimum du niveau qui porte son seuil
+ * minimal de réussite et celui du niveau qui porte son seuil de maîtrise ; une échelle de départ semée avant le 27 nov.,
+ * restée sans seuils, se lit à D et M (même lecture que `contexte-qualification.js` : 65 et 75 sur celle-là, 60 et 75 sur
+ * une échelle semée depuis le 29 nov.). Un seuil qu'elle ne dit pas garde le défaut du moteur. Lecture seule.
+ * ⚠ Pas l'échelle des copies du groupe (les repères de P) : l'assistant ne lit pas la source de P (banc B4 du
+ * 27 nov., `echelle-de-depart-deux-seuils`), et une pratique neuve n'a pas encore de copies.
+ * @returns {{reussite:number, excellence:number}}
+ */
+function seuilsDeDepartSpecifications() {
+    const echelles = (typeof db !== 'undefined' && typeof cle === 'function') ? (db.getSync(cle('echellesTemplates'), []) || []) : [];
+    const depart = echelles.find((ech) => ech && ech.id === 'ECHELLE_IDME_DEPART');
+    const sansSeuils = !!depart && !depart.seuilSuffisance && !depart.seuilMaitrise;
+    const minDuCode = (code) => {
+        const niveau = (code && depart && Array.isArray(depart.niveaux))
+            ? depart.niveaux.find((n) => n && String(n.code).trim().toUpperCase() === String(code).trim().toUpperCase()) : null;
+        return (niveau && Number.isFinite(Number(niveau.min))) ? Number(niveau.min) : null;
+    };
+    const reussite = minDuCode(sansSeuils ? 'D' : depart && depart.seuilSuffisance);
+    const excellence = minDuCode(sansSeuils ? 'M' : depart && depart.seuilMaitrise);
+    return {
+        reussite: reussite !== null ? reussite : SEUILS_SPECIFICATIONS_SANS_REGLAGE.reussite,
+        excellence: excellence !== null ? excellence : SEUILS_SPECIFICATIONS_SANS_REGLAGE.excellence
+    };
+}
+
+/**
+ * #1193 — les deux seuils écrits dans la configuration d'une spécification : ceux de l'écran ; sans réponse, ceux de
+ * l'échelle de départ. Ils ne touchent pas la note (paliers des forfaits) : ils règlent la priorité des travaux manquants
+ * et le pattern du suivi (`PratiquePanSpecifications`).
+ * @param {Object} configuration - mutée
+ * @param {Object} r - les réponses de l'assistant
+ */
+function poserSeuilsSpecificationsAssistant(configuration, r) {
+    const depart = seuilsDeDepartSpecifications();
+    const reussite = parseInt(r.seuilReussiteSpe);
+    const excellence = parseInt(r.seuilExcellenceSpe);
+    configuration.seuilReussite = Number.isFinite(reussite) ? reussite : depart.reussite;
+    configuration.seuilExcellence = Number.isFinite(excellence) ? excellence : depart.excellence;
+}
+
+/**
+ * #1193 — rouvrir une spécification montre les seuils que le moteur lui applique : les siens, ou, sans eux, ses défauts
+ * de toujours (60 et 80), pas ceux de l'échelle. Ré-enregistrer les écrit tels quels : aucune lecture du suivi ne bouge.
+ * @param {Object} config - la configuration enregistrée
+ * @returns {{seuilReussiteSpe:number, seuilExcellenceSpe:number}}
+ */
+function lireSeuilsSpecificationsAssistant(config) {
+    return {
+        seuilReussiteSpe: (typeof config.seuilReussite === 'number') ? config.seuilReussite : SEUILS_SPECIFICATIONS_SANS_REGLAGE.reussite,
+        seuilExcellenceSpe: (typeof config.seuilExcellence === 'number') ? config.seuilExcellence : SEUILS_SPECIFICATIONS_SANS_REGLAGE.excellence
+    };
+}
+
 /**
  * Lot N4 (#854, volet spécifications, 23 sept. 2026) — UNE SPÉCIFICATION ROUVERTE GARDE SA CONFIGURATION.
  * L'assistant reconstruit `configuration` à neuf avec ce qu'il sait éditer (seuil, jetons, modèle de forfaits) ;
@@ -4269,6 +4412,7 @@ function reponsesDepuisPratique(pratique) {
             .filter(regle => !REGLES_SOMMATIVES_RETIREES.includes(regle))
     };
     Object.assign(reponses, lireSortCopieNonRecevableAssistant(pratique, typeCanon));   // #1176
+    Object.assign(reponses, lireSortNonRemisAssistant(pratique, typeCanon));   // #738
 
     // Ajouter la configuration spécifique
     if (pratique.configuration) {
@@ -4353,6 +4497,7 @@ function reponsesDepuisPratique(pratique) {
             // de l'assistant : ils passent tels quels à l'enregistrement (`conserverConfigurationSpecifications`).
             const seuil = (typeof config.seuilAcceptable === 'number') ? config.seuilAcceptable : config.seuilAcceptabilite;
             if (seuil !== undefined) reponses.seuilAcceptabilite = seuil;
+            Object.assign(reponses, lireSeuilsSpecificationsAssistant(config));   // #1193
             const jetons = config.jetons || {};
             reponses.utiliserJetons = jetons.activer === true;
             if (jetons.activer === true) {
@@ -4440,6 +4585,7 @@ window.ouvrirComparateurDepuisWizard = ouvrirComparateurDepuisWizard;
 // est exposé pour permettre aux tests de poser les réponses et de lire le résultat.
 window.chargerPratiqueExistante = chargerPratiqueExistante;
 window.reponsesDepuisPratique = reponsesDepuisPratique;                 // comparateur-synthese (21 nov. 2026)
+window.seuilsDeDepartSpecifications = seuilsDeDepartSpecifications;   // #1193 (banc du 14 déc. 2026)
 window.syntheseConfigurationDePratique = syntheseConfigurationDePratique; // l'Exploration des pratiques (Labo) : « Ce que règle cette pratique »
 window.genererSectionConfiguration = genererSectionConfiguration;
 window.calculerNbEtapes = calculerNbEtapes;

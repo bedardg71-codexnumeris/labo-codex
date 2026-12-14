@@ -1884,6 +1884,20 @@ function _minimumDeLaNoteProvisoire() {
  * @param {Object} indices - `calculerTousLesIndices(da)`
  * @returns {(number|null)} 0-100 ; null : pas de note, ou pas encore
  */
+/**
+ * #1203 / #1206 (14 déc. 2026, décision de Grégoire du 10 déc., 8 h 55) : le compte de copies d'un·e élève et le
+ * minimum de la note provisoire, pour les écrans qui écrivent « — » à la place de la note (fiche Performance du
+ * profil, liste des étudiant·es). Une seule règle, celle du niveau : le minimum ne vaut qu'en standards ; ailleurs
+ * (cumulative comprise), `minimum` vaut 0 et la note se montre dès la première copie. Aucune note ne change.
+ * @param {string} da
+ * @returns {{compte:number, minimum:number, sousLeMinimum:boolean}}
+ */
+function minimumDeLaNoteProvisoire(da) {
+    const { comptes, minimum } = _lireLesCopiesDuDepistage();
+    const compte = comptes.get(da) || 0;
+    return { compte, minimum, sousLeMinimum: minimum > 0 && compte < minimum };
+}
+
 function noteDuCoursAffichee(da, indices) {
     const { copies, comptes, minimum } = _lireLesCopiesDuDepistage();
     if (!(copies.get(da) || { notes: [] }).notes.length) return null;
@@ -2496,6 +2510,7 @@ window.ceQueTesSeuilsDonnent = ceQueTesSeuilsDonnent;           // Labo › Outi
 window.phraseHorsDesPourcentages = phraseHorsDesPourcentages;
 window.phraseDuSeuilDuGroupe = phraseDuSeuilDuGroupe;
 window.noteDuCoursAffichee = noteDuCoursAffichee;               // la carte RàI lit la même note affichée que le niveau
+window.minimumDeLaNoteProvisoire = minimumDeLaNoteProvisoire;   // #1203/#1206 : le « — » de la fiche Performance et de la liste
 window.determinerAlerteContextuelle = determinerAlerteContextuelle;
 window.libelleNiveauSOLO = libelleNiveauSOLO;
 window.nommerDefiAvecSOLO = nommerDefiAvecSOLO;   // lot 4, volet B
