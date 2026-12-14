@@ -307,6 +307,17 @@ function initialiserAccueil() {
         checkbox.checked = !!obtenirPreference('modeExpert');
     }
 
+    // 13 déc. 2026 (Grégoire, 1.273.5 : « En attente » vide alors que des travaux attendent) : l'accueil se dessine
+    // au démarrage (main.js), avant `db-ready`. Une clé de plus de 25 Ki (évaluations, productions…) ne vit alors
+    // qu'en IndexedDB et `getSync` rend sa valeur par défaut. On redessine l'accueil quand la base est prête, et à
+    // chaque `db-ready` qui suit (après un import), s'il est à l'écran.
+    if (typeof window.auDbPret === 'function') window.auDbPret(redessinerAccueilSiVisible, { once: false });
+}
+
+/** Redessine l'accueil s'il est la section à l'écran ; ne fait rien ailleurs. */
+function redessinerAccueilSiVisible() {
+    if (typeof sectionActive !== 'undefined' && sectionActive !== 'accueil') return;
+    afficherAccueil();
 }
 
 /* ===============================
@@ -490,6 +501,7 @@ function ouvrirWizardPratique() {
 // === EXPORTS ===
 window.afficherAccueil = afficherAccueil;
 window.initialiserAccueil = initialiserAccueil;
+window.redessinerAccueilSiVisible = redessinerAccueilSiVisible;
 window.definirModeExpert = definirModeExpert;
 window.naviguerAccueilCarte = naviguerAccueilCarte;
 window.basculerBanniereBienvenue = basculerBanniereBienvenue;

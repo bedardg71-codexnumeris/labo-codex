@@ -382,6 +382,9 @@ function _rafraichirVuesContextDependantes(valeurHeader, messageNotification, re
 
     _annoncerContexteActive(messageNotification);
 
+    // 13 déc. 2026 : l'accueil (agenda, « En attente », « Ce qui ressort ») lit le groupe actif ; il suit le changement.
+    if (typeof window.redessinerAccueilSiVisible === 'function') window.redessinerAccueilSiVisible();
+
     // Mode GROUPE-COURS uniquement : régénérer le calendrier avec les bons jours
     if (regenererCalendrier && typeof genererCalendrierComplet === 'function') {
         genererCalendrierComplet();
