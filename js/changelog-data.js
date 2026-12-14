@@ -21,6 +21,23 @@
 
     var CHANGELOG = [
         {
+            // 1.275 (14 déc. 2026 : demandes n° 135 à 143, réunies à l'assemblage du 14 déc.)
+            // Titre et huit lignes PROPOSÉS par le fil « Assembler la version 1.275.0 », à valider par Grégoire.
+            version: '1.275',
+            couleur: 'vert',
+            titre: 'Les traces d’apprentissage au profil, et un service d’orthopédagogie dans la démo',
+            items: [
+                'Profil&nbsp;: la section «&nbsp;Traces d’apprentissage&nbsp;» compte, critère par critère, les tampons de tes catégories d’observation posés sur les copies de l’étudiant·e, sur le trimestre et par production, dans toutes les pratiques. Elle remplace «&nbsp;Gestes cognitifs&nbsp;».',
+                'Annoter&nbsp;: le jeu «&nbsp;Opérations&nbsp;» paraît dans ta palette de tampons sans réglage à activer.',
+                'Bibliothèque de tampons&nbsp;: «&nbsp;Retirer de ma palette&nbsp;» retire un tampon intégré sans l’effacer, et «&nbsp;Utiliser dans ma palette&nbsp;» le ramène.',
+                'Démo&nbsp;: un service d’orthopédagogie fictif, déjà rempli (codes, séances, copies relevées), s’ouvre aussi depuis la vue d’orthopédagogie. Les notes de la démo sont celles que le calcul donne.',
+                'Accueil&nbsp;: chaque ligne d’«&nbsp;En attente&nbsp;» donne le temps estimé d’après ton rythme de travail, avec le total.',
+                'Préparer et l’accueil de la vue simple montrent la barre d’étapes du trimestre&nbsp;: où tu en es, et un clic mène à l’étape.',
+                'L’en-tête se resserre quand tu fais défiler la page.',
+                'Suivi du groupe&nbsp;: chaque étudiant·e est une luciole, colorée selon sa place sur la bande&nbsp;; les étudiant·es suivi·es portent un anneau.'
+            ]
+        },
+        {
             // 1.274 (14 déc. 2026 : demandes n° 130, 132, 133 et 134, réunies à l'assemblage du 14 déc.)
             // Titre et sept lignes proposés par le fil « Proposer le lot de la nuit », validés par Grégoire le 14 déc. 2026 à 6 h 22 (Toronto).
             version: '1.274',
