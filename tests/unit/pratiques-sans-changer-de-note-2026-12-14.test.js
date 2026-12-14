@@ -128,6 +128,25 @@ describe('A — #738 : le non-remis d\'une cumulative, 0 ou hors du calcul', () 
         expect(b.win.nonRemisEcarte({ statutRemise: 'non-remis' }, 'zero')).toBe(false);
         expect(b.win.nonRemisEcarte({ statutRemise: 'evalue' }, 'ecarter')).toBe(false);
     });
+    it('A8 VERROU (décision du 14 déc., 6 h 01) : un non-remis écarté sur l\'évaluation nommée déclenche le verrou, comme un 0', () => {
+        const avecVerrou = (regle) => {
+            const p = pratiqueSOM(regle);
+            p.calcul_note.conditions_speciales = [{ type: 'double_verrou', condition: { evaluation: 'Dissertation', comparateur: '<', seuil: 60 }, consequence: { action: 'echec', note_max: 55 } }];
+            return banc({ pratique: p, productions: PRODUCTIONS_SOM, evaluations: COPIES_SOM });
+        };
+        // Écarté : la moyenne vaut 90, mais la Dissertation non remise plafonne à 55, sur les trois chemins.
+        expect(chemins(avecVerrou('ecarter'), DA.ALICE)).toEqual({ P: 55, comparateur: 55, capture: 55 });
+        // Sans règle (0 compté) : 54, déjà sous le plafond ; Bruno (62 à la Dissertation) n'est pas plafonné.
+        expect(chemins(avecVerrou(null), DA.ALICE)).toEqual({ P: 54, comparateur: 54, capture: 54 });
+        expect(chemins(avecVerrou('ecarter'), DA.BRUNO)).toEqual({ P: 67.4, comparateur: 67.4, capture: 67.4 });
+    });
+    it('A9 VERROU : une copie comptée de la même production (reprise remise) décide seule, le non-remis écarté ne plafonne pas', () => {
+        const p = pratiqueSOM('ecarter');
+        p.calcul_note.conditions_speciales = [{ type: 'double_verrou', condition: { evaluation: 'Dissertation', comparateur: '<', seuil: 60 }, consequence: { action: 'echec', note_max: 55 } }];
+        const copies = COPIES_SOM.concat([ev(DA.ALICE, 'P1', 80, { id: 'EV-ALICE-P1-bis', dateEvaluation: '2026-05-25T12:00:00.000Z' })]);
+        const b = banc({ pratique: p, productions: PRODUCTIONS_SOM, evaluations: copies });
+        expect(b.store.test_indicesCP[DA.ALICE].actuel.P).toBeGreaterThan(55);
+    });
 });
 
 /* ================================================================== Assistant (A et B) */

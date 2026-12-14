@@ -54,9 +54,11 @@ describe('A · le retrait : un seul calcul additionne', () => {
     });
     it('A3 le verrou regarde les copies que le calcul a comptées : il ne relit ni ne refiltre le stock', () => {
         const verrou = corps(configurable, '_appliquerVerrousSommatifs');
-        expect(verrou).toContain('for (const { copie, production } of termes) {');
+        expect(verrou).toContain('for (const { copie, production, noteVerrou } of termes) {');   // ↻ #738 (14 déc.) : un non-remis écarté y entre avec 0
         expect(verrou).not.toMatch(/obtenirDonneesSelonMode|_lireEvaluations|evaluationEntreDansLaNote|_lireProductions/);
-        expect(corps(configurable, '_calculerPerformanceSommative')).toContain('return this._appliquerVerrousSommatifs(indiceP * 100, termes, inst._sortCopieNonRecevable());');   // ↻ #1176 : la règle de la pratique suit
+        // ↻ #1176 : la règle de la pratique suit. ↻ #738 (décision du 14 déc., 6 h 01) : les non-remis écartés s'ajoutent aux termes
+        // pour le verrou SEUL (la moyenne est déjà faite) ; leur relecture vit dans `_nonRemisEcartesPourLeVerrou`, pas dans le verrou.
+        expect(corps(configurable, '_calculerPerformanceSommative')).toContain('return this._appliquerVerrousSommatifs(indiceP * 100, termes.concat(this._nonRemisEcartesPourLeVerrou(inst, da, termes)),');
     });
     it('A4 la règle du poids vit au registre, à un seul endroit, et aucune pratique enregistrée ne peut porter la répartition stricte', () => {
         const source = lire('js/pratiques/pratique-registre.js');

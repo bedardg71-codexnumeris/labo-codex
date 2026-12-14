@@ -78,3 +78,10 @@ Jetons `?v=20261214p` sur les sept fichiers JS touchés (`index.html`). BACKLOG 
 - Relecture des mots par Grégoire (ci-dessus), puis fusion à l'assemblage de la 1.274.
 - WebKit sur le Mac (l'assistant : les deux champs, l'étape du non-remis ; le profil en cumulative sous trois copies).
 - Stock : rien n'est écrit dans les pratiques existantes ; une cumulative existante n'a pas `sortNonRemis` et se lit 0. Aucune réparation à prévoir.
+
+
+## Décisions de Grégoire avant l'assemblage (14 déc. 2026, 5 h 59-6 h 01, Toronto)
+
+- Q1 : mots de l'étape « Un travail non remis », des deux champs de seuils et phrase d'Aide de #1203 : acceptés tels quels.
+- Q2 : réglage du non-remis dans la fiche de la pratique : plus tard, fiche #1353 inscrite au BACKLOG.
+- Q3 : un non-remis écarté sur l'évaluation nommée DÉCLENCHE le verrou sommatif, comme un 0. Codé (`_nonRemisEcartesPourLeVerrou`, pratique-configurable.js) : seulement si aucune copie comptée de la même production n'existe. Bancs A8 et A9 (break-test : A8 rougit sans le branchement).
