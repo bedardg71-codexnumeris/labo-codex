@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 // LA SALUTATION DE L'ACCUEIL (Grégoire, 10 déc. 2026) : « Bon matin Grégoire ! » juste avant « Aujourd'hui ».
 // La formule suit l'heure ; le prénom vient du profil désigné (choisi, sinon actif ; jamais la démo,
-// jamais le premier de la liste quand il y en a plusieurs) ; « Luciole brillante » en mode anonymisé ; la formule seule sans profil.
+// sinon le premier profil réel, comme le Cadre) ; « Luciole brillante » en mode anonymisé ; la formule seule sans profil.
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const source = readFileSync(path.join(racine, 'js', 'accueil-aujourdhui.js'), 'utf8');
@@ -48,9 +48,12 @@ describe('le prénom', () => {
     it('le profil choisi dans Cadre passe avant l’actif', () => {
         expect(charger({ enseignants: PROFS, choisi: 'p1' })._salutation(a(13))).toBe('Bon après-midi Alexis' + FIN);
     });
-    it('aucun profil désigné : la formule seule, pas le premier de la liste', () => {
-        const sansActif = [{ id: 'p1', prenom: 'Alexis' }, { id: 'p3', prenom: 'Camille' }, { id: 'demo', prenom: 'Primo', isDemo: true, actif: true }];
-        expect(charger({ enseignants: sansActif })._salutation(a(19))).toBe('Bonsoir' + FIN);
+    it('aucun profil désigné : le premier profil réel, celui que le Cadre choisira ; jamais la démo', () => {
+        const sansActif = [{ id: 'demo', prenom: 'Primo', isDemo: true }, { id: 'p1', prenom: 'Alexis' }, { id: 'p3', prenom: 'Camille' }];
+        expect(charger({ enseignants: sansActif })._salutation(a(19))).toBe('Bonsoir Alexis' + FIN);
+    });
+    it('aucun profil réel : la formule seule', () => {
+        expect(charger({ enseignants: [{ id: 'demo', prenom: 'Primo', isDemo: true }] })._salutation(a(19))).toBe('Bonsoir' + FIN);
     });
     // 13 déc. 2026 (Grégoire, iPad) : au chargement, le menu du Cadre est vide et le profil unique n'est pas marqué
     // actif ; le prénom ne paraissait qu'après un aller-retour dans la navigation.

@@ -84,8 +84,9 @@
             const reels = (db.getSync('enseignants', []) || []).filter((e) => e && !e.isDemo);
             const choix = document.getElementById('v2-selectEnseignant');
             const ens = (choix && choix.value && reels.find((e) => e.id === choix.value)) || reels.find((e) => e.actif)
-                // 13 déc. 2026 : un seul profil réel n'a rien d'ambigu ; au chargement, le menu du Cadre n'est pas encore rempli.
-                || (reels.length === 1 ? reels[0] : null);
+                // 13 déc. 2026 : aucune interface ne marque un profil « actif », et au chargement le menu du Cadre n'est pas
+                // encore rempli ; le Cadre choisira alors le premier profil. La salutation prend le même, dès le départ.
+                || reels[0];
             return ens && ens.prenom ? String(ens.prenom).trim() : '';
         } catch (e) { return ''; }
     }
