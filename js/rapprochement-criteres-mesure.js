@@ -1,0 +1,138 @@
+/* ===============================
+   MODULE RAPPROCHEMENT-CRITERES-MESURE — #1322 : ce qui changerait si « Structure » et « Structure du texte »
+   n'étaient plus le même critère pour le dépistage (14 déc. 2026)
+
+   LA RÈGLE D'AUJOURD'HUI. Le dépistage (`trouverCritereDepistage`) et l'IPB (`calculerIPB`) rapprochent deux noms de
+   critère quand l'un commence par l'autre, une fois les majuscules, les accents et les espaces retirés
+   (js/profil-etudiant-calculs.js, `_nomsDeCritereSeRepondent`). La règle des noms du suivi (27 nov. 2026, fiche 3)
+   ne tient que l'égalité. Décision de Grégoire (10 déc. 2026, 8 h 56) : MESURER sur ses vraies grilles ce que le
+   retrait du rapprochement par le début changerait, puis décider sur la liste. Rien n'est changé d'ici là.
+
+   À LA CONSOLE de l'onglet, sur le modèle de `ComptesErreurs.verifier()` (#1142), dans le groupe-cours actif :
+     RapprochementCriteres.verifier()     → la liste ; n'écrit RIEN, n'a pas d'option d'écriture
+
+   CE QUI EST RENDU
+     rapprochements  les noms de critère des évaluations du trimestre qui ne répondent à un critère de la grille de
+                     dépistage QUE par le début du nom : { critereEvalue, critereDeLaGrille, copies }
+     eleves          pour chaque élève du groupe-cours actif dont un résultat changerait, par DA (aucun nom) :
+                     les défis (et le défi principal), le défi spécifique, l'IPB (valeur et critères en défi), le
+                     diagnostic du suivi des fondations et la cible d'intervention, AVANT (règle d'aujourd'hui) et
+                     APRÈS (égalité seule). Un résultat qui ne change pas n'est pas rendu.
+   Les deux calculs passent par les VRAIES fonctions du profil ; le second tourne sous
+   `mesurerSansRapprochementParLeDebut`, qui rétablit la règle à la fin, même sur une erreur.
+
+   ⛔ TRIMESTRE ACTIF SEULEMENT, et jamais A2025 ni H2026 (décision du 1er sept. 2026 : ces notes ne sont pas
+   rouvertes). Banc : tests/integration/rapprochement-criteres-1322.spec.js.
+   =============================== */
+
+(function() {
+'use strict';
+
+var TRIMESTRES_FERMES = ['a2025', 'h2026'];   // 1er sept. 2026 : ces notes ne sont pas rouvertes
+
+function _normaliser(nom) {
+    return String(nom || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '');
+}
+
+/** Les noms d'évaluation qui ne répondent à un critère de la grille que par le début du nom, avec leur nombre de copies. */
+function rapprochementsParLeDebut(evaluations, grille) {
+    if (!grille || !Array.isArray(grille.criteres)) return [];
+    var refs = grille.criteres.filter(function(c) { return c && c.nom; })
+        .map(function(c) { return { nom: c.nom, norm: _normaliser(c.nom) }; });
+    var paires = {};
+    (evaluations || []).forEach(function(e) {
+        if (!e || !Array.isArray(e.criteres)) return;
+        e.criteres.forEach(function(c) {
+            var n = _normaliser(c && c.critereNom);
+            if (!n || refs.some(function(r) { return r.norm === n; })) return;
+            refs.forEach(function(r) {
+                if (!r.norm.startsWith(n) && !n.startsWith(r.norm)) return;
+                var cle = c.critereNom + '\u0000' + r.nom;
+                if (!paires[cle]) paires[cle] = { critereEvalue: c.critereNom, critereDeLaGrille: r.nom, copies: 0 };
+                paires[cle].copies++;
+            });
+        });
+    });
+    return Object.keys(paires).map(function(k) { return paires[k]; });
+}
+
+function _noms(liste) { return (liste || []).map(function(c) { return c && (c.nom || c); }); }
+
+/** Ce que le profil dit d'un·e élève, par les vraies fonctions. Synchrone. */
+function lectureDeLEleve(da) {
+    var w = window;
+    var pratique = (typeof w.obtenirTypePratiqueActive === 'function') ? w.obtenirTypePratiqueActive() : null;
+    var moyennes = (pratique === 'standards') ? w.calculerMoyennesCriteresRecents(da) : w.calculerMoyennesCriteres(da);
+    var diag = w.diagnostiquerForcesChallenges(moyennes);
+    var ipb = w.calculerIPB(da);
+    var suivi = w.diagnostiquerSuiviApprentissage(da);
+    var cible = (typeof w.determinerCibleIntervention === 'function') ? w.determinerCibleIntervention(da) : null;
+    return {
+        defis: _noms(diag.defis),
+        defiPrincipal: diag.principalDefi ? diag.principalDefi.nom : null,
+        defiSpecifique: (w.identifierDefiSpecifique(da) || {}).defi || null,
+        ipb: ipb ? ipb.ipb : null,
+        criteresEnDefiIPB: ipb ? ipb.criteresEnDefi : [],
+        suivi: suivi ? suivi.diagnostic : null,
+        cible: cible ? cible.cible : null
+    };
+}
+
+/** Les champs qui diffèrent entre deux lectures : { champ: { avant, apres } }, ou null si rien ne change. */
+function ecarts(avant, apres) {
+    var diff = null;
+    Object.keys(avant).forEach(function(k) {
+        if (JSON.stringify(avant[k]) === JSON.stringify(apres[k])) return;
+        diff = diff || {};
+        diff[k] = { avant: avant[k], apres: apres[k] };
+    });
+    return diff;
+}
+
+/**
+ * La fonction de console. Lecture seule : aucune option, aucune écriture.
+ * @returns {Object|null} { trimestre, grille, rapprochements, elevesExamines, eleves } ; null sur refus
+ */
+function verifier() {
+    var w = window;
+    var trimestre = (typeof w.obtenirTrimestreId === 'function') ? w.obtenirTrimestreId() : null;
+    if (!trimestre || TRIMESTRES_FERMES.indexOf(String(trimestre).toLowerCase()) !== -1) {
+        console.warn('[#1322] Refusé : le trimestre actif (' + trimestre + ') n\'est pas mesuré. Les notes d\'A2025 et d\'H2026 ne sont pas rouvertes.');
+        return null;
+    }
+    var grille = (typeof w.obtenirGrilleReferenceDepistage === 'function') ? w.obtenirGrilleReferenceDepistage() : null;
+    if (!grille || !Array.isArray(grille.criteres) || !grille.criteres.length) {
+        console.warn('[#1322] Aucune grille de dépistage dans ce trimestre (Labo › Outils d\'observation) : rien à mesurer.');
+        return null;
+    }
+    var evaluations = w.obtenirDonneesSelonMode('evaluationsSauvegardees') || [];
+    var rapprochements = rapprochementsParLeDebut(evaluations, grille);
+
+    var etudiants = (typeof w.obtenirEtudiantsCoursActif === 'function') ? w.obtenirEtudiantsCoursActif() : [];
+    var eleves = [];
+    var examines = 0;
+    etudiants.forEach(function(s) {
+        var da = s && (s.da || s.DA);
+        if (!da) return;
+        examines++;
+        var avant = lectureDeLEleve(da);
+        var apres = w.mesurerSansRapprochementParLeDebut(function() { return lectureDeLEleve(da); });
+        var diff = ecarts(avant, apres);
+        if (diff) eleves.push({ da: da, changements: diff });
+    });
+
+    var sortie = { trimestre: trimestre, grille: grille.nom || grille.id, rapprochements: rapprochements, elevesExamines: examines, eleves: eleves };
+    console.warn('[#1322] Grille de dépistage « ' + sortie.grille + ' » (' + trimestre + ') : ' + rapprochements.length
+        + ' nom(s) de critère rapproché(s) par le début seulement ; ' + eleves.length + ' élève(s) sur ' + examines + ' dont un résultat changerait. Rien n\'est écrit.');
+    rapprochements.forEach(function(r) { console.warn('[#1322] « ' + r.critereEvalue + ' » → « ' + r.critereDeLaGrille + ' » (' + r.copies + ' critère(s) évalué(s))'); });
+    eleves.forEach(function(l) {
+        Object.keys(l.changements).forEach(function(k) {
+            console.warn('[#1322] ' + l.da + ' · ' + k + ' : ' + JSON.stringify(l.changements[k].avant) + ' → ' + JSON.stringify(l.changements[k].apres));
+        });
+    });
+    return sortie;
+}
+
+window.RapprochementCriteres = { verifier: verifier, rapprochementsParLeDebut: rapprochementsParLeDebut };
+
+})();
