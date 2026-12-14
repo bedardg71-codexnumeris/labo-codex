@@ -89,3 +89,10 @@ réécrit, la version reste 2.
 - À l'assemblage : jetons `?v=` au jour du build, ligne des Nouvelles (la 1.273 disait que le bilan ne comptait que les
   séances des dossiers : cette limite tombe), verdict WebKit du banc neuf.
 - Démo de centre d'aide (lot H) : toujours reportée.
+
+
+## Décisions de Grégoire avant l'assemblage (14 déc. 2026, 6 h 01-6 h 02, Toronto)
+
+- Les dix suppositions du § 3 : acceptées en bloc.
+- Les 46 textes (R1-R22, B27, F1-F24) : acceptés tels quels.
+- « étudiant·e » partout sur l'écran « Dossiers » du centre d'aide : C35, C37, C38, C39, C45, C46 réécrits ; T4 et T6 redits pour le centre d'aide seulement (« aucun·e étudiant·e », « Étudiant·es sans dossier ») ; l'orthopédagogie garde « élève ». Non touchés (autre écran, Réglages › Cours) : C26 « Cours des élèves », C27.

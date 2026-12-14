@@ -196,12 +196,12 @@
         boutonCours: 'Enregistrer le cours',                                                         // C32
         renommer: 'Renommer',                                                                        // C33
         faitCours: 'Cours enregistré.',                                                              // C34
-        champCoursEleve: 'Cours de l\'élève ce trimestre',                                           // C35
+        champCoursEleve: 'Cours de l\'étudiant·e ce trimestre',                                           // C35
         aucunCoursEleve: 'Non précisé',                                                              // C36
-        sansListeCours: `Pour préciser le cours de l'élève, ajoute tes cours sous « ${NOM_REGLAGES} », à « Cours ».`,   // C37
-        faitCoursEleve: (nom) => `Cours de l'élève : ${nom}.`,                                       // C38
-        faitCoursEleveRetire: 'Cours de l\'élève : non précisé.',                                    // C39
-        coursEleveLibelle: 'Cours de l\'élève',                                                       // C45
+        sansListeCours: `Pour préciser le cours de l'étudiant·e, ajoute tes cours sous « ${NOM_REGLAGES} », à « Cours ».`,   // C37
+        faitCoursEleve: (nom) => `Cours de l'étudiant·e : ${nom}.`,                                       // C38
+        faitCoursEleveRetire: 'Cours de l\'étudiant·e : non précisé.',                                    // C39
+        coursEleveLibelle: 'Cours de l\'étudiant·e',                                                       // C45
         // ===== Lot 4 (10 déc. 2026) : les codes d'une copie et le diagnostic erreurs-mots, sans note. PROPOSÉS, numérotés
         // dans plans de travail/TEXTES-2026-12-10-ortho-lot-4-codes-sur-copie.md (T201 à T212 : les refus, dossiers-service.js).
         sousCodes: 'Codes',                                                                          // T213
@@ -251,7 +251,10 @@
      * l'épisode de service y est le trimestre. PROPOSÉS : C46 à C71 (plans de travail/TEXTES-2026-12-10-centre-d-aide.md).
      */
     const MOTS_CENTRE_AIDE = Object.freeze(Object.assign({}, MOTS, {
-        introDossiers: 'Un dossier par élève. Tu y inscris tes séances et tu y suis chaque besoin.',  // C46
+        introDossiers: 'Un dossier par étudiant·e. Tu y inscris tes séances et tu y suis chaque besoin.',  // C46 (« étudiant·e », Grégoire, 14 déc. 6 h 02)
+        // T4 et T6 redits pour le centre d'aide : « étudiant·e » sur tout l'écran « Dossiers » (Grégoire, 14 déc. 6 h 02).
+        aucunEleve: 'Ce service n\'a encore aucun·e étudiant·e. Ajoute-les dans la vue étendue, sous Cadre.',  // C46b
+        titreSansDossier: 'Étudiant·es sans dossier',                                                // C46c
         titreProcessus: 'Besoins',                                                                   // C47
         aucunProcessus: `Aucun besoin pour l'instant. Ajoute-les sous « ${NOM_REGLAGES} », à « Besoins ».`,   // C48
         champProcessus: 'Besoin',                                                                    // C49
