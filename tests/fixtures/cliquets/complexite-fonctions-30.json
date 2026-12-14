@@ -40,8 +40,8 @@
  "js/import-export.js": {
   "assainirObjet": 44,
   "afficherModalPreviewLocalStorageBrut": 62,
-  "executerImportConfigComplete": 36,
-  "executerImportSelectif": 130,
+  "executerImportConfigComplete": 37,
+  "executerImportSelectif": 131,
   "exporterConfigurationComplete": 35
  },
  "js/indices.js": {
@@ -68,7 +68,7 @@
   "migrerObjectifsVersMetadata": 35,
   "evaluerBadge": 47,
   "ouvrirPanneau": 59,
-  "supprimerNoeud": 33,
+  "supprimerNoeud": 34,
   "chargerCarte": 38,
   "initialiser": 34,
   "gererKeydown": 60
@@ -87,13 +87,13 @@
   "genererSectionProductions": 64
  },
  "js/rencontres.js": {
-  "creerMonService": 38
+  "creerMonService": 40
  },
  "js/reserve-emprunter.js": {
   "emprunter": 83
  },
  "js/reserve-ouvrir.js": {
-  "appliquerReimport": 33
+  "appliquerReimport": 34
  },
  "js/reserve-renvoyer.js": {
   "comparer": 32,
@@ -130,7 +130,7 @@
   "dessinerForme": 45
  },
  "js/travaux-import.js": {
-  "importerFichier": 39
+  "importerFichier": 40
  },
  "js/travaux-outils.js": {
   "migrerIdsActionsRLO": 32

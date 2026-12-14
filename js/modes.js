@@ -1206,8 +1206,11 @@ const RAISONS_NON_ENREGISTRE = {
  */
 function _trimestreClosRefuse(cleEffective) {
     if (typeof window.estTrimestreArchive !== 'function' || !window.estTrimestreArchive()) return false;
-    const sonde = typeof window.cle === 'function' ? window.cle('§') : '§';
-    if (sonde === '§' || cleEffective.indexOf(sonde.slice(0, -1)) !== 0) return false;
+    // #1140 (14 déc. 2026) — LE PRÉFIXE VIENT DE L'ID DU TRIMESTRE, PLUS D'UNE SONDE. L'ancienne sonde `cle('§')`
+    // rendait '§' dans l'application (une clé absente des registres n'est pas namespacée, trimestres.js) : le refus
+    // ne se déclenchait JAMAIS hors des bancs, dont le faux `cle` namespace tout. Mesuré en Chromium le 14 déc.
+    const trimestreId = typeof window.obtenirTrimestreId === 'function' ? window.obtenirTrimestreId() : null;
+    if (!trimestreId || String(cleEffective).indexOf(trimestreId + '_') !== 0) return false;
     const corps = typeof document !== 'undefined' ? document.body : null;
     return !(corps && corps.classList && corps.classList.contains('mode-ecriture-temp'));
 }

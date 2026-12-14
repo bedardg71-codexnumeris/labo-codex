@@ -246,11 +246,13 @@
      * @param {string} pratiqueId
      * @param {string} da
      * @param {object} saisie - `{ ciblesAtteintes, noteFinale, justification }`
-     * @returns {boolean} vrai si écrit
+     * @returns {boolean|null} vrai si écrit ; null si le trimestre est clos (#1140, le témoin l'a dit)
      */
     function ecrireJugementDenotation(pratiqueId, da, saisie) {
         if (!pratiqueId || !da) return false;
         const cleCible = cleDuGroupeCours();
+        // #1140 (14 déc. 2026) : trimestre clos, refusé à voix haute ; `null` dit le refus à l'appelant.
+        if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cleCible, 'Enregistrer le jugement')) return null;
         const tout = _lireObjet(cleCible);
         if (!tout[pratiqueId]) tout[pratiqueId] = {};
         tout[pratiqueId][da] = {

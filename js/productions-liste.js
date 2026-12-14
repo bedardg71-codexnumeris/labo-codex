@@ -372,6 +372,8 @@ async function supprimerProductionActive() {
         return (lues || []).filter(e => e.id !== productionEnEdition);
     }, []);
     if (ecritLotF !== undefined && window.annoncerEcritureUsager) window.annoncerEcritureUsager(getCleProductions());   // lot F : geste hors témoin (supprimerProductionActive)
+    // #463 : la marque de suppression du trimestre (à l'import par cases, la production revient décochée).
+    if (ecritLotF !== undefined && typeof window.marquerRessourceSupprimee === 'function') window.marquerRessourceSupprimee(productionEnEdition);
 
     // Fermer le formulaire et retourner à l'accueil
     annulerFormProduction();

@@ -59,7 +59,16 @@ const HAUSSES_ASSUMEES = {
     'js/wizard-pratique-v2.js : reponsesDepuisPratique': 'lot 1 « Par standards » (21 nov. 2026) : 40 → 41, la famille `cibles` à la relecture (alors `chargerPratiqueExistante`)',
     // La question avant de retirer une cible qui porte des niveaux inscrits (le patron de #717) : un `if` d'une ligne, qui
     // délègue à `_confirmerRetraitCiblesInscrites` (la lecture des inscriptions, la phrase, la fenêtre). +1, le minimum.
-    'js/wizard-pratique-v2.js : creerPratiqueV2': 'lot 2 « Par standards » (21 nov. 2026) : 75 → 76, la question avant de retirer une cible inscrite'
+    'js/wizard-pratique-v2.js : creerPratiqueV2': 'lot 2 « Par standards » (21 nov. 2026) : 75 → 76, la question avant de retirer une cible inscrite',
+    // #1140 (14 déc. 2026, lot de nuit 1.274) : un trimestre clos refuse à voix haute les gestes qui y écrivaient. Le
+    // refus est UNE ligne en tête de chaque geste (`if (_…RefuseTrimestreClos(…)) return;`), le test d'existence vit
+    // dans une petite fonction du module. +1, le minimum (+2 pour « Créer mon service » : deux points d'entrée).
+    'js/import-export.js : executerImportConfigComplete': '#1140 (14 déc. 2026) : 36 → 37, refusé en trimestre clos',
+    'js/import-export.js : executerImportSelectif': '#1140 (14 déc. 2026) : 130 → 131, refusé en trimestre clos',
+    'js/planification-carte.js : supprimerNoeud': '#1140 (14 déc. 2026) : 33 → 34, refusé en trimestre clos',
+    'js/rencontres.js : creerMonService': '#1140 (14 déc. 2026) : 38 → 40, refusé en trimestre clos (trimestre déjà actif, ou retrouvé par ses dates)',
+    'js/reserve-ouvrir.js : appliquerReimport': '#1140 (14 déc. 2026) : 33 → 34, refusé en trimestre clos',
+    'js/travaux-import.js : importerFichier': '#1140 (14 déc. 2026) : 39 → 40, l\'ajout refusé en trimestre clos ne laisse pas de blob orphelin',
 };
 
 /** Compare deux relevés { fichier: { nom: cyc | [cyc…] } } : hausses, neuves, baisses (à reporter). */

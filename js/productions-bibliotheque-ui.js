@@ -901,6 +901,9 @@ async function supprimerProductionDefinitivement(id) {
         return (lues || []).filter(p => p.id !== id);
     }, []);
     if (ecritLotF !== undefined && window.annoncerEcritureUsager) window.annoncerEcritureUsager(getCleProductions());   // lot F : geste hors témoin (supprimerProductionDefinitivement)
+    // #463 (décision de Grégoire, 10 déc. 2026, 7 h 24) : la production supprimée reçoit la marque du trimestre ;
+    // à l'import par cases, elle revient décochée.
+    if (ecritLotF !== undefined && typeof window.marquerRessourceSupprimee === 'function') window.marquerRessourceSupprimee(id);
 
     // Rafraîchir UI
     fermerModalBibliothequeProductions();

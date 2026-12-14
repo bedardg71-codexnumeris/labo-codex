@@ -906,6 +906,8 @@
 
         // Ajouter les metadonnees
         const fichierTravail = travauxStockage.ajouterFichierTravail(metadonnees);
+        // #1140 : trimestre clos, l'ajout est refusé (le témoin l'a dit) ; aucun blob n'est écrit.
+        if (!fichierTravail) throw new Error('Trimestre clos : copie non importée.');
 
         // Stocker le blob (avec rollback des métadonnées si échec)
         try {
@@ -937,6 +939,12 @@
         if (importEnCours) {
             console.warn('[Travaux-Import] Import deja en cours');
             return { importes: 0, erreurs: 0 };
+        }
+
+        // #1140 (14 déc. 2026) : trimestre clos, l'import entier est refusé à voix haute, avant
+        // tout fichier traité ; la file d'attente reste telle quelle.
+        if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle('fichiersTravaux'), 'Importer les copies')) {
+            return { importes: 0, erreurs: 0, doublons: [], total: fichiersEnAttente.length, refuse: true };
         }
 
         importEnCours = true;
@@ -1891,6 +1899,8 @@
      * @param {string} fichierId - ID du fichier existant
      */
     async function reimporterFichier(fichierId) {
+        // #1140 : trimestre clos, refusé avant le sélecteur de fichier (le blob serait remplacé).
+        if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle('fichiersTravaux'), 'Réimporter la copie')) return;
         const fichier = travauxStockage.obtenirFichierParId(fichierId);
         if (!fichier) {
             alert('Fichier introuvable.');

@@ -3942,7 +3942,13 @@ function fermerPanneau() {
 }
 
 // === SUPPRESSION ===
+/** #1140 (14 déc. 2026) : supprimer un élément de la carte d'un trimestre clos est refusé à voix haute (modes.js). */
+function _suppressionRefuseeTrimestreClos() {
+    return !!(window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(window.cle(CLE_SEANCES), 'Supprimer un élément de la carte'));
+}
+
 function supprimerNoeud(id) {
+    if (_suppressionRefuseeTrimestreClos()) return;   // #1140 : trimestre clos, le nœud reste ; le témoin le dit
     enregistrerPourUndo();
     const donnees = etat.noeuds.get(id);
 

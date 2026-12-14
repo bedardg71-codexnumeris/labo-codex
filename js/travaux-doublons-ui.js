@@ -47,6 +47,12 @@
         });
     }
 
+    /** #1140 (14 déc. 2026) : trimestre clos, les gestes des doublons sont refusés à voix haute. */
+    function _refuseSiClos(geste) {
+        if (typeof cle !== 'function') return false;
+        return !!(window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle(CLE_VALIDATIONS), geste));
+    }
+
     function _persisterValidation(da, productionId, fichierIds) {
         var validations = _obtenirValidations();
         // Retirer les anciennes entrées pour ce (da, productionId) — on remplace
@@ -95,6 +101,7 @@
      */
     function marquerLivrableAdditionnel(da, productionId, fichierIds) {
         if (!da || !productionId || !Array.isArray(fichierIds) || fichierIds.length === 0) return;
+        if (_refuseSiClos('Garder les copies multiples')) return;
         _persisterValidation(da, productionId, fichierIds);
     }
 
@@ -444,6 +451,7 @@
     }
 
     function appliquerActions() {
+        if (_refuseSiClos('Appliquer les choix des copies multiples')) return;
         var aCorbeille = Object.keys(_decisions).filter(function(fid) {
             return _decisions[fid] === 'corbeille';
         });

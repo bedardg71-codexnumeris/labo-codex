@@ -3685,6 +3685,8 @@ async function supprimerProduction(id) {
     if (ecritLotF !== undefined && window.annoncerEcritureUsager) window.annoncerEcritureUsager(getCleProductions());   // lot F : geste hors témoin (supprimerProduction)
 
     if (!supprimee) return;
+    // #463 : la marque de suppression du trimestre (à l'import par cases, la production revient décochée).
+    if (typeof window.marquerRessourceSupprimee === 'function') window.marquerRessourceSupprimee(id);
 
     // Recharger la sidebar
     await afficherListeProductions();

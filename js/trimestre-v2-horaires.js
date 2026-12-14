@@ -1019,6 +1019,8 @@ async function supprimerHoraireV2() {
         notifications.erreur('Aucun horaire sélectionné');
         return;
     }
+    // #1140 (14 déc. 2026) : trimestre clos, l'horaire n'est pas supprimé (le bouton n'était bloqué qu'à la souris).
+    if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle('horaires'), 'Supprimer l\'horaire')) return;
 
     const cleHoraires = cle('horaires');
     let horaires = db.getSync(cleHoraires, []);

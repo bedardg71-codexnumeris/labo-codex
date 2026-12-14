@@ -3844,6 +3844,7 @@
         });
 
         if (progression) progression.classList.add('u-hide');
+        if (resultat.refuse) return;   // #1140 : trimestre clos, le témoin l'a dit ; la file reste
 
         // Rafraichir l'affichage
         afficherImport();
@@ -4861,6 +4862,7 @@
             const texte = document.getElementById('pipeline-traitement-texte');
             if (texte) texte.textContent = `${i}/${totalImport} fichier(s) importés...`;
         });
+        if (resultat.refuse) { afficherImport(); return; }   // #1140 : trimestre clos, le témoin l'a dit
 
         // Phase 4 : traiter les doublons détectés
         if (resultat.doublons && resultat.doublons.length > 0) {

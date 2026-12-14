@@ -427,6 +427,8 @@ function ecrireNotesRapportEnAttente() {
 
     const { da, texte } = _notesEnAttente;
     _notesEnAttente = null;
+    // #1140 (14 déc. 2026) : trimestre clos, « Mes notes » n'est pas écrit (le champ n'était bloqué qu'à la souris).
+    if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle('notesRapport'), 'Écrire dans « Mes notes »')) return;
 
     const toutes = db.getSync(cle('notesRapport'), {}) || {};
     if (texte.trim() === '') {

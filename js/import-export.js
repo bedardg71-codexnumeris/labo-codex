@@ -2252,6 +2252,9 @@ let analyseImportEnCours = null;
 function toggleCategoryItems(category, checked) {
     const items = document.querySelectorAll(`.import-item-${category}`);
     items.forEach(cb => {
+        // #463 (14 déc. 2026) : une ressource supprimée dans ce trimestre reste décochée quand on coche
+        // toute la catégorie ; elle revient seulement si on la coche elle-même.
+        if (checked && cb.getAttribute && cb.getAttribute('data-supprimee') === '1') return;
         cb.checked = checked;
     });
 }
@@ -2383,6 +2386,10 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
         const itemsHTML = items.map((item, index) => {
             const itemId = item.id || `${id}_${index}`;
             const nomAffiche = echapperHtml(item.nom || 'Sans nom');
+            // #463 (14 déc. 2026) : la marque de suppression du trimestre (`marquerRessourceSupprimee`) se dit ici,
+            // et « tout cocher » la saute (toggleCategoryItems). Mots proposés, à relire par Grégoire.
+            const supprimee = !!(item.id && typeof window.estRessourceSupprimee === 'function' && window.estRessourceSupprimee(item.id));
+            const repereSuppression = supprimee ? ' <span style="color: var(--texte-secondaire); font-size: 0.75rem;">(supprimée dans ce trimestre)</span>' : '';
             // Ajouter l'auteur original si présent (échappé contre XSS)
             const auteurInfo = item.auteurOriginal ? ` <span style="color: var(--gris-clair); font-size: 0.75rem;">(${echapperHtml(item.auteurOriginal)})</span>` : '';
 
@@ -2391,9 +2398,9 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                        background: var(--gris-tres-pale); border-radius: 4px; margin: 4px 0; cursor: pointer;
                        border: 1px solid var(--bordure-claire); transition: all 0.15s;"
                        class="hover-bordure-succes">
-                    <input type="checkbox" class="import-item import-item-${id}" data-category="${id}" data-item-id="${itemId}"
+                    <input type="checkbox" class="import-item import-item-${id}" data-category="${id}" data-item-id="${itemId}"${supprimee ? ' data-supprimee="1"' : ''}
                            style="transform: scale(1.1); accent-color: var(--vert-succes);">
-                    <span style="font-size: 0.85rem;">${nomAffiche}${auteurInfo}</span>
+                    <span style="font-size: 0.85rem;">${nomAffiche}${auteurInfo}${repereSuppression}</span>
                 </label>
             `;
         }).join('');
@@ -3060,11 +3067,22 @@ function fermerModalPreviewConfigComplete() {
  * Exécute l'import de la configuration complète avec gestion des conflits d'ID
  * Le format brut passe par sa propre modale (`executerImportSelectif`) ; #1047 a retiré sa branche morte ici.
  */
+/**
+ * #1140 (14 déc. 2026) — un import dans un trimestre CLOS est refusé à voix haute (le témoin le dit, par le refus
+ * commun de modes.js), avant toute écriture. « Permission d'écriture » cochée le laisse passer.
+ * @param {string} geste - les mots du témoin
+ * @returns {boolean} true si refusé
+ */
+function _importRefuseTrimestreClos(geste) {
+    return !!(window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle('grillesTemplates'), geste));
+}
+
 async function executerImportConfigComplete() {
     if (!configCompleteEnAttente) {
         alert('Aucune configuration en attente d\'importation.');
         return;
     }
+    if (_importRefuseTrimestreClos('Importer la configuration')) return;   // #1140 : avant toute écriture
 
     const config = configCompleteEnAttente;
 
@@ -3335,6 +3353,7 @@ async function executerImportSelectif() {
         alert('Aucune configuration en attente d\'importation.');
         return;
     }
+    if (_importRefuseTrimestreClos('Importer la sélection')) return;   // #1140 : avant toute écriture
 
     const config = configCompleteEnAttente;
 

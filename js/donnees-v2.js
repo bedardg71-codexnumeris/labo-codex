@@ -1551,6 +1551,9 @@
         if (!ressourceASupprimer) return;
 
         const { type, id, nom } = ressourceASupprimer;
+        // #1140 (14 déc. 2026) : trimestre clos, la pratique (clé du trimestre) n'est pas supprimée ; le témoin le dit.
+        if (type === 'pratique' && window.refuserSiTrimestreClos &&
+            window.refuserSiTrimestreClos(cle('pratiquesConfigurables'), 'Supprimer la pratique')) return;
 
         try {
             let succes = false;
