@@ -133,14 +133,14 @@ test('#1122 · visionneuse en mode Évaluer : la copie reste, le formulaire se r
     await page.evaluate(() => window.travauxUI.basculerMode('evaluer'));
     await page.waitForFunction(() => {
         const l = document.getElementById('travaux-eval-label-etudiant');
-        return !!document.getElementById('travaux-palette-eval-gauche') && l && /Fictif/.test(l.textContent);
+        return window.travauxBarreEvaluer.estMontee() && l && /Fictif/.test(l.textContent);
     }, null, { timeout: 10000 });
     await page.evaluate(() => { window.__canevas1122 = document.getElementById('travaux-canvas-document'); });
 
     await page.evaluate(async () => { await window.changerMode('anonymisation'); });
     await page.waitForFunction(() => {
         const l = document.getElementById('travaux-eval-label-etudiant');
-        return !!document.getElementById('travaux-palette-eval-gauche') && l && !/Fictif/.test(l.textContent) && l.textContent !== '--';
+        return window.travauxBarreEvaluer.estMontee() && l && !/Fictif/.test(l.textContent) && l.textContent !== '--';
     }, null, { timeout: 10000 });
     const anonyme = await etat(page);
     console.warn('[1122 évaluer, anonymisation] ' + JSON.stringify(anonyme));

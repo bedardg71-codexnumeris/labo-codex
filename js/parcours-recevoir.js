@@ -156,7 +156,7 @@
         if (modeVoulu === 'evaluer' && annotationOuverte() && mode() !== 'evaluer' && window.travauxUI
             && typeof window.travauxUI.basculerMode === 'function') {
             window.travauxUI.basculerMode('evaluer');
-            await attendre(function () { return mode() === 'evaluer' && vis(el('travaux-palette-eval-gauche')); }, 4000);
+            await attendre(function () { return mode() === 'evaluer' && vis(el('travaux-palette-eval-droite')); }, 4000);
         }
     }
 
@@ -637,7 +637,7 @@
         zones: function () { var m = menuAnnoterOuvert(); return m ? [el('travaux-btn-actions'), m] : [el('travaux-btn-actions')]; },
         contour: function () { return menuAnnoterOuvert() && vis(el('travaux-btn-evaluer')) ? el('travaux-btn-evaluer') : el('travaux-btn-actions'); },
         nommeLeContour: true,   // « Annoter ▾ », puis « Évaluer » (11 nov. 2026, 9 h 47)
-        atteint: function () { return mode() === 'evaluer' && vis(el('travaux-palette-eval-gauche')); }
+        atteint: function () { return mode() === 'evaluer' && vis(el('travaux-palette-eval-droite')); }
     };
 
     /** Le menu de « Annoter ▾ », s'il est ouvert. */

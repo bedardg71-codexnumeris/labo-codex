@@ -491,6 +491,13 @@ function poserMotPourEtudiant(evaluation, copie) {
     else delete champ.dataset.motPour;
     // Le verrou l'emporte : sortir de l'anonymisation rend le champ, pas une copie verrouillée.
     if (evaluation && evaluation.verrouillee === true) champ.disabled = true;
+    // La Rétroaction compacte replie ce champ (1.276, lot B) : un mot déjà écrit le rouvre, une copie sans mot le replie.
+    const bloc = champ.closest('.eval-mot-etudiant');
+    const pli = document.getElementById('retro-pli-mot');
+    if (bloc && pli) {
+        bloc.classList.toggle('ouvert', mot !== '');
+        pli.setAttribute('aria-expanded', mot !== '' ? 'true' : 'false');
+    }
 }
 
 /** Une frappe : le texte appartient à la copie ouverte. */
@@ -638,9 +645,11 @@ function mettreAJourResumeOptionsRetroaction() {
 
 function _poserPliOptionsRetroaction(ouvert) {
     const panneau = document.getElementById('optionsRetroaction');
-    const bouton = document.querySelector('.eval-options-pli');
     if (panneau) panneau.classList.toggle('u-hide', !ouvert);
-    if (bouton) bouton.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+    // La ligne « Options : … » de l'étendue, et le bouton de l'en-tête de la Rétroaction compacte (1.276, lot B).
+    document.querySelectorAll('.eval-options-pli, [data-pli-options-retro]').forEach((bouton) => {
+        bouton.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+    });
 }
 
 /** Le pli vit en mémoire, comme les autres : aucune préférence, fermé à chaque ouverture de la palette. */

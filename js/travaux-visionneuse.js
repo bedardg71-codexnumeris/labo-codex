@@ -533,12 +533,21 @@
     }
 
     /**
+     * La largeur que la disposition optimisée garde aux palettes rangées (1.276, lot B) : `--disposition-reserve`, posée
+     * sur la zone par `travauxDisposition`. Zéro partout ailleurs : sans elle, « pleine largeur » glisserait la copie sous les palettes.
+     */
+    function _largeurReservee(conteneur) {
+        const zone = conteneur.querySelector('.travaux-zone-canvas');
+        return zone ? (parseFloat(getComputedStyle(zone).getPropertyValue('--disposition-reserve')) || 0) : 0;
+    }
+
+    /**
      * L'échelle des trois modes d'ajustement, pour un document de `largeur` × `hauteur` à l'échelle 1.
      * La hauteur d'ajustement (`_hauteurAjustement`) ne fait jamais déborder le document en largeur au-delà de ce que
      * le cadre réel faisait déjà.
      */
     function _zoomAjuste(conteneur, largeur, hauteur) {
-        const echelleLargeur = (conteneur.clientWidth - 40) / largeur; // marge
+        const echelleLargeur = (conteneur.clientWidth - 40 - _largeurReservee(conteneur)) / largeur; // marge
         const echelleCadre = (conteneur.clientHeight - 40) / hauteur;
         const echelleHauteur = Math.max(echelleCadre, Math.min(_hauteurAjustement(conteneur) / hauteur, echelleLargeur));
         if (modeZoom === ZOOM_FIT_WIDTH) return Math.min(echelleLargeur, ZOOM_MAX);

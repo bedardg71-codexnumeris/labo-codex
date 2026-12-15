@@ -333,7 +333,7 @@ test.describe('La deuxième barre d’Annoter', () => {
             .toEqual(['Annoter', 'Évaluer', 'Copie de référence', 'Modifier']);
         expect(await page.evaluate(() => document.querySelectorAll('#travaux-barre2 #travaux-fond-swatches .travaux-fond-swatch').length)).toBe(12);
         await page.locator('#travaux-btn-evaluer').tap();
-        await page.waitForFunction(() => window.travauxUI.getModeCourant() === 'evaluer' && !!document.getElementById('travaux-palette-eval-gauche'), null, { timeout: 10000 });
+        await page.waitForFunction(() => window.travauxUI.getModeCourant() === 'evaluer' && window.travauxBarreEvaluer.estMontee(), null, { timeout: 10000 });
         const enEvaluer = await page.evaluate(() => {
             const vis = (el) => !!el && el.offsetParent !== null;
             return { mode: document.getElementById('travaux-btn-actions').textContent, bouton: vis(document.getElementById('travaux-btn-actions')),

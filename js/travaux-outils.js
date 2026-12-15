@@ -552,9 +552,11 @@
             palette.style.left = 'auto';
             palette.style.height = 'calc(50% - 18px)';
             layout.appendChild(palette);
+            if (typeof travauxDisposition !== 'undefined') travauxDisposition.noterOuverture(palette);
             configurerDragPalette(palette, layout);
         }
         appliquerVersionPalette('travaux-palette-tampons');
+        if (typeof travauxDisposition !== 'undefined') travauxDisposition.reappliquer('annoter');
         _afficherNomTamponActif();
         majEtatBtnToggle('btn-toggle-tampons', true);
     }
@@ -1825,7 +1827,7 @@
     }
 
     // LA FAMILLE DES PALETTES (consigne du 2 nov. 2026, § 1) — Annoter et Évaluer : même en-tête, un seul bouton de
-    // version, seulement sur les quatre palettes qui en ont deux. Paramètres et Rétroaction n'en ont pas. ↔ et ↕ sont
+    // version, sur les palettes qui en ont deux (la Rétroaction depuis la 1.276 ; « Paramètres » n'est plus une palette). ↔ et ↕ sont
     // retirés (la poignée du coin élargit ou allonge à la main). Le choix est une préférence, lue ici seulement :
     // les valeurs d'avant le lot (`dispositionPaletteCodes` à 'v' ou 'h', ↕ et ↔) se lisent comme l'étendue, un choix
     // « compacte » est gardé ; rien n'est réécrit tant qu'on ne touche pas au bouton. Défaut : l'étendue.
@@ -1836,7 +1838,9 @@
         'travaux-palette-flottante': { pref: 'paletteAnnotationCompacte', classe: 'annotation-compacte' },
         'travaux-palette-erreurs-fr': { pref: 'dispositionPaletteCodes', classe: 'codes-compacte' },
         'travaux-palette-tampons': { pref: 'paletteTamponsCompacte', classe: 'tampons-compacte' },
-        [ID_PALETTE_EVALUATION]: { pref: 'paletteEvaluationCompacte', classe: 'evaluation-compacte' }
+        [ID_PALETTE_EVALUATION]: { pref: 'paletteEvaluationCompacte', classe: 'evaluation-compacte' },
+        // 1.276, lot B : la Rétroaction a deux versions, elle aussi (onglets minces, outils dans l'en-tête, « Un mot » plié).
+        'travaux-palette-eval-retro': { pref: 'paletteRetroactionCompacte', classe: 'retroaction-compacte' }
     };
 
     /** La palette s'ouvre-t-elle en compacte ? `true` (Annotation, Tampons, Évaluation) ou 'compacte' (Codes). */
@@ -1878,14 +1882,18 @@
         if (changee && id === 'travaux-palette-flottante') _regenererContenuAnnotation();
     }
 
-    /** Le geste du bouton : l'autre version, retenue en préférence (par navigateur, donc par appareil). */
-    function basculerVersionPalette(id) {
+    /** Pose la version d'une palette (compacte ou étendue), retenue en préférence (par navigateur, donc par appareil). */
+    function definirVersionPalette(id, compacte) {
         const v = VERSIONS_PALETTES[id];
         if (!v) return;
-        const compacte = !estPaletteCompacte(id);
-        const valeur = v.pref === 'dispositionPaletteCodes' ? (compacte ? 'compacte' : 'etendue') : compacte;
+        const valeur = v.pref === 'dispositionPaletteCodes' ? (compacte ? 'compacte' : 'etendue') : !!compacte;
         if (typeof definirPreference === 'function') definirPreference(v.pref, valeur);
         appliquerVersionPalette(id);
+    }
+
+    /** Le geste du bouton : l'autre version. */
+    function basculerVersionPalette(id) {
+        definirVersionPalette(id, !estPaletteCompacte(id));
     }
 
     // Mots de l'ébauche validée (1er nov. 2026, 5 h 39).
@@ -2097,9 +2105,11 @@
             palette.style.left = 'auto';
             palette.style.height = 'calc(50% - 18px)';
             layout.appendChild(palette);
+            if (typeof travauxDisposition !== 'undefined') travauxDisposition.noterOuverture(palette);
             configurerDragPalette(palette, layout);
         }
         appliquerVersionPalette('travaux-palette-erreurs-fr');
+        if (typeof travauxDisposition !== 'undefined') travauxDisposition.reappliquer('annoter');
         majEtatBtnToggle('btn-toggle-codes', true);
     }
 
@@ -2588,6 +2598,8 @@
     // sont. Ils sont dans la barre OU dans la palette détachée, jamais les deux. Le verrou, lui, reste dans la barre.
     const ID_BARRE_OUTILS = 'travaux-barre2-outils';
     const ID_BARRE_ANNOTER = 'travaux-barre2-annoter';
+    // Les menus ouverts de la deuxième barre, ceux d'Annoter comme ceux d'Évaluer (`travaux-barre-evaluer.js`, lot B).
+    const MENUS_OUVERTS_BARRE = '#travaux-barre2 .barre2-pop.ouvert';
     const TEXTE_DETACHER_BARRE = 'D\u00e9tacher la barre en palette';
     const TEXTE_RATTACHER_BARRE = 'Rattacher \u00e0 la barre';
     const TEXTE_BARRE_DETACHEE = 'Outils dans la palette d\u00e9tach\u00e9e';
@@ -2690,7 +2702,7 @@
 
     /** Ferme les menus de la barre (tous, ou tous sauf `sauf`). */
     function fermerMenusBarre(sauf) {
-        document.querySelectorAll('#' + ID_BARRE_OUTILS + ' .barre2-pop.ouvert').forEach(function(pop) {
+        document.querySelectorAll(MENUS_OUVERTS_BARRE).forEach(function(pop) {
             if (pop.dataset.menu === sauf) return;
             pop.classList.remove('ouvert');
             const btn = pop.parentElement.querySelector('.barre2-btn');
@@ -2774,7 +2786,7 @@
 
     // Un toucher hors d'un menu le referme (la copie comprise : son canevas ne laisse pas toujours passer le `click`).
     document.addEventListener('pointerdown', function(e) {
-        if (!document.querySelector('#' + ID_BARRE_OUTILS + ' .barre2-pop.ouvert')) return;
+        if (!document.querySelector(MENUS_OUVERTS_BARRE)) return;
         const ancre = e.target.closest ? e.target.closest('.barre2-ancre') : null;
         if (!ancre) { fermerMenusBarre(); return; }
         const pop = ancre.querySelector('.barre2-pop');
@@ -2957,7 +2969,7 @@
     function poserEvaluationContreRetroaction(paletteD, paletteR) {
         if (!paletteD || !paletteR) return;
         try {
-            if (localStorage.getItem(paletteD.id + SUFFIXE_GEOMETRIE)) return;
+            if (localStorage.getItem(cleGeometrie(paletteD.id))) return;
         } catch (e) { /* stockage bloqué : rien d'enregistré à respecter */ }
         const zone = paletteD.offsetParent;
         if (!zone) return;
@@ -2974,6 +2986,20 @@
      * telle quelle, plus rien ne la lit.
      */
     const SUFFIXE_GEOMETRIE = '-geometrie';
+    // 1.276, lot B — LES PALETTES D'ÉVALUER REPARTENT UNE FOIS DE LEUR DISPOSITION PAR DÉFAUT, sur le même patron : la colonne
+    // « Paramètres » a disparu, et une géométrie posée autour d'elle laisserait un trou à gauche. Leur clé change
+    // (`-geometrie-2`) ; l'ancienne reste telle quelle, plus rien ne la lit.
+    const SUFFIXES_GEOMETRIE_PROPRES = { 'travaux-palette-eval-droite': '-geometrie-2', 'travaux-palette-eval-retro': '-geometrie-2' };
+
+    /**
+     * La clé où vit la géométrie d'une palette. Sous « Optimiser l'espace » (`travauxDisposition`), les palettes du mode
+     * rangé lisent et écrivent une clé à part : la disposition que l'utilisateur avait avant n'est jamais écrasée, et
+     * « Rétablir ma disposition » la retrouve.
+     */
+    function cleGeometrie(id) {
+        const optimisee = typeof travauxDisposition !== 'undefined' && travauxDisposition.estPaletteOptimisee(id);
+        return id + (optimisee ? travauxDisposition.SUFFIXE_OPTIMISEE : (SUFFIXES_GEOMETRIE_PROPRES[id] || SUFFIXE_GEOMETRIE));
+    }
 
     /**
      * Sauvegarde la position d'une palette dans localStorage
@@ -2981,7 +3007,7 @@
     function sauvegarderPositionPalette(palette) {
         if (!palette || !palette.id) return;
         try {
-            localStorage.setItem(palette.id + SUFFIXE_GEOMETRIE, JSON.stringify({
+            localStorage.setItem(cleGeometrie(palette.id), JSON.stringify({
                 left: palette.style.left,
                 right: palette.style.right || '',
                 top: palette.style.top,
@@ -2997,7 +3023,7 @@
     function restaurerPositionPalette(palette) {
         if (!palette || !palette.id) return;
         try {
-            const raw = localStorage.getItem(palette.id + SUFFIXE_GEOMETRIE);
+            const raw = localStorage.getItem(cleGeometrie(palette.id));
             if (!raw) return;
             const pos = JSON.parse(raw);
             if (pos.right && pos.right !== 'auto' && (!pos.left || pos.left === 'auto')) {
@@ -4991,6 +5017,10 @@
         // Palette flottante
         configurerDragPalette: configurerDragPalette,
         restaurerPositionPalette: restaurerPositionPalette,
+        sauvegarderPositionPalette: sauvegarderPositionPalette,
+        cleGeometrie: cleGeometrie,
+        estPaletteCompacte: estPaletteCompacte,
+        definirVersionPalette: definirVersionPalette,
         focusPalette: focusPalette,
         togglePaletteReplie: togglePaletteReplie,
         htmlBoutonVersion: htmlBoutonVersion,

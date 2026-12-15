@@ -255,14 +255,15 @@ test.describe('La barre d’outils compacte', () => {
             const w = (id) => Math.round(document.getElementById(id).getBoundingClientRect().width);
             const bandes = [...document.querySelectorAll('.annot-bande-soudee')].map((b) => [...b.children].map((c) => c.id));
             return {
-                bandes, pages: [w('travaux-btn-page-prec'), w('travaux-indicateur-page'), w('travaux-btn-page-suiv')], zoom: [w('travaux-btn-zoom100'), w('travaux-btn-plein-ecran')],
+                bandes, pages: [w('travaux-btn-page-prec'), w('travaux-indicateur-page'), w('travaux-btn-page-suiv')], zoom: [w('travaux-btn-zoom100'), w('travaux-btn-plein-ecran'), w('travaux-btn-optimiser')],
                 palettes: [...document.querySelectorAll('#annot-bande-palettes button')].map((b) => Math.round(b.getBoundingClientRect().width)),
                 chronoIcone: Math.round(document.querySelector('.travaux-chrono-icone').getBoundingClientRect().width), chronoPolice: getComputedStyle(document.getElementById('chrono-badge')).fontSize
             };
         });
         expect(m).toEqual({
-            bandes: [['travaux-btn-page-prec', 'travaux-indicateur-page', 'travaux-btn-page-suiv'], ['travaux-btn-zoom100', 'travaux-btn-plein-ecran']],
-            pages: [32, 40, 32], zoom: [46, 32], palettes: [32, 32, 32], chronoIcone: 15, chronoPolice: '13px'
+            // 1.276, lot B : « Optimiser l'espace » rejoint la bande du zoom.
+            bandes: [['travaux-btn-page-prec', 'travaux-indicateur-page', 'travaux-btn-page-suiv'], ['travaux-btn-zoom100', 'travaux-btn-plein-ecran', 'travaux-btn-optimiser']],
+            pages: [32, 40, 32], zoom: [46, 32, 32], palettes: [32, 32, 32], chronoIcone: 15, chronoPolice: '13px'
         });
     });
 

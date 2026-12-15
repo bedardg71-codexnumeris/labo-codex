@@ -241,29 +241,13 @@ test('verrou · le chargement de l\'évaluation n\'aboutit pas : rien n\'est ver
 // LE VERROU, UNE SEULE FORME (consigne du 2 nov. 2026, « une même famille », § 4) : un bouton à texte en haut de la palette
 // de gauche — Annotation en Annoter (étendue comme compacte), Paramètres en Évaluer —, le cadenas et un mot sur une ligne.
 // Le cadenas sans texte de l'en-tête de Paramètres n'existe plus.
-const formeDuVerrou = (page, idBouton, idPalette) => page.evaluate(([idBouton, idPalette]) => {
-    const b = document.getElementById(idBouton);
-    const p = document.getElementById(idPalette);
-    const contenu = p.querySelector('.palette-flottante-contenu');
-    const premier = [...contenu.querySelectorAll('button')].find((x) => x.offsetParent);
-    const r = b.getBoundingClientRect();
-    const lh = parseFloat(getComputedStyle(b).fontSize) * 1.6;
-    return {
-        mot: b.textContent.trim(), cadenas: (b.querySelector('img') || {}).src?.split('/').pop(),
-        enHaut: premier === b, uneLigne: r.height <= Math.max(36, lh + 12) && b.scrollWidth <= b.clientWidth + 1,
-        dansLaPalette: r.left >= p.getBoundingClientRect().left - 0.5 && r.right <= p.getBoundingClientRect().right + 0.5,
-        cadenasEnTete: document.querySelectorAll('#btnVerrouPalette, .palette-flottante-barre img[src*="verrouille"]').length
-    };
-}, [idBouton, idPalette]);
-
 for (const vp of [{ width: 1180, height: 820 }, { width: 1280, height: 720 }]) {
-    test(`verrou · une seule forme à ${vp.width} × ${vp.height} : dans la deuxième barre en Annoter, en haut de Paramètres en Évaluer, le cadenas et un mot`, async ({ page }) => {
+    test(`verrou · une seule forme à ${vp.width} × ${vp.height} : dans la deuxième barre en Annoter comme en Évaluer, le cadenas et un mot`, async ({ page }) => {
         await page.setViewportSize(vp);
         const erreurs = await monter(page, { verrouillee: true });
         await allerAAnnoter(page);
         await ouvrir(page, 'FTA1024');
         await page.waitForFunction(() => { const b = document.getElementById('travaux-annot-btn-verrou'); return b && !b.parentElement.classList.contains('u-hide'); }, null, { timeout: 10000 });
-        const attendu = { mot: 'Déverrouiller', cadenas: 'verrouille.svg', enHaut: true, uneLigne: true, dansLaPalette: true, cadenasEnTete: 0 };
         // 1.276, lot A : en Annoter, le verrou est dans la deuxième barre, juste après le bouton de mode, que les outils
         // y soient ou qu'ils soient détachés en palette (étendue ou compacte). La même forme : le cadenas et un mot.
         const dansLaBarre = () => page.evaluate(() => {
@@ -290,9 +274,24 @@ for (const vp of [{ width: 1180, height: 820 }, { width: 1280, height: 720 }]) {
         await page.evaluate(() => { window.travauxOutils.basculerVersionPalette('travaux-palette-flottante'); window.travauxOutils.rattacherBarreAnnotation(); });
 
         await page.evaluate(() => window.travauxUI.basculerMode('evaluer'));
-        await page.waitForFunction(() => window.travauxUI.getModeCourant() === 'evaluer' && !!document.getElementById('travaux-palette-eval-gauche'), null, { timeout: 10000 });
+        await page.waitForFunction(() => window.travauxUI.getModeCourant() === 'evaluer' && window.travauxBarreEvaluer.estMontee(), null, { timeout: 10000 });
         await attendreCopie(page, 'TESTA1024');
-        expect(await formeDuVerrou(page, 'btnVerrouillerEvaluation', 'travaux-palette-eval-gauche'), 'Paramètres').toEqual(attendu);
+        // 1.276, lot B : en Évaluer aussi le verrou est dans la deuxième barre, à la même place, sous la même forme.
+        const enEvaluer = await page.evaluate(() => {
+            const b = document.getElementById('btnVerrouillerEvaluation');
+            const barre = document.getElementById('travaux-barre2');
+            const boutons = [...barre.querySelectorAll('button')].filter((x) => x.offsetParent && !x.closest('.actions-dropdown'));
+            const r = b.getBoundingClientRect(), rb = barre.getBoundingClientRect();
+            return {
+                mot: b.textContent.trim(), cadenas: (b.querySelector('img') || {}).src?.split('/').pop(),
+                apresLeMode: boutons[0].id === 'travaux-btn-actions' && boutons[1] === b,
+                uneLigne: b.scrollWidth <= b.clientWidth + 1 && r.top >= rb.top - 0.5 && r.bottom <= rb.bottom + 0.5,
+                unSeul: [...document.querySelectorAll('#btnVerrouillerEvaluation')].length,
+                dansUnePalette: !!b.closest('.palette-flottante'),
+                cadenasEnTete: document.querySelectorAll('#btnVerrouPalette, .palette-flottante-barre img[src*="verrouille"]').length
+            };
+        });
+        expect(enEvaluer, 'barre d’Évaluer').toEqual(Object.assign({ cadenasEnTete: 0 }, attenduBarre));
         expect(sansBruit(erreurs)).toEqual([]);
     });
 }

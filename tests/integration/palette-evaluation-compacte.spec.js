@@ -142,6 +142,7 @@ test.describe('La palette Évaluation compacte', () => {
             return {
                 compacte: p.classList.contains('evaluation-compacte'),
                 boutons: [...p.querySelectorAll('.palette-flottante-barre button')].map((b) => b.getAttribute('aria-label') || 'replier'),
+                // 1.276, lot B : la Rétroaction a aussi ses deux versions, donc son bouton ; la palette « Paramètres » n'existe plus.
                 ailleurs: ['travaux-palette-eval-gauche', 'travaux-palette-eval-retro'].map((i) => document.querySelectorAll(`#${i} [data-action$="basculerVersionPalette"]`).length),
                 preference: window.obtenirPreference('paletteEvaluationCompacte')
             };
@@ -149,7 +150,7 @@ test.describe('La palette Évaluation compacte', () => {
         expect(m).toEqual({
             compacte: false,
             boutons: [VERS_COMPACTE, 'replier'],
-            ailleurs: [0, 0],
+            ailleurs: [0, 1],
             preference: false
         });
         expect((await visibles(page, '.eval-critere-description')).length).toBe(5);
@@ -460,19 +461,14 @@ test.describe('La palette Évaluation compacte', () => {
         // Un nom d'un seul long mot : à 316 pt, c'est ce qui ne laisse plus de place au badge sur la rangée du nom.
         await ouvrir(page, { extra: [{ id: 'cL', nom: 'Anticonstitutionnellement', ponderation: 5, type: 'algorithmique', formule: "nombre d'erreurs / nombre de mots" }] });
 
-        await test.step('à l’ouverture, à 1180 pt : Paramètres à 200 (verdict du 1er nov.), Évaluation à 316', async () => {
-            const l = await page.evaluate(() => ({
-                parametres: document.getElementById('travaux-palette-eval-gauche').getBoundingClientRect().width,
-                evaluation: document.getElementById('travaux-palette-eval-droite').getBoundingClientRect().width
-            }));
-            expect(l).toEqual({ parametres: 200, evaluation: 316 });
+        // 1.276, lot B : plus de palette « Paramètres » (ses commandes sont dans la deuxième barre) ; l'Évaluation garde ses 316.
+        await test.step('à l’ouverture, à 1180 pt : Évaluation à 316, contre la Rétroaction', async () => {
             const se = await page.evaluate(() => {
-                const g = document.getElementById('travaux-palette-eval-gauche').getBoundingClientRect();
                 const d = document.getElementById('travaux-palette-eval-droite').getBoundingClientRect();
                 const r = document.getElementById('travaux-palette-eval-retro').getBoundingClientRect();
-                return { gaucheAvantEvaluation: g.right <= d.left, evaluationAvantRetro: d.right <= r.left };
+                return { parametres: !!document.getElementById('travaux-palette-eval-gauche'), evaluation: d.width, evaluationAvantRetro: d.right <= r.left };
             });
-            expect(se).toEqual({ gaucheAvantEvaluation: true, evaluationAvantRetro: true });
+            expect(se).toEqual({ parametres: false, evaluation: 316, evaluationAvantRetro: true });
         });
 
         const badgeEntier = () => page.evaluate(() => {
