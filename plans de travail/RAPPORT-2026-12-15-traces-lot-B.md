@@ -14,7 +14,7 @@ ni mise en ligne. Session du nuage (Fable) : rien n'a tourné sur le Mac.
 | B4 | Le profil range les traces par critère CHOISI ; un texte seul compte et se lit, avec sa date (QB3), aussi en « Par standards » | `js/traces-apprentissage.js` |
 | B5 | Export recherche 1.5 → 1.6 : `hors_copie.par_critere` (comptes seulement, jamais le texte) | `js/trimestres.js` |
 | B6 | Trois observations fictives dans la démo (groupe cumulatif `GC_DEMO`) | `js/pack-demo-10.js` |
-| B7 | 28 textes proposés, aucun validé | `plans de travail/TEXTES-2026-12-15-traces-lot-B.md` |
+| B7 | 28 textes, validés en bloc par Grégoire le 15 déc. à 12 h 33 (Toronto) | `plans de travail/TEXTES-2026-12-15-traces-lot-B.md` |
 
 Captures (Chromium, clair et sombre) : `/mnt/project-files/traces-1.277/` — la porte dans la Liste, le choix du critère,
 l'écran Observer sur un critère, le profil de DEMO004.
@@ -112,6 +112,6 @@ Seconde série, rejouée sur l'état final, contre le banc du lot et celui du lo
 
 ## 8. Ce qui attend Grégoire
 
-- Valider, corriger ou refuser les textes B-T1 à B-T28.
+- ~~Valider les textes B-T1 à B-T28~~ : validés en bloc le 15 déc. à 12 h 33 (Toronto).
 - Dire si les suppositions 1, 3 et 6 tiennent.
 - Rien d'autre : l'assemblage de la 1.277 reprendra la PR, avec le verdict WebKit sur le Mac.

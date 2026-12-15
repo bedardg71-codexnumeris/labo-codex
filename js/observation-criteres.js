@@ -3,7 +3,7 @@
  *
  * Consigne : plans de travail/CONSIGNE-2026-12-15-traces-lot-B-observer-criteres-1.277.md (§ 3, B3).
  * Décision de Grégoire (QB1, 15 déc. 2026, 11 h 36) : la porte est dans ÉVALUATION.
- * Mots PROPOSÉS : plans de travail/TEXTES-2026-12-15-traces-lot-B.md.
+ * Mots VALIDÉS (15 déc. 2026, 12 h 33) : plans de travail/TEXTES-2026-12-15-traces-lot-B.md.
  *
  * OÙ. Un bouton « Observer » au-dessus des filtres d'Évaluation › Liste, et le même au bandeau du Tableau de notation
  * (vue étendue). En « Par standards », rien ne change : le bouton du tableau des cibles reste le seul. Dans un service

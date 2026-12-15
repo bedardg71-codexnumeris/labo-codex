@@ -29,7 +29,7 @@
  *
  * LOT B, 1.277 (15 déc. 2026) — LES OBSERVATIONS SUR UN CRITÈRE, ET LES NOTES ÉCRITES (consigne
  * plans de travail/CONSIGNE-2026-12-15-traces-lot-B-observer-criteres-1.277.md, § B4 ; QB3 de Grégoire, 11 h 41).
- * Mots neufs PROPOSÉS : plans de travail/TEXTES-2026-12-15-traces-lot-B.md.
+ * Mots neufs VALIDÉS (15 déc. 2026, 12 h 33) : plans de travail/TEXTES-2026-12-15-traces-lot-B.md.
  *   5. LE RANGEMENT. Un tampon posé sur une COPIE se range sous le critère qu'il DÉCLARE. Une observation ou une
  *      conversation faite hors de « Par standards » (pseudo-ensemble `criteres:<groupe-cours>`) se range sous le critère
  *      CHOISI à l'écran (`cibleId`), quel que soit le critère que ses tampons déclarent. Les inscriptions « Par
@@ -51,7 +51,7 @@
     const MOTS = Object.freeze({
         titre: 'Traces d’apprentissage',
         // Lot B (15 déc. 2026) : Observer existe hors de « Par standards » ; la phrase validée le 14 déc. le disait
-        // réservé à « Par standards ». PROPOSÉ (B-T12), à valider.
+        // réservé à « Par standards ». VALIDÉ (B-T17) le 15 déc. 2026.
         aide: (categories) => `Les tampons de ${categories} que tu as posés pour cet·te étudiant·e, sur ses copies et à l’écran Observer, et ce que tu y as écrit. Tu choisis tes catégories d’observation dans Annotation › Tampons.`,
         aideSansCategorie: 'Ce que tu as noté pour cet·te étudiant·e à l’écran Observer. Pour y compter aussi des tampons, choisis tes catégories d’observation dans Annotation › Tampons.',
         categories: (noms) => noms.length === 1 ? `ta catégorie « ${noms[0]} »`
@@ -70,7 +70,7 @@
         productionInconnue: 'Production retirée',
         aucuneTrace: 'Aucun tampon d’observation pour l’instant, ni sur ses copies ni à l’écran Observer.',
         aucuneCopie: 'Aucun tampon d’observation sur ses copies pour l’instant.',
-        // Lot B (15 déc. 2026), mots PROPOSÉS (TEXTES-2026-12-15-traces-lot-B.md).
+        // Lot B (15 déc. 2026), mots VALIDÉS (TEXTES-2026-12-15-traces-lot-B.md).
         notesEcrites: 'Notes écrites',
         titreNotes: 'Ce que tu as écrit',
         cible: (texte) => `Cible : ${texte}`,

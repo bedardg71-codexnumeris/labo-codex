@@ -42,7 +42,7 @@
  *
  * LE MODE « CRITÈRES », HORS DE « PAR STANDARDS » (15 déc. 2026, lot B des traces d'apprentissage, 1.277 ; consigne
  * plans de travail/CONSIGNE-2026-12-15-traces-lot-B-observer-criteres-1.277.md ; Q6, QB1 à QB3 de Grégoire).
- * Mots PROPOSÉS : plans de travail/TEXTES-2026-12-15-traces-lot-B.md.
+ * Mots VALIDÉS (15 déc. 2026, 12 h 33) : plans de travail/TEXTES-2026-12-15-traces-lot-B.md.
  *   · `ouvrir(ctx)` reçoit `ctx.mode = 'criteres'`, `ctx.ensemble = { id: 'criteres:<groupe-cours>' }` et, pour
  *     `ctx.cibles`, les critères du cours (`CriteresDuCours.lister`). La porte : js/observation-criteres.js.
  *   · L'écran dit « critère » là où il dit « cible ». Un critère de grille n'a pas de sous-critères : aucune rangée
@@ -101,7 +101,7 @@
         tamponsRelus: 'Tes tampons sont à jour.',
         // Retouche du 24 nov. (Grégoire, 18 h 55) : ce qui est déjà inscrit ce jour-là pour cet·te étudiant·e et cette cible.
         dejaInscrit: (noms) => (noms.length ? `Déjà inscrit aujourd’hui\u00a0: ${noms.join(', ')}` : 'Déjà inscrit aujourd’hui.'),
-        // 15 déc. 2026, lot B des traces (1.277) : le mode « critères », hors de « Par standards ». Mots PROPOSÉS
+        // 15 déc. 2026, lot B des traces (1.277) : le mode « critères », hors de « Par standards ». Mots VALIDÉS
         // (TEXTES-2026-12-15-traces-lot-B.md). Chaque mot remplace celui du même nom ci-dessus ; les autres sont communs.
         criteres: Object.freeze({
             intro: 'Choisis un critère. Tu passes ensuite d’un·e étudiant·e à l’autre : touche un tampon, écris une note brève si tu veux.',

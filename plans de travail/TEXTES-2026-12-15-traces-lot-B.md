@@ -1,13 +1,13 @@
-# Textes PROPOSÉS — « Traces d'apprentissage », lot B de la 1.277 (15 déc. 2026)
+# Textes VALIDÉS — « Traces d'apprentissage », lot B de la 1.277 (15 déc. 2026)
 
-Proposés par Claude (Fable). **Aucun n'est validé.** Grégoire les valide, les corrige ou les refuse, un par un ou en bloc.
+Proposés par Claude (Fable), VALIDÉS EN BLOC par Grégoire le 15 déc. 2026 à 12 h 33 (Toronto), tels quels (B-T1 à B-T28).
 Code : `js/observation-criteres.js` (MOTS), `js/observation-cibles.js` (MOTS.criteres), `js/traces-apprentissage.js` (MOTS),
 `index.html` (aide du profil), `js/accompagnement-contenu-terme.js` (glossaire), `js/pack-demo-10.js` (démo).
 Captures : `/mnt/project-files/traces-1.277/` (clair et sombre).
 
 ## La porte, dans Évaluation (QB1)
 
-| N° | Où | Texte proposé |
+| N° | Où | Texte validé |
 |----|----|---------------|
 | B-T1 | Bouton, en-tête de la Liste et bandeau du Tableau de notation | Observer |
 | B-T2 | Infobulle du bouton | Note ce que tu vois en classe ou ce qu’on t’a dit, critère par critère, sans copie. |
@@ -21,7 +21,7 @@ Captures : `/mnt/project-files/traces-1.277/` (clair et sombre).
 Les mots qui ne changent pas (« Observer », « Origine », « Observation », « Conversation », « Tampons d’observation »,
 « Ce que tu as vu », « Passer », « Inscrire et passer au suivant », « Régler mes tampons ») restent ceux de « Par standards ».
 
-| N° | Où | Texte proposé |
+| N° | Où | Texte validé |
 |----|----|---------------|
 | B-T7 | Phrase d'entrée, au choix du critère | Choisis un critère. Tu passes ensuite d’un·e étudiant·e à l’autre : touche un tampon, écris une note brève si tu veux. |
 | B-T8 | Titre de la liste à choisir | Le critère |
@@ -36,7 +36,7 @@ Les mots qui ne changent pas (« Observer », « Origine », « Observation », 
 
 ## Le profil, « Traces d'apprentissage » (QB3 : le texte seul compte et se lit)
 
-| N° | Où | Texte proposé |
+| N° | Où | Texte validé |
 |----|----|---------------|
 | B-T17 | Phrase d'aide sous le titre. ⚠ Remplace T2, validé le 14 déc. | Les tampons de ta catégorie « Opérations » que tu as posés pour cet·te étudiant·e, sur ses copies et à l’écran Observer, et ce que tu y as écrit. Tu choisis tes catégories d’observation dans Annotation › Tampons. |
 | B-T18 | Même phrase, sans aucune catégorie d'observation | Ce que tu as noté pour cet·te étudiant·e à l’écran Observer. Pour y compter aussi des tampons, choisis tes catégories d’observation dans Annotation › Tampons. |
@@ -48,14 +48,14 @@ Les mots qui ne changent pas (« Observer », « Origine », « Observation », 
 
 ## Ailleurs
 
-| N° | Où | Texte proposé |
+| N° | Où | Texte validé |
 |----|----|---------------|
 | B-T24 | Glossaire, « Traces d’apprentissage ». ⚠ Retouche T12, validé le 14 déc. : la parenthèse seulement | … d’une observation en classe ou d’une conversation (à l’écran Observer, avec un tampon ou une note écrite). … |
 | B-T25 | Aide › Profil. ⚠ Retouche T14, validé le 14 déc. : la dernière phrase seulement | Les tampons et les notes écrites inscrits à l’écran Observer s’y ajoutent, en observation et en conversation : en « Par standards », depuis le tableau des cibles ; dans les autres pratiques, depuis Évaluation › Liste ou le Tableau de notation. |
 
 ## La démo (trois observations fictives, B6)
 
-| N° | Étudiant·e fictif·ve, critère, origine | Texte proposé |
+| N° | Étudiant·e fictif·ve, critère, origine | Texte validé |
 |----|----|---------------|
 | B-T26 | DEMO004, Structure, observation, 20 oct. 2025 | En atelier, il annonce son plan avant d’écrire et s’y tient. |
 | B-T27 | DEMO004, Rigueur, conversation, 5 nov. 2025 | Au bureau, il m’explique d’où vient chaque citation ; il lui reste à le montrer dans le texte. |
