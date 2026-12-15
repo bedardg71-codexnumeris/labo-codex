@@ -32,16 +32,18 @@ test('sans rien d’enregistré : les défauts 95 · 90 · 85 et les repères de
     const r = await page.evaluate('(' + LIRE + ')()');
     expect(r.filtres).toContain('A ou C < 85 %');
     expect(r.filtres).toContain('P < 65 %');
-    // La fiche fictive de la capture du 30 oct. : A 84 et C 80 au palier le plus bas, P 68 entre les deux repères.
-    expect(r.pastilles.flat()).toEqual(expect.arrayContaining(['A 84 % R', 'C 80 % R', 'P 68 % J']));
-    // Une seule fiche à P sous le premier repère : 64,9 % depuis la note au dixième (#1076, 9 déc. 2026) ; elle
-    // s'affichait 65 % et passait le repère tant que la note était arrondie à l'unité.
-    expect(r.pastilles.flat().filter((t) => t.startsWith('P') && t.endsWith(' R'))).toEqual(['P 64,9 % R']);
-    expect(r.fond).toHaveLength(3);
-    // A : la première zone (orange brûlé) ferme à 85 %, soit (85 − 30) / 70 de la barre.
-    expect(r.fond[0]).toContain('78.57');
-    // P : la première zone ferme au repère de suffisance, 65 %, soit la moitié de la barre.
-    expect(r.fond[2]).toContain('50%');
+    // La fiche fictive de la capture du 30 oct. : A 84 et C 80 au palier le plus bas, P entre les deux repères.
+    // 14 déc. 2026 (PR 138, #1335) : les notes de la démo réécrites par le moteur ; son P passe de 68 à 66,4 %.
+    expect(r.pastilles.flat()).toEqual(expect.arrayContaining(['A 84 % R', 'C 80 % R', 'P 66,4 % J']));
+    // #1076 (9 déc. 2026) : le repère se compare à la note au dixième, pas arrondie à l'unité. La démo réécrite (PR 138) n'a
+    // plus la fiche à 64,9 % ; le banc vérifie la règle sur toutes les pastilles P : sous 65 %, rouge ; de 65 % au
+    // second repère, jaune ou sans couleur, jamais rouge.
+    const p = r.pastilles.flat().filter((t) => t.startsWith('P ')).map((t) => ({ v: parseFloat(t.slice(2).replace(',', '.')), t }));
+    expect(p.length).toBeGreaterThan(5);
+    for (const { v, t } of p) expect(t.endsWith(' R'), t).toBe(v < 65);
+    // Depuis les lucioles (1.275.0, demande n° 142), la bande n'est plus peinte ; les arrêts du fond (78,57 %, 50 %)
+    // sont jugés au chiffre près par tests/unit/sentinelle-barres-apercu-2026-10-30.test.js (précédent : barres-apercu-axe).
+    expect(r.fond).toEqual(['', '', '']);
 });
 
 test('un réglage enregistré n’est pas réécrit, et tout le suit ; idme figé reste dans l’objet sans être lu', async ({ page }) => {
