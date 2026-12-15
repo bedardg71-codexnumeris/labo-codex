@@ -3,7 +3,7 @@
 15 déc. 2026, session du nuage (Fable). Consigne : `/mnt/project-files/plan-1.276/CONSIGNE-1.276-deux-barres.md` (14 déc.), maquette `MAQUETTE-deux-barres.html`, mode Évaluer.
 
 - Branche : `lot/deux-barres-B-evaluer-2026-12-15`, partie du lot A (`lot/deux-barres-A-annoter-2026-12-15`, commit `d5a7386`, retouches du 15 déc. comprises). PR en brouillon vers la branche du lot A. Aucune fusion, aucune release, aucune mise en ligne.
-- Textes neufs : `plans de travail/TEXTES-2026-12-15-deux-barres.md`, D8 à D19, PROPOSÉS.
+- Textes neufs : `plans de travail/TEXTES-2026-12-15-deux-barres.md`, D8 à D19, VALIDÉS par Grégoire le 14 déc. à 21 h 38 (Toronto), avec D1 à D7.
 - Le lot C (aide et parcours) n'est pas commencé.
 
 ## Ce qui est fait
@@ -34,7 +34,7 @@
 
 ## Choix faits seul (à confirmer)
 
-1. **Ordre de la barre** : la case « Incomplet » passe avant Intégrité (la consigne la mettait entre Intégrité et Jeton), pour que les trois boutons à menu forment une seule bande, comme le dessin demandé le 15 déc. pour la barre d'Annoter.
+1. **Ordre de la barre** : la case « Incomplet » passe avant Intégrité (la consigne la mettait entre Intégrité et Jeton), pour que les trois boutons à menu forment une seule bande, comme le dessin demandé le 15 déc. pour la barre d'Annoter. CONFIRMÉ par Grégoire le 14 déc. à 21 h 38.
 2. Le menu « Statut de la remise » reste caché, comme aujourd'hui (la maquette le montrait dans Paramètres).
 3. Le signal « consignes non transmises » monte en haut de la palette Évaluation.
 4. La disposition ordinaire (non rangée) reste côte à côte, comme avant. L'empilement à droite n'arrive qu'avec « Optimiser ».

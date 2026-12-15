@@ -1,20 +1,20 @@
 # Textes neufs de la 1.276 : Annotation et Paramètres en deuxième barre
 
-Textes visibles ajoutés par les lots de la 1.276, numérotés, à valider en bloc par Grégoire. Ils sont déjà dans le code, marqués ici comme PROPOSÉS tant qu'il n'a pas dit oui.
+Textes visibles ajoutés par les lots de la 1.276, numérotés. **D1 à D19 : VALIDÉS en bloc par Grégoire le 14 déc. 2026 à 21 h 38 (Toronto), tels quels.** Les textes du lot C restent à venir.
 
 Consigne : `/mnt/project-files/plan-1.276/CONSIGNE-1.276-deux-barres.md` (14 déc. 2026).
 
 ## Lot A : Annoter, la deuxième barre (15 déc. 2026)
 
-| N° | Où | Texte proposé | État |
+| N° | Où | Texte | État |
 |---|---|---|---|
-| D1 | Bouton au bout de la barre (icône seule) : infobulle et nom lu par le lecteur d'écran | « Détacher la barre en palette » | proposé |
-| D2 | Premier bouton de la palette Annotation détachée, en mots | « Rattacher à la barre » | proposé |
-| D3 | Dans la barre, à droite de Verrouiller, quand les outils sont détachés | « Outils dans la palette détachée » | proposé |
-| D4 | Bouton Formes : infobulle et nom lu, selon la forme qu'il reprend | « Formes : Cercle [o] », « Formes : Rectangle [r] », « Formes : Polygone » | proposé |
-| D5 | Bouton Lignes : infobulle et nom lu, selon la ligne qu'il reprend | « Lignes : Droite [l] », « Lignes : Pointillée [p] », « Lignes : Ondulée [w] » | proposé |
-| D6 | Bouton de la pastille (infobulle, nom lu) et titre de son menu | « Couleur » | proposé |
-| D7 | Bouton du trait et de sa valeur (infobulle, nom lu) et titre de son menu | « Épaisseur » | proposé |
+| D1 | Bouton au bout de la barre (icône seule) : infobulle et nom lu par le lecteur d'écran | « Détacher la barre en palette » | validé |
+| D2 | Premier bouton de la palette Annotation détachée, en mots | « Rattacher à la barre » | validé |
+| D3 | Dans la barre, à droite de Verrouiller, quand les outils sont détachés | « Outils dans la palette détachée » | validé |
+| D4 | Bouton Formes : infobulle et nom lu, selon la forme qu'il reprend | « Formes : Cercle [o] », « Formes : Rectangle [r] », « Formes : Polygone » | validé |
+| D5 | Bouton Lignes : infobulle et nom lu, selon la ligne qu'il reprend | « Lignes : Droite [l] », « Lignes : Pointillée [p] », « Lignes : Ondulée [w] » | validé |
+| D6 | Bouton de la pastille (infobulle, nom lu) et titre de son menu | « Couleur » | validé |
+| D7 | Bouton du trait et de sa valeur (infobulle, nom lu) et titre de son menu | « Épaisseur » | validé |
 
 Notes :
 
@@ -26,20 +26,20 @@ Mots repris tels quels, sans changement (pour mémoire, rien à valider) : « Ve
 
 ## Lot B : Évaluer, la barre Paramètres (15 déc. 2026)
 
-| N° | Où | Texte proposé | État |
+| N° | Où | Texte | État |
 |---|---|---|---|
-| D8 | Fenêtre de confirmation d'« Effacer la saisie » : titre | « Effacer la saisie de cette évaluation ? » | proposé |
-| D9 | Même fenêtre : message | « Les niveaux, la note, la rétroaction, le mot pour ton étudiant·e et les jetons cochés seront vidés. La grille, l'échelle et la cartouche restent choisies. » | proposé |
-| D10 | Même fenêtre : boutons | « Annuler » et « Effacer » | proposé |
-| D11 | Bouton à menu de la barre : petit nom au-dessus du choix courant ; infobulle et titre du menu | « Intégrité » ; « Intégrité académique » | proposé |
-| D12 | Case de la barre (le panneau du formulaire sans copie garde « Incomplet ; travail en cours ») ; son infobulle | « Incomplet » ; « Sans note ni jeton ; compte comme remis. » | proposé |
-| D13 | Bouton à menu : petit nom ; face quand aucun jeton n'est coché ; infobulle | « Jeton » ; « Aucun » ; « Appliquer un jeton » | proposé |
-| D14 | Bouton à menu : petit nom, infobulle et titre du menu ; face quand aucune grille n'est choisie | « Paramètres » ; « À choisir » | proposé |
-| D15 | Préférences, carte « Outils de saisie » : étiquette, deux choix, phrase d'aide | « Palettes » ; « À droite », « À gauche » ; « Le côté où le bouton « Optimiser l'espace » range les palettes, en Annoter et en Évaluer. La copie prend l'autre côté. » | proposé |
-| D16 | Bouton de la barre du haut, à côté du zoom (icône seule) : infobulle et nom lu, selon l'état | « Optimiser l'espace » ; enfoncé, « Rétablir ma disposition » | proposé |
-| D17 | En-tête de la Rétroaction compacte (icônes seules) : infobulles et noms lus | « Options de la rétroaction », « Régénérer », « Copier la section active », « Copier les 3 sections » | proposé |
-| D18 | Rétroaction compacte : la ligne qui ouvre le champ du mot | « Un mot pour ton étudiant·e » (précédé de « + », puis de « − » une fois ouvert) | proposé |
-| D19 | Palette Évaluation, message d'une copie « Incomplet » (la case n'est plus « dans Paramètres ») | « […] Décoche la case « Incomplet » pour évaluer la copie terminée. » (avant : « Décoche la case dans Paramètres pour évaluer la copie terminée. ») | proposé |
+| D8 | Fenêtre de confirmation d'« Effacer la saisie » : titre | « Effacer la saisie de cette évaluation ? » | validé |
+| D9 | Même fenêtre : message | « Les niveaux, la note, la rétroaction, le mot pour ton étudiant·e et les jetons cochés seront vidés. La grille, l'échelle et la cartouche restent choisies. » | validé |
+| D10 | Même fenêtre : boutons | « Annuler » et « Effacer » | validé |
+| D11 | Bouton à menu de la barre : petit nom au-dessus du choix courant ; infobulle et titre du menu | « Intégrité » ; « Intégrité académique » | validé |
+| D12 | Case de la barre (le panneau du formulaire sans copie garde « Incomplet ; travail en cours ») ; son infobulle | « Incomplet » ; « Sans note ni jeton ; compte comme remis. » | validé |
+| D13 | Bouton à menu : petit nom ; face quand aucun jeton n'est coché ; infobulle | « Jeton » ; « Aucun » ; « Appliquer un jeton » | validé |
+| D14 | Bouton à menu : petit nom, infobulle et titre du menu ; face quand aucune grille n'est choisie | « Paramètres » ; « À choisir » | validé |
+| D15 | Préférences, carte « Outils de saisie » : étiquette, deux choix, phrase d'aide | « Palettes » ; « À droite », « À gauche » ; « Le côté où le bouton « Optimiser l'espace » range les palettes, en Annoter et en Évaluer. La copie prend l'autre côté. » | validé |
+| D16 | Bouton de la barre du haut, à côté du zoom (icône seule) : infobulle et nom lu, selon l'état | « Optimiser l'espace » ; enfoncé, « Rétablir ma disposition » | validé |
+| D17 | En-tête de la Rétroaction compacte (icônes seules) : infobulles et noms lus | « Options de la rétroaction », « Régénérer », « Copier la section active », « Copier les 3 sections » | validé |
+| D18 | Rétroaction compacte : la ligne qui ouvre le champ du mot | « Un mot pour ton étudiant·e » (précédé de « + », puis de « − » une fois ouvert) | validé |
+| D19 | Palette Évaluation, message d'une copie « Incomplet » (la case n'est plus « dans Paramètres ») | « […] Décoche la case « Incomplet » pour évaluer la copie terminée. » (avant : « Décoche la case dans Paramètres pour évaluer la copie terminée. ») | validé |
 
 Notes :
 
