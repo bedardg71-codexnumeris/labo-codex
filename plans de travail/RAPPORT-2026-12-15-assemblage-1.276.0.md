@@ -1,0 +1,85 @@
+# Rapport : verdict WebKit de la 1.276.0 — ARRÊT au balayage, rien n'est parti
+
+Écrit le 15 déc. 2026 vers 12 h 25 (Toronto) par la session Claude Code du Mac, sur le mandat `MANDAT-2026-12-15-assemblage-1.276.0.md`.
+
+**En une ligne** : Vitest est vert ; le balayage large (règle 17) rend **neuf essais rouges deux fois sur deux, hors base, dans sept bancs**, dont un mesuré vert sur `main` dans la même minute. Aucun ne relève de la règle 18. Le verdict complet n'a pas été lancé, `main` n'a pas bougé, rien n'est publié. Le balayage s'est arrêté à 121 bancs sur 184 sur la garde de mémoire (58 % libres).
+
+## 1. Ouverture
+
+| Mesure | Valeur |
+|---|---|
+| Node | v24.18.0 |
+| `origin/main` | `e16c6c335` (attendu `e16c6c3`) |
+| Sommet de `origin/assemblage/1.276.0-2026-12-15` | `29e68ab87` (attendu) |
+| `merge-base --is-ancestor` | réussi |
+| Secteur | oui, batterie à 80 % |
+| Mémoire libre | 88 % à 11 h 19 (Mac redémarré à 11 h 17) |
+| Charge | 96 au redémarrage ; attendue sous 6 (11 h 23) avant le premier passage |
+| Arbre à part | `../labo-codex-1.276.0`, branche locale du même nom, `npm ci` fait |
+
+## 2. Vitest
+
+14 507 / 14 507, 1 083 fichiers, 58,6 s (11 h 23). Les bancs d'équivalence (`banc-equivalence-cumulative-2026-12-04`, `calculs-4a-equivalence`, `pratiques-sans-changer-de-note-2026-12-14`) sont verts.
+
+## 3. Balayage large (règle 17), sous WebKit, un banc à la fois
+
+Liste : 184 bancs (les noms du mandat, plus les 17 fichiers de `tests/integration` touchés par la branche, tous déjà compris dans les noms). **Joués : 121. Non joués : 63** (de `jetons-par-defaut-29-oct` à la fin de l'ordre alphabétique, dont tous les `nous-faisons-*`, les `palette-*` et les `parcours-*`). Durée cumulée : 49 min. Mémoire libre : 84 % au départ, 58 % à l'arrêt ; `je-regarde-lire-ta-classe` a coûté 11 points à lui seul (72 → 61 %).
+
+Compte des 121 bancs : 108 verts, 13 avec au moins un essai rouge. Par essai : 9 rouges hors base, 8 rouges connus de la base, 9 verts au second essai hors base, 1 vert au second essai connu.
+
+### 3.1 Les neuf rouges hors base (rouges deux fois sur deux)
+
+| n° | Banc › essai | Ce que le banc dit | Sur `main` |
+|---|---|---|---|
+| 1 | `bareme-3-evaluer` › 700 px · le barème à l'évaluation | Le clic sur la tranche `TR_3` du barème n'aboutit pas en 30 s : la zone de texte `#retroactionFinale1` de la palette `#travaux-palette-eval-retro` (ouverte en haut à droite, 12 px) reçoit le pointeur à la place du bouton | **Vert, mesuré** à 11 h 33 sur `e16c6c335` (4,5 s) |
+| 2 | `bulle-et-bandeau-2026-11-23` › « Ton trimestre » à 1180 × 820 | Nombre de flèches : 5 au lieu de 6 | Absent des rouges du verdict de la 1.275.0 |
+| 3 | `bulle-et-bandeau-2026-11-23` › « Ton trimestre » à 820 × 1180 | Même erreur | Idem |
+| 4 | `bulle-sur-telephone-2026-11-09` › le filet, fenêtre courte | `bulleDefile` vrai au lieu de faux : la bulle défile, alors que seul son texte doit défiler | Idem |
+| 5 | `demo-par-standards-2026-11-22` › A · 1180 × 900 | Étape 1 : aucune flèche posée sur `#v2-codeCours` (pointes à 169, 309 et 585 px de la cible) | Idem (rouge en Chromium sur `main` à une autre étape, selon le mandat) |
+| 6 | `deux-temps-modelisation-2026-11-12` › la modélisation de « Mettre ta classe en place » | Même erreur, mêmes distances | Idem |
+| 7 | `je-regarde-cours-2026-11-19` › sept bulles en trois temps (1180 × 820) | Même erreur (169, 309, 573 px) | Idem |
+| 8 | `je-regarde-evaluer-2026-11-18` › B · 820 × 1180 | Premier essai : aucun cours en base après la remise à neuf (0 au lieu de 1) ; second essai : étape 5.8, aucune flèche posée sur `#dissection-constats` | Idem |
+| 9 | `icone-i-sans-infobulle-du-conteneur-2026-12-04` › l'icône « i » de note-apprentissage, à la souris | L'infobulle attendue (`#tooltip-bulle.tooltip-visible`) ne paraît pas | Idem |
+
+**Fait** : le rouge n° 1 est mesuré rouge sur la branche et vert sur `main`, dans la même minute, même Mac.
+**Inférence** (non mesurée) pour les n° 2 à 9 : aucun ne figure parmi les 22 rouges du verdict complet de la 1.275.0 joué ce matin (jeton `cdefca66`, 2 178 essais, 22 rouges tous connus), donc ils étaient verts sur le contenu de `main`. Je ne les ai pas rejoués sur `main` : la mémoire était déjà à la garde.
+
+### 3.2 Lecture, par point d'attention du mandat
+
+- **Point (b), en-tête resserré** : les n° 2, 3, 5, 6, 7 et la seconde erreur du n° 8 sont des flèches qui manquent ou qui ne touchent pas leur cible, et le n° 4 un défilement de bulle. C'est la famille que le mandat demande d'arrêter sans retouche du code. Trois bancs rendent la même mesure (169, 309, 585 px) à la même étape 1 sur le même champ `#v2-codeCours` : une seule cause est probable (inférence), du côté du calcul de place des flèches (`EnteteCompacte.basDuHaut()` lu par `parcours-moteur.js`).
+- **Point (a), boutons déplacés** : le n° 1 n'est pas un bouton cherché à son ancienne place. C'est une palette qui en recouvre une autre à 700 px de large : la géométrie d'Évaluer du lot B (Rétroaction compacte). Hors règle 18.
+- **n° 9** : non analysé. Le banc touche les infobulles, pas les lots nommés ; cause à chercher.
+- **Point (c)** : `nous-faisons-recevoir` n'a pas été joué (au-delà de l'arrêt).
+
+### 3.3 Rouges connus de la base (8 essais, rien à faire)
+
+`aide-lot-2c-bis-1152` (1), `demo-deja-ouverte-troisieme-groupe-2026-11-23` (1), `je-regarde-commentaires-2026-11-22` (2), `je-regarde-lire-ta-classe-2026-11-22` (2), `je-regarde-recevoir-2026-11-17` (2).
+
+### 3.4 Verts au second essai, hors base (9 essais, à surveiller, non bloquants seuls)
+
+`entree-demo-2026-11-30` (4 ; trois de ces essais étaient déjà au second essai au verdict de la 1.275.0), `aide-exporter-archiver-893` (1 ; déjà au second essai au balayage de la 1.275), `bouton-de-bulle-ne-saute-pas-2026-11-10` (1), `critere-algorithmique-palette` iPad portrait (1), `evaluation-lot-2026-11-27` (1), `evaluer-868-avec-ou-sans-copie` (1).
+
+## 4. Verdict complet
+
+**Non lancé.** Un rouge du balayage se traite avant le verdict (mandat, § 3) ; aucun des neuf ne relève de la règle 18 (1 : aucun n'est rouge sur `main` ; 2 : aucun n'est une retouche de banc seule, ce sont des positions et des recouvrements dans l'application).
+
+## 5. Délégation (règle 18)
+
+Aucun cas traité. Aucune retouche de banc, aucune entrée à la base, aucun fichier servi modifié.
+
+## 6. Mise en ligne
+
+**Rien n'est parti.** `origin/main` reste à `e16c6c335` (1.275.0). Les demandes n° 144, 145 et 146 restent ouvertes.
+
+## 7. Recommandation
+
+1. Corriger d'abord la famille des flèches (n° 2 à 8) : elle touche les parcours de démonstration aux deux tailles d'iPad, l'endroit même qui a fait retirer la demande n° 140 de la 1.275.0. Le choix entre corriger et retirer une seconde fois l'en-tête resserré revient à Grégoire.
+2. Juger le n° 1 : à 700 px, la palette Rétroaction s'ouvre par-dessus le barème. Soit sa place d'ouverture change à cette largeur, soit le banc ouvre le barème autrement ; le second cas touche un sens fixé et remonte aussi.
+3. Chercher la cause du n° 9.
+4. Au prochain passage : redémarrer le Mac, puis jouer d'abord les 63 bancs restants (les `parcours-*` et `nous-faisons-*` éprouvent le même mécanisme), avant tout verdict.
+
+## 8. Ce que la session a fait sur le Mac
+
+- Arbre `../labo-codex-1.276.0` créé (branche locale `assemblage/1.276.0-2026-12-15`).
+- Outils et journaux, hors dépôt : `~/Library/Caches/labo-codex-verdict/assemblage-1.276.0/` (`balayage.tsv`, `journaux/`, `situes.txt`, `situer.mjs`).
+- Un écart à la consigne « tout au premier plan » : le sixième appel du balayage a dépassé les dix minutes de l'outil (`je-regarde-commentaires`, 2 min 36, puis `je-regarde-lire-ta-classe`, 2 min 34, en fin d'appel) et a fini en arrière-plan ; je l'ai attendu au premier plan sans rien lancer d'autre. Les résultats sont entiers.
