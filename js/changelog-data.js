@@ -21,8 +21,8 @@
 
     var CHANGELOG = [
         {
-            // 1.275 (14 déc. 2026 : demandes n° 135 à 143, réunies à l'assemblage du 14 déc.)
-            // Titre et huit lignes PROPOSÉS par le fil « Assembler la version 1.275.0 », à valider par Grégoire.
+            // 1.275 (14 déc. 2026 : demandes n° 135 à 139 et 141 à 143, réunies à l'assemblage du 14 déc. ; la n° 140, l'en-tête resserré, retirée au verdict)
+            // Titre et huit lignes validés par Grégoire le 14 déc. 2026 à 18 h 38 ; la ligne de l'en-tête resserré retirée avec la demande n° 140.
             version: '1.275',
             couleur: 'vert',
             titre: 'Les traces d’apprentissage au profil, et un service d’orthopédagogie dans la démo',
@@ -33,7 +33,6 @@
                 'Démo&nbsp;: un service d’orthopédagogie fictif, déjà rempli (codes, séances, copies relevées), s’ouvre aussi depuis la vue d’orthopédagogie. Les notes de la démo sont celles que le calcul donne.',
                 'Accueil&nbsp;: chaque ligne d’«&nbsp;En attente&nbsp;» donne le temps estimé d’après ton rythme de travail, avec le total.',
                 'Préparer et l’accueil de la vue simple montrent la barre d’étapes du trimestre&nbsp;: où tu en es, et un clic mène à l’étape.',
-                'L’en-tête se resserre quand tu fais défiler la page.',
                 'Suivi du groupe&nbsp;: chaque étudiant·e est une luciole, colorée selon sa place sur la bande&nbsp;; les étudiant·es suivi·es portent un anneau.'
             ]
         },
