@@ -60,6 +60,8 @@ pseudo-ensemble `criteres:<groupe-cours>`. Le registre `docs/DATA-OWNERSHIP.md` 
 2. **Le groupe-cours** est celui de `groupeCoursActif` (la règle des jetons, #1043), à défaut le cours actif. Le profil et
    l'export lisent les observations de TOUS les groupes-cours du cours actif. Le lot C (C1) devra lire de la même façon.
 3. **La carte « Ce que tu as écrit » est toujours dépliée**, sous le tableau du trimestre.
+   ↻ **Tranché par Grégoire le 15 déc. à 13 h 19 (Toronto) : repliable.** Fait : un `<details>` natif, sans script, le
+   nombre de notes au titre. Dépliée d'office (supposé : QB3 veut le texte lisible).
 4. **Sans catégorie d'observation**, la section du profil se montre quand même dès qu'une observation existe, et l'export
    émet `hors_copie` sans la liste des tampons.
 5. **Le bouton « Observer » du Tableau de notation** ne paraît qu'en vue étendue, avec les autres gestes du bandeau.
@@ -80,6 +82,12 @@ pseudo-ensemble `criteres:<groupe-cours>`. Le registre `docs/DATA-OWNERSHIP.md` 
 - **Vitest complet, deux fois après les dernières retouches** : 1 084 fichiers, 14 536 essais, tous verts (139 s).
   Banc du lot : `tests/unit/sentinelle-traces-lot-b-observer-criteres-1-277.test.js`, 32 essais (B-CC, B-OB, B-NR, B-NC,
   B-PR, B-EX, B-DA, B-CX).
+- ⚠ **Un rouge ATTENDU depuis le commit** (mesuré le 15 déc. à 13 h 22, après coup) : `sentinelle-825-ouverture-immuable`,
+  « pack-demo-10.js et heic-worker.js sont ceux de la dernière release ». Le lot touche `js/pack-demo-10.js` (B6) et ne
+  fait pas de release : le banc compare les COMMITS à la dernière release, il était donc vert tant que rien n'était
+  commité (les 14 536 verts ci-dessus), et rouge depuis (14 535 sur 14 536). Il se lève à l'assemblage, par la release
+  de la 1.277. Non contourné, non « réparé » à la main. Dans ce clone du nuage, aucun hook pre-push n'est installé : le
+  push est passé sans jugement.
 - **En chemin**, la première passe complète a rendu cinq rouges, tous corrigés : la démo déjà ouverte (49 inscriptions
   attendues, 52), trois variables nommées `cle` (#642), une classe CSS sans règle (#679), le cliquet de complexité (423
   pour 422, ramené à 421 par un découpage).

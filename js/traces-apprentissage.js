@@ -436,7 +436,10 @@
             + b.notes.map(n => `<li class="ta-note-ecrite"><span class="ta-note-tete"><span class="ta-note-date">${esc(_dateLisible(n.date))}</span>`
                 + ` <span class="ta-note-origine">${esc(n.origine === 'conversation' ? MOTS.conversation : MOTS.observation)}</span></span>`
                 + `<span class="ta-note-texte">${esc(n.texte)}</span></li>`).join('') + '</ul>').join('');
-        return `<div class="profil-carte"><h4 class="ta-sous-titre">${esc(MOTS.titreNotes)}</h4>${corps}</div>`;
+        // Repliable (Grégoire, 15 déc. 2026, 13 h 19) : un <details> natif, sans script. Dépliée d'office (SUPPOSÉ) : QB3 veut
+        // le texte lisible ; le nombre de notes reste au titre quand la carte est repliée.
+        return `<details class="profil-carte ta-notes-carte" open><summary class="ta-sous-titre ta-notes-resume">${esc(MOTS.titreNotes)}`
+            + ` <span class="ta-notes-nombre">(${traces.notes.length})</span></summary>${corps}</details>`;
     }
 
     /**

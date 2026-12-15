@@ -134,3 +134,32 @@
 .ta-note-date {
     font-weight: 600;
 }
+
+/* La carte « Ce que tu as écrit » se replie (15 déc. 2026) : <details> natif ; le titre est la cible, 44 px au moins. */
+.ta-notes-carte {
+    display: block;
+}
+.ta-notes-resume {
+    cursor: pointer;
+    font-weight: 700;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    list-style: none;
+    margin: 0;
+}
+.ta-notes-resume::-webkit-details-marker {
+    display: none;
+}
+.ta-notes-resume::before {
+    content: "▸";
+    color: var(--texte-secondaire);
+}
+.ta-notes-carte[open] > .ta-notes-resume::before {
+    content: "▾";
+}
+.ta-notes-nombre {
+    font-weight: 400;
+    color: var(--texte-secondaire);
+}

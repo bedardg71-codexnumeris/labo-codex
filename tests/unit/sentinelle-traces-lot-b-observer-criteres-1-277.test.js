@@ -462,6 +462,10 @@ describe('B-PR · le profil : sous le critère CHOISI, la note écrite comptée 
         expect([...d.querySelectorAll('.ta-critere')].map(x => x.textContent)).toEqual(['Critère : Structure', 'Critère : Rigueur', 'Sans critère']);
         expect(d.querySelectorAll('.ta-notes-compte')).toHaveLength(3);
         expect(d.querySelector('.ta-notes-compte').textContent).toContain('Notes écrites');
+        // Repliable (Grégoire, 15 déc. 2026) : un <details> natif, déplié d'office, le nombre de notes au titre.
+        const carte = d.querySelector('details.ta-notes-carte');
+        expect(carte.hasAttribute('open')).toBe(true);
+        expect(carte.querySelector('summary').textContent).toMatch(/^Ce que tu as écrit \(\d+\)$/);
         const titres = [...d.querySelectorAll('.ta-notes-critere')].map(x => x.textContent);
         expect(titres).toEqual(['Critère : Structure', 'Critère : Rigueur', 'Cible : Lire un texte']);
         const premiere = d.querySelector('.ta-note-ecrite');
