@@ -593,8 +593,10 @@
         return u;
     }
 
-    /** La hauteur de l'en-tête collant : ce qui est dessous est caché par lui. */
+    /** La hauteur de l'en-tête collant : ce qui est dessous est caché par lui. Depuis #1239 (1.275.0), les onglets et la
+     *  bande du groupe collent aussi sous la bande du haut : `EnteteCompacte.basDuHaut` les compte. */
     function hautEntete() {
+        if (window.EnteteCompacte && typeof window.EnteteCompacte.basDuHaut === 'function') return window.EnteteCompacte.basDuHaut();
         var e = document.querySelector('header.entete');
         if (!e) return 0;
         var r = e.getBoundingClientRect();

@@ -1030,7 +1030,8 @@
         var cases = casesDeLExemple();
         if (cases.length < 2) return;
         var entete = document.querySelector('header.entete');
-        var haut = entete ? Math.max(0, entete.getBoundingClientRect().bottom) : 0;
+        var haut = (window.EnteteCompacte && window.EnteteCompacte.basDuHaut) ? window.EnteteCompacte.basDuHaut()   // #1239 : ce qui colle dessous aussi
+            : (entete ? Math.max(0, entete.getBoundingClientRect().bottom) : 0);
         var dehors = cases.some(function (c) { var r = c.getBoundingClientRect(); return r.top < haut || r.bottom > window.innerHeight; });
         if (dehors) cases[1].scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' });
     }

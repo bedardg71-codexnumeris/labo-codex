@@ -988,7 +988,8 @@
             if (immobile < 2) { setTimeout(tour, 100); return; }
             var r = menu.getBoundingClientRect();
             var entete = document.querySelector('header.entete');
-            var haut = entete ? Math.max(0, entete.getBoundingClientRect().bottom) : 0;
+            var haut = (window.EnteteCompacte && window.EnteteCompacte.basDuHaut) ? window.EnteteCompacte.basDuHaut()   // #1239 : ce qui colle dessous aussi
+                : (entete ? Math.max(0, entete.getBoundingClientRect().bottom) : 0);
             if (r.top < haut + 16 || r.bottom > window.innerHeight - 16) menu.scrollIntoView({ behavior: 'auto', block: 'center' });
         })();
     }

@@ -137,11 +137,32 @@ function demarrer() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
 else demarrer();
 
+/**
+ * Le bas de ce qui couvre le haut de l'écran : la bande du haut et, à la suite, ce qui colle sous elle (onglets, bande
+ * du groupe, rangée de l'orthopédagogie), en px depuis le haut de l'écran. Pour qui pose quelque chose « sous
+ * l'en-tête » (bulles et flèches des parcours, panneau d'assistance) : depuis #1239, la bande du haut n'est plus seule
+ * à coller (verdict de la 1.275.0 : à 820 × 1180, les points amenés sous la bande seule restaient sous les onglets
+ * collés, et la bulle n'y traçait aucune flèche). Une partie qui a défilé hors de l'écran ne compte pas.
+ */
+function basDuHaut() {
+    let bas = 0;
+    ['header.entete', '.entete-bas', '.entete-rangee-sections', '#ortho-sous-navigation'].forEach(function (sel) {
+        const el = document.querySelector(sel);
+        if (!el) return;
+        const d = getComputedStyle(el).display;
+        if (d === 'none' || d === 'contents') return;
+        const r = el.getBoundingClientRect();
+        // À la suite de ce qui est déjà compté (à 2 px près), et visible en partie.
+        if (r.height > 0 && r.top <= bas + 2 && r.bottom > bas) bas = r.bottom;
+    });
+    return Math.max(0, bas);
+}
+
 /** Vrai tant qu'une décision de la bande est en suspens (une image demandée, ou la fin d'un défilement attendue). */
 function enAttente() {
     return attente !== 0 || report !== 0;
 }
 
-window.EnteteCompacte = { mesurer: mesurer, appliquer: appliquer, enAttente: enAttente };
+window.EnteteCompacte = { mesurer: mesurer, appliquer: appliquer, enAttente: enAttente, basDuHaut: basDuHaut };
 
 })();
