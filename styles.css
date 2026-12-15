@@ -1618,9 +1618,12 @@ body.entete-compacte .bulles-container {
     display: none;
 }
 
-/* Pendant un parcours guidé (`parcours-actif`, posée par le moteur des parcours), seule la bande du haut colle, et
-   js/entete-compacte.js ne la resserre pas : les bulles et leurs flèches gardent la place d'avant #1239 (assemblage de
-   la 1.276.0 : à 1180 × 820, 156 px collés laissaient des champs et des boutons visés hors de l'écran). */
+/* Pendant un parcours guidé (`parcours-actif`, posée par le moteur des parcours), rien ne colle, comme avant #1239 :
+   jusque-là, `overflow-x: hidden` sur html et body empêchait même la bande du haut de coller (bloc ci-dessus), et les
+   bulles, leurs flèches et leurs bancs sont réglés sur cette page qui défile entière. Assemblage de la 1.276.0 : à
+   1180 × 820, 84 à 188 px collés laissaient des champs et des boutons visés hors de l'écran. js/entete-compacte.js ne
+   resserre rien quand la bande ne colle pas. */
+body.parcours-actif .entete,
 body.parcours-actif .entete-bas,
 body.parcours-actif .entete-ortho-sous,
 body.parcours-actif .entete-rangee-sections {

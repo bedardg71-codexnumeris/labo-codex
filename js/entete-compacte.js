@@ -75,8 +75,8 @@ function appliquer() {
     const entete = document.querySelector('header.entete');
     const y = window.scrollY || document.documentElement.scrollTop || 0;
     const actif = body.classList.contains(CLASSE);
-    // Pendant un parcours guidé (`parcours-actif`, posée par le moteur), la bande reste ouverte et seule elle colle
-    // (styles.css) : les bulles et leurs flèches gardent la place qu'elles avaient avant #1239.
+    // Pendant un parcours guidé (`parcours-actif`, posée par le moteur), rien ne colle (styles.css) et la bande reste
+    // ouverte : les bulles et leurs flèches gardent la place qu'elles avaient avant #1239.
     const voulu = !!entete && colle(entete) && !body.classList.contains(CLASSE_PARCOURS)
         && (actif ? y > SEUIL_SORTIE : y > SEUIL_ENTREE);
     if (!actif && entete) hauteurOuverte = entete.offsetHeight;
@@ -157,7 +157,7 @@ else demarrer();
  * et pour la place qu'elle prendra une fois collée, même encore plus bas dans la page : juste après un saut en haut,
  * la bande reste resserrée le temps que le défilement finisse et les onglets sont encore sous sa marge (mesuré,
  * parcours 7, étape 7). Une partie qui ne colle pas défile avec la page : elle ne couvre rien. Pendant un parcours,
- * rien ne colle sous la bande (styles.css, `parcours-actif`) : le compte redevient celui d'avant #1239.
+ * rien ne colle (styles.css, `parcours-actif`) : le compte redevient celui d'avant #1239.
  */
 function basDuHaut() {
     const entete = document.querySelector('header.entete');
