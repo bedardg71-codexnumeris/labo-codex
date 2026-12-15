@@ -40,7 +40,10 @@ const immobile = (page) => page.evaluate(() => new Promise((fin) => {
     const tour = () => {
         const p = document.getElementById('planif-palette'), b = p.getBoundingClientRect();
         const ici = [b.top, b.bottom, b.left, scrollY, p.style.maxHeight].join(',');
-        calmes = ici === avant ? calmes + 1 : 0;
+        // ↻ Assemblage de la 1.276.0 : après un défilement que la page n'a pas fait à la main, la bande attend 150 ms
+        // (plus que huit images) avant de se resserrer ; tant que sa décision est en suspens, rien n'est immobile.
+        const enSuspens = !!(window.EnteteCompacte && window.EnteteCompacte.enAttente());
+        calmes = ici === avant && !enSuspens ? calmes + 1 : 0;
         avant = ici;
         if (calmes >= 8) fin(); else requestAnimationFrame(tour);
     };
