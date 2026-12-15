@@ -1618,6 +1618,18 @@ body.entete-compacte .bulles-container {
     display: none;
 }
 
+/* Ce qui colle n'est jamais l'ancre du défilement. Assemblage de la 1.276.0, WebKit (Mac) : au resserrement, la page
+   défilait de +32 px de plus que la marge posée par js/entete-compacte.js (y 636 → 668) et le contenu sautait sous la
+   souris immobile (bulles du titre et de la palette d'« Apporter mon matériel » perdues). Inférence : WebKit prenait
+   pour ancre un élément collé, dont `top` change avec la bande, et « corrigeait » un déplacement qui n'en était pas un. */
+header.entete,
+.entete-bas,
+.entete-ortho-sous,
+.entete-rangee-sections,
+#ortho-sous-navigation {
+    overflow-anchor: none;
+}
+
 /* Pendant un parcours guidé (`parcours-actif`, posée par le moteur des parcours), rien ne colle, comme avant #1239 :
    jusque-là, `overflow-x: hidden` sur html et body empêchait même la bande du haut de coller (bloc ci-dessus), et les
    bulles, leurs flèches et leurs bancs sont réglés sur cette page qui défile entière. Assemblage de la 1.276.0 : à
