@@ -225,3 +225,36 @@ Rouges connus joués dans cette passe : `parcours-8-commentaires` (1), `pied-de-
 ## Q5. Verdict, délégation, mise en ligne
 
 Verdict complet **non lancé** : deux rouges hors base, verts sur `main` (mesurés à 12 h 57 et 14 h 25), qui ne relèvent pas de la règle 18. Aucun cas de délégation traité. `origin/main` = `3aa94b7f7`, inchangé. Demandes n° 144 à 146 ouvertes.
+
+---
+
+# Expérience de 17 h 20 : qui fait bouger la page après un défilement (consigne de Grégoire, rien n'est corrigé)
+
+WebKit, Mac, mémoire libre 54 % (stable pendant toute l'expérience). Code de `cde3f2f05` (arbre à `d71938e36`, le rapport seul en plus) ; `51a1e304f` dans un arbre détaché `../labo-codex-1.276.0-sans-entete`. Scripts hors dépôt : `poser-mesure.py`, `mesure-icone.mjs` (dossier du verdict).
+
+## E1. Scène de « Copier tout » : `ouvrir()` du banc, 1180 × 820, au doigt, puis `window.scrollTo(0, 45)`, `scrollY` à chaque image pendant 400 ms (25 images)
+
+| Condition | `overflow-x` html/body | `overflow-anchor` | En-tête | Essai 1 | Essai 2 |
+|---|---|---|---|---|---|
+| (a) `cde3f2f05` | clip / clip | auto | relative | 45 à 13 ms, **192 à 39 ms** | 45 à 11 ms, **192 à 38 ms** |
+| (b) `51a1e304f`, sans l'en-tête resserré | hidden / hidden | auto | sticky | 45, reste à 45 | 45, reste à 45 |
+| (c) `cde3f2f05` + `overflow-anchor: none` | clip / clip | none | relative | 45, reste à 45 | 45, reste à 45 |
+| (d) `cde3f2f05` + `overflow-x: hidden !important` | hidden / hidden | auto | relative | 45 à 11 ms, **192 à 25 ms** | 45 à 1 ms, **192 à 20 ms** |
+
+Dans les quatre conditions : document de 1 012 px, défilement maximal 192 px, `entete-compacte` absent, hauteur du document inchangée après.
+
+## E2. `icone-i` : la suite de gestes du banc (horloge tenue, survol de l'icône, 800 ms d'horloge, survol du titre), 1180 × 820
+
+Au survol du titre, la page va chaque fois à y = 636, titre à 188 px. Ensuite :
+
+| Condition | Essai 1 | Essai 2 |
+|---|---|---|
+| (a) `cde3f2f05` | à 180 ms : `entete-compacte`, **y = 668, titre à 154 px**, le titre perd la souris, **pas de bulle** | à 150 ms : `entete-compacte`, y reste 636, titre à 186 px, **bulle visible** |
+| (c) + `overflow-anchor: none` | `entete-compacte` à 150 ms, y reste 636, titre à 186 px, **bulle visible** | idem (180 ms), **bulle visible** |
+| (d) + `overflow-x: hidden !important` | à 180 ms : **y = 668, titre à 154 px**, **pas de bulle** ; l'en-tête ne colle plus (son bas à −552 px) | idem, **pas de bulle** |
+
+## E3. Ce que ça dit
+
+**Faits** : le second mouvement (45 → 192 ; 636 → 668) disparaît avec `overflow-anchor: none`, quatre essais sur quatre, et n'existe pas sur `51a1e304f`. `overflow-x: hidden` ne l'empêche pas et défait le collage de l'en-tête. En (a), le saut d'`icone-i` n'arrive qu'une fois sur deux dans cette expérience ; au banc il a été rouge deux fois sur deux, à chaque passage.
+**Inférence** : c'est l'ancrage du défilement de WebKit qui pousse la page, et il s'est mis à agir quand `overflow-x` est passé de `hidden` à `clip` avec l'en-tête resserré. Sur la scène de « Copier tout », l'en-tête n'est ni collant ni resserré quand la page file : la règle de `c4dd79619` (« ce qui colle n'est jamais l'ancre ») ne peut pas la couvrir.
+**Non mesuré** : `materiel-aide` dans ces conditions.
