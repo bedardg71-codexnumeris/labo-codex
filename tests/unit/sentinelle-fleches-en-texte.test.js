@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tranche } from './_helpers/tranche.js';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -54,7 +55,7 @@ describe('↔ et ↕ s’affichent en texte, jamais en emoji', () => {
 
     it('les Extrémités de la palette Annotation ne portent plus aucune flèche en caractère', () => {
         const source = readFileSync(path.join(racine, 'js', 'travaux-outils.js'), 'utf8');
-        const table = source.slice(source.indexOf('const MODES_POINTES = ['), source.indexOf('];', source.indexOf('const MODES_POINTES = [')));
+        const table = tranche(source, 'const MODES_POINTES = [', '];');
         expect(table).toContain("val: 'double'");
         expect(table).not.toMatch(/[←→↔—]|\\u219[0-5]|\\u2014/);
     });
