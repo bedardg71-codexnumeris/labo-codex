@@ -44,10 +44,18 @@ describe('↔ et ↕ s’affichent en texte, jamais en emoji', () => {
         expect(fichiers.flatMap(fautives)).toEqual([]);
     });
 
-    // ↔ et ↕ des en-têtes de palettes sont retirés le 2 nov. 2026 (consigne « une même famille ») : reste la double
-    // pointe des Extrémités, dans la palette Annotation (son bouton et sa bulle).
+    // ↔ et ↕ des en-têtes de palettes sont retirés le 2 nov. 2026 (consigne « une même famille ») ; la double pointe des
+    // Extrémités, dernière flèche de la palette Annotation, est DESSINÉE depuis le 15 déc. 2026 : sur l'iPad, elle sortait
+    // encore en emoji malgré son sélecteur (Grégoire). Reste une flèche à l'écran, dans les Nouvelles.
     it('témoin : le banc voit bien les flèches qu’il juge', () => {
+        const source = readFileSync(path.join(racine, 'js', 'changelog-data.js'), 'utf8');
+        expect(source.match(/\\u2194\\uFE0E/g).length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('les Extrémités de la palette Annotation ne portent plus aucune flèche en caractère', () => {
         const source = readFileSync(path.join(racine, 'js', 'travaux-outils.js'), 'utf8');
-        expect(source.match(/\\u2194\\uFE0E/g).length).toBeGreaterThanOrEqual(2);
+        const table = source.slice(source.indexOf('const MODES_POINTES = ['), source.indexOf('];', source.indexOf('const MODES_POINTES = [')));
+        expect(table).toContain("val: 'double'");
+        expect(table).not.toMatch(/[←→↔—]|\\u219[0-5]|\\u2014/);
     });
 });

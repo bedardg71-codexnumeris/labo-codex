@@ -2438,11 +2438,16 @@
         return html + '</div>';
     }
 
+    // Les quatre extrémités, dessinées (15 déc. 2026) : en caractères, « ↔ » sortait en emoji sur l'iPad, d'une autre main
+    // que « ← » et « → » (Grégoire). Même trait pour les quatre, 1,5, dans la couleur du texte.
+    const _iconePointes = (traces) => '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/>' + traces + '</svg>';
+    const POINTE_GAUCHE = '<path d="M8 8l-4 4 4 4"/>';
+    const POINTE_DROITE = '<path d="M16 8l4 4-4 4"/>';
     const MODES_POINTES = [
-        { val: 'debut', label: '\u2190', nom: 'D\u00e9but', titre: 'Pointe au d\u00e9but (\u2190)' },
-        { val: 'double', label: '\u2194\uFE0E', nom: 'Double', titre: 'Double pointe (\u2194\uFE0E)' },
-        { val: 'fin', label: '\u2192', nom: 'Fin', titre: 'Pointe \u00e0 la fin (\u2192)' },
-        { val: 'aucune', label: '\u2014', nom: 'Aucune', titre: 'Aucune pointe (\u2014)' }
+        { val: 'debut', label: _iconePointes(POINTE_GAUCHE), nom: 'D\u00e9but', titre: 'Pointe au d\u00e9but' },
+        { val: 'double', label: _iconePointes(POINTE_GAUCHE + POINTE_DROITE), nom: 'Double', titre: 'Double pointe' },
+        { val: 'fin', label: _iconePointes(POINTE_DROITE), nom: 'Fin', titre: 'Pointe \u00e0 la fin' },
+        { val: 'aucune', label: _iconePointes(''), nom: 'Aucune', titre: 'Aucune pointe' }
     ];
 
     /** Le contenu de la version compacte (ébauche validée du 31 oct. 2026, `EBAUCHE-2026-10-31-palette-annotation.dc.html`). */
