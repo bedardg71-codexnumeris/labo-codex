@@ -22,7 +22,7 @@ const lire = (page, id) => page.evaluate((id) => {
 }, id);
 
 test('les trois en-têtes ont le même ordre', async ({ page }) => {
-    await ouvrirCopie(page);
+    await ouvrirCopie(page, null, { barreDetachee: true });
     await page.evaluate(() => {
         if (!document.getElementById('travaux-palette-tampons')) window.travauxOutils.togglePaletteAutocollants();
         if (!document.getElementById('travaux-palette-erreurs-fr')) window.travauxOutils.togglePaletteErreursFrancais();

@@ -608,19 +608,20 @@
        LAYOUT ANNOTATION (palettes flottantes)
        =============================== */
 
-    function creerLayoutAnnotation(options) {
-        options = options || {};
-        const conteneurDocId = options.conteneurDocId || 'travaux-conteneur-document';
+    /** Les outils d'Annoter dans la deuxième barre (ou sa palette détachée). Rend false s'ils y étaient déjà. */
+    function _monterDeuxiemeBarre(conteneurDoc, barreOutils) {
+        const dejaMonte = travauxOutils.estBarreAnnotationDetachee()
+            ? !!conteneurDoc.querySelector('#travaux-palette-flottante') && !!barreOutils.firstElementChild
+            : !!barreOutils.querySelector('#travaux-barre2-annoter');
+        if (dejaMonte) return false;
+        travauxOutils.monterOutilsAnnotation();
+        return true;
+    }
 
-        const conteneurDoc = document.getElementById(conteneurDocId);
-        if (!conteneurDoc) return;
-
-        // Ne pas recréer si la palette annotation existe déjà
-        if (conteneurDoc.querySelector('#travaux-palette-flottante')) return;
-
+    /** La palette Annotation flottante, par-dessus le canevas, en haut à gauche (Modélisation). Rend false si elle y était déjà. */
+    function _poserPaletteAnnotation(conteneurDoc) {
+        if (conteneurDoc.querySelector('#travaux-palette-flottante')) return false;
         const zoneCanvas = conteneurDoc.querySelector('#travaux-zone-canvas') || conteneurDoc;
-
-        // --- Palette Annotation (flottante par-dessus le canvas, top-left) ---
         const paletteDiv = document.createElement('div');
         paletteDiv.innerHTML = travauxOutils.genererHTMLPalette();
         const paletteEl = paletteDiv.firstElementChild;
@@ -630,13 +631,29 @@
         travauxOutils.configurerDragPalette(paletteEl, zoneCanvas);
 
         // Bouton réglages annotation (click direct — le dispatcher ne traverse pas le canvas overlay)
-        const btnReglagesAnnot = document.getElementById('travaux-btn-reglages-annotation');
+        const btnReglagesAnnot = paletteEl.querySelector('#travaux-btn-reglages-annotation');
         if (btnReglagesAnnot) {
             btnReglagesAnnot.addEventListener('click', function(e) {
                 e.stopPropagation();
                 travauxOutils.afficherRaccourcis();
             });
         }
+        return true;
+    }
+
+    function creerLayoutAnnotation(options) {
+        options = options || {};
+        const conteneurDocId = options.conteneurDocId || 'travaux-conteneur-document';
+
+        const conteneurDoc = document.getElementById(conteneurDocId);
+        if (!conteneurDoc) return;
+
+        // La visionneuse d'Annoter porte la deuxième barre (1.276, lot A) : les outils y vont, ou dans la palette
+        // détachée si l'utilisateur l'a choisi. La Modélisation n'a pas cette barre : elle garde la palette flottante.
+        const barreOutils = conteneurDoc.querySelector('#travaux-barre2-outils');
+        const monte = barreOutils ? _monterDeuxiemeBarre(conteneurDoc, barreOutils) : _poserPaletteAnnotation(conteneurDoc);
+        // Ne pas recréer ce qui existe déjà (appelée à chaque activation de l'annotation)
+        if (!monte) return;
 
         // Ouvrir les palettes Codes et Tampons par défaut
         if (typeof travauxOutils !== 'undefined') {
@@ -657,6 +674,9 @@
         // Supprimer la palette d'annotation
         const palette = conteneurDoc.querySelector('#travaux-palette-flottante');
         if (palette) palette.remove();
+        // La deuxième barre rend ses outils (le bouton de mode reste).
+        const barreOutils = conteneurDoc.querySelector('#travaux-barre2-outils');
+        if (barreOutils) barreOutils.innerHTML = '';
     }
 
     /* ===============================
@@ -1305,6 +1325,34 @@
 
                     <!-- Toolbar unique (badges + outils — Phase A) -->
                     <div class="annot-toolbar">
+                        ${_htmlDropdownProduction ? `<div class="annot-toolbar-production">${_htmlDropdownProduction}</div>` : ''}
+                        <div class="annot-toolbar-fichiers travaux-fichiers-compact">
+                            ${_htmlBadgesGrille}
+                        </div>
+                        ${travauxOutils.genererHTMLBandePalettes()}
+                        <div class="annot-toolbar-separateur"></div>
+                        <div class="annot-toolbar-outils">
+                            <div class="annot-bande-soudee">
+                                <button id="travaux-btn-page-prec" class="travaux-btn-nav" data-action="travauxVisionneuse.pagePrecedente" disabled title="Page précédente" aria-label="Page précédente"><img src="icons/luciole/precedent.svg" alt="" class="nav-seq-icon"></button>
+                                <span id="travaux-indicateur-page">--/--</span>
+                                <button id="travaux-btn-page-suiv" class="travaux-btn-nav" data-action="travauxVisionneuse.pageSuivante" disabled title="Page suivante" aria-label="Page suivante"><img src="icons/luciole/suivant.svg" alt="" class="nav-seq-icon"></button>
+                            </div>
+                            <div class="annot-bande-soudee">
+                                <button id="travaux-btn-zoom100" class="travaux-btn-zoom" data-action="travauxVisionneuse.zoom100" title="Remettre à 100\u00a0%">100\u00a0%</button>
+                                <button class="travaux-btn-nav" id="travaux-btn-plein-ecran" data-action="travauxUI.togglePleinEcran" title="Plein \u00e9cran"><img src="icons/luciole/plein-ecran.svg" alt="" class="nav-seq-icon"></button>
+                            </div>
+                            <!-- Retour testeur du 23 sept. 2026 — le chronomètre revient dans la barre : en palette, il prenait de la place sur la copie. -->
+                            <div id="travaux-chrono-toolbar" class="travaux-chrono-toolbar u-hide" title="Démarre à la 1re annotation et s'arrête au verrouillage.">
+                                <img src="icons/luciole/chronometre.svg" alt="Chronomètre" class="nav-seq-icon travaux-chrono-icone">
+                                <span id="chrono-badge" class="travaux-chrono-badge">--:--</span>
+                                <button id="chrono-btn-pause" class="chrono-btn-etat" data-action="travauxUI.togglePauseChrono" style="display:none" title="Pause">\u23f8\ufe0f</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- La deuxième barre (1.276, lot A) : le mode, Verrouiller, puis les outils d'Annoter
+                         (travauxOutils.monterOutilsAnnotation la remplit quand l'annotation s'active). -->
+                    <div class="annot-barre2" id="travaux-barre2">
                         <div class="actions-menu" id="travaux-actions-menu">
                             <button class="travaux-btn-action" id="travaux-btn-actions">Actions &#x25BE;</button>
                             <div class="actions-dropdown" id="travaux-actions-dropdown">
@@ -1334,29 +1382,7 @@
                                 </div>
                             </div>
                         </div>
-                        ${_htmlDropdownProduction ? `<div class="annot-toolbar-production">${_htmlDropdownProduction}</div>` : ''}
-                        <div class="annot-toolbar-fichiers travaux-fichiers-compact">
-                            ${_htmlBadgesGrille}
-                        </div>
-                        ${travauxOutils.genererHTMLBandePalettes()}
-                        <div class="annot-toolbar-separateur"></div>
-                        <div class="annot-toolbar-outils">
-                            <div class="annot-bande-soudee">
-                                <button id="travaux-btn-page-prec" class="travaux-btn-nav" data-action="travauxVisionneuse.pagePrecedente" disabled title="Page précédente" aria-label="Page précédente"><img src="icons/luciole/precedent.svg" alt="" class="nav-seq-icon"></button>
-                                <span id="travaux-indicateur-page">--/--</span>
-                                <button id="travaux-btn-page-suiv" class="travaux-btn-nav" data-action="travauxVisionneuse.pageSuivante" disabled title="Page suivante" aria-label="Page suivante"><img src="icons/luciole/suivant.svg" alt="" class="nav-seq-icon"></button>
-                            </div>
-                            <div class="annot-bande-soudee">
-                                <button id="travaux-btn-zoom100" class="travaux-btn-zoom" data-action="travauxVisionneuse.zoom100" title="Remettre à 100\u00a0%">100\u00a0%</button>
-                                <button class="travaux-btn-nav" id="travaux-btn-plein-ecran" data-action="travauxUI.togglePleinEcran" title="Plein \u00e9cran"><img src="icons/luciole/plein-ecran.svg" alt="" class="nav-seq-icon"></button>
-                            </div>
-                            <!-- Retour testeur du 23 sept. 2026 — le chronomètre revient dans la barre : en palette, il prenait de la place sur la copie. -->
-                            <div id="travaux-chrono-toolbar" class="travaux-chrono-toolbar u-hide" title="Démarre à la 1re annotation et s'arrête au verrouillage.">
-                                <img src="icons/luciole/chronometre.svg" alt="Chronomètre" class="nav-seq-icon travaux-chrono-icone">
-                                <span id="chrono-badge" class="travaux-chrono-badge">--:--</span>
-                                <button id="chrono-btn-pause" class="chrono-btn-etat" data-action="travauxUI.togglePauseChrono" style="display:none" title="Pause">\u23f8\ufe0f</button>
-                            </div>
-                        </div>
+                        <div class="barre2-outils" id="travaux-barre2-outils"></div>
                     </div>
 
                     <!-- Zone canvas + palettes flottantes -->
@@ -5771,6 +5797,11 @@
         // Leur bande suit : hors d'Annoter, ces palettes ne s'ouvrent pas.
         var bande = document.getElementById('annot-bande-palettes');
         if (bande) bande.classList.add('u-hide');
+        // La deuxième barre garde le bouton de mode ; ses outils d'Annoter se cachent (lot A de la 1.276 : ceux
+        // d'Évaluer viennent au lot B).
+        var barreOutils = document.getElementById('travaux-barre2-outils');
+        if (barreOutils) barreOutils.classList.add('u-hide');
+        if (travauxOutils.fermerMenusBarre) travauxOutils.fermerMenusBarre();
     }
 
     function afficherPalettesAnnotation() {
@@ -5781,6 +5812,8 @@
         });
         var bande = document.getElementById('annot-bande-palettes');
         if (bande) bande.classList.remove('u-hide');
+        var barreOutils = document.getElementById('travaux-barre2-outils');
+        if (barreOutils) barreOutils.classList.remove('u-hide');
         // 24 oct. 2026 — de retour d'« Évaluer », le bouton du verrou dit l'état enregistré.
         if (typeof window.mettreAJourVerrouAnnotation === 'function') window.mettreAJourVerrouAnnotation();
     }
@@ -6055,6 +6088,11 @@
         // Leur bande suit : hors d'Annoter, ces palettes ne s'ouvrent pas.
         var bande = document.getElementById('annot-bande-palettes');
         if (bande) bande.classList.add('u-hide');
+        // La deuxième barre garde le bouton de mode ; ses outils d'Annoter se cachent (lot A de la 1.276 : ceux
+        // d'Évaluer viennent au lot B).
+        var barreOutils = document.getElementById('travaux-barre2-outils');
+        if (barreOutils) barreOutils.classList.add('u-hide');
+        if (travauxOutils.fermerMenusBarre) travauxOutils.fermerMenusBarre();
     }
 
     /**

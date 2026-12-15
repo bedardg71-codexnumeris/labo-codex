@@ -87,6 +87,9 @@
         paletteEvaluationCompacte: false,
         paletteAnnotationCompacte: false,
         paletteTamponsCompacte: false,
+        // La deuxième barre d'Annoter (1.276, lot A) : attachée par défaut ; `true` la détache en palette flottante.
+        // Écrite par « Détacher » et « Rattacher à la barre », lue par `travauxOutils.estBarreAnnotationDetachee`.
+        barreAnnotationDetachee: false,
         // #1229 (4 nov. 2026) : l'axe de la copie de référence, 'pile' (l'une sous l'autre, défaut) ou 'cote' (côte à côte).
         // Écrite et lue par `travaux-reference.js` seul, au geste de la bascule.
         axeCopieReference: 'pile',

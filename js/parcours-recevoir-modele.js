@@ -555,6 +555,9 @@
     function titreDeLApercu() { return qsVisible('.pipeline-col-confirmes .pipeline-col-titre'); }
     function mentionSpecifique() { return qsVisible('.pipeline-col-confirmes .pipeline-badge-specifique'); }
     function titreDePalette(id) { return function () { return qsVisible('#' + id + ' > .palette-flottante-barre .palette-flottante-titre'); }; }
+    // 1.276, lot A : les outils d'Annoter sont dans la deuxième barre, ou dans la palette si l'enseignant l'a détachée.
+    // (Les phrases du parcours qui nomment la « palette Annotation » se revoient au lot C.)
+    function outilsDAnnoter() { return qsVisible('#travaux-barre2-annoter') || titreDePalette('travaux-palette-flottante')(); }
 
     // ---------- Étapes 2 et 3 : la photo de Tapir Doux, choisie puis redressée ----------
 
@@ -755,7 +758,7 @@
             }),
             pourLeModele(B[4], {
                 confirme: T.etape7.confirme,
-                lignes: function () { return montrer(forme(T.etape7), T.etape7.lignes[1], titreDePalette('travaux-palette-flottante')); },
+                lignes: function () { return montrer(forme(T.etape7), T.etape7.lignes[1], outilsDAnnoter); },
                 nommeLeContour: false
             }),
             pourLeModele(B[5], {

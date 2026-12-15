@@ -13,7 +13,7 @@ const CODES = 'travaux-palette-erreurs-fr';
 
 /** Les trois palettes d'Annoter ouvertes. */
 async function ouvrirAnnoter(page, avant) {
-    await ouvrirCopie(page);
+    await ouvrirCopie(page, null, { barreDetachee: true });
     if (avant) await page.evaluate(avant);
     await page.evaluate(() => {
         if (!document.getElementById('travaux-palette-tampons')) window.travauxOutils.togglePaletteAutocollants();

@@ -58,7 +58,7 @@ const CERCLE = { id: 'A', type: 'cercle', color: '#ff0000', lineWidth: 4, x1: 0.
 test.describe('Le trait des formes fermées', () => {
     test('la dernière ligne choisie donne son trait, et le segment de ce trait reste marqué', async ({ page }) => {
         await ouvrir(page);
-        const marque = () => page.evaluate(() => [...document.querySelectorAll('#travaux-palette-flottante .trait-courant')].map((b) => b.dataset.outil));
+        const marque = () => page.evaluate(() => [...document.querySelectorAll('#travaux-barre2-pop-lignes .trait-courant')].map((b) => b.dataset.outil));
         // Au départ : plein, sans propriété.
         await choisir(page, 'cercle');
         expect(await marque()).toEqual(['fleche']);
@@ -74,9 +74,12 @@ test.describe('Le trait des formes fermées', () => {
         expect(a.trait).toBeUndefined();
         expect(b).toMatchObject({ type: 'cercle', trait: 'pointille' });
         expect(c).toMatchObject({ type: 'rectangle', trait: 'ondule' });
+        // 1.276, lot A : dans la deuxième barre, le bouton Lignes porte la même marque tant qu'une forme fermée est active.
+        expect(await page.evaluate(() => document.getElementById('travaux-barre2-lignes').classList.contains('trait-courant'))).toBe(true);
         // Une ligne active : pas de marque secondaire, et elle ne reçoit pas de propriété `trait`.
         await choisir(page, 'fleche');
         expect(await marque()).toEqual([]);
+        expect(await page.evaluate(() => document.getElementById('travaux-barre2-lignes').classList.contains('trait-courant'))).toBe(false);
     });
 
     test('les extrémités n’ont pas d’effet sur une forme fermée', async ({ page }) => {
