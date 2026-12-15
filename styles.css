@@ -1580,6 +1580,104 @@ body:not(.mode-demo) #menu-demo-quitter {
     }
 }
 
+/* ===============================
+   #1239 — L'EN-TÊTE RESSERRÉ AU DÉFILEMENT (14 déc. 2026 ; décisions de Grégoire du 10 déc., 8 h 50 ;
+   maquette `nuit-2026-12-09/session-9/MAQUETTE-1239-en-tete-compacte.md`)
+   Ce qui colle, depuis que `html` et `body` rognent par `clip` (index.html) :
+   - partout, la bande du haut ;
+   - à partir de 780 px (ordinateur, iPad), la navigation secondaire ET la bande du groupe (`.entete-bas` entière) ;
+   - sous 780 px (iPhone), la seule rangée des onglets : la bande du groupe défile avec la page. `.entete-bas` s'y
+     efface (`display: contents`) pour que la rangée colle à la page et non à sa boîte ; la rangée et la bande prennent
+     alors elles-mêmes le fond de l'en-tête. Les lucioles du bas, qui n'ont plus de boîte où se poser, s'y retirent.
+   Une fois la page défilée, js/entete-compacte.js pose `entete-compacte` sur <body> : la bande du haut passe de 84 à
+   52 px (56 à 44 sur iPhone), le logo de 68 à 36 px (40 à 30), les lucioles se retirent. Sans transition : la bande
+   rend sa hauteur d'un coup, et le script pose la même hauteur en marge sous elle, dans la même image, pour que la page
+   ne saute pas (la marge reste hors de l'écran tant que la bande est resserrée). Le même script tient
+   `--entete-hauteur` (la bande du haut) et `--entete-colle` (tout ce qui colle) sur <html>.
+   Dans Annoter, rien ne colle : la page entière monte pour laisser l'écran à la copie (Grégoire, 3 nov. 2026) ; le
+   script ne resserre rien non plus, pour que la copie ne saute pas sous le doigt.
+   =============================== */
+html {
+    /* Avant le script : la bande du haut seule (il les réécrit sur <html>, en style en ligne). */
+    --entete-hauteur: 84px;
+    --entete-colle: 84px;
+    /* Un saut vers une ancre ou un `scrollIntoView` s'arrête sous ce qui colle, pas dessous. */
+    scroll-padding-top: var(--entete-colle);
+}
+
+body.entete-compacte .entete-ligne1 {
+    height: 52px;
+}
+
+body.entete-compacte .entete-logo img.logo-entete,
+body.entete-compacte .entete-logo img.logo-entete.logo-entete--luciole {
+    height: 36px;
+}
+
+body.entete-compacte .bulles-container {
+    display: none;
+}
+
+@media (min-width: 780px) {
+    .entete-bas,
+    .entete-ortho-sous {
+        position: sticky;
+        top: var(--entete-hauteur, 84px);
+    }
+}
+
+@media (max-width: 779px) {
+    body.entete-compacte .entete-ligne1 {
+        height: 44px;
+    }
+
+    body.entete-compacte .entete-logo img.logo-entete,
+    body.entete-compacte .entete-logo img.logo-entete.logo-entete--luciole {
+        height: 30px;
+    }
+
+    .entete-bas {
+        display: contents;
+    }
+
+    #bulles-container-nav {
+        display: none;
+    }
+
+    .entete-rangee-sections,
+    .entete-ortho-sous {
+        position: sticky;
+        top: var(--entete-hauteur, 56px);
+        z-index: 150;
+        padding: 0 16px;
+        background: var(--entete-fond);
+        color: white;
+    }
+
+    /* Le fond de l'en-tête, et le voile pâle par-dessus (une ombre intérieure : elle se peint sur le fond, sous le
+       contenu). `body` : passer devant `.mode-clair .bande-groupe`, plus bas dans ce fichier. */
+    body .entete-bas .bande-groupe {
+        z-index: 1;
+        margin: 0;
+        padding: 0 16px;
+        background: var(--entete-fond);
+        box-shadow: inset 0 0 0 100vmax var(--entete-bande-pale);
+        color: white;
+    }
+
+    body.mode-clair .entete-bas .bande-groupe {
+        box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, 0.06);
+    }
+}
+
+/* Annoter : la page entière monte, l'en-tête avec elle (voir plus haut). */
+body:has(#section-evaluations.active #evaluations-annoter.active .travaux-visionneuse-layout) .entete,
+body:has(#section-evaluations.active #evaluations-annoter.active .travaux-visionneuse-layout) .entete-bas,
+body:has(#section-evaluations.active #evaluations-annoter.active .travaux-visionneuse-layout) .entete-rangee-sections {
+    position: relative;
+    top: auto;
+}
+
 /* Le bouton de la section active (variante C) */
 .entete-section-bouton {
     position: relative;
@@ -3485,9 +3583,9 @@ input[type="number"].controle-form {
 }
 .gabarit-algo-corps { min-width: 0; }
 .palette-algo {
-    /* Sous la barre de navigation, elle aussi collante : 83 px mesurés à 1440 et 1180 px de large. */
-    position: sticky; top: 96px; display: flex; flex-direction: column; gap: 12px; min-width: 0;
-    max-height: calc(100vh - 104px); overflow-y: auto; overscroll-behavior: contain; padding: 4px; margin: -4px;
+    /* Sous ce qui colle de l'en-tête (#1239 : `--entete-colle`, tenu par js/entete-compacte.js ; 84 px avant). */
+    position: sticky; top: calc(var(--entete-colle, 84px) + 12px); display: flex; flex-direction: column; gap: 12px; min-width: 0;
+    max-height: calc(100vh - var(--entete-colle, 84px) - 20px); overflow-y: auto; overscroll-behavior: contain; padding: 4px; margin: -4px;
 }
 /* #1150 — l'en-tête dit à quoi servent les blocs (mots de la maquette) ; la ligne de cible y vit. */
 .palette-algo-tete {
@@ -3597,7 +3695,7 @@ input[type="number"].controle-form {
 .gabarit-algo-corps { display: flex; flex-direction: column; gap: 10px; }
 .atelier-algo-etape {
     background: var(--surface-carte); border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-grand);
-    min-width: 0; scroll-margin-top: 104px;
+    min-width: 0; scroll-margin-top: 20px;   /* #1239 : le reste, `scroll-padding-top` de html */
 }
 .atelier-algo-etape-titre { margin: 0; font-size: inherit; font-weight: inherit; }
 .atelier-algo-etape-tete {
@@ -3643,7 +3741,7 @@ input[type="number"].controle-form {
 
 /* Ce que l'élève lira */
 .apercu-algo {
-    position: sticky; top: 96px; max-height: calc(100vh - 104px); overflow-y: auto; overscroll-behavior: contain;
+    position: sticky; top: calc(var(--entete-colle, 84px) + 12px); max-height: calc(100vh - var(--entete-colle, 84px) - 20px); overflow-y: auto; overscroll-behavior: contain;
     background: var(--surface-carte); border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-grand);
     padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; box-sizing: border-box;
 }

@@ -231,10 +231,14 @@
             box-sizing: border-box;
         }
 
+        /* #1239 (14 déc. 2026) : `clip` après `hidden`. `hidden` faisait de `body` un conteneur de défilement qui ne défile
+           jamais (son `overflow-y` passait à `auto`) : aucune bande `position: sticky` hors de `.conteneur` ne collait, pas
+           même l'en-tête. `clip` rogne pareil sans créer ce conteneur ; un moteur qui ne le connaît pas garde `hidden`. */
         html {
             margin: 0;
             padding: 0;
             overflow-x: hidden;
+            overflow-x: clip;
             width: 100%;
         }
 
@@ -247,6 +251,7 @@
             padding: 0;
             width: 100%;
             overflow-x: hidden;
+            overflow-x: clip;
         }
 
         /* ===============================
@@ -11946,6 +11951,7 @@
 
     <!-- PRIORITÉ 8: Initialisation finale (TOUJOURS EN DERNIER) -->
     <script src="js/main.js?v=20261214g"></script> <!-- Luciole (8 déc.) : les bulles deviennent des traits de lucioles · 10 nov. (soir) : les bulles de l’en-tête passent derrière le contenu, le masque par colonne est retiré · Le nouvel en-tête (7 nov.) : bulles sur les deux bandes · Un commentaire : « les trois portes de l’accueil » (29 oct.) · #374-bis : re-scan de la fusion à db-ready (congés IDB-only, 6 août) -->
+    <script src="js/entete-compacte.js?v=20261214e"></script> <!-- #1239 (14 déc. 2026) : l'en-tête se resserre une fois la page défilée ; tient --entete-hauteur et --entete-colle -->
     <script src="js/chrome-unifie.js?v=20261107e"></script> <!-- Chrome unifié (23 mai 2026) : selects mobile nav/sous-nav · popover ⋯ retiré (nouvel en-tête, 7 nov.) -->
     <script src="js/vue-simple.js?v=20261214c"></script> <!-- Ajout du 6 déc., 3 h 10 : mots validés · En points, la phrase des résultats retenus (7 déc., mot proposé) · Lot 3 de l’orthopédagogie (7 déc.) : l’Aide ouverte depuis la vue d’orthopédagogie ne ramène pas la vue simple · Fermer la notation (4 déc.) : deux mots proposés (réglage non offert en vue simple) · « À l’essai » (21 nov.) : la carte lit la constante commune · « Par standards » à l’essai (21 nov.) : le modèle, les cibles, le tableau, la note · Vue simple (9 nov. 2026) : l'écran ; après main.js, qui câble la navigation -->
     <script src="js/orthopedagogie/accueil-ortho.js?v=20261211n"></script> <!-- (8 déc.) : l’accueil de la vue d’orthopédagogie, en lecture seule  -->
