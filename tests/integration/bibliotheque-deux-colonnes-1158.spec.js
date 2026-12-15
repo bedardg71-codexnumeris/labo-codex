@@ -312,9 +312,11 @@ test('⋮ des rangées et de l’intertitre d’une catégorie : libellés et ac
     await semerBibliotheque(page, [tamponFictif('TAMPON_BANC_1', 'Tampon fictif Alpha', 'observations')]);
     await ouvrirBibliotheque(page);
 
+    // 14 déc. 2026 (PR 136) : un tampon intégré de la palette se retire aussi d'ici, « Retirer de ma palette ».
     let menu = await ouvrirMenu(rangee(page, 'trimestre', 'Attention'));
-    await expect(menu.locator('.biblio-menu-item')).toHaveText(['Exporter']);
-    expect(await menu.locator('.biblio-menu-item').getAttribute('data-action')).toBe('tamponsBibliotheque.exporterUnTampon');
+    await expect(menu.locator('.biblio-menu-item')).toHaveText(['Exporter', 'Retirer de ma palette']);
+    expect(await menu.locator('.biblio-menu-item').evaluateAll(bs => bs.map(b => b.getAttribute('data-action'))))
+        .toEqual(['tamponsBibliotheque.exporterUnTampon', 'tamponsBibliotheque.retirerDeLaPalette']);
     await page.keyboard.press('Escape');
 
     menu = await ouvrirMenu(rangee(page, 'bibliotheque', 'Tampon fictif Alpha'));
