@@ -1618,15 +1618,15 @@ body.entete-compacte .bulles-container {
     display: none;
 }
 
-/* Ce qui colle n'est jamais l'ancre du défilement. Assemblage de la 1.276.0, WebKit (Mac) : au resserrement, la page
-   défilait de +32 px de plus que la marge posée par js/entete-compacte.js (y 636 → 668) et le contenu sautait sous la
-   souris immobile (bulles du titre et de la palette d'« Apporter mon matériel » perdues). Inférence : WebKit prenait
-   pour ancre un élément collé, dont `top` change avec la bande, et « corrigeait » un déplacement qui n'en était pas un. */
-header.entete,
-.entete-bas,
-.entete-ortho-sous,
-.entete-rangee-sections,
-#ortho-sous-navigation {
+/* Aucun ancrage du défilement sur la page. Avant #1239, `overflow-x: hidden` faisait de `body` un conteneur de
+   défilement qui ne défile jamais, et l'ancrage du défilement de WebKit ne s'exerçait pas sur la page ; `clip` le rend
+   actif. Assemblage de la 1.276.0, WebKit du Mac : juste après un défilement, la page filait seule (45 → 192 px, le bas
+   du document, en 15 à 35 ms, sans aucun appel de l'application ; 636 → 668 au resserrement de la bande, malgré la
+   marge posée par js/entete-compacte.js) et le pointeur tombait à côté (bulles perdues, toucher manqué). Inférence :
+   l'ancrage suivait un élément que la page replace au défilement (palettes flottantes, bande collée). On rend à la page
+   le comportement d'avant #1239. */
+html,
+body {
     overflow-anchor: none;
 }
 
