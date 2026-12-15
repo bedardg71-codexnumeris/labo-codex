@@ -2633,6 +2633,11 @@
             + ' title="' + echapperHtml(titre) + '" aria-label="' + echapperHtml(titre) + '"><img src="' + ICONS_DIR + fichier + '" alt="" class="outil-svg-icon"></button>';
     }
 
+    /** Une série de boutons de la barre, soudés dans une bande arrondie (le pendant de `.annot-bande-soudee`, en haut). */
+    function _bandeBarre(boutons) {
+        return '<div class="barre2-bande">' + boutons + '</div>';
+    }
+
     /** Un outil direct de la barre : l'icône, la lettre de raccourci en coin (comme la palette compacte). */
     function _boutonOutilBarre(id) {
         return _boutonOutilAnnot(id).replace('class="travaux-btn-outil', 'class="barre2-btn travaux-btn-outil');
@@ -2643,43 +2648,43 @@
      * garde que Verrouiller et dit où sont les outils.
      */
     function genererHTMLBarreAnnotation() {
-        const sep = '<span class="barre2-sep" aria-hidden="true"></span>';
         let html = _htmlVerrouBarre();
         if (estBarreAnnotationDetachee()) {
             return html + '<span class="barre2-note" id="travaux-barre2-note">' + TEXTE_BARRE_DETACHEE + '</span>';
         }
         html += '<div class="barre2-annoter" id="' + ID_BARRE_ANNOTER + '">';
-        html += sep + _boutonOutilBarre('position') + _boutonOutilBarre('selection')
-            + _boutonActionBarre('travaux-btn-dupliquer', 'travauxAnnotation.dupliquerSelection', 'luciole/copier.svg', 'Dupliquer la sélection', false);
-        html += sep + ['stylo', 'surligneur', 'texte'].map(_boutonOutilBarre).join('');
-        html += sep + _htmlFamilleBarre('formes');
-        html += _htmlFamilleBarre('lignes', _groupeTuilesAnnot('Extrémités', MODES_POINTES.map(m => _tuileAnnot(
+        // Les boutons d'une même série tiennent dans une bande arrondie, comme les pages et le zoom de la barre du haut.
+        html += _bandeBarre(_boutonOutilBarre('position') + _boutonOutilBarre('selection')
+            + _boutonActionBarre('travaux-btn-dupliquer', 'travauxAnnotation.dupliquerSelection', 'luciole/copier.svg', 'Dupliquer la sélection', false));
+        html += _bandeBarre(['stylo', 'surligneur', 'texte'].map(_boutonOutilBarre).join(''));
+        html += _bandeBarre(_htmlFamilleBarre('formes') + _htmlFamilleBarre('lignes', _groupeTuilesAnnot('Extrémités', MODES_POINTES.map(m => _tuileAnnot(
             { classe: 'travaux-btn-outil' + (flechePointes === m.val ? ' actif' : ''), reste: ' data-pointes="' + m.val + '" data-action="travauxOutils.setFlechePointes" data-param="' + m.val + '" title="' + echapperHtml(m.titre) + '"' },
-            '<span class="annot-tuile-fleche">' + m.label + '</span>', m.nom)), ' class="travaux-options-fleche" id="travaux-options-fleche"'));
+            '<span class="annot-tuile-fleche">' + m.label + '</span>', m.nom)), ' class="travaux-options-fleche" id="travaux-options-fleche"')));
         // Couleur : la pastille de la couleur active ouvre les douze, en deux rangées de six.
-        html += sep + '<div class="barre2-ancre">'
+        let reglagesTrait = '<div class="barre2-ancre">'
             + '<button class="barre2-btn barre2-menu" id="travaux-barre2-couleur" data-action="travauxOutils.basculerMenuBarre" data-param="couleur" aria-haspopup="true" aria-expanded="false" title="Couleur" aria-label="Couleur">'
             + '<span class="barre2-pastille" id="travaux-barre2-pastille" style="background-color:' + couleurActive + '"></span><span class="barre2-fleche" aria-hidden="true">\u25BE</span></button>'
             + '<div class="barre2-pop" id="travaux-barre2-pop-couleur" data-menu="couleur"><div class="travaux-palette-label">Couleur</div>' + _htmlCouleursAnnotation('annot-couleurs-2-rangees') + '</div></div>';
         // Épaisseur : le trait et sa valeur ouvrent −, la glissière et +.
         const outilInit = getOutilActif();
-        html += '<div class="barre2-ancre">'
+        reglagesTrait += '<div class="barre2-ancre">'
             + '<button class="barre2-btn barre2-menu barre2-epaisseur" id="travaux-barre2-epaisseur" data-action="travauxOutils.basculerMenuBarre" data-param="epaisseur" aria-haspopup="true" aria-expanded="false" title="Épaisseur" aria-label="Épaisseur">'
             + '<span class="annot-apercu-trait" aria-hidden="true"><span id="travaux-apercu-trait" style="' + _styleApercuTrait() + '"></span></span>'
-            + '<span id="travaux-epaisseur-px" class="travaux-epaisseur-px">' + getEpaisseurReellePixels() + ' px</span></button>'
+            + '<span id="travaux-epaisseur-px" class="travaux-epaisseur-px">' + getEpaisseurReellePixels() + ' px</span><span class="barre2-fleche" aria-hidden="true">\u25BE</span></button>'
             + '<div class="barre2-pop" id="travaux-barre2-pop-epaisseur" data-menu="epaisseur"><div class="travaux-palette-label">Épaisseur</div><div class="annot-epaisseur">'
             + '<button class="travaux-btn-epaisseur-inc" data-action="travauxOutils.decrementerEpaisseur" title="Plus fin" aria-label="Plus fin">&#x2212;</button>'
             + `<input type="range" class="travaux-slider-epaisseur" id="travaux-slider-epaisseur" min="${outilInit.epaisseurMin || 1}" max="${outilInit.epaisseurMax || 20}" value="${epaisseurActive}" data-on-input="travauxOutils.setEpaisseurActiveFromSlider" aria-label="Épaisseur du trait">`
             + '<button class="travaux-btn-epaisseur-inc" data-action="travauxOutils.incrementerEpaisseur" title="Plus épais" aria-label="Plus épais">+</button>'
             + '</div></div></div>';
-        html += sep + _boutonActionBarre('travaux-btn-undo', 'travauxAnnotation.annuler', 'luciole/annuler.svg', 'Annuler (Ctrl+Z)', true)
+        html += _bandeBarre(reglagesTrait);
+        html += _bandeBarre(_boutonActionBarre('travaux-btn-undo', 'travauxAnnotation.annuler', 'luciole/annuler.svg', 'Annuler (Ctrl+Z)', true)
             + _boutonActionBarre('travaux-btn-supprimer', 'travauxAnnotation.supprimerSelection', 'luciole/supprimer.svg', 'Supprimer la sélection (Delete)', true)
-            + _boutonActionBarre('travaux-btn-redo', 'travauxAnnotation.retablir', 'luciole/retablir.svg', 'Rétablir (Ctrl+Y)', true);
-        html += sep + '<button class="annot-effacer barre2-effacer" data-action="travauxAnnotation.effacerPage" title="Effacer toutes les annotations de cette page">Effacer la page</button>';
+            + _boutonActionBarre('travaux-btn-redo', 'travauxAnnotation.retablir', 'luciole/retablir.svg', 'Rétablir (Ctrl+Y)', true));
+        html += '<button class="annot-effacer barre2-effacer" data-action="travauxAnnotation.effacerPage" title="Effacer toutes les annotations de cette page">Effacer la page</button>';
         html += '<span class="barre2-libre" id="travaux-barre2-libre" aria-hidden="true"></span>';
         // Les raccourcis des outils (la roue de l'en-tête de la palette) et Détacher, au bout de la barre.
-        html += '<button class="barre2-btn" id="travaux-btn-reglages-annotation" data-action="travauxOutils.afficherRaccourcis" title="Personnaliser" aria-label="Personnaliser"><img src="' + ICONS_DIR + 'luciole/reglages.svg" alt="" class="outil-svg-icon"></button>';
-        html += '<button class="barre2-btn" id="travaux-btn-detacher-barre" data-action="travauxOutils.detacherBarreAnnotation" title="' + TEXTE_DETACHER_BARRE + '" aria-label="' + TEXTE_DETACHER_BARRE + '">' + ICONE_DETACHER_BARRE + '</button>';
+        html += _bandeBarre('<button class="barre2-btn" id="travaux-btn-reglages-annotation" data-action="travauxOutils.afficherRaccourcis" title="Personnaliser" aria-label="Personnaliser"><img src="' + ICONS_DIR + 'luciole/reglages.svg" alt="" class="outil-svg-icon"></button>'
+            + '<button class="barre2-btn" id="travaux-btn-detacher-barre" data-action="travauxOutils.detacherBarreAnnotation" title="' + TEXTE_DETACHER_BARRE + '" aria-label="' + TEXTE_DETACHER_BARRE + '">' + ICONE_DETACHER_BARRE + '</button>');
         return html + '</div>';
     }
 

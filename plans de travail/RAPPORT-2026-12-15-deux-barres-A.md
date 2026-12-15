@@ -86,3 +86,9 @@ En Chromium (un indice, pas le verdict), les 19 fichiers qui touchent les élém
 - **« Personnaliser » dans la barre** (choix 1) : à garder là, ou à ranger dans le menu « Annoter ▾ ».
 
 Captures : `/mnt/project-files/plan-1.276/lot-A/` (barre à 1 180, menus Lignes et Couleur, barre détachée, portrait).
+
+## Retouches du 15 déc. (soir, après l'essai de Grégoire sur l'iPad)
+
+- **Le triangle des boutons à choix** (« à peine visible ») : dessiné en CSS, 10 × 6 px, pleine opacité, à la place du caractère « ▾ » de 9 px. Il vaut pour « Annoter », Formes, Lignes, Couleur, et Épaisseur qui n'en avait pas (supposition : il ouvre un choix, il porte donc le même signe). Le caractère reste dans le HTML à taille nulle : le libellé se lit toujours « Annoter ▾ ».
+- **Les bandes arrondies** (« comme dans la barre du haut ») : six bandes soudées remplacent les filets de séparation (Déplacer · Sélection · Dupliquer ; Stylo · Surligneur · Texte ; Formes · Lignes ; Couleur · Épaisseur ; Annuler · Supprimer · Rétablir ; Personnaliser · Détacher). « Verrouiller » et « Effacer la page » restent seuls. Le liseré est une ombre : les boutons gardent 44 pt, la barre sa hauteur.
+- Mesures : Vitest 14 448 / 14 448 (sentinelle 467 : 93 → 94, `boutons` de `_bandeBarre`). Chromium, 12 fichiers qui touchent la barre : banc de la barre 11 / 11 (deux essais neufs) ; rouges restants = les trois déjà rouges sur main (« trois étiquettes », « cercle pointillé », « voie des fichiers », ce dernier rejoué sans la retouche : même rouge). WebKit : pas joué.

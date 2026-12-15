@@ -99,6 +99,42 @@ const doublons = (page) => page.evaluate((ids) => {
 }, IDS_UNIQUES);
 
 test.describe('La deuxième barre d’Annoter', () => {
+    test('chaque bouton qui ouvre un choix porte un triangle qui se voit : 10 pt de large, dessiné', async ({ page }) => {
+        await ouvrirAnnoter(page);
+        // Grégoire, 15 déc., sur l'iPad : « le triangle […] est à peine visible ». À 9 px, le caractère « ▾ » en couvrait 5.
+        const triangles = await page.evaluate(() => ['travaux-btn-actions', 'travaux-barre2-formes', 'travaux-barre2-lignes', 'travaux-barre2-couleur', 'travaux-barre2-epaisseur'].map((id) => {
+            const bouton = document.getElementById(id);
+            const t = bouton.querySelector('.barre2-coin, .barre2-fleche');
+            if (!t) return { id, absent: true };
+            const r = t.getBoundingClientRect(), rb = bouton.getBoundingClientRect(), s = getComputedStyle(t);
+            return { id, largeur: r.width, hauteur: r.height, opacite: s.opacity, peint: s.borderTopColor === getComputedStyle(bouton).color,
+                dedans: r.left >= rb.left && r.right <= rb.right && r.top >= rb.top && r.bottom <= rb.bottom };
+        }));
+        for (const t of triangles) expect(t, t.id).toEqual({ id: t.id, largeur: 10, hauteur: 6, opacite: '1', peint: true, dedans: true });
+        // Le libellé du mode se lit toujours avec son triangle : les parcours et les bancs le citent ainsi.
+        await expect(page.locator('#travaux-btn-actions')).toHaveText('Annoter ▾');
+    });
+
+    test('les boutons semblables sont soudés en bandes arrondies, comme dans la barre du haut ; les menus n’y sont pas rognés', async ({ page }) => {
+        await ouvrirAnnoter(page);
+        // Grégoire, 15 déc. : « mettre les séries de boutons semblables dans des bandes arrondies comme dans la barre du haut ».
+        const bandes = await page.evaluate(() => [...document.querySelectorAll('#travaux-barre2-annoter > .barre2-bande')].map((b) => {
+            const boutons = [...b.querySelectorAll('.barre2-btn')].filter((x) => !x.closest('.barre2-pop'));
+            const s = getComputedStyle(b), haut = getComputedStyle(document.querySelector('.annot-bande-soudee'));
+            return { boutons: boutons.map((x) => x.id || x.dataset.outil).join(' '), rayon: s.borderTopLeftRadius === haut.borderTopLeftRadius, lisere: s.boxShadow !== 'none',
+                soudes: boutons.every((x, i) => i === 0 || Math.round(x.getBoundingClientRect().left - boutons[i - 1].getBoundingClientRect().right) === 1) };
+        }));
+        expect(bandes.map((b) => b.boutons)).toEqual(['position selection travaux-btn-dupliquer', 'stylo surligneur texte', 'travaux-barre2-formes travaux-barre2-lignes',
+            'travaux-barre2-couleur travaux-barre2-epaisseur', 'travaux-btn-undo travaux-btn-supprimer travaux-btn-redo', 'travaux-btn-reglages-annotation travaux-btn-detacher-barre']);
+        for (const b of bandes) expect(b, b.boutons).toMatchObject({ rayon: true, lisere: true, soudes: true });
+        expect(await page.locator('#travaux-barre2 .barre2-sep').count()).toBe(0);
+        // Un menu s'ouvre depuis sa bande, entier : la tuile du bout se touche.
+        await page.locator('#travaux-barre2-lignes').tap();
+        await page.locator('#travaux-barre2-lignes').tap();
+        await page.locator('#travaux-barre2-pop-lignes [data-outil="ondule"]').tap();
+        expect(await outilActif(page)).toBe('ondule');
+    });
+
     test('attachée à 1180 pt : une rangée sous la barre des copies, le mode en tête, aucun bouton coupé, 44 pt au doigt', async ({ page }) => {
         await ouvrirAnnoter(page);
         const m = await page.evaluate(() => {

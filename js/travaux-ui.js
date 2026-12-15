@@ -601,7 +601,14 @@
     /** Réécrit le libellé du bouton Actions d'après `modeCourant`. */
     function _rafraichirLabelBtnActions() {
         var btn = document.getElementById('travaux-btn-actions');
-        if (btn) btn.textContent = (modeCourant === 'evaluer' ? 'Évaluer' : 'Annoter') + ' \u25BE';
+        if (!btn) return;
+        // Le triangle est un élément à part : il se dessine à la taille des autres boutons à choix.
+        btn.textContent = (modeCourant === 'evaluer' ? 'Évaluer' : 'Annoter') + ' ';
+        var fleche = document.createElement('span');
+        fleche.className = 'barre2-fleche';
+        fleche.setAttribute('aria-hidden', 'true');
+        fleche.textContent = '\u25BE';
+        btn.appendChild(fleche);
     }
 
     /* ===============================

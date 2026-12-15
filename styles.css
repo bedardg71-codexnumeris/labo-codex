@@ -29062,12 +29062,48 @@ body.mode-clair {
     padding: 0 10px;
     font-size: 14px;
 }
-.barre2-sep {
-    width: 1px;
-    height: 28px;
-    margin: 0 3px;
-    background: var(--bordure-moyenne);
+/* Une série de boutons semblables, soudés dans une bande arrondie : le dessin des pages et du zoom de la barre du haut
+   (`.annot-bande-soudee`). Deux écarts voulus : le liseré est une ombre (les boutons gardent leurs 44 pt, la barre sa
+   hauteur) et rien n'est rogné (`overflow`), parce que les menus s'ouvrent depuis la bande. */
+.barre2-bande {
+    display: flex;
+    align-items: stretch;
+    gap: 1px;
     flex-shrink: 0;
+    margin: 1px 4px;
+    border-radius: 8px;
+    background: var(--bordure-moyenne);
+    box-shadow: 0 0 0 1px var(--bordure-moyenne);
+}
+.annot-barre2 .barre2-bande .barre2-btn {
+    border: none;
+    border-radius: 0;
+    background: var(--surface-carte);
+}
+.annot-barre2 .barre2-bande > :first-child,
+.annot-barre2 .barre2-bande > .barre2-ancre:first-child > .barre2-btn {
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+}
+.annot-barre2 .barre2-bande > :last-child,
+.annot-barre2 .barre2-bande > .barre2-ancre:last-child > .barre2-btn {
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+.annot-barre2 .barre2-bande .barre2-btn:hover {
+    background: var(--bleu-tres-pale);
+}
+.annot-barre2 .barre2-bande .barre2-btn.actif {
+    background: var(--bleu-clair);
+}
+.annot-barre2 .barre2-bande .barre2-famille.trait-courant {
+    background: var(--bleu-pale);
+}
+.annot-barre2 .barre2-bande .barre2-btn:disabled:hover {
+    background: var(--surface-carte);
+}
+.annot-barre2 .barre2-bande .barre2-btn[aria-expanded="true"] {
+    box-shadow: inset 0 0 0 2px var(--bleu-clair);
 }
 /* `.annot-barre2` devant : la règle des boutons d'outil (padding, min-height) l'emporterait. */
 .annot-barre2 .barre2-btn {
@@ -29126,13 +29162,30 @@ body.mode-clair {
 .barre2-famille-icone {
     display: flex;
 }
+/* Le triangle des boutons qui ouvrent un choix : dessiné (10 × 6), pas un caractère ;
+   à 9 px, le « ▾ » se voyait à peine sur l'iPad (Grégoire, 15 déc.). Le caractère reste
+   dans le HTML, à taille nulle, pour que le libellé « Annoter ▾ » se lise toujours. */
+.barre2-coin,
+.barre2-fleche {
+    display: inline-block;
+    flex: none;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    font-size: 0;
+    line-height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid currentColor;
+}
 .barre2-coin {
     position: absolute;
-    right: 3px;
-    bottom: 2px;
-    font-size: 9px;
-    line-height: 1.2;
-    opacity: 0.75;
+    right: 2px;
+    bottom: 3px;
+}
+#travaux-btn-actions .barre2-fleche {
+    margin-left: 6px;
+    vertical-align: middle;
 }
 .annot-barre2 .barre2-menu {
     width: auto;
@@ -29144,10 +29197,6 @@ body.mode-clair {
     border-radius: 50%;
     border: 2px solid #ffffff;
     box-shadow: 0 0 0 1px #333344; /* en dur, comme le liseré des douze couleurs : visible sur chacune, dans les deux modes */
-}
-.barre2-fleche {
-    font-size: 10px;
-    opacity: 0.75;
 }
 .annot-barre2 .barre2-epaisseur .annot-apercu-trait {
     width: 26px;
