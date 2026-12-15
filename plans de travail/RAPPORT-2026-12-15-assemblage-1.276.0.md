@@ -83,3 +83,47 @@ Aucun cas traité. Aucune retouche de banc, aucune entrée à la base, aucun fic
 - Arbre `../labo-codex-1.276.0` créé (branche locale `assemblage/1.276.0-2026-12-15`).
 - Outils et journaux, hors dépôt : `~/Library/Caches/labo-codex-verdict/assemblage-1.276.0/` (`balayage.tsv`, `journaux/`, `situes.txt`, `situer.mjs`).
 - Un écart à la consigne « tout au premier plan » : le sixième appel du balayage a dépassé les dix minutes de l'outil (`je-regarde-commentaires`, 2 min 36, puis `je-regarde-lire-ta-classe`, 2 min 34, en fin d'appel) et a fini en arrière-plan ; je l'ai attendu au premier plan sans rien lancer d'autre. Les résultats sont entiers.
+
+---
+
+# Reprise de 13 h 20 : balayage de zéro sur `efbf12c01`, suspendu par la garde de mémoire à 120 / 184
+
+Écrit vers 14 h 15. Mandat : section « Reprise du 15 déc. vers 13 h 45 ». **Rien n'est parti, le verdict n'est pas lancé.**
+
+## R1. Entre l'arrêt du matin et la reprise (ancien sommet `75c4f5977`, Mac redémarré à 12 h 52)
+
+Décision de la session, dite à Grégoire : jouer les bancs restants du matin avant qu'un nouveau sommet n'arrive. Neuf bancs joués, puis `nous-faisons-evaluer-2026-11-20` (essai « Décrire ma pratique ») a figé deux fois sur deux, coupé à 7 min chaque fois ; mémoire libre 88 → 72 → 46 %. Ce passage a coûté un redémarrage (13 h 18). Deux constats sur l'ancien sommet : `bareme-3-evaluer` à 700 px vert avec `38f080aec` ; `materiel-aide-accompagnement` rouge deux fois sur deux, hors base (une infobulle reste visible, la souris en 0, 0).
+
+## R2. Ouverture de la reprise
+
+`origin/main` = `3aa94b7f7`, sommet = `efbf12c01`, ancêtre vérifié ; arbre avancé en rapide ; `package-lock.json` inchangé. Mac redémarré à 13 h 18, charge sous 6 à 13 h 23, mémoire libre 89 %, secteur. Vitest : 14 507 / 14 507.
+
+## R3. Balayage de zéro (rien repris du matin)
+
+Ordre alphabétique, sauf `nous-faisons-evaluer-2026-11-20` placé en dernier (décision de la session : s'il fige, il n'emporte pas les bancs suivants). **Joués : 120 / 184** en 50 min, de `1028-archiver-copies` à `je-regarde-lire-ta-classe`. Arrêt sur la garde : `je-regarde-commentaires` (85 → 69 %) puis `je-regarde-lire-ta-classe` (69 → 51 %), tous deux rouges connus de la base, ont pris 34 points à eux deux. Mémoire à l'arrêt : 52 %.
+
+Par essai : **3 rouges hors base**, 7 rouges connus, 8 verts au second essai hors base.
+
+| Rouge du matin | Sur `efbf12c01` |
+|---|---|
+| n° 1 `bareme-3-evaluer` 700 px | **vert** (banc entier : 10 verts, 1 sauté) |
+| n° 2 `bulle-et-bandeau` 1180 × 820 | **vert** |
+| n° 3 `bulle-et-bandeau` 820 × 1180 | **rouge**, autre erreur : « la bulle est plafonnée, son texte défile » (vrai au lieu de faux) ; le nombre de flèches passe |
+| n° 4 `bulle-sur-telephone` | **vert** |
+| n° 5 `demo-par-standards` A · 1180 × 900 | **vert** |
+| n° 6 `deux-temps-modelisation` | **vert** |
+| n° 7 `je-regarde-cours` 1180 × 820 | **rouge**, même erreur (étape 1, pointes à 169, 309, 585 px de `#v2-codeCours`) |
+| n° 8 `je-regarde-evaluer` B · 820 × 1180 | **vert** |
+| n° 9 `icone-i-sans-infobulle-du-conteneur` | **rouge**, même erreur |
+
+**Les trois rouges restants n'ont pas été rejoués sur `main`** : la garde de mémoire était déjà franchie, et elle ne se force pas. Le mandat de reprise dit, en Chromium, `je-regarde-cours` rouge aussi sur `main` et `bulle-et-bandeau` 820 × 1180 rouge aussi sans l'en-tête ; sous WebKit, rien n'est mesuré. Aucun des trois ne figurait aux rouges du verdict WebKit de la 1.275.0 de ce matin.
+
+Verts au second essai, hors base : `entree-demo-2026-11-30` (3), `aide-exporter-archiver-893`, `carte-aide-materiel-2026-11-13` (I4, 1180 × 820), `etats-vides-preparer-copies` (253 s, premier essai long), `evaluer-868-avec-ou-sans-copie`.
+
+## R4. Ce qui reste, dans l'ordre proposé après un redémarrage
+
+1. Rejouer sur `main` (arbre `../labo-codex-1.275.0`, `e16c6c335`) les trois rouges du § R3 : trois essais ciblés, moins de deux minutes. C'est ce qui dit si le verdict peut partir.
+2. Les 64 bancs restants (`je-regarde-recevoir`, `nous-faisons-*`, `palette-*`, `parcours-*`, etc.).
+3. Un autre redémarrage avant le verdict : deux bancs connus rouges suffisent à prendre 34 points.
+
+**Constat de méthode** (fait, deux fois aujourd'hui) : un balayage de 184 bancs ne tient pas d'un redémarrage à l'autre, il s'arrête autour du 120ᵉ sur les bancs `je-regarde-*`. Jouer ces bancs lourds en fin de balayage, ou les sortir de la liste quand ils sont déjà rouges à la base, est une décision qui revient à Cowork et à Grégoire.
