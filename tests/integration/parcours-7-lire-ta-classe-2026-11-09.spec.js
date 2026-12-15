@@ -391,12 +391,31 @@ async function parcourir(page, { largeur, theme, designee }) {
         await expect.poll(menuALEcran, { message: 'le menu des grilles est à l’écran, page immobile', timeout: 6000 }).toBe(true);
         await contourSur(page, '#v2-pref-grille-reference');
         await capture(page, `p7-etape-5b-${suffixe}`);
+        // DIAGNOSTIC D'ESSAI (branche essai/parcours-7-intel-etape-6 seulement, jamais à fusionner).
+        await page.evaluate(() => {
+            window.__diagP7 = []; const t0 = performance.now(); window.__diagT0 = t0;
+            const orig = Element.prototype.scrollIntoView;
+            Element.prototype.scrollIntoView = function (o) { window.__diagP7.push({ t: Math.round(performance.now() - t0), appel: 'scrollIntoView', el: (this.id || this.className || this.tagName) + '', o: JSON.stringify(o), y: Math.round(scrollY) }); return orig.call(this, o); };
+            const st = window.scrollTo; window.scrollTo = function () { window.__diagP7.push({ t: Math.round(performance.now() - t0), appel: 'scrollTo', a: JSON.stringify([].slice.call(arguments)), y: Math.round(scrollY) }); return st.apply(this, arguments); };
+            let dernier = null;
+            (function f() { if (scrollY !== dernier) { window.__diagP7.push({ t: Math.round(performance.now() - t0), y: Math.round(scrollY) }); dernier = scrollY; } if (performance.now() - t0 < 9000) requestAnimationFrame(f); })();
+        });
         await page.selectOption('#v2-pref-grille-reference', GRILLE.id);
     }
 
     // Étape 6 : de retour à son profil, le contour sur « + Nouvelle intervention ». Après la bulle 5, sa confirmation et
     // « Tu es revenu·e dans « Suivi », à l'onglet « Profils ». » (la variante de la consigne).
     await attendreEtape(page, 6);
+    if (!designee) {
+        const mesure = () => page.evaluate(() => {
+            const n = [...document.querySelectorAll('#profil-contenu-dynamique [data-action="naviguerVersNouvelleIntervention"]')].find((e) => /Nouvelle intervention/.test(e.textContent));
+            const r = n ? n.getBoundingClientRect() : null;
+            return { t: Math.round(performance.now() - window.__diagT0), y: Math.round(scrollY), innerHeight, scrollHeight: document.documentElement.scrollHeight, bouton: r && { top: Math.round(r.top), bottom: Math.round(r.bottom) } };
+        });
+        const aLOuverture = await mesure();
+        await page.waitForTimeout(5000);
+        console.log('DIAG-P7-E6 ' + suffixe + ' ' + JSON.stringify({ aLOuverture, apres5s: await mesure(), journal: await page.evaluate(() => window.__diagP7) }));
+    }
     if (designee) await bulleDit(page, { titre: t[5].titre, confirme: t[5].confirme, lieuSuite: null, lignes: t[5].lignes }, 'bulle 6');
     else {
         const v6 = await bulleDit(page, { titre: t[5].titre, confirme: t[5].apresLaGrille.confirme, lieuSuite: '', lieuVerbe: t[5].apresLaGrille.lieuVerbe, lignes: t[5].lignes }, 'bulle 6, après la grille');
