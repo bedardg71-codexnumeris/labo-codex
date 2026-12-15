@@ -23,3 +23,15 @@ Contenu, réuni dans le nuage sur `assemblage/1.276.0-2026-12-15` (sommet : le c
 
 6. MISE EN LIGNE, si le verdict est vert (aucun rouge hors base ni hors délégation) : `main` avance EN RAPIDE sur le sommet de la branche d'assemblage (`git push origin assemblage/1.276.0-2026-12-15:main`, jamais de force) ; vérifie que Netlify publie le déploiement de production de ce sha et que `version.json` servi dit 1.276.0 ; écris le RELAIS (`RELAIS.md`) et le rapport final sur `main`. Puis ferme comme fusionnées les demandes n° 144, 145, 146 si GitHub ne l'a pas fait (145 et 146 visaient des branches de lot : commentaire « réunie dans la 1.276.0 », puis fermer). Un rouge hors délégation : RIEN ne part, rapport poussé, arrêt.
 ```
+
+## Reprise du 15 déc. vers 13 h 45 (Toronto) : balayage complet de zéro, puis verdict
+
+Décision de Grégoire (12 h 32, carte du fil) : **corriger les flèches**, garder l'en-tête resserré dans la 1.276. Feu vert de mise en ligne inchangé (en ligne si vert).
+
+Fait dans le nuage depuis l'arrêt (rapport du balayage, sommet 75c4f59) :
+- 38f080aec : la Rétroaction d'Évaluer s'ouvre à `clamp(200px, 100% - 348px, 360px)` (rouge n° 1, `bareme-3-evaluer` à 700 px ; vert en Chromium aux quatre largeurs).
+- c6b01eb : PENDANT UN PARCOURS GUIDÉ (`body.parcours-actif`), seule la bande du haut colle, et elle ne se resserre pas (`styles.css`, `js/entete-compacte.js`) : la géométrie des bulles redevient celle d'avant #1239. `basDuHaut` ne compte que ce qui colle. Le panneau d'assistance garde sa place d'avant (le retouche d'`assistance.js` est retirée). Cause mesurée : à 1180 × 820, les onglets et la bande du groupe collés (156 à 188 px) poussaient champs et boutons visés hors de l'écran (« Ton trimestre » : `#v2-btnCreerTrimestre` à 832 px).
+- 32a36d4 : `origin/main` (3aa94b7f7, la consigne de la 1.277, un plan de travail seulement) fusionné dans la branche : l'avance rapide de l'étape 6 repasse.
+- Vitest 14 507 / 14 507. Chromium (indice) sur les essais de parcours rouges : il en reste qui sont rouges aussi sur main en Chromium (demo-par-standards 1180 × 900, je-regarde-cours) ou rouges aussi SANS l'en-tête (bulle-et-bandeau 820 × 1180, nous-faisons-evaluer, parcours-6 à 1179 px, je-regarde-recevoir B) ; deux (je-regarde-evaluer B 1180, je-regarde-recevoir A) tombent sur une bande des lucioles repeinte pendant la lecture de l'étape 8 (`[data-banc="point-k"]` introuvable), non tranché.
+
+Ce que fait la reprise : ouverture (étape 1) avec `origin/main` attendu `3aa94b7f7` et le sommet `32a36d49c` (ou le commit qui ajoute cette section) ; Vitest ; BALAYAGE COMPLET DE ZÉRO (étape 3, les 184 bancs, rien n'est repris du passage du matin) ; puis le verdict (étape 4) ; rapport ; mise en ligne si vert (étape 6, demandes n° 144 à 146). Un rouge : le rejouer UNE fois sur `main` avant de conclure, et le dire au rapport (rouge aussi sur main = base ou intermittent, règle 18 ; vert sur main = arrêt, rapport). Garde de mémoire : pousse le rapport et arrête-toi en le disant. Tout au premier plan.
