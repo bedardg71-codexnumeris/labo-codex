@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.276 (15 déc. 2026 : demandes n° 144, 145 et 146, et l'en-tête resserré de la n° 140 revenu, réunis à l'assemblage du 15 déc.)
-            // Titre et six lignes PROPOSÉS par le fil « Assembler la version 1.276.0 », à valider par Grégoire (la ligne de l'en-tête, validée le 14 déc. pour la 1.275, reprise telle quelle).
+            // Titre et six lignes proposés par le fil « Assembler la version 1.276.0 », validés par Grégoire le 15 déc. 2026 à 11 h 15 (Toronto) : « Textes validés ».
             version: '1.276',
             couleur: 'vert',
             titre: 'Une deuxième barre pour annoter et évaluer',
