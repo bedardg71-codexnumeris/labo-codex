@@ -36,10 +36,21 @@ test('#1070 — glissé jusqu\'à la corbeille et relâché, le bloc est supprim
     page.on('pageerror', (e) => erreurs.push('pageerror: ' + e.message));
     await ouvrirCarte(page);
 
+    // ↻ Assemblage de la 1.276.0 (#1239) : la bande du haut, les onglets et la bande du groupe collent (84 à 188 px) ;
+    // le haut de la zone va sous eux, sinon le bloc visé est couvert et le geste ne le saisit pas. Puis on laisse la
+    // bande décider de se resserrer (150 ms après un défilement que la page fait elle-même) avant de mesurer.
+    await page.evaluate(() => {
+        const zone = document.getElementById('planif-zone-travail');
+        window.scrollBy(0, zone.getBoundingClientRect().top - (window.EnteteCompacte ? window.EnteteCompacte.basDuHaut() : 0));
+    });
+    await page.waitForFunction(() => !window.EnteteCompacte || !window.EnteteCompacte.enAttente());
+    // Et l'entrée de la section finie : tant que son `transform` glisse, la corbeille `fixed` se place sur la section, pas
+    // sur la fenêtre (mesuré : 0,17 px de translation restante, corbeille à 762 px dans une fenêtre de 720).
+    await page.waitForFunction(() => ['section-conception', 'conception-carte']
+        .every((id) => getComputedStyle(document.getElementById(id)).transform === 'none'));
+    await page.evaluate(() => new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(fin))));
     const depart = await page.evaluate(() => {
         const api = window.planificationCarte;
-        const zone = document.getElementById('planif-zone-travail');
-        window.scrollBy(0, zone.getBoundingClientRect().top);
         const corb = document.getElementById('planif-corbeille').getBoundingClientRect();
         // Un bloc sans parent, visible, loin de la corbeille, et que rien ne recouvre.
         for (const [id, nd] of api.etat.noeuds) {

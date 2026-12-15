@@ -71,9 +71,19 @@ const dessines = (page, ids) => page.waitForFunction((ids) => ids.every((id) => 
 // paysage, libre entre x 243 et x 748 ; portrait, seulement sous y 784. Un bloc
 // posé dessous ne reçoit pas le pointerdown — le banc jugerait la palette.
 async function teleporter(page, id, dx0, dy0) {
+    // ↻ Assemblage de la 1.276.0 (#1239) : la bande du haut, les onglets et la bande du groupe collent (84 à 188 px) ;
+    // le haut de la zone va sous eux, sinon le bloc visé est couvert et le geste ne le saisit pas. Puis on laisse la
+    // bande décider de se resserrer (150 ms après un défilement que la page fait elle-même : la palette, collée sous
+    // elle, remonte alors de 32 px) et l'entrée de la section finir, avant de mesurer.
+    await page.evaluate(() => {
+        const zone = document.getElementById('planif-zone-travail');
+        window.scrollBy(0, zone.getBoundingClientRect().top - (window.EnteteCompacte ? window.EnteteCompacte.basDuHaut() : 0));
+    });
+    await page.waitForFunction(() => (!window.EnteteCompacte || !window.EnteteCompacte.enAttente())
+        && ['section-conception', 'conception-carte'].every((id) => getComputedStyle(document.getElementById(id)).transform === 'none'));
+    await deuxImages(page);
     await page.evaluate((a) => {
         const zone = document.getElementById('planif-zone-travail');
-        window.scrollBy(0, zone.getBoundingClientRect().top);
         const zr = zone.getBoundingClientRect();
         const bord = (sel) => { const e = document.querySelector(sel); const r = e && e.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? r : null; };
         const pal = bord('#planif-palette'), nav = bord('#planif-palette-nav');
