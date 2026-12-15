@@ -61,3 +61,23 @@ Les autres bancs déjà joués sont verts ou connus. Les essais au second passag
   2. `profil-rangee-1151` (commit `347697cff`) : la section « Traces d'apprentissage » de la PR 139 (lot A, voulue) s'insère après « Développement des habiletés ». La liste des sections de la démo la contient. 10/10.
   3. `profil-745-eleve-exclu` (même commit), point (a) du mandat : le P de DEMO015 passe de 68 à 66,4. Le banc lit `calculerTousLesIndices`, donc le moteur lui-même, sur le pack réécrit par la PR 138 (#1335) ; la valeur, au dixième, est celle du moteur. 1/1.
 - Aucun rouge hors délégation sur ce sommet. `vue-simple-modeles-actuels-epingles` (point (c), référence prise sous Chromium) est vert sous WebKit sans reprise.
+
+## 8. Verdict complet sous WebKit (14 déc. 22 h 10 au 15 déc. 7 h 20) : trois sommets, bancs périmés retouchés
+
+Le verdict a été repris trois fois, chaque fois de zéro parce que le sommet avait changé. Chaque retouche ci-dessous est un banc seul, relevant de la règle 18 ; aucun fichier servi ne change.
+
+1. **Sur `4a48e05f5`, au 3b** : `fiche-composee-2026-12-02` (essais A, deux tailles, et F). Depuis la PR 141, les caractères ✓ et ! de la chaîne d'étapes restent dans `.bc-check` en `display: none`, sous les icônes de Luciole ; le banc lisait la chaîne par `innerText`. Il les rend visibles le temps de sa lecture. 7/7. Commit `b3a71809e`.
+2. **Sur `b3a71809e`, au 6a** : `seuils-une-source` (« sans rien d'enregistré… »). Trois changements voulus par les lots :
+   - point (a) du mandat : le P de DEMO015 passe de 68 à 66,4 (pack réécrit par le moteur, PR 138) ;
+   - la fiche à 64,9 % de la démo n'existe plus ; le banc vérifie la règle de #1076 sur toutes les pastilles P (sous 65 %, rouge ; sinon, jamais rouge) ;
+   - la bande n'est plus peinte (PR 142, précédent : `barres-apercu-axe`, commit `a88a548f4`).
+
+   6/6. Commit `d1ee1e12a`.
+3. **Sur `d1ee1e12a`, verdict de reconnaissance (40 / 40, jugé : 2178 essais, 27 rouges dont 24 connus, 29 au second essai)**. Les trois rouges neufs viennent tous du service d'orthopédagogie fictif de la démo (`GC_DEMO_ORTHO`, quatre élèves, un groupe-cours sans horaire, PR 135) :
+   - `je-regarde-cibles-2026-11-23` (essai B) : il attend `GC_DEMO_ORTHO` dans `demo_groupesCours`. 3/3.
+   - `deux-temps-modelisation-2026-11-12` (deux essais) : quatre élèves et un groupe-cours de plus (34/4 après la Modélisation, 24/3 à la remise à neuf, 26 après l'import de deux élèves). 6/6.
+   - Tous deux sont verts sur `main` sans retouche.
+
+Le verdict s'est aussi arrêté deux fois dans la nuit (0 h 38, 4 h 48), sans coupure ni garde : il tournait en arrière-plan de ma session Claude Code, qui s'est fermée sans conversation active. Je le joue maintenant au premier plan. **Leçon pour les prochains verdicts : ne pas laisser un verdict en arrière-plan d'une session qui finit son tour.**
+
+Le verdict final repart de zéro sur le commit qui porte ces deux retouches et ce paragraphe.

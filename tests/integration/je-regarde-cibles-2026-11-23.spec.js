@@ -404,10 +404,11 @@ test('B · une démo déjà installée sans le troisième groupe le reçoit avan
         }
         await db.flush();
     });
-    expect(await page.evaluate(() => db.getSync('demo_groupesCours', []).map((g) => g.id))).toEqual(['GC_DEMO']);
+    // 14 déc. 2026 (PR 135) : la démo porte aussi le service d'orthopédagogie fictif (GC_DEMO_ORTHO), hors de ce retrait.
+    expect(await page.evaluate(() => db.getSync('demo_groupesCours', []).map((g) => g.id))).toEqual(['GC_DEMO', 'GC_DEMO_ORTHO']);
     await lancerLeModele(page);
     await bulleEst(page, 0, -1, { boutons: ['Suivant'], premiere: true });
-    expect(await page.evaluate(() => db.getSync('demo_groupesCours', []).map((g) => g.id))).toEqual(['GC_DEMO', 'GC_DEMO_STD']);
+    expect(await page.evaluate(() => db.getSync('demo_groupesCours', []).map((g) => g.id).sort())).toEqual(['GC_DEMO', 'GC_DEMO_ORTHO', 'GC_DEMO_STD']);
     expect(await page.evaluate(() => (db.getSync('groupeCoursActif', null) || {}).id)).toBe('GC_DEMO_STD');
     await expect(page.locator('#mat-cibles-fiche .cibles-fiche-cible')).toHaveCount(5);
     expect(erreurs).toEqual([]);
