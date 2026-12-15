@@ -179,3 +179,49 @@ Aucun cas de règle 18 traité. Verdict non lancé. `origin/main` = `3aa94b7f7`,
 ## P5. Ce qui reste
 
 44 bancs non joués (de `palette-tampons-categories` à la fin, dont les `parcours-*`, `tampons-*`, `visionneuse-*`, puis `je-regarde-commentaires`, `je-regarde-lire-ta-classe` et `nous-faisons-evaluer` placés en dernier). Un redémarrage avant de les jouer.
+
+---
+
+# Passe de 16 h 37 : sommet `cde3f2f05`, balayage à 183 / 184 — deux rouges hors base, verdict non lancé, rien n'est parti
+
+Écrit vers 17 h 30, sur la consigne de Grégoire (16 h 32). Mac redémarré à 16 h 32, charge sous 6 à 16 h 37, mémoire 85 %. Vitest : 14 507 / 14 507.
+
+## Q1. Les cinq rouges rejoués d'abord
+
+| Essai | Sur `cde3f2f05` |
+|---|---|
+| `palette-retroaction-compacte` › les largeurs | **vert** (banc retouché dans le nuage, `cde3f2f05`) |
+| `palette-retroaction-compacte` › Évaluation suit une Rétroaction élargie | **vert** |
+| `palette-retroaction-compacte` › « Copier tout » | rouge deux fois sur deux au premier passage (16 h 41), **vert au second essai** au passage du balayage (16 h 47) |
+| `icone-i-sans-infobulle-du-conteneur` › s'attarder… sur le texte du titre, si | **rouge**, deux passages, deux fois sur deux |
+| `materiel-aide-accompagnement` › les bulles… (ligne 83) | **rouge**, deux passages, deux fois sur deux |
+
+## Q2. « Copier tout » : la mesure demandée (WebKit, 1180 × 820, au doigt)
+
+Copie temporaire du banc, instrumentée, jouée puis retirée (rien n'est resté au dépôt).
+
+- Le bouton `.eval-retro-pied .btn-copier-tout` est à 835-865 px, sous la fenêtre de 820 px ; la palette `#travaux-palette-eval-retro` (position `absolute`) va de 255 à 955 px ; le document fait 1 012 px, défilement maximal 192 px.
+- `scrollIntoView({ block: 'nearest' })` du banc amène la page à y = 45 : bouton à 790-820, point du toucher (1097, 805), et `elementFromPoint` y rend bien le bouton.
+- **De 15 à 35 ms plus tard, la page est à y = 192 sans aucun appel de l'application** : `window.scrollTo`, `scrollBy`, `scroll`, `Element.scrollIntoView`, `focus` et le setter `scrollTop` étaient enveloppés, zéro appel. Un simple `window.scrollTo(0, 45)` finit lui aussi à 192 en 35 ms environ. `overflow-anchor` : `auto` sur `html` et `body`.
+- Toucher raté (1 essai instrumenté sur 2) : `pointerdown` et `touchstart` → `div.palette-flottante-contenu`, `click` → `#travaux-canvas-container` ; le bouton est alors à 643-673 px. **Aucun `click` n'atteint `.btn-copier-tout`.**
+- Toucher réussi (quand il part avant le second mouvement) : toute la suite d'événements arrive sur le bouton, la copie est faite. Un `.click()` direct copie aussi.
+
+**Le banc n'a pas été retouché.** Le geste rate, mais parce que la page file seule de 45 à 192 px après un défilement : ce mouvement se voit à l'écran, ce n'est pas une imprécision de mesure sans effet visible (règle 18, cas 2). La retouche possible, si le mouvement est jugé sans conséquence : dans `toucher`, attendre deux images de suite au même `scrollY` avant de lire le rectangle.
+
+## Q3. Les deux bancs d'infobulles, remesurés sur `cde3f2f05`
+
+Inchangés, mêmes chiffres qu'au § P3. (A) `icone-i` : y = 636 au survol, puis `entete-compacte`, y = 668, le titre passe de 188-211 à 154-177 px sous la souris immobile ; le correctif `c4dd79619` ne change pas cette mesure. (B) `materiel-aide` : la bulle de « Rattacher » reste visible après le clic sur « Couper » (y = 216, `entete-compacte`) et survit à la souris en (0, 0).
+
+**Lecture** (inférence) : les trois rouges ont un point commun, la page qui bouge seule juste après un défilement (636 → 668, 45 → 192). Une seule cause est possible.
+
+## Q4. Balayage : 183 / 184
+
+Les 44 bancs restants joués, plus les trois bancs du § Q1. Non joué : `nous-faisons-evaluer-2026-11-20`, placé en dernier ; la garde de mémoire l'a refusé (52 % après `je-regarde-commentaires`, 83 → 64 %, et `je-regarde-lire-ta-classe`, 64 → 52 %).
+
+Sur les 183 bancs (88 résultats d'`efbf12c01`, hors parcours ; le reste de `04a83d160` et `cde3f2f05`) : **2 essais rouges hors base** (§ Q1), 15 rouges connus de la base, 20 verts au second essai hors base.
+
+Rouges connus joués dans cette passe : `parcours-8-commentaires` (1), `pied-de-page-et-assistance-2026-11-10` (4, #1354), `je-regarde-commentaires` (2), `je-regarde-lire-ta-classe` (2).
+
+## Q5. Verdict, délégation, mise en ligne
+
+Verdict complet **non lancé** : deux rouges hors base, verts sur `main` (mesurés à 12 h 57 et 14 h 25), qui ne relèvent pas de la règle 18. Aucun cas de délégation traité. `origin/main` = `3aa94b7f7`, inchangé. Demandes n° 144 à 146 ouvertes.
