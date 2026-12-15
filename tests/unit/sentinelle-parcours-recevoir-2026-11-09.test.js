@@ -17,6 +17,7 @@
 import { describe, it, expect } from 'vitest';
 import { suiteEcrite, sectionDeLaConsigne } from './_helpers/fin-des-parcours-2026-11-20.js';
 import { readFileSync } from 'node:fs';
+import { retoucherLotC } from './_helpers/textes-2026-12-15-deux-barres.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
@@ -164,7 +165,9 @@ describe('« Recevoir les productions, rendre tes rétroactions », « Nous fais
             const e = etapeDe(ouvert);
             // La bulle 9 : le relais ne liste pas sa consigne, la fin du moteur (jugée plus bas).
             const lignes = n === 9 ? e.lignes().filter((l) => !l.geste) : e.lignes();
-            expect(classer(lignes), 'forme ' + (k + 1)).toEqual(b.formes[k]);
+            // ↻ 1.276, lot C (15 déc. 2026, D37, PROPOSÉE) : avec une copie, « Paramètres » est un menu de la deuxième barre.
+            const attendues = voie === 'fichiers' && n === 6 ? retoucherLotC(b.formes[k], 'D37', 1) : b.formes[k];
+            expect(classer(lignes), 'forme ' + (k + 1)).toEqual(attendues);
             if (b.formes.length > 1) expect(!!e.secondeForme(), 'forme ' + (k + 1) + ' : la seconde ?').toBe(k === 1);
         });
     });
@@ -173,7 +176,8 @@ describe('« Recevoir les productions, rendre tes rétroactions », « Nous fais
         const avec = bulle(7, 'fichiers').formes[0];
         const sans = [{ ...avec[0], texte: 'La section « Rétroaction » montre ce que ton étudiant·e lira dans sa synthèse :' }]
             .concat(avec.slice(1).filter((l) => !l.texte.startsWith('« Spécifique »')));
-        expect(classer(F[6].lignes())).toEqual(avec);
+        // ↻ 1.276, lot C (D38, PROPOSÉE) : avec une copie, le verrou est dans la deuxième barre ; sans fichier, rien ne change.
+        expect(classer(F[6].lignes())).toEqual(retoucherLotC(avec, 'D38', 1));
         expect(classer(S[1].lignes())).toEqual(sans);
         expect(typeof F[6].lignes()[0].montre).toBe('function');
         expect(typeof S[1].lignes()[0].montre).toBe('function');

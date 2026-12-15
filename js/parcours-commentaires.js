@@ -169,7 +169,7 @@
                 ['n', "Dans la palette « Rétroaction », sous ton critère : la phrase du compte et, si tu as fixé une limite, celle du palier. Dans la vue « Spécifique » : les codes les plus fréquents, chacun avec son observation."],
                 ['n', "Tu n'as écrit aucune de ces phrases pour cette production : elles viennent toutes de tes règles."],
                 ['g', "Relis la rétroaction comme ton étudiant·e la lira (un mot personnel s'écrit dans « Un mot pour ton étudiant·e »)"],
-                ['c', "Touche le cadenas « Verrouiller », en haut de la palette « Paramètres »"]
+                ['c', "Touche le cadenas « Verrouiller », dans la barre, à côté d'« Évaluer ▾ »"]
             ]
         },
         retroSans: {
@@ -1137,7 +1137,7 @@
                     ['n', "Dans la palette « Rétroaction », sous « Français écrit » : la phrase du compte, puis celle du palier. Dans la vue « Spécifique » : les codes les plus fréquents, chacun avec son observation."],
                     ['n', "Tu n'as écrit aucune de ces phrases pour cette production : elles viennent toutes de tes règles."],
                     ['g', "Lis la rétroaction comme Antilope Vaillante la lira"],
-                    ['c', "Touche le cadenas « Verrouiller », en haut de la palette « Paramètres »"]
+                    ['c', "Touche le cadenas « Verrouiller », dans la barre, à côté d'« Évaluer ▾ »"]
                 ]
             },
             {
