@@ -110,7 +110,8 @@ test('profil · un élève en décrochage : son profil s\'ouvre, calculé par sa
     }, DA);
 
     // (1) Ses nombres d'élève actif, valeurs du pack démo (C figé par le banc #871 : DEMO015 = 80).
-    expect(m.actif).toMatchObject({ A: 84, C: 80, P: 68 });
+    // 14 déc. 2026 (PR 138, #1335) : les notes de la démo réécrites par le moteur ; P passe de 68 à 66,4.
+    expect(m.actif).toMatchObject({ A: 84, C: 80, P: 66.4 });
     expect(m.profil.indices).toEqual(m.actif);
 
     // (2) Le profil s'ouvre, sans dialogue ; le statut est la première étiquette de la rangée (#1151) ; le sélecteur le montre.

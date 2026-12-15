@@ -23,8 +23,9 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 // Noms fictifs (pack démo). Contexte Playwright neuf à chaque essai.
 // ═══════════════════════════════════════════════════════════════════════════════════════════
 
+// 14 déc. 2026 (PR 139, lot A) : la section « Traces d’apprentissage », après Développement des habiletés.
 const SECTIONS_DEMO = ['Productions', 'Engagement ACP', 'Progression temporelle ACP', 'Développement des habiletés',
-    'Accompagnement', 'Travaux soumis', 'Rapport'];
+    'Traces d’apprentissage', 'Accompagnement', 'Travaux soumis', 'Rapport'];
 
 const pause = (page, ms) => page.waitForTimeout(ms);
 
