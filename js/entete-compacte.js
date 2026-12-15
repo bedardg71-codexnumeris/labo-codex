@@ -142,18 +142,28 @@ else demarrer();
  * du groupe, rangée de l'orthopédagogie), en px depuis le haut de l'écran. Pour qui pose quelque chose « sous
  * l'en-tête » (bulles et flèches des parcours, panneau d'assistance) : depuis #1239, la bande du haut n'est plus seule
  * à coller (verdict de la 1.275.0 : à 820 × 1180, les points amenés sous la bande seule restaient sous les onglets
- * collés, et la bulle n'y traçait aucune flèche). Une partie qui a défilé hors de l'écran ne compte pas.
+ * collés, et la bulle n'y traçait aucune flèche).
+ * Une partie qui colle compte pour la place qu'elle prendra une fois collée, même quand elle est encore plus bas dans
+ * la page : juste après un saut en haut, la bande reste resserrée le temps que le défilement finisse (`appliquer`), et
+ * les onglets, sous sa marge, sont encore 32 px plus bas que la bande (mesuré, parcours 7, étape 7 : le titre amené à
+ * 68 px, sous des onglets qui collaient ensuite jusqu'à 156 px). Une partie qui ne colle pas compte seulement si elle
+ * suit ce qui est déjà compté (à 2 px près) et se voit en partie : sinon elle défile avec la page.
  */
 function basDuHaut() {
     let bas = 0;
     ['header.entete', '.entete-bas', '.entete-rangee-sections', '#ortho-sous-navigation'].forEach(function (sel) {
         const el = document.querySelector(sel);
         if (!el) return;
-        const d = getComputedStyle(el).display;
-        if (d === 'none' || d === 'contents') return;
+        const s = getComputedStyle(el);
+        if (s.display === 'none' || s.display === 'contents') return;
         const r = el.getBoundingClientRect();
-        // À la suite de ce qui est déjà compté (à 2 px près), et visible en partie.
-        if (r.height > 0 && r.top <= bas + 2 && r.bottom > bas) bas = r.bottom;
+        if (r.height <= 0) return;
+        if (s.position === 'sticky') {
+            const haut = parseFloat(s.top) || 0;
+            bas = Math.max(bas, r.bottom, haut + r.height);
+        } else if (r.top <= bas + 2 && r.bottom > bas) {
+            bas = r.bottom;
+        }
     });
     return Math.max(0, bas);
 }
