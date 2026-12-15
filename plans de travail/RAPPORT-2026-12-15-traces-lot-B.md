@@ -67,6 +67,8 @@ pseudo-ensemble `criteres:<groupe-cours>`. Le registre `docs/DATA-OWNERSHIP.md` 
 5. **Le bouton « Observer » du Tableau de notation** ne paraît qu'en vue étendue, avec les autres gestes du bandeau.
 6. **Le bouton de la Liste fait 48 px de haut** (cible tactile iPad) : il est plus haut que « Réinitialiser », juste dessous.
    À juger sur la capture.
+   ↻ **Tranché par Grégoire le 15 déc. à 13 h 46 (Toronto) : à la taille des autres boutons.** Fait : la règle de 48 px
+   et sa classe sont retirées.
 
 ## 5. Source et stock
 

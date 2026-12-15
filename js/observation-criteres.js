@@ -136,7 +136,7 @@
     /** Le bouton de la porte, ou '' quand elle n'est pas offerte. `classe` : la classe de bouton de l'écran qui le reçoit. */
     function boutonHTML(classe) {
         if (!estOfferte()) return '';
-        return `<button type="button" class="btn ${esc(classe || 'btn-secondaire')} oc-porte-bouton" data-action="ObserverCriteres.ouvrir" title="${esc(MOTS.observerAide)}">${esc(MOTS.observer)}</button>`;
+        return `<button type="button" class="btn ${esc(classe || 'btn-secondaire')}" data-action="ObserverCriteres.ouvrir" title="${esc(MOTS.observerAide)}">${esc(MOTS.observer)}</button>`;
     }
 
     /** Pose (ou retire) la porte dans l'en-tête d'Évaluation › Liste. Appelée à chaque chargement de la Liste. */
