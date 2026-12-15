@@ -18414,11 +18414,14 @@ tr.ligne-import-ecartee td {
 
 /* Largeur d'ouverture (consigne du 2 nov. 2026, décision de Grégoire : en Évaluer, c'est le texte de l'élève qu'on lit).
    360 : environ 50 caractères par ligne dans le champ (50,7 mesurés sur la plus longue rétroaction de démo), et les trois
-   boutons du pied sur une rangée (dès 300). La borne `100% - 344px` garde Évaluation (8 + 316),
-   l'écart (8) et le bord (12) dans une zone étroite, l'iPad en portrait ; jamais moins que les 200 d'avant.
+   boutons du pied sur une rangée (dès 300). La borne `100% - 348px` garde le bord gauche (12), Évaluation (316),
+   l'écart (8) et le bord droit (12) dans une zone étroite, l'iPad en portrait ; jamais moins que les 200 d'avant.
    Une largeur posée à la poignée, en ligne, l'emporte. */
 #travaux-palette-eval-retro {
-    width: clamp(200px, calc(100% - 344px), 360px);   /* ↻ 1.276, lot B : 556 comptait la colonne « Paramètres » (12 + 200), disparue */
+    /* ↻ 1.276, lot B : 556 comptait la colonne « Paramètres » (12 + 200), disparue. ↻ assemblage 1.276.0 : 344 oubliait
+       un bord ; à 700 px, Évaluation manquait de 4 px pour se poser contre la Rétroaction, retombait à `right: 220px` et
+       passait sous elle (verdict WebKit, bareme-3-evaluer à 700 px). */
+    width: clamp(200px, calc(100% - 348px), 360px);
     min-width: 100px;
     max-width: 90vw;
     height: calc(100% - 24px); /* Remplir la zone canvas verticalement */
