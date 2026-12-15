@@ -135,6 +135,23 @@ test.describe('La deuxième barre d’Annoter', () => {
         expect(await outilActif(page)).toBe('ondule');
     });
 
+    test('les quatre extrémités sont dessinées de la même main : aucun caractère, donc aucun emoji à la place de « Double »', async ({ page }) => {
+        await ouvrirAnnoter(page);
+        // Grégoire, 15 déc., sur l'iPad : « ↔ » sortait en emoji, « une apparence différente des deux autres flèches ».
+        const lire = () => page.evaluate(() => [...document.querySelectorAll('[data-pointes]')].map((b) => {
+            const svg = b.querySelector('svg'), nom = b.querySelector('.annot-tuile-nom');
+            return { val: b.dataset.pointes, trait: svg && svg.getAttribute('stroke-width'), couleur: svg && svg.getAttribute('stroke'), traces: svg ? svg.querySelectorAll('path').length : -1,
+                hors: b.textContent.replace(nom ? nom.textContent : '', '').trim(), titre: b.title };
+        }));
+        const attendu = [['debut', 2, 'Pointe au début'], ['double', 3, 'Double pointe'], ['fin', 2, 'Pointe à la fin'], ['aucune', 1, 'Aucune pointe']]
+            .map(([val, traces, titre]) => ({ val, trait: '1.5', couleur: 'currentColor', traces, hors: '', titre }));
+        expect(await lire(), 'dans le menu Lignes de la barre').toEqual(attendu);
+        // Détachée, la palette porte les mêmes dessins.
+        await page.evaluate(() => window.travauxOutils.detacherBarreAnnotation());
+        await expect(page.locator('#travaux-palette-flottante [data-pointes]')).toHaveCount(4);
+        expect(await lire(), 'dans la palette détachée').toEqual(attendu);
+    });
+
     test('attachée à 1180 pt : une rangée sous la barre des copies, le mode en tête, aucun bouton coupé, 44 pt au doigt', async ({ page }) => {
         await ouvrirAnnoter(page);
         const m = await page.evaluate(() => {

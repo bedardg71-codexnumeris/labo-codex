@@ -28786,7 +28786,7 @@ body.mode-clair {
     filter: brightness(0) invert(1);
 }
 .annot-tuile-fleche {
-    font-size: 16px;
+    display: flex;
     line-height: 1;
 }
 /* Un nom ne se coupe jamais : il passe sur deux lignes, entre les mots, sinon par césure (la règle de la famille, § 3). */
@@ -28918,6 +28918,11 @@ body.mode-clair {
 }
 .annot-bloc [data-pointes] {
     width: 18px;
+}
+.annot-bloc [data-pointes] svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
 }
 /* La ligne qui donne son trait à la forme fermée active : marquée, sans se prendre pour l'outil actif. */
 .annot-bloc .travaux-btn-outil.trait-courant {
