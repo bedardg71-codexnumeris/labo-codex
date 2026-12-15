@@ -21,6 +21,21 @@
 
     var CHANGELOG = [
         {
+            // 1.276 (15 déc. 2026 : demandes n° 144, 145 et 146, et l'en-tête resserré de la n° 140 revenu, réunis à l'assemblage du 15 déc.)
+            // Titre et six lignes PROPOSÉS par le fil « Assembler la version 1.276.0 », à valider par Grégoire (la ligne de l'en-tête, validée le 14 déc. pour la 1.275, reprise telle quelle).
+            version: '1.276',
+            couleur: 'vert',
+            titre: 'Une deuxième barre pour annoter et évaluer',
+            items: [
+                'Annoter&nbsp;: les outils d’annotation passent dans une deuxième barre, sous la barre des copies. Formes, lignes, couleur et épaisseur s’y choisissent d’un menu. «&nbsp;Détacher&nbsp;» rend la palette flottante d’avant.',
+                'Évaluer&nbsp;: la même barre porte Verrouiller, «&nbsp;Effacer la saisie&nbsp;» (qui demande avant d’effacer), «&nbsp;Incomplet&nbsp;», l’intégrité, le jeton et les paramètres de la copie. La palette «&nbsp;Paramètres&nbsp;» disparaît, et les palettes d’Évaluer reprennent une fois leur place de départ.',
+                '«&nbsp;Optimiser l’espace&nbsp;», à côté du zoom, range les palettes contre un bord et donne le reste de l’écran à la copie&nbsp;; «&nbsp;Rétablir ma disposition&nbsp;» rend la tienne. Le côté se choisit dans Réglages, «&nbsp;Outils de saisie&nbsp;».',
+                'La palette Rétroaction a maintenant une version compacte.',
+                'L’aide et les parcours guidés suivent la nouvelle barre.',
+                'L’en-tête se resserre quand tu fais défiler la page.'
+            ]
+        },
+        {
             // 1.275 (14 déc. 2026 : demandes n° 135 à 139 et 141 à 143, réunies à l'assemblage du 14 déc. ; la n° 140, l'en-tête resserré, retirée au verdict)
             // Titre et huit lignes validés par Grégoire le 14 déc. 2026 à 18 h 38 ; la ligne de l'en-tête resserré retirée avec la demande n° 140.
             version: '1.275',
