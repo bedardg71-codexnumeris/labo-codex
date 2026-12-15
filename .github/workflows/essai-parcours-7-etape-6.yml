@@ -1,0 +1,24 @@
+# DIAGNOSTIC D'ESSAI (14 déc. 2026) : parcours-7, étape 6, sur un Mac Intel de GitHub, mesures au journal.
+# Branche d'essai seulement ; jamais à fusionner.
+name: Diagnostic parcours-7 étape 6 (macOS Intel)
+on:
+  push:
+    branches: [essai/parcours-7-intel-etape-6]
+jobs:
+  diag:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: tests/package-lock.json
+      - working-directory: tests
+        run: npm ci
+      - working-directory: tests
+        run: npx playwright install webkit
+      - name: parcours-7, les essais sans grille désignée, deux fois
+        working-directory: tests
+        run: npm run test:int -- 'integration/parcours-7-lire-ta-classe-2026-11-09\.spec\.js$' --grep "les neuf étapes en faisant les gestes, sans grille" --repeat-each=2 --reporter=list
