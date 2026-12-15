@@ -7,6 +7,17 @@
 
 ---
 
+## 15 DÉC. 2026, 10 H 15 (Claude Code) : **1.275.0 SUR `main` ET EN LIGNE, SANS LA PR 140** — verdict WebKit complet du Mac VERT sur `cdefca66a`
+
+Mandat : `plans de travail/MANDAT-2026-12-14-assemblage-1.275.0.md` (accord de Grégoire : « Oui, et en ligne si vert » ; textes « Validé » à 18 h 38 ; « la 1.275 sans la PR 140 », 20 h 21). **Aucun travail en avance : `assemblage/1.275.0-2026-12-14` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-14-assemblage-1.275.0.md` (§ 8 et 9).
+
+- **Contenu** : PR 135, 136, 137, 138, 139, 141, 142, 143. La PR 140 (l'en-tête qui se resserre, #1239) est retirée par `b4cd5aa1a` ; GitHub la marque pourtant MERGED, parce que sa tête est un ancêtre de `main`. Pour la reproposer, il faudra une nouvelle PR qui annule ce retrait.
+- **Bancs** : balayage large 168 / 168 ; verdict sur `cdefca66a`, code 0 (2178 essais, 22 rouges tous connus, 0 neuf). Neuf bancs retouchés, règle 18.2, tous périmés par les lots : bibliotheque-deux-colonnes (136), export-recherche-format (139), profil-rangee (139), profil-745 (138, valeur du moteur), fiche-composee (141), seuils-une-source (138, 142), je-regarde-cibles et deux-temps-modelisation (135, service d'orthopédagogie fictif de la démo).
+- **En ligne** : Netlify `6b2156938f0fcdceec5f5edc`, `commit_ref` `cdefca66a`, `version.json` 1.275.0 (build 1214-2018).
+- **Leçon** : **un verdict ne tourne pas en arrière-plan d'une session Claude Code qui finit son tour.** Il s'est arrêté deux fois dans la nuit (0 h 38, 4 h 48), sans garde ni rouge, quand la session sans conversation s'est fermée. Jouer chaque demi-morceau au premier plan, dans un appel de moins de 10 minutes (`quelques.sh`, outil hors dépôt).
+
+---
+
 ## 14 DÉC. 2026, 18 H 20 (Claude Code) : **1.274.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `57bb322ae`
 
 Mandat : `plans de travail/MANDAT-2026-12-14-assemblage-1.274.0.md` (accord de Grégoire, 14 déc., 6 h 22 : « Oui, et en ligne si vert »). **Aucun travail en avance : `assemblage/1.274.0-2026-12-14` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-14-assemblage-1.274.0.md`.

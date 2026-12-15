@@ -81,3 +81,10 @@ Le verdict a été repris trois fois, chaque fois de zéro parce que le sommet a
 Le verdict s'est aussi arrêté deux fois dans la nuit (0 h 38, 4 h 48), sans coupure ni garde : il tournait en arrière-plan de ma session Claude Code, qui s'est fermée sans conversation active. Je le joue maintenant au premier plan. **Leçon pour les prochains verdicts : ne pas laisser un verdict en arrière-plan d'une session qui finit son tour.**
 
 Le verdict final repart de zéro sur le commit qui porte ces deux retouches et ce paragraphe.
+
+## 9. Verdict final et mise en ligne (15 déc., 7 h 20 à 10 h 15)
+
+- **Verdict** sur `cdefca66a`, joué de zéro au premier plan : 40 / 40 demi-morceaux, `juger` code 0. 2178 essais : 2135 verts, 21 au second essai, 22 rouges tous à la base, 0 neuf, 67 sautés. Le 16b a figé une fois et a été coupé à 8 min par la garde ; rejoué en commande directe, il est vert.
+- **Main** : avancé en rapide, `4d4c36074..cdefca66a`, sans force.
+- **Netlify** : déploiement de production `6b2156938f0fcdceec5f5edc`, `commit_ref` `cdefca66a`, prêt à 10 h 03. Son permalien sert `version.json` = `{"build":"1214-2018","beta":"1.275.0"}`. `index.html`, `styles.css` et `js/changelog-data.js` servis sont identiques à l'arbre.
+- **Demandes** : 135, 136, 137, 139, 141, 142, 143 sont MERGED (GitHub les a fermées à l'avance rapide). La 138 visait `lot/demo-service-ortho-2026-12-14` ; sa tête est dans `main`, je la ferme avec un commentaire. **La 140 n'a pas pu rester ouverte** : GitHub l'a marquée MERGED à la même avance rapide, car ses commits sont dans l'historique ; son contenu en est retiré par `b4cd5aa1a`, et `main` ne l'a pas. Pour la reproposer : une nouvelle PR qui annule `b4cd5aa1a` pour les fichiers de la 140.
