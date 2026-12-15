@@ -77,7 +77,11 @@ async function ouvrirCarte(page) {
 async function teleporter(page, id, ecranX, ecranY) {
     await page.evaluate((args) => {
         const zone = document.getElementById('planif-zone-travail');
-        window.scrollBy(0, zone.getBoundingClientRect().top);
+        // ↻ Assemblage de la 1.276.0 (#1239, l'en-tête resserré) : la bande du haut, les onglets et la bande du groupe
+        // collent maintenant en haut de l'écran (84 à 188 px). Le haut de la zone va SOUS eux, pas au ras de la
+        // fenêtre : sinon la prise ⠿ d'un bloc posé à 10 px est couverte et le glisser ne la saisit pas.
+        const bas = window.EnteteCompacte ? window.EnteteCompacte.basDuHaut() : 0;
+        window.scrollBy(0, zone.getBoundingClientRect().top - bas);
         const el = document.getElementById(args.id);
         const zr = zone.getBoundingClientRect();
         const r = el.getBoundingClientRect();
