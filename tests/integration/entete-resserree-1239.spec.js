@@ -19,9 +19,6 @@ async function ouvrirDemo(page, largeur, hauteur) {
     await page.waitForFunction(() => window.trimestreActif === 'demo', null, { timeout: 20000 });
     await page.evaluate(() => window.naviguerVers('suivi', 'groupe'));
     await page.waitForFunction(() => document.querySelector('#section-suivi.active') !== null, null, { timeout: 20000 });
-    // La navigation recharge le panneau 100 ms plus tard (navigation.js) et remet la page en haut : on le laisse passer,
-    // sinon il annule un défilement que la bande attend de voir fini (1.275.0).
-    await page.waitForTimeout(400);
 }
 
 const mesures = (page) => page.evaluate(() => {
@@ -34,12 +31,16 @@ const mesures = (page) => page.evaluate(() => {
     };
 });
 
-/** Fait défiler et laisse passer deux images (le script resserre au requestAnimationFrame). Un `scrollTo` est un
- *  défilement de la page elle-même : la bande attend qu'il soit fini (150 ms sans défilement, 1.275.0) : on attend 400 ms. */
+/** Fait défiler, puis attend que la bande ait décidé. Un `scrollTo` est un défilement de la page elle-même : la bande
+ *  attend qu'il soit fini (150 ms sans défilement, 1.275.0). La navigation recharge le panneau 100 ms après l'ouverture
+ *  et peut remettre la page en haut : on redéfile tant qu'on n'y est pas. */
 async function defiler(page, y) {
     await page.evaluate((v) => window.scrollTo(0, v), y);
-    await page.waitForTimeout(400);
     await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+    await page.waitForFunction((v) => {
+        if (Math.abs(window.scrollY - v) > 1) window.scrollTo(0, v);
+        return Math.abs(window.scrollY - v) <= 1 && !window.EnteteCompacte.enAttente();
+    }, y, { timeout: 5000 });
 }
 
 test('ordinateur (1440) : en haut, 84 px ; défilée, 52 px, logo de 36, onglets et groupe collés dessous (156 px)', async ({ page }) => {

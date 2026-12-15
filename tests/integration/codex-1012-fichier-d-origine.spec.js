@@ -204,10 +204,10 @@ async function mettreAJourLeCodex(page, { copiesManquantes = false } = {}) {
     // Un rouge ou un orange reste jusqu'à son « OK » (#1224) et couvre le bouton Codex, en haut à droite : on le ferme,
     // comme on le ferait. ↻ 1.275.0 : l'en-tête colle en haut (#1239) ; avant, Playwright faisait glisser la page pour
     // dégager le bouton de la pile, ce qui ne se peut plus.
-    const oks = page.locator('#notifications-pile .notification-ok');
-    for (let i = 0; i < 10 && (await oks.count()) > 0; i++) {
+    const oks = page.locator('#notifications-pile > :not(.notification-sortie) .notification-ok');
+    for (let n = await oks.count(); n > 0; n--) {
         await oks.first().click();
-        await page.waitForTimeout(350);
+        await expect(oks).toHaveCount(n - 1);
     }
     await page.locator('#btn-codex').click();
     const sousTexte = await page.evaluate(() => {

@@ -83,7 +83,7 @@ function appliquer() {
         if (enRoute && !aLaMain) {
             // Un défilement de la page elle-même, encore en route : on attend qu'il soit fini.
             clearTimeout(report);
-            report = setTimeout(demander, CALME_MS);
+            report = setTimeout(function () { report = 0; demander(); }, CALME_MS);
             return;
         }
         body.classList.toggle(CLASSE, voulu);
@@ -137,6 +137,11 @@ function demarrer() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
 else demarrer();
 
-window.EnteteCompacte = { mesurer: mesurer, appliquer: appliquer };
+/** Vrai tant qu'une décision de la bande est en suspens (une image demandée, ou la fin d'un défilement attendue). */
+function enAttente() {
+    return attente !== 0 || report !== 0;
+}
+
+window.EnteteCompacte = { mesurer: mesurer, appliquer: appliquer, enAttente: enAttente };
 
 })();
