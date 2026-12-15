@@ -224,8 +224,6 @@
     // ---------- Le panneau ----------
 
     function hautEntete() {
-        // Depuis #1239 (1.275.0), ce qui colle sous la bande du haut compte aussi.
-        if (window.EnteteCompacte && typeof window.EnteteCompacte.basDuHaut === 'function') return window.EnteteCompacte.basDuHaut();
         var e = document.querySelector('header.entete');
         return e ? Math.max(0, e.getBoundingClientRect().bottom) : 0;
     }

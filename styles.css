@@ -1618,6 +1618,16 @@ body.entete-compacte .bulles-container {
     display: none;
 }
 
+/* Pendant un parcours guidé (`parcours-actif`, posée par le moteur des parcours), seule la bande du haut colle, et
+   js/entete-compacte.js ne la resserre pas : les bulles et leurs flèches gardent la place d'avant #1239 (assemblage de
+   la 1.276.0 : à 1180 × 820, 156 px collés laissaient des champs et des boutons visés hors de l'écran). */
+body.parcours-actif .entete-bas,
+body.parcours-actif .entete-ortho-sous,
+body.parcours-actif .entete-rangee-sections {
+    position: relative;
+    top: auto;
+}
+
 @media (min-width: 780px) {
     .entete-bas,
     .entete-ortho-sous {

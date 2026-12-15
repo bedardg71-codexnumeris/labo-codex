@@ -29,6 +29,7 @@
 'use strict';
 
 const CLASSE = 'entete-compacte';
+const CLASSE_PARCOURS = 'parcours-actif';
 const SEUIL_ENTREE = 120;
 const SEUIL_SORTIE = 40;
 
@@ -74,7 +75,10 @@ function appliquer() {
     const entete = document.querySelector('header.entete');
     const y = window.scrollY || document.documentElement.scrollTop || 0;
     const actif = body.classList.contains(CLASSE);
-    const voulu = !!entete && colle(entete) && (actif ? y > SEUIL_SORTIE : y > SEUIL_ENTREE);
+    // Pendant un parcours guidé (`parcours-actif`, posée par le moteur), la bande reste ouverte et seule elle colle
+    // (styles.css) : les bulles et leurs flèches gardent la place qu'elles avaient avant #1239.
+    const voulu = !!entete && colle(entete) && !body.classList.contains(CLASSE_PARCOURS)
+        && (actif ? y > SEUIL_SORTIE : y > SEUIL_ENTREE);
     if (!actif && entete) hauteurOuverte = entete.offsetHeight;
     if (voulu !== actif) {
         const maintenant = performance.now();
@@ -131,6 +135,14 @@ function demarrer() {
     // Le changement de section (Annoter n'est pas collé) passe par les classes : la mesure suit au prochain défilement,
     // et ici au clic, qui précède tout changement d'écran.
     document.addEventListener('click', function () { setTimeout(demander, 0); }, true);
+    // Un parcours qui s'ouvre ou se ferme (`parcours-actif` sur <body>) : la bande s'ouvre ou peut se resserrer de nouveau.
+    if (typeof MutationObserver === 'function') {
+        let avecParcours = document.body.classList.contains(CLASSE_PARCOURS);
+        new MutationObserver(function () {
+            const maintenant = document.body.classList.contains(CLASSE_PARCOURS);
+            if (maintenant !== avecParcours) { avecParcours = maintenant; demander(); }
+        }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
     appliquer();
 }
 
@@ -138,34 +150,26 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else demarrer();
 
 /**
- * Le bas de ce qui couvre le haut de l'écran : la bande du haut et, à la suite, ce qui colle sous elle (onglets, bande
- * du groupe, rangée de l'orthopédagogie), en px depuis le haut de l'écran. Pour qui pose quelque chose « sous
- * l'en-tête » (bulles et flèches des parcours, panneau d'assistance) : depuis #1239, la bande du haut n'est plus seule
- * à coller (verdict de la 1.275.0 : à 820 × 1180, les points amenés sous la bande seule restaient sous les onglets
- * collés, et la bulle n'y traçait aucune flèche).
- * Une partie qui colle compte pour la place qu'elle prendra une fois collée, même quand elle est encore plus bas dans
- * la page : juste après un saut en haut, la bande reste resserrée le temps que le défilement finisse (`appliquer`), et
- * les onglets, sous sa marge, sont encore 32 px plus bas que la bande (mesuré, parcours 7, étape 7 : le titre amené à
- * 68 px, sous des onglets qui collaient ensuite jusqu'à 156 px). Une partie qui ne colle pas compte seulement si elle
- * suit ce qui est déjà compté (à 2 px près) et se voit en partie : sinon elle défile avec la page.
+ * Le bas de ce qui couvre le haut de l'écran, en px depuis le haut de l'écran : la bande du haut, puis ce qui colle
+ * sous elle (onglets, bande du groupe, rangée de l'orthopédagogie). Pour qui pose quelque chose « sous l'en-tête »
+ * (bulles et flèches des parcours) : depuis #1239, la bande du haut n'est plus seule à coller.
+ * La bande du haut compte comme avant #1239 (son bas, collée ou non). Une autre partie ne compte que si elle colle,
+ * et pour la place qu'elle prendra une fois collée, même encore plus bas dans la page : juste après un saut en haut,
+ * la bande reste resserrée le temps que le défilement finisse et les onglets sont encore sous sa marge (mesuré,
+ * parcours 7, étape 7). Une partie qui ne colle pas défile avec la page : elle ne couvre rien. Pendant un parcours,
+ * rien ne colle sous la bande (styles.css, `parcours-actif`) : le compte redevient celui d'avant #1239.
  */
 function basDuHaut() {
-    let bas = 0;
-    ['header.entete', '.entete-bas', '.entete-rangee-sections', '#ortho-sous-navigation'].forEach(function (sel) {
+    const entete = document.querySelector('header.entete');
+    let bas = entete ? Math.max(0, entete.getBoundingClientRect().bottom) : 0;
+    ['.entete-bas', '.entete-rangee-sections', '#ortho-sous-navigation'].forEach(function (sel) {
         const el = document.querySelector(sel);
-        if (!el) return;
-        const s = getComputedStyle(el);
-        if (s.display === 'none' || s.display === 'contents') return;
+        if (!colle(el)) return;
         const r = el.getBoundingClientRect();
         if (r.height <= 0) return;
-        if (s.position === 'sticky') {
-            const haut = parseFloat(s.top) || 0;
-            bas = Math.max(bas, r.bottom, haut + r.height);
-        } else if (r.top <= bas + 2 && r.bottom > bas) {
-            bas = r.bottom;
-        }
+        bas = Math.max(bas, r.bottom, (parseFloat(getComputedStyle(el).top) || 0) + r.height);
     });
-    return Math.max(0, bas);
+    return bas;
 }
 
 /** Vrai tant qu'une décision de la bande est en suspens (une image demandée, ou la fin d'un défilement attendue). */
