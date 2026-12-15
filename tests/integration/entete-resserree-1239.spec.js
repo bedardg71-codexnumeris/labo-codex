@@ -97,23 +97,6 @@ test('html et body rognent par `clip` : la page reste le conteneur de défilemen
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'aucun défilement de côté').toBeLessThanOrEqual(0);
 });
 
-// Verdict de la 1.275.0 (WebKit) : un clic sur une étape d'une chaîne fait défiler la page en douceur
-// (`scrollIntoView({ behavior: 'smooth' })`) ; la bande qui se resserrait en route arrêtait ce défilement à 180-260 px.
-// Elle attend maintenant qu'il soit fini. Le défilement va jusqu'à sa cible, puis la bande se resserre.
-test('un défilement en douceur de la page elle-même va jusqu’à sa cible, et la bande se resserre à l’arrivée', async ({ page }) => {
-    await ouvrirDemo(page, 1440, 900);
-    const hauteurPage = await page.evaluate(() => document.documentElement.scrollHeight);
-    test.skip(hauteurPage < 2400, 'page trop courte pour un long défilement');
-    await page.evaluate(() => {
-        const cible = document.createElement('div');
-        cible.id = 'cible-defilement-1239';
-        cible.style.cssText = 'position:absolute;left:0;width:10px;height:10px;top:' + (document.documentElement.scrollHeight - 600) + 'px';
-        document.body.appendChild(cible);
-        cible.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-    await expect.poll(() => page.evaluate(() => {
-        const r = document.getElementById('cible-defilement-1239').getBoundingClientRect();
-        return r.top >= 0 && r.bottom <= window.innerHeight;
-    }), { timeout: 5000 }).toBe(true);
-    await expect.poll(() => page.evaluate(() => document.body.classList.contains('entete-compacte')), { timeout: 2000 }).toBe(true);
-});
+// Le défilement en douceur d'un clic sur une étape de chaîne (verdict de la 1.275.0 : la bande qui se resserrait en
+// route l'arrêtait sous WebKit) est jugé par chaines-etapes-1149 et chaines-etapes-1149-lot-3b. Un essai ici, vers un
+// élément ajouté en bas de page, ne passait pas sous WebKit même sur main : WebKit n'y mène pas ce long défilement.
