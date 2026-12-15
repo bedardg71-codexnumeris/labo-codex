@@ -1,4 +1,4 @@
-# Rapport : verdict WebKit de la 1.275.0 (14 déc. 2026) — ARRÊTÉ au balayage deux fois, rien n'est publié
+# Rapport : verdict WebKit de la 1.275.0 (14 déc. 2026) — sans la demande n° 140 (décision de Grégoire, 20 h 21)
 
 Mandat : `plans de travail/MANDAT-2026-12-14-assemblage-1.275.0.md`. Feu vert de mise en ligne : oui, si vert. Textes (Nouvelles 1.275, PR 136, PR 141) validés tels quels par Grégoire à 18 h 38, d'après le message du fil d'assemblage : la condition des textes est levée. **Le verdict n'a pas été lancé** : deux rouges hors délégation (§ 3), puis la garde de mémoire (56 % libres).
 
@@ -49,3 +49,15 @@ Les autres bancs déjà joués sont verts ou connus. Les essais au second passag
   - `demo-deja-ouverte-troisieme-groupe` : rouge, mais à la base (déjà rouge au balayage de la 1.270.0).
   - **ARRÊT, hors délégation** : `demo-par-standards-2026-11-22`, essai « A · 820 × 1180 ». Il est rouge 3 fois sur 3 sur la branche (sur `9a1ea1d5c`, puis deux fois sur `18649770e`, sans reprise), et vert 4/4 sur `main` (`4d4c36074`). À l'étape 8 de la Modélisation (« Trois points sont à l'écart »), la bulle ne trace **aucune flèche** vers les points à l'écart du suivi du groupe (`harness/deux-temps-de-banc.js:457`). À 1180 × 820, l'essai est vert. Pistes non prouvées : la PR 142 (les lucioles, autre rendu des points `.barre-etudiant`) ou la PR 140 (l'en-tête resserré pendant le défilement de la bulle, « amener », sur iPad debout). Le même passage de banc sert aux bancs `parcours-*`, que le balayage n'a pas encore atteints.
 - Reprise : correctif du fil, puis rejouer `demo-par-standards-2026-11-22` (et `entete-resserree-1239`), finir le balayage (96 bancs restent), redémarrer si la garde le demande, puis le verdict.
+
+## 7. La 1.275.0 sans la demande n° 140 : balayage fini, 168 / 168
+
+- Décision de Grégoire (carte du fil, 20 h 21) : publier la 1.275.0 SANS la demande n° 140 (en-tête resserré). Sommet `b4cd5aa1a` du fil d'assemblage (revert de la fusion de la PR 140, ligne des Nouvelles retirée, build 1214-2018) ; arbre avancé en avance rapide.
+- Rejoués sur `b4cd5aa1a` : `demo-par-standards-2026-11-22` 4/4 (dont A · 820 × 1180), `chaines-etapes-1149` 6/6, `chaines-etapes-1149-lot-3b` 9/9, `codex-1012-fichier-d-origine` 5/5.
+- Balayage repris et fini, deux redémarrages du Mac (19 h 46, 20 h 52). `parcours-5-monter-ton-cours` a coûté 10 points de mémoire à lui seul (65 → 55 %, gel connu).
+- **Rouges de la base, inchangés** : `demo-deja-ouverte-troisieme-groupe` (deux tailles), `palette-evaluation-compacte` (l. 308 et #1356), `accueil-epure` et `pied-de-page-et-assistance` (#1354), `parcours-8-commentaires`, `profil-942-lecon-manquee`.
+- **Retouches de bancs, règle 18** (aucun fichier servi ne change) :
+  1. `export-recherche-format-1-4` (commit `1f938436b`) : le format 1.5 de la PR 139, comme le dit le mandat. Le banc attend « 1.5 » et l'absence de `profilsRLO`. 2/2.
+  2. `profil-rangee-1151` (commit `347697cff`) : la section « Traces d'apprentissage » de la PR 139 (lot A, voulue) s'insère après « Développement des habiletés ». La liste des sections de la démo la contient. 10/10.
+  3. `profil-745-eleve-exclu` (même commit), point (a) du mandat : le P de DEMO015 passe de 68 à 66,4. Le banc lit `calculerTousLesIndices`, donc le moteur lui-même, sur le pack réécrit par la PR 138 (#1335) ; la valeur, au dixième, est celle du moteur. 1/1.
+- Aucun rouge hors délégation sur ce sommet. `vue-simple-modeles-actuels-epingles` (point (c), référence prise sous Chromium) est vert sous WebKit sans reprise.
