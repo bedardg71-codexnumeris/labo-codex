@@ -19,6 +19,9 @@ async function ouvrirDemo(page, largeur, hauteur) {
     await page.waitForFunction(() => window.trimestreActif === 'demo', null, { timeout: 20000 });
     await page.evaluate(() => window.naviguerVers('suivi', 'groupe'));
     await page.waitForFunction(() => document.querySelector('#section-suivi.active') !== null, null, { timeout: 20000 });
+    // La navigation recharge le panneau 100 ms plus tard (navigation.js) et remet la page en haut : on le laisse passer,
+    // sinon il annule un défilement que la bande attend de voir fini (1.275.0).
+    await page.waitForTimeout(400);
 }
 
 const mesures = (page) => page.evaluate(() => {
@@ -31,9 +34,11 @@ const mesures = (page) => page.evaluate(() => {
     };
 });
 
-/** Fait défiler et laisse passer deux images (le script resserre au requestAnimationFrame). */
+/** Fait défiler et laisse passer deux images (le script resserre au requestAnimationFrame). Un `scrollTo` est un
+ *  défilement de la page elle-même : la bande attend qu'il soit fini (150 ms sans défilement, 1.275.0) : on attend 400 ms. */
 async function defiler(page, y) {
     await page.evaluate((v) => window.scrollTo(0, v), y);
+    await page.waitForTimeout(400);
     await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
 }
 
@@ -89,4 +94,25 @@ test('html et body rognent par `clip` : la page reste le conteneur de défilemen
     const o = await page.evaluate(() => ({ html: getComputedStyle(document.documentElement).overflowX, body: getComputedStyle(document.body).overflowX, bodyY: getComputedStyle(document.body).overflowY }));
     expect(o).toEqual({ html: 'clip', body: 'clip', bodyY: 'visible' });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'aucun défilement de côté').toBeLessThanOrEqual(0);
+});
+
+// Verdict de la 1.275.0 (WebKit) : un clic sur une étape d'une chaîne fait défiler la page en douceur
+// (`scrollIntoView({ behavior: 'smooth' })`) ; la bande qui se resserrait en route arrêtait ce défilement à 180-260 px.
+// Elle attend maintenant qu'il soit fini. Le défilement va jusqu'à sa cible, puis la bande se resserre.
+test('un défilement en douceur de la page elle-même va jusqu’à sa cible, et la bande se resserre à l’arrivée', async ({ page }) => {
+    await ouvrirDemo(page, 1440, 900);
+    const hauteurPage = await page.evaluate(() => document.documentElement.scrollHeight);
+    test.skip(hauteurPage < 2400, 'page trop courte pour un long défilement');
+    await page.evaluate(() => {
+        const cible = document.createElement('div');
+        cible.id = 'cible-defilement-1239';
+        cible.style.cssText = 'position:absolute;left:0;width:10px;height:10px;top:' + (document.documentElement.scrollHeight - 600) + 'px';
+        document.body.appendChild(cible);
+        cible.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    await expect.poll(() => page.evaluate(() => {
+        const r = document.getElementById('cible-defilement-1239').getBoundingClientRect();
+        return r.top >= 0 && r.bottom <= window.innerHeight;
+    }), { timeout: 5000 }).toBe(true);
+    await expect.poll(() => page.evaluate(() => document.body.classList.contains('entete-compacte')), { timeout: 2000 }).toBe(true);
 });

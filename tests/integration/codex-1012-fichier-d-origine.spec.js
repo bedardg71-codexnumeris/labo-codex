@@ -201,6 +201,14 @@ async function annulerALaGarde(page) {
  */
 async function mettreAJourLeCodex(page, { copiesManquantes = false } = {}) {
     const avant = await page.evaluate(() => ({ ecritures: window.__ecritures.length, destinations: window.__destinationsDemandees }));
+    // Un rouge ou un orange reste jusqu'à son « OK » (#1224) et couvre le bouton Codex, en haut à droite : on le ferme,
+    // comme on le ferait. ↻ 1.275.0 : l'en-tête colle en haut (#1239) ; avant, Playwright faisait glisser la page pour
+    // dégager le bouton de la pile, ce qui ne se peut plus.
+    const oks = page.locator('#notifications-pile .notification-ok');
+    for (let i = 0; i < 10 && (await oks.count()) > 0; i++) {
+        await oks.first().click();
+        await page.waitForTimeout(350);
+    }
     await page.locator('#btn-codex').click();
     const sousTexte = await page.evaluate(() => {
         const el = document.getElementById('codex-menu-enreg-info');

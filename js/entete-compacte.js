@@ -17,6 +17,11 @@
    Rien ne se resserre quand la bande du haut ne colle pas (Annoter : la page entière y monte, et la copie ne doit pas
    sauter sous le doigt).
 
+   Un défilement que la page fait d'elle-même (un clic sur une étape d'une chaîne, `scrollIntoView` en douceur) ne voit
+   pas la bande changer en route : WebKit arrête ce défilement si la bande, sa marge ou `scroll-padding-top` changent
+   pendant qu'il glisse (verdict de la 1.275.0 : la cible restait 600 à 1 400 px plus bas). La bande attend donc qu'il
+   soit fini. Un défilement à la main (molette, doigt, clavier, barre de défilement) la change au passage du seuil.
+
    Sécurité : aucun HTML écrit ; un écouteur passif de défilement, regroupé par requestAnimationFrame.
    =============================== */
 
@@ -29,6 +34,12 @@ const SEUIL_SORTIE = 40;
 
 let attente = 0;
 let hauteurOuverte = 0;   // la bande du haut, non resserrée : mesurée tant qu'elle l'est
+let dernierDefilement = 0;   // performance.now() du dernier évènement de défilement
+let dernierGesteDeLaMain = -Infinity;   // performance.now() de la dernière molette, du dernier doigt, d'une touche qui défile
+let report = 0;
+const CALME_MS = 150;        // un défilement est fini quand aucun évènement n'est venu depuis ce délai
+const MAIN_MS = 1000;        // un défilement qui suit un geste de la main de moins d'une seconde est le sien (élan compris)
+const TOUCHES_QUI_DEFILENT = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
 
 function colle(el) {
     if (!el) return false;
@@ -66,6 +77,15 @@ function appliquer() {
     const voulu = !!entete && colle(entete) && (actif ? y > SEUIL_SORTIE : y > SEUIL_ENTREE);
     if (!actif && entete) hauteurOuverte = entete.offsetHeight;
     if (voulu !== actif) {
+        const maintenant = performance.now();
+        const enRoute = maintenant - dernierDefilement < CALME_MS;
+        const aLaMain = maintenant - dernierGesteDeLaMain < MAIN_MS;
+        if (enRoute && !aLaMain) {
+            // Un défilement de la page elle-même, encore en route : on attend qu'il soit fini.
+            clearTimeout(report);
+            report = setTimeout(demander, CALME_MS);
+            return;
+        }
         body.classList.toggle(CLASSE, voulu);
         // La hauteur rendue par la bande, en marge sous elle, lue et posée dans la même image : rien de ce qui suit ne
         // bouge à l'écran. Mesurée plutôt que tenue pour 32 px : la vue simple et l'orthopédagogie, sur iPhone, ont une
@@ -79,8 +99,26 @@ function demander() {
     if (!attente) attente = requestAnimationFrame(appliquer);
 }
 
+function auDefilement() {
+    dernierDefilement = performance.now();
+    demander();
+}
+
+function noterLaMain() {
+    dernierGesteDeLaMain = performance.now();
+}
+
 function demarrer() {
-    window.addEventListener('scroll', demander, { passive: true });
+    window.addEventListener('scroll', auDefilement, { passive: true });
+    window.addEventListener('wheel', noterLaMain, { passive: true });
+    window.addEventListener('touchmove', noterLaMain, { passive: true });
+    window.addEventListener('keydown', function (e) {
+        // Espace sur un bouton ou dans un champ ne fait pas défiler la page.
+        if (e.key === ' ' && e.target !== document.body && e.target !== document.documentElement) return;
+        if (TOUCHES_QUI_DEFILENT.indexOf(e.key) !== -1) noterLaMain();
+    }, true);
+    // La barre de défilement : le pointeur s'y pose sur <html> lui-même.
+    window.addEventListener('pointerdown', function (e) { if (e.target === document.documentElement) noterLaMain(); }, true);
     window.addEventListener('resize', demander);
     if (typeof ResizeObserver === 'function') {
         // La bande change de hauteur (resserrée, menu, vue simple sur deux rangées) ; les onglets paraissent ou partent.
