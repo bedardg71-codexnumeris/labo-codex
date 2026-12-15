@@ -192,7 +192,24 @@ function nouvelleEvaluation() {
 /**
  * Réinitialise uniquement le formulaire (critères, notes) sans effacer les sélections
  */
-function reinitialiserFormulaire() {
+/**
+ * La confirmation de « Effacer la saisie » (1.276, lot B), sur le patron de « Effacer la page » : le bouton est monté
+ * dans la deuxième barre, à portée du doigt. Mots PROPOSÉS (D8), à valider par Grégoire.
+ * @returns {Promise<boolean>} true sur « Effacer » ; true aussi sans la fenêtre de l'application
+ */
+async function _confirmerEffacerSaisie() {
+    if (typeof uiDialogues === 'undefined') return true;
+    return (await uiDialogues.confirmerAction({
+        titre: 'Effacer la saisie de cette évaluation ?',
+        message: 'Les niveaux, la note, la rétroaction, le mot pour ton étudiant·e et les jetons cochés seront vidés. La grille, l\'échelle et la cartouche restent choisies.',
+        texteAnnuler: 'Annuler',
+        texteConfirmer: 'Effacer',
+        variante: 'danger'
+    })) === true;
+}
+
+async function reinitialiserFormulaire() {
+    if (!(await _confirmerEffacerSaisie())) return;
     // Réinitialiser uniquement les éléments du formulaire de notation
     window.ecrireAttenteCriteres(window.MESSAGE_ATTENTE_CRITERES);
     document.getElementById('retroactionFinale1').value = '';
@@ -265,7 +282,7 @@ function evaluerProduction(da, productionId) {
  */
 function _evaluerSansCopie(da, productionId) {
     // Une copie ouverte en mode Évaluer tient les panneaux dans ses palettes : les rendre au formulaire.
-    if (document.getElementById('travaux-palette-eval-gauche')
+    if (document.getElementById('travaux-palette-eval-droite')
         && typeof travauxUI !== 'undefined' && typeof travauxUI.fermerModeEvaluation === 'function') {
         travauxUI.fermerModeEvaluation();
     }
@@ -1225,7 +1242,7 @@ function modifierEvaluation(evaluationId) {
         try {
             // 🔧 FIX (20 mars 2026) : _forceStandaloneEval permet à modifierEvaluationRemplacee()
             // de forcer le mode standalone pour éviter que preRemplirEvaluation charge la reprise
-            const enModeEvaluer = !window._forceStandaloneEval && !!document.getElementById('travaux-palette-eval-gauche');
+            const enModeEvaluer = !window._forceStandaloneEval && !!document.getElementById('travaux-palette-eval-droite');
             if (window._forceStandaloneEval) {
                 window._forceStandaloneEval = false;
             }

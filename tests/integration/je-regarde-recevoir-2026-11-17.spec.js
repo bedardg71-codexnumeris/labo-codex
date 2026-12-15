@@ -272,7 +272,8 @@ for (const [L, H] of ORIENTATIONS) {
         await etape(page, 7, 'Annoter');
         expect((await lireBulle(page)).consignes).toEqual(t.etape7.consignes);
         await contourSur(page, '#travaux-btn-actions');
-        await laZoneEtLeGeste(page, 7, TITRE_DE_PALETTE('travaux-palette-flottante'), '#travaux-btn-actions');
+        // 1.276, lot A : les outils d'Annoter sont dans la deuxième barre ; la flèche de la zone va à eux.
+        await laZoneEtLeGeste(page, 7, '#travaux-barre2-annoter', '#travaux-btn-actions');
         await page.click('#travaux-btn-actions');
         await contourSur(page, '#travaux-btn-evaluer');
         await page.locator('[data-action="travauxUI.basculerMode"]', { hasText: 'Évaluer' }).first().click();

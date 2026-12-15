@@ -169,7 +169,7 @@
                 ['n', "Dans la palette « Rétroaction », sous ton critère : la phrase du compte et, si tu as fixé une limite, celle du palier. Dans la vue « Spécifique » : les codes les plus fréquents, chacun avec son observation."],
                 ['n', "Tu n'as écrit aucune de ces phrases pour cette production : elles viennent toutes de tes règles."],
                 ['g', "Relis la rétroaction comme ton étudiant·e la lira (un mot personnel s'écrit dans « Un mot pour ton étudiant·e »)"],
-                ['c', "Touche le cadenas « Verrouiller », en haut de la palette « Paramètres »"]
+                ['c', "Touche le cadenas « Verrouiller », dans la barre, à côté d'« Évaluer ▾ »"]
             ]
         },
         retroSans: {
@@ -537,7 +537,7 @@
     function evaluationSansFichier() {
         var e = document.getElementById('evaluations-contenu-evaluation');
         if (!e || e.classList.contains('u-hide') || !sousSectionVisible('evaluations-annoter')) return false;
-        if ($('#travaux-palette-eval-gauche')) return false;
+        if ($('#travaux-palette-eval-droite')) return false;
         var s = document.getElementById('selectProduction1');
         return !!(s && idsDuParcours().indexOf(s.value) !== -1);
     }
@@ -549,7 +549,7 @@
         // Sur la page d'annotation VISIBLE (22 nov. 2026) : la visionneuse garde son dernier fichier et son mode quand on
         // quitte la page. Mesuré au « Je regarde » : le modèle de « Recevoir » la laisse en « Évaluer » sur la copie de
         // Loutre Enjouée (même production) ; la bulle 6 se croyait dans l'évaluation, sans aller à la Liste.
-        return !!(mode() === 'evaluer' && sousSectionVisible('evaluations-annoter') && $('#travaux-palette-eval-gauche') && f
+        return !!(mode() === 'evaluer' && sousSectionVisible('evaluations-annoter') && $('#travaux-palette-eval-droite') && f
             && idsDuParcours().indexOf(f.productionId) !== -1);
     }
 
@@ -599,7 +599,7 @@
 
     /** Les palettes du mode Évaluer ; sans fichier, les trois panneaux qui en tiennent lieu. */
     function zonesEvaluation() {
-        var p = ['travaux-palette-eval-droite', 'travaux-palette-eval-retro', 'travaux-palette-eval-gauche'].map(palette).filter(Boolean);
+        var p = ['travaux-palette-eval-droite', 'travaux-palette-eval-retro'].map(palette).filter(Boolean);
         if (p.length) return p;
         return ['travaux-eval-gauche', 'travaux-eval-droite', 'travaux-eval-retroaction'].map(palette).filter(Boolean);
     }
@@ -1137,7 +1137,7 @@
                     ['n', "Dans la palette « Rétroaction », sous « Français écrit » : la phrase du compte, puis celle du palier. Dans la vue « Spécifique » : les codes les plus fréquents, chacun avec son observation."],
                     ['n', "Tu n'as écrit aucune de ces phrases pour cette production : elles viennent toutes de tes règles."],
                     ['g', "Lis la rétroaction comme Antilope Vaillante la lira"],
-                    ['c', "Touche le cadenas « Verrouiller », en haut de la palette « Paramètres »"]
+                    ['c', "Touche le cadenas « Verrouiller », dans la barre, à côté d'« Évaluer ▾ »"]
                 ]
             },
             {

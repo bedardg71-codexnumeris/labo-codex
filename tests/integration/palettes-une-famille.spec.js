@@ -8,12 +8,13 @@ import { ouvrirCopie, attendre, pointCanevas } from './harness/banc-copie-annota
 
 const FORMATS = [{ width: 1180, height: 820 }, { width: 1280, height: 720 }];
 const ANNOTER = ['travaux-palette-flottante', 'travaux-palette-erreurs-fr', 'travaux-palette-tampons'];
-const EVALUER = ['travaux-palette-eval-gauche', 'travaux-palette-eval-droite', 'travaux-palette-eval-retro'];
+// 1.276, lot B : plus de palette « Paramètres » (ses commandes sont dans la deuxième barre) ; la Rétroaction a ses deux versions.
+const EVALUER = ['travaux-palette-eval-droite', 'travaux-palette-eval-retro'];
 const CODES = 'travaux-palette-erreurs-fr';
 
 /** Les trois palettes d'Annoter ouvertes. */
 async function ouvrirAnnoter(page, avant) {
-    await ouvrirCopie(page);
+    await ouvrirCopie(page, null, { barreDetachee: true });
     if (avant) await page.evaluate(avant);
     await page.evaluate(() => {
         if (!document.getElementById('travaux-palette-tampons')) window.travauxOutils.togglePaletteAutocollants();
@@ -52,15 +53,15 @@ for (const vp of FORMATS) {
             await ouvrirEvaluer(page);
             expect(await fleches(EVALUER)).toBeNull();
             expect(await entete(page, 'travaux-palette-eval-droite')).toEqual(['version', '−']);
-            expect(await entete(page, 'travaux-palette-eval-retro')).toEqual(['−']);
-            expect((await entete(page, 'travaux-palette-eval-gauche')).includes('version')).toBe(false);
+            expect(await entete(page, 'travaux-palette-eval-retro')).toEqual(['version', '−']);
+            expect(await page.evaluate(() => !!document.getElementById('travaux-palette-eval-gauche'))).toBe(false);
             // Même en-tête qu'en Annoter : la poignée et le nom à gauche, les boutons à droite, collés au bord.
             const forme = await page.evaluate((ids) => ids.map((id) => {
                 const b = document.querySelector(`#${id} > .palette-flottante-barre`);
                 const d = b.querySelector('.palette-barre-droite');
                 return !!b.querySelector('.palette-barre-gauche .palette-grip') && !!d && Math.abs(d.getBoundingClientRect().right - b.getBoundingClientRect().right) < 16;
             }), EVALUER);
-            expect(forme).toEqual([true, true, true]);
+            expect(forme).toEqual([true, true]);
         });
 
         test('§ 1 — le compte de Codes tient sur une ligne, en étendue comme en compacte, sans toucher l’engrenage', async ({ page }) => {

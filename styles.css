@@ -18316,11 +18316,11 @@ tr.ligne-import-ecartee td {
 
 /* Largeur d'ouverture (consigne du 2 nov. 2026, décision de Grégoire : en Évaluer, c'est le texte de l'élève qu'on lit).
    360 : environ 50 caractères par ligne dans le champ (50,7 mesurés sur la plus longue rétroaction de démo), et les trois
-   boutons du pied sur une rangée (dès 300). La borne `100% - 556px` garde Paramètres (12 + 200), Évaluation (8 + 316),
+   boutons du pied sur une rangée (dès 300). La borne `100% - 344px` garde Évaluation (8 + 316),
    l'écart (8) et le bord (12) dans une zone étroite, l'iPad en portrait ; jamais moins que les 200 d'avant.
    Une largeur posée à la poignée, en ligne, l'emporte. */
 #travaux-palette-eval-retro {
-    width: clamp(200px, calc(100% - 556px), 360px);
+    width: clamp(200px, calc(100% - 344px), 360px);   /* ↻ 1.276, lot B : 556 comptait la colonne « Paramètres » (12 + 200), disparue */
     min-width: 100px;
     max-width: 90vw;
     height: calc(100% - 24px); /* Remplir la zone canvas verticalement */
@@ -28710,7 +28710,7 @@ body.mode-clair {
     filter: brightness(0) invert(1);
 }
 .annot-tuile-fleche {
-    font-size: 16px;
+    display: flex;
     line-height: 1;
 }
 /* Un nom ne se coupe jamais : il passe sur deux lignes, entre les mots, sinon par césure (la règle de la famille, § 3). */
@@ -28843,6 +28843,11 @@ body.mode-clair {
 .annot-bloc [data-pointes] {
     width: 18px;
 }
+.annot-bloc [data-pointes] svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
 /* La ligne qui donne son trait à la forme fermée active : marquée, sans se prendre pour l'outil actif. */
 .annot-bloc .travaux-btn-outil.trait-courant {
     background: var(--bleu-pale);
@@ -28933,6 +28938,607 @@ body.mode-clair {
 .mode-clair .annot-effacer {
     color: #a32633; /* --rouge-danger ne tient pas 4,5:1 sur le fond de la palette en clair */
 }
+
+/* LA DEUXIÈME BARRE D'ANNOTER (1.276, lot A ; maquette `MAQUETTE-deux-barres`). Sous la barre des copies : le bouton de
+   mode, Verrouiller, puis les outils de la palette Annotation en une rangée. Les cibles font 44 pt au doigt, 36 px à la
+   souris. À 820 pt (portrait), la rangée ne tient pas : la barre passe sur deux rangées plutôt que de couper un bouton
+   (un défilement rognerait ses menus). */
+.annot-barre2 {
+    --barre2-cible: 36px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 3px 6px;
+    background: var(--surface-carte);
+    border-bottom: 1px solid var(--bordure-claire, #334155);
+    flex-shrink: 0;
+    z-index: 100;
+}
+@media (pointer: coarse) {
+    .annot-barre2 { --barre2-cible: 44px; }
+}
+.annot-barre2 #travaux-btn-actions {
+    height: var(--barre2-cible);
+    padding: 0 10px;
+    margin-right: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+/* `flex: 1 1 0` : les outils prennent ce qui reste de la rangée et passent à la ligne ENTRE EUX ; avec `auto`, c'est
+   leur bloc entier qui passerait sous le bouton de mode. */
+.barre2-outils {
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    min-width: 0;
+}
+.barre2-annoter {
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    row-gap: 2px;
+    min-width: 0;
+}
+.barre2-verrou {
+    display: flex;
+    flex-shrink: 0;
+}
+.barre2-verrou .btn-verrou-evaluation {
+    height: var(--barre2-cible);
+    min-height: 0;
+    margin: 0;
+    padding: 0 10px;
+    font-size: 14px;
+}
+/* Une série de boutons semblables, soudés dans une bande arrondie : le dessin des pages et du zoom de la barre du haut
+   (`.annot-bande-soudee`). Deux écarts voulus : le liseré est une ombre (les boutons gardent leurs 44 pt, la barre sa
+   hauteur) et rien n'est rogné (`overflow`), parce que les menus s'ouvrent depuis la bande. */
+.barre2-bande {
+    display: flex;
+    align-items: stretch;
+    gap: 1px;
+    flex-shrink: 0;
+    margin: 1px 4px;
+    border-radius: 8px;
+    background: var(--bordure-moyenne);
+    box-shadow: 0 0 0 1px var(--bordure-moyenne);
+}
+.annot-barre2 .barre2-bande .barre2-btn {
+    border: none;
+    border-radius: 0;
+    background: var(--surface-carte);
+}
+.annot-barre2 .barre2-bande > :first-child,
+.annot-barre2 .barre2-bande > .barre2-ancre:first-child > .barre2-btn {
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+}
+.annot-barre2 .barre2-bande > :last-child,
+.annot-barre2 .barre2-bande > .barre2-ancre:last-child > .barre2-btn {
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+.annot-barre2 .barre2-bande .barre2-btn:hover {
+    background: var(--bleu-tres-pale);
+}
+.annot-barre2 .barre2-bande .barre2-btn.actif {
+    background: var(--bleu-clair);
+}
+.annot-barre2 .barre2-bande .barre2-famille.trait-courant {
+    background: var(--bleu-pale);
+}
+.annot-barre2 .barre2-bande .barre2-btn:disabled:hover {
+    background: var(--surface-carte);
+}
+.annot-barre2 .barre2-bande .barre2-btn[aria-expanded="true"] {
+    box-shadow: inset 0 0 0 2px var(--bleu-clair);
+}
+/* `.annot-barre2` devant : la règle des boutons d'outil (padding, min-height) l'emporterait. */
+.annot-barre2 .barre2-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: var(--barre2-cible);
+    height: var(--barre2-cible);
+    min-height: 0;
+    padding: 0;
+    flex-shrink: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--texte-principal);
+    font: inherit;
+    cursor: pointer;
+}
+.annot-barre2 .barre2-btn:hover {
+    background: var(--bleu-tres-pale);
+}
+.annot-barre2 .barre2-btn.actif {
+    background: var(--bleu-clair);
+    border-color: var(--bleu-clair);
+    color: white;
+}
+.mode-clair .annot-barre2 .barre2-btn.actif .outil-svg-icon {
+    filter: brightness(0) invert(1);
+}
+.annot-barre2 .barre2-btn:disabled {
+    cursor: default;
+}
+.annot-barre2 .barre2-btn:disabled > * {
+    opacity: 0.4;
+}
+.annot-barre2 .barre2-btn:disabled:hover {
+    background: transparent;
+}
+.annot-barre2 .barre2-btn[aria-expanded="true"] {
+    border-color: var(--bleu-clair);
+}
+.annot-barre2 .barre2-btn .raccourci-badge--coin {
+    top: 1px;
+    right: 1px;
+    padding: 0 2px;
+    font-size: 0.5rem;
+    line-height: 1.3;
+}
+/* La ligne qui donne son trait à la forme fermée active, comme dans la palette. */
+.annot-barre2 .barre2-famille.trait-courant {
+    background: var(--bleu-pale);
+    box-shadow: inset 0 -2px 0 var(--bleu-clair);
+}
+.barre2-famille-icone {
+    display: flex;
+}
+/* Le triangle des boutons qui ouvrent un choix : dessiné (10 × 6), pas un caractère ;
+   à 9 px, le « ▾ » se voyait à peine sur l'iPad (Grégoire, 15 déc.). Le caractère reste
+   dans le HTML, à taille nulle, pour que le libellé « Annoter ▾ » se lise toujours. */
+.barre2-coin,
+.barre2-fleche {
+    display: inline-block;
+    flex: none;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    font-size: 0;
+    line-height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid currentColor;
+}
+.barre2-coin {
+    position: absolute;
+    right: 2px;
+    bottom: 3px;
+}
+#travaux-btn-actions .barre2-fleche {
+    margin-left: 6px;
+    vertical-align: middle;
+}
+.annot-barre2 .barre2-menu {
+    width: auto;
+    padding: 0 8px;
+}
+.barre2-pastille {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 1px #333344; /* en dur, comme le liseré des douze couleurs : visible sur chacune, dans les deux modes */
+}
+.annot-barre2 .barre2-epaisseur .annot-apercu-trait {
+    width: 26px;
+}
+.annot-barre2 .barre2-epaisseur .travaux-epaisseur-px {
+    min-width: 34px;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--texte-principal);
+    white-space: nowrap;
+}
+.annot-barre2 .barre2-effacer {
+    align-self: center;
+    height: calc(var(--barre2-cible) - 4px);
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+/* « Rattacher à la barre », en haut de la palette détachée : un mot, pas une icône (aucune convention hors de l'app). */
+.annot-rattacher {
+    align-self: stretch;
+    min-height: 28px;
+    padding: 3px 6px;
+    border: 1px solid var(--bordure-moyenne);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--texte-principal);
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.annot-rattacher:hover {
+    background: var(--bleu-tres-pale);
+}
+@media (pointer: coarse) {
+    .annot-rattacher { min-height: 44px; }
+}
+.barre2-libre {
+    flex: 1 1 0;
+    min-width: 0;
+}
+.barre2-note {
+    flex: 1 1 auto;
+    padding: 0 10px;
+    font-size: 0.78rem;
+    color: var(--texte-secondaire);
+    text-align: center;
+}
+/* Les menus de la barre : sous leur bouton, par-dessus la copie et les palettes. */
+.barre2-ancre {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+}
+.barre2-pop {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 1000;
+    padding: 10px;
+    border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
+    border-radius: 10px;
+    background: var(--surface-carte);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.barre2-pop.ouvert {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.mode-clair .barre2-pop {
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+.barre2-pop .travaux-palette-label {
+    margin-bottom: 3px;
+}
+.barre2-pop .annot-tuiles {
+    width: max-content;
+}
+.barre2-pop .annot-tuiles-3 { grid-template-columns: repeat(3, 76px); }
+.barre2-pop .annot-tuiles-4 { grid-template-columns: repeat(4, 57px); }
+.barre2-pop .annot-tuile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 56px;
+    margin: 0;
+    padding: 4px 2px;
+    border: none;
+    border-radius: 0;
+    background: var(--surface-carte);
+    color: var(--texte-principal);
+    font: inherit;
+    cursor: pointer;
+}
+.barre2-pop .annot-tuile:hover {
+    background: var(--bleu-tres-pale);
+}
+.barre2-pop .annot-tuile.actif {
+    background: var(--bleu-clair);
+    color: white;
+}
+.mode-clair .barre2-pop .annot-tuile.actif .outil-svg-icon {
+    filter: brightness(0) invert(1);
+}
+.barre2-pop .annot-tuile-nom {
+    font-size: 0.7rem;
+}
+.barre2-pop .annot-tuile .raccourci-badge--coin {
+    font-size: 0.55rem;
+}
+/* Douze couleurs en deux rangées de six, chacune à 44 pt. */
+.barre2-pop .annot-couleurs.annot-couleurs-2-rangees {
+    grid-template-columns: repeat(6, 44px);
+    width: max-content;
+    border-radius: 6px;
+}
+.barre2-pop .annot-couleurs .travaux-btn-couleur {
+    width: 44px;
+    height: 44px;
+    min-width: 0;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+.barre2-pop .annot-couleurs .travaux-btn-couleur:hover {
+    transform: none;
+}
+.barre2-pop .annot-couleurs .travaux-btn-couleur.actif {
+    box-shadow: inset 0 0 0 2px #ffffff, inset 0 0 0 4px #333344;
+}
+.barre2-pop .annot-epaisseur {
+    gap: 8px;
+    width: 264px;
+}
+.barre2-pop .annot-epaisseur .travaux-btn-epaisseur-inc {
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+}
+/* LA BARRE D'ÉVALUER (1.276, lot B ; maquette `MAQUETTE-deux-barres`, mode Évaluer). Les commandes de l'ancienne colonne
+   « Paramètres », déplacées par `travauxBarreEvaluer` : Verrouiller, « Effacer la saisie », Intégrité, Incomplet, Jeton,
+   Paramètres. Mêmes cibles que la barre d'Annoter (44 pt au doigt, 36 px à la souris). */
+.barre2-evaluer {
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    row-gap: 2px;
+    min-width: 0;
+}
+.barre2-place {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+.barre2-evaluer #btnEffacerSaisie {
+    height: calc(var(--barre2-cible) - 4px);
+    min-height: 0;
+    margin: 0;
+    padding: 0 10px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+}
+.barre2-evaluer .case-travail-en-cours {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--barre2-cible);
+    margin: 0;
+    padding: 0 10px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.barre2-evaluer .case-travail-en-cours .mot-long {
+    display: none;   /* la barre dit « Incomplet » ; le panneau du formulaire sans copie garde la phrase entière */
+}
+.barre2-evaluer .case-travail-en-cours input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex-shrink: 0;
+}
+/* Un bouton à menu : son nom en petit, le choix courant dessous (une ellipse si la grille a un long nom). */
+.annot-barre2 .barre2-choix {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    width: auto;
+    max-width: 230px;
+    padding: 0 26px 0 10px;
+    border-color: var(--bordure-moyenne);
+}
+.barre2-choix .barre2-fleche {
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    margin-top: -3px;
+}
+.barre2-choix-nom {
+    font-size: 0.62rem;
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--texte-secondaire);
+}
+.barre2-choix-valeur {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.barre2-place {
+    margin-left: 6px;
+}
+.barre2-evaluer .barre2-bande {
+    margin-left: 8px;
+}
+/* Dans la bande, l'alerte se dit par le fond et le mot : le liseré est celui de la bande. */
+/* L'intégrité signalée (soupçon, non recevable) : la couleur d'alerte d'« Effacer la page ». */
+.annot-barre2 .barre2-choix.barre2-choix-alerte {
+    border-color: var(--rouge-danger);
+    background: rgba(220, 53, 69, 0.12);
+}
+.barre2-choix-alerte .barre2-choix-valeur {
+    color: #ff7a88;
+}
+.mode-clair .barre2-choix-alerte .barre2-choix-valeur {
+    color: #a32633;
+}
+.barre2-pop-eval {
+    min-width: 260px;
+    max-height: calc(100vh - 220px);
+    overflow-y: auto;
+}
+#travaux-barre2-pop-parametres {
+    width: 320px;
+}
+.barre2-pop-eval .groupe-form {
+    margin: 0;
+}
+.barre2-pop-eval .controle-form {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+@media (pointer: coarse) {
+    .barre2-pop-eval select.controle-form { min-height: 44px; }
+}
+.barre2-liste {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    border-radius: 6px;
+    overflow: hidden;
+}
+.barre2-option {
+    min-height: 44px;
+    padding: 0 12px;
+    border: none;
+    background: var(--surface-input);
+    color: var(--texte-principal);
+    font: inherit;
+    font-size: 0.85rem;
+    text-align: left;
+    cursor: pointer;
+}
+.barre2-option:hover:not(:disabled) {
+    background: var(--bleu-tres-pale);
+}
+.barre2-option.actif,
+.barre2-option.actif:hover:not(:disabled) {
+    background: var(--bleu-moyen);
+    color: white;
+    font-weight: 600;
+}
+.barre2-option:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+.barre2-option.actif:disabled {
+    opacity: 1;
+}
+
+/* « OPTIMISER L'ESPACE » (1.276, lot B) : le bouton, à côté du zoom, et la place laissée aux palettes rangées
+   (`travauxDisposition` pose la classe et la largeur). La copie s'arrête avant elles. */
+.annot-bande-soudee .travaux-btn-optimiser {
+    color: var(--texte-principal);
+}
+.annot-bande-soudee .travaux-btn-optimiser.actif {
+    background: var(--bleu-pale);
+}
+.travaux-btn-optimiser.palettes-a-gauche svg {
+    transform: scaleX(-1);
+}
+.travaux-zone-canvas {
+    --disposition-reserve: 0px;
+}
+.travaux-zone-canvas.disposition-reserve-droite > .travaux-canvas-container {
+    margin-right: var(--disposition-reserve, 0px);
+}
+.travaux-zone-canvas.disposition-reserve-gauche > .travaux-canvas-container {
+    margin-left: var(--disposition-reserve, 0px);
+}
+
+/* LA RÉTROACTION COMPACTE (1.276, lot B). Ses outils montent dans l'en-tête, en icônes ; les onglets s'amincissent ; les
+   options s'ouvrent en menu sous l'en-tête ; « Un mot pour ton étudiant·e » tient en une ligne qui s'ouvre au toucher.
+   Le texte de la rétroaction prend le reste de la hauteur. L'étendue ne montre aucune de ces pièces. */
+.retro-outil-entete,
+.eval-mot-pli {
+    display: none;
+}
+#travaux-palette-eval-retro.retroaction-compacte .retro-outil-entete {
+    display: flex;
+    width: 26px;
+    height: 24px;
+}
+@media (pointer: coarse) {
+    #travaux-palette-eval-retro.retroaction-compacte .retro-outil-entete {
+        width: 36px;
+        height: 32px;
+    }
+}
+.retro-outil-entete .btn-inline-icon {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+}
+.retro-outil-entete[aria-expanded="true"] {
+    background: color-mix(in srgb, var(--accent-primaire) 18%, transparent);
+}
+/* Spécifique et Bilan n'ont que « Copier tout », comme le pied de l'étendue. */
+#travaux-palette-eval-retro.retroaction-compacte:has(#vueRetroGenerale.u-hide) .retro-outil-entete:not(#retro-outil-copierTout) {
+    display: none;
+}
+#travaux-palette-eval-retro.retroaction-compacte .retro-vues-radios label {
+    min-height: 24px;
+}
+#travaux-palette-eval-retro.retroaction-compacte .eval-options-pli,
+#travaux-palette-eval-retro.retroaction-compacte .eval-retro-pied .btn-copier-retro,
+#travaux-palette-eval-retro.retroaction-compacte .eval-mot-etudiant-titre {
+    display: none;
+}
+#travaux-palette-eval-retro.retroaction-compacte .palette-flottante-contenu {
+    position: relative;
+}
+#travaux-palette-eval-retro.retroaction-compacte #optionsRetroaction {
+    position: absolute;
+    top: 4px;
+    left: 8px;
+    right: 8px;
+    z-index: 5;
+    padding: 8px;
+    border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
+    border-radius: 8px;
+    background: var(--surface-carte);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.mode-clair #travaux-palette-eval-retro.retroaction-compacte #optionsRetroaction {
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+#travaux-palette-eval-retro.retroaction-compacte .eval-retro-pied {
+    margin-top: 2px;
+}
+#travaux-palette-eval-retro.retroaction-compacte .eval-mot-etudiant {
+    margin-top: 4px;
+}
+#travaux-palette-eval-retro.retroaction-compacte .eval-mot-pli {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 0 8px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--texte-principal);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+@media (pointer: coarse) {
+    #travaux-palette-eval-retro.retroaction-compacte .eval-mot-pli { min-height: 44px; }
+}
+.eval-mot-pli::before {
+    content: "+";
+    font-weight: 700;
+}
+.eval-mot-pli[aria-expanded="true"]::before {
+    content: "\2212";
+}
+#travaux-palette-eval-retro.retroaction-compacte .eval-mot-etudiant:not(.ouvert) > :not(.eval-mot-pli) {
+    display: none;
+}
+
 /* Erreurs FR compactes dans la colonne droite */
 .travaux-errfr-reglage {
     display: flex;

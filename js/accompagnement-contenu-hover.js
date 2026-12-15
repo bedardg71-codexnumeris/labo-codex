@@ -421,7 +421,7 @@ const TOOLTIPS = {
     'eval-modifier-attribution':
         'Corrige l\'attribution automatique : change l\'étudiant·e ou la production associée à ce fichier.',
     'eval-btn-reinitialiser':
-        'Efface le formulaire d\'évaluation en cours et restaure les valeurs par défaut. Tes sélections de grille et d\'échelle sont conservées.',
+        'Vide les niveaux, la note, la rétroaction, le mot pour ton étudiant·e et les jetons cochés, après une question. La grille, l\'échelle et la cartouche restent choisies.',
     'eval-btn-supprimer':
         'Supprime définitivement cette évaluation. La production reviendra au statut précédent. Irréversible.',
 
@@ -482,7 +482,7 @@ const TOOLTIPS = {
     'travaux-btn-annoter':
         'Mode annotation : surligne, écris et appose des tampons / estampes ou des codes spécifiques directement sur la copie de l\'étudiant·e.',
     'travaux-btn-evaluer':
-        'Mode évaluation : ouvre les panneaux de critères et de paramètres pour évaluer cette production selon la grille.',
+        'Mode évaluation : ouvre les palettes « Évaluation » et « Rétroaction », et met dans la deuxième barre le verrou, l\'intégrité, les jetons et les paramètres.',
     'travaux-evaluer':
         'Ouvre l\'interface d\'évaluation avec l\'étudiant·e et la production présélectionnés. Tu pourras appliquer une grille de critères et générer une rétroaction.',
     'travaux-btn-reimporter':

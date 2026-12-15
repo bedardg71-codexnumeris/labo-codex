@@ -11,10 +11,12 @@ const captures = path.resolve(__dirname, '..', '..', 'plans de travail', 'captur
 
 const palette = (page) => page.locator('#travaux-palette-flottante');
 
+// 1.276, lot A : les outils d'Annoter vivent d'abord dans la deuxième barre (spec `deux-barres-annoter`). Cette palette
+// est celle qu'on obtient par « Détacher » : le banc l'ouvre détachée (`barreDetachee`).
 // CETTE SPEC EST CELLE DE LA COMPACTE (ébauche du 31 oct. 2026). Depuis le 2 nov. 2026, la palette s'ouvre en étendue
 // par défaut (consigne « une même famille », § 2 ; spec `palettes-une-famille`) : on y passe par le bouton de version.
 async function ouvrirCompacte(page) {
-    const suivi = await ouvrirCopie(page);
+    const suivi = await ouvrirCopie(page, null, { barreDetachee: true });
     await page.evaluate(() => {
         if (!document.getElementById('travaux-palette-flottante').classList.contains('annotation-compacte')) window.travauxOutils.basculerVersionPalette('travaux-palette-flottante');
     });
@@ -76,11 +78,18 @@ test.describe('La palette d’annotation', () => {
         ]);
         // 3 nov. 2026 (Grégoire) : Annuler, Supprimer, Rétablir descendent en bas, avec « Effacer la page », comme dans
         // l'étendue ; en haut, ils s'accrochaient au passage.
-        expect(d.ordre).toEqual(['groupe-boutons-ligne', 'annot-bande', 'separateur-horizontal', 'annot-rangee', 'annot-rangee',
+        // 1.276, lot A : la palette est celle qu'on détache de la deuxième barre. Le verrou est resté dans la barre ;
+        // à sa place, « Rattacher à la barre ».
+        expect(d.ordre).toEqual(['annot-rattacher', 'annot-bande', 'separateur-horizontal', 'annot-rangee', 'annot-rangee',
             'separateur-horizontal', 'annot-couleurs', 'annot-epaisseur', 'annot-bas-compacte']);
         expect(d.bas).toEqual(['annot-bande', 'annot-effacer']);
         expect(d.basCollee).toBe('sticky');
         expect(d.effacer).toBe('Effacer la page');
+        expect(await page.evaluate(() => ({
+            rattacher: document.getElementById('travaux-btn-rattacher-barre').textContent,
+            verrouDansLaPalette: !!document.querySelector('#travaux-palette-flottante #travaux-annot-btn-verrou'),
+            verrouDansLaBarre: !!document.querySelector('#travaux-barre2 #travaux-annot-btn-verrou')
+        }))).toEqual({ rattacher: 'Rattacher à la barre', verrouDansLaPalette: false, verrouDansLaBarre: true });
     });
 
     test('ce qui a quitté la palette : l’identité, son bouton de profil, l’icône des trois lignes, « Effacer tout »', async ({ page }) => {

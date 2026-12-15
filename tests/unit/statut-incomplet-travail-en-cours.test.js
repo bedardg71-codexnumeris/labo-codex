@@ -200,7 +200,8 @@ describe('Statut incomplet · les écrans et l\'enregistrement lisent la même r
         const html = source('index.html');
         const bloc = tranche(html, 'id="travailEnCours"', '</label>');
         expect(bloc).toContain('data-on-change="changerTravailEnCours"');
-        expect(bloc).toContain('<span>Incomplet ; travail en cours</span>');
+        // 1.276, lot B : la deuxième barre n'en montre que « Incomplet » (`.mot-long` caché) ; les mots sont les mêmes.
+        expect(bloc).toContain('<span>Incomplet<span class="mot-long"> ; travail en cours</span></span>');
     });
 
     it('l\'auto-save écrit le statut sans niveau, retire la note, et ne réécrit pas les critères masqués', () => {

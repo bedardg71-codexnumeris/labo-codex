@@ -552,9 +552,11 @@
             palette.style.left = 'auto';
             palette.style.height = 'calc(50% - 18px)';
             layout.appendChild(palette);
+            if (typeof travauxDisposition !== 'undefined') travauxDisposition.noterOuverture(palette);
             configurerDragPalette(palette, layout);
         }
         appliquerVersionPalette('travaux-palette-tampons');
+        if (typeof travauxDisposition !== 'undefined') travauxDisposition.reappliquer('annoter');
         _afficherNomTamponActif();
         majEtatBtnToggle('btn-toggle-tampons', true);
     }
@@ -1911,7 +1913,7 @@
     }
 
     // LA FAMILLE DES PALETTES (consigne du 2 nov. 2026, § 1) — Annoter et Évaluer : même en-tête, un seul bouton de
-    // version, seulement sur les quatre palettes qui en ont deux. Paramètres et Rétroaction n'en ont pas. ↔ et ↕ sont
+    // version, sur les palettes qui en ont deux (la Rétroaction depuis la 1.276 ; « Paramètres » n'est plus une palette). ↔ et ↕ sont
     // retirés (la poignée du coin élargit ou allonge à la main). Le choix est une préférence, lue ici seulement :
     // les valeurs d'avant le lot (`dispositionPaletteCodes` à 'v' ou 'h', ↕ et ↔) se lisent comme l'étendue, un choix
     // « compacte » est gardé ; rien n'est réécrit tant qu'on ne touche pas au bouton. Défaut : l'étendue.
@@ -1922,7 +1924,9 @@
         'travaux-palette-flottante': { pref: 'paletteAnnotationCompacte', classe: 'annotation-compacte' },
         'travaux-palette-erreurs-fr': { pref: 'dispositionPaletteCodes', classe: 'codes-compacte' },
         'travaux-palette-tampons': { pref: 'paletteTamponsCompacte', classe: 'tampons-compacte' },
-        [ID_PALETTE_EVALUATION]: { pref: 'paletteEvaluationCompacte', classe: 'evaluation-compacte' }
+        [ID_PALETTE_EVALUATION]: { pref: 'paletteEvaluationCompacte', classe: 'evaluation-compacte' },
+        // 1.276, lot B : la Rétroaction a deux versions, elle aussi (onglets minces, outils dans l'en-tête, « Un mot » plié).
+        'travaux-palette-eval-retro': { pref: 'paletteRetroactionCompacte', classe: 'retroaction-compacte' }
     };
 
     /** La palette s'ouvre-t-elle en compacte ? `true` (Annotation, Tampons, Évaluation) ou 'compacte' (Codes). */
@@ -1964,14 +1968,18 @@
         if (changee && id === 'travaux-palette-flottante') _regenererContenuAnnotation();
     }
 
-    /** Le geste du bouton : l'autre version, retenue en préférence (par navigateur, donc par appareil). */
-    function basculerVersionPalette(id) {
+    /** Pose la version d'une palette (compacte ou étendue), retenue en préférence (par navigateur, donc par appareil). */
+    function definirVersionPalette(id, compacte) {
         const v = VERSIONS_PALETTES[id];
         if (!v) return;
-        const compacte = !estPaletteCompacte(id);
-        const valeur = v.pref === 'dispositionPaletteCodes' ? (compacte ? 'compacte' : 'etendue') : compacte;
+        const valeur = v.pref === 'dispositionPaletteCodes' ? (compacte ? 'compacte' : 'etendue') : !!compacte;
         if (typeof definirPreference === 'function') definirPreference(v.pref, valeur);
         appliquerVersionPalette(id);
+    }
+
+    /** Le geste du bouton : l'autre version. */
+    function basculerVersionPalette(id) {
+        definirVersionPalette(id, !estPaletteCompacte(id));
     }
 
     // Mots de l'ébauche validée (1er nov. 2026, 5 h 39).
@@ -2180,9 +2188,11 @@
             palette.style.left = 'auto';
             palette.style.height = 'calc(50% - 18px)';
             layout.appendChild(palette);
+            if (typeof travauxDisposition !== 'undefined') travauxDisposition.noterOuverture(palette);
             configurerDragPalette(palette, layout);
         }
         appliquerVersionPalette('travaux-palette-erreurs-fr');
+        if (typeof travauxDisposition !== 'undefined') travauxDisposition.reappliquer('annoter');
         majEtatBtnToggle('btn-toggle-codes', true);
     }
 
@@ -2221,6 +2231,10 @@
     const TRAIT_DE_LA_LIGNE = { fleche: 'plein', pointille: 'pointille', ondule: 'ondule' };
     const FORMES_FERMEES = ['cercle', 'rectangle', 'polygone'];
     let traitCourant = 'plein';
+    // LA DEUXIÈME BARRE D'ANNOTER (1.276, lot A) : Formes et Lignes tiennent chacune dans un bouton, qui montre la
+    // dernière choisie. Au départ : le cercle et la droite.
+    const FAMILLES_BARRE = { formes: ['cercle', 'rectangle', 'polygone'], lignes: ['fleche', 'pointille', 'ondule'] };
+    const dernierDeFamille = { formes: 'cercle', lignes: 'fleche' };
     let couleurActive = COULEUR_DEFAUT;
     let epaisseurActive = OUTILS.stylo.epaisseurDefaut;
     let taillTexteActive = OUTILS.texte.tailleDefaut;
@@ -2238,6 +2252,8 @@
             outilActif = id;
             autocollantActif = null; // Desactiver le mode tampon
             if (TRAIT_DE_LA_LIGNE[id]) traitCourant = TRAIT_DE_LA_LIGNE[id];
+            // La deuxième barre : le bouton Formes ou Lignes garde la dernière choisie (elle n'est pas mémorisée au-delà).
+            Object.keys(FAMILLES_BARRE).forEach(function(f) { if (FAMILLES_BARRE[f].indexOf(id) !== -1) dernierDeFamille[f] = id; });
             // Restaurer l'epaisseur par defaut de l'outil
             if (OUTILS[id].epaisseurDefaut) {
                 epaisseurActive = OUTILS[id].epaisseurDefaut;
@@ -2464,6 +2480,11 @@
             + '<div class="annot-bloc">' + ids.map(_boutonOutilAnnot).join('') + '</div></div>';
     }
 
+    /** En haut de la palette détachée de la deuxième barre, à la place du verrou (resté dans la barre) : le retour, en mots. */
+    function _htmlRattacherBarre() {
+        return '<button class="annot-rattacher" id="travaux-btn-rattacher-barre" data-action="travauxOutils.rattacherBarreAnnotation">' + TEXTE_RATTACHER_BARRE + '</button>';
+    }
+
     /** Le verrou de l'évaluation, en haut de la palette (les deux versions). */
     function _htmlVerrouAnnotation() {
         // 24 oct. 2026 — le verrou de l'évaluation, jumeau de « Verrouiller l'évaluation » (Paramètres).
@@ -2500,16 +2521,21 @@
         return html + '</div>';
     }
 
+    // Les quatre extrémités, dessinées (15 déc. 2026) : en caractères, « ↔ » sortait en emoji sur l'iPad, d'une autre main
+    // que « ← » et « → » (Grégoire). Même trait pour les quatre, 1,5, dans la couleur du texte.
+    const _iconePointes = (traces) => '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/>' + traces + '</svg>';
+    const POINTE_GAUCHE = '<path d="M8 8l-4 4 4 4"/>';
+    const POINTE_DROITE = '<path d="M16 8l4 4-4 4"/>';
     const MODES_POINTES = [
-        { val: 'debut', label: '\u2190', nom: 'D\u00e9but', titre: 'Pointe au d\u00e9but (\u2190)' },
-        { val: 'double', label: '\u2194\uFE0E', nom: 'Double', titre: 'Double pointe (\u2194\uFE0E)' },
-        { val: 'fin', label: '\u2192', nom: 'Fin', titre: 'Pointe \u00e0 la fin (\u2192)' },
-        { val: 'aucune', label: '\u2014', nom: 'Aucune', titre: 'Aucune pointe (\u2014)' }
+        { val: 'debut', label: _iconePointes(POINTE_GAUCHE), nom: 'D\u00e9but', titre: 'Pointe au d\u00e9but' },
+        { val: 'double', label: _iconePointes(POINTE_GAUCHE + POINTE_DROITE), nom: 'Double', titre: 'Double pointe' },
+        { val: 'fin', label: _iconePointes(POINTE_DROITE), nom: 'Fin', titre: 'Pointe \u00e0 la fin' },
+        { val: 'aucune', label: _iconePointes(''), nom: 'Aucune', titre: 'Aucune pointe' }
     ];
 
     /** Le contenu de la version compacte (ébauche validée du 31 oct. 2026, `EBAUCHE-2026-10-31-palette-annotation.dc.html`). */
-    function _contenuAnnotationCompacte() {
-        let html = _htmlVerrouAnnotation();
+    function _contenuAnnotationCompacte(detachee) {
+        let html = detachee ? _htmlRattacherBarre() : _htmlVerrouAnnotation();
 
         html += '<div class="annot-bande">';
         html += _boutonOutilAnnot('position') + _boutonOutilAnnot('selection');
@@ -2587,9 +2613,9 @@
     // Une page barrée : distincte de la corbeille de « Supprimer », à la couleur d'alerte de sa tuile (currentColor).
     const ICONE_EFFACER_PAGE = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h7l3 3v12H5z"/><path d="M12 2.5v3h3"/><path d="M7.5 9.5l5 5M12.5 9.5l-5 5"/></svg>';
 
-    function _contenuAnnotationEtendue() {
+    function _contenuAnnotationEtendue(detachee) {
         const icone = (fichier) => '<img src="' + ICONS_DIR + fichier + '" alt="" class="outil-svg-icon">';
-        let html = _htmlVerrouAnnotation();
+        let html = detachee ? _htmlRattacherBarre() : _htmlVerrouAnnotation();
 
         html += '<div class="annot-tuiles annot-tuiles-3">' + _tuileOutilAnnot('position') + _tuileOutilAnnot('selection')
             + _tuileAnnot({ classe: 'travaux-btn-outil', reste: ' id="travaux-btn-dupliquer" data-action="travauxAnnotation.dupliquerSelection" title="Dupliquer la sélection"' }, icone('luciole/copier.svg'), 'Dupliquer')
@@ -2621,9 +2647,13 @@
      * Genere le HTML de la palette d'outils, dans la version choisie (consigne du 2 nov. 2026 : l'étendue par défaut)
      * @returns {string} HTML
      */
-    function genererHTMLPalette() {
+    function genererHTMLPalette(options) {
+        // `detachee` : la palette d'Annoter sortie de la deuxième barre (1.276, lot A). Le verrou reste dans la barre, et
+        // son premier bouton est « Rattacher à la barre ». La Modélisation et la vue côte à côte n'ont pas de deuxième barre :
+        // leur palette reste celle d'avant, verrou compris.
+        const detachee = !!(options && options.detachee);
         const compacte = estPaletteCompacte('travaux-palette-flottante');
-        let html = '<div class="palette-flottante' + (compacte ? ' annotation-compacte' : '') + '" id="travaux-palette-flottante">';
+        let html = '<div class="palette-flottante' + (compacte ? ' annotation-compacte' : '') + '" id="travaux-palette-flottante"' + (detachee ? ' data-detachee="1"' : '') + '>';
 
         // Barre de titre (draggable + toggle)
         html += '<div class="palette-flottante-barre">';
@@ -2637,13 +2667,266 @@
         html += '</div></div>';
 
         html += '<div class="palette-flottante-contenu">';
-        html += compacte ? _contenuAnnotationCompacte() : _contenuAnnotationEtendue();
+        html += compacte ? _contenuAnnotationCompacte(detachee) : _contenuAnnotationEtendue(detachee);
         html += '</div>'; // fin .palette-flottante-contenu
 
         html += '</div>'; // fin .palette-flottante
 
         return html;
     }
+
+    /* ===============================
+       LA DEUXIÈME BARRE D'ANNOTER (1.276, lot A)
+       =============================== */
+
+    // Sous la barre des copies, les outils de la palette Annotation en une rangée (consigne du 14 déc. 2026, maquette
+    // `MAQUETTE-deux-barres`). Les MÊMES actions, ids et marques d'état que la palette (`.travaux-btn-outil`,
+    // `data-outil`, `data-pointes`, `.travaux-btn-couleur`, les ids d'Annuler, Supprimer, Rétablir, Dupliquer, de la
+    // glissière et de la valeur en px) : `rafraichirPalette` et `travauxAnnotation` les tiennent sans savoir où ils
+    // sont. Ils sont dans la barre OU dans la palette détachée, jamais les deux. Le verrou, lui, reste dans la barre.
+    const ID_BARRE_OUTILS = 'travaux-barre2-outils';
+    const ID_BARRE_ANNOTER = 'travaux-barre2-annoter';
+    // Les menus ouverts de la deuxième barre, ceux d'Annoter comme ceux d'Évaluer (`travaux-barre-evaluer.js`, lot B).
+    const MENUS_OUVERTS_BARRE = '#travaux-barre2 .barre2-pop.ouvert';
+    const TEXTE_DETACHER_BARRE = 'D\u00e9tacher la barre en palette';
+    const TEXTE_RATTACHER_BARRE = 'Rattacher \u00e0 la barre';
+    const TEXTE_BARRE_DETACHEE = 'Outils dans la palette d\u00e9tach\u00e9e';
+    const NOMS_FAMILLES_BARRE = { formes: 'Formes', lignes: 'Lignes' };
+    const ICONE_DETACHER_BARRE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="13" rx="2"/><path d="M12 3h9v9"/><path d="M21 3l-9 9"/></svg>';
+
+    /** La barre est-elle détachée en palette ? Une préférence (par navigateur, donc par appareil) ; attachée par défaut. */
+    function estBarreAnnotationDetachee() {
+        return typeof obtenirPreference === 'function' && obtenirPreference('barreAnnotationDetachee') === true;
+    }
+
+    /** Le verrou de l'évaluation, dans la barre : le même bouton que celui de la palette, caché de la même façon. */
+    function _htmlVerrouBarre() {
+        return '<span class="barre2-verrou u-hide">'
+            + '<button id="travaux-annot-btn-verrou" class="btn btn-principal btn-verrou-evaluation" data-action="basculerVerrouDepuisAnnotation"'
+            + ' title="Verrouiller l\u2019\u00e9valuation" aria-label="Verrouiller l\u2019\u00e9valuation"><img src="' + ICONS_DIR + 'luciole/deverrouille.svg" alt="" class="btn-inline-icon"><span>Verrouiller</span></button>'
+            + '</span>';
+    }
+
+    /** Le titre d'un bouton de famille : son nom, l'outil qu'il reprend et sa touche (« Formes : Cercle [C] »). */
+    function _titreFamilleBarre(famille) {
+        const id = dernierDeFamille[famille];
+        const raccourci = obtenirRaccourciPourItem(id);
+        return NOMS_FAMILLES_BARRE[famille] + '\u00a0: ' + (NOMS_TUILES_ANNOTATION[id] || OUTILS[id].nom) + (raccourci ? ' [' + raccourci + ']' : '');
+    }
+
+    /** Formes ou Lignes : un bouton qui reprend la dernière choisie, et son menu de trois tuiles nommées. */
+    function _htmlFamilleBarre(famille, supplement) {
+        const actif = FAMILLES_BARRE[famille].indexOf(outilActif) !== -1;
+        const titre = _titreFamilleBarre(famille);
+        return '<div class="barre2-ancre">'
+            + '<button class="barre2-btn barre2-famille' + (actif ? ' actif' : '') + '" id="travaux-barre2-' + famille + '" data-famille="' + famille + '" data-action="travauxOutils.toucherFamilleBarre" data-param="' + famille + '"'
+            + ' aria-haspopup="true" aria-expanded="false" title="' + echapperHtml(titre) + '" aria-label="' + echapperHtml(titre) + '">'
+            + '<span class="barre2-famille-icone">' + OUTILS[dernierDeFamille[famille]].icone + '</span><span class="barre2-coin" aria-hidden="true">\u25BE</span></button>'
+            + '<div class="barre2-pop" id="travaux-barre2-pop-' + famille + '" data-menu="' + famille + '">'
+            + _groupeTuilesAnnot(NOMS_FAMILLES_BARRE[famille], FAMILLES_BARRE[famille].map(_tuileOutilAnnot))
+            + (supplement || '') + '</div></div>';
+    }
+
+    /** Un bouton d'action de la barre (Dupliquer, Annuler, Supprimer, Rétablir) : l'icône seule, son nom en bulle. */
+    function _boutonActionBarre(id, action, fichier, titre, eteint) {
+        return '<button class="barre2-btn' + (id === 'travaux-btn-dupliquer' ? ' travaux-btn-outil' : '') + '" id="' + id + '" data-action="' + action + '"' + (eteint ? ' disabled' : '')
+            + ' title="' + echapperHtml(titre) + '" aria-label="' + echapperHtml(titre) + '"><img src="' + ICONS_DIR + fichier + '" alt="" class="outil-svg-icon"></button>';
+    }
+
+    /** Une série de boutons de la barre, soudés dans une bande arrondie (le pendant de `.annot-bande-soudee`, en haut). */
+    function _bandeBarre(boutons) {
+        return '<div class="barre2-bande">' + boutons + '</div>';
+    }
+
+    /** Un outil direct de la barre : l'icône, la lettre de raccourci en coin (comme la palette compacte). */
+    function _boutonOutilBarre(id) {
+        return _boutonOutilAnnot(id).replace('class="travaux-btn-outil', 'class="barre2-btn travaux-btn-outil');
+    }
+
+    /**
+     * Le contenu de la deuxième barre, à droite du bouton de mode : Verrouiller, puis les outils. Détachée, elle ne
+     * garde que Verrouiller et dit où sont les outils.
+     */
+    function genererHTMLBarreAnnotation() {
+        let html = _htmlVerrouBarre();
+        if (estBarreAnnotationDetachee()) {
+            return html + '<span class="barre2-note" id="travaux-barre2-note">' + TEXTE_BARRE_DETACHEE + '</span>';
+        }
+        html += '<div class="barre2-annoter" id="' + ID_BARRE_ANNOTER + '">';
+        // Les boutons d'une même série tiennent dans une bande arrondie, comme les pages et le zoom de la barre du haut.
+        html += _bandeBarre(_boutonOutilBarre('position') + _boutonOutilBarre('selection')
+            + _boutonActionBarre('travaux-btn-dupliquer', 'travauxAnnotation.dupliquerSelection', 'luciole/copier.svg', 'Dupliquer la sélection', false));
+        html += _bandeBarre(['stylo', 'surligneur', 'texte'].map(_boutonOutilBarre).join(''));
+        html += _bandeBarre(_htmlFamilleBarre('formes') + _htmlFamilleBarre('lignes', _groupeTuilesAnnot('Extrémités', MODES_POINTES.map(m => _tuileAnnot(
+            { classe: 'travaux-btn-outil' + (flechePointes === m.val ? ' actif' : ''), reste: ' data-pointes="' + m.val + '" data-action="travauxOutils.setFlechePointes" data-param="' + m.val + '" title="' + echapperHtml(m.titre) + '"' },
+            '<span class="annot-tuile-fleche">' + m.label + '</span>', m.nom)), ' class="travaux-options-fleche" id="travaux-options-fleche"')));
+        // Couleur : la pastille de la couleur active ouvre les douze, en deux rangées de six.
+        let reglagesTrait = '<div class="barre2-ancre">'
+            + '<button class="barre2-btn barre2-menu" id="travaux-barre2-couleur" data-action="travauxOutils.basculerMenuBarre" data-param="couleur" aria-haspopup="true" aria-expanded="false" title="Couleur" aria-label="Couleur">'
+            + '<span class="barre2-pastille" id="travaux-barre2-pastille" style="background-color:' + couleurActive + '"></span><span class="barre2-fleche" aria-hidden="true">\u25BE</span></button>'
+            + '<div class="barre2-pop" id="travaux-barre2-pop-couleur" data-menu="couleur"><div class="travaux-palette-label">Couleur</div>' + _htmlCouleursAnnotation('annot-couleurs-2-rangees') + '</div></div>';
+        // Épaisseur : le trait et sa valeur ouvrent −, la glissière et +.
+        const outilInit = getOutilActif();
+        reglagesTrait += '<div class="barre2-ancre">'
+            + '<button class="barre2-btn barre2-menu barre2-epaisseur" id="travaux-barre2-epaisseur" data-action="travauxOutils.basculerMenuBarre" data-param="epaisseur" aria-haspopup="true" aria-expanded="false" title="Épaisseur" aria-label="Épaisseur">'
+            + '<span class="annot-apercu-trait" aria-hidden="true"><span id="travaux-apercu-trait" style="' + _styleApercuTrait() + '"></span></span>'
+            + '<span id="travaux-epaisseur-px" class="travaux-epaisseur-px">' + getEpaisseurReellePixels() + ' px</span><span class="barre2-fleche" aria-hidden="true">\u25BE</span></button>'
+            + '<div class="barre2-pop" id="travaux-barre2-pop-epaisseur" data-menu="epaisseur"><div class="travaux-palette-label">Épaisseur</div><div class="annot-epaisseur">'
+            + '<button class="travaux-btn-epaisseur-inc" data-action="travauxOutils.decrementerEpaisseur" title="Plus fin" aria-label="Plus fin">&#x2212;</button>'
+            + `<input type="range" class="travaux-slider-epaisseur" id="travaux-slider-epaisseur" min="${outilInit.epaisseurMin || 1}" max="${outilInit.epaisseurMax || 20}" value="${epaisseurActive}" data-on-input="travauxOutils.setEpaisseurActiveFromSlider" aria-label="Épaisseur du trait">`
+            + '<button class="travaux-btn-epaisseur-inc" data-action="travauxOutils.incrementerEpaisseur" title="Plus épais" aria-label="Plus épais">+</button>'
+            + '</div></div></div>';
+        html += _bandeBarre(reglagesTrait);
+        html += _bandeBarre(_boutonActionBarre('travaux-btn-undo', 'travauxAnnotation.annuler', 'luciole/annuler.svg', 'Annuler (Ctrl+Z)', true)
+            + _boutonActionBarre('travaux-btn-supprimer', 'travauxAnnotation.supprimerSelection', 'luciole/supprimer.svg', 'Supprimer la sélection (Delete)', true)
+            + _boutonActionBarre('travaux-btn-redo', 'travauxAnnotation.retablir', 'luciole/retablir.svg', 'Rétablir (Ctrl+Y)', true));
+        html += '<button class="annot-effacer barre2-effacer" data-action="travauxAnnotation.effacerPage" title="Effacer toutes les annotations de cette page">Effacer la page</button>';
+        html += '<span class="barre2-libre" id="travaux-barre2-libre" aria-hidden="true"></span>';
+        // Les raccourcis des outils (la roue de l'en-tête de la palette) et Détacher, au bout de la barre.
+        html += _bandeBarre('<button class="barre2-btn" id="travaux-btn-reglages-annotation" data-action="travauxOutils.afficherRaccourcis" title="Personnaliser" aria-label="Personnaliser"><img src="' + ICONS_DIR + 'luciole/reglages.svg" alt="" class="outil-svg-icon"></button>'
+            + '<button class="barre2-btn" id="travaux-btn-detacher-barre" data-action="travauxOutils.detacherBarreAnnotation" title="' + TEXTE_DETACHER_BARRE + '" aria-label="' + TEXTE_DETACHER_BARRE + '">' + ICONE_DETACHER_BARRE + '</button>');
+        return html + '</div>';
+    }
+
+    /** Ferme les menus de la barre (tous, ou tous sauf `sauf`). */
+    function fermerMenusBarre(sauf) {
+        document.querySelectorAll(MENUS_OUVERTS_BARRE).forEach(function(pop) {
+            if (pop.dataset.menu === sauf) return;
+            pop.classList.remove('ouvert');
+            const btn = pop.parentElement.querySelector('.barre2-btn');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    /** Ouvre ou ferme un menu de la barre (formes, lignes, couleur, epaisseur) ; un seul ouvert à la fois. */
+    function basculerMenuBarre(nom) {
+        const pop = document.getElementById('travaux-barre2-pop-' + nom);
+        if (!pop) return;
+        fermerMenusBarre(nom);
+        const ouvert = pop.classList.toggle('ouvert');
+        const btn = pop.parentElement.querySelector('.barre2-btn');
+        if (btn) btn.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+        // Le menu ne sort pas de l'écran par la droite (portrait, barre sur deux rangées).
+        pop.style.left = '';
+        if (ouvert) {
+            const depassement = pop.getBoundingClientRect().right - (document.documentElement.clientWidth - 8);
+            if (depassement > 0) pop.style.left = (-depassement) + 'px';
+        }
+    }
+
+    /**
+     * Le toucher d'un bouton Formes ou Lignes : le premier reprend la dernière choisie comme outil actif ; un second,
+     * quand l'outil est déjà actif, ouvre le menu.
+     */
+    function toucherFamilleBarre(famille) {
+        if (!FAMILLES_BARRE[famille]) return;
+        if (FAMILLES_BARRE[famille].indexOf(outilActif) !== -1) { basculerMenuBarre(famille); return; }
+        fermerMenusBarre();
+        setOutilActif(dernierDeFamille[famille]);
+    }
+
+    /** L'état des boutons propres à la barre : la forme et la ligne montrées, la pastille. Appelée par `rafraichirPalette`. */
+    function _rafraichirBarreAnnotation() {
+        Object.keys(FAMILLES_BARRE).forEach(function(famille) {
+            const btn = document.getElementById('travaux-barre2-' + famille);
+            if (!btn) return;
+            btn.classList.toggle('actif', FAMILLES_BARRE[famille].indexOf(outilActif) !== -1);
+            // La ligne qui donne son trait à la forme fermée active reste marquée, comme sa tuile.
+            btn.classList.toggle('trait-courant', famille === 'lignes' && estFormeFermee(outilActif));
+            const icone = btn.querySelector('.barre2-famille-icone');
+            if (icone && btn.dataset.montre !== dernierDeFamille[famille]) {
+                icone.innerHTML = OUTILS[dernierDeFamille[famille]].icone; // security-ok: icône écrite par l'application (OUTILS), aucune donnée
+                btn.dataset.montre = dernierDeFamille[famille];
+            }
+            const titre = _titreFamilleBarre(famille);
+            btn.title = titre;
+            btn.setAttribute('aria-label', titre);
+        });
+        const pastille = document.getElementById('travaux-barre2-pastille');
+        if (pastille) pastille.style.backgroundColor = couleurActive;
+    }
+
+    /** La place libre de la barre, en px (le rapport et le banc la lisent ; 0 quand la barre passe sur deux rangées). */
+    function mesurerPlaceLibreBarre() {
+        const libre = document.getElementById('travaux-barre2-libre');
+        return libre ? Math.round(libre.getBoundingClientRect().width) : 0;
+    }
+
+    /** Remplit la deuxième barre de la visionneuse d'Annoter (rien si elle n'est pas à l'écran). Rend la barre, ou null. */
+    function monterBarreAnnotation() {
+        const barre = document.getElementById(ID_BARRE_OUTILS);
+        if (!barre) return null;
+        barre.innerHTML = genererHTMLBarreAnnotation(); // security-ok: HTML de l'application ; les noms d'outils sont échappés
+        if (!barre.dataset.ecoute) {
+            barre.dataset.ecoute = '1';
+            // Un choix dans un menu le referme (outil, couleur) ; les extrémités et l'épaisseur se règlent menu ouvert.
+            barre.addEventListener('click', function(e) {
+                if (e.target.closest('.barre2-pop [data-outil], .barre2-pop .travaux-btn-couleur')) fermerMenusBarre();
+            });
+        }
+        if (typeof window.mettreAJourVerrouAnnotation === 'function') window.mettreAJourVerrouAnnotation();
+        if (window.travauxAnnotation && typeof window.travauxAnnotation.mettreAJourBoutonsHistorique === 'function') {
+            window.travauxAnnotation.mettreAJourBoutonsHistorique();
+        }
+        rafraichirPalette();
+        return barre;
+    }
+
+    // Un toucher hors d'un menu le referme (la copie comprise : son canevas ne laisse pas toujours passer le `click`).
+    document.addEventListener('pointerdown', function(e) {
+        if (!document.querySelector(MENUS_OUVERTS_BARRE)) return;
+        const ancre = e.target.closest ? e.target.closest('.barre2-ancre') : null;
+        if (!ancre) { fermerMenusBarre(); return; }
+        const pop = ancre.querySelector('.barre2-pop');
+        fermerMenusBarre(pop ? pop.dataset.menu : undefined);
+    }, true);
+
+    /** Pose la palette détachée dans la zone de la copie (rien si elle y est déjà). */
+    function _poserPaletteDetachee() {
+        const conteneurDoc = document.getElementById('travaux-conteneur-document');
+        if (!conteneurDoc || conteneurDoc.querySelector('#travaux-palette-flottante')) return;
+        const zoneCanvas = conteneurDoc.querySelector('#travaux-zone-canvas') || conteneurDoc;
+        const temp = document.createElement('div');
+        temp.innerHTML = genererHTMLPalette({ detachee: true });
+        const palette = temp.firstElementChild;
+        palette.style.top = '12px';
+        palette.style.left = '12px';
+        zoneCanvas.appendChild(palette);
+        configurerDragPalette(palette, zoneCanvas);
+        const btnReglages = palette.querySelector('#travaux-btn-reglages-annotation');
+        // Clic direct, comme avant : le répartiteur ne traverse pas le calque du canevas.
+        if (btnReglages) btnReglages.addEventListener('click', function(e) { e.stopPropagation(); afficherRaccourcis(); });
+    }
+
+    /**
+     * Monte les outils d'Annoter à leur place : dans la deuxième barre, ou dans la palette détachée (la barre garde
+     * alors Verrouiller). Les ids des outils ne vivent qu'à un endroit : l'autre est vidé d'abord.
+     */
+    function monterOutilsAnnotation() {
+        if (!document.getElementById(ID_BARRE_OUTILS)) return false;
+        const palette = document.querySelector('#travaux-conteneur-document #travaux-palette-flottante');
+        if (estBarreAnnotationDetachee()) {
+            monterBarreAnnotation();
+            _poserPaletteDetachee();
+        } else {
+            if (palette) palette.remove();
+            monterBarreAnnotation();
+        }
+        return true;
+    }
+
+    function _changerAttacheBarre(detachee) {
+        if (typeof definirPreference === 'function') definirPreference('barreAnnotationDetachee', detachee);
+        const palette = document.querySelector('#travaux-conteneur-document #travaux-palette-flottante');
+        if (palette) palette.remove();   // elle renaît à neuf si on détache : jamais deux jeux d'ids
+        monterOutilsAnnotation();
+    }
+
+    /** « Détacher » : la barre redevient la palette flottante, compacte ou étendue au choix. */
+    function detacherBarreAnnotation() { _changerAttacheBarre(true); }
+
+    /** « Rattacher à la barre » : la palette disparaît, ses outils reviennent dans la barre. */
+    function rattacherBarreAnnotation() { _changerAttacheBarre(false); }
 
     /**
      * Les trois boutons des palettes, en bande soudée dans la barre d'outils, après le carrousel (partie G de la
@@ -2699,6 +2982,8 @@
             item.classList.toggle('actif', item.dataset.param === idTuileActive);
         });
         _afficherNomTamponActif();
+
+        _rafraichirBarreAnnotation();
 
         // Options extrémités : afficher/masquer selon outil actif + maj boutons pointes
         const sectionFleche = document.getElementById('travaux-options-fleche');
@@ -2772,7 +3057,7 @@
     function poserEvaluationContreRetroaction(paletteD, paletteR) {
         if (!paletteD || !paletteR) return;
         try {
-            if (localStorage.getItem(paletteD.id + SUFFIXE_GEOMETRIE)) return;
+            if (localStorage.getItem(cleGeometrie(paletteD.id))) return;
         } catch (e) { /* stockage bloqué : rien d'enregistré à respecter */ }
         const zone = paletteD.offsetParent;
         if (!zone) return;
@@ -2789,6 +3074,20 @@
      * telle quelle, plus rien ne la lit.
      */
     const SUFFIXE_GEOMETRIE = '-geometrie';
+    // 1.276, lot B — LES PALETTES D'ÉVALUER REPARTENT UNE FOIS DE LEUR DISPOSITION PAR DÉFAUT, sur le même patron : la colonne
+    // « Paramètres » a disparu, et une géométrie posée autour d'elle laisserait un trou à gauche. Leur clé change
+    // (`-geometrie-2`) ; l'ancienne reste telle quelle, plus rien ne la lit.
+    const SUFFIXES_GEOMETRIE_PROPRES = { 'travaux-palette-eval-droite': '-geometrie-2', 'travaux-palette-eval-retro': '-geometrie-2' };
+
+    /**
+     * La clé où vit la géométrie d'une palette. Sous « Optimiser l'espace » (`travauxDisposition`), les palettes du mode
+     * rangé lisent et écrivent une clé à part : la disposition que l'utilisateur avait avant n'est jamais écrasée, et
+     * « Rétablir ma disposition » la retrouve.
+     */
+    function cleGeometrie(id) {
+        const optimisee = typeof travauxDisposition !== 'undefined' && travauxDisposition.estPaletteOptimisee(id);
+        return id + (optimisee ? travauxDisposition.SUFFIXE_OPTIMISEE : (SUFFIXES_GEOMETRIE_PROPRES[id] || SUFFIXE_GEOMETRIE));
+    }
 
     /**
      * Sauvegarde la position d'une palette dans localStorage
@@ -2796,7 +3095,7 @@
     function sauvegarderPositionPalette(palette) {
         if (!palette || !palette.id) return;
         try {
-            localStorage.setItem(palette.id + SUFFIXE_GEOMETRIE, JSON.stringify({
+            localStorage.setItem(cleGeometrie(palette.id), JSON.stringify({
                 left: palette.style.left,
                 right: palette.style.right || '',
                 top: palette.style.top,
@@ -2812,7 +3111,7 @@
     function restaurerPositionPalette(palette) {
         if (!palette || !palette.id) return;
         try {
-            const raw = localStorage.getItem(palette.id + SUFFIXE_GEOMETRIE);
+            const raw = localStorage.getItem(cleGeometrie(palette.id));
             if (!raw) return;
             const pos = JSON.parse(raw);
             if (pos.right && pos.right !== 'auto' && (!pos.left || pos.left === 'auto')) {
@@ -4622,9 +4921,10 @@
     function _regenererContenuAnnotation() {
         const paletteAnnot = document.getElementById('travaux-palette-flottante');
         const contenu = paletteAnnot ? paletteAnnot.querySelector('.palette-flottante-contenu') : null;
-        if (!contenu) return;
+        // Barre attachée : pas de palette, les badges de raccourcis sont dans la barre.
+        if (!contenu) { if (document.getElementById(ID_BARRE_ANNOTER)) monterBarreAnnotation(); return; }
         const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = genererHTMLPalette();
+        tempDiv.innerHTML = genererHTMLPalette({ detachee: paletteAnnot.dataset.detachee === '1' });
         const nouveauContenu = tempDiv.querySelector('.palette-flottante-contenu');
         if (nouveauContenu) contenu.innerHTML = nouveauContenu.innerHTML;
         if (typeof window.mettreAJourVerrouAnnotation === 'function') window.mettreAJourVerrouAnnotation();
@@ -4792,6 +5092,15 @@
         // UI
         genererHTMLPalette: genererHTMLPalette,
         genererHTMLBandePalettes: genererHTMLBandePalettes,
+        // La deuxième barre d'Annoter (1.276, lot A)
+        monterOutilsAnnotation: monterOutilsAnnotation,
+        estBarreAnnotationDetachee: estBarreAnnotationDetachee,
+        detacherBarreAnnotation: detacherBarreAnnotation,
+        rattacherBarreAnnotation: rattacherBarreAnnotation,
+        toucherFamilleBarre: toucherFamilleBarre,
+        basculerMenuBarre: basculerMenuBarre,
+        fermerMenusBarre: fermerMenusBarre,
+        mesurerPlaceLibreBarre: mesurerPlaceLibreBarre,
         rafraichirPalette: rafraichirPalette,
         togglePaletteAutocollants: togglePaletteAutocollants,
         fermerPaletteAutocollants: fermerPaletteAutocollants,
@@ -4802,6 +5111,10 @@
         // Palette flottante
         configurerDragPalette: configurerDragPalette,
         restaurerPositionPalette: restaurerPositionPalette,
+        sauvegarderPositionPalette: sauvegarderPositionPalette,
+        cleGeometrie: cleGeometrie,
+        estPaletteCompacte: estPaletteCompacte,
+        definirVersionPalette: definirVersionPalette,
         focusPalette: focusPalette,
         togglePaletteReplie: togglePaletteReplie,
         htmlBoutonVersion: htmlBoutonVersion,

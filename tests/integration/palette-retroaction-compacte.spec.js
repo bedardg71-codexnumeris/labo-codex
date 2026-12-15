@@ -25,7 +25,7 @@ async function ouvrir(page, { options = TOUTES, positions = {}, verrouillee = fa
         && typeof window.executerActionEval === 'function', null, { timeout: 30000 });
     await page.evaluate(({ options, positions, verrouillee, CONTEXTE }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.
-        Object.entries(positions).forEach(([id, pos]) => localStorage.setItem(id + (id.endsWith('-pos') ? '' : '-geometrie'), JSON.stringify(pos)));
+        Object.entries(positions).forEach(([id, pos]) => localStorage.setItem(id + (id.endsWith('-pos') ? '' : '-geometrie-2'), JSON.stringify(pos)));
         const T = 'tretro', coursId = 'cours-retro';
         const criteres = ['Structure', 'Rigueur', 'Nuance'].map((nom, i) => ({ id: 'c' + i, nom, ponderation: 30, type: 'holistique', description: 'Description de ' + nom }));
         const niveaux = [
@@ -111,7 +111,8 @@ const lecture = (page) => page.evaluate((texte) => {
     miroir.remove();
     const pleines = lignes.filter((l) => !l.derniere);
     const rect = (id) => document.getElementById(id).getBoundingClientRect();
-    const g = rect('travaux-palette-eval-gauche'), d = rect('travaux-palette-eval-droite'), p = rect('travaux-palette-eval-retro');
+    // 1.276, lot B : plus de palette « Paramètres » à gauche ; la copie a toute la zone jusqu'à l'Évaluation.
+    const d = rect('travaux-palette-eval-droite'), p = rect('travaux-palette-eval-retro');
     const zone = document.getElementById('travaux-palette-eval-retro').offsetParent.getBoundingClientRect();
     const pied = [...document.querySelectorAll('.eval-retro-pied button')].filter((b) => b.offsetParent);
     return {
@@ -119,8 +120,8 @@ const lecture = (page) => page.evaluate((texte) => {
         parLigne: pleines.reduce((a, l) => a + l.n, 0) / pleines.length,
         piedRangees: new Set(pied.map((b) => Math.round(b.getBoundingClientRect().top))).size,
         piedBoutons: pied.length,
-        retroaction: p.width, ecart: p.left - d.right, chevauchement: g.right - d.left, copie: d.left - g.right,
-        dedans: [g, d, p].every((b) => b.left >= zone.left - 0.5 && b.right <= zone.right + 0.5)
+        retroaction: p.width, ecart: p.left - d.right, copie: d.left - zone.left,
+        dedans: [d, p].every((b) => b.left >= zone.left - 0.5 && b.right <= zone.right + 0.5)
     };
 }, RETRO_DEMO);
 
@@ -402,26 +403,15 @@ test.describe('La palette Rétroaction compacte', () => {
         expect(large).toBe(true);
     });
 
-    test('les largeurs : Paramètres à 200, Évaluation à 316 contre la Rétroaction ouverte à 360', async ({ page }) => {
-        const mesure = () => page.evaluate(() => {
-            const r = (id) => document.getElementById(id).getBoundingClientRect();
-            const g = r('travaux-palette-eval-gauche'), d = r('travaux-palette-eval-droite'), p = r('travaux-palette-eval-retro');
-            return { parametres: g.width, evaluation: d.width, retroaction: p.width, ecart: p.left - d.right, copie: d.left - g.right };
-        });
+    // ↻ 1.276, lot B : la palette « Paramètres » (200 pt, à gauche) n'existe plus ; la copie y gagne sa largeur.
+    test('les largeurs : Évaluation à 316 contre la Rétroaction ouverte à 360, la copie libre à leur gauche', async ({ page }) => {
         await ouvrir(page);
-        const m = await mesure();
-        // Mesuré le 2 nov. 2026 : Rétroaction 200 → 360 (24 → 50,7 caractères par ligne) ; la copie libre 432 → 272.
-        // Grégoire l'accepte en Évaluer (porte 3.1 de la 1.230) ; en Annoter, rien ne change.
-        expect(m).toEqual({ parametres: 200, evaluation: 316, retroaction: 360, ecart: 8, copie: 272 });
-
-        // Revenue à 200, Paramètres garde toute sa barre : le « − » dépassait de 7 px, cadenas affiché. Le cadenas de
-        // l'en-tête est retiré le 2 nov. 2026 (une seule forme du verrou, « Verrouiller » en haut de la palette).
-        const barre = await page.evaluate(() => {
-            const p = document.getElementById('travaux-palette-eval-gauche');
-            const vis = [...p.querySelectorAll('.palette-flottante-barre button')].filter((b) => b.offsetParent);
-            return { cadenas: vis.some((b) => b.id === 'btnVerrouPalette'), dehors: vis.filter((b) => b.getBoundingClientRect().right > p.getBoundingClientRect().right - 1).length };
-        });
-        expect(barre).toEqual({ cadenas: false, dehors: 0 });
+        const l = await lecture(page);
+        // Mesuré le 2 nov. 2026 : Rétroaction 200 → 360 (24 → 50,7 caractères par ligne). Sans « Paramètres », la copie
+        // libre passe de 272 à 474 pt (mesuré le 15 déc. 2026).
+        expect(await page.evaluate(() => document.getElementById('travaux-palette-eval-droite').getBoundingClientRect().width)).toBe(316);
+        expect({ retroaction: l.retroaction, ecart: l.ecart, copie: l.copie, dedans: l.dedans }).toEqual({ retroaction: 360, ecart: 8, copie: 474, dedans: true });
+        expect(await page.evaluate(() => !!document.getElementById('travaux-palette-eval-gauche'))).toBe(false);
     });
 
     for (const [largeur, hauteur] of [[1180, 820], [1280, 720]]) {
@@ -444,13 +434,13 @@ test.describe('La palette Rétroaction compacte', () => {
         });
     }
 
-    test('iPad en portrait : la Rétroaction cède ce qu’il faut, Évaluation ne couvre pas Paramètres', async ({ page }) => {
+    // ↻ 1.276, lot B : sans « Paramètres », la Rétroaction n'a plus rien à céder en portrait : elle garde ses 360.
+    test('iPad en portrait : la Rétroaction garde ses 360, Évaluation reste contre elle, dans la zone', async ({ page }) => {
         await page.setViewportSize({ width: 820, height: 1180 });
         await ouvrir(page);
         const l = await lecture(page);
-        expect({ ecart: l.ecart, dedans: l.dedans, couvre: l.chevauchement > 0 }).toEqual({ ecart: 8, dedans: true, couvre: false });
-        expect(l.retroaction, 'jamais moins que les 200 d’avant').toBeGreaterThanOrEqual(200);
-        expect(l.retroaction).toBeLessThan(360);
+        expect({ ecart: l.ecart, dedans: l.dedans, retroaction: l.retroaction }).toEqual({ ecart: 8, dedans: true, retroaction: 360 });
+        expect(l.copie).toBeGreaterThan(0);
     });
 
     // Consigne du 2 nov. 2026, § 1 (« Stock ») : ↕ était le seul geste qui rendait une palette à sa géométrie d'ouverture,
@@ -460,8 +450,7 @@ test.describe('La palette Rétroaction compacte', () => {
         await ouvrir(page, { positions: { [RETROACTION + '-pos']: ancienne, 'travaux-palette-eval-droite-pos': { left: '', right: '400px', top: '12px', width: '', height: '' } } });
         const l = await lecture(page);
         const reste = await page.evaluate((id) => ({ retro: localStorage.getItem(id + '-pos'), neuve: localStorage.getItem(id + '-geometrie') }), RETROACTION);
-        expect({ retroaction: l.retroaction, ecart: l.ecart, dedans: l.dedans, couvre: l.chevauchement > 0 })
-            .toEqual({ retroaction: 360, ecart: 8, dedans: true, couvre: false });
+        expect({ retroaction: l.retroaction, ecart: l.ecart, dedans: l.dedans }).toEqual({ retroaction: 360, ecart: 8, dedans: true });
         expect(reste).toEqual({ retro: JSON.stringify(ancienne), neuve: null });
     });
 
@@ -470,10 +459,10 @@ test.describe('La palette Rétroaction compacte', () => {
         const a = await page.evaluate(() => {
             const d = document.getElementById('travaux-palette-eval-droite').getBoundingClientRect();
             const p = document.getElementById('travaux-palette-eval-retro').getBoundingClientRect();
-            const g = document.getElementById('travaux-palette-eval-gauche').getBoundingClientRect();
-            return { retroaction: p.width, ecart: p.left - d.right, copie: d.left - g.right };
+            const z = document.getElementById('travaux-palette-eval-retro').offsetParent.getBoundingClientRect();
+            return { retroaction: p.width, ecart: p.left - d.right, copie: d.left - z.left };
         });
-        expect(a).toEqual({ retroaction: 260, ecart: 8, copie: 372 });
+        expect(a).toEqual({ retroaction: 260, ecart: 8, copie: 574 });
 
         await page.evaluate(() => localStorage.clear());
         await ouvrir(page, { positions: { 'travaux-palette-eval-droite': { left: '', right: '400px', top: '12px', width: '', height: '' } } });
@@ -503,7 +492,10 @@ test.describe('La palette Rétroaction compacte', () => {
         // Sans cela, `plein >= hors` passerait sans bascule (relecture du 8 nov.).
         await expect(page.locator('body')).toHaveClass(/travaux-plein-ecran-actif/);
         await expect.poll(hautPalette).toBeLessThan(hautHors - 100);
-        await expect.poll(hauteur).toBeGreaterThan(443);
+        // ↻ 1.276, lot A (15 déc.) : la deuxième barre prend 51 px sous la barre des copies, dans les deux modes ; le champ
+        // les rend, exactement (446,39 → 395,39, mesuré sur main `4d4c360` et sur le lot, à 1 180 px). C'est le prix
+        // voulu de la barre (consigne du 14 déc.) : le plancher d'avant, 443, descend d'autant.
+        await expect.poll(hauteur).toBeGreaterThan(392);
         const plein = await hauteur();
         // ↻ Lot 4 (33ff3840f, 7 nov.) : hors plein écran, le champ remplit déjà toute la palette — 571 px avant
         // le lot, 572 après, autant qu'en plein écran (mesuré le 8 nov. à 1 180 px). Le « plus grand » strict ne

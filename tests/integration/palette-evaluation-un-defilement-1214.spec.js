@@ -19,7 +19,6 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 // Aucun `page.click` ni `waitForTimeout` (règle du 4 septembre). Noms fictifs (règle 6).
 
 const EVALUATION = 'travaux-palette-eval-droite';
-const PARAMETRES = 'travaux-palette-eval-gauche';
 const RETROACTION = 'travaux-palette-eval-retro';
 const CONTENU = '.palette-flottante-contenu';
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
@@ -249,13 +248,11 @@ test.describe('#1214 — la palette Évaluation n’a qu’une barre de défilem
         expect(await quiPeutDefiler(page, EVALUATION)).toEqual(['palette-flottante-contenu']);
     });
 
-    test('Paramètres et Rétroaction suivent la même recette (le champ de rétroaction garde son propre défilement)', async ({ page }) => {
+    // ↻ 1.276, lot B : la palette « Paramètres » n'existe plus (ses commandes sont dans la deuxième barre) ; reste la Rétroaction.
+    test('la Rétroaction suit la même recette (le champ de rétroaction garde son propre défilement)', async ({ page }) => {
         await ouvrirEnModeEvaluer(page);
-        expect(await quiPeutDefiler(page, PARAMETRES)).toEqual(['palette-flottante-contenu']);
+        expect(await page.evaluate(() => !!document.getElementById('travaux-palette-eval-gauche'))).toBe(false);
         expect(await quiPeutDefiler(page, RETROACTION)).toEqual(['palette-flottante-contenu']);
-
-        const parametres = await auBasDuContenu(page, PARAMETRES);
-        expect(parametres).toMatchObject({ paletteDefilee: 0, barreVisible: true, poigneeAuCoin: true, paletteDansSaZone: true });
 
         const retro = await page.evaluate((id) => {
             const p = document.getElementById(id);

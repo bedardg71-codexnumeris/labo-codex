@@ -13,6 +13,7 @@
 // Break-test (22 nov.) : au rapport du lot.
 import { describe, it, expect } from 'vitest';
 import { chargerScript } from './_helpers/charger-script.js';
+import { retoucherLotC } from './_helpers/textes-2026-12-15-deux-barres.js';
 import { bullesDu, consigneDu, citations, ligneDeLaSuite, texteDeLaSuite, retouchesDeLaRelease, appliquerRetouches } from './_helpers/consigne-2026-11-22-parcours.js';
 
 function charger() {
@@ -49,7 +50,9 @@ describe('§ 4.2 · « Nous faisons », bulle par bulle', () => {
     });
 
     it.each(CHEMIN.map((k, i) => [i + 1, k]))('bulle %i (%s) : mêmes mots, même ordre, dans les deux sens', (n, cle) => {
-        expect(vuDuCode(P.textes[cle], n === 1)).toEqual(vuDeLaConsigne(bulles[n - 1], n === 1));
+        // ↻ 1.276, lot C (15 déc. 2026, D36, validée le 14 déc. au soir) : avec une copie, le verrou est dans la deuxième barre.
+        const attendu = vuDeLaConsigne(bulles[n - 1], n === 1);
+        expect(vuDuCode(P.textes[cle], n === 1)).toEqual(cle === 'retro' ? retoucherLotC(attendu, 'D36', 1) : attendu);
     });
 
     it('la variante sans fichier : mêmes mots, même ordre ; son titre, que la consigne ne nomme pas, est celui de la bulle 9 (SUPPOSÉ)', () => {
@@ -111,7 +114,8 @@ describe('§ 4.1 · « Je regarde », bulle par bulle', () => {
     });
 
     it.each(Array.from({ length: 8 }, (_, k) => [k + 1]))('bulle %i : mêmes mots, même ordre, dans les deux sens', (n) => {
-        expect(vuDuCode(P.textesModele.bulles[n - 1], n === 1)).toEqual(vuDeLaConsigne(consigne[n - 1], n === 1));
+        const attendu = vuDeLaConsigne(consigne[n - 1], n === 1);   // ↻ lot C, D36 : la bulle 7 dit où est le verrou
+        expect(vuDuCode(P.textesModele.bulles[n - 1], n === 1)).toEqual(n === 7 ? retoucherLotC(attendu, 'D36', 1) : attendu);
     });
 
     it('l\'entrée, l\'objectif, l\'objectif atteint et la suite ; les titres des étapes', () => {

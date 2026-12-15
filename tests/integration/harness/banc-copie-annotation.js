@@ -20,7 +20,7 @@ const patternsAttendus = [
     /The operation is insecure/
 ];
 
-async function monter(page, url = indexHtml) {
+async function monter(page, url = indexHtml, options = {}) {
     const suivi = { dialogues: [], erreurs: [] };
     const estAttendue = (m) => patternsAttendus.some((re) => re.test(m));
     page.on('dialog', (d) => { suivi.dialogues.push(d.message()); d.dismiss().catch(() => {}); });
@@ -32,7 +32,10 @@ async function monter(page, url = indexHtml) {
     await page.goto(url);
     await page.waitForFunction(() => typeof window.executerActionEval === 'function'
         && window.travauxUI && window.travauxStockage && typeof window.db !== 'undefined');
-    await page.evaluate(({ da }) => {
+    await page.evaluate(({ da, barreDetachee }) => {
+        // La deuxième barre d'Annoter (1.276, lot A) : attachée par défaut. Les bancs de la palette flottante
+        // d'Annotation la demandent détachée ; les autres disent l'état de départ, qu'un banc précédent a pu changer.
+        window.definirPreference('barreAnnotationDetachee', barreDetachee);
         const t = 'test651';
         window.db.setSync('trimestres', [{ id: t, nom: 'Trimestre test', actif: true }]);
         window.db.setSync('trimestreActif', t);
@@ -60,16 +63,17 @@ async function monter(page, url = indexHtml) {
         const copie = new Blob([octets], { type: 'image/png' });
         const original = window.travauxStockage.recupererBlob;
         window.travauxStockage.recupererBlob = async function (id) { return id === 'FT651' ? copie : original.apply(this, arguments); };
-    }, { da: DA });
+    }, { da: DA, barreDetachee: options.barreDetachee === true });
     return suivi;
 }
 
 export const attendre = (page, ms) => page.evaluate((d) => new Promise((r) => setTimeout(r, d)), ms);
 
 /** La copie ouverte en mode Annoter. Rend le suivi { dialogues, erreurs }. `url` : l'application servie ailleurs qu'en
- *  `file://` (un banc qui lit les pixels d'un canevas où une image de tampon est dessinée : en `file://`, il est illisible). */
-export async function ouvrirCopie(page, url) {
-    const suivi = await monter(page, url);
+ *  `file://` (un banc qui lit les pixels d'un canevas où une image de tampon est dessinée : en `file://`, il est illisible).
+ *  `options.barreDetachee` : les outils d'Annoter dans la palette flottante plutôt que dans la deuxième barre. */
+export async function ouvrirCopie(page, url, options) {
+    const suivi = await monter(page, url || undefined, options);
     await page.evaluate(() => window.afficherSection('evaluations'));
     await page.waitForFunction(() => !!document.querySelector('#section-evaluations.active') && window.travauxUI.getModeCourant() === 'annoter', null, { timeout: 10000 });
     await attendre(page, 400);

@@ -156,7 +156,7 @@
         if (modeVoulu === 'evaluer' && annotationOuverte() && mode() !== 'evaluer' && window.travauxUI
             && typeof window.travauxUI.basculerMode === 'function') {
             window.travauxUI.basculerMode('evaluer');
-            await attendre(function () { return mode() === 'evaluer' && vis(el('travaux-palette-eval-gauche')); }, 4000);
+            await attendre(function () { return mode() === 'evaluer' && vis(el('travaux-palette-eval-droite')); }, 4000);
         }
     }
 
@@ -637,7 +637,7 @@
         zones: function () { var m = menuAnnoterOuvert(); return m ? [el('travaux-btn-actions'), m] : [el('travaux-btn-actions')]; },
         contour: function () { return menuAnnoterOuvert() && vis(el('travaux-btn-evaluer')) ? el('travaux-btn-evaluer') : el('travaux-btn-actions'); },
         nommeLeContour: true,   // « Annoter ▾ », puis « Évaluer » (11 nov. 2026, 9 h 47)
-        atteint: function () { return mode() === 'evaluer' && vis(el('travaux-palette-eval-gauche')); }
+        atteint: function () { return mode() === 'evaluer' && vis(el('travaux-palette-eval-droite')); }
     };
 
     /** Le menu de « Annoter ▾ », s'il est ouvert. */
@@ -649,10 +649,11 @@
     var critereTenu = tenu(chaqueCritereAttribue);
     var critereTenuSansFichier = tenu(function () { return ecranEvaluationVisible() && chaqueCritereAttribue(); });
 
-    // Les deux voies disent la même chose de la grille, de l'échelle et de la cartouche ; « palette » avec une
-    // production ouverte, « panneau » sans (mesuré : sans fichier, ce sont des panneaux).
+    // Les deux voies disent la même chose de la grille, de l'échelle et de la cartouche ; avec une production
+    // ouverte, elles sont dans le menu « Paramètres » de la deuxième barre (1.276, lot C : la palette « Paramètres »
+    // n'existe plus) ; sans fichier, dans le panneau « Paramètres » (mesuré : sans fichier, ce sont des panneaux).
     function ceQuePorteLaProduction(ou) {
-        return "Dans " + ou + " « Paramètres », ce que porte la production que tu leur as demandée : sa grille (les critères), son échelle (les niveaux) et sa cartouche (une phrase de rétroaction prévue pour chaque critère et chaque niveau). L'application les a choisies pour toi.";
+        return "Dans " + ou + ", ce que porte la production que tu leur as demandée : sa grille (les critères), son échelle (les niveaux) et sa cartouche (une phrase de rétroaction prévue pour chaque critère et chaque niveau). L'application les a choisies pour toi.";
     }
     var VERIFIE = "Vérifie que ce sont les bonnes, au moins à ta première évaluation (ce sont elles qui feront la note et la rétroaction)";
 
@@ -662,7 +663,7 @@
         confirme: confirmation("C'est fait : tu es en mode Évaluer."),
         lignes: function () {
             return [
-                note(ceQuePorteLaProduction('la palette')),
+                { texte: ceQuePorteLaProduction('le menu « Paramètres » de la barre'), note: true, montre: function () { var b = el('travaux-barre2-parametres'); return vis(b) ? [b] : []; } },
                 sansTemoin(VERIFIE),
                 consigne("Dans la palette « Évaluation », choisis le niveau ou les points de chaque critère (la note se calcule à mesure)", champsDesCriteres)
             ];
@@ -687,7 +688,7 @@
             if (ecranEvaluationVisible()) {
                 return [
                     note("Tu es dans l'onglet « Annoter » : sans fichier, il n'y a rien à annoter, tu évalues directement."),
-                    note(ceQuePorteLaProduction('le panneau')),
+                    note(ceQuePorteLaProduction('le panneau « Paramètres »')),
                     sansTemoin(VERIFIE),
                     consigne("Dans le panneau « Critères », choisis le niveau ou les points de chaque critère (la note se calcule à mesure)", champsDesCriteres)
                 ];
@@ -718,13 +719,13 @@
     };
 
     /** La bulle 7 : `ou` (« La palette », « La section »), la zone que montre sa première ligne, et les vues de la voie. */
-    function lignes7(ou, zone, vues) {
+    function lignes7(ou, zone, vues, ouEstLeVerrou) {
         return [{ texte: ou + " « Rétroaction » montre ce que ton étudiant·e lira dans sa synthèse :", note: true, montre: function () { var z = zone(); return z ? [z] : []; } }]
             .concat(vues.map(function (v) { return note(VUES_RETROACTION[v]); }), [
                 note("Un mot personnel ? Écris-le dans « Un mot pour ton étudiant·e » : il s'imprime sur son PDF."),
                 note("Verrouiller dit que l'évaluation est terminée : elle compte alors dans la note, et sa rétroaction ne bouge plus par mégarde."),
                 sansTemoin("Relis la rétroaction comme ton étudiant·e la lira"),
-                consigne("Touche le cadenas « Verrouiller », en haut de « Paramètres »")
+                consigne("Touche le cadenas « Verrouiller », " + ouEstLeVerrou)
             ]);
     }
 
@@ -752,7 +753,7 @@
         // de la palette « Rétroaction », que montre la première ligne, et « Verrouiller ».
         titre: 'Ta rétroaction',
         confirme: confirmation("C'est fait : chaque critère est évalué."),
-        lignes: function () { return lignes7('La palette', titrePaletteRetroaction, ['generale', 'specifique', 'bilan']); },
+        lignes: function () { return lignes7('La palette', titrePaletteRetroaction, ['generale', 'specifique', 'bilan'], "dans la barre, à côté d'« Évaluer ▾ »"); },
         avant: async function () { await revenirALaProduction('evaluer'); deplierLaRetroaction(); },
         zones: function () { return [boutonVerrou()]; },
         contour: boutonVerrou,
@@ -764,7 +765,7 @@
         // Validée par Grégoire le 19 nov. 2026, 11 h 39 : « La section », sans « Spécifique » (pas de tampons sans fichier).
         titre: 'Ta rétroaction',
         confirme: confirmation("C'est fait : chaque critère est évalué."),
-        lignes: function () { return lignes7('La section', titreSectionRetroaction, ['generale', 'bilan']); },
+        lignes: function () { return lignes7('La section', titreSectionRetroaction, ['generale', 'bilan'], 'en haut de « Paramètres »'); },
         zones: function () { return [boutonVerrou()]; },
         contour: boutonVerrou,
         nommeLeContour: false,

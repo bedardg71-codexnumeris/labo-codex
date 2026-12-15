@@ -94,8 +94,10 @@ const lireEtat = (page) => page.evaluate(() => {
         copieOuverte: (fa && fa.id) || null,
         libelle: btnActions ? btnActions.textContent : null,
         boutonAnnoterActif: !!btnAnnoter && btnAnnoter.classList.contains('actif'),
-        palettesAnnotation: ['travaux-palette-flottante', 'travaux-palette-tampons', 'travaux-palette-erreurs-fr'].map((id) => vis(document.getElementById(id))),
-        palettesEval: ['travaux-palette-eval-gauche', 'travaux-palette-eval-droite', 'travaux-palette-eval-retro'].map((id) => vis(document.getElementById(id)))
+        // 1.276, lot A : les outils d'Annoter sont dans la deuxième barre (`#travaux-barre2-annoter`), plus dans une palette.
+        palettesAnnotation: ['travaux-barre2-annoter', 'travaux-palette-tampons', 'travaux-palette-erreurs-fr'].map((id) => vis(document.getElementById(id))),
+        // 1.276, lot B : les commandes de « Paramètres » sont dans la deuxième barre (`#travaux-barre2-evaluer`), plus dans une palette.
+        palettesEval: ['travaux-barre2-evaluer', 'travaux-palette-eval-droite', 'travaux-palette-eval-retro'].map((id) => vis(document.getElementById(id)))
     };
 });
 

@@ -138,6 +138,8 @@
             chronoEval.checked = obtenirPreference('chronoEvaluation') === true;
         }
 
+        chargerCotePalettes();
+
         // SIS par défaut
         const sisSelect = document.getElementById('v2-pref-sis');
         if (sisSelect) {
@@ -339,6 +341,8 @@
         definir('afficherChainesEtapes', afficherChaines);
         appliquerChainesEtapes(afficherChaines);
         definir('chronoEvaluation', document.getElementById('v2-pref-chrono-eval')?.checked === true);
+        definir('cotePalettes', document.getElementById('v2-pref-cote-palettes')?.value === 'gauche' ? 'gauche' : 'droite');
+        if (typeof travauxDisposition !== 'undefined') travauxDisposition.rafraichirBouton();
         definir('sisDefaut', document.getElementById('v2-pref-sis')?.value || 'lea');
 
         // Le toggle `afficherDescriptionsSOLO` (catégorie `comprehension`) régit
@@ -561,6 +565,12 @@
     // =========================================================================
 
     /** Le choix suit la préférence sans l'écrire : sans geste, rien n'entre dans les réglages enregistrés. */
+    /** Le côté où « Optimiser l'espace » range les palettes (1.276, lot B) : à droite par défaut. */
+    function chargerCotePalettes() {
+        const cotePalettes = document.getElementById('v2-pref-cote-palettes');
+        if (cotePalettes) cotePalettes.value = obtenirPreference('cotePalettes') === 'gauche' ? 'gauche' : 'droite';
+    }
+
     function chargerAxeBarres() {
         const mode = obtenirPreference('axeBarresApercu');
         document.querySelectorAll('input[name="v2-axe-barres"]').forEach((choix) => {

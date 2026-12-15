@@ -237,10 +237,12 @@ for (const taille of TAILLES) {
         vu = await lireBulle(page);
         expect(vu.confirme).toBe("C'est fait : tu es en mode Évaluer.");
         expect(vu.lignes).toEqual([
-            "E Dans la palette « Paramètres », ce que porte la production que tu leur as demandée : sa grille (les critères), son échelle (les niveaux) et sa cartouche (une phrase de rétroaction prévue pour chaque critère et chaque niveau). L'application les a choisies pour toi.",
+            // ↻ 1.276, lot C : la palette « Paramètres » n'existe plus ; la grille, l'échelle et la cartouche sont dans le menu « Paramètres » de la deuxième barre.
+            "E Dans le menu « Paramètres » de la barre, ce que porte la production que tu leur as demandée : sa grille (les critères), son échelle (les niveaux) et sa cartouche (une phrase de rétroaction prévue pour chaque critère et chaque niveau). L'application les a choisies pour toi.",
             'G Vérifie que ce sont les bonnes, au moins à ta première évaluation (ce sont elles qui feront la note et la rétroaction)',
             'C Dans la palette « Évaluation », choisis le niveau ou les points de chaque critère (la note se calcule à mesure)'
         ]);
+        await flecheVers(page, '#travaux-barre2-parametres', 'bulle 6, le menu « Paramètres » de la deuxième barre (1.276, lot C)');
         expect(await page.evaluate(() => getComputedStyle(document.querySelector('#parcours-bulle .parcours-bulle-ligne-precision')).fontWeight)).toBe('400');
         // Les critères paraissent un moment après l'entrée (mesuré : environ une seconde après un rechargement).
         // 20 nov. 2026 (consigne du 20 nov., D) : la production du troisième parcours neuf porte la « Grille du banc », DEUX
@@ -275,7 +277,7 @@ for (const taille of TAILLES) {
             'E Un mot personnel ? Écris-le dans « Un mot pour ton étudiant·e » : il s\'imprime sur son PDF.',
             "E Verrouiller dit que l'évaluation est terminée : elle compte alors dans la note, et sa rétroaction ne bouge plus par mégarde.",
             'G Relis la rétroaction comme ton étudiant·e la lira',
-            'C Touche le cadenas « Verrouiller », en haut de « Paramètres »'
+            "C Touche le cadenas « Verrouiller », dans la barre, à côté d'« Évaluer ▾ »"   // ↻ 1.276, lot C : le verrou est dans la deuxième barre
         ]);
         await flecheVers(page, '#travaux-palette-eval-retro > .palette-flottante-barre .palette-flottante-titre', 'bulle 7, le titre de la palette');
         await flecheVers(page, '#btnVerrouillerEvaluation', 'bulle 7, le cadenas');

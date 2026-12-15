@@ -598,29 +598,43 @@
         _rafraichirLabelBtnActions();
     }
 
+    // LE MODE ÉVALUER EST-IL MONTÉ ? Son témoin est la palette Évaluation : la palette « Paramètres », qui tenait ce
+    // rôle, a disparu au lot B de la 1.276 (ses commandes sont dans la deuxième barre).
+    const ID_TEMOIN_EVALUER = 'travaux-palette-eval-droite';
+    const IDS_PALETTES_EVAL = ['travaux-palette-eval-droite', 'travaux-palette-eval-retro'];
+    const IDS_PANNEAUX_EVAL = ['travaux-eval-droite', 'travaux-eval-retroaction'];
+
     /** Réécrit le libellé du bouton Actions d'après `modeCourant`. */
     function _rafraichirLabelBtnActions() {
         var btn = document.getElementById('travaux-btn-actions');
-        if (btn) btn.textContent = (modeCourant === 'evaluer' ? 'Évaluer' : 'Annoter') + ' \u25BE';
+        if (!btn) return;
+        // Le triangle est un élément à part : il se dessine à la taille des autres boutons à choix.
+        btn.textContent = (modeCourant === 'evaluer' ? 'Évaluer' : 'Annoter') + ' ';
+        var fleche = document.createElement('span');
+        fleche.className = 'barre2-fleche';
+        fleche.setAttribute('aria-hidden', 'true');
+        fleche.textContent = '\u25BE';
+        btn.appendChild(fleche);
     }
 
     /* ===============================
        LAYOUT ANNOTATION (palettes flottantes)
        =============================== */
 
-    function creerLayoutAnnotation(options) {
-        options = options || {};
-        const conteneurDocId = options.conteneurDocId || 'travaux-conteneur-document';
+    /** Les outils d'Annoter dans la deuxième barre (ou sa palette détachée). Rend false s'ils y étaient déjà. */
+    function _monterDeuxiemeBarre(conteneurDoc, barreOutils) {
+        const dejaMonte = travauxOutils.estBarreAnnotationDetachee()
+            ? !!conteneurDoc.querySelector('#travaux-palette-flottante') && !!barreOutils.firstElementChild
+            : !!barreOutils.querySelector('#travaux-barre2-annoter');
+        if (dejaMonte) return false;
+        travauxOutils.monterOutilsAnnotation();
+        return true;
+    }
 
-        const conteneurDoc = document.getElementById(conteneurDocId);
-        if (!conteneurDoc) return;
-
-        // Ne pas recréer si la palette annotation existe déjà
-        if (conteneurDoc.querySelector('#travaux-palette-flottante')) return;
-
+    /** La palette Annotation flottante, par-dessus le canevas, en haut à gauche (Modélisation). Rend false si elle y était déjà. */
+    function _poserPaletteAnnotation(conteneurDoc) {
+        if (conteneurDoc.querySelector('#travaux-palette-flottante')) return false;
         const zoneCanvas = conteneurDoc.querySelector('#travaux-zone-canvas') || conteneurDoc;
-
-        // --- Palette Annotation (flottante par-dessus le canvas, top-left) ---
         const paletteDiv = document.createElement('div');
         paletteDiv.innerHTML = travauxOutils.genererHTMLPalette();
         const paletteEl = paletteDiv.firstElementChild;
@@ -630,13 +644,29 @@
         travauxOutils.configurerDragPalette(paletteEl, zoneCanvas);
 
         // Bouton réglages annotation (click direct — le dispatcher ne traverse pas le canvas overlay)
-        const btnReglagesAnnot = document.getElementById('travaux-btn-reglages-annotation');
+        const btnReglagesAnnot = paletteEl.querySelector('#travaux-btn-reglages-annotation');
         if (btnReglagesAnnot) {
             btnReglagesAnnot.addEventListener('click', function(e) {
                 e.stopPropagation();
                 travauxOutils.afficherRaccourcis();
             });
         }
+        return true;
+    }
+
+    function creerLayoutAnnotation(options) {
+        options = options || {};
+        const conteneurDocId = options.conteneurDocId || 'travaux-conteneur-document';
+
+        const conteneurDoc = document.getElementById(conteneurDocId);
+        if (!conteneurDoc) return;
+
+        // La visionneuse d'Annoter porte la deuxième barre (1.276, lot A) : les outils y vont, ou dans la palette
+        // détachée si l'utilisateur l'a choisi. La Modélisation n'a pas cette barre : elle garde la palette flottante.
+        const barreOutils = conteneurDoc.querySelector('#travaux-barre2-outils');
+        const monte = barreOutils ? _monterDeuxiemeBarre(conteneurDoc, barreOutils) : _poserPaletteAnnotation(conteneurDoc);
+        // Ne pas recréer ce qui existe déjà (appelée à chaque activation de l'annotation)
+        if (!monte) return;
 
         // Ouvrir les palettes Codes et Tampons par défaut
         if (typeof travauxOutils !== 'undefined') {
@@ -657,6 +687,9 @@
         // Supprimer la palette d'annotation
         const palette = conteneurDoc.querySelector('#travaux-palette-flottante');
         if (palette) palette.remove();
+        // La deuxième barre rend ses outils (le bouton de mode reste).
+        const barreOutils = conteneurDoc.querySelector('#travaux-barre2-outils');
+        if (barreOutils) barreOutils.innerHTML = '';
     }
 
     /* ===============================
@@ -762,7 +795,7 @@
                     if (typeof travauxAnnotation !== 'undefined' && travauxAnnotation.desactiverAnnotation) {
                         travauxAnnotation.desactiverAnnotation();   // enregistre les annotations en cours
                     }
-                    if (document.getElementById('travaux-palette-eval-gauche')) fermerModeEvaluation();
+                    if (document.getElementById(ID_TEMOIN_EVALUER)) fermerModeEvaluation();
                     _setModeCourant('annoter');
                     return;
                 }
@@ -819,7 +852,7 @@
             }
             // Fermer les palettes eval AVANT rafraichirUI pour sauver les panneaux
             // (rafraichirUI → afficherFichiers détruit le conteneur document)
-            if (document.getElementById('travaux-palette-eval-gauche')) {
+            if (document.getElementById(ID_TEMOIN_EVALUER)) {
                 if (typeof sauvegarderSelectionsEvaluation === 'function') {
                     sauvegarderSelectionsEvaluation();
                 }
@@ -1170,7 +1203,7 @@
             // formulaire, encore dans les palettes, partaient avec la visionneuse — plus aucune
             // évaluation ne s'ouvrait jusqu'au rechargement (« Timeout : les critères de la grille ne
             // sont pas rendus », `listeCriteresGrille1` absent du DOM).
-            if (document.getElementById('travaux-palette-eval-gauche')) {
+            if (document.getElementById(ID_TEMOIN_EVALUER)) {
                 fermerModeEvaluation();
                 _setModeCourant('annoter');
             }
@@ -1192,7 +1225,7 @@
         // Si la visionneuse est déjà ouverte, la recréer avec les badges à jour
         if (document.getElementById('travaux-conteneur-document')) {
             // Sauver les panneaux eval avant de détruire le DOM
-            if (document.getElementById('travaux-palette-eval-gauche')) {
+            if (document.getElementById(ID_TEMOIN_EVALUER)) {
                 fermerModeEvaluation();
             }
             conteneur.innerHTML = '';
@@ -1331,6 +1364,35 @@
 
                     <!-- Toolbar unique (badges + outils — Phase A) -->
                     <div class="annot-toolbar">
+                        ${_htmlDropdownProduction ? `<div class="annot-toolbar-production">${_htmlDropdownProduction}</div>` : ''}
+                        <div class="annot-toolbar-fichiers travaux-fichiers-compact">
+                            ${_htmlBadgesGrille}
+                        </div>
+                        ${travauxOutils.genererHTMLBandePalettes()}
+                        <div class="annot-toolbar-separateur"></div>
+                        <div class="annot-toolbar-outils">
+                            <div class="annot-bande-soudee">
+                                <button id="travaux-btn-page-prec" class="travaux-btn-nav" data-action="travauxVisionneuse.pagePrecedente" disabled title="Page précédente" aria-label="Page précédente"><img src="icons/luciole/precedent.svg" alt="" class="nav-seq-icon"></button>
+                                <span id="travaux-indicateur-page">--/--</span>
+                                <button id="travaux-btn-page-suiv" class="travaux-btn-nav" data-action="travauxVisionneuse.pageSuivante" disabled title="Page suivante" aria-label="Page suivante"><img src="icons/luciole/suivant.svg" alt="" class="nav-seq-icon"></button>
+                            </div>
+                            <div class="annot-bande-soudee">
+                                <button id="travaux-btn-zoom100" class="travaux-btn-zoom" data-action="travauxVisionneuse.zoom100" title="Remettre à 100\u00a0%">100\u00a0%</button>
+                                <button class="travaux-btn-nav" id="travaux-btn-plein-ecran" data-action="travauxUI.togglePleinEcran" title="Plein \u00e9cran"><img src="icons/luciole/plein-ecran.svg" alt="" class="nav-seq-icon"></button>
+                                ${travauxDisposition.htmlBouton()}
+                            </div>
+                            <!-- Retour testeur du 23 sept. 2026 — le chronomètre revient dans la barre : en palette, il prenait de la place sur la copie. -->
+                            <div id="travaux-chrono-toolbar" class="travaux-chrono-toolbar u-hide" title="Démarre à la 1re annotation et s'arrête au verrouillage.">
+                                <img src="icons/luciole/chronometre.svg" alt="Chronomètre" class="nav-seq-icon travaux-chrono-icone">
+                                <span id="chrono-badge" class="travaux-chrono-badge">--:--</span>
+                                <button id="chrono-btn-pause" class="chrono-btn-etat" data-action="travauxUI.togglePauseChrono" style="display:none" title="Pause">\u23f8\ufe0f</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- La deuxième barre (1.276, lot A) : le mode, Verrouiller, puis les outils d'Annoter
+                         (travauxOutils.monterOutilsAnnotation la remplit quand l'annotation s'active). -->
+                    <div class="annot-barre2" id="travaux-barre2">
                         <div class="actions-menu" id="travaux-actions-menu">
                             <button class="travaux-btn-action" id="travaux-btn-actions">Actions &#x25BE;</button>
                             <div class="actions-dropdown" id="travaux-actions-dropdown">
@@ -1360,29 +1422,9 @@
                                 </div>
                             </div>
                         </div>
-                        ${_htmlDropdownProduction ? `<div class="annot-toolbar-production">${_htmlDropdownProduction}</div>` : ''}
-                        <div class="annot-toolbar-fichiers travaux-fichiers-compact">
-                            ${_htmlBadgesGrille}
-                        </div>
-                        ${travauxOutils.genererHTMLBandePalettes()}
-                        <div class="annot-toolbar-separateur"></div>
-                        <div class="annot-toolbar-outils">
-                            <div class="annot-bande-soudee">
-                                <button id="travaux-btn-page-prec" class="travaux-btn-nav" data-action="travauxVisionneuse.pagePrecedente" disabled title="Page précédente" aria-label="Page précédente"><img src="icons/luciole/precedent.svg" alt="" class="nav-seq-icon"></button>
-                                <span id="travaux-indicateur-page">--/--</span>
-                                <button id="travaux-btn-page-suiv" class="travaux-btn-nav" data-action="travauxVisionneuse.pageSuivante" disabled title="Page suivante" aria-label="Page suivante"><img src="icons/luciole/suivant.svg" alt="" class="nav-seq-icon"></button>
-                            </div>
-                            <div class="annot-bande-soudee">
-                                <button id="travaux-btn-zoom100" class="travaux-btn-zoom" data-action="travauxVisionneuse.zoom100" title="Remettre à 100\u00a0%">100\u00a0%</button>
-                                <button class="travaux-btn-nav" id="travaux-btn-plein-ecran" data-action="travauxUI.togglePleinEcran" title="Plein \u00e9cran"><img src="icons/luciole/plein-ecran.svg" alt="" class="nav-seq-icon"></button>
-                            </div>
-                            <!-- Retour testeur du 23 sept. 2026 — le chronomètre revient dans la barre : en palette, il prenait de la place sur la copie. -->
-                            <div id="travaux-chrono-toolbar" class="travaux-chrono-toolbar u-hide" title="Démarre à la 1re annotation et s'arrête au verrouillage.">
-                                <img src="icons/luciole/chronometre.svg" alt="Chronomètre" class="nav-seq-icon travaux-chrono-icone">
-                                <span id="chrono-badge" class="travaux-chrono-badge">--:--</span>
-                                <button id="chrono-btn-pause" class="chrono-btn-etat" data-action="travauxUI.togglePauseChrono" style="display:none" title="Pause">\u23f8\ufe0f</button>
-                            </div>
-                        </div>
+                        <div class="barre2-outils" id="travaux-barre2-outils"></div>
+                        <!-- Lot B : en Évaluer, les commandes de « Paramètres » (travauxBarreEvaluer.monter les y déplace). -->
+                        <div class="barre2-evaluer u-hide" id="travaux-barre2-evaluer"></div>
                     </div>
 
                     <!-- Zone canvas + palettes flottantes -->
@@ -3956,7 +3998,7 @@
 
         // Fermer le mode evaluation si actif (remet les panneaux dans leur conteneur d'origine
         // avant que afficherFichiers() ne détruise le DOM de la visionneuse)
-        if (document.getElementById('travaux-palette-eval-gauche')) {
+        if (document.getElementById(ID_TEMOIN_EVALUER)) {
             // Sauvegarder les sélections (grille, échelle, cartouche) avant destruction
             if (typeof sauvegarderSelectionsEvaluation === 'function') {
                 sauvegarderSelectionsEvaluation();
@@ -5709,7 +5751,7 @@
     function basculerMode(mode) {
         // Permettre la re-creation si le mode est 'evaluer' mais les palettes n'existent plus
         if (mode === modeCourant) {
-            if (mode === 'evaluer' && !document.getElementById('travaux-palette-eval-gauche')) {
+            if (mode === 'evaluer' && !document.getElementById(ID_TEMOIN_EVALUER)) {
                 _setModeCourant('annoter');
             } else {
                 return;
@@ -5728,11 +5770,12 @@
             masquerPalettesAnnotation();
 
             // Si les palettes eval existent déjà (cachées), les réafficher et re-remplir
-            if (document.getElementById('travaux-palette-eval-gauche')) {
-                ['travaux-palette-eval-gauche', 'travaux-palette-eval-droite', 'travaux-palette-eval-retro'].forEach(function(id) {
+            if (document.getElementById(ID_TEMOIN_EVALUER)) {
+                IDS_PALETTES_EVAL.forEach(function(id) {
                     var el = document.getElementById(id);
                     if (el) el.classList.remove('u-hide');
                 });
+                travauxBarreEvaluer.afficher(true);
                 if (typeof fermerOptionsRetroaction === 'function') fermerOptionsRetroaction();   // chaque ouverture : pliées
                 // Re-remplir les selects pour le fichier courant
                 remplirLabelsIdentite(fichier);
@@ -5756,16 +5799,23 @@
             if (btnAnnoter) btnAnnoter.classList.remove('actif');
             if (btnEvaluer) btnEvaluer.classList.add('actif');
 
-            // Recentrer le document
+            // Recentrer le document. Palettes rangées (« Optimiser l'espace »), la copie prend la largeur qui reste.
+            travauxDisposition.reappliquer('evaluer');
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                    travauxVisionneuse.zoomPleineHauteur();
+                    if (travauxDisposition.estOptimisee('evaluer')) travauxVisionneuse.zoomPleineLargeur();
+                    else travauxVisionneuse.zoomPleineHauteur();
                     setTimeout(() => travauxVisionneuse.scrollerEnHaut(), 100);
                 });
             });
-            // Si productionId manquant, ouvrir le panneau correction d'identité
+            // Si productionId manquant, ouvrir le panneau correction d'identité : il est dans le menu « Paramètres »
+            // de la deuxième barre depuis le lot B de la 1.276, qui s'ouvre pour le montrer.
             if (!fichier.productionId) {
-                setTimeout(() => toggleCorrectionIdentite(), 100);
+                setTimeout(() => {
+                    toggleCorrectionIdentite();
+                    const menu = document.getElementById('travaux-barre2-pop-parametres');
+                    if (menu && !menu.classList.contains('ouvert')) travauxOutils.basculerMenuBarre('parametres');
+                }, 100);
             }
         } else {
             _setModeCourant('annoter');
@@ -5773,6 +5823,7 @@
             // pour qu'ils survivent si le DOM est recréé (rafraichirUI, navigation)
             fermerModeEvaluation();
             afficherPalettesAnnotation();
+            travauxDisposition.reappliquer('annoter');
 
             if (btnAnnoter) btnAnnoter.classList.add('actif');
             if (btnEvaluer) btnEvaluer.classList.remove('actif');
@@ -5797,6 +5848,11 @@
         // Leur bande suit : hors d'Annoter, ces palettes ne s'ouvrent pas.
         var bande = document.getElementById('annot-bande-palettes');
         if (bande) bande.classList.add('u-hide');
+        // La deuxième barre garde le bouton de mode ; ses outils d'Annoter se cachent, ceux d'Évaluer prennent la place
+        // (`afficherPalettesEval`, lot B de la 1.276).
+        var barreOutils = document.getElementById('travaux-barre2-outils');
+        if (barreOutils) barreOutils.classList.add('u-hide');
+        if (travauxOutils.fermerMenusBarre) travauxOutils.fermerMenusBarre();
     }
 
     function afficherPalettesAnnotation() {
@@ -5807,6 +5863,8 @@
         });
         var bande = document.getElementById('annot-bande-palettes');
         if (bande) bande.classList.remove('u-hide');
+        var barreOutils = document.getElementById('travaux-barre2-outils');
+        if (barreOutils) barreOutils.classList.remove('u-hide');
         // 24 oct. 2026 — de retour d'« Évaluer », le bouton du verrou dit l'état enregistré.
         if (typeof window.mettreAJourVerrouAnnotation === 'function') window.mettreAJourVerrouAnnotation();
     }
@@ -5814,9 +5872,10 @@
     function afficherPalettesEval(fichier) {
         // Nettoyer les résidus de palettes eval existantes
         // (évite les doublons si fermerModeEvaluation a partiellement échoué)
-        var _idsEval = ['travaux-palette-eval-gauche', 'travaux-palette-eval-droite', 'travaux-palette-eval-retro'];
-        var _panneauIds = ['travaux-eval-gauche', 'travaux-eval-droite', 'travaux-eval-retroaction'];
+        var _idsEval = IDS_PALETTES_EVAL;
+        var _panneauIds = IDS_PANNEAUX_EVAL;
         var existantes = _idsEval.some(function(id) { return document.getElementById(id); });
+        travauxBarreEvaluer.demonter();   // rien si elle ne l'était pas ; sinon ses nœuds retournent au panneau
         if (existantes) {
             // Remettre les panneaux dans le HTML statique avant de supprimer les wrappers
             var evalDiv = document.getElementById('evaluations-contenu-evaluation');
@@ -5849,14 +5908,11 @@
             return;
         }
 
-        // --- Palette Paramètres (flottante, top-left) ---
-        const paletteG = panneauGauche ? creerPaletteEval('travaux-palette-eval-gauche', 'Paramètres', panneauGauche) : null;
-        if (paletteG) {
-            paletteG.style.top = '12px';
-            paletteG.style.left = '12px';
-            // Le verrou est le bouton à texte en haut de Paramètres (`btnVerrouillerEvaluation`) : le cadenas de l'en-tête
-            // est retiré le 2 nov. 2026 (consigne « une même famille », § 4 : une seule forme).
-            zoneCanvas.appendChild(paletteG);
+        // --- « Paramètres » : plus de palette (1.276, lot B). Ses commandes montent dans la deuxième barre ; le panneau
+        // reste caché dans le formulaire, avec les menus cachés du groupe, de l'élève et de la production. ---
+        if (panneauGauche) {
+            travauxBarreEvaluer.monter();
+            travauxBarreEvaluer.afficher(true);
         }
 
         // --- Palette Évaluation (flottante, right) ---
@@ -5882,11 +5938,14 @@
         }
 
         // Configurer le drag pour chaque palette flottante
-        if (paletteG) configurerDragPaletteEval('travaux-palette-eval-gauche');
+        travauxDisposition.noterOuverture(paletteD);
+        travauxDisposition.noterOuverture(paletteR);
         if (paletteD) configurerDragPaletteEval('travaux-palette-eval-droite');
         if (paletteR) configurerDragPaletteEval('travaux-palette-eval-retro');
         travauxOutils.poserEvaluationContreRetroaction(paletteD, paletteR);
         travauxOutils.appliquerVersionPalette('travaux-palette-eval-droite');
+        travauxOutils.appliquerVersionPalette('travaux-palette-eval-retro');
+        travauxDisposition.reappliquer('evaluer');
 
         // Bloquer la mémorisation pendant le setup pour ne pas écraser les bonnes valeurs
         window._bloquerMemorisation = true;
@@ -6040,6 +6099,8 @@
         // Insérer en premier dans le contenu
         conteneur.insertBefore(sousBarre, conteneur.firstChild);
 
+        _equiperRetroactionCompacte(conteneur);
+
         const piedRetro = conteneur.querySelector('.eval-retro-pied');
         if (piedRetro) {
             const btnCopier = document.createElement('button');
@@ -6060,6 +6121,74 @@
         }
     }
 
+    // LA RÉTROACTION COMPACTE (1.276, lot B) : ses outils montent dans l'en-tête de la palette, en icônes ; « Un mot pour
+    // ton étudiant·e » se replie en une ligne. Tout est posé ici pour les deux versions : c'est la classe
+    // `retroaction-compacte` de la palette (styles.css) qui montre ces pièces et cache celles de l'étendue.
+    const ICONES_RETRO = {
+        options: '<img src="icons/luciole/reglages.svg" alt="" class="btn-inline-icon">',
+        regenerer: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>',
+        copier: '<img src="icons/luciole/copier.svg" alt="" class="btn-inline-icon">',
+        copierTout: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="9" width="11" height="12" rx="2"/><path d="M6.5 16.5v-9a2 2 0 0 1 2-2h7"/><path d="M3 13V4.5a2 2 0 0 1 2-2h7"/></svg>'
+    };
+
+    function _boutonEnteteRetro(nom, titre, geste) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'palette-flottante-toggle retro-outil-entete';
+        b.id = 'retro-outil-' + nom;
+        b.setAttribute('data-outil-eval', '');
+        b.title = titre;
+        b.setAttribute('aria-label', titre);
+        b.innerHTML = ICONES_RETRO[nom]; // security-ok: constante de l'application, aucune donnée
+        b.addEventListener('click', geste);
+        return b;
+    }
+
+    /**
+     * Les pièces de la version compacte (rien hors de la palette : le formulaire sans copie n'a pas d'en-tête).
+     * @param {HTMLElement} conteneur - le contenu de la palette Rétroaction
+     */
+    function _equiperRetroactionCompacte(conteneur) {
+        const palette = conteneur.closest('#travaux-palette-eval-retro');
+        const enteteDroite = palette ? palette.querySelector('.palette-barre-droite') : null;
+        if (!enteteDroite) return;
+        enteteDroite.querySelectorAll('[data-outil-eval]').forEach(function(el) { el.remove(); });
+        const premier = enteteDroite.firstChild;
+        const options = _boutonEnteteRetro('options', 'Options de la r\u00e9troaction', function() { basculerOptionsRetroaction(); });
+        options.setAttribute('aria-expanded', 'false');
+        options.setAttribute('aria-controls', 'optionsRetroaction');
+        options.setAttribute('data-pli-options-retro', '');
+        [
+            options,
+            _boutonEnteteRetro('regenerer', 'R\u00e9g\u00e9n\u00e9rer', function() { regenererRetroactionAvecFeedback(); }),
+            _boutonEnteteRetro('copier', 'Copier la section active', function() { copierRetroaction(1); }),
+            _boutonEnteteRetro('copierTout', 'Copier les 3 sections', function() { copierToutRetroaction(); })
+        ].forEach(function(b) { enteteDroite.insertBefore(b, premier); });
+
+        // « Un mot pour ton étudiant·e » : une ligne qui s'ouvre au toucher. Un mot déjà écrit n'est jamais replié.
+        const mot = conteneur.querySelector('.eval-mot-etudiant');
+        const champ = document.getElementById('motPourEtudiant1');
+        if (!mot || !champ) return;
+        const pli = document.createElement('button');
+        pli.type = 'button';
+        pli.className = 'eval-mot-pli';
+        pli.id = 'retro-pli-mot';
+        pli.setAttribute('data-outil-eval', '');
+        pli.setAttribute('aria-controls', 'motPourEtudiant1');
+        pli.textContent = 'Un mot pour ton \u00e9tudiant\u00b7e';
+        const poser = function(ouvert) {
+            mot.classList.toggle('ouvert', ouvert);
+            pli.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+        };
+        pli.addEventListener('click', function() {
+            const ouvert = !mot.classList.contains('ouvert');
+            poser(ouvert);
+            if (ouvert) champ.focus();
+        });
+        poser(champ.value.trim() !== '');
+        mot.insertBefore(pli, mot.firstChild);
+    }
+
     /**
      * Le formulaire SANS copie reçoit les outils des palettes (#868) : ceux de la rétroaction. Le verrou y est déjà,
      * « Verrouiller » en haut de Paramètres (le cadenas de l'en-tête est retiré le 2 nov. 2026). Appelée par evaluation.js
@@ -6074,13 +6203,13 @@
 
     function masquerPalettesEval() {
         // Cacher les 3 palettes eval (sans détruire pour préserver l'état)
-        ['travaux-palette-eval-gauche', 'travaux-palette-eval-droite', 'travaux-palette-eval-retro'].forEach(function(id) {
+        IDS_PALETTES_EVAL.forEach(function(id) {
             var el = document.getElementById(id);
             if (el) el.classList.add('u-hide');
         });
-        // Leur bande suit : hors d'Annoter, ces palettes ne s'ouvrent pas.
-        var bande = document.getElementById('annot-bande-palettes');
-        if (bande) bande.classList.add('u-hide');
+        // Leurs commandes de la deuxième barre suivent (elles y restent montées : l'évaluation garde son état).
+        travauxBarreEvaluer.afficher(false);
+        if (travauxOutils.fermerMenusBarre) travauxOutils.fermerMenusBarre();
     }
 
     /**
@@ -6096,8 +6225,9 @@
         palette.className = 'palette-flottante travaux-palette-eval';
 
         // L'en-tête de la famille (consigne du 2 nov. 2026, § 1), le même qu'en Annoter : la poignée et le nom à gauche ;
-        // à droite, le bouton de version (Évaluation seule en a deux : ni Paramètres ni la Rétroaction) et « − ».
-        const boutonVersion = id === 'travaux-palette-eval-droite' ? travauxOutils.htmlBoutonVersion(id) : '';
+        // à droite, le bouton de version (Évaluation et, depuis la 1.276, Rétroaction) et « − ». La Rétroaction compacte
+        // y porte aussi ses outils (`equiperRetroaction`).
+        const boutonVersion = travauxOutils.htmlBoutonVersion(id);
 
         // Barre de titre (draggable)
         const barre = document.createElement('div');
@@ -6281,8 +6411,11 @@
         }
 
         // Remettre les panneaux dans leur conteneur d'origine et supprimer les palettes
-        const ids = ['travaux-palette-eval-gauche', 'travaux-palette-eval-droite', 'travaux-palette-eval-retro'];
-        const panneauIds = ['travaux-eval-gauche', 'travaux-eval-droite', 'travaux-eval-retroaction'];
+        // D'abord la deuxième barre : ses commandes retournent dans le panneau « Paramètres » (lot B de la 1.276).
+        travauxBarreEvaluer.demonter();
+        travauxBarreEvaluer.afficher(false);
+        const ids = IDS_PALETTES_EVAL;
+        const panneauIds = IDS_PANNEAUX_EVAL;
 
         for (let i = 0; i < ids.length; i++) {
             const palette = document.getElementById(ids[i]);
@@ -8025,7 +8158,7 @@
             ecrireLabelsIdentite(fichierOuvert.etudiantDA, fichierOuvert.productionId);
             // Le formulaire porte des noms (rétroactions) : il se reconstruit dans le nouveau
             // mode, comme avant, par le basculerMode('evaluer') du cas 1.
-            if (document.getElementById('travaux-palette-eval-gauche')) fermerModeEvaluation();
+            if (document.getElementById(ID_TEMOIN_EVALUER)) fermerModeEvaluation();
             return;
         }
         afficherFichiers();

@@ -104,7 +104,9 @@ const lireEtat = (page) => page.evaluate(() => {
         etiquetteEtudiant: document.getElementById('travaux-eval-label-etudiant').textContent,
         etiquetteProduction: document.getElementById('travaux-eval-label-production').textContent,
         formulaireSansCopie: vis(document.getElementById('evaluations-contenu-evaluation')) && vis(document.getElementById('travaux-eval-droite')),
-        palettes: ['travaux-palette-eval-gauche', 'travaux-palette-eval-droite', 'travaux-palette-eval-retro'].map((id) => vis(document.getElementById(id))),
+        // ↻ 1.276, lot B : plus de palette « Paramètres ». Ses commandes sont dans la deuxième barre, montée avec une copie seulement.
+        palettes: [window.travauxBarreEvaluer.estMontee() && vis(document.getElementById('travaux-barre2-parametres'))]
+            .concat(['travaux-palette-eval-droite', 'travaux-palette-eval-retro'].map((id) => vis(document.getElementById(id)))),
         sousBarres: document.querySelectorAll('.retro-sous-barre').length,
         sousBarreVisible: vis(document.querySelector('.retro-sous-barre')),
         piedRetro: Array.from(document.querySelectorAll('.eval-retro-pied button')).map((b) => b.textContent.trim()),
@@ -249,14 +251,18 @@ for (const largeur of [360, 768, 1024, 1180]) {
                 const b = document.getElementById('btnVerrouillerEvaluation');
                 const r = b.getBoundingClientRect();
                 const t = document.querySelector('#temoin-enregistrement .temoin-enregistrement-echec').getBoundingClientRect();
-                const voisin = b.closest('.groupe-boutons-colonne').querySelector('[data-action="reinitialiserFormulaire"]').getBoundingClientRect();
-                const panneau = b.closest('.palette-flottante, .travaux-panneau-lateral').getBoundingClientRect();
+                // ↻ 1.276, lot B : avec une copie, le verrou et « Effacer la saisie » sont dans la deuxième barre, côte à côte
+                // (ou sur deux rangées quand elle est étroite) ; sans copie, ils restent dans le panneau, l'un sous l'autre.
+                const barre = b.closest('#travaux-barre2');
+                const voisin = document.getElementById('btnEffacerSaisie').getBoundingClientRect();
+                const panneau = (barre || b.closest('.palette-flottante, .travaux-panneau-lateral')).getBoundingClientRect();
                 return {
                     texte: b.textContent.trim(),
                     visible: r.width > 0 && r.height > 0,
                     coupe: b.scrollWidth > b.clientWidth + 1,
                     sousLeTemoin: r.left < t.right && r.right > t.left && r.top < t.bottom && r.bottom > t.top,
-                    sousLeVerrou: voisin.top >= r.bottom - 1,   // #1044 : « Effacer la saisie » a sa propre ligne, dessous
+                    // #1044 : « Effacer la saisie » a sa propre ligne, dessous ; dans la barre, il ne touche pas le verrou.
+                    sousLeVerrou: barre ? (voisin.left >= r.right || voisin.top >= r.bottom - 1) : voisin.top >= r.bottom - 1,
                     dansSonPanneau: r.left >= panneau.left - 1 && r.right <= panneau.right + 1
                 };
             });
