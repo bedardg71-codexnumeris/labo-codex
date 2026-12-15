@@ -165,7 +165,7 @@ describe('« Recevoir les productions, rendre tes rétroactions », « Nous fais
             const e = etapeDe(ouvert);
             // La bulle 9 : le relais ne liste pas sa consigne, la fin du moteur (jugée plus bas).
             const lignes = n === 9 ? e.lignes().filter((l) => !l.geste) : e.lignes();
-            // ↻ 1.276, lot C (15 déc. 2026, D37, PROPOSÉE) : avec une copie, « Paramètres » est un menu de la deuxième barre.
+            // ↻ 1.276, lot C (15 déc. 2026, D37, validée le 14 déc. au soir) : avec une copie, « Paramètres » est un menu de la deuxième barre.
             const attendues = voie === 'fichiers' && n === 6 ? retoucherLotC(b.formes[k], 'D37', 1) : b.formes[k];
             expect(classer(lignes), 'forme ' + (k + 1)).toEqual(attendues);
             if (b.formes.length > 1) expect(!!e.secondeForme(), 'forme ' + (k + 1) + ' : la seconde ?').toBe(k === 1);
@@ -176,7 +176,7 @@ describe('« Recevoir les productions, rendre tes rétroactions », « Nous fais
         const avec = bulle(7, 'fichiers').formes[0];
         const sans = [{ ...avec[0], texte: 'La section « Rétroaction » montre ce que ton étudiant·e lira dans sa synthèse :' }]
             .concat(avec.slice(1).filter((l) => !l.texte.startsWith('« Spécifique »')));
-        // ↻ 1.276, lot C (D38, PROPOSÉE) : avec une copie, le verrou est dans la deuxième barre ; sans fichier, rien ne change.
+        // ↻ 1.276, lot C (D38, validée le 14 déc. au soir) : avec une copie, le verrou est dans la deuxième barre ; sans fichier, rien ne change.
         expect(classer(F[6].lignes())).toEqual(retoucherLotC(avec, 'D38', 1));
         expect(classer(S[1].lignes())).toEqual(sans);
         expect(typeof F[6].lignes()[0].montre).toBe('function');

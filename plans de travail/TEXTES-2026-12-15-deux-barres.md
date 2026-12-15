@@ -1,6 +1,6 @@
 # Textes neufs de la 1.276 : Annotation et Paramètres en deuxième barre
 
-Textes visibles ajoutés par les lots de la 1.276, numérotés. **D1 à D19 : VALIDÉS en bloc par Grégoire le 14 déc. 2026 à 21 h 38 (Toronto), tels quels.** D20 à D38 (lot C) : PROPOSÉS, déjà dans le code.
+Textes visibles ajoutés par les lots de la 1.276, numérotés. **D1 à D19 : VALIDÉS en bloc par Grégoire le 14 déc. 2026 à 21 h 38 (Toronto), tels quels.** **D20 à D38 (lot C) : VALIDÉS en bloc le 14 déc. 2026 à 22 h 08 (Toronto), tels quels.**
 
 Consigne : `/mnt/project-files/plan-1.276/CONSIGNE-1.276-deux-barres.md` (14 déc. 2026).
 
@@ -55,43 +55,45 @@ Mots repris tels quels, sans changement (pour mémoire, rien à valider) : « Ve
 
 ## Lot C : l'aide et les parcours assistés (15 déc. 2026)
 
-Phrases RÉÉCRITES (elles nommaient la « palette Annotation », le « panneau Paramètres » ou leur place) et quelques phrases neuves. Toutes sont déjà dans le code, PROPOSÉES. Les phrases d'avant étaient validées (28 oct., 19 et 22 nov.) : les sentinelles des parcours portent les trois retouches D36 à D38 (`tests/unit/_helpers/textes-2026-12-15-deux-barres.js`), à tenir avec ce tableau.
+Phrases RÉÉCRITES (elles nommaient la « palette Annotation », le « panneau Paramètres » ou leur place) et quelques phrases neuves. Toutes sont dans le code. **D20 à D38 : VALIDÉS en bloc par Grégoire le 14 déc. 2026 à 22 h 08 (Toronto), tels quels.** Les phrases d'avant étaient validées (28 oct., 19 et 22 nov.) : les sentinelles des parcours portent les trois retouches D36 à D38 (`tests/unit/_helpers/textes-2026-12-15-deux-barres.js`), à tenir avec ce tableau.
 
 ### L'aide (`index.html`)
 
-| N° | Où | Avant | Texte proposé | État |
+| N° | Où | Avant | Texte | État |
 |---|---|---|---|---|
-| D20 | « La bibliothèque », paragraphe des tampons | « La bibliothèque des tampons, dans la palette Annotation, a les mêmes deux colonnes […] » | « La bibliothèque des tampons, dans la palette « Tampons », a les mêmes deux colonnes […] » | proposé |
-| D21 | « Annoter et évaluer un travail », premier paragraphe | « « Annoter », dans le tableau des copies, ouvre la visionneuse ; « Actions ▾ » passe d'« Annoter » à « Évaluer ». À côté de « 100 % », un bouton passe en plein écran. » | « « Annoter », dans le tableau des copies, ouvre la visionneuse. Sous la barre des copies, une deuxième barre porte les commandes du mode ; son premier bouton, « Annoter ▾ », passe à « Évaluer ». À côté de « 100 % », un bouton passe en plein écran et « Optimiser l'espace » range les palettes contre un bord, en version compacte ; touché de nouveau, il rétablit ta disposition. » | proposé |
-| D22 | Mode Annoter, « Outils » | « « Sélection », « Stylo », « Surligneur », « Texte » » | « Dans la deuxième barre : « Déplacer », « Sélection », « Stylo », « Surligneur », « Texte », puis la couleur et l'épaisseur du trait » | proposé |
-| D23 | Mode Annoter, « Formes » | « **Formes** — « Cercle », « Rectangle », « Ligne », « Pointillé », « Vague » » | « **Formes et lignes** — Un bouton « Formes » (« Cercle », « Rectangle », « Polygone ») et un bouton « Lignes » (« Droite », « Pointillée », « Ondulée », et leurs extrémités) : un toucher reprend la dernière choisie, un second ouvre le choix » | proposé |
-| D24 | Mode Annoter, « Effacer » | « Avec « Sélection », touche l'annotation (ou entoure-la), puis la corbeille en haut de la palette » | « Avec « Sélection », touche l'annotation (ou entoure-la), puis la corbeille de la barre ; « Effacer la page » retire toutes les annotations de la page, après une question » | proposé |
-| D25 | Mode Annoter, ligne neuve | (rien) | « **Détacher** — Le bouton au bout de la barre en refait une palette flottante ; « Rattacher à la barre » la ramène » | proposé |
-| D26 | Titre de l'encadré du mode Évaluer | « Mode Évaluer — 3 panneaux » | « Mode Évaluer — une barre, deux palettes » | proposé |
-| D27 | Mode Évaluer, première ligne | « **Panneau Paramètres** (gauche) : la copie, la grille, l'échelle, la cartouche, l'« Intégrité académique » et les jetons (voir « Utiliser les jetons »). Cochée, « Incomplet ; travail en cours » met la copie de côté […] » | « **La deuxième barre** (sous la barre des copies) : « Verrouiller », « Effacer la saisie », la case « Incomplet », puis trois menus : « Intégrité », « Jeton » (voir « Utiliser les jetons ») et « Paramètres » (la grille, l'échelle et la cartouche). Cochée, « Incomplet » met la copie de côté […] » (la suite ne change pas) | proposé |
-| D28 | Mode Évaluer, noms des deux autres lignes | « **Panneau Critères** (droite) », « **Panneau Rétroaction** (bas) » | « **Palette Évaluation** », « **Palette Rétroaction** » (leurs phrases ne changent pas) | proposé |
-| D29 | Mode Évaluer, ligne neuve | (rien) | « **Sans copie** (une évaluation ouverte depuis la Liste, sans fichier) : pas de barre ni de palettes, mais trois panneaux, « Paramètres », « Critères » et « Rétroaction », qui portent les mêmes commandes. » | proposé |
-| D30 | « Enregistrer et verrouiller » | « **Verrouiller**, en haut de Paramètres, l'y fait entrer ; ce bouton est aussi en haut de la palette Annotation, caché tant que la copie n'a pas d'évaluation. » | « **Verrouiller**, dans la deuxième barre, à côté du bouton du mode, l'y fait entrer ; en mode Annoter, ce bouton reste caché tant que la copie n'a pas d'évaluation. Sans copie, il est en haut du panneau « Paramètres ». » | proposé |
-| D31 | « Utiliser les jetons », « Les appliquer » | « dans Annoter, « Appliquer un jeton : » du panneau Paramètres ; » | « en mode Évaluer, le menu « Jeton » de la deuxième barre (« Appliquer un jeton : ») ; sans copie, dans le panneau « Paramètres » ; » | proposé |
-| D32 | « Copies non remises, non recevables… », ligne « Navigation » | « Évaluation → Annoter, panneau Paramètres » | « Évaluation → Annoter, mode Évaluer, deuxième barre » | proposé |
-| D33 | Même carte, « Travail INCOMPLET » | « La case « Incomplet ; travail en cours » du panneau Paramètres met de côté […] » | « La case « Incomplet » de la deuxième barre, en mode Évaluer (« Incomplet ; travail en cours » dans le panneau « Paramètres », sans copie), met de côté […] » | proposé |
+| D20 | « La bibliothèque », paragraphe des tampons | « La bibliothèque des tampons, dans la palette Annotation, a les mêmes deux colonnes […] » | « La bibliothèque des tampons, dans la palette « Tampons », a les mêmes deux colonnes […] » | validé |
+| D21 | « Annoter et évaluer un travail », premier paragraphe | « « Annoter », dans le tableau des copies, ouvre la visionneuse ; « Actions ▾ » passe d'« Annoter » à « Évaluer ». À côté de « 100 % », un bouton passe en plein écran. » | « « Annoter », dans le tableau des copies, ouvre la visionneuse. Sous la barre des copies, une deuxième barre porte les commandes du mode ; son premier bouton, « Annoter ▾ », passe à « Évaluer ». À côté de « 100 % », un bouton passe en plein écran et « Optimiser l'espace » range les palettes contre un bord, en version compacte ; touché de nouveau, il rétablit ta disposition. » | validé |
+| D22 | Mode Annoter, « Outils » | « « Sélection », « Stylo », « Surligneur », « Texte » » | « Dans la deuxième barre : « Déplacer », « Sélection », « Stylo », « Surligneur », « Texte », puis la couleur et l'épaisseur du trait » | validé |
+| D23 | Mode Annoter, « Formes » | « **Formes** — « Cercle », « Rectangle », « Ligne », « Pointillé », « Vague » » | « **Formes et lignes** — Un bouton « Formes » (« Cercle », « Rectangle », « Polygone ») et un bouton « Lignes » (« Droite », « Pointillée », « Ondulée », et leurs extrémités) : un toucher reprend la dernière choisie, un second ouvre le choix » | validé |
+| D24 | Mode Annoter, « Effacer » | « Avec « Sélection », touche l'annotation (ou entoure-la), puis la corbeille en haut de la palette » | « Avec « Sélection », touche l'annotation (ou entoure-la), puis la corbeille de la barre ; « Effacer la page » retire toutes les annotations de la page, après une question » | validé |
+| D25 | Mode Annoter, ligne neuve | (rien) | « **Détacher** — Le bouton au bout de la barre en refait une palette flottante ; « Rattacher à la barre » la ramène » | validé |
+| D26 | Titre de l'encadré du mode Évaluer | « Mode Évaluer — 3 panneaux » | « Mode Évaluer — une barre, deux palettes » | validé |
+| D27 | Mode Évaluer, première ligne | « **Panneau Paramètres** (gauche) : la copie, la grille, l'échelle, la cartouche, l'« Intégrité académique » et les jetons (voir « Utiliser les jetons »). Cochée, « Incomplet ; travail en cours » met la copie de côté […] » | « **La deuxième barre** (sous la barre des copies) : « Verrouiller », « Effacer la saisie », la case « Incomplet », puis trois menus : « Intégrité », « Jeton » (voir « Utiliser les jetons ») et « Paramètres » (la grille, l'échelle et la cartouche). Cochée, « Incomplet » met la copie de côté […] » (la suite ne change pas) | validé |
+| D28 | Mode Évaluer, noms des deux autres lignes | « **Panneau Critères** (droite) », « **Panneau Rétroaction** (bas) » | « **Palette Évaluation** », « **Palette Rétroaction** » (leurs phrases ne changent pas) | validé |
+| D29 | Mode Évaluer, ligne neuve | (rien) | « **Sans copie** (une évaluation ouverte depuis la Liste, sans fichier) : pas de barre ni de palettes, mais trois panneaux, « Paramètres », « Critères » et « Rétroaction », qui portent les mêmes commandes. » | validé |
+| D30 | « Enregistrer et verrouiller » | « **Verrouiller**, en haut de Paramètres, l'y fait entrer ; ce bouton est aussi en haut de la palette Annotation, caché tant que la copie n'a pas d'évaluation. » | « **Verrouiller**, dans la deuxième barre, à côté du bouton du mode, l'y fait entrer ; en mode Annoter, ce bouton reste caché tant que la copie n'a pas d'évaluation. Sans copie, il est en haut du panneau « Paramètres ». » | validé |
+| D31 | « Utiliser les jetons », « Les appliquer » | « dans Annoter, « Appliquer un jeton : » du panneau Paramètres ; » | « en mode Évaluer, le menu « Jeton » de la deuxième barre (« Appliquer un jeton : ») ; sans copie, dans le panneau « Paramètres » ; » | validé |
+| D32 | « Copies non remises, non recevables… », ligne « Navigation » | « Évaluation → Annoter, panneau Paramètres » | « Évaluation → Annoter, mode Évaluer, deuxième barre » | validé |
+| D33 | Même carte, « Travail INCOMPLET » | « La case « Incomplet ; travail en cours » du panneau Paramètres met de côté […] » | « La case « Incomplet » de la deuxième barre, en mode Évaluer (« Incomplet ; travail en cours » dans le panneau « Paramètres », sans copie), met de côté […] » | validé |
 
 ### Les bulles d'aide au survol (`js/accompagnement-contenu-hover.js`)
 
-| N° | Où | Avant | Texte proposé | État |
+| N° | Où | Avant | Texte | État |
 |---|---|---|---|---|
-| D34 | Bulle d'« Effacer la saisie » | « Efface le formulaire d'évaluation en cours et restaure les valeurs par défaut. Tes sélections de grille et d'échelle sont conservées. » | « Vide les niveaux, la note, la rétroaction, le mot pour ton étudiant·e et les jetons cochés, après une question. La grille, l'échelle et la cartouche restent choisies. » | proposé |
-| D35 | Bulle d'« Évaluer », dans le menu du mode | « Mode évaluation : ouvre les panneaux de critères et de paramètres pour évaluer cette production selon la grille. » | « Mode évaluation : ouvre les palettes « Évaluation » et « Rétroaction », et met dans la deuxième barre le verrou, l'intégrité, les jetons et les paramètres. » | proposé |
+| D34 | Bulle d'« Effacer la saisie » | « Efface le formulaire d'évaluation en cours et restaure les valeurs par défaut. Tes sélections de grille et d'échelle sont conservées. » | « Vide les niveaux, la note, la rétroaction, le mot pour ton étudiant·e et les jetons cochés, après une question. La grille, l'échelle et la cartouche restent choisies. » | validé |
+| D35 | Bulle d'« Évaluer », dans le menu du mode | « Mode évaluation : ouvre les panneaux de critères et de paramètres pour évaluer cette production selon la grille. » | « Mode évaluation : ouvre les palettes « Évaluation » et « Rétroaction », et met dans la deuxième barre le verrou, l'intégrité, les jetons et les paramètres. » | validé |
 
 ### Les parcours assistés
 
-| N° | Où | Avant | Texte proposé | État |
+| N° | Où | Avant | Texte | État |
 |---|---|---|---|---|
-| D36 | « Automatiser tes commentaires » : « Nous faisons », bulle 9, et « Je regarde », bulle 7 (dernière consigne) | « Touche le cadenas « Verrouiller », en haut de la palette « Paramètres » » | « Touche le cadenas « Verrouiller », dans la barre, à côté d'« Évaluer ▾ » » | proposé |
-| D37 | « Recevoir les productions… », « Nous faisons », bulle 6, avec fichiers (première ligne ; une flèche montre le bouton « Paramètres ») | « Dans la palette « Paramètres », ce que porte la production que tu leur as demandée […] » | « Dans le menu « Paramètres » de la barre, ce que porte la production que tu leur as demandée […] » (la suite ne change pas) | proposé |
-| D38 | « Recevoir les productions… », « Nous faisons », bulle 7, avec fichiers (dernière consigne) | « Touche le cadenas « Verrouiller », en haut de « Paramètres » » | « Touche le cadenas « Verrouiller », dans la barre, à côté d'« Évaluer ▾ » » | proposé |
+| D36 | « Automatiser tes commentaires » : « Nous faisons », bulle 9, et « Je regarde », bulle 7 (dernière consigne) | « Touche le cadenas « Verrouiller », en haut de la palette « Paramètres » » | « Touche le cadenas « Verrouiller », dans la barre, à côté d'« Évaluer ▾ » » | validé |
+| D37 | « Recevoir les productions… », « Nous faisons », bulle 6, avec fichiers (première ligne ; une flèche montre le bouton « Paramètres ») | « Dans la palette « Paramètres », ce que porte la production que tu leur as demandée […] » | « Dans le menu « Paramètres » de la barre, ce que porte la production que tu leur as demandée […] » (la suite ne change pas) | validé |
+| D38 | « Recevoir les productions… », « Nous faisons », bulle 7, avec fichiers (dernière consigne) | « Touche le cadenas « Verrouiller », en haut de « Paramètres » » | « Touche le cadenas « Verrouiller », dans la barre, à côté d'« Évaluer ▾ » » | validé |
 
 Notes :
+
+- La validation s'est faite sur la liste présentée dans le fil, où D23, D25 et D26 portaient un deux-points après le mot en gras ; dans l'aide, ils gardent le tiret des lignes voisines (« **Codes** — », « Mode Annoter »), comme ce tableau. À changer d'un mot si Grégoire préfère le deux-points.
 
 - Le mot « deuxième barre » n'est écrit nulle part à l'écran : c'est le nom que lui donnent la consigne et la maquette. L'aide dit « la deuxième barre » ; les bulles des parcours, plus courtes, disent « la barre », comme D2 (« Rattacher à la barre »).
 - D21 corrige aussi un mot périmé : le bouton s'appelle « Annoter ▾ » ou « Évaluer ▾ » à l'écran, plus « Actions ▾ ».

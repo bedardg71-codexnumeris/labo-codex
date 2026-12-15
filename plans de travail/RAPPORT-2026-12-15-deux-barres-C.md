@@ -3,7 +3,7 @@
 15 déc. 2026, session du nuage (Fable). Consigne : `/mnt/project-files/plan-1.276/CONSIGNE-1.276-deux-barres.md` (14 déc.), section « Lot C ».
 
 - Branche : `lot/deux-barres-C-aide-parcours-2026-12-15`, partie du lot B (`lot/deux-barres-B-evaluer-2026-12-15`, sommet `0f5cf42`). PR en brouillon vers la branche du lot B. Aucune fusion, aucune release, aucune mise en ligne.
-- Textes : `plans de travail/TEXTES-2026-12-15-deux-barres.md`, D20 à D38, PROPOSÉS, déjà dans le code. Les phrases qu'ils remplacent étaient validées (28 oct., 19 et 22 nov.).
+- Textes : `plans de travail/TEXTES-2026-12-15-deux-barres.md`, D20 à D38, VALIDÉS par Grégoire le 14 déc. 2026 à 22 h 08 (Toronto), tels quels. Les phrases qu'ils remplacent étaient validées (28 oct., 19 et 22 nov.).
 
 ## Le relevé, refait sur la branche du lot B
 
@@ -61,5 +61,4 @@ Rien n'est écrit chez l'utilisateur : des phrases et une flèche.
 
 ## Ce qui reste
 
-- La validation de D20 à D38 par Grégoire (page « Textes à valider »).
 - L'intermittence de `nous-faisons-recevoir` (voie des fichiers, bulle 6 vers 7), à inscrire si le Mac la voit aussi.

@@ -3,8 +3,8 @@
 // =======================================================================
 // Les sentinelles des parcours exigent les mots des consignes de novembre, mot pour mot. Le lot C en réécrit trois : la
 // palette « Paramètres » n'existe plus avec une copie ouverte, son verrou et ses menus sont dans la deuxième barre. Les
-// phrases neuves sont au tableau du lot C de `plans de travail/TEXTES-2026-12-15-deux-barres.md` (D36 à D38, PROPOSÉES
-// le 15 déc.). Elles sont RECOPIÉES ici, pas lues dans ce tableau : `plans de travail/**` est un chemin que la CI ignore
+// phrases neuves sont au tableau du lot C de `plans de travail/TEXTES-2026-12-15-deux-barres.md` (D36 à D38, VALIDÉES
+// par Grégoire le 14 déc. à 22 h 08). Elles sont RECOPIÉES ici, pas lues dans ce tableau : `plans de travail/**` est un chemin que la CI ignore
 // (`sentinelle-ci-paths-ignore`), un test qui le lirait ne serait pas rejoué quand il change. Si Grégoire retouche une
 // de ces phrases, elle change ici, au tableau et dans le parcours, ensemble.
 const VERROU = "Touche le cadenas « Verrouiller », dans la barre, à côté d'« Évaluer ▾ »";

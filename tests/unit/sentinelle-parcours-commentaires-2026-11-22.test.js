@@ -50,7 +50,7 @@ describe('§ 4.2 · « Nous faisons », bulle par bulle', () => {
     });
 
     it.each(CHEMIN.map((k, i) => [i + 1, k]))('bulle %i (%s) : mêmes mots, même ordre, dans les deux sens', (n, cle) => {
-        // ↻ 1.276, lot C (15 déc. 2026, D36, PROPOSÉE) : avec une copie, le verrou est dans la deuxième barre.
+        // ↻ 1.276, lot C (15 déc. 2026, D36, validée le 14 déc. au soir) : avec une copie, le verrou est dans la deuxième barre.
         const attendu = vuDeLaConsigne(bulles[n - 1], n === 1);
         expect(vuDuCode(P.textes[cle], n === 1)).toEqual(cle === 'retro' ? retoucherLotC(attendu, 'D36', 1) : attendu);
     });
