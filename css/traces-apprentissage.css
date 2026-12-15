@@ -77,3 +77,60 @@
     color: var(--texte-secondaire);
     font-size: 0.85rem;
 }
+
+/* ============================================================================
+   LOT B, 1.277 (15 déc. 2026) — les notes écrites à l'écran Observer : leur compte dans le tableau du trimestre
+   (`.ta-notes-compte`) et la carte « Ce que tu as écrit » (`.ta-notes`), sous chaque critère.
+   ============================================================================ */
+.ta-tableau .ta-notes-compte th[scope="row"] {
+    color: var(--texte-secondaire);
+    font-style: italic;
+}
+
+.ta-notes-critere {
+    margin: 12px 0 4px;
+    color: var(--texte-secondaire);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.ta-sous-titre + .ta-notes-critere {
+    margin-top: 0;
+}
+
+.ta-notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ta-note-ecrite {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 0;
+    border-top: 1px solid var(--bordure-claire);
+}
+
+.ta-notes .ta-note-ecrite:first-child {
+    border-top: 0;
+}
+
+.ta-note-tete {
+    color: var(--texte-secondaire);
+    font-size: 0.85rem;
+}
+
+.ta-note-origine::before {
+    content: "· ";
+}
+
+.ta-note-texte {
+    color: var(--texte-principal);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.ta-note-date {
+    font-weight: 600;
+}

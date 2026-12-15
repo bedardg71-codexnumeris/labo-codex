@@ -212,6 +212,9 @@ function initialiserListeEvaluations() {
         // Tableau de notation (9 nov. 2026) : la seconde vue des mêmes évaluations suit la Liste quand elle est affichée.
         if (window.TableauNotation) window.TableauNotation.rafraichirSiAffiche();
 
+        // Lot B des traces (15 déc. 2026, 1.277) : la porte d'« Observer » hors de « Par standards », au-dessus des filtres.
+        if (window.ObserverCriteres) window.ObserverCriteres.poserLaPorte();
+
     } catch (error) {
         console.error('❌ Erreur lors de l\'initialisation de la liste des évaluations:', error);
         console.error('Stack trace:', error.stack);

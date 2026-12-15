@@ -675,6 +675,11 @@
         return ctx.types.map(t => `${t.nom || t.id} (${ctx.productions.filter(p => window.productionEstDuType(p, t)).length})`).join(' · ');
     }
 
+    /** « Observer » hors de « Par standards » (lot B des traces, 1.277) : en vue étendue seulement (`p` : la présentation de la vue simple). */
+    function _boutonObserverHTML(p) {
+        return (!p && window.ObserverCriteres) ? window.ObserverCriteres.boutonHTML('btn-principal') : '';
+    }
+
     function _bandeauHTML(ctx) {
         // Le badge de la FAMILLE. 28 nov. 2026 : celle que les réglages de la pratique active donnent (registre, lecteur
         // unique) ; `ctx.famille` reste le code du TYPE, qui route le tableau.
@@ -687,10 +692,13 @@
         const ajout = g ? `<button type="button" class="btn btn-principal" data-action="${esc(g.action)}">${esc(g.libelle)}</button>` : '';
         // Vue simple (29 nov. 2026) : les boutons secondaires sont neutres (fond clair, bordure) ; un seul bouton plein par écran.
         const secondaire = p ? 'btn-neutre' : 'btn-secondaire';
+        // Lot B des traces (15 déc. 2026, 1.277 ; QB1) : « Observer » hors de « Par standards », en vue étendue seulement
+        // (la vue simple est hors du lot). Le tableau des cibles garde son propre bouton (tableau-cibles.js).
+        const observer = _boutonObserverHTML(p);
         return `<div class="tn-bandeau">
             <div class="tn-pratique">${badge}<span class="tn-pratique-nom">${esc(ctx.pratiqueNom)}</span><span class="tn-regle">${esc(regle + (p && p.complementDeLaRegle ? p.complementDeLaRegle(ctx) : ''))}</span>
                 <a href="#" class="tn-reglages" data-prevent data-action="${esc(reglages.action)}" data-param="${esc(reglages.param)}">${esc(reglages.libelle || MOTS.reglages)}</a></div>
-            <div class="tn-gestes">${ajout}<button type="button" class="btn ${secondaire}" id="tn-annuler" data-action="TableauNotation.annuler"${_gesteAnnulable() ? '' : ' disabled'}>${esc(MOTS.annuler)}</button>
+            <div class="tn-gestes">${ajout}${observer}<button type="button" class="btn ${secondaire}" id="tn-annuler" data-action="TableauNotation.annuler"${_gesteAnnulable() ? '' : ' disabled'}>${esc(MOTS.annuler)}</button>
             <button type="button" class="btn ${secondaire}" data-action="exporterSyntheseResultatsCSV">${esc(MOTS.exporter)}</button></div>
         </div>
         ${ctx.points ? '' : (ctx.famille === 'STD' ? _echelleHTML(ctx) : _forfaitsHTML(ctx))}${_zoneDeLaCaseHTML(ctx)}`;

@@ -2045,6 +2045,15 @@
         'tracesApprentissage.hors_copie : en « Par standards », les tampons inscrits à l\'écran Observer, par élève, en observation et en conversation. Ceux qu\'on inscrit pour une production n\'y sont pas : ce sont les tampons des copies, déjà comptés.',
         'Sans catégorie d\'observation choisie, tracesApprentissage part avec des listes vides : aucun tampon n\'était suivi.'
     ]);
+    // 1.6 (lot B des traces, 1.277, 15 déc. 2026) : ajout additif. Aucun champ retiré.
+    const CHAMPS_AJOUTES_AU_FORMAT_1_6 = Object.freeze([
+        'tracesApprentissage.hors_copie[].par_critere'
+    ]);
+    const NOTES_DU_FORMAT_1_6 = Object.freeze([
+        'tracesApprentissage.hors_copie[].par_critere (1.6) : hors de « Par standards », l\'écran Observer inscrit une observation ou une conversation sur un critère de grille. Chaque entrée porte la clé du critère (critere_cle : son nom en minuscules, sans accents ni espaces), son nom (critere_nom), les tampons suivis inscrits en observation et en conversation, et le NOMBRE de notes écrites (notes_ecrites). Le texte des notes ne part jamais. Ces traces n\'ont pas de niveau.',
+        'Les comptes observation et conversation de hors_copie (1.5) comprennent les tampons de par_critere : par_critere en est le détail par critère, pas un ajout à additionner.',
+        'Depuis 1.6, sans catégorie d\'observation choisie, hors_copie peut porter des entrées : celles des élèves qui ont une note écrite sur un critère (par_critere, avec notes_ecrites et sans tampon). Les autres listes restent vides.'
+    ]);
 
     /**
      * #1249 — le statut d'une copie non recevable, tel qu'il part : « plagiat », « ia », ou `null` (recevable).
@@ -2210,13 +2219,15 @@
                     //   1.5 (lot A de la 1.275, 14 déc. 2026) : `profilsRLO` RETIRÉ (dit dans `meta.champs_retires`) ;
                     //     `tracesApprentissage` AJOUTÉ (les tampons des catégories d'observation, par copie et hors copie).
                     //     Les anciens relevés `actionsRLO` restent dans les évaluations, ni lus ni exportés (Q5).
-                    version_format: '1.5',
+                    //   1.6 (lot B des traces, 1.277, 15 déc. 2026) : `tracesApprentissage.hors_copie[].par_critere` AJOUTÉ (les
+                    //     observations et les conversations inscrites sur un critère de grille hors de « Par standards »).
+                    version_format: '1.6',
                     // #584 (« à dire dans le fichier lui-même ») et #1074 : ce qu'un lecteur doit savoir pour ne pas
                     // lire une absence comme une mesure. Avant 1.4, les deux repères n'étaient pas exportés : leur
                     // absence d'un fichier ancien ne veut pas dire « aucun repère posé ».
                     champs_retires: CHAMPS_RETIRES_DE_L_EXPORT_ANONYMISE.concat(CHAMPS_RETIRES_AU_FORMAT_1_5),
-                    champs_ajoutes: CHAMPS_AJOUTES_AU_FORMAT_1_4.concat(CHAMPS_AJOUTES_AU_FORMAT_1_5),
-                    notes_format: NOTES_DU_FORMAT_1_4.concat(NOTES_DU_FORMAT_1_5),
+                    champs_ajoutes: CHAMPS_AJOUTES_AU_FORMAT_1_4.concat(CHAMPS_AJOUTES_AU_FORMAT_1_5, CHAMPS_AJOUTES_AU_FORMAT_1_6),
+                    notes_format: NOTES_DU_FORMAT_1_4.concat(NOTES_DU_FORMAT_1_5, NOTES_DU_FORMAT_1_6),
                     date_export: new Date().toISOString(),
                     trimestre: {
                         id: trimestre.id,
@@ -2664,12 +2675,41 @@
      * @param {Object} daVersAnonyme - Table DA → ID anonyme (SHA-256 tronqué)
      * @returns {{categories_suivies: Array, tampons: Array, copies: Array, hors_copie: Array}}
      */
+    /**
+     * `hors_copie` : par élève, ce que l'écran Observer a inscrit hors d'une copie. 1.5 : les tampons, en observation et
+     * en conversation. 1.6 (lot B des traces) : `par_critere`, le détail des observations faites sur un critère de grille
+     * hors de « Par standards » (tous les groupes-cours du trimestre), avec le NOMBRE de notes écrites. Le texte d'une
+     * note ne part jamais (règle de l'export : aucun texte libre de l'enseignant·e).
+     */
+    function horsCopieDesTraces(T, outils, categories, daVersAnonyme, auCatalogue) {
+        const I = window.InscriptionsCibles;
+        const inscriptions = (I && typeof I.lireToutes === 'function') ? I.lireToutes() : [];
+        const horsCopie = [];
+        if (!inscriptions.length) return horsCopie;
+        Object.keys(daVersAnonyme).forEach(da => {
+            const t = T.calculer({ da, fichiers: [], annotations: [], inscriptions, inscrits: I, lireTampon: outils.tamponSuivi,
+                categories: categories.map(c => c.id), ensemblesCriteres: true });
+            const parCritere = t.observations.map(ob => ({ critere_cle: ob.cle, critere_nom: ob.critere,
+                observation: ob.observation, conversation: ob.conversation, notes_ecrites: ob.notes }));
+            if (t.total === 0 && parCritere.length === 0) return;
+            const parOrigine = { observation: {}, conversation: {} };
+            t.tampons.forEach(x => {
+                if (auCatalogue) auCatalogue(x);
+                if (x.observation) parOrigine.observation[x.id] = x.observation;
+                if (x.conversation) parOrigine.conversation[x.id] = x.conversation;
+            });
+            horsCopie.push({ id_etudiant: daVersAnonyme[da], observation: parOrigine.observation, conversation: parOrigine.conversation, par_critere: parCritere });
+        });
+        return horsCopie;
+    }
+
     function construireTracesApprentissage(evaluations, productions, daVersAnonyme) {
         const outils = window.travauxOutils, T = window.TracesApprentissage;
         const vide = { categories_suivies: [], tampons: [], copies: [], hors_copie: [] };
         if (!outils || typeof outils.tamponSuivi !== 'function' || !T) return vide;
         const categories = outils.nomsCategoriesObservation();
-        if (categories.length === 0) return vide;
+        // 1.6 (lot B, QB3) : sans catégorie d'observation, seules partent les notes écrites sur un critère (leur nombre).
+        if (categories.length === 0) return Object.assign({}, vide, { hors_copie: horsCopieDesTraces(T, outils, [], daVersAnonyme, null) });
 
         const catalogue = new Map();
         const auCatalogue = (t) => {
@@ -2698,24 +2738,7 @@
             lus.push({ e, comptes });
         }
 
-        const daAnonymes = Object.keys(daVersAnonyme);
-        const I = window.InscriptionsCibles;
-        const inscriptions = (I && typeof I.lireToutes === 'function') ? I.lireToutes() : [];
-        const horsCopie = [];
-        if (inscriptions.length) {
-            daAnonymes.forEach(da => {
-                const t = T.calculer({ da, fichiers: [], annotations: [], inscriptions, inscrits: I, lireTampon: outils.tamponSuivi,
-                    categories: categories.map(c => c.id) });
-                if (t.total === 0) return;
-                const parOrigine = { observation: {}, conversation: {} };
-                t.tampons.forEach(x => {
-                    auCatalogue(x);
-                    if (x.observation) parOrigine.observation[x.id] = x.observation;
-                    if (x.conversation) parOrigine.conversation[x.id] = x.conversation;
-                });
-                horsCopie.push({ id_etudiant: daVersAnonyme[da], observation: parOrigine.observation, conversation: parOrigine.conversation });
-            });
-        }
+        const horsCopie = horsCopieDesTraces(T, outils, categories, daVersAnonyme, auCatalogue);
 
         const ids = Array.from(catalogue.keys());
         const copies = lus.map(({ e, comptes }) => {

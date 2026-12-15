@@ -375,7 +375,7 @@ const GLOSSAIRE = {
         terme: 'Traces d\u2019apprentissage',
         categorie: 'Tableau de bord / Travaux',
         etape: 'observation',
-        definition: 'Ce que tu notes de l\u2019apprentissage d\u2019un\u00b7e \u00e9tudiant\u00b7e avec les tampons de tes cat\u00e9gories d\u2019observation. Une trace vient d\u2019une production (un tampon pos\u00e9 sur sa copie), d\u2019une observation en classe ou d\u2019une conversation (\u00e0 l\u2019\u00e9cran Observer, en \u00ab Par standards \u00bb). La section \u00ab Traces d\u2019apprentissage \u00bb du profil les compte, sur le trimestre et par production, rang\u00e9es par crit\u00e8re quand le tampon en d\u00e9clare un. C\u2019est un outil d\u2019observation, pas une note.',
+        definition: 'Ce que tu notes de l\u2019apprentissage d\u2019un\u00b7e \u00e9tudiant\u00b7e avec les tampons de tes cat\u00e9gories d\u2019observation. Une trace vient d\u2019une production (un tampon pos\u00e9 sur sa copie), d\u2019une observation en classe ou d\u2019une conversation (\u00e0 l\u2019\u00e9cran Observer, avec un tampon ou une note \u00e9crite). La section \u00ab Traces d\u2019apprentissage \u00bb du profil les compte, sur le trimestre et par production, rang\u00e9es par crit\u00e8re quand le tampon en d\u00e9clare un. C\u2019est un outil d\u2019observation, pas une note.',
         voir: '\u00c9valuation \u203a Annoter \u00b7 Suivi \u203a Profils'
     },
 

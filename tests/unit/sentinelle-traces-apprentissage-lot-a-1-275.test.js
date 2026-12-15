@@ -101,7 +101,9 @@ describe('A — le compte des traces (fonction pure)', () => {
     });
 
     it('rangés par critère : le texte sans égard à la casse, « sans critère » à la fin', () => {
-        const groupes = T.rangerParCritere(calcul().tampons);
+        // ↻ 15 déc. 2026 (lot B, 1.277) : `rangerParCritere` est remplacée par `calculer().groupes` (le rangement se fait
+        // dans le compte, pour qu'une observation se range sous le critère choisi). Mêmes attentes qu'au lot A.
+        const groupes = calcul().groupes;
         expect(groupes.map(g => [g.critere, g.tampons.map(t => t.id)])).toEqual([
             ['Rigueur', ['T_SOURCE', 'T_LIEN']],
             ['', ['T_VIEUX', 'T_COPIE', 'T_NUANCE']]
@@ -110,7 +112,8 @@ describe('A — le compte des traces (fonction pure)', () => {
 
     it('sans tampon suivi, rien : total 0, aucune production', () => {
         const t = T.calculer({ da: DA.ZOE, fichiers: FICHIERS, annotations: ANNOTATIONS, lireTampon: () => null, categories: [] });
-        expect(t).toEqual({ tampons: [], productions: [], total: 0 });
+        // ↻ 15 déc. 2026 (lot B, 1.277) : le compte rend aussi ses rangements par critère et ses notes écrites, vides ici.
+        expect(t).toEqual({ tampons: [], productions: [], total: 0, groupes: [], notes: [], totalNotes: 0, observations: [] });
     });
 
     it('rien en dur : le module ne nomme aucun tampon ni aucune catégorie fournie', () => {
@@ -237,7 +240,7 @@ describe('C — l\'export recherche, format 1.5 : une colonne par tampon (Q4)', 
         ['EV_' + DA_E.BOREAL + '_P1']: poses('T_VIEUX')
     };
 
-    async function exporter(categories) {
+    async function exporter(categories, inscriptions) {
         const blobs = [];
         function Blob(parts) { blobs.push(parts.join('')); }
         const travauxOutils = {
@@ -245,7 +248,9 @@ describe('C — l\'export recherche, format 1.5 : une colonne par tampon (Q4)', 
             tamponsDObservation: () => (categories.length ? [TAMPONS.T_SOURCE, TAMPONS.T_LIEN, TAMPONS.T_NUANCE] : []),
             tamponSuivi: categories.length ? lireTampon : () => null
         };
-        const banc = monter(storeDuBanc(), {
+        const store = storeDuBanc();
+        if (inscriptions) store.test_inscriptionsCibles = inscriptions;   // lot B (1.277) : les observations sur un critère
+        const banc = monter(store, {
             modules: ['js/indices.js', 'js/pratiques/inscriptions-cibles.js', 'js/traces-apprentissage.js', 'js/trimestres.js'],
             globaux: { Blob, URL: { createObjectURL: () => 'blob:banc', revokeObjectURL() {} }, crypto: globalThis.crypto, TextEncoder, travauxOutils,
                 travauxResolution: { trouverFichierPourEvaluation: (e) => (ANNOT[e.id] ? { id: e.id } : null) },
@@ -260,7 +265,7 @@ describe('C — l\'export recherche, format 1.5 : une colonne par tampon (Q4)', 
 
     it('le format 1.5 : `tracesApprentissage` ajouté, `profilsRLO` retiré, les deux dits dans `meta`', async () => {
         const { fichier } = await exporter([{ id: 'cat_obs', nom: 'Mes gestes' }]);
-        expect(fichier.meta.version_format).toBe('1.5');
+        expect(fichier.meta.version_format).toBe('1.6');   // ↻ 1.6 = lot B des traces, 1.277 (15 déc. 2026) : hors_copie[].par_critere, ajout additif
         expect(fichier.meta.champs_ajoutes).toContain('tracesApprentissage');
         expect(fichier.meta.champs_retires).toContain('profilsRLO');
         expect(fichier.meta.notes_format.join('\n')).toContain('tracesApprentissage le remplace');
@@ -287,6 +292,50 @@ describe('C — l\'export recherche, format 1.5 : une colonne par tampon (Q4)', 
         expect(par[DA_E.ALICE + '/P2']).toMatchObject({ observe: true, non_recevable: 'plagiat', niveau_final: null, comptes: null });
         expect(par[DA_E.BOREAL + '/P1'].comptes).toEqual({ T_SOURCE: 0, T_LIEN: 0, T_NUANCE: 0, T_VIEUX: 1 });
         expect(par[DA_E.BOREAL + '/P2']).toMatchObject({ observe: false, comptes: null });
+    });
+
+    /* ---- B-EX : le format 1.6 (lot B des traces, 1.277, 15 déc. 2026) ---- */
+    const obs = (id, plus) => Object.assign({ id, type: 'inscription', da: DA_E.ALICE, ensembleId: 'criteres:GC1', cibleId: 'structure', cibleNom: 'Structure',
+        niveau: null, echelleId: null, date: '2026-12-01', horodatage: '2026-12-01T12:00:00.000Z', productionId: null, origine: 'observation', noteBreve: '',
+        criteres: [], tampons: [] }, plus);
+    const SECRET = 'Hésite, me dit que sa sœur l\'aide.';
+    const OBSERVATIONS = [
+        obs('O1', { tampons: [TAMPONS.T_SOURCE] }),
+        obs('O2', { origine: 'conversation', noteBreve: SECRET }),
+        obs('O3', { cibleId: 'rigueur', cibleNom: 'Rigueur', noteBreve: SECRET, tampons: [TAMPONS.T_NUANCE] }),
+        obs('O4', { noteBreve: 'Annulée.' }),
+        { id: 'X4', type: 'annulation', inscriptionId: 'O4', da: DA_E.ALICE, ensembleId: 'criteres:GC1', cibleId: 'structure', date: '2026-12-02' },
+        obs('S1', { ensembleId: 'ENS1', cibleId: 'cib-1', cibleNom: undefined, tampons: [TAMPONS.T_SOURCE] })   // « Par standards » : hors de par_critere
+    ];
+
+    it('B-EX · format 1.6 : `hors_copie[].par_critere` porte la clé et le nom du critère, les tampons par origine et le NOMBRE de notes', async () => {
+        const { fichier, texte, table } = await exporter([{ id: 'cat_obs', nom: 'Mes gestes' }], OBSERVATIONS);
+        expect(fichier.meta.version_format).toBe('1.6');
+        expect(fichier.meta.champs_ajoutes).toContain('tracesApprentissage.hors_copie[].par_critere');
+        expect(fichier.meta.notes_format.join('\n')).toContain('Le texte des notes ne part jamais');
+        const hors = fichier.tracesApprentissage.hors_copie;
+        expect(hors).toHaveLength(1);
+        expect(table[hors[0].id_etudiant], 'l\'identifiant anonyme d\'Alice').toBe(DA_E.ALICE);
+        // Les comptes du format 1.5 comprennent « Par standards » ET les critères ; par_critere n'en est que le détail.
+        expect(hors[0].observation).toEqual({ T_SOURCE: 2, T_NUANCE: 1 });
+        expect(hors[0].conversation).toEqual({});
+        expect(hors[0].par_critere).toEqual([
+            { critere_cle: 'structure', critere_nom: 'Structure', observation: { T_SOURCE: 1 }, conversation: {}, notes_ecrites: { observation: 0, conversation: 1 } },
+            { critere_cle: 'rigueur', critere_nom: 'Rigueur', observation: { T_NUANCE: 1 }, conversation: {}, notes_ecrites: { observation: 1, conversation: 0 } }]);
+        expect(texte, 'aucun texte libre de l\'enseignant·e ne part').not.toContain('sœur');
+        expect(texte).not.toContain('Annulée');
+        for (const da of Object.values(DA_E)) expect(texte).not.toContain(da);
+    });
+
+    it('B-EX · sans catégorie d\'observation, une note écrite sur un critère part quand même (son nombre) ; le reste reste vide', async () => {
+        const { fichier, texte } = await exporter([], OBSERVATIONS);
+        const t = fichier.tracesApprentissage;
+        expect([t.categories_suivies, t.tampons, t.copies]).toEqual([[], [], []]);
+        expect(t.hors_copie).toHaveLength(1);
+        expect(t.hors_copie[0].observation).toEqual({});
+        expect(t.hors_copie[0].par_critere.map(c => [c.critere_cle, c.observation, c.notes_ecrites])).toEqual([
+            ['structure', {}, { observation: 0, conversation: 1 }], ['rigueur', {}, { observation: 1, conversation: 0 }]]);
+        expect(texte).not.toContain('sœur');
     });
 
     it('sans catégorie d\'observation : la section part, vide ; aucun ancien relevé ne part ; aucun DA', async () => {
