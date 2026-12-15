@@ -127,3 +127,55 @@ Verts au second essai, hors base : `entree-demo-2026-11-30` (3), `aide-exporter-
 3. Un autre redémarrage avant le verdict : deux bancs connus rouges suffisent à prendre 34 points.
 
 **Constat de méthode** (fait, deux fois aujourd'hui) : un balayage de 184 bancs ne tient pas d'un redémarrage à l'autre, il s'arrête autour du 120ᵉ sur les bancs `je-regarde-*`. Jouer ces bancs lourds en fin de balayage, ou les sortir de la liste quand ils sont déjà rouges à la base, est une décision qui revient à Cowork et à Grégoire.
+
+---
+
+# Passe de 15 h 45 : sommet `04a83d160`, balayage suspendu par la garde de mémoire à 140 / 184 — cinq rouges hors base, rien n'est parti
+
+Écrit vers 16 h 35. Mac redémarré à 15 h 40 (après la rencontre Teams de Grégoire), charge sous 6 à 15 h 45, mémoire 87 %.
+
+## P1. Les trois rouges d'`efbf12c01` rejoués sur `main` (14 h 25, WebKit, arbre `../labo-codex-1.275.0`, `e16c6c335`)
+
+| Essai | Sur `main` |
+|---|---|
+| `bulle-et-bandeau` « Ton trimestre » 820 × 1180 | vert (5,0 s) |
+| `icone-i-sans-infobulle-du-conteneur` (5 essais joués) | verts |
+| `je-regarde-cours` 1180 × 820 | vert (23,8 s) ; le 820 × 1180 vert au second essai |
+
+Les trois venaient donc de la version.
+
+## P2. Sur `04a83d160` (correctif `7caf21f` : rien ne colle pendant un parcours guidé)
+
+Vitest : 14 507 / 14 507. Rejoués d'abord, parmi les 120 bancs déjà joués, les 32 dont le nom contient `parcours`, `nous-faisons`, `je-regarde`, `deux-temps`, `demo`, `bulle`, `assistance`, `entete` ou `icone-i` ; les 88 autres résultats viennent de la passe sur `efbf12c01` (le correctif ne touche que la page pendant un parcours). Puis la suite de la liste. **Faits : 140 / 184.** Arrêt sur la garde : `nous-faisons-recevoir` (85 → 65 %, rouge connu de la base aux deux tailles), puis `palette-retroaction-compacte` (64 → 56 %).
+
+**Tous les rouges de parcours du matin sont verts** : `bulle-et-bandeau` aux deux tailles, `bulle-sur-telephone`, `demo-par-standards`, `deux-temps-modelisation`, `je-regarde-cours`, `je-regarde-evaluer`. `bareme-3-evaluer` aussi.
+
+### Les cinq rouges hors base (deux fois sur deux)
+
+| n° | Banc › essai | Mesure |
+|---|---|---|
+| 1 | `icone-i-sans-infobulle-du-conteneur` › s'attarder sur l'icône… ; sur le texte du titre, si | voir P3 (A) |
+| 2 | `materiel-aide-accompagnement` › les bulles, y compris celles de la palette (ligne 83) | voir P3 (B) |
+| 3 | `palette-retroaction-compacte` › les largeurs : Évaluation à 316 contre la Rétroaction ouverte à 360 | `copie` : 484 reçus, 474 attendus |
+| 4 | `palette-retroaction-compacte` › Évaluation suit une Rétroaction élargie par la poignée | `copie` : 584 reçus, 574 attendus |
+| 5 | `palette-retroaction-compacte` › « Copier tout » descend au pied… et copie les trois sections | la copie n'arrive pas en 30 s (`window.__copies.length === 1`, ligne 338) |
+
+Les n° 3 à 5 sont joués pour la première fois aujourd'hui sous WebKit (le banc est au-delà des deux arrêts précédents) : je ne sais pas s'ils précèdent le correctif `38f080aec` (largeur de la Rétroaction à `100% - 348px`). L'écart de 10 px exact aux n° 3 et 4 le rend probable (inférence). Non rejoués sur `main` : le banc est né avec le lot B.
+
+`palette-evaluation-compacte` : 2 rouges, connus de la base.
+
+## P3. Les deux bancs d'infobulles : mesure sous WebKit (`mesure2.mjs`, `mesure3.mjs`, dossier du verdict hors dépôt)
+
+Sous (0, 0) et (5, 5), dans les deux bancs : `header.entete`, sans `[data-tooltip]` ; y amener la souris ferme une bulle ouverte en 200 ms. Le point neutre n'est donc pas la cause, et l'en-tête ne couvre pas l'élément survolé (l'élément au centre de son rectangle est bien lui). **Aucune retouche de banc n'a été faite.**
+
+**(A) `icone-i`, 1180 × 820.** `titre.hover()` fait défiler la page à y = 636 ; `mouseover` du titre à (313, 199). 160 ms plus tard, `body` prend `entete-compacte`, y passe à 668 et le titre monte de 34 px (son rectangle passe de 188-211 à 154-177 px) sous la souris immobile : `mouseout` du titre, `mouseover` de `#carte-indicateurs-apprentissage`, la minuterie de 400 ms est désarmée, aucune bulle. Le resserrement de l'en-tête déplace la page après le survol.
+
+**(B) `materiel-aide`, 1280 × 720.** Après le clic sur « Couper » de la palette, la bulle reste visible avec le texte de « Rattacher », et survit au retour de la souris en (0, 0), trois secondes et plus. Sur `main`, même geste : bulle cachée 6 ms après le clic. Différences mesurées : sur la branche, y = 216 avec `entete-compacte`, « Couper » à 544-613 px ; sur `main`, y = 435, « Couper » à 325-394 px. `js/accompagnement.js` est identique à `main`. Cause non établie.
+
+## P4. Délégation, mise en ligne
+
+Aucun cas de règle 18 traité. Verdict non lancé. `origin/main` = `3aa94b7f7`, inchangé. Demandes n° 144 à 146 ouvertes.
+
+## P5. Ce qui reste
+
+44 bancs non joués (de `palette-tampons-categories` à la fin, dont les `parcours-*`, `tampons-*`, `visionneuse-*`, puis `je-regarde-commentaires`, `je-regarde-lire-ta-classe` et `nous-faisons-evaluer` placés en dernier). Un redémarrage avant de les jouer.
