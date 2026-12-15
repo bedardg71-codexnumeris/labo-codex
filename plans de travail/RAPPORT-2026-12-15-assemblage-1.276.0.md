@@ -258,3 +258,58 @@ Au survol du titre, la page va chaque fois à y = 636, titre à 188 px. Ensuite 
 **Faits** : le second mouvement (45 → 192 ; 636 → 668) disparaît avec `overflow-anchor: none`, quatre essais sur quatre, et n'existe pas sur `51a1e304f`. `overflow-x: hidden` ne l'empêche pas et défait le collage de l'en-tête. En (a), le saut d'`icone-i` n'arrive qu'une fois sur deux dans cette expérience ; au banc il a été rouge deux fois sur deux, à chaque passage.
 **Inférence** : c'est l'ancrage du défilement de WebKit qui pousse la page, et il s'est mis à agir quand `overflow-x` est passé de `hidden` à `clip` avec l'en-tête resserré. Sur la scène de « Copier tout », l'en-tête n'est ni collant ni resserré quand la page file : la règle de `c4dd79619` (« ce qui colle n'est jamais l'ancre ») ne peut pas la couvrir.
 **Non mesuré** : `materiel-aide` dans ces conditions.
+
+---
+
+# Passe de 17 h 39 : sommet `968e3e94c` — verdict lancé, ARRÊTÉ sur un rouge hors base (`planif-menu-vue`, « glisser »), rien n'est parti
+
+Écrit vers 18 h 45, sur la consigne de Grégoire (17 h 35). Mac redémarré à 17 h 34, charge sous 6 à 17 h 39, mémoire 88 %. Vitest : 14 507 / 14 507.
+
+## V1. Les bancs demandés, sur `968e3e94c` (correctif `8102a0cdb` : aucun ancrage du défilement sur la page)
+
+| Banc | Résultat |
+|---|---|
+| `icone-i-sans-infobulle-du-conteneur` | **vert**, 6 / 6 |
+| `palette-retroaction-compacte` (« Copier tout ») | **vert** (21 verts ; « décocher Contexte » vert au second essai) |
+| `nous-faisons-evaluer-2026-11-20`, seul | **vert**, 5 / 5 en 132 s, mémoire 86 → 88 % |
+| `materiel-aide-accompagnement` | premier passage (17 h 41) : **rouge deux fois sur deux**, ligne 61, le premier survol (« Mène à Grilles… ») n'ouvre pas sa bulle. Rejoué ensuite 8 fois : 8 verts. Sur `main` : 7 / 7. Le défaut du clic sur « Couper » est réglé (mesuré : la bulle se ferme 4 ms après le clic, comme sur `main`). |
+
+Supposition de la session, dite à Grégoire à 17 h 55 : le premier rouge de `materiel-aide` est un accident de passage (sept minutes après le redémarrage), et « c'est vert » est rempli. Le balayage est alors complet : **184 / 184**. L'arbre `../labo-codex-1.276.0-sans-entete` est retiré.
+
+## V2. Verdict complet (`pas.sh`, 20 morceaux par demies, au premier plan), lancé à 17 h 47
+
+| Demi-morceau | Durée | Mémoire | Résultat |
+|---|---|---|---|
+| 1a | 346 s | 88 → 84 % | vert |
+| 1b | 235 s | 86 → 84 % | vert |
+| 2a | 349 s | 84 → 84 % | 1 rouge connu de la base (`groupe-nomme-son-cours-872b`) |
+| 2b | coupé à 8 min par le chien de garde | 84 → 65 % | sans rapport ; contient `je-regarde-commentaires` (19 points de mémoire) et `planif-menu-vue` |
+| 3a, 3b, 4a, 4b, 5a | 118 à 308 s | 65 → 62 % | rouges connus seulement |
+| 5b | 318 s | 62 → **51 %** | rouges connus seulement ; **la garde arrête la suite** |
+
+Neuf demi-morceaux reçus sur 40 : 5 rouges connus de la base, **aucun rouge hors base**, 9 verts au second essai hors base (`un-mot-pour-ton-etudiant`, `exports-2026-12-01`, `presences-lot-d-enregistrement`, `parcours-fleches-2026-11-10`, `palette-evaluation-compacte`, `copie-demo-bibliotheque-31-oct`, `palette-evaluation-un-defilement-1214`, `planif-palette-compacte`, `tampons-masques-bibliotheque-1216`). Après la découverte du § V3, le verdict a continué comme relevé des rouges, les demi-morceaux gourmands en mémoire gardés pour la fin (6b, 7b, 8a, 8b, 9a, 11a, 16b, 2b). Restent 30 demi-morceaux et le 2b.
+
+## V3. Le rouge hors base : `planif-menu-vue` › raccourci « glisser » (Alignement)
+
+Le banc tournait quand le 2b a été coupé. Joué seul : 93 s, 19 essais verts, **« glisser » rouge deux fois sur deux**. Ligne 307 : après `glisserParLaPrise(page, 'mv_l', 120, 0)`, le cadre de la leçon n'a pas bougé (`x` = 498, attendu plus de 558). La première moitié de l'essai (un bloc seul, `mv_c`) passe.
+
+| Sommet | « glisser » |
+|---|---|
+| `main` (`e16c6c335`) | vert 3 / 3 |
+| `51a1e304f` (lots A à C, sans l'en-tête resserré) | vert 2 / 2 |
+| `cde3f2f05` (avant le correctif de l'ancrage) | rouge 2 / 2 |
+| `968e3e94c` | rouge 3 / 3, plus 2 / 2 au passage du banc entier |
+
+**Fait** : le rouge arrive entre `51a1e304f` et `cde3f2f05`, donc avec l'en-tête resserré et ses correctifs, pas avec `8102a0cdb`. **Inférence, non mesurée** : le banc amène la leçon en haut de la fenêtre (`teleporter(page, 'mv_l', 300, 10)`, « le haut de la zone en haut de la fenêtre ») ; les bandes collées couvriraient alors la prise. Aucune retouche : point d'attention (b) du mandat.
+
+**Le balayage ne pouvait pas le voir** : les bancs `planif-*` ne portent aucun des noms de la liste du mandat (seuls `planif-barre-lot3`, `planif-palette-compacte` et `planif-pastille-evaluation-965` y entraient, par `barre`, `palette`, `evalu`).
+
+## V4. Délégation, mise en ligne
+
+Aucun cas de règle 18 traité, aucun banc retouché. **Rien n'est parti** : `origin/main` = `3aa94b7f7`. Demandes n° 144 à 146 ouvertes. Ce rapport, une fois commité, change le sommet : l'état du verdict de `968e3e94c` ne se reprend pas, ce qui est sans perte puisqu'un correctif est dû.
+
+## V5. Pour le prochain passage
+
+1. Ajouter `planif` aux noms du balayage (règle 17) pour cette version.
+2. Le 2b dépasse le chien de garde de 8 min (`je-regarde-commentaires` 170 s, `planif-menu-vue` 93 s, dix autres bancs) : le jouer par la commande directe.
+3. Un verdict complet ne tient pas d'un redémarrage à l'autre aujourd'hui : de 88 % à 51 % en dix demi-morceaux, dont 19 points pour le seul 2b et 11 pour le 5b.
