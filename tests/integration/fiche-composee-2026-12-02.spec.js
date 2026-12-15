@@ -79,7 +79,15 @@ const visibles = (page) => page.evaluate(() => {
         return nom + (el.disabled ? ' [verrou]' : '');
     });
     const titres = [...racine.querySelectorAll('h3.carte-titre-bleu')].filter(visible).map((el) => el.textContent.trim().replace(/\s+/g, ' '));
-    return { reglages: [...new Set(noms)], cartes: titres, chaine: document.getElementById('chainePratique').innerText.replace(/\s+/g, ' ').trim() };
+    // 14 déc. 2026 (PR 141, #1146) : les caractères ✓ et ! de la chaîne restent dans `.bc-check`, cachés (`display: none`),
+    // sous les icônes de Luciole ; le banc les rend visibles le temps de sa lecture, et lit la chaîne comme avant.
+    const chaine = document.getElementById('chainePratique');
+    const montrer = document.createElement('style');
+    montrer.textContent = '#chainePratique .bc-check { display: inline !important; }';
+    document.head.appendChild(montrer);
+    const texteChaine = chaine.innerText.replace(/\s+/g, ' ').trim();
+    montrer.remove();
+    return { reglages: [...new Set(noms)], cartes: titres, chaine: texteChaine };
 });
 
 const toucher = async (page, selecteur) => {
