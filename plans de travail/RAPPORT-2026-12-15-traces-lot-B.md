@@ -53,6 +53,10 @@ pseudo-ensemble `criteres:<groupe-cours>`. Le registre `docs/DATA-OWNERSHIP.md` 
 ## 4. Les suppositions, à corriger en dix secondes si elles sont fausses
 
 1. **La porte n'est pas offerte dans un service** (centre d'aide, orthopédagogie). Supposé, pas demandé.
+   ↻ **Tranché par Grégoire le 15 déc. à 13 h 17 (Toronto)** : la pratique est inspirée de l'orthopédagogie et doit y être.
+   La 1.277 reste telle quelle ; un LOT À PART, à cadrer, portera l'écran Observer dans la vue du service, sur les
+   processus ou besoins du dossier de l'élève. Motif mesuré : le service range ses observations dans `dossiersService`,
+   hors trimestre ; le bouton d'Évaluation écrirait au trimestre, donc hors du dossier.
 2. **Le groupe-cours** est celui de `groupeCoursActif` (la règle des jetons, #1043), à défaut le cours actif. Le profil et
    l'export lisent les observations de TOUS les groupes-cours du cours actif. Le lot C (C1) devra lire de la même façon.
 3. **La carte « Ce que tu as écrit » est toujours dépliée**, sous le tableau du trimestre.
