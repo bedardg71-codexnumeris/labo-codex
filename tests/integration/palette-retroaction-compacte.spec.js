@@ -120,7 +120,7 @@ const lecture = (page) => page.evaluate((texte) => {
         parLigne: pleines.reduce((a, l) => a + l.n, 0) / pleines.length,
         piedRangees: new Set(pied.map((b) => Math.round(b.getBoundingClientRect().top))).size,
         piedBoutons: pied.length,
-        retroaction: p.width, ecart: p.left - d.right, copie: d.left - zone.left,
+        retroaction: p.width, ecart: p.left - d.right, copie: d.left - zone.left, largeurZone: zone.width,
         dedans: [d, p].every((b) => b.left >= zone.left - 0.5 && b.right <= zone.right + 0.5)
     };
 }, RETRO_DEMO);
@@ -408,9 +408,13 @@ test.describe('La palette Rétroaction compacte', () => {
         await ouvrir(page);
         const l = await lecture(page);
         // Mesuré le 2 nov. 2026 : Rétroaction 200 → 360 (24 → 50,7 caractères par ligne). Sans « Paramètres », la copie
-        // libre passe de 272 à 474 pt (mesuré le 15 déc. 2026).
+        // libre passe de 272 à 474 pt (mesuré le 15 déc. 2026, Chromium).
+        // ↻ Assemblage de la 1.276.0 : la copie se compte dans la zone, pas en dur. `html` réserve la gouttière de sa barre
+        // de défilement (`scrollbar-gutter: stable`) : 10 px sous Chromium (zone de 1 170), aucun sous WebKit du Mac ni
+        // sur l'iPad, dont la barre se pose par-dessus (zone de 1 180, copie de 484 ; mesuré sur le Mac).
         expect(await page.evaluate(() => document.getElementById('travaux-palette-eval-droite').getBoundingClientRect().width)).toBe(316);
-        expect({ retroaction: l.retroaction, ecart: l.ecart, copie: l.copie, dedans: l.dedans }).toEqual({ retroaction: 360, ecart: 8, copie: 474, dedans: true });
+        expect({ retroaction: l.retroaction, ecart: l.ecart, copie: l.copie, dedans: l.dedans })
+            .toEqual({ retroaction: 360, ecart: 8, copie: l.largeurZone - 12 - 360 - 8 - 316, dedans: true });
         expect(await page.evaluate(() => !!document.getElementById('travaux-palette-eval-gauche'))).toBe(false);
     });
 
@@ -460,9 +464,11 @@ test.describe('La palette Rétroaction compacte', () => {
             const d = document.getElementById('travaux-palette-eval-droite').getBoundingClientRect();
             const p = document.getElementById('travaux-palette-eval-retro').getBoundingClientRect();
             const z = document.getElementById('travaux-palette-eval-retro').offsetParent.getBoundingClientRect();
-            return { retroaction: p.width, ecart: p.left - d.right, copie: d.left - z.left };
+            return { retroaction: p.width, ecart: p.left - d.right, copie: d.left - z.left, largeurZone: z.width };
         });
-        expect(a).toEqual({ retroaction: 260, ecart: 8, copie: 574 });
+        // La copie dans la zone, comme plus haut (574 sous Chromium, 584 sous WebKit du Mac : la gouttière de `html`).
+        expect({ retroaction: a.retroaction, ecart: a.ecart, copie: a.copie })
+            .toEqual({ retroaction: 260, ecart: 8, copie: a.largeurZone - 12 - 260 - 8 - 316 });
 
         await page.evaluate(() => localStorage.clear());
         await ouvrir(page, { positions: { 'travaux-palette-eval-droite': { left: '', right: '400px', top: '12px', width: '', height: '' } } });
