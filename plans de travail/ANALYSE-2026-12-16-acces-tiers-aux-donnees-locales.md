@@ -166,3 +166,7 @@ Grégoire : garder le filet ; supprimer les codex devenus inutiles est aussi une
 - Fenêtre du codex à part : « Quand tu n'en as plus besoin, mets ce codex à la corbeille : garder toutes les copies encombre ton disque et multiplie les risques de fuite. »
 - Ajout à « Qui est responsable » : « Fais aussi le ménage : supprime les codex dont tu n'as plus besoin, et garde assez d'espace libre pour que ton navigateur puisse travailler. »
 - [Établi] L'app mesure déjà l'espace du navigateur et alerte au-delà d'un seuil (`estimerQuota`, `js/travaux-stockage.js:896`).
+
+### Placement (16 déc., 8 h 22)
+
+Choix de Grégoire : les textes (phrase de l'aide, « Qui est responsable », phrase du codex à part) entrent dans la 1.278 avec la promesse Plausible ; le mode anonymisé vérifié, le bouton de l'ancienne adresse et les en-têtes forment un lot ultérieur. Consigne des textes : `/mnt/project-files/securite/TEXTES-SECURITE-POUR-1.278.md`.
