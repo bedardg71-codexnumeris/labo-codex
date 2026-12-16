@@ -75,7 +75,7 @@ Bancs (§ 6, B-OS) seulement. Aucun écran ne change à ce pas : pousser un comm
 
 ### C2. Forces et défis lit l'objet suivi, « à l'essai »
 
-- `_genererBlocForcesDefisSRPNF` est remplacé (provisoire, QD2) : **trois listes**, Forces, En progression, Défis, puis « Sans repère » replié, une ligne par critère (ou cible) : nom, niveau retenu (nom du niveau de l'échelle), date de la dernière trace, compte des traces (copies, observations). Plus de barre de moyenne dans cet onglet (la Progression par critère et le graphique la gardent).
+- `_genererBlocForcesDefisSRPNF` est remplacé (QD2 réglée) : **trois listes**, Forces, En progression, Défis, puis « Sans repère » replié, une ligne par critère (ou cible) : nom, niveau retenu (nom du niveau de l'échelle), date de la dernière trace, compte des traces (copies, observations). Plus de barre de moyenne dans cet onglet (la Progression par critère et le graphique la gardent).
 - Une marque « à l'essai » visible en tête de l'onglet, avec une phrase qui dit la règle (dernier niveau, seuils de l'échelle). Texte en `MOTS`, au fichier TEXTES.
 - Le message « Configuration requise » (grille de référence) disparaît de cet onglet : QC4 l'a rendue inutile ici. Un cours sans critère, ou sans aucune copie notée : une phrase qui le dit.
 - En « Par standards », l'onglet montre les cibles. `profil-cibles.js` ne change pas.
@@ -142,9 +142,10 @@ Tous les mots neufs dans `MOTS` (aucun texte en dur), regroupés dans `plans de 
 ## 8. Questions à Grégoire (une à la fois, dans cet ordre)
 
 - **QD1** : en « Par standards », d'où vient le palier 3 « fondation en difficulté » ? **Réglée** : des critères des copies (§ 9).
-- **QD2** : l'onglet Forces et défis : trois listes à la place des barres de moyenne (recommandé), ou les barres gardées avec l'état à côté ?
+- **QD2** : que deviennent les barres de moyenne de l'onglet ? **Réglée** : trois listes à leur place (§ 9).
 - **QD3** : le réglage « seuil de défi » des Préférences, devenu sans effet : le retirer (recommandé) ou le laisser ?
 
 ## 9. Réponses
 
 - QD1 (16 déc., 5 h 44, Toronto) : **des critères des copies**. En « Par standards », Forces et défis montre les cibles ; le palier 3 se lit sur les critères de fondation des copies (dernier niveau, sous le seuil minimal).
+- QD2 (16 déc., 5 h 45, Toronto) : **trois listes à la place des barres** : Forces, En progression, Défis, et « Sans repère » replié ; nom, dernier niveau, date, nombre de traces. La Progression par critère garde les moyennes.
