@@ -21,6 +21,22 @@
 
     var CHANGELOG = [
         {
+            // 1.278 (16 déc. 2026 : demandes n° 149 à 158, réunies à l'assemblage du 16 déc.)
+            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.278.0 » ; ligne des traces validée par Grégoire le 16 déc. à 12 h 20 (Toronto). À valider avant la mise en ligne.
+            version: '1.278',
+            couleur: 'vert',
+            titre: 'Forces et défis lus critère par critère, et un nouveau jeu de tampons',
+            items: [
+                'Profil&nbsp;: l’onglet «&nbsp;Forces et défis&nbsp;» change, à l’essai. Il classe chaque critère du cours (chaque cible en «&nbsp;Par standards&nbsp;») par son dernier niveau&nbsp;: force au seuil de maîtrise, défi sous le seuil minimal de réussite, en progression entre les deux. Le dépistage RàI et le formulaire d’intervention lisent le même classement. Les barres de moyennes par critère sont retirées.',
+                'Tampons&nbsp;: le jeu fourni compte 35 tampons en quatre catégories (Opérations, Analyse, Signalement, Révision), d’un trait plus fin. Dans la bibliothèque, chaque catégorie se range par ordre alphabétique.',
+                'Annoter&nbsp;: la dernière forme, la dernière ligne, la couleur et l’épaisseur reviennent d’un outil à l’autre et après un rechargement. Le bouton Lignes montre la pointe choisie. Des traits de stylo qui s’épaississaient sous le surligneur restent maintenant comme tu les as tracés.',
+                'Tampons, palette compacte&nbsp;: le nom du tampon touché s’affiche au bas de l’écran, sans défiler la palette.',
+                '«&nbsp;Optimiser l’espace&nbsp;» donne à la copie toute la largeur libre, en Annoter comme en Évaluer.',
+                'Évaluation et Suivi, vue Liste&nbsp;: les cases «&nbsp;Colonnes&nbsp;» concordent avec le tableau après un rechargement. Les bandeaux Démo et Anonymisé sont plus minces, et l’application n’affiche plus d’emoji&nbsp;: ses propres icônes les remplacent.',
+                'Luciole a maintenant un compteur de pages. Il relève le nom des pages ouvertes et de quelques gestes, sans cookie et sans savoir qui tu es, pour voir quoi améliorer. Tes données restent sur ton appareil. Tu peux l’éteindre dans Réglages › Préférences.'
+            ]
+        },
+        {
             // 1.277 (16 déc. 2026 : demande n° 147, traces d'apprentissage lot B, réunie à l'assemblage du 16 déc.)
             // Titre et trois lignes proposés par le fil « Assembler la version 1.277.0 », validés par Grégoire le 16 déc. 2026 à 5 h 18 (Toronto) : « Oui, en ligne si vert ».
             version: '1.277',
