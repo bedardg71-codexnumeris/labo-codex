@@ -108,7 +108,7 @@ Pas de témoin, pas de profil, IP non conservée par Plausible (selon sa documen
 
 ## 7. Questions à Grégoire (une à la fois)
 
-- **Q1** Les mots de la promesse : accepter qu'elle devienne « tes données restent chez toi ; l'app compte, sans savoir qui tu es, les écrans ouverts et quelques gestes », et où le dire.
+- **Q1 RÉGLÉE** (16 déc. 2026, 6 h 03 Toronto) : la promesse change aux six endroits du § 6.1 pour « Tes données restent chez toi. Pour améliorer Luciole, l'app compte, sans savoir qui tu es, les écrans ouverts et quelques gestes. » (mesure active par défaut).
 - **Q2** La démo : la mesurer à part (adresses préfixées `/demo/…`), ou l'exclure.
 - **Q3** Le mode anonymisé : le mesurer comme le reste (recommandé), ou l'exclure.
 - **Q4** Exclure ses propres appareils (recommandé).
