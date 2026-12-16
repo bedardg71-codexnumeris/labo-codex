@@ -168,3 +168,33 @@ Limite dite : les quatre bancs retouchés tolèrent maintenant ce message quelle
 ## S5. Verdict
 
 Mémoire à 86 % après le balayage : le verdict suit, sans redémarrage, sur le sommet qui porte ce rapport. Aucun commit sur la branche pendant le verdict. La suite s'écrit après le jugement.
+
+---
+
+# VERDICT, premier passage (16 h à 17 h 55) : interrompu à 18 / 40 sur le sommet `7676e6f11`, un banc en retard sur les textes de la PR 157 ; retouché, le verdict repart de zéro
+
+## V1. Ce qui a été joué
+
+18 demi-morceaux sur 40, tous par la commande directe (deux coupures « TUÉ-À-8-MIN » de `pas.sh` sur 1a et 2a, verts ensuite en 284 s et 262 s). Mémoire entre 83 et 85 % tout du long. Rouges connus de la base : `groupe-nomme-son-cours-872b` (3a), `je-regarde-commentaires` (3b, 2), `parcours-8-commentaires` (6a), `nous-faisons-recevoir` (14a, 2), `perspective-coins` (14a). Verts au second essai, hors base : `copie-demo-bibliotheque-31-oct`, `parcours-8-commentaires` (sans fichier).
+
+**14a : 1 993 s et trois rouges hors base.**
+
+| Essai | Fait | Disposition |
+|---|---|---|
+| `vue-simple` › le titre et la note sont à l'accueil | Le banc attend « Tes autres données ne passent par aucun serveur » ; la 1.278 sert la colonne « Un accès sécuritaire », texte final validé mot pour mot par Grégoire le 16 déc. à 6 h 44 (cadrage § 7) : « Tes données Luciole ne transitent par aucun serveur ». Rouge 2 / 2 seul. | Cas 2 : banc en retard, attente mise à la phrase validée |
+| `vue-simple` › novice : aucun écran ne porte un mot de la liste | Le banc lit « elève » à l'accueil : son motif `/[ée]l[èe]ves?\b/i` n'a pas de borne à gauche et prend « relève » (« un compteur de pages […] relève les pages ouvertes », même texte validé). Rouge 2 / 2 seul. | Cas 2 : imprécision de mesure, le motif exige le mot entier ; la règle « étudiant·e » ne change pas |
+| `nous-faisons-recevoir` › voie sans fichier (1180 × 820) | Délai de 300 s dépassé. Le même essai était vert au balayage (15 h 15) sur le même code servi. | Pas de retouche. Le verdict repris le rejoue ; s'il rougit encore, mesure sur `main` (règle 18, cas 1 ou 3) |
+
+Retouche de `vue-simple` : commit du banc seul, rejoué en entier sous WebKit, **61 / 61**.
+
+## V2. Bancs voisins joués avant de repartir
+
+Pour ne pas refaire un verdict par rouge : les 16 bancs qui lisent un texte touché par la PR 157 (« élève », À propos, « aucun serveur », confidentialité, compteur) et n'avaient été joués nulle part. 15 verts ; `accueil-epure-2026-11-07` (pied de page) rouge connu de la base ; `comptes-erreurs-stock-1142` vert au second essai.
+
+## V3. Délégation (règle 18), bilan à ce point : six bancs retouchés, tous cas 2
+
+`lot-g`, `profil-travaux-761`, `lot-j0-bis`, `reunir-1231` (masque d'icône, PR 154) ; `palette-tampons-categories` (PR 156) ; `vue-simple` (textes de la PR 157). Aucun fichier servi n'a changé de mon fait.
+
+## V4. Suite
+
+Le sommet change (retouche + ce rapport) : le verdict repart de zéro, 40 demi-morceaux par la commande directe. Autorisation de Grégoire (fil, 15 h 38) : pousser sur la branche d'assemblage et « mettre main à jour si le verdict est vert ».
