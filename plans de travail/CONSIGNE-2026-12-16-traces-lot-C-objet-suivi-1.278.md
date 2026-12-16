@@ -1,6 +1,6 @@
 # Consigne de codage : traces d'apprentissage, lot C (1.278) : un seul moteur sur l'objet suivi
 
-Version 1, 16 déc. 2026, fil « Écrire la consigne de codage de la 1.278 » (Opus). Pour un fil de codage **Fable** (`claude-fable-5-2`), règle de Grégoire du 10 déc. (codage avec Fable ; cadrage et vérifications avec Opus).
+Version 2 (QD1-QD3 réglées), 16 déc. 2026, fil « Écrire la consigne de codage de la 1.278 » (Opus). Pour un fil de codage **Fable** (`claude-fable-5-2`), règle de Grégoire du 10 déc. (codage avec Fable ; cadrage et vérifications avec Opus).
 Mesuré en lecture sur la branche `assemblage/1.277.0-2026-12-16` = `de18a13d1` (1.277.0, lot B compris, PR 147). Rien n'est codé.
 
 **Le codage ne démarre qu'une fois la 1.277.0 en ligne.** Partir alors du `main` qui la porte et le noter au rapport.
@@ -19,7 +19,7 @@ Sources à lire avant de coder :
 - **QC4** : **tous les critères du cours, reconnus par leur nom**, quelle que soit la grille (comme Q6). La grille de référence du dépistage cesse d'être une condition de Forces et défis.
 - **QC5** : une échelle sans ses repères, ou un critère en points sans niveau : **« sans repère »** ; ni classement ni défi, et le dépistage ne s'en sert pas. Aucun repli sur l'ancien seuil en pourcentage.
 - Lot B (QB2) : une observation sur un critère n'a **jamais** de niveau. En cumulative et hybride, seules les copies donnent un niveau ; les observations se comptent sans peser.
-- Les questions encore ouvertes sont au § 8. Ne pas coder ce qu'elles touchent avant leur réponse ; les choix marqués « provisoire » suivent la recommandation.
+- QD1-QD3 (16 déc.) : réglées, au § 9.
 
 ## 1. Ce que le code fait aujourd'hui (faits mesurés sur de18a13d1)
 
@@ -92,7 +92,7 @@ Bancs (§ 6, B-OS) seulement. Aucun écran ne change à ce pas : pousser un comm
 
 ### C4. Le réglage du seuil de défi
 
-Provisoire selon QD3 : retirer le champ de Préférences et sa lecture ; garder la valeur enregistrée intacte (aucune écriture), et `obtenirSeuil('defiSpecifique')` exporté tant qu'un lecteur hors lot (pratiques, § 1 fait 12) le lit. Mesurer d'abord ses lecteurs.
+QD3 réglée : retirer le champ de Préférences et sa lecture ; garder la valeur enregistrée intacte (aucune écriture), et `obtenirSeuil('defiSpecifique')` exporté tant qu'un lecteur hors lot (pratiques, § 1 fait 12) le lit. Mesurer d'abord ses lecteurs.
 
 ### C5. Textes
 
@@ -143,9 +143,12 @@ Tous les mots neufs dans `MOTS` (aucun texte en dur), regroupés dans `plans de 
 
 - **QD1** : en « Par standards », d'où vient le palier 3 « fondation en difficulté » ? **Réglée** : des critères des copies (§ 9).
 - **QD2** : que deviennent les barres de moyenne de l'onglet ? **Réglée** : trois listes à leur place (§ 9).
-- **QD3** : le réglage « seuil de défi » des Préférences, devenu sans effet : le retirer (recommandé) ou le laisser ?
+- **QD3** : le réglage « seuil de défi » des Préférences, devenu sans effet ? **Réglée** : le retirer (§ 9).
+
+Toutes les questions du lot C sont tranchées (16 déc., 5 h 45, Toronto).
 
 ## 9. Réponses
 
 - QD1 (16 déc., 5 h 44, Toronto) : **des critères des copies**. En « Par standards », Forces et défis montre les cibles ; le palier 3 se lit sur les critères de fondation des copies (dernier niveau, sous le seuil minimal).
 - QD2 (16 déc., 5 h 45, Toronto) : **trois listes à la place des barres** : Forces, En progression, Défis, et « Sans repère » replié ; nom, dernier niveau, date, nombre de traces. La Progression par critère garde les moyennes.
+- QD3 (16 déc., 5 h 45, Toronto) : **le retirer**. Le champ quitte les Préférences ; la valeur enregistrée reste intacte (aucune écriture), lue seulement si une pratique hors lot la lit encore.
