@@ -177,7 +177,7 @@ describe('Détacher un clone de sa famille', () => {
         expect(source).toMatch(/planif-btn-detacher-clone/);
         // ⚠ Sans retour visible, un clic qui ne trouve rien à détacher passerait
         // pour une panne. Les deux issues muettes sont DITES.
-        expect(source).toMatch(/Sélectionne d’abord un bloc marqué/);
+        expect(source).toMatch(/Sélectionne d’abord un bloc qui porte l’icône de clone/);
         expect(source).toMatch(/Rien à décloner/);
     });
 });

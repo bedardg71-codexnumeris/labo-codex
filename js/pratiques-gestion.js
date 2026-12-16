@@ -3724,7 +3724,7 @@ async function importerPratiquesUtilisateur(eventOuEl) {
 
         } catch (error) {
             console.error('Erreur lors de l\'import:', error);
-            alert('❌ Erreur lors de la lecture du fichier.\n' + error.message);
+            alert('Erreur lors de la lecture du fichier.\n' + error.message);
         }
     };
     reader.readAsText(file);
@@ -3825,7 +3825,7 @@ window.confirmerImportPratiques = async function(donnees) {
 
     } catch (error) {
         console.error('Erreur lors de l\'import:', error);
-        alert('❌ Erreur lors de l\'import.\n' + error.message);
+        alert('Erreur lors de l\'import.\n' + error.message);
     }
 };
 

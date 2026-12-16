@@ -2000,7 +2000,7 @@ var GUIDE_PAGES = [
         contenu:
             '<p class="planif-guide-pourquoi">L’objectif de leçon est la boussole : c’est lui qui dit ce que l’étudiant·e saura faire à la fin, et c’est par rapport à lui que se choisissent les connaissances, les activités et l’évaluation.</p>' +
             '<ol>' +
-                '<li>Sur un bloc <span class="planif-guide-type" style="background:var(--planif-couleur-lecon)"></span> <strong>Leçon</strong>, clique le badge <strong>🎯</strong> de l’en-tête : il déplie la zone des objectifs. Grisé, il t’indique qu’aucun objectif n’est encore posé.</li>' +
+                '<li>Sur un bloc <span class="planif-guide-type" style="background:var(--planif-couleur-lecon)"></span> <strong>Leçon</strong>, clique le badge <strong>cible</strong> de l’en-tête : il déplie la zone des objectifs. Grisé, il t’indique qu’aucun objectif n’est encore posé.</li>' +
                 '<li>Écris l’objectif. Le <strong>+</strong> en ajoute un autre, le <strong>−</strong> retire celui de la ligne — une leçon en porte souvent plusieurs.</li>' +
                 '<li>Dans l’<strong>Inspecteur</strong> d’une activité ou d’un exposé de cette leçon, coche les <strong>objectifs servis</strong> ; dans celui d’une évaluation, les <strong>objectifs vérifiés</strong>, ceux de sa leçon ou d’une leçon placée avant elle. C’est ainsi que tu vérifies qu’aucun objectif ne reste sans moyen.</li>' +
                 '<li>Plus rapide : <strong>trace un lien</strong> depuis le bloc et <strong>dépose-le sur la ligne de l’objectif</strong> — la case se coche toute seule. Une activité ou un exposé doit être dans la même leçon que l’objectif ; une évaluation, dans cette leçon ou une leçon placée après.</li>' +
@@ -3701,7 +3701,7 @@ function ouvrirPanneau(id) {
             var clones = trouverClones(id);
             var nb = clones.length;
             cloneInfo.style.display = '';
-            cloneInfo.innerHTML = '<span class="planif-clone-compteur">\uD83E\uDDEC ' + nb + ' instance' + (nb > 1 ? 's' : '') + '</span>' + // security-ok: littéraux statiques et un nombre, aucune donnée utilisateur
+            cloneInfo.innerHTML = '<span class="planif-clone-compteur"><span class="icone-inline icone-inline--cloner" aria-hidden="true"></span>' + nb + ' instance' + (nb > 1 ? 's' : '') + '</span>' + // security-ok: littéraux statiques et un nombre, aucune donnée utilisateur
                 ' <a href="#" id="planif-clone-voir-autres" class="planif-clone-lien">Voir les autres</a>' +
                 '<button type="button" class="planif-btn-carte" id="planif-btn-decloner" data-tooltip="planif-detacher-clone">Décloner</button>';
             var btnDecloner = document.getElementById('planif-btn-decloner');
@@ -4044,8 +4044,7 @@ function mettreAJourIndicateurClone(noeud) {
     if (doitAfficherIndicateurClone(noeud)) {
         if (!indicateur) {
             indicateur = document.createElement('span');
-            indicateur.className = 'indicateur-clone';
-            indicateur.textContent = '\uD83E\uDDEC';
+            indicateur.className = 'indicateur-clone icone-inline icone-inline--seule icone-inline--cloner';
             indicateur.title = 'Ce nœud est un clone';
             el.appendChild(indicateur);
             indicateur.addEventListener('mouseenter', function() {
@@ -4389,7 +4388,7 @@ function dupliquerNoeud(noeudId, silencieux, lie) {
     // maintenant ce qu'il vient de faire (même règle que les conteneurs).
     if (!silencieux) {
         afficherToastLien(cloneSourceId
-            ? 'Clone lié créé — titre, durée et type suivront l\'original (indicateur 🧬).'
+            ? 'Clone lié créé — titre, durée et type suivront l\'original (il porte l\'icône de clone).'
             : 'Copie indépendante créée — modifie-la sans toucher l\'originale.');
     }
     return newId;
@@ -6443,7 +6442,7 @@ function badgeObjectifHTML(n) {
            ' role="button" tabindex="0" aria-expanded="' + (deplie ? 'true' : 'false') + '"' +
            ' title="' + (objs.length ? objs.length + ' objectif' + (objs.length > 1 ? 's' : '') : 'Aucun objectif') +
            ' — cliquer pour ' + (deplie ? 'replier' : 'déplier') + '">' +
-           '<span class="planif-badge-objectif__glyphe">🎯</span></span>';
+           '<span class="planif-badge-objectif__glyphe icone-inline icone-inline--seule icone-inline--cible" aria-hidden="true"></span></span>';
 }
 
 function reconstruireDOM() {
@@ -9584,7 +9583,7 @@ function initialiser() {
                 ? Array.from(etat.multiSelection)
                 : (etat.selection ? [etat.selection] : []);
             if (!cibles.length) {
-                afficherToastLien('Sélectionne d’abord un bloc marqué 🧬 — lui seul se déclone.');
+                afficherToastLien('Sélectionne d’abord un bloc qui porte l’icône de clone — lui seul se déclone.');
                 return;
             }
             var n = detacherDeLaFamille(cibles);

@@ -1914,7 +1914,7 @@ async function importerCartouches(eventOuEl) {
 
         } catch (error) {
             console.error('Erreur lors de l\'import:', error);
-            alert('❌ Erreur lors de la lecture du fichier.\n' + error.message);
+            alert('Erreur lors de la lecture du fichier.\n' + error.message);
         }
     };
 
@@ -1986,7 +1986,7 @@ window.confirmerImportCartouches = async function(donnees) {
         // Avertir l'utilisateur si des dépendances manquent
         if (grillesManquantes.length > 0) {
             const nbGrillesManquantes = grillesManquantes.length;
-            const message = `⚠️ Attention : ${nbGrillesManquantes} grille(s) de critères manquante(s)\n\n` +
+            const message = `Attention : ${nbGrillesManquantes} grille(s) de critères manquante(s)\n\n` +
                 `Les cartouches importées sont associées à des grilles qui n'existent pas encore dans ton système.\n\n` +
                 `Grilles manquantes :\n${grillesManquantes.map(id => `  • ${id}`).join('\n')}\n\n` +
                 `Les cartouches seront importées mais ne seront visibles qu'après avoir importé les grilles manquantes.\n\n` +
@@ -2053,7 +2053,7 @@ window.confirmerImportCartouches = async function(donnees) {
         const ligneMasquee = await BibliothequeUI.conduireAuxImportes(
             'modalBibliothequeCartouches', afficherBibliothequeCartouches, idsImportes);
 
-        let message = `✅ Import réussi !\n\n`;
+        let message = `Import réussi !\n\n`;
         if (nbAjoutees > 0) message += `${nbAjoutees} nouvelle(s) cartouche(s) ajoutée(s).\n`;
         if (nbMisesAJour > 0) message += `${nbMisesAJour} cartouche(s) mise(s) à jour.\n`;
         message += '\n' + (ligneMasquee || 'Elles sont dans ta bibliothèque : « Utiliser dans ce trimestre » les ajoute à ce trimestre.');
@@ -2061,7 +2061,7 @@ window.confirmerImportCartouches = async function(donnees) {
 
     } catch (error) {
         console.error('Erreur lors de l\'import:', error);
-        alert('❌ Erreur lors de l\'import.\n' + error.message);
+        alert('Erreur lors de l\'import.\n' + error.message);
     }
 };
 

@@ -979,7 +979,7 @@ async function _diagnostiquerModeleCours() {
         const objets = parCode[code]
             .map(c => ({ c, score: totalScore(c.id) }))
             .sort((a, b) => b.score - a.score);
-        const marqueur = objets.length > 1 ? ' ⚠️ DOUBLON' : '';
+        const marqueur = objets.length > 1 ? ' DOUBLON' : '';
         rapport.push(`${code} : ${objets.length} objet(s)${marqueur}`);
         objets.forEach(({ c, score }, i) => {
             const s = scores[c.id] || {};
@@ -991,7 +991,7 @@ async function _diagnostiquerModeleCours() {
     });
 
     if (orphelins.length) {
-        rapport.push(`⚠️ coursId orphelins (référencés par des données mais absents de 'cours') : ${orphelins.length}`);
+        rapport.push(`coursId orphelins (référencés par des données mais absents de 'cours') : ${orphelins.length}`);
         orphelins.forEach(id => rapport.push(`  ${id} | score ${totalScore(id)}`));
     }
 

@@ -284,7 +284,7 @@ const TOOLTIPS = {
     'cn-prod-type':
         'Portfolio (conteneur d\'artefacts pondéré — ta pratique décide lesquels comptent), Artefact (production à l\'intérieur d\'un portfolio) ou Travail (évaluation indépendante).',
     'cn-prod-activite':
-        'Ce champ porte le nom de l\'activité pédagogique associée à cette production. Clique sur ✏\ufe0f pour modifier. En approche par compétences, une activité évaluée vise un apprentissage lié à la compétence du cours, pas un comportement (participation, présence).',
+        'Ce champ porte le nom de l\'activité pédagogique associée à cette production. Clique sur le crayon pour modifier. En approche par compétences, une activité évaluée vise un apprentissage lié à la compétence du cours, pas un comportement (participation, présence).',
     'cn-prod-grille':
         'Ce menu associe une grille d\'évaluation à cette production : elle définit les critères utilisés lors de la correction. En approche par compétences, l’évaluation est généralement individuelle : dans un travail d’équipe, distingue si possible la contribution de chaque personne.',
     'cn-prod-objectif':
@@ -443,7 +443,7 @@ const TOOLTIPS = {
     'eval-profil-rapide':
         'Ouvre le profil de l\'étudiant·e dans un nouvel onglet. Pratique pour consulter l\'historique sans perdre l\'évaluation en cours.',
     'eval-btn-regenerer-retro':
-        'Regénère la rétroaction à partir de la cartouche actuelle et des niveaux sélectionnés. ⚠️ Écrase les modifications manuelles du texte.',
+        'Regénère la rétroaction à partir de la cartouche actuelle et des niveaux sélectionnés. Attention : écrase les modifications manuelles du texte.',
     'eval-affichage-note-choix':
         'Choisit le format affiché dans la rétroaction : note chiffrée (ex. 78\u00a0%) ou niveau de performance (lettre, ex. M).',
 
@@ -583,7 +583,7 @@ const TOOLTIPS = {
     'tdb-trajectoires-mesure':
         'Note finale : la note globale par production (champ « Note chiffrée » de l\'évaluation, /100). Habiletés : moyenne des critères cochés (niveaux IDME convertis en %) ; coche un seul critère pour isoler une habileté, combine-les pour une vue d\'ensemble. En mode Habiletés, les lignes pointillées et les lettres des niveaux dans la marge droite viennent de l\'échelle de tes évaluations (la plus fréquente, si elles n\'ont pas toutes la même). Le mode Note finale n\'en affiche pas : une note en pourcentage ne se situe pas dans une échelle de niveaux.',
     'tdb-trajectoires-etudiant':
-        'Sélectionne un·e étudiant·e pour mettre sa courbe en relief, puis clique sur 👤 pour ouvrir son profil.',
+        'Sélectionne un·e étudiant·e pour mettre sa courbe en relief, puis clique sur « Voir le profil » pour ouvrir son profil.',
     'tdb-trajectoires-mediane':
         'La ligne foncée avec losanges = score médian du groupe par production (50\u00a0% des étudiant·es au-dessus, 50\u00a0% en dessous). La bande grise = écart interquartile (Q25 à Q75) : elle couvre les 50\u00a0% d\'étudiant·es au centre ; plus la bande est étroite, plus le groupe est homogène. Les étudiant·es marqué·es inactif·ves ou abandon sont retiré·es du calcul de la médiane et de la bande.',
     'tdb-trajectoires-sans-jetons':
@@ -747,7 +747,7 @@ const TOOLTIPS = {
     'planif-cloner':
         'Crée une copie INDÉPENDANTE de ce bloc : la modifier ne touchera pas l\'original. Raccourci : ⌥ en glissant le bloc, ou ⌘D.',
     'planif-cloner-lie':
-        'Crée un CLONE lié : titre, durée et type se propagent entre toutes ses instances, et un 🧬 apparaît sur chacune. Raccourci : ⇧⌥ en glissant, ou ⇧⌘D. Réservé aux blocs simples — une séquence ou une leçon se copie toujours à l\'indépendant.',
+        'Crée un CLONE lié : titre, durée et type se propagent entre toutes ses instances, et l\'icône de clone apparaît sur chacune. Raccourci : ⇧⌥ en glissant, ou ⇧⌘D. Réservé aux blocs simples — une séquence ou une leçon se copie toujours à l\'indépendant.',
     'planif-detacher-clone':
         'Rend le bloc sélectionné indépendant de son original : il cesse de le suivre, et l\'original cesse de le suivre. Rien n\'est supprimé et son contenu ne change pas — décloner arrête ce qui se propagerait ensuite, sans défaire ce qui s\'est déjà propagé. Sur l\'original, ce sont tous ses clones qui deviennent indépendants.',
     'planif-supprimer-noeud':

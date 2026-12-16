@@ -421,7 +421,7 @@ async function afficherAssistantMigrationCategories() {
     const modalHTML = `
         <div id="modal-migration-categories" class="modal-overlay" style="display: flex; align-items: center; justify-content: center; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999;">
             <div class="modal-contenu" style="background: var(--surface-conteneur, #162c36); border-radius: var(--radius-grand); max-width: 700px; width: 95%; max-height: 80vh; overflow: auto; padding: 24px;">
-                <h3 style="margin-top: 0; color: var(--accent-primaire);">🔄 Migration des catégories</h3>
+                <h3 style="margin-top: 0; color: var(--accent-primaire);">Migration des catégories</h3>
                 <p style="color: var(--gris-fonce); margin-bottom: 20px;">
                     <strong>${sansCategorie.length}</strong> production(s) n'ont pas encore de catégorie assignée.
                     Assignez-leur une catégorie pour activer le calcul Sélection/Obligatoires.
@@ -453,7 +453,7 @@ async function afficherAssistantMigrationCategories() {
                 <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--gris-clair);">
                     <button type="button" data-action="fermerModalMigration" class="btn btn-annuler">Annuler</button>
                     <button type="button" data-action="sauvegarderMigrationCategories" class="btn btn-confirmer">
-                        💾 Sauvegarder
+                        Sauvegarder
                     </button>
                 </div>
             </div>

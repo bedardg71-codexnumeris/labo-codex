@@ -147,9 +147,9 @@ for (const [largeur, hauteur] of [[1180, 820], [820, 1180]]) {
         b = await lireBulle(page);
         expect(b.confirme, 'après « Reprendre », la première bulle ne confirme rien').toBe('');
         expect(b.gestes.map((g) => g.consigne)).toEqual([false, true]);
-        await ligneFaite(page, 'Touche le badge 🎯', false);
+        await ligneFaite(page, 'Touche le badge cible', false);
         await carte(page, () => document.querySelector('[id="planif-bL"] .planif-badge-objectif').click());
-        await ligneFaite(page, 'Touche le badge 🎯');
+        await ligneFaite(page, 'Touche le badge cible');
         await carte(page, () => { document.activeElement && document.activeElement.blur(); window.planificationCarte.definirObjectifsLecon('planif-bL', ['Repérer les procédés d’un incipit']); });
 
         // 5. La confirmation revient (l'étape 4 a été faite pendant ce passage) ; glisser, ouvrir, cocher.

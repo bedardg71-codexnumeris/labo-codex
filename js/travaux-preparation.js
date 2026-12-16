@@ -2449,7 +2449,7 @@
                 if (imgSrc) {
                     html += `<img src="${imgSrc}" alt="">`;
                 } else {
-                    html += `<span style="font-size:1.2rem; display:flex; align-items:center; justify-content:center; height:100%;">${f.estPDF ? '&#x1F4C4;' : '&#x1F5BC;'}</span>`;
+                    html += `<span style="font-size:1.2rem; display:flex; align-items:center; justify-content:center; height:100%;">${f.estPDF ? '<span class="icone-inline icone-inline--seule icone-inline--document" aria-hidden="true"></span>' : '<span class="icone-inline icone-inline--seule icone-inline--image" aria-hidden="true"></span>'}</span>`;
                 }
                 html += '</div>';
             });
