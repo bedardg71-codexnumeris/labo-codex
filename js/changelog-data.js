@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.278 (16 déc. 2026 : demandes n° 149 à 158, réunies à l'assemblage du 16 déc.)
-            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.278.0 » ; ligne des traces validée par Grégoire le 16 déc. à 12 h 20 (Toronto). À valider avant la mise en ligne.
+            // Titre et sept lignes proposés par le fil « Assembler la version 1.278.0 », validés par Grégoire le 16 déc. 2026 à 13 h 28 (Toronto) : « Oui, en ligne si vert ».
             version: '1.278',
             couleur: 'vert',
             titre: 'Forces et défis lus critère par critère, et un nouveau jeu de tampons',

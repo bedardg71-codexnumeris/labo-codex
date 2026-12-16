@@ -2,8 +2,8 @@
 
 Écrit le 16 déc. 2026 vers 13 h (Toronto) par le fil « Assembler la version 1.278.0 » (Opus). Réunion, release et Vitest faits dans le nuage ; le Mac joue le balayage et le verdict sous WebKit.
 
-Nouvelles 1.278 (titre et sept lignes, `js/changelog-data.js`) : PROPOSÉES, à valider par Grégoire.
-Feu vert de mise en ligne : pas encore donné (voir la section « Lancement », ajoutée seulement s'il le donne).
+Nouvelles 1.278 (titre et sept lignes, `js/changelog-data.js`) : VALIDÉES telles que proposées (Grégoire, 16 déc. 13 h 28, carte « Oui, en ligne si vert », qui disait que ce oui valide les Nouvelles).
+Feu vert de mise en ligne : **OUI, en ligne si vert** (Grégoire, 16 déc. 13 h 28 Toronto, carte de décision du fil).
 
 **Le verdict se joue AU PREMIER PLAN de la session, un demi-morceau à la fois, jamais en tâche de fond.** Leçon de la 1.277 : balayage + verdict = DEUX redémarrages (le balayage mange ~23 points de mémoire). Si la garde de mémoire refuse un morceau, pousse le rapport et arrête-toi en le disant (reprise après redémarrage, sommet inchangé).
 
@@ -24,3 +24,7 @@ Contenu, réuni dans le nuage sur `assemblage/1.278.0-2026-12-16` (sommet : le s
 
 6. MISE EN LIGNE, seulement si la section « Lancement » dit OUI et que le verdict est vert (aucun rouge hors base ni hors délégation) : `main` avance EN RAPIDE sur le sommet de la branche d'assemblage (`git push origin assemblage/1.278.0-2026-12-16:main`, jamais de force) ; vérifie que Netlify publie le déploiement de production de ce sha, que `version.json` servi dit 1.278.0 et que `/lc/e` répond (réécriture vers Plausible) ; écris le RELAIS (`RELAIS.md`) et le rapport final sur `main`. Puis les demandes n° 149 à 158 : si GitHub ne les marque pas fusionnées, commentaire « réunie dans la 1.278.0 », puis les fermer. Un rouge hors délégation : RIEN ne part, rapport poussé, arrêt.
 ```
+
+## Lancement
+
+16 déc. 2026, 13 h 28 (Toronto) : Grégoire choisit « Oui, en ligne si vert ». La section 6 s'applique. Sommet de lancement : le commit qui ajoute cette section. Deux redémarrages du Mac : avant le balayage, puis avant le verdict (pousse le rapport du balayage et arrête-toi en le disant ; la reprise joue le verdict seul, sommet inchangé).
