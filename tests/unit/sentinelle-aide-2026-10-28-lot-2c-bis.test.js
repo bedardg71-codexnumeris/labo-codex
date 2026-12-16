@@ -232,11 +232,16 @@ describe('#1152 lot 2c bis · ce que les entrées affirment, lu dans le code', (
 
     it('le seuil de défi, la fenêtre et la progression sont les défauts du code et de l\'écran', () => {
         const defi = pct(null, 'defiSpecifique');
+        // ↻ 27 nov. 2026 (fiche 7 du lot « Suivi ») : le seuil de défi part du seuil de maîtrise de l'échelle.
+        // ↻ 1.278 (lot C des traces, C-A3 et C-A4 validés par Grégoire le 16 déc. 2026) : seul l'IPB (suivi-apprentissage)
+        // nomme encore ce réglage ; le profil et les patterns disent la règle du dernier niveau.
+        expect(texteDe('suivi-apprentissage')).toContain('« Seuil de défi spécifique » (au départ, le seuil de maîtrise de ton échelle');
+        expect(texteDe('profil-etudiant')).toContain('classe chaque critère du cours par son dernier niveau');
+        expect(texteDe('patterns')).toContain('un critère est un défi quand son dernier niveau est sous le seuil minimal de réussite de l\'échelle');
         for (const id of ['profil-etudiant', 'patterns', 'suivi-apprentissage']) {
-            // ↻ 27 nov. 2026 (fiche 7 du lot « Suivi ») : le seuil de défi part du seuil de maîtrise de l'échelle.
-            expect(texteDe(id), id).toContain('« Seuil de défi spécifique » (au départ, le seuil de maîtrise de ton échelle');
             expect(texteDe(id), id).not.toContain(`(${defi} % par défaut`);
         }
+        for (const id of ['profil-etudiant', 'patterns']) expect(texteDe(id), id).not.toContain('Seuil de défi spécifique');
         // 30 oct. 2026 : les champs n'ont plus de `value` en dur ; `preferences-v2.js` les remplit depuis la source.
         const fenetre = pct(null, 'nombreProductionsAnalyse') / 100;
         const progression = pct(null, 'progressionArtefacts');

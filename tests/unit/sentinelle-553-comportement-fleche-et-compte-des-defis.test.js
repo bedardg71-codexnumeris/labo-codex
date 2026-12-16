@@ -138,15 +138,20 @@ describe('#553 · comportement (a) — la flèche de direction d\'un critère «
    ============================================================================================= */
 describe('#553 · comportement (b) — deux critères « Français… » ont chacun leur compte d\'élèves en défi', () => {
 
-    // Ce que rend maintenant le producteur (prouvé dans l'autre sentinelle #553) : une clé par critère, entière.
-    const MOYENNES = {
-        2000001: { francaisoral: 0.10, francaisecrit: 0.20, comprehension: 0.90 },   // Alice : les deux en défi
-        2000002: { francaisoral: 0.30, francaisecrit: 0.90, comprehension: 0.90 }    // Boréal : l'oral seulement
+    // ↻ Lot C des traces (1.278, 16 déc. 2026) : le compte lit les défis de l'objet suivi (`diagnostiquerForcesChallenges`,
+    // mode « critères »), une entrée par critère sous sa clé entière (`cleCritere`), et non plus une moyenne comparée au
+    // seuil de défi. Le lecteur réel de bout en bout est dans sentinelle-traces-lot-c-depistage-1-278.test.js (B-INT).
+    const DEFIS = {
+        2000001: ['francaisoral', 'francaisecrit'],   // Alice : les deux en défi
+        2000002: ['francaisoral']                     // Boréal : l'oral seulement
     };
+    const modesDemandes = [];
     const GLOBAUX = {
         determinerNiveauRaiPedagogique: () => ({ niveau: 2, pattern: 'Stable', label: 'x' }), calculerTousLesIndices: () => ({ A: 100, C: 100, P: 80 }),
-        calculerMoyennesCriteres: (da) => MOYENNES[da] || null, obtenirGrilleReferenceDepistage: () => null, libelleNiveauSOLO: () => '',
-        obtenirSeuil: (n) => ({ defiSpecifique: 0.70 }[n] || 0.7), calculerProgressionArtefacts: () => null, anonymiserTexteRetroaction: (t) => t
+        diagnostiquerForcesChallenges: (da, options) => { modesDemandes.push(options && options.mode); return { defis: (DEFIS[da] || []).map(cle => ({ cle })) }; },
+        calculerMoyennesCriteres: () => { throw new Error('le compte « en défi » ne lit plus les moyennes'); },
+        obtenirGrilleReferenceDepistage: () => null, libelleNiveauSOLO: () => '',
+        obtenirSeuil: () => { throw new Error('le compte « en défi » ne lit plus le seuil de défi'); }, calculerProgressionArtefacts: () => null, anonymiserTexteRetroaction: (t) => t
     };
 
     function caseCritere(nom) {
@@ -171,5 +176,7 @@ describe('#553 · comportement (b) — deux critères « Français… » ont cha
         expect(oral.compte.textContent).toBe('— 2/2 en défi');
         expect(ecrit.compte.textContent).toBe('— 1/2 en défi');
         expect(comp.compte.textContent).toBe('');
+        // Les cases sont des critères : le compte demande le mode « critères », même en « Par standards ».
+        expect(modesDemandes).toEqual(['criteres', 'criteres']);
     });
 });

@@ -104,29 +104,16 @@ describe('#817 · le seuil force/défi n\'a qu\'une source, et la couleur ne peu
         expect(fautifs, 'le seuil résiduel de #817 est revenu en dur').toEqual([]);
     });
 
-    it('3. une SEULE branche rend le vert dans chaque fonction de couleur, et c\'est celle du seuil', () => {
-        const cas = [
-            { fichier: BADGES, fonction: 'obtenirCouleurBadge' }
-        ];
-        for (const { fichier, fonction } of cas) {
-            const corps = corpsDeLaFonction(lireCode(fichier), fonction);
-            const branchesVertes = corps.match(/if\s*\([^)]*\)\s*return\s*'var\(--vert-succes\)'/g) || [];
-            expect(
-                branchesVertes.length,
-                `${fonction} rend le vert par ${branchesVertes.length} branches : une couleur peut désormais contredire son étiquette`
-            ).toBe(1);
-            expect(
-                branchesVertes[0],
-                `${fonction} rend le vert sur autre chose que le seuil de force`
-            ).toMatch(/score\s*>=\s*seuilForce/);
-        }
-    });
-
-    it('4. « Force » et « Défi » se départagent au même seuil, lu dans la source', () => {
-        expect(
-            lireCode(BADGES),
-            'les badges de critères ne lisent plus la source'
-        ).toMatch(/const\s+seuilForce\s*=\s*obtenirSeuil\(\s*['"]defiSpecifique['"]\s*\)/);
+    // ↻ 1.278 (lot C des traces, 16 déc. 2026) : les cas 3 et 4 tenaient la couleur et le départage des badges de
+    // « Forces et défis » sur UN seuil en % (`obtenirCouleurBadge`, `seuilForce`). L'onglet ne lit plus de seuil en % :
+    // il situe le dernier niveau de chaque critère entre les deux repères de l'échelle (js/pratiques/objet-suivi.js).
+    // Ce que #817 voulait reste tenu, autrement : plus AUCUNE copie du seuil dans le fichier des badges.
+    it('3-4. « Forces et défis » ne départage plus par un seuil en % : ni `seuilForce`, ni lecture du seuil de défi', () => {
+        const code = sansCommentaires(lireCode(BADGES));
+        expect(code).not.toMatch(/seuilForce|obtenirCouleurBadge/);
+        expect(code).not.toMatch(/obtenirSeuil\(\s*['"]defiSpecifique['"]\s*\)/);
+        expect(sansCommentaires(lireCode('js/profil-forces-defis.js'))).not.toMatch(/obtenirSeuil|defiSpecifique/);
+        expect(sansCommentaires(lireCode('js/pratiques/objet-suivi.js'))).not.toMatch(/obtenirSeuil|defiSpecifique/);
     });
 
     it('5. aucun libellé « seuil force : N % » ne recopie un nombre en dur — le titre du diagnostic par critère, jamais affiché, est parti avec #824', () => {

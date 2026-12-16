@@ -92,6 +92,7 @@ describe('#542 pas 4 · le SOLO d\'un critère vient du champ configuré', () =>
         const trimestres = lireCodeSansCommentaires('js/trimestres.js');
         const calculs = lireCodeSansCommentaires('js/profil-etudiant-calculs.js');
 
+        // ↻ 1.278 (lot C des traces) : dans calculs, ce défaut se lit dans `_fondationEnDifficulte` (le palier 3 du RàI).
         expect(calculs, 'calculerIPB ne lit plus `niveauSOLO` avec son défaut')
             .toMatch(/c\.niveauSOLO\s*\|\|\s*'multistructurel'/);
         expect(trimestres, 'l\'export n\'applique pas le même défaut que calculerIPB')

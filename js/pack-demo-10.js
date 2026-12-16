@@ -8,6 +8,13 @@
  * les notes et niveaux des évaluations sont ceux que le moteur calcule (#1335, 14 déc. 2026 : 54 sur 101 réécrits,
  *   tests/unit/demo-notes-du-moteur-1335.test.js) ; version du pack NON montée non plus : une démo déjà installée
  *   garde ses anciennes notes jusqu'à « Remettre la démo à neuf »
+ * 16 déc. 2026 (1.278, lot C des traces ; décision de Grégoire, 11 h 25) : sur la dernière copie de Suricate Loyal
+ *   (Évaluation terminale), Nuance passe de « D » à « I » : le nouveau « Forces et défis » lit le dernier niveau, et le
+ *   parcours « Découvrir » nomme la nuance comme son défi principal. Rigueur et Plausibilité y passent de « D » à « M »
+ *   (ses niveaux de l'Artefact 9) : sans cela, sa note du cours passait sous le seuil minimal (65) et, avec un critère de
+ *   fondation en défi, Loyal montait au niveau 3, alors que le parcours le dit au niveau 2. Commentaires des cartouches
+ *   et note du moteur (69,3 D → 66,5 D). Version du pack NON montée : une démo déjà installée garde l'ancienne copie
+ *   jusqu'à « Remettre à neuf ».
  * Source : données réelles A2025 anonymisées
  *
  * 10 étudiants • 11 productions • 101 évaluations • 313 présences
@@ -6348,21 +6355,21 @@ const PACK_DEMARRAGE = {
         {
           "critereId": "CR1759529458633",
           "critereNom": "Rigueur",
-          "niveauSelectionne": "D",
+          "niveauSelectionne": "M",
           "retroaction": "",
           "ponderation": 20
         },
         {
           "critereId": "CR1759529476784",
           "critereNom": "Plausibilité",
-          "niveauSelectionne": "D",
+          "niveauSelectionne": "M",
           "retroaction": "",
           "ponderation": 10
         },
         {
           "critereId": "CR1759529494819",
           "critereNom": "Nuance",
-          "niveauSelectionne": "D",
+          "niveauSelectionne": "I",
           "retroaction": "",
           "ponderation": 25
         },
@@ -6374,9 +6381,9 @@ const PACK_DEMARRAGE = {
           "ponderation": 30
         }
       ],
-      "noteFinale": 69.3,
+      "noteFinale": 66.5,
       "niveauFinal": "D",
-      "retroactionFinale": "Production : Rédaction finale\nObjectif : Démontrer ta capacité à développer une analyse littéraire structurée, argumentée et bien écrite.\nTâche : Rédiger une analyse littéraire à partir de ton plan détaillé.\n\nBonjour Suricate !\n\nLa rédaction est une étape terminale où il faut développer des paragraphes structurés, intégrer des preuves avec fluidité et assurer la progression logique des idées. Il s'agit ici de transformer ton plan détaillé en analyse littéraire complète. Ce moment est l'aboutissement de tout ton travail préparatoire.\n\nVoici quelques observations :\n\nStructure (D) : L'analyse présente une structure de base, cependant certains éléments restent à développer. L'hypothèse d'objectif et les mécanismes littéraires utilisés pour l'atteindre sont identifiés mais traités de façon isolée. Ainsi, les parties du texte sont présentes mais peu reliées entre elles. De même, la transition logique entre les paragraphes manque de clarté.\n\nRigueur (D) : L'analyse présente plusieurs éléments à observer, cependant les procédés littéraires devraient être plus nombreux. L'explication de leurs effets reste parfois générale. Ainsi, les mécanismes littéraires ne sont que partiellement reliés à l'objectif de communication. De même, le vocabulaire spécifique à l'analyse littéraire est présent mais pourrait être plus précis.\n\nPlausibilité (D) : Quelques citations pertinentes appuient l'analyse, mais elles pourraient être plus nombreuses ou plus ciblées. Leur contextualisation dans l'œuvre reste partielle. L'intégration des citations dans les phrases manque parfois de fluidité. Les liens entre ces preuves et l'argumentation pourraient être plus explicites.\n\nNuance (D) : L'analyse commence à dépasser le niveau descriptif, cependant les interprétations pourraient être plus développées. Quelques déductions sont présentes, mais restent près du sens littéral. La compréhension du texte s'approfondit parfois, mais les inférences demeurent limitées. De même, les significations sous-jacentes sont parfois perçues, mais peu expliquées.\n\nFrançais écrit (E) : Ta rédaction contient 5 erreurs de français pour 609 mots. Tu fais en moyenne 1 erreur à chaque 122 mots. En prévision de l'EUF, ce ratio est excellent. La plupart des erreurs concernent la construction syntaxique (sujet, prédicat, complément de phrase ou autres compléments) ou l'accord du verbe (accord avec le sujet, conjugaison, etc.). Il arrive que certaines phrases sont incomplètes ou confuses, ou encore que le lien entre le verbe et son sujet soit erroné. Vérifie que chaque phrase a bien un sujet et un verbe (et parfois un complément) en les identifiant dans l'interligne. Assure-toi qu'il n'y a pas trop de compléments (ce qui pourrait rendre la phrase confuse). Vérifie également la conjugaison et l'accord des verbes en utilisant des tableaux de conjugaison.\n\nLe niveau global de cette production est : D.",
+      "retroactionFinale": "Production : Rédaction finale\nObjectif : Démontrer ta capacité à développer une analyse littéraire structurée, argumentée et bien écrite.\nTâche : Rédiger une analyse littéraire à partir de ton plan détaillé.\n\nBonjour Suricate !\n\nLa rédaction est une étape terminale où il faut développer des paragraphes structurés, intégrer des preuves avec fluidité et assurer la progression logique des idées. Il s'agit ici de transformer ton plan détaillé en analyse littéraire complète. Ce moment est l'aboutissement de tout ton travail préparatoire.\n\nVoici quelques observations :\n\nStructure (D) : L'analyse présente une structure de base, cependant certains éléments restent à développer. L'hypothèse d'objectif et les mécanismes littéraires utilisés pour l'atteindre sont identifiés mais traités de façon isolée. Ainsi, les parties du texte sont présentes mais peu reliées entre elles. De même, la transition logique entre les paragraphes manque de clarté.\n\nRigueur (M) : L'analyse comprend de nombreux éléments pertinents à observer, et les procédés littéraires sont aussi clairement identifiés et bien expliqués. Les effets de ces procédés sont bien reliés aux mécanismes littéraires, qui soutiennent efficacement l'objectif de communication. Le vocabulaire spécifique à l'analyse littéraire est utilisé avec précision et régularité.\n\nPlausibilité (M) : Les citations sont pertinentes et soutiennent efficacement l'analyse. Elles sont bien contextualisées dans l'œuvre et s'intègrent avec fluidité dans les phrases. Les liens entre ces preuves et l'argumentation sont clairement établis, ce qui rend l'analyse convaincante. Les interprétations découlent logiquement des preuves citées.\n\nNuance (I) : L'analyse des éléments observés demeure au niveau descriptif. Ainsi, les observations se limitent à décrire le contenu apparent du texte, sans proposer d'interprétations. Les déductions sont absentes ou restent superficielles. Le texte est abordé de manière plutôt littérale, sans chercher à en comprendre les significations plus profondes.\n\nFrançais écrit (E) : Ta rédaction contient 5 erreurs de français pour 609 mots. Tu fais en moyenne 1 erreur à chaque 122 mots. En prévision de l'EUF, ce ratio est excellent. La plupart des erreurs concernent la construction syntaxique (sujet, prédicat, complément de phrase ou autres compléments) ou l'accord du verbe (accord avec le sujet, conjugaison, etc.). Il arrive que certaines phrases sont incomplètes ou confuses, ou encore que le lien entre le verbe et son sujet soit erroné. Vérifie que chaque phrase a bien un sujet et un verbe (et parfois un complément) en les identifiant dans l'interligne. Assure-toi qu'il n'y a pas trop de compléments (ce qui pourrait rendre la phrase confuse). Vérifie également la conjugaison et l'accord des verbes en utilisant des tableaux de conjugaison.\n\nLe niveau global de cette production est : D.",
       "optionsAffichage": {
         "description": true,
         "objectif": true,

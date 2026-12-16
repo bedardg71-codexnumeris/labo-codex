@@ -3378,7 +3378,7 @@ function genererSectionProgression(da) {
 
 
 // ⮕ #575 (lot 4 du plan SOLO) — `_obtenirNiveauxEtGradientSRPNF` A ÉTÉ REMPLACÉE
-// par `niveauxEtGradientDesEvaluations(da)` (`profil-etudiant-helpers.js`).
+// par `niveauxEtGradientDesEvaluations(da)` (`profil-etudiant-helpers.js`), elle-même retirée à la 1.278 avec les barres.
 //
 // Elle devinait l'échelle (`echelles.find(e => e.active) || echelles[0]`) et,
 // à défaut, repliait sur une table `I 0-64 / D 65-74 / M 75-84 / E 85-100`
@@ -3391,128 +3391,13 @@ function genererSectionProgression(da) {
 // Les deux consomment désormais le même helper — et lisent l'échelle des
 // ÉVALUATIONS de l'élève, pas une échelle « active » devinée.
 
-function _calculerMoyennesComparativesSRPNF(da) {
-    // Session C (#303) : mode comparatif retiré — couche unique (pratique active).
-    return {
-        moyennes: calculerMoyennesCriteres(da),
-        directionsPAN: calculerDirectionsCriteres(da)
-    };
-}
+// Lot C des traces (1.278, 16 déc. 2026) : `_calculerMoyennesComparativesSRPNF`, `_genererPointsBarreSRPNFNormal`,
+// `_genererBarreCritereSRPNF` et `_genererBlocForcesDefisSRPNF` (les barres de moyenne de l'onglet « Forces et défis »)
+// sont retirées. L'onglet est rendu par `ProfilForcesDefis.html(da)` (js/profil-forces-defis.js), sur l'objet suivi.
 
-// #529 — `cleCritere` et `criteresDeLaGrillePourAffichage` vivent dans
-// `profil-etudiant-helpers.js` (chargé avant ce module) : une seule règle de
-// normalisation pour le calcul ET l'affichage.
-
-function _genererPointsBarreSRPNFNormal(cle, score, directionsPAN) {
-    const pourcentage = Math.round(score * 100);
-    const direction = directionsPAN ? directionsPAN[cle] : null;
-    const symboleDirection = direction && direction.symbole ? direction.symbole : '';
-    return {
-        pointsHTML: `<div class="critere-point" style="left: ${Math.min(pourcentage, 100)}%;"></div>`,
-        valeursHTML: formaterPourcentage(pourcentage),
-        symbolesHTML: symboleDirection ? `<div style="position: absolute; left: ${Math.min(pourcentage, 100)}%; transform: translateX(-50%); top: -32px; font-size: 1.2rem; font-weight: bold; color: var(--gris-fonce);" title="${direction.interpretation}">${symboleDirection}</div>` : ''
-    };
-}
-
-function _genererBarreCritereSRPNF(critere, contexte) {
-    const { moyennes, directionsPAN, gradientCSS, messageEchelle } = contexte;
-    const cle = critere.cle;
-    const score = moyennes?.[cle];
-    // Pas de donnée => PAS DE BARRE. Surtout pas une barre à 0 % : « aucune
-    // évaluation sur ce critère » et « zéro sur ce critère » sont deux choses
-    // opposées, et l'élève lirait la seconde.
-    if (typeof score !== 'number' || isNaN(score)) return '';
-
-    // Session C (#303) : mode comparatif retiré — couche unique (pratique active).
-    const parties = _genererPointsBarreSRPNFNormal(cle, score, directionsPAN);
-    if (!parties) return '';
-    const { pointsHTML, valeursHTML, symbolesHTML } = parties;
-    return `
-        <div class="critere-container">
-            <div class="critere-header">
-                <span class="critere-nom" style="min-width: 120px;">${echapperHtml(critere.nom)}</span>
-                <span class="critere-valeur" style="margin-left: auto; font-weight: 600;">
-                    ${valeursHTML}
-                </span>
-            </div>
-            <div class="critere-barre-gradient" style="background: ${gradientCSS};"${
-                // #575 — sans échelle, le fond est neutre et la cause se lit au
-                // survol. Pas d'avertissement permanent : une barre sans repères
-                // n'est pas une panne.
-                messageEchelle ? ` title="${echapperHtml(messageEchelle)}"` : ''}>
-                ${symbolesHTML}
-                ${pointsHTML}
-            </div>
-        </div>
-    `;
-}
-
-function _genererBlocForcesDefisSRPNF(da) {
-    const { niveaux, gradientCSS, message: messageEchelle } = (typeof niveauxEtGradientDesEvaluations === 'function')
-        ? niveauxEtGradientDesEvaluations(da)
-        : { niveaux: [], gradientCSS: 'var(--gris-pale, #e9e9e9)', message: '' };
-    // Session C (#303) : mode comparatif retiré — couche unique (pratique active).
-    const moyennesCtx = _calculerMoyennesComparativesSRPNF(da);
-    const contexte = { ...moyennesCtx, gradientCSS, messageEchelle };
-
-    const barresHTML = criteresDeLaGrillePourAffichage()
-        .map(critere => _genererBarreCritereSRPNF(critere, contexte))
-        .join('');
-
-    const legendePositions = niveaux.map(n => ({ ...n, position: (n.min + n.max) / 2 }));
-    const legendeHTML = `
-        <div class="legende-idme-container">
-            ${legendePositions.map(item => `
-                <div class="legende-idme-item" style="left: ${item.position}%; color: ${echapperHtml(item.couleur)};">
-                    <span class="legende-idme-code">${echapperHtml(item.code)}</span>
-                    <span class="legende-idme-nom">${echapperHtml(item.nom)}</span>
-                </div>
-            `).join('')}
-        </div>
-    `;
-
-    if (!barresHTML || barresHTML.trim() === '') {
-        // ⚠ #806 — LE CHEMIN ÉTAIT FAUX, ET C'EST PIRE QU'UN MESSAGE ABSENT.
-        // « Conception → Pratiques de notation → Grille de référence pour le
-        // dépistage » était écrit ici en dur ; le réglage vit dans « Labo → Outils
-        // d'observation », section « Grille de critères pour le dépistage ».
-        // Rapporté par Grégoire le 9 septembre 2026 : il a cherché.
-        //
-        // ⫦ LA PHRASE N'EST PLUS ÉCRITE ICI. `diagnostiquerGrilleReferenceDepistage`
-        // (#550) la compose déjà, avec le bon chemin ET la cause exacte — trois
-        // causes distinctes qui ne demandent pas le même geste. Une phrase
-        // recopiée dans un deuxième fichier est une phrase qui divergera.
-        const lectureGrille = (typeof diagnostiquerGrilleReferenceDepistage === 'function')
-            ? diagnostiquerGrilleReferenceDepistage()
-            : { grille: null, raison: null, message: '' };
-        if (!lectureGrille.grille || lectureGrille.raison) {
-            return `
-                <div class="info-box info-box--attention" style="margin: 15px 0;">
-                    <div style="display: flex; gap: 10px; align-items: start;">
-                        <div style="flex: 1;">
-                            <strong style="color: var(--alerte-texte-attention); display: block; margin-bottom: 5px;">Configuration requise</strong>
-                            <p style="margin: 0; color: var(--alerte-texte-attention); font-size: 0.9rem; line-height: 1.5;">
-                                ${echapperHtml(lectureGrille.message || '')}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-        return `
-            <div class="info-box info-box--info" style="margin: 15px 0;">
-                <div style="display: flex; gap: 10px; align-items: start;">
-                    <div style="flex: 1;">
-                        <strong style="color: var(--alerte-texte-information); display: block; margin-bottom: 5px;">Aucune donnée disponible</strong>
-                        <p style="margin: 0; color: var(--alerte-texte-information); font-size: 0.9rem; line-height: 1.5;">
-                            Cet·te étudiant·e n'a pas encore d'évaluations complétées avec des critères correspondant à la grille de référence.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        `;
-    }
-    return barresHTML + legendeHTML;
+/** L'onglet « Forces et défis » : les trois listes de l'objet suivi (lot C, 1.278). */
+function _ongletForcesDefisHTML(da) {
+    return (window.ProfilForcesDefis && typeof window.ProfilForcesDefis.html === 'function') ? window.ProfilForcesDefis.html(da) : '';
 }
 
 function _genererGraphiqueCriteresHTML(da) {
@@ -3929,8 +3814,8 @@ function genererSectionPerformance(da) {
     const productions = obtenirDonneesSelonMode('productions') || [];
     const portfolio = productions.find(p => p.type === 'portfolio');
 
-    // Générer les barres SRPNF (indépendant du portfolio)
-    const barresSRPNF = _genererBarresSRPNF(da);
+    // L'onglet « Forces et défis » (indépendant du portfolio) : l'objet suivi, lot C de la 1.278.
+    const barresSRPNF = _ongletForcesDefisHTML(da);
 
     if (!portfolio) {
         return genererOngletsDeveloppement(da, {
@@ -4003,23 +3888,6 @@ function genererSectionPerformance(da) {
         ? ''
         : ` title="${echapperHtml(lectureNiveauGlobal.survol)}"`;
 
-    // Calculer moyennes des critères pour badges
-    const moyennes = calculerMoyennesCriteres(da);
-    const diagnostic = diagnostiquerForcesChallenges(moyennes);
-
-    // #817 — même seuil force/défi que le diagnostic par critère, lu dans la
-    // SSOT (`defiSpecifique`). Il valait 0.7125 en dur, comme dans
-    // profil-etudiant-diagnostics.js : deux copies d'un résidu, pas un réglage.
-    const seuilForce = obtenirSeuil('defiSpecifique');
-
-    // Fonction helper pour couleur du badge
-    const obtenirCouleurBadge = (score) => {
-        if (score >= seuilForce) return 'var(--vert-succes)'; // Vert - Force
-        if (score >= 0.60) return 'var(--btn-annuler)'; // Jaune - Défi modéré
-        if (score >= 0.50) return 'var(--orange-accent)'; // Orange - Défi important
-        return 'var(--rouge-erreur)'; // Rouge - Défi critique
-    };
-
     return `
         <!-- Détails des calculs (masqué par défaut) - AFFICHÉ EN HAUT -->
         <div id="details-calculs-performance-${da}" class="carte-info-toggle carte-info-note u-hide">
@@ -4056,12 +3924,7 @@ ${noteLue ? `
             <!-- Onglets Critères / Forces et défis (avril 2026 ; « Gestes cognitifs » retiré au lot A de la 1.275) -->
             ${genererOngletsDeveloppement(da, {
                 criteres: graphiqueCriteres,
-                forcesDefis: `
-                <div class="section-titre">Forces et défis parmi les critères</div>
-                <div style="margin: 20px 0;">
-                ${_genererBlocForcesDefisSRPNF(da)}
-                </div>
-                `
+                forcesDefis: barresSRPNF
             })}
 
     </div>

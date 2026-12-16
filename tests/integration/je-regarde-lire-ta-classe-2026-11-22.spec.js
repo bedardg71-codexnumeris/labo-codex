@@ -178,10 +178,14 @@ for (const [L, H] of TAILLES) {
         expect((await lireToute(page)).lignes.find((l) => l[0] === 'lieu')[1]).toBe(aPlat("Tu es dans « Suivi », à l'onglet « Interventions » " + t[5].lieuSuite));
         await expect(page.locator(`#etud-${TAPIR}`)).toBeChecked();
         await expect(page.locator('#interventionDate')).toHaveValue('2026-11-10');
-        // 1.8 : la fiche propose le niveau 2 et coche les quatre critères (ce que disent 1.5 et 1.6).
+        // 1.8 : la fiche propose le niveau 2 et coche les critères en défi (ce que disent 1.5 et 1.6).
+        // ↻ 1.278 (lot C des traces, 16 déc. 2026) : trois, plus quatre. Structure est à « D », le seuil minimal de réussite :
+        // « en progression », plus un défi (avant : sa moyenne 0,65 sous le seuil de défi 0,75).
+        // La bulle 6 dit « la fiche cochait les trois critères en défi » (C-P1, validé par Grégoire le 16 déc. 2026).
+        // Essai joué sous Chromium dans le nuage ; le verdict WebKit reste à l'assemblage.
         await expect(page.locator('#interventionNiveau')).toHaveValue('2');
         expect(await page.evaluate(() => [...document.querySelectorAll('#criteresCiblesContainer .critere-cible-cb:checked')].map((c) => c.value).sort()))
-            .toEqual(['Nuance', 'Plausibilité', 'Rigueur', 'Structure']);
+            .toEqual(['Nuance', 'Plausibilité', 'Rigueur']);
         await boutonDeBulle(page, REMPLIR).click();
         await bulleDit(page, { titre: t[5].titre, lieuSuite: null, lignes: t[5].puis.lignes }, 'bulle 6, après « Remplir »');
         await expect(page.locator('#interventionTitre')).toHaveValue(plan.titre);

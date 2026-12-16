@@ -161,8 +161,11 @@ describe('#575 B3+B4 · les cinq critères de Grégoire sont sortis de `interven
         // défaut d'assertion relevé au §4 de l'audit du 27 août sur #549 : une
         // sentinelle satisfaite par sa propre ligne d'ancrage ne prouve rien.
         const corps = sansCommentaires(src.slice(debut, src.indexOf('\n}', debut)));
-        expect(corps).toContain('calculerMoyennesCriteres(da)');
-        expect(corps).toContain("obtenirSeuil('defiSpecifique')");
+        // ↻ 1.278 (lot C des traces, 16 déc. 2026) : le compteur ne refait plus le calcul (moyenne contre seuil en %) ;
+        // il lit le même défi que la carte RàI et l'onglet « Forces et défis », sur les critères des copies.
+        expect(corps).toContain("diagnostiquerForcesChallenges(da, { mode: 'criteres' }).defis");
+        expect(corps).not.toContain('calculerMoyennesCriteres(');
+        expect(corps).not.toContain('obtenirSeuil(');
         // Les cases elles-mêmes sont bâties sur `grilleRef.criteres` :
         expect(src).toContain('grilleRef.criteres.map');
     });

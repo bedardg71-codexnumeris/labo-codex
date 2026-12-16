@@ -58,42 +58,15 @@ beforeAll(() => {
 
 describe('#529 Lot 3 · les critères affichés viennent de la grille', () => {
 
-    it('une grille de sciences donne SES critères, dans SON ordre', () => {
-        grilleRef = { id: 'G_SCI', criteres: [
-            { nom: 'Méthode' }, { nom: 'Résultats' }, { nom: 'Discussion' },
-            { nom: 'Analyse' }, { nom: 'Sources' }, { nom: 'Structure' },
-            { nom: 'Langue' }, { nom: 'Présentation' }
-        ] };
-        const criteres = win.criteresDeLaGrillePourAffichage();
-        expect(criteres.map(c => c.nom)).toEqual([
-            'Méthode', 'Résultats', 'Discussion', 'Analyse',
-            'Sources', 'Structure', 'Langue', 'Présentation'
-        ]);
-        // Huit critères, huit barres : la décision de Grégoire du 26 août.
-        expect(criteres).toHaveLength(8);
-    });
-
-    it('la clé d\'affichage est LA MÊME que celle du calcul', () => {
-        // Le calcul (`calculerMoyennesCriteres`) construit ses clés par
-        // minuscules + suppression des accents + suppression des espaces.
-        // Si l'affichage normalisait autrement, il chercherait des clés
-        // inexistantes et n'aurait aucun moyen de le dire.
-        expect(win.cleCritere('Français écrit')).toBe('francaisecrit');
-        expect(win.cleCritere('Plausibilité')).toBe('plausibilite');
-        expect(win.cleCritere('  Méthode   scientifique ')).toBe('methodescientifique');
-        expect(win.cleCritere(null)).toBe('');
-    });
-
-    it('sans grille de référence : aucun critère, et surtout aucun critère INVENTÉ', () => {
-        grilleRef = null;
-        expect(win.criteresDeLaGrillePourAffichage()).toEqual([]);
-        grilleRef = { id: 'G_VIDE', criteres: [] };
-        expect(win.criteresDeLaGrillePourAffichage()).toEqual([]);
-    });
-
-    it('un critère sans nom est écarté plutôt que rendu sous une clé vide', () => {
-        grilleRef = { id: 'G_TROUS', criteres: [{ nom: 'Méthode' }, { nom: '' }, null, { nom: 'Analyse' }] };
-        expect(win.criteresDeLaGrillePourAffichage().map(c => c.nom)).toEqual(['Méthode', 'Analyse']);
+    // ↻ 1.278 (lot C des traces, 16 déc. 2026) : trois cas lisaient `criteresDeLaGrillePourAffichage`, la liste des barres
+    // de « Forces et défis ». Les barres sont parties, la fonction avec elles : l'onglet liste TOUS les critères du cours
+    // par leur nom (`CriteresDuCours.lister`, QC4), sans passer par la grille de référence. Ce que ces cas tenaient
+    // (les critères de l'utilisateur, dans son ordre, aucun inventé, aucun nom vide) est tenu sur le nouveau lecteur par
+    // sentinelle-traces-lot-c-objet-suivi-1-278. Ici reste le constat du retrait, et l'ancre.
+    it('la liste des barres est partie avec les barres : ni la fonction, ni son export', () => {
+        expect(typeof win.criteresDeLaGrillePourAffichage).toBe('undefined');
+        expect(lire('js/profil-etudiant-helpers.js')).not.toMatch(/function criteresDeLaGrillePourAffichage/);
+        expect(typeof win.obtenirGrilleReferenceDepistage, 'le module est bien chargé').toBe('function');
     });
 
     it('ANCRE — la liste SRPNF littérale ne revient dans AUCUN des quatre blocs', () => {
@@ -102,7 +75,9 @@ describe('#529 Lot 3 · les critères affichés viennent de la grille', () => {
         const fichiers = [
             'js/profil-etudiant-sections-affichage.js',
             'js/profil-etudiant-diagnostics.js',
-            'js/profil-etudiant-calculs.js'
+            'js/profil-etudiant-calculs.js',
+            'js/profil-forces-defis.js',
+            'js/pratiques/objet-suivi.js'
         ];
         for (const f of fichiers) {
             const source = lire(f);

@@ -134,16 +134,17 @@ describe('#575 · les tables IDME et les échelles devinées ne reviennent pas',
         expect(code).toContain('couleurDuNiveau(art.niveau, art.echelleId)');
     });
 
-    it('les DEUX blocs de barres lisent l\'échelle des évaluations, par le MÊME calcul', () => {
-        // ⚠ Il y avait DEUX exemplaires de ce calcul, à deux lignes près —
-        // `_genererBarresSRPNF` (diagnostics) et `_obtenirNiveauxEtGradientSRPNF`
-        // (affichage). L'audit du 27 août n'avait relevé que le premier ; le
-        // second peint le bloc « Forces et défis ». C'est cette sentinelle qui a
-        // trouvé le second, en rougissant sur `nom: 'Incomplet'`.
+    // ↻ 1.278 (lot C des traces, 16 déc. 2026) : les deux blocs de barres de « Forces et défis » sont partis (trois
+    // listes, js/profil-forces-defis.js), et `niveauxEtGradientDesEvaluations` avec eux : plus personne ne dessine de
+    // dégradé d'échelle. Les deux cas qui l'exerçaient (fond neutre sans échelle, ordre des plages) partent avec elle.
+    // Ce que #575 interdisait reste interdit, et l'est aussi dans les deux fichiers neufs.
+    it('aucune table IDME ni dégradé recopié : dans les fichiers du profil, et dans ceux du nouveau « Forces et défis »', () => {
         for (const fichier of ['js/profil-etudiant-diagnostics.js',
-                               'js/profil-etudiant-sections-affichage.js']) {
+                               'js/profil-etudiant-sections-affichage.js',
+                               'js/profil-forces-defis.js',
+                               'js/pratiques/objet-suivi.js']) {
             const code = sansCommentaires(lire(fichier));
-            expect(code).toContain('niveauxEtGradientDesEvaluations(da)');
+            expect(code.length, fichier).toBeGreaterThan(1000);   // règle 10 : le fichier lu n'est pas vide
             // ⚠ La table IDME se reconnaît à un niveau COMPLET — code, nom ET
             // plage. Chercher « Incomplet » seul rougirait sur la catégorie de
             // tampons « Incertain / Incomplet / Inexact » de `diagnostics.js`,
@@ -154,51 +155,11 @@ describe('#575 · les tables IDME et les échelles devinées ne reviennent pas',
             expect(code).not.toMatch(/code: 'E', nom: 'Étendu', min: 85, max: 100/);
             // Et plus aucun calcul de dégradé recopié sur place.
             expect(code).not.toMatch(/gradientStops/);
+            if (!fichier.startsWith('js/profil-etudiant-')) expect(code, fichier).not.toMatch(/linear-gradient/);
         }
-        // `_obtenirNiveauxEtGradientSRPNF` n'existe plus du tout.
         expect(sansCommentaires(lire('js/profil-etudiant-sections-affichage.js')))
             .not.toMatch(/_obtenirNiveauxEtGradientSRPNF/);
-    });
-
-    it('sans échelle résolue : fond neutre et cause au survol, jamais un dégradé par défaut', () => {
-        const win = chargerScript('js/profil-etudiant-helpers.js', {
-            db: { getSync: (k, d) => (d !== undefined ? d : null), get: async () => null, set: async () => {}, setSync: () => {} },
-            cle: (k) => 'test_' + k,
-            obtenirPreference: () => null,
-            obtenirDonneesSelonMode: () => [],
-            obtenirEchelleResolue: () => null,
-            // `obtenirEchelleCommuneDesEvaluations` vit dans
-            // `profil-etudiant-calculs.js` : ici on la stubbe sur sa forme de
-            // retour documentée `{ echelle, raison, message }`, celle que tout le
-            // dépistage emploie depuis #542.
-            obtenirEchelleCommuneDesEvaluations: () => ({
-                echelle: null, raison: 'echelles-divergentes',
-                message: 'Les évaluations de cet élève désignent des échelles différentes.'
-            })
-        });
-        const sansEchelle = win.niveauxEtGradientDesEvaluations('111');
-        expect(sansEchelle.niveaux).toEqual([]);
-        expect(sansEchelle.gradientCSS).not.toMatch(/linear-gradient/);
-        expect(sansEchelle.message).toBeTruthy();
-    });
-
-    it('le dégradé suit l\'ordre des PLAGES, pas l\'ordre de saisie', () => {
-        // Rien n'oblige l'utilisateur à saisir ses niveaux dans l'ordre, et un
-        // ordre de saisie n'est pas un ordre de mérite.
-        const win = chargerScript('js/profil-etudiant-helpers.js', {
-            db: { getSync: (k, d) => (d !== undefined ? d : null), get: async () => null, set: async () => {}, setSync: () => {} },
-            cle: (k) => 'test_' + k,
-            obtenirPreference: () => null,
-            obtenirDonneesSelonMode: () => [],
-            obtenirEchelleResolue: () => null,
-            obtenirEchelleCommuneDesEvaluations: () => ({ raison: null, message: '', echelle: { id: 'E1', niveaux: [
-                { code: 'Z', nom: 'haut', min: 90, max: 100, couleur: '#333333' },
-                { code: 'W', nom: 'bas',  min: 0,  max: 89,  couleur: '#111111' }
-            ] } })
-        });
-        const lu = win.niveauxEtGradientDesEvaluations('111');
-        expect(lu.niveaux.map(n => n.code)).toEqual(['W', 'Z']);
-        expect(lu.gradientCSS.indexOf('#111111')).toBeLessThan(lu.gradientCSS.indexOf('#333333'));
+        expect(sansCommentaires(lire('js/profil-etudiant-helpers.js'))).not.toMatch(/function niveauxEtGradientDesEvaluations/);
     });
 
     it('le filtre de couleur est partagé, plus enfermé dans une fermeture', () => {
@@ -208,9 +169,8 @@ describe('#575 · les tables IDME et les échelles devinées ne reviennent pas',
         // Les deux consommateurs le prennent au lieu d'en écrire une copie.
         expect(sansCommentaires(lire('js/profil-etudiant-sections-affichage.js')))
             .toContain('const couleurSure = couleurCssSure;');
-        // `diagnostics.js` ne filtre plus lui-même : il prend le dégradé déjà
-        // construit — donc déjà filtré — par le helper partagé.
+        // ↻ 1.278 : le dégradé des barres est parti ; `couleurDuNiveau` reste le lecteur de couleur du helper.
         expect(sansCommentaires(lire('js/profil-etudiant-helpers.js')))
-            .toContain('couleur: couleurCssSure(n.couleur)');
+            .toContain('couleurCssSure(niveau.couleur)');
     });
 });

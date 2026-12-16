@@ -35,13 +35,17 @@ import { tranche, position } from './_helpers/tranche.js';
 
 const RACINE = path.resolve(process.cwd(), '..');
 
+// ↻ Lot C des traces (1.278, 16 déc. 2026) : forces et défis se lisent sur le NIVEAU RETENU du critère, devant les deux
+// seuils de l'échelle de la copie (`diagnostiquerForcesChallenges(da)`, l'objet suivi). L'échelle du banc porte donc ses
+// plages et ses seuils : « W » est un défi, « X » en progression, « Y » et « Z » des forces. Les moyennes par critère
+// (`calculerMoyennesCriteres`, que lit encore la Progression par critère) gardent leur clé : le nom normalisé entier.
 const ECHELLE = {
-    id: 'ECH_553', nom: 'Échelle W/X/Y/Z',
+    id: 'ECH_553', nom: 'Échelle W/X/Y/Z', seuilSuffisance: 'X', seuilMaitrise: 'Y',
     niveaux: [
-        { code: 'W', nom: 'Amorce', valeurCalcul: 10 },
-        { code: 'X', nom: 'Progression', valeurCalcul: 40 },
-        { code: 'Y', nom: 'Consolidé', valeurCalcul: 70 },
-        { code: 'Z', nom: 'Rayonnant', valeurCalcul: 90 }
+        { code: 'W', nom: 'Amorce', min: 0, max: 59, valeurCalcul: 10 },
+        { code: 'X', nom: 'Progression', min: 60, max: 69, valeurCalcul: 40 },
+        { code: 'Y', nom: 'Consolidé', min: 70, max: 84, valeurCalcul: 70 },
+        { code: 'Z', nom: 'Rayonnant', min: 85, max: 100, valeurCalcul: 90 }
     ]
 };
 
@@ -124,23 +128,23 @@ describe('#553 · le calcul : une clé par critère, son nom entier', () => {
         evaluationsCourantes = evaluations({
             'Protocole': 'Z', 'Mesures': 'Y', 'Analyse des résultats': 'Y', 'Discussion': 'Y', 'Qualité de la langue': 'W'
         });
-        const moyennes = win.calculerMoyennesCriteresRecents(DA);
+        const moyennes = win.calculerMoyennesCriteres(DA);
         expect(Object.keys(moyennes).sort()).toEqual(
             ['analysedesresultats', 'discussion', 'mesures', 'protocole', 'qualitedelalangue']);
         expect(moyennes.qualitedelalangue).toBeCloseTo(0.10, 5);
-        expect(win.diagnostiquerForcesChallenges(moyennes).principalDefi.nom).toBe('Qualité de la langue');
+        expect(win.diagnostiquerForcesChallenges(DA).principalDefi.nom).toBe('Qualité de la langue');
         expect(win.determinerCibleIntervention(DA).cible).toContain('Qualité de la langue');
     });
 
     it('deux critères « Français… » : oral 10 %, écrit 90 % — deux valeurs distinctes, et le 10 % est le défi principal', () => {
         grilleCourante = GRILLE_DEUX_FRANCAIS;
         evaluationsCourantes = evaluations({ 'Français oral': 'W', 'Français écrit': 'Z', 'Compréhension': 'Y' });
-        const moyennes = win.calculerMoyennesCriteresRecents(DA);
+        const moyennes = win.calculerMoyennesCriteres(DA);
         expect(moyennes.francaisoral).toBeCloseTo(0.10, 5);
         expect(moyennes.francaisecrit).toBeCloseTo(0.90, 5);
         expect(moyennes, 'la clé rabotée ne doit plus exister').not.toHaveProperty('francais');
 
-        const diagnostic = win.diagnostiquerForcesChallenges(moyennes);
+        const diagnostic = win.diagnostiquerForcesChallenges(DA);
         expect(diagnostic.principalDefi.nom).toBe('Français oral');
         expect(diagnostic.forces.map(f => f.nom)).toContain('Français écrit');
 
@@ -154,19 +158,19 @@ describe('#553 · le calcul : une clé par critère, son nom entier', () => {
     it('les mêmes, inversés : l\'ordre des critères dans la grille ne décide plus de rien', () => {
         grilleCourante = GRILLE_DEUX_FRANCAIS;
         evaluationsCourantes = evaluations({ 'Français oral': 'Z', 'Français écrit': 'W', 'Compréhension': 'Y' });
-        const moyennes = win.calculerMoyennesCriteresRecents(DA);
+        const moyennes = win.calculerMoyennesCriteres(DA);
         expect(moyennes.francaisoral).toBeCloseTo(0.90, 5);
         expect(moyennes.francaisecrit).toBeCloseTo(0.10, 5);
-        expect(win.diagnostiquerForcesChallenges(moyennes).principalDefi.nom).toBe('Français écrit');
+        expect(win.diagnostiquerForcesChallenges(DA).principalDefi.nom).toBe('Français écrit');
     });
 
     it('LE CAS VÉCU · « Français écrit » à 10 %, Structure et Rigueur à 70 % : défi principal « Français écrit », et la cible le vise', () => {
         grilleCourante = GRILLE_LITTERATURE;
         evaluationsCourantes = evaluations({ 'Structure': 'Y', 'Rigueur': 'Y', 'Français écrit': 'W' });
-        const moyennes = win.calculerMoyennesCriteresRecents(DA);
+        const moyennes = win.calculerMoyennesCriteres(DA);
         expect(moyennes.francaisecrit).toBeCloseTo(0.10, 5);
 
-        const diagnostic = win.diagnostiquerForcesChallenges(moyennes);
+        const diagnostic = win.diagnostiquerForcesChallenges(DA);
         expect(diagnostic.defis.map(d => d.nom), 'le critère de français ne doit plus être écarté').toContain('Français écrit');
         expect(diagnostic.principalDefi.nom).toBe('Français écrit');
 
@@ -174,8 +178,6 @@ describe('#553 · le calcul : une clé par critère, son nom entier', () => {
         expect(cible.cible).toContain('Français écrit');
         expect(cible.cible).not.toContain('Structure');
 
-        // `calculerMoyennesCriteres` (toutes les évaluations) suit la même règle que « récents ».
-        expect(win.calculerMoyennesCriteres(DA)).toHaveProperty('francaisecrit');
     });
 });
 

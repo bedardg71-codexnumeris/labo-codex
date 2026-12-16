@@ -199,11 +199,27 @@ export function completerSeuilsParDefaut(fauxWindow, cheminRelatifProjet) {
     fauxWindow.niveauAuDessusDuPlusHautSeuil = lectureDesSeuils.niveauAuDessusDuPlusHautSeuil;
 }
 
+/**
+ * Lot C des traces (1.278, 16 déc. 2026) — `js/profil-etudiant-calculs.js` lit l'objet suivi par `window.ObjetSuivi`
+ * (js/pratiques/objet-suivi.js) et la liste des critères du cours par `window.CriteresDuCours`
+ * (js/pratiques/criteres-du-cours.js), chargés avant lui par index.html. Les VRAIS, une fois par sandbox, quand le
+ * harnais charge les calculs du profil sans eux : sans cela, forces et défis seraient vides dans cent bancs pour une
+ * raison qui n'existe pas dans l'application. Les deux modules sont purs (ils ne posent que leur objet sur `window`).
+ */
+export function poserObjetSuiviParDefaut(fauxWindow, cheminRelatifProjet) {
+    if (!String(cheminRelatifProjet).endsWith('profil-etudiant-calculs.js')) return;
+    for (const [nom, fichier] of [['CriteresDuCours', 'js/pratiques/criteres-du-cours.js'], ['ObjetSuivi', 'js/pratiques/objet-suivi.js']]) {
+        if (fauxWindow[nom]) continue;
+        new Function('window', readFileSync(path.join(racineProjet, fichier), 'utf8'))(fauxWindow);
+    }
+}
+
 export function chargerScript(cheminRelatifProjet, globaux = {}, fauxWindowExistant = null) {
     const chemin = path.join(racineProjet, cheminRelatifProjet);
     const code = readFileSync(chemin, 'utf8');
 
     const fauxWindow = fauxWindowExistant || {};
+    poserObjetSuiviParDefaut(fauxWindow, cheminRelatifProjet);   // lot C des traces (voir plus haut)
 
     // #414 (8 août 2026) — le portillon d'attente de la DB.
     // `db.js` est le PREMIER script chargé par index.html : quand n'importe

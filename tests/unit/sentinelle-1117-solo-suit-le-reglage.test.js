@@ -292,7 +292,9 @@ describe('#1117 · D — les autres affichages de la complexité suivent ; le d�
 const DA = '2000001';
 const SEUILS = { defiSpecifique: 0.70, progressionArtefacts: 0.10, directionRisque: 0.05,
     'idme.insuffisant': 0.64, 'idme.developpement': 0.75, 'idme.maitrise': 0.85 };
-const ECHELLE = { id: 'EG', nom: 'IDME', seuilMaitrise: 'M', niveaux: [
+// ↻ Lot C des traces (1.278) : le seuil minimal de réussite est posé (« D ») — sans lui, un niveau sous la maîtrise serait
+// « sans repère » pour l'objet suivi et E.c n'aurait aucun défi à lire. L'IPB et les moyennes ne lisent pas ce seuil.
+const ECHELLE = { id: 'EG', nom: 'IDME', seuilSuffisance: 'D', seuilMaitrise: 'M', niveaux: [
     { code: 'I', nom: 'Insuffisant', min: 0, max: 64.99, valeurCalcul: '40' },
     { code: 'D', nom: 'En développement', min: 65, max: 74.99, valeurCalcul: '65' },
     { code: 'M', nom: 'Maîtrisé', min: 75, max: 84.99, valeurCalcul: '75' },
@@ -343,6 +345,7 @@ function monterDepistage(r, grille) {
     stubs.estCritereSurveilleParDepistage = win.estCritereSurveilleParDepistage;
     stubs.criteresSurveillesParDepistage = win.criteresSurveillesParDepistage;
     stubs.criteresSuiviFondations = win.criteresSuiviFondations;
+    stubs.etiquettesSOLOLuesParDepistage = win.etiquettesSOLOLuesParDepistage;   // lot C des traces : l'objet suivi lit le même réglage
     chargerScript('js/profil-etudiant-calculs.js', stubs, win);
     chargerPredicatsCopie(win);
     return win;
@@ -395,11 +398,20 @@ describe('#1117 · E — réglage désactivé : le dépistage et le suivi des fo
     it('E.c une grille toute « Aucun » choisie pour le dépistage : désactivé, des défis et un IPB ; activé, rien, comme avant', () => {
         const r = reglage(false);
         const win = monterDepistage(r, TOUT_AUCUN);
-        const d = win.diagnostiquerForcesChallenges(win.calculerMoyennesCriteres(DA));
-        expect(d.defis.map(c => c.nom)).toEqual(['Méthode', 'Nuance']);
+        // ↻ Lot C des traces (1.278) : le défi se lit sur le niveau retenu (l'objet suivi). « Méthode » est à « I », sous le
+        // seuil minimal : un défi. « Nuance » est à « D », entre les deux seuils : en progression (avant le lot C : un défi,
+        // sa moyenne 0,65 sous le seuil de 0,70).
+        const d = win.diagnostiquerForcesChallenges(DA);
+        expect(d.defis.map(c => c.nom)).toEqual(['Méthode']);
+        expect(d.progression.map(c => c.nom)).toEqual(['Nuance']);
         expect(win.identifierDefiSpecifique(DA).defi).toBe('Méthode');
         expect(win.calculerIPB(DA).criteresMulti).toEqual(['structure', 'rigueur', 'nuance', 'methode']);
         r.etat.actif = true;
+        // Activé : tous les critères sont « Aucun », le dépistage n'en lit aucun (#740) — ni défi, ni force.
+        const active = win.diagnostiquerForcesChallenges(DA);
+        expect(active.defis).toEqual([]);
+        expect(active.forces).toEqual([]);
+        expect(active.sansRepere.map(c => c.nom).sort()).toEqual(['Méthode', 'Nuance', 'Rigueur', 'Structure']);
         expect(win.calculerMoyennesCriteres(DA)).toBeNull();
         expect(win.identifierDefiSpecifique(DA)).toEqual({ defi: 'Aucun', score: null });
         expect(win.calculerIPB(DA)).toBeNull();

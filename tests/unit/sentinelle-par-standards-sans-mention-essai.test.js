@@ -37,8 +37,13 @@ describe('la mention « À l\'essai » de « Par standards » est retirée parto
     it('le mot « À l\'essai » ne s\'écrit plus dans aucun script qui dessine un écran (les Nouvelles mises à part)', () => {
         const motif = /À l[’']essai/;
         const sansCommentaires = (t) => t.replace(/<!--[\s\S]*?-->/g, '').split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).map((l) => l.replace(/\s\/\/ .*$/, '')).join('\n');
-        const vus = FICHIERS.filter((f) => f !== path.join('js', 'changelog-data.js') && motif.test(sansCommentaires(lire(f))));
+        // ↻ 1.278 (lot C des traces) : UNE exception nommée. Le nouveau « Forces et défis » porte la mention « À l'essai »,
+        // décision de Grégoire du 14 déc. 2026 (QC2 : « remplacer l'ancien pour tous, mention "à l'essai", pas de réglage »).
+        // Elle ne touche pas « Par standards » en tant que pratique : la promesse de ce banc tient.
+        const EXEMPTES = [path.join('js', 'changelog-data.js'), path.join('js', 'profil-forces-defis.js')];
+        const vus = FICHIERS.filter((f) => !EXEMPTES.includes(f) && motif.test(sansCommentaires(lire(f))));
         expect(vus).toEqual([]);
+        expect(lire(path.join('js', 'profil-forces-defis.js')).match(/À l[’']essai/g).length, 'une seule écriture, dans MOTS').toBe(1);
     });
 
     it('les cartes où « Par standards » se choisit ne portent plus de marque : la vue simple, les trois options de l\'assistant', () => {

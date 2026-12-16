@@ -183,8 +183,11 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(calculs).toMatch(/let _rapprochementParLeDebut = true;/);
         expect(calculs).toMatch(/return !!nomRef && _nomsDeCritereSeRepondent\(nomRef, nomEval\);/);
         expect(calculs).toContain('#739 : les points d\'abord, le\n * niveau sinon');
-        // La pondération ne sert qu'au second tri, à un point près.
-        expect(calculs).toMatch(/if \(Math\.abs\(b\.score - a\.score\) > 0\.01\) return b\.score - a\.score;\s*\/\/ Tri secondaire : par pondération[^\n]*\n\s*return b\.ponderation - a\.ponderation;/);
+        // ↻ 1.278 (lot C des traces, 16 déc. 2026) : le tri « au score, la pondération à un point près » est parti avec
+        // l'ancien « Forces et défis ». Le nouveau range par le rang du niveau, puis la pondération, puis le nom
+        // (`ObjetSuivi.classer`). L'entrée d'aide le dit depuis C-A5 (validé par Grégoire le 16 déc. 2026, 12 h 33,
+        // Toronto ; plans de travail/TEXTES-2026-12-16-traces-lot-C.md) : nom égal (`cleCritere`), SOLO et pondération lus ici.
+        expect(lire('js', 'pratiques', 'objet-suivi.js')).toMatch(/defis: de\(ETATS\.DEFI\)\.sort\(\(a, b\) => \(rang\(a\) - rang\(b\)\) \|\| parPoids\(a, b\) \|\| parNom\(a, b\)\)/);
         const defi = Math.round(parseFloat(lire('js', 'interpretation-config.js').match(/\bdefiSpecifique:\s*([0-9.]+)/)[1]) * 100);
         const champ = doc.getElementById('v2-seuil-defi');
         expect(champ.getAttribute('value')).toBeNull();   // 30 oct. 2026 : le défaut se lit à la source, le champ n'en porte plus de copie
@@ -192,9 +195,13 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         // ↻ 27 nov. 2026 (fiche 7 du lot « Suivi ») : le seuil de défi part du seuil de maîtrise de l'échelle ; les bornes restent celles du champ.
         expect(t).toContain(`« Seuil de défi spécifique » (au départ, le seuil de maîtrise de ton échelle, de ${champ.getAttribute('min')} à ${champ.getAttribute('max')} %`);
         expect(t).not.toContain(`(${defi} % par défaut`);
-        expect(t).toContain('par son nom, égal ou qui commence de même, sans tenir compte des accents, de la casse ni des espaces');
-        expect(t).toContain('il prend les points, le niveau à défaut');
-        expect(t).toContain('la pondération ne départage que deux critères de même score');
+        expect(calculs).toMatch(/grille\.criteres\.forEach\(\(c\) => \{ if \(c && c\.nom && !parCle\.has\(window\.cleCritere\(c\.nom\)\)\) parCle\.set\(window\.cleCritere\(c\.nom\), c\); \}\);/);
+        expect(t).toContain('Les forces et les défis se lisent sur tous les critères du cours, pas seulement sur ceux de cette grille');
+        expect(t).toContain('porte le même nom qu\'un critère de cette grille, sans tenir compte des accents, de la casse ni des espaces');
+        expect(t).toContain('le dépistage prend ici sa « Complexité SOLO » et sa pondération ; sinon, il les prend dans la grille de la copie');
+        expect(t).toContain('Entre deux défis de même niveau, le critère le plus pondéré est nommé en premier');
+        expect(t).toContain('L\'indice de persistance (IPB) lit encore les critères de cette grille');
+        expect(t).not.toContain('qui commence de même');
         // Le choix s'écrit au changement (lot E3) ; la création, par les libellés de l'écran.
         expect(doc.getElementById('v2-pref-grille-reference').getAttribute('data-on-change')).toBe('sauvegarderPreferencesV2');
         expect(t).toContain('le choix s\'écrit dès que tu le changes');

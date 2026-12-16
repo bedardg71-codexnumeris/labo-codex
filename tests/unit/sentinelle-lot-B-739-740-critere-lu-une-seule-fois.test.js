@@ -23,6 +23,14 @@
  *   M3 site par site — moyennes sur `grille.criteres` ; forces sur `grille.criteres` ;
  *      IPB sur `grille.criteres` ; défi spécifique sans la garde ; barres sur `grille.criteres`.
  *
+ * ↻ 1.278, lot C des traces (16 déc. 2026) : « Forces et défis » ne lit plus une moyenne contre un seuil en %, il lit
+ *   le DERNIER NIVEAU de chaque critère dans l'échelle de la copie (js/pratiques/objet-suivi.js). Le cas-témoin de #739
+ *   (22/30 « D ») n'est donc plus tranché par 0,73 contre 0,70 : « D » est le seuil minimal de réussite, le critère est
+ *   « en progression ». B1, D1 et F1 sont réécrits sur cette règle ; A2, et les lignes de C1/C2 qui lisaient
+ *   `calculerMoyennesCriteresRecents` et `criteresDeLaGrillePourAffichage` (retirées avec les barres), sont retirées.
+ *   Ce que le banc tient toujours : les moyennes et l'IPB lisent les points (#739) ; « Aucun » sort de tout le
+ *   dépistage (#740), y compris du nouveau lecteur (D1, F1).
+ *
  *   cd tests && npx vitest run unit/sentinelle-lot-B-739-740-critere-lu-une-seule-fois.test.js
  */
 import { describe, it, expect, beforeAll } from 'vitest';
@@ -40,7 +48,7 @@ const sansCommentaires = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/
 const DA = '2000001';
 const SEUILS = { defiSpecifique: 0.70, progressionArtefacts: 0.10, directionRisque: 0.05,
     'idme.insuffisant': 0.64, 'idme.developpement': 0.75, 'idme.maitrise': 0.85 };
-const ECHELLE = { id: 'EG', nom: 'IDME et niv 0', seuilMaitrise: 'M', niveaux: [
+const ECHELLE = { id: 'EG', nom: 'IDME et niv 0', seuilMaitrise: 'M', seuilSuffisance: 'D', niveaux: [
     { code: '0', nom: 'Aucun', min: 0, max: 0, valeurCalcul: 0 },
     { code: 'I', nom: 'Insuffisant', min: 0, max: 64.99, valeurCalcul: '40' },
     { code: 'D', nom: 'En développement', min: 65, max: 74.99, valeurCalcul: '65' },
@@ -65,6 +73,8 @@ function evaluation(id, pid, date) {
         ] };
 }
 const EVALUATIONS = () => [evaluation('E1', 'P1', '2026-02-01'), evaluation('E2', 'P2', '2026-03-01'), evaluation('E3', 'P3', '2026-04-01')];
+/** 1.278 — la variante où Nuance tombe à « I » sur la dernière copie : le seul défi attendu (Méthode « I » est hors dépistage). */
+const EVALUATIONS_NUANCE_I = () => { const evals = EVALUATIONS(); evals[2].criteres[2].niveauSelectionne = 'I'; return evals; };
 
 /** helpers + calculs dans un même window, sur les stubs du patron `monterProfil` (lot 4-B). */
 function monterProfil(grille = GRILLE, evaluations = EVALUATIONS()) {
@@ -107,10 +117,6 @@ describe('A · #739 — un critère en points est lu à sa note, dans les moyenn
         expect(moy.rigueur).toBeCloseTo(0.75, 10);
         expect(moy.nuance).toBeCloseTo(0.65, 10);
     });
-    it('A2 · les N dernières copies : même lecture', () => {
-        const moy = win.calculerMoyennesCriteresRecents(DA);
-        expect(moy.structure).toBeCloseTo(22 / 30, 10);
-    });
     it('A3 · un critère SANS points garde la lecture par niveau (Rigueur « M » → 0,75), et 0 point vaut 0, pas « absent »', () => {
         const evals = EVALUATIONS();
         evals.forEach(e => { e.criteres[0].points = 0; });
@@ -122,11 +128,12 @@ describe('A · #739 — un critère en points est lu à sa note, dans les moyenn
 
 /* ------------------------------------------------------ B · #739 — 22/30 n'est plus un défi ; l'IPB aussi */
 describe('B · #739 — le cas-témoin de la fiche : 22/30 (73 %) n\'est plus un défi sous le seuil de 70', () => {
-    it('B1 · forces et défis : Nuance (0,65) est le seul défi ; Structure (0,73) est une force', () => {
-        const d = win.diagnostiquerForcesChallenges(win.calculerMoyennesCriteres(DA));
-        expect(d.defis.map(c => c.nom)).toEqual(['Nuance']);
-        expect(d.forces.map(c => c.nom)).toEqual(['Rigueur', 'Structure']);
-        expect(d.principalDefi.nom).toBe('Nuance');
+    it('B1 · forces et défis (1.278) : au dernier niveau, Rigueur « M » est une force ; Structure et Nuance « D » sont en progression ; aucun défi', () => {
+        const d = win.diagnostiquerForcesChallenges(DA);
+        expect(d.defis).toEqual([]);
+        expect(d.progression.map(c => c.nom)).toEqual(['Structure', 'Nuance']);
+        expect(d.forces.map(c => c.nom)).toEqual(['Rigueur']);
+        expect(d.principalDefi).toBeNull();
     });
     it('B2 · le défi spécifique des N dernières copies est Nuance, à 0,65', () => {
         expect(win.identifierDefiSpecifique(DA)).toEqual({ defi: 'Nuance', score: expect.closeTo(0.65, 10) });
@@ -143,10 +150,8 @@ describe('B · #739 — le cas-témoin de la fiche : 22/30 (73 %) n\'est plus un
 describe('C · #740 — un critère « Aucun » sort des moyennes, des barres et de l\'IPB', () => {
     it('C1 · les moyennes n\'ont pas de clé pour Méthode — ni valeur, ni null', () => {
         expect(Object.keys(win.calculerMoyennesCriteres(DA))).toEqual(['structure', 'rigueur', 'nuance']);
-        expect(Object.keys(win.calculerMoyennesCriteresRecents(DA))).toEqual(['structure', 'rigueur', 'nuance']);
     });
     it('C2 · les barres du profil : trois critères, Méthode absente — et jamais une barre à 0 %', () => {
-        expect(win.criteresDeLaGrillePourAffichage().map(c => c.nom)).toEqual(['Structure', 'Rigueur', 'Nuance']);
         const valeurs = win.obtenirCriteresAvecValeurs(DA);
         expect(valeurs.map(c => c.nom)).toEqual(['Structure', 'Rigueur', 'Nuance']);
         expect(valeurs[0].valeur).toBeCloseTo(22 / 30, 10);
@@ -170,10 +175,11 @@ describe('C · #740 — un critère « Aucun » sort des moyennes, des barres et
 
 /* ---------------------------------------- D · #740 — défi principal, défi spécifique, carte RàI */
 describe('D · #740 — Méthode notée I n\'est ni le défi principal, ni le défi spécifique', () => {
-    it('D1 · forces et défis : même si un appelant fournit une moyenne pour Méthode, elle n\'est pas un défi', () => {
-        const d = win.diagnostiquerForcesChallenges({ structure: 22 / 30, rigueur: 0.75, nuance: 0.65, methode: 0.40 });
+    it('D1 · forces et défis (1.278) : Nuance et Méthode toutes deux à « I » — seule Nuance est un défi, Méthode est mise à part', () => {
+        const d = monterProfil(GRILLE, EVALUATIONS_NUANCE_I()).diagnostiquerForcesChallenges(DA);
         expect(d.defis.map(c => c.nom)).toEqual(['Nuance']);
         expect(d.principalDefi.nom).toBe('Nuance');
+        expect(d.sansRepere.map(c => c.nom)).toEqual(['Méthode']);
     });
     it('D2 · le défi spécifique : Nuance (0,65), pas Méthode (0,40) qui serait le plus faible', () => {
         expect(win.identifierDefiSpecifique(DA).defi).toBe('Nuance');
@@ -192,7 +198,7 @@ describe('D · #740 — Méthode notée I n\'est ni le défi principal, ni le d�
 
 /* ------------------------------------------- F · #740 — les cibles proposées par une intervention */
 describe('F · #740 — le formulaire d\'intervention ne propose pas Méthode comme cible', () => {
-    it('F1 · sur un brouillon, Nuance est comptée « 1/1 en défi » et pré-cochée ; Méthode et Structure ne le sont pas', () => {
+    it('F1 · sur un brouillon (Nuance à « I » sur la dernière copie), Nuance est comptée « 1/1 en défi » et pré-cochée ; Méthode et Structure ne le sont pas', () => {
         const cases = {}; const compteurs = {};
         const checkbox = (nom) => {
             compteurs[nom] = elementDom({ textContent: '' });
@@ -205,7 +211,7 @@ describe('F · #740 — le formulaire d\'intervention ne propose pas Méthode co
         const store = storeBase(); store.test_interventions = [];
         const b = monter(store, {
             modules: [{ chemin: 'js/interventions.js', internes: ['_brouillon'] }],
-            globaux: { calculerMoyennesCriteres: win.calculerMoyennesCriteres, obtenirSeuil: (n) => SEUILS[n],
+            globaux: { diagnostiquerForcesChallenges: monterProfil(GRILLE, EVALUATIONS_NUANCE_I()).diagnostiquerForcesChallenges, obtenirSeuil: (n) => SEUILS[n],
                 obtenirGrilleReferenceDepistage: () => GRILLE, libelleNiveauSOLO: () => '', determinerNiveauRaiPedagogique: () => ({ niveau: 1 }),
                 calculerTousLesIndices: () => ({ A: 1, C: 1, P: 0.72 }), calculerProgressionArtefacts: () => null, anonymiserTexteRetroaction: (t) => t },
             elements: { criteresCiblesContainer: container },
@@ -218,7 +224,7 @@ describe('F · #740 — le formulaire d\'intervention ne propose pas Méthode co
         expect(compteurs['Nuance'].textContent).toBe('— 1/1 en défi');
         expect(cases['Méthode'].checked).toBe(false);
         expect(compteurs['Méthode'].textContent).toBe('');
-        expect(cases['Structure'].checked).toBe(false);   // 22/30 = 0,73 : pas un défi (#739)
+        expect(cases['Structure'].checked).toBe(false);   // « D » = seuil minimal de réussite : en progression, pas un défi
         expect(compteurs['Structure'].textContent).toBe('');
     });
     it('F2 · Méthode reste ciblable à la main : la case existe (lot 4-B), elle n\'est simplement jamais proposée', () => {
