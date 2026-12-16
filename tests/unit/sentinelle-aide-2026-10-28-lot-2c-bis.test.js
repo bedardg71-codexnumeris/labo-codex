@@ -235,13 +235,14 @@ describe('#1152 lot 2c bis · ce que les entrées affirment, lu dans le code', (
         // ↻ 27 nov. 2026 (fiche 7 du lot « Suivi ») : le seuil de défi part du seuil de maîtrise de l'échelle.
         // ↻ 1.278 (lot C des traces, C-A3 et C-A4 validés par Grégoire le 16 déc. 2026) : seul l'IPB (suivi-apprentissage)
         // nomme encore ce réglage ; le profil et les patterns disent la règle du dernier niveau.
-        expect(texteDe('suivi-apprentissage')).toContain('« Seuil de défi spécifique » (au départ, le seuil de maîtrise de ton échelle');
+        // puis (voie 2, même jour) le réglage est retiré : l'IPB compare au seuil de maîtrise de l'échelle.
+        expect(texteDe('suivi-apprentissage')).toContain('dont le score est sous le seuil de maîtrise de ton échelle');
         expect(texteDe('profil-etudiant')).toContain('classe chaque critère du cours par son dernier niveau');
         expect(texteDe('patterns')).toContain('un critère est un défi quand son dernier niveau est sous le seuil minimal de réussite de l\'échelle');
         for (const id of ['profil-etudiant', 'patterns', 'suivi-apprentissage']) {
             expect(texteDe(id), id).not.toContain(`(${defi} % par défaut`);
         }
-        for (const id of ['profil-etudiant', 'patterns']) expect(texteDe(id), id).not.toContain('Seuil de défi spécifique');
+        for (const id of ['profil-etudiant', 'patterns', 'suivi-apprentissage']) expect(texteDe(id), id).not.toContain('Seuil de défi spécifique');
         // 30 oct. 2026 : les champs n'ont plus de `value` en dur ; `preferences-v2.js` les remplit depuis la source.
         const fenetre = pct(null, 'nombreProductionsAnalyse') / 100;
         const progression = pct(null, 'progressionArtefacts');
@@ -259,7 +260,8 @@ describe('#1152 lot 2c bis · ce que les entrées affirment, lu dans le code', (
         expect(t).toContain('il ne lit que les critères multistructurels de cette grille (un critère sans étiquette compte comme tel, « Aucun » l\'écarte) ; décochée, il lit tous les critères.');
         // ↻ 27 nov. 2026 (fiche 7 du lot « Suivi », texte de Grégoire) : la parenthèse du seuil de défi nomme le seuil de
         // maîtrise de l'échelle, son point de départ ; elle seule est admise, l'ancien sens reste refusé.
-        expect(t.split('(au départ, le seuil de maîtrise de ton échelle)').join('')).not.toMatch(/organiser, être rigoureux|seuil de maîtrise|prof de chimie/);
+        // ↻ 1.278 (16 déc. 2026) : réglage retiré ; la seule mention admise devient « sous le seuil de maîtrise de ton échelle ».
+        expect(t.split('sous le seuil de maîtrise de ton échelle').join('')).not.toMatch(/organiser, être rigoureux|seuil de maîtrise|prof de chimie/);
     });
 
     it('profil : les paliers du badge et le rappel « Mobilisation » lisent les trois champs (décision du 30 oct. 2026)', () => {

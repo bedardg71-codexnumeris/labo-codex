@@ -229,59 +229,55 @@ describe('forme du 11 sept. 2026 · les trois seuils de détection sont des CHAM
     // retirer le `* 100` de `_fractionEnPoints` → cas 11 rougit.
 
     it('10. tapé en points, écrit en fraction : 60 → 0,60, 12 → 0,12, 7 → 0,07', () => {
-        const { win, store } = monter({ champs: { 'v2-seuil-defi': 60, 'v2-seuil-progression': 12, 'v2-seuil-risque': 7 } });
+        // ↻ 1.278 (16 déc. 2026, décision de Grégoire) : le réglage « Seuil de défi spécifique » est retiré : deux champs.
+        const { win, store } = monter({ champs: { 'v2-seuil-progression': 12, 'v2-seuil-risque': 7 } });
         win.sauvegarderSeuilsV2();
-        // ↻ 27 nov. 2026 (fiche 2 du lot « Suivi ») : le seuil de défi s'enregistre par son seul champ.
-        win.sauvegarderSeuilDefiV2();
-        expect(store.seuilsInterpretation.defiSpecifique, 'le seuil de défi n\'est pas converti').toBe(0.60);
         expect(store.seuilsInterpretation.progressionArtefacts).toBe(0.12);
         expect(store.seuilsInterpretation.directionRisque).toBe(0.07);
-        expect(win.obtenirSeuil('defiSpecifique'), 'la fonction que les calculs appellent').toBe(0.60);
+        expect(store.seuilsInterpretation.defiSpecifiqueChoisi).toBeUndefined();
+        expect(win.obtenirSeuil('progressionArtefacts'), 'la fonction que les calculs appellent').toBe(0.12);
     });
 
-    it('11. stocké en fraction, affiché en points : 0,65 → « 65 », 0,08 → « 8 »', () => {
+    it('11. stocké en fraction, affiché en points : 0,08 → « 8 », 0,04 → « 4 »', () => {
         const { win, doc } = monter({
             store: { seuilsInterpretation: { defiSpecifique: 0.65, progressionArtefacts: 0.08, directionRisque: 0.04 } },
-            champs: { 'v2-seuil-defi': 70, 'v2-seuil-progression': 10, 'v2-seuil-risque': 5 }
+            champs: { 'v2-seuil-progression': 10, 'v2-seuil-risque': 5 }
         });
         win.initialiserPreferencesV2();
-        expect(doc._elems['v2-seuil-defi'].value).toBe('65');
         expect(doc._elems['v2-seuil-progression'].value).toBe('8');
         expect(doc._elems['v2-seuil-risque'].value).toBe('4');
     });
 
-    it('12. « Remettre les valeurs par défaut (3 · 10 · 5 · 70) » remet les champs en points et la clé en fraction — et rien d\'autre', () => {
+    it('12. « Remettre les valeurs par défaut (3 · 10 · 5) » remet les champs en points et la clé en fraction — et rien d\'autre', () => {
         const { win, store, doc } = monter({
             store: { seuilsInterpretation: { defiSpecifique: 0.65, progressionArtefacts: 0.15, directionRisque: 0.09, nombreProductionsAnalyse: 8, interpretation: { acceptable: 0.6, bon: 0.75, excellent: 0.9 } } },
-            champs: { 'v2-pref-fenetre-patterns': 8, 'v2-seuil-defi': 65, 'v2-seuil-progression': 15, 'v2-seuil-risque': 9, 'v2-seuil-fragile': 60, 'v2-seuil-acceptable': 75, 'v2-seuil-bon': 90 }
+            champs: { 'v2-pref-fenetre-patterns': 8, 'v2-seuil-progression': 15, 'v2-seuil-risque': 9, 'v2-seuil-fragile': 60, 'v2-seuil-acceptable': 75, 'v2-seuil-bon': 90 }
         });
         win.restaurerSeuilsDetectionDefautV2();
-        expect([doc._elems['v2-pref-fenetre-patterns'].value, doc._elems['v2-seuil-progression'].value, doc._elems['v2-seuil-risque'].value, doc._elems['v2-seuil-defi'].value]).toEqual(['3', '10', '5', '70']);
+        expect([doc._elems['v2-pref-fenetre-patterns'].value, doc._elems['v2-seuil-progression'].value, doc._elems['v2-seuil-risque'].value]).toEqual(['3', '10', '5']);
         const s = store.seuilsInterpretation;
-        expect([s.nombreProductionsAnalyse, s.progressionArtefacts, s.directionRisque, s.defiSpecifique]).toEqual([3, 0.10, 0.05, 0.70]);
+        expect([s.nombreProductionsAnalyse, s.progressionArtefacts, s.directionRisque]).toEqual([3, 0.10, 0.05]);
+        // ↻ 1.278 (16 déc. 2026, décision de Grégoire) : le réglage « Seuil de défi spécifique » est retiré ; le 0,65 d'avant reste dans le stock, non lu.
+        expect(s.defiSpecifique).toBe(0.65);
         // Les trois seuils d'interprétation, eux, ne bougent pas.
         expect(s.interpretation).toEqual({ acceptable: 0.6, bon: 0.75, excellent: 0.9 });
     });
 
     it('13. une valeur vide retombe sur le défaut en fraction, jamais sur NaN ni sur 0', () => {
-        const { win, store } = monter({ champs: { 'v2-seuil-defi': '', 'v2-seuil-progression': 'abc', 'v2-seuil-risque': 0 } });
+        const { win, store } = monter({ champs: { 'v2-seuil-progression': 'abc', 'v2-seuil-risque': 0 } });
         win.sauvegarderSeuilsV2();
-        // ↻ 27 nov. 2026 (fiche 2 du lot « Suivi ») : le seuil de défi, par son seul champ ; vidé, il revient au défaut,
-        // sans marque de choix (il suit alors le seuil de maîtrise de l'échelle).
-        win.sauvegarderSeuilDefiV2();
-        expect(store.seuilsInterpretation.defiSpecifique).toBe(0.70);
         expect(store.seuilsInterpretation.defiSpecifiqueChoisi).toBeUndefined();
         expect(store.seuilsInterpretation.progressionArtefacts).toBe(0.10);
         expect(store.seuilsInterpretation.directionRisque).toBe(0.05);
     });
 
-    it('14. à l\'écran : trois champs chiffrés, plus aucun curseur, plus d\'étiquette de curseur, et le peintre est parti', () => {
+    it('14. à l\'écran : deux champs chiffrés (↻ 1.278 : celui du seuil de défi est retiré), plus aucun curseur, plus d\'étiquette de curseur, et le peintre est parti', () => {
         const html = readFileSync(path.join(RACINE, 'index.html'), 'utf8');
         const debut = html.indexOf('id="labo-accompagnement"');
         const fin = html.indexOf('id="labo-modelisation"', debut);
         const ecran = html.slice(debut, fin);
-        // ↻ 27 nov. 2026 (fiche 2 du lot « Suivi ») : le seuil de défi s'enregistre par son propre geste.
-        for (const [id, geste] of [['v2-seuil-progression', 'sauvegarderSeuilsV2'], ['v2-seuil-risque', 'sauvegarderSeuilsV2'], ['v2-seuil-defi', 'sauvegarderSeuilDefiV2']]) {
+        expect(ecran).not.toContain('v2-seuil-defi');
+        for (const [id, geste] of [['v2-seuil-progression', 'sauvegarderSeuilsV2'], ['v2-seuil-risque', 'sauvegarderSeuilsV2']]) {
             const champ = ecran.match(new RegExp(`<input[^>]*id="${id}"[^>]*>`));
             expect(champ, `${id} a disparu`).not.toBeNull();
             expect(champ[0]).toMatch(/type="number"/);

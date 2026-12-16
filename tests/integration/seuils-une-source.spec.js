@@ -34,7 +34,8 @@ test('sans rien d’enregistré : les défauts 95 · 90 · 85 et les repères de
     expect(r.filtres).toContain('P < 65 %');
     // La fiche fictive de la capture du 30 oct. : A 84 et C 80 au palier le plus bas, P entre les deux repères.
     // 14 déc. 2026 (PR 138, #1335) : les notes de la démo réécrites par le moteur ; son P passe de 68 à 66,4 %.
-    expect(r.pastilles.flat()).toEqual(expect.arrayContaining(['A 84 % R', 'C 80 % R', 'P 66,4 % J']));
+    // 16 déc. 2026 (1.278, lot C des traces) : sa dernière copie change dans la démo (décision de Grégoire) ; 66,4 devient 65,3 %.
+    expect(r.pastilles.flat()).toEqual(expect.arrayContaining(['A 84 % R', 'C 80 % R', 'P 65,3 % J']));
     // #1076 (9 déc. 2026) : le repère se compare à la note au dixième, pas arrondie à l'unité. La démo réécrite (PR 138) n'a
     // plus la fiche à 64,9 % ; le banc vérifie la règle sur toutes les pastilles P : sous 65 %, rouge ; de 65 % au
     // second repère, jaune ou sans couleur, jamais rouge.

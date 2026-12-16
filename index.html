@@ -8654,7 +8654,7 @@
                             <h4>Paramètres d'analyse</h4>
                             <div class="etiquettes-effet"><span class="etiquette-effet">Profil › Accompagnement, Développement des habiletés</span><span class="etiquette-effet">Suivi du groupe › besoins d'intervention</span><span class="etiquette-effet">Liste des étudiant·es</span><span class="etiquette-effet">Interventions › critères en défi</span></div>
                             <button class="btn btn-secondaire btn-mini" data-action="restaurerSeuilsDetectionDefautV2" data-tooltip="depist-restaurer">
-                                Remettre les valeurs par défaut (3 · 10 · 5 · 70)
+                                Remettre les valeurs par défaut (3 · 10 · 5)
                             </button>
                         </div>
                         <div class="grille-4col-form">
@@ -8695,18 +8695,6 @@
                                 </small>
                             </div>
 
-                            <!-- Défi spécifique -->
-                            <div class="groupe-form u-mb-0">
-                                <label for="v2-seuil-defi" data-tooltip="depist-seuil-defi">Seuil de défi spécifique</label>
-                                <div class="champ-unite">
-                                    <input type="number" id="v2-seuil-defi" class="controle-form" min="1" max="100" data-on-change="sauvegarderSeuilDefiV2">
-                                    <span class="u-texte-petit text-muted">%</span>
-                                </div>
-                                <small class="u-texte-mini text-muted" style="display: block; margin-top: 4px">
-                                    Résultat sous lequel un critère est signalé comme un défi. Au départ, c'est le seuil de maîtrise de ton échelle&nbsp;; tu peux le changer. Plus il est haut, plus de critères sont signalés.<br>
-                                    <em>Règle le dépistage seulement.</em>
-                                </small>
-                            </div>
                             <!-- Bouton restaurer seuils de détection -->
                             <!-- (il vit dans le sous-titre du bloc « Paramètres d'analyse », ci-dessus) -->
 
@@ -10845,7 +10833,7 @@
 
                             <p>Le suivi des fondamentaux lit la grille choisie dans «&nbsp;Grille de critères pour le dépistage&nbsp;» (Labo → Observation)&nbsp;; sans grille, il ne montre rien. Quand «&nbsp;Activer l'observation de la structure des résultats d'apprentissage&nbsp;» est cochée, il ne lit que les critères multistructurels de cette grille (un critère sans étiquette compte comme tel, «&nbsp;Aucun&nbsp;» l'écarte)&nbsp;; décochée, il lit tous les critères.</p>
 
-                            <p>Pour chaque artefact évalué, il calcule un score pondéré sur ces critères. L'indice de persistance (IPB) compte les artefacts consécutifs les plus récents dont le score est sous le «&nbsp;Seuil de défi spécifique&nbsp;» (au départ, le seuil de maîtrise de ton échelle), dans la «&nbsp;Fenêtre d'analyse&nbsp;» (3 dernières productions par défaut). La direction compare les deux derniers scores&nbsp;: ↗ ou ↘ quand l'écart atteint «&nbsp;Progression des artefacts&nbsp;» (10 points par défaut), → sinon.</p>
+                            <p>Pour chaque artefact évalué, il calcule un score pondéré sur ces critères. L'indice de persistance (IPB) compte les artefacts consécutifs les plus récents dont le score est sous le seuil de maîtrise de ton échelle, dans la «&nbsp;Fenêtre d'analyse&nbsp;» (3 dernières productions par défaut). La direction compare les deux derniers scores&nbsp;: ↗ ou ↘ quand l'écart atteint «&nbsp;Progression des artefacts&nbsp;» (10 points par défaut), → sinon.</p>
 
                             <table class="tableau" style="margin-top: 10px;">
                                 <thead>
@@ -11160,7 +11148,7 @@
                     <!-- Carte: Grille de critères pour le dépistage (#1152, lot 2d, 28 oct. 2026 : `criteres` absorbée ; les sept corrections
                          du dossier : le réglage s'écrit au changement (lot E3) ; « + Nouvelle grille » puis « Créer la grille » ; le
                          rapprochement par le nom (profil-etudiant-calculs.js:842-874), pas « la même grille pour toutes tes
-                         évaluations » ; les points d'abord, le niveau sinon (#739) ; le « Seuil de défi spécifique » ; la pondération
+                         évaluations » ; les points d'abord, le niveau sinon (#739) ; le seuil de défi (↻ 1.278 : réglage retiré) ; la pondération
                          ne départage que deux scores égaux (:1331-1344). L'étape 1, qui redisait `creer-grilles` (et son total de 100 %,
                          faux pour une grille en points), part. De `criteres` : la constance des critères et l'étiquette SOLO (#1117
                          suite). Audit du 24 oct., verdicts finals de `grille-depistage` et `criteres` ; consigne du lot 2d, §2, entrée 3). -->
@@ -11175,7 +11163,7 @@
 
                             <p>Cette grille dit au dépistage quels critères sont des fondations et lesquels comptent le plus. Choisis-la dans le menu&nbsp;: le choix s'écrit dès que tu le changes. Une grille se crée dans Conception → Grilles, par «&nbsp;+ Nouvelle grille&nbsp;» puis «&nbsp;Créer la grille&nbsp;» (voir «&nbsp;Créer une grille de critères&nbsp;»).</p>
 
-                            <p><strong>Ce que le dépistage lit.</strong> Les forces et les défis se lisent sur tous les critères du cours, pas seulement sur ceux de cette grille (voir «&nbsp;Lire le profil d'un·e étudiant·e&nbsp;»). Quand un critère du cours porte le même nom qu'un critère de cette grille, sans tenir compte des accents, de la casse ni des espaces, le dépistage prend ici sa «&nbsp;Complexité SOLO&nbsp;» et sa pondération&nbsp;; sinon, il les prend dans la grille de la copie. Entre deux défis de même niveau, le critère le plus pondéré est nommé en premier. L'indice de persistance (IPB) lit encore les critères de cette grille, avec le «&nbsp;Seuil de défi spécifique&nbsp;» (au départ, le seuil de maîtrise de ton échelle, de 1 à 100&nbsp;%, dans «&nbsp;Paramètres d'analyse&nbsp;»).</p>
+                            <p><strong>Ce que le dépistage lit.</strong> Les forces et les défis se lisent sur tous les critères du cours, pas seulement sur ceux de cette grille (voir «&nbsp;Lire le profil d'un·e étudiant·e&nbsp;»). Quand un critère du cours porte le même nom qu'un critère de cette grille, sans tenir compte des accents, de la casse ni des espaces, le dépistage prend ici sa «&nbsp;Complexité SOLO&nbsp;» et sa pondération&nbsp;; sinon, il les prend dans la grille de la copie. Entre deux défis de même niveau, le critère le plus pondéré est nommé en premier. L'indice de persistance (IPB) lit encore les critères de cette grille&nbsp;: il compare leur score au seuil de maîtrise de ton échelle.</p>
 
                             <p><strong>Des critères constants.</strong> D'une évaluation à l'autre, la comparaison n'a de sens que si les critères gardent leur nom au fil du trimestre. Quand «&nbsp;Activer l'observation de la structure des résultats d'apprentissage&nbsp;» est cochée, un critère dont la «&nbsp;Complexité SOLO du critère&nbsp;» est «&nbsp;Aucun&nbsp;» n'est pas surveillé&nbsp;; décochée, tous les critères le sont. Cette étiquette se règle dans Conception → Grilles.</p>
                         </div>

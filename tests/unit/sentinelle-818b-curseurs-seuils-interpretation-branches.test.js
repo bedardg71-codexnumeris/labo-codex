@@ -78,7 +78,10 @@ describe('#818 suite · les curseurs d\'interprétation atteignent enfin les cal
 
     it('3. les autres seuils du même objet ne sont pas emportés par la reprise', () => {
         const { win, store } = monter({ fragile: 0.55, defiSpecifique: 0.62, idme: { maitrise: 0.9 } });
-        expect(win.obtenirSeuil('defiSpecifique')).toBe(0.62);
+        // ↻ 1.278 (16 déc. 2026, décision de Grégoire) : le réglage « Seuil de défi spécifique » est retiré ; un 0,62 enregistré
+        // n'est plus lu (ici, sans seuil de maîtrise sur l'échelle : 0,70), et il reste dans l'objet enregistré.
+        expect(win.obtenirSeuil('defiSpecifique')).toBe(0.70);
+        expect(store.seuilsInterpretation.defiSpecifique).toBe(0.62);
         // 30 oct. 2026 : `idme` est sorti du modèle, plus personne ne le lit ; il reste dans l'objet enregistré (tarir n'est pas réparer).
         expect(win.chargerSeuilsInterpretation().idme).toEqual({ maitrise: 0.9 });
         expect(store.seuilsInterpretation.idme).toEqual({ maitrise: 0.9 });

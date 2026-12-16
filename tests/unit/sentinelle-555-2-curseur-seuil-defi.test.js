@@ -33,50 +33,16 @@ const lire = (f) => readFileSync(path.join(racineProjet, f), 'utf8');
 // second réglage de maîtrise ne renaisse dans cet écran (cas E, la décision A
 // du 29 août).
 
-function blocCurseur() {
-    const html = lire('index.html');
-    const debut = html.indexOf('<!-- Défi spécifique -->');
-    const fin = html.indexOf('<!-- Bouton restaurer seuils de détection -->', debut);
-    if (debut < 0 || fin < 0) return null;
-    return html.slice(debut, fin);
-}
+// ↻ 1.278 (lot C des traces ; décision de Grégoire du 16 déc. 2026, « voie 2 ») — LE CHAMP « SEUIL DE DÉFI SPÉCIFIQUE »
+// EST RETIRÉ. Le seuil de défi (lu par l'IPB seul) est le seuil de maîtrise de l'échelle. Les cas A et D, qui tenaient
+// le texte du champ et de son infobulle, sont partis avec eux (leur retrait est tenu par
+// seuil-defi-suit-la-maitrise-2026-11-27.test.js, C). Reste E : la décision A du 29 août, aucun réglage de maîtrise
+// dans cet écran, vaut toujours, et plus encore maintenant que le seuil de maîtrise de l'échelle est la seule source.
 
-function infobulle() {
-    const hover = lire('js/accompagnement-contenu-hover.js');
-    const i = hover.indexOf("'depist-seuil-defi'");
-    if (i < 0) return null;
-    return hover.slice(i, hover.indexOf("\n    '", i + 10));
-}
-
-describe('#555·2 · le curseur « Seuil de défi » dit ce qu\'il ne règle pas', () => {
-    it('A. le bloc du curseur existe et son aide dit ce qu\'il règle : le dépistage', () => {
-        const bloc = blocCurseur();
-        expect(bloc, 'bloc « Défi spécifique » trouvé dans index.html').toBeTruthy();
-        expect(bloc).toContain('v2-seuil-defi');
-        expect(bloc).toMatch(/dépistage/i);
-    });
-
-
-
-
-    it('D. l\'infobulle du survol dit la même chose que l\'aide à l\'écran', () => {
-        // Deux textes pour le même curseur : si l'un part sans l'autre, l'écran
-        // se contredit selon que la souris survole ou non.
-        const texte = infobulle();
-        expect(texte, 'infobulle depist-seuil-defi trouvée').toBeTruthy();
-        expect(texte).toMatch(/dépistage seulement/);
-    });
-
-    it('E. aucun second réglage de maîtrise n\'est né dans cet écran (option B écartée)', () => {
-        // La décision A dit « rien à ajouter » : un curseur « seuil de
-        // maîtrise » dans le dépistage recréerait la double source que #555
-        // a passé une journée à supprimer.
-        const bloc = blocCurseur();
-        expect(bloc, 'un seul champ de seuil dans le bloc')
-            .not.toMatch(/id="v2-seuil-maitrise/);
-        // Forme du 11 sept. 2026 : le curseur est devenu un champ chiffré (points),
-        // et il reste SEUL dans son bloc — aucun second réglage.
-        expect((bloc.match(/<input type="range"/g) || []).length, 'plus aucun curseur').toBe(0);
-        expect((bloc.match(/<input type="number"/g) || []).length).toBe(1);
+describe('#555·2 · aucun réglage de maîtrise dans « Paramètres d\'analyse »', () => {
+    it('E. ni second réglage de maîtrise, ni champ de seuil de défi (option B écartée ; ↻ 1.278 : champ retiré)', () => {
+        const html = lire('index.html');
+        expect(html).not.toMatch(/id="v2-seuil-maitrise/);
+        expect(html).not.toMatch(/id="v2-seuil-defi/);
     });
 });
