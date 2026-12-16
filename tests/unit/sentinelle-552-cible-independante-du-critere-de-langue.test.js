@@ -306,10 +306,15 @@ describe('#552 · la cible d\'intervention ne vient plus du critère de langue',
         // doit le lire, pas le deviner depuis le nom — c'est le défaut B9, retiré
         // de `trimestres.js` au pas 4 du lot 3 de #542, et qui vivait encore ici.
         grilleCourante = GRILLE_ETRANGERE;
+        // ↻ 1.279 (décision de Grégoire, 16 déc. 2026) : quand l'IPB a compté une série, la cible nomme le critère de
+        // cette série (ici « Résultats », la fondation sous la maîtrise), avec SON étiquette configurée.
         evaluationsCourantes = evaluations({ 'Méthode': 'W', 'Résultats': 'X', 'Discussion': 'Y' });
+        expect(win.determinerCibleIntervention('TEST552').cible).toContain('Résultats (multistructurel)');
 
+        // Sans série (la fondation maîtrisée), la cible nomme le premier défi : « Méthode », configuré « relationnel ».
+        evaluationsCourantes = evaluations({ 'Méthode': 'W', 'Résultats': 'Y', 'Discussion': 'Y' });
         const cible = win.determinerCibleIntervention('TEST552');
-        expect(cible.cible, 'le niveau SOLO configuré doit apparaître').toContain('relationnel');
+        expect(cible.cible, 'le niveau SOLO configuré doit apparaître').toContain('Méthode (relationnel)');
 
         // Le contre-test : un critère SANS étiquette reçoit le défaut
         // « multistructurel » — le même que `calculerIPB` et l'éditeur de grilles.

@@ -609,7 +609,7 @@ describe('C · le palier que chaque écran rend, et l\'échelle qu\'il lit', () 
         expect(p.suivi).toMatchObject({ ipb: 3, direction: '→', diagnostic: 'Difficulté persistante', rendUnPalier: false });
         expect(p.rai).toMatchObject({ niveau: 2, pattern: 'Difficulté persistante', defi: 'Aucun' }); // ↻ Lot C des traces (1.278, 16 déc. 2026) : le défi se lit sur le niveau retenu devant les DEUX seuils de l'échelle de la copie. Ce banc ne pose que le seuil de maîtrise : sous lui, le critère est « sans repère » (lecture stricte, § 3.2), donc aucun défi. Avant le lot C : défi « Structure » (moyenne 0,55 sous 0,70).
         expect(p.cible.niveau).toBe(2);
-        expect(p.cible.cible).toBe('Difficulté persistante');   // lot C : aucun défi à nommer (avant : « … — Structure »)
+        expect(p.cible.cible).toBe('Difficulté persistante — Structure (multistructurel)');   // ↻ 1.279 (Grégoire, 16 déc.) : la cible nomme le critère de la série de l'IPB
         expect(p.contexte.niveau).toBe('fragile');
     });
 

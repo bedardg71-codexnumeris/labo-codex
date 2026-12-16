@@ -2449,7 +2449,18 @@ function determinerCibleIntervention(da) {
     // `critique`), qui mêlait une lecture d'ENGAGEMENT à une intensité
     // PÉDAGOGIQUE. Le skill `depistage-rai` les tient séparés, et l'écran aussi :
     // `determinerAlerteContextuelle` a sa propre carte.
-    const defi = diagnostic.principalDefi;
+    // 1.279 (décision de Grégoire, 16 déc. 2026) : quand l'IPB a compté une série, la cible nomme LE CRITÈRE DE CETTE
+    // SÉRIE, pas le premier défi de « Forces et défis » (les deux divergeaient : « Difficulté constante — Français écrit »
+    // pour une série de Nuance). Sans série (IPB 0), rien ne change : le premier défi, s'il y en a un.
+    // Son étiquette SOLO est celle que « Forces et défis » lui donne (même objet suivi) ; le nom seul si l'objet suivi
+    // ne le connaît pas.
+    let defi = diagnostic.principalDefi;
+    if (suivi.critereBloque) {
+        const cleBloque = window.cleCritere(suivi.critereBloque);
+        const connu = [].concat(diagnostic.defis || [], diagnostic.progression || [], diagnostic.forces || [], diagnostic.sansRepere || [])
+            .find((c) => c && c.cle === cleBloque);
+        defi = connu || { nom: suivi.critereBloque, niveauSOLO: null };
+    }
     const cible = defi
         ? suivi.diagnostic + ' — ' + nommerDefiAvecSOLO(defi)
         : suivi.diagnostic;

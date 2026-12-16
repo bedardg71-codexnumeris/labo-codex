@@ -36,11 +36,11 @@ par artefact, son historique, la direction à l'écart de points, la liste des c
 
 | Élève | Avant (moyenne) | Après (règle C) | Critère de la série | Cible affichée après |
 |---|---|---|---|---|
-| Castor Jovial | 3 → Difficulté persistante | 2 ↘ Difficulté constante | Nuance | Difficulté constante — Français écrit |
+| Castor Jovial | 3 → Difficulté persistante | 2 ↘ Difficulté constante | Nuance | Difficulté constante — Nuance |
 | Mésange Joyeuse | 2 → Plateau | 2 ↘ Difficulté constante | Nuance | Difficulté constante — Nuance |
 | Suricate Loyal | 3 Difficulté persistante | 3 → Difficulté persistante | Nuance (Structure aussi à 3) | Difficulté persistante — Nuance |
-| Gazelle Intrépide | 1 Difficulté récente | 1 ↘ Difficulté récente | Rigueur | Difficulté récente — Français écrit |
-| Panda Serein | 0 Maîtrise acquise | 1 ↘ Difficulté récente | Structure | Difficulté récente |
+| Gazelle Intrépide | 1 Difficulté récente | 1 ↘ Difficulté récente | Rigueur | Difficulté récente — Rigueur |
+| Panda Serein | 0 Maîtrise acquise | 1 ↘ Difficulté récente | Structure | Difficulté récente — Structure |
 | cinq autres | 0 Maîtrise acquise | 0 Maîtrise acquise | | Maîtrise acquise |
 
 Phrase du bilan du groupe : de « 6 maîtrisent, 1 en plateau, 3 en difficulté (1 récente, 2 persistantes) » à
@@ -51,7 +51,7 @@ Phrase du bilan du groupe : de « 6 maîtrisent, 1 en plateau, 3 en difficulté 
 | # | Constat | Issue |
 |---|---|---|
 | a | Les mots du diagnostic (« Difficulté constante », « persistante ») ont été calibrés pour une moyenne ; ils s'appliquent maintenant à UN critère resté sous la maîtrise plusieurs copies de suite. | **À Grégoire** (pédagogie, mots lus) |
-| b | La cible d'intervention nomme encore le premier défi de « Forces et défis » (`diagnostic.principalDefi`), pas le critère de la série de l'IPB. Les deux divergent pour Castor et Gazelle ; Panda a une difficulté sans critère nommé. | **À Grégoire** (ce que la cible doit nommer) |
+| b | La cible d'intervention nomme encore le premier défi de « Forces et défis » (`diagnostic.principalDefi`), pas le critère de la série de l'IPB. Les deux divergent pour Castor et Gazelle ; Panda a une difficulté sans critère nommé. | **TRANCHÉ** (Grégoire, 16 déc., « Oui ») : avec une série, la cible nomme le critère de l'IPB, avec l'étiquette SOLO que « Forces et défis » lui donne ; sans série (IPB 0), le premier défi comme avant. Codé (second commit). Avant : Castor et Gazelle affichaient « Français écrit », Panda aucun critère. |
 | c | Un critère présent seulement sur une copie ancienne de la fenêtre peut porter une série qui date. | Commenté dans le code ; conséquence de « une copie muette ne rompt pas » |
 | d | `obtenirSeuil('defiSpecifique')` n'est plus lu que par `identifierDefiSpecifique` et `pratique-pan-standards.js`. | Inscrire et continuer (hors lot) |
 | e | Le glossaire disait encore « Défi ≤ 70 % » (faux depuis la voie 2 de la 1.278). | Corrigé ici (texte proposé, §6) |
