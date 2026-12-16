@@ -61,9 +61,9 @@ function _noms(liste) { return (liste || []).map(function(c) { return c && (c.no
 /** Ce que le profil dit d'un·e élève, par les vraies fonctions. Synchrone. */
 function lectureDeLEleve(da) {
     var w = window;
-    var pratique = (typeof w.obtenirTypePratiqueActive === 'function') ? w.obtenirTypePratiqueActive() : null;
-    var moyennes = (pratique === 'standards') ? w.calculerMoyennesCriteresRecents(da) : w.calculerMoyennesCriteres(da);
-    var diag = w.diagnostiquerForcesChallenges(moyennes);
+    // Lot C des traces (16 déc. 2026) : forces et défis viennent de l'objet suivi, reconnu par `cleCritere` (le nom
+    // entier) ; ils ne passent plus par le rapprochement « par le début ». L'IPB, le suivi et la cible le lisent encore.
+    var diag = w.diagnostiquerForcesChallenges(da);
     var ipb = w.calculerIPB(da);
     var suivi = w.diagnostiquerSuiviApprentissage(da);
     var cible = (typeof w.determinerCibleIntervention === 'function') ? w.determinerCibleIntervention(da) : null;

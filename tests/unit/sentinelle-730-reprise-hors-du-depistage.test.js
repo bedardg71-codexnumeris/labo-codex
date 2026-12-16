@@ -80,8 +80,11 @@ describe('#730 · la reprise remplace, dans le dépistage aussi', () => {
     it('calculerMoyennesCriteres : Structure (0,75 + 0,65 + 0,75 + 0,40) / 4 = 0,6375 — avant, cinq évaluations : 0,59', () => {
         expect(r3(monter().calculerMoyennesCriteres(DA).structure)).toBe(0.638);
     });
-    it('calculerMoyennesCriteresRecents : même moyenne sur les quatre artefacts — avant 0,59', () => {
-        expect(r3(monter().calculerMoyennesCriteresRecents(DA).structure)).toBe(0.638);
+    // ↻ 1.278 (lot C des traces) : `calculerMoyennesCriteresRecents` est retirée ; son remplaçant pour Forces et défis
+    // lit quatre copies aussi, jamais la copie remplacée par sa reprise.
+    it('l\'objet suivi (1.278) : quatre copies lues pour Structure, pas cinq', () => {
+        const structure = monter().lireObjetSuivi(DA, 'criteres').objets.find((o) => o.nom === 'Structure');
+        expect(structure.traces.copies).toBe(4);
     });
     it('calculerIPB : quatre artefacts dans l\'historique, pas cinq ; fenêtre 0,65 · 0,75 · 0,40 → IPB 1 ↘', () => {
         const ipb = monter().calculerIPB(DA);

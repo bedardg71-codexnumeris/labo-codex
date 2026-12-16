@@ -1360,28 +1360,16 @@ function mettreAJourCriteresCibles(interventionId) {
         return;
     }
 
-    // Récupérer le seuil de défi configurable
-    // #555 lot 2 (28 août 2026) — le `|| 0.70` confondait DEUX cas sous un seul
-    // opérateur : la fonction absente (garde de chargement, réelle en test —
-    // `interpretation-config.js` est chargé avant ce fichier en production) et
-    // une valeur falsy rendue par la fonction (repli de valeur, jamais atteint,
-    // qui aurait écrasé un 0 délibéré). Séparés : la garde subsiste, le repli
-    // de valeur est retiré. Le 0,70 ci-dessous MIROITE `SEUILS_PAR_DEFAUT` et ne
-    // doit jamais en diverger — verrouillé par la sentinelle #555 des replis.
-    var seuilDefi = typeof obtenirSeuil === 'function'
-        ? obtenirSeuil('defiSpecifique')
-        : 0.70;
-
-    // Compter combien d'étudiants sont en défi pour chaque critère
+    // Compter combien d'étudiants sont en défi pour chaque critère.
+    // Lot C des traces (16 déc. 2026) : le défi vient de l'objet suivi (`diagnostiquerForcesChallenges`), en mode
+    // « critères » — les cases à cocher sont des critères, même en « Par standards ». Un critère est en défi quand son
+    // niveau retenu est sous le seuil minimal de réussite de son échelle ; la moyenne et le seuil en pourcentage n'y
+    // servent plus. Le bilan avant/après et les instantanés restent sur les moyennes (hors du lot).
     var defisParCritere = {};
     dasSelectionnes.forEach(function(da) {
-        var moyennes = typeof calculerMoyennesCriteres === 'function' ? calculerMoyennesCriteres(da) : null;
-        if (!moyennes) return;
-        Object.keys(moyennes).forEach(function(cle) {
-            if (typeof moyennes[cle] === 'number' && moyennes[cle] < seuilDefi) {
-                if (!defisParCritere[cle]) defisParCritere[cle] = 0;
-                defisParCritere[cle]++;
-            }
+        if (typeof diagnostiquerForcesChallenges !== 'function') return;
+        diagnostiquerForcesChallenges(da, { mode: 'criteres' }).defis.forEach(function(d) {
+            defisParCritere[d.cle] = (defisParCritere[d.cle] || 0) + 1;
         });
     });
 
@@ -1389,9 +1377,8 @@ function mettreAJourCriteresCibles(interventionId) {
     var criteresCbs = container.querySelectorAll('.critere-cible-cb');
     criteresCbs.forEach(function(cb) {
         var nomCritere = cb.value;
-        // Normaliser pour correspondre aux clés de calculerMoyennesCriteres
-        var cleNorm = nomCritere.toLowerCase()
-            .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
+        // La clé d'un critère : `cleCritere`, la règle de l'objet suivi (un seul endroit, #529).
+        var cleNorm = window.cleCritere(nomCritere);
 
         var nbEnDefi = defisParCritere[cleNorm] || 0;
         var countSpan = cb.parentElement.querySelector('.critere-defi-count');

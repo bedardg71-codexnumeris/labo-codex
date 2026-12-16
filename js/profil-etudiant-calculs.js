@@ -5,7 +5,7 @@
 
    Contenu de ce sous-module (14 fonctions, ~1500 LOC) :
    - Conversion IDME : obtenirTableConversionNiveaux, convertirNiveauEnScore
-   - Moyennes critères : calculerMoyennesCriteres, calculerMoyennesCriteresRecents
+   - Moyennes critères : calculerMoyennesCriteres
    - IPB : calculerIPB (cyc <30, éclaté en helpers privés Cat-B Track 3 phase 2 — 21 mai 2026)
    - Diagnostic apprentissage : diagnostiquerSuiviApprentissage, diagnostiquerForcesChallenges
    - Indices N derniers : calculerIndicesNDerniersArtefacts
@@ -167,8 +167,8 @@ function obtenirTableConversionNiveaux(echelleId = null) {
  * ne l'oblige à saisir ses niveaux du plus faible au plus fort. Le seul ordre
  * qui ne soit pas inventé est celui des PLAGES — `min` croissant, la conversion
  * « note chiffrée → code » du §7 bis du skill `pratiques-notation`. C'est déjà
- * la convention du dépôt : `niveauxEtGradientDesEvaluations`,
- * `graphiques-progression.js` et `tableau-bord-apercu.js` trient tous par `min`.
+ * la convention du dépôt : `graphiques-progression.js` et `tableau-bord-apercu.js`
+ * trient par `min`.
  *
  * ⚠ ON NE SE RABAT PAS SUR `valeurCalcul` quand la borne manque. Ce serait un
  * second chemin, aux résultats parfois différents du premier — le patron exact
@@ -909,9 +909,9 @@ function trouverCritereDepistage(nomCritere, grille) {
 }
 
 /**
- * Moyenne par critère surveillé, sur un lot d'évaluations. Le corps commun de
- * `calculerMoyennesCriteres` (toutes les évaluations) et de
- * `calculerMoyennesCriteresRecents` (les N dernières), qui l'avaient en double.
+ * Moyenne par critère surveillé, sur un lot d'évaluations. Le corps de
+ * `calculerMoyennesCriteres` (toutes les évaluations) ; `calculerMoyennesCriteresRecents`
+ * (les N dernières), qui l'avait en double, est retirée (1.278).
  *
  * Lit chaque critère par `scoreCritereEvaluation` (#739 : les points d'abord, le
  * niveau sinon), dans l'échelle de SON évaluation (#529), et n'accumule que ce
@@ -970,9 +970,9 @@ function _moyennesCriteresDepistage(evaluations, grille) {
  * @returns {Object|null} - Moyennes par critère ou null
  */
 function calculerMoyennesCriteres(da) {
-    // #1055 (15 oct. 2026, verdict de Cowork de 15 h 07) : sans le travail diagnostique, comme
-    // `calculerMoyennesCriteresRecents` en standards (porte 2). Ces moyennes donnent la « Progression
-    // par critère » du profil, et le défi qui mène au pattern et au palier RàI : un diagnostic n'y
+    // #1055 (15 oct. 2026, verdict de Cowork de 15 h 07) : sans le travail diagnostique. Ces moyennes
+    // donnent la « Progression par critère » du profil (depuis la 1.278, le défi qui mène au pattern et
+    // au palier RàI se lit dans l'objet suivi, qui écarte le diagnostic de la même façon) : un diagnostic n'y
     // entre pas (décisions de Grégoire du 7 sept. et du 15 oct.). La règle des paliers ne bouge pas.
     const evaluations = window.ProductionDiagnostique.filtrerEvaluations(
         obtenirDonneesSelonMode('evaluationsSauvegardees') || [], obtenirDonneesSelonMode('productions'));
@@ -1002,72 +1002,11 @@ function calculerMoyennesCriteres(da) {
     return _moyennesCriteresDepistage(evaluationsEleve, grille);
 }
 
-// G2-b (#436) : fenêtre « artefacts récents » du profil. 3 cours × 2 artefacts.
-// Valeur effective inchangée depuis toujours — voir le commentaire dans
-// calculerMoyennesCriteresRecents pour pourquoi elle n'était pas une constante.
-const NB_ARTEFACTS_RECENTS_DEFAUT = 6;
-
-/**
- * Calcule les moyennes des critères sur les N derniers artefacts
- * Spécifique à la PAN-maîtrise (regarde les artefacts récents, pas toutes les évaluations)
- * Utilise la grille de référence configurée pour les critères.
- *
- * @param {string} da - Numéro DA de l'étudiant
- * @param {number} nombreArtefacts - Nombre d'artefacts récents à considérer (défaut: NB_ARTEFACTS_RECENTS_DEFAUT)
- * @returns {Object|null} - Moyennes par critère (clés normalisées) ou null
- */
-function calculerMoyennesCriteresRecents(da, nombreArtefacts = null) {
-    if (nombreArtefacts === null) {
-        // G2-b (#436, 9 août 2026) : ce défaut lisait `configPAN.nombreCours`,
-        // un champ du miroir qu'AUCUN code n'écrit — il rendait donc toujours 3,
-        // et la valeur effective était toujours 6. La lecture fantôme est
-        // retirée ; la constante dit ce que le code faisait réellement.
-        // (Le moteur STD code d'ailleurs le même 3 en dur, cf. _lireConfiguration.)
-        nombreArtefacts = NB_ARTEFACTS_RECENTS_DEFAUT;
-    }
-
-    const evaluations = obtenirDonneesSelonMode('evaluationsSauvegardees') || [];
-    const productions = obtenirDonneesSelonMode('productions') || [];
-
-    // Filtrer les productions évaluables selon la pratique active
-    const productionsIds = obtenirIdsProductionsEvaluables(productions);
-
-    const evaluationsEleve = evaluations.filter(e =>
-        e.etudiantDA === da &&
-        window.evaluationEntreDansLaNote(e) &&   // #741 (lot A) : la règle unique #706 ; #730 pour la remplacée
-        !window.evaluationNonRecevable(e) &&     // #1228 : ses niveaux ne disent rien des habiletés
-        e.sansGrille !== true &&                 // tableau de notation (9 nov. 2026) : sans critères, elle diluait la fenêtre
-        productionsIds.includes(e.productionId)
-    );
-
-    if (evaluationsEleve.length === 0) {
-        return null;
-    }
-
-    // Trier par date (plus récent d'abord)
-    evaluationsEleve.sort((a, b) => {
-        const dateA = a.dateEvaluation || a.dateCreation || 0;
-        const dateB = b.dateEvaluation || b.dateCreation || 0;
-        return new Date(dateB) - new Date(dateA);
-    });
-
-    // Prendre les N derniers (ou moins si pas assez)
-    const derniersArtefacts = evaluationsEleve.slice(0, nombreArtefacts);
-
-
-    // Lire la grille de référence configurée
-    const grille = obtenirGrilleReferenceDepistage();
-
-    if (!grille || !grille.criteres || grille.criteres.length === 0) {
-        console.warn('⚠️ Pas de grille de référence - calcul moyennes critères récents impossible');
-        return null;
-    }
-
-    return _moyennesCriteresDepistage(derniersArtefacts, grille);
-}
+// Lot C des traces (1.278, 16 déc. 2026) : `calculerMoyennesCriteresRecents` (les moyennes par critère des 6 derniers
+// artefacts, lues par le dépistage en PAN-maîtrise) et sa constante `NB_ARTEFACTS_RECENTS_DEFAUT` sont retirées. Le défi
+// se lit sur l'objet suivi (`diagnostiquerForcesChallenges`), dans toutes les pratiques ; plus aucun appelant.
 
 // [Phase 6] calculerIndiceBlocage() supprimé — remplacé par calculerIPB() + diagnostiquerSuiviApprentissage()
-
 // [Phase 6] calculerProgressionBlocage() supprimé — utilisait calculerIndiceBlocage() retiré ci-dessus
 
 // #553 — `_normaliserNomCritereIPB` est retirée : copie de `_normaliserNomCritere` qui
@@ -1305,86 +1244,147 @@ function diagnostiquerSuiviApprentissage(da) {
     };
 }
 
+/* ===============================
+   L'OBJET SUIVI — lot C des traces d'apprentissage, 1.278 (16 déc. 2026)
+   Consigne : plans de travail/CONSIGNE-2026-12-16-traces-lot-C-objet-suivi-1.278.md.
+   Forces et défis, le pattern, le palier 3 « fondation », la cible d'intervention et le compte « en défi » des
+   interventions lisent UN lecteur : `ObjetSuivi` (js/pratiques/objet-suivi.js). Ici, seulement la lecture du stockage.
+   =============================== */
+
+const _fondsDeLObjetSuiviParLot = new WeakMap();
+
+/** L'observation SOLO est-elle lue par le dépistage (#1117) ? La règle de `etiquettesSOLOLuesParDepistage` (helpers) ; sans elle : oui. */
+function _etiquettesSOLOLues() {
+    return typeof etiquettesSOLOLuesParDepistage !== 'function' || etiquettesSOLOLuesParDepistage();
+}
+
+/** La configuration de la pratique active si elle est « Par standards » (`type: 'cibles'`), sinon null. */
+function _configurationParStandards() {
+    const d = (typeof window.designerPratiqueActive === 'function') ? window.designerPratiqueActive() : null;
+    const conf = d && d.etat === 'ok' && d.donnees ? (d.donnees.configuration || null) : null;
+    return (conf && conf.type === 'cibles') ? conf : null;
+}
+
 /**
- * Diagnostique les forces et défis selon le seuil pédagogique
- * @param {Object} moyennes - Moyennes par critère
- * @param {number} seuil - Seuil pour identifier une force (défaut: valeur configurable via interpretation-config.js)
- * @returns {Object} - { forces: [], defis: [], principaleForce: '', principalDefi: '' }
+ * Ce que l'objet suivi lit du stockage, UNE fois par lot de calculs (`jetonCacheLecture`, comme `_lireLesCopiesDuDepistage`) :
+ * le dépistage tourne sur toute la classe. Hors lot, relu à chaque appel.
+ * Les copies qui comptent : la règle des moyennes par critère (#741, #1055, #1228) — enregistrées, non remplacées,
+ * recevables, hors production diagnostique.
  */
-function diagnostiquerForcesChallenges(moyennes, seuil = null) {
-    // Utiliser le seuil configurable si aucun seuil n'est fourni
-    if (seuil === null) {
-        seuil = obtenirSeuil('defiSpecifique');
-    }
-    if (!moyennes) {
-        return { forces: [], defis: [], principaleForce: null, principalDefi: null };
-    }
+/** Le lecteur « clé du nom → critère de la grille de dépistage » ; `null` quand aucune grille n'est désignée. */
+function _critereDeLaGrilleDeDepistage() {
+    const grille = (typeof obtenirGrilleReferenceDepistage === 'function') ? obtenirGrilleReferenceDepistage() : null;
+    if (!grille || !Array.isArray(grille.criteres) || typeof window.cleCritere !== 'function') return null;
+    const parCle = new Map();
+    grille.criteres.forEach((c) => { if (c && c.nom && !parCle.has(window.cleCritere(c.nom))) parCle.set(window.cleCritere(c.nom), c); });
+    return (id) => parCle.get(id) || null;
+}
 
-    // Lire la grille de référence configurée
-    const grille = obtenirGrilleReferenceDepistage();
+function _fondsDeLObjetSuivi() {
+    const simule = typeof obtenirDonneesSimulationOuNull === 'function' && obtenirDonneesSimulationOuNull('evaluationsSauvegardees');
+    const lot = (!simule && typeof jetonCacheLecture === 'function') ? jetonCacheLecture() : null;
+    if (lot && _fondsDeLObjetSuiviParLot.has(lot)) return _fondsDeLObjetSuiviParLot.get(lot);
 
-    if (!grille || !grille.criteres || grille.criteres.length === 0) {
-        // #806 — le chemin cité était faux ici aussi (console, mais c'est la
-        // console que Grégoire lit quand il cherche). Le réglage vit dans
-        // « Labo → Outils d'observation ».
-        console.warn('⚠️ Pas de grille de référence - diagnostic forces/défis impossible');
-        console.warn('   → Grille:', grille);
-        console.warn('   → Choisis-en une dans Labo → Outils d\'observation → « Grille de critères pour le dépistage »');
-        return { forces: [], defis: [], principaleForce: null, principalDefi: null };
-    }
-
-    // Construire dynamiquement le tableau des critères depuis la grille — ceux que
-    // le dépistage lit (#740). Les moyennes ne portent pas la clé d'un critère
-    // « Aucun » ; la liste partagée l'exclut même si un appelant en fournit une.
-    const criteres = criteresSurveillesParDepistage(grille).map(c => {
-        // Normaliser le nom du critère pour trouver sa clé dans moyennes
-        // Ex: "Structure" → "structure", "Plausibilité" → "plausibilite"
-        const cleNormalisee = c.nom.toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '') // Enlever accents
-            .replace(/\s+/g, '');  // Enlever espaces
-
-        return {
-            nom: c.nom,
-            cle: cleNormalisee,
-            score: moyennes[cleNormalisee] ?? null,
-            ponderation: c.ponderation || 0,
-            // #552 — LE NIVEAU SOLO VOYAGE AVEC LE CRITÈRE.
-            //
-            // Sans lui, tout consommateur qui veut savoir SI un défi touche une
-            // fondation ou une compétence supérieure n'a plus que le NOM du
-            // critère pour le deviner — c'est-à-dire le défaut B9, retiré de
-            // `trimestres.js` au pas 4 du lot 3 de #542, et qui vivait encore
-            // dans les résolveurs de cibles.
-            //
-            // ⮕ MÊME DÉFAUT QUE `calculerIPB` ET QUE L'ÉDITEUR DE GRILLES : un
-            // critère sans étiquette est une fondation. C'est le défaut posé à
-            // la création d'un critère (`grilles.js`), pas une valeur choisie ici.
-            niveauSOLO: c.niveauSOLO || 'multistructurel'
-        };
-    }).filter(c => c.score !== null); // Garder seulement critères avec score
-
-    // Trier forces et défis (considérer pondération pour importance)
-    const forces = criteres.filter(c => c.score >= seuil).sort((a, b) => {
-        // Tri primaire : par score descendant
-        if (Math.abs(b.score - a.score) > 0.01) return b.score - a.score;
-        // Tri secondaire : par pondération (critères importants en premier)
-        return b.ponderation - a.ponderation;
+    const productions = obtenirDonneesSelonMode('productions') || [];
+    const brutes = obtenirDonneesSelonMode('evaluationsSauvegardees') || [];
+    const sansDiagnostic = window.ProductionDiagnostique ? window.ProductionDiagnostique.filtrerEvaluations(brutes, productions) : brutes;
+    const copiesParEleve = new Map();
+    sansDiagnostic.forEach((e) => {
+        if (!e || !window.evaluationEntreDansLaNote(e, brutes) || window.evaluationNonRecevable(e)) return;
+        const cleEleve = String(e.etudiantDA);
+        if (!copiesParEleve.has(cleEleve)) copiesParEleve.set(cleEleve, []);
+        copiesParEleve.get(cleEleve).push(e);
     });
+    const grilles = db.getSync(cle('grillesTemplates'), []) || [];
+    const echelles = new Map();
+    const fonds = {
+        productions,
+        grilles,
+        copiesParEleve,
+        // QC4 : tous les critères du cours, par leur nom — la liste même de l'écran Observer (lot B).
+        criteres: window.CriteresDuCours ? window.CriteresDuCours.lister({ productions, grilles, evaluations: brutes }) : [],
+        inscriptions: window.InscriptionsCibles ? window.InscriptionsCibles.lireToutes() : [],
+        ensemblesCriteres: window.ObserverCriteres ? window.ObserverCriteres.ensemblesDuCours() : [],
+        configurationCibles: _configurationParStandards(),
+        echelleDe(id) {
+            const cleId = id || '';
+            if (!echelles.has(cleId)) echelles.set(cleId, obtenirEchelleResolue(id || null));
+            return echelles.get(cleId);
+        },
+        // La grille de dépistage, quand l'enseignant·e en a désigné une, reste l'endroit où se lit la complexité SOLO d'un
+        // critère qu'elle porte (par son nom) : c'est le réglage d'avant ce lot, et une grille bâtie par l'assistant met
+        // « Aucun » partout (#1117). Elle n'est plus une CONDITION (QC4) : un critère qu'elle ne porte pas est lu quand
+        // même, à l'étiquette de la grille de sa copie.
+        critereDeReference: _critereDeLaGrilleDeDepistage(),
+        // #740, #1117 : le prédicat du dépistage, son seul endroit (helpers). Absent (bancs) : tout est lu.
+        estSurveille: (typeof estCritereSurveilleParDepistage === 'function') ? estCritereSurveilleParDepistage : null
+    };
+    if (lot) _fondsDeLObjetSuiviParLot.set(lot, fonds);
+    return fonds;
+}
 
-    const defis = criteres.filter(c => c.score < seuil).sort((a, b) => {
-        // Tri primaire : par score ascendant (pire défi en premier)
-        if (Math.abs(a.score - b.score) > 0.01) return a.score - b.score;
-        // Tri secondaire : par pondération (défis importants en premier)
-        return b.ponderation - a.ponderation;
+/**
+ * L'objet suivi d'un·e étudiant·e : ses critères (cumulative, hybride, spécifications, sommative) ou ses cibles
+ * (« Par standards »). Lecture seule.
+ * @param {string} da
+ * @param {('criteres'|'cibles')} [mode] - absent : celui de la pratique active. « criteres » se demande aussi en
+ *   « Par standards » (QD1 : la fondation en difficulté se lit sur les critères des copies).
+ * @returns {{mode:string, objets:Array}} voir `ObjetSuivi.lire`
+ */
+function lireObjetSuivi(da, mode) {
+    if (!window.ObjetSuivi) return { mode: 'criteres', objets: [] };
+    const fonds = _fondsDeLObjetSuivi();
+    const enCibles = !!fonds.configurationCibles && mode !== 'criteres';
+    if (enCibles && window.NoteCibles) {
+        return window.ObjetSuivi.lire({ mode: 'cibles', lectureCibles: window.NoteCibles.lireEleve(fonds.configurationCibles, da, fonds.inscriptions) });
+    }
+    return window.ObjetSuivi.lire({
+        mode: 'criteres',
+        da,
+        criteres: fonds.criteres,
+        evaluations: fonds.copiesParEleve.get(String(da)) || [],
+        productions: fonds.productions,
+        grilles: fonds.grilles,
+        echelleDe: fonds.echelleDe,
+        inscriptions: fonds.inscriptions,
+        ensemblesCriteres: fonds.ensemblesCriteres,
+        estSurveille: fonds.estSurveille,
+        critereDeReference: fonds.critereDeReference
     });
+}
 
+/**
+ * Les forces et les défis d'un·e étudiant·e, lus sur l'objet suivi (lot C, 16 déc. 2026).
+ *
+ * ⮕ CE QUI A CHANGÉ. Avant : la moyenne 0-1 de chaque critère de la grille de référence, comparée à UN seuil en
+ * pourcentage (`defiSpecifique`). Maintenant (Q7, QC1 à QC5) : le NIVEAU RETENU de chaque critère du cours (ou de chaque
+ * cible), situé devant les deux seuils de son échelle. La forme de retour est gardée pour ses lecteurs (`forces`,
+ * `defis`, `principaleForce`, `principalDefi` ; chaque entrée porte `nom`, `cle`, `ponderation`, `niveauSOLO`), avec deux
+ * listes neuves : `progression` et `sansRepere`. Il n'y a plus de `score` ni de `moyennesCriteres`.
+ *
+ * ⮕ LE DÉPISTAGE NE LIT PAS un critère réglé « Aucun » (#740) : il sort des défis et des forces rendus ici.
+ * L'onglet du profil, lui, lit `lireObjetSuivi` et garde sa ligne.
+ *
+ * @param {string} da - Numéro de DA
+ * @param {{mode?:('criteres'|'cibles')}} [options] - `mode: 'criteres'` : les critères des copies, même en « Par standards »
+ * @returns {{mode:string, forces:Array, progression:Array, defis:Array, sansRepere:Array, principaleForce:(Object|null), principalDefi:(Object|null)}}
+ */
+function diagnostiquerForcesChallenges(da, options) {
+    const lecture = lireObjetSuivi(da, options && options.mode);
+    const classes = window.ObjetSuivi
+        ? window.ObjetSuivi.classer(lecture.objets, { pourDepistage: true })
+        : { forces: [], progression: [], defis: [], sansRepere: [] };
+    const entree = (o) => Object.assign({ cle: o.id }, o);
+    const forces = classes.forces.map(entree);
+    const defis = classes.defis.map(entree);
     return {
-        forces: forces,
-        defis: defis,
+        mode: lecture.mode,
+        forces,
+        progression: classes.progression.map(entree),
+        defis,
+        sansRepere: classes.sansRepere.map(entree),
         principaleForce: forces.length > 0 ? forces[0] : null,
-        principalDefi: defis.length > 0 ? defis[0] : null,
-        moyennesCriteres: moyennes // Inclure les moyennes pour affichage par niveau IDME
+        principalDefi: defis.length > 0 ? defis[0] : null
     };
 }
 
@@ -1932,10 +1932,18 @@ function noteDuCoursAffichee(da, indices) {
     return (comptes.get(da) || 0) >= minimum ? indices.P : null;
 }
 
-/** Un critère de fondation (ceux du suivi des fondations) sous la ligne, sur les copies que lit la détection des défis. */
-function _fondationEnDifficulte(moyennes, ligne) {
-    const fondations = new Set(criteresSuiviFondations(obtenirGrilleReferenceDepistage()).map((c) => c.nom));
-    return diagnostiquerForcesChallenges(moyennes, ligne / 100).defis.some((d) => fondations.has(d.nom));
+/**
+ * Un critère de fondation en défi (lot C, 16 déc. 2026) : son niveau retenu est sous le seuil minimal de réussite de son
+ * échelle. Fondation : la règle de `criteresSuiviFondations` (multistructurel, défaut sans étiquette ; observation SOLO
+ * désactivée, tous les critères). QD1 : toujours lu sur les CRITÈRES DES COPIES, même en « Par standards » (une cible
+ * n'a pas de niveau SOLO) ; sans copie notée, pas de palier 3 par cette voie.
+ * ⚠ Le défi ne dépend plus de la ligne : sous un seuil simulé (`ligneSimulee`, la sensibilité du réglage), la fondation
+ * en défi reste celle de l'échelle des copies ; seule la comparaison de la note au seuil simulé bouge.
+ */
+function _fondationEnDifficulte(da) {
+    const lues = _etiquettesSOLOLues();
+    return diagnostiquerForcesChallenges(da, { mode: 'criteres' }).defis
+        .some((c) => !lues || (c.niveauSOLO || 'multistructurel') === 'multistructurel');
 }
 
 /** Le niveau que fixent les signalements de l'élève ; null : aucun, ou aucun palier réglé (un palier coché sans niveau n'en fixe pas). */
@@ -1999,19 +2007,8 @@ function determinerNiveauRaiPedagogique(da, ligneSimulee) {
     // Récupérer les indices
     const indices = calculerTousLesIndices(da);
 
-    // Déterminer quelle fonction utiliser selon la pratique
-    // #328 L2-b1 : type dérivé de la SSOT (groupesCours), plus du miroir.
-    const pratique = ((typeof obtenirTypePratiqueActive === 'function')
-        ? obtenirTypePratiqueActive() : null);   // lot N1b : null sans pratique assignée — aucun repli
-
-    // Calculer moyennes SRPNF
-    const moyennes = (pratique === 'standards')
-        ? calculerMoyennesCriteresRecents(da)
-        : calculerMoyennesCriteres(da);
-
-
-    // Détecter les défis
-    const diagnostic = diagnostiquerForcesChallenges(moyennes);
+    // Détecter les défis : l'objet suivi (lot C, 16 déc. 2026), les critères du cours ou les cibles de la pratique.
+    const diagnostic = diagnostiquerForcesChallenges(da);
 
     const indices3Derniers = calculerIndicesNDerniersArtefacts(da, true);
 
@@ -2035,7 +2032,7 @@ function determinerNiveauRaiPedagogique(da, ligneSimulee) {
         ligne,
         // Des copies remises sans aucune note chiffrée ne disent aucune difficulté.
         persistante: copies.notes.length > 0 && besoin.pattern === 'Difficulté persistante',
-        fondationEnDifficulte: note !== null && note < ligne && _fondationEnDifficulte(moyennes, ligne),
+        fondationEnDifficulte: note !== null && note < ligne && _fondationEnDifficulte(da),
         niveauDiagnostic: note === null ? _niveauFixeParLeDiagnostic(da) : null
     });
 
@@ -2338,7 +2335,8 @@ function nommerDefiAvecSOLO(defi) {
     // #1117 (19 oct. 2026) : observation SOLO désactivée, le nom seul — l'étiquette du critère
     // suit le réglage, comme son menu dans l'éditeur de grilles.
     const soloActive = typeof obtenirPreference !== 'function' || obtenirPreference('afficherDescriptionsSOLO') !== false;
-    const libelle = soloActive ? libelleNiveauSOLO(defi && defi.niveauSOLO) : '';
+    // Lot C (16 déc. 2026) : une cible de « Par standards » n'a pas de niveau SOLO (`null`) — le nom seul.
+    const libelle = (soloActive && defi && defi.niveauSOLO !== null) ? libelleNiveauSOLO(defi.niveauSOLO) : '';
     return libelle ? defi.nom + ' (' + libelle + ')' : String((defi && defi.nom) || '');
 }
 
@@ -2427,15 +2425,7 @@ function eleveEnDecrochage(da) {
 
 function determinerCibleIntervention(da) {
     const indices = calculerTousLesIndices(da);
-    // #328 L2-b1 : type dérivé de la SSOT (groupesCours), plus du miroir.
-    const pratique = ((typeof obtenirTypePratiqueActive === 'function')
-        ? obtenirTypePratiqueActive() : null);   // lot N1b : null sans pratique assignée — aucun repli
-
-    const moyennes = (pratique === 'standards')
-        ? calculerMoyennesCriteresRecents(da)
-        : calculerMoyennesCriteres(da);
-
-    const diagnostic = diagnostiquerForcesChallenges(moyennes);
+    const diagnostic = diagnostiquerForcesChallenges(da);   // l'objet suivi (lot C, 16 déc. 2026)
     const indices3Derniers = calculerIndicesNDerniersArtefacts(da, true);
 
     // #744 — LE PALIER EST CELUI DE LA CARTE RàI, dans toutes les sorties ci-dessous.
@@ -2522,10 +2512,10 @@ window.mesurerSansRapprochementParLeDebut = mesurerSansRapprochementParLeDebut; 
 // #542 A3 — consommée par `profil-etudiant-sections-affichage.js` (carte RàI).
 window.diagnostiquerConversionNiveaux = diagnostiquerConversionNiveaux;
 window.calculerMoyennesCriteres = calculerMoyennesCriteres;
-window.calculerMoyennesCriteresRecents = calculerMoyennesCriteresRecents;
 window.calculerIPB = calculerIPB;
 window.diagnostiquerSuiviApprentissage = diagnostiquerSuiviApprentissage;
 window.diagnostiquerForcesChallenges = diagnostiquerForcesChallenges;
+window.lireObjetSuivi = lireObjetSuivi;   // lot C (16 déc. 2026) : l'onglet Forces et défis du profil
 window.calculerIndicesNDerniersArtefacts = calculerIndicesNDerniersArtefacts;
 window.calculerProgressionEleve = calculerProgressionEleve;
 window.identifierDefiSpecifique = identifierDefiSpecifique;

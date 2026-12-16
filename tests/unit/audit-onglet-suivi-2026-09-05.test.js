@@ -512,7 +512,7 @@ describe('B · ce que C compte comme remis, et quel P le Suivi lit', () => {
         expect(p.C).toBe(75);                     // le brouillon n'est PAS remis pour C — avant 100
         expect(p.performance3).toBe(0.7);         // ni un artefact du dépistage — avant 0,80 (90, 80, 70)
         expect(p.nbArtefacts).toBe(3);
-        expect(p.rai).toMatchObject({ niveau: 1, pattern: 'Difficulté émergente' });   // décision de Grégoire du 30 oct. 2026, 11 h 33 : les repères de l'échelle des copies se lisent dans toutes les pratiques : 0,70 < 0,75. Niveau : lot 2, banc de 3 élèves, 70 n'est pas sous 60. Avant #737 : « Stable » ; du 16 sept. au 30 oct. : « Difficulté émergente » (0,70 < 0,75)
+        expect(p.rai).toMatchObject({ niveau: 1, pattern: 'Stable' }); // ↻ Lot C des traces (1.278, 16 déc. 2026) : le défi se lit sur le niveau retenu devant les DEUX seuils de l'échelle de la copie. Ce banc ne pose que le seuil de maîtrise : sous lui, le critère est « sans repère » (lecture stricte, § 3.2), donc aucun défi. Avant le lot C : « Difficulté émergente ».   // décision de Grégoire du 30 oct. 2026, 11 h 33 : les repères de l'échelle des copies se lisent dans toutes les pratiques : 0,70 < 0,75. Niveau : lot 2, banc de 3 élèves, 70 n'est pas sous 60. Avant #737 : « Stable » ; du 16 sept. au 30 oct. : « Difficulté émergente » (0,70 < 0,75)
     });
 
     it('B3 · une REPRISE : la note du cours remplace, et le dépistage aussi (#730 ; avant, il comptait l\'originale ET la reprise)', () => {
@@ -534,7 +534,7 @@ describe('B · ce que C compte comme remis, et quel P le Suivi lit', () => {
         expect(p.performance3).toBe(0.65);                           // 50, 75, 70 — avant 0,60 (50, 75, 55 : l'originale remplacée était dedans)
         expect(ipb.historiqueComplet.length).toBe(4);                // quatre artefacts pour quatre productions — avant 5
         expect(r3(moy.structure)).toBe(r3((0.75 + 0.65 + 0.75 + 0.40) / 4)); // 0,6375 — avant 0,59 (l'originale pesait)
-        expect(p.rai).toMatchObject({ niveau: 1, pattern: 'Difficulté émergente' });   // décision de Grégoire du 30 oct. 2026, 11 h 33 : les repères de l'échelle des copies se lisent dans toutes les pratiques : 0,65 < 0,75. Niveau : lot 2, 65 n'est pas sous 60. Avant #730 : niveau 3 (0,60 < 0,64)
+        expect(p.rai).toMatchObject({ niveau: 1, pattern: 'Stable' }); // ↻ Lot C des traces (1.278, 16 déc. 2026) : le défi se lit sur le niveau retenu devant les DEUX seuils de l'échelle de la copie. Ce banc ne pose que le seuil de maîtrise : sous lui, le critère est « sans repère » (lecture stricte, § 3.2), donc aucun défi. Avant le lot C : « Difficulté émergente ».   // décision de Grégoire du 30 oct. 2026, 11 h 33 : les repères de l'échelle des copies se lisent dans toutes les pratiques : 0,65 < 0,75. Niveau : lot 2, 65 n'est pas sous 60. Avant #730 : niveau 3 (0,60 < 0,64)
     });
 
     it('B4 · un « non remis » enregistré avec 0 : écarté par le C sommatif COMME par le C des snapshots — valeur d\'après #738 (constat d\'origine : C sommatif 25)', () => {
@@ -597,7 +597,7 @@ describe('C · le palier que chaque écran rend, et l\'échelle qu\'il lit', () 
         expect(p.contexte.niveau).toBe('tres-favorable');
     });
 
-    it('C2 · l\'absent qui régresse : IPB 3 → « Difficulté persistante », sans palier (#744) ; RàI niveau 2 (lot 3 : P 63 au-dessus de la ligne de 60, mais « Difficulté persistante »), défi « Structure » ; contexte « fragile »', () => {
+    it('C2 · l\'absent qui régresse : IPB 3 → « Difficulté persistante », sans palier (#744) ; RàI niveau 2 (lot 3 : P 63 au-dessus de la ligne de 60, mais « Difficulté persistante »), aucun défi depuis le lot C des traces (échelle à un seul seuil) ; contexte « fragile »', () => {
         // À la main : fondations P4 0,40 · P3 0,40 · P2 0,65 — trois sous 0,70 → IPB 3 ; 0,40 − 0,40 = 0 → « → ».
         // Moyennes : Structure 0,55 · Rigueur 0,6125 · Nuance 0,6375 → défi principal Structure. Le pattern reste « Difficulté persistante ».
         // Lot 3 des seuils : ce banc ne pose pas de repère de suffisance sur ses copies, la ligne est 60 ; P 63 tient au-dessus, la persistante donne le niveau 2.
@@ -605,9 +605,9 @@ describe('C · le palier que chaque écran rend, et l\'échelle qu\'il lit', () 
         const b = monter(jeuBase()); b.calculerTout();
         const p = noter('C2', portrait(b, DA.ABSENT));
         expect(p.suivi).toMatchObject({ ipb: 3, direction: '→', diagnostic: 'Difficulté persistante', rendUnPalier: false });
-        expect(p.rai).toMatchObject({ niveau: 2, pattern: 'Difficulté persistante', defi: 'Structure' });
+        expect(p.rai).toMatchObject({ niveau: 2, pattern: 'Difficulté persistante', defi: 'Aucun' }); // ↻ Lot C des traces (1.278, 16 déc. 2026) : le défi se lit sur le niveau retenu devant les DEUX seuils de l'échelle de la copie. Ce banc ne pose que le seuil de maîtrise : sous lui, le critère est « sans repère » (lecture stricte, § 3.2), donc aucun défi. Avant le lot C : défi « Structure » (moyenne 0,55 sous 0,70).
         expect(p.cible.niveau).toBe(2);
-        expect(p.cible.cible).toMatch(/^Difficulté persistante — Structure/);
+        expect(p.cible.cible).toBe('Difficulté persistante');   // lot C : aucun défi à nommer (avant : « … — Structure »)
         expect(p.contexte.niveau).toBe('fragile');
     });
 
@@ -623,7 +623,7 @@ describe('C · le palier que chaque écran rend, et l\'échelle qu\'il lit', () 
         const situe = b.win.situerPourcentageDansEchelle(62, E60);
         noter('C4', { rai: p.rai, P: p.P, niveauEchelle: situe && situe.code, suivi: p.suivi });
         expect(situe.code).toBe('D');
-        expect(p.rai).toMatchObject({ niveau: 1, pattern: 'Difficulté émergente' });
+        expect(p.rai).toMatchObject({ niveau: 1, pattern: 'Stable' }); // ↻ Lot C des traces (1.278, 16 déc. 2026) : le défi se lit sur le niveau retenu devant les DEUX seuils de l'échelle de la copie. Ce banc ne pose que le seuil de maîtrise : sous lui, le critère est « sans repère » (lecture stricte, § 3.2), donc aucun défi. Avant le lot C : « Difficulté émergente ».
         expect(p.suivi).toMatchObject({ ipb: 3, diagnostic: 'Difficulté persistante' });   // 0,67 < 0,70 : les fondations sont « en défi » sur cette échelle
     });
 
@@ -733,7 +733,7 @@ describe('D · quel palier pour celui dont on ne sait rien', () => {
         expect(raiApres).toMatchObject({ niveau: 0, label: 'En attente' });          // avant #731 : niveau 3 « Non-participation »
     });
 
-    it('D4 · UNE SEULE évaluation faible : le suivi des fondations dit « Difficulté récente » SANS palier, la carte RàI dit niveau 3 (lot 3 : sous la ligne, fondation en difficulté, banc sans minimum), la cible la suit (#744)', () => {
+    it('D4 · UNE SEULE évaluation faible : le suivi des fondations dit « Difficulté récente » SANS palier, la carte RàI dit niveau 2 (sous la ligne ; depuis le lot C des traces, aucune fondation en défi sur une échelle à un seul seuil ; avant : 3), la cible la suit (#744)', () => {
         // À la main : Silence remet P1 à 55 (I, I, D). Fondations 0,40 < 0,70 → IPB 1, pas de précédent → « → » → « Difficulté
         // récente » (mot de Grégoire, 17 sept. ; avant : « Difficulté émergente », niveau RàI 1 par la matrice IPB × direction).
         // Lot 3 des seuils : la note, sans minimum dans ce banc, se lit dès la première copie ; sous la ligne, fondation en difficulté → niveau 3. Le pattern reste « Difficulté persistante ». Avant #744, la cible rendait 1 : deux paliers.
@@ -741,8 +741,8 @@ describe('D · quel palier pour celui dont on ne sait rien', () => {
         const b = monter(jeu); b.calculerTout();
         const p = noter('D4', portrait(b, DA.SILENCE));
         expect(p.suivi).toMatchObject({ ipb: 1, direction: '→', diagnostic: 'Difficulté récente', rendUnPalier: false });
-        expect(p.rai).toMatchObject({ niveau: 3, pattern: 'Difficulté persistante' });
-        expect(p.cible.niveau).toBe(3);   // #744 : la cible suit la carte RàI (avant : 1, le palier du suivi)
+        expect(p.rai).toMatchObject({ niveau: 2, pattern: 'Difficulté persistante' }); // ↻ Lot C des traces (1.278, 16 déc. 2026) : le défi se lit sur le niveau retenu devant les DEUX seuils de l'échelle de la copie. Ce banc ne pose que le seuil de maîtrise : sous lui, le critère est « sans repère » (lecture stricte, § 3.2), donc aucun défi. Sans défi, aucune fondation en difficulté : le niveau 3 ne vient plus par cette voie (avant le lot C : 3).
+        expect(p.cible.niveau).toBe(2);   // #744 : la cible suit la carte RàI (avant #744 : 1, le palier du suivi ; avant le lot C : 3)
         expect(p.cible.cible).toMatch(/^Difficulté récente/);   // le suivi NOMME toujours la cible
     });
 

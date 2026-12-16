@@ -67,8 +67,11 @@ const copie = (id, productionId, date, criteres, echelleId = 'E-IDME') => ({ id,
 
 function lireCriteres(win, evaluations, plus = {}) {
     const criteres = plus.criteres || win.CriteresDuCours.lister({ productions: PRODUCTIONS, grilles: [GRILLE], evaluations });
-    return win.ObjetSuivi.lire(Object.assign({ da: ZOE, criteres, evaluations, productions: PRODUCTIONS, grilles: [GRILLE], echelleDe }, plus));
+    return win.ObjetSuivi.lire(Object.assign({ da: ZOE, criteres, evaluations, productions: PRODUCTIONS, grilles: [GRILLE], echelleDe, estSurveille: SURVEILLE_SOLO_ACTIVE }, plus));
 }
+// Le prédicat du dépistage, dans ses deux réglages (la règle réelle vit dans helpers : `estCritereSurveilleParDepistage`).
+const SURVEILLE_SOLO_ACTIVE = (c) => !!c && c.niveauSOLO !== 'aucun';
+const SURVEILLE_SOLO_DESACTIVEE = (c) => !!c;
 const objet = (lecture, nom) => lecture.objets.find(o => o.id === cleCritere(nom));
 
 describe('B-OS · la règle nue des trois états (Q7) et du seuil unique (§ 3.2)', () => {
@@ -215,7 +218,7 @@ describe('B-OS · mode « critères » : le niveau retenu d’un critère', () =
         const depistage = win.ObjetSuivi.classer(lecture.objets, { pourDepistage: true });
         expect(depistage.defis.map(o => o.nom)).toEqual(['Structure']);
         expect(depistage.sansRepere.map(o => o.nom)).toContain('Présentation');
-        const sansSOLO = lireCriteres(win, evaluations, { etiquettesSOLOLues: false });
+        const sansSOLO = lireCriteres(win, evaluations, { estSurveille: SURVEILLE_SOLO_DESACTIVEE });
         expect(objet(sansSOLO, 'Présentation').horsDepistage).toBe(false);
     });
 

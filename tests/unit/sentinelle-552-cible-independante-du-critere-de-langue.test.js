@@ -36,14 +36,20 @@ import { chargerPredicatsCopie } from './_helpers/predicats-copie.js';   // lot 
 // et un test qui l'emploie rougit sur son propre fixture. Règle du projet,
 // posée au pas 3c-1 de #542.
 
+// ↻ Lot C des traces (1.278, 16 déc. 2026) : le défi se lit sur le NIVEAU RETENU du critère, devant les deux seuils
+// de l'échelle de la copie. L'échelle du banc porte donc ses plages (pour l'ordre des niveaux) et ses deux seuils :
+// « W » est sous le seuil minimal de réussite (un défi), « X » entre les deux, « Y » et « Z » au seuil de maîtrise ou plus.
+// Le seuil minimal à 60 garde la performance du banc (0,55) sous la ligne, comme avant sous la note de passage.
 const ECHELLE = {
     id: 'ECH_552',
     nom: 'Échelle W/X/Y/Z',
+    seuilSuffisance: 'X',
+    seuilMaitrise: 'Y',
     niveaux: [
-        { code: 'W', nom: 'Amorce', valeurCalcul: 10 },
-        { code: 'X', nom: 'Progression', valeurCalcul: 15 },
-        { code: 'Y', nom: 'Consolidé', valeurCalcul: 60 },
-        { code: 'Z', nom: 'Rayonnant', valeurCalcul: 90 }
+        { code: 'W', nom: 'Amorce', min: 0, max: 59, valeurCalcul: 10 },
+        { code: 'X', nom: 'Progression', min: 60, max: 69, valeurCalcul: 15 },
+        { code: 'Y', nom: 'Consolidé', min: 70, max: 84, valeurCalcul: 60 },
+        { code: 'Z', nom: 'Rayonnant', min: 85, max: 100, valeurCalcul: 90 }
     ]
 };
 
@@ -89,7 +95,7 @@ function evaluations(niveauxParCritere) {
         echelleId: ECHELLE.id,
         noteFinale: 55,
         niveauFinal: 'W',
-        retroactionFinale: 'texte présent',   // exigé par calculerMoyennesCriteresRecents
+        retroactionFinale: 'texte présent',
         dateEvaluation: '2026-0' + (i + 1) + '-15',
         criteres: Object.keys(niveauxParCritere).map((nom) => ({
             critereNom: nom,
@@ -191,10 +197,8 @@ describe('#552 · la cible d\'intervention ne vient plus du critère de langue',
             expect(indices.performance, 'la performance doit rester à 0,55 dans les trois cas')
                 .toBeCloseTo(0.55, 5);
 
-            const moyennes = win.calculerMoyennesCriteresRecents('TEST552');
-            expect(moyennes, 'le calcul des moyennes par critère doit aboutir').not.toBeNull();
-
-            const diagnostic = win.diagnostiquerForcesChallenges(moyennes);
+            // Lot C des traces : le diagnostic lit l'objet suivi de l'élève (plus de moyennes à lui passer).
+            const diagnostic = win.diagnostiquerForcesChallenges('TEST552');
             expect(diagnostic.principalDefi, 'un défi principal doit être identifié').not.toBeNull();
             expect(diagnostic.principalDefi.nom, 'le défi principal doit être Structure dans les TROIS cas')
                 .toBe('Structure');
@@ -285,11 +289,15 @@ describe('#552 · la cible d\'intervention ne vient plus du critère de langue',
         // « Méthode / Résultats / Discussion » ne matchait AUCUNE branche et
         // tombait dans le repli générique — sans que sa difficulté soit nommée.
         grilleCourante = GRILLE_ETRANGERE;
-        evaluationsCourantes = evaluations({ 'Méthode': 'W', 'Résultats': 'X', 'Discussion': 'Y' });
+        // ↻ Lot C des traces (1.278) : « Résultats » (multistructurel, une fondation) est à « W », sous le seuil minimal
+        // de réussite : c'est la fondation en défi qui donne le niveau 3. À « X » (entre les deux seuils), elle est « en
+        // progression » et le niveau reste 2 ; avant le lot C, sa moyenne (0,15) sous le seuil en pourcentage suffisait.
+        // « Méthode » (pondération 20) et « Résultats » (40) sont au même rang : le défi principal est le plus lourd.
+        evaluationsCourantes = evaluations({ 'Méthode': 'W', 'Résultats': 'W', 'Discussion': 'Y' });
 
         const cible = win.determinerCibleIntervention('TEST552');
 
-        expect(cible.cible, 'le critère en défi de CETTE grille doit être nommé').toContain('Méthode');
+        expect(cible.cible, 'le critère en défi de CETTE grille doit être nommé').toContain('Résultats');
         expect(cible.niveau, 'et son intensité doit être calculée, pas repliée sur le minimum').toBe(3);
     });
 

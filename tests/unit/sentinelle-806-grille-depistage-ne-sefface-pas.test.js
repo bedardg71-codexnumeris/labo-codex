@@ -196,12 +196,16 @@ describe('#806 · la grille de dépistage ne s\'efface pas toute seule', () => {
         }
     });
 
-    it('8. les deux bandeaux « Configuration requise » lisent le diagnostic', () => {
+    // ↻ 1.278 (lot C des traces) : ils étaient deux. Celui des barres de « Forces et défis »
+    // (`_genererBarresSRPNF`, js/profil-etudiant-diagnostics.js) est parti avec les barres : l'onglet ne dépend plus de
+    // la grille de référence, il lit tous les critères du cours. Reste celui de la carte RàI.
+    it('8. le bandeau « Configuration requise » lit le diagnostic', () => {
         // Une phrase composée à un seul endroit ne peut plus diverger d'un écran
         // à l'autre — c'est ce qui avait laissé le libellé périmé en place.
+        expect(lireCodeSansCommentaires('js/profil-etudiant-diagnostics.js'), 'le bandeau des barres est revenu')
+            .not.toMatch(/diagnostiquerGrilleReferenceDepistage\(\)/);
         for (const fichier of [
-            'js/profil-etudiant-sections-affichage.js',
-            'js/profil-etudiant-diagnostics.js'
+            'js/profil-etudiant-sections-affichage.js'
         ]) {
             const code = lireCodeSansCommentaires(fichier);
             expect(code, `${fichier} n'appelle plus le diagnostic`)

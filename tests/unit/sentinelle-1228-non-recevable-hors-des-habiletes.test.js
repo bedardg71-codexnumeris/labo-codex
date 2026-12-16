@@ -72,11 +72,14 @@ describe('#1228 — les niveaux d\'une copie non recevable sortent des calculs d
         expect(temoin.structure, 'témoin : recevable, elle compte').toBeLessThan(sans.structure);
     });
 
-    it('1. les moyennes récentes (standards, PAN) : idem', () => {
-        const avec = monter([...BASE, PLAGIEE]).calculerMoyennesCriteresRecents(DA);
-        const sans = monter(BASE).calculerMoyennesCriteresRecents(DA);
-        expect(r3(avec.structure)).toBe(r3(sans.structure));
-        expect(monter([...BASE, RECEVABLE]).calculerMoyennesCriteresRecents(DA).structure, 'témoin').toBeLessThan(sans.structure);
+    // ↻ 1.278 (lot C des traces) : `calculerMoyennesCriteresRecents` est retirée (plus aucun lecteur). Le cas « 1 bis » tient
+    // la même promesse sur le lecteur qui la remplace pour Forces et défis : la copie non recevable n'y est pas une trace.
+    it('1 bis. l\'objet suivi (Forces et défis, 1.278) : la copie non recevable n\'est pas lue', () => {
+        const nb = (w) => w.lireObjetSuivi(DA, 'criteres').objets.reduce((n, o) => n + o.traces.copies, 0);
+        const sans = nb(monter(BASE));
+        expect(sans).toBeGreaterThan(0);
+        expect(nb(monter([...BASE, PLAGIEE]))).toBe(sans);
+        expect(nb(monter([...BASE, RECEVABLE])), 'témoin : recevable, elle compte').toBeGreaterThan(sans);
     });
 
     it('2. le défi spécifique : celui des trois autres copies', () => {
@@ -126,8 +129,8 @@ describe('#1228 — les niveaux d\'une copie non recevable sortent des calculs d
         const calc = source('js/profil-etudiant-calculs.js');
         const aff = source('js/profil-etudiant-sections-affichage.js');
         const corps = [
-            tranche(calc, 'function calculerMoyennesCriteres(da) {', 'function calculerMoyennesCriteresRecents(', { longueurMin: 300 }),
-            tranche(calc, 'function calculerMoyennesCriteresRecents(', '// [Phase 6]', { longueurMin: 300 }),
+            tranche(calc, 'function calculerMoyennesCriteres(da) {', '// [Phase 6]', { longueurMin: 300 }),
+            tranche(calc, 'function _fondsDeLObjetSuivi() {', 'function lireObjetSuivi(', { longueurMin: 300 }),
             tranche(calc, 'function _filtrerEtTrierEvaluationsIPB(', 'function _calculerScoreMultiArtefactIPB(', { longueurMin: 100 }),
             tranche(calc, 'function identifierDefiSpecifique(da) {', '// Prendre les N plus récents', { longueurMin: 300 }),
             tranche(aff, 'function calculerDirectionsCriteres(da) {', 'const resultatParDefaut', { longueurMin: 200 }),

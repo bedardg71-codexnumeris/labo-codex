@@ -183,8 +183,11 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(calculs).toMatch(/let _rapprochementParLeDebut = true;/);
         expect(calculs).toMatch(/return !!nomRef && _nomsDeCritereSeRepondent\(nomRef, nomEval\);/);
         expect(calculs).toContain('#739 : les points d\'abord, le\n * niveau sinon');
-        // La pondération ne sert qu'au second tri, à un point près.
-        expect(calculs).toMatch(/if \(Math\.abs\(b\.score - a\.score\) > 0\.01\) return b\.score - a\.score;\s*\/\/ Tri secondaire : par pondération[^\n]*\n\s*return b\.ponderation - a\.ponderation;/);
+        // ↻ 1.278 (lot C des traces, 16 déc. 2026) : le tri « au score, la pondération à un point près » est parti avec
+        // l'ancien « Forces et défis ». Le nouveau range par le rang du niveau, puis la pondération, puis le nom
+        // (`ObjetSuivi.classer`). Le texte de l'entrée d'aide, lui, n'est PAS retouché dans ce lot : la retouche est
+        // proposée à Grégoire (plans de travail/TEXTES-2026-12-16-traces-lot-C.md) ; les lignes ci-dessous tiennent le texte tel quel.
+        expect(lire('js', 'pratiques', 'objet-suivi.js')).toMatch(/defis: de\(ETATS\.DEFI\)\.sort\(\(a, b\) => \(rang\(a\) - rang\(b\)\) \|\| parPoids\(a, b\) \|\| parNom\(a, b\)\)/);
         const defi = Math.round(parseFloat(lire('js', 'interpretation-config.js').match(/\bdefiSpecifique:\s*([0-9.]+)/)[1]) * 100);
         const champ = doc.getElementById('v2-seuil-defi');
         expect(champ.getAttribute('value')).toBeNull();   // 30 oct. 2026 : le défaut se lit à la source, le champ n'en porte plus de copie

@@ -146,9 +146,12 @@ describe('G2-b · les valeurs affichées n’ont PAS bougé', () => {
         expect(src).toMatch(/quotaGlobal = QUOTA_JETONS_AFFICHE_DEFAUT/);
     });
 
-    it('la fenêtre « artefacts récents » reste à 6', () => {
-        const src = lire('js', 'profil-etudiant-calculs.js');
-        expect(src).toMatch(/const NB_ARTEFACTS_RECENTS_DEFAUT = 6;/);
+    // ↻ 1.278 (lot C des traces) : la fenêtre « artefacts récents » (6) est partie avec son seul lecteur,
+    // `calculerMoyennesCriteresRecents` : Forces et défis lit le dernier niveau, plus une moyenne des N dernières copies.
+    it('la fenêtre « artefacts récents » est retirée avec son seul lecteur (1.278)', () => {
+        const src = lire('js', 'profil-etudiant-calculs.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+        expect(src).not.toContain('NB_ARTEFACTS_RECENTS_DEFAUT');
+        expect(src).not.toContain('function calculerMoyennesCriteresRecents');
     });
 });
 

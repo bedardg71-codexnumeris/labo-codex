@@ -96,30 +96,15 @@ describe('#555 lot 2 · le seuil de défi n\'a qu\'une source', () => {
         ).toBe(source);
     });
 
-    it('4. la garde de chargement d\'interventions.js porte la valeur de la source', () => {
-        const source = seuilSource();
+    // ↻ Lot C des traces (1.278, 16 déc. 2026) : les essais 4 et 5 gardaient le ternaire de chargement d'`interventions.js`
+    // (`typeof obtenirSeuil === 'function' ? obtenirSeuil('defiSpecifique') : 0.70`). Le compte « en défi » du formulaire
+    // lit désormais l'objet suivi (`diagnostiquerForcesChallenges`) : ce fichier ne lit plus le seuil de défi, il n'y a
+    // plus de valeur de dernier recours à tenir alignée. Ce qui est tenu : il ne revient pas.
+    it('4. interventions.js ne lit plus le seuil de défi : ni lecture, ni valeur de dernier recours', () => {
         const code = lireCodeSansCommentaires('js/interventions.js');
-        // Le ternaire de garde : fonction absente → valeur de dernier recours.
-        const garde = code.match(
-            /typeof\s+obtenirSeuil\s*===\s*['"]function['"][\s\S]{0,120}?:\s*([0-9.]+)/
-        );
-        expect(garde, 'la garde de chargement d\'`interventions.js` a disparu ou changé de forme').not.toBeNull();
-        expect(
-            parseFloat(garde[1]),
-            'la garde d\'`interventions.js` diverge de SEUILS_PAR_DEFAUT'
-        ).toBe(source);
-    });
-
-    it('5. la garde d\'interventions.js sépare bien le chargement de la valeur', () => {
-        const code = lireCodeSansCommentaires('js/interventions.js');
-        // L'ancienne forme enveloppait le ternaire ENTIER dans un `|| 0.70`, ce
-        // qui confondait « fonction absente » et « valeur falsy ». Elle ne doit
-        // pas revenir : le `)` fermant du ternaire suivi d'un `||` la signe.
-        const ancienneForme = /\?\s*obtenirSeuil\(\s*['"]defiSpecifique['"]\s*\)\s*:\s*null\s*\)\s*\|\|/;
-        expect(
-            ancienneForme.test(code),
-            'la forme qui confond garde de chargement et repli de valeur est revenue'
-        ).toBe(false);
+        expect(code).not.toMatch(/defiSpecifique/);
+        expect(code).not.toMatch(/typeof\s+obtenirSeuil/);
+        expect(code, 'le compte « en défi » lit l\'objet suivi').toMatch(/diagnostiquerForcesChallenges\(da, \{ mode: 'criteres' \}\)/);
     });
 
     it('5 bis. (#551, ↻ 30 oct. 2026) la suggestion d\'objectif lit les repères de l\'échelle : plus aucun seuil idme.*, plus aucun repli', () => {

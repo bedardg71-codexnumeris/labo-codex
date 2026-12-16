@@ -444,77 +444,8 @@ function couleurDuNiveau(code, echelleId) {
     return niveau ? couleurCssSure(niveau.couleur) : '#999999';
 }
 
-/**
- * Les niveaux de l'échelle d'un élève et le dégradé qui les peint — ou rien.
- *
- * ⮕ #575 (lot 4 du plan SOLO, rapport §3 n° 5). Ce calcul existait en DEUX
- * exemplaires, à quelques lignes près : `_genererBarresSRPNF`
- * (`profil-etudiant-diagnostics.js`) et `_obtenirNiveauxEtGradientSRPNF`
- * (`profil-etudiant-sections-affichage.js`). Les deux devinaient l'échelle par
- * `echelles.find(e => e.active) || echelles[0]`, et les deux repliaient sur la
- * même table `I 0-64 / D 65-74 / M 75-84 / E 85-100`. L'audit du 27 août n'avait
- * relevé que la première ; la seconde peint le dégradé du bloc « Forces et
- * défis », que ce même audit donne en exemple de code proprement configurable.
- *
- * ⮕ L'ÉCHELLE JUSTE est celle des ÉVALUATIONS de l'élève
- * (`obtenirEchelleCommuneDesEvaluations`, pas 3b de #542) : elle refuse de
- * choisir quand elles divergent, et dit pourquoi. Sans elle, `niveaux` est vide
- * et `gradientCSS` vaut un fond neutre — une barre sans repères reste lisible,
- * une barre aux repères d'un autre ment.
- *
- * Les couleurs sont filtrées ici (`couleurCssSure`) : elles partent dans un
- * attribut `style`, et elles viennent de l'utilisateur.
- *
- * @param {string} da - Numéro de DA
- * @returns {Object} `{ niveaux, gradientCSS, message }` — `niveaux` trié par
- *   borne inférieure croissante, vide si aucune échelle ne se résout.
- */
-function niveauxEtGradientDesEvaluations(da) {
-    const NEUTRE = 'var(--gris-pale, #e9e9e9)';
-    const lecture = (typeof obtenirEchelleCommuneDesEvaluations === 'function')
-        ? obtenirEchelleCommuneDesEvaluations(da)
-        : { echelle: null, raison: 'helper-absent', message: '' };
-
-    const brut = (lecture.echelle && Array.isArray(lecture.echelle.niveaux))
-        ? lecture.echelle.niveaux : [];
-
-    // Une borne non numérique rend le niveau impeignable : `Number('')` vaut 0,
-    // et un niveau mal saisi capturerait tout le bas du dégradé.
-    const niveaux = brut
-        .filter(function(n) {
-            return n && Number.isFinite(Number(n.min)) && Number.isFinite(Number(n.max));
-        })
-        .map(function(n) {
-            return {
-                code: n.code, nom: n.nom,
-                min: Number(n.min), max: Number(n.max),
-                couleur: couleurCssSure(n.couleur)
-            };
-        })
-        .sort(function(a, b) { return a.min - b.min; });
-
-    if (niveaux.length === 0) {
-        return { niveaux: [], gradientCSS: NEUTRE, message: lecture.message || '' };
-    }
-
-    // ⚠ L'ORDRE DU TABLEAU `niveaux` DE L'UTILISATEUR N'EST PAS UN ORDRE DE
-    // MÉRITE — rien ne l'oblige à saisir ses niveaux dans l'ordre. Le tri par
-    // `min` ci-dessus est ce qui rend les 2 % de marge ci-dessous cohérents.
-    const stops = [];
-    niveaux.forEach(function(niveau, i) {
-        const dernier = (i === niveaux.length - 1);
-        const debut = (i === 0) ? niveau.min : niveau.min + 2;
-        const fin = dernier ? niveau.max : niveaux[i + 1].min - 2;
-        stops.push(niveau.couleur + ' ' + debut + '%');
-        stops.push(niveau.couleur + ' ' + fin + '%');
-    });
-
-    return {
-        niveaux: niveaux,
-        gradientCSS: 'linear-gradient(to right, ' + stops.join(', ') + ')',
-        message: ''
-    };
-}
+// Lot C des traces (1.278, 16 déc. 2026) : `niveauxEtGradientDesEvaluations` (#575, le dégradé et la légende des barres
+// « Forces et défis ») est retirée avec ces barres. L'onglet se rend en trois listes (js/profil-forces-defis.js).
 
 /**
  * LE niveau dans lequel se lit la note globale d'un élève — ou la raison pour
@@ -914,28 +845,9 @@ function criteresDistinctsDesEvaluations(evaluations) {
     return Array.from(parCle.values()).sort();
 }
 
-/**
- * Les critères à représenter dans les blocs du profil : ceux de la GRILLE de
- * l'utilisateur, dans son ordre à elle.
- *
- * ⮕ #529 — remplace le tableau littéral
- * `['structure','rigueur','plausibilite','nuance','francais']`, présent en
- * QUATRE exemplaires (deux dans `sections-affichage`, deux dans
- * `diagnostics`). Il décrivait la grille de Grégoire ; pour toute autre
- * grille, les barres restaient vides et les blocs ne montraient rien, sans
- * dire pourquoi.
- *
- * @returns {Array<{nom: string, cle: string}>}
- */
-function criteresDeLaGrillePourAffichage() {
-    const grille = (typeof obtenirGrilleReferenceDepistage === 'function')
-        ? obtenirGrilleReferenceDepistage() : null;
-    if (!grille || !Array.isArray(grille.criteres)) return [];
-    // #740 — pas de barre pour un critère « Aucun » : le dépistage ne le lit pas.
-    return criteresSurveillesParDepistage(grille)
-        .filter(c => c && c.nom)
-        .map(c => ({ nom: c.nom, cle: cleCritere(c.nom) }));
-}
+// Lot C des traces (1.278, 16 déc. 2026) : `criteresDeLaGrillePourAffichage` (#529, les critères de la grille de
+// référence pour les barres « Forces et défis ») est retirée avec ces barres : l'onglet lit tous les critères du
+// cours (`CriteresDuCours`, QC4).
 
 function obtenirCriteresAvecValeurs(da) {
     const grille = obtenirGrilleReferenceDepistage();
@@ -1059,11 +971,9 @@ window.survolNiveauAtteint = survolNiveauAtteint;
 window.diagnostiquerGrilleReferenceDepistage = diagnostiquerGrilleReferenceDepistage;
 window.cleCritere = cleCritere;
 window.criteresDistinctsDesEvaluations = criteresDistinctsDesEvaluations;   // 27 nov. 2026 : le graphique des critères et sa légende
-window.criteresDeLaGrillePourAffichage = criteresDeLaGrillePourAffichage;
 window.obtenirCriteresAvecValeurs = obtenirCriteresAvecValeurs;
 window.initialiserModuleProfilEtudiant = initialiserModuleProfilEtudiant;
 // `window.interpreterPerformance` retiré au pas 3c-3 de #542 — la fonction n'existe plus.
-window.niveauxEtGradientDesEvaluations = niveauxEtGradientDesEvaluations;  // #575 — UN dégradé, pour les deux blocs
 window.couleurCssSure = couleurCssSure;                    // #575 — la couleur utilisateur, filtrée, pour TOUS les sites
 window.couleurDuNiveau = couleurDuNiveau;                  // #575 — la couleur d'un code, dans SON échelle
 window.lireNiveauNoteGlobale = lireNiveauNoteGlobale;      // #575 — LA règle, pour les deux blocs du profil

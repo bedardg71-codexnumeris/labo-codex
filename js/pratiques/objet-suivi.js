@@ -24,8 +24,10 @@
  *      seul : défi en dessous, sans repère au-dessus (on ne sait pas où commence la force).
  *   6. LES OBSERVATIONS d'un critère (lot B, jamais de niveau) se comptent dans les traces et donnent la date de la
  *      dernière trace ; elles ne changent jamais le niveau retenu.
- *   7. #740 : un critère réglé « Aucun » au menu SOLO garde sa ligne et son état, mais porte `horsDepistage` quand
- *      l'observation SOLO est activée : le dépistage ne le lit pas (`classer(..., { pourDepistage: true })`).
+ *   7. #740 : un critère que le dépistage ne lit pas (réglé « Aucun » au menu SOLO, observation SOLO activée) garde sa
+ *      ligne et son état, mais porte `horsDepistage` : `classer(..., { pourDepistage: true })` le range « sans repère ».
+ *      La règle n'est PAS écrite ici : l'appelant donne le prédicat (`estCritereSurveilleParDepistage`, helpers), son
+ *      seul endroit.
  *   8. L'ORDRE dans un état (§ 3.3, SUPPOSÉ) : les défis du rang le plus bas au plus haut, les forces du plus haut au plus
  *      bas ; puis la pondération du critère dans la grille de la copie retenue (la plus lourde d'abord) ; puis le nom.
  */
@@ -133,7 +135,10 @@
      * @param {function(string): Object} q.echelleDe - l'échelle d'un `echelleId` (résolue par l'appelant), ou null
      * @param {Array} [q.inscriptions] - la clé `inscriptionsCibles`, telle que lue
      * @param {Array<string>} [q.ensemblesCriteres] - les pseudo-ensembles du cours (`ObserverCriteres.ensemblesDuCours()`)
-     * @param {boolean} [q.etiquettesSOLOLues] - false : l'observation SOLO est désactivée (#1117), « Aucun » n'exclut rien
+     * @param {function(string): (Object|null)} [q.critereDeReference] - le critère de la grille de dépistage qui porte ce nom (clé), s'il y en a un :
+     *   il donne la complexité SOLO et la pondération, avant la grille de la copie
+     * @param {function(Object): boolean} [q.estSurveille] - le dépistage lit-il ce critère de grille ? (`estCritereSurveilleParDepistage`,
+     *   #740 et #1117). Absente : tous les critères sont lus.
      * @param {function} [q.cleDe] - absente : `cleCritere`
      * @param {function} [q.ordonner] - absente : `ordonnerNiveauxParPlage`
      */
@@ -163,7 +168,8 @@
             return grilles.get(String(e.grilleId || '')) || (production ? grilles.get(String(production.grilleId || '')) : null) || null;
         };
         const observations = _observationsParCritere(q.inscriptions, q.da, q.ensemblesCriteres);
-        const soloLu = q.etiquettesSOLOLues !== false;
+        const estSurveille = (typeof q.estSurveille === 'function') ? q.estSurveille : null;
+        const critereDeReference = (typeof q.critereDeReference === 'function') ? q.critereDeReference : null;
 
         return (Array.isArray(q.criteres) ? q.criteres : []).filter(c => c && c.id).map(c => {
             let nCopies = 0, derniereCopie = '', retenu = null, situation = null, raison = RAISONS.AUCUN_NIVEAU, copieRetenue = null;
@@ -184,11 +190,14 @@
                 copieRetenue = e;
             });
 
-            // Le critère dans une grille : celle de la copie retenue ; sans copie retenue, la première grille qui le porte.
-            let critereDeGrille = copieRetenue ? _critereDeLaGrille(grilleDeLaCopie(copieRetenue), c.id, cleDe) : null;
-            if (!critereDeGrille && !copieRetenue) {
-                for (const g of grilles.values()) { critereDeGrille = _critereDeLaGrille(g, c.id, cleDe); if (critereDeGrille) break; }
-            }
+            // Le critère dans une grille. D'abord celle que l'appelant désigne pour ce critère (`critereDeReference` : la
+            // grille de dépistage de l'enseignant·e, quand elle porte un critère du même nom ; c'est là qu'il a réglé la
+            // complexité SOLO, et une grille bâtie par l'assistant met « Aucun » partout, #1117). Sinon celle de la copie
+            // retenue ; sans copie retenue, ou si sa grille ne se retrouve pas (copie sans `grilleId`, grille supprimée),
+            // la première grille qui le porte.
+            const critereDeGrille = (critereDeReference && critereDeReference(c.id))
+                || (copieRetenue && _critereDeLaGrille(grilleDeLaCopie(copieRetenue), c.id, cleDe))
+                || _premierCritereDeGrille(grilles, c.id, cleDe);
             const niveauSOLO = (critereDeGrille && critereDeGrille.niveauSOLO) || SOLO_DEFAUT;
             const ponderation = critereDeGrille ? (Number(critereDeGrille.ponderation) || 0) : 0;
             const obs = observations.get(c.id) || { observations: 0, conversations: 0, derniere: '' };
@@ -203,9 +212,35 @@
                 derniere,
                 niveauSOLO,
                 ponderation,
-                horsDepistage: soloLu && niveauSOLO === 'aucun'
+                horsDepistage: !!(estSurveille && critereDeGrille && !estSurveille(critereDeGrille))
             };
         });
+    }
+
+    /** Le critère de ce nom dans la première grille qui le porte ; `null` si aucune. */
+    function _premierCritereDeGrille(grilles, id, cleDe) {
+        for (const g of grilles.values()) {
+            const critere = _critereDeLaGrille(g, id, cleDe);
+            if (critere) return critere;
+        }
+        return null;
+    }
+
+    /** L'origine d'une inscription : celle qu'elle porte ; sinon une copie si elle nomme une production, une observation autrement. */
+    function _origineDe(inscription) {
+        return inscription.origine || (inscription.productionId ? 'production' : 'observation');
+    }
+
+    /** Le compte des traces d'une cible par origine, et le jour de la plus récente. */
+    function _tracesDesInscriptions(inscriptions) {
+        const traces = { copies: 0, observations: 0, conversations: 0 };
+        let derniere = '';
+        inscriptions.forEach(i => {
+            const origine = _origineDe(i);
+            if (origine === 'production') traces.copies++; else if (origine === 'conversation') traces.conversations++; else traces.observations++;
+            if (String(i.date || '') > derniere) derniere = String(i.date || '');
+        });
+        return { traces, derniere };
     }
 
     /**
@@ -227,19 +262,13 @@
         const rangSuffisance = rangDe(echelle.seuilSuffisance);
         return retenue.lignes.filter(l => l && l.cible && l.cible.id).map(l => {
             const actives = (Array.isArray(l.historique) ? l.historique : []).filter(h => h && h.inscription && !h.annulation).map(h => h.inscription);
-            const traces = { copies: 0, observations: 0, conversations: 0 };
-            let derniere = '';
-            actives.forEach(i => {
-                const origine = i.origine || (i.productionId ? 'production' : 'observation');
-                if (origine === 'production') traces.copies++; else if (origine === 'conversation') traces.conversations++; else traces.observations++;
-                if (String(i.date || '') > derniere) derniere = String(i.date || '');
-            });
+            const { traces, derniere } = _tracesDesInscriptions(actives);
             let situation, retenu = null;
             if (!ordre || !ordre.ok) situation = { etat: ETATS.SANS_REPERE, raison: RAISONS.ECHELLE_INTROUVABLE };
             else if (l.sansDonnee || !l.retenu) situation = { etat: ETATS.SANS_REPERE, raison: RAISONS.AUCUN_NIVEAU };
             else {
                 situation = situer(l.rang, rangMaitrise, rangSuffisance);
-                const origine = l.retenu.origine || (l.retenu.productionId ? 'production' : 'observation');
+                const origine = _origineDe(l.retenu);
                 retenu = { code: codeNorme(l.retenu.niveau), nom: (l.niveau && (l.niveau.nom || l.niveau.code)) || codeNorme(l.retenu.niveau),
                     rang: l.rang, date: l.retenu.date || '', source: origine === 'production' ? 'copie' : origine,
                     evaluationId: null, productionId: l.retenu.productionId || null, echelleId: echelle.id || null };

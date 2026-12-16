@@ -163,3 +163,104 @@
     font-weight: 400;
     color: var(--texte-secondaire);
 }
+
+/* ============================================================================
+   L'ONGLET « FORCES ET DÉFIS » — lot C de la 1.278 (16 déc. 2026), js/profil-forces-defis.js
+   Trois listes (forces, en progression, défis) et « Sans repère » replié. Les couleurs sont celles des zones déjà en
+   place : succès, zone signalée (jaune), zone sous le seuil (orange brûlé) ; jamais une couleur en dur.
+   ============================================================================ */
+
+.os-entete {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.os-essai {
+    padding: 2px 8px;
+    border: 1px solid var(--texte-secondaire);
+    border-radius: 999px;
+    color: var(--texte-secondaire);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.os-panneau {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 12px 0 20px;
+}
+
+.os-regle {
+    margin: 0 0 16px;
+}
+
+.os-liste {
+    margin: 0 0 20px;
+}
+
+.os-titre {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    color: var(--texte-principal);
+    font-size: 1rem;
+}
+
+.os-pastille {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--texte-secondaire);
+    flex: none;
+}
+
+.os-liste--force .os-pastille { background: var(--alerte-texte-succes); }
+.os-liste--progression .os-pastille { background: var(--zone-signale-texte); }
+.os-liste--defi .os-pastille { background: var(--zone-bas-texte); }
+
+.os-compte {
+    color: var(--texte-secondaire);
+    font-size: 0.85rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Les trois listes s'alignent : mêmes largeurs de colonnes d'un tableau à l'autre. */
+.os-tableau {
+    table-layout: fixed;
+    width: 100%;
+}
+
+.os-tableau th:nth-child(1) { width: 34%; }
+.os-tableau th:nth-child(2) { width: 26%; }
+.os-tableau th:nth-child(3) { width: 18%; }
+
+.os-tableau td {
+    text-align: left;
+}
+
+.os-hors-depistage,
+.os-niveau-lu {
+    color: var(--texte-secondaire);
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+.os-sans-repere > summary {
+    cursor: pointer;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--texte-principal);
+    font-weight: 600;
+}
+
+.os-sans-repere > .pc-defilement {
+    margin-top: 8px;
+}

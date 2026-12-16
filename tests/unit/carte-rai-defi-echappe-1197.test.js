@@ -10,7 +10,9 @@ import { monter, storeBase, clone } from './_helpers/bac-suivi.js';
 const PIEGE = '<img src=x onerror=alert(1)>';
 
 const DA_ELEVE = '2000001';
-const E0 = { id: 'E0', nom: 'IDME0 banc', seuilMaitrise: 'M', niveaux: [
+// Lot C des traces (1.278, 16 déc. 2026) : un défi se lit devant les DEUX seuils de l'échelle de la copie ; sans le seuil
+// minimal de réussite, le critère noté « I » serait « sans repère » et la ligne « Défi principal » ne se rendrait pas.
+const E0 = { id: 'E0', nom: 'IDME0 banc', seuilSuffisance: 'D', seuilMaitrise: 'M', niveaux: [
     { code: '0', nom: 'Aucun', min: 0, max: 0, valeurCalcul: 0, couleur: '#999999' },
     { code: 'I', nom: 'Insuffisant', min: 1, max: 64, valeurCalcul: 40, couleur: '#aa0000' },
     { code: 'D', nom: 'En développement', min: 65, max: 74, valeurCalcul: 65, couleur: '#aa8800' },

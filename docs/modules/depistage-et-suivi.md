@@ -268,7 +268,7 @@ L'onglet Developpement des habiletes montre la trajectoire dans le temps.
 ### Fonction cle
 
 ```
-_genererBarresSRPNF(da, graphiqueCriteres)  →  profil-etudiant.js (lignes 6780+)
+ProfilForcesDefis.html(da)  →  js/profil-forces-defis.js (1.278 : trois listes lues dans l'objet suivi, js/pratiques/objet-suivi.js ; les barres `_genererBarresSRPNF` sont retirees)
 ```
 
 Utilise :

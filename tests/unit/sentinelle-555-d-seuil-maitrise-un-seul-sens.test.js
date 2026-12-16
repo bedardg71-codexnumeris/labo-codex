@@ -62,6 +62,9 @@ const EMPLOIS_CONNUS = {
     // pratique lit (`echelleLueDeLaPratique`) : transportés par `resoudreEchelleEvaluation` et le chargement.
     'js/evaluation-calcul.js': 2,
     'js/evaluation-chargement.js': 2,
+    // Lot C des traces (1.278, 16 déc. 2026) : l'objet suivi situe un niveau devant le CODE du seuil de maîtrise de
+    // l'échelle (la copie en mode « critères », la pratique en mode « cibles »).
+    'js/pratiques/objet-suivi.js': 2,
     'js/pratiques/pratique-registre.js': 1,
     // #583 : le transport au PARTAGE (`SCHEMA_ENTITE.echelle.seuilMaitrise`), et le
     // libellé du repère orphelin retiré à la réception (`LIBELLES_REPERES`).
