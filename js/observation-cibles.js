@@ -40,6 +40,17 @@
  *   · SANS CATÉGORIE D'OBSERVATION, l'écran est celui d'avant, hors de cette porte. Les tampons n'ont pas la classe des
  *     critères (`tc-critere`) : un banc lit les coches sur tous les éléments de cette classe.
  *
+ * LE MODE « CRITÈRES », HORS DE « PAR STANDARDS » (15 déc. 2026, lot B des traces d'apprentissage, 1.277 ; consigne
+ * plans de travail/CONSIGNE-2026-12-15-traces-lot-B-observer-criteres-1.277.md ; Q6, QB1 à QB3 de Grégoire).
+ * Mots VALIDÉS (15 déc. 2026, 12 h 33) : plans de travail/TEXTES-2026-12-15-traces-lot-B.md.
+ *   · `ouvrir(ctx)` reçoit `ctx.mode = 'criteres'`, `ctx.ensemble = { id: 'criteres:<groupe-cours>' }` et, pour
+ *     `ctx.cibles`, les critères du cours (`CriteresDuCours.lister`). La porte : js/observation-criteres.js.
+ *   · L'écran dit « critère » là où il dit « cible ». Un critère de grille n'a pas de sous-critères : aucune rangée
+ *     « Respecté / Non respecté ». Les tampons qui DÉCLARENT ce critère viennent d'abord, les autres ensuite.
+ *   · Jamais de niveau (QB2), comme en « Par standards ». Un tampon ou un texte suffit ; vide, l'observation est refusée.
+ *   · L'écriture est la même (`InscriptionsCibles.inscrire`, sans magasin) : `cibleId` = la clé du critère.
+ *   · SANS `ctx.mode`, l'écran « Par standards » ne change pas d'un octet (banc B-NR).
+ *
  * Sécurité : tout nom, étiquette, critère passe par `echapperHtml` ; aucun handler inline (attribut `data-oc` et une
  * écoute posée sur la fenêtre). Sur iPad : des zones de 48 px, rien qui dépende d'un survol.
  */
@@ -89,8 +100,23 @@
         tamponRelache: (tampon) => `« ${tampon} » relâché.`,
         tamponsRelus: 'Tes tampons sont à jour.',
         // Retouche du 24 nov. (Grégoire, 18 h 55) : ce qui est déjà inscrit ce jour-là pour cet·te étudiant·e et cette cible.
-        dejaInscrit: (noms) => (noms.length ? `Déjà inscrit aujourd’hui\u00a0: ${noms.join(', ')}` : 'Déjà inscrit aujourd’hui.')
+        dejaInscrit: (noms) => (noms.length ? `Déjà inscrit aujourd’hui\u00a0: ${noms.join(', ')}` : 'Déjà inscrit aujourd’hui.'),
+        // 15 déc. 2026, lot B des traces (1.277) : le mode « critères », hors de « Par standards ». Mots VALIDÉS
+        // (TEXTES-2026-12-15-traces-lot-B.md). Chaque mot remplace celui du même nom ci-dessus ; les autres sont communs.
+        criteres: Object.freeze({
+            intro: 'Choisis un critère. Tu passes ensuite d’un·e étudiant·e à l’autre : touche un tampon, écris une note brève si tu veux.',
+            cible: 'Le critère',
+            choisisCible: 'Choisis un critère.',
+            changerCible: 'Changer de critère',
+            fin: (vus, n) => `${vus} sur ${n} ${n > 1 ? 'étudiant·es vu·es' : 'étudiant·e vu·e'} aujourd’hui pour ce critère. Touche un nom pour revenir à quelqu’un.`,
+            aide: 'Touche un tampon ou écris ce que tu vois pour ce critère. Aucun niveau n’est posé.',
+            aideSansTampon: 'Écris ce que tu vois pour ce critère. Aucun niveau n’est posé.',
+            autresTampons: 'Autres tampons d’observation',
+            vide: 'Écris ce que tu as vu : une observation vide ne s’inscrit pas.',
+            videTampons: 'Touche un tampon ou écris ce que tu as vu : une observation vide ne s’inscrit pas.'
+        })
     });
+    const MODE_CRITERES = 'criteres';
 
     const I = () => window.InscriptionsCibles;
     const T = () => window.TableauCibles;
@@ -137,15 +163,21 @@
     /** La saisie d'une observation (la forme de `InscriptionsCibles.inscrire`) : aucun niveau, aucune production. Les
      *  tampons retenus y sont copiés tels quels ; les critères ne viennent QUE des réponses : un tampon n'en coche aucun. */
     function saisieObservation(o) {
-        return { da: String(o.da), ensembleId: o.ensembleId, cibleId: o.cible.id, niveau: null, echelleId: null, date: o.date,
+        const saisie = { da: String(o.da), ensembleId: o.ensembleId, cibleId: o.cible.id, niveau: null, echelleId: null, date: o.date,
             productionId: null, origine: o.origine, noteBreve: o.noteBreve || '', criteres: I().etatDesCriteres(o.cible, o.reponses || {}),
             tampons: I().construireTampons(o.tampons) };
+        // Mode « critères » (15 déc. 2026) : l'inscription garde le nom du critère tel qu'il se lit maintenant.
+        if (o.mode === MODE_CRITERES) saisie.cibleNom = String(o.cible.etiquette || '');
+        return saisie;
     }
 
     /** Les refus d'une observation : vide (ni critère renseigné, ni texte, ni tampon), puis ceux du module propriétaire
-     *  (date…). `tamponsOfferts` : l'écran offre des tampons, et le refus le dit ; sinon c'est le mot d'avant. */
-    function motifsObservation(saisie, tamponsOfferts) {
+     *  (date…). `tamponsOfferts` : l'écran offre des tampons, et le refus le dit ; sinon c'est le mot d'avant.
+     *  `mode` : 'criteres' hors de « Par standards » (les mots du refus changent, pas la règle). */
+    function motifsObservation(saisie, tamponsOfferts, mode) {
         const vide = !I().aUnCritereRenseigne(saisie.criteres) && String(saisie.noteBreve || '').trim() === '' && !I().aUnTampon(saisie.tampons);
+        // Mode « critères » (15 déc. 2026) : la même règle, dite sans « renseigne un critère » (l'écran n'en a pas à cocher).
+        if (vide && mode === MODE_CRITERES) return [tamponsOfferts ? MOTS.criteres.videTampons : MOTS.criteres.vide];
         if (vide) return [tamponsOfferts ? I().MOTIFS.OBSERVATION_VIDE_TAMPONS : I().MOTIFS.OBSERVATION_VIDE];
         return I().motifsRefus(saisie, null);
     }
@@ -166,6 +198,12 @@
     /* ============================== Le dessin ============================== */
 
     function _cible() { return _etat.ctx.cibles.find(c => c.id === _etat.cibleId) || null; }
+    /** Vrai hors de « Par standards » : on observe un critère de grille (15 déc. 2026). */
+    function _modeCriteres() { return !!_etat && _etat.ctx.mode === MODE_CRITERES; }
+    /** Le mot de l'écran : celui du mode « critères » quand il en a un, sinon le mot commun. */
+    function _mot(nom) {
+        return (_modeCriteres() && Object.prototype.hasOwnProperty.call(MOTS.criteres, nom)) ? MOTS.criteres[nom] : MOTS[nom];
+    }
     function _defile() { return quiDefile(_etat.ctx.etudiants, _etat.groupeEntier, _etat.gardes); }
 
     function _fermerHTML() {
@@ -178,17 +216,18 @@
 
     function _choixHTML() {
         const ctx = _etat.ctx;
+        const critereSeul = _modeCriteres();   // un critère de grille n'a pas de sous-critères : la tuile ne porte que son nom
         const cibles = ctx.cibles.map(c => {
             const n = (c.criteres || []).length;
             return `<button type="button" class="oc-tuile" data-oc="cible" data-cible="${esc(c.id)}" aria-pressed="${c.id === _etat.cibleId}">`
-                + `<span class="oc-tuile-nom">${esc(c.etiquette)}</span><span class="oc-tuile-detail">${esc(MOTS.nCriteres(n))}</span></button>`;
+                + `<span class="oc-tuile-nom">${esc(c.etiquette)}</span>${critereSeul ? '' : `<span class="oc-tuile-detail">${esc(MOTS.nCriteres(n))}</span>`}</button>`;
         }).join('');
         const tous = ctx.etudiants.length;
         const noms = _etat.groupeEntier ? '' : `<p class="tc-aide">${esc(MOTS.quelquesAide)} <span>${esc(MOTS.gardes(_etat.gardes.size))}</span></p>
             <div class="oc-noms">${ctx.etudiants.map(e => `<button type="button" class="oc-nom-choix" data-oc="garder" data-da="${esc(e.da)}" aria-pressed="${_etat.gardes.has(String(e.da))}">${esc(nomEleve(e))}</button>`).join('')}</div>`;
         return `${_fermerHTML()}${_titreHTML()}
-            <p class="tc-aide">${esc(MOTS.intro)}</p>
-            <section class="oc-section"><h4 class="tc-section-titre" id="oc-cible-titre">${esc(MOTS.cible)}</h4>
+            <p class="tc-aide">${esc(_mot('intro'))}</p>
+            <section class="oc-section"><h4 class="tc-section-titre" id="oc-cible-titre">${esc(_mot('cible'))}</h4>
                 <div class="oc-tuiles" role="group" aria-labelledby="oc-cible-titre">${cibles}</div></section>
             <section class="oc-section"><h4 class="tc-section-titre" id="oc-qui-titre">${esc(MOTS.qui)}</h4>
                 <div class="oc-bascule" role="group" aria-labelledby="oc-qui-titre">
@@ -227,12 +266,12 @@
         const etats = etatDuCarrousel(eleves, ctx.inscriptions, { ensembleId: ctx.ensemble.id, cibleId: cible.id, date: _etat.date, absents: _etat.absents });
         const tete = `${_fermerHTML()}${_titreHTML()}
             <div class="oc-tete"><p class="oc-cible">${esc(cible.etiquette)}</p>
-                <span class="oc-tete-gestes">${_porteReglagesHTML()}<button type="button" class="btn btn-neutre btn-mini" data-oc="changer">${esc(MOTS.changerCible)}</button></span></div>
+                <span class="oc-tete-gestes">${_porteReglagesHTML()}<button type="button" class="btn btn-neutre btn-mini" data-oc="changer">${esc(_mot('changerCible'))}</button></span></div>
             ${_origineHTML()}${_carrouselHTML(etats)}`;
         if (_etat.index >= eleves.length) {
             const vus = etats.filter(x => x.vu).length;
             return `${tete}<section aria-labelledby="oc-fin-titre"><h4 class="oc-nom" id="oc-fin-titre" tabindex="-1">${esc(MOTS.finTitre)}</h4>
-                <p class="tc-aide">${esc(MOTS.fin(vus, eleves.length))}</p>
+                <p class="tc-aide">${esc(_mot('fin')(vus, eleves.length))}</p>
                 <div class="modal-actions"><button type="button" class="btn btn-neutre" data-oc="recommencer">${esc(MOTS.recommencer)}</button>
                     <button type="button" class="btn btn-principal" data-oc="fermer">${esc(MOTS.fermer)}</button></div></section>
                 <p class="oc-annonce" role="status" aria-live="polite"></p>`;
@@ -247,13 +286,16 @@
         const dejaHTML = deja.inscriptions > 0 ? `<p class="oc-deja" id="oc-deja">${esc(MOTS.dejaInscrit(deja.tampons))}</p>` : '';
         // Les tampons : sur la rangée du critère qu'ils déclarent (rapprochés aux critères de la cible), sinon en tête.
         const places = I().rapprocherTampons(_etat.tampons, cible.criteres);
+        // Mode « critères » (15 déc. 2026) : ni rangée « Respecté / Non respecté », ni tampon rangé par sous-critère.
+        const corps = _modeCriteres() ? _corpsCriteresHTML(cible)
+            : `${_tamponsBlocHTML(places.sousLaCible)}
+                <section class="oc-section">${T().criteresHTML(cible, PREFIXE, { aide: MOTS.criteresAide, sansCritere: MOTS.sansCritere,
+                    aCote: (k) => _tamponsDuCritereHTML(k, places.parCritere[k.id]) })}</section>`;
         return `${tete}
             <form data-oc-bloc novalidate>
                 <div class="oc-qui${dejaHTML ? ' oc-qui--deja' : ''}"><h4 class="oc-nom" id="oc-nom" tabindex="-1"${dejaHTML ? ' aria-describedby="oc-deja"' : ''}>${esc(x.nom)}</h4>
                     <span class="oc-position">${esc(MOTS.position(_etat.index + 1, eleves.length))}</span>${marques}${dejaHTML}</div>
-                ${_tamponsBlocHTML(places.sousLaCible)}
-                <section class="oc-section">${T().criteresHTML(cible, PREFIXE, { aide: MOTS.criteresAide, sansCritere: MOTS.sansCritere,
-                    aCote: (k) => _tamponsDuCritereHTML(k, places.parCritere[k.id]) })}</section>
+                ${corps}
                 <label class="tc-champ" for="oc-note"><span class="tc-champ-nom">${esc(MOTS.note)}</span>
                     <textarea id="oc-note" class="controle-form oc-note" rows="2" maxlength="${I().LONGUEUR_NOTE_BREVE}" placeholder="${esc(MOTS.noteAide)}"></textarea></label>
                 <p class="tc-alerte u-hide" role="alert"></p>
@@ -296,6 +338,28 @@
     function _tamponsDuCritereHTML(k, tampons) {
         if (!tampons || !tampons.length) return '';
         return `<span class="oc-tampons oc-tampons--critere" role="group" aria-label="${esc(MOTS.tamponsDuCritere(k.texte))}">${tampons.map(_tamponHTML).join('')}</span>`;
+    }
+
+    /**
+     * LE CORPS DE L'ÉCRAN EN MODE « CRITÈRES » (15 déc. 2026) : les tampons qui déclarent ce critère d'abord, les autres
+     * ensuite (deux rangées quand il y a des deux), puis la phrase qui dit quoi faire. Aucune coche, aucun niveau.
+     */
+    function _corpsCriteresHTML(critere) {
+        const M = MOTS.criteres;
+        if (!_etat.tampons.length) return `<p class="tc-aide oc-aide-critere">${esc(M.aideSansTampon)}</p>`;
+        const cleDe = (typeof window.cleCritere === 'function') ? window.cleCritere : null;
+        const places = I().tamponsDuCritereDAbord(_etat.tampons, critere.id, cleDe);
+        const rangee = (tampons, nom, id) => (tampons.length
+            ? `<div class="oc-tampons" role="group" ${id ? `aria-labelledby="${id}"` : `aria-label="${esc(nom)}"`}>${tampons.map(_tamponHTML).join('')}</div>` : '');
+        const deux = places.duCritere.length > 0 && places.autres.length > 0;
+        const rangees = deux
+            ? rangee(places.duCritere, MOTS.tamponsDuCritere(critere.etiquette), null)
+                + `<p class="oc-tampons-suite tc-champ-nom">${esc(M.autresTampons)}</p>` + rangee(places.autres, M.autresTampons, null)
+            : rangee(places.duCritere.concat(places.autres), '', 'oc-tampons-titre');
+        return `<section class="oc-section oc-tampons-bloc"><p class="oc-tampons-tete"><span class="tc-champ-nom" id="oc-tampons-titre">`
+            + `${esc(deux ? MOTS.tamponsDuCritere(critere.etiquette) : MOTS.tampons)}</span>`
+            + `<span class="oc-tampons-retenus">${esc(MOTS.tamponsRetenus(_nomsRetenus()))}</span></p>${rangees}</section>`
+            + `<p class="tc-aide oc-aide-critere">${esc(M.aide)}</p>`;
     }
 
     /** Toucher un tampon : retenu, ou relâché. Rien d'autre ne change (aucune coche), et la fenêtre n'est pas redessinée. */
@@ -405,8 +469,10 @@
         const { overlay, retour, ecrit } = _etat;
         document.removeEventListener('keydown', _surTouche, true);
         if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+        const { ctx } = _etat;
         _etat = null;
-        if (ecrit && T() && typeof T().rerendre === 'function') T().rerendre(null);   // le tableau derrière : ses comptes ont changé
+        // Le tableau des cibles derrière : ses comptes ont changé. En mode « critères », aucun tableau des cibles n'est derrière.
+        if (ecrit && ctx.mode !== MODE_CRITERES && T() && typeof T().rerendre === 'function') T().rerendre(null);
         if (retour && document.contains(retour)) retour.focus();
     }
 
@@ -435,7 +501,7 @@
 
     function _commencer() {
         const motifs = [];
-        if (!_etat.cibleId) motifs.push(MOTS.choisisCible);
+        if (!_etat.cibleId) motifs.push(_mot('choisisCible'));
         if (_defile().length === 0) motifs.push(MOTS.choisisQuelquun);
         if (motifs.length) { _alerte(motifs); return false; }
         _etat.etape = 'observer';
@@ -456,9 +522,9 @@
         const eleve = _defile()[_etat.index];
         if (!bloc || !eleve) return false;
         const saisie = saisieObservation({ da: eleve.da, ensembleId: _etat.ctx.ensemble.id, cible: _cible(), date: _etat.date,
-            origine: _etat.origine, noteBreve: bloc.querySelector('.oc-note').value, reponses: T().lireCoches(bloc),
+            origine: _etat.origine, noteBreve: bloc.querySelector('.oc-note').value, reponses: T().lireCoches(bloc), mode: _etat.ctx.mode,
             tampons: tamponsRetenus(_etat.tampons, _etat.retenus) });
-        const motifs = motifsObservation(saisie, _etat.tampons.length > 0);
+        const motifs = motifsObservation(saisie, _etat.tampons.length > 0, _etat.ctx.mode);
         _alerte(motifs);
         if (motifs.length) return false;
         const r = await I().inscrire([saisie], { geste: 'Inscrire une observation' });

@@ -77,3 +77,89 @@
     color: var(--texte-secondaire);
     font-size: 0.85rem;
 }
+
+/* ============================================================================
+   LOT B, 1.277 (15 déc. 2026) — les notes écrites à l'écran Observer : leur compte dans le tableau du trimestre
+   (`.ta-notes-compte`) et la carte « Ce que tu as écrit » (`.ta-notes`), sous chaque critère.
+   ============================================================================ */
+.ta-tableau .ta-notes-compte th[scope="row"] {
+    color: var(--texte-secondaire);
+    font-style: italic;
+}
+
+.ta-notes-critere {
+    margin: 12px 0 4px;
+    color: var(--texte-secondaire);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.ta-sous-titre + .ta-notes-critere {
+    margin-top: 0;
+}
+
+.ta-notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ta-note-ecrite {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 0;
+    border-top: 1px solid var(--bordure-claire);
+}
+
+.ta-notes .ta-note-ecrite:first-child {
+    border-top: 0;
+}
+
+.ta-note-tete {
+    color: var(--texte-secondaire);
+    font-size: 0.85rem;
+}
+
+.ta-note-origine::before {
+    content: "· ";
+}
+
+.ta-note-texte {
+    color: var(--texte-principal);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.ta-note-date {
+    font-weight: 600;
+}
+
+/* La carte « Ce que tu as écrit » se replie (15 déc. 2026) : <details> natif ; le titre est la cible, 44 px au moins. */
+.ta-notes-carte {
+    display: block;
+}
+.ta-notes-resume {
+    cursor: pointer;
+    font-weight: 700;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    list-style: none;
+    margin: 0;
+}
+.ta-notes-resume::-webkit-details-marker {
+    display: none;
+}
+.ta-notes-resume::before {
+    content: "▸";
+    color: var(--texte-secondaire);
+}
+.ta-notes-carte[open] > .ta-notes-resume::before {
+    content: "▾";
+}
+.ta-notes-nombre {
+    font-weight: 400;
+    color: var(--texte-secondaire);
+}

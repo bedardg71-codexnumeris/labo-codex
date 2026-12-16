@@ -275,6 +275,47 @@
         return rendu;
     }
 
+    /* ------------------------------------------------------------------ Les critères du cours (15 déc. 2026, lot B des traces, 1.277) */
+
+    /*
+     * OBSERVER HORS DE « PAR STANDARDS » (consigne du 15 déc. 2026, § 2). Une observation ou une conversation sur un
+     * CRITÈRE DE GRILLE s'écrit dans la même liste, avec un PSEUDO-ENSEMBLE par groupe-cours : `ensembleId` =
+     * `criteres:<id du groupe-cours>`, `cibleId` = la clé du critère par son nom (`cleCritere`, profil-etudiant-helpers.js).
+     * Aucun ensemble de cibles ne porte cet identifiant : `NoteCibles` filtre par l'ensemble de la pratique, ces traces
+     * n'entrent donc jamais dans une note ni dans un niveau retenu (banc B-NC). Elles n'ont jamais de niveau (QB2).
+     */
+    const ENSEMBLE_CRITERES = 'criteres:';
+
+    /** L'identifiant du pseudo-ensemble d'un groupe-cours ; '' sans groupe-cours (rien ne s'écrit alors). */
+    function ensembleDesCriteres(groupeCoursId) {
+        const id = String(groupeCoursId == null ? '' : groupeCoursId).trim();
+        return id ? ENSEMBLE_CRITERES + id : '';
+    }
+
+    /** Vrai pour l'identifiant d'un pseudo-ensemble de critères (jamais pour celui d'un ensemble de cibles). */
+    function estEnsembleDeCriteres(ensembleId) {
+        return typeof ensembleId === 'string' && ensembleId.length > ENSEMBLE_CRITERES.length && ensembleId.indexOf(ENSEMBLE_CRITERES) === 0;
+    }
+
+    /**
+     * OÙ SE MONTRE CHAQUE TAMPON QUAND ON OBSERVE UN CRITÈRE (à l'affichage seulement) : ceux qui DÉCLARENT ce critère
+     * d'abord, les autres ensuite, chacun dans l'ordre reçu. Le rapprochement se fait par la clé du nom (`cleDe`, la règle
+     * `cleCritere`) : « Rigueur », « rigueur » et « Rigueur » avec une espace de trop sont le même critère.
+     * @param {Array} tampons - forme rangée
+     * @param {string} critereId - la clé du critère observé
+     * @param {function(string): string} cleDe - la règle de la clé d'un nom de critère
+     * @returns {{ duCritere: Array, autres: Array }}
+     */
+    function tamponsDuCritereDAbord(tampons, critereId, cleDe) {
+        const rendu = { duCritere: [], autres: [] };
+        const regle = typeof cleDe === 'function' ? cleDe : (x) => String(x || '');
+        (Array.isArray(tampons) ? tampons : []).filter(t => t && t.id).forEach(t => {
+            const declare = t.critere ? regle(t.critere) : '';
+            (declare && declare === critereId ? rendu.duCritere : rendu.autres).push(t);
+        });
+        return rendu;
+    }
+
     /* ------------------------------------------------------------------ Construire (fonctions pures) */
 
     function texteLibre(v, max) {
@@ -283,13 +324,13 @@
 
     /**
      * Une inscription dans sa forme rangée.
-     * @param {{id, da, ensembleId, cibleId, niveau, echelleId, date, horodatage, productionId, origine, noteBreve, criteres, tampons}} s
+     * @param {{id, da, ensembleId, cibleId, niveau, echelleId, date, horodatage, productionId, origine, noteBreve, criteres, tampons, cibleNom}} s
      */
     function construireInscription(s) {
         const q = s || {};
         const niveau = lireNiveau(q.niveau);
         const productionId = q.productionId ? String(q.productionId) : null;
-        return {
+        const entree = {
             id: String(q.id || ''),
             type: INSCRIPTION,
             da: String(q.da == null ? '' : q.da),
@@ -310,6 +351,12 @@
             })),
             tampons: construireTampons(q.tampons)   // 24 nov. 2026 : la copie de chaque tampon ; ne touche aucune coche
         };
+        // 15 déc. 2026, lot B des traces : une observation sur un CRITÈRE garde le nom du critère tel qu'il se lisait au
+        // moment du geste (`cibleId` n'en est que la clé : sans ce nom, un critère retiré de toutes les grilles ne se
+        // lirait plus que par sa clé). Posé SEULEMENT quand il est donné : la forme des autres inscriptions ne change pas.
+        const cibleNom = texteBorne(q.cibleNom, LONGUEUR_CRITERE_TAMPON);
+        if (cibleNom) entree.cibleNom = cibleNom;
+        return entree;
     }
 
     /**
@@ -778,6 +825,11 @@
         aUnTampon: aUnTampon,
         estUneRemarque: estUneRemarque,
         rapprocherTampons: rapprocherTampons,
+        // 15 déc. 2026, lot B des traces : le pseudo-ensemble des critères d'un groupe-cours
+        ENSEMBLE_CRITERES: ENSEMBLE_CRITERES,
+        ensembleDesCriteres: ensembleDesCriteres,
+        estEnsembleDeCriteres: estEnsembleDeCriteres,
+        tamponsDuCritereDAbord: tamponsDuCritereDAbord,
         vusALaDate: vusALaDate,
         dejaInscritALaDate: dejaInscritALaDate,   // 24 nov. 2026 : la ligne « Déjà inscrit aujourd'hui » de l'écran d'observation
         dateDuJour: dateDuJour,

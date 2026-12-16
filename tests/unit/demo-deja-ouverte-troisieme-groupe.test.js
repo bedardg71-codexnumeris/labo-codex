@@ -44,6 +44,7 @@ function packDAvant() {
     const p = clone(PACK);
     const coursStd = p.groupeParStandards.groupeCours.coursId;
     delete p.groupeParStandards;
+    delete p.inscriptionsCibles;   // ↻ 15 déc. 2026 (lot B des traces, 1.277) : le pack d'avant n'avait pas les trois observations sur un critère
     p.listeCours = p.listeCours.filter(c => c.id !== coursStd);
     return p;
 }

@@ -96,7 +96,7 @@ describe('#1074 — les résultats ultérieurs NE PARTENT PLUS dans l\'export de
         expect(texte).not.toMatch(/"\d{7}"\s*:/);
         expect(texte).not.toMatch(/reprise913|inscritLe|origine/);
         expect(Object.values(table.correspondances)).toContain('2000001');
-        expect(fichier.meta.version_format).toBe('1.5');   // ↻ 1.5 = lot A de la 1.275 (14 déc. 2026) : tracesApprentissage remplace profilsRLO
+        expect(fichier.meta.version_format).toBe('1.6');   // ↻ 1.6 = lot B des traces, 1.277 (15 déc. 2026) : hors_copie[].par_critere, ajout additif   // ↻ 1.5 = lot A de la 1.275 (14 déc. 2026) : tracesApprentissage remplace profilsRLO
     });
 });
 

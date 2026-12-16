@@ -1371,3 +1371,22 @@
 .tc-pr-annonce {
     margin: 0;
 }
+
+/* ============================================================================
+   « OBSERVER » HORS DE « PAR STANDARDS » — lot B des traces d'apprentissage (15 déc. 2026, 1.277)
+   La porte au-dessus des filtres d'Évaluation › Liste (`.oc-porte`), et le corps de l'écran en mode « critères » :
+   les tampons du critère d'abord, « Autres tampons d'observation » ensuite (`.oc-tampons-suite`).
+   ============================================================================ */
+.oc-porte {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 12px;
+}
+
+.oc-tampons-suite {
+    margin: 10px 0 6px;
+}
+
+.oc-aide-critere {
+    margin: 8px 0 0;
+}

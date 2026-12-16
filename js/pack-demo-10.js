@@ -10057,6 +10057,67 @@ const PACK_DEMARRAGE = {
     }
   ],
   /*
+   * LES OBSERVATIONS SUR UN CRITÈRE DU PREMIER GROUPE (15 déc. 2026, lot B des traces d'apprentissage, 1.277).
+   * Le premier groupe de la démo est en cumulative, avec des grilles : trois observations fictives, faites hors de
+   * « Par standards » à l'écran Observer (Évaluation › Observer), datées dans l'histoire de la démo. Elles s'écrivent
+   * dans `inscriptionsCibles` avec le pseudo-ensemble du groupe-cours (`criteres:GC_DEMO`) et la clé du critère ; jamais
+   * de niveau. Le profil les montre dans « Traces d'apprentissage ». Textes PROPOSÉS (TEXTES-2026-12-15-traces-lot-B.md).
+   * Une démo déjà ouverte ne les reçoit pas (elles arrivent quand la démo est réinitialisée) : assumé, dit au rapport.
+   */
+  "inscriptionsCibles": [
+    {
+      "id": "INSC_DEMO_CRIT_1",
+      "type": "inscription",
+      "da": "DEMO004",
+      "ensembleId": "criteres:GC_DEMO",
+      "cibleId": "structure",
+      "cibleNom": "Structure",
+      "niveau": null,
+      "echelleId": null,
+      "date": "2025-10-20",
+      "horodatage": "2025-10-20T15:10:00.000Z",
+      "productionId": null,
+      "origine": "observation",
+      "noteBreve": "En atelier, il annonce son plan avant d’écrire et s’y tient.",
+      "criteres": [],
+      "tampons": []
+    },
+    {
+      "id": "INSC_DEMO_CRIT_2",
+      "type": "inscription",
+      "da": "DEMO004",
+      "ensembleId": "criteres:GC_DEMO",
+      "cibleId": "rigueur",
+      "cibleNom": "Rigueur",
+      "niveau": null,
+      "echelleId": null,
+      "date": "2025-11-05",
+      "horodatage": "2025-11-05T18:20:00.000Z",
+      "productionId": null,
+      "origine": "conversation",
+      "noteBreve": "Au bureau, il m’explique d’où vient chaque citation ; il lui reste à le montrer dans le texte.",
+      "criteres": [],
+      "tampons": []
+    },
+    {
+      "id": "INSC_DEMO_CRIT_3",
+      "type": "inscription",
+      "da": "DEMO006",
+      "ensembleId": "criteres:GC_DEMO",
+      "cibleId": "structure",
+      "cibleNom": "Structure",
+      "niveau": null,
+      "echelleId": null,
+      "date": "2025-11-12",
+      "horodatage": "2025-11-12T18:35:00.000Z",
+      "productionId": null,
+      "origine": "observation",
+      "noteBreve": "Elle relit son introduction à voix haute et déplace une idée avant de continuer.",
+      "criteres": [],
+      "tampons": []
+    }
+  ],
+  /*
    * LE TROISIÈME GROUPE DE LA DÉMO, EN « PAR STANDARDS » (22 nov. 2026).
    * Consigne : `plans de travail/CONSIGNE-2026-11-22-demo-par-standards-suite.md` (voie B, décidée par Grégoire de
    * 15 h 39 à 15 h 52). Rapport : `plans de travail/RAPPORT-2026-11-22-demo-par-standards-suite.md`.

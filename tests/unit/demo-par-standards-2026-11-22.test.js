@@ -178,7 +178,7 @@ describe('C · « Remettre la démo à neuf » verse le troisième groupe dans l
         expect(r.store.demo_groupeEtudiants).toHaveLength(24);
         expect(pratiqueDuGroupe(r.store).isDemo).toBe(true);
         expect(r.store.demo_ensemblesCibles.map(e => e.id)).toEqual(['ENSC_DEMO_STD']);
-        expect(r.store.demo_inscriptionsCibles).toHaveLength(49);
+        expect(r.store.demo_inscriptionsCibles).toHaveLength(52);   // ↻ 15 déc. 2026 (lot B des traces, 1.277) : 49 du troisième groupe + 3 observations sur un critère du premier groupe
         expect(r.store.demo_echellesTemplates.map(e => e.id)).toContain('ECH_DEMO_STD');
         expect(r.store.demo_productions.filter(p => p.coursId === 'demo-cours-std')).toHaveLength(2);
     });

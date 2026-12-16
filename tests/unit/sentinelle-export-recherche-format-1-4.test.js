@@ -318,9 +318,9 @@ describe('#584 — les deux repères partent avec chaque échelle', () => {
 });
 
 describe('le format : 1.4, et un lecteur du format 1.3 ne casse pas', () => {
-    it('`version_format` vaut 1.5 (↻ lot A de la 1.275) et le fichier nomme encore ce que 1.4 ajoute', async () => {
+    it('`version_format` vaut 1.6 (↻ lot A de la 1.275 : 1.5 ; lot B, 1.277 : 1.6) et le fichier nomme encore ce que 1.4 ajoute', async () => {
         const { fichier } = await exporter();
-        expect(fichier.meta.version_format).toBe('1.5');
+        expect(fichier.meta.version_format).toBe('1.6');   // ↻ 1.6 = lot B des traces, 1.277 (15 déc. 2026) : hors_copie[].par_critere, ajout additif
         expect(fichier.meta.champs_ajoutes).toEqual(expect.arrayContaining([
             'contexte.echelles[].seuil_minimal_reussite', 'contexte.echelles[].seuil_maitrise',
             'observations.evaluations[].non_recevable', 'calculs.snapshots_hebdomadaires[].contexte_capture']));
