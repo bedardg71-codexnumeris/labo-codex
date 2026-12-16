@@ -170,7 +170,8 @@ const MOTS_BANDEAU = [
     'L’application fonctionne sur ton ordinateur, ta tablette et même ton téléphone. Pour passer de l’un à l’autre, tu utilises un fichier (le codex) que tu gardes sur une clé USB ou dans ton nuage personnel. Il n’y a <strong>ni frais, ni abonnement, ni publicité</strong>. Luciole (anciennement Labo Codex) est en bêta publique\u00a0: ton expérience influence son développement.',
     'Envoie tes commentaires',
     'Un accès sécuritaire',
-    'Pour entrer, tu donnes ton adresse courriel et tu reçois un code\u00a0: c’est la seule information que tu transmets. Tes autres données ne passent par <strong>aucun serveur</strong>. Elles demeurent dans ton navigateur, protégées comme le reste de ton appareil par ton mot de passe de session et tes sauvegardes personnelles.',
+    // ↻ 1.278 (16 déc. 2026) : la quatrième colonne, mots de Grégoire (6 h 44), les mêmes que sur codexnumeris.org/luciole ; « En savoir plus » mène à l'Aide.
+    'Comme Luciole est en développement, son accès est réservé. Tu donnes ton adresse courriel et le service de sécurité Cloudflare t’envoie un code pour entrer. Tes données Luciole ne transitent par <strong>aucun serveur</strong>\u00a0: elles demeurent localement dans ton navigateur, protégées par ton mot de passe de session et tes sauvegardes. Seul un compteur de pages, sans cookie, relève les pages ouvertes pour voir quoi améliorer.',
     'Besoin d’un coup de main\u00a0?',
     'L’aide est accessible dans l’application, sous «\u00a0Assistance\u00a0». Des <strong>parcours assistés</strong> te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin.',
     'Une communauté de pratique',

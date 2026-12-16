@@ -992,6 +992,7 @@
 
         importEnCours = false;
         if (typeof window.majBoutonRetirerCopiesDemo === 'function') window.majBoutonRetirerCopiesDemo();   // T3
+        window.mesurerGesteSi?.(importes > 0, 'Copies importées');   // une fois par lot
 
         // Nettoyer les fichiers importes avec succes
         const avantMenage = fichiersEnAttente.length;

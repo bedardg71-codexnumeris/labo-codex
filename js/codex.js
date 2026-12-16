@@ -3520,6 +3520,7 @@ async function ouvrirFichier(fichier) {
 async function _ouvrirLeFichierChoisi(fichier, poignee) {
     try {
         var resultat = await chargerCodex(fichier);
+        window.mesurerGeste?.('Codex ouvert');
         // Bilan honnête (#334 session B) : ne pas déclarer « ouvert » un codex dont
         // des fichiers travaux manquent. Le bilan est porté par la fenêtre de
         // rechargement, qui reste à l'écran tant qu'on n'a pas répondu (#1012,
@@ -3895,6 +3896,7 @@ async function _mettreAJourLeCodex(forcerDialogue) {
                        ecriture.methode === 'fsapi' ? (forcerDialogue ? 'nouveau fichier' : 'fichier choisi') :
                        ecriture.methode === 'share' ? 'Fichiers' : 'Téléchargements';
     notifications.succes('Codex mis à jour', window.TailleFichier.dire(resultat.blob.size) + ' – ' + methodeLabel);
+    window.mesurerGeste?.('Codex mis à jour');
     return true;
 }
 
@@ -3932,7 +3934,8 @@ async function ecrireCodexAPartAvantSuppression(premierePhrase) {
             'L\'application va d\'abord écrire un codex à part, sous un autre nom. ' +
             'Tes prochaines mises à jour n\'y toucheront pas. ' +
             'Le rouvrir ramènerait ce que tu supprimes, mais remettrait aussi le reste de tes données ' +
-            'dans leur état d\'aujourd\'hui : des changements faits entre-temps pourraient être perdus.',
+            'dans leur état d\'aujourd\'hui : des changements faits entre-temps pourraient être perdus.\n' +
+            'Quand tu n\'en as plus besoin, mets ce codex à la corbeille : garder toutes les copies encombre ton disque et multiplie les risques de fuite.',
         texteAnnuler: 'Annuler',
         texteConfirmer: 'Écrire le codex à part',
         variante: 'danger',   // « Annuler » a le focus : une touche Entrée réflexe n'écrit rien

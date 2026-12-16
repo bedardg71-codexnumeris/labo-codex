@@ -743,6 +743,7 @@
                         if (typeof notifications !== 'undefined' && notifications.succes) {
                             notifications.succes('Package de ' + pkgNettoye.manifest.auteur.nom + ' importé');
                         }
+                        window.mesurerGeste?.('Partage importé');
                         partageImport.rafraichirSection();
                         return { statut: 'importe', idImport: entree.idImport, remplace: !!importExistant };
                     });

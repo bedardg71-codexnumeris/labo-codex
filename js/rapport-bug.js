@@ -82,6 +82,7 @@ function horodatageLocalRapport(d) {
  * lisait. Les entrées déjà archivées le gardent (stock laissé tel quel : rien ne le lit).
  */
 function archiverRapportBug(rapport, description, prenom, type, voie) {
+    window.mesurerGeste?.('Signalement envoyé');   // 1.278 : le geste, jamais le rapport
     try {
         const archives = db.getSync(CLE_RAPPORTS_ARCHIVES, []);
 
@@ -508,6 +509,8 @@ function noterEcran() {
     if (!ecran || ecran === dernierEcran) return;
     dernierEcran = ecran;
     enregistrerAction('écran', ecran);
+    // 1.278 : le compteur de pages lit le même écran, par sa table fermée (js/mesure-usage.js).
+    window.MesureUsage?.pageOuverte(ecran);
 }
 
 /** Pose l'observateur unique : la classe du <body>, celle de chaque section et sous-section, et l'hôte de la vue d'orthopédagogie. */

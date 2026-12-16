@@ -130,6 +130,7 @@
             var restes = await defaire(ecrites);
             return { erreur: restes.length ? C.MESSAGES.echecPartiel + restes.join(', ') + '.' : C.MESSAGES.echec };
         }
+        window.mesurerGeste?.('Matériel apporté');
         return { objets: o, resume: resumer(m, o) };
     };
 

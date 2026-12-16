@@ -3476,6 +3476,8 @@
 
         annotationCourante.dateModification = new Date().toISOString();
         travauxStockage.sauvegarderAnnotationFichier(annotationCourante, options);
+        // 1.278 : une copie annotée compte une fois, pas à chaque trait (l'identifiant sert de clé locale, il ne part pas).
+        window.mesurerGesteSi?.(!options?.discret, 'Copie annotée', annotationCourante.fichierId);
     }
 
     /**

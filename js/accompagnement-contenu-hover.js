@@ -248,7 +248,7 @@ const TOOLTIPS = {
     'donnees-gestion-ressources':
         'Audite et nettoie les ressources pédagogiques accumulées. Sélectionne un type pour afficher la liste.',
     'donnees-info-techniques':
-        'Tes données restent sur ton appareil (stockage local). Aucune donnée n\'est envoyée sur internet.',
+        'Tes données restent sur ton appareil (stockage local) : elles ne sont envoyées nulle part.',
     'donnees-maintenance':
         'Outils techniques : réinitialisation, informations de stockage et gestion avancée des ressources.',
     'donnees-reconstruire':

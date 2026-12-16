@@ -1108,6 +1108,8 @@ function ecrirePresencesSeance(dateStr, options) {
 
     calculerEtSauvegarderIndicesAssiduite();
     _rafraichirEtatSeance(dateStr);
+    // 1.278 : une séance saisie compte une fois, pas à chaque ligne touchée (la date sert de clé locale, elle ne part pas).
+    window.mesurerGeste?.('Présences saisies', dateStr + '|' + (coursId || ''));
 
     // « Le graphique suit les présences » (8 nov. 2026) : la séance est recapturée, et les captures qui la
     // suivent avec elle (snapshots.js). Le Suivi du groupe, s'il est affiché, suit — une fois les captures
