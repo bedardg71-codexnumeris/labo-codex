@@ -84,7 +84,7 @@ Bancs (§ 6, B-OS) seulement. Aucun écran ne change à ce pas : pousser un comm
 ### C3. Le dépistage lit l'objet suivi
 
 - `determinerNiveauRaiPedagogique` et `determinerCibleIntervention` : le `diagnostic` vient de l'objet suivi ; `aUnDefi` = au moins un objet `defi`. `identifierPatternActuel` et la performance des N derniers artefacts ne changent pas.
-- `_fondationEnDifficulte` : un objet `defi` dont le `niveauSOLO` est une fondation (règle de `criteresSuiviFondations`, réglage `etiquettesSOLOLuesParDepistage` compris). Le paramètre `ligne` ne sert plus (le défi est déjà « sous le seuil minimal ») : **sauf** quand `ligneSimulee` est fournie (sensibilité du réglage) : mesurer qui l'appelle et garder un comportement honnête (le dire au rapport). En « Par standards » (provisoire, QD1 recommandée) : Forces et défis et le « a un défi » du pattern lisent les cibles, mais la fondation en difficulté se lit sur les **critères des copies** (le même lecteur en mode critères), puisqu'une cible n'a pas de niveau SOLO ; sans copie notée, pas de palier 3 par cette voie.
+- `_fondationEnDifficulte` : un objet `defi` dont le `niveauSOLO` est une fondation (règle de `criteresSuiviFondations`, réglage `etiquettesSOLOLuesParDepistage` compris). Le paramètre `ligne` ne sert plus (le défi est déjà « sous le seuil minimal ») : **sauf** quand `ligneSimulee` est fournie (sensibilité du réglage) : mesurer qui l'appelle et garder un comportement honnête (le dire au rapport). En « Par standards » (QD1 réglée) : Forces et défis et le « a un défi » du pattern lisent les cibles, mais la fondation en difficulté se lit sur les **critères des copies** (le même lecteur en mode critères), puisqu'une cible n'a pas de niveau SOLO ; sans copie notée, pas de palier 3 par cette voie.
 - Interventions (`interventions.js:1363-1395`) : le compte « en défi » par critère lit l'objet suivi, par `cleCritere`. Le bilan avant/après et les instantanés restent sur les moyennes (hors lot).
 - `nommerDefiAvecSOLO` reçoit un objet qui porte `nom` et `niveauSOLO` : vérifier la forme.
 - L'outil #1322 suit (lecture seule).
@@ -141,10 +141,10 @@ Tous les mots neufs dans `MOTS` (aucun texte en dur), regroupés dans `plans de 
 
 ## 8. Questions à Grégoire (une à la fois, dans cet ordre)
 
-- **QD1** : en « Par standards », les cibles n'ont pas de niveau SOLO. Le palier 3 « fondation en difficulté » lit-il encore les critères des copies (recommandé), ou disparaît-il de cette pratique ?
+- **QD1** : en « Par standards », d'où vient le palier 3 « fondation en difficulté » ? **Réglée** : des critères des copies (§ 9).
 - **QD2** : l'onglet Forces et défis : trois listes à la place des barres de moyenne (recommandé), ou les barres gardées avec l'état à côté ?
 - **QD3** : le réglage « seuil de défi » des Préférences, devenu sans effet : le retirer (recommandé) ou le laisser ?
 
 ## 9. Réponses
 
-(à venir)
+- QD1 (16 déc., 5 h 44, Toronto) : **des critères des copies**. En « Par standards », Forces et défis montre les cibles ; le palier 3 se lit sur les critères de fondation des copies (dernier niveau, sous le seuil minimal).
