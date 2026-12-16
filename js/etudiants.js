@@ -1218,23 +1218,29 @@ var listeColonneIndexMap = {
 
 function toggleColonneListe(checkbox) {
     var colonne = checkbox.getAttribute('data-colonne');
-    var index = listeColonneIndexMap[colonne];
-    if (!index) return;
-
-    var tableau = document.querySelector('#tableEtudiantsListe .tableau');
-    if (!tableau) return;
-
-    var cellules = tableau.querySelectorAll('th:nth-child(' + index + '), td:nth-child(' + index + ')');
-    cellules.forEach(function(cell) {
-        if (checkbox.checked) {
-            cell.classList.remove('u-hide');
-        } else {
-            cell.classList.add('u-hide');
-        }
-    });
+    if (!appliquerVisibiliteColonneListe(colonne, checkbox.checked)) return;
 
     sauvegarderPreferencesColonnesListe();
     setTimeout(verifierDebordementTableauListe, 50);
+}
+
+/**
+ * Montre ou masque UNE colonne de la liste du suivi, dans les deux sens.
+ * Ne lit ni n'écrit aucune préférence : c'est le seul endroit qui touche aux cellules.
+ * @returns {boolean} false si la colonne est inconnue ou le tableau absent
+ */
+function appliquerVisibiliteColonneListe(colonne, visible) {
+    var index = listeColonneIndexMap[colonne];
+    if (!index) return false;
+
+    var tableau = document.querySelector('#tableEtudiantsListe .tableau');
+    if (!tableau) return false;
+
+    var cellules = tableau.querySelectorAll('th:nth-child(' + index + '), td:nth-child(' + index + ')');
+    cellules.forEach(function(cell) {
+        cell.classList.toggle('u-hide', !visible);
+    });
+    return true;
 }
 
 // Audit du 6 sept. (§ 2.1), commenté le 11 : les colonnes visibles vivent en
@@ -1250,23 +1256,39 @@ function sauvegarderPreferencesColonnesListe() {
     sessionStorage.setItem('liste-colonnes-visibles', JSON.stringify(prefs));
 }
 
+/**
+ * Remet les cases « Colonnes : » et le tableau d'accord, à chaque rendu.
+ *
+ * Jumeau du défaut du 16 déc. 2026 dans Évaluation › Liste
+ * (`restaurerPreferencesColonnes`, js/liste-evaluations.js) : l'ancienne version
+ * sortait dès que la préférence de session manquait et ne savait que masquer.
+ * Des cases décochées par le navigateur au rechargement, sans préférence en
+ * face, restaient en désaccord avec le tableau.
+ *
+ * Une seule source : la préférence de session, ou à défaut « tout visible ».
+ *
+ * ⚠ Profils et RàI ne sont PAS de son ressort quand le RàI est désactivé :
+ * `masquerColonnesRaiSiDesactive()` retire alors leurs cases du sélecteur et
+ * masque leurs cellules. Une case retirée ne commande rien ; la réafficher ici
+ * ferait revenir deux colonnes que le réglage a écartées.
+ */
 function restaurerPreferencesColonnesListe() {
-    var raw = sessionStorage.getItem('liste-colonnes-visibles');
-    if (!raw) return;
+    var selecteur = document.getElementById('liste-colonnes-selecteur');
+    if (!selecteur) return;
+
+    var prefs = {};
     try {
-        var prefs = JSON.parse(raw);
-        var selecteur = document.getElementById('liste-colonnes-selecteur');
-        if (!selecteur) return;
-        Object.keys(prefs).forEach(function(colonne) {
-            var cb = selecteur.querySelector('input[data-colonne="' + colonne + '"]');
-            if (cb) {
-                cb.checked = prefs[colonne];
-                if (!prefs[colonne]) {
-                    toggleColonneListe(cb);
-                }
-            }
-        });
+        var lues = JSON.parse(sessionStorage.getItem('liste-colonnes-visibles') || '{}');
+        if (lues && typeof lues === 'object') prefs = lues;
     } catch (e) { console.warn('[Etudiants] column prefs corrupted, using defaults:', e.message || e); }
+
+    selecteur.querySelectorAll('input[data-colonne]').forEach(function(cb) {
+        if (cb.parentElement && cb.parentElement.classList.contains('u-hide')) return;
+        var colonne = cb.getAttribute('data-colonne');
+        var visible = prefs[colonne] !== false;
+        cb.checked = visible;
+        appliquerVisibiliteColonneListe(colonne, visible);
+    });
 }
 
 function verifierDebordementTableauListe() {

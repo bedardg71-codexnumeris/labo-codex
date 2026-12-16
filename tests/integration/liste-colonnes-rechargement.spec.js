@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { attendreApplication } from './harness/attendre-application.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racineProjet = path.resolve(__dirname, '..', '..');
@@ -27,8 +28,10 @@ const COLONNES = ['da', 'nom', 'prenom', 'production', 'jeton', 'statut', 'nivea
 
 async function semer(page) {
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.cle === 'function'
-        && typeof window.afficherSection === 'function' && typeof window.afficherSousSection === 'function');
+    // Le démarrage (migrations, premiers rendus) doit être FINI avant de semer :
+    // sinon une écriture tardive du démarrage peut recouvrir ce qu'on pose
+    // (mesuré : la préférence `activerRai` perdue une fois sur trois).
+    await attendreApplication(page);
     await page.evaluate(() => {
         const t = 'testcolonnes';
         const coursId = 'cours-colonnes';
@@ -51,8 +54,7 @@ async function semer(page) {
 }
 
 async function ouvrirLaListe(page) {
-    await page.waitForFunction(() => window.dbReady === true
-        && typeof window.afficherSection === 'function' && typeof window.afficherSousSection === 'function');
+    await attendreApplication(page);
     await page.evaluate(() => window.afficherSection('evaluations'));
     await page.waitForFunction(() => !!document.querySelector('#section-evaluations.active'), null, { timeout: 10000 });
     await page.evaluate(() => window.afficherSousSection('evaluations-liste'));
@@ -171,4 +173,128 @@ test('le navigateur n\'est pas invité à remettre lui-même l\'état des cases'
     const valeurs = await page.evaluate(() =>
         [...document.querySelectorAll('#eval-colonnes-selecteur input[data-colonne]')].map((c) => c.getAttribute('autocomplete')));
     expect(valeurs).toEqual(COLONNES.map(() => 'off'));
+});
+
+// ============================================================================
+// SUIVI › LISTE — LE JUMEAU (même code, même trou ; ajouté à la demande de Grégoire).
+// ============================================================================
+//
+// Une différence : Profils et RàI sont retirés du sélecteur et du tableau quand
+// le RàI est désactivé. La restauration ne doit pas les faire revenir.
+
+const COLONNES_SUIVI = ['da', 'groupe', 'nom', 'prenom', 'sa', 'assiduite', 'completion', 'performance', 'pattern', 'rai', 'interv'];
+const RANG_SUIVI = { da: 2, groupe: 3, nom: 4, prenom: 5, sa: 6, assiduite: 7, completion: 8, performance: 9, pattern: 10, rai: 11, interv: 12 };
+
+async function ouvrirLeSuivi(page) {
+    await attendreApplication(page);
+    await page.evaluate(() => window.naviguerVers('suivi', 'liste'));
+    await page.waitForFunction(() => !!document.querySelector('#suivi-liste.sous-section.active')
+        && document.querySelectorAll('#tableEtudiantsListe tbody tr').length > 0, null, { timeout: 10000 });
+}
+
+function releveSuivi(page) {
+    return page.evaluate(({ colonnes, rang }) => {
+        const peint = (el) => !!el && el.getBoundingClientRect().width > 0;
+        const sortie = {};
+        colonnes.forEach((c) => {
+            sortie[c] = {
+                case: document.querySelector(`#liste-colonnes-selecteur input[data-colonne="${c}"]`).checked,
+                entete: peint(document.querySelector(`#tableEtudiantsListe thead tr:first-child th:nth-child(${rang[c]})`)),
+                cellule: peint(document.querySelector(`#tableEtudiantsListe tbody tr:first-child td:nth-child(${rang[c]})`))
+            };
+        });
+        return sortie;
+    }, { colonnes: COLONNES_SUIVI, rang: RANG_SUIVI });
+}
+
+function attenduSuivi(masquees) {
+    return Object.fromEntries(COLONNES_SUIVI.map((c) => {
+        const visible = !masquees.includes(c);
+        return [c, { case: visible, entete: visible, cellule: visible }];
+    }));
+}
+
+function decocherSuiviSansEvenement(page, colonnes) {
+    return page.evaluate((cols) => {
+        cols.forEach((c) => {
+            document.querySelector(`#liste-colonnes-selecteur input[data-colonne="${c}"]`).checked = false;
+        });
+    }, colonnes);
+}
+
+async function redemanderLeRenduSuivi(page) {
+    await page.evaluate(() => {
+        document.querySelector('#tableEtudiantsListe tbody').innerHTML = '';
+        window.afficherListeEtudiantsConsultation();
+    });
+    await page.waitForFunction(() => document.querySelectorAll('#tableEtudiantsListe tbody tr').length > 0, null, { timeout: 10000 });
+}
+
+test('Suivi : garde-fou du banc, le tableau est peint et les onze colonnes sont là', async ({ page }) => {
+    await semer(page);
+    await ouvrirLeSuivi(page);
+    expect(await releveSuivi(page)).toEqual(attenduSuivi([]));
+});
+
+test('Suivi : des cases décochées sans préférence de session reviennent cochées, colonnes affichées', async ({ page }) => {
+    await semer(page);
+    await ouvrirLeSuivi(page);
+
+    await decocherSuiviSansEvenement(page, COLONNES_SUIVI);
+    expect(await page.evaluate(() => sessionStorage.getItem('liste-colonnes-visibles'))).toBeNull();
+
+    await redemanderLeRenduSuivi(page);
+
+    expect(await releveSuivi(page)).toEqual(attenduSuivi([]));
+});
+
+test('Suivi : une colonne masquée le reste après un vrai rechargement, et revient quand on la recoche', async ({ page }) => {
+    await semer(page);
+    await ouvrirLeSuivi(page);
+
+    await page.evaluate(() => {
+        document.querySelector('#liste-colonnes-selecteur input[data-colonne="sa"]').click();
+        document.querySelector('#liste-colonnes-selecteur input[data-colonne="interv"]').click();
+    });
+    expect(await releveSuivi(page)).toEqual(attenduSuivi(['sa', 'interv']));
+
+    await page.reload();
+    await ouvrirLeSuivi(page);
+    expect(await releveSuivi(page)).toEqual(attenduSuivi(['sa', 'interv']));
+
+    await page.evaluate(() => document.querySelector('#liste-colonnes-selecteur input[data-colonne="sa"]').click());
+    expect(await releveSuivi(page)).toEqual(attenduSuivi(['interv']));
+});
+
+test('Suivi : RàI désactivé, la restauration ne fait pas revenir Profils ni RàI', async ({ page }) => {
+    await semer(page);
+    await page.evaluate(() => window.definirPreference('activerRai', false));
+    await ouvrirLeSuivi(page);
+
+    const mesure = async () => {
+        const r = await releveSuivi(page);
+        const casesRetirees = await page.evaluate(() => ['pattern', 'rai'].map((c) =>
+            document.querySelector(`#liste-colonnes-selecteur input[data-colonne="${c}"]`).parentElement.getBoundingClientRect().width === 0));
+        return {
+            profils: [r.pattern.entete, r.pattern.cellule], rai: [r.rai.entete, r.rai.cellule],
+            casesRetirees, nom: r.nom, interv: r.interv
+        };
+    };
+    const ecarte = {
+        profils: [false, false], rai: [false, false], casesRetirees: [true, true],
+        nom: { case: true, entete: true, cellule: true }, interv: { case: true, entete: true, cellule: true }
+    };
+    expect(await mesure()).toEqual(ecarte);
+
+    await decocherSuiviSansEvenement(page, ['nom', 'interv']);
+    await redemanderLeRenduSuivi(page);
+    expect(await mesure()).toEqual(ecarte);
+});
+
+test('Suivi : le navigateur n\'est pas invité à remettre lui-même l\'état des cases', async ({ page }) => {
+    await semer(page);
+    const valeurs = await page.evaluate(() =>
+        [...document.querySelectorAll('#liste-colonnes-selecteur input[type="checkbox"]')].map((c) => c.getAttribute('autocomplete')));
+    expect(valeurs).toHaveLength(14);
+    expect(valeurs.every((v) => v === 'off')).toBe(true);
 });
