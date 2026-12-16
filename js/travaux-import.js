@@ -1835,7 +1835,7 @@
                 ? `${echapperHtml(f.etudiantAssocie.nom)}, ${echapperHtml(f.etudiantAssocie.prenom)}`
                 : (f.etudiantDA ? `DA: ${echapperHtml(f.etudiantDA)}` : 'Non associe');
 
-            const icone = f.estPDF ? '&#x1F4C4;' : '&#x1F5BC;';
+            const icone = f.estPDF ? '<span class="icone-inline icone-inline--seule icone-inline--document" aria-hidden="true"></span>' : '<span class="icone-inline icone-inline--seule icone-inline--image" aria-hidden="true"></span>';
             const taille = window.TailleFichier.dire(f.tailleFichier, { decimales: 1 });
             const statutClass = f.statut === 'erreur' ? 'statut-erreur' : '';
 

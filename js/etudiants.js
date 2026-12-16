@@ -1178,7 +1178,7 @@ function afficherListeEtudiantsConsultation() {
             : 0;
 
         if (nbInterventions > 0) {
-            html += '<td class="etud-text-center"><span style="color: var(--accent-primaire); font-weight: 600;">📋 ' + nbInterventions + '</span></td>';
+            html += '<td class="etud-text-center"><span style="color: var(--accent-primaire); font-weight: 600;"><span class="icone-inline icone-inline--interventions" aria-hidden="true"></span>' + nbInterventions + '</span></td>';
         } else {
             html += '<td class="etud-text-center"><span class="etud-texte-gris-clair">—</span></td>';
         }
@@ -1425,7 +1425,7 @@ function afficherPortfolio(da) {
                 <div class="carte">
                     <h2>${echapperHtml(etudiant.prenom)} ${echapperHtml(etudiant.nom)}</h2>
                     <p class="text-muted">DA: ${echapperHtml(etudiant.da)}</p>
-                    <p class="text-muted">⚠️ Module profil complet non disponible</p>
+                    <p class="text-muted"><span class="icone-inline icone-inline--warning" aria-hidden="true"></span>Module profil complet non disponible</p>
                 </div>
             `;
         }

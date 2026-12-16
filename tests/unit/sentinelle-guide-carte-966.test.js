@@ -199,7 +199,9 @@ describe('#966 — les pages 3 et 7 ne changent pas, la 9 hors de sa section « 
     it('page 5 : les deux phrases remises à l\'ancienne, on retrouve l\'empreinte d\'avant (rien d\'autre n\'a bougé)', () => {
         expect(pages[4].contenu.split(P5_INCLUSIF).length - 1).toBe(1);
         const ancienne = pages[4].contenu.replace(P5_POINT3, P5_POINT3_AVANT).replace(P5_POINT4, P5_POINT4_AVANT)
-            .replace(P5_INCLUSIF, P5_INCLUSIF_AVANT);
+            .replace(P5_INCLUSIF, P5_INCLUSIF_AVANT)
+            // 16 déc. 2026 : le badge ne s'écrit plus en emoji (« aucun emoji dans l'application »).
+            .replace('le badge <strong>cible</strong>', 'le badge <strong>🎯</strong>');
         expect(empreinte(pages[4].titre, ancienne)).toBe('8fe3a8e048b00535');
     });
 });

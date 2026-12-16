@@ -626,9 +626,9 @@ function rendreSectionAide(section) {
             return `<div class="aide-conseil"><span class="aide-icone"><span class="icone-inline icone-inline--lightbulb" aria-hidden="true"></span></span><div class="aide-conseil-contenu">${section.contenu}</div></div>`;
         case 'exemple':
             const exTitre = section.titre ? `<strong>${section.titre}</strong><br>` : '';
-            return `<div class="aide-exemple"><span class="aide-icone">📋</span><div class="aide-exemple-contenu">${exTitre}${section.contenu}</div></div>`;
+            return `<div class="aide-exemple"><span class="aide-icone"><span class="icone-inline icone-inline--seule icone-inline--guide" aria-hidden="true"></span></span><div class="aide-exemple-contenu">${exTitre}${section.contenu}</div></div>`;
         case 'alerte':
-            const iconeA = section.niveau === 'important' ? '⚠️' : '⚡';
+            const iconeA = '<span class="icone-inline icone-inline--seule icone-inline--warning" aria-hidden="true"></span>';
             const classeA = section.niveau === 'important' ? 'aide-alerte-important' : 'aide-alerte-attention';
             return `<div class="aide-alerte ${classeA}"><span class="aide-icone">${iconeA}</span><div class="aide-alerte-contenu">${section.contenu}</div></div>`;
         case 'action':

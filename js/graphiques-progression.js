@@ -1081,7 +1081,7 @@ function creerGraphiqueIndividuel(canvasId, da) {
 
                                 const jeton = infosEvenements.jetonsParDate[dateSeance];
                                 if (jeton) {
-                                    const typeLabel = jeton.type === 'jetonDelai' ? '⭐ Jeton délai' : '◆ Jeton reprise';
+                                    const typeLabel = jeton.type === 'jetonDelai' ? '★ Jeton délai' : '◆ Jeton reprise';
                                     lignes.push('');
                                     lignes.push(`${typeLabel} sur "${jeton.production}"`);
                                 }
@@ -2443,7 +2443,7 @@ function creerGraphiqueCriteres(canvasId, da) {
 
                                 var jeton = jetonsParIndex[idx];
                                 if (jeton) {
-                                    var typeLabel = jeton.type === 'jetonDelai' ? '⭐ Jeton délai' : '◆ Jeton reprise';
+                                    var typeLabel = jeton.type === 'jetonDelai' ? '★ Jeton délai' : '◆ Jeton reprise';
                                     lignes.push('');
                                     lignes.push(typeLabel);
                                 }

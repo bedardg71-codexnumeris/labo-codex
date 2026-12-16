@@ -2027,7 +2027,7 @@ function _messageModeleAnterieur(detection, verbe, nomFichier) {
             ' » alors que ton espace actuel référence « ' + loc + ' »';
     }).join('\n');
     return (nomFichier ? 'Fichier : « ' + nomFichier + ' »\n\n' : '') +
-        '⚠️ ATTENTION : ce codex semble porter un MODÈLE DE DONNÉES différent ' +
+        'ATTENTION : ce codex semble porter un MODÈLE DE DONNÉES différent ' +
         '(probablement antérieur) de ton espace de travail actuel.\n\n' + lignes +
         (detection.dateExterne ? '\n\nDernière modification du codex : ' + detection.dateExterne : '') +
         '\n\nContinuer va ' + verbe + ' ton espace avec cet ancien état — c\'est ' +

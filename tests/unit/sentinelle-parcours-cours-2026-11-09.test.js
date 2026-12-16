@@ -68,7 +68,9 @@ const rendu = (p) => p.contenu.replace(/<[^>]+>/g, ' ').replace(/’/g, "'").rep
 // ---------- Le relais du 19 nov. (« Nous faisons »), lu dans sa consigne ----------
 
 const RELAIS = (() => {
-    const t = lire('plans de travail/CONSIGNE-2026-11-19-nous-faisons-cours.md');
+    // 16 déc. 2026 : « aucun emoji dans l'application » (Grégoire). Le relais écrivait le badge en emoji ;
+    // l'écran le nomme désormais « le badge cible ». Le relais, document daté, n'est pas réécrit.
+    const t = lire('plans de travail/CONSIGNE-2026-11-19-nous-faisons-cours.md').split('le badge 🎯').join('le badge cible');
     const i = t.indexOf('Pour Claude Code, à relayer');
     const j = t.indexOf('```', i);
     if (i === -1 || j === -1) throw new Error('le relais du 19 nov. est introuvable dans sa consigne');

@@ -524,7 +524,7 @@
         actions.forEach(a => {
             console.log(`👤 ${a.etudiant} — ${a.production}`);
             console.log(`   ✅ Garde : ${a.aGarder} (${a.aGarderNom}, ${new Date(a.aGarderDate).toLocaleString('fr-CA')})`);
-            const icone = definitive ? '🔥' : '🗑 ';
+            const icone = definitive ? 'x' : '-';
             a.aSupprimer.forEach(id => {
                 console.log(`   ${icone} ${definitive ? 'Supprime def.' : 'Vers corbeille'} : ${id}`);
             });

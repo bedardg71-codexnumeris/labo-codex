@@ -82,7 +82,7 @@ describe('#746 · contre-épreuve sur un écran réel : le compteur de la Liste 
     const compteurDe = (b, da) => {
         const ligne = b.document.getElementById('tbody-suivi-liste').children.find(tr => tr.innerHTML.includes('>' + da + '<'));
         expect(ligne, 'la ligne de ' + da + ' est rendue').toBeTruthy();
-        const m = ligne.innerHTML.match(/📋 (\d+)/);
+        const m = ligne.innerHTML.match(/icone-inline--interventions" aria-hidden="true"><\/span>(\d+)/);
         return m ? Number(m[1]) : 0;
     };
 

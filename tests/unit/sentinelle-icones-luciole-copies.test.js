@@ -6,7 +6,9 @@ import { fileURLToPath } from 'node:url';
 // SENTINELLE — les icônes de Luciole (dessins arrêtés avec Grégoire le 11 déc. 2026,
 // intégrés le 12 déc. ; processus et echelle ajoutés le 12 déc. pour l'accueil de
 // l'orthopédagogie, décision 3.1). Trois gardes :
-//   1. les 63 fichiers de icons/luciole/ suivent les normes arrêtées : grille 24 × 24,
+// 16 déc. 2026 : cinq dessins s'ajoutent pour remplacer des emoji (document, image, cible,
+// lecture, pause) ; proposés à Grégoire, pas encore arrêtés avec lui.
+//   1. les 68 fichiers de icons/luciole/ suivent les normes arrêtées : grille 24 × 24,
 //      trait de 2, bouts et angles arrondis, aucune couleur dans le fichier (currentColor) ;
 //   2. chaque copie base64 d'un masque (accueil, en-tête, aide) est le fichier source à
 //      l'octet près : une copie retouchée à la main dériverait sans que rien ne le dise ;
@@ -64,8 +66,8 @@ const COPIES = {
 describe('icônes de Luciole — normes, copies base64, chemins', () => {
     const fichiers = readdirSync(dossierLuciole).filter((n) => n.endsWith('.svg')).sort();
 
-    it('les 63 dessins arrêtés sont rangés dans icons/luciole/', () => {
-        expect(fichiers.length).toBe(63);
+    it('les 68 dessins sont rangés dans icons/luciole/', () => {
+        expect(fichiers.length).toBe(68);
     });
 
     it('chaque dessin suit les normes : 24 × 24, trait de 2, arrondi, currentColor seulement, un titre', () => {

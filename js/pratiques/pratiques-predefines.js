@@ -656,7 +656,7 @@ const PRATIQUE_PAN_JUGEMENT_GLOBAL = {
             si_egalite: 'niveau_superieur',
             poids_progression: 'favorise_niveaux_recents'
         },
-        avertissement_important: '⚠️ Ce système calcule une SUGGESTION. L\'enseignante DOIT exercer son jugement professionnel pour la décision finale.'
+        avertissement_important: 'Ce système calcule une SUGGESTION. L\'enseignante DOIT exercer son jugement professionnel pour la décision finale.'
     },
 
     systeme_reprises: {

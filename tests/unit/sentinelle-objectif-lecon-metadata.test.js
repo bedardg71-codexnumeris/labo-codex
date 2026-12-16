@@ -331,7 +331,10 @@ describe('F1 · invariants de rendu et de routage', () => {
         const blocGlyphe = sourceCss.match(
             /\.planif-badge-objectif--vide\s+\.planif-badge-objectif__glyphe\s*\{[^}]*\}/);
         expect(blocGlyphe, 'la règle de désaturation du glyphe a disparu').toBeTruthy();
-        expect(blocGlyphe[0]).toMatch(/grayscale/);
+        // 16 déc. 2026 : le glyphe est un dessin d'une seule couleur (plus un emoji) ; son gris
+        // est donc une couleur, et toujours pas une opacité.
+        expect(blocGlyphe[0]).toMatch(/color:\s*var\(--texte-muted\)/);
+        expect(blocGlyphe[0]).not.toMatch(/opacity/);
     });
 
     it('le badge 🎯 offre 44 px de cible tactile SANS grossir l’en-tête', () => {
@@ -395,11 +398,9 @@ describe('F1 · invariants de rendu et de routage', () => {
         poserLecon(api, 'planif-n1');
         const htmlVide = api.contenuNoeudHTML(api.etat.noeuds.get('planif-n1'));
         expect(htmlVide).toContain('planif-badge-objectif--vide');
-        expect(htmlVide).toMatch(/<span class="planif-badge-objectif__glyphe">🎯<\/span>/);
-
-        // Et l'emoji n'est PAS un enfant direct du badge : s'il l'était, il
-        // échapperait à la désaturation.
-        expect(htmlVide).not.toMatch(/aria-expanded="[^"]*"[^>]*>🎯/);
+        // 16 déc. 2026 : le glyphe est le dessin icons/luciole/cible.svg (masque), plus un emoji.
+        expect(htmlVide).toMatch(/<span class="planif-badge-objectif__glyphe icone-inline icone-inline--seule icone-inline--cible" aria-hidden="true"><\/span><\/span>/);
+        expect(htmlVide).not.toMatch(/🎯/);
     });
 
     it('ne réintroduit pas l’ancien badge conditionné aux données de séances', () => {

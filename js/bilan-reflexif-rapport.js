@@ -48,7 +48,7 @@ function rendreRapport() {
 
     // Bouton export PDF
     html.push('<div class="bilan-actions">');
-    html.push('<button class="bilan-btn bilan-btn-principal" data-action="BilanReflexif.exporterPDF">\u{1F4C4} Exporter en PDF</button>');
+    html.push('<button class="bilan-btn bilan-btn-principal" data-action="BilanReflexif.exporterPDF">Exporter en PDF</button>');
     html.push('<button class="bilan-btn bilan-btn-danger" data-action="BilanReflexif.supprimerResultats">Supprimer les r\u00e9sultats</button>');
     html.push('</div>');
 

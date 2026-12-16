@@ -7078,8 +7078,16 @@ body.chaines-etapes-masquees .barre-convergence {
     margin-right: 4px;
 }
 
+/* L'obligation porte le triangle de Luciole (masque, couleur du texte) : aucun emoji (16 déc. 2026). */
 .cc-badge-conditions .cc-condition-obligation::before {
-    content: "⚠️ ";
+    content: "";
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.15em;
+    background-color: var(--niveau-attention-eleve, currentColor);
+    -webkit-mask: url('icons/luciole/avertissement.svg') center / contain no-repeat;
+            mask: url('icons/luciole/avertissement.svg') center / contain no-repeat;
 }
 
 .cc-badge-lien {
@@ -7467,6 +7475,65 @@ body.chaines-etapes-masquees .barre-convergence {
     -webkit-mask-image: url('icons/luciole/pratique.svg');
     mask-image: url('icons/luciole/pratique.svg');
 }
+/* Aucun emoji à l'écran (16 déc. 2026) : les dessins de icons/luciole/ qui remplacent ceux que
+   l'application écrivait en emoji. `--seule` : l'icône n'a pas de mot à sa droite. */
+.icone-inline--seule { margin-right: 0; }
+.icone-inline--stylo {
+    -webkit-mask-image: url('icons/luciole/stylo.svg');
+    mask-image: url('icons/luciole/stylo.svg');
+}
+.icone-inline--cloner {
+    -webkit-mask-image: url('icons/luciole/cloner.svg');
+    mask-image: url('icons/luciole/cloner.svg');
+}
+.icone-inline--interventions {
+    -webkit-mask-image: url('icons/luciole/interventions.svg');
+    mask-image: url('icons/luciole/interventions.svg');
+}
+.icone-inline--confidentialite {
+    -webkit-mask-image: url('icons/luciole/confidentialite.svg');
+    mask-image: url('icons/luciole/confidentialite.svg');
+}
+.icone-inline--retablir {
+    -webkit-mask-image: url('icons/luciole/retablir.svg');
+    mask-image: url('icons/luciole/retablir.svg');
+}
+.icone-inline--suivant {
+    -webkit-mask-image: url('icons/luciole/suivant.svg');
+    mask-image: url('icons/luciole/suivant.svg');
+}
+.icone-inline--document {
+    -webkit-mask-image: url('icons/luciole/document.svg');
+    mask-image: url('icons/luciole/document.svg');
+}
+.icone-inline--image {
+    -webkit-mask-image: url('icons/luciole/image.svg');
+    mask-image: url('icons/luciole/image.svg');
+}
+.icone-inline--cible {
+    -webkit-mask-image: url('icons/luciole/cible.svg');
+    mask-image: url('icons/luciole/cible.svg');
+}
+.icone-inline--lecture {
+    -webkit-mask-image: url('icons/luciole/lecture.svg');
+    mask-image: url('icons/luciole/lecture.svg');
+}
+.icone-inline--pause {
+    -webkit-mask-image: url('icons/luciole/pause.svg');
+    mask-image: url('icons/luciole/pause.svg');
+}
+/* Les trois familles de doublons de la bibliothèque : une pastille de couleur, plus un emoji. */
+.biblio-doublon-puce {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 50%;
+    vertical-align: 0.02em;
+    background-color: currentColor;
+}
+.biblio-doublon-puce--collision { background-color: var(--niveau-attention-critique, #d32f2f); }
+.biblio-doublon-puce--copie { background-color: var(--niveau-attention-eleve, #fd7e14); }
+.biblio-doublon-puce--homonymes { background-color: var(--accent-primaire, #4a90d9); }
 
 @keyframes slideIn {
     from {
@@ -24295,7 +24362,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     filter: drop-shadow(0 1px 1px rgba(0,0,0,0.15));
 }
 
-.indicateur-clone { position: absolute; top: 4px; left: 4px; font-size: 10px; cursor: help; opacity: 0.8; z-index: 2; }
+.indicateur-clone { position: absolute; top: 4px; left: 4px; font-size: 12px; cursor: help; opacity: 0.8; z-index: 2; }
 .clone-surbrillance { animation: pulse-clone 0.8s ease-in-out 3; }
 @keyframes pulse-clone { 0%,100% { box-shadow: 0 0 0 0 rgba(139,92,246,0); } 50% { box-shadow: 0 0 0 4px rgba(139,92,246,0.4); } }
 .planif-btn-cloner { width: 100%; padding: 8px; margin-bottom: 6px; border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent); border-radius: 6px; background: var(--surface-carte, var(--surface-element)); cursor: pointer; font-size: 13px; }
@@ -25303,7 +25370,18 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     font-size: 0.85rem;
     line-height: 1.55;
 }
-.planif-guide-astuce::before, .guide-pedagogique-astuce::before { content: '\1F4A1 '; }
+.planif-guide-astuce::before, .guide-pedagogique-astuce::before {
+    /* L'ampoule de Luciole (masque, couleur du texte) : aucun emoji (16 déc. 2026). */
+    content: '';
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-right: 0.3em;
+    vertical-align: -0.15em;
+    background-color: currentColor;
+    -webkit-mask: url('icons/luciole/conseil.svg') center / contain no-repeat;
+            mask: url('icons/luciole/conseil.svg') center / contain no-repeat;
+}
 .planif-guide-ref, .guide-pedagogique-ref { font-size: 0.8rem; line-height: 1.45; }
 
 /* Glyphes TEXTE des badges dans les guides (8 août 2026) : les masques SVG
@@ -25927,14 +26005,21 @@ body.planif-plein-ecran-actif #planif-guide-panel {
    s'applique à l'élément ENTIER, liséré compris, et un pointillé gris perd le
    repère de couleur qui le rend repérable sur l'en-tête d'une leçon. Elle est
    donc portée par un `<span>` intérieur (`.planif-badge-objectif__glyphe`) qui
-   n'enveloppe QUE l'emoji — le liséré reste en couleur de leçon. */
+   n'enveloppe QUE le dessin — le liséré reste en couleur de leçon.
+   16 déc. 2026 : le dessin est la cible de icons/luciole/ (masque, couleur du texte), plus un
+   emoji. En couleur de leçon dès qu'un objectif est posé, gris (--texte-muted) sinon : le gris est
+   une COULEUR, jamais une opacité — c'est l'effacement qui avait causé #151. */
 .planif-badge-objectif--vide {
     opacity: 0.8;
     outline: 1px dashed color-mix(in srgb, var(--planif-couleur-lecon) 55%, transparent);
     outline-offset: 1px;
 }
+.planif-badge-objectif__glyphe {
+    font-size: 15px;
+    color: var(--planif-couleur-lecon);
+}
 .planif-badge-objectif--vide .planif-badge-objectif__glyphe {
-    filter: grayscale(1);
+    color: var(--texte-muted);
 }
 .planif-badge-objectif--vide:hover {
     opacity: 1;
@@ -27234,11 +27319,6 @@ body.mode-clair {
     text-align: center;
     padding: 8px 20px 0;
     margin-bottom: 24px;
-}
-
-.travaux-zero-state .zero-state-icone {
-    font-size: 2.5rem;
-    margin-bottom: 8px;
 }
 
 .travaux-zero-state h3 {

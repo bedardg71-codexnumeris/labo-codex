@@ -20,6 +20,12 @@
        ETAT
        =============================== */
 
+    // Aucun emoji à l'écran (règle de Grégoire, 16 déc. 2026) : le document sans aperçu et les deux
+    // états du chronomètre sont des dessins de icons/luciole/, posés par le masque `.icone-inline`.
+    const ICONE_DOCUMENT = '<span class="icone-inline icone-inline--seule icone-inline--document" aria-hidden="true"></span>';
+    const ICONE_CHRONO_PAUSE = '<span class="icone-inline icone-inline--seule icone-inline--pause" aria-hidden="true"></span>';
+    const ICONE_CHRONO_REPRENDRE = '<span class="icone-inline icone-inline--seule icone-inline--lecture" aria-hidden="true"></span>';
+
     let moduleInitialise = false;
     let vueCoteACote = false;
     let sidebarManuelReplie = false;
@@ -94,7 +100,7 @@
         var btn = document.getElementById('chrono-btn-pause');
         if (btn) {
             btn.style.display = chronoActif ? '' : 'none';
-            btn.textContent = _chronoPaused ? '\u25b6\ufe0f' : '\u23f8\ufe0f';
+            btn.innerHTML = _chronoPaused ? ICONE_CHRONO_REPRENDRE : ICONE_CHRONO_PAUSE; // security-ok: deux littéraux statiques
             btn.title = _chronoPaused ? 'Reprendre (ou annoter)' : 'Pause';
         }
     }
@@ -1055,7 +1061,6 @@
         const aideActive = typeof estAideContextuelleActive === 'function' && estAideContextuelleActive();
         const zeroStateHTML = (fichiersTravaux.length === 0 && queue.length === 0 && aideActive) ? `
             <div class="travaux-zero-state">
-                <div class="zero-state-icone">&#x1F4DD;</div>
                 <h3>Prépare et importe les copies de tes étudiant·es</h3>
                 <p class="texte-muted">
                     Dépose les copies numérisées (PDF ou images) : le processus les optimise,
@@ -1385,7 +1390,7 @@
                             <div id="travaux-chrono-toolbar" class="travaux-chrono-toolbar u-hide" title="Démarre à la 1re annotation et s'arrête au verrouillage.">
                                 <img src="icons/luciole/chronometre.svg" alt="Chronomètre" class="nav-seq-icon travaux-chrono-icone">
                                 <span id="chrono-badge" class="travaux-chrono-badge">--:--</span>
-                                <button id="chrono-btn-pause" class="chrono-btn-etat" data-action="travauxUI.togglePauseChrono" style="display:none" title="Pause">\u23f8\ufe0f</button>
+                                <button id="chrono-btn-pause" class="chrono-btn-etat" data-action="travauxUI.togglePauseChrono" style="display:none" title="Pause">${ICONE_CHRONO_PAUSE}</button>
                             </div>
                         </div>
                     </div>
@@ -1857,7 +1862,7 @@
             else etat = 'absent';
         }
         const estPDF = !!(f && (f.estPDF || f.typeMIME === 'application/pdf'));
-        if (estPDF && etat !== 'echec') return '&#x1F4C4;';
+        if (estPDF && etat !== 'echec') return ICONE_DOCUMENT;
         const signe = SIGNES_APERCU_ABSENT[etat] || SIGNES_APERCU_ABSENT.absent;
         const marque = signe.icone
             ? '<img class="pipeline-icone-placeholder-img" src="' + signe.icone + '" alt="">'
@@ -1897,7 +1902,7 @@
             if (pdfThumb) {
                 conteneur.innerHTML = `<img src="${pdfThumb}" alt="">`;
             } else {
-                conteneur.innerHTML = '<span class="pipeline-icone-placeholder">&#x1F4C4;</span>';
+                conteneur.innerHTML = '<span class="pipeline-icone-placeholder">' + ICONE_DOCUMENT + '</span>';
             }
             return;
         }
@@ -2046,7 +2051,7 @@
                 f._cachedOriginalThumb = pdfThumb;
                 conteneur.innerHTML = `<img src="${pdfThumb}" alt="">`;
             } else {
-                conteneur.innerHTML = '<span class="pipeline-icone-placeholder">&#x1F4C4;</span>';
+                conteneur.innerHTML = '<span class="pipeline-icone-placeholder">' + ICONE_DOCUMENT + '</span>';
             }
             return;
         }
@@ -2875,7 +2880,7 @@
             if (centreThumbPdf) {
                 conteneur.innerHTML = `<img src="${centreThumbPdf}" alt="" style="max-width:100%;max-height:500px;object-fit:contain;">`;
             } else {
-                conteneur.innerHTML = '<span class="pipeline-icone-placeholder" style="font-size:3rem;">&#x1F4C4;</span>';
+                conteneur.innerHTML = '<span class="pipeline-icone-placeholder" style="font-size:3rem;">' + ICONE_DOCUMENT + '</span>';
             }
             return;
         }

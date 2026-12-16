@@ -31,7 +31,10 @@ function chargerContenuApercuAbsent() {
     // Fin de la fonction : première accolade fermante en colonne 4 après son début.
     const fin = SOURCE.indexOf('\n    }\n', debutFn);
     expect(fin).toBeGreaterThan(debutFn);
-    const code = SOURCE.slice(debut, fin + 6);
+    // 16 déc. 2026 : le dessin du document est une constante du module (plus un emoji), nommée plus haut.
+    const dessin = SOURCE.match(/const ICONE_DOCUMENT = '[^']*';/);
+    expect(dessin, 'constante ICONE_DOCUMENT introuvable').toBeTruthy();
+    const code = dessin[0] + '\n' + SOURCE.slice(debut, fin + 6);
     return new Function(code + '\nreturn contenuApercuAbsent;')();
 }
 
@@ -63,9 +66,11 @@ describe('contenuApercuAbsent — un signe par état', () => {
         expect(contenuApercuAbsent({}, { etat: 'attente' })).toContain('pipeline-apercu-points');
     });
 
-    it('un PDF garde son 📄, sauf en échec', () => {
-        expect(contenuApercuAbsent({ estPDF: true, fichier: {} })).toBe('&#x1F4C4;');
-        expect(contenuApercuAbsent({ typeMIME: 'application/pdf' }, { etat: 'attente' })).toBe('&#x1F4C4;');
+    // 16 déc. 2026 : la page en emoji est devenue le dessin icons/luciole/document.svg (aucun emoji à l'écran).
+    it('un PDF garde son dessin de document, sauf en échec', () => {
+        const DOCUMENT = '<span class="icone-inline icone-inline--seule icone-inline--document" aria-hidden="true"></span>';
+        expect(contenuApercuAbsent({ estPDF: true, fichier: {} })).toBe(DOCUMENT);
+        expect(contenuApercuAbsent({ typeMIME: 'application/pdf' }, { etat: 'attente' })).toBe(DOCUMENT);
         expect(contenuApercuAbsent({ estPDF: true }, { etat: 'echec' })).toContain('luciole/avertissement.svg');
     });
 

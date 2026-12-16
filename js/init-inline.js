@@ -684,7 +684,7 @@ function rechercherDansAide() {
     var html = '';
 
     if (cartesAvecResultats.length === 0) {
-        html = '<span style="color:#dc3545;">❌ Aucun résultat trouvé pour « ' + recherche + ' »</span>';
+        html = '<span style="color:#dc3545;">Aucun résultat trouvé pour « ' + recherche + ' »</span>';
     } else {
         html = '<span style="color:#28a745;">' + nbResultats + ' occurrence(s) dans ' + cartesAvecResultats.length + ' carte(s) :</span>';
         html += '<div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; justify-content:center;">';
