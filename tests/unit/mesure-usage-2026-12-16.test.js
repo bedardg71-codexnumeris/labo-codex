@@ -230,7 +230,7 @@ describe('les gestes : une liste fermée de 24 noms', () => {
 
     it('un geste hors liste ne part pas', () => {
         const { M: m, envois } = charger();
-        for (const nom of ['', 'codex ouvert', 'Codex ouvert ', 'Élève Tremblay évalué', 'pageview', undefined, null, 42]) {
+        for (const nom of ['', 'codex ouvert', 'Codex ouvert ', 'Élève fictif évalué', 'pageview', undefined, null, 42]) {
             expect(m.mesurerGeste(nom), String(nom)).toBe(false);
         }
         expect(envois).toEqual([]);
@@ -250,7 +250,7 @@ describe('les gestes : une liste fermée de 24 noms', () => {
         const { M: m, window, envois } = charger();
         expect(window.mesurerGesteSi(false, 'Grille créée')).toBe(false);
         expect(window.mesurerGesteSi(true, 'Grille créée')).toBe(true);
-        expect(window.mesurerGesteSi(true, 'Grille de Tremblay créée')).toBe(false);
+        expect(window.mesurerGesteSi(true, 'Grille fictive créée')).toBe(false);
         expect(m.mesurerGesteSi(true, 'Copie annotée', 'F1')).toBe(true);
         expect(m.mesurerGesteSi(true, 'Copie annotée', 'F1')).toBe(false);
         expect(envois.map((e) => e.corps.name)).toEqual(['Grille créée', 'Copie annotée']);
