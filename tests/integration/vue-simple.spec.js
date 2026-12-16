@@ -24,7 +24,10 @@ const MOTS_INTERDITS = /horaire|cong[ée]s?\b|calendrier|grille|crit[èe]re|cart
 // standards », nommées ici. Partout ailleurs, la règle du 9 nov. tient.
 const OU_CRITERE_SE_LIT = ['#vs-bloc-cibles', '.tc-fenetre'];
 // Décision de Grégoire (9 nov. 2026, 19 h 35) : « étudiant·e », jamais « élève », sur tout écran de la vue simple.
-const MOT_ELEVE = /[ée]l[èe]ves?\b/i;
+// ↻ 16 déc. 2026 (assemblage 1.278.0, règle 18 cas 2) : le mot entier seulement. Sans borne à gauche, « relève » passait
+// pour « élève » : « Seul un compteur de pages, sans cookie, relève les pages ouvertes » (À propos, texte validé mot pour
+// mot par Grégoire le 16 déc., CADRAGE-2026-12-16-mesure-usage-plausible.md § 7). La règle « étudiant·e » ne change pas.
+const MOT_ELEVE = /(?<![a-zà-ÿ])[ée]l[èe]ves?\b/i;
 // « codex » : toléré dans la phrase qui l'introduit et, pour cette version (décision de Cowork, 19 h 40), à ces endroits, nommés un à un.
 const OU_CODEX_EST_TOLERE = [
     '.modal-js-overlay',           // l'aperçu du geste d'enregistrement (« Mettre à jour le codex », « codex-manifeste.json »)
@@ -514,7 +517,7 @@ test.describe('Vue simple · l\'accueil : le titre et « À propos » (Grégoire
         // de confidentialité y cède la place à « Un accès sécuritaire ». Repliable, ouvert la première fois.
         const note = accueil.locator('.vs-apropos');
         await expect(note.locator('.apropos-intertitre')).toHaveText(['Ce que fait l’application', 'Une intelligence 100 % biologique : la tienne', 'Un outil indépendant et gratuit', 'Un accès sécuritaire', 'Besoin d’un coup de main ?', 'Une communauté de pratique']);   // ↻ 14 déc. 2026 (1.274.0) : les deux intertitres d'« À propos » ajoutés par la 1.273.3
-        await expect(note.locator('section:not(.apropos-aide)').last()).toContainText('Tes autres données ne passent par aucun serveur');   // ↻ 1.274.0 : « À propos » finit par la rangée de l'aide (1.273.3)
+        await expect(note.locator('section:not(.apropos-aide)').last()).toContainText('Tes données Luciole ne transitent par aucun serveur');   // ↻ 1.278.0 (règle 18 cas 2) : la colonne « Un accès sécuritaire », texte final validé par Grégoire le 16 déc. (CADRAGE-2026-12-16-mesure-usage-plausible.md § 7) · ↻ 1.274.0 : « À propos » finit par la rangée de l'aide (1.273.3)
         await expect(note.locator('.banniere-bienvenue-toggle')).toHaveAttribute('aria-expanded', 'true');
         await expect(note.locator('.accueil-porte')).toHaveCount(0);
         await expect(page.locator('#btn-codex')).toContainText('Sauvegarder');
