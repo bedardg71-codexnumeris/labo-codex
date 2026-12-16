@@ -60,7 +60,7 @@ async function monter(page) {
             strokes: [], shapes: [], textAnnotations: [],
             stickers: [
                 { autocollantId: 'obs-hoc', x: 10, y: 10 }, { autocollantId: 'obs-hoc', x: 20, y: 20 },
-                { autocollantId: 'action-liaison', x: 30, y: 30 }, { autocollantId: 'obs-soupcon', x: 40, y: 40 },
+                { autocollantId: 'action-liaison', x: 30, y: 30 }, { autocollantId: 'obs-rupture', x: 40, y: 40 },
                 { autocollantId: 'custom-760', x: 50, y: 50 }, { autocollantId: 'jeton-delai', x: 60, y: 60 }
             ]
         } } }]);
@@ -89,6 +89,8 @@ async function monter(page) {
     return erreurs;
 }
 
+// ↻ 16 déc. 2026 (1.278) : jeu fourni repris de l'export de Grégoire (« Analyse », phrases neuves ; « Soupçon IA » passé sous
+// « Signalement », remplacé ici par « Rupture » pour garder deux tampons de la même catégorie).
 test('#760 + #759 · la générale liste les tampons de la spécifique, dans le même ordre, sur les réglages actuels ; « Copier tout » sépare les phrases', async ({ page }) => {
     const erreurs = await monter(page);
     await page.evaluate(() => window.evaluerProduction('TEST760', 'p760'));
@@ -119,19 +121,19 @@ test('#760 + #759 · la générale liste les tampons de la spécifique, dans le 
     });
 
     // La spécifique, dans l'ordre des réglages (catégorie personnelle comprise, jeton absent).
-    expect(lu.titresSpec).toEqual(['Observations', 'Style', 'Opérations']);
-    expect(lu.tamponsSpec).toEqual(['Thèse', 'Soupçon IA', 'Belle image', 'Relation']);
+    expect(lu.titresSpec).toEqual(['Analyse', 'Style', 'Opérations']);
+    expect(lu.tamponsSpec).toEqual(['Thèse', 'Rupture', 'Belle image', 'Relation']);
     // La générale : les mêmes, dans le même ordre, sous les mêmes titres.
     expect(lu.bloc.trim()).toBe([
-        'Observations',
+        'Analyse',
         'Thèse (×2) :', "L'idée directrice manque.",
-        'Soupçon IA (×1) :', "Il y a un soupçon d'utilisation non permise de l'intelligence artificielle.",
+        'Rupture (×1) :', "Des idées distinctes sont juxtaposées sans lien logique explicite entre elles.",
         '',
         'Style',
         'Belle image (×1) :', 'Ton image frappe.',
         '',
         'Opérations',
-        'Relation (×1) :', "Tu relies des éléments entre eux."
+        'Relation (×1) :', "Tu relies des éléments entre eux (causalité, complémentarité, chronologie, etc.)"
     ].join('\n'));
 
     // « Copier tout » : le bouton du pied de la rétroaction.
@@ -142,7 +144,7 @@ test('#760 + #759 · la générale liste les tampons de la spécifique, dans le 
     await page.waitForFunction(() => window._presse760.length > 0, null, { timeout: 10000 });
     const copie = await page.evaluate(() => window._presse760[window._presse760.length - 1]);
     const spec = copie.split('=== RÉTROACTION SPÉCIFIQUE ===\n')[1].split('\n\n=== BILAN ===')[0];
-    expect(spec.startsWith('Observations\nThèse (2) — L\'idée directrice manque.\nSoupçon IA (1) — ')).toBe(true);
+    expect(spec.startsWith('Analyse\nThèse (2) — L\'idée directrice manque.\nRupture (1) — ')).toBe(true);
     expect(spec).toContain('\n\nStyle\nBelle image (1) — Ton image frappe.\n\nOpérations\nRelation (1) — ');
     // Aucune phrase collée à la suivante, nulle part dans le texte copié.
     expect(copie).not.toMatch(/[.!?»)][A-ZÀ-Ý]/);

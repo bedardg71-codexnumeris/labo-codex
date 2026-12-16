@@ -136,7 +136,7 @@ test.describe('Tampons d’observation — dans la démo, « Opérations » est 
         await enregistrer(page);
         // Rien n'a jamais été rangé : la clé est absente, dans l'application comme dans IndexedDB.
         expect(await range(page, CLE)).toMatchObject({ lu: '(absente)', idb: '(absente)' });
-        expect(await page.evaluate(() => window.travauxOutils.tamponsDObservation().length), 'témoin : la démo offre pourtant les six tampons').toBe(6);
+        expect(await page.evaluate(() => window.travauxOutils.tamponsDObservation().length), 'témoin : la démo offre pourtant les huit tampons').toBe(8);   // ↻ 1.278 : Inférence et Intégration
         // Une catégorie que la personne coche elle-même dans la démo est son réglage : elle est rangée, seule.
         await ouvrirFenetre(page);
         await caseDe(page, 'observations').check();
@@ -608,10 +608,11 @@ test.describe('Tampons d’observation, lot 1 — retouche : les deux titres', (
         await ailleurs.close();
     });
 
-    test('la catégorie fournie « Observations » et les noms des tampons ne changent pas', async ({ page }) => {
+    // ↻ 16 déc. 2026 (1.278) : le jeu fourni repris de l'export de Grégoire nomme la catégorie `observations` « Analyse ».
+    test('la catégorie fournie `observations` porte le nom du jeu fourni, « Analyse »', async ({ page }) => {
         await ouvrirCopie(page);
         await ouvrirFenetre(page);
         const noms = await page.locator('#travaux-retro-categories input[data-cat-id]').evaluateAll((l) => l.map((i) => i.value));
-        expect(noms).toContain('Observations');
+        expect(noms).toContain('Analyse');
     });
 });

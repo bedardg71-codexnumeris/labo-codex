@@ -545,11 +545,12 @@ describe('mesure · ce que l\'élève lit dans son PDF et dans le texte copié v
         // sans critère algorithmique (H, A), par le libellé neutre de `libelleCritere`, comme au PDF.
         [[H, 'Erreurs annotées'], [A, 'Erreurs annotées'], [G, 'Langue']].forEach(([x, titre]) => {
             expect(x.m.lea.generale).toContain('--- Observations ---\n\nOpérations\nRelation (×1) :');
-            expect(x.m.lea.generale).toContain('Observations\nId. directrice (×2) :\nL\'idée directrice n\'est pas adéquatement identifiée.');
+            expect(x.m.lea.generale).toContain('Analyse\nHOC (×2) :\nL\'hypothèse d\'objectif de communication (l’intention d’écriture) n\'est pas adéquatement identifiée.');
             expect(x.m.lea.generale).toContain(`--- ${titre} ---`);
             // Le PDF de synthèse lit le même lecteur : mêmes catégories, dans l'ordre des réglages.
             const pdf = x.blocs.find(bl => roleDuBloc(bl) === 'tampons + erreurs annotées').texte;
-            const rangs = ['Relation', 'Relationnel', 'Id. directrice'].map(n => pdf.indexOf(n));
+            // ↻ 16 déc. 2026 (1.278) : « Compréhension » sort du jeu fourni ; son tampon posé reste lu, après les catégories réglées.
+            const rangs = ['Relation', 'HOC', 'Relationnel'].map(n => pdf.indexOf(n));
             expect(rangs.every(r => r !== -1)).toBe(true);
             expect(rangs).toEqual([...rangs].sort((u, v) => u - v));
         });

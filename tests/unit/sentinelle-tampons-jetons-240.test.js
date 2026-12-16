@@ -101,12 +101,12 @@ describe('#240 — catalogue AUTOCOLLANTS : tampons texte de jeton', () => {
     });
 
     it('la catégorie jeton est ABSENTE des catégories rendues par la palette tampons', () => {
-        // La palette ne parcourt que CATEGORIES_BUILTIN (action/comprehension/observations)
+        // La palette ne parcourt que CATEGORIES_BUILTIN (action/observations/signalement/revision, depuis le 16 déc. 2026)
         // + catégories perso + symboles : la catégorie 'jeton' n'y figure pas → les 3 tampons
         // de jeton ne polluent pas l'espace de travail. Vérification statique sur la source
         // (genererContenuTampons dépend de globaux DOM non stubbés).
         const src = lireSource('js/travaux-outils.js');
-        expect(src).toMatch(/CATEGORIES_BUILTIN\s*=\s*\[\s*'action'\s*,\s*'comprehension'\s*,\s*'observations'\s*\]/);
+        expect(src).toMatch(/CATEGORIES_BUILTIN\s*=\s*\[\s*'action'\s*,\s*'observations'\s*,\s*'signalement'\s*,\s*'revision'\s*\]/);
         expect(src).not.toMatch(/CATEGORIES_BUILTIN\s*=\s*\[[^\]]*'jeton'/);
     });
 });

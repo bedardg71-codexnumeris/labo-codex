@@ -168,8 +168,10 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(lire('js', 'profil-etudiant-sections-affichage.js')).toContain('UN BLOC PAR NIVEAU DE L\'ÉCHELLE');
         expect(t).toContain('un bloc par niveau de l\'échelle, sous le nom que tu lui donnes');
         expect(t).not.toMatch(/IDME|Préstructurel|Incomplet|Défis \(I\/D\)|forces et défis identifiés/);
-        expect(pageHorsAide).toContain('active la catégorie « Compréhension » (tampons SOLO) dans la palette d\'annotation');
-        expect(t).toContain('la catégorie « Compréhension » de la palette d\'annotation');
+        // ↻ 16 déc. 2026 (1.278) : la catégorie « Compréhension » (tampons SOLO) sort du jeu fourni ; ni la case ni
+        // l'aide ne disent plus qu'elle s'active dans la palette.
+        expect(pageHorsAide).not.toContain('catégorie « Compréhension »');
+        expect(t).not.toContain('Compréhension');
     });
 
     it('grille-depistage : le rapprochement par le nom, les points d\'abord, le seuil de défi et le départage, lus dans le calcul', () => {

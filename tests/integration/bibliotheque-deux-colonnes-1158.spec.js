@@ -212,9 +212,9 @@ test('regroupés par catégorie dans les deux colonnes, sous l’intertitre ; ni
     for (const absent of ['Bien', 'Très bien', 'Jeton de délai', 'Jeton de reprise']) expect(noms, absent).not.toContain(absent);
 
     // La bibliothèque : groupée aussi, la catégorie inconnue de la palette en dernier.
-    expect(await intertitres(page, 'bibliotheque')).toEqual(['Compréhension', 'Observations', 'categorie-inconnue']);
+    expect(await intertitres(page, 'bibliotheque')).toEqual(['Analyse', 'Compréhension', 'categorie-inconnue']);   // ↻ 1.278 : `observations` s'appelle « Analyse » ; « Compréhension », sortie de la palette, suit
     expect((await rangees(page, 'bibliotheque').locator('.biblio2-rangee-nom').allTextContents()).map(nomSansChevron))
-        .toEqual(['Tampon fictif Bêta', 'Tampon fictif Alpha', 'Tampon fictif Gamma', 'Tampon fictif Delta']);
+        .toEqual(['Tampon fictif Alpha', 'Tampon fictif Gamma', 'Tampon fictif Bêta', 'Tampon fictif Delta']);
     // Pas de ⋮ sur les intertitres de la bibliothèque.
     await expect(colonne(page, 'bibliotheque').locator('.biblio2-groupe .biblio2-kebab')).toHaveCount(0);
 });
@@ -283,7 +283,7 @@ test('la ligne en clair, l’aperçu : l’image du tampon, sinon sa description
     await integre.locator('button.biblio2-rangee-nom').click();
     const image = integre.locator('.biblio2-apercu-image');
     await expect(image).toBeVisible();
-    expect(await image.getAttribute('src')).toBe('autocollants/icons8-high-risk.svg');
+    expect(await image.getAttribute('src')).toBe('autocollants/analyse/attention.svg');   // ↻ 1.278 : le jeu fourni du 16 déc. 2026
     expect(await image.getAttribute('alt')).toBe('Attention');
     expect(await image.evaluate(i => i.complete && i.naturalWidth > 0), 'l’image est chargée').toBe(true);
 
@@ -326,8 +326,8 @@ test('⋮ des rangées et de l’intertitre d’une catégorie : libellés et ac
     await expect(rangee(page, 'bibliotheque', 'Tampon fictif Alpha')).toHaveCount(0);
     expect((await biblio(page)).some(t => t.id === 'TAMPON_BANC_1')).toBe(false);
 
-    // L'intertitre « Observations » de la palette : « Tout garder » et « Exporter ».
-    const intertitre = () => colonne(page, 'trimestre').locator('.biblio2-groupe').filter({ hasText: 'Observations' });
+    // L'intertitre « Analyse » (catégorie `observations`) de la palette : « Tout garder » et « Exporter ».
+    const intertitre = () => colonne(page, 'trimestre').locator('.biblio2-groupe').filter({ hasText: 'Analyse' });
     menu = await ouvrirMenu(intertitre());
     await expect(menu.locator('.biblio-menu-item')).toHaveText(['Tout garder dans ma bibliothèque', 'Exporter']);
     expect(await menu.locator('.biblio-menu-item').evaluateAll(bs => bs.map(b => b.getAttribute('data-action') + '|' + b.getAttribute('data-param'))))
@@ -343,7 +343,7 @@ test('⋮ des rangées et de l’intertitre d’une catégorie : libellés et ac
 test('« Tout garder » d’une catégorie en partie gardée : sans « Doublon » ; « 1 tampon », « N tampons » (verdict du lot 5, § 2.2 et 2.3)', async ({ page }) => {
     test.setTimeout(90000);
     await ouvrirAnnoter(page, 1440, 900);
-    // Toute la catégorie « Observations » déjà gardée, sauf un tampon.
+    // Toute la catégorie « Analyse » (`observations`) déjà gardée, sauf un tampon.
     const { ids, nomCat } = await page.evaluate(() => ({
         ids: travauxOutils.obtenirAutocollants().filter(a => !a.legacy && a.categorie === 'observations').map(a => a.id),
         nomCat: travauxOutils.obtenirNomsCategories().observations
@@ -359,7 +359,7 @@ test('« Tout garder » d’une catégorie en partie gardée : sans « Doublon �
         }
     });
 
-    const intertitre = () => colonne(page, 'trimestre').locator('.biblio2-groupe').filter({ hasText: 'Observations' });
+    const intertitre = () => colonne(page, 'trimestre').locator('.biblio2-groupe').filter({ hasText: 'Analyse' });
     let menu = await ouvrirMenu(intertitre());
     await menu.getByRole('menuitem', { name: 'Tout garder dans ma bibliothèque' }).click();
     await expect.poll(async () => (await biblio(page)).map(t => t.id).sort()).toEqual(ids.slice().sort());
