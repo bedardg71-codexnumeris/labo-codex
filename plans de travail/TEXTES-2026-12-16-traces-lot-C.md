@@ -1,6 +1,6 @@
 # Textes du lot C des traces (1.278) : VALIDÉS par Grégoire le 16 déc. 2026, 12 h 20 (Toronto)
 
-> « c'est validé », en bloc, sur la liste présentée en un seul lot : C-T1 à C-T26, C-P1, C-A1 à C-A4 et la ligne des Nouvelles. C-P1 et C-A1 à C-A4 sont appliqués (bulle 6 de « Je regarde », `index.html`). C-A5 n'était pas un texte : le passage de la grille de dépistage reste à réécrire avec lui. La ligne des Nouvelles attend l'assemblage (`changelog-data.js`).
+> « c'est validé », en bloc, sur la liste présentée en un seul lot : C-T1 à C-T26, C-P1, C-A1 à C-A4 et la ligne des Nouvelles. C-P1 et C-A1 à C-A4 sont appliqués (bulle 6 de « Je regarde », `index.html`). C-A5 : rédigé puis validé par Grégoire à 12 h 33 (deux paragraphes de « Configurer la grille de critères pour le dépistage »), appliqué dans `index.html`. La ligne des Nouvelles attend l'assemblage (`changelog-data.js`).
 
 16 décembre 2026. Branche `lot/traces-lot-c-1.278`. Tous les mots neufs de l'onglet « Forces et défis » vivent dans `MOTS` (`js/profil-forces-defis.js`) : une retouche ici se fait à un seul endroit. Captures : `/mnt/project-files/traces-1.278/`.
 
