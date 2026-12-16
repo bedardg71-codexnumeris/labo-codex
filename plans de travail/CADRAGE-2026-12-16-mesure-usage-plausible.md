@@ -114,7 +114,7 @@ Pas de témoin, pas de profil, IP non conservée par Plausible (selon sa documen
 - **Q2 RÉGLÉE** (16 déc. 2026, 6 h 04 Toronto) : la démo est mesurée à part. Pages sous `/demo/…` (ex. `/demo/etendue/suivi/suivi-groupe`) ; les gestes gardent leur nom et portent l'adresse de la page virtuelle courante, donc le filtre « page commence par /demo » du tableau de bord sépare aussi les gestes (pas de noms doublés).
 - **Q3 RÉGLÉE** (16 déc. 2026, 6 h 04 Toronto) : le mode anonymisé est mesuré comme le reste ; le mode ne change rien à ce qui part.
 - **Q4 RÉGLÉE** (16 déc. 2026, 6 h 05 Toronto) : Grégoire s'exclut par un réglage visible, le même pour tout le monde (voir Q5).
-- **Q5 RÉGLÉE** (avec Q4) : case « Ne pas compter mon usage » dans Réglages › Préférences, décochée par défaut. Choix technique (supposition) : elle vaut pour l'appareil et le navigateur, en localStorage direct comme les autres réglages d'affichage ; elle ne voyage pas avec le codex. Le module la lit avant chaque envoi.
+- **Q5 RÉGLÉE** (avec Q4) : case « Éteindre le compteur » (libellé validé le 16 déc., 6 h 24) dans Réglages › Préférences, décochée par défaut. Choix technique (supposition) : elle vaut pour l'appareil et le navigateur, en localStorage direct comme les autres réglages d'affichage ; elle ne voyage pas avec le codex. Le module la lit avant chaque envoi.
 - **Q6 RÉGLÉE** (16 déc. 2026, 6 h 06 Toronto) : liste des 24 gestes validée telle quelle.
 
 **Tout est tranché.** Reste à soumettre au codage (M3) : la phrase de Q1 posée dans chacun des six contextes (ex. « Où vont tes données ? Nulle part. » doit être réécrit autour d'elle), la ligne des Nouvelles. Préalable de Grégoire : créer le site dans Plausible et y déclarer les 24 objectifs.
