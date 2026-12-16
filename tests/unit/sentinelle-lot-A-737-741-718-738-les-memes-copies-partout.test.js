@@ -157,7 +157,7 @@ function lecture(b, da = DA.ASSIDU) {
     return {
         P: indices.P, C: indices.C,
         cSom: r3(som.calculerCompletion(da)), cConfigurable: r3(configurable.calculerCompletion(da)), cStd: r3(std.calculerCompletion(da)), cSnapshot: hist.C,
-        nbIPB: ipb ? ipb.historiqueComplet.length : null, scoreIPB: ipb ? r3(ipb.scoreActuel) : null,
+        nbIPB: ipb ? ipb.nbCopiesLues : null, niveauxIPB: ipb ? ipb.series.map(s => s.dernierNiveau).join(' ') : null,
         rigueur: moy ? r3(moy.rigueur) : null, structure: moy ? r3(moy.structure) : null,
         performance3: r3(n3.performance), nbArtefacts: n3.nbArtefacts,
         rai: { niveau: rai.niveau, pattern: rai.pattern },
@@ -171,7 +171,7 @@ function attenduTroisCopies(l) {
     expect(l.P).toBe(71.4);
     expect([l.cSom, l.cConfigurable, l.cStd, l.cSnapshot, l.C]).toEqual([0.75, 0.75, 0.75, 75, 75]);
     expect(l.nbIPB).toBe(3);
-    expect(l.scoreIPB).toBe(0.75);                                     // P3 : Structure M, Rigueur M
+    expect(l.niveauxIPB).toBe('M M');   // ↻ 16 déc. 2026 (IPB par critère, « règle C » de Grégoire) : plus de score, les derniers niveaux lus (P3)                                     // P3 : Structure M, Rigueur M
     expect(l.rigueur).toBe(r3((0.65 + 0.75 + 0.75) / 3));             // 0,717 — P2 (sans texte) est dedans ; sans elle : 0,70
     expect(l.structure).toBe(r3((0.65 + 0.65 + 0.75) / 3));
     expect([l.performance3, l.nbArtefacts]).toEqual([0.7, 3]);        // 80, 70, 60
@@ -189,7 +189,7 @@ describe('A · #737 — P4 en BROUILLON : note, complétion (SOM = configurable 
         const l = lecture(banc(ev('E1P4', DA.ASSIDU, 'P4', 90, 'E', ['E', 'M', 'E'])));
         expect(l.P).toBe(77);
         expect([l.cSom, l.cConfigurable, l.cStd, l.cSnapshot, l.C]).toEqual([1, 1, 1, 100, 100]);
-        expect([l.nbIPB, l.scoreIPB]).toEqual([4, 0.875]);
+        expect([l.nbIPB, l.niveauxIPB]).toEqual([4, 'E M']);   // P4 est lue : Structure « E », Rigueur « M » (avant : score 0,875)
         expect([l.performance3, l.nbArtefacts]).toEqual([0.8, 3]);       // 90, 80, 70
         expect(l.rai.niveau).toBe(1);
     });

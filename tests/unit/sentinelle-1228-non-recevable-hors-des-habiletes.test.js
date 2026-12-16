@@ -131,7 +131,7 @@ describe('#1228 — les niveaux d\'une copie non recevable sortent des calculs d
         const corps = [
             tranche(calc, 'function calculerMoyennesCriteres(da) {', '// [Phase 6]', { longueurMin: 300 }),
             tranche(calc, 'function _fondsDeLObjetSuivi() {', 'function lireObjetSuivi(', { longueurMin: 300 }),
-            tranche(calc, 'function _filtrerEtTrierEvaluationsIPB(', 'function _calculerScoreMultiArtefactIPB(', { longueurMin: 100 }),
+            tranche(calc, 'function _filtrerEtTrierEvaluationsIPB(', 'function _echellePourIPB(', { longueurMin: 100 }),   // ↻ 16 déc. 2026 (IPB par critère) : la fonction qui suit a changé
             tranche(calc, 'function identifierDefiSpecifique(da) {', '// Prendre les N plus récents', { longueurMin: 300 }),
             tranche(aff, 'function calculerDirectionsCriteres(da) {', 'const resultatParDefaut', { longueurMin: 200 }),
             tranche(source('js/registre-longitudinal.js'), 'function rendreEvaluation(', 'if (ev.retroactionFinale) {', { longueurMin: 400 })

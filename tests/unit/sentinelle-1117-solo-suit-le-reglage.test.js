@@ -381,15 +381,17 @@ describe('#1117 · E — réglage désactivé : le dépistage et le suivi des fo
         const win = monterDepistage(r, GRILLE);
         const avant = win.calculerIPB(DA);
         expect(avant.criteresMulti).toEqual(['structure', 'rigueur']);
-        expect(avant.scoreActuel).toBeCloseTo(0.75, 10);   // (0,75 × 30 + 0,75 × 30) / 60
+        // ↻ 16 déc. 2026 (IPB par critère, « règle C » de Grégoire) : plus de score ; Structure et Rigueur sont à « M », maîtrisés.
+        expect(avant.critereBloque).toBeNull();
         expect(avant.ipb).toBe(0);
-        expect(avant.criteresEnDefi).toEqual([]);
+        expect(avant.criteresNonMaitrises).toEqual([]);
         r.etat.actif = false;
         const tous = win.calculerIPB(DA);
         expect(tous.criteresMulti).toEqual(['structure', 'rigueur', 'nuance', 'methode']);
-        expect(tous.scoreActuel).toBeCloseTo((0.75 * 30 + 0.75 * 30 + 0.65 * 20 + 0.40 * 20) / 100, 10);   // 0,66 < 0,70
+        // Nuance (« D ») et Méthode (« I ») sont sous la maîtrise sur les trois copies ; à série égale, la pondération
+        // (20 et 20) ne départage pas, l'ordre de la grille nomme Nuance.
         expect(tous.ipb).toBe(3);
-        expect(tous.criteresEnDefi).toEqual(['nuance', 'methode']);
+        expect([tous.critereBloque, tous.criteresNonMaitrises]).toEqual(['Nuance', ['Nuance', 'Méthode']]);
         // Recochée : la lecture d'avant revient, à la lettre.
         r.etat.actif = true;
         expect(win.calculerIPB(DA)).toEqual(avant);

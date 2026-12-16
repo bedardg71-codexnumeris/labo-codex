@@ -107,8 +107,12 @@ describe('#1152 lot 3 · un seul glossaire', () => {
     });
 
     it('les valeurs dites sont lues au code : la Progression, l\'échelle de départ, les trois dates du trimestre', () => {
-        const progression = Number(lire('js', 'interpretation-config.js').match(/progressionArtefacts: ([\d.]+)/)[1]);
-        expect(terme('seuils-de-depistage').definition).toContain(`Progression ${Math.round(progression * 100)} points`);
+        // ↻ 1.279 (IPB par critère) : « Progression des artefacts » est retiré ; le glossaire cite la fenêtre et la sensibilité.
+        const conf = lire('js', 'interpretation-config.js');
+        expect(conf).not.toMatch(/^\s*progressionArtefacts:/m);
+        const fenetre = Number(conf.match(/nombreProductionsAnalyse: (\d+)/)[1]);
+        const fleches = Number(conf.match(/directionRisque: ([\d.]+)/)[1]);
+        expect(terme('seuils-de-depistage').definition).toContain(`Fenêtre d'analyse ${fenetre} productions, Sensibilité des flèches par critère ${Math.round(fleches * 100)} points`);
 
         const niveaux = [...tranche(lire('js', 'echelles.js'), 'const niveauxDefaut = [', '];').matchAll(/code: '([A-Z0-9]+)',\s*nom: '([^']+)'/g)];   // ↻ 22 nov. 2026 : le premier code est « 0 » (« 0 – Aucun »)
         const echelle = terme('echelle-de-performance').definition;

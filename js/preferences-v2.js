@@ -221,17 +221,11 @@
             seuilBon.value = Math.round(obtenirSeuil('interpretation.excellent') * 100);
         }
 
-        // Seuils de détection — forme du 11 sept. 2026 : trois CHAMPS chiffrés
-        // en POINTS (10, 5, 70), là où les calculs lisent des FRACTIONS (0,10,
-        // 0,05, 0,70). La conversion se fait ici à la lecture et dans
-        // `sauvegarderSeuilsV2` à l'écriture — jamais ailleurs. Un champ qui
-        // afficherait « 10 » et l'écrirait tel quel poserait 10 là où le calcul
-        // attend 0,10 : flèches et défis faux pour tout le monde.
-        const seuilProgression = document.getElementById('v2-seuil-progression');
-        if (seuilProgression) {
-            seuilProgression.value = _fractionEnPoints(seuils.progressionArtefacts, window.SEUILS_PAR_DEFAUT.progressionArtefacts);
-        }
-
+        // Seuil de détection — forme du 11 sept. 2026 : un CHAMP chiffré en POINTS (5), là où
+        // le calcul lit une FRACTION (0,05). La conversion se fait ici à la lecture et dans
+        // `sauvegarderSeuilsV2` à l'écriture — jamais ailleurs. Un champ qui afficherait « 5 »
+        // et l'écrirait tel quel poserait 5 là où le calcul attend 0,05 : flèches fausses pour
+        // tout le monde. (« Progression des artefacts » retiré à la 1.279, « Seuil de défi » à la 1.278.)
         const seuilRisque = document.getElementById('v2-seuil-risque');
         if (seuilRisque) {
             seuilRisque.value = _fractionEnPoints(seuils.directionRisque, window.SEUILS_PAR_DEFAUT.directionRisque);
@@ -411,11 +405,6 @@
 
         // Seuils de détection — les champs sont en POINTS, la clé en FRACTION
         // (voir le chargement). Une valeur vide ou absurde retombe sur le défaut.
-        const seuilProgression = document.getElementById('v2-seuil-progression');
-        if (seuilProgression) {
-            seuils.progressionArtefacts = _pointsEnFraction(seuilProgression.value, defauts.progressionArtefacts);
-        }
-
         const seuilRisque = document.getElementById('v2-seuil-risque');
         if (seuilRisque) {
             seuils.directionRisque = _pointsEnFraction(seuilRisque.value, defauts.directionRisque);
@@ -460,14 +449,12 @@
      */
     function restaurerSeuilsDetectionDefautV2() {
         const fenetreAnalyse = document.getElementById('v2-pref-fenetre-patterns');
-        const seuilProgression = document.getElementById('v2-seuil-progression');
         const seuilRisque = document.getElementById('v2-seuil-risque');
 
         const defauts = window.SEUILS_PAR_DEFAUT;
         if (fenetreAnalyse) fenetreAnalyse.value = defauts.nombreProductionsAnalyse;
 
         // En points, comme les champs ; la fraction est posée à l'écriture.
-        if (seuilProgression) seuilProgression.value = _fractionEnPoints(defauts.progressionArtefacts);
         if (seuilRisque) seuilRisque.value = _fractionEnPoints(defauts.directionRisque);
 
         // #823 : la fenêtre y passe aussi. Lot E3 : le message ne suit qu'une écriture réussie.

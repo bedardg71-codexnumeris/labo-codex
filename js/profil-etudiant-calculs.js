@@ -1030,87 +1030,84 @@ function _filtrerEtTrierEvaluationsIPB(evaluations, da, productionsIds) {
     return filtrees;
 }
 
-function _calculerScoreMultiArtefactIPB(ev, nomsMulti, cacheTables) {
-    // #529 — l'échelle est celle de CETTE évaluation, pas une globale devinée.
-    var tableConversion = tableConversionPourEvaluation(ev, cacheTables);
-    var scores = {};
-    ev.criteres.forEach(function (cs) {
-        if (!cs) return;
-        var score = scoreCritereEvaluation(cs, tableConversion);   // #739 — les points d'abord
-        if (score === null) return;
-        var nomEval = _normaliserNomCritere(cs.critereNom);
-        nomsMulti.forEach(function (cm) {
-            if (_nomsDeCritereSeRepondent(cm.nom, nomEval)) {
-                scores[cm.nom] = score;
-            }
-        });
-    });
-    // Moyenne pondérée adaptative (ignorer les critères absents)
-    var totalPond = 0;
-    var totalScore = 0;
-    nomsMulti.forEach(function (cm) {
-        if (scores[cm.nom] !== undefined) {
-            var pond = cm.ponderation || 1;
-            totalPond += pond;
-            totalScore += scores[cm.nom] * pond;
-        }
-    });
-    if (totalPond === 0) return null;
-    return { score: totalScore / totalPond, details: scores };
+/* ===============================
+   L'INDICE DE PERSISTANCE DU BLOCAGE (IPB), PAR CRITÈRE — décision de Grégoire du 16 déc. 2026 (« règle C », carte
+   de 13 h 32, Toronto ; mesure sur la démo au rapport plans de travail/RAPPORT-2026-12-16-ipb-par-critere.md).
+   AVANT : une moyenne pondérée des critères de fondation, par artefact, comparée au seuil de défi ; l'IPB comptait les
+   artefacts consécutifs sous ce seuil. Une moyenne masquait le critère qui bloque (un « D » noyé parmi des « M »).
+   MAINTENANT : pour CHAQUE critère de fondation, la série des artefacts consécutifs les plus récents où CE critère
+   n'est pas maîtrisé (son niveau est sous le seuil de maîtrise de l'échelle de la copie) ; l'IPB est la plus longue
+   série, et il nomme son critère. Plus de score, plus de seuil en pourcentage : le niveau, lu dans l'échelle de la copie.
+     · Un artefact où le critère est absent, sans niveau, ou dont l'échelle n'a pas de seuil de maîtrise lisible ne
+       compte pas et ne rompt pas la série : il ne dit rien de ce critère.
+     · La direction est celle du critère nommé, entre ses deux lectures les plus récentes : son niveau monte (↗),
+       descend (↘) ou reste (→). Sans critère nommé (IPB 0) ou avec une seule lecture : →.
+     · À série égale, le critère le plus pondéré dans la grille de dépistage est nommé, puis l'ordre de la grille.
+   Le rapprochement des noms reste celui du suivi (`_nomsDeCritereSeRepondent`).
+   =============================== */
+
+/** L'échelle d'une copie, lue une fois par calcul : ses niveaux rangés et le rang de son seuil de maîtrise (null : illisible). */
+function _echellePourIPB(echelleId, cache) {
+    var id = echelleId || '';
+    if (cache.has(id)) return cache.get(id);
+    var echelle = (typeof obtenirEchelleResolue === 'function') ? obtenirEchelleResolue(echelleId || null) : null;
+    var niveaux = echelle ? niveauxOrdonnesDeLEchelle(echelleId || null) : [];
+    var lue = { echelle: echelle, niveaux: niveaux, rangMaitrise: echelle ? _rangDuCodeIPB(echelle.seuilMaitrise, niveaux) : null };
+    cache.set(id, lue);
+    return lue;
 }
 
-function _construireHistoriqueIPB(evaluationsEleve, productions, nomsMulti, cacheTables) {
-    var prodMap = {};
-    productions.forEach(function (p) { prodMap[p.id] = p; });
-    var historiqueRecentsVersAnciens = [];
-    for (var h = 0; h < evaluationsEleve.length; h++) {
-        var ev = evaluationsEleve[h];
-        var res = _calculerScoreMultiArtefactIPB(ev, nomsMulti, cacheTables);
-        var prod = prodMap[ev.productionId];
-        var nomActivite = '';
-        if (prod) {
-            nomActivite = prod.activiteApprentissage || prod.description || prod.titre || prod.nom || '';
-        }
-        historiqueRecentsVersAnciens.push({
-            score: res ? res.score : null,
-            productionId: ev.productionId,
-            productionTitre: nomActivite,
-            date: (ev.dateEvaluation || ev.dateCreation || '').substring(0, 10),
-            estJeton: !!(ev.repriseDeId || ev.jetonRepriseApplique || ev.jetonRepriseCibleeApplique),
-            evaluationId: ev.id || ev.evaluationId || ''
-        });
-    }
-    return historiqueRecentsVersAnciens.slice().reverse(); // ancien → récent
+function _rangDuCodeIPB(code, niveaux) {
+    if (code == null || String(code).trim() === '') return null;
+    var cible = String(code).trim().toUpperCase();
+    var n = (niveaux || []).find(function (x) { return x.code === cible && x.rang != null; });
+    return n ? n.rang : null;
 }
 
-function _determinerDirectionScoreIPB(actuel, precedent, seuilProgression) {
-    if (actuel === null || precedent === null) return '→'; // →
-    var delta = actuel - precedent;
-    if (delta > seuilProgression) return '↗'; // ↗
-    if (delta < -seuilProgression) return '↘'; // ↘
-    return '→'; // →
+/** Ce qu'une copie dit d'un critère de fondation : `{ rang, maitrise }`, ou null si elle n'en dit rien. */
+function _lectureDuCritereIPB(ev, nomCritere, cache) {
+    var cs = ev.criteres.find(function (c) { return c && _nomsDeCritereSeRepondent(nomCritere, _normaliserNomCritere(c.critereNom)); });
+    if (!cs) return null;
+    var lue = _echellePourIPB(ev.echelleId, cache);
+    var code = _codeDuCritereIPB(cs, lue.echelle);
+    var rang = _rangDuCodeIPB(code, lue.niveaux);
+    if (rang == null || lue.rangMaitrise == null) return null;
+    return { rang: rang, maitrise: rang >= lue.rangMaitrise, code: String(code).trim().toUpperCase() };
 }
 
-function _identifierCriteresEnDefiIPB(dernierEvaluation, nomsMulti, cacheTables, seuilDefi) {
-    if (!dernierEvaluation) return [];
-    var dernierResult = _calculerScoreMultiArtefactIPB(dernierEvaluation, nomsMulti, cacheTables);
-    if (!dernierResult) return [];
-    var criteresEnDefi = [];
-    nomsMulti.forEach(function (cm) {
-        if (dernierResult.details[cm.nom] !== undefined && dernierResult.details[cm.nom] < seuilDefi) {
-            criteresEnDefi.push(cm.nom);
-        }
-    });
-    return criteresEnDefi;
+/** Le niveau d'un critère sur une copie : celui qui y est inscrit ; à défaut, celui de ses points dans l'échelle (#739). */
+function _codeDuCritereIPB(cs, echelle) {
+    if (cs.niveauSelectionne != null && String(cs.niveauSelectionne).trim() !== '') return cs.niveauSelectionne;
+    var score = scoreCritereEvaluation(cs, null);
+    if (score === null || !echelle || typeof window.niveauDuPourcentage !== 'function') return null;
+    return window.niveauDuPourcentage(score * 100, echelle.niveaux, { sansNiveauZero: true });
 }
 
 /**
- * Calcule l'Indice de Persistance du Blocage (IPB) sur les critères multistructurels.
- * Compte les artefacts consécutifs récents dont le score pondéré des critères
- * multistructurels est sous le seuil de défi configurable. Observation SOLO
- * désactivée : sur tous les critères (#1117, suite — `criteresSuiviFondations`).
+ * La série d'un critère. Pure.
+ * @param {Array<{rang:number, maitrise:boolean}|null>} lectures - du plus récent au plus ancien ; null : la copie n'en dit rien
+ * @returns {{serie:number, direction:string, lectures:number}}
+ */
+function serieDuCritereIPB(lectures) {
+    var dites = (lectures || []).filter(Boolean);
+    var serie = 0;
+    for (var i = 0; i < dites.length; i++) {
+        if (dites[i].maitrise) break;
+        serie++;
+    }
+    var direction = '→';
+    if (dites.length > 1) {
+        if (dites[0].rang > dites[1].rang) direction = '↗';
+        else if (dites[0].rang < dites[1].rang) direction = '↘';
+    }
+    return { serie: serie, direction: direction, lectures: dites.length };
+}
+
+/**
+ * Calcule l'Indice de Persistance du Blocage (IPB) sur les critères de fondation (voir le bloc ci-dessus).
+ * Observation SOLO désactivée : sur tous les critères (#1117, suite — `criteresSuiviFondations`).
  * @param {string} da - Numéro de DA
- * @returns {Object|null} - { ipb, scoreActuel, scorePrecedent, direction, criteresMulti, criteresEnDefi }
+ * @returns {Object|null} - { ipb, direction, critereBloque, criteresNonMaitrises, criteresMulti, fenetre, nbArtefacts, series }
  */
 function calculerIPB(da) {
     var grille = obtenirGrilleReferenceDepistage();
@@ -1123,60 +1120,39 @@ function calculerIPB(da) {
     var criteresMulti = criteresSuiviFondations(grille);
     if (criteresMulti.length === 0) return null;
 
-    // #555 lot 2 (28 août 2026) — le repli `|| 0.70` est RETIRÉ, pas déplacé.
-    // `obtenirSeuil` rend toujours une valeur : clé absente → `SEUILS_PAR_DEFAUT`.
-    // Le repli local ne se déclenchait donc que sur une valeur falsy, et il
-    // aurait alors écrasé un 0 délibéré. Source unique : `interpretation-config.js`.
-    var seuilDefi = obtenirSeuil('defiSpecifique');
-    var seuilProgression = (obtenirSeuil('progressionArtefacts') || 0.10);
     var fenetreN = obtenirNombreProductionsPourPatterns() || 3;
-
     var evaluations = obtenirDonneesSelonMode('evaluationsSauvegardees') || [];
     var productions = obtenirDonneesSelonMode('productions') || [];
     var productionsIds = obtenirIdsProductionsEvaluables(productions);
-    var cacheTables = new Map();   // #529 — une table par échelle d'évaluation
 
     var evaluationsEleve = _filtrerEtTrierEvaluationsIPB(evaluations, da, productionsIds);
     if (evaluationsEleve.length === 0) return null;
 
-    // Normaliser les noms des critères multistructurels
-    var nomsMulti = criteresMulti.map(function (c) {
-        return { nom: _normaliserNomCritere(c.nom), ponderation: c.ponderation || 0 };
+    var recentes = evaluationsEleve.slice(0, fenetreN);
+    var cacheEchelles = new Map();   // #529 — une échelle par évaluation
+    var series = criteresMulti.map(function (c, ordre) {
+        var nom = _normaliserNomCritere(c.nom);
+        var lectures = recentes.map(function (ev) { return _lectureDuCritereIPB(ev, nom, cacheEchelles); });
+        var s = serieDuCritereIPB(lectures);
+        var derniere = lectures.filter(Boolean)[0] || null;
+        return { nom: c.nom, ponderation: Number(c.ponderation) || 0, ordre: ordre, serie: s.serie, direction: s.direction,
+            lectures: s.lectures, dernierNiveau: derniere ? derniere.code : null };
     });
 
-    // Scores pour les artefacts récents (dans la fenêtre IPB)
-    var limite = Math.min(evaluationsEleve.length, fenetreN);
-    var scoresRecents = [];
-    for (var i = 0; i < limite; i++) {
-        var result = _calculerScoreMultiArtefactIPB(evaluationsEleve[i], nomsMulti, cacheTables);
-        scoresRecents.push(result ? result.score : null);
-    }
-
-    // IPB : compter les consécutifs sous le seuil (depuis le plus récent)
-    var ipb = 0;
-    for (var j = 0; j < scoresRecents.length; j++) {
-        if (scoresRecents[j] !== null && scoresRecents[j] < seuilDefi) {
-            ipb++;
-        } else {
-            break;
-        }
-    }
-
-    var scoreActuel = scoresRecents.length > 0 ? scoresRecents[0] : null;
-    var scorePrecedent = scoresRecents.length > 1 ? scoresRecents[1] : null;
-    var direction = _determinerDirectionScoreIPB(scoreActuel, scorePrecedent, seuilProgression);
+    var bloquees = series.filter(function (s) { return s.serie > 0; })
+        .sort(function (a, b) { return (b.serie - a.serie) || (b.ponderation - a.ponderation) || (a.ordre - b.ordre); });
+    var bloque = bloquees[0] || null;
 
     return {
-        ipb: ipb,
-        scoreActuel: scoreActuel,
-        scorePrecedent: scorePrecedent,
-        direction: direction,
-        criteresMulti: nomsMulti.map(function (c) { return c.nom; }),
-        criteresEnDefi: _identifierCriteresEnDefiIPB(evaluationsEleve[0], nomsMulti, cacheTables, seuilDefi),
-        fenetre: limite,
-        seuil: seuilDefi,
-        scoresParArtefact: scoresRecents.slice().reverse(), // ancien → récent
-        historiqueComplet: _construireHistoriqueIPB(evaluationsEleve, productions, nomsMulti, cacheTables)
+        ipb: bloque ? bloque.serie : 0,
+        direction: bloque ? bloque.direction : '→',
+        critereBloque: bloque ? bloque.nom : null,
+        criteresNonMaitrises: bloquees.map(function (s) { return s.nom; }),
+        criteresMulti: criteresMulti.map(function (c) { return _normaliserNomCritere(c.nom); }),
+        fenetre: recentes.length,
+        nbArtefacts: recentes.length,
+        nbCopiesLues: evaluationsEleve.length,   // toutes les copies que le suivi lit, hors de la fenêtre aussi
+        series: series.map(function (s) { return { nom: s.nom, serie: s.serie, direction: s.direction, lectures: s.lectures, dernierNiveau: s.dernierNiveau }; })
     };
 }
 
@@ -1192,7 +1168,7 @@ function calculerIPB(da) {
  * direction → ou ↘) est celui de Grégoire, choisi le 17 sept. : « Difficulté émergente »
  * reste le pattern de la carte RàI (sous le repère de maîtrise, et un défi), et lui seul.
  * @param {string} da - Numéro de DA
- * @returns {Object|null} - { diagnostic, ipb, direction, scoreActuel, criteresEnDefi, couleur }
+ * @returns {Object|null} - { diagnostic, ipb, direction, critereBloque, criteresNonMaitrises, couleur }
  */
 function diagnostiquerSuiviApprentissage(da) {
     var ipbData = calculerIPB(da);
@@ -1233,14 +1209,12 @@ function diagnostiquerSuiviApprentissage(da) {
         diagnostic: diagnostic,
         ipb: ipb,
         direction: dir,
-        scoreActuel: ipbData.scoreActuel,
-        criteresEnDefi: ipbData.criteresEnDefi,
+        critereBloque: ipbData.critereBloque,
+        criteresNonMaitrises: ipbData.criteresNonMaitrises,
         criteresMulti: ipbData.criteresMulti,
         couleur: couleur,
         fenetre: ipbData.fenetre,
-        seuil: ipbData.seuil,
-        scoresParArtefact: ipbData.scoresParArtefact,
-        historiqueComplet: ipbData.historiqueComplet
+        nbArtefacts: ipbData.nbArtefacts
     };
 }
 
@@ -2513,6 +2487,7 @@ window.mesurerSansRapprochementParLeDebut = mesurerSansRapprochementParLeDebut; 
 window.diagnostiquerConversionNiveaux = diagnostiquerConversionNiveaux;
 window.calculerMoyennesCriteres = calculerMoyennesCriteres;
 window.calculerIPB = calculerIPB;
+window.serieDuCritereIPB = serieDuCritereIPB;
 window.diagnostiquerSuiviApprentissage = diagnostiquerSuiviApprentissage;
 window.diagnostiquerForcesChallenges = diagnostiquerForcesChallenges;
 window.lireObjetSuivi = lireObjetSuivi;   // lot C (16 déc. 2026) : l'onglet Forces et défis du profil

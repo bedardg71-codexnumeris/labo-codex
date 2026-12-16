@@ -86,10 +86,13 @@ describe('#730 · la reprise remplace, dans le dépistage aussi', () => {
         const structure = monter().lireObjetSuivi(DA, 'criteres').objets.find((o) => o.nom === 'Structure');
         expect(structure.traces.copies).toBe(4);
     });
-    it('calculerIPB : quatre artefacts dans l\'historique, pas cinq ; fenêtre 0,65 · 0,75 · 0,40 → IPB 1 ↘', () => {
+    // ↻ 16 déc. 2026 (IPB par critère, « règle C » de Grégoire) : plus de score par artefact ; la fenêtre se lit par critère. Structure et Rigueur
+    // sont à « I » sur la copie la plus récente, maîtrisés sur la précédente : série de 1, en baisse. L'originale remplacée
+    // par sa reprise n'est toujours pas lue (quatre copies, pas cinq).
+    it('calculerIPB : quatre copies lues, pas cinq ; Structure non maîtrisé sur la dernière seulement → IPB 1 ↘', () => {
         const ipb = monter().calculerIPB(DA);
-        expect(ipb.historiqueComplet.length).toBe(4);
-        expect(ipb.scoresParArtefact.map(r3)).toEqual([0.65, 0.75, 0.4]);
+        expect(ipb.nbCopiesLues).toBe(4);
+        expect([ipb.nbArtefacts, ipb.critereBloque, ipb.criteresNonMaitrises]).toEqual([3, 'Structure', ['Structure', 'Rigueur']]);
         expect([ipb.ipb, ipb.direction]).toEqual([1, '↘']);
     });
     it('calculerIndicesNDerniersArtefacts : (50 + 75 + 70) / 3 = 0,65 — avant, l\'originale en troisième : 0,60', () => {

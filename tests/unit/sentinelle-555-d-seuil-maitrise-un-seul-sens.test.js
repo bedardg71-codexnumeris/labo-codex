@@ -77,8 +77,9 @@ const EMPLOIS_CONNUS = {
     'js/contexte-qualification.js': 6,
     // #584 (6 déc. 2026) : l'export recherche LIT le code posé sur l'échelle (`seuil_maitrise: ech.seuilMaitrise`).
     'js/trimestres.js': 1,
-    // `rangDuCode(echelle.seuilMaitrise)` dans `zoneDuCodeDansNiveaux`.
-    'js/profil-etudiant-calculs.js': 1,
+    // `rangDuCode(echelle.seuilMaitrise)` dans `zoneDuCodeDansNiveaux` ; ↻ 16 déc. 2026 (IPB par critère) : +1, le rang
+    // du même CODE dans `_echellePourIPB` (`_rangDuCodeIPB(echelle.seuilMaitrise, niveaux)`).
+    'js/profil-etudiant-calculs.js': 2,
     // #577 : l'assistant LIT le repère de l'échelle choisie (avertissement si
     // absent, récapitulatif) — trois lectures, toutes sur l'échelle.
     // ↻ 14 déc. 2026 (#1193) : 3 → 5, `seuilsDeDepartSpecifications` LIT le code de maîtrise de l'échelle de départ

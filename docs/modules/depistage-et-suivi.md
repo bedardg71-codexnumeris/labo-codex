@@ -44,9 +44,8 @@ L'enseignant definit sa grille dans les Reglages > Depistage :
   et un attribut `niveauSOLO` (multistructurel, relationnel, abstrait_etendu)
 - **Fenetre d'analyse** : nombre de dernieres productions (defaut : 4)
 - **Seuils configurables** :
-  - Progression des artefacts : difference minimale pour progression/regression (defaut : 5 pts)
   - Sensibilite des fleches par critere (cle `directionRisque`, #823) : variation minimale de la moyenne d'un critere entre deux fenetres d'analyse decalees d'une production (defaut : 5 pts)
-  - Seuil de defi specifique : score sous lequel un critere est en defi (defaut : 70%)
+  - (retires : « Seuil de defi specifique » a la 1.278, « Progression des artefacts » a la 1.279)
 - **Seuils d'interpretation** : Fragile (< 65%), Acceptable (< 70%), Bon (>= 75%)
 - **Option P/R decouples** : P pour la notation, R pour le depistage
 
@@ -77,28 +76,34 @@ criteres, mais le meme mecanisme de depistage s'appliquerait via SOLO.
 
 ### Definition
 
-L'IPB mesure le nombre d'artefacts consecutifs recents dont le score pondere
-des **criteres multistructurels** est sous le seuil de defi configurable.
+Depuis la 1.279 (regle C, decision du 16 dec. 2026), l'IPB suit **un critere a la fois** : pour chaque critere
+de fondation (`criteresSuiviFondations` de la grille de depistage), il compte les artefacts consecutifs les plus
+recents ou CE critere reste sous le seuil de maitrise de l'echelle. L'IPB est la serie la plus longue, et il nomme
+son critere.
 
 ### Calcul
 
 ```
-calculerIPB(da)  →  profil-etudiant.js (lignes 5217+)
+calculerIPB(da)  →  js/profil-etudiant-calculs.js ; coeur pur : serieDuCritereIPB(lectures)
 ```
 
-1. Filtrer les criteres dont `niveauSOLO === 'multistructurel'`
-2. Pour chaque artefact recent, calculer la moyenne ponderee de ces criteres
-3. Compter les artefacts consecutifs sous le seuil (en partant du plus recent)
-4. Calculer la direction (progression ↗, stable →, regression ↘)
+1. Prendre les criteres de fondation de la grille de depistage
+2. Pour chaque critere, lire son niveau sur chaque artefact de la fenetre (niveau inscrit d'abord, points en repli)
+3. Compter les artefacts consecutifs sous la maitrise, du plus recent au plus ancien ; une copie muette sur le
+   critere (absent, sans niveau, echelle sans seuil de maitrise) ne compte pas et ne rompt pas la serie
+4. Retenir la serie la plus longue (a egalite : la ponderation la plus forte, puis l'ordre de la grille)
+5. Direction : mouvement du niveau du critere nomme entre ses deux dernieres lectures (↗, ↘, →)
 
 ### Resultat
 
 ```javascript
 {
-  ipb: 3,                    // Nombre d'artefacts consecutifs sous le seuil
-  direction: '→',            // Tendance
-  scoreActuel: 0.65,         // Score moyen actuel des criteres multistructurels
-  criteresMulti: ['Structure', 'Rigueur']  // Criteres surveilles
+  ipb: 3,                         // Longueur de la plus longue serie
+  direction: '→',                 // Mouvement du niveau du critere nomme
+  critereBloque: 'Nuance',        // Le critere de cette serie (null si ipb 0)
+  criteresNonMaitrises: ['Nuance', 'Structure'],  // Tous ceux dont la serie est >= 1
+  criteresMulti: ['Structure', 'Rigueur', 'Nuance'],  // Criteres surveilles
+  series: [{ nom, serie, direction, lectures, dernierNiveau }]
 }
 ```
 

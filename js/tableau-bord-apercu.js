@@ -427,10 +427,8 @@ function calculerEtudiantsPrioritaires() {
 
         // Suivi de l'apprentissage (IPB × direction sur critères multistructurels)
         var suivi = null;
-        var scoreMulti = null;
         if (typeof diagnostiquerSuiviApprentissage === 'function') {
             suivi = diagnostiquerSuiviApprentissage(e.da);
-            if (suivi) scoreMulti = suivi.scoreActuel;
         }
 
         _tousEtudiantsEnrichis.push({
@@ -444,7 +442,6 @@ function calculerEtudiantsPrioritaires() {
             P: indices.P,
             // #394 (règle 4) : P stocké « non constructible » → l'affichage montre « — »
             noteConstructible: indices.noteConstructible !== false,
-            scoreMulti: scoreMulti,
             suivi: suivi
         });
     });
@@ -3207,8 +3204,8 @@ function afficherPatternsApprentissage(etudiants) {
     // Calculer l'indicateur de fiabilité depuis les données IPB (suivi) déjà calculées
     const fenetreAnalyse = typeof obtenirNombreProductionsPourPatterns === 'function' ? obtenirNombreProductionsPourPatterns() : 3;
     const nbArtefactsParEtudiant = _tousEtudiantsEnrichis
-        .filter(function(e) { return e.suivi && e.suivi.scoresParArtefact; })
-        .map(function(e) { return e.suivi.scoresParArtefact.length; });
+        .filter(function(e) { return e.suivi && typeof e.suivi.nbArtefacts === 'number'; })
+        .map(function(e) { return e.suivi.nbArtefacts; });
     let infoFiabilite = null;
     if (nbArtefactsParEtudiant.length > 0) {
         const minArtefacts = Math.min(...nbArtefactsParEtudiant);
@@ -3344,8 +3341,8 @@ function afficherNiveauxRaI(etudiants) {
     // Calculer l'indicateur de fiabilité depuis les données IPB (suivi) déjà calculées
     const fenetreAnalyse = typeof obtenirNombreProductionsPourPatterns === 'function' ? obtenirNombreProductionsPourPatterns() : 3;
     const nbArtefactsParEtudiant = _tousEtudiantsEnrichis
-        .filter(function(e) { return e.suivi && e.suivi.scoresParArtefact; })
-        .map(function(e) { return e.suivi.scoresParArtefact.length; });
+        .filter(function(e) { return e.suivi && typeof e.suivi.nbArtefacts === 'number'; })
+        .map(function(e) { return e.suivi.nbArtefacts; });
     let infoFiabilite = null;
     if (nbArtefactsParEtudiant.length > 0) {
         const minArtefacts = Math.min(...nbArtefactsParEtudiant);
