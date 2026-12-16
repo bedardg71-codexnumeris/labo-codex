@@ -452,10 +452,15 @@
         /* ===============================
            BANDEAU DÉMO (Chantier 2 — route démo)
            =============================== */
+        /* 1.278 (16 déc. 2026) : les deux bandeaux du bas amincis à 30 px (42 et 38 avant), pour laisser la place à la
+           copie. `--bandeau-bas-hauteur` sert aussi au `padding-bottom` du body : la zone de travail (Annoter, Évaluer)
+           le retranche de sa hauteur (`_hauteurApres`, js/travaux-ui.js). */
+        :root { --bandeau-bas-hauteur: 30px; }
+
         .bandeau-demo {
             background: var(--vert-doux, #2d6a4f);
             color: white;
-            padding: 8px 16px;
+            padding: 3px 16px;
             text-align: center;
             font-size: 0.85rem;
             position: fixed;
@@ -471,6 +476,7 @@
             align-items: center;
             justify-content: center;
             gap: 15px;
+            min-height: calc(var(--bandeau-bas-hauteur) - 6px);
         }
 
         .bandeau-demo-texte {
@@ -481,11 +487,24 @@
             background: rgba(255, 255, 255, 0.2);
             color: white;
             border: 1px solid rgba(255, 255, 255, 0.5);
-            padding: 4px 12px;
+            padding: 2px 12px;
             border-radius: var(--radius-moyen);
             font-size: 0.8rem;
             cursor: pointer;
             transition: all 0.2s ease;
+            position: relative;
+        }
+
+        /* La cible du doigt prend toute la hauteur du bandeau (30 px ; le bouton en mesurait 26 avant l'amincissement). */
+        .bandeau-demo-btn::after,
+        .bandeau-anonymisation-label::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: var(--bandeau-bas-hauteur);
+            transform: translateY(-50%);
         }
 
         .bandeau-demo-btn:hover {
@@ -494,7 +513,7 @@
         }
 
         body.mode-demo {
-            padding-bottom: 50px;
+            padding-bottom: var(--bandeau-bas-hauteur);
         }
 
         /* ===============================
@@ -503,7 +522,7 @@
         .bandeau-anonymisation {
             background: var(--bleu-principal, #1a4a5e);
             color: white;
-            padding: 8px 16px;
+            padding: 3px 16px;
             text-align: center;
             font-size: 0.85rem;
             position: fixed;
@@ -519,6 +538,7 @@
             align-items: center;
             justify-content: center;
             gap: 15px;
+            min-height: calc(var(--bandeau-bas-hauteur) - 6px);
         }
 
         .bandeau-anonymisation-texte {
@@ -536,10 +556,11 @@
             align-items: center;
             gap: 5px;
             font-weight: normal;
+            position: relative;
         }
 
         body.mode-anonymise {
-            padding-bottom: 40px;
+            padding-bottom: var(--bandeau-bas-hauteur);
         }
 
         /* ===============================
