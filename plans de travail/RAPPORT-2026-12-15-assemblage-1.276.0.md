@@ -313,3 +313,38 @@ Aucun cas de règle 18 traité, aucun banc retouché. **Rien n'est parti** : `or
 1. Ajouter `planif` aux noms du balayage (règle 17) pour cette version.
 2. Le 2b dépasse le chien de garde de 8 min (`je-regarde-commentaires` 170 s, `planif-menu-vue` 93 s, dix autres bancs) : le jouer par la commande directe.
 3. Un verdict complet ne tient pas d'un redémarrage à l'autre aujourd'hui : de 88 % à 51 % en dix demi-morceaux, dont 19 points pour le seul 2b et 11 pour le 5b.
+
+---
+
+# Passe de 18 h 50 : sommet `a62490192` — verdict complet JOUÉ, code 1 : un rouge hors base dû à la version (`chaines-etapes-1149-lot-3b`), un autre aussi rouge sur `main` ; rien n'est parti
+
+Écrit à 21 h 35, sur la consigne de Grégoire (18 h 49 : « lance le verdict sur a62490192, en ligne si vert »). Mac redémarré, charge sous 6 à 18 h 57, mémoire 86 %. Vitest : 14 507 / 14 507.
+
+## W1. Le verdict (`pas.sh` et commande directe, 20 morceaux par demies, de 18 h 57 à 21 h 31)
+
+40 demi-morceaux reçus sur 40, **sans redémarrage** : la mémoire est restée entre 83 et 86 % du début à la fin (contre 88 → 51 % à la passe précédente ; écart non expliqué). Jugement : **code 1** — 2 205 essais, 2 154 verts, 26 verts au second essai, **25 rouges dont 23 connus de la base**, 67 sautés. Deux « réparées » (connues rouges, vertes ici) : `carte-aide-materiel-2026-11-13` I1 et `nous-faisons-evaluer` 1180 × 820.
+
+`planif-menu-vue` et `materiel-aide-accompagnement` : verts. Écart au « tout au premier plan » : le 11a (636 s) a dépassé les 600 s d'un appel et a fini hors de l'appel ; attendu sans rien lancer d'autre, mémoire stable.
+
+## W2. Rouge hors base nº 1, dû à la version : `chaines-etapes-1149-lot-3b` › « Pratiques : sommative… », ligne 359
+
+Rouge 2 / 2 au verdict, 2 / 2 rejoué seul ; **vert sur `main`**. Après un clic sur l'étape « Groupe-cours » de la chaîne d'une pratique, le bouton « Appliquer au cours actif » doit tenir à l'écran (fenêtre de 900 px).
+
+| | `scrollY` | bouton (haut – bas) | en-tête resserré |
+|---|---|---|---|
+| `main` | 1007 (le bas du document, 1907 − 900) | 843 – 880 | absent |
+| `a62490192` | 975 | 875 – **912** | actif, `basDuHaut()` = 156 |
+
+**Fait** : la page s'arrête 32 px plus tôt, les 12 derniers pixels du bouton passent sous le bord. **Inférence, non lue dans le code** : le défilement vers l'étape réserve désormais la place des bandes collées. Ce n'est pas un banc qui se trompe (le bouton est réellement coupé) : règle 18 cas 3, aucune retouche.
+
+## W3. Rouge hors base nº 2, aussi rouge sur `main` : `tampons-masques-bibliotheque-1216` › « un tampon de catégorie masquée ou inconnue ne sort pas à l'enregistrement », ligne 234
+
+Rouge 2 / 2 au verdict (vert au second essai à la passe précédente). Rejoué 4 fois : **branche 4 rouges, `main` 3 rouges sur 4**, même échec (`custom-cache` et `custom-visible` restent à côté de `custom-inconnu`). Règle 18 cas 1 : il relève de la base, comme intermittent. Non inscrit par la session : l'inscription change le sommet et le rouge du § W2 retient de toute façon la mise en ligne.
+
+## W4. Verts au second essai, hors base (26, dont 3 intermittents de la base)
+
+`exports-2026-12-01`, `presences-lot-d-enregistrement`, `je-regarde-cours-2026-11-19`, `parcours-fleches-2026-11-10`, `copie-demo-bibliotheque-31-oct`, `entree-demo-2026-11-30` (3), `evaluer-868-avec-ou-sans-copie`, `texte-troue-reperes-enonces`, `lot4-gabarit-algo-cartes`, `critere-algorithmique-dit-vrai`, `ortho-menu-vue-orthopedagogie` (2), `statut-incomplet-travail-en-cours`, `parcours-5-monter-ton-cours-2026-11-09`, `palette-evaluation-un-defilement-1214`, `planif-palette-compacte`, `palette-retroaction-compacte` (« décocher Contexte »), `etats-vides-preparer-copies`, `materiel-dissection-2b`, `registre-longitudinal-915`, `aide-exporter-archiver-893`, `evaluation-lot-2026-11-27`. Aucun n'a été rejoué sur `main`.
+
+## W5. État
+
+**Rien n'est parti** : `origin/main` = `3aa94b7f7`. Aucun banc retouché, aucune inscription à la base. Demandes n° 144 à 146 ouvertes. Pour la prochaine passe : régler le § W2 (code ou banc, à trancher), inscrire le § W3 à la base ; le verdict se rejoue alors de zéro (2 h 35 ce soir).
