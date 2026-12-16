@@ -408,3 +408,97 @@ test.describe('« Optimiser l’espace »', () => {
         expect(await page.evaluate(() => localStorage.getItem('travaux-palette-eval-droite-geometrie'))).toBe(JSON.stringify(ANCIENNE['travaux-palette-eval-droite-geometrie']));
     });
 });
+
+// LA COPIE PREND TOUTE LA LARGEUR LIBRE (1.278 ; demande de Grégoire du 16 déc. 2026, captures d'iPad à l'appui).
+// Palettes rangées, la copie s'ajustait à la HAUTEUR en Annoter (une bande vide de chaque côté) et à la largeur moins
+// 40 pt en Évaluer (20 pt de chaque côté), centrée en hauteur : le haut de la page était hors de vue. Elle va maintenant
+// du bord de l'écran aux palettes, dans les deux modes, et montre son haut. Ensuite, le zoom reste à l'utilisateur.
+test.describe('« Optimiser l’espace » : la copie prend toute la largeur libre', () => {
+    /** La feuille dans son cadre, et la palette la plus proche : des écarts en px, arrondis. */
+    const mesurer = (page, idsPalettes) => page.evaluate((ids) => {
+        const cadre = document.getElementById('travaux-canvas-container');
+        const c = cadre.getBoundingClientRect();
+        const f = cadre.querySelector('canvas').getBoundingClientRect();
+        const pal = ids.map((id) => document.getElementById(id).getBoundingClientRect());
+        const droiteVue = c.left + cadre.clientLeft + cadre.clientWidth; // sans la barre de défilement d'un écran de bureau
+        return {
+            bandeGauche: Math.round(f.left - c.left), bandeDroite: Math.round(droiteVue - f.right), haut: Math.round(f.top - c.top),
+            largeur: Math.round(f.width), libre: cadre.clientWidth,
+            sousPalettes: pal.some((r) => f.left < r.right - 0.5 && f.right > r.left + 0.5 && c.left < r.right - 0.5 && Math.min(c.right, droiteVue) > r.left + 0.5),
+            mode: window.travauxVisionneuse.getModeZoom()
+        };
+    }, idsPalettes);
+    const remplie = async (page, ids) => {
+        await expect.poll(async () => (await mesurer(page, ids)).mode).toBe('fill-width');
+        await expect.poll(async () => { const m = await mesurer(page, ids); return [m.bandeGauche, m.bandeDroite, m.haut, m.sousPalettes]; }, { timeout: 5000 })
+            .toEqual([0, 0, 0, false]);
+        return mesurer(page, ids);
+    };
+    const EVALUER = ['travaux-palette-eval-droite', 'travaux-palette-eval-retro'];
+    const ANNOTER = ['travaux-palette-erreurs-fr', 'travaux-palette-tampons'];
+    const versAnnoter = async (page) => {
+        await page.evaluate(() => window.travauxUI.basculerMode('annoter'));
+        await page.waitForFunction(() => !!document.getElementById('travaux-palette-erreurs-fr') && !!document.getElementById('travaux-palette-tampons'));
+    };
+
+    test('en Évaluer : sans bande à gauche ni à droite, le haut de la page en vue, rien sous les palettes ; « Rétablir » rend l’ajustement à la hauteur', async ({ page }) => {
+        await ouvrir(page);
+        const avant = await mesurer(page, EVALUER);
+        expect(avant.mode).toBe('fit-height');
+        await optimiser(page, true);
+        const m = await remplie(page, EVALUER);
+        expect(m.largeur).toBe(m.libre);
+        // 744 pt sur l'iPad ; un écran de bureau en retire sa barre de défilement.
+        expect(m.libre).toBeLessThanOrEqual(1180 - 436);
+        expect(m.libre).toBeGreaterThan(1180 - 436 - 20);
+        if (process.env.CAPTURES === '1') await page.screenshot({ path: process.env.DOSSIER_CAPTURES + '/remplir-1-evaluer.png' });
+        await optimiser(page, false);
+        await expect.poll(async () => (await mesurer(page, EVALUER)).mode).toBe('fit-height');
+        await expect.poll(async () => (await mesurer(page, EVALUER)).largeur).toBe(avant.largeur);
+    });
+
+    test('en Annoter : même chose, jusqu’aux palettes Codes et Tampons', async ({ page }) => {
+        await ouvrir(page);
+        await versAnnoter(page);
+        await optimiser(page, true);
+        const m = await remplie(page, ANNOTER);
+        expect(m.largeur).toBe(m.libre);
+        expect(m.libre).toBeGreaterThan(900); // les palettes d'Annoter sont étroites : la copie est plus large qu'en Évaluer
+        if (process.env.CAPTURES === '1') await page.screenshot({ path: process.env.DOSSIER_CAPTURES + '/remplir-2-annoter.png' });
+    });
+
+    test('palettes à gauche : la copie va des palettes au bord droit', async ({ page }) => {
+        await ouvrir(page, { preferences: { cotePalettes: 'gauche' } });
+        await optimiser(page, true);
+        const m = await remplie(page, EVALUER);
+        expect(m.largeur).toBe(m.libre);
+    });
+
+    test('d’un mode à l’autre, rangés tous les deux : la copie reprend chaque fois la largeur libre du mode', async ({ page }) => {
+        await ouvrir(page);
+        await optimiser(page, true);
+        const evaluer = await remplie(page, EVALUER);
+        await versAnnoter(page);
+        await optimiser(page, true);
+        const annoter = await remplie(page, ANNOTER);
+        expect(annoter.largeur).toBeGreaterThan(evaluer.largeur);
+        await page.evaluate(() => window.travauxUI.basculerMode('evaluer'));
+        await page.waitForFunction(() => window.travauxBarreEvaluer.estMontee() && !!document.getElementById('travaux-palette-eval-retro'));
+        await expect.poll(async () => (await mesurer(page, EVALUER)).largeur).toBe(evaluer.largeur);
+        await remplie(page, EVALUER);
+    });
+
+    test('ensuite, le zoom reste à l’utilisateur : un zoom arrière tient, la copie n’est pas ramenée à la pleine largeur', async ({ page }) => {
+        await ouvrir(page);
+        await optimiser(page, true);
+        const pleine = await remplie(page, EVALUER);
+        await page.evaluate(() => window.travauxVisionneuse.zoomArriere());
+        await expect.poll(async () => (await mesurer(page, EVALUER)).mode).toBe('manual');
+        const reduite = await mesurer(page, EVALUER);
+        expect(reduite.largeur).toBeLessThan(pleine.largeur);
+        // pause-gardee : rien ne doit arriver ; on laisse passer les rappels différés du recadrage (100 ms) avant de relire.
+        await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
+        expect((await mesurer(page, EVALUER)).largeur).toBe(reduite.largeur);
+        await expect(page.locator('#travaux-btn-optimiser')).toHaveAttribute('aria-pressed', 'true');
+    });
+});
