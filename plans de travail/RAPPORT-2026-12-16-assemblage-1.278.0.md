@@ -82,3 +82,58 @@ Rien n'est parti. `origin/main` reste à `ea5cae4` (1.277.0). `origin/assemblage
 5. Verdict : `LABO_RACINE=../labo-codex-1.278.0`, `pas.sh 1 a` d'abord, puis `ordre.txt` ; 2b, 6b, 8b et 11a par la commande directe.
 
 Relevés hors dépôt : `~/Library/Caches/labo-codex-verdict/assemblage-1.278.0/` (`balayage.tsv`, `balayage.txt`, `journaux/`, `vitest.log`, `situer.mjs`).
+
+---
+
+# REPRISE, 16 déc., 14 h 41 à 15 h 50 : balayage du mandat fini (203 / 203), trois bancs retouchés ; balayage élargi suspendu par la mémoire à 48 / 78, un banc à sonder
+
+**En une ligne** : les 203 bancs du mandat sont joués et aucun rouge ne reste hors base ni hors délégation ; un balayage élargi, ajouté parce que le même motif revenait, en a trouvé un de plus (`lot-j0-bis-partage-apres-preparation`) avant que la mémoire tombe à 48 %. Le verdict n'est pas commencé, rien n'est parti.
+
+## R1. Reprise
+
+Mac redémarré par Grégoire (« c'est redémarré », 14 h 40). Sommet local = `origin/assemblage/1.278.0-2026-12-16` = `5643d8b` ; `origin/main` = `ea5cae4`. 88 % de mémoire libre, secteur ; charge à 133, attente de 3 min sous 6. Vitest non rejoué.
+
+## R2. Les 74 bancs restants du mandat : 203 / 203
+
+Rouges de cette tranche : `profil-942-lecon-manquee` (connu de la base), `nous-faisons-recevoir` (2 essais, connus de la base), et deux bancs hors base traités au § R3. `nous-faisons-evaluer` en dernier : 5 / 5 en 2,2 min, puis `nous-faisons-evaluer-ce-qui-existe-1273` 1 / 1. Verts au second essai : `palette-retroaction-compacte` et `t3-retirer-les-copies-du-demo` (hors base, déjà vus à la 1.277), `tampons-masques-bibliotheque-1216` (intermittent de la base).
+
+Points d'attention restants : (b) les cinq bancs `tampons-*` verts, hors `palette-tampons-categories` (§ R3) ; (f) `profil-745`, `seuils-une-source`, `tableau-bord-906` verts sous WebKit, aucun banc ne vise `#v2-seuil-defi` ni une valeur périmée de DEMO015 ; (g) `nous-faisons-recevoir` rouge connu, `nous-faisons-evaluer` vert sans gel.
+
+## R3. Délégation (règle 18) : trois cas 2, aucun fichier servi ne change
+
+| Banc | Cause mesurée | Retouche | Rejeu | Commit |
+|---|---|---|---|---|
+| `lot-g-codex-ipad-echec-se-dit` | Sonde `requestfailed` : une seule requête échoue, `icons/luciole/confidentialite.svg` (masque CSS, PR 154). Aucune requête vers `/lc/e` ni `plausible.io`. | « Origin null… » ajouté aux erreurs attendues (précédent : `fiche-complete-2026-12-02` et six autres) | 3 / 3 | `6e94ae731` |
+| `palette-tampons-categories` | Point (b) du mandat : le banc visait la catégorie « Compréhension », retirée par la PR 156 | La catégorie voisine devient « action » ; l'essai « le ? du guide SOLO ne replie pas sa catégorie » est retiré, son bouton n'existant plus | 3 / 3, 1 sauté | `c55515a3d` |
+| `profil-travaux-761-vignette-mene-a-la-visionneuse` | Sonde : une seule requête échoue, `icons/luciole/document.svg` (masque CSS, PR 154) | même motif ajouté | 1 / 1 | `8ea2807a5` |
+
+Ces rouges n'ont pas été rejoués sur `main` : ils viennent de la version par construction (`main` n'a ni ces masques ni le retrait de « Compréhension »).
+
+Trouvaille inscrite, non corrigée (issue 2, hors du mandat) : `styles.css` garde les règles de `.travaux-categorie-guide-btn` (lignes 21475, 25438, 25456) alors que plus aucun code de `js/` ne rend ce bouton depuis la PR 156.
+
+## R4. Balayage élargi (règle 17) : les bancs à console vide
+
+Motif : deux bancs sur les 22 du balayage qui exigent une console sans erreur et ne tolèrent pas « Origin null… » sont tombés sur un masque d'icône de la PR 154. Hors balayage, **78 autres bancs** sont dans ce cas (`grep` : écoute de `console.error`, pas le motif). Un seul rouge de ce genre au verdict coûte une retouche, donc un nouveau sommet et un verdict complet à refaire : je les joue avant.
+
+Joués : **48 / 78**. 46 verts, `evaluer-868-avec-ou-sans-copie` vert au second essai (hors base, déjà vu à la 1.277), et :
+
+- **`lot-j0-bis-partage-apres-preparation` : 2 essais rouges, HORS BASE**, même message « Origin null… ». Frère de `lot-g` (#988), donc probablement `confidentialite.svg`. **Non sondé** : ce banc a coûté 13 points de mémoire (61 → 48 %), sous la garde.
+
+Restent **30** : de `lot-n4-spe-note-absente-cause` à `wizard-910-choix-echelle` (liste : `elargi.txt` moins `balayage.tsv`).
+
+## R5. Mémoire
+
+88 % à la reprise, 80 % après les `tampons-observation`, 62 % après `nous-faisons-recevoir` (18 points, rouge connu rejoué), 63 % à la fin du balayage du mandat, 48 % après `lot-j0-bis`. Constat sur trois cas : ce sont les bancs de parcours ou de partage ROUGES et rejoués qui mangent la mémoire, pas les verts.
+
+## R6. État
+
+Total : 251 bancs joués, 76 min : 1 091 essais verts, 15 au second essai, 15 rouges (9 connus de la base, 4 retouchés et reverdis, 2 en attente : `lot-j0-bis`), 24 sautés.
+Sommet local : `8ea2807a5` plus ce rapport. `origin/main` = `ea5cae4`. Rien n'est en ligne.
+
+## R7. Reprise suivante
+
+1. Redémarrer le Mac (Chrome, Teams, Drift fermés) ; charge sous 6.
+2. Sonder `lot-j0-bis` (même sonde `requestfailed`) ; icône seule : cas 2, retouche, rejeu, commit.
+3. Les 30 bancs restants : `balayage.sh` reprend seul.
+4. Mémoire au-dessus de 75 % : le verdict suit (`LABO_RACINE=../labo-codex-1.278.0`, `pas.sh 1 a` d'abord, puis `ordre.txt` ; 2b, 6b, 8b, 11a en direct). Sinon, un redémarrage de plus.
+5. Aucun commit sur la branche pendant le verdict.
