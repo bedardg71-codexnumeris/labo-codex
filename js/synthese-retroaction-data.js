@@ -63,7 +63,10 @@
     const FAMILY_COLOR = {
         action:        '#27b9e0',
         observations:  '#b85a3a',
-        comprehension: '#5fb84a'
+        comprehension: '#5fb84a',
+        // 16 déc. 2026 (1.278) : les deux catégories fournies neuves, aux couleurs de l'export de Grégoire.
+        signalement:   '#ff0000',
+        revision:      '#22c55e'
     };
 
     /* =====================================================================

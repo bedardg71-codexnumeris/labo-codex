@@ -43,13 +43,17 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => { await new Promise((ok) => serveur.close(ok)); });
 
+// ↻ 16 déc. 2026 (1.278) : le jeu fourni est repris de l'export de Grégoire : huit Opérations (Inférence et Intégration à la
+// suite), phrases de l'export, dessins au trait fin ; « Observations » s'appelle « Analyse » et compte quinze tampons.
 const OPERATIONS = [
-    ['action-reperage', 'Identification', 'Tu identifies un élément, le nommes correctement, le restitues avec exactitude.'],
-    ['action-liaison', 'Relation', 'Tu relies des éléments entre eux.'],
-    ['action-ouverture', 'Déduction', 'Tu appliques une idée générale à un cas particulier du texte.'],
-    ['action-interpretation', 'Interprétation', "Tu fais une inférence ou tu expliques l'effet ou le sens que produit un élément."],
-    ['action-comparaison', 'Comparaison', 'Tu rapproches deux éléments pour en dégager les ressemblances et les différences.'],
-    ['action-induction', 'Induction', 'Tu tires une idée générale de plusieurs exemples.']
+    ["action-reperage", "Identification", "Tu identifies un élément, le nommes correctement et le présente avec exactitude."],
+    ["action-liaison", "Relation", "Tu relies des éléments entre eux (causalité, complémentarité, chronologie, etc.)"],
+    ["action-ouverture", "Déduction", "Tu appliques une idée générale à un cas particulier du texte."],
+    ["action-interpretation", "Interprétation", "Tu qualifies l'effet ou le sens que produit un élément."],
+    ["action-comparaison", "Comparaison", "Tu rapproches deux éléments pour en dégager les ressemblances et les différences."],
+    ["action-induction", "Induction", "Tu tires une idée générale de plusieurs exemples."],
+    ["action-inference", "Inférence", "Tu déduis une information implicite à partir d’indices observables et de connaissances antérieures."],
+    ["action-integration", "Intégration", "Tu rapproches deux idées en exploitant leur complémentarité."]
 ];
 const MANQUES = ['action-incertain', 'action-incomplet', 'action-inexact'];
 const IDS = OPERATIONS.map((t) => t[0]);
@@ -112,15 +116,15 @@ test.describe('Le jeu fourni « Opérations » se dessine partout (un espace neu
         await expect(f).toBeVisible();
         await expect(f.locator('input[data-cat-id="action"]')).toHaveValue('Opérations');
         const liste = f.locator('#travaux-retro-obs-liste-action .travaux-retro-draggable');
-        await expect(liste).toHaveCount(6);
+        await expect(liste).toHaveCount(8);
         expect(await liste.evaluateAll((rs) => rs.map((r) => [r.dataset.obsId, r.querySelector('input[data-nom-id]').value, r.querySelector('textarea[data-retro-id]').value])))
             .toEqual(OPERATIONS);
         // Chaque image est chargée, et c'est bien le dessin de ce tampon.
         const images = await liste.evaluateAll((rs) => rs.map((r) => { const i = r.querySelector('img'); return [i.complete && i.naturalWidth > 0, new URL(i.src).pathname]; }));
-        expect(images).toEqual(['identification', 'relation', 'deduction', 'interpretation', 'comparaison', 'induction'].map((n) => [true, `/autocollants/operations/${n}.svg`]));
+        expect(images).toEqual(['identification', 'relation', 'deduction', 'interpretation', 'comparaison', 'induction', 'inference', 'integration'].map((n) => [true, `/autocollants/operations/${n}.svg`]));
         // Les trois manques : sous « Observations », à la suite, inchangés.
         const obs = await f.locator('#travaux-retro-obs-liste-observations .travaux-retro-draggable').evaluateAll((rs) => rs.map((r) => [r.dataset.obsId, r.querySelector('input[data-nom-id]').value]));
-        expect(obs).toHaveLength(16);
+        expect(obs).toHaveLength(15);
         expect(obs.slice(-3)).toEqual([['action-incertain', 'Incertain'], ['action-incomplet', 'Incomplet'], ['action-inexact', 'Inexact']]);
         await capturer(page, 'fenetre-tampons-espace-neuf', () => f.locator('input[data-cat-id="action"]').scrollIntoViewIfNeeded());
         // Ouvrir la fenêtre n'a rien rangé : le jeu fourni se lit.
@@ -167,7 +171,7 @@ test.describe('Le jeu fourni « Opérations » se dessine partout (un espace neu
         let avant = 0;
         const gains = [];
         for (const [k, id] of IDS.concat('action-incertain').entries()) {
-            await poser(page, id, 0.15 + 0.11 * k, 0.3);
+            await poser(page, id, 0.12 + 0.09 * k, 0.3);
             await expect.poll(() => pixelsCopie(page), { timeout: 5000 }).toBeGreaterThan(avant + 30);
             const apres = await pixelsCopie(page);
             gains.push(apres - avant);
@@ -189,8 +193,9 @@ test.describe('Le jeu fourni « Opérations » se dessine partout (un espace neu
             mesures[id] = await pixelsPDF(page, id);
             // Rendu dans 100 × 100. Le cercle commun aux six dessins (rayon 37,5, trait 8) couvre à lui seul ~1 900 px ;
             // les trois manques sont des formes pleines d'avant (mesuré : 1 423 px pour le plus léger).
-            expect(mesures[id].n, id).toBeGreaterThan(IDS.includes(id) ? 1900 : 1000);
+            // ↻ 16 déc. 2026 (1.278) : trait 1,2 (5 px ici) : le cercle seul couvre ~1 180 px ; les manques sont des traits aussi.
+            expect(mesures[id].n, id).toBeGreaterThan(IDS.includes(id) ? 1300 : 1100);
         }
-        expect(new Set(IDS.map((id) => mesures[id].empreinte)).size, 'six dessins distincts').toBe(6);
+        expect(new Set(IDS.map((id) => mesures[id].empreinte)).size, 'huit dessins distincts').toBe(IDS.length);
     });
 });

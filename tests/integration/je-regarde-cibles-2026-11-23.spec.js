@@ -106,7 +106,7 @@ async function capture9(page, nom, L, H) {
     fs9.mkdirSync(CAPTURES9, { recursive: true });
     await page.screenshot({ path: path9.join(CAPTURES9, `${nom}-${L}x${H}-sombre.png`) });
 }
-const OPERATIONS = ['Identification', 'Relation', 'Déduction', 'Interprétation', 'Comparaison', 'Induction'];
+const OPERATIONS = ['Identification', 'Relation', 'Déduction', 'Interprétation', 'Comparaison', 'Induction', 'Inférence', 'Intégration'];   // ↻ 1.278 : jeu fourni du 16 déc. 2026
 /** Les tampons de l'écran « Observer » : [nom lu, retenu ?], dans l'ordre de l'écran. */
 const tamponsDeLEcran = (page) => ecran(page).locator('.oc-tampon').evaluateAll((l) => l.map((b) => [b.getAttribute('aria-label'), b.getAttribute('aria-pressed') === 'true']));
 /** Deux boîtes se recouvrent-elles ? */
@@ -213,7 +213,7 @@ for (const [L, H] of TAILLES) {
             expect(boite.x >= 0 && boite.x + boite.width <= L + 0.5 && boite.y >= 0 && boite.y + boite.height <= H + 0.5, 'le tampon est dans l\'écran').toBe(true);
             expect(recouvre(boite, inscrireB), 'aucun tampon ne recouvre le bouton').toBe(false);
         }
-        expect(await ecran(page).locator('.oc-tampon img').evaluateAll((l) => l.map((i) => i.complete && i.naturalWidth > 0))).toEqual([true, true, true, true, true, true]);
+        expect(await ecran(page).locator('.oc-tampon img').evaluateAll((l) => l.map((i) => i.complete && i.naturalWidth > 0))).toEqual(OPERATIONS.map(() => true));
         await capture9(page, 'bulle-5-avant-remplir', L, H);
         await dansLaBulle(page, 'Remplir').click();
         await bulleEst(page, 4, 0, { contour: true });

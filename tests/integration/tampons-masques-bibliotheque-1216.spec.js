@@ -49,15 +49,15 @@ async function creerTampon(page, bouton, nom, fichier) {
 /** Sa personnalisation : trois intégrés renommés, deux tampons créés, une catégorie à soi avec trois. */
 async function personnaliser(page) {
     await ouvrirFenetre(page);
-    for (const [id, nom] of [['obs-hoc', 'HOC'], ['obs-mecanisme', 'Mécanisme'], ['obs-procede', 'Procédé']]) {
+    for (const [id, nom] of [['obs-hoc', 'Thèse du banc'], ['obs-mecanisme', 'Rouage du banc'], ['obs-procede', 'Outil du banc']]) {
         await page.locator(`input[data-nom-id="${id}"]`).fill(nom);
     }
-    await creerTampon(page, OBS, 'À réviser', svg('#336699', AVEC_DIMENSIONS));
-    await creerTampon(page, OBS, 'Cible', svg('#993366', VIEWBOX_SEUL));
+    await creerTampon(page, OBS, 'À revoir du banc', svg('#336699', AVEC_DIMENSIONS));
+    await creerTampon(page, OBS, 'Visée du banc', svg('#993366', VIEWBOX_SEUL));
     await page.locator('#travaux-retro-categories [data-action="travauxOutils.ajouterCategorieRetroObs"]').click();
     const cat = await page.evaluate(() => [...document.querySelectorAll('#travaux-retro-categories [data-cat-perso-id]')].pop().dataset.catPersoId);
     await page.locator(`input[data-cat-id="${cat}"]`).fill('Rendu');
-    for (const nom of ['Incomplet', 'Incertain', 'Inexact']) {
+    for (const nom of ['Inachevé du banc', 'Flou du banc', 'Erroné du banc']) {
         await creerTampon(page, `[data-cat-section="${cat}"] + div + button`, nom, svg('#118833', AVEC_DIMENSIONS));
     }
     await enregistrer(page);
@@ -82,13 +82,16 @@ const nomsEnBase = (page) => page.evaluate(() => {
     const p = window.db.getSync('personnalisationObservations', null) || {};
     return ['obs-hoc', 'obs-mecanisme', 'obs-procede'].map((i) => p[i] && p[i].nom);
 });
-const SES_NOMS = ['HOC', 'Mécanisme', 'Procédé'];
+// ↻ 16 déc. 2026 (1.278) : le jeu fourni porte désormais « HOC », « Mécanisme », « Procédé », « À réviser », « Cible »,
+// « Incomplet », « Incertain » et « Inexact » (l'export de Grégoire). Le banc prend donc des noms à lui, que le jeu
+// fourni ne porte pas, pour continuer de distinguer SA personnalisation des valeurs par défaut.
+const SES_NOMS = ['Thèse du banc', 'Rouage du banc', 'Outil du banc'];
 
 /** Sa personnalisation lue : les trois noms, et les cinq tampons créés avec une image. */
 function verifierPalette(lu) {
     for (const nom of SES_NOMS) expect(lu, nom).toHaveProperty([nom]);
-    for (const defaut of ['Id. directrice', 'Id. principale', 'Id. secondaire']) expect(Object.keys(lu)).not.toContain(defaut);
-    for (const nom of ['À réviser', 'Cible', 'Incomplet', 'Incertain', 'Inexact']) expect(lu[nom], nom).toMatch(/^data:image\/svg/);
+    for (const defaut of ['HOC', 'Mécanisme', 'Procédé']) expect(Object.keys(lu)).not.toContain(defaut);
+    for (const nom of ['À revoir du banc', 'Visée du banc', 'Inachevé du banc', 'Flou du banc', 'Erroné du banc']) expect(lu[nom], nom).toMatch(/^data:image\/svg/);
 }
 
 /** La PNG d'une entrée : ses dimensions, et la couleur de son centre (l'image est-elle la sienne ?). */
@@ -212,11 +215,11 @@ test.describe('#1216 — sa personnalisation survit au chargement', () => {
         await ouvrirCopie(page);
         await page.evaluate(() => {
             window.db.setSync('tamponsPersonnalises', [
-                { id: 'custom-cache', nom: 'Dans masquée', categorie: 'comprehension' },
+                { id: 'custom-cache', nom: 'Dans masquée', categorie: 'revision' },
                 { id: 'custom-inconnu', nom: 'Sans catégorie connue', categorie: 'diagnostic' },
                 { id: 'custom-visible', nom: 'Visible', categorie: 'observations' }
             ]);
-            window.db.setSync('categoriesMasquees', ['comprehension']);
+            window.db.setSync('categoriesMasquees', ['revision']);
         });
         await ouvrirCopie(page);
         await ouvrirFenetre(page);
@@ -228,7 +231,7 @@ test.describe('#1216 — sa personnalisation survit au chargement', () => {
         await page.evaluate(() => window.db.setSync('categoriesMasquees', null));
         await ouvrirCopie(page);
         await ouvrirFenetre(page);
-        await page.evaluate(() => window.travauxOutils.supprimerCategorieRetroObs('comprehension'));
+        await page.evaluate(() => window.travauxOutils.supprimerCategorieRetroObs('revision'));
         await enregistrer(page);
         const reste = await page.evaluate(() => window.db.getSync('tamponsPersonnalises', []).map((t) => t.id));
         expect(reste).toEqual(['custom-inconnu']);
@@ -263,7 +266,7 @@ test.describe('#1216 — la bibliothèque garde l’image SVG, en PNG', () => {
         await verifierEntree(page, await garder(page, 'obs-mecanisme'), '#118833');
         await verifierEntree(page, await garder(page, 'obs-procede'), '#883311');
         // L'aperçu de la colonne bibliothèque montre sa PNG, pas le fichier par défaut.
-        const b = await apercuDeLaRangee(page, 'bibliotheque', 'Id. principale');
+        const b = await apercuDeLaRangee(page, 'bibliotheque', 'Mécanisme');
         expect(b.image).toMatch(/^data:image\/png/);
     });
 
@@ -311,7 +314,7 @@ test.describe('#1216 — la bibliothèque garde l’image SVG, en PNG', () => {
         const { a1 } = await preparer(page);
         await attendre(page, 300);
         await page.evaluate(() => window.tamponsBibliotheque.afficherBibliothequeTampons());
-        for (const nom of ['Créé avec dimensions', 'Créé viewBox seul', 'Id. principale', 'Id. secondaire']) {
+        for (const nom of ['Créé avec dimensions', 'Créé viewBox seul', 'Mécanisme', 'Procédé']) {
             const r = await apercuDeLaRangee(page, 'trimestre', nom);
             expect(r, nom).not.toBeNull();
             expect(r.bouton, nom + ' : le nom ouvre son aperçu').toBe(true);

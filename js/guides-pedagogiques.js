@@ -47,7 +47,7 @@
     <li><strong>Relationnel</strong> — éléments intégrés en une structure cohérente</li>
     <li><strong>Abstrait étendu</strong> — la structure est transférée à d'autres contextes</li>
 </ul>
-<p>Dans Luciole, SOLO sert de fondement à l'échelle de performance IDME (Incomplet, Développement, Maîtrise, Étendu) et à l'observation des productions étudiantes via les tampons de la catégorie Compréhension.</p>
+<p>Dans Luciole, SOLO sert de fondement à l'échelle de performance IDME (Incomplet, Développement, Maîtrise, Étendu).</p>
 <p class="guide-pedagogique-ref">Biggs, J. B., &amp; Collis, K. F. (1982). <em>Evaluating the Quality of Learning: The SOLO Taxonomy (Structure of the Observed Learning Outcome)</em>. Academic Press.</p>`
                 },
                 {
@@ -84,14 +84,6 @@
                 {
                     titre: 'SOLO en pratique',
                     contenu: `
-<h4>Avec les tampons de la palette d'annotation</h4>
-<p>Quatre tampons SOLO sont disponibles dans la catégorie « Compréhension » de la palette d'annotation (visible seulement quand la taxonomie SOLO est activée dans Labo → Outils d'observation) :</p>
-<ul class="guide-pedagogique-tampons-liste">
-    <li><img src="autocollants/solo/comprehension-uni.svg" alt="" class="guide-pedagogique-pictogramme"> <strong>Unistructurel</strong> — pour les passages où l'étudiant·e identifie un seul élément</li>
-    <li><img src="autocollants/solo/comprehension-multi.svg" alt="" class="guide-pedagogique-pictogramme"> <strong>Multistructurel</strong> — pour les passages où plusieurs éléments sont juxtaposés</li>
-    <li><img src="autocollants/solo/comprehension-relationnel.svg" alt="" class="guide-pedagogique-pictogramme"> <strong>Relationnel</strong> — pour les passages qui établissent des relations</li>
-    <li><img src="autocollants/solo/comprehension-etendu.svg" alt="" class="guide-pedagogique-pictogramme"> <strong>Étendu</strong> — pour les passages qui transfèrent à d'autres contextes</li>
-</ul>
 <h4>Avec l'échelle de performance IDME</h4>
 <p>L'échelle IDME de Luciole est construite sur SOLO : chaque code correspond à un niveau cognitif. <strong>I</strong> ↔\uFE0E Unistructurel, <strong>D</strong> ↔\uFE0E Multistructurel, <strong>M</strong> ↔\uFE0E Relationnel, <strong>E</strong> ↔\uFE0E Abstrait étendu. Le niveau 0, « Aucun », sert quand l'évaluation n'est pas possible. Quand tu situes une production sur l'échelle, tu poses en fait un jugement sur la structure cognitive observable de la réponse.</p>
 <h4>Pour la rétroaction étudiante</h4>
