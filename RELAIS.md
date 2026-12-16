@@ -7,6 +7,18 @@
 
 ---
 
+## 16 DÉC. 2026, 0 H 35 (Claude Code) : **1.276.0 SUR `main` ET EN LIGNE, AVEC L'EN-TÊTE RESSERRÉ** — verdict WebKit complet du Mac VERT sur `052e8ef40`
+
+Mandat : `plans de travail/MANDAT-2026-12-15-assemblage-1.276.0.md` (accords de Grégoire : « Oui, en ligne si vert » ; « Corriger les flèches d'abord » ; « Feu vert » du 15 déc. sur `052e8ef40`). **Aucun travail en avance : `assemblage/1.276.0-2026-12-15` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-15-assemblage-1.276.0.md` (toutes les passes, la dernière en fin de fichier).
+
+- **Contenu** : demandes 144, 145, 146 (lots A, B, C : deuxième barre d'Annoter, barre d'Évaluer et Rétroaction compacte, aide et parcours) et l'en-tête qui se resserre (#1239), avec ses correctifs du jour : rien ne colle pendant un parcours (`7caf21f`), aucun ancrage du défilement sur la page (`8102a0cdb`), la page ne raccourcit pas le temps de la mesure (`82d34c770`).
+- **Bancs** : sept sommets jugés dans la journée. Verdict final sur `052e8ef40`, code 0 : 2 205 essais, 2 159 verts, 23 au second essai, 23 rouges tous connus, 0 neuf. Bancs retouchés dans le nuage (règle 18.2) : les largeurs de `palette-retroaction-compacte`, quatre bancs `planif-*` (la zone posée sous ce qui colle). Base (règle 18.1) : « un tampon de catégorie masquée ou inconnue » de `tampons-masques-bibliotheque-1216` aux intermittentes (`_note20261215`), rouge 3 fois sur 4 sur `main` aussi, cause non cherchée.
+- **En ligne** : Netlify `6b221f2fd1cc4467d79c7b7e`, `commit_ref` `052e8ef40`, `version.json` 1.276.0 (build 1215-2037) ; sept fichiers servis comparés au commit, identiques.
+- **Leçons** : (1) **le balayage par noms (règle 17) a manqué `planif-*` et `chaines-etapes-*`** : un changement de l'en-tête touche toute page qui défile, le balayage aurait dû être complet. (2) Cause des sauts de page sous WebKit : l'ancrage du défilement, actif depuis que `overflow-x` vaut `clip` ; mesuré par une expérience à quatre variantes (rapport, § E). (3) La mémoire du Mac ne se prédit pas : un verdict a coûté 37 points en dix demi-morceaux, les deux suivants 6 points en quarante. (4) Le 11a dure onze minutes : il dépasse l'appel de dix minutes, à couper en deux au prochain plan.
+- **Reste** : 23 essais ne passent qu'au second essai (liste au jeton), dont quatre de `entree-demo-2026-11-30` ; aucun n'a été rejoué sur `main`. La demande 147 (traces, lot B, 1.277) est ouverte, hors de cette version.
+
+---
+
 ## 15 DÉC. 2026, 10 H 15 (Claude Code) : **1.275.0 SUR `main` ET EN LIGNE, SANS LA PR 140** — verdict WebKit complet du Mac VERT sur `cdefca66a`
 
 Mandat : `plans de travail/MANDAT-2026-12-14-assemblage-1.275.0.md` (accord de Grégoire : « Oui, et en ligne si vert » ; textes « Validé » à 18 h 38 ; « la 1.275 sans la PR 140 », 20 h 21). **Aucun travail en avance : `assemblage/1.275.0-2026-12-14` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-14-assemblage-1.275.0.md` (§ 8 et 9).
