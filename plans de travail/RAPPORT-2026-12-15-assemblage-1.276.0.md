@@ -356,3 +356,25 @@ Rouge 2 / 2 au verdict (vert au second essai à la passe précédente). Rejoué 
 - `82d34c770` reçu du nuage pendant l'écriture du § W. Rejoués sur `163da356a` : `chaines-etapes-1149-lot-3b`, `icone-i`, `planif-menu-vue` : **49 verts sur 49**. Le § W2 est réglé.
 - § W3, règle 18 cas 1 : « un tampon de catégorie masquée ou inconnue ne sort pas à l'enregistrement » inscrit aux intermittentes de `scripts/playwright-baseline.json` (`_note20261215`), dans le commit de ce paragraphe. Vitest après l'inscription : 14 507 / 14 507.
 - Le verdict complet se rejoue sur le sommet de ce commit. La mise en ligne n'est pas faite par la session sans un mot de Grégoire : son feu vert de 18 h 49 nommait `a62490192`.
+
+---
+
+# FINAL, 16 déc., 0 h 35 : verdict complet VERT sur `052e8ef40`, la 1.276.0 est sur `main` et en ligne
+
+## Z1. Verdict (de 21 h 42 à 0 h 20, 40 demi-morceaux sur 40, sans redémarrage)
+
+Jugement : **code 0** — 2 205 essais, 2 159 verts, 23 verts au second essai, 23 rouges **tous connus de la base**, 0 nouveau, 67 sautés. Mémoire : 85 % au départ, 71 % au plus bas (12b), remontée seule à 81 % au 13a, 79 % à la fin. Vitest avant le verdict : 14 507 / 14 507.
+
+Écart au « tout au premier plan » : le 11a (620 s) a de nouveau fini hors de son appel ; attendu sans rien lancer d'autre.
+
+Verts au second essai (23) : `aide-exporter-archiver-893`, `carte-aide-materiel-2026-11-13` (I4), `comptes-erreurs-stock-1142`, `copie-demo-bibliotheque-31-oct`, `descripteurs-niveaux-grille`, `entree-demo-2026-11-30` (4), `etats-vides-preparer-copies`, `evaluation-lot-2026-11-27`, `evaluer-868-avec-ou-sans-copie`, `exports-2026-12-01`, `palette-evaluation-un-defilement-1214`, `parcours-5-monter-ton-cours-2026-11-09` (capture 25), `parcours-fleches-2026-11-10`, `presences-lot-d-enregistrement`, `registre-longitudinal-915`, `statut-incomplet-travail-en-cours`, `tampons-masques-bibliotheque-1216`, `texte-troue-reperes-enonces`, `un-mot-pour-ton-etudiant`, `vue-simple`. Aucun n'a été rejoué sur `main`.
+
+## Z2. Délégation (règle 18)
+
+- Cas 1, par la session : `tampons-masques-bibliotheque-1216` aux intermittentes (§ W3).
+- Cas 2, dans le nuage : les largeurs de `palette-retroaction-compacte`, quatre bancs `planif-*`.
+- Cas 3, deux arrêts : `planif-menu-vue` « glisser » (§ V3) et `chaines-etapes-1149-lot-3b` (§ W2), le second réglé dans le code par `82d34c770`.
+
+## Z3. Mise en ligne
+
+Feu vert de Grégoire sur `052e8ef40`. `git push origin HEAD:main` : `3aa94b7f7..052e8ef40`, avance rapide. Netlify : déploiement `6b221f2fd1cc4467d79c7b7e`, production, `commit_ref` `052e8ef40`, prêt à 0 h 19. `version.json` servi au permalien : `{"build":"1215-2037","beta":"1.276.0"}`. Comparés au commit, identiques : `version.json`, `version.js`, `index.html`, `styles.css`, `js/entete-compacte.js`, `js/changelog-data.js`, `js/main.js`.
