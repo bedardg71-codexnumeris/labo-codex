@@ -151,3 +151,11 @@ Chaque ligne dit quelle voie elle ferme et ce qu'elle **ne** ferme pas.
 | 10 | Codex chiffré | Mis de côté |
 | 11 | Base chiffrée | Mise de côté (FileVault couvre l'essentiel) |
 | 12 | Code servi vérifiable | Niveau modeste seulement (double authentification, aucune injection par Cloudflare) ; empreintes ou app signée gardées en réserve |
+
+### Vérifications techniques faites depuis le nuage (16 déc., 7 h 30)
+
+- **Suppressions (§4 n° 9)** [Établi] : supprimer un élève (`js/trimestre-v2-etudiants.js:1567`), un groupe-cours (`js/trimestre-v2-groupes-cours.js:987`), un trimestre (`js/trimestre-v2-liste.js:318`) ou tout réinitialiser (`js/import-export.js:2103`) passe d'abord par `Codex.ecrireAPartAvantSuppression` (`js/codex.js`) : un codex complet « … avant-suppression » est écrit, sinon rien n'est supprimé. Les fichiers passent par une corbeille. La résilience voulue au n° 9 existe déjà.
+- **Revers de cette résilience** [Établi + Supposé] : chaque suppression ajoute sur le disque une copie complète et en clair de toutes les données. Avec le temps, ces copies s'accumulent (Téléchargements, iCloud) : c'est une source de fuite accidentelle. Disposition : inscrit, question posée à Grégoire.
+- **Netlify** : le projet `codexnumeris-051225` n'exige ni mot de passe ni connexion d'équipe (lu par l'outil Netlify) : les aperçus de PR sont publics, conforme au §2.A. L'outil ne dit pas si les aperçus des forks sont construits ni si l'injection d'extraits est active : à lire dans le tableau de bord.
+- **GitHub** : l'état de la double authentification n'est pas lisible avec le jeton de la session : à vérifier par Grégoire dans ses réglages.
+- **Cloudflare, en-têtes réels** : à lire sur le Mac une fois la 1.277 en ligne (le Mac joue le verdict).
