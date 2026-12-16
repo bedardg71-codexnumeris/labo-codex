@@ -35,7 +35,7 @@ Autres suppositions :
 - Sous une ligne de réussite simulée (`ligneSimulee`, la sensibilité du réglage), la fondation en défi reste celle de l'échelle des copies ; seule la comparaison de la note à la ligne bouge.
 - La mention « À l'essai » fait une exception nommée au banc `sentinelle-par-standards-sans-mention-essai` (décision QC2 du 14 déc.).
 - Les styles de l'onglet sont dans `css/traces-apprentissage.css` ; `styles.css` n'est pas touché (les PR 149 à 155 y travaillent). Y restent orphelines : `.critere-barre-gradient`, `.critere-point`, `.legende-idme-*`. À retirer à l'assemblage ou dans un lot de ménage.
-- Deux bulles de parcours disent maintenant faux sur la démo (C-P1 et C-P2 du fichier TEXTES) : textes validés, non retouchés.
+- Une bulle de parcours dit maintenant faux sur la démo (C-P1 du fichier TEXTES) : texte validé, non retouché. C-P2 est réglée par la démo (voir plus bas).
 
 ## 4. Effet mesuré sur la démo
 
@@ -68,7 +68,7 @@ Temps du calcul pour un groupe de 10 (RàI, cible et diagnostic de chacun) : 37 
 Dix fichiers liés au dépistage, joués avec le Chrome du conteneur (52 essais) : 48 verts, 4 sautés, **1 rouge**. Fichiers : `entete-resserree-1239`, `essai-novice-lot2-moteur`, `evaluation-699`, `je-regarde-lire-ta-classe`, `parcours-1-et-2`, `parcours-7-lire-ta-classe`, `planif-palette-compacte`, `profil-etudiant-chargement`, `reponse-du-groupe`, `tableau-bord-906`. S'y ajoutent, verts : `rapprochement-criteres-1322`, `depistage-542` (deux fichiers), `seuil-defi-suit-la-maitrise`. Le reste de la suite n'a pas été joué.
 
 **Le rouge : `parcours-1-et-2-2026-11-08.spec.js:360`, « les chiffres des étapes 2 à 4 sont ceux du pack démo ».** Le parcours « Découvrir » dit, à l'étape 4, à propos de Loyal (DEMO015) : « Son défi principal : la nuance […] », et montre la ligne « Défi principal » de la carte RàI. Avec la nouvelle règle, Loyal n'a plus de défi : ses quatre critères sont à « D » sur sa dernière copie, le seuil minimal de réussite, donc « en progression ». La ligne « Défi principal » ne se rend plus, la bulle dit faux et ne montre rien. Son palier (2) et son pattern (« Difficulté persistante ») ne changent pas.
-Ce rouge est laissé tel quel : le corriger demande de choisir entre changer une copie de la démo (Nuance à « I » sur la dernière copie de Loyal) et changer la phrase du parcours (C-P2). Les deux reviennent à Grégoire.
+**Réglé le 16 déc. (décision de Grégoire, 11 h 25, Toronto : « Changer la copie de Loyal (démo) »).** Dans `js/pack-demo-10.js`, sur la dernière copie de Loyal (Évaluation terminale), Nuance passe de « D » à « I ». Ce seul changement faisait descendre sa note du cours de 66,4 à 63,9, sous le seuil minimal (65) : avec un critère de fondation en défi, Loyal montait au niveau 3, alors que le même parcours le dit « au niveau 2 (préventif) ». Rigueur et Plausibilité y passent donc de « D » à « M » (ses niveaux de l'Artefact 9) : note de la copie 66,5 (D), note du cours 65,3, niveau 2, motif « persistante », défi principal « Nuance ». Commentaires repris des cartouches, note recalculée par le moteur (`demo-notes-du-moteur-1335` vert). Version du pack non montée : une démo déjà installée garde l'ancienne copie jusqu'à « Remettre à neuf ». La phrase du parcours (C-P2) reste telle quelle.
 
 Dans le même esprit, le parcours « Je regarde » : sa fiche d'intervention coche trois critères au lieu de quatre. L'attendu de l'essai est ajusté (vert sous Chromium aux deux tailles), mais la bulle 6 dit encore « les quatre critères » : texte validé, non retouché (C-P1).
 
@@ -77,3 +77,9 @@ Dans le même esprit, le parcours « Je regarde » : sa fiche d'intervention coc
 - `js/pratiques/pratique-pan-standards.js` garde ses propres `_calculerMoyennesCriteresRecents` et `_diagnostiquerForcesChallenges(moyennes)` (lecteur dormant, déjà nommé par le lot A du 16 sept.). Non touché.
 - `identifierDefiSpecifique` n'a plus qu'un lecteur (l'outil #1322). À retirer avec le réglage si QD3 est confirmé.
 - L'Aide décrit encore l'ancienne règle à cinq endroits (C-A1 à C-A5 du fichier TEXTES) : retouches proposées, non appliquées.
+
+## Après le changement de la copie de Loyal (16 déc., midi)
+
+- Vitest : 14 580 verts. Chrome du conteneur : `parcours-1-et-2` (dont la ligne 360), `je-regarde-lire-ta-classe`, `tableau-bord-906`, `parcours-7-lire-ta-classe`, `reponse-du-groupe`, `profil-etudiant-chargement` verts.
+- Rouges sous ce Chrome, AUSSI rouges sur main `d29f233` (rejoués dans un arbre de travail) : `je-regarde-commentaires` (les deux tailles, « un point libre sur la production »), `je-regarde-cours` (1180 × 820 ; 820 × 1180 intermittent), `je-regarde-recevoir` (1180 × 820, recouvrement d'une bulle). Ils ne viennent pas du lot ; le verdict WebKit du Mac reste le juge.
+
