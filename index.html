@@ -8124,16 +8124,18 @@
                     </div>
 
                     <!-- Sélecteur de colonnes visibles -->
+                    <!-- `autocomplete="off"` : le navigateur ne remet pas lui-même l'état de ces
+                         cases au rechargement ; `restaurerPreferencesColonnes()` en est la seule source. -->
                     <div class="eval-colonnes-selecteur" id="eval-colonnes-selecteur">
                         <span class="texte-muted" style="font-size: 0.8rem;">Colonnes :</span>
-                        <label><input type="checkbox" data-colonne="da" checked data-on-change="toggleColonneEval"> DA</label>
-                        <label><input type="checkbox" data-colonne="nom" checked data-on-change="toggleColonneEval"> Nom</label>
-                        <label><input type="checkbox" data-colonne="prenom" checked data-on-change="toggleColonneEval"> Prénom</label>
-                        <label><input type="checkbox" data-colonne="production" checked data-on-change="toggleColonneEval"> Production</label>
-                        <label><input type="checkbox" data-colonne="jeton" checked data-on-change="toggleColonneEval"> Jeton</label>
-                        <label><input type="checkbox" data-colonne="statut" checked data-on-change="toggleColonneEval"> Statut</label>
-                        <label><input type="checkbox" data-colonne="niveau" checked data-on-change="toggleColonneEval"> Niveau</label>
-                        <label><input type="checkbox" data-colonne="note" checked data-on-change="toggleColonneEval"> Note %</label>
+                        <label><input type="checkbox" data-colonne="da" checked autocomplete="off" data-on-change="toggleColonneEval"> DA</label>
+                        <label><input type="checkbox" data-colonne="nom" checked autocomplete="off" data-on-change="toggleColonneEval"> Nom</label>
+                        <label><input type="checkbox" data-colonne="prenom" checked autocomplete="off" data-on-change="toggleColonneEval"> Prénom</label>
+                        <label><input type="checkbox" data-colonne="production" checked autocomplete="off" data-on-change="toggleColonneEval"> Production</label>
+                        <label><input type="checkbox" data-colonne="jeton" checked autocomplete="off" data-on-change="toggleColonneEval"> Jeton</label>
+                        <label><input type="checkbox" data-colonne="statut" checked autocomplete="off" data-on-change="toggleColonneEval"> Statut</label>
+                        <label><input type="checkbox" data-colonne="niveau" checked autocomplete="off" data-on-change="toggleColonneEval"> Niveau</label>
+                        <label><input type="checkbox" data-colonne="note" checked autocomplete="off" data-on-change="toggleColonneEval"> Note %</label>
                     </div>
 
                     <!-- Barre de sélection (#934) — visible dès qu'une copie est cochée -->
