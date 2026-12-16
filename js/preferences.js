@@ -91,6 +91,9 @@
         // La deuxième barre d'Annoter (1.276, lot A) : attachée par défaut ; `true` la détache en palette flottante.
         // Écrite par « Détacher » et « Rattacher à la barre », lue par `travauxOutils.estBarreAnnotationDetachee`.
         barreAnnotationDetachee: false,
+        // Le dernier trait d'Annoter (1.278) : { formes, lignes, pointes, couleur, epaisseurs } ; `null` tant que rien n'a
+        // été choisi. Écrit et relu par `travaux-outils.js` seul (`_garderDernierTrait`, `_relireDernierTrait`).
+        traitAnnotation: null,
         // 1.276, lot B : la Rétroaction a deux versions ; le côté où « Optimiser l'espace » range les palettes
         // ('droite' par défaut, 'gauche' ; carte « Outils de saisie », lue par `travauxDisposition`).
         paletteRetroactionCompacte: false,
