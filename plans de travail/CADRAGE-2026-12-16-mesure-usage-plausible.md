@@ -121,6 +121,10 @@ Pas de témoin, pas de profil, IP non conservée par Plausible (selon sa documen
 
 **Tout est tranché.** Reste à soumettre au codage (M3) : la phrase de Q1 posée dans chacun des six contextes (ex. « Où vont tes données ? Nulle part. » doit être réécrit autour d'elle), la ligne des Nouvelles. Préalable de Grégoire : créer le site dans Plausible et y déclarer les 24 objectifs.
 
+## 7 bis. Le site Plausible (16 déc. 2026, 6 h 48)
+
+Site créé par Grégoire. Plausible propose son extrait : un script `https://plausible.io/js/pa-yzMxhFcBxYtH4jfQkGcLZ.js` et un script en ligne `plausible.init()`. **On ne l'installe pas** : la CSP refuse le script en ligne et le script externe (§ 2), et le montage retenu (§ 3) envoie lui-même à `/lc/e` avec `domain: 'app.luciole.education'`. La vérification d'installation de Plausible restera donc « non détectée » : c'est attendu. Repli seulement si l'API d'événements refusait nos envois : servir ce `pa-….js` par le relais Netlify comme fichier de l'app.
+
 ## 8. Lots de codage (Fable, après validation)
 
 - **M1** `js/mesure-usage.js` (garde d'adresse, table des écrans, liste fermée, envoi) + réécriture `netlify.toml` + bancs Vitest. Aucun appel encore.
