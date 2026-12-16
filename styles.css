@@ -21471,8 +21471,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .tampons-categorie.replie .tampons-categorie-compte {
     display: inline;
 }
-.tampons-categorie.replie .travaux-autocollants-grille,
-.tampons-categorie.replie .travaux-categorie-guide-btn {
+.tampons-categorie.replie .travaux-autocollants-grille {
     display: none;
 }
 .tampons-categorie + .tampons-categorie {
@@ -25433,29 +25432,6 @@ body:has(.bandeau-anonymisation:not(.u-hide), .bandeau-demo:not(.u-hide)) .tampo
     font-size: 0.72rem;
     color: var(--texte-muted, var(--texte-muted));
     padding: 4px 0 2px;
-}
-/* Bouton « ? » d'accès au guide depuis un label de catégorie (palette tampons) */
-.travaux-categorie-guide-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 18px;
-    height: 18px;
-    margin-left: 6px;
-    padding: 0;
-    border: 1px solid var(--bordure-moyenne, color-mix(in srgb, var(--accent-primaire) 35%, transparent));
-    border-radius: 50%;
-    background: transparent;
-    color: var(--texte-secondaire, var(--texte-secondaire));
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1;
-    cursor: pointer;
-    vertical-align: middle;
-}
-.travaux-categorie-guide-btn:hover {
-    background: color-mix(in srgb, var(--accent-primaire) 15%, transparent);
-    color: var(--texte-principal, var(--texte-principal));
 }
 /* Adaptations tablette / mobile : panneau pleine largeur en bas */
 @media (max-width: 768px) {
