@@ -137,3 +137,34 @@ Sommet local : `8ea2807a5` plus ce rapport. `origin/main` = `ea5cae4`. Rien n'es
 3. Les 30 bancs restants : `balayage.sh` reprend seul.
 4. Mémoire au-dessus de 75 % : le verdict suit (`LABO_RACINE=../labo-codex-1.278.0`, `pas.sh 1 a` d'abord, puis `ordre.txt` ; 2b, 6b, 8b, 11a en direct). Sinon, un redémarrage de plus.
 5. Aucun commit sur la branche pendant le verdict.
+
+---
+
+# SECONDE REPRISE, 16 déc., 15 h 37 : balayage élargi fini (78 / 78), deux bancs de plus retouchés ; le verdict commence
+
+## S1. Reprise
+
+Mac redémarré par Grégoire (« c'est redémarré », 15 h 37). Arbre avancé en rapide sur `origin/assemblage/1.278.0-2026-12-16` = `4cf2df599` (mes commits plus un commit du nuage : les trois règles orphelines de `.travaux-categorie-guide-btn` retirées de `styles.css`, jeton `?v=` de `styles.css` ; la trouvaille du § R3 est donc close). `origin/main` = `ea5cae4`. 90 % de mémoire libre, secteur ; charge à 200, attente de 5 min sous 6.
+
+## S2. Balayage élargi : 78 / 78
+
+Les 30 bancs restants : 29 verts d'emblée, un rouge hors base traité au § S3. Verts au second essai, hors base, déjà vus à la 1.277 : `presences-lot-d-enregistrement`, `temoin-enregistrement-lot-b`.
+
+## S3. Délégation (règle 18) : deux cas 2 de plus, même cause, aucun fichier servi ne change
+
+| Banc | Cause mesurée (sonde `requestfailed`) | Rejeu après retouche | Commit |
+|---|---|---|---|
+| `lot-j0-bis-partage-apres-preparation` | une seule ressource échoue, `icons/luciole/confidentialite.svg` ; aucune requête vers `/lc/e` ni `plausible.io` | 2 / 2 | `5d9d2537f` |
+| `reunir-en-une-copie-1231` | une seule ressource échoue, `icons/luciole/document.svg` ; aucune requête vers `/lc/e` ni `plausible.io` | 4 / 4 | `d8e56fe30` |
+
+Retouche : « Origin null is not allowed by Access-Control-Allow-Origin » ajouté aux erreurs attendues du banc, comme pour `lot-g` et `profil-travaux-761`.
+
+## S4. Bilan du balayage (mandat + élargi)
+
+**281 bancs joués un à un sous WebKit, 81 min.** Rouges hors base : cinq bancs, tous traités par la règle 18, cas 2, et reverdis : quatre pour un masque d'icône de la PR 154 refusé en `file://` (`lot-g`, `profil-travaux-761`, `lot-j0-bis`, `reunir-1231`), un pour la catégorie « Compréhension » retirée par la PR 156 (`palette-tampons-categories`). Aucun cas 1, aucun cas 3. Les autres rouges (9 essais) sont connus de la base.
+
+Limite dite : les quatre bancs retouchés tolèrent maintenant ce message quelle qu'en soit la source. La sonde a nommé une seule ressource par banc le 16 déc. ; une autre ressource refusée plus tard, avec le même message, ne les ferait plus rougir.
+
+## S5. Verdict
+
+Mémoire à 86 % après le balayage : le verdict suit, sans redémarrage, sur le sommet qui porte ce rapport. Aucun commit sur la branche pendant le verdict. La suite s'écrit après le jugement.
