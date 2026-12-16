@@ -21543,8 +21543,13 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 
 /* LA PALETTE TAMPONS EN VERSION COMPACTE (consigne du 2 nov. 2026, § 3), sur le modèle de Codes : les icônes seules, le nom
-   du tampon touché sous la grille, sur deux lignes réservées et collées en bas (la palette ne bouge pas). `!important` :
-   la largeur enregistrée de l'étendue reste en style en ligne, qu'on retrouve en y revenant. */
+   du tampon touché sur deux lignes réservées. `!important` : la largeur enregistrée de l'étendue reste en style en ligne,
+   qu'on retrouve en y revenant.
+   ↻ 16 déc. 2026 (1.278, demande de Grégoire après un essai iPad) : le nom est fixé AU BAS DE L'ÉCRAN, plus au bas de la
+   palette. Mesuré à 1 180 × 820 : la palette descend jusqu'à 1 000 px quand la page n'est pas défilée, et la ligne collée
+   à son bas (965-999) sortait de l'écran. `position: fixed` avec `left` et `right` laissés à `auto` : la ligne garde,
+   en largeur, la place qu'elle aurait dans la palette (elle la suit quand on la déplace) ; seul le bas est fixé. Elle
+   reste une enfant de la palette : repliée, fermée ou cachée en Évaluer, la ligne part avec elle. */
 #travaux-palette-tampons.tampons-compacte {
     width: 188px !important;
     min-width: 188px;
@@ -21561,25 +21566,37 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .tampons-nom-actif {
     display: none;
 }
+/* La place de la ligne au bout de la liste : la page défilée jusqu'en bas, le dernier tampon ne passe pas dessous. */
+#travaux-palette-tampons.tampons-compacte .palette-flottante-contenu {
+    padding-bottom: 54px;
+}
 #travaux-palette-tampons.tampons-compacte .tampons-nom-actif {
-    position: sticky;
-    bottom: 0;
+    position: fixed;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     z-index: 2;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    height: 34px;
-    margin: 6px 2px 0;
+    box-sizing: border-box;
+    width: 170px;
+    height: 42px;
+    margin: 0;
+    padding: 3px 6px;
+    border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
+    border-radius: 6px;
     color: var(--texte-secondaire);
     font-size: 12px;
     line-height: 17px;
-    background: var(--surface-carte, var(--surface-carte));
-    box-shadow: 0 6px 0 6px var(--surface-carte, var(--surface-carte));
+    background: var(--surface-carte);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+/* Un bandeau fixé au bas de l'écran (anonymisation, démo ; 35 px sur une ligne) : la ligne se pose au-dessus. */
+body:has(.bandeau-anonymisation:not(.u-hide), .bandeau-demo:not(.u-hide)) #travaux-palette-tampons.tampons-compacte .tampons-nom-actif {
+    bottom: calc(46px + env(safe-area-inset-bottom, 0px));
 }
 .mode-clair #travaux-palette-tampons.tampons-compacte .tampons-nom-actif {
     background: var(--bleu-pale); /* le fond de la palette en clair (.mode-clair .palette-flottante) */
-    box-shadow: 0 6px 0 6px var(--bleu-pale);
 }
 #travaux-palette-tampons.tampons-compacte .tampons-nom-actif.tampon-choisi {
     color: var(--texte-principal);

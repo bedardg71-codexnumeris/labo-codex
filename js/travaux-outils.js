@@ -536,7 +536,7 @@
         html += '</div></div>';
 
         // Contenu (réutilise la fonction partagée). La compacte (consigne du 2 nov. 2026, § 3) ne montre que les icônes :
-        // le nom du tampon touché paraît sous la grille, sur des lignes réservées (la palette ne bouge pas).
+        // le nom du tampon touché paraît sur des lignes réservées, fixées au bas de l'écran depuis la 1.278 (styles.css).
         html += '<div class="palette-flottante-contenu" id="travaux-tampons-contenu">';
         html += genererContenuTampons();
         html += '<p class="tampons-nom-actif" id="travaux-tampons-nom-actif" aria-live="polite">' + echapperHtml(TEXTE_AUCUN_TAMPON_ACTIF) + '</p>';
@@ -2019,7 +2019,7 @@
 
     const TEXTE_AUCUN_TAMPON_ACTIF = 'Touche un tampon\u00a0: son nom para\u00eet ici.';
 
-    /** Sous la grille de Tampons (lue en compacte) : le nom du tampon touché, repris de sa tuile, posé en texte. */
+    /** Au bas de l'écran (Tampons en compacte) : le nom du tampon touché, repris de sa tuile, posé en texte. */
     function _afficherNomTamponActif() {
         const zone = document.getElementById('travaux-tampons-nom-actif');
         if (!zone) return;

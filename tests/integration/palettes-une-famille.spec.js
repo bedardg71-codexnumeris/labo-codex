@@ -223,7 +223,7 @@ for (const vp of FORMATS) {
             for (const t of await tuiles(page, 'travaux-palette-tampons')) expect(t.h, t.nom).toBeGreaterThanOrEqual(44);
         });
 
-        test('la compacte : les icônes seules, le nom du tampon touché sous la grille, la palette ne bouge pas', async ({ page }) => {
+        test('la compacte : les icônes seules, le nom du tampon touché au bas de l’écran, la palette ne bouge pas', async ({ page }) => {
             await ouvrirAnnoter(page);
             await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));   // la page défilée (3 nov. 2026)
             await page.evaluate(() => document.querySelector('#travaux-palette-tampons .palette-bouton-version').click());
@@ -235,7 +235,7 @@ for (const vp of FORMATS) {
                 return {
                     compacte: p.classList.contains('tampons-compacte'), largeur: Math.round(rp.width), hauteur: Math.round(rp.height),
                     nomsVisibles: [...p.querySelectorAll('.travaux-autocollant-nom')].filter((s) => s.offsetParent).length,
-                    zone: z.textContent, zoneVisible: rz.top >= rp.top && rz.bottom <= rp.bottom + 0.5 && !!sous && sous === z,
+                    zone: z.textContent, zoneVisible: rz.top >= 0 && rz.bottom <= window.innerHeight && !!sous && sous === z,   // 1.278 : au bas de l'écran (nom-tampon-bas-ecran.spec.js)
                     bouton: p.querySelector('.palette-bouton-version').title
                 };
             });
