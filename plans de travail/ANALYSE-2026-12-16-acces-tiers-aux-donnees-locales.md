@@ -162,7 +162,7 @@ Chaque ligne dit quelle voie elle ferme et ce qu'elle **ne** ferme pas.
 
 ### Copies « avant-suppression » et espace (16 déc., 8 h 16)
 
-Grégoire : garder le filet ; supprimer les codex devenus inutiles est aussi une mesure d'hygiène pour l'espace disque (« il ne sert à rien de tout garder tout le temps ») ; l'utilisateur doit aussi veiller à l'espace de son navigateur. Mots proposés (à valider) :
+Grégoire : garder le filet ; supprimer les codex devenus inutiles est aussi une mesure d'hygiène pour l'espace disque (« il ne sert à rien de tout garder tout le temps ») ; l'utilisateur doit aussi veiller à l'espace de son navigateur. Mots VALIDÉS par Grégoire (8 h 17) :
 - Fenêtre du codex à part : « Quand tu n'en as plus besoin, mets ce codex à la corbeille : garder toutes les copies encombre ton disque et multiplie les risques de fuite. »
 - Ajout à « Qui est responsable » : « Fais aussi le ménage : supprime les codex dont tu n'as plus besoin, et garde assez d'espace libre pour que ton navigateur puisse travailler. »
 - [Établi] L'app mesure déjà l'espace du navigateur et alerte au-delà d'un seuil (`estimerQuota`, `js/travaux-stockage.js:896`).
