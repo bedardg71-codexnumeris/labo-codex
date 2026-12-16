@@ -119,3 +119,22 @@ Chaque ligne dit quelle voie elle ferme et ce qu'elle **ne** ferme pas.
 2. Le chiffrement du codex par mot de passe : acceptable pour toi le risque d'un codex perdu par oubli du mot de passe ?
    **Réponse (16 déc., 7 h 11)** : non pour l'instant, le codex reste en clair (§4, n° 10 mis de côté).
 3. La phrase de l'aide (§4, n° 2) : la reformuler maintenant, avant toute protection codée ?
+
+---
+
+## 7. Décisions et textes validés (16 déc. 2026, matin)
+
+- **Visée** : prévenir toute fuite, intentionnelle (tiers, agent) ou accidentelle.
+- **Codex** : gardé en clair pour l'instant.
+- **Principe** (Grégoire) : l'utilisateur est responsable des données qu'il recueille, traite et garde, comme de son tableur de notes ou des copies qu'il ramène à la maison. Lecture de la loi (non juridique) : `/mnt/project-files/securite/NOTE-2026-12-16-donnees-enseignant-et-etablissement.md` (hors dépôt).
+- **Phrase de l'aide** (remplace « personne d'autre ne peut les consulter », `index.html:11300`), validée : « Luciole ne les envoie nulle part. Une extension ou un assistant IA que tu autorises dans ton navigateur peut toutefois les lire : travaille dans un navigateur sans extensions, ou en mode anonymisé. »
+- **Réponse d'aide « Qui est responsable des données de mes étudiant·es ? »**, validée (v2) :
+
+> Toi, comme pour le reste de ton travail d'enseignant·e. Le tableur où tu calcules tes notes est sous ta responsabilité ; les copies de travaux que tu ramènes à la maison aussi. Les données que tu recueilles, traites et gardes dans Luciole sont de même nature : des renseignements personnels et confidentiels, qui demandent le même soin.
+>
+> Luciole les garde sur ton appareil et ne les envoie à personne. Elle ne peut donc ni les voir, ni les récupérer, ni les protéger à ta place. Comme pour ton tableur : appareil verrouillé par un mot de passe, disque chiffré, codex rangés en lieu sûr, et aucune extension ni aucun assistant IA dans le navigateur où tu ouvres Luciole, sauf en mode anonymisé.
+>
+> En cas de perte ou de fuite (appareil volé, codex envoyé à la mauvaise personne), fais comme pour un tableur égaré : préviens le responsable de la protection des renseignements personnels de ton cégep.
+
+- ⚠ « renseignements personnels », jamais « documents personnels » : dans la loi, un document personnel de l'employé échappe aux obligations de l'établissement.
+- ⚠ Le cadrage Plausible (branche `plan/cadrage-plausible-1.278`) change déjà la promesse « rien n'est envoyé » à six endroits : à coder ensemble pour éviter deux versions de la même phrase.
