@@ -169,7 +169,7 @@
                         ['n', "« Titre : » : « Rencontre individuelle : de la lecture à l'interprétation »."],
                         ['n', "« Niveau RàI : » : la fiche proposait le niveau 2 ; l'exemple choisit « Niveau 3 – Intensif, individuel », pour une rencontre d'une période. Le niveau d'une intervention, c'est toi qui le choisis."],
                         ['n', "« Description (optionnel) : » : le plan de la rencontre, un constat puis cinq étapes."],
-                        ['n', "« Critères ciblés » : la fiche cochait les quatre critères ; l'exemple ne garde que la rigueur. On n'agit pas sur tout à la fois."],
+                        ['n', "« Critères ciblés » : la fiche cochait les trois critères en défi ; l'exemple ne garde que la rigueur. On n'agit pas sur tout à la fois."],
                         ['n', "« Objectif visé » : ce que tu espères voir changer."],
                         ['g', "Lis le plan"],
                         ['c', "Touche « Créer l'intervention »"]

@@ -83,3 +83,7 @@ Dans le même esprit, le parcours « Je regarde » : sa fiche d'intervention coc
 - Vitest : 14 580 verts. Chrome du conteneur : `parcours-1-et-2` (dont la ligne 360), `je-regarde-lire-ta-classe`, `tableau-bord-906`, `parcours-7-lire-ta-classe`, `reponse-du-groupe`, `profil-etudiant-chargement` verts.
 - Rouges sous ce Chrome, AUSSI rouges sur main `d29f233` (rejoués dans un arbre de travail) : `je-regarde-commentaires` (les deux tailles, « un point libre sur la production »), `je-regarde-cours` (1180 × 820 ; 820 × 1180 intermittent), `je-regarde-recevoir` (1180 × 820, recouvrement d'une bulle). Ils ne viennent pas du lot ; le verdict WebKit du Mac reste le juge.
 
+## Textes validés (16 déc., 12 h 20, Toronto)
+
+Grégoire a validé en bloc C-T1 à C-T26, C-P1, C-A1 à C-A4 et la ligne des Nouvelles. Appliqués : la bulle 6 de « Je regarde » (`js/parcours-lire-ta-classe.js`) et quatre passages de l'Aide (`index.html`). Bancs mis à jour : `sentinelle-parcours-lire-ta-classe-2026-11-22` (retouche C-P1), `aides-seuil-de-defi-2026-11-27`, `sentinelle-aide-2026-10-28-lot-2c-bis`. Reste : C-A5 (passage de la grille de dépistage, à réécrire avec lui) et la ligne des Nouvelles, pour l'assemblage.
+

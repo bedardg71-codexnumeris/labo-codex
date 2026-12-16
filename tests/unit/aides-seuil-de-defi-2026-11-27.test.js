@@ -20,10 +20,15 @@ const html = readFileSync(path.join(RACINE, 'index.html'), 'utf8').replace(/&nbs
 const DEPART = '« Seuil de défi spécifique » (au départ, le seuil de maîtrise de ton échelle';
 
 describe('fiche 7 · les aides du seuil de défi', () => {
-    it('index.html : les quatre parenthèses, mot pour mot, leur suite gardée', () => {
+    // ↻ 1.278 (lot C des traces, C-A3 et C-A4 validés par Grégoire le 16 déc. 2026) : le profil et la RàI ne nomment plus
+    // le « Seuil de défi spécifique » (un critère est un défi quand son dernier niveau est sous le seuil minimal de
+    // réussite). Restent deux parenthèses : l'IPB et la grille de dépistage, où le réglage est encore lu.
+    it('index.html : les deux parenthèses qui restent, mot pour mot, leur suite gardée', () => {
         const nb = (s) => html.replace(/\u00a0/g, ' ').split(s).length - 1;
-        expect(nb(DEPART + ')')).toBe(2);   // l'IPB, la RàI
-        expect(nb(DEPART + ', réglable dans Labo → Observation)')).toBe(1);   // le profil
+        expect(nb(DEPART + ')')).toBe(1);   // l'IPB
+        expect(nb(DEPART + ', réglable dans Labo → Observation)')).toBe(0);   // le profil : parti avec C-A3
+        expect(nb('un critère est un défi quand son dernier niveau est sous le seuil minimal de réussite de l\'échelle')).toBe(1);   // la RàI (C-A4)
+        expect(nb('classe chaque critère du cours par son dernier niveau')).toBe(1);   // le profil (C-A3)
         expect(nb(DEPART + ', de 1 à 100 %, dans « Paramètres d\'analyse »)')).toBe(1);   // la grille de dépistage
         expect(html.replace(/\u00a0/g, ' ')).not.toMatch(/Seuil de défi spécifique » \(70 % par défaut/);
     });

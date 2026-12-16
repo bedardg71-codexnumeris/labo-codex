@@ -93,6 +93,19 @@ function avecLaSuiteDuBilan(bulles) {
     return out;
 }
 
+/**
+ * LE 16 DÉC. 2026 (1.278, lot C des traces ; texte C-P1 validé par Grégoire à 12 h 20, Toronto ;
+ * plans de travail/TEXTES-2026-12-16-traces-lot-C.md) : « Forces et défis » lit le dernier niveau de chaque critère, et la
+ * fiche d'intervention coche les trois critères en défi (Structure, à « D », est en progression). La bulle 6 de
+ * « Je regarde » le dit ; la retouche doit y trouver sa ligne, une fois.
+ */
+const TROIS_EN_DEFI = { avant: 'la fiche cochait les quatre critères ;', apres: 'la fiche cochait les trois critères en défi ;' };
+function avecLesTroisEnDefi(bulles) {
+    const r = appliquerRetouches(bulles, [TROIS_EN_DEFI]);
+    expect(r.faites, 'la retouche du 16 déc. (C-P1) a trouvé sa ligne').toEqual([1]);
+    return r.bulles;
+}
+
 /** Ce que le code dit d'une bulle, dans la forme de la consigne. */
 function vuDuCode(b, k) {
     return {
@@ -116,7 +129,7 @@ function vuDeLaConsigne(c) {
 }
 
 describe.each(TEMPS)('§ %s · « %s » (%s), bulle par bulle', (repere, cle, nom, total) => {
-    const consigne = avecLaSuiteDuBilan(avecTerminee(repere === '3.1' ? retouchees(bullesDu(repere)) : sansLaCase(bullesDu(repere))));
+    const consigne = avecLaSuiteDuBilan(avecTerminee(repere === '3.1' ? avecLesTroisEnDefi(retouchees(bullesDu(repere))) : sansLaCase(bullesDu(repere))));
     const code = P.textes[cle];
 
     it(`${total} bulles, numérotées « n sur ${total} », de part et d'autre`, () => {

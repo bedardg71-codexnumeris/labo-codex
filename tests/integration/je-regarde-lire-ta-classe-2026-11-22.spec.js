@@ -181,8 +181,8 @@ for (const [L, H] of TAILLES) {
         // 1.8 : la fiche propose le niveau 2 et coche les critères en défi (ce que disent 1.5 et 1.6).
         // ↻ 1.278 (lot C des traces, 16 déc. 2026) : trois, plus quatre. Structure est à « D », le seuil minimal de réussite :
         // « en progression », plus un défi (avant : sa moyenne 0,65 sous le seuil de défi 0,75).
-        // ⚠ La bulle 6 dit encore « la fiche cochait les quatre critères » (texte validé, non retouché : proposition C-P1 du
-        // fichier TEXTES du lot C). Essai joué sous Chromium dans le nuage ; le verdict WebKit reste à l'assemblage.
+        // La bulle 6 dit « la fiche cochait les trois critères en défi » (C-P1, validé par Grégoire le 16 déc. 2026).
+        // Essai joué sous Chromium dans le nuage ; le verdict WebKit reste à l'assemblage.
         await expect(page.locator('#interventionNiveau')).toHaveValue('2');
         expect(await page.evaluate(() => [...document.querySelectorAll('#criteresCiblesContainer .critere-cible-cb:checked')].map((c) => c.value).sort()))
             .toEqual(['Nuance', 'Plausibilité', 'Rigueur']);
