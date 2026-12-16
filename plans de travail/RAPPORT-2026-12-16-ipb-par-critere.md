@@ -56,7 +56,7 @@ Phrase du bilan du groupe : de « 6 maîtrisent, 1 en plateau, 3 en difficulté 
 | d | `obtenirSeuil('defiSpecifique')` n'est plus lu que par `identifierDefiSpecifique` et `pratique-pan-standards.js`. | Inscrire et continuer (hors lot) |
 | e | Le glossaire disait encore « Défi ≤ 70 % » (faux depuis la voie 2 de la 1.278). | Corrigé ici (texte proposé, §6) |
 
-## 6. Textes proposés (à valider par Grégoire ; appliqués dans la branche pour que l'Aide ne mente pas)
+## 6. Textes VALIDÉS en bloc par Grégoire (16 déc. 2026, 14 h 42, Toronto), appliqués dans la branche
 
 - **I-A1**, Aide › « Suivi de l'apprentissage » : « Il suit chacun de ces critères d'un artefact à l'autre, dans la
   « Fenêtre d'analyse » (3 dernières productions par défaut). L'indice de persistance (IPB) compte les artefacts
