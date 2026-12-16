@@ -366,6 +366,7 @@
             console.warn('[guides-pedagogiques] Guide inconnu : ' + idGuide);
             return;
         }
+        window.mesurerGeste?.('Guide pédagogique ouvert');
         var panel = document.getElementById('guide-pedagogique-panel');
         if (!panel) {
             console.error('[guides-pedagogiques] Panneau #guide-pedagogique-panel introuvable');

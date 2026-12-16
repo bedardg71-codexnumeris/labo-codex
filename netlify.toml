@@ -57,6 +57,30 @@
   force = true
 
 # ============================================================================
+# Le compteur de pages (1.278, 16 déc. 2026) — relais vers Plausible
+#
+# `js/mesure-usage.js` envoie le nom d'une page ou d'un geste à `/lc/e`, à la
+# même origine : la CSP (`connect-src` = 'self') ne change pas, et la requête
+# passe Cloudflare Access comme les scripts de l'application. Netlify la relaie
+# (réécriture 200, pas une redirection) à l'API d'événements de Plausible, avec
+# l'adresse IP du client en tête de `X-Forwarded-For` (essai du 16 déc., PR
+# n° 148 jetable). Plausible en tire le compte des visiteurs du jour et le
+# pays, puis l'oublie.
+#
+# ⚠ Le chemin évite « analytics », « stats » et « plausible » : les bloqueurs
+# de publicité visent ces mots.
+# ⚠ Le module n'envoie qu'à la nouvelle adresse de l'application (HOTE_MESURE,
+# js/mesure-usage.js) : un aperçu de PR ou l'ancienne adresse ont ce relais,
+# et ne s'en servent pas.
+# ============================================================================
+
+[[redirects]]
+  from = "/lc/e"
+  to = "https://plausible.io/api/event"
+  status = 200
+  force = true
+
+# ============================================================================
 # Headers de cache — évite que les navigateurs (Safari iPad en particulier)
 # servent des versions périmées après un déploiement.
 #

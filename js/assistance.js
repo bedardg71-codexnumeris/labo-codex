@@ -135,7 +135,15 @@
         return { etat: e.etat, etape: typeof e.etape === 'number' ? e.etape : 0 };
     }
 
+    /** 1.278, le compteur de pages : un parcours qui passe à « en cours » est lancé, à « fait » est terminé. Une étape de plus ne compte pas. */
+    function compterParcours(avant, apres, id) {
+        if (!window.MesureUsage || avant === apres) return;
+        if (apres === 'en-cours') window.MesureUsage.mesurerParcours(id, 'lance');
+        else if (apres === 'fait') window.MesureUsage.mesurerParcours(id, 'termine');
+    }
+
     function definirEtatModele(id, etatParcours, etape) {
+        compterParcours(etatModeleDe(id).etat, etatParcours, id);
         var modeles = Object.assign({}, etatAppareil().modeles || {});
         modeles[id] = { etat: etatParcours, etape: etape || 0 };
         ecrireAppareil(Object.assign({}, etatAppareil(), { modeles: modeles }));
@@ -178,6 +186,7 @@
     }
 
     function definirEtat(id, etatParcours, etape) {
+        compterParcours(etatDe(id).etat, etatParcours, id);
         var tout = Object.assign({}, lireTout());
         tout[id] = { etat: etatParcours, etape: etape || 0 };
         if (typeof definirPreference === 'function') definirPreference(CLE_PREF, tout);
@@ -798,6 +807,7 @@
         els.voile.style.top = els.panneau.style.top = hautEntete() + 'px';
         document.body.appendChild(els.voile);
         document.body.appendChild(els.panneau);
+        window.mesurerGeste?.('Assistance ouverte');
         if (typeof window.synchroniserControlesAssistance === 'function') window.synchroniserControlesAssistance();
         document.addEventListener('keydown', surEchapDocument, true);
         window.addEventListener('resize', rafraichirListe);

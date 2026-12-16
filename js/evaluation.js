@@ -1967,6 +1967,7 @@ function _ajouterCadenasBadgesMod() {
 
 function _postSauvegardeMod(evalModifiee) {
     notifications.succes(messageVerrouEvaluation(evalModifiee, true));   // lot C — le seul message du geste
+    window.mesurerGeste?.('Évaluation verrouillée');
 
     if (typeof travauxUI !== 'undefined' && travauxUI.arreterChrono) {
         travauxUI.arreterChrono();

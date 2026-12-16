@@ -38,7 +38,10 @@ describe('#862 · l\'Aide dit ce que la Loi 25 demande', () => {
         // rien d'autre ne change dans l'encadré. L'ancien mot ne doit plus y paraître.
         expect(CARTE).toMatch(/<div class="alerte alerte-attention">\s*<strong>Important — les données de tes étudiant·es et la Loi 25\.<\/strong>/);
         expect(CARTE).not.toMatch(/les données de tes élèves/);
-        expect(texte(CARTE)).toMatch(/personne d'autre ne peut les consulter/);
+        // ↻ 1.278 (16 déc. 2026, Grégoire, 7 h 13) : « personne d'autre ne peut les consulter » était faux (une extension ou un
+        // assistant IA autorisés dans le navigateur les lisent) ; la phrase le dit et donne la parade.
+        expect(texte(CARTE)).not.toMatch(/personne d'autre ne peut les consulter/);
+        expect(texte(CARTE)).toMatch(/Luciole ne les envoie nulle part\. Une extension ou un assistant IA que tu autorises dans ton navigateur peut toutefois les lire\s: travaille dans un navigateur sans extensions, ou en mode anonymisé\./);
         expect(texte(CARTE)).toMatch(/sous la responsabilité de ton établissement/);
     });
 

@@ -345,6 +345,7 @@ function _postSauvegardeSauv(evaluation, groupeCoursActif) {
     notifications.succes(window.messageVerrouEvaluation
         ? window.messageVerrouEvaluation(evaluation, true)
         : `Évaluation verrouillée : ${evaluation.etudiantNom} – ${evaluation.productionNom}`);
+    window.mesurerGeste?.('Évaluation verrouillée');
 
     if (typeof travauxUI !== 'undefined' && travauxUI.arreterChrono) {
         travauxUI.arreterChrono();

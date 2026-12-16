@@ -2537,6 +2537,7 @@ async function sauvegarderProduction() {
     if (!ecrit || !productionData) return;
 
     notifications.succes(`Production «\u00a0${productionData.titre}\u00a0» créée.`);
+    window.mesurerGeste?.('Production créée');
 
     // La fiche fermée d'abord (plus rien « en création »), puis rouverte : elle existe.
     annulerFormProduction();

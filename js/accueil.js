@@ -140,7 +140,7 @@ function genererBanniereBienvenue(options) {
                 </section>
                 <section>
                     <h3 class="apropos-intertitre">Un accès sécuritaire</h3>
-                    <p>Pour entrer, tu donnes ton adresse courriel et tu reçois un code : c’est la seule information que tu transmets. Tes autres données ne passent par <strong>aucun serveur</strong>. Elles demeurent dans ton navigateur, protégées comme le reste de ton appareil par ton mot de passe de session et tes sauvegardes personnelles.</p>
+                    <p>Comme Luciole est en développement, son accès est réservé. Tu donnes ton adresse courriel et le service de sécurité Cloudflare t’envoie un code pour entrer. Tes données Luciole ne transitent par <strong>aucun serveur</strong> : elles demeurent localement dans ton navigateur, protégées par ton mot de passe de session et tes sauvegardes. Seul un compteur de pages, sans cookie, relève les pages ouvertes pour voir quoi améliorer. <button type="button" class="apropos-lien-texte" data-action="ouvrirAideCompteur">En savoir plus</button></p>
                 </section>
             </div>
             <div class="apropos-colonnes apropos-colonnes--aide apropos-avec-filet">

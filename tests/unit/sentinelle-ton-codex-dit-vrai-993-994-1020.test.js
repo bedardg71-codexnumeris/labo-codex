@@ -321,7 +321,9 @@ describe('#994 · le codex à part : même règle, « rien n\'a été supprimé 
 describe('#1020 · la fenêtre du codex à part dit ce que fera sa réouverture', () => {
     const SUITE = 'L\'application va d\'abord écrire un codex à part, sous un autre nom. Tes prochaines mises à jour n\'y toucheront pas. ' +
         'Le rouvrir ramènerait ce que tu supprimes, mais remettrait aussi le reste de tes données dans leur état d\'aujourd\'hui : ' +
-        'des changements faits entre-temps pourraient être perdus.';
+        'des changements faits entre-temps pourraient être perdus.\n' +
+        // ↻ 1.278 (16 déc. 2026, Grégoire, 8 h 17) : le codex à part est une copie de plus ; la fenêtre dit quoi en faire.
+        'Quand tu n\'en as plus besoin, mets ce codex à la corbeille : garder toutes les copies encombre ton disque et multiplie les risques de fuite.';
 
     it('la première phrase, propre au geste, puis la phrase décidée le 15 oct. 2026 (9 h 23)', async () => {
         const { journal } = await codexAPart('NotAllowedError');

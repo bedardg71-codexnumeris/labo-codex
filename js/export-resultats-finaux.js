@@ -244,6 +244,7 @@ function exporterSyntheseResultatsCSV() {
     var simuler = (typeof simulerIndices === 'function') ? simulerIndices : null;
     var csv = genererCSVSynthese(ctx.etudiants, ctx.contexte, simuler);
     _telechargerCSV(csv, 'resultats-finaux-synthese');
+    window.mesurerGeste?.('Synthèse CSV exportée');
     if (typeof notifications !== 'undefined' && notifications.succes) {
         notifications.succes('Export réussi', 'Synthèse des résultats finaux exportée en CSV.');
     }

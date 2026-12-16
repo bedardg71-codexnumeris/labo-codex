@@ -632,6 +632,8 @@ async function sauvegarderGrilleTemplate(silencieux = false, appliquer = null) {
         return;
     }
 
+    window.mesurerGesteSi?.(isCreation, 'Grille créée');
+
     // Recharger la liste des grilles
     await chargerListeGrillesTemplates();
 

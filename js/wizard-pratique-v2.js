@@ -3880,6 +3880,7 @@ async function finaliserCreationPratique(pratique) {
 
     // Un échec : le témoin l'a dit ; l'assistant reste ouvert, rien n'est perdu.
     if (!(await sauvegarderPratique(pratique))) return;
+    window.mesurerGeste?.('Pratique configurée');
 
     // Fermer le wizard
     fermerWizardV2();

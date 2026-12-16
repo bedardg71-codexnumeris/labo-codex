@@ -187,6 +187,7 @@ function mettreAJourPastille() {
  * - Nouveau build seulement → Réglages > À propos
  */
 function afficherModalNouveautes() {
+    window.mesurerGeste?.('Nouvelles ouvertes');
     const { nouvelleVersionMajeure } = verifierNouveautes();
 
     if (nouvelleVersionMajeure) {

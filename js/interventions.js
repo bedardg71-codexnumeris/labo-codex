@@ -1665,6 +1665,8 @@ function sauvegarderPresencesIntervention(interventionId) {
     if (creation) _brouillon = null;
 
     if (creation) {
+        window.mesurerGesteSi?.(_enVueRencontres(), 'Rencontre de service notée');
+        window.mesurerGesteSi?.(!_enVueRencontres(), 'Intervention ajoutée');
         notifications.succes(V().creee);
         ouvrirIntervention(interventionId);
     } else if (nouveauStatut !== ancienStatut) {

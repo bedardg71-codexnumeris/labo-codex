@@ -1278,6 +1278,7 @@
         const r = await DS().inscrireSeance(_coursId(), _dossierId, _formulaire, _calage());
         if (!r.ok) { _direRefus(r); _focus = 'ortho-seance-description'; rendre(); return; }
         _formulaire = null;
+        window.mesurerGeste?.('Rencontre de service notée');
         _dire('succes', r.ouvertDOffice ? M().faitSeanceEpisode : M().faitSeance);
         _focus = 'ortho-t-dossier';
         rendre();
@@ -1364,7 +1365,8 @@
     async function ajouterIntervention() {
         if (!_formulaire || _formulaire.type !== 'intervention') return;
         _lireIntervention();
-        _conclure(await DS().ajouterIntervention(_coursId(), _dossierId, _formulaire, _calage()), M().faitIntervention, 'ortho-intervention-nom');
+        const ajoutee = _conclure(await DS().ajouterIntervention(_coursId(), _dossierId, _formulaire, _calage()), M().faitIntervention, 'ortho-intervention-nom');
+        window.mesurerGesteSi?.(ajoutee, 'Intervention ajoutée');
     }
 
     function _interventionDuDossier(id) {
@@ -1441,6 +1443,7 @@
             noteBreve: f.noteBreve, reponses: f.reponses, date: seance ? seance.date : f.date, seanceId: seance ? seance.id : null }, _calage());
         if (!r.ok) { _direRefus(r); _focus = 'ortho-observation-processus'; rendre(); return; }
         _formulaire = null;
+        window.mesurerGeste?.('Observation notée');
         _dire('succes', M().faitObservation);
         _focus = 'ortho-t-dossier';
         rendre();
