@@ -21,6 +21,18 @@
 
     var CHANGELOG = [
         {
+            // 1.277 (16 déc. 2026 : demande n° 147, traces d'apprentissage lot B, réunie à l'assemblage du 16 déc.)
+            // Titre et trois lignes PROPOSÉS par le fil « Assembler la version 1.277.0 », à valider par Grégoire.
+            version: '1.277',
+            couleur: 'vert',
+            titre: 'Observer critère par critère, dans toutes les pratiques',
+            items: [
+                'Évaluation&nbsp;: le bouton «&nbsp;Observer&nbsp;», en tête de la Liste et dans le Tableau de notation, ouvre l’écran Observer hors de «&nbsp;Par standards&nbsp;». Tu choisis un critère du cours, puis tu passes d’un·e étudiant·e à l’autre&nbsp;: un tampon, une note brève, sans niveau.',
+                'Profil&nbsp;: «&nbsp;Traces d’apprentissage&nbsp;» compte aussi ces observations. La carte «&nbsp;Ce que tu as écrit&nbsp;» réunit tes notes, avec leur date et leur origine (observation ou conversation), en «&nbsp;Par standards&nbsp;» aussi.',
+                'Démo&nbsp;: trois observations fictives montrent ces traces au profil.'
+            ]
+        },
+        {
             // 1.276 (15 déc. 2026 : demandes n° 144, 145 et 146, et l'en-tête resserré de la n° 140 revenu, réunis à l'assemblage du 15 déc.)
             // Titre et six lignes proposés par le fil « Assembler la version 1.276.0 », validés par Grégoire le 15 déc. 2026 à 11 h 15 (Toronto) : « Textes validés ».
             version: '1.276',
