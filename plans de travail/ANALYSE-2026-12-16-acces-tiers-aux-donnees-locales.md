@@ -115,5 +115,6 @@ Chaque ligne dit quelle voie elle ferme et ce qu'elle **ne** ferme pas.
 ## 6. Questions pour Grégoire (posées une à la fois dans le fil)
 
 1. Quel cas te préoccupe le plus : l'IA ou l'extension que l'enseignant **invite lui-même** dans son navigateur, ou l'acteur qui agit **à son insu** (exploitant, script tiers) ?
+   **Réponse (16 déc., 7 h 10)** : les deux, et aussi les fuites accidentelles. Visée retenue : prévenir toute fuite, intentionnelle (tiers ou agent) ou accidentelle.
 2. Le chiffrement du codex par mot de passe : acceptable pour toi le risque d'un codex perdu par oubli du mot de passe ?
 3. La phrase de l'aide (§4, n° 2) : la reformuler maintenant, avant toute protection codée ?
