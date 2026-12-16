@@ -90,10 +90,15 @@ function appliquer() {
             report = setTimeout(function () { report = 0; demander(); }, CALME_MS);
             return;
         }
-        body.classList.toggle(CLASSE, voulu);
         // La hauteur rendue par la bande, en marge sous elle, lue et posée dans la même image : rien de ce qui suit ne
         // bouge à l'écran. Mesurée plutôt que tenue pour 32 px : la vue simple et l'orthopédagogie, sur iPhone, ont une
         // bande à deux rangées, de hauteur libre.
+        // La page ne raccourcit jamais, même le temps de la mesure : au bas du document, lire la bande resserrée avant
+        // d'avoir posé sa marge ramenait le défilement de 32 px vers le haut (le navigateur le borne au nouveau bas).
+        // Assemblage de la 1.276.0 : « Appliquer au cours actif », amené en bas de l'écran, y finissait coupé de 12 px.
+        // On pose donc d'abord une marge de toute la bande ouverte, puis la bonne.
+        if (voulu) entete.style.marginBottom = hauteurOuverte + 'px';
+        body.classList.toggle(CLASSE, voulu);
         entete.style.marginBottom = voulu ? Math.max(0, hauteurOuverte - entete.offsetHeight) + 'px' : '';
     }
     mesurer();
