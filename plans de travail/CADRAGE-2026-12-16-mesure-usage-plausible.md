@@ -111,8 +111,8 @@ Pas de témoin, pas de profil, IP non conservée par Plausible (selon sa documen
 - **Q1 RÉGLÉE** (16 déc. 2026, 6 h 03 Toronto) : la promesse change aux six endroits du § 6.1 pour « Tes données restent chez toi. Pour améliorer Luciole, l'app compte, sans savoir qui tu es, les écrans ouverts et quelques gestes. » (mesure active par défaut).
 - **Q2 RÉGLÉE** (16 déc. 2026, 6 h 04 Toronto) : la démo est mesurée à part. Pages sous `/demo/…` (ex. `/demo/etendue/suivi/suivi-groupe`) ; les gestes gardent leur nom et portent l'adresse de la page virtuelle courante, donc le filtre « page commence par /demo » du tableau de bord sépare aussi les gestes (pas de noms doublés).
 - **Q3 RÉGLÉE** (16 déc. 2026, 6 h 04 Toronto) : le mode anonymisé est mesuré comme le reste ; le mode ne change rien à ce qui part.
-- **Q4** Exclure ses propres appareils (recommandé).
-- **Q5** Un réglage « Ne pas compter mon usage » dans Préférences.
+- **Q4 RÉGLÉE** (16 déc. 2026, 6 h 05 Toronto) : Grégoire s'exclut par un réglage visible, le même pour tout le monde (voir Q5).
+- **Q5 RÉGLÉE** (avec Q4) : case « Ne pas compter mon usage » dans Réglages › Préférences, décochée par défaut. Choix technique (supposition) : elle vaut pour l'appareil et le navigateur, en localStorage direct comme les autres réglages d'affichage ; elle ne voyage pas avec le codex. Le module la lit avant chaque envoi.
 - **Q6** La liste des 24 gestes : retirer, ajouter, renommer.
 
 ## 8. Lots de codage (Fable, après validation)
