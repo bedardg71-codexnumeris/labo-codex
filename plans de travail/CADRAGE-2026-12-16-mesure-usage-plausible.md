@@ -109,7 +109,7 @@ Pas de témoin, pas de profil, IP non conservée par Plausible (selon sa documen
 ## 7. Questions à Grégoire (une à la fois)
 
 - **Q1 RÉGLÉE** (16 déc. 2026, 6 h 03 Toronto) : la promesse change aux six endroits du § 6.1 pour « Tes données restent chez toi. Pour améliorer Luciole, l'app compte, sans savoir qui tu es, les écrans ouverts et quelques gestes. » (mesure active par défaut).
-- **Q2** La démo : la mesurer à part (adresses préfixées `/demo/…`), ou l'exclure.
+- **Q2 RÉGLÉE** (16 déc. 2026, 6 h 04 Toronto) : la démo est mesurée à part. Pages sous `/demo/…` (ex. `/demo/etendue/suivi/suivi-groupe`) ; les gestes gardent leur nom et portent l'adresse de la page virtuelle courante, donc le filtre « page commence par /demo » du tableau de bord sépare aussi les gestes (pas de noms doublés).
 - **Q3** Le mode anonymisé : le mesurer comme le reste (recommandé), ou l'exclure.
 - **Q4** Exclure ses propres appareils (recommandé).
 - **Q5** Un réglage « Ne pas compter mon usage » dans Préférences.
