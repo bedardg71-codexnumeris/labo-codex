@@ -50,7 +50,7 @@ Phrase du bilan du groupe : de « 6 maîtrisent, 1 en plateau, 3 en difficulté 
 
 | # | Constat | Issue |
 |---|---|---|
-| a | Les mots du diagnostic (« Difficulté constante », « persistante ») ont été calibrés pour une moyenne ; ils s'appliquent maintenant à UN critère resté sous la maîtrise plusieurs copies de suite. | **À Grégoire** (pédagogie, mots lus) |
+| a | Les mots du diagnostic (« Difficulté constante », « persistante ») ont été calibrés pour une moyenne ; ils s'appliquent maintenant à UN critère resté sous la maîtrise plusieurs copies de suite. | **TRANCHÉ** (Grégoire, 16 déc., 14 h 41, « oui ») : les mots restent tels quels |
 | b | La cible d'intervention nomme encore le premier défi de « Forces et défis » (`diagnostic.principalDefi`), pas le critère de la série de l'IPB. Les deux divergent pour Castor et Gazelle ; Panda a une difficulté sans critère nommé. | **TRANCHÉ** (Grégoire, 16 déc., « Oui ») : avec une série, la cible nomme le critère de l'IPB, avec l'étiquette SOLO que « Forces et défis » lui donne ; sans série (IPB 0), le premier défi comme avant. Codé (second commit). Avant : Castor et Gazelle affichaient « Français écrit », Panda aucun critère. |
 | c | Un critère présent seulement sur une copie ancienne de la fenêtre peut porter une série qui date. | Commenté dans le code ; conséquence de « une copie muette ne rompt pas » |
 | d | `obtenirSeuil('defiSpecifique')` n'est plus lu que par `identifierDefiSpecifique` et `pratique-pan-standards.js`. | Inscrire et continuer (hors lot) |
