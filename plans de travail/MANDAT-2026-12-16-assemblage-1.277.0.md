@@ -2,8 +2,8 @@
 
 Écrit le 16 déc. 2026 vers 4 h 20 (Toronto) par le fil « Assembler la version 1.277.0 » (Opus). Réunion, release et Vitest faits dans le nuage ; le Mac joue le balayage et le verdict sous WebKit.
 
-Nouvelles 1.277 (titre et trois lignes) : PROPOSÉES, à valider par Grégoire avant toute mise en ligne.
-Feu vert de mise en ligne : À CONFIRMER par Grégoire (la section « Lancement », plus bas, le dira).
+Nouvelles 1.277 (titre et trois lignes) : VALIDÉES telles que proposées (Grégoire, 16 déc. 5 h 18, par la carte « Oui, en ligne si vert », dont la raison disait que ce oui valide aussi les Nouvelles).
+Feu vert de mise en ligne : **OUI, en ligne si vert** (Grégoire, 16 déc. 5 h 18 Toronto, carte de décision du fil).
 
 **Le verdict se joue AU PREMIER PLAN de la session, un demi-morceau à la fois, jamais en tâche de fond.** Leçon de la 1.276 : un verdict complet ne tient plus d'un seul redémarrage ; si la garde de mémoire refuse un morceau, pousse le rapport et arrête-toi en le disant (reprise après redémarrage, sommet inchangé).
 
@@ -24,3 +24,7 @@ Contenu, réuni dans le nuage sur `assemblage/1.277.0-2026-12-16` (sommet : le c
 
 6. MISE EN LIGNE, seulement si la section « Lancement » dit OUI et que le verdict est vert (aucun rouge hors base ni hors délégation) : `main` avance EN RAPIDE sur le sommet de la branche d'assemblage (`git push origin assemblage/1.277.0-2026-12-16:main`, jamais de force) ; vérifie que Netlify publie le déploiement de production de ce sha et que `version.json` servi dit 1.277.0 ; écris le RELAIS (`RELAIS.md`) et le rapport final sur `main`. Puis la demande n° 147 : si GitHub ne la marque pas fusionnée, commentaire « réunie dans la 1.277.0 », puis la fermer. Un rouge hors délégation : RIEN ne part, rapport poussé, arrêt.
 ```
+
+## Lancement
+
+16 déc. 2026, 5 h 18 (Toronto) : Grégoire choisit « Oui, en ligne si vert ». La section 6 s'applique. Sommet de lancement : le commit qui ajoute cette section.

@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.277 (16 déc. 2026 : demande n° 147, traces d'apprentissage lot B, réunie à l'assemblage du 16 déc.)
-            // Titre et trois lignes PROPOSÉS par le fil « Assembler la version 1.277.0 », à valider par Grégoire.
+            // Titre et trois lignes proposés par le fil « Assembler la version 1.277.0 », validés par Grégoire le 16 déc. 2026 à 5 h 18 (Toronto) : « Oui, en ligne si vert ».
             version: '1.277',
             couleur: 'vert',
             titre: 'Observer critère par critère, dans toutes les pratiques',
