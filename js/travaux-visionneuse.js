@@ -33,6 +33,8 @@
     const ZOOM_FIT = 'fit'; // Ajuster a la fenetre
     const ZOOM_FIT_WIDTH = 'fit-width';   // Pleine largeur
     const ZOOM_FIT_HEIGHT = 'fit-height'; // Pleine hauteur
+    const ZOOM_FILL_WIDTH = 'fill-width'; // Toute la largeur libre, sans marge (« Optimiser l'espace », 1.278)
+    const MODES_AJUSTES = [ZOOM_FIT, ZOOM_FIT_WIDTH, ZOOM_FIT_HEIGHT, ZOOM_FILL_WIDTH];
 
     /* ===============================
        ETAT DU MODULE
@@ -500,7 +502,7 @@
      * @returns {number} Scale a appliquer
      */
     function calculerZoomEffectif(page) {
-        if (modeZoom !== ZOOM_FIT && modeZoom !== ZOOM_FIT_WIDTH && modeZoom !== ZOOM_FIT_HEIGHT) {
+        if (MODES_AJUSTES.indexOf(modeZoom) === -1) {
             return zoomActuel;
         }
 
@@ -542,7 +544,17 @@
     }
 
     /**
-     * L'échelle des trois modes d'ajustement, pour un document de `largeur` × `hauteur` à l'échelle 1.
+     * Toute la largeur libre pour la copie (1.278) : celle du cadre qui la porte, que la réserve des palettes rangées a
+     * déjà raccourci (`margin` posée par `.disposition-reserve-*`) et dont la barre de défilement, s'il y en a une, est
+     * déjà retranchée. Aucune marge : la copie va d'un bord à l'autre. Sans cadre connu, le calcul de « pleine largeur ».
+     */
+    function _largeurLibre(conteneur) {
+        const cadre = conteneur.querySelector('.travaux-canvas-container');
+        return cadre && cadre.clientWidth > 0 ? cadre.clientWidth : conteneur.clientWidth - _largeurReservee(conteneur);
+    }
+
+    /**
+     * L'échelle des modes d'ajustement, pour un document de `largeur` × `hauteur` à l'échelle 1.
      * La hauteur d'ajustement (`_hauteurAjustement`) ne fait jamais déborder le document en largeur au-delà de ce que
      * le cadre réel faisait déjà.
      */
@@ -550,6 +562,7 @@
         const echelleLargeur = (conteneur.clientWidth - 40 - _largeurReservee(conteneur)) / largeur; // marge
         const echelleCadre = (conteneur.clientHeight - 40) / hauteur;
         const echelleHauteur = Math.max(echelleCadre, Math.min(_hauteurAjustement(conteneur) / hauteur, echelleLargeur));
+        if (modeZoom === ZOOM_FILL_WIDTH) return Math.min(_largeurLibre(conteneur) / largeur, ZOOM_MAX);
         if (modeZoom === ZOOM_FIT_WIDTH) return Math.min(echelleLargeur, ZOOM_MAX);
         if (modeZoom === ZOOM_FIT_HEIGHT) return Math.min(echelleHauteur, ZOOM_MAX);
         return Math.min(echelleLargeur, echelleHauteur, 2.0); // cap a 2x
@@ -568,7 +581,7 @@
      * @returns {number} Scale a appliquer
      */
     function calculerZoomImage(img) {
-        if (modeZoom !== ZOOM_FIT && modeZoom !== ZOOM_FIT_WIDTH && modeZoom !== ZOOM_FIT_HEIGHT) {
+        if (MODES_AJUSTES.indexOf(modeZoom) === -1) {
             return zoomActuel;
         }
 
@@ -818,6 +831,17 @@
         cachePages.clear();
         await reRendrePageActuelle();
         recentrerVue();
+    }
+
+    /**
+     * Toute la largeur libre (1.278, « Optimiser l'espace ») : la copie va du bord de l'écran aux palettes rangées, sans
+     * bande de chaque côté, et montre son haut. Un zoom ou un déplacement fait ensuite à la main reste ce qu'il est.
+     */
+    async function zoomRemplirLargeur() {
+        modeZoom = ZOOM_FILL_WIDTH;
+        cachePages.clear();
+        await reRendrePageActuelle();
+        scrollerEnHaut();
     }
 
     /**
@@ -1549,6 +1573,7 @@
         zoomAjuster: zoomAjuster,
         zoomPleineLargeur: zoomPleineLargeur,
         zoomPleineHauteur: zoomPleineHauteur,
+        zoomRemplirLargeur: zoomRemplirLargeur,
         zoom100: zoom100,
         setZoomManuel: setZoomManuel,
         configurerGestesZoom: configurerGestesZoom,

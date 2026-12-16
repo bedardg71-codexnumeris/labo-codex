@@ -265,6 +265,7 @@
         if (avant.mode === 'fit') await V.zoomAjuster();
         else if (avant.mode === 'fit-width') await V.zoomPleineLargeur();
         else if (avant.mode === 'fit-height') await V.zoomPleineHauteur();
+        else if (avant.mode === 'fill-width') await V.zoomRemplirLargeur();
         else { await V.setZoomManuel(avant.zoom); V.recentrerVue(); }
     }
 
