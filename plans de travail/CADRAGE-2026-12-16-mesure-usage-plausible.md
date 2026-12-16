@@ -130,4 +130,4 @@ Site créé par Grégoire. Plausible propose son extrait : un script `https://pl
 - **M1** `js/mesure-usage.js` (garde d'adresse, table des écrans, liste fermée, envoi) + réécriture `netlify.toml` + bancs Vitest. Aucun appel encore.
 - **M2** Les pages virtuelles (observateur d'écran) et les 24 gestes.
 - **M3** Les mots (Q1), le réglage (Q5) s'il est retenu, la ligne des Nouvelles.
-- Préalable hors code (Grégoire) : site `app.luciole.education` créé dans Plausible, objectifs des 24 événements déclarés dans le tableau de bord (un événement non déclaré est reçu mais n'apparaît pas dans « Objectifs »).
+- Préalable hors code : FAIT le 16 déc. 2026, 7 h 05 (site `app.luciole.education` au forfait Growth, 24 objectifs déclarés par Grégoire ; quatre objectifs créés d'office par Plausible resteront à zéro).
