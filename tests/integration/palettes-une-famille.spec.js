@@ -213,7 +213,7 @@ for (const vp of FORMATS) {
             const m = await page.evaluate(() => {
                 const p = document.getElementById('travaux-palette-tampons');
                 return { compacte: p.classList.contains('tampons-compacte'), largeur: Math.round(p.getBoundingClientRect().width),
-                    noms: p.querySelectorAll('.travaux-autocollant-nom').length, zone: p.querySelector('#travaux-tampons-nom-actif').offsetParent === null };
+                    noms: p.querySelectorAll('.travaux-autocollant-nom').length, zone: document.getElementById('travaux-tampons-nom-actif').getBoundingClientRect().height === 0 };   // 1.278 : enfant de `body`
             });
             expect(m.compacte).toBe(false);
             expect(m.largeur).toBe(200);
@@ -229,7 +229,7 @@ for (const vp of FORMATS) {
             await page.evaluate(() => document.querySelector('#travaux-palette-tampons .palette-bouton-version').click());
             const lire = () => page.evaluate(() => {
                 const p = document.getElementById('travaux-palette-tampons');
-                const z = p.querySelector('#travaux-tampons-nom-actif');
+                const z = document.getElementById('travaux-tampons-nom-actif');
                 const rp = p.getBoundingClientRect(), rz = z.getBoundingClientRect();
                 const sous = document.elementFromPoint(rz.left + 4, rz.top + rz.height / 2);
                 return {
@@ -273,7 +273,7 @@ test.describe('§ 3 — le nom du tampon passe en texte', () => {
             const t = p.querySelector('.travaux-autocollant-item[data-action="travauxOutils.setAutocollantActif"]');
             t.querySelector('.travaux-autocollant-nom').textContent = '<img src=x data-piege="1">Soupçon';
             t.click();
-            const z = p.querySelector('#travaux-tampons-nom-actif');
+            const z = document.getElementById('travaux-tampons-nom-actif');
             return { texte: z.textContent, piege: !!z.querySelector('[data-piege]') };
         });
         expect(m).toEqual({ texte: '<img src=x data-piege="1">Soupçon', piege: false });

@@ -21547,9 +21547,8 @@ body.planif-plein-ecran-actif #planif-guide-panel {
    qu'on retrouve en y revenant.
    ↻ 16 déc. 2026 (1.278, demande de Grégoire après un essai iPad) : le nom est fixé AU BAS DE L'ÉCRAN, plus au bas de la
    palette. Mesuré à 1 180 × 820 : la palette descend jusqu'à 1 000 px quand la page n'est pas défilée, et la ligne collée
-   à son bas (965-999) sortait de l'écran. `position: fixed` avec `left` et `right` laissés à `auto` : la ligne garde,
-   en largeur, la place qu'elle aurait dans la palette (elle la suit quand on la déplace) ; seul le bas est fixé. Elle
-   reste une enfant de la palette : repliée, fermée ou cachée en Évaluer, la ligne part avec elle. */
+   à son bas (965-999) sortait de l'écran. La ligne est une enfant de `body` (sur l'iPad, la palette qui défile rogne une
+   enfant fixée) : `_placerNomTampon` (travaux-outils.js) la montre (`.visible`) et pose son `left` sous la palette. */
 #travaux-palette-tampons.tampons-compacte {
     width: 188px !important;
     min-width: 188px;
@@ -21570,10 +21569,10 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 #travaux-palette-tampons.tampons-compacte .palette-flottante-contenu {
     padding-bottom: 54px;
 }
-#travaux-palette-tampons.tampons-compacte .tampons-nom-actif {
+.tampons-nom-actif.visible {
     position: fixed;
     bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    z-index: 2;
+    z-index: 85; /* au-dessus des palettes (80), sous les fenêtres et les bandeaux */
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -21592,14 +21591,17 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 /* Un bandeau fixé au bas de l'écran (anonymisation, démo ; 35 px sur une ligne) : la ligne se pose au-dessus. */
-body:has(.bandeau-anonymisation:not(.u-hide), .bandeau-demo:not(.u-hide)) #travaux-palette-tampons.tampons-compacte .tampons-nom-actif {
+body:has(.bandeau-anonymisation:not(.u-hide), .bandeau-demo:not(.u-hide)) .tampons-nom-actif.visible {
     bottom: calc(46px + env(safe-area-inset-bottom, 0px));
 }
-.mode-clair #travaux-palette-tampons.tampons-compacte .tampons-nom-actif {
+.mode-clair .tampons-nom-actif.visible {
     background: var(--bleu-pale); /* le fond de la palette en clair (.mode-clair .palette-flottante) */
 }
-#travaux-palette-tampons.tampons-compacte .tampons-nom-actif.tampon-choisi {
+.tampons-nom-actif.tampon-choisi {
     color: var(--texte-principal);
+}
+@media print {
+    .tampons-nom-actif.visible { display: none; }
 }
 
 /* --- Modal revision export --- */

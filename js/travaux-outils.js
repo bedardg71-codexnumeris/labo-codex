@@ -514,6 +514,7 @@
 
         if (palette) {
             palette.remove();
+            _placerNomTampon();
             paletteAutoVisible = false;
             majEtatBtnToggle('btn-toggle-tampons', false);
             return;
@@ -536,10 +537,9 @@
         html += '</div></div>';
 
         // Contenu (réutilise la fonction partagée). La compacte (consigne du 2 nov. 2026, § 3) ne montre que les icônes :
-        // le nom du tampon touché paraît sur des lignes réservées, fixées au bas de l'écran depuis la 1.278 (styles.css).
+        // le nom du tampon touché paraît sur des lignes réservées, au bas de l'écran depuis la 1.278 (`_suivreNomTampon`).
         html += '<div class="palette-flottante-contenu" id="travaux-tampons-contenu">';
         html += genererContenuTampons();
-        html += '<p class="tampons-nom-actif" id="travaux-tampons-nom-actif" aria-live="polite">' + echapperHtml(TEXTE_AUCUN_TAMPON_ACTIF) + '</p>';
         html += '</div>';
 
         palette.innerHTML = html;
@@ -557,6 +557,7 @@
         }
         appliquerVersionPalette('travaux-palette-tampons');
         if (typeof travauxDisposition !== 'undefined') travauxDisposition.reappliquer('annoter');
+        _suivreNomTampon(palette);
         _afficherNomTamponActif();
         majEtatBtnToggle('btn-toggle-tampons', true);
     }
@@ -578,6 +579,7 @@
         majEtatBtnToggle('btn-toggle-tampons', false);
         const palette = document.getElementById('travaux-palette-tampons');
         if (palette) palette.remove();
+        _placerNomTampon();
     }
 
     // Charger les tampons personnalises puis precharger
@@ -2026,6 +2028,55 @@
         const tuile = document.querySelector('#travaux-palette-tampons .travaux-autocollant-item.actif .travaux-autocollant-nom');
         zone.textContent = tuile ? tuile.textContent : TEXTE_AUCUN_TAMPON_ACTIF;
         zone.classList.toggle('tampon-choisi', !!tuile);
+        _placerNomTampon();
+    }
+
+    // LE NOM DU TAMPON, AU BAS DE L'ÉCRAN (1.278, demande de Grégoire du 16 déc. 2026). La ligne est une enfant de
+    // `body`, pas de la palette : sur l'iPad, une enfant en `position: fixed` d'une palette qui défile est rognée par
+    // elle (vu par Grégoire sur l'aperçu de la PR 151 : aucune ligne à l'écran ; Chromium, lui, la montrait).
+    let _observateursNomTampon = null;
+
+    /** Montre la ligne quand la palette Tampons est là, compacte et dépliée ; la range sous elle, en largeur. */
+    function _placerNomTampon() {
+        const zone = document.getElementById('travaux-tampons-nom-actif');
+        if (!zone) return;
+        const palette = document.getElementById('travaux-palette-tampons');
+        if (!palette) {   // la palette fermée : la ligne part avec elle
+            if (_observateursNomTampon) _observateursNomTampon.forEach((o) => o.disconnect());
+            _observateursNomTampon = null;
+            window.removeEventListener('resize', _placerNomTampon);
+            zone.remove();
+            return;
+        }
+        const r = palette.getBoundingClientRect();
+        const montrer = r.height > 0 && palette.classList.contains('tampons-compacte') && !palette.classList.contains('replie');
+        zone.classList.toggle('visible', montrer);
+        if (montrer) zone.style.left = Math.round(r.left + 9) + 'px';
+    }
+
+    /** Crée la ligne et la tient à jour : version, repli, déplacement, palette cachée (Évaluer, autre page) ou retirée. */
+    function _suivreNomTampon(palette) {
+        let zone = document.getElementById('travaux-tampons-nom-actif');
+        if (!zone) {
+            zone = document.createElement('p');
+            zone.id = 'travaux-tampons-nom-actif';
+            zone.className = 'tampons-nom-actif';
+            zone.setAttribute('aria-live', 'polite');
+            zone.textContent = TEXTE_AUCUN_TAMPON_ACTIF;
+            document.body.appendChild(zone);
+        }
+        if (_observateursNomTampon) _observateursNomTampon.forEach((o) => o.disconnect());
+        _observateursNomTampon = [];
+        const attributs = new MutationObserver(_placerNomTampon);
+        attributs.observe(palette, { attributes: true, attributeFilter: ['class', 'style'] });
+        _observateursNomTampon.push(attributs);
+        if (typeof ResizeObserver === 'function') {   // cachée par un ancêtre ou retirée : sa taille tombe à zéro
+            const taille = new ResizeObserver(() => _placerNomTampon());
+            taille.observe(palette);
+            _observateursNomTampon.push(taille);
+        }
+        window.addEventListener('resize', _placerNomTampon);
+        _placerNomTampon();
     }
 
     /**

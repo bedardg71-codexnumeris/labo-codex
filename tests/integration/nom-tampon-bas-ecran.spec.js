@@ -6,6 +6,8 @@ import { ouvrirCopie, attendre } from './harness/banc-copie-annotation.js';
 // sinon il faut défiler la palette. » Mesuré avant : à 1 180 × 820, la palette Tampons descend sous le bas de l'écran
 // tant que la page n'est pas défilée, et la ligne collée à son bas sortait de l'écran avec elle.
 // Tampons seulement (son choix) : la ligne de Codes reste sous sa grille.
+// ↻ Même jour, après son essai de l'aperçu sur l'iPad : la ligne, enfant de la palette, n'y paraissait pas du tout (une
+// palette qui défile rogne son enfant fixée sous Safari ; Chromium la montrait). Elle est une enfant de `body`.
 
 test.use({ viewport: { width: 1180, height: 820 } });
 
@@ -115,4 +117,28 @@ test('la palette déplacée : la ligne la suit en largeur ; étendue ou repliée
     expect((await lire(page)).affichee).toBe(true);
     await page.evaluate(() => document.querySelector('#travaux-palette-tampons .palette-bouton-version').click());
     expect((await lire(page)).affichee).toBe(false);
+});
+
+test('la ligne est une enfant de `body` (l’iPad rogne une enfant fixée de la palette) ; palette cachée ou fermée, elle part', async ({ page }) => {
+    await ouvrirTamponsCompacte(page);
+    const etat = () => page.evaluate(() => {
+        const z = document.getElementById('travaux-tampons-nom-actif');
+        return z ? { parent: z.parentElement.tagName, affichee: z.getBoundingClientRect().height > 0 } : null;
+    });
+    expect(await etat()).toEqual({ parent: 'BODY', affichee: true });
+
+    // En Évaluer, les palettes d'Annoter sont cachées : la ligne aussi. De retour en Annoter : elle revient.
+    await page.evaluate(() => window.travauxUI.basculerMode('evaluer'));
+    await page.waitForFunction(() => window.travauxUI.getModeCourant() === 'evaluer');
+    await expect.poll(async () => (await etat())?.affichee ?? false).toBe(false);
+    await page.evaluate(() => window.travauxUI.basculerMode('annoter'));
+    await page.waitForFunction(() => window.travauxUI.getModeCourant() === 'annoter');
+    await expect.poll(async () => (await etat())?.affichee ?? false).toBe(true);
+
+    // La palette fermée : plus de ligne dans la page. Rouverte : une seule.
+    await page.evaluate(() => window.travauxOutils.togglePaletteAutocollants());
+    expect(await etat()).toBeNull();
+    await page.evaluate(() => window.travauxOutils.togglePaletteAutocollants());
+    await attendre(page, 200);
+    expect(await page.evaluate(() => document.querySelectorAll('.tampons-nom-actif').length)).toBe(1);
 });
