@@ -170,3 +170,10 @@ Grégoire : garder le filet ; supprimer les codex devenus inutiles est aussi une
 ### Placement (16 déc., 8 h 22)
 
 Choix de Grégoire : les textes (phrase de l'aide, « Qui est responsable », phrase du codex à part) entrent dans la 1.278 avec la promesse Plausible ; le mode anonymisé vérifié, le bouton de l'ancienne adresse et les en-têtes forment un lot ultérieur. Consigne des textes : `/mnt/project-files/securite/TEXTES-SECURITE-POUR-1.278.md`.
+
+### Lecture sur le Mac (16 déc., ~10 h, après la mise en ligne de la 1.277)
+
+Requêtes faites dans Chrome depuis `https://app.luciole.education/version.json` (l'app n'a pas été ouverte), sur `/`, `/js/main.js` et `/version.json` :
+- [Établi] **Aucun en-tête de sécurité** n'est servi, ni par Netlify ni par Cloudflare : pas de CSP en en-tête, pas de HSTS, pas de `X-Frame-Options`, pas de `Referrer-Policy`, pas de `X-Content-Type-Options`. Seuls `cache-control`, `server: cloudflare`, `cf-ray` et `x-nf-request-id` passent. L'encadrement (§2.C) n'est donc fermé par rien d'autre que le passage par Access.
+- [Établi] **Cloudflare réécrit le HTML et injecte un script.** La protection des courriels (« Email Obfuscation », Scrape Shield) est active : la page servie contient `<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js">`, placé avant `version.js`, et des liens `cdn-cgi/l/email-protection`. Ce script n'est pas dans le dépôt. Servi sur la même origine, il passe la CSP `script-src 'self'`. Il est sans doute bénin, mais c'est exactement la voie du §2.A : du code que l'exploitant ajoute et que personne ne relit, avec les pleins droits de Luciole. Aucune trace de Web Analytics, de Zaraz ni de Rocket Loader (`data-cfasync` vient du script de courriels).
+- Recommandation : désactiver « Email Obfuscation » sur les zones `luciole.education` et `codexnumeris.org` (réglage de compte : accord de Grégoire requis), puis vérifier que la page servie ne contient plus `cdn-cgi`.
