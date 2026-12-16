@@ -138,3 +138,16 @@ Chaque ligne dit quelle voie elle ferme et ce qu'elle **ne** ferme pas.
 
 - ⚠ « renseignements personnels », jamais « documents personnels » : dans la loi, un document personnel de l'employé échappe aux obligations de l'établissement.
 - ⚠ Le cadrage Plausible (branche `plan/cadrage-plausible-1.278`) change déjà la promesse « rien n'est envoyé » à six endroits : à coder ensemble pour éviter deux versions de la même phrase.
+
+### Décisions sur les protections du §4 (16 déc., 7 h 22-7 h 25)
+
+| N° | Protection | Décision |
+|---|---|---|
+| 1, 3, 5, 9 | Corriger `SECURITY.md`, vérifier Cloudflare et Netlify, en-têtes de sécurité, mesurer les suppressions | Techniques : tranchées par Claude, résultat rapporté |
+| 2 | Phrase de l'aide | Validée (ci-dessus) |
+| 4 | Fiche de bonnes pratiques | Portée par la réponse « Qui est responsable » (ci-dessus) |
+| 7 | Mode anonymisé comme « mode pour les IA » | **Oui** : vérifier tous les écrans, puis le présenter dans l'aide |
+| 8 | Vider l'ancienne adresse | **Oui** : bouton à l'ancienne adresse après vérification que le codex est emporté ; renouvellement automatique de `codexnumeris.org` |
+| 10 | Codex chiffré | Mis de côté |
+| 11 | Base chiffrée | Mise de côté (FileVault couvre l'essentiel) |
+| 12 | Code servi vérifiable | Niveau modeste seulement (double authentification, aucune injection par Cloudflare) ; empreintes ou app signée gardées en réserve |
