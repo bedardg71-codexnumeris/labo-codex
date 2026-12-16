@@ -400,8 +400,14 @@ function _apercuTampon(nom, src, description) {
     return null;
 }
 
-/** Les catégories dans l'ordre de la palette, puis celles qu'elle ne connaît pas (un import). */
-function _rangerParCategorie(items, categorieDe) {
+/**
+ * Les catégories dans l'ordre de la palette, puis celles qu'elle ne connaît pas (un import).
+ * 16 déc. 2026 (Grégoire) — DANS une catégorie, les tampons par ordre alphabétique de leur nom, en français
+ * (« Déduction » avant « Identification », « Inférence » entre « Identification » et « Interprétation ») ;
+ * à nom égal, l'ordre reçu. Seule la fenêtre trie : l'ordre de la palette d'Annoter (`ordreAutocollants_*`,
+ * réglé à la main) et celui de la bibliothèque enregistrée ne sont pas touchés.
+ */
+function _rangerParCategorie(items, categorieDe, nomDe) {
     var ordre = (typeof travauxOutils !== 'undefined' && travauxOutils.obtenirOrdreCategories)
         ? travauxOutils.obtenirOrdreCategories().slice() : [];
     items.forEach(function(it) {
@@ -409,8 +415,13 @@ function _rangerParCategorie(items, categorieDe) {
         if (ordre.indexOf(cat) < 0) ordre.push(cat);
     });
     var rang = function(it) { return ordre.indexOf(categorieDe(it)); };
+    var nom = function(it) { return String((nomDe ? nomDe(it) : it.nom) || ''); };
     return items.map(function(it, i) { return { it: it, i: i }; })
-        .sort(function(a, b) { return (rang(a.it) - rang(b.it)) || (a.i - b.i); })
+        .sort(function(a, b) {
+            return (rang(a.it) - rang(b.it))
+                || nom(a.it).localeCompare(nom(b.it), 'fr', { sensitivity: 'base', numeric: true })
+                || (a.i - b.i);
+        })
         .map(function(x) { return x.it; });
 }
 
@@ -457,7 +468,7 @@ function preparerDonneesBibliothequeTampons() {
         menusGroupe[nom] = menu;
     });
 
-    var biblio = _rangerParCategorie(biblioItems, function(t) { return t.categorie || 'observations'; });
+    var biblio = _rangerParCategorie(biblioItems, function(t) { return t.categorie || 'observations'; }, function(t) { return t.nom || 'Sans titre'; });
     var rangeesBibliotheque = biblio.map(function(item) {
         var nom = item.nom || 'Sans titre';
         var meta = item.metadata_cc || {};
