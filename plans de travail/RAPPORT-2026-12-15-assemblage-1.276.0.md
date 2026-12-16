@@ -348,3 +348,11 @@ Rouge 2 / 2 au verdict (vert au second essai à la passe précédente). Rejoué 
 ## W5. État
 
 **Rien n'est parti** : `origin/main` = `3aa94b7f7`. Aucun banc retouché, aucune inscription à la base. Demandes n° 144 à 146 ouvertes. Pour la prochaine passe : régler le § W2 (code ou banc, à trancher), inscrire le § W3 à la base ; le verdict se rejoue alors de zéro (2 h 35 ce soir).
+
+---
+
+# Passe de 21 h 45 : après `82d34c770` (le défilement ne remonte plus de 32 px), verdict complet relancé de zéro
+
+- `82d34c770` reçu du nuage pendant l'écriture du § W. Rejoués sur `163da356a` : `chaines-etapes-1149-lot-3b`, `icone-i`, `planif-menu-vue` : **49 verts sur 49**. Le § W2 est réglé.
+- § W3, règle 18 cas 1 : « un tampon de catégorie masquée ou inconnue ne sort pas à l'enregistrement » inscrit aux intermittentes de `scripts/playwright-baseline.json` (`_note20261215`), dans le commit de ce paragraphe. Vitest après l'inscription : 14 507 / 14 507.
+- Le verdict complet se rejoue sur le sommet de ce commit. La mise en ligne n'est pas faite par la session sans un mot de Grégoire : son feu vert de 18 h 49 nommait `a62490192`.
