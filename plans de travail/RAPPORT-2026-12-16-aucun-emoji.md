@@ -33,7 +33,10 @@ Le relevé lit ce que l'écran lira : les chaînes et les gabarits des scripts (
 | ❌ ✅ ⚠️ | boîtes `alert` et `confirm` (grilles, cartouches, pratiques, captures, codex) | retirés, le texte reste |
 | 📁 📦 📝 📋 ✏️ 🗑️ 💾 🔄 📄 ➕ 💬 | devant un titre ou un mot de bouton | retirés (➕ devient « + », 💬 devient « commentaire ») |
 
-## Suppositions à confirmer (Grégoire)
+## Suppositions confirmées par Grégoire
+
+**Validé le 16 déc. 2026 à 9 h 57 (Toronto)** : les cinq dessins neufs, « le badge cible » et l'étoile « ★ » des jetons.
+Symboles à présentation texte (8 h 26) : seuls ceux qu'il voit en emoji sur l'iPad seront remplacés, un à un.
 
 1. **Cinq dessins neufs** dans `icons/luciole/` : document, image, cible, lecture, pause. Tracés aux
    normes de la maison (grille de 24, trait de 2), mais pas arrêtés avec toi.

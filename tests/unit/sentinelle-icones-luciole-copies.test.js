@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 // intégrés le 12 déc. ; processus et echelle ajoutés le 12 déc. pour l'accueil de
 // l'orthopédagogie, décision 3.1). Trois gardes :
 // 16 déc. 2026 : cinq dessins s'ajoutent pour remplacer des emoji (document, image, cible,
-// lecture, pause) ; proposés à Grégoire, pas encore arrêtés avec lui.
+// lecture, pause), validés par Grégoire le 16 déc. à 9 h 57.
 //   1. les 68 fichiers de icons/luciole/ suivent les normes arrêtées : grille 24 × 24,
 //      trait de 2, bouts et angles arrondis, aucune couleur dans le fichier (currentColor) ;
 //   2. chaque copie base64 d'un masque (accueil, en-tête, aide) est le fichier source à
