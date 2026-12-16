@@ -38,7 +38,7 @@
 - [Supposé] Cloudflare déchiffre le trafic (il est mandataire inverse et porte Access). Il peut donc lire et réécrire chaque réponse. Certaines fonctions de Cloudflare injectent des scripts (Web Analytics automatique, Rocket Loader, Zaraz, masquage des courriels). La CSP de `index.html` bloquerait un script injecté en ligne ou venu d'un autre domaine, sauf si l'injection réécrit aussi la balise. [À vérifier] dans le tableau de bord, zone `luciole.education` et ancienne zone.
 - [Supposé] Netlify, Cloudflare et le registraire voient les requêtes : adresse IP, heure, courriel d'Access, pages chargées. **Ils ne voient pas le contenu d'IndexedDB**, puisque l'app ne l'envoie pas.
 - [Supposé] La chaîne GitHub → Netlify : quiconque pousse sur `main` (Grégoire, une session Claude, un jeton volé) change le code de tous les utilisateurs. Les aperçus de PR (`deploy-preview-N--…netlify.app`) sont publics, hors d'Access (`netlify.toml`, commentaire du 1er sept.). [À vérifier] si Netlify construit les aperçus des PR venues d'un fork du dépôt public, et si l'authentification à deux facteurs est active sur GitHub, Netlify, Cloudflare et chez le registraire.
-- **Script d'audience (Plausible, en cadrage)** : le cadrage n'est pas dans le dépôt ; je raisonne sur le principe. Chargé depuis `plausible.io`, il faudrait ouvrir la CSP (`script-src` et `connect-src` vers ce domaine). Ce script aurait alors les pleins droits de Luciole, et son exploitant pourrait le changer sans que le dépôt change. [Supposé] Il n'envoie par défaut que l'adresse de la page, le référent et la taille d'écran ; l'app ne met aucun nom dans l'adresse [Établi : la seule lecture de `location.search` est `js/adresse-luciole.js:49-52`, pour le bandeau de migration].
+- **Script d'audience (Plausible, en cadrage)** : le cadrage du 16 déc. (branche `plan/cadrage-plausible-1.278`, non lu en détail ici) retient un module maison `js/mesure-usage.js`, sans script externe, qui envoie à `/lc/e` sur la même origine, relayé par Netlify vers Plausible. Ce montage évite le pire (un code tiers avec les pleins droits de Luciole) et laisse la CSP intacte. [Supposé] Le risque restant tient à ce que le module envoie : il doit rester une liste fermée d'écrans et de gestes, sans nom ni identifiant dans l'adresse. L'app ne met aujourd'hui aucun nom dans l'adresse [Établi : la seule lecture de `location.search` est `js/adresse-luciole.js:49-52`, pour le bandeau de migration].
 - [Supposé] **Ancienne adresse** : `app.codexnumeris.org` et `app.luciole.education` sont deux origines. Les données laissées à l'ancienne adresse y restent. Si le domaine `codexnumeris.org` expirait ou si le sous-domaine `app` pointait un jour ailleurs, celui qui y servirait du code lirait ce qui reste dans les navigateurs qui ne l'ont pas vidé. Même raisonnement pour un aperçu Netlify où un enseignant aurait saisi de vraies données.
 
 ### 2.B Une extension ou une IA qui pilote le navigateur
@@ -75,7 +75,7 @@ C'est la voie la plus neuve et, à mon avis, la plus probable aujourd'hui, parce
 
 1. `SECURITY.md` §6 et §8 annoncent des en-têtes (CSP, HSTS, etc.) dans `netlify.toml`. Ils n'y sont pas. La CSP existe, mais en `<meta>`.
 2. `MODELE-MENACES.md` §3.6 cite une CSP sans le hachage ni `file:` ; celle de `index.html:10` a changé depuis.
-3. L'aide (`index.html:11300`) dit : « Luciole ne les envoie nulle part, et personne d'autre ne peut les consulter. » La première moitié est exacte. La seconde ne l'est plus dès qu'une extension ou un agent est dans le navigateur. Formulation à revoir avec Grégoire (proposition au §4, n° 2).
+3. L'aide (`index.html:11300`, sur `main`) dit : « Luciole ne les envoie nulle part, et personne d'autre ne peut les consulter. » La première moitié est exacte. La seconde ne l'est plus dès qu'une extension ou un agent est dans le navigateur. Formulation à revoir avec Grégoire (proposition au §4, n° 2), en accord avec la promesse déjà changée pour Plausible le 16 déc.
 
 ---
 
@@ -93,7 +93,7 @@ Chaque ligne dit quelle voie elle ferme et ce qu'elle **ne** ferme pas.
 ### Effort moyen (un lot)
 
 5. **En-têtes de sécurité dans `netlify.toml`** : CSP en en-tête avec `frame-ancestors 'none'`, `base-uri 'none'`, `form-action 'self'`, `object-src 'none'` ; `X-Frame-Options: DENY` ; `Referrer-Policy: no-referrer` ; `Permissions-Policy` restrictive ; HSTS (ou côté Cloudflare). Ferme : l'encadrement (2.C). Ne ferme pas : l'exploitant (2.A), les extensions (2.B). Risque : une CSP en en-tête plus stricte que la `<meta>` peut casser un écran ; verdict WebKit requis.
-6. **Plausible sans ouvrir la porte** : soit aucune analyse côté page (journaux de Cloudflare ou de Netlify, rien dans le navigateur), soit le script de Plausible **copié dans le dépôt** (relu, versionné, même origine) avec `connect-src` limité à l'adresse d'envoi. Ferme : 2.A pour ce script. C'est une décision de Grégoire.
+6. **Plausible sans ouvrir la porte** : le montage retenu par le cadrage du 16 déc. (module maison, relais sur la même origine) va déjà dans ce sens. À garder : aucun script de `plausible.io`, aucune ouverture de `connect-src` sauf repli décidé, et un essai qui refuse tout envoi portant un nom ou un numéro d'élève. Ferme : 2.A pour ce volet.
 7. **Vérifier le mode anonymisé de bout en bout** et le présenter comme le « mode pour les IA ». Ferme : la lecture de l'écran par un agent (2.B). Ne ferme pas : une extension qui lit IndexedDB, ni l'export.
 8. **Purger l'ancienne adresse** une fois la migration faite (un bouton à l'ancienne adresse qui vide l'espace après avoir vérifié que le codex a été emporté), et garder le domaine. Ferme : le risque de reprise de domaine (2.A).
 9. **Mesurer les autres suppressions** (élève, trimestre, corbeille) : passent-elles toutes par un codex à part ou une corbeille ? Viser la résilience (on peut revenir en arrière) plutôt que des barrières qu'un agent franchit.
@@ -111,11 +111,9 @@ Chaque ligne dit quelle voie elle ferme et ce qu'elle **ne** ferme pas.
 - Les en-têtes réellement servis par Cloudflare et Access (aucune lecture possible depuis le nuage).
 - Le comportement exact des agents de navigation face aux dialogues natifs (`confirm`, `prompt`) : il varie d'un produit à l'autre et change vite.
 - La couverture complète du mode anonymisé.
-- Le cadrage de Plausible, absent du dépôt.
 
 ## 6. Questions pour Grégoire (posées une à la fois dans le fil)
 
 1. Quel cas te préoccupe le plus : l'IA ou l'extension que l'enseignant **invite lui-même** dans son navigateur, ou l'acteur qui agit **à son insu** (exploitant, script tiers) ?
-2. Le script d'audience : es-tu prêt à y renoncer côté page au profit des journaux du serveur, ou tiens-tu aux mesures que seul un script donne ?
-3. Le chiffrement du codex par mot de passe : acceptable pour toi le risque d'un codex perdu par oubli du mot de passe ?
-4. La phrase de l'aide (§4, n° 2) : la reformuler maintenant, avant toute protection codée ?
+2. Le chiffrement du codex par mot de passe : acceptable pour toi le risque d'un codex perdu par oubli du mot de passe ?
+3. La phrase de l'aide (§4, n° 2) : la reformuler maintenant, avant toute protection codée ?
