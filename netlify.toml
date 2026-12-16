@@ -57,6 +57,18 @@
   force = true
 
 # ============================================================================
+# ESSAI JETABLE (16 déc. 2026, PR brouillon, JAMAIS À FUSIONNER) : le relais à la
+# même origine voulu pour Plausible passe-t-il, et Netlify transmet-il l'IP du
+# client (X-Forwarded-For) ? Un service d'écho renvoie la requête qu'il reçoit.
+# ============================================================================
+
+[[redirects]]
+  from = "/lc/echo"
+  to = "https://httpbin.org/anything"
+  status = 200
+  force = true
+
+# ============================================================================
 # Headers de cache — évite que les navigateurs (Safari iPad en particulier)
 # servent des versions périmées après un déploiement.
 #
