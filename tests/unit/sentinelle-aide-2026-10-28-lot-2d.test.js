@@ -192,11 +192,12 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         // Toronto ; plans de travail/TEXTES-2026-12-16-traces-lot-C.md) : nom égal (`cleCritere`), SOLO et pondération lus ici.
         expect(lire('js', 'pratiques', 'objet-suivi.js')).toMatch(/defis: de\(ETATS\.DEFI\)\.sort\(\(a, b\) => \(rang\(a\) - rang\(b\)\) \|\| parPoids\(a, b\) \|\| parNom\(a, b\)\)/);
         const defi = Math.round(parseFloat(lire('js', 'interpretation-config.js').match(/\bdefiSpecifique:\s*([0-9.]+)/)[1]) * 100);
-        const champ = doc.getElementById('v2-seuil-defi');
-        expect(champ.getAttribute('value')).toBeNull();   // 30 oct. 2026 : le défaut se lit à la source, le champ n'en porte plus de copie
+        // ↻ 1.278 (16 déc. 2026, décision de Grégoire, « voie 2 ») : le champ « Seuil de défi spécifique » est retiré ;
+        // l'IPB compare au seuil de maîtrise de l'échelle, et l'entrée le dit.
+        expect(doc.getElementById('v2-seuil-defi')).toBeNull();
         const t = texteDe('grille-depistage');
-        // ↻ 27 nov. 2026 (fiche 7 du lot « Suivi ») : le seuil de défi part du seuil de maîtrise de l'échelle ; les bornes restent celles du champ.
-        expect(t).toContain(`« Seuil de défi spécifique » (au départ, le seuil de maîtrise de ton échelle, de ${champ.getAttribute('min')} à ${champ.getAttribute('max')} %`);
+        expect(t).toContain('il compare leur score au seuil de maîtrise de ton échelle');
+        expect(t).not.toContain('Seuil de défi spécifique');
         expect(t).not.toContain(`(${defi} % par défaut`);
         expect(calculs).toMatch(/grille\.criteres\.forEach\(\(c\) => \{ if \(c && c\.nom && !parCle\.has\(window\.cleCritere\(c\.nom\)\)\) parCle\.set\(window\.cleCritere\(c\.nom\), c\); \}\);/);
         expect(t).toContain('Les forces et les défis se lisent sur tous les critères du cours, pas seulement sur ceux de cette grille');

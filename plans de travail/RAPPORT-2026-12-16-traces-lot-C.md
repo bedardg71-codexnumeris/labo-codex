@@ -87,3 +87,15 @@ Dans le même esprit, le parcours « Je regarde » : sa fiche d'intervention coc
 
 Grégoire a validé en bloc C-T1 à C-T26, C-P1, C-A1 à C-A4 et la ligne des Nouvelles. Appliqués : la bulle 6 de « Je regarde » (`js/parcours-lire-ta-classe.js`) et quatre passages de l'Aide (`index.html`). Bancs mis à jour : `sentinelle-parcours-lire-ta-classe-2026-11-22` (retouche C-P1), `aides-seuil-de-defi-2026-11-27`, `sentinelle-aide-2026-10-28-lot-2c-bis`. Reste : C-A5 (passage de la grille de dépistage, à réécrire avec lui) et la ligne des Nouvelles, pour l'assemblage.
 
+## QD3 faite : le réglage « Seuil de défi spécifique » est retiré (16 déc., 13 h 09, Toronto, « voie 2 »)
+
+**Mesure qui a précédé (démo, 10 élèves avec un IPB).** Au seuil actuel (seuil de maîtrise, 75 %) : 6 « Maîtrise acquise », 2 « Difficulté persistante », 1 « Plateau », 1 « Difficulté récente ». Au seuil minimal de réussite (65 %, « voie 3 ») : 10 « Maîtrise acquise », plus personne de signalé. Grégoire a retenu la voie 2.
+
+**Ce qui change.** Le seuil de défi, que seul l'IPB lit encore, est le seuil de maîtrise de l'échelle (70 % sans seuil de maîtrise). Retirés : le champ de Labo → Observation et son aide, son infobulle, `sauvegarderSeuilDefiV2`, `defiEstUnChoix`, le « 70 » du bouton « Remettre les valeurs par défaut (3 · 10 · 5) ». L'Aide dit « sous le seuil de maîtrise de ton échelle » (IPB) et « il compare leur score au seuil de maîtrise de ton échelle » (grille de dépistage, fin de C-A5).
+
+**Source et stock.** La source est tarie. Le stock reste : chez qui avait tapé une valeur, `defiSpecifique` et `defiSpecifiqueChoisi` demeurent dans `seuilsInterpretation`, non lus ; rien n'est réécrit. Effet pour ces personnes : leur IPB se compare maintenant au seuil de maîtrise de leur échelle, plus à leur valeur. Combien sont-elles : non mesurable d'ici.
+
+**Non touché.** `pratique-pan-standards.js` garde sa lecture de `defiSpecifique` par son propre `_obtenirSeuil` (un ancien diagnostic par moyennes, sans effet relevé à l'écran) : inscrit ici, hors du lot. La vraie suite, à cadrer : faire lire l'objet suivi à l'IPB (il lit encore une moyenne pondérée).
+
+**Essais.** Vitest 14 577 verts sur 14 578 (rouge attendu : sentinelle-825). Chrome : `tableau-bord-906` (phrases relevées à 0,75, le banc ne fixe plus 0,70), `seuils-une-source` et `profil-745` (P de Loyal : 65,3), `parcours-1-et-2`, `profil-871`, `parcours-je-regarde`, `parcours-fleches`, `noms-demo-totems` verts.
+

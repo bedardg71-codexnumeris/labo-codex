@@ -225,7 +225,10 @@ describe('Aide — les chiffres qu\'elle cite sont ceux du code', () => {
         // ↻ 27 nov. 2026 (fiches 2 et 7 du lot « Suivi ») : le seuil de défi part du seuil de maîtrise de l'échelle ; 70 % n'est
         // plus que le repli sans seuil de maîtrise, et l'aide ne l'annonce plus.
         expect(pct).toBe(70);
-        expect(AIDE_DECODEE).toContain('(au départ, le seuil de maîtrise de ton échelle)');
+        // ↻ 1.278 (16 déc. 2026, décision de Grégoire) : le réglage « Seuil de défi spécifique » est retiré ; l'aide dit le seuil
+        // de maîtrise de l'échelle, sans parenthèse.
+        expect(AIDE_DECODEE).toContain('dont le score est sous le seuil de maîtrise de ton échelle');
+        expect(AIDE_DECODEE).not.toContain('Seuil de défi spécifique');
         expect(AIDE_DECODEE).not.toContain(`(${pct} % par défaut)`);
     });
 });

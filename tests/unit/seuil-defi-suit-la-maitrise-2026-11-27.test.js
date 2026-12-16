@@ -10,6 +10,12 @@
  *   cd tests && npx vitest run unit/seuil-defi-suit-la-maitrise-2026-11-27.test.js
  *
  * Break-test (27 nov. 2026) : sur le code d'avant, A1, A3, B1 à B5, C et D sont rouges.
+ *
+ * ↻ 1.278 (lot C des traces ; décision de Grégoire du 16 déc. 2026, 13 h 09, Toronto, « voie 2 ») — LE RÉGLAGE EST RETIRÉ.
+ * Le seuil de défi, que seul l'indice de persistance (IPB) lit encore, EST le seuil de maîtrise de l'échelle : plus de
+ * champ, plus de geste, plus de choix lu. Un choix enregistré avant ce jour reste dans `seuilsInterpretation`, non lu,
+ * et rien n'est réécrit (A2, A5, A6, B1, B4). Les cas A2, A5 et B2 à B5 sont réécrits ; C tient le retrait.
+ * Break-test (16 déc. 2026) : la branche « un choix compte d'abord » remise dans `seuilDeDefi` → A2 et A5 rouges.
  */
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -31,28 +37,34 @@ function config(stocke, maitrise) {
 }
 
 describe('fiche 2 · A — la valeur du seuil de défi', () => {
-    it('A1 un 0,70 enregistré compte pour laissé par défaut : il suit le seuil de maîtrise (75)', () => {
+    it('A1 un 0,70 enregistré ne compte pas : le seuil de maîtrise (75)', () => {
         expect(config({ defiSpecifique: 0.70 }, 75).win.obtenirSeuil('defiSpecifique')).toBe(0.75);
     });
-    it('A2 un 0,65 enregistré est un choix : il est gardé', () => {
-        expect(config({ defiSpecifique: 0.65 }, 75).win.obtenirSeuil('defiSpecifique')).toBe(0.65);
+    it('A2 ↻ 1.278 : un 0,65 enregistré n\'est plus lu, le seuil de maîtrise (75)', () => {
+        expect(config({ defiSpecifique: 0.65 }, 75).win.obtenirSeuil('defiSpecifique')).toBe(0.75);
     });
     it('A3 rien d\'enregistré : le seuil de maîtrise', () => {
         expect(config(undefined, 80).win.obtenirSeuil('defiSpecifique')).toBe(0.8);
     });
-    it('A4 une échelle sans seuil de maîtrise : 70 %, comme avant', () => {
+    it('A4 une échelle sans seuil de maîtrise : 70 %, comme avant, quoi qui soit enregistré', () => {
         expect(config({ defiSpecifique: 0.70 }, null).win.obtenirSeuil('defiSpecifique')).toBe(0.70);
         expect(config(undefined, null).win.obtenirSeuil('defiSpecifique')).toBe(0.70);
+        expect(config({ defiSpecifique: 0.62, defiSpecifiqueChoisi: true }, null).win.obtenirSeuil('defiSpecifique')).toBe(0.70);
     });
-    it('A5 un 70 choisi au champ (marque de choix) reste 70, même sous une maîtrise à 75', () => {
-        expect(config({ defiSpecifique: 0.70, defiSpecifiqueChoisi: true }, 75).win.obtenirSeuil('defiSpecifique')).toBe(0.70);
+    it('A5 ↻ 1.278 : un 70 choisi au champ (marque de choix) n\'est plus lu sous une maîtrise à 75', () => {
+        expect(config({ defiSpecifique: 0.70, defiSpecifiqueChoisi: true }, 75).win.obtenirSeuil('defiSpecifique')).toBe(0.75);
     });
-    it('A6 lire ne réécrit rien', () => {
-        const { win, store } = config({ defiSpecifique: 0.70, progressionArtefacts: 0.1, directionRisque: 0.05, nombreProductionsAnalyse: 3,
+    it('A6 lire ne réécrit rien : le choix d\'avant reste dans le stock', () => {
+        const { win, store } = config({ defiSpecifique: 0.62, defiSpecifiqueChoisi: true, progressionArtefacts: 0.1, directionRisque: 0.05, nombreProductionsAnalyse: 3,
             interpretation: { excellent: 0.95, bon: 0.9, acceptable: 0.85 } }, 75);
         const avant = clone(store);
         win.obtenirSeuil('defiSpecifique');
         expect(store).toEqual(avant);
+    });
+    it('A7 le lecteur du choix est parti du code', () => {
+        const src = lire('js/interpretation-config.js');
+        expect(src).not.toMatch(/function defiEstUnChoix|window\.defiEstUnChoix/);
+        expect(tranche(src, 'function seuilDeDefi(', '\n}')).not.toMatch(/seuils|defiSpecifiqueChoisi/);
     });
 });
 
@@ -68,7 +80,7 @@ function fauxDocument(champs) {
         querySelector: () => null, querySelectorAll: () => [], body: { classList: { add() {}, remove() {}, contains() { return false; } } }, _elems: elems };
 }
 
-const CHAMPS = { 'v2-seuil-fragile': 85, 'v2-seuil-acceptable': 90, 'v2-seuil-bon': 95, 'v2-pref-fenetre-patterns': 3, 'v2-seuil-progression': 10, 'v2-seuil-risque': 5, 'v2-seuil-defi': 75 };
+const CHAMPS = { 'v2-seuil-fragile': 85, 'v2-seuil-acceptable': 90, 'v2-seuil-bon': 95, 'v2-pref-fenetre-patterns': 3, 'v2-seuil-progression': 10, 'v2-seuil-risque': 5 };
 
 function page(stocke, { maitrise = 75, champs = {} } = {}) {
     const store = stocke === undefined ? {} : { seuilsInterpretation: clone(stocke) };
@@ -88,8 +100,8 @@ function page(stocke, { maitrise = 75, champs = {} } = {}) {
     return { win, store, doc, ecritures, interne: win.__audit['preferences-v2.js'] };
 }
 
-describe('fiche 2 · B — seul le champ du seuil de défi l\'enregistre', () => {
-    it('B1 toucher un autre champ de la page n\'enregistre plus de seuil de défi', () => {
+describe('fiche 2 · B — ↻ 1.278 : plus rien n\'enregistre le seuil de défi', () => {
+    it('B1 toucher un champ de la page n\'enregistre pas de seuil de défi', () => {
         const b = page(undefined);
         expect(b.win.sauvegarderSeuilsV2()).toBe(true);
         const ecrit = b.ecritures[b.ecritures.length - 1];
@@ -98,53 +110,38 @@ describe('fiche 2 · B — seul le champ du seuil de défi l\'enregistre', () =>
         expect(b.win.obtenirSeuil('defiSpecifique')).toBe(0.75);
     });
 
-    it('B2 le champ du seuil de défi enregistre la valeur et sa marque de choix ; elle est lue', () => {
-        const b = page(undefined, { champs: { 'v2-seuil-defi': 68 } });
-        expect(b.win.sauvegarderSeuilDefiV2()).toBe(true);
-        expect(b.store.seuilsInterpretation.defiSpecifique).toBe(0.68);
-        expect(b.store.seuilsInterpretation.defiSpecifiqueChoisi).toBe(true);
-        expect(b.win.obtenirSeuil('defiSpecifique')).toBe(0.68);
+    it('B2 le geste du champ n\'existe plus', () => {
+        const b = page(undefined);
+        expect(b.win.sauvegarderSeuilDefiV2).toBeUndefined();
+        expect(lire('js/preferences-v2.js')).not.toMatch(/sauvegarderSeuilDefiV2 =|_oublierLeChoixDuDefi|_montrerSeuilDeDefi|v2-seuil-defi|oublierLeDefi/);
     });
 
-    it('B3 le champ vidé oublie le choix : le seuil suit de nouveau la maîtrise, et le champ la montre', () => {
-        const b = page({ defiSpecifique: 0.68, defiSpecifiqueChoisi: true }, { champs: { 'v2-seuil-defi': '' } });
-        b.win.sauvegarderSeuilDefiV2();
-        expect(b.store.seuilsInterpretation.defiSpecifiqueChoisi).toBeUndefined();
-        expect(b.win.obtenirSeuil('defiSpecifique')).toBe(0.75);
-        expect(b.doc._elems['v2-seuil-defi'].value).toBe('75');
-    });
-
-    it('B4 « Restaurer » les seuils de détection oublie le choix', () => {
-        const b = page({ defiSpecifique: 0.62, defiSpecifiqueChoisi: true }, { champs: { 'v2-seuil-defi': 62 } });
+    it('B4 « Restaurer » les seuils de détection ne touche pas au choix d\'avant (le stock reste), et il n\'est pas lu', () => {
+        const b = page({ defiSpecifique: 0.62, defiSpecifiqueChoisi: true });
         b.win.restaurerSeuilsDetectionDefautV2();
-        expect(b.store.seuilsInterpretation.defiSpecifiqueChoisi).toBeUndefined();
+        expect(b.store.seuilsInterpretation.defiSpecifique).toBe(0.62);
+        expect(b.store.seuilsInterpretation.defiSpecifiqueChoisi).toBe(true);
         expect(b.win.obtenirSeuil('defiSpecifique')).toBe(0.75);
-        expect(b.doc._elems['v2-seuil-defi'].value).toBe('75');
     });
 
-    it('B5 à l\'ouverture, le champ montre la valeur en vigueur (75, la maîtrise), pas le 70 enregistré', () => {
-        const b = page({ defiSpecifique: 0.70 }, { champs: { 'v2-seuil-defi': '' } });
+    it('B5 l\'ouverture de la page ne réécrit rien', () => {
+        const b = page({ defiSpecifique: 0.70 });
         b.interne.chargerPreferencesDepuisStorage();
-        expect(b.doc._elems['v2-seuil-defi'].value).toBe('75');
-        expect(b.store.seuilsInterpretation.defiSpecifique).toBe(0.70);   // rien de réécrit
+        expect(b.store.seuilsInterpretation.defiSpecifique).toBe(0.70);
+        expect(b.ecritures).toEqual([]);
     });
 });
 
-describe('fiche 2 · C — le champ, son aide et son infobulle (textes de Grégoire, 27 nov., 14 h 33)', () => {
-    const PHRASE = 'Résultat sous lequel un critère est signalé comme un défi. Au départ, c\'est le seuil de maîtrise de ton échelle\u00a0; tu peux le changer. Plus il est haut, plus de critères sont signalés.';
-    it('le champ accepte tout seuil de maîtrise (1 à 100) et s\'enregistre par son propre geste', () => {
+describe('fiche 2 · C — ↻ 1.278 : le champ, son aide et son infobulle sont retirés', () => {
+    it('index.html : ni le bloc, ni le champ, ni son libellé', () => {
         const html = lire('index.html');
-        const bloc = tranche(html, '<!-- Défi spécifique -->', '<!-- Bouton restaurer seuils de détection -->');
-        expect(bloc).toContain('<input type="number" id="v2-seuil-defi" class="controle-form" min="1" max="100" data-on-change="sauvegarderSeuilDefiV2">');
-        expect(bloc.replace(/&nbsp;/g, '\u00a0').replace(/[ \t\r\n]+/g, ' ')).toContain(PHRASE + '<br>');
-        expect(bloc).toContain('<em>Règle le dépistage seulement.</em>');
-        expect(bloc).not.toMatch(/De 60/);
+        expect(html).not.toContain('<!-- Défi spécifique -->');
+        expect(html).not.toMatch(/v2-seuil-defi|sauvegarderSeuilDefiV2|depist-seuil-defi/);
+        expect(html.replace(/&nbsp;/g, ' ')).not.toContain('Seuil de défi spécifique');
+        expect(html).toContain('<!-- Bouton restaurer seuils de détection -->');
     });
-    it('l\'infobulle dit la même phrase, suivie de « Règle le dépistage seulement. »', () => {
-        const hover = lire('js/accompagnement-contenu-hover.js');
-        const ligne = tranche(hover, "'depist-seuil-defi':", "\n    '");
-        // La source écrit l'insécable en séquence et l'apostrophe échappée.
-        expect(ligne).toContain(`'${PHRASE.replace(/'/g, "\\'").replace(/\u00a0/g, '\\u00a0')} Règle le dépistage seulement.'`);
+    it('l\'infobulle est partie avec lui', () => {
+        expect(lire('js/accompagnement-contenu-hover.js')).not.toContain('depist-seuil-defi');
     });
 });
 
