@@ -2,8 +2,8 @@
 
 Écrit le 17 déc. 2026 vers 10 h (Toronto) par le fil « Assembler la version 1.279.0 » (Opus). Réunion, release et Vitest faits dans le nuage ; le Mac joue le balayage et le verdict sous WebKit.
 
-Nouvelles 1.279 (titre et cinq lignes, `js/changelog-data.js`) : PROPOSÉES, à valider par Grégoire.
-Feu vert de mise en ligne : pas encore donné (voir « Lancement », ajoutée quand Grégoire répond).
+Nouvelles 1.279 (titre et cinq lignes, `js/changelog-data.js`) : VALIDÉES telles que proposées (Grégoire, 17 déc. 9 h 59, carte « Oui, en ligne si vert », qui valide aussi les Nouvelles).
+Feu vert de mise en ligne : **OUI, en ligne si vert** (Grégoire, 17 déc. 9 h 59 Toronto, carte de décision du fil).
 
 **Le verdict se joue AU PREMIER PLAN de la session, un demi-morceau à la fois, jamais en tâche de fond.** Leçons de la 1.278 : trois passages et quatre redémarrages, parce que des bancs hors du balayage par noms (console vide, référence d'accueil) ont rougi au verdict ; le balayage élargi aux bancs à console vide les attrape. Sous `file://`, Safari n'affiche pas les icônes en masque (PR 154) : écart connu, règle 18 cas 2 s'il est le seul.
 
@@ -24,3 +24,7 @@ Contenu, réuni dans le nuage sur `assemblage/1.279.0-2026-12-17` (sommet : le s
 
 6. MISE EN LIGNE, seulement si la section « Lancement » dit OUI et que le verdict est vert (aucun rouge hors base ni hors délégation) : `main` avance EN RAPIDE sur le sommet de la branche d'assemblage (`git push origin assemblage/1.279.0-2026-12-17:main`, jamais de force) ; vérifie que Netlify publie le déploiement de production de ce sha et que `version.json` servi dit 1.279.0 ; écris le RELAIS (`RELAIS.md`) et le rapport final sur `main`. Puis les demandes n° 159 à 163 : si GitHub ne les marque pas fusionnées, commentaire « réunie dans la 1.279.0 », puis les fermer. Un rouge hors délégation : RIEN ne part, rapport poussé, arrêt.
 ```
+
+## Lancement
+
+17 déc. 2026, 9 h 59 (Toronto) : Grégoire choisit « Oui, en ligne si vert ». La section 6 s'applique. Sommet de lancement : le commit qui ajoute cette section. Deux redémarrages du Mac : avant le balayage, puis avant le verdict (pousse le rapport du balayage et arrête-toi en le disant ; la reprise joue le verdict seul, sommet inchangé).

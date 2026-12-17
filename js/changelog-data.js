@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.279 (17 déc. 2026 : demandes n° 159 à 163, réunies à l'assemblage du 17 déc.)
-            // Titre et cinq lignes proposés par le fil « Assembler la version 1.279.0 », À VALIDER par Grégoire.
+            // Titre et cinq lignes proposés par le fil « Assembler la version 1.279.0 », validés par Grégoire le 17 déc. 2026 à 9 h 59 (Toronto) : « Oui, en ligne si vert ».
             version: '1.279',
             couleur: 'vert',
             titre: 'Une intervention qui compense une absence, et l’IPB lu critère par critère',
