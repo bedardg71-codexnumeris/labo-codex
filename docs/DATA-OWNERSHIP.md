@@ -202,7 +202,7 @@ Source : `plans de travail/TRIAGE-audits-2026-08-21.md`, lignes D1 et D2 (#471, 
 `indices.js` (`calculerEtSauvegarderIndicesAssiduite()`) est le seul point d'écriture. 7 lecteurs.
 
 ### 3. `presences` — Refactorée Tier 6.4
-`saisie-presences.js` est le seul écrivain depuis avril 2026 (API `modifierNotesPresence()`, créée pour migrer profil-etudiant.js). `ajouterPresencesIntervention()` est retirée le 23 nov. 2026 avec la case « Reporter les présences… » d'une intervention (#1304) : `interventions.js` n'écrit plus dans `presences` ; les présences `facultatif: true` déjà écrites y restent.
+`saisie-presences.js` est le seul écrivain depuis avril 2026 (API `modifierNotesPresence()`, créée pour migrer profil-etudiant.js). `ajouterPresencesIntervention()` est retirée le 23 nov. 2026 avec la case « Reporter les présences… » d'une intervention (#1304) : `interventions.js` n'écrit plus dans `presences` ; les présences `facultatif: true` déjà écrites y restent. **#978 (lot R de la 1.279, 17 déc. 2026)** : la compensation d'une absence par une intervention terminée s'écrit par `ecrireCompensationAbsence()` et se retire par `retirerCompensationAbsence()`, tous deux dans `saisie-presences.js` (fiche `{ date: <séance manquée>, da, periodesPresentes, facultatif: true, coursId, interventionId }`) ; `interventions.js` pose la question et appelle ces deux fonctions, sans écrire lui-même. Une fiche qui porte `interventionId` n'est pas la fiche de l'appel : la saisie d'une séance ne la montre pas et ne la réécrit pas (`estCompensationIntervention`).
 
 ### 4. `interventions` — Owner unique
 `interventions.js` seul écrivain. 1 lecteur (evaluation).

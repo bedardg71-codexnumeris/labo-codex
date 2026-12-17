@@ -265,6 +265,10 @@ test('(I-a) intervention complétée modifiée : écrite sans bouton, aucune pr�
     const avant = await empreintePresences(page);
     await page.evaluate(() => { window.__toasts = []; });
     await changer(page, '#interventionDate', '2026-09-11');
+    // ↻ #978 (lot R de la 1.279, 17 déc. 2026) : la date d'une intervention terminée a changé, et son participant a manqué
+    // une séance : la question « Compter cette intervention pour une absence ? » s'ouvre. « Pas maintenant » n'écrit rien.
+    expect(await questionOuverte(page)).toBe('Compter cette intervention pour une absence ?');
+    await repondre(page, 'Pas maintenant');
     await changer(page, '#observationsIntervention', 'Observation fictive banc E3');
     const i = (await interventions(page)).find(x => x.id === 'INT-E3');
     expect(i).toMatchObject({ date: '2026-09-11', observations: 'Observation fictive banc E3', statut: 'completee' });
@@ -279,7 +283,10 @@ test('(I-a) intervention complétée modifiée : écrite sans bouton, aucune pr�
 // ↻ 23 nov. 2026 (décision de Grégoire, 22 nov., 20 h 51 ; CONSIGNE-2026-11-22-release-publication.md, 1a) : la case est
 // retirée, avec la question qui la portait. Source tarie, stock gardé : ce banc pose une présence facultative comme
 // l'ancienne case les écrivait, et la retrouve intacte.
-test('(I-b) passage à « Complétée » : ni question ni case ; le bilan paraît ; aucune présence écrite ; le stock de l\'ancien report reste', async ({ page }) => {
+// ↻ #978 (lot R de la 1.279, 17 déc. 2026 ; décisions de Grégoire du 17 déc., 3 h 45 et 3 h 57) : le choix est conçu. Le
+// participant de la démo a manqué une séance : le passage à « Terminée » ouvre une question (des séances, « Non »), sans
+// case. « Non » n'écrit rien. Le geste complet (séance choisie, A qui monte) : 978-compter-intervention-pour-absence.spec.js.
+test('(I-b) passage à « Terminée » : une question sans case ; « Non » n\'écrit aucune présence ; le bilan paraît ; le stock de l\'ancien report reste', async ({ page }) => {
     test.setTimeout(120000);
     await ouvrirDemo(page);
     const stock = [await uneIntervention(page)];
@@ -297,10 +304,14 @@ test('(I-b) passage à « Complétée » : ni question ni case ; le bilan paraî
     const avant = await empreintePresences(page);
 
     await changer(page, 'input[name="interventionStatut"][value="completee"]', true);
-    // pause-gardee : aucune question ne s'ouvre, aucune présence ne s'écrit : un constat d'absence
-    await pause(page, 1100);
-    expect(await questionOuverte(page), 'aucune question').toBe('');
+    expect(await questionOuverte(page), 'la question de #978').toBe('Compter cette intervention pour une absence ?');
     expect(await page.evaluate(() => document.querySelectorAll('#overlay-ui-dialogue input[type="checkbox"]').length), 'aucune case').toBe(0);
+    expect(await page.evaluate(() => document.querySelectorAll('#overlay-ui-dialogue input[type="radio"]:checked').length), 'rien de coché d\'avance').toBe(0);
+    await page.evaluate(() => { const radios = document.querySelectorAll('#overlay-ui-dialogue input[type="radio"]'); radios[radios.length - 1].click(); });
+    await repondre(page, 'Enregistrer');
+    // pause-gardee : « Non » n'écrit aucune présence : un constat d'absence
+    await pause(page, 1100);
+    expect(await questionOuverte(page), 'la question est refermée').toBe('');
     expect((await interventions(page))[0].statut).toBe('completee');
     expect(await visible(page, '#observationsBilan'), 'le bilan paraît').toBe(true);
     expect(await empreintePresences(page), 'aucune présence écrite, le stock intact').toBe(avant);
@@ -309,7 +320,8 @@ test('(I-b) passage à « Complétée » : ni question ni case ; le bilan paraî
     // De retour « En préparation », puis complétée de nouveau : toujours rien.
     await changer(page, 'input[name="interventionStatut"][value="en-cours"]', true);
     await changer(page, 'input[name="interventionStatut"][value="completee"]', true);
-    // pause-gardee : un second passage n'écrit rien non plus : un constat d'absence
+    await repondre(page, 'Pas maintenant');
+    // pause-gardee : un second passage, « Pas maintenant » : rien d'écrit non plus, un constat d'absence
     await pause(page, 1100);
     expect(await empreintePresences(page)).toBe(avant);
     const facultatives = await page.evaluate(({ da }) => (db.getSync(cle('presences'), []) || []).filter(p => p.da === da && p.facultatif).map(p => p.date), { da });

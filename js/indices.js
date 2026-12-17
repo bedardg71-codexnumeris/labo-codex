@@ -308,6 +308,58 @@ function calculerAssiduite(da, dateLimite) {
 }
 
 /**
+ * #978 (lot R de la 1.279, 17 déc. 2026) — les périodes d'une fiche de présence, lues comme `calculerAssiduite` les lit :
+ * `periodesPresentes`, sinon `heures` (converties pour une fiche régulière ; déjà des périodes pour une facultative, #728).
+ */
+function _periodesDeLaFiche(fiche, dureePeriode) {
+    if (fiche.periodesPresentes !== undefined && fiche.periodesPresentes !== null) return Number(fiche.periodesPresentes) || 0;
+    if (fiche.heures === undefined || fiche.heures === null) return 0;
+    return fiche.facultatif === true ? (Number(fiche.heures) || 0) : (fiche.heures * 60) / dureePeriode;
+}
+
+/**
+ * #978 (lot R de la 1.279, 17 déc. 2026) — LES SÉANCES MANQUÉES QU'UNE INTERVENTION PEUT COMPENSER, pour un·e élève.
+ *
+ * Décision de Grégoire (17 déc., 3 h 57) : au passage d'une intervention à « Terminée », l'utilisateur choisit la séance
+ * manquée que l'intervention compense, ou « Non ». Cette fonction dresse la liste offerte, avec les règles mêmes de
+ * `calculerAssiduite` : une séance du calendrier, SAISIE pour le sous-groupe de l'élève, à partir de sa date d'arrivée,
+ * où ses périodes comptées (régulière + facultatives, plafonnées) restent sous les périodes de la séance. Une absence
+ * partielle compte ; une séance déjà entièrement compensée n'est plus offerte.
+ *
+ * Supposition S1 de la consigne : seules les séances d'AVANT ou DU JOUR de l'intervention ; la plus récente d'abord.
+ *
+ * Lecture seule : rien n'est écrit.
+ *
+ * @param {string} da
+ * @param {string} dateMax - la date de l'intervention (YYYY-MM-DD), incluse
+ * @returns {Array<{date: string, periodesSeance: number, periodesPresentes: number}>}
+ */
+function seancesManqueesCompensables(da, dateMax) {
+    if (!da || !dateMax) return [];
+    var presences = obtenirDonneesSelonMode('presences') || [];
+    if (!Array.isArray(presences)) presences = [];
+    var presencesEtudiant = presences.filter(function(p) { return p.da === da; });
+    var seancesCompletes = typeof obtenirSeancesCompletes === 'function' ? obtenirSeancesCompletes() : {};
+    var datesSaisies = construireDatesSaisiesGroupe(da, presences);
+    var dateArrivee = obtenirDateArrivee(da);
+    var dureePeriode = typeof obtenirDureePeriode === 'function' ? obtenirDureePeriode() : (window.DUREE_PERIODE_DEFAUT || 50);
+
+    var manquees = [];
+    Object.keys(seancesCompletes).forEach(function(date) {
+        if (date > dateMax || !datesSaisies.has(date)) return;
+        if (dateArrivee && date < dateArrivee) return;
+        var periodesSeance = typeof obtenirNombrePeriodesSeance === 'function' ? obtenirNombrePeriodesSeance(date) : 0;
+        if (!(periodesSeance > 0)) return;
+        var comptees = 0;
+        presencesEtudiant.forEach(function(p) {
+            if (p.date === date) comptees += Math.max(_periodesDeLaFiche(p, dureePeriode), 0);
+        });
+        if (comptees < periodesSeance) manquees.push({ date: date, periodesSeance: periodesSeance, periodesPresentes: comptees });
+    });
+    return manquees.sort(function(a, b) { return a.date < b.date ? 1 : -1; });
+}
+
+/**
  * Orchestre le calcul et la sauvegarde de l'indice A pour tous les élèves du groupe.
  * Appelée après chaque enregistrement de présences.
  * Chaîne calculerEtStockerIndicesCP() pour recalculer E.
@@ -642,6 +694,7 @@ window.calculerTousLesIndices = calculerTousLesIndices;
 window.calculerIndicesEtudiant = calculerIndicesEtudiant;
 // Producteurs indice A (#224)
 window.calculerAssiduite = calculerAssiduite;
+window.seancesManqueesCompensables = seancesManqueesCompensables;   // #978 (lot R, 1.279)
 window.calculerEtSauvegarderIndicesAssiduite = calculerEtSauvegarderIndicesAssiduite;
 window.calculerAssiduitePourAffichage = calculerAssiduitePourAffichage;
 // Lot D (#735, #743) : la date d'arrivée et la forme unique de l'assiduité inconnue

@@ -1062,6 +1062,7 @@ function ouvrirIntervention(interventionId, options) {
                                 </label>
                             </div>
                         </div>
+                        ${_blocCompensations(intervention, etudiants)}
                     </div>
 
                     <div id="interventionAbsencesBloc" class="carte" style="background: var(--bleu-tres-pale); padding: 15px; margin: 0; height: fit-content;">
@@ -1619,7 +1620,10 @@ function _poserFormulaireSurIntervention(intervention) {
  * SOURCE TARIE, STOCK GARDÉ : les présences facultatives qu'elle a déjà écrites restent telles quelles dans
  * `presences` ; rien ne les réécrit, rien ne les retire, et leurs lecteurs (la saisie, l'assiduité) ne changent pas.
  * La compensation d'une absence doit rester un choix de l'utilisateur (Grégoire, 22 nov.) : à concevoir (#1304).
- * Passer à « Complétée » enregistre, sans question ; le bilan paraît.
+ * Passer à « Complétée » enregistre ; le bilan paraît.
+ * ↻ #978 (lot R de la 1.279, 17 déc. 2026) : ce choix est conçu. APRÈS l'enregistrement, une question offre, pour chaque
+ * participant·e qui a manqué une séance saisie, de compter l'intervention pour cette absence (`proposerCompensations`,
+ * plus bas). Cet écrivain-ci n'écrit toujours aucune présence ; sans absence, aucune question.
  *
  * @param {string} interventionId
  * @returns {boolean} true si l'intervention a été écrite
@@ -1645,8 +1649,10 @@ function sauvegarderPresencesIntervention(interventionId) {
     }
 
     const ancienStatut = creation ? null : interventions[index].statut;
+    const avant = { statut: ancienStatut, date: interventions[index].date, etudiants: (interventions[index].etudiants || []).slice() };
     _poserFormulaireSurIntervention(interventions[index]);
     const nouveauStatut = interventions[index].statut;
+    const aDemander = _participantsADemander(avant, interventions[index]);
 
     if (!sauvegarderDonneesSelonMode('interventions', interventions, { geste })) return false;
     if (creation) _brouillon = null;
@@ -1660,6 +1666,149 @@ function sauvegarderPresencesIntervention(interventionId) {
         // Le bilan paraît (ou disparaît) avec « Complétée ».
         ouvrirIntervention(interventionId);
     }
+    // #978 : l'intervention est écrite ; la question vient ensuite, sans retenir l'enregistrement.
+    if (aDemander.length > 0) _derniereProposition = proposerCompensations(interventionId, aDemander);
+    return true;
+}
+
+/* ===============================
+   #978 (lot R de la 1.279, 17 déc. 2026) — COMPTER UNE INTERVENTION POUR UNE ABSENCE
+   Décisions de Grégoire du 17 déc. (3 h 45, 3 h 57) : le choix est à l'utilisateur. Au passage à « Terminée », pour
+   chaque participant·e qui a manqué une séance saisie du cours, une question offre les séances manquées et « Non ».
+   Rien n'est coché d'avance ; « Non », « Pas maintenant », Échap : rien n'est écrit. Une séance choisie : UNE fiche
+   facultative à la date de CETTE séance (`ecrireCompensationAbsence`, saisie-presences.js : `presences` garde son seul
+   écrivain). Les fiches déjà écrites ne sont jamais retouchées par une date corrigée ou un·e participant·e ajouté·e ;
+   seul « Retirer », dans la fiche, en retire une, à la main.
+   =============================== */
+
+// Textes d'écran du lot (numérotés au rapport, à valider par Grégoire).
+const TEXTES_COMPENSATION = {
+    titre: 'Compter cette intervention pour une absence ?',                                              // R1
+    message: (nom) => nom + ' : choisis la séance manquée que cette intervention compense, ou « Non ».',    // R2
+    absence: (date, presentes, offertes) => 'Absence du ' + date + ' (' + _nombreFr(presentes) + ' période'
+        + (presentes >= 2 ? 's' : '') + ' sur ' + _nombreFr(offertes) + ')',                                 // R3
+    non: 'Non',                                                                                          // R4
+    enregistrer: 'Enregistrer',                                                                          // R5
+    pasMaintenant: 'Pas maintenant',                                                                     // R6
+    titreListe: 'Absences compensées',                                                                   // R7
+    ligne: (nom, date) => nom + ' : absence du ' + date,                                                 // R8
+    retirer: 'Retirer',                                                                                  // R9
+    retirerTitre: 'Retirer cette compensation ?',                                                        // R10
+    retirerMessage: (date) => 'L\'absence du ' + date + ' comptera de nouveau dans l\'assiduité.'         // R11
+};
+const VALEUR_NON = '__non__';
+
+function _nombreFr(n) { return typeof window.formaterNombre === 'function' ? window.formaterNombre(n) : String(n); }   // #1137 : un seul formateur
+
+function _nomParticipant(da, etudiants) {
+    const fiche = (etudiants || []).find(e => e.da === da);
+    return fiche ? (fiche.prenom + ' ' + fiche.nom) : String(da);
+}
+
+function _etudiantsDuCours() {
+    return (typeof obtenirEtudiantsCoursActif === 'function'
+        ? obtenirEtudiantsCoursActif()
+        : obtenirDonneesSelonMode('groupeEtudiants')) || [];
+}
+
+/**
+ * À qui poser la question après cet enregistrement (pure) :
+ *   · l'intervention PASSE à « Terminée » (ou est créée terminée) : tous ses participant·es ;
+ *   · déjà terminée, sa DATE a changé : tous (les séances offertes dépendent de la date) ;
+ *   · déjà terminée, des participant·es AJOUTÉ·ES : elles et eux seulement.
+ * Qui a déjà sa compensation pour cette intervention n'est jamais redemandé (`proposerCompensations`).
+ */
+function _participantsADemander(avant, intervention) {
+    if (intervention.statut !== 'completee') return [];
+    const participants = intervention.etudiants || [];
+    if (avant.statut !== 'completee' || avant.date !== intervention.date) return participants.slice();
+    return participants.filter(da => !avant.etudiants.includes(da));
+}
+
+/** La question ne se pose que là où l'assiduité se lit : un cours (pas un service), sous le groupe-cours de l'intervention. */
+function _compensationPossible(intervention) {
+    if (!intervention || intervention.statut !== 'completee' || _surService()) return false;
+    if (!window.uiDialogues || typeof window.seancesManqueesCompensables !== 'function'
+        || typeof window.ecrireCompensationAbsence !== 'function') return false;
+    return !intervention.groupeCoursId || intervention.groupeCoursId === obtenirIdContexteActif();
+}
+
+let _derniereProposition = Promise.resolve(0);
+let _propositionEnCours = false;
+
+/**
+ * Pose la question, un·e participant·e à la fois, et écrit ce qui est choisi.
+ * @param {string} interventionId
+ * @param {string[]} das
+ * @returns {Promise<number>} le nombre de compensations écrites
+ */
+async function proposerCompensations(interventionId, das) {
+    const intervention = obtenirIntervention(interventionId);
+    if (_propositionEnCours || !_compensationPossible(intervention)) return 0;
+    _propositionEnCours = true;
+    let ecrites = 0;
+    try {
+        const etudiants = _etudiantsDuCours();
+        const dejaComptes = new Set(window.compensationsDeLIntervention(interventionId).map(c => c.da));
+        for (const da of das) {
+            if (dejaComptes.has(da)) continue;
+            const manquees = window.seancesManqueesCompensables(da, intervention.date);
+            if (manquees.length === 0) continue;
+            const choix = await window.uiDialogues.demanderChoix({
+                titre: TEXTES_COMPENSATION.titre,
+                message: TEXTES_COMPENSATION.message(_nomParticipant(da, etudiants)),
+                choix: manquees.map(m => ({
+                    valeur: m.date,
+                    libelle: TEXTES_COMPENSATION.absence(formaterDateLisible(m.date), m.periodesPresentes, m.periodesSeance)
+                })).concat([{ valeur: VALEUR_NON, libelle: TEXTES_COMPENSATION.non }]),
+                texteConfirmer: TEXTES_COMPENSATION.enregistrer,
+                texteAnnuler: TEXTES_COMPENSATION.pasMaintenant
+            });
+            if (!choix || choix === VALEUR_NON) continue;
+            const ecrite = window.ecrireCompensationAbsence({
+                da: da, dateSeance: choix, periodes: intervention.duree, interventionId: interventionId
+            });
+            if (ecrite === true) ecrites++;
+        }
+    } finally {
+        _propositionEnCours = false;
+    }
+    if (ecrites > 0 && document.querySelector('[data-fiche-intervention="' + interventionId + '"]')) ouvrirIntervention(interventionId);
+    return ecrites;
+}
+
+/** Dans la carte du statut d'une intervention terminée : les absences qu'elle compense, chacune avec « Retirer ». */
+function _blocCompensations(intervention, etudiants) {
+    if (intervention.statut !== 'completee' || typeof window.compensationsDeLIntervention !== 'function') return '';
+    const compensations = window.compensationsDeLIntervention(intervention.id);
+    if (compensations.length === 0) return '';
+    const lignes = compensations.map(c => `
+                            <li style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0;">
+                                <span class="u-texte-09">${echapperHtml(TEXTES_COMPENSATION.ligne(_nomParticipant(c.da, etudiants), formaterDateLisible(c.date)))}</span>
+                                <button type="button" class="btn btn-secondaire" data-action="retirerCompensationIntervention"
+                                        data-param="${echapperHtml(intervention.id)}" data-param2="${echapperHtml(c.da)}">${echapperHtml(TEXTES_COMPENSATION.retirer)}</button>
+                            </li>`).join('');
+    return `
+                        <div id="interventionCompensations" style="margin-top: 12px;">
+                            <h4 style="margin: 0 0 6px 0; color: var(--accent-primaire);">${echapperHtml(TEXTES_COMPENSATION.titreListe)}</h4>
+                            <ul style="list-style: none; margin: 0; padding: 0;">${lignes}</ul>
+                        </div>`;
+}
+
+/** « Retirer » : la fiche de compensation de cet·te élève pour cette intervention, après confirmation. */
+async function retirerCompensationIntervention(interventionId, da) {
+    // Le répartiteur de `data-action` rend un nombre pour un petit DA numérique : on compare en texte.
+    const visee = window.compensationsDeLIntervention(interventionId).find(c => String(c.da) === String(da));
+    if (!visee) return false;
+    const oui = await window.uiDialogues.confirmerAction({
+        titre: TEXTES_COMPENSATION.retirerTitre,
+        message: TEXTES_COMPENSATION.retirerMessage(formaterDateLisible(visee.date)),
+        texteConfirmer: TEXTES_COMPENSATION.retirer,
+        variante: 'danger'
+    });
+    if (!oui) return false;
+    if (window.retirerCompensationAbsence(interventionId, visee.da) !== true) return false;
+    if (document.querySelector('[data-fiche-intervention="' + interventionId + '"]')) ouvrirIntervention(interventionId);
     return true;
 }
 
@@ -1747,6 +1896,9 @@ window.lireCritereSnapshotIntervention = lireCritereSnapshotIntervention;   // #
 window.clesCriteresGrilleReference = clesCriteresGrilleReference;
 window.suggererObjectifIntervention = suggererObjectifIntervention;
 window.sauvegarderPresencesIntervention = sauvegarderPresencesIntervention;
+window.proposerCompensations = proposerCompensations;                         // #978 (lot R, 1.279)
+window.retirerCompensationIntervention = retirerCompensationIntervention;     // #978
+window.propositionCompensationsEnCours = () => _derniereProposition;          // #978 : la question en cours (bancs)
 // terminerIntervention et rouvrirIntervention supprimés (Phase 5)
 window.initialiserModuleInterventions = initialiserModuleInterventions;
 window.formaterDateLisible = formaterDateLisible;
