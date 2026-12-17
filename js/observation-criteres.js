@@ -7,7 +7,8 @@
  *
  * OÙ. Un bouton « Observer » au-dessus des filtres d'Évaluation › Liste, et le même au bandeau du Tableau de notation
  * (vue étendue). En « Par standards », rien ne change : le bouton du tableau des cibles reste le seul. Dans un service
- * (orthopédagogie, centre d'aide), la porte n'est pas offerte : le dossier y porte ses propres observations (SUPPOSÉ).
+ * (orthopédagogie, centre d'aide), CETTE porte n'est pas offerte : un service n'a pas de grille. Depuis le 17 déc. 2026
+ * (lot 4 de la 1.280), le service a la sienne, sur ses processus : `VueOrthopedagogie.observer`.
  *
  * CE QU'ELLE FAIT. Elle lit les critères du cours (`CriteresDuCours.lister`), les étudiant·es du tableau, et ouvre
  * l'écran Observer en mode « critères » (js/observation-cibles.js). Sans critère (aucune grille), elle DIT pourquoi et
