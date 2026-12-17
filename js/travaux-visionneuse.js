@@ -1245,13 +1245,33 @@
         pinchState.zoomCible = null;
     }
 
+    /* --- Déplacement à deux doigts au trackpad (molette sans Ctrl) --- */
+
+    /**
+     * Deux doigts sur le trackpad déplacent la copie dans les DEUX sens à la fois (retour de Grégoire, 17 déc. 2026,
+     * Safari sur Mac, déjà vrai en 1.279 : « c'est l'un ou l'autre, jamais les deux axes en même temps »). Laissé au
+     * navigateur, le défilement du cadre se verrouille sur un axe par geste. Le cadre est donc déplacé ici, des deux
+     * composantes du geste. Quand il ne peut plus bouger dans le sens demandé (bout de course), l'événement est laissé
+     * au navigateur : la page continue de défiler sous le cadre, comme avant (3 nov. 2026).
+     * Une molette à crans (`deltaMode` en lignes) reste au navigateur.
+     */
+    function deplacerParMolette(e) {
+        const cadre = e.currentTarget;
+        if (!cadre || !fichierActuel || e.deltaMode !== 0) return;
+        const avantX = cadre.scrollLeft;
+        const avantY = cadre.scrollTop;
+        cadre.scrollLeft = avantX + e.deltaX;
+        cadre.scrollTop = avantY + e.deltaY;
+        if (cadre.scrollLeft !== avantX || cadre.scrollTop !== avantY) e.preventDefault();
+    }
+
     /* --- Wheel Zoom (Mac trackpad / Ctrl+molette) --- */
 
     /**
      * Zoom via molette (Ctrl+molette ou pinch trackpad non-Safari)
      */
     function onWheelZoom(e) {
-        if (!e.ctrlKey && !e.metaKey) return;
+        if (!e.ctrlKey && !e.metaKey) { deplacerParMolette(e); return; }
         if (!fichierActuel) return;
         if (pinchState.actif) return; // Safari gesture en cours, eviter le double-zoom
 
