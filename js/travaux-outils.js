@@ -458,11 +458,15 @@
      * @param {Object} donneesPage - { stickers: [...] }
      * @returns {Promise<void>}
      */
-    async function attendreChargementAutocollants(donneesPage) {
+    async function attendreChargementAutocollants(donneesPage, fige) {
         if (!donneesPage || !donneesPage.stickers || donneesPage.stickers.length === 0) return;
 
         const promesses = donneesPage.stickers
-            .map(stk => promessesAutocollants[stk.autocollantId])
+            .map(stk => {
+                const f = _tamponFige(fige, stk.autocollantId);
+                if (f) { const c = _imageFigee(f); return c ? c.promesse : null; }
+                return promessesAutocollants[stk.autocollantId];
+            })
             .filter(Boolean);
 
         await Promise.allSettled(promesses);
@@ -471,10 +475,123 @@
     /**
      * Retourne l'image prechargee d'un autocollant
      * @param {string} id - ID de l'autocollant
+     * @param {Object} [fige] - le figé de la copie (`tamponsFiges`) : un tampon qui y figure rend son image figée
      * @returns {HTMLImageElement|null}
      */
-    function getImageAutocollant(id) {
+    function getImageAutocollant(id, fige) {
+        const f = _tamponFige(fige, id);
+        if (f) { const c = _imageFigee(f); return c ? c.img : null; }
         return imagesAutocollants[id] || null;
+    }
+
+    // =========================================================================
+    // TAMPONS FIGÉS À L'EXPORT DU PDF — lot T de la 1.279 (17 déc. 2026)
+    // =========================================================================
+    // Règle de Grégoire (17 déc. 2026, 4 h 39) : « à l'export du PDF, la copie fige le nom, le dessin et la phrase de
+    // chacun de ses tampons » ; une copie verrouillée non exportée suit les réglages du moment. Le figé vit sur la
+    // métadonnée de la copie (`fichiersTravaux[].tamponsFiges`, écrit par `travauxStockage.marquerExporte`) :
+    //   { date, tampons: { <id>: { nom, phrase, categorie, nomCategorie, image, emoji, teinte, figeLe } } }
+    // `image` : le nom du fichier pour un tampon fourni dont le dessin n'est pas repris, la donnée de l'image sinon
+    // ('' : aucun dessin). `emoji` : il garde ses couleurs (#1244). `teinte` : la couleur de sa catégorie au moment du
+    // figé (un tampon posé sans teinte la lisait au présent).
+    // UN SEUL RÉSOLVEUR : un lecteur passe le figé de la copie ; un tampon qui y figure se lit là, les autres dans les
+    // réglages du moment. Écran, PDF, synthèse et rétroaction y passent.
+    // Ré-export (S4, tranchée le 17 déc. 7 h 20) : un tampon déjà figé garde son figé ; un tampon neuf est figé avec
+    // les valeurs du moment.
+
+    /** L'entrée figée d'un tampon dans le figé d'une copie, ou null. */
+    function _tamponFige(fige, id) {
+        const t = fige && fige.tampons;
+        if (!t || typeof t !== 'object' || !Object.prototype.hasOwnProperty.call(t, id)) return null;
+        return (t[id] && typeof t[id] === 'object') ? t[id] : null;
+    }
+
+    const _imagesFigees = {};   // { src: { img, promesse } } : une image par dessin figé, partagée entre les copies
+
+    /** L'image d'une entrée figée (chargée une fois par dessin), ou null si elle n'a pas de dessin. */
+    function _imageFigee(entree) {
+        const image = (entree && typeof entree.image === 'string') ? entree.image : '';
+        if (!image) return null;
+        // Une donnée d'image se lit telle quelle ; sinon c'est un fichier du jeu fourni (« analyse/hoc.svg »), lu dans
+        // son dossier et nulle part ailleurs : ni adresse, ni remontée de dossier (le figé voyage par le codex).
+        const estDonnee = /^data:image\//.test(image);
+        if (!estDonnee && !/^(?!\/)(?!.*\.\.)[A-Za-z0-9_\-./]+$/.test(image)) return null;
+        const src = estDonnee ? image : DOSSIER_AUTOCOLLANTS + image;
+        if (!_imagesFigees[src]) {
+            const img = new Image();
+            const promesse = new Promise((resolve, reject) => {
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error('Echec chargement du dessin figé'));
+            });
+            promesse.catch(() => {});   // un dessin introuvable ne casse rien : le tampon n'est pas peint
+            img.src = src;
+            _imagesFigees[src] = { img: img, promesse: promesse };
+        }
+        return _imagesFigees[src];
+    }
+
+    /** La phrase d'un tampon dans les réglages du moment : clé présente → le choix (même vide) ; absente → le défaut. */
+    function _phraseDuMoment(id) {
+        const enregistres = db.getSync('retroactionsObservations', null);
+        if (enregistres && Object.prototype.hasOwnProperty.call(enregistres, id)) {
+            return (enregistres[id] == null) ? '' : String(enregistres[id]);
+        }
+        return RETROACTIONS_OBSERVATIONS_DEFAUT[id] || '';
+    }
+
+    /** Ce qu'un tampon est MAINTENANT, sous la forme d'une entrée figée ; null pour un jeton ou un tampon inconnu. */
+    function _definitionDuMoment(id) {
+        const livre = _defautsAutocollants.find(a => a.id === id);
+        if (livre && livre.categorie === 'jeton') return null;
+        // La source du tampon : le jeu fourni, sinon sa définition rangée (tampon à soi), sinon ce qu'il reste de lui.
+        const source = livre || _tamponsASoiRanges().find(c => c.id === id) || { categorie: 'autres' };
+        const pers = obtenirPersonnalisationObservations()[id] || {};
+        const nom = pers.nom || source.nom;
+        const image = pers.imageBase64 || source.fichier || '';
+        if (!nom && !image) return null;   // plus rien de lui sur ce poste
+        const categorie = source.categorie || 'diagnostic';
+        const entree = { nom: nom || id, phrase: _phraseDuMoment(id), categorie: categorie,
+            nomCategorie: _nomDeCategorieDuMoment(categorie, source.nomCategorie), image: image };
+        const teinte = obtenirCouleursCategories()[categorie];
+        if (pers.emoji) entree.emoji = true;
+        else if (teinte) entree.teinte = teinte;
+        return entree;
+    }
+
+    /** Le nom d'une catégorie dans les réglages du moment ; `nomGarde` : celui gardé avec un tampon à soi retiré. */
+    function _nomDeCategorieDuMoment(categorie, nomGarde) {
+        const aSoi = obtenirCategoriesPerso().find(c => c && c.id === categorie);
+        return obtenirNomsCategories()[categorie] || (aSoi && aSoi.nom) || nomGarde || NOMS_CATEGORIES_HORS_REGLAGES[categorie] || categorie;
+    }
+
+    /**
+     * LE FIGÉ D'UNE COPIE, au moment de son export : pour chaque tampon posé sur `annotation`, l'entrée déjà figée si
+     * elle existe (S4 : ce que l'élève a reçu ne change pas), sinon ce que le tampon est maintenant. Un tampon retiré
+     * de la copie depuis le figé précédent en sort. Fonction de lecture : rien n'est écrit ici.
+     * @param {Object} annotation - l'annotation de la copie (`pages[].stickers[].autocollantId`)
+     * @param {Object} [figeExistant] - le figé d'un export précédent
+     * @param {string} [date] - ISO ; maintenant par défaut
+     * @returns {{date: string, tampons: Object}|null} null quand la copie ne porte aucun tampon à figer
+     */
+    function figerTamponsDeLaCopie(annotation, figeExistant, date) {
+        const ids = [];
+        const pages = (annotation && annotation.pages && typeof annotation.pages === 'object') ? annotation.pages : {};
+        Object.keys(pages).forEach(p => {
+            ((pages[p] && pages[p].stickers) || []).forEach(stk => {
+                if (!stk || stk.texteTampon || typeof stk.autocollantId !== 'string') return;   // un jeton s'écrit en lettres
+                if (ids.indexOf(stk.autocollantId) === -1) ids.push(stk.autocollantId);
+            });
+        });
+        const maintenant = date || new Date().toISOString();
+        const tampons = {};
+        ids.forEach(id => {
+            const deja = _tamponFige(figeExistant, id);
+            if (deja) { tampons[id] = deja; return; }
+            const entree = _definitionDuMoment(id);
+            if (entree) { entree.figeLe = maintenant; tampons[id] = entree; }
+        });
+        if (Object.keys(tampons).length === 0) return null;
+        return { date: maintenant, tampons: tampons };
     }
 
     /**
@@ -934,7 +1051,9 @@
      * @param {string} autocollantId
      * @returns {boolean}
      */
-    function tamponGardeSesCouleurs(autocollantId) {
+    function tamponGardeSesCouleurs(autocollantId, fige) {
+        var f = _tamponFige(fige, autocollantId);
+        if (f) return !!f.emoji;   // lot T (1.279) : copie exportée, le dessin figé dit s'il garde ses couleurs
         var pers = obtenirPersonnalisationObservations()[autocollantId];
         return !!(pers && pers.emoji);
     }
@@ -944,10 +1063,13 @@
      * emoji, même enregistrée sur un tampon posé avant ; sinon celle enregistrée à la pose, ou la couleur de sa catégorie.
      * @param {string} autocollantId
      * @param {string} [teinteEnregistree] - `sticker.tint`
+     * @param {Object} [fige] - le figé de la copie : un tampon qui y figure ne suit plus la couleur de sa catégorie
      * @returns {string|null}
      */
-    function teinteDuTampon(autocollantId, teinteEnregistree) {
-        if (tamponGardeSesCouleurs(autocollantId)) return null;
+    function teinteDuTampon(autocollantId, teinteEnregistree, fige) {
+        if (tamponGardeSesCouleurs(autocollantId, fige)) return null;
+        var f = _tamponFige(fige, autocollantId);
+        if (f) return teinteEnregistree || f.teinte || null;
         return teinteEnregistree || obtenirCouleurCategorieAutocollant(autocollantId);
     }
 
@@ -1173,10 +1295,9 @@
         if (!a || a.legacy || !a.categorie) return null;
         // Un tampon créé puis supprimé reste dans la liste en mémoire jusqu'au rechargement de la page : c'est la liste
         // RANGÉE qui dit s'il existe encore (la trace lue est la même avant et après un rechargement).
-        if (a.custom) {
-            var ranges = db.getSync('tamponsPersonnalises', null);
-            if (!Array.isArray(ranges) || !ranges.some(function(c) { return c && c.id === id; })) return null;
-        }
+        // Lot T (1.279) : un tampon à soi retiré garde sa définition, masquée. Pour les traces, il se lit comme
+        // avant ce lot : au registre des retirés, sous son dernier nom (`tamponSuivi`).
+        if (a.custom && !_tamponASoiEnPalette(id)) return null;
         if (obtenirCategoriesObservation().indexOf(a.categorie) === -1) return null;
         var aSoi = obtenirCategoriesPerso().find(function(c) { return c && c.id === a.categorie; });
         var nomCat = obtenirNomsCategories()[a.categorie] || (aSoi && aSoi.nom) || NOMS_CATEGORIES_DEFAUT[a.categorie] || a.categorie;
@@ -1208,7 +1329,59 @@
     // (qui remplace). Rien n'y est jamais effacé ; un tampon qui revient (même identifiant) est relu au présent, et son
     // entrée reste sans effet.
     // Les tampons FOURNIS ne se suppriment pas (on les retire de sa palette : ils restent connus) : pas d'entrée.
+    // ↻ Lot T de la 1.279 (17 déc. 2026) : un tampon à soi retiré N'EST PLUS EFFACÉ. Sa définition reste dans
+    // `tamponsPersonnalises` (avec `nomCategorie`), son dessin et son nom repris dans `personnalisationObservations`,
+    // sa phrase dans `retroactionsObservations` ; son identifiant entre dans `elementsMasques` (il sort de la palette
+    // et de la fenêtre des tampons). Le registre continue d'être écrit aux mêmes gestes : il date le retrait et sert
+    // les traces. « Retiré » se lit donc : absent de `tamponsPersonnalises` (stock d'avant ce lot) OU masqué.
     const CLE_TAMPONS_RETIRES = 'tamponsRetires';
+
+    /** Les tampons à soi rangés (définitions), retirés compris. */
+    function _tamponsASoiRanges() {
+        var lus = db.getSync('tamponsPersonnalises', null);
+        return Array.isArray(lus) ? lus.filter(function(c) { return c && c.id; }) : [];
+    }
+
+    /** Lot T : ce tampon à soi est-il rangé ET dans la palette (pas retiré) ? */
+    function _tamponASoiEnPalette(id) {
+        return _tamponsASoiRanges().some(function(c) { return c.id === id; }) && _idsASoiMasques().indexOf(id) === -1;
+    }
+
+    /** Lot T : les identifiants des tampons à soi retirés de la palette (rangés ET masqués). */
+    function _idsASoiMasques() {
+        var masques = db.getSync('elementsMasques', null) || [];
+        return _tamponsASoiRanges().map(function(c) { return c.id; }).filter(function(id) { return masques.indexOf(id) !== -1; });
+    }
+
+    /**
+     * Lot T : après un geste qui remplace tout (Réinitialiser, importer un jeu), ce que les tampons à soi qui sortent
+     * de la palette gardent. `avant` : l'état lu AVANT le geste (`_etatDesTamponsASoi`). `idsRevenus` : les tampons que
+     * le geste remet dans la palette. Rend les définitions gardées, leurs personnalisations et leurs phrases.
+     */
+    function _etatDesTamponsASoi() {
+        return { ranges: _tamponsASoiRanges(), masques: _idsASoiMasques(), photo: _photographierTamponsASoi(),
+            pers: obtenirPersonnalisationObservations(), phrases: db.getSync('retroactionsObservations', null) || {} };
+    }
+    function _garderTamponsSortants(avant, idsRevenus) {
+        var gardes = { definitions: [], pers: {}, phrases: {}, ids: [] };
+        avant.ranges.forEach(function(c) {
+            if (idsRevenus.indexOf(c.id) !== -1) return;
+            gardes.definitions.push(_definitionGardee(c, avant.photo));
+            gardes.ids.push(c.id);
+            // Le nom repris et le dessin restent ; le critère déclaré part, comme avant ce lot (ces deux gestes vident les
+            // réglages d'observation ; le registre des retirés garde le critère pour les traces).
+            if (avant.pers[c.id]) { gardes.pers[c.id] = Object.assign({}, avant.pers[c.id]); delete gardes.pers[c.id].critere; }
+            if (Object.prototype.hasOwnProperty.call(avant.phrases, c.id)) gardes.phrases[c.id] = avant.phrases[c.id];
+        });
+        return gardes;
+    }
+
+    /** Lot T : la définition d'un tampon à soi qui sort de la palette, gardée avec le nom de sa catégorie d'alors. */
+    function _definitionGardee(c, photo) {
+        var garde = Object.assign({}, c);
+        if (!garde.nomCategorie && photo && photo[c.id] && photo[c.id].categorieNom) garde.nomCategorie = photo[c.id].categorieNom;
+        return garde;
+    }
 
     function obtenirTamponsRetires() {
         var lus = db.getSync(CLE_TAMPONS_RETIRES, null);
@@ -1239,9 +1412,13 @@
         return photo;
     }
 
-    /** Après le geste : chaque tampon de la photo qui n'est plus dans `tamponsPersonnalises` entre au registre. */
-    function _retenirTamponsRetires(photo) {
-        var restants = new Set((db.getSync('tamponsPersonnalises', null) || []).map(function(c) { return c && c.id; }));
+    /** Après le geste : chaque tampon de la photo qui n'est plus dans la palette (absent de `tamponsPersonnalises`, ou
+     *  masqué alors qu'il ne l'était pas : `masquesAvant`) entre au registre. Un tampon déjà retiré n'y est pas redaté. */
+    function _retenirTamponsRetires(photo, masquesAvant) {
+        var masques = db.getSync('elementsMasques', null) || [];
+        var dejaRetires = masquesAvant || [];
+        var restants = new Set(_tamponsASoiRanges().map(function(c) { return c.id; }).filter(function(id) { return masques.indexOf(id) === -1; }));
+        dejaRetires.forEach(function(id) { restants.add(id); });
         var registre = obtenirTamponsRetires();
         var ajoutes = 0;
         var maintenant = new Date().toISOString();
@@ -1571,12 +1748,27 @@
      *   enregistré avant l'ajout d'un tampon n'a pas son texte.
      *
      * @param {Object} comptes - { autocollantId: nombre } (ex. `stats.tampons`)
+     * @param {Object} [fige] - lot T (1.279) : le figé de la copie (`tamponsFiges`). Un tampon qui y figure est lu là
+     *   (nom, phrase, catégorie et son nom) ; les autres, et l'ordre, dans les réglages du moment.
      * @returns {Array<{id: string, nom: string, tampons: Array<{id: string, nom: string, texte: string, nombre: number}>}>}
      *   Catégories dans l'ordre des réglages (puis les catégories hors réglages),
      *   tampons dans l'ordre de leur catégorie ; seules les catégories utilisées.
      */
-    function observationsDesTampons(comptes) {
+    /** Lot T : range un tampon figé sous sa catégorie figée (`parCategorie`), et retient le nom figé de celle-ci. */
+    function _rangerTamponFige(fg, id, nombre, parCategorie, nomsCategoriesFigees) {
+        if (!fg) return false;
+        const cat = fg.categorie || 'autres';
+        if (fg.nomCategorie && !nomsCategoriesFigees[cat]) nomsCategoriesFigees[cat] = fg.nomCategorie;
+        (parCategorie[cat] = parCategorie[cat] || []).push({
+            id: id, nom: fg.nom || id, texte: (fg.phrase == null) ? '' : String(fg.phrase), nombre: nombre
+        });
+        return true;
+    }
+
+    function observationsDesTampons(comptes, fige) {
         if (!comptes || typeof comptes !== 'object') return [];
+        const nomsCategoriesFigees = {};   // le nom figé d'une catégorie (le premier tampon figé qui la nomme)
+        const nomsCategoriesGardees = {};  // lot T : le nom de la catégorie d'un tampon à soi retiré, gardé avec lui
         const idsJetons = Object.keys(TAMPONS_JETON_PAR_TYPE).map(k => TAMPONS_JETON_PAR_TYPE[k]);
 
         // Catalogue courant : le catalogue livré, puis les tampons personnels enregistrés.
@@ -1587,19 +1779,13 @@
         (Array.isArray(customs) ? customs : []).forEach(c => {
             if (c && c.id && !catalogue[c.id]) {
                 catalogue[c.id] = { id: c.id, nom: c.nom || '', categorie: c.categorie || 'diagnostic' };
+                if (c.nomCategorie && !nomsCategoriesGardees[catalogue[c.id].categorie]) nomsCategoriesGardees[catalogue[c.id].categorie] = c.nomCategorie;
             }
         });
         Object.keys(catalogue).forEach((id, i) => { rangCatalogue[id] = i; });
 
         const persObs = obtenirPersonnalisationObservations();
-        const textesEnregistres = db.getSync('retroactionsObservations', null);
-        const texteDe = (id) => {
-            if (textesEnregistres && Object.prototype.hasOwnProperty.call(textesEnregistres, id)) {
-                const t = textesEnregistres[id];
-                return (t == null) ? '' : String(t);
-            }
-            return RETROACTIONS_OBSERVATIONS_DEFAUT[id] || '';
-        };
+        const texteDe = _phraseDuMoment;
 
         // Les tampons posés, rangés par catégorie.
         const parCategorie = {};
@@ -1608,6 +1794,8 @@
             if (nombre <= 0) return;
             const def = catalogue[id];
             if ((def && def.categorie === 'jeton') || idsJetons.indexOf(id) !== -1) return;
+            // Lot T (1.279) : copie exportée, le tampon se lit dans son figé.
+            if (_rangerTamponFige(_tamponFige(fige, id), id, nombre, parCategorie, nomsCategoriesFigees)) return;
             const cat = def ? def.categorie : 'autres';
             const nomPerso = persObs[id] && persObs[id].nom;
             (parCategorie[cat] = parCategorie[cat] || []).push({
@@ -1641,7 +1829,8 @@
             const perso = catsPerso.find(c => c && c.id === cat);
             resultat.push({
                 id: cat,
-                nom: noms[cat] || (perso && perso.nom) || NOMS_CATEGORIES_DEFAUT[cat] || NOMS_CATEGORIES_HORS_REGLAGES[cat] || cat,
+                nom: nomsCategoriesFigees[cat] || noms[cat] || (perso && perso.nom) || NOMS_CATEGORIES_DEFAUT[cat]
+                    || nomsCategoriesGardees[cat] || NOMS_CATEGORIES_HORS_REGLAGES[cat] || cat,
                 tampons: tampons
             });
         });
@@ -3724,6 +3913,8 @@
         var couleursCat = obtenirCouleursCategories();
         // #1216 — ce que la fenêtre montre : l'enregistrement ne doit réécrire que ces catégories-là.
         overlay.dataset.categoriesRendues = JSON.stringify(ordreCategories.filter(function(c) { return catsMasquees.indexOf(c) === -1; }));
+        // Lot T (1.279) : les tampons à soi déjà retirés à l'ouverture (masqués) ; l'enregistrement les garde tels quels.
+        overlay.dataset.masquesASoi = JSON.stringify(_idsASoiMasques());
         // Tampons d'observation, lot 1 : les deux réglages ne se montrent que si une pratique par cibles existe.
         // Sans elle, la fenêtre est celle d'avant, et l'enregistrement ne touche ni la liste ni les critères.
         var criteresSuggeres = criteresDesCiblesDefinies();
@@ -4087,13 +4278,39 @@
         sauvegarderCategoriesObservation(catsObs);
     }
 
+    /**
+     * Lot T (1.279), à l'enregistrement de la fenêtre : ajoute à `customs` (les tampons des rangées) la définition de
+     * chaque tampon à soi rangé qui n'a plus de rangée, et masque son identifiant. `elementsMasques` vient d'être
+     * écrite avec les seuls tampons fournis : les tampons à soi retirés s'y ajoutent. Rend les identifiants des
+     * tampons à soi déjà retirés à l'ouverture de la fenêtre.
+     */
+    function _garderTamponsSansRangee(modal, customs, photoAvant) {
+        var masquesAvantGeste = JSON.parse(modal.dataset.masquesASoi || '[]');
+        var idsEnPalette = customs.map(function(c) { return c.id; });
+        var masquesASoi = [];
+        _tamponsASoiRanges().forEach(function(c) {
+            var sansRangee = !modal.querySelector('[data-obs-id="' + c.id + '"]');
+            if (idsEnPalette.indexOf(c.id) === -1) {
+                customs.push(_definitionGardee(c, photoAvant));
+                masquesASoi.push(c.id);
+            } else if (sansRangee && masquesAvantGeste.indexOf(c.id) !== -1) {
+                masquesASoi.push(c.id);   // #1216 : gardé parce que sa catégorie n'était pas montrée ; retiré, il le reste
+            }
+        });
+        if (masquesASoi.length > 0) db.setSync('elementsMasques', (db.getSync('elementsMasques', null) || []).concat(masquesASoi));
+        return masquesAvantGeste;
+    }
+
     function enregistrerRetroObservations() {
         const modal = document.getElementById('modal-retro-observations');
         if (!modal) return;
         // #1216 — ouverte avant la lecture de la base, la fenêtre montrerait encore les noms par défaut, et ceci
         // les écrirait. Lu, pas mesuré ; aucun cas vécu : le chargement se termine avant qu'on ait pu l'ouvrir.
         // Textes de retroaction
-        const retroObj = {};
+        // Lot T (1.279) : la phrase d'un tampon que la fenêtre ne montre pas (retiré de la palette, catégorie masquée)
+        // est gardée. L'objet était reconstruit à partir des seuls champs affichés : la phrase d'un tampon retiré
+        // était perdue (un fourni reprenait la phrase fournie, un tampon à soi n'en avait plus).
+        const retroObj = Object.assign({}, db.getSync('retroactionsObservations', null));
         modal.querySelectorAll('textarea[data-retro-id]').forEach(function(ta) {
             retroObj[ta.dataset.retroId] = ta.value;
         });
@@ -4257,8 +4474,12 @@
             if (c && c.id && categoriesRendues.indexOf(c.categorie || 'diagnostic') === -1) customs.push(c);
         });
         var photoAvant = _photographierTamponsASoi();   // lot A de la 1.275 : un tampon retiré garde son dernier nom
+        // Lot T (1.279) — UN TAMPON SUPPRIMÉ N'EST PLUS EFFACÉ. Un tampon à soi rangé qui n'a plus de rangée (« Supprimer »,
+        // ou sa catégorie supprimée) garde sa définition et sort de la palette : son identifiant entre dans
+        // `elementsMasques`. Un tampon déjà retiré (masqué, donc sans rangée) reste comme il était.
+        var masquesAvantGeste = _garderTamponsSansRangee(modal, customs, photoAvant);
         db.setSync('tamponsPersonnalises', customs);
-        _retenirTamponsRetires(photoAvant);
+        _retenirTamponsRetires(photoAvant, masquesAvantGeste);
         // Synchroniser AUTOCOLLANTS avec les customs
         for (var i = AUTOCOLLANTS.length - 1; i >= 0; i--) {
             if (AUTOCOLLANTS[i].custom) AUTOCOLLANTS.splice(i, 1);
@@ -4275,7 +4496,8 @@
 
     function reinitialiserRetroObservations() {
         if (!confirm('R\u00e9initialiser tous les tampons, cat\u00e9gories, couleurs et r\u00e9troactions ?\n\nCette action est irr\u00e9versible. Pense \u00e0 exporter tes tampons avant si tu veux les conserver.')) return;
-        var photoAvant = _photographierTamponsASoi();   // lot A de la 1.275 : les traces déjà posées gardent leurs noms
+        var avantT = _etatDesTamponsASoi();   // lot T (1.279) : avant que les catégories et les réglages partent
+        var photoAvant = avantT.photo;   // lot A de la 1.275 : les traces déjà posées gardent leurs noms
         // Nettoyer les ordres des categories perso avant de les supprimer
         obtenirCategoriesPerso().forEach(function(cat) {
             db.setSync('ordreAutocollants_' + cat.id, null);
@@ -4298,13 +4520,21 @@
         db.setSync('elementsMasques', null);
         db.setSync('ordreCategories', null);
         db.setSync('couleursCategories', null);
-        // Supprimer les tampons personnalises
-        db.setSync('tamponsPersonnalises', null);
-        _retenirTamponsRetires(photoAvant);
+        // Lot T (1.279) — les tampons à soi sortent de la palette SANS être effacés : définition, nom, dessin et phrase
+        // restent en base, pour les copies qui les portent ; leurs identifiants sont masqués.
+        var gardesT = _garderTamponsSortants(avantT, []);
+        db.setSync('tamponsPersonnalises', gardesT.definitions.length > 0 ? gardesT.definitions : null);
+        if (gardesT.ids.length > 0) {
+            db.setSync('elementsMasques', gardesT.ids);
+            if (Object.keys(gardesT.pers).length > 0) db.setSync('personnalisationObservations', gardesT.pers);
+            if (Object.keys(gardesT.phrases).length > 0) db.setSync('retroactionsObservations', gardesT.phrases);
+        }
+        _retenirTamponsRetires(photoAvant, avantT.masques);
         if (window.annoncerEcritureUsager) window.annoncerEcritureUsager('tamponsPersonnalises');   // lot F : geste hors témoin (réinitialiser les tampons)
         for (var i = AUTOCOLLANTS.length - 1; i >= 0; i--) {
             if (AUTOCOLLANTS[i].custom) AUTOCOLLANTS.splice(i, 1);
         }
+        chargerTamponsPersonnalises();   // lot T : les tampons gardés restent connus (peints sur les copies)
         // Supprimer les symboles custom de OUTILS
         Object.keys(OUTILS).forEach(function(k) { if (OUTILS[k].customSymbole) delete OUTILS[k]; });
         // Restaurer les valeurs par defaut des symboles built-in
@@ -4624,7 +4854,7 @@
                 imageBase64: base64,
                 emoji: (persObs[a.id] && persObs[a.id].emoji) || undefined,   // #1244 : il garde ses couleurs chez qui l'importe
                 critere: critereDuTampon(a.id) || undefined,   // tampons d'observation : le critère déclaré, catégorie cochée ou non
-                retroaction: retroObs[a.id] || '',
+                retroaction: _phraseDuMoment(a.id),   // lot T : clé absente → la phrase fournie (un objet rangé peut ne porter que des tampons gardés)
                 custom: a.custom || false
             });
         });
@@ -4639,7 +4869,7 @@
                 icone: outil.icone,
                 nom: outil.nom,
                 couleur: outil.couleurBouton,
-                retroaction: retroObs[id] || ''
+                retroaction: _phraseDuMoment(id)
             });
         });
 
@@ -4783,7 +5013,8 @@
             var couleursCat = {};
             var catsPerso = [];
             var ordreCategories = [];
-            var photoAvant = _photographierTamponsASoi();   // lot A de la 1.275 : avant que les catégories changent
+            var avantT = _etatDesTamponsASoi();   // lot T (1.279) : avant que les catégories et les réglages changent
+            var photoAvant = avantT.photo;   // lot A de la 1.275 : avant que les catégories changent
             var catsObservation = [];   // tampons d'observation : la liste suit le fichier, comme le reste (l'import remplace)
             categoriesImport.forEach(function(cat) {
                 nomsCat[cat.id] = cat.nom;
@@ -4833,8 +5064,16 @@
                     AUTOCOLLANTS.push({ id: t.id, nom: t.nom, fichier: '', categorie: t.categorie, custom: true });
                 }
             });
+            // Lot T (1.279) — l'import remplace la PALETTE, il n'efface plus de tampon : un tampon à soi que le fichier
+            // n'apporte pas garde sa définition, son nom, son dessin et sa phrase, et sort de la palette (masqué).
+            var gardesT = _garderTamponsSortants(avantT, customs.map(function(c) { return c.id; }));
+            gardesT.definitions.forEach(function(c) {
+                customs.push(c);
+                AUTOCOLLANTS.push({ id: c.id, nom: c.nom || 'Nouveau', fichier: '', categorie: c.categorie || 'diagnostic', custom: true });
+                if (gardesT.pers[c.id]) persObj[c.id] = gardesT.pers[c.id];
+                if (Object.prototype.hasOwnProperty.call(gardesT.phrases, c.id)) retroObj[c.id] = gardesT.phrases[c.id];
+            });
             db.setSync('tamponsPersonnalises', customs.length > 0 ? customs : null);
-            _retenirTamponsRetires(photoAvant);
             sauvegarderPersonnalisationObservations(persObj);
             sauvegarderRetroactionsObservations(retroObj);
 
@@ -4856,7 +5095,8 @@
 
             // 4. Nettoyer les masques
             db.setSync('categoriesMasquees', null);
-            db.setSync('elementsMasques', null);
+            db.setSync('elementsMasques', gardesT.ids.length > 0 ? gardesT.ids : null);   // lot T : les tampons à soi sortis de la palette
+            _retenirTamponsRetires(photoAvant, avantT.masques);
 
             // 5. Appliquer et rafraichir
             appliquerPersonnalisations();
@@ -5355,6 +5595,7 @@
         obtenirOrdreCategories: obtenirOrdreCategories,
         // #760 — ce que l'élève lit des tampons d'une copie (seul lecteur)
         observationsDesTampons: observationsDesTampons,
+        figerTamponsDeLaCopie: figerTamponsDeLaCopie,   // lot T (1.279) : le figé d'une copie à son export
         // Ordre personnalisé des erreurs FR
         // Mode synthèse erreurs FR (principale / toutes)
         changerModeSyntheseErrFr: changerModeSyntheseErrFr,

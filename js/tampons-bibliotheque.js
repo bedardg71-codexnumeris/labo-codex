@@ -158,6 +158,26 @@ async function partagerTampon(tamponId) {
 // AJOUTER — bibliothèque → tampons actifs
 // ============================================
 
+/**
+ * Lot T (1.279) — « Utiliser dans ma palette » sur un tampon à soi RETIRÉ (sa définition est gardée, masquée) :
+ * lève son masque au lieu de l'écrire une deuxième fois. Rend false si le tampon n'est pas un tampon gardé.
+ */
+function _remettreTamponGarde(customs, tampon, autocollants) {
+    var garde = customs.find(function(c) { return c && c.id === tampon.id; });
+    if (!garde) return false;
+    var categoriesConnues = autocollants.filter(function(a) { return !a.custom && !a.legacy; }).map(function(a) { return a.categorie; })
+        .concat((db.getSync('categoriesPerso', null) || []).map(function(c) { return c.id; }));
+    if (categoriesConnues.indexOf(garde.categorie) === -1) {
+        garde.categorie = (categoriesConnues.indexOf(tampon.categorie) !== -1) ? tampon.categorie : 'observations';
+        delete garde.nomCategorie;
+        db.setSync('tamponsPersonnalises', customs);
+    }
+    _leverMasque({ id: garde.id, categorie: garde.categorie });
+    notifications.succes('Tampon « ' + (tampon.nom || garde.nom) + ' » remis dans ta palette');
+    rafraichirModal();
+    return true;
+}
+
 async function ajouterDepuisBibliotheque(tamponId) {
     var items = await obtenirTous();
     var tampon = items.find(function(t) { return t.id === tamponId; });
@@ -181,6 +201,10 @@ async function ajouterDepuisBibliotheque(tamponId) {
         rafraichirModal();
         return;
     }
+
+    // Lot T (1.279) — un tampon à soi retiré (définition gardée, masquée) revient dans la palette : on lève son
+    // masque, sans l'écrire une deuxième fois. Si sa catégorie n'existe plus, il entre sous celle de l'entrée.
+    if (_remettreTamponGarde(customs, tampon, autocollants)) return;
 
     // Ajouter aux tampons personnalisés
     customs.push({
@@ -358,11 +382,14 @@ function _tamponsPalette() {
 /**
  * 14 déc. 2026 (Grégoire) — un tampon intégré retiré de la palette (`elementsMasques`, ou sa catégorie dans
  * `categoriesMasquees`) n'est plus « dans ta palette » : la colonne le montrait quand même, sans moyen de l'en
- * retirer. Un tampon à soi n'est jamais masqué par son id : la fenêtre des réglages le retire en l'effaçant.
+ * retirer.
+ * ↻ Lot T de la 1.279 (17 déc. 2026) : un tampon à soi retiré n'est plus effacé ; il garde sa définition et son
+ * identifiant entre dans `elementsMasques`. Il n'est donc plus « dans ta palette » non plus.
  */
 function _integreRetire(tampon) {
-    if (!tampon || tampon.custom) return false;
+    if (!tampon) return false;
     var elemMasques = db.getSync('elementsMasques', null) || [];
+    if (tampon.custom) return elemMasques.indexOf(tampon.id) !== -1;
     var catsMasquees = db.getSync('categoriesMasquees', null) || [];
     return elemMasques.indexOf(tampon.id) !== -1 || catsMasquees.indexOf(tampon.categorie) !== -1;
 }
@@ -372,7 +399,8 @@ function _integreRetire(tampon) {
  * tampon intégré gardé dans la bibliothèque (consigne du lot 5, § 1.4). Même ensemble qu'avant.
  */
 function _idsPalette() {
-    var ids = new Set(db.getSync('tamponsPersonnalises', []).map(function(c) { return c.id; }));
+    var masquesT = db.getSync('elementsMasques', null) || [];   // lot T (1.279) : un tampon à soi retiré n'y est plus
+    var ids = new Set(db.getSync('tamponsPersonnalises', []).map(function(c) { return c.id; }).filter(function(id) { return masquesT.indexOf(id) === -1; }));
     var autocollants = (typeof travauxOutils !== 'undefined' && travauxOutils.obtenirAutocollants)
         ? travauxOutils.obtenirAutocollants() : [];
     autocollants.forEach(function(a) { if (!_integreRetire(a)) ids.add(a.id); });

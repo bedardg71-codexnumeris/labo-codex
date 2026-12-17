@@ -687,7 +687,7 @@
                     // Dessiner les annotations de la page 0, et ATTENDRE le dessin avant le JPEG
                     const donnees = annotation.pages[0];
                     if (donnees) {
-                        await dessinerAnnotationsSurCanvas(ctx, donnees, img.width, img.height);
+                        await dessinerAnnotationsSurCanvas(ctx, donnees, img.width, img.height, annotation);
                     }
 
                     canvas.toBlob((blob) => {
@@ -713,8 +713,10 @@
      * Delegue a la fonction partagee de travaux-export-pdf.js
      * (inclut le rendu des stickers). Asynchrone : rend la promesse du dessin, que l'appelant attend.
      */
-    function dessinerAnnotationsSurCanvas(ctx, donnees, w, h) {
-        return travauxExportPDF.dessinerAnnotationsSurCtx(ctx, w, h, donnees, 1);
+    function dessinerAnnotationsSurCanvas(ctx, donnees, w, h, annotation) {
+        // Lot T (1.279) : les tampons d'une copie exportée se peignent dans leur version figée.
+        const fige = (annotation && annotation.fichierId && travauxStockage.obtenirTamponsFiges) ? travauxStockage.obtenirTamponsFiges(annotation.fichierId) : null;
+        return travauxExportPDF.dessinerAnnotationsSurCtx(ctx, w, h, donnees, 1, fige);
     }
 
     /* ===============================

@@ -46,6 +46,12 @@
         return new Error('Blob introuvable');
     }
 
+    /** Lot T (1.279) — le figé des tampons de la copie qu'une annotation décrit (null : jamais exportée depuis la 1.279). */
+    function _figeDeLAnnotation(annotation) {
+        if (!annotation || !annotation.fichierId || typeof travauxStockage === 'undefined' || !travauxStockage.obtenirTamponsFiges) return null;
+        return travauxStockage.obtenirTamponsFiges(annotation.fichierId);
+    }
+
     async function genererDocPDF(fichierId, productionIdOverride, evaluationImposee) {
         const fichier = travauxStockage.obtenirFichierParId(fichierId);
         if (!fichier) throw new Error('Fichier introuvable');
@@ -221,7 +227,7 @@
                 // Dessiner les annotations par-dessus
                 const donneesPage = annotation?.pages?.[i - 1];
                 if (donneesPage) {
-                    await dessinerAnnotationsSurCtx(ctx, canvas.width, canvas.height, donneesPage);
+                    await dessinerAnnotationsSurCtx(ctx, canvas.width, canvas.height, donneesPage, undefined, _figeDeLAnnotation(annotation));
                 }
 
                 // Ajouter au PDF
@@ -273,7 +279,7 @@
         // Dessiner les annotations
         const donneesPage = annotation?.pages?.[0];
         if (donneesPage) {
-            await dessinerAnnotationsSurCtx(ctx, w, h, donneesPage);
+            await dessinerAnnotationsSurCtx(ctx, w, h, donneesPage, undefined, _figeDeLAnnotation(annotation));
         }
 
         const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
@@ -329,12 +335,15 @@
      * @param {number} w - Largeur du canvas
      * @param {number} h - Hauteur du canvas
      * @param {Object} donneesPage - { strokes, shapes, textAnnotations, stickers }
+     * @param {number} [scale]
+     * @param {Object} [fige] - lot T (1.279) : le figé des tampons de la copie (`_figeDeLAnnotation`) ; sans lui, les
+     *   tampons se lisent dans les réglages du moment
      */
-    async function dessinerAnnotationsSurCtx(ctx, w, h, donneesPage, scale) {
+    async function dessinerAnnotationsSurCtx(ctx, w, h, donneesPage, scale, fige) {
         if (scale == null) scale = EXPORT_SCALE;
 
         // Attendre le chargement de tous les autocollants references
-        await travauxOutils.attendreChargementAutocollants(donneesPage);
+        await travauxOutils.attendreChargementAutocollants(donneesPage, fige);
 
         // Surligneurs d'abord (en dessous des autres annotations)
         if (donneesPage.strokes) {
@@ -400,10 +409,10 @@
         // Autocollants (avec teinte de categorie)
         if (donneesPage.stickers) {
             for (const stk of donneesPage.stickers) {
-                const img = travauxOutils.getImageAutocollant(stk.autocollantId);
+                const img = travauxOutils.getImageAutocollant(stk.autocollantId, fige);
                 if (img && img.complete) {
                     // #1244 : un tampon fait d'un emoji garde ses couleurs, même posé avant (teinte enregistrée).
-                    const tint = travauxOutils.teinteDuTampon(stk.autocollantId, stk.tint);
+                    const tint = travauxOutils.teinteDuTampon(stk.autocollantId, stk.tint, fige);
                     const sx = stk.x * w;
                     const sy = stk.y * h;
                     const sw = Math.round(stk.width * w) || 1;
@@ -704,6 +713,10 @@
     function compterAnnotationsDetailees(annotation) {
         const stats = { tampons: {}, erreursFr: {}, totalTampons: 0, totalErreursFr: 0 };
         if (!annotation || !annotation.pages) return stats;
+        // Lot T (1.279) : le figé de la copie accompagne ses comptes, pour que la synthèse et la rétroaction lisent
+        // les tampons d'une copie exportée dans leur version figée (`observationsDesTampons(comptes, fige)`).
+        const figeT = _figeDeLAnnotation(annotation);
+        if (figeT) stats.tamponsFiges = figeT;
 
         for (const [_, donneesPage] of Object.entries(annotation.pages)) {
             // Tampons (autocollants)
@@ -1295,7 +1308,7 @@
 
                 const donneesPage = annotation?.pages?.[i - 1];
                 if (donneesPage) {
-                    await dessinerAnnotationsSurCtx(ctx, canvas.width, canvas.height, donneesPage, scale);
+                    await dessinerAnnotationsSurCtx(ctx, canvas.width, canvas.height, donneesPage, scale, _figeDeLAnnotation(annotation));
                 }
 
                 const dataUrl = canvas.toDataURL('image/jpeg', quality);
