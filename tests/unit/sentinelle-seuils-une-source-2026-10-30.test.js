@@ -350,7 +350,7 @@ describe('(f) les réglages : 85 passe, le désordre est refusé, « Restaurer �
         expect(Number(champ('v2-seuil-fragile').match(/max="(\d+)"/)[1])).toBeGreaterThanOrEqual(85);
         expect(Number(champ('v2-seuil-acceptable').match(/max="(\d+)"/)[1])).toBeGreaterThanOrEqual(90);
         expect(Number(champ('v2-seuil-bon').match(/max="(\d+)"/)[1])).toBeGreaterThanOrEqual(95);
-        for (const id of ['v2-seuil-fragile', 'v2-seuil-acceptable', 'v2-seuil-bon', 'v2-pref-fenetre-patterns', 'v2-seuil-progression', 'v2-seuil-risque']) {   // ↻ 1.278 : le champ du seuil de défi est retiré
+        for (const id of ['v2-seuil-fragile', 'v2-seuil-acceptable', 'v2-seuil-bon', 'v2-pref-fenetre-patterns', 'v2-seuil-risque']) {   // ↻ 1.278 : le champ du seuil de défi est retiré ; ↻ 1.279 : celui de la progression aussi
             expect(champ(id), id).not.toMatch(/\bvalue=/);
         }
     });

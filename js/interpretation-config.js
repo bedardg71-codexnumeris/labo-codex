@@ -23,9 +23,9 @@
    =============================== */
 
 const SEUILS_PAR_DEFAUT = {
-    // Progression des artefacts (AM vs AL)
-    // Seuil minimal pour détecter une progression ou régression significative
-    progressionArtefacts: 0.10,  // 10 points sur échelle 0-1
+    // « Progression des artefacts » (ex-`progressionArtefacts`) RETIRÉ avec l'IPB par critère (1.279) : la direction de
+    // l'IPB se lit au mouvement du niveau du critère nommé, plus à un écart de points. Un choix déjà enregistré reste
+    // dans le stock, non lu.
 
     // Sensibilité des flèches par critère (curseur de Labo › Outils d'observation ;
     // #823 : ex-« Direction du risque », nom de clé conservé). Variation minimale
@@ -206,7 +206,7 @@ function seuilDeDefi() {
 
 /**
  * Obtient un seuil spécifique
- * @param {string} chemin - Chemin vers le seuil (ex: 'progressionArtefacts', 'interpretation.bon')
+ * @param {string} chemin - Chemin vers le seuil (ex: 'directionRisque', 'interpretation.bon')
  * @returns {number} - Valeur du seuil
  */
 function obtenirSeuil(chemin) {

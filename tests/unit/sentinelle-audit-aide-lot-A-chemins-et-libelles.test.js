@@ -227,7 +227,8 @@ describe('Aide — les chiffres qu\'elle cite sont ceux du code', () => {
         expect(pct).toBe(70);
         // ↻ 1.278 (16 déc. 2026, décision de Grégoire) : le réglage « Seuil de défi spécifique » est retiré ; l'aide dit le seuil
         // de maîtrise de l'échelle, sans parenthèse.
-        expect(AIDE_DECODEE).toContain('dont le score est sous le seuil de maîtrise de ton échelle');
+        // ↻ 1.279 (IPB par critère, texte proposé) : un même critère, lu au niveau.
+        expect(AIDE_DECODEE).toContain('où un même critère reste sous le seuil de maîtrise de ton échelle');
         expect(AIDE_DECODEE).not.toContain('Seuil de défi spécifique');
         expect(AIDE_DECODEE).not.toContain(`(${pct} % par défaut)`);
     });

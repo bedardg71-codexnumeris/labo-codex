@@ -138,11 +138,14 @@ describe('B · #739 — le cas-témoin de la fiche : 22/30 (73 %) n\'est plus un
     it('B2 · le défi spécifique des N dernières copies est Nuance, à 0,65', () => {
         expect(win.identifierDefiSpecifique(DA)).toEqual({ defi: 'Nuance', score: expect.closeTo(0.65, 10) });
     });
-    it('E1 · l\'IPB lit les points : score des fondations (0,733 × 30 + 0,75 × 30) / 60 = 0,742 — pas 0,70 —, IPB 0, aucun critère en défi', () => {
+    // ↻ 16 déc. 2026 (IPB par critère, « règle C » de Grégoire) : l'IPB ne calcule plus de score. Il lit le NIVEAU inscrit de chaque critère de
+    // fondation, comme « Forces et défis » (les points ne servent que si aucun niveau n'est inscrit). Structure, 22/30 et
+    // « D » sur les trois copies, n'est pas maîtrisé trois fois de suite : IPB 3, et il est nommé. Avant : score 0,742, IPB 0.
+    it('E1 · l\'IPB lit le niveau du critère : Structure « D » sur trois copies → IPB 3, Structure nommé ; Rigueur « M » maîtrisé', () => {
         const ipb = win.calculerIPB(DA);
-        expect(ipb.scoreActuel).toBeCloseTo((22 / 30 * 30 + 0.75 * 30) / 60, 10);
-        expect(ipb.ipb).toBe(0);
-        expect(ipb.criteresEnDefi).toEqual([]);
+        expect(ipb.series.map(s => [s.nom, s.serie, s.dernierNiveau])).toEqual([['Structure', 3, 'D'], ['Rigueur', 0, 'M']]);
+        expect([ipb.ipb, ipb.direction, ipb.critereBloque]).toEqual([3, '→', 'Structure']);
+        expect(ipb.criteresNonMaitrises).toEqual(['Structure']);
     });
 });
 

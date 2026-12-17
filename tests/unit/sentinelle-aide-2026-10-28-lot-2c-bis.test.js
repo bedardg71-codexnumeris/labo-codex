@@ -236,7 +236,9 @@ describe('#1152 lot 2c bis · ce que les entrées affirment, lu dans le code', (
         // ↻ 1.278 (lot C des traces, C-A3 et C-A4 validés par Grégoire le 16 déc. 2026) : seul l'IPB (suivi-apprentissage)
         // nomme encore ce réglage ; le profil et les patterns disent la règle du dernier niveau.
         // puis (voie 2, même jour) le réglage est retiré : l'IPB compare au seuil de maîtrise de l'échelle.
-        expect(texteDe('suivi-apprentissage')).toContain('dont le score est sous le seuil de maîtrise de ton échelle');
+        // ↻ 1.279 (IPB par critère, règle C choisie par Grégoire le 16 déc. 2026 ; texte PROPOSÉ, à valider) : l'IPB suit un
+        // critère à la fois et compare son NIVEAU au seuil de maîtrise ; le réglage « Progression des artefacts » est retiré.
+        expect(texteDe('suivi-apprentissage')).toContain('où un même critère reste sous le seuil de maîtrise de ton échelle');
         expect(texteDe('profil-etudiant')).toContain('classe chaque critère du cours par son dernier niveau');
         expect(texteDe('patterns')).toContain('un critère est un défi quand son dernier niveau est sous le seuil minimal de réussite de l\'échelle');
         for (const id of ['profil-etudiant', 'patterns', 'suivi-apprentissage']) {
@@ -245,12 +247,12 @@ describe('#1152 lot 2c bis · ce que les entrées affirment, lu dans le code', (
         for (const id of ['profil-etudiant', 'patterns', 'suivi-apprentissage']) expect(texteDe(id), id).not.toContain('Seuil de défi spécifique');
         // 30 oct. 2026 : les champs n'ont plus de `value` en dur ; `preferences-v2.js` les remplit depuis la source.
         const fenetre = pct(null, 'nombreProductionsAnalyse') / 100;
-        const progression = pct(null, 'progressionArtefacts');
         expect(doc.getElementById('v2-pref-fenetre-patterns').getAttribute('value')).toBeNull();
-        expect(doc.getElementById('v2-seuil-progression').getAttribute('value')).toBeNull();
+        expect(doc.getElementById('v2-seuil-progression'), 'réglage retiré à la 1.279').toBeNull();
         const t = texteDe('suivi-apprentissage');
         expect(t).toContain(`« Fenêtre d'analyse » (${fenetre} dernières productions par défaut)`);
-        expect(t).toContain(`« Progression des artefacts » (${progression} points par défaut)`);
+        expect(t).not.toContain('Progression des artefacts');
+        expect(t).toContain('La direction compare les deux derniers niveaux de ce critère');
     });
 
     it('suivi-apprentissage : la carte suit le réglage SOLO de `criteresSuiviFondations`', () => {

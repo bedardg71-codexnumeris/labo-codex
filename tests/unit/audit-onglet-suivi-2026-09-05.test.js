@@ -342,7 +342,7 @@ function portrait(b, da) {
     return {
         A: indices.A, C: indices.C, P: indices.P, noteConstructible: indices.noteConstructible,
         rai: { niveau: rai.niveau, label: rai.label, pattern: rai.pattern, defi: rai.defi },
-        suivi: suivi ? { ipb: suivi.ipb, direction: suivi.direction, diagnostic: suivi.diagnostic, rendUnPalier: ('niveauRaI' in suivi) || ('niveau' in suivi), scoreActuel: r3(suivi.scoreActuel) } : null,
+        suivi: suivi ? { ipb: suivi.ipb, direction: suivi.direction, diagnostic: suivi.diagnostic, rendUnPalier: ('niveauRaI' in suivi) || ('niveau' in suivi), critereBloque: suivi.critereBloque } : null,
         cible: { cible: cible.cible, niveau: cible.niveau, pattern: cible.pattern },
         contexte: { niveau: contexte.niveau, label: contexte.label },
         performance3: r3(n3.performance), nbArtefacts: n3.nbArtefacts
@@ -528,11 +528,11 @@ describe('B · ce que C compte comme remis, et quel P le Suivi lit', () => {
         const p = portrait(b, DA.ABSENT);
         const ipb = b.win.calculerIPB(DA.ABSENT);
         const moy = b.win.calculerMoyennesCriteres(DA.ABSENT);
-        noter('B3', { P: p.P, performance3: p.performance3, nbHistorique: ipb.historiqueComplet.length, scoresParArtefact: ipb.scoresParArtefact.map(r3), ipb: ipb.ipb, moyStructure: r3(moy.structure), rai: p.rai, suivi: p.suivi });
+        noter('B3', { P: p.P, performance3: p.performance3, nbHistorique: ipb.nbCopiesLues, series: ipb.series.map(s => [s.nom, s.serie, s.dernierNiveau]), ipb: ipb.ipb, moyStructure: r3(moy.structure), rai: p.rai, suivi: p.suivi });
         // ↻ Valeurs D'APRÈS #730 (5 sept. 2026, soir) ; l'avant en commentaire.
         expect(p.P).toBe(68.5);                                        // la note du cours REMPLACE (inchangé)
         expect(p.performance3).toBe(0.65);                           // 50, 75, 70 — avant 0,60 (50, 75, 55 : l'originale remplacée était dedans)
-        expect(ipb.historiqueComplet.length).toBe(4);                // quatre artefacts pour quatre productions — avant 5
+        expect(ipb.nbCopiesLues).toBe(4);                // quatre artefacts pour quatre productions — avant 5
         expect(r3(moy.structure)).toBe(r3((0.75 + 0.65 + 0.75 + 0.40) / 4)); // 0,6375 — avant 0,59 (l'originale pesait)
         expect(p.rai).toMatchObject({ niveau: 1, pattern: 'Stable' }); // ↻ Lot C des traces (1.278, 16 déc. 2026) : le défi se lit sur le niveau retenu devant les DEUX seuils de l'échelle de la copie. Ce banc ne pose que le seuil de maîtrise : sous lui, le critère est « sans repère » (lecture stricte, § 3.2), donc aucun défi. Avant le lot C : « Difficulté émergente ».   // décision de Grégoire du 30 oct. 2026, 11 h 33 : les repères de l'échelle des copies se lisent dans toutes les pratiques : 0,65 < 0,75. Niveau : lot 2, 65 n'est pas sous 60. Avant #730 : niveau 3 (0,60 < 0,64)
     });
@@ -585,13 +585,15 @@ describe('B · ce que C compte comme remis, et quel P le Suivi lit', () => {
    C · NIVEAU, IPB, PATTERNS, PALIER — les deux définitions de la maîtrise
    ============================================================================================= */
 describe('C · le palier que chaque écran rend, et l\'échelle qu\'il lit', () => {
-    it('C1 · l\'assidu qui progresse : IPB 0 ↗ « Maîtrise acquise », RàI niveau 1 « Stable », cible « Maîtrise acquise »', () => {
+    it('C1 · l\'assidu qui progresse : IPB 0 → « Maîtrise acquise », RàI niveau 1 « Stable », cible « Maîtrise acquise »', () => {
         // À la main : fondations par artefact (Structure, Rigueur) : P1 0,65 · P2 0,70 · P3 0,75 · P4 0,875 ; la plus récente
         // ≥ 0,70 → IPB 0 ; 0,875 − 0,75 = +0,125 > 0,10 → ↗. Moyennes : Structure 0,7625, Rigueur 0,725, Nuance 0,7625 :
         // aucun défi (< 0,70). P 0,77 ≥ 0,75, performance des 3 derniers 0,80 → « Stable », niveau 1.
         const b = monter(jeuBase()); b.calculerTout();
         const p = noter('C1', portrait(b, DA.ASSIDU));
-        expect(p.suivi).toMatchObject({ ipb: 0, direction: '↗', diagnostic: 'Maîtrise acquise', rendUnPalier: false });   // #744 (17 sept.) : le suivi ne rend plus de palier
+        // ↻ 16 déc. 2026 (IPB par critère, « règle C » de Grégoire) : la direction est celle du critère nommé ; à IPB 0 aucun critère n'est
+        // nommé, donc « → » (avant : ↗, l'écart des deux derniers scores moyens).
+        expect(p.suivi).toMatchObject({ ipb: 0, direction: '→', critereBloque: null, diagnostic: 'Maîtrise acquise', rendUnPalier: false });   // #744 (17 sept.) : le suivi ne rend plus de palier
         expect(p.rai).toMatchObject({ niveau: 1, pattern: 'Stable', defi: 'Aucun' });
         expect(p.cible).toMatchObject({ niveau: 1, cible: 'Maîtrise acquise', pattern: 'Stable' });
         expect(p.contexte.niveau).toBe('tres-favorable');
@@ -607,7 +609,7 @@ describe('C · le palier que chaque écran rend, et l\'échelle qu\'il lit', () 
         expect(p.suivi).toMatchObject({ ipb: 3, direction: '→', diagnostic: 'Difficulté persistante', rendUnPalier: false });
         expect(p.rai).toMatchObject({ niveau: 2, pattern: 'Difficulté persistante', defi: 'Aucun' }); // ↻ Lot C des traces (1.278, 16 déc. 2026) : le défi se lit sur le niveau retenu devant les DEUX seuils de l'échelle de la copie. Ce banc ne pose que le seuil de maîtrise : sous lui, le critère est « sans repère » (lecture stricte, § 3.2), donc aucun défi. Avant le lot C : défi « Structure » (moyenne 0,55 sous 0,70).
         expect(p.cible.niveau).toBe(2);
-        expect(p.cible.cible).toBe('Difficulté persistante');   // lot C : aucun défi à nommer (avant : « … — Structure »)
+        expect(p.cible.cible).toBe('Difficulté persistante — Structure (multistructurel)');   // ↻ 1.279 (Grégoire, 16 déc.) : la cible nomme le critère de la série de l'IPB
         expect(p.contexte.niveau).toBe('fragile');
     });
 
@@ -676,11 +678,11 @@ describe('C · le palier que chaque écran rend, et l\'échelle qu\'il lit', () 
         const b = monter(jeu); b.calculerTout();
         const p = portrait(b, DA.ASSIDU);
         const ipb = b.win.calculerIPB(DA.ASSIDU);
-        noter('C7', { P: p.P, nbArtefactsPerformance: p.nbArtefacts, nbHistoriqueIPB: ipb.historiqueComplet.length, dernierScoreIPB: r3(ipb.scoreActuel) });
+        noter('C7', { P: p.P, nbArtefactsPerformance: p.nbArtefacts, nbHistoriqueIPB: ipb.nbCopiesLues, derniersNiveauxIPB: ipb.series.map(s => s.dernierNiveau).join(' ') });
         expect(p.P).toBe(77);
         expect(p.nbArtefacts).toBe(3);                 // la fenêtre des 3 derniers (N = 3), inchangée
-        expect(ipb.historiqueComplet.length).toBe(4);  // l'IPB voit P4 — avant : 3
-        expect(r3(ipb.scoreActuel)).toBe(0.875);       // P4 — avant : P3 (0,75)
+        expect(ipb.nbCopiesLues).toBe(4);  // l'IPB voit P4 — avant : 3
+        expect(ipb.series.map(s => s.dernierNiveau)).toEqual(['E', 'M']);   // P4 — avant : P3. ↻ 16 déc. 2026 (IPB par critère, « règle C » de Grégoire) : le niveau, plus le score 0,875
     });
 });
 

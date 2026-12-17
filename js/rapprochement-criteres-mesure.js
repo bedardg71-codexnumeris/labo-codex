@@ -72,7 +72,7 @@ function lectureDeLEleve(da) {
         defiPrincipal: diag.principalDefi ? diag.principalDefi.nom : null,
         defiSpecifique: (w.identifierDefiSpecifique(da) || {}).defi || null,
         ipb: ipb ? ipb.ipb : null,
-        criteresEnDefiIPB: ipb ? ipb.criteresEnDefi : [],
+        criteresEnDefiIPB: ipb ? ipb.criteresNonMaitrises : [],   // ↻ 16 déc. 2026 (IPB par critère) : les critères non maîtrisés
         suivi: suivi ? suivi.diagnostic : null,
         cible: cible ? cible.cible : null
     };

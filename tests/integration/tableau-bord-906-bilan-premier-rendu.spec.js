@@ -23,10 +23,13 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 // ↻ 1.278 (lot C des traces ; décision de Grégoire du 16 déc. 2026, « voie 2 ») : le réglage « Seuil de défi spécifique »
 // est retiré, le banc ne peut plus le fixer à 0,70. Le seuil est le seuil de maîtrise de l'échelle (0,75 sur la démo), et
 // les phrases sont celles que la démo rend à ce seuil (relevées sous Chrome le 16 déc.). Les trois scénarios gardent leur
-// sens : DEMO020 maîtrise ; DEMO006 est le seul en plateau, sa proposition entière disparaît avec lui.
-const PHRASE_DIX = '6 étudiant·es (60 %) maîtrisent les fondamentaux multistructurels. 1 (10 %) en plateau — consolidation ou stagnation à surveiller. 3 (30 %) en difficulté sur les fondamentaux (1 récente, 2 persistantes).';
-const PHRASE_SANS_DEMO020 = '5 étudiant·es (56 %) maîtrisent les fondamentaux multistructurels. 1 (11 %) en plateau — consolidation ou stagnation à surveiller. 3 (33 %) en difficulté sur les fondamentaux (1 récente, 2 persistantes).';
-const PHRASE_SANS_DEMO006 = '6 étudiant·es (67 %) maîtrisent les fondamentaux multistructurels. 3 (33 %) en difficulté sur les fondamentaux (1 récente, 2 persistantes).';
+// sens (voir la note ↻ 1.279 pour le troisième).
+// ↻ 1.279 (IPB par critère, règle C ; décision de Grégoire du 16 déc. 2026) : l'IPB compte les copies de suite où un même
+// critère de fondation reste sous la maîtrise. Sur la démo, plus personne n'est « en plateau » : la proposition qui
+// disparaît en (C) est donc celle de la seule difficulté persistante (DEMO015). Phrases relevées sous Chrome le 16 déc.
+const PHRASE_DIX = '5 étudiant·es (50 %) maîtrisent les fondamentaux multistructurels. 5 (50 %) en difficulté sur les fondamentaux (2 récentes, 2 constantes, 1 persistante).';
+const PHRASE_SANS_DEMO020 = '5 étudiant·es (56 %) maîtrisent les fondamentaux multistructurels. 4 (44 %) en difficulté sur les fondamentaux (1 récente, 2 constantes, 1 persistante).';
+const PHRASE_SANS_DEMO015 = '5 étudiant·es (56 %) maîtrisent les fondamentaux multistructurels. 4 (44 %) en difficulté sur les fondamentaux (2 récentes, 2 constantes).';
 
 test('tableau de bord · la phrase du bilan des fondamentaux décrit le groupe affiché dès le premier rendu', async ({ page }) => {
     test.setTimeout(120000);
@@ -77,7 +80,7 @@ test('tableau de bord · la phrase du bilan des fondamentaux décrit le groupe a
         await unRendu();
         const depart = await unRendu();
 
-        // (A) un élève RETIRÉ du groupe (DEMO020, qui maîtrise) — UN seul rendu.
+        // (A) un élève RETIRÉ du groupe (DEMO020, en difficulté récente sous la règle C) — UN seul rendu.
         sauvegarderDonneesSelonMode('groupeEtudiants', sans('DEMO020'));
         const retire = await unRendu();
 
@@ -85,8 +88,8 @@ test('tableau de bord · la phrase du bilan des fondamentaux décrit le groupe a
         sauvegarderDonneesSelonMode('groupeEtudiants', complet);
         const rajoute = await unRendu();
 
-        // (C) le seul élève en plateau retiré (DEMO006) : toute une proposition de la phrase disparaît — UN seul rendu.
-        sauvegarderDonneesSelonMode('groupeEtudiants', sans('DEMO006'));
+        // (C) la seule difficulté persistante retirée (DEMO015) : sa mention disparaît de la phrase — UN seul rendu.
+        sauvegarderDonneesSelonMode('groupeEtudiants', sans('DEMO015'));
         const retireEnDifficulte = await unRendu();
 
         return { nbEleves: complet.length, seuilDeDefi: obtenirSeuil('defiSpecifique'), depart, retire, rajoute, retireEnDifficulte };
@@ -105,7 +108,7 @@ test('tableau de bord · la phrase du bilan des fondamentaux décrit le groupe a
     expect(m.rajoute.groupeBarre).toBe(10);
     expect(m.rajoute.phrase).toBe(PHRASE_DIX);
 
-    // (C) l'élève en plateau retiré : la proposition « en plateau » part au premier rendu.
+    // (C) la difficulté persistante retirée : sa mention part au premier rendu.
     expect(m.retireEnDifficulte.groupeBarre).toBe(9);
-    expect(m.retireEnDifficulte.phrase).toBe(PHRASE_SANS_DEMO006);
+    expect(m.retireEnDifficulte.phrase).toBe(PHRASE_SANS_DEMO015);
 });

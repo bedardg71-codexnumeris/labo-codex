@@ -196,7 +196,9 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         // l'IPB compare au seuil de maîtrise de l'échelle, et l'entrée le dit.
         expect(doc.getElementById('v2-seuil-defi')).toBeNull();
         const t = texteDe('grille-depistage');
-        expect(t).toContain('il compare leur score au seuil de maîtrise de ton échelle');
+        // ↻ 1.279 (IPB par critère, règle C choisie par Grégoire le 16 déc. 2026 ; texte PROPOSÉ, à valider) : l'IPB suit un
+        // critère à la fois et compare son NIVEAU au seuil de maîtrise ; le réglage « Progression des artefacts » est retiré.
+        expect(t).toContain('il compare le niveau de chacun au seuil de maîtrise de ton échelle');
         expect(t).not.toContain('Seuil de défi spécifique');
         expect(t).not.toContain(`(${defi} % par défaut`);
         expect(calculs).toMatch(/grille\.criteres\.forEach\(\(c\) => \{ if \(c && c\.nom && !parCle\.has\(window\.cleCritere\(c\.nom\)\)\) parCle\.set\(window\.cleCritere\(c\.nom\), c\); \}\);/);
@@ -204,7 +206,7 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(t).toContain('porte le même nom qu\'un critère de cette grille, sans tenir compte des accents, de la casse ni des espaces');
         expect(t).toContain('le dépistage prend ici sa « Complexité SOLO » et sa pondération ; sinon, il les prend dans la grille de la copie');
         expect(t).toContain('Entre deux défis de même niveau, le critère le plus pondéré est nommé en premier');
-        expect(t).toContain('L\'indice de persistance (IPB) lit encore les critères de cette grille');
+        expect(t).toContain('L\'indice de persistance (IPB) lit les critères de cette grille, un par un');
         expect(t).not.toContain('qui commence de même');
         // Le choix s'écrit au changement (lot E3) ; la création, par les libellés de l'écran.
         expect(doc.getElementById('v2-pref-grille-reference').getAttribute('data-on-change')).toBe('sauvegarderPreferencesV2');

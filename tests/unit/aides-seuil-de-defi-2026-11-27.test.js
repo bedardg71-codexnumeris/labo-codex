@@ -29,8 +29,10 @@ describe('fiche 7 · les aides du seuil de défi', () => {
         const nb = (s) => html.replace(/\u00a0/g, ' ').split(s).length - 1;
         expect(nb(DEPART)).toBe(0);
         expect(nb('Seuil de défi spécifique')).toBe(0);
-        expect(nb('dont le score est sous le seuil de maîtrise de ton échelle')).toBe(1);   // l'IPB
-        expect(nb('il compare leur score au seuil de maîtrise de ton échelle')).toBe(1);   // la grille de dépistage
+        // ↻ 1.279 (IPB par critère, règle C choisie par Grégoire le 16 déc. 2026 ; texte PROPOSÉ, à valider) : l'IPB suit un
+        // critère à la fois et compare son NIVEAU au seuil de maîtrise ; le réglage « Progression des artefacts » est retiré.
+        expect(nb('où un même critère reste sous le seuil de maîtrise de ton échelle')).toBe(1);   // l'IPB
+        expect(nb('il compare le niveau de chacun au seuil de maîtrise de ton échelle')).toBe(1);   // la grille de dépistage
         expect(nb(DEPART + ', réglable dans Labo → Observation)')).toBe(0);   // le profil : parti avec C-A3
         expect(nb('un critère est un défi quand son dernier niveau est sous le seuil minimal de réussite de l\'échelle')).toBe(1);   // la RàI (C-A4)
         expect(nb('classe chaque critère du cours par son dernier niveau')).toBe(1);   // le profil (C-A3)

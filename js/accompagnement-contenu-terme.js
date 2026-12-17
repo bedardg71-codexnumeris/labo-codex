@@ -344,7 +344,7 @@ const GLOSSAIRE = {
         terme: 'Seuils de dépistage',
         categorie: 'Réglages',
         etape: 'observation',
-        definition: 'Les valeurs qui déterminent les couleurs et les alertes dans le tableau de bord. Valeurs par défaut : Progression 10 points (%), Sensibilité des flèches par critère 5 points (%), Défi ≤70\u00a0%. Toute modification s\'applique immédiatement à tous les calculs — diagnostics RàI, patterns et recommandations.',
+        definition: 'Les valeurs qui déterminent les couleurs et les alertes dans le tableau de bord. Valeurs par défaut : Fenêtre d\'analyse 3 productions, Sensibilité des flèches par critère 5 points (%). Toute modification s\'applique immédiatement à tous les calculs — diagnostics RàI, patterns et recommandations.',
         voir: 'Labo › Observation'
     },
 
