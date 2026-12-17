@@ -54,7 +54,7 @@
  * LE MODE « SERVICE » (17 déc. 2026, lot 4 de la 1.280, « Observer dans les services » ; cadrage
  * plans de travail/CADRAGE-2026-12-17-lot-4-observer-dans-les-services.md ; décision de Grégoire du 15 déc., 13 h 17 :
  * « la pratique est inspirée de l'orthopédagogie et doit y être » ; questions A, B, C tranchées le 17 déc.).
- * Mots PROPOSÉS : plans de travail/TEXTES-2026-12-17-observer-dans-les-services.md. La porte : la vue du service
+ * Mots VALIDÉS (17 déc. 2026, 18 h 16) : plans de travail/TEXTES-2026-12-17-observer-dans-les-services.md. La porte : la vue du service
  * (js/orthopedagogie/vue-orthopedagogie.js, `observer`).
  *   · `ouvrir(ctx)` reçoit `ctx.mode = 'service'`, l'ensemble du service, ses processus pour `ctx.cibles`, et pour
  *     `ctx.etudiants` les DOSSIERS qui défilent (`da` y est l'identité du dossier, jamais un DA ; le nom est celui que la

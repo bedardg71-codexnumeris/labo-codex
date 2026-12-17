@@ -3,7 +3,7 @@
 Fil « Coder Observer dans les services (1.280, lot 4) » (Fable). Parti de main `51a4fe6` (1.279.0). Branche
 `lot/observer-dans-les-services-1.280`. PR en brouillon vers main ; ni fusion, ni release, ni mise en ligne.
 Cadrage : `plans de travail/CADRAGE-2026-12-17-lot-4-observer-dans-les-services.md`.
-Textes : `plans de travail/TEXTES-2026-12-17-observer-dans-les-services.md` (O1 à O30, PROPOSÉS).
+Textes : `plans de travail/TEXTES-2026-12-17-observer-dans-les-services.md` (O1 à O30, VALIDÉS tels quels par Grégoire le 17 déc. 2026, 18 h 16 (Toronto)).
 
 ## 1. Ce qui est livré
 
@@ -88,5 +88,5 @@ retirée : 1 rouge ; 7. vrai nom en anonymisation : 3 rouges.
 ## 7. Pour l'assemblage
 
 - Rejouer le banc d'intégration neuf sur WebKit ; essai iPad d'une main (cibles de 44 px mesurées sur Chromium seulement).
-- Valider O1 à O30 avec Grégoire avant la mise en ligne ; ligne des Nouvelles proposée au bas du fichier des textes.
+- O1 à O30 sont validés (17 déc., 18 h 16). Restent à confirmer : les suppositions du § 3 et la ligne des Nouvelles, au bas du fichier des textes.
 - Aucun rouge attendu de ce lot (aucun pack de démo touché).

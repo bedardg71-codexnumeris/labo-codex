@@ -1,6 +1,6 @@
-# Textes PROPOSÉS — « Observer » dans les services, lot 4 de la 1.280 (17 déc. 2026)
+# Textes VALIDÉS — « Observer » dans les services, lot 4 de la 1.280 (17 déc. 2026)
 
-Proposés par Claude (Fable). AUCUN n'est validé. Code : `js/orthopedagogie/vue-orthopedagogie.js` (`MOTS`, `MOTS.motsObserver`,
+Proposés par Claude (Fable), VALIDÉS tels quels par Grégoire le 17 déc. 2026, 18 h 16 (Toronto) (O1 à O30). La ligne des Nouvelles, au bas, reste PROPOSÉE. Code : `js/orthopedagogie/vue-orthopedagogie.js` (`MOTS`, `MOTS.motsObserver`,
 `MOTS_CENTRE_AIDE`). Captures : `/mnt/project-files/plan-1.280/observer-services/`.
 
 Les mots de l'écran Observer qui ne changent pas (« Observer », « Origine », « Observation », « Conversation », « Qui »,
@@ -9,7 +9,7 @@ Les mots de l'écran Observer qui ne changent pas (« Observer », « Origine »
 
 ## La vue du service (les deux types)
 
-| N° | Où | Texte proposé |
+| N° | Où | Texte validé |
 |----|----|---------------|
 | O1 | Bouton, écran « Dossiers », au-dessus de la liste | Observer |
 | O2 | Phrase à côté du bouton | Passe d'un dossier à l'autre pour noter ce que tu vois ou ce qu'on te dit, sans séance et sans niveau. |
@@ -20,7 +20,7 @@ Les mots de l'écran Observer qui ne changent pas (« Observer », « Origine »
 
 ## L'écran Observer, dans un service adapté
 
-| N° | Où | Texte proposé |
+| N° | Où | Texte validé |
 |----|----|---------------|
 | O7 | Phrase d'entrée | Choisis un processus. Tu passes ensuite d’un dossier à l’autre : coche ce que tu vois, écris une note brève si tu veux. |
 | O8 | Titre du choix | Le processus |
@@ -37,7 +37,7 @@ Les mots de l'écran Observer qui ne changent pas (« Observer », « Origine »
 
 ## Au centre d'aide (« besoin », « étudiant·e »)
 
-| N° | Où | Texte proposé |
+| N° | Où | Texte validé |
 |----|----|---------------|
 | O19 | Refus, personne à observer (seulement sans trimestre actif) | Aucun trimestre n'est actif et aucun dossier n'a de suivi en cours : il n'y a personne à observer. |
 | O20 | Phrase d'entrée | Choisis un besoin. Tu passes ensuite d’un dossier à l’autre : coche ce que tu vois, écris une note brève si tu veux. |

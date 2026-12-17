@@ -243,7 +243,7 @@
         parFamille: 'Par famille',                                                                   // T247
         foisCode: (n) => (n === 0 ? 'aucune' : n === 1 ? '1 fois' : `${n} fois`),                    // T248
         diagnosticLibelle: 'Rapport erreurs-mots',                                                   // T249
-        // ===== « Observer » dans la vue du service (17 déc. 2026, lot 4 de la 1.280). PROPOSÉS : O1 à O18
+        // ===== « Observer » dans la vue du service (17 déc. 2026, lot 4 de la 1.280). VALIDÉS (Grégoire, 17 déc., 18 h 16) : O1 à O18
         // (plans de travail/TEXTES-2026-12-17-observer-dans-les-services.md).
         observer: 'Observer',                                                                        // O1
         observerAide: 'Passe d\'un dossier à l\'autre pour noter ce que tu vois ou ce qu\'on te dit, sans séance et sans niveau.',   // O2
@@ -315,7 +315,7 @@
         sansNomRencontre: 'Sans nom',                                                                // R12
         nomMasque: 'Nom masqué',                                                                     // R13
         aucuneRencontre: 'Aucune rencontre ponctuelle ce trimestre.',                                // R14
-        // « Observer » au centre d'aide (17 déc. 2026, lot 4 de la 1.280), PROPOSÉS : O19 à O30. L'épisode y suit le
+        // « Observer » au centre d'aide (17 déc. 2026, lot 4 de la 1.280), VALIDÉS (Grégoire, 17 déc., 18 h 16) : O19 à O30. L'épisode y suit le
         // trimestre : aucun dossier n'est sauté tant qu'un trimestre est actif (O3 et O18 ne s'y disent que sans trimestre).
         observerPersonne: 'Aucun trimestre n\'est actif et aucun dossier n\'a de suivi en cours : il n\'y a personne à observer.',   // O19
         motsObserver: Object.freeze(Object.assign({}, MOTS.motsObserver, {
