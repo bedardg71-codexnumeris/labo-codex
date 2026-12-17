@@ -21,6 +21,20 @@
 
     var CHANGELOG = [
         {
+            // 1.279 (17 déc. 2026 : demandes n° 159 à 163, réunies à l'assemblage du 17 déc.)
+            // Titre et cinq lignes proposés par le fil « Assembler la version 1.279.0 », À VALIDER par Grégoire.
+            version: '1.279',
+            couleur: 'vert',
+            titre: 'Une intervention qui compense une absence, et l’IPB lu critère par critère',
+            items: [
+                'Suivi › Interventions&nbsp;: quand tu marques une intervention «&nbsp;Terminée&nbsp;», Luciole te demande, pour chaque participant·e qui a manqué une séance, si l’intervention compte pour cette absence. Tu choisis la séance manquée, ou «&nbsp;Non&nbsp;». Au profil, l’absence porte alors «&nbsp;compensée&nbsp;». Supprimer l’intervention retire ses compensations.',
+                'Profil&nbsp;: l’indice de persistance (IPB) suit chaque critère un par un. Il compte les productions consécutives les plus récentes où un même critère reste sous le seuil de maîtrise, et la cible d’intervention nomme ce critère. Le réglage «&nbsp;Progression des artefacts&nbsp;» (Labo › Observation) est retiré.',
+                'Tampons&nbsp;: supprimer un tampon, sa catégorie ou réinitialiser le jeu ne l’efface plus des copies où il est posé&nbsp;: elles le montrent toujours, avec sa phrase. À l’export du PDF, la copie garde le nom, le dessin et la phrase de ses tampons tels qu’ils étaient ce jour-là.',
+                'Palettes Codes et Tampons&nbsp;: le nom du code ou du tampon touché s’affiche en haut de la palette, sous la barre de titre.',
+                'Pratiques cumulatives&nbsp;: la règle du travail non remis (il compte pour 0, ou il sort du calcul) se règle aussi dans la fiche de la pratique, dans Conception › Pratiques.'
+            ]
+        },
+        {
             // 1.278 (16 déc. 2026 : demandes n° 149 à 158, réunies à l'assemblage du 16 déc.)
             // Titre et sept lignes proposés par le fil « Assembler la version 1.278.0 », validés par Grégoire le 16 déc. 2026 à 13 h 28 (Toronto) : « Oui, en ligne si vert ».
             version: '1.278',
