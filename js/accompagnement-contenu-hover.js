@@ -681,8 +681,6 @@ const TOOLTIPS = {
         'Tes observations pour chaque étudiant·e lors de l\'intervention.',
     'interv-presences-notes':
         'Coche les présent·es et documente tes observations individuelles. Le badge indique le niveau RàI.',
-    'interv-gestion-absences':
-        'Lie l\'intervention à une séance. Les absences sont motivées automatiquement (congé motivé). Attention, ce peut être différent du système de gestion institutionnel.',
     'interv-bilan':
         'Bilan post-intervention. Comparaison automatique avant/après sur les critères ciblés. L\'«avant» est capturé au premier enregistrement, l\'«après» est calculé en temps réel.',
 
