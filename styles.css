@@ -27819,6 +27819,11 @@ body.mode-clair {
     height: 20px;
     flex-shrink: 0;
 }
+/* #1353 (17 déc. 2026) — le non-remis d'une cumulative, dans la fiche de la pratique : la description de chaque choix,
+   sous son libellé, alignée sur lui (bouton de 20 px + écart de 8 px). */
+.choix-sort-non-recevable p.mat-sort-non-remis-description {
+    margin: -10px 0 4px 28px;
+}
 .travaux-panneau-droite.travail-en-cours #listeCriteresGrille1,
 .travaux-panneau-droite.travail-en-cours #noteFinale1 {
     display: none;

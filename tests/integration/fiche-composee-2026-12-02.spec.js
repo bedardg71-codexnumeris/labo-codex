@@ -156,20 +156,23 @@ const PAR_STANDARDS = { id: 'p-std', nom: 'Par standards fictive', type: 'cibles
    sauf la dénotation et « Par standards » (`FAMILLES_SANS_REGLE_NON_RECEVABLE_MAT`, `js/pratiques-gestion.js`). */
 const TETE_SANS_REGLE = ['mat-pratique-nom', 'mat-pratique-type', 'mat-pratique-description', 'mat-pratique-discipline', 'mat-affichage-note', 'mat-notes-finales'];
 const TETE = ['mat-pratique-nom', 'mat-pratique-type', 'mat-pratique-description', 'mat-pratique-discipline', 'mat-affichage-note', 'mat-sort-non-recevable', 'mat-notes-finales'];
+/* ↻ 17 déc. 2026 (#1353) : « mat-sort-non-remis » (le non-remis compte pour 0 ou sort du calcul) se montre pour la cumulative
+   seulement, entre la règle de la copie non recevable et « Notes finalisées ». */
+const TETE_CUMULATIVE = ['mat-pratique-nom', 'mat-pratique-type', 'mat-pratique-description', 'mat-pratique-discipline', 'mat-affichage-note', 'mat-sort-non-recevable', 'mat-sort-non-remis', 'mat-notes-finales'];
 const DEUX_BLOCS_TOUT_COMPTE = ['mat-bloc-selection-actif', 'mat-selection-regle [verrou]', 'mat-selection-nombre [verrou]', 'mat-selection-ponderation [verrou]',
     'mat-bloc-obligatoires-actif [verrou]', 'mat-obligatoires-repartition', 'mat-obligatoires-repartition [verrou]', 'mat-obligatoires-ponderation [verrou]',
     'mat-obligatoires-non-remise', 'mat-portfolio-minimum'];
 const ATTENDU = {
     // Cumulative avec une grille : aucune échelle (sa méthode n'en exige pas) ; la seule case « En points ».
-    CG: { reglages: [...TETE, 'mat-inscription-points'], cartes: ['Informations de base', 'L’inscription des résultats', 'Structure des évaluations'],
+    CG: { reglages: [...TETE_CUMULATIVE, 'mat-inscription-points'], cartes: ['Informations de base', 'L’inscription des résultats', 'Structure des évaluations'],
         chaine: /^✓ Méthode Tous les résultats comptent, chacun à son poids , réglée ! Pondération 0 % , à régler ! Groupe-cours/ },
     // Cumulative en points : la carte de la structure (le renvoi aux pondérations) et l'étape « Pondération » partent.
-    CP: { reglages: [...TETE, 'mat-inscription-points'], cartes: ['Informations de base', 'L’inscription des résultats'],
+    CP: { reglages: [...TETE_CUMULATIVE, 'mat-inscription-points'], cartes: ['Informations de base', 'L’inscription des résultats'],
         chaine: /^✓ Méthode Tous les résultats comptent, chacun à son poids , réglée ! Groupe-cours/ },
     // … avec des jetons de reprise : « Quel résultat compte après une reprise ? » paraît SOUS « Jetons de reprise », juste
     // avant « Évaluation originale » (suite des retouches, 4 déc. : deux réglages, deux lecteurs, côte à côte). Activer les
     // jetons n'ajoute rien à « L'inscription des résultats ». La reprise ciblée est cachée depuis #1152.
-    CPJ: { reglages: [...TETE, 'mat-inscription-points', 'mat-jetons-actif', 'mat-jetons-nombre-delai', 'mat-delai-duree', 'mat-delai-sur-reprise', 'mat-jetons-nombre-reprise', 'mat-reprise-compte', 'mat-reprise-originale'],
+    CPJ: { reglages: [...TETE_CUMULATIVE, 'mat-inscription-points', 'mat-jetons-actif', 'mat-jetons-nombre-delai', 'mat-delai-duree', 'mat-delai-sur-reprise', 'mat-jetons-nombre-reprise', 'mat-reprise-compte', 'mat-reprise-originale'],
         cartes: ['Informations de base', 'L’inscription des résultats'], chaine: /^✓ Méthode Tous les résultats comptent, chacun à son poids , réglée ! Groupe-cours/ },
     // Hybride, venue d'une cumulative qui n'a jamais réglé de sélection : « tout compte », le bloc Obligatoires seul.
     HY: { reglages: [...TETE, 'mat-inscription', 'mat-echelle-id', ...DEUX_BLOCS_TOUT_COMPTE],
