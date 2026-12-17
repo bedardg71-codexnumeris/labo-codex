@@ -236,3 +236,36 @@ Masque d'icône refusé en `file://` (PR 154) : `lot-g`, `profil-travaux-761`, `
 ## W5. Suite
 
 Troisième passage du verdict sur le sommet qui porte ce rapport. Vert : section 6 du mandat, par moi (autorisation de Grégoire, fil, 15 h 38).
+
+---
+
+# FINAL (16 déc. 2026, 23 h 55) : verdict VERT au troisième passage, 1.278.0 sur `main` et en ligne
+
+## F1. Troisième passage, sur `a123d01c5`
+
+Joué de 21 h 02 à 23 h 50, en deux temps. Après 1a, 1b, 2a, 3a et 3b, la mémoire est tombée de 77 à 51 % pendant 3b, puis s'est posée à 59 % : garde non forcée, arrêt, rapport. Grégoire a redémarré à 21 h 39 ; les cinq demi-morceaux reçus ont été gardés (sommet inchangé), et les 35 autres ont tenu de 88 à 83 %.
+
+`juger 20` : **code 0**, jeton écrit pour `a123d01c`. 2 233 essais, 2 189 verts, 23 verts au second essai, **21 rouges, tous connus de la base**, 0 neuf, 67 sautés, 0 non joué.
+
+Les 21 rouges connus : `accueil-epure` (pied de page), `aide-lot-2c-bis-1152`, `demo-deja-ouverte-troisieme-groupe` (1180 × 900), `groupe-nomme-son-cours-872b`, `je-regarde-commentaires` B ×2, `je-regarde-lire-ta-classe` B ×2, `je-regarde-recevoir` B ×2, `lot-a-anonymisation-enregistre` R5, `nous-faisons-recevoir` voie des fichiers ×2, `palette-evaluation-compacte` (bulle), `parcours-8-commentaires` 820 px, `perspective-coins` A2, `pied-de-page-et-assistance` ×4, `profil-942-lecon-manquee`.
+
+Verts au second essai et hors base, vus en chemin, non rejoués sur `main` : `fermer-la-notation-annuler-vue-etendue`, `copie-demo-bibliotheque-31-oct`, `evaluer-868-avec-ou-sans-copie`, `carte-aide-materiel` I4, `palette-evaluation-un-defilement-1214`.
+
+## F2. Mise en ligne (accord de Grégoire, fil, 15 h 38 : « mettre main à jour si le verdict est vert »)
+
+- `assemblage/1.278.0-2026-12-16` : `7676e6f11` → `a123d01c5`, en avance rapide.
+- `main` : `ea5cae42f` → `a123d01c5`, en avance rapide, sans force.
+- Netlify, projet `codexnumeris-051225` : déploiement `6b236a8599f38715e055eaa7`, contexte production, `commit_ref` `a123d01c53f9…`, publié à 23 h 52.
+- Par le permalien du déploiement : `version.json` sert `{"build":"1216-1320","beta":"1.278.0"}` ; `index.html`, `styles.css`, `js/main.js`, `js/mesure-usage.js`, `js/changelog-data.js`, `icons/luciole/confidentialite.svg` et `version.json` identiques au commit (`cmp`).
+- `/lc/e` : un POST à corps vide (`{}`) reçoit 400 et le message de validation de Plausible (« domain can't be blank… ») : la réécriture atteint Plausible, et rien n'est enregistré. Je n'ai pas envoyé de vraie page vue. L'adresse publique, derrière Cloudflare Access, n'a pas été interrogée.
+- Demandes 149 à 158 : GitHub les marque toutes fusionnées. Aucun commentaire, aucune fermeture.
+
+## F3. Limites
+
+- Le compteur de pages n'est éprouvé que par la réécriture : qu'une page ouverte sur l'adresse de l'application arrive bien au tableau de Plausible reste à voir par Grégoire.
+- La partie B de `je-regarde-lire-ta-classe` (attente du lot C) n'est pas éprouvée sous WebKit.
+- Aucun banc ne voit ce que rend Safari depuis un fichier : les icônes en masque de la PR 154 n'y paraissent pas.
+
+## F4. Ménage
+
+Arbre témoin de `main` (`../labo-codex-main-temoin`) retiré. L'arbre `../labo-codex-1.278.0` reste, comme ceux des versions d'avant.

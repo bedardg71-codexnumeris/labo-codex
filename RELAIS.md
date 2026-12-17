@@ -7,6 +7,18 @@
 
 ---
 
+## 16 DÉC. 2026, 23 H 55 (Claude Code) : **1.278.0 SUR `main` ET EN LIGNE (DIX DEMANDES, 149 À 158)** — verdict WebKit complet du Mac VERT sur `a123d01c5`, au troisième passage
+
+Mandat : `plans de travail/MANDAT-2026-12-16-assemblage-1.278.0.md` (accords de Grégoire : « Oui, en ligne si vert » ; « e et mettre main à jour si le verdict est vert. », 15 h 38). **Aucun travail en avance : `assemblage/1.278.0-2026-12-16` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-16-assemblage-1.278.0.md` (les arrêts, les deux passages rouges, puis le FINAL en fin de fichier).
+
+- **Contenu** : demandes 149 à 158 (colonnes des Listes, « Optimiser l'espace », nom du tampon au bas de l'écran, bandeaux à 30 px, tampons triés, aucun emoji affiché, dernier trait d'Annoter, jeu fourni de 35 tampons, compteur de pages et textes de sécurité, traces lot C). GitHub les marque toutes fusionnées.
+- **Bancs** : Vitest 14 658 / 14 658. Balayage un à un : 297 bancs. Verdict sur `a123d01c5`, code 0 : 2 233 essais, 2 189 verts, 23 au second essai, 21 rouges tous connus, 0 neuf, 67 sautés. Neuf bancs retouchés sur le Mac (règle 18.2), aucun fichier servi changé : six pour le masque d'icône refusé en `file://`, un pour « Compréhension » retirée, deux pour les textes validés de la PR 157.
+- **En ligne** : Netlify `6b236a8599f38715e055eaa7`, production, `commit_ref` `a123d01c5`, `version.json` 1.278.0 (build 1216-1320) ; sept fichiers servis comparés au commit, identiques. `/lc/e` répond : un envoi à corps vide reçoit le 400 de validation de Plausible (rien d'enregistré).
+- **Leçons** : (1) **une PR qui remplace des emoji par des icônes en masque CSS rougit tout banc à console vide** : sous `file://`, WebKit refuse le SVG et écrit « Origin null is not allowed… ». Chercher ces bancs par `\.type\(\) === 'error'` (toutes les variantes de nom, `m.`, `msg.`), pas par une seule graphie : deux bancs ont échappé au balayage et coûté un passage entier. (2) Une PR qui change un texte d'« À propos » demande de reprendre `vue-simple-modeles-actuels.reference.json` (`EPINGLER=1`) et de relire `vue-simple`. (3) Trois passages, quatre redémarrages : le balayage de près de 300 bancs mange la mémoire, et le demi-morceau 3b a pris 26 points à lui seul une fois sur deux. (4) `pas.sh` coupe à 8 min des demi-morceaux qui passent en direct : tout le verdict s'est joué par la commande directe.
+- **Reste** : sous `file://`, Safari n'affiche pas les treize icônes en masque de la PR 154 (le site les affiche) : à trancher par Grégoire, rien d'inscrit. 23 essais ne passent qu'au second essai, dont cinq hors base, non rejoués sur `main`. `ortho-menu-vue-orthopedagogie` : la vue tarde parfois après « Créer mon service » (1 sur 12 sur `main`, 2 sur 28 sur la branche). La partie B de `je-regarde-lire-ta-classe` (lot C) reste non éprouvée sous WebKit, rouge connu d'avant. La 1.279 (IPB par critère, PR 159 ; légende des palettes, PR 160) attend.
+
+---
+
 ## 16 DÉC. 2026, 10 H (Claude Code) : **1.277.0 SUR `main` ET EN LIGNE (TRACES, LOT B : « OBSERVER » PAR CRITÈRE)** — verdict WebKit complet du Mac VERT sur `d29f23348`
 
 Mandat : `plans de travail/MANDAT-2026-12-16-assemblage-1.277.0.md` (accords de Grégoire : « Oui, en ligne si vert », 5 h 18 ; « c'est redémarré. feu vert. », 7 h 07). **Aucun travail en avance : `assemblage/1.277.0-2026-12-16` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-16-assemblage-1.277.0.md` (l'arrêt du matin, puis le FINAL en fin de fichier).
