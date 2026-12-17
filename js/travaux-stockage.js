@@ -1293,8 +1293,31 @@
         if (f) {
             f.blobStatut = 'exporte';
             f.dateExport = new Date().toISOString();
+            // Lot T de la 1.279 (règle de Grégoire, 17 déc. 2026) : à l'export du PDF, la copie fige le nom, le dessin
+            // et la phrase de chacun de ses tampons. Le figé vit ICI, sur la métadonnée de la copie : il s'écrit avec
+            // la marque d'export (une seule écriture), une copie annotée sans évaluation en a un aussi, et il voyage
+            // avec elle (codex, Réserve). Ré-export : un tampon déjà figé garde son figé (`figerTamponsDeLaCopie`).
+            if (window.travauxOutils && typeof window.travauxOutils.figerTamponsDeLaCopie === 'function') {
+                const fige = window.travauxOutils.figerTamponsDeLaCopie(obtenirAnnotationFichier(fichierId), f.tamponsFiges, f.dateExport);
+                if (fige) f.tamponsFiges = fige;
+                else delete f.tamponsFiges;
+            }
             sauvegarderFichiersTravaux(fichiers, { discret: true });
         }
+    }
+
+    /**
+     * Lot T (1.279) — le figé des tampons d'une copie (`tamponsFiges`), ou null : copie jamais exportée depuis la
+     * 1.279, ou sans tampon. Les lecteurs (écran, PDF, synthèse, rétroaction) le passent au résolveur de
+     * travaux-outils.js. Une copie exportée avant la 1.279 n'en a pas et suit les réglages du moment.
+     * @param {string} fichierId
+     * @returns {{date: string, tampons: Object}|null}
+     */
+    function obtenirTamponsFiges(fichierId) {
+        if (!fichierId) return null;
+        const f = obtenirFichiersTravaux().find(x => x && x.id === fichierId);
+        const fige = f && f.tamponsFiges;
+        return (fige && typeof fige === 'object' && fige.tampons && typeof fige.tampons === 'object') ? fige : null;
     }
 
 
@@ -1514,6 +1537,7 @@
         nettoyerFichiersArchives: nettoyerFichiersArchives,
         // Cycle de vie des blobs
         marquerExporte: marquerExporte,
+        obtenirTamponsFiges: obtenirTamponsFiges,   // lot T (1.279)
         // Sauvegarde (expose pour reimport)
         sauvegarderFichiersTravaux: sauvegarderFichiersTravaux,
         // Corbeille

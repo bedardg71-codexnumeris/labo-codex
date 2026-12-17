@@ -198,7 +198,9 @@ describe('B — un tampon supprimé reste compté sous son dernier nom (Q3)', ()
 
     it('les trois gestes qui retirent un tampon à soi tiennent le registre ; il n\'a qu\'un écrivain', () => {
         const source = lire('js/travaux-outils.js');
-        expect(source.match(/_retenirTamponsRetires\(photoAvant\)/g)).toHaveLength(3);
+        // ↻ 17 déc. 2026 (lot T, 1.279) : le tampon retiré garde sa définition, masquée ; le registre reçoit en plus les
+        // tampons déjà retirés avant le geste (pour ne pas les redater). Mêmes trois gestes.
+        expect(source.match(/_retenirTamponsRetires\(photoAvant, /g)).toHaveLength(3);
         expect(source.match(/db\.setSync\(CLE_TAMPONS_RETIRES/g)).toHaveLength(1);
         const js = readdirSync(path.join(RACINE, 'js'), { recursive: true }).filter(f => String(f).endsWith('.js'));
         const ecrivains = js.filter(f => /setSync\(\s*['"]tamponsRetires['"]|CLE_TAMPONS_RETIRES/.test(lire(path.join('js', String(f)))));

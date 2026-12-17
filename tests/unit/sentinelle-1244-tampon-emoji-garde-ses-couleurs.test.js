@@ -48,15 +48,17 @@ describe('#1244 — la teinte d\'un tampon posé, en un seul endroit', () => {
 describe('#1244 — chaque lieu de dessin laisse ses couleurs à un tampon-emoji', () => {
     it('1. la copie à l\'écran : sa teinte vient de `teinteDuTampon`, et l\'inversion du mode sombre est écartée', () => {
         const corps = tranche(lire('js/travaux-annotation.js'), '// Teinte de categorie : dessiner l\'image coloree', 'ctxAnnotation.drawImage(img, sx, sy, sw, sh);\n        }', { longueurMin: 400 });
-        expect(corps).toContain('var gardeCouleurs = _outils().tamponGardeSesCouleurs(sticker.autocollantId);');
-        expect(corps).toContain('var tint = _outils().teinteDuTampon(sticker.autocollantId, sticker.tint);');
+        // ↻ 17 déc. 2026 (lot T, 1.279) : les deux lecteurs reçoivent le figé de la copie (`fige`), qui dit pour une copie
+        // exportée si le dessin figé garde ses couleurs. Même règle, même unique source de teinte.
+        expect(corps).toContain('var gardeCouleurs = _outils().tamponGardeSesCouleurs(sticker.autocollantId, fige);');
+        expect(corps).toContain('var tint = _outils().teinteDuTampon(sticker.autocollantId, sticker.tint, fige);');
         expect(corps).toMatch(/\} else if \(estModeSombre && !gardeCouleurs\) \{/);
         expect(corps, 'aucune autre source de teinte').not.toMatch(/sticker\.tint \|\||obtenirCouleurCategorieAutocollant/);
     });
 
     it('2. la copie exportée : sa teinte vient de `teinteDuTampon`', () => {
         const corps = tranche(lire('js/travaux-export-pdf.js'), '// Autocollants (avec teinte de categorie)', 'ctx.drawImage(img, sx, sy, sw, sh);', { longueurMin: 300 });
-        expect(corps).toContain('const tint = travauxOutils.teinteDuTampon(stk.autocollantId, stk.tint);');
+        expect(corps).toContain('const tint = travauxOutils.teinteDuTampon(stk.autocollantId, stk.tint, fige);');   // ↻ lot T (1.279) : le figé de la copie
         expect(corps, 'aucune autre source de teinte').not.toMatch(/stk\.tint \|\||obtenirCouleurCategorieAutocollant/);
     });
 

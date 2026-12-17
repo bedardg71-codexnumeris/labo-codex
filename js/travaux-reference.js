@@ -368,7 +368,8 @@
         const annotation = travauxStockage.obtenirAnnotationFichier(etat.fichier.id);
         const donneesPage = annotation && annotation.pages ? annotation.pages[etat.page - 1] : null;
         if (donneesPage && typeof travauxExportPDF !== 'undefined') {
-            await travauxExportPDF.dessinerAnnotationsSurCtx(ctx, hors.width, hors.height, donneesPage, zoom);
+            const fige = travauxStockage.obtenirTamponsFiges ? travauxStockage.obtenirTamponsFiges(etat.fichier.id) : null;   // lot T (1.279)
+            await travauxExportPDF.dessinerAnnotationsSurCtx(ctx, hors.width, hors.height, donneesPage, zoom, fige);
         }
         if (jeton !== etat.jetonRendu || !canevas) return;
         canevas.width = hors.width;

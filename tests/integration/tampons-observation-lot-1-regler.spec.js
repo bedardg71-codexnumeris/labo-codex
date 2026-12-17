@@ -315,7 +315,12 @@ test.describe('Tampons d’observation, lot 1 — régler', () => {
         await page.locator(`${M} [data-action="travauxOutils.reinitialiserRetroObservations"]`).click();
         await attendre(page, 300);
         await listeVide(page);
-        expect(['(absente)', null]).toContainEqual((await range(page, PERS)).lu);
+        // ↻ 17 déc. 2026 (lot T, 1.279) : « Réinitialiser » n'efface plus un tampon à soi ; son nom repris et son dessin
+        // restent rangés (pour les copies qui le portent). Les critères déclarés, eux, partent toujours.
+        const persApres = (await range(page, PERS)).lu;
+        const entrees = (persApres && typeof persApres === 'object') ? Object.values(persApres) : [];
+        expect(entrees.filter((e) => e && e.critere !== undefined), 'aucun critère ne reste').toEqual([]);
+        expect(entrees.every((e) => Object.keys(e).every((k) => ['nom', 'imageBase64', 'emoji'].indexOf(k) !== -1)), 'seuls le nom et le dessin restent').toBe(true);
         await expect(page.locator(`${M} input[data-cat-observation-id]:checked`)).toHaveCount(0);
     });
 

@@ -469,3 +469,33 @@ describe('#1005 · (g) « Vérifier » lit, « Archiver… » écrit', () => {
         expect(banc.journal.selecteurs).toEqual(['read']); // pas de second sélecteur
     }, 20000);
 });
+
+// =====================================================================
+// Lot T de la 1.279 (17 déc. 2026) — LE FIGÉ DES TAMPONS D'UNE COPIE PART AVEC ELLE
+// =====================================================================
+// À l'export du PDF, la copie fige ses tampons sur sa métadonnée (`fichiersTravaux[].tamponsFiges`, travaux-stockage.js).
+// L'archive d'un groupe ne porte aucune clé de tampons : sans le figé, une copie rouverte d'une archive lirait ses
+// tampons dans les réglages du poste qui l'ouvre. GARDE, pas contre-épreuve : la ligne d'une copie partait déjà
+// entière avant ce lot ; ce banc rougit le jour où l'archivage se met à choisir les champs d'une copie.
+describe('Lot T (1.279) · le figé des tampons d\'une copie part avec l\'archive de son groupe', () => {
+    const FIGE = { date: '2031-10-02T12:00:00.000Z', tampons: { T_FICTIF: {
+        nom: 'Geste fictif', phrase: 'Phrase fictive.', categorie: 'cat_fictive', nomCategorie: 'Gestes fictifs',
+        image: 'data:image/png;base64,AAAA', figeLe: '2031-10-02T12:00:00.000Z' } } };
+
+    it('la copie exportée du groupe archivé part avec son figé, entier ; celle de l\'autre groupe ne part pas', async () => {
+        const racineDisque = fauxDossier('Archives_LaboCodex');
+        const espace = Object.assign({}, ESPACE, { [T + '_fichiersTravaux']: [
+            { id: 'F10', groupeCoursId: 'GC_UN', etudiantDA: UN, blobStatut: 'exporte', dateExport: FIGE.date, tamponsFiges: FIGE },
+            { id: 'F20', groupeCoursId: 'GC_DEUX', etudiantDA: DEUX, blobStatut: 'exporte', dateExport: FIGE.date,
+                tamponsFiges: { date: FIGE.date, tampons: { T_AUTRE: { nom: 'SECRET2', phrase: 'SECRET2' } } } }
+        ] });
+        const banc = monter(creerDb(espace), { dossier: racineDisque });
+        const rendu = await banc.reserve.verserGroupeCours(T, 'GC_UN');
+        expect(rendu && rendu.succes).toBe(true);
+        const donnees = JSON.parse(racineDisque._enfants.get('trimestres')._enfants.get(DOSSIER)._fichiers.get('donnees.json'));
+        const copies = donnees[T + '_fichiersTravaux'];
+        expect(copies.map((f) => f.id)).toEqual(['F10']);
+        expect(copies[0].tamponsFiges).toEqual(FIGE);
+        expect(fuites(donnees)).toEqual([]);
+    });
+});

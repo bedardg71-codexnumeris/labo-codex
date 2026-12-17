@@ -226,15 +226,21 @@ test.describe('#1216 — sa personnalisation survit au chargement', () => {
         await page.evaluate(() => window.travauxOutils.supprimerTamponRetroObs('custom-visible'));
         await enregistrer(page);
         const ids = await page.evaluate(() => window.db.getSync('tamponsPersonnalises', []).map((t) => t.id));
-        expect(ids.sort()).toEqual(['custom-cache', 'custom-inconnu']);
-        // … mais supprimer une catégorie montrée emporte toujours ses tampons.
+        // ↻ Lot T (1.279) : « Supprimer » n'efface plus la définition ; le tampon
+        // retiré reste en base, marqué `retire` (il sort de la palette).
+        expect(ids.sort()).toEqual(['custom-cache', 'custom-inconnu', 'custom-visible']);
+        expect(await page.evaluate(() => window.db.getSync('tamponsPersonnalises', []).filter((t) => t.retire).map((t) => t.id))).toEqual(['custom-visible']);
+        // ↻ Lot T (1.279) : supprimer une catégorie montrée n'efface plus la définition de
+        // ses tampons (avant : elle les emportait). Le masque posé sur eux est prouvé dans
+        // tampons-jamais-effaces-figes-1-279.spec.js : ici, sous Chromium, la catégorie
+        // reste masquée après le `setSync(null)` (rouge déjà présent sur main), donc non montrée.
         await page.evaluate(() => window.db.setSync('categoriesMasquees', null));
         await ouvrirCopie(page);
         await ouvrirFenetre(page);
         await page.evaluate(() => window.travauxOutils.supprimerCategorieRetroObs('revision'));
         await enregistrer(page);
         const reste = await page.evaluate(() => window.db.getSync('tamponsPersonnalises', []).map((t) => t.id));
-        expect(reste).toEqual(['custom-inconnu']);
+        expect(reste.sort()).toEqual(['custom-cache', 'custom-inconnu', 'custom-visible']);
     });
 });
 

@@ -771,7 +771,9 @@
         // Couleurs personnalisées par catégorie (palette tampons configurée par l'utilisateur)
         const couleursCat = (typeof db !== 'undefined' && db.getSync) ? (db.getSync('couleursCategories', null) || {}) : {};
 
-        return travauxOutils.observationsDesTampons(stats.tampons).map(cat => {
+        // Lot T (1.279) : `stats.tamponsFiges` (copie exportée) fait lire les tampons dans leur version figée.
+        const fige = stats.tamponsFiges || null;
+        return travauxOutils.observationsDesTampons(stats.tampons, fige).map(cat => {
             const couleurFam = couleursCat[cat.id] || FAMILY_COLOR[cat.id] || '#767169';
             return {
                 id:      cat.id,
@@ -783,7 +785,7 @@
                     count:   t.nombre,
                     comment: t.texte,
                     // #1244 : un tampon fait d'un emoji garde ses couleurs dans la légende.
-                    icone:   tamponEnDataURL(t.id, (travauxOutils.tamponGardeSesCouleurs && travauxOutils.tamponGardeSesCouleurs(t.id)) ? null : couleurFam),
+                    icone:   tamponEnDataURL(t.id, (travauxOutils.tamponGardeSesCouleurs && travauxOutils.tamponGardeSesCouleurs(t.id, fige)) ? null : couleurFam, fige),
                     couleur: couleurFam
                 }))
             };
@@ -798,9 +800,9 @@
      * catégorie. Si l'image n'est pas chargée, retourne null — le rendu
      * retombe sur la pastille couleur.
      */
-    function tamponEnDataURL(id, tint) {
+    function tamponEnDataURL(id, tint, fige) {
         if (typeof travauxOutils === 'undefined' || typeof travauxOutils.getImageAutocollant !== 'function') return null;
-        const img = travauxOutils.getImageAutocollant(id);
+        const img = travauxOutils.getImageAutocollant(id, fige);
         if (!img || !img.complete || !img.naturalWidth) return null;
         try {
             const canvas = document.createElement('canvas');

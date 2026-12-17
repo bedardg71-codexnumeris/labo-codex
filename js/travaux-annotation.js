@@ -46,6 +46,7 @@
     let traitEnCours = null;
     let annotationCourante = null; // L'annotation JSON complete
     let fichierId = null;
+    let _figeDuRendu = null;   // lot T (1.279) : `tamponsFiges` de la copie affichée, posé par `reRendreAnnotations`
 
     // Historique undo/redo
     let pileUndo = [];
@@ -1398,7 +1399,9 @@
             return;
         }
 
-        const img = _outils().getImageAutocollant(sticker.autocollantId);
+        // Lot T (1.279) : sur une copie exportée, le tampon se peint dans sa version figée (dessin, teinte).
+        const fige = _figeDuRendu;
+        const img = _outils().getImageAutocollant(sticker.autocollantId, fige);
         if (!img) return;
 
         if (!img.complete) {
@@ -1422,8 +1425,8 @@
 
         // Teinte de categorie : dessiner l'image coloree
         // #1244 : un tampon fait d'un emoji garde ses couleurs (ni teinte, même posée avant, ni inversion en mode sombre).
-        var gardeCouleurs = _outils().tamponGardeSesCouleurs(sticker.autocollantId);
-        var tint = _outils().teinteDuTampon(sticker.autocollantId, sticker.tint);
+        var gardeCouleurs = _outils().tamponGardeSesCouleurs(sticker.autocollantId, fige);
+        var tint = _outils().teinteDuTampon(sticker.autocollantId, sticker.tint, fige);
         if (tint) {
             // Canvas temporaire pour coloriser l'image noire
             var tmpCanvas = document.createElement('canvas');
@@ -2752,6 +2755,8 @@
         }
 
         const donneesPage = obtenirDonneesPage();
+        // Lot T (1.279) : le figé des tampons de la copie affichée, lu une fois par rendu (copie exportée seulement).
+        _figeDuRendu = travauxStockage.obtenirTamponsFiges?.(fichierId);
 
         // Dessiner les traits
         for (const trait of donneesPage.strokes) {

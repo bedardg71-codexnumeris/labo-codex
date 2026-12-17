@@ -209,7 +209,7 @@ function _rendreObservationsAnnotations(statsAnnot) {
     // sous les mêmes titres, lus dans les réglages actuels (`observationsDesTampons`).
     // Le filtre d'hier (neuf identifiants hérités) ne laissait passer aucun tampon du
     // catalogue courant : le bloc ne s'écrivait jamais.
-    const categories = travauxOutils.observationsDesTampons(statsAnnot.tampons);
+    const categories = travauxOutils.observationsDesTampons(statsAnnot.tampons, statsAnnot.tamponsFiges || null);   // lot T (1.279) : copie exportée, version figée
     if (categories.length === 0) return '';
     let texte = '--- Observations ---\n\n';
     categories.forEach(cat => {
@@ -801,7 +801,9 @@ function genererRetroactionSpecifique() {
     // utilisateur posées dans innerHTML : échappés (règle 1).
     if (totalTampons > 0) {
         var ech760 = function(t) { return (typeof echapperHtml === 'function') ? echapperHtml(String(t == null ? '' : t)) : ''; };
-        travauxOutils.observationsDesTampons(tampons).forEach(function(cat) {
+        // Lot T (1.279) : une copie exportée lit ses tampons dans leur version figée.
+        var figeT = travauxStockage.obtenirTamponsFiges?.(fichier.id);
+        travauxOutils.observationsDesTampons(tampons, figeT).forEach(function(cat) {
             html += '<h5>' + ech760(cat.nom) + '</h5>';
             cat.tampons.forEach(function(t) {
                 html += '<p><strong>' + ech760(t.nom) + '</strong> (' + t.nombre + ')'
