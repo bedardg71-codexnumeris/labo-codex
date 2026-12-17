@@ -2579,6 +2579,24 @@ function retirerCompensationAbsence(interventionId, da) {
     return true;
 }
 
+/**
+ * Retire TOUTES les fiches de compensation d'une intervention (l'intervention est supprimée : décision de Grégoire,
+ * 17 déc. 2026). Aucune autre fiche n'est touchée ; le stock d'avant le 23 nov. 2026 (sans `interventionId`) reste.
+ * @returns {boolean|null} true : retirées ; false : l'écriture a échoué ; null : l'intervention n'en avait aucune.
+ */
+function retirerCompensationsDeLIntervention(interventionId) {
+    if (!interventionId) return null;
+    const lues = db.getSync(cle('presences'), []);
+    const presences = Array.isArray(lues) ? lues : [];
+    const visees = presences.filter(p => estCompensationIntervention(p) && p.interventionId === interventionId);
+    if (visees.length === 0) return null;
+    const restantes = presences.filter(p => !visees.includes(p));
+    if (sauvegarderDonneesSelonMode('presences', restantes, { geste: GESTE_COMPENSATION }) !== true) return false;
+    _apresCompensation(visees.map(p => p.date).sort()[0]);
+    return true;
+}
+
+window.retirerCompensationsDeLIntervention = retirerCompensationsDeLIntervention;
 window.estCompensationIntervention = estCompensationIntervention;
 window.ecrireCompensationAbsence = ecrireCompensationAbsence;
 window.compensationsDeLIntervention = compensationsDeLIntervention;

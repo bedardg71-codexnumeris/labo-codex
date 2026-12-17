@@ -16,7 +16,8 @@
  *   5. date corrigée après « Terminée » : la compensation déjà écrite reste, et n'est pas redemandée ;
  *   6. participant·e ajouté·e après « Terminée » : la question pour lui ou elle seulement ;
  *   7. le stock d'avant le 23 nov. 2026 (facultative SANS `interventionId`) est lu et réécrit comme avant ;
- *   8. pas de doublon ; « Retirer » ne retire que la fiche visée ; sur un service, aucune question.
+ *   8. pas de doublon ; « Retirer » ne retire que la fiche visée ; sur un service, aucune question ;
+ *   9. supprimer l'intervention emporte ses compensations, et elles seules (décision de Grégoire, 17 déc. 2026, 8 h 01).
  *
  * Contre-épreuve : sur `main` (a1e4b9de), `seancesManqueesCompensables`, `ecrireCompensationAbsence` et
  * `proposerCompensations` n'existent pas (1 à 3, 5, 6, 8 rouges) ; le bloc 4 y est rouge par le piège lui-même
@@ -313,6 +314,26 @@ describe('#978 · 8. doublon, retrait', () => {
         expect(b.compensations().map((p) => p.da)).toEqual([CHLOE]);
         expect(store.test_presences.filter((p) => !p.interventionId), 'les fiches de l\'appel sont intactes').toHaveLength(6);
         expect(b.A(BOREAL)).toMatchObject({ periodesPresentes: 1, periodesOffertes: 4 });
+    });
+
+    it('supprimer l\'intervention emporte SES compensations, et elles seules (Grégoire, 17 déc. 2026)', () => {
+        const ancienne = { date: S3, da: BOREAL, heures: 2, facultatif: true, coursId: 'GC1', notes: 'Intervention RàI : une ancienne' };
+        const store = storeCours([fiche(BOREAL, S1, 2, { facultatif: true, interventionId: 'I1' }), fiche(CHLOE, S2, 2, { facultatif: true, interventionId: 'I1' }),
+            fiche(BOREAL, S2, 1, { facultatif: true, interventionId: 'I2' }), ancienne]);
+        const b = banc({ store, interventions: [intervention({ statut: 'completee' }), intervention({ id: 'I2', statut: 'completee' })] });
+        expect(b.A(BOREAL)).toMatchObject({ periodesPresentes: 4, periodesOffertes: 4 });
+        expect(b.win.supprimerIntervention('I1')).toBe(true);
+        expect(store.test_interventions.map((i) => i.id)).toEqual(['I2']);
+        expect(b.compensations().map((p) => p.interventionId), 'celles d\'une autre intervention restent').toEqual(['I2']);
+        expect(store.test_presences, 'le stock d\'avant le 23 nov. reste').toContainEqual(ancienne);
+        expect(store.test_presences.filter((p) => !p.facultatif), 'les fiches d\'appel sont intactes').toHaveLength(6);
+        expect(b.A(BOREAL)).toMatchObject({ periodesPresentes: 2, periodesOffertes: 4 });
+    });
+
+    it('supprimer une intervention sans compensation n\'écrit aucune présence', () => {
+        const b = banc({ interventions: [intervention({ statut: 'completee' })] });
+        expect(b.win.supprimerIntervention('I1')).toBe(true);
+        expect(b.journal.filter((j) => j.k === 'test_presences')).toHaveLength(0);
     });
 
     it('la fiche d\'une intervention terminée liste ses compensations, chacune avec « Retirer »', () => {

@@ -379,7 +379,14 @@ function supprimerIntervention(interventionId) {
     let interventions = obtenirInterventions();
     interventions = interventions.filter(i => i.id !== interventionId);
     // Lot E3 (D0 point 2) : par le témoin commun, comme les suppressions du Cadre (lot E2).
-    return sauvegarderDonneesSelonMode('interventions', interventions, { geste: _enVueRencontres() ? 'Supprimer la rencontre' : 'Supprimer l\'intervention' });
+    const supprimee = sauvegarderDonneesSelonMode('interventions', interventions, { geste: _enVueRencontres() ? 'Supprimer la rencontre' : 'Supprimer l\'intervention' });
+    // #978 (décision de Grégoire, 17 déc. 2026, 8 h 01 : « Elles devraient disparaître. Parfois une intervention planifiée
+    // n'a pas lieu. ») : les compensations d'absence de l'intervention partent avec elle. Seulement une fois l'intervention
+    // réellement supprimée ; aucune autre présence n'est touchée.
+    if (supprimee === true && typeof window.retirerCompensationsDeLIntervention === 'function') {
+        window.retirerCompensationsDeLIntervention(interventionId);
+    }
+    return supprimee;
 }
 
 /* ===============================
