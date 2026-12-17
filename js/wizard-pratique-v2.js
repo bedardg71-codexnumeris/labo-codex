@@ -903,7 +903,7 @@ const ETAPES_WIZARD = {
             {
                 id: 'infoSortNonRemis',
                 type: 'info',
-                texte: 'C\'est ta règle pour toute la pratique. Elle se change en rouvrant ta pratique dans l\'assistant.'
+                texte: 'C\'est ta règle pour toute la pratique. Elle se change ici ou dans les réglages de ta pratique.'   // #1353 (Grégoire, 17 déc. 2026) : la fiche la règle aussi
             }
         ],
         suivant: () => 'infos-base',

@@ -58,6 +58,8 @@ describe('#1353 — la fiche de la pratique dit le non-remis avec les mots de l\
         const fiche = motsDeLaFiche();
         expect(assistant.info.startsWith(fiche.info + ' ')).toBe(true);
         expect(fiche.info).toBe('C\'est ta règle pour toute la pratique.');
+        // Validée par Grégoire le 17 déc. 2026 (7 h 55) : la règle se change à l'assistant ou dans la fiche.
+        expect(assistant.info).toBe('C\'est ta règle pour toute la pratique. Elle se change ici ou dans les réglages de ta pratique.');
     });
 
     it('aucun choix coché d\'avance dans la page, le bloc caché au départ, un geste par bouton', () => {

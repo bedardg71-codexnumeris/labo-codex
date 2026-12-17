@@ -44,9 +44,9 @@ Tous viennent de l'étape « Un travail non remis » de l'assistant ; aucun mot 
 - **S-N1. La seconde phrase de la note de l'assistant n'est pas reprise dans la fiche.** L'assistant dit : « C'est ta règle
   pour toute la pratique. Elle se change en rouvrant ta pratique dans l'assistant. » Dans la fiche, la seconde phrase
   n'a pas de sens ; seule la première y est (N7).
-- **S-N2. La phrase de l'assistant est laissée telle quelle.** Elle reste vraie, mais elle est devenue incomplète : la
-  règle se change maintenant aussi dans la fiche. Proposition, **non appliquée** : « C'est ta règle pour toute la
-  pratique. Elle se change ici ou dans les réglages de ta pratique. » À trancher par Grégoire.
+- **S-N2. TRANCHÉE (Grégoire, 17 déc., 7 h 55, « Oui »).** La note de l'étape de l'assistant devient : « C'est ta règle
+  pour toute la pratique. Elle se change ici ou dans les réglages de ta pratique. » (texte N8, appliqué dans
+  `js/wizard-pratique-v2.js` ; la sentinelle le tient).
 - **S-N3. L'ordre des choix est celui de l'assistant** (« 0 » d'abord), alors que le réglage voisin de la copie non
   recevable met « l'écarter » d'abord. Consigne suivie : mêmes mots, même ordre que l'assistant.
 - **S-N4. Aucune question avant d'écrire.** Changer cette règle change la note des élèves qui ont un travail non remis
