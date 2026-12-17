@@ -1686,6 +1686,7 @@ function remplirFormulairePratique(pratique) {
 
     // #1176 : la règle d'une copie non recevable, telle que le calcul la lit (sans règle écrite : le comportement d'avant)
     poserSortNonRecevableMat(pratique, typeCanon);
+    poserSortNonRemisMat(pratique, typeCanon);   // #1353 : la règle du non-remis (cumulative), telle que le calcul la lit
 
     // Afficher la description taxonomique selon le type
     afficherDescriptionTaxonomiqueMat(typeLu);
@@ -2445,6 +2446,7 @@ function _montrerLeTypeChoisiMat() {
     afficherDescriptionTaxonomiqueMat(type);
     afficherConfigurationTypeMat(type);
     relireSortNonRecevableMat(type);   // #1176 : la lecture de la règle suit la famille (une règle choisie reste cochée)
+    relireSortNonRemisMat(type);       // #1353 : de même pour le non-remis (montré pour la cumulative seulement)
 
     // Mettre à jour le badge (comparaison sur la forme canonique ; le select
     // peut encore livrer une valeur legacy tant que le Temps 2 n'est pas fait).
@@ -2594,6 +2596,60 @@ function appliquerSortNonRecevableMat(configuration, typeCanon) {
 /** Le geste sur la règle : marqué, pour que la sauvegarde l'écrive (et rien d'autre ne l'écrit). */
 function choisirSortNonRecevableMat() {
     const groupe = document.getElementById('mat-sort-non-recevable');
+    if (groupe) groupe.setAttribute('data-choisi', '1');
+    return sauvegarderConfigPratiqueMat();
+}
+
+/**
+ * #1353 (17 déc. 2026) — LA RÈGLE DU NON-REMIS D'UNE CUMULATIVE (#738), à l'écran de la fiche, sur le patron de la copie
+ * non recevable ci-dessus : cochée comme le calcul la lit (`sortNonRemisDeLaPratique`, registre : « zero » sans règle
+ * écrite) ; cachée pour toute famille qui n'a pas cette règle (le registre rend null), comme à l'assistant.
+ * @param {Object|null} pratique - la pratique enregistrée
+ * @param {string} typeCanon - la famille
+ */
+function poserSortNonRemisMat(pratique, typeCanon) {
+    const groupe = document.getElementById('mat-sort-non-remis');
+    if (!groupe) return;
+    groupe.setAttribute('data-choisi', '');
+    const configuration = pratique ? (pratique.configuration || pratique.config || null) : null;
+    const regle = (typeof window.sortNonRemisDeLaPratique === 'function')
+        ? window.sortNonRemisDeLaPratique(configuration, typeCanon) : null;
+    groupe.style.display = regle ? '' : 'none';
+    const zero = document.getElementById('mat-sort-non-remis-zero');
+    const ecarter = document.getElementById('mat-sort-non-remis-ecarter');
+    if (zero) zero.checked = (regle === 'zero');
+    if (ecarter) ecarter.checked = (regle === 'ecarter');
+}
+
+/** Le type change au formulaire : la règle se relit pour la nouvelle famille, sauf une règle déjà choisie à l'écran. */
+function relireSortNonRemisMat(type) {
+    const groupe = document.getElementById('mat-sort-non-remis');
+    if (!groupe) return;
+    const typeCanon = (typeof normaliserIdPratique === 'function') ? normaliserIdPratique(type) : type;
+    if (groupe.getAttribute('data-choisi') === '1') {
+        // Le choix reste coché ; le bloc, lui, suit la famille (il ne promet rien hors de la cumulative).
+        groupe.style.display = (typeof window.sortNonRemisDeLaPratique === 'function' && window.sortNonRemisDeLaPratique(null, typeCanon)) ? '' : 'none';
+        return;
+    }
+    const enregistree = (db.getSync(cle('pratiquesConfigurables'), null) || []).find(p => p.id === pratiqueEnEditionMateriel);
+    poserSortNonRemisMat(enregistree || null, typeCanon);
+}
+
+/**
+ * #1353 — à l'écriture du formulaire : la règle s'écrit au geste seulement (rien n'est écrit tant que l'utilisateur ne
+ * choisit pas) ; une règle déjà écrite reste telle quelle quand un autre champ change. Hors cumulative : rien.
+ */
+function appliquerSortNonRemisMat(configuration, typeCanon) {
+    const groupe = document.getElementById('mat-sort-non-remis');
+    const regle = document.querySelector('input[name="mat-sort-non-remis"]:checked')?.value || null;
+    if (!groupe || groupe.getAttribute('data-choisi') !== '1') return;
+    if (typeof window.sortNonRemisDeLaPratique !== 'function' || !window.sortNonRemisDeLaPratique(null, typeCanon)) return;
+    if ((window.SORTS_NON_REMIS || []).includes(regle)) configuration.sortNonRemis = regle;
+}
+
+/** Le geste sur la règle : marqué, pour que la sauvegarde l'écrive (et rien d'autre ne l'écrit). */
+function choisirSortNonRemisMat() {
+    const groupe = document.getElementById('mat-sort-non-remis');
     if (groupe) groupe.setAttribute('data-choisi', '1');
     return sauvegarderConfigPratiqueMat();
 }
@@ -2865,6 +2921,7 @@ function appliquerFormulaireDansCollection(lues) {
     configurations[index].configuration.notesFinales = getCheckbox('mat-notes-finales');
 
     appliquerSortNonRecevableMat(configurations[index].configuration, typeCanon);   // #1176 : au geste seulement
+    appliquerSortNonRemisMat(configurations[index].configuration, typeCanon);       // #1353 : au geste seulement
 
     // Sauvegarder selon le type (comparaison canonique)
     if (typeCanon === 'standards') {
@@ -4263,6 +4320,7 @@ window.mettreAJourDescriptionPratiqueMat = mettreAJourDescriptionPratiqueMat;
 window.mettreAJourDisciplinePratiqueMat = mettreAJourDisciplinePratiqueMat;
 window.sauvegarderConfigPratiqueMat = sauvegarderConfigPratiqueMat;
 window.choisirSortNonRecevableMat = choisirSortNonRecevableMat;   // #1176 — la règle d'une copie non recevable
+window.choisirSortNonRemisMat = choisirSortNonRemisMat;           // #1353 — la règle du non-remis d'une cumulative
 window.reparerMethodeResteeMat = reparerMethodeResteeMat;   // l'avertissement d'une pratique restée en méthode du jugement (4 déc. 2026)
 window.pratiqueResteeEnMethodeDuJugement = pratiqueResteeEnMethodeDuJugement;
 window.toggleSystemeJetonsMat = toggleSystemeJetonsMat;
