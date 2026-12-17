@@ -86,9 +86,9 @@ Supprimer un tampon à soi, supprimer sa catégorie, « Réinitialiser », impor
 - À chaque `marquerExporte`, écrire dans l'évaluation de la copie (ou dans la métadonnée de la copie : choisir et justifier au rapport) un figé `{ date, tampons: { <id>: { nom, phrase, categorie, nomCategorie, image } } }` pour les seuls tampons posés sur cette copie. `image` : nom de fichier pour un fourni non repris, donnée de l'image sinon.
 - Un seul résolveur : copie exportée → son figé ; sinon → réglages du moment. Écran, PDF, synthèse et rétroaction y passent.
 - Le figé voyage avec le codex et la Réserve (banc aller-retour).
-- Supposition S4 (à faire valider) : **ré-export** d'une copie (déverrouillée, retouchée, réexportée) : les tampons déjà figés gardent leur figé ; les tampons neufs sont figés avec les valeurs du moment. (Question 2 du plan du 2 nov., option A.)
+- **S4 TRANCHÉE (Grégoire, 17 déc. 7 h 20, « oui bonne idée »)** : **ré-export** d'une copie (déverrouillée, retouchée, réexportée) : les tampons déjà figés gardent leur figé ; les tampons neufs sont figés avec les valeurs du moment. (Question 2 du plan du 2 nov., option A.)
 - Supposition S5 : les traces d'apprentissage du profil (`tamponSuivi`) ne changent pas dans ce lot (lecture par identifiant) ; le dire au rapport.
 - Les copies déjà exportées avant la 1.279 n'ont pas de figé et continuent de suivre les réglages : stock de la 1.280. Rien n'est écrit chez l'utilisateur au chargement.
 
 ### Bancs attendus
-Supprimer puis recharger : le tampon reste peint (écran, PDF) ; Réinitialiser et importer : idem. Copie exportée : renommer, changer le dessin et la phrase d'un tampon → rien ne bouge (écran, PDF régénéré, synthèse, rétroaction) ; copie verrouillée non exportée → tout suit. Ré-export (S4). Codex aller-retour.
+Supprimer puis recharger : le tampon reste peint (écran, PDF) ; Réinitialiser et importer : idem. Copie exportée : renommer, changer le dessin et la phrase d'un tampon → rien ne bouge (écran, PDF régénéré, synthèse, rétroaction) ; copie verrouillée non exportée → tout suit. Ré-export (S4, tranchée). Codex aller-retour.
