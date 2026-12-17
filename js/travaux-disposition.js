@@ -135,14 +135,21 @@
      * toute la largeur libre, du bord de l'écran aux palettes, sans bande de chaque côté, et montre son haut. Sinon, sa
      * hauteur, comme avant. C'est un point de départ : le zoom et la position restent à la main de l'utilisateur.
      * Seul endroit qui en décide : « Optimiser », « Rétablir », le changement de mode et l'ouverture d'une copie y passent.
-     * `options.garderZoomManuel` (1.280, position de lecture) : à l'ouverture d'une copie et au changement de mode, un zoom
-     * choisi à la main reste ce qu'il est — c'est celui de l'endroit qu'on lisait. « Optimiser » et « Rétablir » recadrent toujours.
+     * `options.garderLecture` (1.280, position de lecture) : à l'ouverture d'une copie et au changement de mode, la copie
+     * n'est recadrée que s'il le faut. Un zoom choisi à la main reste ce qu'il est ; une copie déjà ajustée à sa hauteur
+     * aussi, quand le mode d'arrivée n'est pas rangé (retour de Grégoire, 17 déc. 2026, iPad : sans avoir zoomé, la copie
+     * déplacée passait de 88 % à 77 % et se recentrait en changeant de mode — la hauteur d'ajustement avait bougé avec
+     * la page). Rangé, le mode a sa propre largeur libre : la copie la reprend. « Optimiser » et « Rétablir » recadrent toujours.
      */
     function recadrerCopie(mode, options) {
         const v = window.travauxVisionneuse;
         if (!v || !v.getFichierActuel || !v.getFichierActuel()) return Promise.resolve();
-        if (options && options.garderZoomManuel && v.getModeZoom() === 'manual') return Promise.resolve();
-        return estOptimisee(mode || _mode()) ? v.zoomRemplirLargeur() : v.zoomPleineHauteur();
+        const rangee = estOptimisee(mode || _mode());
+        if (options && options.garderLecture) {
+            const zoom = v.getModeZoom();
+            if (zoom === 'manual' || (zoom === 'fit-height' && !rangee)) return Promise.resolve();
+        }
+        return rangee ? v.zoomRemplirLargeur() : v.zoomPleineHauteur();
     }
 
     /** « Optimiser » et « Rétablir » : la copie est recadrée, et ce cadrage devient sa position de lecture (1.280) — un

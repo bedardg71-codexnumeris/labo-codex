@@ -1505,7 +1505,8 @@
             fx: (conteneurGestesZoom.clientWidth / 2 - (page.left - cadre.left)) / page.width,
             fy: -(page.top - cadre.top) / page.height,
             // Le haut de la page en vue, plus bas que le bord du cadre : cet écart ne suit pas le zoom, il se retient en px.
-            margeHaut: Math.max(0, page.top - cadre.top)
+            margeHaut: Math.max(0, page.top - cadre.top),
+            zoom: zoomActuel
         });
     }
 
@@ -1522,18 +1523,18 @@
             scrollerEnHaut();
             return false;
         }
-        // Le haut de la page était en vue. Zoom choisi à la main : la page revient exactement où elle était, sa marge
-        // du haut comprise (retour de Grégoire, 17 déc. 2026 : elle remontait de cette marge en changeant de mode).
-        // Zoom d'ajustement : la copie vient d'être recadrée, son haut est posé comme `scrollerEnHaut` le pose.
+        // Le haut de la page était en vue. Au même zoom, la page revient exactement où elle était, sa marge du haut
+        // comprise (retours de Grégoire, 17 déc. 2026 : elle remontait de cette marge en changeant de mode). Si le zoom a
+        // changé entre-temps (recadrage), son haut est posé comme `scrollerEnHaut` le pose : la marge ne suit pas le zoom.
         const hautEnVue = endroit.fy <= 0;
-        const ajuste = MODES_AJUSTES.indexOf(modeZoom) !== -1;
-        if (hautEnVue && ajuste) scrollerEnHaut();
+        const memeZoom = Math.abs(zoomActuel - endroit.zoom) < 0.001;
+        if (hautEnVue && !memeZoom) scrollerEnHaut();
         const cadre = conteneurGestesZoom.getBoundingClientRect();
         const origineX = (page.left - cadre.left) + conteneurGestesZoom.scrollLeft;
         const origineY = (page.top - cadre.top) + conteneurGestesZoom.scrollTop;
         conteneurGestesZoom.scrollLeft = origineX + endroit.fx * page.width - conteneurGestesZoom.clientWidth / 2;
         if (!hautEnVue) conteneurGestesZoom.scrollTop = origineY + endroit.fy * page.height;
-        else if (!ajuste) conteneurGestesZoom.scrollTop = origineY - endroit.margeHaut;
+        else if (memeZoom) conteneurGestesZoom.scrollTop = origineY - endroit.margeHaut;
         return true;
     }
 

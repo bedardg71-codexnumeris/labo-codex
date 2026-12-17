@@ -187,6 +187,38 @@ test.describe('Position de lecture dans la visionneuse (1.280, lot 1)', () => {
         expect(Math.abs((await haut()) - avant)).toBeLessThanOrEqual(1);
     });
 
+    test('sans avoir zoomé, copie déplacée : d’un mode à l’autre, ni le zoom ni la place ne changent', async ({ page }) => {
+        // Retour de Grégoire (17 déc. 2026, iPad) : la copie ajustée à sa hauteur, déplacée à la main, passait de 88 % à
+        // 77 % et se recentrait en passant à Évaluer : le changement de mode la recadrait à sa hauteur.
+        const place = () => page.evaluate(() => {
+            const c = document.getElementById('travaux-canvas-container');
+            const k = document.getElementById('travaux-canvas-document').getBoundingClientRect();
+            const r = c.getBoundingClientRect();
+            return { x: Math.round(k.left - r.left), y: Math.round(k.top - r.top), largeur: Math.round(k.width), mode: window.travauxVisionneuse.getModeZoom() };
+        });
+        await page.evaluate(() => window.travauxVisionneuse.zoomPleineHauteur());
+        await attendre(page, 400);
+        // Comme sur l'iPad, la hauteur d'ajustement n'est plus celle de l'ouverture (là-bas : la page a défilé ; ici : la
+        // zone du document raccourcie à la main). Un recadrage changerait le zoom.
+        const largeurAjustee = (await place()).largeur;
+        await page.evaluate(() => { const z = document.getElementById('travaux-conteneur-document'); z.style.height = (z.clientHeight - 150) + 'px'; z.style.flex = 'none'; });
+        await attendre(page, 300);
+        expect((await place()).largeur).toBe(largeurAjustee); // témoin : rien n'a recadré la copie d'office
+        await page.evaluate(() => { const c = document.getElementById('travaux-canvas-container'); c.scrollLeft += 130; c.scrollTop = Math.max(0, c.scrollTop - 60); });
+        const avant = await place();
+        expect(avant.mode).toBe('fit-height');
+        expect(avant.y).toBeGreaterThan(8); // témoin : une marge au-dessus de la page
+
+        await page.evaluate(() => window.travauxUI.basculerMode('evaluer'));
+        await page.waitForFunction(() => window.travauxUI.getModeCourant() === 'evaluer', null, { timeout: 10000 });
+        await attendre(page, 800);
+        expect(await place()).toEqual(avant);
+
+        await page.evaluate(() => window.travauxUI.basculerMode('annoter'));
+        await attendre(page, 800);
+        expect(await place()).toEqual(avant);
+    });
+
     test('la mémoire est celle de la séance : rien n’est écrit chez l’utilisateur', async ({ page }) => {
         const avant = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
         await lireA(page, 0.6);

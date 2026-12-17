@@ -4099,7 +4099,7 @@
                 // `u-hide` de `masquerPalettesAnnotation`, et « Annoter » depuis la liste ouvrait la
                 // copie sans outils (rapport de Grégoire, 31 août ; spec `liste-651-…`).
                 afficherPalettesAnnotation();
-                travauxDisposition.recadrerCopie('annoter', { garderZoomManuel: true });
+                travauxDisposition.recadrerCopie('annoter', { garderLecture: true });
                 const btnAnnoter = document.getElementById('travaux-btn-annoter');
                 if (btnAnnoter) btnAnnoter.classList.add('actif');
                 const btnEvaluerReset = document.getElementById('travaux-btn-evaluer');
@@ -5811,7 +5811,7 @@
             travauxDisposition.reappliquer('evaluer');
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                    travauxDisposition.recadrerCopie('evaluer', { garderZoomManuel: true });
+                    travauxDisposition.recadrerCopie('evaluer', { garderLecture: true });
                     setTimeout(() => travauxVisionneuse.replacerLecture(), 100);
                 });
             });
@@ -5838,7 +5838,7 @@
             // Recentrer le document
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                    travauxDisposition.recadrerCopie('annoter', { garderZoomManuel: true });
+                    travauxDisposition.recadrerCopie('annoter', { garderLecture: true });
                     setTimeout(() => travauxVisionneuse.replacerLecture(), 100);
                 });
             });
