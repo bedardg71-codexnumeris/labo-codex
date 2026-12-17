@@ -4099,15 +4099,16 @@
                 // `u-hide` de `masquerPalettesAnnotation`, et « Annoter » depuis la liste ouvrait la
                 // copie sans outils (rapport de Grégoire, 31 août ; spec `liste-651-…`).
                 afficherPalettesAnnotation();
-                travauxDisposition.recadrerCopie('annoter');
+                travauxDisposition.recadrerCopie('annoter', { garderLecture: true });
                 const btnAnnoter = document.getElementById('travaux-btn-annoter');
                 if (btnAnnoter) btnAnnoter.classList.add('actif');
                 const btnEvaluerReset = document.getElementById('travaux-btn-evaluer');
                 if (btnEvaluerReset) btnEvaluerReset.classList.remove('actif');
             }
 
-            // Aligner le haut du document avec le haut du viewport après la transition CSS du sidebar (0.3s)
-            setTimeout(() => travauxVisionneuse.scrollerEnHaut(), 350);
+            // Après la transition CSS du sidebar (0.3s) : l'endroit où cette copie avait été quittée (position de lecture,
+            // 1.280) ; le haut du document à sa première ouverture.
+            setTimeout(() => travauxVisionneuse.replacerLecture(), 350);
 
             // Boutons et badge cycle de vie
             // NB: fichierOuvert déjà déclaré plus haut (ligne résolution)
@@ -5762,6 +5763,8 @@
                 return;
             }
         }
+        // Position de lecture (1.280) : l'endroit lu est retenu avant que le mode change, et retrouvé après le recadrage.
+        travauxVisionneuse.noterLecture();
         const btnAnnoter = document.getElementById('travaux-btn-annoter');
         const btnEvaluer = document.getElementById('travaux-btn-evaluer');
 
@@ -5808,8 +5811,8 @@
             travauxDisposition.reappliquer('evaluer');
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                    travauxDisposition.recadrerCopie('evaluer');
-                    setTimeout(() => travauxVisionneuse.scrollerEnHaut(), 100);
+                    travauxDisposition.recadrerCopie('evaluer', { garderLecture: true });
+                    setTimeout(() => travauxVisionneuse.replacerLecture(), 100);
                 });
             });
             // Si productionId manquant, ouvrir le panneau correction d'identité : il est dans le menu « Paramètres »
@@ -5835,8 +5838,8 @@
             // Recentrer le document
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                    travauxDisposition.recadrerCopie('annoter');
-                    setTimeout(() => travauxVisionneuse.scrollerEnHaut(), 100);
+                    travauxDisposition.recadrerCopie('annoter', { garderLecture: true });
+                    setTimeout(() => travauxVisionneuse.replacerLecture(), 100);
                 });
             });
         }
