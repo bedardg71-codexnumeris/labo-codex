@@ -3955,7 +3955,10 @@
         function _htmlRowTampon(a, texte, imgSrc) {
             var estCustom = a.custom ? ' data-custom="true"' : '';
             var menuHTML = BibliothequeUI.renderMenuActions([
-                { label: 'Supprimer', action: 'travauxOutils.supprimerTamponRetroObs', param: a.id, classe: 'btn-supprimer', title: 'Supprimer cette ligne' }
+                // Lot T (1.279), textes validés le 17 déc. : un tampon à soi n'est plus effacé, il sort de la palette.
+                a.custom
+                    ? { label: 'Retirer de ma palette', action: 'travauxOutils.supprimerTamponRetroObs', param: a.id, classe: 'btn-supprimer', title: 'Retirer ce tampon de ma palette' }
+                    : { label: 'Supprimer', action: 'travauxOutils.supprimerTamponRetroObs', param: a.id, classe: 'btn-supprimer', title: 'Supprimer cette ligne' }
             ], 'tampon-' + a.id);
             var raccourci = obtenirRaccourciPourItem(a.id) || '';
             var r = '<div class="travaux-retro-row travaux-retro-draggable" data-obs-id="' + a.id + '"' + estCustom + ' draggable="true">';
@@ -4495,7 +4498,7 @@
     }
 
     function reinitialiserRetroObservations() {
-        if (!confirm('R\u00e9initialiser tous les tampons, cat\u00e9gories, couleurs et r\u00e9troactions ?\n\nCette action est irr\u00e9versible. Pense \u00e0 exporter tes tampons avant si tu veux les conserver.')) return;
+        if (!confirm('R\u00e9initialiser tous les tampons, cat\u00e9gories, couleurs et r\u00e9troactions ?\n\nTes tampons sortent de ta palette ; ils restent sur les copies o\u00f9 tu les as pos\u00e9s.\n\nTes cat\u00e9gories, tes couleurs, l\u2019ordre de ta palette et tes retouches aux tampons fournis (noms, dessins, phrases) sont effac\u00e9s : cela est irr\u00e9versible. Exporte tes tampons avant si tu veux les conserver.')) return;
         var avantT = _etatDesTamponsASoi();   // lot T (1.279) : avant que les catégories et les réglages partent
         var photoAvant = avantT.photo;   // lot A de la 1.275 : les traces déjà posées gardent leurs noms
         // Nettoyer les ordres des categories perso avant de les supprimer
@@ -4573,7 +4576,7 @@
         div.setAttribute('draggable', 'true');
 
         var menuTamponHTML = BibliothequeUI.renderMenuActions([
-            { label: 'Supprimer', action: 'travauxOutils.supprimerTamponRetroObs', param: id, classe: 'btn-supprimer', title: 'Supprimer ce tampon' }
+            { label: 'Retirer de ma palette', action: 'travauxOutils.supprimerTamponRetroObs', param: id, classe: 'btn-supprimer', title: 'Retirer ce tampon de ma palette' }
         ], 'tampon-' + id);
 
         div.innerHTML =
@@ -4628,7 +4631,10 @@
      */
     function supprimerTamponRetroObs(id) {
         var row = document.querySelector('.travaux-retro-draggable[data-obs-id="' + id + '"]');
+        var aSoi = !!row && row.dataset.custom === 'true';
         if (row) row.remove();
+        // Lot T (1.279), texte validé le 17 déc. : dit au geste, lisible aussi sur iPad (pas d'infobulle au doigt).
+        if (aSoi && window.notifications?.info) notifications.info('Un tampon retir\u00e9 reste sur les copies o\u00f9 tu l\u2019as pos\u00e9.');
     }
 
     /**
@@ -4961,7 +4967,7 @@
                             '<div data-apercu-cc-slot style="margin-bottom:12px;"></div>' +
                             '<p><strong>Importer cette biblioth\u00e8que de tampons ?</strong></p>' +
                             '<p style="color:var(--texte-secondaire);font-size:0.85rem;" data-tampons-stats></p>' +
-                            '<p style="color:var(--texte-secondaire);font-size:0.85rem;">Les tampons actuels seront remplac\u00e9s.</p>' +
+                            '<p style="color:var(--texte-secondaire);font-size:0.85rem;">Les tampons actuels sortent de ta palette ; ils restent sur les copies o\u00f9 tu les as pos\u00e9s.</p>' +
                             '<div style="display:flex; gap:8px; margin-top:15px; justify-content:flex-end;">' +
                                 '<button class="btn btn-secondaire" data-action="travauxOutils.fermerModalImportTampons">Annuler</button>' +
                                 '<button class="btn btn-principal" data-action="travauxOutils.confirmerEtFermerImportTampons">Importer</button>' +

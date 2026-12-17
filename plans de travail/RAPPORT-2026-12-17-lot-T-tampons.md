@@ -31,16 +31,15 @@ Consigne : `plans de travail/CONSIGNE-2026-12-17-lots-1.279.md` (branche `plan/c
 
 ## 3. Textes d'écran
 
-**Aucun texte neuf n'est écrit.** Un seul texte existant sert dans un cas neuf :
+**Validés par Grégoire le 17 déc. 2026, 8 h 41 (« Oui partout, mais précise T3 ») et appliqués :**
 
+- **T-1** Menu ⋮ d'un tampon à soi (fenêtre de réglage) : « Retirer de ma palette », infobulle « Retirer ce tampon de ma palette ». Un tampon fourni garde « Supprimer ».
+- **T-2** Au geste, en notification (lisible aussi sur iPad) : « Un tampon retiré reste sur les copies où tu l'as posé. »
+- **T-3** Confirmation de « Réinitialiser », précisée d'après ce que le geste efface encore (mesuré dans `reinitialiserRetroObservations`) : « Réinitialiser tous les tampons, catégories, couleurs et rétroactions ? / Tes tampons sortent de ta palette ; ils restent sur les copies où tu les as posés. / Tes catégories, tes couleurs, l'ordre de ta palette et tes retouches aux tampons fournis (noms, dessins, phrases) sont effacés : cela est irréversible. Exporte tes tampons avant si tu veux les conserver. » **La formulation précise est de la session : à relire.**
+- **T-4** Import d'un jeu : « Les tampons actuels sortent de ta palette ; ils restent sur les copies où tu les as posés. »
 - **T-5** « Tampon « X » remis dans ta palette » (notification déjà en place pour un intégré) : affichée aussi quand « Utiliser » remet un tampon à soi retiré.
 
-**Propositions, NON appliquées (à valider) :**
-
-- **T-1** Menu ⋮ d'un tampon à soi : « Supprimer » devient « Retirer de ma palette » (le mot déjà employé pour un intégré). L'infobulle « Supprimer ce tampon » suit.
-- **T-2** Sous ce geste : « Un tampon retiré reste sur les copies où tu l'as posé. » (La phrase du plan du 2 nov. nommait la bibliothèque ; elle ne montre les retirés qu'en 1.280.)
-- **T-3** Confirmation de « Réinitialiser » : elle dit encore « Cette action est irréversible. Pense à exporter tes tampons avant si tu veux les conserver. » C'est devenu en partie faux. Proposé : « Réinitialiser tous les tampons, catégories, couleurs et rétroactions ? Tes tampons sortent de ta palette ; ils restent sur les copies où tu les as posés. »
-- **T-4** Import d'un jeu : « Les tampons actuels seront remplacés. » Proposé : « Les tampons actuels sortent de ta palette ; ils restent sur les copies où tu les as posés. »
+Supposition : l'emplacement de T-2 (une notification au geste) n'était pas précisé dans la proposition. Une sentinelle Vitest tient les quatre textes.
 
 ## 4. Suppositions et limites, nommées
 
