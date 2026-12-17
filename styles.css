@@ -12254,11 +12254,14 @@ summary.rl-tuile-entete::after {
 /* #942 — La leçon manquée : sous la date et les périodes, sur sa propre ligne (flex-basis 100 %),
    pour que la pastille garde sa largeur dans la colonne étroite de l'iPad (768 px, grille à trois
    cartes). Texte principal : lisible sur le fond teinté rouge ou jaune, dans les deux modes. */
-.badge-absence:has(.badge-absence-lecon) {
+.badge-absence:has(.badge-absence-lecon),
+.badge-absence:has(.badge-absence-compensee) {
     flex-wrap: wrap;
     max-width: 100%;
 }
 
+/* #978 (17 déc. 2026) : « compensée », sous la date d'une absence qu'une intervention compense ; même dessin que la leçon manquée. */
+.badge-absence-compensee,
 .badge-absence-lecon {
     flex-basis: 100%;
     font-size: 0.8rem;

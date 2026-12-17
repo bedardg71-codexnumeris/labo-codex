@@ -987,6 +987,17 @@ function _dasExclus() {
     return new Set(etudiants.filter(_estExclu).map(e => e.da));
 }
 
+/**
+ * #978 (lot R de la 1.279, 17 déc. 2026) — UNE FICHE DE COMPENSATION : la présence facultative qu'une intervention
+ * terminée écrit À LA DATE D'UNE SÉANCE MANQUÉE, au choix de l'utilisateur (`ecrireCompensationAbsence`). Elle porte
+ * `interventionId` : c'est ce qui la distingue du stock d'avant le 23 nov. 2026 (#1304), qui n'en porte pas et dont la
+ * lecture ne change pas. Elle n'est PAS l'appel du cours : la saisie d'une séance ne la montre pas, ne la retire pas, ne
+ * la réécrit pas ; seule l'assiduité l'additionne (`calculerAssiduite`, plafonnée aux périodes de la séance).
+ */
+function estCompensationIntervention(p) {
+    return !!p && p.facultatif === true && !!p.interventionId;
+}
+
 /** Les présences du cours actif (filtrées par `coursId`, comme l'assiduité les lit). */
 function _presencesDuCours() {
     const p = typeof obtenirDonneesSelonMode === 'function' ? obtenirDonneesSelonMode('presences') : null;
@@ -1014,7 +1025,7 @@ function _etatLignesSeance(dateStr, presencesCours) {
         if (!input) return;
         const dateLigne = input.dataset && input.dataset.dateStr;
         if (dateLigne && dateLigne !== dateStr) return;
-        const aFiche = presencesCours.some(p => p.date === dateStr && p.da === e.da);
+        const aFiche = presencesCours.some(p => p.date === dateStr && p.da === e.da && !estCompensationIntervention(p));   // #978
         const groupeSaisi = typeof construireDatesSaisiesGroupe === 'function'
             ? construireDatesSaisiesGroupe(e.da, presencesCours).has(dateStr)
             : presencesCours.some(p => p.date === dateStr && p.facultatif !== true);
@@ -1075,16 +1086,20 @@ function ecrirePresencesSeance(dateStr, options) {
     const presencesAvant = presences;
 
     // Les absences motivées RàI (`facultatif`) gardent leur marque.
+    // #978 (17 déc. 2026) : une fiche de compensation (`interventionId`) n'est pas la fiche de la séance. Elle ne marque
+    // pas la fiche régulière « facultative », et elle n'est jamais retirée ici : avant, réenregistrer la séance effaçait
+    // la compensation et rendait la fiche régulière facultative.
     const flagsFacultatifs = {};
     presences.forEach(p => {
         const matchCoursId = !p.coursId || p.coursId === coursId;
-        if (p.date === dateStr && p.facultatif === true && matchCoursId) flagsFacultatifs[p.da] = true;
+        if (p.date === dateStr && p.facultatif === true && matchCoursId && !estCompensationIntervention(p)) flagsFacultatifs[p.da] = true;
     });
 
     // 🛡️ #785 : NE RETIRER QUE CE QUI SERA RÉÉCRIT — et les fiches d'un autre cours jamais.
     presences = presences.filter(p => {
         if (p.date !== dateStr) return true;
         if (p.coursId && p.coursId !== coursId) return true;
+        if (estCompensationIntervention(p)) return true;   // #978
         return !daEcrits.has(p.da);
     });
 
@@ -1236,7 +1251,7 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
 function _notesDuChamp(inputNotes, presencesAvant, da, dateStr, coursId) {
     if (inputNotes && inputNotes.dataset.masqueAnonymisation === '1') {
         const avant = presencesAvant.find(p => p.da === da && p.date === dateStr
-            && (!coursId || !p.coursId || p.coursId === coursId));
+            && (!coursId || !p.coursId || p.coursId === coursId) && !estCompensationIntervention(p));   // #978
         return avant ? (avant.notes || '') : '';
     }
     return inputNotes ? inputNotes.value.trim() : '';
@@ -1566,7 +1581,7 @@ function chargerTableauPresences(dateStr, estVerrouille) {
 
     etudiantsFiltres.forEach((etudiant, index) => {
         const presenceExistante = presences.find(p =>
-            p.date === dateStr && p.da === etudiant.da
+            p.date === dateStr && p.da === etudiant.da && !estCompensationIntervention(p)   // #978
         );
 
         // 🆕 BETA 95.1 : Utiliser periodesPresentes si disponible, sinon calculer depuis heures
@@ -1884,7 +1899,7 @@ function tousPresents() {
             if (exclus.has(da)) return;
 
             // Vérifier si cet étudiant a une absence motivée RàI
-            const presenceExistante = presences.find(p => p.date === dateStr && p.da === da);
+            const presenceExistante = presences.find(p => p.date === dateStr && p.da === da && !estCompensationIntervention(p));   // #978
             const estAbsenceMotivee = presenceExistante &&
                                       presenceExistante.facultatif === true &&
                                       (presenceExistante.periodesPresentes === 0 || presenceExistante.heures === 0);
@@ -2476,7 +2491,7 @@ window.modifierNotesPresence = function(da, date, notes, coursId) {
         // filtrent tous par coursId.
         var p = presences[i];
         var matchCoursId = !coursId || !p.coursId || p.coursId === coursId;
-        if (p.da === da && p.date === date && matchCoursId) {
+        if (p.da === da && p.date === date && matchCoursId && !estCompensationIntervention(p)) {   // #978
             p.notes = notes;
             modifie = true;
             break;
@@ -2491,5 +2506,100 @@ window.modifierNotesPresence = function(da, date, notes, coursId) {
 // (`ajouterPresencesIntervention`, l'écrivain des présences facultatives d'une intervention, est retiré le 23 nov. 2026
 // avec la case « Reporter les présences… » qui était son seul appelant : js/interventions.js, #1304. Les présences
 // `facultatif: true` déjà écrites restent dans `presences` ; leurs lecteurs ne changent pas.)
+
+/* ===============================
+   #978 (lot R de la 1.279, 17 déc. 2026) — COMPTER UNE INTERVENTION POUR UNE ABSENCE
+   Décision de Grégoire (17 déc., 3 h 45 et 3 h 57) : le choix est à l'utilisateur. Au passage d'une intervention à
+   « Terminée », il choisit, pour chaque participant·e, la séance manquée que l'intervention compense, ou « Non »
+   (js/interventions.js). Avec une séance choisie, UNE fiche facultative est écrite À LA DATE DE CETTE SÉANCE : c'est là
+   que `calculerAssiduite` l'additionne, plafonnée aux périodes de la séance (#1304 : écrite au jour de l'intervention,
+   elle ne changeait rien). `presences` n'a toujours qu'un écrivain : ce module.
+   =============================== */
+
+const GESTE_COMPENSATION = 'Compensation d\'une absence';
+
+function _apresCompensation(dateSeance) {
+    if (typeof calculerEtSauvegarderIndicesAssiduite === 'function') calculerEtSauvegarderIndicesAssiduite();
+    if (typeof recapturerDepuisSeance === 'function') {
+        const fin = () => {};
+        recapturerDepuisSeance(dateSeance).then(fin, fin);
+    }
+}
+
+/**
+ * Écrit la fiche de compensation d'une intervention pour un·e élève, à la date d'une séance manquée.
+ * Une intervention ne compense qu'UNE séance par élève : une seconde demande pour la même intervention et le même DA
+ * n'écrit rien.
+ * @param {{da: string, dateSeance: string, periodes: number, interventionId: string}} compensation
+ * @returns {boolean|null} true : écrite ; false : l'écriture a échoué (le témoin l'a dit) ; null : rien à écrire.
+ */
+function ecrireCompensationAbsence(compensation) {
+    const { da, dateSeance, periodes, interventionId } = compensation || {};
+    const coursId = typeof obtenirCoursActifId === 'function' ? obtenirCoursActifId() : null;
+    if (!da || !dateSeance || !interventionId || !(Number(periodes) > 0) || !coursId) return null;
+
+    const lues = db.getSync(cle('presences'), []);
+    const presences = Array.isArray(lues) ? lues.slice() : [];
+    if (presences.some(p => estCompensationIntervention(p) && p.interventionId === interventionId && p.da === da)) return null;
+
+    presences.push({
+        date: dateSeance,
+        da: da,
+        periodesPresentes: Number(periodes),
+        facultatif: true,
+        coursId: coursId,
+        interventionId: interventionId
+    });
+    if (sauvegarderDonneesSelonMode('presences', presences, { geste: GESTE_COMPENSATION }) !== true) return false;
+    _apresCompensation(dateSeance);
+    return true;
+}
+
+/** Les fiches de compensation écrites par une intervention : `[{ da, date, periodesPresentes }]`. Lecture seule. */
+function compensationsDeLIntervention(interventionId) {
+    if (!interventionId) return [];
+    return _presencesDuCours()
+        .filter(p => estCompensationIntervention(p) && p.interventionId === interventionId)
+        .map(p => ({ da: p.da, date: p.date, periodesPresentes: p.periodesPresentes }));
+}
+
+/**
+ * Retire LA fiche de compensation d'une intervention pour un·e élève (geste de l'utilisateur, dans la fiche de
+ * l'intervention). Aucune autre fiche n'est touchée.
+ * @returns {boolean|null} true : retirée ; false : l'écriture a échoué ; null : aucune fiche ne correspond.
+ */
+function retirerCompensationAbsence(interventionId, da) {
+    const lues = db.getSync(cle('presences'), []);
+    const presences = Array.isArray(lues) ? lues : [];
+    const visee = presences.find(p => estCompensationIntervention(p) && p.interventionId === interventionId && p.da === da);
+    if (!visee) return null;
+    const restantes = presences.filter(p => p !== visee);
+    if (sauvegarderDonneesSelonMode('presences', restantes, { geste: GESTE_COMPENSATION }) !== true) return false;
+    _apresCompensation(visee.date);
+    return true;
+}
+
+/**
+ * Retire TOUTES les fiches de compensation d'une intervention (l'intervention est supprimée : décision de Grégoire,
+ * 17 déc. 2026). Aucune autre fiche n'est touchée ; le stock d'avant le 23 nov. 2026 (sans `interventionId`) reste.
+ * @returns {boolean|null} true : retirées ; false : l'écriture a échoué ; null : l'intervention n'en avait aucune.
+ */
+function retirerCompensationsDeLIntervention(interventionId) {
+    if (!interventionId) return null;
+    const lues = db.getSync(cle('presences'), []);
+    const presences = Array.isArray(lues) ? lues : [];
+    const visees = presences.filter(p => estCompensationIntervention(p) && p.interventionId === interventionId);
+    if (visees.length === 0) return null;
+    const restantes = presences.filter(p => !visees.includes(p));
+    if (sauvegarderDonneesSelonMode('presences', restantes, { geste: GESTE_COMPENSATION }) !== true) return false;
+    _apresCompensation(visees.map(p => p.date).sort()[0]);
+    return true;
+}
+
+window.retirerCompensationsDeLIntervention = retirerCompensationsDeLIntervention;
+window.estCompensationIntervention = estCompensationIntervention;
+window.ecrireCompensationAbsence = ecrireCompensationAbsence;
+window.compensationsDeLIntervention = compensationsDeLIntervention;
+window.retirerCompensationAbsence = retirerCompensationAbsence;
 
 })();

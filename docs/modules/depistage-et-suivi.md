@@ -345,6 +345,8 @@ Profil etudiant > Accompagnement > «+ Nouvelle intervention»
 | `mettreAJourCriteresCibles(id)` | Mise a jour des criteres cibles quand la selection change |
 | `suggererObjectifIntervention(id)` | Suggestion automatique d'objectif mesurable |
 | ~~`transfererPresencesVersModule(id)`~~ | Retirée le 23 nov. 2026 avec la case « Reporter les présences… » (#1304) : une intervention n'écrit plus de présences |
+| `proposerCompensations(id, das)` | #978 (1.279) : après le passage à « Terminée » (ou une date corrigée, ou un·e participant·e ajouté·e), demande pour chaque participant·e absent·e à une séance saisie quelle séance l'intervention compense, ou « Non » ; écrit par `ecrireCompensationAbsence` (saisie-presences.js) |
+| `retirerCompensationIntervention(id, da)` | #978 : « Retirer » une compensation depuis la fiche, après confirmation |
 
 (Numeros de ligne retires le 12 sept. 2026 : ils etaient perimes.)
 
