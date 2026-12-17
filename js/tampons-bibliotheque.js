@@ -170,8 +170,9 @@ function _remettreTamponGarde(customs, tampon, autocollants) {
     if (categoriesConnues.indexOf(garde.categorie) === -1) {
         garde.categorie = (categoriesConnues.indexOf(tampon.categorie) !== -1) ? tampon.categorie : 'observations';
         delete garde.nomCategorie;
-        db.setSync('tamponsPersonnalises', customs);
     }
+    delete garde.retire;   // la marque du retrait vit sur la définition : elle voyage avec le codex
+    db.setSync('tamponsPersonnalises', customs);
     _leverMasque({ id: garde.id, categorie: garde.categorie });
     notifications.succes('Tampon « ' + (tampon.nom || garde.nom) + ' » remis dans ta palette');
     rafraichirModal();
@@ -386,10 +387,14 @@ function _tamponsPalette() {
  * ↻ Lot T de la 1.279 (17 déc. 2026) : un tampon à soi retiré n'est plus effacé ; il garde sa définition et son
  * identifiant entre dans `elementsMasques`. Il n'est donc plus « dans ta palette » non plus.
  */
+function _aSoiRetires() {
+    return (db.getSync('tamponsPersonnalises', null) || []).filter(function(c) { return c && c.retire === true; }).map(function(c) { return c.id; });
+}
+
 function _integreRetire(tampon) {
     if (!tampon) return false;
     var elemMasques = db.getSync('elementsMasques', null) || [];
-    if (tampon.custom) return elemMasques.indexOf(tampon.id) !== -1;
+    if (tampon.custom) return _aSoiRetires().indexOf(tampon.id) !== -1;   // lot T : le retrait est noté sur la définition
     var catsMasquees = db.getSync('categoriesMasquees', null) || [];
     return elemMasques.indexOf(tampon.id) !== -1 || catsMasquees.indexOf(tampon.categorie) !== -1;
 }
@@ -399,8 +404,8 @@ function _integreRetire(tampon) {
  * tampon intégré gardé dans la bibliothèque (consigne du lot 5, § 1.4). Même ensemble qu'avant.
  */
 function _idsPalette() {
-    var masquesT = db.getSync('elementsMasques', null) || [];   // lot T (1.279) : un tampon à soi retiré n'y est plus
-    var ids = new Set(db.getSync('tamponsPersonnalises', []).map(function(c) { return c.id; }).filter(function(id) { return masquesT.indexOf(id) === -1; }));
+    // Lot T (1.279) : un tampon à soi retiré (`retire`) n'est plus dans la palette.
+    var ids = new Set(db.getSync('tamponsPersonnalises', []).filter(function(c) { return c && c.retire !== true; }).map(function(c) { return c.id; }));
     var autocollants = (typeof travauxOutils !== 'undefined' && travauxOutils.obtenirAutocollants)
         ? travauxOutils.obtenirAutocollants() : [];
     autocollants.forEach(function(a) { if (!_integreRetire(a)) ids.add(a.id); });

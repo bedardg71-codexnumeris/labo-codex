@@ -7,7 +7,7 @@ Consigne : `plans de travail/CONSIGNE-2026-12-17-lots-1.279.md` (branche `plan/c
 
 **T1 : tarir.** Aucun geste des réglages n'efface plus la définition d'un tampon à soi.
 
-- « Supprimer » un tampon, supprimer sa catégorie, « Réinitialiser », importer un jeu qui ne le contient pas : la définition reste dans `tamponsPersonnalises` (avec le nom de sa catégorie d'alors, `nomCategorie`), son dessin et son nom repris restent dans `personnalisationObservations`, sa phrase dans `retroactionsObservations`. Son identifiant entre dans `elementsMasques` : il sort de la palette et de la fenêtre de réglage.
+- « Supprimer » un tampon, supprimer sa catégorie, « Réinitialiser », importer un jeu qui ne le contient pas : la définition reste dans `tamponsPersonnalises` (avec le nom de sa catégorie d'alors, `nomCategorie`), son dessin et son nom repris restent dans `personnalisationObservations`, sa phrase dans `retroactionsObservations`. Sa définition porte la marque `retire: true` : il sort de la palette et de la fenêtre de réglage.
 - La copie où il est posé continue de le peindre après rechargement, à l'écran comme dans le PDF, et la rétroaction garde sa phrase.
 - Dans la bibliothèque, « Utiliser » sur une entrée dont le tampon est retiré le remet dans la palette (lève le masque) au lieu d'en créer un double. Si sa catégorie n'existe plus, il revient dans celle de l'entrée, sinon dans « Observations ».
 - À l'enregistrement de la fenêtre, la phrase d'un tampon que la fenêtre ne montre pas est gardée (avant, l'objet était reconstruit à partir des seuls champs affichés).
@@ -25,7 +25,7 @@ Consigne : `plans de travail/CONSIGNE-2026-12-17-lots-1.279.md` (branche `plan/c
 ## 2. Choix techniques, décidés seul
 
 1. **Où vit le figé : sur la ligne de la copie**, pas dans l'annotation ni dans l'évaluation. L'éditeur ouvert réenregistre son annotation gardée en mémoire et aurait écrasé un figé posé là (vu dans un essai) ; une copie peut être exportée sans évaluation.
-2. **Le retrait d'un tampon à soi = `elementsMasques`**, le mécanisme déjà utilisé pour un intégré retiré (PR 136). Aucune clé neuve.
+2. **Le retrait d'un tampon à soi est noté sur sa définition** (`tamponsPersonnalises[].retire`), pas dans `elementsMasques`. Première version du lot : `elementsMasques`, le mécanisme des intégrés retirés (PR 136). Changé le 17 déc. après la décision de Grégoire (voir § 4.1) : cette liste est un réglage de l'appareil, que le codex ne fait pas voyager. Aucune clé neuve ; aucun stock à reprendre (la première version n'a jamais été en ligne).
 3. **Le figé garde aussi** le nom de la catégorie, sa teinte et le fait que le dessin garde ses couleurs. **L'ordre** des tampons dans la rétroaction suit les réglages du moment.
 4. Un dessin figé est accepté s'il est une image `data:` ou un chemin relatif sous `autocollants/` ; tout autre chemin est ignoré (le tampon retombe sur les réglages).
 
@@ -43,7 +43,7 @@ Supposition : l'emplacement de T-2 (une notification au geste) n'était pas pré
 
 ## 4. Suppositions et limites, nommées
 
-1. **`elementsMasques` est un réglage de l'appareil** (non fusionné par le codex). Un tampon retiré sur le Mac peut donc reparaître dans la palette de l'iPad après une fusion. Sa définition, elle, voyage. À trancher : acceptable, ou le retrait doit-il voyager ?
+1. **Le retrait voyage d'un appareil à l'autre** (Grégoire, 17 déc., 8 h 52 : « Ok, réglons ça pour tout le monde »). La marque vit sur la définition, que le codex fusionne tampon par tampon (#1182). Mesuré par le banc : retiré là-bas et inconnu ici, le tampon arrive retiré, sans question ; retiré d'un côté et encore dans la palette de l'autre, **la fusion montre le conflit de ce tampon** et l'utilisateur tranche (règle générale de la fusion, non changée). Limites : un tampon FOURNI retiré reste propre à l'appareil (`elementsMasques`, décision du 29 oct. sur la palette) ; la Réserve (`reserve-ouvrir.js`, autre écrivain de la liste) n'a pas été examinée pour le cas d'un tampon retiré qu'une archive rapporte.
 2. **Un tampon retiré n'est visible nulle part sauf sur les copies** jusqu'à la 1.280 (bibliothèque qui montre tout, « Retrouvés »). Il se retrouve par son entrée de bibliothèque s'il en a une, ou par un import qui porte le même identifiant.
 3. **Effet de bord voulu sur les intégrés retirés** : leur phrase personnalisée est maintenant gardée à l'enregistrement (avant, elle retombait sur la phrase fournie).
 4. **Même tampon reposé sur une copie exportée** : il prend la version figée (le figé va par identifiant, pas par pose). Un tampon enlevé de la copie quitte le figé au prochain export.
@@ -54,8 +54,8 @@ Supposition : l'emplacement de T-2 (une notification au geste) n'était pas pré
 
 ## 5. Vérifications
 
-- **Vitest complet** (depuis `tests/`) : 1 092 fichiers, 14 674 essais verts.
-- **Banc neuf Vitest** `tests/unit/sentinelle-tampons-jamais-effaces-figes-1-279.test.js` : 15 verts. Contre-épreuve sur le code de `main` : 13 rouges, 2 verts (« un import qui le rapporte » et « traces S5 », deux comportements qui tenaient déjà : ce sont des gardes).
+- **Vitest complet** (depuis `tests/`) : 1 092 fichiers, 14 682 essais verts (dernier passage complet : 14 681 verts et 1 rouge, la sentinelle du lot F sur une annonce en double que j'avais ajoutée ; corrigé, la sentinelle rejouée seule est verte).
+- **Banc neuf Vitest** `tests/unit/sentinelle-tampons-jamais-effaces-figes-1-279.test.js` : 23 verts (15 du lot, 4 des textes, 4 du voyage du retrait). Contre-épreuve des 15 premiers sur le code de `main` : 13 rouges, 2 verts (« un import qui le rapporte » et « traces S5 », deux comportements qui tenaient déjà : ce sont des gardes).
 - **Banc neuf Playwright** `tests/integration/tampons-jamais-effaces-figes-1-279.spec.js` (Chromium) : 7 verts. Contre-épreuve sur `main` : 7 rouges. Réserve : certains (dont « verrouillée non exportée ») rougissent sur `main` faute de la nouvelle fonction, pas par un comportement contraire.
 - **Garde ajoutée** à `sentinelle-1021` (le figé part avec l'archive de son groupe) : verte, et verte aussi sur `main` par construction. Ce n'est pas une contre-épreuve.
 - **Essais existants mis à jour (↻ notés dans le fichier)** : `sentinelle-traces-apprentissage-lot-a-1-275` et `sentinelle-1244` (texte du code changé) ; `tampons-observation-lot-1-regler` (« Réinitialiser ») et `tampons-masques-bibliotheque-1216` (« ne sort pas à l'enregistrement ») : ils affirmaient l'effacement que T1 retire.

@@ -109,7 +109,8 @@ const palette = (page) => page.evaluate(() => {
 
 const enBase = (page) => page.evaluate(() => ({
     definitions: (window.db.getSync('tamponsPersonnalises', null) || []),
-    masques: window.db.getSync('elementsMasques', null) || [],
+    // Le retrait est noté sur la définition (`retire`) : il voyage avec le codex.
+    masques: (window.db.getSync('tamponsPersonnalises', null) || []).filter((c) => c.retire === true).map((c) => c.id),
     fige: window.travauxStockage.obtenirTamponsFiges ? window.travauxStockage.obtenirTamponsFiges('FT651') : undefined
 }));
 

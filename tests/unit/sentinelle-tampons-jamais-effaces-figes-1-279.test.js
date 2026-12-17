@@ -84,13 +84,16 @@ function lu(o, id, fige) {
 /* ------------------------------------------------------------------ T1 */
 
 describe('T1 — un tampon à soi qui sort de la palette n\'est plus effacé', () => {
+    // Le retrait est noté SUR la définition (`retire`), pas dans `elementsMasques` (réglage de l'appareil, qui ne voyage pas).
+    const retires = (p) => (p.stock.get('tamponsPersonnalises') || []).filter(c => c.retire === true).map(c => c.id).sort();
     const attendreGarde = (p) => {
         const { stock } = p;
         expect(stock.get('tamponsPersonnalises').find(c => c.id === 'T_PART'), 'la définition reste')
             .toMatchObject({ id: 'T_PART', nom: 'Geste qui part', categorie: 'cat_moi', nomCategorie: 'Mes gestes' });
         expect(stock.get('personnalisationObservations').T_PART, 'le nom repris et le dessin restent').toMatchObject({ nom: 'Geste qui part', imageBase64: IMAGE_A });
         expect(stock.get('retroactionsObservations').T_PART, 'la phrase reste').toBe('La phrase du geste qui part.');
-        expect(stock.get('elementsMasques'), 'il sort de la palette').toContain('T_PART');
+        expect(retires(p), 'il sort de la palette').toContain('T_PART');
+        expect(stock.get('elementsMasques') || [], 'rien dans le réglage de l\'appareil').not.toContain('T_PART');
         // Après un rechargement de la page : il a encore un dessin (peint sur la copie, à l'écran et au PDF), son nom,
         // sa phrase, et le nom de sa catégorie.
         const { o } = p.charger();
@@ -104,7 +107,7 @@ describe('T1 — un tampon à soi qui sort de la palette n\'est plus effacé', (
         const p = poste(DEPART);
         p.charger().o.confirmerImportTampons(fichierSansLePartant());
         attendreGarde(p);
-        expect(p.stock.get('elementsMasques')).toEqual(['T_PART']);
+        expect(retires(p)).toEqual(['T_PART']);
         expect(p.stock.get('tamponsPersonnalises').map(c => c.id).sort()).toEqual(['T_PART', 'T_RESTE']);
     });
 
@@ -113,7 +116,7 @@ describe('T1 — un tampon à soi qui sort de la palette n\'est plus effacé', (
         // Le geste finit en rouvrant la fenêtre, que ce bac sans page ne sait pas dessiner : les écritures sont faites avant.
         try { p.charger().o.reinitialiserRetroObservations(); } catch (e) { expect(String(e)).toMatch(/is not defined|is not a function|Cannot read/); }
         const o = attendreGarde(p);
-        expect(p.stock.get('elementsMasques').sort()).toEqual(['T_PART', 'T_RESTE']);
+        expect(retires(p)).toEqual(['T_PART', 'T_RESTE']);
         expect(p.stock.get('categoriesPerso'), 'les catégories à soi partent, comme avant').toBeNull();
         expect(lu(o, 'obs-hoc').texte, 'un fourni reprend la phrase fournie').not.toBe('Ma phrase pour HOC.');
         expect(lu(o, 'obs-hoc').texte.length).toBeGreaterThan(10);
@@ -125,7 +128,7 @@ describe('T1 — un tampon à soi qui sort de la palette n\'est plus effacé', (
         const retireLe = p.stock.get('tamponsRetires').T_PART.retireLe;
         expect(retireLe).toBeTruthy();
         p.charger().o.confirmerImportTampons(fichierSansLePartant());
-        expect(p.stock.get('elementsMasques')).toEqual(['T_PART']);
+        expect(retires(p)).toEqual(['T_PART']);
         expect(p.stock.get('tamponsRetires').T_PART.retireLe, 'la date du premier retrait').toBe(retireLe);
         expect(Object.keys(p.stock.get('tamponsRetires'))).toEqual(['T_PART']);
     });
@@ -136,7 +139,7 @@ describe('T1 — un tampon à soi qui sort de la palette n\'est plus effacé', (
         const fichier = fichierSansLePartant();
         fichier.contenu.tampons.push({ id: 'T_PART', nom: 'Geste revenu', categorie: 'cat_moi', imageBase64: IMAGE_A, retroaction: 'Phrase revenue.' });
         p.charger().o.confirmerImportTampons(fichier);
-        expect(p.stock.get('elementsMasques')).toBeNull();
+        expect(retires(p)).toEqual([]);
         expect(p.stock.get('tamponsPersonnalises').filter(c => c.id === 'T_PART')).toHaveLength(1);
     });
 
@@ -322,5 +325,44 @@ describe('Lot T (1.279) · les mots des réglages disent « retirer », plus « 
     });
     it('T-4 : l’import ne dit plus « remplacés »', () => {
         expect(source).not.toContain('Les tampons actuels seront remplac');
+    });
+});
+
+// Décision de Grégoire, 17 déc. 2026 (« réglons ça pour tout le monde ») : le retrait d'un tampon à soi voyage d'un
+// appareil à l'autre. Il est noté sur la définition (`tamponsPersonnalises`, liste à `id` que le codex fusionne
+// élément par élément), plus dans `elementsMasques` (réglage de l'appareil, jamais importé).
+describe('Lot T (1.279) · le retrait d’un tampon à soi voyage avec le codex', async () => {
+    const { chargerCodex } = await import('./_helpers/charger-codex.js');
+    const Codex = chargerCodex().Codex;
+    const CLE = 'tamponsPersonnalises';
+    const dansLaPalette = { id: 'T_VOYAGE', nom: 'Geste inventé', categorie: 'observations' };
+    const retire = Object.assign({}, dansLaPalette, { retire: true, nomCategorie: 'Observations' });
+    const apresFusion = (local, externe, choix = {}) => {
+        const analyse = Codex._analyserFusion(local, externe);
+        const v = Codex._valeurApresFusion(CLE, local[CLE], externe, analyse, choix, {});
+        return v === undefined ? local[CLE] : v;
+    };
+
+    it('retiré là-bas, encore dans la palette ici : le conflit de CE tampon est montré, jamais tranché en silence', () => {
+        const analyse = Codex._analyserFusion({ [CLE]: [dansLaPalette] }, { [CLE]: [retire] });
+        expect(analyse.conflits).toEqual([{ cle: CLE, id: 'T_VOYAGE' }]);
+    });
+
+    it('tranché pour l’autre appareil : le tampon est retiré ici aussi, sa définition gardée', () => {
+        const pris = apresFusion({ [CLE]: [dansLaPalette] }, { [CLE]: [retire] }, { [CLE + '\nT_VOYAGE']: 'externe' });
+        expect(pris).toEqual([retire]);
+    });
+
+    it('retiré là-bas, inconnu ici : il arrive retiré (pas dans la palette), sans conflit', () => {
+        const analyse = Codex._analyserFusion({ [CLE]: [] }, { [CLE]: [retire] });
+        expect(analyse.conflits).toEqual([]);
+        expect(apresFusion({ [CLE]: [] }, { [CLE]: [retire] })).toEqual([retire]);
+    });
+
+    it('un tampon arrivé marqué `retire` reste peint sur les copies ; rien n’est écrit dans le réglage de l’appareil (la palette est jugée au navigateur)', () => {
+        const p = poste(Object.assign({}, DEPART, { tamponsPersonnalises: DEPART.tamponsPersonnalises.map(c => c.id === 'T_PART' ? Object.assign({}, c, { retire: true }) : c) }));
+        const { o } = p.charger();
+        expect(o.getImageAutocollant('T_PART'), 'il reste peint sur les copies').toBeTruthy();
+        expect(p.stock.get('elementsMasques') || []).not.toContain('T_PART');
     });
 });

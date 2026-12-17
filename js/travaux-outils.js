@@ -1263,7 +1263,7 @@
         var cats = obtenirCategoriesObservation();
         if (cats.length === 0) return [];
         var catsMasquees = db.getSync('categoriesMasquees', null) || [];
-        var elemMasques = db.getSync('elementsMasques', null) || [];
+        var elemMasques = _masquesDeLaPalette();
         var nomsCat = obtenirNomsCategories();
         var perso = obtenirCategoriesPerso();
         var persObs = obtenirPersonnalisationObservations();
@@ -1331,9 +1331,9 @@
     // Les tampons FOURNIS ne se suppriment pas (on les retire de sa palette : ils restent connus) : pas d'entrée.
     // ↻ Lot T de la 1.279 (17 déc. 2026) : un tampon à soi retiré N'EST PLUS EFFACÉ. Sa définition reste dans
     // `tamponsPersonnalises` (avec `nomCategorie`), son dessin et son nom repris dans `personnalisationObservations`,
-    // sa phrase dans `retroactionsObservations` ; son identifiant entre dans `elementsMasques` (il sort de la palette
-    // et de la fenêtre des tampons). Le registre continue d'être écrit aux mêmes gestes : il date le retrait et sert
-    // les traces. « Retiré » se lit donc : absent de `tamponsPersonnalises` (stock d'avant ce lot) OU masqué.
+    // sa phrase dans `retroactionsObservations` ; sa définition porte `retire: true` (il sort de la palette
+    // et de la fenêtre des tampons ; la marque voyage avec le codex). Le registre continue d'être écrit aux mêmes gestes : il date le retrait et sert
+    // les traces. « Retiré » se lit donc : absent de `tamponsPersonnalises` (stock d'avant ce lot) OU marqué `retire`.
     const CLE_TAMPONS_RETIRES = 'tamponsRetires';
 
     /** Les tampons à soi rangés (définitions), retirés compris. */
@@ -1347,10 +1347,18 @@
         return _tamponsASoiRanges().some(function(c) { return c.id === id; }) && _idsASoiMasques().indexOf(id) === -1;
     }
 
-    /** Lot T : les identifiants des tampons à soi retirés de la palette (rangés ET masqués). */
+    /**
+     * Lot T : les identifiants des tampons à soi retirés de la palette. Le retrait est noté SUR la définition
+     * (`retire: true`), pas dans `elementsMasques` : cette liste est un réglage de l'appareil, que le codex ne fait pas
+     * voyager ; la définition, elle, voyage (décision de Grégoire, 17 déc. 2026 : « réglons ça pour tout le monde »).
+     */
     function _idsASoiMasques() {
-        var masques = db.getSync('elementsMasques', null) || [];
-        return _tamponsASoiRanges().map(function(c) { return c.id; }).filter(function(id) { return masques.indexOf(id) !== -1; });
+        return _tamponsASoiRanges().filter(function(c) { return c.retire === true; }).map(function(c) { return c.id; });
+    }
+
+    /** Ce que la palette ne montre pas : les fournis masqués sur cet appareil, et les tampons à soi retirés. */
+    function _masquesDeLaPalette() {
+        return (db.getSync('elementsMasques', null) || []).concat(_idsASoiMasques());
     }
 
     /**
@@ -1378,7 +1386,7 @@
 
     /** Lot T : la définition d'un tampon à soi qui sort de la palette, gardée avec le nom de sa catégorie d'alors. */
     function _definitionGardee(c, photo) {
-        var garde = Object.assign({}, c);
+        var garde = Object.assign({}, c, { retire: true });
         if (!garde.nomCategorie && photo && photo[c.id] && photo[c.id].categorieNom) garde.nomCategorie = photo[c.id].categorieNom;
         return garde;
     }
@@ -1415,7 +1423,7 @@
     /** Après le geste : chaque tampon de la photo qui n'est plus dans la palette (absent de `tamponsPersonnalises`, ou
      *  masqué alors qu'il ne l'était pas : `masquesAvant`) entre au registre. Un tampon déjà retiré n'y est pas redaté. */
     function _retenirTamponsRetires(photo, masquesAvant) {
-        var masques = db.getSync('elementsMasques', null) || [];
+        var masques = _idsASoiMasques();
         var dejaRetires = masquesAvant || [];
         var restants = new Set(_tamponsASoiRanges().map(function(c) { return c.id; }).filter(function(id) { return masques.indexOf(id) === -1; }));
         dejaRetires.forEach(function(id) { restants.add(id); });
@@ -2320,7 +2328,7 @@
         let html = '';
         const nomsCat = obtenirNomsCategories();
         var catsMasquees = db.getSync('categoriesMasquees', null) || [];
-        var elemMasques = db.getSync('elementsMasques', null) || [];
+        var elemMasques = _masquesDeLaPalette();
         // #1316 (1.275, décision de Grégoire du 14 déc. 2026) : la catégorie `action` (« Opérations ») paraît pour tout
         // le monde. La préférence « Observation des actions » qui la cachait est retirée avec le profil « Gestes
         // cognitifs » ; on retire la catégorie de sa palette comme les autres (masques, PR 136).
@@ -4005,7 +4013,7 @@
         }
 
         // Determiner les elements masques
-        var elemMasques = db.getSync('elementsMasques', null) || [];
+        var elemMasques = _masquesDeLaPalette();
 
         // Generer les sections de toutes les categories dans l'ordre
         ordreCategories.forEach(function(catId) {
@@ -4283,25 +4291,16 @@
 
     /**
      * Lot T (1.279), à l'enregistrement de la fenêtre : ajoute à `customs` (les tampons des rangées) la définition de
-     * chaque tampon à soi rangé qui n'a plus de rangée, et masque son identifiant. `elementsMasques` vient d'être
-     * écrite avec les seuls tampons fournis : les tampons à soi retirés s'y ajoutent. Rend les identifiants des
-     * tampons à soi déjà retirés à l'ouverture de la fenêtre.
+     * chaque tampon à soi rangé qui n'a plus de rangée, marquée `retire`. Un tampon déjà retiré, que #1216 garde parce
+     * que sa catégorie n'est pas montrée, porte déjà sa marque. Rend les identifiants des tampons à soi déjà retirés à
+     * l'ouverture de la fenêtre.
      */
     function _garderTamponsSansRangee(modal, customs, photoAvant) {
-        var masquesAvantGeste = JSON.parse(modal.dataset.masquesASoi || '[]');
         var idsEnPalette = customs.map(function(c) { return c.id; });
-        var masquesASoi = [];
         _tamponsASoiRanges().forEach(function(c) {
-            var sansRangee = !modal.querySelector('[data-obs-id="' + c.id + '"]');
-            if (idsEnPalette.indexOf(c.id) === -1) {
-                customs.push(_definitionGardee(c, photoAvant));
-                masquesASoi.push(c.id);
-            } else if (sansRangee && masquesAvantGeste.indexOf(c.id) !== -1) {
-                masquesASoi.push(c.id);   // #1216 : gardé parce que sa catégorie n'était pas montrée ; retiré, il le reste
-            }
+            if (idsEnPalette.indexOf(c.id) === -1) customs.push(_definitionGardee(c, photoAvant));
         });
-        if (masquesASoi.length > 0) db.setSync('elementsMasques', (db.getSync('elementsMasques', null) || []).concat(masquesASoi));
-        return masquesAvantGeste;
+        return JSON.parse(modal.dataset.masquesASoi || '[]');
     }
 
     function enregistrerRetroObservations() {
@@ -4528,7 +4527,6 @@
         var gardesT = _garderTamponsSortants(avantT, []);
         db.setSync('tamponsPersonnalises', gardesT.definitions.length > 0 ? gardesT.definitions : null);
         if (gardesT.ids.length > 0) {
-            db.setSync('elementsMasques', gardesT.ids);
             if (Object.keys(gardesT.pers).length > 0) db.setSync('personnalisationObservations', gardesT.pers);
             if (Object.keys(gardesT.phrases).length > 0) db.setSync('retroactionsObservations', gardesT.phrases);
         }
@@ -4839,7 +4837,7 @@
         var catsPerso = obtenirCategoriesPerso();
         var symPerso = obtenirSymbolesPerso();
         var catsMasquees = db.getSync('categoriesMasquees', null) || [];
-        var elemMasques = db.getSync('elementsMasques', null) || [];
+        var elemMasques = _masquesDeLaPalette();
 
         // Collecter les tampons image (non-legacy, non-masques)
         var tampons = [];
@@ -5101,7 +5099,7 @@
 
             // 4. Nettoyer les masques
             db.setSync('categoriesMasquees', null);
-            db.setSync('elementsMasques', gardesT.ids.length > 0 ? gardesT.ids : null);   // lot T : les tampons à soi sortis de la palette
+            db.setSync('elementsMasques', null);   // lot T : les tampons à soi sortis de la palette portent leur marque `retire`
             _retenirTamponsRetires(photoAvant, avantT.masques);
 
             // 5. Appliquer et rafraichir

@@ -227,9 +227,9 @@ test.describe('#1216 — sa personnalisation survit au chargement', () => {
         await enregistrer(page);
         const ids = await page.evaluate(() => window.db.getSync('tamponsPersonnalises', []).map((t) => t.id));
         // ↻ Lot T (1.279) : « Supprimer » n'efface plus la définition ; le tampon
-        // retiré reste en base, masqué de la palette (`elementsMasques`).
+        // retiré reste en base, marqué `retire` (il sort de la palette).
         expect(ids.sort()).toEqual(['custom-cache', 'custom-inconnu', 'custom-visible']);
-        expect(await page.evaluate(() => window.db.getSync('elementsMasques', []))).toContain('custom-visible');
+        expect(await page.evaluate(() => window.db.getSync('tamponsPersonnalises', []).filter((t) => t.retire).map((t) => t.id))).toEqual(['custom-visible']);
         // ↻ Lot T (1.279) : supprimer une catégorie montrée n'efface plus la définition de
         // ses tampons (avant : elle les emportait). Le masque posé sur eux est prouvé dans
         // tampons-jamais-effaces-figes-1-279.spec.js : ici, sous Chromium, la catégorie
