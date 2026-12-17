@@ -17,7 +17,8 @@
  *   6. participant·e ajouté·e après « Terminée » : la question pour lui ou elle seulement ;
  *   7. le stock d'avant le 23 nov. 2026 (facultative SANS `interventionId`) est lu et réécrit comme avant ;
  *   8. pas de doublon ; « Retirer » ne retire que la fiche visée ; sur un service, aucune question ;
- *   9. supprimer l'intervention emporte ses compensations, et elles seules (décision de Grégoire, 17 déc. 2026, 8 h 01).
+ *   9. supprimer l'intervention emporte ses compensations, et elles seules (décision de Grégoire, 17 déc. 2026, 8 h 01) ;
+ *  10. le profil : l'absence compensée reste dans la liste et porte « compensée » (Grégoire, 17 déc., 9 h 41).
  *
  * Contre-épreuve : sur `main` (a1e4b9de), `seancesManqueesCompensables`, `ecrireCompensationAbsence` et
  * `proposerCompensations` n'existent pas (1 à 3, 5, 6, 8 rouges) ; le bloc 4 y est rouge par le piège lui-même
@@ -25,6 +26,12 @@
  */
 import { describe, it, expect } from 'vitest';
 import { monter, storeBase, elementDom } from './_helpers/bac-suivi.js';
+import { chargerScript } from './_helpers/charger-script.js';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 const S1 = '2026-09-01', S2 = '2026-09-03', S3 = '2026-09-08';
 const ALICE = '2000001', BOREAL = '2000002', CHLOE = '2000003';
@@ -344,5 +351,38 @@ describe('#978 · 8. doublon, retrait', () => {
         expect(html).toContain('Absences compensées');
         expect(html).toContain('Boréal Absent : absence du ' + S1);
         expect(html).toContain('data-action="retirerCompensationIntervention"');
+    });
+});
+
+describe('#978 · 10. le profil dit l\'absence « compensée »', () => {
+    const win = {};
+    chargerScript('js/profil-etudiant-sections-affichage.js', { db: { getSync: () => null }, cle: (k) => k, obtenirDonneesSelonMode: () => [], echapperHtml: (t) => String(t) }, win);
+
+    it('les périodes compensées par date : les seules fiches de compensation de l\'élève', () => {
+        const presences = [
+            fiche(BOREAL, S1, 0), fiche(BOREAL, S1, 2, { facultatif: true, interventionId: 'I1' }),
+            fiche(BOREAL, S2, 1), fiche(BOREAL, S2, 0.5, { facultatif: true, interventionId: 'I1' }), fiche(BOREAL, S2, 0.5, { facultatif: true, interventionId: 'I2' }),
+            { date: S3, da: BOREAL, heures: 2, facultatif: true, coursId: 'GC1' },                 // le stock d'avant le 23 nov.
+            fiche(CHLOE, S3, 2, { facultatif: true, interventionId: 'I1' })                        // une autre élève
+        ];
+        expect(win.periodesCompenseesParDate(presences, BOREAL)).toEqual({ [S1]: 2, [S2]: 1 });
+        expect(win.periodesCompenseesParDate(null, BOREAL)).toEqual({});
+    });
+
+    it('le mot : rien, « compensée », « compensée en partie »', () => {
+        expect(win.mentionCompensation({ periodesManquees: 2, periodesCompensees: 0 })).toBe('');
+        expect(win.mentionCompensation({ periodesManquees: 2 })).toBe('');
+        expect(win.mentionCompensation({ periodesManquees: 2, periodesCompensees: 2 })).toBe('compensée');
+        expect(win.mentionCompensation({ periodesManquees: 2, periodesCompensees: 1 })).toBe('compensée en partie');
+    });
+
+    it('le lecteur du profil pose `periodesCompensees` sur chaque absence, plafonnées aux périodes manquées, et la carte l\'écrit', () => {
+        const src = readFileSync(path.join(RACINE, 'js/profil-etudiant-sections-affichage.js'), 'utf8');
+        const debut = src.indexOf('function obtenirDetailsAssiduite(da)');
+        const corps = src.slice(debut, src.indexOf('\nfunction ', debut + 10));
+        expect(corps.length).toBeGreaterThan(500);
+        expect(corps).toContain('abs.periodesCompensees = Math.min(compensees[abs.date] || 0, abs.periodesManquees)');
+        expect(src).toContain('<span class="badge-absence-compensee">${echapperHtml(mentionCompensation(abs))}</span>');
+        expect(readFileSync(path.join(RACINE, 'styles.css'), 'utf8')).toContain('.badge-absence-compensee,');
     });
 });

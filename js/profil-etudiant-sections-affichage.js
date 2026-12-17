@@ -614,6 +614,7 @@ function genererSectionMobilisationEngagement(da) {
                                             : `${formaterNombrePeriodes(abs.periodesPresence)} pér.`
                                         }
                                     </span>
+                                    ${mentionCompensation(abs) ? `<span class="badge-absence-compensee">${echapperHtml(mentionCompensation(abs))}</span>` : ''}
                                     ${(abs.lecons || []).map(t => `<span class="badge-absence-lecon">${echapperHtml(t)}</span>`).join('')}
                                 </div>
                             `;
@@ -1876,6 +1877,11 @@ function obtenirDetailsAssiduite(da) {
     const leconsA = _lecteurLeconsManquees(da);
     absences.forEach(abs => { abs.lecons = leconsA(abs.date); });
 
+    // #978 (décision de Grégoire, 17 déc. 2026, 9 h 41 : « oui, compensée ») — une absence qu'une intervention compense
+    // reste dans la liste (elle a eu lieu), et le dit. Lecture seule.
+    const compensees = periodesCompenseesParDate(presences, da);
+    absences.forEach(abs => { abs.periodesCompensees = Math.min(compensees[abs.date] || 0, abs.periodesManquees); });
+
     return {
         periodesPresentes,
         periodesOffertes,
@@ -1884,6 +1890,29 @@ function obtenirDetailsAssiduite(da) {
     };
 }
 
+
+/**
+ * #978 — les périodes que des interventions comptent pour les absences d'un·e élève, par date de séance : la somme de
+ * ses fiches de compensation (`facultatif` + `interventionId`, écrites par `ecrireCompensationAbsence`). Le stock d'avant
+ * le 23 nov. 2026 (facultative sans `interventionId`) n'en fait pas partie. Pure.
+ * @returns {Object<string, number>}
+ */
+function periodesCompenseesParDate(presences, da) {
+    const parDate = {};
+    (Array.isArray(presences) ? presences : []).forEach(p => {
+        if (!p || p.da !== da || p.facultatif !== true || !p.interventionId) return;
+        const periodes = Number(p.periodesPresentes) || 0;
+        if (periodes > 0) parDate[p.date] = (parDate[p.date] || 0) + periodes;
+    });
+    return parDate;
+}
+
+/** #978 — le mot posé sur une absence de la liste : rien, « compensée », ou « compensée en partie ». Pure. */
+function mentionCompensation(absence) {
+    const compensees = Number(absence && absence.periodesCompensees) || 0;
+    if (!(compensees > 0)) return '';
+    return compensees >= absence.periodesManquees ? 'compensée' : 'compensée en partie';
+}
 
 // formaterDate() — supprimée, canonique dans main.js (Beta 97.1 #68)
 
@@ -4211,6 +4240,8 @@ window.calculerDirectionsCriteres = calculerDirectionsCriteres; // session C ref
 // « Rapport » écrivait « Erreur lors de la génération du rapport : obtenirDetailsAssiduite is not defined »
 // depuis le refactor du 18 mai 2026 (audit de l'onglet Suivi, 5 sept. 2026, B-5 ; vu dans WebKit par la spec 732).
 window.obtenirDetailsAssiduite = obtenirDetailsAssiduite;
+window.periodesCompenseesParDate = periodesCompenseesParDate;   // #978 — pure, testée
+window.mentionCompensation = mentionCompensation;                 // #978 — pure, testée
 
 // ✅ CORRECTIF (17 déc 2025): Exporter les fonctions utilisées dans les data-action du profil
 window.changerSectionProfil = changerSectionProfil;

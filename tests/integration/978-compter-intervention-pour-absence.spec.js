@@ -131,6 +131,19 @@ test('(R-a) « Terminée » : la question, une séance choisie, une fiche à la 
     expect(liste).toContain(cas.nom + ' : absence du ');
     expect(liste).toContain('Retirer');
 
+    // Le profil de l'élève (Grégoire, 17 déc., 9 h 41) : l'absence reste dans la liste et porte « compensée » (ou
+    // « compensée en partie » si l'intervention couvre moins que ce qui a été manqué) ; les autres absences ne portent rien.
+    const pastilles = await page.evaluate(async (da) => {
+        const pause = (ms) => new Promise(r => setTimeout(r, ms));
+        afficherProfilComplet(da); await pause(500);
+        changerSectionProfil('mobilisation'); await pause(500);
+        return Array.from(document.querySelectorAll('.badge-absence[data-action="naviguerVersPresenceAvecDate"]')).map(b => ({
+            date: b.dataset.param, mention: b.querySelector('.badge-absence-compensee')?.textContent.trim() || '' }));
+    }, cas.da);
+    const manque = seance.periodesSeance - seance.periodesPresentes;
+    expect(pastilles.find(p => p.date === seance.date), 'l\'absence reste listée').toEqual({ date: seance.date, mention: manque <= 2 ? 'compensée' : 'compensée en partie' });
+    expect(pastilles.filter(p => p.date !== seance.date && p.mention), 'les autres absences ne portent rien').toEqual([]);
+
     // L'appel de la séance, rouvert : la ligne de l'élève montre SA fiche d'appel (pas la compensation) ; réenregistré, la
     // compensation reste et la fiche d'appel ne devient pas facultative.
     await page.evaluate(() => naviguerVers('presences', 'saisie'));
