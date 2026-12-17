@@ -198,3 +198,41 @@ Pour ne pas refaire un verdict par rouge : les 16 bancs qui lisent un texte touc
 ## V4. Suite
 
 Le sommet change (retouche + ce rapport) : le verdict repart de zéro, 40 demi-morceaux par la commande directe. Autorisation de Grégoire (fil, 15 h 38) : pousser sur la branche d'assemblage et « mettre main à jour si le verdict est vert ».
+
+---
+
+# VERDICT, deuxième passage (18 h 12 à 20 h 54) : 40 / 40 joués sur `996ca4c66`, jugé ROUGE pour trois bancs en retard ; retouchés, un troisième passage part
+
+## W1. Jugement
+
+`juger 20` : **code 1** — 2 233 essais, 2 176 verts, 30 verts au second essai, 27 rouges dont 21 connus de la base, 67 sautés, 0 non joué. Les 6 rouges hors base tiennent à trois bancs, deux essais chacun. Mémoire entre 81 et 83 % d'un bout à l'autre, sans redémarrage. Tous les demi-morceaux par la commande directe ; 3b (435 s) et 14a (1 030 s) ont fini hors de leur appel de dix minutes, attendus sans rien lancer d'autre.
+
+`vue-simple` est vert (61 / 61), et `nous-faisons-recevoir` « voie sans fichier » est vert au second essai : ce n'était pas un rouge de la version.
+
+J'ai laissé le passage aller au bout plutôt que de l'arrêter au premier rouge : il a rendu les trois bancs d'un coup.
+
+## W2. Les trois bancs (règle 18, cas 2 ; aucun fichier servi ne change)
+
+| Banc | Fait mesuré | Retouche | Rejeu |
+|---|---|---|---|
+| `ortho-lot-3-navigation-et-menu` (2 essais) | Sonde : une seule ressource échoue, `icons/luciole/confidentialite.svg` (masque CSS, PR 154) ; rien vers `/lc/e` ni `plausible.io` | « Origin null… » aux erreurs attendues | 2 / 2 |
+| `ortho-menu-vue-orthopedagogie`, « retouches D » (2 essais) | Même ressource, même sonde. Rouge 8 fois sur 8 sur la branche, vert 6 fois sur 6 sur `main` (arbre témoin `ea5cae4`) | même motif | 4 / 4 |
+| `vue-simple-modeles-actuels-epingles` (2 essais) | Le HTML épinglé de l'écran « accueil » ne porte pas la colonne « Un accès sécuritaire » validée le 16 déc. | Référence reprise par `EPINGLER=1` sous WebKit, la procédure écrite dans le banc (précédents : 4, 8 et 14 déc.). Diff lu : un seul écart, deux fois, ce paragraphe et son bouton « En savoir plus » ; les quatre autres écrans identiques | 2 / 2 |
+
+Ces deux bancs d'orthopédagogie avaient échappé au balayage élargi : ils écoutent la console par `m.type() === 'error'`, et ma recherche visait `msg.type() === 'error'`.
+
+Commit des trois retouches : `4bbc7213f`. Vitest rejoué : 14 658 / 14 658.
+
+## W3. Une intermittente vue, non traitée
+
+`ortho-menu-vue-orthopedagogie`, essai « espace vide, vue étendue » (ligne 112), et parfois « retouches D » : après « Créer mon service », `body` n'a pas la classe `vue-ortho` dans les 5 s. Mesuré sans reprise : 1 fois sur 12 sur `main`, 2 fois sur 28 sur la branche. Taux comparable, aucun fichier des lots en cause. Vert au second essai jusqu'ici : rien à inscrire tant qu'il ne rougit pas deux fois de suite ; s'il le fait au troisième passage, c'est la règle 18, cas 1.
+
+## W4. Délégation, bilan : neuf bancs retouchés, tous cas 2
+
+Masque d'icône refusé en `file://` (PR 154) : `lot-g`, `profil-travaux-761`, `lot-j0-bis`, `reunir-1231`, `ortho-lot-3`, `ortho-menu-vue`. Catégorie « Compréhension » retirée (PR 156) : `palette-tampons-categories`. Textes validés de la PR 157 : `vue-simple`, `vue-simple-modeles-actuels-epingles`. Aucun cas 1, aucun cas 3.
+
+À dire à Grégoire, hors du mandat : six bancs sur neuf tiennent à la même cause. Sous `file://`, WebKit n'affiche pas les treize icônes en masque de la PR 154 ; le site, lui, les affiche. Qui ouvre l'application depuis un fichier dans Safari ne les voit pas.
+
+## W5. Suite
+
+Troisième passage du verdict sur le sommet qui porte ce rapport. Vert : section 6 du mandat, par moi (autorisation de Grégoire, fil, 15 h 38).
