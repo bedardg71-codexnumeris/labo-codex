@@ -1331,14 +1331,14 @@ async function afficherStatutSnapshots() {
         if (nbHebdo === 0 && nbInterventions === 0) {
             elemStatus.innerHTML = `
                 <p style="color: #ff9800;">
-                    ⚠️ Aucune capture disponible. Utilise la reconstruction rétroactive pour créer des captures historiques,
+                    <span class="icone-inline icone-inline--warning" aria-hidden="true"></span>Aucune capture disponible. Utilise la reconstruction rétroactive pour créer des captures historiques,
                     ou attendez la prochaine capture hebdomadaire automatique.
                 </p>
             `;
         } else {
             elemStatus.innerHTML = `
                 <p style="color: var(--vert-succes);">
-                    ✅ Le système de captures est actif. ${nbHebdo} capture(s) hebdomadaire(s) et ${nbInterventions} capture(s) d'intervention(s) enregistrées.
+                    <span class="icone-inline icone-inline--check" aria-hidden="true"></span>Le système de captures est actif. ${nbHebdo} capture(s) hebdomadaire(s) et ${nbInterventions} capture(s) d'intervention(s) enregistrées.
                 </p>
             `;
         }
@@ -1377,7 +1377,7 @@ async function lancerReconstructionRetroactive() {
  */
 function confirmerNettoyageSnapshots() {
     const confirmation1 = confirm(
-        '⚠️ ATTENTION ⚠️\n\n' +
+        'ATTENTION\n\n' +
         'Cette action va supprimer TOUTES les captures enregistrées (hebdomadaires et interventions).\n\n' +
         'Les graphiques de progression seront vides après cette opération.\n\n' +
         'Cette action est IRRÉVERSIBLE.\n\n' +
@@ -1398,7 +1398,7 @@ function confirmerNettoyageSnapshots() {
         // Supprimer toutes les données
         db.setSync(cleSnapshots(), { hebdomadaires: [], interventions: [] });
 
-        alert('✅ Toutes les captures ont été supprimées.');
+        alert('Toutes les captures ont été supprimées.');
         afficherStatutSnapshots();
     } catch (error) {
         console.error('Erreur lors du nettoyage:', error);

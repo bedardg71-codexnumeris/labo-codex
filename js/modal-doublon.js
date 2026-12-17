@@ -67,7 +67,7 @@
                 <button title="Fermer" aria-label="Fermer" class="modal-fermer" id="btnDoublonFermer"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
 
                 <h2 class="modal-titre" style="display: flex; align-items: center; gap: 10px;">
-                    <span style="font-size: 1.5rem;">&#9888;&#65039;</span>
+                    <span style="font-size: 1.5rem;"><span class="icone-inline icone-inline--seule icone-inline--warning" aria-hidden="true"></span></span>
                     Conflit de nom
                 </h2>
 
@@ -85,7 +85,7 @@
                 <!-- Option 1: Renommer -->
                 <div style="background: var(--bleu-tres-pale); padding: 15px; border-radius: 8px; margin-bottom: 15px;">
                     <label style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-weight: 600;">
-                        <span style="font-size: 1.2rem;">&#9999;&#65039;</span>
+                        <span style="font-size: 1.2rem;"><span class="icone-inline icone-inline--seule icone-inline--stylo" aria-hidden="true"></span></span>
                         Renommer la nouvelle ressource
                     </label>
                     <input type="text"
@@ -103,7 +103,7 @@
                 <!-- Option 2: Ecraser -->
                 <div style="background: var(--alerte-fond-attention); padding: 15px; border-radius: 8px; border-left: 4px solid var(--btn-annuler); margin-bottom: 15px;">
                     <label style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-weight: 600;">
-                        <span style="font-size: 1.2rem;">&#128260;</span>
+                        <span style="font-size: 1.2rem;"><span class="icone-inline icone-inline--seule icone-inline--retablir" aria-hidden="true"></span></span>
                         Remplacer l'existante
                     </label>
                     <p style="font-size: 0.9rem; color: var(--gris-moyen); margin: 0 0 10px 0;">
@@ -120,7 +120,7 @@
                 <!-- Option 3: Ignorer (import seulement) -->
                 <div id="sectionDoublonIgnorer" style="background: var(--gris-tres-pale); padding: 15px; border-radius: 8px; margin-bottom: 15px;">
                     <label style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-weight: 600;">
-                        <span style="font-size: 1.2rem;">&#9193;&#65039;</span>
+                        <span style="font-size: 1.2rem;"><span class="icone-inline icone-inline--seule icone-inline--suivant" aria-hidden="true"></span></span>
                         Ignorer cette ressource
                     </label>
                     <p style="font-size: 0.9rem; color: var(--gris-moyen); margin: 0 0 10px 0;">

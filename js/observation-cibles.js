@@ -531,6 +531,7 @@
         if (!r.ok || !_etat) return false;
         _etat.ctx.inscriptions = I().ajouter(_etat.ctx.inscriptions, r.entrees);   // « vu aujourd'hui » sans relire le stock
         _etat.ecrit = true;
+        window.mesurerGeste?.('Observation notée');
         _aller(_etat.index + 1, MOTS.inscrit(nomEleve(eleve)));
         return true;
     }

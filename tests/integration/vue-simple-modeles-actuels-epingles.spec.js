@@ -44,6 +44,10 @@ import { attendreApplication } from './harness/attendre-application.js';
 // ↻ 14 déc. 2026 (#1146, décision de Grégoire du 10 déc., 8 h 51) — l'écran « accueil » seul, repris par EPINGLER=1 sous
 // Chromium (pas de WebKit dans le conteneur) : la chaîne d'étapes commune (`#vs-chaine-accueil`) au-dessus des cartes, sans le
 // numéro ni la coche des cartes. Les autres écrans de la référence sont ceux d'avant, remis tels quels. À rejouer sous WebKit.
+// ↻ 16 déc. 2026 (assemblage de la 1.278.0, règle 18 cas 2) — référence reprise par EPINGLER=1 sous WebKit, sur le Mac. Un seul
+// écart, à l'écran « accueil » des deux modèles : la colonne « Un accès sécuritaire » d'« À propos » porte le texte final
+// validé mot pour mot par Grégoire le 16 déc. (CADRAGE-2026-12-16-mesure-usage-plausible.md § 7), suivi du bouton
+// « En savoir plus ». Écrans « choix », « pratique », « note » et « résultats » : identiques.
 //
 // L'horloge est fixée (le trimestre créé en coulisse suit la date du jour) ; les identifiants générés sont neutralisés.
 // Break-test (21 nov. 2026) : journal en fin de fichier.

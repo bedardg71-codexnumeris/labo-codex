@@ -1142,6 +1142,11 @@
             if (e.detail.outil.type === 'selection') selectionApresTrace = false;
             else deselectionner();
         }
+        // Une sélection appartient à l'outil Sélection (« Déplacer la page » la garde) : dès qu'on prend un outil de
+        // tracé, elle tombe. Sinon l'épaisseur, la couleur ou l'extrémité réglées pour le PROCHAIN trait refaisaient
+        // les traits déjà posés (Grégoire, 16 déc. 2026 : des traits de stylo à 2 px passés à 16 px sous le surligneur).
+        const type = e.detail.outil.type;
+        if (type !== 'selection' && type !== 'position' && (annotationSelectionnee || selectionsMultiples.length > 0)) deselectionner();
 
         if (e.detail.outil.id === 'position') {
             canvasAnnotation.style.pointerEvents = 'none';
@@ -3476,6 +3481,8 @@
 
         annotationCourante.dateModification = new Date().toISOString();
         travauxStockage.sauvegarderAnnotationFichier(annotationCourante, options);
+        // 1.278 : une copie annotée compte une fois, pas à chaque trait (l'identifiant sert de clé locale, il ne part pas).
+        window.mesurerGesteSi?.(!options?.discret, 'Copie annotée', annotationCourante.fichierId);
     }
 
     /**

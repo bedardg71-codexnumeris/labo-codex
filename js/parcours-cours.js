@@ -537,7 +537,7 @@
                     note("L'objectif de leçon est la boussole : c'est lui qui dit ce que l'étudiant·e saura faire à la fin, et c'est par rapport à lui que se choisissent les connaissances, les activités et l'évaluation."),
                     note("Le verbe que tu choisis, tes activités devront le faire exercer et tes évaluations devront le vérifier."),
                     note("Ta production porte déjà un objectif d'apprentissage : si c'est celui que vise cette leçon, tu peux le reprendre ici."),
-                    geste("Touche le badge 🎯 dans l'en-tête de ta leçon (la zone des objectifs se déplie)", objectifsDeplies),
+                    geste("Touche le badge cible dans l'en-tête de ta leçon (la zone des objectifs se déplie)", objectifsDeplies),
                     consigne("Écris ton objectif en commençant par un verbe (l'invite « Sera en mesure de… » t'y aide)", function () { return objectifs(laLecon()).length > 0; }),
                     note("Pour aller plus loin, « Objectifs », dans la frise, ouvre le guide à la page qui en parle.")
                 ];
@@ -1007,7 +1007,7 @@
                     return [
                         note("L'objectif de leçon est la boussole : c'est lui qui dit ce que l'étudiant·e saura faire à la fin, et c'est par rapport à lui que se choisissent les connaissances, les activités et l'évaluation."),
                         note("Le verbe que tu choisis, tes activités devront le faire exercer et tes évaluations devront le vérifier."),
-                        consigne("Touche le badge 🎯 dans l'en-tête de la leçon (la zone des objectifs se déplie)")
+                        consigne("Touche le badge cible dans l'en-tête de la leçon (la zone des objectifs se déplie)")
                     ];
                 },
                 apres: function () {

@@ -197,7 +197,7 @@ describe('lot de mots · L — la liste du français écrit est celle de Grégoi
 
 const G1_TERME = 'Sous-critères (critère algorithmique)';
 const G1 = 'Les catégories de ce que compte un critère algorithmique. Chaque sous-critère porte un code, un nom, une pondération (ce que pèse un code posé : 1 par défaut, 0,5 pour le compter à moitié) et une observation, que l\'étudiant·e lit. Le calcul reçoit la somme pondérée des codes posés. « Partir de la liste du français écrit » en crée dix d\'un coup. Configuration : Conception → Grilles de critères → type « Algorithmique ».';
-const G2 = '💡 La pondération dit ce que pèse un code posé : 1 par défaut, 0,5 pour le compter à moitié.';
+const G2 = 'La pondération dit ce que pèse un code posé : 1 par défaut, 0,5 pour le compter à moitié.';
 // ↻ 22 oct. 2026 (étape 2a) : les champs portent les noms du critère ; la liste du français écrit les pose.
 // ↻ 27 oct. 2026 (étape 4a) : la phrase sous la formule est partie avec le menu des modèles — l'ébauche validée, qui
 // fait foi, ne la porte pas ; l'étape « Note calculée » s'ouvre sur « Chaque code posé compte pour la pondération de

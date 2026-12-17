@@ -93,7 +93,7 @@ async function chargerListeGrillesTemplates() {
     if (!select) return;
 
     select.innerHTML = '<option value="">-- Nouvelle grille --</option>' +
-        '<option value="new">➕ Créer une nouvelle grille</option>' +
+        '<option value="new">+ Créer une nouvelle grille</option>' +
         grilles.map(grille => `<option value="${echapperHtml(grille.id)}">${echapperHtml(grille.nom)}</option>`).join('');
 }
 
@@ -631,6 +631,8 @@ async function sauvegarderGrilleTemplate(silencieux = false, appliquer = null) {
         );
         return;
     }
+
+    window.mesurerGesteSi?.(isCreation, 'Grille créée');
 
     // Recharger la liste des grilles
     await chargerListeGrillesTemplates();
@@ -1307,13 +1309,13 @@ async function afficherToutesLesGrillesCriteres() {
 
         if (total < 100) {
             couleur = 'var(--niveau-attention-eleve)';
-            texteStatut = '⚠️ Incomplet';
+            texteStatut = 'Incomplet';
         } else if (total > 100) {
             couleur = 'var(--niveau-attention-critique)';
-            texteStatut = '❌ Dépasse 100\u00a0%';
+            texteStatut = 'Dépasse 100\u00a0%';
         } else {
             couleur = 'var(--vert-valide)';
-            texteStatut = '✅ Complet';
+            texteStatut = 'Complet';
         }
 
         return { total, couleur, texteStatut };
@@ -1333,7 +1335,7 @@ async function afficherToutesLesGrillesCriteres() {
                 <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
                          color: white; font-weight: 600; font-size: 1.05rem; cursor: pointer;
                          user-select: none; display: flex; justify-content: space-between; align-items: center;">
-                    <span>📋 ${echapperHtml(grille.nom)}</span>
+                    <span>${echapperHtml(grille.nom)}</span>
                     <span style="font-size: 0.9rem; font-weight: normal; opacity: 0.9;">
                         ${criteres.length} critère${criteres.length > 1 ? 's' : ''} ·
                         <span style="color: ${enPoints ? 'inherit' : total === 100 ? 'var(--vert-succes)' : total < 100 ? 'var(--orange-accent)' : 'var(--rouge-erreur)'};">
@@ -1361,13 +1363,13 @@ async function afficherToutesLesGrillesCriteres() {
                             + Ajouter un critère à cette grille
                         </button>
                         <button class="btn btn-modifier" data-action="chargerGrilleTemplate" data-param="${grille.id}">
-                            ✏️ Modifier la grille
+                            Modifier la grille
                         </button>
                         <button class="btn btn-principal" data-action="dupliquerGrille" data-param="${grille.id}">
-                            📋 Dupliquer
+                            Dupliquer
                         </button>
                         <button class="btn btn-supprimer" data-action="supprimerGrille" data-param="${grille.id}">
-                            🗑️ Supprimer
+                            Supprimer
                         </button>
                     </div>
                 </div>
@@ -1809,7 +1811,7 @@ async function importerGrilles(eventOuEl) {
 
         } catch (error) {
             console.error('Erreur lors de l\'import:', error);
-            alert('❌ Erreur lors de la lecture du fichier.\n' + error.message);
+            alert('Erreur lors de la lecture du fichier.\n' + error.message);
         }
     };
     reader.readAsText(file);
@@ -1910,7 +1912,7 @@ window.confirmerImportGrilles = async function(donnees) {
 
     } catch (error) {
         console.error('Erreur lors de l\'import:', error);
-        alert('❌ Erreur lors de l\'import.\n' + error.message);
+        alert('Erreur lors de l\'import.\n' + error.message);
     }
 };
 
@@ -4835,7 +4837,7 @@ function rendreSousCriteresAlgo(critere, ctx) {
                     </p>
                     ${boutonAjouter('sous-criteres-btn-ajouter-vide')}`}
                     <p class="sous-criteres-info">
-                        💡 La pondération dit ce que pèse un code posé : 1 par défaut, 0,5 pour le compter à moitié.
+                        <span class="icone-inline icone-inline--lightbulb" aria-hidden="true"></span>La pondération dit ce que pèse un code posé : 1 par défaut, 0,5 pour le compter à moitié.
                     </p>
                     ${rendreZoneAucuneAnnotation(critere, ctx)}
                 </div>`;

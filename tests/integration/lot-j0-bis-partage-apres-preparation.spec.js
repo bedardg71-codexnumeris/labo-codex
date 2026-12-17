@@ -42,7 +42,12 @@ const patternsAttendus = [
     /version\.json.*access control/i,
     /Cross origin requests are only supported/i,
     /Not allowed to load local resource.*\.(svg|png)/i,
-    /Failed to load resource/i
+    /Failed to load resource/i,
+    // ↻ 16 déc. 2026 (assemblage 1.278.0, règle 18 cas 2). Sondé sous WebKit (requestfailed) : une seule ressource échoue,
+    // `icons/luciole/confidentialite.svg` (type image), le masque CSS d'une icône qui remplace un emoji (PR 154, styles.css).
+    // WebKit la refuse depuis `file://` ; en ligne, la page et l'icône ont la même origine. Rien ne part vers `/lc/e` ni
+    // `plausible.io`. Même motif que lot-g-codex-ipad-echec-se-dit et fiche-complete-2026-12-02.
+    /Origin null is not allowed by Access-Control-Allow-Origin/i
 ];
 
 function brancherEcouteurs(page) {

@@ -119,6 +119,7 @@
 
     /** Le PDF dans son onglet ; téléchargé si l'onglet manque (refusé, ou fermé entre-temps). */
     function _livrerLePdf(doc, nom, onglet) {
+        window.mesurerGeste?.('Rétroaction exportée en PDF');
         const o = (typeof travauxArchivage !== 'undefined') ? travauxArchivage.ongletDuPdf : null;
         const montre = !!(o && onglet) && o.montrer(onglet, doc.output('blob'), nom);
         if (!montre) doc.save(nom);

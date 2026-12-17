@@ -345,6 +345,7 @@ function _postSauvegardeSauv(evaluation, groupeCoursActif) {
     notifications.succes(window.messageVerrouEvaluation
         ? window.messageVerrouEvaluation(evaluation, true)
         : `Évaluation verrouillée : ${evaluation.etudiantNom} – ${evaluation.productionNom}`);
+    window.mesurerGeste?.('Évaluation verrouillée');
 
     if (typeof travauxUI !== 'undefined' && travauxUI.arreterChrono) {
         travauxUI.arreterChrono();
@@ -986,7 +987,7 @@ function afficherBadgesJetons() {
     if (estNouvelleReprise) {
         badges.push(`
             <span class="statut-badge" style="background: var(--violet-jeton, #9c27b0); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 8px;">
-                <span>⭐ Reprise</span>
+                <span>★ Reprise</span>
                 <button class="btn-jeton-retirer" data-action="retirerJetonDepuisSidebar" data-param="${evaluation.id}" data-param2="reprise"
                         title="Retirer le jeton de reprise"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>
             </span>
@@ -998,7 +999,7 @@ function afficherBadgesJetons() {
     if (aDejaJetonDelai) {
         badges.push(`
             <span class="statut-badge" style="background: var(--orange-accent); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 8px;">
-                <span>⭐ Délai</span>
+                <span>★ Délai</span>
                 <button class="btn-jeton-retirer" data-action="retirerJetonDepuisSidebar" data-param="${evaluation.id}" data-param2="delai"
                         title="Retirer le jeton de délai"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>
             </span>

@@ -21,29 +21,27 @@ import { RACINE } from './_helpers/bac-suivi.js';
 
 const lire = (f) => readFileSync(path.join(RACINE, f), 'utf8');
 
+// ↻ 16 déc. 2026 (1.278, « Oui, tout l'export ») : le jeu fourni est repris de l'export de Grégoire. « Opérations » compte
+// huit tampons (Inférence et Intégration à la suite), les phrases sont celles de l'export, les dessins sont au trait 1,2.
+// « Observations » s'appelle « Analyse » ; « Compréhension » sort du jeu fourni (ses quatre tampons restent lisibles sur
+// une copie) ; « Signalement » et « Révision » entrent : tests/unit/sentinelle-jeu-fourni-export-2026-12-16.test.js.
 const OPERATIONS = [
-    ['action-reperage', 'Identification', 'operations/identification.svg', 'Tu identifies un élément, le nommes correctement, le restitues avec exactitude.'],
-    ['action-liaison', 'Relation', 'operations/relation.svg', 'Tu relies des éléments entre eux.'],
-    ['action-ouverture', 'Déduction', 'operations/deduction.svg', 'Tu appliques une idée générale à un cas particulier du texte.'],
-    ['action-interpretation', 'Interprétation', 'operations/interpretation.svg', "Tu fais une inférence ou tu expliques l'effet ou le sens que produit un élément."],
-    ['action-comparaison', 'Comparaison', 'operations/comparaison.svg', 'Tu rapproches deux éléments pour en dégager les ressemblances et les différences.'],
-    ['action-induction', 'Induction', 'operations/induction.svg', 'Tu tires une idée générale de plusieurs exemples.']
+    ["action-reperage", "Identification", "operations/identification.svg", "Tu identifies un élément, le nommes correctement et le présente avec exactitude."],
+    ["action-liaison", "Relation", "operations/relation.svg", "Tu relies des éléments entre eux (causalité, complémentarité, chronologie, etc.)"],
+    ["action-ouverture", "Déduction", "operations/deduction.svg", "Tu appliques une idée générale à un cas particulier du texte."],
+    ["action-interpretation", "Interprétation", "operations/interpretation.svg", "Tu qualifies l'effet ou le sens que produit un élément."],
+    ["action-comparaison", "Comparaison", "operations/comparaison.svg", "Tu rapproches deux éléments pour en dégager les ressemblances et les différences."],
+    ["action-induction", "Induction", "operations/induction.svg", "Tu tires une idée générale de plusieurs exemples."],
+    ["action-inference", "Inférence", "operations/inference.svg", "Tu déduis une information implicite à partir d’indices observables et de connaissances antérieures."],
+    ["action-integration", "Intégration", "operations/integration.svg", "Tu rapproches deux idées en exploitant leur complémentarité."]
 ];
 const MANQUES = [
-    ['action-incertain', 'Incertain', 'icons8-help.svg', "L'explication ou le raisonnement est ambigu."],
-    ['action-incomplet', 'Incomplet', 'icons8-in-progress.svg', "L'explication ou le raisonnement est inachevé."],
-    ['action-inexact', 'Inexact', 'icons8-cancel.svg', "L'explication ou le raisonnement comporte une erreur factuelle."]
+    ["action-incertain", "Incertain", "analyse/incertain.svg", "L'explication ou le raisonnement est ambigu."],
+    ["action-incomplet", "Incomplet", "analyse/incomplet.svg", "L'explication ou le raisonnement est inachevé. L’idée est nommée, mais n’est pas expliquée."],
+    ["action-inexact", "Inexact", "analyse/inexact.svg", "L'explication ou le raisonnement comporte une erreur factuelle."]
 ];
-// Les dessins de Grégoire, tels que la consigne les donne (le corps, après l'en-tête commune).
-const ENTETE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
-const DESSINS = {
-    'operations/identification.svg': '<title>Identification</title><circle cx="12" cy="12" r="9"/><path d="M7.05 12H12M9.75 9.75L12 12L9.75 14.25"/><circle cx="15.6" cy="12" r="2.1" fill="currentColor" stroke="none"/></svg>',
-    'operations/relation.svg': '<title>Relation</title><circle cx="12" cy="12" r="9"/><circle cx="6.42" cy="12" r="1.35" fill="currentColor" stroke="none"/><path d="M9.57 12H14.43M12.18 9.75L14.43 12L12.18 14.25"/><circle cx="17.58" cy="12" r="1.35" fill="currentColor" stroke="none"/></svg>',
-    'operations/deduction.svg': '<title>Déduction</title><circle cx="12" cy="12" r="9"/><path d="M6.15 12H10.65M10.65 12L16.5 7.05M13.32 6.78L16.5 7.05L16.23 10.23M10.65 12L16.5 16.95M13.32 17.22L16.5 16.95L16.23 13.77"/></svg>',
-    'operations/interpretation.svg': '<title>Interprétation</title><circle cx="12" cy="12" r="9"/><circle cx="8.4" cy="12" r="2.1" fill="currentColor" stroke="none"/><path d="M12 12H16.95M14.7 9.75L16.95 12L14.7 14.25"/></svg>',
-    'operations/comparaison.svg': '<title>Comparaison</title><circle cx="12" cy="12" r="9"/><path d="M7.5 8.85H16.5M14.25 6.6L16.5 8.85L14.25 11.1M16.5 15.15H7.5M9.75 12.9L7.5 15.15L9.75 17.4"/></svg>',
-    'operations/induction.svg': '<title>Induction</title><circle cx="12" cy="12" r="9"/><path d="M7.5 7.05L13.35 12M7.5 16.95L13.35 12M13.35 12H17.85M15.6 9.75L17.85 12L15.6 14.25"/></svg>'
-};
+// L'en-tête commune des dessins fournis : grille de 24, trait 1,2 (choix de Grégoire, 16 déc. 2026, 9 h 21), couleur du texte.
+const ENTETE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">';
 
 /** Le vrai module des tampons, sur un stock en mémoire. `ecritures` : les clés écrites APRÈS le chargement. */
 function monter(stockInitial = {}) {
@@ -60,36 +58,41 @@ function monter(stockInitial = {}) {
 const fournis = (o, categorie) => o.obtenirAutocollants().filter((a) => !a.custom && !a.legacy && a.categorie === categorie);
 const lus = (o, comptes) => o.observationsDesTampons(comptes).map((c) => [c.id, c.nom, c.tampons.map((t) => [t.id, t.nom, t.texte])]);
 
-describe('(a) un espace neuf reçoit « Opérations » et ses six tampons', () => {
+describe('(a) un espace neuf reçoit « Opérations » et ses huit tampons', () => {
     const { o, stock, ecritures } = monter();
-    it('la catégorie `action` s\'appelle « Opérations » ; les deux autres ne changent pas', () => {
-        expect(o.obtenirNomsCategories()).toEqual({ action: 'Opérations', comprehension: 'Compréhension', observations: 'Observations' });
+    it('la catégorie `action` s\'appelle « Opérations », `observations` s\'appelle « Analyse »', () => {
+        expect(o.obtenirNomsCategories()).toEqual({ action: 'Opérations', comprehension: 'Compréhension', observations: 'Analyse', signalement: 'Signalement', revision: 'Révision' });
     });
-    it('six tampons, dans l\'ordre, avec leur nom, leur image et leur phrase', () => {
+    it('huit tampons, dans l\'ordre, avec leur nom, leur image et leur phrase', () => {
         expect(fournis(o, 'action').map((a) => [a.id, a.nom, a.fichier])).toEqual(OPERATIONS.map((t) => t.slice(0, 3)));
         const phrases = o.obtenirRetroactionsObservations();
         expect(OPERATIONS.map((t) => phrases[t[0]])).toEqual(OPERATIONS.map((t) => t[3]));
         for (const [id, , fichier] of OPERATIONS) expect(o.imageDuTampon(id)).toEqual({ src: 'autocollants/' + fichier, emoji: false });
     });
-    it('les six dessins sont dans le dossier des tampons, tels que fournis', () => {
-        for (const [fichier, corps] of Object.entries(DESSINS)) {
+    it('les huit dessins sont dans le dossier des tampons, au trait 1,2 et dans la couleur du texte', () => {
+        for (const [, nom, fichier] of OPERATIONS) {
             expect(existsSync(path.join(RACINE, 'autocollants', fichier)), fichier).toBe(true);
-            expect(lire('autocollants/' + fichier).trim(), fichier).toBe(ENTETE + corps);
+            const dessin = lire('autocollants/' + fichier).trim();
+            expect(dessin.startsWith(ENTETE + '<title>' + nom + '</title><circle cx="12" cy="12" r="9"/>'), fichier).toBe(true);
+            expect(dessin, fichier).not.toMatch(/#0{3,6}|stroke-width="(2|1\.5)"/);
         }
         expect(lire('autocollants/operations/LICENCE.txt')).toMatch(/Grégoire Bédard[\s\S]*CC BY-NC-SA 4\.0/);
     });
-    it('Incertain, Incomplet, Inexact : même identifiant, même nom, même image, même phrase ; sous « Observations », à la suite', () => {
+    it('Incertain, Incomplet, Inexact : même identifiant, même nom, même fichier ; sous « Analyse », à la suite', () => {
         const obs = fournis(o, 'observations');
-        expect(obs).toHaveLength(16);
+        expect(obs).toHaveLength(15);
         expect(obs.slice(-3).map((a) => [a.id, a.nom, a.fichier])).toEqual(MANQUES.map((t) => t.slice(0, 3)));
         const phrases = o.obtenirRetroactionsObservations();
         expect(MANQUES.map((t) => phrases[t[0]])).toEqual(MANQUES.map((t) => t[3]));
         expect(fournis(o, 'action').map((a) => a.id).filter((id) => MANQUES.some((m) => m[0] === id)), 'plus aucun sous « Opérations »').toEqual([]);
     });
-    it('« Compréhension » et le reste d\'« Observations » ne bougent pas', () => {
-        expect(fournis(o, 'comprehension').map((a) => a.nom)).toEqual(['Unistructurel', 'Multistructurel', 'Relationnel', 'Étendu']);
-        expect(fournis(o, 'observations').slice(0, 13).map((a) => a.id)).toEqual(['obs-approfondir', 'obs-attention', 'obs-confusion', 'obs-hoc',
-            'obs-integration', 'obs-mecanisme', 'obs-procede', 'obs-relation', 'obs-repetition', 'obs-rupture', 'obs-sans-preuve', 'obs-soupcon', 'obs-longueur']);
+    it('« Compréhension » sort du jeu fourni, ses tampons restent connus ; « Soupçon IA » passe sous « Signalement »', () => {
+        expect(fournis(o, 'comprehension')).toEqual([]);
+        expect(o.obtenirOrdreCategories()).toEqual(['action', 'observations', 'signalement', 'revision']);
+        expect(o.getAutocollant('comp-relationnel')).toMatchObject({ nom: 'Relationnel', fichier: 'solo/comprehension-relationnel.svg', legacy: true });
+        expect(fournis(o, 'observations').slice(0, 12).map((a) => a.id)).toEqual(['obs-approfondir', 'obs-attention', 'obs-confusion', 'obs-hoc',
+            'obs-integration', 'obs-mecanisme', 'obs-procede', 'obs-relation', 'obs-repetition', 'obs-rupture', 'obs-sans-preuve', 'obs-longueur']);
+        expect(o.getAutocollant('obs-soupcon')).toMatchObject({ nom: 'Soupçon IA', categorie: 'signalement' });
     });
     it('ce que l\'étudiant·e lit d\'un tampon posé : le nom et la phrase neufs, sous « Opérations »', () => {
         expect(lus(o, { 'action-reperage': 1, 'action-induction': 2 })).toEqual([['action', 'Opérations',
@@ -120,7 +123,7 @@ describe('(b) un espace où « action-reperage » a été renommé garde SON nom
         expect(ecritures).toEqual([]);
         expect(stock).toEqual(depart);
     });
-    it('les cinq autres sont ceux du jeu fourni ; une phrase qu\'il n\'a jamais rangée est celle du jeu fourni', () => {
+    it('les sept autres sont ceux du jeu fourni ; une phrase qu\'il n\'a jamais rangée est celle du jeu fourni', () => {
         expect(fournis(o, 'action').slice(1).map((a) => a.nom)).toEqual(OPERATIONS.slice(1).map((t) => t[1]));
         expect(lus(o, { 'action-interpretation': 1 })[0][2]).toEqual([['action-interpretation', 'Interprétation', OPERATIONS[3][3]]]);
     });
@@ -138,11 +141,11 @@ describe('(c) un espace où la catégorie `action` a été renommée garde SON n
 
 describe('(d) un tampon « action-incertain » déjà posé sur une copie reste lisible', () => {
     const { o, ecritures } = monter();
-    it('il existe toujours sous son identifiant, avec son image ; l\'étudiant·e le lit sous « Observations », avec la même phrase', () => {
-        expect(o.getAutocollant('action-incertain')).toMatchObject({ id: 'action-incertain', nom: 'Incertain', fichier: 'icons8-help.svg' });
-        expect(o.imageDuTampon('action-incertain')).toEqual({ src: 'autocollants/icons8-help.svg', emoji: false });
-        expect(existsSync(path.join(RACINE, 'autocollants', 'icons8-help.svg'))).toBe(true);
-        expect(lus(o, { 'action-incertain': 2 })).toEqual([['observations', 'Observations', [['action-incertain', 'Incertain', MANQUES[0][3]]]]]);
+    it('il existe toujours sous son identifiant, avec son image ; l\'étudiant·e le lit sous « Analyse »', () => {
+        expect(o.getAutocollant('action-incertain')).toMatchObject({ id: 'action-incertain', nom: 'Incertain', fichier: 'analyse/incertain.svg' });
+        expect(o.imageDuTampon('action-incertain')).toEqual({ src: 'autocollants/analyse/incertain.svg', emoji: false });
+        expect(existsSync(path.join(RACINE, 'autocollants', 'analyse/incertain.svg'))).toBe(true);
+        expect(lus(o, { 'action-incertain': 2 })).toEqual([['observations', 'Analyse', [['action-incertain', 'Incertain', MANQUES[0][3]]]]]);
         expect(ecritures).toEqual([]);
     });
     // ↻ Lot A de la 1.275 (14 déc. 2026) : le profil des actions (actions-rlo.js, six identifiants en dur) est retiré. La
@@ -190,8 +193,8 @@ describe('(f) ASSUMÉ, pas réparé : l\'espace qui a déjà ENREGISTRÉ la fen�
         expect(o.imageDuTampon('action-reperage').src).toBe('autocollants/operations/identification.svg');
         expect(o.imageDuTampon('action-ouverture').src).toBe('autocollants/operations/deduction.svg');
     });
-    it('il reçoit les trois tampons neufs, avec leur phrase', () => {
-        expect(fournis(o, 'action').slice(3).map((a) => a.nom)).toEqual(['Interprétation', 'Comparaison', 'Induction']);
+    it('il reçoit les tampons neufs, avec leur phrase', () => {
+        expect(fournis(o, 'action').slice(3).map((a) => a.nom)).toEqual(['Interprétation', 'Comparaison', 'Induction', 'Inférence', 'Intégration']);
         expect(lus(o, { 'action-comparaison': 1 })[0][2]).toEqual([['action-comparaison', 'Comparaison', OPERATIONS[4][3]]]);
     });
     it('rien n\'est écrit chez lui', () => {
@@ -204,22 +207,22 @@ describe('(g) l\'ordre rangé d\'une catégorie survit : les neufs à la suite, 
     const { o, stock, depart, ecritures } = monter({
         'demo-actif': 'true',
         ordreAutocollants_action: ['action-ouverture', 'action-inexact', 'action-reperage', 'action-liaison', 'action-incertain', 'action-incomplet'],
-        ordreAutocollants_observations: ['obs-soupcon', 'obs-hoc']
+        ordreAutocollants_observations: ['obs-rupture', 'obs-hoc']
     });
-    it('« Opérations » : son ordre à lui pour les trois anciens, puis les trois neufs', () => {
+    it('« Opérations » : son ordre à lui pour les trois anciens, puis les neufs', () => {
         expect(o.tamponsDObservation().map((t) => t.id)).toEqual(['action-ouverture', 'action-reperage', 'action-liaison',
-            'action-interpretation', 'action-comparaison', 'action-induction']);
+            'action-interpretation', 'action-comparaison', 'action-induction', 'action-inference', 'action-integration']);
     });
     it('ce que l\'étudiant·e lit sous « Observations » : son ordre, puis le reste dans l\'ordre du jeu fourni, les manques en dernier', () => {
-        const ids = lus(o, { 'obs-hoc': 1, 'obs-soupcon': 1, 'action-inexact': 1, 'action-incertain': 1, 'obs-longueur': 1 })[0][2].map((t) => t[0]);
-        expect(ids).toEqual(['obs-soupcon', 'obs-hoc', 'obs-longueur', 'action-incertain', 'action-inexact']);
+        const ids = lus(o, { 'obs-hoc': 1, 'obs-rupture': 1, 'action-inexact': 1, 'action-incertain': 1, 'obs-longueur': 1 })[0][2].map((t) => t[0]);
+        expect(ids).toEqual(['obs-rupture', 'obs-hoc', 'obs-longueur', 'action-incertain', 'action-inexact']);
         expect(ecritures).toEqual([]);
         expect(stock).toEqual(depart);
     });
 });
 
 describe('La démo : « Opérations » y est une catégorie d\'observation, par LECTURE', () => {
-    it('dans la démo, « Observer » reçoit les six tampons, dans la forme qu\'une inscription copie ; rien n\'est rangé', () => {
+    it('dans la démo, « Observer » reçoit les huit tampons, dans la forme qu\'une inscription copie ; rien n\'est rangé', () => {
         const { o, stock, ecritures } = monter({ 'demo-actif': 'true' });
         expect(o.tamponsDObservation()).toEqual(OPERATIONS.map(([id, nom]) => ({ id, nom, categorieId: 'action', categorieNom: 'Opérations', critere: '', emoji: '' })));
         expect(o.tamponDObservation('action-reperage')).toMatchObject({ id: 'action-reperage', nom: 'Identification' });

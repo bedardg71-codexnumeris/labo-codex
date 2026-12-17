@@ -25,7 +25,8 @@ CC BY-NC-SA 4.0 pour les ressources pédagogiques).
 ## Caractéristiques principales
 
 - **100 % hors ligne** — fonctionne entièrement dans le navigateur (IndexedDB +
-  localStorage), aucun serveur requis, aucune télémétrie
+  localStorage), aucun serveur requis ; seul un compteur de pages, sans cookie, relève les pages
+  ouvertes
 - **Données locales** — tout reste sur la machine de l'enseignant ; voir
   [`PRIVACY.md`](PRIVACY.md) pour la politique de confidentialité complète
 - **Auditée** — audit annuel volontaire (ISO/IEC 25010, OWASP, WCAG 2.1 AA,

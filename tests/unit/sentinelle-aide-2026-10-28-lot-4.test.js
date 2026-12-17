@@ -149,7 +149,9 @@ describe('#1152 lot 4 · les textes validés, mot pour mot, lus dans le fichier 
         expect(corps6).toHaveLength(4);
         // Phrase 7 du lot 3, approuvée par Grégoire le 7 nov. : « Signaler », dans le menu de l'en-tête.
         for (const p of corps6) expect(texteDe('ce-qui-sort')).toContain(auxLibellesCourts(p)
-            .replace('« Signaler un bug ou donner ton avis », dans l\'en-tête', '« Signaler », dans le menu de l\'en-tête'));   // ↻ Lot 3 « Les pages sans doublons » (7 nov. 2026) : l'Aide nomme les onglets par leur libellé court.
+            .replace('« Signaler un bug ou donner ton avis », dans l\'en-tête', '« Signaler », dans le menu de l\'en-tête')
+            // ↻ 1.278 (16 déc. 2026, Grégoire, 6 h 33) : avec le compteur de pages, « Rien ne quitte » serait faux ; la première phrase parle des données.
+            .replace('Rien ne quitte ton appareil sans un geste de ta part.', 'Tes données ne quittent pas ton appareil sans un geste de ta part.'));   // ↻ Lot 3 « Les pages sans doublons » (7 nov. 2026) : l'Aide nomme les onglets par leur libellé court.
     });
 
     it('le trou 2 : l\'introduction, Sommative, Spécifications, la réécriture Standards du 29 oct. et Dénotation, dans cet ordre ; le texte Standards du 28 oct. n\'y est pas', () => {

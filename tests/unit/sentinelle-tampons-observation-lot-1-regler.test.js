@@ -288,7 +288,9 @@ describe('G · les mots acceptés par Grégoire le 24 nov. 2026 (15 h 31 et 15 h
         expect(source.match(/ajouterMetadonnéesCC\(contenu, 'tampons', 'Tampons', /g)).toHaveLength(1);
         expect(source, 'le titre d\'un jeu exporté').not.toMatch(/['"]Tampons d[’']observation['"]/);
     });
-    it('la catégorie fournie « Observations » garde son nom : c\'est un contenu, que l\'utilisateur renomme', () => {
-        expect(source).toContain("observations: 'Observations'");
+    // ↻ 16 déc. 2026 (1.278) : le jeu fourni repris de l'export de Grégoire nomme cette catégorie « Analyse ». L'identifiant
+    // `observations` ne change pas, et un nom que l'utilisateur a rangé reste le sien.
+    it('la catégorie fournie `observations` s\'appelle « Analyse » : c\'est un contenu, que l\'utilisateur renomme', () => {
+        expect(source).toContain("observations: 'Analyse'");
     });
 });

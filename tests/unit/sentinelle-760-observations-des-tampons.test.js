@@ -15,7 +15,9 @@ import { describe, it, expect } from 'vitest';
 import { chargerScript } from './_helpers/charger-script.js';
 import { chargerTravauxOutilsReel } from './_helpers/travaux-outils-reel.js';
 
-const DEFAUT_HOC = "L'idée directrice n'est pas adéquatement identifiée.";
+// ↻ 16 déc. 2026 (1.278) : noms et phrases du jeu fourni repris de l'export de Grégoire ; « Observations » s'appelle
+// « Analyse », « Soupçon IA » passe sous « Signalement », « Compréhension » sort de la palette (lue après les autres).
+const DEFAUT_HOC = "L'hypothèse d'objectif de communication (l’intention d’écriture) n'est pas adéquatement identifiée.";
 const DEFAUT_SOUPCON = "Il y a un soupçon d'utilisation non permise de l'intelligence artificielle.";
 
 function lire(reglages, comptes) {
@@ -26,8 +28,9 @@ const tampon = (cats, id) => cats.reduce((acc, c) => acc.concat(c.tampons), []).
 describe('#760 · observationsDesTampons — le seul lecteur des tampons d\'une copie', () => {
     it('un tampon du catalogue courant est compté, avec son nom, son texte par défaut et sa catégorie', () => {
         const cats = lire({}, { 'obs-hoc': 2, 'obs-soupcon': 1 });
-        expect(cats).toEqual([{ id: 'observations', nom: 'Observations', tampons: [
-            { id: 'obs-hoc', nom: 'Id. directrice', texte: DEFAUT_HOC, nombre: 2 },
+        expect(cats).toEqual([{ id: 'observations', nom: 'Analyse', tampons: [
+            { id: 'obs-hoc', nom: 'HOC', texte: DEFAUT_HOC, nombre: 2 }
+        ] }, { id: 'signalement', nom: 'Signalement', tampons: [
             { id: 'obs-soupcon', nom: 'Soupçon IA', texte: DEFAUT_SOUPCON, nombre: 1 }
         ] }]);
     });
@@ -61,7 +64,7 @@ describe('#760 · observationsDesTampons — le seul lecteur des tampons d\'une 
 
     it('texte réglé VIDE → rien d\'inventé, et le tampon reste listé', () => {
         const cats = lire({ retroactionsObservations: { 'obs-hoc': '' } }, { 'obs-hoc': 1 });
-        expect(tampon(cats, 'obs-hoc')).toEqual({ id: 'obs-hoc', nom: 'Id. directrice', texte: '', nombre: 1 });
+        expect(tampon(cats, 'obs-hoc')).toEqual({ id: 'obs-hoc', nom: 'HOC', texte: '', nombre: 1 });
     });
 
     it('un ancien tampon sur une vieille copie n\'est jamais tu (catégorie hors réglages, après les autres)', () => {
@@ -85,22 +88,22 @@ describe('#760 · observationsDesTampons — le seul lecteur des tampons d\'une 
     });
 
     it('l\'ordre des catégories et l\'ordre des tampons dans une catégorie suivent les réglages', () => {
-        const comptes = { 'action-liaison': 1, 'obs-hoc': 1, 'obs-soupcon': 1, 'comp-uni': 1 };
+        const comptes = { 'action-liaison': 1, 'obs-hoc': 1, 'obs-rupture': 1, 'comp-uni': 1 };
         const parDefaut = lire({}, comptes);
-        expect(parDefaut.map(c => c.id)).toEqual(['action', 'comprehension', 'observations']);
-        expect(parDefaut[2].tampons.map(t => t.id)).toEqual(['obs-hoc', 'obs-soupcon']);   // ordre du catalogue
+        expect(parDefaut.map(c => c.id)).toEqual(['action', 'observations', 'comprehension']);   // l'ancienne catégorie, hors réglages : après les autres
+        expect(parDefaut[1].tampons.map(t => t.id)).toEqual(['obs-hoc', 'obs-rupture']);   // ordre du catalogue
 
         const regle = lire({
-            ordreCategories: ['observations', 'action', 'comprehension'],
-            ordreAutocollants_observations: ['obs-soupcon', 'obs-hoc']
+            ordreCategories: ['observations', 'action'],
+            ordreAutocollants_observations: ['obs-rupture', 'obs-hoc']
         }, comptes);
         expect(regle.map(c => c.id)).toEqual(['observations', 'action', 'comprehension']);
-        expect(regle[0].tampons.map(t => t.id)).toEqual(['obs-soupcon', 'obs-hoc']);
+        expect(regle[0].tampons.map(t => t.id)).toEqual(['obs-rupture', 'obs-hoc']);
     });
 
     it('un réglage changé est lu au prochain appel (pas de copie figée au chargement)', () => {
         const { travauxOutils, db } = chargerTravauxOutilsReel({});
-        expect(travauxOutils.observationsDesTampons({ 'obs-hoc': 1 })[0].tampons[0].nom).toBe('Id. directrice');
+        expect(travauxOutils.observationsDesTampons({ 'obs-hoc': 1 })[0].tampons[0].nom).toBe('HOC');
         db.setSync('personnalisationObservations', { 'obs-hoc': { nom: 'Thèse' } });
         db.setSync('tamponsPersonnalises', [{ id: 'custom-2', nom: 'Neuf', categorie: 'observations' }]);
         const cats = travauxOutils.observationsDesTampons({ 'obs-hoc': 1, 'custom-2': 1 });
@@ -163,7 +166,7 @@ describe('#760 · la spécifique lit le même lecteur et échappe ce que l\'util
 
     it('un texte réglé vide n\'écrit pas de tiret orphelin', () => {
         const html = specifique({ retroactionsObservations: { 'obs-hoc': '' } }, [{ autocollantId: 'obs-hoc' }]);
-        expect(html).toContain('<p><strong>Id. directrice</strong> (1)</p>');
+        expect(html).toContain('<p><strong>HOC</strong> (1)</p>');
     });
 
     it('#759 · « Copier » rend le texte séparé comme à l\'écran, entités décodées, aucun mot changé', () => {
@@ -171,6 +174,6 @@ describe('#760 · la spécifique lit le même lecteur et échappe ce que l\'util
             tamponsPersonnalises: [{ id: 'custom-y', nom: 'Tom & Jerry', categorie: 'observations' }],
             retroactionsObservations: { 'custom-y': 'Si x < y, dis-le « clairement ».', 'action-liaison': 'Tu relies.' }
         }, [{ autocollantId: 'action-liaison' }, { autocollantId: 'custom-y' }]);
-        expect(copie.texte).toBe('Opérations\nRelation (1) — Tu relies.\n\nObservations\nTom & Jerry (1) — Si x < y, dis-le « clairement ».');
+        expect(copie.texte).toBe('Opérations\nRelation (1) — Tu relies.\n\nAnalyse\nTom & Jerry (1) — Si x < y, dis-le « clairement ».');
     });
 });

@@ -590,13 +590,13 @@ async function editerPratique(id) {
 
         if (typeof ouvrirWizardV2 !== 'function') {
             console.error('[editerPratique] ouvrirWizardV2 indisponible');
-            alert('❌ Erreur : L\'assistant d\'édition n\'est pas chargé.');
+            alert('Erreur : L\'assistant d\'édition n\'est pas chargé.');
             return;
         }
         ouvrirWizardV2(true, id);
     } catch (error) {
         console.error('Erreur lors de l\'édition:', error);
-        alert(`❌ Erreur : ${error.message}`);
+        alert(`Erreur : ${error.message}`);
     }
 }
 
@@ -715,7 +715,7 @@ async function dupliquerPratique(id, options = {}) {
         return copie.id;
     } catch (error) {
         console.error('Erreur lors de la duplication:', error);
-        if (!options.silencieux) alert(`❌ Erreur : ${error.message}`);
+        if (!options.silencieux) alert(`Erreur : ${error.message}`);
         return null;
     }
 }
@@ -789,7 +789,7 @@ async function supprimerPratique(id) {
         ? obtenirIdPratiqueActive()
         : null;
     if (pratiqueActiveId === id) {
-        alert(`❌ Impossible de supprimer cette pratique\n\nElle est actuellement active.\n\nVous devez d'abord activer une autre pratique.`);
+        alert(`Impossible de supprimer cette pratique\n\nElle est actuellement active.\n\nVous devez d'abord activer une autre pratique.`);
         return;
     }
 
@@ -797,7 +797,7 @@ async function supprimerPratique(id) {
     const coursUtilisant = getCoursUtilisantPratique(id);
     if (coursUtilisant.length > 0) {
         const listeCours = coursUtilisant.map(c => c.sigle).join(', ');
-        alert(`❌ Impossible de supprimer cette pratique\n\nElle est actuellement utilisée par ${coursUtilisant.length} cours :\n${listeCours}\n\nVous devez d'abord modifier ces cours pour utiliser une autre pratique.`);
+        alert(`Impossible de supprimer cette pratique\n\nElle est actuellement utilisée par ${coursUtilisant.length} cours :\n${listeCours}\n\nVous devez d'abord modifier ces cours pour utiliser une autre pratique.`);
         return;
     }
 
@@ -814,7 +814,7 @@ async function supprimerPratique(id) {
         notifications.succes('Pratique supprimée');
     } catch (error) {
         console.error('Erreur lors de la suppression:', error);
-        alert(`❌ Erreur : ${error.message}`);
+        alert(`Erreur : ${error.message}`);
     }
 }
 
@@ -872,7 +872,7 @@ async function adopterMaquette(id) {
 function creerNouvellePratique() {
     if (typeof ouvrirWizardV2 !== 'function') {
         console.error('[creerNouvellePratique] ouvrirWizardV2 indisponible');
-        alert('❌ Erreur : L\'assistant de création n\'est pas chargé.');
+        alert('Erreur : L\'assistant de création n\'est pas chargé.');
         return;
     }
     ouvrirWizardV2(false, null);
@@ -906,7 +906,7 @@ async function traiterImportPratique(event) {
         notifications.succes(`Pratique "${pratiqueJSON.nom}" importée !`, 'Elle a été ajoutée à tes pratiques.');
     } catch (error) {
         console.error('Erreur lors de l\'import:', error);
-        alert(`❌ Erreur d'import : ${error.message}`);
+        alert(`Erreur d'import : ${error.message}`);
     }
 
     // Réinitialiser l'input

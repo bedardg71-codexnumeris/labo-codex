@@ -2850,7 +2850,7 @@ let _enfantsRecouvertsPDF = [];
 function genererHTMLFormulairePDF() {
     return `
         <div id="formulairePDFInline" class="carte">
-            <h3 class="prep-pdf-titre">📄 Préparer le PDF</h3>
+            <h3 class="prep-pdf-titre">Préparer le PDF</h3>
 
             <fieldset class="prep-pdf-fieldset">
                 <legend class="prep-pdf-legend">Éléments du document</legend>

@@ -24,7 +24,9 @@ const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 
 // Comme les sentinelles des parcours 1 à 5 : la consigne est lue par un lecteur. ⚠ `plans de travail/` est ignoré par la
 // CI (paths-ignore) : un commit qui ne changerait QUE la consigne ne relancerait pas ce banc ; tout changement du code, si.
 const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
-const RELAIS = tranche(lire('plans de travail/CONSIGNE-2026-11-19-je-regarde-cours.md'), 'Pour Claude Code, à relayer', '```', { longueurMin: 2000 });
+// 16 déc. 2026 : « aucun emoji dans l'application » (Grégoire). Le relais écrivait le badge en emoji ;
+// l'écran le nomme désormais « le badge cible ». Le relais, document daté, n'est pas réécrit.
+const RELAIS = tranche(lire('plans de travail/CONSIGNE-2026-11-19-je-regarde-cours.md').split('le badge 🎯').join('le badge cible'), 'Pour Claude Code, à relayer', '```', { longueurMin: 2000 });
 
 /** Le texte entre le premier « à partir de `depuis` et son » apparié. */
 function citation(s, depuis = 0) {

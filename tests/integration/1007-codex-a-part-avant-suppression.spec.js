@@ -38,7 +38,7 @@ const T = 'a2030';
 const NOM = 'Automne 2030 (banc)';
 const TITRE = 'Avant de supprimer, un codex à part';
 // #1020 : mots acceptés par Grégoire le 15 oct. 2026 (9 h 23).
-const SUITE = 'L\'application va d\'abord écrire un codex à part, sous un autre nom. Tes prochaines mises à jour n\'y toucheront pas. Le rouvrir ramènerait ce que tu supprimes, mais remettrait aussi le reste de tes données dans leur état d\'aujourd\'hui : des changements faits entre-temps pourraient être perdus.';
+const SUITE = 'L\'application va d\'abord écrire un codex à part, sous un autre nom. Tes prochaines mises à jour n\'y toucheront pas. Le rouvrir ramènerait ce que tu supprimes, mais remettrait aussi le reste de tes données dans leur état d\'aujourd\'hui : des changements faits entre-temps pourraient être perdus. Quand tu n\'en as plus besoin, mets ce codex à la corbeille : garder toutes les copies encombre ton disque et multiplie les risques de fuite.';   // ↻ 1.278 (16 déc. 2026, 8 h 17)
 const PHRASE_X1 = 'Supprimer le trimestre « ' + NOM + ' » efface pour de bon ses étudiant·es, ses évaluations, ses présences, ses productions, ses captures et ses modèles.';
 // #1037 (11 oct. 2026) : la question et la ressaisie du nom sont des fenêtres de l'application, plus
 // des `confirm`/`prompt` natifs ; mêmes mots, le titre et le message séparés.

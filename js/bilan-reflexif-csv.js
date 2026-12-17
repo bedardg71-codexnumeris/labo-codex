@@ -60,7 +60,7 @@ function rendreImport() {
 
     // Zone d'import
     html.push('<div class="bilan-import-zone" id="bilan-zone-import" data-action="BilanReflexif.declencherImport">');
-    html.push('<div class="bilan-import-icone">\uD83D\uDCC4</div>');
+    html.push('<div class="bilan-import-icone"><span class="icone-inline icone-inline--seule icone-inline--document" aria-hidden="true"></span></div>');
     html.push('<div class="bilan-import-texte"><strong>Cliquer pour s\u00e9lectionner un fichier CSV</strong><br>');
     html.push('Export\u00e9 depuis un formulaire en ligne ou un tableur</div>');
     html.push('</div>');

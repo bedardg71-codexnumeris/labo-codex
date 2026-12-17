@@ -54,7 +54,7 @@
 
 Quand vous saisissez un nom, une note, une observation ou la photo d'un travail, tout cela s'écrit dans la mémoire de votre navigateur, sur votre ordinateur ou votre tablette. Aucune copie ne part vers un serveur. Une fois la page chargée, vous pouvez couper le réseau : l'application continue de fonctionner.
 
-Il n'y a ni traceur, ni statistique d'usage, ni service externe appelé pendant que vous travaillez.
+Il n'y a ni traceur ni cookie de suivi. Une seule chose sort de l'application : un compteur de pages, qui reçoit le nom de la page que vous ouvrez ou du geste que vous faites, jamais ce qu'elle contient. Il ne recueille aucune information personnelle, ne peut pas savoir qui vous êtes et s'éteint dans Préférences.
 
 ### Ce que je vois, moi
 
@@ -154,7 +154,7 @@ Les données pédagogiques sont écrites dans le stockage du navigateur de l'usa
 
 Une fois la page chargée, l'application ne requiert plus le réseau. Elle peut être ouverte hors ligne, et même servie depuis un serveur interne à l'établissement.
 
-**Mesures en place :** politique de sécurité du contenu restreinte à `script-src 'self'` – aucun script d'origine externe ne peut s'exécuter ; aucun appel à un service tiers pendant l'usage ; aucune police ni bibliothèque chargée depuis un réseau de diffusion externe ; aucune télémétrie, aucun pixel de suivi, aucune balise analytique.
+**Mesures en place :** politique de sécurité du contenu restreinte à `script-src 'self'` – aucun script d'origine externe ne peut s'exécuter ; aucune police ni bibliothèque chargée depuis un réseau de diffusion externe ; aucun script de mesure tiers, aucun pixel de suivi, aucun cookie de mesure ; un seul appel sortant pendant l'usage : un compteur de pages maison, relayé par le site lui-même vers Plausible Analytics, qui transmet le nom de la page ou du geste et aucune donnée pédagogique ; l'usager peut l'éteindre.
 
 ### Hébergement et transferts hors Canada
 

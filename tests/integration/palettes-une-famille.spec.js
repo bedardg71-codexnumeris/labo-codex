@@ -213,7 +213,7 @@ for (const vp of FORMATS) {
             const m = await page.evaluate(() => {
                 const p = document.getElementById('travaux-palette-tampons');
                 return { compacte: p.classList.contains('tampons-compacte'), largeur: Math.round(p.getBoundingClientRect().width),
-                    noms: p.querySelectorAll('.travaux-autocollant-nom').length, zone: p.querySelector('#travaux-tampons-nom-actif').offsetParent === null };
+                    noms: p.querySelectorAll('.travaux-autocollant-nom').length, zone: document.getElementById('travaux-tampons-nom-actif').getBoundingClientRect().height === 0 };   // 1.278 : enfant de `body`
             });
             expect(m.compacte).toBe(false);
             expect(m.largeur).toBe(200);
@@ -223,19 +223,19 @@ for (const vp of FORMATS) {
             for (const t of await tuiles(page, 'travaux-palette-tampons')) expect(t.h, t.nom).toBeGreaterThanOrEqual(44);
         });
 
-        test('la compacte : les icônes seules, le nom du tampon touché sous la grille, la palette ne bouge pas', async ({ page }) => {
+        test('la compacte : les icônes seules, le nom du tampon touché au bas de l’écran, la palette ne bouge pas', async ({ page }) => {
             await ouvrirAnnoter(page);
             await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));   // la page défilée (3 nov. 2026)
             await page.evaluate(() => document.querySelector('#travaux-palette-tampons .palette-bouton-version').click());
             const lire = () => page.evaluate(() => {
                 const p = document.getElementById('travaux-palette-tampons');
-                const z = p.querySelector('#travaux-tampons-nom-actif');
+                const z = document.getElementById('travaux-tampons-nom-actif');
                 const rp = p.getBoundingClientRect(), rz = z.getBoundingClientRect();
                 const sous = document.elementFromPoint(rz.left + 4, rz.top + rz.height / 2);
                 return {
                     compacte: p.classList.contains('tampons-compacte'), largeur: Math.round(rp.width), hauteur: Math.round(rp.height),
                     nomsVisibles: [...p.querySelectorAll('.travaux-autocollant-nom')].filter((s) => s.offsetParent).length,
-                    zone: z.textContent, zoneVisible: rz.top >= rp.top && rz.bottom <= rp.bottom + 0.5 && !!sous && sous === z,
+                    zone: z.textContent, zoneVisible: rz.top >= 0 && rz.bottom <= window.innerHeight && !!sous && sous === z,   // 1.278 : au bas de l'écran (nom-tampon-bas-ecran.spec.js)
                     bouton: p.querySelector('.palette-bouton-version').title
                 };
             });
@@ -273,7 +273,7 @@ test.describe('§ 3 — le nom du tampon passe en texte', () => {
             const t = p.querySelector('.travaux-autocollant-item[data-action="travauxOutils.setAutocollantActif"]');
             t.querySelector('.travaux-autocollant-nom').textContent = '<img src=x data-piege="1">Soupçon';
             t.click();
-            const z = p.querySelector('#travaux-tampons-nom-actif');
+            const z = document.getElementById('travaux-tampons-nom-actif');
             return { texte: z.textContent, piege: !!z.querySelector('[data-piege]') };
         });
         expect(m).toEqual({ texte: '<img src=x data-piege="1">Soupçon', piege: false });

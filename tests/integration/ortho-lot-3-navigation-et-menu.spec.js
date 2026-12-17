@@ -19,7 +19,12 @@ import { attendreApplication } from './harness/attendre-application.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
-const patternsAttendus = [/version\.json/i, /Cross origin requests/i, /Not allowed to load local resource/i, /favicon/i, /ERR_FILE_NOT_FOUND/i];
+// ↻ 16 déc. 2026 (assemblage 1.278.0, règle 18 cas 2). Sondé sous WebKit (requestfailed) : une seule ressource échoue,
+// `icons/luciole/confidentialite.svg` (type image), le masque CSS d'une icône qui remplace un emoji (PR 154, styles.css).
+// WebKit la refuse depuis `file://` et écrit deux lignes ; en ligne, la page et l'icône ont la même origine. Rien ne part
+// vers `/lc/e` ni `plausible.io`. Même motif que lot-g-codex-ipad-echec-se-dit et fiche-complete-2026-12-02.
+const patternsAttendus = [/version\.json/i, /Cross origin requests/i, /Not allowed to load local resource/i, /favicon/i, /ERR_FILE_NOT_FOUND/i,
+    /Origin null is not allowed by Access-Control-Allow-Origin/i];
 const CAPTURES = process.env.ORTHO_CAPTURES || '';
 const INTERVENTION = 'Atelier de relecture guidée (fictif)';
 

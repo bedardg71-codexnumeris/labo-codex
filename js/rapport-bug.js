@@ -82,6 +82,7 @@ function horodatageLocalRapport(d) {
  * lisait. Les entrées déjà archivées le gardent (stock laissé tel quel : rien ne le lit).
  */
 function archiverRapportBug(rapport, description, prenom, type, voie) {
+    window.mesurerGeste?.('Signalement envoyé');   // 1.278 : le geste, jamais le rapport
     try {
         const archives = db.getSync(CLE_RAPPORTS_ARCHIVES, []);
 
@@ -172,7 +173,7 @@ function ouvrirModalRapportsArchives() {
             const couleurBordure = obtenirCouleurArchive(r);
             const opacite = estArchiveConfirme(r) ? '0.6' : '1';
             const typeBadge = r.type === 'commentaire'
-                ? '<span style="font-size: 0.75rem; background: var(--accent-primaire); color: white; padding: 1px 6px; border-radius: 4px; margin-left: 8px;">💬</span>'
+                ? '<span style="font-size: 0.75rem; background: var(--accent-primaire); color: white; padding: 1px 6px; border-radius: 4px; margin-left: 8px;">commentaire</span>'
                 : '';
             return `
             <div style="background: var(--gris-tres-pale); border-radius: 8px; padding: 12px; margin-bottom: 10px; border-left: 3px solid ${couleurBordure}; opacity: ${opacite};">
@@ -508,6 +509,8 @@ function noterEcran() {
     if (!ecran || ecran === dernierEcran) return;
     dernierEcran = ecran;
     enregistrerAction('écran', ecran);
+    // 1.278 : le compteur de pages lit le même écran, par sa table fermée (js/mesure-usage.js).
+    window.MesureUsage?.pageOuverte(ecran);
 }
 
 /** Pose l'observateur unique : la classe du <body>, celle de chaque section et sous-section, et l'hôte de la vue d'orthopédagogie. */
@@ -1086,7 +1089,7 @@ function ouvrirModalRapportBug() {
                             font-family: inherit; font-size: 0.95rem; resize: vertical; box-sizing: border-box;
                         " data-on-input="mettreAJourRapport"></textarea>
                         <small style="display: block; margin-top: 6px; color: var(--gris-moyen); font-size: 0.85rem; line-height: 1.4;">
-                            🔒 Pour la confidentialité étudiante (Loi 25) : évite de nommer des étudiant·es nominalement dans la description. Utilise plutôt « l'étudiant·e A » ou « un·e étudiant·e du groupe X ». Les rapports sont conservés localement (max 20, rotation automatique).
+                            <span class="icone-inline icone-inline--confidentialite" aria-hidden="true"></span>Pour la confidentialité étudiante (Loi 25) : évite de nommer des étudiant·es nominalement dans la description. Utilise plutôt « l'étudiant·e A » ou « un·e étudiant·e du groupe X ». Les rapports sont conservés localement (max 20, rotation automatique).
                         </small>
                     </div>
 

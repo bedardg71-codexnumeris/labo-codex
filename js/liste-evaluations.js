@@ -2807,34 +2807,39 @@ function appliquerEnTeteSelonVue() {
 function toggleColonneEval(checkbox) {
     // #606 — La corbeille n'a pas ces colonnes. Agir ici décalerait ses cellules
     // sans que rien ne le dise. Le sélecteur est masqué dans cette vue ; cette
-    // garde tient aussi pour un appel programmatique (restauration des
-    // préférences au retour à la liste).
+    // garde tient aussi pour un appel programmatique.
     if (vueCorbeilleActive) return;
 
     const colonne = checkbox.getAttribute('data-colonne');
-    const index = colonneIndexMap[colonne];
-    if (!index) return;
-
-    const tableau = document.querySelector('#conteneur-tableau-evaluations .tableau');
-    if (!tableau) return;
-
-    // #606 — Portée RESTREINTE à la rangée d'en-tête des évaluations : depuis
-    // qu'une seconde rangée existe, un `th:nth-child(n)` non qualifié atteignait
-    // aussi la colonne de même rang dans l'en-tête de la corbeille.
-    const cellules = tableau.querySelectorAll(`#entete-evaluations th:nth-child(${index}), tbody td:nth-child(${index})`);
-    cellules.forEach(cell => {
-        if (checkbox.checked) {
-            cell.classList.remove('u-hide');
-        } else {
-            cell.classList.add('u-hide');
-        }
-    });
+    if (!appliquerVisibiliteColonneEval(colonne, checkbox.checked)) return;
 
     // Persister les préférences
     sauvegarderPreferencesColonnes();
 
     // Revérifier le débordement
     setTimeout(verifierDebordementTableau, 50);
+}
+
+/**
+ * Montre ou masque UNE colonne du tableau des évaluations, dans les deux sens.
+ * Ne lit ni n'écrit aucune préférence : c'est le seul endroit qui touche aux cellules.
+ * @returns {boolean} false si la colonne est inconnue ou le tableau absent
+ */
+function appliquerVisibiliteColonneEval(colonne, visible) {
+    if (vueCorbeilleActive) return false;
+
+    const index = colonneIndexMap[colonne];
+    if (!index) return false;
+
+    const tableau = document.querySelector('#conteneur-tableau-evaluations .tableau');
+    if (!tableau) return false;
+
+    // #606 — Portée RESTREINTE à la rangée d'en-tête des évaluations : depuis
+    // qu'une seconde rangée existe, un `th:nth-child(n)` non qualifié atteignait
+    // aussi la colonne de même rang dans l'en-tête de la corbeille.
+    const cellules = tableau.querySelectorAll(`#entete-evaluations th:nth-child(${index}), tbody td:nth-child(${index})`);
+    cellules.forEach(cell => cell.classList.toggle('u-hide', !visible));
+    return true;
 }
 
 function sauvegarderPreferencesColonnes() {
@@ -2847,23 +2852,38 @@ function sauvegarderPreferencesColonnes() {
     sessionStorage.setItem('eval-colonnes-visibles', JSON.stringify(prefs));
 }
 
+/**
+ * Remet les cases « Colonnes : » et le tableau d'accord, à chaque rendu.
+ *
+ * Défaut du 16 déc. 2026 (capture de Grégoire : huit cases décochées, huit
+ * colonnes affichées après un rechargement). L'état des cases avait DEUX
+ * mémoires : la préférence de session (`sessionStorage`) et le navigateur, qui
+ * remet lui-même l'état des champs d'une page rechargée ou rouverte. L'ancienne
+ * version sortait dès que la préférence manquait et ne savait que masquer :
+ * quand le navigateur avait décoché des cases sans préférence en face, rien ne
+ * les ramenait à l'affichage.
+ *
+ * Une seule source maintenant : la préférence de session, ou à défaut « tout
+ * visible ». Les cases ET les cellules en découlent, dans les deux sens.
+ */
 function restaurerPreferencesColonnes() {
-    const raw = sessionStorage.getItem('eval-colonnes-visibles');
-    if (!raw) return;
+    if (vueCorbeilleActive) return;
+
+    const selecteur = document.getElementById('eval-colonnes-selecteur');
+    if (!selecteur) return;
+
+    let prefs = {};
     try {
-        const prefs = JSON.parse(raw);
-        const selecteur = document.getElementById('eval-colonnes-selecteur');
-        if (!selecteur) return;
-        Object.keys(prefs).forEach(colonne => {
-            const cb = selecteur.querySelector(`input[data-colonne="${colonne}"]`);
-            if (cb) {
-                cb.checked = prefs[colonne];
-                if (!prefs[colonne]) {
-                    toggleColonneEval(cb);
-                }
-            }
-        });
+        const lues = JSON.parse(sessionStorage.getItem('eval-colonnes-visibles') || '{}');
+        if (lues && typeof lues === 'object') prefs = lues;
     } catch (e) { console.warn('[ListeEval] column prefs corrupted, using defaults:', e.message || e); }
+
+    selecteur.querySelectorAll('input[data-colonne]').forEach(cb => {
+        const colonne = cb.getAttribute('data-colonne');
+        const visible = prefs[colonne] !== false;
+        cb.checked = visible;
+        appliquerVisibiliteColonneEval(colonne, visible);
+    });
 }
 
 /**

@@ -802,8 +802,8 @@ function genererSectionMobilisationEngagement(da) {
                                     <span class="badge-artefact-titre" style="color: ${couleurBadge};">
                                         P${indexOriginal}
                                     </span>
-                                    ${art.jetonReprise ? '<span class="profil-texte-petit" title="Jeton de reprise appliqué">⭐</span>' : ''}
-                                    ${art.jetonDelai ? '<span class="profil-texte-petit" title="Jeton de délai appliqué">⭐</span>' : ''}
+                                    ${art.jetonReprise ? '<span class="profil-texte-petit" title="Jeton de reprise appliqué">★</span>' : ''}
+                                    ${art.jetonDelai ? '<span class="profil-texte-petit" title="Jeton de délai appliqué">★</span>' : ''}
                                     <span class="badge-artefact-note" style="background: ${couleurBadge};">
                                         ${art.niveau || '—'}
                                     </span>
@@ -4144,7 +4144,7 @@ function genererSectionTravaux(da) {
 
     fichiers.forEach(f => {
         const thumb = f.thumbnailDataUrl || travauxStockage.obtenirThumbnailSync(f.id);
-        const icone = f.typeMIME === 'application/pdf' ? '&#x1F4C4;' : '&#x1F5BC;';
+        const icone = f.typeMIME === 'application/pdf' ? '<span class="icone-inline icone-inline--seule icone-inline--document" aria-hidden="true"></span>' : '<span class="icone-inline icone-inline--seule icone-inline--image" aria-hidden="true"></span>';
         const production = productions.find(p => p.id === f.productionId);
         const nomProd = production ? echapperHtml(production.titre || production.nom || '') + window.ProductionDiagnostique.marqueHTML(production) : '';   // #1055 : la marque
         const annotation = travauxStockage.obtenirAnnotationFichier(f.id);

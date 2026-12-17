@@ -99,8 +99,8 @@ function definirModeExpertFromEl(el) {
 // VERSION_MAJEURE et BUILD_ID sont lus depuis version.js au chargement : la version du
 // code chargé, pas celle du serveur (#849). Les valeurs ici servent de repli si
 // version.js manque ; release.mjs les tient à jour.
-let VERSION_MAJEURE = '1.277.0';
-let BUILD_ID = '1216-0407';
+let VERSION_MAJEURE = '1.278.0';
+let BUILD_ID = '1216-1320';
 // Snapshot du build contenu dans CE fichier script (pour détecter les scripts périmés)
 const _SCRIPT_BUILD = BUILD_ID;
 
@@ -187,6 +187,7 @@ function mettreAJourPastille() {
  * - Nouveau build seulement → Réglages > À propos
  */
 function afficherModalNouveautes() {
+    window.mesurerGeste?.('Nouvelles ouvertes');
     const { nouvelleVersionMajeure } = verifierNouveautes();
 
     if (nouvelleVersionMajeure) {
@@ -684,7 +685,7 @@ function rechercherDansAide() {
     var html = '';
 
     if (cartesAvecResultats.length === 0) {
-        html = '<span style="color:#dc3545;">❌ Aucun résultat trouvé pour « ' + recherche + ' »</span>';
+        html = '<span style="color:#dc3545;">Aucun résultat trouvé pour « ' + recherche + ' »</span>';
     } else {
         html = '<span style="color:#28a745;">' + nbResultats + ' occurrence(s) dans ' + cartesAvecResultats.length + ' carte(s) :</span>';
         html += '<div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; justify-content:center;">';

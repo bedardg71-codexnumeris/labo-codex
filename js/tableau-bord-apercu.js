@@ -3041,7 +3041,7 @@ function afficherAlerteNonParticipation(etudiants) {
     const nbEleves = nonParticipants.length;
     const html = `
         <div class="alerte-non-participation info-box info-box--attention" style="margin: 16px 20px 0;">
-            <strong>&#9888;&#65039; ${nbEleves} étudiant·e${nbEleves > 1 ? '·s' : ''} sans ${accordTermeProduction('aucun', 1)} ${obtenirTermeProduction('singulier')} ${accordTermeProduction('remis', 1)}</strong>
+            <strong><span class="icone-inline icone-inline--warning" aria-hidden="true"></span>${nbEleves} étudiant·e${nbEleves > 1 ? '·s' : ''} sans ${accordTermeProduction('aucun', 1)} ${obtenirTermeProduction('singulier')} ${accordTermeProduction('remis', 1)}</strong>
             <ul style="margin: 6px 0 0 16px; padding: 0; list-style: none;">
                 ${lignes}
             </ul>

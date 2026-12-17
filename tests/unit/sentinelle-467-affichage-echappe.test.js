@@ -115,8 +115,8 @@ const ADMISES = {
     // js/bibliotheque-ui.js : `+ config.titre +` (le titre de fenêtre de `creerModal`) est parti avec lui (#1159, 25 oct.)
     'js/echelles.js': ['${ph.code}', '${ph.nom}'],          // exemples de placeholder, table du code
     'js/travaux-outils.js': ['+ c.nom +', '${m.titre}',     // COULEURS et modes de pointe : tables du code
-        '${outil.icone}',                                    // icônes <img> des outils et formes (OUTILS) : D.a
-        '+ OUTILS[dernierDeFamille[famille]].icone +'],      // la même icône, sur le bouton Formes ou Lignes de la deuxième barre (1.276, lot A)
+        '${outil.icone}'],                                   // icônes <img> des outils et formes (OUTILS) : D.a
+    // ↻ 16 déc. 2026 (le dernier trait, 1.278) : à la BAISSE — l'icône du bouton Formes ou Lignes passe par `_iconeFamilleBarre`.
     'js/wizard-pratique-v2.js': ['${opt.description}', '${opt.description}', '${badge.code}', '${badge.description}'],
     // ↑ définitions de l'assistant et TYPE_BADGES : tables du code
     'js/profil-etudiant-sections-affichage.js': ['${niveauRai.description}']   // determinerNiveauRaiPedagogique : table du code

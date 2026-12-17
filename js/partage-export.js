@@ -449,6 +449,7 @@
                     }
                     return partageExport.genererLcz(pkgSigne).then(function (blob) {
                         telechargerBlob(blob, partageExport.nomFichierLcz(type, entite));
+                        window.mesurerGeste?.('Ressource partagée');
                         return true;
                     });
                 })

@@ -155,7 +155,7 @@ describe('#421 · le guide intégré couvre l’objectif de leçon', () => {
         expect(bloc).toContain("titre: 'Ce que la leçon vise'");
         // Les trois gestes que la page doit nommer : le badge qui déplie, la
         // saisie, et le rattachement déclaratif côté activité (#403).
-        expect(bloc).toContain('🎯');
+        expect(bloc).toContain('le badge <strong>cible</strong>');   // 16 déc. 2026 : plus d'emoji, le badge se nomme
         expect(bloc.toLowerCase()).toContain('objectifs servis');
     });
 

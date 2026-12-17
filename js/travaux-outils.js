@@ -304,41 +304,58 @@
     const DOSSIER_AUTOCOLLANTS = 'autocollants/';
 
     const AUTOCOLLANTS = [
-        // --- Opérations (6) --- (25 nov. 2026, décision de Grégoire : le jeu fourni à tout le monde.)
-        // La catégorie garde son identifiant `action` ; les trois premiers tampons gardent le leur (une copie déjà
-        // tamponnée les retrouve) et changent de nom, d'image et de phrase ; les trois suivants sont neufs. Les dessins
-        // (autocollants/operations/) sont de Grégoire Bédard, CC BY-NC-SA 4.0. Rien de ceci n'écrit chez personne : ce
-        // sont les valeurs lues quand l'utilisateur n'a rien rangé pour cet identifiant.
-        { id: 'action-reperage',       nom: 'Identification',      fichier: 'operations/identification.svg', categorie: 'action' },
-        { id: 'action-liaison',        nom: 'Relation',            fichier: 'operations/relation.svg',       categorie: 'action' },
-        { id: 'action-ouverture',      nom: 'D\u00e9duction',      fichier: 'operations/deduction.svg',      categorie: 'action' },
-        { id: 'action-interpretation', nom: 'Interpr\u00e9tation', fichier: 'operations/interpretation.svg', categorie: 'action' },
-        { id: 'action-comparaison',    nom: 'Comparaison',         fichier: 'operations/comparaison.svg',    categorie: 'action' },
-        { id: 'action-induction',      nom: 'Induction',           fichier: 'operations/induction.svg',      categorie: 'action' },
-        // --- Compréhension (4) ---
-        { id: 'comp-uni',            nom: 'Unistructurel',   fichier: 'solo/comprehension-uni.svg',         categorie: 'comprehension' },
-        { id: 'comp-multi',          nom: 'Multistructurel', fichier: 'solo/comprehension-multi.svg',       categorie: 'comprehension' },
-        { id: 'comp-relationnel',    nom: 'Relationnel',  fichier: 'solo/comprehension-relationnel.svg', categorie: 'comprehension' },
-        { id: 'comp-etendu',         nom: '\u00c9tendu',       fichier: 'solo/comprehension-etendu.svg',      categorie: 'comprehension' },
-        // --- Observations (16) ---
-        { id: 'obs-approfondir',     nom: 'Approfondir',      fichier: 'icons8-construction.svg',       categorie: 'observations' },
-        { id: 'obs-attention',       nom: 'Attention',         fichier: 'icons8-high-risk.svg',          categorie: 'observations' },
-        { id: 'obs-confusion',       nom: 'Confusion',         fichier: 'icons8-confusion-avec-pointe.svg', categorie: 'observations' },
-        { id: 'obs-hoc',             nom: 'Id. directrice',    fichier: 'icons8-development-skill.svg', categorie: 'observations' },
-        { id: 'obs-integration',     nom: 'Int\u00e9gration',  fichier: 'icons8-communication.svg',     categorie: 'observations' },
-        { id: 'obs-mecanisme',       nom: 'Id. principale',    fichier: 'icons8-gears.svg',         categorie: 'observations' },
-        { id: 'obs-procede',         nom: 'Id. secondaire',    fichier: 'icons8-advanced-search.svg', categorie: 'observations' },
-        { id: 'obs-relation',        nom: 'Relation',          fichier: 'icons8-link.svg',              categorie: 'observations' },
-        { id: 'obs-repetition',      nom: 'R\u00e9p\u00e9tition', fichier: 'icons8-refresh.svg',           categorie: 'observations' },
-        { id: 'obs-rupture',         nom: 'Rupture',           fichier: 'icons8-broken-link.svg',       categorie: 'observations' },
-        { id: 'obs-sans-preuve',     nom: 'Sans preuve',       fichier: 'icons8-delete-message.svg',    categorie: 'observations' },
-        { id: 'obs-soupcon',         nom: 'Soup\u00e7on IA',        fichier: 'icons8-science-fiction.svg',    categorie: 'observations' },
-        { id: 'obs-longueur',        nom: 'Détour',            fichier: 'icons8-squiggly-arrow.svg',    categorie: 'observations' },
-        // Les trois manques de l'ancienne catégorie « Action » (25 nov. 2026) : même identifiant, même nom, même image,
-        // même phrase ; leur catégorie devient « Observations », à la suite des treize autres.
-        { id: 'action-incertain',    nom: 'Incertain',         fichier: 'icons8-help.svg',              categorie: 'observations' },
-        { id: 'action-incomplet',    nom: 'Incomplet',         fichier: 'icons8-in-progress.svg',       categorie: 'observations' },
-        { id: 'action-inexact',      nom: 'Inexact',           fichier: 'icons8-cancel.svg',            categorie: 'observations' },
+        // JEU FOURNI DU 16 DÉC. 2026 (1.278, décision de Grégoire : « Oui, tout l'export ») : 35 tampons en 4 catégories,
+        // repris de son export « tampons-601-101-mq » (noms, dessins, phrases). Dessins de Grégoire Bédard ou repris de
+        // SVG Repo, ramenés au format maison (grille de 24, trait 1,5, `currentColor`). Les identifiants déjà fournis
+        // ne changent pas : une copie déjà tamponnée retrouve son tampon, avec le nouveau dessin. Rien de ceci n'écrit
+        // chez personne : ce sont les valeurs lues quand l'utilisateur n'a rien rangé pour cet identifiant.
+        // --- Opérations (8) ---
+        { id: 'action-reperage',        nom: 'Identification',           fichier: 'operations/identification.svg',    categorie: 'action' },
+        { id: 'action-liaison',         nom: 'Relation',                 fichier: 'operations/relation.svg',          categorie: 'action' },
+        { id: 'action-ouverture',       nom: 'D\u00e9duction',           fichier: 'operations/deduction.svg',         categorie: 'action' },
+        { id: 'action-interpretation',  nom: 'Interpr\u00e9tation',      fichier: 'operations/interpretation.svg',    categorie: 'action' },
+        { id: 'action-comparaison',     nom: 'Comparaison',              fichier: 'operations/comparaison.svg',       categorie: 'action' },
+        { id: 'action-induction',       nom: 'Induction',                fichier: 'operations/induction.svg',         categorie: 'action' },
+        { id: 'action-inference',       nom: 'Inf\u00e9rence',           fichier: 'operations/inference.svg',         categorie: 'action' },
+        { id: 'action-integration',     nom: 'Int\u00e9gration',         fichier: 'operations/integration.svg',       categorie: 'action' },
+        // --- Analyse (15) ---
+        // `action-incertain`, `action-incomplet`, `action-inexact` : identifiants de l'ancienne catégorie « Action », gardés.
+        { id: 'obs-approfondir',        nom: 'Approfondir',              fichier: 'analyse/approfondir.svg',          categorie: 'observations' },
+        { id: 'obs-attention',          nom: 'Attention',                fichier: 'analyse/attention.svg',            categorie: 'observations' },
+        { id: 'obs-confusion',          nom: 'Confusion',                fichier: 'analyse/confusion.svg',            categorie: 'observations' },
+        { id: 'obs-hoc',                nom: 'HOC',                      fichier: 'analyse/hoc.svg',                  categorie: 'observations' },
+        { id: 'obs-integration',        nom: 'Int\u00e9gration',         fichier: 'analyse/integration.svg',          categorie: 'observations' },
+        { id: 'obs-mecanisme',          nom: 'M\u00e9canisme',           fichier: 'analyse/mecanisme.svg',            categorie: 'observations' },
+        { id: 'obs-procede',            nom: 'Proc\u00e9d\u00e9',        fichier: 'analyse/procede.svg',              categorie: 'observations' },
+        { id: 'obs-relation',           nom: 'Transition',               fichier: 'analyse/transition.svg',           categorie: 'observations' },
+        { id: 'obs-repetition',         nom: 'R\u00e9p\u00e9tition',     fichier: 'analyse/repetition.svg',           categorie: 'observations' },
+        { id: 'obs-rupture',            nom: 'Rupture',                  fichier: 'analyse/rupture.svg',              categorie: 'observations' },
+        { id: 'obs-sans-preuve',        nom: 'Sans preuve',              fichier: 'analyse/sans-preuve.svg',          categorie: 'observations' },
+        { id: 'obs-longueur',           nom: 'D\u00e9tour',              fichier: 'analyse/detour.svg',               categorie: 'observations' },
+        { id: 'action-incertain',       nom: 'Incertain',                fichier: 'analyse/incertain.svg',            categorie: 'observations' },
+        { id: 'action-incomplet',       nom: 'Incomplet',                fichier: 'analyse/incomplet.svg',            categorie: 'observations' },
+        { id: 'action-inexact',         nom: 'Inexact',                  fichier: 'analyse/inexact.svg',              categorie: 'observations' },
+        // --- Signalement (5) ---
+        // `obs-soupcon` garde son identifiant et passe d'« Observations » à « Signalement ».
+        { id: 'sig-cible',              nom: 'Cible',                    fichier: 'signalement/cible.svg',            categorie: 'signalement' },
+        { id: 'sig-a-reviser',          nom: '\u00c0 r\u00e9viser',      fichier: 'signalement/a-reviser.svg',        categorie: 'signalement' },
+        { id: 'obs-soupcon',            nom: 'Soup\u00e7on IA',          fichier: 'signalement/soupcon-ia.svg',       categorie: 'signalement' },
+        { id: 'sig-manquant',           nom: 'Manquant',                 fichier: 'signalement/manquant.svg',         categorie: 'signalement' },
+        { id: 'sig-photo',              nom: 'Photo',                    fichier: 'signalement/photo.svg',            categorie: 'signalement' },
+        // --- Révision (7) ---
+        { id: 'rev-revise',             nom: 'R\u00e9vis\u00e9',         fichier: 'revision/revise.svg',              categorie: 'revision' },
+        { id: 'rev-non-revise',         nom: 'Non r\u00e9vis\u00e9',     fichier: 'revision/non-revise.svg',          categorie: 'revision' },
+        { id: 'rev-objectif',           nom: 'Objectif',                 fichier: 'revision/objectif.svg',            categorie: 'revision' },
+        { id: 'rev-refus',              nom: 'Refus',                    fichier: 'revision/refus.svg',               categorie: 'revision' },
+        { id: 'rev-correction',         nom: 'Correction',               fichier: 'revision/correction.svg',          categorie: 'revision' },
+        { id: 'rev-modification',       nom: 'Modification',             fichier: 'revision/modification.svg',        categorie: 'revision' },
+        { id: 'rev-amelioration',       nom: 'Am\u00e9lioration',        fichier: 'revision/amelioration.svg',        categorie: 'revision' },
+        // --- Compréhension (4), retirée du jeu fourni le 16 déc. 2026 ---
+        // `legacy` : plus offerts dans la palette ni dans la bibliothèque, mais une copie déjà tamponnée les affiche encore.
+        { id: 'comp-uni',            nom: 'Unistructurel',   fichier: 'solo/comprehension-uni.svg',         categorie: 'comprehension', legacy: true },
+        { id: 'comp-multi',          nom: 'Multistructurel', fichier: 'solo/comprehension-multi.svg',       categorie: 'comprehension', legacy: true },
+        { id: 'comp-relationnel',    nom: 'Relationnel',  fichier: 'solo/comprehension-relationnel.svg', categorie: 'comprehension', legacy: true },
+        { id: 'comp-etendu',         nom: '\u00c9tendu',       fichier: 'solo/comprehension-etendu.svg',      categorie: 'comprehension', legacy: true },
         // --- Legacy (évaluations antérieures) ---
         { id: 'bien',           nom: 'Bien',             fichier: 'qualit\u00e9 1 bien.png',                    categorie: 'qualite', legacy: true },
         { id: 'tres-bien',      nom: 'Tr\u00e8s bien',   fichier: 'qualit\u00e9 2 tr\u00e8s bien.png',         categorie: 'qualite', legacy: true },
@@ -514,6 +531,7 @@
 
         if (palette) {
             palette.remove();
+            _placerNomTampon();
             paletteAutoVisible = false;
             majEtatBtnToggle('btn-toggle-tampons', false);
             return;
@@ -536,10 +554,9 @@
         html += '</div></div>';
 
         // Contenu (réutilise la fonction partagée). La compacte (consigne du 2 nov. 2026, § 3) ne montre que les icônes :
-        // le nom du tampon touché paraît sous la grille, sur des lignes réservées (la palette ne bouge pas).
+        // le nom du tampon touché paraît sur des lignes réservées, au bas de l'écran depuis la 1.278 (`_suivreNomTampon`).
         html += '<div class="palette-flottante-contenu" id="travaux-tampons-contenu">';
         html += genererContenuTampons();
-        html += '<p class="tampons-nom-actif" id="travaux-tampons-nom-actif" aria-live="polite">' + echapperHtml(TEXTE_AUCUN_TAMPON_ACTIF) + '</p>';
         html += '</div>';
 
         palette.innerHTML = html;
@@ -557,6 +574,7 @@
         }
         appliquerVersionPalette('travaux-palette-tampons');
         if (typeof travauxDisposition !== 'undefined') travauxDisposition.reappliquer('annoter');
+        _suivreNomTampon(palette);
         _afficherNomTamponActif();
         majEtatBtnToggle('btn-toggle-tampons', true);
     }
@@ -578,6 +596,7 @@
         majEtatBtnToggle('btn-toggle-tampons', false);
         const palette = document.getElementById('travaux-palette-tampons');
         if (palette) palette.remove();
+        _placerNomTampon();
     }
 
     // Charger les tampons personnalises puis precharger
@@ -757,34 +776,51 @@
        =============================== */
 
     const RETROACTIONS_OBSERVATIONS_DEFAUT = {
-        // === Opérations (25 nov. 2026 : les six phrases sont de Grégoire, mot pour mot) ===
-        'action-reperage':       "Tu identifies un élément, le nommes correctement, le restitues avec exactitude.",
-        'action-liaison':        "Tu relies des éléments entre eux.",
-        'action-ouverture':      "Tu appliques une idée générale à un cas particulier du texte.",
-        'action-interpretation': "Tu fais une inférence ou tu expliques l'effet ou le sens que produit un élément.",
-        'action-comparaison':    "Tu rapproches deux éléments pour en dégager les ressemblances et les différences.",
-        'action-induction':      "Tu tires une idée générale de plusieurs exemples.",
-        // Les trois manques, passés sous « Observations » : phrases inchangées.
-        'action-incertain':   "L'explication ou le raisonnement est ambigu.",
-        'action-incomplet':   "L'explication ou le raisonnement est inachevé.",
-        'action-inexact':     "L'explication ou le raisonnement comporte une erreur factuelle.",
+        // Phrases de l'export de Grégoire du 16 déc. 2026 (1.278), mot pour mot.
+        // === Opérations ===
+        'action-reperage':         "Tu identifies un élément, le nommes correctement et le présente avec exactitude.",
+        'action-liaison':          "Tu relies des éléments entre eux (causalité, complémentarité, chronologie, etc.)",
+        'action-ouverture':        "Tu appliques une idée générale à un cas particulier du texte.",
+        'action-interpretation':   "Tu qualifies l'effet ou le sens que produit un élément.",
+        'action-comparaison':      "Tu rapproches deux éléments pour en dégager les ressemblances et les différences.",
+        'action-induction':        "Tu tires une idée générale de plusieurs exemples.",
+        'action-inference':        "Tu déduis une information implicite à partir d’indices observables et de connaissances antérieures.",
+        'action-integration':      "Tu rapproches deux idées en exploitant leur complémentarité.",
 
-        // === Observations ===
-        'obs-hoc':            "L'idée directrice n'est pas adéquatement identifiée.",
-        'obs-mecanisme':      "L'idée principale n'est pas adéquatement identifiée ou expliquée.",
-        'obs-procede':        "L'idée secondaire n'est pas adéquatement identifiée ou expliquée.",
-        'obs-relation':       "Les idées sont logiquement liées.",
-        'obs-rupture':        "Des idées distinctes sont juxtaposées sans lien logique entre elles.",
-        'obs-approfondir':    "L'idée a un potentiel à développer davantage.",
-        'obs-longueur':       "L'idée nécessite de la synthèse et de la concision.",
-        'obs-confusion':      "Plusieurs idées sont entremêlées dans une même explication sans relations explicites.",
-        'obs-repetition':     "L'idée est exprimée à plusieurs reprises sans approfondissement.",
-        'obs-sans-preuve':    "L'idée n'est pas soutenue par une preuve.",
-        'obs-integration':    "La preuve n'est pas syntaxiquement ou grammaticalement intégrée dans l'explication.",
-        'obs-attention':      "L'idée est une généralisation, un jugement de valeur ou un biais.",
-        'obs-soupcon':        "Il y a un soupçon d'utilisation non permise de l'intelligence artificielle.",
+        // === Analyse ===
+        'obs-approfondir':         "L'idée a un potentiel à développer davantage (tu paraphrases l’extrait ou tu résumes un passage de l’œuvre).",
+        'obs-attention':           "L'idée est une généralisation abusive, un jugement de valeur ou un biais.",
+        'obs-confusion':           "Plusieurs idées sont entremêlées dans une même explication sans relations explicites.",
+        'obs-hoc':                 "L'hypothèse d'objectif de communication (l’intention d’écriture) n'est pas adéquatement identifiée.",
+        'obs-integration':         "La preuve n'est pas syntaxiquement ou grammaticalement intégrée dans l'explication.",
+        'obs-mecanisme':           "Le mécanisme (la stratégie d’écriture) n'est pas adéquatement identifié ou expliqué.",
+        'obs-procede':             "Le procédé littéraire (le moyen appliqué) n'est pas adéquatement identifié ou expliqué.",
+        'obs-relation':            "Le lien logique entre les deux idées est explicite.",
+        'obs-repetition':          "L'idée est exprimée à plusieurs reprises sans approfondissement.",
+        'obs-rupture':             "Des idées distinctes sont juxtaposées sans lien logique explicite entre elles.",
+        'obs-sans-preuve':         "L'idée n'est pas soutenue par une preuve ou cette preuve a peu de lien avec l’explication.",
+        'obs-longueur':            "La formulation nécessite de la synthèse et de la concision.",
+        'action-incertain':        "L'explication ou le raisonnement est ambigu.",
+        'action-incomplet':        "L'explication ou le raisonnement est inachevé. L’idée est nommée, mais n’est pas expliquée.",
+        'action-inexact':          "L'explication ou le raisonnement comporte une erreur factuelle.",
 
-        // === Compréhension (niveaux SOLO) ===
+        // === Signalement ===
+        'sig-cible':               "Porter une attention particulière à ce point.",
+        'sig-a-reviser':           "Erreur de français à réviser mais non comptabilisée.",
+        'obs-soupcon':             "Il y a un soupçon d'utilisation non permise de l'intelligence artificielle.",
+        'sig-manquant':            "Cette partie du travail est absente.",
+        'sig-photo':               "Mets ton appareil bien parallèle au-dessus de ta feuille quand tu prends une photo stp. Ça facilite ma lecture.",
+
+        // === Révision ===
+        'rev-revise':              "La révision linguistique est correcte et adéquatement justifiée.",
+        'rev-non-revise':          "La révision linguistique est incorrecte, incomplète et/ou inadéquatement justifiée.",
+        'rev-objectif':            "L’objectif de révision est clairement formulé et atteignable.",
+        'rev-refus':               "L’objectif de révision n’est pas clairement formulé ou atteignable.",
+        'rev-correction':          "La correction est faite.",
+        'rev-modification':        "La modification apportée est une amélioration significative.",
+        'rev-amelioration':        "L’amélioration apportée est créative et originale.",
+
+        // === Compréhension (niveaux SOLO), retirée du jeu fourni : lue sur les copies déjà tamponnées ===
         'comp-uni':           "Quelques concepts sont identifiés isolément.",
         'comp-multi':         "Les concepts sont multiples mais isolés.",
         'comp-relationnel':   "Les concepts sont multiples et reliés.",
@@ -831,12 +867,16 @@
     // Noms des categories de tampons
     const NOMS_CATEGORIES_DEFAUT = {
         action: 'Op\u00e9rations',   // 25 nov. 2026 : c'était « Action ». L'identifiant ne change pas ; un nom rangé par l'utilisateur reste.
-        comprehension: 'Compr\u00e9hension',
-        observations: 'Observations'
+        comprehension: 'Compr\u00e9hension',   // retirée de la palette le 16 déc. 2026 ; le nom sert aux copies déjà tamponnées
+        observations: 'Analyse',                // 16 déc. 2026 : c'était « Observations ». Même règle.
+        signalement: 'Signalement',
+        revision: 'R\u00e9vision'
     };
 
+    // Les noms rangés par l'utilisateur priment ; une catégorie fournie arrivée APRÈS son dernier enregistrement
+    // (Signalement, Révision) prend son nom par défaut au lieu de montrer son identifiant.
     function obtenirNomsCategories() {
-        return db.getSync('nomsCategoriesTampons', null) || { ...NOMS_CATEGORIES_DEFAUT };
+        return Object.assign({}, NOMS_CATEGORIES_DEFAUT, db.getSync('nomsCategoriesTampons', null) || {});
     }
 
     function sauvegarderNomsCategories(obj) {
@@ -862,8 +902,12 @@
     }
 
     // Couleurs des categories
+    // Couleurs par défaut des deux catégories fournies le 16 déc. 2026 (celles de l'export de Grégoire).
+    // `action` et `observations` n'en ont pas d'office, comme avant ; un réglage de l'utilisateur prime.
+    const COULEURS_CATEGORIES_DEFAUT = { signalement: '#ff0000', revision: '#22c55e' };
+
     function obtenirCouleursCategories() {
-        return db.getSync('couleursCategories', null) || {};
+        return Object.assign({}, COULEURS_CATEGORIES_DEFAUT, db.getSync('couleursCategories', null) || {});
     }
 
     function sauvegarderCouleursCategories(obj) {
@@ -974,7 +1018,8 @@
         imgEl.style.opacity = etat.opacite;
     }
 
-    var CATEGORIES_BUILTIN = ['action', 'comprehension', 'observations'];
+    // 16 déc. 2026 : `comprehension` en sort (ses quatre tampons sont `legacy`), `signalement` et `revision` y entrent.
+    var CATEGORIES_BUILTIN = ['action', 'observations', 'signalement', 'revision'];
 
     function obtenirOrdreCategories() {
         var ordre = db.getSync('ordreCategories', null);
@@ -2019,13 +2064,62 @@
 
     const TEXTE_AUCUN_TAMPON_ACTIF = 'Touche un tampon\u00a0: son nom para\u00eet ici.';
 
-    /** Sous la grille de Tampons (lue en compacte) : le nom du tampon touché, repris de sa tuile, posé en texte. */
+    /** Au bas de l'écran (Tampons en compacte) : le nom du tampon touché, repris de sa tuile, posé en texte. */
     function _afficherNomTamponActif() {
         const zone = document.getElementById('travaux-tampons-nom-actif');
         if (!zone) return;
         const tuile = document.querySelector('#travaux-palette-tampons .travaux-autocollant-item.actif .travaux-autocollant-nom');
         zone.textContent = tuile ? tuile.textContent : TEXTE_AUCUN_TAMPON_ACTIF;
         zone.classList.toggle('tampon-choisi', !!tuile);
+        _placerNomTampon();
+    }
+
+    // LE NOM DU TAMPON, AU BAS DE L'ÉCRAN (1.278, demande de Grégoire du 16 déc. 2026). La ligne est une enfant de
+    // `body`, pas de la palette : sur l'iPad, une enfant en `position: fixed` d'une palette qui défile est rognée par
+    // elle (vu par Grégoire sur l'aperçu de la PR 151 : aucune ligne à l'écran ; Chromium, lui, la montrait).
+    let _observateursNomTampon = null;
+
+    /** Montre la ligne quand la palette Tampons est là, compacte et dépliée ; la range sous elle, en largeur. */
+    function _placerNomTampon() {
+        const zone = document.getElementById('travaux-tampons-nom-actif');
+        if (!zone) return;
+        const palette = document.getElementById('travaux-palette-tampons');
+        if (!palette) {   // la palette fermée : la ligne part avec elle
+            if (_observateursNomTampon) _observateursNomTampon.forEach((o) => o.disconnect());
+            _observateursNomTampon = null;
+            window.removeEventListener('resize', _placerNomTampon);
+            zone.remove();
+            return;
+        }
+        const r = palette.getBoundingClientRect();
+        const montrer = r.height > 0 && palette.classList.contains('tampons-compacte') && !palette.classList.contains('replie');
+        zone.classList.toggle('visible', montrer);
+        if (montrer) zone.style.left = Math.round(r.left + 9) + 'px';
+    }
+
+    /** Crée la ligne et la tient à jour : version, repli, déplacement, palette cachée (Évaluer, autre page) ou retirée. */
+    function _suivreNomTampon(palette) {
+        let zone = document.getElementById('travaux-tampons-nom-actif');
+        if (!zone) {
+            zone = document.createElement('p');
+            zone.id = 'travaux-tampons-nom-actif';
+            zone.className = 'tampons-nom-actif';
+            zone.setAttribute('aria-live', 'polite');
+            zone.textContent = TEXTE_AUCUN_TAMPON_ACTIF;
+            document.body.appendChild(zone);
+        }
+        if (_observateursNomTampon) _observateursNomTampon.forEach((o) => o.disconnect());
+        _observateursNomTampon = [];
+        const attributs = new MutationObserver(_placerNomTampon);
+        attributs.observe(palette, { attributes: true, attributeFilter: ['class', 'style'] });
+        _observateursNomTampon.push(attributs);
+        if (typeof ResizeObserver === 'function') {   // cachée par un ancêtre ou retirée : sa taille tombe à zéro
+            const taille = new ResizeObserver(() => _placerNomTampon());
+            taille.observe(palette);
+            _observateursNomTampon.push(taille);
+        }
+        window.addEventListener('resize', _placerNomTampon);
+        _placerNomTampon();
     }
 
     /**
@@ -2041,11 +2135,8 @@
         // #1316 (1.275, décision de Grégoire du 14 déc. 2026) : la catégorie `action` (« Opérations ») paraît pour tout
         // le monde. La préférence « Observation des actions » qui la cachait est retirée avec le profil « Gestes
         // cognitifs » ; on retire la catégorie de sa palette comme les autres (masques, PR 136).
-        // Toggle SOLO : la catégorie `comprehension` (tampons Unistructurel /
-        // Multistructurel / Relationnel / Étendu) suit la préférence Taxonomie
-        // SOLO (défaut : activée), sur le même patron que la catégorie `action`.
-        var soloActif = (typeof obtenirPreference === 'function')
-            && obtenirPreference('afficherDescriptionsSOLO') !== false;
+// 16 déc. 2026 : la catégorie `comprehension` (tampons SOLO) est retirée du jeu fourni ; la préférence
+        // « Taxonomie SOLO » ne règle donc plus rien dans cette palette.
 
         // Les tuiles d'une catégorie d'images
         function _tuilesImage(categorie) {
@@ -2091,7 +2182,6 @@
         var repliees = _categoriesTamponsRepliees();
         obtenirOrdreCategories().forEach(function(catId) {
             if (catsMasquees.indexOf(catId) !== -1) return;
-            if (catId === 'comprehension' && !soloActif) return;
             var nomCat = nomsCat[catId] || catId;
             var coulCat = couleursCat[catId];
             var tuiles = catId === 'symboles' ? _tuilesSymboles() : _tuilesImage(catId);
@@ -2106,10 +2196,6 @@
             html += '<span class="tampons-categorie-nom">' + echapperHtml(nomCat) + '</span>';
             html += '<span class="tampons-categorie-compte">' + tuiles.length + (tuiles.length > 1 ? ' tampons' : ' tampon') + '</span>';
             html += '</button>';
-            // Accès au guide SOLO depuis la catégorie Compréhension (module guides-pedagogiques.js)
-            if (catId === 'comprehension') {
-                html += '<button class="travaux-categorie-guide-btn" data-action="ouvrirGuidePedagogique" data-param="solo" data-stop title="Guide SOLO" aria-label="Ouvrir le guide SOLO">?</button>';
-            }
             html += '</div>';
             html += '<div class="travaux-autocollants-grille">' + tuiles.join('') + '</div>';
             html += '</section>';
@@ -2237,6 +2323,57 @@
     const dernierDeFamille = { formes: 'cercle', lignes: 'fleche' };
     let couleurActive = COULEUR_DEFAUT;
     let epaisseurActive = OUTILS.stylo.epaisseurDefaut;
+    // LE DERNIER TRAIT (1.278, Grégoire, 16 déc. 2026) : la forme, la ligne, l'extrémité, la couleur et l'épaisseur
+    // reviennent telles qu'on les a laissées, d'un outil à l'autre et d'une ouverture à l'autre. L'épaisseur se garde
+    // par bouton de la barre (stylo, surligneur, formes, lignes) : leurs étendues diffèrent (1 à 8, 10 à 40, 1 à 20).
+    // Une préférence, `traitAnnotation` : par navigateur, donc par appareil, comme la barre détachée.
+    const PREF_DERNIER_TRAIT = 'traitAnnotation';
+    const POINTES_CONNUES = ['fin', 'debut', 'double', 'aucune'];
+    const epaisseursGardees = {};
+    let dernierTraitRelu = false;
+
+    /** Le bouton de la barre dont l'outil garde l'épaisseur : 'stylo', 'surligneur', 'formes', 'lignes' ; sinon null. */
+    function _groupeEpaisseur(id) {
+        if (!OUTILS[id] || !OUTILS[id].epaisseurDefaut) return null;
+        const famille = Object.keys(FAMILLES_BARRE).find(function(f) { return FAMILLES_BARRE[f].indexOf(id) !== -1; });
+        return famille || id;
+    }
+
+    /** L'épaisseur d'un outil, ramenée dans son étendue ; null si la valeur n'est pas un nombre. */
+    function _epaisseurDansLEtendue(id, val) {
+        if (typeof val !== 'number' || !isFinite(val)) return null;
+        return Math.max(OUTILS[id].epaisseurMin || 1, Math.min(OUTILS[id].epaisseurMax || 20, val));
+    }
+
+    /**
+     * Relit le dernier trait, une fois, au premier montage des outils (le stockage est prêt). Chaque valeur est
+     * vérifiée : une préférence abîmée ou venue d'ailleurs ne pose ni outil ni couleur inconnus.
+     */
+    function _relireDernierTrait() {
+        if (dernierTraitRelu) return;
+        dernierTraitRelu = true;
+        const garde = typeof obtenirPreference === 'function' ? obtenirPreference(PREF_DERNIER_TRAIT) : null;
+        if (!garde || typeof garde !== 'object') return;
+        Object.keys(FAMILLES_BARRE).forEach(function(f) { if (FAMILLES_BARRE[f].indexOf(garde[f]) !== -1) dernierDeFamille[f] = garde[f]; });
+        // La ligne gardée donne de nouveau son trait aux formes fermées : ce que le bouton montre est ce qui se trace.
+        traitCourant = TRAIT_DE_LA_LIGNE[dernierDeFamille.lignes];
+        if (POINTES_CONNUES.indexOf(garde.pointes) !== -1) flechePointes = garde.pointes;
+        if (COULEURS.some(function(c) { return c.hex === garde.couleur; })) couleurActive = garde.couleur;
+        const epaisseurs = garde.epaisseurs && typeof garde.epaisseurs === 'object' ? garde.epaisseurs : {};
+        ['stylo', 'surligneur', 'formes', 'lignes'].forEach(function(g) {
+            const ep = _epaisseurDansLEtendue(FAMILLES_BARRE[g] ? FAMILLES_BARRE[g][0] : g, epaisseurs[g]);
+            if (ep !== null) epaisseursGardees[g] = ep;
+        });
+        const groupe = _groupeEpaisseur(outilActif);
+        if (groupe && epaisseursGardees[groupe]) epaisseurActive = epaisseursGardees[groupe];
+    }
+
+    /** Écrit le dernier trait. Rien avant la première relecture : on n'écrase pas ce qu'on n'a pas encore lu. */
+    function _garderDernierTrait() {
+        if (!dernierTraitRelu || typeof definirPreference !== 'function') return;
+        definirPreference(PREF_DERNIER_TRAIT, { formes: dernierDeFamille.formes, lignes: dernierDeFamille.lignes, pointes: flechePointes,
+            couleur: couleurActive, epaisseurs: Object.assign({}, epaisseursGardees) });
+    }
     let taillTexteActive = OUTILS.texte.tailleDefaut;
 
     /* ===============================
@@ -2252,17 +2389,19 @@
             outilActif = id;
             autocollantActif = null; // Desactiver le mode tampon
             if (TRAIT_DE_LA_LIGNE[id]) traitCourant = TRAIT_DE_LA_LIGNE[id];
-            // La deuxième barre : le bouton Formes ou Lignes garde la dernière choisie (elle n'est pas mémorisée au-delà).
+            // La deuxième barre : le bouton Formes ou Lignes garde la dernière choisie, gardée aussi d'une ouverture à l'autre.
             Object.keys(FAMILLES_BARRE).forEach(function(f) { if (FAMILLES_BARRE[f].indexOf(id) !== -1) dernierDeFamille[f] = id; });
-            // Restaurer l'epaisseur par defaut de l'outil
+            // L'épaisseur laissée à cet outil (ou à sa famille) revient ; à défaut, celle de départ.
             if (OUTILS[id].epaisseurDefaut) {
-                epaisseurActive = OUTILS[id].epaisseurDefaut;
+                epaisseurActive = epaisseursGardees[_groupeEpaisseur(id)] || OUTILS[id].epaisseurDefaut;
             }
-            // Mettre a jour le slider min/max selon l'outil
+            if (FAMILLES_BARRE[_groupeEpaisseur(id)]) _garderDernierTrait(); // une forme ou une ligne : le bouton vient de changer
+            // La glissière suit l'outil : son étendue (celle de `setEpaisseurActive` : 1 à 20 pour les formes et les lignes,
+            // qui n'en déclarent pas) et sa valeur, maintenant que chaque outil retrouve la sienne.
             const slider = document.querySelector('.travaux-slider-epaisseur');
-            if (slider && OUTILS[id].epaisseurMin !== undefined) {
-                slider.min = OUTILS[id].epaisseurMin;
-                slider.max = OUTILS[id].epaisseurMax;
+            if (slider && OUTILS[id].epaisseurDefaut) {
+                slider.min = OUTILS[id].epaisseurMin || 1;
+                slider.max = OUTILS[id].epaisseurMax || 20;
                 slider.value = epaisseurActive;
             }
             // Notifier le changement (la tuile active suit, par `rafraichirPalette`)
@@ -2290,6 +2429,7 @@
 
     function setCouleurActive(hex) {
         couleurActive = hex;
+        _garderDernierTrait();
         window.dispatchEvent(new CustomEvent('travaux-couleur-change', {
             detail: { couleur: hex }
         }));
@@ -2305,6 +2445,9 @@
         const minEp = outil.epaisseurMin || 1;
         const maxEp = outil.epaisseurMax || 20;
         epaisseurActive = Math.max(minEp, Math.min(maxEp, val));
+        // Gardée pour cet outil ; l'outil de position ou de sélection n'a pas d'épaisseur à lui, rien n'est gardé.
+        const groupe = _groupeEpaisseur(outilActif);
+        if (groupe && epaisseursGardees[groupe] !== epaisseurActive) { epaisseursGardees[groupe] = epaisseurActive; _garderDernierTrait(); }
         // Synchroniser le slider
         const slider = document.getElementById('travaux-slider-epaisseur');
         if (slider) slider.value = epaisseurActive;
@@ -2648,6 +2791,7 @@
      * @returns {string} HTML
      */
     function genererHTMLPalette(options) {
+        _relireDernierTrait();
         // `detachee` : la palette d'Annoter sortie de la deuxième barre (1.276, lot A). Le verrou reste dans la barre, et
         // son premier bouton est « Rattacher à la barre ». La Modélisation et la vue côte à côte n'ont pas de deuxième barre :
         // leur palette reste celle d'avant, verrou compris.
@@ -2711,7 +2855,34 @@
     function _titreFamilleBarre(famille) {
         const id = dernierDeFamille[famille];
         const raccourci = obtenirRaccourciPourItem(id);
-        return NOMS_FAMILLES_BARRE[famille] + '\u00a0: ' + (NOMS_TUILES_ANNOTATION[id] || OUTILS[id].nom) + (raccourci ? ' [' + raccourci + ']' : '');
+        const pointe = famille === 'lignes' && flechePointes !== 'aucune' ? MODES_POINTES.find(function(m) { return m.val === flechePointes; }) : null;
+        return NOMS_FAMILLES_BARRE[famille] + '\u00a0: ' + (NOMS_TUILES_ANNOTATION[id] || OUTILS[id].nom)
+            + (pointe ? ', ' + pointe.titre.toLowerCase() : '') + (raccourci ? ' [' + raccourci + ']' : '');
+    }
+
+    // Le bouton Lignes montre aussi l'extrémité choisie (1.278, Grégoire, 16 déc. 2026 : « ex. : flèche ») : la ligne
+    // de `icons/luciole/` redessinée en ligne, ses pointes en plus. Sans pointe, l'icône du fichier reste.
+    const TRACES_LIGNES_BARRE = {
+        fleche: { tige: 'M5 19L19 5', debut: 'M5 12.5V19h6.5', fin: 'M12.5 5H19v6.5' },
+        pointille: { tige: 'M5 19l2.5-2.5M10.75 13.25l2.5-2.5M16.5 7.5L19 5', debut: 'M5 12.5V19h6.5', fin: 'M12.5 5H19v6.5' },
+        // Une seule onde entre deux amorces droites : à 20 px, les quatre ondes de `vague.svg` se noyaient dans les pointes.
+        ondule: { tige: 'M2.5 12H6c2-5.5 4-5.5 6 0s4 5.5 6 0h3.5', debut: 'M5.5 9L2.5 12l3 3', fin: 'M18.5 9l3 3-3 3' }
+    };
+
+    /** Ce que montre un bouton de famille : la dernière forme, ou la dernière ligne avec son extrémité. */
+    function _cleMontreeFamille(famille) {
+        return dernierDeFamille[famille] + (famille === 'lignes' ? ':' + flechePointes : '');
+    }
+
+    /** L'icône d'un bouton de famille. Écrite par l'application seule : aucune donnée n'y entre. */
+    function _iconeFamilleBarre(famille) {
+        const id = dernierDeFamille[famille];
+        const traces = famille === 'lignes' && flechePointes !== 'aucune' ? TRACES_LIGNES_BARRE[id] : null;
+        if (!traces) return OUTILS[id].icone;
+        const debut = flechePointes === 'debut' || flechePointes === 'double';
+        const fin = flechePointes === 'fin' || flechePointes === 'double';
+        return '<svg class="outil-svg-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+            + '<path d="' + traces.tige + '"/>' + (debut ? '<path d="' + traces.debut + '"/>' : '') + (fin ? '<path d="' + traces.fin + '"/>' : '') + '</svg>';
     }
 
     /** Formes ou Lignes : un bouton qui reprend la dernière choisie, et son menu de trois tuiles nommées. */
@@ -2719,9 +2890,9 @@
         const actif = FAMILLES_BARRE[famille].indexOf(outilActif) !== -1;
         const titre = _titreFamilleBarre(famille);
         return '<div class="barre2-ancre">'
-            + '<button class="barre2-btn barre2-famille' + (actif ? ' actif' : '') + '" id="travaux-barre2-' + famille + '" data-famille="' + famille + '" data-action="travauxOutils.toucherFamilleBarre" data-param="' + famille + '"'
+            + '<button class="barre2-btn barre2-famille' + (actif ? ' actif' : '') + '" id="travaux-barre2-' + famille + '" data-famille="' + famille + '" data-montre="' + _cleMontreeFamille(famille) + '" data-action="travauxOutils.toucherFamilleBarre" data-param="' + famille + '"'
             + ' aria-haspopup="true" aria-expanded="false" title="' + echapperHtml(titre) + '" aria-label="' + echapperHtml(titre) + '">'
-            + '<span class="barre2-famille-icone">' + OUTILS[dernierDeFamille[famille]].icone + '</span><span class="barre2-coin" aria-hidden="true">\u25BE</span></button>'
+            + '<span class="barre2-famille-icone">' + _iconeFamilleBarre(famille) + '</span><span class="barre2-coin" aria-hidden="true">\u25BE</span></button>'
             + '<div class="barre2-pop" id="travaux-barre2-pop-' + famille + '" data-menu="' + famille + '">'
             + _groupeTuilesAnnot(NOMS_FAMILLES_BARRE[famille], FAMILLES_BARRE[famille].map(_tuileOutilAnnot))
             + (supplement || '') + '</div></div>';
@@ -2834,9 +3005,9 @@
             // La ligne qui donne son trait à la forme fermée active reste marquée, comme sa tuile.
             btn.classList.toggle('trait-courant', famille === 'lignes' && estFormeFermee(outilActif));
             const icone = btn.querySelector('.barre2-famille-icone');
-            if (icone && btn.dataset.montre !== dernierDeFamille[famille]) {
-                icone.innerHTML = OUTILS[dernierDeFamille[famille]].icone; // security-ok: icône écrite par l'application (OUTILS), aucune donnée
-                btn.dataset.montre = dernierDeFamille[famille];
+            if (icone && btn.dataset.montre !== _cleMontreeFamille(famille)) {
+                icone.innerHTML = _iconeFamilleBarre(famille); // security-ok: icône écrite par l'application (OUTILS, TRACES_LIGNES_BARRE), aucune donnée
+                btn.dataset.montre = _cleMontreeFamille(famille);
             }
             const titre = _titreFamilleBarre(famille);
             btn.title = titre;
@@ -2904,6 +3075,7 @@
      */
     function monterOutilsAnnotation() {
         if (!document.getElementById(ID_BARRE_OUTILS)) return false;
+        _relireDernierTrait();
         const palette = document.querySelector('#travaux-conteneur-document #travaux-palette-flottante');
         if (estBarreAnnotationDetachee()) {
             monterBarreAnnotation();
@@ -4115,6 +4287,8 @@
         db.setSync('ordreAutocollants_contenu', null);
         db.setSync('ordreAutocollants_comprehension', null);
         db.setSync('ordreAutocollants_observations', null);
+        db.setSync('ordreAutocollants_signalement', null);
+        db.setSync('ordreAutocollants_revision', null);
         db.setSync('ordreAutocollants_qualite', null);
         db.setSync('ordreAutocollants_diagnostic', null);
         db.setSync('symbolesUnicodePerso', null);
@@ -4965,8 +5139,9 @@
     function getFlechePointes() { return flechePointes; }
 
     function setFlechePointes(val) {
-        if (['fin', 'debut', 'double', 'aucune'].indexOf(val) === -1) val = 'fin';
+        if (POINTES_CONNUES.indexOf(val) === -1) val = 'fin';
         flechePointes = val;
+        _garderDernierTrait();
         window.dispatchEvent(new CustomEvent('travaux-fleche-pointes-change', { detail: { pointes: flechePointes } }));
     }
 
@@ -5176,6 +5351,7 @@
         setMasquerErreursFrancais: setMasquerErreursFrancais,
         // Catégories tampons (noms, ordre)
         obtenirNomsCategories: obtenirNomsCategories,
+        obtenirCouleursCategories: obtenirCouleursCategories,
         obtenirOrdreCategories: obtenirOrdreCategories,
         // #760 — ce que l'élève lit des tampons d'une copie (seul lecteur)
         observationsDesTampons: observationsDesTampons,

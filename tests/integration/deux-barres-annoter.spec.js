@@ -84,8 +84,12 @@ const outilActif = (page) => page.evaluate(() => window.travauxOutils.getOutilAc
 
 const pointes = (page) => page.evaluate(() => window.travauxOutils.getFlechePointes());
 const menuOuvert = (page, nom) => page.evaluate((nom) => document.getElementById('travaux-barre2-pop-' + nom).classList.contains('ouvert'), nom);
-/** L'icône que montre un bouton de famille : le nom de son fichier. */
-const iconeDe = (page, famille) => page.evaluate((f) => document.querySelector('#travaux-barre2-' + f + ' img').getAttribute('src').split('/').pop(), famille);
+/** L'icône que montre un bouton de famille : le nom de son fichier ; pour une ligne à pointes, dessinée, le compte de ses tracés. */
+const iconeDe = (page, famille) => page.evaluate((f) => {
+    const icone = document.querySelector('#travaux-barre2-' + f + ' .barre2-famille-icone');
+    const img = icone.querySelector('img');
+    return img ? img.getAttribute('src').split('/').pop() : 'dessin à ' + icone.querySelectorAll('svg > path').length + ' tracés';
+}, famille);
 
 // Les ids que `rafraichirPalette` et `travauxAnnotation` retrouvent : un seul de chacun dans le document, où qu'il soit.
 const IDS_UNIQUES = ['travaux-btn-undo', 'travaux-btn-redo', 'travaux-btn-supprimer', 'travaux-btn-dupliquer', 'travaux-slider-epaisseur',
@@ -239,7 +243,7 @@ test.describe('La deuxième barre d’Annoter', () => {
         await page.locator('#travaux-barre2-pop-lignes [data-outil="pointille"]').tap();
         expect(await outilActif(page)).toBe('pointille');
         expect(await menuOuvert(page, 'lignes')).toBe(false);
-        expect(await iconeDe(page, 'lignes')).toBe('pointille.svg');
+        expect(await iconeDe(page, 'lignes')).toBe('dessin à 3 tracés'); // la pointillée et ses deux pointes (1.278)
         // Rouvert, puis un toucher hors du menu, sur la zone de la copie.
         await lignes.tap();
         expect(await menuOuvert(page, 'lignes')).toBe(true);
@@ -247,6 +251,113 @@ test.describe('La deuxième barre d’Annoter', () => {
         await page.touchscreen.tap(zone.x, zone.y);
         expect(await menuOuvert(page, 'lignes')).toBe(false);
         expect(await pointes(page)).toBe('double');
+    });
+
+    test('Lignes montre l’extrémité choisie : la flèche se voit sur le bouton, dans la teinte des autres icônes, et se dit dans sa bulle', async ({ page }) => {
+        await ouvrirAnnoter(page);
+        // Grégoire, 16 déc. : « on affiche les outils formes et lignes de la dernière façon dont ils ont été utilisés (ex. : flèche) ».
+        const lignes = page.locator('#travaux-barre2-lignes');
+        expect(await iconeDe(page, 'lignes'), 'témoin : sans pointe, l’icône du fichier').toBe('ligne.svg');
+        await lignes.tap();
+        await lignes.tap();
+        const attendus = { fin: ['dessin à 2 tracés', 'pointe à la fin'], double: ['dessin à 3 tracés', 'double pointe'], debut: ['dessin à 2 tracés', 'pointe au début'] };
+        const dessins = {};
+        for (const val of Object.keys(attendus)) {
+            await page.locator('#travaux-barre2-pop-lignes [data-pointes="' + val + '"]').tap();
+            expect(await iconeDe(page, 'lignes'), val).toBe(attendus[val][0]);
+            expect(await lignes.getAttribute('title'), val).toContain('Droite, ' + attendus[val][1]);
+            dessins[val] = await page.evaluate(() => [...document.querySelectorAll('#travaux-barre2-lignes svg > path')].map((t) => t.getAttribute('d')).join(' | '));
+        }
+        expect(dessins.debut, 'la pointe du début n’est pas celle de la fin').not.toBe(dessins.fin);
+        // Le dessin a la taille et la teinte des icônes voisines (même classe, même filtre), bouton actif ou non.
+        const mesure = () => page.evaluate(() => {
+            const d = document.querySelector('#travaux-barre2-lignes svg'), v = document.querySelector('#travaux-barre2-formes img');
+            const r = d.getBoundingClientRect(), rv = v.getBoundingClientRect();
+            return { taille: r.width === rv.width && r.height === rv.height && r.width > 0, filtre: getComputedStyle(d).filter };
+        });
+        const actif = await mesure();
+        expect(actif.taille).toBe(true);
+        await page.locator('#travaux-barre2-pop-lignes [data-outil="ondule"]').tap();
+        expect(await iconeDe(page, 'lignes'), 'l’ondulée garde la pointe').toBe('dessin à 2 tracés');
+        await page.locator('#travaux-barre2-annoter [data-outil="stylo"]').tap();
+        const repos = await mesure();
+        expect(repos.taille).toBe(true);
+        expect(repos.filtre).toBe(await page.evaluate(() => getComputedStyle(document.querySelector('#travaux-barre2-formes img')).filter));
+        // « Aucune » rend l'icône du fichier.
+        await lignes.tap();
+        await lignes.tap();
+        await page.locator('#travaux-barre2-pop-lignes [data-pointes="aucune"]').tap();
+        expect(await iconeDe(page, 'lignes')).toBe('vague.svg');
+    });
+
+    test('le dernier trait revient : forme, ligne, extrémité, couleur et épaisseur, d’un outil à l’autre et après un rechargement', async ({ page }) => {
+        await ouvrirAnnoter(page);
+        // Grégoire, 16 déc. : « Je voudrais que la couleur et l’épaisseur du trait suivent la même règle. »
+        const epaisseur = () => page.evaluate(() => window.travauxOutils.getEpaisseurActive());
+        const regler = async (n) => { await page.evaluate((n) => window.travauxOutils.setEpaisseurActive(n), n); };
+        const stylo = page.locator('#travaux-barre2-annoter [data-outil="stylo"]');
+        const formes = page.locator('#travaux-barre2-formes'), lignes = page.locator('#travaux-barre2-lignes');
+        await stylo.tap();
+        const departStylo = await epaisseur();
+        await regler(departStylo + 3);
+        // Formes : le rectangle, à 6. Lignes : l'ondulée à double pointe, à 4. Couleur : le vert.
+        await formes.tap();
+        const departFormes = await epaisseur();
+        expect(departFormes, 'témoin : le stylo n’a pas donné son épaisseur aux formes').not.toBe(departStylo + 3);
+        await formes.tap();
+        await page.locator('#travaux-barre2-pop-formes [data-outil="rectangle"]').tap();
+        await regler(6);
+        await lignes.tap();
+        expect(await epaisseur(), 'les lignes ont leur épaisseur à elles').toBe(departFormes);
+        await lignes.tap();
+        await page.locator('#travaux-barre2-pop-lignes [data-pointes="double"]').tap();
+        await page.locator('#travaux-barre2-pop-lignes [data-outil="ondule"]').tap();
+        await regler(4);
+        await page.locator('#travaux-barre2-couleur').tap();
+        await page.locator('#travaux-barre2-pop-couleur [data-couleur="#22c55e"]').tap();
+        // D'un outil à l'autre : chacun retrouve la sienne (avant le lot, l'épaisseur de départ revenait à chaque outil).
+        await stylo.tap();
+        expect(await epaisseur()).toBe(departStylo + 3);
+        await formes.tap();
+        expect(await epaisseur()).toBe(6);
+        await page.locator('#travaux-barre2-annoter [data-outil="selection"]').tap();
+
+        // Rechargée : la page repart de l'outil de départ, et les boutons montrent ce qu'on a laissé.
+        await ouvrirAnnoter(page);
+        expect(await outilActif(page), 'témoin : aucun outil de dessin n’est repris d’office').not.toBe('rectangle');
+        expect(await iconeDe(page, 'formes')).toBe('rectangle.svg');
+        expect(await iconeDe(page, 'lignes')).toBe('dessin à 3 tracés');
+        expect(await pointes(page)).toBe('double');
+        expect(await page.evaluate(() => window.travauxOutils.getCouleurActive())).toBe('#22c55e');
+        expect(await page.evaluate(() => getComputedStyle(document.getElementById('travaux-barre2-pastille')).backgroundColor)).toBe('rgb(34, 197, 94)');
+        await expect(page.locator('#travaux-barre2-pop-lignes [data-pointes="double"]')).toHaveClass(/actif/);
+        await page.locator('#travaux-barre2-annoter [data-outil="stylo"]').tap();
+        expect(await epaisseur()).toBe(departStylo + 3);
+        await page.locator('#travaux-barre2-lignes').tap();
+        expect(await outilActif(page)).toBe('ondule');
+        expect(await epaisseur()).toBe(4);
+        expect(await page.evaluate(() => +document.getElementById('travaux-slider-epaisseur').value)).toBe(4);
+        // La ligne gardée donne de nouveau son trait à la forme fermée : ce que le bouton montre est ce qui se trace.
+        await page.locator('#travaux-barre2-formes').tap();
+        expect(await outilActif(page)).toBe('rectangle');
+        expect(await epaisseur()).toBe(6);
+        expect(await page.evaluate(() => window.travauxOutils.traitPourFormeFermee(window.travauxOutils.getOutilActif()))).toBe('ondule');
+    });
+
+    test('un dernier trait abîmé ne pose ni outil, ni couleur, ni épaisseur inconnus : le départ reste', async ({ page }) => {
+        await ouvrirAnnoter(page);
+        await page.evaluate(() => window.definirPreference('traitAnnotation', { formes: 'stylo', lignes: '<img>', pointes: 'partout', couleur: 'red;x', epaisseurs: { stylo: 900, lignes: 'gros', formes: -4 } }));
+        await ouvrirAnnoter(page);
+        expect(await iconeDe(page, 'formes')).toBe('cercle.svg');
+        expect(await iconeDe(page, 'lignes')).toBe('ligne.svg');
+        expect(await pointes(page)).toBe('aucune');
+        expect(await page.evaluate(() => window.travauxOutils.getCouleurActive())).toBe('#3b82f6');
+        await page.locator('#travaux-barre2-annoter [data-outil="stylo"]').tap();
+        expect(await page.evaluate(() => window.travauxOutils.getEpaisseurActive()), 'ramenée dans l’étendue du stylo').toBe(8);
+        await page.locator('#travaux-barre2-formes').tap();
+        expect(await page.evaluate(() => window.travauxOutils.getEpaisseurActive())).toBe(1);
+        await page.locator('#travaux-barre2-lignes').tap();
+        expect(await page.evaluate(() => window.travauxOutils.getEpaisseurActive())).toBe(2);
     });
 
     test('Couleur : la pastille ouvre douze couleurs en deux rangées de six ; Épaisseur : −, la glissière et +, la valeur suit', async ({ page }) => {

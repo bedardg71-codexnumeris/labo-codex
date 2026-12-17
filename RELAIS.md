@@ -7,6 +7,18 @@
 
 ---
 
+## 16 DÉC. 2026, 10 H (Claude Code) : **1.277.0 SUR `main` ET EN LIGNE (TRACES, LOT B : « OBSERVER » PAR CRITÈRE)** — verdict WebKit complet du Mac VERT sur `d29f23348`
+
+Mandat : `plans de travail/MANDAT-2026-12-16-assemblage-1.277.0.md` (accords de Grégoire : « Oui, en ligne si vert », 5 h 18 ; « c'est redémarré. feu vert. », 7 h 07). **Aucun travail en avance : `assemblage/1.277.0-2026-12-16` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-16-assemblage-1.277.0.md` (l'arrêt du matin, puis le FINAL en fin de fichier).
+
+- **Contenu** : demande 147 (traces d'apprentissage, lot B : « Observer » par critère hors de « Par standards » ; export recherche 1.6). GitHub la marque fusionnée.
+- **Bancs** : Vitest 14 546 / 14 546. Balayage large 151 / 151 (seize noms). Verdict sur `d29f23348`, code 0 : 2 205 essais, 2 155 verts, 28 au second essai, 22 rouges tous connus, 0 neuf, 67 sautés. Un banc retouché sur le Mac (règle 18.2) : `export-recherche-format-1-4` attendait le format 1.5, la version sert 1.6 (`c5374fdaa`).
+- **En ligne** : Netlify `6b22a5c80014d319bdb9052e`, production, `commit_ref` `d29f23348`, `version.json` 1.277.0 (build 1216-0407) ; huit fichiers servis comparés au commit, identiques.
+- **Leçons** : (1) **un balayage de 151 bancs suivi du verdict ne tient pas d'un seul redémarrage** : le balayage a pris 23 points (86 → 63 %), la garde a refusé après le 1a. Après un second redémarrage, le verdict seul a tenu de 88 à 83 %, quarante demi-morceaux d'affilée. Prévoir deux redémarrages, ou le verdict d'abord. (2) Quand le nuage change un format et retouche les sentinelles Vitest, chercher la même attente dans `tests/integration` (`grep version_format`) : le nuage ne joue pas Playwright. (3) Le 11a a duré 895 s : il dépasse l'appel de dix minutes et finit hors de son appel ; rien d'autre n'a été lancé pendant ce temps.
+- **Reste** : 28 essais ne passent qu'au second essai (liste au jeton), dont quatre de `entree-demo-2026-11-30` ; aucun n'a été rejoué sur `main`. La 1.278 (traces, lot C) attend sa consigne de codage.
+
+---
+
 ## 16 DÉC. 2026, 0 H 35 (Claude Code) : **1.276.0 SUR `main` ET EN LIGNE, AVEC L'EN-TÊTE RESSERRÉ** — verdict WebKit complet du Mac VERT sur `052e8ef40`
 
 Mandat : `plans de travail/MANDAT-2026-12-15-assemblage-1.276.0.md` (accords de Grégoire : « Oui, en ligne si vert » ; « Corriger les flèches d'abord » ; « Feu vert » du 15 déc. sur `052e8ef40`). **Aucun travail en avance : `assemblage/1.276.0-2026-12-15` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-15-assemblage-1.276.0.md` (toutes les passes, la dernière en fin de fichier).

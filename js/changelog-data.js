@@ -21,6 +21,22 @@
 
     var CHANGELOG = [
         {
+            // 1.278 (16 déc. 2026 : demandes n° 149 à 158, réunies à l'assemblage du 16 déc.)
+            // Titre et sept lignes proposés par le fil « Assembler la version 1.278.0 », validés par Grégoire le 16 déc. 2026 à 13 h 28 (Toronto) : « Oui, en ligne si vert ».
+            version: '1.278',
+            couleur: 'vert',
+            titre: 'Forces et défis lus critère par critère, et un nouveau jeu de tampons',
+            items: [
+                'Profil&nbsp;: l’onglet «&nbsp;Forces et défis&nbsp;» change, à l’essai. Il classe chaque critère du cours (chaque cible en «&nbsp;Par standards&nbsp;») par son dernier niveau&nbsp;: force au seuil de maîtrise, défi sous le seuil minimal de réussite, en progression entre les deux. Le dépistage RàI et le formulaire d’intervention lisent le même classement. Les barres de moyennes par critère sont retirées.',
+                'Tampons&nbsp;: le jeu fourni compte 35 tampons en quatre catégories (Opérations, Analyse, Signalement, Révision), d’un trait plus fin. Dans la bibliothèque, chaque catégorie se range par ordre alphabétique.',
+                'Annoter&nbsp;: la dernière forme, la dernière ligne, la couleur et l’épaisseur reviennent d’un outil à l’autre et après un rechargement. Le bouton Lignes montre la pointe choisie. Des traits de stylo qui s’épaississaient sous le surligneur restent maintenant comme tu les as tracés.',
+                'Tampons, palette compacte&nbsp;: le nom du tampon touché s’affiche au bas de l’écran, sans défiler la palette.',
+                '«&nbsp;Optimiser l’espace&nbsp;» donne à la copie toute la largeur libre, en Annoter comme en Évaluer.',
+                'Évaluation et Suivi, vue Liste&nbsp;: les cases «&nbsp;Colonnes&nbsp;» concordent avec le tableau après un rechargement. Les bandeaux Démo et Anonymisé sont plus minces, et l’application n’affiche plus d’emoji&nbsp;: ses propres icônes les remplacent.',
+                'Luciole a maintenant un compteur de pages. Il relève le nom des pages ouvertes et de quelques gestes, sans cookie et sans savoir qui tu es, pour voir quoi améliorer. Tes données restent sur ton appareil. Tu peux l’éteindre dans Réglages › Préférences.'
+            ]
+        },
+        {
             // 1.277 (16 déc. 2026 : demande n° 147, traces d'apprentissage lot B, réunie à l'assemblage du 16 déc.)
             // Titre et trois lignes proposés par le fil « Assembler la version 1.277.0 », validés par Grégoire le 16 déc. 2026 à 5 h 18 (Toronto) : « Oui, en ligne si vert ».
             version: '1.277',
@@ -2786,7 +2802,7 @@
                 'Le menu d’un lien offre désormais TOUS les verbes, sous ceux qu’il suggère. Un verbe suggéré qui ne convient pas ne bloque plus.',
                 'Le contournement se règle : Actions ▸ « Liens : contourner les blocs ». Actif par défaut ; le décocher redonne le tracé direct d’avant, pour les cartes assez aérées pour s’en passer.',
                 'Tes liens déjà tracés sont mis à jour tout seuls : ceux qui reliaient une connaissance à une Ouverture ou à une Révision passent de « s’acquiert par » à « se réactive dans » à l’ouverture de la carte. Un message te dit combien, et lesquels.',
-                'Le badge 🎯 d’une leçon est de nouveau gris tant qu’aucun objectif n’est posé, et en couleur dès qu’il y en a un. Il reste repérable : son liséré pointillé garde la teinte de la leçon.',
+                'Le badge cible d’une leçon est de nouveau gris tant qu’aucun objectif n’est posé, et en couleur dès qu’il y en a un. Il reste repérable : son liséré pointillé garde la teinte de la leçon.',
                 'Ce même badge est plus facile à toucher sur iPad — sa zone sensible passe à 44 px sans que les blocs de la carte grandissent.'
             ]
         },
@@ -2964,7 +2980,7 @@
             titre: 'Carte d’alignement — la durée s’affiche, les objectifs se réordonnent',
             items: [
                 'La durée d’un bloc est maintenant visible dès que tu le poses. Elle n’apparaissait qu’après un rechargement de la page — sur les Exposés comme sur les cinq étapes d’enseignement explicite.',
-                'Même correctif pour une Leçon qu’on vient de créer : son total Σ, son sélecteur de semaine, son badge 🎯 et sa poignée de redimensionnement sont là tout de suite.',
+                'Même correctif pour une Leçon qu’on vient de créer : son total Σ, son sélecteur de semaine, son badge cible et sa poignée de redimensionnement sont là tout de suite.',
                 'Deux nouvelles flèches ▲▼ sur chaque objectif de leçon : change leur ordre sans les retaper. Les liens entre un objectif et les activités qui le servent suivent le déplacement.',
                 'Un titre collé depuis une autre application prend la typographie de la carte au lieu de garder la sienne.',
                 'Les cinq étapes d’enseignement explicite partagent une seule couleur sarcelle : la famille se repère d’un coup d’œil.',
@@ -3000,7 +3016,7 @@
             titre: 'L’onglet s’appelle « Carte d’alignement »',
             items: [
                 'L’onglet « Alignement pédagogique » devient « Carte d’alignement ». Les six autres onglets de Conception nomment un objet de travail ; celui-là nommait une théorie — et « carte d’alignement » était déjà le mot employé partout ailleurs dans l’application.',
-                'Le guide de la carte gagne une étape : « Ce que la leçon vise ». Elle explique où saisir l’objectif d’une leçon (le badge 🎯 de son en-tête) et comment cocher, sur chaque activité, les objectifs qu’elle sert.',
+                'Le guide de la carte gagne une étape : « Ce que la leçon vise ». Elle explique où saisir l’objectif d’une leçon (le badge cible de son en-tête) et comment cocher, sur chaque activité, les objectifs qu’elle sert.',
                 'Le manuel décrit à nouveau l’application réelle : l’aide, les info-bulles, le glossaire et la visite guidée ne renvoient plus à des pages ni à des commandes retirées cet été.',
                 'La zone « Enseignement explicite » de la palette a maintenant son info-bulle, comme les cinq autres.'
             ]
@@ -3065,7 +3081,7 @@
                 'La carte montre désormais TOUT, tout le temps. Ouvrir une séquence ne masque plus les autres, et les séquences ne se replient plus en pastille résumée. Le bouton « Vue globale » disparaît — il n’y a plus de vue à quitter pour y revenir.',
                 'Deux boutons dans la barre d’outils, « Nœuds » et « Planificateur », affichent ou masquent chaque palette. Ton choix est mémorisé d’une séance à l’autre.',
                 'Un objectif de leçon saisi dans l’ancienne fiche de lecture n’était plus jamais réaffiché : ces textes sont récupérés et remis dans les objectifs de la leçon, sans doublon.',
-                'Sur iPad, la carte répond enfin au doigt : déplacer un bloc, sortir une évaluation d’une leçon, tracer un lien — tout ce qui exigeait une souris. Le badge 🎯 d’une leçon sans objectif redevient repérable, et la semaine changée dans l’Inspecteur se reflète immédiatement sur le bloc.'
+                'Sur iPad, la carte répond enfin au doigt : déplacer un bloc, sortir une évaluation d’une leçon, tracer un lien — tout ce qui exigeait une souris. Le badge cible d’une leçon sans objectif redevient repérable, et la semaine changée dans l’Inspecteur se reflète immédiatement sur le bloc.'
             ]
         },
         {

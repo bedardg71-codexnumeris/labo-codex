@@ -85,11 +85,9 @@ function getCleProductions() {
  * rendu par `getTypeLabel()` là où le type est montré hors de tout groupe et
  * doit se suffire à lui-même. Absent = les deux sont identiques.
  *
- * ⚠ `prefixeAffichage` porte le 📁 historique du portfolio. Il est ici pour
- * être VU : la règle « zéro emoji » du projet le condamne, mais le retirer
- * change un libellé d'interface (et `productions.js:207` en pose un second,
- * séparément) — c'est un geste à trancher avec Grégoire, pas un effet de bord
- * de ce chantier-ci.
+ * Le préfixe d'affichage (le dossier en emoji du portfolio) est retiré le 16 déc. 2026 :
+ * « Il ne devrait y avoir d'emoji nulle part dans l'application » (Grégoire). Le portfolio se
+ * lit par son libellé, comme les autres types.
  *
  * ⚠ `ponderationPropre: false` n'invente aucune règle : il NOMME celle que
  * l'interface affiche déjà (« Les artefacts n'ont pas de pondération propre.
@@ -113,8 +111,7 @@ const TYPES_PRODUCTION = [
     { id: 'projet',             libelle: 'Projet',                groupe: 'Évaluations' },
     { id: 'stage',              libelle: 'Stage',                 groupe: 'Évaluations' },
     { id: 'autre',              libelle: 'Autre',                 groupe: 'Évaluations' },
-    { id: 'portfolio',          libelle: 'Portfolio (conteneur)', groupe: 'Portfolio',
-      prefixeAffichage: '📁 ' },
+    { id: 'portfolio',          libelle: 'Portfolio (conteneur)', groupe: 'Portfolio' },
     { id: 'artefact-portfolio', libelle: 'Artefact',              groupe: 'Portfolio',
       libelleLong: 'Artefact d\'un portfolio', ponderationPropre: false },
     { id: 'terminale',          libelle: 'Évaluation terminale',  groupe: 'Évaluation terminale' }
@@ -271,7 +268,7 @@ async function afficherTableauProductions() {
         <div class="item-liste" style="background: ${bgColor}; border-color: ${borderColor}; border-width: 2px;">
             <div class="production-header">
                 <strong class="production-titre">
-                    ${estPortfolio ? '📁 ' : ''}${echapperHtml(prod.titre)}${(prod.activiteApprentissage || prod.description) ? ' - ' + echapperHtml(prod.activiteApprentissage || prod.description) : ''}
+                    ${echapperHtml(prod.titre)}${(prod.activiteApprentissage || prod.description) ? ' - ' + echapperHtml(prod.activiteApprentissage || prod.description) : ''}
                 </strong>
                 <div class="production-actions">
                     ${window.boutonsReordonnerBloc({
@@ -2537,6 +2534,7 @@ async function sauvegarderProduction() {
     if (!ecrit || !productionData) return;
 
     notifications.succes(`Production «\u00a0${productionData.titre}\u00a0» créée.`);
+    window.mesurerGeste?.('Production créée');
 
     // La fiche fermée d'abord (plus rien « en création »), puis rouverte : elle existe.
     annulerFormProduction();
@@ -3085,7 +3083,7 @@ function getTypeLabel(type) {
     // stage — cessent du même coup de s'afficher en identifiant brut.
     const t = typeProduction(type);
     if (!t) return type;  // Type inconnu : on rend l'entrée telle quelle.
-    return (t.prefixeAffichage || '') + (t.libelleLong || t.libelle);
+    return t.libelleLong || t.libelle;
 }
 
 /* ===============================
@@ -3179,7 +3177,7 @@ async function afficherToutesLesProductionsParType() {
                 <div class="production-compact-header">
                     <div class="prod-flex-1">
                         <div class="production-compact-titre">
-                            ${estPortfolio ? '📁 ' : ''}${echapperHtml(prod.titre)}${(prod.activiteApprentissage || prod.description) ? ' - ' + echapperHtml(prod.activiteApprentissage || prod.description) : ''}
+                            ${echapperHtml(prod.titre)}${(prod.activiteApprentissage || prod.description) ? ' - ' + echapperHtml(prod.activiteApprentissage || prod.description) : ''}
                         </div>
                         <div class="production-compact-meta">
                             ${getTypeLabel(prod.type)}
@@ -3190,14 +3188,14 @@ async function afficherToutesLesProductionsParType() {
                         </div>
                         ${estPortfolio && prod.artefactsIds && prod.artefactsIds.length > 0 ? `
                             <div class="production-compact-meta u-mt-6">
-                                📦 ${prod.artefactsIds.length} artefacts • ${prod.regles.nombreARetenir} à retenir • Min. ${prod.regles.minimumCompletion} complétés
+                                ${prod.artefactsIds.length} artefacts • ${prod.regles.nombreARetenir} à retenir • Min. ${prod.regles.minimumCompletion} complétés
                             </div>
                         ` : ''}
                         ${prod.objectif || prod.tache ? `
                             <div class="production-compact-meta u-mt-6">
                                 ${prod.objectif ? `<span class="icone-info-aide taille-inline" aria-hidden="true"></span> ${echapperHtml(prod.objectif)}` : ''}
                                 ${prod.objectif && prod.tache ? ' • ' : ''}
-                                ${prod.tache ? `✏️ ${echapperHtml(prod.tache)}` : ''}
+                                ${prod.tache ? `<span class="icone-inline icone-inline--stylo" aria-hidden="true"></span>${echapperHtml(prod.tache)}` : ''}
                             </div>
                         ` : ''}
                     </div>
@@ -3228,7 +3226,7 @@ async function afficherToutesLesProductionsParType() {
                 <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
                          color: white; font-weight: 600; font-size: 1.05rem; cursor: pointer;
                          user-select: none; display: flex; justify-content: space-between; align-items: center;">
-                    <span>📁 Portfolio et artefacts</span>
+                    <span>Portfolio et artefacts</span>
                     <span class="prod-texte-secondaire">
                         ${portfolio ? '1 portfolio' : ''}${portfolio && artefacts.length > 0 ? ' · ' : ''}${artefacts.length > 0 ? `${artefacts.length} artefact${artefacts.length > 1 ? 's' : ''}` : ''}
                     </span>
@@ -3257,7 +3255,7 @@ async function afficherToutesLesProductionsParType() {
                 <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
                          color: white; font-weight: 600; font-size: 1.05rem; cursor: pointer;
                          user-select: none; display: flex; justify-content: space-between; align-items: center;">
-                    <span>📝 Évaluations sommatives</span>
+                    <span>Évaluations sommatives</span>
                     <span class="prod-texte-secondaire">
                         ${sommatives.length} évaluation${sommatives.length > 1 ? 's' : ''}
                     </span>
@@ -3280,7 +3278,7 @@ async function afficherToutesLesProductionsParType() {
                 <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
                          color: white; font-weight: 600; font-size: 1.05rem; cursor: pointer;
                          user-select: none; display: flex; justify-content: space-between; align-items: center;">
-                    <span>📝 Évaluations formatives</span>
+                    <span>Évaluations formatives</span>
                     <span class="prod-texte-secondaire">
                         ${formatives.length} évaluation${formatives.length > 1 ? 's' : ''}
                     </span>

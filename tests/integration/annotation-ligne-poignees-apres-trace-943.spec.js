@@ -136,6 +136,36 @@ test.describe('#943 · outil Ligne : la ligne tracée se courbe aussitôt, sans 
         expect(erreurs).toEqual([]);
     });
 
+    test('une sélection tombe quand on prend un outil de tracé : l\'épaisseur du surligneur ne refait pas les traits déjà posés', async ({ page }) => {
+        const erreurs = await monter(page);
+        // Grégoire, 16 déc. 2026, sur l'iPad : « Je trace une ligne à la main à 2px, puis lorsque j'utilise le surligneur
+        // à 16px, mes traits manuels passent de 2 à 16px tout seuls. » La sélection faite sous l'outil Sélection restait en
+        // main sous le surligneur, et le réglage d'épaisseur la visait.
+        const changer = (outil) => page.evaluate((outil) => {
+            window.__outil = outil;
+            window.dispatchEvent(new CustomEvent('travaux-outil-change', { detail: { outil } }));
+        }, outil);
+        const regler = () => page.evaluate(() => {
+            window.dispatchEvent(new CustomEvent('travaux-epaisseur-change', { detail: { epaisseur: 16 } }));
+            window.dispatchEvent(new CustomEvent('travaux-couleur-change', { detail: { couleur: '#0000ff' } }));
+            window.dispatchEvent(new CustomEvent('travaux-fleche-pointes-change', { detail: { pointes: 'double' } }));
+        });
+        const trait = () => page.evaluate(() => { const f = __annotation.pages[0].shapes[0]; return { lineWidth: f.lineWidth, color: f.color, pointes: f.pointes }; });
+        await glisser(page, [100, 100], [500, 100]);
+        await changer({ id: 'selection', type: 'selection' });       // la ligne tracée y arrive sélectionnée (#943)
+        await changer({ id: 'surligneur', type: 'surligneur' });
+        await regler();
+        expect(await trait()).toEqual({ lineWidth: 2, color: '#ff0000', pointes: 'fin' });
+        // Témoin : sous l'outil Sélection, les mêmes réglages visent bien la sélection, et « Déplacer la page » la garde.
+        await changer({ id: 'selection', type: 'selection' });
+        await glisser(page, [300, 100], [300, 100]);                  // un toucher sur la ligne la sélectionne
+        await changer({ id: 'position', type: 'position' });
+        await changer({ id: 'selection', type: 'selection' });
+        await regler();
+        expect(await trait()).toEqual({ lineWidth: 16, color: '#0000ff', pointes: 'double' });
+        expect(erreurs).toEqual([]);
+    });
+
     test('témoin : un rectangle tracé n\'est pas sélectionné (seules les lignes ont des poignées de courbure)', async ({ page }) => {
         const erreurs = await monter(page);
         await page.evaluate(() => { window.__outil = { id: 'rectangle', type: 'forme' }; });

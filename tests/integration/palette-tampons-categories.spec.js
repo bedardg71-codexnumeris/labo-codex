@@ -11,7 +11,7 @@ const captures = path.resolve(__dirname, '..', '..', 'plans de travail', 'captur
 
 const assurerPalette = (page) => page.evaluate(() => {
     if (!document.getElementById('travaux-palette-tampons')) window.travauxOutils.togglePaletteAutocollants();
-    window.db.setSync('couleursCategories', { observations: '#7b3fb3', comprehension: '#3f7fe6' });
+    window.db.setSync('couleursCategories', { observations: '#7b3fb3', action: '#3f7fe6' });
     window.travauxOutils.togglePaletteAutocollants();
     window.travauxOutils.togglePaletteAutocollants();
 });
@@ -86,22 +86,18 @@ test.describe('La palette Tampons', () => {
         await page.evaluate(() => { window.travauxOutils.togglePaletteAutocollants(); window.travauxOutils.togglePaletteAutocollants(); });
         expect(await section(page, 'observations')).toMatchObject({ replie: true, grilleVisible: false });
         // Une catégorie par catégorie : sa voisine ne bouge pas.
-        expect(await section(page, 'comprehension')).toMatchObject({ replie: false, grilleVisible: true });
+        // ↻ 16 déc. 2026 (assemblage 1.278.0, règle 18 cas 2) : la voisine était « Compréhension », retirée du jeu fourni
+        // (PR 156, quatre catégories : action, observations, signalement, revision). La voisine est maintenant « action ».
+        expect(await section(page, 'action')).toMatchObject({ replie: false, grilleVisible: true });
 
         await toucherTitre(page, 'observations');
         expect(await section(page, 'observations')).toMatchObject({ replie: false, grilleVisible: true });
         expect(await page.evaluate(() => window.db.getSync('categoriesTamponsRepliees', null))).toEqual([]);
     });
 
-    test('le « ? » du guide SOLO ne replie pas sa catégorie', async ({ page }) => {
-        await ouvrirCopie(page);
-        await assurerPalette(page);
-        await page.evaluate(() => {
-            window.ouvrirGuidePedagogique = () => {};
-            document.querySelector('#travaux-palette-tampons .tampons-categorie[data-categorie="comprehension"] .travaux-categorie-guide-btn').click();
-        });
-        expect((await section(page, 'comprehension')).replie).toBe(false);
-    });
+    // ↻ 16 déc. 2026 (assemblage 1.278.0, règle 18 cas 2) : l'essai « le « ? » du guide SOLO ne replie pas sa catégorie » est
+    // retiré. Le bouton vivait dans la catégorie « Compréhension », que la PR 156 retire de la palette ; plus aucun code
+    // de js/ ne rend `.travaux-categorie-guide-btn`.
 
     test('captures sur demande (CAPTURES=1), clair et sombre', async ({ page }) => {
         test.skip(!process.env.CAPTURES, 'Captures sur demande.');
@@ -109,7 +105,7 @@ test.describe('La palette Tampons', () => {
         await ouvrirCopie(page);
         await assurerPalette(page);
         await page.evaluate(() => { document.getElementById('travaux-palette-tampons').style.height = '560px'; });
-        await toucherTitre(page, 'comprehension');
+        await toucherTitre(page, 'action');
         await page.evaluate(() => document.querySelector('#travaux-palette-tampons .tampons-categorie[data-categorie="observations"] .travaux-autocollant-item').click());
         for (const [nom, clair] of [['clair', true], ['sombre', false]]) {
             await page.evaluate((clair) => document.body.classList.toggle('mode-clair', clair), clair);

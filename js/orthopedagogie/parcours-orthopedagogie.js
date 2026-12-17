@@ -647,7 +647,8 @@
             sansSortie: true,
             zones: function () { return [r('titreDossier')]; },
             fleches: function () { return []; },
-            boutons: [{ libelle: 'Terminer', primaire: true, action: function () { terminer(); } }]
+            // 1.278 : ce parcours ne tient pas d'état à l'Assistance ; le compteur de pages le compte ici (lancé) et à « Terminer ».
+            boutons: [{ libelle: 'Terminer', primaire: true, action: function () { window.MesureUsage?.mesurerParcours(ID, 'termine'); terminer(); } }]
         }
     ];
 
@@ -716,6 +717,7 @@
         epOuvertIci = false;
         echelleVue = aUnProcessus();
         entreeVue = false;
+        window.MesureUsage?.mesurerParcours(ID, 'lance');
         // Toujours depuis sa première bulle, qui dit l'objectif ; « Continuer » mène à la première étape qui reste.
         return m.lancer(DEF, {
             depuis: 0,

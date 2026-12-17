@@ -282,16 +282,19 @@ Labo Codex respecte un principe d'**autonomie complète** :
   hébergée sur un serveur statique de l'institution.
 - Toutes les données étudiantes vivent dans le navigateur (IndexedDB) ou
   sur le système de fichiers de l'enseignant (Réserve).
-- Aucune télémétrie, aucun pixel de suivi, aucune balise analytique.
-- Aucun service tiers n'est appelé pendant l'usage normal (pas de polices
-  Google, pas de CDN externe — sauf Chart.js, vendored localement).
+- Aucun pixel de suivi, aucun cookie de mesure, aucun script tiers (pas de
+  polices Google, pas de CDN externe — sauf Chart.js, vendored localement).
+- Un seul service tiers reçoit un envoi pendant l'usage normal : Plausible
+  Analytics, pour un compteur de pages (nom de la page ou du geste, jamais de
+  contenu), que l'enseignant peut éteindre dans Préférences.
 
 **Conséquence pour la protection des renseignements personnels** : il n'y a
 **pas de communication transfrontalière** de renseignements personnels d'élèves
 dans l'usage normal. Le seul trafic réseau lors de l'utilisation locale est :
 - Le chargement initial du site (HTML, CSS, JS, images) depuis Netlify (Canada/USA)
   via le proxy Cloudflare (DNS/CDN, États-Unis) — sans données étudiantes.
-- Aucun envoi automatique de données après le chargement.
+- Aucun envoi automatique de données étudiantes après le chargement ; seul le
+  compteur de pages envoie le nom des pages ouvertes.
 
 **Politique de sécurité du contenu (CSP)** : `script-src 'self'` —
 aucun script externe ne peut s'exécuter. Aucun `eval()`, aucune injection

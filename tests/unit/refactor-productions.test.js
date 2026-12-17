@@ -215,7 +215,7 @@ describe('productions — régression refactoring 2026-mai (pures publiques)', (
             expect(getTypeLabel('travail')).toBe('Travail écrit');
             expect(getTypeLabel('quiz')).toBe('Quiz/Test');
             expect(getTypeLabel('presentation')).toBe('Présentation');
-            expect(getTypeLabel('portfolio')).toBe('📁 Portfolio (conteneur)');
+            expect(getTypeLabel('portfolio')).toBe('Portfolio (conteneur)');
             expect(getTypeLabel('artefact-portfolio')).toBe('Artefact d\'un portfolio');
             expect(getTypeLabel('autre')).toBe('Autre');
         });

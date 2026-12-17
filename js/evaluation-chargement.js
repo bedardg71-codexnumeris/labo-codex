@@ -2559,6 +2559,7 @@ function _autoSauvegarderCriteres(snapshot) {
 
     if (sauvegarderDonneesSelonMode('evaluationsSauvegardees', evaluations) !== true) return;
     if (idx === -1) _signalerEvaluationCreeeAutoSave(ec);
+    window.mesurerGesteSi?.(idx === -1, 'Évaluation enregistrée');   // la première écriture d'une évaluation, pas chaque retouche
 }
 
 /**

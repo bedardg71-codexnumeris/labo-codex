@@ -69,3 +69,31 @@ Rien n'est parti. `origin/main` reste à `54bf1060f` (1.276.0).
 4. Vert : étape 6 du mandat.
 
 Relevés hors dépôt : `~/Library/Caches/labo-codex-verdict/assemblage-1.277.0/` (`balayage.tsv`, `journaux/`, `vitest.log`, `situer.mjs`).
+
+---
+
+# FINAL, 16 déc., 10 h : verdict complet VERT sur `d29f23348`, la 1.277.0 est sur `main` et en ligne
+
+## F1. Reprise (7 h 07)
+
+Mac redémarré par Grégoire (« c'est redémarré. feu vert. »). 88 % de mémoire libre, secteur ; charge à 178 au départ, attente de 5 min sous 5. Sommet local = sommet poussé = `d29f23348` ; `origin/main` = `54bf1060f`. Ni Vitest ni le balayage n'ont été refaits.
+
+## F2. Verdict (de 7 h 12 à 9 h 51, 40 demi-morceaux sur 40, sans redémarrage)
+
+Jugement : **code 0** — 2 205 essais, 2 155 verts, 28 verts au second essai, 22 rouges **tous connus de la base**, 0 nouveau, 67 sautés, 0 non joué. Mémoire : 88 % au départ, jamais sous 80 %, 84 % à la fin.
+
+Par `pas.sh` : 31 demi-morceaux. Par la commande directe (trop longs pour le chien de garde de 8 min) : 8b (233 s), 11a (895 s), 6b (469 s), 2b (445 s).
+
+Écart au « tout au premier plan » : le 11a (895 s) a fini hors de son appel de dix minutes ; attendu sans rien lancer d'autre.
+
+Verts au second essai (28) : `aide-exporter-archiver-893`, `carte-aide-materiel-2026-11-13` (I4), `copie-demo-bibliotheque-31-oct`, `deux-temps-modelisation-2026-11-12`, `entree-demo-2026-11-30` (4), `etats-vides-preparer-copies`, `evaluation-lot-2026-11-27`, `evaluer-868-avec-ou-sans-copie`, `exports-2026-12-01` (2), `fiche-composee-2026-12-02`, `grilles-sous-criteres-condense`, `je-regarde-cours-2026-11-19`, `lot-i-bis-la-case-ouvre-un-codex`, `palette-evaluation-compacte`, `palette-evaluation-un-defilement-1214`, `palette-retroaction-compacte`, `parcours-7-lire-ta-classe-2026-11-09`, `parcours-fleches-2026-11-10`, `presences-lot-d-enregistrement`, `registre-longitudinal-915`, `tampons-masques-bibliotheque-1216`, `temoin-enregistrement-lot-b` (2), `texte-troue-badges-dans-la-phrase`. Aucun n'a été rejoué sur `main`.
+
+## F3. Délégation (règle 18)
+
+Un seul cas, déjà dit au § 5 : cas 2, la retouche du banc `export-recherche-format-1-4` (`c5374fdaa`). Aucun cas 1, aucun cas 3.
+
+## F4. Mise en ligne (9 h 52)
+
+`git push origin assemblage/1.277.0-2026-12-16:main` : `54bf1060f..d29f23348`, avance rapide. Netlify : déploiement `6b22a5c80014d319bdb9052e`, production, `commit_ref` `d29f23348`, publié à 9 h 53. `version.json` servi au permalien : `{"build":"1216-0407","beta":"1.277.0"}`. Comparés au commit, identiques : `version.json`, `version.js`, `index.html`, `styles.css`, `js/observation-criteres.js`, `js/pratiques/criteres-du-cours.js`, `js/changelog-data.js`, `js/trimestres.js`.
+
+Demande n° 147 : GitHub la marque fusionnée (9 h 52), rien à commenter ni à fermer.

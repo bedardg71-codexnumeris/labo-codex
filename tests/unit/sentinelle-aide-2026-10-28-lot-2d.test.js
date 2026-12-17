@@ -61,7 +61,8 @@ const aLEcran = (libelle) => pageHorsAide.includes(libelle) || sourceHorsAide.in
 const PARTIES = {
     labo: ['labo', 'rai-solo', 'grille-depistage', 'pan', 'bilan-reflexif'],
     // ↻ #1152, lot 4 (29 oct. 2026) : `ce-qui-sort`, neuve, après `export-import` (consigne CONSIGNE-LOT-2026-10-28-aide-lot-4-les-trous.md, §1, trou 6).
-    'codex-archives': ['codex', 'export-import', 'ce-qui-sort', 'partage', 'collaboration'],
+    // ↻ 1.278 (16 déc. 2026) : `qui-est-responsable`, neuve, après `ce-qui-sort`.
+    'codex-archives': ['codex', 'export-import', 'ce-qui-sort', 'qui-est-responsable', 'partage', 'collaboration'],
     // ↻ #1152, lot 3 (28 oct. 2026) : `glossaire-statique` est partie (consigne du lot 3, §1).
     reference: ['glossaire', 'faq', 'problemes', 'ressources'],
 };
@@ -168,8 +169,10 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(lire('js', 'profil-etudiant-sections-affichage.js')).toContain('UN BLOC PAR NIVEAU DE L\'ÉCHELLE');
         expect(t).toContain('un bloc par niveau de l\'échelle, sous le nom que tu lui donnes');
         expect(t).not.toMatch(/IDME|Préstructurel|Incomplet|Défis \(I\/D\)|forces et défis identifiés/);
-        expect(pageHorsAide).toContain('active la catégorie « Compréhension » (tampons SOLO) dans la palette d\'annotation');
-        expect(t).toContain('la catégorie « Compréhension » de la palette d\'annotation');
+        // ↻ 16 déc. 2026 (1.278) : la catégorie « Compréhension » (tampons SOLO) sort du jeu fourni ; ni la case ni
+        // l'aide ne disent plus qu'elle s'active dans la palette.
+        expect(pageHorsAide).not.toContain('catégorie « Compréhension »');
+        expect(t).not.toContain('Compréhension');
     });
 
     it('grille-depistage : le rapprochement par le nom, les points d\'abord, le seuil de défi et le départage, lus dans le calcul', () => {

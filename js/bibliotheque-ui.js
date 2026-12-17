@@ -906,7 +906,7 @@
 
     var _CATEGORIES_DOUBLON = {
         'collision-id': {
-            puce: '🔴',
+            puce: '<span class="biblio-doublon-puce biblio-doublon-puce--collision" aria-hidden="true"></span>',
             titre: 'Collision d\'identifiant',
             classe: 'biblio-doublon-groupe--collision',
             explication: function (n) {
@@ -915,7 +915,7 @@
             }
         },
         'copie': {
-            puce: '🟠',
+            puce: '<span class="biblio-doublon-puce biblio-doublon-puce--copie" aria-hidden="true"></span>',
             titre: 'Copies',
             classe: 'biblio-doublon-groupe--copie',
             explication: function (n) {
@@ -923,7 +923,7 @@
             }
         },
         'homonymes': {
-            puce: '🔵',
+            puce: '<span class="biblio-doublon-puce biblio-doublon-puce--homonymes" aria-hidden="true"></span>',
             titre: 'Homonymes',
             classe: 'biblio-doublon-groupe--homonymes',
             explication: function (n) {

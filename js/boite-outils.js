@@ -912,7 +912,7 @@ function genererHTMLQuestionFlash(question) {
                     ${optionsCategorie}
                 </select>
                 ${estPosee && !etatQuestions.avecRemise ? '<span class="question-badge-posee">posée</span>' : ''}
-                <button class="btn-icon" data-action="supprimerQuestion" data-param="${question.id}" title="Supprimer">🗑️</button>
+                <button class="btn-icon" data-action="supprimerQuestion" data-param="${question.id}" title="Supprimer" aria-label="Supprimer"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>
             </div>
         </div>
     `;
