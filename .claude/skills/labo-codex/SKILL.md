@@ -243,7 +243,6 @@ L'application supporte 4 familles. Les modules de `js/pratiques/` se comptent pa
 
 ### Fichiers pratiques (infrastructure)
 ```
-js/pratiques/pratique-interface.js          # Interface commune IPratique
 js/pratiques/pratique-configurable.js       # Configuration générique
 js/pratiques/pratique-registre.js           # Registre des pratiques disponibles
 js/pratiques/pratique-manager.js            # Gestion de la pratique active

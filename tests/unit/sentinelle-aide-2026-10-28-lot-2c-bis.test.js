@@ -263,7 +263,11 @@ describe('#1152 lot 2c bis · ce que les entrées affirment, lu dans le code', (
         // ↻ 27 nov. 2026 (fiche 7 du lot « Suivi », texte de Grégoire) : la parenthèse du seuil de défi nomme le seuil de
         // maîtrise de l'échelle, son point de départ ; elle seule est admise, l'ancien sens reste refusé.
         // ↻ 1.278 (16 déc. 2026) : réglage retiré ; la seule mention admise devient « sous le seuil de maîtrise de ton échelle ».
-        expect(t.split('sous le seuil de maîtrise de ton échelle').join('')).not.toMatch(/organiser, être rigoureux|seuil de maîtrise|prof de chimie/);
+        // ↻ 1.280, lot 3 (17 déc. 2026) : la phrase M3, validée mot pour mot par Grégoire, dit aussi « sous le seuil de
+        // maîtrise » (le même seuil, sans le redire « de ton échelle ») ; elle seule s'ajoute à ce qui est admis.
+        const M3 = 'Quand un même critère reste sous le seuil de maîtrise plusieurs productions de suite, la cible nomme ce critère.';
+        expect(t.split(M3).length - 1, 'la phrase M3 est dans l\'entrée, une fois').toBe(1);
+        expect(t.split(M3).join('').split('sous le seuil de maîtrise de ton échelle').join('')).not.toMatch(/organiser, être rigoureux|seuil de maîtrise|prof de chimie/);
     });
 
     it('profil : les paliers du badge et le rappel « Mobilisation » lisent les trois champs (décision du 30 oct. 2026)', () => {

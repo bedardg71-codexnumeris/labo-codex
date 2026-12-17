@@ -110,6 +110,9 @@ const VOCABULAIRES = {
         videAide: 'Clique sur «Planifier une intervention» pour commencer.',
         introuvable: 'Intervention non trouvée.',
         supprimer: 'Supprimer cette intervention ?',
+        // 1.280, lot 3 (texte M1, validé par Grégoire le 17 déc. 2026) : la question quand l'intervention compense au
+        // moins une absence (#978) ; la supprimer retire ses compensations.
+        supprimerAvecCompensations: 'Supprimer cette intervention ? Les absences qu\'elle compense redeviendront des absences.',
         // Lot E3 (D3, 28 sept. 2026) : créer ou modifier ; mots proposés à Grégoire.
         creer: 'Créer l\'intervention',
         modifier: 'Modifier l\'intervention',
@@ -1849,11 +1852,24 @@ function initialiserModuleInterventions() {
    WRAPPERS DELEGATION (Phase 5)
    =============================== */
 
+/**
+ * La question posée avant de supprimer (1.280, lot 3) : celle du vocabulaire de la vue ; quand l'intervention compense au
+ * moins une absence (#978, `compensationsDeLIntervention`), elle dit aussi ce que la suppression emporte. Lecture seule.
+ * @param {string} interventionId
+ * @returns {string}
+ */
+function questionDeSuppression(interventionId) {
+    const mots = V();
+    const compensations = (typeof window.compensationsDeLIntervention === 'function')
+        ? window.compensationsDeLIntervention(interventionId) : [];
+    return (compensations.length > 0 && mots.supprimerAvecCompensations) || mots.supprimer;
+}
+
 /** Supprimer intervention avec confirmation + rafraichir liste */
 async function supprimerInterventionEtRafraichir(interventionId) {
     // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression(_enVueRencontres() ? 'rencontre' : 'intervention'))) return;
-    if (confirm(V().supprimer)) {
+    if (confirm(questionDeSuppression(interventionId))) {
         supprimerIntervention(interventionId);
         afficherListeInterventions();
     }
@@ -1886,6 +1902,7 @@ window.initialiserModuleInterventions = initialiserModuleInterventions;
 window.formaterDateLisible = formaterDateLisible;
 window.genererBadgeStatut = genererBadgeStatut;
 window.supprimerInterventionEtRafraichir = supprimerInterventionEtRafraichir;
+window.questionDeSuppressionIntervention = questionDeSuppression;   // 1.280, lot 3 : lue par le banc
 window.interventionsDuContexteActif = interventionsDuContexteActif;
 window.definirVocabulaireInterventions = definirVocabulaireInterventions;
 window.afficherAnalyseTempsReel = afficherAnalyseTempsReel;

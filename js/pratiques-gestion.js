@@ -2655,6 +2655,38 @@ function choisirSortNonRemisMat() {
 }
 
 /**
+ * 1.280, lot 3 (suite de #1353, supposition S-N4 du lot N) — CHANGER LA RÈGLE DU NON-REMIS QUAND DES RÉSULTATS EXISTENT
+ * recalcule des notes : avant d'écrire, l'écran le dit et demande une confirmation, sur le patron de la règle du niveau
+ * retenu (`confirmerRegleRetenuMat`). La question ne se pose que si la règle cochée diffère de celle que le calcul lit
+ * (`sortNonRemisDeLaPratique`) ET que la pratique a au moins une évaluation (`inscriptionFigeeMat`, le verrou de la fiche).
+ * « Annuler » n'écrit rien et recoche la règle enregistrée. Textes M2, validés par Grégoire le 17 déc. 2026 ; le titre de
+ * la fenêtre reprend celui du bloc (« Un travail non remis »).
+ * @param {string} typeCanon - la famille que montre le menu
+ * @returns {Promise<boolean>} true pour écrire
+ */
+const TEXTES_CONFIRMER_NON_REMIS_MAT = Object.freeze({
+    titre: 'Un travail non remis',
+    message: 'Changer cette règle recalcule la note des élèves qui ont un travail non remis.',
+    changer: 'Changer',
+    annuler: 'Annuler'
+});
+async function confirmerSortNonRemisMat(typeCanon) {
+    const groupe = document.getElementById('mat-sort-non-remis');
+    if (!groupe || groupe.getAttribute('data-choisi') !== '1' || typeof window.sortNonRemisDeLaPratique !== 'function') return true;
+    const enregistree = _pratiqueEnregistreeMat();
+    if (!enregistree) return true;
+    const actuelle = window.sortNonRemisDeLaPratique(enregistree.configuration || enregistree.config || null, typeCanon);
+    const choix = document.querySelector('input[name="mat-sort-non-remis"]:checked')?.value || null;
+    if (!actuelle || !choix || choix === actuelle || !inscriptionFigeeMat(enregistree)) return true;
+    const T = TEXTES_CONFIRMER_NON_REMIS_MAT;
+    const oui = (window.uiDialogues && typeof window.uiDialogues.confirmerAction === 'function')
+        ? !!(await window.uiDialogues.confirmerAction({ titre: T.titre, message: T.message, texteConfirmer: T.changer, texteAnnuler: T.annuler }))
+        : confirm(T.message);
+    if (!oui) poserSortNonRemisMat(enregistree, typeCanon);
+    return oui;
+}
+
+/**
  * Les questions posées AVANT d'écrire, selon la famille (sorties de `sauvegarderConfigPratiqueMat` le 30 nov. 2026, telles
  * quelles pour la dénotation). Rend false pour ne rien écrire.
  * - Dénotation (#717, 2c ; lot N6) : zéro cible ne s'enregistre pas ; retirer une cible cochée change la note. « Annuler »
@@ -2665,6 +2697,7 @@ function choisirSortNonRemisMat() {
  * @returns {Promise<boolean>}
  */
 async function questionsAvantDEcrireMat(typeCanon) {
+    if (!(await confirmerSortNonRemisMat(typeCanon))) return false;   // 1.280, lot 3 : cumulative seulement (le registre)
     if (typeCanon === 'cibles') return confirmerRegleRetenuMat();
     if (typeCanon !== 'denotation') return true;
     const enregistree = (db.getSync(cle('pratiquesConfigurables'), null) || []).find(p => p.id === pratiqueEnEditionMateriel);

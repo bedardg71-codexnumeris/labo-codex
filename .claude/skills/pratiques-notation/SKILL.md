@@ -555,8 +555,8 @@ pratique non calculable n'empêche pas les autres de calculer).
 | `_obtenirConfigPortfolioCalcul` | `profil-etudiant-actions.js` | non | lit la config portfolio |
 | `_diagnostiquerNoteNonCalculable` | `profil-etudiant-actions.js` | non | message d'erreur précis |
 
-Infrastructure : `pratique-interface.js` (contrat `IPratique`), `pratique-configurable.js`,
-`pratique-registre.js`, `pratique-manager.js`, `pratiques-predefines.js`.
+Infrastructure : `pratique-configurable.js`, `pratique-registre.js` (le contrat `IPratique` y est
+exigé à l'enregistrement, `methodesRequises` ; `pratique-interface.js` retiré à la 1.280), `pratique-manager.js`, `pratiques-predefines.js`.
 
 ---
 

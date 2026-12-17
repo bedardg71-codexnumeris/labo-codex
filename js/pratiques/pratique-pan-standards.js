@@ -810,7 +810,9 @@ class PratiquePANStandards {
      * @returns {Object} { forces[], defis[], principaleForce, principalDefi }
      */
     _diagnostiquerForcesChallenges(moyennes) {
-        // Utiliser seuil configurable (défaut 70%, `SEUILS_PAR_DEFAUT`)
+        // 1.280, lot 3 (17 déc. 2026) : ce seuil n'est plus un réglage. Depuis la 1.278, `obtenirSeuil('defiSpecifique')`
+        // rend le seuil de maîtrise de l'échelle (`seuilDeDefi`, interpretation-config.js ; 70 % sans seuil de maîtrise),
+        // le même que lit l'IPB. Le nom du chemin est resté ; aucune valeur enregistrée n'est lue.
         // #555 lot 2 (28 août 2026) — repli `|| 0.75` retiré : il contredisait la
         // source (0,70) et `_obtenirSeuil` garantit déjà une valeur. Le « défaut
         // 75% » de la ligne ci-dessus datait du même malentendu : corrigé aussi,

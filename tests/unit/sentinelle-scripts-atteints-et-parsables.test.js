@@ -44,11 +44,9 @@ import { transformSync } from 'esbuild';
 // et c'est un break-test resté VERT qui l'a dit.
 //
 // ▣ LE PÉRIMÈTRE DE CE SENS EST LA LISTE DE index.html, pas le dossier `js/`.
-// C'est ce que l'app charge réellement, donc ce dont la panne se voit. Le
-// dossier contient aussi un fichier de DOCUMENTATION jamais servi
-// (`pratique-interface.js` décrit le contrat IPratique et porte un `export {}`
-// au fond d'une IIFE, illégal en script comme en module) : le compiler ferait
-// rougir la suite pour un fichier qui n'atteint jamais un navigateur.
+// C'est ce que l'app charge réellement, donc ce dont la panne se voit. (Jusqu'à
+// la 1.280, le dossier contenait aussi un fichier de DOCUMENTATION jamais servi,
+// `pratique-interface.js`, illégal en script comme en module : il est retiré.)
 // ═══════════════════════════════════════════════════════════════════════════
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -123,14 +121,13 @@ describe('plancher — tout script chargé par index.html se compile', () => {
 // ▣ HORS PÉRIMÈTRE, PAR DOSSIER : `js/_archives/` — du code retiré, conservé
 // pour mémoire, qu'aucune page ne doit charger.
 //
-// ▣ UNE SEULE EXCEPTION NOMMÉE, et elle doit le rester (garde plus bas) :
-// `js/pratiques/pratique-interface.js`, documentation du contrat IPratique,
-// jamais servie — son `export {}` est illégal en script classique (voir le
-// sens 1). Si un deuxième fichier réclame une exception, ne l'ajoute pas :
-// c'est la règle d'« atteint » qui est trop étroite, ou c'est un vrai défaut.
+// ▣ AUCUNE EXCEPTION NOMMÉE (1.280, lot 3, 17 déc. 2026). La seule qu'il y ait
+// eu, `js/pratiques/pratique-interface.js` (documentation du contrat IPratique,
+// jamais servie), est retirée avec son fichier. Si un fichier réclame une
+// exception, ne l'ajoute pas : c'est la règle d'« atteint » qui est trop
+// étroite, ou c'est un vrai défaut.
 
 const DOSSIER_HORS_PERIMETRE = 'js/_archives/';
-const EXCEPTION_DOCUMENTATION = 'js/pratiques/pratique-interface.js';
 
 /** Tous les `.js` sous `js/`, en chemins « js/… » à barres obliques, hors archives. */
 function fichiersDuDisque() {
@@ -141,14 +138,9 @@ function fichiersDuDisque() {
 }
 
 const fichiers = fichiersDuDisque();
-const estExclu = (f) => f === EXCEPTION_DOCUMENTATION;
-const exclus = fichiers.filter(estExclu);
-const aVerifier = fichiers.filter((f) => !estExclu(f));
+const aVerifier = fichiers;
 
-/**
- * Chemin nommé → fichiers `js/` dont le CODE le cite en littéral. L'exception
- * n'est pas une source : elle n'est jamais exécutée, ses chaînes ne chargent rien.
- */
+/** Chemin nommé → fichiers `js/` dont le CODE le cite en littéral. */
 function nommesDansLeCode() {
     const nommesPar = new Map();
     // Littéral entre ", ' ou ` sur une ligne. Sur la sortie d'esbuild il n'y a
@@ -183,13 +175,11 @@ describe('plancher — tout fichier js/ du disque est atteint par quelque chose 
         expect(fichiers).toContain('js/config.js');
     });
 
-    it("l'exception unique ne couvre qu'un fichier, et il est encore inatteint", () => {
-        // Élargir l'exception (à un dossier, à un motif) laisserait passer un
-        // vrai oubli à côté d'elle. Et une exception devenue inutile — le
-        // fichier chargé un jour, ou supprimé — doit partir, pas rester là
-        // à excuser le prochain.
-        expect(exclus).toEqual([EXCEPTION_DOCUMENTATION]);
-        expect(estAtteint(EXCEPTION_DOCUMENTATION)).toBe(false);
+    it("l'ancienne exception est partie avec son fichier : tout le disque est vérifié", () => {
+        // L'exception devenue inutile est partie, comme ce banc le demandait
+        // (« le fichier chargé un jour, ou supprimé »). Elle ne revient pas.
+        expect(existsSync(path.join(racineProjet, 'js', 'pratiques', 'pratique-interface.js'))).toBe(false);
+        expect(aVerifier).toEqual(fichiers);
     });
 
     it.each(aVerifier)('%s est atteint', (f) => {

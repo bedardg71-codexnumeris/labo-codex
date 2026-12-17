@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 import * as acorn from 'acorn';
 
 /** Fichiers qui portent l'extension .js sans être du JavaScript : exclus, et nommés. */
-export const NON_ANALYSABLES_ATTENDUS = ['js/pratiques/pratique-interface.js'];
+export const NON_ANALYSABLES_ATTENDUS = [];   // 1.280, lot 3 : pratique-interface.js, le seul, est retiré
 
 /** Fichiers de données, hors de la règle de taille (mesurés quand même). */
 export const FICHIERS_DE_DONNEES = ['js/changelog-data.js', 'js/pack-demo-10.js'];
