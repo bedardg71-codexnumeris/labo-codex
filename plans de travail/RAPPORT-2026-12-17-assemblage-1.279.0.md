@@ -86,3 +86,37 @@ Rien n'est parti. `origin/main` reste à `a1e4b9d` (1.278.0). La branche d'assem
 4. Base attendue : les 21 rouges de la 1.278.
 
 Relevés hors dépôt : `~/Library/Caches/labo-codex-verdict/assemblage-1.279.0/` (`balayage.tsv`, `balayage.txt`, `journaux/`, `vitest.log`, `lot-2-avant-retouche.log`).
+
+---
+
+# FINAL, 17 déc. 2026, 15 h (Toronto) : verdict WebKit VERT sur `cd25b37d7`, 1.279.0 sur `main` et en ligne
+
+**En une ligne** : le verdict complet est vert au premier passage, sans rouge hors base ni hors délégation ; `main` a avancé en rapide sur `cd25b37d7` avec l'accord de Grégoire (« oui », fil du projet, 14 h 51) ; Netlify publie ce sha et `version.json` servi dit 1.279.0.
+
+## F1. Reprise (11 h 53)
+
+Mac redémarré par Grégoire (« le Mac est redémarré », 11 h 52). Sommet local = `origin/assemblage/1.279.0-2026-12-17` = `cd25b37d7` ; `origin/main` = `a1e4b9d`. Secteur, 86 % de mémoire libre ; charge à 177, attente de 4 min sous 6. Ni Vitest ni le balayage rejoués.
+
+## F2. Verdict complet sous WebKit, de 11 h 57 à 14 h 38
+
+40 demi-morceaux sur 40, un à la fois, sous `caffeinate -i`, par la commande directe (`verdict-pas-a-pas.mjs … jouer <k> 20 <a|b>`), gardes vérifiées avant chacun. Aucun demi-morceau coupé ; le plus long, 16a (`nous-faisons-recevoir`), 533 s. Mémoire libre entre 81 et 86 % du début à la fin : le verdict n'a pas coûté la mémoire que le balayage un à un avait coûtée le matin. `nous-faisons-evaluer` joué en dernier (14a, 262 s).
+
+**Jugement (`juger 20`), code 0** : 2 246 essais, **2 195 verts, 29 verts au second essai, 22 rouges tous connus de la base, 0 neuf**, 67 sautés. Jeton écrit pour `cd25b37d`.
+
+Rouges (22, tous à `echecsConnus`) : `accueil-epure` (pied de page), `aide-lot-2c-bis-1152`, `demo-deja-ouverte-troisieme-groupe` (2), `groupe-nomme-son-cours-872b`, `je-regarde-commentaires` (2), `je-regarde-lire-ta-classe` (2), `je-regarde-recevoir` (2), `lot-a-anonymisation-enregistre`, `nous-faisons-recevoir` (2), `palette-evaluation-compacte`, `parcours-8-commentaires`, `perspective-coins`, `pied-de-page-et-assistance` (4), `profil-942-lecon-manquee`. Un de plus qu'à la 1.278 : le second format de `demo-deja-ouverte-troisieme-groupe`, connu de la base, qui passait hier au second essai.
+
+Verts au second essai situés hors base par le relevé de session, non rejoués sur `main` : `comptes-erreurs-stock-1142`, `texte-troue-reperes-enonces`, `evaluation-911-relire-sans-copie`, `je-regarde-evaluer` (B, 820 × 1180), `demo-depuis-la-vue-ortho`, `evaluer-868-avec-ou-sans-copie`. Le jugement ne les compte pas comme des échecs.
+
+Le banc retouché au § 4 (`tampons-observation-lot-2-observer`) est vert dans le verdict. Aucun autre cas de délégation.
+
+## F3. Mise en ligne (14 h 52)
+
+- `git push origin assemblage/1.279.0-2026-12-17:main` : avance rapide `a1e4b9de2..cd25b37d7`, sans force.
+- Netlify `6b243d9acf378db5a63bba63`, production, `commit_ref` `cd25b37d7`, publié à 14 h 53. `version.json` servi par le permalien : `{"build":"1217-0952","beta":"1.279.0"}`. Sept fichiers servis comparés au commit, identiques (`index.html`, `styles.css`, `js/changelog-data.js`, `js/saisie-presences.js`, `js/travaux-outils.js`, `js/profil-etudiant-calculs.js`, `js/tableau-cibles.js`).
+- Demandes 159 à 163 : GitHub les marque toutes fusionnées ; rien à commenter ni à fermer.
+
+## F4. Ce qui reste
+
+- **Supposition à confirmer par Grégoire** (§ 4) : l'historique d'observation montre encore le dessin d'un tampon retiré. S'il voulait le nom seul, c'est le code du lot T qui se reprend.
+- Les trois bancs non joués au balayage sont passés dans le verdict (`nous-faisons-recevoir` rouge connu, les deux `nous-faisons-evaluer*` verts).
+- Les arbres `../labo-codex-1.269.0` et `../labo-codex-1.271.1` restent en place (branches hors assemblage).

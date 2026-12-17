@@ -7,6 +7,18 @@
 
 ---
 
+## 17 DÉC. 2026, 15 H (Claude Code) : **1.279.0 SUR `main` ET EN LIGNE (CINQ DEMANDES, 159 À 163)** — verdict WebKit complet du Mac VERT sur `cd25b37d7`, au premier passage
+
+Mandat : `plans de travail/MANDAT-2026-12-17-assemblage-1.279.0.md` (accords de Grégoire : carte « Oui, en ligne si vert », 9 h 59 ; « oui » à la question de mise en ligne, fil du projet, 14 h 51). **Aucun travail en avance : `assemblage/1.279.0-2026-12-17` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-17-assemblage-1.279.0.md` (première partie, puis le FINAL en fin de fichier).
+
+- **Contenu** : demandes 159 à 163 (IPB lu critère par critère ; légende des palettes Codes et Tampons sous la barre de titre ; #1353, le non-remis d'une cumulative dans la fiche de la pratique ; #978, une intervention « Terminée » compte pour une absence choisie ; lot T, un tampon supprimé n'est plus effacé et se fige à l'export du PDF). GitHub les marque toutes fusionnées.
+- **Bancs** : Vitest 14 724 / 14 724. Balayage un à un : 286 bancs sur 289 (arrêt par la garde de mémoire sur `nous-faisons-recevoir`). Verdict sur `cd25b37d7`, code 0 : 2 246 essais, 2 195 verts, 29 au second essai, 22 rouges tous connus, 0 neuf, 67 sautés. Un banc retouché sur le Mac (règle 18.2), aucun fichier servi changé : `tampons-observation-lot-2-observer` attendait le nom seul d'un tampon supprimé dans l'historique ; avec le lot T, le dessin reste.
+- **En ligne** : Netlify `6b243d9acf378db5a63bba63`, production, `commit_ref` `cd25b37d7`, `version.json` 1.279.0 (build 1217-0952) ; sept fichiers servis comparés au commit, identiques.
+- **Leçons** : (1) deux redémarrages et un seul passage : le balayage un à un a coûté 40 points de mémoire (86 → 45 %), le verdict par demi-morceaux aucun (81 à 86 %). (2) Sur un nouveau sommet, `serie.sh` lit l'état de l'ancien et dit « 40 / 40 » : jouer d'abord 1a par la commande directe. (3) Un lot qui cesse d'effacer une donnée fait rougir les voisins qui affirmaient l'effacement : le lot T avait joué les lots 1 et 3 des tampons d'observation, pas le lot 2.
+- **Reste** : **supposition à confirmer par Grégoire** : l'historique d'observation montre encore le dessin d'un tampon retiré (retouche du banc, rapport § 4) ; s'il voulait le nom seul, c'est le code du lot T qui se reprend. Six essais hors base ne passent qu'au second essai, non rejoués sur `main` (rapport, § F2).
+
+---
+
 ## 16 DÉC. 2026, 23 H 55 (Claude Code) : **1.278.0 SUR `main` ET EN LIGNE (DIX DEMANDES, 149 À 158)** — verdict WebKit complet du Mac VERT sur `a123d01c5`, au troisième passage
 
 Mandat : `plans de travail/MANDAT-2026-12-16-assemblage-1.278.0.md` (accords de Grégoire : « Oui, en ligne si vert » ; « e et mettre main à jour si le verdict est vert. », 15 h 38). **Aucun travail en avance : `assemblage/1.278.0-2026-12-16` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-16-assemblage-1.278.0.md` (les arrêts, les deux passages rouges, puis le FINAL en fin de fichier).
