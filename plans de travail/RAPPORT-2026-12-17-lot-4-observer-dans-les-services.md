@@ -31,7 +31,11 @@ champs existants de valeurs que le formulaire du dossier n'écrivait pas : `orig
 `criteres[].respecte: false`. Schéma mis à jour : `docs/orthopedagogie/SCHEMA-dossiers-service.md`. Les observations déjà
 écrites chez les gens ne changent pas et se lisent comme avant.
 
-## 3. Ce que j'ai supposé (à confirmer)
+## 3. Ce que j'ai supposé
+
+CONFIRMÉ tel quel par Grégoire le 17 déc. 2026, 18 h 18 (Toronto), S1 à S7 : « C'est surtout avec l'usage qu'en feront
+les enseignants cet hiver que nous saurons si nous avons des ajustements à faire. Mais pour l'instant, c'est un très bon
+point de départ. » À revoir donc à l'usage, cet hiver, pas avant.
 
 - **S1 et S2 du cadrage**, codées telles quelles : aucun niveau à Observer ; « Conversation » dite en un mot.
 - **S3. Un dossier sauté n'apparaît pas du tout** dans le carrousel ; l'écran du choix dit seulement combien le sont
@@ -88,5 +92,5 @@ retirée : 1 rouge ; 7. vrai nom en anonymisation : 3 rouges.
 ## 7. Pour l'assemblage
 
 - Rejouer le banc d'intégration neuf sur WebKit ; essai iPad d'une main (cibles de 44 px mesurées sur Chromium seulement).
-- O1 à O30 sont validés (17 déc., 18 h 16). Restent à confirmer : les suppositions du § 3 et la ligne des Nouvelles, au bas du fichier des textes.
+- O1 à O30 sont validés (17 déc., 18 h 16). Les suppositions du § 3 sont confirmées (18 h 18). Reste la ligne des Nouvelles, au bas du fichier des textes.
 - Aucun rouge attendu de ce lot (aucun pack de démo touché).
