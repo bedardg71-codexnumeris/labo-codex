@@ -479,6 +479,20 @@
         return { episode: neuf, ouvert: true, rouvert: false };
     }
 
+    /**
+     * QUI DÉFILE À « OBSERVER » (17 déc. 2026, lot 4 de la 1.280 ; décisions de Grégoire du 17 déc., questions A et C).
+     * Tous les dossiers du service, dans leur ordre. Sans calage (les services adaptés), un dossier SANS épisode en cours
+     * est SAUTÉ : pour l'observer, on rouvre d'abord son suivi. Avec un calage (le centre d'aide), l'épisode suit le
+     * trimestre et l'écriture l'ouvre : personne n'est sauté. Lecture seule.
+     * @returns {{defilent:Array<Object>, sautes:number}}
+     */
+    function dossiersAObserver(service, calage) {
+        const dossiers = ((service && service.dossiers) || []).filter(d => d && d.id);
+        if (calageValide(calage)) return { defilent: dossiers, sautes: 0 };
+        const defilent = dossiers.filter(d => !!episodeOuvert(d));
+        return { defilent, sautes: dossiers.length - defilent.length };
+    }
+
     /* ------------------------------------------------------------------ Centre d'aide : les cours des élèves (lot C, fonctions pures) */
 
     /** La courte liste des cours des élèves que le service définit : [{ id, nom }]. Absente : vide. */
@@ -1559,7 +1573,7 @@
         enregistrerEchelle, enregistrerProcessus, ouvrirDossier, inscrireSeance, inscrireObservation, annulerObservation,
         fermerEpisode, rouvrirEpisode, ouvrirEpisode, ajouterIntervention, terminerIntervention, reprendreIntervention, rattacherSeance,
         // Centre d'aide (lots C et D, 10 déc. 2026)
-        episodeDuTrimestre, episodeCourant, finCalee, calerSurTrimestre, coursElevesDe, nomDuCoursEleve, motifsRefusCoursEleve,
+        episodeDuTrimestre, episodeCourant, finCalee, calerSurTrimestre, dossiersAObserver, coursElevesDe, nomDuCoursEleve, motifsRefusCoursEleve,
         besoinsSaisis, besoinsDeLIntervention, enregistrerCoursEleve, poserCoursEleve,
         // Lot 4 (10 déc. 2026) : les codes d'une copie, le diagnostic erreurs-mots
         LONGUEUR_CODE_COPIE, LONGUEUR_NOM_CODE, LONGUEUR_FAMILLE, LONGUEUR_REMARQUE_RELEVE, SEUIL_DEPART, SEUIL_MAX, MOTS_MAX, COMPTE_MAX,

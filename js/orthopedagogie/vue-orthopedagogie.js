@@ -242,7 +242,31 @@
         parCode: 'Par code',                                                                         // T246
         parFamille: 'Par famille',                                                                   // T247
         foisCode: (n) => (n === 0 ? 'aucune' : n === 1 ? '1 fois' : `${n} fois`),                    // T248
-        diagnosticLibelle: 'Rapport erreurs-mots'                                                    // T249
+        diagnosticLibelle: 'Rapport erreurs-mots',                                                   // T249
+        // ===== « Observer » dans la vue du service (17 déc. 2026, lot 4 de la 1.280). PROPOSÉS : O1 à O18
+        // (plans de travail/TEXTES-2026-12-17-observer-dans-les-services.md).
+        observer: 'Observer',                                                                        // O1
+        observerAide: 'Passe d\'un dossier à l\'autre pour noter ce que tu vois ou ce qu\'on te dit, sans séance et sans niveau.',   // O2
+        observerPersonne: 'Aucun dossier n\'a d\'épisode de service en cours. Ouvre ou rouvre d\'abord un épisode dans le dossier de l\'élève.',   // O3
+        origineConversation: 'Conversation',                                                         // O4
+        tamponsDeLaTrace: (noms) => `Tampons : ${noms.join(', ')}`,                                  // O5
+        critereNonRespecte: (texte) => `${texte} (non respecté)`,                                    // O6
+        // Les mots que l'écran Observer (js/observation-cibles.js) prend à la place des siens dans un service.
+        motsObserver: Object.freeze({
+            intro: 'Choisis un processus. Tu passes ensuite d’un dossier à l’autre : coche ce que tu vois, écris une note brève si tu veux.',   // O7
+            cible: 'Le processus',                                                                   // O8
+            choisisCible: 'Choisis un processus.',                                                   // O9
+            changerCible: 'Changer de processus',                                                    // O10
+            toutLeGroupe: (n) => `Tous les dossiers ouverts (${n})`,                                 // O11
+            quelques: 'Quelques élèves',                                                             // O12
+            choisisQuelquun: 'Garde au moins un·e élève.',                                           // O13
+            carrousel: 'Les élèves',                                                                 // O14
+            conversationAide: 'Ce que l’élève t’a dit, plutôt que ce que tu l’as vu·e faire.',       // O15
+            sansCritere: 'Ce processus n’a pas de critère : écris ce que tu observes.',              // O16
+            fin: (vus, n) => `${vus} sur ${n} ${n > 1 ? 'élèves vu·es' : 'élève vu·e'} aujourd’hui pour ce processus. Touche un nom pour revenir à quelqu’un.`,   // O17
+            sautes: (n) => (n === 1 ? '1 dossier sans épisode de service en cours ne défile pas : ouvre ou rouvre d’abord son épisode.'
+                : `${n} dossiers sans épisode de service en cours ne défilent pas : ouvre ou rouvre d’abord leur épisode.`)   // O18
+        })
     });
 
     /**
@@ -290,7 +314,23 @@
         faitAnnulationRencontre: 'Rencontre annulée : le bilan ne la compte plus.',                  // R11
         sansNomRencontre: 'Sans nom',                                                                // R12
         nomMasque: 'Nom masqué',                                                                     // R13
-        aucuneRencontre: 'Aucune rencontre ponctuelle ce trimestre.'                                 // R14
+        aucuneRencontre: 'Aucune rencontre ponctuelle ce trimestre.',                                // R14
+        // « Observer » au centre d'aide (17 déc. 2026, lot 4 de la 1.280), PROPOSÉS : O19 à O30. L'épisode y suit le
+        // trimestre : aucun dossier n'est sauté tant qu'un trimestre est actif (O3 et O18 ne s'y disent que sans trimestre).
+        observerPersonne: 'Aucun trimestre n\'est actif et aucun dossier n\'a de suivi en cours : il n\'y a personne à observer.',   // O19
+        motsObserver: Object.freeze(Object.assign({}, MOTS.motsObserver, {
+            intro: 'Choisis un besoin. Tu passes ensuite d’un dossier à l’autre : coche ce que tu vois, écris une note brève si tu veux.',   // O20
+            cible: 'Le besoin',                                                                      // O21
+            choisisCible: 'Choisis un besoin.',                                                      // O22
+            changerCible: 'Changer de besoin',                                                       // O23
+            quelques: 'Quelques étudiant·es',                                                        // O24
+            choisisQuelquun: 'Garde au moins un·e étudiant·e.',                                      // O25
+            carrousel: 'Les étudiant·es',                                                            // O26
+            conversationAide: 'Ce que l’étudiant·e t’a dit, plutôt que ce que tu l’as vu·e faire.',  // O27
+            sansCritere: 'Ce besoin n’a pas de critère : écris ce que tu observes.',                 // O28
+            fin: (vus, n) => `${vus} sur ${n} ${n > 1 ? 'étudiant·es vu·es' : 'étudiant·e vu·e'} aujourd’hui pour ce besoin. Touche un nom pour revenir à quelqu’un.`,   // O29
+            sautes: (n) => (n === 1 ? '1 dossier sans suivi en cours ne défile pas.' : `${n} dossiers sans suivi en cours ne défilent pas.`)   // O30
+        }))
     }));
 
     /** Les refus du magasin, redits dans les mots du centre d'aide (C68 à C71). Les autres se disent tels quels. */
@@ -459,8 +499,12 @@
             </li>`;
         }).join('');
         const ponctuelles = _rencontresHTML(range);
+        // « Observer » (17 déc. 2026, lot 4 de la 1.280) : la porte, au-dessus de la liste, dès qu'un dossier existe.
+        const porte = (dossiers.length && window.ObservationCibles) ? `<div class="ortho-observer" id="ortho-porte-observer">
+                <button type="button" class="btn btn-secondaire" id="ortho-btn-observer" data-action="VueOrthopedagogie.observer">${esc(M().observer)}</button>
+                <span class="ortho-aide">${esc(M().observerAide)}</span></div>` : '';
         if (!dossiers.length && !sans.length) return `<p class="ortho-intro">${esc(M().introDossiers)}</p><p class="ortho-vide">${esc(M().aucunEleve)}</p>${ponctuelles}`;
-        return `<p class="ortho-intro">${esc(M().introDossiers)}</p>
+        return `<p class="ortho-intro">${esc(M().introDossiers)}</p>${porte}
             ${dossiers.length ? `<section class="ortho-bloc" aria-labelledby="ortho-t-ouverts"><h3 id="ortho-t-ouverts" class="ortho-sous-titre">${esc(M().titreOuverts)}</h3><ul class="ortho-liste" id="ortho-dossiers-ouverts">${ouverts}</ul></section>` : ''}
             ${sans.length ? `<section class="ortho-bloc" aria-labelledby="ortho-t-sans"><h3 id="ortho-t-sans" class="ortho-sous-titre">${esc(M().titreSansDossier)}</h3><ul class="ortho-liste" id="ortho-eleves-sans-dossier">${aOuvrir}</ul></section>` : ''}
             ${ponctuelles}`;
@@ -538,6 +582,23 @@
         return annulable ? `<span class="ortho-trace-gestes"><button type="button" class="ortho-lien" data-action="VueOrthopedagogie.demanderAnnulation" data-param="${esc(id)}">${esc(M().annuler)}</button></span>` : '';
     }
 
+    /**
+     * Ce qu'une trace porte depuis « Observer » dans le service (17 déc. 2026, lot 4 de la 1.280), en plus de ce que le
+     * formulaire du dossier écrit : ses critères « non respecté » (le formulaire ne coche que des critères respectés),
+     * son origine en un mot quand c'est une conversation (S2 ; une observation, la règle d'avant, ne dit rien), et les
+     * noms de ses tampons. Une trace d'avant n'a rien de tout cela : elle se rend comme avant.
+     */
+    function _contenuObserveHTML(i) {
+        const IC = window.InscriptionsCibles;
+        const criteres = (i.criteres || []).filter(Boolean);
+        const respectes = criteres.filter(k => k.respecte === true).map(k => `<li>${esc(k.texte)}</li>`).join('')
+            + criteres.filter(k => k.respecte === false).map(k => `<li class="ortho-trace-critere-non">${esc(M().critereNonRespecte(k.texte))}</li>`).join('');
+        const origine = IC.lireOrigine(i) === IC.ORIGINES.CONVERSATION ? `<span class="ortho-trace-origine">${esc(M().origineConversation)}</span>` : '';
+        const noms = IC.lireTampons(i).map(x => String(x.nom || x.id));
+        const tampons = noms.length ? `<p class="ortho-trace-tampons">${esc(M().tamponsDeLaTrace(noms))}</p>` : '';
+        return { respectes, origine, tampons };
+    }
+
     /** Une trace : sa date, son niveau ou « Remarque », ses critères respectés, sa remarque ; annulée, elle est barrée. */
     function _traceHTML(t, echelle, options) {
         const o = options || {};
@@ -545,15 +606,15 @@
         const IC = window.InscriptionsCibles;
         const niveau = IC.lireNiveau(i.niveau);
         const annulee = !!t.annulation;
-        const respectes = (i.criteres || []).filter(k => k && k.respecte === true).map(k => `<li>${esc(k.texte)}</li>`).join('');
+        const { respectes, origine, tampons } = _contenuObserveHTML(i);
         const ou = (o.avecProcessus && t.cible) ? `<span class="ortho-trace-processus">${esc(t.cible.etiquette)}</span>` : '';
         const quand = o.sansDate ? '' : `<span class="ortho-trace-date">${esc(dateEnMots(i.date))}</span>`;
         const seance = (o.avecSeance && t.seance) ? `<span class="ortho-trace-seance">${esc(M().seanceDu(dateEnMots(t.seance.date)))}</span>` : '';
         const geste = _gesteDeTraceHTML(i.id, annulee, o.annulable);
         return `<li class="ortho-trace${annulee ? ' ortho-trace-annulee' : ''}" data-observation="${esc(i.id)}">
             <div class="ortho-trace-tete">${quand}${ou}
-                <span class="ortho-niveau${niveau === null ? ' ortho-niveau-remarque' : ''}">${esc(niveau === null ? M().remarque : DS().nomDuNiveau(echelle, niveau))}</span>${seance}${geste}</div>
-            ${i.noteBreve ? `<p class="ortho-trace-texte">${esc(i.noteBreve)}</p>` : ''}
+                <span class="ortho-niveau${niveau === null ? ' ortho-niveau-remarque' : ''}">${esc(niveau === null ? M().remarque : DS().nomDuNiveau(echelle, niveau))}</span>${origine}${seance}${geste}</div>
+            ${tampons}${i.noteBreve ? `<p class="ortho-trace-texte">${esc(i.noteBreve)}</p>` : ''}
             ${respectes ? `<ul class="ortho-trace-criteres">${respectes}</ul>` : ''}
         </li>`;
     }
@@ -1402,6 +1463,39 @@
         rendre();
     }
 
+    /* ---------- « Observer » : l'écran d'observation sur les dossiers du service (17 déc. 2026, lot 4 de la 1.280) ---------- */
+
+    /**
+     * Ouvre l'écran Observer (js/observation-cibles.js) en mode « service » : un processus du service, puis les dossiers
+     * un à un. Décisions de Grégoire (17 déc. 2026) : tous les dossiers ouverts défilent (A) ; les observations se font
+     * SANS séance, rangées dans l'épisode en cours à la date de la passe (B) ; un dossier sans épisode en cours est sauté
+     * (C). L'écriture passe par le magasin du service : rien ne va au trimestre. Sans processus ou sans personne à
+     * observer, la vue le DIT et rien ne s'ouvre.
+     * @param {HTMLElement} [geste] - le bouton touché
+     * @returns {HTMLElement|null} la fenêtre d'Observer, ou null
+     */
+    function observer(geste) {
+        const service = _service();
+        const OC = window.ObservationCibles;
+        if (!service || !service.coursId || !OC || !window.InscriptionsCibles) return null;
+        _suivreType();
+        const range = DS().lireService(service.coursId);
+        const refuser = (mot) => { _dire('erreur', mot); _focus = 'ortho-btn-observer'; rendre(); return null; };
+        const cibles = DS().processusDe(range);
+        if (!cibles.length) return refuser(M().aucunProcessus);
+        const calage = _calage();
+        const qui = DS().dossiersAObserver(range, calage);
+        if (!qui.defilent.length) return refuser(M().observerPersonne);
+        // `da` porte l'identité du DOSSIER (la règle du magasin, `versInscription`) ; le nom est celui de la vue, pseudonyme compris.
+        const etudiants = qui.defilent.map(d => ({ da: d.id, prenom: '', nom: nomDuDossier(d, range.dossiers.indexOf(d) + 1) }));
+        const magasin = DS().magasinObservations(service.coursId, null, calage);
+        _message = null; _formulaire = null; _annulation = null;
+        const retour = (geste && typeof geste.focus === 'function') ? geste : null;
+        return OC.ouvrir({ mode: 'service', ensemble: { id: range.ensemble.id }, cibles, etudiants, inscriptions: magasin.lire(), magasin,
+            mots: M().motsObserver, sautes: qui.sautes,
+            apresFermeture: (ecrit) => { if (ecrit && _hote) { _focus = 'ortho-btn-observer'; rendre(); } } }, retour);
+    }
+
     /** `seanceId` : la séance où l'observation se range ; absent (ou l'élément cliqué) : sans séance. */
     function ouvrirObservation(seanceId) {
         const id = (typeof seanceId === 'string' && seanceId) ? seanceId : null;
@@ -1701,7 +1795,7 @@
     window.VueOrthopedagogie = {
         MOTS, MOTS_CENTRE_AIDE, SANS_NIVEAU, ECRANS_REGLAGES, ECRANS_REGLAGES_CENTRE_AIDE, dateEnMots, elevesSansDossier, ongletDe, construireHTML, construireNavigationHTML, construireSousNavigationHTML,
         afficherDans, quitter, rendre, horsDeLaVue,
-        aller, semaine, relire, ouvrirDossier, ouvrirSeance, inscrireSeance, ouvrirObservation, choisirProcessus, inscrireObservation,
+        aller, semaine, relire, ouvrirDossier, observer, ouvrirSeance, inscrireSeance, ouvrirObservation, choisirProcessus, inscrireObservation,
         fermerFormulaire, demanderAnnulation, garder, confirmerAnnulation,
         ouvrirFermer, fermerEpisode, rouvrirEpisode, ouvrirNouvelEpisode, ouvrirEpisode,
         ouvrirIntervention, choisirSuggestion, ajouterIntervention, ouvrirTerminer, terminerIntervention, reprendreIntervention, rattacherSeance,

@@ -632,6 +632,38 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     font-size: 0.9rem;
 }
 
+/* « Observer » dans la vue du service (17 déc. 2026, lot 4 de la 1.280) : l'origine et les tampons d'une trace. */
+.ortho-trace-origine {
+    padding: 1px 8px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: 999px;
+    color: var(--texte-secondaire);
+    font-size: 0.85rem;
+}
+
+.ortho-trace-tampons {
+    margin: 6px 0 0;
+    color: var(--texte-secondaire);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.ortho-trace-annulee .ortho-trace-tampons {
+    text-decoration: line-through;
+}
+
+/* La porte « Observer », au-dessus de la liste des dossiers : le bouton, puis sa phrase. */
+.ortho-observer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+}
+
+.ortho-observer .btn {
+    min-height: 44px;
+}
+
 .ortho-trace-processus {
     font-weight: 600;
     color: var(--texte-principal);

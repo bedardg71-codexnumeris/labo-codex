@@ -187,15 +187,17 @@ deux différences : elle porte **`dossierId`** à la place de `da`, et **`seance
 | `echelleId` | texte ou `null` | L'échelle sur laquelle le niveau a été posé ; `null` pour une remarque. |
 | `date` | AAAA-MM-JJ | **Toujours.** Dans une séance : la date de la séance. Sans séance : celle que l'intervenant·e donne. |
 | `horodatage` | texte ISO | Le moment de l'écriture. |
-| `origine` | `'observation'` | |
+| `origine` | `'observation'` ou `'conversation'` | `'conversation'` : seulement depuis « Observer » dans la vue du service (17 déc. 2026, 1.280). Le formulaire du dossier écrit toujours `'observation'`. |
 | `noteBreve` | texte (600 au plus) | La remarque. |
-| `criteres` | liste de `{ id, texte, essentiel, respecte }` | L'état des critères du processus au moment de la pose ; `respecte` : `true` ou `null` (l'écran de ce lot ne pose pas `false`). |
-| `tampons` | liste | Vide dans ce lot. |
+| `criteres` | liste de `{ id, texte, essentiel, respecte }` | L'état des critères du processus au moment de la pose ; `respecte` : `true` ou `null` depuis le formulaire du dossier ; « Observer » (17 déc. 2026, 1.280) pose aussi `false` (« Non respecté »). |
+| `tampons` | liste | Vide depuis le formulaire du dossier. Depuis « Observer » (17 déc. 2026, 1.280) : la copie de chaque tampon d'observation retenu (`InscriptionsCibles.construireTampons`), jamais son image. |
 | `productionId` | `null` | Sans objet ici. |
 
 Une **annulation** : `{ id, type: 'annulation', inscriptionId, dossierId, ensembleId, cibleId, date, horodatage, raison }`.
 
-Une observation porte au moins un niveau, une remarque ou un critère coché (`InscriptionsCibles.motifsRefus`).
+Une observation porte au moins un niveau, une remarque, un critère renseigné ou un tampon (`InscriptionsCibles.motifsRefus`).
+
+**« Observer » dans la vue du service (17 déc. 2026, lot 4 de la 1.280)** n'ajoute AUCUN champ et ne change pas la version : il remplit `origine`, `tampons` et `criteres[].respecte` de valeurs que le formulaire du dossier n'écrivait pas. Ses observations sont toujours sans séance (`seanceId: null`, `episodeId` posé) et sans niveau (`niveau: null`).
 
 ## 2 bis. La version 2 : l'épisode d'une observation sans séance
 

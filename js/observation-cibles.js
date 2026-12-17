@@ -51,6 +51,22 @@
  *   · L'écriture est la même (`InscriptionsCibles.inscrire`, sans magasin) : `cibleId` = la clé du critère.
  *   · SANS `ctx.mode`, l'écran « Par standards » ne change pas d'un octet (banc B-NR).
  *
+ * LE MODE « SERVICE » (17 déc. 2026, lot 4 de la 1.280, « Observer dans les services » ; cadrage
+ * plans de travail/CADRAGE-2026-12-17-lot-4-observer-dans-les-services.md ; décision de Grégoire du 15 déc., 13 h 17 :
+ * « la pratique est inspirée de l'orthopédagogie et doit y être » ; questions A, B, C tranchées le 17 déc.).
+ * Mots PROPOSÉS : plans de travail/TEXTES-2026-12-17-observer-dans-les-services.md. La porte : la vue du service
+ * (js/orthopedagogie/vue-orthopedagogie.js, `observer`).
+ *   · `ouvrir(ctx)` reçoit `ctx.mode = 'service'`, l'ensemble du service, ses processus pour `ctx.cibles`, et pour
+ *     `ctx.etudiants` les DOSSIERS qui défilent (`da` y est l'identité du dossier, jamais un DA ; le nom est celui que la
+ *     vue montre, pseudonyme compris). `ctx.magasin` : le magasin du service (`DossiersService.magasinObservations`),
+ *     SANS séance. `ctx.mots` : les mots du service (« processus » ou « besoin », « élève » ou « étudiant·e »), qui
+ *     remplacent ceux du même nom. `ctx.sautes` : le nombre de dossiers sans épisode en cours, que l'écran DIT et ne fait
+ *     pas défiler (question C). `ctx.apresFermeture(ecrit)` : la vue se redessine.
+ *   · L'écran est celui de « Par standards » : les critères du processus (« Respecté », « Non respecté »), les tampons,
+ *     le texte bref, l'origine. Jamais de niveau (S1 : le niveau reste au formulaire du dossier).
+ *   · Un service n'a pas de feuille de présences : « absent aujourd'hui » n'y est jamais dit.
+ *   · L'écriture passe par `ctx.magasin` : rien ne s'écrit dans le trimestre.
+ *
  * Sécurité : tout nom, étiquette, critère passe par `echapperHtml` ; aucun handler inline (attribut `data-oc` et une
  * écoute posée sur la fenêtre). Sur iPad : des zones de 48 px, rien qui dépende d'un survol.
  */
@@ -117,6 +133,7 @@
         })
     });
     const MODE_CRITERES = 'criteres';
+    const MODE_SERVICE = 'service';
 
     const I = () => window.InscriptionsCibles;
     const T = () => window.TableauCibles;
@@ -202,8 +219,11 @@
     function _modeCriteres() { return !!_etat && _etat.ctx.mode === MODE_CRITERES; }
     /** Le mot de l'écran : celui du mode « critères » quand il en a un, sinon le mot commun. */
     function _mot(nom) {
-        return (_modeCriteres() && Object.prototype.hasOwnProperty.call(MOTS.criteres, nom)) ? MOTS.criteres[nom] : MOTS[nom];
+        const duMode = _modeCriteres() ? MOTS.criteres : (_modeService() ? (_etat.ctx.mots || null) : null);
+        return (duMode && Object.prototype.hasOwnProperty.call(duMode, nom)) ? duMode[nom] : MOTS[nom];
     }
+    /** Vrai dans la vue d'un service : on observe un processus, dossier par dossier (17 déc. 2026). */
+    function _modeService() { return !!_etat && _etat.ctx.mode === MODE_SERVICE; }
     function _defile() { return quiDefile(_etat.ctx.etudiants, _etat.groupeEntier, _etat.gardes); }
 
     function _fermerHTML() {
@@ -223,6 +243,9 @@
                 + `<span class="oc-tuile-nom">${esc(c.etiquette)}</span>${critereSeul ? '' : `<span class="oc-tuile-detail">${esc(MOTS.nCriteres(n))}</span>`}</button>`;
         }).join('');
         const tous = ctx.etudiants.length;
+        // Mode « service » (17 déc. 2026) : les dossiers sans épisode en cours ne défilent pas, et l'écran le dit.
+        const sautes = (_modeService() && Number(ctx.sautes) > 0 && typeof _mot('sautes') === 'function')
+            ? `<p class="tc-aide" data-oc-sautes>${esc(_mot('sautes')(Number(ctx.sautes)))}</p>` : '';
         const noms = _etat.groupeEntier ? '' : `<p class="tc-aide">${esc(MOTS.quelquesAide)} <span>${esc(MOTS.gardes(_etat.gardes.size))}</span></p>
             <div class="oc-noms">${ctx.etudiants.map(e => `<button type="button" class="oc-nom-choix" data-oc="garder" data-da="${esc(e.da)}" aria-pressed="${_etat.gardes.has(String(e.da))}">${esc(nomEleve(e))}</button>`).join('')}</div>`;
         return `${_fermerHTML()}${_titreHTML()}
@@ -231,9 +254,9 @@
                 <div class="oc-tuiles" role="group" aria-labelledby="oc-cible-titre">${cibles}</div></section>
             <section class="oc-section"><h4 class="tc-section-titre" id="oc-qui-titre">${esc(MOTS.qui)}</h4>
                 <div class="oc-bascule" role="group" aria-labelledby="oc-qui-titre">
-                    <button type="button" class="oc-bascule-choix" data-oc="groupe-entier" aria-pressed="${_etat.groupeEntier}">${esc(MOTS.toutLeGroupe(tous))}</button>
-                    <button type="button" class="oc-bascule-choix" data-oc="quelques" aria-pressed="${!_etat.groupeEntier}">${esc(MOTS.quelques)}</button>
-                </div>${noms}</section>
+                    <button type="button" class="oc-bascule-choix" data-oc="groupe-entier" aria-pressed="${_etat.groupeEntier}">${esc(_mot('toutLeGroupe')(tous))}</button>
+                    <button type="button" class="oc-bascule-choix" data-oc="quelques" aria-pressed="${!_etat.groupeEntier}">${esc(_mot('quelques'))}</button>
+                </div>${noms}${sautes}</section>
             <p class="tc-alerte u-hide" role="alert"></p>
             <div class="modal-actions"><button type="button" class="btn btn-neutre" data-oc="fermer">${esc(MOTS.fermer)}</button>
                 <button type="button" class="btn btn-principal" data-oc="commencer">${esc(MOTS.commencer)}</button></div>`;
@@ -246,7 +269,7 @@
             return `<li><button type="button" class="oc-pastille${x.vu ? ' oc-pastille--vu' : ''}${x.absent ? ' oc-pastille--absent' : ''}" data-oc="aller" data-index="${i}"`
                 + `${i === _etat.index ? ' aria-current="true"' : ''}><span class="oc-pastille-nom">${esc(x.nom)}</span>${marques}</button></li>`;
         }).join('');
-        return `<nav class="oc-carrousel" aria-label="${esc(MOTS.carrousel)}"><ol class="oc-carrousel-liste">${pastilles}</ol></nav>`;
+        return `<nav class="oc-carrousel" aria-label="${esc(_mot('carrousel'))}"><ol class="oc-carrousel-liste">${pastilles}</ol></nav>`;
     }
 
     function _origineHTML() {
@@ -256,7 +279,7 @@
             <div class="oc-bascule" role="group" aria-labelledby="oc-origine-titre">
                 <button type="button" class="oc-bascule-choix" data-oc="origine" data-valeur="${C.OBSERVATION}" aria-pressed="${o === C.OBSERVATION}">${esc(MOTS.observation)}</button>
                 <button type="button" class="oc-bascule-choix" data-oc="origine" data-valeur="${C.CONVERSATION}" aria-pressed="${o === C.CONVERSATION}">${esc(MOTS.conversation)}</button>
-            </div>${o === C.CONVERSATION ? `<span class="tc-aide">${esc(MOTS.conversationAide)}</span>` : ''}</div>`;
+            </div>${o === C.CONVERSATION ? `<span class="tc-aide">${esc(_mot('conversationAide'))}</span>` : ''}</div>`;
     }
 
     function _observerHTML() {
@@ -289,7 +312,7 @@
         // Mode « critères » (15 déc. 2026) : ni rangée « Respecté / Non respecté », ni tampon rangé par sous-critère.
         const corps = _modeCriteres() ? _corpsCriteresHTML(cible)
             : `${_tamponsBlocHTML(places.sousLaCible)}
-                <section class="oc-section">${T().criteresHTML(cible, PREFIXE, { aide: MOTS.criteresAide, sansCritere: MOTS.sansCritere,
+                <section class="oc-section">${T().criteresHTML(cible, PREFIXE, { aide: MOTS.criteresAide, sansCritere: _mot('sansCritere'),
                     aCote: (k) => _tamponsDuCritereHTML(k, places.parCritere[k.id]) })}</section>`;
         return `${tete}
             <form data-oc-bloc novalidate>
@@ -434,6 +457,7 @@
     /* ============================== Les gestes ============================== */
 
     function _lireAbsents(ctx, date) {
+        if (ctx.mode === MODE_SERVICE) return new Set();   // un service n'a pas de feuille de présences : rien n'est dit
         const presences = (typeof obtenirDonneesSelonMode === 'function') ? (obtenirDonneesSelonMode('presences') || []) : [];
         const coursId = (typeof obtenirCoursActifId === 'function') ? obtenirCoursActifId() : null;
         return absentsDuJour(ctx.etudiants, presences, date, coursId);
@@ -445,6 +469,8 @@
      */
     function ouvrir(ctx, retour) {
         if (!ctx || ctx.vide || !ctx.ensemble || !(ctx.cibles || []).length || !(ctx.etudiants || []).length) return null;
+        // Mode « service » : sans le magasin du service, l'écriture irait au trimestre. L'écran ne s'ouvre pas.
+        if (ctx.mode === MODE_SERVICE && !I().estUnMagasin(ctx.magasin)) return null;
         fermer();
         if (T() && typeof T().fermer === 'function') T().fermer();
         const date = I().dateDuJour();
@@ -472,7 +498,9 @@
         const { ctx } = _etat;
         _etat = null;
         // Le tableau des cibles derrière : ses comptes ont changé. En mode « critères », aucun tableau des cibles n'est derrière.
-        if (ecrit && ctx.mode !== MODE_CRITERES && T() && typeof T().rerendre === 'function') T().rerendre(null);
+        // En mode « service », c'est la vue du service qui est derrière : elle se redessine elle-même.
+        if (ctx.mode === MODE_SERVICE) { if (typeof ctx.apresFermeture === 'function') ctx.apresFermeture(!!ecrit); }
+        else if (ecrit && ctx.mode !== MODE_CRITERES && T() && typeof T().rerendre === 'function') T().rerendre(null);
         if (retour && document.contains(retour)) retour.focus();
     }
 
@@ -502,7 +530,7 @@
     function _commencer() {
         const motifs = [];
         if (!_etat.cibleId) motifs.push(_mot('choisisCible'));
-        if (_defile().length === 0) motifs.push(MOTS.choisisQuelquun);
+        if (_defile().length === 0) motifs.push(_mot('choisisQuelquun'));
         if (motifs.length) { _alerte(motifs); return false; }
         _etat.etape = 'observer';
         _etat.index = 0;
@@ -527,7 +555,9 @@
         const motifs = motifsObservation(saisie, _etat.tampons.length > 0, _etat.ctx.mode);
         _alerte(motifs);
         if (motifs.length) return false;
-        const r = await I().inscrire([saisie], { geste: 'Inscrire une observation' });
+        // Mode « service » (17 déc. 2026) : le magasin du service, sans séance ; sinon le trimestre, comme toujours.
+        const magasin = (_etat.ctx.mode === MODE_SERVICE) ? _etat.ctx.magasin : undefined;
+        const r = await I().inscrire([saisie], { geste: 'Inscrire une observation', magasin });
         if (!r.ok || !_etat) return false;
         _etat.ctx.inscriptions = I().ajouter(_etat.ctx.inscriptions, r.entrees);   // « vu aujourd'hui » sans relire le stock
         _etat.ecrit = true;

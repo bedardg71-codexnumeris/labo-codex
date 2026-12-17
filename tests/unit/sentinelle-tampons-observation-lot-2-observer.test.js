@@ -451,7 +451,9 @@ describe('H · rien en dur, et les lecteurs du champ', () => {
         const lecteurs = fichiersJs.filter((f) => /lireTampons|construireTampons|rapprocherTampons|dejaInscritALaDate|tamponsLusHTML/.test(lire(f))).sort();
         // ↻ Lot A de la 1.275 (14 déc. 2026) : la section « Traces d'apprentissage » du profil compte les tampons des
         // inscriptions (lecture seule, par `lireTampons`) et dessine leur image ; l'export recherche lit le catalogue offert.
-        expect(lecteurs).toEqual(['js/observation-cibles.js', 'js/pratiques/inscriptions-cibles.js', 'js/tableau-cibles.js', 'js/traces-apprentissage.js']);
+        // ↻ Lot 4 de la 1.280 (17 déc. 2026) : « Observer » existe dans les services ; le dossier relit les NOMS des
+        // tampons de ses observations (lecture seule, par `lireTampons`), sans image.
+        expect(lecteurs).toEqual(['js/observation-cibles.js', 'js/orthopedagogie/vue-orthopedagogie.js', 'js/pratiques/inscriptions-cibles.js', 'js/tableau-cibles.js', 'js/traces-apprentissage.js']);
         const offrent = fichiersJs.filter((f) => /tamponsDObservation|imageDuTampon/.test(lire(f))).sort();
         expect(offrent).toEqual(['js/observation-cibles.js', 'js/tableau-cibles.js', 'js/traces-apprentissage.js', 'js/travaux-outils.js', 'js/trimestres.js']);
     });
