@@ -201,19 +201,20 @@ function _utiliserUnImport(tampon, customs) {
 // ============================================
 
 /**
- * Lot 2 de la 1.280 — ce que « Exporter ta bibliothèque » emporte : tes tampons à toi (retirés de la palette compris)
- * et tes imports pas encore utilisés. Les tampons fournis n'y sont pas : chaque poste les a.
+ * Lot 2 de la 1.280 — ce que « Exporter ta bibliothèque » emporte : tout ce que la bibliothèque montre. Les tampons
+ * fournis (avec le nom et le dessin du moment), tes tampons à toi (retirés de la palette compris) et tes imports pas
+ * encore utilisés. Grégoire, 17 déc. 2026 : ses tampons à lui SONT les fournis ; les laisser hors de l'export lui
+ * retirait le moyen de les sortir.
  */
 async function _entreesAExporter() {
-    var aSoi = _catalogue().filter(function(a) { return a.custom; });
-    var entrees = await Promise.all(aSoi.map(async function(t) {
+    var entrees = await Promise.all(_catalogue().map(async function(t) {
         return _avecCritere({
             id: t.id,
             nom: t.nom,
-            fichier: '',
+            fichier: t.custom ? '' : (t.fichier || ''),
             categorie: t.categorie || 'observations',
             imageBase64: await _capturerImageBase64(t.id),
-            custom: true,
+            custom: !!t.custom,
             metadata_cc: { licence: 'CC BY-NC-SA 4.0', auteur_original: obtenirIdentiteCCUtilisateur(), description_courte: t.nom }
         });
     }));

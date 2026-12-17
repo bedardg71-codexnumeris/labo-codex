@@ -473,11 +473,13 @@ test.describe('Tampons d’observation, lot 1 — le voyage', () => {
         const cat = await exporte(['exporterCategorie', r.catPerso]);
         expect(cat.tampons.find((t) => t.id === r.cree).critere).toBe(r.attendu[r.cree]);
         expect('critere' in cat.tampons.find((t) => t.id === sans)).toBe(false);
-        // ↻ Lot 2 de la 1.280 : « Garder » une catégorie n'existe plus ; « Exporter ta bibliothèque » emporte les tampons à soi.
+        // ↻ Lot 2 de la 1.280 : « Garder » une catégorie n'existe plus ; « Exporter ta bibliothèque » emporte tout ce que la bibliothèque montre.
         await page.evaluate(() => { if (window.SecuriteExportPreview) window.SecuriteExportPreview.previewJsonEtConfirmer = async () => true; });   // l'aperçu avant export a ses propres bancs
         const tout = await exporte(['exporterBibliotheque']);
         expect(tout.tampons.find((t) => t.id === r.cree).critere).toBe(r.attendu[r.cree]);
         expect('critere' in tout.tampons.find((t) => t.id === sans)).toBe(false);
+        // ↻ 17 déc. 2026 (Grégoire : « mes tampons personnels sont les tampons fournis ») : les fournis partent aussi.
+        expect(tout.tampons.filter((t) => !t.custom).length, 'les tampons fournis sont dans l’export').toBeGreaterThan(0);
     });
 });
 

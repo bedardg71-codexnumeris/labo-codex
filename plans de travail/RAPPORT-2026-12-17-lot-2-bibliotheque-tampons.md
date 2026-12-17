@@ -21,7 +21,7 @@ La reprise (2c puis 2d) court une fois par appareil, sous le témoin `_migration
 
 1. **Le figé du stock est daté de l'export de la copie**, pas du jour de la reprise (`date` et `figeLe` = `dateExport` ; à défaut `2026-12-17T00:00:00.000Z`). Motif : le Mac et l'iPad font chacun la reprise ; avec la date du jour, chaque copie figée aurait différé d'un appareil à l'autre et la fusion du codex aurait montré un conflit par copie. Aux mêmes réglages, les deux appareils écrivent maintenant la même chose (banc).
 2. **Un tampon « retrouvé » reste sous « Autres tampons » dans ce que l'élève lit** (rétroaction, synthèse, figé), comme avant d'être retrouvé. « Retrouvés » est un mot de la bibliothèque seulement.
-3. **« Exporter ta bibliothèque »** emporte les tampons à soi (retirés compris) et les imports pas encore utilisés, pas les tampons fournis (chaque poste les a). L'import ne reprend plus un tampon que le catalogue connaît déjà.
+3. **« Exporter ta bibliothèque »** emporte tout ce que la bibliothèque montre : les tampons fournis (nom et dessin du moment), les tampons à soi (retirés compris) et les imports pas encore utilisés. REVU le 17 déc. 17 h 26 (Grégoire : « mes tampons personnels sont les tampons fournis ») : le premier jet laissait les fournis hors de l'export. L'import ne reprend plus un tampon que le catalogue connaît déjà.
 4. **Correction dans le lot** : « Utiliser » sur un tampon à soi dont la catégorie a disparu changeait sa catégorie en base, mais pas en mémoire ; la palette ne l'offrait qu'après un rechargement (vu au banc du navigateur sur un « retrouvé »). `chargerTamponsPersonnalises` relit maintenant la catégorie.
 
 ## 3. Textes à l'écran neufs, à valider
