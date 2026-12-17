@@ -1251,18 +1251,23 @@
      * Deux doigts sur le trackpad déplacent la copie dans les DEUX sens à la fois (retour de Grégoire, 17 déc. 2026,
      * Safari sur Mac, déjà vrai en 1.279 : « c'est l'un ou l'autre, jamais les deux axes en même temps »). Laissé au
      * navigateur, le défilement du cadre se verrouille sur un axe par geste. Le cadre est donc déplacé ici, des deux
-     * composantes du geste. Quand il ne peut plus bouger dans le sens demandé (bout de course), l'événement est laissé
-     * au navigateur : la page continue de défiler sous le cadre, comme avant (3 nov. 2026).
+     * composantes du geste.
+     *
+     * ⚠ TOUT le geste est retenu, dès son premier événement (souvent sans déplacement). Un geste dont le premier
+     * événement est laissé au navigateur lui appartient jusqu'au bout : les suivants ne se retiennent plus, et le
+     * verrouillage revient (premier essai du 17 déc., sans effet dans Safari). Ce que le cadre ne peut plus prendre en
+     * hauteur (bout de course) est donc donné à la page ici même : elle continue de défiler sous le cadre (3 nov. 2026).
      * Une molette à crans (`deltaMode` en lignes) reste au navigateur.
      */
     function deplacerParMolette(e) {
         const cadre = e.currentTarget;
-        if (!cadre || !fichierActuel || e.deltaMode !== 0) return;
-        const avantX = cadre.scrollLeft;
+        if (!cadre || !fichierActuel || e.deltaMode !== 0 || !e.cancelable) return;
+        e.preventDefault();
         const avantY = cadre.scrollTop;
-        cadre.scrollLeft = avantX + e.deltaX;
+        cadre.scrollLeft += e.deltaX;
         cadre.scrollTop = avantY + e.deltaY;
-        if (cadre.scrollLeft !== avantX || cadre.scrollTop !== avantY) e.preventDefault();
+        const reste = e.deltaY - (cadre.scrollTop - avantY);
+        if (Math.abs(reste) >= 1) window.scrollBy(0, reste);
     }
 
     /* --- Wheel Zoom (Mac trackpad / Ctrl+molette) --- */
