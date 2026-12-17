@@ -62,6 +62,13 @@
     // Dimensions originales du document (avant zoom)
     let dimensionsOriginales = { w: 0, h: 0 };
 
+    // LA POSITION DE LECTURE (1.280, lot 1 ; demande de Grégoire du 17 déc. 2026). Pour chaque copie ouverte pendant la
+    // séance : la page où on l'a quittée, le zoom choisi à la main, et, page par page, l'endroit qu'on y lisait. Revenir
+    // sur une page ou sur une copie y ramène, au lieu de recentrer la page ou de remonter en haut de la page 1.
+    // En mémoire seulement : perdue au rechargement de l'app, jamais écrite chez l'utilisateur.
+    // Map<fichierId, { page, zoomManuel: number|null, pages: Map<numPage, { fx, fy }> }>
+    const memoireLecture = new Map();
+
     /* ===============================
        INITIALISATION PDF.js
        =============================== */
@@ -155,6 +162,9 @@
             return false;
         }
 
+        // La copie qu'on quitte garde l'endroit où on la lisait — tant qu'elle est encore à l'écran.
+        noterLecture();
+
         // Recuperer le blob
         let blob = null;
         try { blob = await travauxStockage.recupererBlob(fichierId); } catch (e) {
@@ -182,6 +192,7 @@
         ouvertSansFichier = null;
         pageActuelle = 1;
         modeZoom = ZOOM_FIT;
+        const pageDepart = _reprendreZoomEtPage(fichier.id);
         afficherBandeauImagePerdue(false);
 
         // 3 sept. 2026 (codes par grille, lot 2) — AVANT le premier rendu de
@@ -191,16 +202,16 @@
         window.dispatchEvent(new CustomEvent('travaux-fichier-ouvert', { detail: { fichier: fichier } }));
 
         if (fichier.typeMIME === 'application/pdf') {
-            await ouvrirPDF(blob);
+            await ouvrirPDF(blob, pageDepart);
         } else if (fichier.typeMIME.startsWith('image/')) {
             await ouvrirImage(blob);
         }
 
         mettreAJourNavigation();
-        recentrerVue();
-        // Recentrer après que le layout soit finalisé (PDF/image async)
+        replacerLecture();
+        // Replacer après que le layout soit finalisé (PDF/image async)
         // Double requestAnimationFrame pour attendre le rendu complet
-        requestAnimationFrame(() => { requestAnimationFrame(() => recentrerVue()); });
+        requestAnimationFrame(() => { requestAnimationFrame(() => replacerLecture()); });
         return true;
     }
 
@@ -282,8 +293,9 @@
     /**
      * Ouvre un PDF dans la visionneuse
      * @param {Blob} blob - Le blob PDF
+     * @param {number} [pageDepart] - La page à montrer d'abord (1 par défaut)
      */
-    async function ouvrirPDF(blob) {
+    async function ouvrirPDF(blob, pageDepart) {
         if (typeof pdfjsLib === 'undefined') {
             afficherErreur('PDF.js non disponible');
             return;
@@ -316,7 +328,8 @@
                 && PdfImagePerdue.aLeDefaut(new Uint8Array(arrayBuffer)));
             pdfDocument = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
             nombrePagesTotal = pdfDocument.numPages;
-            await rendrePage(1);
+            // La page où la copie avait été quittée (position de lecture), bornée au document ; sinon la première.
+            await rendrePage(Math.min(Math.max(parseInt(pageDepart, 10) || 1, 1), nombrePagesTotal));
         } catch (e) {
             console.error('[Travaux-Visionneuse] Erreur ouverture PDF:', e);
             pdfDocument = null;
@@ -660,8 +673,7 @@
      */
     async function pageSuivante() {
         if (pageActuelle < nombrePagesTotal) {
-            await rendrePage(pageActuelle + 1);
-            recentrerVue();
+            await changerDePage(pageActuelle + 1);
         }
     }
 
@@ -670,8 +682,7 @@
      */
     async function pagePrecedente() {
         if (pageActuelle > 1) {
-            await rendrePage(pageActuelle - 1);
-            recentrerVue();
+            await changerDePage(pageActuelle - 1);
         }
     }
 
@@ -682,9 +693,20 @@
     async function allerAPage(num) {
         num = parseInt(num, 10);
         if (num >= 1 && num <= nombrePagesTotal) {
-            await rendrePage(num);
-            recentrerVue();
+            await changerDePage(num);
         }
+    }
+
+    /**
+     * Passe à une autre page de la copie : la page quittée garde l'endroit qu'on y lisait, la page d'arrivée retrouve le
+     * sien (son haut, la première fois). Hors d'Annoter et d'Évaluer (Modélisation), la page est recentrée, comme avant.
+     * @param {number} num - Numéro de la page d'arrivée
+     */
+    async function changerDePage(num) {
+        noterLecture();
+        await rendrePage(num);
+        if (_lectureSuivie()) replacerLecture();
+        else recentrerVue();
     }
 
     /**
@@ -1436,6 +1458,79 @@
         }
     }
 
+    /* ===============================
+       POSITION DE LECTURE (1.280, lot 1)
+       =============================== */
+
+    /** La position de lecture est suivie pour une copie d'Annoter ou d'Évaluer qui a son fichier ; pas en Modélisation. */
+    function _lectureSuivie() {
+        return !contextExterne && !ouvertSansFichier && !!fichierActuel && fichierActuel.id != null;
+    }
+
+    /**
+     * Une copie déjà ouverte pendant la séance revient à son zoom choisi à la main et à sa page. Un zoom d'ajustement
+     * n'est pas repris : il suit la disposition du moment (`travauxDisposition.recadrerCopie`).
+     * @param {string} fichierId
+     * @returns {number} la page où ouvrir la copie (1 à sa première ouverture)
+     */
+    function _reprendreZoomEtPage(fichierId) {
+        const souvenir = contextExterne ? null : memoireLecture.get(fichierId);
+        if (!souvenir) return 1;
+        if (souvenir.zoomManuel) {
+            modeZoom = 'manual';
+            zoomActuel = souvenir.zoomManuel;
+        }
+        return souvenir.page;
+    }
+
+    /**
+     * Retient où en est la lecture de la copie ouverte : sa page, son zoom s'il a été choisi à la main, et l'endroit de
+     * la page qui se trouve en haut du cadre (au milieu, en largeur). L'endroit est une FRACTION de la page, mesurée sur
+     * le canvas comme dans `rezoomerEnGardantLePoint` : elle reste juste si le zoom ou la disposition changent entre-temps.
+     * À appeler AVANT de quitter la page, la copie ou le mode, tant que la page est encore à l'écran.
+     */
+    function noterLecture() {
+        if (!_lectureSuivie() || !conteneurGestesZoom || !canvasDocument) return;
+        const cadre = conteneurGestesZoom.getBoundingClientRect();
+        const page = canvasDocument.getBoundingClientRect();
+        if (!page.width || !page.height) return;
+        let souvenir = memoireLecture.get(fichierActuel.id);
+        if (!souvenir) {
+            souvenir = { page: 1, zoomManuel: null, pages: new Map() };
+            memoireLecture.set(fichierActuel.id, souvenir);
+        }
+        souvenir.page = pageActuelle;
+        souvenir.zoomManuel = MODES_AJUSTES.indexOf(modeZoom) === -1 ? zoomActuel : null;
+        souvenir.pages.set(pageActuelle, {
+            fx: (conteneurGestesZoom.clientWidth / 2 - (page.left - cadre.left)) / page.width,
+            fy: -(page.top - cadre.top) / page.height
+        });
+    }
+
+    /**
+     * Remet la page affichée à l'endroit retenu pour elle. Une page jamais vue pendant la séance montre son haut.
+     * @returns {boolean} true si un endroit retenu a été retrouvé
+     */
+    function replacerLecture() {
+        if (!conteneurGestesZoom) return false;
+        const souvenir = _lectureSuivie() ? memoireLecture.get(fichierActuel.id) : null;
+        const endroit = souvenir ? souvenir.pages.get(pageActuelle) : null;
+        const page = endroit && canvasDocument ? canvasDocument.getBoundingClientRect() : null;
+        if (!page || !page.width || !page.height) {
+            scrollerEnHaut();
+            return false;
+        }
+        // Le haut de la page était en vue : il le reste, posé comme `scrollerEnHaut` le pose. La marge qu'il y avait
+        // au-dessus n'est pas une position de lecture, et elle grandirait avec le zoom.
+        if (endroit.fy <= 0) scrollerEnHaut();
+        const cadre = conteneurGestesZoom.getBoundingClientRect();
+        const origineX = (page.left - cadre.left) + conteneurGestesZoom.scrollLeft;
+        const origineY = (page.top - cadre.top) + conteneurGestesZoom.scrollTop;
+        conteneurGestesZoom.scrollLeft = origineX + endroit.fx * page.width - conteneurGestesZoom.clientWidth / 2;
+        if (endroit.fy > 0) conteneurGestesZoom.scrollTop = origineY + endroit.fy * page.height;
+        return true;
+    }
+
     /**
      * Retourne le margin du wrapper (pour les calculs de zoom centrage)
      */
@@ -1451,6 +1546,7 @@
      * Ferme le fichier actuel
      */
     function fermerFichier() {
+        noterLecture();
         // destroy() libere completement le document cote worker PDF.js (canal,
         // ArrayBuffer transfere, polices decodees). Sans cet appel, le worker
         // maintient le document en memoire jusqu'a ce que le GC collecte le
@@ -1592,6 +1688,9 @@
         getPdfDocument: getPdfDocument,
         recentrerVue: recentrerVue,
         scrollerEnHaut: scrollerEnHaut,
+        // Position de lecture (1.280) : retenir l'endroit avant de quitter, y revenir ensuite.
+        noterLecture: noterLecture,
+        replacerLecture: replacerLecture,
         estModePanActif: estModePanActif,
         getDimensionsOriginales: getDimensionsOriginales
     };

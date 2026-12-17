@@ -135,15 +135,25 @@
      * toute la largeur libre, du bord de l'écran aux palettes, sans bande de chaque côté, et montre son haut. Sinon, sa
      * hauteur, comme avant. C'est un point de départ : le zoom et la position restent à la main de l'utilisateur.
      * Seul endroit qui en décide : « Optimiser », « Rétablir », le changement de mode et l'ouverture d'une copie y passent.
+     * `options.garderZoomManuel` (1.280, position de lecture) : à l'ouverture d'une copie et au changement de mode, un zoom
+     * choisi à la main reste ce qu'il est — c'est celui de l'endroit qu'on lisait. « Optimiser » et « Rétablir » recadrent toujours.
      */
-    function recadrerCopie(mode) {
+    function recadrerCopie(mode, options) {
         const v = window.travauxVisionneuse;
         if (!v || !v.getFichierActuel || !v.getFichierActuel()) return Promise.resolve();
+        if (options && options.garderZoomManuel && v.getModeZoom() === 'manual') return Promise.resolve();
         return estOptimisee(mode || _mode()) ? v.zoomRemplirLargeur() : v.zoomPleineHauteur();
     }
 
+    /** « Optimiser » et « Rétablir » : la copie est recadrée, et ce cadrage devient sa position de lecture (1.280) — un
+     *  replacement différé d'avant le geste (ouverture, changement de mode) ne ramène pas l'endroit d'avant. */
     function _recadrerCopie(mode) {
-        requestAnimationFrame(function() { recadrerCopie(mode); });
+        requestAnimationFrame(function() {
+            recadrerCopie(mode).then(function() {
+                const v = window.travauxVisionneuse;
+                if (v && v.noterLecture) v.noterLecture();
+            });
+        });
     }
 
     /** « Optimiser l'espace » : note les versions d'avant, compacte, range. */
