@@ -21553,10 +21553,8 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 /* LA PALETTE TAMPONS EN VERSION COMPACTE (consigne du 2 nov. 2026, § 3), sur le modèle de Codes : les icônes seules, le nom
    du tampon touché sur deux lignes réservées. `!important` : la largeur enregistrée de l'étendue reste en style en ligne,
    qu'on retrouve en y revenant.
-   ↻ 16 déc. 2026 (1.278, demande de Grégoire après un essai iPad) : le nom est fixé AU BAS DE L'ÉCRAN, plus au bas de la
-   palette. Mesuré à 1 180 × 820 : la palette descend jusqu'à 1 000 px quand la page n'est pas défilée, et la ligne collée
-   à son bas (965-999) sortait de l'écran. La ligne est une enfant de `body` (sur l'iPad, la palette qui défile rogne une
-   enfant fixée) : `_placerNomTampon` (travaux-outils.js) la montre (`.visible`) et pose son `left` sous la palette. */
+   ↻ 1.279 : ce nom paraît sous la barre de titre (`.palette-legende`, plus bas) ; la ligne fixée au bas de l'écran
+   de la 1.278 est retirée. */
 #travaux-palette-tampons.tampons-compacte {
     width: 188px !important;
     min-width: 188px;
@@ -21570,46 +21568,44 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 #travaux-palette-tampons.tampons-compacte .travaux-autocollant-item {
     min-height: 44px;
 }
-.tampons-nom-actif {
+/* LA LÉGENDE EN HAUT DE LA PALETTE (1.279, demande de Grégoire du 16 déc. 2026) : dans Codes et Tampons en compacte, le
+   nom de la tuile touchée paraît juste sous la barre de titre, au-dessus des tuiles, sur des lignes réservées (la palette
+   ne bouge pas). Enfant de la palette, collée sous la barre (`top` posé par `_collerLegendeSousLaBarre`, travaux-outils.js) :
+   elle reste en vue quand la palette défile. Remplace la ligne fixée au bas de l'écran (1.278) et celle sous la grille. */
+.palette-legende {
     display: none;
 }
-/* La place de la ligne au bout de la liste : la page défilée jusqu'en bas, le dernier tampon ne passe pas dessous. */
-#travaux-palette-tampons.tampons-compacte .palette-flottante-contenu {
-    padding-bottom: 54px;
-}
-.tampons-nom-actif.visible {
-    position: fixed;
-    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    z-index: 85; /* au-dessus des palettes (80), sous les fenêtres et les bandeaux */
+#travaux-palette-tampons.tampons-compacte:not(.replie) > .palette-legende:not([hidden]),
+#travaux-palette-erreurs-fr.codes-compacte:not(.replie) > .palette-legende:not([hidden]) {
+    position: sticky;
+    top: 33px;
+    z-index: 1;
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
     overflow: hidden;
-    box-sizing: border-box;
-    width: 170px;
-    height: 42px;
+    box-sizing: content-box;
     margin: 0;
-    padding: 3px 6px;
-    border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
-    border-radius: 6px;
+    padding: 4px 8px;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     color: var(--texte-secondaire);
     font-size: 12px;
     line-height: 17px;
-    background: var(--surface-carte);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    background: inherit; /* le fond de la palette, opaque : les tuiles défilent dessous */
 }
-/* Un bandeau fixé au bas de l'écran (anonymisation, démo ; 35 px sur une ligne) : la ligne se pose au-dessus. */
-body:has(.bandeau-anonymisation:not(.u-hide), .bandeau-demo:not(.u-hide)) .tampons-nom-actif.visible {
-    bottom: calc(46px + env(safe-area-inset-bottom, 0px));
+.palette-legende.tampons-nom-actif {   /* deux lignes réservées */
+    -webkit-line-clamp: 2;
+    height: 34px;
 }
-.mode-clair .tampons-nom-actif.visible {
-    background: var(--bleu-pale); /* le fond de la palette en clair (.mode-clair .palette-flottante) */
+.palette-legende.travaux-errfr-nom-actif {   /* trois : un nom de code est plus long */
+    -webkit-line-clamp: 3;
+    height: 51px;
 }
-.tampons-nom-actif.tampon-choisi {
+.mode-clair .palette-flottante > .palette-legende {
+    border-bottom-color: color-mix(in srgb, var(--bleu-principal) 8%, transparent);
+}
+.palette-legende.tampon-choisi,
+.palette-legende.code-choisi {
     color: var(--texte-principal);
-}
-@media print {
-    .tampons-nom-actif.visible { display: none; }
 }
 
 /* --- Modal revision export --- */
@@ -29863,24 +29859,6 @@ body.mode-clair {
     top: 5px;
     right: 5px;
 }
-.travaux-errfr-nom-actif {
-    display: none;
-}
-#travaux-palette-erreurs-fr.codes-compacte .travaux-errfr-nom-actif {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    overflow: hidden;
-    height: 51px;
-    margin: 0 2px;
-    color: var(--texte-secondaire);
-    font-size: 12px;
-    line-height: 17px;
-}
-#travaux-palette-erreurs-fr.codes-compacte .travaux-errfr-nom-actif.code-choisi {
-    color: var(--texte-principal);
-}
-
 .annot-col-droite .travaux-errfr-item {
     padding: 3px 6px;
     font-size: 0.72rem;

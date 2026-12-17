@@ -371,7 +371,7 @@ test.describe('La palette Codes compacte', () => {
         expect(m.aria).toBe('Code 5, ' + m.bulle);
     });
 
-    test('un toucher sur une tuile choisit le code, le nom paraît dessous, et la hauteur de la palette ne bouge pas', async ({ page }) => {
+    test('un toucher sur une tuile choisit le code, le nom paraît sous la barre de titre, et la hauteur de la palette ne bouge pas', async ({ page }) => {
         await ouvrirBarre(page);
         await ouvrirCodes(page);
         await choisirCompacte(page);
@@ -392,7 +392,7 @@ test.describe('La palette Codes compacte', () => {
                 };
             });
         });
-        for (const x of hauteurs) expect(x).toEqual({ h: avant.h, z: true, liseres: 2, zoneH: 51 });
+        for (const x of hauteurs) expect(x).toEqual({ h: avant.h, z: true, liseres: 2, zoneH: 60 });
     });
 
     test('la tuile pose le code d’un toucher, son compteur monte dans le coin, et le total devient une pastille', async ({ page }) => {
@@ -507,7 +507,7 @@ test.describe('La palette Codes compacte', () => {
         const m = await page.evaluate(() => {
             const p = document.getElementById('travaux-palette-erreurs-fr');
             const vide = p.querySelector('.travaux-errfr-vide');
-            return { items: p.querySelectorAll('.travaux-errfr-item').length, texte: vide.textContent, vu: vide.offsetHeight > 0, large: vide.getBoundingClientRect().width > 150, rappel: !!p.querySelector('.travaux-errfr-nom-actif') };
+            return { items: p.querySelectorAll('.travaux-errfr-item').length, texte: vide.textContent, vu: vide.offsetHeight > 0, large: vide.getBoundingClientRect().width > 150, rappel: p.querySelector('.travaux-errfr-nom-actif').offsetHeight > 0 };
         });
         expect(m).toMatchObject({ items: 0, vu: true, large: true, rappel: false });
         expect(m.texte).toContain('Aucun code');
