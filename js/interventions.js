@@ -97,7 +97,7 @@ function _texteDuChamp(champ, valeurEnBase) {
    19 h 35). Pas de copie du module : un paramètre de vocabulaire et un conteneur.
    `rencontres.js` pose le vocabulaire avant d'afficher ; l'observateur de la sous-
    section Interventions le remet. Sur un SERVICE (contexteActifEstService), le contexte
-   et le bloc « Gestion des absences » sont cachés : ils supposent une séance de groupe.
+   est caché : il suppose une séance de groupe.
    (Le champ « Séance concernée », écrit et jamais lu, est retiré le 29 oct. 2026 : #1152,
    retouche 2 du lot 5, décision de Grégoire. Une intervention qui porte `seanceConcernee`
    la garde, sans lecteur.)
@@ -773,42 +773,24 @@ function genererAffichageNotesIndividuelles(notesIndividuelles) {
 }
 
 /**
- * Gère la visibilité du contexte et du panneau absences selon le niveau RàI sélectionné.
+ * Gère la visibilité du contexte selon le niveau RàI sélectionné.
  * Appelé dynamiquement par les onchange du formulaire d'intervention.
+ * (Le bloc « Gestion des absences » est retiré le 17 déc. 2026, #1304 : plus rien ne motive
+ * une absence depuis le 23 nov. ; décision de Grégoire.)
  */
 function gererVisibiliteContexteIntervention() {
     var niveau = document.getElementById('interventionNiveau');
     var contexteBloc = document.getElementById('interventionContexteBloc');
-    var absencesBloc = document.getElementById('interventionAbsencesBloc');
-    var contexteSelect = document.getElementById('interventionContexte');
 
-    if (!niveau || !contexteBloc || !absencesBloc) return;
+    if (!niveau || !contexteBloc) return;
 
-    // Sur un service : ni contexte de classe, ni gestion des absences — ces deux blocs supposent
-    // une séance de groupe (cadrage « Rencontres », § C).
-    if (_surService()) {
+    // Sur un service : pas de contexte de classe, qui suppose une séance de groupe
+    // (cadrage « Rencontres », § C). Niveau 3 : toujours hors classe, pas de contexte.
+    if (_surService() || parseInt(niveau.value) !== 2) {
         contexteBloc.style.display = 'none';
-        absencesBloc.style.display = 'none';
         return;
     }
-
-    var val = parseInt(niveau.value);
-
-    if (val === 2) {
-        // Niveau 2 : afficher le choix de contexte
-        contexteBloc.style.display = '';
-        // Afficher le panneau absences seulement si contexte = rattrapage
-        var ctx = contexteSelect ? contexteSelect.value : '';
-        if (ctx === 'rattrapage') {
-            absencesBloc.style.display = '';
-        } else {
-            absencesBloc.style.display = 'none';
-        }
-    } else {
-        // Niveau 3 : toujours hors classe, pas de contexte ni d'absences
-        contexteBloc.style.display = 'none';
-        absencesBloc.style.display = 'none';
-    }
+    contexteBloc.style.display = '';
 }
 
 /**
@@ -1021,7 +1003,7 @@ function ouvrirIntervention(interventionId, options) {
                             <label for="interventionContexte" class="label-formulaire">Contexte de l\u2019intervention :</label>
                             <select id="interventionContexte" class="controle-form" required
                                     data-on-change="gererVisibiliteContexteIntervention">
-                                <option value="rattrapage" ${contexteExistant === 'rattrapage' ? 'selected' : ''}>S\u00e9ance de rattrapage \u2014 les non-participants ont cong\u00e9</option>
+                                <option value="rattrapage" ${contexteExistant === 'rattrapage' ? 'selected' : ''}>S\u00e9ance de rattrapage</option>
                                 <option value="en-classe" ${contexteExistant === 'en-classe' ? 'selected' : ''}>Petit groupe cibl\u00e9 pendant le cours r\u00e9gulier</option>
                             </select>
                         </div>
@@ -1053,9 +1035,9 @@ function ouvrirIntervention(interventionId, options) {
                     </div>
                 </div>
 
-                <!-- Colonne droite : Statut + gestion des absences -->
+                <!-- Colonne droite : Statut -->
                 <div>
-                    <div class="carte" style="background: var(--bleu-tres-pale); padding: 15px; margin: 0 0 15px 0;">
+                    <div class="carte" style="background: var(--bleu-tres-pale); padding: 15px; margin: 0;">
                         <h4 style="margin: 0 0 10px 0; color: var(--accent-primaire);">Statut de l\u2019intervention</h4>
                         <div class="champ-formulaire u-m-0">
                             <div style="display: flex; gap: 15px;">
@@ -1072,13 +1054,6 @@ function ouvrirIntervention(interventionId, options) {
                         ${_blocCompensations(intervention, etudiants)}
                     </div>
 
-                    <div id="interventionAbsencesBloc" class="carte" style="background: var(--bleu-tres-pale); padding: 15px; margin: 0; height: fit-content;">
-                        <h4 style="margin: 0 0 10px 0; color: var(--accent-primaire);" data-tooltip="interv-gestion-absences">Gestion des absences</h4>
-                        <p class="text-muted" style="margin: 0 0 15px 0; font-size: 0.9rem;">
-                            Les \u00e9tudiant\u00b7es non s\u00e9lectionn\u00e9\u00b7es pour cette s\u00e9ance de rattrapage
-                            b\u00e9n\u00e9ficieront d\u2019un cong\u00e9 (absence motiv\u00e9e).
-                        </p>
-                    </div>
                 </div>
             </div>
 

@@ -65,15 +65,18 @@ describe('#772 · enregistrer une intervention', () => {
 });
 
 describe('#1152, retouche 2 du lot 5 — « Séance concernée » retirée (décision de Grégoire, 29 oct. 2026, 6 h 46)', () => {
-    it('le formulaire d\'un rattrapage n\'a plus de « Séance concernée » ; « Gestion des absences » et sa phrase restent', () => {
+    it('le formulaire d\'un rattrapage n\'a plus de « Séance concernée » ; ni, depuis le 17 déc. 2026 (#1304), de « Gestion des absences » ni de promesse de congé', () => {
         const store = storeBase();
         store.test_interventions = [intervention({ seanceConcernee: '2026-08-30' })];
         const conteneur = elementDom({ id: 'conteneurPrincipal' });
         const b = monter(store, { modules: ['js/interventions.js'], globaux: GLOBAUX, elements: { conteneurPrincipal: conteneur } });
         b.win.ouvrirIntervention('I1', {});
         const html = conteneur.innerHTML;
-        expect(html).toContain('Gestion des absences');
-        expect(html).toContain('pour cette séance de rattrapage');
+        expect(html).toContain('interventionContexte');
+        expect(html).toMatch(/S(é|\\u00e9)ance de rattrapage<\/option>/);
+        expect(html).not.toContain('Gestion des absences');
+        expect(html).not.toContain('interventionAbsencesBloc');
+        expect(html).not.toMatch(/cong(é|\\u00e9)|absence motiv/);
         expect(html).not.toContain('interventionSeance');
         expect(html).not.toMatch(/S(é|\\u00e9)ance concern/);
         expect(html).not.toContain('2026-08-30');
