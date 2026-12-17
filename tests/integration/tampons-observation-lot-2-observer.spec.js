@@ -261,7 +261,9 @@ test.describe('Tampons d’observation, lot 2 — relire : la case, l’historiq
         await ouvrirCase(page, ZOE.da);
         const entree = page.locator('.tc-historique-liste .tc-entree');
         await expect(entree.locator('.tc-tampon-nom')).toHaveText(['Tampon fictif 3']);
-        await expect(entree.locator('.tc-tampon img'), 'sans le tampon sur le poste, le nom seul').toHaveCount(0);
+        // ↻ 17 déc. 2026 (lot T, 1.279) : un tampon supprimé n'est plus effacé, il sort de la palette (`retire`) et son
+        // dessin reste rangé. La trace le montre donc toujours, avec le nom de son inscription. Avant : le nom seul.
+        await expect(entree.locator('.tc-tampon img'), 'le tampon retiré garde son dessin : la trace le montre encore').toHaveCount(1);
         expect(await stock(page), 'aucune inscription n’a été réécrite').toEqual(avant);
         // L'annulation : une entrée de plus, qui désigne l'inscription ; la case perd son signe.
         await entree.locator('[data-tc="annuler"]').click();
