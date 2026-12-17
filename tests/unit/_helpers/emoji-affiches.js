@@ -34,8 +34,8 @@ function analyser(source) {
     }
 }
 
-// Repli pour un fichier que l'analyseur refuse (js/pratiques/pratique-interface.js, que rien ne
-// charge, porte un `export` dans une fonction) : ses jetons suffisent, console.* compris.
+// Repli pour un fichier que l'analyseur refuserait : ses jetons suffisent, console.* compris. (Le seul cas connu,
+// js/pratiques/pratique-interface.js, est retiré à la 1.280 ; le repli reste pour ne pas taire un fichier illisible.)
 function chainesParJetons(source) {
     const sorties = [];
     for (const j of acorn.tokenizer(source, { ecmaVersion: 'latest', sourceType: 'module', locations: true })) {

@@ -11,6 +11,11 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 //   · le choix « Il sort du calcul » s'écrit (`configuration.sortNonRemis`), se relit, et la note le suit ;
 //   · l'assistant rouvert montre le choix fait dans la fiche ;
 //   · hors de la cumulative, la fiche ne montre pas ce réglage et n'écrit rien.
+// 1.280, LOT 3, MORCEAU 2 (17 déc. 2026 ; suite de la supposition S-N4 du lot N) : quand la pratique a déjà au moins une
+// évaluation, changer la règle demande d'abord confirmation (texte M2, validé par Grégoire le 17 déc., 17 h 31) ;
+// « Annuler » n'écrit rien et recoche la règle enregistrée ; sans évaluation, aucune question.
+// Contre-épreuve du morceau 2 : sur main (51a4fe6f3, 1.279.0) aucune fenêtre ne s'ouvre et la règle s'écrit au clic :
+// le premier essai rougit à « la fenêtre M2 », le troisième reste vert.
 // ⚠ Cloud : jouée sous Chromium seulement ; le verdict WebKit se prend sur le Mac. Noms fictifs.
 
 const T = 't1353';
@@ -81,6 +86,21 @@ const lu = (page) => page.evaluate(() => {
         ecarter: document.getElementById('mat-sort-non-remis-ecarter').checked };
 });
 
+const M2 = { titre: 'Un travail non remis', message: 'Changer cette règle recalcule la note des élèves qui ont un travail non remis.', boutons: ['Annuler', 'Changer'] };
+
+/** La fenêtre de confirmation ouverte (titre, message, boutons), ou null. */
+const fenetre = (page) => page.evaluate(() => {
+    const o = document.getElementById('overlay-ui-dialogue');
+    if (!o) return null;
+    return { titre: o.querySelector('#ui-dialogue-titre').textContent, message: o.querySelector('.modal-section p').textContent,
+        boutons: [...o.querySelectorAll('.modal-actions button')].map((b) => b.textContent.trim()) };
+});
+async function repondre(page, texte) {
+    await expect.poll(() => fenetre(page), 'la fenêtre M2').toEqual(M2);
+    await page.evaluate((texte) => [...document.querySelectorAll('#overlay-ui-dialogue .modal-actions button')].find((b) => b.textContent.trim() === texte).click(), texte);
+    await expect.poll(() => fenetre(page)).toBeNull();
+}
+
 const attendreRegle = (page, id, regle) => page.waitForFunction(({ t, id, regle }) =>
     (((window.db.getSync(t + '_pratiquesConfigurables', []) || []).find(p => p.id === id) || {}).configuration || {}).sortNonRemis === regle,
     { t: T, id, regle }, { timeout: 15000 });
@@ -101,15 +121,32 @@ test('cumulative sans règle : lue « Il compte pour 0 », rien écrit ; « Il s
     await page.waitForFunction((t) => ((window.db.getSync(t + '_pratiquesConfigurables', []) || []).find(p => p.id === 'som-1353') || {}).configuration?.notesFinales === true, T, { timeout: 15000 });
     expect((await enBase(page, 'som-1353')).configuration).not.toHaveProperty('sortNonRemis');
 
-    // Le geste : « Il sort du calcul » s'écrit dans la configuration que le calcul lit.
+    // 1.280, lot 3 : la pratique a des évaluations, le geste demande d'abord confirmation. « Annuler » n'écrit rien,
+    // recoche la règle que le calcul lit, et la note ne bouge pas.
     await page.click('#mat-sort-non-remis-ecarter');
+    await repondre(page, 'Annuler');
+    expect(await lu(page), '« Annuler » recoche la règle enregistrée').toEqual({ visible: true, zero: true, ecarter: false });
+    expect((await enBase(page, 'som-1353')).configuration).not.toHaveProperty('sortNonRemis');
+    expect(await noteP(page)).toBe(57);
+    // Un autre champ après un « Annuler » : aucune question, et la règle refusée ne s'écrit pas en passant.
+    await page.click('#mat-notes-finales');
+    await page.waitForFunction((t) => ((window.db.getSync(t + '_pratiquesConfigurables', []) || []).find(p => p.id === 'som-1353') || {}).configuration?.notesFinales === false, T, { timeout: 15000 });
+    expect(await fenetre(page)).toBeNull();
+    expect((await enBase(page, 'som-1353')).configuration).not.toHaveProperty('sortNonRemis');
+    await page.click('#mat-notes-finales');
+    await page.waitForFunction((t) => ((window.db.getSync(t + '_pratiquesConfigurables', []) || []).find(p => p.id === 'som-1353') || {}).configuration?.notesFinales === true, T, { timeout: 15000 });
+
+    // Le geste, confirmé : « Il sort du calcul » s'écrit dans la configuration que le calcul lit.
+    await page.click('#mat-sort-non-remis-ecarter');
+    await repondre(page, 'Changer');
     await attendreRegle(page, 'som-1353', 'ecarter');
     expect(await noteP(page), 'le non-remis sort du calcul : il reste l\'examen').toBe(95);
 
-    // Un autre champ ensuite : la règle écrite reste telle quelle.
+    // Un autre champ ensuite : la règle écrite reste telle quelle, sans nouvelle question.
     await page.click('#mat-notes-finales');
     await page.waitForFunction((t) => ((window.db.getSync(t + '_pratiquesConfigurables', []) || []).find(p => p.id === 'som-1353') || {}).configuration?.notesFinales === false, T, { timeout: 15000 });
     expect((await enBase(page, 'som-1353')).configuration.sortNonRemis).toBe('ecarter');
+    expect(await fenetre(page)).toBeNull();
 
     // Relue : la fiche d'une autre pratique, puis de nouveau celle-ci.
     await ouvrirFiche(page, 'spe-1353', 'Spécifications témoin');
@@ -130,6 +167,7 @@ test('cumulative sans règle : lue « Il compte pour 0 », rien écrit ; « Il s
 
     // Retour à « Il compte pour 0 » : écrit lui aussi (un choix fait reste un choix), la note revient.
     await page.click('#mat-sort-non-remis-zero');
+    await repondre(page, 'Changer');
     await attendreRegle(page, 'som-1353', 'zero');
     expect(await noteP(page)).toBe(57);
     expect(erreurs).toEqual([]);
@@ -159,5 +197,23 @@ test('hors de la cumulative : le réglage n\'est pas montré ; quitter la cumula
     await page.waitForFunction((t) => ((window.db.getSync(t + '_pratiquesConfigurables', []) || []).find(p => p.id === 'som-1353') || {}).type === 'sommative', T, { timeout: 15000 });
     await expect.poll(async () => lu(page)).toEqual({ visible: true, zero: true, ecarter: false });
     expect((await enBase(page, 'som-1353')).configuration).not.toHaveProperty('sortNonRemis');
+    expect(erreurs).toEqual([]);
+});
+
+test('1.280, lot 3 : sans aucune évaluation, la règle se change sans question', async ({ page }) => {
+    test.setTimeout(120000);
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    page.on('dialog', (d) => { erreurs.push('DIALOGUE : ' + d.message()); d.dismiss().catch(() => {}); });
+    await monter(page);
+    await page.evaluate((t) => window.db.setSync(t + '_evaluationsSauvegardees', []), T);   // security-ok: fixture littérale du banc
+
+    await ouvrirFiche(page, 'som-1353', 'Cumulative témoin');
+    await page.click('#mat-sort-non-remis-ecarter');
+    await attendreRegle(page, 'som-1353', 'ecarter');
+    expect(await fenetre(page), 'aucune note n\'existe : aucune question').toBeNull();
+    await page.click('#mat-sort-non-remis-zero');
+    await attendreRegle(page, 'som-1353', 'zero');
+    expect(await fenetre(page)).toBeNull();
     expect(erreurs).toEqual([]);
 });

@@ -43,7 +43,6 @@ const src = {};
 const FICHIERS = [
     'js/pratiques-gestion.js',
     'js/pratiques.js',
-    'js/pratiques/pratique-interface.js',
     'js/cc-license.js',
     'js/tableau-bord-apercu.js',
     'js/main.js',
@@ -231,27 +230,29 @@ describe('#626 · M5 — les écrivains morts sur DOM disparu sont retirés', ()
         }
     });
 
-    it('la doc de structure périmée de pratique-interface.js est retirée', () => {
-        // ⚠ CE QUI EST RETIRÉ ICI EST DE LA DOCUMENTATION, PAS DU CODE MORT, et
-        // la nuance décide de ce qu'un futur lecteur croira pouvoir supprimer :
-        // `js/pratiques/pratique-interface.js` n'est référencé NULLE PART — ni
-        // dans index.html, ni par un autre `js/`. Ce n'est pas un orphelin : le
-        // fichier EST le contrat `IPratique`, servi comme documentation, et
-        // `sentinelle-scripts-atteints-et-parsables.test.js` le nomme comme tel
-        // (c'est son unique exception nommée, #657).
-        // Ne pas le supprimer parce qu'il ne se charge pas.
-        //
-        // Ce que ce bloc décrivait était faux sur ses trois champs : `pratique`
-        // et `configPAN` sont des miroirs MORTS, purgés par
-        // modalites-evaluation.js ; `seuils` y portait des clés
-        // (fragile/acceptable/bon) qui n'existent nulle part — les vraies vivent
-        // sur la config de pratique (va_bien/difficulte/grande_difficulte).
-        expect(src['js/pratiques/pratique-interface.js']).not.toContain("STRUCTURE : Modalités d'évaluation");
+    // 1.280, lot 3 (17 déc. 2026) — `js/pratiques/pratique-interface.js` EST RETIRÉ EN ENTIER. Le 31 août, ce banc en
+    // gardait le contrat `IPratique` comme documentation, et n'en retirait qu'un bloc faux. Le fichier n'a jamais été
+    // chargé (ni index.html, ni un autre `js/`), il n'était pas du JavaScript valide (`export {}` au fond d'une IIFE) et
+    // il imposait une exception nommée à trois bancs. Le contrat qui s'applique vraiment est la liste que
+    // `enregistrerPratique` exige à l'enregistrement (pratique-registre.js) : c'est le témoin ci-dessous.
+    it('pratique-interface.js n\'existe plus, et plus rien ne le nomme dans js/ ni dans index.html', () => {
+        expect(existsSync(path.join(racine, 'js', 'pratiques', 'pratique-interface.js'))).toBe(false);
+        const sources = readdirSync(path.join(racine, 'js'), { recursive: true }).map(String).filter((f) => f.endsWith('.js'))
+            .map((f) => readFileSync(path.join(racine, 'js', f), 'utf8'));
+        sources.push(readFileSync(path.join(racine, 'index.html'), 'utf8'));
+        expect(sources.length).toBeGreaterThan(150);
+        expect(sources.filter((t) => t.includes('pratique-interface')).length).toBe(0);
     });
 
-    // TÉMOIN — le reste du contrat documenté n'est pas emporté avec le bloc faux.
-    it('TÉMOIN · le contrat `IPratique` documenté reste dans pratique-interface.js', () => {
-        expect(src['js/pratiques/pratique-interface.js']).toContain("STRUCTURE : Indices CP");
+    // TÉMOIN — le contrat vivant : les méthodes que le registre exige de toute pratique enregistrée.
+    it('TÉMOIN · le contrat `IPratique` reste exigé par le registre, méthode par méthode', () => {
+        const registre = readFileSync(path.join(racine, 'js', 'pratiques', 'pratique-registre.js'), 'utf8');
+        const bloc = tranche(registre, 'const methodesRequises = [', undefined, { longueurMin: 200 });
+        const liste = tranche(bloc, 'const methodesRequises = [', '];', { longueurMin: 100 });
+        for (const methode of ['obtenirNom', 'obtenirId', 'calculerPerformance', 'calculerCompletion', 'detecterDefis', 'identifierPattern', 'genererCibleIntervention']) {
+            expect(liste, methode).toContain(`'${methode}'`);
+        }
+        expect(bloc).toMatch(/doit implémenter la méthode/);
     });
 });
 
