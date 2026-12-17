@@ -162,6 +162,31 @@ test.describe('Position de lecture dans la visionneuse (1.280, lot 1)', () => {
         expect(Math.abs(m.fy - 0.5)).toBeLessThanOrEqual(TOLERANCE);
     });
 
+    test('zoom à la main, haut de la page en vue sous une marge : d’un mode à l’autre, la page ne remonte pas', async ({ page }) => {
+        // Retour de Grégoire (17 déc. 2026, captures) : à 151 %, la page posée plus bas que le bord du cadre remontait de
+        // cette marge en passant à Évaluer, et y restait au retour en Annoter.
+        const haut = () => page.evaluate(() => {
+            const c = document.getElementById('travaux-canvas-container');
+            return Math.round(document.getElementById('travaux-canvas-document').getBoundingClientRect().top - c.getBoundingClientRect().top);
+        });
+        await page.evaluate(() => { document.getElementById('travaux-canvas-container').scrollTop = 0; });
+        const avant = await haut();
+        expect(avant).toBeGreaterThan(8); // témoin : il y a une marge au-dessus de la page
+
+        await page.evaluate(() => window.travauxUI.basculerMode('evaluer'));
+        await page.waitForFunction(() => window.travauxUI.getModeCourant() === 'evaluer', null, { timeout: 10000 });
+        await attendre(page, 800);
+        expect(Math.abs((await haut()) - avant)).toBeLessThanOrEqual(1);
+
+        await page.evaluate(() => window.travauxUI.basculerMode('annoter'));
+        await attendre(page, 800);
+        expect(Math.abs((await haut()) - avant)).toBeLessThanOrEqual(1);
+
+        await versPage(page, 'pageSuivante');
+        await versPage(page, 'pagePrecedente');
+        expect(Math.abs((await haut()) - avant)).toBeLessThanOrEqual(1);
+    });
+
     test('la mémoire est celle de la séance : rien n’est écrit chez l’utilisateur', async ({ page }) => {
         const avant = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
         await lireA(page, 0.6);
