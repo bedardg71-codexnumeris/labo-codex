@@ -21,6 +21,20 @@
 
     var CHANGELOG = [
         {
+            // 1.280 (17 déc. 2026 : demandes n° 164 à 168, réunies à l'assemblage du 17 déc.)
+            // Titre et cinq lignes proposés par le fil « Assembler la version 1.280.0 », à valider par Grégoire.
+            version: '1.280',
+            couleur: 'vert',
+            titre: 'Observer dans les services d’aide, et une bibliothèque de tampons qui montre tout',
+            items: [
+                'Services d’aide&nbsp;: le bouton «&nbsp;Observer&nbsp;», sur l’écran des dossiers, fait défiler tes élèves un à un pour noter ce que tu vois ou ce qu’on te dit sur un processus, avec tes tampons d’observation, sans séance et sans niveau. Chaque note va dans le dossier de l’élève.',
+                'Tampons&nbsp;: la bibliothèque montre tous tes tampons, ceux fournis, ceux que tu as créés (même retirés de ta palette) et ceux que tu as importés. «&nbsp;Utiliser dans ma palette&nbsp;» remet un tampon retiré. Un tampon posé sur des copies sans être dans tes tampons y revient sous «&nbsp;Retrouvés&nbsp;». «&nbsp;Exporter ta bibliothèque&nbsp;» emporte aussi les tampons fournis.',
+                'Annoter et Évaluer&nbsp;: chaque page d’une copie, et chaque copie, te ramène où tu l’avais quittée, au même zoom, le temps de la séance. Passer d’Annoter à Évaluer garde aussi ta position.',
+                'Interventions&nbsp;: la fiche ne promet plus de congé pour une séance de rattrapage.',
+                'Pratiques cumulatives&nbsp;: changer la règle du travail non remis dans la fiche d’une pratique qui a déjà des évaluations demande maintenant une confirmation.'
+            ]
+        },
+        {
             // 1.279 (17 déc. 2026 : demandes n° 159 à 163, réunies à l'assemblage du 17 déc.)
             // Titre et cinq lignes proposés par le fil « Assembler la version 1.279.0 », validés par Grégoire le 17 déc. 2026 à 9 h 59 (Toronto) : « Oui, en ligne si vert ».
             version: '1.279',
