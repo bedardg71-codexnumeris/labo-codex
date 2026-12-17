@@ -102,10 +102,15 @@ test.describe('Bibliothèque de tampons — ordre alphabétique dans chaque cat�
         await expect(page.locator(SEL)).toBeVisible();
 
         const groupes = await colonne(page, 'listeTamponsBibliotheque');
-        expect(groupes.map((g) => g.noms)).toEqual([
-            ['abandon', 'Comparaison', 'Comparaison', 'Écart', 'Inférence', 'Interprétation', 'Zèle'],
-            ['Épi', 'Yole']
-        ]);
+        // ↻ Lot 2 de la 1.280 (17 déc. 2026) : la colonne lit aussi le catalogue. Les imports du banc se rangent PARMI les
+        // tampons fournis de leur catégorie, toujours en ordre alphabétique ; la catégorie inconnue vient en dernier.
+        const duBanc = ['abandon', 'Comparaison', 'Écart', 'Inférence', 'Interprétation', 'Zèle'];
+        const premiere = groupes[0].noms;
+        expect(premiere.length, 'les tampons fournis de la catégorie y sont aussi').toBeGreaterThan(7);
+        expect(premiere).toEqual(premiere.slice().sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base', numeric: true })));
+        expect(premiere.filter((n) => n === 'Comparaison').length, 'les deux homonymes du banc').toBeGreaterThanOrEqual(2);
+        for (const n of duBanc) expect(premiere, n).toContain(n);
+        expect(groupes[groupes.length - 1].noms).toEqual(['Épi', 'Yole']);
         // À nom égal, l'ordre reçu : le premier « Comparaison » gardé reste le premier.
         const ids = await page.evaluate(() => window.tamponsBibliotheque.preparerDonnees().rangeesBibliotheque.map((r) => r.id));
         expect(ids.indexOf('banc-ordre-3')).toBeLessThan(ids.indexOf('banc-ordre-7'));

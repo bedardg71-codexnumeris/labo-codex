@@ -5,6 +5,12 @@
    Partage et réutilisation des collections de tampons
    entre trimestres et entre collègues.
 
+   Lot 2 de la 1.280 (17 déc. 2026) — LA BIBLIOTHÈQUE MONTRE TOUT : la colonne de droite lit le
+   catalogue (les tampons fournis, tous les tampons à soi, retirés compris) et les imports pas
+   encore utilisés (`bibliothequeTampons`). « Garder dans ma bibliothèque » n'existe plus : tout y
+   est. Une entrée gardée avant ce lot n'est plus lue quand son tampon est au catalogue ; elle
+   n'est pas effacée.
+
    La fenêtre est celle des autres bibliothèques, en deux colonnes
    (BibliothequeUI.creerFenetreDeuxColonnes, #1158).
    =============================== */
@@ -38,29 +44,6 @@ async function sauvegarder(items) {
     if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(CLE_BIBLIO);   // lot F : geste hors témoin (bibliothèque de tampons : partager, supprimer, importer)
 }
 
-async function ajouterALaBibliotheque(tampon) {
-    // B-β — passage obligé par assainirObjet. La fonction muait en place
-    // l'objet reçu, ce qui n'est plus possible après sanitisation (l'objet
-    // safe est une copie). On construit donc explicitement l'entrée pour
-    // éviter de dépendre de la mutation in-place du callsite.
-    var tamponSafe = (typeof window.assainirObjet === 'function' && window.SCHEMAS_IMPORT && window.SCHEMAS_IMPORT.tampon)
-        ? window.assainirObjet(tampon, window.SCHEMAS_IMPORT.tampon)
-        : tampon;
-    if (!tamponSafe.id) return false;
-    var items = await obtenirTous();
-    if (items.find(function(t) { return t.id === tamponSafe.id; })) {
-        notifications.erreur('Doublon', 'Ce tampon est déjà dans la bibliothèque');
-        return false;
-    }
-    var entree = Object.assign({}, tamponSafe, {
-        dansBibliotheque: true,
-        dateAjoutBiblio: new Date().toISOString()
-    });
-    items.push(entree);
-    await sauvegarder(items);
-    return true;
-}
-
 async function retirerDeLaBibliotheque(tamponId) {
     var items = await obtenirTous();
     items = items.filter(function(t) { return t.id !== tamponId; });
@@ -70,6 +53,9 @@ async function retirerDeLaBibliotheque(tamponId) {
 async function importerDansBibliotheque(tampons) {
     var items = await obtenirTous();
     var idsExistants = new Set(items.map(function(t) { return t.id; }));
+    // Lot 2 de la 1.280 : un tampon que le catalogue connaît déjà (fourni, ou à soi, retiré compris) est déjà dans la
+    // bibliothèque ; son entrée importée n'y serait jamais lue.
+    _catalogue().forEach(function(a) { idsExistants.add(a.id); });
     var ajoutes = 0;
     // Défense H — vérifier les sceaux SHA-256 avant sanitisation. La
     // sanitisation retire des champs et invaliderait le sceau, donc l'ordre
@@ -109,49 +95,18 @@ async function importerDansBibliotheque(tampons) {
 }
 
 // ============================================
-// PARTAGER — tampon perso → bibliothèque
+// LE CRITÈRE D'UN TAMPON EXPORTÉ
 // ============================================
 
 /**
- * Tampons d'observation, lot 1 (24 nov. 2026) — le critère qu'un tampon déclare part avec lui : « Garder », l'export
- * d'un tampon ou d'une catégorie. Seul `travaux-outils.js` lit et écrit `personnalisationObservations` ; il rend le
+ * Tampons d'observation, lot 1 (24 nov. 2026) — le critère qu'un tampon déclare part avec lui : l'export d'un tampon,
+ * d'une catégorie ou de la bibliothèque. Seul `travaux-outils.js` lit et écrit `personnalisationObservations` ; il rend le
  * critère que la catégorie du tampon soit d'observation ou non (retouche du 24 nov.). Sans critère, l'entrée n'a pas le champ.
  */
 function _avecCritere(entree) {
     var critere = (typeof travauxOutils !== 'undefined' && travauxOutils.critereDuTampon) ? travauxOutils.critereDuTampon(entree.id) : '';
     if (critere) entree.critere = critere;
     return entree;
-}
-
-async function partagerTampon(tamponId) {
-    // Chercher dans AUTOCOLLANTS (built-in + custom)
-    var autocollants = (typeof travauxOutils !== 'undefined' && travauxOutils.obtenirAutocollants)
-        ? travauxOutils.obtenirAutocollants() : [];
-    var tampon = autocollants.find(function(a) { return a.id === tamponId; });
-    if (!tampon) {
-        notifications.erreur('Erreur', 'Tampon introuvable');
-        return;
-    }
-
-    var entry = {
-        id: tampon.id,
-        nom: tampon.nom,
-        fichier: tampon.fichier || '',
-        categorie: tampon.categorie || 'observations',
-        imageBase64: await _capturerImageBase64(tamponId),
-        custom: tampon.custom || false,
-        metadata_cc: {
-            licence: 'CC BY-NC-SA 4.0',
-            auteur_original: obtenirIdentiteCCUtilisateur(),
-            description_courte: tampon.nom
-        }
-    };
-
-    var ok = await ajouterALaBibliotheque(_avecCritere(entry));
-    if (ok) {
-        notifications.succes('Tampon « ' + tampon.nom + ' » ajouté à la bibliothèque');
-    }
-    rafraichirModal();
 }
 
 // ============================================
@@ -162,6 +117,13 @@ async function partagerTampon(tamponId) {
  * Lot T (1.279) — « Utiliser dans ma palette » sur un tampon à soi RETIRÉ (sa définition est gardée, masquée) :
  * lève son masque au lieu de l'écrire une deuxième fois. Rend false si le tampon n'est pas un tampon gardé.
  */
+/** #1166 — le dessin d'une entrée de bibliothèque, rangé là où la palette le lit (travaux-outils.js en est le seul écrivain). */
+function _rangerLeDessin(entree) {
+    if (entree && entree.imageBase64 && typeof travauxOutils !== 'undefined' && travauxOutils.declarerDessinTampon) {
+        travauxOutils.declarerDessinTampon(entree.id, entree.imageBase64);
+    }
+}
+
 function _remettreTamponGarde(customs, tampon, autocollants) {
     var garde = customs.find(function(c) { return c && c.id === tampon.id; });
     if (!garde) return false;
@@ -173,6 +135,7 @@ function _remettreTamponGarde(customs, tampon, autocollants) {
     }
     delete garde.retire;   // la marque du retrait vit sur la définition : elle voyage avec le codex
     db.setSync('tamponsPersonnalises', customs);
+    _rangerLeDessin(tampon);   // #1166 : un tampon gardé sans dessin prend celui de son entrée de bibliothèque
     _leverMasque({ id: garde.id, categorie: garde.categorie });
     notifications.succes('Tampon « ' + (tampon.nom || garde.nom) + ' » remis dans ta palette');
     rafraichirModal();
@@ -180,34 +143,39 @@ function _remettreTamponGarde(customs, tampon, autocollants) {
 }
 
 async function ajouterDepuisBibliotheque(tamponId) {
-    var items = await obtenirTous();
-    var tampon = items.find(function(t) { return t.id === tamponId; });
-    if (!tampon) return;
+    // Lot 2 de la 1.280 : la colonne de droite montre le catalogue ; un tampon s'y « utilise » avec ou sans entrée
+    // dans `bibliothequeTampons` (un import pas encore utilisé).
+    var entree = (await obtenirTous()).find(function(t) { return t.id === tamponId; }) || null;
+    var autocollants = (typeof travauxOutils !== 'undefined' && travauxOutils.obtenirAutocollants)
+        ? travauxOutils.obtenirAutocollants() : [];
+    var connu = autocollants.find(function(a) { return a.id === tamponId && !a.legacy; }) || null;
+    if (!entree && !connu) return;
 
     // Déjà dans la palette, tampons intégrés compris (#1167) : même ensemble que « ✓ Déjà dans ta palette ».
     var customs = db.getSync('tamponsPersonnalises', []);
-    if (_idsPalette().has(tampon.id)) {
+    if (_idsPalette().has(tamponId)) {
         notifications.erreur('Déjà présent', 'Ce tampon est déjà dans ta palette');
         return;
     }
 
     // 14 déc. 2026 — un tampon intégré retiré revient dans la palette : on lève son masque (et celui de sa
     // catégorie), sans l'écrire dans `tamponsPersonnalises`, où il ferait doublon (#1167).
-    var autocollants = (typeof travauxOutils !== 'undefined' && travauxOutils.obtenirAutocollants)
-        ? travauxOutils.obtenirAutocollants() : [];
-    var integre = autocollants.find(function(a) { return a.id === tampon.id && !a.custom && !a.legacy; });
-    if (integre) {
-        _leverMasque(integre);
-        notifications.succes('Tampon « ' + integre.nom + ' » remis dans ta palette');
+    if (connu && !connu.custom) {
+        _leverMasque(connu);
+        notifications.succes('Tampon « ' + connu.nom + ' » remis dans ta palette');
         rafraichirModal();
         return;
     }
 
-    // Lot T (1.279) — un tampon à soi retiré (définition gardée, masquée) revient dans la palette : on lève son
-    // masque, sans l'écrire une deuxième fois. Si sa catégorie n'existe plus, il entre sous celle de l'entrée.
+    // Lot T (1.279) — un tampon à soi retiré (définition gardée) revient dans la palette : sa marque est levée, sans
+    // l'écrire une deuxième fois. Si sa catégorie n'existe plus, il entre sous celle de l'entrée, sinon dans « Analyse ».
+    var tampon = entree || { id: connu.id, nom: connu.nom, categorie: connu.categorie };
     if (_remettreTamponGarde(customs, tampon, autocollants)) return;
+    if (entree) _utiliserUnImport(entree, customs);
+}
 
-    // Ajouter aux tampons personnalisés
+/** Un import pas encore utilisé entre dans les tampons à soi, avec son dessin et le critère qu'il déclare. */
+function _utiliserUnImport(tampon, customs) {
     customs.push({
         id: tampon.id,
         nom: tampon.nom,
@@ -215,13 +183,9 @@ async function ajouterDepuisBibliotheque(tamponId) {
     });
     db.setSync('tamponsPersonnalises', customs);
 
-    // Si image base64, stocker pour affichage futur
-    // ⚠ #1166 : rien ne lit `tamponsImages` (la palette lit `personnalisationObservations`) : l'image se perd.
-    if (tampon.imageBase64) {
-        var imagesCustom = db.getSync('tamponsImages', {});
-        imagesCustom[tampon.id] = tampon.imageBase64;
-        db.setSync('tamponsImages', imagesCustom);
-    }
+    // #1166 (lot 2 de la 1.280) : le dessin est rangé là où la palette le lit. Avant, il partait dans `tamponsImages`,
+    // que rien ne lisait ; ceux qui y sont restés sont lus en repli par travaux-outils.js.
+    _rangerLeDessin(tampon);
     // Tampons d'observation, lot 1 : le critère que l'entrée déclare arrive avec elle (rangé par travaux-outils.js).
     if (tampon.critere && typeof travauxOutils !== 'undefined' && travauxOutils.declarerCritereTampon) travauxOutils.declarerCritereTampon(tampon.id, tampon.critere);
     if (window.annoncerEcritureUsager) window.annoncerEcritureUsager('tamponsPersonnalises');   // lot F : geste hors témoin (ajouter un tampon depuis la bibliothèque)
@@ -236,10 +200,31 @@ async function ajouterDepuisBibliotheque(tamponId) {
 // EXPORT / IMPORT JSON
 // ============================================
 
+/**
+ * Lot 2 de la 1.280 — ce que « Exporter ta bibliothèque » emporte : tout ce que la bibliothèque montre. Les tampons
+ * fournis (avec le nom et le dessin du moment), tes tampons à toi (retirés de la palette compris) et tes imports pas
+ * encore utilisés. Grégoire, 17 déc. 2026 : ses tampons à lui SONT les fournis ; les laisser hors de l'export lui
+ * retirait le moyen de les sortir.
+ */
+async function _entreesAExporter() {
+    var entrees = await Promise.all(_catalogue().map(async function(t) {
+        return _avecCritere({
+            id: t.id,
+            nom: t.nom,
+            fichier: t.custom ? '' : (t.fichier || ''),
+            categorie: t.categorie || 'observations',
+            imageBase64: await _capturerImageBase64(t.id),
+            custom: !!t.custom,
+            metadata_cc: { licence: 'CC BY-NC-SA 4.0', auteur_original: obtenirIdentiteCCUtilisateur(), description_courte: t.nom }
+        });
+    }));
+    return entrees.concat(_importsPasUtilises());
+}
+
 async function exporterBibliotheque() {
-    var items = obtenirTousSync();
+    var items = await _entreesAExporter();
     if (!items || items.length === 0) {
-        notifications.erreur('Aucune donnée', 'La bibliothèque est vide');
+        notifications.erreur('Aucune donnée', 'Aucun tampon à toi à exporter');
         return;
     }
 
@@ -362,12 +347,27 @@ async function importerFichier(event) {
 // ============================================
 
 /*
- * « Dans ta palette » | « Dans ta bibliothèque ». La palette (les tampons intégrés et
- * `tamponsPersonnalises`) et la bibliothèque (`bibliothequeTampons`) sont toutes deux communes à
- * tous les trimestres : « ce trimestre » y serait faux (mots de Grégoire, 25 oct., 16 h 55).
- * LA RELATION SE LIT PAR L'`id` : « Garder → » (`partagerTampon`) et « ← Utiliser »
- * (`ajouterDepuisBibliotheque`) gardent tous deux l'`id` du tampon. D'où les deux états calmes.
+ * « Dans ta palette » | « Dans ta bibliothèque ». La palette et la bibliothèque sont toutes deux communes à tous les
+ * trimestres : « ce trimestre » y serait faux (mots de Grégoire, 25 oct., 16 h 55).
+ * Lot 2 de la 1.280 : la colonne de droite est LE CATALOGUE (fournis, tampons à soi, retirés compris) et les imports
+ * pas encore utilisés. La palette en est la partie non retirée : LA RELATION SE LIT PAR L'`id`.
  */
+
+/**
+ * Le catalogue : les tampons fournis et tous les tampons à soi (retirés de la palette compris), sans les anciens
+ * (`legacy`) ni les jetons (#240).
+ */
+function _catalogue() {
+    var autocollants = (typeof travauxOutils !== 'undefined' && travauxOutils.obtenirAutocollants)
+        ? travauxOutils.obtenirAutocollants() : [];
+    return autocollants.filter(function(a) { return !a.legacy && a.categorie !== 'jeton'; });
+}
+
+/** Les entrées de `bibliothequeTampons` que le catalogue ne connaît pas : les imports pas encore utilisés. */
+function _importsPasUtilises() {
+    var connus = new Set(_catalogue().map(function(a) { return a.id; }));
+    return obtenirTousSync().filter(function(t) { return t && t.id && !connus.has(t.id); });
+}
 
 /**
  * Les tampons de la palette, sans les anciens (`legacy`), comme avant ; ni les jetons (#240), que la
@@ -375,9 +375,7 @@ async function importerFichier(event) {
  * maintenant « Dans ta palette ».
  */
 function _tamponsPalette() {
-    var autocollants = (typeof travauxOutils !== 'undefined' && travauxOutils.obtenirAutocollants)
-        ? travauxOutils.obtenirAutocollants() : [];
-    return autocollants.filter(function(a) { return !a.legacy && a.categorie !== 'jeton' && !_integreRetire(a); });
+    return _catalogue().filter(function(a) { return !_integreRetire(a); });
 }
 
 /**
@@ -458,13 +456,54 @@ function _rangerParCategorie(items, categorieDe, nomDe) {
         .map(function(x) { return x.it; });
 }
 
+/** La rangée, à droite, d'un tampon du catalogue : fourni ou à soi, dans la palette ou retiré. Il s'exporte ; il ne se supprime pas. */
+function _rangeeDuCatalogue(t, idsPalette, nomCategorie) {
+    var morceaux = [];
+    if (!t.custom) morceaux.push('Intégré');
+    if (!idsPalette.has(t.id)) morceaux.push('Retiré de ta palette');
+    return {
+        id: t.id,
+        nom: t.nom,
+        groupe: nomCategorie(t.categorie || 'observations'),
+        ligne: morceaux.join(' · '),
+        apercu: _apercuTampon(t.nom, _sourceImagePalette(t), ''),
+        menu: [
+            { label: 'Exporter', action: 'tamponsBibliotheque.exporterUnTampon', param: t.id, title: 'Télécharger en JSON' }
+        ]
+    };
+}
+
+/** La rangée, à droite, d'un import pas encore utilisé : le seul qui se supprime de la bibliothèque. */
+function _rangeeDeLImport(item, auteurActif, nomCategorie) {
+    var nom = item.nom || 'Sans titre';
+    var meta = item.metadata_cc || {};
+    var auteur = meta.auteur_original || meta.auteur || '';
+    var morceaux = item.custom ? [] : ['Intégré'];
+    if (auteur && auteur !== auteurActif) morceaux.push('par ' + (window.BibliothequeUI ? window.BibliothequeUI.auteurAffiche(auteur) : auteur));
+    return {
+        id: item.id,
+        nom: nom,
+        groupe: nomCategorie(item.categorie || 'observations'),
+        ligne: morceaux.join(' · '),
+        apercu: _apercuTampon(nom, item.imageBase64 || (item.fichier ? 'autocollants/' + item.fichier : ''), meta.description_courte || ''),
+        menu: [
+            { label: 'Supprimer de ma bibliothèque', action: 'tamponsBibliotheque.supprimerDeBibliotheque', param: item.id, classe: 'btn-supprimer', title: 'Supprimer de la bibliothèque' }
+        ]
+    };
+}
+
 function preparerDonneesBibliothequeTampons() {
     var nomsCat = (typeof travauxOutils !== 'undefined' && travauxOutils.obtenirNomsCategories)
         ? travauxOutils.obtenirNomsCategories() : {};
-    var nomCategorie = function(catId) { return nomsCat[catId] || catId; };
+    // Le nom d'une catégorie : celui des réglages ; pour une catégorie à soi disparue, celui gardé avec le tampon retiré
+    // (`nomCategorie`, lot T), dont « Retrouvés » (lot 2 de la 1.280).
+    var nomsGardes = {};
+    (db.getSync('categoriesPerso', null) || []).forEach(function(c) { if (c && c.id && c.nom) nomsGardes[c.id] = c.nom; });
+    (db.getSync('tamponsPersonnalises', null) || []).forEach(function(c) {
+        if (c && c.categorie && c.nomCategorie && !nomsGardes[c.categorie]) nomsGardes[c.categorie] = c.nomCategorie;
+    });
+    var nomCategorie = function(catId) { return nomsCat[catId] || nomsGardes[catId] || catId; };
     var auteurActif = BibliothequeUI.obtenirAuteurActif();
-    var biblioItems = obtenirTousSync();
-    var idsBiblio = new Set(biblioItems.map(function(t) { return t.id; }));
     var idsPalette = _idsPalette();
 
     var palette = _rangerParCategorie(_tamponsPalette(), function(a) { return a.categorie || 'observations'; });
@@ -482,45 +521,28 @@ function preparerDonneesBibliothequeTampons() {
         };
         // Un tampon intégré se retire comme dans les réglages de la palette (il est masqué, rien n'est effacé).
         if (!t.custom) rangee.menu.push({ label: 'Retirer de ma palette', action: 'tamponsBibliotheque.retirerDeLaPalette', param: t.id, title: 'Retirer ce tampon de ta palette ; il reste dans ta bibliothèque' });
-        if (idsBiblio.has(t.id)) rangee.etat = 'Aussi dans ta bibliothèque';
-        else rangee.passage = { label: 'Garder dans ma bibliothèque', action: 'tamponsBibliotheque.partagerTampon', param: t.id, sens: 'versBibliotheque' };
         return rangee;
     });
 
-    // Le ⋮ d'une catégorie : « Partager » et « Exporter » de l'intertitre d'avant. « Tout garder »
-    // n'est offert que s'il reste un tampon de la catégorie hors de la bibliothèque.
+    // Le ⋮ d'une catégorie de la palette : « Exporter ».
     var menusGroupe = {};
     palette.forEach(function(t) {
         var catId = t.categorie || 'observations';
         var nom = nomCategorie(catId);
         if (menusGroupe[nom]) return;
-        var resteAGarder = palette.some(function(x) { return (x.categorie || 'observations') === catId && !idsBiblio.has(x.id); });
-        var menu = [];
-        if (resteAGarder) menu.push({ label: 'Tout garder dans ma bibliothèque', action: 'tamponsBibliotheque.partagerCategorie', param: catId, title: 'Garder toute la catégorie dans ta bibliothèque' });
-        menu.push({ label: 'Exporter', action: 'tamponsBibliotheque.exporterCategorie', param: catId, title: 'Exporter cette catégorie en JSON' });
-        menusGroupe[nom] = menu;
+        menusGroupe[nom] = [{ label: 'Exporter', action: 'tamponsBibliotheque.exporterCategorie', param: catId, title: 'Exporter cette catégorie en JSON' }];
     });
 
-    var biblio = _rangerParCategorie(biblioItems, function(t) { return t.categorie || 'observations'; }, function(t) { return t.nom || 'Sans titre'; });
-    var rangeesBibliotheque = biblio.map(function(item) {
-        var nom = item.nom || 'Sans titre';
-        var meta = item.metadata_cc || {};
-        var auteur = meta.auteur_original || meta.auteur || '';
-        var morceaux = [];
-        if (!item.custom) morceaux.push('Intégré');
-        if (auteur && auteur !== auteurActif) morceaux.push('par ' + (window.BibliothequeUI ? window.BibliothequeUI.auteurAffiche(auteur) : auteur));
-        var rangee = {
-            id: item.id,
-            nom: nom,
-            groupe: nomCategorie(item.categorie || 'observations'),
-            ligne: morceaux.join(' · '),
-            apercu: _apercuTampon(nom, item.imageBase64 || (item.fichier ? 'autocollants/' + item.fichier : ''), meta.description_courte || ''),
-            menu: [
-                { label: 'Supprimer de ma bibliothèque', action: 'tamponsBibliotheque.supprimerDeBibliotheque', param: item.id, classe: 'btn-supprimer', title: 'Supprimer de la bibliothèque' }
-            ]
-        };
-        if (idsPalette.has(item.id)) rangee.etat = 'Déjà dans ta palette';
-        else rangee.passage = { label: 'Utiliser dans ma palette', action: 'tamponsBibliotheque.ajouterDepuisBibliotheque', param: item.id, sens: 'versTrimestre' };
+    // La colonne de droite : le catalogue (fournis, tampons à soi, retirés compris), puis les imports pas encore utilisés.
+    var tout = _catalogue().map(function(t) { return { tampon: t }; })
+        .concat(_importsPasUtilises().map(function(item) { return { entree: item }; }));
+    var bibliotheque = _rangerParCategorie(tout,
+        function(x) { return (x.tampon || x.entree).categorie || 'observations'; },
+        function(x) { return (x.tampon || x.entree).nom || 'Sans titre'; });
+    var rangeesBibliotheque = bibliotheque.map(function(x) {
+        var rangee = x.tampon ? _rangeeDuCatalogue(x.tampon, idsPalette, nomCategorie) : _rangeeDeLImport(x.entree, auteurActif, nomCategorie);
+        if (idsPalette.has(rangee.id)) rangee.etat = 'Déjà dans ta palette';
+        else rangee.passage = { label: 'Utiliser dans ma palette', action: 'tamponsBibliotheque.ajouterDepuisBibliotheque', param: rangee.id, sens: 'versTrimestre' };
         return rangee;
     });
 
@@ -550,10 +572,10 @@ function afficherBibliothequeTampons() {
         },
         bibliotheque: {
             titre: 'Dans ta bibliothèque',
-            phrase: 'Les tampons que tu gardes pour les retrouver ou les partager.',
+            phrase: 'Tous tes tampons : ceux fournis, ceux que tu as créés, ceux que tu as importés.',
             idListe: 'listeTamponsBibliotheque',
             rangees: data.rangeesBibliotheque,
-            vide: 'Ta bibliothèque est vide. Garde-y un tampon de ta palette pour le retrouver plus tard.'
+            vide: 'Aucun tampon configuré.'
         }
     });
 }
@@ -583,32 +605,16 @@ function _leverMasque(integre) {
 
 /**
  * 14 déc. 2026 (Grégoire) — « Retirer de ma palette », depuis la colonne de gauche : le même geste que dans les
- * réglages de la palette, pour un tampon intégré (son id entre dans `elementsMasques`). Il est d'abord gardé dans
- * la bibliothèque s'il n'y est pas : c'est de là que « Utiliser dans ma palette » le ramène ; sans cela, seul
- * « Réinitialiser » le ferait revenir. Sur les copies où il est posé, il reste (le lecteur ne tait aucun tampon posé).
+ * réglages de la palette, pour un tampon intégré (son id entre dans `elementsMasques`). Sur les copies où il est posé,
+ * il reste (le lecteur ne tait aucun tampon posé).
+ * ↻ Lot 2 de la 1.280 : il n'est plus « gardé d'abord » dans `bibliothequeTampons` ; la colonne de droite lit le
+ * catalogue, où il reste, marqué « Retiré de ta palette », avec « Utiliser dans ma palette ».
  */
-async function retirerDeLaPalette(tamponId) {
+function retirerDeLaPalette(tamponId) {
     var autocollants = (typeof travauxOutils !== 'undefined' && travauxOutils.obtenirAutocollants)
         ? travauxOutils.obtenirAutocollants() : [];
     var integre = autocollants.find(function(a) { return a.id === tamponId && !a.custom && !a.legacy; });
     if (!integre) return;
-    var dejaGarde = obtenirTousSync().some(function(t) { return t.id === tamponId; });
-    if (!dejaGarde) {
-        var entree = {
-            id: integre.id,
-            nom: integre.nom,
-            fichier: integre.fichier || '',
-            categorie: integre.categorie || 'observations',
-            imageBase64: await _capturerImageBase64(tamponId),
-            custom: false,
-            metadata_cc: {
-                licence: 'CC BY-NC-SA 4.0',
-                auteur_original: obtenirIdentiteCCUtilisateur(),
-                description_courte: integre.nom
-            }
-        };
-        if (!(await ajouterALaBibliotheque(_avecCritere(entree)))) return;
-    }
     var elemMasques = db.getSync('elementsMasques', null) || [];
     if (elemMasques.indexOf(tamponId) === -1) elemMasques.push(tamponId);
     _ecrireMasques(elemMasques, null);
@@ -656,7 +662,7 @@ async function exporterUnTampon(tamponId) {
 }
 
 // ============================================
-// CATÉGORIES — export/partage par catégorie
+// CATÉGORIES — export par catégorie
 // ============================================
 
 /**
@@ -722,37 +728,6 @@ async function exporterCategorie(catId) {
     notifications.succes(_nTampons(tamponsExport.length) + ' "' + nomCat + '" ' + (tamponsExport.length > 1 ? 'exportés' : 'exporté'));
 }
 
-async function partagerCategorie(catId) {
-    // Seulement ceux qui n'y sont pas encore : le ⋮ offre ce geste sur une catégorie en partie
-    // gardée, et chaque tampon déjà gardé levait une notification « Doublon » (verdict du lot 5, § 2.2).
-    var idsBiblio = new Set(obtenirTousSync().map(function(t) { return t.id; }));
-    var tampons = _obtenirTamponsDCategorie(catId).filter(function(t) { return !idsBiblio.has(t.id); });
-    if (tampons.length === 0) return;
-
-    var nomsCat = (typeof travauxOutils !== 'undefined' && travauxOutils.obtenirNomsCategories)
-        ? travauxOutils.obtenirNomsCategories() : {};
-    var nomCat = nomsCat[catId] || catId;
-
-    var ajoutes = 0;
-    for (var i = 0; i < tampons.length; i++) {
-        var t = tampons[i];
-        var entry = {
-            id: t.id,
-            nom: t.nom,
-            fichier: t.fichier || '',
-            categorie: t.categorie,
-            imageBase64: await _capturerImageBase64(t.id),
-            custom: t.custom || false,
-            metadata_cc: { licence: 'CC BY-NC-SA 4.0', auteur: '', description_courte: t.nom }
-        };
-        var ok = await ajouterALaBibliotheque(_avecCritere(entry));
-        if (ok) ajoutes++;
-    }
-
-    notifications.succes(_nTampons(ajoutes) + ' "' + nomCat + '" ' + (ajoutes > 1 ? 'ajoutés' : 'ajouté') + ' à la bibliothèque');
-    rafraichirModal();
-}
-
 // ============================================
 // API PUBLIQUE
 // ============================================
@@ -769,7 +744,6 @@ window.tamponsBiblioImporterFichier = function(el) {
 window.tamponsBibliotheque = {
     afficherBibliothequeTampons: afficherBibliothequeTampons,
     fermerModal: fermerModal,
-    partagerTampon: partagerTampon,
     ajouterDepuisBibliotheque: ajouterDepuisBibliotheque,
     retirerDeLaPalette: retirerDeLaPalette,
     preparerDonnees: preparerDonneesBibliothequeTampons,
@@ -779,11 +753,9 @@ window.tamponsBibliotheque = {
     importerFichier: importerFichier,
     obtenirTousSync: obtenirTousSync,
     obtenirTous: obtenirTous,
-    ajouterALaBibliotheque: ajouterALaBibliotheque,
     retirerDeLaBibliotheque: retirerDeLaBibliotheque,
     importerDansBibliotheque: importerDansBibliotheque,
-    exporterCategorie: exporterCategorie,
-    partagerCategorie: partagerCategorie
+    exporterCategorie: exporterCategorie
 };
 
 })();

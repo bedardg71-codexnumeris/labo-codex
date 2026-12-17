@@ -47,17 +47,23 @@ describe('Bibliothèque de tampons · retirer un tampon intégré de la palette'
         expect(labels('perso-1')).not.toContain('Retirer de ma palette');
     });
 
-    it('« Retirer de ma palette » masque le tampon et le garde dans la bibliothèque', async () => {
+    // ↻ Lot 2 de la 1.280 (17 déc. 2026) : le tampon n'est plus « gardé d'abord » dans `bibliothequeTampons`. La colonne
+    // de droite lit le catalogue : il y reste, marqué « Retiré de ta palette », avec « Utiliser dans ma palette ».
+    it('« Retirer de ma palette » masque le tampon ; il reste dans la bibliothèque, sans rien y écrire', async () => {
         const m = monter({ integres: [a, b] });
         await m.win.tamponsBibliotheque.retirerDeLaPalette('obs-relation');
         expect(m.store.elementsMasques).toEqual(['obs-relation']);
-        expect(m.store.bibliothequeTampons.map((t) => t.id)).toEqual(['obs-relation']);
+        expect(m.store.bibliothequeTampons).toEqual([]);
         expect(m.store.tamponsPersonnalises).toEqual([]);
+        const rangee = m.win.tamponsBibliotheque.preparerDonnees().rangeesBibliotheque.find((r) => r.id === 'obs-relation');
+        expect(rangee.ligne).toBe('Intégré · Retiré de ta palette');
+        expect(rangee.passage.label).toBe('Utiliser dans ma palette');
     });
 
     it('« Utiliser dans ma palette » le remet en levant son masque, sans doublon dans les tampons personnels', async () => {
-        const m = monter({ integres: [a, b], masques: ['obs-relation', 'crochet'], bibliotheque: [{ id: 'obs-relation', nom: 'Interprétation', categorie: 'observations' }] });
-        expect(m.win.tamponsBibliotheque.preparerDonnees().rangeesBibliotheque[0].passage).toBeTruthy();
+        // ↻ Lot 2 de la 1.280 : sans entrée gardée ; la rangée se cherche par son identifiant (le catalogue est montré).
+        const m = monter({ integres: [a, b], masques: ['obs-relation', 'crochet'] });
+        expect(m.win.tamponsBibliotheque.preparerDonnees().rangeesBibliotheque.find((r) => r.id === 'obs-relation').passage).toBeTruthy();
         await m.win.tamponsBibliotheque.ajouterDepuisBibliotheque('obs-relation');
         expect(m.store.elementsMasques).toEqual(['crochet']);
         expect(m.store.tamponsPersonnalises).toEqual([]);

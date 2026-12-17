@@ -105,7 +105,8 @@ test.describe('Lot F — gestes hors témoin raccordés au codex', () => {
         })).toBe(0);
 
         // Bibliothèque de tampons.
-        expect(await signauxPendant(page, () => tamponsBibliotheque.ajouterALaBibliotheque({ id: 'TAMPON_BANC', nom: 'Tampon du banc', categorie: 'observations' }))).toBeGreaterThan(0);
+        // ↻ Lot 2 de la 1.280 : « Garder » (`ajouterALaBibliotheque`) n'existe plus ; l'import écrit la même clé.
+        expect(await signauxPendant(page, () => tamponsBibliotheque.importerDansBibliotheque([{ id: 'TAMPON_BANC', nom: 'Tampon du banc', categorie: 'observations' }]))).toBeGreaterThan(0);
 
         // Carte d'alignement : une carte qui change signale ; la même, non ; l'onglet, non.
         expect(await signauxPendant(page, () => planificationDonnees.sauvegarderCarte('carte_banc', { noeuds: [{ id: 'n1' }], liens: [] }))).toBeGreaterThan(0);

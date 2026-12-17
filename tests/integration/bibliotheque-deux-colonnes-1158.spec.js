@@ -34,6 +34,12 @@ const dossierCaptures = process.env.CAPTURES_1158 || null;
 //     ajoute une catégorie (il levait une erreur depuis #267).
 // Noms fictifs. Contexte Playwright neuf à chaque essai.
 //
+// ↻ LOT 2 DE LA 1.280 (17 déc. 2026) — LA BIBLIOTHÈQUE MONTRE TOUT : la colonne de droite lit le catalogue (fournis,
+// tampons à soi, retirés compris) et les imports pas encore utilisés. « Garder dans ma bibliothèque », « Tout garder »
+// et « ✓ Aussi dans ta bibliothèque » n'existent plus pour les tampons : les essais qui les affirmaient affirment
+// maintenant leur absence, et ce qui les remplace (« Retiré de ta palette », « ← Utiliser dans ma palette »).
+// Banc du lot : bibliotheque-tampons-montre-tout-1-280.spec.js.
+//
 // BREAK-TESTS (25 oct. 2026, chacun rougit puis l'original est remis) :
 //   · titres : 'Dans ta palette' → 'Dans ce trimestre' → « les deux titres » ROUGIT ;
 //   · regroupement : `groupe:` retiré des rangées de la bibliothèque → « regroupés » ROUGIT ;
@@ -141,13 +147,13 @@ test('les deux titres et leurs phrases, les boutons d’avant partis, « Importe
     const nbPalette = await page.evaluate(() => travauxOutils.obtenirAutocollants().filter(a => !a.legacy && a.categorie !== 'jeton').length);
     expect(nbPalette, 'la palette de la démo a des tampons').toBeGreaterThan(10);
     await expect(colonne(page, 'trimestre').locator('h3')).toHaveText(new RegExp('^Dans ta palette \\(' + nbPalette + '\\)$'));
-    await expect(colonne(page, 'bibliotheque').locator('h3')).toHaveText(/^Dans ta bibliothèque \(0\)$/);
+    await expect(colonne(page, 'bibliotheque').locator('h3')).toHaveText(new RegExp('^Dans ta bibliothèque \\(' + nbPalette + '\\)$'));   // ↻ 1.280 : le catalogue
     await expect(colonne(page, 'trimestre').locator('.biblio2-phrase').first())
         .toHaveText('Les tampons de ta palette, dans Annoter, pour tous tes trimestres.');
     await expect(colonne(page, 'bibliotheque').locator('.biblio2-phrase').first())
-        .toHaveText('Les tampons que tu gardes pour les retrouver ou les partager.');
-    await expect(colonne(page, 'bibliotheque').locator('.biblio2-vide'))
-        .toHaveText('Ta bibliothèque est vide. Garde-y un tampon de ta palette pour le retrouver plus tard.');
+        .toHaveText('Tous tes tampons : ceux fournis, ceux que tu as créés, ceux que tu as importés.');   // ↻ 1.280
+    await expect(colonne(page, 'bibliotheque').locator('.biblio2-vide')).toHaveCount(0);
+    expect(await biblio(page), 'rien n’est écrit pour montrer le catalogue').toEqual([]);
 
     const libelles = await page.locator(SEL + ' button').evaluateAll(bs => bs.map(b => b.textContent.trim()));
     expect(libelles.length, 'la tranche des boutons n’est pas vide').toBeGreaterThan(20);
@@ -212,32 +218,39 @@ test('regroupés par catégorie dans les deux colonnes, sous l’intertitre ; ni
     for (const absent of ['Bien', 'Très bien', 'Jeton de délai', 'Jeton de reprise']) expect(noms, absent).not.toContain(absent);
 
     // La bibliothèque : groupée aussi, la catégorie inconnue de la palette en dernier.
-    expect(await intertitres(page, 'bibliotheque')).toEqual(['Analyse', 'Compréhension', 'categorie-inconnue']);   // ↻ 1.278 : `observations` s'appelle « Analyse » ; « Compréhension », sortie de la palette, suit
-    expect((await rangees(page, 'bibliotheque').locator('.biblio2-rangee-nom').allTextContents()).map(nomSansChevron))
+    // ↻ 1.280 : les catégories du catalogue d'abord (l'ordre de la palette), puis celles des imports.
+    expect(await intertitres(page, 'bibliotheque')).toEqual(attendues.concat(['Compréhension', 'categorie-inconnue']));
+    expect((await rangees(page, 'bibliotheque').locator('.biblio2-rangee-nom').allTextContents()).map(nomSansChevron).filter(n => /^Tampon fictif/.test(n)))
         .toEqual(['Tampon fictif Alpha', 'Tampon fictif Gamma', 'Tampon fictif Bêta', 'Tampon fictif Delta']);
     // Pas de ⋮ sur les intertitres de la bibliothèque.
     await expect(colonne(page, 'bibliotheque').locator('.biblio2-groupe .biblio2-kebab')).toHaveCount(0);
 });
 
-test('« Garder → » met le tampon dans la bibliothèque : « ✓ Aussi dans ta bibliothèque », et « ✓ Déjà dans ta palette » pour un tampon intégré', async ({ page }) => {
+test('↻ 1.280 : plus de « Garder → » ; un tampon intégré est dans la bibliothèque sans y être écrit ; retiré, il y reste et « ← Utiliser » le ramène', async ({ page }) => {
     test.setTimeout(90000);
     await ouvrirAnnoter(page, 1440, 900);
     await ouvrirBibliotheque(page);
 
     const cible = rangee(page, 'trimestre', 'Attention');
     await expect(cible).toHaveCount(1);
-    expect(await texteVisible(cible.locator('.biblio2-passage'))).toBe('Garder dans ma bibliothèque →');
-    await cible.locator('.biblio2-passage').click();
-
-    await expect(rangee(page, 'trimestre', 'Attention').locator('.biblio2-etat')).toHaveText('✓ Aussi dans ta bibliothèque');
-    await expect(rangee(page, 'trimestre', 'Attention').locator('.biblio2-passage')).toHaveCount(0);
-    const gardes = await biblio(page);
-    expect(gardes.map(t => t.id)).toEqual(['obs-attention']);
-    // § 1.4 : un tampon intégré gardé est reconnu dans la palette, « ← Utiliser » n'est pas offert.
+    await expect(rangees(page, 'trimestre').locator('.biblio2-passage'), 'aucun « Garder → »').toHaveCount(0);
+    await expect(rangees(page, 'trimestre').locator('.biblio2-etat'), 'aucun « ✓ Aussi dans ta bibliothèque »').toHaveCount(0);
+    await expect(page.locator(SEL)).not.toContainText('Garder dans ma bibliothèque');
+    // § 1.4 : un tampon intégré est reconnu dans la palette, « ← Utiliser » n'est pas offert.
     await expect(rangee(page, 'bibliotheque', 'Attention').locator('.biblio2-etat')).toHaveText('✓ Déjà dans ta palette');
+    await expect(rangee(page, 'bibliotheque', 'Attention').locator('.biblio2-rangee-meta')).toHaveText('Intégré');
     await expect(rangee(page, 'bibliotheque', 'Attention').locator('.biblio2-passage')).toHaveCount(0);
-    // Les autres rangées de la palette gardent leur passage.
-    expect(await rangees(page, 'trimestre').locator('.biblio2-passage').count()).toBe(await rangees(page, 'trimestre').count() - 1);
+
+    const menu = await ouvrirMenu(cible);
+    await menu.getByRole('menuitem', { name: 'Retirer de ma palette' }).click();
+    await expect(rangee(page, 'trimestre', 'Attention')).toHaveCount(0);
+    const retire = rangee(page, 'bibliotheque', 'Attention');
+    await expect(retire.locator('.biblio2-rangee-meta')).toHaveText('Intégré · Retiré de ta palette');
+    expect(await texteVisible(retire.locator('.biblio2-passage'))).toBe('← Utiliser dans ma palette');
+    expect(await biblio(page), 'le retrait n’écrit plus d’entrée gardée').toEqual([]);
+    await retire.locator('.biblio2-passage').click();
+    await expect(rangee(page, 'trimestre', 'Attention')).toHaveCount(1);
+    await expect(rangee(page, 'bibliotheque', 'Attention').locator('.biblio2-etat')).toHaveText('✓ Déjà dans ta palette');
 });
 
 test('« ← Utiliser » le remet dans la palette : la colonne et la palette d’Annoter le montrent', async ({ page }) => {
@@ -254,7 +267,7 @@ test('« ← Utiliser » le remet dans la palette : la colonne et la palette d�
     await expect(rangee(page, 'bibliotheque', 'Tampon fictif Alpha').locator('.biblio2-etat')).toHaveText('✓ Déjà dans ta palette');
     const dansPalette = rangee(page, 'trimestre', 'Tampon fictif Alpha');
     await expect(dansPalette).toHaveCount(1);
-    await expect(dansPalette.locator('.biblio2-etat')).toHaveText('✓ Aussi dans ta bibliothèque');
+    await expect(dansPalette.locator('.biblio2-etat, .biblio2-passage')).toHaveCount(0);   // ↻ 1.280 : plus d'état ni de passage à gauche
     expect(await page.evaluate(() => (db.getSync('tamponsPersonnalises', []) || []).map(t => t.id))).toContain('TAMPON_BANC_1');
     // La palette d'Annoter, derrière la fenêtre, le porte aussi (sans recharger la page).
     expect(await page.evaluate(() => travauxOutils.obtenirAutocollants().some(a => a.id === 'TAMPON_BANC_1'))).toBe(true);
@@ -326,30 +339,29 @@ test('⋮ des rangées et de l’intertitre d’une catégorie : libellés et ac
     await expect(rangee(page, 'bibliotheque', 'Tampon fictif Alpha')).toHaveCount(0);
     expect((await biblio(page)).some(t => t.id === 'TAMPON_BANC_1')).toBe(false);
 
-    // L'intertitre « Analyse » (catégorie `observations`) de la palette : « Tout garder » et « Exporter ».
+    // ↻ 1.280 : l'intertitre « Analyse » (catégorie `observations`) de la palette n'a plus qu'« Exporter ».
     const intertitre = () => colonne(page, 'trimestre').locator('.biblio2-groupe').filter({ hasText: 'Analyse' });
     menu = await ouvrirMenu(intertitre());
-    await expect(menu.locator('.biblio-menu-item')).toHaveText(['Tout garder dans ma bibliothèque', 'Exporter']);
-    expect(await menu.locator('.biblio-menu-item').evaluateAll(bs => bs.map(b => b.getAttribute('data-action') + '|' + b.getAttribute('data-param'))))
-        .toEqual(['tamponsBibliotheque.partagerCategorie|observations', 'tamponsBibliotheque.exporterCategorie|observations']);
-    await menu.getByRole('menuitem', { name: 'Tout garder dans ma bibliothèque' }).click();
-    const observations = await page.evaluate(() => travauxOutils.obtenirAutocollants().filter(a => !a.legacy && a.categorie === 'observations').map(a => a.id));
-    await expect.poll(async () => (await biblio(page)).map(t => t.id).sort()).toEqual(observations.slice().sort());
-    // Tout est gardé : il ne reste qu'« Exporter ».
-    menu = await ouvrirMenu(intertitre());
     await expect(menu.locator('.biblio-menu-item')).toHaveText(['Exporter']);
+    expect(await menu.locator('.biblio-menu-item').evaluateAll(bs => bs.map(b => b.getAttribute('data-action') + '|' + b.getAttribute('data-param'))))
+        .toEqual(['tamponsBibliotheque.exporterCategorie|observations']);
+    await page.keyboard.press('Escape');
+
+    // ↻ 1.280 : à droite, un tampon du catalogue s'exporte ; seul un import pas encore utilisé se supprime.
+    menu = await ouvrirMenu(rangee(page, 'bibliotheque', 'Attention'));
+    await expect(menu.locator('.biblio-menu-item')).toHaveText(['Exporter']);
+    expect(await menu.locator('.biblio-menu-item').evaluateAll(bs => bs.map(b => b.getAttribute('data-action') + '|' + b.getAttribute('data-param'))))
+        .toEqual(['tamponsBibliotheque.exporterUnTampon|obs-attention']);
 });
 
-test('« Tout garder » d’une catégorie en partie gardée : sans « Doublon » ; « 1 tampon », « N tampons » (verdict du lot 5, § 2.2 et 2.3)', async ({ page }) => {
+test('« Exporter » une catégorie : « N tampons » (verdict du lot 5, § 2.3)', async ({ page }) => {
     test.setTimeout(90000);
     await ouvrirAnnoter(page, 1440, 900);
-    // Toute la catégorie « Analyse » (`observations`) déjà gardée, sauf un tampon.
     const { ids, nomCat } = await page.evaluate(() => ({
         ids: travauxOutils.obtenirAutocollants().filter(a => !a.legacy && a.categorie === 'observations').map(a => a.id),
         nomCat: travauxOutils.obtenirNomsCategories().observations
     }));
     expect(ids.length, 'la catégorie a plusieurs tampons').toBeGreaterThan(2);
-    await semerBibliotheque(page, ids.slice(1).map((id) => tamponFictif(id, 'Tampon gardé ' + id, 'observations')));
     await ouvrirBibliotheque(page);
     await page.evaluate(() => {
         window.__notifs = [];
@@ -358,15 +370,7 @@ test('« Tout garder » d’une catégorie en partie gardée : sans « Doublon �
             notifications[genre] = (...a) => { window.__notifs.push([genre, ...a]); return f(...a); };
         }
     });
-
-    const intertitre = () => colonne(page, 'trimestre').locator('.biblio2-groupe').filter({ hasText: 'Analyse' });
-    let menu = await ouvrirMenu(intertitre());
-    await menu.getByRole('menuitem', { name: 'Tout garder dans ma bibliothèque' }).click();
-    await expect.poll(async () => (await biblio(page)).map(t => t.id).sort()).toEqual(ids.slice().sort());
-    expect(await page.evaluate(() => window.__notifs)).toEqual([['succes', '1 tampon "' + nomCat + '" ajouté à la bibliothèque']]);
-
-    menu = await ouvrirMenu(intertitre());
-    await page.evaluate(() => { window.__notifs = []; });
+    const menu = await ouvrirMenu(colonne(page, 'trimestre').locator('.biblio2-groupe').filter({ hasText: 'Analyse' }));
     await Promise.all([page.waitForEvent('download'), menu.getByRole('menuitem', { name: 'Exporter' }).click()]);
     expect(await page.evaluate(() => window.__notifs)).toEqual([['succes', ids.length + ' tampons "' + nomCat + '" exportés']]);
 });
@@ -394,7 +398,7 @@ test('à 820 px : les panneaux l’un sous l’autre, les flèches ↓ et ↑, 4
     expect(bt.y + bt.height, '« Dans ta palette » d’abord').toBeLessThanOrEqual(bb.y + 1);
     expect(Math.abs(bt.x - bb.x)).toBeLessThanOrEqual(2);
     expect(await texteVisible(rangee(page, 'bibliotheque', 'Tampon fictif Alpha').locator('.biblio2-passage'))).toBe('↑ Utiliser dans ma palette');
-    expect(await texteVisible(rangee(page, 'trimestre', 'Attention').locator('.biblio2-passage'))).toBe('Garder dans ma bibliothèque ↓');
+    await expect(rangee(page, 'trimestre', 'Attention').locator('.biblio2-passage')).toHaveCount(0);   // ↻ 1.280 : plus de « Garder ↓ »
 
     const toutes = await cibles(page);
     expect(toutes.length).toBeGreaterThan(20);
@@ -447,7 +451,6 @@ test('captures pour Grégoire : les tampons, Mac 1440 clair et sombre (un aperç
         tamponFictif('TAMPON_BANC_2', 'Tampon fictif de compréhension', 'comprehension')
     ]);
     await ouvrirBibliotheque(page);
-    await rangee(page, 'trimestre', 'Attention').locator('.biblio2-passage').click();
     await rangee(page, 'bibliotheque', 'Tampon fictif d’une autrice').locator('button.biblio2-rangee-nom').click();
     for (const sombre of [false, true]) {
         await page.evaluate((s) => document.body.classList.toggle('mode-clair', !s), sombre);

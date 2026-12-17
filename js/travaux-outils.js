@@ -397,7 +397,14 @@
         var customs = db.getSync('tamponsPersonnalises', []);
         if (!Array.isArray(customs)) return;
         customs.forEach(function(c) {
-            if (!c.id || AUTOCOLLANTS.find(function(a) { return a.id === c.id; })) return;
+            if (!c.id) return;
+            var connu = AUTOCOLLANTS.find(function(a) { return a.id === c.id; });
+            if (connu) {
+                // Lot 2 de la 1.280 : un tampon à soi remis dans la palette sous une autre catégorie (la sienne a disparu,
+                // ou il était « retrouvé ») la prend tout de suite, sans attendre le rechargement de la page.
+                if (connu.custom && c.categorie) connu.categorie = c.categorie;
+                return;
+            }
             AUTOCOLLANTS.push({
                 id: c.id,
                 nom: c.nom || 'Nouveau',
@@ -547,15 +554,24 @@
         const source = livre || _tamponsASoiRanges().find(c => c.id === id) || { categorie: 'autres' };
         const pers = obtenirPersonnalisationObservations()[id] || {};
         const nom = pers.nom || source.nom;
-        const image = pers.imageBase64 || source.fichier || '';
+        const image = pers.imageBase64 || source.fichier || (livre ? '' : _dessinPerdu1166(id));
         if (!nom && !image) return null;   // plus rien de lui sur ce poste
-        const categorie = source.categorie || 'diagnostic';
-        const entree = { nom: nom || id, phrase: _phraseDuMoment(id), categorie: categorie,
-            nomCategorie: _nomDeCategorieDuMoment(categorie, source.nomCategorie), image: image };
-        const teinte = obtenirCouleursCategories()[categorie];
+        const lue = _categorieLueParLEleve(source);
+        const entree = { nom: nom || id, phrase: _phraseDuMoment(id), categorie: lue.categorie,
+            nomCategorie: _nomDeCategorieDuMoment(lue.categorie, lue.nomGarde), image: image };
+        const teinte = obtenirCouleursCategories()[lue.categorie];
         if (pers.emoji) entree.emoji = true;
         else if (teinte) entree.teinte = teinte;
         return entree;
+    }
+
+    /**
+     * Lot 2 de la 1.280 : la catégorie sous laquelle l'élève lit un tampon. Un tampon « retrouvé » reste sous « Autres
+     * tampons », comme avant d'être retrouvé : « Retrouvés » est un mot de la bibliothèque, pas de la rétroaction.
+     */
+    function _categorieLueParLEleve(source) {
+        if (source.categorie === CATEGORIE_RETROUVES) return { categorie: 'autres', nomGarde: '' };
+        return { categorie: source.categorie || 'diagnostic', nomGarde: source.nomCategorie };
     }
 
     /** Le nom d'une catégorie dans les réglages du moment ; `nomGarde` : celui gardé avec un tampon à soi retiré. */
@@ -1249,6 +1265,153 @@
         sauvegarderPersonnalisationObservations(persObj);
     }
 
+    // =========================================================================
+    // LA BIBLIOTHÈQUE QUI MONTRE TOUT — lot 2 de la 1.280 (17 déc. 2026)
+    // =========================================================================
+
+    const MOTIF_DESSIN_DONNEE = /^data:image\/(png|jpeg|gif|webp|svg\+xml)[;,]/;
+
+    /**
+     * #1166 — range le dessin qu'un tampon de la bibliothèque apporte (« Utiliser dans ma palette ») LÀ OÙ LA PALETTE LE
+     * LIT : `personnalisationObservations[id].imageBase64`. Avant, il partait dans `tamponsImages`, que rien ne lisait :
+     * le tampon arrivait avec « ? ». Seule une donnée d'image est acceptée ; un dessin déjà rangé n'est pas remplacé.
+     */
+    function declarerDessinTampon(id, image) {
+        if (!id || typeof image !== 'string' || !MOTIF_DESSIN_DONNEE.test(image)) return false;
+        var persObj = obtenirPersonnalisationObservations();
+        if (persObj[id] && persObj[id].imageBase64) return false;
+        if (!persObj[id]) persObj[id] = {};
+        persObj[id].imageBase64 = image;
+        sauvegarderPersonnalisationObservations(persObj);
+        return true;
+    }
+
+    /**
+     * #1166, le stock — le dessin d'un tampon arrivé par « Utiliser » avant la 1.280 est resté dans `tamponsImages`.
+     * Il est LU EN REPLI (palette, copie, figé), sans réécriture : rien ne change dans les données.
+     */
+    function _dessinPerdu1166(id) {
+        var perdus = db.getSync('tamponsImages', null);
+        var image = (perdus && typeof perdus === 'object' && Object.prototype.hasOwnProperty.call(perdus, id)) ? perdus[id] : '';
+        return (typeof image === 'string' && MOTIF_DESSIN_DONNEE.test(image)) ? image : '';
+    }
+
+    // --- Le stock d'avant la 1.279, repris UNE FOIS au premier chargement (décisions de Grégoire, 17 déc. 2026, 15 h 27
+    // et 15 h 28) :
+    //   2c. « Retrouvés » : un tampon posé sur une copie, sans définition (effacé avant la 1.279), dont il reste un nom
+    //       ou un dessin, reçoit une définition dans la catégorie « Retrouvés », retirée de la palette. Sans nom ni
+    //       dessin, rien n'est créé.
+    //   2d. Une copie exportée avant la 1.279 (marquée exportée, sans figé) fige ses tampons avec ce qu'ils sont ce
+    //       jour-là. Sa date est celle de l'export : deux appareils aux mêmes réglages écrivent le même figé, et la
+    //       fusion du codex n'y voit pas de conflit.
+    // Écriture de la machine (comme `migrerIdsActionsRLO`) : tous les trimestres de la base, clos compris ; jamais dans
+    // la démo. Le témoin est propre à l'appareil (clé `_…`). Un second chargement n'écrit rien.
+    const CLE_FLAG_STOCK_TAMPONS_1280 = '_migration_tampons_stock_1280';
+    const CATEGORIE_RETROUVES = 'retrouves';
+    const NOM_CATEGORIE_RETROUVES = 'Retrouv\u00e9s';
+    const DATE_FIGE_SANS_DATE_D_EXPORT = '2026-12-17T00:00:00.000Z';   // la veille de la 1.280 : une copie marquée exportée sans date
+
+    /** Les clés de la base dont le nom se termine par `suffixe`, hors démo (`demo_…`). */
+    function _clesDeTousLesTrimestres(suffixe) {
+        var toutes = (typeof db.keysSync === 'function') ? db.keysSync() : Object.keys(localStorage);
+        return toutes.filter(function(c) {
+            return typeof c === 'string' && c.indexOf('demo_') !== 0 && c.charAt(0) !== '_'
+                && c.length >= suffixe.length && c.lastIndexOf(suffixe) === c.length - suffixe.length
+                && (c.length === suffixe.length || c.charAt(c.length - suffixe.length - 1) === '_');
+        }).sort();
+    }
+
+    /** Les identifiants des tampons posés sur une annotation (un jeton s'écrit en lettres : absent). */
+    function _idsDesTamponsPoses(annotation, dans) {
+        var pages = (annotation && annotation.pages && typeof annotation.pages === 'object') ? annotation.pages : {};
+        Object.keys(pages).forEach(function(p) {
+            ((pages[p] && pages[p].stickers) || []).forEach(function(stk) {
+                if (!stk || stk.texteTampon || typeof stk.autocollantId !== 'string' || !stk.autocollantId) return;
+                dans[stk.autocollantId] = true;
+            });
+        });
+    }
+
+    /**
+     * 2c — LECTURE SEULE : les définitions à créer pour les tampons posés sans définition, dont il reste un nom (repris,
+     * ou gardé au registre des retirés) ou un dessin. Rend `[{ id, nom, categorie, nomCategorie, retire }]`, par identifiant.
+     */
+    function tamponsARetrouver() {
+        var poses = {};
+        _clesDeTousLesTrimestres('annotationsTravaux').forEach(function(cleA) {
+            var annotations = db.getSync(cleA, null);
+            if (Array.isArray(annotations)) annotations.forEach(function(a) { _idsDesTamponsPoses(a, poses); });
+        });
+        var connus = {};
+        _defautsAutocollants.forEach(function(a) { connus[a.id] = true; });
+        _tamponsASoiRanges().forEach(function(c) { connus[c.id] = true; });
+        var pers = obtenirPersonnalisationObservations();
+        var registre = obtenirTamponsRetires();
+        var definitions = [];
+        Object.keys(poses).sort().forEach(function(id) {
+            if (connus[id]) return;
+            var p = pers[id] || {};
+            var nom = (typeof p.nom === 'string' && p.nom.trim()) || (registre[id] && typeof registre[id].nom === 'string' && registre[id].nom.trim()) || '';
+            var dessin = (typeof p.imageBase64 === 'string' && p.imageBase64) || _dessinPerdu1166(id);
+            if (!nom && !dessin) return;   // plus rien de lui : rien n'est créé
+            definitions.push({ id: id, nom: nom || 'Sans nom', categorie: CATEGORIE_RETROUVES, nomCategorie: NOM_CATEGORIE_RETROUVES, retire: true });
+        });
+        return definitions;
+    }
+
+    /**
+     * 2d — LECTURE SEULE : pour chaque liste de copies de la base, les copies marquées exportées, sans figé, qui portent
+     * au moins un tampon lisible ce jour-là, avec le figé à leur écrire. Rend `[{ cle, figes: { <idCopie>: fige } }]`.
+     */
+    function copiesExporteesAFiger() {
+        var plan = [];
+        _clesDeTousLesTrimestres('fichiersTravaux').forEach(function(cleF) {
+            var fichiers = db.getSync(cleF, null);
+            if (!Array.isArray(fichiers)) return;
+            var annotations = db.getSync(cleF.slice(0, cleF.length - 'fichiersTravaux'.length) + 'annotationsTravaux', null);
+            if (!Array.isArray(annotations)) return;
+            var figes = {};
+            fichiers.forEach(function(f) {
+                if (!f || !f.id || f.tamponsFiges || !(f.dateExport || f.blobStatut === 'exporte')) return;
+                var annotation = annotations.find(function(a) { return a && a.fichierId === f.id; });
+                var fige = annotation ? figerTamponsDeLaCopie(annotation, null, (typeof f.dateExport === 'string' && f.dateExport) || DATE_FIGE_SANS_DATE_D_EXPORT) : null;
+                if (fige) figes[f.id] = fige;
+            });
+            if (Object.keys(figes).length > 0) plan.push({ cle: cleF, figes: figes });
+        });
+        return plan;
+    }
+
+    /**
+     * Reprend le stock, une fois par appareil. Rend `{ retrouves, copiesFigees }`, ou null si rien n'a été tenté (déjà
+     * fait, démo).
+     */
+    function reprendreStockDesTampons() {
+        if (db.getSync(CLE_FLAG_STOCK_TAMPONS_1280, false) === true) return null;
+        if (typeof estEnModeDemo === 'function' && estEnModeDemo()) return null;   // le témoin est global : la reprise passera hors de la démo
+        // 2c d'abord : le figé d'une copie lit la définition retrouvée (son nom).
+        var definitions = tamponsARetrouver();
+        if (definitions.length > 0) {
+            db.setSync('tamponsPersonnalises', _tamponsASoiRanges().concat(definitions));
+        }
+        var copiesFigees = 0;
+        copiesExporteesAFiger().forEach(function(lot) {
+            var fichiers = db.getSync(lot.cle, null);
+            fichiers.forEach(function(f) {
+                if (f && lot.figes[f.id] && !f.tamponsFiges) { f.tamponsFiges = lot.figes[f.id]; copiesFigees++; }
+            });
+            db.setSync(lot.cle, fichiers);
+        });
+        db.setSync(CLE_FLAG_STOCK_TAMPONS_1280, true);
+        if (definitions.length > 0 && window.notifications && typeof notifications.info === 'function') {
+            var n = definitions.length;
+            notifications.info(n > 1 ? n + ' tampons retrouv\u00e9s' : 'Un tampon retrouv\u00e9',
+                (n > 1 ? 'Ils \u00e9taient pos\u00e9s sur des copies, sans \u00eatre dans tes tampons. Tu les trouves' : 'Il \u00e9tait pos\u00e9 sur des copies, sans \u00eatre dans tes tampons. Tu le trouves')
+                + ' dans ta biblioth\u00e8que de tampons, sous \u00ab\u00a0' + NOM_CATEGORIE_RETROUVES + '\u00a0\u00bb.');
+        }
+        return { retrouves: definitions.length, copiesFigees: copiesFigees };
+    }
+
     /**
      * LOT 2, « OBSERVER » (24 nov. 2026) — les tampons que l'écran « Observer » offre : ceux des catégories d'observation,
      * dans l'ordre de la palette (les catégories, puis leurs tampons), sans les catégories ni les tampons masqués. Chaque
@@ -1784,6 +1947,8 @@
         const customs = db.getSync('tamponsPersonnalises', null);
         (Array.isArray(customs) ? customs : []).forEach(c => {
             if (c && c.id && !catalogue[c.id]) {
+                // Lot 2 de la 1.280 : un tampon « retrouvé » reste sous « Autres tampons » dans ce que l'élève lit.
+                if (c.categorie === CATEGORIE_RETROUVES) { catalogue[c.id] = { id: c.id, nom: c.nom || '', categorie: 'autres' }; return; }
                 catalogue[c.id] = { id: c.id, nom: c.nom || '', categorie: c.categorie || 'diagnostic' };
                 if (c.nomCategorie && !nomsCategoriesGardees[catalogue[c.id].categorie]) nomsCategoriesGardees[catalogue[c.id].categorie] = c.nomCategorie;
             }
@@ -2042,14 +2207,16 @@
             const pers = persObs[a.id];
             // Restaurer le nom par défaut puis appliquer la personnalisation
             a.nom = (pers && pers.nom) ? pers.nom : (defaut ? defaut.nom : a.nom);
-            // Image personnalisée en base64
-            if (pers && pers.imageBase64) {
+            // Image personnalisée en base64 (#1166 : pour un tampon à soi sans dessin, celui resté dans `tamponsImages`)
+            const dessin = (pers && pers.imageBase64) || (defaut ? '' : _dessinPerdu1166(a.id));
+            if (dessin) {
                 const img = new Image();
                 const promesse = new Promise((resolve, reject) => {
                     img.onload = () => resolve(img);
                     img.onerror = () => reject(new Error('Echec chargement image personnalisée: ' + a.id));
                 });
-                img.src = pers.imageBase64;
+                promesse.catch(() => {});   // un dessin illisible ne casse rien : le tampon n'est pas peint
+                img.src = dessin;
                 imagesAutocollants[a.id] = img;
                 promessesAutocollants[a.id] = promesse;
             } else if (defaut && defaut.fichier) {
@@ -5585,6 +5752,13 @@
         // Lot A de la 1.275, « Traces d'apprentissage » : un tampon posé qui compte (retiré compris), les catégories suivies.
         tamponSuivi: tamponSuivi,
         obtenirTamponsRetires: obtenirTamponsRetires,
+        // Lot 2 de la 1.280 : le dessin d'un tampon venu de la bibliothèque (#1166), et le stock d'avant la 1.279.
+        declarerDessinTampon: declarerDessinTampon,
+        tamponsARetrouver: tamponsARetrouver,
+        copiesExporteesAFiger: copiesExporteesAFiger,
+        reprendreStockDesTampons: reprendreStockDesTampons,
+        CATEGORIE_RETROUVES: CATEGORIE_RETROUVES,
+        NOM_CATEGORIE_RETROUVES: NOM_CATEGORIE_RETROUVES,
         nomsCategoriesObservation: nomsCategoriesObservation,
         // Wrappers delegation (Phase 5)
         setEpaisseurActiveFromSlider: setEpaisseurActiveFromSlider,
@@ -5603,6 +5777,8 @@
     // IndexedDB : les noms revenaient au défaut et les images manquaient, et « Enregistrer » écrivait
     // ensuite ces noms par défaut en base. Rejoué à chaque `db-ready` : un import le réémet.
     window.auDbPret(function() {
+        // Lot 2 de la 1.280 : le stock d'avant la 1.279, repris une fois (« Retrouvés », copies exportées figées).
+        try { reprendreStockDesTampons(); } catch (e) { console.error('[Travaux-Outils] Erreur reprendreStockDesTampons:', e); }
         try { rechargerTamponsPersonnalises(); } catch (e) { console.error('[Travaux-Outils] Erreur rechargerTamponsPersonnalises:', e); }
     }, { once: false });
 
