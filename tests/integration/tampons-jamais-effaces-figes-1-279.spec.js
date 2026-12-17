@@ -206,12 +206,10 @@ test.describe('Lot T (1.279) — T1 : un tampon supprimé n\'est plus effacé', 
         expect(offerts, 'le jeu fourni est revenu').toContain('obs-hoc');
     });
 
-    test('la bibliothèque : un tampon gardé puis supprimé revient par « Utiliser dans ma palette », sans doublon', async ({ page }) => {
+    // ↻ Lot 2 de la 1.280 : plus besoin de l'avoir « gardé » d'abord, la bibliothèque lit le catalogue.
+    test('la bibliothèque : un tampon supprimé revient par « Utiliser dans ma palette », sans doublon', async ({ page }) => {
         await installer(page);
         await page.evaluate(async () => {
-            window.tamponsBibliotheque.afficherBibliothequeTampons();
-            await window.tamponsBibliotheque.partagerTampon('T_UN');
-            window.tamponsBibliotheque.fermerModal();
             window.travauxOutils.ouvrirEditionRetroObservations();
             window.travauxOutils.supprimerTamponRetroObs('T_UN');
             window.travauxOutils.enregistrerRetroObservations();

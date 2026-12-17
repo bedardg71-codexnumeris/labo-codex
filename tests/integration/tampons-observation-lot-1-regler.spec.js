@@ -428,10 +428,14 @@ test.describe('Tampons d’observation, lot 1 — le voyage', () => {
 
     test('la bibliothèque : « Garder » puis « Utiliser » dans un espace vide rend le critère', async ({ page, browser }) => {
         const r = await regler(page);
+        // ↻ Lot 2 de la 1.280 : « Garder » n'existe plus ; l'entrée est celle du fichier exporté du tampon.
         const entree = await page.evaluate(async (id) => {
-            window.tamponsBibliotheque.afficherBibliothequeTampons();
-            await window.tamponsBibliotheque.partagerTampon(id);
-            return (window.db.getSync('bibliothequeTampons', []) || []).find((t) => t.id === id) || null;
+            const avant = URL.createObjectURL;
+            let lu = null;
+            URL.createObjectURL = (b) => { lu = b; return avant.call(URL, b); };
+            await window.tamponsBibliotheque.exporterUnTampon(id);
+            URL.createObjectURL = avant;
+            return JSON.parse(await lu.text()).tampons[0];
         }, r.cree);
         expect(entree.critere).toBe(r.attendu[r.cree]);
 
@@ -469,13 +473,11 @@ test.describe('Tampons d’observation, lot 1 — le voyage', () => {
         const cat = await exporte(['exporterCategorie', r.catPerso]);
         expect(cat.tampons.find((t) => t.id === r.cree).critere).toBe(r.attendu[r.cree]);
         expect('critere' in cat.tampons.find((t) => t.id === sans)).toBe(false);
-        const gardes = await page.evaluate(async (c) => {
-            window.tamponsBibliotheque.afficherBibliothequeTampons();
-            await window.tamponsBibliotheque.partagerCategorie(c);
-            return window.db.getSync('bibliothequeTampons', []);
-        }, r.catPerso);
-        expect(gardes.find((t) => t.id === r.cree).critere).toBe(r.attendu[r.cree]);
-        expect('critere' in gardes.find((t) => t.id === sans)).toBe(false);
+        // ↻ Lot 2 de la 1.280 : « Garder » une catégorie n'existe plus ; « Exporter ta bibliothèque » emporte les tampons à soi.
+        await page.evaluate(() => { if (window.SecuriteExportPreview) window.SecuriteExportPreview.previewJsonEtConfirmer = async () => true; });   // l'aperçu avant export a ses propres bancs
+        const tout = await exporte(['exporterBibliotheque']);
+        expect(tout.tampons.find((t) => t.id === r.cree).critere).toBe(r.attendu[r.cree]);
+        expect('critere' in tout.tampons.find((t) => t.id === sans)).toBe(false);
     });
 });
 
@@ -545,16 +547,8 @@ test.describe('Tampons d’observation, lot 1 — retouche : le critère voyage 
         // 1 et 2 : exporter un tampon, exporter une catégorie.
         expect((await exporte(['exporterUnTampon', r.cree])).tampons[0].critere, 'exporter un tampon').toBe(r.attendu[r.cree]);
         expect((await exporte(['exporterCategorie', r.catPerso])).tampons.find((t) => t.id === r.cree).critere, 'exporter une catégorie').toBe(r.attendu[r.cree]);
-        // 3 et 4 : « Garder » un tampon, « Garder » une catégorie.
-        const garder = (geste, arg) => page.evaluate(async ({ geste, arg, id }) => {
-            window.db.setSync('bibliothequeTampons', []);   // security-ok: fixture de test (chaque geste part d'une bibliothèque vide)
-            window.tamponsBibliotheque.afficherBibliothequeTampons();
-            await window.tamponsBibliotheque[geste](arg);
-            return (window.db.getSync('bibliothequeTampons', []) || []).find((t) => t.id === id) || null;
-        }, { geste, arg, id: r.cree });
-        expect((await garder('partagerTampon', r.cree)).critere, '« Garder » un tampon').toBe(r.attendu[r.cree]);
-        const entree = await garder('partagerCategorie', r.catPerso);
-        expect(entree.critere, '« Garder » une catégorie').toBe(r.attendu[r.cree]);
+        // 3 et 4 (↻ lot 2 de la 1.280 : « Garder » n'existe plus) : l'entrée d'un tampon exporté sert à « Utiliser ».
+        const entree = (await exporte(['exporterUnTampon', r.cree])).tampons[0];
         // 5 : « Utiliser », dans un espace vide où aucune catégorie n'est d'observation.
         const ailleurs = await browser.newContext();
         const page2 = await ailleurs.newPage();

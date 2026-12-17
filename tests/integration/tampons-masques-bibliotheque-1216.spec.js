@@ -103,10 +103,15 @@ const lirePng = (page, data) => page.evaluate(async (src) => {
     const p = x.getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data;
     return { l: i.naturalWidth, h: i.naturalHeight, rvb: [p[0], p[1], p[2]] };
 }, data);
+// ↻ Lot 2 de la 1.280 (17 déc. 2026) : « Garder dans ma bibliothèque » n'existe plus. L'entrée qu'un tampon donne est
+// celle de son export (même capture du dessin, `_capturerImageBase64`) : le banc la lit dans le fichier exporté.
 const garder = (page, id) => page.evaluate(async (i) => {
-    window.tamponsBibliotheque.afficherBibliothequeTampons();
-    await window.tamponsBibliotheque.partagerTampon(i);
-    return (window.db.getSync('bibliothequeTampons', []) || []).find((t) => t.id === i) || null;
+    const avant = URL.createObjectURL;
+    let lu = null;
+    URL.createObjectURL = (b) => { lu = b; return avant.call(URL, b); };
+    await window.tamponsBibliotheque.exporterUnTampon(i);
+    URL.createObjectURL = avant;
+    return lu ? JSON.parse(await lu.text()).tampons[0] : null;
 }, id);
 const apercuDeLaRangee = (page, colonne, nom) => page.evaluate(({ colonne, nom }) => {
     const rangee = [...document.querySelectorAll(`#modalBibliothequeTampons .biblio2-panneau--${colonne} .biblio2-rangee`)]
@@ -296,11 +301,16 @@ test.describe('#1216 — la bibliothèque garde l’image SVG, en PNG', () => {
             const lireImage = t.obtenirImageAutocollant, lirePromesse = t.getPromesseAutocollant;
             t.obtenirImageAutocollant = (i) => (i === id ? lente : i === illisible ? brisee : lireImage(i));
             t.getPromesseAutocollant = (i) => (i === id ? prete : i === illisible ? refus : lirePromesse(i));
-            window.tamponsBibliotheque.afficherBibliothequeTampons();
-            await window.tamponsBibliotheque.partagerTampon(id);
-            await window.tamponsBibliotheque.partagerTampon(illisible);
+            // ↻ 1.280 : l'entrée se lit dans le fichier exporté (plus de « Garder »).
+            const avant = URL.createObjectURL;
+            const lus = [];
+            URL.createObjectURL = (b) => { lus.push(b); return avant.call(URL, b); };
+            await window.tamponsBibliotheque.exporterUnTampon(id);
+            await window.tamponsBibliotheque.exporterUnTampon(illisible);
+            URL.createObjectURL = avant;
             t.obtenirImageAutocollant = lireImage; t.getPromesseAutocollant = lirePromesse;
-            const biblio = window.db.getSync('bibliothequeTampons', []);
+            const biblio = [];
+            for (const b of lus) biblio.push(JSON.parse(await b.text()).tampons[0]);
             return { lente: biblio.find((x) => x.id === id), illisible: biblio.find((x) => x.id === illisible) };
         }, { id, illisible });
         await verifierEntree(page, r.lente, '#336699');
