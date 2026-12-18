@@ -3601,14 +3601,16 @@ function _selecteurLaisseUneCopie() {
  * Une ouverture COMPLÈTE rappelle de garder le fichier de codex (#1012, 2 oct. 2026) : c'est la
  * seule copie hors de l'application. Une ouverture incomplète montre son bilan, qui conseille
  * de rouvrir le même codex (inchangé, iPad compris). Sur iPad, l'ouverture complète demande de
- * fermer l'onglet ; son seul bouton recharge, comme toute autre façon de quitter la fenêtre :
- * les données sont écrites, l'écran ne doit pas rester sur celles d'avant.
+ * fermer l'onglet ; seul son bouton la ferme (et recharge : les données sont écrites, l'écran ne
+ * doit pas rester sur celles d'avant). Un toucher à côté ou Échap ne font rien.
  */
 async function _proposerLaSuiteDeLOuverture(fichier, bilan) {
     var taille = window.TailleFichier.dire(fichier.size);
     if (!bilan && _selecteurLaisseUneCopie()) {
         var invite = construireInviteFermerOnglet(fichier.name, taille);
-        await uiDialogues.informer({ titre: invite.titre, message: invite.message, texteConfirmer: invite.texteConfirmer, preformate: true });
+        // `boutonSeul` : un toucher à côté fermait la fenêtre et rechargeait, soit le contraire de
+        // ce qu'elle demande (vécu par Grégoire sur l'iPad le 18 déc. 2026, 17 h 50).
+        await uiDialogues.informer({ titre: invite.titre, message: invite.message, texteConfirmer: invite.texteConfirmer, preformate: true, boutonSeul: true });
         return true;
     }
     var msgReload = bilan
