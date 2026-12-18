@@ -1567,8 +1567,8 @@ async function validerCodex(fichierZip, options) {
    Depuis le lot J0 (fichier-sortant.js), les copies sont rangées dans le ZIP sans
    compression : la tranche du fichier choisi EST la copie. L'ouverture ne lit donc que le
    répertoire central (par `ReserveVerifier.lireRepertoireZip`), les textes (manifeste,
-   données) un à la fois, et remet chaque copie au stockage comme une tranche du fichier,
-   sans la faire passer par la mémoire.
+   données) un à la fois, et lit chaque copie dans sa tranche du fichier, une à la fois,
+   recopiée en mémoire avant d'être remise au stockage (voir `async('blob')` plus bas).
 
    L'objet rendu a la forme que `validerZipSecurite` et `chargerCodex` lisent d'une
    instance JSZip (`files`, `file(nom | RegExp)`, `async('string' | 'blob')`) : toutes les
@@ -1632,7 +1632,13 @@ async function _zipParTranches(fichier) {
                     if (e.tailleComp !== e.tailleReelle) throw new Error('tailles incohérentes (' + e.nom + ')');
                     var tranche = await lecteur.blobDeLEntree(fichier, e);
                     if (!tranche) throw new Error('entrée tronquée (' + e.nom + ')');
-                    return tranche;
+                    // ⛔ NE JAMAIS RENDRE LA TRANCHE TELLE QUELLE. Mesuré le 18 déc. 2026 dans
+                    // Safari (Mac) : une tranche adossée au fichier choisi, rangée en IndexedDB,
+                    // fait écrire par WebKit le fichier ENTIER pour chaque copie (290 fichiers de
+                    // 896 Mo, 242 Go). Recopiée en mémoire, la copie ne pèse que ses octets
+                    // (reproduit : 8 tranches de 2 Mo → 8 fichiers de 2 Mo). Une seule copie est
+                    // en mémoire à la fois.
+                    return new Blob([await tranche.arrayBuffer()], { type: tranche.type });
                 }
                 throw new Error('lecture non prévue par tranches : ' + type);
             }

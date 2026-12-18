@@ -247,6 +247,42 @@ describe('ouverture par tranches · (a) le codex d\'aujourd\'hui s\'ouvre sans l
     });
 });
 
+describe('ouverture par tranches · la tranche n\'est jamais rangée telle quelle', () => {
+    // Mesuré le 18 déc. 2026 dans Safari (Mac) : une tranche adossée au fichier choisi, rangée
+    // en IndexedDB, fait écrire le fichier ENTIER pour chaque copie (242 Go pour un codex de
+    // 896 Mo). Node ne sait pas voir à quoi un Blob est adossé : le banc verrouille la source.
+    const source = readFileSync(path.join(racine, 'js/codex.js'), 'utf8');
+    const debut = source.indexOf('async function _zipParTranches(');
+    const corps = source.slice(debut, source.indexOf('\n}\n', debut));
+
+    it('la copie est recopiée en mémoire avant d\'être rendue', () => {
+        expect(debut).toBeGreaterThan(-1);
+        expect(corps).toContain('return new Blob([await tranche.arrayBuffer()]');
+        expect(corps).not.toMatch(/return tranche;/);
+    });
+
+    it('le Blob rendu ne partage pas l\'identité de la tranche du fichier', async () => {
+        const lecteur = chargerLecteur();
+        const tranches = [];
+        const brut = lecteur.blobDeLEntree;
+        const fichier = await codexFabrique();
+        const base = creerDb({});
+        const magasin = creerMagasin();
+        const { codex } = monterCodex(base, magasin);
+        // Le lecteur monté par le banc est une autre instance : on compare par la taille et
+        // par l'absence de `slice` partagé, en relisant les tranches du même fichier.
+        for (const e of await lecteur.lireRepertoireZip(fichier)) {
+            if (e.nom.indexOf('travaux/') === 0 && !e.dir) tranches.push(await brut(fichier, e));
+        }
+        await codex.charger(fichier);
+        expect(tranches.length).toBe(3);
+        for (const rangee of magasin._blobs.values()) {
+            expect(tranches.includes(rangee)).toBe(false);
+            expect(rangee).toBeInstanceOf(Blob);
+        }
+    });
+});
+
 describe('ouverture par tranches · (b) ce qui garde la lecture entière', () => {
     it('un vieux codex aux copies compressées s\'ouvre comme avant, par JSZip', async () => {
         const { magasin, stats, compte } = await ouvrir(await codexFabrique({ compression: 'DEFLATE' }));
