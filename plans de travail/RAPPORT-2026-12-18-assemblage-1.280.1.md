@@ -103,3 +103,13 @@ Aucun cas. Aucun banc retouché, aucun fichier servi changé depuis `96ce7823d`.
 La fenêtre « Ferme cet onglet » n'est ouverte par aucun banc d'intégration : seule la sentinelle Vitest l'éprouve. Elle reste à voir sur un iPad réel.
 
 Relevés : `~/Library/Caches/labo-codex-verdict/assemblage-1.280.1/` (`suite.log`, `rouges-verdict.txt`, `jugement-b28c1c5ff.txt`).
+
+---
+
+# FINAL, 18 déc. 2026, 16 h 40 (Toronto) : verdict WebKit VERT sur `b28c1c5ff`, 1.280.1 sur `main` et en ligne
+
+- **`main`** : avancé en rapide de `8a3a152` à `28167243c` (`git push origin assemblage/1.280.1-2026-12-18:main`, sans force), à 16 h 31. Depuis le sommet jugé `b28c1c5ff`, seul ce rapport a changé.
+- **Netlify** : déploiement `6b25a65000d7cd86c913894b`, production, `commit_ref` `28167243c`, prêt à 16 h 32. `version.json` servi par son permalien : `{"build":"1218-1145","beta":"1.280.1"}`. Quatre fichiers servis comparés au commit, identiques : `js/codex.js`, `index.html`, `js/changelog-data.js`, `js/main.js`.
+- **Demande n° 170** : GitHub la marque fusionnée (16 h 32). Rien à commenter ni à fermer.
+- **Hook pré-push** : Vitest vert ; la sentinelle Playwright a laissé passer sans jeton pour `28167243c` (le jeton est écrit pour `b28c1c5ff`, le commit d'après n'ajoute que ce rapport).
+- **Reste** : la fenêtre « Ferme cet onglet » à voir sur un iPad réel (§ V6) ; `lot-i-bis-la-case-ouvre-un-codex` (4) à regarder s'il revient (§ V4).

@@ -7,6 +7,17 @@
 
 ---
 
+## 18 DÉC. 2026, 16 H 40 (Claude Code) : **1.280.1 SUR `main` ET EN LIGNE (DEMANDE 170 SEULE)** — verdict WebKit complet du Mac VERT sur `b28c1c5ff`, au premier passage
+
+Mandat : `plans de travail/MANDAT-2026-12-18-assemblage-1.280.1.md` (accord de Grégoire : « feu vert. », fil du projet, 18 déc. 11 h 59). **Aucun travail en avance : `assemblage/1.280.1-2026-12-18` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-18-assemblage-1.280.1.md` (balayage, verdict, puis le FINAL en fin de fichier).
+
+- **Contenu** : demande 170 seule (sur iPad et iPhone, une ouverture complète d'un codex montre la fenêtre « Ferme cet onglet », avec un seul bouton « Recharger sans fermer » ; ouverture incomplète et Mac inchangés). GitHub la marque fusionnée. La demande 169 (fermée) n'est pas entrée. Aucune ligne aux Nouvelles (Grégoire, 11 h 58).
+- **Bancs** : Vitest 14 773 / 14 773. Balayage un à un : 67 bancs sur 67, 2 rouges connus, aucun hors base. Verdict sur `b28c1c5ff`, code 0 : 2 266 essais, 2 219 verts, 25 au second essai, 22 rouges tous connus, 0 neuf, 67 sautés. Aucun cas de délégation (règle 18), aucun banc retouché.
+- **En ligne** : Netlify `6b25a65000d7cd86c913894b`, production, `commit_ref` `28167243c`, `version.json` 1.280.1 (build 1218-1145) ; quatre fichiers servis comparés au commit, identiques.
+- **Reste** : la fenêtre « Ferme cet onglet » n'est ouverte par aucun banc d'intégration, seule la sentinelle Vitest l'éprouve : à voir sur un iPad réel. `lot-i-bis-la-case-ouvre-un-codex`, essai (4), vert au second essai au verdict (vert du premier coup au balayage) : à regarder s'il revient. #1357 toujours à regarder sur iPad couché.
+
+---
+
 ## 18 DÉC. 2026, 5 H 55 (Claude Code) : **1.280.0 SUR `main` ET EN LIGNE (CINQ DEMANDES, 164 À 168)** — verdict WebKit complet du Mac VERT sur `cd23140b4`, au second passage
 
 Mandat : `plans de travail/MANDAT-2026-12-17-assemblage-1.280.0.md` (accord de Grégoire : « C'est prêt. Oui, en ligne si vert ! », fil du projet, 17 déc. 19 h 20). **Aucun travail en avance : `assemblage/1.280.0-2026-12-17` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-17-assemblage-1.280.0.md` (balayage, premier verdict arrêté, reprise, puis le FINAL en fin de fichier).
