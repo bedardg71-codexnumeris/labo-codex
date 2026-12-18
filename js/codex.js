@@ -873,7 +873,7 @@ async function chargerCodex(fichierZip) {
     try {
 
     // 1. Valider le ZIP
-    const validation = await validerCodex(fichierZip);
+    const validation = await validerCodex(fichierZip, { parTranches: true });
     if (!validation.valide) {
         _masquerProgression();
         throw new Error('Codex invalide : ' + validation.erreurs.join(', '));
@@ -1093,7 +1093,9 @@ async function chargerCodex(fichierZip) {
                 _majProgression(
                     35 + Math.round((j / fichiers.length) * 60),
                     'Restauration des fichiers travaux…',
-                    nbBlobs + '/' + fichiers.length + ' fichiers'
+                    // TÉMOIN DE L'ESSAI (18 déc. 2026), à retirer avant toute fusion : il dit à
+                    // l'écran, pendant la mesure sur iPad, que les copies sont lues par tranches.
+                    nbBlobs + '/' + fichiers.length + ' fichiers' + _temoinDeLEssai(validation)
                 );
                 await _yield();
             }
@@ -1225,6 +1227,7 @@ async function chargerCodex(fichierZip) {
         blobsRefusesMagic: blobsRefusesMagic,
         blobsAbsentsDuZip: blobsAbsentsDuZip,
         incomplet: (blobsEchecs.length + blobsRefusesMagic.length + blobsAbsentsDuZip.length) > 0,
+        lectureParTranches: !!validation._parTranches,
         dureeMs: duree
     };
 
@@ -1460,7 +1463,7 @@ function evaluerPrevolStockage(tailleDecompressee, tailleZip, estimation) {
  * @param {File|Blob} fichierZip
  * @returns {Promise<{valide: boolean, erreurs: string[], _zip?: JSZip, _manifeste?: Object}>}
  */
-async function validerCodex(fichierZip) {
+async function validerCodex(fichierZip, options) {
     const erreurs = [];
 
     // 1. Taille minimale
@@ -1469,12 +1472,21 @@ async function validerCodex(fichierZip) {
     }
 
     // 2. Charger le ZIP
-    let zip;
-    try {
-        const buffer = await _lireCommeArrayBuffer(fichierZip);
-        zip = await JSZip.loadAsync(buffer);
-    } catch (e) {
-        return { valide: false, erreurs: ['Fichier ZIP invalide : ' + e.message] };
+    //    Essai du 18 déc. 2026 : à l'ouverture (`options.parTranches`), le fichier n'est plus
+    //    lu en entier quand ses copies sont rangées sans compression ; `_zipParTranches` rend
+    //    null pour tout autre fichier, qui garde la lecture entière.
+    let zip = null;
+    if (options && options.parTranches) {
+        zip = await _zipParTranches(fichierZip);
+    }
+    const parTranches = !!zip;
+    if (!zip) {
+        try {
+            const buffer = await _lireCommeArrayBuffer(fichierZip);
+            zip = await JSZip.loadAsync(buffer);
+        } catch (e) {
+            return { valide: false, erreurs: ['Fichier ZIP invalide : ' + e.message] };
+        }
     }
 
     // 2b. Validation sécurité ZIP (taille décompressée + path traversal)
@@ -1539,7 +1551,105 @@ async function validerCodex(fichierZip) {
         erreurs,
         _zip: zip,
         _manifeste: manifeste,
-        _tailleDecompressee: tailleDecompressee
+        _tailleDecompressee: tailleDecompressee,
+        _parTranches: parTranches
+    };
+}
+
+/* ===============================
+   OUVERTURE PAR TRANCHES (essai du 18 déc. 2026)
+   ===============================
+   Mesuré sur iPad le 18 déc. 2026 : ouvrir un codex de 896 Mo coûte environ deux fois sa
+   taille au navigateur (Safari et Chrome), et la moitié de trop ne se libère pas. Hypothèse
+   à l'essai : le fichier lu en entier (FileReader, puis JSZip), puis chaque copie recréée
+   en mémoire, laissent derrière eux des octets que WebKit verse au disque.
+
+   Depuis le lot J0 (fichier-sortant.js), les copies sont rangées dans le ZIP sans
+   compression : la tranche du fichier choisi EST la copie. L'ouverture ne lit donc que le
+   répertoire central (par `ReserveVerifier.lireRepertoireZip`), les textes (manifeste,
+   données) un à la fois, et remet chaque copie au stockage comme une tranche du fichier,
+   sans la faire passer par la mémoire.
+
+   L'objet rendu a la forme que `validerZipSecurite` et `chargerCodex` lisent d'une
+   instance JSZip (`files`, `file(nom | RegExp)`, `async('string' | 'blob')`) : toutes les
+   gardes s'appliquent telles quelles. La fusion et la comparaison gardent JSZip.
+*/
+
+/** TÉMOIN DE L'ESSAI (18 déc. 2026), à retirer avant toute fusion : la fin du détail de progression. */
+function _temoinDeLEssai(validation) {
+    return validation._parTranches ? ' (lecture par tranches)' : '';
+}
+
+/**
+ * @param {File|Blob} fichier
+ * @returns {Promise<Object|null>} null : ce fichier se lit en entier, comme avant (lecteur
+ *   absent, répertoire illisible par tranches, ZIP64, copie compressée d'un vieux codex,
+ *   texte compressé sans DecompressionStream).
+ */
+async function _zipParTranches(fichier) {
+    var lecteur = window.ReserveVerifier;
+    if (!lecteur || typeof lecteur.lireRepertoireZip !== 'function' ||
+        typeof lecteur.blobDeLEntree !== 'function' || typeof lecteur.lireTexteDeLEntree !== 'function') {
+        return null;
+    }
+    if (!fichier || typeof fichier.slice !== 'function') return null;
+
+    var entrees;
+    try {
+        entrees = await lecteur.lireRepertoireZip(fichier);
+    } catch (e) {
+        // Pas un ZIP, ZIP64, nom suspect : la lecture entière le dira avec ses mots d'avant.
+        return null;
+    }
+
+    var sansGonflage = typeof DecompressionStream !== 'function';
+    var prefixeCopies = DOSSIER_TRAVAUX + '/';
+    for (var i = 0; i < entrees.length; i++) {
+        var e = entrees[i];
+        if (e.dir || e.methode === 0) continue;
+        if (e.methode !== 8) return null;
+        if (e.nom.indexOf(prefixeCopies) === 0) return null;   // copie compressée : vieux codex
+        if (sansGonflage) return null;
+    }
+
+    var files = {};
+    entrees.forEach(function(e) {
+        var texte = null;
+        files[e.nom] = {
+            name: e.nom,
+            dir: e.dir,
+            _data: { uncompressedSize: e.tailleReelle, compressedSize: e.tailleComp },
+            async: async function(type) {
+                if (type === 'string') {
+                    if (texte === null) {
+                        texte = await lecteur.lireTexteDeLEntree(fichier, e);
+                        if (texte === null) throw new Error('entrée tronquée (' + e.nom + ')');
+                    }
+                    return texte;
+                }
+                if (type === 'blob') {
+                    if (e.methode !== 0) throw new Error('entrée compressée (' + e.nom + ')');
+                    if (e.tailleComp !== e.tailleReelle) throw new Error('tailles incohérentes (' + e.nom + ')');
+                    var tranche = await lecteur.blobDeLEntree(fichier, e);
+                    if (!tranche) throw new Error('entrée tronquée (' + e.nom + ')');
+                    return tranche;
+                }
+                throw new Error('lecture non prévue par tranches : ' + type);
+            }
+        };
+    });
+
+    return {
+        files: files,
+        file: function(nomOuMotif) {
+            if (nomOuMotif instanceof RegExp) {
+                return Object.keys(files).filter(function(nom) {
+                    return !files[nom].dir && nomOuMotif.test(nom);
+                }).map(function(nom) { return files[nom]; });
+            }
+            var entree = files[nomOuMotif];
+            return entree && !entree.dir ? entree : null;
+        }
     };
 }
 
