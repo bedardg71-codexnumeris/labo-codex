@@ -277,7 +277,11 @@ test.describe('#1216 — la bibliothèque garde l’image SVG, en PNG', () => {
         await verifierEntree(page, await garder(page, 'obs-mecanisme'), '#118833');
         await verifierEntree(page, await garder(page, 'obs-procede'), '#883311');
         // L'aperçu de la colonne bibliothèque montre sa PNG, pas le fichier par défaut.
+        // ↻ Balayage WebKit de la 1.280 (17 déc. 2026, règle 18 cas 2) : `garder` lit maintenant le fichier exporté et
+        // n'ouvre plus la fenêtre ; le banc l'ouvre donc lui-même, comme l'essai « Dans ta palette » plus bas.
+        await page.evaluate(() => window.tamponsBibliotheque.afficherBibliothequeTampons());
         const b = await apercuDeLaRangee(page, 'bibliotheque', 'Mécanisme');
+        expect(b, 'la rangée « Mécanisme » de la colonne bibliothèque').not.toBeNull();
         expect(b.image).toMatch(/^data:image\/png/);
     });
 
