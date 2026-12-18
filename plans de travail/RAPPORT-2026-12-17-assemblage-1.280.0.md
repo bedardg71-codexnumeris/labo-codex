@@ -164,3 +164,27 @@ Deux voies, la première d'abord parce qu'elle se mesure :
 2. **Lire la cause** dans la PR 168 : ce qui, à 690 px de haut, peut laisser « Ajouter une intervention » ou le formulaire « Nouvelle intervention » sous le bas de l'écran quand la bulle 6 le désigne. Correctif dans le lot, puis verdict de zéro.
 
 Dans les deux cas le verdict complet est à refaire : comptez environ 2 h 45 après un redémarrage.
+
+---
+
+# REPRISE du 18 déc. 2026, 2 h 20 (Toronto) : mesure du rouge de 6b, puis verdict depuis le début
+
+## R1. Ouverture
+
+Mac redémarré (charge à 199, attente sous 6), secteur, 88 % de mémoire libre, Node `v24.18.0`. `origin/main` = `51a4fe6`, `origin/assemblage/1.280.0-2026-12-17` = `c107012ad` : conformes.
+
+## R2. Mesure de `ortho-parcours-ouvrir-ton-service` (1180 × 690), de 2 h 24 à 3 h 02
+
+Les douze bancs du demi-morceau 6b, dans l'ordre et par la commande de l'outil du verdict (`caffeinate -d -i -s npx playwright test <12 filtres>`, rapport en liste au lieu du blob), en alternant la branche et `main` (`51a4fe6`, arbre témoin). **Écart nommé** : je n'ai pas lancé `verdict-pas-a-pas.mjs jouer 6 20 b` lui-même. Sur `main`, son plan range d'autres bancs en 6b (cinq bancs de moins au dépôt), et il aurait remis l'état du verdict à zéro à chaque alternance ; la même liste jouée par la même commande mesure la même chose.
+
+| Passage | Branche | `main` |
+|---|---|---|
+| 1 | vert (2 h 30) | vert (2 h 36) |
+| 2 | vert (2 h 43) | vert (2 h 49) |
+| 3 | vert (2 h 55) | **rouge au premier essai, vert à la reprise** (3 h 02) |
+
+L'erreur sur `main` est la même, mot pour mot : « le contrôle que désigne « Une intervention » est hors de l'écran ». Mesure arrêtée là, à trois passages de chaque côté au lieu de cinq : le critère (« `main` rougit au moins une fois ») était atteint, et chaque passage de plus coûtait six minutes et de la mémoire avant un verdict de près de trois heures.
+
+**Taux, tous passages confondus, dans le demi-morceau** : branche 1 sur 5 (rouge aux deux essais, le 17 déc.), `main` 1 sur 4 (rouge au premier essai seulement). Seul, l'essai est vert 4 fois sur 4 sur la branche.
+
+**Conclusion** — fait : `main` rend le même rouge sans aucun fichier de la 1.280. Règle 18, **cas 1** : l'essai entre aux intermittentes de la base (`scripts/playwright-baseline.json`, `_note20261218`) et au BACKLOG (**#1357**). Réserve : sur `main` la reprise a suffi, sur la branche les deux essais étaient rouges ; avec un passage rouge de chaque côté, on ne peut pas dire que les taux diffèrent.
