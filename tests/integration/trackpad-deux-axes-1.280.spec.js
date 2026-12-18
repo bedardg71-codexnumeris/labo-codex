@@ -33,9 +33,17 @@ test.describe('Deux doigts au trackpad : la copie se déplace sur les deux axes'
         expect(await molette(page, -12, -25)).toEqual({ dx: -12, dy: -25, retenu: true });
     });
 
-    test('en bout de course, le geste est laissé au navigateur : la page défile sous le cadre', async ({ page }) => {
-        await page.evaluate(() => { document.getElementById('travaux-canvas-container').scrollTop = 0; });
-        expect(await molette(page, 0, -40)).toEqual({ dx: 0, dy: 0, retenu: false });
+    test('le premier événement du geste, sans déplacement, est retenu lui aussi : le geste reste à l’application', async ({ page }) => {
+        // Sans cela, le navigateur garde le geste entier pour lui, et le verrouille sur un axe (Safari, 17 déc. 2026).
+        expect(await molette(page, 0, 0)).toEqual({ dx: 0, dy: 0, retenu: true });
+    });
+
+    test('en bout de course, ce que le cadre ne prend plus est donné à la page : elle défile sous le cadre', async ({ page }) => {
+        await page.evaluate(() => { document.getElementById('travaux-canvas-container').scrollTop = 0; window.scrollTo(0, 120); });
+        const avant = await page.evaluate(() => window.scrollY);
+        expect(avant).toBeGreaterThan(0); // témoin : la page a de quoi remonter
+        expect(await molette(page, 0, -40)).toEqual({ dx: 0, dy: 0, retenu: true });
+        expect(await page.evaluate(() => window.scrollY)).toBe(avant - 40);
     });
 
     test('une molette à crans reste au navigateur', async ({ page }) => {
