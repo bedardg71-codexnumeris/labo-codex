@@ -107,3 +107,60 @@ Rien n'est parti. `origin/main` reste à `51a4fe6`. Le verdict (étape 4) n'est 
 4. Base attendue : les 22 rouges de la 1.279. Les sept verts au second essai neufs du § 3.4 sont à regarder s'ils rougissent.
 5. Outils et relevés de cette session : `~/Library/Caches/labo-codex-verdict/assemblage-1.280.0/` (`balayage.tsv`, `journaux/`, `1216-avant-retouche.log`, `main-1216-a-et-b.log`, `bilan.mjs`).
 6. Après le verdict : retirer `../labo-codex-1.280.0-temoin-main`.
+
+---
+
+# SECONDE PARTIE, 17 déc. 2026, de 21 h 49 à 23 h 05 (Toronto) : verdict ARRÊTÉ à 12 demi-morceaux sur 40, un rouge hors base et hors délégation. Rien n'est parti.
+
+**En une ligne** : au demi-morceau 6b, `ortho-parcours-ouvrir-ton-service` (1180 × 690) est rouge deux fois sur deux, hors base ; le même demi-morceau rejoué une fois sur `main` le rend vert ; rejoué sur la branche hors de l'outil du verdict, il est vert aussi. Règle 18, cas 3 : arrêt. `origin/main` reste à `51a4fe6`, rien n'est en ligne.
+
+## V1. Reprise (21 h 49)
+
+Mac redémarré (charge à 206, 4 min d'attente sous 6), secteur, 89 % de mémoire libre, Node `v24.18.0`. `origin/main` = `51a4fe6`, `origin/assemblage/1.280.0-2026-12-17` = `84bebe23d` = HEAD de l'arbre : conformes.
+
+## V2. Verdict sous WebKit, de 21 h 54 à 22 h 38 : 12 demi-morceaux reçus (1a à 6b)
+
+Un à la fois, au premier plan, sous `caffeinate -i`, par la commande directe, gardes vérifiées avant chacun. Mémoire libre de 89 à 83 %.
+
+| Demi-morceau | Durée | Résultat |
+|---|---|---|
+| 1a, 1b, 2a, 2b, 3b, 4a, 4b, 5a | 141 à 288 s | verts |
+| 3a | 152 s | 1 rouge connu (`lot-a-anonymisation-enregistre`, R5) ; 1 second essai intermittent de la base (`texte-troue-badges-dans-la-phrase`) |
+| 5b | 211 s | 1 rouge connu (`profil-942-lecon-manquee`) |
+| 6a | 278 s | 1 rouge connu (`groupe-nomme-son-cours-872b`) |
+| 6b | 393 s | 2 rouges connus (`je-regarde-commentaires`, les deux formats) ; **1 rouge hors base** (ci-dessous) |
+
+## V3. Le rouge : `ortho-parcours-ouvrir-ton-service`, « Parcours de l'orthopédagogie — 1180 × 690 (iPad couché, barres du navigateur) › depuis un espace vide : dix bulles… »
+
+- **Erreur, la même aux deux essais** : `le contrôle que désigne « Une intervention » est hors de l'écran` (ligne 131, appelée de la ligne 287 : après le clic sur « Ajouter une intervention », le contrôle que la bulle 6 entoure n'est pas dans l'écran de 690 px de haut).
+- **Pas à la base** (`scripts/playwright-baseline.json` ne porte aucune clé de ce banc).
+- **Mesures** (toutes sous WebKit, ce soir) :
+
+| Où | Comment | Résultat de cet essai |
+|---|---|---|
+| Branche, balayage (20 h 39) | le banc seul | vert (5 / 5 au banc) |
+| Branche, verdict 6b (22 h 35) | dans le demi-morceau | **rouge, 2 essais sur 2** |
+| Branche (22 h 41) | l'essai seul, trois fois, sans second essai | vert 3 / 3 |
+| `main` (`51a4fe6`), le rejeu que le mandat demande | les 12 bancs de 6b, même ordre | **vert** |
+| Branche (22 h 55) | les 12 bancs de 6b, même ordre, hors de l'outil du verdict | vert |
+
+- **Lecture** — fait : l'essai est rouge une fois sur quatre passages de la branche, vert au seul passage de `main`. Inférence : c'est un rouge intermittent, pas un rouge franc ; un seul passage vert sur `main` ne dit pas que `main` en est exempt. Aucun rapport d'assemblage antérieur ne note cette erreur-là sur ce banc (les rouges du 7 et du 8 déc. portaient sur d'autres lignes et d'autres formats).
+- **Ce que la branche change près de là** : la PR 168 touche `js/orthopedagogie/vue-orthopedagogie.js` (+108), `js/orthopedagogie/dossiers-service.js` et `css/orthopedagogie.css` (+32), et son lot n'a joué que Chromium à 1180 et 820 px. Je n'ai pas établi de lien de cause : c'est une proximité, pas une preuve.
+- **Règle 18** : cas 1 non (pas mesuré rouge sur `main`), cas 2 non (aucune retouche de banc dont la cause soit établie), donc **cas 3 : arrêt**. Le demi-morceau 6b est jugé rouge par l'outil, qui refuse de le rejouer ; je ne l'ai pas contourné. Les deux rejeux de 6b sont des passages Playwright ordinaires, hors de l'état du verdict.
+
+## V4. État laissé
+
+- État du verdict : sommet `84bebe23d`, 12 passages reçus sur 40, dans `~/Library/Caches/labo-codex-verdict/pw-morceaux/`. Un jugement sur ce sommet serait rouge.
+- Les sept verts au second essai neufs du § 3.4 : deux sont dans les demi-morceaux joués. `critere-algorithmique-palette` (3b) est de nouveau vert au second essai ; `exports-2026-12-01` (4b) est vert du premier coup. Les cinq autres (10a, 12b, 19b, 20a) n'ont pas été joués. Autres verts au second essai hors base dans 1a à 6b : `carte-aide-materiel-2026-11-13` (I4, 1a, déjà vu), `ortho-menu-vue-orthopedagogie` (retouches D, 1180 px, 4b) et `pratique-std-voyage` (5a), ces deux-là neufs.
+- Mémoire : 83 % à la fin de 6b, 78 % après le rejeu sur `main`, **64 %** après le rejeu sur la branche (`je-regarde-commentaires` pèse). Un redémarrage est à prévoir avant toute reprise.
+- Arbre témoin `../labo-codex-1.280.0-temoin-main` laissé en place (il sert encore).
+- Journaux : `~/Library/Caches/labo-codex-verdict/assemblage-1.280.0/` (`main-6b.log`, `branche-6b.log`, `ortho-parcours-branche.log`, `tmp-6b/r.json`).
+
+## V5. Recommandation (la décision revient à Grégoire)
+
+Deux voies, la première d'abord parce qu'elle se mesure :
+
+1. **Mesurer le taux des deux côtés** (Mac redémarré) : l'essai à 1180 × 690 dans son demi-morceau, par exemple cinq passages de `je-regarde-commentaires` + `ortho-parcours-ouvrir-ton-service` sur la branche, puis cinq sur `main`. Rouge sur `main` à un taux comparable : cas 1, l'essai entre aux intermittentes de la base avec sa mesure et une fiche au BACKLOG, le sommet change et le verdict repart de zéro. Jamais rouge sur `main` et de nouveau rouge sur la branche : c'est un effet de la 1.280, voie 2.
+2. **Lire la cause** dans la PR 168 : ce qui, à 690 px de haut, peut laisser « Ajouter une intervention » ou le formulaire « Nouvelle intervention » sous le bas de l'écran quand la bulle 6 le désigne. Correctif dans le lot, puis verdict de zéro.
+
+Dans les deux cas le verdict complet est à refaire : comptez environ 2 h 45 après un redémarrage.
