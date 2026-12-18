@@ -1339,6 +1339,28 @@ function construireBilanImport(stats) {
 }
 
 /**
+ * 18 déc. 2026 — sur iPad, le sélecteur de fichiers remet au navigateur une COPIE du fichier
+ * choisi, et le navigateur la garde tant que l'onglet vit : ni la lâcher ni recharger la page
+ * ne la rend, seule la fermeture de l'onglet le fait (mesuré dans Safari sur l'iPad de
+ * Grégoire : codex de 896,5 Mo, 4,3 Go → 6,14 Go ouvert → 5,08 Go onglet fermé). L'app ne peut
+ * pas fermer un onglet qu'elle n'a pas ouvert : elle le demande. Mots acceptés par Grégoire le
+ * 18 déc. 2026, 11 h 13. Fonction pure, testable en Vitest.
+ * @param {string} nom - nom du fichier de codex
+ * @param {string} taille - sa taille, déjà dite (« 896,5 Mo »)
+ * @returns {{titre: string, message: string, texteConfirmer: string}}
+ */
+function construireInviteFermerOnglet(nom, taille) {
+    return {
+        titre: 'Ferme cet onglet',
+        message: 'Codex chargé depuis « ' + nom + ' » (' + taille + ').\n\n' +
+            'Ton fichier de codex n\'a pas changé : garde-le, c\'est ta copie hors de l\'application.\n\n' +
+            'Sur iPad, le navigateur garde une copie de ce fichier tant que cet onglet reste ouvert. ' +
+            'Ferme l\'onglet, puis rouvre Luciole : tes données y seront et l\'espace sera rendu.',
+        texteConfirmer: 'Recharger sans fermer'
+    };
+}
+
+/**
  * #1012 — les mots de l'avertissement à l'écriture d'un codex auquel des copies manquent
  * (acceptés par Grégoire le 1er oct. 2026, 17 h 52 ; l'accord en nombre est de la grammaire).
  * Fonction pure, testable en Vitest.
@@ -3551,17 +3573,7 @@ async function _ouvrirLeFichierChoisi(fichier, poignee) {
         // c'est la seule copie hors de l'application — l'ancien conseil de le
         // supprimer (piste 5 du plan #334) est retiré. En cas d'import
         // incomplet, le bilan conseille de rouvrir le même codex.
-        var msgReload = bilan
-            ? bilan.message
-            : 'Codex chargé depuis « ' + fichier.name + ' » (' + window.TailleFichier.dire(fichier.size) +
-              ').\n\nTon fichier de codex n\'a pas changé : garde-le, c\'est ta copie hors de ' +
-              'l\'application. Recharger la page pour appliquer les données ?';
-        if (await uiDialogues.confirmerAction({
-            titre: bilan ? bilan.titre : 'Recharger la page',
-            message: msgReload,
-            texteConfirmer: 'Recharger',
-            preformate: true
-        })) {
+        if (await _proposerLaSuiteDeLOuverture(fichier, bilan)) {
             // #795 : ne pas se saborder si le serveur ne répond plus — les
             // données viennent d'être écrites, l'écran doit le dire.
             await window.rechargerSiLeServeurRepond();
@@ -3576,6 +3588,40 @@ async function _ouvrirLeFichierChoisi(fichier, poignee) {
         console.error('📂 Erreur ouverture codex:', e);
         notifications.erreur('Le codex n\'a pas pu être ouvert', e.message);
     }
+}
+
+/** Vrai sur un iPad ou un iPhone : là où le sélecteur de fichiers laisse sa copie à l'onglet. */
+function _selecteurLaisseUneCopie() {
+    var ici = window.Appareil && window.Appareil.ici ? window.Appareil.ici() : null;
+    return !!ici && (ici.appareil === 'iPad' || ici.appareil === 'iPhone');
+}
+
+/**
+ * Ce que l'écran propose une fois le codex écrit. Rend vrai s'il faut recharger la page.
+ * Une ouverture COMPLÈTE rappelle de garder le fichier de codex (#1012, 2 oct. 2026) : c'est la
+ * seule copie hors de l'application. Une ouverture incomplète montre son bilan, qui conseille
+ * de rouvrir le même codex (inchangé, iPad compris). Sur iPad, l'ouverture complète demande de
+ * fermer l'onglet ; son seul bouton recharge, comme toute autre façon de quitter la fenêtre :
+ * les données sont écrites, l'écran ne doit pas rester sur celles d'avant.
+ */
+async function _proposerLaSuiteDeLOuverture(fichier, bilan) {
+    var taille = window.TailleFichier.dire(fichier.size);
+    if (!bilan && _selecteurLaisseUneCopie()) {
+        var invite = construireInviteFermerOnglet(fichier.name, taille);
+        await uiDialogues.informer({ titre: invite.titre, message: invite.message, texteConfirmer: invite.texteConfirmer, preformate: true });
+        return true;
+    }
+    var msgReload = bilan
+        ? bilan.message
+        : 'Codex chargé depuis « ' + fichier.name + ' » (' + taille +
+          ').\n\nTon fichier de codex n\'a pas changé : garde-le, c\'est ta copie hors de ' +
+          'l\'application. Recharger la page pour appliquer les données ?';
+    return uiDialogues.confirmerAction({
+        titre: bilan ? bilan.titre : 'Recharger la page',
+        message: msgReload,
+        texteConfirmer: 'Recharger',
+        preformate: true
+    });
 }
 
 /**
@@ -4949,6 +4995,7 @@ window.Codex = {
     partDuDemo: _partDuDemo,   // T2 du chantier du démo : aussi pour les fichiers anciens (import-export.js)
     construireBilanImport: construireBilanImport,
     construireAvertissementCopiesManquantes: construireAvertissementCopiesManquantes,
+    construireInviteFermerOnglet: construireInviteFermerOnglet,
     construireAvertissementSelectionIncomplete: construireAvertissementSelectionIncomplete,
     evaluerPrevolStockage: evaluerPrevolStockage,
     // Internes exposés pour les tests Vitest (#1182 — la fusion copie par copie ;
