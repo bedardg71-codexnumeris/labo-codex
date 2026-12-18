@@ -188,3 +188,39 @@ L'erreur sur `main` est la même, mot pour mot : « le contrôle que désigne «
 **Taux, tous passages confondus, dans le demi-morceau** : branche 1 sur 5 (rouge aux deux essais, le 17 déc.), `main` 1 sur 4 (rouge au premier essai seulement). Seul, l'essai est vert 4 fois sur 4 sur la branche.
 
 **Conclusion** — fait : `main` rend le même rouge sans aucun fichier de la 1.280. Règle 18, **cas 1** : l'essai entre aux intermittentes de la base (`scripts/playwright-baseline.json`, `_note20261218`) et au BACKLOG (**#1357**). Réserve : sur `main` la reprise a suffi, sur la branche les deux essais étaient rouges ; avec un passage rouge de chaque côté, on ne peut pas dire que les taux diffèrent.
+
+## R3. Verdict complet sous WebKit sur `cd23140b4`, de 3 h 07 à 5 h 46
+
+40 demi-morceaux sur 40, un à la fois, au premier plan, sous `caffeinate`, par la commande directe, gardes vérifiées avant chacun. Aucun demi-morceau coupé ; le plus long, 11a, 467 s. Mémoire libre à 82-84 % du début à la fin. Les trois lourds joués en dernier (11a, 18a avec `nous-faisons-recevoir` 380 s, 16a avec `nous-faisons-evaluer` 349 s).
+
+---
+
+# FINAL, 18 déc. 2026, 5 h 55 (Toronto) : verdict WebKit VERT sur `cd23140b4`, 1.280.0 sur `main` et en ligne
+
+## F1. Jugement de l'outil
+
+Code 0. **2 266 essais en 20 morceaux : 2 219 verts, 25 au second essai, 22 rouges (22 connus), 0 neuf, 67 sautés.** Jeton écrit pour `cd23140b4`.
+
+Rouges (22, tous à `echecsConnus`, les mêmes qu'à la 1.279) : `accueil-epure` (pied de page), `aide-lot-2c-bis-1152`, `demo-deja-ouverte-troisieme-groupe` (2), `groupe-nomme-son-cours-872b`, `je-regarde-commentaires` (2), `je-regarde-lire-ta-classe` (2), `je-regarde-recevoir` (2), `lot-a-anonymisation-enregistre`, `nous-faisons-recevoir` (2), `palette-evaluation-compacte`, `parcours-8-commentaires`, `perspective-coins`, `pied-de-page-et-assistance` (4), `profil-942-lecon-manquee`.
+
+`ortho-parcours-ouvrir-ton-service` (#1357) : vert du premier coup au demi-morceau 6b, cette fois.
+
+## F2. Verts au second essai (25)
+
+De la base : `grilles-sous-criteres-condense`, `palette-evaluation-compacte` (la bulle d'aide générale du nom), `texte-troue-badges-dans-la-phrase`.
+
+Hors base, non rejoués sur `main` ; le jugement ne les compte pas comme des échecs : `aide-exporter-archiver-893`, `carte-aide-materiel-2026-11-13` (I4, les deux formats), `comptes-erreurs-stock-1142` (2), `copie-demo-bibliotheque-31-oct`, `critere-algorithmique-dit-vrai`, `entree-demo-2026-11-30` (4), `etats-vides-preparer-copies`, `evaluation-lot-2026-11-27` (« Exporter pour Léa, une seule évaluation prête » ; ce n'est pas l'essai « Balance des blancs » de la base), `evaluer-868-avec-ou-sans-copie`, `exports-2026-12-01`, `nous-faisons-evaluer-2026-11-20` (1180 × 820, « Partir d'un modèle »), `palette-evaluation-un-defilement-1214`, `palette-retroaction-compacte`, `parcours-fleches-2026-11-10`, `presences-lot-d-enregistrement`, `registre-longitudinal-915`, `texte-troue-reperes-enonces`.
+
+Des sept neufs du § 3.4 : `critere-algorithmique-dit-vrai`, `etats-vides-preparer-copies` et `exports-2026-12-01` repassent au second essai ; `critere-algorithmique-palette`, `ortho-lot-1-dossier-seance-niveau`, `palette-evaluation-compacte` (« la bulle ne dépend pas… ») et `parcours-7-lire-ta-classe` sont verts du premier coup.
+
+## F3. Mise en ligne (5 h 48)
+
+- `git push origin assemblage/1.280.0-2026-12-17:main`, en rapide, sans force : `51a4fe6f3..cd23140b4`.
+- Netlify : déploiement `6b250f7f2ee57c31d236ca6d`, production, `commit_ref` `cd23140b4`, prêt à 5 h 48. `version.json` servi par son permalien : `{"build":"1217-1920","beta":"1.280.0"}`. Six fichiers servis comparés au commit, identiques : `js/changelog-data.js`, `js/travaux-visionneuse.js`, `js/tampons-bibliotheque.js`, `js/observation-cibles.js`, `js/interventions.js`, `index.html`.
+- Demandes 164 à 168 : GitHub les marque toutes fusionnées ; rien à commenter ni à fermer.
+
+## F4. Ce qui reste
+
+- **#1357** : à regarder sur iPad couché avant tout correctif.
+- Observer et les tampons retirés ou « retrouvés » : lecture du code seulement (§ 3.3 e).
+- Arbre témoin `../labo-codex-1.280.0-temoin-main` retiré. L'arbre `../labo-codex-1.280.0` reste, à retirer à la prochaine ouverture.

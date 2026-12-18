@@ -7,6 +7,18 @@
 
 ---
 
+## 18 DÉC. 2026, 5 H 55 (Claude Code) : **1.280.0 SUR `main` ET EN LIGNE (CINQ DEMANDES, 164 À 168)** — verdict WebKit complet du Mac VERT sur `cd23140b4`, au second passage
+
+Mandat : `plans de travail/MANDAT-2026-12-17-assemblage-1.280.0.md` (accord de Grégoire : « C'est prêt. Oui, en ligne si vert ! », fil du projet, 17 déc. 19 h 20). **Aucun travail en avance : `assemblage/1.280.0-2026-12-17` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-17-assemblage-1.280.0.md` (balayage, premier verdict arrêté, reprise, puis le FINAL en fin de fichier).
+
+- **Contenu** : demandes 164 à 168 (#1304, la fiche d'intervention ne promet plus de congé ; la position de lecture gardée par page, par copie et d'un mode à l'autre, et le trackpad sur deux axes ; la bibliothèque de tampons montre tout, « Retrouvés », #1166 ; finitions des 1.276 à 1.279 ; « Observer » dans les services). GitHub les marque toutes fusionnées.
+- **Bancs** : Vitest 14 770 / 14 770. Balayage un à un : 388 bancs sur 391 (arrêt par la garde de mémoire sur `nous-faisons-recevoir`). Premier verdict (17 déc., sur `84bebe23d`) arrêté à 12 / 40 sur un rouge hors base, `ortho-parcours-ouvrir-ton-service` à 1180 × 690. Mesuré le 18 : `main` rend le même rouge (1 passage sur 4), l'essai entre aux intermittentes de la base (#1357, règle 18.1). Second verdict sur `cd23140b4`, code 0 : 2 266 essais, 2 219 verts, 25 au second essai, 22 rouges tous connus, 0 neuf, 67 sautés. Un banc retouché sur le Mac (règle 18.2), aucun fichier servi changé : `tampons-masques-bibliotheque-1216`, « a et b », ouvre lui-même la bibliothèque.
+- **En ligne** : Netlify `6b250f7f2ee57c31d236ca6d`, production, `commit_ref` `cd23140b4`, `version.json` 1.280.0 (build 1217-1920) ; six fichiers servis comparés au commit, identiques.
+- **Leçons** : (1) un rouge vu une fois dans un demi-morceau et vert seul ne se juge pas sur un seul passage de `main` : il a fallu le quatrième passage de `main` pour le voir rougir. (2) Après un redémarrage, le verdict complet par demi-morceaux tient à 83 % de mémoire libre du début à la fin ; c'est le balayage un à un qui la coûte.
+- **Reste** : #1357 à regarder sur iPad couché (le formulaire « Nouvelle intervention » s'ouvre-t-il sous le bas de l'écran ?). Un tampon retiré ou « retrouvé » dans Observer : établi par lecture du code seulement, aucun banc ne l'affirme pour « Retrouvés » (rapport, § 3.3 e). Seconds essais hors base du verdict : rapport, § F2.
+
+---
+
 ## 17 DÉC. 2026, 15 H (Claude Code) : **1.279.0 SUR `main` ET EN LIGNE (CINQ DEMANDES, 159 À 163)** — verdict WebKit complet du Mac VERT sur `cd25b37d7`, au premier passage
 
 Mandat : `plans de travail/MANDAT-2026-12-17-assemblage-1.279.0.md` (accords de Grégoire : carte « Oui, en ligne si vert », 9 h 59 ; « oui » à la question de mise en ligne, fil du projet, 14 h 51). **Aucun travail en avance : `assemblage/1.279.0-2026-12-17` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-17-assemblage-1.279.0.md` (première partie, puis le FINAL en fin de fichier).
