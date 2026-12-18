@@ -26,3 +26,7 @@ Contenu, réuni dans le nuage sur `assemblage/1.280.1-2026-12-18` (sommet : le s
 
 6. MISE EN LIGNE, seulement si la section « Lancement » dit OUI et que le verdict est vert (aucun rouge hors base ni hors délégation) : `main` avance EN RAPIDE sur le sommet de la branche d'assemblage (`git push origin assemblage/1.280.1-2026-12-18:main`, jamais de force) ; vérifie que Netlify publie le déploiement de production de ce sha et que `version.json` servi dit 1.280.1 ; écris le RELAIS (`RELAIS.md`) et le rapport final sur `main`. Puis la demande n° 170 : si GitHub ne la marque pas fusionnée, commentaire « réunie dans la 1.280.1 », puis la fermer. Retire l'arbre `../labo-codex-1.280.1` s'il est propre (`git worktree remove`, jamais `--force`). Un rouge hors délégation : RIEN ne part, rapport poussé, arrêt.
 ```
+
+## Lancement
+
+18 déc. 2026, 11 h 59 (Toronto) : Grégoire écrit « feu vert. » (chat du projet), en réponse à la demande d'un « oui » écrit pour mettre la 1.280.1 en ligne. La section 6 s'applique. Nouvelles : aucune ligne (Grégoire, 11 h 58). Build 1218-1145, Vitest 14 773 / 14 773. Sommet de lancement : le commit qui ajoute cette section. Deux redémarrages du Mac : avant le balayage, puis avant le verdict (pousse le rapport du balayage et arrête-toi en le disant ; la reprise joue le verdict seul, sommet inchangé sauf bancs retouchés par la règle 18).
