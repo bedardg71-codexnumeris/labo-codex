@@ -4,7 +4,7 @@
 
 Nouvelles 1.280 (titre et cinq lignes, `js/changelog-data.js`) : VALIDÉES (Grégoire, 17 déc. 18 h 30, « étudiant·es » à la ligne 1).
 PR 166 : trois choix confirmés tels quels (17 déc. 18 h 29).
-Feu vert de mise en ligne : voir la section « Lancement » (absente = AUCUNE mise en ligne).
+Feu vert de mise en ligne : **OUI, en ligne si vert** (Grégoire, 17 déc. 19 h 20 Toronto, par écrit : « C'est prêt. Oui, en ligne si vert ! »).
 
 **Le verdict se joue AU PREMIER PLAN de la session, un demi-morceau à la fois, jamais en tâche de fond.** Deux redémarrages du Mac : avant le balayage, puis avant le verdict.
 
@@ -27,3 +27,7 @@ Contenu, réuni dans le nuage sur `assemblage/1.280.0-2026-12-17` (sommet : le s
 
 6. MISE EN LIGNE, seulement si la section « Lancement » dit OUI et que le verdict est vert (aucun rouge hors base ni hors délégation) : `main` avance EN RAPIDE sur le sommet de la branche d'assemblage (`git push origin assemblage/1.280.0-2026-12-17:main`, jamais de force) ; vérifie que Netlify publie le déploiement de production de ce sha et que `version.json` servi dit 1.280.0 ; écris le RELAIS (`RELAIS.md`) et le rapport final sur `main`. Puis les demandes n° 164 à 168 : si GitHub ne les marque pas fusionnées, commentaire « réunie dans la 1.280.0 », puis les fermer. Un rouge hors délégation : RIEN ne part, rapport poussé, arrêt.
 ```
+
+## Lancement
+
+17 déc. 2026, 19 h 20 (Toronto) : Grégoire écrit « C'est prêt. Oui, en ligne si vert ! ». La section 6 s'applique. PR 165 reprise à son sommet final ae4829e (trackpad confirmé sur Safari Mac à 19 h 19), build 1217-1920, Vitest 14 770 / 14 770. Sommet de lancement : le commit qui ajoute cette section. Deux redémarrages du Mac : avant le balayage, puis avant le verdict (pousse le rapport du balayage et arrête-toi en le disant ; la reprise joue le verdict seul, sommet inchangé sauf bancs retouchés par la règle 18).
