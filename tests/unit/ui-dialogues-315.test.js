@@ -213,6 +213,22 @@ describe('#316 · uiDialogues.informer', () => {
         await p2;
         expect(doc.body.children.length).toBe(0);
     });
+
+    // 18 déc. 2026 — « Ferme cet onglet » (iPad) rechargeait la page au premier toucher à côté.
+    it('boutonSeul : ni toucher à côté, ni Échap, ni Entrée ne ferment ; le bouton ferme', async () => {
+        let ferme = false;
+        const p = uiDialogues.informer({ titre: 'X', texteConfirmer: 'Recharger sans fermer', boutonSeul: true });
+        p.then(() => { ferme = true; });
+        cliquer(overlay());
+        touche('Escape');
+        touche('Enter');
+        await Promise.resolve(); await Promise.resolve();
+        expect(ferme).toBe(false);
+        expect(doc.body.children.length).toBe(1);
+        cliquer(bouton('Recharger sans fermer'));
+        await p;
+        expect(doc.body.children.length).toBe(0);
+    });
 });
 
 describe('#315 · sécurité (XSS)', () => {
