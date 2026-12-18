@@ -63,3 +63,43 @@ Aucun cas. Aucun banc retouché, aucun fichier servi changé.
 3. Arbre `../labo-codex-1.280.1` déjà prêt (`npm ci` fait).
 4. Base attendue : les 22 rouges de la 1.280.0, et `ortho-parcours-ouvrir-ton-service` à 1180 × 690 en intermittent.
 5. Relevés de cette session : `~/Library/Caches/labo-codex-verdict/assemblage-1.280.1/` (`balayage.tsv`, `journaux/`, `bilan.mjs`).
+
+---
+
+# Seconde partie : verdict WebKit sur `b28c1c5ff`, de 13 h 54 à 16 h 29 (Toronto)
+
+**En une ligne** : verdict **VERT**, code 0. **2 266 essais en 20 morceaux : 2 219 verts, 25 au second essai, 22 rouges (22 connus), 0 neuf, 67 sautés.** Jeton écrit pour `b28c1c5ff`. Aucun cas de délégation.
+
+## V1. Reprise (13 h 49)
+
+Mac redémarré, sur secteur, mémoire libre 89 %, Chrome, Teams et Drift fermés. `origin/main` = `8a3a152`, sommet de la branche = `b28c1c5ff` (le rapport du balayage, seul ajout à `96ce7823d`). Charge du redémarrage retombée sous 6 à 13 h 54.
+
+## V2. Les 40 demi-morceaux
+
+Un à la fois, au premier plan, sous `caffeinate`, par la commande directe (`node verdict-pas-a-pas.mjs <racine> jouer <k> 20 <a|b>`), gardes vérifiées avant chacun (charge ≤ 6, mémoire libre ≥ 60 %, aucun reste). Aucun demi-morceau coupé, aucune garde refusée. Les trois lourds joués en dernier : 11a (466 s), 18a (360 s, avec `nous-faisons-recevoir`), 16a (313 s, avec `nous-faisons-evaluer`). Le plus long : **8a, 566 s** (code 0).
+
+Mémoire libre : 88 % au départ, entre 80 et 86 % tout du long, un creux à 69 % avant 13b (remonté seul à 80 %), 81 % à la fin.
+
+## V3. Rouges : 22, tous à `echecsConnus`, les mêmes qu'à la 1.280.0
+
+`accueil-epure` (pied de page), `aide-lot-2c-bis-1152`, `demo-deja-ouverte-troisieme-groupe` (2), `groupe-nomme-son-cours-872b`, `je-regarde-commentaires` (2), `je-regarde-lire-ta-classe` (2), `je-regarde-recevoir` (2), `lot-a-anonymisation-enregistre`, `nous-faisons-recevoir` (2), `palette-evaluation-compacte`, `parcours-8-commentaires`, `perspective-coins` (A2), `pied-de-page-et-assistance` (4), `profil-942-lecon-manquee`.
+
+`ortho-parcours-ouvrir-ton-service` à 1180 × 690 (#1357) : **vert** dans son demi-morceau (6b).
+
+## V4. Verts au second essai : 25 (aucun n'est un rouge)
+
+Un seul touche le mécanisme du lot : **`lot-i-bis-la-case-ouvre-un-codex`, essai (4)** « ouvert par la case, le codex ne garde pas le fichier d'un codex ouvert avant par le menu » : vert au second essai au verdict, et 5 / 5 du premier coup au balayage (12 h 2x). Pas rejoué sur `main` : ce n'est pas un rouge. À regarder s'il revient.
+
+Les autres, hors du lot : `entree-demo` (3), `statut-incomplet-travail-en-cours` (2), `aide-exporter-archiver-893`, `carte-aide-materiel` (I4), `comptes-erreurs-stock-1142`, `copie-demo-bibliotheque-31-oct`, `cours-depuis-un-devis`, `critere-algorithmique-dit-vrai`, `evaluer-868-avec-ou-sans-copie`, `exports-2026-12-01`, `grilles-sous-criteres-condense` (intermittent de la base), `je-regarde-donnees`, `palette-evaluation-un-defilement-1214`, `palette-retroaction-compacte`, `par-standards-lots-3-4`, `parcours-5-monter-ton-cours`, `parcours-5-nous-faisons`, `parcours-fleches`, `presences-lot-d-enregistrement`, `registre-longitudinal-915`, `texte-troue-reperes-enonces`. `bulle-largeur-ipad` (second essai au balayage) : vert du premier coup au verdict.
+
+Réparées signalées par le jugement (à la base, vertes ici) : `carte-aide-materiel` I1 à 1180 × 820, `nous-faisons-evaluer` à 1180 × 820.
+
+## V5. Délégation (règle 18)
+
+Aucun cas. Aucun banc retouché, aucun fichier servi changé depuis `96ce7823d`.
+
+## V6. Ce que le verdict ne dit pas
+
+La fenêtre « Ferme cet onglet » n'est ouverte par aucun banc d'intégration : seule la sentinelle Vitest l'éprouve. Elle reste à voir sur un iPad réel.
+
+Relevés : `~/Library/Caches/labo-codex-verdict/assemblage-1.280.1/` (`suite.log`, `rouges-verdict.txt`, `jugement-b28c1c5ff.txt`).
