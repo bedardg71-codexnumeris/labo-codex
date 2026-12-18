@@ -54,4 +54,48 @@
         choix.value = '';
         noter('Fichier lâché : la page ne le tient plus.');
     });
+
+    /* Vider l'adresse de l'intérieur : sur iPad, la ligne « netlify.app » de Réglages ne rend
+       pas l'espace d'un aperçu (mesuré deux fois le 18 déc.). Seule cette origine est touchée. */
+    var BASES_CONNUES = ['MonitoragePedagogique', 'labo-codex-identite'];
+
+    function supprimerBase(nom) {
+        return new Promise(function(resoudre) {
+            var demande = indexedDB.deleteDatabase(nom);
+            demande.onsuccess = function() { resoudre(nom + ' : effacée'); };
+            demande.onerror = function() { resoudre(nom + ' : refusée'); };
+            demande.onblocked = function() { noter(nom + ' : retenue par un autre onglet, ferme-le.'); };
+        });
+    }
+
+    function nomsDesBases() {
+        if (!indexedDB.databases) return Promise.resolve(BASES_CONNUES);
+        return indexedDB.databases().then(function(liste) {
+            var noms = liste.map(function(b) { return b.name; }).filter(Boolean);
+            BASES_CONNUES.forEach(function(n) { if (noms.indexOf(n) === -1) noms.push(n); });
+            return noms;
+        }, function() { return BASES_CONNUES; });
+    }
+
+    function viderLesCaches() {
+        if (!window.caches) return Promise.resolve(0);
+        return caches.keys().then(function(cles) {
+            return Promise.all(cles.map(function(c) { return caches.delete(c); })).then(function() { return cles.length; });
+        }, function() { return 0; });
+    }
+
+    document.getElementById('vider').addEventListener('click', function() {
+        noter('Vidage de ' + location.host + ' commencé…');
+        nomsDesBases().then(function(noms) {
+            return Promise.all(noms.map(supprimerBase));
+        }).then(function(bilans) {
+            bilans.forEach(noter);
+            try { localStorage.clear(); sessionStorage.clear(); } catch (e) { noter('Stockage local : refusé.'); }
+            return viderLesCaches();
+        }).then(function(nbCaches) {
+            noter('Stockage local vidé, ' + nbCaches + ' cache(s) effacé(s). Terminé : ferme cet onglet, puis relis Réglages.');
+        }, function(e) {
+            noter('Vidage interrompu : ' + (e && e.name || 'erreur') + '.');
+        });
+    });
 })();
