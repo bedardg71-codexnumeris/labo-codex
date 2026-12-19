@@ -800,16 +800,21 @@
      * catégorie. Si l'image n'est pas chargée, retourne null — le rendu
      * retombe sur la pastille couleur.
      */
+    const COTE_ICONE_LEGENDE = 256;   // px ; la légende montre l'icône à 28 px, rasterisée à l'échelle du PDF
     function tamponEnDataURL(id, tint, fige) {
         if (typeof travauxOutils === 'undefined' || typeof travauxOutils.getImageAutocollant !== 'function') return null;
         const img = travauxOutils.getImageAutocollant(id, fige);
         if (!img || !img.complete || !img.naturalWidth) return null;
         try {
+            // 19 déc. 2026 — le dessin est peint à une taille CHOISIE (grand côté de COTE_ICONE_LEGENDE), jamais à sa
+            // taille propre : un SVG de 24 px sortait minuscule dans le PDF exporté sur iPad (Safari), alors qu'un
+            // SVG de 800 px sortait bien. La copie, elle, peint déjà ses tampons à une taille donnée.
+            const grand = Math.max(img.naturalWidth, img.naturalHeight);
             const canvas = document.createElement('canvas');
-            canvas.width = img.naturalWidth;
-            canvas.height = img.naturalHeight;
+            canvas.width = Math.max(1, Math.round(img.naturalWidth * COTE_ICONE_LEGENDE / grand));
+            canvas.height = Math.max(1, Math.round(img.naturalHeight * COTE_ICONE_LEGENDE / grand));
             const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             if (tint) {
                 ctx.globalCompositeOperation = 'source-in';
                 ctx.fillStyle = tint;
