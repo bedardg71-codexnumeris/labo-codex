@@ -74,7 +74,7 @@ const ANNONCES = {
     'js/tableau-bord-apercu.js': 1,
     'js/tampons-bibliotheque.js': 3,   // 14 déc. 2026 : retirer un tampon intégré de la palette, ou l'y remettre
     'js/travaux-doublons-ui.js': 1,
-    'js/travaux-outils.js': 7,
+    'js/travaux-outils.js': 8,   // ↻ 19 déc. 2026 : + le retrait d'un tampon à soi depuis la bibliothèque
     'js/travaux-stockage.js': 1,
     'js/trimestre-v2-groupes-cours.js': 2,
     'js/trimestre-v2-horaires.js': 2

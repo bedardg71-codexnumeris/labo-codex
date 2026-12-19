@@ -472,3 +472,36 @@ test('captures pour Grégoire : les tampons, Mac 1440 clair et sombre (un aperç
     await attendreRepos(page);
     await page.screenshot({ path: path.join(dossierCaptures, 'gestion-tampons-phrase-mac-1440-clair.png') });
 });
+
+// 19 déc. 2026 (Grégoire : « je veux pouvoir éliminer les doublons ») — un tampon à soi de la palette n'offrait que
+// « Exporter » : un doublon d'un tampon fourni ne se retirait pas d'ici. Il se retire maintenant comme un intégré ;
+// sa définition reste, marquée retirée (lot T de la 1.279), et « ← Utiliser » le remet.
+test('un tampon à soi se retire de la palette depuis la bibliothèque, reste dans la bibliothèque et se remet', async ({ page }) => {
+    test.setTimeout(90000);
+    const erreurs = await ouvrirAnnoter(page, 1440, 900);
+    await semerBibliotheque(page, [tamponFictif('TAMPON_BANC_1', 'Tampon fictif Alpha', 'observations')]);
+    await ouvrirBibliotheque(page);
+    await rangee(page, 'bibliotheque', 'Tampon fictif Alpha').locator('.biblio2-passage').click();
+    const tamponDansAnnoter = (id) => page.locator('#annot-tampons-contenu, #travaux-palette-tampons')
+        .locator('[data-action="travauxOutils.setAutocollantActif"][data-param="' + id + '"]');
+    await expect(tamponDansAnnoter('TAMPON_BANC_1')).toHaveCount(1);
+
+    const menu = await ouvrirMenu(rangee(page, 'trimestre', 'Tampon fictif Alpha'));
+    await expect(menu.locator('.biblio-menu-item')).toHaveText(['Exporter', 'Retirer de ma palette']);
+    await menu.getByRole('menuitem', { name: 'Retirer de ma palette' }).click();
+
+    await expect(rangee(page, 'trimestre', 'Tampon fictif Alpha')).toHaveCount(0);
+    const retire = rangee(page, 'bibliotheque', 'Tampon fictif Alpha');
+    await expect(retire.locator('.biblio2-rangee-meta')).toHaveText('Retiré de ta palette');
+    expect(await texteVisible(retire.locator('.biblio2-passage'))).toBe('← Utiliser dans ma palette');
+    await expect(tamponDansAnnoter('TAMPON_BANC_1'), 'la palette d’Annoter ne le montre plus').toHaveCount(0);
+    const definition = await page.evaluate(() => (db.getSync('tamponsPersonnalises', []) || []).find(t => t.id === 'TAMPON_BANC_1'));
+    expect(definition, 'la définition reste, marquée retirée').toMatchObject({ id: 'TAMPON_BANC_1', nom: 'Tampon fictif Alpha', retire: true });
+    expect(await page.evaluate(() => Object.keys(db.getSync('tamponsRetires', null) || {})), 'le registre date le retrait').toContain('TAMPON_BANC_1');
+
+    await retire.locator('.biblio2-passage').click();
+    await expect(rangee(page, 'trimestre', 'Tampon fictif Alpha')).toHaveCount(1);
+    await expect(tamponDansAnnoter('TAMPON_BANC_1')).toHaveCount(1);
+    expect(await page.evaluate(() => (db.getSync('tamponsPersonnalises', []) || []).find(t => t.id === 'TAMPON_BANC_1').retire)).toBeUndefined();
+    expect(erreurs).toEqual([]);
+});
