@@ -1552,6 +1552,29 @@
         return garde;
     }
 
+    /**
+     * 19 déc. 2026 (Grégoire : « je veux pouvoir éliminer les doublons ») : retire UN tampon à soi de la palette, hors de
+     * la fenêtre des tampons (la bibliothèque l'appelle). Le même effet que d'y retirer sa rangée puis d'enregistrer :
+     * la définition reste, marquée `retire` (lot T) ; dessin, nom et phrase restent ; le registre date le retrait.
+     * Rend le nom du tampon, ou null si ce n'est pas un tampon à soi encore dans la palette.
+     */
+    function retirerTamponASoiDeLaPalette(id) {
+        if (!_tamponASoiEnPalette(id)) return null;
+        var photo = _photographierTamponsASoi();
+        var masquesAvant = _idsASoiMasques();
+        var nom = '';
+        var customs = _tamponsASoiRanges().map(function(c) {
+            if (c.id !== id) return c;
+            nom = (photo[id] && photo[id].nom) || c.nom || '';
+            return _definitionGardee(c, photo);
+        });
+        db.setSync('tamponsPersonnalises', customs);
+        _retenirTamponsRetires(photo, masquesAvant);
+        if (window.annoncerEcritureUsager) window.annoncerEcritureUsager('tamponsPersonnalises');
+        rechargerTamponsPersonnalises();
+        return nom || id;
+    }
+
     function obtenirTamponsRetires() {
         var lus = db.getSync(CLE_TAMPONS_RETIRES, null);
         return (lus && typeof lus === 'object' && !Array.isArray(lus)) ? lus : {};
@@ -5704,6 +5727,7 @@
         reinitialiserCodeErrFr: reinitialiserCodeErrFr,
         ajouterTamponRetroObs: ajouterTamponRetroObs,
         supprimerTamponRetroObs: supprimerTamponRetroObs,
+        retirerTamponASoiDeLaPalette: retirerTamponASoiDeLaPalette,   // 19 déc. : le retrait d'un tampon à soi depuis la bibliothèque
         ajouterSymboleRetroObs: ajouterSymboleRetroObs,
         supprimerSymboleRetroObs: supprimerSymboleRetroObs,
         ajouterCategorieRetroObs: ajouterCategorieRetroObs,

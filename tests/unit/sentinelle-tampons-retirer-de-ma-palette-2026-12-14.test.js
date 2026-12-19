@@ -39,12 +39,14 @@ describe('Bibliothèque de tampons · retirer un tampon intégré de la palette'
         expect(ids).toEqual(['action-interpretation']);
     });
 
-    it('le ⋮ d\'un tampon intégré offre « Retirer de ma palette » ; celui d\'un tampon à soi, non', () => {
+    // ↻ 19 déc. 2026 (Grégoire : « je veux pouvoir éliminer les doublons ») : le tampon à soi l'offre aussi. Le
+    // retirer ne l'efface plus depuis le lot T de la 1.279 ; l'exclusion du 14 déc. n'avait plus de raison.
+    it('le ⋮ d\'un tampon intégré offre « Retirer de ma palette » ; celui d\'un tampon à soi aussi', () => {
         const m = monter({ integres: [a], personnels: [{ id: 'perso-1', nom: 'Mien', categorie: 'observations' }] });
         const rangees = m.win.tamponsBibliotheque.preparerDonnees().rangeesPalette;
         const labels = (id) => rangees.find((r) => r.id === id).menu.map((x) => x.label);
         expect(labels('action-interpretation')).toContain('Retirer de ma palette');
-        expect(labels('perso-1')).not.toContain('Retirer de ma palette');
+        expect(labels('perso-1')).toEqual(['Exporter', 'Retirer de ma palette']);
     });
 
     // ↻ Lot 2 de la 1.280 (17 déc. 2026) : le tampon n'est plus « gardé d'abord » dans `bibliothequeTampons`. La colonne
