@@ -308,27 +308,70 @@ function choisirCategorieCulturelle() {
  * Qualités épicènes : elles s'accordent à tout animal. Affichage seulement : rien n'est écrit dans la liste
  * des élèves. MOT ACCEPTÉ 2026-12-08 : les deux listes, acceptées telles quelles par Grégoire (21 h 33).
  */
+// ↻ Animaux plus nombreux (Grégoire, 20 déc. 2026) : jusqu'à huit par initiale courante, pour que le cinquième prénom
+// d'une même initiale garde son initiale au lieu de prendre l'animal de la lettre suivante. Les quatre premiers de
+// chaque lettre sont ceux du 8 déc. MOT ACCEPTÉ 2026-12-20, 9 h 14 : les ajouts (« c'est bon »).
 const ANIMAUX_SCOUTS = {
-    A: ['Antilope', 'Alouette', 'Alpaga', 'Addax'], B: ['Blaireau', 'Bison', 'Bernache', 'Bouquetin'],
-    C: ['Castor', 'Coati', 'Chevreuil', 'Colibri'], D: ['Daim', 'Dromadaire', 'Dingo', 'Dugong'],
-    E: ['Écureuil', 'Étourneau', 'Épervier', 'Eider'], F: ['Faucon', 'Fouine', 'Flamant', 'Furet'],
-    G: ['Girafe', 'Goéland', 'Guépard', 'Gazelle'], H: ['Hibou', 'Hérisson', 'Hermine', 'Harfang'],
-    I: ['Ibis', 'Impala', 'Iguane', 'Isard'], J: ['Jaguar', 'Jaseur', 'Jabiru', 'Jacana'],
-    K: ['Koala', 'Kangourou', 'Kakapo', 'Kinkajou'], L: ['Lynx', 'Loutre', 'Lama', 'Lemming'],
-    M: ['Marmotte', 'Mésange', 'Mouflon', 'Macareux'], N: ['Narval', 'Nandou', 'Nasique'],
-    O: ['Orignal', 'Otarie', 'Ocelot', 'Okapi'], P: ['Panda', 'Pélican', 'Puma', 'Phoque'],
-    Q: ['Quetzal', 'Quokka'], R: ['Roitelet', 'Rossignol', 'Rorqual', 'Rouge-gorge'],
-    S: ['Sapajou', 'Sanglier', 'Suricate', 'Sittelle'], T: ['Tapir', 'Toucan', 'Tamia', 'Tatou'],
-    U: ['Urubu', 'Unau'], V: ['Vison', 'Vautour', 'Vigogne', 'Varan'], W: ['Wapiti', 'Wombat', 'Wallaby'],
-    X: ['Xérus', 'Xénope'], Y: ['Yack', 'Yapock'], Z: ['Zèbre', 'Zébu', 'Zorille']
+    A: ['Antilope', 'Alouette', 'Alpaga', 'Addax', 'Autruche', 'Aigrette', 'Agouti', 'Axolotl'],
+    B: ['Blaireau', 'Bison', 'Bernache', 'Bouquetin', 'Béluga', 'Bruant', 'Balbuzard', 'Bécasseau'],
+    C: ['Castor', 'Coati', 'Chevreuil', 'Colibri', 'Chamois', 'Cormoran', 'Carcajou', 'Capybara'],
+    D: ['Daim', 'Dromadaire', 'Dingo', 'Dugong', 'Desman', 'Drongo', 'Damalisque', 'Dik-dik'],
+    E: ['Écureuil', 'Étourneau', 'Épervier', 'Eider', 'Engoulevent', 'Émeu', 'Espadon', 'Échidné'],
+    F: ['Faucon', 'Fouine', 'Flamant', 'Furet', 'Fennec', 'Fauvette', 'Faisan', 'Fuligule'],
+    G: ['Girafe', 'Goéland', 'Guépard', 'Gazelle', 'Gerboise', 'Gélinotte', 'Gibbon', 'Genette'],
+    H: ['Hibou', 'Hérisson', 'Hermine', 'Harfang', 'Huard', 'Hippocampe', 'Huppe', 'Hulotte'],
+    I: ['Ibis', 'Impala', 'Iguane', 'Isard', 'Indri', 'Isatis'],
+    J: ['Jaguar', 'Jaseur', 'Jabiru', 'Jacana', 'Junco', 'Jaguarondi', 'Jacamar'],
+    K: ['Koala', 'Kangourou', 'Kakapo', 'Kinkajou', 'Kookaburra', 'Koudou', 'Kéa'],
+    L: ['Lynx', 'Loutre', 'Lama', 'Lemming', 'Lagopède', 'Loriot', 'Lamantin', 'Loir'],
+    M: ['Marmotte', 'Mésange', 'Mouflon', 'Macareux', 'Martre', 'Manchot', 'Mangouste', 'Martinet'],
+    N: ['Narval', 'Nandou', 'Nasique', 'Numbat', 'Nyala', 'Noctule'],
+    O: ['Orignal', 'Otarie', 'Ocelot', 'Okapi', 'Oryx', 'Opossum', 'Ouistiti', 'Outarde'],
+    P: ['Panda', 'Pélican', 'Puma', 'Phoque', 'Pluvier', 'Paruline', 'Pangolin', 'Pygargue'],
+    Q: ['Quetzal', 'Quokka', 'Quiscale'],
+    R: ['Roitelet', 'Rossignol', 'Rorqual', 'Rouge-gorge', 'Renne', 'Ratel', 'Roselin', 'Rhinocéros'],
+    S: ['Sapajou', 'Sanglier', 'Suricate', 'Sittelle', 'Sarcelle', 'Salamandre', 'Sterne', 'Serval'],
+    T: ['Tapir', 'Toucan', 'Tamia', 'Tatou', 'Tamarin', 'Tétras', 'Tamanoir', 'Tangara'],
+    U: ['Urubu', 'Unau', 'Uakari', 'Urial'],
+    V: ['Vison', 'Vautour', 'Vigogne', 'Varan', 'Vanneau', 'Verdier', 'Viréo', 'Viscache'],
+    W: ['Wapiti', 'Wombat', 'Wallaby', 'Wallaroo'],
+    X: ['Xérus', 'Xénope'], Y: ['Yack', 'Yapock'], Z: ['Zèbre', 'Zébu', 'Zorille', 'Zibeline']
 };
+// ↻ Qualités variées (Grégoire, 20 déc. 2026) : jusqu'à quatre qualités par initiale, distribuées à tour de rôle,
+// pour que les noms de famille de même initiale ne portent plus tous la même (« Tenace », « Tenace », « Tenace »…).
+// La première de chaque lettre est celle du 8 déc. ; au cinquième nom de même initiale, une qualité revient.
+// MOT ACCEPTÉ 2026-12-20, 9 h 11 : la liste entière (« tout ça est bon »).
 const QUALITES_SCOUTES = {
-    A: 'Agile', B: 'Brave', C: 'Calme', D: 'Dynamique', E: 'Espiègle', F: 'Fidèle', G: 'Gracile',
-    H: 'Habile', I: 'Intrépide', J: 'Juste', K: 'Karatéka', L: 'Libre', M: 'Modeste', N: 'Noble',
-    O: 'Optimiste', P: 'Paisible', Q: 'Quantique', R: 'Robuste', S: 'Sage', T: 'Tenace', U: 'Unique',
-    V: 'Véloce', X: 'Xénophile', Y: 'Yé-yé', Z: 'Zen'
+    A: ['Agile', 'Aimable', 'Alerte', 'Authentique'], B: ['Brave', 'Bénévole', 'Bucolique', 'Boute-en-train'],
+    C: ['Calme', 'Candide', 'Capable', 'Charitable'], D: ['Dynamique', 'Digne', 'Diplomate', 'Drôle'],
+    E: ['Espiègle', 'Énergique', 'Efficace', 'Équitable'], F: ['Fidèle', 'Fiable', 'Ferme', 'Fantaisiste'],
+    G: ['Gracile', 'Grandiose', 'Grave', 'Gymnaste'], H: ['Habile', 'Honnête', 'Humble', 'Héroïque'],
+    I: ['Intrépide', 'Infatigable', 'Intègre', 'Impeccable'], J: ['Juste', 'Jeune', 'Judoka'],
+    K: ['Karatéka', 'Kayakiste'], L: ['Libre', 'Lucide', 'Ludique', 'Leste'],
+    M: ['Modeste', 'Magnanime', 'Méthodique', 'Magnifique'], N: ['Noble', 'Nomade', 'Notable', 'Novice'],
+    O: ['Optimiste', 'Opiniâtre', 'Olympique', 'Onirique'], P: ['Paisible', 'Perspicace', 'Pacifique', 'Pragmatique'],
+    Q: ['Quantique', 'Quadrilingue'], R: ['Robuste', 'Rapide', 'Remarquable', 'Romantique'],
+    S: ['Sage', 'Solide', 'Sincère', 'Solidaire'], T: ['Tenace', 'Tranquille', 'Téméraire', 'Tendre'],
+    U: ['Unique', 'Utile', 'Utopiste'], V: ['Véloce', 'Volontaire', 'Vivace', 'Véridique'],
+    X: ['Xénophile'], Y: ['Yé-yé', 'Yogi'], Z: ['Zen']
 };
 const QUALITE_SCOUTE_DE_REPLI = 'Sage';   // une initiale sans qualité (W, un chiffre…) : MOT ACCEPTÉ (8 déc., 21 h 33)
+// Le format du mapping. ↻ 20 déc. 2026 : « scout » (une qualité par initiale) devient « scout2 », pour qu'un
+// mapping d'avant soit refait une fois et reçoive les qualités variées. Table d'affichage seulement.
+const FORMAT_MAPPING_SCOUT = 'scout2';
+
+/**
+ * La qualité d'un nom de famille : parmi celles de son initiale, la moins portée jusqu'ici (à égalité, la
+ * première de la liste) ; d'où le tour de rôle. `qualitesPortees` (Map qualité → nombre) est tenue à jour ici.
+ */
+function _qualiteScoute(nom, qualitesPortees) {
+    const choix = QUALITES_SCOUTES[_initialeScoute(nom)];
+    if (!choix) return QUALITE_SCOUTE_DE_REPLI;
+    const portees = qualitesPortees || new Map();
+    const qualite = choix.reduce((moins, q) => ((portees.get(q) || 0) < (portees.get(moins) || 0) ? q : moins), choix[0]);
+    portees.set(qualite, (portees.get(qualite) || 0) + 1);
+    return qualite;
+}
 
 function _initialeScoute(texte) {
     const c = String(texte || '').trim().normalize('NFD').replace(/[̀-ͯ]/g, '').charAt(0).toUpperCase();
@@ -339,9 +382,10 @@ function _initialeScoute(texte) {
  * Le nom scout d'un·e élève. `animauxPris` (Set) garde deux élèves de la même initiale distinct·es :
  * Mia et Maëlle Fictives deviennent Marmotte et Mésange. Sans animal libre à cette initiale, le premier animal
  * libre de la suite de l'alphabet ; sans aucun animal libre, null (l'appelant garde « Élève N »).
+ * `qualitesPortees` (Map) donne le tour de rôle des qualités d'une même initiale (`_qualiteScoute`).
  * @returns {{prenom: string, nom: string}|null}
  */
-function nomScout(prenom, nom, animauxPris) {
+function nomScout(prenom, nom, animauxPris, qualitesPortees) {
     const pris = animauxPris || new Set();
     const lettres = Object.keys(ANIMAUX_SCOUTS);
     const depart = Math.max(0, lettres.indexOf(_initialeScoute(prenom)));
@@ -351,14 +395,14 @@ function nomScout(prenom, nom, animauxPris) {
     }
     if (!animal) return null;
     pris.add(animal);
-    return { prenom: animal, nom: QUALITES_SCOUTES[_initialeScoute(nom)] || QUALITE_SCOUTE_DE_REPLI };
+    return { prenom: animal, nom: _qualiteScoute(nom, qualitesPortees) };
 }
 
-function _entreeMappingScout(etudiant, numero, ordreAffichage, animauxPris) {
-    const scout = nomScout(etudiant.prenom, etudiant.nom, animauxPris);
+function _entreeMappingScout(etudiant, numero, ordreAffichage, animauxPris, qualitesPortees) {
+    const scout = nomScout(etudiant.prenom, etudiant.nom, animauxPris, qualitesPortees);
     const prenom = scout ? scout.prenom : `Élève ${numero}`;
     const nom = scout ? scout.nom : '';
-    return { nom, prenom, nomComplet: (prenom + ' ' + nom).trim(), numero, ordreAffichage, format: 'scout' };
+    return { nom, prenom, nomComplet: (prenom + ' ' + nom).trim(), numero, ordreAffichage, format: FORMAT_MAPPING_SCOUT };
 }
 
 /**
@@ -397,7 +441,7 @@ function genererMappingAnonyme() {
         const premierDA = Object.keys(mapping)[0];
         const premierMapping = mapping[premierDA];
 
-        const estAncienFormat = premierMapping.format !== 'scout' ||
+        const estAncienFormat = premierMapping.format !== FORMAT_MAPPING_SCOUT ||
                                !premierMapping.hasOwnProperty('numero') ||
                                !premierMapping.hasOwnProperty('ordreAffichage');
 
@@ -414,8 +458,10 @@ function genererMappingAnonyme() {
                 let prochainOrdre = Object.values(mapping).reduce((max, m) => Math.max(max, m.ordreAffichage || 0), 0) + 1;
 
                 const animauxPris = new Set(Object.values(mapping).map(m => m.prenom));
+                const qualitesPortees = new Map();
+                Object.values(mapping).forEach(m => { if (m.nom) qualitesPortees.set(m.nom, (qualitesPortees.get(m.nom) || 0) + 1); });
                 manquants.forEach(etudiant => {
-                    mapping[etudiant.da] = _entreeMappingScout(etudiant, prochainNumero, prochainOrdre, animauxPris);
+                    mapping[etudiant.da] = _entreeMappingScout(etudiant, prochainNumero, prochainOrdre, animauxPris, qualitesPortees);
                     prochainNumero++;
                     prochainOrdre++;
                 });
@@ -444,8 +490,9 @@ function genererMappingAnonyme() {
     }
 
     const animauxPris = new Set();
+    const qualitesPortees = new Map();
     etudiantsReels.forEach((etudiant, index) => {
-        mapping[etudiant.da] = _entreeMappingScout(etudiant, numeros[index], ordresAffichage[index], animauxPris);
+        mapping[etudiant.da] = _entreeMappingScout(etudiant, numeros[index], ordresAffichage[index], animauxPris, qualitesPortees);
     });
 
     db.setSync(cleMapping, mapping);
@@ -984,7 +1031,7 @@ function _pseudonymesScouts(mapping, parDA) {
     const paires = new Map();
     Object.keys(mapping).forEach(da => {
         const m = mapping[da], eleve = parDA.get(String(da));
-        if (!m || m.format !== 'scout' || !eleve || !m.prenom || /^Élève \d+$/.test(m.prenom)) return;
+        if (!m || m.format !== FORMAT_MAPPING_SCOUT || !eleve || !m.prenom || /^Élève \d+$/.test(m.prenom)) return;
         if (m.nomComplet && m.nomComplet !== m.prenom) paires.set(m.nomComplet, `${eleve.prenom || ''} ${eleve.nom || ''}`.trim());
         if (eleve.prenom) paires.set(m.prenom, eleve.prenom);
     });
