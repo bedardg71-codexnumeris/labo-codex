@@ -206,7 +206,7 @@
         // dans plans de travail/TEXTES-2026-12-10-ortho-lot-4-codes-sur-copie.md (T201 à T212 : les refus, dossiers-service.js).
         sousCodes: 'Codes',                                                                          // T213
         titreCodes: 'Grille de codes',                                                               // T214
-        introCodes: 'Les codes que tu poses sur une copie, chacun avec son nom. La famille est facultative : elle regroupe des codes dans le diagnostic. Aucun code ne devient une note.',   // T215
+        introCodes: 'Les codes que tu poses sur une copie, chacun avec son nom. Une erreur de langue entre dans le rapport erreurs-mots ; un processus observé est compté à part. La famille est facultative : elle regroupe des codes dans le diagnostic. Aucun code ne devient une note.',   // T215, récrit le 20 déc. 2026 (deux types de codes)
         aucunCode: 'Aucun code pour l\'instant. Ajoute le premier.',                                  // T216
         champCodeCopie: 'Code',                                                                      // T217
         champNomCode: 'Nom',                                                                         // T218
@@ -243,6 +243,12 @@
         parFamille: 'Par famille',                                                                   // T247
         foisCode: (n) => (n === 0 ? 'aucune' : n === 1 ? '1 fois' : `${n} fois`),                    // T248
         diagnosticLibelle: 'Rapport erreurs-mots',                                                   // T249
+        // Deux types de codes (20 déc. 2026). VALIDÉS (Grégoire, 20 déc. 2026, 10 h 25 à 10 h 28) : T250 à T253, T215 retouché (plans de travail/TEXTES-2026-12-20-ortho-deux-types-de-codes.md ; T254 : un refus, dossiers-service.js)
+        typeErreur: 'Erreur de langue',                                                              // T250
+        typeProcessus: 'Processus observé',                                                          // T250
+        champType: 'Type',                                                                           // T251
+        processusObserves: 'Processus observés',                                                     // T252
+        erreursDeLangue: 'Erreurs de langue',                                                        // T253
         // ===== « Observer » dans la vue du service (17 déc. 2026, lot 4 de la 1.280). VALIDÉS (Grégoire, 17 déc., 18 h 16) : O1 à O18
         // (plans de travail/TEXTES-2026-12-17-observer-dans-les-services.md).
         observer: 'Observer',                                                                        // O1
@@ -962,14 +968,17 @@
     /**
      * Le détail d'un diagnostic, en UN tableau (les colonnes s'alignent) : par code (chaque code de la grille du moment,
      * 0 compris), puis, s'il y en a, par famille nommée. Le titre du repli dit déjà « Par code » : la légende du tableau
-     * est pour le lecteur d'écran.
+     * est pour le lecteur d'écran. Les processus observés (20 déc. 2026) suivent, comptés SANS rapport aux mots ; rien
+     * ne paraît quand la grille n'en a aucun.
      */
     function _detailDiagnosticHTML(d) {
         const ligne = (attr, tete, nom, nombre, rapport) => `<tr ${attr}><th scope="row">${tete}</th><td>${nom}</td><td>${esc(M().foisCode(nombre))}</td><td>${rapport === null ? '' : esc(M().unErreurAux(rapport))}</td></tr>`;
         const codes = d.parCode.map(c => ligne(`data-code-compte="${esc(c.codeId)}"`, `<span class="ortho-code-pastille">${esc(c.code)}</span>`, esc(c.nom), c.nombre, c.motsParErreur)).join('');
         const familles = d.parFamille.map(f => ligne('data-famille-compte', '', esc(f.famille), f.nombre, f.motsParErreur)).join('');
+        const processus = (d.processus || []).map(c => `<tr data-processus-compte="${esc(c.codeId)}"><th scope="row"><span class="ortho-code-pastille">${esc(c.code)}</span></th><td>${esc(c.nom)}</td><td>${esc(M().foisCode(c.nombre))}</td><td></td></tr>`).join('');
         return `<table class="ortho-table-codes"><caption class="u-lecteur-ecran">${esc(M().parCode)}</caption><tbody>${codes}</tbody>
-            ${familles ? `<tbody class="ortho-table-familles"><tr><th scope="rowgroup" colspan="4" class="ortho-libelle-discret">${esc(M().parFamille)}</th></tr>${familles}</tbody>` : ''}</table>`;
+            ${familles ? `<tbody class="ortho-table-familles"><tr><th scope="rowgroup" colspan="4" class="ortho-libelle-discret">${esc(M().parFamille)}</th></tr>${familles}</tbody>` : ''}
+            ${processus ? `<tbody class="ortho-table-familles ortho-table-processus"><tr><th scope="rowgroup" colspan="4" class="ortho-libelle-discret">${esc(M().processusObserves)}</th></tr>${processus}</tbody>` : ''}</table>`;
     }
 
     /** « Copies relevées » : les relevés du dossier, du plus récent au plus ancien ; le rapport au total à côté du seuil. */
@@ -1003,15 +1012,22 @@
         const menu = seances.length ? `<div class="groupe-form"><label for="ortho-releve-seance">${esc(M().champSeanceReleve)}</label>
             <select id="ortho-releve-seance" class="controle-form"><option value="">${esc(M().aucuneSeanceReleve)}</option>
                 ${seances.map(x => `<option value="${esc(x.id)}"${f.seanceId === x.id ? ' selected' : ''}>${esc(M().seanceDu(dateEnMots(x.date)))}</option>`).join('')}</select></div>` : '';
-        const comptes = codes.map(c => `<label class="ortho-compte"><span class="ortho-code-pastille">${esc(c.code)}</span> <span class="ortho-compte-nom">${esc(c.nom)}</span>
-                <input type="number" class="controle-form ortho-champ-compte" min="0" max="${DS().COMPTE_MAX}" step="1" inputmode="numeric" data-ortho-compte="${esc(c.id)}" value="${esc(f.comptes[c.id] == null ? '' : f.comptes[c.id])}" placeholder="0"></label>`).join('');
+        const compte = (c) => `<label class="ortho-compte"><span class="ortho-code-pastille">${esc(c.code)}</span> <span class="ortho-compte-nom">${esc(c.nom)}</span>
+                <input type="number" class="controle-form ortho-champ-compte" min="0" max="${DS().COMPTE_MAX}" step="1" inputmode="numeric" data-ortho-compte="${esc(c.id)}" value="${esc(f.comptes[c.id] == null ? '' : f.comptes[c.id])}" placeholder="0"></label>`;
+        // Deux types (20 déc. 2026) : deux groupes titrés quand la grille porte des erreurs ET des processus ; sinon, la liste d'avant, sans titre.
+        const erreurs = codes.filter(c => DS().typeDuCode(c) === DS().TYPE_ERREUR);
+        const processus = codes.filter(c => DS().typeDuCode(c) === DS().TYPE_PROCESSUS);
+        const groupe = (cle, titre, liste) => `<div class="ortho-comptes-groupe" role="group" aria-labelledby="ortho-t-comptes-${cle}" data-ortho-groupe="${cle}">
+                <p class="ortho-libelle-discret" id="ortho-t-comptes-${cle}">${esc(titre)}</p><div class="ortho-comptes-grille">${liste.map(compte).join('')}</div></div>`;
+        const deuxTypes = erreurs.length > 0 && processus.length > 0;
+        const comptes = deuxTypes ? groupe('erreur', M().erreursDeLangue, erreurs) + groupe('processus', M().processusObserves, processus) : codes.map(compte).join('');
         return `<div class="ortho-formulaire ortho-formulaire-interne" id="ortho-form-releve"><h4 class="ortho-titre-partie" id="ortho-t-form">${esc(M().titreReleve)}</h4>
             ${menu}
             <div class="groupe-form"><label for="ortho-releve-date">${esc(M().champDate)}</label>
                 <input type="date" id="ortho-releve-date" class="controle-form ortho-champ-date" value="${esc(f.date)}"></div>
             <div class="groupe-form"><label for="ortho-releve-mots">${esc(M().champMots)}</label>
                 <input type="number" id="ortho-releve-mots" class="controle-form ortho-champ-compte" min="1" max="${DS().MOTS_MAX}" step="1" inputmode="numeric" value="${esc(f.mots)}"></div>
-            <fieldset class="ortho-comptes"><legend>${esc(M().champComptes)}</legend>${comptes}</fieldset>
+            <fieldset class="ortho-comptes${deuxTypes ? ' ortho-comptes-deux' : ''}"><legend>${esc(M().champComptes)}</legend>${comptes}</fieldset>
             <div class="groupe-form"><label for="ortho-releve-remarque">${esc(M().champRemarqueReleve)}</label>
                 <textarea id="ortho-releve-remarque" class="controle-form" rows="2" maxlength="${DS().LONGUEUR_REMARQUE_RELEVE}">${esc(f.remarque)}</textarea></div>
             <div class="ortho-gestes"><button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.enregistrerReleve">${esc(M().boutonReleve)}</button>
@@ -1021,15 +1037,18 @@
     /** Les lignes de la grille et le seuil : le brouillon s'il y en a un, sinon ce qui est rangé. */
     function _lignesCodes(range) {
         if (_codesBrouillon) return _codesBrouillon;
-        return { lignes: DS().codesDuService(range).map(c => ({ id: c.id, code: c.code, nom: c.nom, famille: c.famille || '' })), seuil: String(DS().seuilDuService(range)) };
+        return { lignes: DS().codesDuService(range).map(c => ({ id: c.id, code: c.code, nom: c.nom, famille: c.famille || '', type: DS().typeDuCode(c) })), seuil: String(DS().seuilDuService(range)) };
     }
 
-    /** « Codes » : la grille de codes du service (un code, un nom, une famille facultative) et le seuil du diagnostic. */
+    /** « Codes » : la grille de codes du service (un code, un nom, un type, une famille facultative) et le seuil du diagnostic. */
     function _ecranCodesHTML(range) {
         const b = _lignesCodes(range);
         const lignes = b.lignes.map((c, i) => `<li class="ortho-niveau-ligne ortho-code-ligne"><span class="ortho-libelle-discret">${esc(M().codeRang(i + 1))}</span>
             <label class="ortho-niveau-champ ortho-niveau-code"><span>${esc(M().champCodeCopie)}</span><input type="text" class="controle-form" data-ortho-code-copie="${i}" data-ortho-id="${esc(c.id || '')}" maxlength="${DS().LONGUEUR_CODE_COPIE}" autocapitalize="characters" spellcheck="false" value="${esc(c.code)}"></label>
             <label class="ortho-niveau-champ ortho-niveau-nom"><span>${esc(M().champNomCode)}</span><input type="text" class="controle-form" data-ortho-nom-code="${i}" maxlength="${DS().LONGUEUR_NOM_CODE}" value="${esc(c.nom)}"></label>
+            <label class="ortho-niveau-champ ortho-code-type"><span>${esc(M().champType)}</span><select class="controle-form" data-ortho-type="${i}">
+                <option value="${DS().TYPE_ERREUR}"${c.type === DS().TYPE_PROCESSUS ? '' : ' selected'}>${esc(M().typeErreur)}</option>
+                <option value="${DS().TYPE_PROCESSUS}"${c.type === DS().TYPE_PROCESSUS ? ' selected' : ''}>${esc(M().typeProcessus)}</option></select></label>
             <label class="ortho-niveau-champ ortho-code-famille"><span>${esc(M().champFamille)}</span><input type="text" class="controle-form" data-ortho-famille="${i}" maxlength="${DS().LONGUEUR_FAMILLE}" value="${esc(c.famille)}"></label>
             <button type="button" class="btn" data-action="VueOrthopedagogie.retirerCode" data-param="c${i}">${esc(M().retirer)}</button></li>`).join('');
         return `<section class="ortho-bloc" aria-labelledby="ortho-t-codes"><h3 id="ortho-t-codes" class="ortho-sous-titre" tabindex="-1">${esc(M().titreCodes)}</h3>
@@ -1695,7 +1714,8 @@
         champs.forEach((c, i) => {
             const nom = _hote.querySelector(`[data-ortho-nom-code="${i}"]`);
             const famille = _hote.querySelector(`[data-ortho-famille="${i}"]`);
-            lignes.push({ id: c.getAttribute('data-ortho-id') || null, code: c.value, nom: nom ? nom.value : '', famille: famille ? famille.value : '' });
+            const type = _hote.querySelector(`[data-ortho-type="${i}"]`);
+            lignes.push({ id: c.getAttribute('data-ortho-id') || null, code: c.value, nom: nom ? nom.value : '', famille: famille ? famille.value : '', type: type ? type.value : DS().TYPE_ERREUR });
         });
         const seuil = _hote.querySelector('#ortho-seuil');
         _codesBrouillon = { lignes, seuil: seuil ? seuil.value : String(DS().seuilDuService(DS().lireService(_coursId()))) };
@@ -1704,7 +1724,7 @@
     function ajouterCode() {
         _lireCodes();
         const b = _lignesCodes(DS().lireService(_coursId()));
-        _codesBrouillon = { lignes: b.lignes.concat([{ id: null, code: '', nom: '', famille: '' }]), seuil: b.seuil };
+        _codesBrouillon = { lignes: b.lignes.concat([{ id: null, code: '', nom: '', famille: '', type: DS().TYPE_ERREUR }]), seuil: b.seuil };
         _message = null;
         rendre();
         const dernier = _hote.querySelector(`[data-ortho-code-copie="${_codesBrouillon.lignes.length - 1}"]`);
