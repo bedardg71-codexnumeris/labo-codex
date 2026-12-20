@@ -342,6 +342,57 @@
     flex-wrap: wrap;
 }
 
+/* « Afficher : Niveau | Note chiffrée » (20 déc. 2026) : deux choix côte à côte, celui qui vaut est enfoncé. Hauteur des
+   boutons voisins ; 44 px au doigt (iPad). */
+.tn-affichage {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 8px;
+}
+
+.tn-affichage-titre {
+    color: var(--texte-secondaire);
+    font-size: 0.9rem;
+}
+
+.tn-affichage-choix {
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--bordure-moyenne);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--texte-principal);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.tn-affichage-choix[aria-pressed="true"] {
+    border: 2px solid var(--accent-primaire);
+    background: color-mix(in srgb, var(--accent-primaire) 18%, transparent);
+    font-weight: 600;
+}
+
+.tn-affichage-choix:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+}
+
+@media (pointer: coarse) {
+    .tn-affichage-choix {
+        min-height: 44px;
+    }
+}
+
+/* La case en note chiffrée : des chiffres alignés, un peu plus petits pour que « 100 » et « 72,4 » tiennent dans 64 px
+   à côté du point et de la marque de reprise. */
+.tn-case--chiffree {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.95rem;
+}
+
 /* L'échelle a changé depuis la saisie : un signe au coin de la case (≠), en plus de l'infobulle et du libellé lu. */
 .tn-case--valeur-changee::before {
     content: '≠';
