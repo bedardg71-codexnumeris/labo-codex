@@ -4,7 +4,7 @@
 > Codage : **Fable** (règle du projet). Une PR en **brouillon** par lot, vers `main`. Ni fusion, ni release, ni mise en ligne.
 > Contenu choisi par Grégoire le 18 déc. 2026 (7 h 51, Toronto) : lots A et B. Ajout du 20 déc. (plan de match vers le hors-ligne) : lot C, **sous réserve de la réponse de Grégoire à Q10** du cadrage hors-ligne ; ne pas le coder avant ce « oui ».
 > Faits « lus » = lus dans le code de `a5f8f8c`, pas vus à l'écran. À vérifier par un banc avant de coder dessus.
-> En parallèle : la version à part (PR 176 et 177) est en assemblage ; elle touche le tableau de notation, pas `js/codex.js`. Rebaser au besoin à l'assemblage.
+> PR 176 (« Afficher : Niveau | Note chiffrée » au tableau de notation) et 177 (noms scouts élargis) : brouillons déjà codés, fondus dans la 1.281 par Grégoire le 20 déc. (9 h 29, « oui, on fonds les PR »). Rien à recoder ; ils touchent le tableau de notation, pas `js/codex.js`. Ils se réunissent à l'assemblage.
 
 ## Règles communes
 
@@ -89,4 +89,4 @@ Source : `/mnt/project-files/verdict-chromium/TRI-2026-12-19-verdict-chromium.md
 ---
 
 ## À l'assemblage seulement (pas dans les lots)
-Les brouillons n° 172 et 173 (tampons) et la branche `correctif/ferme-cet-onglet-toucher-a-cote`.
+Les brouillons n° 176 et 177 (déjà codés, fondus dans la 1.281), n° 172 et 173 (tampons) et la branche `correctif/ferme-cet-onglet-toucher-a-cote`.
