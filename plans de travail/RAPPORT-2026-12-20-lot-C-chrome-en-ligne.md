@@ -80,7 +80,7 @@ Aucun mot neuf.
 ## Essais joués
 
 - Vitest, en entier, depuis `tests/` : 1 099 fichiers, 14 775 essais verts.
-- Playwright sous Chromium (nuage, `LANG=C.UTF-8`), 17 fichiers : `autoevaluation-consignes`, `bareme-3-pdf-grille`,
+- Playwright sous Chromium (nuage, `LANG=C.UTF-8`), 18 fichiers : `autoevaluation-consignes`, `bareme-3-pdf-grille`,
   `fiche-production-apres-pdf`, `demo-par-standards`, `demo-deja-ouverte-troisieme-groupe`, `deux-temps-modelisation`,
   `deux-temps-modeles`, `parcours-1-et-2`, `parcours-2-ma-classe`, `parcours-5-monter-ton-cours`,
   `parcours-5-nous-faisons`, `parcours-6-donnees-a-l-abri`, `parcours-8-commentaires`, `parcours-fleches`,
