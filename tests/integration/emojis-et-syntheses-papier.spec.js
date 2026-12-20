@@ -119,8 +119,12 @@ test('#1244 · un emoji devient un tampon : image PNG, ses couleurs gardées, sa
         const items = [].concat(...(fb.stamps || []).map((c) => c.items || []));
         const item = items.find((i) => i.id === id);
         const img = travauxOutils.getImageAutocollant(id);
-        const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-        c.getContext('2d').drawImage(img, 0, 0);
+        // Depuis la 1.281 (PR 172, 19 déc. 2026), la légende peint le dessin à 256 px de grand côté, plus à sa taille
+        // propre (`tamponEnDataURL`, js/synthese-retroaction-data.js) : le témoin sans teinte est peint à la même taille.
+        const grand = Math.max(img.naturalWidth, img.naturalHeight);
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * 256 / grand)); c.height = Math.max(1, Math.round(img.naturalHeight * 256 / grand));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         const sansTeinte = c.toDataURL('image/png');
         if (window.__dossierCaptures) {
             const boite = document.createElement('div'); boite.id = 'banc-synthese';
