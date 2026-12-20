@@ -4400,6 +4400,16 @@ async function actionFusionner() {
         }
     }
 
+    // 3 bis. #1312, suite (décision de Grégoire, 20 déc. 2026) : fusionner pendant la démo QUITTE la
+    // démo d'office, comme ouvrir un codex. La démo ouverte occupe des clés globales (`trimestres`,
+    // `infoCours`, `cours`…) : lues telles quelles, la fenêtre de fusion comparait la démo à
+    // l'autre codex, et la fusion l'écrivait dans les données réelles (mesuré le 20 déc.). L'espace
+    // se compare donc tel que la sortie de la démo le rendra (`_sansLeDemo`, la règle de #1300) ;
+    // la sortie elle-même attend la confirmation, juste avant la première écriture : une
+    // annulation laisse la démo intacte.
+    var fusionPendantLaDemo = donneesLocales['demo-actif'] === 'true';
+    if (fusionPendantLaDemo) donneesLocales = _sansLeDemo(donneesLocales);
+
     // 4. Garde de modèle antérieur (#335 Lot A) : un externe d'un modèle divergent
     // apporterait des éléments d'un autre modèle de données.
     var detectionModeleFusion = _detecterModeleAnterieur(externe.donnees, externe.manifeste || null);
@@ -4430,6 +4440,13 @@ async function actionFusionner() {
     var plan = await _resoudreConflits(analyse, donneesLocales, externe.donnees, externe.manifeste);
 
     if (plan.annule) {
+        return;
+    }
+
+    // 6 bis. #1312, suite : la démo est quittée ici, avant la première écriture. Une sortie refusée
+    // (import de copies en cours, qui donne son avis) arrête la fusion sans rien écrire.
+    if (fusionPendantLaDemo && await _quitterLaDemoAvantDEcrire() === false) {
+        notifications.warning('Fusion annulée', 'Ton espace de travail n\'a pas été modifié.');
         return;
     }
 

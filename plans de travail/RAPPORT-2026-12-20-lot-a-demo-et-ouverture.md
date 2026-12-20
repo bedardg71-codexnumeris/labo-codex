@@ -32,7 +32,7 @@ Validé par Grégoire le 20 déc. (9 h 44) :
 
 - T7. « · Par standards » au libellé du groupe, dans la démo.
 
-**À valider** (mots que j'ai dû ajouter pour des cas que le texte validé ne couvre pas) :
+**Validés un à un par Grégoire le 20 déc. (10 h 23 à 10 h 25), tels quels** (mots ajoutés pour des cas que le texte validé ne couvrait pas) :
 
 - T8. Un cours dont ni le fichier ni l'espace ne disent le sigle ou le titre : « un cours sans nom » ; plusieurs : « 2 cours sans nom ». Le cas réel : un vieux codex dont le cours n'existe plus dans la liste des cours. Sans ces mots, il faudrait montrer l'identifiant.
 - T9. Au-delà de trois cours : « A, B, C et 1 autre », « A, B, C et 2 autres ».
@@ -47,9 +47,9 @@ Validé par Grégoire le 20 déc. (9 h 44) :
 - **S-A1** (consigne). Ouverture incomplète : rien n'est purgé. J'ai ajouté le même refus quand la vérification de persistance échoue (une écriture non relue) : on ne retire rien tant que l'écriture du fichier n'est pas confirmée.
 - **S-A2** (validée le 20 déc.). Le libellé réel porte « gr. » : « 601-998-DM · gr. 00003 · Par standards ». Le groupe est reconnu par sa pratique (type « cibles »), pas par un identifiant du pack : un groupe « Par standards » que l'utilisateur crée lui-même dans la démo le dirait aussi. Les trois groupes du pack : seul le troisième change (mesuré).
 - **S-A3** (consigne). Quitter la démo à l'ouverture ne montre aucun message de plus.
-- **S-A4** (neuve). La consigne dit « bouton de confirmation inchangé » ; le texte validé cite « Fusionner » entre guillemets, alors que le bouton disait « Fusionner quand même ». J'ai accordé le bouton au texte : « Fusionner ». À renverser en une ligne si tu préfères l'ancien.
-- **S-A5** (neuve). Quand la sortie de la démo est refusée (un import de copies est en cours ; la démo donne déjà son avis « Attends la fin de l'import des copies avant de quitter la démo. »), l'ouverture s'arrête avant toute écriture, avec le message existant « Import annulé : ton espace de travail n'a pas été modifié. » Aucun mot neuf.
-- **S-A6** (neuve). La clé `_codex_planPurge336` qu'une ouverture d'avant a pu laisser est retirée à la prochaine ouverture complète d'un codex. C'est une clé interne (un plan pour la console), pas une donnée.
+- **S-A4** (validée le 20 déc., 10 h 25). La consigne dit « bouton de confirmation inchangé » ; le texte validé cite « Fusionner » entre guillemets, alors que le bouton disait « Fusionner quand même ». J'ai accordé le bouton au texte : « Fusionner ».
+- **S-A5** (validée le 20 déc., 10 h 25). Quand la sortie de la démo est refusée (un import de copies est en cours ; la démo donne déjà son avis « Attends la fin de l'import des copies avant de quitter la démo. »), l'ouverture s'arrête avant toute écriture, avec le message existant « Import annulé : ton espace de travail n'a pas été modifié. » Aucun mot neuf.
+- **S-A6** (validée le 20 déc., 10 h 25). La clé `_codex_planPurge336` qu'une ouverture d'avant a pu laisser est retirée à la prochaine ouverture complète d'un codex. C'est une clé interne (un plan pour la console), pas une donnée.
 
 ## 4. Source et stock
 
@@ -57,16 +57,23 @@ Validé par Grégoire le 20 déc. (9 h 44) :
 - #1313 : la source est tarie. Un espace déjà mélangé le reste jusqu'à la prochaine ouverture d'un codex, qui le nettoie alors d'office. C'est la décision Q2 ; aucune autre écriture en masse.
 - Non purgé, hors périmètre : les vignettes `thumbnail_<id>` (clés globales) des images retirées restent. Lu, pas mesuré en taille. Inscrire et continuer : à juger avec le chantier de l'espace de l'iPad.
 
-## 5. La fusion pendant la démo (mesurée, non changée)
+## 5. La fusion pendant la démo
 
-Espace réel peuplé, codex actif, démo ouverte, puis « Fusionner » avec un codex sans cours commun (Chromium) :
+**Mesuré avant de coder** (Chromium ; espace réel peuplé, codex actif, démo ouverte, « Fusionner » avec un codex sans cours commun) :
 
-- La garde paraît, dans sa variante de fusion (T5).
-- La fenêtre de fusion compare, côté « ICI », des valeurs que **la démo ouverte a posées** : la ligne « infoCours » montre `id : « demo-cours »`, et « trimestres » est comparé avec le trimestre de la démo actif.
-- « Tout garder d'ici » : la démo reste ouverte, le cours de l'autre codex rejoint la liste réelle. Effets de bord mesurés sur la démo installée : `demo_modalitesEvaluation` devient `{}`, `demo_snapshots_demo-cours` disparaît du stockage du navigateur.
-- « Tout prendre de l'autre codex » : `demo-actif` reste à `true` alors que le trimestre actif redevient `a2026` et `infoCours` celui de l'autre codex. C'est le symptôme de #1312 (la bande verte sur des données réelles), par la fusion. `seancesCompletes_gc_GC_DEMO` est réécrite avec des dates de 2026.
+- La fenêtre de fusion comparait, côté « ICI », des valeurs que la démo ouverte avait posées : la ligne « infoCours » montrait `id : « demo-cours »`, et « trimestres » se comparait avec le trimestre de la démo actif.
+- « Tout garder d'ici » : la démo restait ouverte ; `demo_modalitesEvaluation` devenait `{}`.
+- « Tout prendre de l'autre codex » : `demo-actif` restait à `true` alors que le trimestre actif redevenait `a2026` et `infoCours` celui de l'autre codex (le symptôme de #1312, par la fusion) ; `seancesCompletes_gc_GC_DEMO` était réécrite avec des dates de 2026.
 
-Fait établi : la fusion pendant la démo mêle la démo au réel. Inférence : la même règle que Q1 (quitter la démo d'office avant de lire l'espace) réglerait les deux cas. Non codé : la consigne l'exclut. **Question à Grégoire** : veux-tu la même règle pour la fusion ?
+**Décidé par Grégoire le 20 déc. (10 h 20) : « il faut quitter la démo ». Codé** (`actionFusionner`, `js/codex.js`) :
+
+- L'espace se compare tel que la sortie de la démo le rendra (`_sansLeDemo`, la règle de #1300 déjà employée pour écrire un codex) : la fenêtre ne montre plus rien de la démo.
+- La démo est quittée après la confirmation des choix, juste avant la première écriture. « Annuler », à la garde ou à la fenêtre des choix, laisse la démo intacte.
+- Sortie refusée (import de copies en cours) : la fusion s'arrête sans rien écrire, avec le message existant « Fusion annulée ».
+
+Deux essais de plus au banc (la fusion faite ; l'annulation), deux contre-épreuves (sans la comparaison hors démo ; sans la sortie), chacune rougit.
+
+**Trouvaille, hors du lot (inscrire et continuer, non inscrite faute de symptôme vécu)** : une sortie ordinaire de la démo retire de la base les clés `demo_cartouches_GRILLE_DEMO_…` (mesuré sur `main`, sans ce lot). Lu : `retirerItemsDemoDesGlobaux` (`js/demo-activation.js`) écrit par `cle()` alors que le trimestre actif est encore celui de la démo. Inféré, non mesuré : l'entrée suivante les repose depuis le pack. Aucune conséquence observée à l'écran.
 
 ## 6. #1315 tient-il encore ?
 
@@ -74,18 +81,19 @@ Oui, d'après le code (lu, pas rejoué à l'écran) : `enregistrerRetroObservati
 
 ## 7. Preuves
 
-Banc neuf : `tests/integration/codex-1281-lot-a-demo-et-ouverture.spec.js`, 7 essais, verts sous Chromium.
+Banc neuf : `tests/integration/codex-1281-lot-a-demo-et-ouverture.spec.js`, 9 essais, verts sous Chromium.
 
 | Essai | Juge |
 |---|---|
 | #1312 par le menu, par la case de Réglages › Données | bande partie, `demo-actif` et `demo-etat-precedent` retirés, trimestre de la démo sorti du registre, groupe du fichier choisi, démo installée intacte |
 | #1312 annuler à la garde | la démo reste ouverte, aucune clé ne bouge ; puis « Remplacer » la quitte |
+| #1312, suite : fusionner pendant la démo | la fenêtre ne montre rien de la démo ; la fusion faite, démo quittée, ni trimestre ni cours ni séances de la démo dans le réel ; l'annulation laisse tout intact |
 | #1314 | le message mot pour mot, aucun identifiant |
 | #1313 second fichier par-dessus un premier | évaluation, production, clé du trimestre et image orphelines retirées ; une bibliothèque et un réglage global que le fichier ne porte pas, les préférences, la démo installée et sa copie intactes ; le plan d'avant retiré |
 | #1313 ouverture incomplète | rien n'est retiré |
 | #1308 | les trois libellés en démo ; hors de la démo avant et après |
 
-Contre-épreuve : les 7 essais rougissent sur le code de `main`. Comme trois d'entre eux y rougissent au titre de la fenêtre (avant d'arriver à ce qu'ils jugent), quatre défauts remis à la main sur le code neuf, chacun rougit son essai : sans l'exécution de la purge ; sans la garde de l'ouverture incomplète ; sans la sortie de la démo ; la sortie de la démo placée avant la garde.
+Contre-épreuve : les 7 premiers essais rougissent sur le code de `main`. Comme trois d'entre eux y rougissent au titre de la fenêtre (avant d'arriver à ce qu'ils jugent), quatre défauts remis à la main sur le code neuf, chacun rougit son essai : sans l'exécution de la purge ; sans la garde de l'ouverture incomplète ; sans la sortie de la démo ; la sortie de la démo placée avant la garde.
 
 Vitest : 14 776 essais verts (1 099 fichiers). Sentinelles reprises : `sentinelle-purge-espace-336D` (câblage neuf), `sentinelle-modele-anterieur-335A` (+ 6 essais du texte), `sentinelle-t2-codex-sans-le-demo` (la protection de la démo installée se juge maintenant sur les fichiers réellement retirés).
 
@@ -100,4 +108,4 @@ Non joué : la suite Playwright entière ; WebKit.
 
 ## 9. Jetons anti-cache
 
-`js/codex.js` `20261218e`, `js/comptes-erreurs-stock.js` et `js/trimestre-v2-orchestre.js` `20261218a` (`node scripts/verifier-anticache-stage.mjs` : vert).
+`js/codex.js` `20261218f`, `js/comptes-erreurs-stock.js` et `js/trimestre-v2-orchestre.js` `20261218a` (`node scripts/verifier-anticache-stage.mjs` : vert).

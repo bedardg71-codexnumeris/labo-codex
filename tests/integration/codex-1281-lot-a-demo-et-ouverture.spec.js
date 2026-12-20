@@ -171,6 +171,73 @@ test.describe('#1312 · ouvrir un codex pendant la démo quitte la démo', () =>
     });
 });
 
+test.describe('#1312, suite · fusionner pendant la démo quitte la démo (décision du 20 déc.)', () => {
+    const fenetre = (page) => page.getByRole('dialog').filter({ hasText: 'Fusionner avec un codex' });
+
+    /** L'espace A, son codex actif (la fusion l'exige), la démo ouverte ; la fusion avec B menée jusqu'à la fenêtre des choix. */
+    async function jusquAuxChoix(page) {
+        const a = await peuplerEtEcrireA(page);
+        const b = await deriverB(a);
+        await ouvrirParLeMenu(page, a.octets, 'codex-a.zip');
+        await expect(ouvert(page, 'codex-a.zip')).toBeVisible({ timeout: 60000 });
+        await finirEtRecharger(page);
+        await entrerDansLaDemo(page);
+        const avant = await releveStable(page);
+        const choix = page.waitForEvent('filechooser');
+        await page.evaluate(() => { window.__fusion = Codex.actionFusionner(); });
+        await (await choix).setFiles({ name: 'codex-b.zip', mimeType: 'application/zip', buffer: b });
+        await expect(garde(page)).toBeVisible({ timeout: 30000 });
+        await expect(page.getByText('« Fusionner » réunira deux espaces qui ne parlent pas des mêmes cours.')).toBeVisible();
+        await bouton(page, 'Fusionner').click();
+        await expect(fenetre(page).getByText('Différent des deux côtés')).toBeVisible({ timeout: 30000 });
+        return avant;
+    }
+
+    test('la fenêtre compare l\'espace réel, pas la démo ; la fusion faite, la démo est quittée et rien d\'elle n\'est écrit', async ({ page }) => {
+        test.setTimeout(240000);
+        page.setDefaultTimeout(20000);
+        const avant = await jusquAuxChoix(page);
+        const texte = await fenetre(page).innerText();
+        expect(texte, 'aucune ligne ne vient de la démo').not.toMatch(/demo-cours|Démo|601-998-DM/);
+        expect(await enDemo(page), 'avant de confirmer, la démo est encore ouverte').toBe(true);
+
+        await bouton(page, 'Tout prendre de l\'autre codex').click();
+        await fenetre(page).getByRole('button', { name: 'Fusionner', exact: true }).click();
+        await expect(page.getByText('Fusion terminée.')).toBeVisible({ timeout: 60000 });
+        await fenetre(page).getByRole('button', { name: 'Fermer', exact: true }).click();
+        await page.evaluate(() => window.__fusion);
+
+        expect(await enDemo(page), 'la démo est quittée').toBe(false);
+        expect(await page.evaluate(() => db.getSync('demo-actif', null))).toBeNull();
+        await expect(bande(page)).toBeHidden();
+        const apres = await page.evaluate(() => ({
+            trimestres: (db.getSync('trimestres', []) || []).map((t) => t.id),
+            coursDeLaDemo: (db.getSync('cours', []) || []).filter((c) => c.isDemo).map((c) => c.id),
+            sigles: (db.getSync('cours', []) || []).map((c) => c.codeCours).sort(),
+            seancesDeLaDemo: db.getSync('seancesCompletes_gc_GC_DEMO', null)
+        }));
+        expect(apres.trimestres, 'le trimestre de la démo n\'est pas entré dans les données').toEqual(['a2026']);
+        expect(apres.coursDeLaDemo, 'aucun cours de la démo dans la liste réelle').toEqual([]);
+        expect(apres.sigles, 'les deux cours réels sont réunis').toEqual([SIGLE_A, SIGLE_B]);
+        expect(apres.seancesDeLaDemo, 'les séances de la démo ne sont pas réécrites').toBeNull();
+        // En base, hors des cartouches de la démo : une sortie ordinaire de la démo les retire déjà (mesuré sur `main` le
+        // 20 déc. 2026, l'entrée les repose) ; ce banc ne juge que ce que la fusion ajouterait à cette sortie.
+        expect(ecarts(avant, await releve(page), (k) => /^db:demo_/.test(k) && !/^db:demo_cartouches_/.test(k)),
+            'la démo installée est telle qu\'une sortie ordinaire la laisse').toEqual([]);
+    });
+
+    test('annuler à la fenêtre des choix laisse la démo intacte', async ({ page }) => {
+        test.setTimeout(240000);
+        page.setDefaultTimeout(20000);
+        const avant = await jusquAuxChoix(page);
+        await fenetre(page).getByRole('button', { name: 'Annuler', exact: true }).click();
+        await page.evaluate(() => window.__fusion);
+        expect(await enDemo(page)).toBe(true);
+        await expect(bande(page)).toBeVisible();
+        expect(ecarts(avant, await releve(page), () => true), 'rien n\'a bougé').toEqual([]);
+    });
+});
+
 test.describe('#1314 · la fenêtre « Ce fichier ne parle pas des mêmes cours »', () => {
     test('ouverture : sigles, nom du trimestre, date en lettres ; aucun identifiant interne', async ({ page }) => {
         test.setTimeout(240000);

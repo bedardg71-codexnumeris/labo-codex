@@ -308,7 +308,7 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 **À décider** : ce qu'ouvrir un codex doit faire d'une démo active (la quitter d'abord, ou le demander). Voisin de #1309 et de #1313.
 
-**↻ 20 déc. 2026 : DÉCIDÉ par Grégoire (18 déc., 8 h 11) et FAIT sur `lot/1.281-a-demo-ouverture-codex` (PR en brouillon pour la 1.281, non fusionnée).** Ouvrir un codex pendant la démo quitte la démo d'office, sans question : après les confirmations, avant la première écriture (`_quitterLaDemoAvantDEcrire`, `js/codex.js`). Un refus d'avant laisse la démo intacte. Banc : `tests/integration/codex-1281-lot-a-demo-et-ouverture.spec.js` (menu, case de Réglages › Données, annulation à la garde). La fusion pendant la démo est mesurée au rapport, non changée.
+**↻ 20 déc. 2026 : DÉCIDÉ par Grégoire (18 déc., 8 h 11) et FAIT sur `lot/1.281-a-demo-ouverture-codex` (PR en brouillon pour la 1.281, non fusionnée).** Ouvrir un codex pendant la démo quitte la démo d'office, sans question : après les confirmations, avant la première écriture (`_quitterLaDemoAvantDEcrire`, `js/codex.js`). Un refus d'avant laisse la démo intacte. Banc : `tests/integration/codex-1281-lot-a-demo-et-ouverture.spec.js` (menu, case de Réglages › Données, annulation à la garde). La fusion pendant la démo quitte aussi la démo d'office (décidé par Grégoire le 20 déc., 10 h 20) : l'espace se compare tel que la sortie le rendra, la démo est quittée avant la première écriture.
 
 ### #1313 · Ouvrir un codex par-dessus des données laisse les clés que le fichier ne porte pas, 25 novembre 2026 (mesuré par la session du nuage sous Chromium ; inscrit sur consigne de Cowork, midi, sans y toucher)
 
