@@ -148,6 +148,7 @@ Biais possible de ce cadrage : il part de ce que le code fait déjà (`file://` 
 - **Q8.** (20 déc.) P1 : veux-tu que Luciole dise l'état du stockage, et où (accueil, réglages, à l'ouverture d'un codex) ? À mesurer d'abord sur tes appareils.
   - **Tranché le 20 déc. (Grégoire) : oui, par un premier pas.** Ajouter une ligne « Stockage protégé : oui ou non » dans l'encadré « Espace de stockage » qui existe déjà (Évaluations › Exporter). Elle sert d'abord de mesure sur les appareils de Grégoire, puis peut rester comme affichage discret. La suite (affichage plus visible, remède proposé en cas de refus) dépend de ce que la mesure montre. Les mots sont à valider par Grégoire. Pas encore codé.
 - **Q9.** (20 déc.) P2 : le rappel du codex doit-il suivre le travail non enregistré plutôt que la date ? Si oui, à partir de quel seuil ?
+  - **Tranché le 20 déc. (Grégoire) : oui, en plus du rappel au calendrier, qui reste.** Une mention discrète du travail non enregistré (du genre « 12 copies évaluées depuis ton dernier codex ») à un endroit déjà regardé, sans fenêtre de plus. Mesuré (main a5f8f8c) : l'app sait déjà qu'il y a du travail non enregistré et depuis quand (`_etat.modificationsDepuis` et `_etat.derniereSauvegarde`, `js/codex.js`, affichés dans le menu Enregistrer) ; chaque évaluation porte une `dateModification` (`js/evaluation.js`, ligne 1881). Compter les évaluations modifiées depuis le dernier codex paraît donc simple (inférence, non essayé). Emplacement, seuil et mots à valider par Grégoire. Pas encore codé.
 
 ## Suite proposée
 
