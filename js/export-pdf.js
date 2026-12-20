@@ -2541,13 +2541,20 @@ function accorderSelecteurCran() {
     const dispo = cransDisponibles(grille, cartouche, optionsCran);
     if (!select) return cranDocument({ cran: null, production: _apercuPDFData.production }, grille, cartouche);
 
+    // ⚠ 20 déc. 2026 (#512 revenu sous Chrome) — LIRE LA DEMANDE AVANT DE TOUCHER AUX OPTIONS.
+    // Un menu sans sélection (`value === ''`, posé par `ouvrirApercuPDFPour` quand rien n'est
+    // mémorisé) dit « je ne demande rien ». Or Chromium, dès qu'une option d'un tel menu devient
+    // désactivée, resélectionne la première option active : `value` redevient « consignes », lu
+    // ensuite comme un choix. Safari ne le fait pas. La demande se lit donc ici, avant la boucle.
+    const demande = select.value;
+
     Array.from(select.options).forEach(option => {
         const possible = dispo.indexOf(option.value) !== -1;
         option.disabled = !possible;
         option.title = possible ? '' : raisonCranIndisponible(option.value, grille, cartouche, optionsCran);
     });
 
-    const retenu = cranDocument({ cran: select.value, production: _apercuPDFData.production }, grille, cartouche);
+    const retenu = cranDocument({ cran: demande, production: _apercuPDFData.production }, grille, cartouche);
     if (select.value !== retenu) select.value = retenu;
     return retenu;
 }
