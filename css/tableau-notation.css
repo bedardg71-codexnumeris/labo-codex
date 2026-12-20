@@ -278,6 +278,37 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* L'EN-TÊTE DES COLONNES COLLE (Grégoire, 20 déc. 2026). Aucun `position: sticky` ne colle à la fenêtre dans cette
+   application (styles.css, constat du 22 oct. : `body` et `.conteneur` sont des conteneurs de défilement qui ne défilent
+   pas) ; et `.tn-defilement`, qui défile de côté, en est un de plus. Le cadre défile donc LUI-MÊME de haut en bas, borné à
+   la hauteur de l'écran sous ce qui colle : l'en-tête tient au haut du cadre, la colonne des noms à sa gauche, la note à
+   sa droite. Un groupe court ne change pas : le cadre garde la hauteur de son tableau. Vue étendue seulement (la classe
+   est posée par tableau-notation.js). */
+.tn-cadre--entete-collante .tn-defilement {
+    overflow: auto;
+    max-height: max(320px, calc(100vh - var(--entete-colle, 84px) - 56px));
+    /* La case qui reçoit le focus (flèches du clavier) s'arrête sous l'en-tête collé, pas dessous. */
+    scroll-padding-top: 64px;
+}
+
+@supports (height: 100dvh) {
+    .tn-cadre--entete-collante .tn-defilement {
+        max-height: max(320px, calc(100dvh - var(--entete-colle, 84px) - 56px));
+    }
+}
+
+.tn-cadre--entete-collante .tn-tableau thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+}
+
+/* Les deux coins (noms, note) collent dans les deux sens : au-dessus de l'en-tête et des colonnes fixées. */
+.tn-cadre--entete-collante .tn-tableau thead .tn-col-eleve,
+.tn-cadre--entete-collante .tn-tableau thead .tn-col-note {
+    z-index: 4;
+}
+
 /* La note reste à l'écran quand le tableau défile (iPad debout) : c'est le point d'arrivée. */
 .tn-col-note,
 .tn-note {

@@ -882,9 +882,12 @@
         if (ctx.etat !== 'ok') return `${tete}${_etatVideHTML(ctx)}`;
         const rangees = ctx.etudiants.map(e => _rangeeHTML(e, ctx)).join('');
         // Vue simple : ce que la présentation pose juste au-dessus du tableau, sous les boutons (le total des points).
+        // L'en-tête des colonnes colle (Grégoire, 20 déc. 2026 : savoir quelle production on lit en descendant la liste, pour
+        // recopier sans erreur d'attribution). Vue étendue seulement : le cadre défile alors lui-même, borné à l'écran
+        // (css/tableau-notation.css, `.tn-cadre--entete-collante`). La colonne des noms collait déjà à gauche.
         const avant = (_presentation && _presentation.avantLeTableau) ? _presentation.avantLeTableau(ctx) : '';
         return `${tete}${_bandeauHTML(ctx)}${_avisHTML()}${avant}
-            <div class="tn-cadre"><div class="tn-defilement"><table class="tn-tableau">${_enteteColonnesHTML(ctx)}<tbody>${rangees}</tbody></table></div></div>
+            <div class="tn-cadre${_presentation ? '' : ' tn-cadre--entete-collante'}"><div class="tn-defilement"><table class="tn-tableau">${_enteteColonnesHTML(ctx)}<tbody>${rangees}</tbody></table></div></div>
             ${_legendeHTML(ctx, rangees.indexOf('tn-case--valeur-changee') !== -1, rangees.indexOf('tn-case-reprise') !== -1)}
             <p class="tn-annonce u-lecteur-ecran" aria-live="polite"></p>`;
     }
@@ -1004,7 +1007,19 @@
         const fin = z.right - bande.droite;
         if (c.left < debut) zone.scrollLeft -= (debut - c.left);
         else if (c.right > fin) zone.scrollLeft += (c.right - fin);
+        _amenerDansLaHauteur(zone, z, c);
         _marquerDebordement();
+    }
+
+    /** Quand le cadre défile aussi de haut en bas (l'en-tête collé, 20 déc. 2026) : la case active entière entre l'en-tête
+        et le bas du cadre. Sans défilement vertical, rien ne bouge. */
+    function _amenerDansLaHauteur(zone, z, c) {
+        if (zone.scrollHeight <= zone.clientHeight + 1) return;
+        const entete = zone.querySelector('thead');
+        const haut = z.top + (entete ? entete.getBoundingClientRect().height : 0);
+        const bas = z.top + zone.clientHeight;
+        if (c.top < haut) zone.scrollTop -= (haut - c.top);
+        else if (c.bottom > bas) zone.scrollTop += (c.bottom - bas);
     }
 
     /* ============================== LA SAISIE ============================== */

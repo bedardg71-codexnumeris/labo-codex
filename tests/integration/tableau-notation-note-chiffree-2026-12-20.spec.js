@@ -18,7 +18,7 @@ const T = 'anc';
 const CLE = 'laboCodex.tableauNotationAffichage';
 const patternsAttendus = [/version\.json/i, /Cross origin requests/i, /Not allowed to load local resource/i, /favicon/i, /ERR_FILE_NOT_FOUND/i];
 
-function amorcer({ T, evaluations }) {
+function amorcer({ T, evaluations, nombre }) {
     // security-ok: fixtures littérales du banc, aucune source externe.
     const coursId = 'cours-nc';
     const niveaux = [
@@ -31,6 +31,7 @@ function amorcer({ T, evaluations }) {
         configuration: { type: 'standards', echelleId: 'E_NC', notesFinales: false,
             portfolio: { actif: true, utiliser: true, methodeSelection: 'recents', nombreARetenir: 3, minimumCompletion: 1 } } };
     const eleves = [['Albatros', 'Ada'], ['Baobab', 'Boréal'], ['Cormoran', 'Chloé']];
+    for (let i = eleves.length; i < (nombre || 3); i++) eleves.push(['Fictif ' + String(i + 1).padStart(2, '0'), 'Élève']);
     const productions = [['P1', 'Production 1', '2026-09-11'], ['P2', 'Production 2', '2026-09-25'], ['P3', 'Production 3', '2026-10-09']];
     window.db.setSync('backupNePlusRappeler', 'true');   // le rappel du codex ne couvre pas le banc
     window.db.setSync('trimestres', [{ id: T, nom: 'Trimestre fictif', annee: 2026, session: 'A', actif: true }]);
@@ -55,7 +56,7 @@ const copie = (id, da, productionId, noteFinale, niveauFinal) => ({ id, etudiant
     dateEvaluation: '2026-09-26T12:00:00.000Z', coursId: 'cours-nc', groupeCoursId: 'GC_NC' });
 const COPIES = [copie('NC1', '9980010', 'P1', 72.41379310344827, 'D'), copie('NC2', '9980011', 'P1', 70.6, 'D'), copie('NC3', '9980011', 'P2', 83.75, 'M')];
 
-async function monter(page, evaluations = COPIES) {
+async function monter(page, evaluations = COPIES, nombre = 3) {
     const erreurs = [];
     const garder = (m) => { if (!patternsAttendus.some((re) => re.test(m))) erreurs.push(m); };
     page.on('console', (m) => { if (m.type() === 'error') garder(`console.error: ${m.text()}`); });
@@ -63,7 +64,7 @@ async function monter(page, evaluations = COPIES) {
     page.on('dialog', (d) => { erreurs.push(`dialogue: ${d.message()}`); d.dismiss().catch(() => {}); });
     await page.goto(indexHtml);
     await attendreApplication(page);
-    await page.evaluate(amorcer, { T, evaluations });
+    await page.evaluate(amorcer, { T, evaluations, nombre });
     await page.evaluate(() => { window.afficherSection('evaluations'); window.afficherSousSection('evaluations-liste'); });
     await page.locator('#sous-navigation [data-sous-onglet="evaluations-tableau"]').click();
     await expect(page.locator('#tableau-notation-hote .tn-tableau')).toBeVisible();
@@ -123,6 +124,48 @@ test.describe('Tableau de notation · « Afficher : Niveau | Note chiffrée »',
         expect(ecrite).toMatchObject({ sansGrille: true, niveauFinal: 'D', noteFinale: 65 });
         await choix(page, 'niveau').click();
         await expect(kase(page, 3, 3)).toHaveText('D');
+        expect(erreurs).toEqual([]);
+    });
+
+    // Grégoire, 20 déc. 2026 (PR 176) : « ce serait pratique que le haut des colonnes colle […] quand je descends dans la
+    // liste », et le nom de l'élève toujours en vue, « pour éviter les erreurs d'attribution au transfert manuel ».
+    test('avec un long groupe, l\'en-tête des colonnes reste au haut du cadre quand la liste descend, et le nom reste à gauche', async ({ page }) => {
+        await page.setViewportSize({ width: 1180, height: 700 });
+        const erreurs = await monter(page, COPIES, 30);
+        const zone = page.locator('#tableau-notation-hote .tn-defilement');
+        const mesure = () => zone.evaluate((z) => {
+            const r = z.getBoundingClientRect();
+            const th = z.querySelector('thead th:nth-child(2)').getBoundingClientRect();
+            const coin = z.querySelector('thead .tn-col-eleve').getBoundingClientRect();
+            const rangees = Array.from(z.querySelectorAll('tbody tr'));
+            const visible = rangees.find((tr) => tr.getBoundingClientRect().top >= th.bottom - 1);
+            const nom = visible.querySelector('.tn-eleve').getBoundingClientRect();
+            return { defile: z.scrollHeight > z.clientHeight + 1, hautEntete: Math.round(th.top - r.top), hautCoin: Math.round(coin.top - r.top),
+                gaucheNom: Math.round(nom.left - r.left), scrollTop: z.scrollTop, bas: Math.round(r.bottom), fenetre: window.innerHeight,
+                premier: visible.querySelector('.tn-eleve').textContent.trim() };
+        });
+        const depart = await mesure();
+        expect(depart.defile, 'trente personnes : le cadre défile lui-même').toBe(true);
+        expect(depart.bas, 'le cadre tient dans l\'écran').toBeLessThanOrEqual(depart.fenetre + 700);
+        await zone.evaluate((z) => { z.scrollTop = 600; z.scrollLeft = 0; });
+        const apres = await mesure();
+        expect(apres.scrollTop).toBeGreaterThan(300);
+        expect(Math.abs(apres.hautEntete), 'l\'en-tête d\'une production tient au haut du cadre').toBeLessThanOrEqual(2);
+        expect(Math.abs(apres.hautCoin)).toBeLessThanOrEqual(2);
+        expect(apres.gaucheNom, 'le nom tient au bord gauche').toBeLessThanOrEqual(2);
+        expect(apres.premier).not.toBe(depart.premier);   // la liste a bien descendu sous l'en-tête
+        await expect(page.locator('#tableau-notation-hote thead th:nth-child(2)')).toContainText('Production 1');
+        // Le clavier : la case qui reçoit le focus ne se glisse pas sous l'en-tête collé.
+        await zone.evaluate((z) => { z.scrollTop = z.scrollHeight; });
+        await kase(page, 30, 1).focus();
+        for (let i = 0; i < 25; i++) await page.keyboard.press('ArrowUp');
+        const sous = await zone.evaluate((z) => {
+            const th = z.querySelector('thead th:nth-child(2)').getBoundingClientRect();
+            const actif = document.activeElement.getBoundingClientRect();
+            return { entete: th.bottom, haut: actif.top, rangee: document.activeElement.closest('tr').sectionRowIndex };
+        });
+        expect(sous.rangee).toBe(4);
+        expect(sous.haut, 'la case active est sous l\'en-tête, entière').toBeGreaterThanOrEqual(sous.entete - 1);
         expect(erreurs).toEqual([]);
     });
 });
