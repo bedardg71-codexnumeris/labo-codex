@@ -79,7 +79,14 @@
         poidsDeUn: 'compte pour 1 tant que la pondération est vide',
         legendeReprise: '↻ : une reprise est inscrite. Touche la case pour voir les deux résultats.',
         repriseInscrite: 'une reprise est inscrite',
-        fermer: 'Fermer'
+        fermer: 'Fermer',
+        /* NIVEAU OU NOTE CHIFFRÉE (20 déc. 2026). Mots de Grégoire (8 h 57 : « une simple option d'affichage : niveau ou
+           note chiffrée » ; 9 h 03 : un niveau est aussi une note, il n'est simplement pas chiffré ; « Afficher : Niveau |
+           Note chiffrée » accepté). `noteChiffreeDite` (ce que le lecteur d'écran lit d'une case) est PROPOSÉ. */
+        afficher: 'Afficher :',
+        afficherNiveau: 'Niveau',
+        afficherNoteChiffree: 'Note chiffrée',
+        noteChiffreeDite: (niveau, note) => `${niveau}, ${note} sur 100`
     });
 
     /** Le tableau est-il à l'écran ? Dans la vue simple (sa présentation), ou dans sa sous-section de la vue étendue. */
@@ -100,6 +107,35 @@
     let _panneau = null;
     let _messageSaisie = '';
     const DELAI_INDICES_MS = 1200;
+
+    /* NIVEAU OU NOTE CHIFFRÉE (Grégoire, 20 déc. 2026) : ses notes finales faites, il recopie dans Léa la note chiffrée de
+       chaque production. Le tableau n'en montrait que le niveau. La bascule « Afficher : Niveau | Note chiffrée » change ce
+       que les cases MONTRENT, rien de ce qu'elles valent : la note chiffrée est celle que la copie porte déjà
+       (`noteFinale` : le calcul de la grille, ou la valeur du niveau saisi ici), au dixième (#1076). Pratiques par niveaux
+       de la vue étendue seulement : en points, la case montre déjà un nombre ; en spécifications, le résultat n'est pas
+       chiffré ; la vue simple garde ses mots. Le choix est une préférence d'interface de l'appareil (hors `db`, hors
+       trimestre, du genre de `laboCodex.vue`) ; dans la démo il vaut pour la visite (le confinement de la démo). */
+    const CLE_AFFICHAGE = 'laboCodex.tableauNotationAffichage';
+    const NIVEAU = 'niveau';
+    const NOTE_CHIFFREE = 'chiffree';
+    let _affichage = null;   // lu au premier besoin
+
+    function _affichageChoisi() {
+        if (_affichage) return _affichage;
+        let lu = null;
+        try { lu = window.localStorage.getItem(CLE_AFFICHAGE); } catch (e) { /* stockage refusé : le niveau */ }
+        _affichage = lu === NOTE_CHIFFREE ? NOTE_CHIFFREE : NIVEAU;
+        return _affichage;
+    }
+
+    /** La bascule s'offre-t-elle dans ce tableau ? Par niveaux (ni points, ni spécifications), en vue étendue. */
+    function _basculeOfferte(ctx) {
+        return ctx.famille === 'STD' && !ctx.points && !_presentation;
+    }
+
+    function _enNoteChiffree(ctx) {
+        return _basculeOfferte(ctx) && _affichageChoisi() === NOTE_CHIFFREE;
+    }
 
     const D = () => window.TableauNotationDonnees;
     const esc = (t) => echapperHtml(t == null ? '' : String(t));
@@ -391,12 +427,18 @@
      * sous une pratique devenue « spécifications ») se lit par le jugement du moteur quand elle compte ; sinon (brouillon),
      * elle montre son niveau, en contour (relecture neuve, 9 nov. 2026).
      */
+    function _noteChiffreeDe(ev) {
+        return (ev && typeof ev.noteFinale === 'number' && isFinite(ev.noteFinale)) ? ev.noteFinale : null;
+    }
+
     function _etatCase(etudiant, production, ctx, resultat) {
         const ev = D().copieDeLaCase(ctx.evaluations, etudiant.da, production.id);
         const compte = resultat.comptent.has(production.id) && !!ev;
         const etat = D().etatDeLaCase(ev, ctx.famille, compte);
         etat.echelleId = ev ? (ev.echelleId || null) : null;
         etat.reprise = !!D().paireDeLaCase(ctx.evaluations, etudiant.da, production.id);
+        // La note chiffrée de la copie, telle qu'elle est écrite (jamais recalculée ici) ; null quand elle n'en porte pas.
+        etat.noteChiffree = _noteChiffreeDe(ev);
         if (ctx.points) return _etatCaseEnPoints(etat, ev, production, compte);
         // Une copie non recevable (plagiat, IA non autorisée) : ses niveaux ne se lisent nulle part (décision de Grégoire,
         // 28 oct. 2026). La case dit « -- », comme la Liste, et son libellé (registre) ; elle s'ouvre, elle ne se modifie pas.
@@ -462,16 +504,25 @@
             .concat(changee ? ['tn-case--valeur-changee'] : []);
     }
 
+    /** En note chiffrée : le nombre à la place de la lettre, la couleur et la forme du niveau gardées. Une case vide, ou
+        une copie sans note chiffrée, dit ce qu'elle disait. */
+    function _ditEnNoteChiffree(dit, etat) {
+        if (etat.valeur === '' || etat.noteChiffree === null || etat.noteChiffree === undefined) return dit;
+        const note = formaterNoteNombre(etat.noteChiffree);
+        return Object.assign(dit, { mot: MOTS.noteChiffreeDite(dit.mot, note), libelle: note, classes: ['tn-case--chiffree'] });
+    }
+
     /** Ce qu'une case dit, selon que la pratique inscrit en points ou en niveaux : son mot, son libellé, sa couleur, et la marque d'une reprise inscrite. */
     function _ceQueDitLaCase(etat, ctx, production) {
         const reprise = etat.reprise ? { reprise: `, ${MOTS.repriseInscrite}`, marque: '<span class="tn-case-reprise" aria-hidden="true">↻</span>' } : { reprise: '', marque: '' };
         if (ctx.points) {
             return Object.assign({ mot: _motEnPoints(etat), libelle: etat.valeur === '' ? '+' : etat.valeur, couleur: 'var(--accent-primaire)', classes: ['tn-case--points'] }, reprise);
         }
-        return Object.assign({
+        const dit = Object.assign({
             mot: _motDeLaValeur(etat.valeur, ctx, production.id, etat.echelleId), libelle: _libelleDeLaValeur(etat.valeur, ctx),
             couleur: _couleurDeLaValeur(etat.valeur, ctx, production.id, etat.echelleId), classes: []
         }, reprise);
+        return _enNoteChiffree(ctx) ? _ditEnNoteChiffree(dit, etat) : dit;
     }
 
     /** Le champ de nombre d'une case en points, à la place de son bouton, tant qu'on y écrit. */
@@ -680,6 +731,14 @@
         return (!p && window.ObserverCriteres) ? window.ObserverCriteres.boutonHTML('btn-principal') : '';
     }
 
+    /** « Afficher : Niveau | Note chiffrée » : deux boutons, celui du choix est enfoncé (`aria-pressed`). */
+    function _basculeAffichageHTML(ctx) {
+        if (!_basculeOfferte(ctx)) return '';
+        const choisi = _affichageChoisi();
+        const bouton = (mode, mot) => `<button type="button" class="tn-affichage-choix" data-action="TableauNotation.afficherEn" data-param="${mode}" aria-pressed="${choisi === mode}">${esc(mot)}</button>`;
+        return `<div class="tn-affichage" role="group" aria-labelledby="tn-affichage-titre"><span class="tn-affichage-titre" id="tn-affichage-titre">${esc(MOTS.afficher)}</span>${bouton(NIVEAU, MOTS.afficherNiveau)}${bouton(NOTE_CHIFFREE, MOTS.afficherNoteChiffree)}</div>`;
+    }
+
     function _bandeauHTML(ctx) {
         // Le badge de la FAMILLE. 28 nov. 2026 : celle que les réglages de la pratique active donnent (registre, lecteur
         // unique) ; `ctx.famille` reste le code du TYPE, qui route le tableau.
@@ -698,7 +757,7 @@
         return `<div class="tn-bandeau">
             <div class="tn-pratique">${badge}<span class="tn-pratique-nom">${esc(ctx.pratiqueNom)}</span><span class="tn-regle">${esc(regle + (p && p.complementDeLaRegle ? p.complementDeLaRegle(ctx) : ''))}</span>
                 <a href="#" class="tn-reglages" data-prevent data-action="${esc(reglages.action)}" data-param="${esc(reglages.param)}">${esc(reglages.libelle || MOTS.reglages)}</a></div>
-            <div class="tn-gestes">${ajout}${observer}<button type="button" class="btn ${secondaire}" id="tn-annuler" data-action="TableauNotation.annuler"${_gesteAnnulable() ? '' : ' disabled'}>${esc(MOTS.annuler)}</button>
+            <div class="tn-gestes">${ajout}${observer}${_basculeAffichageHTML(ctx)}<button type="button" class="btn ${secondaire}" id="tn-annuler" data-action="TableauNotation.annuler"${_gesteAnnulable() ? '' : ' disabled'}>${esc(MOTS.annuler)}</button>
             <button type="button" class="btn ${secondaire}" data-action="exporterSyntheseResultatsCSV">${esc(MOTS.exporter)}</button></div>
         </div>
         ${ctx.points ? '' : (ctx.famille === 'STD' ? _echelleHTML(ctx) : _forfaitsHTML(ctx))}${_zoneDeLaCaseHTML(ctx)}`;
@@ -823,9 +882,12 @@
         if (ctx.etat !== 'ok') return `${tete}${_etatVideHTML(ctx)}`;
         const rangees = ctx.etudiants.map(e => _rangeeHTML(e, ctx)).join('');
         // Vue simple : ce que la présentation pose juste au-dessus du tableau, sous les boutons (le total des points).
+        // L'en-tête des colonnes colle (Grégoire, 20 déc. 2026 : savoir quelle production on lit en descendant la liste, pour
+        // recopier sans erreur d'attribution). Vue étendue seulement : le cadre défile alors lui-même, borné à l'écran
+        // (css/tableau-notation.css, `.tn-cadre--entete-collante`). La colonne des noms collait déjà à gauche.
         const avant = (_presentation && _presentation.avantLeTableau) ? _presentation.avantLeTableau(ctx) : '';
         return `${tete}${_bandeauHTML(ctx)}${_avisHTML()}${avant}
-            <div class="tn-cadre"><div class="tn-defilement"><table class="tn-tableau">${_enteteColonnesHTML(ctx)}<tbody>${rangees}</tbody></table></div></div>
+            <div class="tn-cadre${_presentation ? '' : ' tn-cadre--entete-collante'}"><div class="tn-defilement"><table class="tn-tableau">${_enteteColonnesHTML(ctx)}<tbody>${rangees}</tbody></table></div></div>
             ${_legendeHTML(ctx, rangees.indexOf('tn-case--valeur-changee') !== -1, rangees.indexOf('tn-case-reprise') !== -1)}
             <p class="tn-annonce u-lecteur-ecran" aria-live="polite"></p>`;
     }
@@ -945,7 +1007,19 @@
         const fin = z.right - bande.droite;
         if (c.left < debut) zone.scrollLeft -= (debut - c.left);
         else if (c.right > fin) zone.scrollLeft += (c.right - fin);
+        _amenerDansLaHauteur(zone, z, c);
         _marquerDebordement();
+    }
+
+    /** Quand le cadre défile aussi de haut en bas (l'en-tête collé, 20 déc. 2026) : la case active entière entre l'en-tête
+        et le bas du cadre. Sans défilement vertical, rien ne bouge. */
+    function _amenerDansLaHauteur(zone, z, c) {
+        if (zone.scrollHeight <= zone.clientHeight + 1) return;
+        const entete = zone.querySelector('thead');
+        const haut = z.top + (entete ? entete.getBoundingClientRect().height : 0);
+        const bas = z.top + zone.clientHeight;
+        if (c.top < haut) zone.scrollTop -= (haut - c.top);
+        else if (c.bottom > bas) zone.scrollTop += (c.bottom - bas);
     }
 
     /* ============================== LA SAISIE ============================== */
@@ -1406,6 +1480,24 @@
         if (titre) titre.focus();
     }
 
+    /**
+     * Le geste de la bascule (20 déc. 2026). N'écrit que la préférence de l'appareil, jamais une donnée ; dans la démo,
+     * rien ne se retient hors de la visite. Le bouton choisi reprend le focus après le rendu.
+     * @param {string} mode - 'niveau' ou 'chiffree' ; toute autre valeur vaut 'niveau'
+     */
+    function afficherEn(mode) {
+        const choix = mode === NOTE_CHIFFREE ? NOTE_CHIFFREE : NIVEAU;
+        if (choix === _affichageChoisi()) return;
+        _affichage = choix;
+        if (!(typeof estEnModeDemo === 'function' && estEnModeDemo())) {
+            try { window.localStorage.setItem(CLE_AFFICHAGE, choix); } catch (e) { /* stockage refusé : le choix vaut pour la page */ }
+        }
+        if (!_estAffiche()) return;
+        rendre(null);
+        const bouton = _hote() && _hote().querySelector(`.tn-affichage-choix[data-param="${choix}"]`);
+        if (bouton) bouton.focus({ preventScroll: true });
+    }
+
     /** Appelé quand la Liste se recharge (groupe-cours changé, évaluation enregistrée ailleurs). */
     function rafraichirSiAffiche() {
         if (_estAffiche()) rendre(null);
@@ -1414,6 +1506,7 @@
     window.TableauNotation = {
         afficher,              // la sous-section (navigation.js), « Consulter » et « Modifier » de la Liste
         annuler,               // le bouton « Annuler » ; ⌘Z passe par la même fonction
+        afficherEn,            // la bascule « Afficher : Niveau | Note chiffrée » (20 déc. 2026)
         rafraichirSiAffiche,   // initialiserListeEvaluations
         afficherDans,          // vue simple : le tableau dans l'écran « Résultats »
         quitterPresentation,   // vue simple quittée

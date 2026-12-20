@@ -518,7 +518,10 @@ describe('F · les mots validés', () => {
         // ↻ 4 déc. 2026 (fiches de la notation, point 4) : une troisième, pour la mention `poidsDeUn`.
         // ↻ 6 déc. 2026 : Grégoire a validé la phrase « Consignes transmises » sur l'aperçu ; sa marque devient « Validé ». Puis, à 3 h 10, tous les mots du 4 déc. : il reste la marque du lot « points ».
         // ↻ 8 déc. 2026 : une seconde marque, pour « fixée par toi · calculée : » (la note retenue, rapport du 8 déc., MOT PROPOSÉ).
-        expect(marques('js/tableau-notation.js')).toBe(2);
+        // ↻ 20 déc. 2026 (« Afficher : Niveau | Note chiffrée ») : une troisième, pour `noteChiffreeDite` (ce que le lecteur
+        // d'écran lit d'une case en note chiffrée). Les mots de la bascule sont ceux de Grégoire.
+        expect(marques('js/tableau-notation.js')).toBe(3);
+        expect(lire('js/tableau-notation.js')).toContain("`noteChiffreeDite` (ce que le lecteur d'écran lit d'une case) est PROPOSÉ.");
         expect(lire('js/tableau-notation.js')).toContain('la note calculée à côté (dans la case, sous la note). Rien n\'est écrit. Mots PROPOSÉS.');
         expect(lire('js/tableau-notation.js')).toContain('Validé par Grégoire le 6 déc. 2026, texte inchangé (mot du 4 déc.) (fiches de la notation, point 4, #483)');
         expect(lire('js/tableau-notation.js')).toContain('Validé par Grégoire le 6 déc. 2026, texte inchangé (fermer la notation, point 12');
