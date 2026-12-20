@@ -519,8 +519,10 @@ function preparerDonneesBibliothequeTampons() {
                 { label: 'Exporter', action: 'tamponsBibliotheque.exporterUnTampon', param: t.id, title: 'Télécharger en JSON' }
             ]
         };
-        // Un tampon intégré se retire comme dans les réglages de la palette (il est masqué, rien n'est effacé).
-        if (!t.custom) rangee.menu.push({ label: 'Retirer de ma palette', action: 'tamponsBibliotheque.retirerDeLaPalette', param: t.id, title: 'Retirer ce tampon de ta palette ; il reste dans ta bibliothèque' });
+        // Un tampon se retire comme dans les réglages de la palette : un intégré est masqué, un tampon à soi garde sa
+        // définition, marquée retirée (lot T de la 1.279). Rien n'est effacé. ↻ 19 déc. 2026 : le tampon à soi n'avait
+        // que « Exporter » (l'exclusion datait du 14 déc., quand le retirer l'effaçait encore).
+        rangee.menu.push({ label: 'Retirer de ma palette', action: 'tamponsBibliotheque.retirerDeLaPalette', param: t.id, title: 'Retirer ce tampon de ta palette ; il reste dans ta bibliothèque' });
         return rangee;
     });
 
@@ -613,6 +615,14 @@ function _leverMasque(integre) {
 function retirerDeLaPalette(tamponId) {
     var autocollants = (typeof travauxOutils !== 'undefined' && travauxOutils.obtenirAutocollants)
         ? travauxOutils.obtenirAutocollants() : [];
+    var aSoi = autocollants.find(function(a) { return a.id === tamponId && a.custom; });
+    if (aSoi) {
+        var nom = (typeof travauxOutils.retirerTamponASoiDeLaPalette === 'function') ? travauxOutils.retirerTamponASoiDeLaPalette(tamponId) : null;
+        if (!nom) return;
+        notifications.succes('Tampon « ' + nom + ' » retiré de ta palette ; il reste dans ta bibliothèque');
+        rafraichirModal();
+        return;
+    }
     var integre = autocollants.find(function(a) { return a.id === tamponId && !a.custom && !a.legacy; });
     if (!integre) return;
     var elemMasques = db.getSync('elementsMasques', null) || [];
