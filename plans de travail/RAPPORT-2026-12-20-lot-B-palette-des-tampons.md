@@ -24,7 +24,9 @@ Un seul fichier de code : `js/codex.js` (plus le jeton anti-cache d'`index.html`
 - Les définitions (`tamponsPersonnalises`) restent fusionnées tampon par tampon, comme le lot T de la 1.279 l'a décidé (le retrait voyage, conflit montré si les deux appareils divergent).
 - Retiré : les libellés de rangée de `retroactionsObservations` et de `personnalisationObservations`, devenus sans lecteur.
 
-## 3. Textes d'écran neufs (à valider)
+## 3. Textes d'écran neufs (VALIDÉS)
+
+> Validés par Grégoire le 20 déc. 2026 (10 h 20, Toronto, chat du projet) : B-1 à B-5 (« Oui »). B-6 reprend des mots déjà validés.
 
 | N° | Où | Texte |
 |---|---|---|
@@ -37,11 +39,13 @@ Un seul fichier de code : `js/codex.js` (plus le jeton anti-cache d'`index.html`
 
 Captures : `/mnt/project-files/plan-1.281/lot-B-palette-a-la-fusion-1280.png` et `-820.png` (Chromium).
 
-## 4. Suppositions (à confirmer)
+## 4. Suppositions
+
+> Confirmées par Grégoire le 20 déc. 2026 (10 h 20 à 10 h 22, Toronto) : S-B3 (« On garde les raccourcis » : ils suivent la palette), S-B4 et S-B5 (« Oui »). S-B1 et S-B2 viennent de la consigne. S-B6 reste un choix de Claude, sans objection.
 
 - **S-B1** (consigne). À l'ouverture (« Remplacer »), les réglages d'affichage restent ceux de l'appareil.
 - **S-B2** (consigne). Le mot de la rangée et sa phrase : B-1 et B-2.
-- **S-B3** (de Claude). Les raccourcis (`raccourcisAnnotation`) et les catégories repliées (`categoriesTamponsRepliees`) suivent la palette, comme la fiche les nomme. Conséquence : prendre la palette de l'iPad sur le Mac prend aussi ses raccourcis de clavier. Si tu préfères qu'ils restent à l'appareil, c'est deux noms à retirer d'une liste.
+- **S-B3** (de Claude). Les raccourcis (`raccourcisAnnotation`) et les catégories repliées (`categoriesTamponsRepliees`) suivent la palette, comme la fiche les nomme. Conséquence : prendre la palette de l'iPad sur le Mac prend aussi ses raccourcis de clavier.
 - **S-B4** (de Claude). Un tampon **fourni** suit le côté retenu, texte compris ; seuls les tampons à soi sont protégés des deux côtés.
 - **S-B5** (de Claude). Un côté sans rien de réglé ne pose pas de question : l'autre palette est gardée, ou vient entière. Avant, les réglages d'affichage ne venaient jamais ; un iPad neuf qui fusionne le codex du Mac reçoit maintenant sa palette complète.
 - **S-B6** (de Claude). Pas de « La plus récente » sur cette rangée : une palette ne porte pas de date.

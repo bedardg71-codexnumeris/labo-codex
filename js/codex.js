@@ -2844,8 +2844,8 @@ var LIBELLES_DES_CLES = {
         entrees: { dateObjectif: 'Date objectif (remise)', heureObjectif: 'Heure objectif (remise)' } },
     // #1183 (20 déc. 2026) : la palette d'un bloc. Ses textes (`retroactionsObservations`) et ses retouches
     // (`personnalisationObservations`) n'ont plus de rangée à eux ; « tes tampons personnalisés » nomme maintenant les
-    // définitions (`tamponsPersonnalises`, liste à `id`), dites « « tamponsPersonnalises » » jusque-là. Mots PROPOSÉS
-    // (RAPPORT-2026-12-20-lot-B-palette-des-tampons.md, B-1 à B-6).
+    // définitions (`tamponsPersonnalises`, liste à `id`), dites « « tamponsPersonnalises » » jusque-là. Mots validés par
+    // Grégoire le 20 déc. 2026 (RAPPORT-2026-12-20-lot-B-palette-des-tampons.md, B-1 à B-6).
     paletteDeTampons: { nom: 'ta palette de tampons', ou: 'Annotation › Tampons' },
     tamponsPersonnalises: { nom: 'tes tampons personnalisés', ou: 'Annotation › Tampons', unite: 'tampon' },
     // Tampons d'observation, lot 1 (24 nov. 2026) : une DONNÉE, pas un réglage de l'appareil (elle n'est pas dans
