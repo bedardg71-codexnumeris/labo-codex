@@ -72,7 +72,30 @@ On télécharge un ZIP de l'app (le dossier `publication/`), puis on ouvre `inde
 - Sur iPad, il faudrait une vraie app iOS (App Store ou TestFlight). C'est hors de proportion.
 - Non recommandé maintenant.
 
+## Préalable : avertir quand le codex vient d'une version plus récente (ajout du 20 déc.)
+
+Ajouté par Fable le 20 décembre 2026, à la demande de Grégoire, dans le fil « Explorer les pistes d'Obsidian pour Luciole ».
+
+**Établi (main a5f8f8c, 1.280.1, `js/codex.js`).**
+- `validerCodex` refuse un codex quand `manifeste.formatVersion > FORMAT_VERSION` (ligne 1541), avec le message « Format trop récent ».
+- `FORMAT_VERSION` vaut 1 (ligne 28) et n'a pas changé depuis au moins le 14 mars 2026. Le refus ne s'est donc jamais déclenché.
+- `appVersion` est écrit dans le manifeste et seulement affiché (ligne 4215). Rien ne le compare à la version qui ouvre.
+- Conséquence : une Luciole ancienne ouvre sans avertissement un codex fait par une version plus récente.
+
+**Non mesuré.** Ce que devient alors la donnée que l'ancienne version ne connaît pas : ignorée sans dommage, ou perdue au prochain enregistrement. Cela dépend sans doute de chaque changement.
+
+**Pourquoi c'est un préalable.** Le cas existe déjà (un onglet d'iPad jamais rechargé). Toute forme de hors-ligne l'allonge : un appareil sans réseau garde sa version pendant des jours, puis reçoit un codex du Mac resté à jour. C'est vrai pour A (service worker), plus encore pour B (copie locale, qui vieillit sans le dire).
+
+**Forme proposée (à discuter).** À l'ouverture d'un codex, comparer `appVersion` du manifeste à la version de l'app. Si le codex est plus récent, avertir avant d'ouvrir : « Ce codex vient d'une version plus récente de Luciole. Mets Luciole à jour avant de l'ouvrir. » Rien n'est refusé d'office, la personne peut ouvrir quand même.
+
+**Lien avec la stratégie de cache de A.** Cet avertissement rend moins risqué de servir le cache d'abord (modèle d'Obsidian : la version installée est la version normale, la mise à jour est annoncée par le bandeau) plutôt que le réseau d'abord. Le choix reste ouvert (Q6). Grégoire précise le 20 déc. que le rythme actuel des versions tient à la phase de développement et ralentira.
+
+**À trancher avec ce point :** Q6 et Q7 ci-dessous.
+
 ## Recommandation (à discuter)
+
+0. **Le préalable ci-dessus**, quel que soit le reste.
+
 
 Deux couches, dans cet ordre :
 1. **A, le service worker**, pour la vie de tous les jours et le scénario S1 sur Mac et iPad, sans rien changer aux données.
@@ -91,6 +114,9 @@ Biais possible de ce cadrage : il part de ce que le code fait déjà (`file://` 
 - **Q3.** Acceptes-tu une deuxième Luciole séparée (copie locale ou app de l'écran d'accueil), alimentée par un codex ?
 - **Q4.** Version visée pour A : la 1.281, ou une version à part ?
 - **Q5.** Les copies des élèves : d'où viennent-elles en temps normal ? Si c'est la plateforme de l'établissement, faut-il prévoir un autre chemin (courriel, clé USB, AirDrop) ? Luciole sait déjà importer depuis Fichiers.
+
+- **Q6.** (20 déc.) Le service worker sert-il le réseau d'abord (cadrage initial) ou le cache d'abord, avec la mise à jour annoncée par le bandeau ?
+- **Q7.** (20 déc.) Devant un codex plus récent que l'app : simple avertissement, ou refus d'ouvrir ? Faut-il comparer au patch près, ou seulement à la version mineure ?
 
 ## Suite proposée
 
