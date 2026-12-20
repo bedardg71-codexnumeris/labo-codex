@@ -24,7 +24,7 @@ Défauts vécus par Grégoire sur l'iPad les 24 et 25 nov. (aperçus n° 58, 60,
 ### Décisions de Grégoire
 - **Q1, #1312 (18 déc. 8 h 11)** : ouvrir un codex pendant la démo **quitte la démo d'office**, sans question.
 - **Q2, #1313 (18 déc. 8 h 11)** : à « Remplacer », **retirer d'office** ce que le fichier ne porte pas, dans le périmètre de la purge de #336 (clés namespacées par trimestre, fichiers non référencés). Bibliothèques, préférences et clés globales jamais touchées.
-- **Q3, #1314** : texte proposé le 18 déc. (ci-dessous), **À VALIDER** : la carte est encore ouverte. Le coder tel quel, le marquer « à valider » au rapport.
+- **Q3, #1314 (20 déc. 9 h 30)** : texte ci-dessous **VALIDÉ tel quel**.
 
 ### Faits lus
 - #1312 : ouvrir un codex n'appelle jamais `desactiverModeDemo` (`js/demo-activation.js` ~568). `_commeHorsDeLaDemo` (`js/codex.js` ~429) nettoie les clés de démo **du fichier**, pas celles de l'appareil : `demo-actif` reste à `'true'`, la bande verte reste. Mesuré au banc Chromium le 25 nov. (rapport du lot 3 des tampons d'observation, § 10 a).
@@ -39,7 +39,7 @@ Défauts vécus par Grégoire sur l'iPad les 24 et 25 nov. (aperçus n° 58, 60,
 4. **#1308** : dans la démo seulement, le libellé du groupe « Par standards » dans le sélecteur dit sa pratique (supposition S-A2).
 5. **BACKLOG** : cocher, avec une ligne qui dit pourquoi, **#1310** (le message « Ton espace de travail est prêt » n'existe plus dans le code ; `js/transitions.js` retiré), **#1316** et **#1317** (préférence « Observation des actions » et profil « Gestes cognitifs » retirés au lot A de la 1.275, commentaires de `js/preferences.js` ~57 et `js/graphiques-progression.js` ~3178). Les quatre fiches du lot une fois livrées. Dire au rapport si **#1315** tient encore après ce retrait.
 
-### Texte de #1314 (À VALIDER par Grégoire, carte du 18 déc.)
+### Texte de #1314 (validé par Grégoire le 20 déc.)
 Titre : **Ce fichier ne parle pas des mêmes cours**
 
 > Fichier : « [nom du fichier] », modifié le [18 décembre 2026].
