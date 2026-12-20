@@ -128,6 +128,7 @@ Biais possible de ce cadrage : il part de ce que le code fait déjà (`file://` 
 ## Questions à Grégoire
 
 - **Q1.** Sur quels appareils dois-tu pouvoir travailler pendant une crise : le Mac, l'iPad, ou les deux ?
+  - **Tranché le 20 déc. (Grégoire) : tous les appareils où Luciole tourne**, pas seulement son Mac et son iPad (d'autres personnes l'utiliseront cet hiver sur des appareils inconnus). Conséquence : A (service worker) est la forme principale, seule à valoir partout ; B (copie locale) reste un complément pour ordinateur.
 - **Q2.** Le scénario qui t'inquiète : S1 (campus), S2 (aucun réseau) ou S3 (hébergement) ?
 - **Q3.** Acceptes-tu une deuxième Luciole séparée (copie locale ou app de l'écran d'accueil), alimentée par un codex ?
 - **Q4.** Version visée pour A : la 1.281, ou une version à part ?
