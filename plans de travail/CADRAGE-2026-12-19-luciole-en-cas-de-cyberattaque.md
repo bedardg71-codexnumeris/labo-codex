@@ -146,6 +146,7 @@ Biais possible de ce cadrage : il part de ce que le code fait déjà (`file://` 
   - **Tranché le 20 déc. (Grégoire) : avertissement sans refus.** Un refus laisserait la personne sans ses données sur un appareil hors ligne. La finesse de la comparaison reste ouverte.
 
 - **Q8.** (20 déc.) P1 : veux-tu que Luciole dise l'état du stockage, et où (accueil, réglages, à l'ouverture d'un codex) ? À mesurer d'abord sur tes appareils.
+  - **Tranché le 20 déc. (Grégoire) : oui, par un premier pas.** Ajouter une ligne « Stockage protégé : oui ou non » dans l'encadré « Espace de stockage » qui existe déjà (Évaluations › Exporter). Elle sert d'abord de mesure sur les appareils de Grégoire, puis peut rester comme affichage discret. La suite (affichage plus visible, remède proposé en cas de refus) dépend de ce que la mesure montre. Les mots sont à valider par Grégoire. Pas encore codé.
 - **Q9.** (20 déc.) P2 : le rappel du codex doit-il suivre le travail non enregistré plutôt que la date ? Si oui, à partir de quel seuil ?
 
 ## Suite proposée
