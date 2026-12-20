@@ -140,7 +140,7 @@
         CODE_COPIE_INCONNU: 'Un des codes comptés n\'est plus dans ta grille : ferme le relevé et rouvre-le.',                  // T210
         RELEVE_INTROUVABLE: 'Ce relevé est introuvable.',                                                                      // T211
         RELEVE_DEJA_ANNULE: 'Ce relevé est déjà annulé.',                                                                      // T212
-        // Deux types de codes (20 déc. 2026), PROPOSÉ : T254 (plans de travail/TEXTES-2026-12-20-ortho-deux-types-de-codes.md)
+        // Deux types de codes (20 déc. 2026). VALIDÉ (Grégoire, 20 déc. 2026, 10 h 25 à 10 h 28) : T254 (plans de travail/TEXTES-2026-12-20-ortho-deux-types-de-codes.md)
         CODE_COPIE_TYPE: (code) => `Le code « ${code} » a un type inconnu : choisis « Erreur de langue » ou « Processus observé ».`,   // T254
         // Rencontre ponctuelle (14 déc. 2026), PROPOSÉS : R20 à R22 (plans de travail/TEXTES-2026-12-14-centre-d-aide-complet.md)
         RENCONTRE_INTROUVABLE: 'Cette rencontre est introuvable.',                                                             // R20

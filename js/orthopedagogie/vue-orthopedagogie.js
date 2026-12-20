@@ -243,7 +243,7 @@
         parFamille: 'Par famille',                                                                   // T247
         foisCode: (n) => (n === 0 ? 'aucune' : n === 1 ? '1 fois' : `${n} fois`),                    // T248
         diagnosticLibelle: 'Rapport erreurs-mots',                                                   // T249
-        // Deux types de codes (20 déc. 2026). PROPOSÉS : T250 à T253 (plans de travail/TEXTES-2026-12-20-ortho-deux-types-de-codes.md ; T254 : un refus, dossiers-service.js)
+        // Deux types de codes (20 déc. 2026). VALIDÉS (Grégoire, 20 déc. 2026, 10 h 25 à 10 h 28) : T250 à T253, T215 retouché (plans de travail/TEXTES-2026-12-20-ortho-deux-types-de-codes.md ; T254 : un refus, dossiers-service.js)
         typeErreur: 'Erreur de langue',                                                              // T250
         typeProcessus: 'Processus observé',                                                          // T250
         champType: 'Type',                                                                           // T251
