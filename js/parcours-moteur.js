@@ -1834,6 +1834,40 @@
                 if (f && !croise(f, interdits) && (!meilleure || f.longueur < meilleure.longueur - 0.5)) meilleure = f;
             });
         });
+        return meilleure || parUnDepartRecule(bulle, arrivees, ecran, interdits);
+    }
+
+    /**
+     * Faute de mieux (20 déc. 2026) : la bulle à quelques px de sa cible, aucun bord n'offre FLECHE_MIN px depuis le
+     * point de la bulle le plus proche, et la cible restait sans flèche. Mesuré à l'étape « Un cours » de « Mettre ta
+     * classe en place », la page large de 1170 px (une fenêtre de 1180 px sous Chrome, dont la barre de défilement
+     * prend 10 px) : la bulle à 6 px à gauche de « Créer le cours », l'arrivée par le dessus du bouton à 22 px du bord
+     * de la bulle, donc aucune flèche ; à 1180 px de page (Safari, l'iPad), 10 px et 26 px, et la flèche y était.
+     * Le départ recule alors le long du bord de la bulle, juste assez pour que la flèche ait FLECHE_MIN px. Seulement
+     * si l'arrivée est déjà à la moitié de FLECHE_MIN du bord : en deçà, la flèche longerait la bulle dans l'interstice
+     * (la cible plus large que la bulle, 12 px dessous : toujours aucune flèche). N'est appelé que là où aucune flèche
+     * n'était tracée : aucun tracé existant ne change. Pure.
+     */
+    function parUnDepartRecule(bulle, arrivees, ecran, interdits) {
+        var L = FLECHE_MIN + 1;
+        var meilleure = null;
+        arrivees.forEach(function (a) {
+            var dx = borne(a.x, bulle.left, bulle.right), dy = borne(a.y, bulle.top, bulle.bottom);
+            var ex = Math.abs(a.x - dx), ey = Math.abs(a.y - dy);
+            // L'arrivée en face d'un bord de la bulle (pas d'un coin), à mi-longueur au moins, et trop près pour se lire.
+            if ((ex > 0) === (ey > 0)) return;
+            var e = ex || ey;
+            if (e < FLECHE_MIN / 2 || e >= L) return;
+            var recul = Math.sqrt(L * L - e * e);
+            [-1, 1].forEach(function (cote) {
+                var sx = ex ? dx : borne(dx + cote * recul, bulle.left, bulle.right);
+                var sy = ex ? borne(dy + cote * recul, bulle.top, bulle.bottom) : dy;
+                [1, -1].forEach(function (sens) {
+                    var f = courbe(sx, sy, a.x, a.y, 0, sens, ecran);
+                    if (f && !croise(f, interdits) && (!meilleure || f.longueur < meilleure.longueur - 0.5)) meilleure = f;
+                });
+            });
+        });
         return meilleure;
     }
 

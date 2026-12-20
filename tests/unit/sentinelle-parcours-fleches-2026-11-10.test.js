@@ -117,6 +117,29 @@ describe('La flèche : du bord de la bulle à la cible', () => {
         expect(tracerFleche(BULLE, rect(400, 560, 780, 600), ECRAN)).not.toBeNull();
     });
 
+    it('la bulle à 6 px de sa cible (page de 1170 px, Chrome et sa barre de défilement) : le départ recule, la flèche est tracée', () => {
+        // 20 déc. 2026, mesuré à l'étape « Un cours » de « Mettre ta classe en place », fenêtre de 1180 px sous Chromium :
+        // la bulle à 6 px à gauche de « Créer le cours ». Du point le plus proche de la bulle, l'arrivée par le dessus
+        // du bouton est à 22 px : sous FLECHE_MIN, aucune flèche. Le départ recule le long du bord de la bulle.
+        const longueur = (f) => Math.hypot(f.pointe.x - f.depart.x, f.pointe.y - f.depart.y);
+        const bulle = rect(591, 574, 971, 862), bouton = rect(977, 717, 1100, 749);
+        const ecran = { largeur: 1170, hauteur: 900 };
+        const f = tracerFleche(bulle, bouton, ecran, []);
+        expect(f).not.toBeNull();
+        expect(longueur(f)).toBeGreaterThanOrEqual(24);
+        expect(f.depart.x).toBe(971);                               // sur le bord droit de la bulle
+        expect(f.depart.y).toBeGreaterThan(574);
+        expect(f.depart.y).toBeLessThan(862);
+        expect(f.pointe).toEqual({ x: 993, y: 711 });               // à 6 px au-dessus du bouton, à 16 px de son coin
+        expect(dans(f.pointe, bouton)).toBe(false);
+        // À 1180 px de page (Safari, l'iPad), la bulle est à 10 px du bouton : le tracé d'avant, inchangé.
+        const avant = tracerFleche(rect(597, 574, 977, 862), rect(987, 717, 1110, 749), { largeur: 1180, hauteur: 900 }, []);
+        expect(avant.depart).toEqual({ x: 977, y: 711 });
+        expect(avant.pointe).toEqual({ x: 1003, y: 711 });
+        // Dans l'interstice (l'arrivée à moins de 12 px du bord de la bulle), toujours rien : la flèche longerait la bulle.
+        expect(tracerFleche(BULLE, rect(300, 532, 900, 600), ECRAN)).toBeNull();
+    });
+
     it('une flèche qui passerait sur une autre cible arrive par un autre bord, sans rien croiser', () => {
         // La bulle à droite de deux cartes côte à côte : le plus court vers la carte de gauche traverse celle de droite.
         const bulle = rect(790, 226, 1170, 540);
@@ -350,6 +373,7 @@ describe('Le voile est retiré', () => {
 //   B9 tracerFleche : ignorer les obstacles .................................. « arrive par un autre bord »
 //   B13 courbe : ne plus borner le point de contrôle à l'écran ................ « le tracé reste dans l'écran »
 //   B14 tracerFleche : 16 px des coins même sur une cible de 10 px ............. « le tracé reste dans l'écran » (la petite cible)
+//   B15 (20 déc. 2026) parUnAutreBord : ne plus appeler parUnDepartRecule ..... « la bulle à 6 px de sa cible »
 //   B8 css : `.parcours-fleches { height: 100vh }` ............................ « sans largeur, hauteur ni unité »
 //   B10 sonder : ne plus poser la hauteur en px ............................... « dimensionnée en px »
 //   B11 une définition reprend `voile: 'dense'` ............................... « aucune des neuf définitions »

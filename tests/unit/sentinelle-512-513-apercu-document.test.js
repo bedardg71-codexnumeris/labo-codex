@@ -121,6 +121,51 @@ describe('#512 · le premier usage ne demande rien, et obtient le document compl
     });
 });
 
+/* --------------------------- #512 revenu sous Chrome (20 déc. 2026) */
+
+/**
+ * Un menu comme celui de CHROMIUM : sans sélection (`value === ''`), dès qu'une de ses options devient désactivée, il
+ * resélectionne la première option active. Mesuré sur un menu nu le 20 déc. 2026 (tri du verdict Chromium) : après
+ * `value = ''` → `['', -1]` ; après la désactivation de la 3e option → `['consignes', 0]`. Safari ne le fait pas.
+ */
+function fauxSelectChromium(valeurs) {
+    let valeur = valeurs[0];
+    const select = {
+        set value(v) { valeur = valeurs.indexOf(v) !== -1 ? v : ''; },
+        get value() { return valeur; }
+    };
+    select.options = valeurs.map(v => {
+        let inactif = false;
+        return {
+            value: v, title: '',
+            get disabled() { return inactif; },
+            set disabled(d) {
+                inactif = !!d;
+                if (inactif && valeur === '') valeur = (select.options.find(o => !o.disabled) || { value: '' }).value;
+            }
+        };
+    });
+    return select;
+}
+
+describe('#512 revenu sous Chrome · le menu sans sélection reste « rien demandé » quand un cran devient indisponible', () => {
+
+    it('une production munie de sa grille, sans cartouche, au premier usage : « + Évaluation », pas « Consignes »', async () => {
+        const { win, els } = monter({ productions: [PROD_COMPLETE], grilles: [GRILLE], echelles: [ECHELLE] });
+        const menu = fauxSelectChromium(['consignes', 'evaluation', 'retroaction']);
+        els['apercuPDF-cran'] = menu;
+
+        await win.ouvrirApercuPDFPour({ productionId: 'P1', grilleId: 'GR_1', echelleId: 'EC_1' });
+        expect(menu.value, 'à l\'ouverture, rien n\'est demandé').toBe('');
+
+        // Avant le correctif : 'consignes' — « Rétroaction » désactivée, le menu de Chromium resélectionne sa première
+        // option, et `accorderSelecteurCran` la lisait après coup comme un choix de l'utilisateur.
+        expect(win.accorderSelecteurCran()).toBe('evaluation');
+        expect(menu.value).toBe('evaluation');
+        expect(menu.options.map(o => o.disabled)).toEqual([false, false, true]);
+    });
+});
+
 /* --------------------------- #513 — le document de consignes n'exige pas de grille */
 
 describe('#513 · une production sans grille produit son document de consignes', () => {
