@@ -962,7 +962,8 @@
     function formatsAcceptesLibelle() {
         const heicLisible = typeof window.HeicDecodeur !== 'undefined'
             && window.HeicDecodeur.decodagePossible();
-        return heicLisible ? 'PDF, JPEG, PNG, HEIC' : 'PDF, JPEG, PNG';
+        // Lot 2 de « Photographier une copie » (20 déc. 2026) : un ZIP de copies est ouvert au dépôt.
+        return heicLisible ? 'PDF, JPEG, PNG, HEIC, ZIP' : 'PDF, JPEG, PNG, ZIP';
     }
 
     /**
@@ -1542,6 +1543,8 @@
                         <div id="travaux-barre-progression" class="travaux-barre-progression"></div>
                     </div>
                     <button id="travaux-archivage-telecharger" class="btn btn-principal" data-action="travauxUI.lancerArchivage">Télécharger</button>
+                    <!-- « Photographier une copie », lot 3 (20 déc. 2026) : les copies d'une production vers un autre appareil, par la feuille de partage du système -->
+                    <button id="travaux-archivage-envoyer" class="btn btn-secondaire" data-action="travauxUI.envoyerCopies" title="Envoyer les copies de la production choisie vers un autre appareil">Envoyer</button>
                     <!-- #949 : visible pendant un export seulement ; à l'arrêt, rien n'est téléchargé -->
                     <button id="travaux-archivage-arreter" class="btn btn-secondaire" data-action="travauxUI.arreterArchivage" style="display:none">Arrêter l'export</button>
                 </div>
@@ -4236,6 +4239,18 @@
             productionId: document.getElementById('travaux-archivage-production')?.value || null,
             forme: document.getElementById('travaux-archivage-forme')?.value || 'etudiant-production',
             compression: document.getElementById('travaux-archivage-compression')?.checked !== false
+        });
+    }
+
+    /**
+     * « Photographier une copie », lot 3 (20 déc. 2026) : « Envoyer » de la même carte. Les
+     * copies de la production choisie (et de l'élève, s'il y en a un de choisi) partent par la
+     * feuille de partage du système (js/photo-copie.js).
+     */
+    function envoyerCopies() {
+        window.PhotoCopie.envoyer({
+            productionId: document.getElementById('travaux-archivage-production')?.value || null,
+            da: document.getElementById('travaux-archivage-etudiant')?.value || null
         });
     }
 
@@ -8332,6 +8347,7 @@
         // Archivage
         lancerArchivage: lancerArchivage,
         arreterArchivage: arreterArchivage,
+        envoyerCopies: envoyerCopies,
         lancerExportLea: lancerExportLea,
         telechargerPdfDeLOnglet: telechargerPdfDeLOnglet,
         mettreAJourCompteurLea: mettreAJourCompteurLea,

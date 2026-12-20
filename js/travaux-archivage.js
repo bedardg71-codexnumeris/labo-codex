@@ -363,6 +363,100 @@
         return { blob, echecs, nbFichiers: fichiers.length, exportes, arrete: false };
     }
 
+    /* ===============================
+       ENVOYER LES COPIES VERS UN AUTRE APPAREIL (« Photographier une copie », lot 3, 20 déc. 2026)
+       =============================== */
+
+    /**
+     * Le nom d'une copie dans le ZIP d'envoi : au format de Léa, écrit depuis ce que Luciole
+     * SAIT de la copie (élève et production associés), pas depuis son nom d'origine. L'import de
+     * l'autre appareil y relit le DA et la production, même pour une copie renommée, réassignée
+     * ou déposée sous un nom quelconque. Une copie sans élève ou sans production garde son nom.
+     *
+     * ⚠ Toujours le VRAI nom, même en mode anonymisé (Q3 du cadrage, tranchée par Grégoire le
+     * 20 déc. 2026) : l'anonymisation protège l'écran ; ce fichier-ci va de l'enseignant à
+     * lui-même, et sans le DA l'autre appareil ne reconnaît personne. L'export ZIP ordinaire
+     * (`_nomCopieDansArchive`) reste anonymisé.
+     *
+     * Fonction pure (verrouillée par tests/unit/photographier-une-copie.test.js).
+     * @param {Object} fichier - métadonnées de la copie
+     * @param {Array} elevesReels - fiches NON anonymisées
+     * @param {Array} productions
+     * @param {Set<string>} pris - noms déjà donnés dans ce ZIP (mis à jour)
+     * @returns {string}
+     */
+    function _nomCopiePourEnvoi(fichier, elevesReels, productions, pris) {
+        const eleve = elevesReels.find(e => e && e.da === fichier.etudiantDA);
+        const production = productions.find(p => p && p.id === fichier.productionId);
+        const lu = travauxImport.parserNomFichierLea(fichier.nomFichierLea || fichier.nomFichier || '');
+        let nom;
+        if (eleve && production) {
+            const date = lu.dateRemise || new Date(fichier.dateImport || Date.now());
+            let page = lu.page || 1;
+            do {
+                nom = travauxImport.ecrireNomFichierLea({
+                    nom: eleve.nom, da: eleve.da, titreProduction: production.titre || production.nom || '',
+                    page: page, date: date, typeMIME: fichier.typeMIME
+                });
+                page++;
+            } while (pris.has(nom));
+        } else {
+            const base = _assainirSegmentChemin(fichier.nomFichier || 'copie');
+            nom = base;
+            for (let n = 2; pris.has(nom); n++) nom = n + '_' + base;
+        }
+        pris.add(nom);
+        return nom;
+    }
+
+    function _nomDuZipDEnvoi(production) {
+        return 'copies_' + _assainirSegmentChemin(production ? (production.titre || production.nom || '') : 'travaux') + '.zip';
+    }
+
+    /**
+     * Le ZIP à envoyer vers un autre appareil : les copies d'une production (ou d'un·e élève),
+     * les originales seules, à plat, chacune sous un nom que l'import relit. Ni versions
+     * annotées ni évaluations : ce ZIP sert à porter des copies à corriger, l'export ordinaire
+     * (`exporterTravaux`) reste l'archive. Rien n'est marqué « exporté ».
+     *
+     * @param {{productionId: (string|null), da: (string|null)}} options
+     * @param {Function} [onProgression] - (traites, total)
+     * @returns {Promise<{blob: (Blob|null), nom: string, nbCopies: number, echecs: string[]}>}
+     */
+    async function preparerEnvoiCopies(options = {}, onProgression) {
+        if (typeof JSZip === 'undefined') throw new Error('JSZip non disponible');
+        const fichiers = travauxStockage.obtenirFichiersGroupeActif().filter(f =>
+            (!options.da || f.etudiantDA === options.da) && (!options.productionId || f.productionId === options.productionId));
+
+        const productions = obtenirDonneesSelonMode('productions');
+        const nomZip = _nomDuZipDEnvoi(productions.find(p => p.id === options.productionId));
+        if (fichiers.length === 0) return { blob: null, nom: nomZip, nbCopies: 0, echecs: [] };
+
+        // Les fiches réelles : `obtenirDonneesSelonMode` les rend anonymisées en mode anonymisé.
+        const elevesReels = _estAnonymise() ? (db.getSync(cle('groupeEtudiants'), []) || []) : obtenirDonneesSelonMode('groupeEtudiants');
+        const zip = new JSZip();
+        const pris = new Set();
+        const echecs = [];
+        let nbCopies = 0;
+        let traites = 0;
+        for (const fichier of fichiers) {
+            const nom = _nomCopiePourEnvoi(fichier, elevesReels, productions, pris);
+            try {
+                await _ajouterFichierAuZip(zip, fichier, { original: nom, annote: null });
+                nbCopies++;
+            } catch (e) {
+                console.error('[Travaux-Archivage] Envoi : échec sur une copie :', e);
+                echecs.push(nom + ' : ' + (e && e.message ? e.message : e));
+            }
+            traites++;
+            if (onProgression) onProgression(traites, fichiers.length);
+        }
+        if (nbCopies === 0) return { blob: null, nom: nomZip, nbCopies: 0, echecs: echecs };
+        // Sans compression : des photos et des PDF, déjà compressés.
+        const blob = await zip.generateAsync({ type: 'blob' });
+        return { blob: blob, nom: nomZip, nbCopies: nbCopies, echecs: echecs };
+    }
+
     /**
      * #566 — LA SÉLECTION DE L'EXPORT LÉA, EN UN SEUL ENDROIT.
      *
@@ -1234,6 +1328,8 @@
     window.travauxArchivage = {
         exporterParEtudiant: exporterParEtudiant,
         exporterTravaux: exporterTravaux,
+        preparerEnvoiCopies: preparerEnvoiCopies,   // « Photographier une copie », lot 3 (20 déc. 2026)
+        _nomCopiePourEnvoi: _nomCopiePourEnvoi,
         exporterPourLea: exporterPourLea,
         lancerExport: lancerExport,
         arreterExport: arreterExport,
