@@ -2,7 +2,7 @@
 
 Écrit le 20 déc. 2026 vers 10 h 40 (Toronto) par le fil « Assembler la version 1.281.0 » (Opus). Réunion, release et Vitest faits dans le nuage ; le Mac joue le balayage et le verdict sous WebKit.
 
-Nouvelles : lignes 1 (PR 176) et 2 (PR 180) validées par Grégoire ; titre et lignes 3 à 8 PROPOSÉS, à valider dans le fil.
+Nouvelles : lignes 1 (PR 176), 2 (PR 180) et 3 (lot A) validées par Grégoire ; titre et lignes 4 à 8 PROPOSÉS, à valider dans le fil.
 Feu vert de mise en ligne : PAS ENCORE DONNÉ. La section « Lancement » est ajoutée seulement après un « oui » écrit de Grégoire.
 
 **Le verdict se joue AU PREMIER PLAN de la session, un demi-morceau à la fois, jamais en tâche de fond.** Deux redémarrages du Mac : avant le balayage, puis avant le verdict.
@@ -20,7 +20,7 @@ Contenu, réuni dans le nuage sur `assemblage/1.281.0-2026-12-20` (sommet : le s
 - PR 181 (3ca97fc) : Chrome en ligne, aperçu PDF de « Consignes » (`accorderSelecteurCran`) et départ de flèche reculé (`parUnDepartRecule`, js/parcours-moteur.js) ;
 - PR 178 (aa62a9e) : #1183, la palette des tampons d'un bloc à la fusion (js/codex.js) ;
 - PR 179 (7f9b784) : lot A, démo et ouverture d'un codex (#1312 quitter la démo à l'ouverture et à la fusion, #1313 purge d'office après « Remplacer » complet, #1314 fenêtre « Ce fichier ne parle pas des mêmes cours », #1308 « · Par standards » en démo).
-Conflits : seulement le jeton de `js/codex.js` dans index.html (lots A, B, « Ferme cet onglet »), résolu à la main. Release faite : 1.281.0 (`release.mjs minor`, build 1220-1031, 18 jetons rebumpés dont tableau-notation.js et .css). Vitest 14 822 / 14 822 dans le nuage. Chromium PAS joué sur l'assemblage (chaque PR l'a joué sur ses bancs). Ne refais ni la réunion ni la release.
+Conflits : seulement le jeton de `js/codex.js` dans index.html (lots A, B, « Ferme cet onglet »), résolu à la main. Release faite : 1.281.0 (`release.mjs minor`, build 1220-1036 après un --build-only, 18 jetons rebumpés dont tableau-notation.js et .css). Vitest 14 822 / 14 822 dans le nuage. Chromium PAS joué sur l'assemblage (chaque PR l'a joué sur ses bancs). Ne refais ni la réunion ni la release.
 
 1. Ouverture : `node -v` (≥ 22.12, sinon arrêt et rapport). `git fetch` ; `origin/main` attendu `a5f8f8c` ; sommet de `origin/assemblage/1.281.0-2026-12-20` = le sha du lancement ; un écart : arrêt, rapport. `git merge-base --is-ancestor origin/main origin/assemblage/1.281.0-2026-12-20` doit réussir. Note mémoire libre, secteur, heure. Arbre à part : `git worktree add ../labo-codex-1.281.0 origin/assemblage/1.281.0-2026-12-20`, branche locale du même nom ; `npm ci` dans `tests/`.
 

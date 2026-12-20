@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.281 (20 déc. 2026 : demandes n° 172, 173, 176 à 181 et la branche correctif/ferme-cet-onglet-toucher-a-cote, réunies à l'assemblage du 20 déc.)
-            // Lignes 1 (PR 176) et 2 (PR 180) validées par Grégoire le 20 déc. 2026 ; titre et lignes 3 à 8 PROPOSÉS par le fil « Assembler la version 1.281.0 », à valider.
+            // Lignes 1 (PR 176), 2 (PR 180) et 3 (lot A) validées par Grégoire le 20 déc. 2026 (ligne 3 à 10 h 36, Toronto) ; titre et lignes 4 à 8 PROPOSÉS par le fil « Assembler la version 1.281.0 », à valider.
             version: '1.281',
             couleur: 'vert',
             titre: 'La note chiffrée au tableau de notation, deux types de codes en orthopédagogie',
