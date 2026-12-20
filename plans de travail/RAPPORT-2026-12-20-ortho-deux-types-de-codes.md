@@ -32,7 +32,8 @@ service entier sans trier ses champs, banc C7 du lot 4) mais compte tout comme d
 
 **Toutes confirmées par Grégoire le 20 déc. 2026 (10 h 25 à 10 h 28, heure de Toronto).** S2, S3, S5 et S6 telles
 quelles. S4 : « On laisse ainsi pour l'instant. L'usage de l'ortho confirmera les besoins. » Les textes T250 à T254,
-T215 et T205 sont validés aussi. Reste à valider : la ligne des Nouvelles.
+T215 et T205 sont validés aussi, de même que la ligne des Nouvelles (10 h 29). Le lot entre dans la 1.281 (Grégoire,
+10 h 29) ; l'assemblage écrira la ligne.
 
 - **S1 (confirmée)** : type lu en direct dans la grille.
 - **S2** : le seuil reste en mots par erreur et ne s'applique qu'aux erreurs.
