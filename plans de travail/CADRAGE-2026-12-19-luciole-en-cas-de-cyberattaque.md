@@ -130,6 +130,7 @@ Biais possible de ce cadrage : il part de ce que le code fait déjà (`file://` 
 - **Q1.** Sur quels appareils dois-tu pouvoir travailler pendant une crise : le Mac, l'iPad, ou les deux ?
   - **Tranché le 20 déc. (Grégoire) : tous les appareils où Luciole tourne**, pas seulement son Mac et son iPad (d'autres personnes l'utiliseront cet hiver sur des appareils inconnus). Conséquence : A (service worker) est la forme principale, seule à valoir partout ; B (copie locale) reste un complément pour ordinateur.
 - **Q2.** Le scénario qui t'inquiète : S1 (campus), S2 (aucun réseau) ou S3 (hébergement) ?
+  - **Tranché le 20 déc. (Grégoire) : S1, S2 et S3.** La copie locale (B) reste donc dans le lot. Grégoire ajoute une piste pour S3 : héberger Luciole ailleurs que sur Netlify, par exemple sur un petit serveur privé. À cadrer comme forme E : l'app est statique, donc servie telle quelle par n'importe quel serveur ; mais une autre adresse est une autre origine, donc un stockage séparé, à alimenter par un codex (même contrainte que B et que le passage d'adresse de décembre). À préciser : miroir tenu par Grégoire, ou serveur tenu par un établissement.
 - **Q3.** Acceptes-tu une deuxième Luciole séparée (copie locale ou app de l'écran d'accueil), alimentée par un codex ?
 - **Q4.** Version visée pour A : la 1.281, ou une version à part ?
 - **Q5.** Les copies des élèves : d'où viennent-elles en temps normal ? Si c'est la plateforme de l'établissement, faut-il prévoir un autre chemin (courriel, clé USB, AirDrop) ? Luciole sait déjà importer depuis Fichiers.
