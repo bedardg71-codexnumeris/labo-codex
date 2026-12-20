@@ -47,7 +47,7 @@ Le worker range une copie de l'app dans le cache au premier chargement en ligne.
 - Couvre S1 et S2 sur Mac et iPad, dans Safari comme dans Chrome. Couvre S3 tant que le cache existe.
 - Les données ne bougent pas : même adresse, même stockage.
 - Points délicats :
-  1. *Version périmée.* On a déjà connu les « scripts périmés » de Safari. Stratégie : `index.html` réseau d'abord, cache en secours ; un cache par version, remplacé d'un bloc. Le bandeau de mise à jour (`version.json`) reste tel quel.
+  1. *Version périmée.* (Stratégie révisée le 20 déc., voir Q6 : cache d'abord.) On a déjà connu les « scripts périmés » de Safari. Stratégie : `index.html` réseau d'abord, cache en secours ; un cache par version, remplacé d'un bloc. Le bandeau de mise à jour (`version.json`) reste tel quel.
   2. *Cloudflare Access.* Quand la session expire, le serveur renvoie la page de connexion. Le worker ne doit jamais la mettre en cache (réponses redirigées ou d'une autre origine refusées). Inférence, à essayer.
   3. *Aperçus Netlify.* Chaque aperçu installerait son propre worker. C'est environ 27 Mo, à comparer aux 0,9 Go d'un codex (règle du 19 déc.).
   4. *Première ouverture.* Il faut ouvrir l'app en ligne une fois après chaque version, avant de partir sans réseau.
@@ -116,6 +116,8 @@ Biais possible de ce cadrage : il part de ce que le code fait déjà (`file://` 
 - **Q5.** Les copies des élèves : d'où viennent-elles en temps normal ? Si c'est la plateforme de l'établissement, faut-il prévoir un autre chemin (courriel, clé USB, AirDrop) ? Luciole sait déjà importer depuis Fichiers.
 
 - **Q6.** (20 déc.) Le service worker sert-il le réseau d'abord (cadrage initial) ou le cache d'abord, avec la mise à jour annoncée par le bandeau ?
+  - **Tranché le 20 déc. (Grégoire) : cache d'abord, mise à jour annoncée par le bandeau.** Cela remplace la stratégie « `index.html` réseau d'abord, cache en secours » du point délicat 1 de la forme A. Un cache par version, remplacé d'un bloc, reste valable.
+  - **Effet assumé sur Cloudflare Access.** L'app s'ouvre depuis le cache sans repasser par la page de connexion, même session expirée. Grégoire : « Un jour on ne passera peut-être plus par Access. » Access n'est donc pas une contrainte qui dicte l'architecture. Non vérifié : la durée de session réglée chez Cloudflare, et ce que voit la vérification de `version.json` en arrière-plan quand la session est expirée (elle ne doit jamais mettre en cache la page de connexion).
 - **Q7.** (20 déc.) Devant un codex plus récent que l'app : simple avertissement, ou refus d'ouvrir ? Faut-il comparer au patch près, ou seulement à la version mineure ?
   - **Tranché le 20 déc. (Grégoire) : avertissement sans refus.** Un refus laisserait la personne sans ses données sur un appareil hors ligne. La finesse de la comparaison reste ouverte.
 
