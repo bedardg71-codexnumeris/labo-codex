@@ -121,6 +121,11 @@ async function entrerDansLaDemo(page) {
 
 /** L'entrée dans la démo finit d'écrire ses dérivées (indices, captures) : le relevé pris une fois qu'elles n'écrivent plus. */
 async function releveStable(page) {
+    // Sous WebKit (balayage du Mac, 20 déc. 2026), l'aperçu du tableau de bord écrit `demo_indicesPatternsRaI`
+    // après que deux relevés à 500 ms se sont trouvés égaux : le relevé d'avant ne le portait pas, et « rien n'a
+    // bougé » rougissait sur cette seule clé. On attend donc qu'il soit écrit avant de juger le relevé stable.
+    await expect.poll(() => page.evaluate(() => db.getSync('demo_indicesPatternsRaI', null) !== null),
+        { timeout: 20000, message: 'l\'indice des patterns de la démo est écrit' }).toBe(true);
     let precedent = await releve(page);
     await expect.poll(async () => {
         const suivant = await releve(page);
