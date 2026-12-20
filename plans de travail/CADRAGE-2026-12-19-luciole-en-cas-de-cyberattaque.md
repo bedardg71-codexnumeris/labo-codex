@@ -117,6 +117,7 @@ Biais possible de ce cadrage : il part de ce que le code fait déjà (`file://` 
 
 - **Q6.** (20 déc.) Le service worker sert-il le réseau d'abord (cadrage initial) ou le cache d'abord, avec la mise à jour annoncée par le bandeau ?
 - **Q7.** (20 déc.) Devant un codex plus récent que l'app : simple avertissement, ou refus d'ouvrir ? Faut-il comparer au patch près, ou seulement à la version mineure ?
+  - **Tranché le 20 déc. (Grégoire) : avertissement sans refus.** Un refus laisserait la personne sans ses données sur un appareil hors ligne. La finesse de la comparaison reste ouverte.
 
 ## Suite proposée
 
