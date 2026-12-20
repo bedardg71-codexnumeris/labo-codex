@@ -92,6 +92,24 @@ Ajouté par Fable le 20 décembre 2026, à la demande de Grégoire, dans le fil 
 
 **À trancher avec ce point :** Q6 et Q7 ci-dessous.
 
+## Pistes à trancher : protéger les données pendant un long hors-ligne (ajout du 20 déc.)
+
+Ajouté par Fable le 20 décembre 2026, à la demande de Grégoire. Origine : l'idée du « coffre » d'Obsidian (un dossier de données que la personne possède). Elle ne se transpose qu'à moitié : écrire de soi-même dans un dossier choisi n'existe que dans Chrome et Edge (`showDirectoryPicker`, déjà employé par les Archives) ; Safari sur Mac et sur iPad passe par un téléchargement ou la feuille de partage (de mémoire, non revérifié). Le hors-ligne allonge pourtant le temps passé sans codex à jour, d'où ces deux pistes, qui valent sur tous les appareils.
+
+**Établi (main a5f8f8c, 1.280.1).**
+- `navigator.storage.persist()` est demandé au démarrage (`js/travaux-stockage.js`, vers la ligne 1395, résultat ignoré) et à l'ouverture d'un codex (`js/codex.js`, lignes 911 à 915, un refus n'est noté qu'en console). La personne ne sait jamais si son stockage est protégé contre l'éviction.
+- Le rappel « Mets ton codex à jour » (`js/modal-backup-reminder.js`) suit le calendrier : 14 jours par défaut (7, 14 ou 30 au choix), repoussé par la croix, désactivable. Il ne tient pas compte du travail fait depuis le dernier codex.
+
+**Non mesuré.** Ce que Safari répond réellement à `persist()` sur l'iPad et le Mac de Grégoire, dans un onglet et depuis l'écran d'accueil.
+
+**Piste P1. Dire l'état du stockage.** Afficher quelque part de visible si le navigateur a accordé la protection, et quoi faire sinon.
+
+**Piste P2. Lier le rappel au travail non enregistré.** Rappeler selon ce qui a été fait depuis le dernier codex (copies évaluées, travaux importés) plutôt que selon la date seule.
+
+**Limite connue.** Un codex peut peser près d'un gigaoctet (mesuré le 19 déc.) : un enregistrement automatique à chaque séance serait lourd, surtout sur iPad. Ces pistes informent et rappellent, elles n'enregistrent rien d'office.
+
+**À trancher :** Q8 et Q9 ci-dessous. Rien n'est décidé.
+
 ## Recommandation (à discuter)
 
 0. **Le préalable ci-dessus**, quel que soit le reste.
@@ -120,6 +138,9 @@ Biais possible de ce cadrage : il part de ce que le code fait déjà (`file://` 
   - **Effet assumé sur Cloudflare Access.** L'app s'ouvre depuis le cache sans repasser par la page de connexion, même session expirée. Grégoire : « Un jour on ne passera peut-être plus par Access. » Access n'est donc pas une contrainte qui dicte l'architecture. Non vérifié : la durée de session réglée chez Cloudflare, et ce que voit la vérification de `version.json` en arrière-plan quand la session est expirée (elle ne doit jamais mettre en cache la page de connexion).
 - **Q7.** (20 déc.) Devant un codex plus récent que l'app : simple avertissement, ou refus d'ouvrir ? Faut-il comparer au patch près, ou seulement à la version mineure ?
   - **Tranché le 20 déc. (Grégoire) : avertissement sans refus.** Un refus laisserait la personne sans ses données sur un appareil hors ligne. La finesse de la comparaison reste ouverte.
+
+- **Q8.** (20 déc.) P1 : veux-tu que Luciole dise l'état du stockage, et où (accueil, réglages, à l'ouverture d'un codex) ? À mesurer d'abord sur tes appareils.
+- **Q9.** (20 déc.) P2 : le rappel du codex doit-il suivre le travail non enregistré plutôt que la date ? Si oui, à partir de quel seuil ?
 
 ## Suite proposée
 
