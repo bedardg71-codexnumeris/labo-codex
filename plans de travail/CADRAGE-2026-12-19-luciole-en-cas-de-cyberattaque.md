@@ -135,6 +135,7 @@ Biais possible de ce cadrage : il part de ce que le code fait déjà (`file://` 
 - **Q3.** Acceptes-tu une deuxième Luciole séparée (copie locale ou app de l'écran d'accueil), alimentée par un codex ?
   - **Tranché le 20 déc. (Grégoire) : oui.** Ses mots : « Le codex demande une hygiène et une discipline qu'il faut maintenir. Ça fait partie du fonctionnement de Luciole. » La copie locale peut donc reposer sur le va-et-vient par codex. Conséquence relevée par Fable : les pistes P1 et P2 soutiennent cette discipline et gagnent en poids.
 - **Q4.** Version visée pour A : la 1.281, ou une version à part ?
+  - **Tranché le 20 déc. (Grégoire) : une version à part, en trois lots dans cet ordre.** (1) L'avertissement devant un codex plus récent que l'app. (2) Le service worker, cache d'abord, avec essais réseau coupé sur Mac puis sur iPad. (3) La copie locale à télécharger, avec sa page d'aide. Le chantier vient après la revue du backlog et les chantiers en cours ; Chromium est entré au verdict le 19 déc. au soir. Numéro de version non fixé.
 - **Q5.** Les copies des élèves : d'où viennent-elles en temps normal ? Si c'est la plateforme de l'établissement, faut-il prévoir un autre chemin (courriel, clé USB, AirDrop) ? Luciole sait déjà importer depuis Fichiers.
 
 - **Q6.** (20 déc.) Le service worker sert-il le réseau d'abord (cadrage initial) ou le cache d'abord, avec la mise à jour annoncée par le bandeau ?
