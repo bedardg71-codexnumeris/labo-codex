@@ -41,8 +41,11 @@ class FauxFileReader {
 
 function creerDb(initial = {}, blobIds = []) {
     const map = new Map(Object.entries(structuredClone(initial)));
+    const supprimes = [];
     return {
         _map: map,
+        _blobsSupprimes: supprimes,   // #1313 : la purge de l'espace précédent s'exécute à l'ouverture
+        deleteBlob: async (id) => { supprimes.push(id); },
         ready: true,
         init: async () => {},
         get: async (k, def = null) => (map.has(k) ? map.get(k) : def),
@@ -224,12 +227,12 @@ async function ouvrir(muter) {
     const magasin = creerMagasin({ FT_demo_1: pdf(2) });
     const codex = monterCodex(base, magasin, muter);
     const { stats } = await codex.charger(await codexDAvantG1());
-    return { base, magasin, stats, plan: base._map.get('_codex_planPurge336') || null };
+    return { base, magasin, stats, retires: base._blobsSupprimes };
 }
 
 describe('T2 · (c) ouvrir un codex d\'avant G1 ne touche pas le démo installé', () => {
     it('le démo installé reste tel quel ; rien du démo du codex n\'est écrit ni compté perdu', async () => {
-        const { base, magasin, stats, plan } = await ouvrir();
+        const { base, magasin, stats, retires } = await ouvrir();
         expect(base._map.get('demo_productions')).toEqual(DEMO_INSTALLE.demo_productions);
         expect(base._map.get('demo_fichiersTravaux')).toEqual(DEMO_INSTALLE.demo_fichiersTravaux);
         expect(base._map.has('thumbnail_FT_demo_ancien')).toBe(false);
@@ -238,7 +241,8 @@ describe('T2 · (c) ouvrir un codex d\'avant G1 ne touche pas le démo installé
         expect(stats.incomplet).toBe(false);
         // Le réel, lui, est ouvert.
         expect(base._map.get('h2026_productions')).toEqual([{ id: 'P1', titre: 'Production fictive' }]);
-        expect(plan === null || plan.plan.blobsOrphelins.indexOf('FT_demo_1') === -1).toBe(true);
+        // #1313 : la purge s'exécute ; le fichier du démo installé n'est pas un résidu.
+        expect(retires).toEqual([]);
     });
 
     it('break-test : sans le retrait à l\'ouverture, le démo du codex écrase l\'installé (rouge attendu)', async () => {
@@ -249,9 +253,9 @@ describe('T2 · (c) ouvrir un codex d\'avant G1 ne touche pas le démo installé
     });
 
     it('break-test : sans la protection, le fichier du démo installé devient un résidu (rouge attendu)', async () => {
-        const { plan } = await ouvrir((s) => s.replace(
+        const { retires } = await ouvrir((s) => s.replace(
             '&& !(idsDuDemoInstalle && idsDuDemoInstalle[id])', ''));
-        expect(plan.plan.blobsOrphelins).toContain('FT_demo_1');
+        expect(retires).toContain('FT_demo_1');
     });
 });
 

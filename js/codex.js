@@ -230,13 +230,6 @@ function initialiserCodex() {
         console.error('[Codex] Erreur purge TimeMachine :', e);
     });
 
-    // #336 : réafficher le plan de purge persisté par le dernier import (le
-    // reload post-import efface la console — constat terrain 11 juin). Après
-    // db-ready : la clé peut n'être qu'en IDB au premier rendu.
-    // #414 (8 août 2026) : site déjà correct — c'est même celui dont le patron a
-    // servi à corriger #413 — passé au portillon commun sans changer de sens.
-    window.auDbPret(_restaurerPlanPurge);
-
     // CLE_ETAT_CODEX pointe maintenant vers _codex_etat
     // Fallback sur l'ancienne clé pour le premier chargement avant que la migration async ne termine
     var etatSauve = db.getSync(CLE_ETAT_CODEX, null) || db.getSync(CLE_ETAT_ANCIEN, null);
@@ -856,6 +849,17 @@ async function _drapeau684SuitLeCodex(donnees) {
 }
 
 /**
+ * #1312 — hors de la démo, rien. Dans la démo, la quitte (la vraie sortie, js/demo-activation.js).
+ * @returns {Promise<boolean>} false si la démo est restée ouverte
+ */
+async function _quitterLaDemoAvantDEcrire() {
+    function enDemo() { return typeof window.estEnModeDemo === 'function' && window.estEnModeDemo(); }
+    if (!enDemo()) return true;
+    if (typeof window.desactiverModeDemo === 'function') await window.desactiverModeDemo();
+    return !enDemo();
+}
+
+/**
  * Charge un Codex ZIP dans IndexedDB.
  * @param {File|Blob} fichierZip - Le fichier ZIP à charger
  * @returns {Promise<{manifeste: Object, stats: Object}>}
@@ -961,10 +965,11 @@ async function chargerCodex(fichierZip) {
     var detectionModele = _detecterModeleAnterieur(donnees, manifeste);
     if (detectionModele) {
         _masquerProgression();
+        var fenetreModele = _fenetreModeleAnterieur(detectionModele, 'remplacer', fichierZip && fichierZip.name, _nomsPourLaGarde(donnees));
         if (!(await uiDialogues.confirmerAction({
-            titre: 'Modèle antérieur détecté',
-            message: _messageModeleAnterieur(detectionModele, 'remplacer', fichierZip && fichierZip.name),
-            texteConfirmer: 'Remplacer',
+            titre: fenetreModele.titre,
+            message: fenetreModele.message,
+            texteConfirmer: fenetreModele.texteConfirmer,
             variante: 'danger',
             preformate: true
         }))) {
@@ -979,6 +984,17 @@ async function chargerCodex(fichierZip) {
     // ni un espace à moitié remplacé. Avant ce point (fichier refusé, pré-vol, garde
     // de modèle antérieur), rien n'a bougé : elle le garde. `_ouvrirLeFichierChoisi`
     // adopte le fichier choisi, une fois l'ouverture complète.
+    //
+    // #1312 (décision de Grégoire, 18 déc. 2026) : ouvrir un codex pendant la démo QUITTE la démo
+    // d'office, sans question. Ici et pas plus tôt : un refus d'avant laisse la démo intacte. La
+    // sortie rend d'abord l'espace réel d'avant la démo ; le codex s'écrit ensuite par-dessus,
+    // comme hors de la démo. Sans elle, `demo-actif` restait posé sur l'appareil et la bande
+    // verte coiffait les données du fichier. Une sortie refusée (import de copies en cours, qui
+    // donne son avis) arrête l'ouverture avant toute écriture.
+    if (await _quitterLaDemoAvantDEcrire() === false) {
+        _masquerProgression();
+        throw new Error('Import annulé : ton espace de travail n\'a pas été modifié.');
+    }
     _fileHandle = null;
 
     // #1184 : les clés `_…` restent à l'appareil, sauf la marque des archives.
@@ -1167,42 +1183,38 @@ async function chargerCodex(fichierZip) {
         });
     }
 
-    // 5 ter. Purge de l'espace précédent (#336 Lot D — phase PREVIEW, 11 juin
-    // 2026). Ouvrir un codex = REMPLACEMENT : ce qui n'est pas dans le codex
-    // importé est un résidu de l'espace précédent (doublement Safari, constat
-    // iPad du 11 juin). AUCUNE suppression automatique tant que la preview
-    // n'est pas validée sur le terrain (critère de fin du plan #335/#336) —
-    // on planifie, on affiche, et Codex.purgerEspacePrecedent() exécute sur
-    // décision humaine. Périmètre strictement import complet : la fusion et
-    // la comparaison ne passent jamais ici.
-    try {
-        var clesStockage = await db.keys();
-        var blobIdsStockage = (typeof db.listBlobIds === 'function') ? await db.listBlobIds() : [];
-        // T2 : le codex ne porte plus le démo ; les fichiers du démo installé ne sont pas des résidus.
-        var listesDuDemoInstalle = {};
-        for (var ld = 0; ld < LISTES_DU_DEMO.length; ld++) {
-            listesDuDemoInstalle[LISTES_DU_DEMO[ld]] = await db.get(LISTES_DU_DEMO[ld], null);
+    // 5 ter. Purge de l'espace précédent (#336 Lot D ; exécutée d'office depuis #1313, décision
+    // de Grégoire du 18 déc. 2026). Ouvrir un codex = REMPLACEMENT : ce qui n'est pas dans le
+    // fichier ouvert est un résidu de l'espace d'avant (une évaluation, une image d'un autre
+    // codex restaient à l'appareil et gonflaient l'espace occupé). De juin à décembre, le plan
+    // n'était qu'affiché en console et exécuté à la main. Périmètre inchangé, celui de
+    // `_planifierPurgeEspace` : clés namespacées par trimestre et fichiers non référencés ;
+    // jamais les globales (bibliothèques, préférences), jamais la démo installée. Seulement
+    // après une ouverture COMPLÈTE et confirmée : quand une copie manque ou qu'une écriture
+    // n'a pas été relue, on ne retire rien (supposition S-A1). La fusion et la comparaison
+    // ne passent jamais ici.
+    var ouvertureIncomplete = (blobsEchecs.length + blobsRefusesMagic.length + blobsAbsentsDuZip.length) > 0;
+    if (!ouvertureIncomplete && ecartsPersistance.length === 0) {
+        try {
+            var clesStockage = await db.keys();
+            var blobIdsStockage = (typeof db.listBlobIds === 'function') ? await db.listBlobIds() : [];
+            // T2 : le codex ne porte plus le démo ; les fichiers du démo installé ne sont pas des résidus.
+            var listesDuDemoInstalle = {};
+            for (var ld = 0; ld < LISTES_DU_DEMO.length; ld++) {
+                listesDuDemoInstalle[LISTES_DU_DEMO[ld]] = await db.get(LISTES_DU_DEMO[ld], null);
+            }
+            var planPurge = _planifierPurgeEspace(donnees, clesStockage, blobIdsStockage, _idsDuDemo(listesDuDemoInstalle));
+            if (planPurge.clesOrphelines.length + planPurge.blobsOrphelins.length > 0) {
+                _majProgression(97, 'Retrait de ce que le fichier ne porte pas…');
+                await _executerPurgeEspace(planPurge);
+                await db.flush();
+            }
+            // Stock : le plan qu'une ouverture d'avant #1313 avait persisté pour la console.
+            await db.remove(CLE_PLAN_PURGE_AVANT_1313);
+        } catch (ePurge) {
+            // La purge ne doit jamais faire échouer une ouverture réussie.
+            console.warn('[Codex] #336 purge de l\'espace précédent impossible :', ePurge.message || ePurge);
         }
-        var planPurge = _planifierPurgeEspace(donnees, clesStockage, blobIdsStockage, _idsDuDemo(listesDuDemoInstalle));
-        _dernierPlanPurge = planPurge;
-        if (planPurge.clesOrphelines.length === 0 && planPurge.blobsOrphelins.length === 0) {
-            console.warn('[Codex] #336 purge (preview) : aucun orphelin — espace déjà propre.');
-            _dernierPlanPurge = null;
-            await db.remove(CLE_PLAN_PURGE);
-        } else {
-            // Persister AVANT le reload proposé par actionOuvrir : la console
-            // est effacée et la mémoire du module perdue — le plan est
-            // réaffiché au boot par _restaurerPlanPurge().
-            db.setSync(CLE_PLAN_PURGE, {
-                plan: planPurge,
-                date: new Date().toISOString(),
-                fichier: (fichierZip && fichierZip.name) || null
-            });
-            _afficherPlanPurge(planPurge, 'survivra au rechargement');
-        }
-    } catch (ePurge) {
-        // La preview ne doit jamais faire échouer un import réussi.
-        console.warn('[Codex] #336 preview de purge impossible :', ePurge.message || ePurge);
     }
 
     // 6. Mettre à jour l'état
@@ -1224,7 +1236,7 @@ async function chargerCodex(fichierZip) {
         blobsEchecs: blobsEchecs,
         blobsRefusesMagic: blobsRefusesMagic,
         blobsAbsentsDuZip: blobsAbsentsDuZip,
-        incomplet: (blobsEchecs.length + blobsRefusesMagic.length + blobsAbsentsDuZip.length) > 0,
+        incomplet: ouvertureIncomplete,
         dureeMs: duree
     };
 
@@ -2036,25 +2048,98 @@ function _detecterModeleAnterieur(donneesExternes, manifesteExterne) {
     };
 }
 
+var TITRE_MODELE_ANTERIEUR = 'Ce fichier ne parle pas des mêmes cours';
+var SESSIONS_EN_MOTS = { a: 'Automne', h: 'Hiver', e: 'Été' };
+
 /**
- * Message de la garde bloquante (#335 Lot A) — quoi / pourquoi / quoi faire.
- * @param {{suspects: Array, dateExterne: string|null}} detection
- * @param {string} verbe - 'remplacer' (import) ou 'fusionner avec' (fusion)
+ * #1314 — les noms que la garde montre à la place des identifiants : chaque cours par son sigle,
+ * sinon son titre ; chaque trimestre par son nom. Lus dans les cours et les trimestres du fichier
+ * ET de l'espace (le fichier d'abord : c'est lui qu'on ne connaît pas). Un service n'a pas de
+ * sigle, son nom en tient lieu (cadrage « Rencontres »).
+ * @param {Object} donneesExternes - les données du fichier
+ * @returns {{cours: Object<string, string>, trimestres: Object<string, string>}}
  */
-function _messageModeleAnterieur(detection, verbe, nomFichier) {
+function _nomsPourLaGarde(donneesExternes) {
+    var noms = { cours: {}, trimestres: {} };
+    var ext = donneesExternes || {};
+    function ranger(liste, sorte, nommer) {
+        (Array.isArray(liste) ? liste : []).forEach(function(x) {
+            if (!x || !x.id || noms[sorte][x.id]) return;
+            var nom = nommer(x);
+            if (nom) noms[sorte][x.id] = String(nom).trim();
+        });
+    }
+    function nomDuCours(c) { return c.codeCours || c.code || c.sigle || c.nomCours || c.titre || ''; }
+    function nomDuTrimestre(t) { return t.nom || ''; }
+    [ext.cours, ext.listeCours, db.getSync('cours', null), db.getSync('listeCours', null)]
+        .forEach(function(liste) { ranger(liste, 'cours', nomDuCours); });
+    [ext.trimestres, db.getSync('trimestres', null)]
+        .forEach(function(liste) { ranger(liste, 'trimestres', nomDuTrimestre); });
+    return noms;
+}
+
+/** #1314 — « Automne 2026 » : le nom du trimestre, sinon celui que dit sa clé (`a2026`) ; jamais la clé. */
+function _trimestreEnMots(tid, noms) {
+    if (noms && noms.trimestres && noms.trimestres[tid]) return noms.trimestres[tid];
+    var m = /^([aeh])(\d{4})$/.exec(String(tid));
+    return m ? SESSIONS_EN_MOTS[m[1]] + ' ' + m[2] : '';
+}
+
+/**
+ * #1314 — une liste de cours en mots : trois au plus, puis « et N autres ». Un cours dont ni le
+ * fichier ni l'espace ne disent le sigle ou le titre est compté, jamais montré par son identifiant.
+ */
+function _coursEnMots(ids, noms) {
+    var nommes = [];
+    var sansNom = 0;
+    ids.forEach(function(id) {
+        var nom = noms && noms.cours ? noms.cours[id] : '';
+        if (!nom) { sansNom++; return; }
+        if (nommes.indexOf(nom) === -1) nommes.push(nom);
+    });
+    if (sansNom > 0) nommes.push(sansNom === 1 ? 'un cours sans nom' : sansNom + ' cours sans nom');
+    if (nommes.length <= 3) return nommes.join(', ');
+    var reste = nommes.length - 3;
+    return nommes.slice(0, 3).join(', ') + ' et ' + reste + (reste === 1 ? ' autre' : ' autres');
+}
+
+/** #1314 — « 18 décembre 2026 » ; '' quand la date du fichier manque ou ne se lit pas. */
+function _dateEnToutesLettres(iso) {
+    var d = iso ? new Date(iso) : null;
+    if (!d || isNaN(d.getTime())) return '';
+    return window.dateEnLettres(d, { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/**
+ * La fenêtre de la garde (#335 Lot A), dans les mots validés par Grégoire le 20 déc. 2026
+ * (#1314) : ni identifiant de cours, ni clé de trimestre, ni rappel d'un incident. Fonction pure.
+ * @param {{suspects: Array, dateExterne: string|null}} detection
+ * @param {string} geste - 'remplacer' (ouverture) ou 'fusionner' (fusion)
+ * @param {string} [nomFichier]
+ * @param {{cours: Object, trimestres: Object}} [noms] - rendus par `_nomsPourLaGarde`
+ * @returns {{titre: string, message: string, texteConfirmer: string}}
+ */
+function _fenetreModeleAnterieur(detection, geste, nomFichier, noms) {
+    var date = _dateEnToutesLettres(detection.dateExterne);
+    var fichier = nomFichier
+        ? 'Fichier : « ' + nomFichier + ' »' + (date ? ', modifié le ' + date : '') + '.\n\n'
+        : (date ? 'Fichier modifié le ' + date + '.\n\n' : '');
     var lignes = detection.suspects.map(function(sus) {
-        var ext = sus.externes.slice(0, 2).join(', ') + (sus.externes.length > 2 ? '…' : '');
-        var loc = sus.locaux.slice(0, 2).join(', ') + (sus.locaux.length > 2 ? '…' : '');
-        return '• ' + sus.trimestre + ' : le codex référence « ' + ext +
-            ' » alors que ton espace actuel référence « ' + loc + ' »';
+        var trimestre = _trimestreEnMots(sus.trimestre, noms);
+        return (trimestre ? 'Pour ' + trimestre + ', ce' : 'Ce') + ' fichier porte ' + _coursEnMots(sus.externes, noms) +
+            ' ; ton espace porte ' + _coursEnMots(sus.locaux, noms) + '.';
     }).join('\n');
-    return (nomFichier ? 'Fichier : « ' + nomFichier + ' »\n\n' : '') +
-        'ATTENTION : ce codex semble porter un MODÈLE DE DONNÉES différent ' +
-        '(probablement antérieur) de ton espace de travail actuel.\n\n' + lignes +
-        (detection.dateExterne ? '\n\nDernière modification du codex : ' + detection.dateExterne : '') +
-        '\n\nContinuer va ' + verbe + ' ton espace avec cet ancien état — c\'est ' +
-        'exactement le scénario des incidents des 10-11 juin (productions « Non associé », ' +
-        'indices à zéro).\n\nContinuer quand même ?\n(Annuler = ne rien toucher)';
+    var fusion = geste === 'fusionner';
+    return {
+        titre: TITRE_MODELE_ANTERIEUR,
+        message: fichier + lignes + ' Aucun cours n\'est commun aux deux.\n\n' +
+            'Ce fichier vient peut-être d\'un autre appareil ou d\'une ancienne sauvegarde. ' +
+            (fusion
+                ? '« Fusionner » réunira deux espaces qui ne parlent pas des mêmes cours.'
+                : '« Remplacer » met son contenu à la place de ton espace : ce que ton espace porte et que le fichier n\'a pas sera retiré.') +
+            '\n\n« Annuler » ne touche à rien.',
+        texteConfirmer: fusion ? 'Fusionner' : 'Remplacer'
+    };
 }
 
 /**
@@ -2108,51 +2193,10 @@ async function _verifierEcritureTemoins(donnees, cibles) {
    PURGE DE L'ESPACE PRÉCÉDENT (#336 Lot D)
    =============================== */
 
-// Dernier plan de purge calculé par chargerCodex (phase PREVIEW).
-// Consommé par Codex.purgerEspacePrecedent() après vérification en console.
-// PERSISTÉ sous CLE_PLAN_PURGE : l'import propose un location.reload() qui
-// efface la console ET la mémoire du module (constat terrain Grégoire,
-// 11 juin 15h27) — le plan est donc réaffiché au boot suivant.
-var _dernierPlanPurge = null;
-var CLE_PLAN_PURGE = '_codex_planPurge336';
-
-/**
- * Affiche le plan de purge en console (preview #336) — même format à l'import
- * et au boot suivant le rechargement.
- * @param {{clesOrphelines: string[], blobsOrphelins: string[]}} plan
- * @param {string} [contexte] - ex. nom du fichier importé, date du calcul
- */
-function _afficherPlanPurge(plan, contexte) {
-    console.warn('[Codex] #336 purge (PREVIEW — rien n\'est supprimé' +
-        (contexte ? ' ; ' + contexte : '') + ') : ' +
-        plan.clesOrphelines.length + ' clé(s) orpheline(s), ' +
-        plan.blobsOrphelins.length + ' blob(s) orphelin(s) détecté(s).');
-    if (plan.clesOrphelines.length > 0) {
-        console.warn('[Codex] #336 clés orphelines : ' + plan.clesOrphelines.join(', '));
-    }
-    if (plan.blobsOrphelins.length > 0) {
-        console.warn('[Codex] #336 blobs orphelins (' + plan.blobsOrphelins.length + ') : ' +
-            plan.blobsOrphelins.slice(0, 20).join(', ') +
-            (plan.blobsOrphelins.length > 20 ? ', …' : ''));
-    }
-    console.warn('[Codex] #336 pour purger après vérification : Codex.purgerEspacePrecedent()');
-}
-
-/**
- * Recharge au boot le plan de purge persisté par le dernier import (#336) :
- * le réaffiche et réarme Codex.purgerEspacePrecedent(). Sans ça, le reload
- * post-import efface la preview avant qu'elle soit lisible.
- */
-function _restaurerPlanPurge() {
-    var stocke = db.getSync(CLE_PLAN_PURGE, null);
-    if (!stocke || !stocke.plan) return;
-    var plan = stocke.plan;
-    if (!Array.isArray(plan.clesOrphelines) || !Array.isArray(plan.blobsOrphelins)) return;
-    if (plan.clesOrphelines.length + plan.blobsOrphelins.length === 0) return;
-    _dernierPlanPurge = plan;
-    _afficherPlanPurge(plan, 'plan de l\'import du ' + (stocke.date || '?') +
-        (stocke.fichier ? ' — « ' + stocke.fichier + ' »' : ''));
-}
+// #1313 : jusqu'au 20 déc. 2026, le plan n'était qu'affiché en console, persisté sous cette clé
+// pour survivre au rechargement, et exécuté à la main. Il s'exécute maintenant à l'ouverture ;
+// la clé ne sert plus qu'à retirer ce qu'une ouverture d'avant a laissé.
+var CLE_PLAN_PURGE_AVANT_1313 = '_codex_planPurge336';
 
 /**
  * Planifie la purge de l'espace précédent après un import COMPLET (#336 Lot D).
@@ -2248,22 +2292,6 @@ async function _executerPurgeEspace(plan) {
         bilan.blobsSupprimes + ' blob(s) supprimé(s)' +
         (bilan.echecs.length ? ', ' + bilan.echecs.length + ' échec(s)' : '') + '.');
     return bilan;
-}
-
-/**
- * One-shot console (#336 Lot D, phase PREVIEW) : exécute le dernier plan de
- * purge affiché par chargerCodex, après vérification humaine de la liste.
- * Usage : Codex.purgerEspacePrecedent()
- */
-async function purgerEspacePrecedent() {
-    if (!_dernierPlanPurge) {
-        console.warn('[Codex] #336 : aucun plan de purge en attente — ouvre d\'abord un codex.');
-        return null;
-    }
-    var plan = _dernierPlanPurge;
-    _dernierPlanPurge = null;            // consommé : pas de double exécution
-    await db.remove(CLE_PLAN_PURGE);     // y compris après un rechargement
-    return _executerPurgeEspace(plan);
 }
 
 /* ===============================
@@ -4377,10 +4405,11 @@ async function actionFusionner() {
     var detectionModeleFusion = _detecterModeleAnterieur(externe.donnees, externe.manifeste || null);
     if (detectionModeleFusion) {
         _masquerProgression();
+        var fenetreModeleFusion = _fenetreModeleAnterieur(detectionModeleFusion, 'fusionner', fichier && fichier.name, _nomsPourLaGarde(externe.donnees));
         if (!(await uiDialogues.confirmerAction({
-            titre: 'Modèle antérieur détecté',
-            message: _messageModeleAnterieur(detectionModeleFusion, 'fusionner avec', fichier && fichier.name),
-            texteConfirmer: 'Fusionner quand même',
+            titre: fenetreModeleFusion.titre,
+            message: fenetreModeleFusion.message,
+            texteConfirmer: fenetreModeleFusion.texteConfirmer,
             variante: 'danger',
             preformate: true
         }))) {
@@ -5012,15 +5041,13 @@ window.Codex = {
     _familleDeLaCle: _familleDeLaCle,
     _verifierEcritureTemoins: _verifierEcritureTemoins,
     _detecterModeleAnterieur: _detecterModeleAnterieur,
+    _fenetreModeleAnterieur: _fenetreModeleAnterieur,
+    _nomsPourLaGarde: _nomsPourLaGarde,
     _planifierPurgeEspace: _planifierPurgeEspace,
     _executerPurgeEspace: _executerPurgeEspace,
-    _restaurerPlanPurge: _restaurerPlanPurge,
     // #614 — la fusion est une voie d'entrée de blobs vers le store `fichiers`
     // au même titre que `chargerCodex` : elle doit être testable directement.
     _fusionnerTravaux: _fusionnerTravaux,
-
-    // #336 Lot D (phase preview) : exécution manuelle du dernier plan de purge
-    purgerEspacePrecedent: purgerEspacePrecedent,
 
     // Sauvegarde multi-plateforme
     sauvegarder: sauvegarderVersDestination,

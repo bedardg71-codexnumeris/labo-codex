@@ -60,7 +60,7 @@ for (const [L, H] of TAILLES_A) {
         await ouvrirEspaceVide(page, L, H);
         await entrerDansLaDemo(page);
         // ↻ 14 déc. 2026 : la démo porte aussi le service d'orthopédagogie fictif (son groupe-cours, sans horaire).
-        expect(await groupesDeLEntete(page)).toEqual([['GC_DEMO', '601-101 · gr. 0demo'], ['GC_DEMO_STD', '601-998-DM · gr. 00003'], ['GC_DEMO_ORTHO', 'Orthopédagogie (démo) · gr. 00001']]);
+        expect(await groupesDeLEntete(page)).toEqual([['GC_DEMO', '601-101 · gr. 0demo'], ['GC_DEMO_STD', '601-998-DM · gr. 00003 · Par standards'], ['GC_DEMO_ORTHO', 'Orthopédagogie (démo) · gr. 00001']]);
         expect(await page.evaluate(() => ParcoursClasse.deuxiemeGroupe()), 'le troisième groupe n\'est pas le deuxième').toBe(null);
         expect(await page.evaluate(() => db.getSync('groupeCoursActif', null).id), 'la démo ouvre sur le premier groupe').toBe('GC_DEMO');
         await page.evaluate(() => desactiverModeDemo());
