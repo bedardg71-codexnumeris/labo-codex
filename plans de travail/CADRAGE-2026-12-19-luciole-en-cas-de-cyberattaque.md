@@ -1,0 +1,97 @@
+# Cadrage : Luciole en cas de cyberattaque (travailler sans réseau)
+
+19 décembre 2026, Opus. Demandé par Grégoire dans le fil « Vérifier le fonctionnement hors ligne ».
+Statut : **cadrage, rien de codé.** À trancher par Grégoire (questions Q1 à Q5 en fin de document).
+
+## Le besoin
+
+Déclencheur : Bloomberg, 18 déc. 2026, « University of Toronto tells staff to plan to work offline during cyberattacks » (article non lu : la page refuse la lecture automatique ; on se fie au titre).
+
+Reformulation retenue : pouvoir corriger, évaluer et consulter ses groupes avec Luciole pendant des jours sans réseau, ou sans pouvoir joindre l'hébergement de l'app.
+
+## Ce qui est établi (code de main a5f8f8c, 1.280.1)
+
+- **Aucun service worker ni manifeste.** ADR-003 (`docs/adr/003-mode-hors-ligne.md`) a écarté la PWA « au démarrage pour rester simple ».
+- `index.html` est servi en `max-age=0, must-revalidate`, et `js/`, `css/` en `immutable` pour un an (`netlify.toml`).
+- Conséquence : l'app tient hors ligne **tant que l'onglet reste en mémoire**. Tout rechargement redemande `index.html` au serveur. C'est le cas quand Grégoire recharge lui-même, quand l'Économiseur de mémoire de Chrome décharge l'onglet, ou quand iPadOS évince l'onglet en arrière-plan.
+- Les données (IndexedDB `MonitoragePedagogique`) restent sur l'appareil. Ce qui manque hors ligne, c'est l'app, pas les données.
+- **La copie locale (`file://`) marche** : tout le verdict WebKit (environ 2 266 essais) ouvre `index.html` en `file://` (`tests/playwright.config.js`). Une exception est connue : le décodage HEIC est impossible en `file://` (`js/heic-decodeur.js`, mesuré le 30 août). Le lecteur PDF a un secours par blob (`js/travaux-visionneuse.js`).
+- L'app pèse environ 27 Mo (js 21 Mo, libs 3,5 Mo, index.html 1,1 Mo, icônes 0,9 Mo).
+- La liste des fichiers de l'app existe déjà : c'est la liste blanche de `scripts/construire-publication.mjs`.
+- La CSP autorise un worker de même origine (`worker-src 'self' blob:`).
+
+## Faits documentés sur les navigateurs (sources, pas essayés ici)
+
+- Chrome décharge les onglets inactifs (Économiseur de mémoire) et les recharge au retour. Source : https://developer.chrome.com/blog/memory-and-energy-saver-mode
+- Safari sur Mac, app « Ajouter au Dock » : elle « ne partage ni historique, ni cookies, ni données de sites » avec Safari. Source : https://support.apple.com/104996
+- iPad, app ajoutée à l'écran d'accueil : elle a son propre stockage, séparé de Safari. Source : WebKit bug 181849.
+- WebKit (politique de stockage) : tout est « au mieux » par défaut. `navigator.storage.persist()` peut exclure une origine de l'éviction, et WebKit l'accorde plus volontiers à une app ouverte depuis l'écran d'accueil. Source : https://webkit.org/?p=14403
+- **Incertain** : la règle des 7 jours sans visite (WebKit, 2020) s'applique-t-elle encore à Safari en 2026 ? Le billet de 2023 cité ci-dessus n'en parle plus. Non tranché.
+
+## Trois scénarios, pas un
+
+| Scénario | Ce qui tombe | Luciole aujourd'hui |
+|---|---|---|
+| S1. Campus sans réseau, la maison va bien | Wi-Fi et systèmes de l'établissement | Tient si l'onglet a été ouvert avant et n'est pas rechargé |
+| S2. Plus aucun accès Internet pendant des jours | Tout le réseau | Même chose, mais fragile : un rechargement suffit à tout perdre de vue |
+| S3. Netlify ou Cloudflare injoignables | L'hébergement de Luciole | Ne se recharge plus, nulle part |
+
+Inférence : une cyberattaque contre un établissement touche ses systèmes (réseau, plateforme de cours), pas l'hébergement de Luciole, qui est ailleurs. S1 est donc le cas le plus probable.
+
+Hors de portée de Luciole : si la plateforme de cours de l'établissement tombe, les copies des élèves ne se téléchargent plus. Luciole n'y peut rien (voir Q5).
+
+## Les formes possibles
+
+### A. Service worker (dans l'app en ligne)
+Le worker range une copie de l'app dans le cache au premier chargement en ligne. Ensuite, quand l'onglet se recharge sans réseau, c'est lui qui sert l'app.
+- Couvre S1 et S2 sur Mac et iPad, dans Safari comme dans Chrome. Couvre S3 tant que le cache existe.
+- Les données ne bougent pas : même adresse, même stockage.
+- Points délicats :
+  1. *Version périmée.* On a déjà connu les « scripts périmés » de Safari. Stratégie : `index.html` réseau d'abord, cache en secours ; un cache par version, remplacé d'un bloc. Le bandeau de mise à jour (`version.json`) reste tel quel.
+  2. *Cloudflare Access.* Quand la session expire, le serveur renvoie la page de connexion. Le worker ne doit jamais la mettre en cache (réponses redirigées ou d'une autre origine refusées). Inférence, à essayer.
+  3. *Aperçus Netlify.* Chaque aperçu installerait son propre worker. C'est environ 27 Mo, à comparer aux 0,9 Go d'un codex (règle du 19 déc.).
+  4. *Première ouverture.* Il faut ouvrir l'app en ligne une fois après chaque version, avant de partir sans réseau.
+- Ampleur : un petit lot de code. Les tests à prévoir : la sentinelle de liste blanche, un essai sur le Mac réseau coupé, un essai sur iPad.
+
+### B. Copie locale (`file://`) : « Luciole sur ton disque »
+On télécharge un ZIP de l'app (le dossier `publication/`), puis on ouvre `index.html` depuis le Finder.
+- Couvre S1, S2 et S3 sur le Mac, sans aucun serveur. C'est la seule forme qui survit à S3 pour de bon.
+- Ne marche pas sur iPad : Safari iPadOS n'ouvre pas une app web depuis Fichiers.
+- Stockage séparé (origine `file://`). Il faut y ouvrir un codex, et en refaire un au retour.
+- Le HEIC ne se convertit pas. La détection de mise à jour est coupée en `file://` : la copie vieillit sans le dire (à afficher : « version du … »).
+- Ampleur : faible. Il faut un lien de téléchargement du ZIP (Nouvelles ou Aide) et une page d'aide « En cas de panne de réseau ».
+
+### C. App installée (Dock, écran d'accueil, Chrome)
+- Sans service worker, elle ne marche pas mieux hors ligne qu'un onglet. Elle est donc un complément de A, pas une solution en soi.
+- Dans Safari (Dock sur Mac, écran d'accueil sur iPad), le stockage est séparé : il faut y ouvrir un codex, et on se retrouve avec deux Luciole sur le même appareil. Dans Chrome, l'app installée partage les données du site.
+- Avantage possible sur iPad : WebKit accorde plus volontiers le stockage persistant à une app ouverte depuis l'écran d'accueil.
+- Il faudrait un manifeste (`manifest.webmanifest`).
+
+### D. App native (Tauri, Electron)
+- La plus autonome sur Mac, mais il faut signer et notariser (compte Apple Developer), et la chaîne de build est lourde. ADR-003 a écarté Electron, entre autres parce qu'il ne tourne pas sur iPad.
+- Sur iPad, il faudrait une vraie app iOS (App Store ou TestFlight). C'est hors de proportion.
+- Non recommandé maintenant.
+
+## Recommandation (à discuter)
+
+Deux couches, dans cet ordre :
+1. **A, le service worker**, pour la vie de tous les jours et le scénario S1 sur Mac et iPad, sans rien changer aux données.
+2. **B, la copie locale sur le Mac**, comme trousse de secours pour S3. Elle s'accompagne d'une consigne simple : garder un codex à jour sur le disque.
+
+C (le manifeste) pourra venir après A, si l'essai iPad montre un gain réel (stockage persistant). D, non.
+
+Critères mobilisés : couverture des trois scénarios, aucune perte ni dispersion des données, coût de code et de vérification, risque de version périmée.
+
+Biais possible de ce cadrage : il part de ce que le code fait déjà (`file://` testé) et favorise donc les solutions légères. Il ne s'appuie sur aucun essai réel hors ligne.
+
+## Questions à Grégoire
+
+- **Q1.** Sur quels appareils dois-tu pouvoir travailler pendant une crise : le Mac, l'iPad, ou les deux ?
+- **Q2.** Le scénario qui t'inquiète : S1 (campus), S2 (aucun réseau) ou S3 (hébergement) ?
+- **Q3.** Acceptes-tu une deuxième Luciole séparée (copie locale ou app de l'écran d'accueil), alimentée par un codex ?
+- **Q4.** Version visée pour A : la 1.281, ou une version à part ?
+- **Q5.** Les copies des élèves : d'où viennent-elles en temps normal ? Si c'est la plateforme de l'établissement, faut-il prévoir un autre chemin (courriel, clé USB, AirDrop) ? Luciole sait déjà importer depuis Fichiers.
+
+## Suite proposée
+
+Une fois Q1 à Q4 tranchées : rédiger la consigne de codage de A (Opus), coder (Fable), essayer réseau coupé sur le Mac, puis sur l'iPad, sur une version déjà en ligne. Pas d'essai d'ouverture de codex dans un aperçu Netlify sur l'iPad (règle du 19 déc.).
