@@ -2,8 +2,8 @@
 
 Écrit le 20 déc. 2026 vers 10 h 40 (Toronto) par le fil « Assembler la version 1.281.0 » (Opus). Réunion, release et Vitest faits dans le nuage ; le Mac joue le balayage et le verdict sous WebKit.
 
-Nouvelles : lignes 1 (PR 176), 2 (PR 180) et 3 (lot A) validées par Grégoire ; titre et lignes 4 à 8 PROPOSÉS, à valider dans le fil.
-Feu vert de mise en ligne : PAS ENCORE DONNÉ. La section « Lancement » est ajoutée seulement après un « oui » écrit de Grégoire.
+Nouvelles : titre et huit lignes VALIDÉS par Grégoire le 20 déc. (10 h 36-10 h 38, Toronto).
+Feu vert de mise en ligne : DONNÉ (voir « Lancement »).
 
 **Le verdict se joue AU PREMIER PLAN de la session, un demi-morceau à la fois, jamais en tâche de fond.** Deux redémarrages du Mac : avant le balayage, puis avant le verdict.
 
@@ -41,3 +41,7 @@ Conflits : seulement le jeton de `js/codex.js` dans index.html (lots A, B, « Fe
 
 6. MISE EN LIGNE, seulement si la section « Lancement » dit OUI et que le verdict est vert (aucun rouge hors base ni hors délégation) : `main` avance EN RAPIDE sur le sommet de la branche d'assemblage (`git push origin assemblage/1.281.0-2026-12-20:main`, jamais de force) ; vérifie que Netlify publie le déploiement de production de ce sha et que `version.json` servi dit 1.281.0 ; coche au BACKLOG #1312, #1313, #1314 et #1308 (livrés par la PR 179 ; #1183 est déjà coché) ; écris le RELAIS (`RELAIS.md`) et le rapport final sur `main`. Puis les demandes n° 172, 173, 176, 177, 178, 179, 180 et 181 : si GitHub ne les marque pas fusionnées, commentaire « réunie dans la 1.281.0 », puis les fermer. Retire l'arbre `../labo-codex-1.281.0` s'il est propre (`git worktree remove`, jamais `--force`). Un rouge hors délégation : RIEN ne part, rapport poussé, arrêt.
 ```
+
+## Lancement
+
+20 déc. 2026, 10 h 38 (Toronto) : Grégoire écrit « Oui, et feu vert pour la mise en ligne » (chat du projet), après avoir validé une à une les lignes des Nouvelles (ligne 6 « on la garde »). La section 6 s'applique. Build 1220-1036, Vitest 14 822 / 14 822. Chromium joué dans le nuage sur l'assemblage pour les bancs neufs (lot A, #1183, ortho deux types, tableau note chiffrée, bibliothèque 1158, autoévaluation-consignes) : 32 verts, 1 sauté, 0 rouge. Sommet de lancement : le commit qui ajoute cette section. Deux redémarrages du Mac : avant le balayage, puis avant le verdict (pousse le rapport du balayage et arrête-toi en le disant ; la reprise joue le verdict seul, sommet inchangé sauf bancs retouchés par la règle 18).
