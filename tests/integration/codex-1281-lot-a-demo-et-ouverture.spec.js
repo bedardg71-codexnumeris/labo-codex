@@ -22,8 +22,11 @@ import { ouvrirEspaceVide, peuplerUnTrimestreReel, enDemo, releve, ecarts } from
 // du Cadre (Automne 2026, 601-101-MQ, gr. 00001). Le codex B est le même fichier dont le cours a changé
 // d'identité et de sigle (601-102-MQ) : A et B ne portent aucun cours commun pour Automne 2026.
 //
-// CE QUE CE BANC NE JUGE PAS : WebKit (Safari, l'iPad), dû au verdict du Mac. Le sélecteur de fichiers de
-// Chrome est remplacé par une fausse poignée ; la case de Réglages › Données reçoit un vrai fichier.
+// CE QUE CE BANC NE JUGE PAS : le sélecteur de fichiers de Chrome est remplacé par une fausse poignée ; la
+// case de Réglages › Données reçoit un vrai fichier. Sous WebKit (balayage du Mac, 20 déc. 2026), les images de
+// #1313 vivent dans le sessionStorage : le WebKit éphémère de Playwright refuse un Blob dans IndexedDB
+// (« IndexedDB transaction error » au premier `stockerBlob`). Le chemin `travauxStockage` et la purge restent
+// les vrais ; le vrai magasin de Safari et de l'iPad n'est pas jugé ici.
 
 const SIGLE_A = '601-101-MQ';
 const SIGLE_B = '601-102-MQ';
@@ -72,6 +75,33 @@ async function ouvrirParLaCase(page, octets, nom) {
     await page.locator('#reglages-donnees [data-action="ouvrirModalImport"]').click();
     await expect(page.locator('#modalImport')).toBeVisible();
     await page.setInputFiles('#fichierImport', { name: nom, mimeType: 'application/zip', buffer: octets });
+}
+
+// Le magasin du banc du parcours 4 (parcours-4-recevoir-et-rendre-2026-11-09.spec.js), à l'identique : sous
+// WebKit seulement, posé avant le premier chargement, il survit au rechargement de la page.
+async function magasinDeCopiesDuBanc(page) {
+    if (page.context().browser().browserType().name() !== 'webkit') return;
+    await page.addInitScript(() => {
+        const CLE = '__banc_copies';
+        const lire = () => { try { return JSON.parse(sessionStorage.getItem(CLE) || '{}'); } catch (e) { return {}; } };
+        const ecrire = (o) => sessionStorage.setItem(CLE, JSON.stringify(o));
+        const brancher = (db) => {
+            db.storeBlob = async (enr) => {
+                const u = new Uint8Array(await enr.blob.arrayBuffer());
+                let bin = ''; for (let i = 0; i < u.length; i++) bin += String.fromCharCode(u[i]);
+                const o = lire(); o[enr.id] = Object.assign({}, enr, { blob: null, b64: btoa(bin), type: enr.blob.type }); ecrire(o);
+            };
+            db.getBlob = async (id) => {
+                const r = lire()[id]; if (!r) return null;
+                const bin = atob(r.b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+                const enr = Object.assign({}, r, { blob: new Blob([u], { type: r.type }) }); delete enr.b64; delete enr.type; return enr;
+            };
+            db.deleteBlob = async (id) => { const o = lire(); delete o[id]; ecrire(o); };
+            db.listBlobIds = async () => Object.keys(lire());
+        };
+        let interne;
+        Object.defineProperty(window, 'db', { configurable: true, get: () => interne, set: (v) => { interne = v; if (v) brancher(v); } });
+    });
 }
 
 const bouton = (page, nom) => page.getByRole('button', { name: nom, exact: true });
@@ -263,6 +293,8 @@ test.describe('#1314 · la fenêtre « Ce fichier ne parle pas des mêmes cours 
 });
 
 test.describe('#1313 · à « Remplacer », ce que le fichier ne porte pas est retiré', () => {
+    test.beforeEach(async ({ page }) => { await magasinDeCopiesDuBanc(page); });
+
     /** Les résidus d'un espace d'avant, et ce que la purge ne doit jamais toucher. */
     async function semer(page) {
         await page.evaluate(async (png) => {
