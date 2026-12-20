@@ -21,6 +21,23 @@
 
     var CHANGELOG = [
         {
+            // 1.281 (20 déc. 2026 : demandes n° 172, 173, 176 à 181 et la branche correctif/ferme-cet-onglet-toucher-a-cote, réunies à l'assemblage du 20 déc.)
+            // Lignes 1 (PR 176) et 2 (PR 180) validées par Grégoire le 20 déc. 2026 ; titre et lignes 3 à 8 PROPOSÉS par le fil « Assembler la version 1.281.0 », à valider.
+            version: '1.281',
+            couleur: 'vert',
+            titre: 'La note chiffrée au tableau de notation, deux types de codes en orthopédagogie',
+            items: [
+                'Tableau de notation&nbsp;: la bascule «&nbsp;Afficher&nbsp;: Niveau | Note chiffrée&nbsp;» montre la note chiffrée de chaque production, au dixième. Quand tu descends dans la liste, le haut des colonnes et le nom de l’étudiant·e restent visibles.',
+                'Orthopédagogie&nbsp;: un code peut maintenant être une erreur de langue ou un processus observé. Seules les erreurs entrent dans le rapport erreurs-mots&nbsp;; les processus sont comptés à part.',
+                'Ouvrir un codex&nbsp;: pendant la démo, ouvrir ou fusionner un codex quitte d’abord la démo. Avec «&nbsp;Remplacer&nbsp;», ce que l’appareil gardait d’un espace précédent et que le fichier ne porte pas est retiré. Si le fichier ne parle pas des mêmes cours que ton appareil, une fenêtre te le dit avant d’aller plus loin.',
+                'Fusionner deux codex&nbsp;: ta palette de tampons (ordre, couleurs, catégories masquées, raccourcis) se garde d’un bloc, d’un côté ou de l’autre. Un tampon que tu as créé d’un seul côté garde son texte et son dessin.',
+                'Tampons&nbsp;: dans la bibliothèque, un tampon que tu as créé se retire maintenant de ta palette, comme un tampon fourni. Utile pour éliminer un doublon.',
+                'PDF de rétroaction&nbsp;: les dessins de la légende des tampons sont peints à une taille fixe, pour ne plus sortir minuscules sur iPad.',
+                'Mode anonymisé&nbsp;: les noms scouts varient davantage (plusieurs qualités par lettre, plus d’animaux). Les noms déjà vus changent une fois.',
+                'Corrections&nbsp;: sous Chrome, l’aperçu du PDF d’une production ne s’arrête plus aux consignes et la flèche du parcours vers «&nbsp;Créer le cours&nbsp;» revient. Sur iPad, la fenêtre «&nbsp;Ferme cet onglet&nbsp;» ne se ferme plus quand tu touches à côté.'
+            ]
+        },
+        {
             // 1.280 (17 déc. 2026 : demandes n° 164 à 168, réunies à l'assemblage du 17 déc.)
             // Titre et cinq lignes proposés par le fil « Assembler la version 1.280.0 », validés par Grégoire le 17 déc. 2026 à 18 h 30 (Toronto), avec « étudiant·es » à la ligne 1.
             version: '1.280',
