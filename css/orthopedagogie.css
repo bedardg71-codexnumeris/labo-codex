@@ -816,9 +816,36 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 
 /* ---------- Lot 4 (10 déc. 2026) : la grille de codes, le relevé d'une copie, le rapport erreurs-mots ---------- */
 
-/* Une ligne de la grille : le rang, le code, le nom, la famille, « Retirer ». */
+/* Une ligne de la grille : le rang, le code, le nom, le type (20 déc. 2026), la famille, « Retirer ». */
 .ortho-code-ligne {
-    grid-template-columns: 70px 90px minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: 70px 90px minmax(0, 1.2fr) minmax(190px, 0.9fr) minmax(0, 1fr) auto;
+}
+
+/* Entre le téléphone et l'iPad à l'horizontale : le type et la famille passent sur une seconde rangée, pour que le menu dise son mot en entier. */
+@media (min-width: 641px) and (max-width: 1000px) {
+    .ortho-code-ligne {
+        grid-template-columns: 70px 90px minmax(0, 1fr) minmax(0, 1fr) auto;
+    }
+
+    .ortho-code-ligne .ortho-niveau-nom {
+        grid-column: 3 / 5;
+        grid-row: 1;
+    }
+
+    .ortho-code-ligne > .btn {
+        grid-column: 5;
+        grid-row: 1;
+    }
+
+    .ortho-code-ligne .ortho-code-type {
+        grid-column: 2 / 4;
+        grid-row: 2;
+    }
+
+    .ortho-code-ligne .ortho-code-famille {
+        grid-column: 4 / 6;
+        grid-row: 2;
+    }
 }
 
 /* Le code, lu d'un coup d'œil : une pastille à sa longueur (quatre caractères au plus), jamais un cercle qui rogne. */
@@ -856,6 +883,27 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     padding: 12px;
     border: 1px solid var(--bordure-claire);
     border-radius: 8px;
+}
+
+/* Deux types de codes (20 déc. 2026) : deux groupes titrés, chacun avec sa propre grille de comptes. */
+.ortho-comptes.ortho-comptes-deux {
+    display: block;
+}
+
+.ortho-comptes-groupe + .ortho-comptes-groupe {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--bordure-claire);
+}
+
+.ortho-comptes-groupe > .ortho-libelle-discret {
+    margin: 0 0 8px;
+}
+
+.ortho-comptes-grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 8px 16px;
 }
 
 .ortho-comptes > legend {
@@ -911,6 +959,12 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     text-align: left;
     vertical-align: baseline;
     overflow-wrap: anywhere;
+}
+
+/* Le compte (« 4 fois ») ne se coupe pas au milieu d'un mot sur un écran étroit (vu à 390 px, 20 déc. 2026). */
+.ortho-table-codes td:nth-child(3) {
+    white-space: nowrap;
+    overflow-wrap: normal;
 }
 
 .ortho-table-codes th {
@@ -977,6 +1031,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
         grid-template-columns: 90px minmax(0, 1fr);
     }
 
+    .ortho-code-ligne .ortho-code-type,
     .ortho-code-ligne .ortho-code-famille {
         grid-column: 1 / -1;
     }

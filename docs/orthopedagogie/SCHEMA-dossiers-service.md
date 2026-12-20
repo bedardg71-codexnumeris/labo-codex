@@ -231,7 +231,7 @@ entier sans trier ses champs : il les garde tels quels (vérifié par le banc, C
 
 | Champ du service | Type | Sens |
 |---|---|---|
-| `codes` | liste de `{ id (COD_…), code, nom, famille }` | La grille de codes, dans l'ordre posé. `code` : 4 caractères au plus, sans espace, unique sans égard à la casse. `famille` : facultative (`''`). |
+| `codes` | liste de `{ id (COD_…), code, nom, famille, type? }` | La grille de codes, dans l'ordre posé. `code` : 4 caractères au plus, sans espace, unique sans égard à la casse. `famille` : facultative (`''`). `type` (20 déc. 2026) : `'processus'` pour un processus observé ; **absent** pour une erreur de langue (le champ n'est jamais écrit pour une erreur : une grille d'avant ne change pas). Se lit par `DossiersService.typeDuCode(code)`. |
 | `seuilMotsParErreur` | entier, 1 à 1000 | Le seuil du diagnostic, en mots par erreur. Absent : 30. |
 | `releves` | liste de Relevé | Les copies relevées, tous dossiers confondus. On y ajoute ; rien ne s'efface. |
 
@@ -241,15 +241,21 @@ entier sans trier ses champs : il les garde tels quels (vérifié par le banc, C
   celle de la séance ; sans séance, `episodeId` est l'épisode en cours à l'inscription.
 - `mots` : entier, 1 ou plus. `comptes` : **chaque code de la grille du moment**, 0 compris,
   `{ codeId, code, nom, famille, nombre }` : lettres, nom et famille sont ceux du moment du relevé ; renommer un code ne
-  réécrit aucun relevé.
+  réécrit aucun relevé. Le **type** du code n'y est PAS rangé (20 déc. 2026) : il se lit dans la grille du moment.
 - `annulation` : `null`, ou `{ horodatage }` posé par « Annuler » ; le relevé reste, barré.
 
-**Un code compté** (au moins 1 dans un relevé, annulé compris) ne se retire pas et ne change pas de lettres ; son nom et
-sa famille, oui. La règle des niveaux de l'échelle.
+**Un code compté** (au moins 1 dans un relevé, annulé compris) ne se retire pas et ne change pas de lettres ; son nom,
+son type et sa famille, oui. La règle des niveaux de l'échelle.
 
 **Le diagnostic** (`DossiersService.diagnostic`, lecture pure) : le nombre de mots, le total des erreurs, `motsParErreur`
 (mots ÷ erreurs ; `null` sans erreur), le même rapport par code et par famille nommée, et le seuil rendu **à côté, jamais
 comparé**. Aucune note, aucun niveau, aucun pourcentage.
+
+**Deux types de codes (20 déc. 2026).** `diagnostic(releve, seuil, codes)` reçoit la grille du service : le total des
+erreurs, `motsParErreur`, `parCode` et `parFamille` ne comptent que les **erreurs de langue** ; les **processus
+observés** sont rendus à part (`processus : [{ codeId, code, nom, nombre }]`), sans rapport aux mots. Le type se lit dans
+la grille **du moment**, par `codeId` : retyper un code relit ses anciennes copies sans réécrire un seul relevé. Un code
+absent de la grille se lit comme une erreur. Banc : `tests/unit/ortho-deux-types-de-codes-2026-12-20.test.js`.
 
 **Ce qui voyage** : comme le reste de la clé (§ 5). Le partage et l'export de recherche ne la lisent pas.
 

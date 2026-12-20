@@ -224,7 +224,8 @@ describe('C5 · le diagnostic erreurs-mots, vérifié à la main', () => {
         const d = m.DS.diagnostic(r.releve, 30);
         expect(d.erreurs).toBe(0);
         expect(d.motsParErreur).toBeNull();
-        expect(Object.keys(d).sort()).toEqual(['erreurs', 'mots', 'motsParErreur', 'parCode', 'parFamille', 'seuil']);
+        // `processus` : deux types de codes (20 déc. 2026), banc ortho-deux-types-de-codes-2026-12-20.
+        expect(Object.keys(d).sort()).toEqual(['erreurs', 'mots', 'motsParErreur', 'parCode', 'parFamille', 'processus', 'seuil']);
     });
     it('les relevés du dossier, du plus récent au plus ancien, chacun avec son diagnostic au seuil du service', async () => {
         const m = monter();

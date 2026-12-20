@@ -147,7 +147,7 @@
             couleur: 'vert',
             titre: 'Un centre d’aide, et les codes d’une copie en orthopédagogie',
             items: [
-                'Orthopédagogie&nbsp;: un nouvel onglet «&nbsp;Codes&nbsp;», dans les réglages du service, sert à définir ses codes d’erreurs. Dans le dossier d’un élève, «&nbsp;Relever une copie&nbsp;» compte les erreurs par code et donne le rapport erreurs-mots à côté du seuil choisi.',
+                'Orthopédagogie&nbsp;: un nouvel onglet «&nbsp;Codes&nbsp;», dans les réglages du service, sert à définir ses codes. Dans le dossier d’un élève, «&nbsp;Relever une copie&nbsp;» compte chaque code posé et donne le rapport erreurs-mots à côté du seuil choisi.',
                 'Un service peut maintenant être un centre d’aide&nbsp;: le suivi de chaque élève s’y range par trimestre, tu y notes le cours d’où il vient et les besoins auxquels répond chaque intervention.',
                 'Copie non recevable&nbsp;: chaque pratique choisit de l’écarter ou de lui mettre 0. En hybride, une terminale non remise ou écartée compte pour zéro une fois les notes finales cochées.',
                 'Les jetons de délai et de reprise se comptent maintenant par trimestre et par cours.',

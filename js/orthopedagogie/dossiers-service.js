@@ -79,6 +79,11 @@
     const SEUIL_MAX = 1000;
     const MOTS_MAX = 100000;
     const COMPTE_MAX = 9999;
+    // Deux types de codes (20 déc. 2026) : une erreur de langue entre dans le rapport erreurs-mots, un processus observé
+    // est compté à part. Le champ `type` d'un code est ABSENT pour une erreur (les grilles d'avant n'en portent pas).
+    const TYPE_ERREUR = 'erreur';
+    const TYPE_PROCESSUS = 'processus';
+    const TYPES_DE_CODE = Object.freeze([TYPE_ERREUR, TYPE_PROCESSUS]);
     // Rencontre ponctuelle (14 déc. 2026)
     const LONGUEUR_NOM_RENCONTRE = 120;
 
@@ -127,7 +132,7 @@
         CODE_COPIE_LONG: (code) => `Le code « ${code} » est trop long : 4 caractères au plus.`,                               // T202
         CODE_COPIE_ESPACE: (code) => `Le code « ${code} » contient une espace : écris-le d'un seul tenant.`,                   // T203
         CODE_COPIE_DOUBLE: (code) => `Deux codes s'écrivent « ${code} » : chaque code doit être unique.`,                       // T204
-        CODE_COPIE_COMPTE: (code) => `Le code « ${code} » est déjà compté dans une copie : tu peux changer son nom ou sa famille, pas le retirer ni changer ses lettres.`,   // T205
+        CODE_COPIE_COMPTE: (code) => `Le code « ${code} » est déjà compté dans une copie : tu peux changer son nom, son type ou sa famille, pas le retirer ni changer ses lettres.`,   // T205, retouché le 20 déc. 2026 (« son type »)
         SEUIL: 'Le seuil s\'écrit en mots : un nombre entier, de 1 à 1000.',                                                  // T206
         SANS_CODES: 'Ta grille de codes est vide : monte-la d\'abord, à l\'écran « Codes ».',                                  // T207
         MOTS_COPIE: 'Écris le nombre de mots de la copie : un nombre entier, 1 ou plus.',                                     // T208
@@ -135,6 +140,8 @@
         CODE_COPIE_INCONNU: 'Un des codes comptés n\'est plus dans ta grille : ferme le relevé et rouvre-le.',                  // T210
         RELEVE_INTROUVABLE: 'Ce relevé est introuvable.',                                                                      // T211
         RELEVE_DEJA_ANNULE: 'Ce relevé est déjà annulé.',                                                                      // T212
+        // Deux types de codes (20 déc. 2026), PROPOSÉ : T254 (plans de travail/TEXTES-2026-12-20-ortho-deux-types-de-codes.md)
+        CODE_COPIE_TYPE: (code) => `Le code « ${code} » a un type inconnu : choisis « Erreur de langue » ou « Processus observé ».`,   // T254
         // Rencontre ponctuelle (14 déc. 2026), PROPOSÉS : R20 à R22 (plans de travail/TEXTES-2026-12-14-centre-d-aide-complet.md)
         RENCONTRE_INTROUVABLE: 'Cette rencontre est introuvable.',                                                             // R20
         RENCONTRE_DEJA_ANNULEE: 'Cette rencontre est déjà annulée.',                                                           // R21
@@ -809,6 +816,11 @@
         return (service && Array.isArray(service.codes)) ? service.codes.filter(c => c && c.id) : [];
     }
 
+    /** Le type d'un code de la grille : `processus` s'il le dit, `erreur` sinon (absent, vide, illisible). */
+    function typeDuCode(code) {
+        return (code && code.type === TYPE_PROCESSUS) ? TYPE_PROCESSUS : TYPE_ERREUR;
+    }
+
     /** Le seuil du service, en mots par erreur ; absent ou illisible : 30. */
     function seuilDuService(service) {
         const s = service ? Number(service.seuilMotsParErreur) : NaN;
@@ -848,13 +860,16 @@
             id: (l && l.id) ? String(l.id) : null,
             code: String(l && l.code != null ? l.code : '').trim(),
             nom: texte(l && l.nom, LONGUEUR_NOM_CODE),
-            famille: texte(l && l.famille, LONGUEUR_FAMILLE)
+            famille: texte(l && l.famille, LONGUEUR_FAMILLE),
+            // Le type tel que saisi (non corrigé : inconnu, il est refusé) ; absent ou vide : une erreur de langue.
+            type: (l && l.type != null && String(l.type).trim() !== '') ? String(l.type).trim() : TYPE_ERREUR
         })).filter(l => l.code !== '' || l.nom !== '' || l.famille !== '');
     }
 
     /**
      * Les codes à ranger, à partir des lignes saisies : chacun garde son identité (par `id`, sinon par ses lettres, sans
-     * égard à la casse), ou en reçoit une neuve.
+     * égard à la casse), ou en reçoit une neuve. Le champ `type` n'est écrit que pour un processus : une erreur de
+     * langue garde la forme d'avant (absent = erreur), et une grille où rien n'a changé se range telle quelle.
      */
     function codesDepuisSaisie(saisis, anciens) {
         const avant = Array.isArray(anciens) ? anciens.filter(c => c && c.id) : [];
@@ -864,15 +879,18 @@
             const parCode = parId || avant.find(c => !pris.has(c.id) && codeNorme(c.code) === codeNorme(l.code));
             const id = parCode ? parCode.id : idNeuf('COD_');
             pris.add(id);
-            return { id, code: l.code, nom: l.nom, famille: l.famille };
+            const range = { id, code: l.code, nom: l.nom, famille: l.famille };
+            if (l.type === TYPE_PROCESSUS) range.type = TYPE_PROCESSUS;
+            return range;
         });
     }
 
     /**
      * Les refus d'une grille de codes posée : une ligne sans lettres ou sans nom ; un code de plus de 4 caractères ; une
      * espace dans un code ; deux fois le même code (sans égard à la casse) ; un code déjà compté dans une copie qui disparaît
-     * ou change de lettres (ses comptes ne se reliraient plus). Une grille vide est permise.
-     * @param {Array<{id?, code, nom, famille?}>} saisis
+     * ou change de lettres (ses comptes ne se reliraient plus) ; un type qui n'est ni `erreur` ni `processus`. Une grille
+     * vide est permise. Un code déjà compté PEUT changer de type (S3, 20 déc. 2026) : ses copies se relisent alors autrement.
+     * @param {Array<{id?, code, nom, famille?, type?}>} saisis
      * @param {Object} [service] - pour les codes déjà comptés
      */
     function motifsRefusCodes(saisis, service) {
@@ -888,6 +906,8 @@
             if (vus.has(c)) return [MOTIFS.CODE_COPIE_DOUBLE(l.code)];
             vus.add(c);
         }
+        const typeInconnu = lignes.find(l => !TYPES_DE_CODE.includes(l.type));
+        if (typeInconnu) return [MOTIFS.CODE_COPIE_TYPE(typeInconnu.code)];
         if (service) {
             const anciens = codesDuService(service);
             const ranges = codesDepuisSaisie(saisis, anciens);
@@ -933,7 +953,8 @@
 
     /**
      * Un relevé neuf (la saisie déjà acceptée par `motifsRefusReleve`). Chaque code de la grille y paraît, 0 compris, avec
-     * ses lettres, son nom et sa famille DE CE MOMENT : renommer un code plus tard ne réécrit pas un relevé.
+     * ses lettres, son nom et sa famille DE CE MOMENT : renommer un code plus tard ne réécrit pas un relevé. Son TYPE n'y
+     * est pas rangé : il se lit dans la grille du moment, à l'affichage (voir `diagnostic`).
      */
     function releveNeuf(service, saisie, maintenant) {
         const q = saisie || {};
@@ -959,15 +980,27 @@
      * LE DIAGNOSTIC d'un relevé : le rapport erreurs-mots, en mots par erreur (« 1 erreur aux N mots »), au total, par
      * code, par famille nommée. `motsParErreur` est null quand il n'y a aucune erreur. Le seuil est rendu à côté, jamais
      * comparé : aucune note, aucun niveau, aucun pourcentage. Pure.
+     *
+     * DEUX TYPES DE CODES (20 déc. 2026, décision de Grégoire). `erreurs`, `motsParErreur`, `parCode` et `parFamille` ne
+     * comptent que les ERREURS DE LANGUE. Les PROCESSUS OBSERVÉS sont rendus à part (`processus`), comptés, sans rapport
+     * aux mots. Le type d'un code se lit dans `codes`, la grille DU MOMENT, par `codeId` : il n'est pas figé dans le
+     * relevé (retyper un code relit ses anciennes copies, sans rien réécrire). Un code absent de la grille, ou une grille
+     * non fournie : une erreur.
+     * @param {Object} releve
+     * @param {number} seuil
+     * @param {Array<{id, type?}>} [codes] - la grille du service (`codesDuService(service)`)
      */
-    function diagnostic(releve, seuil) {
+    function diagnostic(releve, seuil, codes) {
         const mots = Number(releve && releve.mots) || 0;
         const rapport = (n) => (n > 0 && mots > 0 ? mots / n : null);
         const comptes = (releve && Array.isArray(releve.comptes)) ? releve.comptes.filter(Boolean) : [];
-        const parCode = comptes.map(c => {
+        const idsProcessus = new Set((Array.isArray(codes) ? codes : []).filter(c => c && typeDuCode(c) === TYPE_PROCESSUS).map(c => String(c.id)));
+        const estProcessus = (c) => idsProcessus.has(String(c.codeId));
+        const parCode = comptes.filter(c => !estProcessus(c)).map(c => {
             const nombre = Number(c.nombre) || 0;
             return { codeId: c.codeId, code: c.code, nom: c.nom, famille: c.famille || '', nombre, motsParErreur: rapport(nombre) };
         });
+        const processus = comptes.filter(estProcessus).map(c => ({ codeId: c.codeId, code: c.code, nom: c.nom, nombre: Number(c.nombre) || 0 }));
         const familles = new Map();
         parCode.forEach(c => {
             const nom = String(c.famille || '').trim();
@@ -980,17 +1013,19 @@
         const erreurs = parCode.reduce((s, c) => s + c.nombre, 0);
         return {
             mots, erreurs, motsParErreur: rapport(erreurs), seuil: Number(seuil) || SEUIL_DEPART, parCode,
-            parFamille: Array.from(familles.values()).map(f => ({ famille: f.famille, nombre: f.nombre, motsParErreur: rapport(f.nombre) }))
+            parFamille: Array.from(familles.values()).map(f => ({ famille: f.famille, nombre: f.nombre, motsParErreur: rapport(f.nombre) })),
+            processus
         };
     }
 
-    /** Les relevés d'un dossier, du plus récent au plus ancien, chacun avec son diagnostic au seuil du service. Pure. */
+    /** Les relevés d'un dossier, du plus récent au plus ancien, chacun avec son diagnostic au seuil du service, lu avec les types de la grille du moment. Pure. */
     function relevesDuDossier(service, dossierId) {
         const seuil = seuilDuService(service);
+        const codes = codesDuService(service);
         // Même date et même moment d'écriture (une horloge figée, deux gestes dans la même milliseconde) : le dernier rangé d'abord.
         return relevesDuService(service).map((releve, rang) => ({ releve, rang })).filter(x => x.releve.dossierId === dossierId)
             .sort((a, b) => plusRecentDAbord(a.releve, b.releve) || b.rang - a.rang)
-            .map(({ releve }) => ({ releve, annule: !!releve.annulation, diagnostic: diagnostic(releve, seuil) }));
+            .map(({ releve }) => ({ releve, annule: !!releve.annulation, diagnostic: diagnostic(releve, seuil, codes) }));
     }
 
     /* ------------------------------------------------------------------ La correction d'un DA (fonction pure) */
@@ -1577,7 +1612,7 @@
         besoinsSaisis, besoinsDeLIntervention, enregistrerCoursEleve, poserCoursEleve,
         // Lot 4 (10 déc. 2026) : les codes d'une copie, le diagnostic erreurs-mots
         LONGUEUR_CODE_COPIE, LONGUEUR_NOM_CODE, LONGUEUR_FAMILLE, LONGUEUR_REMARQUE_RELEVE, SEUIL_DEPART, SEUIL_MAX, MOTS_MAX, COMPTE_MAX,
-        codesDuService, seuilDuService, seuilSaisi, relevesDuService, codesComptes, codesDepuisSaisie, motifsRefusCodes,
+        codesDuService, typeDuCode, TYPE_ERREUR, TYPE_PROCESSUS, seuilDuService, seuilSaisi, relevesDuService, codesComptes, codesDepuisSaisie, motifsRefusCodes,
         motifsRefusReleve, releveNeuf, diagnostic, relevesDuDossier,
         enregistrerCodes, releverCopie, annulerReleve,
         // Centre d'aide : la rencontre ponctuelle, sans dossier (14 déc. 2026)
