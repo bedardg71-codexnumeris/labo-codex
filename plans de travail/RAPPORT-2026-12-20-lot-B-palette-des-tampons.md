@@ -63,6 +63,6 @@ Le correctif tarit la source (les fusions à venir). Le stock n'est pas touché 
 
 ## 7. À l'assemblage
 
-- `index.html` : jeton de `js/codex.js` passé à `20261220b`. Le lot A touche aussi `js/codex.js` et ce jeton : conflit attendu sur cette ligne, à départager.
+- `index.html` : jeton de `js/codex.js` passé à `20261220c`. Le lot A touche aussi `js/codex.js` et ce jeton : conflit attendu sur cette ligne, à départager.
 - `BACKLOG.md` : #1183 coché sur la branche.
 - `docs/DATA-OWNERSHIP.md` non touché : les propriétaires des clés ne changent pas.
