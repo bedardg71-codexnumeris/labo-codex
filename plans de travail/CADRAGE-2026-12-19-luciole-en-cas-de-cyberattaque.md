@@ -60,6 +60,7 @@ On télécharge un ZIP de l'app (le dossier `publication/`), puis on ouvre `inde
 - Stockage séparé (origine `file://`). Il faut y ouvrir un codex, et en refaire un au retour.
 - Le HEIC ne se convertit pas. La détection de mise à jour est coupée en `file://` : la copie vieillit sans le dire (à afficher : « version du … »).
 - Ampleur : faible. Il faut un lien de téléchargement du ZIP (Nouvelles ou Aide) et une page d'aide « En cas de panne de réseau ».
+- Ajout du 20 déc. : sous Chrome et à l'export des tampons fournis, la copie locale a des trous mesurés. Voir « Constats du verdict sous Chrome » plus bas.
 
 ### C. App installée (Dock, écran d'accueil, Chrome)
 - Sans service worker, elle ne marche pas mieux hors ligne qu'un onglet. Elle est donc un complément de A, pas une solution en soi.
@@ -110,6 +111,35 @@ Ajouté par Fable le 20 décembre 2026, à la demande de Grégoire. Origine : l'
 
 **À trancher :** Q8 et Q9 ci-dessous. Rien n'est décidé.
 
+## Constats du verdict sous Chrome qui touchent le hors-ligne (ajout du 20 déc.)
+
+Ajouté par Fable le 20 décembre 2026, à la demande de Grégoire, pour que ce cadrage soit le document unique. Source : le verdict complet joué sous Chromium (main a5f8f8c, 1.280.1 ; Chromium de Playwright sous Linux, app ouverte en `file://`, 2 333 essais) et la lecture de ses 62 rouges. Détail essai par essai : `/mnt/project-files/verdict-chromium/TRI-2026-12-19-verdict-chromium.md` (fichiers du projet, hors dépôt).
+
+**Ce que ce verdict ne dit pas.** Il porte sur Chromium sous Linux, pas sur Chrome sous Windows ou ChromeOS. Il ouvre l'app en copie locale : il ne juge ni l'app servie en ligne, ni un service worker. Les essais remplacent le sélecteur de fichiers de Chrome par une doublure : le vrai sélecteur n'est jugé par aucun essai.
+
+### Sur la forme B (copie locale)
+
+- **Établi : le chargement ne bloque pas.** `index.html` charge 280 scripts classiques, sans module ES ni import dynamique. Sous Chromium en `file://`, 2 175 essais sur 2 333 passent d'emblée. La forme B n'est donc pas réservée à Safari.
+- **Établi : l'export annoté d'une copie portant un tampon fourni échoue en `file://`.** Les versions annotées (JPEG, PNG, PDF) ne sont pas produites : « Tainted canvases may not be exported ». L'app garde l'original dans l'archive et nomme l'échec. Servie en `http://localhost`, la même copie s'exporte. Ce n'est pas propre à Chrome : le commentaire de `tests/integration/copie-exportee-annotee-2026-11-25.spec.js` (l. 74-76) dit que l'export échoue aussi en `file://` au banc WebKit, et l'essai le contourne par une image personnalisée. Seuls les tampons fournis au dessin non repris sont en cause (chargés depuis `autocollants/`). Non joué : le bouton d'export du PDF d'une seule copie, qui dessine les tampons de la même façon.
+- **Établi : sous Chrome, le curseur du tampon lève une erreur non rattrapée** (`genererCurseurTampon`, `js/travaux-outils.js`, même cause). Le tampon se pose quand même.
+- **Établi pour deux icônes, inféré pour les autres : sous Chrome, des icônes en masque CSS ne se dessinent pas.** `styles.css` porte 34 règles `mask-image: url('icons/luciole/….svg')` pour 17 icônes (dont l'œil de la confidentialité, document, image, avertissement, information). Chrome bloque un masque chargé depuis un fichier quand la page vient du disque (console : « blocked by CORS policy », vu pour `confidentialite.svg` et `document.svg`). L'accueil n'en montre aucune.
+- **Conséquence pour la forme B.** Avant d'en faire une trousse de secours, deux correctifs : les tampons fournis (tout moteur) et les 17 icônes en masque (Chrome). Piste commune, non étudiée : livrer ces images en `data:` dans la copie locale, comme le fait déjà `js/materiel-copies-deux-rives.js` pour d'autres fichiers.
+
+### Sur la forme A (service worker) et sur l'app en ligne
+
+Le service worker sert l'app comme en ligne : les limites de `file://` ci-dessus ne le concernent pas. Deux constats valent en revanche en ligne sous Chrome, donc avant tout hors-ligne offert à d'autres systèmes :
+
+- **L'aperçu du PDF s'ouvre sur « Consignes » seulement** (établi sous Chromium, inféré en ligne). Depuis une production munie de sa grille mais sans cartouche, au premier usage, Safari ouvre sur « + Évaluation » et Chrome sur « Consignes ». Cause : `js/export-pdf.js` pose `selectCran.value = ''` (l. 3168, correctif de #512), puis `accorderSelecteurCran` (l. 2535) désactive des options avant de lire `select.value` ; Chromium resélectionne alors la première option active. Rien n'est perdu, le menu « Contenu » reste utilisable. Correctif petit, non fait.
+- **Une bande de 10 px retire de la largeur utile** (établi par mesure). `html { scrollbar-gutter: stable; }` et `* { scrollbar-width: thin; }` (`styles.css`, l. 991 et 26646) : à 1180 de fenêtre, `body` mesure 1170 sous Chromium, 1180 sous WebKit. Effet vu : dans un parcours, la bulle « Un cours » se place contre le bouton « Créer le cours » et la flèche vers ce bouton manque. Inférence : vaut pour Chrome sous Windows, Linux et ChromeOS (barres classiques), pas sous Mac ni iPad.
+
+### Sur le verdict lui-même
+
+- Le dépôt porte déjà `tests/playwright.chromium.config.js` (#456). Un verdict Chromium complet tient en environ 1 h 20 dans le nuage, à trois ouvriers, sans le Mac. Il exige `LANG=C.UTF-8` : sans réglage de langue, Chromium refuse un fichier dont le chemin porte un accent, et 12 essais rougissent à tort.
+- Sur les 62 rouges : 12 venaient de ce réglage, 28 sont des défauts d'essai (écrits pour les mesures et les gestes de WebKit), 8 sont déjà rouges sous WebKit, 13 montrent les comportements réels ci-dessus, 1 n'est pas établi.
+- À rejouer après la 1.281, qui change `js/codex.js`.
+
+**À trancher avec ce point :** Q10 ci-dessous.
+
 ## Recommandation (à discuter)
 
 0. **Le préalable ci-dessus**, quel que soit le reste.
@@ -149,6 +179,8 @@ Biais possible de ce cadrage : il part de ce que le code fait déjà (`file://` 
   - **Tranché le 20 déc. (Grégoire) : oui, par un premier pas.** Ajouter une ligne « Stockage protégé : oui ou non » dans l'encadré « Espace de stockage » qui existe déjà (Évaluations › Exporter). Elle sert d'abord de mesure sur les appareils de Grégoire, puis peut rester comme affichage discret. La suite (affichage plus visible, remède proposé en cas de refus) dépend de ce que la mesure montre. Les mots sont à valider par Grégoire. Pas encore codé.
 - **Q9.** (20 déc.) P2 : le rappel du codex doit-il suivre le travail non enregistré plutôt que la date ? Si oui, à partir de quel seuil ?
   - **Tranché le 20 déc. (Grégoire) : oui, en plus du rappel au calendrier, qui reste.** Une mention discrète du travail non enregistré (du genre « 12 copies évaluées depuis ton dernier codex ») à un endroit déjà regardé, sans fenêtre de plus. Mesuré (main a5f8f8c) : l'app sait déjà qu'il y a du travail non enregistré et depuis quand (`_etat.modificationsDepuis` et `_etat.derniereSauvegarde`, `js/codex.js`, affichés dans le menu Enregistrer) ; chaque évaluation porte une `dateModification` (`js/evaluation.js`, ligne 1881). Compter les évaluations modifiées depuis le dernier codex paraît donc simple (inférence, non essayé). Emplacement, seuil et mots à valider par Grégoire. Pas encore codé.
+
+- **Q10.** (20 déc.) Les défauts trouvés sous Chrome : où les corriger ? Proposition de Fable, à discuter : l'aperçu du PDF et la bande de 10 px dans une version ordinaire, avant le lot 2 (ils valent en ligne, hors-ligne ou pas) ; les tampons fournis et les icônes en masque dans le lot 3 (ils ne touchent que la copie locale). Non tranché.
 
 ## Suite proposée
 
