@@ -7,6 +7,18 @@
 
 ---
 
+## 20 DÉC. 2026, 17 H 10 (Claude Code) : **1.281.0 SUR `main` ET EN LIGNE (NEUF LOTS : UNE BRANCHE ET LES DEMANDES 172, 173, 176 À 181)** — verdict WebKit complet du Mac VERT sur `ca6ada598`, repris de zéro une fois
+
+Mandat : `plans de travail/MANDAT-2026-12-20-assemblage-1.281.0.md` (accord de Grégoire : « Oui, et feu vert pour la mise en ligne », fil du projet, 20 déc. 10 h 38). **Aucun travail en avance : `assemblage/1.281.0-2026-12-20` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-20-assemblage-1.281.0.md` (balayage, verdict, puis le FINAL en fin de fichier).
+
+- **Contenu** : « Ferme cet onglet » ne se ferme plus au toucher à côté (iPad) ; légende des tampons du PDF peinte à 256 px (PR 172) ; « Retirer de ma palette » (173) ; noms scouts plus variés (177) ; tableau de notation « Niveau | Note chiffrée » (176) ; orthopédagogie, deux types de codes (180) ; Chrome en ligne, aperçu PDF et départ de flèche reculé (181) ; #1183, palette des tampons à la fusion (178) ; lot A, démo et ouverture d'un codex, #1312, #1313, #1314, #1308 (179). Nouvelles validées par Grégoire (titre et huit lignes).
+- **Bancs** : Vitest 14 822 / 14 822. Balayage un à un : 175 bancs sur 175, 3 rouges connus, 2 neufs dans le banc du lot A levés par une retouche du banc. Verdict sur `ca6ada598`, code 0 : 2 284 essais, 2 229 verts, 32 au second essai, 23 rouges tous connus, 0 neuf, 67 sautés.
+- **Délégation (règle 18)** : trois cas 2, bancs seuls, aucun fichier servi changé depuis la release : `codex-1281-lot-a-demo-et-ouverture` (magasin de copies sous WebKit pour #1313 ; le relevé d'avant attend l'indice de la démo pour #1312) et `emojis-et-syntheses-papier` (#1244 : le témoin de la vignette peint à 256 px, comme la PR 172). Ce dernier était un rouge hors base au premier passage du verdict (21 demi-morceaux joués sur `36fa9374f`) : classé cas 2 par la session, dit à Grégoire à 14 h 15, sans objection avant la fin ; le verdict est reparti de zéro sur le sommet retouché.
+- **En ligne** : Netlify `6b2850c4898477eb30fbc4e5`, production, `commit_ref` `7c1f27e67`, `version.json` 1.281.0 (build 1220-1036) ; cinq fichiers servis comparés au commit, identiques.
+- **Reste** : le pari de la PR 172 (dessin minuscule dans le PDF exporté sur iPad) n'est jugé par aucun banc : à voir sur un iPad réel, comme « Ferme cet onglet ». Dans le banc du lot A, un essai bute parfois au premier essai dans le harnais `peuplerUnTrimestreReel` (création du cours en 5 s), vert au second : à regarder s'il rougit aux deux. `pratique-restee-en-denotation` (intermittent de la base) : rouge au verdict, vert au premier passage. Deux essais de la base verts cette fois (`carte-aide-materiel` I1, `nous-faisons-evaluer` à 1180 × 820) : base non touchée.
+
+---
+
 ## 18 DÉC. 2026, 16 H 40 (Claude Code) : **1.280.1 SUR `main` ET EN LIGNE (DEMANDE 170 SEULE)** — verdict WebKit complet du Mac VERT sur `b28c1c5ff`, au premier passage
 
 Mandat : `plans de travail/MANDAT-2026-12-18-assemblage-1.280.1.md` (accord de Grégoire : « feu vert. », fil du projet, 18 déc. 11 h 59). **Aucun travail en avance : `assemblage/1.280.1-2026-12-18` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-18-assemblage-1.280.1.md` (balayage, verdict, puis le FINAL en fin de fichier).

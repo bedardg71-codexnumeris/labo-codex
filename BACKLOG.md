@@ -300,7 +300,7 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 **À faire** : mesurer sur l'iPad ce que l'ouverture range en navigation privée (porte terrain), puis décider. Les mots du message sont lus par l'utilisateur : à Grégoire. D'ici là, l'onglet privé n'est pas un geste sûr pour un essai sur l'iPad (rapport du lot 3, § 9 groupe 1 et § 10 b, corrigés).
 
-### #1312 · La démo survit à l'ouverture d'un codex : la bande « Mode démonstration » reste, 25 novembre 2026 (vécu par Grégoire sur l'iPad, 9 h 34, aperçu n° 62 ; reproduit sous Chromium ; inscrit sur consigne de Cowork, midi, sans y toucher)
+### ✅ #1312 · La démo survit à l'ouverture d'un codex : la bande « Mode démonstration » reste, 25 novembre 2026 (vécu par Grégoire sur l'iPad, 9 h 34, aperçu n° 62 ; reproduit sous Chromium ; inscrit sur consigne de Cowork, midi, sans y toucher)
 
 **Symptôme** : la démo active, « Ouvrir un codex… » installe le fichier, mais la bande verte « Mode démonstration » reste alors que le groupe affiché est celui du fichier.
 
@@ -310,7 +310,9 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 **↻ 20 déc. 2026 : DÉCIDÉ par Grégoire (18 déc., 8 h 11) et FAIT sur `lot/1.281-a-demo-ouverture-codex` (PR en brouillon pour la 1.281, non fusionnée).** Ouvrir un codex pendant la démo quitte la démo d'office, sans question : après les confirmations, avant la première écriture (`_quitterLaDemoAvantDEcrire`, `js/codex.js`). Un refus d'avant laisse la démo intacte. Banc : `tests/integration/codex-1281-lot-a-demo-et-ouverture.spec.js` (menu, case de Réglages › Données, annulation à la garde). La fusion pendant la démo quitte aussi la démo d'office (décidé par Grégoire le 20 déc., 10 h 20) : l'espace se compare tel que la sortie le rendra, la démo est quittée avant la première écriture.
 
-### #1313 · Ouvrir un codex par-dessus des données laisse les clés que le fichier ne porte pas, 25 novembre 2026 (mesuré par la session du nuage sous Chromium ; inscrit sur consigne de Cowork, midi, sans y toucher)
+**✅ 20 déc. 2026, 17 h 05 : LIVRÉ dans la 1.281.0 (PR 179), sur `main` et en ligne** (verdict WebKit vert sur `ca6ada598`, Netlify `6b2850c4898477eb30fbc4e5`). Rapport : `plans de travail/RAPPORT-2026-12-20-assemblage-1.281.0.md`.
+
+### ✅ #1313 · Ouvrir un codex par-dessus des données laisse les clés que le fichier ne porte pas, 25 novembre 2026 (mesuré par la session du nuage sous Chromium ; inscrit sur consigne de Cowork, midi, sans y toucher)
 
 **Mesuré** : un fichier d'essai ouvert, puis un second par-dessus (« Remplacer »). Ce que le second porte remplace ce qui était là ; ce qu'il ne porte pas reste : une évaluation du premier, orpheline, et son image (sept images en base au lieu de six). Un remplacement clé par clé, pas un espace neuf.
 
@@ -320,7 +322,9 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 **↻ 20 déc. 2026 : DÉCIDÉ par Grégoire (18 déc., 8 h 11) et FAIT sur `lot/1.281-a-demo-ouverture-codex` (PR en brouillon pour la 1.281, non fusionnée).** À « Remplacer », après une ouverture complète, ce que le fichier ne porte pas est retiré d'office, dans le périmètre de #336 (clés d'un trimestre, fichiers non référencés ; jamais les globales ni la démo installée). Une ouverture incomplète ne retire rien. La commande de console et le plan gardé pour le rechargement sont retirés. **Source et stock** : la source est tarie ; un espace déjà mélangé le reste jusqu'à la prochaine ouverture d'un codex, qui le nettoie.
 
-### #1314 · La fenêtre « Modèle antérieur détecté » montre un texte d'atelier et des identifiants bruts, 25 novembre 2026 (rapporté par Cowork à midi, après l'essai de Grégoire sur l'iPad, aperçu n° 62 ; la fenêtre vue aussi par la session du nuage sous Chromium ; inscrit sur consigne, sans y toucher)
+**✅ 20 déc. 2026, 17 h 05 : LIVRÉ dans la 1.281.0 (PR 179), sur `main` et en ligne** (verdict WebKit vert sur `ca6ada598`, Netlify `6b2850c4898477eb30fbc4e5`). Rapport : `plans de travail/RAPPORT-2026-12-20-assemblage-1.281.0.md`.
+
+### ✅ #1314 · La fenêtre « Modèle antérieur détecté » montre un texte d'atelier et des identifiants bruts, 25 novembre 2026 (rapporté par Cowork à midi, après l'essai de Grégoire sur l'iPad, aperçu n° 62 ; la fenêtre vue aussi par la session du nuage sous Chromium ; inscrit sur consigne, sans y toucher)
 
 **Symptôme** : la fenêtre dit à l'utilisateur « c'est exactement le scénario des incidents des 10-11 juin (productions « Non associé », indices à zéro) » et cite des identifiants de cours bruts (`COURS_1794…`). Un texte écrit pour l'atelier, resté à l'écran : l'utilisateur ne connaît ni ces incidents ni ces identifiants.
 
@@ -329,6 +333,8 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 **À décider** : **les mots de cette fenêtre reviennent à Grégoire** (un texte que l'utilisateur lit, devant un geste qui remplace ses données). Quoi montrer à la place des identifiants est à trancher avec eux.
 
 **↻ 20 déc. 2026 : TEXTE VALIDÉ par Grégoire (« tel quel », 9 h 30) et FAIT sur `lot/1.281-a-demo-ouverture-codex` (PR en brouillon pour la 1.281, non fusionnée).** Titre « Ce fichier ne parle pas des mêmes cours » ; cours par leur sigle, sinon leur titre ; trimestre par son nom ; date en toutes lettres ; plus aucun identifiant ni rappel d'incident (`_fenetreModeleAnterieur`, `js/codex.js`). Variante de la fusion comprise.
+
+**✅ 20 déc. 2026, 17 h 05 : LIVRÉ dans la 1.281.0 (PR 179), sur `main` et en ligne** (verdict WebKit vert sur `ca6ada598`, Netlify `6b2850c4898477eb30fbc4e5`). Rapport : `plans de travail/RAPPORT-2026-12-20-assemblage-1.281.0.md`.
 
 ### #1307 · Sans copie importée, aucun chemin vers les réglages des tampons, 24 novembre 2026 (vécu par Grégoire sur l'iPad, aperçu n° 58 ; inscrit sur consigne de Cowork, 15 h 35, sans y toucher)
 
@@ -358,13 +364,15 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 **À faire** : l'éprouver sur l'iPad lui-même (porte terrain : le toucher, en plein écran et dans Safari) avant de corriger.
 
-### #1308 · Dans la démo, rien ne dit quel groupe est « Par standards », 24 novembre 2026 (vécu par Grégoire sur l'iPad, aperçu n° 58 ; inscrit sur consigne de Cowork, 15 h 35, sans y toucher)
+### ✅ #1308 · Dans la démo, rien ne dit quel groupe est « Par standards », 24 novembre 2026 (vécu par Grégoire sur l'iPad, aperçu n° 58 ; inscrit sur consigne de Cowork, 15 h 35, sans y toucher)
 
 **Symptôme** : dans la démo, le nom du groupe « 601-998-DM · gr. 00003 » ne dit pas que c'est le groupe « Par standards ». Grégoire a dû le demander pour essayer les tampons d'observation, qui ne se règlent que dans un groupe qui a une pratique par cibles.
 
 **À décider** : où le dire (le nom du groupe de la démo, ou un repère à l'écran). Ce sont des mots que l'utilisateur lit : à Grégoire.
 
 **↻ 20 déc. 2026 : DÉCIDÉ par Grégoire (9 h 44) et FAIT sur `lot/1.281-a-demo-ouverture-codex` (PR en brouillon pour la 1.281, non fusionnée).** Dans la démo seulement, le libellé du groupe dit sa pratique : « 601-998-DM · gr. 00003 · Par standards » (`_pratiqueDiteAuLibelleEnDemo`, `js/trimestre-v2-orchestre.js`).
+
+**✅ 20 déc. 2026, 17 h 05 : LIVRÉ dans la 1.281.0 (PR 179), sur `main` et en ligne** (verdict WebKit vert sur `ca6ada598`, Netlify `6b2850c4898477eb30fbc4e5`). Rapport : `plans de travail/RAPPORT-2026-12-20-assemblage-1.281.0.md`.
 
 ### #1304 · La case « Reporter les présences… » d'une intervention complétée ne compense aucune absence, 22 novembre 2026 (mesuré à l'écran par `claude/relaxed-feynman-0vcwct` ; inscrit sur consigne de Cowork, sans toucher ni la case ni la bulle 8 du parcours 7)
 

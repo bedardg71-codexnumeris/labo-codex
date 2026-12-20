@@ -134,8 +134,6 @@ Mémoire libre : 85 % au départ, 82 % à mi-course, 72 à 74 % à la fin.
 
 ## V5. Rouges : 23, tous connus
 
-Les 22 de la base de la 1.280.1 moins deux qui ont verdi, plus trois : le compte par banc.
-
 `accueil-epure` (pied de page), `aide-lot-2c-bis-1152`, `demo-deja-ouverte-troisieme-groupe` (2), `groupe-nomme-son-cours-872b`, `je-regarde-commentaires` (2), `je-regarde-lire-ta-classe` (2), `je-regarde-recevoir` (2), `lot-a-anonymisation-enregistre`, `nous-faisons-recevoir` (2), `palette-evaluation-compacte`, `parcours-8-commentaires`, `perspective-coins` (A2), `pied-de-page-et-assistance` (4), `profil-942-lecon-manquee` : 22, à `echecsConnus`.
 
 `pratique-restee-en-denotation-2026-12-04` : rouge aux deux essais, inscrit aux **intermittents de la base** (verte au premier passage, à 12 h 5x).
@@ -164,3 +162,13 @@ Aucun fichier servi ne change : `git diff 8e0a92c ca6ada598 --stat` ne porte que
 - **« Ferme cet onglet » au toucher à côté** (iPad) : jugé par Vitest seulement, comme à la 1.280.1.
 - **Le vrai magasin de copies de Safari** n'est pas celui des deux essais de #1313 (sessionStorage au banc) : la purge d'office retire bien ce que le banc lui présente, mais IndexedDB de Safari n'est pas éprouvé ici.
 - Les essais du harnais `peuplerUnTrimestreReel` qui butent au premier essai (§ V2) : à regarder s'ils rougissent un jour aux deux essais.
+
+---
+
+# FINAL, 20 déc. 2026, 17 h 10 (Toronto) : verdict WebKit VERT sur `ca6ada598`, 1.281.0 sur `main` et en ligne
+
+- **Verdict** : code 0 ; 2 284 essais, 2 229 verts, 32 au second essai, 23 rouges tous connus (22 à `echecsConnus`, 1 aux intermittents de la base), 0 neuf, 67 sautés. Trois retouches de bancs seuls (règle 18, cas 2 ; § V7).
+- **`main`** : avancé en rapide de `a5f8f8c4c` à `7c1f27e67` (17 h 03), jamais de force ; puis ce FINAL, le BACKLOG et le RELAIS.
+- **En ligne** : Netlify `6b2850c4898477eb30fbc4e5`, production, `commit_ref` `7c1f27e67`, publié à 17 h 04 ; `version.json` servi : 1.281.0 (build 1220-1036) ; cinq fichiers servis comparés au commit, identiques (`js/codex.js`, `js/synthese-retroaction-data.js`, `js/tableau-notation.js`, `index.html`, `js/changelog-data.js`). `app.codexnumeris.org` est derrière Cloudflare Access : lu par le permalien du déploiement.
+- **BACKLOG** : #1312, #1313, #1314 et #1308 cochés (PR 179).
+- **Reste** : § V8 (le pari de la PR 172 et « Ferme cet onglet » à voir sur un iPad réel) ; le classement du rouge #1244 en cas 2, décidé seul et dit à Grégoire à 14 h 15 (§ V3) : à corriger s'il le lit autrement.
