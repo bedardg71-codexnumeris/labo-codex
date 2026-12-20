@@ -2294,7 +2294,8 @@ async function purgerEspacePrecedent() {
  */
 
 // Ce qui règle l'affichage de CET appareil (mesuré le 29 oct. sur les codex du Mac et de
-// l'iPad) : vus, rappels, onglets, positions, la palette d'annotation, les accès aux dossiers.
+// l'iPad) : vus, rappels, onglets, positions, les accès aux dossiers. #1183 (20 déc. 2026) : les réglages de la
+// palette des tampons en sont sortis (REGLAGES_DE_LA_PALETTE) ; cette liste ne sert qu'à la fusion.
 var REGLAGES_DE_L_APPAREIL = [
     'backupProchainRappel', 'bienvenue_vu', 'tutoriel_demo_vu', 'nouveautes-beta-93-vue',
     'monitorage-version-vue', 'monitorage-build-vu', 'monitorage-bandeau-vu', 'manifeste-masque',
@@ -2303,13 +2304,117 @@ var REGLAGES_DE_L_APPAREIL = [
     'etudiantEnCours', 'exportPDF_derniersReglages', 'rythmeColonnesT1',
     'travaux-fond-canvas', 'travaux-palette-eval-droite-pos', 'travaux-palette-eval-gauche-pos',
     'planif-fond-canvas', 'planif-liens-contourner',
-    'elementsMasques', 'categoriesMasquees', 'categoriesTamponsRepliees', 'couleursCategories', 'ordreCategories', 'raccourcisAnnotation',
     'modeApplication', 'trimestreActif', 'groupeCoursActif', 'demo-chargees', 'demo-version-installee',
     'fsapi_persistance_handles',
     // Vue simple (10 nov. 2026) : la vue d'où le fichier a été enregistré. Elle sert au démarrage d'un appareil sans choix ;
     // une fusion ne l'importe pas et ne la met pas en conflit (relecture neuve).
     'vueDuFichier'
 ];
+
+/*
+ * #1183 (20 déc. 2026) — la palette des tampons est UN TOUT à la fusion. Avant : ses réglages d'affichage restaient
+ * à l'appareil, ses textes et ses retouches étaient deux données montrées chacune en entier ; prendre l'autre codex
+ * pour les textes seuls laissait des tampons sans texte, et, mesuré le 20 déc., le texte et le dessin d'un tampon à
+ * soi venu de l'autre codex se perdaient quel que soit le choix. Une seule rangée (CLE_DE_LA_PALETTE dans les choix)
+ * emporte les huit clés ensemble. À l'OUVERTURE d'un codex rien ne change : `_estCleDeLaPalette` n'est lue que par
+ * la fusion. Les définitions (`tamponsPersonnalises`, liste à `id`) restent fusionnées tampon par tampon.
+ */
+var REGLAGES_DE_LA_PALETTE = ['categoriesMasquees', 'elementsMasques', 'ordreCategories', 'couleursCategories',
+    'raccourcisAnnotation', 'categoriesTamponsRepliees'];
+// Par identifiant de tampon : la phrase, et la retouche (nom, dessin).
+var DONNEES_DE_LA_PALETTE = ['retroactionsObservations', 'personnalisationObservations'];
+var CLE_DE_LA_PALETTE = 'paletteDeTampons';
+// Ce par quoi deux palettes diffèrent, en mots d'utilisateur (une même expression pour deux clés n'est dite qu'une fois).
+var MOTS_DE_LA_PALETTE = {
+    categoriesMasquees: 'les tampons montrés', elementsMasques: 'les tampons montrés',
+    ordreCategories: 'l\'ordre des catégories', couleursCategories: 'les couleurs',
+    raccourcisAnnotation: 'les raccourcis', categoriesTamponsRepliees: 'les catégories repliées',
+    retroactionsObservations: 'les textes', personnalisationObservations: 'les noms et les dessins retouchés'
+};
+
+function _estCleDeLaPalette(nomCle) {
+    return REGLAGES_DE_LA_PALETTE.indexOf(nomCle) !== -1 || DONNEES_DE_LA_PALETTE.indexOf(nomCle) !== -1;
+}
+
+/** Rien de réglé : absente, null, liste ou objet vide (l'application remet une clé de palette à null pour dire « le défaut »). */
+function _estVide(v) {
+    return v === null || v === undefined || (typeof v === 'object' && Object.keys(v).length === 0);
+}
+
+/** Les identifiants des tampons à soi d'un codex (`tamponsPersonnalises`). */
+function _idsDesTamponsASoi(donnees, ids) {
+    (Array.isArray(donnees.tamponsPersonnalises) ? donnees.tamponsPersonnalises : []).forEach(function(t) {
+        if (_aUnId(t)) ids[t.id] = true;
+    });
+    return ids;
+}
+
+/**
+ * #1183 — une clé de la palette après la fusion (fonction pure). Le côté retenu donne la valeur ; pour un tampon À SOI
+ * que ce côté ne connaît pas, la phrase et la retouche de l'autre côté sont gardées : la fusion n'efface rien. Un
+ * tampon fourni suit le côté retenu (son entrée absente veut dire « le défaut »).
+ * @param {*} retenue - la valeur du côté retenu
+ * @param {*} autre - la valeur de l'autre côté
+ * @param {Object<string, boolean>} aSoi - les tampons à soi des deux codex
+ */
+function _valeurDeLaPalette(nomCle, retenue, autre, aSoi) {
+    if (DONNEES_DE_LA_PALETTE.indexOf(nomCle) === -1) return _estVide(retenue) ? null : retenue;
+    var base = _estObjetSimple(retenue) ? retenue : {};
+    var complete = null;
+    if (_estObjetSimple(autre)) {
+        Object.keys(autre).forEach(function(id) {
+            if (!aSoi[id] || _a(base, id)) return;
+            complete = complete || Object.assign({}, base);
+            complete[id] = autre[id];
+        });
+    }
+    var valeur = complete || base;
+    return Object.keys(valeur).length === 0 ? null : valeur;
+}
+
+/**
+ * #1183 — ce que la fusion ferait de la palette (fonction pure).
+ * @returns {{question: boolean, sens: 'local'|'externe', aSoi: Object, differe: string[], identiques: number,
+ *   aEcrire: {local: string[], externe: string[]}}}
+ *   `question` : les deux côtés ont réglé une palette et le choix change le résultat (une rangée) ; sinon `sens`
+ *   dit d'où elle vient sans question (un côté n'a rien réglé : l'autre est gardé, ou vient). `differe` : les clés
+ *   par lesquelles les deux résultats diffèrent. `aEcrire` : par côté retenu, les clés dont la valeur change ici.
+ */
+function _analyserLaPalette(local, externe) {
+    var aSoi = _idsDesTamponsASoi(externe, _idsDesTamponsASoi(local, {}));
+    var cles = REGLAGES_DE_LA_PALETTE.concat(DONNEES_DE_LA_PALETTE);
+    var siIci = {}, siLabas = {};
+    cles.forEach(function(c) {
+        siIci[c] = _jsonStable(_valeurDeLaPalette(c, local[c], externe[c], aSoi));
+        siLabas[c] = _jsonStable(_valeurDeLaPalette(c, externe[c], local[c], aSoi));
+    });
+    var differe = cles.filter(function(c) { return siIci[c] !== siLabas[c]; });
+    var change = function(resultat) {
+        return cles.filter(function(c) { return resultat[c] !== _jsonStable(_estVide(local[c]) ? null : local[c]); });
+    };
+    var rienIci = cles.every(function(c) { return _estVide(local[c]); });
+    var rienLabas = cles.every(function(c) { return _estVide(externe[c]); });
+    return {
+        question: differe.length > 0 && !rienIci && !rienLabas,
+        sens: (rienIci && !rienLabas) ? 'externe' : 'local',
+        aSoi: aSoi, differe: differe,
+        identiques: cles.filter(function(c) { return (c in local || c in externe) && differe.indexOf(c) === -1; }).length,
+        aEcrire: { local: change(siIci), externe: change(siLabas) }
+    };
+}
+
+/** #1183 — écrit dans `res` ce que la fusion ferait de la palette ; sa rangée, si elle pose une question. */
+function _poserLaPalette(res, local, externe) {
+    res.palette = _analyserLaPalette(local, externe);
+    res.identiques += res.palette.identiques;
+    if (res.palette.question) res.conflits.push({ cle: CLE_DE_LA_PALETTE });
+}
+
+/** #1183 — le côté dont la palette est retenue : le choix de la rangée, sinon le sens sans question. */
+function _coteDeLaPalette(analyse, choix) {
+    return analyse.palette.question ? (choix[CLE_DE_LA_PALETTE] === 'externe' ? 'externe' : 'local') : analyse.palette.sens;
+}
+
 
 // Les valeurs calculées (nues ou préfixées d'un trimestre).
 var CLES_CALCULEES = ['indicesCP', 'indicesAssiduite', 'indicesAssiduiteDetailles', 'indicesPatternsRaI'];
@@ -2436,9 +2541,11 @@ function _analyserFusion(local, externe, options) {
     var horsFusion = _partDuDemo(local).cles;
     var res = {
         identiques: 0, importees: [], ajouts: {}, parContenu: {}, conflits: [], vignettes: {},
-        versLaCorbeille: {}, calculees: [], appareil: [], auxArchives: 0
+        versLaCorbeille: {}, calculees: [], appareil: [], auxArchives: 0, palette: null
     };
-    var toutesLesCles = new Set(Object.keys(local).concat(Object.keys(externe)));
+    // #1183 : la palette des tampons d'un bloc, hors de la boucle des clés.
+    var toutesLesCles = new Set(Object.keys(local).concat(Object.keys(externe)).filter(function(c) { return !_estCleDeLaPalette(c); }));
+    _poserLaPalette(res, local, externe);
 
     for (var nomCle of toutesLesCles) {
         if (nomCle.startsWith('_codex_')) continue;
@@ -2569,6 +2676,11 @@ function _copiesPrisesDeLAutre(analyse, choix) {
  */
 function _valeurApresFusion(nomCle, lue, externe, analyse, choix, manquants) {
     manquants = manquants || {};
+    if (_estCleDeLaPalette(nomCle)) {
+        return _coteDeLaPalette(analyse, choix) === 'externe'
+            ? _valeurDeLaPalette(nomCle, externe[nomCle], lue, analyse.palette.aSoi)
+            : _valeurDeLaPalette(nomCle, lue, externe[nomCle], analyse.palette.aSoi);
+    }
     if (analyse.importees.indexOf(nomCle) !== -1) {
         return (lue === null || lue === undefined) ? externe[nomCle] : undefined;
     }
@@ -2627,7 +2739,10 @@ function _clesAEcrire(analyse, choix) {
     Object.keys(analyse.parContenu).forEach(function(c) { cles[c] = true; });
     Object.keys(analyse.vignettes).forEach(function(c) { cles[c] = true; });
     Object.keys(analyse.versLaCorbeille).forEach(function(c) { cles[c] = true; });
-    analyse.conflits.forEach(function(c) { if (choix[_cleDuConflit(c)] === 'externe') cles[c.cle] = true; });
+    analyse.conflits.forEach(function(c) {
+        if (c.cle !== CLE_DE_LA_PALETTE && choix[_cleDuConflit(c)] === 'externe') cles[c.cle] = true;
+    });
+    analyse.palette.aEcrire[_coteDeLaPalette(analyse, choix)].forEach(function(c) { cles[c] = true; });   // #1183
     return Object.keys(cles).sort(function(a, b) {
         var ca = _nomDeBase(a) === 'corbeilleFichiers' ? 0 : 1;
         var cb = _nomDeBase(b) === 'corbeilleFichiers' ? 0 : 1;
@@ -2686,6 +2801,8 @@ function _direCeQuiEntre(analyse, externe, choix) {
     Object.keys(analyse.ajouts).forEach(function(nomCle) { _compter(venues, nomCle, analyse.ajouts[nomCle].length); });
     Object.keys(analyse.parContenu).forEach(function(nomCle) { _compter(venues, nomCle, analyse.parContenu[nomCle].ajouts); });
     analyse.importees.forEach(function(nomCle) { _compterLaCleEntiere(venues, nomCle, externe[nomCle]); });
+    // #1183 : rien de réglé ici, la palette de l'autre codex vient entière, sans question.
+    if (!analyse.palette.question && analyse.palette.sens === 'externe') { venues.noms.push(_libelleDeLaCle(CLE_DE_LA_PALETTE)); venues.n += 1; }
     analyse.conflits.forEach(function(c) {
         if (choix[_cleDuConflit(c)] !== 'externe') return;
         if (c.id !== undefined) _compter(remplacees, c.cle, 1);
@@ -2725,8 +2842,12 @@ function _coteDeLaGrilleEnCours(v) {
 var LIBELLES_DES_CLES = {
     preferencesRythme: { nom: 'le rythme de travail', ou: 'Rythme de travail', unite: 'réglage',
         entrees: { dateObjectif: 'Date objectif (remise)', heureObjectif: 'Heure objectif (remise)' } },
-    retroactionsObservations: { nom: 'les textes de tes tampons', ou: 'Annotation › Tampons', unite: 'texte', entrees: _nomDuTampon },
-    personnalisationObservations: { nom: 'tes tampons personnalisés', ou: 'Annotation › Tampons', unite: 'tampon', entrees: _nomDuTampon },
+    // #1183 (20 déc. 2026) : la palette d'un bloc. Ses textes (`retroactionsObservations`) et ses retouches
+    // (`personnalisationObservations`) n'ont plus de rangée à eux ; « tes tampons personnalisés » nomme maintenant les
+    // définitions (`tamponsPersonnalises`, liste à `id`), dites « « tamponsPersonnalises » » jusque-là. Mots validés par
+    // Grégoire le 20 déc. 2026 (RAPPORT-2026-12-20-lot-B-palette-des-tampons.md, B-1 à B-6).
+    paletteDeTampons: { nom: 'ta palette de tampons', ou: 'Annotation › Tampons' },
+    tamponsPersonnalises: { nom: 'tes tampons personnalisés', ou: 'Annotation › Tampons', unite: 'tampon' },
     // Tampons d'observation, lot 1 (24 nov. 2026) : une DONNÉE, pas un réglage de l'appareil (elle n'est pas dans
     // REGLAGES_DE_L_APPAREIL). Mots acceptés par Grégoire le 24 nov. 2026 (TEXTES-2026-11-24-tampons-observation-lot-1.md).
     categoriesObservation: { nom: 'tes catégories de tampons d\'observation', ou: 'Annotation › Tampons', unite: 'catégorie' },
@@ -2925,9 +3046,29 @@ function _decrireLElement(c, local, externe) {
     };
 }
 
+/**
+ * #1183 — la rangée de la palette des tampons : ce qu'elle emporte (sous le titre), et, de chaque côté, ce par quoi
+ * les deux palettes diffèrent. Pas de date : une palette n'en porte pas.
+ */
+function _decrireLaPalette(local, externe) {
+    var mots = [];
+    _analyserLaPalette(local, externe).differe.forEach(function(c) {
+        if (mots.indexOf(MOTS_DE_LA_PALETTE[c]) === -1) mots.push(MOTS_DE_LA_PALETTE[c]);
+    });
+    var detail = mots.length ? 'Diffère par : ' + mots.join(', ') : '';
+    return {
+        titre: _majuscule(_libelleDeLaCle(CLE_DE_LA_PALETTE)),
+        qui: 'Les catégories et les tampons montrés, leur ordre, leurs couleurs, leurs raccourcis, leurs textes et leurs dessins : le tout ensemble.',
+        ici: { texte: 'La palette de cet appareil', detail: detail },
+        autre: { texte: 'La palette de l\'autre codex', detail: detail },
+        recente: null
+    };
+}
+
 /** #1186 — une rangée de la fenêtre : `cle` (celle des choix), son titre, et ses deux côtés. */
 function _decrireLeConflit(c, local, externe) {
-    var d = c.id === undefined ? _decrireLaCle(c.cle, local[c.cle], externe[c.cle]) : _decrireLElement(c, local, externe);
+    var d = c.cle === CLE_DE_LA_PALETTE ? _decrireLaPalette(local, externe)
+        : (c.id === undefined ? _decrireLaCle(c.cle, local[c.cle], externe[c.cle]) : _decrireLElement(c, local, externe));
     d.cle = _cleDuConflit(c);
     return d;
 }
