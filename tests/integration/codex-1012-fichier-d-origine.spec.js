@@ -188,7 +188,7 @@ async function ouvrirEnEntier(page, chemin, leJeu) {
 
 /** La garde de modèle antérieur, refusée : un refus d'avant toute écriture. */
 async function annulerALaGarde(page) {
-    await expect(page.getByText('Modèle antérieur détecté')).toBeVisible({ timeout: 30000 });
+    await expect(page.getByText('Ce fichier ne parle pas des mêmes cours', { exact: true })).toBeVisible({ timeout: 30000 });
     await page.getByRole('button', { name: 'Annuler', exact: true }).click();
     await expect.poll(async () => (await messages(page, 'info')).map((m) => m.titre), { timeout: 15000 })
         .toEqual(['Import annulé : ton espace de travail n\'a pas été modifié.']);
@@ -303,7 +303,7 @@ test.describe('#1012 — le fichier d\'origine n\'est tenu qu\'après une ouvert
             };
         }, CLE_PRODUCTIONS);
         await choisirParLeMenu(neuf.page, versFichier(fichiers.B), B.fichier);
-        await expect(neuf.page.getByText('Modèle antérieur détecté')).toBeVisible({ timeout: 30000 });
+        await expect(neuf.page.getByText('Ce fichier ne parle pas des mêmes cours', { exact: true })).toBeVisible({ timeout: 30000 });
         await neuf.page.getByRole('button', { name: 'Remplacer', exact: true }).click();
         await neuf.page.evaluate(() => window.__ouverture);
 
@@ -334,7 +334,7 @@ test.describe('#1012 — le fichier d\'origine n\'est tenu qu\'après une ouvert
             db.storeBlob = async () => { throw new DOMException('Quota du banc', 'QuotaExceededError'); };
         });
         await choisirParLeMenu(neuf.page, versFichier(fichiers.B), B.fichier);
-        await expect(neuf.page.getByText('Modèle antérieur détecté')).toBeVisible({ timeout: 30000 });
+        await expect(neuf.page.getByText('Ce fichier ne parle pas des mêmes cours', { exact: true })).toBeVisible({ timeout: 30000 });
         await neuf.page.getByRole('button', { name: 'Remplacer', exact: true }).click();
         await expect(neuf.page.getByText('Recharger la page pour appliquer les données ?')).toBeVisible({ timeout: 30000 });
         await boutonAnnuler(neuf.page).click();
@@ -358,7 +358,7 @@ test.describe('#1012 — le fichier d\'origine n\'est tenu qu\'après une ouvert
         expect(await mettreAJourLeCodex(neuf.page), 'témoin : A est tenu').toEqual(ECRIT_DANS_A);
 
         await choisirParLeMenu(neuf.page, versFichier(fichiers.B), B.fichier);
-        await expect(neuf.page.getByText('Modèle antérieur détecté')).toBeVisible({ timeout: 30000 });
+        await expect(neuf.page.getByText('Ce fichier ne parle pas des mêmes cours', { exact: true })).toBeVisible({ timeout: 30000 });
         await neuf.page.getByRole('button', { name: 'Remplacer', exact: true }).click();
         await expect(neuf.page.getByText('Codex chargé depuis « ' + B.fichier + ' »')).toBeVisible({ timeout: 30000 });
         await boutonAnnuler(neuf.page).click();
@@ -377,7 +377,7 @@ test.describe('#1012 — le fichier d\'origine n\'est tenu qu\'après une ouvert
         expect(await mettreAJourLeCodex(neuf.page), 'témoin : A est tenu').toEqual(ECRIT_DANS_A);
 
         await choisirParLaCase(neuf.page, fichiers.B);
-        await expect(neuf.page.getByText('Modèle antérieur détecté')).toBeVisible({ timeout: 30000 });
+        await expect(neuf.page.getByText('Ce fichier ne parle pas des mêmes cours', { exact: true })).toBeVisible({ timeout: 30000 });
         await neuf.page.getByRole('button', { name: 'Remplacer', exact: true }).click();
         await expect(neuf.page.getByText('Codex chargé depuis « ' + B.fichier + ' »')).toBeVisible({ timeout: 30000 });
         await boutonAnnuler(neuf.page).click();

@@ -79,6 +79,21 @@ function _libellePrincipalGroupeEntete(sigle, groupe, groupesCours) {
     return sigle ? `${sigle} · gr. ${groupe}` : `Groupe ${groupe}`;
 }
 
+/**
+ * #1308 (20 déc. 2026) — dans la démo seulement, le groupe dont la pratique est « Par standards » le dit dans son
+ * libellé : « 601-998-DM · gr. 00003 · Par standards ». Les trois groupes de la démo se ressemblaient (un sigle, un
+ * numéro) et rien ne disait lequel ouvrir pour voir cette pratique. Reconnu par la pratique du groupe (son type,
+ * « cibles »), pas par un identifiant du pack ; hors de la démo, aucun libellé ne change.
+ * @param {Object} gc - le groupe-cours
+ * @param {Array} pratiques - les pratiques du trimestre (`pratiquesConfigurables`)
+ * @returns {string} « Par standards », ou ''
+ */
+function _pratiqueDiteAuLibelleEnDemo(gc, pratiques) {
+    const pratique = (Array.isArray(pratiques) ? pratiques : []).find(p => p && gc && p.id === gc.pratiqueId);
+    const type = pratique ? (pratique.type || (pratique.configuration && pratique.configuration.type) || '') : '';
+    return type === 'cibles' ? 'Par standards' : '';
+}
+
 async function peuplerDropdownGroupeCoursActif() {
     const selectHeader = document.getElementById('selectGroupeCoursHeader');
     if (!selectHeader) return;
@@ -119,6 +134,7 @@ async function peuplerDropdownGroupeCoursActif() {
         const cleHoraires = cle('horaires');
         const horaires = db.getSync(cleHoraires, []);
         const gcActif = db.getSync('groupeCoursActif', null);
+        const pratiquesEnDemo = trimestreActif.isDemo ? db.getSync(cle('pratiquesConfigurables'), []) : null;   // #1308
 
         // 🆕 BETA 95.3 : Grouper les groupe-cours par coursId pour la section "Cours"
         const coursMap = new Map();
@@ -142,7 +158,8 @@ async function peuplerDropdownGroupeCoursActif() {
             const groupe = gc.groupeNum || '00001';
 
             // 🆕 FIX (9 jan 2026) : Libellé lisible même sans cours
-            const principal = _libellePrincipalGroupeEntete(sigle, groupe, tousGroupesCours);
+            const principal = joindre(_libellePrincipalGroupeEntete(sigle, groupe, tousGroupesCours),
+                pratiquesEnDemo ? _pratiqueDiteAuLibelleEnDemo(gc, pratiquesEnDemo) : '');
             const secondaire = joindre(horaireSansSession(hor.nom, session), session);
 
             const selected = gcActif && !gcActif.modeCours && gc.id === gcActif.id ? ' selected' : '';

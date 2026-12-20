@@ -8,7 +8,7 @@
    portent dans `donneesAlgorithmiques[<critère>]` le compte de la copie suivante, alors que la phrase
    du critère, son niveau et `noteFinale` portent le vrai (CLAUDE.md, « tarir n'est pas réparer »).
 
-   À LA CONSOLE de l'onglet, sur le modèle de `Codex.purgerEspacePrecedent()` :
+   À LA CONSOLE de l'onglet :
      await ComptesErreurs.verifier()                    → la liste ; n'écrit RIEN
      await ComptesErreurs.verifier({ reparer: true })   → réécrit les seules copies proposées
    ⛔ La réparation écrit dans ses données : elle ne tourne que sur l'accord de Grégoire, après

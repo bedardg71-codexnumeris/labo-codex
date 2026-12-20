@@ -128,17 +128,87 @@ describe('#335 A · câblage des gardes (sentinelle statique)', () => {
         expect(idxGarde).toBeLessThan(idxAnalyse);
     });
 
-    it('le message nomme le scénario et offre le choix', () => {
-        expect(src).toMatch(/MODÈLE DE DONNÉES différent/);
-        expect(src).toMatch(/Continuer quand même \?/);
-    });
-
     it('les modales nomment le fichier source (demande Grégoire, 11 juin)', () => {
         // Garde import : nom passé depuis fichierZip ; garde fusion : depuis fichier.
-        expect(src).toMatch(/_messageModeleAnterieur\(detectionModele, 'remplacer', fichierZip && fichierZip\.name\)/);
-        expect(src).toMatch(/_messageModeleAnterieur\(detectionModeleFusion, 'fusionner avec', fichier && fichier\.name\)/);
+        expect(src).toMatch(/_fenetreModeleAnterieur\(detectionModele, 'remplacer', fichierZip && fichierZip\.name, /);
+        expect(src).toMatch(/_fenetreModeleAnterieur\(detectionModeleFusion, 'fusionner', fichier && fichier\.name, /);
         // Confirm final d'ouverture : « Codex chargé depuis "…" »
         expect(src).toMatch(/Codex chargé depuis/);
+    });
+
+});
+
+// #1314 (texte validé par Grégoire le 20 déc. 2026) — la fenêtre de la garde, dans des mots qu'un·e
+// enseignant·e lit : les cours par leur sigle, sinon leur titre ; le trimestre par son nom ; la date
+// en toutes lettres ; ni identifiant interne, ni majuscules d'alarme, ni rappel d'un incident.
+describe('#1314 · la fenêtre « Ce fichier ne parle pas des mêmes cours »', () => {
+
+    const DETECTION = {
+        suspects: [{ trimestre: 'a2026', externes: ['COURS-1', 'COURS-2'], locaux: ['COURS-3'] }],
+        dateExterne: '2026-12-18T15:04:05.000Z'
+    };
+    const NOMS = {
+        cours: { 'COURS-1': '601-101-MQ', 'COURS-2': '601-102-MQ', 'COURS-3': '601-103-MQ' },
+        trimestres: { a2026: 'Automne 2026' }
+    };
+
+    it('ouverture : le texte validé, mot pour mot', () => {
+        const f = Codex._fenetreModeleAnterieur(DETECTION, 'remplacer', 'mon-codex.zip', NOMS);
+        expect(f.titre).toBe('Ce fichier ne parle pas des mêmes cours');
+        expect(f.texteConfirmer).toBe('Remplacer');
+        expect(f.message).toBe(
+            'Fichier : « mon-codex.zip », modifié le 18 décembre 2026.\n\n' +
+            'Pour Automne 2026, ce fichier porte 601-101-MQ, 601-102-MQ ; ton espace porte 601-103-MQ. ' +
+            'Aucun cours n\'est commun aux deux.\n\n' +
+            'Ce fichier vient peut-être d\'un autre appareil ou d\'une ancienne sauvegarde. ' +
+            '« Remplacer » met son contenu à la place de ton espace : ce que ton espace porte et que le fichier n\'a pas sera retiré.\n\n' +
+            '« Annuler » ne touche à rien.');
+    });
+
+    it('fusion : la phrase du milieu et le bouton changent, rien d\'autre', () => {
+        const ouverture = Codex._fenetreModeleAnterieur(DETECTION, 'remplacer', 'mon-codex.zip', NOMS);
+        const fusion = Codex._fenetreModeleAnterieur(DETECTION, 'fusionner', 'mon-codex.zip', NOMS);
+        expect(fusion.titre).toBe(ouverture.titre);
+        expect(fusion.texteConfirmer).toBe('Fusionner');
+        expect(fusion.message).toBe(ouverture.message.replace(
+            '« Remplacer » met son contenu à la place de ton espace : ce que ton espace porte et que le fichier n\'a pas sera retiré.',
+            '« Fusionner » réunira deux espaces qui ne parlent pas des mêmes cours.'));
+    });
+
+    it('aucun identifiant interne : un cours sans sigle ni titre est compté, jamais montré', () => {
+        const f = Codex._fenetreModeleAnterieur({
+            suspects: [{ trimestre: 'h2026', externes: ['COURS1766455789356'], locaux: ['h2026-601-101-MQ-00001', 'X9', 'X8'] }],
+            dateExterne: null
+        }, 'remplacer', 'vieux.zip', { cours: { 'h2026-601-101-MQ-00001': '601-101-MQ' }, trimestres: {} });
+        expect(f.message).not.toMatch(/COURS1766455789356|h2026|X9|X8/);
+        expect(f.message).toContain('Fichier : « vieux.zip ».\n\n');
+        expect(f.message).toContain('Pour Hiver 2026, ce fichier porte un cours sans nom ; ton espace porte 601-101-MQ, 2 cours sans nom.');
+    });
+
+    it('plus de trois cours : « et N autres »', () => {
+        const noms = { cours: { a: 'A', b: 'B', c: 'C', d: 'D', e: 'E' }, trimestres: {} };
+        const f = (ext) => Codex._fenetreModeleAnterieur(
+            { suspects: [{ trimestre: 'e2027', externes: ext, locaux: ['a'] }], dateExterne: null }, 'remplacer', '', noms).message;
+        expect(f(['b', 'c', 'd'])).toContain('Pour Été 2027, ce fichier porte B, C, D ; ton espace porte A.');
+        expect(f(['b', 'c', 'd', 'e'])).toContain('ce fichier porte B, C, D et 1 autre ;');
+        expect(f(['a', 'b', 'c', 'd', 'e'])).toContain('ce fichier porte A, B, C et 2 autres ;');
+    });
+
+    it('les noms se lisent dans le fichier ET dans l\'espace : sigle d\'abord, titre sinon', () => {
+        local.cours = [{ id: 'h2026-601-101-MQ-00001', codeCours: '601-101-MQ', titre: 'Écriture et littérature' }];
+        local.trimestres = [{ id: 'h2026', nom: 'Hiver 2026' }];
+        const noms = Codex._nomsPourLaGarde({
+            cours: [{ id: 'C-EXT', titre: 'Littérature québécoise' }],
+            listeCours: [{ id: 'C-EXT-2', sigle: '601-103-MQ' }],
+            trimestres: [{ id: 'h2026', nom: 'Hiver 2026 (fichier)' }]
+        });
+        expect(noms.cours).toEqual({ 'C-EXT': 'Littérature québécoise', 'C-EXT-2': '601-103-MQ', 'h2026-601-101-MQ-00001': '601-101-MQ' });
+        expect(noms.trimestres).toEqual({ h2026: 'Hiver 2026 (fichier)' });
+    });
+
+    it('les anciens mots sont partis', () => {
+        const src = readFileSync(path.join(racine, 'js/codex.js'), 'utf8');
+        expect(src).not.toMatch(/Modèle antérieur détecté|MODÈLE DE DONNÉES|exactement le scénario des incidents|Fusionner quand même/);
     });
 
 });

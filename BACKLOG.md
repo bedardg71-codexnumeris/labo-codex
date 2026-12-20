@@ -276,17 +276,21 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 **Les voies écrites avant la décision** : (1) laisser tel quel ; (2) lire comme « non choisi » un nom ou une phrase rangés qui sont, mot pour mot, l'ancien texte fourni (une lecture, sans rien écrire ; mais ses copies déjà tamponnées « Ouverture » se liraient alors « Déduction », dont le sens n'est pas le même) ; (3) le lui proposer à l'écran. **Inconnu** : combien d'espaces sont dans ce cas, dont le sien ; se mesure sur son fichier, pas ici.
 
-### #1316 · « Opérations » n'entre dans la palette d'Annoter que si la préférence « Observation des actions » est allumée, 25 novembre 2026 (mesuré par `lot/parcours-9-tampons`, sans y toucher)
+### ✅ #1316 · « Opérations » n'entre dans la palette d'Annoter que si la préférence « Observation des actions » est allumée, 25 novembre 2026 (mesuré par `lot/parcours-9-tampons`, sans y toucher)
 
 **Mesuré** (`tests/integration/jeu-fourni-operations-2026-11-25.spec.js`, essai de la palette) : dans un espace neuf, la palette « Tampons » d'Annoter ne montre pas la catégorie `action` : `genererContenuTampons` (`js/travaux-outils.js`) la retire tant que la préférence `activerActionsRLO` n'est pas allumée, et elle est éteinte par défaut (`js/preferences.js`). La fenêtre « Tampons et rétroactions » et l'écran « Observer », eux, la montrent. Depuis le lot, Incertain, Incomplet et Inexact sont sous « Observations » : ils paraissent dans la palette SANS la préférence, alors qu'ils en dépendaient.
 
 **À décider** : le jeu fourni « à tout le monde » doit-il paraître dans la palette sans cette préférence ? Lié à #1317 (la préférence porte aussi le profil « Gestes cognitifs »).
 
-### #1317 · Le profil « Gestes cognitifs », son graphique, le glossaire et l'export de recherche reposent encore sur Repérage / Liaison / Ouverture, 25 novembre 2026 (inventorié par `lot/parcours-9-tampons`, sans y toucher)
+**↻ 20 déc. 2026 : FAIT, cochée (1.281, lot A).** La préférence « Observation des actions » (`activerActionsRLO`) a été retirée au lot A de la 1.275 (14 déc. 2026), avec le profil « Gestes cognitifs » : plus rien ne conditionne la palette à cette préférence (commentaire de `js/preferences.js`, vers la ligne 57). Une valeur déjà rangée chez quelqu'un reste en place, sans lecteur.
+
+### ✅ #1317 · Le profil « Gestes cognitifs », son graphique, le glossaire et l'export de recherche reposent encore sur Repérage / Liaison / Ouverture, 25 novembre 2026 (inventorié par `lot/parcours-9-tampons`, sans y toucher)
 
 **Lu** (inventaire au rapport du lot, § 5) : `js/actions-rlo.js` compte six identifiants en deux familles (trois « gestes cognitifs », trois « gestes en difficulté ») ; `js/profil-etudiant-diagnostics.js` et `js/graphiques-progression.js` les affichent sous « Repérage », « Liaison », « Ouverture » ; `js/trimestres.js` les exporte (`gestes_cognitifs`, `gestes_en_difficulte`, `ratios_cognitifs`) ; le glossaire (`js/accompagnement-contenu-terme.js`, entrées ACO, RLO, Profil ACO), deux infobulles et la carte de la préférence (`index.html`, « Observation des actions ») les définissent. Les comptes ne changent pas (ils se font par identifiant, pas par catégorie), mais les trois tampons neufs ne sont comptés nulle part, les libellés ne sont plus ceux des tampons, et les deux familles ne sont plus les catégories.
 
 **À décider (pédagogie : ce que ce profil mesure)** : le modèle de ce profil avec six opérations, et ses mots. Tout cela est derrière la préférence « Observation des actions », éteinte par défaut.
+
+**↻ 20 déc. 2026 : FAIT, cochée (1.281, lot A).** Le profil « Gestes cognitifs » et son graphique ont été retirés au lot A de la 1.275 (14 déc. 2026), remplacés par les traces d'apprentissage (commentaire de `js/graphiques-progression.js`, vers la ligne 3178 ; `js/traces-apprentissage.js`). La question « le modèle de ce profil avec six opérations » n'a plus d'objet.
 
 ### #1311 · Sous Safari sur l'iPad, en navigation privée, les images d'un codex ouvert ne sont pas rangées, et le message ne dit pas pourquoi, 25 novembre 2026 (vécu par Grégoire sur l'iPad, 10 h 59, aperçu n° 62 ; inscrit sur consigne de Cowork, midi, sans y toucher)
 
@@ -304,6 +308,8 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 **À décider** : ce qu'ouvrir un codex doit faire d'une démo active (la quitter d'abord, ou le demander). Voisin de #1309 et de #1313.
 
+**↻ 20 déc. 2026 : DÉCIDÉ par Grégoire (18 déc., 8 h 11) et FAIT sur `lot/1.281-a-demo-ouverture-codex` (PR en brouillon pour la 1.281, non fusionnée).** Ouvrir un codex pendant la démo quitte la démo d'office, sans question : après les confirmations, avant la première écriture (`_quitterLaDemoAvantDEcrire`, `js/codex.js`). Un refus d'avant laisse la démo intacte. Banc : `tests/integration/codex-1281-lot-a-demo-et-ouverture.spec.js` (menu, case de Réglages › Données, annulation à la garde). La fusion pendant la démo quitte aussi la démo d'office (décidé par Grégoire le 20 déc., 10 h 20) : l'espace se compare tel que la sortie le rendra, la démo est quittée avant la première écriture.
+
 ### #1313 · Ouvrir un codex par-dessus des données laisse les clés que le fichier ne porte pas, 25 novembre 2026 (mesuré par la session du nuage sous Chromium ; inscrit sur consigne de Cowork, midi, sans y toucher)
 
 **Mesuré** : un fichier d'essai ouvert, puis un second par-dessus (« Remplacer »). Ce que le second porte remplace ce qui était là ; ce qu'il ne porte pas reste : une évaluation du premier, orpheline, et son image (sept images en base au lieu de six). Un remplacement clé par clé, pas un espace neuf.
@@ -311,6 +317,8 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 **LU** : `_planifierPurgeEspace` (`js/codex.js`) calcule ce qui serait à retirer, et cette purge n'est qu'un aperçu (#336). Le défaut est donc connu du code ; cette entrée lui donne un symptôme mesuré. Détail : rapport du lot 3, § 10 b).
 
 **⚠ Source et stock** : corriger l'ouverture tarirait la source ; les espaces déjà mélangés resteraient mélangés. Retirer des clés chez quelqu'un est un geste sur ses données : à Grégoire.
+
+**↻ 20 déc. 2026 : DÉCIDÉ par Grégoire (18 déc., 8 h 11) et FAIT sur `lot/1.281-a-demo-ouverture-codex` (PR en brouillon pour la 1.281, non fusionnée).** À « Remplacer », après une ouverture complète, ce que le fichier ne porte pas est retiré d'office, dans le périmètre de #336 (clés d'un trimestre, fichiers non référencés ; jamais les globales ni la démo installée). Une ouverture incomplète ne retire rien. La commande de console et le plan gardé pour le rechargement sont retirés. **Source et stock** : la source est tarie ; un espace déjà mélangé le reste jusqu'à la prochaine ouverture d'un codex, qui le nettoie.
 
 ### #1314 · La fenêtre « Modèle antérieur détecté » montre un texte d'atelier et des identifiants bruts, 25 novembre 2026 (rapporté par Cowork à midi, après l'essai de Grégoire sur l'iPad, aperçu n° 62 ; la fenêtre vue aussi par la session du nuage sous Chromium ; inscrit sur consigne, sans y toucher)
 
@@ -320,6 +328,8 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 **À décider** : **les mots de cette fenêtre reviennent à Grégoire** (un texte que l'utilisateur lit, devant un geste qui remplace ses données). Quoi montrer à la place des identifiants est à trancher avec eux.
 
+**↻ 20 déc. 2026 : TEXTE VALIDÉ par Grégoire (« tel quel », 9 h 30) et FAIT sur `lot/1.281-a-demo-ouverture-codex` (PR en brouillon pour la 1.281, non fusionnée).** Titre « Ce fichier ne parle pas des mêmes cours » ; cours par leur sigle, sinon leur titre ; trimestre par son nom ; date en toutes lettres ; plus aucun identifiant ni rappel d'incident (`_fenetreModeleAnterieur`, `js/codex.js`). Variante de la fusion comprise.
+
 ### #1307 · Sans copie importée, aucun chemin vers les réglages des tampons, 24 novembre 2026 (vécu par Grégoire sur l'iPad, aperçu n° 58 ; inscrit sur consigne de Cowork, 15 h 35, sans y toucher)
 
 **Symptôme** : la fenêtre des tampons (« Tampons et rétroactions ») ne s'ouvre que depuis Évaluation › Annoter, par la roue de la palette « Tampons », et la palette n'existe que si une copie est ouverte. Sans copie importée, rien ne mène aux réglages des tampons. Grégoire a dû importer une copie artificielle pour y arriver.
@@ -328,7 +338,7 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 **↻ 24 nov. 2026 — TRAITÉ SUR `lot/tampons-observation-2-observer`, NON FUSIONNÉ** : sur « Observer », « Régler mes tampons » ouvre la fenêtre des tampons sans qu'aucune copie soit ouverte (mesuré sous WebKit et Chromium ; essai « depuis « Observer », sans aucune copie… »). Reste ouvert tant que le lot n'est pas en ligne. Hors de « Observer » (un groupe sans pratique par cibles), le seul chemin reste Annoter.
 
-### #1310 · « Ton espace de travail est prêt » s'affiche pour un groupe sans pratique de notation, 24 novembre 2026 (vécu par Grégoire sur l'iPad, 19 h 38, aperçu n° 60 ; inscrit sur consigne de Cowork, 19 h 45, sans y toucher)
+### ✅ #1310 · « Ton espace de travail est prêt » s'affiche pour un groupe sans pratique de notation, 24 novembre 2026 (vécu par Grégoire sur l'iPad, 19 h 38, aperçu n° 60 ; inscrit sur consigne de Cowork, 19 h 45, sans y toucher)
 
 **Symptôme** : hors démo, avec un groupe « 601-101-MQ · gr. 00001 · Mardi matin · A26 », deux messages se contredisaient à l'écran. En bas : « Ton espace de travail est prêt : trimestre, cours, groupe, horaire et pratique sont configurés. » Dans le Tableau de notation : « Ce groupe-cours n'a pas de pratique de notation. »
 
@@ -337,6 +347,8 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 **À décider** : la condition du bandeau (exiger une pratique), ou ses mots. Ce sont des mots que l'utilisateur lit : à Grégoire.
 
 **↻ 27 nov. 2026 : DÉCIDÉ PAR GRÉGOIRE, FAIT SUR `lot/accueil-2026-11-27`, NON FUSIONNÉ** : le bandeau ne paraît que si chacun des cinq éléments qu'il nomme existe pour le groupe-cours actif ; aucun mot ne change. `espaceDeTravailEstPret` (`js/transitions.js`) remplace `groupeActifAUnHoraire` : trimestre actif, groupe-cours actif retrouvé dans la liste du trimestre, son cours et son horaire retrouvés dans leurs listes, et sa pratique résolue comme pour la note (`resoudrePratiqueActive`, état « ok »). **Preuve** : `tests/unit/sentinelle-1310-bandeau-espace-pret.test.js` (vrais `modes.js`, registre et `transitions.js`), 12 essais ; huit rouges sur la condition d'avant, six mutations de la nouvelle prises. **Source seulement** : une préférence « vu » déjà enregistrée n'est pas réécrite, et un bandeau fermé ne reparaît pas quand la pratique est posée (mesuré, essai témoin). **Pas vu à l'écran** (aucun navigateur dans le conteneur) : reste ouvert jusqu'au coup d'œil de Grégoire. Rapport : `plans de travail/RAPPORT-2026-11-27-accueil.md`.
+
+**↻ 20 déc. 2026 : FAIT, cochée (1.281, lot A).** Le message « Ton espace de travail est prêt » n'existe plus dans le code : `js/transitions.js` est retiré (les jalons de transitions, 1er déc. 2026 ; `grep` sur `js/` et `index.html` : aucune occurrence). Les deux messages ne peuvent plus se contredire.
 
 ### #1309 · Dans la bande « Mode démonstration », « Quitter la démo » n'a pas répondu au toucher sur l'iPad, 24 novembre 2026 (vécu par Grégoire, 19 h 38, aperçu n° 60, paysage en plein écran ; inscrit sur consigne de Cowork, 19 h 45, sans y toucher)
 
@@ -351,6 +363,8 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 **Symptôme** : dans la démo, le nom du groupe « 601-998-DM · gr. 00003 » ne dit pas que c'est le groupe « Par standards ». Grégoire a dû le demander pour essayer les tampons d'observation, qui ne se règlent que dans un groupe qui a une pratique par cibles.
 
 **À décider** : où le dire (le nom du groupe de la démo, ou un repère à l'écran). Ce sont des mots que l'utilisateur lit : à Grégoire.
+
+**↻ 20 déc. 2026 : DÉCIDÉ par Grégoire (9 h 44) et FAIT sur `lot/1.281-a-demo-ouverture-codex` (PR en brouillon pour la 1.281, non fusionnée).** Dans la démo seulement, le libellé du groupe dit sa pratique : « 601-998-DM · gr. 00003 · Par standards » (`_pratiqueDiteAuLibelleEnDemo`, `js/trimestre-v2-orchestre.js`).
 
 ### #1304 · La case « Reporter les présences… » d'une intervention complétée ne compense aucune absence, 22 novembre 2026 (mesuré à l'écran par `claude/relaxed-feynman-0vcwct` ; inscrit sur consigne de Cowork, sans toucher ni la case ni la bulle 8 du parcours 7)
 

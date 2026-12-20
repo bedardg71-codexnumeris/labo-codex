@@ -13,10 +13,12 @@ const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 
 // d'anciens trimestres + blobs non référencés) n'était jamais purgé.
 // Sémantique actée (ECOSYSTEME-DONNEES.md) : ouvrir un codex = REMPLACEMENT.
 //
-// Phase livrée ici = PREVIEW : chargerCodex PLANIFIE et AFFICHE en console,
-// rien n'est supprimé automatiquement. Codex.purgerEspacePrecedent() exécute
-// le plan sur décision humaine. L'activation automatique attend la validation
-// terrain de la preview (critère de fin du plan #335/#336).
+// De juin à décembre 2026 : PREVIEW. chargerCodex planifiait et affichait en console,
+// `Codex.purgerEspacePrecedent()` exécutait à la main.
+// #1313 (décision de Grégoire, 18 déc. 2026) : le plan s'exécute D'OFFICE à « Remplacer »,
+// après une ouverture complète et confirmée, dans le même périmètre. Le geste entier (un
+// second fichier par-dessus un premier) est jugé par le banc Playwright
+// `codex-1313-purge-a-l-ouverture.spec.js`.
 
 let removeAppels;
 let deleteBlobAppels;
@@ -136,7 +138,7 @@ describe('#336 D · _planifierPurgeEspace (fonction pure)', () => {
 
 });
 
-describe('#336 D · _executerPurgeEspace + purgerEspacePrecedent', () => {
+describe('#336 D · _executerPurgeEspace', () => {
 
     it('exécute le plan : db.remove par clé, db.deleteBlob par blob, bilan exact', async () => {
         resetStub();
@@ -149,42 +151,9 @@ describe('#336 D · _executerPurgeEspace + purgerEspacePrecedent', () => {
         expect(bilan).toEqual({ clesSupprimees: 2, blobsSupprimes: 3, echecs: [] });
     });
 
-    it('purgerEspacePrecedent sans plan en attente → null, aucune suppression', async () => {
-        resetStub();
-        const res = await Codex.purgerEspacePrecedent();
-        expect(res).toBeNull();
-        expect(removeAppels).toEqual([]);
-        expect(deleteBlobAppels).toEqual([]);
-    });
-
-    it('le plan PERSISTÉ survit au rechargement : restauration → purge → clé consommée', async () => {
-        // Constat terrain 11 juin 15h27 : le reload post-import efface la
-        // console ET la mémoire du module — le plan doit être rechargeable.
-        resetStub();
-        storeSync['_codex_planPurge336'] = {
-            plan: { clesOrphelines: ['a2024_productions'], blobsOrphelins: ['B1'] },
-            date: '2026-06-11T15:27:00', fichier: 'codex-test.zip'
-        };
-        Codex._restaurerPlanPurge();
-        const bilan = await Codex.purgerEspacePrecedent();
-        expect(bilan).toEqual({ clesSupprimees: 1, blobsSupprimes: 1, echecs: [] });
-        expect(removeAppels).toContain('a2024_productions');
-        expect(removeAppels).toContain('_codex_planPurge336');   // consommée
-        expect(deleteBlobAppels).toEqual(['B1']);
-    });
-
-    it('plan persisté vide ou malformé → restauration silencieuse, rien à purger', async () => {
-        resetStub();
-        storeSync['_codex_planPurge336'] = { plan: { clesOrphelines: [], blobsOrphelins: [] } };
-        Codex._restaurerPlanPurge();
-        expect(await Codex.purgerEspacePrecedent()).toBeNull();
-
-        resetStub();
-        storeSync['_codex_planPurge336'] = { plan: 'corrompu' };
-        Codex._restaurerPlanPurge();
-        expect(await Codex.purgerEspacePrecedent()).toBeNull();
-        expect(removeAppels).toEqual([]);
-        expect(deleteBlobAppels).toEqual([]);
+    it('#1313 : la commande de console et le plan persistant sont retirés', () => {
+        expect(Codex.purgerEspacePrecedent).toBeUndefined();
+        expect(Codex._restaurerPlanPurge).toBeUndefined();
     });
 
 });
@@ -192,47 +161,41 @@ describe('#336 D · _executerPurgeEspace + purgerEspacePrecedent', () => {
 describe('#336 D · câblage dans chargerCodex (sentinelle statique)', () => {
 
     const src = readFileSync(path.join(racine, 'js/codex.js'), 'utf8');
+    const idxCharger = src.indexOf('async function chargerCodex(');
+    const zoneCharger = src.slice(idxCharger, src.indexOf('\nfunction construireBilanImport', idxCharger));
 
-    it('la preview est calculée dans chargerCodex, APRÈS la vérification de persistance', () => {
-        const idxPersistance = src.indexOf('var ecartsPersistance = await _verifierEcritureTemoins(donnees)');
-        const idxPurge = src.indexOf('_planifierPurgeEspace(donnees, clesStockage, blobIdsStockage, ');   // T2 : + les fichiers du démo installé
+    it('le plan est calculé dans chargerCodex, APRÈS la vérification de persistance', () => {
+        const idxPersistance = zoneCharger.indexOf('var ecartsPersistance = await _verifierEcritureTemoins(donnees)');
+        const idxPurge = zoneCharger.indexOf('_planifierPurgeEspace(donnees, clesStockage, blobIdsStockage, ');   // T2 : + les fichiers du démo installé
         expect(idxPersistance).toBeGreaterThan(-1);
         expect(idxPurge).toBeGreaterThan(idxPersistance);
     });
 
-    it('AUCUNE exécution automatique : chargerCodex n\'appelle jamais _executerPurgeEspace', () => {
-        // L'exécution ne passe que par purgerEspacePrecedent() (décision humaine).
-        const appels = src.match(/_executerPurgeEspace\(/g) || [];
-        // 1 définition exclue par le \( … : on compte les appels hors définition.
-        const appelsHorsDef = src.match(/return _executerPurgeEspace\(|await _executerPurgeEspace\(/g) || [];
-        expect(appelsHorsDef.length).toBe(1);   // uniquement dans purgerEspacePrecedent
-        expect(src).toMatch(/purge \(PREVIEW — rien n/);
+    it('#1313 : chargerCodex exécute le plan, une seule fois, et nulle part ailleurs', () => {
+        const appels = src.match(/await _executerPurgeEspace\(|return _executerPurgeEspace\(/g) || [];
+        expect(appels.length).toBe(1);
+        expect(zoneCharger).toMatch(/await _executerPurgeEspace\(planPurge\)/);
+    });
+
+    it('#1313 (S-A1) : rien n\'est retiré après une ouverture incomplète ou non confirmée', () => {
+        const idxGarde = zoneCharger.indexOf('if (!ouvertureIncomplete && ecartsPersistance.length === 0) {');
+        const idxExecution = zoneCharger.indexOf('await _executerPurgeEspace(planPurge)');
+        expect(idxGarde).toBeGreaterThan(-1);
+        expect(idxExecution).toBeGreaterThan(idxGarde);
     });
 
     it('la fusion ne purge JAMAIS (périmètre strictement chargerCodex)', () => {
         const idxFusion = src.indexOf('async function actionFusionner');
         expect(idxFusion).toBeGreaterThan(-1);
-        // Aucune référence à la purge dans tout le code à partir de actionFusionner
-        // jusqu'à la fin de la fonction suivante (fenêtre large par prudence).
         const zoneFusion = src.slice(idxFusion, idxFusion + 20000);
-        expect(zoneFusion).not.toMatch(/_planifierPurgeEspace|_executerPurgeEspace|purgerEspacePrecedent/);
+        expect(zoneFusion).not.toMatch(/_planifierPurgeEspace|_executerPurgeEspace/);
     });
 
-    it('un plan vide est annulé (pas de purge en attente sur espace propre)', () => {
-        expect(src).toMatch(/aucun orphelin — espace déjà propre/);
-    });
-
-    it('le plan est PERSISTÉ avant le reload et restauré au boot (constat 11 juin 15h27)', () => {
-        // Persistance dans chargerCodex…
-        expect(src).toMatch(/db\.setSync\(CLE_PLAN_PURGE,/);
-        // …restauration câblée dans initialiserCodex (après db-ready)…
-        const idxInit = src.indexOf('function initialiserCodex');
-        const zoneInit = src.slice(idxInit, idxInit + 3000);
-        expect(zoneInit).toMatch(/_restaurerPlanPurge/);
-        // …et consommation de la clé à l'exécution.
-        const idxPurger = src.indexOf('async function purgerEspacePrecedent');
-        const zonePurger = src.slice(idxPurger, idxPurger + 800);
-        expect(zonePurger).toMatch(/db\.remove\(CLE_PLAN_PURGE\)/);
+    it('#1313 : plus d\'aperçu en console ni de plan gardé pour le rechargement', () => {
+        expect(src).not.toMatch(/purgerEspacePrecedent|_afficherPlanPurge|_restaurerPlanPurge|PREVIEW/);
+        expect(src).not.toMatch(/db\.setSync\(CLE_PLAN_PURGE/);
+        // Stock : le plan laissé par une ouverture d'avant est retiré à la suivante.
+        expect(zoneCharger).toMatch(/await db\.remove\(CLE_PLAN_PURGE_AVANT_1313\)/);
     });
 
 });
