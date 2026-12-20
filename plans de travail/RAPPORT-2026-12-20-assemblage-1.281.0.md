@@ -93,3 +93,74 @@ Déjà vus aux versions d'avant, hors des lots : `entree-demo-2026-11-30` (4), `
 4. **Le risque du verdict, nommé** : les trois essais de #1312 passent au second essai, mais leur premier essai rougit à tous les coups. Si un second essai rougit aussi, le verdict s'arrête sur un banc neuf. Le remède probable est dans le banc seul (attendre que `demo_indicesPatternsRaI` soit écrit avant de prendre le relevé d'avant) : c'est une inférence, pas une mesure ; à prouver par un passage du banc, mémoire revenue, avant ou au début du verdict.
 5. Base attendue : les 22 rouges de la 1.280.1, `ortho-parcours-ouvrir-ton-service` en intermittent (à 1180 × 690 à la base ; vu à 1093 × 614 ici).
 6. Relevés de cette session : `~/Library/Caches/labo-codex-verdict/assemblage-1.281.0/` (`balayage.tsv`, `journaux/`, `bilan.mjs`).
+
+---
+
+# Seconde partie : verdict WebKit sur `ca6ada598`, de 14 h 15 à 17 h 00 (Toronto)
+
+**En une ligne** : verdict **vert**, code 0 : 2 284 essais en 20 morceaux joués par demies, 2 229 verts, 32 au second essai, 23 rouges (23 connus), 67 sautés, aucun rouge neuf. Trois retouches de bancs seuls (règle 18, cas 2), aucun fichier servi changé depuis la release. Le verdict a été repris de zéro une fois, sur un sommet changé par une retouche.
+
+## V1. Reprise (12 h 35)
+
+Mac redémarré, sur secteur, mémoire libre à 90 %, sommet `f21951c17` conforme, `origin/main` à `a5f8f8c4c`. Charge à 199 à la sortie du redémarrage, sous 6 à 12 h 39. `Drift.appex` tourne toujours (extension du système, pas arrêtée).
+
+## V2. Avant le verdict : les trois essais de #1312 durcis (cas 2, sommet `36fa9374f`)
+
+`codex-1281-lot-a-demo-et-ouverture.spec.js`, `releveStable` : le banc attend que `demo_indicesPatternsRaI` soit écrit avant de juger le relevé stable. Cause mesurée : l'aperçu du tableau de bord écrit cet indice après que deux relevés à 500 ms se sont trouvés égaux.
+
+- **Preuve** : banc entier rejoué, les trois essais de #1312 verts au premier essai (ils rougissaient au premier essai aux deux passages d'avant).
+- **Épreuve de casse** : l'attente retirée, « annuler à la garde laisse la démo intacte » rougit sur `demo_indicesPatternsRaI : ∅ → …` ; remise, il reverdit.
+- **Reste, nommé** : dans ce banc, un essai bute parfois au premier essai dans le harnais commun (`peuplerUnTrimestreReel`, la création du cours n'arrive pas en 5 s), puis verdit. Vu trois fois (« ouverture incomplète » deux fois, « annuler à la garde » au verdict). Pas un rouge ; pas retouché.
+
+## V3. Premier passage, sur `36fa9374f`, de 12 h 43 à 14 h 11 : arrêté au 21ᵉ demi-morceau
+
+21 demi-morceaux joués sur 40 ; 13 rouges, tous à `echecsConnus`. Puis, en 11b, **un rouge hors base** : `emojis-et-syntheses-papier.spec.js`, « #1244 · un emoji devient un tampon », assertion « sa vignette garde ses couleurs », rouge aux deux essais.
+
+**Cause, lue au code puis prouvée** : la PR 172 peint le dessin de la légende à 256 px de grand côté (`tamponEnDataURL`, `js/synthese-retroaction-data.js`), c'est son objet. Le banc comparait encore la vignette à un témoin peint à sa taille propre. La PR 172 n'a retouché aucun banc. Ce banc n'était pas dans le balayage : son nom ne porte aucun des 23 mots.
+
+**Retouche du banc seul (cas 2, sommet `ca6ada598`)** : le témoin sans teinte est peint à 256 px de grand côté, comme le produit. Banc rejoué : 3 / 3 verts. La vignette de la synthèse est donc, octet pour octet, le dessin non repeint à la nouvelle taille : les couleurs sont gardées, seul le témoin du banc était périmé. L'épreuve de casse est le rouge lui-même (témoin à l'ancienne taille : rouge deux fois sur deux).
+
+**Ce que j'ai décidé seul, dit à Grégoire à 14 h 15** : classer ce rouge en cas 2, par analogie avec les points (a) à (d) du mandat (un banc qui attendait l'état d'avant un changement voulu). Le mandat ne nomme pas ce cas pour la PR 172. **Pas rejoué sur `main`** : la cause est dans un fichier du lot, il y serait vert ; le rejouer n'aurait rien départagé. Aucune objection reçue avant la fin du verdict.
+
+Le sommet ayant changé, l'outil du verdict est reparti de zéro (permis par la règle 18). Son refus n'a pas été contourné.
+
+## V4. Le verdict, sur `ca6ada598` : 40 demi-morceaux
+
+Un à la fois, sous `caffeinate`, gardes vérifiées avant chacun (charge ≤ 6, mémoire libre ≥ 60 %, aucun reste). Ordre : d'abord les 19 demi-morceaux que le premier passage n'avait pas vus, puis les 21 autres. Aucune garde refusée, aucun demi-morceau coupé. 9 617 s de bancs ; les plus longs : 1a (644 s), 10a (577 s), 13a (539 s).
+
+**Écart nommé** : deux demi-morceaux ont dépassé les 10 minutes qu'un appel de la session peut durer (9a au premier passage, 637 s ; 1a au second, 644 s). L'appel les a détachés au lieu de les couper ; ils ont fini seuls, code 0, et je n'ai rien lancé d'autre avant leur fin. Ce n'est pas le « premier plan » strict du mandat.
+
+Mémoire libre : 85 % au départ, 82 % à mi-course, 72 à 74 % à la fin.
+
+## V5. Rouges : 23, tous connus
+
+Les 22 de la base de la 1.280.1 moins deux qui ont verdi, plus trois : le compte par banc.
+
+`accueil-epure` (pied de page), `aide-lot-2c-bis-1152`, `demo-deja-ouverte-troisieme-groupe` (2), `groupe-nomme-son-cours-872b`, `je-regarde-commentaires` (2), `je-regarde-lire-ta-classe` (2), `je-regarde-recevoir` (2), `lot-a-anonymisation-enregistre`, `nous-faisons-recevoir` (2), `palette-evaluation-compacte`, `parcours-8-commentaires`, `perspective-coins` (A2), `pied-de-page-et-assistance` (4), `profil-942-lecon-manquee` : 22, à `echecsConnus`.
+
+`pratique-restee-en-denotation-2026-12-04` : rouge aux deux essais, inscrit aux **intermittents de la base** (verte au premier passage, à 12 h 5x).
+
+L'outil signale deux essais de la base **verts cette fois** (`reparees`) : `carte-aide-materiel` I1 à 1180 × 820, `nous-faisons-evaluer` à 1180 × 820. Je n'ai pas touché à la base : un passage vert ne dit pas qu'ils sont réparés.
+
+## V6. Verts au second essai : 32 (aucun n'est un rouge)
+
+Dans les bancs des lots : `codex-1281-lot-a-demo-et-ouverture`, « annuler à la garde » (le harnais, § V2) ; `lot-i-bis-la-case-ouvre-un-codex` (4), déjà vu au verdict de la 1.280.1 ; `palette-evaluation-un-defilement-1214`, `palette-retroaction-compacte`, `parcours-fleches` (zoom au pincement), déjà vus. Les deux bancs du tableau de notation, verts au second essai au balayage, sont **verts du premier coup** au verdict ; `ortho-parcours-ouvrir-ton-service` aussi, à toutes les tailles.
+
+Les autres : `entree-demo` (4), `temoin-enregistrement-lot-b` (3), `carte-aide-materiel` I4 (2), `ortho-menu-vue-orthopedagogie` (2), `parcours-5-monter-ton-cours` (2), `aide-exporter-archiver-893`, `bareme-3-evaluer` (intermittent de la base), `grilles-sous-criteres-condense` (intermittent de la base), `comptes-erreurs-stock-1142`, `copie-demo-bibliotheque-31-oct`, `cours-actif-hors-bibliotheque-916`, `etats-vides-preparer-copies`, `evaluation-lot-2026-11-27`, `evaluer-868-avec-ou-sans-copie`, `exports-2026-12-01`, `palette-evaluation-compacte` (préférence des aides), `presences-lot-d-enregistrement`, `registre-longitudinal-915`, `texte-troue-reperes-enonces`.
+
+## V7. Délégation (règle 18) : trois cas 2, aucun cas 1, aucun cas 3
+
+| Banc | Retouche | Preuve | Sommet |
+|---|---|---|---|
+| `codex-1281-lot-a-demo-et-ouverture` (#1313) | magasin de copies du parcours 4, sous WebKit | 2 / 2 verts ; casse : `deleteBlob` inerte → rouge | `f21951c17` |
+| `codex-1281-lot-a-demo-et-ouverture` (#1312) | le relevé attend l'indice de la démo | 3 verts au premier essai ; casse : attente retirée → rouge | `36fa9374f` |
+| `emojis-et-syntheses-papier` (#1244) | témoin peint à 256 px, comme la PR 172 | 3 / 3 verts ; casse : le rouge du premier passage | `ca6ada598` |
+
+Aucun fichier servi ne change : `git diff 8e0a92c ca6ada598 --stat` ne porte que ces deux bancs et ce rapport.
+
+## V8. Ce que le verdict ne dit pas
+
+- **Le pari de la PR 172** (le dessin minuscule dans le PDF exporté sur iPad) n'est jugé par aucun banc : le défaut n'a été vu que sur un iPad réel. À voir sur l'iPad.
+- **« Ferme cet onglet » au toucher à côté** (iPad) : jugé par Vitest seulement, comme à la 1.280.1.
+- **Le vrai magasin de copies de Safari** n'est pas celui des deux essais de #1313 (sessionStorage au banc) : la purge d'office retire bien ce que le banc lui présente, mais IndexedDB de Safari n'est pas éprouvé ici.
+- Les essais du harnais `peuplerUnTrimestreReel` qui butent au premier essai (§ V2) : à regarder s'ils rougissent un jour aux deux essais.
