@@ -138,11 +138,11 @@ describe('#1182 — les familles de clés', () => {
 
     it('les réglages de l\'appareil et les clés internes gardent la valeur d\'ici, sans question', () => {
         const analyse = Codex._analyserFusion(
-            { elementsMasques: ['a'], 'monitorage-version-vue': '1.0' },
-            { elementsMasques: ['b'], 'monitorage-version-vue': '2.0', _copiesAuxArchives: { h2031: { ids: {} } }, migration_x_done: true });
+            { etatsAccordeonsV2: ['a'], 'monitorage-version-vue': '1.0' },
+            { etatsAccordeonsV2: ['b'], 'monitorage-version-vue': '2.0', _copiesAuxArchives: { h2031: { ids: {} } }, migration_x_done: true });
         expect(analyse.conflits).toEqual([]);
         expect(analyse.importees).toEqual([]);
-        expect(analyse.appareil.sort()).toEqual(['_copiesAuxArchives', 'elementsMasques', 'migration_x_done', 'monitorage-version-vue']);
+        expect(analyse.appareil.sort()).toEqual(['_copiesAuxArchives', 'etatsAccordeonsV2', 'migration_x_done', 'monitorage-version-vue']);
     });
 
     it('le chronomètre : union par le contenu, puis la règle de son écrivain (200, par date)', () => {

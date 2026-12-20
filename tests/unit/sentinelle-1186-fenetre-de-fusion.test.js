@@ -90,19 +90,21 @@ describe('#1186 · ce que montre une rangée', () => {
     });
 
     it('plusieurs entrées changent : la première nommée, « absente » quand elle manque d\'un côté', () => {
-        const ici = { retroactionsObservations: { 'comp-uni': 'Texte fictif un.', 'comp-multi': 'Texte fictif deux.', 'act-a': 'Pareil.' } };
-        const labas = { retroactionsObservations: { 'act-a': 'Pareil.' } };
-        const r = Codex._decrireLeConflit({ cle: 'retroactionsObservations' }, ici, labas);
-        expect(r.titre).toBe('Les textes de tes tampons');
+        // #1183 (20 déc. 2026) : les textes et les retouches des tampons n'ont plus de rangée à eux (la palette d'un
+        // bloc, sentinelle-1183-palette-des-tampons-a-la-fusion.test.js) ; l'exemple passe sur une autre clé-objet.
+        const ici = { tamponsRetires: { 'custom-1': 'Texte fictif un.', 'custom-2': 'Texte fictif deux.', 'custom-3': 'Pareil.' } };
+        const labas = { tamponsRetires: { 'custom-3': 'Pareil.' } };
+        const r = Codex._decrireLeConflit({ cle: 'tamponsRetires' }, ici, labas);
+        expect(r.titre).toBe('Les noms de tes tampons supprimés');
         expect(r.qui).toBe('Annotation › Tampons');
-        expect(r.ici).toEqual({ texte: 'comp-uni : « Texte fictif un. »', detail: '1 autre différence · 1 autre texte identique' });
-        expect(r.autre.texte).toBe('comp-uni : absente');
+        expect(r.ici).toEqual({ texte: 'custom-1 : « Texte fictif un. »', detail: '1 autre différence · 1 autre tampon identique' });
+        expect(r.autre.texte).toBe('custom-1 : absente');
     });
 
     it('un tampon personnalisé au même nom, à l\'image changée : « Diffère par : image »', () => {
-        const ici = { personnalisationObservations: { 'custom-1': { nom: 'Fictif', imageBase64: 'AAA' } } };
-        const labas = { personnalisationObservations: { 'custom-1': { nom: 'Fictif', imageBase64: 'BBB' } } };
-        const r = Codex._decrireLeConflit({ cle: 'personnalisationObservations' }, ici, labas);
+        const ici = { tamponsRetires: { 'custom-1': { nom: 'Fictif', imageBase64: 'AAA' } } };
+        const labas = { tamponsRetires: { 'custom-1': { nom: 'Fictif', imageBase64: 'BBB' } } };
+        const r = Codex._decrireLeConflit({ cle: 'tamponsRetires' }, ici, labas);
         expect(r.titre).toBe('Tampon « Fictif »');
         expect(r.ici).toEqual({ texte: '« Fictif »', detail: 'Diffère par : image' });
     });
@@ -119,9 +121,8 @@ describe('#1186 · ce que montre une rangée', () => {
             return Codex._decrireLeConflit({ cle }, { [cle]: { ...pareil, x: 1 } }, { [cle]: { ...pareil, x: 2 } }).ici.detail;
         };
         expect(identiques('preferencesRythme', 1)).toBe('1 autre réglage identique');
-        expect(identiques('retroactionsObservations', 1)).toBe('1 autre texte identique');
-        expect(identiques('retroactionsObservations', 3)).toBe('3 autres textes identiques');
-        expect(identiques('personnalisationObservations', 2)).toBe('2 autres tampons identiques');
+        expect(identiques('tamponsRetires', 1)).toBe('1 autre tampon identique');
+        expect(identiques('tamponsRetires', 3)).toBe('3 autres tampons identiques');
         expect(identiques('a2031_cleInventee', 1)).toBe('1 autre élément identique');
         expect(identiques('a2031_cleInventee', 2)).toBe('2 autres éléments identiques');
     });

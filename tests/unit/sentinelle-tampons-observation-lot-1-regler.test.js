@@ -204,9 +204,10 @@ describe('E · à la fusion de deux codex, la liste est une donnée, pas un rég
         expect(seule.importees).toEqual([]);
     });
     it('témoin : un réglage de l\'appareil, lui, ne vient pas et n\'est pas un conflit', () => {
-        const analyse = Codex._analyserFusion({}, { categoriesMasquees: [CAT] });
+        // #1183 (20 déc. 2026) : `categoriesMasquees` a quitté les réglages de l'appareil (la palette d'un bloc).
+        const analyse = Codex._analyserFusion({}, { etatsAccordeonsV2: [CAT] });
         expect(analyse.importees).toEqual([]);
-        expect(analyse.appareil).toEqual(['categoriesMasquees']);
+        expect(analyse.appareil).toEqual(['etatsAccordeonsV2']);
     });
     it('la clé n\'est pas dans REGLAGES_DE_L_APPAREIL, et la fenêtre de fusion la nomme en mots', () => {
         const source = lire('js/codex.js');
