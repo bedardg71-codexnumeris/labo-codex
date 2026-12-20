@@ -50,6 +50,8 @@ describe('iPad — fermer l\'onglet après l\'ouverture d\'un codex', () => {
         const suite = corpsDe('_proposerLaSuiteDeLOuverture');
         expect(suite).toContain('if (!bilan && _selecteurLaisseUneCopie())');
         expect(suite).toContain('uiDialogues.informer(');
+        // Un toucher à côté fermait la fenêtre et rechargeait (vécu le 18 déc., 17 h 50).
+        expect(suite).toContain('boutonSeul: true');
         expect(suite).toContain('Recharger la page pour appliquer les données ?');
         const garde = corpsDe('_selecteurLaisseUneCopie');
         expect(garde).toContain("ici.appareil === 'iPad' || ici.appareil === 'iPhone'");

@@ -276,7 +276,10 @@
      * Modale d'information (remplace les `alert()` informatifs multi-lignes que
      * le toast `notifications` rendrait illisibles : détails du codex, résumés de
      * fusion/export). Un seul bouton, résout quand l'utilisateur ferme.
-     * @param {object} options { titre, message, preformate, texteConfirmer }
+     * @param {object} options { titre, message, preformate, texteConfirmer, boutonSeul }
+     *   `boutonSeul` : seul le bouton ferme la fenêtre ; ni un toucher à côté, ni Échap, ni Entrée
+     *   hors du bouton. Pour une fenêtre dont la fermeture déclenche un geste (18 déc. 2026 :
+     *   « Ferme cet onglet » rechargeait la page au premier toucher à côté).
      * @returns {Promise<void>}
      */
     function informer(options) {
@@ -302,12 +305,14 @@
                 _rendreFocus(focusPrecedent);
                 resolve();
             }
+            const boutonSeul = options.boutonSeul === true;
             function surTouche(e) {
+                if (boutonSeul) return;
                 if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); repondre(); }
             }
 
             btnOk.addEventListener('click', repondre);
-            base.overlay.addEventListener('click', function (e) { if (e.target === base.overlay) repondre(); });
+            base.overlay.addEventListener('click', function (e) { if (!boutonSeul && e.target === base.overlay) repondre(); });
             document.addEventListener('keydown', surTouche, true);
 
             base.actions.appendChild(btnOk);
