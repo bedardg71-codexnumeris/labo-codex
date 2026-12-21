@@ -21,6 +21,19 @@
 
     var CHANGELOG = [
         {
+            // 1.283 (21 déc. 2026 : demandes n° 186, 187, 188 et 190, réunies à l'assemblage du 21 déc., Toronto)
+            // Titre et quatre lignes proposés par le fil « Assembler la version 1.283.0 », à valider par Grégoire.
+            version: '1.283',
+            couleur: 'vert',
+            titre: 'La captation en classe, et un guide pour préparer ta pratique avec une IA',
+            items: [
+                'Captation&nbsp;: à l’accueil, la carte «&nbsp;Captation&nbsp;» réunit sur un seul écran le choix du groupe, «&nbsp;Photographier une production&nbsp;» et «&nbsp;Observer&nbsp;». Pensée pour l’iPad tenu d’une main. À l’essai.',
+                'Pratiques&nbsp;: un guide à remettre à l’IA de ton choix t’aide à fixer tes cibles, tes critères et ta famille de pratiques, une question à la fois, avant de passer à l’assistant de pratique. Il se télécharge pour Claude ou se copie pour une autre IA, et ne contient aucune de tes données. Dans la vue complète comme dans la vue simple.',
+                'Ouvrir un codex&nbsp;: si le fichier vient d’une version de Luciole plus récente que la tienne, une fenêtre te le dit avant de l’ouvrir ou de le fusionner. Mets Luciole à jour d’abord, si tu le peux.',
+                'L’encadré «&nbsp;Espace de stockage&nbsp;» dit si ton navigateur protège tes données. Quand ton codex n’a pas tes derniers changements, son menu dit combien de copies tu as évaluées depuis.'
+            ]
+        },
+        {
             // 1.282 (21 déc. 2026 : demandes n° 182 et 183, réunies à l'assemblage du 20 déc. au soir, Toronto)
             // Titre et trois lignes proposés par le fil « Assembler la version 1.282.0 », validés un à un par Grégoire le 20 déc. de 21 h 26 à 21 h 28 (Toronto).
             version: '1.282',
