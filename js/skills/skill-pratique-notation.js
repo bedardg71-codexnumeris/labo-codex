@@ -46,7 +46,7 @@ var CHEMIN_DANS_ZIP = NOM + '/SKILL.md';
 /* Mots validés par Grégoire (21 déc. 2026, 14 h 08). */
 var MESSAGE_ZIP = 'Fichier téléchargé : importe-le dans tes skills de Claude.';
 var MESSAGE_COPIE = 'Texte copié : colle-le au début d\'une conversation avec ton IA.';
-/* PROPOSÉS, pas encore validés : les deux messages d'échec. */
+/* Les deux messages d'échec : validés par Grégoire (21 déc. 2026, 14 h 33). */
 var ECHEC_ZIP = 'Le fichier n\'a pas pu être préparé.';
 var ECHEC_COPIE = 'Le texte n\'a pas pu être copié.';
 

@@ -13,7 +13,7 @@
 1. **La référence du banc est une copie dans `tests/fixtures/skills/`**, pas le fichier de `plans de travail/`. Ce dossier est dans le `paths-ignore` de la CI et le cliquet `sentinelle-ci-paths-ignore` refuse qu'un test le lise (même raison que #963). La copie est identique au fichier (cmp), et le banc porte l'empreinte SHA-256 du fichier de référence. Si le texte validé change : module, fixture et empreinte changent ensemble.
 2. **Le repli de la copie couvre aussi le refus du presse-papier.** Dans le patron `copierPromptIA`, une promesse rejetée ne passe pas par le `catch` ; ici, elle mène au repli. `copierPromptIA` n'est pas touché (hors lot ; inscrit ci-dessous).
 
-## Mots PROPOSÉS, à valider
+## Mots d'échec, VALIDÉS par Grégoire (21 déc., 14 h 33)
 
 - Échec du .zip : « Le fichier n'a pas pu être préparé. »
 - Échec de la copie : « Le texte n'a pas pu être copié. »
@@ -34,7 +34,7 @@ Ils ne paraissent que si JSZip manque ou si le navigateur refuse toute copie.
 
 ## À faire avant la fusion
 
-- Grégoire importe le .zip produit dans ses skills de Claude (`SKILL.md` gardé en majuscules, sauf refus à l'import).
+- FAIT (21 déc., 14 h 32) : Grégoire a importé le .zip dans Claude, accepté tel quel avec `SKILL.md` en majuscules.
 - Jetons `?v=` : le script neuf a le sien (`20261221a`) ; celui de `styles.css` n'est PAS monté, laissé à l'assemblage.
 
 ## Trouvaille inscrite, non corrigée
