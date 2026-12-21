@@ -1111,6 +1111,8 @@
                                 <p class="texte-muted">${formatsAcceptesLibelle()} — ou clique pour parcourir</p>
                             </div>
                         </div>
+                        <!-- 20 déc. 2026 (demande de Grégoire) : la prise de vue sans passer par la liste des évaluations ; la fenêtre demande l'étudiant·e et la production. Hors de la zone, dont le clic ouvre le sélecteur de fichier. -->
+                        <p style="margin:10px 0 0 0;text-align:center;"><button id="travaux-photographier" class="btn btn-secondaire" data-action="travauxUI.photographierUneCopie">Photographier une copie</button></p>
                     </div>
 
                     ${queue.length > 0 ? `
@@ -4247,6 +4249,11 @@
      * copies de la production choisie (et de l'élève, s'il y en a un de choisi) partent par la
      * feuille de partage du système (js/photo-copie.js).
      */
+    /** « Photographier une copie » sous la zone de dépôt de « Préparer » (js/photo-copie.js). */
+    function photographierUneCopie() {
+        window.PhotoCopie.ouvrir();
+    }
+
     function envoyerCopies() {
         window.PhotoCopie.envoyer({
             productionId: document.getElementById('travaux-archivage-production')?.value || null,
@@ -8348,6 +8355,7 @@
         lancerArchivage: lancerArchivage,
         arreterArchivage: arreterArchivage,
         envoyerCopies: envoyerCopies,
+        photographierUneCopie: photographierUneCopie,
         lancerExportLea: lancerExportLea,
         telechargerPdfDeLOnglet: telechargerPdfDeLOnglet,
         mettreAJourCompteurLea: mettreAJourCompteurLea,

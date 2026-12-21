@@ -36,6 +36,12 @@
         annuler: 'Annuler',
         compte: (n) => n + (n > 1 ? ' pages photographiées' : ' page photographiée'),
         pasUneImage: 'Ce fichier n\'est pas une image. Reprends la photo.',
+        eleve: 'Étudiant·e',
+        choisirEleve: '— Choisir —',
+        production: 'Production',
+        choisirUneProduction: '— Choisir —',
+        choisirDAbord: 'Choisis d\'abord l\'étudiant·e et la production.',
+        boutonPreparer: 'Photographier une copie',
         titreEnvoi: 'Envoyer les copies',
         preparation: (t, n) => 'Préparation des copies… ' + t + '/' + n,
         pretes: (n, production) => n + (n > 1 ? ' copies de « ' : ' copie de « ') + production + (n > 1 ? ' » sont prêtes.' : ' » est prête.'),
@@ -126,24 +132,73 @@
         }
     }
 
+    /** Un menu de la fenêtre : son étiquette, une première option vide, puis les choix. */
+    function creerMenu(etiquette, choixVide, choix, valeur) {
+        const groupe = creer('div', 'groupe-form');
+        const label = creer('label', '', etiquette);
+        const select = creer('select', 'controle-form');
+        select.id = 'photo-copie-' + etiquette.toLowerCase().replace(/[^a-z]/g, '');
+        label.setAttribute('for', select.id);
+        [{ valeur: '', texte: choixVide }].concat(choix).forEach(function (c) {
+            const option = creer('option', '', c.texte);
+            option.value = c.valeur;
+            select.appendChild(option);
+        });
+        select.value = choix.some(c => c.valeur === valeur) ? valeur : '';
+        groupe.appendChild(label);
+        groupe.appendChild(select);
+        return { groupe: groupe, select: select };
+    }
+
     /**
-     * « Photographier » du menu Actions : ouvre la fenêtre de prise de vue pour une ligne.
-     * @param {string} da
-     * @param {string} productionId
+     * Sans ligne (bouton de « Préparer », 20 déc. 2026, demande de Grégoire) : la fenêtre demande
+     * l'élève et la production. La production choisie pour le lot dans l'Inspecteur est proposée.
+     * @returns {{da: Function, productionId: Function, figer: Function}}
+     */
+    function poserLesChoix(section) {
+        const eleves = ((typeof window.obtenirEtudiantsCoursActif === 'function' ? window.obtenirEtudiantsCoursActif() : null)
+            || obtenirDonneesSelonMode('groupeEtudiants') || []).filter(e => e && e.da)
+            .map(e => ({ valeur: String(e.da), texte: [e.nom, e.prenom].filter(Boolean).join(', ') || String(e.da) }))
+            .sort((a, b) => a.texte.localeCompare(b.texte, 'fr'));
+        const productions = (obtenirDonneesSelonMode('productions') || []).filter(p => p && p.id)
+            .map(p => ({ valeur: String(p.id), texte: p.titre || p.nom || String(p.id) }));
+        const duLot = document.getElementById('pipeline-select-production');
+        const menuEleve = creerMenu(MOTS.eleve, MOTS.choisirEleve, eleves, '');
+        const menuProduction = creerMenu(MOTS.production, MOTS.choisirUneProduction, productions, duLot ? duLot.value : '');
+        section.appendChild(menuEleve.groupe);
+        section.appendChild(menuProduction.groupe);
+        return {
+            da: () => menuEleve.select.value,
+            productionId: () => menuProduction.select.value,
+            // Dès la première photo, la copie est celle de cet élève : les menus ne bougent plus.
+            figer: () => { menuEleve.select.disabled = true; menuProduction.select.disabled = true; },
+            focus: () => menuEleve.select.focus()
+        };
+    }
+
+    /**
+     * La fenêtre de prise de vue. Avec `da` et `productionId` : « Photographier » du menu Actions,
+     * pour une ligne de la liste des évaluations. Sans eux : le bouton de « Préparer », et la
+     * fenêtre demande l'élève et la production.
+     * @param {string} [da]
+     * @param {string} [productionId]
      */
     function ouvrir(da, productionId) {
-        if (!window.travauxImport || !da || !productionId) return;
+        if (!window.travauxImport) return;
         // #1140 : trimestre clos, refusé avant l'appareil photo (l'import le refuserait à la fin).
         if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle('fichiersTravaux'), 'Photographier une copie')) return;
 
-        const production = (obtenirDonneesSelonMode('productions') || []).find(p => p && p.id === productionId);
-        const titreProduction = production ? (production.titre || production.nom || '') : '';
-        const eleve = identiteEleve(da);
         const photos = [];
         const focusPrecedent = document.activeElement;
-
         const f = construireFenetre(MOTS.titrePhoto);
-        f.section.appendChild(creer('p', '', MOTS.copieDe(eleve.libelle, titreProduction)));
+        const titreDe = (id) => {
+            const production = (obtenirDonneesSelonMode('productions') || []).find(p => p && p.id === id);
+            return production ? (production.titre || production.nom || '') : '';
+        };
+        let choix = null;
+        if (da && productionId) f.section.appendChild(creer('p', '', MOTS.copieDe(identiteEleve(da).libelle, titreDe(productionId))));
+        else choix = poserLesChoix(f.section);
+        const cible = () => (choix ? { da: choix.da(), productionId: choix.productionId() } : { da: da, productionId: productionId });
         f.section.appendChild(creer('p', 'texte-muted', MOTS.consigne));
         const etat = creer('p', '');
         etat.setAttribute('aria-live', 'polite');
@@ -184,6 +239,7 @@
             if (!photo) return;
             if (photo.type && photo.type.indexOf('image/') !== 0) { etat.textContent = MOTS.pasUneImage; return; }
             photos.push(photo);
+            if (choix) choix.figer();
             etat.textContent = MOTS.compte(photos.length);
             btnPhoto.textContent = MOTS.ajouterPage;
             btnPhoto.className = 'btn btn-neutre';
@@ -191,19 +247,24 @@
             btnTerminer.focus();
         });
         // Le clic du bouton est le toucher frais : `input.click()` part dans le même geste.
-        btnPhoto.addEventListener('click', function () { input.click(); });
+        btnPhoto.addEventListener('click', function () {
+            const c = cible();
+            if (!c.da || !c.productionId) { etat.textContent = MOTS.choisirDAbord; return; }
+            input.click();
+        });
         btnAnnuler.addEventListener('click', fermer);
         btnTerminer.addEventListener('click', function () {
+            const c = cible();
             const fichiers = nommerLesPhotos(photos, {
-                nom: eleve.nomReel, da: da, titreProduction: titreProduction, date: new Date()
+                nom: identiteEleve(c.da).nomReel, da: c.da, titreProduction: titreDe(c.productionId), date: new Date()
             }, window.travauxImport.ecrireNomFichierLea);
             fermer();
-            remettreALImport(fichiers, da, productionId);
+            remettreALImport(fichiers, c.da, c.productionId);
         });
 
         document.addEventListener('keydown', surTouche, true);
         document.body.appendChild(f.overlay);
-        btnPhoto.focus();
+        if (choix) choix.focus(); else btnPhoto.focus();
     }
 
     /** Le navigateur partage-t-il ce fichier par la feuille du système ? */

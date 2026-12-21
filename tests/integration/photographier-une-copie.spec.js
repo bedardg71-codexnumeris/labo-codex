@@ -126,6 +126,38 @@ test('lot 1 · « Annuler » ne laisse rien dans la file', async ({ page }) => {
     expect(await page.evaluate(() => window.travauxImport.obtenirFileDAttente().length)).toBe(0);
 });
 
+test('lot 1 · depuis « Préparer » : le bouton sous la zone, l\'étudiant·e et la production choisis dans la fenêtre', async ({ page }) => {
+    const suivi = await monter(page);
+    await page.evaluate(() => { window.afficherSection('evaluations'); window.afficherSousSection('evaluations-importer'); });
+    await page.locator('#travaux-photographier').click();
+    const fenetre = page.locator('#overlay-photo-copie');
+    await expect(fenetre.getByRole('heading')).toHaveText('Photographier une copie');
+    expect(await fenetre.getByLabel('Étudiant·e').locator('option').allTextContents()).toEqual(['— Choisir —', 'Fictif-Roy, Béa', 'Fictif-Tremblay, Alice']);
+
+    // Sans choix : une phrase, et le sélecteur de fichier ne s'ouvre pas.
+    let ouvert = false;
+    page.once('filechooser', () => { ouvert = true; });
+    await fenetre.getByRole('button', { name: 'Prendre la photo' }).click();
+    await expect(fenetre).toContainText('Choisis d\'abord l\'étudiant·e et la production.');
+    expect(ouvert).toBe(false);
+
+    await fenetre.getByLabel('Étudiant·e').selectOption('9000002');
+    await fenetre.getByLabel('Production').selectOption('pA1');
+    const choix = page.waitForEvent('filechooser');
+    await fenetre.getByRole('button', { name: 'Prendre la photo' }).click();
+    await (await choix).setFiles(photo('image.jpg'));
+    await expect(fenetre).toContainText('1 page photographiée');
+    await expect(fenetre.getByLabel('Étudiant·e')).toBeDisabled();   // la copie est celle de cet élève
+    await fenetre.getByRole('button', { name: 'Terminer' }).click();
+    await expect(fenetre).toHaveCount(0);
+
+    const file = await page.evaluate(() => window.travauxImport.obtenirFileDAttente().map((f) => [f.nomFichier.replace(/_Remis_le_.*/, ''), f.etudiantDA, f.productionId]));
+    expect(file).toEqual([['Fictif_Roy_9000002_Artefact_1-p1', '9000002', 'pA1']]);
+    // Le bouton reste offert pour la copie suivante, la file à l'écran.
+    await expect(page.locator('#travaux-photographier')).toBeVisible();
+    expect(suivi.erreurs).toEqual([]);
+});
+
 test('lot 2 · un ZIP déposé dans « Préparer » : ses copies entrent dans la file, le compte est dit', async ({ page }) => {
     const suivi = await monter(page);
     await page.evaluate(() => { window.afficherSection('evaluations'); window.afficherSousSection('evaluations-importer'); });
