@@ -10725,6 +10725,34 @@ td .marque-diagnostique { margin-left: 6px; }
     margin: 0;
 }
 
+/* 21 déc. 2026 — « Préparer ta pratique avec une IA », dans l'accueil de Conception › Pratiques
+   (js/skills/skill-pratique-notation.js) : un titre, une phrase, deux gestes. Les boutons ont la
+   cible tactile de l'iPad (44 px) et passent l'un sous l'autre quand la largeur manque. */
+.accueil-skill-ia {
+    max-width: 620px;
+    margin: 28px auto 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--bordure-claire);
+}
+
+.accueil-skill-ia-titre {
+    margin: 0 0 8px 0;
+    font-size: 1.05rem;
+    color: var(--texte-principal);
+}
+
+.accueil-skill-ia-gestes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.accueil-skill-ia-gestes .btn {
+    min-height: 44px;
+}
+
 /* #1147 (24 oct. 2026) — LA RANGÉE DE LA SÉLECTION, au-dessus de la fiche (Conception : Productions,
    Grilles, Échelles, Cartouches, Pratiques ; `js/menu-selection.js` — et, depuis #1148, les six accordéons du
    Cadre › Trimestre, où les menus gardent leur propre gestionnaire). Elle remplace la barre latérale :
