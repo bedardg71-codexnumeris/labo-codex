@@ -21,6 +21,18 @@
 
     var CHANGELOG = [
         {
+            // 1.282 (21 déc. 2026 : demandes n° 182 et 183, réunies à l'assemblage du 20 déc. au soir, Toronto)
+            // Titre et trois lignes proposés par le fil « Assembler la version 1.282.0 », validés un à un par Grégoire le 20 déc. de 21 h 26 à 21 h 28 (Toronto).
+            version: '1.282',
+            couleur: 'vert',
+            titre: 'Photographier une production',
+            items: [
+                'Photographier une production&nbsp;: dans la liste des évaluations (menu «&nbsp;Actions&nbsp;») ou sous la zone de dépôt de «&nbsp;Préparer&nbsp;», prends le travail d’un·e étudiant·e en photo, une page à la fois. Les pages rejoignent «&nbsp;Préparer&nbsp;», où tu les recadres et confirmes l’importation.',
+                '«&nbsp;Préparer&nbsp;» lit maintenant un ZIP&nbsp;: dépose-le tel quel, Luciole te dit combien de fichiers elle y a lus et nomme ceux qu’elle écarte. «&nbsp;Envoyer&nbsp;», dans «&nbsp;Exporter des travaux&nbsp;», porte ce que tes étudiant·es ont remis pour une production vers ton autre appareil, par le partage de ton système.',
+                'Tampons&nbsp;: un tampon que tu avais créé, puis disparu de ta bibliothèque, se voit de nouveau sur la production et dans le PDF de rétroaction, rangé sous sa catégorie d’origine plutôt que sous «&nbsp;Autres tampons&nbsp;».'
+            ]
+        },
+        {
             // 1.281 (20 déc. 2026 : demandes n° 172, 173, 176 à 181 et la branche correctif/ferme-cet-onglet-toucher-a-cote, réunies à l'assemblage du 20 déc.)
             // Lignes 1 (PR 176) et 2 (PR 180) validées par Grégoire le 20 déc. 2026 ; titre et lignes 3 à 8 proposés par le fil « Assembler la version 1.281.0 », validés par Grégoire le 20 déc. de 10 h 36 à 10 h 38 (Toronto), ligne 6 gardée malgré la réserve iPad.
             version: '1.281',
