@@ -886,6 +886,11 @@ async function chargerCodex(fichierZip) {
     const zip = validation._zip;
     const manifeste = validation._manifeste;
 
+    // 1a. Codex plus récent que l'application (hors ligne, lot 1) : la question vient AVANT le
+    // pré-vol de stockage, la garde de modèle antérieur et la sortie de la démo. « Annuler »
+    // sort comme la garde de modèle antérieur : rien d'écrit, démo intacte, fichier d'origine gardé.
+    await _questionDeVersionAvantDOuvrir(manifeste, fichierZip);
+
     // Détection d'un codex legacy (#250) : dossier historique/ + champ manifeste.historique
     // sont ignorés silencieusement depuis le retrait du TimeMachine.
     var aHistoriqueLegacy = !!(manifeste && Array.isArray(manifeste.historique) && manifeste.historique.length > 0);
@@ -2108,6 +2113,82 @@ function _dateEnToutesLettres(iso) {
     var d = iso ? new Date(iso) : null;
     if (!d || isNaN(d.getTime())) return '';
     return window.dateEnLettres(d, { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/* ===============================
+   CODEX PLUS RÉCENT QUE L'APPLICATION (hors ligne, lot 1 ; 21 déc. 2026)
+   =============================== */
+
+/**
+ * Vrai quand `version` est un numéro lisible : des nombres séparés par des points
+ * (« 1.282.0 »). `'inconnue'`, un texte libre, une valeur absente : faux.
+ */
+function _versionLisible(version) {
+    return typeof version === 'string' && /^\d+(\.\d+)*$/.test(version);
+}
+
+/**
+ * Le codex vient-il d'une version de l'application plus récente que celle qui l'ouvre ?
+ * Au patch près (décision de Grégoire, 20 déc. 2026) : 1.281.2 est plus récent que 1.281.1.
+ * La comparaison est celle du bandeau de mise à jour (`versionPlusRecente`, js/init-inline.js) ;
+ * elle n'est pas recopiée ici. Une version absente ou illisible, d'un côté ou de l'autre, répond
+ * « non » : on n'avertit jamais sur un numéro qu'on ne sait pas lire.
+ */
+function _codexPlusRecentQueLApp(versionCodex, versionApp) {
+    if (!_versionLisible(versionCodex) || !_versionLisible(versionApp)) return false;
+    if (typeof versionPlusRecente !== 'function') return false;
+    return versionPlusRecente(versionCodex, versionApp);
+}
+
+const TITRE_VERSION_PLUS_RECENTE = 'Ce codex vient d\'une version plus récente';
+
+/**
+ * Les mots de la question posée devant un codex plus récent que l'application (décision de
+ * Grégoire, 20 déc. 2026 : avertir sans refuser, un refus laisserait la personne sans ses
+ * données sur un appareil hors ligne). `geste` : 'ouvrir' ou 'fusionner'.
+ */
+function _fenetreVersionPlusRecente(versionCodex, versionApp, geste) {
+    var fusion = geste === 'fusionner';
+    return {
+        titre: TITRE_VERSION_PLUS_RECENTE,
+        message: 'Ce codex a été fait avec Luciole ' + versionCodex + '. Tu utilises Luciole ' + versionApp + '.\n\n' +
+            'Une version plus ancienne peut mal lire ce qu\'une version plus récente a ajouté. ' +
+            'Mets Luciole à jour avant ' + (fusion ? 'de fusionner' : 'd\'ouvrir') + ' ce codex, si tu le peux.\n\n' +
+            '« Annuler » ne touche à rien.',
+        texteConfirmer: fusion ? 'Fusionner quand même' : 'Ouvrir quand même'
+    };
+}
+
+/**
+ * Pose la question si le codex lu est plus récent que l'application. Rend `false` quand la
+ * personne annule ; `true` sinon (aucune question, ou « quand même »). N'écrit rien.
+ * La fenêtre de progression, retirée le temps de la question, est remise après un « quand même ».
+ */
+async function _confirmerVersionPlusRecente(manifeste, geste, titreProgression, nomFichier) {
+    var versionCodex = manifeste && manifeste.appVersion;
+    var versionApp = _obtenirVersionApp();
+    if (!_codexPlusRecentQueLApp(versionCodex, versionApp)) return true;
+    _masquerProgression();
+    var fenetre = _fenetreVersionPlusRecente(versionCodex, versionApp, geste);
+    var accepte = !!(await uiDialogues.confirmerAction({
+        titre: fenetre.titre,
+        message: fenetre.message,
+        texteConfirmer: fenetre.texteConfirmer,
+        variante: 'danger',
+        preformate: true
+    }));
+    if (accepte) _afficherProgression(titreProgression, nomFichier);
+    return accepte;
+}
+
+/**
+ * À l'ouverture : la question, et l'annulation dite comme celle de la garde de modèle antérieur
+ * (`_ouvrirLeFichierChoisi` reconnaît « Import annulé » et l'annonce sans alarme).
+ */
+async function _questionDeVersionAvantDOuvrir(manifeste, fichierZip) {
+    var nomFichier = fichierZip ? fichierZip.name : undefined;
+    if (await _confirmerVersionPlusRecente(manifeste, 'ouvrir', 'Ouverture du codex', nomFichier)) return;
+    throw new Error('Import annulé : ton espace de travail n\'a pas été modifié.');
 }
 
 /**
@@ -3541,6 +3622,71 @@ function _fermerMenuExterne(e) {
     }
 }
 
+/* ===============================
+   COPIES ÉVALUÉES DEPUIS LE DERNIER CODEX (hors ligne, lot 1, Q9 ; 21 déc. 2026)
+   =============================== */
+
+/**
+ * La dernière écriture connue d'une évaluation, en millisecondes, ou `null`.
+ * Deux dates la disent : `dateEvaluation` (posée à la création) et `dateModification`
+ * (posée quand l'évaluation est reprise dans « Évaluer » ou que sa rétroaction est retouchée).
+ * La plus tardive des deux l'emporte.
+ */
+function _derniereEcritureDeLEvaluation(evaluation) {
+    if (!evaluation || typeof evaluation !== 'object') return null;
+    var dates = [evaluation.dateModification, evaluation.dateEvaluation]
+        .map(function(d) { return typeof d === 'string' ? Date.parse(d) : NaN; })
+        .filter(function(t) { return !isNaN(t); });
+    return dates.length ? Math.max.apply(null, dates) : null;
+}
+
+/**
+ * Combien d'évaluations ont été écrites après `dateDuCodex` (ISO) ? Fonction pure.
+ * Date du codex absente ou illisible : 0. Une évaluation sans date n'est pas comptée.
+ */
+function _compterEvaluationsDepuis(evaluations, dateDuCodex) {
+    var seuil = typeof dateDuCodex === 'string' ? Date.parse(dateDuCodex) : NaN;
+    if (isNaN(seuil) || !Array.isArray(evaluations)) return 0;
+    return evaluations.filter(function(e) {
+        var ecrite = _derniereEcritureDeLEvaluation(e);
+        return ecrite !== null && ecrite > seuil;
+    }).length;
+}
+
+/**
+ * Les mots de la mention (HL6), ou une chaîne vide quand il n'y a rien à dire. `mot` : « codex » (défaut, vue
+ * complète) ou « fichier » (vue simple, S12 tranché par Grégoire le 21 déc. 2026 : le mot de la phrase d'état au-dessus).
+ */
+function _direCopiesEvalueesDepuis(nombre, mot) {
+    if (!(nombre > 0)) return '';
+    var suite = ' depuis ton dernier ' + (mot === 'fichier' ? 'fichier' : 'codex');
+    return nombre === 1
+        ? '1 copie évaluée' + suite
+        : nombre + ' copies évaluées' + suite;
+}
+
+/**
+ * Le compte pour tout l'espace : chaque `<trimestre>_evaluationsSauvegardees`, tous groupes
+ * confondus. Les clés de la démo (`demo_…`) et celles de l'appareil (`_…`) ne comptent pas.
+ */
+function _evaluationsDepuisLeDernierCodex() {
+    if (!_etat.actif || !_etat.derniereSauvegarde) return 0;
+    if (typeof db === 'undefined' || !db || typeof db.keysSync !== 'function') return 0;
+    var total = 0;
+    db.keysSync().forEach(function(nomCle) {
+        if (!/_evaluationsSauvegardees$/.test(nomCle) || nomCle.charAt(0) === '_' || nomCle.indexOf('demo_') === 0) return;
+        total += _compterEvaluationsDepuis(db.getSync(nomCle, []), _etat.derniereSauvegarde);
+    });
+    return total;
+}
+
+/** La ligne du menu Sauvegarder (HTML, mots fixes et un nombre), ou une chaîne vide. */
+function _ligneCopiesEvalueesDepuis(mot) {
+    if (!_etat.modificationsDepuis) return '';
+    var mots = _direCopiesEvalueesDepuis(_evaluationsDepuisLeDernierCodex(), mot);
+    return mots ? '<div class="codex-statut-fichier" data-codex-copies-depuis>' + mots + '</div>' : '';
+}
+
 /**
  * Actualise la visibilité des items selon l'état du codex
  */
@@ -3552,7 +3698,7 @@ function _actualiserMenu() {
     var enteteVueSimple = (window.VueSimple && typeof window.VueSimple.enteteDuMenuSauvegarder === 'function')
         ? window.VueSimple.enteteDuMenuSauvegarder({ actif: !!_etat.actif, modifie: !!_etat.modificationsDepuis }) : null;
     if (statutHaut && enteteVueSimple !== null) {
-        statutHaut.innerHTML = enteteVueSimple;   // security-ok: mots fixes de vue-simple.js, échappés là-bas
+        statutHaut.innerHTML = enteteVueSimple + _ligneCopiesEvalueesDepuis('fichier');   // security-ok: mots fixes de vue-simple.js, échappés là-bas ; mention : mots fixes et un nombre
         statutHaut.classList.remove('u-hide');
     } else if (statutHaut) {
         if (_etat.actif) {
@@ -3579,6 +3725,7 @@ function _actualiserMenu() {
             statutHaut.innerHTML =
                 '<div class="codex-statut-nom" data-action="Codex.actionRenommer" title="Cliquer pour renommer">' + esc(_etat.nom || 'Codex') + '</div>' +
                 '<div class="codex-statut-etat"><span class="codex-statut-pastille ' + classePastille + '">\u25C9</span> ' + texteEtat + '</div>' +
+                _ligneCopiesEvalueesDepuis() +
                 ligneInfo;
             statutHaut.classList.remove('u-hide');
         } else {
@@ -4524,6 +4671,13 @@ async function actionFusionner() {
     // 2. Lire le codex externe en mémoire (sans toucher à IDB)
     var externe = await lireCodexExterne(fichier);
 
+    // 2 bis. Codex plus récent que l'application (hors ligne, lot 1) : même question qu'à
+    // l'ouverture, avant la garde de modèle antérieur et toute écriture.
+    if (!(await _confirmerVersionPlusRecente(externe.manifeste || null, 'fusionner', 'Fusion de codex', fichier && fichier.name))) {
+        notifications.warning('Fusion annulée', 'Ton espace de travail n\'a pas été modifié.');
+        return;
+    }
+
     // 3. Collecter les données locales depuis IndexedDB
     _majProgression(15, 'Lecture des données locales…');
     await _yield();
@@ -5202,6 +5356,10 @@ window.Codex = {
     _verifierEcritureTemoins: _verifierEcritureTemoins,
     _detecterModeleAnterieur: _detecterModeleAnterieur,
     _fenetreModeleAnterieur: _fenetreModeleAnterieur,
+    _codexPlusRecentQueLApp: _codexPlusRecentQueLApp,   // hors ligne, lot 1
+    _compterEvaluationsDepuis: _compterEvaluationsDepuis,
+    _direCopiesEvalueesDepuis: _direCopiesEvalueesDepuis,
+    _fenetreVersionPlusRecente: _fenetreVersionPlusRecente,
     _nomsPourLaGarde: _nomsPourLaGarde,
     _planifierPurgeEspace: _planifierPurgeEspace,
     _executerPurgeEspace: _executerPurgeEspace,

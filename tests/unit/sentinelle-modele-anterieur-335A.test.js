@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerCodex } from './_helpers/charger-codex.js';
+import { tranche } from './_helpers/tranche.js';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -208,7 +209,13 @@ describe('#1314 · la fenêtre « Ce fichier ne parle pas des mêmes cours »', 
 
     it('les anciens mots sont partis', () => {
         const src = readFileSync(path.join(racine, 'js/codex.js'), 'utf8');
-        expect(src).not.toMatch(/Modèle antérieur détecté|MODÈLE DE DONNÉES|exactement le scénario des incidents|Fusionner quand même/);
+        expect(src).not.toMatch(/Modèle antérieur détecté|MODÈLE DE DONNÉES|exactement le scénario des incidents/);
+        // « Fusionner quand même » : parti de CETTE garde. Depuis le lot 1 du hors ligne (21 déc. 2026), c'est le bouton
+        // d'une autre fenêtre (codex plus récent que l'application, `_fenetreVersionPlusRecente`) : on ne le cherche
+        // donc plus dans tout le fichier, mais dans les mots de la garde de modèle antérieur.
+        const garde = tranche(src, 'function _fenetreModeleAnterieur(', '\n}\n');
+        expect(garde).toContain("texteConfirmer: fusion ? 'Fusionner' : 'Remplacer'");
+        expect(garde).not.toMatch(/quand même/);
     });
 
 });

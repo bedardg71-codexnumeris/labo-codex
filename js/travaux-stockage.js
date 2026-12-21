@@ -914,6 +914,32 @@
     }
 
     /**
+     * Le stockage de l'application est-il protégé de l'éviction par le navigateur ?
+     * LIT l'état (`navigator.storage.persisted()`) sans rien demander : `persist()` n'est
+     * jamais appelé ici (hors ligne, lot 1, Q8 ; lire n'est pas demander).
+     * @returns {Promise<boolean|null>} vrai, faux, ou `null` quand le navigateur ne le dit pas
+     */
+    async function lireStockageProtege() {
+        if (!navigator.storage || typeof navigator.storage.persisted !== 'function') return null;
+        try {
+            return (await navigator.storage.persisted()) === true;
+        } catch (e) {
+            console.warn('[Travaux-Stockage] persisted() indisponible :', e && e.message);
+            return null;
+        }
+    }
+
+    /**
+     * La ligne « Stockage protégé » de l'encadré « Espace de stockage » (Q8). Chaîne vide
+     * quand l'état est inconnu : la ligne ne paraît pas.
+     */
+    function direStockageProtege(etat) {
+        if (etat === true) return 'Stockage protégé : oui';
+        if (etat === false) return 'Stockage protégé : non, le navigateur peut effacer ces données s\'il manque de place.';
+        return '';
+    }
+
+    /**
      * Compte le nombre total de fichiers et leur taille
      * @returns {Object} {nombre, tailleTotale, tailleFormatee}
      */
@@ -1520,6 +1546,8 @@
         prechargerThumbnails: prechargerThumbnails,
         // Quota
         estimerQuota: estimerQuota,
+        lireStockageProtege: lireStockageProtege,
+        direStockageProtege: direStockageProtege,
         statistiquesFichiers: statistiquesFichiers,
         // Annotations
         obtenirAnnotations: obtenirAnnotations,
