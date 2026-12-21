@@ -1,0 +1,93 @@
+/* ===============================
+   VUE DE CAPTATION, premier temps (consigne du 20 déc. 2026 ; décisions D11 à D19)
+   La classe « vue-captation » du <body> est posée par js/vue-simple.js (`_poser`). Rien n'est retiré du DOM.
+   Design : celui de l'application (design-system.html) : jetons de couleur et d'espacement, .btn, .controle-form.
+   Liée APRÈS vue-simple.css et orthopedagogie.css : à poids égal, ses règles du menu l'emportent.
+   =============================== */
+
+/* ---------- Ce que la vue masque ---------- */
+
+/* Sur l'écran de la vue : ni barre de navigation, ni bande du groupe (le menu du groupe est dans la vue).
+   Ailleurs (« Préparer » après une photo, l'Aide, les Réglages ouverts par le menu), l'application garde ses barres,
+   et la ligne de retour ramène à la vue : aucune impasse. */
+body.vue-captation:has(#section-captation.active) .entete .navigation-principale,
+body.vue-captation:has(#section-captation.active) .entete-bas {
+    display: none !important;
+}
+
+/* Le menu de l'en-tête : « Vue étendue » se montre dans la vue, c'est par elle qu'on en sort (css/vue-simple.css la
+   masque hors de la vue simple : ce sélecteur, plus lourd, la relève). */
+body.vue-captation:not(.vue-simple):not(.vue-ortho) #entete-menu-panneau > #menu-vue-etendue {
+    display: flex !important;
+}
+
+/* ---------- La ligne de retour (hors de l'écran de la vue) ---------- */
+
+.captation-retour {
+    display: none;
+    margin: 12px 20px 0;   /* aligné sur le contenu des sections, qui porte 20 px de marge */
+}
+
+body.vue-captation:not(:has(#section-captation.active)) .captation-retour {
+    display: block;
+}
+
+.captation-retour .btn {
+    min-height: 46px;
+}
+
+/* ---------- L'écran ---------- */
+
+.vc-page {
+    max-width: 640px;
+    margin: 0 auto;
+    padding-bottom: 56px;   /* le témoin « Enregistré », en bas à gauche, ne recouvre pas le dernier bouton */
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.vc-page > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.vc-titre {
+    font-size: 1.5rem;
+    color: var(--texte-principal);
+}
+
+.vc-groupe {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.vc-groupe label {
+    font-weight: 600;
+    color: var(--texte-principal);
+}
+
+/* Un iPad tenu d'une main : tout ce qui se touche fait au moins 56 px de haut (le minimum demandé est 44). */
+.vc-page .vc-select {
+    width: 100%;
+    min-width: 0;
+    min-height: 56px;
+    font-size: 1.05rem;
+}
+
+.vc-gestes {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.vc-page .vc-geste {
+    width: 100%;
+    min-height: 88px;
+    padding: 16px 20px;
+    font-size: 1.2rem;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+}
