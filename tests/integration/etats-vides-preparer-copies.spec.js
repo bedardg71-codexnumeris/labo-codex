@@ -111,10 +111,19 @@ test('Préparer : sans copie, le bandeau paraît et part au premier import ; ave
     // 3. La production, l'élève, puis l'import.
     await page.selectOption('.pipeline-production-selecteur select', 'PROD_banc_bandeau');
     await page.locator('.pipeline-fichier-ligne').first().click();
+    // #1358 (21 déc. 2026) : une fois la vignette de la photo prête, « Préparer » se redessine en entier
+    // (`_planifierRefreshUI`, 500 ms, puis `rafraichirPipelineUI`, 150 ms : environ 0,7 s après le dépôt). Ce redessin
+    // vide le champ et retire la liste ; s'il tombe juste après l'affichage de la liste, la ligne de l'élève ne
+    // revient jamais et l'essai expirait à 240 s (mesuré : rouge selon la vitesse de la machine). Ce banc juge le
+    // bandeau, pas l'autocomplétion : la saisie est refaite si un redessin l'a effacée. Le défaut du champ, lui,
+    // reste à la fiche #1358.
     const champ = page.locator('.pipeline-input-etudiant');
-    await champ.click();
-    await champ.fill('2390001');
-    await page.locator('.pipeline-autocomplete-item[data-param2="2390001"]').dispatchEvent('mousedown');
+    await expect(async () => {
+        await champ.click({ timeout: 5000 });
+        await champ.fill('2390001', { timeout: 5000 });
+        await page.locator('.pipeline-autocomplete-item[data-param2="2390001"]').dispatchEvent('mousedown', {}, { timeout: 2000 });
+        await expect(champ).toHaveValue('Alix Alpaga', { timeout: 1000 });
+    }).toPass({ timeout: 30000 });
     // Le clic qu'on éprouve : l'import réel, qui redessine Préparer (fin-de-session §4.1 bis).
     await page.click('[data-action="travauxUI.appliquerEtImporter"]');
     await expect(page.locator('.modal-overlay.actif')).toContainText('1 fichier(s) seront importés');

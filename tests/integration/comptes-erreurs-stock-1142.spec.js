@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { attendreApplication } from './harness/attendre-application.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racineProjet = path.resolve(__dirname, '..', '..');
@@ -38,6 +39,10 @@ async function monter(page, { trimestre = T } = {}) {
     await page.goto(indexHtml);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.db.ready && window.ComptesErreurs
         && typeof window.phraseDecompteAlgo === 'function' && window.travauxStockage, null, { timeout: 30000 });
+    // #1359 (21 déc. 2026) : le démarrage (migrations, premiers rendus) écrit encore quand `db.ready` est vrai.
+    // Posé avant sa fin, le témoin des écritures relevait ses clés (`migrationRLO_ids_v1_done`, `cours`…) et le banc
+    // rougissait une fois sur deux. On attend la fin du démarrage, puis on sème et on pose le témoin.
+    await attendreApplication(page);
     await page.evaluate(({ T, trimestre, MOTS, COPIES }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.
         const coursId = 'cours-1142s';
