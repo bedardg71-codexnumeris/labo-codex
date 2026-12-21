@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
+import { tranche, position } from './_helpers/tranche.js';
 
 // 21 déc. 2026 — LE SKILL « ACCOMPAGNER-PRATIQUE-DE-NOTATION » REMIS DEPUIS L'ACCUEIL DE CONCEPTION › PRATIQUES
 // (consigne du lot : CONSIGNE-2026-12-21-bouton-skill-pratique.md, dans les plans de travail).
@@ -150,17 +151,11 @@ describe('Skill de pratique · aucune donnée de l\'enseignant·e', () => {
 });
 
 describe('Skill de pratique · la zone dans l\'accueil de Conception › Pratiques', () => {
-    const debut = indexHtml.indexOf('id="accueilPratiques"');
-    const fin = indexHtml.indexOf('id="conteneurEditionPratique"');
-    const accueil = indexHtml.slice(debut, fin);
+    const accueil = tranche(indexHtml, 'id="accueilPratiques"', 'id="conteneurEditionPratique"');
 
     it('la zone est dans l\'accueil, sous la phrase d\'accueil, avec les mots validés', () => {
-        expect(debut).toBeGreaterThan(-1);
-        expect(fin).toBeGreaterThan(debut);
-        const phrase = accueil.indexOf('Choisis une pratique dans le menu ou crée une nouvelle pratique');
-        const zone = accueil.indexOf('id="accueilSkillPratique"');
-        expect(phrase).toBeGreaterThan(-1);
-        expect(zone).toBeGreaterThan(phrase);
+        const phrase = position(accueil, 'Choisis une pratique dans le menu ou crée une nouvelle pratique');
+        expect(position(accueil, 'id="accueilSkillPratique"')).toBeGreaterThan(phrase);
         expect(accueil).toContain('>Préparer ta pratique avec une IA</h3>');
         expect(accueil).toContain('<p>Ce guide t\'accompagne avec l\'IA de ton choix : une question à la fois, elle t\'aide à fixer tes cibles, tes critères et ta famille de pratiques. Il ne contient aucune de tes données. L\'assistant de pratique prend ensuite le relais pour les réglages.</p>');
         expect(accueil).toContain('>Pour Claude (.zip)</button>');
@@ -177,8 +172,33 @@ describe('Skill de pratique · la zone dans l\'accueil de Conception › Pratiqu
     });
 
     it('le module est chargé par index.html, après JSZip et fichier-sortant.js', () => {
-        const module = indexHtml.indexOf('<script src="' + CHEMIN_MODULE);
-        expect(module).toBeGreaterThan(indexHtml.indexOf('<script src="libs/jszip.min.js'));
-        expect(module).toBeGreaterThan(indexHtml.indexOf('<script src="js/fichier-sortant.js'));
+        const module = position(indexHtml, '<script src="' + CHEMIN_MODULE);
+        expect(module).toBeGreaterThan(position(indexHtml, '<script src="libs/jszip.min.js'));
+        expect(module).toBeGreaterThan(position(indexHtml, '<script src="js/fichier-sortant.js'));
+    });
+});
+
+// 21 déc. 2026, 15 h 27 (Grégoire) : la même zone s'offre dans la VUE SIMPLE, sous les trois familles de l'écran
+// « Pratique ». Cet écran est dessiné en JS : la zone vient de `zoneHTML()`, et ne doit rien dire d'autre que l'accueil.
+describe('Skill de pratique · la même zone pour la vue simple', () => {
+    const vueSimple = readFileSync(path.join(racine, 'js', 'vue-simple.js'), 'utf8');
+
+    it('zoneHTML() dit les mots de l\'accueil, mot pour mot, et mène aux deux mêmes gestes', () => {
+        const { api } = charger();
+        const zone = api.zoneHTML();
+        const accueil = tranche(indexHtml, 'id="accueilPratiques"', 'id="conteneurEditionPratique"');
+        expect(accueil).toContain('>' + api.MOTS.titre + '</h3>');
+        expect(accueil).toContain('<p>' + api.MOTS.phrase + '</p>');
+        expect(accueil).toContain('>' + api.MOTS.zip + '</button>');
+        expect(accueil).toContain('>' + api.MOTS.copie + '</button>');
+        for (const mot of Object.values(api.MOTS)) expect(zone).toContain('>' + mot + '<');
+        expect([...zone.matchAll(/data-action="SkillPratiqueNotation\.([A-Za-z]+)"/g)].map((m) => m[1])).toEqual(['telechargerZip', 'copierTexte']);
+        expect(zone).not.toMatch(/\son[a-z]+=/);
+    });
+
+    it('l\'écran des familles de la vue simple pose la zone, et la vue simple tient sans le module', () => {
+        const corps = tranche(vueSimple, 'function _famillesHTML()', 'function _retourFamillesHTML()');
+        expect(corps).toContain('${_skillPratiqueHTML()}');
+        expect(corps).toMatch(/S && typeof S\.zoneHTML === 'function' \? S\.zoneHTML\(\) : ''/);
     });
 });

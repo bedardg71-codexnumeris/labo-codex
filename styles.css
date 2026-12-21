@@ -10753,6 +10753,17 @@ td .marque-diagnostique { margin-left: 6px; }
     min-height: 44px;
 }
 
+/* La même zone sous les trois familles de la vue simple (21 déc., 15 h 27) : centrée comme dans l'accueil. */
+.accueil-skill-ia--vue-simple {
+    text-align: center;
+}
+
+.accueil-skill-ia--vue-simple p {
+    color: var(--texte-secondaire);
+    font-size: 0.95rem;
+    margin: 0;
+}
+
 /* #1147 (24 oct. 2026) — LA RANGÉE DE LA SÉLECTION, au-dessus de la fiche (Conception : Productions,
    Grilles, Échelles, Cartouches, Pratiques ; `js/menu-selection.js` — et, depuis #1148, les six accordéons du
    Cadre › Trimestre, où les menus gardent leur propre gestionnaire). Elle remplace la barre latérale :

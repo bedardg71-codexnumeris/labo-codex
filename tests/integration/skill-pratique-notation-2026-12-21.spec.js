@@ -125,3 +125,42 @@ test.describe('Skill de pratique · la zone de l\'accueil de Conception › Prat
         await expect(page.locator('#accueilSkillPratique')).toBeHidden();
     });
 });
+
+// 21 déc. 2026, 15 h 27 (Grégoire) : la même zone dans la vue simple, sous les trois familles de l'écran « Pratique de
+// notation ». Une application vide, sans le drapeau des bancs, s'ouvre en vue simple (comme chez un utilisateur).
+test.describe('Skill de pratique · la zone sous les trois familles de la vue simple', () => {
+    test('la zone suit les trois cartes, dit les mêmes mots, et son bouton télécharge le même .zip', async ({ page }) => {
+        await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
+        await page.setViewportSize({ width: 1180, height: 820 });
+        await page.goto(indexHtml);
+        await page.waitForFunction(() => window.dbReady === true && window.SkillPratiqueNotation && window.VueSimple, null, { timeout: 20000 });
+        await page.locator('#simple-accueil-contenu [data-param="classe"]').click();
+        await page.fill('#vs-liste', '9990001, Albatros, Ada\n9990002;Baobab;Boréal');
+        await page.locator('#simple-classe-contenu [data-action="VueSimple.creerClasse"]').click();
+        await expect(page.locator('#simple-classe-contenu .vs-succes')).toBeVisible();
+        await page.locator('.navigation-vue-simple [data-onglet="simple-pratique"]').click();
+
+        const ecran = page.locator('#simple-pratique-contenu');
+        await expect(ecran.locator('.vs-titre')).toHaveText('Comment veux-tu construire la note de ton cours ?');
+        const zone = ecran.locator('.accueil-skill-ia');
+        await expect(zone.locator('h3')).toHaveText('Préparer ta pratique avec une IA');
+        await expect(zone.locator('button')).toHaveText(['Pour Claude (.zip)', 'Pour une autre IA (copier le texte)']);
+        const m = await page.evaluate(() => {
+            const bas = (s) => document.querySelector('#simple-pratique-contenu ' + s).getBoundingClientRect();
+            return { cartes: bas('.vs-etapes--trois').bottom, zone: bas('.accueil-skill-ia').top,
+                boutons: [...document.querySelectorAll('#simple-pratique-contenu .accueil-skill-ia button')].map((b) => b.getBoundingClientRect().height),
+                deborde: document.documentElement.scrollWidth > window.innerWidth };
+        });
+        expect(m.zone, 'la zone vient après les trois cartes').toBeGreaterThan(m.cartes);
+        expect(m.deborde).toBe(false);
+        for (const h of m.boutons) expect(h).toBeGreaterThanOrEqual(44);
+
+        const [telechargement] = await Promise.all([
+            page.waitForEvent('download'),
+            zone.locator('button', { hasText: 'Pour Claude (.zip)' }).click()
+        ]);
+        expect(telechargement.suggestedFilename()).toBe('accompagner-pratique-de-notation.zip');
+        const zip = await JSZip.loadAsync(readFileSync(await telechargement.path()));
+        expect((await zip.file('accompagner-pratique-de-notation/SKILL.md').async('nodebuffer')).equals(reference)).toBe(true);
+    });
+});

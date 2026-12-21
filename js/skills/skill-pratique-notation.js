@@ -28,7 +28,8 @@
      - utils-notifications.js (window.notifications), lu au geste
 
    API : window.SkillPratiqueNotation
-     - NOM, NOM_ZIP, CHEMIN_DANS_ZIP, TEXTE
+     - NOM, NOM_ZIP, CHEMIN_DANS_ZIP, TEXTE, MOTS
+     - zoneHTML() → la zone (titre, phrase, deux boutons) pour un écran dessiné en JS
      - construireZip() → Promise<Blob>
      - telechargerZip() → Promise<boolean>
      - copierTexte() → Promise<boolean>
@@ -44,6 +45,12 @@ var NOM_ZIP = NOM + '.zip';
 var CHEMIN_DANS_ZIP = NOM + '/SKILL.md';
 
 /* Mots validés par Grégoire (21 déc. 2026, 14 h 08). */
+var MOTS = {
+    titre: 'Préparer ta pratique avec une IA',
+    phrase: 'Ce guide t\'accompagne avec l\'IA de ton choix : une question à la fois, elle t\'aide à fixer tes cibles, tes critères et ta famille de pratiques. Il ne contient aucune de tes données. L\'assistant de pratique prend ensuite le relais pour les réglages.',
+    zip: 'Pour Claude (.zip)',
+    copie: 'Pour une autre IA (copier le texte)'
+};
 var MESSAGE_ZIP = 'Fichier téléchargé : importe-le dans tes skills de Claude.';
 var MESSAGE_COPIE = 'Texte copié : colle-le au début d\'une conversation avec ton IA.';
 /* Les deux messages d'échec : validés par Grégoire (21 déc. 2026, 14 h 33). */
@@ -218,7 +225,24 @@ function copierTexte() {
         });
 }
 
+/**
+ * La zone, pour un écran DESSINÉ en JS (la vue simple, écran « Pratique », 21 déc. 2026, 15 h 27). Mêmes mots et mêmes
+ * gestes que la zone écrite dans index.html (accueil de Conception › Pratiques) ; le banc exige que les deux disent
+ * la même chose. Texte fixe : aucune donnée, rien à échapper.
+ */
+function zoneHTML() {
+    return '<div class="accueil-skill-ia accueil-skill-ia--vue-simple">' +
+        '<h3 class="accueil-skill-ia-titre">' + MOTS.titre + '</h3>' +
+        '<p>' + MOTS.phrase + '</p>' +
+        '<div class="accueil-skill-ia-gestes">' +
+        '<button type="button" data-action="SkillPratiqueNotation.telechargerZip" class="btn btn-secondaire">' + MOTS.zip + '</button>' +
+        '<button type="button" data-action="SkillPratiqueNotation.copierTexte" class="btn btn-secondaire">' + MOTS.copie + '</button>' +
+        '</div></div>';
+}
+
 window.SkillPratiqueNotation = {
+    MOTS: MOTS,
+    zoneHTML: zoneHTML,
     NOM: NOM,
     NOM_ZIP: NOM_ZIP,
     CHEMIN_DANS_ZIP: CHEMIN_DANS_ZIP,
