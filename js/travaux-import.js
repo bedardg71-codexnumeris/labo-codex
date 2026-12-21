@@ -29,6 +29,22 @@
     const EXTENSIONS_ACCEPTEES = ['.pdf', '.jpg', '.jpeg', '.png', '.heic', '.heif', '.webp'];
 
     /**
+     * « Photographier une production », lot 2 (20 déc. 2026) : le dépôt lit aussi un ZIP de copies.
+     * Le ZIP n'est PAS un format de copie : il est ouvert au dépôt (`lireZipDeCopies`) et ses
+     * fichiers entrent dans la file un à un. `EXTENSIONS_ACCEPTEES` reste la liste des copies
+     * (la réimportation d'une copie, elle, ne prend pas de ZIP).
+     */
+    const EXTENSIONS_DU_DEPOT = EXTENSIONS_ACCEPTEES.concat(['.zip']);
+
+    /**
+     * Poids au-delà duquel un ZIP est refusé au dépôt : 500 Mo (base 1000, comme `TailleFichier`).
+     * ⚠ Seuil PROPOSÉ, pas mesuré sur l'iPad : JSZip lit l'archive entière en mémoire, puis chaque
+     * copie en sort une seconde fois ; le navigateur de l'iPad coupe l'onglet bien avant 2 Go
+     * (limite de `validerZipSecurite`). Repère : 30 élèves × 4 photos de 3 Mo font 360 Mo.
+     */
+    const TAILLE_MAX_ZIP_DEPOT = 500 * 1000 * 1000;
+
+    /**
      * Vérifie les magic bytes d'un fichier pour confirmer son type réel.
      * @param {File|Blob} fichier - Le fichier à vérifier
      * @returns {Promise<boolean>} true si les magic bytes correspondent à un format image/PDF supporte
@@ -208,6 +224,163 @@
 
     function estCopieReunie(cleGroupe) {
         return typeof cleGroupe === 'string' && cleGroupe.indexOf(PREFIXE_COPIE_REUNIE) === 0;
+    }
+
+    /* ===============================
+       ECRIRE UN NOM AU FORMAT LEA (« Photographier une production », 20 déc. 2026)
+       =============================== */
+
+    /** Un segment du nom : lettres (accents compris) et chiffres ; tout le reste devient « _ ». */
+    function segmentDeNomLea(texte, avecChiffres) {
+        const interdits = avecChiffres ? /[^a-zA-ZÀ-ÖØ-öø-ÿ0-9]+/g : /[^a-zA-ZÀ-ÖØ-öø-ÿ]+/g;
+        return String(texte == null ? '' : texte).normalize('NFC')
+            .replace(interdits, '_').replace(/^_+|_+$/g, '');
+    }
+
+    const EXTENSION_PAR_TYPE = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/heic': '.heic', 'image/heif': '.heif', 'image/webp': '.webp', 'application/pdf': '.pdf' };
+
+    /**
+     * Le nom d'une copie au format de Léa, l'inverse de `parserNomFichierLea` :
+     * `Nom_DA_Production-p2_Remis_le_AAAA-MM-JJ_HHhMMmSSs.jpg`.
+     *
+     * Une copie photographiée dans Luciole, ou envoyée d'un appareil à l'autre, porte ce nom :
+     * l'import de l'autre appareil y relit le DA, la production et la page, comme pour une
+     * remise de Léa. Le nom de famille perd ses chiffres (le DA doit être le premier nombre lu) ;
+     * le suffixe de page est toujours écrit quand `page` est donné, pour qu'un titre qui finit
+     * comme un numéro de page (« Récap 2 ») ne soit pas rogné par `SUFFIXE_PAGE`.
+     *
+     * Fonction pure (verrouillée par tests/unit/photographier-une-copie.test.js).
+     * @param {{nom: string, da: string, titreProduction: string, page: (number|null), date: Date, typeMIME: string}} p
+     * @returns {string}
+     */
+    function ecrireNomFichierLea(p) {
+        const deux = (n) => String(n).padStart(2, '0');
+        const d = p.date instanceof Date && !isNaN(p.date) ? p.date : new Date();
+        const horodatage = d.getFullYear() + '-' + deux(d.getMonth() + 1) + '-' + deux(d.getDate())
+            + '_' + deux(d.getHours()) + 'h' + deux(d.getMinutes()) + 'm' + deux(d.getSeconds()) + 's';
+        const production = segmentDeNomLea(p.titreProduction, true) || 'Production';
+        const page = p.page ? '-p' + p.page : '';
+        return (segmentDeNomLea(p.nom, false) || 'Copie') + '_' + String(p.da || '')
+            + '_' + production + page + '_Remis_le_' + horodatage
+            + (EXTENSION_PAR_TYPE[p.typeMIME] || '.jpg');
+    }
+
+    /* ===============================
+       LIRE UN ZIP DE COPIES (lot 2, 20 déc. 2026)
+       =============================== */
+
+    function estZip(fichier) {
+        if (!fichier) return false;
+        return /\.zip$/i.test(fichier.name || '')
+            || fichier.type === 'application/zip' || fichier.type === 'application/x-zip-compressed';
+    }
+
+    /**
+     * Le tri des entrées d'un ZIP, sans les lire : ce qui est une copie possible, ce qui est
+     * écarté (et sera nommé), ce qui est ignoré sans bruit.
+     *
+     * Ignorés sans bruit : les dossiers, tout ce qui vit sous un dossier ou un nom caché
+     * (`__MACOSX`, `.DS_Store`, `._photo.jpg`), les deux fichiers que l'export des travaux de
+     * Luciole joint à ses archives (`_evaluations.json`, `_resume.json`) et la version annotée
+     * (`…_annote.pdf`) d'une copie dont l'originale est dans le même dossier : l'importer
+     * ferait deux copies d'une seule.
+     *
+     * Fonction pure (verrouillée par tests/unit/photographier-une-copie.test.js).
+     * @param {string[]} chemins - noms des entrées qui ne sont pas des dossiers
+     * @returns {{gardes: string[], ecartes: string[]}}
+     */
+    function trierEntreesDuZip(chemins) {
+        const tous = new Set(chemins);
+        const gardes = [];
+        const ecartes = [];
+        chemins.forEach(function (chemin) {
+            const segments = String(chemin).split('/').filter(Boolean);
+            if (segments.length === 0) return;
+            if (segments.some(function (s) { return s === '__MACOSX' || s.charAt(0) === '.'; })) return;
+            const nom = segments[segments.length - 1];
+            if (segments.length === 1 && (nom === '_evaluations.json' || nom === '_resume.json')) return;
+            const pos = nom.lastIndexOf('.');
+            const ext = pos > 0 ? nom.slice(pos).toLowerCase() : '';
+            if (!EXTENSIONS_ACCEPTEES.includes(ext)) { ecartes.push(nom); return; }
+            const base = nom.slice(0, pos);
+            if (/_annote$/.test(base)) {
+                const originale = chemin.slice(0, chemin.length - nom.length) + base.replace(/_annote$/, '') + nom.slice(pos);
+                if (tous.has(originale)) return;
+            }
+            gardes.push(chemin);
+        });
+        return { gardes: gardes, ecartes: ecartes };
+    }
+
+    /**
+     * Ouvre un ZIP déposé et rend ses copies comme des fichiers déposés un à un.
+     *
+     * Défenses (règles de sécurité 3) : `validerZipSecurite` sur l'archive, `validerMagicBytes`
+     * sur chaque copie ; garde de poids `TAILLE_MAX_ZIP_DEPOT` avant toute lecture.
+     * Un ZIP dans le ZIP n'est pas ouvert : il est écarté et nommé.
+     *
+     * @param {File} fichierZip
+     * @returns {Promise<{fichiers: File[], ecartes: string[], erreur: (string|null)}>}
+     */
+    async function lireZipDeCopies(fichierZip) {
+        const rien = (erreur) => ({ fichiers: [], ecartes: [], erreur: erreur });
+        if (fichierZip.size > TAILLE_MAX_ZIP_DEPOT) {
+            return rien('Ce ZIP est trop lourd pour être ouvert ici ('
+                + window.TailleFichier.dire(fichierZip.size, { decimales: 0 }) + ' ; limite : '
+                + window.TailleFichier.dire(TAILLE_MAX_ZIP_DEPOT, { decimales: 0 })
+                + '). Décompresse-le et dépose ses fichiers, ou envoie les productions en plus petits lots.');
+        }
+        if (typeof JSZip === 'undefined') return rien('Ce ZIP ne peut pas être ouvert ici. Décompresse-le et dépose ses fichiers.');
+        let zip;
+        try {
+            zip = await JSZip.loadAsync(await fichierZip.arrayBuffer());
+        } catch (e) {
+            console.warn('[Travaux-Import] ZIP illisible :', e);
+            return rien('Ce ZIP est illisible. Il est peut-être incomplet ou protégé par un mot de passe.');
+        }
+        const verdict = typeof validerZipSecurite === 'function' ? validerZipSecurite(zip) : { valide: false, erreur: 'Vérification du ZIP indisponible.' };
+        if (!verdict.valide) return rien(verdict.erreur);
+
+        const chemins = Object.keys(zip.files).filter(function (n) { return !zip.files[n].dir; });
+        const tri = trierEntreesDuZip(chemins);
+        const fichiers = [];
+        const ecartes = tri.ecartes.slice();
+        for (const chemin of tri.gardes) {
+            const entree = zip.files[chemin];
+            const nom = chemin.split('/').pop();
+            try {
+                const octets = await entree.async('arraybuffer');
+                const type = determinerTypeMIME({ type: '', name: nom });
+                const fichier = new File([octets], nom, {
+                    type: type,
+                    lastModified: entree.date instanceof Date && !isNaN(entree.date) ? entree.date.getTime() : Date.now()
+                });
+                if (await validerMagicBytes(fichier)) fichiers.push(fichier);
+                else ecartes.push(nom);
+            } catch (e) {
+                console.warn('[Travaux-Import] Entrée du ZIP illisible :', e);
+                ecartes.push(nom);
+            }
+        }
+        return { fichiers: fichiers, ecartes: ecartes, erreur: null };
+    }
+
+    /**
+     * Ce que l'écran dit d'un ZIP ouvert au dépôt : combien de fichiers y ont été lus, lesquels
+     * sont écartés. Fonction pure (même banc).
+     * @param {string} nomZip
+     * @param {number} nbLus
+     * @param {string[]} nomsEcartes
+     * @returns {{type: string, message: string, details: string, journal: string}}
+     */
+    function bilanDuZip(nomZip, nbLus, nomsEcartes) {
+        const ecartes = nomsEcartes || [];
+        const pl = (n, un, plusieurs) => (n > 1 ? plusieurs : un);
+        let message = 'ZIP « ' + nomZip + ' » : ' + nbLus + ' ' + pl(nbLus, 'fichier lu', 'fichiers lus');
+        const journal = 'ZIP : ' + nbLus + ' ' + pl(nbLus, 'lu', 'lus') + ', ' + ecartes.length + ' ' + pl(ecartes.length, 'écarté', 'écartés');
+        if (ecartes.length === 0) return { type: nbLus > 0 ? 'info' : 'warning', message: message + '.', details: '', journal: journal };
+        message += ', ' + ecartes.length + ' ' + pl(ecartes.length, 'écarté', 'écartés') + ' (format non pris en charge)';
+        return { type: 'warning', message: message, details: ecartes.join(', '), journal: journal };
     }
 
     // Compression images iPad (1400px, JPEG 0.80 pour import standard)
@@ -1547,6 +1720,67 @@
     }
 
     /**
+     * Le dépôt, ZIP compris (lot 2, 20 déc. 2026) : chaque ZIP est ouvert, ses copies rejoignent
+     * les autres fichiers remis, et le tout entre dans la file comme un seul dépôt. Les deux
+     * entrées (glisser-déposer, sélecteur) passent ici.
+     *
+     * @param {FileList|Array} fichiers
+     * @returns {Promise<Array>} les fichiers préparés
+     */
+    async function deposerFichiers(fichiers) {
+        const remis = [];
+        const dire = (type, message, details) => {
+            if (typeof notifications !== 'undefined' && typeof notifications[type] === 'function') notifications[type](message, details || '');
+        };
+        const nomALEcran = (nom) => (typeof anonymiserNomFichier === 'function' ? anonymiserNomFichier(nom, '') : nom);
+        for (const fichier of Array.from(fichiers || [])) {
+            if (!estZip(fichier)) { remis.push(fichier); continue; }
+            const lu = await lireZipDeCopies(fichier);
+            if (lu.erreur) {
+                dire('erreur', 'ZIP non ouvert', lu.erreur);
+                if (typeof window.enregistrerAction === 'function') window.enregistrerAction('dépôt', 'ZIP refusé');
+                continue;
+            }
+            const bilan = bilanDuZip(nomALEcran(fichier.name), lu.fichiers.length, lu.ecartes.map(nomALEcran));
+            dire(bilan.type, bilan.message, bilan.details);
+            if (typeof window.enregistrerAction === 'function') window.enregistrerAction('dépôt', bilan.journal);
+            lu.fichiers.forEach(function (f) { remis.push(f); });
+        }
+        if (remis.length === 0) return [];
+        const prepares = ajouterFichiersEnAttente(remis);
+        annoncerDepot(remis, prepares);
+        return prepares;
+    }
+
+    /**
+     * « Photographier une production », lot 1 (20 déc. 2026) : les photos prises depuis la ligne d'un
+     * élève entrent dans la file, élève et production PRÉREMPLIS par la ligne (pas devinés du
+     * nom). La préparation et la confirmation restent celles de l'import : rien n'est enregistré
+     * ici.
+     *
+     * @param {File[]} fichiers - photos déjà nommées au format de Léa
+     * @param {{da: string, productionId: string}} cible
+     * @returns {Array} les fichiers préparés
+     */
+    function ajouterPhotosDeCopie(fichiers, cible) {
+        const prepares = ajouterFichiersEnAttente(fichiers);
+        const etudiant = trouverEtudiantParDA(cible.da);
+        prepares.forEach(function (p) {
+            p.etudiantAssocie = etudiant;
+            p.etudiantDA = cible.da;
+            p.productionId = cible.productionId;
+            // Un choix explicite, que ni le nom Léa ni le sélecteur du lot ne remplace (#313).
+            p.productionIdParLea = false;
+            p.productionIdParFichier = true;
+            // La ligne dit de quelle production il s'agit : pas une reprise par jeton, même si
+            // le sélecteur de l'import était resté sur ce mode.
+            p.estReprise = false;
+        });
+        persisterFileDAttente();
+        return prepares;
+    }
+
+    /**
      * Initialise la zone de drag-and-drop
      * @param {HTMLElement} zone - L'element zone de depot
      * @param {Function} onFichiersAjoutes - Callback appele avec les fichiers prepares
@@ -1571,13 +1805,12 @@
             e.stopPropagation();
             zone.classList.remove('drag-over');
 
-            const fichiers = e.dataTransfer.files;
+            // Copié tout de suite : la liste du glisser-déposer ne survit pas à l'événement.
+            const fichiers = Array.from(e.dataTransfer.files);
             if (fichiers.length > 0) {
-                const prepares = ajouterFichiersEnAttente(fichiers);
-                annoncerDepot(fichiers, prepares);
-                if (onFichiersAjoutes) {
-                    onFichiersAjoutes(prepares);
-                }
+                deposerFichiers(fichiers).then((prepares) => {
+                    if (onFichiersAjoutes) onFichiersAjoutes(prepares);
+                });
             }
         });
 
@@ -1587,21 +1820,20 @@
             const input = document.createElement('input');
             input.type = 'file';
             input.multiple = true;
-            input.accept = EXTENSIONS_ACCEPTEES.join(',');
+            input.accept = EXTENSIONS_DU_DEPOT.join(',');
             input.style.position = 'absolute';
             input.style.opacity = '0';
             input.style.pointerEvents = 'none';
             document.body.appendChild(input);
 
             input.addEventListener('change', () => {
-                if (input.files.length > 0) {
-                    const prepares = ajouterFichiersEnAttente(input.files);
-                    annoncerDepot(input.files, prepares);
-                    if (onFichiersAjoutes) {
-                        onFichiersAjoutes(prepares);
-                    }
-                }
+                const fichiers = Array.from(input.files);
                 input.remove();
+                if (fichiers.length > 0) {
+                    deposerFichiers(fichiers).then((prepares) => {
+                        if (onFichiersAjoutes) onFichiersAjoutes(prepares);
+                    });
+                }
             });
 
             input.click();
@@ -2964,6 +3196,14 @@
         marquerHeicNonDecodable: marquerHeicNonDecodable,
         // File d'attente
         ajouterFichiersEnAttente: ajouterFichiersEnAttente,
+        // « Photographier une production » (20 déc. 2026)
+        ajouterPhotosDeCopie: ajouterPhotosDeCopie,
+        ecrireNomFichierLea: ecrireNomFichierLea,
+        deposerFichiers: deposerFichiers,
+        lireZipDeCopies: lireZipDeCopies,
+        trierEntreesDuZip: trierEntreesDuZip,
+        bilanDuZip: bilanDuZip,
+        TAILLE_MAX_ZIP_DEPOT: TAILLE_MAX_ZIP_DEPOT,
         obtenirFileDAttente: obtenirFileDAttente,
         // #609 (M5) — expose parce que `assemblerGroupesPipeline` splice la file
         // en memoire : sans cet appel, la file PERSISTEE garde les entrees

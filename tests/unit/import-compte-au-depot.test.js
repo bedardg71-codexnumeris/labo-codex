@@ -71,8 +71,12 @@ describe('les deux entrées du dépôt', () => {
         const { fileURLToPath } = await import('node:url');
         const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
         const source = readFileSync(path.join(racine, 'js/travaux-import.js'), 'utf8');
-        expect(source).toMatch(/ajouterFichiersEnAttente\(fichiers\);\s*annoncerDepot\(fichiers, prepares\);/);
-        expect(source).toMatch(/ajouterFichiersEnAttente\(input\.files\);\s*annoncerDepot\(input\.files, prepares\);/);
+        // ↻ 20 déc. 2026 (« Photographier une production », lot 2) : les deux entrées passent par
+        // `deposerFichiers`, qui ouvre les ZIP puis annonce le compte, une seule fois.
+        expect(source).toMatch(/ajouterFichiersEnAttente\(remis\);\s*annoncerDepot\(remis, prepares\);/);
+        expect(source).toMatch(/Array\.from\(e\.dataTransfer\.files\);\s*if \(fichiers\.length > 0\) \{\s*deposerFichiers\(fichiers\)/);
+        expect(source).toMatch(/Array\.from\(input\.files\);\s*input\.remove\(\);\s*if \(fichiers\.length > 0\) \{\s*deposerFichiers\(fichiers\)/);
+        expect((source.match(/ajouterFichiersEnAttente\(/g) || []).length).toBe(3);   // la définition, le dépôt, les photos d'une ligne
     });
 
     it('D — un dépôt réel : le refusé est dit, le journal reste sans nom', () => {

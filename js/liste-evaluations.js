@@ -1637,6 +1637,12 @@ function _dossierPdfOffert(ligne, fichierId) {
     return !ligne.sansGrille || !!fichierId;
 }
 
+/** « Photographier » : une ligne élève × production, ni remplacée ni non recevable, quand le module est chargé. */
+function _photographierOffert(ligne) {
+    if (!ligne.da || !ligne.productionId || typeof window.PhotoCopie === 'undefined') return false;
+    return ligne.statut !== 'remplacee' && ligne.statut !== 'non-recevable';
+}
+
 function genererDropdownActions(ligne, fichierResolu) {
     // #562 — les identifiants interpolés dans `value="action|id|id"` sont échappés :
     // le navigateur décode `&quot;`/`&amp;` en lisant `.value`, `executerActionEval`
@@ -1647,6 +1653,9 @@ function genererDropdownActions(ligne, fichierResolu) {
     const prodId = ligne.productionId;
     const evalId = ligne.evaluationId;
 
+    // Une copie importée, sur une ligne ni remplacée ni non recevable : Annoter, Modifier, Renommer, Transférer.
+    const copieModifiable = !!fichierId && ligne.statut !== 'remplacee' && ligne.statut !== 'non-recevable';
+
     const options = [];
 
     // Évaluer — non évalué seulement
@@ -1655,8 +1664,15 @@ function genererDropdownActions(ligne, fichierResolu) {
     }
 
     // Annoter — si fichier importé, sauf remplacée/non-recevable
-    if (fichierId && ligne.statut !== 'remplacee' && ligne.statut !== 'non-recevable') {
+    if (copieModifiable) {
         options.push(`<option value="annoter|${echapperHtml(fichierId)}|${echapperHtml(prodId)}">Annoter</option>`);
+    }
+
+    // « Photographier une production » (20 déc. 2026) : sur toute ligne élève × production, sauf
+    // remplacée et non recevable. Offerte même si une copie existe : les photos passent par
+    // l'import, qui traite les pages ajoutées et les doublons comme d'habitude.
+    if (_photographierOffert(ligne)) {
+        options.push(`<option value="photographier|${echapperHtml(da)}|${echapperHtml(prodId)}">Photographier</option>`);
     }
 
     // Consulter — si évaluation existe
@@ -1680,17 +1696,17 @@ function genererDropdownActions(ligne, fichierResolu) {
     }
 
     // Éditer — si fichier importé, sauf remplacée/non-recevable
-    if (fichierId && ligne.statut !== 'remplacee' && ligne.statut !== 'non-recevable') {
+    if (copieModifiable) {
         options.push(`<option value="editer|${echapperHtml(fichierId)}">Modifier</option>`);
     }
 
     // Beta 99.30 : Renommer — si fichier importé, sauf remplacée/non-recevable
-    if (fichierId && ligne.statut !== 'remplacee' && ligne.statut !== 'non-recevable') {
+    if (copieModifiable) {
         options.push(`<option value="renommer|${echapperHtml(fichierId)}">Renommer</option>`);
     }
 
     // Transférer — si fichier importé, sauf remplacée/non-recevable
-    if (fichierId && ligne.statut !== 'remplacee' && ligne.statut !== 'non-recevable') {
+    if (copieModifiable) {
         options.push(`<option value="transferer">Transférer</option>`);
     }
 
@@ -1759,6 +1775,11 @@ function executerActionEval(select) {
             break;
         case 'annoter':
             ouvrirAnnotationDepuisListe(parts[1], parts[2]);
+            break;
+        case 'photographier':
+            // Une fenêtre avec un vrai bouton : le `change` d'un <select> n'est pas un toucher
+            // frais pour WebKit, qui n'ouvrirait pas l'appareil photo (js/photo-copie.js).
+            window.PhotoCopie.ouvrir(parts[1], parts[2]);
             break;
         case 'consulter':
             consulterEvaluationDepuisListe(parts[1]);
