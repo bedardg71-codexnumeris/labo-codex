@@ -25,6 +25,22 @@ body.vue-captation:not(.vue-simple):not(.vue-ortho) #entete-menu-panneau > #menu
     display: flex !important;
 }
 
+/* 21 déc. 2026 (vu par Grégoire sur l'iPad) : la sous-ligne « Photographier et observer en classe » débordait du
+   menu (210 px, mots sur une ligne). Elle passe à la ligne, comme celles de la vue d'orthopédagogie. */
+#menu-vue-captation {
+    height: auto;
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+#menu-vue-captation .entete-menu-mot {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+    line-height: 1.25;
+}
+
 /* ---------- La ligne de retour (hors de l'écran de la vue) ---------- */
 
 .captation-retour {

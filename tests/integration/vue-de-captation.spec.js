@@ -84,6 +84,13 @@ for (const [largeur, hauteur] of TAILLES) {
         await expect(ligne).toBeVisible();
         await expect(ligne.locator('[data-captation-mot="ligneMenu"]')).toHaveText('Vue de captation');
         await expect(ligne.locator('[data-captation-mot="sousLigneMenu"]')).toHaveText('Photographier et observer en classe');
+        // La sous-ligne tient dans le menu (vu par Grégoire sur l'iPad, 21 déc. : elle débordait sur une seule ligne).
+        const bords = await page.evaluate(() => {
+            const d = (e) => e.getBoundingClientRect().right;
+            return { sous: d(document.querySelector('#menu-vue-captation .entete-menu-sous')), menu: d(document.getElementById('entete-menu-panneau')) };
+        });
+        expect(bords.sous, 'la sous-ligne ne dépasse pas le menu').toBeLessThanOrEqual(bords.menu);
+        await capture(page, `menu-${largeur}`);
         await ligne.click();
         await expect(vue(page)).toBeVisible();
         const apres = await releve(page);
