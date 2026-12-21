@@ -1546,7 +1546,7 @@
                     </div>
                     <button id="travaux-archivage-telecharger" class="btn btn-principal" data-action="travauxUI.lancerArchivage">Télécharger</button>
                     <!-- « Photographier une production », lot 3 (20 déc. 2026) : les copies d'une production vers un autre appareil, par la feuille de partage du système -->
-                    <button id="travaux-archivage-envoyer" class="btn btn-secondaire" data-action="travauxUI.envoyerCopies" title="Envoyer les copies de la production choisie vers un autre appareil">Envoyer</button>
+                    <button id="travaux-archivage-envoyer" class="btn btn-secondaire" data-action="travauxUI.envoyerCopies" title="Envoyer ce que tes étudiant·es ont remis pour la production choisie vers un autre appareil">Envoyer</button>
                     <!-- #949 : visible pendant un export seulement ; à l'arrêt, rien n'est téléchargé -->
                     <button id="travaux-archivage-arreter" class="btn btn-secondaire" data-action="travauxUI.arreterArchivage" style="display:none">Arrêter l'export</button>
                 </div>

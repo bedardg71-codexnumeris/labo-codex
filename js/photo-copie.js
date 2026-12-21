@@ -28,7 +28,7 @@
     /* ---------- Textes (P1 à P17 du rapport, à valider par Grégoire) ---------- */
     const MOTS = {
         titrePhoto: 'Photographier une production',
-        copieDe: (eleve, production) => 'Copie de ' + eleve + ', ' + production,
+        copieDe: (eleve, production) => 'Production ' + (/^[aeiouyàâäéèêëîïôöùûüh]/i.test(eleve) ? 'd\'' : 'de ') + eleve + ' pour « ' + production + ' »',
         consigne: 'Une photo par page. Tu pourras ensuite recadrer et redresser chaque page avant de confirmer l\'importation.',
         prendre: 'Prendre la photo',
         ajouterPage: 'Ajouter une page',
@@ -42,21 +42,21 @@
         choisirUneProduction: '— Choisir —',
         choisirDAbord: 'Choisis d\'abord l\'étudiant·e et la production.',
         boutonPreparer: 'Photographier une production',
-        titreEnvoi: 'Envoyer les copies',
-        preparation: (t, n) => 'Préparation des copies… ' + t + '/' + n,
-        pretes: (n, production) => n + (n > 1 ? ' copies de « ' : ' copie de « ') + production + (n > 1 ? ' » sont prêtes.' : ' » est prête.'),
+        titreEnvoi: 'Envoyer les productions reçues',
+        preparation: (t, n) => 'Préparation des productions… ' + t + '/' + n,
+        pretes: (n, production) => n + (n > 1 ? ' productions reçues pour « ' : ' production reçue pour « ') + production + (n > 1 ? ' » sont prêtes.' : ' » est prête.'),
         commentPartage: 'Envoie ce fichier vers ton autre appareil, puis dépose-le dans « Préparer » : Luciole y reconnaît chaque élève.',
         commentTelechargement: 'Ce navigateur ne peut pas partager un fichier. Télécharge-le, porte-le sur ton autre appareil, puis dépose-le dans « Préparer » : Luciole y reconnaît chaque élève.',
         anonymise: 'Le mode anonymisé est actif. Ce fichier porte quand même les vrais noms et les DA : sans eux, l\'autre appareil ne reconnaîtrait pas les élèves.',
         envoyer: 'Envoyer',
         telecharger: 'Télécharger',
         fermer: 'Fermer',
-        aucune: 'Aucune copie à envoyer pour cette production.',
-        echecs: (n) => n + (n > 1 ? ' copies n\'ont pas pu être lues et ne sont pas dans le fichier.' : ' copie n\'a pas pu être lue et n\'est pas dans le fichier.'),
+        aucune: (production) => 'Aucune production reçue pour « ' + production + ' ».',
+        echecs: (n) => n + (n > 1 ? ' productions n\'ont pas pu être lues et ne sont pas dans le fichier.' : ' production n\'a pas pu être lue et n\'est pas dans le fichier.'),
         partageRate: 'Le partage n\'a pas abouti. Tu peux réessayer, ou télécharger le fichier.',
         telechargementLance: 'Téléchargement lancé. Le fichier se trouve dans tes Téléchargements.',
-        preparationRatee: 'Les copies n\'ont pas pu être préparées. Rien n\'a été envoyé.',
-        choisirProduction: 'Choisis une production pour envoyer ses copies.'
+        preparationRatee: 'Les productions n\'ont pas pu être préparées. Rien n\'a été envoyé.',
+        choisirProduction: 'Choisis une production : Luciole envoie ce que tes étudiant·es ont remis.'
     };
 
     function creer(tag, classe, texte) {
@@ -361,7 +361,7 @@
         btnFermer.textContent = MOTS.fermer;
         if (envoi.blob) { offrirLEnvoi(f, etat, envoi, titreProduction, fermer); return; }
         etat.textContent = envoi.rate ? MOTS.preparationRatee
-            : (envoi.echecs.length ? MOTS.echecs(envoi.echecs.length) : MOTS.aucune);
+            : (envoi.echecs.length ? MOTS.echecs(envoi.echecs.length) : MOTS.aucune(titreProduction));
     }
 
     window.PhotoCopie = {

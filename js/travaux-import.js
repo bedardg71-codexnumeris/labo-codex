@@ -328,7 +328,7 @@
             return rien('Ce ZIP est trop lourd pour être ouvert ici ('
                 + window.TailleFichier.dire(fichierZip.size, { decimales: 0 }) + ' ; limite : '
                 + window.TailleFichier.dire(TAILLE_MAX_ZIP_DEPOT, { decimales: 0 })
-                + '). Décompresse-le et dépose ses fichiers, ou envoie les copies en plus petits lots.');
+                + '). Décompresse-le et dépose ses fichiers, ou envoie les productions en plus petits lots.');
         }
         if (typeof JSZip === 'undefined') return rien('Ce ZIP ne peut pas être ouvert ici. Décompresse-le et dépose ses fichiers.');
         let zip;

@@ -75,7 +75,7 @@ test('lot 1 · « Photographier » : deux pages prises depuis la ligne, remises 
 
     const fenetre = page.locator('#overlay-photo-copie');
     await expect(fenetre.getByRole('heading')).toHaveText('Photographier une production');
-    await expect(fenetre).toContainText('Copie de Alice Fictif-Tremblay, Artefact 1');
+    await expect(fenetre).toContainText('Production d\'Alice Fictif-Tremblay pour « Artefact 1 »');
     await expect(fenetre.getByRole('button', { name: 'Terminer' })).toBeHidden();
     // Le champ demande l'appareil photo arrière, des images seulement.
     expect(await fenetre.locator('input[type=file]').evaluate((i) => [i.accept, i.getAttribute('capture'), i.multiple])).toEqual(['image/*', 'environment', false]);
@@ -200,13 +200,13 @@ test('lot 3 · « Envoyer » : la feuille de partage reçoit le ZIP des copies, 
 
     // Sans production choisie : une phrase, pas de fenêtre.
     await bouton.click();
-    await expect(page.locator('#travaux-texte-progression')).toHaveText('Choisis une production pour envoyer ses copies.');
+    await expect(page.locator('#travaux-texte-progression')).toHaveText('Choisis une production : Luciole envoie ce que tes étudiant·es ont remis.');
     await expect(page.locator('#overlay-photo-copie')).toHaveCount(0);
 
     await page.locator('#travaux-archivage-production').selectOption('pA1');
     await bouton.click();
     const fenetre = page.locator('#overlay-photo-copie');
-    await expect(fenetre).toContainText('1 copie de « Artefact 1 » est prête.');
+    await expect(fenetre).toContainText('1 production reçue pour « Artefact 1 » est prête.');
     expect(anonymise).toBe(true);
     await expect(fenetre).toContainText('Le mode anonymisé est actif.');
     if (process.env.CAPTURES_PHOTO_COPIE) await fenetre.screenshot({ path: process.env.CAPTURES_PHOTO_COPIE + '/envoyer.png' });
