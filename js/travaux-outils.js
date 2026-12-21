@@ -472,7 +472,9 @@
             .map(stk => {
                 const f = _tamponFige(fige, stk.autocollantId);
                 if (f) { const c = _imageFigee(f); return c ? c.promesse : null; }
-                return promessesAutocollants[stk.autocollantId];
+                if (promessesAutocollants[stk.autocollantId]) return promessesAutocollants[stk.autocollantId];
+                const reste = _imageDuReste(stk.autocollantId);
+                return reste ? reste.promesse : null;
             })
             .filter(Boolean);
 
@@ -488,7 +490,57 @@
     function getImageAutocollant(id, fige) {
         const f = _tamponFige(fige, id);
         if (f) { const c = _imageFigee(f); return c ? c.img : null; }
-        return imagesAutocollants[id] || null;
+        if (imagesAutocollants[id]) return imagesAutocollants[id];
+        const reste = _imageDuReste(id);
+        return reste ? reste.img : null;
+    }
+
+    // =========================================================================
+    // UN TAMPON POSÉ SANS DÉFINITION SE LIT DANS CE QU'IL RESTE DE LUI (20 déc. 2026)
+    // =========================================================================
+    // Mesuré dans les données de Grégoire : des tampons à soi posés sur des copies n'ont plus de définition dans
+    // `tamponsPersonnalises` (ménage de la bibliothèque), mais leur nom et leur dessin restent dans
+    // `personnalisationObservations` et leur catégorie au registre `tamponsRetires`. Ils n'étaient plus peints sur la
+    // copie (le dessin ne se chargeait que pour un tampon du catalogue) et se lisaient sous « Autres tampons ».
+    // Décision de Grégoire (20 déc. 2026, « oui ») : ils se LISENT dans ce qu'il reste d'eux, sans rien écrire : peints
+    // de nouveau, rangés sous leur catégorie d'origine. Ils ne reviennent ni dans la palette ni dans la bibliothèque.
+
+    /** La catégorie gardée au registre pour un tampon à soi (`{ categorie, nomGarde }`), ou null. */
+    function _categorieAuRegistre(id) {
+        const r = obtenirTamponsRetires()[id];
+        if (!r || typeof r.categorie !== 'string' || !r.categorie || r.categorie === CATEGORIE_RETROUVES) return null;
+        return { categorie: r.categorie, nomGarde: (typeof r.categorieNom === 'string') ? r.categorieNom : '' };
+    }
+
+    /**
+     * Ce qu'il reste d'un tampon qui n'est ni fourni ni rangé : `{ nom, categorie, nomCategorie, image, emoji }`, ou
+     * null (tampon connu, ou plus rien de lui : ni nom ni dessin). Lecture seule.
+     */
+    function _resteDUnTampon(id) {
+        if (!_texteGarde(id) || _tamponConnu(id)) return null;
+        const pers = obtenirPersonnalisationObservations()[id] || {};
+        const r = obtenirTamponsRetires()[id] || {};
+        const nom = _texteGarde(pers.nom) || _texteGarde(r.nom);
+        const dessin = _texteGarde(pers.imageBase64);
+        const image = MOTIF_DESSIN_DONNEE.test(dessin) ? dessin : _dessinPerdu1166(id);
+        if (!nom && !image) return null;
+        const garde = _categorieAuRegistre(id);
+        return { nom: nom, categorie: garde ? garde.categorie : 'autres', nomCategorie: garde ? garde.nomGarde : '',
+            image: image, emoji: !!pers.emoji };
+    }
+
+    /** Un texte lu dans les données, sans ses blancs ; '' pour tout ce qui n'est pas un texte. */
+    function _texteGarde(v) { return (typeof v === 'string') ? v.trim() : ''; }
+
+    /** Ce tampon est-il fourni, ou rangé dans `tamponsPersonnalises` ? */
+    function _tamponConnu(id) {
+        return _defautsAutocollants.some(a => a.id === id) || _tamponsASoiRanges().some(c => c.id === id);
+    }
+
+    /** Le dessin qu'il reste d'un tampon sans définition (`{ img, promesse }`, chargé une fois), ou null. */
+    function _imageDuReste(id) {
+        const reste = _resteDUnTampon(id);
+        return (reste && reste.image) ? _imageFigee({ image: reste.image }) : null;
     }
 
     // =========================================================================
@@ -551,12 +603,12 @@
         const livre = _defautsAutocollants.find(a => a.id === id);
         if (livre && livre.categorie === 'jeton') return null;
         // La source du tampon : le jeu fourni, sinon sa définition rangée (tampon à soi), sinon ce qu'il reste de lui.
-        const source = livre || _tamponsASoiRanges().find(c => c.id === id) || { categorie: 'autres' };
+        const source = livre || _sourceDUnTamponASoi(id);
         const pers = obtenirPersonnalisationObservations()[id] || {};
         const nom = pers.nom || source.nom;
         const image = pers.imageBase64 || source.fichier || (livre ? '' : _dessinPerdu1166(id));
         if (!nom && !image) return null;   // plus rien de lui sur ce poste
-        const lue = _categorieLueParLEleve(source);
+        const lue = _categorieLueParLEleve(source, id);
         const entree = { nom: nom || id, phrase: _phraseDuMoment(id), categorie: lue.categorie,
             nomCategorie: _nomDeCategorieDuMoment(lue.categorie, lue.nomGarde), image: image };
         const teinte = obtenirCouleursCategories()[lue.categorie];
@@ -565,12 +617,18 @@
         return entree;
     }
 
+    /** La source d'un tampon qui n'est pas fourni : sa définition rangée, sinon ce qu'il reste de lui (20 déc. 2026). */
+    function _sourceDUnTamponASoi(id) {
+        return _tamponsASoiRanges().find(c => c.id === id) || _resteDUnTampon(id) || { categorie: 'autres' };
+    }
+
     /**
-     * Lot 2 de la 1.280 : la catégorie sous laquelle l'élève lit un tampon. Un tampon « retrouvé » reste sous « Autres
-     * tampons », comme avant d'être retrouvé : « Retrouvés » est un mot de la bibliothèque, pas de la rétroaction.
+     * Lot 2 de la 1.280 : la catégorie sous laquelle l'élève lit un tampon. « Retrouvés » est un mot de la bibliothèque,
+     * pas de la rétroaction : un tampon « retrouvé » se lit sous la catégorie gardée pour lui au registre (20 déc.
+     * 2026), sinon sous « Autres tampons ».
      */
-    function _categorieLueParLEleve(source) {
-        if (source.categorie === CATEGORIE_RETROUVES) return { categorie: 'autres', nomGarde: '' };
+    function _categorieLueParLEleve(source, id) {
+        if (source.categorie === CATEGORIE_RETROUVES) return _categorieAuRegistre(id) || { categorie: 'autres', nomGarde: '' };
         return { categorie: source.categorie || 'diagnostic', nomGarde: source.nomCategorie };
     }
 
@@ -1053,6 +1111,8 @@
     function obtenirCouleurCategorieAutocollant(autocollantId) {
         if (tamponGardeSesCouleurs(autocollantId)) return null;   // #1244 : un emoji n'est pas repeint
         var autocollant = AUTOCOLLANTS.find(function(a) { return a.id === autocollantId; });
+        // 20 déc. 2026 : un tampon sans définition suit la couleur de la catégorie qu'il reste de lui, si elle existe encore.
+        if (!autocollant) autocollant = _resteDUnTampon(autocollantId);
         if (!autocollant) return null;
         var couleurs = obtenirCouleursCategories();
         return couleurs[autocollant.categorie] || null;
@@ -1949,8 +2009,15 @@
     /** Lot T : range un tampon figé sous sa catégorie figée (`parCategorie`), et retient le nom figé de celle-ci. */
     function _rangerTamponFige(fg, id, nombre, parCategorie, nomsCategoriesFigees) {
         if (!fg) return false;
-        const cat = fg.categorie || 'autres';
-        if (fg.nomCategorie && !nomsCategoriesFigees[cat]) nomsCategoriesFigees[cat] = fg.nomCategorie;
+        let cat = fg.categorie || 'autres';
+        let nomCategorie = fg.nomCategorie;
+        if (cat === 'autres') {
+            // 20 déc. 2026 : « autres » dans un figé dit que le tampon n'avait plus de définition ce jour-là, pas un
+            // choix de l'enseignant. Sa catégorie se relit dans ce qu'il reste de lui ; nom, dessin et phrase restent figés.
+            const garde = _categorieAuRegistre(id);
+            if (garde && !_defautsAutocollants.some(a => a.id === id)) { cat = garde.categorie; nomCategorie = _nomDeCategorieDuMoment(cat, garde.nomGarde); }
+        }
+        if (nomCategorie && !nomsCategoriesFigees[cat]) nomsCategoriesFigees[cat] = nomCategorie;
         (parCategorie[cat] = parCategorie[cat] || []).push({
             id: id, nom: fg.nom || id, texte: (fg.phrase == null) ? '' : String(fg.phrase), nombre: nombre
         });
@@ -1971,7 +2038,13 @@
         (Array.isArray(customs) ? customs : []).forEach(c => {
             if (c && c.id && !catalogue[c.id]) {
                 // Lot 2 de la 1.280 : un tampon « retrouvé » reste sous « Autres tampons » dans ce que l'élève lit.
-                if (c.categorie === CATEGORIE_RETROUVES) { catalogue[c.id] = { id: c.id, nom: c.nom || '', categorie: 'autres' }; return; }
+                if (c.categorie === CATEGORIE_RETROUVES) {
+                    // 20 déc. 2026 : sous la catégorie gardée pour lui au registre quand il y en a une.
+                    const garde = _categorieAuRegistre(c.id);
+                    catalogue[c.id] = { id: c.id, nom: c.nom || '', categorie: garde ? garde.categorie : 'autres' };
+                    if (garde && garde.nomGarde && !nomsCategoriesGardees[garde.categorie]) nomsCategoriesGardees[garde.categorie] = garde.nomGarde;
+                    return;
+                }
                 catalogue[c.id] = { id: c.id, nom: c.nom || '', categorie: c.categorie || 'diagnostic' };
                 if (c.nomCategorie && !nomsCategoriesGardees[catalogue[c.id].categorie]) nomsCategoriesGardees[catalogue[c.id].categorie] = c.nomCategorie;
             }
@@ -1990,11 +2063,14 @@
             if ((def && def.categorie === 'jeton') || idsJetons.indexOf(id) !== -1) return;
             // Lot T (1.279) : copie exportée, le tampon se lit dans son figé.
             if (_rangerTamponFige(_tamponFige(fige, id), id, nombre, parCategorie, nomsCategoriesFigees)) return;
-            const cat = def ? def.categorie : 'autres';
+            // 20 déc. 2026 : un tampon sans définition se lit dans ce qu'il reste de lui (nom, catégorie du registre).
+            const lu = def || _sourceDUnTamponASoi(id);
+            const cat = lu.categorie;
+            if (!def && lu.nomCategorie && !nomsCategoriesGardees[cat]) nomsCategoriesGardees[cat] = lu.nomCategorie;
             const nomPerso = persObs[id] && persObs[id].nom;
             (parCategorie[cat] = parCategorie[cat] || []).push({
                 id: id,
-                nom: nomPerso || (def && def.nom) || id,
+                nom: nomPerso || lu.nom || id,
                 texte: texteDe(id),
                 nombre: nombre
             });

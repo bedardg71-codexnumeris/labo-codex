@@ -351,3 +351,38 @@ test.describe('Lot T (1.279) — T2 : à l\'export du PDF, la copie fige ses tam
         expect(revenu, 'le figé est revenu avec la copie, identique').toEqual(fige);
     });
 });
+
+// ══════════════════════════════════════════════════════════════════════════════════════
+// 20 déc. 2026 — UN TAMPON POSÉ SANS DÉFINITION SE LIT DANS CE QU'IL RESTE DE LUI
+// Mesuré dans les données de Grégoire : la définition n'est plus dans `tamponsPersonnalises` ; le nom et le dessin
+// restent dans `personnalisationObservations`, la catégorie au registre `tamponsRetires`. Avant ce correctif, le
+// tampon n'était plus peint (écran, PDF) et se lisait sous « Autres tampons ». Jumeau Vitest :
+// tests/unit/sentinelle-tampons-sans-definition-lus-2026-12-20.test.js.
+// ══════════════════════════════════════════════════════════════════════════════════════
+test.describe('un tampon posé sans définition', () => {
+    test('est peint sur la copie (écran, PDF) et lu sous sa catégorie d\'origine, sans rien écrire dans les tampons', async ({ page }) => {
+        const images = await installer(page);
+        await page.evaluate(async ({ CAT }) => {
+            // Le stock mesuré : plus de définition, plus de catégorie ; il reste le nom, le dessin et le registre.
+            window.db.setSync('tamponsPersonnalises', [{ id: 'T_DEUX', nom: 'Geste deux', categorie: 'cat_qui_reste' }]);
+            window.db.setSync('categoriesPerso', [{ id: 'cat_qui_reste', nom: 'Ce qui reste' }]);
+            window.db.setSync('nomsCategoriesTampons', { cat_qui_reste: 'Ce qui reste' });
+            window.db.setSync('tamponsRetires', { T_UN: { nom: 'Geste un', categorie: CAT, categorieNom: 'Gestes du banc', retireLe: '2026-12-01T00:00:00.000Z' } });
+            window.db.setSync('_migration_tampons_stock_1280', true);   // la reprise de la 1.280 a déjà tourné
+            await window.db.flush();
+        }, { CAT });
+        await recharger(page);
+
+        const avant = await page.evaluate(() => JSON.stringify([window.db.getSync('tamponsPersonnalises', null), window.db.getSync('personnalisationObservations', null), window.db.getSync('tamponsRetires', null)]));
+        // Le dessin se charge à la première lecture : la copie se repeint d'elle-même quand il arrive.
+        await page.evaluate(() => window.travauxAnnotation.reRendreAnnotations());
+        await attendre(page, 500);
+        expect(await dessine(page, 'ecran'), 'peint à l\'écran').toContain(images.A);
+        expect(await dessine(page, 'pdf'), 'peint dans le PDF').toContain(images.A);
+        const lu = await lectures(page);
+        expect(lu.synthese).toEqual([{ categorie: 'Gestes du banc', tampons: [{ nom: 'Geste un', phrase: 'La phrase du geste un.' }] }]);
+        expect(await palette(page), 'il ne revient pas dans la palette').not.toContain('T_UN');
+        const apres = await page.evaluate(() => JSON.stringify([window.db.getSync('tamponsPersonnalises', null), window.db.getSync('personnalisationObservations', null), window.db.getSync('tamponsRetires', null)]));
+        expect(apres, 'rien n\'est écrit dans les tampons').toBe(avant);
+    });
+});
