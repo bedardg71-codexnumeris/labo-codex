@@ -14,7 +14,7 @@ Décision de Grégoire (fil « Constituer une bibliothèque de prompts et de ski
 
 - La zone est posée par `_famillesHTML` (js/vue-simple.js), SOUS les trois cartes et la phrase sur la production. Elle ne paraît que sur l'écran des trois familles (groupe sans pratique). Mêmes mots et mêmes gestes : `SkillPratiqueNotation.zoneHTML()` et `MOTS` ; le banc exige que l'accueil de `index.html` et `zoneHTML()` disent la même chose.
 - **Emplacement TRANCHÉ par Grégoire (21 déc., 15 h 42) : sous les trois familles.** Les deux places lui ont été présentées (capture `vue-simple-pratique-skill-1180.png`). Mesuré à 1180 × 820 : la zone commence à 880 px, donc sous le bas de l'écran ; il faut défiler pour la voir. L'autre place possible, au-dessus des cartes, la rend visible d'emblée mais descend les trois cartes d'environ 190 px.
-- **Mot à regarder** : la phrase validée finit par « L'assistant de pratique prend ensuite le relais pour les réglages. » Dans la vue simple, ce qui suit n'est pas l'assistant mais le choix d'une famille sur ce même écran.
+- **Phrase gardée telle quelle, VALIDÉ par Grégoire (21 déc., 17 h 25)** : la phrase validée finit par « L'assistant de pratique prend ensuite le relais pour les réglages. » Dans la vue simple, ce qui suit n'est pas l'assistant mais le choix d'une famille sur ce même écran.
 - Preuves : Vitest complet, 14 875 essais verts ; Playwright Chromium, un essai de plus (zone sous les cartes, mots, cibles de 44 px, .zip téléchargé) et la spec des trois familles rejouée verte. Jeton `?v=` de `vue-simple.js` non monté, laissé à l'assemblage.
 
 ## Écarts par rapport à la consigne
