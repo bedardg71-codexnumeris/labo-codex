@@ -745,6 +745,10 @@
                         }
                         window.mesurerGeste?.('Partage importé');
                         partageImport.rafraichirSection();
+                        // La bibliothèque d'où part l'import reste ouverte derrière la prévisualisation : la redessiner.
+                        if (window.partageSection && window.partageSection.rafraichirFenetresOuvertes) {
+                            window.partageSection.rafraichirFenetresOuvertes();
+                        }
                         return { statut: 'importe', idImport: entree.idImport, remplace: !!importExistant };
                     });
             });

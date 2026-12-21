@@ -9,7 +9,7 @@
  * Rôle : chaque modale de bibliothèque affiche une 3e section « Partagés
  * par des collègues » listant les items des clés `partage_*` (importés par
  * js/partage-import.js). Ces items sont NON MODIFIABLES : on ne les édite
- * pas, on les « Duplique vers mes documents », ce qui crée une copie
+ * pas, on les « Duplique vers ce trimestre », ce qui crée une copie
  * MODIFIABLE dans les collections de l'utilisateur. L'interdiction de
  * référencer un item partagé dans un assemblage est garantie PAR
  * CONSTRUCTION : les items partagés n'entrent jamais dans les collections
@@ -81,6 +81,16 @@
         cartouche: 'modalBibliothequeCartouches',
         production: 'modalBibliothequeProductions',
         pratique: 'modalBibliothequePratiques'
+    };
+
+    // Le menu déroulant de l'écran, derrière la fenêtre : la copie entre dans le trimestre, donc
+    // dans ce menu (retour de Grégoire, 21 déc. 2026 : il fallait quitter l'onglet pour l'y trouver).
+    var FONCTIONS_MENU = {
+        grille: 'afficherListeGrilles',
+        echelle: 'afficherListeEchelles',
+        cartouche: 'afficherBanqueCartouches',
+        production: 'afficherListeProductions',
+        pratique: 'afficherListePratiquesMateriel'
     };
 
     // ------------------------------------------------------------------
@@ -310,7 +320,7 @@
             var resG = dupliquerGrillePartagee(item, lireCartouchesPartageDe, null, AVEC_ECHELLES);
             return {
                 idNouveau: resG.grille.id,
-                libelle: 'Grille « ' + nomDe(item) + ' » copiée dans tes documents'
+                libelle: 'Grille « ' + nomDe(item) + ' » copiée dans ce trimestre'
                     + (resG.nbCartouches ? ' (avec ' + resG.nbCartouches + ' cartouche' + (resG.nbCartouches > 1 ? 's' : '') + ')' : '')
             };
         }
@@ -357,20 +367,20 @@
             ajouterACollection(cleProductions(), copieP);
             return {
                 idNouveau: copieP.id,
-                libelle: 'Production « ' + nomDe(item) + ' » copiée dans tes documents' + complement
+                libelle: 'Production « ' + nomDe(item) + ' » copiée dans ce trimestre' + complement
             };
         }
 
         if (type === 'echelle') {
             var copieE = copiePropre(item, 'echelle');
             ajouterACollection(window.cle('echellesTemplates'), copieE);
-            return { idNouveau: copieE.id, libelle: 'Échelle « ' + nomDe(item) + ' » copiée dans tes documents' };
+            return { idNouveau: copieE.id, libelle: 'Échelle « ' + nomDe(item) + ' » copiée dans ce trimestre' };
         }
 
         if (type === 'pratique') {
             var copiePr = copiePropre(item, 'pratique');
             ajouterACollection(window.cle('pratiquesConfigurables'), copiePr);
-            return { idNouveau: copiePr.id, libelle: 'Pratique « ' + nomDe(item) + ' » copiée dans tes documents' };
+            return { idNouveau: copiePr.id, libelle: 'Pratique « ' + nomDe(item) + ' » copiée dans ce trimestre' };
         }
 
         console.error('[partage-section] Type inconnu :', type);
@@ -525,16 +535,28 @@
         rafraichirApres(type);
     };
 
+    function rafraichirFenetre(type) {
+        var fn = window[FONCTIONS_MODALE[type]];
+        if (typeof fn === 'function' && document.getElementById(IDS_MODALE[type])) {
+            fn();
+        }
+    }
+
+    /**
+     * Redessine les bibliothèques ouvertes. Appelée par l'import (partage-import.js) : le paquet
+     * peut être lu depuis n'importe laquelle, et porter d'autres types que le sien.
+     */
+    partageSection.rafraichirFenetresOuvertes = function () {
+        Object.keys(FONCTIONS_MODALE).forEach(rafraichirFenetre);
+    };
+
     /**
      * Rafraîchit ce que l'action vient de changer : la modale d'où elle part,
      * et — si la carte Réglages › Données est à l'écran — le tableau des
      * packages, dont la colonne « Contenu » vient de bouger.
      */
     function rafraichirApres(type) {
-        var fn = window[FONCTIONS_MODALE[type]];
-        if (typeof fn === 'function' && document.getElementById(IDS_MODALE[type])) {
-            fn();
-        }
+        rafraichirFenetre(type);
         if (window.partageImport && typeof window.partageImport.rafraichirSection === 'function') {
             window.partageImport.rafraichirSection();
         }
@@ -661,6 +683,13 @@
     // Handler data-action (bouton « Dupliquer » des cartes)
     // ------------------------------------------------------------------
 
+    /** La copie est écrite : la fenêtre la montre dans « Dans ce trimestre », le menu de l'écran la propose. */
+    function rafraichirApresCopie(type) {
+        var menu = window[FONCTIONS_MENU[type]];
+        if (typeof menu === 'function') menu();
+        rafraichirApres(type);
+    }
+
     /** data-action="partageSection.dupliquer" param=type param2=id */
     partageSection.dupliquer = function (type, id) {
         // Lot pratique-std-voyage (21 nov. 2026) : une pratique « Par standards » partagée DÉPOSE ses cibles et son
@@ -671,7 +700,7 @@
             return partageSection.dupliquerPratiqueAvecCibles(partagee).then(function (resultat) {
                 if (!resultat) return;
                 if (typeof notifications !== 'undefined' && notifications.succes) notifications.succes(resultat.libelle);
-                rafraichirApres(type);
+                rafraichirApresCopie(type);
             });
         }
         var resultat = partageSection.dupliquerVersMesDocuments(type, id);
@@ -684,9 +713,7 @@
             var avis = EC.avisSansCibles(nomDe(partagee));
             notifications.info(avis.titre, avis.detail);
         }
-        // Rafraîchir la modale d'où l'action vient (la copie apparaît en
-        // Section 1 — elle est dansBibliotheque: true).
-        rafraichirApres(type);
+        rafraichirApresCopie(type);
     };
 
     /**
@@ -699,7 +726,7 @@
         return window.EnsemblesCibles.deposer(copie, { geste: 'Dupliquer' }).then(function (prete) {
             if (!prete) return null;
             ajouterACollection(window.cle('pratiquesConfigurables'), prete);
-            return { idNouveau: prete.id, libelle: 'Pratique « ' + nomDe(item) + ' » copiée dans tes documents, avec ses cibles' };
+            return { idNouveau: prete.id, libelle: 'Pratique « ' + nomDe(item) + ' » copiée dans ce trimestre, avec ses cibles' };
         });
     };
 
@@ -740,7 +767,7 @@
         return {
             titre: 'Partagés par des collègues',
             phrase: 'Importés par fichier .lcz, non modifiables ici. « Dupliquer » crée une copie ' +
-                'modifiable dans tes documents — l\'attribution d\'origine est conservée. ' +
+                'modifiable dans ce trimestre — l\'attribution d\'origine est conservée. ' +
                 'Le menu ⋮ retransmet un item à un collègue ou supprime la copie importée ; ' +
                 'pour retirer un package entier : Réglages › Données.',
             rangees: items.map(function (item) {
@@ -750,12 +777,12 @@
                     ligne: 'par ' + auteurDe(item),
                     apercu: { paragraphes: [descriptionPour(type, item)] },
                     passage: {
-                        label: type === 'cartouche' ? 'Dupliquer avec sa grille' : 'Dupliquer vers mes documents',
+                        label: type === 'cartouche' ? 'Dupliquer avec sa grille' : 'Dupliquer vers ce trimestre',
                         action: 'partageSection.dupliquer',
                         param: type,
                         param2: item.id,
                         sens: null,
-                        title: 'Créer une copie modifiable dans tes documents (l\'original partagé reste intact)'
+                        title: 'Créer une copie modifiable dans ce trimestre (l\'original partagé reste intact)'
                     },
                     menu: [{
                         label: 'Exporter pour partager',
