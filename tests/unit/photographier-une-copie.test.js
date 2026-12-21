@@ -8,7 +8,7 @@ import { chargerScript } from './_helpers/charger-script.js';
 // =======================================================================
 // « PHOTOGRAPHIER UNE COPIE » (20 déc. 2026) : trois lots
 // =======================================================================
-// Consigne validée par Grégoire le 20 déc. 2026 (cadrage : photographier une copie depuis la
+// Consigne validée par Grégoire le 20 déc. 2026 (cadrage : photographier une production depuis la
 // liste des évaluations, la porter d'un appareil à l'autre sans codex).
 //
 //   A — le nom écrit au format de Léa est relu tel quel par `parserNomFichierLea`

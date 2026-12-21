@@ -962,7 +962,7 @@
     function formatsAcceptesLibelle() {
         const heicLisible = typeof window.HeicDecodeur !== 'undefined'
             && window.HeicDecodeur.decodagePossible();
-        // Lot 2 de « Photographier une copie » (20 déc. 2026) : un ZIP de copies est ouvert au dépôt.
+        // Lot 2 de « Photographier une production » (20 déc. 2026) : un ZIP de copies est ouvert au dépôt.
         return heicLisible ? 'PDF, JPEG, PNG, HEIC, ZIP' : 'PDF, JPEG, PNG, ZIP';
     }
 
@@ -1112,7 +1112,7 @@
                             </div>
                         </div>
                         <!-- 20 déc. 2026 (demande de Grégoire) : la prise de vue sans passer par la liste des évaluations ; la fenêtre demande l'étudiant·e et la production. Hors de la zone, dont le clic ouvre le sélecteur de fichier. -->
-                        <p style="margin:10px 0 0 0;text-align:center;"><button id="travaux-photographier" class="btn btn-secondaire" data-action="travauxUI.photographierUneCopie">Photographier une copie</button></p>
+                        <p style="margin:10px 0 0 0;text-align:center;"><button id="travaux-photographier" class="btn btn-secondaire" data-action="travauxUI.photographierUneCopie">Photographier une production</button></p>
                     </div>
 
                     ${queue.length > 0 ? `
@@ -1545,7 +1545,7 @@
                         <div id="travaux-barre-progression" class="travaux-barre-progression"></div>
                     </div>
                     <button id="travaux-archivage-telecharger" class="btn btn-principal" data-action="travauxUI.lancerArchivage">Télécharger</button>
-                    <!-- « Photographier une copie », lot 3 (20 déc. 2026) : les copies d'une production vers un autre appareil, par la feuille de partage du système -->
+                    <!-- « Photographier une production », lot 3 (20 déc. 2026) : les copies d'une production vers un autre appareil, par la feuille de partage du système -->
                     <button id="travaux-archivage-envoyer" class="btn btn-secondaire" data-action="travauxUI.envoyerCopies" title="Envoyer les copies de la production choisie vers un autre appareil">Envoyer</button>
                     <!-- #949 : visible pendant un export seulement ; à l'arrêt, rien n'est téléchargé -->
                     <button id="travaux-archivage-arreter" class="btn btn-secondaire" data-action="travauxUI.arreterArchivage" style="display:none">Arrêter l'export</button>
@@ -4245,11 +4245,11 @@
     }
 
     /**
-     * « Photographier une copie », lot 3 (20 déc. 2026) : « Envoyer » de la même carte. Les
+     * « Photographier une production », lot 3 (20 déc. 2026) : « Envoyer » de la même carte. Les
      * copies de la production choisie (et de l'élève, s'il y en a un de choisi) partent par la
      * feuille de partage du système (js/photo-copie.js).
      */
-    /** « Photographier une copie » sous la zone de dépôt de « Préparer » (js/photo-copie.js). */
+    /** « Photographier une production » sous la zone de dépôt de « Préparer » (js/photo-copie.js). */
     function photographierUneCopie() {
         window.PhotoCopie.ouvrir();
     }

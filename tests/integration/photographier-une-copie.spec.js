@@ -74,7 +74,7 @@ test('lot 1 · « Photographier » : deux pages prises depuis la ligne, remises 
     }, selecteur);
 
     const fenetre = page.locator('#overlay-photo-copie');
-    await expect(fenetre.getByRole('heading')).toHaveText('Photographier une copie');
+    await expect(fenetre.getByRole('heading')).toHaveText('Photographier une production');
     await expect(fenetre).toContainText('Copie de Alice Fictif-Tremblay, Artefact 1');
     await expect(fenetre.getByRole('button', { name: 'Terminer' })).toBeHidden();
     // Le champ demande l'appareil photo arrière, des images seulement.
@@ -131,7 +131,7 @@ test('lot 1 · depuis « Préparer » : le bouton sous la zone, l\'étudiant·e 
     await page.evaluate(() => { window.afficherSection('evaluations'); window.afficherSousSection('evaluations-importer'); });
     await page.locator('#travaux-photographier').click();
     const fenetre = page.locator('#overlay-photo-copie');
-    await expect(fenetre.getByRole('heading')).toHaveText('Photographier une copie');
+    await expect(fenetre.getByRole('heading')).toHaveText('Photographier une production');
     expect(await fenetre.getByLabel('Étudiant·e').locator('option').allTextContents()).toEqual(['— Choisir —', 'Fictif-Roy, Béa', 'Fictif-Tremblay, Alice']);
 
     // Sans choix : une phrase, et le sélecteur de fichier ne s'ouvre pas.
@@ -142,7 +142,7 @@ test('lot 1 · depuis « Préparer » : le bouton sous la zone, l\'étudiant·e 
     expect(ouvert).toBe(false);
 
     await fenetre.getByLabel('Étudiant·e').selectOption('9000002');
-    await fenetre.getByLabel('Production').selectOption('pA1');
+    await fenetre.getByLabel('Production', { exact: true }).selectOption('pA1');
     const choix = page.waitForEvent('filechooser');
     await fenetre.getByRole('button', { name: 'Prendre la photo' }).click();
     await (await choix).setFiles(photo('image.jpg'));

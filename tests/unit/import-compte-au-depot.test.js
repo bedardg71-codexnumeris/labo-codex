@@ -71,7 +71,7 @@ describe('les deux entrées du dépôt', () => {
         const { fileURLToPath } = await import('node:url');
         const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
         const source = readFileSync(path.join(racine, 'js/travaux-import.js'), 'utf8');
-        // ↻ 20 déc. 2026 (« Photographier une copie », lot 2) : les deux entrées passent par
+        // ↻ 20 déc. 2026 (« Photographier une production », lot 2) : les deux entrées passent par
         // `deposerFichiers`, qui ouvre les ZIP puis annonce le compte, une seule fois.
         expect(source).toMatch(/ajouterFichiersEnAttente\(remis\);\s*annoncerDepot\(remis, prepares\);/);
         expect(source).toMatch(/Array\.from\(e\.dataTransfer\.files\);\s*if \(fichiers\.length > 0\) \{\s*deposerFichiers\(fichiers\)/);

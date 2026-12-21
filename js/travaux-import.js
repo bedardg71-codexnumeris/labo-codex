@@ -29,7 +29,7 @@
     const EXTENSIONS_ACCEPTEES = ['.pdf', '.jpg', '.jpeg', '.png', '.heic', '.heif', '.webp'];
 
     /**
-     * « Photographier une copie », lot 2 (20 déc. 2026) : le dépôt lit aussi un ZIP de copies.
+     * « Photographier une production », lot 2 (20 déc. 2026) : le dépôt lit aussi un ZIP de copies.
      * Le ZIP n'est PAS un format de copie : il est ouvert au dépôt (`lireZipDeCopies`) et ses
      * fichiers entrent dans la file un à un. `EXTENSIONS_ACCEPTEES` reste la liste des copies
      * (la réimportation d'une copie, elle, ne prend pas de ZIP).
@@ -227,7 +227,7 @@
     }
 
     /* ===============================
-       ECRIRE UN NOM AU FORMAT LEA (« Photographier une copie », 20 déc. 2026)
+       ECRIRE UN NOM AU FORMAT LEA (« Photographier une production », 20 déc. 2026)
        =============================== */
 
     /** Un segment du nom : lettres (accents compris) et chiffres ; tout le reste devient « _ ». */
@@ -1753,7 +1753,7 @@
     }
 
     /**
-     * « Photographier une copie », lot 1 (20 déc. 2026) : les photos prises depuis la ligne d'un
+     * « Photographier une production », lot 1 (20 déc. 2026) : les photos prises depuis la ligne d'un
      * élève entrent dans la file, élève et production PRÉREMPLIS par la ligne (pas devinés du
      * nom). La préparation et la confirmation restent celles de l'import : rien n'est enregistré
      * ici.
@@ -3196,7 +3196,7 @@
         marquerHeicNonDecodable: marquerHeicNonDecodable,
         // File d'attente
         ajouterFichiersEnAttente: ajouterFichiersEnAttente,
-        // « Photographier une copie » (20 déc. 2026)
+        // « Photographier une production » (20 déc. 2026)
         ajouterPhotosDeCopie: ajouterPhotosDeCopie,
         ecrireNomFichierLea: ecrireNomFichierLea,
         deposerFichiers: deposerFichiers,

@@ -1,8 +1,8 @@
 /* ===============================
-   MODULE: PHOTO-COPIE (« Photographier une copie », 20 déc. 2026)
+   MODULE: PHOTO-COPIE (« Photographier une production », 20 déc. 2026)
 
    Deux fenêtres, chacune avec un vrai bouton :
-   - « Photographier une copie » : depuis la ligne d'un·e élève dans la liste des évaluations,
+   - « Photographier une production » : depuis la ligne d'un·e élève dans la liste des évaluations,
      prendre une photo par page, puis remettre les photos au module d'importation, élève et
      production préremplis. Rien n'est enregistré ici : la préparation et la confirmation
      restent celles de l'import.
@@ -27,7 +27,7 @@
 
     /* ---------- Textes (P1 à P17 du rapport, à valider par Grégoire) ---------- */
     const MOTS = {
-        titrePhoto: 'Photographier une copie',
+        titrePhoto: 'Photographier une production',
         copieDe: (eleve, production) => 'Copie de ' + eleve + ', ' + production,
         consigne: 'Une photo par page. Tu pourras ensuite recadrer et redresser chaque page avant de confirmer l\'importation.',
         prendre: 'Prendre la photo',
@@ -41,7 +41,7 @@
         production: 'Production',
         choisirUneProduction: '— Choisir —',
         choisirDAbord: 'Choisis d\'abord l\'étudiant·e et la production.',
-        boutonPreparer: 'Photographier une copie',
+        boutonPreparer: 'Photographier une production',
         titreEnvoi: 'Envoyer les copies',
         preparation: (t, n) => 'Préparation des copies… ' + t + '/' + n,
         pretes: (n, production) => n + (n > 1 ? ' copies de « ' : ' copie de « ') + production + (n > 1 ? ' » sont prêtes.' : ' » est prête.'),
@@ -186,7 +186,7 @@
     function ouvrir(da, productionId) {
         if (!window.travauxImport) return;
         // #1140 : trimestre clos, refusé avant l'appareil photo (l'import le refuserait à la fin).
-        if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle('fichiersTravaux'), 'Photographier une copie')) return;
+        if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle('fichiersTravaux'), 'Photographier une production')) return;
 
         const photos = [];
         const focusPrecedent = document.activeElement;

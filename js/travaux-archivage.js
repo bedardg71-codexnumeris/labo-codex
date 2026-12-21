@@ -364,7 +364,7 @@
     }
 
     /* ===============================
-       ENVOYER LES COPIES VERS UN AUTRE APPAREIL (« Photographier une copie », lot 3, 20 déc. 2026)
+       ENVOYER LES COPIES VERS UN AUTRE APPAREIL (« Photographier une production », lot 3, 20 déc. 2026)
        =============================== */
 
     /**
@@ -1328,7 +1328,7 @@
     window.travauxArchivage = {
         exporterParEtudiant: exporterParEtudiant,
         exporterTravaux: exporterTravaux,
-        preparerEnvoiCopies: preparerEnvoiCopies,   // « Photographier une copie », lot 3 (20 déc. 2026)
+        preparerEnvoiCopies: preparerEnvoiCopies,   // « Photographier une production », lot 3 (20 déc. 2026)
         _nomCopiePourEnvoi: _nomCopiePourEnvoi,
         exporterPourLea: exporterPourLea,
         lancerExport: lancerExport,

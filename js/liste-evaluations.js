@@ -1668,7 +1668,7 @@ function genererDropdownActions(ligne, fichierResolu) {
         options.push(`<option value="annoter|${echapperHtml(fichierId)}|${echapperHtml(prodId)}">Annoter</option>`);
     }
 
-    // « Photographier une copie » (20 déc. 2026) : sur toute ligne élève × production, sauf
+    // « Photographier une production » (20 déc. 2026) : sur toute ligne élève × production, sauf
     // remplacée et non recevable. Offerte même si une copie existe : les photos passent par
     // l'import, qui traite les pages ajoutées et les doublons comme d'habitude.
     if (_photographierOffert(ligne)) {
