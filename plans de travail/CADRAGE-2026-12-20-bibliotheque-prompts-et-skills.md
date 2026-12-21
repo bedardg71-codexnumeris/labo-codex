@@ -58,3 +58,13 @@ Autres faits utiles :
 4. **Les skills d'analyse de données** : toujours en attente (règle du 11 nov. hors écran non tranchée).
 5. **L'accès des utilisateurs à une IA qui lit les skills** : non vérifié (forfaits, plateformes). Un skill peut aussi se coller comme un long prompt.
 6. **Le skill du plan de cours** (conformité au devis, à la PIEA, à la politique départementale) : second skill évoqué, pas commencé.
+
+## 5. Ajouts du 21 déc. 2026
+
+- **Bouton du skill de pratique** : consigne `CONSIGNE-2026-12-21-bouton-skill-pratique.md`, codé en PR n° 186 (brouillon) ; import du .zip dans Claude vérifié par Grégoire. Ajout décidé à 15 h 27 : le skill est AUSSI offert dans la vue simple (écran Pratique de notation), en plus de l'accueil de Pratiques en vue complète.
+- **Emplacements** (Grégoire, 15 h 27) : le skill de pratique en vue simple ; les autres skills à leurs endroits de la vue complète ; le tout centralisé dans une « bibliothèque IA » unique, dans un onglet de Conception (règle la question 1 ; autorisation de toucher `configurationsOnglets`).
+- **Chaîne de skills** (15 h 24) : Pratique → Échelle → Grille → Cartouche. Chaque maillon lit le résumé du précédent et finit par son propre résumé au format de Luciole ; on peut entrer à n'importe quel maillon. Rien en dur (aucune échelle supposée).
+- **Maillon Échelle, périmètre accepté** (15 h 27) : reprendre codes et seuils du résumé de la pratique ; description générale de chaque niveau (prose lue par l'élève) ; plages et valeurs ponctuelles, vérifiées contre la note de passage de la PIEA ; palier SOLO facultatif. (Une échelle de Luciole : code, nom, description, niveauSOLO, min, max, valeurCalcul, couleur ; seuilSuffisance, seuilMaitrise.)
+- **Maillon Grille** : reçoit les descripteurs par critère et par niveau (ceux de l'essai : D et M décrits, I et E « à décider »), dans `criteres[].descripteurs`.
+- **Maillon Cartouche** : adapter le skill de compte « cartouches-retroaction-seuils » pour qu'il lise le résumé et suive les cinq principes.
+- La conception des maillons se poursuit dans un fil à part (demande de Grégoire, 15 h 30).
