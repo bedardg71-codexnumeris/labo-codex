@@ -15,30 +15,10 @@ body.vue-captation:has(#section-captation.active) .entete-bas {
     display: none !important;
 }
 
-/* Le menu de l'en-tête : la ligne « Vue de captation » se retire dans la vue ; « Vue étendue » s'y montre, à côté de
-   « Vue simple » (css/vue-simple.css la masque hors de la vue simple : ce sélecteur, plus lourd, la relève). */
-body.vue-captation #entete-menu-panneau > #menu-vue-captation {
-    display: none !important;
-}
-
+/* Le menu de l'en-tête : « Vue étendue » se montre dans la vue, c'est par elle qu'on en sort (css/vue-simple.css la
+   masque hors de la vue simple : ce sélecteur, plus lourd, la relève). */
 body.vue-captation:not(.vue-simple):not(.vue-ortho) #entete-menu-panneau > #menu-vue-etendue {
     display: flex !important;
-}
-
-/* 21 déc. 2026 (vu par Grégoire sur l'iPad) : la sous-ligne « Photographier et observer en classe » débordait du
-   menu (210 px, mots sur une ligne). Elle passe à la ligne, comme celles de la vue d'orthopédagogie. */
-#menu-vue-captation {
-    height: auto;
-    padding-top: 6px;
-    padding-bottom: 6px;
-}
-
-#menu-vue-captation .entete-menu-mot {
-    min-width: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    text-align: left;
-    line-height: 1.25;
 }
 
 /* ---------- La ligne de retour (hors de l'écran de la vue) ---------- */

@@ -53,7 +53,8 @@ const COPIES = {
         '.ico-acc-pratique ': 'pratique', '.ico-acc-resultats ': 'resultats', '.ico-acc-importer ': 'importer',
         '.ico-acc-annoter ': 'annoter', '.ico-acc-observer ': 'observer', '.ico-acc-profil ': 'profil',
         '.ico-acc-interventions ': 'interventions', '.ico-acc-rencontres ': 'rencontres',
-        '.ico-acc-processus ': 'processus', '.ico-acc-echelle ': 'echelle'
+        '.ico-acc-processus ': 'processus', '.ico-acc-echelle ': 'echelle',
+        '.ico-acc-image ': 'image'   // 21 déc. 2026 : la carte « Captation » de l'accueil
     },
     'styles.css': {
         '\n.ico-bug {': 'signaler', '\n.ico-coeur {': 'soutenir', '\n.ico-mask-anon {': 'confidentialite',

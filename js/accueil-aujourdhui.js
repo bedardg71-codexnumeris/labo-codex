@@ -350,7 +350,18 @@
         { param: 'evaluations|evaluations-tableau', icone: 'ico-acc-resultats', titre: 'Résultats', desc: 'Le tableau des résultats et la note finale, prête pour ton relevé.', bouton: 'Voir mes résultats' }
     ];
 
+    // 21 déc. 2026 (Grégoire, 15 h 21) : la captation n'est pas dans le menu de l'en-tête, elle est ici, à la place de la
+    // carte « Listes ». Elle ne s'offre que s'il y a un groupe à avoir devant soi (js/vue-captation.js) : sans groupe, la
+    // carte « Listes » reste, c'est par elle qu'on inscrit le premier. Les listes restent sous Cadre › Trimestre.
+    const OUTIL_CAPTATION = { action: 'VueCaptation.ouvrir', icone: 'ico-acc-image', titre: 'Captation', desc: 'Photographier une production ou observer, en classe.', bouton: 'Ouvrir la captation' };
+
+    function outilsOfferts() {
+        const captation = !!(window.VueCaptation && window.VueCaptation.estOfferte());
+        return OUTILS.map((t) => (captation && t.titre === 'Listes') ? OUTIL_CAPTATION : t);
+    }
+
     function genererOutils() {
+        const outils = outilsOfferts();
         const outil = (t) => {
             const action = t.action ? `data-action="${t.action}"` : `data-action="naviguerAccueilCarte" data-param="${t.param}"`;
             return `<li class="auj-outil">
@@ -361,8 +372,8 @@
             </li>`;
         };
         return `<h2 class="auj-section-titre">Tes outils</h2>
-            <ol class="auj-outils">${OUTILS.slice(0, 4).map(outil).join('')}</ol>
-            <ol class="auj-outils auj-outils--suite">${OUTILS.slice(4).map(outil).join('')}</ol>`;
+            <ol class="auj-outils">${outils.slice(0, 4).map(outil).join('')}</ol>
+            <ol class="auj-outils auj-outils--suite">${outils.slice(4).map(outil).join('')}</ol>`;
     }
 
     /* ---------------------------- Assemblage ---------------------------- */

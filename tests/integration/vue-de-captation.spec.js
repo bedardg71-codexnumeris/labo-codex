@@ -9,7 +9,7 @@ import { ouvrirEspaceVide, releve, ecarts } from './harness/deux-temps-de-banc.j
 // Consigne : `plans de travail/CONSIGNE-2026-12-20-vue-de-captation-temps-1.md` (approuvée par Grégoire le 20 déc.).
 // Dans l'application réelle, avec la démo (deux groupes d'enseignant·e, dont un « Par standards », et un service),
 // aux deux largeurs de la consigne (1 024 × 768, l'iPad ; 390 × 844, le téléphone du deuxième temps) :
-//   1 · sans groupe, le menu n'offre pas la vue ; avec la démo, on y entre par le menu ; basculer n'écrit rien dans
+//   1 · sans groupe, l'accueil garde la carte « Listes » ; avec la démo, la carte « Captation » la remplace et on entre par elle ; entrer n'écrit rien dans
 //       les données ; l'écran porte le titre, le menu du groupe (sans le service) et les deux gestes, rien d'autre ;
 //       rien ne déborde, tout ce qui se touche fait au moins 44 px ; le menu offre « Vue simple » et « Vue étendue » ;
 //   2 · « Observer » suit la pratique du groupe choisi (critères, puis « Par standards »), et on revient à la vue ;
@@ -55,9 +55,11 @@ async function entrerEnDemo(page) {
     await seul.click({ timeout: 10000 }).catch(() => {});
 }
 
-async function entrerParLeMenu(page) {
-    await page.click('#entete-menu-bouton');
-    await page.click('#menu-vue-captation');
+const carte = (page, titre) => page.locator('#section-accueil .auj-outil').filter({ has: page.locator('.auj-outil-titre', { hasText: new RegExp('^' + titre + '$') }) });
+
+async function entrerParLaCarte(page) {
+    await page.evaluate(() => afficherSection('accueil'));
+    await carte(page, 'Captation').locator('button').click();
     await expect(vue(page)).toBeVisible();
 }
 
@@ -66,39 +68,37 @@ for (const [largeur, hauteur] of TAILLES) {
         test.setTimeout(120000);
         const erreurs = await ouvrirLaDemo(page, largeur, hauteur);
 
-        // ---- 1 · sans groupe, la vue ne s'offre pas
-        await page.click('#entete-menu-bouton');
-        await expect(page.locator('#menu-vue-simple')).toBeVisible();
-        await expect(page.locator('#menu-vue-captation')).toBeHidden();
-        await page.click('#entete-menu-bouton');
+        // ---- 1 · sans groupe, la vue ne s'offre pas : l'accueil garde la carte « Listes », le menu n'a aucune ligne pour elle
+        await expect(carte(page, 'Listes')).toHaveCount(1);
+        await expect(carte(page, 'Captation')).toHaveCount(0);
+        expect(await page.locator('#menu-vue-captation').count(), 'plus de ligne au menu de l\'en-tête (Grégoire, 21 déc.)').toBe(0);
         expect(await page.evaluate(() => { VueSimple.basculer('captation'); return document.body.classList.contains('vue-captation'); }),
             'sans groupe, la bascule demandée donne la vue étendue').toBe(false);
 
         await entrerEnDemo(page);
         await page.evaluate(() => VueSimple.basculer('etendue'));
 
-        // ---- avec la démo : la ligne du menu, ses deux mots ; basculer n'écrit rien dans les données
+        // ---- avec la démo : la carte « Captation » à la place de « Listes » (2e de « Tes outils »), ses mots ; entrer n'écrit rien
+        await page.evaluate(() => afficherSection('accueil'));
+        await expect(carte(page, 'Captation')).toHaveCount(1);
+        await expect(carte(page, 'Listes')).toHaveCount(0);
+        expect(await page.locator('#section-accueil .auj-outil-titre').allTextContents()).toEqual(
+            ['Préparation', 'Captation', 'Pratique de notation', 'Travaux', 'Évaluations', 'Suivi du groupe', 'Suivi individuel', 'Résultats']);
+        await expect(carte(page, 'Captation').locator('.auj-outil-desc')).toHaveText('Photographier une production ou observer, en classe.');
+        await expect(carte(page, 'Captation').locator('button')).toHaveText('Ouvrir la captation');
+        expect(await carte(page, 'Captation').locator('.accueil-icone-mask').evaluate((e) => getComputedStyle(e).maskImage || getComputedStyle(e).webkitMaskImage),
+            'la carte a son dessin').toContain('data:image/svg+xml');
+        await carte(page, 'Captation').scrollIntoViewIfNeeded();
+        await capture(page, `carte-accueil-${largeur}`);
         const avant = await releve(page);
-        await page.click('#entete-menu-bouton');
-        const ligne = page.locator('#menu-vue-captation');
-        await expect(ligne).toBeVisible();
-        await expect(ligne.locator('[data-captation-mot="ligneMenu"]')).toHaveText('Vue de captation');
-        await expect(ligne.locator('[data-captation-mot="sousLigneMenu"]')).toHaveText('Photographier et observer en classe');
-        // La sous-ligne tient dans le menu (vu par Grégoire sur l'iPad, 21 déc. : elle débordait sur une seule ligne).
-        const bords = await page.evaluate(() => {
-            const d = (e) => e.getBoundingClientRect().right;
-            return { sous: d(document.querySelector('#menu-vue-captation .entete-menu-sous')), menu: d(document.getElementById('entete-menu-panneau')) };
-        });
-        expect(bords.sous, 'la sous-ligne ne dépasse pas le menu').toBeLessThanOrEqual(bords.menu);
-        await capture(page, `menu-${largeur}`);
-        await ligne.click();
+        await carte(page, 'Captation').locator('button').click();
         await expect(vue(page)).toBeVisible();
         const apres = await releve(page);
         expect(ecarts(avant, apres, (k) => k !== 'ls:laboCodex.vue'), 'basculer n\'écrit rien dans les données').toEqual([]);
         expect(apres['ls:laboCodex.vue']).toBe('captation');
 
         // ---- l'écran : le titre, le menu du groupe (sans le service), les deux gestes ; rien d'autre
-        await expect(vue(page).locator('.vc-titre')).toHaveText('En classe');
+        await expect(vue(page).locator('.vc-titre')).toHaveText('Captation');
         await expect(vue(page).locator('label[for="vc-select-groupe"]')).toHaveText('Groupe');
         expect(await menuGroupe(page).locator('option').evaluateAll((o) => o.map((x) => x.value))).toEqual([GC_CRITERES, GC_CIBLES]);
         expect(await menuGroupe(page).locator('option').evaluateAll((o) => o.map((x) => x.value))).not.toContain(GC_SERVICE);
@@ -116,11 +116,10 @@ for (const [largeur, hauteur] of TAILLES) {
         expect(Math.max(...droites)).toBeLessThanOrEqual(largeur);
         await capture(page, `vue-de-captation-${largeur}`);
 
-        // ---- le menu de l'en-tête, dans la vue : « Vue simple » et « Vue étendue », pas la ligne de la vue
+        // ---- le menu de l'en-tête, dans la vue : « Vue simple » et « Vue étendue » (on sort par la seconde)
         await page.click('#entete-menu-bouton');
         await expect(page.locator('#menu-vue-simple')).toBeVisible();
         await expect(page.locator('#menu-vue-etendue')).toBeVisible();
-        await expect(page.locator('#menu-vue-captation')).toBeHidden();
         await page.click('#entete-menu-bouton');
 
         // ---- 2 · « Observer » suit la pratique du groupe choisi
@@ -171,7 +170,7 @@ for (const [largeur, hauteur] of TAILLES) {
         await expect(page.locator('body')).toHaveClass(/vue-captation/);
         const retour = page.locator('#captation-retour button');
         await expect(retour).toBeVisible();
-        await expect(retour).toContainText('Revenir à « En classe »');
+        await expect(retour).toContainText('Revenir à la captation');
         await expect.poll(() => page.evaluate(() => travauxImport.obtenirFileDAttente().length)).toBe(1);
         await capture(page, `preparer-avec-retour-${largeur}`);
         await retour.click();
@@ -197,6 +196,7 @@ for (const [largeur, hauteur] of TAILLES) {
         await page.click('#entete-menu-bouton');
         await page.click('#menu-vue-etendue');
         await expect(page.locator('#section-accueil.active')).toBeVisible();
+        await expect(carte(page, 'Captation'), 'sorti·e de la captation, la carte est là pour y revenir').toHaveCount(1);
         await expect(page.locator('body')).not.toHaveClass(/vue-captation/);
         await expect(page.locator('#captation-retour')).toBeHidden();
         expect(await page.evaluate(() => localStorage.getItem('laboCodex.vue'))).toBe('etendue');

@@ -16,8 +16,12 @@
  * js/vue-simple.js (`VueSimple.basculer('captation')`), qui pose déjà les deux autres : basculer n'écrit rien dans `db`.
  * `js/config.js` et `js/navigation.js` (zones protégées) ne sont pas touchés : une section neuve, `#section-captation`.
  *
- * MOTS : C1 à C6 approuvés par Grégoire avec la consigne (20 déc. 2026, 21 h 23). `choisir` est repris de la fenêtre
- * « Photographier une production ». `revenir` (C7) est PROPOSÉ, listé au rapport.
+ * L'ENTRÉE (Grégoire, 21 déc. 2026, 15 h 19 à 15 h 22) : la fonction s'appelle « Captation » et ne loge pas dans le menu de
+ * l'en-tête (D18 revu) : une carte « Captation » de « Tes outils », à l'accueil, à la place de la carte « Listes »
+ * (js/accueil-aujourdhui.js). On en sort par « Vue étendue », au menu de l'en-tête.
+ *
+ * MOTS : C4 à C6 approuvés avec la consigne (20 déc. 2026) ; le titre « Captation » et « Revenir à la captation »
+ * approuvés le 21 déc. `choisir` est repris de la fenêtre « Photographier une production ».
  *
  * Sécurité : tout texte passe par `echapperHtml` ; aucun handler inline (`data-action`, `data-on-change`, main.js).
  */
@@ -27,14 +31,12 @@
     const SECTION = 'captation';
 
     const MOTS = Object.freeze({
-        ligneMenu: 'Vue de captation',                              // C1
-        sousLigneMenu: 'Photographier et observer en classe',       // C2
-        titre: 'En classe',                                         // C3
+        titre: 'Captation',                                         // C3, revu par Grégoire le 21 déc. (15 h 19)
         groupe: 'Groupe',                                           // C4
         photographier: 'Photographier une production',              // C5 (le mot de js/photo-copie.js)
         observer: 'Observer',                                       // C6 (le mot des deux portes)
         choisir: '— Choisir —',                                     // repris de la fenêtre « Photographier une production »
-        revenir: 'Revenir à « En classe »'                          // C7, PROPOSÉ
+        revenir: 'Revenir à la captation'                           // C7, approuvé le 21 déc. (15 h 22)
     });
 
     const esc = (t) => echapperHtml(t == null ? '' : String(t));   // eslint-disable-line no-undef
@@ -133,7 +135,7 @@
         hote.innerHTML = construireHTML({ groupes, actifId: _actifId(), photo: !!window.PhotoCopie });
     }
 
-    /** Affiche la vue (la bascule du menu, le retour après une photo importée, la ligne « Revenir »). */
+    /** Affiche la vue (la carte de l'accueil, le retour après une photo importée, la ligne « Revenir »). */
     function afficher() {
         if (typeof afficherSection === 'function') afficherSection(SECTION);   // eslint-disable-line no-undef
         _rendre();
@@ -171,7 +173,7 @@
         if (estPosee()) afficher();
     }
 
-    /* ============================== LE MENU DE L'EN-TÊTE, LA LIGNE DE RETOUR ============================== */
+    /* ============================== LA LIGNE DE RETOUR, L'ENTRÉE ============================== */
 
     function _poserLesMots() {
         document.querySelectorAll('[data-captation-mot]').forEach((n) => {
@@ -180,23 +182,19 @@
         });
     }
 
-    /** La ligne du menu ne se montre que si la vue s'offre : relu à chaque ouverture du menu. */
-    function _suivreLeMenu() {
-        const ligne = document.getElementById('menu-vue-captation');
-        if (ligne) ligne.classList.toggle('u-hide', !estOfferte());
+    /** La carte « Captation » de l'accueil (js/accueil-aujourdhui.js) : la vue se prend, comme les deux autres. */
+    function ouvrir() {
+        if (window.VueSimple) window.VueSimple.basculer('captation');
     }
 
     function demarrer() {
         _poserLesMots();
-        _suivreLeMenu();
-        const bouton = document.getElementById('entete-menu-bouton');
-        if (bouton) bouton.addEventListener('click', _suivreLeMenu, true);
     }
 
     window.VueCaptation = {
         MOTS, SECTION,
         groupesOfferts, nomParDefaut, porteObserver, construireHTML,
-        estOfferte, estPosee, afficher, revenir: afficher, changerGroupe, photographier, observer, apresImport, demarrer
+        estOfferte, estPosee, ouvrir, afficher, revenir: afficher, changerGroupe, photographier, observer, apresImport, demarrer
     };
 
     if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {

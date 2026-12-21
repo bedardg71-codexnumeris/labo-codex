@@ -75,8 +75,7 @@ for (const largeur of [1180, 820, 390]) {
 
         // En démo : la ligne dit « Quitter la démo », à la même place ; « Explorer la démo » ne se voit plus.
         lignes = await ouvrirMenu(page);
-        // ↻ 21 déc. 2026 (vue de captation, premier temps) : la démo a des groupes, la troisième vue s'offre ; hors démo, sans groupe, non.
-        expect(lignes).toEqual(['Assistance', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', 'Réglages', 'Vue simple', 'Vue de captation', 'Vue des services d’aide']);
+        expect(lignes).toEqual(['Assistance', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', 'Réglages', 'Vue simple', 'Vue des services d’aide']);
 
         // Le geste du bandeau vert, par le menu : on sort, le bandeau part, la ligne redevient « Explorer la démo ».
         await page.click('#menu-demo-quitter');

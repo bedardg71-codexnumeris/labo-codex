@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { tranche } from './_helpers/tranche.js';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
@@ -184,7 +185,7 @@ describe('D. L\'écran', () => {
     it('le titre, le menu du groupe, les deux gestes : rien d\'autre', () => {
         const { V } = monter();
         const html = V.construireHTML({ groupes: [{ id: 'GC_A', nom: 'FRA-101 · gr. 00001' }, { id: 'GC_B', nom: 'CHI-201 · gr. 00002' }], actifId: 'GC_B', photo: true });
-        expect(html.match(/<h2[^>]*>([^<]*)<\/h2>/)[1]).toBe('En classe');
+        expect(html.match(/<h2[^>]*>([^<]*)<\/h2>/)[1]).toBe('Captation');
         expect(html.match(/<label[^>]*>([^<]*)<\/label>/)[1]).toBe('Groupe');
         expect([...html.matchAll(/<button[^>]*>([^<]*)<\/button>/g)].map((m) => m[1])).toEqual(['Photographier une production', 'Observer']);
         expect([...html.matchAll(/<option value="([^"]*)"( selected)?>/g)].map((m) => [m[1], !!m[2]])).toEqual([['GC_A', false], ['GC_B', true]]);
@@ -223,11 +224,13 @@ describe('D. L\'écran', () => {
 });
 
 describe('E. Les mots, la page, les zones protégées', () => {
-    it('C1 à C6, mot pour mot ; jamais les noms de travail', () => {
+    it('les mots approuvés, mot pour mot ; jamais les noms de travail', () => {
         const { V } = monter();
-        expect(V.MOTS.ligneMenu).toBe('Vue de captation');
-        expect(V.MOTS.sousLigneMenu).toBe('Photographier et observer en classe');
-        expect(V.MOTS.titre).toBe('En classe');
+        // 21 déc. 2026 (Grégoire) : la fonction s'appelle « Captation » ; plus de ligne au menu, donc plus de mots de menu.
+        expect(V.MOTS.ligneMenu).toBeUndefined();
+        expect(V.MOTS.sousLigneMenu).toBeUndefined();
+        expect(V.MOTS.titre).toBe('Captation');
+        expect(V.MOTS.revenir).toBe('Revenir à la captation');
         expect(V.MOTS.groupe).toBe('Groupe');
         expect(V.MOTS.photographier).toBe('Photographier une production');
         expect(V.MOTS.observer).toBe('Observer');
@@ -240,18 +243,34 @@ describe('E. Les mots, la page, les zones protégées', () => {
         expect(lire('js/observation-criteres.js')).toContain(`observer: '${V.MOTS.observer}'`);
         expect(lire('js/tableau-cibles.js')).toContain(`observer: '${V.MOTS.observer}'`);
     });
-    it('index.html : la ligne du menu à côté des deux autres, la section, la ligne de retour, le module avant vue-simple.js', () => {
+    it('index.html : aucune ligne au menu de l\'en-tête (21 déc.), la section, la ligne de retour, le module avant vue-simple.js', () => {
         const page = lire('index.html');
-        const simple = page.indexOf('id="menu-vue-simple"'), etendue = page.indexOf('id="menu-vue-etendue"'), captation = page.indexOf('id="menu-vue-captation"');
-        expect(simple).toBeGreaterThan(0);
-        expect(etendue).toBeGreaterThan(simple);
-        expect(captation).toBeGreaterThan(etendue);
-        expect(page).toContain('id="menu-vue-captation" class="entete-menu-item entete-menu-vue u-hide" data-action="VueSimple.basculer" data-param="captation"');
+        expect(page).not.toContain('menu-vue-captation');
+        expect(page).not.toContain('data-param="captation"');
+        expect(page).toContain('<span data-captation-mot="revenir">Revenir à la captation</span>');
         expect(page).toContain('<section id="section-captation" class="section section-vue-captation"><div id="captation-contenu" class="vc-page"></div></section>');
         expect(page).toContain('data-action="VueCaptation.revenir"');
         expect(page.indexOf('js/vue-captation.js?v=')).toBeGreaterThan(0);
         expect(page.indexOf('js/vue-captation.js?v=')).toBeLessThan(page.indexOf('js/vue-simple.js?v='));
         expect(page.indexOf('css/vue-captation.css?v=')).toBeGreaterThan(page.indexOf('css/orthopedagogie.css?v='));
+    });
+    it('l\'accueil : la carte « Captation » prend la place de « Listes » dès que la vue s\'offre ; sans groupe, « Listes » reste', () => {
+        const source = lire('js/accueil-aujourdhui.js');
+        expect(source).toContain("{ action: 'VueCaptation.ouvrir', icone: 'ico-acc-image', titre: 'Captation', desc: 'Photographier une production ou observer, en classe.', bouton: 'Ouvrir la captation' }");
+        const corps = tranche(source, 'function outilsOfferts()', 'function genererOutils()');
+        const OUTILS = [{ titre: 'Préparation' }, { titre: 'Listes' }, { titre: 'Travaux' }];
+        const OUTIL_CAPTATION = { titre: 'Captation' };
+        const offerts = (offerte) => new Function('OUTILS', 'OUTIL_CAPTATION', 'window', corps + '; return outilsOfferts();')(
+            OUTILS, OUTIL_CAPTATION, { VueCaptation: { estOfferte: () => offerte } }).map((t) => t.titre);
+        expect(offerts(true)).toEqual(['Préparation', 'Captation', 'Travaux']);
+        expect(offerts(false)).toEqual(['Préparation', 'Listes', 'Travaux']);
+        expect(new Function('OUTILS', 'OUTIL_CAPTATION', 'window', corps + '; return outilsOfferts();')(OUTILS, OUTIL_CAPTATION, {}).map((t) => t.titre))
+            .toEqual(['Préparation', 'Listes', 'Travaux']);
+    });
+    it('la carte ouvre la vue par la bascule des vues, qui ne la pose que si elle s\'offre', () => {
+        const { V } = monter();
+        expect(typeof V.ouvrir).toBe('function');
+        expect(lire('js/vue-captation.js')).toContain("window.VueSimple.basculer('captation')");
     });
     it('zones protégées : js/config.js et js/navigation.js ne connaissent pas la vue', () => {
         expect(lire('js/config.js')).not.toMatch(/captation/i);

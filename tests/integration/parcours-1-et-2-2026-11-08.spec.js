@@ -116,8 +116,6 @@ async function bulleNeCouvrePasLeContour(page) {
 // passe à 3 sur cette branche. À la fusion des autres parcours, ces comptes suivent (huit, puis neuf).
 // Fusion de la vue simple (10 nov. 2026) : la bascule des deux vues ferme le menu (le nom et sa ligne, collés par textContent).
 const MENU_ATTENDU = ['Assistance', 'Explorer la démo', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', 'Réglages', 'Vue simpleTa notation seulement', 'Vue étendueToutes les fonctions',
-    // ↻ 21 déc. 2026 (vue de captation, premier temps) : la troisième vue, à côté des deux autres (masquée sans groupe).
-    'Vue de captationPhotographier et observer en classe',
     // ↻ 2 déc. 2026 (1.264.0) : la ligne « Vue d’orthopédagogie », toujours offerte (6055e53a7), et son retour à la vue étendue. ↻ 11 déc. 2026 (1.273.0, services d’aide) : sans service, la ligne ne nomme pas de type.
     'Vue des services d’aideCrée ton service d’aide', 'Vue étendueToutes les fonctions'];
     // ↻ 7 déc. 2026 (lot 3 de l'orthopédagogie, navigation et menu) : la ligne « Parcours guidé » est retirée ; le parcours

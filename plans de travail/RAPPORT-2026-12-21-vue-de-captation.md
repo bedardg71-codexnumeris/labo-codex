@@ -4,7 +4,20 @@
 Consigne : `plans de travail/CONSIGNE-2026-12-20-vue-de-captation-temps-1.md`, approuvée telle quelle par Grégoire le 20 déc.
 Branche `lot/vue-de-captation-temps-1`, partie de main `a54904a9b` (1.282.0). PR en brouillon, ni fusion ni mise en ligne, version non fixée (visée : 1.283).
 
-## 1. Ce qui est fait
+## 0. Révision du 21 décembre, après l'essai de Grégoire sur l'iPad (15 h 09 à 15 h 22)
+
+Ce qui suit REMPLACE, là où ils divergent, les § 1 à 5 écrits à 14 h 55.
+
+- Essai sur l'aperçu de la PR, en démo : « Ça fonctionne », puis « Oui, ça marche » (passage par « Préparer », S1).
+- **Décidé par Grégoire** : la fonction s'appelle « Captation » (ni « vue », ni « En classe ») ; elle ne loge pas dans le menu de l'en-tête (D18 revu) ; une carte « Captation » de « Tes outils », à l'accueil, prend la place de la carte « Listes ».
+- **Codé** : la ligne « Vue de captation » est retirée du menu (et ses mots C1, C2) ; `OUTIL_CAPTATION` et `outilsOfferts()` dans `js/accueil-aujourdhui.js` ; `VueCaptation.ouvrir()` ; titre « Captation » ; ligne de retour « Revenir à la captation » ; masque `.ico-acc-image` (copie de `icons/luciole/image.svg`, inscrite à la sentinelle des copies). Les quatre essais qui épinglent le menu de l'en-tête sont revenus à leur état de main.
+- **Supposé, à confirmer (S10)** : la carte « Listes » reste tant qu'aucun groupe n'existe, et « Captation » la remplace dès qu'il y en a un. Motif : sans groupe la captation ne s'offre pas, la carte serait morte, et c'est par « Listes » qu'on inscrit le premier groupe. Ensuite, les listes s'atteignent par Cadre › Trimestre.
+- **Supposé, à confirmer (S11)** : le dessin de la carte est `image.svg` (aucun dessin neuf ; il n'existe pas d'appareil photo dans `icons/luciole/`).
+- **Limite dite (S12)** : on sort de la captation par le menu de l'en-tête, « Vue étendue ». Avec une entrée par une carte, cette sortie est peu découvrable ; rien n'est codé pour y remédier (un mot neuf serait à choisir).
+- Mesuré : Vitest, suite entière, 14 885 essais (un rouge à la première passe, la sentinelle #858 des découpes, corrigé dans mon essai neuf en passant par `tranche()`, puis rejoué seul : vert) ; Chromium : `vue-de-captation.spec.js` (2), `menu-demo`, `parcours-1-et-2` verts ; `accueil-epure-2026-11-07.spec.js` : « chaque outil mène où il le dit » rougissait (en démo, « Voir mes listes » n'est plus là), mis à jour (la carte « Listes » est jugée avant la démo) ; son essai du pied de page est rouge, sans lien avec ce lot (pied de page refait en 1.273.3, non vérifié ici sur main).
+- Non rejoué après la révision : les break-tests du § 5 et les autres bancs voisins.
+
+## 1. Ce qui est fait (état de 14 h 55)
 
 - Une troisième ligne dans le menu de l'en-tête, « Vue de captation », sous « Vue simple » et « Vue étendue ».
 - Un écran « En classe » : le menu du groupe, puis deux gros boutons, « Photographier une production » et « Observer ». Aucun résultat, aucune note, aucun tableau.
@@ -45,13 +58,14 @@ Conflit attendu avec le lot 1 du hors ligne : les jetons d'`index.html`, peut-ê
 
 | Réf. | Où | Mot | État |
 |---|---|---|---|
-| C1 | Ligne du menu | « Vue de captation » | approuvé (20 déc.) |
-| C2 | Sous-ligne | « Photographier et observer en classe » | approuvé |
-| C3 | Titre de la vue | « En classe » | approuvé |
+| C1 | Ligne du menu | « Vue de captation » | RETIRÉ le 21 déc. (plus de ligne au menu) |
+| C2 | Sous-ligne | « Photographier et observer en classe » | RETIRÉ le 21 déc. |
+| C3 | Titre de l'écran | « Captation » | approuvé le 21 déc. (remplace « En classe ») |
 | C4 | Étiquette du menu du groupe | « Groupe » | approuvé |
 | C5 | Bouton | « Photographier une production » | approuvé |
 | C6 | Bouton | « Observer » | approuvé |
-| C7 | Ligne de retour, hors de l'écran de la vue | « Revenir à « En classe » » | **PROPOSÉ** |
+| C7 | Ligne de retour, hors de l'écran | « Revenir à la captation » | approuvé le 21 déc. |
+| C8 | Carte de l'accueil : titre, phrase, bouton | « Captation » ; « Photographier une production ou observer, en classe. » ; « Ouvrir la captation » | approuvé le 21 déc. |
 | (repris) | Première option du menu, sans groupe choisi | « — Choisir — » | repris de la fenêtre « Photographier une production » |
 
 Les noms de travail (« satellite », « Luciole entière ») ne sont nulle part dans l'app ; un essai le garde.
@@ -87,8 +101,8 @@ Les noms de travail (« satellite », « Luciole entière ») ne sont nulle part
 
 ## 8. Captures
 
-`/mnt/project-files/photo-copie/vue-de-captation/` : `vue-de-captation-1024.png`, `vue-de-captation-390.png`, `observer-par-standards-1024.png`, `observer-par-standards-390.png`, `photographier-1024.png`, `photographier-390.png`, `preparer-avec-retour-1024.png`, `preparer-avec-retour-390.png`.
+`/mnt/project-files/photo-copie/vue-de-captation/` : `carte-accueil-1024.png`, `carte-accueil-390.png`, `vue-de-captation-1024.png`, `vue-de-captation-390.png`, `observer-par-standards-1024.png`, `observer-par-standards-390.png`, `photographier-1024.png`, `photographier-390.png`, `preparer-avec-retour-1024.png`, `preparer-avec-retour-390.png`.
 
 ## 9. Nouvelles proposées (à valider)
 
-« Une nouvelle vue pour la classe : dans le menu, "Vue de captation" réunit sur un seul écran le choix du groupe, "Photographier une production" et "Observer". Pensée pour l'iPad tenu d'une main. À l'essai. »
+« Pour la classe : à l'accueil, la carte "Captation" réunit sur un seul écran le choix du groupe, "Photographier une production" et "Observer". Pensée pour l'iPad tenu d'une main. À l'essai. »
