@@ -3,7 +3,7 @@
 Écrit le 21 déc. 2026 vers 18 h 20 (Toronto) par le fil « Assembler la version 1.283.0 » (Opus). Réunion, release, Vitest et Chromium des bancs du lot faits dans le nuage ; le Mac joue le balayage et le verdict sous WebKit.
 
 Validé par Grégoire le 21 déc. : textes HL1 à HL6 et suppositions S1 à S13 du hors ligne (PR 188 ; S12 : « depuis ton dernier fichier » en vue simple) ; « critère » permis dans la zone du guide de pratique en vue simple (18 h 16) ; titre et quatre lignes des Nouvelles (18 h 17).
-Feu vert de mise en ligne : voir « Lancement ».
+Feu vert de mise en ligne : DONNÉ (voir « Lancement »).
 
 **Le verdict se joue AU PREMIER PLAN de la session, un demi-morceau à la fois, jamais en tâche de fond.** Deux redémarrages du Mac : avant le balayage, puis avant le verdict.
 
@@ -40,4 +40,4 @@ Conflit : le seul jeton de `js/travaux-ui.js` dans index.html. Release faite : 1
 
 ## Lancement
 
-En attente de la réponse de Grégoire à « Donnes-tu le feu vert pour mettre la 1.283.0 en ligne si le verdict WebKit est vert ? ». Tant que cette ligne est là, la section 6 NE s'applique PAS : rapport poussé, arrêt.
+21 déc. 2026, 18 h 17 (Toronto) : Grégoire choisit « Oui, feu vert » à la question « Donnes-tu le feu vert pour mettre la 1.283.0 en ligne si le verdict WebKit est vert ? » (fil « Assembler la version 1.283.0 »), après avoir validé les textes et suppositions de la PR 188, la tolérance « critère » du guide en vue simple et les Nouvelles. La section 6 s'applique. Build 1221-1740, Vitest 14 940 / 14 940. Sommet de lancement : le commit qui ajoute cette section. Deux redémarrages du Mac : avant le balayage, puis avant le verdict (pousse le rapport du balayage et arrête-toi en le disant ; la reprise joue le verdict seul, sommet inchangé sauf bancs retouchés par la règle 18).
