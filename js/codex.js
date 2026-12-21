@@ -3653,12 +3653,16 @@ function _compterEvaluationsDepuis(evaluations, dateDuCodex) {
     }).length;
 }
 
-/** Les mots de la mention (HL6), ou une chaîne vide quand il n'y a rien à dire. */
-function _direCopiesEvalueesDepuis(nombre) {
+/**
+ * Les mots de la mention (HL6), ou une chaîne vide quand il n'y a rien à dire. `mot` : « codex » (défaut, vue
+ * complète) ou « fichier » (vue simple, S12 tranché par Grégoire le 21 déc. 2026 : le mot de la phrase d'état au-dessus).
+ */
+function _direCopiesEvalueesDepuis(nombre, mot) {
     if (!(nombre > 0)) return '';
+    var suite = ' depuis ton dernier ' + (mot === 'fichier' ? 'fichier' : 'codex');
     return nombre === 1
-        ? '1 copie évaluée depuis ton dernier codex'
-        : nombre + ' copies évaluées depuis ton dernier codex';
+        ? '1 copie évaluée' + suite
+        : nombre + ' copies évaluées' + suite;
 }
 
 /**
@@ -3677,9 +3681,9 @@ function _evaluationsDepuisLeDernierCodex() {
 }
 
 /** La ligne du menu Sauvegarder (HTML, mots fixes et un nombre), ou une chaîne vide. */
-function _ligneCopiesEvalueesDepuis() {
+function _ligneCopiesEvalueesDepuis(mot) {
     if (!_etat.modificationsDepuis) return '';
-    var mots = _direCopiesEvalueesDepuis(_evaluationsDepuisLeDernierCodex());
+    var mots = _direCopiesEvalueesDepuis(_evaluationsDepuisLeDernierCodex(), mot);
     return mots ? '<div class="codex-statut-fichier" data-codex-copies-depuis>' + mots + '</div>' : '';
 }
 
@@ -3694,7 +3698,7 @@ function _actualiserMenu() {
     var enteteVueSimple = (window.VueSimple && typeof window.VueSimple.enteteDuMenuSauvegarder === 'function')
         ? window.VueSimple.enteteDuMenuSauvegarder({ actif: !!_etat.actif, modifie: !!_etat.modificationsDepuis }) : null;
     if (statutHaut && enteteVueSimple !== null) {
-        statutHaut.innerHTML = enteteVueSimple + _ligneCopiesEvalueesDepuis();   // security-ok: mots fixes de vue-simple.js, échappés là-bas ; mention : mots fixes et un nombre
+        statutHaut.innerHTML = enteteVueSimple + _ligneCopiesEvalueesDepuis('fichier');   // security-ok: mots fixes de vue-simple.js, échappés là-bas ; mention : mots fixes et un nombre
         statutHaut.classList.remove('u-hide');
     } else if (statutHaut) {
         if (_etat.actif) {

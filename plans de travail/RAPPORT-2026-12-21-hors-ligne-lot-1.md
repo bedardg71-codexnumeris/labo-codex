@@ -46,6 +46,9 @@ Ajoutées en codant :
 - **S10. La mention ne paraît que sous « Ton codex n'a pas tes derniers changements ».** Codex à jour : rien, même si une date dit le contraire.
 - **S11. Une évaluation en brouillon compte comme les autres** (aucun champ ne les distingue simplement). Le mot « évaluée » est alors un peu fort.
 - **S12. En vue simple, la mention garde le mot « codex »**, alors que la phrase d'état au-dessus dit « Ton fichier n'a pas tes derniers changements. ». À toi de dire si elle doit devenir « depuis ton dernier fichier » dans cette vue.
+  **Tranché par Grégoire le 21 déc. 2026 : « depuis ton dernier fichier » en vue simple** ; la vue complète garde « codex ». Retouché à l'assemblage de la 1.283 (`_direCopiesEvalueesDepuis(nombre, mot)`).
+
+**Validation (21 déc. 2026, fil « Assembler la version 1.283.0 ») :** textes HL1 à HL6 et suppositions S1 à S13 validés par Grégoire.
 - **S13. Après « Ouvrir quand même », la fenêtre de progression est remise** (la garde des cours, elle, ne la remet pas : comportement d'avant, non touché).
 
 ## Limites mesurées (inscrites, non corrigées)
