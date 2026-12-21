@@ -414,14 +414,19 @@
         return typeof estEnModeDemo === 'function' && estEnModeDemo();
     }
 
-    function vueCourante() { return _vue || D().VUES.ETENDUE; }
+    /** La vue pour la marque du fichier (js/codex.js) : simple ou étendue. La vue de captation ne voyage pas avec le
+     *  fichier (D17) ; on n'y entre que depuis la vue étendue, c'est elle que le fichier retient. */
+    function vueCourante() { return estSimple() ? D().VUES.SIMPLE : D().VUES.ETENDUE; }
     function estSimple() { return _vue === D().VUES.SIMPLE; }
+    function _estCaptation() { return _vue === D().VUES.CAPTATION; }
+    function _captationOfferte() { return !!(window.VueCaptation && window.VueCaptation.estOfferte()); }
 
     /** Pose la vue : la classe du `<body>`, le bouton de l'en-tête, puis l'accueil de la vue. N'écrit rien. */
     function _poser(vue, naviguer) {
         _vue = vue;
         const simple = estSimple();
         document.body.classList.toggle('vue-simple', simple);
+        document.body.classList.toggle('vue-captation', _estCaptation());   // 21 déc. 2026 : la troisième vue (js/vue-captation.js, css/vue-captation.css)
         document.body.classList.add('vue-posee'); // lève le masque du <head> d'index.html : une seule barre, dès qu'on sait laquelle
         const bouton = document.getElementById('btn-codex');
         const libelle = bouton && bouton.querySelector('.codex-label-btn');
@@ -430,12 +435,15 @@
         if (!simple && window.TableauNotation) window.TableauNotation.quitterPresentation();
         if (!naviguer) return;
         if (simple) aller('accueil');
+        else if (_estCaptation()) window.VueCaptation.afficher();
         else if (typeof afficherSection === 'function') afficherSection('accueil');
     }
 
     /** La bascule du menu : un choix explicite, mémorisé sur l'appareil. Aucune donnée n'est écrite. */
     function basculer(vue) {
-        const cible = vue === D().VUES.SIMPLE ? D().VUES.SIMPLE : D().VUES.ETENDUE;
+        const V = D().VUES;
+        // La vue de captation ne se prend que si elle s'offre (un groupe à avoir devant soi) ; sinon, la vue étendue.
+        const cible = (vue === V.SIMPLE || (vue === V.CAPTATION && _captationOfferte())) ? vue : V.ETENDUE;
         _ecrireChoix(cible);
         _poser(cible, true);
     }
@@ -444,7 +452,7 @@
         const pilote = typeof navigator !== 'undefined' && navigator.webdriver === true;   // un banc Playwright (voir `vueAuDemarrage`)
         // La marque du fichier ouvert (la vue d'où il a été enregistré) : une donnée du fichier, lue seulement, jamais écrite ici.
         const marque = db.getSync(D().CLE_MARQUE, null);
-        return D().vueAuDemarrage({ choix: _lireChoix(), vide: _vide(), demoOuverte: _demoOuverte(), pilote, marque });
+        return D().vueAuDemarrage({ choix: _lireChoix(), vide: _vide(), demoOuverte: _demoOuverte(), pilote, marque, captationOfferte: _captationOfferte() });
     }
 
     /** Au chargement de la page, puis quand les données sont lisibles (la marque d'un fichier peut vivre hors du cache synchrone). */
@@ -455,6 +463,7 @@
                 const vue = _vueCalculee();
                 if (vue !== _vue) _poser(vue, true);
                 else if (estSimple()) aller(_ecran);
+                else if (_estCaptation()) window.VueCaptation.afficher();   // les groupes sont maintenant lisibles
             });
         }
     }

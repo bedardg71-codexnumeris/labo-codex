@@ -1645,7 +1645,7 @@ test.describe('Vue simple · elle ne nomme rien qui n\'existe pas', () => {
         // En vue étendue, le menu habituel, puis sous un filet, « Vue simple » ; l'Assistance y est toujours.
         await basculer(page, 'etendue');
         await page.locator('#entete-menu-bouton').click();
-        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText([/Assistance/, /Explorer la démo/, /Aide/, /Signaler/, /Soutenir/, /Réglages/, /Vue simple\s*Ta notation seulement/, /Vue des services d’aide/]);   // ↻ 2 déc. 2026 : la ligne toujours offerte ; ↻ 10 déc. : son nom (S3)
+        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText([/Assistance/, /Explorer la démo/, /Aide/, /Signaler/, /Soutenir/, /Réglages/, /Vue simple\s*Ta notation seulement/, /Vue de captation\s*Photographier et observer en classe/, /Vue des services d’aide/]);   // ↻ 2 déc. 2026 : la ligne toujours offerte ; ↻ 10 déc. : son nom (S3) ; ↻ 21 déc. : la vue de captation, offerte dès qu'un groupe existe
         await expect(page.locator('#entete-menu-panneau .entete-menu-filet:visible')).toHaveCount(2);   // ↻ 2 déc. 2026 : le filet des vues et celui de l'orthopédagogie
         expect(await page.evaluate(() => window.accompagnement.estActif())).toBe(true);
         expect(erreurs).toEqual([]);

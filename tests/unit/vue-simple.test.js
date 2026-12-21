@@ -162,6 +162,8 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         const lignes = [...menu.matchAll(/<button [^>]*data-action="([A-Za-z.]+)"(?: data-param="([a-z]+)")?/g)].map((m) => [m[1], m[2]].filter(Boolean).join(':'));
         // ↻ 16 nov. 2026 (#1283) : les deux lignes de la démo, après « Assistance » ; la vue simple les masque comme les autres.
         expect(lignes).toEqual(['ouvrirPanneauAssistance', 'explorerDonneesDemo', 'desactiverModeDemo', 'afficherSection:aide', 'ouvrirModalRapportBug', 'ouvrirModalSoutien', 'afficherSection:reglages', 'VueSimple.basculer:simple', 'VueSimple.basculer:etendue',
+            // ↻ 21 déc. 2026 (vue de captation, premier temps, D18) : la troisième vue, à côté des deux autres.
+            'VueSimple.basculer:captation',
             // ↻ 2 déc. 2026 (orthopédagogie, lot 1) : après un second filet, les deux lignes de la vue d'orthopédagogie ; une seule se voit,
             // et seulement sur un service (css/orthopedagogie.css). Les lignes d'avant n'ont pas bougé.
             'HoteOrthopedagogie.versVue', 'HoteOrthopedagogie.versEtendue']);
