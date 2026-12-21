@@ -22,7 +22,9 @@ const MOTS_INTERDITS = /horaire|cong[ée]s?\b|calendrier|grille|crit[èe]re|cart
 // ↻ 22 nov. 2026 (décision de Grégoire, 9 h 14 : les critères d'une cible se règlent en vue simple, mots acceptés « Critères,
 // un par ligne », « Critère essentiel »…) : « critère » se lit dans les seules zones des cibles d'une pratique « Par
 // standards », nommées ici. Partout ailleurs, la règle du 9 nov. tient.
-const OU_CRITERE_SE_LIT = ['#vs-bloc-cibles', '.tc-fenetre'];
+// ↻ 21 déc. 2026 (assemblage 1.283.0, Grégoire, 18 h 16) : « critère » se lit aussi dans la zone du guide de pratique
+// (« tes critères », PR 186), qui sert justement à les fixer avec une IA.
+const OU_CRITERE_SE_LIT = ['#vs-bloc-cibles', '.tc-fenetre', '.accueil-skill-ia--vue-simple'];
 // Décision de Grégoire (9 nov. 2026, 19 h 35) : « étudiant·e », jamais « élève », sur tout écran de la vue simple.
 // ↻ 16 déc. 2026 (assemblage 1.278.0, règle 18 cas 2) : le mot entier seulement. Sans borne à gauche, « relève » passait
 // pour « élève » : « Seul un compteur de pages, sans cookie, relève les pages ouvertes » (À propos, texte validé mot pour
