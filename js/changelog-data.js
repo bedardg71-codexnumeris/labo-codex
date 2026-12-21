@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.283 (21 déc. 2026 : demandes n° 186, 187, 188 et 190, réunies à l'assemblage du 21 déc., Toronto)
-            // Titre et quatre lignes proposés par le fil « Assembler la version 1.283.0 », à valider par Grégoire.
+            // Titre et quatre lignes proposés par le fil « Assembler la version 1.283.0 », validés par Grégoire le 21 déc. 2026 à 18 h 17 (Toronto).
             version: '1.283',
             couleur: 'vert',
             titre: 'La captation en classe, et un guide pour préparer ta pratique avec une IA',
