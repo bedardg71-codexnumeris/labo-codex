@@ -106,6 +106,9 @@ test('lot 1 · « Photographier » : deux pages prises depuis la ligne, remises 
     }
     // On est à « Préparer », et RIEN n'est importé : la confirmation reste celle de l'import.
     await expect(page.locator('#travaux-drop-zone')).toBeVisible();
+    // Le menu « Production » du lot montre la production de la ligne (Grégoire, 20 déc. : il restait sur
+    // « Choisir une production », et la confirmation de l'import annonçait « sans production associée »).
+    await expect(page.locator('#pipeline-select-production')).toHaveValue('pA1');
     expect(await page.evaluate((T) => window.db.getSync(T + '_fichiersTravaux', []).length, T)).toBe(0);
     expect(suivi.dialogues).toEqual([]);
     expect(suivi.erreurs).toEqual([]);
@@ -155,6 +158,7 @@ test('lot 1 · depuis « Préparer » : le bouton sous la zone, l\'étudiant·e 
     expect(file).toEqual([['Fictif_Roy_9000002_Artefact_1-p1', '9000002', 'pA1']]);
     // Le bouton reste offert pour la copie suivante, la file à l'écran.
     await expect(page.locator('#travaux-photographier')).toBeVisible();
+    await expect(page.locator('#pipeline-select-production')).toHaveValue('pA1');
     expect(suivi.erreurs).toEqual([]);
 });
 

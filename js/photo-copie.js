@@ -127,6 +127,16 @@
         if (typeof afficherSection === 'function') afficherSection('evaluations');
         if (typeof afficherSousSection === 'function') afficherSousSection('evaluations-importer');
         if (window.travauxUI) {
+            // Le menu « Production » du lot ne montre pas un choix fait fichier par fichier (#313), et la
+            // confirmation de l'import le lit : sans ceci, des photos bien rattachées s'annonçaient « sans
+            // production associée » (Grégoire, 20 déc. 2026). Quand toute la file est de cette production,
+            // elle devient celle du lot. Une file mêlée garde son menu : chaque fichier garde la sienne.
+            const file = window.travauxImport.obtenirFileDAttente ? window.travauxImport.obtenirFileDAttente() : [];
+            const touteDeCetteProduction = file.length > 0 && file.every(f => f && f.productionId === productionId && !f.estReprise);
+            if (touteDeCetteProduction && typeof window.travauxUI.associerProductionGlobale === 'function') {
+                window.travauxUI.associerProductionGlobale(productionId);
+                return;
+            }
             if (typeof window.travauxUI.identifierAutoPipeline === 'function') window.travauxUI.identifierAutoPipeline();
             if (typeof window.travauxUI.rafraichirPipelineUI === 'function') window.travauxUI.rafraichirPipelineUI();
         }
