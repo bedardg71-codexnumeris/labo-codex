@@ -7,6 +7,18 @@
 
 ---
 
+## 21 DÉC. 2026, 11 H 40 (Claude Code) : **1.282.0 SUR `main` ET EN LIGNE (DEMANDES 182 ET 183)** — verdict WebKit complet du Mac VERT sur `3a23ea979`, reparti de zéro deux fois
+
+Mandat : `plans de travail/MANDAT-2026-12-21-assemblage-1.282.0.md` (accord de Grégoire : « oui, mets en ligne », fil du projet, 21 déc. 11 h 24, après le feu vert du 20 déc. 21 h 29). **Aucun travail en avance : `assemblage/1.282.0-2026-12-21` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-21-assemblage-1.282.0.md` (balayage, règle 18, verdict, puis le FINAL en fin de fichier).
+
+- **Contenu** : « Photographier une production » (PR 182 et son correctif `de352f3` : l'action au menu Actions et sous la zone de dépôt de « Préparer », un ZIP lu au dépôt, « Envoyer » dans « Exporter des travaux », textes « production ») ; un tampon posé sans définition se lit dans ce qu'il reste de lui (PR 183). Nouvelles validées par Grégoire (titre et trois lignes). GitHub marque les deux demandes fusionnées.
+- **Bancs** : Vitest 14 857 / 14 857. Balayage un à un : les 122 bancs de la liste par nom, 6 rouges connus, aucun hors base ; les 44 bancs ajoutés par fichier touché ont été laissés au verdict. Verdict sur `3a23ea979`, code 0 : 2 291 essais, 2 239 verts, 30 au second essai, 22 rouges tous connus, 0 neuf, 67 sautés.
+- **Délégation (règle 18)** : trois cas 1, mesurés rouges aussi sur `main` (`67cbc6ff5`), entrés aux intermittentes de la base, aucun fichier servi changé depuis la release : #1358 `etats-vides-preparer-copies` (3 rouges sur 3 sur `main`), #1359 `comptes-erreurs-stock-1142`, quatre essais (14 sur 30 sur `main`), #1360 `parcours-5-nous-faisons` à 1180 × 820 (1 sur 2 sur `main`). Chaque inscription a changé le sommet : deux redéparts. Aucun cas 2.
+- **En ligne** : Netlify `6b29539bfafe1a1131148dd7`, production, `commit_ref` `57115c779`, `version.json` 1.282.0 (build 1220-2141) ; six fichiers servis comparés au commit, identiques.
+- **Reste** : #1358 et #1359 étaient verts au verdict de la 1.281.0 le 20 déc. et rougissent le 21 sur `main` sans changement de code : cause non cherchée, à regarder avant le prochain assemblage (ils coûtent un redépart chacun). La prise de vue et la feuille de partage ne sont jugées par aucun banc sur un vrai appareil : à voir sur un iPad réel (Grégoire a confirmé plusieurs pages et la netteté le 20 déc. ; le correctif `de352f3` n'y a pas été rejoué). Mémoire du Mac : trois redémarrages ont été nécessaires (avant le balayage, avant le verdict, pendant le verdict après `je-regarde-commentaires`). Deux essais de la base verts cette fois encore (`carte-aide-materiel` I1, `nous-faisons-evaluer` à 1180 × 820) : base non touchée.
+
+---
+
 ## 20 DÉC. 2026, 17 H 10 (Claude Code) : **1.281.0 SUR `main` ET EN LIGNE (NEUF LOTS : UNE BRANCHE ET LES DEMANDES 172, 173, 176 À 181)** — verdict WebKit complet du Mac VERT sur `ca6ada598`, repris de zéro une fois
 
 Mandat : `plans de travail/MANDAT-2026-12-20-assemblage-1.281.0.md` (accord de Grégoire : « Oui, et feu vert pour la mise en ligne », fil du projet, 20 déc. 10 h 38). **Aucun travail en avance : `assemblage/1.281.0-2026-12-20` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-20-assemblage-1.281.0.md` (balayage, verdict, puis le FINAL en fin de fichier).

@@ -2,7 +2,7 @@
 
 Écrit le 20 déc. 2026 vers 22 h 55 (Toronto) par la session du Mac, complété le 21 déc. à 11 h 30. Mandat : `plans de travail/MANDAT-2026-12-21-assemblage-1.282.0.md`.
 
-**État : VERDICT WEBKIT VERT sur `3a23ea979`.** 2 291 essais en 20 morceaux : 2 239 verts, 30 au second essai, 22 rouges (22 connus), 67 sautés ; aucun rouge neuf. Trois cas de la règle 18, point 1 (§ 4) ; aucun cas 2, aucun banc retouché, aucun fichier servi changé depuis `360b1e5`. La mise en ligne (étape 6) n'est pas faite : elle attend le oui de Grégoire à la session du Mac. Les § 1 à 3 ci-dessous sont le rapport du balayage du 20 déc., tel que poussé (`35f43187c`).
+**État : VERDICT WEBKIT VERT sur `3a23ea979`.** 2 291 essais en 20 morceaux : 2 239 verts, 30 au second essai, 22 rouges (22 connus), 67 sautés ; aucun rouge neuf. Trois cas de la règle 18, point 1 (§ 4) ; aucun cas 2, aucun banc retouché, aucun fichier servi changé depuis `360b1e5`. Mise en ligne faite le 21 déc. à 11 h 28 (§ 6). Les § 1 à 3 ci-dessous sont le rapport du balayage du 20 déc., tel que poussé (`35f43187c`).
 
 ## 1. Ouverture (21 h 47)
 
@@ -124,8 +124,15 @@ Mémoire au troisième départ : 85 % à 83 % d'un bout à l'autre, 81 % à la f
 
 Points d'attention du mandat au verdict : `photographier-une-copie`, `tampons-jamais-effaces-figes-1-279`, les bancs de liste, d'export, d'import et de tampons sont verts ; aucun cas 2.
 
-## 6. Ce qui reste
+## 6. FINAL : mise en ligne (21 déc., 11 h 26 à 11 h 40)
 
-- **Mise en ligne (étape 6 du mandat)** : pas faite. `origin/main` est toujours à `67cbc6ff5`.
-- L'arbre témoin `../labo-codex-1.282.0-temoin-main` est à retirer à la fin (propre, détaché).
-- La section « Reprise » plus haut est périmée : le balayage et le verdict sont finis.
+Accord de Grégoire à la session du Mac : « oui, mets en ligne » (fil du projet, 21 déc. 11 h 24).
+
+- `origin/assemblage/1.282.0-2026-12-21` : `35f43187c` → `57115c779`, sans force.
+- `origin/main` : `67cbc6ff5` → `3a23ea979` (le commit jugé ; le crochet : « verdict vert à jour pour ce commit »), puis → `57115c779` (le rapport seul ; « sans objet »). Deux avances rapides, sans force.
+- Netlify : déploiement de production `6b29539bfafe1a1131148dd7`, `commit_ref` `57115c779`, prêt à 11 h 28. `version.json` servi par son permalien : 1.282.0, build 1220-2141. Six fichiers servis comparés au commit, identiques (`index.html`, `version.js`, `js/photo-copie.js`, `js/travaux-outils.js`, `js/travaux-archivage.js`, `js/liste-evaluations.js`).
+- Demandes 182 et 183 : GitHub les marque fusionnées (11 h 27) ; aucun commentaire à ajouter.
+- RELAIS écrit sur `main` avec ce FINAL.
+- Arbres `../labo-codex-1.282.0-temoin-main` et `../labo-codex-1.282.0` retirés s'ils sont propres (dit au relais du fil).
+
+La section « Reprise » plus haut est périmée : le balayage et le verdict sont finis.
