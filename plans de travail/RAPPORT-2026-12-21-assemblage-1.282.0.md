@@ -1,8 +1,8 @@
-# Rapport : assemblage de la 1.282.0 (balayage WebKit, étapes 1 à 3)
+# Rapport : assemblage de la 1.282.0 (balayage et verdict WebKit, étapes 1 à 5)
 
-Écrit le 20 déc. 2026 vers 22 h 55 (Toronto) par la session du Mac. Mandat : `plans de travail/MANDAT-2026-12-21-assemblage-1.282.0.md`. Le verdict (étape 4) n'est pas commencé.
+Écrit le 20 déc. 2026 vers 22 h 55 (Toronto) par la session du Mac, complété le 21 déc. à 11 h 30. Mandat : `plans de travail/MANDAT-2026-12-21-assemblage-1.282.0.md`.
 
-**État : balayage ARRÊTÉ par la garde de mémoire à 116 bancs sur 166.** Mémoire libre à 58 % (garde à 60 %, jamais forcée). Aucun rouge hors base. Aucun banc retouché (règle 18 : aucun cas). Sommet inchangé : `360b1e5`, plus le commit de ce rapport.
+**État : VERDICT WEBKIT VERT sur `3a23ea979`.** 2 291 essais en 20 morceaux : 2 239 verts, 30 au second essai, 22 rouges (22 connus), 67 sautés ; aucun rouge neuf. Trois cas de la règle 18, point 1 (§ 4) ; aucun cas 2, aucun banc retouché, aucun fichier servi changé depuis `360b1e5`. La mise en ligne (étape 6) n'est pas faite : elle attend le oui de Grégoire à la session du Mac. Les § 1 à 3 ci-dessous sont le rapport du balayage du 20 déc., tel que poussé (`35f43187c`).
 
 ## 1. Ouverture (21 h 47)
 
@@ -87,3 +87,45 @@ Après le redémarrage, deux chemins, au choix de Grégoire :
 2. rejouer seulement `etats-vides-preparer-copies` et les 6 bancs restants de la liste par nom, puis le verdict, qui joue de toute façon les 44 autres.
 
 Observation de la session, pas une consigne : le 10 déc. (1.271.0), un balayage suivi du verdict sans redémarrage n'a pas tenu ; `je-regarde-lire-ta-classe` (dans les 44) coûte à lui seul une dizaine de points.
+
+## 4. Suite du balayage et règle 18 (21 déc., après le redémarrage de 3 h 48)
+
+Seconde voie retenue : `etats-vides-preparer-copies` rejoué seul, les 6 bancs restants de la liste par nom, puis le verdict (qui joue les 44 bancs de la liste par fichier).
+
+**Les 6 bancs restants de la liste par nom : tous verts** (`tampons-observation-lot-2-observer` 17, `tampons-observation-lot-3-production` 18, `travaux-lecture-brute-autres-cours` 1, `verrou-palette-annotation-1024` 6, `visionneuse-anonymisation-garde-la-copie-1122` 2, `visionneuse-pdf-worker-echec-non-memorise` 1). Balayage par nom : 122 bancs sur 122.
+
+**Trois cas de la règle 18, point 1** (rouge aussi sur `main` à un taux comparable, aucun fichier du lot, aucun sens fixé par Grégoire). Chacun entre à `echecsIntermittents` de `scripts/playwright-baseline.json` avec sa mesure, et au BACKLOG. Arbre témoin : `origin/main` = `67cbc6ff5`, détaché, mêmes dépendances.
+
+| Fiche | Banc | Où il a rougi | Mesure sur l'assemblage | Mesure sur `main` | Commit |
+|---|---|---|---|---|---|
+| #1358 | `etats-vides-preparer-copies` (1 essai) | balayage du 20 déc. (vert à la reprise) | seul, sans reprise : 2 rouges sur 3 | seul, sans reprise : 3 rouges sur 3, même erreur (ligne 117, la ligne d'autocomplétion de l'étudiant·e ne paraît pas) | `01b578e18` |
+| #1359 | `comptes-erreurs-stock-1142` (4 essais) | 4a du premier départ (un rouge aux deux essais) | seul, 6 passages sans reprise : 17 rouges sur 30 | 14 rouges sur 30, même erreur (des clés du démarrage dans le relevé d'écritures) | `0b1dbab8d` |
+| #1360 | `parcours-5-nous-faisons` à 1180 × 820 | 11a du deuxième départ (« 3 sur 8 » pour « 4 sur 8 », puis délai de 300 s) | seul : vert ; après ses deux voisins du 11a, × 2 sans reprise : 2 verts sur 2 | seul : vert ; après ses deux voisins, × 2 : 1 rouge sur 2 (délai de 300 s) | `3a23ea979` |
+
+Le cas #1358 touche un écran du lot (« Préparer ») : c'est sa mesure sur `main`, sans la 1.282.0, qui l'écarte du lot. À dire : #1358 et #1359 étaient verts au verdict de la 1.281.0 le 20 déc. et rougissent le 21 sur `main` sans changement de code ; la cause n'a pas été cherchée (hors du lot), les fiches le notent. Les trois sont passés verts au verdict final.
+
+## 5. Verdict complet sous WebKit (21 déc.)
+
+Outil `verdict-pas-a-pas.mjs`, 20 morceaux en demies, un demi-morceau à la fois, au premier plan, sous `caffeinate -i`, gardes : charge ≤ 6, mémoire libre ≥ 60 %, aucun reste. Sans chien de garde (commande directe), les gardes vérifiées avant chaque passage.
+
+| Départ | Sommet | Joué | Fin |
+|---|---|---|---|
+| 1 | `01b578e18` | 1a à 4a (7) | rouge hors base au 4a : #1359, sommet changé |
+| 2 | `0b1dbab8d` | 4b à 8b (9), garde de mémoire à 5 h 30 (44 % après `je-regarde-commentaires`) ; redémarrage à 7 h 17 ; 1a à 4a, 9a à 11a (12) | rouge hors base au 11a : #1360, sommet changé |
+| 3 | `3a23ea979` | les 40, les 19 jamais vus d'abord (11b à 20b), puis 1a à 11a ; 8 h 30 à 11 h 22 | **jeton vert** |
+
+**Jeton : `3a23ea97`, code 0 : 2 291 essais en 20 morceaux, 2 239 verts, 30 au second essai, 22 rouges (22 connus), 67 sautés.** Rouges neufs : 0.
+
+Les 22 rouges, tous à `echecsConnus` : `accueil-epure` (pied de page), `aide-lot-2c-bis-1152`, `demo-deja-ouverte-troisieme-groupe` × 2, `groupe-nomme-son-cours-872b`, `je-regarde-commentaires` × 2, `je-regarde-lire-ta-classe` × 2, `je-regarde-recevoir` × 2, `lot-a-anonymisation-enregistre`, `nous-faisons-recevoir` × 2, `palette-evaluation-compacte`, `parcours-8-commentaires`, `perspective-coins`, `pied-de-page-et-assistance` × 4, `profil-942-lecon-manquee`. `pratique-restee-en-denotation` (intermittent) et `ortho-parcours-ouvrir-ton-service` à 1180 × 690 (#1357) : verts cette fois.
+
+Le jugement dit deux essais « réparés » parmi les connus (`carte-aide-materiel` I1 à 1180 × 820, `nous-faisons-evaluer` à 1180 × 820) : laissés à la base, non touchés par cette session.
+
+Mémoire au troisième départ : 85 % à 83 % d'un bout à l'autre, 81 % à la fin. Trois demi-morceaux ont dépassé 8 min (1a 522 s, 13a 551 s, 9a 583 s) et un 16 min (20a, 980 s, `nous-faisons-recevoir`) : des essais figés puis verts à la reprise ou connus.
+
+Points d'attention du mandat au verdict : `photographier-une-copie`, `tampons-jamais-effaces-figes-1-279`, les bancs de liste, d'export, d'import et de tampons sont verts ; aucun cas 2.
+
+## 6. Ce qui reste
+
+- **Mise en ligne (étape 6 du mandat)** : pas faite. `origin/main` est toujours à `67cbc6ff5`.
+- L'arbre témoin `../labo-codex-1.282.0-temoin-main` est à retirer à la fin (propre, détaché).
+- La section « Reprise » plus haut est périmée : le balayage et le verdict sont finis.
