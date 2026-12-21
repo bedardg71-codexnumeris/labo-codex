@@ -5377,6 +5377,19 @@
                             <!-- Message d'accueil initial -->
                             <div class="zone-principale-accueil" id="accueilPratiques">
                                 <p>Choisis une pratique dans le menu ou crée une nouvelle pratique</p>
+
+                                <!-- 21 déc. 2026 — LE SKILL D'ACCOMPAGNEMENT, EN AMONT DE L'ASSISTANT (consigne « bouton du skill de
+                                     pratique », mots validés par Grégoire à 14 h 08). Deux gestes, un même texte, aucune donnée de
+                                     l'enseignant·e : js/skills/skill-pratique-notation.js. Dans l'accueil seulement : la zone part
+                                     avec lui quand une pratique s'ouvre. -->
+                                <div class="accueil-skill-ia" id="accueilSkillPratique">
+                                    <h3 class="accueil-skill-ia-titre">Préparer ta pratique avec une IA</h3>
+                                    <p>Ce guide t'accompagne avec l'IA de ton choix : une question à la fois, elle t'aide à fixer tes cibles, tes critères et ta famille de pratiques. Il ne contient aucune de tes données. L'assistant de pratique prend ensuite le relais pour les réglages.</p>
+                                    <div class="accueil-skill-ia-gestes">
+                                        <button type="button" data-action="SkillPratiqueNotation.telechargerZip" class="btn btn-secondaire">Pour Claude (.zip)</button>
+                                        <button type="button" data-action="SkillPratiqueNotation.copierTexte" class="btn btn-secondaire">Pour une autre IA (copier le texte)</button>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- Conteneur pour le formulaire d'édition -->
@@ -11889,6 +11902,7 @@
     <script src="libs/html2canvas.min.js?v=1.4.1"></script>
     <script src="js/travaux-stockage.js?v=20261217b"></script> <!-- #1174 (27 oct.) : deplacerEnCorbeilleLot, une écriture pour toute la sélection · #1075, point 7 (22 oct.) : les annotations suivent leur page · Relecture #932/#934 (22 sept.) : deux copies sans élève ne sont pas en conflit -->
     <script src="js/fichier-sortant.js?v=20261017a"></script> <!-- Lot A1 (30 sept.) : ce que le codex et l'archive ont en commun quand un fichier sort (assemblage sans copier les copies, téléchargement, confirmation par l'usager) -->
+    <script src="js/skills/skill-pratique-notation.js?v=20261221a"></script> <!-- 21 déc. : le skill « accompagner-pratique-de-notation » remis depuis l’accueil de Conception › Pratiques (.zip pour Claude, texte copié pour une autre IA) ; aucune lecture du stockage -->
     <script src="js/reserve.js?v=20261211b"></script> <!-- #1005 (9 oct.) : « Vérifier » demande la lecture seule · #1021 (9 oct.) : l'archive d'un groupe n'emporte que ce groupe, rencontres et assiduité comprises · #956 (9 oct.) : la forme nue des pratiques ne part plus · #1028 (5 oct.) : les copies aux archives · E3 (5 oct.) : ré-archiver un trimestre en mode dossier met de côté les copies de l'archive précédente qu'il ne range plus · E1 (4 oct.) : le dépôt d'une archive sort de verserGroupeCours, partagé avec l'archive d'un trimestre · Lot A2 (30 sept.) : le dossier choisi dans Chrome est gardé le temps de la page, garde-fou du mauvais niveau, l'écran Archives voit le dossier lié · Lot A1 (30 sept.) : l'archive est assemblée sans faire passer les copies par la mémoire, porte une empreinte par copie, et n'entre au registre qu'après confirmation · Fusion #374 : journeesSansCours + noms hérités en lecture (5 août) -->
     <script src="js/reserve-ouvrir.js?v=20261214c"></script> <!-- Beta 99.38 b0508-1440 : #262 label « Choisir un fichier .zip d'archive » -->
     <script src="js/reserve-verifier.js?v=20261122c"></script> <!-- #1005 (9 oct.) : demande la lecture seule · #1027 (5 oct., verdict d'E3) : une fiche déclarée sans fichier à l'archivage n'est pas « non couverte » · E1 (4 oct.) : « les données du trimestre », mots acceptés · E1 (4 oct.) : vérifie aussi l'archive d'un trimestre, clé par clé · Lot A3 (4 oct.) : expose ses pièces à « Faire revenir » · Lot A2 (30 sept.) : « Vérifier » une archive, copie par copie, dans les deux modes, sans charger le fichier en entier -->

@@ -1295,7 +1295,14 @@
             </li>`).join('');
         return `<p class="vs-intro">${esc(F.intro)}</p><p class="vs-intro vs-familles-seuil">${esc(F.seuil)}</p>
             <ul class="vs-etapes vs-etapes--trois">${cartes}</ul>
-            <p class="vs-note vs-familles-production">${esc(F.production)}</p>`;
+            <p class="vs-note vs-familles-production">${esc(F.production)}</p>${_skillPratiqueHTML()}`;
+    }
+
+    /** 21 déc. 2026 (Grégoire, 15 h 27) : le skill d'accompagnement s'offre aussi ici, sous les trois familles, en amont du
+     *  choix. Mêmes mots et mêmes gestes que dans l'accueil de Conception › Pratiques (js/skills/skill-pratique-notation.js). */
+    function _skillPratiqueHTML() {
+        const S = window.SkillPratiqueNotation;
+        return S && typeof S.zoneHTML === 'function' ? S.zoneHTML() : '';
     }
 
     /** Un bouton NEUTRE du design system (fond clair, bordure), plus léger que le bouton plein (amendements 4 et 5). */
