@@ -261,7 +261,7 @@ async function scenario(page) {
     const feuille = feuilles(page).nth(1);
     await expect(feuille.locator('[data-autoevaluation]')).toHaveCount(1);
     await expect(feuille.locator('h3')).toHaveText(TITRE_PAGE);
-    await expect(feuille.locator('[data-introduction-autoeval]')).toHaveText('Avant de remettre ton travail, coche ce que tu trouves dans ta copie. '
+    await expect(feuille.locator('[data-introduction-autoeval]')).toHaveText('Avant de remettre ton travail, coche ce que tu trouves dans ta production. '
         + `Le seuil minimal de réussite correspond au niveau D de l'échelle${NBSP}; le seuil de maîtrise, au niveau M.`);   // ↻ 19 nov., soir
     const criteres = feuille.locator('[data-critere-autoeval]');
     await expect(criteres).toHaveCount(2);
@@ -285,7 +285,7 @@ async function scenario(page) {
     expect(pages).toHaveLength(3);
     const p2 = pages[1];
     expect(p2).toContain('grille d\'autoévaluation');
-    expect(p2).toContain('Avant de remettre ton travail, coche ce que tu trouves dans ta copie.');
+    expect(p2).toContain('Avant de remettre ton travail, coche ce que tu trouves dans ta production.');
     for (const c of CRITERES) {
         expect(p2).toContain(c.nom);
         expect(p2).toContain(`${c.D.slice(0, 40)}`);

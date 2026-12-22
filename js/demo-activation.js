@@ -508,8 +508,8 @@ function importEmpecheLaBascule(versLaDemo) {
     if (!window.travauxImport || !window.travauxImport.importEnCours) return false;
     if (window.notifications && typeof window.notifications.warning === 'function') {
         window.notifications.warning('Import en cours', versLaDemo
-            ? 'Attends la fin de l\'import des copies avant d\'entrer dans la démo.'
-            : 'Attends la fin de l\'import des copies avant de quitter la démo.');
+            ? 'Attends la fin de l\'import des productions avant d\'entrer dans la démo.'
+            : 'Attends la fin de l\'import des productions avant de quitter la démo.');
     }
     return true;
 }
@@ -836,7 +836,7 @@ function sortirDeLaDemo() { return _enFile(desactiverModeDemo); }
 async function remettreDemoANeuf() {
     if (_importEnCours()) {
         if (window.notifications && typeof window.notifications.warning === 'function') {
-            window.notifications.warning('Import en cours', 'Attends la fin de l\'import des copies avant de remettre la démo à neuf.');
+            window.notifications.warning('Import en cours', 'Attends la fin de l\'import des productions avant de remettre la démo à neuf.');
         }
         return false;
     }

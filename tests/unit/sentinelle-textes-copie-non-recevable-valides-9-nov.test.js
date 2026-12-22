@@ -80,13 +80,13 @@ const HYBRIDE = portfolio('meilleurs', { categories: { actif: true } });
 // Le tableau du rapport, validé tel quel (les mots de Grégoire sur la variante « N meilleures » en plus).
 const N_MEILLEURES = ' ; en « N meilleures », ce 0 ne compte que s\'il te manque des productions';
 const LIGNE = {
-    sommative: ['l\'écarter, comme une copie non remise : elle n\'entre pas dans la moyenne', 'lui mettre 0 : elle compte pour 0 dans la moyenne'],
+    sommative: ['l\'écarter, comme une production non remise : elle n\'entre pas dans la moyenne', 'lui mettre 0 : elle compte pour 0 dans la moyenne'],
     specifications: ['l\'écarter, comme un travail non remis', 'lui mettre 0 : elle compte comme un travail non satisfaisant'],
-    portfolio: ['l\'écarter, comme une copie non remise : elle manque au portfolio', 'lui mettre 0 : elle entre au portfolio avec 0'],
-    productions: ['l\'écarter, comme une copie non remise : elle manque aux productions retenues', 'lui mettre 0 : elle entre aux productions retenues avec 0'],
+    portfolio: ['l\'écarter, comme une production non remise : elle manque au portfolio', 'lui mettre 0 : elle entre au portfolio avec 0'],
+    productions: ['l\'écarter, comme une production non remise : elle manque aux productions retenues', 'lui mettre 0 : elle entre aux productions retenues avec 0'],
     obligatoire: ['l\'écarter, comme une obligatoire non remise : elle vaut 0 une fois les notes finales cochées', 'lui mettre 0 : elle compte pour 0 tout de suite'],
     terminale: ['l\'écarter, comme une terminale non remise : la note reste provisoire, puis la terminale vaut 0 une fois les notes finales cochées', 'lui mettre 0 : la terminale vaut 0 tout de suite'],
-    generique: ['l\'écarter, comme une copie non remise', 'lui mettre 0']
+    generique: ['l\'écarter, comme une production non remise', 'lui mettre 0']
 };
 
 describe('La ligne sur la copie — le tableau validé, et la variante « N meilleures » de Grégoire (hybride compris)', () => {
@@ -94,9 +94,9 @@ describe('La ligne sur la copie — le tableau validé, et la variante « N meil
         const vu = ligneDeLaCopie({ famille: 'sommative', regle: 'zero' });
         expect(vu.visible).toBe(true);
         expect(vu.titre).toBe('Dans la note du cours :');
-        expect(vu.aide).toBe('Règle de ta pratique : lui mettre 0. Ton choix ne vaut que pour cette copie.');
+        expect(vu.aide).toBe('Règle de ta pratique : lui mettre 0. Ton choix ne vaut que pour cette production.');
         expect(ligneDeLaCopie({ famille: 'standards', regle: 'ecarter', productions: ARTEFACTS, productionId: 'A1', configuration: portfolio('tous') }).aide)
-            .toBe('Règle de ta pratique : l\'écarter. Ton choix ne vaut que pour cette copie.');
+            .toBe('Règle de ta pratique : l\'écarter. Ton choix ne vaut que pour cette production.');
     });
 
     it('sommative, spécifications, sans pratique', () => {
@@ -105,7 +105,7 @@ describe('La ligne sur la copie — le tableau validé, et la variante « N meil
         const spe = ligneDeLaCopie({ famille: 'specifications', regle: 'zero' });
         expect([spe.ecarter, spe.zero]).toEqual(LIGNE.specifications);
         const aucune = ligneDeLaCopie({ famille: null, regle: null });
-        expect([aucune.ecarter, aucune.zero, aucune.aide]).toEqual([...LIGNE.generique, 'Ton choix ne vaut que pour cette copie.']);
+        expect([aucune.ecarter, aucune.zero, aucune.aide]).toEqual([...LIGNE.generique, 'Ton choix ne vaut que pour cette production.']);
     });
 
     it('standards, portfolio : « N meilleures » et l\'hybride prennent la variante ; tous, derniers gardent le texte commun', () => {
@@ -166,17 +166,17 @@ describe('L\'assistant — les textes validés ; « Lui mettre 0 » en standards
     const options = (famille) => etape.getChampsDynamiques({ typePratique: famille })[0].options.map(o => [o.label, net(o.description)]);
 
     it('le titre, la question, l\'encadré', () => {
-        expect(etape.titre).toBe('Une copie non recevable');
-        expect(net(etape.description)).toBe('Quand tu marques une copie non recevable (plagiat, IA non autorisée), que devient-elle dans la note ?');
-        expect(net(etape.getChampsDynamiques({ typePratique: 'sommative' })[1].texte)).toBe('C\'est ta règle. Quand tu marqueras une copie non recevable, '
-            + 'elle apparaîtra déjà cochée, et tu pourras la changer pour cette copie-là. La règle elle-même se change dans les réglages de ta pratique.');
+        expect(etape.titre).toBe('Une production non recevable');
+        expect(net(etape.description)).toBe('Quand tu marques une production non recevable (plagiat, IA non autorisée), que devient-elle dans la note ?');
+        expect(net(etape.getChampsDynamiques({ typePratique: 'sommative' })[1].texte)).toBe('C\'est ta règle. Quand tu marqueras une production non recevable, '
+            + 'elle apparaîtra déjà cochée, et tu pourras la changer pour cette production-là. La règle elle-même se change dans les réglages de ta pratique.');
     });
 
     it('les deux réponses, famille par famille', () => {
-        expect(options('sommative')).toEqual([['L\'écarter', 'Elle n\'entre pas dans la moyenne, comme une copie non remise.'], ['Lui mettre 0', 'Elle compte pour 0 dans la moyenne.']]);
+        expect(options('sommative')).toEqual([['L\'écarter', 'Elle n\'entre pas dans la moyenne, comme une production non remise.'], ['Lui mettre 0', 'Elle compte pour 0 dans la moyenne.']]);
         expect(options('specifications')).toEqual([['L\'écarter', 'Elle compte comme un travail non remis.'], ['Lui mettre 0', 'Elle compte comme un travail non satisfaisant.']]);
         expect(options('standards')).toEqual([
-            ['L\'écarter', 'Elle manque au portfolio, comme une copie non remise. Une terminale écartée laisse la note provisoire, puis vaut 0 une fois les notes finales cochées.'],
+            ['L\'écarter', 'Elle manque au portfolio, comme une production non remise. Une terminale écartée laisse la note provisoire, puis vaut 0 une fois les notes finales cochées.'],
             ['Lui mettre 0', 'Elle entre au portfolio avec 0 ; en « N meilleures », ce 0 ne compte que s\'il te manque des productions. Une terminale vaut 0.']]);
     });
 });
@@ -187,8 +187,8 @@ describe('Les réglages de la pratique, l\'avis du formulaire et l\'Aide — mot
     it('les réglages : la ligne, ses deux choix, son aide ; et l\'aide de « Notes finalisées » (question 6)', () => {
         const reglages = tranche(HTML, '<div class="groupe-form u-mt-15" id="mat-sort-non-recevable"', '<input type="checkbox" id="mat-notes-finales"');
         const t = texteHtml(reglages);
-        expect(t).toContain('Une copie non recevable (plagiat, IA non autorisée), dans la note L\'écarter, comme une copie non remise Lui mettre 0 '
-            + 'Ta règle. Quand tu marques une copie non recevable, elle apparaît déjà cochée ; tu peux la changer pour cette copie-là.');
+        expect(t).toContain('Une production non recevable (plagiat, IA non autorisée), dans la note L\'écarter, comme une production non remise Lui mettre 0 '
+            + 'Ta règle. Quand tu marques une production non recevable, elle apparaît déjà cochée ; tu peux la changer pour cette production-là.');
         const notesFinales = texteHtml(tranche(HTML, '<input type="checkbox" id="mat-notes-finales"', '</p>'));
         expect(notesFinales).toMatch(/À activer en fin de session, quand les notes sont arrêtées\. En hybride, une terminale non remise ou écartée vaut alors 0\.$/);
     });
@@ -197,25 +197,25 @@ describe('Les réglages de la pratique, l\'avis du formulaire et l\'Aide — mot
         const s = lire('js/evaluation-sauvegarde.js');
         const avis = tranche(s, 'const AVIS_COPIE_NON_RECEVABLE = Object.freeze({', '});');
         expect(avis).not.toContain('Dans la note du cours, elle vaut');
-        expect(avis).toContain('Ton évaluation est gardée, mais la copie montre «\\u00a0Non recevable\\u00a0» au lieu de sa note et de ses niveaux, \'');
+        expect(avis).toContain('Ton évaluation est gardée, mais la production montre «\\u00a0Non recevable\\u00a0» au lieu de sa note et de ses niveaux, \'');
         expect(avis).toContain('\'jusque sur le PDF de l\\\'étudiant·e. Dans la complétion, elle compte \'');
         expect(avis).toContain('\'comme non remise. Retirer le statut fait tout revenir.\'');
     });
 
     it('l\'Aide, « Travail NON RECEVABLE » : le paragraphe validé, la puce « Lui mettre 0 » de Grégoire', () => {
         const carte = texteHtml(tranche(HTML, '<h4 class="u-mb-10 u-texte-bleu">Travail NON RECEVABLE (Plagiat ou IA)</h4>', '<p>La moyenne de la Liste'));
-        expect(carte).toContain('Une copie non recevable compte comme non remise dans la complétion (C) ; elle reste dans le total attendu. Dans la note, '
-            + 'c\'est toi qui choisis son sort. Ta pratique de notation porte ta règle ; quand tu marques une copie non recevable, ta règle apparaît déjà '
-            + 'cochée sous le menu, et tu peux la changer pour cette copie-là. '
-            + '« L\'écarter » : elle est traitée comme une copie non remise. En cumulative, elle n\'entre pas dans la moyenne ; en spécifications, elle '
-            + 'compte comme un travail non remis ; en hybride, elle manque au portfolio, avec ce que ta pratique fait d\'une copie manquante. Une '
+        expect(carte).toContain('Une production non recevable compte comme non remise dans la complétion (C) ; elle reste dans le total attendu. Dans la note, '
+            + 'c\'est toi qui choisis son sort. Ta pratique de notation porte ta règle ; quand tu marques une production non recevable, ta règle apparaît déjà '
+            + 'cochée sous le menu, et tu peux la changer pour cette production-là. '
+            + '« L\'écarter » : elle est traitée comme une production non remise. En cumulative, elle n\'entre pas dans la moyenne ; en spécifications, elle '
+            + 'compte comme une production non remise ; en hybride, elle manque au portfolio, avec ce que ta pratique fait d\'une production manquante. Une '
             + 'terminale écartée laisse la note provisoire, puis vaut 0 une fois les notes finales cochées, comme une terminale non remise ; à deux '
             + 'blocs, une obligatoire écartée aussi. '
             + '« Lui mettre 0 » : 0 en cumulative, un travail non satisfaisant en spécifications, 0 en hybride, au portfolio comme à la terminale ; '
             + 'en « N meilleures », ce 0 ne compte que s\'il manque des productions. '
-            + 'En dénotation, ta note est ton jugement : la copie n\'y entre pas par calcul. '
+            + 'En dénotation, ta note est ton jugement : la production n\'y entre pas par calcul. '
             + 'Une pratique créée avant ce choix, tant que tu ne choisis pas sa règle, lit : 0 en cumulative, un travail non satisfaisant en '
-            + 'spécifications, « L\'écarter » en hybride. Tu changes sa règle dans Conception → Pratiques. Une reprise remplace la copie non '
+            + 'spécifications, « L\'écarter » en hybride. Tu changes sa règle dans Conception → Pratiques. Une reprise remplace la production non '
             + 'recevable, quel que soit son sort.');
     });
 

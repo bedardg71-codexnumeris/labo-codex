@@ -1598,13 +1598,13 @@
                 lignes: [
                     "La grille, l'échelle et la cartouche sont déjà là : elles viennent de la production",
                     "Pour chaque critère, choisis un niveau : son commentaire de la cartouche paraît aussitôt dans la rétroaction",
-                    "Compare-le à la copie. S'il ne lui ressemble pas, essaie le niveau voisin : c'est la cartouche qui t'aide à évaluer"
+                    "Compare-le à la production. S'il ne lui ressemble pas, essaie le niveau voisin : c'est la cartouche qui t'aide à évaluer"
                 ],
                 consignes: ["Choisis un niveau pour chacun des quatre critères (suggestion pour suivre l'exemple : M, D, D, D)"]
             },
             verrou: {
                 lignes: [
-                    "La note de la copie se calcule à mesure, d'après les niveaux et les pondérations",
+                    "La note de la production se calcule à mesure, d'après les niveaux et les pondérations",
                     "La rétroaction réunit tes quatre commentaires : c'est ce que Yack Amical lira"
                 ],
                 consignes: [

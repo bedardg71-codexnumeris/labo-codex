@@ -159,7 +159,7 @@ async function reunirEtOrdonner(page) {
     await expect(page.locator('.pipeline-groupe-encadre')).toHaveCount(1);
     await expect(page.locator('.pipeline-groupe-encadre .pipeline-fichier-ligne')).toHaveCount(3);
     // La copie s'ouvre dans l'inspecteur, comme UNE copie.
-    await expect(page.locator('.pipeline-centre-preview')).toContainText('Copie de 3 fichiers');
+    await expect(page.locator('.pipeline-centre-preview')).toContainText('Production de 3 fichiers');
     // C (3e) monte : il reste dans la copie. Puis la flèche « Monter » de A (1re de sa copie) est fermée.
     await page.locator('[data-action="travauxUI.monterFichierPipeline"][data-param="2"]').click();
     await page.waitForTimeout(400);

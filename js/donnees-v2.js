@@ -1181,7 +1181,7 @@
                 dependances.push(`Utilisée par ${evalCount} évaluation(s)`);
             }
             if (copiesCount > 0) {
-                dependances.push(`${copiesCount} copie(s) y sont rattachées`);
+                dependances.push(`${copiesCount} production(s) reçue(s) y sont rattachées`);
             }
         } catch (e) {
             console.warn('[donnees-v2] Erreur calcul usages:', e.message);

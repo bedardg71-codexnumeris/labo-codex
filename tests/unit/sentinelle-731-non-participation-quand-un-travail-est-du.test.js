@@ -9,7 +9,7 @@
  * assiduité sans séance vaut 100 %).
  *
  * RÈGLE ARRÊTÉE PAR GRÉGOIRE (5 septembre 2026, au mot) : un élève qui n'a rien remis n'est
- * « Non-participation » que lorsqu'un travail est dû ET qu'au moins une copie du groupe est évaluée ;
+ * « Non-participation » que lorsqu'un travail est dû ET qu'au moins une production du groupe est évaluée ;
  * avant, tout le monde reste « En attente ». Une fonction partagée, `depistagePeutJugerLaNonParticipation`
  * (profil-etudiant-calculs.js), et trois lecteurs : `determinerNiveauRaiPedagogique`,
  * `determinerCibleIntervention`, `afficherAlerteNonParticipation` (tableau-bord-apercu.js).

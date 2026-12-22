@@ -87,15 +87,15 @@
             consignes: ["Regarde-les arriver : touche « Remplir »"]
         },
         etape2: {
-            confirme: "C'est fait : les trois copies sont dans la zone. Rien n'est encore importé.",
+            confirme: "C'est fait : les trois productions sont dans la zone. Rien n'est encore importé.",
             lignes: [
                 "Sous « Originaux », les trois fichiers déposés : deux photos et un PDF",
-                "Sous « Aperçu », chaque copie a trouvé son étudiant·e : Léa a mis son DA dans le nom du fichier, et l'application l'a lu",
-                "C'est le moment de vérifier qu'aucune copie ne s'est trompée de nom",
+                "Sous « Aperçu », chaque production a trouvé son étudiant·e : Léa a mis son DA dans le nom du fichier, et l'application l'a lu",
+                "C'est le moment de vérifier qu'aucune production ne s'est trompée de nom",
                 "Les deux photos ont déjà été ajustées : l'application a corrigé leurs couleurs (la balance des blancs). Le PDF passe tel quel",
                 "La photo de Tapir Doux a été prise de travers : on la redresse avant d'importer"
             ],
-            consignes: ["Touche la copie de Tapir Doux, puis l'engrenage « Réglages spécifiques »"],
+            consignes: ["Touche la production de Tapir Doux, puis l'engrenage « Réglages spécifiques »"],
             // PROPOSÉ : une autre copie choisie, ou le poste ouvert sur une autre photo.
             autreCopie: "Ce modèle redresse la photo de Tapir Doux : sous « Originaux », touche la sienne.",
             autrePhoto: "Ce n'est pas la photo de Tapir Doux : touche « ← Retour », puis choisis la sienne."
@@ -120,30 +120,30 @@
         etape4: {
             confirme: "C'est fait : la photo de Tapir Doux est redressée.",
             lignes: [
-                "Sous « Aperçu », sa copie porte maintenant la mention « Spécifique », suivie de « Perspective » : son réglage s'appliquera à l'import",
-                "Il reste à dire à quelle production les trois copies répondent : leur grille et leur cartouche viendront avec elle"
+                "Sous « Aperçu », sa production porte maintenant la mention « Spécifique », suivie de « Perspective » : son réglage s'appliquera à l'import",
+                "Il reste à dire à quelle production les trois fichiers répondent : leur grille et leur cartouche viendront avec elle"
             ],
             choisir: function (titre) { return "Sous « Inspecteur », choisis la production " + PRODUCTION_DITE(titre); },
             importer: "Touche « Importer », puis « Oui, importer »"
         },
         etape5: {
-            confirme: "C'est fait : les trois copies sont importées.",
-            lieuSuite: ": c'est là que tu vois où en est chaque copie de ton groupe.",
+            confirme: "C'est fait : les trois productions sont importées.",
+            lieuSuite: ": c'est là que tu vois où en est chaque production de ton groupe.",
             lignes: [
-                "Loutre Enjouée, Tapir Doux et Antilope Vaillante : « Importé ». Leur copie attend d'être annotée et évaluée",
+                "Loutre Enjouée, Tapir Doux et Antilope Vaillante : « Importé ». Leur production attend d'être annotée et évaluée",
                 "Les sept autres étudiant·es ont déjà leur évaluation, posée par l'exemple, sans copie : l'export, à la fin, portera ainsi sur une classe entière"
             ],
             consignes: ["Sur la ligne de Loutre Enjouée, touche « Actions › Annoter »"],
-            pasLaBonneCopie: "Ce modèle travaille la copie de Loutre Enjouée : reviens à la Liste et ouvre la sienne."
+            pasLaBonneCopie: "Ce modèle travaille la production de Loutre Enjouée : reviens à la Liste et ouvre la sienne."
         },
         etape6: {
-            confirme: "C'est fait : la copie de Loutre Enjouée est ouverte.",
+            confirme: "C'est fait : la production de Loutre Enjouée est ouverte.",
             // 19 nov. 2026 (Grégoire, relais du « Nous faisons » de « Recevoir », point 3) : le stylet n'écrit pas, chaque trait
             // y est un élément à part ; « tu y écris, comme au stylo » devient « tu y poses tes marques ».
-            lieuSuite: ": c'est là que tu lis la copie et que tu y poses tes marques.",
+            lieuSuite: ": c'est là que tu lis la production et que tu y poses tes marques.",
             lignes: [
-                "La palette « Tampons » : un tampon est un signe que tu poses sur la copie ; chacun ajoute sa phrase à la rétroaction de l'étudiant·e",
-                "Ces phrases sont les tiennes : tu les écris une fois, elles servent d'une copie à l'autre et d'un trimestre à l'autre"
+                "La palette « Tampons » : un tampon est un signe que tu poses sur la production ; chacun ajoute sa phrase à la rétroaction de l'étudiant·e",
+                "Ces phrases sont les tiennes : tu les écris une fois, elles servent d'une production à l'autre et d'un trimestre à l'autre"
             ],
             consignes: ["Touche l'engrenage de la palette « Tampons »"],
             devient: {
@@ -159,7 +159,7 @@
         etape7: {
             confirme: "C'est fait : tu as vu tes tampons.",
             lignes: [
-                "Les couleurs et les notes déjà sur la copie sont celles de Loutre Enjouée : sa tâche était d'annoter le texte avec trois stratégies de lecture",
+                "Les couleurs et les notes déjà sur la production sont celles de Loutre Enjouée : sa tâche était d'annoter le texte avec trois stratégies de lecture",
                 "Pour un commentaire, prends l'outil « Texte » : tu tapes un paragraphe lisible, qui reste d'un seul tenant",
                 "Garde le « Stylo » pour encercler, souligner ou tracer une flèche : écrit à la main, chaque trait devient un élément à part sur la page",
                 // Grégoire, 20 nov. 2026 (essai sur l'iPad), dans les deux temps.
@@ -181,7 +181,7 @@
             lignes: [
                 "La palette « Rétroaction » montre ce que Loutre Enjouée lira",
                 "« Générale » : les phrases de la cartouche, choisies d'après les niveaux que tu viens de donner",
-                "« Spécifique » : les phrases des tampons que tu as posés sur sa copie",
+                "« Spécifique » : les phrases des tampons que tu as posés sur sa production",
                 "« Bilan » : ses défis et sa force du moment ; plus tard, son progrès d'une production à l'autre",
                 // Grégoire, 20 nov. 2026 (essai sur l'iPad) : chaque vue est plus longue que la palette.
                 "Fais défiler chaque vue pour lire tout son contenu",
@@ -197,14 +197,14 @@
             // évaluations verrouillées partaient dans un ZIP, que rien ne montrait.
             lignes: [
                 "Ici, une seule rétroaction part, celle de Loutre Enjouée, pour que tu voies le résultat tout de suite",
-                "Elle reçoit un PDF : sa copie annotée, suivie de sa synthèse"
+                "Elle reçoit un PDF : sa production annotée, suivie de sa synthèse"
             ],
             choisir: function (titre) { return "Dans la carte « Export Léa », choisis la production " + PRODUCTION_DITE(titre); },
             etudiant: "Sous « Étudiant·e », choisis « " + MATERIEL.copieTravaillee.nom + " »",
             exporter: "Touche « Exporter pour Léa » (le PDF s'ouvre dans un nouvel onglet ; reviens ensuite à celui de l'application)",
             devient: {
                 lignes: [
-                    "C'est ce que Loutre Enjouée lira : sa copie avec tes marques, puis ta rétroaction",
+                    "C'est ce que Loutre Enjouée lira : sa production avec tes marques, puis ta rétroaction",
                     "Avec ta classe, tu laisseras « Étudiant·e » à « — Tous — » : toutes les évaluations verrouillées partent d'un coup, réunies dans un fichier ZIP",
                     "Pour Léa, fais une copie de ce ZIP renommée « travaux.zip » : c'est le nom qu'elle attend pour remettre chaque PDF à l'étudiant·e dont il porte le nom et le DA"
                 ]

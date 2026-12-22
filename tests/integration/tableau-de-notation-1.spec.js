@@ -316,7 +316,7 @@ test.describe('Tableau de notation · la consigne', () => {
         // Et « Dossier PDF », appelé quand même pour Ada, ne trouve rien à imprimer : il le dit, sans produire de PDF.
         expect(erreurs).toEqual([]);
         await page.evaluate(() => window.travauxExportPDF.exporterDossierComplet('9990010', 'P2'));
-        expect(erreurs).toEqual(['dialogue: Aucune copie ni évaluation enregistrée pour cet·te étudiant·e et cette production.']);
+        expect(erreurs).toEqual(['dialogue: Aucun fichier ni évaluation enregistrée pour cet·te étudiant·e et cette production.']);
         // Relecture neuve : si une copie importée accompagne le résultat, elle reste à remettre (Léa la prend, la Liste offre le PDF).
         await page.evaluate((T) => {
             window.db.setSync(T + '_fichiersTravaux', [{ id: 'FT-ADA', etudiantDA: '9990010', productionId: 'P2', coursId: 'cours-tn', groupeCoursId: 'GC_TN',

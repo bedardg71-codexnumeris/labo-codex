@@ -394,7 +394,7 @@ describe('Les gestes décrits sont ceux du code', () => {
     });
 });
 
-describe('Une copie non recevable dans la note, famille par famille (décisions de Grégoire, 15 oct., 14 h 36 et 15 h 30)', () => {
+describe('Une production non recevable dans la note, famille par famille (décisions de Grégoire, 15 oct., 14 h 36 et 15 h 30)', () => {
     const CARTE = tranche(AIDE, 'Travail NON RECEVABLE', 'Travail SOUPÇONNÉ');
     const ACTIONS = lire('js/profil-etudiant-actions.js');
 
@@ -422,14 +422,14 @@ describe('Une copie non recevable dans la note, famille par famille (décisions 
         // noms de familles suivent le renommage du 28 nov. : cumulative, hybride).
         expect(CARTE).toContain('En cumulative, elle n\'entre pas dans la moyenne');
         expect(CARTE).toContain('«&nbsp;Lui mettre 0&nbsp;» : 0 en cumulative, un travail non satisfaisant en spécifications, 0 en hybride, au portfolio comme à la terminale ; en «&nbsp;N meilleures&nbsp;», ce 0 ne compte que s\'il manque des productions.');
-        expect(CARTE).toContain('Une reprise remplace la copie non recevable, quel que soit son sort.');
+        expect(CARTE).toContain('Une reprise remplace la production non recevable, quel que soit son sort.');
         expect(CARTE, 'la clause des meilleures productions ne joue jamais en sommative').not.toMatch(/meilleures productions/);
     });
 
     it('spécifications : un travail non satisfaisant (sa note 0 reste sous le seuil)', () => {
         const spe = lire('js/pratiques/pratique-pan-specifications.js');
         expect(tranche(spe, '_estTravailAcceptable(evaluation, typeTravail) {', '\n    }')).toContain('return evaluation.noteFinale >= seuil;');
-        expect(CARTE).toContain('en spécifications, elle compte comme un travail non remis');   // ↻ #1176 : « l'écarter »
+        expect(CARTE).toContain('en spécifications, elle compte comme une production non remise');   // ↻ #1176 : « l'écarter »
     });
 
     it('standards : hors du portfolio ; la terminale, et l\'obligatoire en hybride avec les notes finales, valent 0', () => {
@@ -450,14 +450,14 @@ describe('Une copie non recevable dans la note, famille par famille (décisions 
         // ↻ 29 nov. 2026 (soir) : le bloc d'une production se lit par le lecteur unique (le rangement de la pratique, sinon la catégorie).
         expect(corps(registre, '_rangerDansLesDeuxBlocs')).toContain("productionsObligatoires: horsConteneur.filter(p => blocDe(p) === 'obligatoire' && p.id !== terminalId)");
         // ↻ #1176 : texte validé par Grégoire (9 nov., en Cowork), aux noms du 28 nov. (« en hybride »).
-        expect(CARTE).toContain("en hybride, elle manque au portfolio, avec ce que ta pratique fait d'une copie manquante. Une terminale écartée laisse la note provisoire, puis vaut 0 une fois les notes finales cochées, comme une terminale non remise");
+        expect(CARTE).toContain("en hybride, elle manque au portfolio, avec ce que ta pratique fait d'une production manquante. Une terminale écartée laisse la note provisoire, puis vaut 0 une fois les notes finales cochées, comme une terminale non remise");
     });
 
     it('dénotation : la note est le jugement saisi, aucune copie n\'y entre par calcul', () => {
         const den = tranche(lire('js/pratiques/pratique-configurable.js'), '_calculerPerformanceDenotation(da) {', '\n    }');
         expect(den).toContain('lireJugementDenotation(pratiqueId, da)');
         expect(den).not.toMatch(/evaluationsSauvegardees|_lireEvaluations/);
-        expect(CARTE).toContain("<li>En dénotation, ta note est ton jugement : la copie n'y entre pas par calcul.</li>");   // ↻ #1176 : la majuscule
+        expect(CARTE).toContain("<li>En dénotation, ta note est ton jugement : la production n'y entre pas par calcul.</li>");   // ↻ #1176 : la majuscule
     });
 
     it('les anciennes affirmations ne reviennent ni dans la carte ni dans l\'infobulle', () => {

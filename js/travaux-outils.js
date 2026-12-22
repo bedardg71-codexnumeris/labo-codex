@@ -834,7 +834,7 @@
     /** La phrase de Grégoire, telle quelle. « X » est le NOM de la grille, jamais un identifiant. */
     function _phraseSourceCodes() {
         var nom = (_grilleCourante && typeof _grilleCourante.nom === 'string') ? _grilleCourante.nom.trim() : '';
-        var phrase = 'Les codes de cette copie viennent de sa grille « ' + (nom || 'sans nom') + ' ». Pour les modifier, ouvre la grille.';
+        var phrase = 'Les codes de cette production viennent de sa grille « ' + (nom || 'sans nom') + ' ». Pour les modifier, ouvre la grille.';
         // #1132 (22 oct. 2026) : plusieurs critères algorithmiques — les codes ne vont qu'au premier, et on le dit.
         var e = (typeof window !== 'undefined') ? window.enoncesAlgo : null;
         var algos = (e && typeof e.criteresAlgorithmiques === 'function') ? e.criteresAlgorithmiques(_grilleCourante) : [];
@@ -1466,7 +1466,7 @@
         if (definitions.length > 0 && window.notifications && typeof notifications.info === 'function') {
             var n = definitions.length;
             notifications.info(n > 1 ? n + ' tampons retrouv\u00e9s' : 'Un tampon retrouv\u00e9',
-                (n > 1 ? 'Ils \u00e9taient pos\u00e9s sur des copies, sans \u00eatre dans tes tampons. Tu les trouves' : 'Il \u00e9tait pos\u00e9 sur des copies, sans \u00eatre dans tes tampons. Tu le trouves')
+                (n > 1 ? 'Ils \u00e9taient pos\u00e9s sur des productions, sans \u00eatre dans tes tampons. Tu les trouves' : 'Il \u00e9tait pos\u00e9 sur des productions, sans \u00eatre dans tes tampons. Tu le trouves')
                 + ' dans ta biblioth\u00e8que de tampons, sous \u00ab\u00a0' + NOM_CATEGORIE_RETROUVES + '\u00a0\u00bb.');
         }
         return { retrouves: definitions.length, copiesFigees: copiesFigees };
@@ -4729,7 +4729,7 @@
     }
 
     function reinitialiserRetroObservations() {
-        if (!confirm('R\u00e9initialiser tous les tampons, cat\u00e9gories, couleurs et r\u00e9troactions ?\n\nTes tampons sortent de ta palette ; ils restent sur les copies o\u00f9 tu les as pos\u00e9s.\n\nTes cat\u00e9gories, tes couleurs, l\u2019ordre de ta palette et tes retouches aux tampons fournis (noms, dessins, phrases) sont effac\u00e9s : cela est irr\u00e9versible. Exporte tes tampons avant si tu veux les conserver.')) return;
+        if (!confirm('R\u00e9initialiser tous les tampons, cat\u00e9gories, couleurs et r\u00e9troactions ?\n\nTes tampons sortent de ta palette ; ils restent sur les productions o\u00f9 tu les as pos\u00e9s.\n\nTes cat\u00e9gories, tes couleurs, l\u2019ordre de ta palette et tes retouches aux tampons fournis (noms, dessins, phrases) sont effac\u00e9s : cela est irr\u00e9versible. Exporte tes tampons avant si tu veux les conserver.')) return;
         var avantT = _etatDesTamponsASoi();   // lot T (1.279) : avant que les catégories et les réglages partent
         var photoAvant = avantT.photo;   // lot A de la 1.275 : les traces déjà posées gardent leurs noms
         // Nettoyer les ordres des categories perso avant de les supprimer
@@ -4864,7 +4864,7 @@
         var aSoi = !!row && row.dataset.custom === 'true';
         if (row) row.remove();
         // Lot T (1.279), texte validé le 17 déc. : dit au geste, lisible aussi sur iPad (pas d'infobulle au doigt).
-        if (aSoi && window.notifications?.info) notifications.info('Un tampon retir\u00e9 reste sur les copies o\u00f9 tu l\u2019as pos\u00e9.');
+        if (aSoi && window.notifications?.info) notifications.info('Un tampon retir\u00e9 reste sur les productions o\u00f9 tu l\u2019as pos\u00e9.');
     }
 
     /**
@@ -5197,7 +5197,7 @@
                             '<div data-apercu-cc-slot style="margin-bottom:12px;"></div>' +
                             '<p><strong>Importer cette biblioth\u00e8que de tampons ?</strong></p>' +
                             '<p style="color:var(--texte-secondaire);font-size:0.85rem;" data-tampons-stats></p>' +
-                            '<p style="color:var(--texte-secondaire);font-size:0.85rem;">Les tampons actuels sortent de ta palette ; ils restent sur les copies o\u00f9 tu les as pos\u00e9s.</p>' +
+                            '<p style="color:var(--texte-secondaire);font-size:0.85rem;">Les tampons actuels sortent de ta palette ; ils restent sur les productions o\u00f9 tu les as pos\u00e9s.</p>' +
                             '<div style="display:flex; gap:8px; margin-top:15px; justify-content:flex-end;">' +
                                 '<button class="btn btn-secondaire" data-action="travauxOutils.fermerModalImportTampons">Annuler</button>' +
                                 '<button class="btn btn-principal" data-action="travauxOutils.confirmerEtFermerImportTampons">Importer</button>' +
@@ -5382,7 +5382,7 @@
         // dit plus la discipline ; la phrase dit à quoi servent ces dix codes (le
         // repli) depuis qu'une grille peut porter les siens.
         html += '<h2 style="margin-top:0">Rétroactions — Codes d\'annotation</h2>';
-        html += '<p style="color:var(--texte-secondaire);font-size:0.85rem;margin-bottom:16px;">Ces dix codes servent à toute copie dont la grille ne porte pas ses propres codes (une grille active les siens dans Conception, sous son critère algorithmique). Ces textes apparaîtront dans la rétroaction générée pour l\'étudiant·e lorsque le code correspondant est posé. Clique sur la pastille pour changer sa couleur. Glissez \u2630 pour réordonner.</p>';
+        html += '<p style="color:var(--texte-secondaire);font-size:0.85rem;margin-bottom:16px;">Ces dix codes servent à toute production dont la grille ne porte pas ses propres codes (une grille active les siens dans Conception, sous son critère algorithmique). Ces textes apparaîtront dans la rétroaction générée pour l\'étudiant·e lorsque le code correspondant est posé. Clique sur la pastille pour changer sa couleur. Glissez \u2630 pour réordonner.</p>';
 
         const modeSynthese = obtenirModeSyntheseErrFr();
         html += '<div class="travaux-errfr-reglage">';

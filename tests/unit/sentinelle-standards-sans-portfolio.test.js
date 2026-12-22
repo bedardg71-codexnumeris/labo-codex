@@ -35,6 +35,7 @@ import { join, resolve } from 'node:path';
 import { monter, storeBase, clone } from './_helpers/bac-suivi.js';
 import { chargerScript } from './_helpers/charger-script.js';
 import { tranche } from './_helpers/tranche.js';
+import { versProduction } from './_helpers/copie-devient-production.js';   // ↻ 22 déc. 2026 : « copie » devient « production »
 
 const DA = { ALICE: '2000001', BOREAL: '2000002' };
 const E0 = { id: 'E0', nom: 'IDME banc', seuilMaitrise: 'M', niveaux: [
@@ -145,15 +146,15 @@ const AUCUNE_PRODUCTION = 'Aucune production retenue pour la note n\'est encore 
 const AUCUN_ARTEFACT = 'Aucune production n\'est encore évaluée.';
 // 20 nov. 2026 : la pratique se nomme « Par sélection de productions ». Les deux phrases se lisent dans le fichier de textes
 // validés du renommage (repère M5), plus dans celui du 28 oct.
-const RENOMMAGE = readFileSync(join(resolve(import.meta.dirname, '..', '..'), 'plans de travail/TEXTES-2026-11-20-selection-de-productions.md'), 'utf8');
+const RENOMMAGE = versProduction(readFileSync(join(resolve(import.meta.dirname, '..', '..'), 'plans de travail/TEXTES-2026-11-20-selection-de-productions.md'), 'utf8'));
 /** Les textes `> …` d'un repère du renommage (V1, A5, M5…), lus dans le fichier. */
 const texteRenomme = (repere, fichier = RENOMMAGE) => fichier.split(/^## /m).find(s => s.startsWith(repere + ' ·')).split('\n').filter(l => l.startsWith('> ')).map(l => l.slice(2).trim());
 // 21 nov. 2026, 7 h 44 (choix de Grégoire ; les sources ne tranchent pas) : la pratique n'est plus dite « PAN ». L'encadré F4
 // se lit dans le fichier du 21 nov., qui remplace pour lui celui du 20 nov.
-const SANS_PAN = readFileSync(join(resolve(import.meta.dirname, '..', '..'), 'plans de travail/TEXTES-2026-11-21-selection-sans-PAN.md'), 'utf8');
+const SANS_PAN = versProduction(readFileSync(join(resolve(import.meta.dirname, '..', '..'), 'plans de travail/TEXTES-2026-11-21-selection-sans-PAN.md'), 'utf8'));
 // ↻ 27 nov. 2026 (trois familles : « Par sélection de productions » s'appelle « Hybride ») : M5, T2 et F4 se lisent dans le
 // fichier du 27 nov., qui remplace pour eux ceux du 20 et du 21 nov. (intacts).
-const FAMILLES_27 = readFileSync(join(resolve(import.meta.dirname, '..', '..'), 'plans de travail/TEXTES-2026-11-27-familles-cum-hyb.md'), 'utf8');
+const FAMILLES_27 = versProduction(readFileSync(join(resolve(import.meta.dirname, '..', '..'), 'plans de travail/TEXTES-2026-11-27-familles-cum-hyb.md'), 'utf8'));
 const TERMINALE_SEULE_PRODUCTIONS = texteRenomme('M5', FAMILLES_27)[0];
 const TERMINALE_SEULE_ARTEFACTS = texteRenomme('M5', FAMILLES_27)[1];
 
@@ -798,7 +799,7 @@ describe('H · lot 4 : les productions qui comptent, choisies à l\'écran', () 
 /* ================================================================ I. LOT 5 : L'ASSISTANT ET LES MOTS */
 
 const lireDuDepot = (f) => readFileSync(join(resolve(import.meta.dirname, '..', '..'), f), 'utf8');   // la forme de bareme-2
-const LOT_5 = lireDuDepot('plans de travail/TEXTES-2026-10-29-standards-lot-5.md');
+const LOT_5 = versProduction(lireDuDepot('plans de travail/TEXTES-2026-10-29-standards-lot-5.md'));
 const sectionLot5 = (n) => LOT_5.split(/^## /m).find(s => s.startsWith(n + '.'));
 /** Les citations `> …` du texte n, lues dans le fichier. */
 const citations = (n) => sectionLot5(n).split('\n').filter(l => l.startsWith('> ') && !l.startsWith('> **')).map(l => l.slice(2).trim());

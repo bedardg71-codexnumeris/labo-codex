@@ -4,7 +4,7 @@
 // Depuis 1.118, la carte « Observation » du gabarit algorithmique portait le menu du modèle et
 // trois énoncés. Deux vont dans le BILAN de l'élève (« Défi prioritaire », « Quand tout est
 // maîtrisé ») ; le troisième, « Aucune annotation », ne s'affiche qu'à l'enseignant·e, dans le
-// panneau de correction, quand la copie ne porte ni tampon ni erreur. Le titre ne désignait rien
+// panneau de correction, quand la production ne porte ni tampon ni erreur. Le titre ne désignait rien
 // que quelqu'un voit à l'écran ; la carte mélangeait deux publics. Ce qui est arrêté :
 //   1. la carte s'appelle « Bilan » — le mot que l'élève et l'enseignant·e voient déjà ;
 //   2. elle ne contient que ce qui va dans le bilan : `priorite`, `concentre` ;
@@ -239,7 +239,7 @@ describe('carte « Bilan » · B — ↻ #1150 : « Aucune annotation » vit dan
         expect(zone).toMatch(/<textarea class="controle-form" rows="2"\s+data-on-change="modifierTexteEnonceGrilleHandler" data-grille-id="G1" data-critere-index="0" data-enonce-cle="aucune"/);
         expect(zone).toContain('>' + echapper(E.normaliser(ALGO).enonces.aucune) + '</textarea>');
         expect(zone).toContain(nomDeZone(REGISTRE.aucune.libelle));
-        expect(zone).toContain('S’affiche pour toi seul·e, quand la copie ne porte ni tampon ni code.');   // l'aide de l'atelier (lot 3a)
+        expect(zone).toContain('S’affiche pour toi seul·e, quand la production ne porte ni tampon ni code.');   // l'aide de l'atelier (lot 3a)
         expect(zone).toContain('>Toi seul·e</span>');
         // Ce qu'elle offre : {critere} et {nomErreurs} — jamais {erreurs}, qui y vaudrait toujours vide (le cas qui a
         // fait trancher Grégoire le 3 sept.).
@@ -278,7 +278,7 @@ describe('carte « Bilan » · B — ↻ #1150 : « Aucune annotation » vit dan
         const avant = JSON.stringify(m.store[CLE]);
         m.win.afficherCriteresGrille(JSON.parse(JSON.stringify(GRILLE)));
         const html = m.liste().innerHTML;
-        expect(html).not.toContain('Quand la copie ne porte aucun code');
+        expect(html).not.toContain('Quand la production ne porte aucun code');
         expect(compter(etapeDe(html, 'CR', 'codes'), 'data-enonce-cle="aucune"')).toBe(1);
         expect(source('js/grilles.js')).not.toMatch(/rendrePliAucuneAnnotation\(|:aucune`/);
         expect(JSON.stringify(m.store[CLE])).toBe(avant);

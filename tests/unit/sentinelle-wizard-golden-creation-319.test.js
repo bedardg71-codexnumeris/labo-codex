@@ -223,7 +223,7 @@ describe('#319 Lot 2 (a7) — adoption d\'un modèle = clone fidèle', () => {
 });
 
 describe('#319 Lot 2 (a7) — navigation des deux portes', () => {
-    // #1176 (port sur la 1.270, 10 déc. 2026) : le lot du 9 nov. posait la question « Une copie non recevable » à l'adoption
+    // #1176 (port sur la 1.270, 10 déc. 2026) : le lot du 9 nov. posait la question « Une production non recevable » à l'adoption
     // d'un modèle. Le port ne la pose pas : un modèle saute toujours au récapitulatif (promesse du 21 nov. ; le parcours
     // « Évaluer une première production » en dépend). Question rendue à Grégoire (rapport du 10 déc.).
     it('porte « modèle » → choix-modele → récapitulatif', () => {
@@ -349,7 +349,7 @@ describe('#319 Lot 3 — a11 + purge config-reprises', () => {
 // #1176 (9 nov. 2026, décision 5 de Grégoire du 8 nov.) — UNE NOUVELLE PRATIQUE DEMANDE CE QUE VAUT UNE COPIE NON RECEVABLE,
 // sans réponse cochée d'avance ; la réponse devient sa règle (`configuration.sortCopieNonRecevable`). Rouvrir une pratique
 // et ré-enregistrer sans toucher la réponse n'écrit rien qu'il n'y avait déjà (la lecture n'est pas une écriture).
-describe('#1176 · l\'étape « Une copie non recevable » : la réponse devient la règle de la pratique', () => {
+describe('#1176 · l\'étape « Une production non recevable » : la réponse devient la règle de la pratique', () => {
     const registre = chargerScript('js/pratiques/pratique-registre.js', {}, {});
     async function avecRegistre(fn) {
         win.SORTS_COPIE_NON_RECEVABLE = registre.SORTS_COPIE_NON_RECEVABLE;

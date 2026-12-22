@@ -6,6 +6,7 @@ import { tranche } from './_helpers/tranche.js';
 import { sectionDeLaConsigne } from './_helpers/fin-des-parcours-2026-11-20.js';
 import { retoucherLignes22 } from './_helpers/parcours-apres-par-standards-2026-11-22.js';
 import { retoucherLignes27 } from './_helpers/familles-cum-hyb-2026-11-27.js';
+import { versProduction } from './_helpers/copie-devient-production.js';   // ↻ 22 déc. 2026 : « copie » devient « production »
 
 // =======================================================================
 // SENTINELLE DU LOT « JE REGARDE » D'« ÉVALUER UNE PREMIÈRE PRODUCTION » (18 NOVEMBRE 2026)
@@ -29,7 +30,7 @@ const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 
 const lire = (f) => readFileSync(path.join(RACINE, f), 'utf8');
 const EVALUER = lire('js/parcours-evaluer.js');
 const ASSISTANCE = lire('js/assistance.js');
-const CONSIGNE = lire('plans de travail/CONSIGNE-LOT-2026-11-18-je-regarde-evaluer.md');
+const CONSIGNE = versProduction(lire('plans de travail/CONSIGNE-LOT-2026-11-18-je-regarde-evaluer.md'));
 const CONSIGNE_13 = lire('plans de travail/CONSIGNE-LOT-2026-11-13-deux-temps-modeles.md');
 const CARTOUCHE = lire('plans de travail/materiel-evaluer/cartouche-strategies-de-lecture.txt');
 const AUTOEVALUATION = lire('plans de travail/materiel-evaluer/grille-autoevaluation-strategies-de-lecture.txt');

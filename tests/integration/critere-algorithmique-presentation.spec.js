@@ -88,7 +88,7 @@ test('1 440 px · trois colonnes, la chaîne et ses cinq états, une seule étap
     expect(Math.round(ap.largeur)).toBe(340);
     // La palette dit à quoi elle sert (les mots de la maquette).
     await expect(atelier(page).locator('.palette-algo-titre')).toContainText('Blocs de textes');   // ↻ lot 3a : les mots de l'ébauche
-    await expect(atelier(page).locator('.palette-algo-but')).toHaveText('Ces blocs servent à composer les phrases que ce critère écrit seul sur chaque copie. Chaque bloc prend la valeur réelle de la copie évaluée.');   // ↻ lot 3a
+    await expect(atelier(page).locator('.palette-algo-but')).toHaveText('Ces blocs servent à composer les phrases que ce critère écrit seul sur chaque production. Chaque bloc prend la valeur réelle de la production évaluée.');   // ↻ lot 3a
     await expect(atelier(page).locator('.palette-algo-gestes li')).toHaveText(['1Clique dans une zone violette.', '2Touche un bloc : il se pose au curseur.']);
     await expect(atelier(page).locator('.palette-algo-cible')).toHaveText('Aucune zone choisie.');
 

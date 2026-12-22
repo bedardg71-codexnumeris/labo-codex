@@ -26,7 +26,7 @@
 
     const MOTS = Object.freeze({
         observer: 'Observer',
-        observerAide: 'Note ce que tu vois en classe ou ce qu’on t’a dit, critère par critère, sans copie.',
+        observerAide: 'Note ce que tu vois en classe ou ce qu’on t’a dit, critère par critère, sans production.',
         sansCritereTitre: 'Aucun critère à observer',
         sansCritere: 'Ce groupe n’a encore aucun critère : aucune de ses productions n’a de grille. Crée une grille dans Conception › Grilles, puis choisis-la dans une production (Conception › Productions).',
         sansEleveTitre: 'Aucun·e étudiant·e',

@@ -20,6 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
 import { auxLibellesCourts } from './_helpers/titres-longs.js';
+import { versProduction } from './_helpers/copie-devient-production.js';   // ↻ 22 déc. 2026 : « copie » devient « production »
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
@@ -31,7 +32,7 @@ const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
 function textesValides() {
     const t = {};
     let courant = null;
-    lire('plans de travail/TEXTES-2026-10-20-bareme.md').split('\n').forEach((ligne) => {
+    versProduction(lire('plans de travail/TEXTES-2026-10-20-bareme.md')).split('\n').forEach((ligne) => {
         const m = /^- \*\*([A-G]\d+)\*\* (.*)$/.exec(ligne);
         if (m) {
             let reste = m[2], i = 0;

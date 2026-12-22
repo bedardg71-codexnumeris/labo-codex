@@ -289,7 +289,7 @@ describe('B-FD · l\'onglet « Forces et défis » : trois listes, « Sans repè
         expect(html).toContain('Forces et défis parmi les critères <span class="os-essai">À l’essai</span>');
         expect(html).toContain('défi sous le seuil minimal de réussite');
         expect(html).toContain('<th scope="row">Structure</th><td>Insuffisant</td>');
-        expect(html).toContain('4 copies');
+        expect(html).toContain('4 productions');
         expect(html).toContain('non lu par le dépistage : complexité SOLO « Aucun »');
         expect(html).not.toContain('os-sans-repere');   // rien à replier : tout est situé
         // L'ancien onglet est parti : ni barres, ni message sur la grille de référence.
@@ -333,7 +333,7 @@ describe('B-FD · l\'onglet « Forces et défis » : trois listes, « Sans repè
         ] });
         expect(html).toContain('Forces et défis parmi les cibles');
         expect(html).toContain('<th scope="col">Cible</th><th scope="col">Niveau retenu</th>');
-        expect(html).toContain('1 copie, 2 observations, 1 conversation');
+        expect(html).toContain('1 production, 2 observations, 1 conversation');
         expect(html).toContain('Chaque cible est classée par son niveau retenu');
         expect(html).not.toContain('<img');
         // Sans cible du tout : une phrase, pas un tableau vide.

@@ -312,7 +312,7 @@ const TOOLTIPS = {
     'bareme-tranche-points':
         'Un nombre (3 ou 2,5) ou deux bornes (3 à 4), de 0 à la pondération du critère. Deux tranches ne se chevauchent pas.',
     'bareme-tranche-texte':
-        'Ce qu’on attend d’une copie qui obtient ces points.',
+        'Ce qu’on attend d’une production qui obtient ces points.',
     'bareme-ajouter-tranche':
         'Ajoute une tranche au bas du barème. Elle s’enregistre aussitôt et reste « à compléter » jusqu’à ce que tu lui donnes ses points.',
     'bareme-a-completer':
@@ -322,7 +322,7 @@ const TOOLTIPS = {
     // #1120, lot 3 (27 oct. 2026) : le barème à l'évaluation (evaluation-chargement.js, `_saisiePointsHtml`).
     // H1, H3 et H4, validés G. 27 oct. 10 h 31 (plans de travail/TEXTES-2026-10-27-bareme-evaluation.md), tels quels.
     'bareme-eval':
-        'Touche la tranche qui décrit la copie, puis ses points.',
+        'Touche la tranche qui décrit la production, puis ses points.',
     'bareme-eval-hors-bareme':
         'Aucune tranche ne couvre ces points : l’étudiant·e lira le chiffre seul.',
     'bareme-eval-a-completer':
@@ -409,7 +409,7 @@ const TOOLTIPS = {
     'eval-statut-remise':
         'Indique si la production a été remise. Conditionne le calcul de l\'indice de complétion (C).',
     'eval-integrite':
-        'Recevable ou non. Une copie non recevable (plagiat, IA non autorisée) compte comme non remise dans la complétion ; dans la note, son sort dépend de ta pratique (Aide › « Travail NON RECEVABLE »).',
+        'Recevable ou non. Une production non recevable (plagiat, IA non autorisée) compte comme non remise dans la complétion ; dans la note, son sort dépend de ta pratique (Aide › « Travail NON RECEVABLE »).',
     'eval-francais-ecrit':
         'La note de ce critère se calcule par une formule. Le champ de ce que tu comptes se remplit avec les codes que tu poses dans Annoter, ou se tape ; celui de ce à quoi tu le rapportes se tape. Les deux portent les noms que tu as donnés au critère dans la grille. La rétroaction se compose avec les phrases écrites dans la grille.',
     'eval-codes-erreurs':
@@ -476,13 +476,13 @@ const TOOLTIPS = {
     // --- Actions sur les travaux ---
 
     'travaux-btn-annoter':
-        'Mode annotation : surligne, écris et appose des tampons / estampes ou des codes spécifiques directement sur la copie de l\'étudiant·e.',
+        'Mode annotation : surligne, écris et appose des tampons / estampes ou des codes spécifiques directement sur la production de l\'étudiant·e.',
     'travaux-btn-evaluer':
         'Mode évaluation : ouvre les palettes « Évaluation » et « Rétroaction », et met dans la deuxième barre le verrou, l\'intégrité, les jetons et les paramètres.',
     'travaux-evaluer':
         'Ouvre l\'interface d\'évaluation avec l\'étudiant·e et la production présélectionnés. Tu pourras appliquer une grille de critères et générer une rétroaction.',
     'travaux-btn-reimporter':
-        'Remplace un fichier allégé par l\'original complet, à re-déposer. Ne concerne que les copies allégées avant le retrait de cette fonctionnalité.',
+        'Remplace un fichier allégé par l\'original complet, à re-déposer. Ne concerne que les productions allégées avant le retrait de cette fonctionnalité.',
 
     // --- Archivage et export ---
 
@@ -536,7 +536,7 @@ const TOOLTIPS = {
     'wizard-etape-echelle-performance':
         'L’échelle traduit chaque niveau (par exemple I, D, M, E) en pourcentage. C’est elle qui transforme un niveau en points.',
     'wizard-etape-grille-criteres':
-        'La grille donne les critères avec lesquels tu évalues chaque copie. Tu peux la choisir plus tard, dans Conception › Grilles.',
+        'La grille donne les critères avec lesquels tu évalues chaque production reçue. Tu peux la choisir plus tard, dans Conception › Grilles.',
     'wizard-etape-recapitulatif':
         'Rien n’est créé avant que tu confirmes. Tu pourras tout modifier ensuite.',
 
@@ -802,7 +802,7 @@ const TOOLTIPS = {
     'nav-eval-importer':
         'Importe les travaux de tes étudiant·es (PDF, images) et prépare les fichiers (rotation, assemblage).',
     'nav-eval-annoter':
-        'Annote les copies et évalue selon la grille de critères, sur le même document.',
+        'Annote les productions et évalue selon la grille de critères, sur le même document.',
     'nav-eval-exporter':
         'Exporte les PDF annotés aux étudiant·es et allège le stockage.',
 
@@ -957,7 +957,7 @@ const TOOLTIPS = {
     'materiel-nom-grille':
         'Ce nom s’imprime sur le PDF que tes étudiant·es reçoivent après l’évaluation.',
     'materiel-compte':
-        'Ta grille porte des points et des niveaux : choisis lequel donne le résultat d’une copie. Avec les niveaux, tu diras ensuite la note que vaut chacun.',
+        'Ta grille porte des points et des niveaux : choisis lequel donne le résultat d’une production. Avec les niveaux, tu diras ensuite la note que vaut chacun.',
     'materiel-creer':
         'Range ta grille dans Grilles, et ses niveaux dans Échelles s’il y en a. Tu pourras ensuite la modifier là, comme toute autre grille.'
 

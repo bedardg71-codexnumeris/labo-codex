@@ -279,7 +279,7 @@ describe('2c — « Retrouvés » : un tampon posé sans définition, dont il re
         const { o, b } = p.charger();
         expect(rangeeDe(b, 'rangeesBibliotheque', 'T_NOM')).toMatchObject({ nom: 'Geste au nom resté', groupe: 'Retrouvés', ligne: 'Retiré de ta palette' });
         expect(rangeeDe(b, 'rangeesPalette', 'T_NOM')).toBeNull();
-        expect(o.getImageAutocollant('T_DESSIN').src, 'son dessin est de nouveau peint sur la copie').toBe(IMAGE_A);
+        expect(o.getImageAutocollant('T_DESSIN').src, 'son dessin est de nouveau peint sur la production').toBe(IMAGE_A);
         await b.ajouterDepuisBibliotheque('T_NOM');
         expect(p.stock.get('tamponsPersonnalises').find((c) => c.id === 'T_NOM')).toEqual({ id: 'T_NOM', nom: 'Geste au nom resté', categorie: 'observations' });
     });
@@ -294,12 +294,12 @@ describe('2c — « Retrouvés » : un tampon posé sans définition, dont il re
     it('la notification le dit une fois, au singulier et au pluriel ; aucune sans tampon retrouvé', () => {
         const p = poste(STOCK());
         p.charger();
-        expect(p.notifs).toEqual([['info', '3 tampons retrouvés', 'Ils étaient posés sur des copies, sans être dans tes tampons. Tu les trouves dans ta bibliothèque de tampons, sous «\u00a0Retrouvés\u00a0».']]);
+        expect(p.notifs).toEqual([['info', '3 tampons retrouvés', 'Ils étaient posés sur des productions, sans être dans tes tampons. Tu les trouves dans ta bibliothèque de tampons, sous «\u00a0Retrouvés\u00a0».']]);
         p.charger();
         expect(p.notifs).toHaveLength(1);
         const un = poste({ personnalisationObservations: { T_NOM: { nom: 'Seul' } }, a2026_annotationsTravaux: [annotation('F', ['T_NOM'])] });
         un.charger();
-        expect(un.notifs).toEqual([['info', 'Un tampon retrouvé', 'Il était posé sur des copies, sans être dans tes tampons. Tu le trouves dans ta bibliothèque de tampons, sous «\u00a0Retrouvés\u00a0».']]);
+        expect(un.notifs).toEqual([['info', 'Un tampon retrouvé', 'Il était posé sur des productions, sans être dans tes tampons. Tu le trouves dans ta bibliothèque de tampons, sous «\u00a0Retrouvés\u00a0».']]);
         const aucun = poste({ a2026_annotationsTravaux: [annotation('F', ['obs-hoc'])] });
         aucun.charger();
         expect(aucun.notifs).toEqual([]);

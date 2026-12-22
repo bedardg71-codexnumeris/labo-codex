@@ -3491,7 +3491,7 @@ function rendreBlocFormuleAlgo(critere, ctx) {
                 <div class="calc-choix" role="radiogroup" aria-label="Le calcul de la note">${cartes.join('')}
                 </div>
                 <p class="calc-legende">La note reste entre 0 et la pondération du critère.</p>
-                <p class="calc-legende">Une copie déjà évaluée garde sa note. Elle ne suit le nouveau calcul que si tu la déverrouilles et la modifies.</p>${f.herite && critere.modeleFormule ? `
+                <p class="calc-legende">Une production déjà évaluée garde sa note. Elle ne suit le nouveau calcul que si tu la déverrouilles et la modifies.</p>${f.herite && critere.modeleFormule ? `
                 <p class="calc-legende calc-inconnu">Le modèle « ${esc(critere.modeleFormule)} » enregistré dans cette grille est inconnu de cette version. Le modèle historique est appliqué en attendant.</p>` : ''}${K ? K.rendre(critere, ctx) : ''}${_calculsPourLesPhrases(r)}
             </div>`;
 }
@@ -3586,7 +3586,7 @@ function _casZeroDuCalcul(r) {
                             </div>`).join('');
     return rangees ? `
                         <div class="calc-cas">
-                            <p class="calc-cas-titre">Quand une donnée de la copie vaut 0</p>${rangees}${off.divise ? `
+                            <p class="calc-cas-titre">Quand une donnée de la production vaut 0</p>${rangees}${off.divise ? `
                             <p class="calc-legende">Une division par une donnée qui vaut 0 n’a pas de résultat : tu dis ce que vaut alors la note.</p>` : ''}
                         </div>` : '';
 }
@@ -3863,7 +3863,7 @@ function rendreActivationCodes(critere, ctx) {
     const n = apercu.length;
     const sansPoids = (critere.sousCriteres || []).length - n;
     const note = actif
-        ? `Sur toute copie évaluée avec cette grille, la palette des codes montre ${n === 1 ? 'ce sous-critère' : 'ces ' + n + ' sous-critères'} : le numéro est le code, avec le nom, la couleur et l'observation d'ici.`
+        ? `Sur toute production évaluée avec cette grille, la palette des codes montre ${n === 1 ? 'ce sous-critère' : 'ces ' + n + ' sous-critères'} : le numéro est le code, avec le nom, la couleur et l'observation d'ici.`
         : `Ce critère utilise encore les dix codes de la palette générale ; tu les configures dans Annoter, sous l’engrenage de la palette.`;   // lot 3a (ébauche du 26 oct.)
     const precision = sansPoids > 0
         ? ` Un sous-critère de pondération 0 n'est pas un code posable (${sansPoids === 1 ? 'un ici' : sansPoids + ' ici'}).`
@@ -3885,7 +3885,7 @@ function rendreActivationCodes(critere, ctx) {
                                 Utiliser ces sous-critères comme codes d'annotation
                             </label>
                             <small class="sous-criteres-codes-note">${esc(note)}${esc(precision)}${esc(seulAlesRecevoir)}</small>
-                            <small class="sous-criteres-codes-palette">Sans cette case, la copie utilise la palette générale (Annoter › palette). Cochée, ce sont ces sous-critères qui deviennent les codes de la copie.</small>
+                            <small class="sous-criteres-codes-palette">Sans cette case, la production utilise la palette générale (Annoter › palette). Cochée, ce sont ces sous-critères qui deviennent les codes de la production.</small>
                         </div>`;
 }
 
@@ -4982,8 +4982,8 @@ const TEXTES_DESCRIPTEURS = {
     analytique: (nom) => `Les niveaux viennent de ${nom ? `l’échelle « ${nom} »` : 'l’échelle de la grille'} : ici, seul leur texte se modifie.`,
     // « Pour vérifier » (19 nov.) : le nom de la case vient du mandat ; l'aide et l'étiquette, de Claude Code.
     question: 'Pour vérifier',
-    questionAide: 'Facultatif : une question que l’élève se pose devant sa copie',
-    questionAria: 'Pour vérifier : la question que l’élève se pose devant sa copie'
+    questionAide: 'Facultatif : une question que l’élève se pose devant sa production',
+    questionAria: 'Pour vérifier : la question que l’élève se pose devant sa production'
 };
 const REFUS_DESCRIPTEURS = {
     texteLong: 'Un texte de niveau fait 5 000 caractères au plus',

@@ -92,7 +92,7 @@ test('calculs · ajouter une table, changer « Selon », un texte avec un bloc, 
     expect(await actif(page)).toBe('tcas-GC-0-t1-selon');
     const c = carte(page, 'CC');
     await expect(c.locator('.table-cas-titre')).toHaveText('Table de cas');
-    await expect(c.locator('.table-cas-ou')).toHaveText('L’étudiant·e lit le cas de sa copie sous le critère, après les paliers. Une table neuve naît vide : un cas laissé vide n’ajoute rien à ce que lit l’étudiant·e.');
+    await expect(c.locator('.table-cas-ou')).toHaveText('L’étudiant·e lit le cas de sa production sous le critère, après les paliers. Une table neuve naît vide : un cas laissé vide n’ajoute rien à ce que lit l’étudiant·e.');
     await expect(c.locator('.table-cas-entete span')).toHaveText(['Quand', 'L’étudiant·e lit']);
     const options = await c.locator('select option').evaluateAll((els) => els.map((o) => [o.value, o.textContent, o.disabled]));
     expect(options).toEqual([['erreurs', 'Le compte des unités manquantes', false], ['mots', 'Le compte des calculs', false], ['note', 'La note du critère', false],

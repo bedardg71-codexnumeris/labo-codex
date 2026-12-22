@@ -508,7 +508,7 @@ test.describe('#1028 — « Archiver les copies » d\'un trimestre clos (mode fi
         const n = alertes.length;
         await page.evaluate(() => travauxUI.fusionnerFichiers());
         await expect.poll(() => alertes.length).toBeGreaterThan(n);
-        expect(alertes.at(-1)).toBe('Le fichier de cette copie est introuvable : elle ne peut pas être fusionnée.');
+        expect(alertes.at(-1)).toBe('Le fichier de cette production est introuvable : elle ne peut pas être fusionnée.');
         const ids = await page.evaluate(async () => (await db.get('a2032_fichiersTravaux')).map((f) => f.id));
         expect(ids).toEqual(['FT_a1', 'FT_ap', 'FT_am', 'FT_ai']);
         expect(await page.evaluate(() => (document.getElementById('evaluations-contenu-import') || { textContent: '' }).textContent.includes('Fusion :'))).toBe(false);

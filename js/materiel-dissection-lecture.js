@@ -57,19 +57,19 @@
         { k: 'total', nom: 'Total', aide: 'La ligne du total', groupe: 'La grille' },
         // #1277 (Grégoire, 8 déc. 2026, 12 h 00) : une conversion change l'affichage, pas la note ; aide PROPOSÉE.
         { k: 'conversion', nom: 'Conversion', aide: 'Le total ramené sur une autre base (par ex. « Résultat sur 80 »)', groupe: 'La grille' },
-        { k: 'critere', nom: 'Critère', aide: 'Ce que tu évalues', precision: 'Ce qui est attendu : la question que tu te poses devant la copie', groupe: 'Les critères' },
-        { k: 'souscritere', nom: 'Élément observable', aide: 'Un sous-critère', precision: 'Ce que tu regardes dans toutes les copies pour juger du critère', groupe: 'Les critères' },
+        { k: 'critere', nom: 'Critère', aide: 'Ce que tu évalues', precision: 'Ce qui est attendu : la question que tu te poses devant la production', groupe: 'Les critères' },
+        { k: 'souscritere', nom: 'Élément observable', aide: 'Un sous-critère', precision: 'Ce que tu regardes dans toutes les productions pour juger du critère', groupe: 'Les critères' },
         // Relais du 12 nov. 2026, 11 h 25, point 3 (mots de Grégoire, 11 h 11) : un exemple de forme, « Points » posé sur un « / 10 ».
         { k: 'ponderation', nom: 'Pondération', aide: 'Le poids d’un critère', precision: 'Sur combien il se note (par ex. « / 10 »)', groupe: 'Les critères' },
         // #1098 (Grégoire, 9 déc. 2026, 18 h 16) : une ligne de calcul de la langue devient un critère algorithmique. Nom et aide
         // validés par Grégoire le 10 déc. 2026 (16 h à 16 h 53) ; la précision, acceptée « telle quelle » le 10 déc. (19 h 26).
         { k: 'langue', nom: 'Calcul de la langue', aide: 'Une ligne qui compte les erreurs sur les mots', precision: 'Elle devient un critère algorithmique (par ex. « erreurs ___ / mots ___ »)', groupe: 'Les critères' },
-        { k: 'descripteur', nom: 'Descripteur', aide: 'Ce que tu vois dans une copie, à un niveau donné', precision: 'Une réponse possible à la question du critère (une seule vaut pour une copie)', groupe: 'Les réponses' },
+        { k: 'descripteur', nom: 'Descripteur', aide: 'Ce que tu vois dans une production, à un niveau donné', precision: 'Une réponse possible à la question du critère (une seule vaut pour une production)', groupe: 'Les réponses' },
         { k: 'points', nom: 'Points', aide: 'Les points d’une réponse', precision: 'Ce qu’elle vaut, en chiffres (par ex. « 3 », « 4-5 »)', groupe: 'Les réponses' },
         { k: 'niveau', nom: 'Niveau', aide: 'Le nom d’un niveau de réussite', precision: 'Un stade de qualité du travail observé (par ex. « Sommaire », « Efficace »)', groupe: 'Les réponses' },
         // Étape 5 du critère algorithmique (22 oct. 2026) : une liste de codes, collée seule. Textes de Claude Code,
         // validés par Grégoire le 22 oct. 2026, retouches de Cowork comprises (consigne `CONSIGNE-LOT-2026-10-22-critere-algorithmique-coller-codes.md`).
-        { k: 'code', nom: 'Code', aide: 'Ce que tu écris sur la copie', precision: 'Un code d’annotation : des lettres ou des chiffres (par ex. « 3 », « S »)', groupe: 'Les codes' },
+        { k: 'code', nom: 'Code', aide: 'Ce que tu écris sur la production', precision: 'Un code d’annotation : des lettres ou des chiffres (par ex. « 3 », « S »)', groupe: 'Les codes' },
         { k: 'nomcode', nom: 'Nom du code', aide: 'Ce que le code désigne', groupe: 'Les codes' },
         { k: 'poids', nom: 'Poids', aide: 'Ce que pèse un code posé', precision: 'Un nombre plus grand que 0 ; sans poids, le code pèse 1. Il devient la pondération de son sous-critère.', groupe: 'Les codes' },
         { k: 'commentaire', nom: 'Commentaire', aide: 'Ce que l’étudiant·e lit pour ce code', precision: 'Il passe tel quel dans la rétroaction', groupe: 'Les codes' },

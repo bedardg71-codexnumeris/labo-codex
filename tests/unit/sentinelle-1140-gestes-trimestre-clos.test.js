@@ -67,7 +67,7 @@ describe('#1140 · S — un geste sur les copies d\'un trimestre clos est refus�
         const b = stockage();
         expect(b.S.ajouterFichierTravail({ etudiantDA: '2000001', productionId: 'P1' })).toBeNull();
         expect(b.ecritures).toEqual([]);
-        expect(b.refus[0]).toEqual(['test_fichiersTravaux', 'Importer une copie']);
+        expect(b.refus[0]).toEqual(['test_fichiersTravaux', 'Importer une production reçue']);
     });
 
     it('S.b corbeille : mettre, restaurer, supprimer définitivement, vider ; aucun blob effacé', async () => {

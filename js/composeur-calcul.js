@@ -50,7 +50,7 @@ var TEXTES = {
     retirerDernier: 'Retirer le dernier',
     toutEffacer: 'Tout effacer',
     copie: 'Sur la copie fictive : ',
-    casTitre: 'Quand une donnée de la copie vaut 0',
+    casTitre: 'Quand une donnée de la production vaut 0',
     casDivise: 'Une division par une donnée qui vaut 0 n’a pas de résultat : tu dis ce que vaut alors la note.',
     garder: 'Garder ce calcul',
     garderChangements: 'Garder les changements',

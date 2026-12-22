@@ -168,7 +168,7 @@ describe('B-OS · mode « critères » : le niveau retenu d’un critère', () =
         expect(o.etat).toBe('force');
     });
 
-    it('un seul seuil dans l’échelle de la copie : lecture stricte (§ 3.2)', () => {
+    it('un seul seuil dans l’échelle de la production : lecture stricte (§ 3.2)', () => {
         const win = monter();
         const lit = (code, echelleId) => objet(lireCriteres(win, [copie('C1', 'P1', '2026-09-10T10:00:00.000Z', { Structure: code }, echelleId)]), 'Structure');
         expect(lit('E', 'E-M').etat).toBe('force');
