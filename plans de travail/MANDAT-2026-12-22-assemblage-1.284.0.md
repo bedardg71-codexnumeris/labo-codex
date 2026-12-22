@@ -2,7 +2,7 @@
 
 Écrit le 22 déc. 2026 (Toronto) par le fil « Assembler la version 1.284.0 » (Opus). Réunion, release, Vitest et Chromium faits dans le nuage ; le Mac joue le balayage et le verdict sous WebKit.
 
-Feu vert de mise en ligne : **PAS DONNÉ** (voir « Lancement »). Grégoire a demandé de coder et d'assembler ; aucun de ses messages ne parle de mettre la 1.284.0 en ligne.
+Feu vert de mise en ligne : **DONNÉ, si le verdict est vert** (voir « Lancement »).
 
 **Le verdict se joue AU PREMIER PLAN de la session, un demi-morceau à la fois, jamais en tâche de fond.** Deux redémarrages du Mac, faits par Grégoire : avant le balayage, puis avant le verdict.
 
@@ -59,4 +59,6 @@ Suite entière, 517 fichiers, sur 8d60d0d9e (avant les retouches du matin et la 
 
 ## Lancement
 
-Mise en ligne : NON (demandée à Grégoire le 22 déc., réponse à écrire ici). Le sommet de lancement s'écrit ici quand il redémarre le Mac.
+Mise en ligne : OUI, si le verdict est vert. 22 déc. 2026, 7 h 58 (Toronto) : Grégoire choisit « Oui, si le verdict est vert » à la question « Mettre la 1.284.0 en ligne si le verdict Safari du Mac est vert ? » (fil « Assembler la version 1.284.0 »). Les Nouvelles sont validées (6 h 56). La section 6 s'applique.
+
+Sommet de lancement : le commit qui ajoute ce paragraphe.
