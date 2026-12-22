@@ -129,7 +129,7 @@ Vues en codant :
 
 Toujours ouvertes : la validation du 22 déc. portait sur les textes codés et les suppositions, pas sur ces trois propositions.
 
-- **Aide, encadré Loi 25** (index.html ~11376, approuvé mot pour mot, #862), après la phrase sur « Réinitialiser » : « « Effacer Luciole de cet appareil » efface aussi ta clé de signature, sans écrire de codex : c'est le geste à faire avant de céder un appareil. » Non ajoutée : l'encadré ne se retouche pas sans l'accord de Grégoire.
+- **Aide, encadré Loi 25** (index.html ~11376, approuvé mot pour mot, #862), après la phrase sur « Réinitialiser » : « « Effacer Luciole de cet appareil » efface aussi ta clé de signature, sans écrire de codex : c'est le geste à faire avant de céder un appareil. » **AJOUTÉE telle quelle le 22 déc. 2026, validée par Grégoire à 4 h 23 (Toronto)** ; la sentinelle la tient.
 - **`CONFIDENTIALITE.md` (l. 139) et `CONFIDENTIALITE-POUR-LE-BLOG.md`** disent de « Réinitialiser » : « Tout part : élèves, notes, travaux, configurations. » C'est inexact : un codex à part est écrit d'abord, et la clé de signature ainsi que le lien vers le dossier d'archives restent. Proposition : « L'application écrit d'abord un codex à part, demande deux confirmations, puis vous fait écrire « EFFACER » en toutes lettres. Vos données partent : élèves, notes, travaux, configurations. Pour ne rien laisser dans le navigateur d'un appareil que vous cédez, utilisez plutôt *Effacer Luciole de cet appareil*. » Le blogue n'est pas touché.
 - **Ligne des Nouvelles** : « Réglages › Données : « Effacer Luciole de cet appareil » retire de ton navigateur tout ce que Luciole y garde, pour un appareil que tu quittes ou que tu donnes. »
 

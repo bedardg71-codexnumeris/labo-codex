@@ -146,6 +146,11 @@ describe('les textes validés, mot pour mot', () => {
             "sans écrire de codex d\\'abord. Les fichiers téléchargés restent. Irréversible.'");
     });
 
+    it('l\'encadré Loi 25 de l\'aide : la phrase ajoutée (validée par Grégoire le 22 déc.), après celle de « Réinitialiser »', () => {
+        expect(INDEX.replace(/&nbsp;/g, ' ')).toContain('« Réinitialiser toutes les données » efface tout, sans retour possible. ' +
+            "« Effacer Luciole de cet appareil » efface aussi ta clé de signature, sans écrire de codex : c'est le geste à faire avant de céder un appareil. Pour le détail :");
+    });
+
     it('le bloc est dans Maintenance, sous « Réinitialisation complète » et avant « Informations techniques »', () => {
         const maintenance = position(INDEX, 'id="accordeon-maintenance"');
         const reinit = position(INDEX, 'data-action="reinitialiserDonnees"');
