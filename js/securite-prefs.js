@@ -97,7 +97,7 @@
         setTimeout(_hydraterToggle, 2000);
     }
 
-    if ((document.readyState === 'complete' || document.readyState === 'interactive') && !window.scriptsEnChargement) {
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
         setTimeout(_init, 50);
     } else {
         window.addEventListener('DOMContentLoaded', function () { setTimeout(_init, 50); });

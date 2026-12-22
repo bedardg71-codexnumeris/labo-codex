@@ -345,7 +345,7 @@ describe('B-FD · l\'onglet « Forces et défis » : trois listes, « Sans repè
         expect(affichage).toContain('window.ProfilForcesDefis.html(da)');
         expect(affichage).not.toMatch(/_genererBlocForcesDefisSRPNF|_genererBarreCritereSRPNF|_genererBarresSRPNF/);
         expect(sansCommentaires(source('js/profil-etudiant-diagnostics.js'))).not.toMatch(/function _genererBarresSRPNF/);
-        expect(source('index.html')).toMatch(/<script src="js\/profil-forces-defis\.js\?v=[0-9a-z]+"(?: defer)?><\/script>/);
+        expect(source('index.html')).toMatch(/<script src="js\/profil-forces-defis\.js\?v=[0-9a-z]+"><\/script>/);
         // Règle du 16 déc. 2026 : aucun emoji dans l'application, seulement les icônes SVG.
         for (const f of ['js/profil-forces-defis.js', 'js/pratiques/objet-suivi.js']) {
             expect(source(f), f).not.toMatch(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/u);

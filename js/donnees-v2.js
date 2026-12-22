@@ -1840,7 +1840,7 @@
         window.auDbPret(initialiserDonneesV2);
     }
 
-    if (document.readyState === 'loading' || window.scriptsEnChargement) {
+    if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initialiserQuandDomEtDbPrets);
     } else {
         initialiserQuandDomEtDbPrets();

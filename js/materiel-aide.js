@@ -324,7 +324,7 @@
         planifier();
     }
 
-    if (document.readyState === 'loading' || window.scriptsEnChargement) document.addEventListener('DOMContentLoaded', initialiser);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialiser);
     else initialiser();
 
     window.MaterielAide = {

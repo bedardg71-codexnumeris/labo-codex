@@ -334,7 +334,7 @@
     window.niveauFinalAffichable = niveauFinalAffichable;
 
     // Initialiser les gabarits au chargement
-    if (document.readyState === 'loading' || window.scriptsEnChargement) {
+    if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initialiserTousLesGabarits);
     } else {
         // DOM déjà chargé

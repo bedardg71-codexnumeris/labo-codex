@@ -68,7 +68,7 @@ describe('#915 lot 1 — le septième sous-onglet du Labo', () => {
         const labo = tranche(html, 'id="labo-bilan" class="sous-section"', 'fin section-labo');
         expect(labo).toMatch(/<div id="labo-longitudinal" class="sous-section">/);
         expect(labo).toMatch(/id="registre-longitudinal-conteneur"/);
-        expect(html).toMatch(/<script src="js\/registre-longitudinal\.js\?v=\d{8}[a-z]?"(?: defer)?><\/script>/);
+        expect(html).toMatch(/<script src="js\/registre-longitudinal\.js\?v=\d{8}[a-z]?"><\/script>/);
     });
 });
 

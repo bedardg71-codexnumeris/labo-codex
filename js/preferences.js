@@ -698,7 +698,7 @@
         });
     }
 
-    if (document.readyState === 'loading' || window.scriptsEnChargement) {
+    if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', lancerMigrationAuDemarrage);
     } else {
         lancerMigrationAuDemarrage();

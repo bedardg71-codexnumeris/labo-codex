@@ -436,7 +436,7 @@ function _init() {
     }
 }
 
-if ((document.readyState === 'complete' || document.readyState === 'interactive') && !window.scriptsEnChargement) {
+if (document.readyState === 'complete' || document.readyState === 'interactive') {
     _init();
 } else {
     document.addEventListener('DOMContentLoaded', _init);

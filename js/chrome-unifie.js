@@ -163,7 +163,7 @@
 
     window.addEventListener('sectionAffichee', synchroniserSectionActive);
 
-    if (document.readyState === 'loading' || window.scriptsEnChargement) {
+    if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', _initialiser);
     } else {
         _initialiser();

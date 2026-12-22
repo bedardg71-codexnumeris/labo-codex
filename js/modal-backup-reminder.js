@@ -258,7 +258,7 @@
      */
     function initialiser() {
         // Attendre que le DOM soit prêt
-        if (document.readyState === 'loading' || window.scriptsEnChargement) {
+        if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => {
                 // Petit délai pour laisser l'app se charger
                 setTimeout(verifierEtAfficher, 1500);

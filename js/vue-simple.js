@@ -2635,6 +2635,6 @@
         enteteDuMenuSauvegarder
     };
 
-    if (document.readyState === 'loading' || window.scriptsEnChargement) document.addEventListener('DOMContentLoaded', _initialiser);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _initialiser);
     else _initialiser();
 })();

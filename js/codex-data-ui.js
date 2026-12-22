@@ -529,7 +529,7 @@ function _initAuBoot() {
     rafraichirStatsCarte();
 }
 
-if (document.readyState === 'loading' || window.scriptsEnChargement) {
+if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', _initAuBoot);
 } else {
     setTimeout(_initAuBoot, 0);

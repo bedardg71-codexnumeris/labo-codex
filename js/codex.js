@@ -5404,7 +5404,7 @@ window.Codex = {
    =============================== */
 
 // Initialiser quand le DOM est prêt
-if (document.readyState === 'loading' || window.scriptsEnChargement) {
+if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initialiserCodex);
 } else {
     initialiserCodex();

@@ -136,7 +136,7 @@
     window.basculerBandeauDemenagement = basculerBandeauDemenagement;
 
     if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') {
-        if (document.readyState === 'loading' || window.scriptsEnChargement) document.addEventListener('DOMContentLoaded', afficherBandeau);
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', afficherBandeau);
         else afficherBandeau();
     }
 })();
