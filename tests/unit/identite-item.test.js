@@ -328,14 +328,35 @@ describe('reunirSources · le même objet vu de deux magasins n\'est pas une col
         expect(win.analyserDoublons(reunies, 'nom')[0].categorie).toBe('collision-id');
     });
 
-    it('une copie (id neuf + idOriginal) reste visible à travers la réunion', () => {
-        // Le parcours réel de Grégoire : la grille partagée G1 est ajoutée à sa
-        // sélection, ce qui crée G2 (idOriginal: G1). Les deux doivent sortir.
+    // ↻ 21 déc. 2026, décision de Grégoire : cet essai exigeait l'inverse (la paire signalée « copie »).
+    // BREAK-TEST : retirer `sources.has(id)` de `reunirSources` → ROUGE.
+    it('« Utiliser dans ce trimestre » : la copie et son exemplaire de bibliothèque ne sont pas un doublon', () => {
         const copieLocale = { id: 'G2', idOriginal: 'G1', nom: 'Grille FR' };
         const partagee = { id: 'G1', nom: 'Grille FR' };
-        const g = win.analyserDoublons(win.reunirSources([copieLocale], [partagee]), 'nom')[0];
+        const reunies = win.reunirSources([copieLocale], [partagee]);
+        expect(reunies).toEqual([copieLocale]);
+        expect(win.analyserDoublons(reunies, 'nom')).toEqual([]);
+    });
+
+    it('deux copies dans le trimestre du même exemplaire de bibliothèque restent signalées', () => {
+        const g = win.analyserDoublons(win.reunirSources(
+            [{ id: 'G2', idOriginal: 'G1', nom: 'G' }, { id: 'G3', idOriginal: 'G1', nom: 'G' }],
+            [{ id: 'G1', nom: 'G' }]), 'nom')[0];
         expect(g.categorie).toBe('copie');
-        expect(g.count).toBe(2);
+        expect(g.exemplaires.map(e => e.id)).toEqual(['G2', 'G3']);
+    });
+
+    it('une copie et sa source DANS LE MÊME magasin restent signalées', () => {
+        const paire = [{ id: 'G2', idOriginal: 'G1', nom: 'G' }, { id: 'G1', nom: 'G' }];
+        expect(win.analyserDoublons(win.reunirSources(paire, []), 'nom')[0].count).toBe(2);
+        expect(win.analyserDoublons(win.reunirSources([], paire), 'nom')[0].count).toBe(2);
+    });
+
+    it('un homonyme sans lien, dans la bibliothèque, reste signalé', () => {
+        const g = win.analyserDoublons(win.reunirSources(
+            [{ id: 'G2', idOriginal: 'G1', nom: 'G' }], [{ id: 'G1', nom: 'G' }, { id: 'AUTRE', nom: 'G' }]), 'nom')[0];
+        expect(g.categorie).toBe('homonymes');
+        expect(g.exemplaires.map(e => e.id)).toEqual(['G2', 'AUTRE']);
     });
 
     it('les items sans id sont tous retenus (rien ne permet de les rapprocher)', () => {

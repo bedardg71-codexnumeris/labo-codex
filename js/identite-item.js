@@ -228,6 +228,11 @@ function classerGroupe(exemplaires) {
  *
  * La règle, elle, ne dédouane pas la vraie anomalie :
  *   · même `id` dans DEUX magasins différents → un seul exemplaire retenu ;
+ *   · un exemplaire dont une COPIE est déjà retenue d'un magasin précédent
+ *     (`idOriginal` = son `id`) → la copie seule est retenue. C'est la paire que
+ *     fait « Utiliser dans ce trimestre » : la bibliothèque garde le sien, le
+ *     trimestre reçoit le sien (décision de Grégoire, 21 déc. 2026 : cette paire
+ *     n'est pas un doublon). Deux copies DANS LE MÊME magasin restent signalées ;
  *   · même `id` DEUX FOIS DANS LE MÊME magasin → les deux sont retenus, et
  *     `classerGroupe` les verra comme la collision qu'ils sont.
  *
@@ -243,6 +248,7 @@ function classerGroupe(exemplaires) {
 function reunirSources() {
     var sortie = [];
     var dejaEmis = new Map();   // id → nombre d'exemplaires déjà retenus
+    var sources = new Set();    // id dont une copie est déjà retenue d'un magasin précédent
 
     for (var i = 0; i < arguments.length; i++) {
         var liste = arguments[i];
@@ -250,10 +256,15 @@ function reunirSources() {
 
         var vusDansCeMagasin = new Map();
         var ajoutsDeCeMagasin = new Map();
+        var sourcesDeCeMagasin = [];
 
         for (var j = 0; j < liste.length; j++) {
             var item = liste[j];
             if (!item || typeof item !== 'object') continue;
+
+            if (typeof item.idOriginal === 'string' && item.idOriginal.trim()) {
+                sourcesDeCeMagasin.push(item.idOriginal.trim());
+            }
 
             var id = (typeof item.id === 'string') ? item.id.trim() : '';
             if (!id) { sortie.push(item); continue; }
@@ -264,7 +275,7 @@ function reunirSources() {
 
             // On ne retient que ce qui dépasse ce qu'un magasin précédent a
             // déjà fourni : le maximum, pas la somme.
-            if (rang < (dejaEmis.get(id) || 0)) continue;
+            if (rang < Math.max(dejaEmis.get(id) || 0, sources.has(id) ? 1 : 0)) continue;
 
             sortie.push(item);
             ajoutsDeCeMagasin.set(id, (ajoutsDeCeMagasin.get(id) || 0) + 1);
@@ -273,6 +284,7 @@ function reunirSources() {
         ajoutsDeCeMagasin.forEach(function (n, id) {
             dejaEmis.set(id, (dejaEmis.get(id) || 0) + n);
         });
+        sourcesDeCeMagasin.forEach(function (id) { sources.add(id); });
     }
 
     return sortie;

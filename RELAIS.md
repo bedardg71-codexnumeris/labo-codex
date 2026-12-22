@@ -7,6 +7,19 @@
 
 ---
 
+## 21 DÉC. 2026, 19 H 15 (Claude Code, nuage) : **1.282.1 SUR `main` ET EN LIGNE (DEMANDE 189 SEULE)** — pas de verdict WebKit du Mac
+
+Accord de Grégoire : carte « Préparer la 1.282.1 », ligne des Nouvelles validée à 16 h 54, correctifs essayés par Grégoire dans l'aperçu.
+
+- **Contenu** : après l'import d'un partage, les bibliothèques ouvertes se redessinent ; après une duplication, le menu de l'écran aussi ; « Dupliquer vers mes documents » devient « Dupliquer vers ce trimestre ».
+- **Bancs** : Vitest 14 857 / 14 857. WebKit Linux (GitHub, run 50908904355) : 35 rouges hors de `playwright-baseline-linux.json` après la reprise d'un morceau, tous déjà rouges sur `main` (1.280.1 ou 1.282.0) ; détail en commentaire de la demande 189. La base Linux est en retard, non touchée.
+- **En ligne** : Netlify `6b29c116507bd5f4c263fae5`, production, `commit_ref` `c2a8ac456`. Fichiers servis non comparés (hôte fermé à la session).
+- **Complexité** (depuis la 1.282.0, avec le correctif ci-dessous) : fichiers de plus de 1 000 lignes 53, Δ 0 (Δ de leurs lignes non mesuré) ; Δ 0 au-dessus de 15 ; Δ 0 au-dessus de 30 ; Δ 0 de la somme.
+- **À la suite, 1.282.2 (demande 191, accord de Grégoire à 19 h 30, sans ligne aux Nouvelles)** : l'avis de doublon ne vise plus la paire que fait « Utiliser dans ce trimestre » (`reunirSources`, `js/identite-item.js`).
+- **Reste** : #1160 (une grille retirée du trimestre, sans exemplaire en bibliothèque, devient introuvable).
+
+---
+
 ## 21 DÉC. 2026, 11 H 40 (Claude Code) : **1.282.0 SUR `main` ET EN LIGNE (DEMANDES 182 ET 183)** — verdict WebKit complet du Mac VERT sur `3a23ea979`, reparti de zéro deux fois
 
 Mandat : `plans de travail/MANDAT-2026-12-21-assemblage-1.282.0.md` (accord de Grégoire : « oui, mets en ligne », fil du projet, 21 déc. 11 h 24, après le feu vert du 20 déc. 21 h 29). **Aucun travail en avance : `assemblage/1.282.0-2026-12-21` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-21-assemblage-1.282.0.md` (balayage, règle 18, verdict, puis le FINAL en fin de fichier).
