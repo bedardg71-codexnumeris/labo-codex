@@ -140,3 +140,60 @@ describe('les voisins du même défaut', () => {
         expect(lu(o, 'T_ORPHELIN', fige)).toMatchObject({ categorie: 'Catégorie figée', idCategorie: 'cat_autre' });
     });
 });
+
+// 22 déc. 2026 — décision de Grégoire (« Oui ») : un ancien tampon sans phrase lit celle du tampon fourni qui porte le
+// même nom. Capture du 22 déc. : « Signalement · 5 · À réviser », le dessin, aucune phrase.
+// CONTRE-ÉPREUVE : sur main 7781fa7, les trois premiers essais rougissent (phrase vide).
+describe('un ancien tampon sans phrase lit celle du fourni du même nom', () => {
+    const PHRASE_FOURNIE = 'Erreur de français à réviser mais non comptabilisée.';
+    const ancien = (plus) => {
+        const stock = structuredClone(STOCK);
+        stock.personnalisationObservations = { T_ORPHELIN: { nom: 'À réviser', imageBase64: DESSIN } };
+        stock.tamponsRetires.T_ORPHELIN.nom = 'À réviser';
+        delete stock.retroactionsObservations;
+        return Object.assign(stock, plus || {});
+    };
+
+    it('sans définition et sans phrase : la phrase du fourni « À réviser »', () => {
+        const { o, ecritures } = poste(ancien());
+        expect(lu(o, 'T_ORPHELIN')).toMatchObject({ nom: 'À réviser', texte: PHRASE_FOURNIE, categorie: 'Mes signalements' });
+        expect(ecritures).toEqual([]);
+    });
+
+    it('la phrase du fourni a été réglée par l\'enseignant·e : c\'est elle qui est lue', () => {
+        const { o } = poste(ancien({ retroactionsObservations: { 'sig-a-reviser': 'Ma phrase à moi.' } }));
+        expect(lu(o, 'T_ORPHELIN').texte).toBe('Ma phrase à moi.');
+    });
+
+    it('copie déjà figée avec une phrase vide : la phrase du fourni aussi', () => {
+        const { o } = poste(ancien());
+        const fige = { date: '2026-12-20T00:00:00.000Z', tampons: { T_ORPHELIN: { nom: 'À réviser', phrase: '', categorie: 'autres', image: DESSIN } } };
+        expect(lu(o, 'T_ORPHELIN', fige).texte).toBe(PHRASE_FOURNIE);
+    });
+
+    it('il a sa phrase : elle reste (du moment, ou figée)', () => {
+        const { o } = poste(ancien({ retroactionsObservations: { T_ORPHELIN: 'Sa phrase.' } }));
+        expect(lu(o, 'T_ORPHELIN').texte).toBe('Sa phrase.');
+        const fige = { date: '2026-12-20T00:00:00.000Z', tampons: { T_ORPHELIN: { nom: 'À réviser', phrase: 'Phrase figée.', categorie: 'autres', image: DESSIN } } };
+        expect(lu(o, 'T_ORPHELIN', fige).texte).toBe('Phrase figée.');
+    });
+
+    it('aucun fourni de ce nom : la phrase reste vide', () => {
+        const stock = ancien();
+        stock.personnalisationObservations.T_ORPHELIN.nom = 'Geste sans jumeau';
+        const { o } = poste(stock);
+        expect(lu(o, 'T_ORPHELIN').texte).toBe('');
+    });
+
+    it('un tampon à soi DANS LA PALETTE, phrase vide : elle reste vide (c\'est un choix)', () => {
+        const { o } = poste({ _migration_tampons_stock_1280: true, categoriesPerso: [{ id: 'cat_moi', nom: 'Mes gestes' }],
+            tamponsPersonnalises: [{ id: 'T_PALETTE', nom: 'À réviser', categorie: 'cat_moi' }],
+            personnalisationObservations: { T_PALETTE: { nom: 'À réviser', imageBase64: DESSIN } } });
+        expect(lu(o, 'T_PALETTE').texte).toBe('');
+    });
+
+    it('un fourni dont la phrase a été vidée la garde vide', () => {
+        const { o } = poste({ _migration_tampons_stock_1280: true, retroactionsObservations: { 'sig-a-reviser': '' } });
+        expect(lu(o, 'sig-a-reviser').texte).toBe('');
+    });
+});

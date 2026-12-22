@@ -598,6 +598,23 @@
         return RETROACTIONS_OBSERVATIONS_DEFAUT[id] || '';
     }
 
+    /**
+     * 22 déc. 2026 (décision de Grégoire, « Oui ») : UN ANCIEN TAMPON SANS PHRASE LIT CELLE DU TAMPON FOURNI QUI PORTE
+     * LE MÊME NOM. « Ancien » : un tampon à soi qui n'est plus dans la palette (retiré, retrouvé, ou sans définition).
+     * Un tampon de la palette dont la phrase est vide la garde vide (c'est un choix), un fourni aussi. Lecture seule.
+     * @param {string} id
+     * @param {string} nom - le nom sous lequel le tampon est lu (figé, ou du moment)
+     * @param {string} phrase - sa propre phrase (figée, ou du moment)
+     */
+    function _phraseLue(id, nom, phrase) {
+        const propre = (phrase == null) ? '' : String(phrase);
+        if (propre.trim() || _tamponASoiEnPalette(id)) return propre;
+        const nomCherche = _texteGarde(nom).toLocaleLowerCase('fr');
+        if (!nomCherche || _defautsAutocollants.some(a => a.id === id)) return propre;
+        const fourni = _defautsAutocollants.find(a => a.categorie !== 'jeton' && _texteGarde(a.nom).toLocaleLowerCase('fr') === nomCherche);
+        return fourni ? _phraseDuMoment(fourni.id) : propre;
+    }
+
     /** Ce qu'un tampon est MAINTENANT, sous la forme d'une entrée figée ; null pour un jeton ou un tampon inconnu. */
     function _definitionDuMoment(id) {
         const livre = _defautsAutocollants.find(a => a.id === id);
@@ -609,7 +626,7 @@
         const image = pers.imageBase64 || source.fichier || (livre ? '' : _dessinPerdu1166(id));
         if (!nom && !image) return null;   // plus rien de lui sur ce poste
         const lue = _categorieLueParLEleve(source, id);
-        const entree = { nom: nom || id, phrase: _phraseDuMoment(id), categorie: lue.categorie,
+        const entree = { nom: nom || id, phrase: _phraseLue(id, nom, _phraseDuMoment(id)), categorie: lue.categorie,
             nomCategorie: _nomDeCategorieDuMoment(lue.categorie, lue.nomGarde), image: image };
         const teinte = obtenirCouleursCategories()[lue.categorie];
         if (pers.emoji) entree.emoji = true;
@@ -2019,7 +2036,7 @@
         }
         if (nomCategorie && !nomsCategoriesFigees[cat]) nomsCategoriesFigees[cat] = nomCategorie;
         (parCategorie[cat] = parCategorie[cat] || []).push({
-            id: id, nom: fg.nom || id, texte: (fg.phrase == null) ? '' : String(fg.phrase), nombre: nombre
+            id: id, nom: fg.nom || id, texte: _phraseLue(id, fg.nom, fg.phrase), nombre: nombre
         });
         return true;
     }
@@ -2067,11 +2084,11 @@
             const lu = def || _sourceDUnTamponASoi(id);
             const cat = lu.categorie;
             if (!def && lu.nomCategorie && !nomsCategoriesGardees[cat]) nomsCategoriesGardees[cat] = lu.nomCategorie;
-            const nomPerso = persObs[id] && persObs[id].nom;
+            const nomLu = (persObs[id] && persObs[id].nom) || lu.nom || id;
             (parCategorie[cat] = parCategorie[cat] || []).push({
                 id: id,
-                nom: nomPerso || lu.nom || id,
-                texte: texteDe(id),
+                nom: nomLu,
+                texte: _phraseLue(id, nomLu, texteDe(id)),
                 nombre: nombre
             });
         });
