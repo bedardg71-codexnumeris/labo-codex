@@ -123,6 +123,32 @@ test('le profil, section « Cibles » : la note et son récit, puis chaque cible
     await expect(page.locator('.pc-recit')).not.toContainText(ZERO_POURCENT);   // (l'aide, elle, dit la règle : « 0 % à l'arrêt des notes »)
 });
 
+test('le profil (22 déc. 2026) : sous « Pas encore de note. », la note provisoire du tableau, visible et plus pâle ; aucune cible évaluée, aucune ligne', async ({ page }) => {
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    await installer(page);
+    // Yan : « Acquis » (75) sur Analyser, une remarque sans niveau sur Structurer, rien sur la terminale.
+    await page.evaluate((da) => { window.afficherSection('suivi'); window.afficherProfilComplet(da); }, YAN);
+    await page.locator('[data-action="changerSectionProfil"][data-param="cibles"]').click();
+    await expect(page.locator('.pc-note-valeur')).toHaveText('Pas encore de note.');
+    const provisoire = page.locator('.pc-note-valeur + .pc-note-provisoire');
+    await expect(provisoire).toBeVisible();
+    await expect(provisoire).toHaveText('Provisoire : 75 % sur 1 cible de 3');   // les mots du tableau (8 déc.), la même phrase
+    const tailles = await page.evaluate(() => ['.pc-note-valeur', '.pc-note-provisoire'].map((s) => parseFloat(getComputedStyle(document.querySelector(s)).fontSize)));
+    expect(tailles[1]).toBeLessThan(tailles[0]);
+    if (process.env.CAPTURE_PROVISOIRE) await page.locator('.pc-note').screenshot({ path: process.env.CAPTURE_PROVISOIRE });
+    // Léa : aucune cible évaluée, aucune ligne. Zoé : une note, aucune ligne non plus.
+    await page.evaluate((da) => window.afficherProfilComplet(da), LEA);
+    await page.locator('[data-action="changerSectionProfil"][data-param="cibles"]').click();
+    await expect(page.locator('.pc-note-valeur')).toHaveText('Pas encore de note.');
+    await expect(page.locator('.pc-note-provisoire')).toHaveCount(0);
+    await page.evaluate((da) => window.afficherProfilComplet(da), ZOE);
+    await page.locator('[data-action="changerSectionProfil"][data-param="cibles"]').click();
+    await expect(page.locator('.pc-note-valeur')).toHaveText('Note actuelle 56,3 %');
+    await expect(page.locator('.pc-note-provisoire')).toHaveCount(0);
+    expect(erreurs).toEqual([]);
+});
+
 test('les lecteurs : la liste écrit « — » (jamais « 0 % »), l\'export dit « non constructible » et sa cause', async ({ page }) => {
     await installer(page);
     const r = await page.evaluate(({ T }) => {
