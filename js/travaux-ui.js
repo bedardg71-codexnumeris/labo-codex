@@ -3928,8 +3928,6 @@
         afficherImport();
 
         alert(`Import terminé : ${resultat.importes} ${window.pluriel(resultat.importes, 'fichier', 'fichiers')} ${window.pluriel(resultat.importes, 'importé', 'importés')}, ${resultat.erreurs} ${window.pluriel(resultat.erreurs, 'erreur', 'erreurs')}`);
-        // Vue de captation (21 déc. 2026) : l'importation finie, on revient à la vue, groupe gardé. Hors de la vue : rien.
-        if (window.VueCaptation) window.VueCaptation.apresImport();
     }
 
     /**

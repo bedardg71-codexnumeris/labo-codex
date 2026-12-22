@@ -471,26 +471,6 @@
         if (suivant) _donnerLeFocus(e.currentTarget, suivant);
     }
 
-    /**
-     * « Observer » sans le tableau derrière (vue de captation, 21 déc. 2026) : le contexte du tableau, lu à l'instant, et
-     * la même porte que le geste `data-tc="observer"`. Quand le tableau serait vide (aucune cible, aucun·e étudiant·e…),
-     * le bouton du tableau n'existe pas : ici, une fenêtre dit le mot du tableau, tel quel.
-     * @param {HTMLElement} [retour] - le bouton touché (le focus y revient à la fermeture)
-     * @returns {HTMLElement|null} la fenêtre d'Observer, ou null
-     */
-    function observer(retour) {
-        if (!window.ObservationCibles || !window.TableauNotation) return null;
-        const base = window.TableauNotation.construireContexte();
-        if (!base || base.etat !== 'cibles') return null;
-        const ctx = completerContexte(base);
-        if (ctx.vide) {
-            const dialogues = window.uiDialogues;
-            if (dialogues && typeof dialogues.informer === 'function') dialogues.informer({ titre: MOTS.observer, message: ctx.vide });
-            return null;
-        }
-        return window.ObservationCibles.ouvrir(ctx, (retour && typeof retour.focus === 'function') ? retour : null);
-    }
-
     function _rerendre(focus) {
         _focusApres = focus || null;
         if (window.TableauNotation && typeof window.TableauNotation.rafraichirSiAffiche === 'function') window.TableauNotation.rafraichirSiAffiche();
@@ -1232,7 +1212,6 @@
         lireCoches: _lireCoches,
         basculerCoche: _basculerCoche,
         rerendre: _rerendre,
-        observer,
         ouvrirInscription,
         ouvrirInscriptionSimple,   // vue simple (21 nov. 2026)
         notesDuGroupe,             // vue simple, écran « Note finale »

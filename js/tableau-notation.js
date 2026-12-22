@@ -1515,7 +1515,6 @@
         oublierLeDernierGeste, // vue simple : un geste hors des cases (points, colonne, réglage) vide la mémoire d'« Annuler »
         normeDeLEleve,         // le profil et le PDF : la norme du tableau pour une personne (11 nov. 2026)
         MOTS,                  // vue simple : les mots validés, repris tels quels (gelés)
-        construireContexte,    // vue de captation (21 déc. 2026) : « Observer » sans le tableau derrière (`TableauCibles.observer`)
         construireHTML,        // exposés pour le banc (tests/unit/tableau-notation-1.test.js)
         phraseRegleStd, phraseDuGesteEnPoints,
         couleurSure

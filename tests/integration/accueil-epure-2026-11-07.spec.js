@@ -190,6 +190,7 @@ test('huit outils : deux rangées de quatre à 1180, deux colonnes à 390 ; icô
 
 const DESTINATIONS = [
     ['Préparer mon cours', 'conception-carte'],
+    ['Voir mes listes', 'calendrier-trimestre'],
     ['Importer des travaux', 'evaluations-importer'],
     ['Annoter et évaluer', 'evaluations-annoter'],
     ['Observer mon groupe', 'suivi-groupe'],
@@ -200,15 +201,8 @@ const DESTINATIONS = [
 test('chaque outil mène où il le dit', async ({ page }) => {
     test.setTimeout(90000);
     await ouvrirAccueilVide(page, 1180);
-    // ↻ 21 déc. 2026 (Grégoire) : dès qu'un groupe existe, la carte « Captation » prend la place de « Listes » (jugée par
-    // vue-de-captation.spec.js). « Voir mes listes » se juge donc ici, AVANT la démo, sur l'application sans groupe.
-    await page.locator('.auj-outil button', { hasText: 'Voir mes listes' }).click();
-    await page.waitForFunction(() => { const el = document.getElementById('calendrier-trimestre'); return el && el.classList.contains('active'); }, null, { timeout: 5000 });
     await page.evaluate(() => window.activerModeDemo());
     await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true, null, { timeout: 30000 });
-    await page.evaluate(() => { window.afficherSection('accueil'); window.afficherAccueil(); });
-    await expect(page.locator('.auj-outil button', { hasText: 'Voir mes listes' })).toHaveCount(0);
-    await expect(page.locator('.auj-outil button', { hasText: 'Ouvrir la captation' })).toHaveCount(1);
     for (const [bouton, sousSection] of DESTINATIONS) {
         await page.evaluate(() => { window.afficherSection('accueil'); window.afficherAccueil(); });
         await page.locator('.auj-outil button', { hasText: bouton }).click();
