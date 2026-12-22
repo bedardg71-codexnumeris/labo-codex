@@ -15,7 +15,7 @@ Accord de Grégoire : carte « Préparer la 1.282.1 », ligne des Nouvelles vali
 - **Bancs** : Vitest 14 857 / 14 857. WebKit Linux (GitHub, run 50908904355) : 35 rouges hors de `playwright-baseline-linux.json` après la reprise d'un morceau, tous déjà rouges sur `main` (1.280.1 ou 1.282.0) ; détail en commentaire de la demande 189. La base Linux est en retard, non touchée.
 - **En ligne** : Netlify `6b29c116507bd5f4c263fae5`, production, `commit_ref` `c2a8ac456`. Fichiers servis non comparés (hôte fermé à la session).
 - **Complexité** (depuis la 1.282.0, avec le correctif ci-dessous) : fichiers de plus de 1 000 lignes 53, Δ 0 (Δ de leurs lignes non mesuré) ; Δ 0 au-dessus de 15 ; Δ 0 au-dessus de 30 ; Δ 0 de la somme.
-- **À la suite, dans une demande à part** : l'avis de doublon ne vise plus la paire que fait « Utiliser dans ce trimestre » (`reunirSources`, `js/identite-item.js`).
+- **À la suite, 1.282.2 (demande 191, accord de Grégoire à 19 h 30, sans ligne aux Nouvelles)** : l'avis de doublon ne vise plus la paire que fait « Utiliser dans ce trimestre » (`reunirSources`, `js/identite-item.js`).
 - **Reste** : #1160 (une grille retirée du trimestre, sans exemplaire en bibliothèque, devient introuvable).
 
 ---
