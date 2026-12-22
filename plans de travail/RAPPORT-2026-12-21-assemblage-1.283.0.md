@@ -114,3 +114,46 @@ Sous WebKit, un à un, **sans reprise** (`--retries=0`), les bancs dont le nom c
 Non rejoués sur ce sommet : les 82 bancs du § 3 (joués sur `2008226`) et `vue-de-captation` (joué sur `905b055`) ; la réunion de la 1.282.2 ne touche aucun de leurs fichiers hors des quatre points de version et des jetons. Le verdict complet les rejoue tous.
 
 **État pour le verdict : PRÊT.** Le § 5 disait « pas prêt » ; ce n'est plus le cas. Sommet de lancement : le commit de ce complément (le rapport seul s'ajoute à `a6a3e25`). **Le Mac est prêt à redémarrer pour le verdict.** À surveiller : `temoin-enregistrement-lot-b` (§ 3).
+
+## 7. Verdict complet sous WebKit (21 déc., 20 h 45 à 23 h 51) : VERT
+
+Mac redémarré par Grégoire à 20 h 44. Ouverture : `node` v24.18.0, `origin/main` = `1557c2fa0` (ancêtre de la branche), sommet `de1560bcf`, secteur, mémoire libre 89 %, `npm ci` refait. Charge à 100 au sortir du redémarrage : attente de 3 minutes avant le premier passage.
+
+**Jeton vert sur `beb6ec65a` : 2 307 essais en 20 morceaux joués par demies (40 passages, un à la fois, au premier plan, sous `caffeinate -i`) : 2 255 verts, 31 au second essai, 21 rouges, tous à la base, aucun neuf ; 68 sautés ; aucun banc non joué. 158 minutes de bancs.** Jugement gardé : `~/Library/Caches/labo-codex-verdict/assemblage-1.283.0/jugement.txt`, jeton `jeton-beb6ec65a.json`.
+
+### Cas 1 de la règle 18 — `registre-longitudinal-915` R5 (#1361), commit `beb6ec65a`
+
+Premier départ sur `de1560bcf` : 1a et 1b verts, puis au 2a « R5 · lot 4 — le dossier déplié… » (768 px, trimestre actif archivé) rouge à l'essai et à la reprise. Ligne 424 : après le dépliage de la première tuile, la tuile voisine est lue 1 px plus haut (« y » 1297 attendu, 1296 reçu ; positions arrondies par le banc). Absent de la base. Banc seul, sans reprise :
+
+| Arbre | Rouges |
+|---|---|
+| assemblage (`de1560bcf`) | 9 sur 9 |
+| `origin/main` (`1557c2fa0`, 1.282.2) | 7 sur 9 |
+| `67cbc6ff5` (main d'avant la 1.282.0) | 4 sur 4 |
+
+Aussi rouge sur `main`, à un taux comparable ; aucun fichier du suivi longitudinal n'est dans les lots ; aucun sens fixé par Grégoire n'est touché. Entré à `echecsIntermittents` (`_note20261221d`), fiche #1361 au BACKLOG, sans code. **Ce que je ne sais pas :** pourquoi ce même essai était vert aux verdicts de la 1.282.0 le matin du 21 et rouge le soir sur le même code (`67cbc6ff5`). Au 2a du second départ, il est passé vert au second essai.
+
+Le commit a changé le sommet : le verdict est reparti de zéro sur `beb6ec65a` (trois passages rejoués, 13 minutes), les demi-morceaux jamais vus d'abord.
+
+### Les 21 rouges, tous à `echecsConnus`
+
+`pied-de-page-et-assistance` (4), `je-regarde-commentaires` (2), `je-regarde-lire-ta-classe` (2), `je-regarde-recevoir` (2), `nous-faisons-recevoir` (2), et un chacun : `accueil-epure` (pied de page), `aide-lot-2c-bis-1152`, `demo-deja-ouverte-troisieme-groupe`, `groupe-nomme-son-cours-872b`, `lot-a-anonymisation-enregistre`, `palette-evaluation-compacte`, `parcours-8-commentaires`, `perspective-coins`, `profil-942-lecon-manquee`. Un essai de la base est vert cette fois (« réparé » selon le juge, non retiré) : `carte-aide-materiel` I1.
+
+### Les 31 verts au second essai (ne bloquent pas, #534)
+
+7 sont à la base, 24 n'y sont pas. Parmi ces 24, à retenir :
+
+- **`temoin-enregistrement-lot-b`** (le banc à surveiller) : « placement 360 px, clair », rouge au premier essai sur une égalité de mesures (pas le message « ResizeObserver loop » du balayage), vert au second. Deuxième occurrence de la soirée sur ce banc, à deux tailles différentes : pas rouge deux fois, donc pas un cas 1 ; à mesurer seul un autre jour.
+- **`entree-demo-2026-11-30`** : ses quatre essais rouges au premier essai, même erreur (`.parcours-bulle-titre` absent quand le banc le lit), tous verts au second. Banc que les lots ne touchent pas ; non mesuré sur `main`.
+- **`nous-faisons-evaluer-ce-qui-existe-1273`** (1b) : vert au second essai après un passage long (638 s pour le demi-morceau, contre 330 s au premier départ).
+- Les autres, un essai chacun : `aide-exporter-archiver-893`, `carte-aide-materiel` I4, `deux-temps-modelisation`, `evaluer-868-avec-ou-sans-copie`, `exports-2026-12-01`, `lot-i-bis-la-case-ouvre-un-codex`, `ortho-menu-vue-orthopedagogie`, `palette-evaluation-un-defilement-1214`, `palette-retroaction-compacte`, `parcours-5-monter-ton-cours`, `parcours-fleches`, `parcours-je-regarde`, `presences-lot-d-enregistrement`, `renommer-pratique-bibliotheque`, `t3-retirer-les-copies-du-demo`, `tableau-de-notation-1`, `tableau-notation-note-chiffree-2026-12-20`, `texte-troue-reperes-enonces`.
+
+Aucun banc des lots de la 1.283.0 (`hors-ligne-lot-1-*`, `skill-pratique-notation`, `vue-de-captation`, `vue-simple*`, `etats-vides-preparer-copies`, `comptes-erreurs-stock-1142`, `partage-import-rendu`, `bibliotheque-deux-colonnes-*`) n'est rouge ni instable.
+
+### Mémoire
+
+89 % au départ, 80 % à la fin. Un creux à 66 % après le 2b (`nous-faisons-recevoir`, compresseur à 3,3 Go), remonté à 82 % au passage suivant sans rien faire ; la garde de 60 % n'a jamais été atteinte. `mediaanalysisd` (analyse de la photothèque) travaillait après le redémarrage.
+
+### État
+
+Branche d'assemblage : `beb6ec65a` (base et BACKLOG) + ce rapport. Arbre témoin `../labo-codex-1.283.0-temoin-main` (détaché sur `1557c2fa0`, `node_modules` en lien), à retirer.
