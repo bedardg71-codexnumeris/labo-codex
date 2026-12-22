@@ -1,6 +1,6 @@
 # Relevé par cible : les mots affichés (22 déc. 2026)
 
-Les mots que lit l’élève (R1 à R16) sont approuvés par Grégoire, 22 déc. 2026, 15 h 11 (Toronto) ; « atteint ou dépassé » (R6) lui est montré de nouveau avant le verdict. Les mots que lit l’enseignant·e partent tels quels (PROTOCOLE, règle 13). Chaque ligne dit où le mot vit dans le code.
+Les mots que lit l’élève (R1 à R16) sont approuvés par Grégoire, 22 déc. 2026, 15 h 11 (Toronto) ; « atteint ou dépassé » (R6), 15 h 19. Les mots que lit l’enseignant·e partent tels quels (PROTOCOLE, règle 13). Chaque ligne dit où le mot vit dans le code.
 
 ## Ce que l'élève lit (le relevé, `js/pratiques/releve-cibles.js`, `MOTS`)
 

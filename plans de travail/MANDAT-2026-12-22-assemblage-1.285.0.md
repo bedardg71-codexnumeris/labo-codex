@@ -27,6 +27,7 @@ Conflits : balises d'index.html (jetons et commentaires) et une attente du banc 
    (a) PR 206 touche au CALCUL de la note en « Par standards » : un rouge sur une note, un niveau retenu ou une cible est un arrêt, jamais un cas 2 (règle 18).
    (b) `releve-par-cible` n'a tourné que sous Chromium et WebKit Linux : téléchargement du PDF et du .zip à voir ici pour la première fois sous WebKit macOS.
    (c) Rouges connus : `echecsConnus` et `echecsIntermittents` de scripts/playwright-baseline.json. Un autre rouge se rejoue sur `main` avant de conclure (rouge aussi sur main = base ou intermittent, règle 18 ; vert sur main = arrêt, rapport).
+   (d) `parcours-5-monter-ton-cours` (« les sept étapes ») et les autres parcours qui passent par `mettreLeCadreEnPlace` (tests/integration/harness/classe-de-banc.js) rougissent par moments sous WebKit Linux, sur `main` aussi (« 3 sur 8 » au lieu de « 4 sur 8 »). Rouge au verdict : cinq fois de chaque côté, sans reprise, avant de conclure.
    Tout vert ou expliqué : ajoute le rapport et passe à l'étape 4 dans la même session, sans redémarrage. Rapport poussé AVANT le verdict, puis plus aucun commit jusqu'au jeton.
 
 4. Verdict complet sous WebKit (`pas.sh` ; un demi-morceau coupé par le chien de garde se rejoue par la commande directe `node verdict-pas-a-pas.mjs <racine> jouer <morceau> 20 <a|b>`), sous `caffeinate -i`, une seule suite à la fois, AU PREMIER PLAN. Mémoire libre sous la garde : pousse le rapport et arrête-toi en le disant. Délégation : règle 18.
@@ -40,10 +41,18 @@ Conflits : balises d'index.html (jetons et commentaires) et une attente du banc 
 
 Mise en ligne : OUI, si le verdict est vert. 22 déc. 2026, 14 h 45 (Toronto), Grégoire : « oui aux trois. lance l'assemblage, vert feu pour la mise en ligne ». Le feu vert est lu comme valant pour un verdict vert ; un rouge inexpliqué arrête tout.
 
-Nouvelles validées (22 déc., 15 h 02). Mots du relevé lus par l’élève approuvés (15 h 11) ; « atteint ou dépassé au moins deux fois » reste à confirmer avant le verdict.
+Nouvelles validées (22 déc., 15 h 02). Mots du relevé lus par l’élève approuvés (15 h 11), dont « atteint ou dépassé au moins deux fois » (15 h 19). Aucun mot n’attend plus.
 
 ## Restent hors du verdict (gestes de Grégoire)
 
 - Allure du PDF du relevé dans Aperçu et à l'impression ; où Safari range le .zip et s'il s'ouvre.
 - Relevé (PDF et .zip) sur l'iPad ; phrase des tampons dans le PDF sur l'iPad, une fois la version en ligne. Jamais son codex dans un aperçu Netlify.
 - Firefox réel : où paraît la demande de stockage, si elle revient à chaque visite.
+
+## Balayage large, WebKit Linux sur GitHub (22 déc., indice, pas un verdict)
+
+Passage 51155853091 sur 7c1c271aa : 2 347 essais, 2 269 verts, 19 au second essai, 59 rouges, comparés au passage 51145373661 de `main` (1.284.0). Douze rouges absents de celui de `main`, rejoués des deux côtés dans le nuage, sans reprise :
+- rouges aussi sur `main` : `codex-de-depart` (2), `grilles-sous-criteres-condense`, `lot4-gabarit-algo-cartes`, `parcours-2-ma-classe` (3), `par-standards-lots-3-4` (la fenêtre d'une case, la fiche) ;
+- `par-standards-lots-3-4`, la note provisoire au profil (essai neuf, PR 209) : même cause que ses voisins, le rappel de sauvegarde ouvert par-dessus le clic sur une machine lente. Banc corrigé (rappels éteints), aucun fichier servi changé ;
+- `evaluation-lot-2026-11-27`, « Balance des blancs » : vert au rejeu ;
+- `parcours-5-monter-ton-cours` : 3 rouges sur 4 sur la branche (GitHub compris), 1 sur 6 sur `main`, même échec (« 3 sur 8 ») à la même étape commune du harnais, la mise en place du Cadre. Aucun fichier des lots ne touche ce Cadre. Course du banc (inférence) ; voir (d).

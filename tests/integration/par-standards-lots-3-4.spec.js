@@ -35,6 +35,7 @@ async function installer(page, { configuration = {}, terminale = true, inscripti
     await page.goto(indexHtml);
     await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.TableauCibles && window.NoteCibles && window.ProfilCibles, null, { timeout: 20000 });
     await page.evaluate(({ T, GC, ZOE, YAN, LEA, niveaux, configuration, terminale, inscriptions }) => {
+        if (window.backupReminder) window.backupReminder.desactiverRappels();   // sur une machine lente, le rappel de sauvegarde s'ouvre par-dessus le clic (22 déc. 2026)
         // security-ok: fixtures littérales du banc, aucune source externe.
         const coursId = 'cours-cib34';
         const echelle = { id: 'ECH_CIB34', nom: 'Échelle fictive', niveaux };
