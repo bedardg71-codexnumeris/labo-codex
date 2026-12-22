@@ -316,6 +316,8 @@ test('« Supprimer définitivement » : l’exemplaire de la bibliothèque reste
     await rangee(page, 'bibliotheque', DEUX).locator('.biblio2-passage').click();
     await expect(rangee(page, 'trimestre', DEUX)).toHaveCount(1);
     const ramenee = await page.evaluate(() => (db.getSync(cle('grillesTemplates'), []) || []).find(g => g.idOriginal === 'GRILLE_BANC_DEUX'));
+    // 21 déc. 2026 (Grégoire) : cette paire n'est pas un doublon. BREAK-TEST : `sources.has(id)` retiré de `reunirSources` → ROUGE.
+    await expect(page.locator('#modalBibliothequeGrilles .biblio-doublons')).toHaveCount(0);
     expect(ramenee, 'la grille est revenue dans ce trimestre').toBeTruthy();
     expect(ramenee.id).not.toBe('GRILLE_BANC_DEUX');
     await expect(rangee(page, 'trimestre', DEUX).locator('.biblio2-etat')).toHaveText('✓ Aussi dans ta bibliothèque');
