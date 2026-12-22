@@ -124,7 +124,7 @@ const pdfDe = (page) => page.evaluate(() => {
     const fb = window.syntheseRetroactionData.construireFeedback(ev, { id: 'F705' }, null);
     const html = window.syntheseRetroactionRendu.rendreSyntheseHTML(fb);
     return { incomplete: fb.portee.incomplete, couverte: fb.portee.ponderationCouverte, grille: fb.portee.ponderationGrille,
-        conclut: html.includes('Niveau général · Maîtrisé'), refuse: html.includes('n’a pas de niveau général'), nommeSources: html.includes('Sources') };
+        conclut: html.includes('Niveau général · Maîtrisé'), refuse: html.includes('n’a pas de note ni de niveau général'), nommeSources: html.includes('Sources') };
 });
 
 test('#705 · une évaluation d\'AVANT l\'ajout d\'un critère : son PDF conclut, et la copie ouverte le signale à l\'enseignant·e', async ({ page }) => {

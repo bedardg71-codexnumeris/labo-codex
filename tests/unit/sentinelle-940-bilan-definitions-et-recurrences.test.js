@@ -269,7 +269,7 @@ describe('#940 · « Points récurrents » : ce qui revient d\'une copie à l\'a
         expect(pdf.recurrents).toEqual(['Langue : prioritaire depuis 2 productions']);
     });
 
-    it('les tampons de la copie ont quitté « Points récurrents » (ils sont dans « Commentaires ciblés »)', () => {
+    it('les tampons de la copie ont quitté « Points récurrents » (ils sont dans « Observations »)', () => {
         const { pdf } = lesDeux({ Rigueur: 'I' }, []);
         expect(pdf.bilan.recurrents).not.toHaveProperty('tampons');
         expect(source('js/synthese-retroaction-rendu.js')).not.toContain('recurrents.tampons');

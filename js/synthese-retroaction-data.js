@@ -1091,7 +1091,7 @@
     function construireRecurrents(evaluation, echelle, evalPrecedente, historique, stats, grille, aTravailler) {
         // #940 — ce qui revient D'UNE COPIE À L'AUTRE. Les tampons de la copie en sont
         // sortis (décision de Grégoire, 24 sept. 2026) : ils sont en entier dans
-        // « Commentaires ciblés », et leur répétition tronquée à 80 caractères est partie.
+        // « Observations », et leur répétition tronquée à 80 caractères est partie.
         const recurrences = lignesRecurrentes(aTravailler.defis.concat(aTravailler.signales),
             historique, evaluation.echelleId, lecteurZone, null, evaluation);
         const francais = construireFrancaisResume(stats, grille, evaluation);
