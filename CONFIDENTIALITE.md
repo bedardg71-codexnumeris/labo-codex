@@ -136,7 +136,7 @@ C'est aussi par elle que vous passez d'un appareil à l'autre : vous exportez su
 
 ### L'effacement est à votre main
 
-Réglages → Données → *Réinitialiser toutes les données*. L'application demande deux confirmations, puis vous fait écrire « EFFACER » en toutes lettres. Tout part : élèves, notes, travaux, configurations.
+Réglages → Données → *Réinitialiser toutes les données*. L'application écrit d'abord un codex à part, demande deux confirmations, puis vous fait écrire « EFFACER » en toutes lettres. Vos données partent : élèves, notes, travaux, configurations. Pour ne rien laisser dans le navigateur d'un appareil que vous cédez, utilisez plutôt *Effacer Luciole de cet appareil*.
 
 C'est irréversible, et c'est la contrepartie heureuse du modèle : vous n'avez personne à qui demander, aucun formulaire de suppression à remplir, aucun délai de traitement. Vous effacez, c'est effacé, pour de bon.
 
