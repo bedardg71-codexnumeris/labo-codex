@@ -86,7 +86,7 @@ describe('hors ligne, lot 1 · le câblage (sentinelles statiques)', () => {
         const question = position(c, 'await _questionDeVersionAvantDOuvrir(manifeste, fichierZip);');
         expect(question).toBeGreaterThan(position(c, 'await validerCodex(fichierZip)'));
         expect(question).toBeLessThan(position(c, 'evaluerPrevolStockage('));
-        expect(question).toBeLessThan(position(c, 'navigator.storage.persist()'));
+        expect(question).toBeLessThan(position(c, '_demanderStockagePersistantSansAttendre();'));
         expect(question).toBeLessThan(position(c, '_detecterModeleAnterieur('));
         expect(question).toBeLessThan(position(c, '_quitterLaDemoAvantDEcrire()'));
         expect(question).toBeLessThan(position(c, '_fileHandle = null'));

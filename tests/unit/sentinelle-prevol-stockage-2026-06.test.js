@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerCodex } from './_helpers/charger-codex.js';
@@ -87,9 +87,25 @@ describe('sentinelle · câblage du pré-vol (#334 A)', () => {
         expect(corps).toContain('rouvre l\\\'application dans une fenêtre normale');
     });
 
-    it('chargerCodex revérifie persisted() et demande persist() sur geste utilisateur (D1)', () => {
-        expect(corps).toContain('navigator.storage.persisted()');
-        expect(corps).toContain('navigator.storage.persist()');
+    it('chargerCodex revérifie persisted() et demande persist() sur geste utilisateur (D1), sans l\'attendre', () => {
+        // 22 déc. 2026 : la demande est sortie dans une fonction que chargerCodex appelle sans `await`
+        // (sous Firefox, la promesse de persist() reste en attente tant que l'invite n'a pas de réponse).
+        expect(corps).toContain('_demanderStockagePersistantSansAttendre();');
+        expect(corps).not.toContain('await _demanderStockagePersistantSansAttendre');
+        const d = codex.indexOf('function _demanderStockagePersistantSansAttendre(');
+        const demande = codex.slice(d, codex.indexOf('\n}\n', d));
+        expect(d).toBeGreaterThan(-1);
+        expect(demande).toContain('navigator.storage.persisted()');
+        expect(demande).toContain('navigator.storage.persist()');
+        expect(demande).toContain('persist() refusé');
+        expect(demande).not.toMatch(/\bawait\b/);
+    });
+
+    it('nulle part dans js/ on n\'attend persist() : sa promesse peut ne jamais répondre (Firefox)', () => {
+        const dossier = path.join(racine, 'js');
+        const fautifs = readdirSync(dossier).filter((f) => f.endsWith('.js'))
+            .filter((f) => /await\s+navigator\.storage\.persist\(/.test(readFileSync(path.join(dossier, f), 'utf8')));
+        expect(fautifs).toEqual([]);
     });
 
     it('validerZipSecurite expose tailleDecompressee et validerCodex la propage (_tailleDecompressee)', () => {

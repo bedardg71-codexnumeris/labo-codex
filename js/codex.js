@@ -864,6 +864,32 @@ async function _quitterLaDemoAvantDEcrire() {
 }
 
 /**
+ * Demande le stockage persistant (s'il n'est pas déjà accordé) sans jamais retenir l'appelant.
+ *
+ * Sous Firefox, `navigator.storage.persist()` pose une invite, et sa promesse reste en attente
+ * tant que personne n'y répond (mesuré au banc Firefox 150, 20 déc. 2026). Chrome et Safari
+ * répondent sans invite : pour eux, seul le moment où le journal s'écrit change.
+ * Le refus reste noté au journal, quand la réponse arrive.
+ */
+function _demanderStockagePersistantSansAttendre() {
+    if (!(navigator.storage && navigator.storage.persisted && navigator.storage.persist)) return;
+    try {
+        Promise.resolve(navigator.storage.persisted()).then(function (dejaAccorde) {
+            if (dejaAccorde) return true;
+            return navigator.storage.persist();
+        }).then(function (persistAccorde) {
+            if (!persistAccorde) {
+                console.warn('[Codex] persist() refusé — le stockage reste susceptible d\'éviction.');
+            }
+        }).catch(function (ePersist) {
+            console.warn('[Codex] persisted()/persist() indisponible :', ePersist && ePersist.message);
+        });
+    } catch (ePersist) {
+        console.warn('[Codex] persisted()/persist() indisponible :', ePersist && ePersist.message);
+    }
+}
+
+/**
  * Charge un Codex ZIP dans IndexedDB.
  * @param {File|Blob} fichierZip - Le fichier ZIP à charger
  * @returns {Promise<{manifeste: Object, stats: Object}>}
@@ -919,18 +945,11 @@ async function chargerCodex(fichierZip) {
     // Stockage persistant : revérifier ICI, sur geste utilisateur frais —
     // meilleures chances d'octroi, et c'est le moment où ça compte (l'appel
     // du boot dans travaux-stockage.js ignore son résultat ; D1).
-    if (navigator.storage && navigator.storage.persisted && navigator.storage.persist) {
-        try {
-            if (!(await navigator.storage.persisted())) {
-                var persistAccorde = await navigator.storage.persist();
-                if (!persistAccorde) {
-                    console.warn('[Codex] persist() refusé — le stockage reste susceptible d\'éviction.');
-                }
-            }
-        } catch (ePersist) {
-            console.warn('[Codex] persisted()/persist() indisponible :', ePersist.message);
-        }
-    }
+    // La demande part SANS être attendue (22 déc. 2026) : sous Firefox, persist() pose une
+    // invite et sa promesse reste en attente tant que personne n'y répond ; attendue ici,
+    // elle laissait l'ouverture d'un codex muette, sans message. Le résultat ne sert qu'au
+    // journal : le refus y est toujours noté, quand la réponse arrive.
+    _demanderStockagePersistantSansAttendre();
 
     var estimationStockage = null;
     if (navigator.storage && navigator.storage.estimate) {

@@ -1416,9 +1416,19 @@
                 }
             }
 
-            // Demander le stockage persistant si disponible
+            // Demander le stockage persistant si disponible. La demande part SANS être attendue
+            // (22 déc. 2026) : sous Firefox, persist() pose une invite et sa promesse reste en
+            // attente tant que personne n'y répond ; attendue ici, elle retenait les migrations
+            // et la corbeille, et Annoter comme Évaluer ne trouvaient plus les productions reçues.
+            // Le résultat n'a jamais servi à la suite.
             if (navigator.storage && navigator.storage.persist) {
-                const persistent = await navigator.storage.persist();
+                try {
+                    Promise.resolve(navigator.storage.persist()).catch(function (e) {
+                        console.warn('[Travaux-Stockage] persist() indisponible :', e && e.message);
+                    });
+                } catch (ePersist) {
+                    console.warn('[Travaux-Stockage] persist() indisponible :', ePersist && ePersist.message);
+                }
             }
 
             // Migration blobStatut pour fichiers existants
