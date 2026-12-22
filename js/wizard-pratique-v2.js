@@ -2500,6 +2500,12 @@ function genererSelectGrille(champ) {
 
 /**
  * Crée une grille de critères démo (4 critères de base) et rafraîchit l'affichage
+ *
+ * #1108 (22 déc. 2026) — les quatre critères portent `ponderation: 25`. Ils portaient `poids: 25`, un champ
+ * que rien ne lit : l'évaluation (`calculerPortee`, evaluation-calcul.js) et Grilles de critères ne lisent
+ * que `ponderation`. Une copie évaluée avec cette grille donnait 0 %, sans niveau, sans avertissement.
+ * ⚠ LE STOCK, ASSUMÉ : une « Grille de base » déjà créée garde ses critères « sans pondération » ; elle se
+ * complète à la main dans Conception › Grilles de critères. Rien ne la réécrit d'office.
  */
 function wizardV2CreerGrilleDemo() {
     const grilleDemo = {
@@ -2507,10 +2513,10 @@ function wizardV2CreerGrilleDemo() {
         nom: 'Grille de base',
         description: 'Grille générique créée par l\'assistant. Modifiable dans Conception → Grilles de critères.',
         criteres: [
-            { id: 'c1', nom: 'Compréhension du sujet', description: 'Démontrer une compréhension juste du sujet traité.', poids: 25 },
-            { id: 'c2', nom: 'Qualité de la démarche', description: 'Appliquer une démarche méthodique et rigoureuse.', poids: 25 },
-            { id: 'c3', nom: 'Communication', description: 'Présenter les résultats de façon claire et structurée.', poids: 25 },
-            { id: 'c4', nom: 'Esprit critique', description: 'Porter un regard critique et nuancé sur la production.', poids: 25 }
+            { id: 'c1', nom: 'Compréhension du sujet', description: 'Démontrer une compréhension juste du sujet traité.', ponderation: 25 },
+            { id: 'c2', nom: 'Qualité de la démarche', description: 'Appliquer une démarche méthodique et rigoureuse.', ponderation: 25 },
+            { id: 'c3', nom: 'Communication', description: 'Présenter les résultats de façon claire et structurée.', ponderation: 25 },
+            { id: 'c4', nom: 'Esprit critique', description: 'Porter un regard critique et nuancé sur la production.', ponderation: 25 }
         ],
         dateCreation: new Date().toISOString()
     };
