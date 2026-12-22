@@ -285,9 +285,11 @@
         const reglages = (p && p.reglages) || { action: 'ouvrirReglagesPratique', param: ctx.pratiqueId, libelle: window.TableauNotation.MOTS.reglages };
         // L'écran d'observation (22 nov. 2026) : « Observer », dans les deux vues, par le même composant (observation-cibles.js).
         const observer = window.ObservationCibles ? `<button type="button" class="btn btn-principal" data-tc="observer">${esc(MOTS.observer)}</button>` : '';
-        const gestesSimples = `<div class="tn-gestes">${observer}<button type="button" class="btn btn-secondaire" data-action="exporterSyntheseResultatsCSV">${esc(window.TableauNotation.MOTS.exporter)}</button></div>`;   // le mot du tableau de la vue simple, tel quel
+        // Relevé par cible, lot C (22 déc. 2026) : « Relevés du groupe », dans les deux vues (js/pratiques/releve-cibles.js).
+        const releves = window.ReleveCibles ? `<button type="button" class="btn btn-secondaire" data-action="ReleveCibles.ouvrirGroupe">${esc(window.ReleveCibles.MOTS.gesteGroupe)}</button>` : '';
+        const gestesSimples = `<div class="tn-gestes">${observer}${releves}<button type="button" class="btn btn-secondaire" data-action="exporterSyntheseResultatsCSV">${esc(window.TableauNotation.MOTS.exporter)}</button></div>`;   // le mot du tableau de la vue simple, tel quel
         const gestes = !avecGestes ? '' : (ctx.simple ? gestesSimples
-            : `<div class="tn-gestes">${observer}<button type="button" class="btn btn-secondaire" data-tc="par-production">${esc(MOTS.parProduction)}</button></div>`);
+            : `<div class="tn-gestes">${observer}<button type="button" class="btn btn-secondaire" data-tc="par-production">${esc(MOTS.parProduction)}</button>${releves}</div>`);
         return `<div class="tn-bandeau">
             <div class="tn-pratique">${badge}<span class="tn-pratique-nom">${esc(ctx.pratiqueNom)}</span>
                 <a href="#" class="tn-reglages" data-prevent data-action="${esc(reglages.action)}" data-param="${esc(reglages.param)}">${esc(reglages.libelle || window.TableauNotation.MOTS.reglages)}</a></div>

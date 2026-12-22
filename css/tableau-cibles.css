@@ -1416,3 +1416,126 @@
 .oc-aide-critere {
     margin: 8px 0 0;
 }
+
+/* =========================================================================
+   RELEVÉ PAR CIBLE, LOT C (22 déc. 2026) — le relevé remis à l'élève : la fenêtre de l'enseignant·e et son aperçu
+   (js/pratiques/releve-cibles.js). L'aperçu se lit comme le PDF : une cible par bloc, sans couleur de niveau.
+   ========================================================================= */
+.pc-releve {
+    margin: 0 0 16px 0;
+}
+
+.pc-releve .btn {
+    min-height: 44px;
+}
+
+.rc-fenetre {
+    width: min(760px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+}
+
+.rc-fenetre-titre {
+    margin: 0 0 8px 0;
+}
+
+.rc-champ {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 10px 0;
+}
+
+.rc-champ-nom {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--texte-secondaire);
+}
+
+.rc-commentaire,
+.rc-general-champ {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 56px;
+}
+
+.rc-avis {
+    margin: 8px 0;
+}
+
+.rc-apercu {
+    margin: 12px 0;
+    padding: 16px;
+    border: 1px solid var(--bordure-moyenne);
+    border-radius: var(--radius-moyen);
+    background: var(--surface-element);
+}
+
+.rc-titre {
+    margin: 0 0 4px 0;
+}
+
+.rc-pour {
+    margin: 0 0 8px 0;
+    font-weight: 600;
+}
+
+.rc-intro,
+.rc-general {
+    margin: 0 0 12px 0;
+}
+
+.rc-cible {
+    padding: 12px 0;
+    border-top: 1px solid var(--bordure-moyenne);
+}
+
+.rc-cible-titre {
+    margin: 0 0 4px 0;
+}
+
+.rc-enonce,
+.rc-regle,
+.rc-vide {
+    margin: 0 0 6px 0;
+    font-size: 0.9rem;
+    color: var(--texte-secondaire);
+}
+
+.rc-niveau,
+.rc-note,
+.rc-commentaire-lu {
+    margin: 0 0 4px 0;
+    color: var(--texte-principal);
+}
+
+.rc-sous-titre {
+    margin: 8px 0 2px 0;
+    font-weight: 600;
+}
+
+.rc-liste {
+    margin: 0 0 4px 0;
+    padding-left: 20px;
+}
+
+.rc-annonce {
+    min-height: 1.2em;
+    margin: 8px 0;
+    color: var(--texte-principal);
+}
+
+.rc-gestes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.rc-gestes .btn {
+    min-height: 44px;
+}
+
+.rc-releve { display: block; }
+/* La fenêtre du relevé défile seule, comme celle du tableau. */
+.rc-overlay { overscroll-behavior: contain; }
