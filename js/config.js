@@ -63,7 +63,12 @@ const configurationsOnglets = {
         { id: 'grille-criteres', label: 'Grilles' },
         { id: 'echelle-performance', label: 'Échelles' },
         { id: 'retroactions', label: 'Cartouches' },
-        { id: 'pratiques-notation', label: 'Pratiques' }
+        { id: 'pratiques-notation', label: 'Pratiques' },
+        // « Skills IA » (22 déc. 2026, bibliothèque IA de la 1.284) : la bibliothèque des skills que l'enseignant·e remet
+        // à l'IA de son choix, « centralisé dans une bibliothèque IA unique sous un onglet de Conception ». Autorisation
+        // de toucher cette zone protégée : décision de Grégoire du 21 déc. 2026, 15 h 27 ; nom de l'onglet validé par lui
+        // le 21 déc. à 22 h 29 (plans de travail/CONSIGNE-2026-12-21-bibliotheque-ia.md, décision 5).
+        { id: 'skills-ia', label: 'Skills IA' }
     ],
     'calendrier': [
         { id: 'trimestre', label: 'Trimestre' },

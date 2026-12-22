@@ -60,7 +60,11 @@ const PRENOMS = ['bruno', 'michel', 'isabelle', 'xavier', 'hélène', 'helene',
     'marie-hélène', 'marie-helene', 'étienne', 'etienne', 'olivier', 'jordan',
     'françois', 'francois', 'voisard'];
 
-const HORS_PERIMETRE = new Set(['pack-demo-10.js', 'demo-namespace.js', 'config.js']);
+// 22 déc. 2026 (bibliothèque IA) : `skills-fournis.js` porte les quatre skills de Grégoire, OCTET POUR OCTET. Celui des
+// cartouches cite sa source (l'auteur des billets sur le seuil minimal de réussite) : une attribution publique, écrite
+// par Grégoire dans son texte, pas le nom d'un collègue resté dans du code. Le texte ne se retouche pas ici
+// (sentinelle-bibliotheque-ia) ; signalé à Grégoire au rapport du lot.
+const HORS_PERIMETRE = new Set(['pack-demo-10.js', 'demo-namespace.js', 'config.js', 'skills-fournis.js']);
 
 function fichiersJs(dossier, acc = []) {
     for (const e of readdirSync(dossier, { withFileTypes: true })) {

@@ -831,7 +831,8 @@ function _estBiblioPartagee(cle) {
         'bibliothequeGrilles',
         'bibliothequeEchelles',
         'bibliothequeCartouches',
-        'bibliothequeProductions'
+        'bibliothequeProductions',
+        'bibliothequeSkillsIA'      // bibliothèque IA (22 déc. 2026) : les copies et les skills reçus, une liste d'objets à `id`
     ];
     if (ciblesExactes.indexOf(cleBase) !== -1) return true;
     if (cleBase.indexOf('cartouches_') === 0) return true;
@@ -2971,6 +2972,11 @@ var LIBELLES_DES_CLES = {
     // Lot « Le devis ministériel » (28 nov. 2026) : la réserve des devis numérisés, une liste à `id` (la fusion la
     // traite devis par devis). Mots de travail, à relire (TEXTES-2026-11-28-devis-ministeriel.md).
     devisMinisteriels: { nom: 'tes devis ministériels', ou: 'Conception › Apporter mon matériel', unite: 'devis' },
+    // Bibliothèque IA (22 déc. 2026) : les copies et les skills reçus, une liste à `id` (la fusion la traite skill par
+    // skill) ; la case « Offrir dans la section » et l'étoile « Par défaut », un OBJET (d'un bloc, ici ou l'autre).
+    // Mots PROPOSÉS (RAPPORT-2026-12-22-bibliotheque-ia.md).
+    bibliothequeSkillsIA: { nom: 'tes skills IA', ou: 'Conception › Skills IA', unite: 'skill' },
+    reglagesSkillsIA: { nom: 'les réglages de tes skills IA', ou: 'Conception › Skills IA', unite: 'réglage' },
     // Orthopédagogie, lot 1 (2 déc. 2026) : un OBJET (pas une liste à `id`) : la fusion le traite d'un bloc, ici ou
     // l'autre. Mots PROPOSÉS (TEXTES-2026-12-02-ortho-lot-1.md, T100 et T101).
     // Le mot du service vient du point unique (js/mots-nature.js), lu au moment de le dire (un accesseur : rien au chargement).

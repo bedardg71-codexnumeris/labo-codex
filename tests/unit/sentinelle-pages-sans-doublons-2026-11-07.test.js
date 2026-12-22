@@ -95,9 +95,10 @@ describe('2 · les lignes de description désignées par Grégoire', () => {
 });
 
 describe('3 · « Consulter la bibliothèque » : le même bouton partout', () => {
-    it('neuf boutons, le même libellé, la même classe ; le Trimestre reprend la taille du modèle', () => {
+    // 22 déc. 2026 : dix, avec celui de Conception › Skills IA (bibliothèque IA, même cadre que les autres).
+    it('dix boutons, le même libellé, la même classe ; le Trimestre reprend la taille du modèle', () => {
         const boutons = [...html.matchAll(/<button[^>]*\bbtn-consulter-bibliotheque\b[^>]*>([^<]*)<\/button>/g)].map((m) => m[1].replace('&egrave;', 'è'));
-        expect(boutons).toHaveLength(9);
+        expect(boutons).toHaveLength(10);
         for (const b of boutons) expect(b).toBe('Consulter la bibliothèque');
         expect(lire('styles.css')).toMatch(/#calendrier-trimestre \.rangee-selection > \.btn-consulter-bibliotheque \{\s*font-size: var\(--font-moyen\);\s*padding: var\(--padding-moyen\);/);
     });

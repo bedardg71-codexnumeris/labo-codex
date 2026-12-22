@@ -268,9 +268,11 @@ export function litterauxHtml(texte) {
 }
 
 describe('D — les pourcentages écrits en dur prennent l’insécable, eux aussi', () => {
-    it('dans la prose de js/ (hors du module, du pack démo et des Nouvelles publiées)', () => {
+    // 22 déc. 2026 : hors aussi, `skills-fournis.js` : les skills de la bibliothèque IA sont les textes de Grégoire, octet
+    // pour octet (sentinelle-bibliotheque-ia), et s'adressent à une IA, pas à l'écran.
+    it('dans la prose de js/ (hors du module, du pack démo, des Nouvelles publiées et des skills fournis)', () => {
         const fautes = fichiersJs('js')
-            .filter((f) => f !== MODULE && !/pack-demo|changelog-data/.test(f))
+            .filter((f) => f !== MODULE && !/pack-demo|changelog-data|skills-fournis/.test(f))
             .flatMap((f) => litterauxJs(lire(f), f).map((l) => `${f}:${l}`));
         expect(fautes).toEqual([]);
     });

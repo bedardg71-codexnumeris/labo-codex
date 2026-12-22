@@ -66,6 +66,9 @@ const EMPLOIS_CONNUS = {
     // l'échelle (la copie en mode « critères », la pratique en mode « cibles »).
     'js/pratiques/objet-suivi.js': 2,
     'js/pratiques/pratique-registre.js': 1,
+    // 22 déc. 2026 (bibliothèque IA) : le skill « construire-echelle-de-performance », texte de Grégoire octet pour octet,
+    // nomme le champ du fichier JSON qu'il fait produire : le CODE du niveau, justement (« des codes, pas des nombres »).
+    'js/skills/skills-fournis.js': 2,
     // #583 : le transport au PARTAGE (`SCHEMA_ENTITE.echelle.seuilMaitrise`), et le
     // libellé du repère orphelin retiré à la réception (`LIBELLES_REPERES`).
     'js/partage-schemas.js': 1,
