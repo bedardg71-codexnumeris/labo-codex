@@ -229,7 +229,7 @@ test('P3 · bouton « Importer un partage (.lcz) » présent dans les 5 modales 
     expect(erreurs).toEqual([]);
 });
 
-test('P4 · section « Partagés » dans la modale grilles + duplication vers mes documents', async ({ page }) => {
+test('P4 · section « Partagés » dans la modale grilles + duplication vers ce trimestre', async ({ page }) => {
     const erreurs = [];
     brancherErreurs(page, erreurs);
     await preparerPage(page);
@@ -284,7 +284,7 @@ test('P4 · section « Partagés » dans la modale grilles + duplication vers me
     }, AUTEUR);
 
     expect(resultat.texteModal).toContain('Partagés par des collègues');
-    expect(resultat.texteModal).toContain('Dupliquer vers mes documents');
+    expect(resultat.texteModal).toContain('Dupliquer vers ce trimestre');
     expect(resultat.boutonPresent).toBe(true);
 
     expect(resultat.nbGrillesApres).toBe(resultat.nbGrillesAvant + 1);
@@ -298,6 +298,43 @@ test('P4 · section « Partagés » dans la modale grilles + duplication vers me
     expect(resultat.grilleIdRemappe).toBe(true);
     // Lecture seule : la duplication ne touche jamais les clés partage_*.
     expect(resultat.partagesIntacts).toBe(true);
+    expect(erreurs).toEqual([]);
+});
+
+// Retour de Grégoire, 21 déc. 2026 (iPad) : fenêtre ouverte, l'import n'y paraissait qu'après l'avoir fermée et
+// rouverte ; la copie n'entrait dans le menu de l'écran qu'après avoir quitté l'onglet.
+// BREAK-TEST : retirer `rafraichirFenetresOuvertes()` de partage-import.js → rouge au premier `toBeVisible` ;
+// remplacer `rafraichirApresCopie` par `rafraichirApres` dans partage-section.js → rouge au menu.
+test('P4 · la bibliothèque ouverte montre l\'import, puis le menu de l\'écran montre la copie', async ({ page }) => {
+    const erreurs = [];
+    brancherErreurs(page, erreurs);
+    await preparerPage(page);
+
+    await page.evaluate(async (auteur) => {
+        const pkg = await window.partageFormat.construirePackageSigne(
+            { id: 'GR_RECUE', nom: 'Grille reçue', criteres: [{ id: 'C1', nom: 'Structure', ponderation: 100 }] },
+            { type: 'grille', identiteAuteur: auteur });
+        const blob = await window.partageExport.genererLcz(pkg);
+        await window.afficherListeGrilles();
+        await window.afficherBibliothequeGrilles();
+        window.partageImport.importerFichier(new File([blob], 'recue.lcz'));
+    }, AUTEUR);
+    await page.locator('#modalPartagePreviz [data-decision="importer"]').click();
+
+    const fenetre = page.locator('#modalBibliothequeGrilles');
+    await expect(fenetre).toHaveCount(1);
+    const dupliquer = fenetre.locator('[data-action="partageSection.dupliquer"]');
+    await expect(dupliquer).toBeVisible();
+    await expect(dupliquer).toHaveText('Dupliquer vers ce trimestre');
+
+    const menu = page.locator('#menuGrilles option', { hasText: 'Grille reçue' });
+    await expect(menu).toHaveCount(0);
+    await dupliquer.click();
+    await expect(menu).toHaveCount(1);
+    await expect(fenetre).toHaveCount(1);
+    await expect(fenetre.locator('.biblio2-colonnes > :first-child')).toContainText('Grille reçue');
+
+    await page.evaluate((auteur) => window.trustTofu.oublierAuteur(auteur), AUTEUR);
     expect(erreurs).toEqual([]);
 });
 

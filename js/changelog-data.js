@@ -29,7 +29,9 @@
             items: [
                 'Photographier une production&nbsp;: dans la liste des évaluations (menu «&nbsp;Actions&nbsp;») ou sous la zone de dépôt de «&nbsp;Préparer&nbsp;», prends le travail d’un·e étudiant·e en photo, une page à la fois. Les pages rejoignent «&nbsp;Préparer&nbsp;», où tu les recadres et confirmes l’importation.',
                 '«&nbsp;Préparer&nbsp;» lit maintenant un ZIP&nbsp;: dépose-le tel quel, Luciole te dit combien de fichiers elle y a lus et nomme ceux qu’elle écarte. «&nbsp;Envoyer&nbsp;», dans «&nbsp;Exporter des travaux&nbsp;», porte ce que tes étudiant·es ont remis pour une production vers ton autre appareil, par le partage de ton système.',
-                'Tampons&nbsp;: un tampon que tu avais créé, puis disparu de ta bibliothèque, se voit de nouveau sur la production et dans le PDF de rétroaction, rangé sous sa catégorie d’origine plutôt que sous «&nbsp;Autres tampons&nbsp;».'
+                'Tampons&nbsp;: un tampon que tu avais créé, puis disparu de ta bibliothèque, se voit de nouveau sur la production et dans le PDF de rétroaction, rangé sous sa catégorie d’origine plutôt que sous «&nbsp;Autres tampons&nbsp;».',
+                // 1.282.1 (demande n° 189) : ligne validée par Grégoire le 21 déc. 2026 à 16 h 54 (Toronto).
+                'Partage entre collègues&nbsp;: ce que tu importes paraît tout de suite dans la bibliothèque ouverte. Le bouton «&nbsp;Dupliquer vers mes documents&nbsp;» s’appelle maintenant «&nbsp;Dupliquer vers ce trimestre&nbsp;», et la copie entre aussitôt dans le menu de l’écran.'
             ]
         },
         {
