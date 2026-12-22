@@ -506,8 +506,8 @@ test('cartouches : ← Utiliser ; la cartouche ramenée dit « Aussi » ; sa sup
     expect(ramenee, 'la cartouche est dans sa grille de ce trimestre').toBeTruthy();
     expect(ramenee.id).not.toBe('CART_BANC_A');
 
-    // L'aperçu : les critères et leurs commentaires rédigés ; la ligne en clair. (La copie ramenée et son
-    // exemplaire portent le même nom : le bandeau des doublons les nomme, #291, et la puce suit le texte.)
+    // L'aperçu : les critères et leurs commentaires rédigés ; la ligne en clair. (Depuis le 21 déc. 2026, la
+    // copie ramenée et son exemplaire ne sont plus un doublon : la puce n'est là que si un autre homonyme existe.)
     await expect(rt().locator('.biblio2-rangee-meta')).toHaveText(/^3 commentaires(#\w+)?$/);
     await rt().locator('.biblio2-rangee-nom').click();
     const lignes = await rt().locator('.biblio2-apercu tr').evaluateAll(trs => trs.map(tr => [...tr.cells].map(td => td.textContent.trim())));
