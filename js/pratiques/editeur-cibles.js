@@ -113,7 +113,7 @@
     // l'écran appelant l'entend comme un `change` (la gestion des pratiques enregistre).
     function signalerChangement(editeur) {
         majExtremites(editeur);
-        if (estModeStandards(editeur)) majTotal(editeur);
+        if (estModeStandards(editeur)) { majTotal(editeur); majRegles(editeur); }
         editeur.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
@@ -163,7 +163,77 @@
             </li>`;
     }
 
-    function ligneStdHtml(cible, partTexte) {
+    /*
+     * LA RÈGLE D'UNE CIBLE ET SA JUMELLE (22 déc. 2026, relevé par cible, lots A et B). Deux listes par cible, sous
+     * l'en-tête : « Niveau retenu » (comme la pratique, ou une règle propre à la cible) et « Évaluation finale de »
+     * (la cible du trimestre dont celle-ci est la finale). Mots PROPOSÉS (TEXTES-2026-12-22-releve-par-cible.md).
+     * Les valeurs sont celles de `EnsemblesCibles.REGLES_CIBLE` ; le calcul est dans `NoteCibles` (règles 17 et 18).
+     */
+    const MOTS_REGLE = Object.freeze({
+        champ: 'Niveau retenu',
+        commeLaPratique: 'Comme la pratique',
+        meilleur: 'Le meilleur niveau',
+        recent: 'Le niveau le plus récent',
+        deuxieme: 'Le deuxième meilleur niveau',
+        aideDeuxieme: 'Le plus haut niveau obtenu au moins deux fois. Avec un seul résultat, la cible est « À confirmer ».',
+        jumelle: 'Évaluation finale de',
+        aucune: 'Aucune cible',
+        aideJumelle: 'Si le niveau de la finale est plus haut, il remplace celui de la cible choisie. Jamais l’inverse.',
+        sansEtiquette: 'Cible sans étiquette'
+    });
+
+    function regleHtml(cible) {
+        const choisie = (window.EnsemblesCibles && window.EnsemblesCibles.lireRegleDeLaCible(cible.niveauRetenu)) || '';
+        const options = [['', MOTS_REGLE.commeLaPratique], ['meilleur', MOTS_REGLE.meilleur], ['recent', MOTS_REGLE.recent], ['deuxieme', MOTS_REGLE.deuxieme]]
+            .map(o => `<option value="${echapper(o[0])}"${o[0] === choisie ? ' selected' : ''}>${echapper(o[1])}</option>`).join('');
+        return `
+                    <label class="editeur-cibles-champ editeur-cibles-champ--regle">
+                        <span class="editeur-cibles-champ-nom">${echapper(MOTS_REGLE.champ)}</span>
+                        <select class="controle-form editeur-cibles-regle" data-on-change="EditeurCibles.majRegles">${options}</select>
+                    </label>`;
+    }
+
+    /** Les options de « Évaluation finale de » : aucune, puis chaque AUTRE cible de la liste, par son étiquette. */
+    function optionsJumelle(cibleId, choisie, toutes) {
+        const autres = (Array.isArray(toutes) ? toutes : []).filter(c => c && c.id && c.id !== cibleId);
+        return `<option value="">${echapper(MOTS_REGLE.aucune)}</option>` + autres.map(c =>
+            `<option value="${echapper(c.id)}"${c.id === choisie ? ' selected' : ''}>${echapper(c.etiquette || MOTS_REGLE.sansEtiquette)}</option>`).join('');
+    }
+
+    function jumelleHtml(cible, toutes) {
+        return `
+                    <label class="editeur-cibles-champ editeur-cibles-champ--jumelle">
+                        <span class="editeur-cibles-champ-nom">${echapper(MOTS_REGLE.jumelle)}</span>
+                        <select class="controle-form editeur-cibles-jumelle" data-on-change="EditeurCibles.majRegles">${optionsJumelle(cible.id, cible.jumelleId || '', toutes)}</select>
+                    </label>`;
+    }
+
+    /**
+     * Après un changement de la liste (une étiquette réécrite, une cible ajoutée, retirée, déplacée) ou d'un des deux
+     * réglages : les options de « Évaluation finale de » sont relues à l'écran (une cible retirée disparaît, le choix
+     * tombe), et les deux phrases d'aide paraissent seulement quand leur réglage est choisi.
+     * @param {HTMLElement} el - un élément de l'éditeur, ou l'éditeur
+     */
+    function majRegles(el) {
+        const editeur = (el && el.matches && el.matches('[data-editeur-cibles]')) ? el : editeurDe(el);
+        if (!editeur || !estModeStandards(editeur)) return;
+        const lignes = Array.from(editeur.querySelectorAll('.editeur-cibles-ligne--std'));
+        const toutes = lignes.map(li => ({ id: li.dataset.cibleId, etiquette: (li.querySelector('.editeur-cibles-etiquette')?.value || '').trim() }));
+        lignes.forEach(li => {
+            const select = li.querySelector('.editeur-cibles-jumelle');
+            if (select) {
+                const choisie = select.value;
+                // security-ok: identités et étiquettes échappées par echapperHtml dans optionsJumelle
+                select.innerHTML = optionsJumelle(li.dataset.cibleId, choisie, toutes);
+            }
+            const aideRegle = li.querySelector('.editeur-cibles-aide-regle');
+            if (aideRegle) aideRegle.classList.toggle('u-hide', li.querySelector('.editeur-cibles-regle')?.value !== 'deuxieme');
+            const aideJumelle = li.querySelector('.editeur-cibles-aide-jumelle');
+            if (aideJumelle) aideJumelle.classList.toggle('u-hide', !(select && select.value));
+        });
+    }
+
+    function ligneStdHtml(cible, partTexte, toutes) {
         const criteres = (Array.isArray(cible.criteres) && cible.criteres.length > 0)
             ? cible.criteres : [{ id: nouvelIdCritere(), texte: '', essentiel: false }];
         return `
@@ -172,7 +242,7 @@
                     <label class="editeur-cibles-champ editeur-cibles-champ--etiquette">
                         <span class="editeur-cibles-champ-nom">Étiquette</span>
                         <input type="text" class="controle-form editeur-cibles-etiquette" value="${echapper(cible.etiquette || '')}"
-                               placeholder="Ex. : Analyser un texte">
+                               placeholder="Ex. : Analyser un texte" data-on-change="EditeurCibles.majRegles">
                     </label>
                     <label class="editeur-cibles-champ editeur-cibles-champ--poids">
                         <span class="editeur-cibles-champ-nom">Poids</span>
@@ -190,6 +260,10 @@
                         <button type="button" class="btn-icone-nu" data-action="EditeurCibles.retirer" title="Retirer la cible" aria-label="Retirer la cible"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>
                     </span>
                 </div>
+                <div class="editeur-cibles-std-reglages">${regleHtml(cible)}${jumelleHtml(cible, toutes)}
+                </div>
+                <p class="editeur-cibles-aide-regle${cible.niveauRetenu === 'deuxieme' ? '' : ' u-hide'}">${echapper(MOTS_REGLE.aideDeuxieme)}</p>
+                <p class="editeur-cibles-aide-jumelle${cible.jumelleId ? '' : ' u-hide'}">${echapper(MOTS_REGLE.aideJumelle)}</p>
                 <label class="editeur-cibles-champ editeur-cibles-champ--enonce">
                     <span class="editeur-cibles-champ-nom">Énoncé</span>
                     <textarea class="controle-form editeur-cibles-enonce" rows="2"
@@ -214,7 +288,7 @@
         const etat = etatDesPoids(lignes.map(c => lirePoidsLocal(c.poids)));
         return `
             <div class="editeur-cibles editeur-cibles--std" data-editeur-cibles data-mode="standards">
-                <ol class="editeur-cibles-liste">${lignes.map((c, i) => ligneStdHtml(c, etat.parts[i])).join('')}</ol>
+                <ol class="editeur-cibles-liste">${lignes.map((c, i) => ligneStdHtml(c, etat.parts[i], lignes)).join('')}</ol>
                 <p class="editeur-cibles-total${etat.valide ? '' : ' editeur-cibles-total--incomplet'}" aria-live="polite">${echapper(etat.texte)}</p>
                 <button type="button" class="btn btn-secondaire btn-mini editeur-cibles-ajouter" data-action="EditeurCibles.ajouter">+ Ajouter une cible</button>
             </div>`;
@@ -234,7 +308,7 @@
      * rendue aussi (le refus la nomme « sans étiquette » si elle porte un poids fautif ; `normaliserCibles` l'écarte).
      * Le poids est rendu tel que saisi (texte) : `EnsemblesCibles.lirePoids` le lit, sans inventer de 1.
      * @param {HTMLElement} conteneur
-     * @returns {Array<{id, etiquette, enonce, criteres, poids, terminale}>}
+     * @returns {Array<{id, etiquette, enonce, criteres, poids, terminale, niveauRetenu, jumelleId}>}
      */
     function lireEditeurCiblesStandards(conteneur) {
         if (!conteneur) return [];
@@ -248,7 +322,10 @@
                 essentiel: !!k.querySelector('.editeur-cibles-critere-essentiel')?.checked
             })).filter(k => k.id && k.texte),
             poids: (li.querySelector('.editeur-cibles-poids')?.value || '').trim(),
-            terminale: !!li.querySelector('.editeur-cibles-terminale-case')?.checked
+            terminale: !!li.querySelector('.editeur-cibles-terminale-case')?.checked,
+            // 22 déc. 2026 : '' (« Comme la pratique », « Aucune cible ») ne range rien (`EnsemblesCibles.normaliserCible`).
+            niveauRetenu: li.querySelector('.editeur-cibles-regle')?.value || '',
+            jumelleId: li.querySelector('.editeur-cibles-jumelle')?.value || ''
         })).filter(c => c.id && (c.etiquette || c.enonce || c.criteres.length > 0));
     }
 
@@ -337,6 +414,7 @@
             liste.insertAdjacentHTML('beforeend', ligneStdHtml(cibleStdVide(poidsDUneCibleNeuve(editeur))));
             majExtremites(editeur);
             majTotal(editeur);
+            majRegles(editeur);
             liste.lastElementChild.querySelector('.editeur-cibles-etiquette').focus();
             return;
         }
@@ -450,6 +528,8 @@
         poserStandards: poserEditeurCiblesStandards,
         lireStandards: lireEditeurCiblesStandards,
         majTotal: majTotal,
+        majRegles: majRegles,       // 22 déc. 2026 : la règle d'une cible et sa jumelle
+        MOTS_REGLE: MOTS_REGLE,
         ajouterCritere: ajouterCritere,
         retirerCritere: retirerCritere
     };

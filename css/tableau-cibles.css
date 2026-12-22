@@ -655,6 +655,27 @@
     font-style: italic;
 }
 
+/* 22 déc. 2026, relevé par cible : une cible « à confirmer » (un seul résultat). La case montre le niveau, en pointillé,
+   et « À confirmer » dessous ; le geste qui décide est sous le niveau retenu, à 44 px. */
+.tc-case--a-confirmer {
+    flex-direction: column;
+    gap: 0;
+    font-weight: 700;
+    color: var(--texte-principal);
+}
+
+.tc-confirmer,
+.tc-retirer-confirmation {
+    min-height: 44px;
+    margin: 4px 0 8px 0;
+}
+
+.tc-retenu-jumelle,
+.tc-retenu-confirme {
+    color: var(--texte-principal);
+    font-style: italic;
+}
+
 /* La marque de l'inscription qui porte le niveau retenu, dans l'historique. */
 .tc-entree-retenu {
     padding: 1px 8px;

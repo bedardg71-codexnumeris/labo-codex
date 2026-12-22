@@ -3458,6 +3458,7 @@ async function creerPratiqueV2() {
         };
     } else if (typeFinal === 'cibles') {
         // Lot 2 « Par standards » : retirer une cible qui porte des niveaux inscrits pose la question AVANT d'écrire (#717).
+        // 22 déc. 2026 : la même fonction pose ensuite la question des réglages d'une cible qui changent des notes.
         if (!(await _confirmerRetraitCiblesInscrites(r))) return;
         _configurerPratiqueParStandards(r, pratique);   // lot 1 « Par standards » (refus déjà relus plus haut)
     }
@@ -3795,6 +3796,10 @@ function _motifRefusAvantCreation(typeFinal, r) {
  * @returns {Promise<boolean>} vrai si l'assistant peut écrire
  */
 async function _confirmerRetraitCiblesInscrites(r) {
+    return (await _confirmerLeRetraitSeul(r)) && (await _confirmerReglagesDesCibles(r));
+}
+
+async function _confirmerLeRetraitSeul(r) {
     if (!wizardState.modeEdition || !wizardState.pratiqueId || !window.InscriptionsCibles) return true;
     const existante = (db.getSync(cle('pratiquesConfigurables'), null) || []).find(p => p.id === wizardState.pratiqueId);
     const ensembleId = existante && existante.configuration && existante.configuration.ensembleCiblesId;
@@ -3811,6 +3816,27 @@ async function _confirmerRetraitCiblesInscrites(r) {
             preformate: true, texteConfirmer: q.texteConfirmer, variante: 'danger' }));
     }
     return confirm(q.message);
+}
+
+/**
+ * Relevé par cible, lots A et B (22 déc. 2026) — LA QUESTION AVANT DE CHANGER LA RÈGLE OU LA JUMELLE D'UNE CIBLE QUAND
+ * DES NOTES CHANGENT (le patron de « Changer la règle change des notes », `confirmerChangementRegleRetenu`). En
+ * modification seulement ; le compte vient du calcul lui-même (`NoteCibles.notesQuiChangentParCible`). Aucune note ne
+ * change : pas de question. Mots PROPOSÉS (`NoteCibles.TEXTES_REGLE.confirmationCibles`).
+ * @returns {Promise<boolean>} vrai si l'assistant peut écrire
+ */
+async function _confirmerReglagesDesCibles(r) {
+    const NC = window.NoteCibles;
+    if (!wizardState.modeEdition || !wizardState.pratiqueId || !NC || typeof NC.notesQuiChangentParCible !== 'function') return true;
+    const existante = (db.getSync(cle('pratiquesConfigurables'), null) || []).find(p => p.id === wizardState.pratiqueId);
+    if (!existante || !existante.configuration) return true;
+    const n = NC.notesQuiChangentParCible(existante.configuration, r.ciblesStandards).nombre;
+    if (n === 0) return true;
+    const T = NC.TEXTES_REGLE.confirmationCibles;
+    if (window.uiDialogues && typeof window.uiDialogues.confirmerAction === 'function') {
+        return !!(await window.uiDialogues.confirmerAction({ titre: T.titre, message: T.texte(n), texteConfirmer: T.changer, texteAnnuler: T.garder }));
+    }
+    return confirm(T.titre + '\n\n' + T.texte(n));
 }
 
 /**
