@@ -774,6 +774,13 @@
         if (!input || !input.files || !input.files.length) return;
         var fichier = input.files[0];
         input.value = ''; // permet de resélectionner le même fichier
+        // Un fichier texte choisi depuis la bibliothèque des cartouches n'est pas un partage : c'est une
+        // cartouche à créer. Ailleurs, il reste refusé comme tout ce qui n'est pas un .lcz.
+        var texte = window.cartoucheImportTexte;
+        if (texte && texte.estFichierTexte(fichier) && document.getElementById('modalBibliothequeCartouches')) {
+            texte.importerFichier(fichier);
+            return;
+        }
         partageImport.importerFichier(fichier);
     };
 
