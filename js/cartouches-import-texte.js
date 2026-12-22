@@ -52,7 +52,7 @@
     function analyser(texte, grille, echelle) {
         const criteres = (grille.criteres || []).filter(Boolean);
         const niveaux = (echelle.niveaux || []).filter(Boolean);
-        const lu = window.lireCommentairesTexte(texte, criteres, niveaux, { signalerNiveauxInconnus: true });
+        const lu = window.lireCommentairesTexte(texte, criteres, niveaux);
         if (lu.nbLus === 0) {
             return { lu, resume: 'Aucun commentaire lu dans ce fichier.', ecarts: ['Chaque commentaire doit commencer par « **Nom du critère (code du niveau)** : ».'] };
         }

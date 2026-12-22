@@ -2127,18 +2127,16 @@ function normaliserTexteCartouche(texte, codes) {
  * @param {string} texte
  * @param {Array<{id: string, nom: string}>} criteres - ceux de la grille
  * @param {Array<{code: string}>} niveaux - ceux de l'échelle (#531 : jamais une classe `[IDME0]` écrite ici)
- * @param {{signalerNiveauxInconnus?: boolean}} [options] - vrai : une ligne « **Critère (X)** : » dont le
- *   code n'est pas dans l'échelle clôt le commentaire en cours et est rapportée. Faux (cartouche ouverte) :
- *   elle reste du texte, comme avant.
+ * Une ligne « **Critère (X)** : » dont le code n'est pas dans l'échelle clôt le commentaire en cours et est
+ * rapportée (`niveauxInconnus`) : elle ne se colle jamais au commentaire précédent (#1059).
  * @returns {{commentaires: Object, nbLus: number, nbReconnus: number, criteresIntrouvables: string[],
  *   niveauxInconnus: string[], rapprochements: Array<{lu: string, critere: string}>, repetes: string[]}}
  */
-function lireCommentairesTexte(texte, criteres, niveaux, options) {
+function lireCommentairesTexte(texte, criteres, niveaux) {
     const codes = codesNiveauxPourLecture(niveaux) || 'IDME0';
     // Accepte **CRITÈRE (N)** :, **CRITÈRE (N) :**, **CRITÈRE (N):** et les astérisques mal placés.
     const motifDebut = new RegExp('^\\*\\*(.+?)\\s*\\((' + codes + ')\\)\\s*[:\\*\\s]+(.*)$');
-    const motifNiveauInconnu = (options && options.signalerNiveauxInconnus)
-        ? /^\*\*(.+?)\s*\(([^()\s]{1,6})\)\s*(?:\*\*\s*:|:\s*\*\*)\s*(.*)$/ : null;
+    const motifNiveauInconnu = /^\*\*(.+?)\s*\(([^()\s]{1,6})\)\s*(?:\*\*\s*:|:\s*\*\*)\s*(.*)$/;
 
     const bilan = { commentaires: {}, nbLus: 0, nbReconnus: 0, criteresIntrouvables: [], niveauxInconnus: [], rapprochements: [], repetes: [] };
     const noter = (liste, valeur) => { if (!liste.includes(valeur)) liste.push(valeur); };
@@ -2194,7 +2192,7 @@ function lireCommentairesTexte(texte, criteres, niveaux, options) {
             return;
         }
 
-        const inconnu = motifNiveauInconnu && ligne.match(motifNiveauInconnu);
+        const inconnu = ligne.match(motifNiveauInconnu);
         if (inconnu) {
             clore();
             bilan.nbLus++;
@@ -2246,6 +2244,40 @@ function estLigneDeFilets(ligne) {
     return /^[═=\-_*─]{3,}$/.test(String(ligne == null ? '' : ligne).trim());
 }
 
+/**
+ * #1059 — ce que l'import d'un fichier texte change dans une cartouche OUVERTE. Fonction pure.
+ * Un niveau laissé vide dans le fichier ne touche à rien : seul un commentaire écrit remplace.
+ * @returns {{nouveaux: number, remplaces: number, identiques: number}}
+ */
+function effetsImportTexteCartouche(commentairesActuels, commentairesLus) {
+    const effets = { nouveaux: 0, remplaces: 0, identiques: 0 };
+    Object.keys(commentairesLus).forEach(key => {
+        const avant = String((commentairesActuels || {})[key] == null ? '' : commentairesActuels[key]).trim();
+        if (!avant) effets.nouveaux++;
+        else if (avant === commentairesLus[key]) effets.identiques++;
+        else effets.remplaces++;
+    });
+    return effets;
+}
+
+/** #1059 — les lignes du fichier que l'import n'a rangées nulle part, en phrases. */
+function ecartsImportTexteCartouche(lu) {
+    const enumerer = (noms) => noms.map(n => '« ' + n + ' »').join(', ');
+    const ecarts = [];
+    if (lu.criteresIntrouvables.length) ecarts.push('Critères du fichier absents de la grille : ' + enumerer(lu.criteresIntrouvables) + '.');
+    if (lu.niveauxInconnus.length) ecarts.push('Niveaux du fichier absents de l\'échelle : ' + enumerer(lu.niveauxInconnus) + '.');
+    return ecarts;
+}
+
+/**
+ * Importe les commentaires d'un fichier texte dans la cartouche ouverte.
+ *
+ * #1059 (22 déc. 2026) — L'IMPORT ÉCRIT EN BASE. Il ne remplissait que la mémoire, puis annonçait
+ * « N commentaire(s) importé(s) » : pour une cartouche déjà créée, rien n'était gardé (seule une cellule
+ * quittée s'enregistre, #517). Il passe maintenant par `persisterCartouchePartielle`, et son annonce dit
+ * ce qui est fait : enregistré, ou gardé à l'écran seulement quand la cartouche n'est pas encore créée.
+ * Avant de remplacer un commentaire déjà écrit par un texte différent, il demande.
+ */
 function importerCartoucheDepuisTxt(eventOuEl) {
     var target = eventOuEl.target || eventOuEl;
     const file = target.files[0];
@@ -2257,23 +2289,21 @@ function importerCartoucheDepuisTxt(eventOuEl) {
         return;
     }
 
-    // #531 — les codes de niveau à reconnaître viennent de l'ÉCHELLE de la
-    // cartouche ouverte. Ils étaient écrits `[IDME0]` : bon pour l'échelle de
-    // Grégoire, muet pour toute autre.
-    const niveauxPourLecture = cartoucheActuel.niveaux;
+    // #593 — la cible est capturée au geste : la lecture du fichier et la question sont asynchrones.
+    const cible = cartoucheActuel;
 
     const reader = new FileReader();
     reader.onload = async function(e) {
         try {
-            let texte = e.target.result.trim();
+            const texte = String(e.target.result || '').trim();
 
             if (!texte) {
                 alert('Le fichier est vide');
                 return;
             }
 
-            const lu = lireCommentairesTexte(texte, cartoucheActuel.criteres, niveauxPourLecture);
-            Object.assign(cartoucheActuel.commentaires, lu.commentaires);
+            // #531 — les codes de niveau à reconnaître viennent de l'ÉCHELLE de la cartouche ouverte.
+            const lu = lireCommentairesTexte(texte, cible.criteres, cible.niveaux);
             const compteur = lu.nbReconnus;
 
             if (compteur === 0) {
@@ -2281,10 +2311,36 @@ function importerCartoucheDepuisTxt(eventOuEl) {
                 return;
             }
 
-            // Rafraîchir l'affichage
-            await afficherMatriceRetroaction();
+            const effets = effetsImportTexteCartouche(cible.commentaires, lu.commentaires);
+            if (effets.remplaces > 0) {
+                const accord = await uiDialogues.confirmerAction({
+                    titre: 'Remplacer des commentaires ?',
+                    message: (effets.remplaces > 1
+                        ? 'Ce fichier remplace ' + effets.remplaces + ' commentaires déjà écrits dans cette cartouche.'
+                        : 'Ce fichier remplace 1 commentaire déjà écrit dans cette cartouche.')
+                        + ' Les commentaires que le fichier laisse vides ne changent pas.',
+                    texteConfirmer: 'Remplacer'
+                });
+                if (!accord) return;
+            }
 
-            notifications.succes(`${compteur} commentaire(s) importé(s) depuis le fichier !`);
+            if (!cible.commentaires) cible.commentaires = {};
+            Object.assign(cible.commentaires, lu.commentaires);
+            const ecrit = await persisterCartouchePartielle(c => { Object.assign(c.commentaires, lu.commentaires); }, cible);
+
+            // Rafraîchir l'affichage (si la cartouche est encore celle qu'on regarde)
+            if (cartoucheActuel === cible) await afficherMatriceRetroaction();
+
+            const combien = compteur > 1 ? compteur + ' commentaires importés' : '1 commentaire importé';
+            if (ecrit) {
+                notifications.succes(combien + (compteur > 1 ? ' et enregistrés' : ' et enregistré'));
+            } else {
+                // La cartouche n'a pas encore de place en base : le dire, au lieu d'annoncer un succès.
+                notifications.warning(combien + ', pas encore ' + (compteur > 1 ? 'enregistrés' : 'enregistré'),
+                    'Touche « Créer la cartouche » pour les garder.');
+            }
+            const ecarts = ecartsImportTexteCartouche(lu);
+            if (ecarts.length) notifications.warning('Des lignes du fichier n\'ont pas été importées', ecarts.join(' '));
 
         } catch (error) {
             console.error('Erreur d\'import depuis .txt:', error);
@@ -2295,7 +2351,7 @@ function importerCartoucheDepuisTxt(eventOuEl) {
     reader.readAsText(file);
 
     // Réinitialiser l'input pour permettre de réimporter le même fichier
-    event.target.value = '';
+    target.value = '';
 }
 
 /**
@@ -3044,6 +3100,7 @@ window.exporterCartouches = exporterCartouches;
 window.importerCartouches = importerCartouches;
 window.importerCartoucheDepuisTxt = importerCartoucheDepuisTxt;
 window.lireCommentairesTexte = lireCommentairesTexte;
+window.effetsImportTexteCartouche = effetsImportTexteCartouche;       // #1059 — lue par le banc
 window.estDansSelection = estDansSelection;
 window.estLigneDeFilets = estLigneDeFilets;                                   // 1er déc. 2026 — lue par le banc de l'import .txt
 window.exporterCartoucheEnTexte = exporterCartoucheEnTexte;

@@ -84,7 +84,8 @@ describe('le nom et le type du fichier', () => {
     });
 });
 
-it('dans une cartouche ouverte, une ligne d\'un niveau inconnu reste du texte, comme avant', () => {
+it('#1059 — dans une cartouche ouverte aussi, une ligne d\'un niveau inconnu ne se colle pas au commentaire précédent', () => {
     const lu = win.lireCommentairesTexte('**Structure (M)** : Clair.\n**Note (A24)** : à revoir.', [{ id: 'C', nom: 'Structure' }], ECHELLE.niveaux);
-    expect(lu.commentaires.C_M).toBe('Clair. **Note (A24)** : à revoir.');
+    expect(lu.commentaires.C_M).toBe('Clair.');
+    expect(lu.niveauxInconnus).toEqual(['A24']);
 });

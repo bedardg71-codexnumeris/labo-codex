@@ -181,7 +181,9 @@ async function importerTxt(texte) {
         cle: (k) => 'a2026_' + k,
         echapperHtml: (t) => String(t == null ? '' : t),
         alert: (m) => { annonces.push('alerte : ' + m); fini(); }, confirm: () => true,
-        notifications: { succes: (m) => { annonces.push(m); fini(); }, erreur: () => {}, info: () => {}, avertissement: () => {} },
+        // #1059 : la cartouche du banc n'est pas en base, l'annonce est donc l'avis « pas encore enregistrés ».
+        notifications: { succes: (m) => { annonces.push(m); fini(); }, warning: (m) => { annonces.push(m); fini(); }, erreur: () => {}, info: () => {} },
+        modifierEtAnnoncer: async () => undefined,
         cartoucheActuel: cartouche,
         calculerPourcentageComplete: async () => {},
         event: { target: {} },
@@ -211,7 +213,7 @@ describe('C (#1339) — l\'import d\'une cartouche depuis un .txt s\'arrête ava
         ].join('\n'));
         expect(commentaires.CR_2_E).toBe('Chaque affirmation est appuyée.');
         expect(commentaires.CR_1_I).toBe('Le plan reste à bâtir.');
-        expect(annonces).toEqual(['2 commentaire(s) importé(s) depuis le fichier !']);   // le compte reste juste
+        expect(annonces).toEqual(['2 commentaires importés, pas encore enregistrés']);   // le compte reste juste
     });
 
     it('un commentaire sur plusieurs lignes reste entier', async () => {
