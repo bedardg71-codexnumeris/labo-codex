@@ -125,13 +125,13 @@ Vues en codant :
 - `reserve.js` : la source est tarie (les connexions se ferment). Rien dans le stock : aucune donnée n'était mal écrite, seule une connexion restait ouverte le temps de la page.
 - Le geste lui-même n'écrit rien chez personne tant qu'on ne le lance pas.
 
-## 8. Propositions, non codées
+## 8. Propositions de la consigne, tranchées
 
-Toujours ouvertes : la validation du 22 déc. portait sur les textes codés et les suppositions, pas sur ces trois propositions.
+Les trois ont été présentées à Grégoire une à la fois le 22 déc. et validées ; la ligne des Nouvelles reste à écrire à l'assemblage.
 
 - **Aide, encadré Loi 25** (index.html ~11376, approuvé mot pour mot, #862), après la phrase sur « Réinitialiser » : « « Effacer Luciole de cet appareil » efface aussi ta clé de signature, sans écrire de codex : c'est le geste à faire avant de céder un appareil. » **AJOUTÉE telle quelle le 22 déc. 2026, validée par Grégoire à 4 h 23 (Toronto)** ; la sentinelle la tient.
 - **`CONFIDENTIALITE.md` (l. 139) et `CONFIDENTIALITE-POUR-LE-BLOG.md`** disent de « Réinitialiser » : « Tout part : élèves, notes, travaux, configurations. » C'est inexact : un codex à part est écrit d'abord, et la clé de signature ainsi que le lien vers le dossier d'archives restent. Proposition : « L'application écrit d'abord un codex à part, demande deux confirmations, puis vous fait écrire « EFFACER » en toutes lettres. Vos données partent : élèves, notes, travaux, configurations. Pour ne rien laisser dans le navigateur d'un appareil que vous cédez, utilisez plutôt *Effacer Luciole de cet appareil*. » **CORRIGÉ dans les deux fichiers du dépôt le 22 déc. 2026, validé par Grégoire à 4 h 27 (Toronto).** La page du blogue elle-même n'est pas touchée : Grégoire la republie.
-- **Ligne des Nouvelles** : « Réglages › Données : « Effacer Luciole de cet appareil » retire de ton navigateur tout ce que Luciole y garde, pour un appareil que tu quittes ou que tu donnes. »
+- **Ligne des Nouvelles, VALIDÉE par Grégoire le 22 déc. 2026 à 4 h 30 (Toronto), à écrire à l'assemblage** : « Réglages › Données : « Effacer Luciole de cet appareil » retire de ton navigateur tout ce que Luciole y garde, pour un appareil que tu quittes ou que tu donnes. »
 
 ## 9. Trouvailles, par issue
 
