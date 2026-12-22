@@ -209,6 +209,23 @@ function classerGroupe(exemplaires) {
 }
 
 /**
+ * Les `id` dont un magasin range une copie (`idOriginal` des items de la liste).
+ * @param {Array} liste - un magasin
+ * @returns {Set<string>}
+ */
+function sourcesDesCopies(liste) {
+    var sources = new Set();
+    for (var i = 0; i < liste.length; i++) {
+        var item = liste[i];
+        if (!item || typeof item !== 'object') continue;
+        if (typeof item.idOriginal === 'string' && item.idOriginal.trim()) {
+            sources.add(item.idOriginal.trim());
+        }
+    }
+    return sources;
+}
+
+/**
  * Réunit plusieurs magasins en UNE liste, sans compter deux fois le même objet.
  *
  * ⚠ CE HELPER EST LA RAISON POUR LAQUELLE LE RETRAIT DE L'ANCIENNE
@@ -233,6 +250,11 @@ function classerGroupe(exemplaires) {
  *     fait « Utiliser dans ce trimestre » : la bibliothèque garde le sien, le
  *     trimestre reçoit le sien (décision de Grégoire, 21 déc. 2026 : cette paire
  *     n'est pas un doublon). Deux copies DANS LE MÊME magasin restent signalées ;
+ *     EXCEPTION : si le magasin de cet exemplaire range AUSSI une copie de lui
+ *     (l'original et sa copie gardés tous deux en bibliothèque, la copie servant
+ *     en plus dans le trimestre), l'exemplaire est retenu. Une copie et sa source
+ *     dans le même magasin restent un doublon, que la copie serve ailleurs ou non
+ *     (Grégoire, 22 déc. 2026) ;
  *   · même `id` DEUX FOIS DANS LE MÊME magasin → les deux sont retenus, et
  *     `classerGroupe` les verra comme la collision qu'ils sont.
  *
@@ -256,15 +278,12 @@ function reunirSources() {
 
         var vusDansCeMagasin = new Map();
         var ajoutsDeCeMagasin = new Map();
-        var sourcesDeCeMagasin = [];
+        // Connues avant la boucle : la copie peut suivre sa source dans la liste.
+        var sourcesDeCeMagasin = sourcesDesCopies(liste);
 
         for (var j = 0; j < liste.length; j++) {
             var item = liste[j];
             if (!item || typeof item !== 'object') continue;
-
-            if (typeof item.idOriginal === 'string' && item.idOriginal.trim()) {
-                sourcesDeCeMagasin.push(item.idOriginal.trim());
-            }
 
             var id = (typeof item.id === 'string') ? item.id.trim() : '';
             if (!id) { sortie.push(item); continue; }
@@ -275,7 +294,10 @@ function reunirSources() {
 
             // On ne retient que ce qui dépasse ce qu'un magasin précédent a
             // déjà fourni : le maximum, pas la somme.
-            if (rang < Math.max(dejaEmis.get(id) || 0, sources.has(id) ? 1 : 0)) continue;
+            // La source d'une copie déjà retenue se tait, sauf si son propre
+            // magasin range aussi une copie d'elle.
+            var tue = sources.has(id) && !sourcesDeCeMagasin.has(id);
+            if (rang < Math.max(dejaEmis.get(id) || 0, tue ? 1 : 0)) continue;
 
             sortie.push(item);
             ajoutsDeCeMagasin.set(id, (ajoutsDeCeMagasin.get(id) || 0) + 1);

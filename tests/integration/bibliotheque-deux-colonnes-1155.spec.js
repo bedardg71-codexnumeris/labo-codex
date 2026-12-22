@@ -349,6 +349,35 @@ test('échelles : « Supprimer définitivement » garde l’exemplaire de la bib
     ]);
 });
 
+// 22 déc. 2026 : la règle du 21 déc. taisait l'original et sa copie rangés tous deux en bibliothèque dès que la
+// copie servait aussi dans le trimestre. BREAK-TEST : retirer `!sourcesDeCeMagasin.has(id)` de `reunirSources` → ROUGIT.
+test('échelles : la copie de travail seule ne dit rien ; l’original et sa copie gardés en bibliothèque sont signalés', async ({ page }) => {
+    test.setTimeout(90000);
+    await ouvrirDemo(page, 'echelles', 1440, 900);
+    const NOM = 'Échelle fictive gardée en double';
+    await semerEchelles(page, [
+        { id: 'ECH_BANC_SOURCE', nom: NOM, niveaux: niveaux() },
+        { id: 'ECH_BANC_COPIE', idOriginal: 'ECH_BANC_SOURCE', nom: NOM, niveaux: niveaux(), seulTrimestre: true },
+    ]);
+    await ouvrirBibliotheque(page, 'echelles');
+    const fen = page.locator(FAMILLES.echelles.sel);
+    await expect(rangee(page, 'echelles', 'trimestre', NOM)).toHaveCount(1);
+    await expect(rangee(page, 'echelles', 'bibliotheque', NOM)).toHaveCount(1);
+    await expect(fen.locator('.biblio-doublons'), 'la paire de « Utiliser dans ce trimestre » n’est pas un doublon').toHaveCount(0);
+
+    // La même copie est aussi rangée en bibliothèque, à côté de sa source.
+    await page.evaluate(async (nom) => {
+        const biblio = db.getSync('bibliothequeEchelles', []) || [];
+        const copie = (db.getSync(cle('echellesTemplates'), []) || []).find(e => e.id === 'ECH_BANC_COPIE');
+        await db.set('bibliothequeEchelles', biblio.concat([{ ...copie, nom }]));   // security-ok: fixture littérale écrite par le banc, aucune source externe
+        await afficherBibliothequeEchelles();
+    }, NOM);
+    await expect(rangee(page, 'echelles', 'bibliotheque', NOM)).toHaveCount(2);
+    await expect(fen.locator('.biblio-doublons')).toHaveCount(1);
+    const nommes = await fen.locator('.biblio-doublons [data-action="BibliothequeUI.voirItemDoublon"]').evaluateAll(bs => bs.map(b => b.getAttribute('data-param')));
+    expect(nommes.sort()).toEqual(['ECH_BANC_COPIE', 'ECH_BANC_SOURCE']);
+});
+
 test('échelles : sans doublon, ni puce ni marque ; un doublon semé : les mots des colonnes, la puce, « Voir » ; 44 px', async ({ page }) => {
     test.setTimeout(90000);
     await ouvrirDemo(page, 'echelles', 1440, 900);
