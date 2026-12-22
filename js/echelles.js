@@ -1106,7 +1106,7 @@ async function preparerDonneesBibliothequeEchelles() {
             dansBibliotheque: toutesBibliotheque.some(ex => BibliothequeUI.lieeAExemplaire(echelle, ex)),
             menu: [
                 { label: 'Dupliquer', action: 'dupliquerEchelleBibliotheque', param: echelle.id, title: 'Créer une copie' },
-                { label: 'Exporter pour partager', action: 'partageExport.exporterPourPartager', param: 'echelle', param2: echelle.id, title: 'Générer un fichier .lcz signé à transmettre (#329)' },
+                { label: 'Exporter pour partager', action: 'partageExport.exporterPourPartager', param: 'echelle', param2: echelle.id, title: 'Générer un fichier .luciole signé à transmettre (#329)' },
                 { separateur: true },
                 { label: 'Retirer de ce trimestre', action: 'retirerEchelleDeBibliotheque', param: echelle.id, classe: 'btn-supprimer', title: 'L\'échelle quitte le menu de l\'écran ; ses données sont conservées' },
                 { label: 'Supprimer définitivement', action: 'supprimerEchelleDefinitivement', param: echelle.id, classe: 'btn-supprimer', title: 'Supprimer définitivement' }
@@ -1183,7 +1183,7 @@ async function afficherBibliothequeEchelles() {
             { label: 'Importer le partage d\'une ou d\'un collègue', action: 'partageImport.ouvrirSelecteurFichier' },
             { separateur: true },
             { label: 'Exporter les échelles de ce trimestre', action: 'exporterEchelles' },
-            { note: 'Fichiers .json et .lcz' }
+            { note: 'Fichiers .json et .luciole' }
         ],
         champsFichier: [{ id: 'fichier-import-echelles-modal', accept: '.json', onChange: 'importerEchelles' }],
         avantColonnes: BibliothequeUI.renderAvertissementDoublons(data.doublonsDetectes, {

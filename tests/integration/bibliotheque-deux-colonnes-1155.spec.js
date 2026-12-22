@@ -128,7 +128,7 @@ async function eprouverMenuFichiers(page, famille, mots) {
     const menu = page.locator(sel + ' .biblio-menu-popover.actif');
     await expect(menu.locator('.biblio-menu-item')).toHaveText([mots.importer, 'Importer le partage d\'une ou d\'un collègue', mots.exporter]);
     await expect(menu.locator('.biblio-menu-separateur')).toHaveCount(1);
-    await expect(menu.locator('.biblio-menu-note')).toHaveText(mots.note || 'Fichiers .json et .lcz');
+    await expect(menu.locator('.biblio-menu-note')).toHaveText(mots.note || 'Fichiers .json et .luciole');
 
     const [selecteur] = await Promise.all([
         page.waitForEvent('filechooser'),
@@ -420,7 +420,7 @@ test('cartouches : les deux titres, les boutons du milieu partis, « Importer ou
     await eprouverMenuFichiers(page, 'cartouches', {
         importer: 'Importer des cartouches', exporter: 'Exporter les cartouches de ce trimestre',
         champ: 'fichier-import-cartouches-modal', onChange: 'importerCartouches', actionExporter: 'exporterCartouches',
-        note: 'Fichiers .json, .md, .txt et .lcz'
+        note: 'Fichiers .json, .md, .txt et .luciole'
     });
 });
 

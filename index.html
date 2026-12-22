@@ -9540,25 +9540,26 @@
                          ======================================== -->
                     <div class="carte">
                         <h3 class="carte-titre-bleu" data-tooltip="donnees-voute">
-                            Partage entre collègues <em style="font-weight: 400; font-size: 0.85em; color: var(--gris-moyen)">(fichiers .lcz signés)</em>
+                            Partage entre collègues <em style="font-weight: 400; font-size: 0.85em; color: var(--gris-moyen)">(fichiers .luciole signés)</em>
                         </h3>
                         <p class="text-muted u-mb-20">
                             Importe une ressource partagée par un·e collègue : grille, échelle, cartouche, production ou pratique de notation.
                             Chaque fichier est vérifié avant intégration — structure, signature de la personne qui l'a créé, continuité de sa clé.
+                            Les fichiers .lcz déjà reçus s'importent toujours.
                             <br><em class="u-texte-gris u-texte-09">Pour partager tes propres documents : menu ⋮ d'une bibliothèque › « Exporter pour partager ».</em>
                         </p>
 
                         <div id="partage-zone-depot" class="carte-bleu-pale-p15" style="text-align: center; border: 2px dashed var(--gris-moyen); cursor: pointer;"
                              data-action="partageImport.ouvrirSelecteurFichier" role="button" tabindex="0"
-                             aria-label="Importer un fichier .lcz (glisser-déposer ou sélection)">
-                            <p class="u-mb-10"><strong>Dépose un fichier .lcz ici</strong></p>
+                             aria-label="Importer un fichier .luciole (glisser-déposer ou sélection)">
+                            <p class="u-mb-10"><strong>Dépose un fichier .luciole ici</strong></p>
                             <p class="u-mb-15 u-texte-09" style="color: var(--gris-moyen)">ou</p>
                             <button class="btn btn-principal" type="button" data-action="partageImport.ouvrirSelecteurFichier">
                                 Choisir un fichier…
                             </button>
                         </div>
                         <!-- PAS d'attribut accept : Safari macOS mappe accept sur les UTI
-                             système et grise toute extension non enregistrée (.lcz, D-V1,
+                             système et grise toute extension non enregistrée (.luciole comme .lcz, D-V1,
                              constat terrain 10 juin). La validation se fait par magic
                              bytes + validerPackage, pas par le nom. -->
                         <input type="file" id="partage-fichier-import" style="display: none"
@@ -11439,7 +11440,7 @@
                             </h3>
                         </div>
                         <div class="accordeon-contenu">
-                            <p>Cinq ressources se partagent entre collègues&nbsp;: grilles, échelles, cartouches, productions et pratiques de notation. Le fichier, un <code>.lcz</code>, est signé de ta clé et publié sous licence CC BY-NC-SA 4.0&nbsp;; il ne contient aucune donnée confidentielle (ni noms d'étudiant·es, ni notes, ni présences). Le mode d'emploi est dans «&nbsp;Collaboration entre collègues&nbsp;».</p>
+                            <p>Cinq ressources se partagent entre collègues&nbsp;: grilles, échelles, cartouches, productions et pratiques de notation. Le fichier, un <code>.luciole</code>, est signé de ta clé et publié sous licence CC BY-NC-SA 4.0&nbsp;; il ne contient aucune donnée confidentielle (ni noms d'étudiant·es, ni notes, ni présences). Le mode d'emploi est dans «&nbsp;Collaboration entre collègues&nbsp;».</p>
 
                             <p>Ton propre matériel d'un autre trimestre se reprend par le repli «&nbsp;Importer depuis un autre trimestre&nbsp;», qui en fait une copie&nbsp;: au pied de «&nbsp;Dans ce trimestre&nbsp;» pour les grilles, les cartouches et les pratiques&nbsp;; au pied de «&nbsp;Dans ta bibliothèque&nbsp;» pour les échelles et les productions, où la copie arrive.</p>
                         </div>
@@ -11463,7 +11464,7 @@
                         </div>
                         <div class="accordeon-contenu">
                             <div class="ressources-partageables">
-                                <h4 class="text-purple-mb10">Ressources partageables (.lcz signé)</h4>
+                                <h4 class="text-purple-mb10">Ressources partageables (.luciole signé)</h4>
                                 <p>Grilles de critères, échelles de performance, cartouches de rétroaction, productions et pratiques de notation. Une grille dont un critère est «&nbsp;à compléter&nbsp;» ne part pas.</p>
                             </div>
 

@@ -135,7 +135,7 @@ async function eprouverMenuFichiers(page, famille, mots) {
     const menu = page.locator(sel + ' .biblio-menu-popover.actif');
     await expect(menu.locator('.biblio-menu-item')).toHaveText([mots.importer, 'Importer le partage d\'une ou d\'un collègue', mots.exporter]);
     await expect(menu.locator('.biblio-menu-separateur')).toHaveCount(1);
-    await expect(menu.locator('.biblio-menu-note')).toHaveText('Fichiers .json et .lcz');
+    await expect(menu.locator('.biblio-menu-note')).toHaveText('Fichiers .json et .luciole');
 
     const [selecteur] = await Promise.all([
         page.waitForEvent('filechooser'),

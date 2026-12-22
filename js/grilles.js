@@ -2125,7 +2125,7 @@ async function preparerDonneesBibliothequeGrilles() {
             dansBibliotheque: toutesBibliotheque.some(ex => BibliothequeUI.lieeAExemplaire(grille, ex)),
             menu: [
                 { label: 'Dupliquer', action: 'dupliquerGrilleBibliotheque', param: grille.id, title: 'Créer une copie' },
-                { label: 'Exporter pour partager', action: 'partageExport.exporterPourPartager', param: 'grille', param2: grille.id, title: 'Générer un fichier .lcz signé à transmettre (#329)' },
+                { label: 'Exporter pour partager', action: 'partageExport.exporterPourPartager', param: 'grille', param2: grille.id, title: 'Générer un fichier .luciole signé à transmettre (#329)' },
                 { separateur: true },
                 { label: 'Retirer de ce trimestre', action: 'retirerGrilleDeBibliotheque', param: grille.id, classe: 'btn-supprimer', title: 'La grille quitte le menu de l\'écran ; ses données sont conservées' },
                 { label: 'Supprimer définitivement', action: 'supprimerGrilleDefinitivement', param: grille.id, classe: 'btn-supprimer', title: 'Supprimer définitivement' }
@@ -2203,7 +2203,7 @@ async function afficherBibliothequeGrilles() {
             { label: 'Importer le partage d\'une ou d\'un collègue', action: 'partageImport.ouvrirSelecteurFichier' },
             { separateur: true },
             { label: 'Exporter les grilles de ce trimestre', action: 'exporterGrilles' },
-            { note: 'Fichiers .json et .lcz' }
+            { note: 'Fichiers .json et .luciole' }
         ],
         champsFichier: [{ id: 'fichier-import-grilles-modal', accept: '.json', onChange: 'importerGrilles' }],
         avantColonnes: BibliothequeUI.renderAvertissementDoublons(data.doublonsDetectes, {

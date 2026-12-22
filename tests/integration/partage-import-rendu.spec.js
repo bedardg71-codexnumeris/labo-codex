@@ -125,6 +125,42 @@ test('P3 · package valide → préviz → intégration partage_* + TOFU mémori
     expect(erreurs).toEqual([]);
 });
 
+// 1.284 — l'extension passe de .lcz à .luciole. L'import ne lit ni le nom ni le type
+// déclaré du fichier : un .lcz reçu avant le changement, ou renommé « .lcz.zip » par un
+// navigateur, s'importe comme un .luciole.
+for (const cas of [
+    { nom: 'grille.luciole', type: 'application/octet-stream' },
+    { nom: 'grille-recue-avant.lcz', type: '' },
+    { nom: 'grille-recue-avant.lcz.zip', type: 'application/zip' }
+]) {
+    test(`1.284 · un fichier nommé « ${cas.nom} » s'importe`, async ({ page }) => {
+        const erreurs = [];
+        brancherErreurs(page, erreurs);
+        await preparerPage(page);
+
+        const resultat = await page.evaluate(async ({ auteur, cas }) => {
+            const grille = window.db.getSync('grillesTemplates')[0];
+            const pkg = await window.partageFormat.construirePackageSigne(grille, { type: 'grille', identiteAuteur: auteur });
+            const blob = await window.partageExport.genererLcz(pkg);
+            const octets = await blob.arrayBuffer();
+            const promesse = window.partageImport.importerFichier(new File([octets], cas.nom, { type: cas.type }));
+            await new Promise(r => setTimeout(r, 400));
+            const previz = document.getElementById('modalPartagePreviz');
+            const bouton = previz ? previz.querySelector('[data-decision="importer"]') : null;
+            if (bouton) bouton.click();
+            const issue = await promesse;
+            const grilles = window.db.getSync('partage_grilles', []);
+            window.trustTofu.oublierAuteur(auteur);
+            return { statut: issue.statut, nb: grilles.length, typeBlob: blob.type };
+        }, { auteur: AUTEUR, cas });
+
+        expect(resultat.statut).toBe('importe');
+        expect(resultat.nb).toBe(1);
+        expect(resultat.typeBlob).toBe('application/octet-stream');
+        expect(erreurs).toEqual([]);
+    });
+}
+
 test('P3 · package corrompu (champ inconnu) → rejet validation, rien d\'écrit', async ({ page }) => {
     const erreurs = [];
     brancherErreurs(page, erreurs);

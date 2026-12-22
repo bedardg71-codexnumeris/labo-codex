@@ -3938,7 +3938,7 @@ async function preparerDonneesBibliothequeCartouches() {
             groupe: g,
             menu: [
                 { label: 'Dupliquer', action: 'dupliquerCartoucheBibliotheque', param: cartouche.id, param2: cartouche.grilleId, title: 'Créer une copie' },
-                { label: 'Exporter pour partager', action: 'partageExport.exporterPourPartager', param: 'cartouche', param2: cartouche.id, param3: cartouche.grilleId, title: 'Générer un fichier .lcz signé à transmettre (#329)' },
+                { label: 'Exporter pour partager', action: 'partageExport.exporterPourPartager', param: 'cartouche', param2: cartouche.id, param3: cartouche.grilleId, title: 'Générer un fichier .luciole signé à transmettre (#329)' },
                 { separateur: true },
                 { label: 'Retirer de ce trimestre', action: 'retirerCartoucheDeBibliotheque', param: cartouche.id, param2: cartouche.grilleId, classe: 'btn-supprimer', title: 'La cartouche quitte le menu de l\'écran ; ses données sont conservées' },
                 { label: 'Supprimer définitivement', action: 'supprimerCartoucheDefinitivement', param: cartouche.id, param2: cartouche.grilleId, classe: 'btn-supprimer', title: 'Supprimer définitivement' }
@@ -4002,7 +4002,7 @@ async function afficherBibliothequeCartouches() {
             { label: 'Importer le partage d\'une ou d\'un collègue', action: 'partageImport.ouvrirSelecteurFichier' },
             { separateur: true },
             { label: 'Exporter les cartouches de ce trimestre', action: 'exporterCartouches' },
-            { note: 'Fichiers .json, .md, .txt et .lcz' }
+            { note: 'Fichiers .json, .md, .txt et .luciole' }
         ],
         champsFichier: [{ id: 'fichier-import-cartouches-modal', accept: '.json,.md,.txt,.text', onChange: 'importerCartouches' }],
         avantColonnes: BibliothequeUI.renderAvertissementDoublons(data.doublonsDetectes, {

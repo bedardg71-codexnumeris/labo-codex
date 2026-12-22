@@ -395,7 +395,7 @@
         }
         return fichier.arrayBuffer().then(function (buffer) {
             if (!partageImport.verifierMagicBytesZip(buffer)) {
-                throw new Error('Ce fichier n\'est pas un package .lcz (signature ZIP absente).');
+                throw new Error('Ce fichier n\'est pas un package .luciole (signature ZIP absente).');
             }
             if (typeof JSZip === 'undefined') {
                 throw new Error('JSZip indisponible — import impossible.');
@@ -794,7 +794,7 @@
         var nom = (entree.itemPrincipal && entree.itemPrincipal.nom) || 'ce package';
         if (!confirm('Retirer « ' + nom + ' » (partagé par ' + entree.auteur.nom + ') ?\n\n'
             + 'Seule la copie importée est retirée — tes propres documents ne sont pas touchés. '
-            + 'Tu pourras réimporter le fichier .lcz plus tard.')) {
+            + 'Tu pourras réimporter le fichier reçu plus tard.')) {
             return;
         }
         partageImport.retirerImport(idImport);
@@ -819,7 +819,7 @@
         var imports = partageImport.listerImports();
         if (!imports.length) {
             var vide = el('p', 'text-muted', 'Aucun package importé pour l\'instant. '
-                + 'Quand un·e collègue t\'envoie un fichier .lcz, dépose-le ci-dessus.');
+                + 'Quand un·e collègue t\'envoie un fichier .luciole, dépose-le ci-dessus.');
             conteneur.appendChild(vide);
             return;
         }

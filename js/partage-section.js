@@ -517,7 +517,7 @@
 
         lignes.push('Seule la copie importée est retirée : tes propres documents, '
             + 'y compris ce que tu as déjà dupliqué, ne sont pas touchés. '
-            + 'Tu pourras réimporter le fichier .lcz.');
+            + 'Tu pourras réimporter le fichier reçu.');
 
         if (!confirm(lignes.join('\n'))) return;
 
@@ -766,7 +766,7 @@
         if (!items.length) return null;
         return {
             titre: 'Partagés par des collègues',
-            phrase: 'Importés par fichier .lcz, non modifiables ici. « Dupliquer » crée une copie ' +
+            phrase: 'Importés par fichier .luciole, non modifiables ici. « Dupliquer » crée une copie ' +
                 'modifiable dans ce trimestre — l\'attribution d\'origine est conservée. ' +
                 'Le menu ⋮ retransmet un item à un collègue ou supprime la copie importée ; ' +
                 'pour retirer un package entier : Réglages › Données.',
@@ -789,7 +789,7 @@
                         action: 'partageSection.exporterPourPartager',
                         param: type,
                         param2: item.id,
-                        title: 'Générer un fichier .lcz signé — l\'attribution d\'origine part avec lui'
+                        title: 'Générer un fichier .luciole signé — l\'attribution d\'origine part avec lui'
                     }, {
                         label: 'Supprimer',
                         action: 'partageSection.supprimer',

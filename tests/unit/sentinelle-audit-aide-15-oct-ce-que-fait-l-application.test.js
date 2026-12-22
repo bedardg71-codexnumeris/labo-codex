@@ -333,10 +333,10 @@ describe('Les gestes décrits sont ceux du code', () => {
         expect(AIDE).toContain('une fois par semaine, à l\'ouverture');
     });
 
-    it('partager : un .lcz signé ; changer d\'appareil : le codex', () => {
-        expect(lire('js/partage-export.js')).toContain('extension: \'.lcz\'');
+    it('partager : un .luciole signé ; changer d\'appareil : le codex', () => {
+        expect(lire('js/partage-export.js')).toContain('extension: \'.luciole\'');
         expect(AIDE).not.toMatch(/Ressources partageables \(JSON\)|Transférer le fichier JSON|un fichier <code>\.json<\/code> dont le nom/);
-        expect(AIDE).toContain('Ressources partageables (.lcz signé)');
+        expect(AIDE).toContain('Ressources partageables (.luciole signé)');
         expect(AIDE).toContain('Transférer le fichier codex');
     });
 

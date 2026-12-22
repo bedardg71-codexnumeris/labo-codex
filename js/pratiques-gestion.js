@@ -399,7 +399,7 @@ async function preparerDonneesBibliothequePratiques() {
                 // lecture seule dans la fiche aussi).
                 ...(estDeDemoPourRenommer(pratique) ? [] : [ligneMenuRenommer(pratique.id, 'trimestre')]),
                 { label: 'Dupliquer', action: 'dupliquerPratiqueBibliotheque', param: pratique.id, title: 'Créer une copie' },
-                { label: 'Exporter pour partager', action: 'partageExport.exporterPourPartager', param: 'pratique', param2: pratique.id, title: 'Générer un fichier .lcz signé à transmettre (#329)' },
+                { label: 'Exporter pour partager', action: 'partageExport.exporterPourPartager', param: 'pratique', param2: pratique.id, title: 'Générer un fichier .luciole signé à transmettre (#329)' },
                 // Legacy JSON — retrait prévu à la convergence des formats (P8 #329)
                 { label: 'Exporter (JSON)', action: 'partagerPratiqueMateriel', param: pratique.id, title: 'Exporter en JSON (ancien format)' },
                 { separateur: true },
@@ -517,7 +517,7 @@ async function afficherBibliothequePratiques() {
             { label: 'Importer le partage d\'une ou d\'un collègue', action: 'partageImport.ouvrirSelecteurFichier' },
             { separateur: true },
             { label: 'Exporter les pratiques de ce trimestre', action: 'exporterPratiquesUtilisateur' },
-            { note: 'Fichiers .json et .lcz' }
+            { note: 'Fichiers .json et .luciole' }
         ],
         champsFichier: [{ id: 'fichier-import-pratiques-modal', accept: '.json', onChange: 'importerPratiquesUtilisateur' }],
         avantColonnes: noteMaquettesBibliotheque(data.nbMaquettes) +

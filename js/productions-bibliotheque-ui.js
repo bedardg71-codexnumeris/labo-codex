@@ -151,7 +151,7 @@ async function preparerDonneesBibliothequeProductions() {
             dansBibliotheque: toutesProductionsBiblio.some(ex => BibliothequeUI.lieeAExemplaire(prod, ex)),
             menu: [
                 { label: 'Dupliquer', action: 'dupliquerProductionBibliotheque', param: prod.id, title: 'Créer une copie' },
-                { label: 'Exporter pour partager', action: 'partageExport.exporterPourPartager', param: 'production', param2: prod.id, title: 'Générer un fichier .lcz signé à transmettre (#329)' },
+                { label: 'Exporter pour partager', action: 'partageExport.exporterPourPartager', param: 'production', param2: prod.id, title: 'Générer un fichier .luciole signé à transmettre (#329)' },
                 { separateur: true },
                 { label: 'Retirer de ce trimestre', action: 'retirerProductionDeBibliotheque', param: prod.id, classe: 'btn-supprimer', title: 'La production quitte le menu de l\'écran ; ses données sont conservées' },
                 { label: 'Supprimer définitivement', action: 'supprimerProductionDefinitivement', param: prod.id, classe: 'btn-supprimer', title: 'Supprimer définitivement' }
@@ -277,7 +277,7 @@ async function afficherBibliothequeProductions() {
             { label: 'Importer le partage d\'une ou d\'un collègue', action: 'partageImport.ouvrirSelecteurFichier' },
             { separateur: true },
             { label: 'Exporter les productions de ce trimestre', action: 'exporterProductions' },
-            { note: 'Fichiers .json et .lcz' }
+            { note: 'Fichiers .json et .luciole' }
         ],
         champsFichier: [{ id: 'fichier-import-productions-modal', accept: '.json', onChange: 'importerProductions' }],
         avantColonnes: BibliothequeUI.renderAvertissementDoublons(data.doublonsDetectes, {
