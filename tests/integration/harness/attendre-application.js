@@ -12,6 +12,10 @@
  * chaîne : deux images plus tard, ils sont faits. `db.flush()` draine les écritures
  * qu'ils ont laissées en cours.
  *
+ * ⚠ 22 déc. 2026 (#1363) : ce drapeau ne disait pas tout. Au rechargement il est déjà posé, et la grille,
+ * l'échelle et la cartouche de départ s'écrivent après lui. `window.demarrageTermine` (js/main.js) attend
+ * toutes les étapes asynchrones du démarrage.
+ *
  * Une condition qui ne vient jamais ÉCHOUE par dépassement. Jamais de repli sur
  * un délai : ce serait passer sans savoir.
  */
@@ -19,7 +23,7 @@ const DERNIER_DRAPEAU = 'migration_pratiqueId_to_configurable_id_done';
 
 export async function attendreApplication(page, { timeout = 30000 } = {}) {
     await page.waitForFunction(
-        (drapeau) => window.dbReady === true && window.db?.getSync?.(drapeau, false) === true,
+        (drapeau) => window.dbReady === true && window.demarrageTermine === true && window.db?.getSync?.(drapeau, false) === true,
         DERNIER_DRAPEAU,
         { timeout }
     );

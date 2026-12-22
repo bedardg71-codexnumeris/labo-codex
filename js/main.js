@@ -20,7 +20,7 @@
 // init-inline.js compare cette valeur au BUILD_ID lu depuis version.json :
 // si différent, Safari file:// a probablement un main.js périmé en cache,
 // et la séquence reload+bandeau s'enclenche. SYNCHRONISER À CHAQUE BUMP.
-window._SCRIPT_BUILD_main = '1222-0828';
+window._SCRIPT_BUILD_main = '1222-0853';
 
 /* ===============================
    FONCTION GLOBALE: Génération d'ID uniques
@@ -398,6 +398,22 @@ window.appliquerPratiqueAuCoursActive = function() {
 // (le cas courant) : `auDbPret` exécute tout de suite, l'ordre du démarrage ne change pas.
 document.addEventListener('DOMContentLoaded', function () { window.auDbPret(demarrerLApplication); });
 
+// LA FIN DU DÉMARRAGE (#1363) : `window.demarrageTermine` passe à `true` quand les étapes ASYNCHRONES lancées par
+// `demarrerLApplication` ont fini (migrations, grille, échelle et cartouche de départ, espace de démo). Le dernier
+// drapeau de migration ne suffit pas à le dire : la cartouche de départ s'écrivait après lui. Lu par les bancs
+// (tests/integration/harness/attendre-application.js). `finally` ne retient pas l'erreur : elle reste signalée.
+window.demarrageTermine = false;
+let _etapesEnCours = 0;
+function finirEtape() {
+    _etapesEnCours--;
+    if (_etapesEnCours === 0) window.demarrageTermine = true;
+}
+function suivreEtape(promesse) {
+    if (!promesse || typeof promesse.finally !== 'function') return;
+    _etapesEnCours++;
+    promesse.finally(finirEtape);
+}
+
 function demarrerLApplication() {
 
     // #503 — les actions de fiche suivent leur formulaire, maintenant qu'elles
@@ -453,6 +469,7 @@ function demarrerLApplication() {
     // même patron est appliqué ici : si la DB est DÉJÀ prête, on exécute
     // immédiatement ; sinon on attend l'événement.
     async function auDbReady(event) {
+        _etapesEnCours++;   // une étape du démarrage : `finirEtape` à la fin du bloc
 
         // #374-bis (6 août 2026) : RE-scanner la fusion des journées sans cours
         // maintenant que memoryCache est hydraté. La passe de DOMContentLoaded
@@ -1003,6 +1020,7 @@ function demarrerLApplication() {
         }
 
         // [Chantier 1] chargerEtatCheckboxDemo supprimée
+        Promise.resolve().then(finirEtape);   // jamais avant que les étapes suivantes soient lancées
     }
 
     // L'écouteur reste posé (db-ready peut être réémis après un import), ET le
@@ -1558,17 +1576,17 @@ function demarrerLApplication() {
 
     // MODULE 05: Grilles de critères
     if (typeof initialiserModuleGrilles === 'function') {
-        initialiserModuleGrilles();
+        suivreEtape(initialiserModuleGrilles());
     }
 
     // MODULE 06: Échelles de performance
     if (typeof initialiserModuleEchelles === 'function') {
-        initialiserModuleEchelles();
+        suivreEtape(initialiserModuleEchelles());
     }
 
     // MODULE 07: Cartouches de rétroaction
     if (typeof initialiserModuleCartouches === 'function') {
-        initialiserModuleCartouches();
+        suivreEtape(initialiserModuleCartouches());
     }
 
     // MODULE 07B (objectifs d'apprentissage) : retiré au lot 1 « Par standards » (21 nov. 2026) — son écran n'avait plus
@@ -1599,7 +1617,7 @@ function demarrerLApplication() {
     // PLAN 1 Phase 1 — Initialiser le namespace demo_* permanent
     // (idempotent via flag demo-version-installee).
     if (typeof initialiserDemoNamespace === 'function') {
-        initialiserDemoNamespace();
+        suivreEtape(initialiserDemoNamespace());
     }
 
     // MODULE ACCUEIL: Page d'accueil (Chantier 3)

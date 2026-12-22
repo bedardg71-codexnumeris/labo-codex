@@ -66,3 +66,7 @@ Deux correctifs ajoutés APRÈS ce feu vert (22 déc., 8 h 30, build 1222-0828),
 - #1363, le démarrage (`js/main.js`) et les gabarits attendent `db-ready` : base en retard, des interventions et des grilles étaient remplacées. Défaut déjà en ligne. Banc neuf `demarrage-attend-la-base-1363.spec.js`, rouge sur main, vert ici. **Son inclusion dans la 1.284.0 est posée à Grégoire par carte : l'étape 6 attend sa réponse**, qui sera écrite ici.
 
 Le balayage reprend sur ce sommet, les deux bancs ci-dessus en premier. `base-lisible-avant-les-modules` reste rouge (lectures seulement, #1363).
+
+Troisième arrêt (rapport, § 5) : `js/main.js` pose maintenant `window.demarrageTermine` quand toutes les étapes asynchrones du démarrage ont fini (cartouche de départ comprise), et `attendre-application.js` l'attend. L'ordre du démarrage ne change pas. Le rouge n'a pas été reproduit dans le nuage (0 sur 10 avant comme après) : c'est au Mac de juger.
+
+APRÈS le verdict, à la demande de Grégoire (22 déc., 8 h 35), et pas pendant (le sommet changerait) : si `etats-vides-preparer-copies` et les quatre essais de `comptes-erreurs-stock-1142` sont verts DU PREMIER COUP, les retirer de `echecsIntermittents` (`scripts/playwright-baseline.json`), avec `_note20261221` et `_note20261221b`, et cocher #1358 et #1359 au BACKLOG. Rouges, ou verts à la reprise seulement : ne rien retirer. Le rapport final dit lequel des deux.
