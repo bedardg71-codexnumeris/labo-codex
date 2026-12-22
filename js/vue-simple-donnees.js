@@ -11,9 +11,7 @@
 (function () {
     'use strict';
 
-    // CAPTATION (21 déc. 2026, vue de captation, premier temps) : la troisième vue, posée par le même module ; son écran
-    // vit dans js/vue-captation.js.
-    const VUES = Object.freeze({ SIMPLE: 'simple', ETENDUE: 'etendue', CAPTATION: 'captation' });
+    const VUES = Object.freeze({ SIMPLE: 'simple', ETENDUE: 'etendue' });
 
     /** Le choix de la vue reste sur l'appareil : écrit dans `localStorage`, HORS de `db` — il n'entre ni dans le codex
      *  ni dans l'empreinte des données (mesuré : l'export n'écarte que `_codex_*`, js/codex.js, `genererCodex`). */
@@ -48,12 +46,8 @@
      * La démonstration ouverte donne la vue étendue : elle ne s'ouvre que de là, et ses données ne sont pas « ta classe »
      * (ajout de Claude Code à la décision de Cowork, signalé au rapport).
      */
-    function vueAuDemarrage({ choix, vide, demoOuverte, pilote, marque, captationOfferte }) {
+    function vueAuDemarrage({ choix, vide, demoOuverte, pilote, marque }) {
         if (choix === VUES.SIMPLE || choix === VUES.ETENDUE) return choix;
-        // LA VUE DE CAPTATION (21 déc. 2026) ne se retrouve au démarrage que si elle a été choisie ET qu'elle s'offre encore
-        // (un groupe à avoir devant soi). Sinon ce choix ne compte pas, et la règle d'avant s'applique telle quelle : elle
-        // n'est jamais la vue de départ d'un codex qui n'a rien, ni la marque d'un fichier.
-        if (choix === VUES.CAPTATION && captationOfferte) return VUES.CAPTATION;
         // PILOTÉ PAR UN BANC (`navigator.webdriver`) : la vue étendue. Les quelque 340 bancs Playwright du projet ouvrent une
         // application vide et y naviguent dans la vue étendue ; sans ceci, ils s'ouvriraient tous en vue simple, barre
         // principale masquée (mesuré le 9 nov. 2026 : le banc du tableau, 19 essais, rougissait en entier). Le banc de la

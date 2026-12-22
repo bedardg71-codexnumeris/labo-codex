@@ -52,6 +52,11 @@ describe('A. La vue au démarrage', () => {
         expect(D.vueAuDemarrage({ choix: null, vide: false, demoOuverte: false, marque: 'simple' })).toBe('simple');
         expect(D.vueAuDemarrage({ choix: null, vide: false, demoOuverte: false, marque: 'etendue' })).toBe('etendue');
         expect(D.vueAuDemarrage({ choix: null, vide: false, demoOuverte: false, marque: null })).toBe('etendue');
+        // 22 déc. 2026 : l'écran « Captation » (1.283.0) est retiré. Un appareil qui l'avait pris garde « captation » dans
+        // son choix local (le STOCK, hors des données) : ce mot ne vaut plus aucun choix, la règle ordinaire s'applique.
+        expect(D.VUES.CAPTATION).toBeUndefined();
+        expect(D.vueAuDemarrage({ choix: 'captation', vide: false, demoOuverte: false, marque: null })).toBe('etendue');
+        expect(D.vueAuDemarrage({ choix: 'captation', vide: true, demoOuverte: false, marque: null })).toBe('simple');
         // Le choix fait sur l'appareil prime toujours.
         expect(D.vueAuDemarrage({ choix: 'etendue', vide: false, demoOuverte: false, marque: 'simple' })).toBe('etendue');
         expect(D.CLE_MARQUE).toBe('vueDuFichier');
