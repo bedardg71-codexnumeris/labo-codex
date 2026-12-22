@@ -132,7 +132,7 @@ function genererBanniereBienvenue(options) {
                 </section>
                 <section>
                     <h3 class="apropos-intertitre">Une intelligence 100 % biologique : la tienne</h3>
-                    <p>Luciole a été conçue par un humain avec l’aide d’une intelligence artificielle, mais il n’y a <strong>aucune IA dans l’application</strong> et aucune décision n’est prise à ta place. Si tu pratiques une <strong>notation alternative</strong>, l’outil convertit tes résultats en note chiffrée finale, sans tableur. Il n’impose aucune pratique : tu le règles selon la tienne. Tes notes finales s’exportent aisément vers le système de gestion scolaire de ton collège.</p>
+                    <p>Luciole a été conçue par un humain avec l’aide d’une intelligence artificielle, comme tu peux le faire pour tes cours, mais il n’y a <strong>aucune IA dans l’application</strong> : aucune décision n’est prise à ta place et tes données ne sont envoyées à aucune IA. Si tu pratiques une <strong>notation alternative</strong>, l’outil convertit tes résultats en note chiffrée finale, sans tableur. Il n’impose aucune pratique : tu le règles selon la tienne. Tes notes finales s’exportent aisément vers le système de gestion scolaire de ton collège.</p>
                 </section>
                 <section>
                     <h3 class="apropos-intertitre">Un outil indépendant et gratuit</h3>

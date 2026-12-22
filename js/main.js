@@ -1029,7 +1029,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // dans Réglages › Préférences › Expérience visuelle. Un canvas par bande : la sombre
     // (#bulles-container, dans <header>) et celle du bas (#bulles-container-nav) ; data-lucioles dit
     // la part de chaque bande (2 et 1). Toujours derrière le contenu (z-index 0) ; rien sous
-    // « Réduire les animations » ; la boucle ne dessine pas quand l'onglet est caché.
+    // « Réduire les animations » ; la boucle s'arrête quand l'onglet est caché ou qu'aucun ciel n'est à l'écran.
     const CONTENEURS_BULLES = ['bulles-container', 'bulles-container-nav'];
     // Défauts de Grégoire du 8 déc., 16 h 20 : traversée, vol irrégulier et profondeur ; pas de traînée.
     const LUCIOLES_DEFAUT = { actives: true, traversee: true, irregulier: true, profondeur: true, trainee: false, nombre: 3,
@@ -1039,6 +1039,8 @@ document.addEventListener('DOMContentLoaded', function () {
     let cielsLucioles = [];
     let boucleLucioles = 0;
     let instantLucioles = 0;
+    let pauseLucioles = 0;
+    let observateurCiels = null;
 
     function hasard(a, b) { return a + Math.random() * (b - a); }
     // Un tirage centré, à peu près gaussien (écart type 1).
@@ -1272,13 +1274,54 @@ document.addEventListener('DOMContentLoaded', function () {
         peuplerCiel(ciel, maintenant);
     }
 
+    // Machines modestes, piste B (22 déc. 2026) : la boucle ne tourne que s'il y a un ciel à dessiner. Mesuré le
+    // 20 déc. : elle se relançait sans condition, ~64 images/s en permanence, même en-tête caché ou hors de l'écran.
+    // Elle s'arrête d'elle-même (onglet caché, aucun ciel à l'écran) et ce sont les événements qui la réveillent :
+    // `visibilitychange`, le redimensionnement, et l'observateur qui voit un ciel entrer ou sortir de l'écran.
+    function cielADessiner() {
+        if (document.hidden) return false;
+        return cielsLucioles.some(function (ciel) { return ciel.aLEcran !== false && ciel.conteneur.clientWidth && ciel.conteneur.clientHeight; });
+    }
+
     function animerLucioles(maintenant) {
+        if (!cielADessiner()) {
+            boucleLucioles = 0;
+            pauseLucioles = maintenant;
+            instantLucioles = 0;
+            return;
+        }
         boucleLucioles = requestAnimationFrame(animerLucioles);
+        // Après une vraie pause, les départs sont étalés de nouveau : sinon toutes les lucioles en retard partent en vague.
+        if (pauseLucioles && maintenant - pauseLucioles > 1000) {
+            cielsLucioles.forEach(function (ciel) { ciel.lucioles = []; ciel.traces = []; ciel.premier = true; });
+        }
+        pauseLucioles = 0;
         const dt = Math.min(50, maintenant - (instantLucioles || maintenant));
         instantLucioles = maintenant;
-        if (document.hidden) return;
-        cielsLucioles.forEach(function (ciel) { animerCiel(ciel, dt, maintenant); });
+        cielsLucioles.forEach(function (ciel) { if (ciel.aLEcran !== false) animerCiel(ciel, dt, maintenant); });
     }
+
+    function reveillerLucioles() {
+        if (boucleLucioles || !cielADessiner()) return;
+        boucleLucioles = requestAnimationFrame(animerLucioles);
+    }
+
+    function surveillerCiels() {
+        if (observateurCiels) observateurCiels.disconnect();
+        observateurCiels = null;
+        if (!cielsLucioles.length || typeof IntersectionObserver !== 'function') return;   // sans observateur : `aLEcran` reste indéfini, la taille seule décide
+        observateurCiels = new IntersectionObserver(function (entrees) {
+            entrees.forEach(function (e) {
+                const ciel = cielsLucioles.find(function (c) { return c.conteneur === e.target; });
+                if (ciel) ciel.aLEcran = e.isIntersecting;
+            });
+            reveillerLucioles();
+        });
+        cielsLucioles.forEach(function (ciel) { observateurCiels.observe(ciel.conteneur); });
+    }
+
+    document.addEventListener('visibilitychange', reveillerLucioles);
+    window.addEventListener('resize', reveillerLucioles, { passive: true });
 
     function genererBullesApprentissage() {
         // Accessibilité (Phase 5.3 axe-core) : rien du tout si l'utilisateur a activé
@@ -1286,6 +1329,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const reduire = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const reglages = lireReglagesLucioles();
         cancelAnimationFrame(boucleLucioles);
+        boucleLucioles = 0;
+        pauseLucioles = 0;
         instantLucioles = 0;
         cielsLucioles = [];
         CONTENEURS_BULLES.forEach(function (id) {
@@ -1303,7 +1348,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 part: part, nombre: 0, lucioles: [], traces: [], premier: true, l: 0, h: 0, dpr: 0 });
         });
         appliquerReglagesLucioles(reglages);
-        if (cielsLucioles.length) boucleLucioles = requestAnimationFrame(animerLucioles);
+        surveillerCiels();
+        reveillerLucioles();
     }
 
     // Réglages › Préférences › Expérience visuelle : les curseurs écrivent la préférence et l'en-tête

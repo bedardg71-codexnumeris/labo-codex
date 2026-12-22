@@ -125,13 +125,14 @@ nav [data-tooltip],
 }
 
 @keyframes tooltip-pulse {
-    0%, 100% { outline-color: color-mix(in srgb, var(--accent-primaire, var(--accent-primaire)) 40%, transparent); }
-    50%      { outline-color: color-mix(in srgb, var(--accent-primaire, var(--accent-primaire)) 80%, transparent); }
+    0%, 100% { outline-color: var(--accent-primaire, var(--accent-primaire)); outline-color: color-mix(in srgb, var(--accent-primaire, var(--accent-primaire)) 40%, transparent); }
+    50%      { outline-color: var(--accent-primaire, var(--accent-primaire)); outline-color: color-mix(in srgb, var(--accent-primaire, var(--accent-primaire)) 80%, transparent); }
 }
 
 .tooltip-cible-active {
     outline: 4px solid var(--accent-primaire, var(--accent-primaire));
     outline-offset: -4px;
+    box-shadow: none;
     box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--accent-primaire, var(--accent-primaire)) 15%, transparent);
     animation: tooltip-pulse 1.8s ease-in-out infinite;
     transition: outline-color 0.2s ease;
@@ -581,8 +582,10 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
 .aide-lien-voir-aussi {
     display: inline-block;
     padding: 6px 12px;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     color: var(--accent-primaire, var(--accent-primaire));
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 30%, transparent);
     border-radius: var(--radius-petit, 4px);
     font-size: 0.85rem;
@@ -591,6 +594,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
 }
 
 .aide-lien-voir-aussi:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     color: #8ecad6;
 }
@@ -679,6 +683,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
     padding: 12px 14px;
     background: var(--surface-carte);
     color: var(--texte-principal);
+    border: 1px solid var(--bordure, var(--bordure-moyenne));
     border: 1px solid var(--bordure, color-mix(in srgb, var(--accent-primaire) 25%, transparent));
     border-left: 3px solid var(--acc-fond);
     border-radius: 6px;
@@ -771,6 +776,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
 .glossaire-filtre {
     padding: 6px 14px;
     background: transparent;
+    border: 1px solid var(--bordure, var(--bordure-moyenne));
     border: 1px solid var(--bordure, color-mix(in srgb, var(--accent-primaire) 25%, transparent));
     border-radius: 999px;
     color: var(--texte-principal);

@@ -247,6 +247,7 @@
 
 .tn-case--plein,
 .tn-pastille--plein {
+    background: var(--surface-carte);
     background: color-mix(in srgb, var(--tn-couleur) 45%, var(--surface-carte));
     border: 2px solid var(--tn-couleur);
 }
@@ -402,6 +403,7 @@
 
 .tn-affichage-choix[aria-pressed="true"] {
     border: 2px solid var(--accent-primaire);
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 18%, transparent);
     font-weight: 600;
 }

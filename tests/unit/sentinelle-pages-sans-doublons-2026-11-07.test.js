@@ -140,7 +140,7 @@ describe('5 · la frise compacte, dans le composant commun', () => {
     it('une ligne de 38 px, des étapes en petit, un chevron, un fond orange léger pour une étape à régler', () => {
         const css = lire('styles.css');
         expect(css).toMatch(/\n\.barre-convergence \{[^}]*min-height: 38px;/);
-        expect(css).toMatch(/\n\.bc-etape:not\(\.bc-complet\) \{\s*background: color-mix\(in srgb, var\(--alerte-texte-attention\) 14%, transparent\);/);
+        expect(css).toMatch(/\n\.bc-etape:not\(\.bc-complet\) \{\s*(?:background: transparent;\s*)?background: color-mix\(in srgb, var\(--alerte-texte-attention\) 14%, transparent\);/);
         // ↻ 14 déc. 2026 (Grégoire) : le chevron est l'icône « suivant » de Luciole, en masque, au lieu de deux bordures tournées.
         // ↻ Verdict de la 1.275.0 : l'icône est écrite dans le CSS (data:), WebKit refusant en file:// un masque chargé d'un fichier.
         const chevron = css.match(/\n\.bc-liaison \{[^}]*\bmask: url\("data:image\/svg\+xml;base64,([A-Za-z0-9+/=]+)"\)/);
