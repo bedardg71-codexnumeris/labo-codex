@@ -23,7 +23,7 @@
         {
             // 1.284 (22 déc. 2026 : demandes n° 194 à 200, réunies à l'assemblage du 22 déc., Toronto)
             // Lignes 1 (PR 196), 2 (PR 194), 4 (PR 197) et 5 (PR 199) validées par Grégoire le 21 et le 22 déc. 2026.
-            // Titre et lignes 3, 6 et 7 proposés par le fil « Assembler la version 1.284.0 » : à valider par Grégoire.
+            // Titre et lignes 3, 6 et 7 proposés par le fil « Assembler la version 1.284.0 », validés par Grégoire le 22 déc. 2026 à 6 h 56 (Toronto).
             version: '1.284',
             couleur: 'vert',
             titre: 'Une bibliothèque de guides à remettre à ton IA',
