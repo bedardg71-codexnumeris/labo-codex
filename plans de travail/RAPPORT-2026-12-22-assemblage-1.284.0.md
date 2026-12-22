@@ -127,3 +127,48 @@ Ligne 339 : entre les deux relevés de clés, `a2032_cartouches_GRILLE_GENERIQUE
 **À regarder dans le nuage.** L'ordre entre `demarrerLApplication` et le gestionnaire `auDbReady` de `js/main.js` quand la base répond après la page : les semences devraient être finies avant le dernier drapeau. Le correctif changera `js/main.js`, donc le balayage sera à recommencer.
 
 État : aucun fichier servi ni banc modifié sur le Mac. L'arbre témoin est maintenant détaché sur `2879505d1`.
+
+## 6. Balayage complet sur `a4006e002` : 153 bancs, aucun rouge neuf ; trois bancs déstabilisés par #1363 (cas 3)
+
+Arbre avancé en rapide sur `a4006e002` (build 1222-0900) ; `origin/main` inchangé (`7781fa755`). Inclusion de #1363 acceptée par Grégoire (mandat, « Lancement »).
+
+- **Essai « clé nue » de `clore-et-alleger-un-trimestre` : 10 verts sur 10, sans reprise** (7 rouges sur 10 au § 5).
+- **Balayage recommencé de zéro, 153 bancs sur 153, un à un, au premier plan : 754 verts, 2 rouges, 19 verts au second essai, 35 sautés.** Mémoire libre entre 67 et 84 %, garde jamais atteinte.
+- `effacer-luciole-de-cet-appareil` : 19 sur 19. `demarrage-attend-la-base-1363` : 2 sur 2. `dupliquer-copie-profonde-1298-cache` : 18 sur 18. Aucune perte de données vue. Aucun dépassement dans `attendreApplication`.
+- Les 2 rouges sont à `echecsConnus` : `base-lisible-avant-les-modules` (#1363) et le pied de page d'`accueil-epure` (#1354).
+- Point (e) du mandat : `critere-algorithmique-calculs-4c` vert, sans reprise. Point (d) : `vue-simple-modeles-actuels-epingles` vert, référence non reprise.
+
+### Les 19 essais verts au second essai, mesurés sans reprise des deux côtés
+
+| Banc | Assemblage | `main` | Lecture |
+|---|---|---|---|
+| `pratique-std-voyage` (8 au balayage) | **24 rouges sur 30** | 0 sur 30 | **cas 3, #1363** |
+| `critere-algorithmique-presentation`, 2 essais | **8 rouges sur 10** | 0 sur 10 | **cas 3, #1363** |
+| `audit-pratiques-notation-parcours`, SOM (1) | **1 rouge sur 6** | 0 sur 6 | cas 3 probable, écart faible |
+| `entree-demo-2026-11-30` (4) | 8 rouges sur 16 | 8 sur 16 | déjà sur `main` |
+| `codex-1281-lot-a` par le menu (1) | 1 rouge sur 5 | 2 sur 5 | déjà sur `main` |
+| `hors-ligne-lot-1-codex-plus-recent` (2) | 0 rouge sur 12 | 2 sur 12 | déjà sur `main` |
+| `ortho-parcours-ouvrir-ton-service` (1) | non mesuré | non mesuré | à `echecsIntermittents` |
+
+L'essai SOM a été joué sur l'assemblage avec un délai de 15 s au lieu de 120 s, pour abréger.
+
+### La cause des trois premiers : le banc agit avant la fin du démarrage
+
+`pratique-std-voyage` et `critere-algorithmique-presentation` attendent `dbReady`, l'audit n'attend pas la base ; aucun des trois n'attend `demarrageTermine`. Sur l'assemblage, le démarrage continue après `db-ready` : `pratique-std-voyage` trouve en trop l'« Échelle de départ (IDME) ».
+
+**Preuve pour les deux premiers.** Copies temporaires des bancs, une seule différence (`&& window.demarrageTermine === true` ajouté à leur attente), sans reprise : `pratique-std-voyage` **30 verts sur 30**, `critere-algorithmique-presentation` **10 sur 10**. Copies retirées. L'audit n'a pas été mesuré ainsi.
+
+**Durée de la fenêtre**, WebKit de Playwright, `file://`, quatre passages : `demarrageTermine` arrive 64 à 66 ms après `db-ready` dans un espace vide, 35 à 43 ms après un rechargement. **Inférence :** un geste humain n'y tombe pas ; je lis ces rouges comme une course des bancs, pas comme un défaut visible. Non mesuré dans le vrai Safari, ni avec un gros espace.
+
+### Ce qui reste à décider avant le verdict
+
+Les trois bancs ne sont PAS retouchés : la consigne classe en cas 3 tout rouge lié au démarrage. Avec une seule reprise, `pratique-std-voyage` a passé au balayage, mais rien ne garantit le verdict.
+
+**191 bancs sur 518 ouvrent l'application sans passer par `attendre-application.js` ; 37 sont dans ce balayage, 154 n'ont pas été joués** (`hors-harnais.txt`). D'autres peuvent avoir la même course. Recommandation, de banc seul : faire attendre `demarrageTermine` aux trois bancs mesurés, et chercher la même attente dans les autres, dans le nuage ; puis rejouer ces trois-là ici sans reprise avant le redémarrage.
+
+### État laissé
+
+- Branche d'assemblage : `a4006e002` + ce rapport. Aucun fichier servi ni banc modifié sur le Mac.
+- Relevés dans `~/Library/Caches/labo-codex-verdict/assemblage-1.284.0/` : `balayage.tsv`, `journaux/`, `fin-demarrage.txt`, `hors-harnais.txt`.
+- Arbre témoin `../labo-codex-1.284.0-temoin-main`, de nouveau sur `7781fa755`, à retirer après l'assemblage.
+- Verdict non joué. Second redémarrage à faire seulement quand le sommet à juger est arrêté.
