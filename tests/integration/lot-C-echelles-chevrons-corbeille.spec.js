@@ -38,7 +38,7 @@ test('lot C · l\'éditeur d\'échelles : plus de colonne « Ordre », un niveau
     page.on('dialog', (d) => d.accept().catch(() => {}));   // « Supprimer ce niveau ? » : oui
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.evaluate(eval(SEMER));
 
     // 1 — trois cartes, chacune son coin : chevrons puis corbeille ; ni « Ordre », ni bouton plein.
@@ -88,7 +88,7 @@ test('lot C · sous 768 px, la grille à deux colonnes du formulaire de groupe-c
     await page.setViewportSize({ width: 1200, height: 900 });
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.evaluate(async () => {
         db.setSync('trimestres', [{ id: 'a2026', nom: 'Automne 2026', annee: 2026, session: 'A', actif: true }]);
         db.setSync('trimestreActif', 'a2026');

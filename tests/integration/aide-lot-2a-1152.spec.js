@@ -38,7 +38,7 @@ test('#1152 lot 2a · la recherche trouve les deux entrées neuves ; la popup et
         if (!estErreurAttendue(m)) erreurs.push(m);
     });
 
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.afficherSection === 'function' && typeof window.afficherAideContextuelle === 'function');
     await page.evaluate(() => window.afficherSection('aide'));
     await expect(page.locator('#aide-commencer')).toHaveClass(/\bactive\b/);

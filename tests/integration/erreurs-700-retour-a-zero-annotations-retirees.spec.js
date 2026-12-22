@@ -23,7 +23,7 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 // lit et écrit, et le monter coûterait une grille algorithmique entière.
 
 async function monter(page) {
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => window.travauxOutils && typeof window.travauxOutils.mettreAJourCompteursErreurs === 'function'
         && window.travauxAnnotation && typeof window.travauxAnnotation.getAnnotationCourante === 'function');
     await page.evaluate(() => {

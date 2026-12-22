@@ -56,7 +56,7 @@ async function ouvrir(page, grilleId, largeur, hauteur, avecTables) {
     page.on('dialog', (d) => { erreurs.push('DIALOGUE : ' + d.message()); d.dismiss().catch(() => {}); });
     await page.setViewportSize({ width: largeur || 1440, height: hauteur || 900 });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.atelierAlgo && window.tablesCasAlgo, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.atelierAlgo && window.tablesCasAlgo, null, { timeout: 20000 });
     await page.evaluate(eval(SEMER), !!avecTables);
     await page.evaluate((id) => window.chargerGrillePourModif(id), grilleId);
     return erreurs;
@@ -251,7 +251,7 @@ test('une vraie copie évaluée · codes posés dans Annoter : la phrase sous le
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.travauxOutils && window.syntheseRetroactionData && window.tablesCasAlgo, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.travauxOutils && window.syntheseRetroactionData && window.tablesCasAlgo, null, { timeout: 20000 });
     const r = await page.evaluate('(' + MONTER_EVAL + ')()');
     expect(r.champ).toBe('7');
     // Le code 3 (quatre fois) est le plus fréquent ; 7 erreurs dépasse 5. Après la projection, dans l'ordre des tables.

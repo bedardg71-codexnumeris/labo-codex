@@ -21,7 +21,7 @@ test('la démo activée, la Liste montre les dix totems et aucun ancien nom', as
     page.on('pageerror', (e) => erreurs.push(e.message));
     page.on('dialog', async (d) => { await d.accept(); });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.activerModeDemo === 'function', null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.activerModeDemo === 'function', null, { timeout: 20000 });
     await page.evaluate(async () => { await window.activerModeDemo(); });
     await page.evaluate(() => naviguerVers('suivi', 'liste'));
     const lignes = page.locator('#tbody-suivi-liste tr');

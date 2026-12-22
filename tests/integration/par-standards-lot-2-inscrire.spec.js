@@ -19,7 +19,7 @@ const YAN = '2100002';
 
 async function ouvrirTableau(page, { niveaux, inscriptions = [] } = {}) {
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.TableauCibles && window.InscriptionsCibles, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.TableauCibles && window.InscriptionsCibles, null, { timeout: 20000 });
     await page.evaluate(({ T, GC, ZOE, YAN, niveaux, inscriptions }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.
         const coursId = 'cours-cib2';

@@ -29,7 +29,7 @@ async function monter(page, { actif, archive = false, sansCritere = false }) {
     page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
     page.on('pageerror', (e) => erreurs.push(`pageerror: ${e.message}`));
     page.on('dialog', (d) => { erreurs.push(`dialogue: ${d.message()}`); d.dismiss().catch(() => {}); });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.modifierEvaluationParId === 'function' && typeof window.db !== 'undefined'
         && window.travauxUI && window.travauxStockage && typeof window.evaluerProduction === 'function'
         && typeof window.changerTrimestreActifV2 === 'function');

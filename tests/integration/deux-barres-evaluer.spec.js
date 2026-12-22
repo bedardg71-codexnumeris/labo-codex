@@ -21,7 +21,7 @@ async function ouvrir(page, { geometrie = {}, preferences = {}, nomsCriteres = [
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push('pageerror: ' + e.message));
     page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.db.ready && window.travauxUI && window.travauxStockage
         && typeof window.executerActionEval === 'function', null, { timeout: 30000 });
     await page.evaluate(({ geometrie, preferences, nomsCriteres }) => {

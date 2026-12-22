@@ -41,7 +41,7 @@ function brancherEcouteurs(page) {
 }
 
 async function ouvrirVide(page) {
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => window.db && db.ready, null, { timeout: 30000 });
     await page.evaluate(async () => {
         localStorage.clear();
@@ -52,7 +52,7 @@ async function ouvrirVide(page) {
             setTimeout(res, 1500);
         });
     });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => window.db && db.ready && window.temoinEnregistrement, null, { timeout: 30000 });
     await page.waitForTimeout(800);
 }
@@ -86,7 +86,7 @@ test.describe('#962 · un échec IndexedDB ne se tait jamais', () => {
         await expect.poll(() => page.evaluate(LIRE)).toEqual({ enregistre: true, echec: null });
         expect(await page.evaluate(() => db.db !== window.__connexionFermee), 'une connexion neuve').toBe(true);
         await page.evaluate(() => db.flush());
-        await page.reload();
+        await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
         await page.waitForFunction(() => window.db && db.ready, null, { timeout: 30000 });
         const relue = await page.evaluate(() => {
             const v = db.getSync(window.cle('evaluationsSauvegardees'), []);

@@ -30,7 +30,7 @@ const UI = readFileSync(path.join(racineProjet, 'js', 'travaux-ui.js'), 'utf8');
 const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 
 async function ouvrirApp(page) {
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.travauxOutils === 'object' && typeof window.travauxUI === 'object');
 }
 

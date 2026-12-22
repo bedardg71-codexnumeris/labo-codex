@@ -18,7 +18,7 @@ const T = 't1137';
 const DA = '1137001';
 
 async function monterProfil(page) {
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && typeof window.afficherProfilComplet === 'function'
         && typeof window.formaterPourcentage === 'function');
     return page.evaluate(({ T, DA }) => {

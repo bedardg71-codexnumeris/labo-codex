@@ -81,7 +81,7 @@ async function monter(page, { bareme = JOURNAL, cartouche = false, largeur = 144
     await page.setViewportSize({ width: largeur, height: largeur <= 820 ? 1180 : 900 });
     await suivreLesReactions(page);
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.bareme && window.syntheseRetroactionData && window.travauxExportPDF && window.jspdf
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.bareme && window.syntheseRetroactionData && window.travauxExportPDF && window.jspdf
         && window.travauxUI && typeof window.travauxUI.ouvrirFichier === 'function', null, { timeout: 30000 });
     await page.evaluate('(' + MONTER + ')(' + JSON.stringify({ T, bareme, cartouche }) + ')');
     // Le chemin de Grégoire (patron du banc #1142) : Annoter, la copie, « Évaluer » ; la palette s'ouvre dans la visionneuse.

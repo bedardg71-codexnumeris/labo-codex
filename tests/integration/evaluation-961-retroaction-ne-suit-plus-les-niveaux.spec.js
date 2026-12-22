@@ -27,7 +27,7 @@ async function monter(page, { analytique = false, marque, deuxieme = false, sans
     page.on('pageerror', (e) => erreurs.push(`pageerror: ${e.message}`));
     page.on('dialog', (d) => { erreurs.push(`dialogue: ${d.message()}`); d.dismiss().catch(() => {}); });
     await suivreLesReactions(page);
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.travauxUI && window.travauxStockage
         && typeof window.evaluerProduction === 'function');
     await page.evaluate(({ png, T, A_LA_MAIN, analytique, marque, deuxieme, sansEvaluation, sansCommentaires, retroaction, verrouillee }) => {

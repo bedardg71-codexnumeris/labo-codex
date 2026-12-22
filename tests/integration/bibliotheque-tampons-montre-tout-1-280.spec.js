@@ -50,7 +50,7 @@ async function recharger(page, attendu) {
     await page.evaluate(() => window.db.flush());
     await page.reload();
     await page.waitForFunction(() => typeof window.executerActionEval === 'function'
-        && window.travauxUI && window.travauxStockage && typeof window.db !== 'undefined' && window.dbReady);
+        && window.travauxUI && window.travauxStockage && typeof window.db !== 'undefined' && window.dbReady && window.demarrageTermine === true);
     if (attendu) await expect(page.getByText(attendu, { exact: true })).toBeVisible({ timeout: 10000 });
     await page.evaluate(async () => {
         const cv = document.createElement('canvas'); cv.width = 400; cv.height = 600;

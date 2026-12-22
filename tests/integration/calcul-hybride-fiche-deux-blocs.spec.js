@@ -24,7 +24,7 @@ const NOTES = { P1: 90, P2: 60, P3: 70, P4: 80, P5: 50, P6: 100 };
 
 async function poser(page, { configuration, categories = {}, productions = TRAVAUX }) {
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.chargerPratiquePourModif === 'function'
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.chargerPratiquePourModif === 'function'
         && typeof window.afficherProfilComplet === 'function' && !!window.FicheDeuxBlocs, null, { timeout: 20000 });
     await page.evaluate(({ T, DA, GC, productions, NOTES, configuration, categories }) => {
         if (window.backupReminder) window.backupReminder.desactiverRappels();   // le rappel de sauvegarde couvrirait la fiche

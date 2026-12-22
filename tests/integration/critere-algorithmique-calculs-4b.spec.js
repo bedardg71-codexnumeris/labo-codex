@@ -53,7 +53,7 @@ async function ouvrir(page, grilleId, largeur, hauteur) {
     page.on('dialog', (d) => { erreurs.push('DIALOGUE : ' + d.message()); d.dismiss().catch(() => {}); });
     await page.setViewportSize({ width: largeur || 1440, height: hauteur || 900 });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.atelierAlgo && window.formulesAlgo && window.composeurCalcul, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.atelierAlgo && window.formulesAlgo && window.composeurCalcul, null, { timeout: 20000 });
     await page.evaluate(eval(SEMER));
     await page.evaluate((id) => window.chargerGrillePourModif(id), grilleId);
     return erreurs;
@@ -273,7 +273,7 @@ test('une vraie copie évaluée, codes posés dans Annoter : le calcul retouché
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.travauxOutils && window.formulesAlgo, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.travauxOutils && window.formulesAlgo, null, { timeout: 20000 });
     // Le critère tel que « Retoucher… Garder » l'écrit : la pénalité fixe à 2, retouchée à 2,5.
     const reglage = { modeleFormule: 'perso:calc1', paramsFormule: { pointsParErreur: 2 }, calculsProchain: 2,
         calculs: [{ id: 'calc1', nom: 'Mon calcul, d’après « Pénalité fixe »', sert: 'note', cas: { comptePondere: 'calcul' },
@@ -321,7 +321,7 @@ test('la copie verrouillée après « Retoucher… Garder » : la note remise et
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.modifierEvaluation === 'function' && window.composeurCalcul, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.modifierEvaluation === 'function' && window.composeurCalcul, null, { timeout: 20000 });
     await page.evaluate('(' + MONTER_REMISE + ')(' + JSON.stringify({ T }) + ')');
     const avant = await page.evaluate((t) => JSON.stringify(window.db.getSync(t + '_evaluationsSauvegardees', [])), T);
     await page.evaluate(() => { window.afficherSection('conception'); window.afficherSousSection('conception-grille-criteres'); });

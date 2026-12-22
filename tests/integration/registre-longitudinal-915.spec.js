@@ -42,7 +42,7 @@ async function monter(page, { dialogues = null, cadre = false } = {}) {
         dialogues.recus.push(d.message());
         (dialogues.accepter ? d.accept() : d.dismiss()).catch(() => {});
     });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && typeof window.afficherSection === 'function');
     await page.evaluate(({ TA, TB, DA1, DA2, cadre }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.
@@ -73,7 +73,7 @@ async function monter(page, { dialogues = null, cadre = false } = {}) {
         window.db.setSync('groupeCoursActif', { id: 'GC915A', trimestreId: TA });
     }, { TA, TB, DA1, DA2, cadre });
     // Le mode archive se pose au démarrage : on recharge sur le stock semé (une seule fois, sans `clear`).
-    await page.reload();
+    await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && typeof window.afficherSection === 'function'
         && typeof window.initialiserRegistreLongitudinal === 'function');
     // `offsetParent !== null` NE SUFFIT PAS sous WebKit : le contenu d'un <details> FERMÉ le garde non nul (mesuré le 18 sept. —

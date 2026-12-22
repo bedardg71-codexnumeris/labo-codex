@@ -77,7 +77,7 @@ for (const [code, F] of Object.entries(FAMILLES)) {
         page.on('console', (msg) => { if (msg.type() === 'error') { const m = `console.error: ${msg.text()}`; if (!estAttendue(m)) erreurs.push(m); } });
         const dialogues = [];
         page.on('dialog', (dl) => { dialogues.push(dl.message()); dl.accept().catch(() => {}); });
-        await page.goto(indexHtml);
+        await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
         await page.waitForFunction(() => typeof window.afficherSection === 'function' && typeof window.chargerPratiquePourModif === 'function'
             && typeof window.appliquerPratiqueAuCoursActive === 'function' && typeof window.afficherProfilComplet === 'function' && typeof window.db !== 'undefined' && window.wizardState);
         const R = { famille: code, attendu: F.attendu, etapes: [] };
@@ -258,7 +258,7 @@ for (const [code, F] of Object.entries(FAMILLES)) {
 test('B-2 · « N plus récentes » adopté puis rouvert par l\'assistant : la méthode relue est « N derniers », le portfolio est intact', async ({ page }) => {
     test.setTimeout(120000);
     page.on('dialog', (dl) => { dl.accept().catch(() => {}); });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.afficherSection === 'function' && typeof window.editerPratique === 'function' && typeof window.db !== 'undefined' && window.wizardState);
     const F = FAMILLES.STD;
     await page.evaluate(({ F, E1, GRILLE }) => {

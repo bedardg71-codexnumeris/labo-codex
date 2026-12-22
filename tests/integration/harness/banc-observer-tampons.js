@@ -26,7 +26,7 @@ export async function ouvrirTableau(page, o = {}) {
     const { nTampons = 0, avecCritere = 0, nCriteres = 4, nEleves = 5, inscriptions = [] } = o;
     const observation = o.observation === undefined ? nTampons > 0 : o.observation;
     await page.goto(o.index || indexHtml);   // `index` : un autre arbre du dépôt, pour comparer deux versions de l'écran
-    await page.waitForFunction(() => window.dbReady === true && window.TableauCibles && window.InscriptionsCibles && window.ObservationCibles && window.travauxOutils, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.TableauCibles && window.InscriptionsCibles && window.ObservationCibles && window.travauxOutils, null, { timeout: 20000 });
     await page.evaluate(({ T, GC, ENSEMBLE, CIBLE, CAT, eleves, criteres, nTampons, avecCritere, observation, inscriptions }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.
         const coursId = 'cours-obs2';

@@ -26,7 +26,7 @@ const GRILLE = {
 async function ouvrir(page) {
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.evaluate((g) => {
         db.setSync('trimestres', [{ id: 'a2032', nom: 'Automne 2032', actif: true }]);
         db.setSync('trimestreActif', 'a2032');
@@ -36,7 +36,7 @@ async function ouvrir(page) {
     }, GRILLE);
     await page.reload();
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true && !!db.getSync('migration_pratiqueId_to_configurable_id_done', false), null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && !!db.getSync('migration_pratiqueId_to_configurable_id_done', false), null, { timeout: 20000 });
     await page.evaluate(async () => { naviguerVers('conception', 'grille-criteres'); await chargerGrillePourModif('GR_BANC_SC'); });
     await expect(page.locator('#listeCriteres .item-liste').first()).toBeVisible();
 }
@@ -78,7 +78,7 @@ test.describe('iPad', () => {
 
         // Recharger : ils sont là.
         await page.reload();
-        await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+        await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
         await page.evaluate(async () => { naviguerVers('conception', 'grille-criteres'); await chargerGrillePourModif('GR_BANC_SC'); });
         await expect(noms(page, 1)).resolves.toEqual(['Situer l’œuvre fictive', 'Justifier son appréciation']);
 

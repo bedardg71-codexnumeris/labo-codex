@@ -42,7 +42,7 @@ const INSCRIPTIONS = [{ id: 'INS_1', type: 'inscription', da: ZOE, ensembleId: E
 
 async function ouvrir(page) {
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.TableauCibles && window.EnsemblesCibles && window.garderPratiqueDansBibliotheque, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.TableauCibles && window.EnsemblesCibles && window.garderPratiqueDansBibliotheque, null, { timeout: 20000 });
     await page.evaluate(({ S, D, ZOE, ECHELLE, ENSEMBLE, STD, SOM, INSCRIPTIONS }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.
         window.db.setSync('trimestres', [{ id: S, nom: 'Automne fictif', annee: 2026, session: 'A', actif: true }, { id: D, nom: 'Hiver fictif', annee: 2027, session: 'H' }]);

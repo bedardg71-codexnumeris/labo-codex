@@ -54,7 +54,7 @@ test('#157 · déplier les objectifs repousse la feuille sous le titre (textes l
 
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.waitForTimeout(800);
 
     // Activer la section carte sans dépendre de la nav (patron des specs planif)

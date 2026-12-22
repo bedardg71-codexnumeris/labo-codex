@@ -19,7 +19,7 @@ test.use({ hasTouch: true, viewport: { width: 1180, height: 820 } });
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
 async function ouvrirAnnoter(page) {
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.db.ready && window.travauxUI && window.travauxStockage
         && typeof window.executerActionEval === 'function', null, { timeout: 30000 });
     await page.evaluate(() => {

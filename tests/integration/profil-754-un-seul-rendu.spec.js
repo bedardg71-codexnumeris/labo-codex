@@ -31,7 +31,7 @@ const patternsAttendus = [
 ];
 
 async function monter(page) {
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.afficherProfilComplet === 'function' && typeof window.changerSectionProfil === 'function'
         && typeof window.tbNavigerVersProfil === 'function' && typeof window.rechargerListeEtudiants === 'function' && typeof window.db !== 'undefined');
     const montage = await page.evaluate(() => {

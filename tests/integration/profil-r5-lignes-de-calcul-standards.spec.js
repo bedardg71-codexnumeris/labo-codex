@@ -32,7 +32,7 @@ const FORMES = [
 
 async function lireCarte(page, { categories, productions, notes }, notesFinales) {
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.afficherProfilComplet === 'function', null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.afficherProfilComplet === 'function', null, { timeout: 20000 });
     return page.evaluate(({ T, DA, categories, productions, notes, notesFinales }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.
         const coursId = 'cours-r5';

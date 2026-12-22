@@ -32,7 +32,7 @@ test('#1152 · lot 3 : un terme souligné d\'une aide, « En savoir plus », ouv
         if (!estErreurAttendue(m)) erreurs.push(m);
     });
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.afficherAideContextuelle === 'function' && !!window.accompagnement);
 
     // Une aide contextuelle dont le texte porte des termes du glossaire, soulignés à l'affichage.

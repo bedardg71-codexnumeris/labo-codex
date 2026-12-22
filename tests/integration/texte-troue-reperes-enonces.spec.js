@@ -71,7 +71,7 @@ async function ouvrir(page, enoncesExistants) {
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
     // ↻ §8 (5 sept.) : prêt quand la base l'est (comme le spec des paliers), plus un délai fixe.
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     const n = await page.evaluate(eval(OUVRIR), enoncesExistants || null);
     // ↻ 21 oct. 2026 (#1131, #1138) : en CRÉATION, quatre zones — « Aucune annotation » y est, une fois, dans
     // le pli « Quand la copie ne porte aucun code » des sous-critères. Sa palette ({critere} seul, jamais

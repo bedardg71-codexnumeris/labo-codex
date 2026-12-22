@@ -35,7 +35,7 @@ const MARQUE_LOCALE = { a2030: { dossier: 'autre-dossier', uuid: 'uuid-local', d
 /** Démarre l'application et attend que le stockage soit prêt (un événement, pas un délai). */
 async function demarrer(page) {
     page.setDefaultTimeout(15000);
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.auDbPret === 'function' && !!window.Codex && !!window.ReserveCopies);
     await page.evaluate(() => new Promise((r) => window.auDbPret(r)));
     await page.evaluate(() => {

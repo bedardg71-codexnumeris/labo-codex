@@ -59,7 +59,7 @@ async function ouvrirEspace(page, largeur, { clair = false, hauteur = 900, avecG
     });
     await page.clock.setFixedTime(HORLOGE);
     await page.setViewportSize({ width: largeur, height: hauteur });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.db.ready && window.Assistance
         && window.ParcoursCommentaires && window.travauxStockage, null, { timeout: 30000 });
     await page.evaluate(async ({ T, avecGrille }) => {
@@ -71,7 +71,7 @@ async function ouvrirEspace(page, largeur, { clair = false, hauteur = 900, avecG
             setTimeout(res, 1500);
         });
     }, { T, avecGrille });
-    await page.reload();
+    await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.db.ready && window.Assistance
         && window.ParcoursCommentaires && window.travauxStockage, null, { timeout: 30000 });
     await page.evaluate(({ T, avecGrille, verrouDejaPose }) => {
@@ -116,7 +116,7 @@ async function ouvrirEspace(page, largeur, { clair = false, hauteur = 900, avecG
             }]);
         }
     }, { T, avecGrille, verrouDejaPose });
-    await page.reload();
+    await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.db.ready && window.Assistance
         && window.ParcoursCommentaires && window.travauxStockage, null, { timeout: 30000 });
     await page.evaluate((c) => {
@@ -769,7 +769,7 @@ async function cheminSansFichier(page, cap = async () => {}) {
     await bulle(page).locator('.parcours-bulle-sortie').click();
     await expect(bulle(page)).toHaveCount(0);
     // Un rechargement entre les deux : « Reprendre » retrouve la grille du parcours et rouvre sa fiche.
-    await page.reload();
+    await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.db.ready && window.Assistance
         && window.ParcoursCommentaires && window.travauxStockage, null, { timeout: 30000 });
     await ouvrirPanneau(page);

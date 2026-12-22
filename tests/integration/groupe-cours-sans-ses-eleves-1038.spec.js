@@ -28,13 +28,13 @@ async function ouvrir(page) {
     const etat = { dialogues: [], accepter: false, erreurs: [] };
     page.on('pageerror', (e) => etat.erreurs.push('pageerror: ' + e.message));
     page.on('dialog', (d) => { etat.dialogues.push(d.message()); (etat.accepter ? d.accept() : d.dismiss()).catch(() => {}); });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => window.db && typeof window.naviguerVers === 'function' && typeof window.sauvegarderGroupeCoursV2 === 'function');
     await page.evaluate(async () => {
         localStorage.clear(); if (window.db && db.memoryCache) db.memoryCache.clear();
         await new Promise((res) => { const q = indexedDB.deleteDatabase('LaboCodexDB'); q.onsuccess = q.onerror = q.onblocked = () => res(); setTimeout(res, 1500); });
     });
-    await page.reload();
+    await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => window.db && typeof window.naviguerVers === 'function' && typeof window.sauvegarderGroupeCoursV2 === 'function');
     await page.evaluate(({ GM6, SN4, XXX }) => {
         // security-ok: jeu d'essai littéral d'un test, aucune source externe.

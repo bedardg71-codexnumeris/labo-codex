@@ -38,7 +38,7 @@ const appPrete = (page) => page.waitForFunction(() =>
 
 async function ouvrirDemo(page) {
     page.on('dialog', async (d) => { await d.accept(); });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await appPrete(page);
     await page.evaluate(async () => { await window.activerModeDemo(); });
     await page.waitForFunction(() => (db.getSync(cle('productions'), []) || []).length > 0);

@@ -15,7 +15,7 @@ async function ouvrirDemo(page, largeur, erreurs) {
     if (erreurs) page.on('pageerror', (e) => erreurs.push(e.message));
     await page.setViewportSize({ width: largeur, height: 900 });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.activerModeDemo === 'function', null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.activerModeDemo === 'function', null, { timeout: 20000 });
     await page.evaluate(async () => { await window.activerModeDemo(); });
 }
 

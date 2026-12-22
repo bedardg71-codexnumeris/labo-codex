@@ -36,7 +36,7 @@ test('lot N4 · « Modèle simple », un élève sans forfait : « — » et la 
     page.on('pageerror', (e) => { const m = `pageerror: ${e.message}`; if (!estAttendue(m)) erreurs.push(m); });
     page.on('console', (msg) => { if (msg.type() === 'error') { const m = `console.error: ${msg.text()}`; if (!estAttendue(m)) erreurs.push(m); } });
     page.on('dialog', (dl) => { dl.accept().catch(() => {}); });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.afficherProfilComplet === 'function' && typeof window.genererRapportAPI === 'function'
         && typeof window.chargerTableauBordApercu === 'function' && typeof window.db !== 'undefined' && typeof window.calculerEtStockerIndicesCP === 'function');
 

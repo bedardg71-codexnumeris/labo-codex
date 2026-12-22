@@ -27,7 +27,7 @@ const GREG = [['PF', 'Portfolio', 'portfolio', 60]].concat([1, 2, 3, 4, 5, 6].ma
 
 async function zoneAVerifier(page, productions) {
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.afficherSousSection === 'function', null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.afficherSousSection === 'function', null, { timeout: 20000 });
     await page.evaluate(({ T, productions }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.
         const coursId = 'cours-std1029b';

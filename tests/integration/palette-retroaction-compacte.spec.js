@@ -20,7 +20,7 @@ const TOUTES = { description: true, objectif: true, tache: true, adresse: true, 
 const CONTEXTE = 'Contexte fictif de la cartouche témoin.';
 
 async function ouvrir(page, { options = TOUTES, positions = {}, verrouillee = false } = {}) {
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.db.ready && window.travauxUI && window.travauxStockage
         && typeof window.executerActionEval === 'function', null, { timeout: 30000 });
     await page.evaluate(({ options, positions, verrouillee, CONTEXTE }) => {

@@ -96,7 +96,7 @@ async function toucherExplorer(page) {
     await porte.click();
     await page.waitForFunction(() => window.__entreeDemo !== null, null, { timeout: 10000 });
     await page.evaluate(() => window.__entreeDemo);
-    await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true && window.demarrageTermine === true, null, { timeout: 30000 });
     return avant;
 }
 

@@ -24,7 +24,7 @@ async function monter(page, { incomplet = false, doublon = false, reprise = fals
     page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
     page.on('pageerror', (e) => erreurs.push(`pageerror: ${e.message}`));
     await suivreLesReactions(page);
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.travauxUI && window.travauxStockage && window.travauxArchivage);
     await page.evaluate(({ T, incomplet, doublon, reprise }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.

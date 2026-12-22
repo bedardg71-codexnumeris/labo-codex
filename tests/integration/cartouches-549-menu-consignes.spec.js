@@ -27,7 +27,7 @@ test('#549 · le menu « Consignes du travail » se peuple avec les productions'
 
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
 
     const r = await page.evaluate(async () => {
         if (typeof window.populerDropdownsCartouche !== 'function') {

@@ -16,7 +16,7 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 // (`travaux-annotation-modifiee`) et par l'appel direct d'avant sauvegarde.
 
 async function monter(page) {
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => window.travauxOutils && typeof window.travauxOutils.mettreAJourCompteursErreurs === 'function'
         && window.travauxAnnotation && typeof window.travauxAnnotation.getAnnotationCourante === 'function');
     await page.evaluate(() => {

@@ -19,7 +19,7 @@ const COURS_ABSENT = 'COURS1766455789356';
 test('#916 · cours actif hors bibliothèque : le sélecteur de trimestre se remplit, rien ne boucle', async ({ page }) => {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && typeof window.afficherSection === 'function');
     await page.evaluate(({ TA, TB, COURS_ABSENT }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.
@@ -36,7 +36,7 @@ test('#916 · cours actif hors bibliothèque : le sélecteur de trimestre se rem
         window.db.setSync('infoCours', { id: COURS_ABSENT, codeCours: '', nomCours: '', groupe: '00001', _modeCours: false, _source: 'groupe-cours', _groupeCoursId: 'GC916' });
         window.db.setSync('groupeCoursActif', { modeCours: false, id: 'GC916', trimestreId: TA, coursId: COURS_ABSENT, groupe: '00001' });
     }, { TA, TB, COURS_ABSENT });
-    await page.reload();
+    await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && typeof window.afficherSection === 'function');
 
     // Le trajet du rapport : Cadre › Trimestre.

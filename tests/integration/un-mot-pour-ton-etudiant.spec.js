@@ -30,7 +30,7 @@ async function monter(page, { mot, verrouillee = false, deuxieme = false, repris
     page.on('pageerror', (e) => erreurs.push(`pageerror: ${e.message}`));
     page.on('dialog', (d) => { erreurs.push(`dialogue: ${d.message()}`); d.dismiss().catch(() => {}); });
     await suivreLesReactions(page);
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.travauxUI && window.travauxStockage
         && typeof window.evaluerProduction === 'function' && window.syntheseRetroactionRendu && window.travauxArchivage);
     await page.evaluate(({ png, T, mot, verrouillee, deuxieme, reprise, MOT_B }) => {

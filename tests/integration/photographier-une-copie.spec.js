@@ -26,7 +26,7 @@ async function monter(page, { avecCopie = false } = {}) {
     const suivi = { dialogues: [], erreurs: [] };
     page.on('dialog', (d) => { suivi.dialogues.push(d.message()); d.dismiss().catch(() => {}); });
     page.on('pageerror', (e) => suivi.erreurs.push(`pageerror: ${e.message}`));
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.travauxImport && window.travauxArchivage
         && window.PhotoCopie && window.travauxUI && typeof window.afficherSousSection === 'function');
     await page.evaluate(({ jpeg, T, DA, avecCopie }) => {

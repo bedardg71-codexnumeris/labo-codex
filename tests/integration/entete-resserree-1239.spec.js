@@ -14,7 +14,7 @@ async function ouvrirDemo(page, largeur, hauteur) {
     page.on('dialog', async (d) => { await d.accept(); });
     await page.setViewportSize({ width: largeur, height: hauteur });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.activerModeDemo === 'function', null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.activerModeDemo === 'function', null, { timeout: 20000 });
     await page.evaluate(async () => { await window.activerModeDemo(); });
     await page.waitForFunction(() => window.trimestreActif === 'demo', null, { timeout: 20000 });
     await page.evaluate(() => window.naviguerVers('suivi', 'groupe'));

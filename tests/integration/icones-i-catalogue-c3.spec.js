@@ -18,7 +18,7 @@ const F6 = JSON.parse(readFileSync(path.join(__dirname, '..', 'fixtures', 'mater
 async function ouvrirConception(page) {
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.evaluate(() => {
         db.setSync('trimestres', [{ id: 'a2032', nom: 'Automne 2032', actif: true }]);
         db.setSync('trimestreActif', 'a2032');
@@ -26,7 +26,7 @@ async function ouvrirConception(page) {
     });
     await page.reload();
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     // Un témoin, pas un délai : le dernier drapeau des migrations de démarrage (main.js, auDbReady)
     // et la zone de collage qui écoute « coller » (materiel.js, au DOMContentLoaded).
     await page.waitForFunction(() => !!db.getSync('migration_pratiqueId_to_configurable_id_done', false)

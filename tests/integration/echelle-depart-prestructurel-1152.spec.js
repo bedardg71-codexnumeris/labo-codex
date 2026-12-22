@@ -71,7 +71,7 @@ async function monter(page) {
     page.on('pageerror', (e) => erreurs.push(e.message));
     page.on('dialog', (d) => { erreurs.push('DIALOGUE : ' + d.message()); d.dismiss().catch(() => {}); });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.assurerEchelleIdmeDeDepart === 'function'
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.assurerEchelleIdmeDeDepart === 'function'
         && window.syntheseRetroactionData && window.travauxExportPDF && window.jspdf, null, { timeout: 20000 });
     const r = await page.evaluate('(' + MONTER + ')(' + JSON.stringify({ T, DA, STOCK_ECHELLE: echelleDeDepart27Oct(), MOTS_PS: COMMENTAIRES_PS_27_OCT }) + ')');
     expect(r.stockIntact, 'le semis rejoué ne réécrit ni l\'échelle ni la cartouche de départ du stock').toBe(true);

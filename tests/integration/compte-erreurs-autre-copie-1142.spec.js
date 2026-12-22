@@ -37,7 +37,7 @@ async function monter(page, { verrouillee, volumineuse, enregistreB = 11 }) {
     page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
     page.on('pageerror', (e) => erreurs.push(`pageerror: ${e.message}`));
     page.on('dialog', (d) => { erreurs.push(`dialogue: ${d.message()}`); d.dismiss().catch(() => {}); });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.db.ready && window.travauxUI && window.travauxStockage
         && typeof window.travauxUI.ouvrirFichier === 'function', null, { timeout: 30000 });
     await page.evaluate(({ png, T, verrouillee, volumineuse, enregistreB }) => {

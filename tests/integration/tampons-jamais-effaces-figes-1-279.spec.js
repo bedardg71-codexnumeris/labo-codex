@@ -49,7 +49,7 @@ async function installer(page, options = {}) {
  */
 const recharger = async (page) => {
     await page.evaluate(() => window.db.flush());
-    await page.reload();
+    await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.executerActionEval === 'function'
         && window.travauxUI && window.travauxStockage && typeof window.db !== 'undefined');
     await page.evaluate(async () => {

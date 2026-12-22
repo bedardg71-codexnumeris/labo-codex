@@ -19,7 +19,7 @@ async function ouvrirCarte(page) {
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.waitForTimeout(800);
     await page.evaluate(async () => { await window.activerModeDemo(); });
     await page.waitForTimeout(1500);

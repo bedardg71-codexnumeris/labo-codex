@@ -220,7 +220,7 @@ for (const [largeur, hauteur] of TAILLES) {
 
         // ---- 4 · la page rechargée retrouve la vue ; « Vue étendue » la quitte
         await page.evaluate(() => db.flush());
-        await page.reload();
+        await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
         await page.waitForFunction(() => typeof window.db !== 'undefined' && window.VueCaptation && document.body.classList.contains('vue-posee'));
         await expect(vue(page)).toBeVisible({ timeout: 20000 });
         await expect(menuGroupe(page)).toHaveValue(GC_CIBLES);

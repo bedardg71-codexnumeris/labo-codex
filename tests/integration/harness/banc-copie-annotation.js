@@ -31,7 +31,7 @@ async function monter(page, url = indexHtml, options = {}) {
 
     await page.goto(url);
     await page.waitForFunction(() => typeof window.executerActionEval === 'function'
-        && window.travauxUI && window.travauxStockage && typeof window.db !== 'undefined');
+        && window.demarrageTermine === true && window.travauxUI && window.travauxStockage && typeof window.db !== 'undefined');
     await page.evaluate(({ da, barreDetachee }) => {
         // La deuxième barre d'Annoter (1.276, lot A) : attachée par défaut. Les bancs de la palette flottante
         // d'Annotation la demandent détachée ; les autres disent l'état de départ, qu'un banc précédent a pu changer.

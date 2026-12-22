@@ -53,7 +53,7 @@ async function ouvrir(page, grilleId, largeur, hauteur) {
     page.on('dialog', (d) => { erreurs.push('DIALOGUE : ' + d.message()); d.dismiss().catch(() => {}); });
     await page.setViewportSize({ width: largeur || 1440, height: hauteur || 900 });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.atelierAlgo && window.formulesAlgo && window.composeurCalcul, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.atelierAlgo && window.formulesAlgo && window.composeurCalcul, null, { timeout: 20000 });
     await page.evaluate(eval(SEMER));
     await page.evaluate((id) => window.chargerGrillePourModif(id), grilleId);
     return erreurs;
@@ -265,7 +265,7 @@ test('une vraie copie évaluée · codes posés dans Annoter : la phrase sous le
     page.on('pageerror', (e) => erreurs.push(e.message));
     const monter = async (avecCalcul) => {
         await page.goto(indexHtml);
-        await page.waitForFunction(() => window.dbReady === true && window.travauxOutils && window.syntheseRetroactionData && window.tablesCasAlgo, null, { timeout: 20000 });
+        await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.travauxOutils && window.syntheseRetroactionData && window.tablesCasAlgo, null, { timeout: 20000 });
         return page.evaluate('(' + MONTER_EVAL + ')(' + JSON.stringify(avecCalcul) + ')');
     };
     const sans = await monter(false);

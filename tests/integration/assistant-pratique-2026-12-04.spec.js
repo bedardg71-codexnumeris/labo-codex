@@ -25,7 +25,7 @@ const TEMOIN = { id: 'p-temoin', nom: 'Pratique témoin', type: 'standards', var
 
 async function ouvrir(page, pratiques = []) {
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.VueSimple && window.VueSimpleDonnees
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.VueSimple && window.VueSimpleDonnees
         && typeof window.ouvrirWizardV2 === 'function', null, { timeout: 20000 });
     await page.evaluate(({ T, GC, ECHELLE, pratiques }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.

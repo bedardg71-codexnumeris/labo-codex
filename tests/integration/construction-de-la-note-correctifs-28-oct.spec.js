@@ -47,7 +47,7 @@ async function ouvrir(page, notesFinales) {
     page.on('pageerror', (e) => erreurs.push('pageerror: ' + e.message));
     page.on('dialog', (dl) => { dl.accept().catch(() => {}); });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.appliquerJetonReprise === 'function'
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.appliquerJetonReprise === 'function'
         && typeof window.calculerEtStockerIndicesCP === 'function' && typeof window.simulerIndices === 'function', null, { timeout: 20000 });
     await page.evaluate('(' + MONTER + ')(' + JSON.stringify({ T, DA, notesFinales }) + ')');
     return erreurs;

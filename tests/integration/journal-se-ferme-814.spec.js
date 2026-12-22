@@ -30,7 +30,7 @@ async function ouvrirJournal(page) {
 
 test('#814 · le journal de bord se ferme au doigt (iPad 820 × 1180)', async ({ page }) => {
     page.on('dialog', async (d) => { await d.accept(); });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.activerModeDemo === 'function'
         && typeof window.Journal?.afficherJournal === 'function' && typeof window.db?.getSync === 'function');
     await page.evaluate(async () => { await window.activerModeDemo(); });

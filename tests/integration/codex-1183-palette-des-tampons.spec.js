@@ -40,7 +40,7 @@ const AUTRE = {
 /** Démarre l'application et attend que le stockage soit prêt (un événement, pas un délai). */
 async function demarrer(page) {
     page.setDefaultTimeout(15000);
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.auDbPret === 'function' && !!window.Codex && !!window.CodexFusionFenetre);
     await page.evaluate(() => new Promise((r) => window.auDbPret(r)));
 }
@@ -87,7 +87,7 @@ async function preparerEtOuvrir(page, browser, fichier) {
         db.setSync('_codex_etat', { actif: true, nom: 'Codex d\'ici', derniereSauvegarde: new Date().toISOString(), modificationsDepuis: null, manifeste: null, temoinFiable: true });
         await db.flush();
     }, ICI);
-    await page.reload();
+    await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.auDbPret === 'function' && !!window.Codex && !!window.CodexFusionFenetre);
     await page.evaluate(() => new Promise((r) => window.auDbPret(r)));
     await ouvrirLaFenetre(page, fichier);

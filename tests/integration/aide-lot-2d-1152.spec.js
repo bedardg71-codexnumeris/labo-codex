@@ -42,7 +42,7 @@ test('#1152 lot 2d · la recherche trouve la Modélisation dans le Labo, l\'impo
         if (!estErreurAttendue(m)) erreurs.push(m);
     });
 
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.afficherSection === 'function');
     await page.evaluate(() => window.afficherSection('aide'));
 

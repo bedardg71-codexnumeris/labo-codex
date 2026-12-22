@@ -25,7 +25,7 @@ async function monter(page, { quatrieme = false, tousVerrouilles = false, doublo
     page.on('pageerror', (e) => erreurs.push(`pageerror: ${e.message}`));
     page.on('dialog', (d) => { erreurs.push(`dialogue: ${d.message()}`); d.dismiss().catch(() => {}); });
     await suivreLesReactions(page);
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.travauxUI && window.travauxStockage
         && window.travauxArchivage && typeof window.JSZip !== 'undefined');
     await page.evaluate(({ png, T, quatrieme, tousVerrouilles, doublons, aucunVerrouille }) => {

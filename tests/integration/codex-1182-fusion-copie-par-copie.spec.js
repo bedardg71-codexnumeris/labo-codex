@@ -39,7 +39,7 @@ const MAC = { [EVALS]: ANCETRE_EVALS.concat(serie('EV_mac', 3, evaluation)), [AN
 
 /** Démarre l'application et attend que le stockage soit prêt (un événement, pas un délai). */
 async function demarrer(page) {
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.auDbPret === 'function' && !!window.Codex);
     await page.evaluate(() => new Promise((r) => window.auDbPret(r)));
 }
@@ -98,7 +98,7 @@ test.describe('#1182 — Fusionner, copie par copie', () => {
             db.setSync('_codex_etat', { actif: true, nom: 'Codex du Mac', derniereSauvegarde: new Date().toISOString(), modificationsDepuis: null, manifeste: null, temoinFiable: true });
             await db.flush();
         }, { donnees: MAC, cleE: EVALS });
-        await page.reload();
+        await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
         await page.waitForFunction(() => typeof window.auDbPret === 'function' && !!window.Codex);
         await page.evaluate(() => new Promise((r) => window.auDbPret(r)));
         const gardee = await page.evaluate(async (cleE) => {

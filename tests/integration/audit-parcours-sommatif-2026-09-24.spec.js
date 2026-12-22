@@ -59,7 +59,7 @@ test('audit · parcours sommatif, grille en points sans échelle choisie — ce 
     const R = { etapes: {} };
 
     // (0) Premier chargement : le socle (trimestre, cours, élève, productions, copies). Rien sur l'échelle ni la grille.
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await attendre(page, () => typeof window.db !== 'undefined' && typeof window.cle === 'function', null, 20000);
     await page.evaluate(({ DA, COPIES }) => {
         const trimestreId = 'a2026';
@@ -78,7 +78,7 @@ test('audit · parcours sommatif, grille en points sans échelle choisie — ce 
     await page.waitForTimeout(1500);
 
     // Second chargement : le VRAI démarrage, trimestre établi, sème ce qu'il sème.
-    await page.reload();
+    await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
     await attendre(page, () => typeof window.afficherSection === 'function' && typeof window.chargerPratiquePourModif === 'function'
         && typeof window.demarrerEvaluationDepuisFichier === 'function' && window.wizardState && typeof window.syntheseRetroactionData !== 'undefined', null, 30000);
     await page.evaluate(() => { window.afficherSection('conception'); window.afficherSousSection('conception-echelles'); });

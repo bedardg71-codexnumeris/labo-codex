@@ -25,7 +25,7 @@ async function demarrer(page) {
     page.on('pageerror', (e) => erreurs.push(e.message));
     page.on('dialog', async (d) => { await d.accept(); });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.activerModeDemo === 'function', null, { timeout: 30000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.activerModeDemo === 'function', null, { timeout: 30000 });
     await page.evaluate(async () => {
         db.setSync('trimestres', [{ id: 'a2031', nom: 'Automne 2031 (fictif)', session: 'A', annee: '2031', actif: true }]);
         await changerTrimestreActif('a2031');
@@ -86,7 +86,7 @@ test('le parcours : copie en démo, Garder, sortie, nouveau pack, rechargement, 
     expect(await biblioGrille(page, copieId)).not.toBeNull();
 
     await page.reload();
-    await page.waitForFunction(() => window.dbReady === true && typeof window.ajouterGrilleIndividuelle === 'function' && cle('grillesTemplates') === 'a2031_grillesTemplates', null, { timeout: 30000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.ajouterGrilleIndividuelle === 'function' && cle('grillesTemplates') === 'a2031_grillesTemplates', null, { timeout: 30000 });
     expect(await page.evaluate(() => cle('grillesTemplates'))).toBe('a2031_grillesTemplates');
 
     // Le vrai bouton de la fenêtre.

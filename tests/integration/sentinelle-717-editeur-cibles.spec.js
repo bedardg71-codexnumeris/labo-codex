@@ -23,7 +23,7 @@ const JUGEMENTS = { P_DEN_717: {
 
 async function preparer(page) {
     await page.setViewportSize({ width: 768, height: 1024 });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.chargerPratiquePourModif === 'function' && !!window.EditeurCibles && typeof window.db !== 'undefined', null, { timeout: 15000 });
     await page.evaluate(({ PRATIQUE, JUGEMENTS }) => {
         window.db.setSync(window.cle('pratiquesConfigurables'), [PRATIQUE]);

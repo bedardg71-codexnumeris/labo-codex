@@ -30,7 +30,7 @@ const SANS_CHANGEMENT = () => [I('b1', YAN, 'cible_a', '3', '2026-10-01'), I('b2
 
 async function installer(page, inscriptions) {
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.TableauCibles && window.NoteCibles, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.TableauCibles && window.NoteCibles, null, { timeout: 20000 });
     await page.evaluate(({ T, GC, ZOE, YAN, niveaux, inscriptions }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.
         const coursId = 'cours-nr';
@@ -134,7 +134,7 @@ test('dans la démo, en vue simple : inscrire un niveau plus bas, changer la rè
     await page.setViewportSize({ width: 1180, height: 820 });
     await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 30000 });
     await page.locator('#entete-menu-bouton').click();
     await page.locator('#menu-vue-etendue').click();
     await page.locator('[data-action="explorerDonneesDemo"]:visible').first().click();

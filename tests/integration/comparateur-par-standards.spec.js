@@ -20,7 +20,7 @@ const CINQ = [['0', 'Données insuffisantes', 0], ['1', 'En apprentissage', 25],
 
 async function installer(page, { configuration = {}, avecEnsemble = true } = {}) {
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.NoteCibles && window.EnsemblesCibles
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.NoteCibles && window.EnsemblesCibles
         && typeof window.initialiserComparateurPratiques === 'function', null, { timeout: 20000 });
     await page.evaluate(({ T, GC, niveaux, configuration, avecEnsemble }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.

@@ -26,7 +26,7 @@ async function ouvrirLesPratiquesDeLaDemo(page, { demoDejaEntree = false } = {})
     page.on('pageerror', (e) => erreurs.push(e.message));
     page.on('dialog', async (d) => { await d.accept(); });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 30000 });
     await page.getByRole('button', { name: 'Explorer' }).click();
     await page.waitForFunction(() => db.getSync('demo-actif', null) === 'true' && cle('pratiquesConfigurables') === 'demo_pratiquesConfigurables');
     // La démo s'ouvre dans Suivi › Groupe, puis sa bulle d'entrée paraît : on attend l'un et l'autre (sinon l'arrivée dans
@@ -44,7 +44,7 @@ async function ouvrirLesPratiquesDeLaDemo(page, { demoDejaEntree = false } = {})
             db.setSync('demo_pratiquesConfigurables', l);
         });
         await page.reload();
-        await page.waitForFunction(() => window.dbReady === true && cle('pratiquesConfigurables') === 'demo_pratiquesConfigurables', null, { timeout: 30000 });
+        await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && cle('pratiquesConfigurables') === 'demo_pratiquesConfigurables', null, { timeout: 30000 });
         await expect(page.locator('button[data-onglet="conception"]')).toBeVisible({ timeout: 30000 });
         expect(await page.evaluate(() => db.getSync('demo_pratiquesConfigurables', []).filter((p) => !p.type).map((p) => p.id)))
             .toEqual(['demo-std-litt', 'demo-spe-litt']);

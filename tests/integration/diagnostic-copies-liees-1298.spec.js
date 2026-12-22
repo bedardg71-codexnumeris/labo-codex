@@ -20,7 +20,7 @@ const CAPTURES = process.env.CAPTURES_1298;
 async function ouvrir(page) {
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.evaluate(() => {
         db.setSync('trimestres', [{ id: 'a2032', nom: 'Automne 2032', actif: true }]);
         db.setSync('trimestreActif', 'a2032');

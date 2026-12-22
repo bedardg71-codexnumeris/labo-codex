@@ -37,7 +37,7 @@ const ZONES = {
 
 async function monter(page) {
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => window.travauxArchivage && window.travauxStockage && window.travauxExportPDF
         && window.travauxOutils && typeof window.db !== 'undefined' && typeof JSZip !== 'undefined' && window.jspdf && window.pdfjsLib);
     await page.evaluate(async () => {

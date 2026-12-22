@@ -19,7 +19,7 @@ const DA = '8960001';
 test('#896 · hybride sans terminale : un brouillon d\'obligatoire est nommé sur sa ligne, hors de l\'addition ; la formule de la carte redonne le total du moteur', async ({ page }) => {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && typeof window.afficherProfilComplet === 'function'
         && typeof window.calculerDetailsNoteFinale === 'function');
     const r = await page.evaluate(({ T, DA }) => {

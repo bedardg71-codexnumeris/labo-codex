@@ -54,7 +54,7 @@ test('Porte #761 · la vignette d\'un travail, dans le profil, mène à Évaluat
     });
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
 
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.afficherProfilComplet === 'function' && typeof window.changerSectionProfil === 'function'
         && window.travauxUI && typeof window.travauxUI.ouvrirFichier === 'function' && typeof window.db !== 'undefined');
 

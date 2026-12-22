@@ -47,7 +47,7 @@ async function ouvrir(page, grilleId) {
     page.on('pageerror', (e) => erreurs.push(e.message));
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.paletteAlgo, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.paletteAlgo, null, { timeout: 20000 });
     await page.evaluate(eval(SEMER));
     await page.evaluate((id) => window.chargerGrillePourModif(id), grilleId);
     // ↻ #1150 (24 oct. 2026) : plus de cartes à déplier — les étapes de l'atelier s'ouvrent une à une, celle d'une

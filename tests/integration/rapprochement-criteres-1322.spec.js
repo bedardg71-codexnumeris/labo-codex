@@ -13,7 +13,7 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 
 async function ouvrirLaDemo(page) {
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.activerModeDemo === 'function'
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.activerModeDemo === 'function'
         && window.RapprochementCriteres, null, { timeout: 60000 });
     await page.evaluate(() => window.activerModeDemo());
     await page.waitForFunction(() => window.trimestreActif === 'demo', null, { timeout: 60000 });

@@ -94,7 +94,7 @@ async function ouvrir(page) {
     page.on('pageerror', (e) => erreurs.push(e.message));
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.travauxOutils && window.syntheseRetroactionData, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.travauxOutils && window.syntheseRetroactionData, null, { timeout: 20000 });
     return erreurs;
 }
 
@@ -148,7 +148,7 @@ test('#1131 · un critère algorithmique en création reçoit ses sous-critères
         db.setSync('backupNePlusRappeler', 'true');
     });
     await page.reload();
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.evaluate(() => naviguerVers('conception', 'grille-criteres'));
     const avant = await page.evaluate(() => JSON.stringify(db.getSync(cle('grillesTemplates'), [])));
     await page.locator('[data-action="creerNouvelleGrille"]').click();

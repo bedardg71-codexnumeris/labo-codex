@@ -54,7 +54,7 @@ const copieEnBase = (page) => page.evaluate((t) => (window.db.getSync(t + '_eval
 async function ouvrir(page, regle) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.modifierEvaluation === 'function'
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.modifierEvaluation === 'function'
         && typeof window.calculerEtStockerIndicesCP === 'function' && typeof window.afficherChoixCopieNonRecevable === 'function', null, { timeout: 20000 });
     // Le rappel de sauvegarde s'ouvre 1,5 s après le chargement et couvre l'écran : reporté avant qu'il ne parte.
     await page.evaluate(() => window.backupReminder && window.backupReminder.definirProchainRappel(30));
@@ -138,7 +138,7 @@ test('sommative sans règle écrite : « lui mettre 0 » coché au marquage ; le
 
     // Rouverte APRÈS UN RECHARGEMENT (l'écran repart de rien) : la copie montre SON choix, pas la règle de la pratique.
     await page.reload();
-    await page.waitForFunction(() => window.dbReady === true && typeof window.modifierEvaluation === 'function'
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.modifierEvaluation === 'function'
         && typeof window.afficherChoixCopieNonRecevable === 'function', null, { timeout: 20000 });
     await page.evaluate(() => { window.afficherSection('evaluations'); window.modifierEvaluation('EV1'); });
     await attendreRepos(page);

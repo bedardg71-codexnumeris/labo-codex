@@ -59,7 +59,7 @@ const STOCK = [
 ];
 
 async function ouvrirEcranPresquePlein(page, stock) {
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.naviguerVers === 'function'
         && typeof window.travauxUI === 'object' && typeof window.travauxStockage === 'object');
     await page.evaluate((fichiers) => {

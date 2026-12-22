@@ -19,7 +19,7 @@ const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwA
 const TITRE_LONG = 'Artefact 6, un titre de production nettement trop long pour le menu';
 
 async function ouvrirBarre(page) {
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.db.ready && window.travauxUI && window.travauxStockage
         && typeof window.executerActionEval === 'function', null, { timeout: 30000 });
     await page.evaluate(({ titre }) => {
@@ -453,7 +453,7 @@ test.describe('La palette Codes compacte', () => {
         expect(await lireDisposition(page)).toMatchObject({ compacte: true, marque: ['compacte'], largeur: 188 });
         expect(await page.evaluate(() => window.db.getSync('preferencesUtilisateur', {}).dispositionPaletteCodes)).toBe('compacte');
 
-        await page.reload();
+        await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
         await page.waitForFunction(() => typeof window.db !== 'undefined' && window.db.ready && window.travauxUI && window.travauxStockage
             && typeof window.executerActionEval === 'function', null, { timeout: 30000 });
         expect(await page.evaluate(() => window.obtenirPreference('dispositionPaletteCodes'))).toBe('compacte');

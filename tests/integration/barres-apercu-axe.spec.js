@@ -12,10 +12,10 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 async function demo(page) {
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.PACK_DEMARRAGE, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.PACK_DEMARRAGE, null, { timeout: 30000 });
     await page.evaluate(() => db.setSync('backupNePlusRappeler', 'true'));
     await page.evaluate(() => window.activerModeDemo());
-    await page.waitForFunction(() => window.estEnModeDemo && window.estEnModeDemo() && window.dbReady === true, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.estEnModeDemo && window.estEnModeDemo() && window.dbReady === true && window.demarrageTermine === true, null, { timeout: 30000 });
 }
 
 // La navigation recharge le panneau 100 ms plus tard (`navigation.js`), ce qui écraserait un champ tapé trop tôt :

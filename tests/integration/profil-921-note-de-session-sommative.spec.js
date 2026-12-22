@@ -23,7 +23,7 @@ async function monter(page, { verrou = false } = {}) {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(`pageerror: ${e.message}`));
     page.on('dialog', (d) => { erreurs.push(`dialogue: ${d.message()}`); d.dismiss().catch(() => {}); });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && typeof window.afficherProfilComplet === 'function'
         && typeof window.simulerIndices === 'function' && typeof window.obtenirPratiqueParId === 'function');
     await page.evaluate(({ T, DA, verrou }) => {

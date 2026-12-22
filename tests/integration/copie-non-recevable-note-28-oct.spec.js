@@ -90,7 +90,7 @@ test('sommative · « Non recevable (Plagiat) » puis verrouillée : les critèr
     page.on('dialog', (d) => { erreurs.push('DIALOGUE : ' + d.message()); d.dismiss().catch(() => {}); });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.modifierEvaluation === 'function'
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.modifierEvaluation === 'function'
         && window.syntheseRetroactionData && window.travauxExportPDF && window.jspdf && typeof window.calculerEtStockerIndicesCP === 'function', null, { timeout: 20000 });
     await page.evaluate('(' + MONTER + ')(' + JSON.stringify({ T }) + ')');
 
@@ -206,7 +206,7 @@ test('une reprise accordée après un plagiat naît « Recevable » : sa ligne, 
     page.on('dialog', (d) => { erreurs.push('DIALOGUE : ' + d.message()); d.dismiss().catch(() => {}); });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.modifierEvaluation === 'function'
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.modifierEvaluation === 'function'
         && typeof window.appliquerJetonReprise === 'function' && window.syntheseRetroactionData, null, { timeout: 20000 });
     await page.evaluate('(' + MONTER + ')(' + JSON.stringify({ T }) + ')');
     await page.evaluate((t) => {
@@ -266,7 +266,7 @@ test('une reprise accordée à une copie non recevable part vide ; celle d’une
     page.on('dialog', (d) => { erreurs.push('DIALOGUE : ' + d.message()); d.dismiss().catch(() => {}); });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.modifierEvaluation === 'function'
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.modifierEvaluation === 'function'
         && typeof window.appliquerJetonReprise === 'function' && window.syntheseRetroactionData, null, { timeout: 20000 });
     await page.evaluate('(' + MONTER + ')(' + JSON.stringify({ T }) + ')');
     // L'originale porte tout ce qu'une copie évaluée peut porter : niveaux, note, portée, rétroaction réécrite, points, comptes.

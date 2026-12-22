@@ -10,6 +10,6 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 // sert de canari pour vérifier que le navigateur charge index.html en file://
 // avant de lancer les tests d'isolation sandbox/CSP.
 test('charge index.html en WebKit headless', async ({ page }) => {
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await expect(page).toHaveTitle(/Luciole/);
 });

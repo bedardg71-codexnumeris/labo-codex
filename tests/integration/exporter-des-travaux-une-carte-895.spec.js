@@ -49,7 +49,7 @@ const F = (id, da, productionId) => ({
 const STOCK = [F('FT_a1', '1000001', 'P895a'), F('FT_a2', '1000001', 'P895b'), F('FT_s1', '1000002', 'P895a')];
 
 async function ouvrirEcran(page) {
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.naviguerVers === 'function'
         && typeof window.travauxUI === 'object' && typeof window.travauxStockage === 'object'
         && typeof window.travauxArchivage === 'object');

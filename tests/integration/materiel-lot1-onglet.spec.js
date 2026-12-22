@@ -17,7 +17,7 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 test('lot 1 · Conception s’ouvre sur « Apporter mon matériel » ; l’exemple s’affiche tel que lu', async ({ page }) => {
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.evaluate(() => window.afficherSection('conception'));
     await page.waitForTimeout(200);
 
@@ -60,7 +60,7 @@ test('lot 1 · un collage piégé n’entre pas dans la page : rien ne s’exéc
     page.on('request', (r) => { if (r.url().includes('piege-materiel-lot1')) requetes.push(r.url()); });
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     const r = await page.evaluate(async (source) => {
         window.__pirate = 0;
         const lu = window.materielLecture.lireHtml(

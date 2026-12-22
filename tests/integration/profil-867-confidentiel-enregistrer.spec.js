@@ -35,7 +35,7 @@ async function ecrireNoteEtFermer(page, texte) {
 }
 
 async function monter(page) {
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.afficherProfilComplet === 'function'
         && typeof window.ouvrirModalConfidentiel === 'function' && typeof window.db !== 'undefined');
     await page.evaluate(() => {

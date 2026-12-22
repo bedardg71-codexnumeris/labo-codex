@@ -24,7 +24,7 @@ async function monter(page) {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(`pageerror: ${e.message}`));
     page.on('dialog', (d) => { erreurs.push(`dialogue: ${d.message()}`); d.dismiss().catch(() => {}); });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && typeof window.evaluerProduction === 'function'
         && typeof window.executerActionEval === 'function' && typeof window.sauvegarderEvaluation === 'function');
     await page.evaluate((T) => {

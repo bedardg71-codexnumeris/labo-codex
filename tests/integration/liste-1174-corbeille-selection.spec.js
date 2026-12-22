@@ -35,7 +35,7 @@ async function monter(page) {
         if (msg.type() === 'error') { const m = `console.error: ${msg.text()}`; if (!estAttendue(m)) suivi.erreurs.push(m); }
     });
 
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.afficherSection === 'function' && typeof window.afficherSousSection === 'function'
         && typeof window.mettreSelectionALaCorbeille === 'function' && window.travauxStockage && typeof window.db !== 'undefined');
     await page.evaluate((A5) => {

@@ -40,7 +40,7 @@ test('Porte #732 · le bouton « Rapport » du profil produit un rapport dont le
     });
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
 
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.afficherProfilComplet === 'function' && typeof window.changerSectionProfil === 'function' && typeof window.db !== 'undefined');
 
     const montage = await page.evaluate(() => {

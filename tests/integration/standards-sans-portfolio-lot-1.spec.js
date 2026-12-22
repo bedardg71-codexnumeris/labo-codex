@@ -28,7 +28,7 @@ const GREG = [['PF', 'Portfolio', 'portfolio', 60]].concat([1, 2, 3, 4, 5, 6].ma
 
 async function ouvrirProfil(page, { productions, evaluations }) {
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.afficherProfilComplet === 'function'
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.afficherProfilComplet === 'function'
         && typeof window.calculerDetailsNoteFinale === 'function', null, { timeout: 20000 });
     await page.evaluate(({ T, DA, TEMOIN, productions, evaluations }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.

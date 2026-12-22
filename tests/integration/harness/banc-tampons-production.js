@@ -61,7 +61,7 @@ export async function monter(page, o = {}) {
         await page.evaluate(() => { const r = document.getElementById('overlay-backup-reminder'); if (r) r.remove(); });
     });
     await page.goto(o.index || indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.TableauCibles && window.InscriptionsCibles && window.travauxOutils
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.TableauCibles && window.InscriptionsCibles && window.travauxOutils
         && window.travauxStockage && window.travauxUI && typeof window.executerActionEval === 'function', null, { timeout: 20000 });
     await page.evaluate((d) => {
         // security-ok: fixtures littérales du banc, aucune source externe.

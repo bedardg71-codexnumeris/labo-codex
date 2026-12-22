@@ -93,7 +93,7 @@ test('lot 4 · C — sous-critères en tête, cartes nommées, et la carte reste
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
     // ↻ Lot A (5 sept.) : prêt quand la base l'est (comme les specs du texte troué), plus un délai fixe.
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.evaluate(eval(SEMER));
 
     // 1 — l'ordre et l'état à l'ouverture : cinq étapes, « Ce que l'élève lit » seule ouverte (la chaîne la marque).

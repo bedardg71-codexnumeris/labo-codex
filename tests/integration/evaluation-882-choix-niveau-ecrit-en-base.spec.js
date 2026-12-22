@@ -40,7 +40,7 @@ function attacherCaptureErreurs(page, erreurs) {
 test('#882 · rouvrir une évaluation, choisir « Niveau de performance » : le choix est écrit en base', async ({ page }) => {
     const erreurs = [];
     attacherCaptureErreurs(page, erreurs);
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.demarrerEvaluationDepuisFichier === 'function' && typeof window.db !== 'undefined');
 
     const prep = await page.evaluate(() => {

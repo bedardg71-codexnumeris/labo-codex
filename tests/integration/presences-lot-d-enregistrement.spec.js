@@ -201,7 +201,7 @@ test('« Liste » dans la seconde qui suit une note tapée : la note arrive en b
     await expect(page.locator('#suivi-liste')).toHaveClass(/active/);
     await expect.poll(lire, { timeout: 3000 }).toBe('partie vers la liste');
     await page.reload();
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     expect(await lire()).toBe('partie vers la liste');
     expect(erreurs).toEqual([]);
 });

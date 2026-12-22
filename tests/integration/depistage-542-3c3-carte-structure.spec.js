@@ -184,7 +184,7 @@ test('#542 pas 3c-3 · la carte rend un bloc par NIVEAU DE L\'ÉCHELLE, pas quat
     const erreurs = brancherEcouteurs(page);
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
 
     const r = await monterProfil(page, echelleWXYZ(true));
     expect(r.erreur, `Erreur : ${r.erreur}`).toBeUndefined();
@@ -229,7 +229,7 @@ test('#542 pas 3c-3 · sans étiquette SOLO, le niveau s\'affiche quand même et
     const erreurs = brancherEcouteurs(page);
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
 
     // ⚠ C'EST LE CAS DE GRÉGOIRE AUJOURD'HUI. Le lot 2 a livré le champ
     // `niveauSOLO`, et il naît vide : aucune échelle réelle n'en porte. Ce
@@ -277,7 +277,7 @@ test('#550 · sans grille de référence, la carte ET la liste disent la cause',
     const erreurs = brancherEcouteurs(page);
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
 
     const r = await monterProfil(page, echelleWXYZ(true), { sansGrilleReference: true });
     expect(r.erreur, `Erreur : ${r.erreur}`).toBeUndefined();

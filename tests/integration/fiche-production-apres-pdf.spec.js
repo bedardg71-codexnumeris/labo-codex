@@ -31,7 +31,7 @@ const appPrete = (page) => page.waitForFunction(() =>
 
 async function ouvrirDemo(page) {
     page.on('dialog', async (d) => { await d.accept(); });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await appPrete(page);
     await page.evaluate(async () => { await window.activerModeDemo(); });
     await page.waitForFunction(() => (db.getSync(cle('productions'), []) || []).length > 0);
@@ -105,7 +105,7 @@ async function verifierFicheVivante(page, id, grilleChoisie, autreGrille, activi
     await changer(page, '#productionActivite', activite);
     await attendreEnBase(page, id, 'activiteApprentissage', activite, 'le champ texte changé après le retour s\'écrit');
 
-    await page.reload();
+    await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
     await appPrete(page);
     await page.waitForFunction((id) => (db.getSync(cle('productions'), []) || []).some(p => p.id === id), id);
     const apres = await production(page, id);

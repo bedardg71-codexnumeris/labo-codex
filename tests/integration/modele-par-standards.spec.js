@@ -15,7 +15,7 @@ const GC = 'GC_MODSTD';
 
 async function ouvrir(page) {
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.EnsemblesCibles && window.EditeurCibles && window.TableauCibles
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.EnsemblesCibles && window.EditeurCibles && window.TableauCibles
         && typeof window.ouvrirWizardV2 === 'function', null, { timeout: 20000 });
     await page.evaluate(({ T, GC }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.

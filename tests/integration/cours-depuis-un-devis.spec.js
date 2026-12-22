@@ -22,7 +22,7 @@ const devis = (code) => readFileSync(path.join(racine, 'tests', 'fixtures', 'dev
 async function ouvrir(page, codes) {
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.evaluate(async (textes) => {
         const L = window.devisLecture;
         let r = [];

@@ -39,7 +39,7 @@ test('#1152 lot 4 · la recherche trouve « orthopédagogie » et « table de co
         if (!estErreurAttendue(m)) erreurs.push(m);
     });
 
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.afficherSection === 'function');
     await page.evaluate(() => window.afficherSection('aide'));
 

@@ -147,7 +147,7 @@ test('plus d\'« Utilitaires » ni d\'« Aide » : ni case « Données démo » 
 test('« Explorer » entre dans la démo ; « Quitter la démo », dans le bandeau, en sort', async ({ page }) => {
     await ouvrirAccueilVide(page, 1180);
     await page.getByRole('button', { name: 'Explorer', exact: true }).click();
-    await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true && window.demarrageTermine === true, null, { timeout: 30000 });
     await expect(page.locator('#bandeau-demo')).toBeVisible();
     // ↻ 30 nov. 2026 : la première entrée montre la bulle « Tu es dans la démo » (jugée par entree-demo-2026-11-30), qui ne
     // bloque rien : « Quitter la démo » se touche avec elle à l'écran, et elle part avec la démo.
@@ -205,7 +205,7 @@ test('chaque outil mène où il le dit', async ({ page }) => {
     await page.locator('.auj-outil button', { hasText: 'Voir mes listes' }).click();
     await page.waitForFunction(() => { const el = document.getElementById('calendrier-trimestre'); return el && el.classList.contains('active'); }, null, { timeout: 5000 });
     await page.evaluate(() => window.activerModeDemo());
-    await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true && window.demarrageTermine === true, null, { timeout: 30000 });
     await page.evaluate(() => { window.afficherSection('accueil'); window.afficherAccueil(); });
     await expect(page.locator('.auj-outil button', { hasText: 'Voir mes listes' })).toHaveCount(0);
     await expect(page.locator('.auj-outil button', { hasText: 'Ouvrir la captation' })).toHaveCount(1);

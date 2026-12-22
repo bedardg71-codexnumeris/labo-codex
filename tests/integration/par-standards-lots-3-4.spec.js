@@ -33,7 +33,7 @@ function inscriptionsDuBanc() {
 
 async function installer(page, { configuration = {}, terminale = true, inscriptions = inscriptionsDuBanc() } = {}) {
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.TableauCibles && window.NoteCibles && window.ProfilCibles, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.TableauCibles && window.NoteCibles && window.ProfilCibles, null, { timeout: 20000 });
     await page.evaluate(({ T, GC, ZOE, YAN, LEA, niveaux, configuration, terminale, inscriptions }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.
         const coursId = 'cours-cib34';

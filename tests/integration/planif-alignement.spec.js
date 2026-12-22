@@ -36,7 +36,7 @@ async function ouvrirCarte(page, noeuds) {
     await page.setViewportSize({ width: 1400, height: 1500 });
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.waitForTimeout(800);
     await page.evaluate(() => window.naviguerVers('conception', 'carte'));
     await page.waitForTimeout(1200);

@@ -46,7 +46,7 @@ async function ouvrirCarte(page) {
 
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await attendreRepos(page);
     await page.evaluate(() => window.naviguerVers('conception', 'carte'));
     await attendreRepos(page);
@@ -549,7 +549,7 @@ test('la couleur de fond choisie dans le menu s’applique et se garde au rechar
         expect(await fond()).toBe('rgb(26, 39, 68)');
 
         await page.reload();
-        await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+        await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
         await page.waitForTimeout(800);
         await page.evaluate(() => window.naviguerVers('conception', 'carte'));
         await page.waitForTimeout(800);

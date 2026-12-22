@@ -20,7 +20,7 @@ const refGrille = reference('construire-grille-de-criteres.md');
 
 async function ouvrir(page, sousSection) {
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.BibliothequeIA && window.SkillsIA
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.BibliothequeIA && window.SkillsIA
         && typeof window.afficherSection === 'function', null, { timeout: 20000 });
     await page.evaluate((ss) => {
         window.afficherSection('conception');
@@ -366,7 +366,7 @@ test.describe('Bibliothèque IA · la zone sous les trois familles de la vue sim
         await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
         await page.setViewportSize({ width: 1180, height: 820 });
         await page.goto(indexHtml);
-        await page.waitForFunction(() => window.dbReady === true && window.BibliothequeIA && window.VueSimple, null, { timeout: 20000 });
+        await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.BibliothequeIA && window.VueSimple, null, { timeout: 20000 });
         await page.locator('#simple-accueil-contenu [data-param="classe"]').click();
         await page.fill('#vs-liste', '9990001, Albatros, Ada\n9990002;Baobab;Boréal');
         await page.locator('#simple-classe-contenu [data-action="VueSimple.creerClasse"]').click();

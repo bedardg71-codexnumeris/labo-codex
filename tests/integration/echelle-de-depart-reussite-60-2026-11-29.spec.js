@@ -35,7 +35,7 @@ const INSTALLEE_A_65 = { id: ID_DEPART, nom: 'Échelle de départ (IDME)', seuil
 async function ouvrirApp(page, stock) {
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.evaluate(async (stock) => {
         db.setSync('trimestres', [{ id: 'a2032', nom: 'Automne 2032', actif: true }]);
         db.setSync('trimestreActif', 'a2032');
@@ -44,7 +44,7 @@ async function ouvrirApp(page, stock) {
         await db.flush();
     }, stock || null);
     await page.reload();
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.waitForFunction(() => !!db.getSync('migration_pratiqueId_to_configurable_id_done', false), null, { timeout: 20000 });
     await page.evaluate(async () => { await assurerEchelleIdmeDeDepart(); await db.flush(); });
 }
@@ -74,7 +74,7 @@ test('réussite à 60 % · une échelle de départ déjà installée à 65 est i
     expect(await echelleDeDepart(page)).toEqual(INSTALLEE_A_65);
     // Un second démarrage complet, et la navigation qui rappelle le semis : toujours intacte.
     await page.reload();
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.evaluate(async () => { naviguerVers('conception', 'echelle-performance'); await assurerEchelleIdmeDeDepart(); await db.flush(); });
     expect(await echelleDeDepart(page)).toEqual(INSTALLEE_A_65);
     expect(await deduire(page, [59, 60, 64, 65, 75])).toEqual(['I', 'I', 'I', 'D', 'M']);

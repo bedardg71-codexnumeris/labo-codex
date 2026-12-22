@@ -95,7 +95,7 @@ async function monter(page, sorte, largeur, trimestre) {
     page.on('dialog', (d) => { erreurs.push('DIALOGUE : ' + d.message()); d.dismiss().catch(() => {}); });
     await page.setViewportSize({ width: largeur || 1440, height: largeur === 820 ? 1180 : 900 });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.modifierEvaluation === 'function' && window.formulesAlgo
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.modifierEvaluation === 'function' && window.formulesAlgo
         && window.syntheseRetroactionData && window.travauxExportPDF && window.jspdf, null, { timeout: 20000 });
     await page.evaluate('(' + MONTER + ')(' + JSON.stringify({ T: trimestre || T, sorte }) + ')');
     return erreurs;

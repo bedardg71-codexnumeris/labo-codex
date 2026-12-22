@@ -55,7 +55,7 @@ const GESTES = [
 async function ouvrirLApplication(page) {
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.evaluate(() => {
         db.setSync('trimestres', [{ id: 'a2032', nom: 'Automne 2032', actif: true }, { id: 'h2032', nom: 'Hiver 2032', actif: false }]);
         db.setSync('trimestreActif', 'a2032');

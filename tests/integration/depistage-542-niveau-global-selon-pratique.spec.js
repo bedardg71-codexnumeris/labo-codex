@@ -164,7 +164,7 @@ test('#542 pas 3c · le niveau global n\'est PLUS un code IDME écrit dans le co
     const erreurs = brancherEcouteurs(page);
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
 
     const r = await monterProfil(page, 'standards');
     expect(r.erreur, `Erreur : ${r.erreur}`).toBeUndefined();
@@ -202,7 +202,7 @@ test('#542 pas 3c-2 · le niveau PAR CRITÈRE vient de l\'échelle des évaluati
     const erreurs = brancherEcouteurs(page);
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
 
     const r = await monterProfil(page, 'standards');
     expect(r.erreur, `Erreur : ${r.erreur}`).toBeUndefined();
@@ -229,7 +229,7 @@ test('#542 pas 3c · sous une pratique SOMMATIVE, la note globale n\'affiche auc
     const erreurs = brancherEcouteurs(page);
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
 
     const r = await monterProfil(page, 'sommative');
     expect(r.erreur, `Erreur : ${r.erreur}`).toBeUndefined();

@@ -99,7 +99,7 @@ async function cliquerSouris(locator) {
 test('texte troué 2 · deux badges posés dans un palier au clic, enregistrés, relus après réouverture, et lus dans l\'aperçu', async ({ page }) => {
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.evaluate(eval(SEMER));
 
     // 1 — la carte « Projection » est repliée ; on la déplie par l'événement DOM.

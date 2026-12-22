@@ -21,7 +21,7 @@ test('#1221 — déposé en mode normal, puis anonymisé : l\'étape 2 ne porte 
     page.on('pageerror', (e) => erreurs.push('pageerror: ' + e.message));
     const dialogues = [];
     page.on('dialog', (d) => { dialogues.push(d.message()); d.dismiss(); });
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => window.travauxImport && window.travauxUI && typeof window.changerMode === 'function'
         && typeof window.db !== 'undefined');
 

@@ -52,7 +52,7 @@ test('Chantier C · création route via CoursEntite → ID COURS_* sans période
     // prête, une fois sur deux, selon la charge de la machine. La spec voisine
     // `planif-tout-voir-loupe` attendait `dbReady` depuis toujours : l'asymétrie
     // n'était pas un choix, c'était un oubli.
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
 
     const resultat = await page.evaluate(async () => {
         for (const dep of ['CoursEntite', 'sauvegarderCoursV2', 'nouveauCoursV2', 'db']) {
@@ -116,7 +116,7 @@ test('Chantier C · édition d\'un cours legacy → ID préservé + champs legac
     // prête, une fois sur deux, selon la charge de la machine. La spec voisine
     // `planif-tout-voir-loupe` attendait `dbReady` depuis toujours : l'asymétrie
     // n'était pas un choix, c'était un oubli.
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
 
     const resultat = await page.evaluate(async () => {
         for (const dep of ['CoursEntite', 'sauvegarderCoursV2', 'changerCoursSelectionneV2', 'db']) {
@@ -198,7 +198,7 @@ test('Chantier E · reprendre une description ne crée aucun doublon de cours (b
     // prête, une fois sur deux, selon la charge de la machine. La spec voisine
     // `planif-tout-voir-loupe` attendait `dbReady` depuis toujours : l'asymétrie
     // n'était pas un choix, c'était un oubli.
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
 
     const resultat = await page.evaluate(async () => {
         for (const dep of ['reprendreCoursDansTrimestreActif', 'GroupeCoursEntite', 'obtenirTrimestreActif', 'db']) {
@@ -252,7 +252,7 @@ test('Chantier E · reprendre une description déjà reprise est un no-op (pas d
     // prête, une fois sur deux, selon la charge de la machine. La spec voisine
     // `planif-tout-voir-loupe` attendait `dbReady` depuis toujours : l'asymétrie
     // n'était pas un choix, c'était un oubli.
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
 
     const resultat = await page.evaluate(async () => {
         for (const dep of ['reprendreCoursDansTrimestreActif', 'GroupeCoursEntite', 'db']) {

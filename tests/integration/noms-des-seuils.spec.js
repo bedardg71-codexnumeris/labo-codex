@@ -24,14 +24,14 @@ const GRILLE = { id: 'GR_BANC_SEUILS', nom: 'Grille fictive des seuils', critere
 async function ouvrirApp(page) {
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.evaluate(() => {
         db.setSync('trimestres', [{ id: 'a2032', nom: 'Automne 2032', actif: true }]);
         db.setSync('trimestreActif', 'a2032');
         db.setSync('backupNePlusRappeler', 'true');
     });
     await page.reload();
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.waitForFunction(() => !!db.getSync('migration_pratiqueId_to_configurable_id_done', false), null, { timeout: 20000 });
     await page.evaluate(async (grille) => {
         await assurerEchelleIdmeDeDepart();

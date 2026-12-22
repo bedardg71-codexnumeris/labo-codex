@@ -53,7 +53,7 @@ async function ouvrirPresencesDemo(page, largeur, hauteur, clair) {
     await page.reload();
     await attendreApplication(page);
     await page.evaluate(() => activerModeDemo());
-    await page.waitForFunction(() => window.estEnModeDemo && window.estEnModeDemo() && window.dbReady === true, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.estEnModeDemo && window.estEnModeDemo() && window.dbReady === true && window.demarrageTermine === true, null, { timeout: 30000 });
     await page.evaluate((clair) => {
         document.body.classList.toggle('mode-clair', clair);
         naviguerVers('suivi', 'saisie');

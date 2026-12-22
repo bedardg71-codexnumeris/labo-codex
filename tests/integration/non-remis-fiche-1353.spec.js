@@ -60,7 +60,7 @@ const noteP = (page) => page.evaluate((t) => { window.calculerEtStockerIndicesCP
 async function monter(page) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && typeof window.ouvrirReglagesPratique === 'function'
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.ouvrirReglagesPratique === 'function'
         && typeof window.calculerEtStockerIndicesCP === 'function' && typeof window.ouvrirWizardV2 === 'function', null, { timeout: 20000 });
     // Le rappel de sauvegarde s'ouvre 1,5 s après le chargement et couvre l'écran : reporté avant qu'il ne parte.
     await page.evaluate(() => window.backupReminder && window.backupReminder.definirProchainRappel(30));

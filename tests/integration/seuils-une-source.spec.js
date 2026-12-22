@@ -11,11 +11,11 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 async function demo(page, avant) {
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.PACK_DEMARRAGE, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.PACK_DEMARRAGE, null, { timeout: 30000 });
     await page.evaluate(() => db.setSync('backupNePlusRappeler', 'true'));
     if (avant) await page.evaluate(avant);
     await page.evaluate(() => window.activerModeDemo());
-    await page.waitForFunction(() => window.estEnModeDemo && window.estEnModeDemo() && window.dbReady === true, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.estEnModeDemo && window.estEnModeDemo() && window.dbReady === true && window.demarrageTermine === true, null, { timeout: 30000 });
     await page.evaluate(() => naviguerVers('tableau-bord', 'apercu'));
     await page.evaluate(() => document.getElementById('btn-toggle-panneau-prioritaire').click());
     await expect(page.locator('.prioritaire-tri-btn').first()).toBeVisible();

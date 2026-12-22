@@ -34,7 +34,7 @@ test('Porte #762 · le bouton « Appliquer au cours actif » assigne la pratique
     });
     page.on('dialog', (d) => d.accept().catch(() => {}));
 
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.afficherSection === 'function' && typeof window.chargerPratiquePourModif === 'function'
         && typeof window.appliquerPratiqueAuCoursActive === 'function' && typeof window._diagnostiquerNoteNonCalculable === 'function' && typeof window.db !== 'undefined');
 

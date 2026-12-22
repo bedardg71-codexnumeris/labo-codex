@@ -26,7 +26,7 @@ const DESCRIPTIONS = {
 
 /** La grille des ébauches ; `extra` ajoute des critères après ceux-là. `cartouche` : l'autre gabarit qui sert la palette. */
 async function ouvrir(page, { extra = [], cartouche = false, categorisation = false, recharger = false } = {}) {
-    if (!recharger) await page.goto(indexHtml);
+    if (!recharger) await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.db.ready && window.travauxUI && window.travauxStockage
         && typeof window.executerActionEval === 'function', null, { timeout: 30000 });
     if (!recharger) await page.evaluate(({ DESCRIPTIONS, extra, cartouche, categorisation }) => {
@@ -280,7 +280,7 @@ test.describe('La palette Évaluation compacte', () => {
         await bascule(page);
         await page.waitForFunction(() => window.db.getSync('preferencesUtilisateur', {}).paletteEvaluationCompacte === true);
         expect(await page.evaluate(() => window.obtenirPreference('dispositionPaletteCodes'))).toBe('etendue');
-        await page.reload();
+        await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
         await ouvrir(page, { recharger: true });
         expect(await page.evaluate((id) => document.getElementById(id).classList.contains('evaluation-compacte'), EVALUATION)).toBe(true);
         expect(await visibles(page, '.eval-critere-description')).toEqual([]);

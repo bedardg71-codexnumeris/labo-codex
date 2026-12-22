@@ -26,7 +26,7 @@ const ECHELLE = { id: 'E70', nom: 'IDME témoin', niveaux: [
 async function ouvrirPage(page) {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(`pageerror: ${e.message}`));
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.modifierEvaluationParId === 'function' && typeof window.db !== 'undefined'
         && typeof window.chargerGrillePourModif === 'function' && typeof window.criteresAjoutesDepuis === 'function');
     await page.evaluate(() => {

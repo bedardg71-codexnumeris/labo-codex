@@ -48,7 +48,7 @@ async function ouvrir(page, grilleId, largeur, hauteur) {
     page.on('dialog', (d) => { erreurs.push('DIALOGUE : ' + d.message()); d.dismiss().catch(() => {}); });
     await page.setViewportSize({ width: largeur || 1440, height: hauteur || 900 });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.atelierAlgo && window.formulesAlgo, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.atelierAlgo && window.formulesAlgo, null, { timeout: 20000 });
     await page.evaluate(eval(SEMER));
     await page.evaluate((id) => window.chargerGrillePourModif(id), grilleId);
     return erreurs;
@@ -206,7 +206,7 @@ async function monterCopie(page, reglage) {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.travauxOutils && window.formulesAlgo, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.travauxOutils && window.formulesAlgo, null, { timeout: 20000 });
     await page.evaluate('(' + MONTER_EVAL + ')(' + JSON.stringify(reglage) + ')');
     return erreurs;
 }
@@ -292,7 +292,7 @@ for (const verrouillee of [true, false]) {
         page.on('pageerror', (e) => erreurs.push(e.message));
         page.on('dialog', (d) => { erreurs.push('DIALOGUE : ' + d.message()); d.dismiss().catch(() => {}); });
         await page.goto(indexHtml);
-        await page.waitForFunction(() => window.dbReady === true && typeof window.modifierEvaluation === 'function' && window.formulesAlgo, null, { timeout: 20000 });
+        await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && typeof window.modifierEvaluation === 'function' && window.formulesAlgo, null, { timeout: 20000 });
         await page.evaluate('(' + MONTER_PIEGE + ')(' + JSON.stringify({ T, verrouillee }) + ')');
         const avant = await evaluationsEnBase(page);
 

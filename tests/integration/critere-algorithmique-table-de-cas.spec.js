@@ -56,7 +56,7 @@ async function ouvrir(page, grilleId, largeur, hauteur) {
     page.on('dialog', (d) => d.accept().catch(() => {}));
     await page.setViewportSize({ width: largeur || 1440, height: hauteur || 900 });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.atelierAlgo, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.atelierAlgo, null, { timeout: 20000 });
     await page.evaluate(eval(SEMER));
     await page.evaluate((id) => window.chargerGrillePourModif(id), grilleId);
     return erreurs;

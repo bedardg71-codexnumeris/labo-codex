@@ -42,7 +42,7 @@ test('#1152 lot 2c bis · la recherche trouve le profil, le report et le recalcu
         if (!estErreurAttendue(m)) erreurs.push(m);
     });
 
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.afficherSection === 'function');
     await page.evaluate(() => window.afficherSection('aide'));
 

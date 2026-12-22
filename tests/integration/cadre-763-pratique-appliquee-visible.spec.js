@@ -39,7 +39,7 @@ test('Porte #763 · appliquer la pratique dans Conception, revenir au Cadre : le
     });
     page.on('dialog', (d) => d.accept().catch(() => {}));
 
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.afficherSection === 'function' && typeof window.chargerPratiquePourModif === 'function'
         && typeof window.appliquerPratiqueAuCoursActive === 'function' && typeof window.db !== 'undefined');
 

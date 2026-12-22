@@ -27,7 +27,7 @@ async function monter(page, { originaleVerrouillee = false } = {}) {
     page.on('pageerror', (e) => erreurs.push(`pageerror: ${e.message}`));
     page.on('dialog', (d) => { erreurs.push(`dialogue: ${d.message()}`); d.dismiss().catch(() => {}); });
     await suivreLesReactions(page);
-    await page.goto(indexHtml);
+    await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.travauxUI && window.travauxStockage
         && typeof window.modifierEvaluation === 'function' && typeof window.basculerVerrouillageEvaluationCourante === 'function');
     await page.evaluate(({ T, originaleVerrouillee }) => {

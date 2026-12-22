@@ -81,7 +81,7 @@ async function demarrer(page) {
     page.on('pageerror', (e) => erreurs.push(`pageerror: ${e.message}`));
     page.on('dialog', (d) => { erreurs.push(`dialogue: ${d.message()}`); d.dismiss().catch(() => {}); });
     await page.goto(indexHtml);
-    await page.waitForFunction(() => window.dbReady === true && window.travauxUI && window.travauxStockage
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.travauxUI && window.travauxStockage
         && typeof window.travauxUI.ouvrirFichier === 'function', null, { timeout: 30000 });
     await page.evaluate(() => { if (window.backupReminder) window.backupReminder.desactiverRappels(); });
     return erreurs;

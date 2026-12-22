@@ -35,7 +35,7 @@ async function ouvrir(page, largeur, hauteur, { demo = true, vider = true } = {}
     }
     if (demo) {
         await page.evaluate(() => activerModeDemo());
-        await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true, null, { timeout: 30000 });
+        await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true && window.demarrageTermine === true, null, { timeout: 30000 });
     }
 }
 

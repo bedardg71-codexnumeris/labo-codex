@@ -33,7 +33,7 @@ async function ouvrir(page, largeur, hauteur) {
     await page.reload();
     await attendreApplication(page);
     await page.evaluate(() => activerModeDemo());
-    await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true && window.demarrageTermine === true, null, { timeout: 30000 });
 }
 
 const aller = (page, section, sous, clair = false) => page.evaluate(([s, ss, clair]) => {

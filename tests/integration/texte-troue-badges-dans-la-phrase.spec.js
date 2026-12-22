@@ -60,7 +60,7 @@ const caretA = (locator, position) => locator.evaluate((el, p) => { el.focus(); 
 test('texte troué 3 · le badge posé s\'affiche en pastille, on tape autour, on quitte, on recharge : la grille porte le texte brut, l\'écran la chip', async ({ page }) => {
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForFunction(() => window.dbReady === true, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     await page.evaluate(eval(SEMER));
     const dispo = await page.evaluate(() => window.composeurBadges.disponible());
     console.log('COMPOSEUR DISPONIBLE →', dispo);
