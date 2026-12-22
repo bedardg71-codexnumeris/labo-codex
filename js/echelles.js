@@ -1831,6 +1831,38 @@ function champPalierSOLONiveau(niveau, attrs) {
 }
 
 /**
+ * #1362 (22 déc. 2026) — LA DESCRIPTION D'UN NIVEAU SE LIT ET SE CORRIGE DANS LE FORMULAIRE.
+ * Vécu par Grégoire le 21 déc. : une échelle importée gardait ses descriptions (l'import les
+ * laisse passer, 500 caractères au plus), le PDF de l'élève et le modèle de cartouche les
+ * lisaient, mais aucun des deux éditeurs ne les montrait. UN SEUL producteur pour les deux,
+ * comme le palier SOLO. Le champ est sous la grille des autres champs, sur toute la largeur.
+ * @param {Object} niveau
+ * @param {string} attrs - les attributs `data-*` du champ propres à l'éditeur
+ */
+const LONGUEUR_MAX_DESCRIPTION_NIVEAU = 500;   // la même borne que `SCHEMAS_IMPORT.echelle`
+function champDescriptionNiveau(niveau, attrs) {
+    return `
+            <div class="groupe-form echelle-niveau-description">
+                <label class="echelle-texte-detail">Description du niveau
+                    <span class="echelle-texte-petit"> (facultatif)</span>
+                </label>
+                <textarea class="controle-form" rows="2" maxlength="${LONGUEUR_MAX_DESCRIPTION_NIVEAU}"
+                          ${attrs} data-champ="description">${echapperHtml(niveau.description || '')}</textarea>
+            </div>`;
+}
+
+/**
+ * #1362 — écrit un champ dans un niveau. La description est élaguée et rognée à sa borne ;
+ * effacée, elle s'écrit vide (#524, A.d : l'effacer est une décision légitime). Les autres
+ * champs : tels quels.
+ */
+function poserChampNiveau(niveau, champ, valeur) {
+    niveau[champ] = champ === 'description'
+        ? String(valeur == null ? '' : valeur).trim().slice(0, LONGUEUR_MAX_DESCRIPTION_NIVEAU)
+        : valeur;
+}
+
+/**
  * Rend les <option> du menu SOLO d'un niveau d'échelle.
  *
  * UN SEUL producteur pour les DEUX éditeurs : `echelles.js` en porte deux
@@ -1961,6 +1993,7 @@ function afficherNiveauxNouvelleEchelle() {
                 </div>
                 ${champPalierSOLONiveau(niveau, `data-on-change="modifierNiveauTempHandler" data-niveau-index="${index}"`)}
             </div>
+            ${champDescriptionNiveau(niveau, `data-on-change="modifierNiveauTempHandler" data-niveau-index="${index}"`)}
         </div>
     `}).join('');
 
@@ -2047,7 +2080,7 @@ function modifierNiveauTemp(index, champ, valeur) {
     // n'entre pas. Une échelle neuve deviendra une échelle comme les autres.
     const refus = refusChampNiveau(champ, valeur);
     if (refus) return { refuse: refus };
-    window._niveauxNouvelleEchelle[index][champ] = valeur;
+    poserChampNiveau(window._niveauxNouvelleEchelle[index], champ, valeur);   // #1362
     afficherNiveauxNouvelleEchelle();
     return { ok: true };
 }
@@ -2296,6 +2329,7 @@ ${outils}
                 </div>
                 ${champPalierSOLONiveau(niveau, attrs)}
             </div>
+            ${champDescriptionNiveau(niveau, attrs)}
         </div>
 `;
 }
@@ -2952,7 +2986,7 @@ async function modifierNiveauEchelle(echelleId, niveauIndex, champ, valeur) {
         }
 
         // Mettre à jour le champ
-        echelle.niveaux[niveauIndex][champ] = valeur;
+        poserChampNiveau(echelle.niveaux[niveauIndex], champ, valeur);   // #1362
 
         // Remettre l'échelle modifiée dans le tableau
         echelles[echelleIndex] = echelle;
@@ -3047,7 +3081,7 @@ async function modifierNiveauEnAttente(echelleId, champ, valeur) {
     const refus = CHAMPS_REQUIS_NIVEAU.includes(champ) ? refusChampNiveau(champ, valeur) : null;
     if (refus) return { refuse: refus };
     if (champ === 'niveauSOLO' && !valeur) delete attente.niveau.niveauSOLO;
-    else attente.niveau[champ] = valeur;
+    else poserChampNiveau(attente.niveau, champ, valeur);   // #1362
 
     if (refusNiveauIncomplet(attente.niveau)) return { refuse: null };
 

@@ -22370,6 +22370,17 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     }
 }
 
+/* #1362 — la description d'un niveau, sous la grille de ses autres champs, sur toute
+   la largeur. Hors de la grille : les règles `nth-child` ci-dessus ne bougent pas. */
+.echelle-niveau-description {
+    margin-top: 12px;
+    margin-bottom: 0;
+}
+.echelle-niveau-description textarea {
+    width: 100%;
+    resize: vertical;
+}
+
 /* #555 — les deux repères de maîtrise. Grille PROPRE, et non celle des niveaux :
    celle-ci est taillée pour huit champs de largeurs très inégales, et ses deux
    premières colonnes font 56 et 64 px. Deux listes y étaient coupées et leurs
