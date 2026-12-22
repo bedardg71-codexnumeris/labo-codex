@@ -765,6 +765,15 @@
     border-radius: 6px;
 }
 
+/* La note provisoire au profil (22 déc. 2026) : sous « Pas encore de note. », en plus pâle, comme au tableau. */
+.pc-note-provisoire {
+    margin: 2px 0 10px;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--texte-secondaire);
+    opacity: 0.85;
+}
+
 .pc-attente-titre {
     margin: 0 0 6px 0;
     font-weight: 600;
