@@ -648,3 +648,15 @@ Grégoire a relu le rapport le 22 décembre, de 4 h 12 à 4 h 15 (fil « Remplac
 **Toujours non mesuré** : WebKit ; la mise en page (le bouton de la démo, les rangées de la réserve) ; les essais d'intégration non joués, relus par script seulement.
 
 **Ligne des Nouvelles** : validée telle que proposée en section 3. Elle s'écrit au changelog à l'assemblage, pas sur cette PR.
+
+## 6. Troisième passage : deux retouches confirmées, et un rouge attendu
+
+Confirmé par Grégoire le 22 décembre à 6 h 54 (commit 37a3f46) :
+
+- les quatre « copie » de duplicata de la réserve **restent** ;
+- le libellé de l'import reprend deux formes : « Production de ces fichiers » quand plusieurs fichiers sont réunis, « Production de ce fichier » sinon ;
+- la vérification d'une archive s'accorde : « 1 production sur 4 manque ou ne concorde pas. », « 2 productions sur 4 manquent ou ne concordent pas. ».
+
+**Un rouge à connaître avant l'assemblage.** Une fois le second passage commité, `sentinelle-825-ouverture-immuable` rougit dans Vitest lancé sur un dépôt complet (1 rouge sur 15 012) : `js/pack-demo-10.js` a changé (les quatre remarques du service d'orthopédagogie) et son jeton anti-cache est le numéro de build, donc il ne peut changer qu'avec une release. C'est le comportement voulu de cette sentinelle : elle reverdit à la release de la 1.284, à l'assemblage. Le « 15 012 verts » de la section 5 a été mesuré avant le commit, quand la sentinelle ne voyait pas encore le changement ; le Vitest de GitHub, lui, est vert sur a153e10. Si l'on préfère une PR verte seule, il suffit de remettre `pack-demo-10.js` tel qu'il était et de porter ces quatre mots à l'assemblage.
+
+**Mesuré** : Vitest entier, 15 011 verts et ce seul rouge ; Chromium sur `e1-archiver-trimestre`, `lot-a2-verifier-archive` et `reunir-en-une-copie-1231` : 5 verts, 1 rouge déjà connu (`e1:141`, la taille en Ko sous Chromium, qui s'arrête avant la phrase accordée ; celle-ci est jugée par Vitest et par `lot-a2`).

@@ -164,7 +164,7 @@ test.describe('Lot A2 — « Vérifier » une archive depuis l\'écran Archives 
             await poserCopies(page); // le magasin de la page est reposé après le rechargement (la couverture lit les fiches, pas les copies)
             const ko = await verifierParLeBouton(page, archive.dossier, fichier);
             expect(ko.titre).toBe('Archive incomplète');
-            expect(ko.message).toContain('1 productions sur 3 manquent ou ne concordent pas. Archive de nouveau ce groupe.');
+            expect(ko.message).toContain('1 production sur 3 manque ou ne concorde pas. Archive de nouveau ce groupe.');
             expect(ko.message).toContain('1 production altérée');
             await expect(tableau(page)).toContainText('Non vérifiée');
             expect(await tableau(page).innerText()).not.toContain('Vérifiée le');
