@@ -175,7 +175,7 @@
         meilleur: 'Le meilleur niveau',
         recent: 'Le niveau le plus récent',
         deuxieme: 'Le deuxième meilleur niveau',
-        aideDeuxieme: 'Le plus haut niveau obtenu au moins deux fois. Avec un seul résultat, la cible est « À confirmer ».',
+        aideDeuxieme: 'Le plus haut niveau atteint ou dépassé au moins deux fois. Avec un seul résultat, la cible est « À confirmer ».',
         jumelle: 'Évaluation finale de',
         aucune: 'Aucune cible',
         aideJumelle: 'Si le niveau de la finale est plus haut, il remplace celui de la cible choisie. Jamais l’inverse.',

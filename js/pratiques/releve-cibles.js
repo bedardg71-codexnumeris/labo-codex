@@ -26,7 +26,7 @@
 (function () {
     'use strict';
 
-    /* ------------------------------------------------------------------ Les mots (PROPOSÉS : TEXTES-2026-12-22-releve-par-cible.md) */
+    /* ------------------------------------------------------------------ Les mots (ceux que lit l'élève : validés par Grégoire, 22 déc. 2026, 15 h 11, Toronto ; TEXTES-2026-12-22-releve-par-cible.md) */
     const MOTS = Object.freeze({
         // Ce que l'élève lit
         titre: 'Relevé de tes cibles',
@@ -34,6 +34,7 @@
         intro: 'Voici où tu en es pour chaque cible du cours. Ce relevé ne donne pas de note : il dit le niveau que je retiens pour chaque cible à ce jour.',
         niveauRetenu: 'Niveau retenu',
         pasEncore: 'Pas encore évaluée',
+        aucunNiveau: 'aucun pour l’instant (cible pas encore évaluée)',   // après « Niveau retenu : »
         aConfirmer: (niveau) => `À confirmer. Tu as un seul résultat (${niveau}) : il m’en faut un deuxième pour retenir un niveau.`,
         confirme: 'Tu as un seul résultat pour cette cible : j’ai décidé de le retenir.',
         trimestre: 'Pendant le trimestre',
@@ -41,7 +42,7 @@
         finaleRemplace: 'Ton niveau à l’évaluation finale est plus haut : c’est lui que je retiens.',
         regleMeilleur: 'Je retiens ton meilleur niveau.',
         regleRecent: 'Je retiens ton niveau le plus récent.',
-        regleDeuxieme: 'Je retiens le plus haut niveau que tu as obtenu au moins deux fois.',
+        regleDeuxieme: 'Je retiens le plus haut niveau que tu as atteint ou dépassé au moins deux fois.',
         // La phrase de Grégoire (22 déc. 2026, 12 h 53), avec les codes de l'échelle : « Par exemple, si tu obtiens D, puis M,
         // je retiens D. Si tu obtiens M une deuxième fois, je retiens M. »
         exempleDeuxieme: (bas, haut) => `Par exemple, si tu obtiens ${bas}, puis ${haut}, je retiens ${bas}. Si tu obtiens ${haut} une deuxième fois, je retiens ${haut}.`,
@@ -258,7 +259,7 @@
         const occasion = (o) => `${o.quoi}${o.partie ? ` (${o.partie})` : ''}`;
         const niveaux = ligne.jumelee
             ? [{ libelle: MOTS.trimestre, texte: _phraseDeLEtat(ligne.trimestre) }, { libelle: MOTS.finale, texte: _phraseDeLEtat(ligne.finale) }]
-            : [{ libelle: MOTS.niveauRetenu, texte: _phraseDeLEtat(ligne) }];
+            : [{ libelle: MOTS.niveauRetenu, texte: ligne.etat === ETATS.PAS_ENCORE ? MOTS.aucunNiveau : _phraseDeLEtat(ligne) }];
         const notes = [];
         if (ligne.jumelee && ligne.finaleRemplace) notes.push(MOTS.finaleRemplace);
         if ((ligne.jumelee ? ligne.trimestre : ligne).confirme) notes.push(MOTS.confirme);

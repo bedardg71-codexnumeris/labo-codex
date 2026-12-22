@@ -133,7 +133,7 @@ describe('R1 · une ligne par cible, et ce qu\'elle dit du niveau', () => {
         expect([ligne(r, 'c3').etat, ligne(r, 'c3').niveau]).toEqual(['a-confirmer', 'D · En développement']);
         const t = m.RC.texteDeLaLigne(ligne(r, 'c3'));
         expect(t.niveaux).toEqual([{ libelle: 'Niveau retenu', texte: 'À confirmer. Tu as un seul résultat (D · En développement) : il m’en faut un deuxième pour retenir un niveau.' }]);
-        expect(m.RC.texteDeLaLigne(ligne(r, 'c2')).niveaux[0].texte).toBe('Pas encore évaluée');
+        expect(m.RC.texteDeLaLigne(ligne(r, 'c2')).niveaux[0].texte).toBe('aucun pour l’instant (cible pas encore évaluée)');
     });
     it('une étiquette qui porte déjà un numéro n\'en reçoit pas un second', () => {
         const { RC } = monter();
@@ -215,7 +215,7 @@ describe('R5 · la phrase d\'exemple du « deuxième meilleur niveau »', () => 
         const m = monter();
         expect(m.RC.codesDeLExemple(ECHELLE, '0')).toEqual({ bas: 'D', haut: 'M' });
         const t = m.RC.texteDeLaLigne(ligne(m.RC.lire(ZOE), 'c3'));
-        expect(t.regle).toEqual(['Je retiens le plus haut niveau que tu as obtenu au moins deux fois.',
+        expect(t.regle).toEqual(['Je retiens le plus haut niveau que tu as atteint ou dépassé au moins deux fois.',
             'Par exemple, si tu obtiens D, puis M, je retiens D. Si tu obtiens M une deuxième fois, je retiens M.']);
         expect(m.RC.texteDeLaLigne(ligne(m.RC.lire(ZOE), 'c1')).regle).toEqual(['Je retiens ton meilleur niveau.']);
     });
@@ -234,7 +234,7 @@ describe('R6 · un·e élève sans aucune donnée', () => {
         expect(r.lignes.length).toBe(12);
         r.lignes.forEach(l => {
             const t = m.RC.texteDeLaLigne(l);
-            t.niveaux.forEach(nv => expect(nv.texte).toBe('Pas encore évaluée'));
+            t.niveaux.forEach(nv => expect(nv.texte).toBe(l.jumelee ? 'Pas encore évaluée' : 'aucun pour l’instant (cible pas encore évaluée)'));
             expect(t.passees).toEqual([]);
         });
         const texte = m.html(m.RC.versHTML(r)).textContent;

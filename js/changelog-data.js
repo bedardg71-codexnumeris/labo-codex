@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.285 (22 déc. 2026 : demandes n° 203 à 210, réunies à l'assemblage du 22 déc., Toronto)
-            // Ligne 6 (PR 203) validée par Grégoire le 22 déc. 2026 à 8 h 57 (Toronto). Titre et autres lignes PROPOSÉS par le fil « Assembler la version 1.285.0 ».
+            // Ligne 6 (PR 203) validée par Grégoire le 22 déc. 2026 à 8 h 57 (Toronto). Titre et autres lignes proposés par le fil « Assembler la version 1.285.0 », validés par Grégoire le même jour à 15 h 02.
             version: '1.285',
             couleur: 'vert',
             titre: 'Un relevé par cible à remettre à tes étudiant·es',

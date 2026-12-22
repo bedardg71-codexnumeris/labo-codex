@@ -1,6 +1,6 @@
-# Relevé par cible : les mots affichés, à valider par Grégoire (22 déc. 2026)
+# Relevé par cible : les mots affichés (22 déc. 2026)
 
-Tous ces mots sont des propositions, sauf la phrase R6, qui est celle de Grégoire (12 h 53). Chaque ligne dit où le mot vit dans le code.
+Les mots que lit l’élève (R1 à R16) sont approuvés par Grégoire, 22 déc. 2026, 15 h 11 (Toronto) ; « atteint ou dépassé » (R6) lui est montré de nouveau avant le verdict. Les mots que lit l’enseignant·e partent tels quels (PROTOCOLE, règle 13). Chaque ligne dit où le mot vit dans le code.
 
 ## Ce que l'élève lit (le relevé, `js/pratiques/releve-cibles.js`, `MOTS`)
 
@@ -9,9 +9,9 @@ Tous ces mots sont des propositions, sauf la phrase R6, qui est celle de Grégoi
 | R1 | Titre | Relevé de tes cibles |
 | R2 | Introduction | Voici où tu en es pour chaque cible du cours. Ce relevé ne donne pas de note : il dit le niveau que je retiens pour chaque cible à ce jour. |
 | R3 | Libellé du niveau | Niveau retenu |
-| R4 | Cible sans donnée | Pas encore évaluée |
+| R4 | Cible sans donnée | Niveau retenu : aucun pour l’instant (cible pas encore évaluée). Cibles jumelées : Pas encore évaluée |
 | R5 | Un seul résultat (cibles 3 et 4) | À confirmer. Tu as un seul résultat (D · En développement) : il m'en faut un deuxième pour retenir un niveau. |
-| R6 | Règle des cibles 3 et 4 | Je retiens le plus haut niveau que tu as obtenu au moins deux fois. Par exemple, si tu obtiens D, puis M, je retiens D. Si tu obtiens M une deuxième fois, je retiens M. |
+| R6 | Règle des cibles 3 et 4 | Je retiens le plus haut niveau que tu as atteint ou dépassé au moins deux fois. Par exemple, si tu obtiens D, puis M, je retiens D. Si tu obtiens M une deuxième fois, je retiens M. |
 | R7 | Un seul résultat, confirmé par l'enseignant·e | Tu as un seul résultat pour cette cible : j'ai décidé de le retenir. |
 | R8 | Règle « meilleur » | Je retiens ton meilleur niveau. |
 | R9 | Règle « récent » | Je retiens ton niveau le plus récent. |
@@ -44,7 +44,7 @@ Tous ces mots sont des propositions, sauf la phrase R6, qui est celle de Grégoi
 | N° | Où | Texte |
 |---|---|---|
 | E1 | Liste « Niveau retenu » | Comme la pratique · Le meilleur niveau · Le niveau le plus récent · Le deuxième meilleur niveau |
-| E2 | Aide | Le plus haut niveau obtenu au moins deux fois. Avec un seul résultat, la cible est « À confirmer ». |
+| E2 | Aide | Le plus haut niveau atteint ou dépassé au moins deux fois. Avec un seul résultat, la cible est « À confirmer ». |
 | E3 | Liste « Évaluation finale de » | Aucune cible, puis les autres cibles |
 | E4 | Aide | Si le niveau de la finale est plus haut, il remplace celui de la cible choisie. Jamais l'inverse. |
 | E5 | Fiche de l'ensemble | Niveau retenu : le deuxième meilleur · Évaluation finale de « … » |
@@ -61,7 +61,7 @@ Tous ces mots sont des propositions, sauf la phrase R6, qui est celle de Grégoi
 | T3 | Aide | À la fin du trimestre, s'il n'y a toujours qu'un seul résultat, c'est toi qui décides : confirme ce niveau, ou laisse la cible à confirmer. |
 | T4 | Boutons | Confirmer ce niveau · Retirer la confirmation |
 | T5 | Après confirmation | Tu as confirmé ce niveau le … : la cible n'a qu'un seul résultat. |
-| T6 | Niveau plus haut obtenu une fois | Un niveau plus élevé, M (le …), a été obtenu une seule fois : le niveau retenu est le plus haut niveau obtenu au moins deux fois. |
+| T6 | Niveau plus haut obtenu une fois | Un niveau plus élevé, M (le …), a été obtenu une seule fois : le niveau retenu est le plus haut niveau atteint ou dépassé au moins deux fois. |
 | T7 | Finale qui remplace | Ce niveau vient de l'évaluation finale (« … ») : il est plus haut que celui du trimestre (D) et le remplace. |
 | T8 | Cible finale | Évaluation finale de « … » : si ce niveau est plus haut que celui du trimestre, il le remplace. |
 | T9 | Légende | « À confirmer » : la cible n'a qu'un seul résultat ; aucun niveau n'est retenu, et la note attend. |

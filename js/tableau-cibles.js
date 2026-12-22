@@ -88,7 +88,7 @@
         confirmer: 'Confirmer ce niveau',
         retenuConfirme: (date) => `Tu as confirmé ce niveau le ${date} : la cible n’a qu’un seul résultat.`,
         retirerConfirmation: 'Retirer la confirmation',
-        plusHautUneFois: (nom, date) => `Un niveau plus élevé, ${nom} (le ${date}), a été obtenu une seule fois : le niveau retenu est le plus haut niveau obtenu au moins deux fois.`,
+        plusHautUneFois: (nom, date) => `Un niveau plus élevé, ${nom} (le ${date}), a été obtenu une seule fois : le niveau retenu est le plus haut niveau atteint ou dépassé au moins deux fois.`,
         remplaceParFinale: (cible, propre) => `Ce niveau vient de l’évaluation finale (« ${cible} ») : il est plus haut que celui du trimestre${propre ? ` (${propre})` : ''} et le remplace.`,
         finaleDe: (cible) => `Évaluation finale de « ${cible} » : si ce niveau est plus haut que celui du trimestre, il le remplace.`,
         legendeAConfirmer: '« À confirmer » : la cible n’a qu’un seul résultat ; aucun niveau n’est retenu, et la note attend.',

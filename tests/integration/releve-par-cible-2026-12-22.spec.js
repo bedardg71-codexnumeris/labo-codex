@@ -143,7 +143,7 @@ test('B · au profil : « Relevé de l\'élève », son aperçu sans note ni pou
 
     const apercu = (await fenetre.locator('.rc-apercu').innerText()).replace(/ /g, ' ');
     for (const mot of ['1. Dégager le sujet d’un texte', 'Niveau retenu : M · Maîtrisé', 'À confirmer. Tu as un seul résultat (M · Maîtrisé)',
-        'Pas encore évaluée', 'Pendant le trimestre : D · En développement', 'À l’évaluation finale : M · Maîtrisé',
+        'Niveau retenu : aucun pour l’instant (cible pas encore évaluée)', 'Pendant le trimestre : D · En développement', 'À l’évaluation finale : M · Maîtrisé',
         'Par exemple, si tu obtiens D, puis M, je retiens D. Si tu obtiens M une deuxième fois, je retiens M.',
         'Artefact 3, 26 février 2027', 'Artefact 4, date à venir']) expect(apercu, mot).toContain(mot);
     expect(apercu, 'aucun pourcentage').not.toMatch(/%/);
@@ -157,7 +157,7 @@ test('B · au profil : « Relevé de l\'élève », son aperçu sans note ni pou
     expect(octets.subarray(0, 5).toString('latin1')).toBe('%PDF-');
     const texte = texteDuPDF(octets);
     for (const mot of ['Relevé de tes cibles', 'Girafe Lumineuse', 'Artefact 1, 29 janvier 2027 : D · En développement', 'Artefact 2, 5 février 2027 : M · Maîtrisé',
-        'Artefact 3, 26 février 2027', 'Pas encore évaluée', 'Un mot de ton enseignant·e : Continue de justifier tes réponses.',
+        'Artefact 3, 26 février 2027', 'aucun pour l’instant (cible pas encore évaluée)', 'Un mot de ton enseignant·e : Continue de justifier tes réponses.',
         'Commentaire : Relis tes notes avant l’artefact 3.']) expect(texte, mot).toContain(mot);
     expect((texte.match(/Artefact \d, \d+ \S+ 2027 : /g) || []).length, 'plus d\'une occasion passée lue dans le PDF').toBeGreaterThan(1);
     expect(texte, 'aucun pourcentage dans le PDF').not.toMatch(/%/);

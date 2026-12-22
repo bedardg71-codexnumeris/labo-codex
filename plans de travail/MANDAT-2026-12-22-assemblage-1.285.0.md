@@ -40,7 +40,7 @@ Conflits : balises d'index.html (jetons et commentaires) et une attente du banc 
 
 Mise en ligne : OUI, si le verdict est vert. 22 déc. 2026, 14 h 45 (Toronto), Grégoire : « oui aux trois. lance l'assemblage, vert feu pour la mise en ligne ». Le feu vert est lu comme valant pour un verdict vert ; un rouge inexpliqué arrête tout.
 
-Restent à valider par Grégoire AVANT le verdict : les Nouvelles et les mots du relevé par cible (un changement de mots change le sommet).
+Nouvelles validées (22 déc., 15 h 02). Mots du relevé lus par l’élève approuvés (15 h 11) ; « atteint ou dépassé au moins deux fois » reste à confirmer avant le verdict.
 
 ## Restent hors du verdict (gestes de Grégoire)
 
