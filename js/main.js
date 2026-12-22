@@ -1040,6 +1040,10 @@ document.addEventListener('DOMContentLoaded', function () {
     let boucleLucioles = 0;
     let instantLucioles = 0;
     let pauseLucioles = 0;
+    let dernierGesteLucioles = 0;   // instant du dernier geste (horloge de la page)
+    let reposLucioles = 0;          // instant où le ciel s'est figé faute de geste ; 0 s'il tourne
+    let decalageLucioles = 0;       // temps passé figé : l'horloge du ciel ne l'a pas vu passer
+    const REPOS_LUCIOLES = 60000;   // une minute sans geste : le ciel se fige (Grégoire, 22 déc. 2026 ; durée retenue par Claude, à confirmer)
     let observateurCiels = null;
 
     function hasard(a, b) { return a + Math.random() * (b - a); }
@@ -1290,7 +1294,22 @@ document.addEventListener('DOMContentLoaded', function () {
             instantLucioles = 0;
             return;
         }
+        // Pause après un temps sans geste (22 déc. 2026, QB2 du lot « machines modestes »). Mesuré : tant que la boucle
+        // tourne, le navigateur produit une image à chaque rafraîchissement, et le suivi du groupe recalcule alors ses
+        // 50 lucioles à chaque image. Sans geste depuis une minute, la boucle rend la main : la dernière image reste
+        // au canevas, figée, et le premier geste la fait repartir d'où elle était.
+        if (maintenant - dernierGesteLucioles > REPOS_LUCIOLES) {
+            boucleLucioles = 0;
+            if (!reposLucioles) reposLucioles = maintenant;
+            instantLucioles = 0;
+            return;
+        }
         boucleLucioles = requestAnimationFrame(animerLucioles);
+        // Le temps passé figé ne compte pas : traits et départs gardent leur âge, rien ne s'efface d'un coup au réveil.
+        if (reposLucioles) {
+            decalageLucioles += maintenant - reposLucioles;
+            reposLucioles = 0;
+        }
         // Après une vraie pause, les départs sont étalés de nouveau : sinon toutes les lucioles en retard partent en vague.
         if (pauseLucioles && maintenant - pauseLucioles > 1000) {
             cielsLucioles.forEach(function (ciel) { ciel.lucioles = []; ciel.traces = []; ciel.premier = true; });
@@ -1298,7 +1317,8 @@ document.addEventListener('DOMContentLoaded', function () {
         pauseLucioles = 0;
         const dt = Math.min(50, maintenant - (instantLucioles || maintenant));
         instantLucioles = maintenant;
-        cielsLucioles.forEach(function (ciel) { if (ciel.aLEcran !== false) animerCiel(ciel, dt, maintenant); });
+        const horloge = maintenant - decalageLucioles;
+        cielsLucioles.forEach(function (ciel) { if (ciel.aLEcran !== false) animerCiel(ciel, dt, horloge); });
     }
 
     function reveillerLucioles() {
@@ -1320,6 +1340,15 @@ document.addEventListener('DOMContentLoaded', function () {
         cielsLucioles.forEach(function (ciel) { observateurCiels.observe(ciel.conteneur); });
     }
 
+    // Un geste : l'heure est notée, et le ciel figé repart. Écouteurs passifs, en capture : rien n'est retenu ni empêché.
+    function noterGesteLucioles() {
+        dernierGesteLucioles = performance.now();
+        if (reposLucioles) reveillerLucioles();
+    }
+    ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (type) {
+        window.addEventListener(type, noterGesteLucioles, { passive: true, capture: true });
+    });
+
     document.addEventListener('visibilitychange', reveillerLucioles);
     window.addEventListener('resize', reveillerLucioles, { passive: true });
 
@@ -1331,6 +1360,9 @@ document.addEventListener('DOMContentLoaded', function () {
         cancelAnimationFrame(boucleLucioles);
         boucleLucioles = 0;
         pauseLucioles = 0;
+        reposLucioles = 0;
+        decalageLucioles = 0;
+        dernierGesteLucioles = performance.now();   // un ciel neuf tourne d'abord
         instantLucioles = 0;
         cielsLucioles = [];
         CONTENEURS_BULLES.forEach(function (id) {

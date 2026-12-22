@@ -60,6 +60,26 @@ describe('Calme au repos (machines modestes, piste B)', () => {
         expect(avantLaRelance, 'l’arrêt doit rendre la main').toMatch(/return;/);
     });
 
+    // QB2 (22 déc. 2026) : tant que la boucle tourne, le suivi du groupe recalcule ses 50 lucioles à chaque image.
+    // Sans geste depuis REPOS_LUCIOLES, elle rend la main ; un geste la relance. Mesure : tests/mesures/ciel-en-pause.mjs.
+    // BREAK-TESTS (22 déc.) : le `return` du repos retiré → ROUGE ; 'pointermove' retiré des gestes → ROUGE ;
+    // `animerCiel(ciel, dt, maintenant)` (horloge non décalée) → ROUGE. Remis.
+    it('le ciel se fige après un temps sans geste, et un geste le relance d’où il était', () => {
+        const corps = tranche(main, 'function animerLucioles(maintenant) {', 'function reveillerLucioles()');
+        const repos = tranche(corps, 'if (maintenant - dernierGesteLucioles > REPOS_LUCIOLES)', 'requestAnimationFrame(animerLucioles)');
+        expect(repos, 'le repos doit rendre la main avant la relance').toMatch(/return;/);
+        expect(main).toMatch(/const REPOS_LUCIOLES = 60000;/);
+        // Le temps figé est retranché de l'horloge du ciel : sinon les traits s'effacent d'un coup au réveil.
+        expect(corps).toMatch(/decalageLucioles \+= maintenant - reposLucioles;/);
+        expect(corps).toMatch(/animerCiel\(ciel, dt, horloge\)/);
+        const gestes = tranche(main, 'function noterGesteLucioles() {', "document.addEventListener('visibilitychange', reveillerLucioles)");
+        expect(gestes).toMatch(/if \(reposLucioles\) reveillerLucioles\(\);/);
+        for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll']) {
+            expect(gestes, 'geste écouté : ' + type).toContain("'" + type + "'");
+        }
+        expect(gestes).toMatch(/passive: true/);
+    });
+
     it('quelque chose réveille la boucle : visibilité, redimensionnement, ciel qui revient à l’écran', () => {
         expect(main).toMatch(/addEventListener\('visibilitychange', reveillerLucioles\)/);
         expect(main).toMatch(/addEventListener\('resize', reveillerLucioles/);
