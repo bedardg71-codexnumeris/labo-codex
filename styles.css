@@ -892,10 +892,12 @@ body[data-mode="anonymisation"]:not(.mode-clair) {
 
 /* Bouton CTA bleu foncé — lift + ombre */
 .hover-elevation-bleu {
+    box-shadow: none;
     box-shadow: 0 4px 12px color-mix(in srgb, var(--bleu-principal) 30%, transparent);
 }
 .hover-elevation-bleu:hover {
     transform: translateY(-2px);
+    box-shadow: none;
     box-shadow: 0 6px 16px color-mix(in srgb, var(--bleu-principal) 40%, transparent);
 }
 
@@ -1275,6 +1277,7 @@ body.mode-clair {
     box-sizing: border-box;
     padding: 6px;
     background: var(--entete-menu-fond);
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border-radius: var(--radius-moyen, 12px);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
@@ -1304,6 +1307,7 @@ body.mode-clair {
 }
 
 .entete-menu-item:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 15%, transparent);
 }
 
@@ -1312,6 +1316,7 @@ body.mode-clair {
 }
 
 .entete-menu-item:focus-visible {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     box-shadow: inset 0 0 0 2px var(--focus-ring-color);
 }
@@ -1444,6 +1449,7 @@ body:not(.mode-demo) #menu-demo-quitter {
     margin: 0 -2.5vw;
     padding: 0 2.5vw;
     background: var(--entete-bande-pale);
+    border-top: 1px solid var(--bordure-claire);
     border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 18%, transparent);
 }
 
@@ -1762,6 +1768,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     width: 220px;
     padding: 6px;
     background: var(--entete-menu-fond);
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border-radius: var(--radius-moyen, 12px);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
@@ -1791,6 +1798,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 }
 
 .entete-sections-item:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 15%, transparent);
 }
 
@@ -1799,6 +1807,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 }
 
 .entete-sections-item:focus-visible {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     box-shadow: inset 0 0 0 2px var(--focus-ring-color);
 }
@@ -2005,6 +2014,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 }
 
 .logo-link:hover .logo {
+    box-shadow: none;
     box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-primaire) 20%, transparent);
 }
 
@@ -2040,10 +2050,12 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     min-width: 0;
     height: 34px;
     padding: 0 30px 0 12px;
+    background-color: transparent;
     background-color: color-mix(in srgb, var(--accent-primaire) 12%, transparent);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='white' d='M2 4l4 4 4-4z'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 11px center;
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     border-radius: var(--radius-moyen);
     transition: background-color 0.2s ease, border-color 0.2s ease;
@@ -2051,12 +2063,16 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 
 /* Voile plafonné à 0,18 : au-delà, la partie pâle du libellé passe sous 4,5:1. */
 .groupe-selecteur:hover {
+    background-color: transparent;
     background-color: color-mix(in srgb, var(--accent-primaire) 18%, transparent);
+    border-color: var(--bordure-moyenne);
     border-color: color-mix(in srgb, var(--accent-primaire) 40%, transparent);
 }
 
 .groupe-selecteur:focus-within {
+    background-color: transparent;
     background-color: color-mix(in srgb, var(--accent-primaire) 18%, transparent);
+    border-color: var(--bordure-moyenne);
     border-color: color-mix(in srgb, var(--accent-primaire) 50%, transparent);
     box-shadow: var(--focus-ring);
 }
@@ -2234,6 +2250,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 
 .carte {
     background: var(--surface-carte, var(--surface-carte));
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     border-left: 3px solid var(--accent-primaire, var(--accent-primaire));
     border-radius: var(--radius-grand);
@@ -2842,6 +2859,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 }
 
 .carte-contexte-ligne .contexte-badge {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 18%, transparent);
     padding: 2px 10px;
     border-radius: 12px;
@@ -3120,6 +3138,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     font-weight: 600;
     font-size: 0.9rem;
     color: white;
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
 }
 
@@ -3318,11 +3337,13 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 }
 
 .tableau tbody tr:nth-child(even) {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 4%, transparent);
 }
 
 .tableau td {
     padding: 10px 12px;
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
 }
 
@@ -3349,6 +3370,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     font-weight: 600;
     font-size: 0.9rem;
     color: white;
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
 }
 
@@ -3366,11 +3388,13 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 }
 
 .tableau-blanc tbody tr:nth-child(even) {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 4%, transparent);
 }
 
 .tableau-blanc td {
     padding: 10px 12px;
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
 }
 
@@ -3388,6 +3412,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     gap: 8px;
     margin-left: 15px;
     padding: 4px 12px;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 40%, transparent);
     border-radius: var(--radius-moyen);
     border: 1px solid rgba(0, 0, 0, 0.1);
@@ -3456,6 +3481,7 @@ input.saisie-present {
 /* État par défaut (vide ou non saisi) */
 input.saisie-vide {
     background: var(--surface-element, var(--surface-element));
+    border-color: var(--bordure-moyenne);
     border-color: color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     color: var(--texte-secondaire, var(--texte-secondaire));
 }
@@ -3512,6 +3538,7 @@ input[type="number"].controle-form {
     letter-spacing: 0.02em;
 }
 .badge-categorie-evenement.badge-institutionnel {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     color: var(--bleu-clair);
 }
@@ -3527,6 +3554,7 @@ input[type="number"].controle-form {
 
 /* === BADGES D'ENGAGEMENT === */
 .badge-engagement-tres-favorable {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 12%, transparent);
     color: var(--bleu-clair);
 }
@@ -3548,6 +3576,7 @@ input[type="number"].controle-form {
 
 /* 🆕 BETA 96.1: Badge pour données en attente */
 .badge-attente {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 8%, transparent);
     color: var(--texte-muted, var(--bordure-pleine));
     font-style: italic;
@@ -4279,6 +4308,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     font-size: var(--font-compact);
     font-weight: 600;
     line-height: 1.2;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     color: var(--bleu-clair);
     transition: all 0.2s ease;
@@ -4333,6 +4363,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
 /* === Badges RàI pour analyse === */
 /* Styles uniformisés avec les badges du tableau individuel */
 .badge-rai-analyse-1 {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     color: var(--bleu-clair);
 }
@@ -4361,6 +4392,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
 
 /* === Badge pattern d'apprentissage (neutre gris) === */
 .badge-pattern-analyse {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 8%, transparent);
     color: var(--texte-secondaire, var(--texte-secondaire));
 }
@@ -4913,6 +4945,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
 .controle-form:focus {
     outline: none;
     border-color: var(--bleu-clair);
+    box-shadow: var(--focus-ring), 0 0 0 3px var(--accent-primaire);
     box-shadow: var(--focus-ring), 0 0 0 3px color-mix(in srgb, var(--accent-primaire) 20%, transparent);
 }
 
@@ -5077,6 +5110,7 @@ body:not(.mode-clair) .badge-source--partage {
 .badge-source--id {
     background: var(--surface-carte, var(--surface-element));
     color: var(--texte-secondaire, var(--texte-secondaire));
+    border-color: var(--bordure-moyenne);
     border-color: color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     font-family: monospace;
     font-size: 0.7em;
@@ -5213,6 +5247,7 @@ body:not(.mode-clair) .badge-source--partage {
 .cc-meta-ligne select:focus {
     outline: none;
     border-color: var(--bleu-clair);
+    box-shadow: var(--focus-ring), 0 0 0 3px var(--accent-primaire);
     box-shadow: var(--focus-ring), 0 0 0 3px color-mix(in srgb, var(--accent-primaire) 20%, transparent);
 }
 .cc-meta-radio {
@@ -5261,6 +5296,7 @@ body:not(.mode-clair) .badge-source--partage {
 .cc-meta-textarea:focus {
     outline: none;
     border-color: var(--bleu-clair);
+    box-shadow: var(--focus-ring), 0 0 0 3px var(--accent-primaire);
     box-shadow: var(--focus-ring), 0 0 0 3px color-mix(in srgb, var(--accent-primaire) 20%, transparent);
 }
 .cc-meta-textarea--grand {
@@ -6346,6 +6382,7 @@ body:not(.mode-clair) .badge-source--partage {
     left: 0;
     width: 100%;
     height: 100%;
+    background: var(--bleu-principal);
     background: color-mix(in srgb, var(--bleu-principal) 65%, transparent);          /* Bleu principal — opacifié pour lisibilité */
     backdrop-filter: blur(6px);                  /* Flou renforcé */
     z-index: 9999;
@@ -6835,6 +6872,7 @@ a.soutien-action:focus {
 }
 
 .bc-etape:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 12%, transparent);
 }
 
@@ -6868,10 +6906,12 @@ a.soutien-action:focus {
 
 /* Une étape à régler : fond orange léger. */
 .bc-etape:not(.bc-complet) {
+    background: transparent;
     background: color-mix(in srgb, var(--alerte-texte-attention) 14%, transparent);
 }
 
 .bc-etape:not(.bc-complet):hover {
+    background: transparent;
     background: color-mix(in srgb, var(--alerte-texte-attention) 22%, transparent);
 }
 
@@ -8032,10 +8072,12 @@ body.chaines-etapes-masquees .barre-convergence {
     font-size: 0.9rem;
     padding: 2px 8px;
     border-radius: var(--radius-moyen);
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 12%, transparent);
 }
 
 .profil-nav-item.actif .profil-nav-item-valeur {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 22%, transparent);
 }
 
@@ -8602,6 +8644,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 /* Mode clair — overlay de progression */
 .mode-clair .progression-boite {
     background: var(--surface-carte);
+    box-shadow: none;
     box-shadow: 0 8px 32px color-mix(in srgb, var(--bleu-principal) 20%, transparent);
 }
 .mode-clair .progression-titre {
@@ -8615,6 +8658,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
     opacity: 0.8;
 }
 .mode-clair .progression-piste {
+    background: transparent;
     background: color-mix(in srgb, var(--bleu-principal) 10%, transparent);
 }
 .mode-clair .progression-stats {
@@ -8634,8 +8678,10 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
     align-items: center;
     gap: 6px;
     padding: 6px 14px;
+    border: 2px solid var(--bordure-moyenne);
     border: 2px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     border-radius: var(--radius-moyen);
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 12%, transparent);
     color: white;
     font-size: 0.9rem;
@@ -8650,13 +8696,17 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 }
 
 .btn-codex-header:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 22%, transparent);
+    border-color: var(--bordure-moyenne);
     border-color: color-mix(in srgb, var(--accent-primaire) 40%, transparent);
 }
 
 .btn-codex-header:focus {
     outline: none;
+    border-color: var(--accent-primaire);
     border-color: color-mix(in srgb, var(--accent-primaire) 60%, transparent);
+    box-shadow: var(--focus-ring), 0 0 0 3px var(--accent-primaire);
     box-shadow: var(--focus-ring), 0 0 0 3px color-mix(in srgb, var(--accent-primaire) 10%, transparent);
 }
 
@@ -8689,6 +8739,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
     right: 0;
     min-width: 220px;
     background: var(--surface-carte, var(--surface-carte));
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border-radius: var(--radius-moyen, 12px);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
@@ -8715,6 +8766,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 }
 
 .codex-menu-item:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 15%, transparent);
 }
 
@@ -8741,6 +8793,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 .codex-menu-statut-haut {
     padding: 10px 16px;
     font-size: 0.82rem;
+    border-bottom: 1px solid var(--bordure-claire);
     border-bottom: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     margin-bottom: 2px;
 }
@@ -8785,6 +8838,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 
 .codex-menu-sep {
     height: 1px;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     margin: 4px 12px;
 }
@@ -8861,7 +8915,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
     border-radius: var(--radius-moyen);
 }
 .travaux-bandeau-doublon p { margin: 0 0 6px 0; }
-.travaux-bandeau-doublon p.travaux-doublon-astuce { background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); border-left: 3px solid var(--accent-primaire); padding: 8px 10px; border-radius: var(--radius-petit); margin: 4px 0 10px 0; }
+.travaux-bandeau-doublon p.travaux-doublon-astuce { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); border-left: 3px solid var(--accent-primaire); padding: 8px 10px; border-radius: var(--radius-petit); margin: 4px 0 10px 0; }
 .travaux-bandeau-doublon ul { margin: 4px 0 6px 18px; padding: 0; }
 .travaux-bandeau-doublon li { margin: 0; }
 .travaux-bandeau-doublon li.travaux-doublon-ligne { margin: 0 0 10px 0; padding-bottom: 8px; border-bottom: 1px dashed rgba(220, 53, 69, 0.25); }
@@ -8958,6 +9012,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 .calendrier-jour-weekend {
     background: var(--weekend-bg);
     color: var(--calendrier-weekend-texte);
+    border: 2px solid var(--bordure-claire);
     border: 2px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
 }
 
@@ -9281,12 +9336,14 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 /* Artefact disponible (non retenu) */
 .portfolio-artefact-disponible {
     background: var(--surface-carte, var(--surface-carte));
+    border: 2px solid var(--bordure-claire);
     border: 2px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
 }
 
 /* Artefact à venir (non créé) */
 .portfolio-artefact-avenir {
     background: var(--surface-carte, var(--surface-element));
+    border: 2px solid var(--bordure-claire);
     border: 2px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     opacity: 0.7;
 }
@@ -9571,6 +9628,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 /* Séparateurs */
 .profil-separateur {
     border: none;
+    border-top: 1px solid var(--bordure-moyenne);
     border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     margin: 20px 0;
 }
@@ -9590,6 +9648,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 }
 
 .profil-carte-bordure {
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     background: var(--surface-carte, var(--surface-carte));
     border-radius: var(--radius-grand);
@@ -9747,6 +9806,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 }
 
 .profil-carte-bordure-blanche {
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     background: var(--surface-carte, var(--surface-carte));
     border-radius: var(--radius-grand);
@@ -9765,6 +9825,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 .onglets-developpement-tabs {
     display: flex;
     gap: 2px;
+    border-bottom: 1px solid var(--bordure-moyenne);
     border-bottom: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     margin-bottom: 20px;
     flex-wrap: wrap;
@@ -9786,6 +9847,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 
 .onglet-developpement-tab:hover {
     color: var(--texte-principal, #e0f0f5);
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 6%, transparent);
 }
 
@@ -9805,6 +9867,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 }
 
 body.mode-clair .onglets-developpement-tabs {
+    border-bottom-color: var(--bordure-claire);
     border-bottom-color: color-mix(in srgb, var(--bleu-principal) 20%, transparent);
 }
 body.mode-clair .onglet-developpement-tab {
@@ -9812,6 +9875,7 @@ body.mode-clair .onglet-developpement-tab {
 }
 body.mode-clair .onglet-developpement-tab:hover {
     color: #223;
+    background: transparent;
     background: color-mix(in srgb, var(--bleu-principal) 6%, transparent);
 }
 body.mode-clair .onglet-developpement-tab.actif {
@@ -9840,10 +9904,12 @@ body.mode-clair .onglet-developpement-tab.actif {
 }
 .bloc-rlo-separateur {
     border: none;
+    border-top: 1px solid var(--bordure-claire);
     border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 18%, transparent);
     margin: 18px 0;
 }
 body.mode-clair .bloc-rlo-separateur {
+    border-top-color: var(--bordure-claire);
     border-top-color: color-mix(in srgb, var(--bleu-principal) 15%, transparent);
 }
 
@@ -10265,6 +10331,7 @@ body.mode-clair .bloc-rlo-separateur {
 }
 
 .sous-criteres-liste-conteneur {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 4%, transparent);
     padding: 10px;
     border-radius: var(--radius-moyen);
@@ -10273,6 +10340,7 @@ body.mode-clair .bloc-rlo-separateur {
 .sous-critere-item {
     background: var(--surface-carte, var(--surface-carte));
     padding: 10px;
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     border-radius: var(--radius-moyen);
     margin-bottom: 8px;
@@ -10371,6 +10439,7 @@ body.mode-clair .bloc-rlo-separateur {
     color: var(--texte-muted, var(--bordure-pleine));
     margin: 0 0 12px 0;
     padding: 12px;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 4%, transparent);
     border-radius: var(--radius-moyen);
     text-align: center;
@@ -10412,6 +10481,7 @@ body.mode-clair .bloc-rlo-separateur {
     color: var(--texte-muted, var(--bordure-pleine));
     margin: 4px 0 6px 0;
     padding: 10px 12px;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 4%, transparent);
     border-radius: var(--radius-moyen);
 }
@@ -10943,6 +11013,7 @@ td .marque-diagnostique { margin-left: 6px; }
 .section-accordeon summary {
     padding: 12px 15px;
     cursor: pointer;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 4%, transparent);
     font-weight: 600;
     color: var(--accent-primaire);
@@ -11721,6 +11792,7 @@ summary.rl-tuile-entete::after {
 
 /* Carte blanche standard */
 .profil-carte {
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     background: var(--surface-carte, var(--surface-carte));
     border-radius: var(--radius-grand);
@@ -11793,6 +11865,7 @@ summary.rl-tuile-entete::after {
 /* Séparateur horizontal */
 .profil-separateur {
     border: none;
+    border-top: 1px solid var(--bordure-moyenne);
     border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     margin: 20px 0;
 }
@@ -11932,6 +12005,7 @@ summary.rl-tuile-entete::after {
     align-items: center;
     gap: 8px;
     background: #f5f5f522;
+    border: 2px solid var(--bordure-moyenne);
     border: 2px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     border-radius: var(--radius-grand);
     padding: 2px 6px;
@@ -11944,6 +12018,7 @@ summary.rl-tuile-entete::after {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    background: transparent;
     background: color-mix(in srgb, var(--rouge-danger) 13%, transparent);
     border: 2px solid var(--rouge-danger);
     border-radius: var(--radius-grand);
@@ -12268,6 +12343,7 @@ summary.rl-tuile-entete::after {
 }
 
 .badge-absence-complete {
+    background: transparent;
     background: color-mix(in srgb, var(--rouge-danger) 13%, transparent);
     border-color: var(--rouge-danger);
 }
@@ -12420,6 +12496,7 @@ summary.rl-tuile-entete::after {
     align-items: center;
     gap: 6px;
     background: var(--surface-carte, var(--surface-element));
+    border: 2px solid var(--bordure-claire);
     border: 2px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border-radius: var(--radius-petit);
     padding: var(--padding-compact);
@@ -12463,6 +12540,7 @@ summary.rl-tuile-entete::after {
     align-items: center;
     gap: 6px;
     background: #99999922;
+    border: 2px solid var(--bordure-moyenne);
     border: 2px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     border-radius: var(--radius-petit);
     padding: var(--padding-compact);
@@ -12511,6 +12589,7 @@ summary.rl-tuile-entete::after {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    background: transparent;
     background: color-mix(in srgb, var(--rouge-danger) 13%, transparent);
     border: 2px solid var(--rouge-danger);
     border-radius: var(--radius-petit);
@@ -12552,6 +12631,7 @@ summary.rl-tuile-entete::after {
 }
 
 .intervention-timeline-item:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 4%, transparent);
 }
 
@@ -12745,6 +12825,7 @@ summary.rl-tuile-entete::after {
 }
 
 .matrice-tableau tbody tr:nth-child(odd) {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 4%, transparent);
 }
 
@@ -12758,6 +12839,7 @@ summary.rl-tuile-entete::after {
 
 .matrice-tableau td {
     padding: 10px;
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
 }
 
@@ -12772,6 +12854,7 @@ summary.rl-tuile-entete::after {
     width: 100%;
     min-height: 80px;
     padding: 8px;
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     border-radius: var(--radius-moyen);
     font-size: 0.85rem;
@@ -12811,6 +12894,7 @@ summary.rl-tuile-entete::after {
 .liste-etudiants-intervention {
     max-height: 400px;
     overflow-y: auto;
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     border-radius: var(--radius-moyen);
     margin-bottom: 20px;
@@ -12820,6 +12904,7 @@ summary.rl-tuile-entete::after {
     display: flex;
     align-items: center;
     padding: 12px;
+    border-bottom: 1px solid var(--bordure-moyenne);
     border-bottom: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     transition: background 0.2s;
 }
@@ -13167,10 +13252,17 @@ label:has(+ textarea:disabled) {
     border: none;
     background: radial-gradient(
         circle at 50% 50%,
+        var(--c, #e8eef5) 0%,
+        var(--c, #e8eef5) 55%,
+        var(--c, #e8eef5) 100%
+    );
+    background: radial-gradient(
+        circle at 50% 50%,
         color-mix(in srgb, #ffffff 70%, var(--c, #e8eef5)) 0%,
         var(--c, #e8eef5) 55%,
         color-mix(in srgb, #000000 18%, var(--c, #e8eef5)) 100%
     );
+    box-shadow: 0 0 10px 2.5px var(--c, #e8eef5);
     box-shadow: 0 0 10px 2.5px color-mix(in srgb, var(--c, #e8eef5) 75%, transparent);
     animation: float-vertical var(--duration, 6s) linear infinite;
 }
@@ -13195,6 +13287,9 @@ label:has(+ textarea:disabled) {
         transform: translate(-50%, -50%) scale(1.4);
         box-shadow:
             0 0 0 2px rgba(255, 255, 255, 0.9),
+            0 0 12px 3px var(--c, #e8eef5);
+        box-shadow:
+            0 0 0 2px rgba(255, 255, 255, 0.9),
             0 0 12px 3px color-mix(in srgb, var(--c, #e8eef5) 80%, transparent);
         /* BETA 97.5: Stopper l'animation au hover pour stabiliser le tooltip */
         animation: none;
@@ -13206,6 +13301,10 @@ label:has(+ textarea:disabled) {
     z-index: 25;
     animation: none;
     transform: translate(-50%, -50%) scale(1.3);
+    box-shadow:
+        0 0 0 2px #ffffff,
+        0 0 0 3px rgba(0, 0, 0, 0.45),
+        0 0 10px 2.5px var(--c, #e8eef5);
     box-shadow:
         0 0 0 2px #ffffff,
         0 0 0 3px rgba(0, 0, 0, 0.45),
@@ -13356,6 +13455,9 @@ label:has(+ textarea:disabled) {
 .animation-points-desactivee .barre-etudiant.prioritaire {
     animation: none;
     box-shadow:
+        0 0 0 4px var(--c, #e8eef5),
+        0 0 10px var(--c, #e8eef5);
+    box-shadow:
         0 0 0 4px color-mix(in srgb, var(--c, #e8eef5) 35%, transparent),
         0 0 10px var(--c, #e8eef5);
 }
@@ -13367,6 +13469,9 @@ label:has(+ textarea:disabled) {
     }
     .barre-etudiant.prioritaire {
         animation: none !important;
+        box-shadow:
+            0 0 0 4px var(--c, #e8eef5),
+            0 0 10px var(--c, #e8eef5);
         box-shadow:
             0 0 0 4px color-mix(in srgb, var(--c, #e8eef5) 35%, transparent),
             0 0 10px var(--c, #e8eef5);
@@ -13455,15 +13560,19 @@ label:has(+ textarea:disabled) {
     cursor: pointer;
     font-size: 0.8rem;
     color: var(--texte-clair, var(--texte-principal));
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 12%, transparent);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
+    border: 2px solid var(--bordure-claire);
     border: 2px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 
 .etudiant-suivi-item:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 22%, transparent);
+    border-color: var(--bordure-moyenne);
     border-color: color-mix(in srgb, var(--accent-primaire) 35%, transparent);
 }
 
@@ -13476,7 +13585,9 @@ label:has(+ textarea:disabled) {
 
 /* Badge mise en évidence quand le point correspondant est sélectionné */
 .etudiant-suivi-item.surligne {
+    box-shadow: 0 0 0 2px var(--accent-primaire), 0 0 10px transparent;
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primaire) 50%, transparent), 0 0 10px color-mix(in srgb, var(--accent-primaire) 30%, transparent);
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 28%, transparent);
 }
 
@@ -14440,6 +14551,7 @@ label:has(+ textarea:disabled) {
 
 .note-finale-liste-artefacts li {
     padding: 4px 0;
+    border-bottom: 1px solid var(--bordure-moyenne);
     border-bottom: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
 }
 
@@ -15201,6 +15313,7 @@ label:has(+ textarea:disabled) {
     gap: 10px;
     padding: 10px;
     background: var(--surface-carte, var(--surface-carte));
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     border-radius: var(--radius-moyen);
     margin-bottom: 8px;
@@ -15208,6 +15321,7 @@ label:has(+ textarea:disabled) {
 }
 
 .spe-spec-item:hover {
+    border-color: var(--bordure-moyenne);
     border-color: color-mix(in srgb, var(--accent-primaire) 30%, transparent);
 }
 
@@ -15788,6 +15902,7 @@ tr.ligne-import-ecartee td {
 }
 
 .prep-pdf-fieldset {
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     border-radius: var(--radius-moyen);
     padding: 15px;
@@ -15838,6 +15953,7 @@ tr.ligne-import-ecartee td {
 .prep-pdf-separateur {
     margin-top: 12px;
     padding-top: 10px;
+    border-top: 1px dashed var(--bordure-moyenne);
     border-top: 1px dashed color-mix(in srgb, var(--accent-primaire) 25%, transparent);
 }
 
@@ -15863,6 +15979,7 @@ tr.ligne-import-ecartee td {
 .apercu-pdf {
     background: var(--surface-carte, var(--surface-carte));
     padding: 20px;
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     border-radius: var(--radius-moyen, 8px);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
@@ -15920,11 +16037,13 @@ tr.ligne-import-ecartee td {
     padding: 10px 12px;
     text-align: left;
     font-weight: 600;
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
 }
 
 .apercu-pdf-table tbody td {
     padding: 10px 12px;
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     vertical-align: top;
 }
@@ -16404,6 +16523,7 @@ tr.ligne-import-ecartee td {
 /* Carte générique pour chaque outil */
 .outil-carte {
     background: var(--surface-carte, var(--surface-carte));
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     border-radius: var(--radius-grand, 12px);
     box-shadow: var(--shadow-normal), inset 0 1px 3px rgba(255, 255, 255, 0.04);
@@ -17401,6 +17521,7 @@ tr.ligne-import-ecartee td {
     align-items: center;
     justify-content: space-between;
     padding: 6px 12px;
+    border-bottom: 1px solid var(--bordure-claire);
     border-bottom: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     flex-shrink: 0;
     background: var(--surface-section, var(--surface-section));
@@ -17424,6 +17545,7 @@ tr.ligne-import-ecartee td {
     gap: 8px;
     padding: 4px 12px;
     background: var(--surface-section, var(--surface-section));
+    border-bottom: 1px solid var(--bordure-claire);
     border-bottom: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     flex-shrink: 0;
     height: 24px;
@@ -17498,6 +17620,7 @@ tr.ligne-import-ecartee td {
     gap: 4px;
     padding: 4px 8px;
     background: var(--surface-carte, var(--surface-carte));
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
@@ -17514,6 +17637,7 @@ tr.ligne-import-ecartee td {
     transition: all 0.15s;
 }
 .prep-btn-zoom:hover {
+    border-color: var(--bordure-moyenne);
     border-color: color-mix(in srgb, var(--accent-primaire) 30%, transparent);
 }
 .prep-btn-zoom.actif {
@@ -17531,6 +17655,7 @@ tr.ligne-import-ecartee td {
 /* Mode clair */
 .mode-clair .prep-zoom-bar {
     background: #fff;
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 15%, transparent);
 }
 .mode-clair .prep-btn-zoom {
@@ -17542,6 +17667,7 @@ tr.ligne-import-ecartee td {
     position: absolute;
     z-index: 80;
     background: var(--surface-carte, var(--surface-carte));
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border-radius: 10px;
     box-shadow: 0 4px 16px rgba(0,0,0,0.15);
@@ -17556,6 +17682,7 @@ tr.ligne-import-ecartee td {
     justify-content: space-between;
     padding: 6px 10px;
     cursor: grab;
+    border-bottom: 1px solid var(--bordure-claire);
     border-bottom: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border-radius: 10px 10px 0 0;
 }
@@ -17603,7 +17730,7 @@ tr.ligne-import-ecartee td {
 .prep-section[id="prep-section-fichiers"]  { background: rgba(59, 130, 246, 0.06); }
 .prep-section[id="prep-section-rotation"]  { background: rgba(249, 115, 22, 0.06); }
 .prep-section[id="prep-section-decoupe"]   { background: rgba(22, 163, 74, 0.06); }
-.prep-section[id="prep-section-image"]     { background: color-mix(in srgb, var(--accent-primaire) 6%, transparent); }
+.prep-section[id="prep-section-image"]     { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 6%, transparent); }
 
 .prep-section-label {
     display: flex;
@@ -17661,6 +17788,7 @@ tr.ligne-import-ecartee td {
     white-space: nowrap;
 }
 .prep-btn:hover {
+    border-color: var(--bordure-moyenne);
     border-color: color-mix(in srgb, var(--accent-primaire) 30%, transparent);
     transform: translateY(-1px);
     box-shadow: 0 2px 6px rgba(0,0,0,0.1);
@@ -17700,6 +17828,7 @@ tr.ligne-import-ecartee td {
 .prep-select {
     flex: 1;
     padding: 2px 4px;
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 30%, transparent);
     border-radius: 4px;
     background: var(--surface-section, var(--surface-section));
@@ -17708,6 +17837,7 @@ tr.ligne-import-ecartee td {
 }
 .mode-clair .prep-select {
     background: #ffffff;
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 15%, transparent);
 }
 
@@ -17764,6 +17894,7 @@ tr.ligne-import-ecartee td {
     display: flex;
     gap: 4px;
     padding: 6px;
+    border-top: 1px solid var(--bordure-claire);
     border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
 }
 .prep-palette-footer .prep-btn {
@@ -17794,6 +17925,7 @@ tr.ligne-import-ecartee td {
 }
 .prep-mini:hover { background: rgba(255,255,255,0.05); }
 .prep-mini.actif {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     font-weight: 600;
 }
@@ -18603,6 +18735,7 @@ tr.ligne-import-ecartee td {
     align-items: center;
     justify-content: space-between;
     padding: 6px 10px;
+    border-bottom: 1px solid var(--bordure-claire);
     border-bottom: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     background: var(--surface-carte, var(--surface-carte));
 }
@@ -18660,29 +18793,36 @@ tr.ligne-import-ecartee td {
 /* Mode clair */
 .mode-clair .travaux-palette-eval {
     background: var(--bleu-pale);
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 10%, transparent);
 }
 .mode-clair .travaux-panneau-header {
     background: var(--bleu-pale);
+    border-bottom-color: var(--bordure-claire);
     border-bottom-color: color-mix(in srgb, var(--bleu-principal) 8%, transparent);
 }
 .mode-clair .travaux-palette-flottante {
     background: var(--bleu-pale);
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 10%, transparent);
 }
 .mode-clair .travaux-palette-barre {
+    border-bottom-color: var(--bordure-claire);
     border-bottom-color: color-mix(in srgb, var(--bleu-principal) 8%, transparent);
 }
 /* Toolbar harmonisée — mode clair */
 .mode-clair .travaux-toolbar {
     background: var(--surface-carte, #ffffff);
+    border-bottom-color: var(--bordure-claire);
     border-bottom-color: color-mix(in srgb, var(--bleu-principal) 10%, transparent);
 }
 .mode-clair .travaux-toolbar-gauche {
+    border-right-color: var(--bordure-claire);
     border-right-color: color-mix(in srgb, var(--bleu-principal) 10%, transparent);
 }
 .mode-clair .travaux-btn-nav {
     background: #ffffff;
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 15%, transparent);
     color: var(--texte-secondaire);
 }
@@ -18692,6 +18832,7 @@ tr.ligne-import-ecartee td {
 }
 .mode-clair .travaux-btn-zoom {
     background: #ffffff;
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 12%, transparent);
     color: var(--texte-secondaire);
 }
@@ -18701,6 +18842,7 @@ tr.ligne-import-ecartee td {
 }
 .mode-clair .travaux-btn-action {
     background: #ffffff;
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 15%, transparent);
     color: var(--texte-secondaire);
 }
@@ -19072,6 +19214,7 @@ tr.ligne-import-ecartee td {
     color: var(--texte-secondaire);
 }
 .travaux-errfr-item:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
 }
 .travaux-errfr-item.actif {
@@ -19122,6 +19265,7 @@ tr.ligne-import-ecartee td {
     font-family: monospace;
     font-size: 0.85rem;
     padding: 2px;
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border-radius: 4px;
     background: var(--surface-carte, var(--surface-carte));
@@ -19137,6 +19281,7 @@ tr.ligne-import-ecartee td {
 /* Badge raccourci clavier (codes + tampons) */
 .raccourci-badge {
     font-size: 0.55rem;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     border-radius: 3px;
     padding: 1px 4px;
@@ -19807,6 +19952,7 @@ tr.ligne-import-ecartee td {
 }
 
 .pipeline-fichier-ligne:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
 }
 
@@ -19987,6 +20133,7 @@ tr.ligne-import-ecartee td {
 .pipeline-btn-reorder:disabled img { opacity: 0.35; }
 
 .pipeline-btn-reorder:hover:not(:disabled) {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     color: var(--texte-principal);
 }
@@ -20140,6 +20287,7 @@ tr.ligne-import-ecartee td {
 }
 
 .pipeline-autocomplete-item:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 15%, transparent);
 }
 
@@ -20653,6 +20801,7 @@ tr.ligne-import-ecartee td {
     transition: all 0.15s;
 }
 .travaux-btn-nav:hover:not(:disabled) {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 6%, transparent);
     color: var(--texte-principal);
     border-color: var(--planif-couleur-selection);
@@ -20674,6 +20823,7 @@ tr.ligne-import-ecartee td {
     transition: all 0.15s;
 }
 .travaux-btn-zoom:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
     color: var(--texte-principal);
 }
@@ -20704,6 +20854,7 @@ tr.ligne-import-ecartee td {
     white-space: nowrap;
 }
 .travaux-btn-action:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 6%, transparent);
     color: var(--texte-principal);
     border-color: var(--planif-couleur-selection);
@@ -21146,6 +21297,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     width: 26px;
     height: 26px;
     padding: 0;
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 30%, transparent);
     border-radius: var(--radius-petit, 4px);
     background: var(--fond-surface, #1e2a3a);
@@ -21179,6 +21331,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     position: absolute;
     z-index: 80;
     background: var(--surface-carte, var(--surface-carte));
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border-radius: 10px;
     box-shadow: 0 4px 16px rgba(0,0,0,0.15);
@@ -21199,6 +21352,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     padding: 6px 10px;
     cursor: grab;
     touch-action: none; /* drag au doigt (iPad) : ne pas céder le geste au défilement natif */
+    border-bottom: 1px solid var(--bordure-claire);
     border-bottom: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border-radius: 10px 10px 0 0;
     position: sticky;
@@ -21252,6 +21406,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     padding: 0;
 }
 .palette-flottante-toggle:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
     color: var(--texte-principal, var(--texte-principal));
 }
@@ -21340,9 +21495,11 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 /* Mode clair */
 .mode-clair .palette-flottante {
     background: var(--bleu-pale);
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 10%, transparent);
 }
 .mode-clair .palette-flottante-barre {
+    border-bottom-color: var(--bordure-claire);
     border-bottom-color: color-mix(in srgb, var(--bleu-principal) 8%, transparent);
 }
 .mode-clair .palette-flottante-barre {
@@ -21354,6 +21511,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     position: absolute;
     z-index: 80;
     background: var(--surface-carte, var(--surface-carte));
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border-radius: 10px;
     box-shadow: 0 4px 16px rgba(0,0,0,0.15);
@@ -21370,6 +21528,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     justify-content: space-between;
     padding: 6px 10px;
     cursor: grab;
+    border-bottom: 1px solid var(--bordure-claire);
     border-bottom: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border-radius: 10px 10px 0 0;
 }
@@ -21399,6 +21558,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     padding: 0;
 }
 .travaux-palette-toggle:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
     color: var(--texte-principal, var(--texte-principal));
 }
@@ -21419,6 +21579,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     display: flex;
     gap: 6px;
     padding: 6px 8px;
+    border-top: 1px solid var(--bordure-claire);
     border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     justify-content: center;
 }
@@ -21436,6 +21597,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .travaux-palette-btn-pied {
     flex: 1;
     background: none;
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     border-radius: 4px;
     color: var(--texte-secondaire, var(--texte-secondaire));
@@ -21446,6 +21608,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     transition: all 0.15s;
 }
 .travaux-palette-btn-pied:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
     color: var(--texte-principal, var(--texte-principal));
 }
@@ -21666,6 +21829,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     box-sizing: content-box;
     margin: 0;
     padding: 4px 8px;
+    border-bottom: 1px solid var(--bordure-claire);
     border-bottom: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     color: var(--texte-secondaire);
     font-size: 12px;
@@ -21681,6 +21845,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     height: 51px;
 }
 .mode-clair .palette-flottante > .palette-legende {
+    border-bottom-color: var(--bordure-claire);
     border-bottom-color: color-mix(in srgb, var(--bleu-principal) 8%, transparent);
 }
 .palette-legende.tampon-choisi,
@@ -22264,6 +22429,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 .planif-header-zoom-raccourci kbd {
     padding: 1px 5px;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 6%, transparent);
     border: 1px solid var(--planif-couleur-bordure);
     border-radius: 3px;
@@ -22307,9 +22473,11 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-btn-palette.actif {
     border-color: var(--planif-couleur-selection);
     color: var(--planif-couleur-texte);
+    background: transparent;
     background: color-mix(in srgb, var(--planif-couleur-selection) 16%, transparent);
 }
 .mode-clair .planif-btn-palette.actif {
+    background: #ffffff;
     background: color-mix(in srgb, var(--planif-couleur-selection) 12%, #ffffff);
     color: var(--texte-principal);
 }
@@ -22352,6 +22520,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-toolbar-recherche:hover { border-color: var(--planif-couleur-selection); }
 .planif-toolbar-recherche:focus-within {
     border-color: var(--planif-couleur-selection);
+    box-shadow: 0 0 0 2px var(--planif-couleur-selection);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--planif-couleur-selection) 30%, transparent);
 }
 
@@ -22397,7 +22566,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     opacity: 0.6;
     transition: opacity 0.12s, background 0.12s;
 }
-.planif-recherche-effacer:hover { opacity: 1; background: color-mix(in srgb, var(--accent-primaire) 12%, transparent); }
+.planif-recherche-effacer:hover { opacity: 1; background: transparent; background: color-mix(in srgb, var(--accent-primaire) 12%, transparent); }
 .planif-recherche-effacer[hidden] { display: none; }
 .planif-recherche-effacer .modal-close-icon { width: 11px; height: 11px; }
 
@@ -22439,8 +22608,9 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     cursor: pointer;
     transition: background 0.12s;
 }
-.planif-recherche-item:hover { background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); }
+.planif-recherche-item:hover { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); }
 .planif-recherche-item--actif {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 14%, transparent);
     border-left-color: var(--planif-couleur-selection);
 }
@@ -22491,6 +22661,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     margin-right: 6px;
     padding: 0 5px;
     border-radius: 3px;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 14%, transparent);
     font-size: 9.5px;
     text-transform: uppercase;
@@ -22506,11 +22677,13 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-recherche-extrait mark {
     padding: 0 2px;
     border-radius: 2px;
+    background: transparent;
     background: color-mix(in srgb, var(--planif-couleur-trouve) 30%, transparent);
     color: var(--planif-couleur-texte);
     font-weight: 700;
 }
 .mode-clair .planif-recherche-extrait mark {
+    background: var(--planif-couleur-trouve);
     background: color-mix(in srgb, var(--planif-couleur-trouve) 55%, transparent);
     color: var(--texte-principal);
 }
@@ -22532,11 +22705,13 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 /* Mode clair — memes tokens, surfaces du mode. */
 .mode-clair .planif-toolbar-recherche {
     background: #ffffff;
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 15%, transparent);
 }
 .mode-clair #planif-recherche-champ { color: var(--texte-principal); }
 .mode-clair .planif-recherche-resultats {
     background: #ffffff;
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 12%, transparent);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
 }
@@ -22554,9 +22729,11 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-btn-vue[aria-pressed="true"] {
     border-color: var(--planif-couleur-selection);
     color: var(--planif-couleur-texte);
+    background: transparent;
     background: color-mix(in srgb, var(--planif-couleur-selection) 16%, transparent);
 }
 .mode-clair .planif-btn-vue[aria-pressed="true"] {
+    background: #ffffff;
     background: color-mix(in srgb, var(--planif-couleur-selection) 12%, #ffffff);
 }
 
@@ -22701,6 +22878,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 .planif-btn-aligner:hover {
     border-color: var(--planif-couleur-selection);
+    background: transparent;
     background: color-mix(in srgb, var(--planif-couleur-selection) 14%, transparent);
 }
 .planif-btn-aligner:focus-visible {
@@ -22848,6 +23026,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     color: var(--planif-couleur-texte);
 }
 .planif-som-seq.actif {
+    background: var(--surface-carte, var(--surface-carte));
     background: color-mix(in srgb, var(--planif-couleur-sequence) 18%, var(--surface-carte, var(--surface-carte)));
     border-color: var(--planif-couleur-sequence);
     color: var(--planif-couleur-texte);
@@ -22857,6 +23036,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     font-size: 11.5px;
 }
 .planif-som-lecon.actif {
+    background: var(--surface-carte, var(--surface-carte));
     background: color-mix(in srgb, var(--planif-couleur-lecon) 18%, var(--surface-carte, var(--surface-carte)));
     border-color: var(--planif-couleur-lecon);
     color: var(--planif-couleur-texte);
@@ -22866,11 +23046,13 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     border-radius: 10px;
     font-size: 0.7rem;
     font-weight: 600;
+    background: transparent;
     background: color-mix(in srgb, var(--planif-couleur-sequence) 25%, transparent);
     color: var(--planif-couleur-sequence);
     flex-shrink: 0;
 }
 .planif-som-pill-duree {
+    background: transparent;
     background: color-mix(in srgb, var(--planif-couleur-lecon) 25%, transparent);
     color: var(--planif-couleur-lecon);
 }
@@ -23055,6 +23237,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 .planif-grille-rangee--cible,
 .planif-grille-nonplanifie.planif-grille-rangee--cible {
+    background: transparent;
     background: color-mix(in srgb, var(--planif-couleur-selection) 12%, transparent);
     border-radius: 6px;
 }
@@ -23410,6 +23593,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     cursor: default;
 }
 .export-perso-format.actif {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 12%, transparent);
     color: var(--accent-primaire, #3b82f6);
     border-color: var(--accent-primaire, #3b82f6);
@@ -23783,7 +23967,9 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     justify-content: space-between;
     height: 26px;
     padding-left: 6px;
+    border-bottom: 1px solid var(--carte-info-note-bordure, #f5c842);
     border-bottom: 1px solid color-mix(in srgb, var(--carte-info-note-bordure, #f5c842) 45%, transparent);
+    background: transparent;
     background: color-mix(in srgb, var(--carte-info-note-bordure, #f5c842) 22%, transparent);
     color: var(--carte-info-note-titre, #d97706);
     cursor: grab;
@@ -23861,6 +24047,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-palette-memo-zone {
     flex: 0 0 auto;
     padding: 6px 10px 8px;
+    border-top: 1px dashed var(--planif-couleur-bordure, var(--bordure-moyenne));
     border-top: 1px dashed var(--planif-couleur-bordure, color-mix(in srgb, var(--accent-primaire) 35%, transparent));
 }
 
@@ -24076,6 +24263,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     box-shadow: 0 0 0 4px rgba(59,130,246,0.35), 0 4px 16px rgba(59,130,246,0.15);
 }
 .planif-noeud.selected:not(.planif-conteneur) {
+    background: var(--surface-conteneur, var(--surface-section));
     background: color-mix(in srgb, var(--planif-couleur-selection) 10%, var(--surface-conteneur, var(--surface-section)));
 }
 
@@ -24110,9 +24298,17 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     box-shadow: 0 0 0 3px var(--planif-couleur-trouve),
                 0 0 0 4px rgba(255, 255, 255, 0.95),
                 0 0 0 5px rgba(0, 0, 0, 0.8),
+                0 0 18px transparent;
+    box-shadow: 0 0 0 3px var(--planif-couleur-trouve),
+                0 0 0 4px rgba(255, 255, 255, 0.95),
+                0 0 0 5px rgba(0, 0, 0, 0.8),
                 0 0 18px color-mix(in srgb, var(--planif-couleur-trouve) 45%, transparent);
 }
 .planif-noeud.planif-noeud--trouve-actif {
+    box-shadow: 0 0 0 4px var(--planif-couleur-trouve),
+                0 0 0 5px rgba(255, 255, 255, 0.95),
+                0 0 0 6px rgba(0, 0, 0, 0.8),
+                0 0 26px var(--planif-couleur-trouve);
     box-shadow: 0 0 0 4px var(--planif-couleur-trouve),
                 0 0 0 5px rgba(255, 255, 255, 0.95),
                 0 0 0 6px rgba(0, 0, 0, 0.8),
@@ -24139,6 +24335,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     border-width: 2px;
     border-radius: 14px;
     z-index: 5;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 8%, transparent);
     transition: box-shadow 0.15s, width 0.2s ease, height 0.2s ease;
 }
@@ -24147,9 +24344,11 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     border-style: solid;
 }
 .planif-noeud.planif-conteneur.planif-a-enfants.planif-type-sequence {
+    background: var(--surface-conteneur, var(--surface-section));
     background: color-mix(in srgb, var(--planif-couleur-sequence) 12%, var(--surface-conteneur, var(--surface-section)));
 }
 .planif-noeud.planif-conteneur.planif-a-enfants.planif-type-lecon {
+    background: var(--surface-conteneur, var(--surface-section));
     background: color-mix(in srgb, var(--planif-couleur-lecon) 12%, var(--surface-conteneur, var(--surface-section)));
 }
 
@@ -24158,7 +24357,9 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     padding: 8px;
     margin: 0 6px 6px;
     border-radius: 6px;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 4%, transparent);
+    border: 1px dashed var(--bordure-claire);
     border: 1px dashed color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     font-size: 11px;
     color: var(--texte-muted, var(--bordure-pleine));
@@ -24212,6 +24413,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
        et `.planif-badge-entree { left }`, calibrés ensemble et mesurés).
        La droite garde ses 26 px — la pastille de SORTIE, elle, n'a pas bougé. */
     padding: 8px 26px 4px 8px;
+    border-bottom: 1px solid var(--bordure-claire);
     border-bottom: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     margin-bottom: 2px;
 }
@@ -24401,7 +24603,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .indicateur-clone { position: absolute; top: 4px; left: 4px; font-size: 12px; cursor: help; opacity: 0.8; z-index: 2; }
 .clone-surbrillance { animation: pulse-clone 0.8s ease-in-out 3; }
 @keyframes pulse-clone { 0%,100% { box-shadow: 0 0 0 0 rgba(139,92,246,0); } 50% { box-shadow: 0 0 0 4px rgba(139,92,246,0.4); } }
-.planif-btn-cloner { width: 100%; padding: 8px; margin-bottom: 6px; border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent); border-radius: 6px; background: var(--surface-carte, var(--surface-element)); cursor: pointer; font-size: 13px; }
+.planif-btn-cloner { width: 100%; padding: 8px; margin-bottom: 6px; border: 1px solid var(--bordure-moyenne); border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent); border-radius: 6px; background: var(--surface-carte, var(--surface-element)); cursor: pointer; font-size: 13px; }
 .planif-btn-cloner:hover { background: var(--surface-carte, var(--surface-element)); }
 .planif-btn-cloner:disabled { opacity: 0.4; cursor: not-allowed; }
 .planif-clone-compteur { font-size: 12px; color: #7c3aed; }
@@ -24430,6 +24632,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     justify-content: space-between;
     padding: 5px 10px;
     cursor: grab;
+    border-bottom: 1px solid var(--bordure-moyenne);
     border-bottom: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
 }
 .planif-carte-aide-barre:active { cursor: grabbing; }
@@ -24439,7 +24642,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     width: 22px; height: 22px; display: flex; align-items: center; justify-content: center;
     border-radius: 4px; padding: 0; line-height: 1;
 }
-.planif-carte-aide-fermer:hover { background: color-mix(in srgb, var(--accent-primaire) 6%, transparent); color: var(--texte-principal, var(--texte-principal)); }
+.planif-carte-aide-fermer:hover { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 6%, transparent); color: var(--texte-principal, var(--texte-principal)); }
 .planif-carte-aide-contenu {
     color: var(--texte-muted, var(--bordure-pleine));
     font-size: 0.8em;
@@ -24479,6 +24682,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     gap: 8px;
     padding: 10px 20px;
     min-height: 44px;                    /* cible tactile iPad */
+    border: 1px dashed var(--planif-couleur-bordure, var(--bordure-moyenne));
     border: 1px dashed var(--planif-couleur-bordure, color-mix(in srgb, var(--accent-primaire) 45%, transparent));
     border-radius: 10px;
     background: var(--surface-element, var(--surface-element));
@@ -24498,6 +24702,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
     border-style: solid;
+    border-color: var(--planif-couleur-bordure, var(--accent-primaire));
     border-color: var(--planif-couleur-bordure, color-mix(in srgb, var(--accent-primaire) 60%, transparent));
 }
 /* Survolée : relâcher ICI supprime — l'avertissement doit être sans ambiguïté. */
@@ -24541,6 +24746,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     width: 1px;
     align-self: stretch;
     margin: 4px 2px;
+    background: var(--planif-couleur-bordure, transparent);
     background: var(--planif-couleur-bordure, color-mix(in srgb, var(--accent-primaire) 30%, transparent));
 }
 
@@ -24576,6 +24782,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 .planif-vue-touche {
     padding: 1px 6px;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 6%, transparent);
     border: 1px solid var(--planif-couleur-bordure);
     border-radius: 3px;
@@ -24620,7 +24827,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     border-radius: 4px; display: flex; align-items: center; justify-content: center;
 }
 .planif-raccourcis-panel-replier:hover,
-.planif-raccourcis-panel-fermer:hover { background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); color: var(--texte-principal, var(--texte-principal)); }
+.planif-raccourcis-panel-fermer:hover { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); color: var(--texte-principal, var(--texte-principal)); }
 .planif-raccourcis-table {
     width: 100%;
     border-collapse: collapse;
@@ -24639,6 +24846,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 .planif-raccourcis-table kbd {
     padding: 1px 5px;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 6%, transparent);
     border: 1px solid var(--planif-couleur-bordure);
     border-radius: 3px;
@@ -24648,7 +24856,9 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .mode-clair .planif-raccourcis-table { color: var(--texte-secondaire); }
 .mode-clair .planif-raccourcis-table kbd,
 .mode-clair .planif-vue-touche {
+    background: transparent;
     background: color-mix(in srgb, var(--bleu-principal) 4%, transparent);
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 20%, transparent);
 }
 /* Au doigt (iPad) : chaque commande du menu monte à 44 px ; les pastilles y
@@ -24710,7 +24920,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     border-radius: 4px; display: flex; align-items: center; justify-content: center;
 }
 .planif-guide-panel-replier:hover,
-.planif-guide-panel-fermer:hover { background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); color: var(--texte-principal, var(--texte-principal)); }
+.planif-guide-panel-fermer:hover { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); color: var(--texte-principal, var(--texte-principal)); }
 
 .planif-guide-panel-contenu {
     max-height: 520px;
@@ -24728,6 +24938,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     align-items: flex-start;
     gap: 6px;
     padding: 8px 10px 6px;
+    border-bottom: 1px solid var(--bordure-claire);
     border-bottom: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
 }
 .planif-guide-fermer {
@@ -24736,7 +24947,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     display: flex; align-items: center; justify-content: center;
     border-radius: 4px; padding: 0; line-height: 1; flex-shrink: 0;
 }
-.planif-guide-fermer:hover { background: color-mix(in srgb, var(--accent-primaire) 6%, transparent); color: var(--texte-principal, var(--texte-principal)); }
+.planif-guide-fermer:hover { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 6%, transparent); color: var(--texte-principal, var(--texte-principal)); }
 .planif-guide-titre {
     font-size: 12px; font-weight: 700; color: var(--texte-principal, var(--texte-principal));
     line-height: 1.3; flex: 1;
@@ -24748,6 +24959,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-guide-pourquoi {
     color: var(--texte-principal, var(--texte-principal));
     font-style: italic;
+    border-left: 2px solid var(--bordure-moyenne);
     border-left: 2px solid color-mix(in srgb, var(--accent-primaire) 30%, transparent);
     padding-left: 8px;
     margin-bottom: 10px;
@@ -24784,14 +24996,17 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-guide-nav {
     display: flex; align-items: center; justify-content: center;
     gap: 8px; padding: 6px 10px 2px;
+    border-top: 1px solid var(--bordure-claire);
     border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
 }
 .planif-guide-btn-prev, .planif-guide-btn-next {
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent); background: var(--surface-carte, var(--surface-element));
     color: var(--texte-secondaire, var(--texte-secondaire)); cursor: pointer;
     border-radius: 4px; padding: 2px 8px; font-size: 12px; min-width: 28px;
 }
 .planif-guide-btn-prev:hover, .planif-guide-btn-next:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); color: var(--texte-principal, var(--texte-principal));
 }
 .planif-guide-btn-prev:disabled, .planif-guide-btn-next:disabled {
@@ -24800,10 +25015,11 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-guide-dots { display: flex; gap: 5px; align-items: center; }
 .planif-guide-dot {
     width: 7px; height: 7px; border-radius: 50%;
+    border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 30%, transparent); background: transparent;
     cursor: pointer; padding: 0; transition: background 0.15s;
 }
-.planif-guide-dot:hover { background: color-mix(in srgb, var(--accent-primaire) 30%, transparent); }
+.planif-guide-dot:hover { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 30%, transparent); }
 .planif-guide-dot-actif { background: var(--texte-secondaire, var(--texte-secondaire)); border-color: var(--texte-secondaire, var(--texte-secondaire)); }
 .planif-guide-page-num {
     text-align: center; font-size: 9px;
@@ -24951,6 +25167,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .comparateur-placeholder {
     padding: 24px;
     text-align: center;
+    border: 1px dashed var(--bordure-moyenne, var(--bordure-moyenne));
     border: 1px dashed var(--bordure-moyenne, color-mix(in srgb, var(--accent-primaire) 35%, transparent));
     border-radius: 8px;
     color: var(--texte-muted, var(--texte-muted));
@@ -24969,6 +25186,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .comparateur-matrice-table td {
     padding: 10px 12px;
     text-align: left;
+    border-bottom: 1px solid var(--bordure-claire, var(--bordure-claire));
     border-bottom: 1px solid var(--bordure-claire, color-mix(in srgb, var(--accent-primaire) 18%, transparent));
     vertical-align: top;
 }
@@ -24976,6 +25194,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     color: var(--texte-muted, var(--texte-muted));
     font-weight: 600;
     font-size: 0.82rem;
+    border-bottom: 1px solid var(--bordure-moyenne, var(--bordure-moyenne));
     border-bottom: 1px solid var(--bordure-moyenne, color-mix(in srgb, var(--accent-primaire) 35%, transparent));
 }
 .comparateur-col-profil { color: var(--texte-principal, var(--texte-principal)); font-weight: 600; white-space: nowrap; }
@@ -25005,6 +25224,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
    tableau déjà dense, c'était lourd de toute façon. La section porte le fond,
    le paramètre est un intertitre — filet, couleur d'accent, respiration. */
 .comparateur-section-tete th {
+    background: var(--surface-element, transparent);
     background: var(--surface-element, color-mix(in srgb, var(--accent-primaire) 14%, transparent));
     color: var(--texte-principal, var(--texte-principal));
     font-weight: 700;
@@ -25012,6 +25232,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     text-transform: uppercase;
     letter-spacing: 0.06em;
     border-top: 2px solid var(--accent-primaire, var(--accent-primaire));
+    border-bottom: 1px solid var(--bordure-moyenne, var(--bordure-moyenne));
     border-bottom: 1px solid var(--bordure-moyenne, color-mix(in srgb, var(--accent-primaire) 35%, transparent));
 }
 .comparateur-parametre-tete th {
@@ -25019,6 +25240,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     color: var(--accent-primaire, var(--accent-primaire));
     font-weight: 600;
     font-size: 0.88rem;
+    border-top: 1px solid var(--bordure-moyenne, var(--bordure-moyenne));
     border-top: 1px solid var(--bordure-moyenne, color-mix(in srgb, var(--accent-primaire) 35%, transparent));
     border-bottom: none;
     padding-top: 18px;
@@ -25059,6 +25281,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .comparateur-garde {
     margin: 14px 0 4px;
     padding-top: 12px;
+    border-top: 1px solid var(--bordure-claire, var(--bordure-claire));
     border-top: 1px solid var(--bordure-claire, color-mix(in srgb, var(--accent-primaire) 18%, transparent));
     font-size: 0.84rem;
     font-style: italic;
@@ -25073,6 +25296,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     min-height: 36px;
     margin-bottom: 2px;
     padding: 6px 10px;
+    border: 1px solid var(--bordure-moyenne, var(--bordure-moyenne));
     border: 1px solid var(--bordure-moyenne, color-mix(in srgb, var(--accent-primaire) 35%, transparent));
     border-radius: 8px;
     background: var(--surface-input, var(--surface-carte, var(--surface-carte)));
@@ -25084,12 +25308,15 @@ body.planif-plein-ecran-actif #planif-guide-panel {
    (variables design system, aucune couleur nouvelle). */
 .comparateur-col-pratique--ref,
 .comparateur-cellule--ref {
+    background: var(--surface-element, transparent);
     background: var(--surface-element, color-mix(in srgb, var(--accent-primaire) 8%, transparent));
 }
 .comparateur-col-pratique:not(.comparateur-col-pratique--ref) {
+    border-left: 1px dashed var(--bordure-moyenne, var(--bordure-moyenne));
     border-left: 1px dashed var(--bordure-moyenne, color-mix(in srgb, var(--accent-primaire) 35%, transparent));
 }
 .comparateur-cellule:not(.comparateur-cellule--ref) {
+    border-left: 1px dashed var(--bordure-claire, var(--bordure-claire));
     border-left: 1px dashed var(--bordure-claire, color-mix(in srgb, var(--accent-primaire) 18%, transparent));
 }
 .comparateur-note { color: var(--texte-principal, var(--texte-principal)); font-weight: 600; }
@@ -25166,7 +25393,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 
 /* Fiche de profil (C2-d) : lignes activables + en-tête + bloc maîtrise. */
 .comparateur-ligne-profil { cursor: pointer; }
-.comparateur-ligne-profil:hover { background: var(--surface-element, color-mix(in srgb, var(--accent-primaire) 8%, transparent)); }
+.comparateur-ligne-profil:hover { background: var(--surface-element, transparent); background: var(--surface-element, color-mix(in srgb, var(--accent-primaire) 8%, transparent)); }
 .comparateur-ligne-profil:focus-visible {
     outline: 2px solid var(--accent-primaire, var(--accent-primaire));
     outline-offset: -2px;
@@ -25191,6 +25418,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .comparateur-fiche-bloc {
     margin-top: 8px;
     padding-top: 12px;
+    border-top: 1px solid var(--bordure-claire, var(--bordure-claire));
     border-top: 1px solid var(--bordure-claire, color-mix(in srgb, var(--accent-primaire) 18%, transparent));
 }
 .comparateur-fiche-titre {
@@ -25209,6 +25437,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .comparateur-traj-etape {
     padding: 3px 8px;
     border-radius: 6px;
+    background: var(--surface-element, transparent);
     background: var(--surface-element, color-mix(in srgb, var(--accent-primaire) 8%, transparent));
     color: var(--texte-principal, var(--texte-principal));
     font-size: 0.82rem;
@@ -25222,11 +25451,12 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 /* Récit E2 (C2-d.3) : une carte par pratique (réf « Ta pratique » d'abord). */
 .comparateur-recit-cartes { display: flex; flex-direction: column; gap: 12px; }
 .comparateur-recit-carte {
+    border: 1px solid var(--bordure-claire, var(--bordure-claire));
     border: 1px solid var(--bordure-claire, color-mix(in srgb, var(--accent-primaire) 18%, transparent));
     border-radius: 8px;
     padding: 10px 12px;
 }
-.comparateur-recit-carte--ref { background: var(--surface-element, color-mix(in srgb, var(--accent-primaire) 8%, transparent)); }
+.comparateur-recit-carte--ref { background: var(--surface-element, transparent); background: var(--surface-element, color-mix(in srgb, var(--accent-primaire) 8%, transparent)); }
 .mode-clair .comparateur-recit-carte--ref {
     background: var(--bleu-pale, var(--bleu-pale));
     border-left: 3px solid var(--accent-primaire, var(--accent-primaire));
@@ -25241,6 +25471,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .comparateur-recit-ligne {
     display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
     font-size: 0.84rem; padding: 3px 0;
+    border-bottom: 1px solid var(--bordure-claire, var(--bordure-claire));
     border-bottom: 1px solid var(--bordure-claire, color-mix(in srgb, var(--accent-primaire) 10%, transparent));
 }
 .comparateur-recit-ligne:last-child { border-bottom: none; }
@@ -25256,6 +25487,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .comparateur-recit-synthese {
     display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
     margin-top: 8px; padding-top: 8px;
+    border-top: 1px solid var(--bordure-claire, var(--bordure-claire));
     border-top: 1px solid var(--bordure-claire, color-mix(in srgb, var(--accent-primaire) 18%, transparent));
 }
 .comparateur-recit-formule { font-size: 0.8rem; font-style: italic; color: var(--texte-muted, var(--texte-muted)); }
@@ -25268,6 +25500,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 /* Export CSV (C3) : barre d'action sous la matrice. */
 .comparateur-actions { margin-top: 12px; text-align: right; }
 .comparateur-exporter {
+    border: 1px solid var(--bordure-moyenne, var(--bordure-moyenne));
     border: 1px solid var(--bordure-moyenne, color-mix(in srgb, var(--accent-primaire) 35%, transparent));
     background: transparent;
     color: var(--texte-principal, var(--texte-principal));
@@ -25277,7 +25510,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     font-size: 0.85rem;
     min-height: 36px;
 }
-.comparateur-exporter:hover { background: var(--surface-element, color-mix(in srgb, var(--accent-primaire) 8%, transparent)); }
+.comparateur-exporter:hover { background: var(--surface-element, transparent); background: var(--surface-element, color-mix(in srgb, var(--accent-primaire) 8%, transparent)); }
 
 #guide-pedagogique-panel {
     position: fixed;
@@ -25290,6 +25523,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     display: flex;
     flex-direction: column;
     background: var(--surface-carte, var(--surface-carte));
+    border: 1px solid var(--bordure-moyenne, var(--bordure-moyenne));
     border: 1px solid var(--bordure-moyenne, color-mix(in srgb, var(--accent-primaire) 35%, transparent));
     border-radius: 12px;
     box-shadow: var(--shadow-prononce);
@@ -25336,7 +25570,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     border-radius: 8px;
     cursor: pointer;
 }
-.guide-pedagogique-fermer:hover { background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); }
+.guide-pedagogique-fermer:hover { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); }
 .guide-pedagogique-corps {
     flex: 1;
     min-height: 0;
@@ -25345,6 +25579,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 .guide-pedagogique-corps code {
     font-size: 0.82rem;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
     padding: 1px 5px;
     border-radius: 4px;
@@ -25365,6 +25600,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .guide-pedagogique-tampons-liste li,
 .guide-pedagogique-patterns-liste li {
     padding: 6px 0;
+    border-bottom: 1px dashed var(--bordure-claire, var(--bordure-moyenne));
     border-bottom: 1px dashed var(--bordure-claire, color-mix(in srgb, var(--accent-primaire) 25%, transparent));
 }
 .guide-pedagogique-tampons-liste li:last-child,
@@ -25431,6 +25667,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .guide-pedagogique-ref {
     margin-top: 16px;
     padding-top: 12px;
+    border-top: 1px solid var(--bordure-claire, var(--bordure-moyenne));
     border-top: 1px solid var(--bordure-claire, color-mix(in srgb, var(--accent-primaire) 25%, transparent));
     font-size: 0.78rem;
     color: var(--texte-muted, var(--texte-muted));
@@ -25444,6 +25681,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     gap: 8px;
     margin-top: 12px;
     padding-top: 10px;
+    border-top: 1px solid var(--bordure-claire, var(--bordure-moyenne));
     border-top: 1px solid var(--bordure-claire, color-mix(in srgb, var(--accent-primaire) 25%, transparent));
 }
 .guide-pedagogique-prec,
@@ -25451,6 +25689,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     min-width: 44px;
     min-height: 44px;
     padding: 4px 12px;
+    border: 1px solid var(--bordure-moyenne, var(--bordure-moyenne));
     border: 1px solid var(--bordure-moyenne, color-mix(in srgb, var(--accent-primaire) 35%, transparent));
     background: transparent;
     color: var(--texte-secondaire, var(--texte-secondaire));
@@ -25460,6 +25699,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 .guide-pedagogique-prec:hover,
 .guide-pedagogique-suiv:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
     color: var(--texte-principal, var(--texte-principal));
 }
@@ -25494,11 +25734,12 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     width: 8px;
     height: 8px;
     border-radius: 50%;
+    border: 1px solid var(--bordure-moyenne, var(--bordure-moyenne));
     border: 1px solid var(--bordure-moyenne, color-mix(in srgb, var(--accent-primaire) 35%, transparent));
     background: transparent;
     transition: background 0.15s;
 }
-.guide-pedagogique-dot:hover::after { background: var(--bordure-moyenne, color-mix(in srgb, var(--accent-primaire) 35%, transparent)); }
+.guide-pedagogique-dot:hover::after { background: var(--bordure-moyenne, transparent); background: var(--bordure-moyenne, color-mix(in srgb, var(--accent-primaire) 35%, transparent)); }
 .guide-pedagogique-dot.actif::after {
     background: var(--bleu-meta, #9fc5e8);
     border-color: var(--bleu-meta, #9fc5e8);
@@ -25673,10 +25914,12 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 /* Mode clair — inspecteur */
 .mode-clair #planif-panneau {
     background: var(--surface-carte);
+    border-left-color: var(--bordure-claire);
     border-left-color: color-mix(in srgb, var(--bleu-principal) 15%, transparent);
 }
 .mode-clair .planif-panneau-entete {
     background: var(--surface-carte);
+    border-bottom-color: var(--bordure-claire);
     border-bottom-color: color-mix(in srgb, var(--bleu-principal) 15%, transparent);
 }
 .mode-clair #planif-panneau input,
@@ -25684,6 +25927,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .mode-clair #planif-panneau select {
     background: var(--surface-element);
     color: var(--texte-principal);
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 20%, transparent);
 }
 .mode-clair #planif-panneau label {
@@ -25994,6 +26238,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 .planif-badge-objectif:hover {
     opacity: 1;
+    background: transparent;
     background: color-mix(in srgb, var(--planif-couleur-lecon) 20%, transparent);
 }
 .planif-badge-objectif:focus-visible {
@@ -26024,6 +26269,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
    une COULEUR, jamais une opacité — c'est l'effacement qui avait causé #151. */
 .planif-badge-objectif--vide {
     opacity: 0.8;
+    outline: 1px dashed var(--planif-couleur-lecon);
     outline: 1px dashed color-mix(in srgb, var(--planif-couleur-lecon) 55%, transparent);
     outline-offset: 1px;
 }
@@ -26046,6 +26292,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
    compte dans un bloc de carte mentale. */
 .planif-noeud-objectifs {
     margin: 0 6px 6px;
+    background: transparent;
     background: color-mix(in srgb, var(--planif-couleur-lecon) 10%, transparent);
     border-radius: 4px;
     padding: 2px 0;
@@ -26190,6 +26437,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 
 .planif-obj-btn:hover {
     opacity: 1;
+    background: transparent;
     background: color-mix(in srgb, var(--planif-couleur-lecon) 22%, transparent);
 }
 
@@ -26201,6 +26449,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 
 .planif-obj-retirer:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--rouge-erreur) 22%, transparent);
     color: var(--rouge-erreur);
 }
@@ -26233,6 +26482,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-noeud-objectif:focus {
     box-shadow: var(--focus-ring);
     font-style: normal;
+    background: transparent;
     background: color-mix(in srgb, var(--planif-couleur-lecon) 18%, transparent);
     border-radius: 3px;
 }
@@ -26280,6 +26530,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-obj-pastille--invitation {
     background: transparent;
     color: var(--planif-couleur-lecon);
+    border: 1px dashed var(--planif-couleur-lecon);
     border: 1px dashed color-mix(in srgb, var(--planif-couleur-lecon) 55%, transparent);
     opacity: 0.55;
 }
@@ -26309,6 +26560,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-eval-pastille--aucun {
     background: transparent;
     color: var(--planif-couleur-evaluation);
+    border: 1px dashed var(--planif-couleur-evaluation);
     border: 1px dashed color-mix(in srgb, var(--planif-couleur-evaluation) 55%, transparent);
     opacity: 0.55;
 }
@@ -26399,6 +26651,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 
 .planif-objectif-servi-ligne:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--planif-couleur-lecon) 12%, transparent);
 }
 
@@ -26424,6 +26677,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 
 .mode-clair .planif-badge-objectif:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--planif-couleur-lecon) 14%, transparent);
 }
 
@@ -26488,8 +26742,8 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     cursor: pointer;
 }
 
-#planif-menu-lien button:hover { background: color-mix(in srgb, var(--accent-primaire) 6%, transparent); }
-#planif-menu-lien button.actif { background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); color: var(--planif-couleur-selection); font-weight: 600; }
+#planif-menu-lien button:hover { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 6%, transparent); }
+#planif-menu-lien button.actif { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); color: var(--planif-couleur-selection); font-weight: 600; }
 
 /* === BARRE D'ÉTAT === */
 #section-conception .planif-footer {
@@ -26506,6 +26760,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 
 #section-conception .planif-footer kbd {
     padding: 1px 5px;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 6%, transparent);
     border: 1px solid var(--planif-couleur-bordure);
     border-radius: 3px;
@@ -26580,7 +26835,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     white-space: nowrap;
 }
 
-.planif-btn-carte:hover { background: color-mix(in srgb, var(--accent-primaire) 6%, transparent); color: var(--planif-couleur-texte); border-color: var(--planif-couleur-selection); }
+.planif-btn-carte:hover { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 6%, transparent); color: var(--planif-couleur-texte); border-color: var(--planif-couleur-selection); }
 /* Lot 3 (7 nov. 2026) : Annuler, Rétablir, Rechercher en icônes seules (infobulle et aria-label). */
 .planif-btn-icone { width: 32px; padding: 0; }
 /* Au doigt (iPad), une icône seule est une cible carrée de 44 px. */
@@ -26664,7 +26919,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     cursor: pointer;
     transition: background 0.12s;
 }
-.planif-action-item:hover { background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); color: var(--planif-couleur-texte); }
+.planif-action-item:hover { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); color: var(--planif-couleur-texte); }
 .planif-action-item.planif-danger { color: #f87171; }
 .planif-action-item.planif-danger:hover { background: rgba(220, 38, 38, 0.1); color: #dc2626; }
 
@@ -26677,6 +26932,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 /* Mode clair — dropdown */
 .mode-clair .planif-actions-dropdown {
     background: #ffffff;
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 12%, transparent);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
 }
@@ -26710,17 +26966,20 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 
 ::-webkit-scrollbar-thumb {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     border-radius: 5px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 40%, transparent);
 }
 
 /* Firefox */
 * {
     scrollbar-width: thin;
+    scrollbar-color: var(--accent-primaire) var(--surface-page, var(--surface-page));
     scrollbar-color: color-mix(in srgb, var(--accent-primaire) 25%, transparent) var(--surface-page, var(--surface-page));
 }
 
@@ -26750,17 +27009,20 @@ body.mode-clair {
 /* Dropdown cours dans en-tête — même bleu que la navigation.
    (Constat du 7 nov. 2026 : aucun élément ne porte plus .dropdown-cours-entete ; règles sans effet, laissées.) */
 .mode-clair .dropdown-cours-entete {
+    background: var(--bleu-principal);
     background: color-mix(in srgb, var(--bleu-principal) 60%, transparent);
     border-color: rgba(255, 255, 255, 0.15);
     color: white;
 }
 
 .mode-clair .dropdown-cours-entete:hover {
+    background: var(--bleu-principal);
     background: color-mix(in srgb, var(--bleu-principal) 75%, transparent);
     border-color: rgba(255, 255, 255, 0.3);
 }
 
 .mode-clair .dropdown-cours-entete:focus {
+    background: var(--bleu-principal);
     background: color-mix(in srgb, var(--bleu-principal) 75%, transparent);
     border-color: rgba(255, 255, 255, 0.3);
     box-shadow: var(--focus-ring);
@@ -26768,12 +27030,14 @@ body.mode-clair {
 
 /* Sélecteur du groupe — même bleu que la navigation */
 .mode-clair .groupe-selecteur {
+    background-color: var(--bleu-principal);
     background-color: color-mix(in srgb, var(--bleu-principal) 60%, transparent);
     border-color: rgba(255, 255, 255, 0.15);
 }
 
 .mode-clair .groupe-selecteur:hover,
 .mode-clair .groupe-selecteur:focus-within {
+    background-color: var(--bleu-principal);
     background-color: color-mix(in srgb, var(--bleu-principal) 75%, transparent);
     border-color: rgba(255, 255, 255, 0.3);
 }
@@ -26790,16 +27054,19 @@ body.mode-clair {
 
 /* Cartes — bordure ultra-subtile, pas de bordure gauche colorée */
 .mode-clair .carte {
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--bleu-principal) 4%, transparent);
 }
 
 /* Profil sidebar — bordure adaptée */
 .mode-clair .profil-sidebar {
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 15%, transparent);
 }
 
 /* Modaux — fond blanc, bordure douce */
 .mode-clair .modal-js-contenu {
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--bleu-principal) 10%, transparent);
 }
 
@@ -26839,14 +27106,17 @@ body.mode-clair {
 }
 
 .mode-clair ::-webkit-scrollbar-thumb {
+    background: transparent;
     background: color-mix(in srgb, var(--bleu-principal) 20%, transparent);
 }
 
 .mode-clair ::-webkit-scrollbar-thumb:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--bleu-principal) 35%, transparent);
 }
 
 .mode-clair * {
+    scrollbar-color: var(--bleu-principal) var(--surface-element);
     scrollbar-color: color-mix(in srgb, var(--bleu-principal) 20%, transparent) var(--surface-element);
 }
 
@@ -26882,6 +27152,7 @@ body.mode-clair {
 .mode-clair .item-carte,
 .mode-clair .item-carte-header,
 .mode-clair .item-carte-body {
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 10%, transparent);
 }
 
@@ -26889,6 +27160,7 @@ body.mode-clair {
 .mode-clair .badge-source--id {
     background: var(--surface-carte);
     color: var(--texte-secondaire);
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 15%, transparent);
 }
 
@@ -26915,6 +27187,7 @@ body.mode-clair {
 }
 
 .mode-clair .tableau tbody tr {
+    border-bottom-color: var(--bordure-claire);
     border-bottom-color: color-mix(in srgb, var(--bleu-principal) 8%, transparent);
 }
 
@@ -26934,15 +27207,18 @@ body.mode-clair {
 .mode-clair .modal-js-contenu select {
     background: white;
     color: var(--texte-principal);
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 20%, transparent);
 }
 
 /* Modales métadonnées CC — adaptations mode clair (#263) */
 .mode-clair .cc-meta-intro--encadre {
     background: var(--surface-conteneur);
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 10%, transparent);
 }
 .mode-clair .cc-meta-section-titre {
+    border-bottom-color: var(--bordure-claire);
     border-bottom-color: color-mix(in srgb, var(--bleu-principal) 10%, transparent);
 }
 .mode-clair .cc-meta-ligne input[type="text"],
@@ -26952,6 +27228,7 @@ body.mode-clair {
 .mode-clair .cc-meta-textarea {
     background: white;
     color: var(--texte-principal);
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 20%, transparent);
 }
 
@@ -26972,25 +27249,30 @@ body.mode-clair {
 
 .mode-clair #section-conception .planif-header {
     background: #ffffff;
+    border-bottom-color: var(--bordure-claire);
     border-bottom-color: color-mix(in srgb, var(--bleu-principal) 8%, transparent);
 }
 
 .mode-clair #planif-palette,
 .mode-clair #planif-palette-nav {
     background: var(--bleu-pale);
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 10%, transparent);
 }
 
 .mode-clair .planif-palette-barre {
     background: var(--bleu-pale);
+    border-bottom-color: var(--bordure-claire);
     border-bottom-color: color-mix(in srgb, var(--bleu-principal) 8%, transparent);
 }
 
 /* Carte mentale — noeuds, liens, labels */
 .mode-clair .planif-noeud {
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 15%, transparent);
 }
 .mode-clair .planif-noeud-entete {
+    border-bottom-color: var(--bordure-claire);
     border-bottom-color: color-mix(in srgb, var(--bleu-principal) 10%, transparent);
 }
 .mode-clair .planif-lien-label {
@@ -27004,6 +27286,7 @@ body.mode-clair {
 }
 .mode-clair .planif-btn-carte {
     background: #ffffff;
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 15%, transparent);
     color: var(--texte-secondaire);
 }
@@ -27012,6 +27295,7 @@ body.mode-clair {
     color: var(--texte-principal);
 }
 .mode-clair .planif-palette-btn {
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 12%, transparent);
 }
 .mode-clair .planif-noeud-port {
@@ -27019,10 +27303,12 @@ body.mode-clair {
 }
 .mode-clair #planif-selecteur-cartes select {
     background-color: #ffffff;
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 20%, transparent);
 }
 .mode-clair .planif-actions-dropdown {
     background: #ffffff;
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 12%, transparent);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
 }
@@ -27041,15 +27327,18 @@ body.mode-clair {
     color: var(--texte-principal);
 }
 .mode-clair .planif-som-seq.actif {
+    background: #ffffff;
     background: color-mix(in srgb, var(--planif-couleur-sequence) 12%, #ffffff);
     color: var(--texte-principal);
 }
 .mode-clair .planif-som-lecon.actif {
+    background: #ffffff;
     background: color-mix(in srgb, var(--planif-couleur-lecon) 12%, #ffffff);
     color: var(--texte-principal);
 }
 .mode-clair .planif-btn-vue {
     background: #ffffff;
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 15%, transparent);
 }
 /* --planif-couleur-texte est résolu sur :root (valeur sombre) : override direct */
@@ -27059,6 +27348,7 @@ body.mode-clair {
 .mode-clair .planif-jauge-depasse,
 .mode-clair .planif-jauge-depasse strong { color: var(--alerte-texte-attention); }
 .mode-clair .planif-action-item:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--bleu-principal) 6%, transparent);
 }
 .mode-clair .planif-action-item.planif-danger {
@@ -27068,15 +27358,18 @@ body.mode-clair {
 /* Poste de preparation — mode clair */
 .mode-clair .prep-palette {
     background: var(--bleu-pale);
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 10%, transparent);
 }
 .mode-clair .prep-palette-barre {
     background: var(--bleu-pale);
+    border-bottom-color: var(--bordure-claire);
     border-bottom-color: color-mix(in srgb, var(--bleu-principal) 8%, transparent);
 }
 .mode-clair .prep-btn {
     background: #ffffff;
     color: var(--texte-principal);
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 12%, transparent);
 }
 .mode-clair .prep-btn:hover {
@@ -27090,12 +27383,13 @@ body.mode-clair {
 .mode-clair .prep-section[id="prep-section-fichiers"]  { background: rgba(59, 130, 246, 0.08); }
 .mode-clair .prep-section[id="prep-section-rotation"]  { background: rgba(249, 115, 22, 0.08); }
 .mode-clair .prep-section[id="prep-section-decoupe"]   { background: rgba(22, 163, 74, 0.08); }
-.mode-clair .prep-section[id="prep-section-image"]     { background: color-mix(in srgb, var(--accent-primaire) 8%, transparent); }
+.mode-clair .prep-section[id="prep-section-image"]     { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 8%, transparent); }
 
 
 /* Cartes accueil V3 — mode clair. */
 .mode-clair .accueil-action {
     background: #ffffff;
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 8%, transparent);
     box-shadow: var(--shadow-normal);
 }
@@ -27124,12 +27418,15 @@ body.mode-clair {
 
 /* 2. Overlays des barres — opacité ajustée pour fond clair */
 .mode-clair .barre-indicateur-overlay {
+    background: transparent;
     background: color-mix(in srgb, var(--bleu-principal) 12%, transparent);
 }
 .mode-clair .barre-patterns-overlay {
+    background: transparent;
     background: color-mix(in srgb, var(--bleu-principal) 25%, transparent);
 }
 .mode-clair .barre-rai-overlay {
+    background: transparent;
     background: color-mix(in srgb, var(--bleu-principal) 30%, transparent);
 }
 
@@ -27140,7 +27437,9 @@ body.mode-clair {
 .mode-clair .barre-etudiant-info {
     background: rgba(255, 255, 255, 0.95);
     color: var(--texte-principal);
+    box-shadow: none;
     box-shadow: 0 2px 12px color-mix(in srgb, var(--bleu-principal) 20%, transparent);
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--bleu-principal) 10%, transparent);
 }
 .mode-clair .barre-etudiant-info::after {
@@ -27152,13 +27451,17 @@ body.mode-clair {
 /* 6. Badges de suivi d'étudiants — contraste renforcé */
 .mode-clair .etudiant-suivi-item {
     color: #1a3a4a;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 15%, transparent);
+    border-color: var(--bordure-moyenne);
     border-color: color-mix(in srgb, var(--accent-primaire) 35%, transparent);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
 .mode-clair .etudiant-suivi-item:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 28%, transparent);
+    border-color: var(--bordure-moyenne);
     border-color: color-mix(in srgb, var(--accent-primaire) 50%, transparent);
 }
 
@@ -27191,7 +27494,9 @@ body.mode-clair {
 
 /* Surlignage — ombre adaptée au fond clair */
 .mode-clair .etudiant-suivi-item.surligne {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 25%, transparent);
+    box-shadow: 0 0 0 2px var(--accent-primaire), 0 0 8px transparent;
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primaire) 50%, transparent), 0 0 8px color-mix(in srgb, var(--accent-primaire) 20%, transparent);
 }
 .mode-clair .etudiant-suivi-item.actif-0.surligne {
@@ -27387,6 +27692,7 @@ body.mode-clair {
     padding: 8px 12px;
     font-size: 0.85rem;
     color: var(--gris-moyen, #888);
+    border-bottom: 1px solid var(--bordure-claire);
     border-bottom: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     margin-bottom: 8px;
 }
@@ -27711,6 +28017,7 @@ body.mode-clair {
     left: 0;
     min-width: 180px;
     background: var(--surface-carte, var(--surface-carte));
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border-radius: 8px;
     padding: 4px 0;
@@ -27731,7 +28038,7 @@ body.mode-clair {
     cursor: pointer;
     transition: background 0.1s;
 }
-.actions-item:hover { background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); }
+.actions-item:hover { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 10%, transparent); }
 /* Pas de style spécial sur les items — apparence uniforme */
 .actions-item:disabled {
     opacity: 0.35;
@@ -27740,6 +28047,7 @@ body.mode-clair {
 .actions-item:disabled:hover { background: none; }
 
 .actions-separateur {
+    border-top: 1px solid var(--bordure-claire);
     border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     margin: 4px 0;
 }
@@ -27759,11 +28067,12 @@ body.mode-clair {
 /* Mode clair */
 .mode-clair .actions-dropdown {
     background: #ffffff;
+    border-color: var(--bordure-claire);
     border-color: color-mix(in srgb, var(--bleu-principal) 12%, transparent);
     box-shadow: 0 8px 24px rgba(0,0,0,0.1);
 }
 .mode-clair .actions-item { color: var(--texte-principal); }
-.mode-clair .actions-item:hover { background: color-mix(in srgb, var(--bleu-principal) 6%, transparent); }
+.mode-clair .actions-item:hover { background: transparent; background: color-mix(in srgb, var(--bleu-principal) 6%, transparent); }
 
 .annot-toolbar-badges-zone {
     display: flex;
@@ -27775,6 +28084,7 @@ body.mode-clair {
 
 .mode-clair .annot-toolbar {
     background: var(--surface-carte, #ffffff);
+    border-bottom-color: var(--bordure-claire);
     border-bottom-color: color-mix(in srgb, var(--bleu-principal) 10%, transparent);
 }
 
@@ -28317,6 +28627,7 @@ body.mode-clair {
 }
 .travaux-drop-zone-edition.drag-over {
     opacity: 1;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
     border-color: var(--bleu-clair);
 }
@@ -28383,9 +28694,11 @@ body.mode-clair {
     margin-bottom: 4px;
 }
 .editeur-page-item:hover {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
 }
 .editeur-page-item.selectionnee {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border: 1px solid var(--bleu-clair);
 }
@@ -28425,6 +28738,7 @@ body.mode-clair {
     transition: background 0.15s, color 0.15s;
 }
 .editeur-page-btn:hover:not(:disabled) {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     color: var(--texte-principal, #e0e8f0);
 }
@@ -28765,6 +29079,7 @@ body.mode-clair {
 
 /* Jetons integres dans Parametres */
 .eval-jetons-integre {
+    border-top: 1px solid var(--bordure-claire);
     border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     padding: 6px 8px;
 }
@@ -28783,6 +29098,7 @@ body.mode-clair {
 
 .splitter-handle {
     flex: 0 0 5px;
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
     cursor: col-resize;
     position: relative;
@@ -28794,6 +29110,7 @@ body.mode-clair {
 }
 .splitter-handle:hover,
 .splitter-handle.splitter-active {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 30%, transparent);
 }
 .splitter-handle::after {
@@ -28803,9 +29120,9 @@ body.mode-clair {
     opacity: 0.5;
 }
 .splitter-handle:hover::after { opacity: 1; }
-.mode-clair .splitter-handle { background: color-mix(in srgb, var(--bleu-principal) 6%, transparent); }
+.mode-clair .splitter-handle { background: transparent; background: color-mix(in srgb, var(--bleu-principal) 6%, transparent); }
 .mode-clair .splitter-handle:hover,
-.mode-clair .splitter-handle.splitter-active { background: color-mix(in srgb, var(--bleu-principal) 15%, transparent); }
+.mode-clair .splitter-handle.splitter-active { background: transparent; background: color-mix(in srgb, var(--bleu-principal) 15%, transparent); }
 /* Splitter horizontal (row-resize) */
 .splitter-handle-h {
     flex: 0 0 5px;
@@ -29415,6 +29732,7 @@ body.mode-clair {
     left: 0;
     z-index: 1000;
     padding: 10px;
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border-radius: 10px;
     background: var(--surface-carte);
@@ -29694,6 +30012,7 @@ body.mode-clair {
     margin: 0;
 }
 .retro-outil-entete[aria-expanded="true"] {
+    background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 18%, transparent);
 }
 /* Spécifique et Bilan n'ont que « Copier tout », comme le pied de l'étendue. */
@@ -29718,6 +30037,7 @@ body.mode-clair {
     right: 8px;
     z-index: 5;
     padding: 8px;
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border-radius: 8px;
     background: var(--surface-carte);
@@ -30037,6 +30357,7 @@ body.mode-clair {
    bordure gauche colorée + ombre, cohérent avec DS section 14 */
 .mode-clair .profil-carte-importante {
     background: #ffffff;
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--bleu-principal) 12%, transparent);
     border-left: 4px solid var(--accent-primaire);
     box-shadow: var(--shadow-subtil);
@@ -30046,6 +30367,7 @@ body.mode-clair {
    bordure et ombre visibles en mode clair */
 .mode-clair .profil-carte {
     background: #ffffff;
+    border: 1px solid var(--bordure-claire);
     border: 1px solid color-mix(in srgb, var(--bleu-principal) 12%, transparent);
     box-shadow: var(--shadow-subtil);
 }
@@ -30752,6 +31074,7 @@ body.mode-clair {
 /* État coché : fond légèrement teinté avec la couleur du critère */
 .habiletes-critere-checkbox.actif {
     border-color: var(--critere-couleur, var(--std-bleu));
+    background: var(--surface-carte);
     background: color-mix(in srgb, var(--critere-couleur, var(--std-bleu)) 12%, var(--surface-carte));
 }
 

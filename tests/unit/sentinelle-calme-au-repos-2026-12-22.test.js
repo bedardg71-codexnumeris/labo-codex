@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tranche, position } from './_helpers/tranche.js';
 
 // SENTINELLE — 22 DÉC. 2026 · CALME AU REPOS (machines modestes, piste B).
 //
@@ -23,9 +24,8 @@ const css = readFileSync(path.join(RACINE, 'styles.css'), 'utf8');
 const main = readFileSync(path.join(RACINE, 'js', 'main.js'), 'utf8');
 
 function imagesCles(nom) {
-    const debut = css.indexOf('@keyframes ' + nom + ' {');
-    expect(debut, '@keyframes ' + nom + ' introuvable').toBeGreaterThan(-1);
-    let i = css.indexOf('{', debut) + 1, niveau = 1;
+    const debut = position(css, '@keyframes ' + nom + ' {');
+    let i = position(css, '{', debut) + 1, niveau = 1;
     const depart = i;
     while (niveau > 0 && i < css.length) { if (css[i] === '{') niveau++; else if (css[i] === '}') niveau--; i++; }
     return css.slice(depart, i - 1).replace(/\/\*[\s\S]*?\*\//g, '');
@@ -54,12 +54,10 @@ describe('Calme au repos (machines modestes, piste B)', () => {
     });
 
     it('animerLucioles s’arrête avant de se relancer quand il n’y a rien à dessiner', () => {
-        const corps = main.slice(main.indexOf('function animerLucioles(maintenant) {'), main.indexOf('function reveillerLucioles()'));
-        const arret = corps.indexOf('if (!cielADessiner())');
-        const relance = corps.indexOf('requestAnimationFrame(animerLucioles)');
-        expect(arret, 'le test d’arrêt a disparu').toBeGreaterThan(-1);
-        expect(corps.slice(arret, relance), 'l’arrêt doit rendre la main').toMatch(/return;/);
-        expect(arret).toBeLessThan(relance);
+        const corps = tranche(main, 'function animerLucioles(maintenant) {', 'function reveillerLucioles()');
+        // De l'arrêt jusqu'à la relance : `tranche` jette si la relance ne vient plus APRÈS l'arrêt.
+        const avantLaRelance = tranche(corps, 'if (!cielADessiner())', 'requestAnimationFrame(animerLucioles)');
+        expect(avantLaRelance, 'l’arrêt doit rendre la main').toMatch(/return;/);
     });
 
     it('quelque chose réveille la boucle : visibilité, redimensionnement, ciel qui revient à l’écran', () => {
