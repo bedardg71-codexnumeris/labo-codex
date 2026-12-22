@@ -90,3 +90,17 @@ La ligne 114 du banc ne rougit plus, à aucun passage.
 **Lecture.** Ce n'est pas un défaut de la vue de captation : c'est la limite connue du WebKit de Playwright, déjà contournée au dépôt par `magasinDeCopiesDuBanc` (`parcours-4-recevoir-et-rendre-2026-11-09.spec.js`, repris dans `etats-vides-preparer-copies.spec.js` et `codex-1281-lot-a-demo-et-ouverture.spec.js`). Remède proposé, de banc seul (cas 2 de la règle 18, précédent au dépôt, aucun fichier servi) : brancher ce magasin dans `vue-de-captation.spec.js` avant l'ouverture de la démo. La consigne de cette reprise disait « rouge : rapport et arrêt » : **je ne l'ai pas fait.** À noter aussi : sous Chromium ce passage est vert (le Blob s'écrit) ; ce que fait Safari sur le Mac et l'iPad de Grégoire en HTTPS n'est pas mesuré ici.
 
 **État.** Sommet `bc145a4` + ce complément. Verdict non joué. Journaux : `journaux/captation-apres-*.log`, `captation-apres.txt`, `hauteur.cjs`.
+
+## 5. Reprise de 20 h 26 : la retouche du banc `vue-de-captation` (règle 18, cas 2)
+
+Commit `b477a45ca`, un seul fichier : `tests/integration/vue-de-captation.spec.js` (31 lignes ajoutées, aucune retirée). `magasinDeCopiesDuBanc` y est repris à l'identique d'`etats-vides-preparer-copies.spec.js` et appelé dans `ouvrirLaDemo`, avant l'ouverture de l'espace. Sous Chromium la fonction sort aussitôt (non rejoué sous Chromium ici). Aucun fichier servi.
+
+| Mesure, sous WebKit, sans reprise | Résultat |
+|---|---|
+| Avec le magasin, quatre passages | **4 verts sur 4** (8 essais verts) |
+| Ce que dit l'app, avec le magasin | « Import terminé : 1 fichier importé, 0 erreur » ; compte à 1 encore deux secondes plus tard ; file d'attente vidée |
+| Contre-épreuve, appel retiré, quatre passages | 2 passages rouges sur 4 (3 essais rouges sur 8), ligne du compte, puis appel remis |
+
+Le banc juge maintenant une importation qui réussit, au lieu de lire un compte de passage. Mémoire libre : 80 %.
+
+**État pour le verdict.** Sommet de la branche d'assemblage : le commit de ce complément. `origin/main` = `c2a8ac4`, toujours ancêtre. Rouges connus à attendre : ceux de la base ; à surveiller, `temoin-enregistrement-lot-b` (§ 3). **Le Mac est prêt à redémarrer pour le verdict.**
