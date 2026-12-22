@@ -22,7 +22,9 @@ Deux clés globales, hors trimestre, qui voyagent dans le codex :
 
 Les fournis ne sont jamais écrits. Source et stock : tout est neuf, aucun stock à reprendre.
 
-## 3. Suppositions prises (à confirmer par Grégoire)
+## 3. Suppositions prises
+
+**VALIDÉ par Grégoire le 22 déc. 2026, 4 h 17 (Toronto)** : les suppositions de cette section, les mots du § 4 (lots A à G), le nom d'auteur gardé dans le skill de cartouche (§ 5) et la ligne de Nouvelles du § 7, présentés en un seul lot. Restent deux essais de sa part : l'import dans Claude du .zip d'une copie (S2) et la rangée d'onglets en portrait sur l'iPad.
 
 - **S1.** « Garder une copie » donne à la copie le nom `<nom>-copie` (la ligne `name:` de son en-tête est réécrite ; `-copie-2` ensuite). Raison : deux skills du même nom se confondent dans les menus et dans les skills de l'IA.
 - **S2.** La section et « Modifié à partir de » voyagent dans le fichier sous `metadata:` (`luciole-section`, `luciole-origine`), la seule place qu'un en-tête de skill laisse à des champs libres (inférence, d'après la forme des skills de Claude). Luciole les retire du texte gardé et les remet à l'export. **Non vérifié : que Claude accepte à l'import le .zip d'une COPIE** (celui d'un fourni est inchangé, donc déjà vérifié le 21 déc.).
@@ -37,7 +39,7 @@ Les fournis ne sont jamais écrits. Source et stock : tout est neuf, aucun stock
 - **S11.** Un .zip dont `SKILL.md` est à la racine (sans dossier) est accepté aussi.
 - **S12.** La page est comptée par la mesure d'usage sous `/etendue/conception/skills-ia` (aucun objectif à créer dans Plausible).
 
-## 4. Mots PROPOSÉS (captures : `/mnt/project-files/bibliotheque-skills/captures-2026-12-22/`)
+## 4. Mots (validés le 22 déc. ; captures : `/mnt/project-files/bibliotheque-skills/captures-2026-12-22/`)
 
 Validés avant ce lot, repris tels quels : « Skills IA », « Bibliothèque IA », « Fournis par Luciole », « Dans ta bibliothèque », « Modifié à partir de : », la zone de Pratiques, « Pour Claude (.zip) », « Pour une autre IA (copier le texte) » et leurs quatre messages.
 
