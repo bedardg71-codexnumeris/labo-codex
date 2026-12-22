@@ -45,6 +45,8 @@ const EXCEPTIONS = [
     { fichier: 'index.html', contient: 'Une terminale écartée laisse la note provisoire', nb: 1, motif: PRATIQUE_ALTERNATIVE },
     // 1.285 (22 déc. 2026) : le skill de pratique fourni, version 3, étape « 6 bis » (Par standards, une pratique
     // alternative) : tant qu'une cible est sans donnée, « seulement une note provisoire ». Texte de Grégoire, octet pour octet.
+    // 1.285 (22 déc. 2026) : la ligne des Nouvelles sur la note provisoire au profil, en « Par standards » (demande n° 209).
+    { fichier: 'js/changelog-data.js', contient: 'le profil de l’étudiant·e montre aussi la note provisoire', nb: 1, motif: PRATIQUE_ALTERNATIVE },
     { fichier: 'js/skills/skills-fournis.js', contient: "Luciole n'affiche aucune note chiffrée de la session (seulement une note provisoire)", nb: 1, motif: PRATIQUE_ALTERNATIVE },
 ];
 

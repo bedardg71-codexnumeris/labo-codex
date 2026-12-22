@@ -21,6 +21,22 @@
 
     var CHANGELOG = [
         {
+            // 1.285 (22 déc. 2026 : demandes n° 203 à 210, réunies à l'assemblage du 22 déc., Toronto)
+            // Ligne 6 (PR 203) validée par Grégoire le 22 déc. 2026 à 8 h 57 (Toronto). Titre et autres lignes PROPOSÉS par le fil « Assembler la version 1.285.0 ».
+            version: '1.285',
+            couleur: 'vert',
+            titre: 'Un relevé par cible à remettre à tes étudiant·es',
+            items: [
+                'Par standards&nbsp;: un relevé en PDF dit à l’étudiant·e, pour chaque cible, le niveau que tu retiens, les occasions passées et celles à venir, sans note ni pourcentage. Il se télécharge depuis son profil, ou pour tout le groupe depuis le tableau des cibles.',
+                'Par standards&nbsp;: chaque cible peut avoir sa propre règle pour le niveau retenu (le meilleur, le plus récent ou le deuxième meilleur). Une cible peut aussi être l’évaluation finale d’une autre&nbsp;: si son niveau est plus haut, il remplace celui du trimestre.',
+                'Par standards&nbsp;: quand la note attend encore des cibles, le profil de l’étudiant·e montre aussi la note provisoire.',
+                'Échelles&nbsp;: la description de chaque niveau se lit et se modifie maintenant dans le formulaire.',
+                'Skills IA&nbsp;: les guides pour ta pratique et ta grille sont mis à jour, entre autres pour une part exigée par une politique, comme le français écrit. Les copies que tu as gardées ne changent pas.',
+                'La carte «&nbsp;Captation&nbsp;» de l’accueil est retirée, et la carte «&nbsp;Listes&nbsp;» reprend sa place. Pour photographier une production en classe, le bouton «&nbsp;Photographier une production&nbsp;» reste dans «&nbsp;Préparer&nbsp;».',
+                'Corrections&nbsp;: sous Firefox, l’ouverture d’un codex n’attend plus ta réponse à la demande de stockage. Dans le PDF de rétroaction, un ancien tampon sans phrase reprend celle du tampon fourni du même nom.'
+            ]
+        },
+        {
             // 1.284 (22 déc. 2026 : demandes n° 194 à 200, réunies à l'assemblage du 22 déc., Toronto)
             // Lignes 1 (PR 196), 2 (PR 194), 4 (PR 197) et 5 (PR 199) validées par Grégoire le 21 et le 22 déc. 2026.
             // Titre et lignes 3, 6 et 7 proposés par le fil « Assembler la version 1.284.0 », validés par Grégoire le 22 déc. 2026 à 6 h 56 (Toronto).
