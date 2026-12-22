@@ -58,7 +58,7 @@ Chaque fiche dit aussi ce que le skill **reçoit** (le résumé du maillon préc
 ## Questions à Grégoire avant le codage
 
 - **Q1, TRANCHÉE** (21 déc., 22 h 31) : « Ils sont des exemples perfectibles et je l'assume. » Ces textes partent tels quels ; une version suivante changera ensemble module, fixture et empreinte.
-- **Q2** : la case « Offrir » et l'étoile valent-elles pour l'appareil (préférence) ou pour le codex (suivent la sauvegarde) ? Recommandé : le codex.
+- **Q2, TRANCHÉE** (22 h 32) : case « Offrir » et étoile dans le CODEX (suivent la sauvegarde, tous les appareils).
 - **Q3** : une copie modifiée garde-t-elle un lien vers le skill fourni d'origine (pour dire « modifié à partir de … ») ? Recommandé : oui, en texte seulement.
 
 ## Preuves attendues
