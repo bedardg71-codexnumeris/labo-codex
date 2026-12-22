@@ -222,7 +222,7 @@ describe('étape 0 · P — la ligne du PDF, en français correct', () => {
         const win = { enoncesAlgo: chargerScript('js/evaluation-enonces.js').enoncesAlgo };
         chargerScript('js/synthese-retroaction-rendu.js', { echapperHtml }, win);
         const html = win.syntheseRetroactionRendu.rendreSyntheseHTML({
-            course: {}, artefact: { title: 'Copie fictive', corrected: '2026-10-21' }, student: { da: '1' },
+            course: {}, artefact: { title: 'Production fictive', corrected: '2026-10-21' }, student: { da: '1' },
             scale: [{ code: 'M', label: 'Maîtrisé', color: '#1565c0' }], overall: { code: 'M', label: 'Maîtrisé', color: '#1565c0' },
             trajectory: [], errors: [], tokens: [], objectives: [],
             criteria: [{ name: 'Critère fictif', code: 'M', weight: 20, comment: comment || '', algo: Object.assign({ mots: 400, ponderation: 20, sommePonderee: null }, algo) }]

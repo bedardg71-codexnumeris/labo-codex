@@ -226,7 +226,7 @@ async function abimerDansLeZip(blob, id) {
         for (let j = 0; j < debut.length; j++) if (u8[i + j] !== debut[j]) { ok = false; break; }
         if (ok) pos = i;
     }
-    if (pos < 0) throw new Error('copie introuvable dans le ZIP');
+    if (pos < 0) throw new Error('production introuvable dans le ZIP');
     u8[pos + 1000] ^= 0xFF;
     return new Blob([u8], { type: 'application/zip' });
 }
@@ -273,7 +273,7 @@ async function scenario(options = {}) {
     return { banc, db, bilan, avant, listeAvant, c4Avant };
 }
 
-describe('Lot A3 — faire revenir les copies d\'une archive vérifiée', () => {
+describe('Lot A3 — faire revenir les productions d\'une archive vérifiée', () => {
     it('(a) chaque cas donne ce qu\'il doit', async () => {
         const { bilan } = await scenario();
         expect(bilan.etat).toBe('fait');
@@ -288,7 +288,7 @@ describe('Lot A3 — faire revenir les copies d\'une archive vérifiée', () => 
         expect(bilan.fichesRemises).toBe(2);
     });
 
-    it('(b) les octets revenus sont ceux de l\'archive ; seuls r1 et r2 sont écrits ; la copie changée reste telle quelle', async () => {
+    it('(b) les octets revenus sont ceux de l\'archive ; seuls r1 et r2 sont écrits ; la production changée reste telle quelle', async () => {
         const { banc, c4Avant } = await scenario();
         expect(banc.magasin._ecritures.sort()).toEqual(['FT_r1', 'FT_r2']);
         for (const id of ['FT_r1', 'FT_r2']) expect(sha(await octetsDuMagasin(banc.magasin, id))).toBe(sha(COPIES[id]));
@@ -350,17 +350,17 @@ describe('Lot A3 — faire revenir les copies d\'une archive vérifiée', () => 
     it('(e) le bilan dit l\'archive abîmée EN TÊTE, puis les nombres, avec les mots provisoires', async () => {
         const { banc, bilan } = await scenario();
         const cr = banc.revenir.compteRendu(bilan);
-        expect(cr.titre).toBe('Copies revenues, archive abîmée');
+        expect(cr.titre).toBe('Productions revenues, archive abîmée');
         expect(cr.message.split('\n')).toEqual([
-            '1 copie de l\'archive est abîmée : elle n\'est pas revenue. Vérifie de nouveau cette archive.',
+            '1 production de l\'archive est abîmée : elle n\'est pas revenue. Vérifie de nouveau cette archive.',
             '',
-            '2 copies revenues',
-            '2 copies déjà là',
-            '1 copie changée depuis l\'archive, laissée telle quelle',
-            '1 copie sans fiche dans l\'application',
-            '1 copie d\'un·e étudiant·e supprimé·e'
+            '2 productions revenues',
+            '2 productions déjà là',
+            '1 production changée depuis l\'archive, laissée telle quelle',
+            '1 production sans fiche dans l\'application',
+            '1 production d\'un·e étudiant·e supprimé·e'
         ]);
-        expect(banc.revenir.MOTS.bilan.supprimes(2)).toBe('2 copies d\'étudiant·es supprimé·es');
+        expect(banc.revenir.MOTS.bilan.supprimes(2)).toBe('2 productions d\'étudiant·es supprimé·es');
     });
 });
 
@@ -370,14 +370,14 @@ describe('Lot A3 — faire revenir les copies d\'une archive vérifiée', () => 
 const muterRevenir = (de, vers) => ({ muter: { 'js/reserve-revenir.js': (s) => s.replace(de, vers) } });
 
 describe('Lot A3 — témoins (mutations démontrées rouges)', () => {
-    it('M1 — sans la recomparaison de l\'empreinte de l\'archive, la copie abîmée est écrite', async () => {
+    it('M1 — sans la recomparaison de l\'empreinte de l\'archive, la production abîmée est écrite', async () => {
         const { banc, bilan } = await scenario(muterRevenir(
             'if (empreinteArchive !== empreintes[nom]) { bilan.abimees.push(id); continue; }', ''));
         expect(bilan.abimees).toEqual([]);
         expect(banc.magasin._ecritures).toContain('FT_a7');
     });
 
-    it('M2 — le cas « empreinte différente » qui remplace : la copie changée est écrasée', async () => {
+    it('M2 — le cas « empreinte différente » qui remplace : la production changée est écrasée', async () => {
         const { banc, c4Avant } = await scenario(muterRevenir(
             'bilan.changees.push(id);',
             'bilan.changees.push(id); await window.travauxStockage.stockerBlob(id, new Blob([(await source.lireCopie(nom)).octets]), \'\', \'\');'));
@@ -385,13 +385,13 @@ describe('Lot A3 — témoins (mutations démontrées rouges)', () => {
         expect(sha(await octetsDuMagasin(banc.magasin, 'FT_c4'))).not.toBe(sha(c4Avant));
     });
 
-    it('M3 — sans la recomparaison de la copie du navigateur, la copie changée se dit « déjà là »', async () => {
+    it('M3 — sans la recomparaison de la production du navigateur, la production changée se dit « déjà là »', async () => {
         const { bilan } = await scenario(muterRevenir('if (empreinteIci === empreintes[nom]) {', 'if (true) {'));
         expect(bilan.changees).toEqual([]);
         expect(bilan.dejaLa).toContain('FT_c4');
     });
 
-    it('M4 — sans la garde des élèves supprimés, la copie de l\'élève supprimé revient', async () => {
+    it('M4 — sans la garde des élèves supprimés, la production de l\'élève supprimé revient', async () => {
         const { banc } = await scenario(muterRevenir('supprimes.has(String(fiche.etudiantDA))', 'false'));
         expect(banc.magasin._ecritures).toContain('FT_d5');
     });

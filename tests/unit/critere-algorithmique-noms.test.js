@@ -165,7 +165,7 @@ function lignePdf(algo) {
     const win = { enoncesAlgo: E() };
     chargerScript('js/synthese-retroaction-rendu.js', { echapperHtml: echapper }, win);
     const html = win.syntheseRetroactionRendu.rendreSyntheseHTML({
-        course: {}, artefact: { title: 'Copie fictive', corrected: '2026-10-22' }, student: { da: '1' },
+        course: {}, artefact: { title: 'Production fictive', corrected: '2026-10-22' }, student: { da: '1' },
         scale: [{ code: 'M', label: 'Maîtrisé', color: '#1565c0' }], overall: { code: 'M', label: 'Maîtrisé', color: '#1565c0' },
         trajectory: [], errors: [], tokens: [], objectives: [],
         criteria: [{ name: 'Critère fictif', code: 'M', weight: 20, comment: '', algo: Object.assign({ ponderation: 20, sommePonderee: null }, algo) }]

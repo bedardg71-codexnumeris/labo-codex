@@ -64,7 +64,7 @@ var TEXTES = {
     titre: 'Blocs de textes',
     but: 'Ces blocs servent à composer les phrases que ce critère écrit seul sur chaque production. Chaque bloc prend la valeur réelle de la production évaluée.',
     gestes: ['Clique dans une zone violette.', 'Touche un bloc : il se pose au curseur.'],
-    legende: 'Après la flèche : la valeur que le bloc prendrait sur la copie fictive.',
+    legende: 'Après la flèche : la valeur que le bloc prendrait sur la production fictive.',
     groupes: {
         posee: 'Ce que tu écris dans la grille',
         remplie: 'Ce qui se remplit quand tu évalues la production'

@@ -2546,7 +2546,7 @@ var MOTS_DES_ELEMENTS = {
     annotationsTravaux: ['annotation', 'annotations'],
     fichiersTravaux: ['production', 'productions'],
     corbeilleFichiers: ['production à la corbeille', 'productions à la corbeille'],
-    fichiersModelisation: ['copie de modélisation', 'copies de modélisation'],
+    fichiersModelisation: ['production de modélisation', 'productions de modélisation'],
     chronoEvaluations: ['durée d\'évaluation', 'durées d\'évaluation']   // #1186 : le mot de l'écran Rythme
 };
 
@@ -3190,7 +3190,7 @@ function _phrasesDeLaFusion(analyse, externe) {
         : 'Rien de neuf ne viendra de l\'autre codex sans question.'];
     if (entre.versLaCorbeille) fort.push('Iront à la corbeille, comme dans l\'autre codex : ' + entre.versLaCorbeille + '.');
     var fin = ['Rien n\'est effacé : ce qui n\'est qu\'ici est gardé.'];
-    if (analyse.auxArchives > 0) fin.push('Les copies aux archives ici ne sont pas reprises.');
+    if (analyse.auxArchives > 0) fin.push('Les productions aux archives ici ne sont pas reprises.');
     if (analyse.calculees.length > 0) fin.push('Les indices seront recalculés après la fusion.');
     return { fort: fort.join(' '), fin: fin.join(' ') };
 }
@@ -3661,8 +3661,8 @@ function _direCopiesEvalueesDepuis(nombre, mot) {
     if (!(nombre > 0)) return '';
     var suite = ' depuis ton dernier ' + (mot === 'fichier' ? 'fichier' : 'codex');
     return nombre === 1
-        ? '1 copie évaluée' + suite
-        : nombre + ' copies évaluées' + suite;
+        ? '1 production évaluée' + suite
+        : nombre + ' productions évaluées' + suite;
 }
 
 /**
@@ -4643,7 +4643,7 @@ function _direLaFinDeLaFusion(nomExterne, analyse, externe, choix, statsTravaux,
         lignes.push(statsTravaux.erreurs.length + ' fichier(s) de production non reçu(s) : leur production est dite « manquante ».');
     }
     if (analyse.auxArchives > 0) {
-        lignes.push('Les copies aux archives ici n\'ont pas été reprises de l\'autre codex.');
+        lignes.push('Les productions aux archives ici n\'ont pas été reprises de l\'autre codex.');
     }
     lignes.push('');
     lignes.push((recalcule ? 'Les indices ont été recalculés. ' : '') + 'Pense à mettre à jour le codex pour y garder la fusion.');

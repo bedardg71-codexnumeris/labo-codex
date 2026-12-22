@@ -3523,7 +3523,7 @@ function _calculsPourLesPhrases(r) {
                     <li class="calc-perso-item" data-calcul-phrases="${esc(c.id)}">
                         <strong class="calc-nom">${esc(c.nom)}</strong>
                         <div class="calc-formule calc-formule--ligne" aria-label="Le calcul, en blocs">${pastilles}</div>
-                        <p class="calc-legende">Sur la copie fictive, il vaudrait <span data-calcul-phrases-valeur="${esc(c.id)}"></span>. Il est dans la palette et dans le menu « Selon » des tables.</p>${gestes}
+                        <p class="calc-legende">Sur la production fictive, il vaudrait <span data-calcul-phrases-valeur="${esc(c.id)}"></span>. Il est dans la palette et dans le menu « Selon » des tables.</p>${gestes}
                     </li>`;
     }).join('');
     return `
@@ -3563,7 +3563,7 @@ function _carteCalculNote(r, m) {
                     <div class="calc-carte" data-actif>${tete}${reglages}
                         <p class="calc-legende">Le calcul, en blocs :</p>
                         <div class="calc-formule" aria-label="Le calcul, en blocs"><span class="calc-op">Note =</span> ${_pastillesDuCalcul(r)}</div>
-                        <p class="calc-copie" data-calcul-copie><span class="calc-legende">Sur la copie fictive : </span><span data-calcul-copie-texte></span></p>${_casZeroDuCalcul(r)}${gestes}
+                        <p class="calc-copie" data-calcul-copie><span class="calc-legende">Sur la production fictive : </span><span data-calcul-copie-texte></span></p>${_casZeroDuCalcul(r)}${gestes}
                     </div>`;
 }
 

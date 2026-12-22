@@ -6,8 +6,9 @@
  * la pièce À TRAVERS cette retouche : chaque paire est un passage de la pièce (avant) et ce qu’il est devenu dans
  * l’application (après). Une paire absente d’une pièce n’y change rien.
  *
- * Ce que le lot a laissé tel quel (duplicata, cas douteux) n’a pas de paire : la pièce et le code y disent encore
- * « copie », et les bancs continuent de l’exiger.
+ * Ce que le lot a laissé tel quel (duplicata) n’a pas de paire : la pièce et le code y disent encore « copie »,
+ * et les bancs continuent de l’exiger. Les cas douteux du premier passage ont été tranchés le 22 déc. (relecture
+ * de la PR 194) : leurs paires sont à la fin de la liste.
  */
 export const PAIRES_COPIE_PRODUCTION = Object.freeze([
     [
@@ -233,6 +234,34 @@ export const PAIRES_COPIE_PRODUCTION = Object.freeze([
     [
         "un brouillon, une copie «",
         "un brouillon, une production «"
+    ],
+    [
+        "Seules comptent les copies évaluées et verrouillées",
+        "Seules comptent les évaluations verrouillées"
+    ],
+    [
+        "Parmi les productions dont la copie compte,",
+        "Parmi les productions qui comptent,"
+    ],
+    [
+        "sur une copie verrouillée que le calcul",
+        "sur une évaluation verrouillée que le calcul"
+    ],
+    [
+        "coche ce que tu trouves dans ta copie.",
+        "coche ce que tu trouves dans ta production."
+    ],
+    [
+        "posée par l'exemple, sans copie :",
+        "posée par l'exemple, sans fichier :"
+    ],
+    [
+        "ce modèle reçoit les copies de la production",
+        "ce modèle reçoit ce qui est remis pour la production"
+    ],
+    [
+        "Parmi les **productions** dont la copie compte,",
+        "Parmi les **productions** qui comptent,"
     ]
 ]);
 

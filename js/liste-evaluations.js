@@ -711,7 +711,7 @@ function genererRecapReassignationHTML(recap, nomCible) {
         });
     }
     if (recap.dejaSurCible.length) {
-        html += '<div class="reassigner-recap-bloc"><p>' + pl(recap.dejaSurCible.length, 'copie déjà sur la cible, laissée telle quelle', 'copies déjà sur la cible, laissées telles quelles') + '.</p></div>';
+        html += '<div class="reassigner-recap-bloc"><p>' + pl(recap.dejaSurCible.length, 'fichier déjà sur la cible, laissé tel quel', 'fichiers déjà sur la cible, laissés tels quels') + '.</p></div>';
     }
     if (recap.ambigus.length) {
         html += '<div class="reassigner-recap-bloc reassigner-recap-conflit"><p><strong>' + pl(recap.ambigus.length, 'production non déplacée', 'productions non déplacées') +
@@ -728,7 +728,7 @@ function reassignerSelectionEval() {
     const ids = obtenirSelectionEval();
     if (ids.length === 0) return;
     if (typeof travauxUI === 'undefined' || typeof travauxUI.mesurerReassignation !== 'function' || typeof travauxUI.ecrireReassignation !== 'function') {
-        notifications.erreur('Réassignation impossible', 'Le module des copies n’est pas chargé.');
+        notifications.erreur('Réassignation impossible', 'Le module des travaux n’est pas chargé.');
         return;
     }
     const productions = obtenirDonneesSelonMode('productions') || [];
@@ -882,7 +882,7 @@ function genererRecapCorbeilleHTML(recap) {
             '</strong> : leur évaluation et leur note restent dans la liste, sans fichier lié.</p>' + noms(recap.evaluees) + '</div>';
     }
     if (recap.reprises.length) {
-        html += '<div class="reassigner-recap-bloc reassigner-recap-conflit"><p><strong>' + pl(recap.reprises.length, 'copie liée', 'copies liées') +
+        html += '<div class="reassigner-recap-bloc reassigner-recap-conflit"><p><strong>' + pl(recap.reprises.length, 'production liée', 'productions liées') +
             ' à une reprise.</strong> Mettre le fichier à la corbeille ne retire ni la reprise ni le statut « remplacée » de l’évaluation d’origine.</p>' +
             noms(recap.reprises) + '</div>';
     }
@@ -920,7 +920,7 @@ function mettreSelectionALaCorbeille() {
     });
     const n = recap.aDeplacer.length;
     if (n === 0) return;
-    const copies = n > 1 ? n + ' copies' : 'une copie';
+    const copies = n > 1 ? n + ' productions' : 'une production';
 
     const existante = document.getElementById('corbeille-selection-overlay');
     if (existante) existante.remove();
@@ -2061,7 +2061,7 @@ function ouvrirProprieteFichier(fichierId) {
         if (nouvelleProd !== (fichier.productionId || '')) association.productionId = nouvelleProd;
         if (Object.keys(association).length > 0) {
             if (typeof travauxUI === 'undefined' || typeof travauxUI.reassignerCopie !== 'function') {
-                notifications.erreur('Réassignation impossible', 'Le module des copies n’est pas chargé.');
+                notifications.erreur('Réassignation impossible', 'Le module des travaux n’est pas chargé.');
                 return;
             }
             var reassigne = await travauxUI.reassignerCopie(fichierId, association);

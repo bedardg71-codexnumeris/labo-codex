@@ -10583,7 +10583,7 @@ const PACK_DEMARRAGE = {
                     {
                       "id": "SEA_DEMO_LOUTRE_1",
                       "date": "2025-09-08",
-                      "description": "Première rencontre : portrait de l'élève, copie diagnostique de 400 mots relevée.",
+                      "description": "Première rencontre : portrait de l'élève, production diagnostique de 400 mots relevée.",
                       "interventionId": null,
                       "horodatage": "2025-09-08T15:00:00.000Z"
                     },
@@ -10618,7 +10618,7 @@ const PACK_DEMARRAGE = {
                     {
                       "id": "SEA_DEMO_LOUTRE_6",
                       "date": "2025-11-03",
-                      "description": "Copie de fin d'étape relevée ; l'élève relit seule avec sa liste de vérification.",
+                      "description": "Production de fin d'étape relevée ; l'élève relit seule avec sa liste de vérification.",
                       "interventionId": "INT_DEMO_LOUTRE_ACC",
                       "horodatage": "2025-11-03T15:00:00.000Z"
                     }
@@ -11297,7 +11297,7 @@ const PACK_DEMARRAGE = {
                   "nombre": 2
                 }
               ],
-              "remarque": "Copie diagnostique.",
+              "remarque": "Production diagnostique.",
               "horodatage": "2025-09-08T16:30:00.000Z",
               "annulation": null
             },
@@ -11352,7 +11352,7 @@ const PACK_DEMARRAGE = {
                   "nombre": 1
                 }
               ],
-              "remarque": "Copie de fin d'étape.",
+              "remarque": "Production de fin d'étape.",
               "horodatage": "2025-11-03T16:30:00.000Z",
               "annulation": null
             },

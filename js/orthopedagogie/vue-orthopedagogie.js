@@ -206,7 +206,7 @@
         // dans plans de travail/TEXTES-2026-12-10-ortho-lot-4-codes-sur-copie.md (T201 à T212 : les refus, dossiers-service.js).
         sousCodes: 'Codes',                                                                          // T213
         titreCodes: 'Grille de codes',                                                               // T214
-        introCodes: 'Les codes que tu poses sur une copie, chacun avec son nom. Une erreur de langue entre dans le rapport erreurs-mots ; un processus observé est compté à part. La famille est facultative : elle regroupe des codes dans le diagnostic. Aucun code ne devient une note.',   // T215, récrit le 20 déc. 2026 (deux types de codes)
+        introCodes: 'Les codes que tu poses sur une production, chacun avec son nom. Une erreur de langue entre dans le rapport erreurs-mots ; un processus observé est compté à part. La famille est facultative : elle regroupe des codes dans le diagnostic. Aucun code ne devient une note.',   // T215, récrit le 20 déc. 2026 (deux types de codes)
         aucunCode: 'Aucun code pour l\'instant. Ajoute le premier.',                                  // T216
         champCodeCopie: 'Code',                                                                      // T217
         champNomCode: 'Nom',                                                                         // T218
@@ -216,23 +216,23 @@
         champSeuil: 'Seuil du diagnostic',                                                           // T222
         seuilAvant: '1 erreur aux',                                                                  // T223
         seuilApres: 'mots',                                                                          // T224
-        aideSeuil: '30 mots d\'office, comme à l\'épreuve uniforme de français. Il se lit à côté du rapport de chaque copie.',   // T225
+        aideSeuil: '30 mots d\'office, comme à l\'épreuve uniforme de français. Il se lit à côté du rapport de chaque production.',   // T225
         boutonCodes: 'Enregistrer la grille',                                                        // T226
         faitCodes: 'Grille de codes enregistrée.',                                                   // T227
         // Le relevé d'une copie, dans le dossier
-        titreReleves: 'Copies relevées',                                                             // T228
-        aucunReleve: 'Aucune copie relevée pour l\'instant.',                                         // T229
-        releverCopie: 'Relever une copie',                                                           // T230
-        titreReleve: 'Relever les codes d\'une copie',                                                // T231
-        champMots: 'Nombre de mots de la copie',                                                     // T232
+        titreReleves: 'Productions relevées',                                                             // T228
+        aucunReleve: 'Aucune production relevée pour l\'instant.',                                         // T229
+        releverCopie: 'Relever une production',                                                           // T230
+        titreReleve: 'Relever les codes d\'une production',                                                // T231
+        champMots: 'Nombre de mots de la production',                                                     // T232
         champSeanceReleve: 'Séance',                                                                 // T233
         aucuneSeanceReleve: 'Aucune séance',                                                         // T234
         champComptes: 'Combien de fois chaque code',                                                 // T235
         champRemarqueReleve: 'Remarque (facultative)',                                               // T236
         boutonReleve: 'Enregistrer le relevé',                                                       // T237
-        sansCodesReleve: 'Ta grille de codes est vide. Monte-la d\'abord, puis reviens relever la copie.',   // T238
+        sansCodesReleve: 'Ta grille de codes est vide. Monte-la d\'abord, puis reviens relever la production.',   // T238
         allerCodes: 'Monter ma grille de codes',                                                     // T239
-        faitReleve: 'Copie relevée.',                                                                // T240
+        faitReleve: 'Production relevée.',                                                                // T240
         faitAnnulationReleve: 'Relevé annulé. Il reste au dossier, barré.',                          // T241
         // Le diagnostic : le rapport erreurs-mots, jamais une note. L'arrondi est à l'unité (à confirmer par Grégoire).
         unErreurAux: (motsParErreur) => { const n = Math.round(motsParErreur); return n <= 1 ? '1 erreur par mot' : `1 erreur aux ${n} mots`; },   // T242

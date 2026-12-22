@@ -33,7 +33,7 @@ const ASSISTANCE = lire('js/assistance.js');
 const CONSIGNE = versProduction(lire('plans de travail/CONSIGNE-LOT-2026-11-18-je-regarde-evaluer.md'));
 const CONSIGNE_13 = lire('plans de travail/CONSIGNE-LOT-2026-11-13-deux-temps-modeles.md');
 const CARTOUCHE = lire('plans de travail/materiel-evaluer/cartouche-strategies-de-lecture.txt');
-const AUTOEVALUATION = lire('plans de travail/materiel-evaluer/grille-autoevaluation-strategies-de-lecture.txt');
+const AUTOEVALUATION = versProduction(lire('plans de travail/materiel-evaluer/grille-autoevaluation-strategies-de-lecture.txt'));   // ↻ 22 déc. 2026 : le parcours dit « dans ta production » ; le fichier daté reste tel quel
 
 // Le fichier, chargé hors du navigateur : ce qu'il enregistre au panneau et ce qu'il expose aux bancs.
 const definitions = {};

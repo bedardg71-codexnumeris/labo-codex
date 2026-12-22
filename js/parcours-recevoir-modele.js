@@ -74,7 +74,7 @@
     var TEXTES = {
         objectif: "de décrire le chemin d'une production dans l'application, de sa remise à la rétroaction que tu rends",
         // PROPOSÉ (le panneau, le préalable manquant) : inchangé depuis le 17 nov.
-        refus: "Commence par la Modélisation d'« Évaluer une première production » : ce modèle reçoit les copies de la production qu'on y crée.",
+        refus: "Commence par la Modélisation d'« Évaluer une première production » : ce modèle reçoit ce qui est remis pour la production qu'on y crée.",
         // PROPOSÉ : inchangé depuis le 17 nov.
         choisirLeGroupe: "Choisis le deuxième groupe dans l'en-tête (ce modèle se joue sur lui)",
         etape1: {
@@ -131,7 +131,7 @@
             lieuSuite: ": c'est là que tu vois où en est chaque production de ton groupe.",
             lignes: [
                 "Loutre Enjouée, Tapir Doux et Antilope Vaillante : « Importé ». Leur production attend d'être annotée et évaluée",
-                "Les sept autres étudiant·es ont déjà leur évaluation, posée par l'exemple, sans copie : l'export, à la fin, portera ainsi sur une classe entière"
+                "Les sept autres étudiant·es ont déjà leur évaluation, posée par l'exemple, sans fichier : l'export, à la fin, portera ainsi sur une classe entière"
             ],
             consignes: ["Sur la ligne de Loutre Enjouée, touche « Actions › Annoter »"],
             pasLaBonneCopie: "Ce modèle travaille la production de Loutre Enjouée : reviens à la Liste et ouvre la sienne."

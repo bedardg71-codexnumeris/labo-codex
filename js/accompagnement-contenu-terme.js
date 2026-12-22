@@ -248,7 +248,7 @@ const GLOSSAIRE = {
         terme: 'Tampon / Estampe',
         categorie: 'Travaux',
         etape: 'croisement',
-        definition: 'Marques visuelles que tu apposes sur les productions importées pour annoter le travail de l\'étudiant·e. Ils permettent d\'identifier des éléments précis (erreurs, réussites, points d\'attention) directement sur le document, comme tu le ferais avec un stylo sur une copie papier.',
+        definition: 'Marques visuelles que tu apposes sur les productions importées pour annoter le travail de l\'étudiant·e. Ils permettent d\'identifier des éléments précis (erreurs, réussites, points d\'attention) directement sur le document, comme tu le ferais avec un stylo sur papier.',
         voir: 'Évaluation › Annoter'
     },
 
@@ -611,7 +611,7 @@ const GLOSSAIRE = {
         terme: 'Verrouillage',
         categorie: 'Évaluations',
         etape: 'croisement',
-        definition: 'Une copie évaluée ne compte dans la note qu’une fois verrouillée : « Verrouiller », en haut de Paramètres et de la palette Annotation. Verrouillée, elle montre la note remise ; pour la corriger, déverrouille-la. Une copie « Non verrouillée » ne compte pas encore. Dans la saisie des présences, « Verrouiller la saisie » fige une séance.',
+        definition: 'Une évaluation ne compte dans la note qu’une fois verrouillée : « Verrouiller », en haut de Paramètres et de la palette Annotation. Verrouillée, elle montre la note remise ; pour la corriger, déverrouille-la. Une évaluation « Non verrouillée » ne compte pas encore. Dans la saisie des présences, « Verrouiller la saisie » fige une séance.',
         voir: 'Évaluation › Annoter · Suivi › Présences'
     },
 
@@ -648,7 +648,7 @@ const GLOSSAIRE = {
         terme: 'Archive (d’un groupe-cours ou d’un trimestre)',
         categorie: 'Données',
         etape: 'interface',
-        definition: 'Un fichier, hors de l’application, qui garde un groupe-cours ou un trimestre clos : « Archiver… », dans le menu Codex, pour un groupe-cours ; ⋮ › « Archiver le trimestre… », dans la bibliothèque des trimestres, pour un trimestre clos. Une fois l’archive vérifiée, ce qu’elle garde peut quitter l’application (« Archiver les copies… », « Renvoyer aux archives… »), puis revenir par « Faire revenir ».',
+        definition: 'Un fichier, hors de l’application, qui garde un groupe-cours ou un trimestre clos : « Archiver… », dans le menu Codex, pour un groupe-cours ; ⋮ › « Archiver le trimestre… », dans la bibliothèque des trimestres, pour un trimestre clos. Une fois l’archive vérifiée, ce qu’elle garde peut quitter l’application (« Archiver les productions… », « Renvoyer aux archives… »), puis revenir par « Faire revenir ».',
         voir: 'Réglages › Données'
     },
 
@@ -657,7 +657,7 @@ const GLOSSAIRE = {
         terme: 'Faire revenir',
         categorie: 'Données',
         etape: 'interface',
-        definition: 'Ramener dans l’application ce qu’une archive vérifiée garde. Pour l’archive d’un groupe-cours, ses copies reviennent sous leurs fiches ; rien n’est remplacé ni effacé. Un trimestre renvoyé aux archives revient tel qu’il a été archivé, clos ; les autres trimestres, les cours et les réglages ne sont pas touchés.',
+        definition: 'Ramener dans l’application ce qu’une archive vérifiée garde. Pour l’archive d’un groupe-cours, ses productions reviennent sous leurs fiches ; rien n’est remplacé ni effacé. Un trimestre renvoyé aux archives revient tel qu’il a été archivé, clos ; les autres trimestres, les cours et les réglages ne sont pas touchés.',
         voir: 'Réglages › Données'
     },
 

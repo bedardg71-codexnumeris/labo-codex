@@ -1064,8 +1064,8 @@
             <div class="travaux-zero-state">
                 <h3>Prépare et importe les productions de tes étudiant·es</h3>
                 <p class="texte-muted">
-                    Dépose les copies numérisées (PDF ou images) : le processus les optimise,
-                    regroupe les pages d'une même copie et les associe à une production, prêtes à annoter.
+                    Dépose les fichiers numérisés (PDF ou images) : le processus les optimise,
+                    réunit les pages d'un·e même étudiant·e et les associe à une production, prêts à annoter.
                 </p>
             </div>` : '';
 
@@ -1407,7 +1407,7 @@
                                 <button class="actions-item" id="travaux-btn-annoter" data-action="travauxUI.basculerMode" data-param="annoter">Annoter</button>
                                 <button class="actions-item actions-item-vert" id="travaux-btn-evaluer" data-action="travauxUI.basculerMode" data-param="evaluer">Évaluer</button>
                                 <!-- #1229 (4 nov. 2026) : une seconde copie, en lecture seule, à côté de celle qu'on annote. -->
-                                <button class="actions-item" id="travaux-btn-reference" data-action="travauxReference.ouvrir">Copie de référence</button>
+                                <button class="actions-item" id="travaux-btn-reference" data-action="travauxReference.ouvrir">Production de référence</button>
                                 <div class="actions-separateur"></div>
                                 <button class="actions-item" id="travaux-btn-editer" data-action="editerFichierDepuisEvaluation">Modifier</button>
                                 <!-- Re-importer : opération sur fichier, disponible dans Exporter les travaux -->
@@ -2501,7 +2501,7 @@
                 <div class="pipeline-autocomplete-liste u-hide" id="pipeline-autocomplete-${idx}"></div>
             </div>`;
             colCentre += `<div class="pipeline-champ">
-                <label>${nbFichiersCopie > 1 ? 'Production de cette copie' : 'Production de ce fichier'}</label>
+                <label>Production de ce fichier</label>
                 <select class="controle-form pipeline-select-petit" data-on-change="travauxUI.changerProductionPipeline" data-param="${idx}">
                     <option value="">—</option>
                     ${productions.map(p => `<option value="${echapperHtml(p.id)}" ${f.productionId === p.id && !f.estReprise ? 'selected' : ''}>${echapperHtml(p.titre || p.nom || p.id)}</option>`).join('')}
@@ -4815,7 +4815,7 @@
         const listeCopies = listerCopiesAImporter(queue);
         const phraseImport = listeCopies.length === nbFichiers
             ? `<p>${nbFichiers} fichier(s) seront importés ${msgGroupe} et ${msgProduction}.</p>`
-            : `<p>${listeCopies.length} copie(s) seront créées ${msgGroupe}, à partir de ${nbFichiers} fichiers :</p>`
+            : `<p>${listeCopies.length} production(s) reçue(s) seront créées ${msgGroupe}, à partir de ${nbFichiers} fichiers :</p>`
                 + '<ul class="pipeline-confirmation-copies">' + listeCopies.map(c => '<li>' + c + '</li>').join('') + '</ul>';
         afficherModalePipeline('Confirmer l\u2019import',
             bandeauAutreGC + bandeauSansDA + bandeauDAInconnu + bandeauDoublons + `${phraseImport}
@@ -4991,7 +4991,7 @@
         if (bilanJetons.rattaches.length > 0) details.push(bilanJetons.rattaches.length + ' fichier(s) rattaché(s) à une reprise déjà accordée');
         // 6 bis — dit dans le toast vert, avec le bilan de l'import. (Avant #1224,
         // un toast à part était recouvert aussitôt par celui-ci ; ils s'empilent désormais.)
-        if (bilanJetons.originaux.length > 0) details.push('aucune évaluation à reprendre, la copie devient l\u2019original pour : ' + bilanJetons.originaux.join(', '));
+        if (bilanJetons.originaux.length > 0) details.push('aucune évaluation à reprendre, la production devient l\u2019originale pour : ' + bilanJetons.originaux.join(', '));
         notifications.succes(msg, details.join(' — '));
     }
 

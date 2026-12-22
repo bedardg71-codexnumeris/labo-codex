@@ -1,6 +1,7 @@
 {
   "fichiers": [
     "js/accompagnement-contenu-hover.js",
+    "js/accompagnement-contenu-popup.js",
     "js/accompagnement-contenu-terme.js",
     "js/accueil-aujourdhui.js",
     "js/accueil.js",
@@ -16,6 +17,7 @@
     "js/evaluation-formules.js",
     "js/evaluation-projection.js",
     "js/evaluation-sauvegarde.js",
+    "js/evaluation.js",
     "js/export-pdf.js",
     "js/grilles.js",
     "js/guides-pedagogiques.js",
@@ -23,14 +25,27 @@
     "js/materiel-dissection-lecture.js",
     "js/materiel-dissection.js",
     "js/materiel.js",
+    "js/miroir-algo.js",
     "js/modal-backup-reminder.js",
     "js/observation-criteres.js",
+    "js/orthopedagogie/dossiers-service.js",
+    "js/orthopedagogie/vue-orthopedagogie.js",
+    "js/pack-demo-10.js",
     "js/palette-algo.js",
     "js/parcours-evaluer.js",
     "js/parcours-recevoir-modele.js",
     "js/pratiques/construction-attributs.js",
     "js/profil-etudiant-calculs.js",
     "js/profil-forces-defis.js",
+    "js/reserve-copies.js",
+    "js/reserve-emprunter.js",
+    "js/reserve-ouvrir.js",
+    "js/reserve-reglages.js",
+    "js/reserve-renvoyer.js",
+    "js/reserve-revenir.js",
+    "js/reserve-trimestre.js",
+    "js/reserve-verifier.js",
+    "js/reserve.js",
     "js/rythme.js",
     "js/synthese-retroaction-rendu.js",
     "js/tableau-bord-apercu.js",
@@ -42,10 +57,12 @@
     "js/travaux-export-pdf.js",
     "js/travaux-import.js",
     "js/travaux-outils.js",
+    "js/travaux-reference.js",
     "js/travaux-stockage.js",
     "js/travaux-ui.js",
     "js/travaux-visionneuse.js",
     "js/trimestre-v2-etudiants.js",
+    "js/trimestres.js",
     "js/wizard-pratique-v2.js",
     "index.html"
   ],
@@ -133,109 +150,24 @@
       "r ton propre calcul » sur une copie du calcul choisi ; l'original",
       "rder dans ma bibliothèque → » copie un élément de ce trimestre da",
       "ur une cartouche) en fait une copie que tu adaptes, et l'attribut"
+    ],
+    "js/reserve-ouvrir.js": [
+      "copie(s) en double",
+      "ence(s) rebranchée(s) sur les copies",
+      "— copie"
+    ],
+    "js/reserve-trimestre.js": [
+      "Déposer une copie complète de ce trimestre hors"
+    ],
+    "js/reserve.js": [
+      "Copie mise de côté incomplète :"
+    ],
+    "js/accompagnement-contenu-popup.js": [
+      "e-le d'abord, puis choisis ta copie.",
+      "er pour créer ma grille ». Ta copie porte la ligne « Inspiré de G"
     ]
   },
-  "douteux": {
-    "js/accompagnement-contenu-hover.js": [
-      "r » relit l’archive copie par copie ; une archive vérifiée offre",
-      "uction reprise, la note de la copie d'origine remplace celle de l",
-      "« Vérifier » relit l’archive copie par copie ; une archive vérif"
-    ],
-    "js/accompagnement-contenu-terme.js": [
-      "Une copie évaluée ne compte dans la not",
-      "ferais avec un stylo sur une copie papier.",
-      "l’application (« Archiver les copies… », « Renvoyer aux archives…",
-      "orriger, déverrouille-la. Une copie « Non verrouillée » ne compte",
-      "rchive d’un groupe-cours, ses copies reviennent sous leurs fiches"
-    ],
-    "js/atelier-algo.js": [
-      "Aucune copie fictive n’atteindrait ce cas.",
-      "Aucune copie n’atteindrait ce palier avec",
-      "Copie fictive",
-      "Copie réglée :",
-      "Copie réglée : aucun code.",
-      "Copie réglée : les codes",
-      "Copie réglée : trois fois le code",
-      "Copie réglée sur le palier «",
-      "Copies de référence",
-      "cas de la copie fictive",
-      "cas de la copie fictive"
-    ],
-    "js/codex.js": [
-      "1 copie évaluée",
-      "Les copies aux archives ici n'ont pas ét",
-      "Les copies aux archives ici ne sont pas",
-      "copie de modélisation",
-      "copies de modélisation",
-      "copies évaluées"
-    ],
-    "js/composeur-calcul.js": [
-      ": tu poses les données de la copie, tes nombres et les opération",
-      "Sur la copie fictive :",
-      "s. Le résultat se voit sur la copie fictive pendant que tu écris."
-    ],
-    "js/demo-activation.js": [
-      "Retirer la copie",
-      "Retirer la copie importée dans la démo ?",
-      "Retirer les copies",
-      "Retirer les copies",
-      "Tes vraies copies et tes données ne sont pas to",
-      "copies importées dans la démo ?"
-    ],
-    "js/evaluation-sauvegarde.js": [
-      "Une copie « Incomplet ; travail en cour",
-      "coche la case pour évaluer la copie terminée."
-    ],
-    "js/grilles.js": [
-      "n class=\"calc-legende\">Sur la copie fictive : </span><span data-c",
-      "p class=\"calc-legende\">Sur la copie fictive, il vaudrait <span da"
-    ],
-    "js/liste-evaluations.js": [
-      "Le module des copies n’est pas chargé.",
-      "Le module des copies n’est pas chargé.",
-      "copie déjà sur la cible, laissée te",
-      "copie liée",
-      "copies",
-      "copies déjà sur la cible, laissées t",
-      "copies liées",
-      "une copie"
-    ],
-    "js/palette-algo.js": [
-      "que le bloc prendrait sur la copie fictive."
-    ],
-    "js/parcours-evaluer.js": [
-      "che ce que tu trouves dans ta copie. Le seuil de réussite corresp"
-    ],
-    "js/parcours-recevoir-modele.js": [
-      "on, posée par l'exemple, sans copie : l'export, à la fin, portera",
-      "tion » : ce modèle reçoit les copies de la production qu'on y crée"
-    ],
-    "js/travaux-ui.js": [
-      "Production de cette copie",
-      "ass=\"texte-muted\"> Dépose les copies numérisées (PDF ou images) :",
-      "copie(s) seront créées",
-      "ion=\"travauxReference.ouvrir\">Copie de référence</button> <div cl",
-      "ne évaluation à reprendre, la copie devient l’original pour :",
-      "regroupe les pages d'une même copie et les associe à une producti"
-    ],
-    "index.html": [
-      "&nbsp;Paramètres&nbsp;», sans copie), met de côté une production",
-      "100 = 86. Seules comptent les copies évaluées et verrouillées&nbsp",
-      "Parmi les productions dont la copie compte, ta pratique en retien",
-      "bsp;».</p> <p>Verrouillée, la copie montre la note remise, et la",
-      "chable.</li> <li><strong>Sans copie</strong> (une évaluation ouve",
-      "es sous le résultat ; sur une copie verrouillée que le calcul act",
-      "ie n'a pas d'évaluation. Sans copie, il est en haut du panneau «&",
-      "n critère porte un niveau, la copie se dit «&nbsp;Évalué&nbsp;» i",
-      "n jeton :&nbsp;»)&nbsp;; sans copie, dans le panneau «&nbsp;Param",
-      "nbsp;Évalué&nbsp;»&nbsp;; une copie «&nbsp;Non verrouillée&nbsp;»",
-      "outon reste caché tant que la copie n'a pas d'évaluation. Sans co",
-      "rangée n'offre que ce que la copie permet&nbsp;: «&nbsp;Évaluer&",
-      "ta responsabilité&nbsp;; les copies de travaux que tu ramènes à l",
-      "tirer les copies » efface les copies importées.</p> <p >Pour en so",
-      "évaluations, et « Retirer les copies » efface les copies importées"
-    ]
-  },
+  "douteux": {},
   "technique": {
     "js/codex.js": [
       "avertissement des copies manquantes",
@@ -253,6 +185,9 @@
       "9 (4 nov. 2026) : une seconde copie, en lecture seule, à côté de",
       "il prenait de la place sur la copie. --> <div id=\"travaux-chrono-",
       "», lot 3 (20 déc. 2026) : les copies d'une production vers un autr"
+    ],
+    "js/trimestres.js": [
+      "tracesApprentissage.copies : une entrée par évaluation,"
     ]
   }
 }

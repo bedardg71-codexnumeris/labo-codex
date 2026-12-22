@@ -102,7 +102,7 @@ function monter({ demo = true, importEnCours = false, reponse = true, initial = 
 const ids = (db, cle, champ = 'id') => (db._map.get(cle) || []).map((e) => e[champ]);
 
 describe('T3 · le retrait, par identité', () => {
-    it('(a) passe à blanc : N = 2 (copie et corbeille du démo), le fichier partagé exclu ; rien n\'est écrit', async () => {
+    it('(a) passe à blanc : N = 2 (production et corbeille du démo), le fichier partagé exclu ; rien n\'est écrit', async () => {
         const { w, db, blobs } = monter();
         const plan = await w.planDuRetraitDesCopiesDuDemo();
         expect(plan.copies).toBe(2);
@@ -111,7 +111,7 @@ describe('T3 · le retrait, par identité', () => {
         expect(blobs.size).toBe(4);
     });
 
-    it('(a) le retrait emporte les copies du démo ; la réelle et le fichier partagé survivent ; rien d\'autre ne bouge', async () => {
+    it('(a) le retrait emporte les productions du démo ; la réelle et le fichier partagé survivent ; rien d\'autre ne bouge', async () => {
         const { w, db, blobs } = monter();
         expect(await w.retirerCopiesDuDemo()).toEqual({ copies: 2, fichiers: 2 });
         expect([...blobs].sort()).toEqual(['FT_commun', 'FT_reel_1']);
@@ -142,10 +142,10 @@ describe('T3 · le retrait, par identité', () => {
 });
 
 describe('T3 · le bouton du bandeau et sa confirmation', () => {
-    it('(c) en démo : visible, « Retirer les copies (2) »', async () => {
+    it('(c) en démo : visible, « Retirer les productions importées (2) »', async () => {
         const { w, bouton } = monter();
         await w.majBoutonRetirerCopiesDemo();
-        expect(bouton.textContent).toBe('Retirer les copies (2)');
+        expect(bouton.textContent).toBe('Retirer les productions importées (2)');
         expect(bouton.classList.contains('u-hide')).toBe(false);
     });
 
@@ -154,9 +154,9 @@ describe('T3 · le bouton du bandeau et sa confirmation', () => {
         initial.demo_corbeilleFichiers = [];
         const { w, bouton, dialogues } = monter({ initial, reponse: false });
         await w.majBoutonRetirerCopiesDemo();
-        expect(bouton.textContent).toBe('Retirer la copie (1)');
+        expect(bouton.textContent).toBe('Retirer la production importée (1)');
         await w.actionRetirerCopiesDuDemo();
-        expect(dialogues[0].message).toBe('Retirer la copie importée dans la démo ? Tes vraies copies et tes données ne sont pas touchées. Pour la retrouver, il faudra l\'importer de nouveau.');
+        expect(dialogues[0].message).toBe('Retirer la production importée dans la démo ? Les productions de tes vrais groupes et tes données ne sont pas touchées. Pour la retrouver, il faudra l\'importer de nouveau.');
     });
 
     it('(b) hors démo, et pendant un import : caché', async () => {
@@ -172,8 +172,8 @@ describe('T3 · le bouton du bandeau et sa confirmation', () => {
         const { w, db, blobs, dialogues } = monter({ reponse: false });
         await w.actionRetirerCopiesDuDemo();
         expect(dialogues).toEqual([{
-            titre: 'Retirer les copies',
-            message: 'Retirer les 2 copies importées dans la démo ? Tes vraies copies et tes données ne sont pas touchées. Pour les retrouver, il faudra les importer de nouveau.',
+            titre: 'Retirer les productions importées',
+            message: 'Retirer les 2 productions importées dans la démo ? Les productions de tes vrais groupes et tes données ne sont pas touchées. Pour les retrouver, il faudra les importer de nouveau.',
             texteAnnuler: 'Annuler',
             texteConfirmer: 'Retirer',
             variante: 'danger'
@@ -182,7 +182,7 @@ describe('T3 · le bouton du bandeau et sa confirmation', () => {
         expect(blobs.size).toBe(4);
     });
 
-    it('(c) « Retirer » : les copies du démo partent, le bouton se cache', async () => {
+    it('(c) « Retirer » : les productions du démo partent, le bouton se cache', async () => {
         const { w, blobs, bouton } = monter({ reponse: true });
         await w.majBoutonRetirerCopiesDemo();
         await w.actionRetirerCopiesDuDemo();
@@ -203,14 +203,14 @@ describe('T3 · témoins', () => {
         expect(blobs.has('FT_commun')).toBe(false);
     });
 
-    it('break-test : sans la garde du mode, hors démo les copies partent (rouge attendu)', async () => {
+    it('break-test : sans la garde du mode, hors démo les productions partent (rouge attendu)', async () => {
         const { w, blobs } = monter({ demo: false, muter: (s) => s.replace(
             '    if (!_enDemo() || _importEnCours()) return null;', '    if (_importEnCours()) return null;') });
         await w.retirerCopiesDuDemo();
         expect(blobs.has('FT_demo_1')).toBe(false);
     });
 
-    it('break-test : sans la garde d\'import, pendant un import les copies partent (rouge attendu)', async () => {
+    it('break-test : sans la garde d\'import, pendant un import les productions partent (rouge attendu)', async () => {
         const { w, blobs } = monter({ importEnCours: true, muter: (s) => s.replace(
             '    if (!_enDemo() || _importEnCours()) return null;', '    if (!_enDemo()) return null;') });
         await w.retirerCopiesDuDemo();

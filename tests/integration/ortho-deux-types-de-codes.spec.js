@@ -104,7 +104,7 @@ for (const cas of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', widt
 
             // Une copie de 300 mots : rien ne parle de processus.
             await allerAuDossier(page);
-            await vue(page).getByRole('button', { name: 'Relever une copie' }).click();
+            await vue(page).getByRole('button', { name: 'Relever une production' }).click();
             await expect(vue(page).locator('#ortho-form-releve [data-ortho-groupe]')).toHaveCount(0);
             await vue(page).locator('#ortho-releve-mots').fill('300');
             let ids = Object.fromEntries((await service(page)).codes.map((c) => [c.code, c.id]));
@@ -143,7 +143,7 @@ for (const cas of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', widt
             await capture(page, `${cas.nom}-types-2-copies`);
 
             // Le formulaire range ses codes en deux groupes titrés.
-            await vue(page).getByRole('button', { name: 'Relever une copie' }).click();
+            await vue(page).getByRole('button', { name: 'Relever une production' }).click();
             await expect(vue(page).locator('#ortho-form-releve [data-ortho-groupe] > p')).toHaveText(['Erreurs de langue', 'Processus observés']);
             await expect(vue(page).locator('[data-ortho-groupe="erreur"] [data-ortho-compte]')).toHaveCount(1);
             await expect(vue(page).locator('[data-ortho-groupe="processus"] [data-ortho-compte]')).toHaveCount(2);

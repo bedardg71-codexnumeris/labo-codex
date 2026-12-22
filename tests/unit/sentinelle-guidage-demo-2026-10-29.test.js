@@ -62,7 +62,7 @@ describe('A · chaque texte validé de la fenêtre paraît, mot pour mot', () =>
         expect(f.sections.map(s => s.type)).toEqual(['texte', 'texte', 'exemple', 'conseil', 'alerte']);
         expect(f.sections.some(s => s.titre === 'Le parcours en trois temps')).toBe(false);
         expect(JSON.stringify(f.sections)).not.toMatch(/cours fictif|Touche «\u00a0Explorer\u00a0»|Modélisation|Pratique guidée/);
-        expect(f.sections[0].contenu).toBe('Ce que tu fais dans la démo est provisoire : une nouvelle version du pack démo remplace tes évaluations, et « Retirer les copies » efface les copies importées.');
+        expect(f.sections[0].contenu).toBe('Ce que tu fais dans la démo est provisoire : une nouvelle version du pack démo remplace tes évaluations, et « Retirer les productions importées » efface les productions importées.');
         expect(f.sections[1].contenu).toBe(typo(v.blocs[3]));
         expect(f.sections[2].contenu).toBe(typo(v.blocs[5]));
         // ↻ Lot « Les deux parcours », partie 2 (9 nov. 2026, option a de Grégoire) : le groupe « Démo » a quitté les

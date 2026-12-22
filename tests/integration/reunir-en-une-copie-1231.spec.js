@@ -216,7 +216,7 @@ async function confirmerEtImporter(page, titreProduction, reprise) {
     await page.locator('[data-action="travauxUI.appliquerEtImporter"]').click();
     const modale = page.locator('.modal-contenu').filter({ hasText: 'Confirmer' }).last();
     await modale.waitFor({ state: 'visible' });
-    await expect(modale).toContainText('1 copie(s) seront créées');
+    await expect(modale).toContainText('1 production(s) reçue(s) seront créées');
     const lignes = modale.locator('.pipeline-confirmation-copies li');
     await expect(lignes).toHaveCount(1);
     await expect(lignes.first()).toContainText(titreProduction + (reprise ? ', reprise' : '') + ' – 3 pages');

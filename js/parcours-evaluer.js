@@ -1307,7 +1307,7 @@
             autoevaluation: Object.freeze({ titre: "Grille d'autoévaluation", contenu: [
                 "Étape 1 sur 4 : les idées naissent. Chaque stratégie te fait regarder le texte sous un angle précis ; tu notes ce que tu vois, et une première hypothèse apparaît.",
                 "",
-                "Avant de remettre ton travail, coche ce que tu trouves dans ta copie. Le seuil de réussite correspond au niveau D de l'échelle ; le seuil de maîtrise, au niveau M. La question en italique t'aide à vérifier.",
+                "Avant de remettre ton travail, coche ce que tu trouves dans ta production. Le seuil de réussite correspond au niveau D de l'échelle ; le seuil de maîtrise, au niveau M. La question en italique t'aide à vérifier.",
                 "",
                 "Structure",
                 "",

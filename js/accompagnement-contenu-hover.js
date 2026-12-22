@@ -34,7 +34,7 @@ const TOOLTIPS = {
     'reserve-col-taille':
         'Cette taille est celle des fichiers de travaux (photos, PDF) seulement, pas celle de l’archive entière.',
     'reserve-col-verification':
-        '« Vérifier » relit l’archive copie par copie ; une archive vérifiée offre « Faire revenir ».',
+        '« Vérifier » relit l’archive production par production ; une archive vérifiée offre « Faire revenir ».',
     'reserve-col-mode':
         'Cette colonne dit comment l’archive a été écrite : directement dans ton dossier d’archives, ou en fichier ZIP téléchargé.',
     'reserve-retirer':
@@ -583,7 +583,7 @@ const TOOLTIPS = {
     'tdb-trajectoires-mediane':
         'La ligne foncée avec losanges = score médian du groupe par production (50\u00a0% des étudiant·es au-dessus, 50\u00a0% en dessous). La bande grise = écart interquartile (Q25 à Q75) : elle couvre les 50\u00a0% d\'étudiant·es au centre ; plus la bande est étroite, plus le groupe est homogène. Les étudiant·es marqué·es inactif·ves ou abandon sont retiré·es du calcul de la médiane et de la bande.',
     'tdb-trajectoires-sans-jetons':
-        'Le groupe sans ses reprises : à chaque production reprise, la note de la copie d\'origine remplace celle de la reprise (la médiane suit). Décoche pour revenir aux reprises. Tant qu\'une reprise n\'est pas réévaluée, elle garde d\'ordinaire la note de l\'original : la courbe n\'y bouge pas.',
+        'Le groupe sans ses reprises : à chaque production reprise, la note de l\'originale remplace celle de la reprise (la médiane suit). Décoche pour revenir aux reprises. Tant qu\'une reprise n\'est pas réévaluée, elle garde d\'ordinaire la note de l\'original : la courbe n\'y bouge pas.',
     'tdb-selecteur-eleve-jetons':
         'Affiche la courbe P individuelle d\'un·e étudiant·e ayant utilisé un jeton de reprise.',
 

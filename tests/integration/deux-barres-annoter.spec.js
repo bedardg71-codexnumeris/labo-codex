@@ -458,7 +458,7 @@ test.describe('La deuxième barre d’Annoter', () => {
         await ouvrirAnnoter(page);
         await page.locator('#travaux-btn-actions').tap();
         expect(await page.evaluate(() => [...document.querySelectorAll('#travaux-barre2 #travaux-actions-dropdown .actions-item')].map((b) => b.textContent.trim())))
-            .toEqual(['Annoter', 'Évaluer', 'Copie de référence', 'Modifier']);
+            .toEqual(['Annoter', 'Évaluer', 'Production de référence', 'Modifier']);
         expect(await page.evaluate(() => document.querySelectorAll('#travaux-barre2 #travaux-fond-swatches .travaux-fond-swatch').length)).toBe(12);
         await page.locator('#travaux-btn-evaluer').tap();
         await page.waitForFunction(() => window.travauxUI.getModeCourant() === 'evaluer' && window.travauxBarreEvaluer.estMontee(), null, { timeout: 10000 });

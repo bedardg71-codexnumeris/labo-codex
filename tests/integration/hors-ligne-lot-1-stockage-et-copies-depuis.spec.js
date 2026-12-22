@@ -62,7 +62,7 @@ test.describe('Q8 · la ligne « Stockage protégé » de l\'encadré « Espace 
     });
 });
 
-test.describe('Q9 · « N copies évaluées depuis ton dernier codex »', () => {
+test.describe('Q9 · « N productions évaluées depuis ton dernier codex »', () => {
     const mention = (page) => page.locator('#codex-menu-statut-haut [data-codex-copies-depuis]');
 
     async function ouvrirLeMenu(page) {
@@ -124,7 +124,7 @@ test.describe('Q9 · « N copies évaluées depuis ton dernier codex »', () => 
         await poser(page, 'a2026_evaluationsSauvegardees', lot('E', 3, heuresApres(1)).concat(lot('N', 1, heuresApres(3))));
         await poser(page, 'demo_evaluationsSauvegardees', lot('D', 4, heuresApres(3)));
         await ouvrirLeMenu(page);
-        await expect(mention(page)).toHaveText('1 copie évaluée depuis ton dernier codex');
+        await expect(mention(page)).toHaveText('1 production évaluée depuis ton dernier codex');
         // Sous la phrase d'état, dans le même bandeau.
         expect(await page.evaluate(() => {
             const etat = document.querySelector('#codex-menu-statut-haut .codex-statut-etat');
@@ -136,7 +136,7 @@ test.describe('Q9 · « N copies évaluées depuis ton dernier codex »', () => 
             lot('E', 3, heuresApres(1)).map((e) => ({ ...e, dateModification: heuresApres(4) })).concat(lot('N', 4, heuresApres(3))));
         await poser(page, 'h2027_evaluationsSauvegardees', lot('H', 5, heuresApres(3)).concat(lot('V', 2, heuresApres(1))));
         await ouvrirLeMenu(page);
-        await expect(mention(page)).toHaveText('12 copies évaluées depuis ton dernier codex');
+        await expect(mention(page)).toHaveText('12 productions évaluées depuis ton dernier codex');
 
         // ----- Vue simple : la mention, sous « Ton fichier n'a pas tes derniers changements. »
         await page.evaluate(() => Codex.toggleMenu());
@@ -146,7 +146,7 @@ test.describe('Q9 · « N copies évaluées depuis ton dernier codex »', () => 
         await ouvrirLeMenu(page);
         await expect(page.locator('#codex-menu-statut-haut .vs-phrase-sauvegarder')).toBeVisible();
         // S12 (Grégoire, 21 déc.) : en vue simple, le mot de la phrase d'état, « fichier ».
-        await expect(mention(page)).toHaveText('12 copies évaluées depuis ton dernier fichier');
+        await expect(mention(page)).toHaveText('12 productions évaluées depuis ton dernier fichier');
         await page.evaluate(() => Codex.toggleMenu());
         await page.locator('#entete-menu-bouton').click();
         await page.locator('#menu-vue-etendue').click();

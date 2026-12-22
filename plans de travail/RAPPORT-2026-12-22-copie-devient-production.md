@@ -7,7 +7,7 @@ PR en brouillon. Ni fusion, ni release, ni ligne écrite dans `js/changelog-data
 ## En bref
 
 - **277 lignes de texte changées** dans `index.html` et 47 fichiers de `js/` (section 1).
-- **193 phrases laissées telles quelles**, en onze familles, chacune avec une proposition : rien n'y est tranché (section 2).
+- **193 phrases douteuses**, en onze familles, laissées telles quelles au premier passage (section 2), puis **tranchées par Grégoire le 22 décembre** et appliquées au second passage (section 5).
 - Une sentinelle neuve refuse tout « copie » visible, dans les fichiers touchés, qui n'est pas dans une liste explicite.
 - Les jetons anti-cache des 47 fichiers JS passent à `?v=20261221p`.
 
@@ -322,9 +322,9 @@ Le numéro de ligne est celui de la branche. Les longues phrases sont réduites 
 | wizard-pratique-v2.js : 921 | description: 'Quand tu marques une copie non recevable (plagiat, IA non … | description: 'Quand tu marques une production non recevable (plagiat, IA non … |
 | wizard-pratique-v2.js : 935 | … règle. Quand tu marqueras une copie non recevable, elle apparaîtra déjà cochée, et tu pourras la changer pour cette copie-là. La règle elle-même se change … | … règle. Quand tu marqueras une production non recevable, elle apparaîtra déjà cochée, et tu pourras la changer pour cette production-là. La règle elle-même se change … |
 
-## 2. Cas douteux : laissés tels quels, avec une proposition
+## 2. Cas douteux : laissés tels quels au premier passage, avec une proposition
 
-Aucun n'est tranché. La proposition est une piste, parfois mécanique : c'est à relire avec Grégoire, famille par famille.
+**Tranchés depuis : voir la section 5.** Le tableau reste comme il a été relu. Au premier passage, aucun n'était tranché. La proposition est une piste, parfois mécanique : c'est à relire avec Grégoire, famille par famille.
 
 - **A, « copie verrouillée »** : c'est l'évaluation qui se verrouille ; la proposition dit « évaluation » là où la phrase parle du verrou, « production » ailleurs.
 - **B, « Copie de référence »** : terme installé (#1229) ; « production de référence » se confondrait avec une consigne modèle.
@@ -614,3 +614,37 @@ Proposée seulement : rien n'est écrit dans `js/changelog-data.js`. À ajuster 
 - **Les objets Plausible** : rien n'a été vérifié du côté de Plausible, les noms d'objectifs n'ayant pas changé.
 - **Le sens** : que chaque « production » se lise bien comme l'objet de l'étudiant·e et non comme la consigne reste un jugement de lecture, phrase par phrase. Le tableau de la section 1 sert à ça.
 
+
+## 5. Second passage : la relecture du 22 décembre appliquée
+
+Grégoire a relu le rapport le 22 décembre, de 4 h 12 à 4 h 15 (fil « Remplacer « copie » par « production » » ; décisions consignées dans `TEXTES-VALIDES.md`, section « Relecture de la PR 194 »). Les dix suppositions sont gardées. Les onze familles prennent les propositions de la section 2 telles quelles, sauf quatre retouches de sa main :
+
+| Fichier | Texte retenu |
+|---|---|
+| `reserve-trimestre.js` : 54 | « Déposer une copie complète de ce trimestre hors du navigateur » **garde « copie »** (duplicata). |
+| `travaux-reference.js` : 39 | « Personne d'autre n'a remis cette production. » |
+| `travaux-ui.js` : 1067 | « Dépose les fichiers numérisés (PDF ou images) : le processus les optimise, réunit les pages d'un·e même étudiant·e et les associe à une production, prêts à annoter. » |
+| `travaux-ui.js` : 2504 | « Production de ce fichier » |
+
+**Ce que j'ai décidé seul en l'appliquant, à confirmer :**
+
+1. **Quatre « copie » de la réserve restent, au sens de duplicata**, contre la proposition mécanique de la section 2 : le suffixe « — copie » donné à un élément importé en double, « N copie(s) en double », « référence(s) rebranchée(s) sur les copies » (`reserve-ouvrir.js` : 1076, 1252, 1253) et « Copie mise de côté incomplète » (`reserve.js` : 1232, la copie d'un fichier qu'on déplace). Même raisonnement que la retouche de `reserve-trimestre.js` : 54. Écrire « — production » aurait été faux.
+2. **« Production de ce fichier »** : le libellé avait deux formes, « Production de cette copie » quand plusieurs fichiers sont réunis, « Production de ce fichier » sinon. Les deux disent maintenant « Production de ce fichier », y compris quand il y en a plusieurs. Si « Production de ces fichiers » convient mieux au pluriel, c'est une ligne.
+3. **Le bouton de la démo** s'allonge : « Retirer les productions importées (N) ». Il vit dans le bandeau du bas, aminci à 30 px : à regarder sur iPad en portrait.
+4. **Les données de la démo** (`pack-demo-10.js`, quatre remarques du service d'orthopédagogie) disent « production ». La version du pack n'a pas bougé : une démo déjà chargée garde ses anciens mots jusqu'au prochain pack. C'est assumé, pas réparé.
+5. **« 1 productions sur 4 manquent »** : la faute d'accord existait déjà (« 1 copies sur 4 ») ; elle n'est pas de ce lot et n'est pas corrigée ici.
+
+**Mots techniques laissés** : `'copies'` comme nom d'étape interne de la réserve (jamais affiché), et le nom de champ `tracesApprentissage.copies` dans la prose de l'export pour la recherche.
+
+**La sentinelle** couvre maintenant 65 fichiers ; sa liste « douteux » est vide ; « garde » compte 65 extraits, « technique » 10.
+
+**Mesuré au second passage**
+
+- **Vitest, suite entière** : 1 109 fichiers, 15 012 essais verts, 0 rouge (17 de plus qu'au premier passage : la sentinelle juge 17 fichiers de plus).
+- **La sentinelle peut échouer** sur un fichier neuf : « Archiver les copies » remis dans `reserve-copies.js` la fait rougir (1 rouge sur 69), puis elle reverdit.
+- **Anti-cache** : jetons `20261221q` pour les 27 fichiers JS retouchés ; le contrôle sort à 0. `pack-demo-10.js` est hors de ce contrôle (son jeton se calcule au chargement).
+- **Chromium (nuage)** : les 24 fichiers d'essais retouchés au second passage, 117 essais. Rouges restants, tous rouges aussi avant ce passage : `1028-archiver-copies:245`, `e1-archiver-trimestre:141` et `e3-renvoyer-trimestre:251` (la taille en Ko qui diffère sous Chromium), `clore-et-alleger-un-trimestre:327`, `critere-algorithmique-presentation:300`.
+
+**Toujours non mesuré** : WebKit ; la mise en page (le bouton de la démo, les rangées de la réserve) ; les essais d'intégration non joués, relus par script seulement.
+
+**Ligne des Nouvelles** : validée telle que proposée en section 3. Elle s'écrit au changelog à l'assemblage, pas sur cette PR.

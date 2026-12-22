@@ -944,7 +944,7 @@ function _etatReelCopieActiveSansStatut(ui) {
 function refuserVerrouTravailEnCours() {
     if (!_lireTravailEnCoursCoche()) return false;
     notifications.warning('Production incomplète',
-        'Une copie « Incomplet ; travail en cours » ne se verrouille pas : décoche la case pour évaluer la copie terminée.');
+        'Une production « Incomplet ; travail en cours » ne se verrouille pas : décoche la case pour évaluer la production terminée.');
     return true;
 }
 

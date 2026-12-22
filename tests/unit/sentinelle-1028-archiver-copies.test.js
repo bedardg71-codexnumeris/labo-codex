@@ -125,7 +125,7 @@ function creerMagasin(db, initial = COPIES) {
         recupererBlob: async (id) => blobs.get(id) || null,
         async stockerBlob(id, blob) { db.journal.push('copie:' + id); blobs.set(id, blob); },
         async supprimerBlob(id) {
-            if (this.echouer && this.echouer(id)) throw new Error('retrait de copie refusé (banc)');
+            if (this.echouer && this.echouer(id)) throw new Error('retrait de production refusé (banc)');
             db.journal.push('retrait-copie:' + id); blobs.delete(id);
         },
         async supprimerThumbnail(id) { await db.remove('thumbnail_' + id); }
@@ -239,8 +239,8 @@ async function allerRetour(banc) {
     const r = await archiverCopies(banc);
     if (r.comparaison.etat !== 'identique' || !r.bilan || r.bilan.etat !== 'fait') { defauts.push('geste : ' + r.comparaison.etat + '/' + (r.bilan && r.bilan.etat)); return defauts; }
     const apres = await photo(banc);
-    for (const id of COPIES_H) if (apres.copies[id] !== undefined) defauts.push('copie restée : ' + id);
-    if (apres.copies.FT_a1 !== avant.copies.FT_a1) defauts.push('copie de l\'autre trimestre touchée');
+    for (const id of COPIES_H) if (apres.copies[id] !== undefined) defauts.push('production restée : ' + id);
+    if (apres.copies.FT_a1 !== avant.copies.FT_a1) defauts.push('production de l\'autre trimestre touchée');
     for (const k of VIGNETTES_H) if (apres.cles[k] !== undefined) defauts.push('vignette restée : ' + k);
     // Rien d'autre : toutes les clés égales, hors vignettes retirées et la marque posée.
     const autresAvant = sauf(avant, VIGNETTES_H);
@@ -260,7 +260,7 @@ async function allerRetour(banc) {
     const b = await faireRevenir(banc);
     if (b.etat !== 'fait') defauts.push('retour : ' + b.etat);
     const retour = await photo(banc);
-    for (const id of COPIES_H) if (retour.copies[id] !== avant.copies[id]) defauts.push('copie revenue différente : ' + id);
+    for (const id of COPIES_H) if (retour.copies[id] !== avant.copies[id]) defauts.push('production revenue différente : ' + id);
     // #1184 : levée en entier, la marque reste écrite `{}` (elle voyage et lève celle de l'autre appareil).
     if (JSON.stringify(JSON.parse(retour.cles[CLE_MARQUE] || 'null')) !== '{}') defauts.push('marque non levée');
     const sansMarque = sauf(avantRetour, [CLE_MARQUE]);
@@ -275,7 +275,7 @@ describe('#1028 · le banc est sain', () => {
     });
 });
 
-describe('#1028 · (a) l\'aller-retour : archiver les copies, faire évoluer les données, faire revenir', () => {
+describe('#1028 · (a) l\'aller-retour : archiver les productions, faire évoluer les données, faire revenir', () => {
     it('les fichiers et leurs vignettes partent, rien d\'autre ; ils reviennent égaux à l\'avant ; la marque est levée', async () => {
         const banc = await preparer();
         expect(await allerRetour(banc)).toEqual([]);
@@ -290,7 +290,7 @@ describe('#1028 · (a) l\'aller-retour : archiver les copies, faire évoluer les
         expect(j.filter((x) => !x.startsWith('retrait-copie:') && !x.startsWith('remove:thumbnail_') && x !== 'set:' + CLE_MARQUE)).toEqual([]);
     });
 
-    it('la marque dit « aux archives » ; une copie qui n\'est pas du trimestre ne l\'est pas', async () => {
+    it('la marque dit « aux archives » ; une production qui n\'est pas du trimestre ne l\'est pas', async () => {
         const banc = await preparer();
         await archiverCopies(banc);
         const RC = banc.win.ReserveCopies;
@@ -305,40 +305,40 @@ describe('#1028 · (a) l\'aller-retour : archiver les copies, faire évoluer les
         const RC = banc.win.ReserveCopies;
         const res = await RC.comparer(banc.win.ReserveVerifier.sourceFichier(banc.zip), TRIM);
         const f = RC.fenetreIdentique(res);
-        expect(f.titre).toBe('Archiver les copies de Hiver 2032 ?');
+        expect(f.titre).toBe('Archiver les productions de Hiver 2032 ?');
         const l = f.message.split('\n');
-        expect(l[0]).toBe('4 copies quitteront l\'application, environ 81,9 Ko.');
+        expect(l[0]).toBe('4 productions quitteront l\'application, environ 81,9 Ko.');
         expect(l[1]).toMatch(/^Son archive, vérifiée le .+, les garde telles quelles : « Faire revenir » les ramènera\.$/);
         expect(l.slice(2)).toEqual([
-            'Toutes les données de Hiver 2032 restent dans l\'application : résultats des étudiant·es et du groupe, grilles, rétroactions. Les annotations restent aussi, mais ne se voient qu\'avec leur copie.',
-            'Garde bien cette archive : c\'est elle qui conserve les copies.'
+            'Toutes les données de Hiver 2032 restent dans l\'application : résultats des étudiant·es et du groupe, grilles, rétroactions. Les annotations restent aussi, mais ne se voient qu\'avec leur production.',
+            'Garde bien cette archive : c\'est elle qui conserve les productions.'
         ]);
-        expect(f.texteConfirmer).toBe('Archiver les copies');
+        expect(f.texteConfirmer).toBe('Archiver les productions');
         const bilan = await RC.retirer(res);
         expect(RC.compteRendu(res, bilan)).toEqual({
-            titre: 'Les copies de Hiver 2032 sont aux archives',
-            message: '4 copies retirées. Ton prochain codex sera plus léger d\'environ 81,9 Ko.\n' +
-                'Toutes les données de Hiver 2032 restent dans l\'application : résultats des étudiant·es et du groupe, grilles, rétroactions. Les annotations restent aussi, mais ne se voient qu\'avec leur copie.\n' +
-                'Pour faire revenir les copies : Réglages › Données › Archives, ligne de Hiver 2032, « Faire revenir ».'
+            titre: 'Les productions de Hiver 2032 sont aux archives',
+            message: '4 productions retirées. Ton prochain codex sera plus léger d\'environ 81,9 Ko.\n' +
+                'Toutes les données de Hiver 2032 restent dans l\'application : résultats des étudiant·es et du groupe, grilles, rétroactions. Les annotations restent aussi, mais ne se voient qu\'avec leur production.\n' +
+                'Pour faire revenir les productions : Réglages › Données › Archives, ligne de Hiver 2032, « Faire revenir ».'
         });
     });
 
-    it('copies changées, interrompu, une copie aux archives (mots tranchés) : aucune promesse que les annotations se voient', async () => {
+    it('productions changées, interrompu, une production aux archives (mots tranchés) : aucune promesse que les annotations se voient', async () => {
         const banc = await preparer();
         const M = banc.win.ReserveCopies.MOTS;
         expect(M.different.texte({ copiesAbsentes: 2, copiesDifferentes: 1, dateArchive: '2032-06-01T12:00:00' }).split('\n')).toEqual([
             'Rien n\'a été retiré.',
-            'Depuis son archive du 1er juin 2032 : 2 copies ajoutées, 1 copie modifiée.',
-            'Pour archiver ses copies : archive le trimestre de nouveau, vérifie la nouvelle archive, puis archive ses copies.'
+            'Depuis son archive du 1er juin 2032 : 2 productions ajoutées, 1 production modifiée.',
+            'Pour archiver ses productions : archive le trimestre de nouveau, vérifie la nouvelle archive, puis archive ses productions.'
         ]);
         expect(M.interrompu.texte({ nom: 'Hiver 2032' })).toBe(
-            'L\'archivage des copies de Hiver 2032 s\'est arrêté en cours de route. Rien n\'est perdu : son archive les garde toutes.\n' +
-            'Pour finir : relance « Archiver les copies… » depuis le menu ⋮ de Hiver 2032.\n' +
+            'L\'archivage des productions de Hiver 2032 s\'est arrêté en cours de route. Rien n\'est perdu : son archive les garde toutes.\n' +
+            'Pour finir : relance « Archiver les productions… » depuis le menu ⋮ de Hiver 2032.\n' +
             'Pour annuler : « Faire revenir », dans Réglages › Données › Archives.');
         expect(M.copie.message('Hiver 2032')).toBe(
-            'Cette copie est aux archives.\n' +
-            'Ses résultats, sa grille et sa rétroaction restent dans l\'application ; ses annotations aussi, mais elles ne se voient qu\'avec la copie.\n' +
-            'Pour la revoir : fais revenir les copies de Hiver 2032 (Réglages › Données › Archives, ligne de Hiver 2032, « Faire revenir »).');
+            'Cette production est aux archives.\n' +
+            'Ses résultats, sa grille et sa rétroaction restent dans l\'application ; ses annotations aussi, mais elles ne se voient qu\'avec la production.\n' +
+            'Pour la revoir : fais revenir les productions de Hiver 2032 (Réglages › Données › Archives, ligne de Hiver 2032, « Faire revenir »).');
     });
 
     it('relancé quand tout est parti : « rien à archiver », rien écrit', async () => {
@@ -351,8 +351,8 @@ describe('#1028 · (a) l\'aller-retour : archiver les copies, faire évoluer les
     });
 });
 
-describe('#1028 · (b) E3 sur un trimestre dont les copies sont aux archives', () => {
-    it('E3 le trouve identique, le renvoie, et lève la marque ; E2 le ramène avec ses copies', async () => {
+describe('#1028 · (b) E3 sur un trimestre dont les productions sont aux archives', () => {
+    it('E3 le trouve identique, le renvoie, et lève la marque ; E2 le ramène avec ses productions', async () => {
         const banc = await preparer();
         const avant = await photo(banc);
         await archiverCopies(banc);
@@ -368,8 +368,8 @@ describe('#1028 · (b) E3 sur un trimestre dont les copies sont aux archives', (
     });
 });
 
-describe('#1028 · (c) aucune nouvelle archive sans les copies parties', () => {
-    it('E1 refuse tant que des copies sont aux archives ; rien n\'est téléchargé ; après le retour, il archive', async () => {
+describe('#1028 · (c) aucune nouvelle archive sans les productions parties', () => {
+    it('E1 refuse tant que des productions sont aux archives ; rien n\'est téléchargé ; après le retour, il archive', async () => {
         const banc = await preparer();
         await archiverCopies(banc);
         const n = banc.journal.telechargements.length;
@@ -388,7 +388,7 @@ describe('#1028 · (c) aucune nouvelle archive sans les copies parties', () => {
         await banc.win.ReserveTrimestre.archiverTrimestre(TRIM);
         expect(banc.journal.fenetres).toEqual([{
             titre: 'Trimestre non archivé',
-            message: 'Les copies de Hiver 2032 sont aux archives : une nouvelle archive ne les contiendrait pas, et elle remplacerait celle qui les garde.\n' +
+            message: 'Les productions de Hiver 2032 sont aux archives : une nouvelle archive ne les contiendrait pas, et elle remplacerait celle qui les garde.\n' +
                 'Fais-les revenir d\'abord (Réglages › Données › Archives, ligne de Hiver 2032, « Faire revenir »), puis archive de nouveau.'
         }]);
     });
@@ -414,8 +414,8 @@ describe('#1028 · (c) aucune nouvelle archive sans les copies parties', () => {
     });
 });
 
-describe('#1028 · (d) une copie différente ou absente de l\'archive : rien retiré', () => {
-    it('une copie modifiée dans l\'application depuis l\'archive', async () => {
+describe('#1028 · (d) une production différente ou absente de l\'archive : rien retiré', () => {
+    it('une production modifiée dans l\'application depuis l\'archive', async () => {
         const banc = await preparer();
         banc.magasin._blobs.set('FT_h2', new Blob([octets(25 * 1024 + 3, 99)]));
         const avant = await photo(banc);
@@ -426,7 +426,7 @@ describe('#1028 · (d) une copie différente ou absente de l\'archive : rien ret
         expect(banc.win.ReserveCopies.compteRendu(r.comparaison).message.split('\n').slice(0, 1)).toEqual(['Rien n\'a été retiré.']);
     });
 
-    it('une copie ajoutée depuis l\'archive', async () => {
+    it('une production ajoutée depuis l\'archive', async () => {
         const banc = await preparer();
         banc.db._map.get('h2032_fichiersTravaux').push({ id: 'FT_h9', nomFichier: 'neuve.pdf', etudiantDA: '0000001', groupeCoursId: 'GC_H1' });
         banc.magasin._blobs.set('FT_h9', new Blob([octets(2048, 9)]));
@@ -445,7 +445,7 @@ describe('#1028 · (d) une copie différente ou absente de l\'archive : rien ret
         expect(banc.db._map.get('h2032_notesRapport')).toEqual({ '0000002': 'Texte fictif revu' });
     });
 
-    it('une copie de l\'archive altérée après « Vérifier » : refus, rien retiré', async () => {
+    it('une production de l\'archive altérée après « Vérifier » : refus, rien retiré', async () => {
         const banc = await preparer();
         const avant = await photo(banc);
         const r = await archiverCopies(banc, await copieAlteree(banc.zip, 'FT_h2', octets(25 * 1024 + 3, 77)));
@@ -466,14 +466,14 @@ describe('#1028 · (d) une copie différente ou absente de l\'archive : rien ret
 });
 
 describe('#1028 · (e) un arrêt au milieu, puis la reprise', () => {
-    it('le retrait de la deuxième copie refusé : arrêt ; la marque couvre tout, mais une copie encore là n\'est pas « aux archives » ; reprise → fait', async () => {
+    it('le retrait de la deuxième production refusé : arrêt ; la marque couvre tout, mais une production encore là n\'est pas « aux archives » ; reprise → fait', async () => {
         const banc = await preparer();
         const avant = await photo(banc);
         let n = 0;
         banc.magasin.echouer = () => ++n === 2;
         const r = await archiverCopies(banc);
         expect(r.bilan).toMatchObject({ etat: 'interrompu', copies: 1, reste: 3 });
-        expect(banc.win.ReserveCopies.compteRendu(r.comparaison, r.bilan).titre).toBe('Archivage des copies inachevé');
+        expect(banc.win.ReserveCopies.compteRendu(r.comparaison, r.bilan).titre).toBe('Archivage des productions inachevé');
         // Les copies encore là ne sont pas « parties » : seule la retirée l'est.
         expect(await banc.win.ReserveCopies.copiesParties(TRIM)).toEqual(['FT_h1']);
         banc.magasin.echouer = null;
@@ -496,21 +496,21 @@ describe('#1028 · (e) un arrêt au milieu, puis la reprise', () => {
     });
 });
 
-describe('#1028 · (f) la copie d\'un·e étudiant·e supprimé·e reste', () => {
+describe('#1028 · (f) la production d\'un·e étudiant·e supprimé·e reste', () => {
     it('elle n\'est pas retirée, la fenêtre le dit', async () => {
         const banc = await preparer({ ecartes: ['0000002'] });
         const RC = banc.win.ReserveCopies;
         const res = await RC.comparer(banc.win.ReserveVerifier.sourceFichier(banc.zip), TRIM);
         expect(res.laissees).toBe(1);
         expect(res.aRetirer.copies).not.toContain('FT_h2');
-        expect(RC.fenetreIdentique(res).message.split('\n').at(-1)).toBe('1 copie d\'un·e étudiant·e supprimé·e reste dans l\'application.');
+        expect(RC.fenetreIdentique(res).message.split('\n').at(-1)).toBe('1 production d\'un·e étudiant·e supprimé·e reste dans l\'application.');
         await RC.retirer(res);
         expect(banc.magasin._blobs.has('FT_h2')).toBe(true);
     });
 });
 
 describe('#1028 · (g) les témoins', () => {
-    it('TÉMOIN — une copie que l\'archive n\'a pas est retirée : l\'aller-retour la perd', async () => {
+    it('TÉMOIN — une production que l\'archive n\'a pas est retirée : l\'aller-retour la perd', async () => {
         const banc = await preparer({ muter: { [MODULE]: (s) => s.replace(
             "res.differences.push({ type: 'copieAbsente', id: f.id });", 'res.aRetirer.copies.push(f.id);') } });
         banc.db._map.get('h2032_fichiersTravaux').push({ id: 'FT_h9', nomFichier: 'neuve.pdf', etudiantDA: '0000001', groupeCoursId: 'GC_H1' });
@@ -521,14 +521,14 @@ describe('#1028 · (g) les témoins', () => {
         expect(banc.magasin._blobs.has('FT_h9')).toBe(false); // perdue : le vrai code l'aurait refusée
     });
 
-    it('TÉMOIN — la relecture du contenu de l\'archive neutralisée : la copie altérée passe', async () => {
+    it('TÉMOIN — la relecture du contenu de l\'archive neutralisée : la production altérée passe', async () => {
         const banc = await preparer({ muter: { 'js/reserve-renvoyer.js': (s) => s.replace(
             "if (empreinteArchive !== empreintesCopies[nomsArchive[q]]) return { motif: 'changeeDepuis' };", '') } });
         const r = await archiverCopies(banc, await copieAlteree(banc.zip, 'FT_h2', octets(25 * 1024 + 3, 77)));
         expect(r.bilan && r.bilan.etat).toBe('fait');
     });
 
-    it('TÉMOIN — une clé `<trimestre>_*` retirée avec les copies : l\'aller-retour le voit', async () => {
+    it('TÉMOIN — une clé `<trimestre>_*` retirée avec les productions : l\'aller-retour le voit', async () => {
         const banc = await preparer({ muter: { [MODULE]: (s) => s.replace(
             'await _retirerVignette(id);\n            delete vignettes[id];',
             'await _retirerVignette(id);\n            delete vignettes[id];\n            await window.db.remove(trimestre + \'_notesRapport\');') } });
@@ -536,7 +536,7 @@ describe('#1028 · (g) les témoins', () => {
         expect(defauts.some((d) => d.includes('h2032_notesRapport'))).toBe(true);
     });
 
-    it('TÉMOIN — E1 qui archive sans les copies parties : une archive sans elles s\'écrit', async () => {
+    it('TÉMOIN — E1 qui archive sans les productions parties : une archive sans elles s\'écrit', async () => {
         const banc = await preparer({ muter: { 'js/reserve-trimestre.js': (s) => s.replace(
             'if (window.ReserveCopies && window.ReserveCopies.idsMarques(trimestre).length &&', 'if (false &&') } });
         await archiverCopies(banc);
