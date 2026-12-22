@@ -157,3 +157,11 @@ Aucun banc des lots de la 1.283.0 (`hors-ligne-lot-1-*`, `skill-pratique-notatio
 ### État
 
 Branche d'assemblage : `beb6ec65a` (base et BACKLOG) + ce rapport. Arbre témoin `../labo-codex-1.283.0-temoin-main` (détaché sur `1557c2fa0`, `node_modules` en lien), à retirer.
+
+## 8. FINAL (21 déc., 23 h 58) : la 1.283.0 est sur `main` et en ligne
+
+- `origin/main` vérifié à `1557c2fa0` juste avant ; `git push origin assemblage/1.283.0-2026-12-21:main`, avance rapide `1557c2fa0..2bdb3cc80`, sans force. Hook : Vitest vert ; la sentinelle Playwright a laissé passer sans jeton pour ce commit (le jeton porte `beb6ec65a`, `2bdb3cc80` n'ajoute que ce rapport).
+- Netlify : déploiement `6b2a02c36c71dd1f06597381`, production, `ready`, `commit_ref` `2bdb3cc80`, publié à 23 h 55.
+- `version.json` au permalien : `{"build":"1221-2029","beta":"1.283.0"}`. Cinq fichiers servis comparés au commit, identiques : `index.html`, `js/vue-captation.js`, `js/codex.js`, `css/vue-captation.css`, `js/skills/skill-pratique-notation.js`. `app.codexnumeris.org` est derrière Cloudflare Access : non lu.
+- Relais écrit dans `RELAIS.md` ; ce § 8 et le relais sont poussés sur `main` et sur la branche d'assemblage.
+- Arbre témoin de `main` retiré ; l'arbre `../labo-codex-1.283.0` est retiré après ce push.

@@ -20,6 +20,18 @@ Accord de Grégoire : carte « Préparer la 1.282.1 », ligne des Nouvelles vali
 
 ---
 
+## 21 DÉC. 2026, 23 H 58 (Claude Code) : **1.283.0 SUR `main` ET EN LIGNE (DEMANDES 186, 187, 188 ET 190)** — verdict WebKit complet du Mac VERT sur `beb6ec65a`, reparti de zéro une fois
+
+Mandat : `plans de travail/MANDAT-2026-12-21-assemblage-1.283.0.md` (feu vert de Grégoire rapporté par le mandat et par le fil : 21 déc. 18 h 17 et 19 h 29 ; ses messages du soir dans le fil : « c’est redémarré et prêt », puis « Aussitôt que la 1.283 est en ligne on code et on assemble la version 1.284 »). **Aucun travail en avance : `assemblage/1.283.0-2026-12-21` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-21-assemblage-1.283.0.md` (balayage, reprises, verdict au § 7, FINAL au § 8). **Les fusions vers `main` des autres fils, retenues pendant le verdict, peuvent reprendre.**
+
+- **Contenu** : « Préparer ta pratique avec une IA » (PR 186) ; la carte et l’écran « Captation » (PR 187, menu du groupe à 56 px sous WebKit) ; hors ligne, lot 1 (PR 188 : fenêtre « Ce codex vient d’une version plus récente », ligne « Stockage protégé », mention des copies évaluées depuis le dernier codex) ; deux bancs qui ne dépendent plus des courses mesurées (PR 190). Réunie en chemin avec la 1.282.1 (PR 189) et la 1.282.2 (PR 191), déjà en ligne. Nouvelles validées par Grégoire (titre et quatre lignes).
+- **Bancs** : Vitest 14 943 / 14 943. Balayage du soir : 82 bancs, puis 24 après la réunion de la 1.282.2 (124 essais verts). Verdict sur `beb6ec65a`, code 0 : 2 307 essais, 2 255 verts, 31 au second essai, 21 rouges tous connus, 0 neuf, 68 sautés ; 40 demi-passages au premier plan, 158 minutes.
+- **Délégation (règle 18)** : au balayage, deux cas 2 (référence épinglée de `vue-simple-modeles-actuels-epingles` ; magasin de copies dans `vue-de-captation.spec.js`) et un cas 3 réglé dans le nuage (hauteur du menu du groupe). Au verdict, un cas 1 : #1361, `registre-longitudinal-915` R5, une tuile lue 1 px plus haut après un dépliage, 7 rouges sur 9 sur `main` (`1557c2fa0`), 4 sur 4 sur `67cbc6ff5`, entré aux intermittentes ; un redépart.
+- **En ligne** : Netlify `6b2a02c36c71dd1f06597381`, production, `commit_ref` `2bdb3cc80`, `version.json` 1.283.0 (build 1221-2029) ; cinq fichiers servis comparés au commit, identiques. Le jeton de verdict porte `beb6ec65a` ; `2bdb3cc80` n’y ajoute que le rapport (le hook a laissé passer sans report du jeton).
+- **Reste** : #1361 était vert aux verdicts du matin et rouge le soir sur le même code : cause non cherchée. `temoin-enregistrement-lot-b` est vert au second essai pour la deuxième fois de la soirée (360 px clair au verdict, 768 px clair au balayage) et les quatre essais d’`entree-demo-2026-11-30` aussi (`.parcours-bulle-titre` absent à la lecture) : ni l’un ni l’autre n’est mesuré sur `main`. `persisted()` répond `false` sous le WebKit de Playwright : la mesure sur le Safari du Mac et sur l’iPad reste à prendre. La hauteur du menu « Groupe » de la captation n’est pas vue sur un iPad réel.
+
+---
+
 ## 21 DÉC. 2026, 11 H 40 (Claude Code) : **1.282.0 SUR `main` ET EN LIGNE (DEMANDES 182 ET 183)** — verdict WebKit complet du Mac VERT sur `3a23ea979`, reparti de zéro deux fois
 
 Mandat : `plans de travail/MANDAT-2026-12-21-assemblage-1.282.0.md` (accord de Grégoire : « oui, mets en ligne », fil du projet, 21 déc. 11 h 24, après le feu vert du 20 déc. 21 h 29). **Aucun travail en avance : `assemblage/1.282.0-2026-12-21` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-21-assemblage-1.282.0.md` (balayage, règle 18, verdict, puis le FINAL en fin de fichier).
