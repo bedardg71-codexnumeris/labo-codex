@@ -146,3 +146,67 @@ test('Préparer : sans copie, le bandeau paraît et part au premier import ; ave
 
     expect(erreurs, erreurs.join(' | ')).toEqual([]);
 });
+
+// #1358, le défaut du champ (22 déc. 2026) : « Préparer » se redessine en entier ~0,7 s après un dépôt (vignette prête).
+// Qui tapait déjà dans « Étudiant·e » perdait sa saisie, le curseur et la liste. Le redessin relève maintenant la saisie
+// en cours et la repose (`_releverSaisiesEtudiant`, `_reposerSaisiesEtudiant`, js/travaux-ui.js). Le banc force le
+// redessin par le même appel que la vignette (`rafraichirPipelineUI`) : il ne dépend pas de la vitesse de la machine.
+// BREAK-TEST (22 déc.) : sur l'arbre d'avant le correctif, « la saisie reste » est ROUGE (le champ est vide).
+test('Préparer : un redessin ne vide pas le champ Étudiant·e en cours de saisie, et un choix fait l’emporte', async ({ page }) => {
+    test.setTimeout(240000);
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    await magasinDeCopiesDuBanc(page);
+    await ouvrirEspaceVide(page, 1180);
+    await mettreLaClasseEnPlace(page);
+    await fermerLeRappel(page);
+    await ouvrirPreparer(page);
+
+    const dt = await page.evaluateHandle(async () => {
+        const c = document.createElement('canvas');
+        c.width = 300; c.height = 390;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 300, 390);
+        const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+        const d = new DataTransfer();
+        d.items.add(new File([blob], 'IMG_0102.png', { type: 'image/png', lastModified: Date.UTC(2026, 11, 22, 15) }));
+        return d;
+    });
+    await page.dispatchEvent('#travaux-drop-zone', 'drop', { dataTransfer: dt });
+    await expect(page.locator('.pipeline-col-originaux .pipeline-fichier-ligne')).toHaveCount(1);
+    await page.locator('.pipeline-fichier-ligne').first().click();
+
+    // Le redessin de la vignette (dépôt + ~0,7 s) est passé quand la vignette est là : on part d'une page au repos.
+    const champ = page.locator('.pipeline-input-etudiant');
+    await expect(champ).toHaveCount(1);
+    await page.evaluate(() => new Promise((fin) => setTimeout(fin, 1200)));   // security-ok: laisser passer le redessin propre au dépôt, qu'on ne juge pas ici
+
+    const redessiner = () => page.evaluate(() => new Promise((fin) => {
+        document.querySelector('.pipeline-input-etudiant').setAttribute('data-banc-ancien', '1');
+        window.travauxUI.rafraichirPipelineUI();
+        setTimeout(fin, 400);   // l'anti-rebond du redessin est de 150 ms
+    }));
+
+    // 1. Une saisie en cours, liste ouverte : le redessin la garde, avec le curseur et la liste.
+    await champ.click();
+    await champ.pressSequentially('2390001');
+    await expect(page.locator('.pipeline-autocomplete-item[data-param2="2390001"]')).toBeVisible();
+    await page.evaluate(() => document.querySelector('.pipeline-input-etudiant').setSelectionRange(3, 3));
+    await redessiner();
+    expect(await champ.getAttribute('data-banc-ancien'), 'le champ a bien été redessiné').toBeNull();
+    await expect(champ, 'la saisie reste').toHaveValue('2390001');
+    expect(await page.evaluate(() => {
+        const c = document.querySelector('.pipeline-input-etudiant');
+        return { actif: document.activeElement === c, debut: c.selectionStart, fin: c.selectionEnd };
+    }), 'le curseur reste où il était').toEqual({ actif: true, debut: 3, fin: 3 });
+    await expect(page.locator('.pipeline-autocomplete-item[data-param2="2390001"]'), 'la liste revient').toBeVisible();
+
+    // 2. L'élève choisi : la saisie tapée ne revient pas par-dessus au redessin suivant.
+    await page.locator('.pipeline-autocomplete-item[data-param2="2390001"]').dispatchEvent('mousedown');
+    await expect(champ).toHaveValue('Alix Alpaga');
+    await redessiner();
+    await expect(champ, 'le choix tient, la saisie « 2390001 » ne revient pas').not.toHaveValue('2390001');
+    expect(await page.evaluate(() => travauxImport.obtenirFileDAttente()[0].etudiantDA)).toBe('2390001');
+
+    expect(erreurs, erreurs.join(' | ')).toEqual([]);
+});

@@ -2614,7 +2614,14 @@
         const colG = document.querySelector('.pipeline-col-originaux');
         const scrollGauche = colG ? colG.scrollTop : 0;
 
+        // #1358 (22 déc. 2026) : ce redessin remplace tout « Préparer », champs compris. Il tombe ~0,7 s après un dépôt
+        // (vignette prête → `_planifierRefreshUI` → ici) : qui tapait déjà dans « Étudiant·e » voyait sa saisie effacée
+        // et la liste retirée. La saisie en cours est relevée avant, et reposée après.
+        const saisies = _releverSaisiesEtudiant(queue);
+
         afficherImport();
+
+        _reposerSaisiesEtudiant(saisies, queue);
 
         // Restaurer les positions de scroll apres re-rendu
         requestAnimationFrame(() => {
@@ -2623,6 +2630,48 @@
             if (newColG) newColG.scrollTop = scrollGauche;
             if (newColD) newColD.scrollTop = scrollGauche;
             initialiserSyncScrollColonnes();
+        });
+    }
+
+    /**
+     * Les champs « Étudiant·e » où quelque chose a été tapé et pas encore choisi (la valeur diffère de celle que le
+     * rendu avait posée, `defaultValue`), avec le fichier de la file qu'ils nomment, le curseur et l'état de la liste.
+     */
+    function _releverSaisiesEtudiant(queue) {
+        const saisies = [];
+        document.querySelectorAll('#evaluations-contenu-import .pipeline-input-etudiant').forEach((input) => {
+            const index = parseInt(String(input.id).replace('pipeline-etudiant-', ''), 10);
+            if (isNaN(index) || input.value === input.defaultValue) return;
+            const liste = document.getElementById('pipeline-autocomplete-' + index);
+            const actif = document.activeElement === input;
+            saisies.push({
+                index: index,
+                fichier: queue[index],
+                valeur: input.value,
+                valeurRendue: input.defaultValue,
+                actif: actif,
+                debut: actif ? input.selectionStart : null,
+                fin: actif ? input.selectionEnd : null,
+                listeOuverte: !!(liste && !liste.classList.contains('u-hide'))
+            });
+        });
+        return saisies;
+    }
+
+    /**
+     * Repose une saisie relevée, seulement si le champ redessiné parle du même fichier et que rien n'a changé dessous
+     * (même valeur rendue) : un élève choisi ou lu entre-temps l'emporte sur ce qui était tapé.
+     */
+    function _reposerSaisiesEtudiant(saisies, queue) {
+        saisies.forEach((s) => {
+            const input = document.getElementById('pipeline-etudiant-' + s.index);
+            if (!input || !s.fichier || queue[s.index] !== s.fichier || input.defaultValue !== s.valeurRendue) return;
+            input.value = s.valeur;
+            if (s.actif) {
+                input.focus({ preventScroll: true });
+                try { input.setSelectionRange(s.debut, s.fin); } catch (e) { /* champ sans sélection : rien à remettre */ }
+            }
+            if (s.listeOuverte) rechercherEtudiant(s.index, s.valeur);
         });
     }
 
