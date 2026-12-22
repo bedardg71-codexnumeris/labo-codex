@@ -64,7 +64,8 @@
     "js/trimestre-v2-etudiants.js",
     "js/trimestres.js",
     "js/wizard-pratique-v2.js",
-    "index.html"
+    "index.html",
+    "js/effacer-appareil.js"
   ],
   "garde": {
     "js/accompagnement-contenu-hover.js": [
@@ -165,6 +166,10 @@
     "js/accompagnement-contenu-popup.js": [
       "e-le d'abord, puis choisis ta copie.",
       "er pour créer ma grille ». Ta copie porte la ligne « Inspiré de G"
+    ],
+    "js/effacer-appareil.js": [
+      "te ton codex : c'est la seule copie de ton travail qui restera.",
+      "réglages. Elle ne fait aucune copie avant d'effacer."
     ]
   },
   "douteux": {},

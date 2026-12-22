@@ -239,6 +239,8 @@ const TOOLTIPS = {
         'Importe les ressources partagées par tes collègues (fichiers .luciole signés). Chaque fichier est vérifié : structure, signature, continuité de la clé de la personne.',
     'donnees-config-export':
         'Deux fichiers sans données d\'étudiant·es, un .json et un LISEZMOI.txt : tes grilles, échelles, productions et cartouches, et quelques réglages de ta pratique. Pour partager avec des collègues (CC BY-NC-SA).',
+    'donnees-effacer-appareil':
+        'Efface de ce navigateur tout ce que Luciole y garde, sans écrire de codex d\'abord. Les fichiers téléchargés restent. Irréversible.',
     'donnees-export-recherche':
         'Export anonymisé des indices A-C-P et statistiques agrégées pour la recherche. Aucune donnée nominative incluse.',
     'donnees-gestion-ressources':

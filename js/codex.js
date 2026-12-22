@@ -258,7 +258,10 @@ function initialiserCodex() {
     _mettreAJourIndicateur();
 
     // #230 : Rappel d'enregistrer avant de quitter si modifications non sauvegardées
+    // « Effacer Luciole de cet appareil » (22 déc. 2026) : pas d'invite pendant le départ d'un effacement
+    // confirmé (js/effacer-appareil.js), et seulement là.
     window.addEventListener('beforeunload', function(e) {
+        if (window.effacementConfirmeEnCours === true) return;
         if (_etat.actif && _etat.modificationsDepuis) {
             e.preventDefault();
             e.returnValue = '';
@@ -3952,9 +3955,11 @@ async function actionEnregistrer() {
 
 /**
  * Enregistrer sous... (force le dialogue de destination, même si un handle existe).
+ * @returns {Promise<boolean>} true seulement si le fichier est écrit (lu par « Effacer Luciole de cet
+ *   appareil », js/effacer-appareil.js, qui ne passe à la suite qu'à cette condition).
  */
 async function actionEnregistrerSous() {
-    await _mettreAJourLeCodex(true);
+    return _mettreAJourLeCodex(true);
 }
 
 /* ===============================

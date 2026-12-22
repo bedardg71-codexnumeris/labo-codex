@@ -515,6 +515,8 @@
 
     if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
         window.addEventListener('beforeunload', function (e) {
+            // « Effacer Luciole de cet appareil » (22 déc. 2026) : le départ d'un effacement confirmé ne demande rien.
+            if (window.effacementConfirmeEnCours === true) return;
             for (const genre of _fichesEnCreation.keys()) {
                 if (_saisieEnCreation(genre)) {
                     e.preventDefault();

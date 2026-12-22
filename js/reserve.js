@@ -376,6 +376,30 @@ function _ouvrirStoreHandles() {
     });
 }
 
+// 22 déc. 2026 (« Effacer Luciole de cet appareil ») : chaque lecture ou écriture FERME sa connexion quand
+// sa transaction est finie. Mesuré : les connexions jamais fermées bloquaient la suppression de la base
+// (`onblocked`), dans cet onglet comme depuis un autre.
+function _avecStoreHandles(mode, geste) {
+    return _ouvrirStoreHandles().then(function(idb) {
+        return new Promise(function(resolve, reject) {
+            var valeur;
+            var tx;
+            try {
+                tx = idb.transaction(FSAPI_STORE, mode);
+            } catch (e) {
+                idb.close();
+                reject(e);
+                return;
+            }
+            tx.oncomplete = function() { idb.close(); resolve(valeur); };
+            tx.onerror = function() { idb.close(); reject(tx.error); };
+            tx.onabort = function() { idb.close(); reject(tx.error); };
+            var r = geste(tx.objectStore(FSAPI_STORE));
+            r.onsuccess = function() { valeur = r.result; };
+        });
+    });
+}
+
 function _persistanceFSAPIActive() {
     // Défense D — cf. MODELE-MENACES.md §D-03 : par défaut, on ne persiste
     // pas les handles FSAPI entre sessions. L'utilisateur peut activer
@@ -388,15 +412,9 @@ function _persistanceFSAPIActive() {
 
 function _lireHandlePersiste() {
     if (!_persistanceFSAPIActive()) return Promise.resolve(null);
-    return _ouvrirStoreHandles().then(function(idb) {
-        return new Promise(function(resolve, reject) {
-            var tx = idb.transaction(FSAPI_STORE, 'readonly');
-            var store = tx.objectStore(FSAPI_STORE);
-            var r = store.get(FSAPI_KEY_RACINE);
-            r.onsuccess = function() { resolve(r.result || null); };
-            r.onerror = function() { reject(r.error); };
-        });
-    }).catch(function(e) {
+    return _avecStoreHandles('readonly', function(store) {
+        return store.get(FSAPI_KEY_RACINE);
+    }).then(function(valeur) { return valeur || null; }).catch(function(e) {
         console.warn('[Reserve] Lecture handle persiste echouee', e.message || e);
         return null;
     });
@@ -404,28 +422,16 @@ function _lireHandlePersiste() {
 
 function _ecrireHandlePersiste(handle) {
     if (!_persistanceFSAPIActive()) return Promise.resolve();
-    return _ouvrirStoreHandles().then(function(idb) {
-        return new Promise(function(resolve, reject) {
-            var tx = idb.transaction(FSAPI_STORE, 'readwrite');
-            var store = tx.objectStore(FSAPI_STORE);
-            var r = store.put(handle, FSAPI_KEY_RACINE);
-            r.onsuccess = function() { resolve(); };
-            r.onerror = function() { reject(r.error); };
-        });
-    });
+    return _avecStoreHandles('readwrite', function(store) {
+        return store.put(handle, FSAPI_KEY_RACINE);
+    }).then(function() {});
 }
 
 function _supprimerHandlePersiste() {
     _handleSession = null;
-    return _ouvrirStoreHandles().then(function(idb) {
-        return new Promise(function(resolve, reject) {
-            var tx = idb.transaction(FSAPI_STORE, 'readwrite');
-            var store = tx.objectStore(FSAPI_STORE);
-            var r = store.delete(FSAPI_KEY_RACINE);
-            r.onsuccess = function() { resolve(); };
-            r.onerror = function() { reject(r.error); };
-        });
-    }).catch(function(e) {
+    return _avecStoreHandles('readwrite', function(store) {
+        return store.delete(FSAPI_KEY_RACINE);
+    }).then(function() {}).catch(function(e) {
         console.warn('[Reserve] Suppression handle persiste echouee', e.message || e);
     });
 }

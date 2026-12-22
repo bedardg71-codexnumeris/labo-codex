@@ -329,7 +329,7 @@ env:
   # qu'index.html charge est observable (js/, css/, icons/, styles.css,
   # version.js) ; s'y ajoutent ce que les specs lisent (version.json,
   # scripts/, tests/) et ce workflow lui-même, qui doit se juger.
-  OBSERVABLE: "js/ css/ icons/ img/ libs/ index.html styles.css version.js version.json noms_stables.json scripts/ tests/ .github/workflows/tests.yml"
+  OBSERVABLE: "js/ css/ icons/ img/ libs/ index.html effacer.html styles.css version.js version.json noms_stables.json scripts/ tests/ .github/workflows/tests.yml"
 
 jobs:
   # ── Job 1 : Vitest, sur CHAQUE push et pull request (et à la demande). ──

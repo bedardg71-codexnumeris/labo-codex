@@ -59,11 +59,17 @@ const indexHtml = readFileSync(path.join(racineProjet, 'index.html'), 'utf8');
  * HTML brut, donc une balise dans un `<!-- … -->` compterait comme un
  * chargement. Mesuré par Cowork le 13 sept. 2026 : aucune aujourd'hui.
  */
+// 22 déc. 2026 : `effacer.html`, la page à part de « Effacer Luciole de cet appareil », est publiée et charge son
+// propre script, que rien d'autre ne nomme (c'est voulu : elle ne charge aucun script de l'application). Ses
+// `<script src>` comptent donc comme ceux de index.html, dans les deux sens : ils se compilent, et ils sont atteints.
+const PAGES_A_PART = ['effacer.html'];
+const pagesChargeuses = [indexHtml, ...PAGES_A_PART.map((p) => readFileSync(path.join(racineProjet, p), 'utf8'))].join('\n');
+
 function scriptsCharges() {
     const trouves = [];
     const motif = /<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi;
     let m;
-    while ((m = motif.exec(indexHtml)) !== null) {
+    while ((m = motif.exec(pagesChargeuses)) !== null) {
         const src = m[1];
         if (/^(https?:)?\/\//.test(src)) continue;   // rien d'externe (CSP : il n'y en a pas)
         trouves.push(src.split('?')[0]);

@@ -326,6 +326,11 @@ du matériel qui NE DOIT PAS entrer dans ces flux.
 | Base | Store | Propriétaire | Contenu | Justification |
 |------|-------|-------------|---------|---------------|
 | `labo-codex-identite` | `cles` | `js/signature.js` (#329 lot F) | Paire ECDSA P-256 de signature des packages de partage. Clé privée **non extractible** (`CryptoKey`), clé publique + export base64(JWK), date de création. Enregistrement unique `identite-v1`. | Un `CryptoKey` se dégrade silencieusement en `{}` au `JSON.stringify` de la copie localStorage de `db.js` ; et le matériel d'identité ne doit jamais transiter par un export/restauration Codex (écrasement, fausse restauration d'une clé non extractible). Décision Grégoire 10 juin 2026. Perte de la base = nouvelle identité (re-TOFU chez les pairs ; sauvegarde chiffrée = #47, hors lot). |
+| `reserve_fsapi` | `handles` | `js/reserve.js` | Lien (`FileSystemDirectoryHandle`) vers le dossier d'archives, enregistrement unique `dossierRacine`. Écrit seulement si la préférence « Mémoriser le dossier entre les sessions » est active (Défense D-03, refusée par défaut). | Un handle ne survit pas au `JSON.stringify` de la copie localStorage de `db.js`. Depuis le 22 déc. 2026, chaque lecture ou écriture ferme sa connexion. |
+
+> **22 déc. 2026** : « Effacer Luciole de cet appareil » supprime ces bases avec `MonitoragePedagogique` et l'ancienne
+> `MonitorageFichiers`. La liste fait foi dans `js/effacer-appareil-page.js` (`BASES_A_EFFACER`) ; une base ajoutée
+> sans y être inscrite rougit `tests/unit/sentinelle-effacer-appareil-2026-12-22.test.js`.
 
 ---
 
