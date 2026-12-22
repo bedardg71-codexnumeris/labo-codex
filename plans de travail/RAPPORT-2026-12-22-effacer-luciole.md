@@ -36,9 +36,11 @@ Jetons `?v=` montés : `db.js`, `ui-dialogues.js`, `reserve.js`, `codex.js`, `ac
 
 ## 3. Textes
 
+**Tous validés par Grégoire le 22 déc. 2026 à 4 h 22 (Toronto)**, E1 à E13, tels que codés.
+
 Validés le 20 déc., en place mot pour mot : étape 1, étape 2 (son mot choisi le 22 déc.), étape 3, les boutons « Télécharger mon codex » et « Je l'ai déjà ».
 
-Proposés par la consigne (E1 à E10), codés tels quels, **à valider** :
+Proposés par la consigne (E1 à E10), codés tels quels :
 
 | Code | Où | Texte |
 |---|---|---|
@@ -53,7 +55,7 @@ Proposés par la consigne (E1 à E10), codés tels quels, **à valider** :
 | E9 | autre onglet | « Luciole a été effacée depuis un autre onglet. » puis « Tu peux fermer celui-ci. » |
 | E10 | bulle `donnees-effacer-appareil` | « Efface de ce navigateur tout ce que Luciole y garde, sans écrire de codex d'abord. Les fichiers téléchargés restent. Irréversible. » |
 
-Ajoutés en codant, **à valider aussi** :
+Ajoutés en codant :
 
 | Code | Où | Texte | Pourquoi |
 |---|---|---|---|
@@ -66,6 +68,8 @@ E6 et E9 sont coupés en un titre et une phrase (la page affiche un titre par é
 Captures (1180 px, clair et sombre) : `/mnt/project-files/confidentialite/captures-effacer-luciole/` (carte Maintenance, étapes 1, 2 et 3).
 
 ## 4. Suppositions
+
+**S1 à S10 validées par Grégoire le 22 déc. 2026 à 4 h 22 (Toronto).**
 
 De la consigne, tenues :
 - **S1.** L'étape 3 est l'écran final, après l'effacement.
@@ -122,6 +126,8 @@ Vues en codant :
 - Le geste lui-même n'écrit rien chez personne tant qu'on ne le lance pas.
 
 ## 8. Propositions, non codées
+
+Toujours ouvertes : la validation du 22 déc. portait sur les textes codés et les suppositions, pas sur ces trois propositions.
 
 - **Aide, encadré Loi 25** (index.html ~11376, approuvé mot pour mot, #862), après la phrase sur « Réinitialiser » : « « Effacer Luciole de cet appareil » efface aussi ta clé de signature, sans écrire de codex : c'est le geste à faire avant de céder un appareil. » Non ajoutée : l'encadré ne se retouche pas sans l'accord de Grégoire.
 - **`CONFIDENTIALITE.md` (l. 139) et `CONFIDENTIALITE-POUR-LE-BLOG.md`** disent de « Réinitialiser » : « Tout part : élèves, notes, travaux, configurations. » C'est inexact : un codex à part est écrit d'abord, et la clé de signature ainsi que le lien vers le dossier d'archives restent. Proposition : « L'application écrit d'abord un codex à part, demande deux confirmations, puis vous fait écrire « EFFACER » en toutes lettres. Vos données partent : élèves, notes, travaux, configurations. Pour ne rien laisser dans le navigateur d'un appareil que vous cédez, utilisez plutôt *Effacer Luciole de cet appareil*. » Le blogue n'est pas touché.
