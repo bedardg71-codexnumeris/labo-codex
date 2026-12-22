@@ -21,6 +21,23 @@
 
     var CHANGELOG = [
         {
+            // 1.284 (22 déc. 2026 : demandes n° 194 à 200, réunies à l'assemblage du 22 déc., Toronto)
+            // Lignes 1 (PR 196), 2 (PR 194), 4 (PR 197) et 5 (PR 199) validées par Grégoire le 21 et le 22 déc. 2026.
+            // Titre et lignes 3, 6 et 7 proposés par le fil « Assembler la version 1.284.0 » : à valider par Grégoire.
+            version: '1.284',
+            couleur: 'vert',
+            titre: 'Une bibliothèque de guides à remettre à ton IA',
+            items: [
+                'Conception&nbsp;: un nouvel onglet «&nbsp;Skills IA&nbsp;» réunit les guides à remettre à l’IA de ton choix pour préparer ta pratique, ton échelle, ta grille et ta cartouche. Tu peux en garder une copie, la modifier et l’échanger avec des collègues. Luciole n’envoie rien&nbsp;: c’est toi qui remets le texte à ton IA.',
+                'Dans toute l’application, le travail remis par un·e étudiant·e s’appelle maintenant une «&nbsp;production&nbsp;»&nbsp;; «&nbsp;copie&nbsp;» ne désigne plus qu’un duplicata, comme dans «&nbsp;Créer une copie&nbsp;».',
+                'Cartouches&nbsp;: «&nbsp;Importer depuis un fichier texte&nbsp;» enregistre maintenant les commentaires dans la cartouche ouverte et te demande avant de remplacer un commentaire déjà écrit. Depuis la bibliothèque, un fichier .md ou .txt s’importe aussi.',
+                'Réglages › Données&nbsp;: «&nbsp;Effacer Luciole de cet appareil&nbsp;» retire de ton navigateur tout ce que Luciole y garde, pour un appareil que tu quittes ou que tu donnes.',
+                'Les ressources partagées entre collègues portent maintenant l’extension .luciole. Les fichiers .lcz déjà reçus s’importent toujours.',
+                'Sur un appareil modeste, Luciole travaille moins quand l’écran est au repos, et les couleurs restent lisibles dans un navigateur plus ancien.',
+                'Corrections&nbsp;: dans «&nbsp;Préparer&nbsp;», le nom d’étudiant·e que tu es en train d’écrire ne s’efface plus quand la liste se redessine. La «&nbsp;Grille de base&nbsp;» de l’assistant de pratique porte maintenant une pondération.'
+            ]
+        },
+        {
             // 1.283 (21 déc. 2026 : demandes n° 186, 187, 188 et 190, réunies à l'assemblage du 21 déc., Toronto)
             // Titre et quatre lignes proposés par le fil « Assembler la version 1.283.0 », validés par Grégoire le 21 déc. 2026 à 18 h 17 (Toronto).
             version: '1.283',
