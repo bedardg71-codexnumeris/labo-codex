@@ -11,7 +11,7 @@ import { chargerScript } from './_helpers/charger-script.js';
 //
 // Le banc fait le CHEMIN ENTIER, avec deux espaces distincts — l'émettrice et la destinataire n'ont rien
 // en commun que le fichier : construction du paquet chez l'une ; validation, intégration dans `partage_*`
-// et « Dupliquer vers mes documents » chez l'autre.
+// et « Dupliquer vers ce trimestre » chez l'autre.
 //   E — l'émission : l'échelle part, une fois, avec sa référence ; ce qui ne peut pas voyager ne part pas.
 //   V — la destinataire, espace vide : la grille retrouve son échelle et son lien.
 //   D — la destinataire a déjà l'échelle : aucun doublon (règle d'identité, identite-item.js).
@@ -85,7 +85,7 @@ function destinataire() {
     wR.BibliothequeUI = { obtenirAuteurActif: () => 'Destinataire fictive', formaterTitre: (n) => n };
 }
 
-/** Reçoit un paquet : validation, intégration, puis « Dupliquer vers mes documents » de la grille. */
+/** Reçoit un paquet : validation, intégration, puis « Dupliquer vers ce trimestre » de la grille. */
 function recevoirEtDupliquer(pkg) {
     const verdict = wR.partageValidation.validerPackage(JSON.parse(JSON.stringify(pkg)));
     expect(verdict.erreurs).toEqual([]);

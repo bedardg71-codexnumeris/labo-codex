@@ -225,7 +225,7 @@ describe('lot P4 · duplication échelle et pratique', () => {
 describe('lot P4 · rendu de la section', () => {
     // ↻ #1156 (25 oct. 2026) : `genererSectionHTML` (la section en cartes de `creerModal`) est retirée ; les cinq
     // fenêtres sont en deux colonnes et lisent `rangeesDeuxColonnes` (mêmes mots, mêmes gestes, en données).
-    // BREAK-TEST (25 oct.) : « Dupliquer vers mes documents » → « Dupliquer » dans `rangeesDeuxColonnes` → ROUGE.
+    // BREAK-TEST (25 oct.) : « Dupliquer vers ce trimestre » → « Dupliquer » dans `rangeesDeuxColonnes` → ROUGE.
     it('rien quand aucun item partagé du type (la section n\'apparaît pas)', () => {
         db.setSync('partage_grilles', []);
         expect(w.partageSection.rangeesDeuxColonnes('grille')).toBeNull();
@@ -235,7 +235,7 @@ describe('lot P4 · rendu de la section', () => {
         const section = w.partageSection.rangeesDeuxColonnes('grille');
         expect(section.titre).toBe('Partagés par des collègues');
         expect(section.rangees.map(r => [r.nom, r.passage.label, r.passage.action]))
-            .toContainEqual(['Grille partagée', 'Dupliquer vers mes documents', 'partageSection.dupliquer']);
+            .toContainEqual(['Grille partagée', 'Dupliquer vers ce trimestre', 'partageSection.dupliquer']);
     });
 
     it('cartouche : passage « Dupliquer avec sa grille »', () => {
