@@ -46,6 +46,10 @@ Conflits, tous réglés : jetons et commentaires des balises d'index.html (les d
 6. MISE EN LIGNE, seulement si la section « Lancement » dit OUI et que le verdict est vert (aucun rouge hors base ni hors délégation) : `main` avance EN RAPIDE sur le sommet de la branche d'assemblage (`git push origin assemblage/1.284.0-2026-12-22:main`, jamais de force) ; vérifie que Netlify publie le déploiement de production de ce sha, que `version.json` servi dit 1.284.0 et que `effacer.html` est servi ; écris le RELAIS (`RELAIS.md`) et le rapport final sur `main`. Puis les demandes n° 194 à 201 : si GitHub ne les marque pas fusionnées, commentaire « réunie dans la 1.284.0 », puis les fermer. Retire l'arbre `../labo-codex-1.284.0` s'il est propre (`git worktree remove`, jamais `--force`). Sans ce OUI, ou avec un rouge hors délégation : RIEN ne part, rapport poussé, arrêt.
 ```
 
+## Chromium dans le nuage (22 déc., indice, pas un verdict)
+
+Suite entière, 517 fichiers, sur 8d60d0d9e (avant les retouches du matin et la PR 201) : 2 276 verts, 71 rouges, 66 sautés. Les rouges absents de la liste du 19 déc. ont été rejoués sur main et sur le sommet final (a283260b9), trois fois chacun : aucun n'est rouge sur l'assemblage seul, sauf l'intermittent de `critere-algorithmique-calculs-4c` (point (e)). `copie-demo-bibliotheque-31-oct` et `critere-algorithmique-dit-vrai` rougissent des deux côtés, `je-regarde-commentaires` et `lot-i-bis` sur main aussi. Sur a283260b9, 18 bancs rejoués (effacer, Skills IA, archives, base lisible, 976, doublons) : 86 verts, 5 rouges tous connus. Le ciel en pause (PR 201) n'a pas de banc de navigateur, seulement une sentinelle Vitest et une mesure.
+
 ## Restent hors du verdict (gestes de Grégoire)
 
 - Export d'un partage sur l'iPad (Safari) : le fichier doit finir par .luciole, sans « .zip » ajouté.
@@ -55,4 +59,4 @@ Conflits, tous réglés : jetons et commentaires des balises d'index.html (les d
 
 ## Lancement
 
-Mise en ligne : NON (pas encore demandée à Grégoire). Le sommet de lancement s'écrit ici quand il redémarre le Mac.
+Mise en ligne : NON (demandée à Grégoire le 22 déc., réponse à écrire ici). Le sommet de lancement s'écrit ici quand il redémarre le Mac.
