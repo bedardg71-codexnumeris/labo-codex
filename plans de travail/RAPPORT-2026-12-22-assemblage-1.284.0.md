@@ -92,3 +92,38 @@ Le rouge : « 5 · second onglet ouvert avec une écriture en attente : rien ne 
 2. **Accepter la limite** en `file://` : essai 5 inscrit à la base, fiche au BACKLOG, 1.284.0 inchangée.
 
 État : `60b90966d` + ce complément. Aucun fichier servi modifié. Mémoire libre 86 %.
+
+## 5. Reprise sur `2b7c0ea9d` : les deux correctifs verts, puis troisième arrêt (démarrage, #1363)
+
+Arbre avancé en rapide sur `2b7c0ea9d` (build 1222-0828) ; `origin/main` inchangé (`7781fa755`). Balayage recommencé de zéro sur ce sommet, liste portée à 153 bancs.
+
+**Les bancs à jouer d'abord :**
+
+| Banc | Résultat |
+|---|---|
+| `effacer-luciole-de-cet-appareil` | 19 verts sur 19 |
+| `demarrage-attend-la-base-1363` | 2 verts sur 2 |
+| `dupliquer-copie-profonde-1298-cache` (#1355) | 18 verts ; puis quatre passages sans reprise : 72 essais, **0 rouge** |
+| `base-lisible-avant-les-modules` | rouge, attendu |
+
+**Balayage : 27 bancs joués sur 153.** Un seul autre écart : `clore-et-alleger-un-trimestre`, vert au second essai.
+
+### Cas 3 : « cartouches restées sous la clé nue : "Clore" refuse, le dit, et n'écrit rien »
+
+Ligne 339 : entre les deux relevés de clés, `a2032_cartouches_GRILLE_GENERIQUE` est apparue. L'essai seul, dix fois, sans reprise :
+
+| Arbre | Rouges |
+|---|---|
+| `origin/main` (`7781fa755`) | 0 sur 10 |
+| assemblage d'avant les correctifs (`2879505d1`) | 0 sur 10 |
+| **assemblage avec les correctifs (`2b7c0ea9d`)** | **7 sur 10** |
+
+**Fait.** L'écart vient du commit `2b7c0ea9d`. La consigne en fait un cas 3 (rouge neuf qui touche le démarrage) : arrêt, banc non ajusté. Il est absent de la base ; avec une reprise, il rougirait environ une fois sur deux au verdict (calcul, 0,7 × 0,7).
+
+**Inférence.** `CART_GENERIQUE` est la cartouche de départ, semée par `assurerCartoucheDeDepart` (`js/cartouches.js`). Depuis que `demarrerLApplication` attend `db-ready`, cette semence peut finir APRÈS le drapeau `migration_pratiqueId_to_configurable_id_done`, que `tests/integration/harness/attendre-application.js` prend pour la fin du démarrage. Elle tombe alors dans le trimestre que le banc vient de poser. L'écriture vue ajoute la cartouche de départ là où elle manque ; aucune donnée remplacée n'a été vue.
+
+**Ce que je ne sais pas.** Si une personne qui change de trimestre ou ouvre un codex dès l'ouverture pourrait recevoir cette semence dans le mauvais trimestre ; combien d'autres bancs, qui passent par la même attente, deviennent instables.
+
+**À regarder dans le nuage.** L'ordre entre `demarrerLApplication` et le gestionnaire `auDbReady` de `js/main.js` quand la base répond après la page : les semences devraient être finies avant le dernier drapeau. Le correctif changera `js/main.js`, donc le balayage sera à recommencer.
+
+État : aucun fichier servi ni banc modifié sur le Mac. L'arbre témoin est maintenant détaché sur `2879505d1`.
