@@ -63,7 +63,7 @@ Mise en ligne : OUI, si le verdict est vert. 22 déc. 2026, 7 h 58 (Toronto) : G
 
 Deux correctifs ajoutés APRÈS ce feu vert (22 déc., 8 h 30, build 1222-0828), trouvés par le balayage du Mac :
 - « Effacer Luciole », en `file://` avec deux onglets : le second est prévenu par une clé de `localStorage` (WebKit n'y porte pas `BroadcastChannel`). Essai 5 rouge avant, 19 verts après, WebKit et Chromium du nuage ;
-- #1363, le démarrage (`js/main.js`) et les gabarits attendent `db-ready` : base en retard, des interventions et des grilles étaient remplacées. Défaut déjà en ligne. Banc neuf `demarrage-attend-la-base-1363.spec.js`, rouge sur main, vert ici. **Son inclusion dans la 1.284.0 est posée à Grégoire par carte : l'étape 6 attend sa réponse**, qui sera écrite ici.
+- #1363, le démarrage (`js/main.js`) et les gabarits attendent `db-ready` : base en retard, des interventions et des grilles étaient remplacées. Défaut déjà en ligne. Banc neuf `demarrage-attend-la-base-1363.spec.js`, rouge sur main, vert ici. **Inclusion ACCEPTÉE par Grégoire (22 déc., 8 h 55, Toronto) : « Oui, dans la 1.284.0 ».** La carte disait : vérification Safari rejouée avec le correctif, puis mise en ligne si elle est verte. L'étape 6 s'applique donc au sommet qui porte ce correctif.
 
 Le balayage reprend sur ce sommet, les deux bancs ci-dessus en premier. `base-lisible-avant-les-modules` reste rouge (lectures seulement, #1363).
 
