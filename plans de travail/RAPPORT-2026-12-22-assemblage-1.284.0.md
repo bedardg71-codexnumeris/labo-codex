@@ -172,3 +172,37 @@ Les trois bancs ne sont PAS retouchés : la consigne classe en cas 3 tout rouge 
 - Relevés dans `~/Library/Caches/labo-codex-verdict/assemblage-1.284.0/` : `balayage.tsv`, `journaux/`, `fin-demarrage.txt`, `hors-harnais.txt`.
 - Arbre témoin `../labo-codex-1.284.0-temoin-main`, de nouveau sur `7781fa755`, à retirer après l'assemblage.
 - Verdict non joué. Second redémarrage à faire seulement quand le sommet à juger est arrêté.
+
+## 7. Bancs retouchés, rejoués sur `f354c6471` (10 h 22 à 10 h 26)
+
+Le nuage a fait attendre `window.demarrageTermine` aux bancs qui couraient avant la fin du démarrage ; seuls des fichiers sous `tests/` ont changé. Sous WebKit, sans reprise : `pratique-std-voyage` 50 verts sur 50 (5 sautés), les deux essais de `critere-algorithmique-presentation` 10 sur 10, l'essai SOM d'`audit-pratiques-notation-parcours` 6 sur 6. Douze autres bancs touchés, une fois chacun : 33 verts, 0 rouge.
+
+## 8. Verdict complet sous WebKit (22 déc., 11 h 23 à 14 h 01) : VERT
+
+Mac redémarré par Grégoire à 11 h 17. Ouverture : `node` v24.18.0, `origin/main` = `7781fa755` (ancêtre), sommet `f354c6471`, secteur, mémoire libre 88 %. Charge à 167 au sortir du redémarrage : attente jusqu'à 5,7 avant le premier passage.
+
+**Jeton vert sur `f354c6471` : 2 347 essais en 20 morceaux joués par demies (40 passages par `pas.sh`, un à la fois, au premier plan, sous `caffeinate -i`) : 2 295 verts, 30 au second essai, 22 rouges, tous à la base, aucun neuf ; 68 sautés ; aucun banc non joué. 155 minutes de bancs.** Aucun passage coupé par le chien de garde. Mémoire libre entre 78 et 88 %. Jugement : `jugement.txt`, jeton `jeton-f354c6471.json`, dans le dossier des relevés.
+
+**Aucun cas de délégation (règle 18) pendant le verdict.**
+
+### Les bancs à surveiller
+
+- `effacer-luciole-de-cet-appareil` : 19 sur 19 ; `demarrage-attend-la-base-1363` : 2 sur 2, du premier coup.
+- `etats-vides-preparer-copies` (#1358) : 2 sur 2, et `comptes-erreurs-stock-1142` (#1359) : 5 sur 5, **du premier coup**. À retirer de `echecsIntermittents` après la mise en ligne, selon le mandat.
+- Aucun blocage sur `demarrageTermine`.
+
+### Les 22 rouges
+
+21 à `echecsConnus` : `pied-de-page-et-assistance` (4), `je-regarde-commentaires` (2), `je-regarde-lire-ta-classe` (2), `je-regarde-recevoir` (2), `nous-faisons-recevoir` (2), et un chacun : `accueil-epure`, `aide-lot-2c-bis-1152`, `base-lisible-avant-les-modules` (#1363), `groupe-nomme-son-cours-872b`, `lot-a-anonymisation-enregistre`, `palette-evaluation-compacte`, `parcours-8-commentaires`, `perspective-coins`, `profil-942-lecon-manquee`.
+
+1 à `echecsIntermittents`, rouge à l'essai et à la reprise : `pratique-restee-en-denotation` (`#mat-avertissement-methode-restee` absent). Mesuré seul ensuite, sans reprise : 1 rouge sur 5 sur l'assemblage, 0 sur 5 sur `main`. **Trop peu de passages pour dire si le taux a monté** ; il était vert au balayage du matin.
+
+Quatre essais de la base sont verts cette fois (« réparés » selon le juge, non retirés) : `carte-aide-materiel` I1, `demo-deja-ouverte-troisieme-groupe` (2), `nous-faisons-evaluer`.
+
+### Les 30 verts au second essai
+
+Ils ne bloquent pas (#534) ; liste complète dans `jugement.txt`. `entree-demo-2026-11-30` (4) et `codex-1281-lot-a` sont instables sur `main` aussi (§ 6 ; pour `codex-1281`, un autre essai du même banc). `temoin-enregistrement-lot-b` y est encore, à une troisième taille (768 px, clair).
+
+### État
+
+Verdict vert, **mise en ligne non faite** au moment d'écrire. `main` est à `7781fa755`.
