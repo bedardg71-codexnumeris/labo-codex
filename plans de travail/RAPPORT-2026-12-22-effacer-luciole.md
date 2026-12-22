@@ -30,18 +30,13 @@ Ajout à la consigne : le **second vidage des stockages** après les suppression
 `js/effacer-appareil.js` ne lit rien au chargement : `uiDialogues`, `Codex` et `estModeClair` sont lus au clic. Sa place dans `index.html` est libre, avec ou sans `defer`. L'écoute du canal commence dès qu'il est exécuté : un onglet dont les scripts ne sont pas encore exécutés au moment du message ne l'entend pas (il ne tient alors aucune connexion ouverte ; s'il écrit ensuite, la vérification de la page à part ne le verra pas, voir § 6).
 Jetons `?v=` montés : `db.js`, `ui-dialogues.js`, `reserve.js`, `codex.js`, `accompagnement-contenu-hover.js` (20261222a), plus les deux fichiers neufs.
 
-## 2. À trancher par Grégoire
+## 2. Tranché par Grégoire
 
-**Le mot de l'étape 2 à la place de « tes copies ».** La proposition A est codée, dans la constante `MOT_DES_PRODUCTIONS` de `js/effacer-appareil.js` :
-- **A (codée)** : « … tes données, les productions reçues, ta clé de signature et tes réglages. »
-- **B** : « … tes données, tes productions, ta clé de signature et tes réglages. »
-- **C** : « … tes données, ta clé de signature et tes réglages. » (constante vide : le code la gère.)
-
-Changer de proposition = changer la constante, la phrase attendue dans la sentinelle et dans le banc Playwright.
+**Le mot de l'étape 2 à la place de « tes copies »** : « les productions reçues » (proposition A), choisi le 22 déc. 2026 à 4 h 20 (Toronto). C'est le mot codé, dans la constante `MOT_DES_PRODUCTIONS` de `js/effacer-appareil.js`.
 
 ## 3. Textes
 
-Validés le 20 déc., en place mot pour mot : étape 1, étape 2 (sauf le mot ci-dessus), étape 3, les boutons « Télécharger mon codex » et « Je l'ai déjà ».
+Validés le 20 déc., en place mot pour mot : étape 1, étape 2 (son mot choisi le 22 déc.), étape 3, les boutons « Télécharger mon codex » et « Je l'ai déjà ».
 
 Proposés par la consigne (E1 à E10), codés tels quels, **à valider** :
 

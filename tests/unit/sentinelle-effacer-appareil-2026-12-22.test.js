@@ -116,7 +116,7 @@ describe('les textes validés, mot pour mot', () => {
         expect(T.dejaFait).toBe("Je l'ai déjà");
     });
 
-    it('étape 2 : le texte validé, avec le mot proposé (A) dans une constante en attendant Grégoire', () => {
+    it('étape 2 : le texte validé, avec le mot choisi par Grégoire le 22 déc. (« les productions reçues »)', () => {
         expect(fenetre.EffacerAppareil.MOT_DES_PRODUCTIONS).toBe('les productions reçues');
         expect(T.etape2).toBe("Luciole va effacer de ce navigateur tout ce qu'elle y garde : tes données, les productions reçues, " +
             "ta clé de signature et tes réglages. Elle ne fait aucune copie avant d'effacer.");

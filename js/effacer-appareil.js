@@ -34,8 +34,7 @@
     var PAGE_A_PART = 'effacer.html';
     var DELAI_DEPART_MS = 10000;
 
-    // À TRANCHER par Grégoire (consigne du 22 déc., § 5) : le mot qui remplace « tes copies » à l'étape 2.
-    // Proposition A, codée en attendant sa réponse ; B : « tes productions » ; C : rien (compris dans « données »).
+    // Le mot qui remplace « tes copies » à l'étape 2 : choisi par Grégoire le 22 déc. 2026 (4 h 20, Toronto).
     var MOT_DES_PRODUCTIONS = 'les productions reçues';
 
     var TEXTES = {
@@ -44,7 +43,7 @@
         etape1: 'Avant d\'effacer, emporte ton codex : c\'est la seule copie de ton travail qui restera.',
         telecharger: 'Télécharger mon codex',
         dejaFait: 'Je l\'ai déjà',
-        // Étape 2, validée le 20 déc. sauf le mot ci-dessus. « aucune copie » : duplicata aussi.
+        // Étape 2, validée le 20 déc. ; son mot, le 22. « aucune copie » : duplicata aussi.
         etape2: 'Luciole va effacer de ce navigateur tout ce qu\'elle y garde : tes données, ' +
             (MOT_DES_PRODUCTIONS ? MOT_DES_PRODUCTIONS + ', ' : '') +
             'ta clé de signature et tes réglages. Elle ne fait aucune copie avant d\'effacer.',
