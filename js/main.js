@@ -20,7 +20,7 @@
 // init-inline.js compare cette valeur au BUILD_ID lu depuis version.json :
 // si différent, Safari file:// a probablement un main.js périmé en cache,
 // et la séquence reload+bandeau s'enclenche. SYNCHRONISER À CHAQUE BUMP.
-window._SCRIPT_BUILD_main = '1222-0714';
+window._SCRIPT_BUILD_main = '1222-0828';
 
 /* ===============================
    FONCTION GLOBALE: Génération d'ID uniques
@@ -391,7 +391,14 @@ window.appliquerPratiqueAuCoursActive = function() {
         appliquerPratiqueAuCours(id);
     }
 };
-document.addEventListener('DOMContentLoaded', function () {
+// LE DÉMARRAGE ATTEND LA PAGE **ET** LA BASE (#1363, 22 déc. 2026). Avant, il partait à DOMContentLoaded seul : sous
+// Safari, la base répond parfois après. Une clé de plus de 25 Ki caractères, qui ne vit qu'en IndexedDB, se lisait
+// alors vide, et le module qui « assurait sa présence » écrivait sa valeur de départ PAR-DESSUS les données
+// (reproduit sous WebKit : les interventions du trimestre remplacées par `[]`). Base déjà lisible à DOMContentLoaded
+// (le cas courant) : `auDbPret` exécute tout de suite, l'ordre du démarrage ne change pas.
+document.addEventListener('DOMContentLoaded', function () { window.auDbPret(demarrerLApplication); });
+
+function demarrerLApplication() {
 
     // #503 — les actions de fiche suivent leur formulaire, maintenant qu'elles
     // vivent dans la barre de section. Un couple par écran : le formulaire
@@ -1909,6 +1916,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // ===============================
     // 4. FIN D'INITIALISATION
     // ===============================
-});
+}
 
 })();

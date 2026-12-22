@@ -196,7 +196,7 @@ describe('la page à part ne charge que son script', () => {
     });
 
     it('le jeton, le témoin de l\'autre onglet et le canal portent le même nom des deux côtés', () => {
-        for (const nom of ['CLE_JETON', 'CLE_AUTRE_ONGLET', 'NOM_CANAL']) {
+        for (const nom of ['CLE_JETON', 'CLE_AUTRE_ONGLET', 'NOM_CANAL', 'CLE_SIGNAL']) {
             expect(constante(SCRIPT_APP, nom), nom).toBeTruthy();
             expect(constante(SCRIPT_APP, nom), nom).toBe(constante(SCRIPT_PAGE, nom));
         }

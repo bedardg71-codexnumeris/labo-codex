@@ -2,6 +2,7 @@
 
 > **Pour Claude** : Ce fichier liste les **items ouverts** uniquement. L'historique complet des items livrés (313 items, fév-mai 2026) vit dans `BACKLOG-ARCHIVE.md`.
 >
+> **Dernier ID utilisé : #1363** (22 déc. 2026, `assemblage/1.284.0-2026-12-22` — #1363 : des modules lisaient et écrivaient la base avant qu'elle soit lisible ; écritures corrigées, lectures restantes inscrites)
 > **Dernier ID utilisé : #1362** (22 déc. 2026, `lot/import-cartouche-grille-de-base` — #1362 : le formulaire d'une échelle n'a pas de champ « Description » par niveau, vécu par Grégoire le 21 déc., inscrit sans code ; #1059 et #1108 corrigés sur la même branche. ⚠ D'autres lots de la 1.284 se codent en même temps : si #1362 est pris ailleurs, renuméroter à l'assemblage)
 > **Dernier ID utilisé : #1361** (21 déc. 2026, `assemblage/1.283.0-2026-12-21` — #1361 : `registre-longitudinal-915` R5, entré aux intermittentes de la base sous la règle 18, point 1)
 > **Dernier ID utilisé : #1360** (21 déc. 2026, `assemblage/1.282.0-2026-12-21` — #1358 : `etats-vides-preparer-copies` ; #1359 : `comptes-erreurs-stock-1142` ; #1360 : `parcours-5-nous-faisons` à 1180 × 820 ; tous trois intermittents, entrés aux intermittentes de la base sous la règle 18 ; #1357 le 18 déc. par l'assemblage de la 1.280.0)
@@ -144,6 +145,10 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 ---
 
 ## A faire
+
+### #1363 · Base en retard sur la page : des données remplacées au démarrage (corrigé), des lectures encore trop tôt (ouvert), 22 décembre 2026 (trouvé au balayage WebKit de la 1.284.0)
+
+- [ ] **#1363 – Restent les LECTURES faites avant `db-ready` ; les écritures sont corrigées dans la 1.284.0.** **Mesuré** (données fictives, base ouverte exprès 0,5 à 1,5 s après la page) : au-delà de 25 Ki caractères, une clé ne vit qu'en IndexedDB et se lit vide avant `db-ready`. Sur main (1.283.0), WebKit et Chromium : les 32 interventions du trimestre remplacées par `[]` (`initialiserModuleInterventions`), les 32 grilles de `bibliothequeGrilles` par les trois gabarits (`gabarits-utils.js`), `indicesCP` vidé puis recalculé. Sans retard provoqué, aucune perte vue sur 12 rechargements (WebKit, Linux). **Marge mesurée sans retard** : `db-ready` 50 à 260 ms AVANT DOMContentLoaded dans le nuage, environ 100 ms APRÈS sur le Mac (WebKit de Playwright, `file://`). **Non mesuré** : le vrai Safari en HTTPS, Mac et iPad ; #990 et #1216 sont des cas de la même famille. **Inférence** : #1355 (intermittent) a la même cause. **Corrigé** : le démarrage (`js/main.js`, `demarrerLApplication`) et les gabarits passent par `auDbPret` ; après correctif, aucune perte sur les clés du registre SSOT et les cinq bibliothèques (32 objets chacune). Banc : `demarrage-attend-la-base-1363.spec.js`. **Stock** : ce qui aurait déjà été remplacé chez quelqu'un ne revient pas (assumé ; un codex enregistré avant le garde). **Reste** : environ 200 lectures précoces quand la base est en retard (Skills IA, tampons, codes d'annotation, « Aujourd'hui », portfolio, modes) et une écriture sans danger (`db.modifier` des grilles, qui attend la base) ; `base-lisible-avant-les-modules` reste donc rouge sous WebKit, inscrit aux échecs connus.
 
 ### #1362 · Le formulaire d'une échelle n'a pas de champ « Description » par niveau, 22 décembre 2026 (vécu par Grégoire le 21 déc. ; inscrit sans code, sans version fixée)
 

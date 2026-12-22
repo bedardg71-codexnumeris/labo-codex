@@ -333,12 +333,16 @@
     window.evaluationEnPoints = evaluationEnPoints;
     window.niveauFinalAffichable = niveauFinalAffichable;
 
-    // Initialiser les gabarits au chargement
+    // Initialiser les gabarits quand la page est chargée ET la base LISIBLE (#1363, 22 déc. 2026).
+    // À DOMContentLoaded, la base n'a pas toujours répondu (Safari) : une bibliothèque de plus de 25 Ki
+    // caractères, qui ne vit qu'en IndexedDB, se lisait vide, et les trois gabarits la remplaçaient.
+    // La page d'abord : `estRessourceSupprimee` (un gabarit supprimé ne revient pas) se charge après ce fichier.
+    const semerQuandLaBaseEstLisible = () => window.auDbPret(initialiserTousLesGabarits);
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initialiserTousLesGabarits);
+        document.addEventListener('DOMContentLoaded', semerQuandLaBaseEstLisible);
     } else {
         // DOM déjà chargé
-        setTimeout(initialiserTousLesGabarits, 100);
+        setTimeout(semerQuandLaBaseEstLisible, 100);
     }
 
 

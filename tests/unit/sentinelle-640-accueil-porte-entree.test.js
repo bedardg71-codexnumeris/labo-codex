@@ -163,6 +163,7 @@ function ouvrirApplication({ demoActif = false, modeExpert = false, muter = null
         },
         window: {
             addEventListener: noop, removeEventListener: noop,
+            auDbPret: (rappel) => rappel(),   // #1363 : base déjà lisible, le cas courant
             location: { hash: '', search: '' },
             matchMedia: () => ({ matches: false, addEventListener: noop })
         }

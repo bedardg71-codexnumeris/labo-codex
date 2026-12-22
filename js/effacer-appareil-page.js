@@ -26,13 +26,17 @@
     // (js/signature.js) ; lien vers le dossier d'archives (js/reserve.js) ; ancienne base (js/db.js).
     var BASES_A_EFFACER = ['MonitoragePedagogique', 'labo-codex-identite', 'reserve_fsapi', 'MonitorageFichiers'];
 
-    // ⚠ Ces trois noms sont aussi dans js/effacer-appareil.js : la sentinelle exige qu'ils soient les mêmes.
+    // ⚠ Ces quatre noms sont aussi dans js/effacer-appareil.js : la sentinelle exige qu'ils soient les mêmes.
     var CLE_JETON = 'luciole_effacement_jeton';
     var CLE_AUTRE_ONGLET = 'luciole_effacement_autre_onglet';
     var NOM_CANAL = 'luciole-effacement';
+    var CLE_SIGNAL = 'luciole_effacement_signal';
 
     var DUREE_JETON_MS = 60000;      // un jeton plus vieux n'est pas un clic qui vient d'avoir lieu
     var ATTENTE_ONGLETS_MS = 500;    // le temps, pour les autres onglets, de quitter l'application
+    // En `file://` sous WebKit, le canal ne porte pas d'un onglet à l'autre (mesuré le 22 déc., 0 sur 3) : les autres
+    // onglets relisent la clé `CLE_SIGNAL`, et un onglet en arrière-plan ne la relit qu'environ une fois par seconde.
+    var ATTENTE_ONGLETS_FICHIER_MS = 2500;
     var GARDE_SUPPRESSION_MS = 5000; // par base : au-delà, la suppression est dite bloquée
     var ATTENTE_REPRISE_MS = 1000;
 
@@ -79,7 +83,15 @@
         if (titre && typeof titre.focus === 'function') titre.focus();
     }
 
+    function _ouverteCommeFichier() {
+        return window.location.protocol === 'file:';
+    }
+
     function _prevenirLesAutresOnglets() {
+        if (_ouverteCommeFichier()) {
+            // La clé part avec `localStorage.clear()`, à la première passe.
+            try { localStorage.setItem(CLE_SIGNAL, String(Date.now())); } catch (e) { /* la vérification dira ce qui reste */ }
+        }
         if (typeof BroadcastChannel !== 'function') return;
         try {
             var canal = new BroadcastChannel(NOM_CANAL);
@@ -190,7 +202,7 @@
         _montrer('en-cours');
         try {
             _prevenirLesAutresOnglets();
-            await _attendre(ATTENTE_ONGLETS_MS);
+            await _attendre(_ouverteCommeFichier() ? ATTENTE_ONGLETS_FICHIER_MS : ATTENTE_ONGLETS_MS);
             var restes = await _unePasse();
             if (restes.length > 0) {
                 await _attendre(ATTENTE_REPRISE_MS);
