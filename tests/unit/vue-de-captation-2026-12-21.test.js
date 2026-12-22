@@ -261,7 +261,7 @@ describe('E. Les mots, la page, les zones protégées', () => {
         const OUTILS = [{ titre: 'Préparation' }, { titre: 'Listes' }, { titre: 'Travaux' }];
         const OUTIL_CAPTATION = { titre: 'Captation' };
         const offerts = (offerte) => new Function('OUTILS', 'OUTIL_CAPTATION', 'window', corps + '; return outilsOfferts();')(
-            OUTILS, OUTIL_CAPTATION, { VueCaptation: { estOfferte: () => offerte } }).map((t) => t.titre);
+            OUTILS, OUTIL_CAPTATION, { VueCaptation: { carteOfferte: () => offerte } }).map((t) => t.titre);
         expect(offerts(true)).toEqual(['Préparation', 'Captation', 'Travaux']);
         expect(offerts(false)).toEqual(['Préparation', 'Listes', 'Travaux']);
         expect(new Function('OUTILS', 'OUTIL_CAPTATION', 'window', corps + '; return outilsOfferts();')(OUTILS, OUTIL_CAPTATION, {}).map((t) => t.titre))
@@ -271,6 +271,31 @@ describe('E. Les mots, la page, les zones protégées', () => {
         const { V } = monter();
         expect(typeof V.ouvrir).toBe('function');
         expect(lire('js/vue-captation.js')).toContain("window.VueSimple.basculer('captation')");
+    });
+    it('22 déc. : la carte attend la première production du trimestre ; la vue garde sa règle', () => {
+        const { V } = monter();
+        expect(V.estOfferte()).toBe(true);
+        expect(V.carteOfferte(), 'un groupe, aucune production : « Listes » reste').toBe(false);
+        base.T_productions = [];
+        expect(V.carteOfferte()).toBe(false);
+        base.T_productions = [{ id: 'P1', titre: 'Analyse 1' }];
+        expect(V.carteOfferte()).toBe(true);
+        const sans = monter({ trimestres: [] });
+        base.T_productions = [{ id: 'P1' }];
+        expect(sans.V.carteOfferte(), 'une production sans groupe : la vue ne s\'offre pas, la carte non plus').toBe(false);
+    });
+    it('22 déc. : l\'écran porte la sortie « Revenir à l\'accueil », qui reprend la vue étendue à l\'accueil', () => {
+        const { V } = monter();
+        expect(V.MOTS.accueil).toBe('Revenir à l’accueil');
+        const html = V.construireHTML({ groupes: [], actifId: null, photo: true });
+        expect(html).toContain('data-action="VueCaptation.quitter"');
+        expect(html.indexOf('VueCaptation.quitter')).toBeLessThan(html.indexOf('vc-titre'));
+        const vues = [];
+        const { V: V2 } = monter();
+        V2.quitter();   // sans VueSimple : ne jette pas, ramène à l'accueil
+        expect(appels).toContainEqual(['afficherSection', 'accueil']);
+        expect(lire('js/vue-captation.js')).toContain("window.VueSimple.basculer('etendue')");
+        expect(vues).toEqual([]);
     });
     it('zones protégées : js/config.js et js/navigation.js ne connaissent pas la vue', () => {
         expect(lire('js/config.js')).not.toMatch(/captation/i);

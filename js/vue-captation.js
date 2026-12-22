@@ -18,7 +18,8 @@
  *
  * L'ENTRÉE (Grégoire, 21 déc. 2026, 15 h 19 à 15 h 22) : la fonction s'appelle « Captation » et ne loge pas dans le menu de
  * l'en-tête (D18 revu) : une carte « Captation » de « Tes outils », à l'accueil, à la place de la carte « Listes »
- * (js/accueil-aujourdhui.js). On en sort par « Vue étendue », au menu de l'en-tête.
+ * (js/accueil-aujourdhui.js). On en sort par le bouton « Revenir à l'accueil » de l'écran
+ * (22 déc.), ou par « Vue étendue », au menu de l'en-tête.
  *
  * MOTS : C4 à C6 approuvés avec la consigne (20 déc. 2026) ; le titre « Captation » et « Revenir à la captation »
  * approuvés le 21 déc. `choisir` est repris de la fenêtre « Photographier une production ».
@@ -36,6 +37,7 @@
         photographier: 'Photographier une production',              // C5 (le mot de js/photo-copie.js)
         observer: 'Observer',                                       // C6 (le mot des deux portes)
         choisir: '— Choisir —',                                     // repris de la fenêtre « Photographier une production »
+        accueil: 'Revenir à l’accueil',                             // la sortie, approuvée le 22 déc. (8 h 14)
         revenir: 'Revenir à la captation'                           // C7, approuvé le 21 déc. (15 h 22)
     });
 
@@ -86,7 +88,9 @@
         const inerte = actif ? '' : ' disabled';
         const photo = (p && p.photo)
             ? `<button type="button" class="btn btn-principal vc-geste" data-action="VueCaptation.photographier"${inerte}>${esc(MOTS.photographier)}</button>` : '';
-        return `<h2 class="vc-titre">${esc(MOTS.titre)}</h2>
+        // 22 déc. 2026 (Grégoire) : on entre par une carte de l'accueil, on en sort par un bouton qui y ramène.
+        const sortie = `<p class="vc-sortie"><button type="button" class="btn btn-secondaire" data-action="VueCaptation.quitter"><span aria-hidden="true">‹ </span>${esc(MOTS.accueil)}</button></p>`;
+        return `${sortie}<h2 class="vc-titre">${esc(MOTS.titre)}</h2>
             <div class="vc-groupe"><label for="vc-select-groupe">${esc(MOTS.groupe)}</label>
                 <select id="vc-select-groupe" class="controle-form vc-select" data-on-change="VueCaptation.changerGroupe">${vide}${options}</select></div>
             <div class="vc-gestes">${photo}<button type="button" class="btn btn-principal vc-geste" data-action="VueCaptation.observer"${inerte}>${esc(MOTS.observer)}</button></div>`;
@@ -119,6 +123,17 @@
     /** La vue se prend dès qu'il y a un groupe à avoir devant soi. Un codex qui n'a rien ne l'offre pas. */
     function estOfferte() {
         return _groupes().length > 0;
+    }
+
+    /**
+     * La carte « Captation » de l'accueil (22 déc. 2026, Grégoire, 8 h 12) : elle prend la place de « Listes » dès qu'une
+     * première production existe dans le trimestre. Avant, on retouche encore ses listes, et une photo n'aurait aucune
+     * production à laquelle se rattacher. La vue elle-même garde sa règle (`estOfferte`).
+     */
+    function carteOfferte() {
+        if (!estOfferte()) return false;
+        const productions = db.getSync(cle('productions'), []);   // eslint-disable-line no-undef
+        return Array.isArray(productions) && productions.length > 0;
     }
 
     function estPosee() {
@@ -187,6 +202,12 @@
         if (window.VueSimple) window.VueSimple.basculer('captation');
     }
 
+    /** Le bouton « Revenir à l'accueil » : la vue étendue se reprend (rien n'est écrit dans les données), à l'accueil. */
+    function quitter() {
+        if (window.VueSimple) window.VueSimple.basculer('etendue');
+        if (typeof afficherSection === 'function') afficherSection('accueil');   // eslint-disable-line no-undef
+    }
+
     function demarrer() {
         _poserLesMots();
     }
@@ -194,7 +215,7 @@
     window.VueCaptation = {
         MOTS, SECTION,
         groupesOfferts, nomParDefaut, porteObserver, construireHTML,
-        estOfferte, estPosee, ouvrir, afficher, revenir: afficher, changerGroupe, photographier, observer, apresImport, demarrer
+        estOfferte, carteOfferte, estPosee, ouvrir, quitter, afficher, revenir: afficher, changerGroupe, photographier, observer, apresImport, demarrer
     };
 
     if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {

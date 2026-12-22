@@ -109,6 +109,19 @@ for (const [largeur, hauteur] of TAILLES) {
         await entrerEnDemo(page);
         await page.evaluate(() => VueSimple.basculer('etendue'));
 
+        // ---- 22 déc. 2026 (Grégoire) : un groupe mais aucune production encore : « Listes » reste. Lu sans rien écrire :
+        // la lecture des productions est rendue vide le temps d'un rendu de l'accueil, puis remise.
+        expect(await page.evaluate(() => {
+            const vraie = db.getSync, k = cle('productions');
+            db.getSync = function (c, d) { return c === k ? [] : vraie.apply(db, arguments); };
+            try {
+                afficherSection('accueil'); afficherAccueil();
+                return { offerte: VueCaptation.estOfferte(), carte: VueCaptation.carteOfferte(),
+                    titres: [...document.querySelectorAll('#section-accueil .auj-outil-titre')].map((e) => e.textContent.trim()) };
+            } finally { db.getSync = vraie; afficherAccueil(); }
+        })).toEqual({ offerte: true, carte: false,
+            titres: ['Préparation', 'Listes', 'Pratique de notation', 'Travaux', 'Évaluations', 'Suivi du groupe', 'Suivi individuel', 'Résultats'] });
+
         // ---- avec la démo : la carte « Captation » à la place de « Listes » (2e de « Tes outils »), ses mots ; entrer n'écrit rien
         await page.evaluate(() => afficherSection('accueil'));
         await expect(carte(page, 'Captation')).toHaveCount(1);
@@ -133,7 +146,7 @@ for (const [largeur, hauteur] of TAILLES) {
         await expect(vue(page).locator('label[for="vc-select-groupe"]')).toHaveText('Groupe');
         expect(await menuGroupe(page).locator('option').evaluateAll((o) => o.map((x) => x.value))).toEqual([GC_CRITERES, GC_CIBLES]);
         expect(await menuGroupe(page).locator('option').evaluateAll((o) => o.map((x) => x.value))).not.toContain(GC_SERVICE);
-        expect(await vue(page).locator('button').evaluateAll((b) => b.map((x) => x.textContent))).toEqual(['Photographier une production', 'Observer']);
+        expect(await vue(page).locator('button').evaluateAll((b) => b.map((x) => x.textContent))).toEqual(['‹ Revenir à l’accueil', 'Photographier une production', 'Observer']);
         expect(await vue(page).evaluate((h) => h.querySelectorAll('table, .tn-tableau, .tc-tableau').length), 'aucun tableau, aucun résultat').toBe(0);
         // Les barres de navigation et la bande du groupe de l'en-tête sont retirées de cet écran.
         await expect(page.locator('.entete .navigation-principale:not(.navigation-vue-simple)')).toBeHidden();
@@ -224,9 +237,14 @@ for (const [largeur, hauteur] of TAILLES) {
         await page.waitForFunction(() => typeof window.db !== 'undefined' && window.VueCaptation && document.body.classList.contains('vue-posee'));
         await expect(vue(page)).toBeVisible({ timeout: 20000 });
         await expect(menuGroupe(page)).toHaveValue(GC_CIBLES);
-        await page.click('#entete-menu-bouton');
-        await page.click('#menu-vue-etendue');
+        // ---- 22 déc. 2026 : la sortie, en haut de l'écran, ramène à l'accueil avec toutes les barres
+        const sortie = vue(page).locator('.vc-sortie button');
+        await expect(sortie).toHaveText(/Revenir à l’accueil/);
+        expect((await sortie.boundingBox()).height).toBeGreaterThanOrEqual(44);
+        expect((await sortie.boundingBox()).y, 'au-dessus du titre').toBeLessThan((await vue(page).locator('.vc-titre').boundingBox()).y);
+        await sortie.click();
         await expect(page.locator('#section-accueil.active')).toBeVisible();
+        if (largeur >= 1024) await expect(page.locator('.entete .navigation-principale:not(.navigation-vue-simple)')).toBeVisible();
         await expect(carte(page, 'Captation'), 'sorti·e de la captation, la carte est là pour y revenir').toHaveCount(1);
         await expect(page.locator('body')).not.toHaveClass(/vue-captation/);
         await expect(page.locator('#captation-retour')).toBeHidden();

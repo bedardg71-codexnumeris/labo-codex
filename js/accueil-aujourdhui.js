@@ -351,12 +351,12 @@
     ];
 
     // 21 déc. 2026 (Grégoire, 15 h 21) : la captation n'est pas dans le menu de l'en-tête, elle est ici, à la place de la
-    // carte « Listes ». Elle ne s'offre que s'il y a un groupe à avoir devant soi (js/vue-captation.js) : sans groupe, la
-    // carte « Listes » reste, c'est par elle qu'on inscrit le premier. Les listes restent sous Cadre › Trimestre.
+    // carte « Listes ». 22 déc. (8 h 12) : elle la remplace dès qu'une première production existe dans le trimestre
+    // (`VueCaptation.carteOfferte`) ; avant, « Listes » reste. Ensuite, les listes s'atteignent par Cadre › Trimestre.
     const OUTIL_CAPTATION = { action: 'VueCaptation.ouvrir', icone: 'ico-acc-image', titre: 'Captation', desc: 'Photographier une production ou observer, en classe.', bouton: 'Ouvrir la captation' };
 
     function outilsOfferts() {
-        const captation = !!(window.VueCaptation && window.VueCaptation.estOfferte());
+        const captation = !!(window.VueCaptation && window.VueCaptation.carteOfferte());
         return OUTILS.map((t) => (captation && t.titre === 'Listes') ? OUTIL_CAPTATION : t);
     }
 

@@ -200,7 +200,7 @@ const DESTINATIONS = [
 test('chaque outil mène où il le dit', async ({ page }) => {
     test.setTimeout(90000);
     await ouvrirAccueilVide(page, 1180);
-    // ↻ 21 déc. 2026 (Grégoire) : dès qu'un groupe existe, la carte « Captation » prend la place de « Listes » (jugée par
+    // ↻ 21 déc. 2026 (Grégoire) : dès qu'une première production existe (22 déc.), la carte « Captation » prend la place de « Listes » (jugée par
     // vue-de-captation.spec.js). « Voir mes listes » se juge donc ici, AVANT la démo, sur l'application sans groupe.
     await page.locator('.auj-outil button', { hasText: 'Voir mes listes' }).click();
     await page.waitForFunction(() => { const el = document.getElementById('calendrier-trimestre'); return el && el.classList.contains('active'); }, null, { timeout: 5000 });

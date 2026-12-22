@@ -52,6 +52,11 @@ body.vue-captation:not(:has(#section-captation.active)) .captation-retour {
     margin-bottom: 0;
 }
 
+/* 22 déc. 2026 : la sortie, en haut de l'écran (même taille que la ligne de retour). */
+.vc-sortie .btn {
+    min-height: 46px;
+}
+
 .vc-titre {
     font-size: 1.5rem;
     color: var(--texte-principal);
