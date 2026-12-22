@@ -59,7 +59,9 @@ Chaque fiche dit aussi ce que le skill **reçoit** (le résumé du maillon préc
 
 - **Q1, TRANCHÉE** (21 déc., 22 h 31) : « Ils sont des exemples perfectibles et je l'assume. » Ces textes partent tels quels ; une version suivante changera ensemble module, fixture et empreinte.
 - **Q2, TRANCHÉE** (22 h 32) : case « Offrir » et étoile dans le CODEX (suivent la sauvegarde, tous les appareils).
-- **Q3** : une copie modifiée garde-t-elle un lien vers le skill fourni d'origine (pour dire « modifié à partir de … ») ? Recommandé : oui, en texte seulement.
+- **Q3, TRANCHÉE** (22 h 32) : oui, la fiche d'une copie dit « Modifié à partir de : <nom> » ; simple mention (gardée à l'export et à l'import), sans lien qui ferait suivre l'original.
+
+Les mots PROPOSÉS ci-dessus se valident pendant le codage, avec captures à 1180, sur le patron de la PR 186.
 
 ## Preuves attendues
 
