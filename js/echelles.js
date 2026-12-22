@@ -1078,8 +1078,8 @@ async function preparerDonneesBibliothequeEchelles() {
     const toutesBibliotheque = await obtenirToutesLesEchellesBibliotheque();
     const echellesDisponibles = BibliothequeUI.filtrerParModeDemo(toutesBibliotheque);
     // #291 — réunion des deux magasins avant analyse (cf. grilles.js).
-    const doublonsDetectes = analyserDoublons(
-        reunirSources(echellesDansBibliotheque, echellesDisponibles), 'nom');
+    const doublonsDetectes = ecarterPairesVoulues(analyserDoublons(
+        reunirSources(echellesDansBibliotheque, echellesDisponibles), 'nom'), echellesDansBibliotheque, echellesDisponibles);
     // #291 — la puce d'identifiant ne s'affiche que sur une rangée que le bandeau nomme.
     const idsNommes = new Set();
     doublonsDetectes.forEach(groupe => groupe.exemplaires.forEach(ex => idsNommes.add(ex.id)));

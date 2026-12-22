@@ -2097,8 +2097,8 @@ async function preparerDonneesBibliothequeGrilles() {
     // #291 — `reunirSources` évite la fausse collision : la même grille vit
     // légitimement dans la sélection ET dans la Bibliothèque, avec
     // le même `id` (ajouterGrilleALaBibliotheque le conserve).
-    const doublonsDetectes = analyserDoublons(
-        reunirSources(grillesDansBibliotheque, grillesDisponibles), 'nom');
+    const doublonsDetectes = ecarterPairesVoulues(analyserDoublons(
+        reunirSources(grillesDansBibliotheque, grillesDisponibles), 'nom'), grillesDansBibliotheque, grillesDisponibles);
     // #291 — la puce d'identifiant ne s'affiche que sur une rangée que le bandeau nomme.
     const idsNommes = new Set();
     doublonsDetectes.forEach(groupe => groupe.exemplaires.forEach(ex => idsNommes.add(ex.id)));

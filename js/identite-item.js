@@ -43,6 +43,9 @@
                                          fois le même objet vu de deux magasins
    - ajouterAvecGardeIdentite(liste, item)
                                        → refuse un ajout dont l'identité est déjà là
+   - ecarterPairesVoulues(groupes, trimestre, bibliotheque)
+                                       → retire la paire « original en bibliothèque
+                                         + son unique copie dans le trimestre »
    - nommerCopie(nomSource, nomsExistants)
                                        → « X (copie) », « X (copie 2) »… sans empiler
    - analyserDoublons(liste, champNom) → groupes de même nom, classés
@@ -352,6 +355,42 @@ function analyserDoublons(liste, champNom) {
 }
 
 /**
+ * Retire des groupes la paire VOULUE : un original en bibliothèque et son unique
+ * copie de travail dans le trimestre.
+ *
+ * « Utiliser dans ce trimestre » crée cette copie (`id` neuf + `idOriginal`), et la
+ * fenêtre en deux colonnes la présente comme telle. Le bandeau disait pourtant « Tu
+ * peux n'en garder qu'un » à chaque usage du bouton (vécu par Grégoire, 21 déc. 2026).
+ *
+ * Tout le reste demeure signalé : un exemplaire de plus sous le même nom, deux copies
+ * dans le trimestre, une copie présente aussi en bibliothèque, une collision d'`id`.
+ *
+ * Branchée sur les échelles, les grilles, les cartouches et les productions (choix de
+ * Grégoire, 21 déc. 2026 : toutes les bibliothèques). Les pratiques n'en ont pas besoin :
+ * leur « Utiliser » conserve l'`id`, que `reunirSources` ramène déjà à un exemplaire.
+ *
+ * @param {Array} groupes - sortie de `analyserDoublons`
+ * @param {Array} trimestre - items de la colonne « Dans ce trimestre »
+ * @param {Array} bibliotheque - items de la colonne « Dans ta bibliothèque »
+ * @returns {Array} les groupes qui restent à signaler
+ */
+function ecarterPairesVoulues(groupes, trimestre, bibliotheque) {
+    var contient = function (liste, id) {
+        return (liste || []).some(function (x) { return x && x.id === id; });
+    };
+    var estCopieDe = function (copie, original) {
+        return !!original.id && copie.item.idOriginal === original.id
+            && contient(trimestre, copie.id) && !contient(bibliotheque, copie.id)
+            && contient(bibliotheque, original.id) && !contient(trimestre, original.id);
+    };
+    return (groupes || []).filter(function (groupe) {
+        if (groupe.categorie !== 'copie' || groupe.exemplaires.length !== 2) return true;
+        var a = groupe.exemplaires[0], b = groupe.exemplaires[1];
+        return !(estCopieDe(a, b) || estCopieDe(b, a));
+    });
+}
+
+/**
  * Ajoute un item à une liste — sauf si son identité y est déjà.
  *
  * #476 volet 1, verdict « bloquer » de Grégoire. Ce qui est bloqué est PRÉCIS :
@@ -482,6 +521,7 @@ window.memeIdentite = memeIdentite;
 window.classerGroupe = classerGroupe;
 window.reunirSources = reunirSources;
 window.analyserDoublons = analyserDoublons;
+window.ecarterPairesVoulues = ecarterPairesVoulues;
 window.ajouterAvecGardeIdentite = ajouterAvecGardeIdentite;
 window.nommerCopie = nommerCopie;
 

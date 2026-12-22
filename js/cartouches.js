@@ -3884,8 +3884,8 @@ async function preparerDonneesBibliothequeCartouches() {
     // #291 — voir le commentaire de grilles.js : réunion des deux magasins
     // avant analyse, sinon un même objet vu des deux côtés passerait pour
     // une collision d'identifiant.
-    const doublonsDetectes = analyserDoublons(
-        reunirSources(cartouchesDansBibliotheque, cartouchesDisponibles), 'nom');
+    const doublonsDetectes = ecarterPairesVoulues(analyserDoublons(
+        reunirSources(cartouchesDansBibliotheque, cartouchesDisponibles), 'nom'), cartouchesDansBibliotheque, cartouchesDisponibles);
     // #291 — la puce d'identifiant ne s'affiche que sur une rangée que le bandeau nomme.
     const idsNommes = new Set();
     doublonsDetectes.forEach(groupe => groupe.exemplaires.forEach(ex => idsNommes.add(ex.id)));

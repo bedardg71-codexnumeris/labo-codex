@@ -89,7 +89,7 @@ describe('#291 Lot 2 · les cinq détecteurs copiés-collés ne reviennent pas',
         };
         for (const [fichier, champ] of Object.entries(appelants)) {
             const src = readFileSync(path.join(dossierJs, fichier), 'utf8');
-            expect(src, fichier).toMatch(/const doublonsDetectes = analyserDoublons\(/);
+            expect(src, fichier).toMatch(/const doublonsDetectes = (ecarterPairesVoulues\()?analyserDoublons\(/);
             expect(src, `${fichier} doit réunir les deux magasins`).toMatch(/analyserDoublons\(\s*\n?\s*reunirSources\(/);
             expect(src, `${fichier} doit analyser le champ « ${champ} »`)
                 .toMatch(new RegExp(`reunirSources\\([^)]*\\),\\s*'${champ}'\\)`));

@@ -338,6 +338,40 @@ describe('reunirSources · le même objet vu de deux magasins n\'est pas une col
         expect(g.count).toBe(2);
     });
 
+    describe('ecarterPairesVoulues — la copie de travail n\'est pas un doublon (21 déc. 2026)', () => {
+        // Break-tests : `return true` en tête du filtre → « paire voulue » ROUGIT ; `return
+        // groupe.categorie !== 'copie'` → les cas « reste signalé » ROUGISSENT.
+        const original = { id: 'G1', nom: 'Grille FR' };
+        const copie = { id: 'G2', idOriginal: 'G1', nom: 'Grille FR' };
+        const signales = (trimestre, bibliotheque) => win.ecarterPairesVoulues(
+            win.analyserDoublons(win.reunirSources(trimestre, bibliotheque), 'nom'), trimestre, bibliotheque);
+
+        it('la paire voulue (original en bibliothèque, unique copie au trimestre) se tait', () => {
+            expect(signales([copie], [original])).toEqual([]);
+        });
+        it('deux copies dans le trimestre : reste signalé', () => {
+            expect(signales([copie, { ...copie, id: 'G3' }], [original])[0].count).toBe(3);
+            expect(signales([copie, { ...copie, id: 'G3' }], [])[0].categorie).toBe('copie');
+        });
+        it('l\'original et sa copie du même côté : reste signalé', () => {
+            expect(signales([original, copie], [])).toHaveLength(1);
+            expect(signales([], [original, copie])).toHaveLength(1);
+        });
+        it('la copie gardée aussi en bibliothèque : reste signalé', () => {
+            expect(signales([copie], [original, copie])).toHaveLength(1);
+        });
+        it('l\'original présent aussi au trimestre : reste signalé', () => {
+            expect(signales([original, copie], [original])).toHaveLength(1);
+        });
+        it('homonymes et collision d\'id : restent signalés', () => {
+            expect(signales([{ id: 'X', nom: 'Grille FR' }], [original])[0].categorie).toBe('homonymes');
+            expect(signales([], [original, { ...original }])[0].categorie).toBe('collision-id');
+        });
+        it('la paire voulue plus un homonyme : reste signalé', () => {
+            expect(signales([copie, { id: 'X', nom: 'Grille FR' }], [original])[0].count).toBe(3);
+        });
+    });
+
     it('les items sans id sont tous retenus (rien ne permet de les rapprocher)', () => {
         const reunies = win.reunirSources([{ nom: 'G' }], [{ nom: 'G' }]);
         expect(reunies).toHaveLength(2);

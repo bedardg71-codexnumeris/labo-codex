@@ -122,8 +122,8 @@ async function preparerDonneesBibliothequeProductions() {
     );
     // #291 — champ 'titre' pour les productions : c'était la SEULE différence
     // entre les cinq détecteurs qu'`analyserDoublons` remplace.
-    const doublonsDetectes = analyserDoublons(
-        reunirSources(productionsUtilisateur, toutesProductionsBiblio), 'titre');
+    const doublonsDetectes = ecarterPairesVoulues(analyserDoublons(
+        reunirSources(productionsUtilisateur, toutesProductionsBiblio), 'titre'), productionsDansSelection, toutesProductionsBiblio);
     // #291 — la puce d'identifiant ne s'affiche que sur une rangée que le bandeau nomme.
     const idsNommes = new Set();
     doublonsDetectes.forEach(groupe => groupe.exemplaires.forEach(ex => idsNommes.add(ex.id)));
