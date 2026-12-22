@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <!-- « Effacer Luciole de cet appareil » (1.284, 22 déc. 2026) : la page À PART du geste.
+         Elle ne charge AUCUN script de l'application, seulement le sien : l'application recrée sa base
+         et ses clés dès qu'elle démarre, et sa moindre écriture tardive ferait revenir ce qui vient
+         d'être effacé. Même règle que index.html : aucun script en ligne.
+         Elle n'efface que si elle trouve le jeton posé par le clic confirmé dans l'application
+         (js/effacer-appareil.js) ; ouverte par son adresse, un favori ou « Précédent », elle n'efface rien.
+         Plan : plans de travail/RAPPORT-2026-12-22-effacer-luciole.md -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+    <title>Effacer Luciole de cet appareil</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="Logo/luciole-icone-32.png?v=20261210a">
+    <link rel="icon" type="image/png" sizes="16x16" href="Logo/luciole-icone-16.png?v=20261210a">
+    <link rel="apple-touch-icon" sizes="180x180" href="Logo/luciole-icone-application-180.png?v=20261210a">
+    <style>
+        @font-face { font-family: 'Luciole'; src: url('fonts/luciole/Luciole-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+        @font-face { font-family: 'Luciole'; src: url('fonts/luciole/Luciole-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+        /* Le thème : celui de l'application quand le jeton le dit (classe posée par le script), sinon celui de l'appareil. */
+        :root { --fond: #f3f5ee; --carte: #ffffff; --texte: #1a1a1a; --doux: #55604f; --filet: #d5dccb; --titre: #4a7a1a; --lien: #1e3a22; --lien-texte: #ffffff; --alerte: #8a2a2a; }
+        @media (prefers-color-scheme: dark) {
+            :root { --fond: #14231a; --carte: #18261e; --texte: #e4ece0; --doux: #a9b8a6; --filet: rgba(168, 216, 112, 0.3); --titre: #a8d870; --lien: #a8d870; --lien-texte: #14231a; --alerte: #ffb4a8; }
+        }
+        html.theme-clair { --fond: #f3f5ee; --carte: #ffffff; --texte: #1a1a1a; --doux: #55604f; --filet: #d5dccb; --titre: #4a7a1a; --lien: #1e3a22; --lien-texte: #ffffff; --alerte: #8a2a2a; }
+        html.theme-sombre { --fond: #14231a; --carte: #18261e; --texte: #e4ece0; --doux: #a9b8a6; --filet: rgba(168, 216, 112, 0.3); --titre: #a8d870; --lien: #a8d870; --lien-texte: #14231a; --alerte: #ffb4a8; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: var(--fond); color: var(--texte); font: 18px/1.55 'Luciole', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+        main { max-width: 680px; margin: 0 auto; padding: 48px 20px; }
+        .etat { background: var(--carte); border: 1px solid var(--filet); border-radius: 12px; padding: 24px 28px; }
+        .etat[hidden] { display: none; }
+        h1 { font-size: 1.45rem; line-height: 1.3; margin: 0 0 14px; color: var(--titre); }
+        h1:focus { outline: none; }
+        p { margin: 0 0 14px; }
+        p:last-child { margin-bottom: 0; }
+        .doux { color: var(--doux); }
+        .etat-echec h1 { color: var(--alerte); }
+        .bouton { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 8px; border: 2px solid var(--lien); background: var(--lien); color: var(--lien-texte); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+        .bouton:focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<main>
+    <!-- Sans script (ou avant qu'il ait tourné) : la page ne dit rien de faux. -->
+    <noscript><div class="etat"><h1>Rien n'a été effacé ici.</h1></div></noscript>
+
+    <!-- E3 -->
+    <section class="etat" id="etat-en-cours" hidden aria-live="polite">
+        <h1 tabindex="-1">Effacement en cours…</h1>
+    </section>
+
+    <!-- E4, étape 3 (validée le 20 déc.), E5 -->
+    <section class="etat" id="etat-efface" hidden>
+        <h1 tabindex="-1">Luciole est effacée de ce navigateur</h1>
+        <p>Les fichiers que tu as téléchargés (codex, PDF, exports, table de correspondance) restent là où tu les as rangés. Luciole ne peut pas les atteindre&nbsp;: supprime ceux que tu ne veux pas laisser.</p>
+        <p class="doux">Tu peux fermer cet onglet.</p>
+    </section>
+
+    <!-- E6 -->
+    <section class="etat etat-echec" id="etat-echec" hidden role="alert">
+        <h1 tabindex="-1">Luciole n'a pas pu tout effacer.</h1>
+        <p>Ferme ses autres onglets, puis réessaie.</p>
+        <p><button type="button" class="bouton" id="btn-reessayer">Réessayer</button></p>
+    </section>
+
+    <!-- E8 -->
+    <section class="etat" id="etat-rien" hidden>
+        <h1 tabindex="-1">Rien n'a été effacé ici.</h1>
+        <p><a class="bouton" href="index.html">Ouvrir Luciole</a></p>
+    </section>
+
+    <!-- E9 -->
+    <section class="etat" id="etat-autre-onglet" hidden>
+        <h1 tabindex="-1">Luciole a été effacée depuis un autre onglet.</h1>
+        <p class="doux">Tu peux fermer celui-ci.</p>
+    </section>
+</main>
+<script src="js/effacer-appareil-page.js?v=20261222a"></script>
+</body>
+</html>

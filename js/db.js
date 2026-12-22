@@ -2091,7 +2091,10 @@
 
     // Beforeunload : signaler si des écritures IDB sont en cours
     // Le returnValue donne au navigateur le temps de finir les transactions
+    // « Effacer Luciole de cet appareil » (22 déc. 2026) : pas d'invite pendant le départ d'un effacement
+    // confirmé (js/effacer-appareil.js) ; ce qui s'écrit là va être supprimé.
     window.addEventListener('beforeunload', function(event) {
+        if (window.effacementConfirmeEnCours === true) return;
         if (db._pendingWrites.size > 0) {
             console.warn('[DB] ' + db._pendingWrites.size + ' écriture(s) IDB en cours au déchargement');
             event.returnValue = '';

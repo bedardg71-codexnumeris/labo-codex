@@ -47,7 +47,8 @@
     "js/travaux-visionneuse.js",
     "js/trimestre-v2-etudiants.js",
     "js/wizard-pratique-v2.js",
-    "index.html"
+    "index.html",
+    "js/effacer-appareil.js"
   ],
   "garde": {
     "js/accompagnement-contenu-hover.js": [
@@ -133,6 +134,10 @@
       "r ton propre calcul » sur une copie du calcul choisi ; l'original",
       "rder dans ma bibliothèque → » copie un élément de ce trimestre da",
       "ur une cartouche) en fait une copie que tu adaptes, et l'attribut"
+    ],
+    "js/effacer-appareil.js": [
+      "te ton codex : c'est la seule copie de ton travail qui restera.",
+      "réglages. Elle ne fait aucune copie avant d'effacer."
     ]
   },
   "douteux": {
