@@ -373,6 +373,16 @@ describe('R16 · en attente, une note provisoire s\'ajoute à côté : les seule
         expect(cellule.querySelector('.tc-note-provisoire').textContent).toBe('Provisoire : 75\u00a0% sur 2 cibles de 3');
         expect(cellule.getAttribute('aria-label')).toBe('Zoé Fictive : pas encore de note, en attente de Dissertation. Provisoire : 75\u00a0% sur 2 cibles de 3');
     });
+    it('au profil (22 déc. 2026), sous « Pas encore de note. », la même ligne ; aucune cible évaluée : aucune ligne ; « Notes finales » : aucune', () => {
+        const e = monterEcran({ inscriptions: [I(ZOE, 'cib-a', '4', '2026-10-01'), I(ZOE, 'cib-b', '2', '2026-10-02'), I(YAN, 'cib-a', null, '2026-10-01')] });
+        const d = new JSDOM('<!doctype html><body>' + e.PC.panneau(ZOE) + '</body>').window.document;
+        expect(d.querySelector('.pc-note-valeur').textContent).toBe('Pas encore de note.');
+        expect(d.querySelector('.pc-note-valeur + .pc-note-provisoire').textContent).toBe('Provisoire : 75\u00a0% sur 2 cibles de 3');
+        expect(d.querySelectorAll('.pc-note-provisoire').length).toBe(1);
+        const yan = new JSDOM('<!doctype html><body>' + e.PC.panneau(YAN) + '</body>').window.document;
+        expect(yan.querySelector('.pc-note--attente')).not.toBeNull();
+        expect(yan.querySelector('.pc-note-provisoire')).toBeNull();
+    });
     it('une seule cible évaluée : « sur 1 cible de 3 », au singulier', () => {
         const e = monterEcran({ inscriptions: [I(ZOE, 'cib-a', '3', '2026-10-01')] });
         expect(rangeeDe(e, 'Zoé Fictive').querySelector('.tc-note-provisoire').textContent).toBe('Provisoire : 75\u00a0% sur 1 cible de 3');

@@ -8,7 +8,8 @@
  * dénotation). Deux cartes :
  *   1. LA NOTE et son récit (règle 12) : chaque cible, son niveau retenu, sa valeur ponctuelle, son poids, sa part ; la
  *      moyenne pondérée ; le second seuil quand il est allumé, et s'il plafonne. Pendant la session, tant qu'une cible est
- *      sans donnée, aucune note chiffrée : les cibles en attente, nommées, sans bulle (règle 9). Une valeur ponctuelle
+ *      sans donnée, aucune note chiffrée : les cibles en attente, nommées, sans bulle (règle 9) ; dessous, en plus pâle,
+ *      la note provisoire des seules cibles évaluées (règle 16 ; au profil depuis le 22 déc. 2026). Une valeur ponctuelle
  *      manquante ou un ordre illisible : « non calculable », avec le motif, jamais un chiffre.
  *   2. LES CIBLES (règle 5) : une ligne par cible, son niveau retenu, sa date, son origine, sa rétroaction ; puis toutes
  *      ses inscriptions datées, remarques et annulées comprises (barrées). Lecture seule : on inscrit et on annule au
@@ -130,9 +131,14 @@
             // Règle 17 de `NoteCibles` (22 déc. 2026) : les cibles « à confirmer » ont leur propre liste, pas celle des « sans donnée ».
             const aConfirmer = note.aConfirmer || [];
             const puce = (c) => `<li><strong>${esc(c.etiquette)}</strong>${c.enonce ? ` : ${esc(c.enonce)}` : ''}</li>`;
+            // 22 déc. 2026 (1.285) : la note provisoire (règle 16 de `NoteCibles`) se lit aussi ici, sous « Pas encore de
+            // note. », par la phrase du tableau des cibles (`TableauCibles.phraseProvisoire`, mots acceptés par Grégoire le
+            // 8 déc.). Écran de l'enseignant·e seulement : le relevé de l'élève ne la lit pas. Aucune cible évaluée : rien.
+            const provisoire = window.TableauCibles.phraseProvisoire(note);
             const attente = note.enAttente.filter(c => aConfirmer.indexOf(c) === -1).map(puce).join('');
             return `<div class="profil-carte pc-note pc-note--attente">${titre}
                 <p class="pc-note-valeur"><strong>${esc(MOTS.pasDeNote)}</strong></p>
+                ${provisoire ? `<p class="pc-note-provisoire">${esc(provisoire)}</p>` : ''}
                 ${attente ? `<div class="pc-attente"><p class="pc-attente-titre">${esc(MOTS.enAttenteTitre)}</p><ul class="pc-attente-liste">${attente}</ul>
                 <p class="pc-aide">${esc(MOTS.enAttenteAide)}</p></div>` : ''}
                 ${aConfirmer.length ? `<div class="pc-attente"><p class="pc-attente-titre">${esc(MOTS.aConfirmerTitre)}</p><ul class="pc-attente-liste">${aConfirmer.map(puce).join('')}</ul>

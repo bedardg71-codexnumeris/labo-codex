@@ -1322,6 +1322,7 @@
         retenuHTML,
         eleveDuContexte,
         noteArrondie,
+        phraseProvisoire,          // 22 déc. 2026 : la même ligne au profil de l'élève (js/profil-cibles.js)
         origineLue,                // 22 nov. 2026 : l'origine d'une inscription, en clair
         criteresHTML: _criteresHTML,   // l'écran d'observation : les mêmes critères, les mêmes mots
         tamponsLusHTML,            // 24 nov. 2026 : les tampons d'une trace, en lecture
