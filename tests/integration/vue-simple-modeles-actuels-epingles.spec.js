@@ -49,6 +49,12 @@ import { attendreApplication } from './harness/attendre-application.js';
 // validé mot pour mot par Grégoire le 16 déc. (CADRAGE-2026-12-16-mesure-usage-plausible.md § 7), suivi du bouton
 // « En savoir plus ». Écrans « choix », « pratique », « note » et « résultats » : identiques.
 //
+// ↻ 22 déc. 2026 (bibliothèque IA, lot de la 1.284) — l'écran « choix » SEUL repris, sous Chromium (pas de WebKit dans le
+// conteneur) : EPINGLER=1, puis les autres écrans remis tels quels. Un seul écart, pour les deux modèles : la zone
+// « Préparer ta pratique avec une IA » porte `data-zone-skills-ia="pratique"` et ses deux boutons mènent à
+// `BibliothequeIA.zipDeLaSection` et `BibliothequeIA.copierDeLaSection` (avant : `SkillPratiqueNotation.…`). Mêmes mots.
+// Le HTML de cet écran ne porte aucune mesure en pixels. À rejouer sous WebKit au verdict du Mac.
+//
 // L'horloge est fixée (le trimestre créé en coulisse suit la date du jour) ; les identifiants générés sont neutralisés.
 // Break-test (21 nov. 2026) : journal en fin de fichier.
 

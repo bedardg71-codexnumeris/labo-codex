@@ -121,7 +121,7 @@ describe('3 · la table des pages suit l’application', () => {
             expect(section, m[1]).toBeTruthy();
             attendues.push('etendue|' + section + '|' + m[1]);
         }
-        expect(attendues.length).toBe(40);   // 39 sous-sections et l'accueil
+        expect(attendues.length).toBe(41);   // 40 sous-sections et l'accueil (22 déc. 2026 : +1, Conception › Skills IA)
         expect(cles.filter((c) => c.startsWith('etendue|')).sort()).toEqual(attendues.sort());
     });
 

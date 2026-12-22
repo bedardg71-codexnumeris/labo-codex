@@ -699,21 +699,22 @@ Produis un questionnaire de bilan réflexif. Voici le contexte :
 
 Une fois prêt, je copierai ton output et l’importerai dans Luciole via le bouton « Importer un questionnaire ».`;
 
+/**
+ * « Copier le prompt pour IA ». 22 déc. 2026 (trouvaille du 21 déc., acceptée par Grégoire pour la 1.284) : un
+ * presse-papier qui REFUSE rend une promesse rejetée, que le `try` d'avant n'attrapait pas ; le geste restait muet.
+ * La copie passe maintenant par le même chemin que les skills (js/skills/skills-ia.js) : l'API, puis le repli par
+ * textarea, et l'échec se dit. Mot de l'échec : celui validé le 21 déc. pour les skills.
+ * @returns {Promise<boolean>} true quand le prompt est au presse-papier
+ */
 function copierPromptIA() {
-    try {
-        navigator.clipboard.writeText(PROMPT_IA_BILAN).then(function() {
+    return window.SkillsIA.copierAuPressePapier(PROMPT_IA_BILAN).then(function(fait) {
+        if (fait) {
             afficherToast('Prompt copi\u00e9 dans le presse-papier');
-        });
-    } catch (err) {
-        var ta = document.createElement('textarea');
-        ta.value = PROMPT_IA_BILAN;
-        ta.style.cssText = 'position:fixed;left:-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        afficherToast('Prompt copi\u00e9');
-    }
+        } else if (window.notifications && typeof window.notifications.erreur === 'function') {
+            window.notifications.erreur(window.SkillsIA.MOTS.echecCopie);
+        }
+        return fait;
+    });
 }
 
 function injecterModaleImport() {

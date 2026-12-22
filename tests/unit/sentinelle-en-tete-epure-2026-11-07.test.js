@@ -136,7 +136,7 @@ describe('en-tête épuré · la bande du haut', () => {
 describe('en-tête épuré · navigation secondaire et bande pâle', () => {
     it('les libellés courts des onglets, validés par Grégoire', () => {
         expect(labelsDe('calendrier')).toEqual(['Trimestre', 'Calendrier']);
-        expect(labelsDe('conception')).toEqual(['Mon matériel', 'Alignement', 'Productions', 'Grilles', 'Échelles', 'Cartouches', 'Pratiques']);
+        expect(labelsDe('conception')).toEqual(['Mon matériel', 'Alignement', 'Productions', 'Grilles', 'Échelles', 'Cartouches', 'Pratiques', 'Skills IA']);   // 22 déc. 2026 : « Skills IA », nom validé par Grégoire le 21 déc. à 22 h 29
         // 11 nov. 2026 : « Tableau de notation » après « Liste » (Grégoire, 7 h 33 ; le mot de la bascule, validé le 9 nov.).
         expect(labelsDe('evaluations')).toEqual(['Préparer', 'Liste', 'Tableau de notation', 'Annoter', 'Exporter']);
         // ↻ 2 déc. 2026 (orthopédagogie, lot 1 ; autorisation de Grégoire, 9 h 42, pour `js/config.js` ligne 80 seulement) : le libellé « Rencontres » devient « Orthopédagogie » ; l'identifiant `rencontres` ne change pas.

@@ -1308,10 +1308,11 @@
     }
 
     /** 21 déc. 2026 (Grégoire, 15 h 27) : le skill d'accompagnement s'offre aussi ici, sous les trois familles, en amont du
-     *  choix. Mêmes mots et mêmes gestes que dans l'accueil de Conception › Pratiques (js/skills/skill-pratique-notation.js). */
+     *  choix. Même zone que dans l'accueil de Conception › Pratiques : la section « Pratique » de la bibliothèque IA
+     *  (js/skills/bibliotheque-ia.js, 22 déc. 2026), avec son menu quand elle offre plusieurs skills. */
     function _skillPratiqueHTML() {
-        const S = window.SkillPratiqueNotation;
-        return S && typeof S.zoneHTML === 'function' ? S.zoneHTML() : '';
+        const B = window.BibliothequeIA;
+        return B && typeof B.zoneHTML === 'function' ? B.zoneHTML('pratique') : '';
     }
 
     /** Un bouton NEUTRE du design system (fond clair, bordure), plus léger que le bouton plein (amendements 4 et 5). */

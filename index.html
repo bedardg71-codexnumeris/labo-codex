@@ -4987,6 +4987,8 @@
                             <!-- Message d'accueil initial -->
                             <div class="zone-principale-accueil" id="accueilGrilles">
                                 <p>Choisis une grille dans le menu ou crée une nouvelle grille</p>
+                                <!-- 22 déc. 2026 — bibliothèque IA : la zone de la section Grille (js/skills/bibliotheque-ia.js). -->
+                                <div class="accueil-skill-ia" id="accueilSkillGrille" data-zone-skills-ia="grille" hidden></div>
                             </div>
 
                             <!-- Formulaire d'édition de grille -->
@@ -5123,6 +5125,8 @@
                             <!-- Message d'accueil initial -->
                             <div class="zone-principale-accueil" id="accueilEchelles">
                                 <p>Choisis une échelle dans le menu ou crée une nouvelle échelle</p>
+                                <!-- 22 déc. 2026 — bibliothèque IA : la zone de la section Échelle (js/skills/bibliotheque-ia.js). -->
+                                <div class="accueil-skill-ia" id="accueilSkillEchelle" data-zone-skills-ia="echelle" hidden></div>
                             </div>
 
                             <!-- Formulaire d'édition -->
@@ -5249,6 +5253,8 @@
                                 <!-- Message d'accueil initial -->
                                 <div class="zone-principale-accueil" id="messageAccueilCartouche">
                                     <p>Choisis une cartouche dans le menu ou crée une nouvelle cartouche</p>
+                                    <!-- 22 déc. 2026 — bibliothèque IA : la zone de la section Cartouche (js/skills/bibliotheque-ia.js). -->
+                                    <div class="accueil-skill-ia" id="accueilSkillCartouche" data-zone-skills-ia="cartouche" hidden></div>
                                 </div>
 
                                 <!-- ANCIEN SYSTÈME (Caché, gardé pour compatibilité interne) -->
@@ -5367,6 +5373,26 @@
 
                 </div><!--fin sous-section retroactions-->
 
+                <!-- 22 déc. 2026 — LA BIBLIOTHÈQUE IA (1.284 ; décisions de Grégoire du 21 déc., 22 h 22 à 22 h 29). Même cadre que
+                     les autres bibliothèques de la Conception : « Consulter la bibliothèque », le menu de sélection, la fiche.
+                     Le menu et la fiche sont dessinés par js/skills/bibliotheque-ia.js. -->
+                <div id="conception-skills-ia" class="sous-section">
+                    <h2 class="titre-page-masque">Skills IA</h2>
+
+                    <div class="rangee-selection">
+                        <button data-action="BibliothequeIA.ouvrirFenetre" class="btn btn-principal btn-consulter-bibliotheque"
+                                title="Consulter la bibliothèque IA">Consulter la bibliothèque</button>
+                        <div class="rangee-selection-emplacement" id="selectionSkillsIA"></div>
+                    </div>
+
+                    <div class="zone-principale">
+                        <div class="zone-principale-accueil" id="accueilSkillsIA">
+                            <p>Choisis un skill dans le menu ou consulte la bibliothèque</p>
+                        </div>
+                        <div id="ficheSkillIA" class="u-hide"></div>
+                    </div>
+                </div><!--fin sous-section skills-ia-->
+
                 <div id="conception-pratiques-notation" class="sous-section">
                     <h2 class="titre-page-masque" data-tooltip="cn-pratique-titre">Pratiques de notation</h2>
 
@@ -5390,18 +5416,11 @@
                             <div class="zone-principale-accueil" id="accueilPratiques">
                                 <p>Choisis une pratique dans le menu ou crée une nouvelle pratique</p>
 
-                                <!-- 21 déc. 2026 — LE SKILL D'ACCOMPAGNEMENT, EN AMONT DE L'ASSISTANT (consigne « bouton du skill de
-                                     pratique », mots validés par Grégoire à 14 h 08). Deux gestes, un même texte, aucune donnée de
-                                     l'enseignant·e : js/skills/skill-pratique-notation.js. Dans l'accueil seulement : la zone part
-                                     avec lui quand une pratique s'ouvre. -->
-                                <div class="accueil-skill-ia" id="accueilSkillPratique">
-                                    <h3 class="accueil-skill-ia-titre">Préparer ta pratique avec une IA</h3>
-                                    <p>Ce guide t'accompagne avec l'IA de ton choix : une question à la fois, elle t'aide à fixer tes cibles, tes critères et ta famille de pratiques. Il ne contient aucune de tes données. L'assistant de pratique prend ensuite le relais pour les réglages.</p>
-                                    <div class="accueil-skill-ia-gestes">
-                                        <button type="button" data-action="SkillPratiqueNotation.telechargerZip" class="btn btn-secondaire">Pour Claude (.zip)</button>
-                                        <button type="button" data-action="SkillPratiqueNotation.copierTexte" class="btn btn-secondaire">Pour une autre IA (copier le texte)</button>
-                                    </div>
-                                </div>
+                                <!-- 22 déc. 2026 — LA ZONE « PRÉPARER TA PRATIQUE AVEC UNE IA » (bibliothèque IA, 1.284 ; zone posée le
+                                     21 déc., PR 186). Dessinée par js/skills/bibliotheque-ia.js : les skills de la section cochés
+                                     dans Conception › Skills IA, et les deux gestes de remise. Dans l'accueil seulement : la zone
+                                     part avec lui quand une pratique s'ouvre. -->
+                                <div class="accueil-skill-ia" id="accueilSkillPratique" data-zone-skills-ia="pratique" hidden></div>
                             </div>
 
                             <!-- Conteneur pour le formulaire d'édition -->
@@ -11914,7 +11933,9 @@
     <script src="libs/html2canvas.min.js?v=1.4.1"></script>
     <script src="js/travaux-stockage.js?v=20261221p"></script> <!-- #1174 (27 oct.) : deplacerEnCorbeilleLot, une écriture pour toute la sélection · #1075, point 7 (22 oct.) : les annotations suivent leur page · Relecture #932/#934 (22 sept.) : deux copies sans élève ne sont pas en conflit -->
     <script src="js/fichier-sortant.js?v=20261017a"></script> <!-- Lot A1 (30 sept.) : ce que le codex et l'archive ont en commun quand un fichier sort (assemblage sans copier les copies, téléchargement, confirmation par l'usager) -->
-    <script src="js/skills/skill-pratique-notation.js?v=20261221d"></script> <!-- 21 déc. : le skill « accompagner-pratique-de-notation » remis depuis l’accueil de Conception › Pratiques (.zip pour Claude, texte copié pour une autre IA) ; aucune lecture du stockage -->
+    <script src="js/skills/skills-fournis.js?v=20261222a"></script> <!-- 22 déc. : les quatre skills fournis par Luciole (Pratique, Échelle, Grille, Cartouche), textes seulement -->
+    <script src="js/skills/skills-ia.js?v=20261222a"></script> <!-- 22 déc. : le modèle de la bibliothèque IA (catalogue, réglages, lecture d’un skill reçu, .zip pour Claude, texte copié) -->
+    <script src="js/skills/bibliotheque-ia.js?v=20261222a"></script> <!-- 22 déc. : les écrans de la bibliothèque IA (Conception › Skills IA, fenêtre en deux colonnes, zones de section) -->
     <script src="js/reserve.js?v=20261211b"></script> <!-- #1005 (9 oct.) : « Vérifier » demande la lecture seule · #1021 (9 oct.) : l'archive d'un groupe n'emporte que ce groupe, rencontres et assiduité comprises · #956 (9 oct.) : la forme nue des pratiques ne part plus · #1028 (5 oct.) : les copies aux archives · E3 (5 oct.) : ré-archiver un trimestre en mode dossier met de côté les copies de l'archive précédente qu'il ne range plus · E1 (4 oct.) : le dépôt d'une archive sort de verserGroupeCours, partagé avec l'archive d'un trimestre · Lot A2 (30 sept.) : le dossier choisi dans Chrome est gardé le temps de la page, garde-fou du mauvais niveau, l'écran Archives voit le dossier lié · Lot A1 (30 sept.) : l'archive est assemblée sans faire passer les copies par la mémoire, porte une empreinte par copie, et n'entre au registre qu'après confirmation · Fusion #374 : journeesSansCours + noms hérités en lecture (5 août) -->
     <script src="js/reserve-ouvrir.js?v=20261214c"></script> <!-- Beta 99.38 b0508-1440 : #262 label « Choisir un fichier .zip d'archive » -->
     <script src="js/reserve-verifier.js?v=20261122c"></script> <!-- #1005 (9 oct.) : demande la lecture seule · #1027 (5 oct., verdict d'E3) : une fiche déclarée sans fichier à l'archivage n'est pas « non couverte » · E1 (4 oct.) : « les données du trimestre », mots acceptés · E1 (4 oct.) : vérifie aussi l'archive d'un trimestre, clé par clé · Lot A3 (4 oct.) : expose ses pièces à « Faire revenir » · Lot A2 (30 sept.) : « Vérifier » une archive, copie par copie, dans les deux modes, sans charger le fichier en entier -->

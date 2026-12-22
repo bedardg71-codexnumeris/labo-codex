@@ -68,6 +68,7 @@
         'etendue|conception|conception-echelle-performance': '/etendue/conception/echelles',
         'etendue|conception|conception-retroactions': '/etendue/conception/cartouches',
         'etendue|conception|conception-pratiques-notation': '/etendue/conception/pratiques',
+        'etendue|conception|conception-skills-ia': '/etendue/conception/skills-ia',   // 22 déc. 2026 : la bibliothèque IA (1.284)
         'etendue|evaluations|evaluations-importer': '/etendue/evaluation/preparer',
         'etendue|evaluations|evaluations-liste': '/etendue/evaluation/liste',
         'etendue|evaluations|evaluations-tableau': '/etendue/evaluation/tableau-de-notation',
