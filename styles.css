@@ -13117,41 +13117,33 @@ label:has(+ textarea:disabled) {
 /* 🆕 BETA 96.1: Animation tourbillon vertical (rotation cylindrique) */
 /* Utilise --amp (amplitude) définie par JS selon la distance au centre */
 @keyframes float-vertical {
-    /* Mouvement vertical avec effet "liquide" : blur seul quand le point passe derrière
-       Simule le passage à travers la barre colorée */
+    /* Machines modestes, piste B (22 déc. 2026) : seuls `transform` et `opacity` varient, pour que le navigateur
+       déplace la luciole sans la repeindre. Les images clés animaient aussi `filter: blur()` (0 à 0,5 px) et `z-index` :
+       cinquante lucioles occupaient presque un cœur au repos (mesure du 20 déc.). Le passage « derrière » reste dit
+       par la taille (--scaleDown) et l'opacité. */
     0% {
         transform: translate(-50%, -50%) translateY(0px) scale(var(--scaleUp, 1.1)); /* Milieu, monte - DEVANT */
-        filter: blur(0px);
         opacity: 1;
-        z-index: 15;
         animation-timing-function: ease-out;
     }
     25% {
         transform: translate(-50%, -50%) translateY(calc(var(--amp, 10px) * -1)) scale(1); /* TOP */
-        filter: blur(0.3px);
         opacity: 1;
-        z-index: 12;
         animation-timing-function: ease-in;
     }
     50% {
         transform: translate(-50%, -50%) translateY(0px) scale(var(--scaleDown, 0.9)); /* Milieu, descend - DERRIÈRE */
-        filter: blur(0.5px);
         opacity: 0.9;
-        z-index: 5;
         animation-timing-function: ease-out;
     }
     75% {
         transform: translate(-50%, -50%) translateY(var(--amp, 10px)) scale(1); /* BOTTOM */
-        filter: blur(0.3px);
         opacity: 1;
-        z-index: 8;
         animation-timing-function: ease-in;
     }
     100% {
         transform: translate(-50%, -50%) translateY(0px) scale(var(--scaleUp, 1.1)); /* Milieu, monte - DEVANT */
-        filter: blur(0px);
         opacity: 1;
-        z-index: 15;
     }
 }
 
@@ -13299,26 +13291,68 @@ label:has(+ textarea:disabled) {
     pointer-events: none;
 }
 
-/* ===== Prioritaire : la luciole clignote, dans sa couleur de position ===== */
+/* ===== Prioritaire : la luciole clignote, dans sa couleur de position =====
+   Machines modestes, piste B (22 déc. 2026) : l'éclat est un halo posé une fois sur `::before`, dont seule l'opacité
+   varie. Avant, les images clés animaient `box-shadow` et `filter` : repeinture à chaque image. Au creux du
+   clignotement la luciole garde une lueur courte (2 px) ; au sommet, le halo large et un voile clair. */
 .barre-etudiant.prioritaire {
     z-index: 19;
-    animation:
-        float-vertical var(--duration, 6s) linear infinite,
-        luciole-clignote 1.6s ease-in-out infinite;
+    box-shadow: 0 0 2px 0 var(--c, #e8eef5);
+    box-shadow: 0 0 2px 0 color-mix(in srgb, var(--c, #e8eef5) 40%, transparent);
+}
+
+.barre-etudiant.prioritaire::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 0 14px 5px var(--c, #e8eef5);
+    opacity: 0;
+    pointer-events: none;
+    animation: luciole-clignote 1.6s ease-in-out infinite;
 }
 
 @keyframes luciole-clignote {
-    0%, 100% {
-        box-shadow: 0 0 2px 0 color-mix(in srgb, var(--c, #e8eef5) 40%, transparent);
-        filter: brightness(0.85);
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+}
+
+/* Touchée ou survolée, la luciole prioritaire garde l'anneau blanc des autres et ne clignote plus. */
+.barre-etudiant.prioritaire.selected {
+    box-shadow:
+        0 0 0 2px #ffffff,
+        0 0 0 3px rgba(0, 0, 0, 0.45),
+        0 0 10px 2.5px var(--c, #e8eef5);
+    box-shadow:
+        0 0 0 2px #ffffff,
+        0 0 0 3px rgba(0, 0, 0, 0.45),
+        0 0 10px 2.5px color-mix(in srgb, var(--c, #e8eef5) 75%, transparent);
+}
+.barre-etudiant.prioritaire.selected::before {
+    animation: none;
+    opacity: 0;
+}
+@media (hover: hover) {
+    .barre-etudiant.prioritaire:hover {
+        box-shadow:
+            0 0 0 2px rgba(255, 255, 255, 0.9),
+            0 0 12px 3px var(--c, #e8eef5);
+        box-shadow:
+            0 0 0 2px rgba(255, 255, 255, 0.9),
+            0 0 12px 3px color-mix(in srgb, var(--c, #e8eef5) 80%, transparent);
     }
-    50% {
-        box-shadow: 0 0 14px 5px var(--c, #e8eef5);
-        filter: brightness(1.25);
+    .barre-etudiant.prioritaire:hover::before {
+        animation: none;
+        opacity: 0;
     }
 }
 
 /* Sans animation (préférence ou système), le clignotement devient un halo fixe plus large. */
+.animation-points-desactivee .barre-etudiant.prioritaire::before {
+    animation: none;
+    opacity: 0;
+}
 .animation-points-desactivee .barre-etudiant.prioritaire {
     animation: none;
     box-shadow:
@@ -13327,6 +13361,10 @@ label:has(+ textarea:disabled) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .barre-etudiant.prioritaire::before {
+        animation: none !important;
+        opacity: 0;
+    }
     .barre-etudiant.prioritaire {
         animation: none !important;
         box-shadow:
