@@ -43,6 +43,9 @@ const EXCEPTIONS = [
     // #1176 (9 nov. 2026) : la terminale ÉCARTÉE des standards (une pratique alternative) ; textes validés par Grégoire (9 nov., en Cowork).
     { fichier: 'js/wizard-pratique-v2.js', contient: 'Une terminale écartée laisse la note provisoire', nb: 1, motif: PRATIQUE_ALTERNATIVE },
     { fichier: 'index.html', contient: 'Une terminale écartée laisse la note provisoire', nb: 1, motif: PRATIQUE_ALTERNATIVE },
+    // 1.285 (22 déc. 2026) : le skill de pratique fourni, version 3, étape « 6 bis » (Par standards, une pratique
+    // alternative) : tant qu'une cible est sans donnée, « seulement une note provisoire ». Texte de Grégoire, octet pour octet.
+    { fichier: 'js/skills/skills-fournis.js', contient: "Luciole n'affiche aucune note chiffrée de la session (seulement une note provisoire)", nb: 1, motif: PRATIQUE_ALTERNATIVE },
 ];
 
 function fichiersJs(dossier) {

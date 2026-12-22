@@ -24,13 +24,17 @@ import { tranche, position } from './_helpers/tranche.js';
 // le `paths-ignore` de la CI, et un banc qui le lirait ferait rougir le cliquet sentinelle-ci-paths-ignore (même raison
 // que #963). Les empreintes sont celles des fichiers des plans de travail (branche plan/cadrage-bibliotheque-prompts,
 // d81945cba) : si un texte validé change, le module, la fixture et l'empreinte changent ensemble, sur décision.
+// 22 déc. 2026 (1.285, décision de Grégoire) : Pratique passe à la version 3 (étape « 6 bis », part exigée par une
+// politique en Par standards) et Grille à la version 3 (pondération selon la famille, tolérance). Les empreintes de ces
+// deux textes sont celles des versions 3 enregistrées par Grégoire le 22 déc. (8 h 53 et 9 h 12), la coquille de la
+// grille corrigée (« seul compte le poids des cibles »). Échelle et Cartouche n'ont pas bougé.
 const FOURNIS = [
-    { nom: 'accompagner-pratique-de-notation', section: 'pratique', fixture: 'accompagner-pratique-de-notation-v2.md',
-        empreinte: '39ca833ad8a49fa45408ff4cd587acff335e5d38b45761e60513b05cd8cb9e10' },
+    { nom: 'accompagner-pratique-de-notation', section: 'pratique', fixture: 'accompagner-pratique-de-notation-v3.md',
+        empreinte: '82cb40f182bc44ffd5045be7e69f48eea03ab41b79f43e212844db96179cab00' },
     { nom: 'construire-echelle-de-performance', section: 'echelle', fixture: 'construire-echelle-de-performance.md',
         empreinte: 'b0ae62d8807b7dea9782c9bd6047559e678aef504e5ba802e154f4425a0524b4' },
     { nom: 'construire-grille-de-criteres', section: 'grille', fixture: 'construire-grille-de-criteres.md',
-        empreinte: 'd7028337e0d9368587164fe3469f98f7fd40e22ffa148d26c82b83e34d344037' },
+        empreinte: '044fb85883df6b7b681d6669ca13df5fa2167aae1e58a1eb9fb521a47ffca4d8' },
     { nom: 'construire-cartouche-de-retroaction', section: 'cartouche', fixture: 'construire-cartouche-de-retroaction.md',
         empreinte: 'cf8c1c62b6d2d1237c0520784c011d31dd2eee211722e876d4f94c07ab1d102d' }
 ];

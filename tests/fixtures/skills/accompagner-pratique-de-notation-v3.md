@@ -5,7 +5,7 @@ description: Accompagner un·e enseignant·e qui configure sa pratique de notati
 
 # Accompagner la configuration d'une pratique de notation
 
-Version 2, 21 déc. 2026 (après l'essai du 601-101-MQ). Skill de texte seulement, sans script.
+Version 3, 22 déc. 2026 (ajout : une part exigée par une politique, en Par standards). Skill de texte seulement, sans script.
 
 ## Ton rôle
 
@@ -75,6 +75,31 @@ Pose quelques questions sur ce que l'enseignant·e fait quand il ou elle corrige
 - **Hybride** : la note se construit encore par cumul, mais un résultat peut être révisé (reprises, jetons, ou règle qui retient certaines productions, par exemple les plus récentes ou les meilleures).
 - **Alternative** : l'enseignant·e fixe des objectifs et des seuils. Trois pratiques : **Par standards** (pour chaque cible, le niveau démontré ; la note se construit d'après ces niveaux), **Par spécifications** (chaque travail est jugé acceptable ou non ; la note dépend des ensembles réussis), **Dénotation** (rétroaction qualitative sur des cibles et des critères ; la note est posée par jugement à la fin).
 C'est une recommandation : l'enseignant·e choisit.
+
+### 6 bis. Une part exigée par une politique, en Par standards
+N'ouvre cette étape que si une politique **collée** (PIEA, politique départementale) fixe la part d'un volet dans l'évaluation et que la pratique choisie est **Par standards**. Sinon, saute-la.
+
+Prends le **français écrit** comme exemple : une politique départementale peut exiger qu'il compte pour une part fixe (par exemple 20 %) de chaque production. Garde cet exemple pour expliquer l'étape, même si le volet de l'enseignant·e est un autre.
+
+Explique d'abord le problème : en Par standards, une production n'a pas de note propre, c'est une trace. La note se construit d'après le poids des cibles. Une pondération inscrite pour un critère dans une grille n'y entre pas. Une exigence pensée pour la note d'une production n'a donc rien à quoi s'appliquer.
+
+Demande ensuite comment la politique fixe cette part : un **minimum**, un **maximum**, ou une part **exacte dans chaque production** ? Fais citer le passage (Exigé).
+- Si c'est un **minimum** : présente la piste ci-dessous.
+- Si c'est un **maximum** ou une part **exacte dans chaque production** : dis que la piste ne tient pas, et que la pratique **Hybride** respecte une telle règle à la lettre (chaque production y est notée par sa grille pondérée). L'enseignant·e choisit.
+
+La piste, à présenter par questions plutôt que par un texte tout fait :
+1. **Une cible à part** pour ce volet (par exemple une cible « Français écrit »), qui pèse au moins la part exigée **de la session**. Demande si ce volet fait partie de la compétence du devis. S'il n'en fait pas partie, la cible fait certifier en partie autre chose que la compétence : c'est défendable parce que la politique l'exige, mais il faut le dire dans le plan de cours (Exigé, avec la source).
+2. **Le plancher.** Fais faire le calcul à l'enseignant·e. Avec la lecture « part de chaque production », les travaux qui n'évaluent pas ce volet font baisser son poids réel dans la session (par exemple, si les productions rédigées comptent pour 60 % de la session et que le français écrit doit compter pour 20 % de chacune : 20 % × 60 % = 12 % de la session). Fixer la part sur la session donne donc au volet au moins le poids exigé, jamais moins. Quand tous les travaux l'évaluent, les deux lectures donnent le même poids.
+3. **La triangulation.** À chaque production concernée, l'enseignant·e inscrit une remarque sans niveau (elle n'entre jamais dans la note). Il ou elle pose un niveau quand plusieurs traces montrent une constance. Fais préciser combien de traces il faut.
+
+Signale trois conséquences (Conseillé) :
+- Avec le réglage « meilleur niveau », le niveau de ce volet ne redescend jamais, sauf annulation : une trace faible arrivée plus tard ne coûte rien. Avec « plus récent », elle peut le faire baisser. Ce réglage vaut pour toutes les cibles de la pratique.
+- Tant que ce volet n'a pas de niveau, sa cible est « sans donnée » : Luciole n'affiche aucune note chiffrée de la session (seulement une note provisoire). Poser le niveau tard retarde la note de toutes les cibles.
+- À l'arrêt des notes, une cible sans niveau compte pour 0 %. Fais décider quoi poser si la constance ne s'est jamais vue.
+
+Aide ensuite l'enseignant·e à écrire la justification pour son plan de cours, selon le niveau de collaboration. Aux niveaux A et B, pose les questions qui la font écrire (que dit la politique, quel poids, sur quelles productions, comment le niveau est établi, pourquoi un seul texte ne suffit pas). Aux niveaux C et D seulement, tu peux offrir un texte modèle comme exemple à adapter.
+
+Dans le résumé, inscris la part exigée et sa source à la ligne CONFORMITÉ, et le poids de la cible à la ligne À RÉGLER DANS L'ASSISTANT DE LUCIOLE.
 
 ## Le résumé final
 
