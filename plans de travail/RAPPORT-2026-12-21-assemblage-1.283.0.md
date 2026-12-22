@@ -65,3 +65,28 @@ Essai « placement 768 px, clair » : `pageerror: ResizeObserver loop completed 
 ## Suite
 
 Le verdict attend le remède de `vue-de-captation` (fichier servi, hors de ma délégation) et un redémarrage du Mac. Après le remède : rejouer `vue-de-captation` sous WebKit, plus les bancs qui dépendent du fichier retouché, avant de lancer `pas.sh 1 a`.
+
+## 4. Reprise de 20 h 21 : rejeu de `vue-de-captation` sur `bc145a4` (correctif `2196d2c`)
+
+Arbre avancé en rapide sur `bc145a40b` ; `origin/main` inchangé (`c2a8ac456`). Charge 3,7, mémoire libre 80 % avant et après.
+
+**La hauteur est réglée.** Mesure directe sous WebKit 26.4 (démo, vue de captation ouverte), `#vc-select-groupe` :
+
+| Taille | Thème | Hauteur du menu | Apparence | Boutons |
+|---|---|---|---|---|
+| 1024 × 768 | sombre | 56 px | `none`, chevron présent | 88, 88 |
+| 390 × 844 | sombre | 56 px | `none`, chevron présent | 88, 88 |
+| 1024 × 768 | clair | 56 px | `none`, chevron présent, fond blanc | 88, 88 |
+
+La ligne 114 du banc ne rougit plus, à aucun passage.
+
+**Mais le banc reste rouge, plus loin, à la ligne 187** (que la ligne 114 cachait). Sans reprise (`--retries=0`) :
+
+- les deux passages demandés : **1 rouge et 1 vert au premier, 2 verts au second** ;
+- six passages de plus pour le taux : au total **6 passages rouges sur 8**, 6 essais rouges sur 16, toujours à la ligne 187 (`fichiersTravaux` attendu à 1, reçu 0), à l'une ou l'autre taille.
+
+**Cause, mesurée** par une copie instrumentée du banc (non suivie, retirée après) : sous le WebKit de Playwright en `file://`, l'écriture d'un Blob en IndexedDB est refusée **8 fois sur 8** (`[DB] Erreur storeBlob … UnknownError: Error preparing Blob/File data to be stored in object store`), et l'app dit « Import terminé : 0 fichier importé, 1 erreur ». Le fichier reste dans la file d'attente. Le banc ne passe que lorsqu'il lit le compte pendant l'instant où la fiche est inscrite avant d'être retirée (lu 1 aussitôt, 0 deux secondes plus tard). Autrement dit : sous WebKit, ce passage du banc est vert par hasard, et rouge le reste du temps.
+
+**Lecture.** Ce n'est pas un défaut de la vue de captation : c'est la limite connue du WebKit de Playwright, déjà contournée au dépôt par `magasinDeCopiesDuBanc` (`parcours-4-recevoir-et-rendre-2026-11-09.spec.js`, repris dans `etats-vides-preparer-copies.spec.js` et `codex-1281-lot-a-demo-et-ouverture.spec.js`). Remède proposé, de banc seul (cas 2 de la règle 18, précédent au dépôt, aucun fichier servi) : brancher ce magasin dans `vue-de-captation.spec.js` avant l'ouverture de la démo. La consigne de cette reprise disait « rouge : rapport et arrêt » : **je ne l'ai pas fait.** À noter aussi : sous Chromium ce passage est vert (le Blob s'écrit) ; ce que fait Safari sur le Mac et l'iPad de Grégoire en HTTPS n'est pas mesuré ici.
+
+**État.** Sommet `bc145a4` + ce complément. Verdict non joué. Journaux : `journaux/captation-apres-*.log`, `captation-apres.txt`, `hauteur.cjs`.
