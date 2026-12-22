@@ -92,7 +92,7 @@ describe('Le PDF de synthèse — « Un mot pour toi » : présente si le mot es
         if (iBilan !== -1) expect(iMot).toBeLessThan(iBilan);
     });
 
-    it('avant les tampons : sur une page qui en porte, la section vient avant « Commentaires ciblés »', () => {
+    it('avant les tampons : sur une page qui en porte, la section vient avant « Observations »', () => {
         // Le montage des données n'a pas d'annotation (aucun tampon) : la place se lit donc sur le rendu
         // seul, avec un feedback qui porte une catégorie de tampons (relecture du 9 nov. : sans elle,
         // déplacer la section après les tampons restait vert).
@@ -101,7 +101,7 @@ describe('Le PDF de synthèse — « Un mot pour toi » : présente si le mot es
             stamps: [{ id: 'action', nom: 'Action', couleur: '#27b9e0', items: [{ nom: 'Tampon fictif', count: 2, comment: 'Commentaire fictif.' }] }]
         });
         const html = rendu.rendreSyntheseHTML(feedback);
-        const iTampons = html.indexOf('Commentaires ciblés');
+        const iTampons = html.indexOf('>Observations<');
         expect(iTampons).toBeGreaterThan(-1);
         expect(html.search(TITRE)).toBeGreaterThan(html.indexOf('Niveau général'));
         expect(html.search(TITRE)).toBeLessThan(iTampons);
