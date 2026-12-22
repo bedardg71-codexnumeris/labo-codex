@@ -352,6 +352,34 @@ describe('reunirSources · le même objet vu de deux magasins n\'est pas une col
         expect(win.analyserDoublons(win.reunirSources([], paire), 'nom')[0].count).toBe(2);
     });
 
+    // 22 déc. 2026 : la règle du 21 déc. taisait ce cas (la copie du trimestre masquait la source).
+    // BREAK-TEST : retirer `!sourcesDeCeMagasin.has(id)` de `reunirSources` → ROUGE.
+    it('l\'original et sa copie gardés en bibliothèque, la copie servant aussi dans le trimestre : signalé', () => {
+        const copie = { id: 'G2', idOriginal: 'G1', nom: 'G' };
+        const original = { id: 'G1', nom: 'G' };
+        [[original, { ...copie }], [{ ...copie }, original]].forEach(bibliotheque => {
+            const g = win.analyserDoublons(win.reunirSources([copie], bibliotheque), 'nom');
+            expect(g).toHaveLength(1);
+            expect(g[0].categorie).toBe('copie');
+            expect(g[0].exemplaires.map(e => e.id)).toEqual(['G2', 'G1']);   // la copie une seule fois
+        });
+    });
+
+    it('même cas à trois magasins (cartouches : trimestre, retirées, bibliothèque)', () => {
+        const copie = { id: 'C2', idOriginal: 'C1', nom: 'C' };
+        const g = win.analyserDoublons(win.reunirSources(
+            [copie], [], [{ id: 'C1', nom: 'C' }, { ...copie }]), 'nom');
+        expect(g[0].exemplaires.map(e => e.id)).toEqual(['C2', 'C1']);
+    });
+
+    it('une AUTRE copie rangée en bibliothèque à côté de l\'original : les trois sont signalés', () => {
+        const g = win.analyserDoublons(win.reunirSources(
+            [{ id: 'G2', idOriginal: 'G1', nom: 'G' }],
+            [{ id: 'G1', nom: 'G' }, { id: 'G3', idOriginal: 'G1', nom: 'G' }]), 'nom')[0];
+        expect(g.categorie).toBe('copie');
+        expect(g.exemplaires.map(e => e.id)).toEqual(['G2', 'G1', 'G3']);
+    });
+
     it('un homonyme sans lien, dans la bibliothèque, reste signalé', () => {
         const g = win.analyserDoublons(win.reunirSources(
             [{ id: 'G2', idOriginal: 'G1', nom: 'G' }], [{ id: 'G1', nom: 'G' }, { id: 'AUTRE', nom: 'G' }]), 'nom')[0];
