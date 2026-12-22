@@ -833,6 +833,13 @@ window.ExportPDF = {
     infosCours: obtenirInfosCoursPDF,
     nomTrimestre: obtenirNomTrimestre,
 
+    // Relevé par cible, lot C (22 déc. 2026) : le document, son en-tête et son pied, réutilisés par
+    // js/pratiques/releve-cibles.js (le relevé remis à l'élève). Lecture seule ; rien ne change pour les autres exports.
+    creerDocument: creerDocumentPDF,
+    ajouterEntete: ajouterEntetePage,
+    finaliser: finaliserDocument,
+    nomEnseignant: obtenirNomEnseignantPDF,
+
     // Productions
     exporterProductions: exporterProductionsPDF,
 

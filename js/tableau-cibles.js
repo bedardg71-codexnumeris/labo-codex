@@ -81,6 +81,20 @@
         dernierPlusBas: (nom, date) => `Le dernier niveau inscrit, ${nom} (le ${date}), est plus bas : le niveau retenu ne redescend pas.`,
         // 30 nov. 2026, sous « le niveau le plus récent » : l'inverse devient utile (mots PROPOSÉS par Claude Code, à relire).
         plusHautDemontre: (nom, date) => `Un niveau plus élevé, ${nom} (le ${date}), a déjà été démontré : le niveau retenu est le plus récent.`,
+        // 22 déc. 2026, relevé par cible, lots A et B : mots PROPOSÉS (TEXTES-2026-12-22-releve-par-cible.md).
+        aConfirmer: 'À confirmer',
+        retenuAConfirmer: (nom, date) => `À confirmer : un seul résultat, ${nom} (le ${date}). Aucun niveau n’est retenu tant qu’un deuxième résultat ne l’a pas confirmé.`,
+        retenuAConfirmerAide: 'À la fin du trimestre, s’il n’y a toujours qu’un seul résultat, c’est toi qui décides : confirme ce niveau, ou laisse la cible à confirmer.',
+        confirmer: 'Confirmer ce niveau',
+        retenuConfirme: (date) => `Tu as confirmé ce niveau le ${date} : la cible n’a qu’un seul résultat.`,
+        retirerConfirmation: 'Retirer la confirmation',
+        plusHautUneFois: (nom, date) => `Un niveau plus élevé, ${nom} (le ${date}), a été obtenu une seule fois : le niveau retenu est le plus haut niveau obtenu au moins deux fois.`,
+        remplaceParFinale: (cible, propre) => `Ce niveau vient de l’évaluation finale (« ${cible} ») : il est plus haut que celui du trimestre${propre ? ` (${propre})` : ''} et le remplace.`,
+        finaleDe: (cible) => `Évaluation finale de « ${cible} » : si ce niveau est plus haut que celui du trimestre, il le remplace.`,
+        legendeAConfirmer: '« À confirmer » : la cible n’a qu’un seul résultat ; aucun niveau n’est retenu, et la note attend.',
+        ditAConfirmer: (nom) => `à confirmer, un seul résultat (${nom})`,
+        annonceConfirme: 'Niveau confirmé.',
+        annonceConfirmationRetiree: 'Confirmation retirée.',
         retenuIllisible: 'Aucun niveau n’est retenu :',
         marqueRetenu: 'niveau retenu',
         caseIllisible: 'ordre des niveaux illisible',
@@ -271,9 +285,11 @@
         const reglages = (p && p.reglages) || { action: 'ouvrirReglagesPratique', param: ctx.pratiqueId, libelle: window.TableauNotation.MOTS.reglages };
         // L'écran d'observation (22 nov. 2026) : « Observer », dans les deux vues, par le même composant (observation-cibles.js).
         const observer = window.ObservationCibles ? `<button type="button" class="btn btn-principal" data-tc="observer">${esc(MOTS.observer)}</button>` : '';
-        const gestesSimples = `<div class="tn-gestes">${observer}<button type="button" class="btn btn-secondaire" data-action="exporterSyntheseResultatsCSV">${esc(window.TableauNotation.MOTS.exporter)}</button></div>`;   // le mot du tableau de la vue simple, tel quel
+        // Relevé par cible, lot C (22 déc. 2026) : « Relevés du groupe », dans les deux vues (js/pratiques/releve-cibles.js).
+        const releves = window.ReleveCibles ? `<button type="button" class="btn btn-secondaire" data-action="ReleveCibles.ouvrirGroupe">${esc(window.ReleveCibles.MOTS.gesteGroupe)}</button>` : '';
+        const gestesSimples = `<div class="tn-gestes">${observer}${releves}<button type="button" class="btn btn-secondaire" data-action="exporterSyntheseResultatsCSV">${esc(window.TableauNotation.MOTS.exporter)}</button></div>`;   // le mot du tableau de la vue simple, tel quel
         const gestes = !avecGestes ? '' : (ctx.simple ? gestesSimples
-            : `<div class="tn-gestes">${observer}<button type="button" class="btn btn-secondaire" data-tc="par-production">${esc(MOTS.parProduction)}</button></div>`);
+            : `<div class="tn-gestes">${observer}<button type="button" class="btn btn-secondaire" data-tc="par-production">${esc(MOTS.parProduction)}</button>${releves}</div>`);
         return `<div class="tn-bandeau">
             <div class="tn-pratique">${badge}<span class="tn-pratique-nom">${esc(ctx.pratiqueNom)}</span>
                 <a href="#" class="tn-reglages" data-prevent data-action="${esc(reglages.action)}" data-param="${esc(reglages.param)}">${esc(reglages.libelle || window.TableauNotation.MOTS.reglages)}</a></div>
@@ -347,6 +363,7 @@
         const n = ligne.actives;
         const compte = !n ? MOTS.aucune : (r === n ? remarques : `${n} ${n > 1 ? 'inscriptions' : 'inscription'}${r ? ', dont ' + remarques : ''}`);
         if (!ctx.ordre.ok) return `${nom}, ${cible.etiquette} : ${MOTS.caseIllisible}, ${compte}${annulees}`;
+        if (ligne.aConfirmer) return `${nom}, ${cible.etiquette} : ${MOTS.ditAConfirmer(_nomEtCode(ligne.provisoireNiveau, ligne.provisoire.niveau))}, ${compte}${annulees}`;
         if (!ligne.retenu) return `${nom}, ${cible.etiquette} : ${MOTS.sansDonnee} (${ctx.nomSansDonnee}), ${compte}${annulees}`;
         const nomNiveau = ligne.niveau ? (ligne.niveau.nom || ligne.niveau.code) : ligne.retenu.niveau;
         return `${nom}, ${cible.etiquette} : niveau retenu ${nomNiveau}, ${compte}${annulees}`;
@@ -360,6 +377,13 @@
         if (!ctx.ordre.ok) {
             // Ordre illisible : rien n'est retenu (le motif est au-dessus du tableau) ; la case garde son compte.
             return `<td class="tn-cellule"><button type="button" class="tc-case tc-case--vide" ${attrs}><span aria-hidden="true">?</span>${compte}</button></td>`;
+        }
+        if (ligne.aConfirmer) {
+            // Règle 17 (22 déc. 2026) : un seul résultat sous « deuxième meilleur ». Le niveau se voit, sans couleur pleine,
+            // et « À confirmer » se lit dans la case : rien n'est retenu.
+            return `<td class="tn-cellule"><button type="button" class="tc-case tc-case--vide tc-case--a-confirmer" ${attrs}>`
+                + `<span class="tc-case-niveau" aria-hidden="true">${esc(ligne.provisoire.niveau)}</span>`
+                + `<span class="tc-case-sans-donnee" aria-hidden="true">${esc(MOTS.aConfirmer)}</span>${compte}</button></td>`;
         }
         if (!ligne.retenu) {
             // Sans donnée : le NOM du niveau « sans donnée » de l'échelle (jamais un vide ni un zéro) ; ✎ s'il y a des remarques.
@@ -410,8 +434,10 @@
         if (ctx.vide) return `${tete}${_bandeauHTML(ctx, false)}<p class="tn-etat-vide">${esc(ctx.vide)}</p>${_gesteVideHTML(ctx)}`;
         const rangees = ctx.etudiants.map((e, i) => _rangeeHTML(ctx, e, i)).join('');
         const legende = ctx.regleRetenu === N().REGLES_RETENU.RECENT ? MOTS.legendeRecent : MOTS.legende;
-        const legendes = [legende, MOTS.legendeSansDonnee(ctx.nomSansDonnee)]
+        const exceptions = N().phraseDesExceptions ? N().phraseDesExceptions(ctx.cibles) : '';   // 22 déc. 2026, règles 17 et 18
+        const legendes = [legende].concat(exceptions ? [exceptions] : []).concat([MOTS.legendeSansDonnee(ctx.nomSansDonnee)])
             .concat(rangees.indexOf('tc-case--remarques') !== -1 ? [MOTS.legendeRemarques] : [])
+            .concat(rangees.indexOf('tc-case--a-confirmer') !== -1 ? [MOTS.legendeAConfirmer] : [])
             .concat([ctx.notesFinales ? MOTS.legendeNoteFinale : MOTS.legendeNote]);
         return `${tete}${_bandeauHTML(ctx, true)}${_echelleHTML(ctx)}${_ordreIllisibleHTML(ctx)}
             <div class="tn-cadre"><div class="tn-defilement"><table class="tn-tableau tc-tableau">${_enteteHTML(ctx)}<tbody>${rangees}</tbody></table></div></div>
@@ -678,21 +704,64 @@
         if (!ctx.ordre || !ctx.ordre.ok) {
             return `<div class="tc-retenu tc-retenu--illisible"><p class="tc-retenu-ligne"><strong>${esc(MOTS.retenuIllisible)}</strong> ${esc(ctx.ordre ? ctx.ordre.motif : '')}</p></div>`;
         }
+        // Au profil (`details`) et en lecture seule : aucun geste (confirmer, retirer la confirmation).
+        const sansGeste = !!(options && (options.details || options.lectureSeule));
+        const jumelle = _phraseJumelleHTML(ctx, ligne);
+        if (ligne.aConfirmer) return _retenuAConfirmerHTML(ligne, sansGeste, jumelle);
         if (!ligne.retenu) {
-            return `<div class="tc-retenu tc-retenu--sans-donnee"><p class="tc-retenu-ligne"><strong>${esc(MOTS.retenuTitre)} :</strong> ${esc(MOTS.retenuSansDonnee(ctx.nomSansDonnee))}</p></div>`;
+            return `<div class="tc-retenu tc-retenu--sans-donnee"><p class="tc-retenu-ligne"><strong>${esc(MOTS.retenuTitre)} :</strong> ${esc(MOTS.retenuSansDonnee(ctx.nomSansDonnee))}</p>${jumelle}</div>`;
         }
         const nom = _nomEtCode(ligne.niveau, ligne.retenu.niveau);
         const style = ` style="--tn-couleur: ${esc(_couleur(ligne.niveau))}"`;
         const sansDonnee = ligne.sansDonneeInscrit ? `<p class="tc-retenu-ligne tc-aide">${esc(MOTS.retenuSansDonneeInscrit)}</p>` : '';
-        const plusBas = ligne.dernierPlusBas
-            ? `<p class="tc-retenu-ligne tc-retenu-plus-bas">${esc(MOTS.dernierPlusBas(_nomEtCode(ligne.dernierNiveau, ligne.dernier.niveau), dateLisible(ligne.dernier.date)))}</p>`
-            : (ligne.plusHautDemontre
-                ? `<p class="tc-retenu-ligne tc-retenu-plus-haut">${esc(MOTS.plusHautDemontre(_nomEtCode(ligne.plusHautNiveau, ligne.plusHaut.niveau), dateLisible(ligne.plusHaut.date)))}</p>` : '');
+        const plusBas = _autreNiveauHTML(ligne);
+        const confirme = _confirmeHTML(ligne, sansGeste);
         // Au profil (`details`) : son origine et sa rétroaction, celles de l'inscription retenue.
         const plus = details ? `<p class="tc-retenu-ligne">${esc(origineLue(ligne.retenu))}</p>`
             + (ligne.retenu.noteBreve ? `<p class="tc-retenu-ligne"><strong>${esc(MOTS.retroaction)} :</strong> ${esc(ligne.retenu.noteBreve)}</p>` : '') : '';
         return `<div class="tc-retenu"${style}><p class="tc-retenu-ligne"><strong>${esc(MOTS.retenuTitre)} :</strong> `
-            + `<span class="tc-retenu-niveau">${esc(nom)}</span>, ${esc(MOTS.retenuDepuis(dateLisible(ligne.retenu.date)))}</p>${plus}${sansDonnee}${plusBas}</div>`;
+            + `<span class="tc-retenu-niveau">${esc(nom)}</span>, ${esc(MOTS.retenuDepuis(dateLisible(ligne.retenu.date)))}</p>${plus}${sansDonnee}${plusBas}${confirme}${jumelle}</div>`;
+    }
+
+    /** Règle 17 : le seul résultat d'une cible « à confirmer », en clair, et le geste qui décide (sauf en lecture seule). */
+    function _retenuAConfirmerHTML(ligne, sansGeste, jumelle) {
+        const p = ligne.provisoire;
+        const geste = sansGeste ? ''
+            : `<p class="tc-retenu-ligne tc-aide">${esc(MOTS.retenuAConfirmerAide)}</p>`
+            + `<button type="button" class="btn btn-secondaire tc-confirmer" data-tc="confirmer" data-id="${esc(p.id)}">${esc(MOTS.confirmer)}</button>`;
+        return `<div class="tc-retenu tc-retenu--sans-donnee tc-retenu--a-confirmer"><p class="tc-retenu-ligne"><strong>${esc(MOTS.retenuTitre)} :</strong> `
+            + `${esc(MOTS.retenuAConfirmer(_nomEtCode(ligne.provisoireNiveau, p.niveau), dateLisible(p.date)))}</p>${geste}${jumelle}</div>`;
+    }
+
+    /**
+     * La phrase qui dit un AUTRE niveau que le retenu : le dernier, plus bas (« meilleur ») ; un plus élevé déjà démontré
+     * (« recent ») ; un plus élevé obtenu une seule fois (« deuxieme », règle 17, sauf si la finale a remplacé le niveau).
+     */
+    function _autreNiveauHTML(ligne) {
+        const phrase = (classe, mot, niveau, i) => `<p class="tc-retenu-ligne ${classe}">${esc(mot(_nomEtCode(niveau, i.niveau), dateLisible(i.date)))}</p>`;
+        if (ligne.dernierPlusBas) return phrase('tc-retenu-plus-bas', MOTS.dernierPlusBas, ligne.dernierNiveau, ligne.dernier);
+        if (ligne.plusHautDemontre) return phrase('tc-retenu-plus-haut', MOTS.plusHautDemontre, ligne.plusHautNiveau, ligne.plusHaut);
+        if (ligne.plusHautUneFois && !ligne.remplaceParFinale) return phrase('tc-retenu-plus-haut', MOTS.plusHautUneFois, ligne.plusHautNiveau, ligne.plusHaut);
+        return '';
+    }
+
+    /** Règle 17 : un seul résultat, confirmé par l'enseignant·e ; et le geste qui retire la confirmation (sauf en lecture seule). */
+    function _confirmeHTML(ligne, sansGeste) {
+        if (!ligne.confirme) return '';
+        return `<p class="tc-retenu-ligne tc-retenu-confirme">${esc(MOTS.retenuConfirme(dateLisible(ligne.confirme.date)))}</p>`
+            + (sansGeste ? '' : `<button type="button" class="btn btn-neutre btn-mini tc-retirer-confirmation" data-tc="retirer-confirmation" data-id="${esc(ligne.confirme.id)}">${esc(MOTS.retirerConfirmation)}</button>`);
+    }
+
+    /** Règle 18 : ce que le jumelage dit d'une case. Trimestre remplacé par la finale ; finale : ce qu'elle peut remplacer. */
+    function _phraseJumelleHTML(ctx, ligne) {
+        if (!ligne || !ligne.jumelle) return '';
+        const autre = (ctx.cibles || []).find(c => c.id === ligne.jumelle.cibleId);
+        const nom = autre ? autre.etiquette : '';
+        if (ligne.jumelle.role === 'finale') return `<p class="tc-retenu-ligne tc-retenu-jumelle">${esc(MOTS.finaleDe(nom))}</p>`;
+        if (!ligne.remplaceParFinale) return '';
+        const p = ligne.propre || {};
+        const propre = (p.retenu && !p.sansDonnee) ? _nomEtCode(p.niveau, p.retenu.niveau) : '';
+        return `<p class="tc-retenu-ligne tc-retenu-jumelle">${esc(MOTS.remplaceParFinale(nom, propre))}</p>`;
     }
 
     function _nomDuNiveauInscrit(i, sansNiveau, niveau) {
@@ -1151,6 +1220,33 @@
         return true;
     }
 
+    /**
+     * Règle 17 (22 déc. 2026) : confirmer le seul résultat d'une cible, ou retirer cette confirmation. Une entrée de plus
+     * dans la liste des inscriptions (`InscriptionsCibles.confirmer`, `retirerConfirmation`) : datée, annulable, et qui
+     * n'est pas une occasion de plus. La fenêtre et le tableau se redessinent comme après une annulation.
+     */
+    async function _confirmerNiveau(overlay, id, confirmer) {
+        const r = confirmer ? await I().confirmer(id, { geste: MOTS.confirmer }) : await I().retirerConfirmation(id, { geste: MOTS.retirerConfirmation });
+        if (!r.ok) {
+            if (r.motif) _alerte(overlay, [r.motif]);
+            return false;
+        }
+        if (_ouverte && _ouverte.overlay === overlay) {
+            const ctx = completerContexte(_contexteCourant || {});
+            _ouverte.ctx = ctx;
+            const simple = _ouverte.mode === 'simple';
+            const hote = overlay.querySelector(simple ? '.tc-derniere-hote' : '.tc-historique-hote');
+            // security-ok : _historiqueAvecRetenuHTML et _derniereHTML échappent tout texte (esc)
+            if (hote) hote.innerHTML = simple ? _derniereHTML(ctx, _ouverte.da, _ouverte.cibleId) : _historiqueAvecRetenuHTML(ctx, _ouverte.da, _ouverte.cibleId);
+            const titre = overlay.querySelector('.tc-historique .tc-section-titre');
+            if (titre) { titre.setAttribute('tabindex', '-1'); titre.focus(); }
+        }
+        _focusApres = _ouverte ? { da: _ouverte.da, cibleId: _ouverte.cibleId } : null;
+        if (window.TableauNotation) window.TableauNotation.rafraichirSiAffiche();
+        _annoncer(confirmer ? MOTS.annonceConfirme : MOTS.annonceConfirmationRetiree);
+        return true;
+    }
+
     /* ----- Les écoutes de la fenêtre ----- */
 
     function _basculerCoche(bouton) {
@@ -1170,6 +1266,8 @@
         else if (g === 'inscrire') _inscrireCase(overlay);
         else if (g === 'inscrire-simple') _inscrireSimple(overlay);
         else if (g === 'annuler') _annulerInscription(overlay, geste.dataset.id);
+        else if (g === 'confirmer') _confirmerNiveau(overlay, geste.dataset.id, true);
+        else if (g === 'retirer-confirmation') _confirmerNiveau(overlay, geste.dataset.id, false);
         else if (g === 'inscrire-production') _inscrireProduction(overlay);
         else if (g === 'tampon-production') _basculerTamponProduction(geste);
     }

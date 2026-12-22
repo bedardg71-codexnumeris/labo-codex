@@ -26,6 +26,15 @@
  *                   criteres: [ { id, texte, essentiel, respecte } ],
  *                   tampons: [ { id, nom, categorieId, categorieNom, critere, emoji } ] }   // 24 nov. 2026 ; voir plus bas
  *   annulation  : { id, type: 'annulation', inscriptionId, da, ensembleId, cibleId, date, horodatage, raison }
+ *   confirmation: { id, type: 'confirmation', inscriptionId, da, ensembleId, cibleId, date, horodatage }   // 22 déc. 2026
+ *
+ * LA CONFIRMATION D'UN NIVEAU (22 déc. 2026, relevé par cible, lot A ; approuvée par Grégoire, 13 h 29). Sous la règle
+ * « deuxième meilleur niveau », une cible qui n'a qu'UN résultat n'a pas de niveau retenu : elle est « à confirmer », et
+ * à la fin du trimestre l'enseignant·e décide. Sa décision est une ENTRÉE DE PLUS, datée, qui désigne l'inscription
+ * confirmée : ce n'est pas une inscription (elle ne s'affiche pas comme une occasion de plus, et aucun lecteur
+ * d'inscriptions ne la compte). Elle se retire comme une inscription s'annule : par une annulation qui la désigne
+ * (`inscriptionId` : l'identité de la confirmation). Rien n'est réécrit ni retiré. Le calcul ne la lit que tant que la
+ * cible n'a qu'un seul résultat (`NoteCibles`, règle 17).
  *
  * UNE INSCRIPTION SANS NIVEAU (choix de Grégoire, 21 nov. 2026, 9 h 17 ; à l'écran, une « remarque », mot PROPOSÉ) :
  * `niveau: null`, `echelleId: null`, et un texte (`noteBreve`). C'est une note datée sur une cible pour un·e étudiant·e.
@@ -84,6 +93,7 @@
     const CLE = 'inscriptionsCibles';
     const INSCRIPTION = 'inscription';
     const ANNULATION = 'annulation';
+    const CONFIRMATION = 'confirmation';   // 22 déc. 2026 : voir « LA CONFIRMATION D'UN NIVEAU », plus haut
     const LONGUEUR_NOTE_BREVE = 600;   // une note BRÈVE : la zone de saisie s'arrête là (choix technique)
     const LONGUEUR_RAISON = 300;
     // Les tampons d'une inscription (24 nov. 2026). Bornes techniques : celles des réglages des tampons (un nom et un nom
@@ -108,7 +118,11 @@
         SANS_PRODUCTION: 'Choisis la production.',
         AUCUNE_CIBLE_REMPLIE: 'Choisis un niveau pour au moins une cible, ou ferme sans rien inscrire.',
         INTROUVABLE: 'Cette inscription est introuvable dans ce trimestre : rien n\'a été annulé.',
-        DEJA_ANNULEE: 'Cette inscription est déjà annulée.'
+        DEJA_ANNULEE: 'Cette inscription est déjà annulée.',
+        // 22 déc. 2026, la confirmation d'un niveau : mots PROPOSÉS (TEXTES-2026-12-22-releve-par-cible.md).
+        CONFIRMER_INTROUVABLE: 'Cette inscription est introuvable ou annulée : rien n\'a été confirmé.',
+        DEJA_CONFIRMEE: 'Ce niveau est déjà confirmé.',
+        CONFIRMATION_INTROUVABLE: 'Cette confirmation est introuvable ou déjà retirée.'
     });
 
     /* ------------------------------------------------------------------ Les dates */
@@ -379,6 +393,22 @@
         };
     }
 
+    /** La confirmation d'un niveau : une entrée de plus, qui désigne l'inscription confirmée (22 déc. 2026). */
+    function construireConfirmation(s) {
+        const q = s || {};
+        const visee = q.inscription || {};
+        return {
+            id: String(q.id || ''),
+            type: CONFIRMATION,
+            inscriptionId: String(visee.id || ''),
+            da: String(visee.da == null ? '' : visee.da),
+            ensembleId: String(visee.ensembleId || ''),
+            cibleId: String(visee.cibleId || ''),
+            date: String(q.date || ''),
+            horodatage: String(q.horodatage || new Date().toISOString())
+        };
+    }
+
     /* ------------------------------------------------------------------ Refuser (fonction pure) */
 
     /** Les codes que l'échelle offre à l'inscription : tout niveau qui a un code (le « sans donnée » compris, E3). */
@@ -411,6 +441,22 @@
 
     function estInscription(e) { return !!e && e.type === INSCRIPTION && !!e.id; }
     function estAnnulation(e) { return !!e && e.type === ANNULATION && !!e.inscriptionId; }
+
+    function estConfirmation(e) { return !!e && e.type === CONFIRMATION && !!e.id && !!e.inscriptionId; }
+
+    /**
+     * Les niveaux confirmés (22 déc. 2026) : Map(inscriptionId → confirmation), sans les confirmations retirées (une
+     * annulation les désigne). Entre deux confirmations de la même inscription, la première écrite. Le calcul écarte
+     * de lui-même une inscription annulée : cette fonction ne lit pas l'état de l'inscription.
+     */
+    function confirmationsParInscription(liste) {
+        const annulations = annulationsParInscription(liste);
+        const parId = new Map();
+        (Array.isArray(liste) ? liste : []).forEach(e => {
+            if (estConfirmation(e) && !annulations.has(e.id) && !parId.has(e.inscriptionId)) parId.set(e.inscriptionId, e);
+        });
+        return parId;
+    }
 
     /** La première annulation de chaque inscription : Map(inscriptionId → annulation). */
     function annulationsParInscription(liste) {
@@ -809,10 +855,49 @@
         return r.ok ? { ok: true, entree } : r;
     }
 
+    /**
+     * Confirme le niveau d'une inscription (22 déc. 2026) : ajoute une entrée de confirmation, datée d'aujourd'hui.
+     * Refus, sans rien écrire : inscription introuvable, annulée ou sans niveau ; niveau déjà confirmé.
+     * @returns {Promise<{ok:boolean, motif?:string, entree?:Object}>}
+     */
+    async function confirmer(inscriptionId, options) {
+        const maintenant = new Date();
+        let entree = null;
+        const r = await _ajouterAuStock(() => entree, (options && options.geste) || 'Confirmer un niveau', (lues) => {
+            const visee = lues.find(e => estInscription(e) && e.id === inscriptionId);
+            if (!visee || lireNiveau(visee.niveau) === null || annulationsParInscription(lues).has(inscriptionId)) return MOTIFS.CONFIRMER_INTROUVABLE;
+            if (confirmationsParInscription(lues).has(inscriptionId)) return MOTIFS.DEJA_CONFIRMEE;
+            entree = construireConfirmation({ id: nouvelId(), inscription: visee, date: dateDuJour(maintenant), horodatage: maintenant.toISOString() });
+            return null;
+        }, options && options.magasin);
+        return r.ok ? { ok: true, entree } : r;
+    }
+
+    /**
+     * Retire une confirmation (22 déc. 2026) : ajoute une annulation qui la désigne. La confirmation reste telle quelle.
+     * @returns {Promise<{ok:boolean, motif?:string, entree?:Object}>}
+     */
+    async function retirerConfirmation(confirmationId, options) {
+        const maintenant = new Date();
+        let entree = null;
+        const r = await _ajouterAuStock(() => entree, (options && options.geste) || 'Retirer une confirmation', (lues) => {
+            const visee = lues.find(e => estConfirmation(e) && e.id === confirmationId);
+            if (!visee || annulationsParInscription(lues).has(confirmationId)) return MOTIFS.CONFIRMATION_INTROUVABLE;
+            entree = construireAnnulation({ id: nouvelId(), inscription: visee, date: dateDuJour(maintenant), horodatage: maintenant.toISOString(), raison: '' });
+            return null;
+        }, options && options.magasin);
+        return r.ok ? { ok: true, entree } : r;
+    }
+
     window.InscriptionsCibles = {
         CLE: CLE,
         INSCRIPTION: INSCRIPTION,
         ANNULATION: ANNULATION,
+        CONFIRMATION: CONFIRMATION,                               // 22 déc. 2026 : la confirmation d'un niveau
+        construireConfirmation: construireConfirmation,
+        confirmationsParInscription: confirmationsParInscription,
+        confirmer: confirmer,
+        retirerConfirmation: retirerConfirmation,
         LONGUEUR_NOTE_BREVE: LONGUEUR_NOTE_BREVE,
         LONGUEUR_RAISON: LONGUEUR_RAISON,
         MOTIFS: MOTIFS,

@@ -45,6 +45,26 @@
  *  15. Une reprise n'est jamais plafonnée : le niveau inscrit depuis une reprise est un niveau comme un autre.
  *  16. En attente (règle 9), une note PROVISOIRE s'ajoute à côté, sans remplacer l'attente : `_noteProvisoire` (8 déc. 2026).
  *
+ * LA RÈGLE PAR CIBLE ET LES CIBLES JUMELÉES (22 déc. 2026, relevé par cible, lots A et B ; cadrage approuvé par Grégoire,
+ * 13 h 29 : /mnt/project-files/releve-par-cible/CADRAGE-2026-12-22-releve-par-cible.md, repris au rapport du lot) :
+ *  17. LA RÈGLE EST AUSSI UN RÉGLAGE DE CHAQUE CIBLE (`cible.niveauRetenu`, lu par `EnsemblesCibles.lireRegleDeLaCible`).
+ *      Une cible qui ne le porte pas suit la règle de la pratique (règle 0) : aucune note existante ne change. Trois
+ *      valeurs : « meilleur », « recent », et « deuxieme », LE DEUXIÈME MEILLEUR NIVEAU (un niveau atteint inclut les
+ *      niveaux inférieurs : c'est le plus haut niveau atteint au moins deux fois ; D, M → D ; D, M, M → M ; I, D, M → D ;
+ *      M, M, I → M). Sous « deuxieme » :
+ *        a. le niveau « sans donnée » inscrit ne compte pas comme un résultat (sinon 0 puis M retiendrait 0) ;
+ *        b. UN SEUL résultat : aucun niveau retenu, la cible est « À CONFIRMER » (`aConfirmer`, et `provisoire` porte
+ *           ce résultat). Elle est en attente pour la note (règle 9), ET ELLE LE RESTE À L'ARRÊT DES NOTES : elle ne
+ *           vaut pas 0 % en silence (la règle 10 ne s'y applique pas), la note attend que l'enseignant·e décide ;
+ *        c. décider, c'est CONFIRMER ce niveau (`InscriptionsCibles.confirmer`) : tant que la cible n'a qu'un résultat,
+ *           un résultat confirmé est retenu (`confirme` porte la confirmation). Un deuxième résultat arrive : la règle
+ *           s'applique d'elle-même, et la confirmation ne joue plus.
+ *  18. LES CIBLES JUMELÉES : la cible de l'évaluation FINALE désigne sa jumelle du TRIMESTRE (`cible.jumelleId`). Si le
+ *      niveau retenu de la finale est PLUS HAUT que celui du trimestre (ou si le trimestre n'en a pas), le trimestre
+ *      prend celui de la finale (`remplaceParFinale`), jamais l'inverse. Chacune garde son poids : une finale plus
+ *      haute relève donc aussi la part du trimestre (conséquence assumée au cadrage). La ligne du trimestre garde ce
+ *      qu'elle aurait retenu seule dans `propre` (le relevé de l'élève dit les deux niveaux).
+ *
  * Mots de l'écran : PROPOSÉS (plans de travail/TEXTES-2026-11-21-par-standards-lots-3-4.md).
  */
 (function () {
@@ -54,6 +74,8 @@
     const DOUBLE_SEUIL_DEFAUT = Object.freeze({ actif: false, seuil: 60, plafond: 55 });
     /** Règle 0 : les deux valeurs du réglage ; l'absence se lit « meilleur ». */
     const REGLES_RETENU = Object.freeze({ MEILLEUR: 'meilleur', RECENT: 'recent' });
+    /** Règle 17 : les règles qu'une CIBLE peut porter ; « deuxieme » n'existe que là (jamais pour toute la pratique). */
+    const REGLES_CIBLE = Object.freeze({ MEILLEUR: 'meilleur', RECENT: 'recent', DEUXIEME: 'deuxieme' });
 
     /*
      * Les mots du réglage, pour la fiche de la pratique et la vue simple (une seule source). La question et les deux
@@ -74,7 +96,20 @@
                 + 'Aucun niveau inscrit n’est effacé : tu peux revenir à la règle précédente.',
             changer: 'Changer la règle',
             garder: 'Garder la règle actuelle'
-        })
+        }),
+        // 22 déc. 2026, règles 17 et 18 : la même question quand le réglage d'une CIBLE (sa règle, sa jumelle) change des
+        // notes. Mots PROPOSÉS (TEXTES-2026-12-22-releve-par-cible.md), calqués sur la confirmation ci-dessus.
+        confirmationCibles: Object.freeze({
+            titre: 'Changer le réglage d’une cible change des notes',
+            texte: (n) => `Avec ces réglages, la note de ${n}\u00a0${n > 1 ? 'étudiant·es' : 'étudiant·e'} change. `
+                + 'Aucun niveau inscrit n’est effacé : tu peux revenir aux réglages précédents.',
+            changer: 'Changer les réglages',
+            garder: 'Garder les réglages actuels'
+        }),
+        // 22 déc. 2026 : la règle de la pratique n'est plus la seule quand une cible porte la sienne ou a une jumelle.
+        // Mots PROPOSÉS (TEXTES-2026-12-22-releve-par-cible.md, E8).
+        exceptions: (n) => `Exception : ${n}\u00a0${n > 1 ? 'cibles ont leur propre réglage' : 'cible a son propre réglage'} `
+            + '(niveau retenu ou évaluation finale). Il se lit dans les cibles de la pratique.'
     });
 
     /* ------------------------------------------------------------------ Les motifs, en mots (propositions) */
@@ -93,7 +128,10 @@
         VALEUR_MANQUANTE: (niveau, cible) => `Note non calculable : le niveau « ${niveau} », retenu pour la cible « ${cible} », n’a pas de valeur ponctuelle. `
             + 'Donne-lui une valeur dans Conception → Échelles de performance.',
         ATTENTE: (etiquettes) => `Pas encore de note : ${etiquettes.length > 1 ? 'les cibles' : 'la cible'} ${etiquettes.map(e => '« ' + e + ' »').join(', ')} `
-            + `${etiquettes.length > 1 ? 'sont' : 'est'} sans donnée. La note se calcule quand chaque cible a un niveau retenu, ou à l’arrêt des notes.`
+            + `${etiquettes.length > 1 ? 'sont' : 'est'} sans donnée. La note se calcule quand chaque cible a un niveau retenu, ou à l’arrêt des notes.`,
+        // 22 déc. 2026, règle 17 : mots PROPOSÉS (TEXTES-2026-12-22-releve-par-cible.md).
+        A_CONFIRMER: (etiquettes) => `Pas encore de note : ${etiquettes.length > 1 ? 'les cibles' : 'la cible'} ${etiquettes.map(e => '« ' + e + ' »').join(', ')} `
+            + `${etiquettes.length > 1 ? 'n’ont' : 'n’a'} qu’un seul résultat. Confirme ce niveau dans la case de la cible, ou inscris un deuxième résultat.`
     });
 
     /* ------------------------------------------------------------------ Outils */
@@ -188,11 +226,22 @@
         return (configuration && configuration.niveauRetenu === REGLES_RETENU.RECENT) ? REGLES_RETENU.RECENT : REGLES_RETENU.MEILLEUR;
     }
 
+    /** Règle 17 : la règle d'UNE cible ; sans réglage (ou inconnu), celle de la pratique (`reglePratique`, règle 0). */
+    function regleDeLaCible(cible, reglePratique) {
+        const v = cible ? cible.niveauRetenu : null;
+        if (v === REGLES_CIBLE.DEUXIEME || v === REGLES_CIBLE.RECENT || v === REGLES_CIBLE.MEILLEUR) return v;
+        return reglePratique === REGLES_RETENU.RECENT ? REGLES_RETENU.RECENT : REGLES_RETENU.MEILLEUR;
+    }
+
     /**
      * Le niveau retenu d'UNE case, à partir de son historique (`InscriptionsCibles.historiqueDeLaCase`).
      * @param {Array<{inscription, annulation}>} historique
      * @param {Object} ordre - le résultat de `ordreDeLEchelle`
-     * @param {string} [regle] - `REGLES_RETENU` ; absente ou inconnue : « meilleur » (règle 0)
+     * @param {string} [regle] - `REGLES_CIBLE` ; absente ou inconnue : « meilleur » (règle 0)
+     * @param {{codeSansDonnee?:string, confirmations?:Map}} [options] - règle 17, lues seulement sous « deuxieme » : le
+     *   code du niveau « sans donnée » (il ne compte pas comme un résultat) et les niveaux confirmés
+     *   (`InscriptionsCibles.confirmationsParInscription`). Sous « deuxieme », la ligne porte aussi `aConfirmer`,
+     *   `provisoire`, `provisoireNiveau`, `provisoireRang`, `confirme` et `plusHautUneFois`.
      * @returns {{retenu:Object|null, niveau:Object|null, rang:number|null, dernier:Object|null, dernierNiveau:Object|null,
      *            dernierPlusBas:boolean, plusHaut:Object|null, plusHautNiveau:Object|null, plusHautDemontre:boolean,
      *            regle:string, actives:number, remarques:number, annulees:number, horsEchelle:number}}
@@ -200,8 +249,9 @@
      *   `plusHautDemontre` : un niveau plus élevé que le retenu a déjà été démontré (`plusHaut`, la première inscription
      *   qui l'a démontré ; seulement sous « recent »).
      */
-    function retenirDansLHistorique(historique, ordre, regle) {
-        const r = regle === REGLES_RETENU.RECENT ? REGLES_RETENU.RECENT : REGLES_RETENU.MEILLEUR;
+    function retenirDansLHistorique(historique, ordre, regle, options) {
+        const r = regle === REGLES_CIBLE.DEUXIEME ? REGLES_CIBLE.DEUXIEME
+            : (regle === REGLES_RETENU.RECENT ? REGLES_RETENU.RECENT : REGLES_RETENU.MEILLEUR);
         const h = Array.isArray(historique) ? historique : [];
         const actives = h.filter(x => x && x.inscription && !x.annulation).map(x => x.inscription);
         const IC = (typeof window !== 'undefined') ? window.InscriptionsCibles : null;
@@ -215,6 +265,7 @@
         const lues = avecNiveau.map(i => ({ i, o: ordre.parCode.get(codeNorme(i.niveau)) })).filter(x => !!x.o);
         base.horsEchelle = avecNiveau.length - lues.length;
         if (lues.length === 0) return base;
+        if (r === REGLES_CIBLE.DEUXIEME) return _retenirLeDeuxieme(base, lues, options);
         // Règle 1 : le meilleur ; entre deux du même niveau, la première qui l'a démontré.
         const rangMax = Math.max.apply(null, lues.map(x => x.o.rang));
         const meilleur = lues.filter(x => x.o.rang === rangMax).sort((a, b) => _plusAncienneDAbord(a.i, b.i))[0];
@@ -228,26 +279,88 @@
     }
 
     /**
+     * Règle 17, « le deuxième meilleur niveau ». `lues` : les inscriptions non annulées dont le niveau est dans l'échelle.
+     * Les résultats sont rangés du plus haut au plus bas (entre deux du même niveau, le plus ancien d'abord) : le retenu
+     * est le DEUXIÈME. Un seul résultat : rien n'est retenu, sauf s'il est confirmé.
+     */
+    function _retenirLeDeuxieme(base, lues, options) {
+        const o = options || {};
+        const sansDonnee = codeNorme(o.codeSansDonnee);
+        const resultats = lues.filter(x => sansDonnee === '' || codeNorme(x.i.niveau) !== sansDonnee)
+            .sort((a, b) => (b.o.rang - a.o.rang) || _plusAncienneDAbord(a.i, b.i));
+        Object.assign(base, { aConfirmer: false, provisoire: null, provisoireNiveau: null, provisoireRang: null, confirme: null, plusHautUneFois: false });
+        if (resultats.length === 0) return base;   // seulement du « sans donnée » inscrit : une cible sans donnée
+        const dernier = resultats.slice().sort((a, b) => _plusAncienneDAbord(b.i, a.i))[0];
+        const lu = { dernier: dernier.i, dernierNiveau: dernier.o.niveau, plusHaut: resultats[0].i, plusHautNiveau: resultats[0].o.niveau };
+        if (resultats.length === 1) {
+            const seul = resultats[0];
+            const confirmation = (o.confirmations && typeof o.confirmations.get === 'function') ? (o.confirmations.get(seul.i.id) || null) : null;
+            if (!confirmation) return Object.assign(base, lu, { aConfirmer: true, provisoire: seul.i, provisoireNiveau: seul.o.niveau, provisoireRang: seul.o.rang });
+            return Object.assign(base, lu, { retenu: seul.i, niveau: seul.o.niveau, rang: seul.o.rang, confirme: confirmation });
+        }
+        const retenu = resultats[1];
+        return Object.assign(base, lu, { retenu: retenu.i, niveau: retenu.o.niveau, rang: retenu.o.rang, plusHautUneFois: resultats[0].o.rang > retenu.o.rang });
+    }
+
+    /**
+     * Règle 18 : la cible du TRIMESTRE prend le niveau de sa jumelle de la FINALE s'il est plus haut, jamais l'inverse.
+     * Chaque ligne jumelée dit son rôle (`jumelle`) ; celle du trimestre garde ce qu'elle retenait seule (`propre`).
+     */
+    function _appliquerLesJumelles(lignes) {
+        const parId = new Map(lignes.map(l => [l.cible.id, l]));
+        lignes.forEach(finale => {
+            const trimestre = finale.cible.jumelleId ? parId.get(finale.cible.jumelleId) : null;
+            if (!trimestre || trimestre === finale || trimestre.jumelle) return;
+            finale.jumelle = { role: 'finale', cibleId: trimestre.cible.id };
+            trimestre.jumelle = { role: 'trimestre', cibleId: finale.cible.id };
+            trimestre.propre = { retenu: trimestre.retenu, niveau: trimestre.niveau, rang: trimestre.rang, sansDonnee: trimestre.sansDonnee,
+                sansDonneeInscrit: trimestre.sansDonneeInscrit, aConfirmer: trimestre.aConfirmer === true, confirme: trimestre.confirme || null };
+            trimestre.remplaceParFinale = false;
+            if (!finale.retenu || finale.sansDonnee) return;
+            // Ce que le trimestre porte déjà : son niveau retenu ; sinon son seul résultat, à confirmer ; sinon rien.
+            const rangDuTrimestre = (trimestre.retenu && !trimestre.sansDonnee) ? trimestre.rang
+                : (trimestre.aConfirmer ? trimestre.provisoireRang : null);
+            if (rangDuTrimestre !== null && finale.rang <= rangDuTrimestre) return;
+            Object.assign(trimestre, { retenu: finale.retenu, niveau: finale.niveau, rang: finale.rang, sansDonnee: false,
+                sansDonneeInscrit: false, aConfirmer: false, confirme: null, remplaceParFinale: true });
+        });
+        return lignes;
+    }
+
+    /**
      * Le niveau retenu de chaque cible pour un·e étudiant·e. Pure.
      * @param {{liste:Array, da:string, ensembleId:string, cibles:Array, echelle:Object, codeSansDonnee:string, regle:string}} p
-     *   `regle` : la règle 0 (`lireRegleRetenu(configuration)`) ; absente, « meilleur ».
+     *   `regle` : la règle 0 (`lireRegleRetenu(configuration)`) ; absente, « meilleur ». Chaque cible peut porter la
+     *   sienne (règle 17) ; les cibles jumelées se lisent ensemble (règle 18).
      * @returns {{ordre:Object, regle:string, lignes:Array<Object>}} une ligne par cible, dans l'ordre de l'ensemble :
      *   { cible, historique, retenu, niveau, rang, dernier, dernierNiveau, dernierPlusBas, plusHaut, plusHautNiveau,
      *     plusHautDemontre, regle, actives, remarques, annulees, horsEchelle, sansDonnee, sansDonneeInscrit }
      */
+    /** Combien de cibles portent leur propre réglage (règle 17 ou 18) ; la phrase qui le dit, ou '' s'il n'y en a pas. */
+    function phraseDesExceptions(cibles) {
+        const n = (Array.isArray(cibles) ? cibles : []).filter(c => c && (Object.values(REGLES_CIBLE).indexOf(c.niveauRetenu) !== -1 || c.jumelleId)).length;
+        return n > 0 ? TEXTES_REGLE.exceptions(n) : '';
+    }
+
     function retenirParCible(p) {
         const q = p || {};
         const IC = window.InscriptionsCibles;
         const ordre = ordreDeLEchelle(q.echelle);
         const regle = q.regle === REGLES_RETENU.RECENT ? REGLES_RETENU.RECENT : REGLES_RETENU.MEILLEUR;
         const sansDonneeCode = codeNorme(q.codeSansDonnee);
+        let confirmations = null;
         const lignes = (Array.isArray(q.cibles) ? q.cibles : []).map(cible => {
             const historique = IC.historiqueDeLaCase(q.liste, q.da, q.ensembleId, cible.id);
-            const r = retenirDansLHistorique(historique, ordre, regle);
+            const regleCible = regleDeLaCible(cible, regle);
+            // Les confirmations ne se lisent que sous « deuxieme » (règle 17) : une seule lecture de la liste, au besoin.
+            if (regleCible === REGLES_CIBLE.DEUXIEME && !confirmations) {
+                confirmations = (typeof IC.confirmationsParInscription === 'function') ? IC.confirmationsParInscription(q.liste) : new Map();
+            }
+            const r = retenirDansLHistorique(historique, ordre, regleCible, { codeSansDonnee: sansDonneeCode, confirmations });
             const sansDonneeInscrit = !!r.retenu && sansDonneeCode !== '' && codeNorme(r.retenu.niveau) === sansDonneeCode;
             return Object.assign({ cible, historique }, r, { sansDonnee: !r.retenu || sansDonneeInscrit, sansDonneeInscrit });
         });
-        return { ordre, regle, lignes };
+        return { ordre, regle, lignes: _appliquerLesJumelles(lignes) };
     }
 
     /* ------------------------------------------------------------------ Le double seuil (règle 8) */
@@ -289,19 +402,20 @@
         const notesFinales = q.notesFinales === true;
         const ds = Object.assign({}, DOUBLE_SEUIL_DEFAUT, q.doubleSeuil || {});
         const resultat = { etat: ETATS.NON_CALCULABLE, note: null, moyenne: null, motif: null, enAttente: [], lignes: [],
-            terminales: { moyenne: null, nombre: 0 }, doubleSeuil: ds, plafonnement: null, notesFinales, provisoire: null };
+            terminales: { moyenne: null, nombre: 0 }, doubleSeuil: ds, plafonnement: null, notesFinales, provisoire: null, aConfirmer: [] };
         if (!retenue.ordre || !retenue.ordre.ok) { resultat.motif = (retenue.ordre && retenue.ordre.motif) || MOTIFS.ECHELLE_INTROUVABLE; return resultat; }
         if (retenue.lignes.length === 0) { resultat.motif = MOTIFS.AUCUNE_CIBLE; return resultat; }
         const lu = _lignesDeLaNote(retenue.lignes, notesFinales);
         resultat.lignes = lu.lignes;
         resultat.enAttente = lu.enAttente;
+        resultat.aConfirmer = lu.aConfirmer;
         if (lu.motifPoids) { resultat.lignes = []; resultat.motif = lu.motifPoids; return resultat; }
         // Règle 12 : une valeur ponctuelle manquante l'emporte sur l'attente — la note ne pourrait pas se faire non plus.
         const manquante = resultat.lignes.find(l => l.compte === 'retenu' && l.valeur === null);
         if (manquante) { resultat.motif = MOTIFS.VALEUR_MANQUANTE(_nomDuNiveau(manquante.niveau), manquante.cible.etiquette); return resultat; }
         if (resultat.enAttente.length) {
             resultat.etat = ETATS.ATTENTE;
-            resultat.motif = MOTIFS.ATTENTE(resultat.enAttente.map(c => c.etiquette));
+            resultat.motif = _motifDeLAttente(resultat.enAttente, resultat.aConfirmer);
             resultat.provisoire = _noteProvisoire(resultat.lignes, ds);
             return resultat;
         }
@@ -314,6 +428,14 @@
         return resultat;
     }
 
+    /** Le motif d'une note en attente : les cibles sans donnée (règle 9), puis celles qui sont à confirmer (règle 17). */
+    function _motifDeLAttente(enAttente, aConfirmer) {
+        const sansDonnee = enAttente.filter(c => aConfirmer.indexOf(c) === -1);
+        if (sansDonnee.length === 0) return MOTIFS.A_CONFIRMER(aConfirmer.map(c => c.etiquette));
+        if (aConfirmer.length === 0) return MOTIFS.ATTENTE(sansDonnee.map(c => c.etiquette));
+        return MOTIFS.ATTENTE(sansDonnee.map(c => c.etiquette)) + ' ' + MOTIFS.A_CONFIRMER(aConfirmer.map(c => c.etiquette));
+    }
+
     /**
      * Règle 16, LA NOTE PROVISOIRE (8 déc. 2026, décisions de Grégoire, 21 h 48 à 21 h 50 ; fiche
      * FICHE-2026-12-08-note-provisoire-par-standards.md). La règle 9 (F7) reste : l'état demeure « en attente » et `note`
@@ -323,8 +445,11 @@
      * @returns {{note:number, moyenne:number, evaluees:number, total:number, plafonnement:Object|null}|null}
      */
     function _noteProvisoire(lignes, ds) {
-        const evaluees = lignes.filter(l => l.compte === 'retenu');
-        if (!evaluees.length) return null;
+        // Règle 17 : à l'arrêt des notes, une cible « à confirmer » garde la note en attente ; les cibles sans donnée y
+        // comptent déjà pour 0 % (règle 10), et la note provisoire les compte de même. Pendant la session, aucune ligne
+        // n'est « zero-arret » : rien ne change.
+        const evaluees = lignes.filter(l => l.compte === 'retenu' || l.compte === 'zero-arret');
+        if (!evaluees.some(l => l.compte === 'retenu')) return null;
         const moyenne = _moyennePonderee(evaluees);
         if (moyenne === null) return null;
         const terminales = evaluees.filter(l => l.cible.terminale === true);
@@ -337,21 +462,23 @@
     /**
      * Les lignes de la note : chaque cible, sa valeur ponctuelle et son poids. Règles 9, 10, 11 : une cible sans donnée est
      * en attente pendant la session, 0 % à l'arrêt des notes. Un poids qui n'est pas plus grand que zéro rend son motif.
-     * @returns {{lignes:Array, enAttente:Array, motifPoids:string|null}}
+     * Règle 17 : une cible « à confirmer » est en attente, et le reste à l'arrêt des notes (jamais 0 % en silence).
+     * @returns {{lignes:Array, enAttente:Array, aConfirmer:Array, motifPoids:string|null}}
      */
     function _lignesDeLaNote(lignesRetenues, notesFinales) {
-        const lignes = [], enAttente = [];
+        const lignes = [], enAttente = [], aConfirmer = [];
         for (const l of lignesRetenues) {
             const poids = _lirePoids(l.cible.poids);
-            if (!(poids > 0)) return { lignes, enAttente, motifPoids: MOTIFS.POIDS(l.cible.etiquette) };
+            if (!(poids > 0)) return { lignes, enAttente, aConfirmer, motifPoids: MOTIFS.POIDS(l.cible.etiquette) };
             const base = { cible: l.cible, niveau: l.niveau, poids };
             if (!l.sansDonnee) lignes.push(Object.assign(base, { valeur: _valeurPonctuelle(l.niveau), compte: 'retenu' }));
+            else if (l.aConfirmer === true) { lignes.push(Object.assign(base, { valeur: null, compte: 'attente' })); enAttente.push(l.cible); aConfirmer.push(l.cible); }
             else if (notesFinales) lignes.push(Object.assign(base, { valeur: 0, compte: 'zero-arret' }));
             else { lignes.push(Object.assign(base, { valeur: null, compte: 'attente' })); enAttente.push(l.cible); }
         }
         const total = lignes.reduce((s, l) => s + l.poids, 0);
         lignes.forEach(l => { l.part = total > 0 ? l.poids / total * 100 : null; });
-        return { lignes, enAttente, motifPoids: null };
+        return { lignes, enAttente, aConfirmer, motifPoids: null };
     }
 
     /** Règle 8 : le second seuil, allumé ET au moins une terminale ; « inférieure » est strict. Sinon null. */
@@ -399,7 +526,7 @@
         if (!ensemble) {
             const motif = EC ? EC.MOTIFS.INTROUVABLE : MOTIFS.AUCUNE_CIBLE;
             return Object.assign(base, { retenue: { ordre: { ok: false, motif }, regle, lignes: [] },
-                note: { etat: ETATS.NON_CALCULABLE, note: null, motif, enAttente: [], lignes: [], plafonnement: null, notesFinales, doubleSeuil } });
+                note: { etat: ETATS.NON_CALCULABLE, note: null, motif, enAttente: [], aConfirmer: [], lignes: [], plafonnement: null, notesFinales, doubleSeuil } });
         }
         const inscriptions = Array.isArray(liste) ? liste : (window.InscriptionsCibles ? window.InscriptionsCibles.lireToutes(m.inscriptions) : []);
         const retenue = retenirParCible({ liste: inscriptions, da, ensembleId: ensemble.id, cibles, echelle, codeSansDonnee, regle });
@@ -439,6 +566,48 @@
         return { nombre: changent.length, das: changent };
     }
 
+    /**
+     * Règles 17 et 18, au moment d'enregistrer les cibles : les étudiant·es dont la NOTE change si les cibles DÉJÀ RANGÉES
+     * prennent la règle et la jumelle que `nouvelles` leur donne. Rien d'autre n'est comparé (ni un poids, ni une cible
+     * ajoutée ou retirée : ces changements ont leurs propres questions, ou n'en ont jamais eu). Le compte se fait par le
+     * calcul lui-même, comme `notesQuiChangent`. Lecture seule.
+     * @param {Object} configuration - la configuration enregistrée
+     * @param {Array} nouvelles - les cibles à écrire
+     * @param {Array} [liste] - les inscriptions déjà lues
+     * @returns {{nombre:number, das:Array<string>}}
+     */
+    function notesQuiChangentParCible(configuration, nouvelles, liste) {
+        const conf = configuration || {};
+        const EC = window.EnsemblesCibles;
+        const ensemble = (EC && conf.ensembleCiblesId) ? EC.lireParId(conf.ensembleCiblesId) : null;
+        if (!ensemble) return { nombre: 0, das: [] };
+        const anciennes = EC.normaliserCibles(ensemble.cibles);
+        const parId = new Map(EC.normaliserCibles(nouvelles).map(c => [c.id, c]));
+        const visees = EC.normaliserCibles(anciennes.map(c => {
+            const n = parId.get(c.id);
+            if (!n) return c;
+            const copie = Object.assign({}, c);
+            delete copie.niveauRetenu;
+            delete copie.jumelleId;
+            if (n.niveauRetenu) copie.niveauRetenu = n.niveauRetenu;
+            if (n.jumelleId) copie.jumelleId = n.jumelleId;
+            return copie;
+        }));
+        const reglages = (cibles) => JSON.stringify(cibles.map(c => [c.id, c.niveauRetenu || '', c.jumelleId || '']));
+        if (reglages(anciennes) === reglages(visees)) return { nombre: 0, das: [] };
+        const inscriptions = Array.isArray(liste) ? liste : (window.InscriptionsCibles ? window.InscriptionsCibles.lireToutes() : []);
+        const das = [];
+        (Array.isArray(inscriptions) ? inscriptions : []).forEach(e => {
+            if (e && e.type === 'inscription' && e.ensembleId === ensemble.id && e.da != null && das.indexOf(String(e.da)) < 0) das.push(String(e.da));
+        });
+        const echelle = _echelleDe(conf.echelleId);
+        const noteAvec = (cibles, da) => calculerNote({ retenue: retenirParCible({ liste: inscriptions, da, ensembleId: ensemble.id, cibles, echelle,
+            codeSansDonnee: conf.niveauSansDonnee == null ? '' : String(conf.niveauSansDonnee), regle: lireRegleRetenu(conf) }),
+            notesFinales: conf.notesFinales === true, doubleSeuil: lireDoubleSeuil(conf) });
+        const changent = das.filter(da => !_memeNote(noteAvec(anciennes, da), noteAvec(visees, da)));
+        return { nombre: changent.length, das: changent };
+    }
+
     /** Le nom à montrer pour une cible sans donnée : celui du niveau « sans donnée » de l'échelle (règle 3). */
     function nomSansDonnee(eleve) {
         return (eleve && eleve.niveauSansDonnee) ? _nomDuNiveau(eleve.niveauSansDonnee) : 'sans donnée';
@@ -449,6 +618,8 @@
         MOTIFS,
         DOUBLE_SEUIL_DEFAUT,
         REGLES_RETENU,
+        REGLES_CIBLE,
+        regleDeLaCible,
         TEXTES_REGLE,
         codeNorme,
         ordreDeLEchelle,
@@ -456,6 +627,7 @@
         retenirDansLHistorique,
         retenirParCible,
         notesQuiChangent,
+        notesQuiChangentParCible, phraseDesExceptions: phraseDesExceptions,
         lireDoubleSeuil,
         aDesCiblesTerminales,
         calculerNote,

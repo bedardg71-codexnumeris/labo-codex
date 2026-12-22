@@ -10,7 +10,8 @@
  * cibles (lot pratique-std-voyage). La fiche de la pratique (pratiques-gestion.js) la LIT seulement.
  *
  * FORME (rangée par trimestre, rattachée au cours — C7, C8) :
- *   { id, coursId, cibles: [ { id, etiquette, enonce, criteres: [ { id, texte, essentiel } ], poids, terminale } ],
+ *   { id, coursId, cibles: [ { id, etiquette, enonce, criteres: [ { id, texte, essentiel } ], poids, terminale,
+ *                              niveauRetenu?, jumelleId? } ],   // les deux derniers : 22 déc. 2026, facultatifs
  *     dateCreation, dateModification }
  * Chaque cible et chaque critère ont une identité PERMANENTE, donnée à leur création par l'éditeur
  * (`EditeurCibles`) : renommer, déplacer ou réécrire ne la change pas (même règle que #717 pour la dénotation).
@@ -35,6 +36,9 @@
     const MOTIF_SANS_ETIQUETTE = 'Une cible n\'a pas d\'étiquette : donne-lui une étiquette courte, ou retire-la.';
     // Texte F10 du lot 1 (accepté) : la fiche le dit, et le tableau des cibles (lot 2) le reprend tel quel.
     const MOTIF_INTROUVABLE = 'Les cibles de cette pratique sont introuvables dans ce trimestre. Rouvre la pratique dans l\'assistant pour les dire.';
+    // 22 déc. 2026, lot B : mots PROPOSÉS (TEXTES-2026-12-22-releve-par-cible.md).
+    const MOTIF_JUMELLE_CHAINE = (finale, visee) => `« ${finale} » ne peut pas être l'évaluation finale de « ${visee} » : « ${visee} » est déjà l'évaluation finale d'une autre cible.`;
+    const MOTIF_JUMELLE_DOUBLE = (visee, a, b) => `« ${visee} » a deux évaluations finales, « ${a} » et « ${b} » : garde-en une seule.`;
     function motifPoids(cible) {
         const nom = cible.etiquette || 'sans étiquette';
         if (!Number.isFinite(cible.poids)) return `Donne un poids à la cible « ${nom} » : chaque cible a besoin d'un poids plus grand que zéro.`;
@@ -58,7 +62,7 @@
      */
     function normaliserCible(c) {
         const cible = c || {};
-        return {
+        const propre = {
             id: String(cible.id || ''),
             etiquette: String(cible.etiquette == null ? '' : cible.etiquette).trim(),
             enonce: String(cible.enonce == null ? '' : cible.enonce).trim(),
@@ -68,11 +72,50 @@
             poids: typeof cible.poids === 'number' ? cible.poids : lirePoids(cible.poids),
             terminale: cible.terminale === true
         };
+        // 22 déc. 2026, relevé par cible, lots A et B. Posés SEULEMENT quand ils sont dits : la forme d'une cible qui
+        // ne les porte pas ne change pas, et rien n'est écrit chez personne tant que l'enseignant·e n'y touche pas.
+        const regle = lireRegleDeLaCible(cible.niveauRetenu);
+        if (regle) propre.niveauRetenu = regle;
+        const jumelle = (cible.jumelleId === undefined || cible.jumelleId === null) ? '' : String(cible.jumelleId).trim();
+        if (jumelle && jumelle !== propre.id) propre.jumelleId = jumelle;
+        return propre;
+    }
+
+    /*
+     * LA RÈGLE D'UNE CIBLE (lot A, 22 déc. 2026 ; décision de Grégoire, carte de 12 h 53) : `cible.niveauRetenu`, l'une de
+     * `REGLES_CIBLE`. Absente ou inconnue : la cible suit la règle de la pratique (`configuration.niveauRetenu`), et aucune
+     * note existante ne change. Le calcul est dans `NoteCibles` (règle 17).
+     */
+    const REGLES_CIBLE = Object.freeze(['meilleur', 'recent', 'deuxieme']);
+    function lireRegleDeLaCible(v) {
+        const t = (v === undefined || v === null) ? '' : String(v).trim();
+        return REGLES_CIBLE.indexOf(t) !== -1 ? t : null;
+    }
+
+    /*
+     * LES CIBLES JUMELÉES (lot B, 22 déc. 2026) : la cible de l'évaluation FINALE désigne sa jumelle du TRIMESTRE
+     * (`cible.jumelleId`). Chacune garde son poids ; le calcul est dans `NoteCibles` (règle 18). Un lien qui ne tient
+     * pas est retiré ici, à la lecture comme à l'écriture : vers soi-même, vers une cible absente, vers une cible qui
+     * est elle-même la finale d'une autre (pas de chaîne), ou une seconde finale pour la même cible du trimestre (la
+     * première dans l'ordre de la liste garde le lien).
+     */
+    function retirerJumelagesInvalides(cibles) {
+        const parId = new Map(cibles.map(c => [c.id, c]));
+        const prises = new Set();
+        return cibles.map(c => {
+            if (!c.jumelleId) return c;
+            const visee = parId.get(c.jumelleId);
+            const tient = !!visee && visee.id !== c.id && !visee.jumelleId && !prises.has(visee.id);
+            if (tient) { prises.add(visee.id); return c; }
+            const sans = Object.assign({}, c);
+            delete sans.jumelleId;
+            return sans;
+        });
     }
 
     /** Les cibles qui comptent : une ligne sans identité ni étiquette n'est pas une cible. */
     function normaliserCibles(cibles) {
-        return (Array.isArray(cibles) ? cibles : []).map(normaliserCible).filter(c => c.id && c.etiquette);
+        return retirerJumelagesInvalides((Array.isArray(cibles) ? cibles : []).map(normaliserCible).filter(c => c.id && c.etiquette));
     }
 
     /**
@@ -106,7 +149,27 @@
         const liste = brutes.filter(c => c.etiquette);
         if (liste.length === 0 && sansEtiquette.length === 0) return [MOTIF_AUCUNE_CIBLE];
         return sansEtiquette.map(() => MOTIF_SANS_ETIQUETTE).slice(0, 1)
-            .concat(liste.filter(c => !(c.poids > 0)).map(motifPoids));
+            .concat(liste.filter(c => !(c.poids > 0)).map(motifPoids))
+            .concat(motifsRefusJumelles(liste));
+    }
+
+    /**
+     * Les refus du jumelage (lot B, 22 déc. 2026) : une cible qui est la finale d'une cible elle-même finale d'une
+     * autre, et deux finales pour la même cible. Un lien vers une cible absente n'est pas un refus : il tombe à la
+     * normalisation (`retirerJumelagesInvalides`), comme une cible retirée. Mots PROPOSÉS.
+     */
+    function motifsRefusJumelles(liste) {
+        const parId = new Map(liste.map(c => [c.id, c]));
+        const motifs = [];
+        const prises = new Map();
+        liste.forEach(c => {
+            const visee = c.jumelleId ? parId.get(c.jumelleId) : null;
+            if (!visee) return;
+            if (visee.jumelleId) motifs.push(MOTIF_JUMELLE_CHAINE(c.etiquette, visee.etiquette));
+            else if (prises.has(visee.id)) motifs.push(MOTIF_JUMELLE_DOUBLE(visee.etiquette, prises.get(visee.id).etiquette, c.etiquette));
+            else prises.set(visee.id, c);
+        });
+        return motifs;
     }
 
     /** Les refus de l'étape de l'échelle : aucune échelle ; aucun niveau à 0 % ; aucun niveau « sans donnée » désigné. */
@@ -447,7 +510,17 @@
     }
 
     /** Une cible dans la fiche : son étiquette, son poids et sa part, « terminale », son énoncé, ses critères. */
-    function ligneFicheHtml(c, total) {
+    /** La règle propre à une cible et sa jumelle, dans la fiche (22 déc. 2026) ; '' pour une cible qui n'en a pas. */
+    const MOTS_FICHE_REGLE = Object.freeze({ meilleur: 'Niveau retenu : le meilleur', recent: 'Niveau retenu : le plus récent',
+        deuxieme: 'Niveau retenu : le deuxième meilleur', finaleDe: (nom) => `Évaluation finale de « ${nom} »` });
+    function reglagesFicheHtml(c, toutes) {
+        const regle = lireRegleDeLaCible(c.niveauRetenu);
+        const visee = c.jumelleId ? (toutes || []).find(x => x && x.id === c.jumelleId) : null;
+        return (regle ? `<span class="cibles-fiche-regle">${esc(MOTS_FICHE_REGLE[regle])}</span>` : '')
+            + (visee ? `<span class="cibles-fiche-jumelle">${esc(MOTS_FICHE_REGLE.finaleDe(visee.etiquette))}</span>` : '');
+    }
+
+    function ligneFicheHtml(c, total, toutes) {
         const criteres = (c.criteres || []).map(k => `<li>${esc(k.texte)}${k.essentiel ? ' <span class="cibles-fiche-essentiel">critère essentiel</span>' : ''}</li>`).join('');
         const part = formaterPart(partDuTotal(c.poids, total));
         return `
@@ -456,6 +529,7 @@
                         <span class="cibles-fiche-etiquette">${esc(c.etiquette)}</span>
                         <span class="cibles-fiche-poids">Poids ${esc(formaterNombre(lirePoids(c.poids) || 0))} · ${part}</span>
                         ${c.terminale ? '<span class="cibles-fiche-terminale">Cible terminale</span>' : ''}
+                        ${reglagesFicheHtml(c, toutes)}
                     </div>
                     ${c.enonce ? `<p class="cibles-fiche-enonce">${esc(c.enonce)}</p>` : ''}
                     ${criteres ? `<ul class="cibles-fiche-criteres">${criteres}</ul>` : '<p class="cibles-fiche-sans-critere">Aucun critère.</p>'}
@@ -494,9 +568,9 @@
         if (!ensemble) {
             return `<p class="cibles-fiche-absent">${esc(MOTIF_INTROUVABLE)}</p>`;
         }
-        const cibles = Array.isArray(ensemble.cibles) ? ensemble.cibles : [];
+        const cibles = normaliserCibles(ensemble.cibles);
         const total = totalDesPoids(cibles);
-        const lignes = cibles.map(c => ligneFicheHtml(c, total)).join('');
+        const lignes = cibles.map(c => ligneFicheHtml(c, total, cibles)).join('');
         const totalTexte = total === null ? '—' : formaterNombre(total);
         return `
             <div class="cibles-fiche">
@@ -512,10 +586,13 @@
         MOTIFS: { AUCUNE_CIBLE: MOTIF_AUCUNE_CIBLE, SANS_ETIQUETTE: MOTIF_SANS_ETIQUETTE, AUCUNE_ECHELLE: MOTIF_AUCUNE_ECHELLE,
             ECHELLE_SANS_ZERO: MOTIF_ECHELLE_SANS_ZERO, SANS_DONNEE: MOTIF_SANS_DONNEE, INTROUVABLE: MOTIF_INTROUVABLE },
         lirePoids: lirePoids,
+        REGLES_CIBLE: REGLES_CIBLE,
+        lireRegleDeLaCible: lireRegleDeLaCible,
         normaliserCible: normaliserCible,
         normaliserCibles: normaliserCibles,
         niveauxSansDonneePossibles: niveauxSansDonneePossibles,
         motifsRefusCibles: motifsRefusCibles,
+        motifsRefusJumelles: motifsRefusJumelles,
         motifsRefusEchelle: motifsRefusEchelle,
         motifsRefus: motifsRefus,
         totalDesPoids: totalDesPoids,

@@ -4706,6 +4706,31 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
 .editeur-cibles-champ--enonce {
     margin-top: 10px;
 }
+/* 22 déc. 2026, relevé par cible : la règle d'une cible et sa jumelle, sous l'en-tête de la cible. */
+.editeur-cibles-std-reglages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 12px;
+    margin-top: 10px;
+}
+.editeur-cibles-champ--regle,
+.editeur-cibles-champ--jumelle {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+.editeur-cibles-regle,
+.editeur-cibles-jumelle {
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+}
+.editeur-cibles-aide-regle,
+.editeur-cibles-aide-jumelle {
+    margin: 6px 0 0 0;
+    font-size: 0.85rem;
+    color: var(--texte-secondaire);
+}
 .editeur-cibles-champ--enonce textarea {
     min-height: 56px;
 }
@@ -4842,6 +4867,8 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     font-variant-numeric: tabular-nums;
 }
 .cibles-fiche-terminale,
+.cibles-fiche-regle,
+.cibles-fiche-jumelle,
 .cibles-fiche-essentiel {
     font-size: 0.75rem;
     padding: 1px 8px;

@@ -1496,7 +1496,11 @@
     function _retenuLuHTML(pratique) {
         const NC = window.NoteCibles;
         const c = NC.TEXTES_REGLE.choix[NC.lireRegleRetenu(pratique.configuration)];
-        return `<p class="vs-valeur">${esc(c.libelle)}</p><p class="vs-note">${esc(c.description)}</p>`;
+        // 22 déc. 2026 : la règle de la pratique n'est pas seule quand une cible porte la sienne ou a une jumelle.
+        const E = window.EnsemblesCibles;
+        const ensemble = (E && pratique.configuration) ? E.lireParId(pratique.configuration.ensembleCiblesId) : null;
+        const exceptions = NC.phraseDesExceptions ? NC.phraseDesExceptions(ensemble && ensemble.cibles) : '';
+        return `<p class="vs-valeur">${esc(c.libelle)}</p><p class="vs-note">${esc(c.description)}</p>${exceptions ? `<p class="vs-note">${esc(exceptions)}</p>` : ''}`;
     }
 
     function _retenuReglageHTML() {

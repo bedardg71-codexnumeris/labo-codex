@@ -28,6 +28,9 @@
         reglages: 'Réglages de la pratique',
         pasDeNote: 'Pas encore de note.',
         enAttenteTitre: 'Cibles en attente (sans donnée)',
+        // 22 déc. 2026, relevé par cible, lot A : mots PROPOSÉS (TEXTES-2026-12-22-releve-par-cible.md).
+        aConfirmerTitre: 'Cibles à confirmer (un seul résultat)',
+        aConfirmerAide: 'Aucun niveau n’est retenu pour ces cibles tant qu’un deuxième résultat ne l’a pas confirmé. Tu peux confirmer leur niveau au tableau des cibles.',
         enAttenteAide: 'La note se calcule quand chaque cible a un niveau retenu, ou à l’arrêt des notes (« Notes finales »), où une cible sans donnée compte pour 0\u00a0%.',
         nonCalculable: 'Note non calculable.',
         colCible: 'Cible',
@@ -124,11 +127,16 @@
             </div>`;
         }
         if (note.etat === E.ATTENTE) {
-            const attente = note.enAttente.map(c => `<li><strong>${esc(c.etiquette)}</strong>${c.enonce ? ` : ${esc(c.enonce)}` : ''}</li>`).join('');
+            // Règle 17 de `NoteCibles` (22 déc. 2026) : les cibles « à confirmer » ont leur propre liste, pas celle des « sans donnée ».
+            const aConfirmer = note.aConfirmer || [];
+            const puce = (c) => `<li><strong>${esc(c.etiquette)}</strong>${c.enonce ? ` : ${esc(c.enonce)}` : ''}</li>`;
+            const attente = note.enAttente.filter(c => aConfirmer.indexOf(c) === -1).map(puce).join('');
             return `<div class="profil-carte pc-note pc-note--attente">${titre}
                 <p class="pc-note-valeur"><strong>${esc(MOTS.pasDeNote)}</strong></p>
-                <div class="pc-attente"><p class="pc-attente-titre">${esc(MOTS.enAttenteTitre)}</p><ul class="pc-attente-liste">${attente}</ul>
-                <p class="pc-aide">${esc(MOTS.enAttenteAide)}</p></div>
+                ${attente ? `<div class="pc-attente"><p class="pc-attente-titre">${esc(MOTS.enAttenteTitre)}</p><ul class="pc-attente-liste">${attente}</ul>
+                <p class="pc-aide">${esc(MOTS.enAttenteAide)}</p></div>` : ''}
+                ${aConfirmer.length ? `<div class="pc-attente"><p class="pc-attente-titre">${esc(MOTS.aConfirmerTitre)}</p><ul class="pc-attente-liste">${aConfirmer.map(puce).join('')}</ul>
+                <p class="pc-aide">${esc(MOTS.aConfirmerAide)}</p></div>` : ''}
                 ${_recitHTML(note)}
             </div>`;
         }
@@ -157,7 +165,9 @@
                 <p class="pc-historique-titre">${esc(MOTS.historique)}</p>
                 ${T.historiqueHTML(ctx, da, l.cible.id, { lectureSeule: true, retenuId: l.retenu ? l.retenu.id : null, enDirect: enDirect(l.cible) })}
             </section>`).join('');
-        return `<div class="profil-carte pc-cibles"><h3 class="pc-titre">${esc(MOTS.titreCibles)}</h3>${blocs}</div>`;
+        // Relevé par cible, lot C (22 déc. 2026) : « Relevé de l'élève », ce que l'élève lira (js/pratiques/releve-cibles.js).
+        const releve = window.ReleveCibles ? `<p class="pc-releve"><button type="button" class="btn btn-secondaire" data-action="ReleveCibles.ouvrir" data-param="${esc(da)}">${esc(window.ReleveCibles.MOTS.gesteEleve)}</button></p>` : '';
+        return `<div class="profil-carte pc-cibles"><h3 class="pc-titre">${esc(MOTS.titreCibles)}</h3>${releve}${blocs}</div>`;
     }
 
     /** Le rang « sous cette production » (lot 3) : la carte n'existe que si une production porte un tampon d'observation. */
