@@ -66,7 +66,7 @@ var MOTS = {
     },
     echec: {
         titre: 'Archive incomplète',
-        texte: function(n, m) { return n + ' productions sur ' + m + ' manquent ou ne concordent pas. Archive de nouveau ce groupe.'; }
+        texte: function(n, m) { return (n === 1 ? '1 production sur ' + m + ' manque ou ne concorde pas.' : n + ' productions sur ' + m + ' manquent ou ne concordent pas.') + ' Archive de nouveau ce groupe.'; }
     },
     sansEmpreintes: {
         titre: 'Archive à refaire',
@@ -95,7 +95,7 @@ var MOTS = {
     // « les données du trimestre », jamais « clés », un mot technique qu'un enseignant ne lit pas.
     trimestre: {
         reussite: function(m) { return 'Les ' + m + ' productions et les données du trimestre sont présentes et intactes.'; },
-        echec: function(n, m) { return n + ' productions sur ' + m + ' manquent ou ne concordent pas. Archive de nouveau ce trimestre.'; },
+        echec: function(n, m) { return (n === 1 ? '1 production sur ' + m + ' manque ou ne concorde pas.' : n + ' productions sur ' + m + ' manquent ou ne concordent pas.') + ' Archive de nouveau ce trimestre.'; },
         sansEmpreintes: 'Cette archive ne porte pas les empreintes de ses données : elle ne peut pas être vérifiée. Archive de nouveau ce trimestre.',
         cles: function(n, adjectif) { return n + ' donnée' + (n > 1 ? 's' : '') + ' du trimestre ' + adjectif + (n > 1 ? 's' : ''); },
         clesEnTrop: function(n) { return n + ' donnée' + (n > 1 ? 's' : '') + ' en trop dans l\'archive'; },

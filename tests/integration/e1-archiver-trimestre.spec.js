@@ -234,7 +234,7 @@ test.describe('E1 — « Archiver le trimestre… » depuis la bibliothèque des
             writeFileSync(fichier, u8);
             const ko = await verifierParLeBouton(page, 'h2032-trimestre', fichier);
             expect(ko.titre).toBe('Archive incomplète');
-            expect(ko.message).toContain('1 productions sur 3 manquent ou ne concordent pas. Archive de nouveau ce trimestre.');
+            expect(ko.message).toContain('1 production sur 3 manque ou ne concorde pas. Archive de nouveau ce trimestre.');
             expect(ko.message).toContain('1 production altérée');
             await expect(ligne).toContainText('Non vérifiée');
         } finally {

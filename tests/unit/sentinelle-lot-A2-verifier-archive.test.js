@@ -416,7 +416,7 @@ describe('lot A2 · (b) chaque défaut est dit, et aucun ne passe pour « vérif
     it('le détail sous « Archive incomplète » s\'accorde en nombre', () => {
         const banc = monter(creerDb({}));
         const cr = (r) => banc.verifier.compteRendu(Object.assign({ etat: 'incomplete', total: 9, problemes: [], enTrop: [], nonCouvertes: [], couvertureMesuree: true, donneesConcordent: true }, r));
-        expect(cr({ problemes: [{ type: 'absente' }] }).message).toBe('1 productions sur 9 manquent ou ne concordent pas. Archive de nouveau ce groupe.\n1 production absente');
+        expect(cr({ problemes: [{ type: 'absente' }] }).message).toBe('1 production sur 9 manque ou ne concorde pas. Archive de nouveau ce groupe.\n1 production absente');
         expect(cr({ problemes: [{ type: 'absente' }, { type: 'absente' }, { type: 'tronquee' }, { type: 'alteree' }, { type: 'alteree' }, { type: 'illisible' }] }).message.split('\n').slice(1))
             .toEqual(['2 productions absentes', '1 production tronquée', '2 productions altérées', '1 production illisible']);
         expect(cr({ enTrop: ['x'] }).message).toBe('1 fichier en trop dans l\'archive');

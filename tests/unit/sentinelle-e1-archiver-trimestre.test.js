@@ -310,7 +310,7 @@ describe('E1 · (d) « Vérifier » l\'archive d\'un trimestre', () => {
         const { rapport, cr } = await verifier(banc, new Blob([u8]));
         expect(rapport.etat).toBe('incomplete');
         expect(rapport.problemes).toEqual([{ nom: 'FT_hc.pdf', type: 'alteree' }]);
-        expect(cr.message).toContain('1 productions sur 4 manquent ou ne concordent pas. Archive de nouveau ce trimestre.');
+        expect(cr.message).toContain('1 production sur 4 manque ou ne concorde pas. Archive de nouveau ce trimestre.');
         expect(cr.message).toContain('1 production altérée');
     });
 
