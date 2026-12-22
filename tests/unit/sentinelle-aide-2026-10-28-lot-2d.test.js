@@ -319,8 +319,8 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(c).not.toMatch(/entre ton nom|trois personnes|contributeurs/i);
         // L'import .txt : sans casse, accents ni ponctuation, puis par inclusion.
         const cart = lire('js', 'cartouches.js');
-        expect(cart).toMatch(/return nom\.toUpperCase\(\)\s*\.normalize\('NFD'\)\.replace\(\/\[\\u0300-\\u036f\]\/g, ''\)[^\n]*\n\s*\.replace\(\/\[\^A-Z0-9\]\/g, ''\);/);
-        expect(cart).toMatch(/normaliserNom\(c\.nom\)\.includes\(rechercheNorm\)/);
+        expect(cart).toMatch(/String\(nom == null \? '' : nom\)\.toUpperCase\(\)\s*\.normalize\('NFD'\)\.replace\(\/\[\\u0300-\\u036f\]\/g, ''\)[^\n]*\n\s*\.replace\(\/\[\^A-Z0-9\]\/g, ''\);/);
+        expect(cart).toMatch(/normaliserNomCritere\(c\.nom\)\.includes\(recherche\)/);
         expect(c).toContain('sans tenir compte de la casse, des accents ni de la ponctuation, puis par inclusion');
         // Gardé (sentinelle du 15 oct.).
         expect(c).toContain('Ressources partageables (.lcz signé)');

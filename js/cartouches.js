@@ -1868,6 +1868,13 @@ async function importerCartouches(eventOuEl) {
     var file = (target.files || [])[0];
     if (!file) return;
 
+    // Un fichier texte crée UNE cartouche : la grille et l'échelle se choisissent à l'écran.
+    if (window.cartoucheImportTexte && window.cartoucheImportTexte.estFichierTexte(file)) {
+        target.value = '';
+        await window.cartoucheImportTexte.importerFichier(file);
+        return;
+    }
+
     const reader = new FileReader();
     reader.onload = function(e) {
         try {
@@ -2065,6 +2072,143 @@ window.confirmerImportCartouches = async function(donnees) {
     }
 };
 
+/** Un nom de critère ramené à ses lettres et ses chiffres : ni casse, ni accents, ni ponctuation. */
+function normaliserNomCritere(nom) {
+    return String(nom == null ? '' : nom).toUpperCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // Retirer accents
+        .replace(/[^A-Z0-9]/g, ''); // Garder seulement lettres et chiffres
+}
+
+/**
+ * Le critère que désigne un nom lu dans un fichier texte, ou `null`. Du plus sûr au plus tolérant :
+ * égalité ; le nom lu est contenu dans le critère (« FRANÇAIS » → « Français écrit ») ; le critère est
+ * contenu dans le nom lu (« STRUCTURE DE TEXTE » → « Structure ») ; ressemblance (longueurs à moins de
+ * 3 caractères, plus de 70 % des caractères communs).
+ */
+function trouverCritereParNom(criteres, nomRecherche) {
+    const recherche = normaliserNomCritere(nomRecherche);
+    const sur = criteres.find(c => normaliserNomCritere(c.nom) === recherche)
+        || criteres.find(c => normaliserNomCritere(c.nom).includes(recherche))
+        || criteres.find(c => recherche.includes(normaliserNomCritere(c.nom)));
+    if (sur) return sur;
+
+    let meilleurMatch = null;
+    let meilleurScore = Infinity;
+    criteres.forEach(c => {
+        const nom = normaliserNomCritere(c.nom);
+        const score = Math.abs(nom.length - recherche.length);
+        if (score >= 3 || score >= meilleurScore) return;
+        const intersection = [...recherche].filter(char => nom.includes(char)).length;
+        if (intersection / Math.max(recherche.length, nom.length) > 0.7) {
+            meilleurMatch = c;
+            meilleurScore = score;
+        }
+    });
+    return meilleurMatch;
+}
+
+/** Rend les variantes courantes du format à la forme « **Critère (N)** : », sauts de ligne compris. */
+function normaliserTexteCartouche(texte, codes) {
+    // ⚠ `[ \t]*` et non `\s*` : `\s` avale le saut de ligne, et un commentaire VIDE recevait alors toute la
+    // ligne du niveau suivant (« **Critère (D)** : … ») comme texte.
+    return String(texte).trim()
+        .replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+        // Astérisques mal placés : **CRITÈRE (N) :** → **CRITÈRE (N)** :
+        .replace(new RegExp('\\*\\*([^*\\n]+)\\((' + codes + ')\\)[ \\t]*:[ \\t]*\\*\\*', 'g'), '**$1($2)** :')
+        // Espaces autour des deux-points
+        .replace(new RegExp('\\*\\*([^*\\n]+)\\((' + codes + ')\\)\\*\\*[ \\t]*:[ \\t]*', 'g'), '**$1($2)** : ');
+}
+
+/**
+ * Lit les commentaires d'un fichier texte de cartouche. Fonction pure, UNE SEULE LECTURE pour les deux
+ * imports : dans une cartouche ouverte (`importerCartoucheDepuisTxt`) et depuis la bibliothèque
+ * (`cartouches-import-texte.js`).
+ *
+ * @param {string} texte
+ * @param {Array<{id: string, nom: string}>} criteres - ceux de la grille
+ * @param {Array<{code: string}>} niveaux - ceux de l'échelle (#531 : jamais une classe `[IDME0]` écrite ici)
+ * @param {{signalerNiveauxInconnus?: boolean}} [options] - vrai : une ligne « **Critère (X)** : » dont le
+ *   code n'est pas dans l'échelle clôt le commentaire en cours et est rapportée. Faux (cartouche ouverte) :
+ *   elle reste du texte, comme avant.
+ * @returns {{commentaires: Object, nbLus: number, nbReconnus: number, criteresIntrouvables: string[],
+ *   niveauxInconnus: string[], rapprochements: Array<{lu: string, critere: string}>, repetes: string[]}}
+ */
+function lireCommentairesTexte(texte, criteres, niveaux, options) {
+    const codes = codesNiveauxPourLecture(niveaux) || 'IDME0';
+    // Accepte **CRITÈRE (N)** :, **CRITÈRE (N) :**, **CRITÈRE (N):** et les astérisques mal placés.
+    const motifDebut = new RegExp('^\\*\\*(.+?)\\s*\\((' + codes + ')\\)\\s*[:\\*\\s]+(.*)$');
+    const motifNiveauInconnu = (options && options.signalerNiveauxInconnus)
+        ? /^\*\*(.+?)\s*\(([^()\s]{1,6})\)\s*(?:\*\*\s*:|:\s*\*\*)\s*(.*)$/ : null;
+
+    const bilan = { commentaires: {}, nbLus: 0, nbReconnus: 0, criteresIntrouvables: [], niveauxInconnus: [], rapprochements: [], repetes: [] };
+    const noter = (liste, valeur) => { if (!liste.includes(valeur)) liste.push(valeur); };
+    let critereActuel = null;
+    let niveauActuel = null;
+    let morceaux = [];
+
+    const ranger = (commentaire) => {
+        bilan.nbLus++;
+        const critere = trouverCritereParNom(criteres, critereActuel);
+        if (!critere) {
+            noter(bilan.criteresIntrouvables, critereActuel);
+            return;
+        }
+        if (normaliserNomCritere(critere.nom) !== normaliserNomCritere(critereActuel)
+            && !bilan.rapprochements.some(r => r.lu === critereActuel)) {
+            bilan.rapprochements.push({ lu: critereActuel, critere: critere.nom });
+        }
+        const key = `${critere.id}_${niveauActuel}`;
+        if (key in bilan.commentaires) noter(bilan.repetes, `${critere.nom} (${niveauActuel})`);
+        bilan.commentaires[key] = commentaire;
+        bilan.nbReconnus++;
+    };
+    const clore = () => {
+        const commentaire = morceaux.join(' ').trim();
+        if (niveauActuel && critereActuel && commentaire) ranger(commentaire);
+        niveauActuel = null;
+        morceaux = [];
+    };
+
+    normaliserTexteCartouche(texte, codes).split('\n').forEach(brute => {
+        const ligne = brute.trim();
+        if (!ligne || ligne === '---') return;
+
+        // 1er déc. 2026 (vécu par Grégoire : le pied « ═══ FIN DU CARTOUCHE ═══ » d'un fichier s'imprimait
+        // dans le PDF d'un élève) — une ligne faite seulement de filets clôt le commentaire en cours ; ce
+        // qui suit est ignoré jusqu'au prochain « ## » ou au prochain « **Critère (N)** ».
+        if (estLigneDeFilets(ligne)) { clore(); return; }
+
+        if (ligne.startsWith('##')) {
+            clore();
+            critereActuel = ligne.replace('##', '').trim();
+            return;
+        }
+
+        const debut = ligne.match(motifDebut);
+        if (debut) {
+            clore();
+            // Le nom écrit devant le commentaire l'emporte sur le titre de section.
+            critereActuel = debut[1].trim();
+            niveauActuel = debut[2].trim();
+            if (debut[3].trim()) morceaux.push(debut[3].trim());
+            return;
+        }
+
+        const inconnu = motifNiveauInconnu && ligne.match(motifNiveauInconnu);
+        if (inconnu) {
+            clore();
+            bilan.nbLus++;
+            noter(bilan.niveauxInconnus, inconnu[2]);
+            return;
+        }
+
+        if (niveauActuel) morceaux.push(ligne);
+    });
+    clore();
+
+    return bilan;
+}
+
 /**
  * Importe une cartouche depuis un fichier texte Markdown (.txt)
  *
@@ -2128,193 +2272,9 @@ function importerCartoucheDepuisTxt(eventOuEl) {
                 return;
             }
 
-            // PRÉ-PROCESSEUR : Nettoyer et normaliser automatiquement le fichier
-            // Cela rend l'import beaucoup plus tolérant aux erreurs de format
-
-            // 1. Normaliser les sauts de ligne (Windows/Mac/Linux)
-            texte = texte.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-
-            // 2. Corriger les astérisques mal placés : **CRITÈRE (N) :** → **CRITÈRE (N)** :
-            // #531 — l'alternance des codes RÉELS remplace la classe `[IDME0]`, qui ne
-            // valait que pour l'échelle de Grégoire et rien d'autre.
-            const _codes = codesNiveauxPourLecture(niveauxPourLecture) || 'IDME0';
-            texte = texte.replace(new RegExp('\\*\\*([^*]+)\\((' + _codes + ')\\)\\s*:\\s*\\*\\*', 'g'), '**$1($2)** :');
-
-            // 3. Normaliser les espaces autour des deux-points
-            texte = texte.replace(new RegExp('\\*\\*([^*]+)\\((' + _codes + ')\\)\\*\\*\\s*:\\s*', 'g'), '**$1($2)** : ');
-
-            // 4. Supprimer les lignes vides multiples (max 2 sauts de ligne consécutifs)
-            texte = texte.replace(/\n{3,}/g, '\n\n');
-
-            // 5. Nettoyer les espaces en fin de ligne
-            texte = texte.split('\n').map(l => l.trimEnd()).join('\n');
-
-
-            // Parser le texte avec support multiligne
-            const lignes = texte.split('\n');
-            let critereActuel = null;
-            let niveauActuel = null;
-            let commentaireEnCours = [];
-            let compteur = 0;
-
-            // Fonction pour normaliser un nom de critère (pour matching flexible)
-            const normaliserNom = (nom) => {
-                return nom.toUpperCase()
-                    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // Retirer accents
-                    .replace(/[^A-Z0-9]/g, ''); // Garder seulement lettres et chiffres
-            };
-
-            // Fonction intelligente pour trouver le meilleur critère correspondant
-            const trouverCritereCorrespondant = (nomRecherche) => {
-                const rechercheNorm = normaliserNom(nomRecherche);
-
-                // Stratégie 1: Correspondance exacte (normalisée)
-                let critere = cartoucheActuel.criteres.find(c =>
-                    normaliserNom(c.nom) === rechercheNorm
-                );
-                if (critere) {
-                    return critere;
-                }
-
-                // Stratégie 2: Le nom recherché est contenu dans le critère
-                // Ex: "FRANÇAIS" matcherait "Français écrit"
-                critere = cartoucheActuel.criteres.find(c =>
-                    normaliserNom(c.nom).includes(rechercheNorm)
-                );
-                if (critere) {
-                    return critere;
-                }
-
-                // Stratégie 3: Le critère est contenu dans le nom recherché
-                // Ex: "STRUCTURE DE TEXTE" matcherait "Structure"
-                critere = cartoucheActuel.criteres.find(c =>
-                    rechercheNorm.includes(normaliserNom(c.nom))
-                );
-                if (critere) {
-                    return critere;
-                }
-
-                // Stratégie 4: Correspondance floue par distance de Levenshtein simplifiée
-                // Trouve le critère le plus proche si la différence est < 3 caractères
-                let meilleurMatch = null;
-                let meilleurScore = Infinity;
-
-                cartoucheActuel.criteres.forEach(c => {
-                    const cnorm = normaliserNom(c.nom);
-                    const score = Math.abs(cnorm.length - rechercheNorm.length);
-                    if (score < 3 && score < meilleurScore) {
-                        // Vérifier si au moins 70% des caractères correspondent
-                        const intersection = [...rechercheNorm].filter(char => cnorm.includes(char)).length;
-                        const similarite = intersection / Math.max(rechercheNorm.length, cnorm.length);
-                        if (similarite > 0.7) {
-                            meilleurMatch = c;
-                            meilleurScore = score;
-                        }
-                    }
-                });
-
-                if (meilleurMatch) {
-                    return meilleurMatch;
-                }
-
-                // Aucune correspondance trouvée
-                return null;
-            };
-
-            // Fonction pour sauvegarder un commentaire complet
-            const sauvegarderCommentaire = () => {
-                if (niveauActuel && commentaireEnCours.length > 0 && critereActuel) {
-                    const commentaire = commentaireEnCours.join(' ').trim();
-                    if (commentaire) {
-                        // Trouver le critère correspondant avec stratégies multiples
-                        const critere = trouverCritereCorrespondant(critereActuel);
-
-                        if (critere) {
-                            const key = `${critere.id}_${niveauActuel}`;
-                            cartoucheActuel.commentaires[key] = commentaire;
-                            compteur++;
-                        } else {
-                            const critereNormalise = normaliserNom(critereActuel);
-                            console.warn(`⚠️ Critère non trouvé: "${critereActuel}" (normalisé: "${critereNormalise}")`);
-                        }
-                    }
-                }
-                // Réinitialiser
-                niveauActuel = null;
-                commentaireEnCours = [];
-            };
-
-            lignes.forEach(ligne => {
-                ligne = ligne.trim();
-
-                // Ignorer les lignes vides et les séparateurs
-                if (!ligne || ligne === '---') {
-                    return;
-                }
-
-                // 1er déc. 2026 (vécu par Grégoire : le pied « ═══ FIN DU CARTOUCHE ═══ » d'un fichier s'imprimait
-                // dans le PDF d'un élève) — une ligne faite seulement de filets clôt le commentaire en cours ; ce
-                // qui suit est ignoré jusqu'au prochain « ## » ou au prochain « **Critère (N)** ».
-                if (estLigneDeFilets(ligne)) {
-                    sauvegarderCommentaire();
-                    return;
-                }
-
-                // Détecter un titre de critère : ## CRITÈRE
-                if (ligne.startsWith('##')) {
-                    // Sauvegarder le commentaire précédent si nécessaire
-                    sauvegarderCommentaire();
-                    critereActuel = ligne.replace('##', '').trim().toUpperCase();
-                    return;
-                }
-
-                // Détecter un début de commentaire : accepte TOUTES les variantes possibles
-                // Formats acceptés :
-                // - **CRITÈRE (NIVEAU)** :        (format correct)
-                // - **CRITÈRE (NIVEAU) :**        (format incorrect mais courant)
-                // - **CRITÈRE (NIVEAU):**         (sans espace)
-                // - **CRITÈRE (NIVEAU) : **       (astérisques mal placés)
-                // Regex ultra-flexible : capture tout entre ** et (NIVEAU), puis ignore tout jusqu'au :
-                const matchDebut = ligne.match(new RegExp('^\\*\\*(.+?)\\s*\\(('
-                    + (codesNiveauxPourLecture(niveauxPourLecture) || 'IDME0') + ')\\)\\s*[:\\*\\s]+(.*)$'));
-                if (matchDebut) {
-                    const nomCritere = matchDebut[1].trim().toUpperCase();
-                    const niveau = matchDebut[2].trim();
-                    const debutCommentaire = matchDebut[3].trim();
-
-
-                    // Sauvegarder le commentaire précédent si nécessaire
-                    sauvegarderCommentaire();
-
-                    // Matching intelligent : utiliser la fonction multi-stratégies
-                    // Vérifier d'abord si ça correspond au critère actuel
-                    if (critereActuel && normaliserNom(nomCritere) === normaliserNom(critereActuel)) {
-                        niveauActuel = niveau;
-                        commentaireEnCours = [];
-                        if (debutCommentaire) {
-                            commentaireEnCours.push(debutCommentaire);
-                        }
-                    } else {
-                        // Si pas de match direct, changer le critère actuel
-                        // (cas où on saute une section ou mauvais ordre)
-                        critereActuel = nomCritere;
-                        niveauActuel = niveau;
-                        commentaireEnCours = [];
-                        if (debutCommentaire) {
-                            commentaireEnCours.push(debutCommentaire);
-                        }
-                    }
-                    return;
-                }
-
-                // Si on est en train de collecter un commentaire, ajouter cette ligne
-                if (niveauActuel && ligne) {
-                    commentaireEnCours.push(ligne);
-                }
-            });
-
-            // Sauvegarder le dernier commentaire
-            sauvegarderCommentaire();
+            const lu = lireCommentairesTexte(texte, cartoucheActuel.criteres, niveauxPourLecture);
+            Object.assign(cartoucheActuel.commentaires, lu.commentaires);
+            const compteur = lu.nbReconnus;
 
             if (compteur === 0) {
                 alert('Aucun commentaire n\'a pu être importé. Vérifie que :\n- Le fichier est au format Markdown attendu\n- Les noms de critères correspondent à ceux de la grille sélectionnée');
@@ -3083,6 +3043,8 @@ window.forgerCopieCartouchePourGrille = forgerCopieCartouchePourGrille;   // #11
 window.exporterCartouches = exporterCartouches;
 window.importerCartouches = importerCartouches;
 window.importerCartoucheDepuisTxt = importerCartoucheDepuisTxt;
+window.lireCommentairesTexte = lireCommentairesTexte;
+window.estDansSelection = estDansSelection;
 window.estLigneDeFilets = estLigneDeFilets;                                   // 1er déc. 2026 — lue par le banc de l'import .txt
 window.exporterCartoucheEnTexte = exporterCartoucheEnTexte;
 
@@ -3983,9 +3945,9 @@ async function afficherBibliothequeCartouches() {
             { label: 'Importer le partage d\'une ou d\'un collègue', action: 'partageImport.ouvrirSelecteurFichier' },
             { separateur: true },
             { label: 'Exporter les cartouches de ce trimestre', action: 'exporterCartouches' },
-            { note: 'Fichiers .json et .lcz' }
+            { note: 'Fichiers .json, .md, .txt et .lcz' }
         ],
-        champsFichier: [{ id: 'fichier-import-cartouches-modal', accept: '.json', onChange: 'importerCartouches' }],
+        champsFichier: [{ id: 'fichier-import-cartouches-modal', accept: '.json,.md,.txt,.text', onChange: 'importerCartouches' }],
         avantColonnes: BibliothequeUI.renderAvertissementDoublons(data.doublonsDetectes, {
             itemsSelection: data.cartouchesDansBibliotheque,
             mots: { selection: 'Dans ce trimestre', bibliotheque: 'Dans ta bibliothèque', retirer: 'Retirer de ce trimestre (données conservées)' },
