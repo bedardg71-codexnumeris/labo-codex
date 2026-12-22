@@ -68,12 +68,27 @@ body.vue-captation:not(:has(#section-captation.active)) .captation-retour {
     color: var(--texte-principal);
 }
 
-/* Un iPad tenu d'une main : tout ce qui se touche fait au moins 56 px de haut (le minimum demandé est 44). */
-.vc-page .vc-select {
+/* Un iPad tenu d'une main : tout ce qui se touche fait au moins 56 px de haut (le minimum demandé est 44).
+   Le <select> natif ignore `min-height` sous WebKit (25 px mesurés au balayage de la 1.283.0, 21 déc. 2026) :
+   patron de `.biblio2-select` (hauteur fixée, apparence retirée, chevron redessiné). L'id : la règle
+   `.mode-clair .contenu select { background: white }` (0,2,1) emporterait le chevron sinon. */
+#captation-contenu.vc-page .vc-select {
     width: 100%;
     min-width: 0;
+    height: 56px;
     min-height: 56px;
+    padding: 0 36px 0 12px;
     font-size: 1.05rem;
+    color: var(--texte-principal);
+    background-color: var(--surface-carte);
+    border: 1px solid var(--bordure-moyenne);
+    border-radius: var(--radius-moyen);
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238aa4b0' d='M2 4l4 4 4-4z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
 }
 
 .vc-gestes {
