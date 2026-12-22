@@ -40,9 +40,40 @@ async function capture(page, nom) {
     await page.screenshot({ path: path.join(CAPTURES, nom + '.png') });
 }
 
+// ↻ 21 déc. 2026 (balayage WebKit de la 1.283.0, règle 18, cas 2) : le WebKit de Playwright refuse d'écrire un Blob en
+// IndexedDB (« Error preparing Blob/File data to be stored in object store », 8 fois sur 8 sur le Mac) : l'importation
+// rendait « 0 fichier importé, 1 erreur » et la ligne du compte n'était verte que par hasard de lecture (6 passages
+// rouges sur 8, sans reprise). Le magasin du banc du parcours 4 (parcours-4-recevoir-et-rendre-2026-11-09.spec.js),
+// à l'identique, comme dans etats-vides-preparer-copies.spec.js. Sous Chromium : rien ne change.
+async function magasinDeCopiesDuBanc(page) {
+    if (page.context().browser().browserType().name() !== 'webkit') return;
+    await page.addInitScript(() => {
+        const CLE = '__banc_copies';
+        const lire = () => { try { return JSON.parse(sessionStorage.getItem(CLE) || '{}'); } catch (e) { return {}; } };
+        const ecrire = (o) => sessionStorage.setItem(CLE, JSON.stringify(o));
+        const brancher = (db) => {
+            db.storeBlob = async (enr) => {
+                const u = new Uint8Array(await enr.blob.arrayBuffer());
+                let bin = ''; for (let i = 0; i < u.length; i++) bin += String.fromCharCode(u[i]);
+                const o = lire(); o[enr.id] = Object.assign({}, enr, { blob: null, b64: btoa(bin), type: enr.blob.type }); ecrire(o);
+            };
+            db.getBlob = async (id) => {
+                const r = lire()[id]; if (!r) return null;
+                const bin = atob(r.b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+                const enr = Object.assign({}, r, { blob: new Blob([u], { type: r.type }) }); delete enr.b64; delete enr.type; return enr;
+            };
+            db.deleteBlob = async (id) => { const o = lire(); delete o[id]; ecrire(o); };
+            db.listBlobIds = async () => Object.keys(lire());
+        };
+        let interne;
+        Object.defineProperty(window, 'db', { configurable: true, get: () => interne, set: (v) => { interne = v; if (v) brancher(v); } });
+    });
+}
+
 async function ouvrirLaDemo(page, largeur, hauteur) {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
+    await magasinDeCopiesDuBanc(page);
     await ouvrirEspaceVide(page, largeur, hauteur);
     return erreurs;
 }
