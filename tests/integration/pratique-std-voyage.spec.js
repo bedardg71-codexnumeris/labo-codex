@@ -341,7 +341,7 @@ test('partage .lcz → « Dupliquer » dans un autre trimestre : les cibles et l
     await fenetre(page);
     const attente = page.waitForEvent('download');
     await page.evaluate(() => { window.partageExport.exporterPourPartager('pratique', 'cib-voy'); });
-    await page.getByRole('button', { name: 'Exporter (.lcz)' }).click();
+    await page.getByRole('button', { name: 'Exporter (.luciole)' }).click();
     const octets = [...await lireFichier(await attente)];
 
     await activer(page, D);

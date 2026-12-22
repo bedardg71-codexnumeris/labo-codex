@@ -168,10 +168,17 @@
     };
 
     // ------------------------------------------------------------------
-    // Génération du conteneur .lcz
+    // Génération du conteneur .luciole (nommé .lcz jusqu'à la 1.283 ; même contenu)
     // ------------------------------------------------------------------
 
-    /** Sérialise un package signé en Blob ZIP `.lcz` (package.json à la racine). */
+    /**
+     * Sérialise un package signé en Blob ZIP `.luciole` (package.json à la racine).
+     * Le Blob est déclaré `application/octet-stream`, pas `application/zip` (défaut de
+     * JSZip) : un navigateur qui se fie au type déclaré plutôt qu'au nom demandé n'a
+     * alors aucune raison d'ajouter `.zip` au fichier téléchargé (un export du 21 déc.
+     * 2026 est arrivé nommé « ….lcz.zip »). L'import ne lit ni le nom ni le type :
+     * signature ZIP puis `validerPackage`.
+     */
     partageExport.genererLcz = function (pkgSigne) {
         if (typeof JSZip === 'undefined') {
             return Promise.reject(new Error('[partage-export] JSZip indisponible'));
@@ -180,16 +187,17 @@
         zip.file(NOM_FICHIER_PACKAGE, JSON.stringify(pkgSigne, null, 2));
         return zip.generateAsync({
             type: 'blob',
+            mimeType: 'application/octet-stream',
             compression: 'DEFLATE',
             compressionOptions: { level: 6 }
         });
     };
 
-    /** Nom de fichier lisible (#262) : {type}-{nom}-…-cc-by-sa-{date-minute}.lcz */
+    /** Nom de fichier lisible (#262) : {type}-{nom}-…-cc-by-sa-{date-minute}.luciole */
     partageExport.nomFichierLcz = function (type, entite) {
         return genererNomFichierExport(type, {
             nom: entite.nom || entite.titre || '',
-            extension: '.lcz',
+            extension: '.luciole',
             inclureLicence: true,
             precisionDate: 'minute'
         });
@@ -236,7 +244,7 @@
             carte.appendChild(titre);
 
             carte.appendChild(el('p', null,
-                'Tu vas générer un fichier .lcz signé contenant la '
+                'Tu vas générer un fichier .luciole signé contenant la '
                 + (LIBELLES_TYPE[type] || type) + ' « ' + (entite.nom || entite.titre || 'sans titre') + ' ».'));
 
             var nbDeps = 0;
@@ -286,7 +294,7 @@
             var btnAnnuler = el('button', 'btn btn-annuler', 'Annuler');
             btnAnnuler.type = 'button';
             btnAnnuler.setAttribute('data-decision', 'annuler');
-            var btnExporter = el('button', 'btn btn-principal', 'Exporter (.lcz)');
+            var btnExporter = el('button', 'btn btn-principal', 'Exporter (.luciole)');
             btnExporter.type = 'button';
             btnExporter.setAttribute('data-decision', 'exporter');
             actions.appendChild(btnAnnuler);

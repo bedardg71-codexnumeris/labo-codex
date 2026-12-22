@@ -365,7 +365,7 @@ describe('suppression · handler (confirmation)', () => {
         expect(dernierConfirm).toContain('Grille partagée');
         expect(dernierConfirm).toContain('Cartouche liée');
         expect(dernierConfirm).toContain('1 production');
-        expect(dernierConfirm).toContain('réimporter le fichier .lcz');
+        expect(dernierConfirm).toContain('réimporter le fichier reçu');
     });
 
     it('confirmation acceptée → suppression effectuée', () => {

@@ -323,7 +323,7 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(cart).toMatch(/normaliserNom\(c\.nom\)\.includes\(rechercheNorm\)/);
         expect(c).toContain('sans tenir compte de la casse, des accents ni de la ponctuation, puis par inclusion');
         // Gardé (sentinelle du 15 oct.).
-        expect(c).toContain('Ressources partageables (.lcz signé)');
+        expect(c).toContain('Ressources partageables (.luciole signé)');
     });
 
     it('glossaire : titre sans nombre, phrase sans la liste des étapes', () => {

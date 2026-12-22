@@ -110,13 +110,13 @@ describe('lot P2 · résolution des entités par type', () => {
 });
 
 describe('lot P2 · nommage du fichier (#262)', () => {
-    it('délègue à genererNomFichierExport avec .lcz, licence et précision minute', () => {
+    it('délègue à genererNomFichierExport avec .luciole, licence et précision minute', () => {
         const w = charger({});
         const nom = w.partageExport.nomFichierLcz('grille', { nom: 'Ma grille' });
-        expect(nom).toBe('grille-test.lcz');
+        expect(nom).toBe('grille-test.luciole');
         expect(appelsNomFichier[0]).toEqual({
             type: 'grille',
-            options: { nom: 'Ma grille', extension: '.lcz', inclureLicence: true, precisionDate: 'minute' }
+            options: { nom: 'Ma grille', extension: '.luciole', inclureLicence: true, precisionDate: 'minute' }
         });
     });
 
@@ -144,5 +144,13 @@ describe('lot P2 · conteneur .lcz (vrai JSZip de libs/)', () => {
         expect(fichiers).toEqual(['package.json']); // rien d'autre dans le conteneur v1
         const relu = JSON.parse(await zip.file('package.json').async('string'));
         expect(relu).toEqual(pkg);
+    });
+
+    // 1.284 : un export du 21 déc. 2026 est arrivé nommé « ….lcz.zip ». Le Blob ne se
+    // déclare plus `application/zip` (défaut de JSZip) : rien n'invite à ajouter `.zip`.
+    it('le Blob ne se déclare pas application/zip', async () => {
+        const w = charger({});
+        const blob = await w.partageExport.genererLcz({ format: 'labo-codex-partage-v1' });
+        expect(blob.type).toBe('application/octet-stream');
     });
 });

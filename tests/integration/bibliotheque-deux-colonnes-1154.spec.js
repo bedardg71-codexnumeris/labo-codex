@@ -110,7 +110,7 @@ test('les deux titres, mot pour mot ; les quatre boutons du milieu partis ; « I
         'Exporter les grilles de ce trimestre'
     ]);
     await expect(menu.locator('.biblio-menu-separateur')).toHaveCount(1);
-    await expect(menu.locator('.biblio-menu-note')).toHaveText('Fichiers .json et .lcz');
+    await expect(menu.locator('.biblio-menu-note')).toHaveText('Fichiers .json et .luciole');
 
     // « Importer des grilles » : le sélecteur de fichier de l'import JSON d'aujourd'hui.
     const [selecteur] = await Promise.all([

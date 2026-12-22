@@ -236,7 +236,7 @@ const TOOLTIPS = {
     'donnees-codex-data':
         'Format léger sans blobs (5–30 Mo), multi-trimestres, pour la recherche longitudinale au Labo. À venir : extraction depuis tes Archives.',
     'donnees-voute':
-        'Importe les ressources partagées par tes collègues (fichiers .lcz signés). Chaque fichier est vérifié : structure, signature, continuité de la clé de la personne.',
+        'Importe les ressources partagées par tes collègues (fichiers .luciole signés). Chaque fichier est vérifié : structure, signature, continuité de la clé de la personne.',
     'donnees-config-export':
         'Deux fichiers sans données d\'étudiant·es, un .json et un LISEZMOI.txt : tes grilles, échelles, productions et cartouches, et quelques réglages de ta pratique. Pour partager avec des collègues (CC BY-NC-SA).',
     'donnees-export-recherche':
