@@ -20,7 +20,7 @@
 // init-inline.js compare cette valeur au BUILD_ID lu depuis version.json :
 // si différent, Safari file:// a probablement un main.js périmé en cache,
 // et la séquence reload+bandeau s'enclenche. SYNCHRONISER À CHAQUE BUMP.
-window._SCRIPT_BUILD_main = '1222-0853';
+window._SCRIPT_BUILD_main = '1222-0900';
 
 /* ===============================
    FONCTION GLOBALE: Génération d'ID uniques
@@ -1020,7 +1020,7 @@ function demarrerLApplication() {
         }
 
         // [Chantier 1] chargerEtatCheckboxDemo supprimée
-        Promise.resolve().then(finirEtape);   // jamais avant que les étapes suivantes soient lancées
+        queueMicrotask(finirEtape);   // jamais avant que les étapes suivantes soient lancées
     }
 
     // L'écouteur reste posé (db-ready peut être réémis après un import), ET le
