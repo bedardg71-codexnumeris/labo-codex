@@ -25,7 +25,7 @@ Textes de référence, copiés du compte de Grégoire le 21 déc. vers 22 h 30, 
 | Grille | `SKILL-construire-grille-de-criteres.md` | construire-grille-de-criteres |
 | Cartouche | `SKILL-construire-cartouche-de-retroaction.md` | construire-cartouche-de-retroaction |
 
-Même patron que la PR 186 : texte dans un module JS, copie en `tests/fixtures/skills/` + empreinte SHA-256, banc d'égalité (le cliquet `sentinelle-ci-paths-ignore` interdit à un test de lire `plans de travail/`). **À confirmer par Grégoire avant le codage** : que ces copies sont bien ses versions finales (Q1).
+Même patron que la PR 186 : texte dans un module JS, copie en `tests/fixtures/skills/` + empreinte SHA-256, banc d'égalité (le cliquet `sentinelle-ci-paths-ignore` interdit à un test de lire `plans de travail/`). Grégoire les assume comme exemples perfectibles (Q1, 22 h 31).
 
 Chaque fiche dit aussi ce que le skill **reçoit** (le résumé du maillon précédent) et ce qu'il **remet**, et où l'importer :
 - Pratique → résumé à saisir à la main (pas d'import encore) ; Pratiques.
@@ -57,7 +57,7 @@ Chaque fiche dit aussi ce que le skill **reçoit** (le résumé du maillon préc
 
 ## Questions à Grégoire avant le codage
 
-- **Q1** : les trois textes copiés de ton compte (échelle, grille, cartouche) sont-ils tes versions finales ?
+- **Q1, TRANCHÉE** (21 déc., 22 h 31) : « Ils sont des exemples perfectibles et je l'assume. » Ces textes partent tels quels ; une version suivante changera ensemble module, fixture et empreinte.
 - **Q2** : la case « Offrir » et l'étoile valent-elles pour l'appareil (préférence) ou pour le codex (suivent la sauvegarde) ? Recommandé : le codex.
 - **Q3** : une copie modifiée garde-t-elle un lien vers le skill fourni d'origine (pour dire « modifié à partir de … ») ? Recommandé : oui, en texte seulement.
 
