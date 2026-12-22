@@ -257,7 +257,7 @@ function initialiserEtatsVides() {
     });
 }
 
-if (document.readyState === 'loading') {
+if (document.readyState === 'loading' || window.scriptsEnChargement) {
     document.addEventListener('DOMContentLoaded', initialiserEtatsVides);
 } else {
     initialiserEtatsVides();

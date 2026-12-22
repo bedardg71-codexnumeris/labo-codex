@@ -1854,7 +1854,7 @@
         if (cv) cv.addEventListener('scroll', planifierDessin, { passive: true });
     }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialiser);
+    if (document.readyState === 'loading' || window.scriptsEnChargement) document.addEventListener('DOMContentLoaded', initialiser);
     else initialiser();
 
     window.materielDissection = {

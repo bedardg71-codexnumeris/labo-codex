@@ -198,7 +198,7 @@
     };
 
     if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
+        if (document.readyState === 'loading' || window.scriptsEnChargement) document.addEventListener('DOMContentLoaded', demarrer);
         else demarrer();
     }
 })();

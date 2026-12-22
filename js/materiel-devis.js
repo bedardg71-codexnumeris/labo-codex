@@ -592,7 +592,7 @@
             if (ev.detail && ev.detail.idSousSection === 'conception-materiel' && typeof window.auDbPret === 'function') window.auDbPret(chargerReserve);
         });
     }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialiser);
+    if (document.readyState === 'loading' || window.scriptsEnChargement) document.addEventListener('DOMContentLoaded', initialiser);
     else initialiser();
 
     // ------------------------------------------------------------------

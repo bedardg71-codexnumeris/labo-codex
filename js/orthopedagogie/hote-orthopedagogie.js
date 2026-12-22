@@ -329,7 +329,7 @@
     window.HoteOrthopedagogie = { SECTION, ID_HOTE, mots, vueDeduite, destinationDuMenu, suivreContexte, versEtendue, versVue, revenir, revenirALaVue, activer, estPosee, porteHTML, requetes };
 
     if (typeof document !== 'undefined' && document.addEventListener) {
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
+        if (document.readyState === 'loading' || window.scriptsEnChargement) document.addEventListener('DOMContentLoaded', demarrer);
         else demarrer();
     }
 })();

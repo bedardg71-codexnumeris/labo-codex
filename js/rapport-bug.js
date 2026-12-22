@@ -525,7 +525,7 @@ function surveillerEcran() {
     noterEcran();
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', surveillerEcran);
+if (document.readyState === 'loading' || window.scriptsEnChargement) document.addEventListener('DOMContentLoaded', surveillerEcran);
 else surveillerEcran();
 
 // ===============================

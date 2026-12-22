@@ -151,7 +151,7 @@ function demarrer() {
     appliquer();
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
+if (document.readyState === 'loading' || window.scriptsEnChargement) document.addEventListener('DOMContentLoaded', demarrer);
 else demarrer();
 
 /**

@@ -672,7 +672,7 @@
     function _initSiPret() {
         window.auDbPret(initialiserPreferencesV2);
     }
-    if (document.readyState === 'loading') {
+    if (document.readyState === 'loading' || window.scriptsEnChargement) {
         document.addEventListener('DOMContentLoaded', _initSiPret);
     } else {
         _initSiPret();

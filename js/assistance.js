@@ -940,6 +940,6 @@
 
     // Les préférences se lisent après le démarrage : le rang se recalcule aussi à chaque section.
     window.addEventListener('sectionAffichee', majMenu);
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', majMenu);
+    if (document.readyState === 'loading' || window.scriptsEnChargement) document.addEventListener('DOMContentLoaded', majMenu);
     else majMenu();
 })();

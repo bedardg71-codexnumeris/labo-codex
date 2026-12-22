@@ -171,7 +171,7 @@ describe('5 · un seul fichier envoie, et rien ne vient d’ailleurs', () => {
     });
 
     it('index.html : le module est chargé une fois, avec son jeton ; aucun script externe ; la CSP n’ouvre rien', () => {
-        expect((html.match(/<script src="js\/mesure-usage\.js\?v=[0-9a-z]+"><\/script>/g) || []).length).toBe(1);
+        expect((html.match(/<script src="js\/mesure-usage\.js\?v=[0-9a-z]+"(?: defer)?><\/script>/g) || []).length).toBe(1);
         expect(html.indexOf('js/mesure-usage.js')).toBeLessThan(html.indexOf('js/rapport-bug.js'));
         expect(html).not.toMatch(/<script[^>]+src="https?:/);
         const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)[1];

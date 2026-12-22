@@ -284,7 +284,7 @@
     }
 
     if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') {
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hydraterCase);
+        if (document.readyState === 'loading' || window.scriptsEnChargement) document.addEventListener('DOMContentLoaded', hydraterCase);
         else hydraterCase();
     }
 

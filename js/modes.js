@@ -2210,7 +2210,7 @@ window.lirePointeurPratiqueGroupeCours = lirePointeurPratiqueGroupeCours;
  */
 
 // Attendre que le DOM soit prêt
-if (document.readyState === 'loading') {
+if (document.readyState === 'loading' || window.scriptsEnChargement) {
     document.addEventListener('DOMContentLoaded', () => {
         initialiserSystemeModes();
     });

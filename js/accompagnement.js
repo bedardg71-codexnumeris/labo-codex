@@ -1361,7 +1361,7 @@ window.basculerAssistance = function() {
         window.notifications.info(actif ? 'Assistance activée' : 'Assistance désactivée');
     }
 };
-if (document.readyState !== 'loading') {
+if (document.readyState !== 'loading' && !window.scriptsEnChargement) {
     synchroniserControlesAssistance();
 } else {
     document.addEventListener('DOMContentLoaded', synchroniserControlesAssistance);
@@ -1388,7 +1388,7 @@ function initialiserTout() {
     initialiserTerme();
 }
 
-if (document.readyState === 'loading') {
+if (document.readyState === 'loading' || window.scriptsEnChargement) {
     document.addEventListener('DOMContentLoaded', initialiserTout);
 } else {
     initialiserTout();
