@@ -15,7 +15,7 @@ const indexHtml = 'file://' + path.join(racine, 'index.html');
 // la zone de Pratiques (PR 186, 21 déc.), dont le module est généralisé ici. Les références sont les copies de
 // tests/fixtures/skills/ (voir l'unitaire pour la raison).
 const reference = (nom) => readFileSync(path.join(racine, 'tests', 'fixtures', 'skills', nom));
-const refPratique = reference('accompagner-pratique-de-notation-v2.md');
+const refPratique = reference('accompagner-pratique-de-notation-v3.md');
 const refGrille = reference('construire-grille-de-criteres.md');
 
 async function ouvrir(page, sousSection) {

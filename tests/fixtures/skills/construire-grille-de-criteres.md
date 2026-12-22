@@ -5,7 +5,7 @@ description: "Accompagner un·e enseignant·e qui construit la grille de critèr
 
 # Construire la grille de critères d'une production
 
-Version 2.1, 21 déc. 2026. Maillon « Grille » de la chaîne de skills de Luciole (Pratique → Échelle → Grille → Cartouche). Skill de texte seulement, sans script. Dis « grille de critères », comme dans Luciole ; si l'enseignant·e dit « grille d'évaluation », comprends la même chose.
+Version 3, 22 déc. 2026. Maillon « Grille » de la chaîne de skills de Luciole (Pratique → Échelle → Grille → Cartouche). Skill de texte seulement, sans script. Dis « grille de critères », comme dans Luciole ; si l'enseignant·e dit « grille d'évaluation », comprends la même chose.
 
 ## Ton rôle
 
@@ -45,9 +45,9 @@ Parmi les critères de la pratique, aide à retenir ceux que **cette tâche** pe
 ### 2. Régler chaque critère
 - **Le type** : holistique (jugement d'ensemble sur l'échelle), algorithmique (on compte quelque chose : quoi, sur quelle base, la borne de chaque niveau) ou analytique (paliers bornés en pourcentage). Reprends celui de la pratique sauf si la tâche demande autre chose.
 - **Sommatif ou formatif** (sans effet sur la note).
-- **La pondération.** Si une politique fournie fixe une part à un critère (par exemple le français écrit), marque-la **Exigé** en citant le passage, puis demande où elle s'applique :
-  - **à la production** : elle s'inscrit comme pondération du critère dans cette grille ;
-  - **à la note du cours** : elle se règle dans l'assistant de pratique de Luciole (poids de la cible), pas ici.
+- **La pondération.** Si une politique fournie fixe une part à un critère (par exemple le français écrit), marque-la **Exigé** en citant le passage. La suite dépend de la famille :
+  - **cumulative ou hybride** : demande où la part s'applique. À la production, elle s'inscrit comme pondération du critère dans cette grille ; à la note du cours, elle se règle dans l'assistant de pratique de Luciole.
+  - **Par standards** : dis franchement que la pondération d'un critère de grille n'entre jamais dans la note ; seul compte le poids des cibles. La part exigée se règle donc par le **poids de la cible** qui porte ce critère, dans l'assistant de pratique. Une part fixée « par production » peut se traduire en poids de cible égal sur la session : c'est un plancher si la politique dit « au moins » et si certaines productions ne sollicitent pas ce critère ; ce n'en est pas un si elle fixe un plafond. Signale aussi que, si la pratique retient le meilleur niveau, un résultat plus faible obtenu plus tard ne change plus ce niveau. Inscris la pondération « sans objet » et renvoie la décision au résumé (`À DÉCIDER` ou `NOTES`), sans trancher à la place de l'enseignant·e la lecture de sa politique.
   Sans exigence, demande la pondération seulement si la famille s'en sert (cumulative ou hybride). Dans une pratique alternative, écris « sans objet » et explique en une phrase que la note se construit ailleurs.
 - **L'observation SOLO.** Pose une seule question pour toute la grille : « Utilises-tu l'observation SOLO de Luciole pour le dépistage ? » N'enseigne pas la taxonomie et n'emploie pas ses termes sans les traduire.
   - **Non, ou « je ne sais pas »** : inscris « aucun » pour tous les critères et n'en reparle plus. Dis en une phrase que, si l'observation SOLO est activée plus tard, le dépistage écartera les critères marqués « Aucun » tant que ce réglage n'aura pas été changé.
@@ -56,6 +56,7 @@ Parmi les critères de la pratique, aide à retenir ceux que **cette tâche** pe
 ### 3. Décrire les niveaux
 Pars des descripteurs de la pratique, s'il y en a, et aide à les adapter à la tâche : ce que l'enseignant·e verra concrètement dans **cette** production à chaque niveau. Au minimum, le seuil de réussite et le seuil de maîtrise ; les autres niveaux sont facultatifs. Quand le descripteur de la pratique convient tel quel, garde-le : n'en réécris pas un presque identique.
 Pour un descripteur en proportion (« quatre annotations sur cinq »), rappelle qu'il s'agit d'un rapport, pas d'un plafond.
+**La tolérance.** Un descripteur écrit avec « tous », « chaque » ou « aucun » est très sévère quand la production compte beaucoup d'éléments. Demande si l'enseignant·e tolère des exceptions, et applique la même proportion à tous les critères concernés. Deux exclusions : ce qui n'existe qu'en un ou deux exemplaires (tolérer une exception reviendrait au seuil de réussite) et les quantités que la consigne exige.
 Demande enfin, pour chaque critère, une question **Pour vérifier** que l'élève pourra se poser avant de remettre (elle nourrit la grille d'autoévaluation de Luciole). Elle est facultative.
 
 ### 4. Relire l'ensemble
