@@ -434,7 +434,8 @@
         if (ctx.vide) return `${tete}${_bandeauHTML(ctx, false)}<p class="tn-etat-vide">${esc(ctx.vide)}</p>${_gesteVideHTML(ctx)}`;
         const rangees = ctx.etudiants.map((e, i) => _rangeeHTML(ctx, e, i)).join('');
         const legende = ctx.regleRetenu === N().REGLES_RETENU.RECENT ? MOTS.legendeRecent : MOTS.legende;
-        const legendes = [legende, MOTS.legendeSansDonnee(ctx.nomSansDonnee)]
+        const exceptions = N().phraseDesExceptions ? N().phraseDesExceptions(ctx.cibles) : '';   // 22 déc. 2026, règles 17 et 18
+        const legendes = [legende].concat(exceptions ? [exceptions] : []).concat([MOTS.legendeSansDonnee(ctx.nomSansDonnee)])
             .concat(rangees.indexOf('tc-case--remarques') !== -1 ? [MOTS.legendeRemarques] : [])
             .concat(rangees.indexOf('tc-case--a-confirmer') !== -1 ? [MOTS.legendeAConfirmer] : [])
             .concat([ctx.notesFinales ? MOTS.legendeNoteFinale : MOTS.legendeNote]);

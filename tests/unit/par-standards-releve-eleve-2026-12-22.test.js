@@ -17,7 +17,7 @@
  *
  * Données fictives (Zoé Fictive, Yan Inventé). BREAK-TEST : journal en fin de fichier.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { createRequire } from 'module';
 import { JSDOM } from 'jsdom';
 import { chargerScript } from './_helpers/charger-script.js';
@@ -61,7 +61,7 @@ const I = (da, cibleId, niveau, date, extra) => Object.assign({ id: 'I' + (++n),
 const A = (visee) => ({ id: 'A' + (++n), type: 'annulation', inscriptionId: visee.id, da: visee.da, ensembleId: ENS, cibleId: visee.cibleId,
     date: '2027-02-10', horodatage: '2027-02-10T13:00:00.000Z', raison: '' });
 
-function monter({ inscriptions = [], cibles = DOUZE, productions = PRODUCTIONS } = {}) {
+function monter({ inscriptions = [], cibles = DOUZE, productions = PRODUCTIONS, anonyme = false } = {}) {
     const dom = new JSDOM('<!doctype html><html><body></body></html>');
     const doc = dom.window.document;
     const store = { test_ensemblesCibles: [{ id: ENS, coursId: null, cibles: clone(cibles) }], test_echellesTemplates: [clone(ECHELLE)],
@@ -76,7 +76,7 @@ function monter({ inscriptions = [], cibles = DOUZE, productions = PRODUCTIONS }
         obtenirDonneesSelonMode: (k) => (k === 'groupeEtudiants' ? etudiants : (k === 'productions' ? clone(productions) : [])),
         obtenirEcheanceEffective: (p) => ({ date: p.dateEcheance || null, assignee: true }),
         arrondirNoteAuDixieme: (x) => Math.round(x * 10) / 10, toggleDisplay: () => {}, alert: () => {},
-        genererBadgePratiqueHTML: () => '' };
+        genererBadgePratiqueHTML: () => '', estModeAnonymisation: () => anonyme, URL: dom.window.URL, setTimeout };
     chargerScript('js/pratiques/ensembles-cibles.js', globaux, win);
     chargerScript('js/pratiques/inscriptions-cibles.js', globaux, win);
     chargerScript('js/pratiques/note-cibles.js', globaux, win);
@@ -344,5 +344,41 @@ describe('R9 · le PDF', () => {
             return RC.relevesDuGroupe().map(r => r.nom);
         })();
         expect(noms).toEqual(['releve-cibles-Zoe-Fictive-2027-02-12.pdf', 'releve-cibles-Zoe-Fictive-2027-02-12-2.pdf']);
+    });
+});
+
+describe('R10 · les retouches de la vérification (22 déc. 2026)', () => {
+    it('sous « le deuxième meilleur », une cible qui n\'a que le niveau 0 inscrit dit ce niveau, comme sous les autres règles', () => {
+        const m = monter({ inscriptions: [I(ZOE, 'c3', '0', '2027-02-05'), I(ZOE, 'c6', '0', '2027-02-05'), I(ZOE, 'c4', '0', '2027-02-01'), I(ZOE, 'c4', '0', '2027-02-08')] });
+        const r = m.RC.lire(ZOE);
+        for (const id of ['c3', 'c4', 'c6']) expect([id, ligne(r, id).etat, ligne(r, id).niveau]).toEqual([id, 'retenu', '0 · Aucune trace']);
+        expect(ligne(r, 'c3').passees.length).toBe(1);
+    });
+    it('un 0 puis un vrai résultat sous « le deuxième meilleur » : toujours « À confirmer »', () => {
+        const r = monter({ inscriptions: [I(ZOE, 'c3', '0', '2027-02-01'), I(ZOE, 'c3', 'M', '2027-02-05')] }).RC.lire(ZOE);
+        expect([ligne(r, 'c3').etat, ligne(r, 'c3').niveau]).toEqual(['a-confirmer', 'M · Maîtrisé']);
+    });
+    it('en mode anonymisé, les deux fenêtres préviennent l\'enseignant·e ; hors de ce mode, rien ; jamais dans le relevé', () => {
+        const AVIS = 'Le mode anonymisé est actif : les PDF porteront les noms d’emprunt, pas les vrais noms.';
+        const a = monter({ inscriptions: INSCRIPTIONS(), anonyme: true });
+        expect(a.RC.ouvrir(ZOE).querySelector('.rc-avis-anonyme').textContent).toBe(AVIS);
+        a.RC.fermer();
+        expect(a.RC.ouvrirGroupe().querySelector('.rc-avis-anonyme').textContent).toBe(AVIS);
+        expect(a.RC.versHTML(a.RC.lire(ZOE))).not.toContain('anonymisé');
+        const b = monter({ inscriptions: INSCRIPTIONS() });
+        expect(b.RC.ouvrir(ZOE).querySelector('.rc-avis-anonyme')).toBe(null);
+    });
+    it('le .zip du groupe part par le téléchargement commun (FichierSortant), qui garde l\'URL pour Safari', async () => {
+        const m = monter({ inscriptions: INSCRIPTIONS() });
+        m.win.JSZip = require('../../libs/jszip.min.js');
+        const partis = [];
+        m.win.FichierSortant = { telecharger: (blob, nom) => { partis.push([nom, blob && blob.size > 0]); return {}; } };
+        const overlay = m.RC.ouvrirGroupe();
+        overlay.querySelector('[data-rc="telecharger-groupe"]').click();
+        await vi.waitFor(() => expect(partis.length).toBe(1), { timeout: 10000 });
+        expect(partis[0]).toEqual(['releves-cibles-2027-02-12.zip', true]);
+        expect(overlay.querySelector('.rc-annonce').textContent).toBe('2 relevés téléchargés.');
+        const source = require('fs').readFileSync(require('path').resolve(__dirname, '../../js/pratiques/releve-cibles.js'), 'utf8');
+        expect(source, 'aucune URL libérée à la main dans le relevé').not.toMatch(/revokeObjectURL|createObjectURL/);
     });
 });

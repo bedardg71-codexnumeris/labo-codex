@@ -36,6 +36,7 @@ Tous ces mots sont des propositions, sauf la phrase R6, qui est celle de Grégoi
 | R23 | Fenêtre du groupe | Un PDF par élève (n), réunis dans un fichier .zip. Chaque relevé ne contient que les données de son élève. · Pour écrire un commentaire propre à un·e élève, ouvre son relevé depuis son profil. |
 | R24 | Production sans cible cochée | Cette production ne vise aucune cible : elle n'apparaît dans aucun relevé (…). Coche les cibles visées dans la fiche de la production. |
 | R25 | États | Préparation des relevés… · n relevés téléchargés. · Ce groupe n'a aucun·e élève. |
+| R27 | Avis du mode anonymisé (les deux fenêtres) | Le mode anonymisé est actif : les PDF porteront les noms d'emprunt, pas les vrais noms. |
 | R26 | Refus | Le relevé ne peut pas être produit : la pratique de ce groupe n'est pas « Par standards », ou ses cibles sont introuvables. · Le PDF ne peut pas être produit sur cet appareil pour l'instant. Recharge la page et réessaie. |
 
 ## Réglages d'une cible (`js/pratiques/editeur-cibles.js`, `js/pratiques/ensembles-cibles.js`)
@@ -49,6 +50,7 @@ Tous ces mots sont des propositions, sauf la phrase R6, qui est celle de Grégoi
 | E5 | Fiche de l'ensemble | Niveau retenu : le deuxième meilleur · Évaluation finale de « … » |
 | E6 | Refus | « A » ne peut pas être l'évaluation finale de « B » : « B » est déjà l'évaluation finale d'une autre cible. · « B » a deux évaluations finales, « A » et « C » : garde-en une seule. |
 | E7 | Question avant d'enregistrer (`js/pratiques/note-cibles.js`) | Changer le réglage d'une cible change des notes. Avec ces réglages, la note de n étudiant·es change. (Changer les réglages · Garder les réglages actuels) |
+| E8 | Vue simple et légende du tableau, quand une cible a son propre réglage | Exception : 2 cibles ont leur propre réglage (niveau retenu ou évaluation finale). Il se lit dans les cibles de la pratique. |
 
 ## Tableau des cibles et profil (`js/tableau-cibles.js`, `js/profil-cibles.js`, `js/pratiques/note-cibles.js`)
 

@@ -80,6 +80,7 @@
         enCours: 'Préparation des relevés…',
         pret: (n) => `${n} ${n > 1 ? 'relevés téléchargés' : 'relevé téléchargé'}.`,
         indisponible: 'Le relevé ne peut pas être produit : la pratique de ce groupe n’est pas « Par standards », ou ses cibles sont introuvables.',
+        avisAnonyme: 'Le mode anonymisé est actif : les PDF porteront les noms d’emprunt, pas les vrais noms.',
         pdfIndisponible: 'Le PDF ne peut pas être produit sur cet appareil pour l’instant. Recharge la page et réessaie.'
     });
 
@@ -117,10 +118,22 @@
     }
 
     /** Ce qu'une ligne du moteur dit à l'élève : un niveau retenu, « à confirmer » et son seul résultat, ou rien encore. */
-    function _etatDe(p) {
+    function _etatDe(p, ligne, ordre) {
         if (p && p.aConfirmer && p.provisoire) return { etat: ETATS.A_CONFIRMER, niveau: nomDuNiveau(p.provisoireNiveau, p.provisoire.niveau), confirme: false };
         if (p && p.retenu) return { etat: ETATS.RETENU, niveau: nomDuNiveau(p.niveau, p.retenu.niveau), confirme: !!p.confirme };
+        // Sous « le deuxième meilleur », le moteur ne retient rien d'une cible qui n'a que le niveau « sans donnée » inscrit.
+        // Le relevé, lui, dit ce niveau, comme sous les autres règles : il le liste déjà aux occasions passées.
+        const inscrit = _niveauInscritSeul(ligne, ordre);
+        if (inscrit) return { etat: ETATS.RETENU, niveau: inscrit, confirme: false };
         return { etat: ETATS.PAS_ENCORE, niveau: null, confirme: false };
+    }
+
+    /** Le nom du niveau le plus récemment inscrit d'une ligne que le moteur laisse sans niveau retenu ; sinon `null`. */
+    function _niveauInscritSeul(ligne, ordre) {
+        if (!ligne) return null;
+        const lues = _passeesDe(ligne, ordre, new Map(), '');
+        if (!lues.length) return null;
+        return lues.slice().sort((a, b) => (a.date + a.horodatage < b.date + b.horodatage ? 1 : -1))[0].niveau;
     }
 
     /** Les phrases qui disent la règle d'une cible à l'élève. */
@@ -215,10 +228,10 @@
             aVenir: _aVenirDe(ids, c.productions, dejaFaites, c.aujourdHui, partieDe).sort(_aVenirParDate),
             commentaire: c.commentaire
         };
-        if (!finale) return Object.assign(base, { jumelee: false }, _etatDe(l));
+        if (!finale) return Object.assign(base, { jumelee: false }, _etatDe(l, l, c.ordre));
         // Jumelées : le niveau que le trimestre retenait SEUL (`propre`) et celui de la finale ; et si la finale remplace.
         const seul = Object.assign({}, l.propre || {}, { provisoire: l.provisoire, provisoireNiveau: l.provisoireNiveau });
-        return Object.assign(base, { jumelee: true, trimestre: _etatDe(seul), finale: _etatDe(finale), finaleRemplace: l.remplaceParFinale === true });
+        return Object.assign(base, { jumelee: true, trimestre: _etatDe(seul, l, c.ordre), finale: _etatDe(finale, finale, c.ordre), finaleRemplace: l.remplaceParFinale === true });
     }
 
     /* ================================================================== LE TEXTE D'UNE LIGNE (lu par les deux rendeurs) */
@@ -479,7 +492,7 @@
         return _ouvrirFenetre(`
             <h3 id="rc-fenetre-titre" class="rc-fenetre-titre">${esc(MOTS.fenetreEleve(releve.eleve))}</h3>
             <p class="tc-aide">${esc(MOTS.fenetreAide)}</p>
-            ${_avisSansCibleHTML(releve)}
+            ${_avisAnonymeHTML()}${_avisSansCibleHTML(releve)}
             <label class="rc-champ"><span class="rc-champ-nom">${esc(MOTS.champGeneral)}</span>
                 <textarea class="controle-form rc-general-champ" rows="2"></textarea></label>
             <p class="tc-aide">${esc(MOTS.commentairesAide)}</p>
@@ -487,6 +500,12 @@
             <p class="rc-annonce" role="status" aria-live="polite"></p>
             <div class="rc-gestes"><button type="button" class="btn btn-secondaire" data-rc="fermer">${esc(MOTS.fermer)}</button>
                 <button type="button" class="btn btn-principal" data-rc="telecharger">${esc(MOTS.telecharger)}</button></div>`, { da: String(da) });
+    }
+
+    /** L'avis du mode anonymisé, pour l'enseignant·e seulement : le relevé et son fichier portent alors les noms d'emprunt. */
+    function _avisAnonymeHTML() {
+        const actif = typeof estModeAnonymisation === 'function' && estModeAnonymisation();
+        return actif ? `<p class="tc-aide rc-avis-anonyme">${esc(MOTS.avisAnonyme)}</p>` : '';
     }
 
     function _commentairesDeLaFenetre(overlay) {
@@ -513,7 +532,7 @@
         return _ouvrirFenetre(`
             <h3 id="rc-fenetre-titre" class="rc-fenetre-titre">${esc(MOTS.fenetreGroupe)}</h3>
             <p class="tc-aide">${esc(n ? MOTS.groupeAide(n) : MOTS.aucunEleve)}</p>
-            ${_avisSansCibleHTML(temoin)}
+            ${_avisAnonymeHTML()}${_avisSansCibleHTML(temoin)}
             <label class="rc-champ"><span class="rc-champ-nom">${esc(MOTS.champGeneralGroupe)}</span>
                 <textarea class="controle-form rc-general-champ" rows="2"></textarea></label>
             <p class="tc-aide">${esc(MOTS.commentairesAide)} ${esc(MOTS.groupeCommentaires)}</p>
@@ -546,14 +565,9 @@
         const zip = new window.JSZip();
         releves.forEach(r => zip.file(r.nom, versPDF(r.releve).output('arraybuffer')));
         const blob = await zip.generateAsync({ type: 'blob' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `releves-cibles-${_aujourdHui()}.zip`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        // Par le téléchargement commun : il garde l'URL le temps que Safari lise le fichier (js/fichier-sortant.js).
+        if (!window.FichierSortant || typeof window.FichierSortant.telecharger !== 'function') { _dire(overlay, MOTS.pdfIndisponible); return; }
+        window.FichierSortant.telecharger(blob, `releves-cibles-${_aujourdHui()}.zip`);
         _dire(overlay, MOTS.pret(releves.length));
     }
 

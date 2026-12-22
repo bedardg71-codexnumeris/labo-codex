@@ -76,6 +76,18 @@ function monter({ inscriptions = [], cibles = [] } = {}) {
 }
 const ligne = (eleve, cibleId) => eleve.retenue.lignes.find(l => l.cible.id === cibleId);
 const DEUX = cible('c3', { niveauRetenu: 'deuxieme' });
+describe('E3 · la règle de la pratique dit ses exceptions (vérification du 22 déc. 2026)', () => {
+    it('aucune phrase sans réglage par cible ; sinon le compte des cibles qui ont le leur (règle ou jumelle)', () => {
+        const { NC } = monter({ cibles: [cible('a')] });
+        expect(NC.phraseDesExceptions([cible('a'), cible('b')])).toBe('');
+        expect(NC.phraseDesExceptions(null)).toBe('');
+        expect(NC.phraseDesExceptions([cible('a', { niveauRetenu: 'deuxieme' }), cible('b')]))
+            .toBe('Exception : 1\u00a0cible a son propre réglage (niveau retenu ou évaluation finale). Il se lit dans les cibles de la pratique.');
+        expect(NC.phraseDesExceptions([cible('a', { niveauRetenu: 'recent' }), cible('b'), cible('c', { jumelleId: 'b' }), cible('d', { niveauRetenu: 'inconnu' })]))
+            .toBe('Exception : 2\u00a0cibles ont leur propre réglage (niveau retenu ou évaluation finale). Il se lit dans les cibles de la pratique.');
+    });
+});
+
 /** Le niveau retenu de la cible « deuxième meilleur » pour une suite de résultats, un par semaine. */
 function retenuPour(niveaux) {
     const m = monter({ cibles: [DEUX], inscriptions: niveaux.map((v, k) => I('c3', v, `2027-02-${String(1 + k * 7).padStart(2, '0')}`)) });

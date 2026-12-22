@@ -105,7 +105,11 @@
                 + 'Aucun niveau inscrit n’est effacé : tu peux revenir aux réglages précédents.',
             changer: 'Changer les réglages',
             garder: 'Garder les réglages actuels'
-        })
+        }),
+        // 22 déc. 2026 : la règle de la pratique n'est plus la seule quand une cible porte la sienne ou a une jumelle.
+        // Mots PROPOSÉS (TEXTES-2026-12-22-releve-par-cible.md, E8).
+        exceptions: (n) => `Exception : ${n}\u00a0${n > 1 ? 'cibles ont leur propre réglage' : 'cible a son propre réglage'} `
+            + '(niveau retenu ou évaluation finale). Il se lit dans les cibles de la pratique.'
     });
 
     /* ------------------------------------------------------------------ Les motifs, en mots (propositions) */
@@ -332,6 +336,12 @@
      *   { cible, historique, retenu, niveau, rang, dernier, dernierNiveau, dernierPlusBas, plusHaut, plusHautNiveau,
      *     plusHautDemontre, regle, actives, remarques, annulees, horsEchelle, sansDonnee, sansDonneeInscrit }
      */
+    /** Combien de cibles portent leur propre réglage (règle 17 ou 18) ; la phrase qui le dit, ou '' s'il n'y en a pas. */
+    function phraseDesExceptions(cibles) {
+        const n = (Array.isArray(cibles) ? cibles : []).filter(c => c && (Object.values(REGLES_CIBLE).indexOf(c.niveauRetenu) !== -1 || c.jumelleId)).length;
+        return n > 0 ? TEXTES_REGLE.exceptions(n) : '';
+    }
+
     function retenirParCible(p) {
         const q = p || {};
         const IC = window.InscriptionsCibles;
@@ -617,7 +627,7 @@
         retenirDansLHistorique,
         retenirParCible,
         notesQuiChangent,
-        notesQuiChangentParCible,
+        notesQuiChangentParCible, phraseDesExceptions: phraseDesExceptions,
         lireDoubleSeuil,
         aDesCiblesTerminales,
         calculerNote,

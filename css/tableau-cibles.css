@@ -1539,3 +1539,4 @@
 .rc-releve { display: block; }
 /* La fenêtre du relevé défile seule, comme celle du tableau. */
 .rc-overlay { overscroll-behavior: contain; }
+.rc-avis-anonyme { font-weight: 600; }
