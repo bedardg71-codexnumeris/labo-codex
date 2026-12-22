@@ -206,3 +206,7 @@ Ils ne bloquent pas (#534) ; liste complète dans `jugement.txt`. `entree-demo-2
 ### État
 
 Verdict vert, **mise en ligne non faite** au moment d'écrire. `main` est à `7781fa755`.
+
+## 9. Mise en ligne (14 h 06, Toronto)
+
+`main` avancé en rapide de `7781fa755` à `ef65cd7b0`, depuis le nuage, sur les deux réponses de Grégoire dans le fil d'assemblage (cartes de 7 h 58 et 8 h 55). Netlify : déploiement de production `6b2aca1924408538096c5177`, `commit_ref` `ef65cd7b0`, prêt ; `index.html` et `effacer.html` parmi les pages publiées. #1358 et #1359 retirés des intermittents et cochés.

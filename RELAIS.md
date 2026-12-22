@@ -7,6 +7,19 @@
 
 ---
 
+## 22 DÉC. 2026, 14 H 06 (Claude Code) : **1.284.0 SUR `main` ET EN LIGNE (DEMANDES 194 À 201)** — verdict WebKit complet du Mac VERT sur `f354c6471`
+
+Mandat : `plans de travail/MANDAT-2026-12-22-assemblage-1.284.0.md` (Grégoire, cartes du fil d'assemblage : 7 h 58, « Oui, si le verdict est vert » ; 8 h 55, correctif du démarrage « Oui, dans la 1.284.0 »). **Aucun travail en avance : `assemblage/1.284.0-2026-12-22` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-22-assemblage-1.284.0.md`.
+
+- **Contenu** : « copie » devient « production » (194) ; import texte des cartouches et « Grille de base » (195) ; Skills IA (196) ; « Effacer Luciole de cet appareil » (197) ; appareils modestes (198) ; extension .luciole (199) ; doublon gardé en bibliothèque (200) ; ciel de l'en-tête en pause (201).
+- **Trouvé au balayage, corrigé (#1363)** : le démarrage écrivait parfois avant que la base soit lisible, et une valeur de départ remplaçait les données d'une grosse clé. Il attend maintenant `db-ready` (`auDbPret`). ⚠ Un banc attend `window.demarrageTermine` (par `attendre-application.js`), pas seulement `dbReady`.
+- **Bancs** : Vitest 15 129 / 15 129. Verdict : 2 347 essais, 2 295 verts, 30 au second essai, 22 rouges tous connus, 0 neuf, 68 sautés. Aucune délégation au verdict.
+- **En ligne** : Netlify `6b2aca1924408538096c5177`, production, `commit_ref` `ef65cd7b0`, version 1.284.0 (build 1222-0900).
+- **Base** : #1358 et #1359 retirés des intermittents, verts du premier coup (accord de Grégoire) ; `base-lisible-avant-les-modules` y est entré.
+- **Reste** : #1363, les lectures avant `db-ready` ; `pratique-restee-en-denotation`, intermittent à remesurer ; le vrai Safari (Mac et iPad) n'a pas vu ces correctifs.
+
+---
+
 ## 21 DÉC. 2026, 19 H 15 (Claude Code, nuage) : **1.282.1 SUR `main` ET EN LIGNE (DEMANDE 189 SEULE)** — pas de verdict WebKit du Mac
 
 Accord de Grégoire : carte « Préparer la 1.282.1 », ligne des Nouvelles validée à 16 h 54, correctifs essayés par Grégoire dans l'aperçu.
