@@ -250,7 +250,7 @@ describe('E2 · le banc est sain', () => {
 });
 
 describe('E2 · (a) le trimestre revient entier et clos ; rien d\'autre n\'a changé', () => {
-    it('fichiers partis : les quatre copies reviennent, les clés sont celles d\'avant, le registre gagne h2032 clos', async () => {
+    it('fichiers partis : les quatre productions reviennent, les clés sont celles d\'avant, le registre gagne h2032 clos', async () => {
         const banc = await preparer();
         const avant = await photo(banc);
         const bilan = await emprunter(banc);
@@ -284,7 +284,7 @@ describe('E2 · (a) le trimestre revient entier et clos ; rien d\'autre n\'a cha
         expect(j.some((x) => x.startsWith('remove:') || x.startsWith('retrait-copie:'))).toBe(false);
     });
 
-    it('fichiers restés dans le navigateur (E0) et séances parties : copies « déjà là », séances réécrites', async () => {
+    it('fichiers restés dans le navigateur (E0) et séances parties : productions « déjà là », séances réécrites', async () => {
         const banc = await preparer({ fichiersPartis: false, seancesParties: true });
         const bilan = await emprunter(banc);
         expect(bilan.etat).toBe('fait');
@@ -295,7 +295,7 @@ describe('E2 · (a) le trimestre revient entier et clos ; rien d\'autre n\'a cha
         expect(banc.db.journal.some((x) => x.startsWith('copie:'))).toBe(false);
     });
 
-    it('la copie d\'un·e étudiant·e supprimé·e reste dans l\'archive (règle de « Faire revenir ») ; sa fiche revient', async () => {
+    it('la production d\'un·e étudiant·e supprimé·e reste dans l\'archive (règle de « Faire revenir ») ; sa fiche revient', async () => {
         const db = creerDb(Object.assign(structuredClone(CORPUS), {
             h2032_elevesDesinscrits: [{ da: '0000002', date: '2032-02-01' }],
             h2032_groupeEtudiants: CORPUS.h2032_groupeEtudiants.filter((e) => e.da !== '0000002')
@@ -315,12 +315,12 @@ describe('E2 · (a) le trimestre revient entier et clos ; rien d\'autre n\'a cha
         expect(db._map.get('h2032_fichiersTravaux').map((f) => f.id)).toContain('FT_h2');
     });
 
-    it('le compte rendu dit le nom, les copies revenues, et où trouver le trimestre', async () => {
+    it('le compte rendu dit le nom, les productions revenues, et où trouver le trimestre', async () => {
         const banc = await preparer();
         const cr = banc.win.ReserveEmprunter.compteRendu(await emprunter(banc));
         expect(cr.titre).toBe('Trimestre revenu');
         expect(cr.message).toContain('Hiver 2032 est revenu, clos');
-        expect(cr.message).toContain('4 copies revenues');
+        expect(cr.message).toContain('4 productions revenues');
     });
 });
 
@@ -350,7 +350,7 @@ describe('E2 · les mots (acceptés par Grégoire le 4 oct. : « Faire revenir �
 });
 
 describe('E2 · le marqueur de la garde #340 ne vit que le temps des clés', () => {
-    it('posé à chaque écriture d\'une clé du trimestre, absent pendant les copies et le registre, retiré après', async () => {
+    it('posé à chaque écriture d\'une clé du trimestre, absent pendant les productions et le registre, retiré après', async () => {
         const banc = await preparer();
         const vus = [];
         const set = banc.db.set;
@@ -425,7 +425,7 @@ describe('E2 · (b) les refus n\'écrivent RIEN', () => {
         await refuse(banc, 'differe');
     });
 
-    it('une copie restée dans le navigateur, mais différente : « ne concorde pas »', async () => {
+    it('une production restée dans le navigateur, mais différente : « ne concorde pas »', async () => {
         const banc = await preparer({ fichiersPartis: false });
         banc.magasin._blobs.set('FT_h3', new Blob([octets(3 * 1024, 99)]));
         await refuse(banc, 'differe');
@@ -510,7 +510,7 @@ describe('E2 · (d) un échec en cours de route ne laisse que ce qu\'il y avait 
         return bilan;
     }
 
-    it('l\'espace refuse la troisième clé : les deux premières et les quatre copies sont retirées', async () => {
+    it('l\'espace refuse la troisième clé : les deux premières et les quatre productions sont retirées', async () => {
         const banc = await preparer();
         const triees = [...CLES_H].sort();
         banc.db.echouer = (k) => k === triees[2];
@@ -522,7 +522,7 @@ describe('E2 · (d) un échec en cours de route ne laisse que ce qu\'il y avait 
         expect(j.indexOf('remove:' + triees[0])).toBeLessThan(j.findIndex((x) => x.startsWith('retrait-copie:')));
     });
 
-    it('l\'espace refuse le registre : toutes les clés et les copies sont retirées ; les séances restées ne sont pas touchées', async () => {
+    it('l\'espace refuse le registre : toutes les clés et les productions sont retirées ; les séances restées ne sont pas touchées', async () => {
         const banc = await preparer();
         banc.db.echouer = (k) => k === 'trimestres';
         const bilan = await echoue(banc, 'nonEcrite');
@@ -530,13 +530,13 @@ describe('E2 · (d) un échec en cours de route ne laisse que ce qu\'il y avait 
         expect(banc.db.journal.some((x) => SEANCES_H.some((s) => x.endsWith(s)))).toBe(false);
     });
 
-    it('l\'espace refuse une copie : rien ne reste', async () => {
+    it('l\'espace refuse une production : rien ne reste', async () => {
         const banc = await preparer();
         banc.magasin.echouer = (id) => id === 'FT_h3';
         await echoue(banc, 'nonEcrite');
     });
 
-    it('une copie de l\'archive altérée après la vérification : « copie abîmée », ce qui était écrit est retiré', async () => {
+    it('une production de l\'archive altérée après la vérification : « production abîmée », ce qui était écrit est retiré', async () => {
         const banc = await preparer();
         const nom = 'travaux/FT_hc.pdf';
         const blob = await remplacer(banc.zip, nom, (u8) => { const c = new Uint8Array(u8); c[100] ^= 0xFF; return c; });
@@ -544,7 +544,7 @@ describe('E2 · (d) un échec en cours de route ne laisse que ce qu\'il y avait 
         expect(banc.win.ReserveEmprunter.compteRendu(bilan).message).toContain('l\'application est comme avant');
     });
 
-    it('une copie absente de l\'archive : « copie abîmée »', async () => {
+    it('une production absente de l\'archive : « production abîmée »', async () => {
         const banc = await preparer();
         const zip = await JSZip.loadAsync(await banc.zip.arrayBuffer());
         zip.remove('trimestres/' + DOSSIER + '/travaux/FT_h3.pdf');
@@ -615,7 +615,7 @@ describe('E2 · (e) les témoins : chaque mutation rougit le banc', () => {
         for (const m of [SANS_EMPREINTE_FICHIER, SANS_EMPREINTE_CLE, SANS_RELECTURE]) expect(await avecMutation(m, noteApres)).toBe(null);
     });
 
-    it('l\'empreinte d\'une copie non recomparée : la copie altérée entre', async () => {
+    it('l\'empreinte d\'une production non recomparée : la production altérée entre', async () => {
         const octetsEntres = await avecMutation(
             (s) => s.replace("if (empreinte !== empreintesCopies[a.nom]) throw new Abandon('copieAbimee');", ''),
             async (banc) => {

@@ -101,7 +101,7 @@
      */
     function marquerLivrableAdditionnel(da, productionId, fichierIds) {
         if (!da || !productionId || !Array.isArray(fichierIds) || fichierIds.length === 0) return;
-        if (_refuseSiClos('Garder les copies multiples')) return;
+        if (_refuseSiClos('Garder les productions multiples')) return;
         _persisterValidation(da, productionId, fichierIds);
     }
 
@@ -451,7 +451,7 @@
     }
 
     function appliquerActions() {
-        if (_refuseSiClos('Appliquer les choix des copies multiples')) return;
+        if (_refuseSiClos('Appliquer les choix des productions multiples')) return;
         var aCorbeille = Object.keys(_decisions).filter(function(fid) {
             return _decisions[fid] === 'corbeille';
         });

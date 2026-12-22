@@ -185,7 +185,7 @@ test('« Recevoir les productions, rendre tes rétroactions », la voie des fich
     await capture(page, DOSSIER, `p4-2-reunies-${cap}`);
     expect(await page.evaluate(() => ParcoursMoteur.etapeCourante())).toBe(1);   // rien d'importé encore
     await page.click('[data-action="travauxUI.appliquerEtImporter"]');
-    await expect(page.locator('.modal-overlay.actif')).toContainText('2 copie(s) seront créées');
+    await expect(page.locator('.modal-overlay.actif')).toContainText('2 production(s) reçue(s) seront créées');
     await expect(page.locator('.modal-overlay.actif')).toContainText('Cléo Cormoran – Journal de lecture 1 – 2 pages');
     await capture(page, DOSSIER, `p4-2-confirmation-${cap}`);
     await page.locator('.modal-overlay.actif button', { hasText: 'Oui, importer' }).click();

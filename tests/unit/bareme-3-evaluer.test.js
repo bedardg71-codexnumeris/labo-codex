@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
 import { tranche } from './_helpers/tranche.js';
 import { auxLibellesCourts } from './_helpers/titres-longs.js';
+import { versProduction } from './_helpers/copie-devient-production.js';   // ↻ 22 déc. 2026 : « copie » devient « production »
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
@@ -214,7 +215,7 @@ describe('barème 3 · I — le barème n’entre dans aucun calcul', () => {
 /* ======================================================= H — LES TEXTES VALIDÉS */
 
 describe('barème 3 · H — les textes H1 à H4, tels que validés', () => {
-    const fichier = lire('plans de travail/TEXTES-2026-10-27-bareme-evaluation.md');
+    const fichier = versProduction(lire('plans de travail/TEXTES-2026-10-27-bareme-evaluation.md'));
     const section = (n) => fichier.split('\n## ')[n].split('\n').slice(1).filter(Boolean);
     let entrees = {};
     chargerScript('js/accompagnement-contenu-hover.js', {}, { accompagnement: { ajouterEntrees: (e) => { entrees = e; } } });

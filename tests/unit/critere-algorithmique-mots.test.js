@@ -24,6 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
 import { tranche } from './_helpers/tranche.js';
+import { versProduction } from './_helpers/copie-devient-production.js';   // ↻ 22 déc. 2026 : « copie » devient « production »
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
@@ -31,16 +32,16 @@ const plat = (s) => String(s).replace(/\s+/g, ' ').trim();
 const apostrophes = (s) => s.replace(/’/g, "'");
 // ↻ 22 oct. 2026 (étape 2a) : B1, C2, D3, D4b, D6, D7 et G3 changent avec les deux noms et la parenthèse
 // « (5 après pondération) » ; leurs nouveaux textes, provisoires, sont dans le fichier du 22 oct.
-const REGLES = apostrophes(lire('plans de travail/TEXTES-2026-10-21-critere-algorithmique.md')
+const REGLES = apostrophes(versProduction(lire('plans de travail/TEXTES-2026-10-21-critere-algorithmique.md')
     + '\n' + lire('plans de travail/TEXTES-2026-10-22-noms-critere-algorithmique.md')
     + '\n' + lire('plans de travail/TEXTES-2026-10-26-calculs-tout-faits.md')   // étape 4a : les trois calculs tout faits
     // ↻ #1152, lot 2b (27 oct. 2026) : D0, D2, D2d, D2e, D7, D7a, D7b et D8 de l'entrée de l'Aide, validés par Grégoire le 27 oct.
-    + '\n' + lire('plans de travail/TEXTES-2026-10-27-aide-critere-algorithmique.md'));
+    + '\n' + lire('plans de travail/TEXTES-2026-10-27-aide-critere-algorithmique.md')));
 
 /* ======================================================= T — LES TEXTES À LEURS SITES */
 
-const A1 = 'La méthode d’évaluation d’un critère dans une grille. Trois types sont disponibles : holistique (tu attribues un niveau de l’échelle de performance), analytique (tu attribues des points, que son barème décrit) et algorithmique (une formule calcule la note à partir de ce que tu comptes sur la copie).';
-const A2 = 'Algorithmique : une formule calcule la note à partir de ce que tu comptes sur la copie.';
+const A1 = 'La méthode d’évaluation d’un critère dans une grille. Trois types sont disponibles : holistique (tu attribues un niveau de l’échelle de performance), analytique (tu attribues des points, que son barème décrit) et algorithmique (une formule calcule la note à partir de ce que tu comptes sur la production).';
+const A2 = 'Algorithmique : une formule calcule la note à partir de ce que tu comptes sur la production.';
 const A3 = 'Méthode d’évaluation du critère : holistique (tu attribues un niveau de l’échelle), analytique (tu attribues des points, que son barème décrit) ou algorithmique (une formule calcule la note à partir de ce que tu comptes).';
 const B1 = 'La note de ce critère se calcule par une formule. Le champ de ce que tu comptes se remplit avec les codes que tu poses dans Annoter, ou se tape ; celui de ce à quoi tu le rapportes se tape. Les deux portent les noms que tu as donnés au critère dans la grille. La rétroaction se compose avec les phrases écrites dans la grille.';
 const B2 = 'Le niveau de chaque évaluation, dans l\'échelle qu\'elle emploie.';
@@ -48,7 +49,7 @@ const B3 = 'Résultat calculé en temps réel : le pourcentage pondéré, et son
 const C1 = 'somme pondérée';
 const C2 = 'Entre parenthèses, le nombre après pondération : « (5 après pondération) ». Il ne paraît que si un sous-critère ne pèse pas 1 ; place-le juste après le nombre. Une phrase sans lui ne montre que le nombre posé, mais la ligne du calcul, dans le PDF, montre la parenthèse.';
 // ↻ Étape 4a (27 oct. 2026) : F1 devient le texte de « Pénalité proportionnelle à la longueur », validé par Grégoire le 26 oct.
-const F1 = 'Chaque occurrence retire des points en proportion de la longueur de la copie : le même nombre d’occurrences coûte moins sur une copie plus longue. Tu fixes la longueur sur laquelle une occurrence coûte un point.';
+const F1 = 'Chaque occurrence retire des points en proportion de la longueur de la production : le même nombre d’occurrences coûte moins sur une production plus longue. Tu fixes la longueur sur laquelle une occurrence coûte un point.';
 const D = {
     // ↻ #1152, lot 1 (audit de l'Aide du 24 oct. 2026, D11 : l'Aide rangée par onglet) : le titre perd son numéro de tête « 5c. », le reste est inchangé.
     D1: 'Les critères algorithmiques',
@@ -60,21 +61,21 @@ const D = {
     // ↻ Retouche du 27 oct. (VERDICT-RELECTURE-2026-10-27-aide-lot-2b.md, § 1.6 et § 2) : D2e, D7a et D7 corrigés par Cowork,
     // validés par Grégoire (17 h 41 à 17 h 43) ; D0, D2, D2d, D7b et D8 validés tels quels.
     D0: 'Le critère s\'ouvre en atelier, une étape à la fois, à côté de la « Simulation de ce que l\'étudiant·e lirait ». Ses étapes : voir « Les chaînes d\'étapes ».',
-    D2: 'Un critère algorithmique calcule sa note à partir de ce que tu comptes sur la copie. Tu choisis le calcul dans l\'étape « Note calculée » du critère. Un calcul tout fait a un réglage ; un calcul que tu composes n\'en a pas : ses nombres sont dans ses blocs.',
-    D2a: 'Pénalité proportionnelle à la longueur : Chaque occurrence retire des points en proportion de la longueur de la copie : le même nombre d’occurrences coûte moins sur une copie plus longue. Tu fixes la longueur sur laquelle une occurrence coûte un point.',
-    D2b: 'Rapport visé : Tu fixes le rapport qui donne la note entière, par exemple une occurrence à chaque 60 mots. Une copie qui l’atteint a la note entière ; en deçà, la note baisse en proportion. Une copie sans occurrence a la note entière.',
-    D2c: 'Pénalité fixe : Chaque occurrence retire le même nombre de points, quelle que soit la longueur de la copie. La longueur reste comptée pour les phrases de l’étudiant·e, mais n’entre pas dans la note.',
-    D2d: '« Le calcul, en blocs » montre le calcul choisi, tes réglages compris. Au moment d\'évaluer, il s\'affiche en chiffres sous le résultat ; sur une copie verrouillée que le calcul actuel ne redonne plus, cette ligne se cache.',
-    D2e: '« Retoucher ce calcul » ouvre « Composer ton propre calcul » sur une copie du calcul choisi ; l\'original ne change pas. « Ce calcul sert » dit si ton calcul donne la note ou sert seulement à tes phrases et à tes tables. « Quand une donnée de la copie vaut 0 » dit ce que vaut alors le calcul.',
+    D2: 'Un critère algorithmique calcule sa note à partir de ce que tu comptes sur la production. Tu choisis le calcul dans l\'étape « Note calculée » du critère. Un calcul tout fait a un réglage ; un calcul que tu composes n\'en a pas : ses nombres sont dans ses blocs.',
+    D2a: 'Pénalité proportionnelle à la longueur : Chaque occurrence retire des points en proportion de la longueur de la production : le même nombre d’occurrences coûte moins sur une production plus longue. Tu fixes la longueur sur laquelle une occurrence coûte un point.',
+    D2b: 'Rapport visé : Tu fixes le rapport qui donne la note entière, par exemple une occurrence à chaque 60 mots. Une production qui l’atteint a la note entière ; en deçà, la note baisse en proportion. Une production sans occurrence a la note entière.',
+    D2c: 'Pénalité fixe : Chaque occurrence retire le même nombre de points, quelle que soit la longueur de la production. La longueur reste comptée pour les phrases de l’étudiant·e, mais n’entre pas dans la note.',
+    D2d: '« Le calcul, en blocs » montre le calcul choisi, tes réglages compris. Au moment d\'évaluer, il s\'affiche en chiffres sous le résultat ; sur une évaluation verrouillée que le calcul actuel ne redonne plus, cette ligne se cache.',
+    D2e: '« Retoucher ce calcul » ouvre « Composer ton propre calcul » sur une copie du calcul choisi ; l\'original ne change pas. « Ce calcul sert » dit si ton calcul donne la note ou sert seulement à tes phrases et à tes tables. « Quand une donnée de la production vaut 0 » dit ce que vaut alors le calcul.',
     D3: 'Tu nommes, au singulier et au pluriel, ce que tu comptes et ce à quoi tu le rapportes : « erreur » sur des « mots » pour une rédaction, « unité manquante » sur des « calculs » en chimie, « faute de rythme » sur des « mesures » en musique. Ces noms s\'écrivent dans les champs de l\'évaluation, dans la phrase du décompte et dans le PDF de l\'étudiant·e. Un critère créé avant ces noms se lit « erreur » et « mot ».',
     D4: 'Les sous-critères sont les catégories de ce que tu comptes. Chacun porte un code, un nom, une pondération et une observation : ce que l\'étudiant·e lit à propos de ce code. La pondération dit ce que pèse une occurrence : 1 par défaut, 0,5 pour la compter à moitié ; un sous-critère de pondération 0 ne se pose pas.',
     D4b: 'Exemple : sept codes posés, trois d\'un sous-critère qui pèse 1 et quatre d\'un sous-critère qui pèse 0,5. La formule reçoit 3 + 2 = 5, et l\'étudiant·e lit « 7 erreurs (5 après pondération) ».',
     D5: 'Sous le critère, « + Ajouter un sous-critère » en crée un. « Partir de la liste du français écrit » crée d\'un coup dix catégories d\'une correction du français (codes 1 à 10), toutes de pondération 1, que tu modifies ensuite comme les tiennes.',
-    D6: 'Dans Annoter, les sous-critères sont les codes que tu poses, sur toute copie évaluée avec cette grille. Chaque code posé compte une occurrence de son sous-critère ; le champ de ce que tu comptes se remplit tout seul, et la formule reçoit le nombre pondéré. Sans code posé, tu tapes le nombre : il compte tel quel, sans pondération. Une grille plus ancienne montre la case « Utiliser ces sous-critères comme codes d\'annotation » ; décochée, sa palette garde les dix codes de départ, des codes de correction du français.',
-    D7a: 'L\'étape « Cas d\'interprétation » situe la copie par des paliers, d\'après une limite : une longueur de référence et une tolérance sur cette longueur. « Fixer une limite » en pose une ; « Retirer la limite » la retire sans effacer ce qui est écrit. Chaque palier a un nom court et ce que l\'étudiant·e lit ; tous, sauf « Rien de compté » et « Au-delà du dernier seuil », ont un seuil en pourcentage de la limite. La limite ne touche pas la note.',
-    D7b: '« + Ajouter une table de cas » choisit un texte selon une valeur de la copie : un compte, la note, la part de la limite, la moyenne, le code le plus fréquent ou l\'un de tes calculs. Une table neuve est vide.',
-    D7: 'L\'étudiant·e lit, sous le critère, la phrase du décompte, puis le cas de sa copie dans les paliers, puis le texte des tables de cas. Son PDF imprime aussi la ligne du calcul : « 7 erreurs (5 après pondération) sur 400 mots → 13,75/20 (68,8 %) ». La parenthèse ne paraît que si le nombre pondéré diffère du nombre posé.',
-    D8: 'Règle les pondérations avant de corriger. Une copie déjà évaluée garde sa note. Elle ne suit le nouveau calcul que si tu la déverrouilles et la modifies. Verrouillée, si le calcul actuel lui donnerait une autre note, une ligne sous sa note le dit.'
+    D6: 'Dans Annoter, les sous-critères sont les codes que tu poses, sur toute production évaluée avec cette grille. Chaque code posé compte une occurrence de son sous-critère ; le champ de ce que tu comptes se remplit tout seul, et la formule reçoit le nombre pondéré. Sans code posé, tu tapes le nombre : il compte tel quel, sans pondération. Une grille plus ancienne montre la case « Utiliser ces sous-critères comme codes d\'annotation » ; décochée, sa palette garde les dix codes de départ, des codes de correction du français.',
+    D7a: 'L\'étape « Cas d\'interprétation » situe la production par des paliers, d\'après une limite : une longueur de référence et une tolérance sur cette longueur. « Fixer une limite » en pose une ; « Retirer la limite » la retire sans effacer ce qui est écrit. Chaque palier a un nom court et ce que l\'étudiant·e lit ; tous, sauf « Rien de compté » et « Au-delà du dernier seuil », ont un seuil en pourcentage de la limite. La limite ne touche pas la note.',
+    D7b: '« + Ajouter une table de cas » choisit un texte selon une valeur de la production : un compte, la note, la part de la limite, la moyenne, le code le plus fréquent ou l\'un de tes calculs. Une table neuve est vide.',
+    D7: 'L\'étudiant·e lit, sous le critère, la phrase du décompte, puis le cas de sa production dans les paliers, puis le texte des tables de cas. Son PDF imprime aussi la ligne du calcul : « 7 erreurs (5 après pondération) sur 400 mots → 13,75/20 (68,8 %) ». La parenthèse ne paraît que si le nombre pondéré diffère du nombre posé.',
+    D8: 'Règle les pondérations avant de corriger. Une production déjà évaluée garde sa note. Elle ne suit le nouveau calcul que si tu la déverrouilles et la modifies. Verrouillée, si le calcul actuel lui donnerait une autre note, une ligne sous sa note le dit.'
 };
 
 let cat, section;

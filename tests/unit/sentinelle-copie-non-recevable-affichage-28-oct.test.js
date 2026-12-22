@@ -179,7 +179,7 @@ function formulaire() {
 
 // ↻ #1176 (9 nov. 2026) — retrait VALIDÉ par Grégoire (9 nov., en Cowork) : la phrase sur la note (« Dans la note du cours, elle vaut ce que
 // dit ta pratique : 0 en cumulative… ») est retirée ; le choix « l'écarter » / « lui mettre 0 » s'affiche sous le menu.
-const AVIS = 'Travail non recevable Ton évaluation est gardée, mais la copie montre « Non recevable » au lieu de sa note et de ses niveaux, '
+const AVIS = 'Travail non recevable Ton évaluation est gardée, mais la production montre « Non recevable » au lieu de sa note et de ses niveaux, '
     + 'jusque sur le PDF de l’étudiant·e. Dans la complétion, elle compte comme non remise. Retirer le '
     + 'statut fait tout revenir.';
 const JETON = ' Un jeton de reprise peut être appliqué pour permettre une nouvelle remise.';
@@ -245,7 +245,7 @@ describe('L’aperçu de révision avant export (enseignant·e) dit ce que dira 
 describe('L’Aide — la ligne de la procédure, mot pour mot ; les quatre lignes par famille et le « 7/9 » ne bougent pas', () => {
     it('la ligne validée par Grégoire le 28 oct. à 6 h 49', () => {
         const aide = readFileSync(path.join(RACINE, 'index.html'), 'utf8');
-        expect(aide).toContain('Non recevable, ton évaluation est gardée, mais la copie montre «&nbsp;Non recevable&nbsp;» au lieu de sa note et de ses niveaux, jusque sur le PDF&nbsp;; dans la note, elle vaut ce que dit la règle ci-dessus. Verrouille ensuite.');
+        expect(aide).toContain('Non recevable, ton évaluation est gardée, mais la production montre «&nbsp;Non recevable&nbsp;» au lieu de sa note et de ses niveaux, jusque sur le PDF&nbsp;; dans la note, elle vaut ce que dit la règle ci-dessus. Verrouille ensuite.');
         expect(aide).not.toContain('tes critères gardent ton évaluation');
     });
 });

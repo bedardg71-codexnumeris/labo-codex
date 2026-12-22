@@ -107,7 +107,7 @@ describe('#1152, lot 5 — chaque texte validé paraît mot pour mot à sa place
 
     it('n° 11 : l\'introduction des cas, sans la phrase du nom court, le reste intact', () => {
         const atelier = net(lire('js/atelier-algo.js'));
-        expect(atelier).toContain(net('L’étudiant·e lit le cas de sa copie sous le critère, après le décompte. Un verdict sans bloc est précédé de la moyenne, sauf au premier cas'));
+        expect(atelier).toContain(net('L’étudiant·e lit le cas de sa production sous le critère, après le décompte. Un verdict sans bloc est précédé de la moyenne, sauf au premier cas'));
     });
 
     it('n° 12, 13, 14 : le bouton, le menu de l\'import, les niveaux RàI ; le n° 16 est parti avec sa fiche', () => {

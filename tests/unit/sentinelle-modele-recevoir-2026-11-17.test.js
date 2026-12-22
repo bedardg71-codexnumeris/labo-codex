@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { tranche } from './_helpers/tranche.js';
 import { ligneDeLaSuite, citations } from './_helpers/consigne-2026-11-22-parcours.js';
 import { sectionDeLaConsigne } from './_helpers/fin-des-parcours-2026-11-20.js';
+import { versProduction } from './_helpers/copie-devient-production.js';   // ↻ 22 déc. 2026 : « copie » devient « production »
 
 // =====================================================================
 // LE MODÈLE DE « RECEVOIR » (« JE REGARDE », 17 NOV. 2026) — LE MATÉRIEL CONFRONTÉ À LA CONSIGNE
@@ -26,7 +27,7 @@ const lire = (f) => readFileSync(path.join(RACINE, f), 'utf8');
 const CONSIGNE = lire('plans de travail/CONSIGNE-LOT-2026-11-17-je-regarde-recevoir.md');
 const DOSSIER = 'plans de travail/materiel-2026-11-17-copies-deux-rives/';
 // Les copies refaites le 17 nov. au soir (deux photos, un PDF, en-tête A2025) : leurs noms sont ceux de la partie B.
-const CONSIGNE_B = lire('plans de travail/CONSIGNE-LOT-2026-11-17-recevoir-dix-bulles.md');
+const CONSIGNE_B = versProduction(lire('plans de travail/CONSIGNE-LOT-2026-11-17-recevoir-dix-bulles.md'));
 const TYPES = { jpg: 'image/jpeg', pdf: 'application/pdf' };
 
 function charger(fichier) {
@@ -113,27 +114,27 @@ describe('Le modèle de « Recevoir » : le matériel de la consigne', () => {
         // Les retouches de Cowork (18 nov. 2026, 7 h 40) : la bulle 4 ; et « à l'onglet », que le moteur pose (`lieuSuite`
         // ne garde que la suite de la phrase, mot pour mot dans la consigne).
         const RETOUCHES = {
-            'TEXTES.etape4.lignes[0]': "Sous « Aperçu », sa copie porte maintenant la mention « Spécifique », suivie de « Perspective » : son réglage s'appliquera à l'import",
+            'TEXTES.etape4.lignes[0]': "Sous « Aperçu », sa production porte maintenant la mention « Spécifique », suivie de « Perspective » : son réglage s'appliquera à l'import",
             // 19 nov. 2026 (Grégoire, relais du « Nous faisons » de « Recevoir », point 3 : le stylet n'écrit pas) ; relue
             // ci-dessous dans la consigne du 19 nov.
-            'TEXTES.etape6.lieuSuite': ": c'est là que tu lis la copie et que tu y poses tes marques."
+            'TEXTES.etape6.lieuSuite': ": c'est là que tu lis la production et que tu y poses tes marques."
         };
-        expect(lire('plans de travail/CONSIGNE-2026-11-19-nous-faisons-recevoir.md'))
+        expect(versProduction(lire('plans de travail/CONSIGNE-2026-11-19-nous-faisons-recevoir.md')))
             .toContain('devient « ' + RETOUCHES['TEXTES.etape6.lieuSuite'] + ' »');
         // LES RETOUCHES DU 20 NOV. 2026 (essai de Grégoire sur l'iPad ; plans de travail/CONSIGNE-2026-11-20-essai-parcours.md,
         // section E) : la bulle 10 n'envoie plus qu'une rétroaction (E1), trois explications s'ajoutent (E2, E3, E4).
         // Chaque texte est relu dans la consigne du 20 nov. ; une ligne de liste n'y porte pas son point final.
-        const E = ['E1.', 'E2.', 'E3.', 'E4.'].map(sectionDeLaConsigne).join('\n').replace(/\u00a0/g, ' ');
+        const E = versProduction(['E1.', 'E2.', 'E3.', 'E4.'].map(sectionDeLaConsigne).join('\n')).replace(/\u00a0/g, ' ');
         const DU_20_NOV = {
             'TEXTES.etape6.devient.lignes[1]': 'Fais défiler la fenêtre pour parcourir tous les tampons et leur classement',
             'TEXTES.etape7.lignes[3]': "L'outil « Stylo » sera raffiné dans une mise à jour ultérieure",
             'TEXTES.etape9.lignes[4]': 'Fais défiler chaque vue pour lire tout son contenu',
             'TEXTES.etape10.lignes[0]': 'Ici, une seule rétroaction part, celle de Loutre Enjouée, pour que tu voies le résultat tout de suite',
-            'TEXTES.etape10.lignes[1]': 'Elle reçoit un PDF : sa copie annotée, suivie de sa synthèse',
+            'TEXTES.etape10.lignes[1]': 'Elle reçoit un PDF : sa production annotée, suivie de sa synthèse',
             'TEXTES.etape10.choisir': 'Dans la carte « Export Léa », choisis la production « ' + TITRE + ' »',
             'TEXTES.etape10.etudiant': 'Sous « Étudiant·e », choisis « Loutre Enjouée »',
             'TEXTES.etape10.exporter': "Touche « Exporter pour Léa » (le PDF s'ouvre dans un nouvel onglet ; reviens ensuite à celui de l'application)",
-            'TEXTES.etape10.devient.lignes[0]': "C'est ce que Loutre Enjouée lira : sa copie avec tes marques, puis ta rétroaction",
+            'TEXTES.etape10.devient.lignes[0]': "C'est ce que Loutre Enjouée lira : sa production avec tes marques, puis ta rétroaction",
             'TEXTES.etape10.devient.lignes[1]': "Avec ta classe, tu laisseras « Étudiant·e » à « — Tous — » : toutes les évaluations verrouillées partent d'un coup, réunies dans un fichier ZIP",
             'TEXTES.etape10.devient.lignes[2]': "Pour Léa, fais une copie de ce ZIP renommée « travaux.zip » : c'est le nom qu'elle attend pour remettre chaque PDF à l'étudiant·e dont il porte le nom et le DA"
         };

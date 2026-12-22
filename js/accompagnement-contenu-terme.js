@@ -105,7 +105,7 @@ const GLOSSAIRE = {
         categorie: 'Structure',
         etape: 'numerisation',
         // A4, validé G. 20 oct. 2026, 9 h 23 : ce que fait l'application (un niveau, ou des points que décrit un barème).
-        definition: 'La méthode d’évaluation d’un critère dans une grille. Trois types sont disponibles : holistique (tu attribues un niveau de l’échelle de performance), analytique (tu attribues des points, que son barème décrit) et algorithmique (une formule calcule la note à partir de ce que tu comptes sur la copie).',
+        definition: 'La méthode d’évaluation d’un critère dans une grille. Trois types sont disponibles : holistique (tu attribues un niveau de l’échelle de performance), analytique (tu attribues des points, que son barème décrit) et algorithmique (une formule calcule la note à partir de ce que tu comptes sur la production).',
         voir: 'Conception › Grilles'
     },
 
@@ -128,7 +128,7 @@ const GLOSSAIRE = {
         terme: 'Critère',
         categorie: 'Structure',
         etape: 'numerisation',
-        definition: 'Ce qui est attendu ; la question que tu te poses devant la copie.',
+        definition: 'Ce qui est attendu ; la question que tu te poses devant la production.',
         voir: 'Conception › Grilles'
     },
 
@@ -137,7 +137,7 @@ const GLOSSAIRE = {
         terme: 'Élément observable',
         categorie: 'Structure',
         etape: 'numerisation',
-        definition: 'Ce que tu regardes dans toutes les copies pour juger d’un critère. On dit aussi sous-critère.',
+        definition: 'Ce que tu regardes dans toutes les productions pour juger d’un critère. On dit aussi sous-critère.',
         voir: 'Conception › Grilles'
     },
 
@@ -146,7 +146,7 @@ const GLOSSAIRE = {
         terme: 'Descripteur',
         categorie: 'Structure',
         etape: 'numerisation',
-        definition: 'Ce que tu observes dans une copie, à un niveau donné ; une réponse possible à la question du critère. Une seule vaut pour une copie.',
+        definition: 'Ce que tu observes dans une production, à un niveau donné ; une réponse possible à la question du critère. Une seule vaut pour une production.',
         voir: 'Conception › Grilles'
     },
 
@@ -175,7 +175,7 @@ const GLOSSAIRE = {
         terme: 'Barème',
         categorie: 'Structure',
         etape: 'numerisation',
-        definition: 'Pour un critère noté en points, ce que valent ces points : une suite de tranches, chacune avec ses points et ce qu’on attend d’une copie qui les obtient. Chaque critère analytique a son propre barème.',
+        definition: 'Pour un critère noté en points, ce que valent ces points : une suite de tranches, chacune avec ses points et ce qu’on attend d’une production qui les obtient. Chaque critère analytique a son propre barème.',
         voir: 'Conception › Grilles'
     },
 
@@ -184,7 +184,7 @@ const GLOSSAIRE = {
         terme: 'Tranche',
         categorie: 'Structure',
         etape: 'numerisation',
-        definition: 'Une partie d’un barème : des points (un nombre, comme 2, ou deux bornes, comme 3 à 4), ce qu’on attend d’une copie qui les obtient et, si tu veux, un nom, comme « Partiel ».',
+        definition: 'Une partie d’un barème : des points (un nombre, comme 2, ou deux bornes, comme 3 à 4), ce qu’on attend d’une production qui les obtient et, si tu veux, un nom, comme « Partiel ».',
         voir: 'Conception › Grilles'
     },
 
@@ -221,7 +221,7 @@ const GLOSSAIRE = {
         terme: 'Évaluation',
         categorie: 'Évaluations',
         etape: 'croisement',
-        definition: 'Le geste de juger chaque critère d\'une grille pour une production donnée et un·e étudiant·e donné·e, selon son type : un niveau de l\'échelle pour un critère holistique, des points pour un critère analytique ; un critère algorithmique se calcule à partir de ce que tu comptes sur la copie. La rétroaction se construit au fur et à mesure.',
+        definition: 'Le geste de juger chaque critère d\'une grille pour une production donnée et un·e étudiant·e donné·e, selon son type : un niveau de l\'échelle pour un critère holistique, des points pour un critère analytique ; un critère algorithmique se calcule à partir de ce que tu comptes sur la production remise. La rétroaction se construit au fur et à mesure.',
         voir: 'Évaluation › Annoter'
     },
 
@@ -248,7 +248,7 @@ const GLOSSAIRE = {
         terme: 'Tampon / Estampe',
         categorie: 'Travaux',
         etape: 'croisement',
-        definition: 'Marques visuelles que tu apposes sur les copies importées pour annoter le travail de l\'étudiant·e. Ils permettent d\'identifier des éléments précis (erreurs, réussites, points d\'attention) directement sur le document, comme tu le ferais avec un stylo sur une copie papier.',
+        definition: 'Marques visuelles que tu apposes sur les productions importées pour annoter le travail de l\'étudiant·e. Ils permettent d\'identifier des éléments précis (erreurs, réussites, points d\'attention) directement sur le document, comme tu le ferais avec un stylo sur papier.',
         voir: 'Évaluation › Annoter'
     },
 
@@ -375,7 +375,7 @@ const GLOSSAIRE = {
         terme: 'Traces d\u2019apprentissage',
         categorie: 'Tableau de bord / Travaux',
         etape: 'observation',
-        definition: 'Ce que tu notes de l\u2019apprentissage d\u2019un\u00b7e \u00e9tudiant\u00b7e avec les tampons de tes cat\u00e9gories d\u2019observation. Une trace vient d\u2019une production (un tampon pos\u00e9 sur sa copie), d\u2019une observation en classe ou d\u2019une conversation (\u00e0 l\u2019\u00e9cran Observer, avec un tampon ou une note \u00e9crite). La section \u00ab Traces d\u2019apprentissage \u00bb du profil les compte, sur le trimestre et par production, rang\u00e9es par crit\u00e8re quand le tampon en d\u00e9clare un. C\u2019est un outil d\u2019observation, pas une note.',
+        definition: 'Ce que tu notes de l\u2019apprentissage d\u2019un\u00b7e \u00e9tudiant\u00b7e avec les tampons de tes cat\u00e9gories d\u2019observation. Une trace vient d\u2019une production (un tampon pos\u00e9 sur la production remise), d\u2019une observation en classe ou d\u2019une conversation (\u00e0 l\u2019\u00e9cran Observer, avec un tampon ou une note \u00e9crite). La section \u00ab Traces d\u2019apprentissage \u00bb du profil les compte, sur le trimestre et par production, rang\u00e9es par crit\u00e8re quand le tampon en d\u00e9clare un. C\u2019est un outil d\u2019observation, pas une note.',
         voir: '\u00c9valuation \u203a Annoter \u00b7 Suivi \u203a Profils'
     },
 
@@ -574,7 +574,7 @@ const GLOSSAIRE = {
         terme: 'Sous-critère',
         categorie: 'Structure',
         etape: 'numerisation',
-        definition: 'Un élément observable : ce que tu regardes dans toutes les copies pour juger d’un critère. Dans un critère algorithmique, les sous-critères sont les catégories de ce que tu comptes. Chaque sous-critère porte un code, un nom, une pondération (ce que pèse un code posé : 1 par défaut, 0,5 pour le compter à moitié) et une observation, que l\'étudiant·e lit. Le calcul reçoit la somme pondérée des codes posés. « Partir de la liste du français écrit » en crée dix d\'un coup. Ils se règlent à l’étape « Codes utilisés » du critère.',
+        definition: 'Un élément observable : ce que tu regardes dans toutes les productions pour juger d’un critère. Dans un critère algorithmique, les sous-critères sont les catégories de ce que tu comptes. Chaque sous-critère porte un code, un nom, une pondération (ce que pèse un code posé : 1 par défaut, 0,5 pour le compter à moitié) et une observation, que l\'étudiant·e lit. Le calcul reçoit la somme pondérée des codes posés. « Partir de la liste du français écrit » en crée dix d\'un coup. Ils se règlent à l’étape « Codes utilisés » du critère.',
         voir: 'Conception › Grilles'
     },
 
@@ -611,7 +611,7 @@ const GLOSSAIRE = {
         terme: 'Verrouillage',
         categorie: 'Évaluations',
         etape: 'croisement',
-        definition: 'Une copie évaluée ne compte dans la note qu’une fois verrouillée : « Verrouiller », en haut de Paramètres et de la palette Annotation. Verrouillée, elle montre la note remise ; pour la corriger, déverrouille-la. Une copie « Non verrouillée » ne compte pas encore. Dans la saisie des présences, « Verrouiller la saisie » fige une séance.',
+        definition: 'Une évaluation ne compte dans la note qu’une fois verrouillée : « Verrouiller », en haut de Paramètres et de la palette Annotation. Verrouillée, elle montre la note remise ; pour la corriger, déverrouille-la. Une évaluation « Non verrouillée » ne compte pas encore. Dans la saisie des présences, « Verrouiller la saisie » fige une séance.',
         voir: 'Évaluation › Annoter · Suivi › Présences'
     },
 
@@ -620,7 +620,7 @@ const GLOSSAIRE = {
         terme: 'Réassigner',
         categorie: 'Évaluations',
         etape: 'croisement',
-        definition: 'Changer l’étudiant·e, la production ou l’évaluation d’une copie. « Réassigner », dans le menu « Actions » d’une rangée de la Liste, ouvre les « Propriétés du fichier » ; « Réassigner la sélection » le fait pour plusieurs copies.',
+        definition: 'Changer l’étudiant·e, la production ou l’évaluation d’un fichier. « Réassigner », dans le menu « Actions » d’une rangée de la Liste, ouvre les « Propriétés du fichier » ; « Réassigner la sélection » le fait pour plusieurs fichiers.',
         voir: 'Évaluation › Liste'
     },
 
@@ -648,7 +648,7 @@ const GLOSSAIRE = {
         terme: 'Archive (d’un groupe-cours ou d’un trimestre)',
         categorie: 'Données',
         etape: 'interface',
-        definition: 'Un fichier, hors de l’application, qui garde un groupe-cours ou un trimestre clos : « Archiver… », dans le menu Codex, pour un groupe-cours ; ⋮ › « Archiver le trimestre… », dans la bibliothèque des trimestres, pour un trimestre clos. Une fois l’archive vérifiée, ce qu’elle garde peut quitter l’application (« Archiver les copies… », « Renvoyer aux archives… »), puis revenir par « Faire revenir ».',
+        definition: 'Un fichier, hors de l’application, qui garde un groupe-cours ou un trimestre clos : « Archiver… », dans le menu Codex, pour un groupe-cours ; ⋮ › « Archiver le trimestre… », dans la bibliothèque des trimestres, pour un trimestre clos. Une fois l’archive vérifiée, ce qu’elle garde peut quitter l’application (« Archiver les productions… », « Renvoyer aux archives… »), puis revenir par « Faire revenir ».',
         voir: 'Réglages › Données'
     },
 
@@ -657,7 +657,7 @@ const GLOSSAIRE = {
         terme: 'Faire revenir',
         categorie: 'Données',
         etape: 'interface',
-        definition: 'Ramener dans l’application ce qu’une archive vérifiée garde. Pour l’archive d’un groupe-cours, ses copies reviennent sous leurs fiches ; rien n’est remplacé ni effacé. Un trimestre renvoyé aux archives revient tel qu’il a été archivé, clos ; les autres trimestres, les cours et les réglages ne sont pas touchés.',
+        definition: 'Ramener dans l’application ce qu’une archive vérifiée garde. Pour l’archive d’un groupe-cours, ses productions reviennent sous leurs fiches ; rien n’est remplacé ni effacé. Un trimestre renvoyé aux archives revient tel qu’il a été archivé, clos ; les autres trimestres, les cours et les réglages ne sont pas touchés.',
         voir: 'Réglages › Données'
     },
 

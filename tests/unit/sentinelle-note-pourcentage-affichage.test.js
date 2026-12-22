@@ -102,7 +102,7 @@ describe('B — l’invariant : aucun `noteFinale` suivi de « % » hors de la f
             "'Ce fichier a une évaluation associée (' + (evalAssociee.noteFinale || evalAssociee.note || '--') + '%).\\n\\n' +"
         ]) expect(NOTE_PUIS_POURCENT.test(l), l).toBe(true);
         for (const l of [
-            "<div>${esc('Note de la copie : ' + (Math.round(o.note * 10) / 10) + ' %')}</div>",
+            "<div>${esc('Note de la production : ' + (Math.round(o.note * 10) / 10) + ' %')}</div>",
             "? `${r.note.toFixed(1)}%` : '—');",
             "${detailsNoteFinale.noteFinale !== null ? detailsNoteFinale.noteFinale.toFixed(1) + '%' : '—'}",
             "<strong>${calc.moyenne.toFixed(1)} %</strong>",

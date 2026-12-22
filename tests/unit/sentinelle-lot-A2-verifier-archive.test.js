@@ -305,7 +305,7 @@ describe('lot A2 · le harnais', () => {
     it('une mutation qui ne mord pas est refusée', () => {
         expect(() => monter(creerDb({}), { muter: { 'js/reserve-verifier.js': (s) => s.replace('CHAINE_ABSENTE_DU_LOT_A2', 'x') } })).toThrow(/Témoin inerte/);
     });
-    it('les deux modes produisent la même archive : mêmes empreintes déclarées, égales à celles des copies', async () => {
+    it('les deux modes produisent la même archive : mêmes empreintes déclarées, égales à celles des productions', async () => {
         const f = await archiverEnFichier();
         const d = await archiverEnDossier();
         // (le lecteur du ZIP se juge plus bas ; ici on lit avec JSZip, côté banc)
@@ -318,7 +318,7 @@ describe('lot A2 · le harnais', () => {
 });
 
 describe('lot A2 · (a) une archive saine est vérifiée, dans les deux modes', () => {
-    it('mode fichier : le ZIP du vrai rédacteur → « vérifiée », 4 copies sur 4, données concordantes, couverture entière', async () => {
+    it('mode fichier : le ZIP du vrai rédacteur → « vérifiée », 4 productions sur 4, données concordantes, couverture entière', async () => {
         const banc = await archiverEnFichier();
         const rapport = await verifierFichier(banc, banc.blob);
         expect(rapport.etat).toBe('verifiee');
@@ -343,7 +343,7 @@ describe('lot A2 · (a) une archive saine est vérifiée, dans les deux modes', 
         expect(rapport.couvertureMesuree).toBe(true);
     }, 30000);
 
-    it('le ZIP tiré du dossier (textes DEFLATE, copies STORE) se vérifie aussi en mode fichier', async () => {
+    it('le ZIP tiré du dossier (textes DEFLATE, productions STORE) se vérifie aussi en mode fichier', async () => {
         const banc = await archiverEnDossier();
         const rapport = await verifierFichier(banc, await zipDepuisDossier(banc.dossier));
         expect(rapport.etat).toBe('verifiee');
@@ -353,9 +353,9 @@ describe('lot A2 · (a) une archive saine est vérifiée, dans les deux modes', 
 
 describe('lot A2 · (b) chaque défaut est dit, et aucun ne passe pour « vérifiée »', () => {
     const cas = [
-        ['une copie tronquée', 'tronquee', (r) => r.problemes.map((p) => p.type + ':' + p.nom), ['tronquee:FT_a2_grosse.pdf']],
-        ['une copie altérée d\'un octet, à taille égale', 'alteree', (r) => r.problemes.map((p) => p.type + ':' + p.nom), ['alteree:FT_a2_a.pdf']],
-        ['une copie absente', 'absente', (r) => r.problemes.map((p) => p.type + ':' + p.nom), ['absente:FT_a2_photo.jpeg']],
+        ['une production tronquée', 'tronquee', (r) => r.problemes.map((p) => p.type + ':' + p.nom), ['tronquee:FT_a2_grosse.pdf']],
+        ['une production altérée d\'un octet, à taille égale', 'alteree', (r) => r.problemes.map((p) => p.type + ':' + p.nom), ['alteree:FT_a2_a.pdf']],
+        ['une production absente', 'absente', (r) => r.problemes.map((p) => p.type + ':' + p.nom), ['absente:FT_a2_photo.jpeg']],
         ['un fichier en trop', 'enTrop', (r) => r.enTrop, ['FT_intrus.pdf']],
         ['un donnees.json altéré', 'donneesAlterees', (r) => r.donneesConcordent, false]
     ];
@@ -393,7 +393,7 @@ describe('lot A2 · (b) chaque défaut est dit, et aucun ne passe pour « vérif
         expect(rapport.etat).toBe('incomplete');
     }, 30000);
 
-    it('les fichiers cachés du système (.DS_Store, Thumbs.db, desktop.ini) ne sont ni des copies ni des fichiers en trop, dans les deux modes ; un vrai fichier en trop reste dit', async () => {
+    it('les fichiers cachés du système (.DS_Store, Thumbs.db, desktop.ini) ne sont ni des productions ni des fichiers en trop, dans les deux modes ; un vrai fichier en trop reste dit', async () => {
         const banc = await archiverEnDossier();
         const t = travauxDe(banc.dossier);
         t.set('.DS_Store', new Blob([octets(6148, 42)]));
@@ -416,12 +416,12 @@ describe('lot A2 · (b) chaque défaut est dit, et aucun ne passe pour « vérif
     it('le détail sous « Archive incomplète » s\'accorde en nombre', () => {
         const banc = monter(creerDb({}));
         const cr = (r) => banc.verifier.compteRendu(Object.assign({ etat: 'incomplete', total: 9, problemes: [], enTrop: [], nonCouvertes: [], couvertureMesuree: true, donneesConcordent: true }, r));
-        expect(cr({ problemes: [{ type: 'absente' }] }).message).toBe('1 copies sur 9 manquent ou ne concordent pas. Archive de nouveau ce groupe.\n1 copie absente');
+        expect(cr({ problemes: [{ type: 'absente' }] }).message).toBe('1 productions sur 9 manquent ou ne concordent pas. Archive de nouveau ce groupe.\n1 production absente');
         expect(cr({ problemes: [{ type: 'absente' }, { type: 'absente' }, { type: 'tronquee' }, { type: 'alteree' }, { type: 'alteree' }, { type: 'illisible' }] }).message.split('\n').slice(1))
-            .toEqual(['2 copies absentes', '1 copie tronquée', '2 copies altérées', '1 copie illisible']);
+            .toEqual(['2 productions absentes', '1 production tronquée', '2 productions altérées', '1 production illisible']);
         expect(cr({ enTrop: ['x'] }).message).toBe('1 fichier en trop dans l\'archive');
-        expect(cr({ enTrop: ['x', 'y'], nonCouvertes: ['a'] }).message).toBe('2 fichiers en trop dans l\'archive\n1 fiche du groupe sans copie dans l\'archive');
-        expect(cr({ nonCouvertes: ['a', 'b'] }).message).toBe('2 fiches du groupe sans copie dans l\'archive');
+        expect(cr({ enTrop: ['x', 'y'], nonCouvertes: ['a'] }).message).toBe('2 fichiers en trop dans l\'archive\n1 fiche du groupe sans fichier dans l\'archive');
+        expect(cr({ nonCouvertes: ['a', 'b'] }).message).toBe('2 fiches du groupe sans fichier dans l\'archive');
     });
 
     it('la couverture se mesure sur les fiches d\'AUJOURD\'HUI, pas sur celles de l\'archive : une fiche retirée de l\'application ne manque à rien', async () => {
@@ -466,7 +466,7 @@ describe('lot A2 · (b) chaque défaut est dit, et aucun ne passe pour « vérif
 });
 
 describe('lot A2 · (c) une archive d\'avant les empreintes est « à refaire »', () => {
-    it('mode dossier : sans travaux_sha256 → « a_refaire », le compte et la taille des copies donnés, aucune copie jugée', async () => {
+    it('mode dossier : sans travaux_sha256 → « a_refaire », le compte et la taille des productions donnés, aucune production jugée', async () => {
         const banc = await archiverEnDossier();
         await MUTATIONS.sansEmpreintes(banc.dossier);
         const rapport = await verifierDossier(banc, banc.dossier);
@@ -491,7 +491,7 @@ describe('lot A2 · (c) une archive d\'avant les empreintes est « à refaire »
         expect(rapport.nombreFichiers).toBe(4);
         const cr = banc.verifier.compteRendu(rapport);
         expect(cr.titre).toBe('Archive à refaire');
-        expect(cr.message).toContain('4 copies');
+        expect(cr.message).toContain('4 productions');
     }, 30000);
     it('l\'état « à refaire » est retenu, et la liste dit « Non vérifiée »', async () => {
         const banc = await archiverEnDossier();
@@ -509,7 +509,7 @@ describe('lot A2 · (d) l\'état retenu survit, et un nouvel archivage le remet 
         expect(banc.verifier.etatVerification(banc.registre()[DOSSIER])).toMatchObject({ verifiee: false, texte: 'Non vérifiée' });
     }, 30000);
 
-    it('retenu dans la liste locale : état, date, version, nombre de copies, uuid, empreinte du meta.json ; relu depuis le stockage par un banc neuf', async () => {
+    it('retenu dans la liste locale : état, date, version, nombre de productions, uuid, empreinte du meta.json ; relu depuis le stockage par un banc neuf', async () => {
         premierDuMois();
         const banc = await archiverEnFichier();
         const rapport = await verifierFichier(banc, banc.blob);
@@ -568,14 +568,14 @@ describe('lot A2 · (d) l\'état retenu survit, et un nouvel archivage le remet 
         expect(banc.registre()[DOSSIER].verification).toBeUndefined();
     }, 30000);
 
-    it('le geste complet (executer) : progression « N copies sur M », fenêtre « Archive vérifiée », état retenu', async () => {
+    it('le geste complet (executer) : progression « N productions sur M », fenêtre « Archive vérifiée », état retenu', async () => {
         const banc = await archiverEnFichier();
         banc.journal.progression.length = 0; // la barre de l'archivage n'est pas jugée ici
         const rapport = await banc.verifier.executer(DOSSIER, banc.registre()[DOSSIER], banc.verifier.sourceFichier(banc.blob));
         expect(rapport.etat).toBe('verifiee');
         expect(banc.journal.progression[0]).toEqual({ titre: 'Vérification de l\'archive…' });
-        expect(banc.journal.progression.some((p) => p.s === '4 copies sur 4')).toBe(true);
-        expect(banc.journal.fenetres).toEqual([{ titre: 'Archive vérifiée', message: 'Les 4 copies sont présentes et intactes, et les données concordent.' }]);
+        expect(banc.journal.progression.some((p) => p.s === '4 productions sur 4')).toBe(true);
+        expect(banc.journal.fenetres).toEqual([{ titre: 'Archive vérifiée', message: 'Les 4 productions sont présentes et intactes, et les données concordent.' }]);
         expect(banc.verifier.etatVerification(banc.registre()[DOSSIER]).verifiee).toBe(true);
     }, 30000);
 
@@ -585,9 +585,9 @@ describe('lot A2 · (d) l\'état retenu survit, et un nouvel archivage le remet 
         await MUTATIONS.absente(banc.dossier);
         await banc.verifier.executer(DOSSIER, banc.registre()[DOSSIER], banc.verifier.sourceDossier(banc.dossier, DOSSIER));
         expect(banc.journal.fenetres[0].titre).toBe('Archive incomplète');
-        expect(banc.journal.fenetres[0].message.split('\n')[0]).toBe('2 copies sur 4 manquent ou ne concordent pas. Archive de nouveau ce groupe.');
-        expect(banc.journal.fenetres[0].message).toContain('1 copie absente');
-        expect(banc.journal.fenetres[0].message).toContain('1 copie altérée');
+        expect(banc.journal.fenetres[0].message.split('\n')[0]).toBe('2 productions sur 4 manquent ou ne concordent pas. Archive de nouveau ce groupe.');
+        expect(banc.journal.fenetres[0].message).toContain('1 production absente');
+        expect(banc.journal.fenetres[0].message).toContain('1 production altérée');
         expect(banc.registre()[DOSSIER].verification.etat).toBe('incomplete');
         expect(banc.verifier.etatVerification(banc.registre()[DOSSIER]).texte).toBe('Non vérifiée');
     }, 30000);
@@ -602,7 +602,7 @@ describe('lot A2 · (d) l\'état retenu survit, et un nouvel archivage le remet 
 });
 
 describe('lot A2 · (e) le fichier n\'est jamais lu en entier', () => {
-    it('mode fichier : ni arrayBuffer() ni stream() sur le fichier ; chaque tranche lue est au plus une entrée (la plus grosse copie), jamais le fichier', async () => {
+    it('mode fichier : ni arrayBuffer() ni stream() sur le fichier ; chaque tranche lue est au plus une entrée (la plus grosse production), jamais le fichier', async () => {
         const banc = await archiverEnFichier();
         const { fichier, tranches } = fichierSurveille(banc.blob);
         const rapport = await verifierFichier(banc, fichier);
@@ -638,13 +638,13 @@ describe('lot A2 · (f) les mots acceptés par Grégoire (30 sept., 16 h 26), en
         const M = banc.verifier.MOTS;
         expect(M.bouton).toBe('Vérifier');
         expect(M.enCours).toBe('Vérification de l\'archive…');
-        expect(M.compte(3, 205)).toBe('3 copies sur 205');
+        expect(M.compte(3, 205)).toBe('3 productions sur 205');
         expect(M.reussite.titre).toBe('Archive vérifiée');
-        expect(M.reussite.texte(205)).toBe('Les 205 copies sont présentes et intactes, et les données concordent.');
+        expect(M.reussite.texte(205)).toBe('Les 205 productions sont présentes et intactes, et les données concordent.');
         expect(M.echec.titre).toBe('Archive incomplète');
-        expect(M.echec.texte(2, 205)).toBe('2 copies sur 205 manquent ou ne concordent pas. Archive de nouveau ce groupe.');
+        expect(M.echec.texte(2, 205)).toBe('2 productions sur 205 manquent ou ne concordent pas. Archive de nouveau ce groupe.');
         expect(M.sansEmpreintes.titre).toBe('Archive à refaire');
-        expect(M.sansEmpreintes.texte).toBe('Cette archive date d\'avant les empreintes : elle ne peut pas être vérifiée copie par copie. Archive de nouveau ce groupe.');
+        expect(M.sansEmpreintes.texte).toBe('Cette archive date d\'avant les empreintes : elle ne peut pas être vérifiée production par production. Archive de nouveau ce groupe.');
         expect(M.liste.verifiee('30 septembre 2026')).toBe('Vérifiée le 30 septembre 2026');
         expect(M.liste.nonVerifiee).toBe('Non vérifiée');
         const reglages = readFileSync(path.join(racine, 'js/reserve-reglages.js'), 'utf8');

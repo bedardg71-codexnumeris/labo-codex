@@ -2016,15 +2016,15 @@
      * fichier (`meta.notes_format`), parce qu'un jeu de données part sans le code qui l'a produit.
      */
     const NOTES_DU_FORMAT_1_4 = Object.freeze([
-        'Une copie non recevable (non_recevable : « plagiat » ou « ia ») part sans ses niveaux : criteres vide, note_finale et niveau_final à null (jamais 0). Avant 1.4, ces champs portaient ses niveaux et sa note, sans statut.',
-        'performance_par_critere ne compte plus les copies non recevables : nb_evaluations et taux_maitrise ne se comparent pas tels quels à ceux d\'un fichier 1.3.',
+        'Une production non recevable (non_recevable : « plagiat » ou « ia ») part sans ses niveaux : criteres vide, note_finale et niveau_final à null (jamais 0). Avant 1.4, ces champs portaient ses niveaux et sa note, sans statut.',
+        'performance_par_critere ne compte plus les productions non recevables : nb_evaluations et taux_maitrise ne se comparent pas tels quels à ceux d\'un fichier 1.3.',
         'resultats_ulterieurs est absent (et non une liste vide) : ces résultats ne sont plus exportés, ce qui ne veut pas dire qu\'il n\'y en a pas.',
         'seuil_minimal_reussite et seuil_maitrise sont les repères ENREGISTRÉS sur l\'échelle ; null = aucun repère enregistré. Pour une échelle de départ restée sans seuils, l\'application lit D et M sur ses écrans (dépistage, niveau RàI) : pattern et rai des captures peuvent donc avoir été calculés avec ces seuils alors que l\'échelle exportée porte null.',
-        'snapshots_hebdomadaires était vide dans tout fichier d\'avant 1.4 (défaut de lecture) : son absence n\'y veut rien dire. Une capture garde les valeurs du jour où elle a été prise : son P peut inclure une copie déclarée non recevable ensuite. Une même semaine peut sortir sous plusieurs contexte_capture.',
+        'snapshots_hebdomadaires était vide dans tout fichier d\'avant 1.4 (défaut de lecture) : son absence n\'y veut rien dire. Une capture garde les valeurs du jour où elle a été prise : son P peut inclure une production déclarée non recevable ensuite. Une même semaine peut sortir sous plusieurs contexte_capture.',
         // Décision de Grégoire du 8 déc. 2026 (point 3) : aucune réécriture automatique des captures ; le fichier le dit.
-        'Les captures hebdomadaires gardent leurs valeurs : l\'export ne les recalcule pas. Si des copies ont été déclarées non recevables depuis, cliquer « Recalculer les captures » (Réglages › Captures et recherche) avant d\'exporter.',
+        'Les captures hebdomadaires gardent leurs valeurs : l\'export ne les recalcule pas. Si des productions ont été déclarées non recevables depuis, cliquer « Recalculer les captures » (Réglages › Captures et recherche) avant d\'exporter.',
         // Décision de Grégoire du 8 déc. 2026 (point 4). ↻ 1.5 : profilsRLO est retiré ; la même règle vaut pour tracesApprentissage.
-        'Une copie non recevable part aussi sans ses gestes d\'annotation : dans profilsRLO, actions et ratios_cognitifs à null ; seule la mention observe reste.'
+        'Une production non recevable part aussi sans ses gestes d\'annotation : dans profilsRLO, actions et ratios_cognitifs à null ; seule la mention observe reste.'
     ]);
 
     /**
@@ -2040,9 +2040,9 @@
     ]);
     const NOTES_DU_FORMAT_1_5 = Object.freeze([
         'profilsRLO (Repérage, Liaison, Ouverture : six tampons fixes, compte figé à l\'enregistrement de l\'évaluation) est retiré. tracesApprentissage le remplace : les tampons des catégories que l\'enseignant·e dit « d\'observation », quels qu\'ils soient, comptés sur l\'annotation telle qu\'elle est au moment de l\'export. Les deux ne se comparent pas.',
-        'tracesApprentissage.tampons est le catalogue des colonnes : chaque tampon suivi (identifiant, nom, catégorie, critère déclaré). retire : true = un tampon supprimé, gardé sous son dernier nom. Chaque copie porte un compte pour CHAQUE tampon du catalogue (0 compris).',
-        'tracesApprentissage.copies : une entrée par évaluation, comme observations.evaluations. observe : false = aucune annotation trouvée pour la copie (ce n\'est pas « zéro tampon »). Une copie non recevable part avec observe et sans ses comptes (comptes à null).',
-        'tracesApprentissage.hors_copie : en « Par standards », les tampons inscrits à l\'écran Observer, par élève, en observation et en conversation. Ceux qu\'on inscrit pour une production n\'y sont pas : ce sont les tampons des copies, déjà comptés.',
+        'tracesApprentissage.tampons est le catalogue des colonnes : chaque tampon suivi (identifiant, nom, catégorie, critère déclaré). retire : true = un tampon supprimé, gardé sous son dernier nom. Chaque production porte un compte pour CHAQUE tampon du catalogue (0 compris).',
+        'tracesApprentissage.copies : une entrée par évaluation, comme observations.evaluations. observe : false = aucune annotation trouvée pour la production (ce n\'est pas « zéro tampon »). Une production non recevable part avec observe et sans ses comptes (comptes à null).',
+        'tracesApprentissage.hors_copie : en « Par standards », les tampons inscrits à l\'écran Observer, par élève, en observation et en conversation. Ceux qu\'on inscrit pour une production n\'y sont pas : ce sont les tampons des productions, déjà comptés.',
         'Sans catégorie d\'observation choisie, tracesApprentissage part avec des listes vides : aucun tampon n\'était suivi.'
     ]);
     // 1.6 (lot B des traces, 1.277, 15 déc. 2026) : ajout additif. Aucun champ retiré.

@@ -149,7 +149,7 @@ describe('texte troué · B — une zone n\'offre que ce qu\'un appel remplit', 
     });
 
     it('B.d « Aucune annotation » n\'offre pas {erreurs} — le piège nommé par Grégoire', () => {
-        // La zone s'affiche « quand la copie ne porte ni tampon ni erreur ».
+        // La zone s'affiche « quand la production ne porte ni tampon ni erreur ».
         expect(enonces.reperesDeCle('aucune').map(r => r.jeton)).toEqual(['{critere}', '{nomErreurs}']);   // ↻ étape 2a (22 oct. 2026) : les deux noms, offerts (le nom, pas le nombre)
         // Et le décompte, lui, les offre tous : c'est là que les nombres valent.
         expect(enonces.reperesDeCle('decompte').map(r => r.jeton))

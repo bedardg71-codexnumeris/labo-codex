@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { position } from './_helpers/tranche.js';
 import { auxLibellesCourts } from './_helpers/titres-longs.js';
+import { versProduction } from './_helpers/copie-devient-production.js';   // ↻ 22 déc. 2026 : « copie » devient « production »
 
 // SENTINELLE — #1152, lot 4 de la refonte de l'Aide (29 oct. 2026) : les trous comblés.
 // Consigne : plans de travail/CONSIGNE-LOT-2026-10-28-aide-lot-4-les-trous.md (§1, §2). Textes : plans de travail/
@@ -27,7 +28,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(__dirname, '..', '..');
 const lire = (...p) => readFileSync(path.join(racine, ...p), 'utf8');
 const html = lire('index.html');
-const TEXTES = lire('plans de travail', 'TEXTES-2026-10-28-aide-sept-trous.md');
+const TEXTES = versProduction(lire('plans de travail', 'TEXTES-2026-10-28-aide-sept-trous.md'));
 
 const net = (s) => s.replace(/ /g, ' ').replace(/’/g, '\'').replace(/\s+/g, ' ').trim();
 const sansGras = (s) => s.replace(/\*\*/g, '');
@@ -94,8 +95,8 @@ const retoucher3Dec = (paras, n) => {
 const SPECIFICATIONS = retoucher3Dec(paragraphes('✅ **Spécifications'), 5);
 // Le lot 5 des standards sans portfolio retouche ce paragraphe (textes 8, 11 et 12, validés le 29 oct., 21 h 43 à 21 h 47) :
 // chaque paire « aujourd'hui → nouveau » est lue dans son fichier TEXTES, et chacune doit s'appliquer.
-const TEXTES_LOT_5 = lire('plans de travail', 'TEXTES-2026-10-29-standards-lot-5.md');
-const SANS_PAN = lire('plans de travail', 'TEXTES-2026-11-21-selection-sans-PAN.md');
+const TEXTES_LOT_5 = versProduction(lire('plans de travail', 'TEXTES-2026-10-29-standards-lot-5.md'));
+const SANS_PAN = versProduction(lire('plans de travail', 'TEXTES-2026-11-21-selection-sans-PAN.md'));
 const RETOUCHES_LOT_5 = [...TEXTES_LOT_5.matchAll(/ujourd'hui : « (.+) »\n> (.+)/g)].map((m) => [net(m[1]), net(m[2])]);
 const STANDARDS = paragraphes('✅ **Standards, réécriture').map((p) => {
     const faites = RETOUCHES_LOT_5.filter(([avant]) => p.includes(avant));

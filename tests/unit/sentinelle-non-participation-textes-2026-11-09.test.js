@@ -15,7 +15,7 @@ const lire = (f) => readFileSync(path.join(RACINE, f), 'utf8');
 
 describe('Non-participation : les six textes validés le 9 nov.', () => {
     it('1 et 2 — l\'Aide « Repérer les patterns » et le guide pédagogique', () => {
-        const phrase = 'aucune production évaluée après au moins une séance, présent·e ou absent·e, quand le groupe permet d\'en juger (un travail dû et au moins une copie du groupe évaluée).';
+        const phrase = 'aucune production évaluée après au moins une séance, présent·e ou absent·e, quand le groupe permet d\'en juger (un travail dû et au moins une production du groupe évaluée).';
         expect(lire('index.html')).toContain('<li><strong>Non-participation</strong>&nbsp;: ' + phrase + '</li>');
         expect(lire('js/guides-pedagogiques.js')).toContain('Non-participation</span> — ' + phrase);
     });
@@ -24,7 +24,7 @@ describe('Non-participation : les six textes validés le 9 nov.', () => {
         const html = lire('index.html');
         // ↻ 4 déc. 2026 (18 h 12, texte validé par Grégoire) : la note « Conseil » de Suivi › Groupe dit ce que le classement
         // regarde, profil par profil. La non-participation y garde « présent·e ou absent·e », avec sa condition.
-        expect(html).toContain('<li><strong>Non-participation</strong> : aucune production évaluée, que l\'étudiant·e soit présent·e ou absent·e, alors qu\'un travail est dû et qu\'au moins une copie du groupe est évaluée.</li>');
+        expect(html).toContain('<li><strong>Non-participation</strong> : aucune production évaluée, que l\'étudiant·e soit présent·e ou absent·e, alors qu\'un travail est dû et qu\'au moins une production du groupe est évaluée.</li>');
         expect(html).not.toContain('Présent·e en classe, aucune production évaluée');
     });
 

@@ -162,7 +162,7 @@
         lire: 'En bas, lis la grille que l’application en tirerait, puis crée-la.',
         choisie: function (nom) { return 'Étiquette « ' + nom + ' » choisie.'; },
         lectureVide: 'Étiquette ta grille : la lecture de l’application apparaîtra ici.',
-        aucunCritere: 'Aucun critère pour l’instant : pose « Critère » sur une question que tu te poses devant la copie, ou « Descripteur » sur des réponses.'
+        aucunCritere: 'Aucun critère pour l’instant : pose « Critère » sur une question que tu te poses devant la production, ou « Descripteur » sur des réponses.'
     };
 
     function D() { return window.materielDissectionLecture; }
@@ -861,7 +861,7 @@
     function phraseLogique(b, R) {
         // La phrase d'une grille en niveaux, telle quelle : aucun mot neuf.
         if (R && tenuePourNiveaux(R) && b.logique === 'points') b = { logique: 'niveaux' };
-        if (b.logique === 'deux') return 'L’application y lirait les deux logiques : des niveaux nommés, et des points qui s’additionnent' + (b.jusqua != null ? ' jusqu’à ' + formaterNombre(b.jusqua) : '') + '. Ce serait à toi de dire laquelle donne le résultat d’une copie.';   // L2, validé G. 19 oct. 19 h 01
+        if (b.logique === 'deux') return 'L’application y lirait les deux logiques : des niveaux nommés, et des points qui s’additionnent' + (b.jusqua != null ? ' jusqu’à ' + formaterNombre(b.jusqua) : '') + '. Ce serait à toi de dire laquelle donne le résultat d’une production.';   // L2, validé G. 19 oct. 19 h 01
         if (b.logique === 'points') return 'L’application y lirait une grille en points : les points de chaque critère s’additionnent' + (b.jusqua != null ? ' jusqu’à un total de ' + formaterNombre(b.jusqua) : '') + '. Aucun niveau n’y est nommé (et l’application n’en inventerait pas).';
         if (b.logique === 'niveaux') return 'L’application y lirait une grille en niveaux : chaque critère se juge par niveau, sans points à additionner.';
         return '';
@@ -1090,11 +1090,11 @@
         // Lot 9, validé G. 18 oct. 20 h 08 : ce qui manque sans empêcher de créer.
         aCompleter: 'Tu pourras créer ta grille, puis compléter dans « Grilles de critères » :',
         // Lot 2b : le choix (logique « les deux » seulement) et le tableau des niveaux.
-        choix: 'Le résultat d’une copie viendrait :',
+        choix: 'Le résultat d’une production viendrait :',
         choixPoints: 'des points',
         choixNiveaux: 'des niveaux de performance',   // 14 nov. 2026 (règle 6 : « niveau de performance »)
         niveaux: 'Ce que vaut chaque niveau',
-        niveauxAide: 'Pour chaque niveau : la plage de notes qu’il couvre, et la note qu’une copie reçoit à ce niveau.',
+        niveauxAide: 'Pour chaque niveau : la plage de notes qu’il couvre, et la note qu’une production reçoit à ce niveau.',
         de: 'de',
         a: 'à',
         note: 'note retenue',

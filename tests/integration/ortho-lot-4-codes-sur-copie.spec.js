@@ -74,7 +74,7 @@ async function poserUneLigne(page, rang, code, nom, famille) {
 }
 
 async function relever(page, mots, comptes) {
-    await vue(page).getByRole('button', { name: 'Relever une copie' }).click();
+    await vue(page).getByRole('button', { name: 'Relever une production' }).click();
     await vue(page).locator('#ortho-releve-mots').fill(String(mots));
     const ids = await page.evaluate(() => Object.fromEntries(Object.values(window.db.getSync('dossiersService', null).services)[0].codes.map((c) => [c.code, c.id])));
     for (const [code, n] of Object.entries(comptes)) await vue(page).locator(`[data-ortho-compte="${ids[code]}"]`).fill(String(n));
@@ -88,10 +88,10 @@ for (const cas of [{ nom: '1180-clair', width: 1180, height: 820, sombre: false 
         test('la grille de codes, le relevé d\'une copie, le rapport erreurs-mots à côté du seuil, sans note', async ({ page }) => {
             const erreurs = await ouvrir(page);
             await creerLeServiceEtLeDossier(page, cas.sombre);
-            await expect(vue(page).locator('#ortho-releves .ortho-vide')).toHaveText('Aucune copie relevée pour l\'instant.');
+            await expect(vue(page).locator('#ortho-releves .ortho-vide')).toHaveText('Aucune production relevée pour l\'instant.');
 
             // Sans grille, le formulaire mène à « Codes ».
-            await vue(page).getByRole('button', { name: 'Relever une copie' }).click();
+            await vue(page).getByRole('button', { name: 'Relever une production' }).click();
             await expect(vue(page).locator('#ortho-form-releve .ortho-vide')).toContainText('Ta grille de codes est vide');
             await vue(page).getByRole('button', { name: 'Monter ma grille de codes' }).click();
             await expect(page.locator('#ortho-sous-navigation [aria-current="page"]')).toHaveText('Codes');
@@ -117,7 +117,7 @@ for (const cas of [{ nom: '1180-clair', width: 1180, height: 820, sombre: false 
             await tientDansLaLargeur(page);
             await capture(page, `${cas.nom}-lot4-2-formulaire`);
             await vue(page).getByRole('button', { name: 'Enregistrer le relevé' }).click();
-            await expect(vue(page).locator('.ortho-succes')).toHaveText('Copie relevée.');
+            await expect(vue(page).locator('.ortho-succes')).toHaveText('Production relevée.');
             const premier = vue(page).locator('#ortho-liste-releves [data-releve]').first();
             await expect(premier.locator('.ortho-rapport-total')).toHaveText('1 erreur aux 45 mots');
             await expect(premier.locator('.ortho-rapport-seuil')).toHaveText('Seuil : 1 erreur aux 30 mots');
@@ -138,9 +138,9 @@ for (const cas of [{ nom: '1180-clair', width: 1180, height: 820, sombre: false 
             await expect(vue(page).locator('#ortho-liste-releves [data-releve]').first().locator('.ortho-rapport-total')).toHaveText('Aucune erreur sur 200 mots');
 
             // Le nombre de mots manque : refusé, rien n'est écrit.
-            await vue(page).getByRole('button', { name: 'Relever une copie' }).click();
+            await vue(page).getByRole('button', { name: 'Relever une production' }).click();
             await vue(page).getByRole('button', { name: 'Enregistrer le relevé' }).click();
-            await expect(vue(page).locator('.ortho-erreur')).toHaveText('Écris le nombre de mots de la copie : un nombre entier, 1 ou plus.');
+            await expect(vue(page).locator('.ortho-erreur')).toHaveText('Écris le nombre de mots de la production : un nombre entier, 1 ou plus.');
             expect((await service(page)).releves).toHaveLength(2);
             await vue(page).getByRole('button', { name: 'Fermer sans inscrire' }).click();
 
@@ -157,7 +157,7 @@ for (const cas of [{ nom: '1180-clair', width: 1180, height: 820, sombre: false 
             await page.locator('#ortho-sous-navigation').getByRole('button', { name: 'Codes' }).click();
             await vue(page).locator('#ortho-codes li').first().getByRole('button', { name: 'Retirer' }).click();
             await vue(page).getByRole('button', { name: 'Enregistrer la grille' }).click();
-            await expect(vue(page).locator('.ortho-erreur')).toContainText('Le code « ACC » est déjà compté dans une copie');
+            await expect(vue(page).locator('.ortho-erreur')).toContainText('Le code « ACC » est déjà compté dans une production');
             expect((await service(page)).codes).toHaveLength(3);
 
             expect(erreurs).toEqual([]);

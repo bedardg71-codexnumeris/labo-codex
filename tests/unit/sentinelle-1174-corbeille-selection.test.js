@@ -89,8 +89,8 @@ describe('#1174 · R — le récapitulatif compte ce qui part et nomme ce qui re
         expect(r.aDeplacer).toHaveLength(3);
         expect(r.evaluees.map(c => c.fichierId)).toEqual(['F2']);
         const html = win._genererRecapCorbeilleHTML(r);
-        expect(html).toContain('1 copie déjà évaluée');
-        expect(html).toContain('leur évaluation et leur note restent dans la liste, sans copie liée');
+        expect(html).toContain('1 production déjà évaluée');
+        expect(html).toContain('leur évaluation et leur note restent dans la liste, sans fichier lié');
         expect(html).toContain('<li>Camille Roy</li>');
     });
 
@@ -99,12 +99,12 @@ describe('#1174 · R — le récapitulatif compte ce qui part et nomme ce qui re
         expect(r.evaluees).toEqual([]);
     });
 
-    it('R.e une copie liée à une reprise est nommée ; un doublon réconcilié ne l\'est pas', () => {
+    it('R.e une production liée à une reprise est nommée ; un doublon réconcilié ne l\'est pas', () => {
         const reprise = [{ id: 'EV3', etudiantDA: '2000003', productionId: A5, remplaceeParId: 'EV3R' }, { id: 'EV3R', etudiantDA: '2000003', productionId: A5, repriseDeId: 'EV3' }];
         const r = recap(['F1', 'F3'], { evaluations: reprise });
         expect(r.reprises.map(c => c.fichierId)).toEqual(['F3']);
         const html = win._genererRecapCorbeilleHTML(r);
-        expect(html).toContain('1 copie liée à une reprise.');
+        expect(html).toContain('1 production liée à une reprise.');
         expect(html).toContain('ni la reprise ni le statut « remplacée »');
         const doublon = recap(['F3'], { evaluations: [{ id: 'EV3', etudiantDA: '2000003', productionId: A5, remplaceeParId: 'X', reconcilieParDoublon: true }] });
         expect(doublon.reprises).toEqual([]);
@@ -118,7 +118,7 @@ describe('#1174 · R — le récapitulatif compte ce qui part et nomme ce qui re
     it('R.g un élève introuvable ne sort jamais son DA ; un nom est échappé', () => {
         const r = recap(['F1', 'F2'], { etudiants: [{ da: '2000002', prenom: '<b>Cam', nom: 'Roy' }], evaluations: [EVAL_NOTEE, { id: 'EVX', etudiantDA: '2000001', productionId: A5, criteres: [{}] }] });
         // ↻ #1152, lot 5 (29 oct. 2026) : « étudiant·e » dans les écrans d'enseignant (décision de Cowork, plans de travail/TEXTES-2026-10-28-textes-d-ecran.md).
-        expect(r.aDeplacer[0].nomEleve).toBe('Copie sans étudiant·e');
+        expect(r.aDeplacer[0].nomEleve).toBe('Production sans étudiant·e');
         const html = win._genererRecapCorbeilleHTML(r);
         expect(html).not.toContain('2000001');
         expect(html).toContain('&lt;b&gt;Cam Roy');
@@ -149,7 +149,7 @@ function stockage(fichiers, corbeille) {
 }
 
 describe('#1174 · S — deplacerEnCorbeilleLot écrit une fois chaque liste', () => {
-    it('S.a N copies : une écriture par liste, N lignes dans la corbeille avec la même date', () => {
+    it('S.a N productions : une écriture par liste, N lignes dans la corbeille avec la même date', () => {
         const { S, store, ecritures } = stockage(FICHIERS, [{ id: 'VIEUX', dateSuppression: '2026-10-01T00:00:00.000Z' }]);
         expect(S.deplacerEnCorbeilleLot(['F1', 'F2', 'F3'])).toBe(3);
         expect(ecritures).toEqual({ test_fichiersTravaux: 1, test_corbeilleFichiers: 1 });
@@ -161,7 +161,7 @@ describe('#1174 · S — deplacerEnCorbeilleLot écrit une fois chaque liste', (
         expect(store.test_corbeilleFichiers[0]).toEqual({ id: 'VIEUX', dateSuppression: '2026-10-01T00:00:00.000Z' });
     });
 
-    it('S.b un id absent est ignoré ; les autres copies restent', () => {
+    it('S.b un id absent est ignoré ; les autres productions restent', () => {
         const { S, store } = stockage(FICHIERS);
         expect(S.deplacerEnCorbeilleLot(['F2', 'ABSENT'])).toBe(1);
         expect(store.test_fichiersTravaux.map(f => f.id)).toEqual(['F1', 'F3']);

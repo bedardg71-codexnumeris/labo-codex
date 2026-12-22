@@ -382,11 +382,11 @@ const FAMILLES_SANS_REGLE_NON_RECEVABLE_ASSISTANT = Object.freeze(['denotation',
  */
 function optionsSortCopieNonRecevable(famille) {
     const effets = {
-        sommative: ['Elle n\'entre pas dans la moyenne, comme une copie non remise.', 'Elle compte pour 0 dans la moyenne.'],
+        sommative: ['Elle n\'entre pas dans la moyenne, comme une production non remise.', 'Elle compte pour 0 dans la moyenne.'],
         specifications: ['Elle compte comme un travail non remis.', 'Elle compte comme un travail non satisfaisant.'],
-        standards: ['Elle manque au portfolio, comme une copie non remise. Une terminale écartée laisse la note provisoire, puis vaut 0 une fois les notes finales cochées.',
+        standards: ['Elle manque au portfolio, comme une production non remise. Une terminale écartée laisse la note provisoire, puis vaut 0 une fois les notes finales cochées.',
             'Elle entre au portfolio avec 0 ; en « N meilleures », ce 0 ne compte que s\'il te manque des productions. Une terminale vaut 0.']
-    }[famille] || ['Elle est traitée comme une copie non remise.', 'Elle vaut 0.'];
+    }[famille] || ['Elle est traitée comme une production non remise.', 'Elle vaut 0.'];
     return [
         { value: 'ecarter', label: 'L\'écarter', description: effets[0] },
         { value: 'zero', label: 'Lui mettre 0', description: effets[1] }
@@ -917,8 +917,8 @@ const ETAPES_WIZARD = {
     // Grégoire, mot pour mot (9 nov. 2026, en Cowork), sans réponse cochée d'avance.
     'copie-non-recevable': {
         id: 'copie-non-recevable',
-        titre: 'Une copie non recevable',
-        description: 'Quand tu marques une copie non recevable (plagiat, IA non autorisée), que devient-elle dans la note\u00a0?',
+        titre: 'Une production non recevable',
+        description: 'Quand tu marques une production non recevable (plagiat, IA non autorisée), que devient-elle dans la note\u00a0?',
         branche: 'finale',
         ordre: 8,
         condition: (reponses) => !FAMILLES_SANS_REGLE_NON_RECEVABLE_ASSISTANT.includes(reponses.typePratique),
@@ -932,7 +932,7 @@ const ETAPES_WIZARD = {
             {
                 id: 'infoSortCopieNonRecevable',
                 type: 'info',
-                texte: 'C\'est ta règle. Quand tu marqueras une copie non recevable, elle apparaîtra déjà cochée, et tu pourras la changer pour cette copie-là. La règle elle-même se change dans les réglages de ta pratique.'
+                texte: 'C\'est ta règle. Quand tu marqueras une production non recevable, elle apparaîtra déjà cochée, et tu pourras la changer pour cette production-là. La règle elle-même se change dans les réglages de ta pratique.'
             }
         ],
         suivant: (reponses) => reponses.typePratique === 'sommative' ? 'non-remis-cumulative' : 'infos-base',   // #738

@@ -104,7 +104,7 @@ describe('#1163 · « Garder → » une cartouche emporte sa grille et ses éche
         expect(store.bibliothequeGrilles).toBeUndefined();
     });
 
-    it('(d) en démonstration : la grille et les échelles gardées sous un id neuf, sans marque de démo, nommées par la copie', async () => {
+    it('(d) en démonstration : la grille et les échelles gardées sous un id neuf, sans marque de démo, nommées par la production', async () => {
         const s = trimestre();
         s.a2026_grillesTemplates = [Object.assign(clone(GRILLE), { isDemo: true })];
         s.a2026_echellesTemplates = [Object.assign(clone(ECHELLE_DESC), { estDemo: true }), clone(ECHELLE_CART)];

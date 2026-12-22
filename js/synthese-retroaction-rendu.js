@@ -508,7 +508,7 @@
     // au premier membre. Le comportement, lui, était tranché le 1er septembre : le
     // PDF refuse de conclure — pas de bandeau « Niveau général » — et NOMME ce qui
     // manque. ⚠ C'est du texte que ses élèves reçoivent : il ne se réécrit pas sans lui.
-    const TEXTE_PORTEE_INCOMPLETE = 'Cette copie n’a pas de niveau général';
+    const TEXTE_PORTEE_INCOMPLETE = 'Cette production n’a pas de niveau général';
 
     function renderPorteeIncomplete(ctx, portee) {
         const liste = (portee.criteresHorsNote || []).map(c =>
@@ -537,7 +537,7 @@
             <section style="margin-bottom: 10px;">
                 <div style="padding: 10px 12px; border: 1.5px solid ${MUTED}; border-radius: 3px; color: ${INK};">
                     <div style="${styleMonoLabel()} margin-bottom: 4px;">Niveau général</div>
-                    <div style="font-size: 16px; font-weight: 800;">${esc('Note de la copie : ' + formaterNotePourcentage(o.note))}</div>
+                    <div style="font-size: 16px; font-weight: 800;">${esc('Note de la production : ' + formaterNotePourcentage(o.note))}</div>
                 </div>
             </section>`;
     }

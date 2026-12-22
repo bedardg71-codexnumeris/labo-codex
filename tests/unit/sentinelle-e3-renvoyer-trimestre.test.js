@@ -154,7 +154,7 @@ function creerMagasin(db, initial = COPIES) {
         recupererBlob: async (id) => blobs.get(id) || null,
         async stockerBlob(id, blob) { db.journal.push('copie:' + id); blobs.set(id, blob); },
         async supprimerBlob(id) {
-            if (this.echouer && this.echouer(id)) throw new Error('retrait de copie refusé (banc)');
+            if (this.echouer && this.echouer(id)) throw new Error('retrait de production refusé (banc)');
             db.journal.push('retrait-copie:' + id); blobs.delete(id);
         },
         async supprimerThumbnail(id) { await db.remove('thumbnail_' + id); }  // comme la vraie : db.remove
@@ -294,7 +294,7 @@ describe('E3 · le banc est sain', () => {
 });
 
 describe('E3 · (a) l\'aller-retour : renvoyer, faire évoluer l\'espace, faire revenir', () => {
-    it('le trimestre part entier (clés, séances, copies, vignettes, registre) ; rien d\'autre ne bouge ; il revient égal à l\'avant-renvoi', async () => {
+    it('le trimestre part entier (clés, séances, productions, vignettes, registre) ; rien d\'autre ne bouge ; il revient égal à l\'avant-renvoi', async () => {
         const banc = await preparer();
         const avantRenvoi = await photo(banc);
 
@@ -327,14 +327,14 @@ describe('E3 · (a) l\'aller-retour : renvoyer, faire évoluer l\'espace, faire 
         expect(sansTrimestre(apresRetour)).toEqual(sansTrimestre(avantRetour));
     });
 
-    it('le compte rendu, la fenêtre : nom, étudiant·es, copies, taille, dates ; le bilan dit comment le faire revenir', async () => {
+    it('le compte rendu, la fenêtre : nom, étudiant·es, productions, taille, dates ; le bilan dit comment le faire revenir', async () => {
         premierDuMois();
         const banc = await preparer();
         const res = await banc.win.ReserveRenvoyer.comparer(banc.win.ReserveVerifier.sourceFichier(banc.zip), TRIM);
         const f = banc.win.ReserveRenvoyer.fenetreIdentique(res);
         expect(f.titre).toBe('Renvoyer Hiver 2032 aux archives ?');
         const jour = enLettres(banc.win.Reserve.lireManifesteLocal().archives[DOSSIER].verification.date);
-        expect(f.message).toBe('Hiver 2032 quittera l\'application : 3 étudiant·es, 4 copies, environ 81,9 Ko.\n' +
+        expect(f.message).toBe('Hiver 2032 quittera l\'application : 3 étudiant·es, 4 productions, environ 81,9 Ko.\n' +
             'Son archive, vérifiée le ' + jour + ', le garde tel quel : « Faire revenir » le ramènera.\n' +
             'Garde bien cette archive : c\'est elle qui le conserve.\n' +
             'Les autres trimestres, les cours et les réglages ne sont pas touchés.');
@@ -345,7 +345,7 @@ describe('E3 · (a) l\'aller-retour : renvoyer, faire évoluer l\'espace, faire 
             titre: 'Hiver 2032 est renvoyé aux archives',
             message: 'Il n\'est plus dans l\'application ; son archive le garde.\n' +
                 'Pour le faire revenir : Réglages › Données › Archives, « Faire revenir ».\n' +
-                '4 copies retirées. Ton prochain codex sera plus léger d\'environ 81,9 Ko.'
+                '4 productions retirées. Ton prochain codex sera plus léger d\'environ 81,9 Ko.'
         });
     });
 });
@@ -494,12 +494,12 @@ describe('E3 · (d) les refus : rien retiré', () => {
         zip.file(n, (await zip.file(n).async('string')).replace('"notes"', '"notes_"'));
         await refuse(banc, 'changeeDepuis', new Blob([await zip.generateAsync({ type: 'uint8array' })]));
     });
-    it('une copie promise par l\'archive en est absente', async () => {
+    it('une production promise par l\'archive en est absente', async () => {
         const banc = await preparer();
         const r = await refuse(banc, 'copiesAbsentes', await sansCopie(banc.zip, 'FT_h2'));
-        expect(banc.win.ReserveRenvoyer.compteRendu(r.comparaison).message).toBe('Son archive a changé depuis sa vérification, ou une copie y est illisible. Rien n\'a été retiré. Vérifie-la de nouveau ; si elle reste en défaut, archive le trimestre de nouveau.');
+        expect(banc.win.ReserveRenvoyer.compteRendu(r.comparaison).message).toBe('Son archive a changé depuis sa vérification, ou une production y est illisible. Rien n\'a été retiré. Vérifie-la de nouveau ; si elle reste en défaut, archive le trimestre de nouveau.');
     });
-    it('une copie différente de l\'archive : différence, rien retiré', async () => {
+    it('une production différente de l\'archive : différence, rien retiré', async () => {
         const banc = await preparer();
         banc.magasin._blobs.set('FT_h3', new Blob([octets(3 * 1024, 99)]));
         const avant = await photo(banc);
@@ -507,7 +507,7 @@ describe('E3 · (d) les refus : rien retiré', () => {
         expect(r.comparaison.differences).toEqual([{ type: 'copieDifferente', id: 'FT_h3' }]);
         expect(await photo(banc)).toEqual(avant);
     });
-    it('une copie que l\'archive n\'a pas (sa fiche y était, le fichier manquait) : différence, rien retiré', async () => {
+    it('une production que l\'archive n\'a pas (sa fiche y était, le fichier manquait) : différence, rien retiré', async () => {
         const copies = Object.assign({}, COPIES);
         delete copies.FT_h3;
         const banc = await preparer({ copies, sansFichier: true });
@@ -516,7 +516,7 @@ describe('E3 · (d) les refus : rien retiré', () => {
         const r = await renvoyer(banc);
         expect(r.comparaison.differences).toEqual([{ type: 'copieAbsente', id: 'FT_h3' }]);
         expect(await photo(banc)).toEqual(avant);
-        expect(banc.win.ReserveRenvoyer.compteRendu(r.comparaison).message).toContain(' : 1 copie ajoutée.');
+        expect(banc.win.ReserveRenvoyer.compteRendu(r.comparaison).message).toContain(' : 1 production ajoutée.');
     });
     it('une clé née entre la comparaison et le retrait : rien retiré', async () => {
         const banc = await preparer();
@@ -536,7 +536,7 @@ describe('E3 · (d) les refus : rien retiré', () => {
     });
 });
 
-describe('E3 · correction 1 (verdict) : le contenu des copies de l\'archive est relu au renvoi', () => {
+describe('E3 · correction 1 (verdict) : le contenu des productions de l\'archive est relu au renvoi', () => {
     /** Le ZIP d'origine, une copie de l'archive remplacée par d'autres octets (meta.json intact). */
     async function copieAlteree(blob, id, octetsNeufs) {
         const zip = await JSZip.loadAsync(await blob.arrayBuffer());
@@ -545,7 +545,7 @@ describe('E3 · correction 1 (verdict) : le contenu des copies de l\'archive est
         return new Blob([await zip.generateAsync({ type: 'uint8array' })]);
     }
 
-    it('une copie de l\'archive altérée après « Vérifier » (même nom, même meta.json) : refus, rien retiré', async () => {
+    it('une production de l\'archive altérée après « Vérifier » (même nom, même meta.json) : refus, rien retiré', async () => {
         const banc = await preparer();
         const alteree = await copieAlteree(banc.zip, 'FT_h2', octets(25 * 1024 + 3, 77));
         const avant = await photo(banc);
@@ -553,10 +553,10 @@ describe('E3 · correction 1 (verdict) : le contenu des copies de l\'archive est
         expect(r.comparaison).toMatchObject({ etat: 'refus', motif: 'changeeDepuis' });
         expect(await photo(banc)).toEqual(avant);
         expect(banc.db.journal).toEqual([]);
-        expect(banc.win.ReserveRenvoyer.compteRendu(r.comparaison).message).toBe('Son archive a changé depuis sa vérification, ou une copie y est illisible. Rien n\'a été retiré. Vérifie-la de nouveau ; si elle reste en défaut, archive le trimestre de nouveau.');
+        expect(banc.win.ReserveRenvoyer.compteRendu(r.comparaison).message).toBe('Son archive a changé depuis sa vérification, ou une production y est illisible. Rien n\'a été retiré. Vérifie-la de nouveau ; si elle reste en défaut, archive le trimestre de nouveau.');
     });
 
-    it('tronquée : refus aussi ; et en reprise, une copie que l\'application n\'a plus est relue elle aussi', async () => {
+    it('tronquée : refus aussi ; et en reprise, une production que l\'application n\'a plus est relue elle aussi', async () => {
         const banc = await preparer();
         expect((await renvoyer(banc, await copieAlteree(banc.zip, 'FT_h1', COPIES.FT_h1.slice(0, 1000)))).comparaison.motif).toBe('changeeDepuis');
         // Une reprise : FT_hc est déjà partie de l'application, son exemplaire d'archive est abîmé.
@@ -571,7 +571,7 @@ describe('E3 · correction 1 (verdict) : le contenu des copies de l\'archive est
         expect(await photo(banc)).toEqual(avant);
     });
 
-    it('TÉMOIN — la relecture du contenu neutralisée : la copie altérée passe, le trimestre part', async () => {
+    it('TÉMOIN — la relecture du contenu neutralisée : la production altérée passe, le trimestre part', async () => {
         const banc = await preparer({ muter: { [MODULE]: (s) => s.replace(
             "if (empreinteArchive !== empreintesCopies[nomsArchive[q]]) return { motif: 'changeeDepuis' };", '') } });
         const r = await renvoyer(banc, await copieAlteree(banc.zip, 'FT_h2', octets(25 * 1024 + 3, 77)));
@@ -612,7 +612,7 @@ describe('E3 · correction 2 (verdict) : une clé du trimestre qui vaut null', (
 describe('E3 · correction 3 (verdict) : #1027, une fiche sans fichier à l\'archivage', () => {
     function sansH3() { const c = Object.assign({}, COPIES); delete c.FT_h3; return c; }
 
-    it('l\'archive est « vérifiée », le trimestre se renvoie, puis revient (la fiche sans copie dans l\'archive)', async () => {
+    it('l\'archive est « vérifiée », le trimestre se renvoie, puis revient (la fiche sans fichier dans l\'archive)', async () => {
         const banc = await preparer({ copies: sansH3(), sansFichier: true });
         const r = await renvoyer(banc);
         expect(r.bilan.etat).toBe('fait');
@@ -649,7 +649,7 @@ describe('E3 · correction 3 (verdict) : #1027, une fiche sans fichier à l\'arc
 });
 
 describe('E3 · (e) un arrêt au milieu, puis la reprise', () => {
-    it('arrêté à la deuxième copie : le registre est parti, le reste est là et le dit ; relancé, il achève', async () => {
+    it('arrêté à la deuxième production : le registre est parti, le reste est là et le dit ; relancé, il achève', async () => {
         const banc = await preparer();
         const avantRenvoi = await photo(banc);
         let n = 0;
@@ -695,7 +695,7 @@ describe('E3 · (e) un arrêt au milieu, puis la reprise', () => {
 });
 
 describe('E3 · (f) le mode dossier : ré-archiver met de côté, n\'efface pas', () => {
-    it('une copie retirée depuis la première archive passe dans hors-archive-<date>/ ; « Vérifier » dit l\'archive intacte', async () => {
+    it('une production retirée depuis la première archive passe dans hors-archive-<date>/ ; « Vérifier » dit l\'archive intacte', async () => {
         const dossier = fauxDossier('Archives_LaboCodex');
         const db = creerDb();
         const magasin = creerMagasin(db);
@@ -748,7 +748,7 @@ describe('E3 · (g) témoins : le banc rougit', () => {
         expect(ok).toBe(false);
     });
 
-    it('une copie retirée alors que l\'archive ne l\'a pas : la copie disparaît', async () => {
+    it('une production retirée alors que l\'archive ne l\'a pas : la production disparaît', async () => {
         const copies = Object.assign({}, COPIES);
         delete copies.FT_h3;
         const banc = await preparer({
@@ -763,7 +763,7 @@ describe('E3 · (g) témoins : le banc rougit', () => {
         expect(banc.magasin._blobs.has('FT_h3')).toBe(false);
     });
 
-    it('la comparaison neutralisée : une copie DIFFÉRENTE de l\'archive est retirée (perdue)', async () => {
+    it('la comparaison neutralisée : une production DIFFÉRENTE de l\'archive est retirée (perdue)', async () => {
         const banc = await preparer({
             muter: { [MODULE]: (s) => s.replace(
                 "res.etat = res.differences.length ? 'different' : 'identique';",

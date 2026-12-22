@@ -250,7 +250,7 @@ describe('autoévaluation · P — la page, aux deux repères de l’échelle', 
     it('P.a les mots de l’élève, mot pour mot ; les repères de l’échelle ; l’ordre de la grille ; les lignes absentes', () => {
         const page = P.pageAutoevaluation(grille(), IDME, PRODUCTION);
         expect(page.titre).toBe(`Appliquer des stratégies de lecture variées${NBSP}: grille d'autoévaluation`);
-        expect(page.introduction).toBe('Avant de remettre ton travail, coche ce que tu trouves dans ta copie. '
+        expect(page.introduction).toBe('Avant de remettre ton travail, coche ce que tu trouves dans ta production. '
             + `Le seuil minimal de réussite correspond au niveau D de l'échelle${NBSP}; le seuil de maîtrise, au niveau M.`);   // ↻ 19 nov., soir : noms des seuils
         expect(page.criteres).toEqual([
             { nom: 'Repérage des stratégies', question: Q_1, lignes: [
@@ -357,7 +357,7 @@ describe('autoévaluation · H — la feuille de l’aperçu', () => {
     it('H.a la feuille porte son titre, l’introduction, les critères, une case par ligne et la question en italique', () => {
         const html = rendu('autoevaluation');
         expect(html).toContain(`Appliquer des stratégies de lecture variées${NBSP}: grille d'autoévaluation`);
-        expect(html).toContain('Avant de remettre ton travail, coche ce que tu trouves dans ta copie.');
+        expect(html).toContain('Avant de remettre ton travail, coche ce que tu trouves dans ta production.');
         expect(html).toContain('Repérage des stratégies');
         expect(html).toContain(`Réussite${NBSP}: ${T_D1}`);
         expect(html).toContain(`Maîtrise${NBSP}: ${T_M2}`);

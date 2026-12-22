@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { titresDesPagesDansLOrdre, auxLibellesCourts } from './_helpers/titres-longs.js';
 import { JSDOM } from 'jsdom';
+import { versProduction } from './_helpers/copie-devient-production.js';   // ↻ 22 déc. 2026 : « copie » devient « production »
 
 // SENTINELLE — #1152, lot 2c de la refonte de l'Aide (28 oct. 2026) : l'Évaluation dit l'écran d'aujourd'hui, en
 // moins de mots.
@@ -105,11 +106,11 @@ describe('#1152 lot 2c · l\'Évaluation', () => {
 
 describe('#1152 lot 2c · ce que les entrées affirment, lu dans le code', () => {
     it('annoter-evaluer : le geste du barème dit les mots validés (H1), et les marques de l\'écran', () => {
-        const h1 = lire('plans de travail', 'TEXTES-2026-10-27-bareme-evaluation.md').match(/## H1[^\n]*\n(.+)\n/)[1].trim();
+        const h1 = versProduction(lire('plans de travail', 'TEXTES-2026-10-27-bareme-evaluation.md')).match(/## H1[^\n]*\n(.+)\n/)[1].trim();
         const ecran = lire('js', 'evaluation-chargement.js').match(/const TEXTES_BAREME_EVAL = \{ ouTape: '([^']+)', horsBareme: '([^']+)', aCompleter: '([^']+)' \}/);
         expect(ecran).toBeTruthy();
         const t = texteDe('annoter-evaluer');
-        expect(t).toContain(h1.charAt(0).toLowerCase() + h1.slice(1, -1));   // « touche la tranche qui décrit la copie, puis ses points »
+        expect(t).toContain(h1.charAt(0).toLowerCase() + h1.slice(1, -1));   // « touche la tranche qui décrit la production, puis ses points »
         for (const mot of ecran.slice(1)) expect(t, mot).toContain(`« ${mot} »`);
     });
 

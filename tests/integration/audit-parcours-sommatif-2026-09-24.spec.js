@@ -112,7 +112,7 @@ test('audit · parcours sommatif, grille en points sans échelle choisie — ce 
     const reponses = { nom: 'Pratique sommative (audit)', prenom: 'Prof', nomAuteur: 'Banc', etablissement: 'Cégep banc', discipline: '*premier*', porteEntree: 'decrire',
         // ↻ 4 déc. 2026 (l'assistant repensé) : les réponses du parcours d'aujourd'hui, pour la même pratique.
         constructionNote: 'cumul', repriseOfferte: 'non', resultatsQuiComptent: 'tous', inscription: 'niveaux', reglesSommatives: ['aucune'], nbEvaluationsPrevues: '3', seuilVaBien: '80', seuilDifficulte: '70', seuilGrandeDifficulte: '60',
-            sortCopieNonRecevable: 'zero',   // #1176 : l'étape « Une copie non recevable »
+            sortCopieNonRecevable: 'zero',   // #1176 : l'étape « Une production non recevable »
             sortNonRemis: 'zero' };   // #738 (1.274.0) : l'étape « Un travail non remis » d'une cumulative ; 0 = ce qu'elle faisait sans règle écrite
     const parcoursAssistant = [];
     for (let tour = 0; tour < 20; tour++) {
@@ -341,7 +341,7 @@ test('audit · parcours sommatif, grille en points sans échelle choisie — ce 
         // D1 — l'élève ne lit aucun nom de niveau.
         expect(texte, pdf.p + ' : aucun nom de niveau').not.toMatch(NOMS_NIVEAUX);
         // D4 — la note de la copie en tête du bloc « Niveau général ».
-        expect(texte, pdf.p + ' : la note de la copie').toContain('Niveau général Note de la copie : ' + notes[i] + ' %');
+        expect(texte, pdf.p + ' : la note de la copie').toContain('Niveau général Note de la production : ' + notes[i] + ' %');
     });
     // D4 — la note cumulée dans « Note actuelle du cours » (#1207), calculée par la pratique sommative : (62 + 70 + 74) ÷ 3.
     const pageP3 = R.pdfSansReperes[2].blocs.map(b => b.texte).join(' ');
@@ -400,7 +400,7 @@ test('audit · parcours sommatif, grille en points sans échelle choisie — ce 
 
     // Le stock (décision A) : plus de nom de niveau, rien de réécrit.
     expect(R.stock.texte, 'stock : aucun nom de niveau').not.toMatch(NOMS_NIVEAUX);
-    expect(R.stock.texte, 'stock : la note de la copie').toContain('Note de la copie : 62 %');
+    expect(R.stock.texte, 'stock : la note de la copie').toContain('Note de la production : 62 %');
     expect(R.stock.affichable, 'stock : aucun niveau affichable').toBe('');
     expect(R.stock.niveauFinalIntact, 'stock : la donnée reste telle quelle').toBe('I');
 });

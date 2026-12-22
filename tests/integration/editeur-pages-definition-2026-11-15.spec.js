@@ -73,7 +73,7 @@ async function monterLeBanc(page) {
 
         // Un PDF de texte, resté en PDF : une page Lettre, sans image.
         const texte = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
-        texte.text('Copie fictive, tapée au clavier.', 72, 100);
+        texte.text('Production fictive, tapée au clavier.', 72, 100);
         window.__pdfTexte = texte.output('blob');
         window.__blobs.set('FT_TEXTE', window.__pdfTexte);
         fichiers.push({ ...base, id: 'FT_TEXTE', evaluationId: '', nomFichier: 'COURAGEUX_FT_TEXTE.pdf', typeMIME: 'application/pdf', nombrePages: 1, tailleFichier: window.__pdfTexte.size });

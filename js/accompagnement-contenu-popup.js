@@ -86,7 +86,7 @@ const AIDE_CONTEXTUELLE = {
             {
                 // T6 du chantier du démo (décision G4 de Grégoire, 7 oct. 2026, par Cowork) : phrase validée.
                 type: 'texte',
-                contenu: "Ce que tu fais dans la démo est provisoire : une nouvelle version du pack démo remplace tes évaluations, et « Retirer les copies » efface les copies importées."
+                contenu: "Ce que tu fais dans la démo est provisoire : une nouvelle version du pack démo remplace tes évaluations, et « Retirer les productions importées » efface les productions importées."
             },
             {
                 type: 'texte',

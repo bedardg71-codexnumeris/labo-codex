@@ -204,7 +204,7 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(calculs).toMatch(/grille\.criteres\.forEach\(\(c\) => \{ if \(c && c\.nom && !parCle\.has\(window\.cleCritere\(c\.nom\)\)\) parCle\.set\(window\.cleCritere\(c\.nom\), c\); \}\);/);
         expect(t).toContain('Les forces et les défis se lisent sur tous les critères du cours, pas seulement sur ceux de cette grille');
         expect(t).toContain('porte le même nom qu\'un critère de cette grille, sans tenir compte des accents, de la casse ni des espaces');
-        expect(t).toContain('le dépistage prend ici sa « Complexité SOLO » et sa pondération ; sinon, il les prend dans la grille de la copie');
+        expect(t).toContain('le dépistage prend ici sa « Complexité SOLO » et sa pondération ; sinon, il les prend dans la grille de la production');
         expect(t).toContain('Entre deux défis de même niveau, le critère le plus pondéré est nommé en premier');
         expect(t).toContain('L\'indice de persistance (IPB) lit les critères de cette grille, un par un');
         expect(t).not.toContain('qui commence de même');

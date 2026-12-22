@@ -60,7 +60,7 @@ describe('les textes passés en infobulle, posés sur leur repère', () => {
             'tdb-trajectoires-mesure': 'Le mode Note finale n\'en affiche pas',
             'tdb-trajectoires-etudiant': 'pour mettre sa courbe en relief',
             'tdb-trajectoires-mediane': 'écart interquartile',
-            'tdb-trajectoires-sans-jetons': 'la note de la copie d\'origine remplace celle de la reprise'
+            'tdb-trajectoires-sans-jetons': 'la note de l\'originale remplace celle de la reprise'
         };
         for (const [cle, extrait] of Object.entries(reperes)) {
             expect(html, cle).toContain(`data-tooltip="${cle}"`);

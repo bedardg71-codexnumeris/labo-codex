@@ -576,7 +576,7 @@ function changerStatutRemise(num) {
  */
 const AVIS_COPIE_NON_RECEVABLE = Object.freeze({
     titre: 'Travail non recevable',
-    corps: 'Ton évaluation est gardée, mais la copie montre «\u00a0Non recevable\u00a0» au lieu de sa note et de ses niveaux, '
+    corps: 'Ton évaluation est gardée, mais la production montre «\u00a0Non recevable\u00a0» au lieu de sa note et de ses niveaux, '
         + 'jusque sur le PDF de l\'étudiant·e. Dans la complétion, elle compte '
         + 'comme non remise. Retirer le statut fait tout revenir.',
     jeton: 'Un jeton de reprise peut être appliqué pour permettre une nouvelle remise.'
@@ -600,10 +600,10 @@ const AVIS_COPIE_NON_RECEVABLE = Object.freeze({
 const TEXTES_SORT_COPIE_NON_RECEVABLE = Object.freeze({
     titre: 'Dans la note du cours\u00a0:',
     regle: { ecarter: 'l\'écarter', zero: 'lui mettre 0' },
-    aide: (regle) => 'Règle de ta pratique\u00a0: ' + regle + '. Ton choix ne vaut que pour cette copie.',
-    aideSansPratique: 'Ton choix ne vaut que pour cette copie.',
+    aide: (regle) => 'Règle de ta pratique\u00a0: ' + regle + '. Ton choix ne vaut que pour cette production.',
+    aideSansPratique: 'Ton choix ne vaut que pour cette production.',
     sommative: {
-        ecarter: 'l\'écarter, comme une copie non remise\u00a0: elle n\'entre pas dans la moyenne',
+        ecarter: 'l\'écarter, comme une production non remise\u00a0: elle n\'entre pas dans la moyenne',
         zero: 'lui mettre 0\u00a0: elle compte pour 0 dans la moyenne'
     },
     specifications: {
@@ -611,12 +611,12 @@ const TEXTES_SORT_COPIE_NON_RECEVABLE = Object.freeze({
         zero: 'lui mettre 0\u00a0: elle compte comme un travail non satisfaisant'
     },
     standardsPortfolio: {
-        ecarter: 'l\'écarter, comme une copie non remise\u00a0: elle manque au portfolio',
+        ecarter: 'l\'écarter, comme une production non remise\u00a0: elle manque au portfolio',
         zero: 'lui mettre 0\u00a0: elle entre au portfolio avec 0',
         zeroNMeilleures: 'lui mettre 0\u00a0: elle entre au portfolio avec 0\u00a0; en «\u00a0N meilleures\u00a0», ce 0 ne compte que s\'il te manque des productions'
     },
     standardsProductions: {
-        ecarter: 'l\'écarter, comme une copie non remise\u00a0: elle manque aux productions retenues',
+        ecarter: 'l\'écarter, comme une production non remise\u00a0: elle manque aux productions retenues',
         zero: 'lui mettre 0\u00a0: elle entre aux productions retenues avec 0',
         zeroNMeilleures: 'lui mettre 0\u00a0: elle entre aux productions retenues avec 0\u00a0; en «\u00a0N meilleures\u00a0», ce 0 ne compte que s\'il te manque des productions'
     },
@@ -629,7 +629,7 @@ const TEXTES_SORT_COPIE_NON_RECEVABLE = Object.freeze({
         zero: 'lui mettre 0\u00a0: la terminale vaut 0 tout de suite'
     },
     generique: {
-        ecarter: 'l\'écarter, comme une copie non remise',
+        ecarter: 'l\'écarter, comme une production non remise',
         zero: 'lui mettre 0'
     }
 });
@@ -943,8 +943,8 @@ function _etatReelCopieActiveSansStatut(ui) {
  */
 function refuserVerrouTravailEnCours() {
     if (!_lireTravailEnCoursCoche()) return false;
-    notifications.warning('Copie incomplète',
-        'Une copie « Incomplet ; travail en cours » ne se verrouille pas : décoche la case pour évaluer la copie terminée.');
+    notifications.warning('Production incomplète',
+        'Une production « Incomplet ; travail en cours » ne se verrouille pas : décoche la case pour évaluer la production terminée.');
     return true;
 }
 

@@ -329,7 +329,7 @@
             [...nonRemis.entries()].slice(0, MAX_LIGNES).forEach(([da, titres]) => {
                 const e = parDA.get(da);
                 if (!e) return;
-                items.push(ligneHTML(esc(nomCourt(e)), esc(titres.length > 1 ? `${titres.length} travaux non remis` : `Non remis : ${titres[0]}`), 'Voir', 'suivi|suivi-profil'));
+                items.push(ligneHTML(esc(nomCourt(e)), esc(titres.length > 1 ? `${titres.length} productions non remises` : `Non remis : ${titres[0]}`), 'Voir', 'suivi|suivi-profil'));
             });
         }
 

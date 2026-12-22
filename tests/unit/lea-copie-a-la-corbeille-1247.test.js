@@ -5,7 +5,7 @@
  * résout pas : la copie évaluée sur papier, mais aussi une copie numérisée mise à la corbeille. Le compteur les disait
  * toutes « sur papier ». Mesuré le 27 nov. : seule la corbeille garde une trace de la copie ; une copie supprimée pour
  * de bon n'en laisse aucune (métadonnées, fichier et annotations partent, l'évaluation ne pointe pas vers sa copie).
- * Décision : la copie à la corbeille est comptée à part, « dont N dont la copie est à la corbeille », invariable comme
+ * Décision : la copie à la corbeille est comptée à part, « dont N dont la production est à la corbeille », invariable comme
  * « sur papier » ; sa synthèse part quand même, le PDF de l'élève ne change pas ; une copie supprimée reste comptée
  * « sur papier » (limite assumée) ; aucune trace nouvelle n'est ajoutée aux évaluations. Noms fictifs.
  */
@@ -127,15 +127,15 @@ describe('#1247 — le compteur dit la part de la corbeille (texte validé par G
     };
 
     it('une copie à la corbeille, seule de son espèce : le singulier', () => {
-        expect(compter(sel(4, 0, 1))).toBe('5 PDF pour 5 étudiant·es, dont 1 dont la copie est à la corbeille');
+        expect(compter(sel(4, 0, 1))).toBe('5 PDF pour 5 étudiant·es, dont 1 dont la production est à la corbeille');
     });
 
     it('plusieurs : la phrase ne change pas, comme « sur papier »', () => {
-        expect(compter(sel(4, 0, 3))).toBe('7 PDF pour 7 étudiant·es, dont 3 dont la copie est à la corbeille');
+        expect(compter(sel(4, 0, 3))).toBe('7 PDF pour 7 étudiant·es, dont 3 dont la production est à la corbeille');
     });
 
     it('les deux cas ensemble : le papier d\'abord, la corbeille ensuite ; le total compte les deux', () => {
-        expect(compter(sel(9, 2, 1))).toBe('12 PDF pour 12 étudiant·es, dont 2 sur papier (synthèse seule), dont 1 dont la copie est à la corbeille');
+        expect(compter(sel(9, 2, 1))).toBe('12 PDF pour 12 étudiant·es, dont 2 sur papier (synthèse seule), dont 1 dont la production est à la corbeille');
     });
 
     it('sans corbeille, les phrases d\'avant (#1245), mot pour mot', () => {

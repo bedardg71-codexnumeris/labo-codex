@@ -54,14 +54,14 @@ describe('Q9 · _compterEvaluationsDepuis (fonction pure)', () => {
 describe('Q9 · les mots de la mention (HL6)', () => {
     it('rien à 0, singulier à 1, pluriel au-delà', () => {
         expect(Codex._direCopiesEvalueesDepuis(0)).toBe('');
-        expect(Codex._direCopiesEvalueesDepuis(1)).toBe('1 copie évaluée depuis ton dernier codex');
-        expect(Codex._direCopiesEvalueesDepuis(12)).toBe('12 copies évaluées depuis ton dernier codex');
+        expect(Codex._direCopiesEvalueesDepuis(1)).toBe('1 production évaluée depuis ton dernier codex');
+        expect(Codex._direCopiesEvalueesDepuis(12)).toBe('12 productions évaluées depuis ton dernier codex');
     });
 
     it('vue simple (S12, 21 déc.) : « fichier » à la place de « codex »', () => {
         expect(Codex._direCopiesEvalueesDepuis(0, 'fichier')).toBe('');
-        expect(Codex._direCopiesEvalueesDepuis(1, 'fichier')).toBe('1 copie évaluée depuis ton dernier fichier');
-        expect(Codex._direCopiesEvalueesDepuis(12, 'fichier')).toBe('12 copies évaluées depuis ton dernier fichier');
+        expect(Codex._direCopiesEvalueesDepuis(1, 'fichier')).toBe('1 production évaluée depuis ton dernier fichier');
+        expect(Codex._direCopiesEvalueesDepuis(12, 'fichier')).toBe('12 productions évaluées depuis ton dernier fichier');
     });
 });
 

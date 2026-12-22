@@ -130,8 +130,8 @@ async function ouvrirAilleurs(browser, b64, locale) {
     return apres;
 }
 
-test.describe('#1184 — le codex et les copies aux archives', () => {
-    test('l\'écriture n\'emporte ni le fichier ni la vignette d\'une copie marquée, même présente', async ({ page }) => {
+test.describe('#1184 — le codex et les productions aux archives', () => {
+    test('l\'écriture n\'emporte ni le fichier ni la vignette d\'une production marquée, même présente', async ({ page }) => {
         await demarrer(page);
 
         // Témoin : sans marque, les deux copies et leurs vignettes partent.
@@ -143,10 +143,10 @@ test.describe('#1184 — le codex et les copies aux archives', () => {
         // Le cas de l'iPad : la copie marquée a encore son fichier et sa vignette.
         await semer(page, MARQUE);
         const avecMarque = await ecrire(page);
-        expect(avecMarque.entrees, 'le fichier de la copie marquée ne part pas ; l\'autre part').toEqual(['travaux/' + VIVE + '.png']);
+        expect(avecMarque.entrees, 'le fichier de la production marquée ne part pas ; l\'autre part').toEqual(['travaux/' + VIVE + '.png']);
         expect(avecMarque.vignettes, 'sa vignette non plus').toEqual(['thumbnail_' + VIVE]);
         expect(avecMarque.vignettesAuManifeste, 'le manifeste ne la nomme pas').toEqual(['thumbnail_' + VIVE]);
-        expect(avecMarque.avertissements, 'aucune copie dite manquante').toEqual([]);
+        expect(avecMarque.avertissements, 'aucune production dite manquante').toEqual([]);
         expect(avecMarque.marque, 'la marque voyage').toEqual(MARQUE);
         expect(avecMarque.manifeste, 'le manifeste compte ce que le ZIP contient').toEqual({
             fichiers: 1, taille: avecMarque.tailleDuJson + avecMarque.taillePng
@@ -166,7 +166,7 @@ test.describe('#1184 — le codex et les copies aux archives', () => {
         const apres = await ouvrirAilleurs(browser, codex.b64, MARQUE_LOCALE);
         expect(apres.marque, 'la marque du codex remplace la locale').toEqual(MARQUE);
         expect(apres.marqueSync).toEqual(MARQUE);
-        expect(apres.auxArchives, 'la copie est aux archives sur l\'appareil qui ouvre').toBe(true);
+        expect(apres.auxArchives, 'la production est aux archives sur l\'appareil qui ouvre').toBe(true);
         expect(apres.absents, 'elle n\'est pas « absente du ZIP »').toEqual([]);
     });
 

@@ -222,7 +222,7 @@ describe('E1 · le harnais', () => {
 });
 
 describe('E1 · (a) ce que l\'archive d\'un trimestre emporte, exactement', () => {
-    it('toutes les clés h2032_*, les deux séances vivantes, les quatre copies (dont la corbeille) ; rien d\'autre', async () => {
+    it('toutes les clés h2032_*, les deux séances vivantes, les quatre productions (dont la corbeille) ; rien d\'autre', async () => {
         const { rendu, blob } = await archiver();
         expect(rendu).toMatchObject({ succes: true, dossier: DOSSIER, mode: 'zip' });
         const a = await lire(blob);
@@ -293,15 +293,15 @@ async function remplacerTexte(blob, nom, changer) {
 }
 
 describe('E1 · (d) « Vérifier » l\'archive d\'un trimestre', () => {
-    it('intacte : vérifiée, copies ET clés, couverture du trimestre mesurée (travail et corbeille)', async () => {
+    it('intacte : vérifiée, productions ET clés, couverture du trimestre mesurée (travail et corbeille)', async () => {
         const banc = await archiver();
         const { rapport, cr } = await verifier(banc, banc.blob);
         expect(rapport).toMatchObject({ etat: 'verifiee', trimestreEntier: true, total: 4, verifiees: 4, totalCles: CLES_ATTENDUES.length, clesVerifiees: CLES_ATTENDUES.length, couvertureMesuree: true });
         expect(rapport.nonCouvertes).toEqual([]);
-        expect(cr).toEqual({ titre: 'Archive vérifiée', message: 'Les 4 copies et les données du trimestre sont présentes et intactes.' });
+        expect(cr).toEqual({ titre: 'Archive vérifiée', message: 'Les 4 productions et les données du trimestre sont présentes et intactes.' });
     });
 
-    it('un octet altéré dans une copie (la corbeille) : incomplète, « 1 copie altérée »', async () => {
+    it('un octet altéré dans une production (la corbeille) : incomplète, « 1 production altérée »', async () => {
         const banc = await archiver();
         const u8 = new Uint8Array(await banc.blob.arrayBuffer());
         const nom = Buffer.from('travaux/FT_hc.pdf');
@@ -310,8 +310,8 @@ describe('E1 · (d) « Vérifier » l\'archive d\'un trimestre', () => {
         const { rapport, cr } = await verifier(banc, new Blob([u8]));
         expect(rapport.etat).toBe('incomplete');
         expect(rapport.problemes).toEqual([{ nom: 'FT_hc.pdf', type: 'alteree' }]);
-        expect(cr.message).toContain('1 copies sur 4 manquent ou ne concordent pas. Archive de nouveau ce trimestre.');
-        expect(cr.message).toContain('1 copie altérée');
+        expect(cr.message).toContain('1 productions sur 4 manquent ou ne concordent pas. Archive de nouveau ce trimestre.');
+        expect(cr.message).toContain('1 production altérée');
     });
 
     it('une donnée altérée : incomplète, « 1 clé altérée » et l\'empreinte des données ne concorde plus', async () => {
@@ -344,14 +344,14 @@ describe('E1 · (d) « Vérifier » l\'archive d\'un trimestre', () => {
         banc.db.setSync('h2032_corbeilleFichiers', CORPUS.h2032_corbeilleFichiers.concat([{ id: 'FT_neuve', groupeCoursId: 'GC_H1' }]));
         const { rapport, cr } = await verifier(banc, banc.blob);
         expect(rapport.nonCouvertes).toEqual(['FT_neuve']);
-        expect(cr.message).toContain('1 fiche du trimestre sans copie dans l\'archive');
+        expect(cr.message).toContain('1 fiche du trimestre sans fichier dans l\'archive');
     });
 
     it('l\'archive d\'un groupe se vérifie comme avant (mots du lot A2)', async () => {
         const banc = monter(creerDb());
         const RV = banc.win.ReserveVerifier;
-        expect(RV.MOTS.reussite.texte(3)).toBe('Les 3 copies sont présentes et intactes, et les données concordent.');
-        expect(RV.compteRendu({ etat: 'verifiee', total: 3, trimestreEntier: false }).message).toBe('Les 3 copies sont présentes et intactes, et les données concordent.');
+        expect(RV.MOTS.reussite.texte(3)).toBe('Les 3 productions sont présentes et intactes, et les données concordent.');
+        expect(RV.compteRendu({ etat: 'verifiee', total: 3, trimestreEntier: false }).message).toBe('Les 3 productions sont présentes et intactes, et les données concordent.');
     });
 });
 
@@ -369,7 +369,7 @@ describe('E1 · (e) rien n\'est écrit dans les données ; refusé hors d\'un tr
     it('le message de fin dit « étudiant·es » (mots acceptés par Grégoire le 4 oct.)', async () => {
         const banc = await archiver();
         expect(banc.journal.notifications.filter((n) => n.type === 'succes')).toEqual([
-            { type: 'succes', titre: 'Trimestre archivé : fichier téléchargé', message: expect.stringMatching(/^3 étudiant·es, 4 copie\(s\) \(.+\)$/) }
+            { type: 'succes', titre: 'Trimestre archivé : fichier téléchargé', message: expect.stringMatching(/^3 étudiant·es, 4 production\(s\) \(.+\)$/) }
         ]);
     });
 
@@ -387,14 +387,14 @@ describe('E1 · (e) rien n\'est écrit dans les données ; refusé hors d\'un tr
         expect(banc.journal.telechargements).toEqual([]);
         expect(banc.journal.fenetres[0]).toEqual({
             titre: 'Archiver Hiver 2032 ?',
-            message: 'L\'archive emporte tout le trimestre : 3 étudiant·es, 2 groupes, 4 copies (dont 1 à la corbeille), environ 81,9 Ko.\nRien n\'est retiré de l\'application : le trimestre reste là, clos.',
+            message: 'L\'archive emporte tout le trimestre : 3 étudiant·es, 2 groupes, 4 productions (dont 1 à la corbeille), environ 81,9 Ko.\nRien n\'est retiré de l\'application : le trimestre reste là, clos.',
             bouton: 'Archiver'
         });
     });
 });
 
 describe('E1 · (f) le mode dossier (Chrome) range le même contenu', () => {
-    it('trimestres/h2032-trimestre/ : donnees.json, meta.json, les quatre copies ; « Vérifier » par le dossier la dit intacte', async () => {
+    it('trimestres/h2032-trimestre/ : donnees.json, meta.json, les quatre productions ; « Vérifier » par le dossier la dit intacte', async () => {
         const dossier = fauxDossier('Archives_LaboCodex');
         const banc = await archiver({ dossier });
         expect(banc.rendu).toMatchObject({ succes: true, mode: 'fsapi' });
@@ -416,7 +416,7 @@ describe('E1 · (g) témoins : le banc rougit quand l\'archive ment', () => {
         expect(ecarts(await lire(banc.blob))).toEqual(['clé en trop : cours']);
     });
 
-    it('une copie de la corbeille oubliée : écart, et « Vérifier » dit la fiche non couverte', async () => {
+    it('une production de la corbeille oubliée : écart, et « Vérifier » dit la fiche non couverte', async () => {
         const banc = await archiver({ muter: { 'js/reserve-trimestre.js': (s) => s.replace(
             "    ['fichiersTravaux', 'corbeilleFichiers'].forEach(function(liste) {\n        var v = donnees[trimestre + '_' + liste];",
             "    ['fichiersTravaux'].forEach(function(liste) {\n        var v = donnees[trimestre + '_' + liste];") } });

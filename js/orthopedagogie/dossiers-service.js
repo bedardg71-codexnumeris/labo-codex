@@ -132,10 +132,10 @@
         CODE_COPIE_LONG: (code) => `Le code « ${code} » est trop long : 4 caractères au plus.`,                               // T202
         CODE_COPIE_ESPACE: (code) => `Le code « ${code} » contient une espace : écris-le d'un seul tenant.`,                   // T203
         CODE_COPIE_DOUBLE: (code) => `Deux codes s'écrivent « ${code} » : chaque code doit être unique.`,                       // T204
-        CODE_COPIE_COMPTE: (code) => `Le code « ${code} » est déjà compté dans une copie : tu peux changer son nom, son type ou sa famille, pas le retirer ni changer ses lettres.`,   // T205, retouché le 20 déc. 2026 (« son type »)
+        CODE_COPIE_COMPTE: (code) => `Le code « ${code} » est déjà compté dans une production : tu peux changer son nom, son type ou sa famille, pas le retirer ni changer ses lettres.`,   // T205, retouché le 20 déc. 2026 (« son type »)
         SEUIL: 'Le seuil s\'écrit en mots : un nombre entier, de 1 à 1000.',                                                  // T206
         SANS_CODES: 'Ta grille de codes est vide : monte-la d\'abord, à l\'écran « Codes ».',                                  // T207
-        MOTS_COPIE: 'Écris le nombre de mots de la copie : un nombre entier, 1 ou plus.',                                     // T208
+        MOTS_COPIE: 'Écris le nombre de mots de la production : un nombre entier, 1 ou plus.',                                     // T208
         COMPTE_CODE: (code) => `Le compte du code « ${code} » doit être un nombre entier, 0 ou plus.`,                         // T209
         CODE_COPIE_INCONNU: 'Un des codes comptés n\'est plus dans ta grille : ferme le relevé et rouvre-le.',                  // T210
         RELEVE_INTROUVABLE: 'Ce relevé est introuvable.',                                                                      // T211
@@ -1536,7 +1536,7 @@
         const avant = motifsRefusReleve(lu, saisie);
         if (avant.length) return { ok: false, motif: avant[0] };
         let releve = null;
-        const r = await _ecrire(coursId, 'Relever les codes d\'une copie', (service) => {
+        const r = await _ecrire(coursId, 'Relever les codes d\'une production', (service) => {
             const refus = motifsRefusReleve(service, saisie);
             if (refus.length) return refus[0];
             releve = releveNeuf(service, saisie);

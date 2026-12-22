@@ -168,7 +168,7 @@ describe('Banc d\'équivalence de la cumulative · ce que les constantes établi
  * | Une pondération de 0 lue comme absente (pèse 1)                       | 96     |
  * | Une pondération absente pèse 0                                        | 96     |
  * | Une copie « non remis » sort de la moyenne                            | 84     |
- * | Une copie non recevable garde sa note                                 | 84     |
+ * | Une production non recevable garde sa note                                 | 84     |
  * | La même moyenne sous une autre forme (chaque terme divisé)            | 84     |
  * | La note du récit sans passer par l'indice (pas de × 100)              | 54     |
  * | Le récit dans l'ordre de stockage (plus par date)                     | 84     |

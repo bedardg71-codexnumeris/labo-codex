@@ -23,7 +23,7 @@
         titreCriteres: 'Forces et défis parmi les critères',
         titreCibles: 'Forces et défis parmi les cibles',
         essai: 'À l’essai',
-        regleCriteres: 'Chaque critère est classé par son dernier niveau, lu dans l’échelle de la copie : force au seuil de maîtrise ou au-dessus, défi sous le seuil minimal de réussite, en progression entre les deux.',
+        regleCriteres: 'Chaque critère est classé par son dernier niveau, lu dans l’échelle de la production : force au seuil de maîtrise ou au-dessus, défi sous le seuil minimal de réussite, en progression entre les deux.',
         regleCibles: 'Chaque cible est classée par son niveau retenu, lu dans l’échelle de la pratique : force au seuil de maîtrise ou au-dessus, défi sous le seuil minimal de réussite, en progression entre les deux.',
         forces: 'Forces',
         progression: 'En progression',
@@ -49,7 +49,7 @@
         aucuneCopie: 'Aucun niveau lu pour l’instant : le classement viendra avec la première évaluation.',
         traces(t) {
             const morceaux = [];
-            if (t.copies) morceaux.push(pluriel(t.copies, 'copie', 'copies'));
+            if (t.copies) morceaux.push(pluriel(t.copies, 'production', 'productions'));
             if (t.observations) morceaux.push(pluriel(t.observations, 'observation', 'observations'));
             if (t.conversations) morceaux.push(pluriel(t.conversations, 'conversation', 'conversations'));
             return morceaux.length ? morceaux.join(', ') : 'aucune trace';

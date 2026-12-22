@@ -334,7 +334,7 @@
      * @param {{discret?: boolean}} [options] - voir _signalerSiGeste
      */
     function sauvegarderFichiersTravaux(fichiers, options) {
-        if (_refuseSiClos(cle('fichiersTravaux'), (options && options.geste) || 'Modifier les copies', options)) return false;
+        if (_refuseSiClos(cle('fichiersTravaux'), (options && options.geste) || 'Modifier les productions reçues', options)) return false;
         db.setSync(cle('fichiersTravaux'), fichiers);
         _signalerSiGeste(cle('fichiersTravaux'), options);
         _recompterLesCopiesDuDemo();
@@ -355,7 +355,7 @@
      * @returns {Object} Le fichier ajoute avec son ID
      */
     function ajouterFichierTravail(metadonnees) {
-        if (_refuseSiClos(cle('fichiersTravaux'), 'Importer une copie')) return null;   // #1140
+        if (_refuseSiClos(cle('fichiersTravaux'), 'Importer une production reçue')) return null;   // #1140
         const fichiers = obtenirFichiersTravaux();
         const id = genererIdUnique('FT_');
 
@@ -410,7 +410,7 @@
      * @returns {Promise<boolean>} true si supprime
      */
     async function supprimerFichierTravail(id, options) {
-        if (_refuseSiClos(cle('fichiersTravaux'), 'Supprimer une copie', options)) return false;   // #1140, avant le blob
+        if (_refuseSiClos(cle('fichiersTravaux'), 'Supprimer une production reçue', options)) return false;   // #1140, avant le blob
         // Supprimer le blob
         try {
             await supprimerBlob(id);

@@ -317,10 +317,10 @@ describe('Lot T (1.279) · les mots des réglages disent « retirer », plus « 
         expect(source).not.toContain("title: 'Supprimer ce tampon'");
     });
     it('T-2 : le geste dit que le tampon reste sur les copies', () => {
-        expect(source).toContain("notifications.info('Un tampon retir\\u00e9 reste sur les copies o\\u00f9 tu l\\u2019as pos\\u00e9.')");
+        expect(source).toContain("notifications.info('Un tampon retir\\u00e9 reste sur les productions o\\u00f9 tu l\\u2019as pos\\u00e9.')");
     });
     it('T-3 : la confirmation de Réinitialiser ne dit plus que les tampons sont perdus', () => {
-        expect(source).toContain('Tes tampons sortent de ta palette ; ils restent sur les copies o\\u00f9 tu les as pos\\u00e9s.\\n\\nTes cat\\u00e9gories');
+        expect(source).toContain('Tes tampons sortent de ta palette ; ils restent sur les productions o\\u00f9 tu les as pos\\u00e9s.\\n\\nTes cat\\u00e9gories');
         expect(source).not.toContain('Cette action est irr\\u00e9versible. Pense \\u00e0 exporter tes tampons');
     });
     it('T-4 : l’import ne dit plus « remplacés »', () => {
