@@ -104,3 +104,13 @@ Commit `b477a45ca`, un seul fichier : `tests/integration/vue-de-captation.spec.j
 Le banc juge maintenant une importation qui réussit, au lieu de lire un compte de passage. Mémoire libre : 80 %.
 
 **État pour le verdict : PAS PRÊT.** Mesuré au moment du push (20 h 31) : `origin/main` est passé de `c2a8ac4` à `1557c2fa0` (PR 191 fusionnée à 20 h 21, release 1.282.2 : « l'avis de doublon ne vise plus la paire trimestre et bibliothèque » ; `js/identite-item.js`, `js/cartouches.js`, les quatre points de version, deux bancs `bibliotheque-deux-colonnes-1154` et `-1155`, `RELAIS.md`). `main` n'est plus un ancêtre de la branche d'assemblage : l'avance rapide de l'étape 6 serait refusée, et un verdict joué sur ce sommet jugerait un code qui ne serait pas celui mis en ligne. Il faut une nouvelle réunion avec `main` dans le nuage (version et jetons), puis sur le Mac un court rejeu sous WebKit des bancs que la 1.282.2 touche (`bibliotheque-deux-colonnes-1154`, `-1155`, et les bancs de doublons et de cartouches), avant le redémarrage et le verdict. À surveiller au verdict : `temoin-enregistrement-lot-b` (§ 3).
+
+## 6. Reprise de 20 h 33 : rejeu après la réunion de la 1.282.2 (sommet `a6a3e25`)
+
+Arbre avancé en rapide sur `a6a3e250e` (réunion de `main` `1557c2f`, build 1221-2029) ; `origin/main` = `1557c2fa0`, ancêtre vérifié. Charge 1,8, mémoire libre 79 % avant et après.
+
+Sous WebKit, un à un, **sans reprise** (`--retries=0`), les bancs dont le nom contient `bibliotheque-deux-colonnes`, `doublon`, `cartouche`, `identite` : **24 bancs, 124 essais verts, 0 rouge, 10 sautés, 5 minutes. Aucun rouge, aucun cas de la règle 18.** Les deux bancs que la 1.282.2 retouche, `bibliotheque-deux-colonnes-1154` (10 verts) et `-1155` (17 verts), sont verts. Relevé : `balayage2.tsv`, journaux `journaux/r2-*.log`.
+
+Non rejoués sur ce sommet : les 82 bancs du § 3 (joués sur `2008226`) et `vue-de-captation` (joué sur `905b055`) ; la réunion de la 1.282.2 ne touche aucun de leurs fichiers hors des quatre points de version et des jetons. Le verdict complet les rejoue tous.
+
+**État pour le verdict : PRÊT.** Le § 5 disait « pas prêt » ; ce n'est plus le cas. Sommet de lancement : le commit de ce complément (le rapport seul s'ajoute à `a6a3e25`). **Le Mac est prêt à redémarrer pour le verdict.** À surveiller : `temoin-enregistrement-lot-b` (§ 3).
