@@ -64,3 +64,31 @@ Mesure directe sous le WebKit de Playwright (`base-webkit.cjs`), deux passages p
 - Relevés : `~/Library/Caches/labo-codex-verdict/assemblage-1.284.0/` (`balayage.txt`, `balayage.tsv`, `journaux/`, `base-webkit.cjs`, `base-webkit.txt`). Le balayage reprend où il s'est arrêté avec `balayage.sh`.
 - Arbre témoin `../labo-codex-1.284.0-temoin-main` (détaché sur `7781fa755`, `node_modules` en lien, copie non suivie du banc), à retirer après l'assemblage.
 - Suite : décision sur le banc, puis 147 bancs restants, puis redémarrage, puis verdict.
+
+## 4. Reprise : `base-lisible` inscrit à la base, puis second arrêt sur `effacer-luciole-de-cet-appareil`
+
+Consigne du fil d'assemblage (8 h 12) : inscrire `base-lisible-avant-les-modules` à `echecsConnus` sans le sauter, puis reprendre. Fait, commit `60b90966d` (cas 1 de la règle 18, fiche #1363 écrite par le fil d'assemblage).
+
+**`effacer-luciole-de-cet-appareil` : 18 verts, 1 rouge à l'essai et à la reprise.** Le mandat, point (b), en fait un arrêt et jamais un cas 2. Balayage : 5 bancs joués ; `dupliquer-copie-profonde-1298-cache` (#1355) et les autres ne le sont pas.
+
+Le rouge : « 5 · second onglet ouvert avec une écriture en attente : rien ne revient », en `file://` seulement (ligne 327 : le second onglet ne quitte jamais l'application). Le banc n'existe pas sur `main`, la fonction non plus.
+
+| Mesure sous le WebKit de Playwright | `http://localhost` | `file://` |
+|---|---|---|
+| Essai 5 | vert (balayage, puis 3 sur 3 sans reprise) | rouge 2 sur 2 |
+| Un message `BroadcastChannel` arrive à l'autre onglet (`canal.cjs`) | 3 sur 3 | 0 sur 3 |
+| Le premier onglet affiche | effacé | **effacé** |
+| Ce qui reste environ 3 s plus tard (2 passages) | rien | la base `MonitoragePedagogique` et 2 clés, réécrites par le second onglet |
+
+**Faits.** Sous WebKit, deux onglets ouverts en `file://` ne se parlent pas par `BroadcastChannel`. Le second onglet n'est donc pas prévenu, continue d'écrire, et des données reviennent après que le premier a dit que tout était effacé. Les clés revenues sont celles que le banc écrit toutes les 150 ms. Les huit autres essais en `file://` sont verts, tous ceux en `http` aussi.
+
+**Inférence.** Le site en ligne, en HTTPS, devrait se comporter comme `http`. Le risque touche une Luciole ouverte comme fichier dans Safari, avec deux onglets. Le rapport de la PR 197 connaissait ce comportement (« Sans `BroadcastChannel` »), mais pour de très vieux navigateurs seulement.
+
+**Ce que je ne sais pas.** Ce que fait le vrai Safari (Mac et iPad), en fichier comme en HTTPS ; si quelqu'un ouvre encore Luciole comme fichier.
+
+### Deux voies
+
+1. **Corriger avant la 1.284.0** (fichier servi, dans le nuage). Recommandé : le geste promet que tout est effacé. L'événement `storage` ne suffit pas comme relais, il n'arrive pas non plus en `file://` (`canal.cjs`). Piste non essayée : une clé `localStorage` que chaque onglet relit avant d'écrire, puisque la clé, elle, est vue par l'autre onglet ; ou, en `file://`, une phrase à l'étape 2 qui demande de fermer les autres onglets (texte à valider par Grégoire).
+2. **Accepter la limite** en `file://` : essai 5 inscrit à la base, fiche au BACKLOG, 1.284.0 inchangée.
+
+État : `60b90966d` + ce complément. Aucun fichier servi modifié. Mémoire libre 86 %.
