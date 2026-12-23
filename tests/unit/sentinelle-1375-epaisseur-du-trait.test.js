@@ -49,9 +49,11 @@ describe('#1375 · un trait posé garde son épaisseur', () => {
         expect(calculer(undefined, 'stylo', 4)).toBe(4);
         expect(calculer(0, 'stylo', 4)).toBe(4);
     });
-    it('les trois appelants passent l\'outil et l\'épaisseur du trait', () => {
+    // Depuis le trait lissé (23 déc. 2026), le trait en cours passe par le même dessin que le redessin : deux appelants
+    // directs restent (les anciens traits, à l'écran et à l'export), et le dessin lissé lit lui aussi le trait.
+    it('les appelants passent l\'outil et l\'épaisseur du trait', () => {
         const annotation = lire('js/travaux-annotation.js');
-        expect(annotation).toContain('calculerEpaisseurPression(pression, traitEnCours.tool, traitEnCours.lineWidth)');
+        expect(lire('js/travaux-outils.js')).toContain('calculerEpaisseurPression(pression, trait.tool, trait.lineWidth)');
         expect(annotation).toContain('calculerEpaisseurPression(p.pressure, trait.tool, trait.lineWidth)');
         expect(lire('js/travaux-export-pdf.js')).toContain('calculerEpaisseurPression(p.pressure, trait.tool, trait.lineWidth)');
         for (const f of ['js/travaux-annotation.js', 'js/travaux-export-pdf.js']) {
