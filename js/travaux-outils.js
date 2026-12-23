@@ -3042,6 +3042,61 @@
         rayonPoint: 0.65 // un point sans mouvement (le point du i) : rayon = epaisseur x 0,65
     };
 
+    // Les mots au Stylo (23 dec. 2026, #1377). Les traits ecrits de suite et proches forment un mot, que l'outil Selection
+    // prend d'un toucher. Valeurs retenues par Gregoire au Pencil (page d'essai), FIXES : aucun reglage a l'ecran.
+    const MOT_AU_STYLO = {
+        espace: 0.5,     // ecart horizontal permis, en part de la hauteur de reference
+        vertical: 0.8,   // ecart vertical permis, en part de l'ecart horizontal permis
+        pauseMs: 1500,   // pause permise entre la fin d'un trait et le debut du suivant
+        hauteurMin: 36   // plancher de la hauteur de reference, en pixels d'ecran (sans lui, « ou » se coupait)
+    };
+
+    /**
+     * Boite d'une suite de points, dans leurs unites (fractions de page).
+     * @param {Array<{x:number, y:number}>} points
+     * @returns {{x1:number, y1:number, x2:number, y2:number}|null}
+     */
+    function boiteDesPoints(points) {
+        if (!points || !points.length) return null;
+        const b = { x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity };
+        for (const p of points) {
+            b.x1 = Math.min(b.x1, p.x); b.x2 = Math.max(b.x2, p.x);
+            b.y1 = Math.min(b.y1, p.y); b.y2 = Math.max(b.y2, p.y);
+        }
+        return b;
+    }
+
+    /**
+     * Reunit deux boites.
+     * @returns {{x1:number, y1:number, x2:number, y2:number}}
+     */
+    function unirBoites(a, b) {
+        return { x1: Math.min(a.x1, b.x1), y1: Math.min(a.y1, b.y1), x2: Math.max(a.x2, b.x2), y2: Math.max(a.y2, b.y2) };
+    }
+
+    /**
+     * Dit si un trait rejoint le dernier mot ecrit. Fonction pure. Le trait le rejoint si la pause est d'au plus 1,5 s ET
+     * si l'ecart horizontal est d'au plus 50 % de la hauteur de reference (vertical : 80 % de cette limite). La hauteur
+     * de reference est la plus grande entre le mot, le trait et 36 px. Les boites sont en fractions de page (x et y
+     * normalises separement) : la mesure se fait en pixels d'ecran, sur la page affichee de `w` x `h` pixels.
+     * @param {{boite:Object, finMs:number}} mot - Le dernier mot : sa boite et la fin de son dernier trait
+     * @param {{x1:number, y1:number, x2:number, y2:number}} boite - La boite du trait
+     * @param {number} debutMs - Le debut du trait
+     * @param {number} w - Largeur de la page affichee, en pixels d'ecran
+     * @param {number} h - Hauteur de la page affichee, en pixels d'ecran
+     * @returns {boolean}
+     */
+    function traitRejointLeMot(mot, boite, debutMs, w, h) {
+        if (!mot || !mot.boite || !boite || !(w > 0) || !(h > 0)) return false;
+        if (debutMs - mot.finMs > MOT_AU_STYLO.pauseMs) return false;
+        const m = mot.boite;
+        const ecartX = Math.max(0, boite.x1 - m.x2, m.x1 - boite.x2) * w;
+        const ecartY = Math.max(0, boite.y1 - m.y2, m.y1 - boite.y2) * h;
+        const hauteur = Math.max(MOT_AU_STYLO.hauteurMin, (m.y2 - m.y1) * h, (boite.y2 - boite.y1) * h);
+        const limite = MOT_AU_STYLO.espace * hauteur;
+        return ecartX <= limite && ecartY <= limite * MOT_AU_STYLO.vertical;
+    }
+
     /**
      * Dit si un trait se dessine lisse. Seuls les traits traces depuis le 23 dec. 2026 portent `largeurAuTrace` : les
      * traits poses avant gardent leur dessin d'origine (segments droits), a l'ecran comme a l'export.
@@ -5892,6 +5947,10 @@
         traitEstLisse: traitEstLisse,
         calculerTraceLisse: calculerTraceLisse,
         dessinerTraitLisse: dessinerTraitLisse,
+        // Mots au Stylo
+        boiteDesPoints: boiteDesPoints,
+        unirBoites: unirBoites,
+        traitRejointLeMot: traitRejointLeMot,
         // Resolution
         calculerEpaisseurReelle: calculerEpaisseurReelle,
         getEpaisseurReellePixels: getEpaisseurReellePixels,

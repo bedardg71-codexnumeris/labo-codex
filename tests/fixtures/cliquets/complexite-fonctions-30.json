@@ -119,7 +119,7 @@
   "genererBarrePatterns": 32
  },
  "js/travaux-annotation.js": {
-  "onPointerDown": 48,
+  "onPointerDown": 47,
   "onKeyDown": 38,
   "appliquerRedimensionnement": 35,
   "dessinerForme": 36,
