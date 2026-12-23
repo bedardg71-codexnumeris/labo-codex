@@ -49,6 +49,19 @@
 */
 function _etudiants(n) { return n + (n > 1 ? ' étudiant·es' : ' étudiant·e'); }
 
+var MOTS_DOSSIERS_HORS_ARCHIVE = 'Les dossiers d\'orthopédagogie ne sont pas dans l\'archive : ils restent dans Luciole et partent avec ton codex.';
+
+/** #1341 — au moins un dossier de service existe (lecture seule, par le module propriétaire de la clé). */
+function _dossiersDeServiceExistent() {
+    var D = window.DossiersService;
+    if (!D || typeof D.lire !== 'function') return false;
+    var services = (D.lire() || {}).services || {};
+    return Object.keys(services).some(function(id) {
+        var s = services[id];
+        return !!s && Array.isArray(s.dossiers) && s.dossiers.length > 0;
+    });
+}
+
 var MOTS = {
     menu: 'Archiver le trimestre…',
     menuTitre: 'Déposer une copie complète de ce trimestre hors du navigateur',
@@ -61,7 +74,10 @@ var MOTS = {
                 c.copies + ' production' + (c.copies > 1 ? 's' : '') +
                 (c.corbeille ? ' (dont ' + c.corbeille + ' à la corbeille)' : '') +
                 ', environ ' + c.taille + '.\n' +
-                'Rien n\'est retiré de l\'application : le trimestre reste là, clos.';
+                'Rien n\'est retiré de l\'application : le trimestre reste là, clos.' +
+                // #1341 (22 déc. 2026) : les dossiers d'un service vivent hors trimestre (clé globale
+                // `dossiersService`), l'archive ne les emporte pas. Dit seulement s'il en existe. À valider.
+                (c.dossiersDeService ? '\n' + MOTS_DOSSIERS_HORS_ARCHIVE : '');
         },
         bouton: 'Archiver'
     },
@@ -283,7 +299,8 @@ async function archiverTrimestre(trimestre, options) {
                 groupes: _idsGroupes(trimestre).length,
                 copies: Object.keys(ids).length,
                 corbeille: corbeille,
-                taille: window.TailleFichier.dire(taille)
+                taille: window.TailleFichier.dire(taille),
+                dossiersDeService: _dossiersDeServiceExistent()
             }),
             texteConfirmer: MOTS.confirmation.bouton,
             preformate: true

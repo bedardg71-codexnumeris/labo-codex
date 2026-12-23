@@ -164,6 +164,7 @@ function monter(db, options = {}) {
         JSZip
     };
     if (options.dossier) win.showDirectoryPicker = async () => options.dossier;
+    if (options.DossiersService) win.DossiersService = options.DossiersService;   // #1341
     const notifications = {};
     for (const type of ['succes', 'erreur', 'info', 'warning']) notifications[type] = (titre, message) => journal.notifications.push({ type, titre, message });
     monterFichierSortant(win, { document: doc, setTimeout: fauxSetTimeout, URL: FauxURL });
@@ -390,6 +391,32 @@ describe('E1 · (e) rien n\'est écrit dans les données ; refusé hors d\'un tr
             message: 'L\'archive emporte tout le trimestre : 3 étudiant·es, 2 groupes, 4 productions (dont 1 à la corbeille), environ 81,9 Ko.\nRien n\'est retiré de l\'application : le trimestre reste là, clos.',
             bouton: 'Archiver'
         });
+    });
+
+    // #1341 (22 déc. 2026, 1.286) : les dossiers d'un service vivent hors trimestre, l'archive ne les emporte pas.
+    const PHRASE_1341 = 'Les dossiers d\'orthopédagogie ne sont pas dans l\'archive : ils restent dans Luciole et partent avec ton codex.';
+    const service = (dossiers) => ({ lire: () => ({ format: 'dossiers-service', version: 2, services: { C1: { coursId: 'C1', dossiers } } }) });
+
+    it('#1341 · avec au moins un dossier de service, la confirmation dit qu\'ils ne sont pas dans l\'archive', async () => {
+        const banc = await archiver({ confirmer: false, DossiersService: service([{ id: 'DOS_1' }]) });
+        expect(banc.journal.fenetres[0].message).toBe(
+            'L\'archive emporte tout le trimestre : 3 étudiant·es, 2 groupes, 4 productions (dont 1 à la corbeille), environ 81,9 Ko.\n' +
+            'Rien n\'est retiré de l\'application : le trimestre reste là, clos.\n' + PHRASE_1341);
+    });
+
+    it('#1341 · sans dossier de service (module absent, service vide), la phrase ne paraît pas', async () => {
+        for (const DossiersService of [undefined, service([]), { lire: () => ({ services: {} }) }]) {
+            const banc = await archiver({ confirmer: false, DossiersService });
+            expect(banc.journal.fenetres[0].message).not.toContain('orthopédagogie');
+        }
+    });
+
+    it('#1341 · aucune donnée de plus dans l\'archive : avec ou sans dossier de service, le même contenu', async () => {
+        const sans = await lire((await archiver()).blob);
+        const avec = await lire((await archiver({ DossiersService: service([{ id: 'DOS_1', nom: 'Dossier du banc' }]) })).blob);
+        expect(Object.keys(avec.donnees).sort()).toEqual(Object.keys(sans.donnees).sort());
+        expect(avec.donneesTexte).not.toContain('DOS_1');
+        expect(Object.keys(avec.zip.files).sort()).toEqual(Object.keys(sans.zip.files).sort());
     });
 });
 

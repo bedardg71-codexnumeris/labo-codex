@@ -887,7 +887,9 @@ function initialiserPopup() {
     document.addEventListener('keydown', function(event) {
         const modal = document.querySelector('.aide-contextuelle-modal.active');
         if (modal) {
-            if (event.key === 'Escape') { fermerAideContextuelle(); return; }
+            // #1258 : l'aide est la fenêtre du dessus. Elle marque la touche comme prise (`preventDefault`) :
+            // la fenêtre qui porte son « i » (l'aperçu du codex) lit cette marque et reste ouverte.
+            if (event.key === 'Escape') { event.preventDefault(); fermerAideContextuelle(); return; }
             if (event.key === 'Tab') {
                 const focusables = modal.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])');
                 if (focusables.length === 0) return;

@@ -1493,10 +1493,12 @@
      *  - `await db.remove(k)` par clé (couvre localStorage + IDB + memoryCache) ;
      *  - retrait de l'entrée du registre `trimestres` (jamais balayé par le
      *    filtre de clés) + nettoyage des items du global `cours` ;
-     *  - `db.flush()` final (durabilité Option A/B/C).
+     *  - `db.flush()` final (durabilité Option A/B/C) ;
+     *  - #1077 : les fichiers propres au trimestre (magasin `fichiers`) et leurs vignettes
+     *    partent après ses clés ; un fichier qui résiste ne fait pas échouer la suppression.
      *
      * @param {string} id - ID du trimestre à supprimer (ex: 'a2024')
-     * @returns {Promise<Object>} { success, nbCles?, nom?, error? }
+     * @returns {Promise<Object>} { success, nbCles?, nom?, fichiers?: {retires, echecs, nonVerifie}, error? }
      */
     async function supprimerTrimestre(id) {
         const trimestres = obtenirTrimestres();
@@ -1533,9 +1535,23 @@
                 (k === id || k.startsWith(id + '_') || k.includes(id))
             );
 
+            // #1077, #1019 (22 déc. 2026) : les fichiers des productions partent avec le trimestre.
+            // Relevés AVANT le retrait des clés (après, plus rien ne dit lesquels étaient les siens),
+            // retirés APRÈS : un échec en route laisse un fichier de trop, que Réglages › Données ›
+            // Maintenance retrouve, et jamais une fiche sans son fichier. Un id qu'un autre trimestre
+            // ou la démo désigne encore reste (js/fichiers-restes.js, règle partagée avec le codex).
+            const FR = window.FichiersRestes;
+            const releve = (FR && typeof FR.releverPourSuppression === 'function')
+                ? await FR.releverPourSuppression(cibles)
+                : { aRetirer: [], gardes: [], nonVerifie: true };
+
             for (const k of cibles) {
                 await db.remove(k);
             }
+
+            const bilanFichiers = releve.aRetirer.length > 0
+                ? await FR.retirerApresSuppression(releve.aRetirer)
+                : { retires: 0, echecs: [] };
 
             // Retirer l'entrée du registre
             db.setSync('trimestres', trimestres.filter(t => !t || t.id !== id));
@@ -1555,7 +1571,11 @@
                 await db.flush();
             }
 
-            return { success: true, nbCles: cibles.length, nom: trimestre.nom };
+            return {
+                success: true, nbCles: cibles.length, nom: trimestre.nom,
+                // Rien en silence : ce qui est parti, ce qui a résisté, et si le relevé n'a pas pu se faire.
+                fichiers: { retires: bilanFichiers.retires, echecs: bilanFichiers.echecs.length, nonVerifie: releve.nonVerifie === true }
+            };
 
         } catch (error) {
             console.error('[Trimestres] Erreur suppression:', error);
@@ -2055,6 +2075,24 @@
         'Depuis 1.6, sans catégorie d\'observation choisie, hors_copie peut porter des entrées : celles des élèves qui ont une note écrite sur un critère (par_critere, avec notes_ecrites et sans tampon). Les autres listes restent vides.'
     ]);
 
+    // 1.7 (#1074, 1.286, 22 déc. 2026) : ajout additif. Aucun champ retiré.
+    const CHAMPS_AJOUTES_AU_FORMAT_1_7 = Object.freeze([
+        'observations.evaluations[].diagnostique'
+    ]);
+    const NOTES_DU_FORMAT_1_7 = Object.freeze([
+        'observations.evaluations[].diagnostique (1.7) : true = l\'évaluation porte sur un travail diagnostique, que l\'application ne compte dans aucun calcul (note, indices, performance_par_critere) ; false = une production ordinaire ; null = la production n\'existe plus dans le trimestre, on ne peut pas le dire. L\'évaluation part entière dans les trois cas. Avant 1.7, le champ est absent : son absence ne veut pas dire « ordinaire ».'
+    ]);
+
+    /**
+     * #1074 — une évaluation porte-t-elle sur un travail diagnostique ? La règle est celle du module
+     * (`ProductionDiagnostique.estDiagnostique`), pas une recopie. `null` : la production n'est plus là.
+     */
+    function evaluationDiagnostique(evaluation, productions) {
+        const production = (productions || []).find(p => p && p.id === (evaluation && evaluation.productionId));
+        if (!production) return null;
+        return window.ProductionDiagnostique.estDiagnostique(production);
+    }
+
     /**
      * #1249 — le statut d'une copie non recevable, tel qu'il part : « plagiat », « ia », ou `null` (recevable).
      * La règle est celle du registre (`evaluationNonRecevable`, pratique-registre.js), pas une recopie : un
@@ -2221,13 +2259,15 @@
                     //     Les anciens relevés `actionsRLO` restent dans les évaluations, ni lus ni exportés (Q5).
                     //   1.6 (lot B des traces, 1.277, 15 déc. 2026) : `tracesApprentissage.hors_copie[].par_critere` AJOUTÉ (les
                     //     observations et les conversations inscrites sur un critère de grille hors de « Par standards »).
-                    version_format: '1.6',
+                    //   1.7 (#1074, 1.286, 22 déc. 2026) : `observations.evaluations[].diagnostique` AJOUTÉ (true, false, ou
+                    //     null quand la production n'existe plus). Rien d'autre ne change.
+                    version_format: '1.7',
                     // #584 (« à dire dans le fichier lui-même ») et #1074 : ce qu'un lecteur doit savoir pour ne pas
                     // lire une absence comme une mesure. Avant 1.4, les deux repères n'étaient pas exportés : leur
                     // absence d'un fichier ancien ne veut pas dire « aucun repère posé ».
                     champs_retires: CHAMPS_RETIRES_DE_L_EXPORT_ANONYMISE.concat(CHAMPS_RETIRES_AU_FORMAT_1_5),
-                    champs_ajoutes: CHAMPS_AJOUTES_AU_FORMAT_1_4.concat(CHAMPS_AJOUTES_AU_FORMAT_1_5, CHAMPS_AJOUTES_AU_FORMAT_1_6),
-                    notes_format: NOTES_DU_FORMAT_1_4.concat(NOTES_DU_FORMAT_1_5, NOTES_DU_FORMAT_1_6),
+                    champs_ajoutes: CHAMPS_AJOUTES_AU_FORMAT_1_4.concat(CHAMPS_AJOUTES_AU_FORMAT_1_5, CHAMPS_AJOUTES_AU_FORMAT_1_6, CHAMPS_AJOUTES_AU_FORMAT_1_7),
+                    notes_format: NOTES_DU_FORMAT_1_4.concat(NOTES_DU_FORMAT_1_5, NOTES_DU_FORMAT_1_6, NOTES_DU_FORMAT_1_7),
                     date_export: new Date().toISOString(),
                     trimestre: {
                         id: trimestre.id,
@@ -2418,6 +2458,8 @@
                             id_artefact: e.productionId,
                             date_echeance: obtenirDateEcheance(e.productionId, productions),
                             statut_remise: e.statutRemise,
+                            // #1074 (1.7) : le travail diagnostique est marqué, pas retiré (voir NOTES_DU_FORMAT_1_7).
+                            diagnostique: evaluationDiagnostique(e, productions),
                             // ⮕ #542 lot 3, pas 4 (suite) — SANS CE CHAMP, LES NIVEAUX
                             // CI-DESSOUS SONT ILLISIBLES. `criteres` rend des codes
                             // (« M », « Y »…) qui n'ont de sens que dans une échelle

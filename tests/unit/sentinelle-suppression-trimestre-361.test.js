@@ -130,6 +130,66 @@ describe('#361 · supprimerTrimestre (cœur, trimestres.js)', () => {
     });
 });
 
+// #1077, #1019 (22 déc. 2026, 1.286) — les fichiers des productions partent avec le trimestre. Ici, l'ORDRE et
+// ce que la fonction rend, avec une doublure de `FichiersRestes` ; la règle (quels fichiers) est jugée par
+// fichiers-restes-1077.test.js, le geste entier par tests/integration/fichiers-restes-1077.spec.js.
+describe('#1077 · supprimerTrimestre emporte les fichiers du trimestre', () => {
+    let win;
+    let journal;
+
+    function charger(releve, bilan) {
+        journal = [];
+        const base = creerDb();
+        const removeDOrigine = base.remove;
+        base.remove = async (k) => { journal.push('cle:' + k); return removeDOrigine(k); };
+        win = chargerScript('js/trimestres.js', { db: base, obtenirDonneesSelonMode: () => [] });
+        if (releve !== undefined) {
+            win.FichiersRestes = {
+                releverPourSuppression: async (cles) => { journal.push('releve:' + cles.slice().sort().join(',')); return releve; },
+                retirerApresSuppression: async (ids) => { journal.push('fichiers:' + ids.join(',')); return bilan || { retires: ids.length, echecs: [] }; }
+            };
+        }
+    }
+
+    it('le relevé se fait AVANT le retrait des clés, les fichiers partent APRÈS', async () => {
+        charger({ aRetirer: ['FT_A', 'MOD_A'], gardes: ['FT_PARTAGE'], nonVerifie: false });
+        const res = await win.supprimerTrimestre('a2024');
+        expect(journal[0]).toBe('releve:a2024,a2024_evaluationsSauvegardees,a2024_groupeEtudiants,a2024_snapshots_GC123');
+        expect(journal[journal.length - 1]).toBe('fichiers:FT_A,MOD_A');
+        expect(journal.slice(1, -1).every((l) => l.startsWith('cle:'))).toBe(true);
+        expect(journal.slice(1, -1)).toHaveLength(4);
+        expect(res).toMatchObject({ success: true, nbCles: 4, fichiers: { retires: 2, echecs: 0, nonVerifie: false } });
+    });
+
+    it('un fichier qui résiste ne fait pas échouer la suppression, et le résultat le dit', async () => {
+        charger({ aRetirer: ['FT_A', 'FT_B'], gardes: [], nonVerifie: false }, { retires: 1, echecs: ['FT_B'] });
+        const res = await win.supprimerTrimestre('a2024');
+        expect(res.success).toBe(true);
+        expect(res.fichiers).toEqual({ retires: 1, echecs: 1, nonVerifie: false });
+        expect(stores.get('trimestres').map(t => t.id)).toEqual(['h2026']);
+    });
+
+    it('aucun fichier à retirer : le retrait n\'est pas appelé', async () => {
+        charger({ aRetirer: [], gardes: [], nonVerifie: false });
+        const res = await win.supprimerTrimestre('a2024');
+        expect(journal.some((l) => l.startsWith('fichiers:'))).toBe(false);
+        expect(res.fichiers).toEqual({ retires: 0, echecs: 0, nonVerifie: false });
+    });
+
+    it('module absent ou relevé impossible : la suppression se fait, aucun fichier ne part, et le résultat le dit', async () => {
+        charger(undefined);
+        expect((await win.supprimerTrimestre('a2024')).fichiers).toEqual({ retires: 0, echecs: 0, nonVerifie: true });
+        charger({ aRetirer: [], gardes: [], nonVerifie: true });
+        expect((await win.supprimerTrimestre('a2024')).fichiers).toEqual({ retires: 0, echecs: 0, nonVerifie: true });
+    });
+
+    it('garde anti-actif : ni relevé, ni fichier retiré', async () => {
+        charger({ aRetirer: ['FT_X'], gardes: [], nonVerifie: false });
+        await win.supprimerTrimestre('h2026');
+        expect(journal).toEqual([]);
+    });
+});
+
 describe('#361 · confirmerSuppressionTrimestre (parcours UI, trimestre-v2-liste.js)', () => {
     let win;
     let alertes;
@@ -239,6 +299,32 @@ describe('#361 · confirmerSuppressionTrimestre (parcours UI, trimestre-v2-liste
         expect(saisies[0].texteConfirmer).toBe('Supprimer');
         expect(alertes).toContain('Trimestre « Automne 2024 » supprimé (4 clés de données effacées).');
         expect(alertes.join(' ')).toMatch(/supprimé/i);
+    });
+
+    // #1077 (22 déc. 2026) : le message final dit ce qui est resté. Rien en silence.
+    async function supprimerAvec(fichiers) {
+        supprimerTrimestreMock.mockImplementation(async () => ({ success: true, nbCles: 4, nom: 'Automne 2024', fichiers }));
+        win.FichiersRestes = { direLesEchecs: (n) => 'ECHECS(' + n + ')' };
+        reponses.confirm = [true];
+        reponses.prompt = ['Automne 2024'];
+        await win.confirmerSuppressionTrimestre('a2024');
+        await new Promise(r => setTimeout(r, 0));
+        return alertes;
+    }
+
+    it('#1077 · tous les fichiers partis : le message d\'avant, sans plus', async () => {
+        expect(await supprimerAvec({ retires: 12, echecs: 0, nonVerifie: false })).toEqual(['Trimestre « Automne 2024 » supprimé (4 clés de données effacées).']);
+    });
+
+    it('#1077 · un fichier a résisté : le message le dit, et où le retrouver', async () => {
+        expect(await supprimerAvec({ retires: 11, echecs: 1, nonVerifie: false })).toEqual(['Trimestre « Automne 2024 » supprimé (4 clés de données effacées). ECHECS(1)']);
+    });
+
+    it('#1077 · le relevé n\'a pas pu se faire : le message dit que les fichiers sont restés', async () => {
+        const dit = await supprimerAvec({ retires: 0, echecs: 0, nonVerifie: true });
+        expect(dit).toHaveLength(1);
+        expect(dit[0]).toContain('Les fichiers de ses productions n’ont pas pu être vérifiés : ils sont restés dans ce navigateur.');
+        expect(dit[0]).toContain('« Fichiers restés d’un trimestre supprimé »');
     });
 
     for (const [cas, avecCodex] of [['codex à part non écrit (Annuler ou échec)', true], ['module du codex absent', false]]) {

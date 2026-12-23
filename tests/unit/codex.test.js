@@ -294,7 +294,7 @@ describe('codex.js — tout appelant de la génération passe l\'avertissement (
         expect(appels).toEqual([
             'codex.js : resultat = await genererCodex({ suivreTentative: true, confirmerCopiesManquantes: avertissement.confirmer });',
             // 24 oct. 2026 : le codex à part passe aussi les mots de son aperçu.
-            'codex.js : resultat = await genererCodex({ suivreTentative: true, confirmerCopiesManquantes: avertissement.confirmer, nom: _nomDuCodexAPart(), motsApercu: MOTS_APERCU_CODEX_A_PART });'
+            'codex.js : resultat = await genererCodex({ suivreTentative: true, confirmerCopiesManquantes: avertissement.confirmer, nom: _nomDuCodexAPart(), nomHabituel: _nomHabituelDuCodex(), motsApercu: MOTS_APERCU_CODEX_A_PART });'   // #1020 (22 déc. 2026) : le manifeste porte le nom habituel
         ]);
     });
 

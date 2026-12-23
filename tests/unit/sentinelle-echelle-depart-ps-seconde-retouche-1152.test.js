@@ -67,7 +67,7 @@ describe('#1152 · 1 — l\'export anonymisé compte les copies PS', () => {
         const fichier = await exporter();
         const [ligne] = fichier.calculs.performance_par_critere;
         expect(ligne.structure).toEqual({ nb_evaluations: 2, nb_PS: 1, nb_I: 0, nb_D: 0, nb_M: 1, nb_E: 0, taux_maitrise: 0.5 });
-        expect(fichier.meta.version_format).toBe('1.6');   // ↻ 1.6 = lot B des traces, 1.277 (15 déc. 2026) : hors_copie[].par_critere, ajout additif   // ↻ 1.5 = lot A de la 1.275 (14 déc. 2026) : tracesApprentissage remplace profilsRLO // 1.3 = #1152 (nb_PS) ; 1.4 = lot du 6 déc. 2026 (#1249, #1074, #1061, #584)
+        expect(fichier.meta.version_format).toBe('1.7');   // ↻ 1.7 = #1074, 1.286 (22 déc. 2026) : evaluations[].diagnostique, ajout additif · ↻ 1.6 = lot B des traces, 1.277 (15 déc. 2026) : hors_copie[].par_critere, ajout additif   // ↻ 1.5 = lot A de la 1.275 (14 déc. 2026) : tracesApprentissage remplace profilsRLO // 1.3 = #1152 (nb_PS) ; 1.4 = lot du 6 déc. 2026 (#1249, #1074, #1061, #584)
     });
 });
 

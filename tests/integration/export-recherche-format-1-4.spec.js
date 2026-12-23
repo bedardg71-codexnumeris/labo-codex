@@ -67,7 +67,7 @@ test('démo — « Générer l\'export anonymisé » : le format 1.4, par le vra
 
     // 14 déc. 2026 (PR 139, lot A « Traces d'apprentissage ») : le format passe à 1.5, `profilsRLO` retiré.
     // ↻ 1.6 = lot B des traces, 1.277 (15 déc. 2026) : `hors_copie[].par_critere`, ajout additif (les sentinelles Vitest le disent déjà).
-    expect(fichier.meta.version_format).toBe('1.6');
+    expect(fichier.meta.version_format).toBe('1.7');   // ↻ 1.7 = #1074, 1.286 (22 déc. 2026) : evaluations[].diagnostique, ajout additif
     expect(fichier).not.toHaveProperty('profilsRLO');
     // Décision du 8 déc. 2026 (point 3) : le fichier dit de recalculer les captures avant d'exporter (geste 2 du rapport).
     expect(texte).toContain('« Recalculer les captures »');

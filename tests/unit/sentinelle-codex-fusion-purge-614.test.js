@@ -274,7 +274,11 @@ describe('#614 · sentinelle statique — ce que le fichier doit continuer de di
         const corps = codeSeul.slice(i, j);
         // #1014 (2 oct. 2026) : la liste vit dans une constante du module, que le codex emploie aussi
         // pour emporter et rendre les fichiers. Le recensement la lit ; la constante nomme les trois.
-        expect(corps).toMatch(/LISTES_DE_FICHIERS\.some\(/);
+        // #1077 (22 déc. 2026) : la lecture des listes est extraite (`_idsReferencesParLesListes`), partagée
+        // avec la suppression d'un trimestre et la recherche des fichiers restés. Le recensement l'appelle.
+        expect(corps).toMatch(/_idsReferencesParLesListes\(donnees\)/);
+        const iRegle = codeSeul.indexOf('function _idsReferencesParLesListes');
+        expect(codeSeul.slice(iRegle, codeSeul.indexOf('\n}', iRegle))).toMatch(/LISTES_DE_FICHIERS\.some\(/);
         const constante = codeSeul.match(/const LISTES_DE_FICHIERS = \[([^\]]*)\];/);
         expect(constante, 'la constante des listes de fichiers existe').not.toBeNull();
         expect(constante[1]).toMatch(/'fichiersTravaux'/);

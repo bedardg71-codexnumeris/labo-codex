@@ -345,7 +345,17 @@ async function confirmerSuppressionTrimestre(id) {
 
     supprimerTrimestre(id).then(function(result) {
         if (result.success) {
-            notifications.succes(`Trimestre « ${trimestre.nom} » supprimé (${result.nbCles} clés de données effacées).`);
+            // #1077 : le message dit ce qui est resté. Un fichier qui résiste, ou un relevé qui n'a
+            // pas pu se faire, n'est jamais tu ; Maintenance les retrouve.
+            const f = result.fichiers || { retires: 0, echecs: 0, nonVerifie: false };
+            const fait = `Trimestre « ${trimestre.nom} » supprimé (${result.nbCles} clés de données effacées).`;
+            if (f.echecs > 0) {
+                notifications.warning(fait, window.FichiersRestes.direLesEchecs(f.echecs));
+            } else if (f.nonVerifie) {
+                notifications.warning(fait, 'Les fichiers de ses productions n’ont pas pu être vérifiés : ils sont restés dans ce navigateur. Réglages › Données › Maintenance › « Fichiers restés d’un trimestre supprimé » les retrouve.');
+            } else {
+                notifications.succes(fait);
+            }
             rafraichirBibliothequeTrimestres();
         } else {
             notifications.erreur(`Erreur : ${result.error}`);

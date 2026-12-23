@@ -13,6 +13,9 @@
  */
 import { describe, it, expect } from 'vitest';
 import { monter, storeBase } from './_helpers/bac-suivi.js';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const DA = { ALICE: '2000001', BOREAL: '2000002', CHLOE: '2000003', AUTRE_GROUPE: '2000009' };
 const SEMEURS = { PROGRAMME: 'PROGRAMME-SEME-300.A0', COURS_ULTERIEUR: 'COURS-ULTERIEUR-SEME-601-102', NOTE_ULTERIEURE: 77.31 };
@@ -317,10 +320,63 @@ describe('#584 — les deux repères partent avec chaque échelle', () => {
     });
 });
 
+describe('#1074 (1.7) — l\'export marque les travaux diagnostiques, sans rien retirer', () => {
+    const evaluationDe17 = (sortie, da, production) => sortie.fichier.observations.evaluations
+        .find((e) => sortie.da(e.id_etudiant) === da && e.id_artefact === production);
+
+    function storeAvecDiagnostique() {
+        const store = storeDuBanc();
+        store.test_productions.push({ id: 'P_DIAG', titre: 'Portrait de départ', type: 'artefact-portfolio', coursId: 'GC1', diagnostique: true });
+        store.test_evaluationsSauvegardees.push(
+            copie(DA.CHLOE, 'P_DIAG', ['D', 'D'], { noteFinale: 70, niveauFinal: 'D' }),
+            copie(DA.CHLOE, 'P_DISPARUE', ['M', 'M'], { noteFinale: 80, niveauFinal: 'M' }));
+        return store;
+    }
+
+    it('true sur un travail diagnostique, false sur une production ordinaire, null quand la production n\'existe plus', async () => {
+        const sortie = await exporter(storeAvecDiagnostique());
+        expect(evaluationDe17(sortie, DA.CHLOE, 'P_DIAG').diagnostique).toBe(true);
+        expect(evaluationDe17(sortie, DA.CHLOE, 'P1').diagnostique).toBe(false);
+        expect(evaluationDe17(sortie, DA.ALICE, 'P2').diagnostique).toBe(false);   // non recevable : le champ est indépendant
+        expect(evaluationDe17(sortie, DA.CHLOE, 'P_DISPARUE').diagnostique).toBeNull();
+    });
+
+    it('l\'évaluation diagnostique part entière : ses niveaux et sa note restent', async () => {
+        const sortie = await exporter(storeAvecDiagnostique());
+        expect(evaluationDe17(sortie, DA.CHLOE, 'P_DIAG')).toMatchObject({ non_recevable: null, criteres: { structure: 'D', rigueur: 'D' }, note_finale: 70, niveau_final: 'D' });
+    });
+
+    it('chaque évaluation porte le champ, et il ne vaut jamais autre chose que true, false ou null', async () => {
+        const sortie = await exporter(storeAvecDiagnostique());
+        for (const e of sortie.fichier.observations.evaluations) {
+            expect(Object.prototype.hasOwnProperty.call(e, 'diagnostique')).toBe(true);
+            expect([true, false, null]).toContain(e.diagnostique);
+        }
+    });
+
+    it('le fichier le dit : `champs_ajoutes` et `notes_format` nomment le champ ; rien d\'autre ne change', async () => {
+        const avec = await exporter(storeAvecDiagnostique());
+        expect(avec.fichier.meta.version_format).toBe('1.7');
+        expect(avec.fichier.meta.champs_ajoutes).toContain('observations.evaluations[].diagnostique');
+        expect(avec.fichier.meta.notes_format.join('\n')).toContain('observations.evaluations[].diagnostique (1.7)');
+        // Rien d'autre : hors `diagnostique`, une évaluation porte les clés d'avant.
+        const cles = Object.keys(evaluationDe17(avec, DA.ALICE, 'P1')).filter((k) => k !== 'diagnostique');
+        expect(cles).toEqual(['id_etudiant', 'id_artefact', 'date_echeance', 'statut_remise', 'echelle_id', 'non_recevable', 'criteres', 'note_finale', 'niveau_final', 'reprise_de', 'jeton_delai', 'jeton_reprise']);
+    });
+
+    it('la règle est lue chez `ProductionDiagnostique`, pas recopiée', () => {
+        const source = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'js', 'trimestres.js'), 'utf8');
+        const i = source.indexOf('function evaluationDiagnostique(');
+        const corps = source.slice(i, source.indexOf('\n    }\n', i));
+        expect(corps).toContain('window.ProductionDiagnostique.estDiagnostique(production)');
+        expect(corps).not.toMatch(/\.diagnostique\b/);
+    });
+});
+
 describe('le format : 1.4, et un lecteur du format 1.3 ne casse pas', () => {
     it('`version_format` vaut 1.6 (↻ lot A de la 1.275 : 1.5 ; lot B, 1.277 : 1.6) et le fichier nomme encore ce que 1.4 ajoute', async () => {
         const { fichier } = await exporter();
-        expect(fichier.meta.version_format).toBe('1.6');   // ↻ 1.6 = lot B des traces, 1.277 (15 déc. 2026) : hors_copie[].par_critere, ajout additif
+        expect(fichier.meta.version_format).toBe('1.7');   // ↻ 1.7 = #1074, 1.286 (22 déc. 2026) : evaluations[].diagnostique, ajout additif · ↻ 1.6 = lot B des traces, 1.277 (15 déc. 2026) : hors_copie[].par_critere, ajout additif
         expect(fichier.meta.champs_ajoutes).toEqual(expect.arrayContaining([
             'contexte.echelles[].seuil_minimal_reussite', 'contexte.echelles[].seuil_maitrise',
             'observations.evaluations[].non_recevable', 'calculs.snapshots_hebdomadaires[].contexte_capture']));
