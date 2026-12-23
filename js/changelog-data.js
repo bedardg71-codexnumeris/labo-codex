@@ -21,6 +21,23 @@
 
     var CHANGELOG = [
         {
+            // 1.286 (23 déc. 2026 : demandes n° 212 et 213, réunies à l'assemblage du 23 déc., Toronto)
+            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.286.0 », à valider par Grégoire.
+            version: '1.286',
+            couleur: 'vert',
+            titre: 'Ce qui part et ce qui reste à la fin d’un trimestre',
+            items: [
+                'Supprimer un trimestre retire maintenant aussi les fichiers de ses productions. Ceux qu’une suppression passée a laissés se cherchent dans Réglages › Données › Maintenance&nbsp;; rien n’est retiré sans ton accord.',
+                'Dépistage&nbsp;: chaque trimestre a maintenant sa propre grille. En choisir une dans un trimestre ne change plus celle des autres.',
+                'Grilles et échelles&nbsp;: «&nbsp;Retirer de ce trimestre&nbsp;» en garde toujours un exemplaire dans ta bibliothèque. Tu peux donc la ramener plus tard.',
+                'Codex&nbsp;: si tu rouvres le codex mis à part avant une suppression, tes mises à jour suivantes reprennent le nom habituel de ton codex et le fichier mis à part reste intact.',
+                'Archives&nbsp;: si tu tiens des dossiers dans un service d’aide, la fenêtre «&nbsp;Archiver le trimestre&nbsp;» rappelle qu’ils restent dans Luciole.',
+                'Profil&nbsp;: quand un·e étudiant·e n’a rien remis, Luciole décrit la situation sans donner de conseil.',
+                'Export pour la recherche&nbsp;: les évaluations diagnostiques y sont maintenant indiquées.',
+                'Corrections&nbsp;: dans «&nbsp;Exporter et archiver&nbsp;», le cadenas correspond à l’évaluation qui part à l’export. La touche Échap ne ferme plus que la fenêtre du dessus.'
+            ]
+        },
+        {
             // 1.285 (22 déc. 2026 : demandes n° 203 à 210, réunies à l'assemblage du 22 déc., Toronto)
             // Ligne 6 (PR 203) validée par Grégoire le 22 déc. 2026 à 8 h 57 (Toronto). Titre et autres lignes proposés par le fil « Assembler la version 1.285.0 », validés par Grégoire le même jour à 15 h 02.
             version: '1.285',
