@@ -56,9 +56,9 @@
     const DS = () => window.DossiersService;
     const parDate = (a, b) => String(a.date || '').localeCompare(String(b.date || '')) || String(a.horodatage || '').localeCompare(String(b.horodatage || ''));
 
-    /** Les observations d'un épisode relu, toutes : dans ses séances (par intervention ou non) et sans séance. */
+    /** Les observations d'un épisode relu qui COMPTENT : dans ses séances non retirées (par intervention ou non) et sans séance. */
     function observationsDeLEpisode(e) {
-        const seances = e.interventions.reduce((t, x) => t.concat(x.seances), []).concat(e.seancesSansIntervention);
+        const seances = e.interventions.reduce((t, x) => t.concat(x.seances), []).concat(e.seancesSansIntervention).filter((s) => !s.retiree);
         return seances.reduce((t, s) => t.concat(s.observations), []).concat(e.observationsSansSeance);
     }
 
@@ -79,13 +79,13 @@
         const IC = window.InscriptionsCibles;
         const nomsInterventions = new Map(e.interventions.map((x) => [x.intervention.id, x.intervention.nom]));
         // L'ordre d'inscription départage deux séances du même jour.
-        const seances = ((e.episode.seances) || []).filter((s) => s && s.id).map((s, rang) => ({ s, rang }))
+        const seances = DS().seancesActivesDeLEpisode(e.episode).map((s, rang) => ({ s, rang }))
             .sort((a, b) => parDate(a.s, b.s) || a.rang - b.rang).map((x) => x.s)
             .map((s) => ({ date: s.date, description: s.description, intervention: nomsInterventions.get(s.interventionId) || '' }));
         const interventions = e.interventions.map((x) => x.intervention).slice().sort((a, b) => parDate({ date: a.debut, horodatage: a.horodatage }, { date: b.debut, horodatage: b.horodatage }))
             .map((i) => ({
                 nom: i.nom, besoins: DS().besoinsDeLIntervention(range, i).map((c) => String(c.etiquette || '')), precision: String(i.besoin || ''),
-                debut: i.debut, fin: i.fin || null, seances: (e.interventions.find((x) => x.intervention.id === i.id) || { seances: [] }).seances.length
+                debut: i.debut, fin: i.fin || null, seances: (e.interventions.find((x) => x.intervention.id === i.id) || { seances: [] }).seances.filter((s) => !s.retiree).length
             }));
         const observations = observationsDeLEpisode(e).filter((o) => o && o.inscription && !o.annulation);
         const niveaux = DS().processusDe(range).map((cible) => {
@@ -111,10 +111,12 @@
      * tableur, il se range en tableaux. Pure. Une partie sans rangée ne paraît pas.
      * @param {object} bilan - rendu par `calculer`
      * @param {{nom:string, nomService?:string, date?:function(string):string, besoin?:string, besoins?:string}} o
-     *   `nom` : le nom à l'écran (anonymisé au besoin) ; `date` : une date AAAA-MM-JJ en lettres ; `besoin`, `besoins` : les mots du type.
+     *   `nom` : le nom à l'écran (anonymisé au besoin) ; `date` : une date AAAA-MM-JJ en lettres ; `besoin`, `besoins` : les mots du type ;
+     *   `texte` : un texte libre tel qu'il se montre (1.290, lot A : filtré en mode anonymisé).
      */
     function enTexte(bilan, o) {
         const q = o || {};
+        const libre = (t) => (typeof q.texte === 'function' ? q.texte(t) : t);
         const date = (d) => (d ? (typeof q.date === 'function' ? q.date(d) : String(d)) : '');
         const besoin = q.besoin || 'Besoin';
         const besoins = q.besoins || 'Besoins';
@@ -126,11 +128,11 @@
         tete.push(MOTS.seances + '\t' + bilan.seances.length);
         const bloc = (titre, colonnes, lignes) => (lignes.length ? [titre, colonnes.map(cellule).join('\t')].concat(lignes.map((l) => l.map(cellule).join('\t'))).join('\n') : null);
         const blocs = [
-            bloc(MOTS.seances, [MOTS.colDate, MOTS.colFait, MOTS.colIntervention], bilan.seances.map((s) => [date(s.date), s.description, s.intervention])),
+            bloc(MOTS.seances, [MOTS.colDate, MOTS.colFait, MOTS.colIntervention], bilan.seances.map((s) => [date(s.date), libre(s.description), libre(s.intervention)])),
             bloc(MOTS.interventions, [MOTS.colIntervention, besoins, MOTS.colPrecision, MOTS.colDebut, MOTS.colFin, MOTS.seances],
-                bilan.interventions.map((i) => [i.nom, i.besoins.join(', '), i.precision, date(i.debut), date(i.fin), i.seances])),
+                bilan.interventions.map((i) => [libre(i.nom), i.besoins.join(', '), libre(i.precision), date(i.debut), date(i.fin), i.seances])),
             bloc(MOTS.titreNiveaux, [besoin, MOTS.colNiveau, MOTS.colDate], bilan.niveaux.map((n) => [n.besoin, n.niveau === null ? MOTS.aucunNiveau : n.niveau, date(n.date)])),
-            bloc(MOTS.remarques, [MOTS.colDate, besoin, MOTS.colRemarque], bilan.remarques.map((r) => [date(r.date), r.besoin, r.texte]))
+            bloc(MOTS.remarques, [MOTS.colDate, besoin, MOTS.colRemarque], bilan.remarques.map((r) => [date(r.date), r.besoin, libre(r.texte)]))
         ].filter(Boolean);
         return [tete.join('\n')].concat(blocs).join('\n\n') + '\n';
     }

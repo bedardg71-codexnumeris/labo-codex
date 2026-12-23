@@ -8,6 +8,7 @@
  *
  * `construire(service, range, options)` rend le HTML ; options :
  *   nom(dossier)   → le nom à l'écran (la vue gère l'anonymisation)
+ *   texte(t)       → un texte libre de l'intervenant·e tel qu'il se montre (1.290, lot A : filtré en mode anonymisé)
  *   esc(t)         → l'échappement de la vue
  *   decalage       → la semaine affichée, en semaines depuis la semaine en cours
  *   aujourdhui     → Date (pour les tests)
@@ -50,11 +51,11 @@
     const dateLongue = (d) => `${majuscule(JOURS[d.getDay()])} ${jourDuMois(d)} ${MOIS[d.getMonth()]}`;
     const dateCourte = (d) => `${jourDuMois(d)} ${MOIS[d.getMonth()]}`;
 
-    /** Toutes les séances du service, chacune avec son dossier : [{ seance, dossier }], par date. */
+    /** Toutes les séances du service QUI COMPTENT (sans les retirées, 1.290, lot A), chacune avec son dossier : [{ seance, dossier }], par date. */
     function seancesDuService(range) {
         const DS = window.DossiersService;
         const rendu = [];
-        (range.dossiers || []).forEach((dossier) => DS.seancesDuDossier(dossier).forEach((x) => rendu.push({ seance: x.seance, dossier })));
+        (range.dossiers || []).forEach((dossier) => DS.seancesActives(dossier).forEach((x) => rendu.push({ seance: x.seance, dossier })));
         return rendu.sort((a, b) => String(a.seance.date).localeCompare(String(b.seance.date)));
     }
 
@@ -103,7 +104,7 @@
         const tete = `<h3 class="auj-bloc-titre" id="ortho-auj-b1">Aujourd’hui</h3><div class="auj-date">${o.esc(dateLongue(aujourdhui))}</div>`;
         const duJour = seances.filter((x) => x.seance.date === isoAuj);
         if (duJour.length) {
-            return tete + `<ul class="auj-liste">${duJour.map((x) => ligne(o, o.nom(x.dossier), x.seance.description || 'Séance inscrite', 'Voir le dossier', x.dossier.id)).join('')}</ul>`;
+            return tete + `<ul class="auj-liste">${duJour.map((x) => ligne(o, o.nom(x.dossier), o.texte(x.seance.description) || 'Séance inscrite', 'Voir le dossier', x.dossier.id)).join('')}</ul>`;
         }
         const derniere = seances.filter((x) => x.seance.date <= isoAuj).pop();
         if (!derniere) return tete + '<p class="auj-attenue">Aucune séance inscrite pour l’instant.</p>';
@@ -121,7 +122,7 @@
             if (x.intervention.fin) return;
             if (o.trimestreId && x.episode !== episodeCourant(dossier, o.trimestreId)) return;   // centre d'aide : celles de ce trimestre
             const d = dateDe(x.intervention.debut);
-            items.push({ dossier, titre: x.intervention.nom || 'Intervention', sous: `${o.nom(dossier)} · en cours${d ? ' depuis le ' + dateCourte(d) : ''}` });
+            items.push({ dossier, titre: o.texte(x.intervention.nom) || 'Intervention', sous: `${o.nom(dossier)} · en cours${d ? ' depuis le ' + dateCourte(d) : ''}` });
         }));
         if (!items.length) return tete + '<p class="auj-attenue">Aucune intervention en cours.</p>';
         return tete + `<ul class="auj-liste">${items.slice(0, MAX_LIGNES).map((it) => ligne(o, it.titre, it.sous, 'Voir le dossier', it.dossier.id)).join('')}</ul>`
@@ -135,7 +136,7 @@
         const isoLimite = iso(limite);
         const items = [];
         suivis(range, o.trimestreId).forEach((dossier) => {
-            const derniere = DS.seancesDuDossier(dossier).map((x) => String(x.seance.date || '')).sort().pop() || '';
+            const derniere = DS.seancesActives(dossier).map((x) => String(x.seance.date || '')).sort().pop() || '';
             if (!derniere) items.push({ dossier, sous: 'Aucune séance depuis l’ouverture du dossier', cle: '' });
             else if (derniere < isoLimite) {
                 const d = dateDe(derniere);
@@ -159,7 +160,7 @@
     }
 
     function construire(service, range, options) {
-        const o = Object.assign({ esc: (t) => String(t), nom: () => '', decalage: 0 }, options || {});
+        const o = Object.assign({ esc: (t) => String(t), nom: () => '', texte: (t) => String(t == null ? '' : t), decalage: 0 }, options || {});
         const aujourdhui = o.aujourdhui || new Date();
         const seances = seancesDuService(range);
         return `<div class="auj ortho-accueil">

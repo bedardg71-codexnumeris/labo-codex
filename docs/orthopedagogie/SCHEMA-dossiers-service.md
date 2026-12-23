@@ -169,6 +169,8 @@ fusion qu'aucun geste ne saurait défaire. Changer la casse seule est permis.
 | `description` | texte (2 000 au plus) | Obligatoire. |
 | `interventionId` | texte ou `null` | **Facultatif.** `null` : aucune intervention (le départ, et le choix d'office). Sinon l'identité d'une intervention **du même épisode**. Posé à l'inscription, ou après coup (`rattacherSeance`), qui ne change que ce champ de cette séance. |
 | `horodatage` | texte ISO | Le moment de l'écriture (départage deux séances du même jour). |
+| `modifieeLe` | texte ISO | **Facultatif** (1.290, lot A). Posé par `corrigerSeance` ; absent d'une séance jamais corrigée. |
+| `retrait` | `{ horodatage }` | **Facultatif** (1.290, lot A). Posé par `retirerSeance`, enlevé par `reprendreSeance`. Absent : la séance compte. |
 
 ### Observation
 
@@ -300,7 +302,7 @@ qui en change.
 |---|---|---|
 | **Codex, enregistrer** | Le fichier emporte toutes les clés, celle-ci comprise (hors `_codex_…`). | `js/codex.js`, `genererCodex` (collecte de `db.keys()`) |
 | **Codex, ouvrir** | La clé du fichier **remplace** celle de l'appareil, en entier. Un fichier qui ne la porte pas laisse celle de l'appareil (constat général, déjà inscrit : #1313). | `chargerCodex` |
-| **Codex, fusionner** | La valeur est un objet, pas une liste à `id` : la fusion la traite **d'un bloc**. Absente ici : elle vient. Différente des deux côtés : un conflit pour la clé entière, « ici » ou « l'autre » (sans choix : ici). Deux appareils qui ont chacun ajouté un dossier ne se fusionnent donc pas dossier par dossier. | `_analyserFusion`, `_valeurApresFusion` |
+| **Codex, fusionner** | **Depuis la 1.290 (lot B, 23 déc. 2026) : dossier par dossier.** `DossiersService.fusionner(ici, autre, choix)` (fonction pure) réunit les deux stocks par `id`, étage par étage ; `codex.js` l'appelle sur la valeur lue dans la file. Voir § 11. Avant : d'un bloc, « ici » ou « l'autre », et le dossier ajouté sur l'autre appareil se perdait. | `_poserLesDossiers`, `_valeurDesDossiers` (`js/codex.js`) |
 | **Réserve (archives)** | **Ne l'emporte pas** : la Réserve travaille par trimestre et par groupe-cours. Décision de Grégoire pour ce lot ; le chemin vers la Réserve est inscrit au BACKLOG. | `js/reserve.js`, `CLES_GLOBALES_INCLUSES` |
 | **`supprimerTrimestre`** | **Ne l'atteint pas** : son filtre ne prend que les clés qui portent l'identifiant du trimestre. Les dossiers restent. La liste d'élèves du service dans ce trimestre, elle, part avec lui : les dossiers ouverts restent listés, il n'y a simplement plus d'« élèves sans dossier » venus de ce trimestre. | `js/trimestres.js`, `supprimerTrimestre` |
 | **Correction d'un DA** | Une famille de `CorrectionDA.FAMILLES` (`dossiersService`, globale) : l'**attribut `da`** du dossier suit, dans tous les services. Ni l'identité du dossier, ni une séance, ni une observation ne sont touchées. Un dossier qui porte déjà le nouveau DA refuse la correction, comme les autres clés globales. | `js/correction-da.js` ; `DossiersService.corrigerDA` |
@@ -385,3 +387,75 @@ la première rencontre inscrite. Le code de la 1.273 relit et réécrit le stock
 
 **Ce qui voyage** : comme le reste de la clé (§ 5). ⚠ Le `nom` est écrit en clair, comme le nom d'un dossier.
 
+## 10. Corriger un dossier (1.290, lot A, 23 déc. 2026)
+
+Décision de Grégoire (22 déc. 2026, 21 h 53) : **une séance se corrige sur place ; une séance retirée reste au dossier,
+barrée, et peut être reprise.** L'ancien texte n'est pas gardé.
+
+**Deux champs neufs, FACULTATIFS, sur la séance : `modifieeLe` et `retrait`. La version reste 2**, comme pour le lot 4 et
+le centre d'aide. ⚠ **Une version de Luciole d'avant la 1.290 garde ces champs** (elle relit et réécrit le stock entier)
+**mais COMPTE une séance retirée** : elle ne connaît pas `retrait`. C'est assumé : le cas demande deux appareils dont un
+n'est pas à jour, et rien n'y est perdu ; la séance redevient « retirée » dès que l'appareil est à jour.
+
+- **Corriger** (`corrigerSeance`) : la date, la description et l'intervention changent ; `id` et `horodatage` restent.
+  La date reste dans son épisode : pas avant son début, pas après sa fin (une séance ne change pas d'épisode). **Les
+  observations et les relevés rattachés (`seanceId`) portent la date de la séance : ils la suivent, dans la même
+  écriture.** Le « dernier niveau » d'un processus peut donc changer.
+- **Retirer, reprendre** (`retirerSeance`, `reprendreSeance`) : seul `retrait` bouge. **Une séance retirée ne compte
+  plus, ni ses observations, ni ses relevés**, sans qu'aucun d'eux soit réécrit : ils se lisent barrés avec elle et
+  reviennent avec elle.
+- **Un seul lecteur des séances qui comptent** : `seancesActives(dossier)` et `seancesActivesDeLEpisode(episode)`. La
+  liste des dossiers, la dernière séance d'un épisode (fermeture, calage), le dernier niveau (`relireDossier`), les deux
+  bilans, l'accueil et le menu « Séance » d'un relevé passent par lui. Le dossier seul montre la séance barrée
+  (`relireDossier` la rend avec `retiree: true`). `codesInscrits` voit toujours ses observations : un niveau inscrit ne
+  disparaît pas de l'échelle.
+- **Un épisode fermé reste en lecture** : on le rouvre pour corriger, retirer ou reprendre (`EPISODE_EN_LECTURE`).
+- **Le besoin d'une intervention** (`corrigerBesoinIntervention`) : `besoin` et `besoinsIds`, avec les refus de l'ajout.
+- **Retirer un processus** (`retirerProcessus`) : seulement s'il n'a jamais servi (aucune observation, annulée ou non ;
+  aucune intervention ni rencontre ponctuelle qui le nomme). Sinon : refusé, avec le compte. C'est le seul geste du
+  magasin qui efface, et il n'efface qu'un processus vide.
+- **Le mode anonymisé** : `masqueDesNoms(service, …)` filtre un texte libre À L'AFFICHAGE (description de séance,
+  remarque d'observation et de relevé, nom et besoin d'une intervention). Il part des noms et des prénoms des DOSSIERS du
+  service et des rencontres nommées, pas de la liste du trimestre actif. **Rien de filtré ne s'écrit** : la vue ferme
+  « Corriger » dans ce mode. Limite, dite à l'écran : un surnom ou le nom d'un proche reste lisible.
+
+## 11. Réunir deux stocks, un service sans fiche (1.290, lot B, 23 déc. 2026)
+
+**Version inchangée (2). Aucun champ neuf.** Banc : `tests/unit/dossiers-d-aide-lot-b-reunir-2026-12-23.test.js`.
+
+**La fusion de deux codex** (`DossiersService.fusionner`, pure) :
+
+- un service (`coursId`) seulement dans l'autre codex vient en entier ;
+- dossiers, épisodes, interventions, séances, observations, relevés, rencontres ponctuelles, processus, échelles, codes,
+  cours des élèves : **union par `id`**. Rien de ce qui n'existe que d'un côté ne se perd ;
+- un **retrait** de séance, l'**annulation** d'un relevé ou d'une rencontre d'un côté l'emportent, sans question
+  (l'annulation d'une observation est une entrée de plus : elle vient par l'union) ;
+- un même élément écrit différemment des deux côtés devient une **différence de son dossier** (`D|coursId|dossierId`) ou
+  des **réglages de son service** (`S|coursId` : échelle, processus, codes, seuil, cours des élèves). `codex.js` en fait
+  une rangée de la fenêtre de fusion. Sans choix : ici. Le choix ne porte que sur ce qui diffère ;
+- les observations et les relevés d'une séance connue des deux côtés reprennent la date retenue pour elle.
+
+**Les pièges.**
+1. *Le service créé séparément sur les deux appareils* (deux `ensemble.id`, deux `echelleId`) : l'ensemble et l'échelle
+   d'ici restent ceux du service ; `ensembleId` est rebranché dans les observations venues ; deux processus (ou deux
+   codes, deux cours d'élèves) **du même nom** n'en font qu'un, sous l'identité d'ici ; l'échelle de l'autre entre dans
+   `echelles`, et chaque observation garde la sienne. ⚠ Un niveau posé sur l'échelle de l'autre appareil se lit par son
+   code : si les deux échelles n'ont pas les mêmes codes, il se lit comme un code inconnu de l'échelle du service.
+2. *Le même élève sous deux dossiers* : même DA **non provisoire**, ils sont réunis sous le dossier d'ici (`dossierId`
+   rebranché dans les observations et les relevés). Sinon les deux restent, et la fenêtre le dit s'ils portent le même nom.
+3. *Deux épisodes en cours après la réunion* : gardés, et dits. Au centre d'aide, deux épisodes du même `trimestreId`
+   n'en font qu'un (le début le plus ancien ; en cours si l'un l'est).
+4. L'écriture se calcule sur la valeur **lue dans la file**, jamais sur celle de l'analyse.
+5. La même fusion rejouée n'apporte plus rien.
+
+**Un stock illisible ou d'une version plus récente, d'un côté ou de l'autre : aucun mélange.** Celui d'ici reste tel
+quel, et la fenêtre le dit. La clé de la démonstration (`demo_dossiersService`) n'entre pas dans la fusion.
+
+**Supprimer un service.** `recenserDependancesCours` (`js/cours.js`) compte les dossiers et les rencontres ponctuelles
+du service (`compterDuService`) : la suppression de la fiche est **refusée** tant qu'il y en a. La vue simple garde
+aussi la fiche (`_retirerLeCoursSiPlusRienNeLeNomme`).
+
+**Un service déjà sans fiche** (supprimé avant la 1.290) : `servicesSansFiche(stock, idsDesCours)` les trouve. Suivi ›
+Services d'aide montre une ligne par service, et un geste, « Remettre ce service », qui crée une fiche de cours **au
+même identifiant** (`CoursEntite.creer`, option `idRetrouve`). Rien d'office, et aucun dossier n'est touché. Le type
+(centre d'aide ou services adaptés) se devine à ce que seul un centre d'aide écrit.

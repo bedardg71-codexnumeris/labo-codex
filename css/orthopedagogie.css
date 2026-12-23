@@ -697,6 +697,18 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     color: var(--texte-secondaire);
 }
 
+/* Une séance RETIRÉE (1.290, lot A) : elle reste au dossier, barrée comme une trace annulée ; le mot « Retirée » le dit
+   aussi (jamais la couleur ni le trait seuls). Ses observations sont barrées par .ortho-trace-annulee. */
+.ortho-seance-retiree .ortho-seance-date,
+.ortho-seance-retiree .ortho-seance-description {
+    text-decoration: line-through;
+    color: var(--texte-secondaire);
+}
+
+.ortho-seance-retiree .ortho-etiquette-annulee {
+    font-weight: 400;
+}
+
 .ortho-trace-gestes {
     display: inline-flex;
     flex-wrap: wrap;

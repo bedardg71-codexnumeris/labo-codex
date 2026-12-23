@@ -432,6 +432,8 @@ async function _toutesClesStockage() {
  *   clesSnapshotsVides: string[], pointeurVise: boolean}>}
  *   `clesSnapshots` : les captures hebdomadaires qui PORTENT quelque chose (refus) ;
  *   `clesSnapshotsVides` : celles qui n'ont aucune semaine ni intervention (#844 : elles partent avec la fiche).
+ *   `dossiersAide` (1.290, lot B) : `{dossiers, rencontres}`, ce qu'un service porte dans `dossiersService` (clé
+ *   globale, hors trimestre : aucun suffixe ne la trouvait, et un service sans groupe-cours se supprimait sans un mot).
  */
 async function recenserDependancesCours(coursId) {
     const magasin = db.getSync('cours', []) || [];
@@ -500,7 +502,18 @@ async function recenserDependancesCours(coursId) {
     const infoCours = db.getSync('infoCours', null);
     const pointeurVise = !!(infoCours && (infoCours.id === coursId || infoCours.coursId === coursId));
 
-    return { fiches, refs, gcDependants, porteDonnees, risqueGC, clesSnapshots, clesSnapshotsVides, pointeurVise };
+    return { fiches, refs, gcDependants, porteDonnees, risqueGC, clesSnapshots, clesSnapshotsVides, pointeurVise,
+        dossiersAide: _dossiersAideDuCours(coursId) };
+}
+
+/**
+ * 1.290, lot B (23 déc. 2026) — les dossiers d'aide et les rencontres ponctuelles d'un service, comptés par leur
+ * écrivain (`DossiersService`, la clé de la démonstration en démonstration). Lecture seule.
+ */
+function _dossiersAideDuCours(coursId) {
+    const DS = window.DossiersService;
+    if (!DS || typeof DS.compterDuService !== 'function') return { dossiers: 0, rencontres: 0 };
+    return DS.compterDuService(DS.lire(), coursId);
 }
 
 /**
@@ -537,6 +550,10 @@ function _refuserLaSuppressionDuCours(plan, coursId) {
     plan.risqueGC.forEach(d => motifs.push('· ' + d.trim + ' · groupe ' + (d.gc.groupeNum || d.gc.groupe || d.gc.id) +
         ' — ' + d.nbEtu + ' étudiant·e(s), ' + d.nbEval + ' évaluation(s), ' + d.nbPres + ' présence(s)'));
     plan.clesSnapshots.forEach(k => motifs.push('· captures hebdomadaires : ' + k));
+    // 1.290, lot B (SB2, validé par Grégoire le 22 déc. 2026) : un service qui a des dossiers ne se supprime pas. Mots PROPOSÉS (B19, B20).
+    const aide = plan.dossiersAide || { dossiers: 0, rencontres: 0 };
+    if (aide.dossiers > 0) motifs.push('· dossiers d\'aide : ' + aide.dossiers);
+    if (aide.rencontres > 0) motifs.push('· rencontres ponctuelles : ' + aide.rencontres);
 
     if (motifs.length > 0) {
         // #678 : la fenêtre d'information de l'application (la liste garde ses lignes), mêmes mots.

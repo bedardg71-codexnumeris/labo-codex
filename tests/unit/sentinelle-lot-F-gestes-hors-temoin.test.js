@@ -68,7 +68,7 @@ const ANNONCES = {
     'js/productions.js': 4,
     'js/profil-etudiant-rapport.js': 1,
     'js/registre-longitudinal.js': 4,
-    'js/rencontres.js': 1,
+    'js/rencontres.js': 2,   // 1.290, lot B : « Remettre ce service » (la fiche d'un service supprimé) annonce aussi
     'js/repertoires-bibliotheque.js': 1,
     'js/saisie-presences.js': 1,
     'js/tableau-bord-apercu.js': 1,
