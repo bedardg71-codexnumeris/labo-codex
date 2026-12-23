@@ -184,7 +184,9 @@ describe('#1152 lot 4 · les textes validés, mot pour mot, lus dans le fichier 
         const suivante = (id) => entree(id).nextElementSibling.id.replace('accordeon-aide-', '');
         expect(suivante('pratique')).toBe('construction-note');
         expect(suivante('planifier-rai')).toBe('rencontres');
-        expect(entree('rencontres').nextElementSibling).toBeNull();
+        // ↻ 1.288, lot D (23 déc. 2026) : `rai-solo` et `grille-depistage` ont suivi la page « Dépistage », dernier sous-onglet de Suivi ;
+        // `rencontres` reste juste après `planifier-rai`, et c'est `rai-solo` qui la suit.
+        expect(entree('rencontres').nextElementSibling.id).toBe('accordeon-aide-rai-solo');
         expect(suivante('export-import')).toBe('ce-qui-sort');
     });
 });

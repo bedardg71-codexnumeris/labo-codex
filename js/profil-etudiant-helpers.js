@@ -690,11 +690,11 @@ function ecrireGrilleDepistageDuTrimestre(grilleId) {
  *   nulle quand une grille utilisable est désignée.
  */
 function diagnostiquerGrilleReferenceDepistage() {
-    // Le chemin de réglage est cité tel qu'il s'écrit à l'écran : « Labo →
-    // Outils d'observation », section « Grille de critères pour le dépistage »
+    // Le chemin de réglage est cité tel qu'il s'écrit à l'écran : « Suivi ›
+    // Dépistage », section « Grille de critères pour le dépistage »
     // (`index.html`). Un message qui envoie vers un libellé périmé est pire
     // qu'un message absent — il fait chercher.
-    const OU = 'Labo → Outils d\'observation → « Grille de critères pour le dépistage »';
+    const OU = 'Suivi › Dépistage › « Grille de critères pour le dépistage »';
 
     // #1195 : le choix se lit par trimestre, en un seul endroit.
     const choix = lireGrilleDepistageDuTrimestre();
@@ -728,7 +728,7 @@ function diagnostiquerGrilleReferenceDepistage() {
             grille: null,
             raison: 'aucune-grille-dans-ce-trimestre',
             message: 'Aucune grille n\'est choisie pour le dépistage dans ce trimestre. '
-                + 'Choisis-en une dans Labo › Outils d\'observation.',
+                + 'Choisis-en une dans Suivi › Dépistage.',
             lien: 'ouvrirReferenceSoloAccompagnement'
         };
     }
@@ -821,7 +821,7 @@ function diagnostiquerGrilleReferenceDepistage() {
 function lienChoisirGrilleDepistage(lecture) {
     if (!lecture || !lecture.lien) return '';
     return ' <button type="button" class="lien-reglages" data-action="' + lecture.lien + '" '
-        + 'title="Ouvrir Labo › Outils d\'observation, à « Grille de critères pour le dépistage »">'
+        + 'title="Ouvrir Suivi › Dépistage, à « Grille de critères pour le dépistage »">'
         + 'Choisir une grille</button>';
 }
 

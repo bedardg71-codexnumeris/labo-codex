@@ -315,8 +315,8 @@ const GLOSSAIRE = {
         terme: 'Zone de couleur',
         categorie: 'Tableau de bord',
         etape: 'observation',
-        definition: 'Les paliers qui traduisent A et C en mots et en couleurs : la liste des étudiant·es, les pastilles de « Détails », le contexte du profil et les barres de l’Aperçu. Trois seuils découpent quatre paliers. Ils se règlent dans Labo > Observation > Micro-données ACP > Seuils d’interprétation. P, lui, se lit dans les seuils de l’échelle.',
-        voir: 'Suivi › Étudiant·es · Labo › Observation'
+        definition: 'Les paliers qui traduisent A et C en mots et en couleurs : la liste des étudiant·es, les pastilles de « Détails », le contexte du profil et les barres de l’Aperçu. Trois seuils découpent quatre paliers. Ils se règlent dans Suivi › Dépistage › Micro-données ACP › Seuils d’interprétation. P, lui, se lit dans les seuils de l’échelle.',
+        voir: 'Suivi › Étudiant·es · Suivi › Dépistage'
     },
 
     'rai-reponse-a-l-intervention': {
@@ -345,7 +345,7 @@ const GLOSSAIRE = {
         categorie: 'Réglages',
         etape: 'observation',
         definition: 'Les valeurs qui déterminent les couleurs et les alertes dans le tableau de bord. Valeurs par défaut : Fenêtre d\'analyse 3 productions, Sensibilité des flèches par critère 5 points (%). Toute modification s\'applique immédiatement à tous les calculs — diagnostics RàI, patterns et recommandations.',
-        voir: 'Labo › Observation'
+        voir: 'Suivi › Dépistage'
     },
 
     'idme': {
@@ -365,7 +365,7 @@ const GLOSSAIRE = {
         categorie: 'Cadre théorique',
         etape: 'observation',
         definition: 'Structure of Observed Learning Outcomes, développée par Biggs and Collis (1982). Taxonomie qui décrit la complexité croissante des réponses d\'apprentissage : préstructurel, unistructurel, multistructurel, relationnel, abstrait étendu. Dans Luciole, la taxonomie SOLO fonde les niveaux IDME et le dépistage des actions cognitives.',
-        voir: 'Labo › Observation'
+        voir: 'Suivi › Dépistage'
     },
 
     // Lot A de la 1.275 (14 déc. 2026) : « ACO », « RLO » et « Profil ACO » retirés avec le profil « Gestes cognitifs ».

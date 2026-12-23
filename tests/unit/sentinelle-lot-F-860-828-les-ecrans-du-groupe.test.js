@@ -4,7 +4,7 @@
  *
  * #828, ↻ 30 oct. 2026 — le filtre du Suivi du groupe › Détails retient l'élève dont l'assiduité OU la
  * complétion est au palier le plus bas (`borneBasseAssiduiteCompletion`, contexte-qualification.js),
- * lu à l'appel aux champs de Labo › Outils d'observation : le libellé du bouton et la règle suivent le
+ * lu à l'appel aux champs de Suivi › Dépistage : le libellé du bouton et la règle suivent le
  * réglage. Un A ou un C absent (null) n'est pas sous la borne (G-4, #749 : on filtre sur ce qui est
  * MONTRÉ). Avant le 16 sept. : la moyenne M = (A + C) / 2 < 65, un nombre qu'aucun écran n'affichait.
  *

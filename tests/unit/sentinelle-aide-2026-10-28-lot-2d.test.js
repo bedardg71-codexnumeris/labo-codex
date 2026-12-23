@@ -60,7 +60,9 @@ const aLEcran = (libelle) => pageHorsAide.includes(libelle) || sourceHorsAide.in
 // Référence gardent leur ordre.
 const PARTIES = {
     // ↻ 23 déc. 2026 (#1237) : `tirage-sort` a suivi la page Animation, de l'Aide du Suivi à celle du Labo, à la place de l'onglet (après Observation).
-    labo: ['labo', 'rai-solo', 'grille-depistage', 'tirage-sort', 'pan', 'bilan-reflexif'],
+    // ↻ 1.288, lot D (23 déc. 2026) : `rai-solo` et `grille-depistage` ont suivi la page « Observation », devenue « Dépistage », dans
+    // l'Aide du Suivi (sentinelle-aide-2026-10-28-lot-2c-bis en garde l'ordre) ; leurs affirmations restent mesurées ici.
+    labo: ['labo', 'tirage-sort', 'pan', 'bilan-reflexif'],
     // ↻ #1152, lot 4 (29 oct. 2026) : `ce-qui-sort`, neuve, après `export-import` (consigne CONSIGNE-LOT-2026-10-28-aide-lot-4-les-trous.md, §1, trou 6).
     // ↻ 1.278 (16 déc. 2026) : `qui-est-responsable`, neuve, après `ce-qui-sort`.
     'codex-archives': ['codex', 'export-import', 'ce-qui-sort', 'qui-est-responsable', 'partage', 'collaboration'],
@@ -86,11 +88,11 @@ describe('#1152 lot 2d · la forme des trois parties', () => {
         // ↻ « L'en-tête épuré » (7 nov. 2026) : les onglets sont courts ; l'Aide nomme les pages par leur titre long, dans l'ordre des onglets.
         // ↻ Lot 3 « Les pages sans doublons » (7 nov. 2026) : l'Aide nomme les onglets par leur libellé court.
         const onglets = titresDesPagesDansLOrdre(lire('js', 'config.js'), 'labo').map(auxLibellesCourts);
-        expect(onglets).toHaveLength(6);   // ↻ 23 déc. 2026 : Animation à la place de Modélisation, Rythme parti dans Évaluation
+        expect(onglets).toHaveLength(5);   // ↻ 23 déc. 2026 : Animation à la place de Modélisation, Rythme parti dans Évaluation ; ↻ 1.288, lot D : Observation partie dans Suivi
         const rangs = idsDe('labo').map((id) => texteDe(id).match(/Navigation : Labo → (.+?)(?:,|$| [A-ZÀ-Ý«])/))
             .filter(Boolean)
             .map((m) => onglets.findIndex((o) => m[1].startsWith(o)));
-        expect(rangs).toHaveLength(5);     // ↻ 23 déc. 2026 : plus l'entrée de l'Animation
+        expect(rangs).toHaveLength(3);     // ↻ 23 déc. 2026 : plus l'entrée de l'Animation ; ↻ 1.288, lot D : moins les deux entrées de l'Observation, passées dans l'Aide du Suivi
         expect(rangs).not.toContain(-1);
         expect(rangs).toEqual([...rangs].sort((x, y) => x - y));
     });

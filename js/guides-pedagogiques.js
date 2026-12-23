@@ -124,7 +124,7 @@
                     contenu: `
 <h4>A — Assiduité</h4>
 <p>L'indice A se calcule à partir des présences enregistrées dans le module Suivi → Saisie des présences. Une présence enregistrée pour une période compte ; une absence (justifiée ou non) ne compte pas.</p>
-<p>L'unité d'affichage peut être configurée dans Labo → Outils d'observation : périodes (par défaut), heures, ou les deux.</p>
+<p>L'unité d'affichage peut être configurée dans Suivi › Dépistage : périodes (par défaut), heures, ou les deux.</p>
 <h4>C — Complétion</h4>
 <p>L'indice C se calcule à partir des productions attendues dans le trimestre. Une production est « complétée » dès qu'elle est remise, indépendamment de la note obtenue. Les productions à venir ne pénalisent pas C tant que leur date d'échéance n'est pas passée.</p>
 <p>Calcul : <code>C = productions remises / productions attendues échues</code></p>
@@ -206,7 +206,7 @@
 <p>Intervention individualisée pour les étudiant·es dont la difficulté persiste malgré le palier 2. Plus de temps, plus de fréquence, plus de personnalisation. C'est rare et coûteux en ressources — à utiliser pour les cas où c'est nécessaire – et à répartir dans une équipe intégrée.</p>
 <div class="guide-pedagogique-astuce"><strong>Principe contre-intuitif</strong> : si plus de 20\u00a0% de tes étudiant·es sont en difficulté, c'est ton <em>palier 1</em> qu'il faut renforcer en premier, pas multiplier les interventions de palier 2 ou 3. Quand l'enseignement universel échoue à grande échelle, intensifier individuellement masque le vrai problème.</div>
 <p>Dans Luciole, l'app suggère un niveau d'intervention à partir de ton seuil minimal de réussite : le « Seuil minimal de réussite » de ton échelle, ou la note de passage sans ce seuil. Note du cours à ce jour sous ce seuil, palier 2 ; avec une difficulté sur un critère de fondation, palier 3 ; « Difficulté persistante », au moins le palier 2, même avant la note ; « Non-participation », palier 3 ; un signalement diagnostique que tu as réglé, le palier que tu lui as donné, jusqu'à ce que la note du cours s'affiche ; le reste, palier 1 une fois la note du cours affichée, et « En attente » avant.</p>
-<p>Dans Labo › Outils d'observation, tu peux activer la réponse du groupe\u00a0: elle compare la répartition de ton groupe au repère de la RàI, sans enlever aucun signal individuel. Le pattern et le défi nomment le besoin, mais c'est <strong>toi qui décides</strong>. L'app éclaire, tu juges.</p>`
+<p>Dans Suivi › Dépistage, tu peux activer la réponse du groupe\u00a0: elle compare la répartition de ton groupe au repère de la RàI, sans enlever aucun signal individuel. Le pattern et le défi nomment le besoin, mais c'est <strong>toi qui décides</strong>. L'app éclaire, tu juges.</p>`
                 },
                 {
                     titre: 'La RàI en pratique dans Luciole',

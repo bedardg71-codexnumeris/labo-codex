@@ -58,7 +58,7 @@ test('un titre qui répète son onglet n\'occupe plus l\'écran, mais reste le t
     expect(t.icones).toBe(0);
     await expect(page.getByRole('heading', { name: /Saisie des présences/ })).toHaveCount(1);
     // ↻ 8 déc. 2026 : Conception › Productions a perdu son « i » (doublon du glossaire) ; le titre qui garde un contrôle
-    // est celui du Suivi du groupe (« Régler les outils d'observation »).
+    // est celui du Suivi du groupe (« Régler le dépistage »).
     await aller(page, 'suivi', 'suivi-groupe');
     const c = await page.evaluate(() => {
         const h2 = document.querySelector('#suivi-groupe h2');

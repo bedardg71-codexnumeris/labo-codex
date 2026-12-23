@@ -167,7 +167,7 @@ function initialiserModulePratiques() {
     // Il rechargeait `#grilleReferenceDepistage` et `#activerCategorisationErreurs`
     // au `db-ready`. Ces deux identifiants N'EXISTENT NULLE PART dans le HTML :
     // le sélecteur de grille de dépistage s'appelle `#v2-pref-grille-reference`
-    // depuis sa migration vers « Labo → Outils d'observation », et il est servi
+    // depuis sa migration vers « Suivi › Dépistage », et il est servi
     // par `preferences-v2.js`, qui a son propre portillon.
     //
     // ⮕ CE N'EST PAS UN NETTOYAGE COSMÉTIQUE. Ce bloc portait le correctif #414
@@ -387,7 +387,7 @@ function obtenirConfigurationNotation() {
 
 // ⛔ #806 — `chargerGrillesDisponibles()` RETIRÉE. Elle peuplait
 // `#grilleReferenceDepistage`, identifiant absent du HTML depuis que le réglage
-// a migré vers « Labo → Outils d'observation ». Son unique appelant était le
+// a migré vers « Suivi › Dépistage ». Son unique appelant était le
 // portillon `db-ready` retiré plus haut, et son `if (!select) return;` la rendait
 // inoffensive — donc invisible. Le sélecteur vivant est peuplé par
 // `chargerDropdownGrillesPreferencesV2()` dans `preferences-v2.js`.

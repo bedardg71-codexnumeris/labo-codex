@@ -33,8 +33,9 @@ export const TITRES_LONGS = {
         exporter: 'Exporter les travaux',
         rythme: 'Rythme de travail',   // 23 déc. 2026 : la page est passée de Labo à Évaluation
     },
+    // 1.288, lot D (23 déc. 2026) : « Outils d'observation » (`accompagnement`) a quitté Labo pour Suivi, où la page
+    // s'appelle « Dépistage », comme son onglet : elle n'a plus de titre long.
     labo: {
-        accompagnement: "Outils d'observation",
         comparateur: 'Exploration des pratiques',
         bilan: 'Bilan réflexif',
     },
@@ -80,5 +81,8 @@ export function auxLibellesCourts(texte) {
     for (const [long, court] of Object.entries(COURTS)) {
         for (const v of new Set([long, long.replace(/'/g, '’'), long.replace(/'/g, "\\'")])) t = t.split(v).join(court);
     }
+    // 1.288, lot D (23 déc. 2026) : la page « Observation » de Labo est devenue « Dépistage », à la fin de Suivi. Un texte
+    // validé avant cette date la nomme par son ancien chemin, sous l'une des trois formes relevées par la consigne.
+    t = t.replace(/Labo\s*(?:›|→|>)\s*Observation/g, 'Suivi › Dépistage');
     return t;
 }
