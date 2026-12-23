@@ -284,7 +284,7 @@ function afficherFormCritere(id = null) {
  */
 function modifierCritere(id) {
     if (!grilleTemplateActuelle && (!window.tempCriteres || window.tempCriteres.length === 0)) {
-        alert('Aucune grille en cours de modification');
+        notifications.info('Aucune grille en cours de modification');
         return;
     }
 
@@ -334,7 +334,7 @@ function _memeCritere(c, lu) {
  */
 async function supprimerCritere(id) {
     if (!grilleTemplateActuelle && (!window.tempCriteres || window.tempCriteres.length === 0)) {
-        alert('Aucune grille en cours de modification');
+        notifications.info('Aucune grille en cours de modification');
         return;
     }
 
@@ -487,7 +487,7 @@ async function sauvegarderGrilleTemplate(silencieux = false, appliquer = null) {
 
     if (!nomGrille) {
         if (!silencieux) {
-            alert('Le nom de la grille est obligatoire');
+            notifications.warning('Le nom de la grille est obligatoire');
         } else if (grilleTemplateActuelle && window.temoinEnregistrement) {
             // Lot E1 (D3) : un nom vidé sur une grille existante le dit, par le témoin.
             window.temoinEnregistrement.nonEnregistre('le nom ne peut pas être vide.', 'Modifier la grille', cle('grillesTemplates'));
@@ -955,7 +955,7 @@ async function dupliquerGrille(grilleId) {
     const grilleOriginale = grilles.find(g => g.id === grilleId);
 
     if (!grilleOriginale) {
-        alert('Grille introuvable');
+        notifications.erreur('Grille introuvable');
         return;
     }
 
@@ -1696,9 +1696,9 @@ async function exporterGrilles() {
 
     if (grilles.length === 0) {
         if (nbExclues > 0) {
-            alert(`Aucune grille personnelle à exporter.\n\n${nbExclues} grille(s) exclue(s) car elles proviennent du matériel démo ou d'imports de collègues.`);
+            notifications.warning(`Aucune grille personnelle à exporter.`, `${nbExclues} grille(s) exclue(s) car elles proviennent du matériel démo ou d'imports de collègues.`);
         } else {
-            alert('Aucune grille à exporter.');
+            notifications.info('Aucune grille à exporter.');
         }
         return;
     }
@@ -1811,7 +1811,7 @@ async function importerGrilles(eventOuEl) {
 
         } catch (error) {
             console.error('Erreur lors de l\'import:', error);
-            alert('Erreur lors de la lecture du fichier.\n' + error.message);
+            notifications.erreur('Erreur lors de la lecture du fichier.', error.message);
         }
     };
     reader.readAsText(file);
@@ -1912,7 +1912,7 @@ window.confirmerImportGrilles = async function(donnees) {
 
     } catch (error) {
         console.error('Erreur lors de l\'import:', error);
-        alert('Erreur lors de l\'import.\n' + error.message);
+        notifications.erreur('Erreur lors de l\'import.', error.message);
     }
 };
 
@@ -2385,16 +2385,16 @@ function afficherGrillesTrimestreModal() {
  */
 async function importerToutGrillesTrimestreModal() {
     if (window.estTrimestreArchive && window.estTrimestreArchive()) {
-        alert('Import impossible : le trimestre actif est clos (consultation). Active un trimestre courant pour importer des grilles.');
+        notifications.warning('Import impossible : le trimestre actif est clos (consultation). Active un trimestre courant pour importer des grilles.');
         return;
     }
     const select = document.getElementById('selectTrimestreImportGrilles');
-    if (!select || !select.value) { alert('Sélectionne d\'abord un trimestre.'); return; }
+    if (!select || !select.value) { notifications.warning('Sélectionne d\'abord un trimestre.'); return; }
 
     const srcId = select.value;
     const nomTrim = (typeof formaterNomTrimestre === 'function') ? formaterNomTrimestre(srcId) : srcId;
     const grilles = db.getSync(cleSource('grillesTemplates', srcId), []) || [];
-    if (grilles.length === 0) { alert('Aucune grille à importer dans ce trimestre.'); return; }
+    if (grilles.length === 0) { notifications.info('Aucune grille à importer dans ce trimestre.'); return; }
 
     const confirmation = confirm(
         `Veux-tu importer les ${grilles.length} grille(s) de ${nomTrim} dans ce trimestre ?\n\n` +
@@ -2428,12 +2428,12 @@ async function importerToutGrillesTrimestreModal() {
  */
 async function importerUneGrilleTrimestre(srcId, grilleId) {
     if (window.estTrimestreArchive && window.estTrimestreArchive()) {
-        alert('Import impossible : le trimestre actif est clos (consultation). Active un trimestre courant pour importer des grilles.');
+        notifications.warning('Import impossible : le trimestre actif est clos (consultation). Active un trimestre courant pour importer des grilles.');
         return;
     }
     const grilles = db.getSync(cleSource('grillesTemplates', srcId), []) || [];
     const grille = grilles.find(g => g.id === grilleId);
-    if (!grille) { alert('Grille introuvable.'); return; }
+    if (!grille) { notifications.erreur('Grille introuvable.'); return; }
 
     // L'import reconstruit le modal : sans capture/restauration, le trimestre
     // choisi, l'aperçu déplié et le défilement disparaissent avec l'ancien DOM.
@@ -2517,11 +2517,11 @@ async function ajouterGrilleIndividuelle(id) {
         if (ecritLotF !== undefined && window.annoncerEcritureUsager) window.annoncerEcritureUsager(cle('grillesTemplates'));   // lot F : geste hors témoin (ajouterGrilleIndividuelle)
 
         if (nomEnConflit) {
-            alert(`« ${nomEnConflit} » est déjà dans ce trimestre.\n\nPour en avoir un second exemplaire, utilise « Dupliquer ».`);
+            notifications.warning(`« ${nomEnConflit} » est déjà dans ce trimestre.`, `Pour en avoir un second exemplaire, utilise « Dupliquer ».`);
             return;
         }
         if (sourceIntrouvable) {
-            alert('Grille introuvable');
+            notifications.erreur('Grille introuvable');
             return;
         }
         if (!grille) return;
@@ -2539,14 +2539,14 @@ async function ajouterGrilleIndividuelle(id) {
 
         if (!verifGrille.some(g => g.id === grille.id)) {
             console.error('[grilles] Écriture non confirmée —', grille.id, 'absente après db.set.');
-            alert(`« ${grille.nom || 'Grille'} » n'a PAS pu être ajoutée.\n\nL'enregistrement a été refusé. Ouvre la console : une ligne « [DB][GARDE] Écriture BLOQUÉE » en donne la raison.`);
+            notifications.erreur(`« ${grille.nom || 'Grille'} » n'a PAS pu être ajoutée.`, `L'enregistrement a été refusé. Ouvre la console : une ligne « [DB][GARDE] Écriture BLOQUÉE » en donne la raison.`);
             return;
         }
 
         notifications.succes('Grille ajoutée à ce trimestre !');
     } catch (error) {
         console.error('Erreur lors de l\'ajout:', error);
-        alert('Erreur lors de l\'ajout de la grille');
+        notifications.erreur('Erreur lors de l\'ajout de la grille');
     }
 }
 
@@ -2580,7 +2580,7 @@ async function retirerGrilleDeBibliotheque(id) {
         }
     } catch (error) {
         console.error('Erreur lors de la copie dans la bibliothèque avant le retrait :', error);
-        alert('La grille n\'a pas pu être copiée dans ta bibliothèque : elle n\'est pas retirée de ce trimestre.');
+        notifications.erreur('La grille n\'a pas pu être copiée dans ta bibliothèque : elle n\'est pas retirée de ce trimestre.');
         return;
     }
 
@@ -2766,7 +2766,8 @@ async function supprimerGrilleAvecPorteDeSortie(grilleId, options = {}) {
         const emplois = [];
         if (nbEvaluations > 0) emplois.push(`Utilisée par ${nbEvaluations} évaluation(s)`);
         if (nbProductions > 0) emplois.push(`Utilisée par ${nbProductions} production(s)`);
-        alert(`Impossible de supprimer la grille « ${nomGrille} ».\n\n${emplois.join('\n')}\n\nSans elle, ces notes n'auraient plus de grille.`);
+        await uiDialogues.informer({ titre: `Impossible de supprimer la grille « ${nomGrille} ».`, preformate: true,
+            message: `${emplois.join('\n')}\n\nSans elle, ces notes n'auraient plus de grille.` });
         return false;
     }
 
@@ -2789,7 +2790,8 @@ async function supprimerGrilleAvecPorteDeSortie(grilleId, options = {}) {
         if (autresGrilles.length === 0) {
             message += 'Impossible de la supprimer : il n\'existe aucune autre grille vers laquelle déplacer ces cartouches.\n\n';
             message += 'Crée d\'abord une autre grille, ou supprime ces cartouches.';
-            alert(message);
+            // #678 : la fenêtre de l'application ; son titre reprend les mots du refus voisin (#624).
+            await uiDialogues.informer({ titre: `Impossible de supprimer la grille « ${nomGrille} ».`, preformate: true, message: message });
             return false;
         }
 
@@ -2799,7 +2801,7 @@ async function supprimerGrilleAvecPorteDeSortie(grilleId, options = {}) {
         // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
         if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('grille'))) return false;
         if (!confirm(message)) {
-            alert('Suppression annulée. Les cartouches sont préservées.');
+            notifications.info('Suppression annulée.', 'Les cartouches sont préservées.');
             return false;
         }
 
@@ -2810,7 +2812,7 @@ async function supprimerGrilleAvecPorteDeSortie(grilleId, options = {}) {
 
         const choix = parseInt(prompt(liste + '\nEntre le numéro de la grille :'), 10);
         if (!choix || choix < 1 || choix > autresGrilles.length) {
-            alert('Déplacement annulé. La grille n\'a pas été supprimée.');
+            notifications.info('Déplacement annulé.', 'La grille n\'a pas été supprimée.');
             return false;
         }
 
@@ -2822,7 +2824,7 @@ async function supprimerGrilleAvecPorteDeSortie(grilleId, options = {}) {
         // ceux qui n'ont aucun équivalent dans la grille d'accueil emportent leurs
         // commentaires. L'enseignant l'apprend ICI, pas en s'en apercevant plus tard.
         if (orphelins.length > 0 || sansCritere > 0) {
-            let avis = 'Déplacement effectué, avec une réserve à te signaler.\n\n';
+            let avis = '';
 
             if (orphelins.length > 0) {
                 const detail = orphelins
@@ -2842,7 +2844,8 @@ async function supprimerGrilleAvecPorteDeSortie(grilleId, options = {}) {
                 avis += `ils étaient déjà détachés avant ce déplacement, et le restent.`;
             }
 
-            alert(avis);
+            // #678 : `alert` arrêtait le code ; la suppression attend que la réserve soit lue.
+            await uiDialogues.informer({ titre: 'Déplacement effectué, avec une réserve à te signaler.', preformate: true, message: avis.trim() });
         }
 
         const supprimee = await _retirerGrilleDeLaListe(grilleId, options);
@@ -2968,7 +2971,7 @@ async function ajouterMesGrillesALaBibliotheque() {
         const grilles = await db.get(cle('grillesTemplates')) || [];
 
         if (grilles.length === 0) {
-            alert('Aucune grille à ajouter.\n\nCréez d\'abord des grilles.');
+            notifications.warning('Aucune grille à ajouter.', 'Crée d\'abord des grilles.');
             return;
         }
 
@@ -2989,7 +2992,7 @@ async function ajouterMesGrillesALaBibliotheque() {
         }
     } catch (error) {
         console.error('Erreur lors de l\'ajout à la bibliothèque:', error);
-        alert('Erreur lors de l\'ajout des grilles à la bibliothèque.');
+        notifications.erreur('Erreur lors de l\'ajout des grilles à la bibliothèque.');
     }
 }
 
@@ -3024,7 +3027,7 @@ async function garderGrilleDansBibliotheque(id) {
         const grilles = await db.get(cle('grillesTemplates')) || [];
         const grille = grilles.find(g => g.id === id);
         if (!grille) {
-            alert('Grille introuvable');
+            notifications.erreur('Grille introuvable');
             return;
         }
 
@@ -3045,7 +3048,7 @@ async function garderGrilleDansBibliotheque(id) {
         }
     } catch (error) {
         console.error('Erreur lors de l\'ajout à la bibliothèque:', error);
-        alert('Erreur lors de l\'ajout de la grille à la bibliothèque.');
+        notifications.erreur('Erreur lors de l\'ajout de la grille à la bibliothèque.');
     }
 }
 
@@ -3063,7 +3066,7 @@ async function dupliquerGrilleBibliotheque(id) {
         // ✅ D5 — aligné sur les trois autres familles : `forgerInspireDe` pose
         // aussi `sourceId`, ce qui rend l'arbre de filiation décidable.
         forgerProvenance: (source) => BibliothequeUI.forgerInspireDe(source),
-        siIntrouvable: () => alert('Grille introuvable'),
+        siIntrouvable: () => notifications.erreur('Grille introuvable'),
         rafraichirUI: async () => {
             fermerModalBibliothequeGrilles();
             await afficherListeGrilles();
@@ -6368,7 +6371,7 @@ function annulerFormGrille() {
  */
 async function dupliquerGrilleActive() {
     if (!grilleTemplateActuelle) {
-        alert('Aucune grille en cours d\'édition');
+        notifications.info('Aucune grille en cours d\'édition');
         return;
     }
     // ✅ CORRIGÉ (16 mars 2026) : grilleTemplateActuelle est un objet, pas un ID
@@ -6383,7 +6386,7 @@ async function dupliquerGrilleActive() {
  */
 async function supprimerGrilleActive() {
     if (!grilleTemplateActuelle) {
-        alert('Aucune grille en cours d\'edition');
+        notifications.info('Aucune grille en cours d\'édition');
         return;
     }
 

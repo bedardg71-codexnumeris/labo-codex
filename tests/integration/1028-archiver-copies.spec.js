@@ -301,11 +301,12 @@ test.describe('#1028 — « Archiver les productions » d\'un trimestre clos (mo
             await page.evaluate(() => travauxExportPDF.exporterDossierComplet('0000001', 'P1').catch((e) => { window.__dossierErreur = String(e); }));
             await expect.poll(() => page.evaluate(() => window.__notifications.map((n) => n[1]).join('|'))).toContain('le dossier ne contient que la synthèse');
             // L'éditeur de pages : refusé (la fusion effaçait une copie sans fichier).
+            // #678 (1.288) : ce refus passe par l'avis orange de l'application, plus par alert().
             const nAlertes = alertes.length;
             await page.evaluate(() => travauxUI.ouvrirEditeurPages && travauxUI.ouvrirEditeurPages('FT_h1'));
             if (await page.evaluate(() => typeof travauxUI.ouvrirEditeurPages === 'function')) {
-                await expect.poll(() => alertes.length).toBeGreaterThan(nAlertes);
-                expect(alertes.at(-1)).toBe('Cette production est aux archives : fais-la revenir avant de modifier ses pages.');
+                await expect(page.locator('.notification-warning').filter({ hasText: 'Cette production est aux archives : fais-la revenir avant de modifier ses pages.' })).toHaveCount(1);
+                expect(alertes.length, 'aucune fenêtre du navigateur').toBe(nAlertes);
             }
             // Le codex : les copies aux archives ne sont pas « manquantes ».
             const codex = await page.evaluate(async () => {
@@ -507,8 +508,9 @@ test.describe('#1028 — « Archiver les productions » d\'un trimestre clos (mo
         await page.evaluate(() => { try { travauxUI.toggleSelectionFusion('FT_ap'); } catch (e) {} try { travauxUI.toggleSelectionFusion('FT_ai'); } catch (e) {} });
         const n = alertes.length;
         await page.evaluate(() => travauxUI.fusionnerFichiers());
-        await expect.poll(() => alertes.length).toBeGreaterThan(n);
-        expect(alertes.at(-1)).toBe('Le fichier de cette production est introuvable : elle ne peut pas être fusionnée.');
+        // #678 (1.288) : le refus passe par l'avis orange de l'application, plus par alert().
+        await expect(page.locator('.notification-warning').filter({ hasText: 'Le fichier de cette production est introuvable : elle ne peut pas être fusionnée.' })).toHaveCount(1);
+        expect(alertes.length, 'aucune fenêtre du navigateur').toBe(n);
         const ids = await page.evaluate(async () => (await db.get('a2032_fichiersTravaux')).map((f) => f.id));
         expect(ids).toEqual(['FT_a1', 'FT_ap', 'FT_am', 'FT_ai']);
         expect(await page.evaluate(() => (document.getElementById('evaluations-contenu-import') || { textContent: '' }).textContent.includes('Fusion :'))).toBe(false);

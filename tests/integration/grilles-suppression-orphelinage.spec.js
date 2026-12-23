@@ -107,7 +107,7 @@ test('PREUVE · sans grille d\'accueil, le refus redevient sec — et il dit quo
     await page.waitForLoadState('domcontentloaded');
     await attendreApplication(page);
 
-    const r = await page.evaluate(async () => {
+    await page.evaluate(async () => {
         db.setSync('trimestres', [{ id: 'a2026', nom: 'Automne 2026', annee: 2026, session: 'A', actif: true }]);
         db.setSync('trimestreActif', 'a2026');
         // security-ok: fixture littérale écrite par le spec, aucune source externe.
@@ -116,22 +116,31 @@ test('PREUVE · sans grille d\'accueil, le refus redevient sec — et il dit quo
         ]);
         // security-ok: fixture littérale écrite par le spec, aucune source externe.
         await db.set(cle('cartouches_GR_SEULE'), [{ id: 'C9', nom: 'Grille orpheline A26', grilleId: 'GR_SEULE' }]);
-        await supprimerGrilleDepuisSidebar('GR_SEULE');
-        await new Promise(res => setTimeout(res, 400));
-        return {
-            grilles: (await db.get('a2026_grillesTemplates') || []).map(g => g.id),
-            cartouches: (await db.get(cle('cartouches_GR_SEULE')) || []).map(c => c.nom)
-        };
+        // #678 (1.288) : le refus s'ouvre dans la fenêtre de l'application, et le geste ATTEND qu'on la ferme.
+        window.__gesteFini = false;
+        supprimerGrilleDepuisSidebar('GR_SEULE').then(() => { window.__gesteFini = true; });
     });
+    const fenetre = page.locator('#overlay-ui-dialogue [role="dialog"]');
+    await expect(fenetre).toBeVisible();
+    await expect(fenetre.locator('.modal-titre')).toHaveText('Impossible de supprimer la grille « La seule grille ».');
+    const texteFenetre = await fenetre.innerText();
+    expect(await page.evaluate(() => window.__gesteFini), 'le geste attend la fermeture').toBe(false);
+    await fenetre.getByRole('button', { name: 'Fermer' }).click();
+    await page.waitForFunction(() => window.__gesteFini === true);
+    const r = await page.evaluate(async () => ({
+        grilles: (await db.get('a2026_grillesTemplates') || []).map(g => g.id),
+        cartouches: (await db.get(cle('cartouches_GR_SEULE')) || []).map(c => c.nom)
+    }));
 
     console.log('REFUS SEC →', JSON.stringify(r));
     console.log('DIALOGUES →', JSON.stringify(dialogues, null, 1));
     expect(r.grilles, 'la grille est toujours là').toContain('GR_SEULE');
     expect(r.cartouches, 'et sa cartouche aussi').toHaveLength(1);
-    expect(dialogues.join(' ')).toContain('Impossible de la supprimer');
+    expect(dialogues, 'aucune fenêtre du navigateur (#678)').toEqual([]);
+    expect(texteFenetre).toContain('Impossible de la supprimer');
     // ⮕ Un refus qui ne dit pas quoi faire est un cul-de-sac : il doit nommer la
     // sortie même quand il n'a pas d'issue automatique à offrir.
-    expect(dialogues.join(' '), 'le refus dit quoi faire').toMatch(/Crée d'abord|supprime ces cartouches/i);
+    expect(texteFenetre, 'le refus dit quoi faire').toMatch(/Crée d'abord|supprime ces cartouches/i);
 });
 
 test('PREUVE · une grille SANS cartouche se supprime toujours normalement', async ({ page }) => {

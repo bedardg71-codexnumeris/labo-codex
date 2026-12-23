@@ -77,27 +77,31 @@ for (const f of FAMILLES) {
     });
 
     test(`${f.mot} : la copie échoue, rien n'est retiré, et l'écran le dit`, async ({ page }) => {
-        const alertes = [];
-        page.on('dialog', async (d) => { alertes.push(d.message()); await d.accept(); });
+        const natifs = [];   // #678 (1.288) : le refus passe par l'avis rouge de l'application, plus par alert()
+        page.on('dialog', async (d) => { natifs.push(d.message()); await d.accept(); });
         await ouvrir(page, f);
         await page.evaluate(async (f) => {
             window[f.importer] = async () => { throw new Error('banc'); };
             await window[f.retirer](f.id);
         }, f);
         expect(await etat(page, f)).toEqual({ trimestre: [true], bibliotheque: 0 });
-        expect(alertes).toEqual([f.refus]);
+        await expect(page.locator('.notification-erreur')).toHaveCount(1);
+        await expect(page.locator('.notification-erreur')).toContainText(f.refus);
+        expect(natifs).toEqual([]);
         expect(await page.evaluate(() => window.__dits)).toEqual([]);
     });
 
     test(`${f.mot} : une copie qui n'écrit rien, sans erreur, ne laisse pas retirer non plus`, async ({ page }) => {
-        const alertes = [];
-        page.on('dialog', async (d) => { alertes.push(d.message()); await d.accept(); });
+        const natifs = [];   // #678 (1.288) : le refus passe par l'avis rouge de l'application, plus par alert()
+        page.on('dialog', async (d) => { natifs.push(d.message()); await d.accept(); });
         await ouvrir(page, f);
         await page.evaluate(async (f) => {
             window[f.importer] = async () => ({ ajoutees: 0, existantes: 1 });
             await window[f.retirer](f.id);
         }, f);
         expect(await etat(page, f)).toEqual({ trimestre: [true], bibliotheque: 0 });
-        expect(alertes).toEqual([f.refus]);
+        await expect(page.locator('.notification-erreur')).toHaveCount(1);
+        await expect(page.locator('.notification-erreur')).toContainText(f.refus);
+        expect(natifs).toEqual([]);
     });
 }

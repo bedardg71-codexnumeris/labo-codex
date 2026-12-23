@@ -112,7 +112,7 @@ async function monterEchelles() {
         echapperHtml: (t) => String(t == null ? '' : t),
         genererIdUnique: (p) => (p || 'ECH_') + Math.random().toString(36).slice(2, 8),
         alert: () => {}, confirm: () => true,
-        notifications: { succes() {}, erreur() {}, info() {}, avertissement() {} },
+        notifications: { succes() {}, erreur() {}, info() {}, warning() {} },   // #678 (1.288) : les refus passent par `warning`
         document: fauxDocument(),
         BibliothequeUI: { obtenirAuteurActif: () => 'banc', forgerInspireDe: () => null, repertoires: { rendre() {} } },
         obtenirIdentiteUtilisateur: () => 'banc'

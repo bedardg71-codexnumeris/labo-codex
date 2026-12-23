@@ -773,9 +773,9 @@ async function exporterEchelles() {
 
     if (echelles.length === 0) {
         if (nbExclues > 0) {
-            alert(`Aucune échelle personnelle à exporter.\n\n${nbExclues} échelle(s) exclue(s) car elles proviennent du matériel démo ou d'imports de collègues.`);
+            notifications.warning(`Aucune échelle personnelle à exporter.`, `${nbExclues} échelle(s) exclue(s) car elles proviennent du matériel démo ou d'imports de collègues.`);
         } else {
-            alert('Aucune échelle à exporter.');
+            notifications.info('Aucune échelle à exporter.');
         }
         return;
     }
@@ -888,7 +888,7 @@ async function importerEchelles(eventOuEl) {
 
         } catch (error) {
             console.error('Erreur lors de l\'import:', error);
-            alert('Erreur lors de la lecture du fichier.\n' + error.message);
+            notifications.erreur('Erreur lors de la lecture du fichier.', error.message);
         }
     };
     reader.readAsText(file);
@@ -972,7 +972,7 @@ window.confirmerImportEchelles = async function(donnees) {
 
     } catch (error) {
         console.error('Erreur lors de l\'import:', error);
-        alert('Erreur lors de l\'import.\n' + error.message);
+        notifications.erreur('Erreur lors de l\'import.', error.message);
     }
 };
 
@@ -1300,11 +1300,11 @@ async function ajouterEchelleIndividuelle(id) {
         if (ecritLotF !== undefined && window.annoncerEcritureUsager) window.annoncerEcritureUsager(cle('echellesTemplates'));   // lot F : geste hors témoin (ajouterEchelleIndividuelle)
 
         if (nomEnConflit) {
-            alert(`« ${nomEnConflit} » est déjà dans ce trimestre.\n\nPour en avoir un second exemplaire, utilise « Dupliquer ».`);
+            notifications.warning(`« ${nomEnConflit} » est déjà dans ce trimestre.`, `Pour en avoir un second exemplaire, utilise « Dupliquer ».`);
             return;
         }
         if (sourceIntrouvable) {
-            alert('Échelle introuvable');
+            notifications.erreur('Échelle introuvable');
             return;
         }
         if (!echelle) return;
@@ -1318,14 +1318,14 @@ async function ajouterEchelleIndividuelle(id) {
 
         if (!verifEchelle.some(e => e.id === echelle.id)) {
             console.error('[echelles] Écriture non confirmée —', echelle.id, 'absente après db.set.');
-            alert(`« ${echelle.nom || 'Échelle'} » n'a PAS pu être ajoutée.\n\nL'enregistrement a été refusé. Ouvre la console pour la raison.`);
+            notifications.erreur(`« ${echelle.nom || 'Échelle'} » n'a PAS pu être ajoutée.`, `L'enregistrement a été refusé. Ouvre la console pour la raison.`);
             return;
         }
 
         notifications.succes('Échelle ajoutée à ce trimestre !');
     } catch (error) {
         console.error('Erreur lors de l\'ajout:', error);
-        alert('Erreur lors de l\'ajout de l\'échelle');
+        notifications.erreur('Erreur lors de l\'ajout de l\'échelle');
     }
 }
 
@@ -1355,7 +1355,7 @@ async function retirerEchelleDeBibliotheque(id) {
         }
     } catch (error) {
         console.error('Erreur lors de la copie dans la bibliothèque avant le retrait :', error);
-        alert('L\'échelle n\'a pas pu être copiée dans ta bibliothèque : elle n\'est pas retirée de ce trimestre.');
+        notifications.erreur('L\'échelle n\'a pas pu être copiée dans ta bibliothèque : elle n\'est pas retirée de ce trimestre.');
         return;
     }
 
@@ -1451,7 +1451,7 @@ async function ajouterMesEchellesALaBibliotheque() {
         const echelles = await db.get(cle('echellesTemplates')) || [];
 
         if (echelles.length === 0) {
-            alert('Aucune échelle à ajouter.\n\nCréez d\'abord des échelles.');
+            notifications.warning('Aucune échelle à ajouter.', 'Crée d\'abord des échelles.');
             return;
         }
 
@@ -1472,7 +1472,7 @@ async function ajouterMesEchellesALaBibliotheque() {
         }
     } catch (error) {
         console.error('Erreur lors de l\'ajout à la bibliothèque:', error);
-        alert('Erreur lors de l\'ajout des échelles à la bibliothèque.');
+        notifications.erreur('Erreur lors de l\'ajout des échelles à la bibliothèque.');
     }
 }
 
@@ -1487,7 +1487,7 @@ async function garderEchelleDansBibliotheque(id) {
         const echelles = await db.get(cle('echellesTemplates')) || [];
         const echelle = echelles.find(e => e.id === id);
         if (!echelle) {
-            alert('Échelle introuvable');
+            notifications.erreur('Échelle introuvable');
             return;
         }
 
@@ -1503,7 +1503,7 @@ async function garderEchelleDansBibliotheque(id) {
         }
     } catch (error) {
         console.error('Erreur lors de l\'ajout à la bibliothèque:', error);
-        alert('Erreur lors de l\'ajout de l\'échelle à la bibliothèque.');
+        notifications.erreur('Erreur lors de l\'ajout de l\'échelle à la bibliothèque.');
     }
 }
 
@@ -1519,7 +1519,7 @@ async function dupliquerEchelleBibliotheque(id) {
         modifierListe: (mutateur) => db.modifier(cle('echellesTemplates'), mutateur, []), // security-ok: la liste écrite est la collection lue en stockage, augmentée d'une copie forgée localement — aucune source externe
         nommerLaCopie: (copie, source, liste) => { copie.nom = nommerCopie(source.nom, liste); },
         forgerProvenance: (source) => BibliothequeUI.forgerInspireDe(source),
-        siIntrouvable: () => alert('Échelle introuvable'),
+        siIntrouvable: () => notifications.erreur('Échelle introuvable'),
         rafraichirUI: async () => {
             fermerModalBibliothequeEchelles();
             await afficherListeEchelles();
@@ -1603,7 +1603,7 @@ function afficherEchellesTrimestreModal() {
 async function importerToutEchellesTrimestreModal() {
     const select = document.getElementById('selectTrimestreImportEchelles');
     if (!select || !select.value) {
-        alert('Sélectionne d\'abord un trimestre.');
+        notifications.warning('Sélectionne d\'abord un trimestre.');
         return;
     }
 
@@ -1618,7 +1618,7 @@ async function importerToutEchellesTrimestreModal() {
         : [];
 
     if (echelles.length === 0) {
-        alert('Aucune échelle à importer dans ce trimestre.');
+        notifications.info('Aucune échelle à importer dans ce trimestre.');
         return;
     }
 
@@ -1663,7 +1663,7 @@ async function importerUneEchelleTrimestre(cleTrimestre, echelleId) {
     const echelle = echelles.find(e => e.id === echelleId);
 
     if (!echelle) {
-        alert('Échelle introuvable.');
+        notifications.erreur('Échelle introuvable.');
         return;
     }
 
@@ -3079,7 +3079,7 @@ async function ajouterNiveauEchelle(echelleId) {
     const echelle = echelles.find(e => e && e.id === echelleId);
     if (!echelle) {
         console.error('❌ Échelle non trouvée:', echelleId);
-        alert('Erreur: Échelle non trouvée');
+        notifications.erreur('Erreur: Échelle non trouvée');
         return;
     }
     const attente = window._niveauEnAttente;
@@ -3197,7 +3197,7 @@ async function supprimerNiveauEchelle(echelleId, index) {
 
     // Le message vit HORS du mutateur : la file ne doit porter que l'écriture.
     if (refusDernierNiveau) {
-        alert('Impossible de supprimer : une échelle doit avoir au moins 1 niveau.');
+        notifications.warning('Impossible de supprimer : une échelle doit avoir au moins 1 niveau.');
         return;
     }
     if (!echelleApres) return;
@@ -3566,7 +3566,8 @@ async function supprimerOuRemplacerEchelle(id, options = {}) {
         if (!confirm((options.questionSimple || 'Supprimer cette échelle ?') + phraseBibliotheque)) return { supprimee: false, annulee: true };
     } else {
         if (window.estTrimestreArchive && window.estTrimestreArchive()) {
-            alert(`Ce trimestre est clos : remplacer l'échelle «${nomEchelle}» toucherait ${decrirePorteursEchelle(nb)}, dont des notes déjà remises.\n\nRien n'a été modifié.`);
+            await uiDialogues.informer({ titre: 'Rien n\'a été modifié.', preformate: true,
+                message: `Ce trimestre est clos : remplacer l'échelle «${nomEchelle}» toucherait ${decrirePorteursEchelle(nb)}, dont des notes déjà remises.` });
             return { supprimee: false, refusee: 'archive', nb };
         }
         const autres = echelles.filter(e => e && e.id !== id);
@@ -3574,7 +3575,8 @@ async function supprimerOuRemplacerEchelle(id, options = {}) {
         const ecartes = autres.length - candidats.length;
         if (candidats.length === 0) {
             const codes = (echelle.niveaux || []).map(n => n && n.code).filter(c => c != null && String(c).trim() !== '').join(', ');
-            alert(`L'échelle «${nomEchelle}» est employée par ${decrirePorteursEchelle(nb)} : la supprimer, c'est la remplacer.\n\nAucune autre échelle de ce trimestre ne porte ses niveaux (${codes || 'aucun code'}). Crée d'abord une échelle aux mêmes niveaux, ou corrige celle-ci.\n\nRien n'a été modifié.`);
+            await uiDialogues.informer({ titre: 'Rien n\'a été modifié.', preformate: true,
+                message: `L'échelle «${nomEchelle}» est employée par ${decrirePorteursEchelle(nb)} : la supprimer, c'est la remplacer.\n\nAucune autre échelle de ce trimestre ne porte ses niveaux (${codes || 'aucun code'}). Crée d'abord une échelle aux mêmes niveaux, ou corrige celle-ci.` });
             return { supprimee: false, refusee: 'aucun-successeur', nb };
         }
         let question = `Supprimer l'échelle «${nomEchelle}», c'est la remplacer : ${decrirePorteursEchelle(nb)} suivront.\n\nPar quelle échelle la remplacer ?\n\n`;
@@ -3645,7 +3647,7 @@ async function supprimerEchelleDepuisSidebar(id) {
  */
 async function dupliquerEchelleActive() {
     if (!echelleTemplateActuelle) {
-        alert('Aucune échelle à dupliquer');
+        notifications.info('Aucune échelle à dupliquer');
         return;
     }
     await dupliquerEchelleDepuisSidebar(echelleTemplateActuelle.id);
@@ -3656,7 +3658,7 @@ async function dupliquerEchelleActive() {
  */
 async function supprimerEchelleActive() {
     if (!echelleTemplateActuelle) {
-        alert('Aucune échelle à supprimer');
+        notifications.info('Aucune échelle à supprimer');
         return;
     }
     await supprimerEchelleDepuisSidebar(echelleTemplateActuelle.id);
@@ -3670,7 +3672,7 @@ async function sauvegarderEchelleComplete() {
 
     // Vérifier le nom
     if (!nom) {
-        alert('Donne un nom à l\'échelle.');
+        notifications.warning('Donne un nom à l\'échelle.');
         return;
     }
 
@@ -3713,7 +3715,7 @@ async function sauvegarderEchelleComplete() {
         const niveaux = window._niveauxNouvelleEchelle;
 
         if (niveaux.length === 0) {
-            alert('Ajoute au moins un niveau de performance.');
+            notifications.warning('Ajoute au moins un niveau de performance.');
             return;
         }
 
@@ -3721,7 +3723,7 @@ async function sauvegarderEchelleComplete() {
         // collision (#524), une borne ou une valeur vide le rendrait non calculable.
         const incomplet = niveaux.findIndex(n => refusNiveauIncomplet(n));
         if (incomplet !== -1) {
-            alert('Niveau ' + (incomplet + 1) + ' — ' + refusNiveauIncomplet(niveaux[incomplet]) + '.');
+            notifications.warning('Niveau ' + (incomplet + 1) + ' — ' + refusNiveauIncomplet(niveaux[incomplet]) + '.');
             return;
         }
 
@@ -3730,7 +3732,7 @@ async function sauvegarderEchelleComplete() {
         // pas en base en silence. Le refus se dit, et l'enregistrement attend.
         const transport = reperesNouvelleEchellePourEnregistrement();
         if (transport.refuse) {
-            alert(TITRE_SEUILS_ECHELLE + ' — ' + transport.refuse);   // ↻ 19 nov. 2026 : le titre du bloc
+            notifications.warning(TITRE_SEUILS_ECHELLE + ' — ' + transport.refuse);   // ↻ 19 nov. 2026 : le titre du bloc
             return;
         }
 

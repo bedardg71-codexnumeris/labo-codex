@@ -31,9 +31,9 @@ async function exporterProductions() {
 
     if (productions.length === 0) {
         if (nbExclues > 0) {
-            alert(`Aucune production personnelle à exporter.\n\n${nbExclues} production(s) exclue(s) car elles proviennent du matériel démo ou d'imports de collègues.`);
+            notifications.warning(`Aucune production personnelle à exporter.`, `${nbExclues} production(s) exclue(s) car elles proviennent du matériel démo ou d'imports de collègues.`);
         } else {
-            alert('Aucune production à exporter.');
+            notifications.info('Aucune production à exporter.');
         }
         return;
     }
@@ -79,88 +79,7 @@ async function exporterProductions() {
     notifications.succes(`${productions.length} production(s) exportée(s) avec succès`);
 }
 
-/**
- * Exporte la production actuellement en cours d'édition
- */
-async function exporterProductionActive() {
-    // #1147 : la production ouverte, et non plus la carte surlignée de la barre latérale (partie).
-    // (Aucun appelant mesuré le 24 oct. 2026.)
-    const productionId = productionEnEdition;
-    if (!productionId) {
-        alert('Aucune production sélectionnée à exporter.');
-        return;
-    }
-
-    const productions = await db.get(getCleProductions()) || [];
-    const production = productions.find(p => p.id === productionId);
-
-    if (!production) {
-        alert('Production introuvable.');
-        return;
-    }
-
-    // NOUVEAU (Beta 91): Demander métadonnées enrichies
-    const metaEnrichies = await demanderMetadonneesEnrichies(
-        'Production pédagogique',
-        production.activiteApprentissage || production.description || production.titre || 'Production'
-    );
-
-    if (!metaEnrichies) {
-        return;
-    }
-
-    // Préparer le contenu pour l'export
-    let contenuExport = { ...production };
-
-    // Si la production a été importée avec des métadonnées CC, ajouter l'utilisateur actuel comme contributeur
-    if (production.metadata_cc) {
-        // Demander le nom de l'utilisateur s'il modifie le matériel
-        const nomUtilisateur = prompt(
-            'Tu vas exporter un matériel créé par ' + production.metadata_cc.auteur_original + '.\n\n' +
-            'Entre ton nom pour être crédité comme contributeur :\n' +
-            '(Laisse vide si tu n\'as fait aucune modification)'
-        );
-
-        if (nomUtilisateur && nomUtilisateur.trim()) {
-            // Ajouter le contributeur
-            const contributeurs = production.metadata_cc.contributeurs || [];
-            contributeurs.push({
-                nom: nomUtilisateur.trim(),
-                date: new Date().toISOString().split('T')[0],
-                modifications: 'Modifications et adaptations'
-            });
-
-            // Créer les métadonnées enrichies
-            contenuExport.metadata_cc = {
-                ...production.metadata_cc,
-                contributeurs: contributeurs
-            };
-        }
-    }
-
-    // Ajouter les métadonnées CC enrichies
-    const exportAvecCC = ajouterMetadonnéesCC(
-        contenuExport,
-        'production',
-        production.activiteApprentissage || production.description || production.titre || 'Production',
-        metaEnrichies
-    );
-
-    const json = JSON.stringify(exportAvecCC, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    // 🆕 Beta 95.3 : Nommage standardisé
-    const nomExport = typeof genererNomFichierExport === 'function'
-        ? genererNomFichierExport('production', { nom: production.activiteApprentissage || production.description || production.titre, discipline: production.discipline, inclureLicence: true })
-        : `production-${(production.activiteApprentissage || production.description || production.titre || 'production').replace(/[^a-z0-9]/gi, '-')}-CC-BY-NC-SA-${new Date().toISOString().split('T')[0]}.json`;
-    a.download = nomExport;
-    a.click();
-    URL.revokeObjectURL(url);
-
-    notifications.succes(`Production "${production.activiteApprentissage || production.description || production.titre}" exportée avec succès`);
-}
+// #678 (1.288) — `exporterProductionActive` est retirée : aucun appelant (mesuré le 24 oct. et le 23 déc. 2026).
 
 /**
  * Importe des productions depuis un fichier JSON avec gestion CC
@@ -229,7 +148,7 @@ function importerProductions(eventOuEl) {
 
         } catch (error) {
             console.error('Erreur lors de l\'import:', error);
-            alert('Erreur lors de la lecture du fichier.\n' + error.message);
+            notifications.erreur('Erreur lors de la lecture du fichier.', error.message);
         }
     };
     reader.readAsText(file);
@@ -347,7 +266,7 @@ window.confirmerImportProductions = async function(donnees) {
 
     } catch (error) {
         console.error('Erreur lors de l\'import:', error);
-        alert('Erreur lors de l\'import.\n' + error.message);
+        notifications.erreur('Erreur lors de l\'import.', error.message);
     }
 };
 
@@ -561,7 +480,6 @@ function ouvrirFilePickerImportProductions() {
    =============================== */
 
 window.exporterProductions = exporterProductions;
-window.exporterProductionActive = exporterProductionActive;
 window.importerProductions = importerProductions;
 // window.confirmerImportProductions est assigné inline ci-dessus (préservation comportementale)
 window.verifierMigrationCategories = verifierMigrationCategories;
