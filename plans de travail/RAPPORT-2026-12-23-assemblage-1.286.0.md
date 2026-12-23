@@ -57,7 +57,7 @@ Relevés : `~/Library/Caches/labo-codex-verdict/assemblage-1.286.0/`.
 
 ## 5. Reprise et fin du verdict (9 h 44 à 12 h 14) sur `cc817c996` : VERT, aucun rouge neuf
 
-**Jeton `cc817c996`, code 0.** 2 382 essais en 20 morceaux joués par demies (40 passages, un à la fois, au premier plan) : **2 334 verts, 26 au second essai, 22 rouges, tous à la base (), 0 neuf**, 68 sautés, aucun banc non joué. Aucun rouge neuf, donc aucun sur une note, un niveau, un dépistage (point a), une suppression ou un archivage de trimestre (point b).
+**Jeton `cc817c996`, code 0.** 2 382 essais en 20 morceaux joués par demies (40 passages, un à la fois, au premier plan) : **2 334 verts, 26 au second essai, 22 rouges, tous à la base (21 à `echecsConnus`, 1 à `echecsIntermittents`), 0 neuf**, 68 sautés, aucun banc non joué. Aucun rouge neuf, donc aucun sur une note, un niveau, un dépistage (point a), une suppression ou un archivage de trimestre (point b).
 
 ### Déroulement
 
