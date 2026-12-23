@@ -1085,6 +1085,7 @@ async function chargerCodex(fichierZip) {
     var blobsEchecs = [];        // [{id, raison}] — raison : 'quota' | 'erreur'
     var blobsRefusesMagic = [];  // [id] — magic bytes invalides
     var blobsAbsentsDuZip = [];  // [id] — attendus (statut avec blob) mais absents du ZIP
+    var idsRevenus = {};         // #997 — fiches « manquant » dont le fichier vient d'être rangé
     var nbBlobsAttendus = 0;
     // Memes raisons que cote export (genererCodex) : un codex peut contenir
     // plusieurs trimestres, on doit toutes les capturer. (H5)
@@ -1130,6 +1131,8 @@ async function chargerCodex(fichierZip) {
                     }
                     await travauxStockage.stockerBlob(f.id, blobData, f.etudiantDA, f.productionId, { notifier: false });
                     nbBlobs++;
+                    // #997 : validée ET rangée, une production dite « manquante » ne l'est plus.
+                    if (f.blobStatut === 'manquant' && !auxArchives[f.id]) idsRevenus[f.id] = true;
                 } else if (blobAttendu) {
                     console.warn('📂 Codex : blob attendu mais absent du ZIP pour ' + f.id);
                     blobsAbsentsDuZip.push(f.id);
@@ -1151,40 +1154,13 @@ async function chargerCodex(fichierZip) {
         }
 
         // Marquer les fichiers sans blob pour que la visionneuse affiche l'état
-        // manquant au lieu d'un visualiseur vide. Les entrées de `fichiers` sont
-        // des références dans donnees[cle] : réécrire les clés après marquage.
+        // manquant au lieu d'un visualiseur vide, et remettre « présent » ceux qui
+        // sont revenus (#997). Une seule réécriture par liste.
         var idsManquants = {};
         blobsRefusesMagic.forEach(function(id) { idsManquants[id] = true; });
         blobsAbsentsDuZip.forEach(function(id) { idsManquants[id] = true; });
         blobsEchecs.forEach(function(e) { idsManquants[e.id] = true; });
-        if (Object.keys(idsManquants).length > 0) {
-            // #1011 (1er oct. 2026) : quand l'espace manque, cette réécriture est
-            // refusée elle aussi. Elle ne doit pas emporter l'ouverture : les
-            // données sont écrites, le bilan de l'ouverture incomplète doit être rendu
-            // et le rechargement proposé. Une clé dont le marquage n'a pas pu
-            // s'écrire reprend ses statuts d'avant, pour que la mémoire dise ce qui
-            // est réellement stocké.
-            for (var k = 0; k < clesFTImport.length; k++) {
-                var listeFT = donnees[clesFTImport[k]];
-                if (!Array.isArray(listeFT)) continue;
-                var statutsAvant = [];
-                listeFT.forEach(function(fic) {
-                    if (!idsManquants[fic.id]) return;
-                    statutsAvant.push({ fic: fic, avait: Object.prototype.hasOwnProperty.call(fic, 'blobStatut'), statut: fic.blobStatut });
-                    fic.blobStatut = 'manquant';
-                });
-                if (statutsAvant.length === 0) continue;
-                try {
-                    await db.set(clesFTImport[k], listeFT);
-                } catch (eMarquage) {
-                    statutsAvant.forEach(function(s) {
-                        if (s.avait) s.fic.blobStatut = s.statut;
-                        else delete s.fic.blobStatut;
-                    });
-                    console.warn('[Codex] Marquage des copies manquantes non écrit pour ' + clesFTImport[k] + ' :', eMarquage && (eMarquage.message || eMarquage.name));
-                }
-            }
-        }
+        await _ecrireLesStatutsDesFichiers(donnees, clesFTImport, idsManquants, idsRevenus);
     }
 
     // 5 bis. Vérification d'écriture (#335 Lot C, 11 juin 2026) : relire en
@@ -1292,6 +1268,55 @@ async function chargerCodex(fichierZip) {
     } catch (erreur) {
         _masquerProgression();
         throw erreur;
+    }
+}
+
+/**
+ * À la fin de l'ouverture d'un codex, écrit dans les listes de fichiers ce que l'appareil a
+ * réellement : « manquant » pour une production dont le fichier n'est pas venu, « present » pour
+ * une production dite « manquante » dont le fichier vient d'être validé et rangé (#997 : avant
+ * la 1.295, rien ne la remettait « présente », et le codex suivant ne l'emportait plus comme
+ * telle). Les entrées des listes sont des références dans `donnees[cle]`.
+ *
+ * Une seule réécriture par liste, et seulement si un statut y change. « exporte » n'est jamais
+ * lu ici comme revenu (seul « manquant » redevient « present ») ; l'appelant écarte les
+ * productions aux archives.
+ *
+ * #1011 (1er oct. 2026) : quand l'espace manque, cette réécriture est refusée elle aussi. Elle
+ * ne doit pas emporter l'ouverture : les données sont écrites, le bilan de l'ouverture
+ * incomplète doit être rendu et le rechargement proposé. Une liste dont les statuts n'ont pas pu
+ * s'écrire reprend ceux d'avant, pour que la mémoire dise ce qui est réellement stocké.
+ *
+ * @param {Object} donnees - les données du codex, déjà écrites
+ * @param {string[]} cles - les clés des listes de fichiers
+ * @param {Object<string, boolean>} idsManquants
+ * @param {Object<string, boolean>} idsRevenus
+ */
+async function _ecrireLesStatutsDesFichiers(donnees, cles, idsManquants, idsRevenus) {
+    function statutVoulu(fic) {
+        if (idsManquants[fic.id]) return 'manquant';
+        return (idsRevenus[fic.id] && fic.blobStatut === 'manquant') ? 'present' : null;
+    }
+    for (var k = 0; k < cles.length; k++) {
+        var liste = donnees[cles[k]];
+        if (!Array.isArray(liste)) continue;
+        var statutsAvant = [];
+        liste.forEach(function(fic) {
+            var voulu = statutVoulu(fic);
+            if (!voulu) return;
+            statutsAvant.push({ fic: fic, avait: Object.prototype.hasOwnProperty.call(fic, 'blobStatut'), statut: fic.blobStatut });
+            fic.blobStatut = voulu;
+        });
+        if (statutsAvant.length === 0) continue;
+        try {
+            await db.set(cles[k], liste);
+        } catch (eMarquage) {
+            statutsAvant.forEach(function(s) {
+                if (s.avait) s.fic.blobStatut = s.statut;
+                else delete s.fic.blobStatut;
+            });
+            console.warn('[Codex] Marquage des copies manquantes non écrit pour ' + cles[k] + ' :', eMarquage && (eMarquage.message || eMarquage.name));
+        }
     }
 }
 

@@ -90,6 +90,7 @@ export function monterCodex(db, magasin, options = {}) {
         travauxImport: { validerMagicBytes }
     };
     if (!options.sansLecteur) win.ReserveVerifier = chargerLecteur();
+    if (options.surWin) options.surWin(win);   // de quoi poser un module de plus (ReserveCopies…)
     const doc = {
         readyState: 'loading',
         addEventListener() {}, removeEventListener() {},

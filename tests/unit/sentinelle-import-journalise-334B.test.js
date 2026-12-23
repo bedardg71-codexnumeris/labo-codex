@@ -55,8 +55,12 @@ describe('sentinelle · import codex journalisé (#334 B)', () => {
     });
 
     it('les fichiers sans blob sont marqués blobStatut manquant et les clés réécrites', () => {
-        expect(corps).toContain("fic.blobStatut = 'manquant'");
-        expect(corps).toMatch(/db\.set\(clesFTImport\[k\]/);
+        // #997 (1.295, lot B) : le marquage vit dans `_ecrireLesStatutsDesFichiers`, entre
+        // chargerCodex et construireBilanImport ; il écrit aussi « present » pour une production
+        // revenue (jugé par codex-production-retrouvee-997-2026-12-23.test.js).
+        expect(corps).toContain('await _ecrireLesStatutsDesFichiers(donnees, clesFTImport, idsManquants, idsRevenus);');
+        expect(corps).toContain("if (idsManquants[fic.id]) return 'manquant';");
+        expect(corps).toMatch(/db\.set\(cles\[k\], liste\)/);
     });
 
     it('l\'ouverture route le cas incomplet vers le bilan, porté par la fenêtre de rechargement (#1012)', () => {
