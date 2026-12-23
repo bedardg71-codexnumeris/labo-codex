@@ -31,12 +31,12 @@ var DELAI_FICHIER_RECENT_MS = 60 * 60 * 1000;
 var NON_LUE = { nonLue: true };
 
 var MOTS = {
-    // Textes proposés le 22 déc. 2026, à valider par Grégoire.
+    // Textes validés par Grégoire le 23 déc. 2026.
     aucun: 'Aucun fichier resté.',
     enCours: 'Recherche en cours…',
     demo: 'La démonstration est ouverte : la recherche ne se fait pas ici. Quitte la démonstration, puis reviens.',
     basePasPrete: 'Le stockage de ce navigateur n’est pas prêt : aucune recherche n’a été faite. Recharge la page, puis réessaie.',
-    lectureImpossible: 'Une partie des données n’a pas pu être lue : aucune recherche n’a été faite, et rien n’a été retiré.',
+    lectureImpossible: 'Une partie des données n’a pas pu être lue : aucune recherche n’a été faite et rien n’a été retiré.',
     confirmation: function (n) {
         return {
             titre: n > 1 ? 'Retirer ces ' + n + ' fichiers ?' : 'Retirer ce fichier ?',

@@ -5,6 +5,9 @@ import { attendreApplication } from './harness/attendre-application.js';
 import { attendreRepos, suivreLesReactions } from './harness/attendre-repos.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// Des scénarios longs (deux rechargements, plusieurs fenêtres) : 30 s ne suffisent pas sur une machine chargée.
+test.describe.configure({ timeout: 120000 });
+
 const racineProjet = path.resolve(__dirname, '..', '..');
 const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 
@@ -337,7 +340,7 @@ test.describe('#1077 · A2 — Réglages › Données › Maintenance : retirer 
             db.get = async (k, d) => (k === cleListe ? d : lire(k, d));
         }, GARDE + '_fichiersTravaux');
         await e.chercher.click();
-        await expect(e.resultat).toHaveText('Une partie des données n’a pas pu être lue : aucune recherche n’a été faite, et rien n’a été retiré.');
+        await expect(e.resultat).toHaveText('Une partie des données n’a pas pu être lue : aucune recherche n’a été faite et rien n’a été retiré.');
         await expect(e.retirer).toBeHidden();
         expect((await contenu(page)).fichiers).toEqual(['FT_IMPORT_EN_COURS', 'FT_RESTE_1', 'FT_RESTE_2', 'FT_VIVANT']);
     });

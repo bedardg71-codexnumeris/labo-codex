@@ -188,14 +188,19 @@ test.describe('E2 — « Emprunter » l\'archive vérifiée d\'un trimestre (mod
             expect((await lireFenetre(page)).titre).toBe('Archive vérifiée');
             await fermerFenetre(page);
 
-            // 3. Supprimer par la vraie fonction ; deux fichiers retirés à la main, un laissé (E0).
+            // 3. Supprimer par la vraie fonction : depuis #1077 (1.286), les fichiers du trimestre partent avec lui,
+            // la corbeille comprise. Un des trois est ensuite remis, tel qu'une suppression d'avant la 1.286 le
+            // laissait (E0) : le cas « déjà là » du retour, à l'étape 5.
             const sup = await page.evaluate(async () => {
+                const reste = window.__copies.get('FT_h2');
                 const r = await supprimerTrimestre('h2032');
-                await travauxStockage.supprimerBlob('FT_h1');
-                await travauxStockage.supprimerBlob('FT_hc');
-                return r;
+                const apres = await db.listBlobIds();
+                window.__copies.set('FT_h2', reste);
+                return { r, apres };
             });
-            expect(sup.success).toBe(true);
+            expect(sup.r.success).toBe(true);
+            expect(sup.r.fichiers).toEqual({ retires: 3, echecs: 0, nonVerifie: false });
+            expect(sup.apres).toEqual(['FT_a1']);
 
             // 4. L'espace évolue.
             await page.evaluate(async () => {

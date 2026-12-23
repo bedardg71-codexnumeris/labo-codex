@@ -17,12 +17,13 @@ Aucun conflit entre les lots. Ne refais ni la réunion ni la release.
 
 2. Vitest entier (depuis `tests/`), vert.
 
-3. Balayage court sous WebKit, un à un, sous `caffeinate -i` : `fichiers-restes-1077`, `codex-a-part-rouvert-1020`, `echap-fenetre-du-dessus-1258`, `1160-retirer-garde-en-bibliotheque`, `1195-grille-depistage-par-trimestre`, `notes-demo-inchangees-1.286-lot-b`, `archivage-non-verrouillees`, `export-recherche-format-1-4`, `parcours-7-lire-ta-classe`, `1007-*`, `codex-1012-fichier-d-origine`, `depistage-542*`, `bibliotheque-deux-colonnes-*`, `fiches-notation-retirer-garde-en-bibliotheque`.
+3. Balayage court sous WebKit, un à un, sous `caffeinate -i` : `fichiers-restes-1077`, `codex-a-part-rouvert-1020`, `echap-fenetre-du-dessus-1258`, `1160-retirer-garde-en-bibliotheque`, `1195-grille-depistage-par-trimestre`, `notes-demo-inchangees-1.286-lot-b`, `archivage-non-verrouillees`, `export-recherche-format-1-4`, `parcours-7-lire-ta-classe`, `1007-*`, `codex-1012-fichier-d-origine`, `depistage-542*`, `bibliotheque-deux-colonnes-*`, `fiches-notation-retirer-garde-en-bibliotheque`, `e1-archiver-trimestre`, `e2-emprunter-trimestre`, `e3-renvoyer-trimestre`.
    POINTS D'ATTENTION :
    (a) Aucune note ne doit changer : un rouge de `notes-demo-inchangees-1.286-lot-b`, ou sur une note, un niveau ou un dépistage, est un arrêt, jamais un cas 2 (règle 18).
    (b) #1077 efface des fichiers : un rouge de `fichiers-restes-1077` ou d'un banc de suppression ou d'archivage de trimestre est un arrêt.
    (c) Rouges connus : `echecsConnus` et `echecsIntermittents` de scripts/playwright-baseline.json. Un autre rouge se rejoue sur `main` avant de conclure (rouge aussi sur main = base ou intermittent, règle 18 ; vert sur main = arrêt, rapport).
-   (d) À compléter après lecture du balayage WebKit Linux (passage GitHub 51332718916). NE PAS LANCER avant.
+   (d) `e2-emprunter-trimestre` : banc mis à jour dans le nuage, il attendait qu'une suppression laisse les fichiers (l'ancien défaut, #1077). Joue-le au balayage court, avec `e1-archiver-trimestre` et `e3-renvoyer-trimestre`.
+   (e) Instables sous WebKit Linux, sur `main` aussi (voir plus bas) : `parcours-2-ma-classe` (étape 5, `#v2-hor-nom`), `hors-ligne-lot-1-stockage` Q9, `evaluation-lot-2026-11-27` « Balance des blancs », `palette-evaluation-compacte` « jamais deux », `standards-sans-portfolio-lot-4` CHIM-1, `bulle-et-bandeau` 820 × 1180. Rouge au verdict : cinq fois de chaque côté, sans reprise, avant de conclure.
    Tout vert ou expliqué : ajoute le rapport et passe à l'étape 4 dans la même session, sans redémarrage. Rapport poussé AVANT le verdict, puis plus aucun commit jusqu'au jeton.
 
 4. Verdict complet sous WebKit (`pas.sh` ; un demi-morceau coupé par le chien de garde se rejoue par la commande directe `node verdict-pas-a-pas.mjs <racine> jouer <morceau> 20 <a|b>`), sous `caffeinate -i`, une seule suite à la fois, AU PREMIER PLAN. Mémoire libre sous la garde : pousse le rapport et arrête-toi en le disant. Délégation : règle 18.
@@ -38,3 +39,16 @@ Mise en ligne : OUI, si le verdict est vert. 23 déc. 2026, 7 h 44 (Toronto), Gr
 
 Nouvelles validées par Grégoire le 23 déc., 7 h 40 (ligne 3 : « les ramener »).
 
+## Restent hors du verdict (gestes de Grégoire)
+
+- Safari et iPad : supprimer un trimestre d'essai, puis Réglages › Données › Maintenance, « Chercher ces fichiers » (la recherche ne retire rien).
+- Safari et iPad : rouvrir un codex mis à part, puis « Mettre à jour le codex ». Jamais son codex dans un aperçu Netlify.
+
+## Balayage large, WebKit Linux sur GitHub (23 déc., indice, pas un verdict)
+
+Passage 51332718916 sur df0e939dc : 2 377 essais, 2 295 verts, 26 au second essai, 56 rouges, comparés au passage 51317531579 de `main` (1.285.0, 43 rouges, tous retrouvés ici). Treize rouges de plus, rejoués deux fois de chaque côté dans le nuage, sans reprise :
+
+- `e2-emprunter-trimestre` : 2 sur 2 sur la branche, 0 sur 2 sur `main`. **Vient du lot A, voulu** : le banc attendait un fichier laissé par la suppression ; #1077 l'emporte. Banc mis à jour : il vérifie que les trois fichiers partent, puis en remet un pour garder le cas « déjà là ». Le trimestre revient entier de son archive, fichiers compris : vert.
+- les douze autres rougissent aussi sur `main`, au même endroit : `codex-de-depart` (3 essais), `parcours-je-regarde` « Mettre ta classe en place » et `tampons-observation-lot-1-regler` « une catégorie décochée » deux fois sur deux des deux côtés ; `bulle-et-bandeau`, `evaluation-lot` « Balance des blancs », `hors-ligne-lot-1` Q9, `palette-evaluation-compacte`, `parcours-2-ma-classe` (2 essais), `standards-sans-portfolio-lot-4` CHIM-1 au moins une fois sur deux. CHIM-1 est un délai de 30 s dépassé, jamais une note fausse.
+
+Retouché après ce passage : le banc e2 ; deux bancs neufs rendus tolérants à une machine lente (`codex-a-part-rouvert-1020`, activation du toucher épinglée ; `fichiers-restes-1077`, délai porté à 120 s) ; une virgule d'un texte validé (texte 8) qui n'avait pas été retirée du code.
