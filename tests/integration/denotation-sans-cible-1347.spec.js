@@ -66,10 +66,12 @@ test('#1347 : « Dénotation » sans cible, l\'écran dit aussitôt qu\'il en fa
 
     await page.locator('#mat-pratique-type').selectOption('denotation');
     // L'avis paraît aussitôt, avec les mots validés le 23 sept. 2026 ; la liste des cibles est à l'écran, prête à en recevoir une.
-    const avis = page.locator('.notification-erreur');
-    await expect(avis, 'l\'avis paraît aussitôt').toHaveCount(1);
-    await expect(avis).toContainText('Aucune cible');
-    await expect(avis).toContainText('Ajoute au moins une cible : sans cible, aucune note ne peut dépasser 59.');
+    // #1081 (4.31, 23 déc. 2026) : le refus est dit par le TÉMOIN (« Non enregistré – Modifier la pratique : … »), plus par
+    // une notification. Les mots du motif sont ceux du 23 sept. ; le témoin les amorce en minuscule, comme ses autres raisons.
+    const avis = page.locator('#temoin-enregistrement .temoin-enregistrement-echec-texte');
+    await expect(avis, 'l\'avis paraît aussitôt').toBeVisible();
+    await expect(avis).toHaveText('Non enregistré – Modifier la pratique : ajoute au moins une cible : sans cible, aucune note ne peut dépasser 59.');
+    await expect(page.locator('.notification-erreur')).toHaveCount(0);
     await expect(page.locator('#mat-config-denotation')).toBeVisible();
     await expect(page.locator('#mat-den-cibles .editeur-cibles-nom')).toHaveCount(1);
     // Rien n'est enregistré tant qu'aucune cible n'est écrite.
@@ -79,5 +81,7 @@ test('#1347 : « Dénotation » sans cible, l\'écran dit aussitôt qu\'il en fa
     await page.locator('#mat-den-cibles .editeur-cibles-nom').first().fill('Cible fictive');
     await page.locator('#mat-den-cibles .editeur-cibles-nom').first().blur();
     await expect.poll(enregistre).toEqual({ type: 'denotation', objectifs: 1 });
+    // La première cible enregistrée retire le « Non enregistré » (même clé).
+    await expect(avis).toBeHidden();
     expect(erreurs, 'aucune erreur de console').toEqual([]);
 });

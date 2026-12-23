@@ -3277,6 +3277,17 @@ window.grilleEstAnalytique = grilleEstAnalytique;
 window.libellePalier = libellePalier;
 window.LIBELLES_PALIERS = LIBELLES_PALIERS;
 
+/**
+ * #1081 (4.5) — une cartouche dont la grille ou l'échelle n'existe plus. Aucune option n'est retenue
+ * (ni par `id`, ni par `idOriginal`) : la référence est posée par `poserReferenceSelect` (productions.js),
+ * qui l'ajoute comme option « ⚠ … introuvable (id) ». Enregistrer ne l'efface pas : `sauvegarderCartouche`
+ * lit `cartoucheActuel`, pas ces menus, et le menu garde désormais la valeur au lieu de rendre ''.
+ */
+function direReferenceIntrouvable(select, id, libelle) {
+    if (!select || !id || select.value) return;
+    if (typeof window.poserReferenceSelect === 'function') window.poserReferenceSelect(select, id, libelle);
+}
+
 async function populerDropdownsCartouche(grilleId = '', echelleId = '', disabled = false) {
     const selectGrille = document.getElementById('selectGrilleCartouche');
     const selectEchelle = document.getElementById('selectEchelleCartouche');
@@ -3297,6 +3308,9 @@ async function populerDropdownsCartouche(grilleId = '', echelleId = '', disabled
             optionsHtml += `<option value="${echapperHtml(grille.id)}" ${selected}>${echapperHtml(grille.nom)} (${nbCriteres} crit.)</option>`;
         });
         selectGrille.innerHTML = optionsHtml;
+        // #1081 (4.5) — grille disparue : le menu ne retombe plus sur « -- Grille -- ». La référence
+        // est montrée telle quelle, « ⚠ grille introuvable (id) », comme dans la fiche d'une production.
+        direReferenceIntrouvable(selectGrille, grilleId, 'grille');
         // Grille toujours modifiable — les commentaires compatibles sont préservés
         selectGrille.disabled = false;
     }
@@ -3316,6 +3330,7 @@ async function populerDropdownsCartouche(grilleId = '', echelleId = '', disabled
             optionsHtml += `<option value="${echapperHtml(echelle.id)}" ${selected}>${echapperHtml(echelle.nom)} (${nbNiveaux} niv.)</option>`;
         });
         selectEchelle.innerHTML = optionsHtml;
+        direReferenceIntrouvable(selectEchelle, echelleId, 'échelle');   // #1081 (4.5)
         // Ne pas désactiver si aucune échelle n'est matchée (permet la correction manuelle)
         selectEchelle.disabled = disabled && echelleMatchee;
     }

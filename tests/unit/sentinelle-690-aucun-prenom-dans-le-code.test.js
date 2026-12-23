@@ -66,6 +66,11 @@ const PRENOMS = ['bruno', 'michel', 'isabelle', 'xavier', 'hélène', 'helene',
 // (sentinelle-bibliotheque-ia) ; signalé à Grégoire au rapport du lot.
 const HORS_PERIMETRE = new Set(['pack-demo-10.js', 'demo-namespace.js', 'config.js', 'skills-fournis.js']);
 
+// #1081 (4.49), décision de Grégoire du 13 oct. 2026 : l'idée « l'algorithme propose, le jugement tranche » est dite
+// inspirée de sa SOURCE PUBLIÉE (un billet, son titre, sa date), dans l'assistant et dans le guide. C'est une référence
+// bibliographique, pas le nom d'un collègue resté dans du code : seule la ligne qui porte le titre du billet est exemptée.
+const ATTRIBUTION_PUBLIQUE = /La machine à produire des notes/;
+
 function fichiersJs(dossier, acc = []) {
     for (const e of readdirSync(dossier, { withFileTypes: true })) {
         const p = path.join(dossier, e.name);
@@ -87,6 +92,7 @@ describe('#690 · aucun nom de personne dans le code applicatif', () => {
         for (const f of fichiersJs(path.join(racine, 'js'))) {
             const lignes = sansCommentaires(readFileSync(f, 'utf8')).split('\n');
             lignes.forEach((ligne, i) => {
+                if (ATTRIBUTION_PUBLIQUE.test(ligne)) return;
                 for (const prenom of PRENOMS) {
                     if (new RegExp('\\b' + prenom + '\\b', 'i').test(ligne)) {
                         fautifs.push(path.relative(racine, f) + ':' + (i + 1) + ' → ' + prenom);

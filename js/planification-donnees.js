@@ -462,7 +462,15 @@ function listerTrimestresAvecCartes() {
     if (typeof obtenirTrimestres !== 'function' || typeof cleSource !== 'function') return [];
     const actif = (typeof obtenirTrimestreId === 'function') ? obtenirTrimestreId() : (window.trimestreActif || '');
     const resultat = [];
-    (obtenirTrimestres() || []).forEach(t => {
+    // #1081 (4.142) — L'ORDRE DU CALENDRIER, LE PLUS RÉCENT D'ABORD (`trierTrimestresChronologique`, #928). Le tri
+    // par identifiant décroissant mettait h2026 avant a2026, alors que l'automne 2026 SUIT l'hiver 2026 : la carte
+    // de la session précédente n'était pas en tête. Sans la fonction (banc isolé), l'ancien tri par id demeure.
+    const trier = (typeof window !== 'undefined') ? window.trierTrimestresChronologique : null;
+    const trimestres = (obtenirTrimestres() || []).filter(Boolean);
+    const ordonnes = (typeof trier === 'function')
+        ? trier(trimestres, { recentDAbord: true })
+        : trimestres.slice().sort((a, b) => String(b.id).localeCompare(String(a.id)));
+    ordonnes.forEach(t => {
         if (!t || !t.id || t.id === actif) return;
         const donnees = db.getSync(cleSource(CLE_DONNEES, t.id), null);
         if (!donnees || !donnees.index || !Array.isArray(donnees.index.cartes) || donnees.index.cartes.length === 0) return;
@@ -477,7 +485,6 @@ function listerTrimestresAvecCartes() {
         });
         if (cartes.length > 0) resultat.push({ id: t.id, nom: t.nom || t.id, cartes: cartes });
     });
-    resultat.sort((a, b) => String(b.id).localeCompare(String(a.id)));
     return resultat;
 }
 
@@ -489,11 +496,10 @@ function listerTrimestresAvecCartes() {
  * tous les trimestres, reconnaître la bonne carte à son nom. Le `coursId` posé
  * au lot 1 permet de la DÉSIGNER.
  *
- * ⚠ Aucun tri chronologique n'est promis ici. `listerTrimestresAvecCartes()`
- * ordonne par id décroissant, ce qui n'est pas l'ordre de l'année scolaire
- * (a2026 SUIT h2026, mais 'h' > 'a'). Plutôt que de deviner la « bonne »
- * source, on rend TOUT ce qui correspond et on laisse choisir dès qu'il y a
- * plus d'un candidat.
+ * #1081 (4.142) — les reprises suivent l'ordre du calendrier, la session la plus
+ * récente d'abord (`listerTrimestresAvecCartes()`, qui triait par id : h2026 avant
+ * a2026). On rend toujours TOUT ce qui correspond, et le choix reste à la personne
+ * dès qu'il y a plus d'un candidat ; la première ligne est la session précédente.
  *
  * @returns {Array<{trimestreId, trimestreNom, carte:{id, nom, nbNoeuds}}>}
  */
