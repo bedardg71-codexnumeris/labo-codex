@@ -1,0 +1,79 @@
+import { test, expect } from '@playwright/test';
+import { ouvrirEspaceVide, enDemo } from './harness/deux-temps-de-banc.js';
+
+// =======================================================================
+// #1259, LOT A (1.287) : LE LIEN D'UN CRITÈRE À UN OBJECTIF, DANS L'APPLICATION RÉELLE
+// =======================================================================
+// Consigne : /plan-1.287/CONSIGNE-2026-12-22-reperer-et-accompagner.md, lot A. Le banc des règles est en Vitest
+// (`tests/unit/sentinelle-1259-objectifs-des-criteres.test.js`) ; celui-ci joue la démo, où « Rigueur » et
+// « Plausibilité » sont reliés au même objectif de la carte, et deux chemins du lien : la duplication d'une grille
+// (#1298) et un codex d'avant, sans aucun lien.
+// Jugé sous Chromium dans le conteneur (playwright.chromium.config.js) ; Safari reste dû au Mac.
+
+const OBJECTIF = 'Mettre en œuvre une posture analytique';
+const CLE = 'OBJ:carte:carte_1:planif-noeud_2';
+
+test.describe('#1259 lot A · le lien critère-objectif', () => {
+    test.beforeEach(async ({ page }) => {
+        await ouvrirEspaceVide(page);
+        await page.evaluate(async () => { await window.activerModeDemo(); });
+        await expect.poll(() => enDemo(page)).toBe(true);
+    });
+
+    test('A · démo : deux critères de noms différents sont suivis sous un seul objectif, sans toucher aux notes', async ({ page }) => {
+        const lu = await page.evaluate(async (CLE_OBJ) => {
+            const grilles = await db.get(cle('grillesTemplates')) || [];
+            const relies = grilles.flatMap((g) => (g.criteres || []).filter((c) => (c.objectifs || []).length).map((c) => c.nom));
+            const da = 'DEMO019';
+            const suivies = window.lireMoyennesSuivies(da);
+            const parNom = window.lireMoyennesSuivies(da, { parNom: true });
+            const barres = window.obtenirCriteresAvecValeurs(da);
+            return {
+                relies: [...new Set(relies)].sort(), nombre: relies.length,
+                objectif: suivies.objectifs.get(CLE_OBJ) || null, remplaces: [...suivies.remplaces].sort(),
+                parNom: Object.keys(parNom.moyennes || parNom).sort(),
+                barres: barres.map((b) => [b.nom, b.cleNormalisee])
+            };
+        }, CLE);
+        expect(lu.relies).toEqual(['Plausibilité', 'Rigueur']);
+        expect(lu.nombre).toBe(6);
+        expect(lu.objectif).not.toBeNull();
+        expect(lu.remplaces).toEqual(['plausibilite', 'rigueur']);
+        expect(lu.barres).toContainEqual([OBJECTIF, CLE]);
+        expect(lu.barres.map((b) => b[0])).not.toContain('Rigueur');
+        expect(lu.barres.map((b) => b[0])).not.toContain('Plausibilité');
+    });
+
+    test('B · sans aucun lien (codex d\'avant), le suivi se lit par nom comme avant', async ({ page }) => {
+        const lu = await page.evaluate(async () => {
+            await db.modifier(cle('grillesTemplates'), (l) => { (l || []).forEach((g) => (g.criteres || []).forEach((c) => { delete c.objectifs; })); return l; }, []);
+            const barres = window.obtenirCriteresAvecValeurs('DEMO019');
+            return { correspondance: window.correspondanceObjectifsDesCriteres(), noms: barres.map((b) => b.nom).sort(), objectifs: barres.filter((b) => b.objectif).length };
+        });
+        expect(lu.correspondance).toBeNull();
+        expect(lu.objectifs).toBe(0);
+        expect(lu.noms).toEqual(expect.arrayContaining(['Plausibilité', 'Rigueur']));
+    });
+
+    test('C · dupliquer une grille garde le lien de chaque critère, sous des identifiants neufs (#1298)', async ({ page }) => {
+        const lu = await page.evaluate(async () => {
+            const avant = await db.get(cle('grillesTemplates')) || [];
+            const source = avant.find((g) => (g.criteres || []).some((c) => (c.objectifs || []).length));
+            window.prompt = (q, d) => d || 'Grille fictive';
+            await window.dupliquerGrille(source.id);
+            const apres = await db.get(cle('grillesTemplates')) || [];
+            const copie = apres.find((g) => !avant.some((a) => a.id === g.id));
+            const liens = (g) => (g.criteres || []).filter((c) => (c.objectifs || []).length).map((c) => [c.nom, c.objectifs]);
+            return {
+                copie: !!copie, source: liens(source), double: copie ? liens(copie) : [],
+                idsCommuns: copie ? copie.criteres.filter((c) => source.criteres.some((s) => s.id === c.id)).length : -1,
+                memeObjet: copie ? copie.criteres.some((c, i) => c.objectifs && c.objectifs === source.criteres[i].objectifs) : null
+            };
+        });
+        expect(lu.copie).toBe(true);
+        expect(lu.double).toEqual(lu.source);
+        expect(lu.double.length).toBe(2);
+        expect(lu.idsCommuns).toBe(0);
+        expect(lu.memeObjet).toBe(false);
+    });
+});

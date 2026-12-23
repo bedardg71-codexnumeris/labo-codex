@@ -17,9 +17,9 @@
  *
  * JOURNAL DES BREAK-TESTS (23 déc. 2026) — chaque mutation est posée dans le code, le banc rougit, elle est retirée :
  *   BT1 objet-suivi.js : `lu.rang < plusBas.lu.rang` devenu `>` (le plus haut)            → O2, O3 rouges
- *   BT2 objectifs-des-criteres.js : `_critereDans` lit la première grille venue           → R4 rouge
+ *   BT2 objectifs-des-criteres.js : `_critereDans` lit la première grille venue           → R4 et O8 rouges
  *   BT3 objectifs-des-criteres.js : `BLOCS_ADMIS.indexOf(noeud.type) !== -1` retiré       → R5 rouge
- *   BT4 profil-etudiant-calculs.js : `_lectureDuCritereIPB` sans le refus du critère relié → C1 rouge
+ *   BT4 profil-etudiant-calculs.js : `_lectureDuCritereIPB` sans le refus du critère relié → C1 et C2 rouges
  *   BT5 devis-lecture.js : `memeContenu` garde les ids                                    → D4 rouge
  *   BT6 partage-format.js : le filtre des liens retiré de `projeterEntite`                → P1 rouge
  */

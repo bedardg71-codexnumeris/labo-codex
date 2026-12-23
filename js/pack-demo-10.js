@@ -7020,7 +7020,15 @@ const PACK_DEMARRAGE = {
           "type": "holistique",
           "formule": "",
           "verrouille": true,
-          "id": "CR1759243331050"
+          "id": "CR1759243331050",
+          "objectifs": [
+            {
+              "source": "carte",
+              "carteId": "carte_1",
+              "noeudId": "planif-noeud_2",
+              "texte": "Mettre en œuvre une posture analytique"
+            }
+          ]
         },
         {
           "nom": "Plausibilité",
@@ -7029,7 +7037,15 @@ const PACK_DEMARRAGE = {
           "type": "holistique",
           "formule": "",
           "verrouille": true,
-          "id": "CR1759243365467"
+          "id": "CR1759243365467",
+          "objectifs": [
+            {
+              "source": "carte",
+              "carteId": "carte_1",
+              "noeudId": "planif-noeud_2",
+              "texte": "Mettre en œuvre une posture analytique"
+            }
+          ]
         },
         {
           "nom": "Nuance",
@@ -7084,7 +7100,15 @@ const PACK_DEMARRAGE = {
           "type": "holistique",
           "formule": "",
           "verrouille": true,
-          "id": "CR17592642064900.9140629252044018"
+          "id": "CR17592642064900.9140629252044018",
+          "objectifs": [
+            {
+              "source": "carte",
+              "carteId": "carte_1",
+              "noeudId": "planif-noeud_2",
+              "texte": "Mettre en œuvre une posture analytique"
+            }
+          ]
         },
         {
           "nom": "Plausibilité",
@@ -7093,7 +7117,15 @@ const PACK_DEMARRAGE = {
           "type": "holistique",
           "formule": "",
           "verrouille": true,
-          "id": "CR17592642064900.06875447039747506"
+          "id": "CR17592642064900.06875447039747506",
+          "objectifs": [
+            {
+              "source": "carte",
+              "carteId": "carte_1",
+              "noeudId": "planif-noeud_2",
+              "texte": "Mettre en œuvre une posture analytique"
+            }
+          ]
         },
         {
           "nom": "Nuance",
@@ -7140,7 +7172,15 @@ const PACK_DEMARRAGE = {
           "type": "holistique",
           "formule": "",
           "verrouille": true,
-          "id": "CR1759529458633"
+          "id": "CR1759529458633",
+          "objectifs": [
+            {
+              "source": "carte",
+              "carteId": "carte_1",
+              "noeudId": "planif-noeud_2",
+              "texte": "Mettre en œuvre une posture analytique"
+            }
+          ]
         },
         {
           "nom": "Plausibilité",
@@ -7149,7 +7189,15 @@ const PACK_DEMARRAGE = {
           "type": "holistique",
           "formule": "",
           "verrouille": true,
-          "id": "CR1759529476784"
+          "id": "CR1759529476784",
+          "objectifs": [
+            {
+              "source": "carte",
+              "carteId": "carte_1",
+              "noeudId": "planif-noeud_2",
+              "texte": "Mettre en œuvre une posture analytique"
+            }
+          ]
         },
         {
           "nom": "Nuance",
