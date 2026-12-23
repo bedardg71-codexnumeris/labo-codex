@@ -37,6 +37,8 @@ La règle « quels fichiers une liste désigne » n'est pas recopiée : `_idsRef
 
 Les textes 1 à 4 et 7 viennent de la consigne, tels quels. Les autres sont des propositions de cette session.
 
+**Textes 1, 2 et 3 : VALIDÉS tels quels par Grégoire le 23 déc. 2026, 7 h 13.**
+
 1. Bloc de Maintenance, titre : « Fichiers restés d'un trimestre supprimé ». Texte : « Avant la version 1.286, supprimer un trimestre laissait les fichiers de ses productions dans ce navigateur. Cette vérification les cherche. Elle ne retire rien. » Boutons : « Chercher ces fichiers », « Retirer ces fichiers… ».
 2. Résultat : « N fichiers, environ X Mo, ne sont plus rattachés à aucun trimestre. » ou « Aucun fichier resté. »
 3. Confirmation de danger : « Retirer ces N fichiers ? » « Ils ne sont dans aucun trimestre, et ton codex ne les contient pas : les retirer est définitif. »
@@ -44,7 +46,7 @@ Les textes 1 à 4 et 7 viennent de la consigne, tels quels. Les autres sont des 
 5. Fenêtre du codex proposé avant le retrait (neuf) : « Retirer ces fichiers les efface pour de bon. Ton codex ne les contient pas, même à jour : le mettre à jour protège le reste de tes données, pas ces fichiers. »
 6. Après une suppression de trimestre, si la vérification des fichiers n'a pas pu se faire (neuf) : « Les fichiers de ses productions n'ont pas pu être vérifiés : ils sont restés dans ce navigateur. Réglages › Données › Maintenance › « Fichiers restés d'un trimestre supprimé » les retrouve. » Et si des fichiers ont résisté, une phrase qui en dit le nombre (`FichiersRestes.direLesEchecs`).
 7. Codex à part rouvert : « Ton espace est revenu à son état du {date}. Tes prochaines mises à jour s'écriront dans « {nom habituel} » ; le fichier mis à part reste intact. » Sans date lisible : « … à son état d'avant la suppression. »
-8. Refus de chercher (neuf, trois phrases dans `FichiersRestes.MOTS`) : démo ouverte, base pas prête, lecture en échec.
+8. Refus de chercher (neuf) : démo ouverte, « La démonstration est ouverte : la recherche ne se fait pas ici. Quitte la démonstration, puis reviens. » ; base pas prête, « Le stockage de ce navigateur n'est pas prêt : aucune recherche n'a été faite. Recharge la page, puis réessaie. » ; lecture en échec, « Une partie des données n'a pas pu être lue : aucune recherche n'a été faite, et rien n'a été retiré. » Fichiers qui ont résisté : « N fichiers n'ont pas pu être retirés : Réglages › Données › Maintenance › « Fichiers restés d'un trimestre supprimé » les retrouve. »
 9. Aide, entrée Codex, paragraphe « Avant une suppression » : rien de changé. Proposition, si tu veux que l'aide le dise : après « … que tes prochaines mises à jour ne touchent pas. », ajouter « Si tu le rouvres un jour, tes mises à jour suivantes reprennent le nom habituel de ton codex. » ; et finir la phrase du trimestre par « ; les fichiers de ses productions partent avec lui. »
 
 ## 4. Ce qui a été vérifié
