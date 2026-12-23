@@ -305,6 +305,8 @@ describe('#1055 · F — en sommative, les moyennes par critère ne lisent pas l
     });
 
     it('le site passe par l\'entité', () => {
-        expect(corps('js/profil-etudiant-calculs.js', 'calculerMoyennesCriteres')).toContain('window.ProductionDiagnostique.filtrerEvaluations(');
+        // ↻ #1259 (1.287) : le corps de `calculerMoyennesCriteres` vit dans `lireMoyennesSuivies`, qu'elle appelle.
+        expect(corps('js/profil-etudiant-calculs.js', 'calculerMoyennesCriteres')).toContain('lireMoyennesSuivies(da');
+        expect(corps('js/profil-etudiant-calculs.js', 'lireMoyennesSuivies')).toContain('window.ProductionDiagnostique.filtrerEvaluations(');
     });
 });

@@ -208,7 +208,7 @@ export function completerSeuilsParDefaut(fauxWindow, cheminRelatifProjet) {
  */
 export function poserObjetSuiviParDefaut(fauxWindow, cheminRelatifProjet) {
     if (!String(cheminRelatifProjet).endsWith('profil-etudiant-calculs.js')) return;
-    for (const [nom, fichier] of [['CriteresDuCours', 'js/pratiques/criteres-du-cours.js'], ['ObjetSuivi', 'js/pratiques/objet-suivi.js']]) {
+    for (const [nom, fichier] of [['CriteresDuCours', 'js/pratiques/criteres-du-cours.js'], ['ObjectifsDesCriteres', 'js/pratiques/objectifs-des-criteres.js'], ['ObjetSuivi', 'js/pratiques/objet-suivi.js']]) {
         if (fauxWindow[nom]) continue;
         new Function('window', readFileSync(path.join(racineProjet, fichier), 'utf8'))(fauxWindow);
     }

@@ -647,6 +647,8 @@ window.planificationDonnees = {
     sauvegarderIndex: sauvegarderIndex,
     sauvegarderCarte: sauvegarderCarte,
     chargerCarte: chargerCarte,
+    // #1259 (1.287) : le contenu de toutes les cartes du trimestre, par identifiant, en lecture seule (les objectifs des critères).
+    lireCartes: function () { const d = getDonnees(); return (d && d.cartes && typeof d.cartes === 'object') ? d.cartes : {}; },
     supprimerCarte: supprimerCarte,
     initialiserSiNecessaire: initialiserSiNecessaire,
     migrerDonneesProto: migrerDonneesProto,

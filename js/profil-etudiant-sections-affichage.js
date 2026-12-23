@@ -2139,25 +2139,39 @@ function calculerDirectionsCriteres(da) {
     // branche : aucune flèche de direction ne s'affichait pour lui, jamais.
     const cacheTables = new Map();
 
+    // #1259 (1.287) : la même correspondance que le suivi. Un critère relié à un objectif donne sa direction à la clé de
+    // cet objectif ; dans une production, l'objectif prend la valeur la plus basse de ses critères (QE1). Sans lien : `null`.
+    const correspondance = (typeof correspondanceObjectifsDesCriteres === 'function') ? correspondanceObjectifsDesCriteres() : null;
+
     const extraireScoresCriteres = (evals) => {
         const scoresCriteres = {};
+        const poser = (cleSuivie, score) => {
+            if (!scoresCriteres[cleSuivie]) scoresCriteres[cleSuivie] = [];
+            scoresCriteres[cleSuivie].push(score);
+        };
 
         evals.forEach(evaluation => {
             if (!evaluation.criteres || !Array.isArray(evaluation.criteres)) return;
             const table = (typeof tableConversionPourEvaluation === 'function')
                 ? tableConversionPourEvaluation(evaluation, cacheTables)
                 : obtenirTableConversionNiveaux(evaluation.echelleId || null);
+            const plusBas = new Map();
 
             evaluation.criteres.forEach(c => {
                 if (!c) return;
                 // #739 — la même lecture que les barres : les points d'abord, le niveau sinon.
                 const score = scoreCritereEvaluation(c, table);
                 if (score === null) return;
+                const objectifs = correspondance ? correspondance.suivis(evaluation, c).filter(s => s.objectif) : [];
+                if (objectifs.length > 0) {
+                    objectifs.forEach(s => { if (!plusBas.has(s.cle) || score < plusBas.get(s.cle)) plusBas.set(s.cle, score); });
+                    return;
+                }
                 const cle = cleCritere(c.critereNom);
                 if (!cle) return;
-                if (!scoresCriteres[cle]) scoresCriteres[cle] = [];
-                scoresCriteres[cle].push(score);
+                poser(cle, score);
             });
+            plusBas.forEach((score, cleObjectif) => poser(cleObjectif, score));
         });
 
         return scoresCriteres;

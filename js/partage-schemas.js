@@ -224,6 +224,19 @@
                         description: { type: 'chaine', max: 2000 },
                         ponderation: { type: 'nombre', minValeur: 0, maxValeur: 100 },
                         type: { type: 'chaine', max: 50 },
+                        // #1259 (1.287) — LE LIEN D'UN CRITÈRE À UN OBJECTIF VOYAGE, pour les seuls éléments d'un DEVIS
+                        // (`valeurExacte`) : la carte d'alignement n'existe pas chez l'autre, et ses liens sont retirés
+                        // au départ (`projeterEntite`, partage-format.js). Un lien
+                        // vers un devis que l'autre n'a pas rangé reste inerte chez lui : le critère y est suivi par son nom.
+                        objectifs: {
+                            type: 'tableau', max: 20,
+                            schema: {
+                                source: { type: 'chaine', requis: true, valeurExacte: 'devis' },
+                                codeDevis: { type: 'chaine', requis: true, max: 40 },
+                                elementId: { type: 'chaine', requis: true, max: 80 },
+                                texte: { type: 'chaine', max: 2000 }
+                            }
+                        },
                         formule: { type: 'chaine', max: 500 },
                         // #667 — LA FORMULE D'UN CRITÈRE ALGORITHMIQUE VOYAGE.
                         // La projection ne copie que les champs déclarés ici :

@@ -1142,7 +1142,7 @@ function ouvrirIntervention(interventionId, options) {
                                 totalAvant += valeurAvant;
                                 countAvant++;
                             }
-                            var moyActuelles = typeof calculerMoyennesCriteres === 'function' ? calculerMoyennesCriteres(da) : null;
+                            var moyActuelles = typeof calculerMoyennesCriteres === 'function' ? calculerMoyennesCriteres(da, MOYENNES_PAR_NOM) : null;
                             if (moyActuelles && typeof moyActuelles[cleNorm] === 'number') {
                                 totalApres += moyActuelles[cleNorm];
                                 countApres++;
@@ -1300,6 +1300,14 @@ function clesCriteresGrilleReference() {
 }
 
 /**
+ * #1259, lot A (1.287, 23 déc. 2026) — LES CRITÈRES CIBLÉS D'UNE INTERVENTION RESTENT DES NOMS. `criteresCibles` et les
+ * « avant » déjà figés (`snapshotAvant[da].criteres`) sont rangés par nom de critère : l'instantané, le bilan avant/après
+ * et l'objectif suggéré demandent donc les moyennes PAR NOM, comme avant ce lot, même quand la grille relie ce critère à
+ * un objectif. Le lot B range les objectifs à côté des noms et amène le bilan à les lire.
+ */
+var MOYENNES_PAR_NOM = Object.freeze({ parNom: true });
+
+/**
  * #553 — Lit la valeur « avant » d'un critère dans le stock d'une intervention (`snapshotAvant[da].criteres`).
  *
  * TARIR N'EST PAS RÉPARER. Jusqu'à la 1.152.2, la clé d'un critère dont le nom commence par
@@ -1355,6 +1363,14 @@ function mettreAJourCriteresCibles(interventionId) {
     dasSelectionnes.forEach(function(da) {
         if (typeof diagnostiquerForcesChallenges !== 'function') return;
         diagnostiquerForcesChallenges(da, { mode: 'criteres' }).defis.forEach(function(d) {
+            // #1259 : les cases à cocher sont des noms de critères. Un objectif en défi compte pour ceux de ses critères
+            // qui sont eux-mêmes en défi dans la production retenue (le lot B proposera l'objectif lui-même).
+            if (d.objectif && Array.isArray(d.criteres)) {
+                d.criteres.forEach(function(c) {
+                    if (c.retenu && c.etat === 'defi' && !c.horsDepistage) defisParCritere[c.cle] = (defisParCritere[c.cle] || 0) + 1;
+                });
+                return;
+            }
             defisParCritere[d.cle] = (defisParCritere[d.cle] || 0) + 1;
         });
     });
@@ -1414,7 +1430,7 @@ function suggererObjectifIntervention(interventionId) {
         var total = 0;
         var count = 0;
         dasSelectionnes.forEach(function(da) {
-            var moyennes = typeof calculerMoyennesCriteres === 'function' ? calculerMoyennesCriteres(da) : null;
+            var moyennes = typeof calculerMoyennesCriteres === 'function' ? calculerMoyennesCriteres(da, MOYENNES_PAR_NOM) : null;
             if (moyennes && typeof moyennes[cleNorm] === 'number') {
                 total += moyennes[cleNorm];
                 count++;
@@ -1533,7 +1549,7 @@ function _poserFormulaireSurIntervention(intervention) {
     dasSelectionnes.forEach(function(da) {
         if (!intervention.snapshotAvant[da]) {
             var indicesSnap = typeof calculerTousLesIndices === 'function' ? calculerTousLesIndices(da) : null;
-            var moyennesSnap = typeof calculerMoyennesCriteres === 'function' ? calculerMoyennesCriteres(da) : null;
+            var moyennesSnap = typeof calculerMoyennesCriteres === 'function' ? calculerMoyennesCriteres(da, MOYENNES_PAR_NOM) : null;
             var criteresSnap = {};
             if (moyennesSnap) {
                 Object.keys(moyennesSnap).forEach(function(k) {

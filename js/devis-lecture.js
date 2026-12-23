@@ -410,12 +410,53 @@
             numero: m.numero || '',
             enonce: m.enonce || '',
             contexte: (m.contexte || []).slice(),
-            elements: (m.elements || []).map(function (el) { return { texte: el.texte || '', criteres: (el.criteres || []).slice() }; }),
+            elements: (m.elements || []).map(function (el) { return avecSonId({ texte: el.texte || '', criteres: (el.criteres || []).slice() }, el); }),
             activites: activitesSures(m.activites),
             ecartees: (m.ecartees || []).slice()
         };
     }
     D.copie = copie;
+
+    /**
+     * #1259 (1.287, 23 déc. 2026) — L'IDENTIFIANT D'UN ÉLÉMENT DE COMPÉTENCE. Un critère de grille peut viser un élément
+     * (`critere.objectifs`, js/pratiques/objectifs-des-criteres.js) ; or l'écran du devis déplace et retire les éléments :
+     * le rang ne tient pas. Chaque élément porte donc un `id`, qui le suit quand on le monte, le descend ou retouche
+     * son texte, et qui part avec lui quand on le retire.
+     *   · L'id se pose à l'ÉCRITURE (`ranger`), jamais à la lecture : un devis d'avant reçoit ses ids au premier geste
+     *     qui l'écrit (`donnerLesIds`, pour le geste de relier un critère).
+     *   · Il est tiré du texte de l'élément à ce moment-là : deux collègues qui rangent le même devis ministériel
+     *     obtiennent les mêmes ids, et le lien d'une grille partagée se retrouve chez l'autre. Deux éléments du même
+     *     texte dans un devis : le second porte un suffixe.
+     *   · `memeContenu` l'ignore : deux devis qui disent la même chose restent « identiques ».
+     */
+    function avecSonId(neuf, source) {
+        if (source && typeof source.id === 'string' && source.id) neuf.id = source.id;
+        return neuf;
+    }
+
+    /** Une empreinte courte et stable d'un texte (FNV-1a, 32 bits), en base 36. */
+    function empreinte(texte) {
+        var h = 0x811c9dc5, t = cle(String(texte == null ? '' : texte));
+        for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+        return h.toString(36);
+    }
+
+    /** Les éléments, chacun avec son `id` : celui qu'il porte, sinon un neuf tiré de son texte. Rend de nouveaux objets. */
+    function elementsAvecIds(elements) {
+        var liste = Array.isArray(elements) ? elements : [];
+        var pris = {};
+        liste.forEach(function (el) { if (el && typeof el.id === 'string' && el.id && !pris[el.id]) pris[el.id] = el; });
+        return liste.map(function (el) {
+            var r = Object.assign({}, el);
+            if (typeof el.id === 'string' && el.id && pris[el.id] === el) return r;
+            var base = 'EL_' + empreinte(el.texte), id = base, n = 2;
+            while (pris[id]) id = base + '_' + (n++);
+            pris[id] = r;
+            r.id = id;
+            return r;
+        });
+    }
+    D.elementsAvecIds = elementsAvecIds;
 
     /** La liste que désigne une adresse `{ zone: 'contexte' | 'ecartees' }` ou `{ zone: 'element', e }`. */
     function liste(m, adr) {
@@ -513,7 +554,7 @@
             enonce: net(m.enonce),
             contexte: (m.contexte || []).map(net).filter(Boolean),
             elements: (m.elements || []).map(function (el) {
-                return { texte: net(el.texte), criteres: (el.criteres || []).map(net).filter(Boolean) };
+                return avecSonId({ texte: net(el.texte), criteres: (el.criteres || []).map(net).filter(Boolean) }, el);   // #1259 : l'id suit
             }).filter(function (el) { return el.texte || el.criteres.length; }),
             activites: a
         };
@@ -527,7 +568,7 @@
             enonce: typeof d.enonce === 'string' ? d.enonce : '',
             contexte: textes(d.contexte),
             elements: (Array.isArray(d.elements) ? d.elements : []).filter(function (el) { return el && typeof el === 'object'; })
-                .map(function (el) { return { texte: typeof el.texte === 'string' ? el.texte : '', criteres: textes(el.criteres) }; }),
+                .map(function (el) { return avecSonId({ texte: typeof el.texte === 'string' ? el.texte : '', criteres: textes(el.criteres) }, el); }),   // #1259
             activites: activitesSures(d.activites)
         };
         ['id', 'dateCreation', 'dateModification'].forEach(function (k) { if (typeof d[k] === 'string') r[k] = d[k]; });
@@ -576,6 +617,7 @@
         if (!net2 || !net2.code) return null;
         var p = D.place(liste, net2, opts.idOuvert);
         if (p.conflit) return null;
+        net2.elements = elementsAvecIds(net2.elements);   // #1259 : chaque élément rangé porte son id
         net2.dateModification = opts.maintenant;
         if (p.index === -1) {
             net2.id = opts.idNeuf;
@@ -585,6 +627,21 @@
         net2.id = liste[p.index].id || opts.idNeuf;
         net2.dateCreation = liste[p.index].dateCreation || opts.maintenant;
         liste[p.index] = net2;
+        return liste;
+    };
+
+    /**
+     * #1259 — donne leurs ids aux éléments d'un devis rangé AVANT ce lot, pour le geste qui relie un critère à l'un d'eux.
+     * Rend la réserve neuve, ou `null` quand il n'y a rien à écrire (devis absent, ou ses éléments ont déjà leurs ids).
+     * Rien d'autre ne bouge : ni les textes, ni les dates.
+     * @param {Array} reserve
+     * @param {string} code - le code du devis
+     */
+    D.donnerLesIds = function (reserve, code) {
+        var liste = D.reserveSure(reserve), c = codeNet(code);
+        var i = c ? liste.findIndex(function (d) { return d.code === c; }) : -1;
+        if (i === -1 || liste[i].elements.every(function (el) { return typeof el.id === 'string' && el.id; })) return null;
+        liste[i] = Object.assign({}, liste[i], { elements: elementsAvecIds(liste[i].elements) });
         return liste;
     };
 
@@ -603,7 +660,9 @@
     D.memeContenu = function (a, b) {
         var contenu = function (d) {
             var s = devisSur(d) || devisSur({});
-            return JSON.stringify(D.pourReserve({ numero: s.code, enonce: s.enonce, contexte: s.contexte, elements: s.elements, activites: s.activites }));
+            // #1259 : sans les ids des éléments — un devis rangé avant eux et le même devis rangé après disent la même chose.
+            var elements = s.elements.map(function (el) { return { texte: el.texte, criteres: el.criteres }; });
+            return JSON.stringify(D.pourReserve({ numero: s.code, enonce: s.enonce, contexte: s.contexte, elements: elements, activites: s.activites }));
         };
         return contenu(a) === contenu(b);
     };
