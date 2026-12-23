@@ -3008,19 +3008,24 @@
     }
 
     /**
-     * Calcule l'epaisseur effective en fonction de la pression
-     * @param {number} pressionBrute - Pression du stylet (0-1)
-     * @returns {number} Epaisseur effective en pixels
+     * Calcule l'epaisseur d'un trait a un point donne, selon la pression.
+     * Ne lit QUE ses arguments : l'outil et l'epaisseur sont ceux DU TRAIT (`trait.tool`, `trait.lineWidth`), jamais
+     * ceux de la barre. Avant le 23 dec. 2026 (#1375), la fonction lisait l'outil et l'epaisseur actifs : un trait deja
+     * pose changeait d'epaisseur a l'ecran et dans l'export selon ce qui etait choisi ensuite dans la barre.
+     * @param {number} pressionBrute - Pression du stylet (0-1) ; absente ou nulle : pas de modulation
+     * @param {string} outilId - Outil qui a trace le trait (`stylo`, `surligneur`)
+     * @param {number} epaisseur - Epaisseur logique du trait (valeur de la glissiere au moment du trace)
+     * @returns {number} Epaisseur logique a ce point
      */
-    function calculerEpaisseurPression(pressionBrute) {
-        const outil = getOutilActif();
-        if (!outil.sensiblePression || pressionBrute <= 0) {
-            return epaisseurActive;
+    function calculerEpaisseurPression(pressionBrute, outilId, epaisseur) {
+        const outil = OUTILS[outilId] || OUTILS.stylo;
+        if (!outil.sensiblePression || !(pressionBrute > 0)) {
+            return epaisseur;
         }
 
         const pressionAjustee = courbeDePresson(pressionBrute);
         const facteur = 0.5 + pressionAjustee * (outil.facteurPression - 0.5);
-        return epaisseurActive * facteur;
+        return epaisseur * facteur;
     }
 
     /* ===============================

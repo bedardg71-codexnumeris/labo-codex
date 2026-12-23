@@ -980,7 +980,7 @@
             traitEnCours.points.push({ x: cxNorm, y: cyNorm, pressure: pression });
 
             // Dessiner le segment (epaisseur ajustee a la resolution)
-            const epaisseurPression = _outils().calculerEpaisseurPression(pression);
+            const epaisseurPression = _outils().calculerEpaisseurPression(pression, traitEnCours.tool, traitEnCours.lineWidth);
             const epaisseur = _outils().calculerEpaisseurReelle(epaisseurPression);
 
             ctxAnnotation.save();
@@ -2810,7 +2810,6 @@
         const w = canvasAnnotation.width;
         const h = canvasAnnotation.height;
         const outils = _outils();
-        const outil = outils.OUTILS[trait.tool] || outils.OUTILS.stylo;
         const dims = (typeof travauxVisionneuse !== 'undefined' && travauxVisionneuse.getDimensionsOriginales)
             ? travauxVisionneuse.getDimensionsOriginales() : null;
         const largeurRef = (dims && dims.w) ? dims.w : outils.RESOLUTION_REFERENCE;
@@ -2829,9 +2828,7 @@
 
         for (let i = 1; i < trait.points.length; i++) {
             const p = trait.points[i];
-            const epaisseurLogique = outil.sensiblePression
-                ? outils.calculerEpaisseurPression(p.pressure) * (trait.lineWidth / outil.epaisseurDefaut)
-                : trait.lineWidth;
+            const epaisseurLogique = outils.calculerEpaisseurPression(p.pressure, trait.tool, trait.lineWidth);
             ctx.lineWidth = epaisseurLogique * ratioResolution;
             ctx.lineTo(p.x * w, p.y * h);
             ctx.stroke();
