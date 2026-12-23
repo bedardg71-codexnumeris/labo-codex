@@ -232,7 +232,7 @@
         'type': function (e) {
             if (String(e.valeurB) === 'denotation') return 'La pratique passe à la dénotation : la note finale devient un jugement posé, gardé par l\'atteinte des cibles.';
             if (String(e.valeurA) === 'denotation') return 'La pratique quitte la dénotation : la note redevient construite sur les productions.';
-            return 'La famille de la pratique change : ce que la note mesure (sélection de productions, ensembles tout-ou-rien, jugement…) n\'est plus de même nature.';
+            return 'La famille de la pratique change : ce que la note mesure (productions retenues, ensembles tout-ou-rien, jugement…) n\'est plus de même nature.';
         },
         'modeDEN': function (e) {
             return 'Le mode de dénotation passe de « ' + _lib(LIBELLE_MODE_DEN, e.valeurA) + ' » à « ' + _lib(LIBELLE_MODE_DEN, e.valeurB) + ' » : la façon de composer la note finale se déplace.';

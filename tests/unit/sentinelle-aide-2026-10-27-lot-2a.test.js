@@ -102,7 +102,7 @@ const LISTES_VALIDEES = [
     {
         "titre": "Retirer ou supprimer (dans le menu ⋮)",
         "items": [
-            "« Retirer de ce trimestre » : l'élément quitte le menu de l'écran, ses données restent. S'il est dans ta bibliothèque, « ← Utiliser dans ce trimestre » le ramène.",
+            "« Retirer de ce trimestre » : l'élément quitte le menu de l'écran, ses données restent. S'il est dans ta bibliothèque, « ← Utiliser dans ce trimestre » le ramène. Une grille, une échelle ou une pratique qui n'y est pas encore y est d'abord copiée.",
             "« Supprimer définitivement » : l'élément est effacé de ce trimestre. Son exemplaire de ta bibliothèque reste.",
             "« Supprimer de ma bibliothèque » : l'exemplaire de ta bibliothèque est effacé ; ce trimestre n'est pas touché."
         ]

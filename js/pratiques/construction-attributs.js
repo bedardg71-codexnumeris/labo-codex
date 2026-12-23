@@ -179,7 +179,7 @@
         }
         if (nb != null && min != null) return nb + ' retenu(s) sur ' + min + ' minimum';
         if (nb != null) return nb + ' production(s) retenue(s)';
-        return 'Sélection de productions';
+        return 'Productions retenues';
     }
 
     // -------------------------------------------------------------------------

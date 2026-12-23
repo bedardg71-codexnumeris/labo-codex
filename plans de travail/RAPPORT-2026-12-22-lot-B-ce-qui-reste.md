@@ -40,7 +40,9 @@ Branche `lot/1.286-b-ce-qui-reste-2026-12-22`, partie de `assemblage/1.285.0-202
 
 `js/config.js`, `js/navigation.js`, `noms_stables.json`, `js/changelog-data.js` : non touchés.
 
-## 3. Ce que j'ai supposé (à corriger en dix secondes si c'est faux)
+## 3. Ce que j'ai supposé
+
+**Les huit suppositions sont gardées telles quelles par Grégoire (23 déc. 2026, 7 h 19, Toronto).**
 
 - **S1.** Dans un trimestre clos, on peut encore choisir sa grille de dépistage. Le menu n'y est pas gelé à l'écran, et sans cela un trimestre clos dont l'ancienne grille est ailleurs resterait sans dépistage. L'écriture contourne donc le refus du trimestre clos, exprès.
 - **S2.** Source seulement, pas le stock : aucune donnée existante n'est réécrite. Un trimestre garde l'ancienne grille tant qu'on ne choisit rien ; le premier choix fait dans un trimestre ne déplace plus celui des autres.
@@ -53,7 +55,7 @@ Branche `lot/1.286-b-ce-qui-reste-2026-12-22`, partie de `assemblage/1.285.0-202
 
 ## 4. Textes à valider (codés tels quels)
 
-**Validés par Grégoire le 23 déc. 2026 à 7 h 17 (Toronto), tels quels : T1, T2, T6, T7.** Restent à valider : T3, T4, T5, T8, T9, et les suppositions du § 3.
+**Validés par Grégoire le 23 déc. 2026 à 7 h 17 (Toronto), tels quels : T1, T2, T6, T7 ; puis T3, T4, T5 et T8.** T8 est donc CODÉ (23 déc.) : la phrase suit celle du 25 oct. dans l'Aide, et la sentinelle `sentinelle-aide-2026-10-27-lot-2a` tient maintenant les deux. **T9 tranché (7 h 18)** : « Sélection de productions » devient « Productions retenues » (valeur du Comparateur, `construction-attributs.js`) ; par cohérence, la parenthèse de « La famille de la pratique change » dit « (productions retenues, ensembles tout-ou-rien, jugement…) ». La liste blanche ajoutée à la sentinelle des familles est retirée : ce fichier d'essais est revenu à son état de main. **Tous les textes du lot B sont validés.**
 
 - **T1.** Profil, quand le trimestre n'a pas de grille de dépistage : « Aucune grille n'est choisie pour le dépistage dans ce trimestre. Choisis-en une dans Labo › Outils d'observation. »
 - **T2.** Le bouton qui suit ce message : « Choisir une grille ».
@@ -63,7 +65,7 @@ Branche `lot/1.286-b-ce-qui-reste-2026-12-22`, partie de `assemblage/1.285.0-202
 - **T6.** Fusion de deux codex, nom de la donnée : « la grille choisie pour le dépistage », lieu « Labo › Outils d'observation ».
 - **T7.** Aide, « Configurer la grille de critères pour le dépistage », phrase ajoutée : « Il vaut pour le trimestre ouvert : chaque trimestre a sa grille de dépistage. »
 - **T8, proposée et NON codée.** L'Aide de « Retirer de ce trimestre » est une phrase validée le 25 oct. et tenue mot pour mot par une sentinelle. Ajout proposé à sa suite : « Une grille, une échelle ou une pratique qui n'y est pas encore y est d'abord copiée. »
-- **T9, collision à trancher.** La consigne demande « Sélection de productions » (construction-attributs). La sentinelle des familles (27 nov.) interdit ces mots, parce que « Par sélection de productions » est l'ancien nom d'une famille. J'ai codé la consigne et inscrit ces deux lignes exactes à la liste blanche ; le nom de famille reste interdit. Autre formulation possible si le voisinage gêne.
+- **T9, collision tranchée (voir en tête de section).** La consigne demande « Sélection de productions » (construction-attributs). La sentinelle des familles (27 nov.) interdit ces mots, parce que « Par sélection de productions » est l'ancien nom d'une famille. J'ai codé la consigne et inscrit ces deux lignes exactes à la liste blanche ; le nom de famille reste interdit. Autre formulation possible si le voisinage gêne.
 
 ## 5. Vérifications
 
