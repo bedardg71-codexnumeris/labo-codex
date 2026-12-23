@@ -4,6 +4,8 @@
 
 ## En une ligne
 
+**Verdict WebKit VERT (23 déc. 2026, 6 h 05) : jeton code 0 sur `278d304d1`, 21 rouges tous connus, aucun neuf (§ 6).**
+
 Balayage court : 22 bancs sur 22, **aucun rouge neuf** ; un rouge connu, un essai instable qui l'est autant sur `main`.
 
 ## 1. Ouverture
@@ -38,7 +40,7 @@ Même ligne, même échec des deux côtés : instable déjà sur `main`, aucune 
 
 ## État laissé
 
-- Branche d'assemblage : `79a6ecc02` + ce rapport. Aucun fichier servi ni banc modifié.
+- Branche d'assemblage : `79a6ecc02` + ce rapport, deux entrées à `echecsIntermittents` et les fiches #1364 et #1365. Aucun fichier servi ni banc modifié.
 - Relevés : `~/Library/Caches/labo-codex-verdict/assemblage-1.285.0/`.
 - Arbre témoin `../labo-codex-1.285.0-temoin-main` (détaché sur `cbc838bf6`, `node_modules` en lien), à retirer après l'assemblage.
 
@@ -62,3 +64,42 @@ Taux comparables ; les lots ne touchent ni le banc, ni `js/cours-devis.js`, ni `
 `demo-par-standards` (§ 3) est revenu au second essai à 820 × 1180, encore dans la préparation (`deux-temps-de-banc.js:163`).
 
 La base change le sommet, et l'outil refuse de rejuger un autre commit : **le verdict repart de zéro** (précédent : 1.270.0, T7). Suite au § 5.
+
+## 5. Deuxième verdict (21 h 13 à 21 h 49) sur `31d5bd904` : arrêté à 8 demi-morceaux sur 40, un rouge neuf
+
+Demi-morceau 4b, à l'essai et à la reprise : `critere-algorithmique-calculs-4c` › « le poser dans la phrase du décompte… », le banc que le mandat de la 1.284.0 signalait (point e). Vert au premier verdict (§ 4). Aucun autre rouge neuf dans ces 8 demi-morceaux.
+
+### Délégation, règle 18, point 1
+
+Banc seul, sans reprise, séries alternées (10, 30, 30, 80) :
+
+| Arbre | Rouges | Ligne 187 | Ligne 200 |
+|---|---|---|---|
+| assemblage | 8 sur 150 | 6 | 2 |
+| `origin/main` (`cbc838bf6`) | 4 sur 150 | 4 | 0 |
+
+- **Faits.** Rouge aussi sur `main`. L'écart entre 8 et 4 est de l'ordre du hasard à cette taille. La forme de la ligne 200 n'a paru que sur l'assemblage, deux fois sur 150 (et une au verdict).
+- **Lecture du code.** Ligne 200, le banc attend l'écriture en base, puis lit l'écran une seule fois ; `changerSelonTableCasHandler` (`js/grilles.js`) écrit, puis redessine. Le banc peut donc lire l'ancien dessin. `js/grilles.js` et `js/tables-cas-algo.js` sont identiques à ceux de `main`.
+- **Inférence.** Une course du banc, déjà possible sur `main`, pas un effet des lots. Aucun calcul « Par standards » en jeu.
+
+L'essai entre aux intermittentes (`_note20261222c`), fiche **#1365**. Banc non retouché. Le verdict repart de zéro : suite au § 6.
+
+## 6. Troisième verdict (22 au 23 déc.) sur `278d304d1` : VERT, aucun rouge neuf
+
+**Jeton `278d304d1`, code 0.** 2 352 essais en 20 morceaux joués par demies (40 passages, un à la fois, au premier plan) : **2 308 verts, 23 au second essai, 21 rouges, tous à `echecsConnus`, 0 neuf**, 68 sautés, aucun banc non joué. Aucun rouge sur une note, un niveau retenu ou une cible (point a). `parcours-5-monter-ton-cours` (point d) : aucun rouge.
+
+### Déroulement
+
+- **Arrêt à 22 h 40, à 4 demi-morceaux sur 40** (1a, 1b, 2a, 2b) : la mémoire libre était tombée de 80 à 62 %, pour une garde à 60 %. Garde non forcée.
+- **Reprise à 3a le 23 déc. à 3 h 37**, après le redémarrage du Mac par Grégoire, même sommet, les 4 demi-morceaux gardés. Fin à 6 h 04. Mémoire libre entre 82 et 85 % du début à la fin.
+- **Deux passages coupés à 8 minutes** par le chien de garde, sans rapport : 2b et 18a. Rejoués par la commande directe : 2b vert (486 s), 18a avec un seul rouge, connu (305 s).
+
+### Les essais inscrits hier, et les instables
+
+- `cours-depuis-un-devis` (#1364) et `critere-algorithmique-calculs-4c` (#1365) : verts du premier coup cette fois. Cela ne les répare pas : leurs taux mesurés sont aux § 4 et 5.
+- **23 essais verts au second essai, dont 21 absents de la base.** Ils ne bloquent pas le verdict. `entree-demo` en fait 4, déjà instable sur `main`. Les autres n'ont pas été rejoués sur `main` : je ne sais pas s'ils y sont aussi instables. Liste complète dans `jugement.txt`.
+- **4 rouges connus sont passés au vert** : `carte-aide-materiel` I1 (1180 × 820), `demo-deja-ouverte-troisieme-groupe` (deux formats), `nous-faisons-evaluer` « Partir d'un modèle » (1180 × 820). Laissés dans la base : un seul passage vert ne prouve pas une réparation.
+
+### Après le jeton
+
+Le commit de cette section ne change que ce rapport. Le sommet jugé reste `278d304d1`. Rien n'est poussé sur `main` ; l'étape 6 se fait depuis le nuage. Les arbres `../labo-codex-1.285.0` et `../labo-codex-1.285.0-temoin-main` sont encore en place.
