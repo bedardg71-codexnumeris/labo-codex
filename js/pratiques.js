@@ -192,15 +192,15 @@ function initialiserModulePratiques() {
  * FONCTIONNEMENT:
  * 1. Récupère le cours depuis listeCours
  * 2. Lit le champ pratiqueId du cours
- * 3. Si pas de pratique définie, utilise la pratique par défaut (pan-standards)
+ * 3. Si pas de pratique définie (ou cours introuvable), retombe sur 'sommative'
  * 4. Retourne l'ID de la pratique
  *
  * @param {string} coursId - ID du cours (ex: "COURS1234567890")
- * @returns {string} - ID de la pratique ('pan-standards' ou 'sommative')
+ * @returns {string} - ID de la pratique du cours, sinon 'sommative'
  *
  * EXEMPLE:
  * const pratiqueId = getPratiqueCours('COURS1234567890');
- * // Retourne: 'pan-standards' ou 'sommative'
+ * // Retourne: le `pratiqueId` du cours, ou 'sommative'
  */
 function getPratiqueCours(coursId) {
     // Récupérer tous les cours
