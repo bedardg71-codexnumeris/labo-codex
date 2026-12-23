@@ -36,6 +36,16 @@ Ces bancs jouent le WebKit de Playwright sous macOS, pas le vrai Safari : les ge
 
 Relevés : `~/Library/Caches/labo-codex-verdict/assemblage-1.287.0/`.
 
-## 4. Verdict complet
+## 4. Verdict complet (16 h 03 à 16 h 10) sur `8f95f0335` : SUSPENDU à 1 demi-morceau sur 40
 
-À venir.
+**Pas de verdict, pas de jeton.** La mémoire libre est à 55 %, la garde à 60 % ; elle n'a pas été forcée. Un second redémarrage du Mac est attendu.
+
+| Demi-morceau | Durée | Mémoire libre | Compresseur (Mo) | Résultat |
+|---|---|---|---|---|
+| 1a | 425 s | 68 → 55 % | 3 372 → 5 456 | 44 verts, 2 rouges connus, 1 au second essai |
+
+- Les 2 rouges de 1a : `nous-faisons-recevoir-2026-11-19`, « voie des fichiers », aux deux tailles : inscrits à `echecsConnus`.
+- Le second essai de 1a, hors base : `exports-2026-12-01`, essai A (`window.__liberer is not a function` au premier passage). Déjà vu aux verdicts de la 1.283.0 (12b) et de la 1.284.0 (6b) : il ne vient pas de ce lot.
+- La mémoire n'est pas remontée en trois minutes de relevé (55 % de 16 h 10 à 16 h 13 ; 54 Go rangés au compresseur, qui en occupe 5,4). Le balayage en avait déjà laissé 28 Go (banc `je-regarde-lire-ta-classe`).
+- Le sommet jugé reste `8f95f0335` ; ce paragraphe est poussé depuis un arbre à part (`../labo-codex-1.287.0-rapport`). La reprise garde 1a et joue les 39 demi-morceaux restants.
+- Pour la prochaine fois : jouer le verdict tout de suite après le redémarrage, le balayage court ayant mangé 17 points avant même le premier demi-morceau.
