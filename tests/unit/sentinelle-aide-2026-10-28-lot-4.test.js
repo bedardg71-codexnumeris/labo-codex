@@ -54,7 +54,15 @@ const texteDe = (id) => net(entree(id).querySelector('.accordeon-contenu').textC
 const titreDe = (id) => net(entree(id).querySelector('h3').textContent).replace(/^▼ /, '');
 
 const PRESENCES = paragraphes('## Trou 3');
-const SUPPRIMER = paragraphes('## Trou 1');
+// ↻ 23 déc. 2026 (1.286, #1020 et #1077 ; ajouts approuvés par Grégoire à 7 h 15) : deux passages s'ajoutent au paragraphe
+// « Avant une suppression ». Le fichier TEXTES reste intact : les retouches s'appliquent ici, et chacune doit s'appliquer.
+const RETOUCHES_1286 = [
+    ['que tes prochaines mises à jour ne touchent pas. Si tu annules,',
+        'que tes prochaines mises à jour ne touchent pas. Si tu le rouvres un jour, tes mises à jour suivantes reprennent le nom habituel de ton codex. Si tu annules,'],
+    ['et le trimestre actif ne se supprime pas.', 'et le trimestre actif ne se supprime pas ; les fichiers de ses productions partent avec lui.']
+];
+const SUPPRIMER_DU_28_OCT = paragraphes('## Trou 1');
+const SUPPRIMER = SUPPRIMER_DU_28_OCT.map((t) => RETOUCHES_1286.reduce((u, [avant, apres]) => u.replace(avant, apres), t));
 // ↻ 11 déc. 2026 (services d'aide, mots de Grégoire, 7 h 11) : le bouton des trois questions dit « Créer mon service » pour les
 // deux types ; l'Aide, qui le cite, le suit. Le fichier TEXTES reste intact : la retouche s'applique ici, et elle doit s'appliquer.
 const RETOUCHE_BOUTON_SERVICE = ['« Créer mon service d\'orthopédagogie » crée le tout', '« Créer mon service » crée le tout'];
@@ -131,6 +139,10 @@ describe('#1152 lot 4 · les textes validés, mot pour mot, lus dans le fichier 
         expect(PRESENCES).toHaveLength(1);
         expect(texteDe('saisie-presences')).toContain(PRESENCES[0]);
         expect(SUPPRIMER).toHaveLength(1);
+        for (const [avant, apres] of RETOUCHES_1286) {   // chaque retouche s'applique : le texte du 28 oct. porte l'avant, l'Aide l'après
+            expect(SUPPRIMER_DU_28_OCT[0]).toContain(avant);
+            expect(SUPPRIMER[0]).toContain(apres);
+        }
         expect(texteDe('codex')).toContain(SUPPRIMER[0]);
 
         // Les rencontres : le titre, la ligne de navigation, puis deux paragraphes.

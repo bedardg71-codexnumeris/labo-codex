@@ -20,7 +20,9 @@ La règle « quels fichiers une liste désigne » n'est pas recopiée : `_idsRef
 
 **Source et stock** (« tarir n'est pas réparer ») : A1 tarit la source ; A2 propose le retrait du stock, sans rien faire d'office. A4 : les codex à part déjà écrits sont couverts par le retrait du suffixe.
 
-## 2. Suppositions (à corriger si elles sont fausses)
+## 2. Suppositions
+
+**Les dix sont GARDÉES telles quelles par Grégoire (23 déc. 2026, 7 h 16).** Le lot A n'attend plus rien de lui avant l'assemblage.
 
 1. **Fichier sans date de rangement** (`dateStored` absent) : compté comme resté. Une date illisible ou dans le futur : épargné. Motif : les fichiers anciens n'ont pas tous la date, et la garde d'une heure vise un import en cours.
 2. **A2 ne cherche que dans la base du navigateur** (IndexedDB). Un dossier de travaux choisi sur le disque (Chrome) n'est pas balayé. A1, lui, passe par `travauxStockage.supprimerBlob` et couvre les deux.
@@ -31,7 +33,7 @@ La règle « quels fichiers une liste désigne » n'est pas recopiée : `_idsRef
 7. **A4, la notification** « Codex ouvert : … » dit le nom habituel, pas « … avant-suppression ».
 8. **A5** : `diagnostique` est lu sur la production telle qu'elle est au moment de l'export.
 9. **#1258** : depuis le 2 déc., l'aperçu du codex n'a plus de « i » à lui (une infobulle le remplace). Le défaut reste possible dès qu'une aide s'ouvre par-dessus ; le banc ouvre l'aide par `afficherAideContextuelle`.
-10. **L'aide** (« Avant une suppression », dans l'entrée Codex) est un texte validé mot pour mot, gardé par une sentinelle : il n'a pas été retouché. Voir le texte 9 ci-dessous.
+10. **L'aide** (« Avant une suppression », dans l'entrée Codex) est un texte validé mot pour mot, gardé par une sentinelle : retouchée seulement après l'accord de Grégoire (23 déc., texte 9).
 
 ## 3. Textes à valider
 
@@ -47,7 +49,9 @@ Les textes 1 à 4 et 7 viennent de la consigne, tels quels. Les autres sont des 
 6. Après une suppression de trimestre, si la vérification des fichiers n'a pas pu se faire (neuf), **VALIDÉ par Grégoire le 23 déc. 2026, 7 h 15** : « Les fichiers de ses productions n'ont pas pu être vérifiés : ils sont restés dans ce navigateur. Réglages › Données › Maintenance › « Fichiers restés d'un trimestre supprimé » les retrouve. » Et si des fichiers ont résisté, une phrase qui en dit le nombre (`FichiersRestes.direLesEchecs`).
 7. Codex à part rouvert, **VALIDÉ par Grégoire le 23 déc. 2026, 7 h 14** : « Ton espace est revenu à son état du {date}. Tes prochaines mises à jour s'écriront dans « {nom habituel} » ; le fichier mis à part reste intact. » Sans date lisible : « … à son état d'avant la suppression. »
 8. Refus de chercher (neuf), **VALIDÉ par Grégoire le 23 déc. 2026, 7 h 15, avec une retouche** (la virgule devant « et » retirée de la troisième phrase) : démo ouverte, « La démonstration est ouverte : la recherche ne se fait pas ici. Quitte la démonstration, puis reviens. » ; base pas prête, « Le stockage de ce navigateur n'est pas prêt : aucune recherche n'a été faite. Recharge la page, puis réessaie. » ; lecture en échec, « Une partie des données n'a pas pu être lue : aucune recherche n'a été faite et rien n'a été retiré. » Fichiers qui ont résisté : « N fichiers n'ont pas pu être retirés : Réglages › Données › Maintenance › « Fichiers restés d'un trimestre supprimé » les retrouve. »
-9. Aide, entrée Codex, paragraphe « Avant une suppression » : rien de changé. Proposition, si tu veux que l'aide le dise : après « … que tes prochaines mises à jour ne touchent pas. », ajouter « Si tu le rouvres un jour, tes mises à jour suivantes reprennent le nom habituel de ton codex. » ; et finir la phrase du trimestre par « ; les fichiers de ses productions partent avec lui. »
+9. Aide, entrée Codex, paragraphe « Avant une suppression », **deux ajouts APPROUVÉS par Grégoire le 23 déc. 2026, 7 h 15, et codés** : après « … que tes prochaines mises à jour ne touchent pas. », « Si tu le rouvres un jour, tes mises à jour suivantes reprennent le nom habituel de ton codex. » ; et la phrase du trimestre finit par « ; les fichiers de ses productions partent avec lui. » Le fichier TEXTES du 28 oct. reste intact ; la sentinelle `sentinelle-aide-2026-10-28-lot-4` porte les deux retouches.
+
+**Tous les textes du lot A sont validés (23 déc.).** Restent les suppositions de la section 2.
 
 ## 4. Ce qui a été vérifié
 
