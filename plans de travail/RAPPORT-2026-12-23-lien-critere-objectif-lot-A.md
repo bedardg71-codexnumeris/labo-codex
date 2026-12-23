@@ -35,6 +35,9 @@ Les règles codées :
 posé à l'écriture seulement (`ranger`, `donnerLesIds`), jamais à la lecture. `memeContenu` l'ignore : deux devis
 de même texte restent égaux.
 
+**Le lien survit à une correction du devis (ajout du 23 déc. ; accord de Grégoire).** Voir la section
+« Correction : le lien et le texte du devis », plus bas.
+
 **Le partage.** Le schéma fermé de la grille déclare `objectifs` ; seuls les liens vers un devis voyagent. Un lien
 vers une carte est retiré à la projection : la carte ne part pas avec la grille.
 
@@ -68,10 +71,66 @@ vers une carte est retiré à la projection : la carte ne part pas avec la grill
   garde sa lecture complète pour les forces et défis et une lecture réduite pour le dépistage.
 - **Interventions.** L'instantané, le bilan et l'objectif suggéré d'une intervention lisent encore par nom
   (`{ parNom: true }`) : c'est le lot B qui les change. Le compte « en défi » suit déjà les objectifs.
-- **Identifiants du devis.** Tirés du texte : deux éléments de même texte dans un devis reçoivent un suffixe.
-  Un texte corrigé change l'identifiant, donc rompt le lien, qui retombe sur le nom.
+- **Identifiants du devis.** Tirés du texte au premier rangement, puis fixes : deux éléments de même texte dans un
+  devis reçoivent un suffixe. (Ce rapport disait ici qu'un texte corrigé rompt le lien : c'était inexact pour une
+  correction sur la feuille, vrai pour un devis recollé ou reçu. Corrigé, voir plus bas.)
 - **Choix de démo.** Rigueur et Plausibilité, dans les trois grilles et non une seule : relier une seule grille
   mêlait la lecture par nom et par objectif, et faisait apparaître un IPB à deux élèves qui n'en avaient pas.
+
+## Correction : le lien et le texte du devis (23 déc. 2026, second commit)
+
+**Reproduit d'abord**, sur le code du premier commit :
+
+| Geste | Avant | Maintenant |
+|---|---|---|
+| Rouvrir le devis rangé et corriger un texte sur la feuille | le lien tenait déjà | tient |
+| Recoller le devis corrigé et remplacer l'ancien | **rompu** | tient |
+| Accepter le devis corrigé d'un·e collègue à la place du sien | **rompu** | tient |
+| Feuille ouverte avant que le premier lien pose les identifiants, puis rangée | **rompu** si le texte avait changé | tient, à une coquille près |
+| Grille reçue, quand le devis d'ici n'a pas les mêmes identifiants, ou n'en a pas | **rompu** | tient si le libellé du lien est celui de l'élément |
+
+**Deux règles.**
+
+1. `devis-lecture.js`, `reprendreLesIds`, appelée par `ranger` : un devis qui prend la place d'un autre reprend les
+   identifiants de ses éléments. Un élément se reconnaît à son identifiant, sinon au même texte (accents, casse,
+   ponctuation et marque du pluriel ignorés), sinon au même texte à une coquille près : mêmes mots, dont deux au plus
+   diffèrent d'une seule lettre. Dans le doute, rien n'est repris : le lien est rompu et visible, plutôt que de suivre
+   un autre objectif. Un identifiant laissé par un élément disparu n'est pas donné à un élément neuf dans ce rangement.
+2. `objectifs-des-criteres.js` : un élément introuvable par son identifiant se cherche par le libellé gardé dans le
+   lien, s'il n'en désigne qu'un. La clé suivie est celle de l'élément trouvé.
+
+Rien n'est écrit à la lecture. Aucun écran, aucun mot neuf.
+
+**Partage, fusion, comparaison.** `memeContenu` ignore toujours les identifiants. La fusion de deux codex compare les
+devis champ par champ : un devis d'avant et le même devis avec identifiants s'y présentent comme un choix à faire, alors
+que leurs textes sont égaux. Lu dans `codex.js`, non joué ; sans perte, car le libellé retrouve l'élément.
+
+**Ce qui rompt encore le lien** : un devis recollé où l'élément a été reformulé (des mots ajoutés, retirés ou changés) ;
+une grille partagée dont le lien a été posé sur un libellé fautif, corrigé ensuite, quand l'autre a le bon texte. Le
+critère est alors suivi par son nom. À l'inverse, réécrire un élément sur la feuille pour en faire un tout autre objectif
+garde le lien.
+
+**Mesuré.** Banc Vitest du lot : 38 essais (5 neufs : R8, D6 à D9), sept mutations, chacune rougit l'essai prévu. Chromium :
+19 verts sur 19 (`objectifs-des-criteres-1259`, avec un essai D neuf qui joue le recollage puis la correction sur la
+feuille ; `materiel-devis` ; `cours-depuis-un-devis`). Vitest complet : 15 304 verts sur 15 306 ; les deux rouges
+sont les garde-fous de publication décrits plus bas. WebKit et l'iPad : non joués.
+
+**Un rouge d'intégration du premier commit, corrigé.** `materiel-devis.spec.js` comparait un élément rangé champ pour
+champ, sans `id` ; ce banc n'était pas dans la liste jouée. L'attente porte maintenant l'identifiant.
+
+**Les deux rouges Vitest du lot A** sont des garde-fous de publication, pas des défauts : `sentinelle-825` (le pack de
+démo a changé sans release) et `sentinelle-anticache-fichiers-modifies` (les fichiers changés gardent leur `?v=`). Ils se
+comparent au dernier commit de release : ils ne rougissent qu'une fois le lot commité, et `release.mjs` les règle à
+l'assemblage. Rien à corriger ici ; les « 15 301 verts » ci-dessus sont d'avant le commit (inférence).
+
+**Ce que le lot B doit reprendre.**
+
+- Fusionner cette branche dans la sienne ; aucun changement de signature.
+- Dans la grille, la case d'un élément est cochée si `objectifDuLien(lien).cle` est la clé de l'élément. Comparer
+  `lien.elementId` ou `cleObjectif(lien)` laisserait décochée une case dont le lien est retrouvé par son libellé, et la
+  recocher ajouterait un second lien. Décocher doit retirer tous les liens qui mènent à cet élément.
+- Au geste de lien, ranger dans `texte` le libellé du jour : il sert maintenant à retrouver l'élément.
+- Jouer `materiel-devis.spec.js` avec ses bancs.
 
 ## Textes à valider par Grégoire
 

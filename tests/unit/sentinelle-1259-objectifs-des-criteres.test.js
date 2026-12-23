@@ -22,6 +22,13 @@
  *   BT4 profil-etudiant-calculs.js : `_lectureDuCritereIPB` sans le refus du critère relié → C1 et C2 rouges
  *   BT5 devis-lecture.js : `memeContenu` garde les ids                                    → D4 rouge
  *   BT6 partage-format.js : le filtre des liens retiré de `projeterEntite`                → P1 rouge
+ * Le lien qui survit à une correction du devis (même jour) :
+ *   BT7 devis-lecture.js : `ranger` sans `reprendreLesIds` (le code d'avant)              → D6 à D9 rouges
+ *   BT8 devis-lecture.js : la passe `aUneCoquillePres` retirée                            → D6, D8, D9 rouges
+ *   BT9 devis-lecture.js : les ids du devis remplacé redeviennent libres                  → D7 rouge
+ *   BT10 devis-lecture.js : tout mot peut différer                                        → D7 rouge
+ *   BT11 devis-lecture.js : deux candidats à une coquille près, pris dans l'ordre         → D7 rouge
+ *   BT12 objectifs-des-criteres.js : pas de repli sur le libellé, puis pas de dédoublage  → R8 rouge (deux mutations)
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -193,7 +200,7 @@ describe('R · la règle « critère d’une grille → ce qu’on suit »', () 
         expect(corr.liensRompus(g[0].criteres[0])).toEqual([]);
     });
 
-    it('R6 devis : élément retiré ou devis absent, le lien est rompu ; un élément sans identifiant rangé ne se retrouve pas par son rang', () => {
+    it('R6 devis : élément retiré ou devis absent, le lien est rompu ; jamais retrouvé par son rang', () => {
         const g = [{ id: 'G-1', criteres: [{ id: 'c11', nom: 'Thèse', objectifs: [clone(VERS_ELEMENT)] }] }];
         const c1 = copie('C1', 'P1', '2026-09-20T12:00:00.000Z', ['D', 'M']);
         const suivi = (devis) => O.creer({ grilles: g, productions: PRODUCTIONS, cartes: {}, devis, cleDe: cleCritere }).suivis(c1, c1.criteres[0]).map(s => s.cle);
@@ -203,8 +210,28 @@ describe('R · la règle « critère d’une grille → ce qu’on suit »', () 
         const retire = DEVIS(); retire[0].elements.shift();
         expect(suivi(retire)).toEqual(['these']);                            // retiré : suivi par son nom
         expect(suivi([])).toEqual(['these']);
+        const autreTexte = DEVIS(); autreTexte[0].elements.forEach((el, i) => { delete el.id; el.texte = 'Autre élément ' + i; });
+        expect(suivi(autreTexte)).toEqual(['these']);
+    });
+
+    it('R8 devis : sans son identifiant, l’élément se retrouve par le libellé du lien, s’il n’en désigne qu’un', () => {
+        const critere = (...liens) => [{ id: 'G-1', criteres: [{ id: 'c11', nom: 'Thèse', objectifs: liens.map(clone) }] }];
+        const c1 = copie('C1', 'P1', '2026-09-20T12:00:00.000Z', ['D', 'M']);
+        const suivi = (devis, ...liens) => O.creer({ grilles: critere(...liens), productions: PRODUCTIONS, cartes: {}, devis, cleDe: cleCritere }).suivis(c1, c1.criteres[0]).map(s => s.cle);
+        // Le devis d'un·e collègue, rangé avec un autre id ; accents, casse et point final ne comptent pas.
+        const ailleurs = DEVIS(); ailleurs[0].elements[0].id = 'EL_z'; ailleurs[0].elements[0].texte = 'FORMULER une interpretation.';
+        expect(suivi(ailleurs, VERS_ELEMENT)).toEqual(['OBJ:devis:4EF0:EL_z']);
+        expect(suivi(ailleurs, VERS_ELEMENT, { ...VERS_ELEMENT, elementId: 'EL_z' })).toEqual(['OBJ:devis:4EF0:EL_z']);   // un seul objectif
+        // Un devis d'avant, sans aucun id.
         const sansIds = DEVIS(); sansIds[0].elements.forEach(el => { delete el.id; });
-        expect(suivi(sansIds)).toEqual(['these']);
+        expect(suivi(sansIds, VERS_ELEMENT)).toEqual([CLE_ELEMENT]);
+        // Deux éléments du même texte : on ne choisit pas. Un lien sans libellé non plus.
+        const deux = clone(ailleurs); deux[0].elements.push({ id: 'EL_y', texte: 'Formuler une interprétation', criteres: [] });
+        expect(suivi(deux, VERS_ELEMENT)).toEqual(['these']);
+        expect(suivi(ailleurs, { ...VERS_ELEMENT, texte: '' })).toEqual(['these']);
+        // L'identifiant prime sur le libellé.
+        const croise = DEVIS(); croise[0].elements[0].texte = 'Interpréter'; croise[0].elements.push({ id: 'EL_y', texte: 'Formuler une interprétation', criteres: [] });
+        expect(suivi(croise, VERS_ELEMENT)).toEqual([CLE_ELEMENT]);
     });
 
     it('R7 aucune grille reliée : la correspondance le dit, et la liste suivie est celle des critères, telle quelle', () => {
@@ -558,6 +585,59 @@ describe('D · le devis : un identifiant par élément', () => {
         expect(D.confronter([sans], [avec])[0].etat).toBe('identique');
         const autre = clone(avec); autre.elements[0].texte = 'Autre chose';
         expect(D.memeContenu(avec, autre)).toBe(false);
+    });
+
+    /* Le lien survit à une correction du texte, par les trois chemins qui remplacent un devis rangé. */
+    const devisDe = (...textes) => ({ numero: '4EF0', enonce: 'E', contexte: [], activites: {}, ecartees: [], elements: textes.map(texte => ({ texte, criteres: [] })) });
+    const idsDe = (reserve) => reserve[0].elements.map(el => el.id);
+
+    it('D6 un devis RECOLLÉ avec une coquille corrigée garde les ids, même dans un autre ordre', () => {
+        const avant = ranger(devisDe('Reconnaitre le propo du texte', 'Formuler une interprétaton', 'Réviser'));
+        const [a, b, c] = idsDe(avant);
+        const apres = ranger(devisDe('Réviser.', 'Formuler une interprétation', 'Reconnaître les propos du texte'), avant, opts(2));
+        expect(idsDe(apres)).toEqual([c, b, a]);
+        // Corrigé sur la feuille, puis recollé corrigé : toujours le même.
+        const surFeuille = D.ranger(avant, D.pourReserve(D.retoucher(D.depuisReserve(avant[0]), { zone: 'elementTexte', e: 0 }, 'Dégager le propos')), { ...opts(1), idOuvert: 'DEVIS_1' });
+        expect(idsDe(surFeuille)[0]).toBe(a);
+        expect(idsDe(ranger(devisDe('Dégager le propos', 'Formuler une interprétation', 'Réviser'), surFeuille, opts(3)))).toEqual([a, b, c]);
+        // Le même texte deux fois : dans l'ordre.
+        const jumeaux = ranger(devisDe('Réviser', 'Réviser'));
+        expect(idsDe(ranger(devisDe('Réviser', 'Réviser'), jumeaux, opts(2)))).toEqual(idsDe(jumeaux));
+    });
+
+    it('D7 dans le doute, aucun id n’est repris : deux éléments voisins ne se confondent pas, et un id libéré ne sert pas à un autre', () => {
+        const avant = ranger(devisDe('Saisir le sens d’un message oral.'));     // les deux textes sont du devis réel 000Z
+        expect(idsDe(ranger(devisDe('Saisir le sens d’un message lu.'), avant, opts(2)))).not.toEqual(idsDe(avant));
+        const niveau = ranger(devisDe('Résoudre un problème de niveau 1'));
+        expect(idsDe(ranger(devisDe('Résoudre un problème de niveau 2'), niveau, opts(2)))).not.toEqual(idsDe(niveau));
+        const seul = ranger(devisDe('Formuler une interprétaton'));
+        expect(idsDe(ranger(devisDe('Formuler une interprétation', 'Formuler une interprétatoin'), seul, opts(2)))).not.toContain(idsDe(seul)[0]);
+        const deux = ranger(devisDe('Formuler une interprétaton', 'Formuler une interprétatin'));   // chacun à une lettre des deux neufs
+        const ids = idsDe(ranger(devisDe('Formuler une interprétation', 'Formuler une interprétatn'), deux, opts(2)));
+        expect(ids.filter(id => idsDe(deux).includes(id))).toEqual([]);
+        // L'élément réécrit porte l'empreinte de son ancien texte ; un élément neuf qui a ce texte-là ne la lui prend pas.
+        const reecrit = D.ranger(seul, D.pourReserve(D.retoucher(D.depuisReserve(seul[0]), { zone: 'elementTexte', e: 0 }, 'Défendre une thèse')), { ...opts(1), idOuvert: 'DEVIS_1' });
+        expect(idsDe(ranger(devisDe('Formuler une interprétaton'), reecrit, opts(2)))).not.toContain(idsDe(seul)[0]);
+    });
+
+    it('D8 un devis REÇU d’un·e collègue, choisi à la place du sien, garde les ids d’ici ; avec ou sans ids à lui', () => {
+        const ici = ranger(devisDe('Formuler une interprétaton', 'Réviser'));
+        const recu = ranger(devisDe('Formuler une interprétation', 'Réviser', 'Présenter'), [], opts(9));
+        const sans = clone(recu); sans[0].elements.forEach(el => { delete el.id; });
+        for (const fichier of [recu, sans]) {
+            const [c] = D.confronter(ici, fichier);
+            expect(c.etat).toBe('different');
+            const ids = idsDe(D.ranger(ici, c.devis, opts(2)));
+            expect(ids.slice(0, 2)).toEqual(idsDe(ici));
+            expect(new Set(ids).size).toBe(3);
+        }
+    });
+
+    it('D9 la feuille ouverte AVANT que le lien pose les ids ne les efface pas en rangeant', () => {
+        const avant = [{ ...D.pourReserve(devisDe('Formuler une interprétaton', 'Réviser')), id: 'DEVIS_0' }];
+        const feuille = D.retoucher(D.depuisReserve(avant[0]), { zone: 'elementTexte', e: 0 }, 'Formuler une interprétation');
+        const lie = D.donnerLesIds(avant, '4EF0');
+        expect(idsDe(D.ranger(lie, D.pourReserve(feuille), { ...opts(1), idOuvert: 'DEVIS_0' }))).toEqual(idsDe(lie));
     });
 
     it('D5 un fichier reçu n’apporte comme id qu’un texte', () => {

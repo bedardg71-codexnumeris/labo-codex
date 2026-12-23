@@ -27,6 +27,9 @@
  *   5. OBJECTIF INTROUVABLE (bloc supprimé de la carte ou changé en un type non admis, carte supprimée, élément retiré
  *      du devis, devis absent) : le lien est rompu. Un critère dont TOUS les liens sont rompus redevient suivi par son
  *      nom ; s'il lui reste un lien valide, il suit cet objectif.
+ *      Un élément de devis se cherche par son identifiant, puis par le libellé du lien (`texte`), s'il n'en désigne
+ *      qu'un : une grille reçue d'un·e collègue peut viser un devis rangé ici avec d'autres identifiants, ou sans. La clé
+ *      suivie est celle de l'élément trouvé : deux liens vers le même élément sont le même objectif.
  *   6. BLOCS DE CARTE ADMIS : compétence, idée maîtresse, et les quatre connaissances.
  *   7. AU PARTAGE entre collègues, seuls les liens vers un devis partent (`projeterEntite`, partage-format.js).
  *   8. Rien n'est écrit, rien n'est réécrit.
@@ -89,6 +92,19 @@
         });
     }
 
+    /** Un libellé réduit à ses lettres et chiffres, pour comparer deux textes d'élément. */
+    function _lettres(v) { return _texte(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+
+    /** L'élément du devis que vise un lien : par identifiant, sinon par son libellé quand un seul élément le porte. */
+    function _elementVise(devis, lien) {
+        const elements = ((devis && Array.isArray(devis.elements)) ? devis.elements : []).filter(Boolean);
+        const parId = elements.find((el) => typeof el.id === 'string' && el.id === lien.elementId);
+        if (parId) return parId;
+        const voulu = _lettres(lien.texte);
+        const memes = voulu ? elements.filter((el) => _lettres(el.texte) === voulu) : [];
+        return memes.length === 1 ? memes[0] : null;
+    }
+
     /**
      * L'index des objectifs qu'on peut viser aujourd'hui.
      * @param {Object} o
@@ -108,7 +124,8 @@
             const l = lienSur(lien);
             if (!l) return null;
             const k = cleObjectif(l);
-            if (lus.has(k)) return lus.get(k);
+            const lu = k + '\n' + l.texte;   // le libellé compte : il retrouve un élément dont l'identifiant a changé
+            if (lus.has(lu)) return lus.get(lu);
             let objectif = null;
             if (l.source === SOURCES.CARTE) {
                 const carte = Object.prototype.hasOwnProperty.call(cartes, l.carteId) ? cartes[l.carteId] : null;
@@ -118,10 +135,13 @@
                 }
             } else {
                 const devis = devisParCode.get(l.codeDevis);
-                const element = (devis && Array.isArray(devis.elements)) ? devis.elements.find((el) => el && typeof el.id === 'string' && el.id === l.elementId) : null;
-                if (element) objectif = { cle: k, source: SOURCES.DEVIS, etiquette: _texte(element.texte) || l.texte, type: null };
+                const element = _elementVise(devis, l);
+                if (element) {
+                    const cleDeLElement = cleObjectif({ source: SOURCES.DEVIS, codeDevis: l.codeDevis, elementId: element.id || l.elementId });
+                    objectif = { cle: cleDeLElement, source: SOURCES.DEVIS, etiquette: _texte(element.texte) || l.texte, type: null };
+                }
             }
-            lus.set(k, objectif);
+            lus.set(lu, objectif);
             return objectif;
         };
     }
@@ -177,7 +197,9 @@
             const parNom = k ? [{ cle: k, objectif: null }] : [];
             if (!critere || typeof critere !== 'object') return parNom;
             if (parCritere.has(critere)) return parCritere.get(critere) || parNom;
-            const objectifs = liensDuCritere(critere).map(trouver).filter(Boolean).map((obj) => ({ cle: obj.cle, objectif: obj }));
+            const objectifs = liensDuCritere(critere).map(trouver)
+                .filter((obj, i, tous) => obj && tous.findIndex((x) => x && x.cle === obj.cle) === i)   // deux liens, un même élément
+                .map((obj) => ({ cle: obj.cle, objectif: obj }));
             parCritere.set(critere, objectifs.length ? objectifs : null);
             return objectifs.length ? objectifs : parNom;
         }
