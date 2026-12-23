@@ -9054,6 +9054,41 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
     justify-content: center;
 }
 
+/* #1084 (7.92), lot C de la 1.287 : sur un service, le badge d'un jour de rencontre. Carré arrondi, en haut à
+   GAUCHE et en vert : il se distingue de l'échéance (rond, à droite) par la forme et la place, pas par la seule
+   couleur. La cible tactile est la cellule entière (pointer-events: none sur le badge). */
+.cal-rencontre-badge {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--vert-leger);
+    box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.25);
+    pointer-events: none;
+    z-index: 2;
+}
+.cal-rencontre-badge[data-count] {
+    width: auto;
+    height: auto;
+    min-width: 14px;
+    padding: 0 4px;
+    border-radius: 3px;
+    font-size: 0.65rem;
+    line-height: 14px;
+    font-weight: 700;
+    color: #fff;
+    text-align: center;
+}
+.cal-rencontre-badge-legende {
+    position: static;
+    box-shadow: none;
+}
+.calendrier-jour-rencontre {
+    cursor: pointer;
+}
+
 /* Weekend */
 .calendrier-jour-weekend {
     background: var(--weekend-bg);
