@@ -775,6 +775,8 @@ describe('lot 3 · F — témoins de source', () => {
         expect(iDeduction).toBeGreaterThan(0);
         expect(iPortee).toBeGreaterThan(iDeduction);
         expect(calcul).toContain("portee.criteresComptes.forEach(({ critere, niveau, valeur }) => {\n        const ponderation = (critere.ponderation || 0) / 100;\n        noteTotal += valeur * ponderation;\n        ponderationTotal += ponderation;");
+        // ↻ #1080 (3.114), 1.289 lot A : la boucle vit dans `noteDepuisPortee`, la part sans écran, que `calculerNote` appelle.
+        expect(calcul).toContain('const calcul = noteDepuisPortee(portee, niveaux, evaluationEnCours.plafondNoteCiblee);');
         // Le niveau « 0 » ne se déduit jamais d'un chiffre.
         // ↻ #701 — par l'option de la règle unique, plus par une copie du filtre.
         expect(calcul).toMatch(/function niveauDeduitDesPoints[\s\S]*?niveauDuPourcentage\(pct, niveaux, \{ sansNiveauZero: true \}\);\n\}/);

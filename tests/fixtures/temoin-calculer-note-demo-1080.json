@@ -1,0 +1,911 @@
+[
+ {
+  "id": "EVAL_DEMO011_A4_seedC0",
+  "note": 63.25,
+  "ecranNote": "63,3 %",
+  "ecranNiveau": "I",
+  "copier": "D\tD\tI\tD\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_DEMO011_A5_seedC0",
+  "note": 69,
+  "ecranNote": "69 %",
+  "ecranNiveau": "D",
+  "copier": "M\tD\tD\tD\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759613706869",
+  "note": 75,
+  "ecranNote": "75 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759613373573",
+  "note": 73,
+  "ecranNote": "73 %",
+  "ecranNiveau": "D",
+  "copier": "D\tM\tM\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759618133781",
+  "note": 68.4375,
+  "ecranNote": "--",
+  "ecranNiveau": "--",
+  "copier": "M\tM\tI\tM",
+  "couverte": 80,
+  "incomplete": true
+ },
+ {
+  "id": "EVAL_1759618250999",
+  "note": 73,
+  "ecranNote": "73 %",
+  "ecranNiveau": "D",
+  "copier": "D\tM\tM\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759618316582",
+  "note": 80,
+  "ecranNote": "80 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759618372460",
+  "note": 80,
+  "ecranNote": "80 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759618539496",
+  "note": 80,
+  "ecranNote": "80 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759618550660",
+  "note": 80,
+  "ecranNote": "80 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759618861747",
+  "note": 66.5,
+  "ecranNote": "66,5 %",
+  "ecranNiveau": "D",
+  "copier": "D\tD\tM\tD\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759618996961",
+  "note": 50,
+  "ecranNote": "50 %",
+  "ecranNiveau": "I",
+  "copier": "D\tI\tI\tI\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759760342983",
+  "note": 68.5,
+  "ecranNote": "68,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tD\tM\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759760442549",
+  "note": 75,
+  "ecranNote": "75 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759760581195",
+  "note": 40,
+  "ecranNote": "40 %",
+  "ecranNiveau": "I",
+  "copier": "I\tI\tI\tI",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759760631148",
+  "note": 45,
+  "ecranNote": "45 %",
+  "ecranNiveau": "I",
+  "copier": "D\tI\tI\tI",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759760677415",
+  "note": 68.5,
+  "ecranNote": "68,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tD\tM\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759760719964",
+  "note": 75,
+  "ecranNote": "75 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759760899761",
+  "note": 75,
+  "ecranNote": "75 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759760940313",
+  "note": 67,
+  "ecranNote": "67 %",
+  "ecranNiveau": "D",
+  "copier": "M\tD\tD\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759761242851",
+  "note": 48.75,
+  "ecranNote": "48,8 %",
+  "ecranNiveau": "I",
+  "copier": "D\tI\tD\tI",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759761768564",
+  "note": 68.5,
+  "ecranNote": "68,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tD\tM\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759780195920",
+  "note": 71.5,
+  "ecranNote": "71,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tM\tM\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759780564493",
+  "note": 71.5,
+  "ecranNote": "71,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tM\tM\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759780672129",
+  "note": 71.5,
+  "ecranNote": "71,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tM\tM\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759927683590",
+  "note": 71.5,
+  "ecranNote": "71,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tM\tM\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759927812024",
+  "note": 71.5,
+  "ecranNote": "71,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tM\tM\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759928729638",
+  "note": 71.5,
+  "ecranNote": "71,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tM\tM\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759942502162",
+  "note": 65,
+  "ecranNote": "65 %",
+  "ecranNiveau": "D",
+  "copier": "D\tD\tD\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1759957792560",
+  "note": 48.75,
+  "ecranNote": "48,8 %",
+  "ecranNiveau": "I",
+  "copier": "D\tI\tD\tI",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1760530829644",
+  "note": 43.75,
+  "ecranNote": "43,8 %",
+  "ecranNiveau": "I",
+  "copier": "I\tI\tD\tI\tI",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1760535172298",
+  "note": 62,
+  "ecranNote": "62 %",
+  "ecranNiveau": "I",
+  "copier": "D\tI\tD\tD\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1760538166173",
+  "note": 63.5,
+  "ecranNote": "63,5 %",
+  "ecranNiveau": "I",
+  "copier": "I\tD\tM\tD\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1760542265387",
+  "note": 80,
+  "ecranNote": "80 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1760542812732",
+  "note": 67,
+  "ecranNote": "67 %",
+  "ecranNiveau": "D",
+  "copier": "D\tI\tD\tD\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1760552084406",
+  "note": 60.75,
+  "ecranNote": "60,8 %",
+  "ecranNiveau": "I",
+  "copier": "D\tI\tD\tI\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1760553151384",
+  "note": 77.5,
+  "ecranNote": "77,5 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tD\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1760554077233",
+  "note": 73,
+  "ecranNote": "73 %",
+  "ecranNiveau": "D",
+  "copier": "D\tM\tM\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_REPRISE_1761562645149",
+  "note": 73,
+  "ecranNote": "73 %",
+  "ecranNiveau": "D",
+  "copier": "D\tM\tM\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1764548348083",
+  "note": 75,
+  "ecranNote": "75 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1761675184757",
+  "note": 73,
+  "ecranNote": "73 %",
+  "ecranNiveau": "D",
+  "copier": "D\tM\tM\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1761676465807",
+  "note": 72.5,
+  "ecranNote": "72,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tM\tM\tD\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1761678306172",
+  "note": 68.5,
+  "ecranNote": "68,5 %",
+  "ecranNiveau": "D",
+  "copier": "D\tD\tM\tD\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1761678662128",
+  "note": 70.5,
+  "ecranNote": "70,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tD\tM\tD\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1761678872678",
+  "note": 80,
+  "ecranNote": "80 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1761679134646",
+  "note": 72.5,
+  "ecranNote": "72,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tM\tM\tD\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1761681084102",
+  "note": 71,
+  "ecranNote": "71 %",
+  "ecranNiveau": "D",
+  "copier": "D\tM\tM\tM\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1761681321848",
+  "note": 75,
+  "ecranNote": "75 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1761681723889",
+  "note": 73,
+  "ecranNote": "73 %",
+  "ecranNiveau": "D",
+  "copier": "M\tM\tM\tM\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_REPRISE_1762350135645",
+  "note": 75,
+  "ecranNote": "75 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1762351159103",
+  "note": 75,
+  "ecranNote": "75 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1763738152249",
+  "note": 66,
+  "ecranNote": "66 %",
+  "ecranNiveau": "D",
+  "copier": "M\tM\tD\tD\tI",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1763742125783",
+  "note": 75.33333333333334,
+  "ecranNote": "75,3 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1763819258661",
+  "note": 63.74603174603175,
+  "ecranNote": "63,7 %",
+  "ecranNiveau": "I",
+  "copier": "D\tD\tD\tD\tI",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1763820400462",
+  "note": 75.7983193277311,
+  "ecranNote": "75,8 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1763821109317",
+  "note": 82.77777777777779,
+  "ecranNote": "82,8 %",
+  "ecranNiveau": "M",
+  "copier": "E\tM\tM\tM\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1763822247765",
+  "note": 80.58252427184466,
+  "ecranNote": "--",
+  "ecranNiveau": "--",
+  "copier": "M",
+  "couverte": 20,
+  "incomplete": true
+ },
+ {
+  "id": "EVAL_1763824502478",
+  "note": 68.78295549958018,
+  "ecranNote": "68,8 %",
+  "ecranNiveau": "D",
+  "copier": "D\tM\tM\tD\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1763825379770",
+  "note": 74.65384615384616,
+  "ecranNote": "74,7 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tD\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1763840873841",
+  "note": 67.50492004920049,
+  "ecranNote": "67,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tD\tM\tD\tI",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1763918081539",
+  "note": 74.05555555555556,
+  "ecranNote": "74,1 %",
+  "ecranNiveau": "D",
+  "copier": "M\tM\tD\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1764708183417",
+  "note": 60,
+  "ecranNote": "60 %",
+  "ecranNiveau": "I",
+  "copier": "D\tD\tD\tD\tI",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1764716514682",
+  "note": 73.5,
+  "ecranNote": "73,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tM\tD\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1764720376166",
+  "note": 52,
+  "ecranNote": "52 %",
+  "ecranNiveau": "I",
+  "copier": "I\tI\tI\tI\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1764721816413",
+  "note": 80,
+  "ecranNote": "80 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1764724675601",
+  "note": 81.25,
+  "ecranNote": "81,3 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tE\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1764725319604",
+  "note": 100,
+  "ecranNote": "100 %",
+  "ecranNiveau": "E",
+  "copier": "E\tE\tE\tE\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1764730183120",
+  "note": 81.25,
+  "ecranNote": "81,3 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tE\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1764758995024",
+  "note": 100,
+  "ecranNote": "100 %",
+  "ecranNiveau": "E",
+  "copier": "E\tE\tE\tE\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1764759937388",
+  "note": 74,
+  "ecranNote": "74 %",
+  "ecranNiveau": "D",
+  "copier": "D\tM\tD\tD\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1764764757149",
+  "note": 78.5,
+  "ecranNote": "78,5 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tD\tM\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765205796902",
+  "note": 71.5,
+  "ecranNote": "71,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tM\tM\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765205878502",
+  "note": 87.5,
+  "ecranNote": "87,5 %",
+  "ecranNiveau": "E",
+  "copier": "E\tE\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765206016969",
+  "note": 65,
+  "ecranNote": "65 %",
+  "ecranNiveau": "D",
+  "copier": "D\tD\tD\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765206082045",
+  "note": 43.75,
+  "ecranNote": "43,8 %",
+  "ecranNiveau": "I",
+  "copier": "I\tI\tD\tI",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765206119393",
+  "note": 68.5,
+  "ecranNote": "68,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tD\tM\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765206178595",
+  "note": 67,
+  "ecranNote": "67 %",
+  "ecranNiveau": "D",
+  "copier": "M\tD\tD\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765206378144",
+  "note": 100,
+  "ecranNote": "100 %",
+  "ecranNiveau": "E",
+  "copier": "E\tE\tE\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765206412444",
+  "note": 68.5,
+  "ecranNote": "68,5 %",
+  "ecranNiveau": "D",
+  "copier": "M\tD\tM\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765206442397",
+  "note": 67,
+  "ecranNote": "67 %",
+  "ecranNiveau": "D",
+  "copier": "M\tD\tD\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765206650595",
+  "note": 91.25,
+  "ecranNote": "91,3 %",
+  "ecranNiveau": "E",
+  "copier": "M\tE\tM\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765322742145",
+  "note": 69.5,
+  "ecranNote": "69,5 %",
+  "ecranNiveau": "D",
+  "copier": "D\tM\tM\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765322776360",
+  "note": 82.5,
+  "ecranNote": "82,5 %",
+  "ecranNiveau": "M",
+  "copier": "M\tE\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765322810672",
+  "note": 76.75,
+  "ecranNote": "76,8 %",
+  "ecranNiveau": "M",
+  "copier": "D\tM\tE\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765322844872",
+  "note": 70.25,
+  "ecranNote": "70,3 %",
+  "ecranNiveau": "D",
+  "copier": "M\tE\tM\tI",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765322980204",
+  "note": 91.25,
+  "ecranNote": "91,3 %",
+  "ecranNiveau": "E",
+  "copier": "E\tE\tE\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765323014672",
+  "note": 100,
+  "ecranNote": "100 %",
+  "ecranNiveau": "E",
+  "copier": "E\tE\tE\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765323051022",
+  "note": 87.5,
+  "ecranNote": "87,5 %",
+  "ecranNiveau": "E",
+  "copier": "E\tE\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765323663250",
+  "note": 72,
+  "ecranNote": "72 %",
+  "ecranNiveau": "D",
+  "copier": "M\tD\tM\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765380451785",
+  "note": 0,
+  "ecranNote": "0 %",
+  "ecranNiveau": "--",
+  "copier": "--",
+  "couverte": 0,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765380494501",
+  "note": 96.25,
+  "ecranNote": "96,3 %",
+  "ecranNiveau": "E",
+  "copier": "E\tE\tM\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765817234685",
+  "note": 61.34530386740332,
+  "ecranNote": "61,3 %",
+  "ecranNiveau": "I",
+  "copier": "D\tD\tM\tD\tI",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765817520732",
+  "note": 64.4264565425024,
+  "ecranNote": "64,4 %",
+  "ecranNiveau": "I",
+  "copier": "D\tD\tM\tD\tI",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765818210981",
+  "note": 66.5132731253421,
+  "ecranNote": "66,5 %",
+  "ecranNiveau": "D",
+  "copier": "D\tM\tM\tI\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765818438645",
+  "note": 78.23071479122434,
+  "ecranNote": "78,2 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765818600407",
+  "note": 77.2260748959778,
+  "ecranNote": "77,2 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tM\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765818657572",
+  "note": 82.59202103337907,
+  "ecranNote": "82,6 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tE\tM",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765820110305",
+  "note": 89.54648526077098,
+  "ecranNote": "89,5 %",
+  "ecranNiveau": "E",
+  "copier": "M\tM\tE\tE\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765820224120",
+  "note": 97.23145071982282,
+  "ecranNote": "97,2 %",
+  "ecranNiveau": "E",
+  "copier": "E\tE\tE\tE\tE",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765820302505",
+  "note": 79.3629476584022,
+  "ecranNote": "79,4 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tM\tE\tD",
+  "couverte": 100,
+  "incomplete": false
+ },
+ {
+  "id": "EVAL_1765820923493",
+  "note": 77.95175438596492,
+  "ecranNote": "78 %",
+  "ecranNiveau": "M",
+  "copier": "M\tM\tD\tM\tE",
+  "couverte": 100,
+  "incomplete": false
+ }
+]

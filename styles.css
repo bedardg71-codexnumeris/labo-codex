@@ -31920,6 +31920,91 @@ body.mode-clair {
     font-size: 0.85rem;
 }
 
+/* #1080 (3.114), 1.289 lot A — les évaluations verrouillées d'une échelle corrigée (notes-echelle-corrigee.js).
+   La ligne de la fiche : la phrase et son bouton sur une rangée, le bouton sous la phrase quand la place manque.
+   La fenêtre : la liste défile dans la fenêtre, jamais la page ; les cases ont 44 px au doigt. */
+.notes-echelle-ligne {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+}
+
+.notes-echelle-ligne .btn {
+    min-height: 44px;
+    flex: 0 0 auto;
+}
+
+.modal-contenu.notes-echelle-modal {
+    max-width: 860px;
+    width: calc(100% - 32px);
+    margin: 40px auto;
+    max-height: calc(100vh - 80px);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+.notes-echelle-modal .modal-section {
+    overflow-y: auto;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+}
+
+.notes-echelle-defile {
+    overflow-x: auto;
+    margin: 8px 0 16px 0;
+}
+
+.notes-echelle-tableau {
+    width: 100%;
+}
+
+.notes-echelle-tableau .notes-echelle-note {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.notes-echelle-tableau .notes-echelle-case {
+    padding: 0;
+    text-align: center;
+}
+
+.notes-echelle-cible {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.notes-echelle-cible input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.notes-echelle-pdf {
+    color: var(--gris-moyen);
+    font-size: 0.9rem;
+}
+
+.notes-echelle-clos {
+    padding: 10px 12px;
+    border-left: 4px solid var(--alerte-bordure-attention);
+    background: var(--alerte-fond-attention);
+    color: var(--alerte-texte-attention);
+    border-radius: var(--radius-moyen);
+}
+
+.notes-echelle-sous-titre {
+    margin: 20px 0 6px 0;
+}
+
 /* 28 nov. 2026 — la fenêtre de saisie (`uiDialogues.demanderSaisie`) : le refus sous le champ, et les notes
    qui disent ce que le geste emporte (Renommer une pratique depuis la bibliothèque). */
 .ui-dialogue-refus {

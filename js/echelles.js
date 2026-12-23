@@ -1702,6 +1702,7 @@ async function creerNouvelleEchelle() {
     if (btnDupliquer) btnDupliquer.classList.add('u-hide');
     if (btnSupprimer) btnSupprimer.classList.add('u-hide');
     rendreModeFicheEchelle(true);
+    if (window.NotesEchelleCorrigee) window.NotesEchelleCorrigee.rafraichirLigne(null);   // #1080 (3.114) : une échelle en création n'a pas d'évaluation
 
     // #1042 — un exemple ouvert juste avant a verrouillé ce formulaire : le rouvrir d'abord.
     if (typeof BibliothequeUI !== 'undefined' && BibliothequeUI.quitterModeLectureSeuleDemo) BibliothequeUI.quitterModeLectureSeuleDemo(document.getElementById('conteneurEditionEchelle'));
@@ -2212,6 +2213,7 @@ function annulerFormEchelle() {
     window._niveauxNouvelleEchelle = null;
     window._reperesNouvelleEchelle = null;
     window._niveauEnAttente = null;   // #574 — jamais écrit : rien à perdre en base
+    if (window.NotesEchelleCorrigee) window.NotesEchelleCorrigee.rafraichirLigne(null);   // #1080 (3.114) : la ligne part avec la fiche
     // Masquer l'éditeur et réafficher l'accueil
     document.getElementById('conteneurEditionEchelle').classList.add('u-hide');
     // Note: Section optionsImportExportEchelles supprimée (Beta 92)
@@ -2391,6 +2393,8 @@ function ligneNiveauEnAttenteHtml(echelle) {
 
 function afficherNiveauxEchelle(echelle) {
     rendreChaineEchelle(echelle);   // #1149, lot 3b : chaque modification de l'échelle passe par ici
+    // #1080 (3.114) : la ligne des évaluations verrouillées dont la note diffère du calcul actuel suit chaque champ.
+    if (window.NotesEchelleCorrigee) window.NotesEchelleCorrigee.rafraichirLigne(echelle);
     const container = document.getElementById('tableauNiveauxEchelle');
     const apercuContainer = document.getElementById('apercuEchelleNiveaux');
 

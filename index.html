@@ -5154,6 +5154,14 @@
                                     <!-- Généré par afficherNiveauxEchelle() et afficherNiveauxNouvelleEchelle() -->
                                 </div>
 
+                                <!-- #1080 (3.114), 1.289 lot A : paraît quand des évaluations verrouillées qui nomment cette échelle
+                                     gardent une note différente de celle du calcul actuel (notes-echelle-corrigee.js, textContent).
+                                     SOUS les niveaux : elle peut paraître pendant la saisie sans déplacer les champs. -->
+                                <div id="ligneNotesEchelleCorrigee" class="alerte alerte-attention notes-echelle-ligne u-hide" role="status">
+                                    <span id="texteNotesEchelleCorrigee"></span>
+                                    <button type="button" class="btn btn-secondaire" data-action="voirEvaluationsEchelleCorrigee">Voir ces évaluations</button>
+                                </div>
+
                                 </div><!-- /.panneau-formulaire -->
 
                                 <!-- Panneau métadonnées (Beta 95.1) -->
@@ -12043,6 +12051,7 @@
     <script src="js/evaluation-chargement.js?v=20261222b"></script> <!-- Un commentaire #936 sans ↔ (2 nov.) · La palette Évaluation compacte (1er nov.) · #1215, 1er nov. : Évaluer relit la grille · #1152, retouche du lot 5 (29 oct.) : « Modifie uniquement si nécessaire. » · #1152, lot 5 (29 oct.) : « étudiant·e » dans les écrans d’enseignant · #1134 (21 oct.) : le critère algorithmique fait ce que son écran dit · Beta 99.48 : session A étape 3 refactor (17 fonctions Chargement+Auto-save) ; #564 déclencheur auto-save rétroaction -->
     <script src="js/evaluation-calcul.js?v=20261210b"></script> <!-- #1215, 1er nov. : Évaluer relit la grille · #1173 (27 oct.) : une copie verrouillée affiche la note remise, et la ligne du calcul actuel · La table de cas, lot 3a (26 oct.) : à égalité, le premier de la liste pour un critère neuf · #1134 (21 oct.) : le critère algorithmique fait ce que son écran dit · Beta 99.48 : session B 1er sous-module (6 fonctions Calcul + couleurs) -->
     <script src="js/comptes-erreurs-stock.js?v=20261220b"></script> <!-- #1142 (23 oct.) : ComptesErreurs.verifier() à la console — mesurer, et réparer sur accord, les comptes d'erreurs qu'une autre copie a écrits -->
+    <script src="js/notes-echelle-corrigee.js?v=20261223a"></script> <!-- #1080 (3.114) et #1081 (4.45), 1.289 lot A : les évaluations verrouillées dont la note diffère du calcul actuel, montrées depuis la fiche de l'échelle ; recalcul proposé, coché à la main. CHARGÉ APRÈS evaluation-calcul.js (noteDuCalculActuel), journal.js, modes.js et note-pourcentage.js, qu'il lit à l'appel -->
     <script src="js/rapprochement-criteres-mesure.js?v=20261217b"></script> <!-- #1322 (14 déc.) : RapprochementCriteres.verifier() à la console — ce qui changerait sans le rapprochement des noms de critère par le début, en lecture seule -->
     <script src="js/diagnostic-copies-liees.js?v=20261122c"></script> <!-- #1298 (19 nov.) : Réglages › Données › Maintenance, « Copies liées à leur source » — lecture seule ; outil d'un stock, à retirer après la réparation -->
     <script src="js/fichiers-restes.js?v=20261223e"></script> <!-- #1077 (22 déc.) : Réglages › Données › Maintenance, « Fichiers restés d’un trimestre supprimé » ; les fichiers propres à un trimestre partent avec lui -->
