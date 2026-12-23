@@ -130,7 +130,7 @@ const PAGES = [
     ['conception', 'conception-productions', 'conception-productions'],
     ['evaluations', 'evaluations-liste', 'evaluation-liste'],
     ['suivi', 'suivi-saisie', 'suivi-presences'],
-    ['labo', 'labo-rythme', 'labo-rythme'],
+    ['evaluations', 'evaluations-rythme', 'labo-rythme'],   // ↻ 23 déc. 2026 : « Rythme » est passé de Labo à Évaluation ; le nom de la capture reste
     ['aide', 'aide-commencer', 'aide-commencer'],
     ['reglages', 'reglages-preferences', 'reglages-preferences']
 ];

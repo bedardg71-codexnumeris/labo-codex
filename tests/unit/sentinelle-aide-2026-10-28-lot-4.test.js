@@ -179,11 +179,12 @@ describe('#1152 lot 4 · les textes validés, mot pour mot, lus dans le fichier 
         expect(aide).not.toContain(STANDARDS_DU_28[0]);
     });
 
-    it('les entrées neuves sont à leur place : après `pratique`, entre `planifier-rai` et `tirage-sort`, après `export-import`', () => {
+    // ↻ 23 déc. 2026 (#1237) : `tirage-sort` a suivi la page Animation dans l'Aide du Labo ; `rencontres` ferme maintenant l'Aide du Suivi.
+    it('les entrées neuves sont à leur place : après `pratique`, après `planifier-rai` (la dernière du Suivi), après `export-import`', () => {
         const suivante = (id) => entree(id).nextElementSibling.id.replace('accordeon-aide-', '');
         expect(suivante('pratique')).toBe('construction-note');
         expect(suivante('planifier-rai')).toBe('rencontres');
-        expect(suivante('rencontres')).toBe('tirage-sort');
+        expect(entree('rencontres').nextElementSibling).toBeNull();
         expect(suivante('export-import')).toBe('ce-qui-sort');
     });
 });

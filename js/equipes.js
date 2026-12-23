@@ -1,5 +1,5 @@
 /* ===============================
-   MODULE: ÉQUIPES (Suivi › Animation)
+   MODULE: ÉQUIPES (Labo › Animation ; dans Suivi jusqu'au 23 déc. 2026)
    #1039 (7 oct. 2026) — besoin de Mathieu : « un générateur d'équipe aléatoire,
    par groupe, au choix, de 2, 3 ou 4 élèves ».
 

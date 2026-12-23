@@ -108,13 +108,16 @@ const NEUVES_4 = ['construction-note', 'rencontres', 'ce-qui-sort'];
 // ↻ 1.278 (16 déc. 2026) : `qui-est-responsable`, neuve, après `ce-qui-sort` (texte validé par Grégoire, 7 h 21 et 8 h 17 ;
 // plans de travail/ANALYSE-2026-12-16-acces-tiers-aux-donnees-locales.md §7). Le détail : mesure-usage-textes-2026-12-16.test.js.
 const NEUVES_1278 = ['qui-est-responsable'];
+// ↻ 23 déc. 2026 (#1237 et le déplacement de Rythme) : `tirage-sort` suit la page Animation, de l'Aide du Suivi à celle du Labo, entre
+// `grille-depistage` (Observation) et `pan` (Exploration) ; `rythme`, neuve, après `exporter-archiver` (l'ordre des sous-onglets de js/config.js).
+const NEUVES_1287 = ['rythme'];
 const PLACES = {
     commencer: ['presentation', 'prise-en-main', 'demo', 'modes', 'bibliotheque', 'chaines-etapes', 'preferences'],
     cadre: ['etapes-config', 'cours', 'horaire', 'etudiants', 'presences-calendrier', 'archivage'],
     conception: ['pratique', 'construction-note', 'creer-productions', 'lecons', 'creer-grilles', 'apporter-grille', 'bareme', 'sous-criteres', 'creer-echelles', 'solo', 'creer-cartouches'],
-    evaluation: ['preparer-importer', 'liste-evaluations', 'annoter-evaluer', 'jetons-reprise', 'irrecevables', 'exporter-archiver'],
-    suivi: ['tableau-bord', 'acp', 'suivi-apprentissage', 'snapshots', 'saisie-presences', 'profil-etudiant', 'diagnostics', 'rai', 'patterns', 'planifier-rai', 'rencontres', 'tirage-sort'],
-    labo: ['labo', 'rai-solo', 'grille-depistage', 'pan', 'bilan-reflexif'],
+    evaluation: ['preparer-importer', 'liste-evaluations', 'annoter-evaluer', 'jetons-reprise', 'irrecevables', 'exporter-archiver', 'rythme'],
+    suivi: ['tableau-bord', 'acp', 'suivi-apprentissage', 'snapshots', 'saisie-presences', 'profil-etudiant', 'diagnostics', 'rai', 'patterns', 'planifier-rai', 'rencontres'],
+    labo: ['labo', 'rai-solo', 'grille-depistage', 'tirage-sort', 'pan', 'bilan-reflexif'],
     'codex-archives': ['codex', 'export-import', 'ce-qui-sort', 'qui-est-responsable', 'partage', 'collaboration'],
     reference: ['glossaire', 'faq', 'problemes', 'ressources'],
 };
@@ -125,8 +128,8 @@ describe('#1152 lot 1 · la forme de l\'Aide', () => {
         expect(ONGLETS).toHaveLength(8);
         expect(Object.keys(PLACES)).toEqual(ONGLETS.map((o) => o.id));
         expect(COUPEES).toHaveLength(14);
-        expect(GARDEES).toHaveLength(61 - ABSORBEES_2A.length + NEUVES_2A.length - ABSORBEES_2B.length - ABSORBEES_2C.length + NEUVES_2C.length - ABSORBEES_2C_BIS.length - ABSORBEES_2D.length - ABSORBEES_3.length + NEUVES_4.length + NEUVES_1278.length);
-        const NEUVES = [...NEUVES_2A, ...NEUVES_2C, ...NEUVES_4, ...NEUVES_1278];
+        expect(GARDEES).toHaveLength(61 - ABSORBEES_2A.length + NEUVES_2A.length - ABSORBEES_2B.length - ABSORBEES_2C.length + NEUVES_2C.length - ABSORBEES_2C_BIS.length - ABSORBEES_2D.length - ABSORBEES_3.length + NEUVES_4.length + NEUVES_1278.length + NEUVES_1287.length);
+        const NEUVES = [...NEUVES_2A, ...NEUVES_2C, ...NEUVES_4, ...NEUVES_1278, ...NEUVES_1287];
         expect(new Set([...COUPEES, ...GARDEES.filter((id) => !NEUVES.includes(id)), ...ABSORBEES_2A, ...ABSORBEES_2B, ...ABSORBEES_2C, ...ABSORBEES_2C_BIS, ...ABSORBEES_2D, ...ABSORBEES_3]).size).toBe(75);
     });
 

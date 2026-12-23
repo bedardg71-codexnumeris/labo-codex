@@ -57,7 +57,9 @@ const codeJs = net(fichiersJs('js').map((f) => lire(f)).join('\n')
 // Saisie des présences ; Profils individuels, puis les mots de A et C, la RàI et les patterns (cartes d'Accompagnement) ;
 // Interventions ; Animation. « Rencontres » n'a pas d'entrée (un des sept trous, lot 4).
 // ↻ #1152, lot 4 (29 oct. 2026) : `rencontres`, neuve, entre `planifier-rai` et `tirage-sort` (consigne CONSIGNE-LOT-2026-10-28-aide-lot-4-les-trous.md, §1, trou 5).
-const SUIVI = ['tableau-bord', 'acp', 'suivi-apprentissage', 'snapshots', 'saisie-presences', 'profil-etudiant', 'diagnostics', 'rai', 'patterns', 'planifier-rai', 'rencontres', 'tirage-sort'];
+const SUIVI = ['tableau-bord', 'acp', 'suivi-apprentissage', 'snapshots', 'saisie-presences', 'profil-etudiant', 'diagnostics', 'rai', 'patterns', 'planifier-rai', 'rencontres'];
+// ↻ 23 déc. 2026 (#1237) : `tirage-sort` a suivi la page Animation dans l'Aide du Labo (entre `grille-depistage` et `pan`) ; les mesures
+// de cette entrée, plus bas, la lisent toujours par son identifiant, où qu'elle soit dans l'Aide.
 
 /** Une valeur numérique de SEUILS_PAR_DEFAUT (interpretation-config.js). */
 const CONFIG = lire('js', 'interpretation-config.js');
@@ -324,9 +326,11 @@ describe('#1152 lot 2c bis · ce que les entrées affirment, lu dans le code', (
 
     it('les quatre titres neufs sont ceux que Grégoire a validés (28 oct. 2026, 12 h 07, « on garde »)', () => {
         const titre = (id) => net(entree(id).querySelector('h3').textContent).replace(/^▼ /, '');
+        // ↻ 23 déc. 2026 (#1237) : le quatrième titre validé, « Questions flash, tirage au sort et équipes », nomme maintenant
+        // le quatrième outil. « … équipes et modélisation » est une proposition, À VALIDER par Grégoire (rapport du lot).
         expect(['tableau-bord', 'profil-etudiant', 'diagnostics', 'tirage-sort'].map(titre)).toEqual([
             'Consulter le suivi du groupe', 'Lire le profil d\'un·e étudiant·e', 'Les mots qui décrivent A et C',
-            'Questions flash, tirage au sort et équipes',
+            'Questions flash, tirage au sort, équipes et modélisation',
         ]);
         for (const id of ['tableau-bord', 'profil-etudiant', 'diagnostics', 'tirage-sort']) {
             const avant = html.slice(0, html.indexOf(`id="accordeon-aide-${id}"`));

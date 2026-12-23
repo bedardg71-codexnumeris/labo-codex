@@ -82,8 +82,8 @@ const configurationsOnglets = {
         { id: 'interventions', label: 'Interventions' },
         // Cadrage « Rencontres » (12 sept. 2026, autorisation de Grégoire pour cette zone protégée) :
         // les rencontres d'un service — ou d'un groupe-cours — tenues dans l'app, vocabulaire « rencontre ».
-        { id: 'rencontres', label: 'Services d’aide' },
-        { id: 'animation', label: 'Animation' }
+        { id: 'rencontres', label: 'Services d’aide' }
+        // « Animation » a quitté Suivi pour Labo le 23 déc. 2026 (voir `labo`, plus bas).
     ],
     'evaluations': [
         { id: 'importer', label: 'Préparer' },
@@ -92,13 +92,18 @@ const configurationsOnglets = {
         // n'est plus une bascule en haut de la Liste, qu'il n'avait pas vue, mais une entrée de la sous-navigation.
         { id: 'tableau', label: 'Tableau de notation' },
         { id: 'annoter', label: 'Annoter' },
-        { id: 'exporter', label: 'Exporter' }
+        { id: 'exporter', label: 'Exporter' },
+        // 23 déc. 2026 (Grégoire, 7 h 48 ; autorisation de toucher cette zone protégée pour ce déplacement) : « Rythme »
+        // quitte Labo et devient le dernier sous-onglet d'Évaluation, après « Exporter ». La page garde son contenu.
+        { id: 'rythme', label: 'Rythme' }
     ],
     'labo': [
         { id: 'accompagnement', label: 'Observation' },
-        { id: 'modelisation', label: 'Modélisation' },
+        // #1237, 23 déc. 2026 (Grégoire, 7 h 45 et 8 h 01 ; autorisation de toucher cette zone protégée pour ce déplacement) :
+        // « Animation » quitte Suivi et prend ici la place de « Modélisation », qui devient un outil de la page Animation
+        // (js/boite-outils.js, `changerOutilAnimation`) et n'a plus d'onglet à elle.
+        { id: 'animation', label: 'Animation' },
         { id: 'comparateur', label: 'Exploration' },
-        { id: 'rythme', label: 'Rythme' },
         { id: 'etudes', label: 'Études' },
         { id: 'bilan', label: 'Bilan' },
         { id: 'longitudinal', label: 'Suivi longitudinal' } // #915 — nom tranché par Grégoire le 17 sept. 2026 ; entrée autorisée par lui le même soir

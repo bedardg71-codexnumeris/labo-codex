@@ -171,18 +171,17 @@ const TOOLTIPS_SOUS_NAV = {
     'suivi-profil': 'nav-suivi-profil',
     'suivi-interventions': 'nav-suivi-interventions',
     'suivi-rencontres': 'nav-suivi-rencontres',   // cadrage « Rencontres », 12 sept. 2026 (autorisation de Grégoire)
-    'suivi-animation': 'nav-suivi-animation',
     // Évaluations
     'evaluations-importer': 'nav-eval-importer',
     'evaluations-liste': 'nav-eval-liste',
     'evaluations-tableau': 'nav-eval-tableau',   // 11 nov. 2026 (autorisation de Grégoire, 7 h 39)
     'evaluations-annoter': 'nav-eval-annoter',
     'evaluations-exporter': 'nav-eval-exporter',
+    'evaluations-rythme': 'nav-eval-rythme',   // 23 déc. 2026 : « Rythme » vient de Labo (autorisation de Grégoire, 7 h 48)
     // Boîte à outils
     'labo-accompagnement': 'nav-labo-accompagnement',
-    'labo-modelisation': 'nav-labo-modelisation',
+    'labo-animation': 'nav-labo-animation',   // #1237, 23 déc. 2026 : « Animation » vient de Suivi, à la place de « Modélisation » (autorisation de Grégoire, 8 h 01)
     'labo-comparateur': 'nav-labo-comparateur',   // #1152, lot 5 (texte n° 9) : autorisation de Grégoire, 28 oct. 2026, 14 h 36
-    'labo-rythme': 'nav-labo-rythme',
     'labo-etudes': 'nav-labo-etudes',
     'labo-bilan': 'nav-labo-bilan',
     'labo-longitudinal': 'nav-labo-longitudinal',   // #1152, lot 5 (texte n° 9) : même autorisation
@@ -203,7 +202,7 @@ const TOOLTIPS_SOUS_NAV = {
    Les fonctions sont résolues au runtime (typeof === 'function') car
    certains initialisateurs sont définis dans des modules chargés après
    navigation.js. Une sous-section sans entrée ici (ex: suivi-saisie,
-   labo-rythme, accueil-*, apercu-*, aide-*, reglages-a-propos)
+   evaluations-rythme, accueil-*, apercu-*, aide-*, reglages-a-propos)
    n'a pas de hook d'initialisation à l'affichage.
 
    Pour ajouter/déplacer/renommer une sous-section :
@@ -282,14 +281,6 @@ const INITIALISATEURS_SOUS_SECTION = {
             afficherRencontres();
         }
     },
-    'suivi-animation': function () {
-        if (typeof initialiserTirage === 'function') {
-            setTimeout(initialiserTirage, 100);
-        }
-        if (typeof initialiserQuestions === 'function') {
-            setTimeout(initialiserQuestions, 100);
-        }
-    },
 
     // === ÉVALUATIONS ===
     'evaluations-importer': function () {
@@ -339,8 +330,17 @@ const INITIALISATEURS_SOUS_SECTION = {
             setTimeout(initialiserPreferencesV2, 100);
         }
     },
-    'labo-modelisation': function () {
-        if (typeof initialiserModelisation === 'function') {
+    // #1237 (23 déc. 2026) : la page Animation, venue de Suivi. Modélisation y est un outil : elle ne se rallume que si
+    // c'est l'outil affiché (`outilAnimationAffiche`, js/boite-outils.js), pour rouvrir le document laissé ouvert.
+    'labo-animation': function () {
+        if (typeof initialiserTirage === 'function') {
+            setTimeout(initialiserTirage, 100);
+        }
+        if (typeof initialiserQuestions === 'function') {
+            setTimeout(initialiserQuestions, 100);
+        }
+        if (typeof outilAnimationAffiche === 'function' && outilAnimationAffiche() === 'modelisation'
+            && typeof initialiserModelisation === 'function') {
             setTimeout(initialiserModelisation, 100);
         }
     },
@@ -585,8 +585,9 @@ function afficherSousSection(idSousSection) {
     // NETTOYAGE DES MODULES EN QUITTANT
     // ============================================
 
-    // Nettoyer la Modelisation quand on la quitte
-    if (sousSectionActive === 'labo-modelisation' && idSousSection !== 'labo-modelisation') {
+    // Nettoyer la Modelisation quand on quitte la page Animation, où elle est un outil (#1237, 23 déc. 2026).
+    // `nettoyer()` ne fait rien si l'outil n'a pas été ouvert (js/modelisation.js).
+    if (sousSectionActive === 'labo-animation' && idSousSection !== 'labo-animation') {
         if (typeof window.modelisation !== 'undefined') {
             window.modelisation.nettoyer();
         }

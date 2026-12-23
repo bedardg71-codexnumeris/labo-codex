@@ -54,7 +54,8 @@ describe('#915 lot 1 — le septième sous-onglet du Labo', () => {
     it('config.js : « Suivi longitudinal », id longitudinal, DERNIÈRE entrée de la section labo, après bilan', () => {
         const labo = tranche(lire('js/config.js'), "'labo': [", "'aide': [");
         const ids = Array.from(labo.matchAll(/id: '([a-z-]+)'/g)).map((m) => m[1]);
-        expect(ids).toEqual(['accompagnement', 'modelisation', 'comparateur', 'rythme', 'etudes', 'bilan', 'longitudinal']);
+        // ↻ 23 déc. 2026 (#1237) : « Animation » à la place de « Modélisation », « Rythme » parti dans Évaluation ; six entrées.
+        expect(ids).toEqual(['accompagnement', 'animation', 'comparateur', 'etudes', 'bilan', 'longitudinal']);
         expect(labo).toMatch(/id: 'longitudinal', label: 'Suivi longitudinal'/);
     });
 

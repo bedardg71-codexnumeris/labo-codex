@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 //
 // BREAK-TESTS (16 déc. 2026), arbre restauré après chacun : un appel `window.mesurerGeste?.('Élève ' + nom)` ajouté dans
 // js/accueil.js → (1) rouge ; l'appel de « Synthèse CSV exportée » retiré → (2) rouge ; une ligne de PAGES retirée
-// (suivi-animation) → (3) rouge ; « cibles » retiré de PARCOURS → (4) rouge ; `fetch('/lc/e')` ajouté dans js/main.js → (5) rouge.
+// (suivi-animation, devenue labo-animation le 23 déc. 2026) → (3) rouge ; « cibles » retiré de PARCOURS → (4) rouge ; `fetch('/lc/e')` ajouté dans js/main.js → (5) rouge.
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const lire = (...p) => readFileSync(path.join(racine, ...p), 'utf8');
@@ -121,7 +121,7 @@ describe('3 · la table des pages suit l’application', () => {
             expect(section, m[1]).toBeTruthy();
             attendues.push('etendue|' + section + '|' + m[1]);
         }
-        expect(attendues.length).toBe(41);   // 40 sous-sections et l'accueil (22 déc. 2026 : +1, Conception › Skills IA)
+        expect(attendues.length).toBe(40);   // 39 sous-sections et l'accueil (22 déc. 2026 : +1, Conception › Skills IA ; 23 déc. 2026 : -1, Modélisation devient un outil de Labo › Animation)
         expect(cles.filter((c) => c.startsWith('etendue|')).sort()).toEqual(attendues.sort());
     });
 

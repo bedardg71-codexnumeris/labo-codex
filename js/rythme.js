@@ -1337,23 +1337,15 @@
         });
     });
 
-    // Rafraîchir quand on navigue vers l'onglet
-    document.addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-sous-section="rythme"]');
-        if (btn && btn.closest('[data-section="labo"]')) {
-            setTimeout(afficherRythme, 50);
-        }
-    });
-
-    // Rafraîchir aussi quand la sous-section devient visible
+    // Rafraîchir quand la sous-section devient visible (Évaluation › Rythme depuis le 23 déc. 2026 ; avant, dans Labo)
     var _observerRythme = new MutationObserver(function (mutations) {
         mutations.forEach(function (m) {
-            if (m.target.id === 'labo-rythme' && m.target.classList.contains('active')) {
+            if (m.target.id === 'evaluations-rythme' && m.target.classList.contains('active')) {
                 afficherRythme();
             }
         });
     });
-    var _cibleRythme = document.getElementById('labo-rythme');
+    var _cibleRythme = document.getElementById('evaluations-rythme');
     if (_cibleRythme) {
         _observerRythme.observe(_cibleRythme, { attributes: true, attributeFilter: ['class'] });
     }

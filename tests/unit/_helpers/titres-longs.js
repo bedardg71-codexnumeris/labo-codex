@@ -31,11 +31,11 @@ export const TITRES_LONGS = {
         liste: 'Liste des évaluations',
         annoter: 'Annoter et évaluer',
         exporter: 'Exporter les travaux',
+        rythme: 'Rythme de travail',   // 23 déc. 2026 : la page est passée de Labo à Évaluation
     },
     labo: {
         accompagnement: "Outils d'observation",
         comparateur: 'Exploration des pratiques',
-        rythme: 'Rythme de travail',
         bilan: 'Bilan réflexif',
     },
 };

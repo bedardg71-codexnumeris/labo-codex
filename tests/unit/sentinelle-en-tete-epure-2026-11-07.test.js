@@ -138,10 +138,12 @@ describe('en-tête épuré · navigation secondaire et bande pâle', () => {
         expect(labelsDe('calendrier')).toEqual(['Trimestre', 'Calendrier']);
         expect(labelsDe('conception')).toEqual(['Mon matériel', 'Alignement', 'Productions', 'Grilles', 'Échelles', 'Cartouches', 'Pratiques', 'Skills IA']);   // 22 déc. 2026 : « Skills IA », nom validé par Grégoire le 21 déc. à 22 h 29
         // 11 nov. 2026 : « Tableau de notation » après « Liste » (Grégoire, 7 h 33 ; le mot de la bascule, validé le 9 nov.).
-        expect(labelsDe('evaluations')).toEqual(['Préparer', 'Liste', 'Tableau de notation', 'Annoter', 'Exporter']);
+        // ↻ 23 déc. 2026 (décisions de Grégoire, 7 h 45 à 8 h 34) : « Rythme » passe de Labo à Évaluation, après « Exporter » ; « Animation »
+        // passe de Suivi à Labo, à la place de « Modélisation », qui devient un de ses outils.
+        expect(labelsDe('evaluations')).toEqual(['Préparer', 'Liste', 'Tableau de notation', 'Annoter', 'Exporter', 'Rythme']);
         // ↻ 2 déc. 2026 (orthopédagogie, lot 1 ; autorisation de Grégoire, 9 h 42, pour `js/config.js` ligne 80 seulement) : le libellé « Rencontres » devient « Orthopédagogie » ; l'identifiant `rencontres` ne change pas.
-        expect(labelsDe('suivi')).toEqual(['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Services d’aide', 'Animation']);
-        expect(labelsDe('labo')).toEqual(['Observation', 'Modélisation', 'Exploration', 'Rythme', 'Études', 'Bilan', 'Suivi longitudinal']);
+        expect(labelsDe('suivi')).toEqual(['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Services d’aide']);
+        expect(labelsDe('labo')).toEqual(['Observation', 'Animation', 'Exploration', 'Études', 'Bilan', 'Suivi longitudinal']);
         // le repli de bilan-reflexif.js (config.js en cache) dit le même mot
         expect(lire('js/bilan-reflexif.js')).toContain("_labo.push({ id: 'bilan', label: 'Bilan' });");
     });

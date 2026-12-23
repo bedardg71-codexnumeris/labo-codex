@@ -51,7 +51,8 @@ const codeJs = net(fichiersJs('js').map((f) => lire(f)).join('\n')
 
 // ↻ Verdict de relecture du 28 oct. 2026 (VERDICT-RELECTURE-2026-10-28-aide-lot-2c.md, retouche 1) : l'ordre est celui des
 // sous-onglets de js/config.js (« Préparer et importer », « Liste des évaluations »…), pas celui des `div` d'index.html.
-const EVALUATION = ['preparer-importer', 'liste-evaluations', 'annoter-evaluer', 'jetons-reprise', 'irrecevables', 'exporter-archiver'];
+// ↻ 23 déc. 2026 : `rythme`, neuve, après `exporter-archiver` (« Rythme » a quitté Labo pour devenir le dernier sous-onglet de l'Évaluation).
+const EVALUATION = ['preparer-importer', 'liste-evaluations', 'annoter-evaluer', 'jetons-reprise', 'irrecevables', 'exporter-archiver', 'rythme'];
 
 describe('#1152 lot 2c · l\'Évaluation', () => {
     it('l\'Évaluation a les entrées de la décision (§2), dans cet ordre ; `evaluer-productions` n\'existe plus nulle part', () => {

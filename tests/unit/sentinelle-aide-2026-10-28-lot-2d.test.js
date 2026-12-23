@@ -59,7 +59,8 @@ const aLEcran = (libelle) => pageHorsAide.includes(libelle) || sourceHorsAide.in
 // `grille-depistage` ; Exploration des pratiques : `pan` ; Bilan réflexif : `bilan-reflexif`). Codex et archives et la
 // Référence gardent leur ordre.
 const PARTIES = {
-    labo: ['labo', 'rai-solo', 'grille-depistage', 'pan', 'bilan-reflexif'],
+    // ↻ 23 déc. 2026 (#1237) : `tirage-sort` a suivi la page Animation, de l'Aide du Suivi à celle du Labo, à la place de l'onglet (après Observation).
+    labo: ['labo', 'rai-solo', 'grille-depistage', 'tirage-sort', 'pan', 'bilan-reflexif'],
     // ↻ #1152, lot 4 (29 oct. 2026) : `ce-qui-sort`, neuve, après `export-import` (consigne CONSIGNE-LOT-2026-10-28-aide-lot-4-les-trous.md, §1, trou 6).
     // ↻ 1.278 (16 déc. 2026) : `qui-est-responsable`, neuve, après `ce-qui-sort`.
     'codex-archives': ['codex', 'export-import', 'ce-qui-sort', 'qui-est-responsable', 'partage', 'collaboration'],
@@ -85,11 +86,11 @@ describe('#1152 lot 2d · la forme des trois parties', () => {
         // ↻ « L'en-tête épuré » (7 nov. 2026) : les onglets sont courts ; l'Aide nomme les pages par leur titre long, dans l'ordre des onglets.
         // ↻ Lot 3 « Les pages sans doublons » (7 nov. 2026) : l'Aide nomme les onglets par leur libellé court.
         const onglets = titresDesPagesDansLOrdre(lire('js', 'config.js'), 'labo').map(auxLibellesCourts);
-        expect(onglets).toHaveLength(7);
+        expect(onglets).toHaveLength(6);   // ↻ 23 déc. 2026 : Animation à la place de Modélisation, Rythme parti dans Évaluation
         const rangs = idsDe('labo').map((id) => texteDe(id).match(/Navigation : Labo → (.+?)(?:,|$| [A-ZÀ-Ý«])/))
             .filter(Boolean)
             .map((m) => onglets.findIndex((o) => m[1].startsWith(o)));
-        expect(rangs).toHaveLength(4);
+        expect(rangs).toHaveLength(5);     // ↻ 23 déc. 2026 : plus l'entrée de l'Animation
         expect(rangs).not.toContain(-1);
         expect(rangs).toEqual([...rangs].sort((x, y) => x - y));
     });
@@ -130,7 +131,8 @@ describe('#1152 lot 2d · la forme des trois parties', () => {
 });
 
 describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () => {
-    it('labo : les sept sous-onglets, dans l\'ordre de config.js ; « + Ouvrir » et ses formats ; la palette sans les codes', () => {
+    // ↻ 23 déc. 2026 (#1237) : six sous-onglets ; la phrase de la Modélisation est passée, mot pour mot, dans l'entrée de l'Animation (`tirage-sort`).
+    it('labo : les six sous-onglets, dans l\'ordre de config.js ; « + Ouvrir » et ses formats ; la palette sans les codes', () => {
         // ↻ « L'en-tête épuré » (7 nov. 2026) : les onglets sont courts ; l'Aide nomme les pages par leur titre long, dans l'ordre des onglets.
         // ↻ Lot 3 « Les pages sans doublons » (7 nov. 2026) : l'Aide nomme les onglets par leur libellé court.
         const onglets = titresDesPagesDansLOrdre(lire('js', 'config.js'), 'labo').map(auxLibellesCourts);
@@ -142,8 +144,10 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(mod).toMatch(/afficherCodes: false/);
         const t = texteDe('labo');
         // ↻ #1152, retouche du lot 5 (29 oct. 2026) : plans de travail/VERDICT-RELECTURE-2026-10-29-aide-lot-5.md.
-        expect(t).toContain('« + Ouvrir » charge un document de ton appareil (PDF, JPG, PNG ; HEIC selon le navigateur)');
-        expect(t).toContain('sans les codes d\'erreurs');
+        const animation = texteDe('tirage-sort');
+        expect(animation).toContain('« + Ouvrir » charge un document de ton appareil (PDF, JPG, PNG ; HEIC selon le navigateur)');
+        expect(animation).toContain('sans les codes d\'erreurs');
+        expect(t).not.toContain('+ Ouvrir');
         // Les Études : ce que leurs notes « i » ne disent pas, et aucune lecture causale.
         expect(lire('js', 'correlations-longitudinales.js')).toMatch(/var SEUIL_MIN_ETUDIANTS = 5;/);
         expect(lire('js', 'impact-jetons.js')).toMatch(/if \(donnees\.nbAvecJetons === 0\) \{\s*if \(carte\) carte\.style\.display = 'none';/);

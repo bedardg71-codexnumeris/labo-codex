@@ -46,8 +46,8 @@ test('#1039 · barre latérale, absent du jour écarté, reste demandé, chaque 
         const presences = obtenirDonneesSelonMode('presences') || [];
         presences.push({ da: absent.da, date: window.dateLocaleYMD(), periodesPresentes: 0, notes: '', coursId });
         sauvegarderDonneesSelonMode('presences', presences, { geste: 'banc #1039' });
-        afficherSection('suivi');
-        afficherSousSection('suivi-animation');
+        afficherSection('labo');
+        afficherSousSection('labo-animation');   // ↻ 23 déc. 2026 (#1237) : la page est dans Labo
         return { das: eleves.map((e) => e.da), absent: absent.da };
     });
     await page.waitForTimeout(600);
@@ -57,10 +57,12 @@ test('#1039 · barre latérale, absent du jour écarté, reste demandé, chaque 
     await expect(page.locator('#tirage-container')).toBeHidden();
     await expect(page.locator('#equipes-container')).toBeHidden();
 
-    await page.locator('#suivi-animation .sidebar-item[data-param="equipes"]').click();
+    // ↻ 23 déc. 2026 : la rangée de boutons du profil remplace la barre latérale ; le bouton plein porte `aria-current`.
+    await page.locator('#labo-animation .rangee-selection-section[data-param="equipes"]').click();
     await expect(page.locator('#equipes-container')).toBeVisible();
     await expect(page.locator('#questions-container')).toBeHidden();
-    await expect(page.locator('#suivi-animation .sidebar-item[data-param="equipes"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#labo-animation .rangee-selection-section[data-param="equipes"]')).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('#labo-animation .rangee-selection-section[aria-current="true"]')).toHaveCount(1);
 
     const presents = prep.das.length - 1;
     await expect(page.locator('.equipes-constat')).toContainText(`${presents} étudiant·es présent·es aujourd'hui ; 1 absence écartée d'après les présences.`);

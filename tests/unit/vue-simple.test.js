@@ -105,10 +105,12 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         accueil: [],
         conception: ['materiel:Mon matériel', 'carte:Alignement', 'productions:Productions', 'grille-criteres:Grilles', 'echelle-performance:Échelles', 'retroactions:Cartouches', 'pratiques-notation:Pratiques', 'skills-ia:Skills IA'],   // 22 déc. 2026 : « Skills IA », bibliothèque IA de la 1.284 (autorisation de Grégoire, 21 déc., 15 h 27)
         calendrier: ['trimestre:Trimestre', 'vue:Calendrier'],
-        suivi: ['groupe:Groupe', 'liste:Étudiant·es', 'saisie:Présences', 'profil:Profils', 'interventions:Interventions', 'rencontres:Services d’aide', 'animation:Animation'],   // ↻ 2 déc. 2026 : « Rencontres » devient « Orthopédagogie » (autorisation de Grégoire, 9 h 42)
+        suivi: ['groupe:Groupe', 'liste:Étudiant·es', 'saisie:Présences', 'profil:Profils', 'interventions:Interventions', 'rencontres:Services d’aide'],   // ↻ 2 déc. 2026 : « Rencontres » devient « Orthopédagogie » (autorisation de Grégoire, 9 h 42)
         // 11 nov. 2026 : « Tableau de notation » entre après « Liste » (Grégoire, 7 h 33 ; zone protégée ouverte par lui, 7 h 39).
-        evaluations: ['importer:Préparer', 'liste:Liste', 'tableau:Tableau de notation', 'annoter:Annoter', 'exporter:Exporter'],
-        labo: ['accompagnement:Observation', 'modelisation:Modélisation', 'comparateur:Exploration', 'rythme:Rythme', 'etudes:Études', 'bilan:Bilan', 'longitudinal:Suivi longitudinal'],
+        // 23 déc. 2026 (Grégoire, 7 h 45 à 8 h 34 ; zone protégée ouverte par lui pour ces déplacements) : « Rythme » passe de Labo à Évaluation,
+        // après « Exporter » ; « Animation » passe de Suivi à Labo, à la place de « Modélisation », devenue un de ses outils (#1237).
+        evaluations: ['importer:Préparer', 'liste:Liste', 'tableau:Tableau de notation', 'annoter:Annoter', 'exporter:Exporter', 'rythme:Rythme'],
+        labo: ['accompagnement:Observation', 'animation:Animation', 'comparateur:Exploration', 'etudes:Études', 'bilan:Bilan', 'longitudinal:Suivi longitudinal'],
         aide: ['commencer:Commencer', 'cadre:Cadre', 'conception:Conception', 'evaluation:Évaluation', 'suivi:Suivi', 'labo:Labo', 'codex-archives:Codex et archives', 'reference:Référence'],
         reglages: ['preferences:Préférences', 'donnees:Données', 'a-propos:À propos']
     };
@@ -138,8 +140,11 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         // Réempreinte de config.js le 22 déc. 2026 : le huitième sous-onglet de Conception, « Skills IA » (bibliothèque IA de
         // la 1.284 ; autorisation de Grégoire, 21 déc., 15 h 27, nom validé à 22 h 29, pour cet ajout seulement). Base
         // précédente : config e6562d51….
-        expect(empreinte('js/config.js')).toBe('691036c540aeed033f7ab17b98de828c935e58e12c3f1aee1d5b6f3b46fd476a');
-        expect(empreinte('js/navigation.js')).toBe('2a38d8c9812628ce480818fe1b550f86f4f3babc161afd9825a67e2bbc8bde36');
+        // Réempreintes le 23 déc. 2026 : « Animation » passe de Suivi à Labo, à la place de « Modélisation » (#1237), et « Rythme » de
+        // Labo à Évaluation (autorisation de Grégoire, 23 déc., 7 h 45, 7 h 48 et 8 h 01, pour ces déplacements seulement).
+        // Bases précédentes : config 691036c5…, navigation 2a38d8c9….
+        expect(empreinte('js/config.js')).toBe('29f4b35aa508c431a899c4a9eaf2e83948c942347e27420b590e5ae1cb187e77');
+        expect(empreinte('js/navigation.js')).toBe('1ae4fe65ac3395843c23cac504303ae3c38f41592ee7ff80e1c853668694f92d');
     });
 
     const decoder = (t) => t.replace(/&Eacute;/g, 'É').replace(/&eacute;/g, 'é');

@@ -90,10 +90,11 @@ const sansGrilleDe = async (page, da, pid) => (await copies(page)).find((e) => e
 
 // 11 nov. 2026 (Grégoire, 7 h 33) : il n'avait pas vu la bascule « Liste | Tableau de notation » en haut de la Liste.
 test.describe('Tableau de notation · sa sous-section (11 nov. 2026)', () => {
-    test('la sous-navigation d\'Évaluation a cinq entrées, « Tableau de notation » juste après « Liste », et l\'ouvre ; la Liste n\'a plus de bascule', async ({ page }) => {
+    // ↻ 23 déc. 2026 : « Rythme », venu de Labo, ferme la sous-navigation ; six entrées.
+    test('la sous-navigation d\'Évaluation a six entrées, « Tableau de notation » juste après « Liste », et l\'ouvre ; la Liste n\'a plus de bascule', async ({ page }) => {
         const erreurs = await monter(page, 'STD');   // entre par la sous-navigation
         const entrees = (await page.locator('#sous-navigation button[data-sous-onglet]').allTextContents()).map((t) => t.trim());
-        expect(entrees).toEqual(['Préparer', 'Liste', 'Tableau de notation', 'Annoter', 'Exporter']);
+        expect(entrees).toEqual(['Préparer', 'Liste', 'Tableau de notation', 'Annoter', 'Exporter', 'Rythme']);
         await expect(page.locator(SOUS_NAV_TABLEAU)).toHaveClass(/actif/);
         await expect(page.locator('#evaluations-tableau')).toBeVisible();
         await expect(page.locator('#tableau-notation-hote .tn-titre'), 'le focus va au titre de la vue').toBeFocused();

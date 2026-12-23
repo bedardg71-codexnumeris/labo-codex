@@ -41,7 +41,8 @@ describe('Aide — elle n\'annonce pas ce que le code ne fait pas', () => {
     // désormais la carte qui porte la Modélisation, et vérifie qu'elle la nomme.
     it('la Modélisation n\'est plus annoncée « en développement »', () => {
         expect(AIDE).not.toContain('accordeon-aide-modelisation');
-        const i = AIDE.indexOf('id="accordeon-aide-labo"');
+        // ↻ 23 déc. 2026 (#1237) : la Modélisation est un outil de l'Animation ; sa phrase est dans la carte de l'Animation.
+        const i = AIDE.indexOf('id="accordeon-aide-tirage-sort"');
         expect(i).toBeGreaterThan(-1);
         const carte = AIDE.slice(i, AIDE.indexOf('accordeon-aide-', i + 30));
         expect(carte).toContain('Modélisation');
