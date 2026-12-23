@@ -21420,6 +21420,17 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     box-shadow: none;
 }
 
+/* Le trait de stylo en cours (23 déc. 2026) : un canevas posé par js/travaux-annotation.js juste au-dessus de celui des
+   annotations, effacé au lever du stylet. Il ne reçoit aucun geste. */
+.travaux-canvas-trait-en-cours {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: transparent;
+    box-shadow: none;
+    pointer-events: none;
+}
+
 .travaux-placeholder {
     position: absolute;
     top: 50%;

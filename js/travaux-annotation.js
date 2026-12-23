@@ -44,6 +44,9 @@
     let annotationActive = false; // Mode annotation actif/inactif
     let enDessin = false;
     let traitEnCours = null;
+    let canvasVif = null;   // canevas du trait en cours (voir « TRAIT EN COURS »)
+    let ctxVif = null;
+    let zoneVif = null;     // zone du canevas du trait en cours a effacer au prochain dessin
     let annotationCourante = null; // L'annotation JSON complete
     let fichierId = null;
     let _figeDuRendu = null;   // lot T (1.279) : `tamponsFiges` de la copie affichée, posé par `reRendreAnnotations`
@@ -297,6 +300,10 @@
         selectionsMultiples = [];
         poigneeActive = null;
 
+        // Un trait en cours n'a plus de suite, et son canevas rend sa memoire.
+        traitEnCours = null;
+        libererCanvasVif();
+
         // Garder le canvas visible en lecture seule (annotations restent affichees)
         if (canvasAnnotation) {
             canvasAnnotation.style.pointerEvents = 'none';
@@ -384,12 +391,127 @@
      */
     function dimensionnerCanvasAnnotation(width, height) {
         if (!canvasAnnotation) return;
-        canvasAnnotation.width = width;
-        canvasAnnotation.height = height;
-        if (canvasSurligneur) {
-            canvasSurligneur.width = width;
-            canvasSurligneur.height = height;
+        // Des pixels entiers, comme le canevas du document (un canevas tronque sa taille) : les deux se superposent.
+        width = Math.trunc(width) || 0;
+        height = Math.trunc(height) || 0;
+        const finesse = calculerFinesse(width, height);
+        appliquerFinesse(canvasAnnotation, width, height, finesse);
+        if (canvasSurligneur) appliquerFinesse(canvasSurligneur, width, height, finesse);
+        // Le canevas du trait en cours suit s'il existe deja ; sinon il naitra au premier trait.
+        if (canvasVif && canvasVif.isConnected) preparerCanvasVif();
+    }
+
+    /* ===============================
+       FINESSE DE L'ECRAN (23 dec. 2026)
+       ===============================
+       Les canevas d'annotation avaient un pixel par pixel CSS : sur un ecran 2x (iPad), le trait etait dessine a la
+       moitie de la finesse de l'ecran, puis etire. Ils portent maintenant `finesse` pixels par pixel CSS, et leur
+       contexte est mis a l'echelle : TOUT le module continue de dessiner et de mesurer en pixels CSS, par
+       `largeurLogique()` et `hauteurLogique()`. ⛔ Ne plus lire la largeur du canevas lui-meme pour une mesure :
+       c'est celle de sa memoire, pas celle de la page affichee. */
+
+    // Plafond de pixels par canevas. Safari sur iPad refuse un canevas au-dela de 16,7 millions de pixels et borne la
+    // memoire totale des canevas de la page : a 8 millions (32 Mo), une page affichee a sa largeur garde la pleine
+    // finesse 2x, et une page tres agrandie descend vers 1x au lieu de faire tomber l'onglet.
+    const PIXELS_MAX_PAR_CANVAS = 8000000;
+    const finesses = new WeakMap(); // canevas -> { w, h, finesse, pxW, pxH }
+
+    function calculerFinesse(width, height) {
+        const ecran = Math.max(1, window.devicePixelRatio || 1);
+        const aire = width * height;
+        if (!(aire > 0)) return 1;
+        return Math.max(1, Math.min(ecran, Math.sqrt(PIXELS_MAX_PAR_CANVAS / aire)));
+    }
+
+    function appliquerFinesse(canvas, width, height, finesse) {
+        canvas.width = Math.round(width * finesse);
+        canvas.height = Math.round(height * finesse);
+        // La taille affichee reste celle de la page : sans elle, le canevas s'etalerait sur sa taille en memoire.
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        finesses.set(canvas, { w: width, h: height, finesse: finesse, pxW: canvas.width, pxH: canvas.height });
+        const ctx = canvas.getContext('2d');
+        if (ctx && width > 0 && height > 0) ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    }
+
+    /** L'etat de finesse d'un canevas, s'il a ete dimensionne ici et pas retaille ailleurs depuis. */
+    function finesseDe(canvas) {
+        const f = canvas && finesses.get(canvas);
+        return (f && f.pxW === canvas.width && f.pxH === canvas.height) ? f : null;
+    }
+
+    /** Largeur de la page affichee, en pixels CSS : l'unite de tout le dessin du module. */
+    function largeurLogique() {
+        if (!canvasAnnotation) return 0;
+        const f = finesseDe(canvasAnnotation);
+        return f ? f.w : canvasAnnotation.width;
+    }
+
+    function hauteurLogique() {
+        if (!canvasAnnotation) return 0;
+        const f = finesseDe(canvasAnnotation);
+        return f ? f.h : canvasAnnotation.height;
+    }
+
+    /* ===============================
+       TRAIT EN COURS (23 dec. 2026)
+       ===============================
+       Le trait lisse se redessine EN ENTIER a chaque mouvement (ses derniers points bougent tant que d'autres arrivent) :
+       il lui faut une surface qu'on peut effacer sans toucher aux annotations posees. C'est ce canevas, pose juste
+       au-dessus de celui des annotations. Au lever du stylet, le trait est dessine une fois sur le canevas des
+       annotations et celui-ci est efface. */
+
+    function preparerCanvasVif() {
+        if (!canvasAnnotation) return null;
+        if (!canvasVif || !canvasVif.isConnected || canvasVif.previousElementSibling !== canvasAnnotation) {
+            if (canvasVif) canvasVif.remove();
+            canvasVif = document.createElement('canvas');
+            canvasVif.className = 'travaux-canvas-trait-en-cours';
+            canvasVif.setAttribute('aria-hidden', 'true');
+            canvasAnnotation.insertAdjacentElement('afterend', canvasVif);
         }
+        const f = finesseDe(canvasAnnotation) || { w: canvasAnnotation.width, h: canvasAnnotation.height, finesse: 1 };
+        const g = finesseDe(canvasVif);
+        if (!g || g.w !== f.w || g.h !== f.h || g.finesse !== f.finesse) appliquerFinesse(canvasVif, f.w, f.h, f.finesse);
+        canvasVif.style.left = canvasAnnotation.offsetLeft + 'px';
+        canvasVif.style.top = canvasAnnotation.offsetTop + 'px';
+        ctxVif = canvasVif.getContext('2d');
+        return ctxVif;
+    }
+
+    /** Rend sa memoire au navigateur : le canevas du trait en cours ne sert que pendant qu'on annote. */
+    function libererCanvasVif() {
+        if (canvasVif) {
+            canvasVif.width = 0;
+            canvasVif.height = 0;
+            canvasVif.remove();
+        }
+        canvasVif = null;
+        ctxVif = null;
+        zoneVif = null;
+    }
+
+    function effacerTraitVif() {
+        if (ctxVif && zoneVif) ctxVif.clearRect(zoneVif.x, zoneVif.y, zoneVif.w, zoneVif.h);
+        zoneVif = null;
+    }
+
+    /** Redessine le trait en cours sur son canevas : seule la zone qu'il couvre est effacee. */
+    function dessinerTraitVif() {
+        if (!traitEnCours || !ctxVif) return;
+        effacerTraitVif();
+        dessinerTrait(traitEnCours, ctxVif);
+        const w = largeurLogique(), h = hauteurLogique();
+        let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+        for (const p of traitEnCours.points) {
+            if (p.x < x1) x1 = p.x;
+            if (p.y < y1) y1 = p.y;
+            if (p.x > x2) x2 = p.x;
+            if (p.y > y2) y2 = p.y;
+        }
+        const outil = _outils().OUTILS[traitEnCours.tool] || {};
+        const marge = _outils().calculerEpaisseurReelle((traitEnCours.lineWidth || 2) * (outil.facteurPression || 1)) + 4;
+        zoneVif = { x: x1 * w - marge, y: y1 * h - marge, w: (x2 - x1) * w + 2 * marge, h: (y2 - y1) * h + 2 * marge };
     }
 
     /* ===============================
@@ -508,8 +630,8 @@
         if (!estOutilDunToucher(outil)) return;
         avantPremiereAnnotation();
         const rect = canvasAnnotation.getBoundingClientRect();
-        const xNorm = (toucher.x - rect.left) / canvasAnnotation.width;
-        const yNorm = (toucher.y - rect.top) / canvasAnnotation.height;
+        const xNorm = (toucher.x - rect.left) / largeurLogique();
+        const yNorm = (toucher.y - rect.top) / hauteurLogique();
         // Le texte : la zone s'ouvre là où le doigt s'est posé (ou le texte touché s'ouvre en édition), comme au stylet.
         if (!poserTamponAuPoint(outil, xNorm, yNorm)) poseDunGeste(outil, xNorm, yNorm);
     }
@@ -578,7 +700,7 @@
        =============================== */
 
     function distanceEcran(a, b) {
-        return Math.hypot((a.x - b.x) * canvasAnnotation.width, (a.y - b.y) * canvasAnnotation.height);
+        return Math.hypot((a.x - b.x) * largeurLogique(), (a.y - b.y) * hauteurLogique());
     }
 
     function poserSommetPolygone(xNorm, yNorm) {
@@ -632,7 +754,7 @@
     function suivreApercuPolygone(e) {
         if (!polygoneEnCours || e.pointerType === 'touch') return false;
         const rect = canvasAnnotation.getBoundingClientRect();
-        polygoneEnCours.apercu = { x: (e.clientX - rect.left) / canvasAnnotation.width, y: (e.clientY - rect.top) / canvasAnnotation.height };
+        polygoneEnCours.apercu = { x: (e.clientX - rect.left) / largeurLogique(), y: (e.clientY - rect.top) / hauteurLogique() };
         reRendreAnnotations();
         return true;
     }
@@ -646,7 +768,7 @@
             mettreAJourBoutonsUndoRedo();
             return;
         }
-        const w = canvasAnnotation.width, h = canvasAnnotation.height;
+        const w = largeurLogique(), h = hauteurLogique();
         const ctx = ctxAnnotation;
         ctx.save();
         ctx.strokeStyle = p.color;
@@ -734,8 +856,8 @@
         const y = e.clientY - rect.top;
 
         // Coordonnees normalisees (0-1)
-        const xNorm = x / canvasAnnotation.width;
-        const yNorm = y / canvasAnnotation.height;
+        const xNorm = x / largeurLogique();
+        const yNorm = y / hauteurLogique();
 
         // Mode selection
         if (outil.type === 'selection') {
@@ -883,12 +1005,15 @@
             color: _outils().getCouleurActive(),
             lineWidth: _outils().getEpaisseurActive(),
             opacity: outil.opacite || 1.0,
+            // Largeur de la page affichee au moment du trace : marque le trait comme LISSE et ancre son lissage
+            // (voir `calculerTraceLisse`, js/travaux-outils.js). Les traits poses avant le 23 dec. 2026 ne l'ont pas.
+            largeurAuTrace: largeurLogique(),
             points: [{ x: xNorm, y: yNorm, pressure: pression }]
         };
 
-        // Commencer a dessiner
-        ctxAnnotation.beginPath();
-        ctxAnnotation.moveTo(x, y);
+        // Le point se voit des que le stylet touche la page.
+        preparerCanvasVif();
+        dessinerTraitVif();
     }
 
     /**
@@ -901,8 +1026,8 @@
         const rect = canvasAnnotation.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
-        const xNorm = x / canvasAnnotation.width;
-        const yNorm = y / canvasAnnotation.height;
+        const xNorm = x / largeurLogique();
+        const yNorm = y / hauteurLogique();
 
         // Mode selection : curseur contextuel meme sans drag
         if (outil.type === 'selection' && !enDessin) {
@@ -973,30 +1098,13 @@
         for (const ce of events) {
             const cx = ce.clientX - rect.left;
             const cy = ce.clientY - rect.top;
-            const cxNorm = cx / canvasAnnotation.width;
-            const cyNorm = cy / canvasAnnotation.height;
+            const cxNorm = cx / largeurLogique();
+            const cyNorm = cy / hauteurLogique();
             const pression = ce.pressure || 0.5;
 
             traitEnCours.points.push({ x: cxNorm, y: cyNorm, pressure: pression });
-
-            // Dessiner le segment (epaisseur ajustee a la resolution)
-            const epaisseurPression = _outils().calculerEpaisseurPression(pression, traitEnCours.tool, traitEnCours.lineWidth);
-            const epaisseur = _outils().calculerEpaisseurReelle(epaisseurPression);
-
-            ctxAnnotation.save();
-            ctxAnnotation.globalAlpha = outil.opacite || 1.0;
-            ctxAnnotation.globalCompositeOperation = outil.composite || 'source-over';
-            ctxAnnotation.strokeStyle = _outils().getCouleurActive();
-            ctxAnnotation.lineWidth = epaisseur;
-            const estSurlLive = (outil.id === 'surligneur');
-            ctxAnnotation.lineCap = estSurlLive ? 'butt' : 'round';
-            ctxAnnotation.lineJoin = estSurlLive ? 'bevel' : 'round';
-            ctxAnnotation.lineTo(cx, cy);
-            ctxAnnotation.stroke();
-            ctxAnnotation.beginPath();
-            ctxAnnotation.moveTo(cx, cy);
-            ctxAnnotation.restore();
         }
+        dessinerTraitVif();
     }
 
     /**
@@ -1096,12 +1204,16 @@
         }
 
         // Trait termine
-        if (traitEnCours && traitEnCours.points.length > 1) {
+        // Un seul point suffit : le point du i, pose sans bouger, est un trait (il etait jete avant le 23 dec. 2026).
+        if (traitEnCours && traitEnCours.points.length > 0) {
             const donneesPage = obtenirDonneesPage();
             donneesPage.strokes.push(traitEnCours);
             empilerUndo('ajout-trait', traitEnCours);
+            // Le trait passe de son canevas a celui des annotations : meme fonction, meme dessin.
+            dessinerTrait(traitEnCours, ctxAnnotation);
             planifierSauvegarde();
         }
+        effacerTraitVif();
 
         traitEnCours = null;
     }
@@ -1164,8 +1276,8 @@
         const outil = _outils().getOutilActif();
         if (outil.type !== 'selection') return;
         const rect = canvasAnnotation.getBoundingClientRect();
-        const xNorm = (e.clientX - rect.left) / canvasAnnotation.width;
-        const yNorm = (e.clientY - rect.top) / canvasAnnotation.height;
+        const xNorm = (e.clientX - rect.left) / largeurLogique();
+        const yNorm = (e.clientY - rect.top) / hauteurLogique();
         // Si on double-clique sur un sticker deja selectionne
         if (annotationSelectionnee && annotationSelectionnee.type === 'sticker') {
             const bbox = annotationSelectionnee.bbox;
@@ -1290,7 +1402,7 @@
             ? img.naturalHeight / img.naturalWidth
             : 1;
         // Convertir la hauteur normalisée en tenant compte du ratio canvas
-        const canvasRatio = canvasAnnotation.width / canvasAnnotation.height;
+        const canvasRatio = largeurLogique() / hauteurLogique();
         const stickerW = tailleBase;
         const stickerH = tailleBase * ratio * canvasRatio;
 
@@ -1323,8 +1435,8 @@
      * @param {number} yNorm - Y normalisé (0-1)
      */
     function poserTamponTexte(def, xNorm, yNorm) {
-        const w = canvasAnnotation.width;
-        const h = canvasAnnotation.height;
+        const w = largeurLogique();
+        const h = hauteurLogique();
         const outils = _outils();
         const scale = w / (outils && outils.RESOLUTION_REFERENCE ? outils.RESOLUTION_REFERENCE : 1000);
         // Taille de référence ~22px à la résolution de référence (lisible à l'export).
@@ -1413,8 +1525,8 @@
             return;
         }
 
-        const w = canvasAnnotation.width;
-        const h = canvasAnnotation.height;
+        const w = largeurLogique();
+        const h = hauteurLogique();
 
         const sx = sticker.x * w;
         const sy = sticker.y * h;
@@ -1430,8 +1542,10 @@
         if (tint) {
             // Canvas temporaire pour coloriser l'image noire
             var tmpCanvas = document.createElement('canvas');
-            tmpCanvas.width = Math.round(sw) || 1;
-            tmpCanvas.height = Math.round(sh) || 1;
+            // A la finesse du canevas : sans elle, un tampon teinte serait flou a cote des autres sur un ecran 2x.
+            const finesseTampon = (finesseDe(canvasAnnotation) || { finesse: 1 }).finesse;
+            tmpCanvas.width = Math.round(sw * finesseTampon) || 1;
+            tmpCanvas.height = Math.round(sh * finesseTampon) || 1;
             var tmpCtx = tmpCanvas.getContext('2d');
 
             // 1. Dessiner l'image (noir + alpha)
@@ -1462,8 +1576,8 @@
      * @param {Object} sticker - Données du sticker (texteTampon, x, y, width, height)
      */
     function dessinerTamponTexte(sticker) {
-        const w = canvasAnnotation.width;
-        const h = canvasAnnotation.height;
+        const w = largeurLogique();
+        const h = hauteurLogique();
         const outils = _outils();
         const scale = w / (outils && outils.RESOLUTION_REFERENCE ? outils.RESOLUTION_REFERENCE : 1000);
         const fontSize = 22 * scale;
@@ -1811,7 +1925,7 @@
         switch (type) {
             case 'stroke': {
                 let minX = 1, minY = 1, maxX = 0, maxY = 0;
-                const pad = (data.lineWidth || 2) / (canvasAnnotation?.width || 1000);
+                const pad = (data.lineWidth || 2) / (largeurLogique() || 1000);
                 for (const p of data.points) {
                     if (p.x < minX) minX = p.x;
                     if (p.y < minY) minY = p.y;
@@ -1835,8 +1949,8 @@
                 return { x1: sx1, y1: sy1, x2: sx2, y2: sy2 };
             }
             case 'text': {
-                const w = canvasAnnotation?.width || 1000;
-                const h = canvasAnnotation?.height || 1000;
+                const w = largeurLogique() || 1000;
+                const h = hauteurLogique() || 1000;
                 const outils = _outils();
                 const scaleT = w / (outils ? outils.RESOLUTION_REFERENCE : 1000);
                 const fontSize = (data.fontSize || 14) * scaleT;
@@ -2004,7 +2118,7 @@
      * @returns {string|null} 'nw' | 'ne' | 'sw' | 'se' | null
      */
     function detecterPoignee(xNorm, yNorm, bbox, sel) {
-        const taille = 12 / (canvasAnnotation?.width || 1000); // 12px en normalise
+        const taille = 12 / (largeurLogique() || 1000); // 12px en normalise
 
         // Fleche/ligne : poignees directes sur les extremites + point de controle
         if (sel && sel.type === 'shape' && estLigneAPoignees(sel.data)) {
@@ -2048,8 +2162,8 @@
     function dessinerSelection() {
         if (selectionsMultiples.length === 0 || !ctxAnnotation || !canvasAnnotation) return;
 
-        const w = canvasAnnotation.width;
-        const h = canvasAnnotation.height;
+        const w = largeurLogique();
+        const h = hauteurLogique();
 
         ctxAnnotation.save();
 
@@ -2181,8 +2295,8 @@
      */
     function dessinerMarquee(rect) {
         if (!ctxAnnotation || !canvasAnnotation) return;
-        const w = canvasAnnotation.width;
-        const h = canvasAnnotation.height;
+        const w = largeurLogique();
+        const h = hauteurLogique();
         const x = Math.min(rect.x1, rect.x2) * w;
         const y = Math.min(rect.y1, rect.y2) * h;
         const rw = Math.abs(rect.x2 - rect.x1) * w;
@@ -2743,8 +2857,8 @@
     function reRendreAnnotations() {
         if (!ctxAnnotation || !canvasAnnotation) return;
 
-        const w = canvasAnnotation.width;
-        const h = canvasAnnotation.height;
+        const w = largeurLogique();
+        const h = hauteurLogique();
 
         // Effacer le canvas annotation
         ctxAnnotation.clearRect(0, 0, w, h);
@@ -2803,12 +2917,14 @@
      * @param {Object} trait - Donnees du trait
      */
     function dessinerTrait(trait, ctx) {
-        if (!trait.points || trait.points.length < 2) return;
+        if (!trait.points || !trait.points.length) return;
         if (!_outils()) return; // Module pas encore charge
+        const lisse = _outils().traitEstLisse(trait);
+        if (!lisse && trait.points.length < 2) return;
         ctx = ctx || ctxAnnotation;
 
-        const w = canvasAnnotation.width;
-        const h = canvasAnnotation.height;
+        const w = largeurLogique();
+        const h = hauteurLogique();
         const outils = _outils();
         const dims = (typeof travauxVisionneuse !== 'undefined' && travauxVisionneuse.getDimensionsOriginales)
             ? travauxVisionneuse.getDimensionsOriginales() : null;
@@ -2818,6 +2934,15 @@
         ctx.save();
         ctx.globalAlpha = trait.opacity || 1.0;
         ctx.strokeStyle = trait.color;
+        // Lisse : courbe et point sans mouvement, le dessin partage avec l'export (js/travaux-outils.js).
+        if (lisse) outils.dessinerTraitLisse(ctx, trait, w, h, ratioResolution);
+        else dessinerTraitEnSegments(ctx, trait, w, h, ratioResolution);
+        ctx.restore();
+    }
+
+    /** Le dessin des traits poses avant le 23 dec. 2026 : un segment droit d'un point au suivant. */
+    function dessinerTraitEnSegments(ctx, trait, w, h, ratioResolution) {
+        const outils = _outils();
         const estSurl = (trait.tool === 'surligneur');
         ctx.lineCap = estSurl ? 'butt' : 'round';
         ctx.lineJoin = estSurl ? 'bevel' : 'round';
@@ -2835,8 +2960,6 @@
             ctx.beginPath();
             ctx.moveTo(p.x * w, p.y * h);
         }
-
-        ctx.restore();
     }
 
     /**
@@ -2846,8 +2969,8 @@
     function dessinerForme(forme, ctx) {
         if (!_outils()) return; // Module pas encore charge
         ctx = ctx || ctxAnnotation;
-        const w = canvasAnnotation.width;
-        const h = canvasAnnotation.height;
+        const w = largeurLogique();
+        const h = hauteurLogique();
         const outils = _outils();
         const dims = (typeof travauxVisionneuse !== 'undefined' && travauxVisionneuse.getDimensionsOriginales)
             ? travauxVisionneuse.getDimensionsOriginales() : null;
@@ -2995,8 +3118,8 @@
     function dessinerFleche(ctx, x1, y1, x2, y2, forme) {
         const headLen = Math.max(12, ctx.lineWidth * 5);
         const headAngle = Math.PI / 8;
-        const w = canvasAnnotation ? canvasAnnotation.width : 1;
-        const h = canvasAnnotation ? canvasAnnotation.height : 1;
+        const w = (largeurLogique() || 1);
+        const h = (hauteurLogique() || 1);
         const pointes = normaliserPointes(forme || {});
         const pointeDebut = pointes === 'debut' || pointes === 'double';
         const pointeFin = pointes === 'fin' || pointes === 'double';
@@ -3145,8 +3268,8 @@
     }
 
     function dessinerTexte(texte) {
-        const w = canvasAnnotation.width;
-        const h = canvasAnnotation.height;
+        const w = largeurLogique();
+        const h = hauteurLogique();
         const outils = _outils();
         const scale = w / (outils ? outils.RESOLUTION_REFERENCE : 1000);
         const fontSize = (texte.fontSize || 14) * scale;

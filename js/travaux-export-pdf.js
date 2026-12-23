@@ -439,7 +439,9 @@
      * Dessine un trait
      */
     function dessinerTrait(ctx, w, h, trait, scale) {
-        if (!trait.points || trait.points.length < 2) return;
+        if (!trait.points || !trait.points.length) return;
+        const lisse = travauxOutils.traitEstLisse(trait);
+        if (!lisse && trait.points.length < 2) return;
 
         const outil = travauxOutils.OUTILS[trait.tool] || travauxOutils.OUTILS.stylo;
         const ratioResolution = w / travauxOutils.RESOLUTION_REFERENCE;
@@ -448,6 +450,12 @@
         ctx.globalAlpha = trait.opacity || 1.0;
         ctx.globalCompositeOperation = outil.composite || 'source-over';
         ctx.strokeStyle = trait.color;
+        if (lisse) {
+            // Le meme dessin que l'ecran (23 dec. 2026) : courbe lissee, point sans mouvement compris.
+            travauxOutils.dessinerTraitLisse(ctx, trait, w, h, ratioResolution);
+            ctx.restore();
+            return;
+        }
         const estSurl = (trait.tool === 'surligneur');
         ctx.lineCap = estSurl ? 'butt' : 'round';
         ctx.lineJoin = estSurl ? 'bevel' : 'round';

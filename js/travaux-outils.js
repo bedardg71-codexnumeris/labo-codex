@@ -3029,6 +3029,137 @@
     }
 
     /* ===============================
+       TRAIT LISSE (23 dec. 2026)
+       =============================== */
+
+    // Les reglages du lissage, ceux de la page d'essai que Gregoire a retenue au Pencil le 23 dec. 2026. Les distances
+    // sont en pixels de la page TELLE QU'ELLE ETAIT AFFICHEE AU TRACE (`trait.largeurAuTrace`) : le meme trait donne la
+    // meme courbe a tout zoom et dans l'export.
+    const LISSAGE = {
+        ecartMin: 0.8,   // deux points plus proches que cela n'en font qu'un (tremble du capteur)
+        passes: 3,       // passes de moyenne ponderee sur les voisins ; les deux bouts ne bougent pas
+        pas: 1.5,        // longueur visee d'un segment de courbe, en pixels de la surface dessinee
+        rayonPoint: 0.65 // un point sans mouvement (le point du i) : rayon = epaisseur x 0,65
+    };
+
+    /**
+     * Dit si un trait se dessine lisse. Seuls les traits traces depuis le 23 dec. 2026 portent `largeurAuTrace` : les
+     * traits poses avant gardent leur dessin d'origine (segments droits), a l'ecran comme a l'export.
+     * @param {Object} trait
+     * @returns {boolean}
+     */
+    function traitEstLisse(trait) {
+        return !!trait && trait.largeurAuTrace > 0;
+    }
+
+    /**
+     * Calcule le dessin d'un trait lisse sur une surface de `w` x `h` pixels. Fonction pure : la meme pour le trait en
+     * cours, le redessin de l'ecran et l'export.
+     * Le lissage : les points trop rapproches sont fondus, puis chaque point (position et pression) prend trois fois la
+     * moyenne ponderee de ses voisins ; la courbe passe par les milieux (Bezier quadratiques), decoupee en petits
+     * segments dont l'epaisseur suit la pression.
+     * @param {Object} trait - { points: [{x, y, pressure}] en fractions de page, tool, lineWidth, largeurAuTrace }
+     * @param {number} w - Largeur de la surface, en pixels
+     * @param {number} h - Hauteur de la surface, en pixels
+     * @returns {{point: ({x:number, y:number, rayon:number}|null), segments: Array<{x1:number, y1:number, x2:number, y2:number, epaisseur:number}>}}
+     *          `epaisseur` et `rayon` sont LOGIQUES (a multiplier par le ratio de resolution de l'appelant).
+     */
+    function calculerTraceLisse(trait, w, h) {
+        if (!trait || !trait.points || !trait.points.length || !(w > 0) || !(h > 0)) return { point: null, segments: [] };
+        const ref = trait.largeurAuTrace > 0 ? trait.largeurAuTrace : w;
+        const versRefY = ref * h / w;        // la page garde ses proportions
+        const versSurface = w / ref;         // pixels au trace -> pixels de la surface
+        const large = (pression) => calculerEpaisseurPression(pression, trait.tool, trait.lineWidth);
+        const P = trait.points.map((p) => ({ x: p.x * ref, y: p.y * versRefY, p: p.pressure > 0 ? p.pressure : 0 }));
+        const q = fondrePointsRapproches(P);
+
+        // Un point sans mouvement : le point du i.
+        if (P.length < 2 || q.length < 2) {
+            return {
+                point: { x: P[0].x * versSurface, y: P[0].y * versSurface, rayon: large(P[0].p) * LISSAGE.rayonPoint },
+                segments: []
+            };
+        }
+        return { point: null, segments: courbeParLesMilieux(adoucirPoints(q), versSurface, large) };
+    }
+
+    /** Fond les points plus proches que `LISSAGE.ecartMin` ; le dernier point du trait est toujours garde. */
+    function fondrePointsRapproches(P) {
+        const q = [P[0]];
+        for (const p of P) {
+            const d = q[q.length - 1];
+            if (Math.hypot(p.x - d.x, p.y - d.y) > LISSAGE.ecartMin) q.push(p);
+        }
+        if (q[q.length - 1] !== P[P.length - 1]) q.push(P[P.length - 1]);
+        return q;
+    }
+
+    /** Moyenne ponderee des voisins (position et pression), `LISSAGE.passes` fois ; les deux bouts ne bougent pas. */
+    function adoucirPoints(q) {
+        for (let n = 0; n < LISSAGE.passes; n++) {
+            q = q.map((p, i) => {
+                const a = q[i - 1], b = q[i + 1];
+                return (a && b) ? { x: (a.x + 2 * p.x + b.x) / 4, y: (a.y + 2 * p.y + b.y) / 4, p: (a.p + p.p + b.p) / 3 } : p;
+            });
+        }
+        return q;
+    }
+
+    /** La courbe : des Bezier quadratiques de milieu en milieu, decoupees en segments dont l'epaisseur suit la pression. */
+    function courbeParLesMilieux(q, versSurface, large) {
+        const segments = [];
+        let ax = q[0].x * versSurface, ay = q[0].y * versSurface, ae = large(q[0].p);
+        const segment = (x, y, e) => {
+            segments.push({ x1: ax, y1: ay, x2: x, y2: y, epaisseur: (ae + e) / 2 });
+            ax = x; ay = y; ae = e;
+        };
+        for (let i = 1; i < q.length - 1; i++) {
+            const dx = ax, dy = ay, e0 = ae;
+            const kx = q[i].x * versSurface, ky = q[i].y * versSurface;
+            const ex = (q[i].x + q[i + 1].x) / 2 * versSurface, ey = (q[i].y + q[i + 1].y) / 2 * versSurface;
+            const e1 = large((q[i].p + q[i + 1].p) / 2);
+            const n = Math.max(2, Math.ceil(Math.hypot(ex - dx, ey - dy) / LISSAGE.pas));
+            for (let s = 1; s <= n; s++) {
+                const u = s / n, v = 1 - u;
+                segment(v * v * dx + 2 * u * v * kx + u * u * ex, v * v * dy + 2 * u * v * ky + u * u * ey, e0 + (e1 - e0) * u);
+            }
+        }
+        const z = q[q.length - 1];
+        segment(z.x * versSurface, z.y * versSurface, large(z.p));
+        return segments;
+    }
+
+    /**
+     * Dessine un trait lisse. Le contexte arrive regle par l'appelant (couleur, opacite, composition) ; la fonction pose
+     * les bouts ronds et l'epaisseur. Appelee par l'ecran (trait en cours et redessin) et par l'export : un seul dessin.
+     * @param {CanvasRenderingContext2D} ctx
+     * @param {Object} trait
+     * @param {number} w - Largeur de la surface, dans les unites du contexte
+     * @param {number} h - Hauteur de la surface, dans les unites du contexte
+     * @param {number} ratioResolution - Facteur de l'appelant entre epaisseur logique et unites du contexte
+     */
+    function dessinerTraitLisse(ctx, trait, w, h, ratioResolution) {
+        const trace = calculerTraceLisse(trait, w, h);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (trace.point) {
+            const rayonMin = w / (trait.largeurAuTrace > 0 ? trait.largeurAuTrace : w); // un pixel au trace
+            ctx.fillStyle = ctx.strokeStyle;
+            ctx.beginPath();
+            ctx.arc(trace.point.x, trace.point.y, Math.max(rayonMin, trace.point.rayon * ratioResolution), 0, Math.PI * 2);
+            ctx.fill();
+            return;
+        }
+        for (const s of trace.segments) {
+            ctx.lineWidth = s.epaisseur * ratioResolution;
+            ctx.beginPath();
+            ctx.moveTo(s.x1, s.y1);
+            ctx.lineTo(s.x2, s.y2);
+            ctx.stroke();
+        }
+    }
+
+    /* ===============================
        EPAISSEUR RELATIVE A LA RESOLUTION
        =============================== */
 
@@ -5758,6 +5889,9 @@
         // Pression
         courbeDePresson: courbeDePresson,
         calculerEpaisseurPression: calculerEpaisseurPression,
+        traitEstLisse: traitEstLisse,
+        calculerTraceLisse: calculerTraceLisse,
+        dessinerTraitLisse: dessinerTraitLisse,
         // Resolution
         calculerEpaisseurReelle: calculerEpaisseurReelle,
         getEpaisseurReellePixels: getEpaisseurReellePixels,
