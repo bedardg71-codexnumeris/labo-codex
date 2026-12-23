@@ -2,6 +2,7 @@
 
 > **Pour Claude** : Ce fichier liste les **items ouverts** uniquement. L'historique complet des items livrés (313 items, fév-mai 2026) vit dans `BACKLOG-ARCHIVE.md`.
 >
+> **Dernier ID utilisé : #1380** (23 déc. 2026, `assemblage/1.287.0-2026-12-23` — #1380 : écrire sur le document dans la Modélisation)
 > **Dernier ID utilisé : #1379** (23 déc. 2026, `assemblage/1.287.0-2026-12-23` — #1379 : le mois des séances dans la vue des services, lot D de la 1.290 ; #1369 à #1374 restent libres)
 > **Dernier ID utilisé : #1378** (23 déc. 2026, `lot/navigation-1.287-animation-rythme` — #1378 : « Rythme » passe de Labo à Évaluation, demandé par Grégoire le 23 déc. à 7 h 48, codé sur la même branche avec #1237. ⚠ #1368 est pris par `docs/backlog-relecture-2026-12-23`, #1375 à #1377 par les trois branches du Stylo ; d'autres lots de la 1.287 se codent en même temps : si #1378 est pris ailleurs, renuméroter à l'assemblage)
 > **Dernier ID utilisé : #1377** (23 déc. 2026, `lot/mots-au-stylo-2026-12-23` — #1377 : les lettres écrites au Stylo gardées ensemble, un mot à la fois, décidé par Grégoire après essai au Pencil, visé 1.287 ; avant : #1376, 23 déc. 2026, `lot/trait-stylo-net-et-lisse-2026-12-23` — #1376 : le trait du Stylo net et lissé, demandé par Grégoire après essai au Pencil, visé 1.287 ; avant : #1375, 23 déc. 2026, `correctif/epaisseur-trait-stylo-2026-12-23` — #1375 : un trait de stylo posé change d'épaisseur selon l'outil et l'épaisseur choisis ensuite, vécu par Grégoire, corrigé sur la branche. Mesuré sur les branches du jour : #1366 et #1367 pris par `assemblage/1.286.0-2026-12-23`, #1368 par `docs/backlog-relecture-2026-12-23` ; #1369 à #1374 LAISSÉS LIBRES pour les lots des versions 1.287 à 1.291, codés en parallèle.)
@@ -153,6 +154,10 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 ---
 
 ## A faire
+
+### #1380 · Dans la Modélisation, on ne pouvait pas écrire sur le document, 23 décembre 2026 (trouvé à l'assemblage de la 1.287.0)
+
+- [x] **#1380 – Dans la Modélisation, la zone d'annotation était sous le document, pas dessus.** ✅ **CODÉ (1.287.0, assemblage du 23 déc. 2026)**, accord de Grégoire sur la carte (14 h 57, « Oui, dans la 1.287.0 »). Non vécu : mesuré en croisant le Stylo (#1376) et le déplacement de la Modélisation (#1237) ; rouge aussi sur la 1.286.0. **Cause** : les règles qui superposent les canevas (`styles.css`) ne visaient que les identifiants d'Annoter. **Correctif** : `#model-canvas-surligneur` et `#model-canvas-annotation` y entrent. Rien n'est réécrit dans les données. **Banc** : `tests/integration/modelisation-annoter-le-document-1380.spec.js`, rouge avant, vert après (Chromium et WebKit Linux). Vrai Safari et Pencil : pas vus.
 
 ### #1379 · Le mois des séances dans la vue des services, 23 décembre 2026 (demandé par Grégoire ; visé 1.290, inscrit sans code)
 

@@ -21470,7 +21470,9 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     background: var(--surface-carte, var(--surface-carte));
 }
 
-#travaux-canvas-surligneur {
+/* `#model-canvas-*` : les mêmes canevas dans la Modélisation (#1380) ; sans eux, ils tombaient sous le document. */
+#travaux-canvas-surligneur,
+#model-canvas-surligneur {
     position: absolute;
     top: 0;
     left: 0;
@@ -21479,7 +21481,8 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     mix-blend-mode: multiply;
 }
 
-#travaux-canvas-annotation {
+#travaux-canvas-annotation,
+#model-canvas-annotation {
     position: absolute;
     top: 0;
     left: 0;

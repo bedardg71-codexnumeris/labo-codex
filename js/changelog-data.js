@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.287 (23 déc. 2026 : demandes n° 214 à 222, réunies à l'assemblage du 23 déc., Toronto)
-            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.287.0 », à valider par Grégoire.
+            // Titre et lignes proposés par le fil « Assembler la version 1.287.0 », validés par Grégoire le 23 déc. 2026 à 14 h 46 (Toronto).
             version: '1.287',
             couleur: 'vert',
             titre: 'Suivre un objectif d’une production à l’autre',
