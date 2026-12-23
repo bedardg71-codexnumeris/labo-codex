@@ -106,6 +106,28 @@ function avecLesTroisEnDefi(bulles) {
     return r.bulles;
 }
 
+/**
+ * LE 23 DÉC. 2026 (1.287, lot B : #1259 étape 4 et #1261 ; plans de travail/RAPPORT-2026-12-23-ecrans-et-bilan-lot-B.md) :
+ * dans la démo, la rigueur et la plausibilité sont reliées à un objectif, que la fiche offre à leur place ; le bilan
+ * compare aussi l'assiduité, la complétion et l'écart avec le reste du groupe. Textes PROPOSÉS, à valider par Grégoire.
+ * Chaque retouche doit trouver sa ligne, une fois.
+ */
+const LOT_B_MODELE = [
+    { avant: "« Critères ciblés » : la fiche cochait les trois critères en défi ; l'exemple ne garde que la rigueur.",
+      apres: "« Critères et objectifs ciblés » : la fiche cochait tout ce qui est en défi ; l'exemple ne garde que l'objectif « Mettre en œuvre une posture analytique », celui que la rigueur et la plausibilité évaluent." },
+    { avant: 'Pour chaque critère ciblé, il compare ses résultats avant et après.',
+      apres: "Pour chaque critère ou objectif ciblé, puis pour l'assiduité et la complétion, il compare ses résultats avant et après, et son écart avec le reste du groupe." }
+];
+const LOT_B_PRATIQUE = [
+    { avant: 'pour chaque critère ciblé, les résultats avant et après, puis « Objectif atteint ? » et « Suite envisagée ».',
+      apres: "pour chaque critère ou objectif ciblé, puis pour l'assiduité et la complétion, les résultats avant et après et l'écart avec le reste du groupe ; ensuite, « Objectif atteint ? » et « Suite envisagée »." }
+];
+function avecLeLotB(bulles, retouches) {
+    const r = appliquerRetouches(bulles, retouches);
+    expect(r.faites, 'chaque retouche du 23 déc. (lot B de la 1.287) a trouvé sa ligne').toEqual(retouches.map(() => 1));
+    return r.bulles;
+}
+
 /** Ce que le code dit d'une bulle, dans la forme de la consigne. */
 function vuDuCode(b, k) {
     return {
@@ -129,7 +151,8 @@ function vuDeLaConsigne(c) {
 }
 
 describe.each(TEMPS)('§ %s · « %s » (%s), bulle par bulle', (repere, cle, nom, total) => {
-    const consigne = avecLaSuiteDuBilan(avecTerminee(repere === '3.1' ? avecLesTroisEnDefi(retouchees(bullesDu(repere))) : sansLaCase(bullesDu(repere))));
+    const consigne = avecLeLotB(avecLaSuiteDuBilan(avecTerminee(repere === '3.1' ? avecLesTroisEnDefi(retouchees(bullesDu(repere))) : sansLaCase(bullesDu(repere)))),
+        repere === '3.1' ? LOT_B_MODELE : LOT_B_PRATIQUE);
     const code = P.textes[cle];
 
     it(`${total} bulles, numérotées « n sur ${total} », de part et d'autre`, () => {

@@ -10235,6 +10235,73 @@ body.mode-clair .bloc-rlo-separateur {
     margin-top: 0;
 }
 
+/* #1261 et #1259 (lot B de la 1.287) : le tableau du bilan d'une intervention. Il défile dans son cadre, jamais la
+   page (iPad en portrait, 820 px). */
+.bi-defilement {
+    overflow-x: auto;
+    margin-bottom: 10px;
+}
+
+.bilan-intervention {
+    width: 100%;
+    font-size: 0.9rem;
+}
+
+.bilan-intervention th,
+.bilan-intervention td {
+    padding: 6px 10px;
+    vertical-align: top;
+}
+
+.bilan-intervention th[scope="row"] {
+    font-weight: 500;
+    text-align: left;
+}
+
+.bilan-intervention .bi-centre {
+    text-align: center;
+}
+
+.bilan-intervention .bi-detail {
+    display: block;
+    color: var(--texte-secondaire);
+    font-size: 0.78rem;
+    font-weight: 400;
+}
+
+.bilan-intervention .bi-hausse {
+    color: var(--vert-succes);
+    font-weight: 600;
+}
+
+.bilan-intervention .bi-baisse {
+    color: var(--orange-attention, #e8a838);
+    font-weight: 600;
+}
+
+.bilan-intervention .bi-neutre {
+    color: var(--gris-moyen);
+    font-weight: 600;
+}
+
+.bi-note {
+    color: var(--texte-secondaire);
+    font-size: 0.85rem;
+    margin: 0 0 6px;
+}
+
+/* #1259, étape 4 : la case d'un objectif ciblé s'aligne en haut (son libellé peut tenir sur deux lignes). */
+.objectif-cible-cb {
+    flex: none;
+}
+
+/* #1259, étape 4 : sous un objectif ciblé, les critères qui le nourrissent. */
+.cible-objectif-criteres {
+    display: block;
+    color: var(--texte-secondaire);
+    font-size: 0.8rem;
+}
+
 .intervention-grid-2-1-1 {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr;
@@ -32208,6 +32275,20 @@ body.mode-clair {
 
 /* « Apporter mon matériel », lot 3b1 (17 oct.) : ce que l'assistant a écrit dans un critère, en lecture
    (grilles.js, rendreAttenduCritere). Ouvert, pas d'accordéon : Grégoire, 11 sept. */
+/* #1259, étape 3 (lot B de la 1.287) : « Évalue l'objectif », le pli sous chaque critère (js/grille-objectifs.js).
+   Un filet au-dessus, comme `.grille-attendu` ; pas de cadre (pages-sans-emboitement). Variables seulement. */
+#listeCriteres .go-objectifs { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--bordure-claire); font-size: 0.85rem; }
+#listeCriteres .go-objectifs > summary { cursor: pointer; min-height: 32px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+#listeCriteres .go-titre { font-weight: 600; color: var(--texte-secondaire); }
+#listeCriteres .go-resume { color: var(--texte-principal); overflow-wrap: anywhere; }
+#listeCriteres .go-aide, #listeCriteres .go-rompu { margin: 8px 0; color: var(--texte-secondaire); line-height: 1.45; }
+#listeCriteres .go-rompu { padding-left: 10px; border-left: 2px solid var(--alerte-bordure-attention); color: var(--texte-principal); }
+#listeCriteres .go-groupe { margin: 10px 0 0; }
+#listeCriteres .go-groupe-titre { margin: 0 0 4px; font-weight: 600; color: var(--texte-secondaire); }
+#listeCriteres .go-choix { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; min-height: 32px; cursor: pointer; }
+#listeCriteres .go-choix input { width: auto; margin: 3px 0 0; flex: none; }
+#listeCriteres .go-etiquette { overflow-wrap: anywhere; }
+#listeCriteres .go-type { color: var(--texte-secondaire); font-size: 0.78rem; white-space: nowrap; }
 #listeCriteres .grille-attendu { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--bordure-claire); display: flex; flex-direction: column; gap: 8px; }
 #listeCriteres .grille-attendu-titre { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--texte-secondaire); }
 #listeCriteres .grille-attendu-niveaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }

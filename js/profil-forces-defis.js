@@ -31,6 +31,10 @@
         sansRepere: 'Sans repère',
         listeVide: 'Rien ici pour l’instant.',
         colCritere: 'Critère',
+        // #1259, lot B (1.287) : mots PROPOSÉS, à valider (rapport du lot B).
+        colCritereOuObjectif: 'Critère ou objectif',
+        nourri: (nom, niveau) => `${nom} : ${niveau}`,
+        nourrisAria: 'Critères qui évaluent cet objectif',
         colCible: 'Cible',
         colDernierNiveau: 'Dernier niveau',
         colNiveauRetenu: 'Niveau retenu',
@@ -65,12 +69,25 @@
         return (T && typeof T.dateLisible === 'function') ? T.dateLisible(iso) : String(iso);
     }
 
+    /**
+     * #1259, étape 4 — sous un objectif, les critères qui l'ont nourri, chacun à son dernier niveau lu. '' sans critère.
+     * @param {Array<{nom:string, niveau:{nom:string}}>} criteres - `objet.criteres` d'un objectif (objet-suivi.js)
+     */
+    function criteresNourrisHTML(criteres) {
+        const lus = (Array.isArray(criteres) ? criteres : []).filter(c => c && c.nom);
+        if (lus.length === 0) return '';
+        return `<ul class="os-nourris" aria-label="${esc(MOTS.nourrisAria)}">`
+            + lus.map(c => `<li>${esc(MOTS.nourri(c.nom, (c.niveau && c.niveau.nom) || '—'))}</li>`).join('') + '</ul>';
+    }
+
     function _nomHTML(o) {
-        return esc(o.nom) + (o.horsDepistage ? ` <span class="os-hors-depistage">(${esc(MOTS.horsDepistage)})</span>` : '');
+        return esc(o.nom) + (o.horsDepistage ? ` <span class="os-hors-depistage">(${esc(MOTS.horsDepistage)})</span>` : '')
+            + (o.objectif ? criteresNourrisHTML(o.criteres) : '');
     }
 
     function _tableauHTML(objets, enCibles, sansRepere) {
-        const entete = `<tr><th scope="col">${esc(enCibles ? MOTS.colCible : MOTS.colCritere)}</th>`
+        const avecObjectif = !enCibles && objets.some(o => o && o.objectif);
+        const entete = `<tr><th scope="col">${esc(enCibles ? MOTS.colCible : (avecObjectif ? MOTS.colCritereOuObjectif : MOTS.colCritere))}</th>`
             + `<th scope="col">${esc(sansRepere ? MOTS.colRaison : (enCibles ? MOTS.colNiveauRetenu : MOTS.colDernierNiveau))}</th>`
             + `<th scope="col">${esc(MOTS.colDerniereTrace)}</th><th scope="col">${esc(MOTS.colTraces)}</th></tr>`;
         const corps = objets.map(o => {
@@ -121,5 +138,5 @@
         return htmlDeLaLecture(lecture);
     }
 
-    window.ProfilForcesDefis = { MOTS, html, htmlDeLaLecture };
+    window.ProfilForcesDefis = { MOTS, html, htmlDeLaLecture, criteresNourrisHTML };
 })();

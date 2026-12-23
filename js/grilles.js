@@ -3392,6 +3392,8 @@ function afficherCriteresTemp() {
         return;
     }
 
+    // #1259, étape 3 (1.287) : « Évalue l'objectif », sous chaque critère (js/grille-objectifs.js). Lu une fois par rendu.
+    const ctxObjectifs = window.GrilleObjectifs ? window.GrilleObjectifs.contexte('temp', window.tempCriteres) : null;
     const html = window.tempCriteres.map((critere, index) => `
         <div class="item-liste" style="position: relative; padding: 15px; background: var(--surface-conteneur, #162c36); border: 1px solid var(--bordure-claire); border-radius: 6px; margin-bottom: 10px;">
             <div class="bloc-coin-outils">
@@ -3445,6 +3447,7 @@ function afficherCriteresTemp() {
                            data-on-change="modifierCritereTempHandler" data-critere-index="${index}" data-champ="description">
                 </div>
             </div>
+            ${window.GrilleObjectifs ? window.GrilleObjectifs.html(critere, index, ctxObjectifs) : ''}
             ${rendreCartesGabaritAlgo(critere, { mode: "temp", index: index, criteres: window.tempCriteres })}${rendreAttenduCritere(critere, { grilleId: 'temp', index: index, criteres: window.tempCriteres })}
         </div>
     `).join('');
@@ -5831,6 +5834,8 @@ function afficherCriteresGrille(grille) {
         return;
     }
 
+    // #1259, étape 3 (1.287) : « Évalue l'objectif », sous chaque critère (js/grille-objectifs.js). Lu une fois par rendu.
+    const ctxObjectifs = window.GrilleObjectifs ? window.GrilleObjectifs.contexte(grille.id, grille.criteres) : null;
     const html = grille.criteres.map((critere, index) => `
         <div class="item-liste" style="position: relative; padding: 15px; background: var(--surface-conteneur, #162c36); border: 1px solid var(--bordure-claire); border-radius: 6px; margin-bottom: 10px;">
             <div class="bloc-coin-outils">
@@ -5884,6 +5889,7 @@ function afficherCriteresGrille(grille) {
                            data-on-change="modifierCritereGrilleHandler" data-grille-id="${grille.id}" data-critere-index="${index}" data-champ="description">
                 </div>
             </div>
+            ${window.GrilleObjectifs ? window.GrilleObjectifs.html(critere, index, ctxObjectifs) : ''}
             ${rendreCartesGabaritAlgo(critere, { mode: "grille", index: index, grilleId: grille.id, criteres: grille.criteres })}${rendreAttenduCritere(critere, { grilleId: grille.id, index: index, criteres: grille.criteres })}
         </div>
     `).join('');
@@ -7496,6 +7502,11 @@ window.appliquerTypeGrilleAuxCriteresSansType = appliquerTypeGrilleAuxCriteresSa
 window.typeCritereParDefaut = typeCritereParDefaut;
 window.typeGrilleAffiche = typeGrilleAffiche;
 window.rendreCartesGabaritAlgo = rendreCartesGabaritAlgo;   // lot 4 — le gabarit algorithmique, pour les sentinelles
+// #1259, étape 3 (1.287) : le pli « Évalue l'objectif » (js/grille-objectifs.js) écrit le lien par les mêmes portes que
+// les autres champs d'un critère (écriture sérialisée #510, redessin de la cible, `temp` en création).
+window._modifierCritereCible = _modifierCritereCible;
+window._redessinerCible = _redessinerCible;
+window.obtenirGrilleParId = obtenirGrilleParId;
 window.afficherCriteresGrille = afficherCriteresGrille;       // lot 4 — l'écran d'édition, exécuté par les sentinelles (afficherCriteresTemp l'est déjà plus haut)
 window.niveauSOLOCritereNeuf = niveauSOLOCritereNeuf;         // #1117 — le défaut d'un critère neuf, éprouvé par sa sentinelle
 window.capturerPlisGabaritAlgo = capturerPlisGabaritAlgo;

@@ -2466,10 +2466,18 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
 function libelleCriteresMultiSurveilles(grille) {
     if (!grille || !Array.isArray(grille.criteres) || grille.criteres.length === 0) return '';
     var noms = criteresSuiviFondations(grille).map(function(c) { return c.nom; });
+    // #1259, lot B (1.287) : un critère qui a laissé toute sa place à un objectif n'est plus nommé ; l'objectif suivi
+    // comme fondation l'est à sa place. Sans aucun lien, la phrase est celle d'avant.
+    var suivis = typeof window.objectifsSuivisDuCours === 'function' ? window.objectifsSuivisDuCours() : { objectifs: [], remplaces: new Set() };
+    var avecObjectifs = suivis.objectifs.some(function(o) { return o.fondation; });
+    if (avecObjectifs || suivis.remplaces.size > 0) {
+        noms = noms.filter(function(nom) { return !suivis.remplaces.has(window.cleCritere(nom)); })
+            .concat(suivis.objectifs.filter(function(o) { return o.fondation; }).map(function(o) { return o.etiquette; }));
+    }
     if (!etiquettesSOLOLuesParDepistage()) {
         return 'Observation SOLO désactivée : tous les critères sont surveillés (' + echapperHtml(noms.join(', ')) + ').';
     }
-    if (noms.length > 0) return 'Critères multistructurels surveillés : ' + echapperHtml(noms.join(', '));
+    if (noms.length > 0) return (avecObjectifs ? 'Critères et objectifs multistructurels surveillés : ' : 'Critères multistructurels surveillés : ') + echapperHtml(noms.join(', '));
     return 'Aucun critère multistructurel dans la grille de dépistage : le suivi des fondations ne surveille rien.';
 }
 

@@ -207,6 +207,11 @@ export function completerSeuilsParDefaut(fauxWindow, cheminRelatifProjet) {
  * raison qui n'existe pas dans l'application. Les deux modules sont purs (ils ne posent que leur objet sur `window`).
  */
 export function poserObjetSuiviParDefaut(fauxWindow, cheminRelatifProjet) {
+    // #1261 (1.287, lot B) : `js/interventions.js` lit les règles du bilan par `window.BilanIntervention`
+    // (js/interventions-bilan.js), chargé avant lui par index.html. Le VRAI, pour la même raison : module pur.
+    if (/(^|\/)interventions\.js$/.test(String(cheminRelatifProjet)) && !fauxWindow.BilanIntervention) {
+        new Function('window', readFileSync(path.join(racineProjet, 'js/interventions-bilan.js'), 'utf8'))(fauxWindow);
+    }
     if (!String(cheminRelatifProjet).endsWith('profil-etudiant-calculs.js')) return;
     for (const [nom, fichier] of [['CriteresDuCours', 'js/pratiques/criteres-du-cours.js'], ['ObjectifsDesCriteres', 'js/pratiques/objectifs-des-criteres.js'], ['ObjetSuivi', 'js/pratiques/objet-suivi.js']]) {
         if (fauxWindow[nom]) continue;

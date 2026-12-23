@@ -202,7 +202,7 @@ function monter(store, opts = {}) {
    5 · INTERVENTIONS — js/interventions.js
    ============================================================================================= */
 describe('5 · Interventions — gestes et écritures', () => {
-    const MODULES_I = [{ chemin: 'js/interventions.js', internes: ['genererAffichageNotesIndividuelles'] }];   // ↻ lot E3 : `sauvegarderInterventions` retirée (écritures par le témoin)
+    const MODULES_I = ['js/interventions-bilan.js', { chemin: 'js/interventions.js', internes: ['genererAffichageNotesIndividuelles'] }];   // ↻ 1.287, lot B (#1261) : les règles du bilan, chargées avant   // ↻ lot E3 : `sauvegarderInterventions` retirée (écritures par le témoin)
     const ECHELLE_I = echelleAReperes();   // 30 oct. 2026 : le bilan se lit dans l'échelle des copies du groupe
     const GLOBAUX_I = {
         determinerNiveauRaiPedagogique: () => ({ niveau: 2, pattern: 'Stable', label: 'x' }), calculerTousLesIndices: () => ({ A: 100, C: 100, P: 80 }),

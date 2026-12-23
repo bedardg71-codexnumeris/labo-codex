@@ -64,7 +64,7 @@ describe('fiche 4 · C — les deux bulles du parcours 7', () => {
         const win = { addEventListener() {}, removeEventListener() {}, Assistance: { enregistrer() {} } };
         chargerScript('js/parcours-lire-ta-classe.js', { db: { getSync: (k, d) => d }, cle: (k) => k }, win);
         const lignes = (cle) => win.ParcoursLireTaClasse.textes[cle].flatMap((b) => b.lignes.concat(b.puis ? b.puis.lignes : [])).map((l) => l[1]);
-        expect(lignes('modele')).toContain('Tu choisis ensuite « Terminée » : le « Bilan post-intervention » apparaît. Pour chaque critère ciblé, il compare ses résultats avant et après.');
+        expect(lignes('modele')).toContain('Tu choisis ensuite « Terminée » : le « Bilan post-intervention » apparaît. Pour chaque critère ou objectif ciblé, puis pour l\'assiduité et la complétion, il compare ses résultats avant et après, et son écart avec le reste du groupe.');   // ↻ 1.287, lot B (#1261)
         expect(lignes('pratique')).toContain('Tu choisis ensuite « Terminée ».');
         expect(lignes('modele').concat(lignes('pratique')).join(' ')).not.toMatch(/[Cc]omplétée/);
     });

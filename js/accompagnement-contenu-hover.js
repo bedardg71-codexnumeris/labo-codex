@@ -672,7 +672,7 @@ const TOOLTIPS = {
     'interv-apercu-sous-groupe':
         'Agrégation des profils du sous-groupe : patterns d\'apprentissage, niveaux RàI et notes individuelles.',
     'interv-criteres-cibles':
-        'Critères de la grille de dépistage ciblés par l\'intervention. Précochés selon les défis communs du sous-groupe. Le compteur montre combien d\'étudiant·es sont en défi pour chaque critère.',
+        'Critères de la grille de dépistage et objectifs suivis que l\'intervention cible. Un critère relié à un objectif laisse sa place à cet objectif. Précochés selon les défis communs du sous-groupe. Le compteur montre combien d\'étudiant·es sont en défi pour chacun.',
     'interv-objectif-vise':
         'Objectif mesurable de l\'intervention. La suggestion est basée sur le critère ciblé le plus faible et le prochain seuil IDME atteignable.',
     'interv-niveaux-rai':
@@ -684,7 +684,7 @@ const TOOLTIPS = {
     'interv-presences-notes':
         'Coche les présent·es et documente tes observations individuelles. Le badge indique le niveau RàI.',
     'interv-bilan':
-        'Bilan post-intervention. Comparaison automatique avant/après sur les critères ciblés. L\'«avant» est capturé au premier enregistrement, l\'«après» est calculé en temps réel.',
+        'Bilan post-intervention. Comparaison automatique avant/après sur les critères et les objectifs ciblés, l\'assiduité et la complétion, avec l\'écart entre les personnes de l\'intervention et le reste du groupe. L\'« avant » est capturé au premier enregistrement, l\'« après » est calculé en temps réel.',
 
     // =================================================================
     // T9 — CONCEPTION — Carte d'alignement

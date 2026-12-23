@@ -264,3 +264,18 @@
 .os-sans-repere > .pc-defilement {
     margin-top: 8px;
 }
+
+/* #1259, étape 4 (lot B de la 1.287) : sous un objectif, les critères qui l'ont nourri. */
+.os-nourris {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    color: var(--texte-secondaire);
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+.os-nourris li {
+    margin: 0;
+    padding: 0;
+}

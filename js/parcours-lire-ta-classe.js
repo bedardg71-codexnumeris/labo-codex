@@ -169,7 +169,7 @@
                         ['n', "« Titre : » : « Rencontre individuelle : de la lecture à l'interprétation »."],
                         ['n', "« Niveau RàI : » : la fiche proposait le niveau 2 ; l'exemple choisit « Niveau 3 – Intensif, individuel », pour une rencontre d'une période. Le niveau d'une intervention, c'est toi qui le choisis."],
                         ['n', "« Description (optionnel) : » : le plan de la rencontre, un constat puis cinq étapes."],
-                        ['n', "« Critères ciblés » : la fiche cochait les trois critères en défi ; l'exemple ne garde que la rigueur. On n'agit pas sur tout à la fois."],
+                        ['n', "« Critères et objectifs ciblés » : la fiche cochait tout ce qui est en défi ; l'exemple ne garde que l'objectif « Mettre en œuvre une posture analytique », celui que la rigueur et la plausibilité évaluent. On n'agit pas sur tout à la fois."],
                         ['n', "« Objectif visé » : ce que tu espères voir changer."],
                         ['g', "Lis le plan"],
                         ['c', "Touche « Créer l'intervention »"]
@@ -182,7 +182,7 @@
                 lignes: [
                     ['n', "Ce qui suit, tu le feras après la rencontre. Dans la démo, on le lit sans le faire."],
                     ['n', "Tu rouvres la fiche (à l'onglet « Interventions », par le bouton « Ouvrir »), tu coches sa présence et tu notes ce que tu as observé sous « Observations générales »."],
-                    ['n', "Tu choisis ensuite « Terminée » : le « Bilan post-intervention » apparaît. Pour chaque critère ciblé, il compare ses résultats avant et après."],
+                    ['n', "Tu choisis ensuite « Terminée » : le « Bilan post-intervention » apparaît. Pour chaque critère ou objectif ciblé, puis pour l'assiduité et la complétion, il compare ses résultats avant et après, et son écart avec le reste du groupe."],
                     ['n', "Une remontée n'est qu'un signe : qui part du plus bas remonte souvent un peu, même sans intervention."],
                     ['n', "Selon le bilan : reconduire, ajuster la cible ou référer. Au niveau 3, pense aux services adaptés, à l'aide pédagogique individuelle (API) et aux centres d'aide."],
                     ['c', "Touche « Continuer »"]
@@ -304,7 +304,7 @@
                     ['n', "Ce qui suit, tu le feras une fois l'intervention donnée."],
                     ['n', "Tu rouvres la fiche (à l'onglet « Interventions », par le bouton « Ouvrir », ou depuis son profil), tu coches les personnes présentes et tu notes ce que tu as observé sous « Observations générales »."],
                     ['n', "Tu choisis ensuite « Terminée »."],
-                    ['n', "Le « Bilan post-intervention » apparaît : pour chaque critère ciblé, les résultats avant et après, puis « Objectif atteint ? » et « Suite envisagée »."],
+                    ['n', "Le « Bilan post-intervention » apparaît : pour chaque critère ou objectif ciblé, puis pour l'assiduité et la complétion, les résultats avant et après et l'écart avec le reste du groupe ; ensuite, « Objectif atteint ? » et « Suite envisagée »."],
                     ['n', "Une remontée n'est qu'un signe : qui part du plus bas remonte souvent un peu, même sans intervention."],
                     ['n', "Selon le bilan : reconduire, ajuster la cible ou référer. Au niveau 3, pense aux services adaptés, à l'aide pédagogique individuelle (API) et aux centres d'aide."],
                     ['c', "Touche « Continuer »"]
@@ -683,7 +683,7 @@
         var t = ev.target;
         if (!t || !t.closest || !t.closest('[data-fiche-intervention]')) return;
         if (t.id) touches[t.id] = true;
-        if (t.classList && t.classList.contains('critere-cible-cb')) touches.criteres = true;
+        if (t.classList && (t.classList.contains('critere-cible-cb') || t.classList.contains('objectif-cible-cb'))) touches.criteres = true;
     }, true);
 
     // ---------- Les lignes d'une bulle ----------
@@ -1055,7 +1055,14 @@
         poser(champ('interventionTitre'), PLAN.titre);
         poser(champ('interventionDuree'), PLAN.duree);
         poser(champ('interventionDescription'), PLAN.description);
-        [].slice.call(f.querySelectorAll('#criteresCiblesContainer .critere-cible-cb')).forEach(function (cb) { cocher(cb, cb.value === PLAN.critere); });
+        // #1259, lot B (1.287) : dans la démo, la rigueur est reliée à un objectif, et c'est l'objectif que la fiche offre.
+        // L'exemple garde donc l'objectif que la rigueur évalue ; sans ce lien, la case « Rigueur », comme avant.
+        var casesCriteres = [].slice.call(f.querySelectorAll('#criteresCiblesContainer .critere-cible-cb'));
+        var parNom = casesCriteres.some(function (cb) { return cb.value === PLAN.critere; });
+        casesCriteres.forEach(function (cb) { cocher(cb, cb.value === PLAN.critere); });
+        [].slice.call(f.querySelectorAll('#criteresCiblesContainer .objectif-cible-cb')).forEach(function (cb) {
+            cocher(cb, !parNom && (cb.dataset.criteres || '').split('|').indexOf(PLAN.critere) !== -1);
+        });
         poser(champ('objectifVise'), PLAN.objectif);
     }
 

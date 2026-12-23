@@ -127,7 +127,7 @@ const VOCABULAIRES = {
         titrePresences: 'Marquer les présences et notes individuelles',
         aidePresences: 'Coche les étudiant·es présent·es et documente tes observations spécifiques.',
         titreBilan: 'Bilan post-intervention',
-        aideBilan: 'Comparaison automatique des critères ciblés avant et après l\'intervention.'
+        aideBilan: 'Comparaison automatique, avant et après l\'intervention : les critères et les objectifs ciblés, l\'assiduité, la complétion et l\'écart avec le reste du groupe.'
     },
     rencontres: {
         boutonNouvelle: '+ Nouvelle rencontre',
@@ -963,37 +963,9 @@ function ouvrirIntervention(interventionId, options) {
         else contexteExistant = 'en-classe';
     }
 
-    // Générer les checkboxes critères ciblés depuis la grille de dépistage
-    var grilleRef = typeof obtenirGrilleReferenceDepistage === 'function' ? obtenirGrilleReferenceDepistage() : null;
-    var criteresInitHtml = '';
-    if (grilleRef && grilleRef.criteres && grilleRef.criteres.length > 0) {
-        criteresInitHtml = grilleRef.criteres.map(function(c) {
-            // 27 nov. 2026 : un nom enregistré qui ne diffère que par les majuscules, les accents ou les espaces reste coché.
-            var checked = intervention.criteresCibles.some(function(nom) { return window.cleCritere(nom) === window.cleCritere(c.nom); }) ? 'checked' : '';
-            // #552 — une seule écriture de la table SOLO, dans
-            // `profil-etudiant-calculs.js`. Elle vivait ici en double.
-            var niveauLabel = typeof libelleNiveauSOLO === 'function'
-                ? libelleNiveauSOLO(c.niveauSOLO)
-                : 'multistructurel';
-            // Lot 4, volet B (4 sept. 2026) : un critère « Aucun » n'a pas de badge SOLO —
-            // il reste ciblable par l'intervention, il n'est simplement pas étiqueté.
-            // #740 (16 sept.) : il n'est jamais PROPOSÉ — ni compté « en défi » ni pré-coché —
-            // parce que `calculerMoyennesCriteres` ne le lit plus (filtre unique, helpers).
-            // #1117 (19 oct. 2026) : observation SOLO désactivée, pas de badge non plus.
-            var soloActive = typeof obtenirPreference !== 'function' || obtenirPreference('afficherDescriptionsSOLO') !== false;
-            var badgeSolo = niveauLabel && soloActive
-                ? '<span class="badge-sys" style="font-size: 0.75rem; padding: 2px 6px; opacity: 0.7;">' + echapperHtml(niveauLabel) + '</span>'
-                : '';
-            return '<label style="display: flex; align-items: center; gap: 8px; padding: 6px 0; cursor: pointer;">' +
-                '<input type="checkbox" class="critere-cible-cb" value="' + echapperHtml(c.nom) + '" ' + checked + ' style="width: auto; margin: 0;">' +
-                '<span>' + echapperHtml(c.nom) + '</span>' +
-                badgeSolo +
-                '<span class="critere-defi-count" style="font-size: 0.8rem; color: var(--gris-moyen);"></span>' +
-                '</label>';
-        }).join('');
-    } else {
-        criteresInitHtml = '<p class="text-muted" style="font-style: italic;">Choisis ta grille de dépistage dans Labo › Observation pour cibler des critères.</p>';
-    }
+    // Les cases « Critères ciblés » : les critères de la grille de dépistage, et les objectifs suivis (#1259, lot B).
+    var lignesCiblables = _lignesCiblables(intervention);
+    var criteresInitHtml = _casesDesCibles(intervention, lignesCiblables);
 
     // Consigne du 12 sept., 10 h 35 (lot C, décision de Grégoire) : sur un service, la carte « Critères ciblés /
     // Objectif visé » n'est PAS rendue — la carte entière, « Suggérer » compris, qui ne sait partir que d'un critère
@@ -1113,7 +1085,7 @@ function ouvrirIntervention(interventionId, options) {
             ${_surService() ? '' : `
             <!-- Critères ciblés et objectif visé -->
             <div class="carte" style="margin-bottom: 20px;">
-                <h4 class="intervention-mt-0" data-tooltip="interv-criteres-cibles">Critères ciblés</h4>
+                <h4 class="intervention-mt-0" data-tooltip="interv-criteres-cibles">${echapperHtml(lignesCiblables.objectifs.length > 0 ? MOTS_CIBLES.titreAvecObjectifs : MOTS_CIBLES.titre)}</h4>
                 <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 10px;">
                     Sur quoi porte l'intervention ? Pré-cochés selon les défis communs du sous-groupe.
                 </p>
@@ -1150,68 +1122,8 @@ function ouvrirIntervention(interventionId, options) {
                 // Section Bilan — visible uniquement quand statut = complétée
                 if (intervention.statut !== 'completee') return '';
 
-                // Tableau comparatif avant/après sur les critères ciblés
-                var bilanTableau = '';
-                if (intervention.snapshotAvant && intervention.criteresCibles && intervention.criteresCibles.length > 0) {
-                    var clesGrilleBilan = clesCriteresGrilleReference();
-                    var lignes = intervention.criteresCibles.map(function(nom) {
-                        // #553 — la clé est le nom normalisé ENTIER, comme dans `calculerMoyennesCriteres`.
-                        var cleNorm = nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
-
-                        // Moyenne avant (snapshot) et après (actuel) sur les DAs de l'intervention
-                        var totalAvant = 0, countAvant = 0, totalApres = 0, countApres = 0;
-                        (intervention.etudiants || []).forEach(function(da) {
-                            var snap = intervention.snapshotAvant[da];
-                            var valeurAvant = lireCritereSnapshotIntervention(snap && snap.criteres, cleNorm, clesGrilleBilan);
-                            if (valeurAvant !== null) {
-                                totalAvant += valeurAvant;
-                                countAvant++;
-                            }
-                            var moyActuelles = typeof calculerMoyennesCriteres === 'function' ? calculerMoyennesCriteres(da, MOYENNES_PAR_NOM) : null;
-                            if (moyActuelles && typeof moyActuelles[cleNorm] === 'number') {
-                                totalApres += moyActuelles[cleNorm];
-                                countApres++;
-                            }
-                        });
-                        var avant = countAvant > 0 ? totalAvant / countAvant : null;
-                        var apres = countApres > 0 ? totalApres / countApres : null;
-
-                        if (avant === null && apres === null) return '';
-
-                        // Lot 5 du cadrage 11 (12 sept. 2026, audit du 6 sept. I-5, produit de #742) : la lettre
-                        // est calculée sur le pourcentage AFFICHÉ à côté d'elle. Depuis le 30 oct. 2026 (#551),
-                        // elle se lit dans l'échelle des copies du groupe : 30 % y dit « PS » si l'échelle le dit.
-                        // Sans échelle unique, pas de lettre inventée.
-                        var echelleDuBilan = window.reperesPerformance().echelle;
-                        var pctAvant = avant !== null ? Math.round(avant * 100) : null;
-                        var pctApres = apres !== null ? Math.round(apres * 100) : null;
-                        var lettre = function(pct) {
-                            var niveau = (pct !== null && echelleDuBilan) ? situerPourcentageDansEchelle(pct, echelleDuBilan) : null;
-                            return niveau ? echapperHtml(String(niveau.code)) : '—';   // le code vient de l'échelle de l'enseignant
-                        };
-                        var niveauAvant = lettre(pctAvant);
-                        var niveauApres = lettre(pctApres);
-                        var delta = (avant !== null && apres !== null) ? Math.round((apres - avant) * 100) : null;
-                        var deltaTexte = delta !== null ? ((delta >= 0 ? '+' : '') + formaterPoints(delta, 0)) : '—';
-                        var deltaFleche = delta !== null ? (delta > 0 ? ' ↗' : delta < 0 ? ' ↘' : ' →') : '';
-                        var deltaCouleur = delta !== null ? (delta > 0 ? 'var(--vert-succes)' : delta < 0 ? 'var(--orange-attention, #e8a838)' : 'var(--gris-moyen)') : 'var(--gris-moyen)';
-
-                        return '<tr>' +
-                            '<td style="padding: 6px 12px; font-weight: 500;">' + echapperHtml(nom) + '</td>' +
-                            '<td style="padding: 6px 12px; text-align: center;">' + niveauAvant + ' ' + (pctAvant !== null ? formaterPourcentage(pctAvant) : '') + '</td>' +
-                            '<td style="padding: 6px 12px; text-align: center;">' + niveauApres + ' ' + (pctApres !== null ? formaterPourcentage(pctApres) : '') + '</td>' +
-                            '<td style="padding: 6px 12px; text-align: center; color: ' + deltaCouleur + '; font-weight: 600;">' + deltaTexte + deltaFleche + '</td>' +
-                            '</tr>';
-                    }).join('');
-
-                    if (lignes) {
-                        bilanTableau = '<table class="tableau-simple" style="font-size: 0.9rem; margin-bottom: 15px; width: 100%;">' +
-                            '<thead><tr><th style="padding: 6px 12px;">Critère</th><th style="padding: 6px 12px; text-align: center;">Avant</th><th style="padding: 6px 12px; text-align: center;">Après</th><th style="padding: 6px 12px; text-align: center;">Évolution</th></tr></thead>' +
-                            '<tbody>' + lignes + '</tbody></table>';
-                    }
-                } else if (!intervention.snapshotAvant) {
-                    bilanTableau = '<p class="text-muted" style="font-style: italic; font-size: 0.9rem;">Données de référence non disponibles (intervention créée avant la mise à jour).</p>';
-                }
+                // Tableau comparatif avant/après (#1261) : les règles et le rendu vivent dans `BilanIntervention`.
+                var bilanTableau = _tableauDuBilan(intervention);
 
                 var bilan = intervention.bilan || {};
                 return '<div class="carte" style="margin-bottom: 20px;">' +
@@ -1325,12 +1237,148 @@ function clesCriteresGrilleReference() {
 }
 
 /**
- * #1259, lot A (1.287, 23 déc. 2026) — LES CRITÈRES CIBLÉS D'UNE INTERVENTION RESTENT DES NOMS. `criteresCibles` et les
- * « avant » déjà figés (`snapshotAvant[da].criteres`) sont rangés par nom de critère : l'instantané, le bilan avant/après
- * et l'objectif suggéré demandent donc les moyennes PAR NOM, comme avant ce lot, même quand la grille relie ce critère à
- * un objectif. Le lot B range les objectifs à côté des noms et amène le bilan à les lire.
+ * #1259 (1.287, 23 déc. 2026) — LES CRITÈRES CIBLÉS D'UNE INTERVENTION RESTENT DES NOMS, LES OBJECTIFS SE RANGENT À CÔTÉ.
+ * `criteresCibles` (des noms) et `snapshotAvant[da].criteres` (des moyennes par nom) gardent leur forme : une intervention
+ * d'avant se relit comme avant, et un critère ciblé par son nom se compare par son nom, même si une grille le relie
+ * depuis à un objectif. Les objectifs cochés vont dans `objectifsCibles` ({ cle, libelle } : la clé suivie et le libellé
+ * du jour), et leurs moyennes dans `snapshotAvant[da].objectifs`.
  */
 var MOYENNES_PAR_NOM = Object.freeze({ parNom: true });
+
+/** Mots PROPOSÉS du lot B (à valider) : plans de travail/RAPPORT-2026-12-23-ecrans-et-bilan-lot-B.md. */
+var MOTS_CIBLES = Object.freeze({
+    titre: 'Critères ciblés',                             // sans objectif à offrir : le titre d'avant ce lot
+    titreAvecObjectifs: 'Critères et objectifs ciblés',
+    objectif: 'Objectif',
+    criteres: function(noms) { return 'Critères : ' + noms; },
+    sansGrille: 'Choisis ta grille de dépistage dans Labo › Observation pour cibler des critères.',
+    sansDonnees: 'Données de référence non disponibles (intervention créée avant la mise à jour).'
+});
+
+/**
+ * #1259, étape 4 — LES LIGNES QU'UNE INTERVENTION PEUT CIBLER. Les critères de la grille de dépistage, comme avant, puis
+ * les objectifs suivis du cours. Un critère dont toutes les productions sont passées sous un objectif ne garde sa case
+ * que si l'intervention le cible déjà (rien n'est décoché sans geste). Lecture seule.
+ * @param {Object} intervention
+ * @returns {{criteres:Array<{nom:string, critere:Object}>, objectifs:Array<{cle:string, etiquette:string, criteres:Array<string>}>}}
+ */
+function _lignesCiblables(intervention) {
+    var grilleRef = typeof obtenirGrilleReferenceDepistage === 'function' ? obtenirGrilleReferenceDepistage() : null;
+    var suivis = typeof window.objectifsSuivisDuCours === 'function' ? window.objectifsSuivisDuCours() : { objectifs: [], remplaces: new Set() };
+    var dejaCibles = new Set((intervention.criteresCibles || []).map(function(nom) { return window.cleCritere(nom); }));
+    var criteres = ((grilleRef && Array.isArray(grilleRef.criteres)) ? grilleRef.criteres : [])
+        .filter(function(c) { return c && c.nom; })
+        .filter(function(c) {
+            var k = window.cleCritere(c.nom);
+            return !suivis.remplaces.has(k) || dejaCibles.has(k);
+        })
+        .map(function(c) { return { nom: c.nom, critere: c }; });
+    // Un objectif déjà ciblé qu'on ne suit plus (lien retiré, objectif disparu) garde sa case, à son libellé du jour du choix.
+    var objectifs = suivis.objectifs.slice();
+    (Array.isArray(intervention.objectifsCibles) ? intervention.objectifsCibles : []).forEach(function(o) {
+        if (o && o.cle && !objectifs.some(function(x) { return x.cle === o.cle; })) objectifs.push({ cle: o.cle, etiquette: o.libelle || '', criteres: [] });
+    });
+    return { criteres: criteres, objectifs: objectifs };
+}
+
+/** Le HTML des cases « Critères et objectifs ciblés » d'une fiche. */
+function _casesDesCibles(intervention, lignes) {
+    if (lignes.criteres.length === 0 && lignes.objectifs.length === 0) {
+        return '<p class="text-muted" style="font-style: italic;">' + echapperHtml(MOTS_CIBLES.sansGrille) + '</p>';
+    }
+    var soloActive = typeof obtenirPreference !== 'function' || obtenirPreference('afficherDescriptionsSOLO') !== false;
+    var compteur = '<span class="critere-defi-count" style="font-size: 0.8rem; color: var(--gris-moyen);"></span>';
+    var casesCriteres = lignes.criteres.map(function(l) {
+        var c = l.critere;
+        // 27 nov. 2026 : un nom enregistré qui ne diffère que par les majuscules, les accents ou les espaces reste coché.
+        var checked = (intervention.criteresCibles || []).some(function(nom) { return window.cleCritere(nom) === window.cleCritere(c.nom); }) ? 'checked' : '';
+        // #552 — une seule écriture de la table SOLO, dans `profil-etudiant-calculs.js`.
+        var niveauLabel = typeof libelleNiveauSOLO === 'function' ? libelleNiveauSOLO(c.niveauSOLO) : 'multistructurel';
+        // Lot 4, volet B (4 sept. 2026) : un critère « Aucun » n'a pas de badge SOLO — il reste ciblable par
+        // l'intervention, il n'est simplement pas étiqueté. #740 (16 sept.) : il n'est jamais PROPOSÉ — ni compté
+        // « en défi » ni pré-coché. #1117 (19 oct. 2026) : observation SOLO désactivée, pas de badge non plus.
+        var badgeSolo = niveauLabel && soloActive
+            ? '<span class="badge-sys" style="font-size: 0.75rem; padding: 2px 6px; opacity: 0.7;">' + echapperHtml(niveauLabel) + '</span>'
+            : '';
+        return '<label style="display: flex; align-items: center; gap: 8px; padding: 6px 0; cursor: pointer;">' +
+            '<input type="checkbox" class="critere-cible-cb" value="' + echapperHtml(c.nom) + '" ' + checked + ' style="width: auto; margin: 0;">' +
+            '<span>' + echapperHtml(c.nom) + '</span>' + badgeSolo + compteur +
+            '</label>';
+    }).join('');
+    var dejaObjectifs = new Set((Array.isArray(intervention.objectifsCibles) ? intervention.objectifsCibles : []).map(function(o) { return o && o.cle; }));
+    var casesObjectifs = lignes.objectifs.map(function(o) {
+        return '<label style="display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; cursor: pointer;">' +
+            '<input type="checkbox" class="objectif-cible-cb" value="' + echapperHtml(o.cle) + '" data-libelle="' + echapperHtml(o.etiquette) + '" data-criteres="' + echapperHtml(o.criteres.join('|')) + '" ' +
+                (dejaObjectifs.has(o.cle) ? 'checked' : '') + ' style="width: auto; margin: 3px 0 0;">' +
+            '<span><span>' + echapperHtml(o.etiquette) + '</span> ' +
+                '<span class="badge-sys" style="font-size: 0.75rem; padding: 2px 6px; opacity: 0.7;">' + echapperHtml(MOTS_CIBLES.objectif) + '</span> ' + compteur +
+                (o.criteres.length ? '<span class="cible-objectif-criteres">' + echapperHtml(MOTS_CIBLES.criteres(o.criteres.join(', '))) + '</span>' : '') +
+            '</span></label>';
+    }).join('');
+    return casesObjectifs + casesCriteres;
+}
+
+/**
+ * #1261 — ce que le bilan compare d'une personne, aujourd'hui : A, C, ses moyennes par nom et celles de ses objectifs.
+ * `null` pour quelqu'un qui n'a aucune donnée lisible.
+ */
+function _lectureDuBilan(da) {
+    if (!window.BilanIntervention) return null;
+    var suivies = typeof window.lireMoyennesSuivies === 'function' ? window.lireMoyennesSuivies(da) : null;
+    return window.BilanIntervention.lecture({
+        indices: typeof calculerTousLesIndices === 'function' ? calculerTousLesIndices(da) : null,
+        parNom: typeof calculerMoyennesCriteres === 'function' ? calculerMoyennesCriteres(da, MOYENNES_PAR_NOM) : null,
+        suivies: suivies ? suivies.moyennes : null,
+        estCleObjectif: window.ObjectifsDesCriteres ? window.ObjectifsDesCriteres.estCleObjectif : null
+    });
+}
+
+/**
+ * #1261 (SB2) — LE GROUPE : les autres étudiant·es du groupe-cours actif, sans les participant·es. Rend ce que
+ * `BilanIntervention.groupe` compte : des moyennes et des nombres, aucun DA.
+ * @param {Array<string>} participants
+ */
+function _groupeDuBilan(participants) {
+    var dedans = new Set((participants || []).map(String));
+    var etudiants = typeof obtenirEtudiantsCoursActif === 'function' ? (obtenirEtudiantsCoursActif() || []) : [];
+    var autres = etudiants.filter(function(e) { return e && e.da && !dedans.has(String(e.da)); });
+    return window.BilanIntervention.groupe(autres.map(function(e) { return _lectureDuBilan(e.da); }));
+}
+
+/**
+ * #1261 — le tableau du bilan d'une intervention terminée. Dans un cours : les critères et objectifs ciblés, puis
+ * Assiduité et Complétion, avec l'écart au groupe. Sur un service (vue Rencontres) : les critères seuls, comme avant.
+ */
+function _tableauDuBilan(intervention) {
+    var B = window.BilanIntervention;
+    if (!B) return '';
+    if (!intervention.snapshotAvant) {
+        return '<p class="text-muted" style="font-style: italic; font-size: 0.9rem;">' + echapperHtml(MOTS_CIBLES.sansDonnees) + '</p>';
+    }
+    var complet = !_surService();
+    var clesGrilleBilan = clesCriteresGrilleReference();
+    var bilan = B.calculer({
+        intervention: intervention,
+        cleDe: window.cleCritere,
+        apresDe: _lectureDuBilan,
+        groupeApres: complet ? _groupeDuBilan(intervention.etudiants) : null,
+        complet: complet,
+        lireCritereAvant: function(criteresSnap, cleNorm) { return lireCritereSnapshotIntervention(criteresSnap, cleNorm, clesGrilleBilan); }
+    });
+    // Lot 5 du cadrage 11 (12 sept. 2026) : la lettre est calculée sur le pourcentage AFFICHÉ à côté d'elle. Depuis le
+    // 30 oct. 2026 (#551), elle se lit dans l'échelle des copies du groupe. Sans échelle unique, pas de lettre inventée.
+    var echelleDuBilan = window.reperesPerformance().echelle;
+    return B.html(bilan, {
+        esc: echapperHtml,
+        pourcentage: formaterPourcentage,
+        points: function(n) { return formaterPoints(n, 0); },
+        lettre: function(pct) {
+            var niveau = echelleDuBilan ? situerPourcentageDansEchelle(pct, echelleDuBilan) : null;
+            return niveau ? echapperHtml(String(niveau.code)) : '—';   // le code vient de l'échelle de l'enseignant
+        },
+        complet: complet
+    });
+}
 
 /**
  * #553 — Lit la valeur « avant » d'un critère dans le stock d'une intervention (`snapshotAvant[da].criteres`).
@@ -1385,12 +1433,15 @@ function mettreAJourCriteresCibles(interventionId) {
     // niveau retenu est sous le seuil minimal de réussite de son échelle ; la moyenne et le seuil en pourcentage n'y
     // servent plus. Le bilan avant/après et les instantanés restent sur les moyennes (hors du lot).
     var defisParCritere = {};
+    var defisParObjectif = {};
     dasSelectionnes.forEach(function(da) {
         if (typeof diagnostiquerForcesChallenges !== 'function') return;
         diagnostiquerForcesChallenges(da, { mode: 'criteres' }).defis.forEach(function(d) {
-            // #1259 : les cases à cocher sont des noms de critères. Un objectif en défi compte pour ceux de ses critères
-            // qui sont eux-mêmes en défi dans la production retenue (le lot B proposera l'objectif lui-même).
+            // #1259 : un objectif en défi compte pour sa propre case (lot B) ; il compte aussi pour ceux de ses critères
+            // qui sont eux-mêmes en défi dans la production retenue, quand leur case existe encore (ciblés par leur nom
+            // avant le lien).
             if (d.objectif && Array.isArray(d.criteres)) {
+                defisParObjectif[d.cle] = (defisParObjectif[d.cle] || 0) + 1;
                 d.criteres.forEach(function(c) {
                     if (c.retenu && c.etat === 'defi' && !c.horsDepistage) defisParCritere[c.cle] = (defisParCritere[c.cle] || 0) + 1;
                 });
@@ -1398,6 +1449,17 @@ function mettreAJourCriteresCibles(interventionId) {
             }
             defisParCritere[d.cle] = (defisParCritere[d.cle] || 0) + 1;
         });
+    });
+
+    // #1259, étape 4 : un objectif en défi se compte et se pré-coche lui-même.
+    container.querySelectorAll('.objectif-cible-cb').forEach(function(cb) {
+        var nb = defisParObjectif[cb.value] || 0;
+        var span = cb.parentElement.querySelector('.critere-defi-count');
+        if (span) {
+            span.textContent = nb > 0 ? '— ' + nb + '/' + nbEtudiants + ' en défi' : '';
+            span.style.color = nb > nbEtudiants / 2 ? 'var(--orange-attention, #e8a838)' : 'var(--gris-moyen)';
+        }
+        if (_estBrouillon(interventionId)) cb.checked = nb > 0;
     });
 
     // Mettre à jour chaque checkbox critère
@@ -1436,9 +1498,13 @@ function suggererObjectifIntervention(interventionId) {
     // #1264 : sans personne ou sans critère coché, il n'y a rien à suggérer ; l'objectif déjà écrit reste.
     if (dasSelectionnes.length === 0) return;
 
-    // Trouver le critère ciblé le plus faible
-    var criteresCibles = Array.from(document.querySelectorAll('.critere-cible-cb:checked')).map(function(cb) { return cb.value; });
-    if (criteresCibles.length === 0) return;
+    // Trouver la cible la plus faible, parmi les critères (par leur nom) et les objectifs (#1259) cochés
+    var cibles = Array.from(document.querySelectorAll('.critere-cible-cb:checked')).map(function(cb) {
+        return { nom: cb.value, cle: window.cleCritere(cb.value), objectif: false };
+    }).concat(Array.from(document.querySelectorAll('.objectif-cible-cb:checked')).map(function(cb) {
+        return { nom: cb.dataset.libelle || '', cle: cb.value, objectif: true };
+    }));
+    if (cibles.length === 0) return;
 
     // Les repères de l'échelle de l'enseignant (30 oct. 2026) : sans repère de maîtrise, il n'y a pas de
     // second palier à viser.
@@ -1446,25 +1512,16 @@ function suggererObjectifIntervention(interventionId) {
     var seuilInsuffisant = bornes.bas;
     var seuilDeveloppement = bornes.maitrise;
 
-    // Calculer la moyenne du sous-groupe pour chaque critère ciblé
+    // Calculer la moyenne du sous-groupe pour chaque cible
+    var lectures = dasSelectionnes.map(_lectureDuBilan).filter(Boolean);
     var plusFaible = null;
     var scorePlusFaible = 1;
-    criteresCibles.forEach(function(nom) {
-        var cleNorm = nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
-
-        var total = 0;
-        var count = 0;
-        dasSelectionnes.forEach(function(da) {
-            var moyennes = typeof calculerMoyennesCriteres === 'function' ? calculerMoyennesCriteres(da, MOYENNES_PAR_NOM) : null;
-            if (moyennes && typeof moyennes[cleNorm] === 'number') {
-                total += moyennes[cleNorm];
-                count++;
-            }
-        });
-        var moyenne = count > 0 ? total / count : 0;
+    cibles.forEach(function(cible) {
+        var m = window.BilanIntervention.moyenne(lectures.map(function(l) { return (cible.objectif ? l.objectifs : l.criteres)[cible.cle]; }));
+        var moyenne = m ? m.moyenne : 0;
         if (moyenne < scorePlusFaible) {
             scorePlusFaible = moyenne;
-            plusFaible = nom;
+            plusFaible = cible.nom;
         }
     });
 
@@ -1569,27 +1626,34 @@ function _poserFormulaireSurIntervention(intervention) {
     });
     intervention.notesIndividuelles = notesIndividuelles;
 
-    // Snapshot incrémental par étudiant (Phase 4 — PT-2 + PT-3)
+    // L'« avant » de chaque personne, figé à sa première présence dans la fiche (Phase 4 — PT-2 + PT-3). #1261 : avec
+    // A, C et les objectifs suivis ; et, une seule fois par intervention, l'« avant » du groupe (les AUTRES étudiant·es
+    // du groupe-cours, SB2), rangé hors de `snapshotAvant` parce qu'il ne se range sous aucun DA.
+    // TARIR N'EST PAS RÉPARER : une intervention qui a déjà des « avant » sans groupe n'en reçoit pas après coup (la
+    // valeur d'aujourd'hui n'est pas celle d'avant) ; son bilan montre un tiret et le dit.
+    // Sur un service, le bilan ne change pas : l'« avant » garde sa forme (P et critères).
+    var premierAvant = !intervention.snapshotAvant || Object.keys(intervention.snapshotAvant).length === 0;
     if (!intervention.snapshotAvant) intervention.snapshotAvant = {};
+    var avantNeuf = false;
     dasSelectionnes.forEach(function(da) {
         if (!intervention.snapshotAvant[da]) {
-            var indicesSnap = typeof calculerTousLesIndices === 'function' ? calculerTousLesIndices(da) : null;
-            var moyennesSnap = typeof calculerMoyennesCriteres === 'function' ? calculerMoyennesCriteres(da, MOYENNES_PAR_NOM) : null;
-            var criteresSnap = {};
-            if (moyennesSnap) {
-                Object.keys(moyennesSnap).forEach(function(k) {
-                    if (typeof moyennesSnap[k] === 'number') criteresSnap[k] = moyennesSnap[k];
-                });
-            }
-            // #777 (15 oct. 2026) : une note non constructible s'écrit `null` (« non calculable »), plus le 0 que
-            // `calculerTousLesIndices` rend avec `noteConstructible: false` (#394). Aucun écran ne lit ce P aujourd'hui
-            // (le bilan lit `criteres`) ; ce qui est déjà écrit reste tel quel.
-            intervention.snapshotAvant[da] = {
-                P: (indicesSnap && indicesSnap.noteConstructible !== false) ? indicesSnap.P : null,
-                criteres: criteresSnap
-            };
+            var avant = window.BilanIntervention.avantDeLaPersonne({
+                indices: typeof calculerTousLesIndices === 'function' ? calculerTousLesIndices(da) : null,
+                parNom: typeof calculerMoyennesCriteres === 'function' ? calculerMoyennesCriteres(da, MOYENNES_PAR_NOM) : null,
+                suivies: (!_surService() && typeof window.lireMoyennesSuivies === 'function') ? (window.lireMoyennesSuivies(da) || {}).moyennes : null,
+                estCleObjectif: window.ObjectifsDesCriteres ? window.ObjectifsDesCriteres.estCleObjectif : null
+            });
+            // #777 (15 oct. 2026) : une note non constructible s'écrit `null` (« non calculable »). Aucun écran ne lit ce P
+            // aujourd'hui ; ce qui est déjà écrit reste tel quel.
+            intervention.snapshotAvant[da] = _surService()
+                ? { P: avant.P, criteres: avant.criteres }
+                : avant;
+            avantNeuf = true;
         }
     });
+    if (premierAvant && avantNeuf && !_surService() && !intervention.avantGroupe) {
+        intervention.avantGroupe = _groupeDuBilan(dasSelectionnes);
+    }
 
     // Sauvegarder les critères ciblés et l'objectif (Phase 3). Lot C du 12 sept. : sur un service, leur carte
     // n'est pas rendue — conteneur ou champ ABSENT ⇒ on ne touche pas au champ : ce qui est en base y reste
@@ -1597,6 +1661,10 @@ function _poserFormulaireSurIntervention(intervention) {
     if (document.getElementById('criteresCiblesContainer')) {
         var criteresCiblesCbs = document.querySelectorAll('#criteresCiblesContainer .critere-cible-cb:checked');
         intervention.criteresCibles = Array.from(criteresCiblesCbs).map(function(cb) { return cb.value; });
+        // #1259, étape 4 : les objectifs cochés, à côté des noms — la clé suivie et le libellé du jour.
+        var objectifsCibles = Array.from(document.querySelectorAll('#criteresCiblesContainer .objectif-cible-cb:checked'))
+            .map(function(cb) { return { cle: cb.value, libelle: cb.dataset.libelle || '' }; });
+        if (objectifsCibles.length > 0 || Array.isArray(intervention.objectifsCibles)) intervention.objectifsCibles = objectifsCibles;
     }
     var objectifField = document.getElementById('objectifVise');
     if (objectifField) intervention.objectifVise = objectifField.value;
