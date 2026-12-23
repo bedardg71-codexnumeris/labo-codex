@@ -152,7 +152,7 @@ Labo Codex est une application web **statique** : HTML, CSS et JavaScript servis
 
 Les données pédagogiques sont écrites dans le stockage du navigateur de l'usager (IndexedDB pour les enregistrements et les fichiers binaires, localStorage pour les préférences), et, sur les navigateurs qui le permettent, dans un fichier d'archive que l'usager désigne lui-même sur son disque ou sa clé.
 
-Une fois la page chargée, l'application ne requiert plus le réseau. Elle peut être ouverte hors ligne, et même servie depuis un serveur interne à l'établissement.
+Une fois la page chargée, l'application ne requiert plus le réseau. Après une première ouverture en ligne, le navigateur garde l'application : elle peut alors être rouverte hors ligne, sur le même appareil et dans le même navigateur, sans repasser par la connexion. Elle peut aussi être servie depuis un serveur interne à l'établissement.
 
 **Mesures en place :** politique de sécurité du contenu restreinte à `script-src 'self'` – aucun script d'origine externe ne peut s'exécuter ; aucune police ni bibliothèque chargée depuis un réseau de diffusion externe ; aucun script de mesure tiers, aucun pixel de suivi, aucun cookie de mesure ; un seul appel sortant pendant l'usage : un compteur de pages maison, relayé par le site lui-même vers Plausible Analytics, qui transmet le nom de la page ou du geste et aucune donnée pédagogique ; l'usager peut l'éteindre.
 
