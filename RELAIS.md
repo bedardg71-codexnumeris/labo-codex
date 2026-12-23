@@ -7,6 +7,20 @@
 
 ---
 
+## 23 DÉC. 2026, 12 H 26 (Claude Code, nuage) : **1.286.0 SUR `main` ET EN LIGNE (DEMANDES 212 ET 213)** — verdict WebKit complet du Mac VERT sur `cc817c996`
+
+Mandat : `plans de travail/MANDAT-2026-12-23-assemblage-1.286.0.md` (Grégoire, 23 déc., 7 h 44, carte : « Oui, si tout est vert »). **Aucun travail en avance : `assemblage/1.286.0-2026-12-23` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-23-assemblage-1.286.0.md`.
+
+- **Contenu** : la fin d'un trimestre (213 : #1077, #1019, #1341, #1020, #1074, #1257, #1258) ; ce qui reste d'un trimestre (212 : #1195, #1160, #1292, #1187, #1088) ; décisions du 22 déc. au BACKLOG. Clé neuve `<trim>_grilleDepistage` ; export de recherche au format 1.7.
+- **Bancs** : Vitest 15 266 / 15 266. Verdict : 2 382 essais, 2 334 verts, 26 au second essai (pas remesurés sur `main`), 22 rouges tous à la base, 0 neuf, 68 sautés. Aucune délégation.
+- **Banc changé de sens** : `e2-emprunter-trimestre` attendait qu'une suppression laisse les fichiers ; il vérifie maintenant qu'ils partent (#1077).
+- **En ligne** : Netlify `6b2c0403080dbe60e624273b`, production, `commit_ref` `4cf0ffdf0`, version 1.286.0 (build 1223-0727). Fichiers servis non comparés (hôte fermé à la session).
+- **Méthode** : le verdict a demandé deux redémarrages du Mac (mémoire à 59 % après 6 passages sur 40, cause inconnue).
+- **Inscrits** : #1366 (aperçu PDF d'« Exporter et archiver »), #1367 (phrase du minimum hors de « Par standards »).
+- **Reste** : essais à la main de Grégoire (fichiers restés d'un trimestre supprimé, codex mis à part rouvert, dans Safari et sur l'iPad) ; retirer du Mac les arbres `labo-codex-1.286.0` et `labo-codex-1.286.0-temoin-main` ; le Mac n'a pas la liste privée des identités (barrière sans comparaison des noms).
+
+---
+
 ## 23 DÉC. 2026, 6 H 10 (Claude Code, nuage) : **1.285.0 SUR `main` ET EN LIGNE (DEMANDES 203 À 210)** — verdict WebKit complet du Mac VERT sur `278d304d1`
 
 Mandat : `plans de travail/MANDAT-2026-12-22-assemblage-1.285.0.md` (Grégoire, 22 déc., 14 h 45 : « oui aux trois. lance l'assemblage, vert feu pour la mise en ligne »). **Aucun travail en avance : `assemblage/1.285.0-2026-12-22` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-22-assemblage-1.285.0.md`.
