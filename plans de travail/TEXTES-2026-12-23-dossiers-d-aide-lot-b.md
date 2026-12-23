@@ -1,6 +1,6 @@
 # Dossiers d'aide, lot B (1.290) : les textes (23 déc. 2026)
 
-**Textes PROPOSÉS, à valider par Grégoire.** Aucun n'est validé. Seul·e l'intervenant·e les lit : aucun ne s'imprime,
+**Textes VALIDÉS par Grégoire le 23 déc. 2026, à 18 h 06 (Toronto), en un seul lot (« Validé », en réponse au rapport, § 1), avec les suppositions du lot.** Seul·e l'intervenant·e les lit : aucun ne s'imprime,
 aucun ne va à un·e élève. Consigne : `/mnt/project-files/plan-1.290/CONSIGNE-2026-12-22-dossiers-d-aide.md`.
 
 ## La fenêtre de fusion de deux codex (js/codex.js)
