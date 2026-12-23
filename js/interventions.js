@@ -543,6 +543,31 @@ function interventionsDuContexteActif(interventions) {
     return interventions.filter(function(i) { return !i.groupeCoursId || acceptes.has(i.groupeCoursId); });
 }
 
+/**
+ * #1084, entrée 7.92 (lot C de la 1.287, 23 déc. 2026) — les rencontres du SERVICE actif, rangées par jour, pour le
+ * calendrier du trimestre (js/calendrier-vue.js). Lecture seule. Hors d'un service : rien (dans un cours, le calendrier
+ * ne change pas). Même liste que Suivi › Rencontres : le contexte actif, sans les brouillons jamais enregistrés.
+ * Le titre passe par la règle unique de `_titreAffiche` (modes.js), avec le mot « Rencontre » quel que soit le
+ * vocabulaire resté actif dans ce module : en mode anonymisé, c'est le titre générique daté.
+ * @returns {Map<string, Array<{id: string, titre: string}>>} date AAAA-MM-JJ → les rencontres de ce jour, par heure
+ */
+function rencontresDuServiceParDate() {
+    const parDate = new Map();
+    if (!_surService()) return parDate;
+    const rencontres = interventionsDuContexteActif(_interventionsLisibles(obtenirInterventions() || [], false))
+        .filter(function(i) { return i && /^\d{4}-\d{2}-\d{2}$/.test(i.date || ''); })
+        .sort(function(a, b) { return (a.heure || '').localeCompare(b.heure || ''); });
+    rencontres.forEach(function(i) {
+        const titre = typeof window.titreInterventionAffiche === 'function'
+            ? window.titreInterventionAffiche(i, '', 'Rencontre')
+            : (i.titre || 'Rencontre');
+        const liste = parDate.get(i.date) || [];
+        liste.push({ id: i.id, titre: titre });
+        parDate.set(i.date, liste);
+    });
+    return parDate;
+}
+
 /** Les estampilles visibles depuis le contexte actif (voir `interventionsDuContexteActif`). Lecture seule. */
 function _estampillesAcceptees(gcActif) {
     const acceptes = new Set([gcActif]);
@@ -1904,6 +1929,7 @@ window.genererBadgeStatut = genererBadgeStatut;
 window.supprimerInterventionEtRafraichir = supprimerInterventionEtRafraichir;
 window.questionDeSuppressionIntervention = questionDeSuppression;   // 1.280, lot 3 : lue par le banc
 window.interventionsDuContexteActif = interventionsDuContexteActif;
+window.rencontresDuServiceParDate = rencontresDuServiceParDate;   // #1084 (7.92) : lu par calendrier-vue.js
 window.definirVocabulaireInterventions = definirVocabulaireInterventions;
 window.afficherAnalyseTempsReel = afficherAnalyseTempsReel;
 

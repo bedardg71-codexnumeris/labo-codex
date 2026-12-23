@@ -255,14 +255,72 @@ function construireMapEcheancesProductions() {
 }
 
 /**
+ * #1084, entrée 7.92 (lot C de la 1.287, 23 déc. 2026) : les rencontres du service actif, par jour. La règle (service
+ * seulement, contexte actif, sans les brouillons, titre qui tient en mode anonymisé) vit dans interventions.js ; ici on
+ * ne fait que la lire. Dans un cours, ou sans le module : une Map vide, et le calendrier ne change pas.
+ * @returns {Map<string, Array<{id: string, titre: string}>>}
+ */
+function construireMapRencontresService() {
+    try {
+        if (typeof window.rencontresDuServiceParDate === 'function') return window.rencontresDuServiceParDate();
+    } catch (e) {
+        console.warn('[Calendrier-Vue] Erreur construction rencontres:', e);
+    }
+    return new Map();
+}
+
+// Mots du calendrier d'un service. PROPOSÉS (lot C de la 1.287), à valider par Grégoire.
+const TEXTES_RENCONTRES_CALENDRIER = {
+    legende: 'Rencontre',
+    une: function(titre) { return 'Rencontre : ' + titre; },
+    plusieurs: function(n, titres) { return n + ' rencontres · ' + titres.join(' · '); }
+};
+
+/**
+ * #1084 (7.92) : ce qu'un jour de rencontre ajoute à sa cellule, ou null. Un badge, avec le nombre à partir de deux ;
+ * l'infobulle, à la suite de celle de l'échéance du même jour ; le geste. Une infobulle ne se lit pas au toucher :
+ * toucher le jour ouvre Suivi › Rencontres, et la cible est la cellule entière (le badge reste en pointer-events: none).
+ * Ce geste prend le pas sur la saisie des présences du jour.
+ * @param {Map} [mapRencontres]
+ * @param {string} dateStr
+ * @param {string} titleEcheance - l'attribut title déjà composé pour l'échéance (échappé), ou ''
+ * @returns {{badge: string, title: string, action: string}|null}
+ */
+function marqueRencontresDuJour(mapRencontres, dateStr, titleEcheance) {
+    const rencontres = mapRencontres ? mapRencontres.get(dateStr) : null;
+    if (!rencontres || !rencontres.length) return null;
+    const titres = rencontres.map(function(r) { return r.titre; });
+    const plusieurs = rencontres.length > 1;
+    const infobulle = plusieurs
+        ? TEXTES_RENCONTRES_CALENDRIER.plusieurs(rencontres.length, titres)
+        : TEXTES_RENCONTRES_CALENDRIER.une(titres[0]);
+    const dejaDit = titleEcheance ? titleEcheance.slice(' title="'.length, -1) + ' · ' : '';
+    return {
+        badge: '<span class="cal-rencontre-badge"' + (plusieurs ? ' data-count="' + rencontres.length + '"' : '') + '>' + (plusieurs ? String(rencontres.length) : '') + '</span>',
+        title: ' title="' + dejaDit + echapperHtml(infobulle) + '"',
+        action: ' data-action="naviguerVers" data-param="suivi" data-param2="rencontres"'
+    };
+}
+
+/** #1084 (7.92) : l'entrée « Rencontre » de la légende, sur un service seulement (dans un cours, la légende ne change pas). */
+function legendeRencontreHtml() {
+    if (typeof window.contexteActifEstService !== 'function' || !window.contexteActifEstService()) return '';
+    return '<div class="calendrier-legende-item" data-legende="rencontre">'
+        + '<div class="calendrier-legende-badge calendrier-legende-badge-echeance"><span class="cal-rencontre-badge cal-rencontre-badge-legende"></span></div>'
+        + '<span class="calendrier-legende-label">' + echapperHtml(TEXTES_RENCONTRES_CALENDRIER.legende) + '</span>'
+        + '</div>';
+}
+
+/**
  * Génère le HTML d'un mois de calendrier
  * @param {number} annee - Année
  * @param {number} mois - Mois (1-12)
  * @param {Object} calendrierComplet - Calendrier complet (source unique)
  * @param {Map} [mapEcheances] - Map<date YYYY-MM-DD, Array<{titre,id}>> des échéances
+ * @param {Map} [mapRencontres] - Map<date YYYY-MM-DD, Array<{titre,id}>> des rencontres d'un service (#1084, 7.92)
  * @returns {string} - HTML du calendrier mensuel
  */
-function genererHtmlMois(annee, mois, calendrierComplet, mapEcheances) {
+function genererHtmlMois(annee, mois, calendrierComplet, mapEcheances, mapRencontres) {
     const nomsJours = ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM'];
     const nomsMois = ['', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
         'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
@@ -298,9 +356,6 @@ function genererHtmlMois(annee, mois, calendrierComplet, mapEcheances) {
     for (let jour = 1; jour <= nombreJours; jour++) {
         const dateStr = calendrierVue_formaterDate(new Date(annee, mois - 1, jour));
 
-        if (jour <= 2) {
-        }
-        
         const statut = obtenirStatutJour(dateStr, calendrierComplet);
         const jourSemaine = (jourSemaineDebut + jour - 1) % 7;
 
@@ -342,7 +397,7 @@ function genererHtmlMois(annee, mois, calendrierComplet, mapEcheances) {
         }
 
         const numSemaine = statut.numeroSemaine || '';
-        const actionAttr = estCliquable ? ' data-action="ouvrirSaisiePresence" data-param="' + dateStr + '"' : '';
+        let actionAttr = estCliquable ? ' data-action="ouvrirSaisiePresence" data-param="' + dateStr + '"' : '';
 
         // Beta 99.30 : préparer infos du badge d'échéance (groupe-cours actif)
         // Le tooltip est posé sur le <td> entier pour que le hover sur le coin
@@ -359,6 +414,15 @@ function genererHtmlMois(annee, mois, calendrierComplet, mapEcheances) {
             const contenu = liste.length > 1 ? String(liste.length) : '';
             badgeHtml = '<span class="cal-echeance-badge"' + dataCount + '>' + contenu + '</span>';
             titleAttr = ' title="' + echapperHtml(tooltip) + '"';
+        }
+
+        // #1084 (7.92) : sur un service, la marque d'un jour de rencontre (badge, infobulle, geste).
+        const marque = marqueRencontresDuJour(mapRencontres, dateStr, titleAttr);
+        if (marque) {
+            badgeHtml += marque.badge;
+            titleAttr = marque.title;
+            classeJour += ' calendrier-jour-rencontre';
+            actionAttr = marque.action;
         }
 
         html += '<td class="' + classeJour + '" ';
@@ -490,6 +554,7 @@ function dessinerCalendrierScolaire(cadreCalendrier) {
 
     // Beta 99.30 : construire la carte des échéances pour le groupe-cours actif
     const mapEcheances = construireMapEcheancesProductions();
+    const mapRencontres = construireMapRencontresService();   // #1084 (7.92) : vide hors d'un service
 
     // Déterminer les mois à afficher selon la session (3 sessions : H/E/A)
     // Hiver = janvier–avril, Été = mai–juillet, Automne = août–décembre
@@ -507,7 +572,7 @@ function dessinerCalendrierScolaire(cadreCalendrier) {
 
     // Générer les mois
     for (let i = 0; i < moisAAfficher.length; i++) {
-        htmlCalendrier += genererHtmlMois(annee, moisAAfficher[i], calendrierComplet, mapEcheances);
+        htmlCalendrier += genererHtmlMois(annee, moisAAfficher[i], calendrierComplet, mapEcheances, mapRencontres);
     }
 
     // Fermer la grille des mois
@@ -566,6 +631,8 @@ function dessinerCalendrierScolaire(cadreCalendrier) {
     htmlLegende += '<div class="calendrier-legende-badge calendrier-legende-badge-echeance"><span class="cal-echeance-badge cal-echeance-badge-legende"></span></div>';
     htmlLegende += '<span class="calendrier-legende-label">Échéance de production</span>';
     htmlLegende += '</div>';
+
+    htmlLegende += legendeRencontreHtml();   // #1084 (7.92) : vide hors d'un service
 
     htmlLegende += '</div>'; // fin .calendrier-legende-grille (colonne gauche)
 
