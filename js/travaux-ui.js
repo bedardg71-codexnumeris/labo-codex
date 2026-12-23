@@ -4491,6 +4491,8 @@
         const pourcent = Math.round(quota.pourcentage * 100);
         // Q8 (hors ligne, lot 1) : l'état lu, jamais demandé ; texte fixe, sans donnée de l'utilisateur.
         const ligneProtege = travauxStockage.direStockageProtege(await travauxStockage.lireStockageProtege());
+        // 1.292, lot B : l'état de la réserve hors ligne, lu de la même façon ; texte fixe.
+        const ligneSansReseau = travauxStockage.direOuvertureSansReseau(await travauxStockage.lireOuvertureSansReseau());
         const couleurBarre = pourcent >= 90 ? 'var(--rouge-erreur)' : (pourcent >= 70 ? 'var(--btn-annuler)' : 'var(--bleu-clair)');
 
         const fsapiDispo = travauxStockage.estFSAPIDisponible();
@@ -4504,6 +4506,7 @@
             <p>${stats.nombre} ${window.pluriel(stats.nombre, 'fichier', 'fichiers')} de travaux (${stats.tailleFormatee})</p>
             <p class="texte-muted">Rangement : ${travauxStockage.dossierEnJeu() ? 'fichiers sur ton disque' : 'dans le navigateur'}</p>
             ${ligneProtege ? `<p class="texte-muted" id="travaux-stockage-protege">${echapperHtml(ligneProtege)}</p>` : ''}
+            ${ligneSansReseau ? `<p class="texte-muted" id="travaux-ouverture-sans-reseau">${echapperHtml(ligneSansReseau)}</p>` : ''}
             ${quota.alerteQuota ? `
                 <div class="alerte alerte-attention" style="margin-top: 8px; padding: 10px; border-radius: 8px;">
                     <strong>L'espace est presque plein.</strong>

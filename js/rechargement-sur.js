@@ -50,8 +50,26 @@
             return true;
         }
 
+        // 1.292 (23 déc. 2026) : sans serveur, mais avec une réserve hors ligne complète, le rechargement est sûr,
+        // le service worker rend l'application. Sans réserve vérifiée, le refus ci-dessous reste.
+        if (await reserveComplete()) {
+            window.location.reload();
+            return true;
+        }
+
         await avertir(motif);
         return false;
+    }
+
+    async function reserveComplete() {
+        const reserve = window.reserveHorsLigne;
+        if (!reserve || typeof reserve.etat !== 'function') return false;
+        try {
+            const etat = await reserve.etat();
+            return !!(etat && etat.complet === true);
+        } catch (e) {
+            return false;
+        }
     }
 
     /**

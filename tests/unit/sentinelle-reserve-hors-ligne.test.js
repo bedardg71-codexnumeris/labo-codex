@@ -135,3 +135,60 @@ describe('le gabarit et son entourage', () => {
         expect(code).not.toMatch(/netlify\.app|codexnumeris/);
     });
 });
+
+// ---------------------------------------------------------------- lot B : rester à jour
+describe('lot B · rester à jour', () => {
+    const sansCommentaires = (s) => s.split('\n').filter((l) => !/^\s*(\/\/|\/?\*)/.test(l)).join('\n');
+
+    it('« Recharger » passe par la réserve : activer la version en attente, PUIS recharger', () => {
+        const main = sansCommentaires(lire('js', 'main.js'));
+        expect(tranche(main, 'window.rechargerPage = function() {', 'window.ouvrirImportTxtCartouche')).toMatch(/reserveHorsLigne\.activerPuisRecharger\(\)/);
+        const page = sansCommentaires(lire('js', 'reserve-hors-ligne.js'));
+        const geste = tranche(page, 'async function activerPuisRecharger()', 'async function verifier()');
+        expect(geste).toMatch(/postMessage\(\{ type: 'activer' \}\)/);
+        expect(geste).toMatch(/attente\.state === 'activated'/);
+        // Aucun rechargement d'office : le seul `reload` de ce fichier est dans le geste de « Recharger ».
+        expect(page.match(/location\.reload\(\)/g).length).toBe(geste.match(/location\.reload\(\)/g).length);
+    });
+
+    it('le bandeau de version attend la réserve complète là où un service worker sert l\'application', () => {
+        const init = sansCommentaires(lire('js', 'init-inline.js'));
+        const sonde = tranche(init, 'async function verifierMiseAJourDistante()', "window.addEventListener('luciole:version-prete'");
+        expect(sonde).toMatch(/fetch\('version\.json', \{ cache: 'no-store', redirect: 'manual' \}\)/);
+        expect(sonde).toMatch(/reponse\.type === 'opaqueredirect'[^\n]*\{\s*signalerSessionExpiree\(\);/);
+        // Avec la réserve : relire sw.js, et sortir AVANT d'afficher le bandeau.
+        expect(sonde).toMatch(/reserve\.estPossible\(\)\) \{\s*reserve\.verifier\(\);\s*return;/);
+        expect(sonde.indexOf('reserve.verifier()')).toBeLessThan(sonde.indexOf('afficherBandeauVersion('));
+        // L'annonce ne vient que d'une réserve que le service worker dit complète.
+        const page = sansCommentaires(lire('js', 'reserve-hors-ligne.js'));
+        expect(tranche(page, 'async function annoncerSiUneAutreVersionEstPrete', 'function surveiller')).toMatch(/reponse\.complet && reponse\.build && reponse\.build !== window\.BUILD_ID/);
+    });
+
+    it('#1004 : revérification au retour de l\'onglet, au plus une fois par 5 minutes, sans rechargement', () => {
+        const init = sansCommentaires(lire('js', 'init-inline.js'));
+        expect(init).toMatch(/const INTERVALLE_VERIFICATION_MS = 5 \* 60 \* 1000;/);
+        const retour = tranche(init, "document.addEventListener('visibilitychange'", 'window.afficherModalNouveautes = afficherModalNouveautes', { longueurMin: 50 });
+        expect(retour).toMatch(/visibilityState !== 'visible'\) return;/);
+        expect(retour).toMatch(/Date\.now\(\) - derniereVerification < INTERVALLE_VERIFICATION_MS\) return;/);
+        expect(retour).not.toMatch(/reload/);
+    });
+
+    it('M1 et M2 : les textes validés par Grégoire le 23 déc. 2026, mot pour mot', () => {
+        const index = lire('index.html');
+        const bandeau = tranche(index, '<div id="bandeau-session-expiree"', '<!-- MODAL NOUVEAUTÉS BETA -->');
+        expect(bandeau).toContain('>Ta connexion à Luciole a expiré. Tu peux continuer à travailler, mais les mises à jour n\'arrivent plus. Tes données restent sur cet appareil.<');
+        expect(bandeau).toMatch(/<button data-action="seReconnecter"[^>]*>\s*Me reconnecter\s*<\/button>/);
+        const stockage = lire('js', 'travaux-stockage.js');
+        expect(stockage).toContain("'S\\'ouvre sans réseau : oui'");
+        expect(stockage).toContain("'S\\'ouvre sans réseau : pas encore. Garde Luciole ouverte en ligne un moment.'");
+    });
+
+    it('reconnexion.html : publiée, jamais en réserve, sans script, et elle ramène à l\'application', () => {
+        expect(FICHIERS_RACINE).toContain('reconnexion.html');
+        expect(AU_RESEAU).toContain('reconnexion.html');
+        const page = lire('reconnexion.html');
+        expect(page).not.toMatch(/<script/i);
+        expect(page).toMatch(/<meta http-equiv="refresh" content="0; url=\.\/">/);
+        expect(sansCommentaires(lire('js', 'init-inline.js'))).toMatch(/window\.location\.assign\('reconnexion\.html'\)/);
+    });
+});
