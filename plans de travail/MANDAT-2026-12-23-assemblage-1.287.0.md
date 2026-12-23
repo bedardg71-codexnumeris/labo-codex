@@ -40,4 +40,6 @@ Conflits : BACKLOG.md (les deux côtés gardés) et deux jetons `?v=` d'index.ht
 
 ## Lancement
 
-Nouvelles validées par Grégoire le 23 déc., 14 h 46 (Toronto). Mise en ligne : EN ATTENTE de sa réponse sur la carte du fil d'assemblage.
+Mise en ligne : OUI, si le verdict est vert. 23 déc. 2026, 14 h 57 (Toronto), Grégoire, carte du fil d'assemblage : « Oui, si tout est vert ». Un rouge inexpliqué arrête tout.
+
+Nouvelles validées par Grégoire le 23 déc., 14 h 46 ; phrase de la Modélisation à 14 h 57.
