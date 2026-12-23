@@ -200,6 +200,8 @@
             if (!isNaN(a) && !isNaN(b) && b < a) return 'Moins de productions retenues (' + a + ' → ' + b + ') : la note s\'appuie sur moins de démonstrations, chacune pèse donc plus lourd.';
             return 'Le nombre de productions retenues change : la base de démonstrations sur laquelle la note se construit n\'est plus la même.';
         },
+        // #1367 (1.287) : cette phrase n'est vraie que là où le minimum retient la note. Hors de cette famille,
+        // l'écart n'est pas listé du tout : voir `_aUnEffet`.
         'portfolio.minimumCompletion': function () {
             return 'Le minimum de productions exigées change : tant qu\'il n\'est pas atteint, l\'écran affiche « — » à la place de la note.';
         },
@@ -245,8 +247,34 @@
     // #1187 : un écart sous `systeme_reprises` ne change rien à la note (aucun calcul ne le lit). Sans ce filtre,
     // la liste « Ce que ces réglages changent » le dirait par le repli « Réglage modifié. » : une ligne pour rien.
     var SANS_EFFET_SUR_LA_NOTE = /^(configuration\.)?systeme_reprises(\.|$)/;
-    function _aUnEffet(entree) {
-        return !(entree && SANS_EFFET_SUR_LA_NOTE.test(String(entree.chemin || '')));
+
+    // #1367 (1.287, tranché par Grégoire le 23 déc. 2026) : le minimum de productions ne retient la note (le « — »)
+    // que dans UNE famille, celle de `_minimumDeLaNoteProvisoire` (js/profil-etudiant-calculs.js, #1203) : le type
+    // rangé `standards`, portfolio non désactivé. Ailleurs, l'écart du minimum ne change rien à l'écran : il n'est
+    // pas listé, et rien ne le remplace (ni phrase, ni « Réglage modifié. »).
+    // ⚠ Le type rangé `standards` n'est PAS la pratique que l'écran nomme « Par standards » (type `cibles`, qui n'a
+    // pas de minimum) : c'est celui des pratiques à productions retenues (pratique-registre.js, REPRÉSENTATIONS).
+    var ECART_DU_MINIMUM = /^(configuration\.)?portfolio\.minimumCompletion$/;
+    var TYPES_ANCIENS_DE_STANDARDS = ['alternative', 'pan-maitrise', 'pan-maitrise-json', 'pan-standards', 'pan-objectifs'];
+    function _leMinimumRetientLaNote(config) {
+        if (!_estObjetSimple(config)) return false;
+        var interne = _estObjetSimple(config.configuration) ? config.configuration : {};
+        var type = String(config.type || interne.type || '');
+        if (type !== 'standards' && TYPES_ANCIENS_DE_STANDARDS.indexOf(type) < 0) return false;
+        var portfolio = config.portfolio || interne.portfolio;
+        return !!portfolio && portfolio.actif !== false;
+    }
+
+    /**
+     * Cet écart change-t-il quelque chose à la note ou à son affichage ? Pur.
+     * @param {object} entree - une entrée du diff
+     * @param {object} configA, configB - les deux configs comparées (la famille se lit là)
+     */
+    function _aUnEffet(entree, configA, configB) {
+        var chemin = String((entree && entree.chemin) || '');
+        if (SANS_EFFET_SUR_LA_NOTE.test(chemin)) return false;
+        if (ECART_DU_MINIMUM.test(chemin)) return _leMinimumRetientLaNote(configA) || _leMinimumRetientLaNote(configB);
+        return true;
     }
 
     /**
@@ -314,7 +342,7 @@
      * @returns {Array<{chemin, type, effet}>}
      */
     function phrasesEffetEntreConfigs(configA, configB) {
-        return diffConfigsPratiques(configA, configB).filter(_aUnEffet).map(function (d) {
+        return diffConfigsPratiques(configA, configB).filter(function (d) { return _aUnEffet(d, configA, configB); }).map(function (d) {
             return { chemin: d.chemin, type: d.type, effet: phraseEffetPourDiff(d) };
         });
     }
