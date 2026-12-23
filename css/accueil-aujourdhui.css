@@ -31,6 +31,35 @@
 .auj-pill--passee { opacity: 0.55; }
 .auj-pill--vide { border: none; color: var(--texte-secondaire); padding-left: 0; }
 
+/* Le mois des séances (1.290, lot D, 23 déc. 2026) : le choix « Semaine » / « Mois », puis sept colonnes de dimanche à samedi.
+   Même sobriété que la semaine : des filets, aucun fond ; aujourd'hui porte le même trait de luciole. */
+.auj-choix { display: flex; justify-content: center; gap: 6px; margin: 0 0 10px; }
+.auj-choix-bouton { min-height: 44px; min-width: 96px; }
+.auj-choix-bouton[aria-pressed="true"] { border-color: var(--accent-primaire); font-weight: 600; }
+.auj-mois { flex: 1; min-width: 0; border-collapse: collapse; table-layout: fixed; }
+.auj-mois th { font-size: 0.78rem; font-weight: 400; color: var(--texte-secondaire); text-align: left; padding: 4px 6px; }
+.auj-mois th abbr { text-decoration: none; }
+.auj-mois td { border: 1px solid var(--bordure-claire); vertical-align: top; padding: 0; height: 76px; }
+.auj-mois-case {
+    display: flex; flex-direction: column; gap: 2px; width: 100%; height: 100%; min-height: 76px; box-sizing: border-box;
+    padding: 4px 6px; font: inherit; font-size: 0.78rem; text-align: left; color: var(--texte-principal);
+    background: transparent; border: 0; border-top: 3px solid transparent;
+}
+button.auj-mois-case { cursor: pointer; }
+button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline: 2px solid var(--accent-primaire); outline-offset: -2px; }
+.auj-mois-case--hors { opacity: 0.5; }
+.auj-mois-case--aujourdhui { border-top-color: var(--accent-primaire); }
+.auj-mois-numero { color: var(--texte-secondaire); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.auj-mois-case--aujourdhui .auj-mois-numero { color: var(--texte-principal); font-weight: 600; }
+.auj-mois-nom, .auj-mois-reste { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.auj-mois-reste { color: var(--texte-secondaire); }
+.auj-mois-jour { margin: 14px 52px 0; }
+@media (max-width: 899px) {
+    .auj-mois-auj { display: none; }                 /* à 820 px, le trait du haut suffit à dire « aujourd'hui » */
+    .auj-mois th, .auj-mois-case { padding-left: 4px; padding-right: 4px; }
+    .auj-mois-jour { margin-left: 0; margin-right: 0; }
+}
+
 /* Les trois blocs */
 /* Supports (8 déc., 7 h 33, Grégoire : « les sections ne sont pas assez distinctes ») : un panneau
    commun pour les trois blocs, une carte par outil ; l'agenda reste une bande à filet. */
