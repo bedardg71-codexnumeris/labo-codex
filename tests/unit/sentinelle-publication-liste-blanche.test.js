@@ -77,7 +77,8 @@ describe('rien ne déborde : la publication ne contient que la liste blanche', (
         // ⚠ ESSAI SEULEMENT (`essai/police-luciole`, 7 déc. 2026) : `fonts/`, la police Luciole.
         // 12 déc. 2026 (Grégoire) : `Logo/`, mais seulement ses fichiers « luciole-* » (logos et icônes de Luciole).
         // 22 déc. 2026 : `effacer.html`, la page à part de « Effacer Luciole de cet appareil » (sans elle, le geste donnerait 404).
-        expect(racinePubliee).toEqual(['Logo', 'autocollants', 'css', 'departs', 'departs.html', 'effacer.html', 'fonts', 'icons', 'img', 'index.html', 'js', 'libs',
+        // 23 déc. 2026 (#799) : `404.html`, la page d'une mauvaise adresse (sans elle, Netlify sert la sienne, en anglais).
+        expect(racinePubliee).toEqual(['404.html', 'Logo', 'autocollants', 'css', 'departs', 'departs.html', 'effacer.html', 'fonts', 'icons', 'img', 'index.html', 'js', 'libs',
             'styles.css', 'version.js', 'version.json']);
         expect([...fichiers].filter((f) => f.startsWith('Logo/') && !/^Logo\/luciole-[^/]+$/.test(f))).toEqual([]);
     });
