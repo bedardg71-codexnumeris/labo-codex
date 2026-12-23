@@ -93,7 +93,7 @@ test('devis · coller, lire, corriger, ranger 4EF0 : rien n’est écrit avant �
     expect(r).toHaveLength(1);
     expect(r[0]).toMatchObject({ code: '4EF0', enonce: 'Analyser des textes littéraires.' });
     expect(r[0].id).toMatch(/^DEVIS_/);
-    expect(r[0].elements[0]).toEqual({ texte: 'Reconnaître le propos du texte, retouché', criteres: ['Formulation juste des éléments importants du propos du texte.', 'Critère ajouté à la main.'] });
+    expect(r[0].elements[0]).toEqual({ id: expect.stringMatching(/^EL_/), texte: 'Reconnaître le propos du texte, retouché', criteres: ['Formulation juste des éléments importants du propos du texte.', 'Critère ajouté à la main.'] });
     expect(r[0].elements.reduce((n, e) => n + e.criteres.length, 0)).toBe(18);
     expect(r[0].activites).toMatchObject({ ponderation: '2-2-3 ou 1-3-3', unites: '2⅓', heures: '60' });
     expect(await lesCours(page)).toBe(coursAvant);

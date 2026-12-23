@@ -410,12 +410,122 @@
             numero: m.numero || '',
             enonce: m.enonce || '',
             contexte: (m.contexte || []).slice(),
-            elements: (m.elements || []).map(function (el) { return { texte: el.texte || '', criteres: (el.criteres || []).slice() }; }),
+            elements: (m.elements || []).map(function (el) { return avecSonId({ texte: el.texte || '', criteres: (el.criteres || []).slice() }, el); }),
             activites: activitesSures(m.activites),
             ecartees: (m.ecartees || []).slice()
         };
     }
     D.copie = copie;
+
+    /**
+     * #1259 (1.287, 23 déc. 2026) — L'IDENTIFIANT D'UN ÉLÉMENT DE COMPÉTENCE. Un critère de grille peut viser un élément
+     * (`critere.objectifs`, js/pratiques/objectifs-des-criteres.js) ; or l'écran du devis déplace et retire les éléments :
+     * le rang ne tient pas. Chaque élément porte donc un `id`, qui le suit quand on le monte, le descend ou retouche
+     * son texte, et qui part avec lui quand on le retire.
+     *   · L'id se pose à l'ÉCRITURE (`ranger`), jamais à la lecture : un devis d'avant reçoit ses ids au premier geste
+     *     qui l'écrit (`donnerLesIds`, pour le geste de relier un critère).
+     *   · Il est tiré du texte de l'élément à ce moment-là, puis il ne bouge plus : un texte corrigé garde son id. Deux
+     *     collègues qui rangent le même devis obtiennent les mêmes ids ; si l'un l'avait corrigé avant de le ranger, le
+     *     lien d'une grille partagée se retrouve par le libellé (objectifs-des-criteres.js, règle 5). Deux éléments du
+     *     même texte dans un devis : le second porte un suffixe.
+     *   · Un devis RECOLLÉ ou REÇU à la place d'un devis rangé n'a pas ces ids : `reprendreLesIds` les lui rend.
+     *   · `memeContenu` l'ignore : deux devis qui disent la même chose restent « identiques ».
+     */
+    function avecSonId(neuf, source) {
+        if (source && typeof source.id === 'string' && source.id) neuf.id = source.id;
+        return neuf;
+    }
+
+    /** Une empreinte courte et stable d'un texte (FNV-1a, 32 bits), en base 36. */
+    function empreinte(texte) {
+        var h = 0x811c9dc5, t = cle(String(texte == null ? '' : texte));
+        for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+        return h.toString(36);
+    }
+
+    /**
+     * Les éléments, chacun avec son `id` : celui qu'il porte, sinon un neuf tiré de son texte. Rend de nouveaux objets.
+     * @param {Array} elements
+     * @param {Array} [anciens] - les éléments du devis remplacé : un id neuf ne reprend jamais un des leurs, sinon un
+     *   lien vers l'élément disparu désignerait en silence un autre élément
+     */
+    function elementsAvecIds(elements, anciens) {
+        var liste = Array.isArray(elements) ? elements : [];
+        var pris = {};
+        (Array.isArray(anciens) ? anciens : []).forEach(function (el) { if (el && el.id) pris[el.id] = el; });
+        var vus = {};
+        liste.forEach(function (el) { if (el && typeof el.id === 'string' && el.id && !vus[el.id]) { vus[el.id] = true; pris[el.id] = el; } });
+        return liste.map(function (el) {
+            var r = Object.assign({}, el);
+            if (typeof el.id === 'string' && el.id && pris[el.id] === el) return r;
+            var base = 'EL_' + empreinte(el.texte), id = base, n = 2;
+            while (pris[id]) id = base + '_' + (n++);
+            pris[id] = r;
+            r.id = id;
+            return r;
+        });
+    }
+    D.elementsAvecIds = elementsAvecIds;
+
+    /** Les mots d'un texte, pour reconnaître un élément : sans accents, casse, ponctuation ni marque du pluriel. */
+    function motsDe(texte) {
+        return cle(texte == null ? '' : texte).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean)
+            .map(function (m) { return m.length > 2 ? m.replace(/[sx]$/, '') : m; });
+    }
+
+    /** Une seule lettre de trop, de moins, changée, ou deux voisines inversées. */
+    function aUneLettrePres(a, b) {
+        if (a.length > b.length) { var t = a; a = b; b = t; }
+        if (b.length - a.length > 1) return false;
+        var i = 0;
+        while (i < a.length && a[i] === b[i]) i++;
+        if (a.length < b.length) return a.slice(i) === b.slice(i + 1);
+        return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+    }
+
+    /**
+     * Le même texte, à une coquille près : les mêmes mots dans le même ordre, dont deux au plus diffèrent d'une seule
+     * lettre. Prudent exprès : dans un vrai devis (000Z), « Saisir le sens d'un message oral » et « … d'un message lu »
+     * sont deux éléments. Un mot de moins de quatre lettres ou qui porte un chiffre doit être le même.
+     */
+    function aUneCoquillePres(a, b) {
+        var x = motsDe(a), y = motsDe(b), ecarts = 0;
+        if (!x.length || x.length !== y.length) return false;
+        for (var i = 0; i < x.length; i++) {
+            if (x[i] === y[i]) continue;
+            if (++ecarts > 2 || Math.min(x[i].length, y[i].length) < 4 || /\d/.test(x[i] + y[i]) || !aUneLettrePres(x[i], y[i])) return false;
+        }
+        return true;
+    }
+
+    /**
+     * Un devis prend la place d'un devis rangé (recollé, reçu d'un·e collègue) : chaque élément qu'on y reconnaît
+     * reprend l'id de l'ancien, pour que les critères reliés le restent. On le reconnaît à son id ; sinon au même texte ;
+     * sinon au même texte à une coquille près. Dans le doute (deux candidats), on ne choisit pas : le lien est rompu, et
+     * l'écran le dit, plutôt que de suivre un autre objectif.
+     */
+    function reprendreLesIds(elements, anciens) {
+        var neufs = elements.map(function (el) { return Object.assign({}, el); });
+        var restants = anciens.filter(function (a) { return a.id && !neufs.some(function (n) { return n.id === a.id; }); });
+        var aTrouver = neufs.filter(function (n) { return !n.id || !anciens.some(function (a) { return a.id === n.id; }); });
+        var memeTexte = function (a, b) { var t = motsDe(a).join(''); return !!t && t === motsDe(b).join(''); };
+        [memeTexte, aUneCoquillePres].forEach(function (meme) {
+            var paires = [];
+            aTrouver.forEach(function (n) {
+                var siens = restants.filter(function (a) { return meme(n.texte, a.texte); });
+                if (!siens.length) return;
+                var rivaux = aTrouver.filter(function (x) { return meme(x.texte, siens[0].texte); });
+                // Des jumeaux (le même texte deux fois, avant et après) se suivent dans l'ordre ; une coquille, elle, ne souffre aucun doute.
+                if (siens.length === rivaux.length && (siens.length === 1 || meme === memeTexte)) paires.push([n, siens[rivaux.indexOf(n)]]);
+            });
+            paires.forEach(function (p) {
+                p[0].id = p[1].id;
+                aTrouver.splice(aTrouver.indexOf(p[0]), 1);
+                restants.splice(restants.indexOf(p[1]), 1);
+            });
+        });
+        return neufs;
+    }
 
     /** La liste que désigne une adresse `{ zone: 'contexte' | 'ecartees' }` ou `{ zone: 'element', e }`. */
     function liste(m, adr) {
@@ -513,7 +623,7 @@
             enonce: net(m.enonce),
             contexte: (m.contexte || []).map(net).filter(Boolean),
             elements: (m.elements || []).map(function (el) {
-                return { texte: net(el.texte), criteres: (el.criteres || []).map(net).filter(Boolean) };
+                return avecSonId({ texte: net(el.texte), criteres: (el.criteres || []).map(net).filter(Boolean) }, el);   // #1259 : l'id suit
             }).filter(function (el) { return el.texte || el.criteres.length; }),
             activites: a
         };
@@ -527,7 +637,7 @@
             enonce: typeof d.enonce === 'string' ? d.enonce : '',
             contexte: textes(d.contexte),
             elements: (Array.isArray(d.elements) ? d.elements : []).filter(function (el) { return el && typeof el === 'object'; })
-                .map(function (el) { return { texte: typeof el.texte === 'string' ? el.texte : '', criteres: textes(el.criteres) }; }),
+                .map(function (el) { return avecSonId({ texte: typeof el.texte === 'string' ? el.texte : '', criteres: textes(el.criteres) }, el); }),   // #1259
             activites: activitesSures(d.activites)
         };
         ['id', 'dateCreation', 'dateModification'].forEach(function (k) { if (typeof d[k] === 'string') r[k] = d[k]; });
@@ -576,6 +686,9 @@
         if (!net2 || !net2.code) return null;
         var p = D.place(liste, net2, opts.idOuvert);
         if (p.conflit) return null;
+        // #1259 : chaque élément rangé porte son id ; à la place d'un devis rangé, il reprend celui de l'ancien.
+        var anciens = p.index === -1 ? [] : liste[p.index].elements;
+        net2.elements = elementsAvecIds(reprendreLesIds(net2.elements, anciens), anciens);
         net2.dateModification = opts.maintenant;
         if (p.index === -1) {
             net2.id = opts.idNeuf;
@@ -585,6 +698,21 @@
         net2.id = liste[p.index].id || opts.idNeuf;
         net2.dateCreation = liste[p.index].dateCreation || opts.maintenant;
         liste[p.index] = net2;
+        return liste;
+    };
+
+    /**
+     * #1259 — donne leurs ids aux éléments d'un devis rangé AVANT ce lot, pour le geste qui relie un critère à l'un d'eux.
+     * Rend la réserve neuve, ou `null` quand il n'y a rien à écrire (devis absent, ou ses éléments ont déjà leurs ids).
+     * Rien d'autre ne bouge : ni les textes, ni les dates.
+     * @param {Array} reserve
+     * @param {string} code - le code du devis
+     */
+    D.donnerLesIds = function (reserve, code) {
+        var liste = D.reserveSure(reserve), c = codeNet(code);
+        var i = c ? liste.findIndex(function (d) { return d.code === c; }) : -1;
+        if (i === -1 || liste[i].elements.every(function (el) { return typeof el.id === 'string' && el.id; })) return null;
+        liste[i] = Object.assign({}, liste[i], { elements: elementsAvecIds(liste[i].elements) });
         return liste;
     };
 
@@ -603,7 +731,9 @@
     D.memeContenu = function (a, b) {
         var contenu = function (d) {
             var s = devisSur(d) || devisSur({});
-            return JSON.stringify(D.pourReserve({ numero: s.code, enonce: s.enonce, contexte: s.contexte, elements: s.elements, activites: s.activites }));
+            // #1259 : sans les ids des éléments — un devis rangé avant eux et le même devis rangé après disent la même chose.
+            var elements = s.elements.map(function (el) { return { texte: el.texte, criteres: el.criteres }; });
+            return JSON.stringify(D.pourReserve({ numero: s.code, enonce: s.enonce, contexte: s.contexte, elements: elements, activites: s.activites }));
         };
         return contenu(a) === contenu(b);
     };

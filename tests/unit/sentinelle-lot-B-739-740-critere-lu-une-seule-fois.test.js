@@ -82,6 +82,7 @@ function monterProfil(grille = GRILLE, evaluations = EVALUATIONS()) {
     const stubs = {
         // helpers (barres) appelle `calculerMoyennesCriteres`, qui vit dans calculs : renvoi vers la VRAIE, une fois chargée.
         calculerMoyennesCriteres: (da) => win.calculerMoyennesCriteres(da),
+        lireMoyennesSuivies: (da) => win.lireMoyennesSuivies(da),   // ↻ #1259 (1.287) : les barres lisent les moyennes avec le libellé des objectifs
         // helpers résout la grille par SA propre `obtenirGrilleReferenceDepistage` (préférence + grilles en base) ;
         // calculs, chargé après, lit le stub ci-dessous. Les deux mènent à la même grille.
         db: { get: async () => null, getSync: (k, d) => (k === 'test_echellesTemplates' ? [ECHELLE] : k === 'test_grillesTemplates' ? (grille ? [grille] : []) : (d !== undefined ? d : null)),

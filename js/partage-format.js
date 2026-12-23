@@ -151,6 +151,16 @@
         // productions de l'AUTEUR, posés par son geste. Elles ne partent pas : chez qui reçoit, tout compte par défaut.
         // (`configuration` est un objet-libre, déjà copié en profondeur : le retrait ne touche pas la pratique source.)
         if (type === 'pratique' && projection.configuration) delete projection.configuration.productionsExclues;
+        // #1259 (1.287) : d'un critère relié à des objectifs, seuls les liens vers un DEVIS partent. Un lien vers la
+        // carte d'alignement désigne un bloc d'une carte de l'auteur·e, qui n'existe pas chez l'autre : il est retiré
+        // ici (la projection est une copie : la grille source garde tous ses liens).
+        if (type === 'grille' && Array.isArray(projection.criteres)) {
+            projection.criteres.forEach(function (c) {
+                if (!c || !Array.isArray(c.objectifs)) return;
+                c.objectifs = c.objectifs.filter(function (l) { return l && l.source === 'devis' && l.codeDevis && l.elementId; });
+                if (c.objectifs.length === 0) delete c.objectifs;
+            });
+        }
         return projection;
     }
     partageFormat.projeterEntite = projeterEntite;

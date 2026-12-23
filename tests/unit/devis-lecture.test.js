@@ -345,7 +345,12 @@ describe('R — la réserve de devis', () => {
         const d = pour('01FL');
         const rouvert = D.depuisReserve(D.ranger([], d, opts(1))[0]);
         expect(rouvert.ecartees).toEqual([]);
-        expect(D.pourReserve(rouvert)).toEqual(d);
+        // ↻ #1259 (1.287) : un devis rangé donne un `id` à chaque élément, et l'id suit l'aller-retour. Le contenu, lui, est le même.
+        const range = D.pourReserve(rouvert);
+        expect(range.elements.every((el) => /^EL_[0-9a-z]+(_\d+)?$/.test(el.id))).toBe(true);
+        expect(new Set(range.elements.map((el) => el.id)).size).toBe(range.elements.length);
+        expect(Object.assign({}, range, { elements: range.elements.map(({ id, ...reste }) => reste) })).toEqual(d);
+        expect(D.memeContenu(range, d)).toBe(true);
     });
 
     it('une réserve venue d’ailleurs et mal formée ne casse rien, et n’apporte que des textes', () => {

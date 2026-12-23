@@ -908,6 +908,66 @@ function trouverCritereDepistage(nomCritere, grille) {
     return estCritereSurveilleParDepistage(reference) ? reference : null;
 }
 
+/* ===============================
+   #1259 (1.287, 23 déc. 2026) — LES OBJECTIFS DES CRITÈRES. La règle vit dans `ObjectifsDesCriteres`
+   (js/pratiques/objectifs-des-criteres.js) ; ici, seulement la lecture du stockage, une fois par lot de calculs.
+   =============================== */
+
+const _correspondanceObjectifsParLot = new WeakMap();
+
+/**
+ * La correspondance « critère d'une grille → objectif suivi » du trimestre, ou `null` quand aucun critère d'aucune
+ * grille ne porte de lien : alors rien n'est lu de plus, et tous les lecteurs calculent comme avant ce lot.
+ * @returns {Object|null} voir `ObjectifsDesCriteres.creer`
+ */
+function correspondanceObjectifsDesCriteres() {
+    if (!window.ObjectifsDesCriteres) return null;
+    const simule = typeof obtenirDonneesSimulationOuNull === 'function' && obtenirDonneesSimulationOuNull('evaluationsSauvegardees');
+    const lot = (!simule && typeof jetonCacheLecture === 'function') ? jetonCacheLecture() : null;
+    if (lot && _correspondanceObjectifsParLot.has(lot)) return _correspondanceObjectifsParLot.get(lot);
+    const correspondance = _lireCorrespondanceObjectifs(db.getSync(cle('grillesTemplates'), []) || []);
+    if (lot) _correspondanceObjectifsParLot.set(lot, correspondance);
+    return correspondance;
+}
+
+/** Une grille au moins porte-t-elle un critère relié ? Sinon ni les cartes ni les devis ne sont lus. */
+function _uneGrillePorteUnLien(grilles) {
+    return Array.isArray(grilles) && grilles.some((g) => g && Array.isArray(g.criteres)
+        && g.criteres.some((c) => c && Array.isArray(c.objectifs) && c.objectifs.length > 0));
+}
+
+function _lireCorrespondanceObjectifs(grilles) {
+    if (!_uneGrillePorteUnLien(grilles)) return null;
+    const pd = window.planificationDonnees;
+    const L = window.devisLecture;
+    const enDemo = typeof window.estEnModeDemo === 'function' && window.estEnModeDemo();
+    const correspondance = window.ObjectifsDesCriteres.creer({
+        grilles,
+        productions: obtenirDonneesSelonMode('productions') || [],
+        cartes: (pd && typeof pd.lireCartes === 'function') ? pd.lireCartes() : {},
+        // La réserve de devis : celle de la démonstration quand on y est, sinon la vraie (la règle de materiel-devis.js).
+        devis: L ? L.reserveSure(db.getSync(enDemo ? L.CLE_RESERVE_DEMO : L.CLE_RESERVE, [])) : []
+    });
+    return (correspondance && correspondance.aDesLiens) ? correspondance : null;
+}
+
+/** Le critère de la grille de dépistage qui porte EXACTEMENT ce nom (majuscules, accents et espaces mis à part), ou null. */
+function _critereDepistageDeCeNom(nomCritere, grille) {
+    const nom = _normaliserNomCritere(nomCritere);
+    if (!nom || !grille || !Array.isArray(grille.criteres)) return null;
+    return grille.criteres.find((c) => c && _normaliserNomCritere(c.nom) === nom) || null;
+}
+
+/**
+ * #1259 — un critère RELIÉ est-il lu par le dépistage ? Sa complexité SOLO se lit dans la grille de dépistage quand elle
+ * porte ce nom (#1117), sinon dans la grille de sa copie. Réglé « Aucun », il ne nourrit pas le dépistage, même relié (#740).
+ * @returns {Object|null} le critère de grille lu, ou null s'il est hors du dépistage
+ */
+function _critereRelieLuParDepistage(correspondance, evaluation, entree, grilleDepistage) {
+    const critere = _critereDepistageDeCeNom(entree.critereNom, grilleDepistage) || correspondance.critereDeGrille(evaluation, entree);
+    return (critere && estCritereSurveilleParDepistage(critere)) ? critere : null;
+}
+
 /**
  * Moyenne par critère surveillé, sur un lot d'évaluations. Le corps de
  * `calculerMoyennesCriteres` (toutes les évaluations) ; `calculerMoyennesCriteresRecents`
@@ -921,12 +981,15 @@ function trouverCritereDepistage(nomCritere, grille) {
  * @param {Object} grille - grille de référence (non nulle, avec critères)
  * @returns {Object|null} - { <cleNormalisee>: 0-1 | null }, ou null si rien n'a été lu
  */
-function _moyennesCriteresDepistage(evaluations, grille) {
+function _moyennesCriteresDepistage(evaluations, grille, correspondance) {
     const cacheTables = new Map();
     const scoresCriteres = {};
     criteresSurveillesParDepistage(grille).forEach(c => {
         scoresCriteres[_normaliserNomCritere(c.nom)] = [];
     });
+    // #1259 : les objectifs rencontrés (clé → libellé) et les critères de la grille qu'un lien a déplacés sous un objectif.
+    const objectifs = new Map();
+    const relies = new Set();
 
     evaluations.forEach(evaluation => {
         if (!evaluation.criteres || !Array.isArray(evaluation.criteres)) {
@@ -934,13 +997,29 @@ function _moyennesCriteresDepistage(evaluations, grille) {
             return;
         }
         const table = tableConversionPourEvaluation(evaluation, cacheTables);
+        const plusBas = new Map();   // QE1 : dans une production, l'objectif prend la valeur la plus basse de ses critères
         evaluation.criteres.forEach(critereSauvegarde => {
             if (!critereSauvegarde) return;
             const score = scoreCritereEvaluation(critereSauvegarde, table);
             if (score === null) return;
+            const suivis = correspondance ? correspondance.suivis(evaluation, critereSauvegarde).filter(s => s.objectif) : [];
+            if (suivis.length > 0) {
+                const deLaGrille = _critereDepistageDeCeNom(critereSauvegarde.critereNom, grille);
+                if (deLaGrille) relies.add(_normaliserNomCritere(deLaGrille.nom));
+                if (!_critereRelieLuParDepistage(correspondance, evaluation, critereSauvegarde, grille)) return;
+                suivis.forEach(s => {
+                    objectifs.set(s.cle, s.objectif.etiquette);
+                    if (!plusBas.has(s.cle) || score < plusBas.get(s.cle)) plusBas.set(s.cle, score);
+                });
+                return;
+            }
             const reference = trouverCritereDepistage(critereSauvegarde.critereNom, grille);
             if (!reference) return;
             scoresCriteres[_normaliserNomCritere(reference.nom)].push(score);
+        });
+        plusBas.forEach((score, cleObjectif) => {
+            if (!scoresCriteres[cleObjectif]) scoresCriteres[cleObjectif] = [];
+            scoresCriteres[cleObjectif].push(score);
         });
     });
 
@@ -960,7 +1039,10 @@ function _moyennesCriteresDepistage(evaluations, grille) {
             moyennes[cleCritereNorm] = null;
         }
     });
-    return aucuneDonnee ? null : moyennes;
+    if (aucuneDonnee) return null;
+    // Un critère de la grille de dépistage que ses liens ont entièrement déplacé sous un objectif (aucune valeur par son nom).
+    const remplaces = new Set(Array.from(relies).filter(cleNom => moyennes[cleNom] === null));
+    return { moyennes, objectifs, remplaces };
 }
 
 /**
@@ -969,7 +1051,24 @@ function _moyennesCriteresDepistage(evaluations, grille) {
  * @param {string} da - Numéro DA de l'étudiant
  * @returns {Object|null} - Moyennes par critère ou null
  */
-function calculerMoyennesCriteres(da) {
+function calculerMoyennesCriteres(da, options) {
+    const lecture = lireMoyennesSuivies(da, options);
+    return lecture ? lecture.moyennes : null;
+}
+
+/**
+ * #1259 (1.287) — les moyennes de `calculerMoyennesCriteres`, avec ce qu'il faut pour les montrer : le libellé des
+ * objectifs rencontrés, et les critères de la grille de dépistage que leurs liens ont déplacés sous un objectif.
+ *   · Un critère relié à un objectif nourrit la clé de cet objectif (`OBJ:…`), et non plus celle de son nom. Dans une même
+ *     production, l'objectif prend la valeur la plus basse de ses critères (QE1) ; puis la moyenne des productions.
+ *   · Un objectif entre dès qu'un de ses critères est lu par le dépistage, même absent de la grille de dépistage.
+ *   · `{ parNom: true }` : la lecture d'avant ce lot, par le nom seul. Les « avant » déjà figés des interventions sont
+ *     rangés par nom de critère : leur bilan continue de se lire ainsi (plan du 22 déc., « Le stock »).
+ * @param {string} da
+ * @param {{parNom?:boolean}} [options]
+ * @returns {{moyennes:Object, objectifs:Map<string,string>, remplaces:Set<string>}|null}
+ */
+function lireMoyennesSuivies(da, options) {
     // #1055 (15 oct. 2026, verdict de Cowork de 15 h 07) : sans le travail diagnostique. Ces moyennes
     // donnent la « Progression par critère » du profil (depuis la 1.278, le défi qui mène au pattern et
     // au palier RàI se lit dans l'objet suivi, qui écarte le diagnostic de la même façon) : un diagnostic n'y
@@ -999,7 +1098,7 @@ function calculerMoyennesCriteres(da) {
         return null;
     }
 
-    return _moyennesCriteresDepistage(evaluationsEleve, grille);
+    return _moyennesCriteresDepistage(evaluationsEleve, grille, (options && options.parNom) ? null : correspondanceObjectifsDesCriteres());
 }
 
 // Lot C des traces (1.278, 16 déc. 2026) : `calculerMoyennesCriteresRecents` (les moyennes par critère des 6 derniers
@@ -1064,9 +1163,15 @@ function _rangDuCodeIPB(code, niveaux) {
     return n ? n.rang : null;
 }
 
-/** Ce qu'une copie dit d'un critère de fondation : `{ rang, maitrise }`, ou null si elle n'en dit rien. */
-function _lectureDuCritereIPB(ev, nomCritere, cache) {
-    var cs = ev.criteres.find(function (c) { return c && _nomsDeCritereSeRepondent(nomCritere, _normaliserNomCritere(c.critereNom)); });
+/**
+ * Ce qu'une copie dit d'un critère de fondation : `{ rang, maitrise }`, ou null si elle n'en dit rien.
+ * #1259 : un critère que la grille de cette copie relie à un objectif n'est plus lu par son nom (`correspondance`).
+ */
+function _lectureDuCritereIPB(ev, nomCritere, cache, correspondance) {
+    var cs = ev.criteres.find(function (c) {
+        return c && _nomsDeCritereSeRepondent(nomCritere, _normaliserNomCritere(c.critereNom))
+            && !(correspondance && correspondance.suivis(ev, c).some(function (s) { return s.objectif; }));
+    });
     if (!cs) return null;
     var lue = _echellePourIPB(ev.echelleId, cache);
     var code = _codeDuCritereIPB(cs, lue.echelle);
@@ -1081,6 +1186,77 @@ function _codeDuCritereIPB(cs, echelle) {
     var score = scoreCritereEvaluation(cs, null);
     if (score === null || !echelle || typeof window.niveauDuPourcentage !== 'function') return null;
     return window.niveauDuPourcentage(score * 100, echelle.niveaux, { sansNiveauZero: true });
+}
+
+/**
+ * #1259 — les objectifs que le suivi des fondations lit pour un·e étudiant·e : ceux qu'au moins un critère de fondation
+ * nourrit dans ses copies, même si ce critère est absent de la grille de dépistage. La pondération, qui ne départage que
+ * deux séries égales : la plus forte de ses critères (SA1).
+ * @returns {{objectifs:Array<{cle, nom, ponderation}>, relies:Array<string>}} `relies` : les noms normalisés des critères reliés
+ */
+function _objectifsDuSuiviDesFondations(correspondance, evaluationsEleve, grille) {
+    var parCle = new Map();
+    var relies = new Set();
+    evaluationsEleve.forEach(function (ev) {
+        ev.criteres.forEach(function (c) {
+            if (!c) return;
+            var suivis = correspondance.suivis(ev, c).filter(function (s) { return s.objectif; });
+            if (suivis.length === 0) return;
+            relies.add(_normaliserNomCritere(c.critereNom));
+            var critere = _critereRelieLuParDepistage(correspondance, ev, c, grille);
+            if (!critere) return;
+            var fondation = criteresSuiviFondations({ criteres: [critere] }).length > 0;
+            suivis.forEach(function (s) {
+                var o = parCle.get(s.cle) || { cle: s.cle, nom: s.objectif.etiquette, ponderation: 0, fondation: false };
+                o.fondation = o.fondation || fondation;
+                o.ponderation = Math.max(o.ponderation, Number(critere.ponderation) || 0);
+                parCle.set(s.cle, o);
+            });
+        });
+    });
+    return { objectifs: Array.from(parCle.values()).filter(function (o) { return o.fondation; }), relies: Array.from(relies) };
+}
+
+/** Une série du suivi des fondations : celle d'un critère resté à son nom, ou celle d'un objectif (#1259). */
+function _enSerieIPB(cleSuivie, nom, ponderation, ordre, lectures, objectif) {
+    var s = serieDuCritereIPB(lectures);
+    var derniere = lectures.filter(Boolean)[0] || null;
+    return { cle: cleSuivie, nom: nom, ponderation: ponderation, ordre: ordre, serie: s.serie, direction: s.direction,
+        lectures: s.lectures, dernierNiveau: derniere ? derniere.code : null, objectif: objectif };
+}
+
+/** Les séries de la fenêtre : une par critère de fondation de la grille de dépistage, puis une par objectif (#1259). */
+function _seriesDuSuiviDesFondations(recentes, criteresMulti, relie, correspondance, grille) {
+    var cacheEchelles = new Map();   // #529 — une échelle par évaluation
+    var series = criteresMulti.map(function (c, ordre) {
+        var nom = _normaliserNomCritere(c.nom);
+        var lectures = recentes.map(function (ev) { return _lectureDuCritereIPB(ev, nom, cacheEchelles, correspondance); });
+        return _enSerieIPB(nom, c.nom, Number(c.ponderation) || 0, ordre, lectures, false);
+    }).filter(function (s) {
+        // Un critère de la grille que ses liens ont déplacé sous un objectif ne garde pas une série vide à son nom.
+        return s.lectures > 0 || !relie.relies.some(function (n) { return _nomsDeCritereSeRepondent(s.cle, n); });
+    });
+    relie.objectifs.forEach(function (o, i) {
+        var lectures = recentes.map(function (ev) { return _lectureDeLObjectifIPB(ev, o.cle, cacheEchelles, correspondance, grille); });
+        series.push(_enSerieIPB(o.cle, o.nom, o.ponderation, criteresMulti.length + i, lectures, true));
+    });
+    return series;
+}
+
+/** Ce qu'une copie dit d'un objectif : le niveau le plus bas de ses critères lus par le dépistage (QE1), ou null. */
+function _lectureDeLObjectifIPB(ev, cleObjectif, cache, correspondance, grille) {
+    var lue = _echellePourIPB(ev.echelleId, cache);
+    if (lue.rangMaitrise == null) return null;
+    var plusBas = null;
+    ev.criteres.forEach(function (c) {
+        if (!c || !correspondance.suivis(ev, c).some(function (s) { return s.cle === cleObjectif; })) return;
+        if (!_critereRelieLuParDepistage(correspondance, ev, c, grille)) return;
+        var code = _codeDuCritereIPB(c, lue.echelle);
+        var rang = _rangDuCodeIPB(code, lue.niveaux);
+        if (rang == null) return;
+        if (!plusBas || rang < plusBas.rang) plusBas = { rang: rang, maitrise: rang >= lue.rangMaitrise, code: String(code).trim().toUpperCase() };
+    });
+    return plusBas;
 }
 
 /**
@@ -1111,14 +1287,16 @@ function serieDuCritereIPB(lectures) {
  */
 function calculerIPB(da) {
     var grille = obtenirGrilleReferenceDepistage();
-    if (!grille || !grille.criteres) return null;
+    // #1259 : une série par clé suivie. Sans aucun lien (`null`), tout se lit comme avant.
+    var correspondance = correspondanceObjectifsDesCriteres();
+    if (!correspondance && (!grille || !grille.criteres)) return null;
 
     // Les critères du suivi des fondations : les multistructurels (défaut si pas de
     // tag) parmi ceux que le dépistage lit — ou tous, observation SOLO désactivée
     // (#1117, suite). La règle vit dans `criteresSuiviFondations`, que lit aussi
     // le sous-titre de la barre au tableau de bord.
-    var criteresMulti = criteresSuiviFondations(grille);
-    if (criteresMulti.length === 0) return null;
+    var criteresMulti = criteresSuiviFondations(grille);   // sans grille : aucun
+    if (!correspondance && criteresMulti.length === 0) return null;
 
     var fenetreN = obtenirNombreProductionsPourPatterns() || 3;
     var evaluations = obtenirDonneesSelonMode('evaluationsSauvegardees') || [];
@@ -1128,17 +1306,19 @@ function calculerIPB(da) {
     var evaluationsEleve = _filtrerEtTrierEvaluationsIPB(evaluations, da, productionsIds);
     if (evaluationsEleve.length === 0) return null;
 
-    var recentes = evaluationsEleve.slice(0, fenetreN);
-    var cacheEchelles = new Map();   // #529 — une échelle par évaluation
-    var series = criteresMulti.map(function (c, ordre) {
-        var nom = _normaliserNomCritere(c.nom);
-        var lectures = recentes.map(function (ev) { return _lectureDuCritereIPB(ev, nom, cacheEchelles); });
-        var s = serieDuCritereIPB(lectures);
-        var derniere = lectures.filter(Boolean)[0] || null;
-        return { nom: c.nom, ponderation: Number(c.ponderation) || 0, ordre: ordre, serie: s.serie, direction: s.direction,
-            lectures: s.lectures, dernierNiveau: derniere ? derniere.code : null };
-    });
+    // #1259 : un objectif entre dès qu'un de ses critères est une fondation, même absent de la grille de dépistage.
+    // Sans grille de dépistage, les objectifs seuls sont lus (SUPPOSÉ, dit au rapport du lot).
+    var relie = correspondance ? _objectifsDuSuiviDesFondations(correspondance, evaluationsEleve, grille) : { objectifs: [], relies: [] };
+    if (criteresMulti.length === 0 && relie.objectifs.length === 0) return null;
 
+    var recentes = evaluationsEleve.slice(0, fenetreN);
+    var series = _seriesDuSuiviDesFondations(recentes, criteresMulti, relie, correspondance, grille);
+
+    return _resultatIPB(series, recentes.length, evaluationsEleve.length);
+}
+
+/** Ce que rend `calculerIPB`, à partir des séries de la fenêtre. */
+function _resultatIPB(series, fenetre, nbCopiesLues) {
     var bloquees = series.filter(function (s) { return s.serie > 0; })
         .sort(function (a, b) { return (b.serie - a.serie) || (b.ponderation - a.ponderation) || (a.ordre - b.ordre); });
     var bloque = bloquees[0] || null;
@@ -1147,12 +1327,17 @@ function calculerIPB(da) {
         ipb: bloque ? bloque.serie : 0,
         direction: bloque ? bloque.direction : '→',
         critereBloque: bloque ? bloque.nom : null,
+        cleBloquee: bloque ? bloque.cle : null,   // #1259 : la clé suivie (le nom normalisé, ou la clé de l'objectif)
         criteresNonMaitrises: bloquees.map(function (s) { return s.nom; }),
-        criteresMulti: criteresMulti.map(function (c) { return _normaliserNomCritere(c.nom); }),
-        fenetre: recentes.length,
-        nbArtefacts: recentes.length,
-        nbCopiesLues: evaluationsEleve.length,   // toutes les copies que le suivi lit, hors de la fenêtre aussi
-        series: series.map(function (s) { return { nom: s.nom, serie: s.serie, direction: s.direction, lectures: s.lectures, dernierNiveau: s.dernierNiveau }; })
+        criteresMulti: series.map(function (s) { return s.cle; }),
+        fenetre: fenetre,
+        nbArtefacts: fenetre,
+        nbCopiesLues: nbCopiesLues,   // toutes les copies que le suivi lit, hors de la fenêtre aussi
+        series: series.map(function (s) {
+            var r = { nom: s.nom, serie: s.serie, direction: s.direction, lectures: s.lectures, dernierNiveau: s.dernierNiveau };
+            if (s.objectif) { r.objectif = true; r.cle = s.cle; }
+            return r;
+        })
     };
 }
 
@@ -1210,6 +1395,7 @@ function diagnostiquerSuiviApprentissage(da) {
         ipb: ipb,
         direction: dir,
         critereBloque: ipbData.critereBloque,
+        cleBloquee: ipbData.cleBloquee,
         criteresNonMaitrises: ipbData.criteresNonMaitrises,
         criteresMulti: ipbData.criteresMulti,
         couleur: couleur,
@@ -1254,6 +1440,16 @@ function _critereDeLaGrilleDeDepistage() {
     return (id) => parCle.get(id) || null;
 }
 
+/**
+ * Ce qu'on suit dans le cours. QC4 : tous ses critères, par leur nom — la liste même de l'écran Observer (lot B).
+ * #1259 : un critère relié y laisse sa place à son objectif ; sans aucun lien, la liste est celle des critères, telle quelle.
+ */
+function _criteresSuivisDuCours(productions, grilles, evaluations, correspondance) {
+    const criteres = window.CriteresDuCours ? window.CriteresDuCours.lister({ productions, grilles, evaluations }) : [];
+    if (!correspondance || !window.ObjectifsDesCriteres) return criteres;
+    return window.ObjectifsDesCriteres.listerSuivis({ criteres, correspondance, productions, grilles, evaluations });
+}
+
 function _fondsDeLObjetSuivi() {
     const simule = typeof obtenirDonneesSimulationOuNull === 'function' && obtenirDonneesSimulationOuNull('evaluationsSauvegardees');
     const lot = (!simule && typeof jetonCacheLecture === 'function') ? jetonCacheLecture() : null;
@@ -1271,12 +1467,13 @@ function _fondsDeLObjetSuivi() {
     });
     const grilles = db.getSync(cle('grillesTemplates'), []) || [];
     const echelles = new Map();
+    const correspondance = correspondanceObjectifsDesCriteres();
     const fonds = {
         productions,
         grilles,
         copiesParEleve,
-        // QC4 : tous les critères du cours, par leur nom — la liste même de l'écran Observer (lot B).
-        criteres: window.CriteresDuCours ? window.CriteresDuCours.lister({ productions, grilles, evaluations: brutes }) : [],
+        correspondance,
+        criteres: _criteresSuivisDuCours(productions, grilles, brutes, correspondance),
         inscriptions: window.InscriptionsCibles ? window.InscriptionsCibles.lireToutes() : [],
         ensemblesCriteres: window.ObserverCriteres ? window.ObserverCriteres.ensemblesDuCours() : [],
         configurationCibles: _configurationParStandards(),
@@ -1323,7 +1520,8 @@ function lireObjetSuivi(da, mode) {
         inscriptions: fonds.inscriptions,
         ensemblesCriteres: fonds.ensemblesCriteres,
         estSurveille: fonds.estSurveille,
-        critereDeReference: fonds.critereDeReference
+        critereDeReference: fonds.critereDeReference,
+        correspondance: fonds.correspondance
     });
 }
 
@@ -2457,7 +2655,8 @@ function determinerCibleIntervention(da) {
     // ne le connaît pas.
     let defi = diagnostic.principalDefi;
     if (suivi.critereBloque) {
-        const cleBloque = window.cleCritere(suivi.critereBloque);
+        // #1259 : la série peut être celle d'un objectif ; sa clé suivie est alors celle de l'objet suivi.
+        const cleBloque = suivi.cleBloquee;   // `calculerIPB` la donne avec le nom
         const connu = [].concat(diagnostic.defis || [], diagnostic.progression || [], diagnostic.forces || [], diagnostic.sansRepere || [])
             .find((c) => c && c.cle === cleBloque);
         defi = connu || { nom: suivi.critereBloque, niveauSOLO: null };
@@ -2498,6 +2697,8 @@ window.mesurerSansRapprochementParLeDebut = mesurerSansRapprochementParLeDebut; 
 // #542 A3 — consommée par `profil-etudiant-sections-affichage.js` (carte RàI).
 window.diagnostiquerConversionNiveaux = diagnostiquerConversionNiveaux;
 window.calculerMoyennesCriteres = calculerMoyennesCriteres;
+window.lireMoyennesSuivies = lireMoyennesSuivies;                                   // #1259 : les moyennes, avec le libellé des objectifs
+window.correspondanceObjectifsDesCriteres = correspondanceObjectifsDesCriteres;   // #1259 : la correspondance du trimestre, lue une fois par lot
 window.calculerIPB = calculerIPB;
 window.serieDuCritereIPB = serieDuCritereIPB;
 window.diagnostiquerSuiviApprentissage = diagnostiquerSuiviApprentissage;

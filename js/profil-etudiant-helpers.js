@@ -962,16 +962,18 @@ function obtenirCriteresAvecValeurs(da) {
         return [];
     }
 
-    const moyennesCriteres = calculerMoyennesCriteres(da);
-    if (!moyennesCriteres) {
+    // #1259 (1.287) : la même correspondance que le suivi. Un critère relié à un objectif laisse sa ligne à cet objectif.
+    const lecture = lireMoyennesSuivies(da);
+    if (!lecture) {
         console.warn('⚠️ Pas de moyennes calculées pour DA', da);
         return [];
     }
+    const moyennesCriteres = lecture.moyennes;
 
     // Construire le tableau dynamiquement depuis la grille — sans les critères
     // « Aucun » (#740) : `moyennesCriteres` ne porte pas leur clé, et `?? 0`
     // en ferait une valeur de 0 %.
-    return criteresSurveillesParDepistage(grille).map(critere => {
+    const lignes = criteresSurveillesParDepistage(grille).map(critere => {
         // #553 — la même clé que `calculerMoyennesCriteres` : le nom normalisé entier,
         // sans rabotage de « francais… » (deux critères de français gardent chacun leur valeur).
         const cleNormalisee = cleCritere(critere.nom);
@@ -981,7 +983,12 @@ function obtenirCriteresAvecValeurs(da) {
             valeur: moyennesCriteres[cleNormalisee] ?? 0,
             cleNormalisee: cleNormalisee
         };
+    }).filter(ligne => !lecture.remplaces.has(ligne.cleNormalisee));
+    // Les objectifs, après les critères restés à leur nom ; `cleNormalisee` porte leur clé suivie (`OBJ:…`).
+    lecture.objectifs.forEach((etiquette, cleObjectif) => {
+        lignes.push({ nom: etiquette, valeur: moyennesCriteres[cleObjectif] ?? 0, cleNormalisee: cleObjectif, objectif: true });
     });
+    return lignes;
 }
 
 /**

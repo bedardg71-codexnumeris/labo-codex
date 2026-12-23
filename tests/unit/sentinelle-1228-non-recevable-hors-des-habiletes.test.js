@@ -129,7 +129,7 @@ describe('#1228 — les niveaux d\'une copie non recevable sortent des calculs d
         const calc = source('js/profil-etudiant-calculs.js');
         const aff = source('js/profil-etudiant-sections-affichage.js');
         const corps = [
-            tranche(calc, 'function calculerMoyennesCriteres(da) {', '// [Phase 6]', { longueurMin: 300 }),
+            tranche(calc, 'function lireMoyennesSuivies(da, options) {', '// [Phase 6]', { longueurMin: 300 }),   // ↻ #1259 (1.287) : le corps de `calculerMoyennesCriteres` y vit
             tranche(calc, 'function _fondsDeLObjetSuivi() {', 'function lireObjetSuivi(', { longueurMin: 300 }),
             tranche(calc, 'function _filtrerEtTrierEvaluationsIPB(', 'function _echellePourIPB(', { longueurMin: 100 }),   // ↻ 16 déc. 2026 (IPB par critère) : la fonction qui suit a changé
             tranche(calc, 'function identifierDefiSpecifique(da) {', '// Prendre les N plus récents', { longueurMin: 300 }),
