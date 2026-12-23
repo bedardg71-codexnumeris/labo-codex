@@ -444,6 +444,7 @@
 
     function _ouvrirFenetre(html, etat) {
         _fermer();
+        window.MesureUsage?.fenetreOuverte('releve-par-cible');
         const overlay = document.createElement('div');
         overlay.className = 'modal-overlay actif rc-overlay';
         overlay.setAttribute('role', 'presentation');

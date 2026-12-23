@@ -149,6 +149,7 @@
         var ui = window.uiDialogues;
         if (_gesteOuvert || !ui || typeof ui.demanderAction !== 'function' || typeof ui.confirmerAction !== 'function') return;
         _gesteOuvert = true;
+        window.MesureUsage?.fenetreOuverte('effacer-luciole');
         try {
             if (!(await _etape1(ui))) return;
             if ((await _etape2(ui)) !== true) return;
