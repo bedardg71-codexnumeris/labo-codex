@@ -1,6 +1,6 @@
 # Dossiers d'aide, lot A (1.290) : les textes (23 déc. 2026)
 
-**Textes PROPOSÉS, à valider par Grégoire.** Aucun n'est validé. Seul·e l'intervenant·e les lit : aucun ne s'imprime,
+**Textes VALIDÉS par Grégoire le 23 déc. 2026, à 18 h 06 (Toronto), en un seul lot (« Validé », en réponse au rapport, § 1), avec les suppositions du lot.** Seul·e l'intervenant·e les lit : aucun ne s'imprime,
 aucun ne va à un·e élève. Ils valent pour les deux types de service ; les lignes A27 à A31 sont les variantes du centre
 d'aide. Consigne : `/mnt/project-files/plan-1.290/CONSIGNE-2026-12-22-dossiers-d-aide.md`.
 
