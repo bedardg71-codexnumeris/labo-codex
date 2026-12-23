@@ -49,7 +49,7 @@
 */
 function _etudiants(n) { return n + (n > 1 ? ' étudiant·es' : ' étudiant·e'); }
 
-var MOTS_DOSSIERS_HORS_ARCHIVE = 'Les dossiers d\'orthopédagogie ne sont pas dans l\'archive : ils restent dans Luciole et partent avec ton codex.';
+var MOTS_DOSSIERS_HORS_ARCHIVE = 'Les dossiers de tes services d\'aide ne sont pas dans l\'archive : ils restent dans Luciole et partent avec ton codex.';
 
 /** #1341 — au moins un dossier de service existe (lecture seule, par le module propriétaire de la clé). */
 function _dossiersDeServiceExistent() {

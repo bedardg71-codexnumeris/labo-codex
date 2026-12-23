@@ -40,7 +40,7 @@ Les textes 1 à 4 et 7 viennent de la consigne, tels quels. Les autres sont des 
 1. Bloc de Maintenance, titre : « Fichiers restés d'un trimestre supprimé ». Texte : « Avant la version 1.286, supprimer un trimestre laissait les fichiers de ses productions dans ce navigateur. Cette vérification les cherche. Elle ne retire rien. » Boutons : « Chercher ces fichiers », « Retirer ces fichiers… ».
 2. Résultat : « N fichiers, environ X Mo, ne sont plus rattachés à aucun trimestre. » ou « Aucun fichier resté. »
 3. Confirmation de danger : « Retirer ces N fichiers ? » « Ils ne sont dans aucun trimestre, et ton codex ne les contient pas : les retirer est définitif. »
-4. Fenêtre d'archivage : « Les dossiers d'orthopédagogie ne sont pas dans l'archive : ils restent dans Luciole et partent avec ton codex. » ⚠ Les dossiers peuvent aussi être ceux d'un centre d'aide : la phrase dit « orthopédagogie » pour tous. À trancher.
+4. Fenêtre d'archivage : **VALIDÉ par Grégoire le 23 déc. 2026, 7 h 12** : « Les dossiers de tes services d'aide ne sont pas dans l'archive : ils restent dans Luciole et partent avec ton codex. » (La phrase de la consigne disait « d'orthopédagogie » ; les dossiers peuvent aussi être ceux d'un centre d'aide.)
 5. Fenêtre du codex proposé avant le retrait (neuf) : « Retirer ces fichiers les efface pour de bon. Ton codex ne les contient pas, même à jour : le mettre à jour protège le reste de tes données, pas ces fichiers. »
 6. Après une suppression de trimestre, si la vérification des fichiers n'a pas pu se faire (neuf) : « Les fichiers de ses productions n'ont pas pu être vérifiés : ils sont restés dans ce navigateur. Réglages › Données › Maintenance › « Fichiers restés d'un trimestre supprimé » les retrouve. » Et si des fichiers ont résisté, une phrase qui en dit le nombre (`FichiersRestes.direLesEchecs`).
 7. Codex à part rouvert : « Ton espace est revenu à son état du {date}. Tes prochaines mises à jour s'écriront dans « {nom habituel} » ; le fichier mis à part reste intact. » Sans date lisible : « … à son état d'avant la suppression. »
@@ -79,6 +79,6 @@ Passage du 23 déc., WebKit de Playwright sous Linux (pas Safari), les 18 fichie
 
 ## 7. Trouvailles, et leur issue
 
-- La phrase de #1341 dit « orthopédagogie » pour des dossiers qui peuvent être ceux d'un centre d'aide : **remonte à Grégoire** (texte 4).
+- La phrase de #1341 disait « orthopédagogie » pour des dossiers qui peuvent être ceux d'un centre d'aide : **remontée à Grégoire, tranchée le 23 déc.** (texte 4).
 - L'archive d'un groupe n'a pas de confirmation : **rien à faire** (consigne).
 - Quatre bancs rouges sous Chromium sur la base : **commenté ici et oublié** (Chromium n'est pas la cible ; WebKit fait foi).

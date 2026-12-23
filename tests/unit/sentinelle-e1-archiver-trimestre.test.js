@@ -394,7 +394,7 @@ describe('E1 · (e) rien n\'est écrit dans les données ; refusé hors d\'un tr
     });
 
     // #1341 (22 déc. 2026, 1.286) : les dossiers d'un service vivent hors trimestre, l'archive ne les emporte pas.
-    const PHRASE_1341 = 'Les dossiers d\'orthopédagogie ne sont pas dans l\'archive : ils restent dans Luciole et partent avec ton codex.';
+    const PHRASE_1341 = 'Les dossiers de tes services d\'aide ne sont pas dans l\'archive : ils restent dans Luciole et partent avec ton codex.';
     const service = (dossiers) => ({ lire: () => ({ format: 'dossiers-service', version: 2, services: { C1: { coursId: 'C1', dossiers } } }) });
 
     it('#1341 · avec au moins un dossier de service, la confirmation dit qu\'ils ne sont pas dans l\'archive', async () => {
