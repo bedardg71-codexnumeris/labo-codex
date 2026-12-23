@@ -12811,7 +12811,7 @@ summary.rl-tuile-entete::after {
 .badge-note-differee {
     display: inline-block;
     padding: 1px 8px;
-    border-radius: var(--radius-moyen, 8px);
+    border-radius: var(--radius-moyen);
     font-size: 0.78rem;
     font-style: italic;
     font-weight: 500;
@@ -16311,7 +16311,7 @@ tr.ligne-import-ecartee td {
     padding: 20px;
     border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
-    border-radius: var(--radius-moyen, 8px);
+    border-radius: var(--radius-moyen);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
@@ -18419,7 +18419,7 @@ tr.ligne-import-ecartee td {
     margin-top: 8px;
     padding: 8px;
     background: var(--bleu-tres-pale, rgba(0,0,0,0.15));
-    border-radius: var(--radius-moyen, 8px);
+    border-radius: var(--radius-moyen);
 }
 .palette-sous-section .groupe-form {
     margin-bottom: 6px;
@@ -30773,7 +30773,7 @@ body.mode-clair {
 }
 .travaux-retro-draggable {
     transition: opacity 0.15s, box-shadow 0.15s;
-    border-radius: var(--radius-moyen, 8px);
+    border-radius: var(--radius-moyen);
     padding: 4px;
 }
 .travaux-retro-dragging {
@@ -31342,7 +31342,7 @@ body.mode-clair {
     padding: 0.75rem 1rem;
     margin: 0 0 1rem 0;
     background: var(--bordure-claire);
-    border-radius: var(--radius-moyen, 8px);
+    border-radius: var(--radius-moyen);
 }
 
 .habiletes-controles-label {
@@ -32813,3 +32813,39 @@ body.mode-clair {
     -webkit-mask: url('icons/luciole/supprimer.svg') center / contain no-repeat;
     mask: url('icons/luciole/supprimer.svg') center / contain no-repeat;
 }
+
+/* 1.293 (lot D, 23 déc. 2026) — la fenêtre de clôture d'un trimestre (`js/cloture-trimestre.js`) : trois
+   étapes numérotées dans une même fenêtre. Aucune couleur neuve ; les cibles tactiles tiennent 44 px. */
+/* Au-dessus de la bibliothèque des trimestres (10000), d'où elle s'ouvre ; sous les fenêtres de l'application
+   (`#overlay-ui-dialogue`, 10005), dont « Téléchargement lancé » s'ouvre par-dessus elle. */
+#overlay-cloture-trimestre { z-index: 10002; }
+.modal-contenu.modal-cloture { max-width: 640px; }
+.cloture-etape {
+    margin: 16px 0 0;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--bordure-claire);
+}
+.cloture-etape-titre { margin: 0 0 6px; font-size: 1rem; }
+.cloture-aide { margin: 6px 0 0; color: var(--gris-moyen); font-size: 0.85rem; line-height: 1.5; }
+.cloture-libelle { display: block; margin: 12px 0 4px; font-weight: 600; }
+.cloture-saisie .controle-form, .cloture-passage .controle-form { width: 100%; min-height: 44px; }
+.cloture-boutons { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; }
+.cloture-boutons .btn, .cloture-relecture > .btn, .cloture-etape > .btn { min-height: 44px; }
+.cloture-relecture > .btn, .cloture-etape > .btn { margin: 12px 0 0; }
+.cloture-bilan, .cloture-etat { margin: 10px 0 0; font-weight: 600; }
+.cloture-passages-titre { margin: 12px 0 0; font-size: 0.95rem; }
+.cloture-passages { max-height: 40vh; overflow-y: auto; }
+.cloture-passage {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: var(--radius-moyen);
+    background: var(--surface-element);
+}
+.cloture-extrait { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.cloture-extrait mark { background: none; color: inherit; font-weight: 700; text-decoration: underline; }   /* pas le jaune du navigateur : hors palette */
+.cloture-passage label.cloture-aide { display: block; margin: 6px 0; }
+.cloture-refus { margin: 10px 0 0; color: var(--rouge-erreur); font-size: 0.9rem; }
+.cloture-attente { margin-top: 6px; }
+.cloture-saisie[hidden], .cloture-relecture[hidden], .cloture-etat[hidden], .cloture-refus[hidden],
+.cloture-attente[hidden], .cloture-etape > .btn[hidden] { display: none; }

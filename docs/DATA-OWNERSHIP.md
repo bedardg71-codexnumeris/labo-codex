@@ -143,6 +143,7 @@ ci-dessous.
 | `travaux-fond-canvas` | G | `travaux-ui.js` (rubrique « Fond du canevas » du menu « Annoter » / « Évaluer ») | `travaux-ui.js` seul | Même forme que `planif-fond-canvas`, clé distincte : la copie annotée et la carte gardent chacune leur fond. Inscrite au registre le 8 oct. 2026 (même trouvaille). |
 | `modeApplication` | G | `modes.js` | tous les modules via `obtenirDonneesSelonMode` | **2 écrivains : demo-activation, modes** (violation mineure héritée — demo-activation force le mode au démarrage). Valeurs : `'normal'` ou `'anonymisation'` |
 | `seuilsInterpretation` | G | `interpretation-config.js` (cible) | preferences-v2, profil-etudiant-*, indices | **2 écrivains : interpretation-config, preferences-v2** (violation mineure #16 — découverte 22 mai) |
+| `pseudonymeCodexData` | G | `cloture-trimestre.js` (seul écrivain, par un geste de la personne : un codex data anonymisé enregistré à la clôture d'un trimestre) | `cloture-trimestre.js` seul (le champ « Ton pseudonyme dans le fichier » est prérempli) | Chaîne. Le pseudonyme que l'enseignant·e s'est choisi : il remplace son nom dans le codex data anonymisé et reste le même d'un fichier à l'autre. Écrit seulement quand le fichier est confirmé enregistré. Inscrite le 23 déc. 2026 (1.293, lot D). |
 | `rapportsBugArchives` | G | `rapport-bug.js` | main (audit AQPC seuil 20) | Phase 6.2 AQPC 22 mai : seuil 50 → 20 + migration idempotente |
 
 ---

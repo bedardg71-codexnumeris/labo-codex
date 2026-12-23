@@ -188,7 +188,7 @@ trimestres/
 **Vocation** : format léger pour la recherche et l'analyse longitudinale.
 
 Le codex data est un extrait de les archives, sans blobs, destiné au Labo.
-Il peut combiner plusieurs trimestres et se charger au Labo. **Deux fabriques, deux promesses** : `js/codex-data.js` extrait un codex data **nominatif** (`metadata.anonymise: false`, noms et DA présents : il ne se partage pas) ; `js/codex-data-anonyme.js` (1.293, lot C) en construit un **anonymisé** (`metadata.anonymise: true`), décrit plus bas. Aucun écran n'appelle encore la seconde : le geste de clôture (lot D) la branche.
+Il peut combiner plusieurs trimestres et se charger au Labo. **Deux fabriques, deux promesses** : `js/codex-data.js` extrait un codex data **nominatif** (`metadata.anonymise: false`, noms et DA présents : il ne se partage pas) ; `js/codex-data-anonyme.js` (1.293, lot C) en construit un **anonymisé** (`metadata.anonymise: true`), décrit plus bas. Son écran est le geste de clôture d'un trimestre (`js/cloture-trimestre.js`, lot D), qui lit le trimestre en base par `Reserve.lireGroupeCoursEnBase`.
 
 | Propriété         | Valeur                                      |
 |-------------------|---------------------------------------------|
@@ -281,8 +281,9 @@ douteux, `sceller` rend le fichier.
 
 **État au 23 déc. 2026** :
 - *Extraire* et *charger* sont codés (`js/codex-data.js`, `js/labo-codex-data.js`).
-- *Anonymiser* est codé comme moteur (`js/codex-data-anonyme.js`) ; son écran
-  arrive avec le geste de clôture (lot D).
+- *Anonymiser* est codé (`js/codex-data-anonyme.js`) et s'offre à la clôture
+  d'un trimestre (`js/cloture-trimestre.js`). Aucune note n'y est recalculée :
+  le fichier porte les indices et les notes enregistrés.
 
 ---
 

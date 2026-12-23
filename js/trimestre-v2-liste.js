@@ -97,12 +97,11 @@ function populerDropdownTrimestreV2() {
 }
 
 /**
- * Confirme et clôt un trimestre (« Clore », menu ⋮ d'un trimestre disponible).
+ * Clôt un trimestre (« Clore », menu ⋮ d'un trimestre disponible).
  *
- * 14 oct. 2026 (consigne de Cowork, décision de Grégoire de clore l'hiver 2026) : « Clore » et
- * « Rouvrir » parlent par les fenêtres et les notifications de l'application, plus par
- * confirm/alert — les derniers de #1037, laissés au moratoire #622. Les mots sont ceux d'avant,
- * sans retouche ; le bouton de confirmation porte le nom du geste du menu.
+ * 1.293 (lot D, 23 déc. 2026) : la confirmation à une question devient le geste en trois étapes de
+ * `js/cloture-trimestre.js` (garder un codex data anonymisé, effacer les services adaptés et la mesure
+ * d'aide, clore). L'ancienne fenêtre est retirée, pas gardée à côté.
  */
 async function confirmerArchivage(id) {
     const trimestres = typeof obtenirTrimestres === 'function' ? obtenirTrimestres() : [];
@@ -113,24 +112,11 @@ async function confirmerArchivage(id) {
         return;
     }
 
-    const confirme = await uiDialogues.confirmerAction({
-        titre: `Clore le trimestre "${trimestre.nom}" ?`,
-        message: `Un trimestre clos passe en lecture seule et ne peut plus être modifié.\n` +
-            `Cette action est réversible par le bouton « Rouvrir ».`,
-        preformate: true,
-        texteConfirmer: 'Clore'
-    });
-
-    if (confirme) {
-        const result = archiverTrimestre(id);
-        if (result.success) {
-            notifications.succes(`Trimestre "${trimestre.nom}" clos.`);
-            rafraichirBibliothequeTrimestres();
-        } else {
-            // Un refus de clôture remplit `message`, pas `error` (#1002).
-            notifications.erreur(`Erreur: ${result.error || result.message}`);
-        }
-    }
+    const issue = await window.ClotureTrimestre.ouvrir(id);
+    if (!issue || !issue.clos) return;
+    const mots = window.ClotureTrimestre.MOTS;
+    notifications.succes(issue.effaces > 0 ? mots.closEtEfface(trimestre.nom, issue.effaces) : mots.clos(trimestre.nom));
+    rafraichirBibliothequeTrimestres();
 }
 
 /**

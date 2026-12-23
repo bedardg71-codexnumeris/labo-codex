@@ -165,7 +165,12 @@ async function bibliotheque(page) {
     return modale;
 }
 
-/** « Clore » par le menu ⋮ de la carte h2032, puis la fenêtre. */
+/**
+ * « Clore » par le menu ⋮ de la carte h2032, puis la fenêtre de clôture.
+ * ↻ 1.293, lot D (23 déc. 2026) : la confirmation à une question est devenue la fenêtre en trois étapes
+ * (`js/cloture-trimestre.js`, jugée par integration/cloture-trimestre-1293.spec.js). Ce chemin-ci refuse le
+ * fichier exprès et décoche l'effacement : il mesure ce que CLORE écrit, comme avant. Rend la fenêtre.
+ */
 async function clore(page) {
     const modale = await bibliotheque(page);
     await modale.locator('[data-param="biblio-menu-h2032"]').click();
@@ -173,10 +178,12 @@ async function clore(page) {
     await expect(geste).toBeVisible();
     await expect(geste).toHaveText('Clore');
     await geste.click();
-    const f = await attendreFenetre(page, 'Clore le trimestre "Hiver 2032" ?');
-    expect(f.message).toBe('Un trimestre clos passe en lecture seule et ne peut plus être modifié.\nCette action est réversible par le bouton « Rouvrir ».');
-    await cliquerDansFenetre(page, 'Clore');
-    await expect(page.locator('#overlay-ui-dialogue')).toHaveCount(0);
+    const fenetre = page.locator('#overlay-cloture-trimestre');
+    await expect(fenetre.locator('#cloture-titre')).toHaveText('Clore le trimestre « Hiver 2032 »');
+    await fenetre.locator('[data-cloture="refuser"]').click();
+    await fenetre.locator('[data-cloture="effacer"]').uncheck();
+    await fenetre.locator('[data-cloture="clore"]').click();
+    return fenetre;
 }
 
 async function codex(page) {
@@ -216,13 +223,13 @@ test.describe('Clore et alléger un trimestre — le chemin complet (14 oct. 202
             // 1. Clore.
             const avantClore = await cles(page);
             await notes(page);
-            await clore(page);
+            await expect(await clore(page)).toHaveCount(0);
             const h = await registre(page);
             expect(h.archive).toBe(true);
             expect(h.dateFin).toBe(await aujourdhui()(page));
             expect(h.statistiquesFinales).toBeTruthy();
             expect(typeof h.snapshotRessources).toBe('string');
-            expect(await notes(page)).toContainEqual(['succes', 'Trimestre "Hiver 2032" clos.']);
+            expect(await notes(page)).toContainEqual(['succes', 'Trimestre « Hiver 2032 » clos.']);
             const apresClore = await cles(page);
             const ecritesParClore = changees(avantClore, apresClore);
             journal('clés écrites par « Clore »', ecritesParClore.join(', '));
@@ -311,9 +318,9 @@ test.describe('Clore et alléger un trimestre — le chemin complet (14 oct. 202
             await page.evaluate(() => fermerModalBibliothequeTrimestres());
 
             // … puis Clore de nouveau : la clôture se reprend.
-            await clore(page);
+            await expect(await clore(page)).toHaveCount(0);
             expect((await registre(page)).archive).toBe(true);
-            expect(await notes(page)).toContainEqual(['succes', 'Trimestre "Hiver 2032" clos.']);
+            expect(await notes(page)).toContainEqual(['succes', 'Trimestre « Hiver 2032 » clos.']);
             const codexFin = await codex(page);
             expect(codexFin).toMatchObject({ averti: null, copies: 1 });
 
@@ -330,11 +337,14 @@ test.describe('Clore et alléger un trimestre — le chemin complet (14 oct. 202
         await poserEspace(page, { cartouchesSousCleNue: true });
         const avant = await cles(page);
         await notes(page);
-        await clore(page);
+        const fenetre = await clore(page);
         const dites = await notes(page);
         const motif = 'Clôture refusée : les cartouches de 1 grille(s) (G_FICTIVE) n\'ont pas encore été migrées. Recharge l\'application, puis réessaie.';
         expect(dites).toContainEqual(['erreur', motif]);
-        expect(dites).toContainEqual(['erreur', 'Erreur: ' + motif]);
+        // ↻ 1.293, lot D : le refus se lit dans la fenêtre, qui reste ouverte ; « Annuler » la ferme sans rien écrire.
+        await expect(fenetre.locator('.cloture-refus')).toHaveText('Erreur : ' + motif);
+        await fenetre.locator('[data-cloture="annuler"]').click();
+        await expect(fenetre).toHaveCount(0);
         test.info().annotations.push({ type: 'notifications du refus', description: JSON.stringify(dites) });
         expect(changees(avant, await cles(page))).toEqual([]);
         expect((await registre(page)).archive).toBeFalsy();

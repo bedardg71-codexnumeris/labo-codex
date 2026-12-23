@@ -1,0 +1,293 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chargerScript } from './_helpers/charger-script.js';
+
+// =====================================================================
+// 1.293, lot D — LE GESTE DE CLÔTURE EN TROIS ÉTAPES (23 déc. 2026)
+// =====================================================================
+//
+// `js/cloture-trimestre.js` : garder un codex data anonymisé, effacer les services adaptés et la mesure
+// d'aide, clore. Ce banc juge la LOGIQUE (sans écran) sur deux trimestres FICTIFS aux élèves différents :
+// a2031 (celui qu'on clôt, QUITTÉ) et h2032 (l'actif). Le piège de la consigne : tout calcul et `cle()`
+// lisent le trimestre actif ; un fichier fait à la clôture prendrait donc les élèves de h2032.
+// La fenêtre elle-même est jugée dans le navigateur (tests/integration/cloture-trimestre-1293.spec.js).
+//
+// Tous les noms sont inventés. Les VRAIS modules tournent : reserve.js (la lecture par `<id>_…`),
+// codex-data-anonyme.js (le moteur), cloture-trimestre.js. Seuls la base et `archiverTrimestre` sont des doubles.
+//
+// TÉMOINS : chaque garde a sa contre-épreuve par mutation de la source EN MÉMOIRE (`avecMutation`) ; une
+// mutation qui ne remplace rien est refusée (« Témoin inerte »).
+
+const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const SOURCE = readFileSync(path.join(racine, 'js/cloture-trimestre.js'), 'utf8');
+
+const CLOS = 'a2031';
+const ACTIF = 'h2032';
+const PSEUDO = 'Harfang du Nord';
+
+const ELEVES_CLOS = [
+    { id: 1, da: '2031001', prenom: 'Rose', nom: 'Latulipe', groupe: '00001', sa: 'Oui', caf: '' },
+    { id: 2, da: '2031002', prenom: 'Éloïse', nom: 'Tremblay', groupe: '00001', sa: '', caf: 'Oui' },
+    { id: 3, da: '2031003', prenom: 'Marc-Antoine', nom: 'Roy', groupe: '00002', sa: '', caf: '' }
+];
+const ELEVES_ACTIFS = [
+    { id: 11, da: '2032011', prenom: 'Florence', nom: 'Gauthier', groupe: '00001', sa: 'Oui', caf: 'Oui' },
+    { id: 12, da: '2032012', prenom: 'Xavier', nom: 'Pelletier', groupe: '00001', sa: '', caf: '' }
+];
+
+function baseDeDeuxTrimestres() {
+    return {
+        trimestres: [
+            { id: CLOS, nom: 'Automne 2031', actif: false, archive: false },
+            { id: ACTIF, nom: 'Hiver 2032', actif: true, archive: false }
+        ],
+        cours: [{ id: 'C1', codeCours: '601-101-MQ', nomCours: 'Écriture et littérature' }],
+        profilEnseignant: { prenom: 'Camille', nom: 'Bergeron', institution: 'Cégep des Érables' },
+        [CLOS + '_groupesCours']: [
+            { id: 'GC_A1', coursId: 'C1', groupeNum: '00001', nom: 'A2031-601-101-MQ-00001' },
+            { id: 'GC_A2', coursId: 'C1', groupeNum: '00002', nom: 'A2031-601-101-MQ-00002' }
+        ],
+        [CLOS + '_groupeEtudiants']: ELEVES_CLOS,
+        [CLOS + '_productions']: [{ id: 'P1', titre: 'Analyse', type: 'sommative', ponderation: 20 }],
+        [CLOS + '_evaluationsSauvegardees']: [
+            { id: 'EV1', etudiantDA: '2031001', etudiantNom: 'Rose Latulipe', productionId: 'P1', noteFinale: 71, niveauFinal: 'D', criteres: [], retroactionFinale: 'Rose, la rose de Ronsard est bien lue.' },
+            { id: 'EV2', etudiantDA: '2031003', etudiantNom: 'Marc-Antoine Roy', productionId: 'P1', noteFinale: 88, niveauFinal: 'M', criteres: [], retroactionFinale: 'Très bien.' }
+        ],
+        [CLOS + '_indicesCP']: { '2031001': { actuel: { C: 80, P: 71 } }, '2031003': { actuel: { C: 100, P: 88 } } },
+        [ACTIF + '_groupesCours']: [{ id: 'GC_H1', coursId: 'C1', groupeNum: '00001', nom: 'H2032-601-101-MQ-00001' }],
+        [ACTIF + '_groupeEtudiants']: ELEVES_ACTIFS,
+        [ACTIF + '_productions']: [{ id: 'P9', titre: 'Dissertation', type: 'sommative', ponderation: 30 }],
+        [ACTIF + '_evaluationsSauvegardees']: [
+            { id: 'EV9', etudiantDA: '2032011', etudiantNom: 'Florence Gauthier', productionId: 'P9', noteFinale: 93, niveauFinal: 'E', criteres: [], retroactionFinale: 'TEMOIN_DE_L_ACTIF' }
+        ],
+        [ACTIF + '_indicesCP']: { '2032011': { actuel: { C: 100, P: 93 } } }
+    };
+}
+
+function fauxDb(store) {
+    const copie = (v) => (v === undefined || v === null ? v : JSON.parse(JSON.stringify(v)));
+    return {
+        ecritures: [],
+        getSync: (k, d) => (k in store ? copie(store[k]) : d),
+        setSync(k, v) { this.ecritures.push(k); store[k] = copie(v); return true; },
+        get: async (k, d) => (k in store ? copie(store[k]) : d),
+        keys: async () => Object.keys(store)
+    };
+}
+
+/** L'application réduite à ce que le geste touche. `source` : une mutation de cloture-trimestre.js, pour un témoin. */
+function monter(options) {
+    options = options || {};
+    const store = options.store || baseDeDeuxTrimestres();
+    const db = fauxDb(store);
+    // Le piège : `cle()` et `obtenirTrimestreId()` rendent le trimestre ACTIF, comme dans l'application.
+    const commun = { db, cle: (k) => ACTIF + '_' + k, obtenirTrimestreId: () => ACTIF, notifications: { erreur() {}, succes() {}, info() {} }, requestAnimationFrame: (f) => setTimeout(f, 0) };
+    const reserve = chargerScript('js/reserve.js', commun, { addEventListener() {}, obtenirTrimestreId: () => ACTIF });   // reserve.js s'inscrit au chargement de la page
+    const moteur = chargerScript('js/codex-data-anonyme.js', {}, {
+        evaluationNonRecevable: (e) => !!e && (e.statutIntegrite === 'plagiat' || e.statutIntegrite === 'ia'),
+        ProductionDiagnostique: { estDiagnostique: (p) => !!(p && p.diagnostique) }
+    });
+    // Le module lit ses voisins par `window.…` au moment du geste : une fenêtre nue suffit, et la source peut être mutée.
+    const win = {};
+    new Function('window', 'document', 'console', options.source || SOURCE)(win, {}, console);
+    const archivages = [];
+    Object.assign(win, {
+        db,
+        Reserve: reserve.Reserve,
+        CodexDataAnonyme: moteur.CodexDataAnonyme,
+        obtenirTrimestres: () => db.getSync('trimestres', []),
+        archiverTrimestre: options.archiverTrimestre || ((id) => {
+            archivages.push({ id, fiches: db.getSync(id + '_groupeEtudiants', []) });
+            const liste = db.getSync('trimestres', []);
+            const t = liste.find((x) => x.id === id);
+            if (!t) return { success: false, error: 'Trimestre non trouvé' };
+            if (t.actif) return { success: false, error: 'Impossible de clore le trimestre actif. Change de trimestre d\'abord.' };
+            t.archive = true;
+            db.setSync('trimestres', liste);
+            return { success: true, trimestre: t };
+        })
+    });
+    return { win, db, store, archivages, C: win.ClotureTrimestre };
+}
+
+function muter(avant, apres) {
+    if (!SOURCE.includes(avant)) throw new Error('Témoin inerte : « ' + avant + ' » absent de la source');
+    return SOURCE.replace(avant, apres);
+}
+
+const texteDe = (doc) => JSON.stringify(doc);
+
+describe('1.293 lot D — le fichier de la clôture vient du trimestre qu\'on clôt, jamais de l\'actif', () => {
+    it('le harnais charge une mutation de la source (sinon les témoins ne prouvent rien)', () => {
+        const { C } = monter({ source: muter("var CLE_PSEUDONYME = 'pseudonymeCodexData';", "var CLE_PSEUDONYME = 'TEMOIN';") });
+        expect(C.CLE_PSEUDONYME).toBe('TEMOIN');
+    });
+
+    it('⭐ deux trimestres aux élèves différents : le fichier porte les trois élèves du trimestre clos, aucun de l\'actif', async () => {
+        const { C } = monter();
+        const session = await C.preparerFichier(CLOS, PSEUDO);
+        const doc = session.document;
+
+        expect(session.rapport.comptes.eleves).toBe(3);
+        expect(session.rapport.comptes.groupes).toBe(2);
+        expect(Object.keys(doc.groupes).every((d) => d.indexOf(CLOS + '-') === 0)).toBe(true);
+        const fiches = Object.values(doc.groupes).flatMap((g) => g[CLOS + '_groupeEtudiants'] || []);
+        expect(fiches).toHaveLength(3);
+        // Rien de l'actif : ni ses clés, ni ses textes, ni ses DA, ni ses noms.
+        const texte = texteDe(doc);
+        expect(texte).not.toContain(ACTIF + '_');
+        expect(texte).not.toContain('TEMOIN_DE_L_ACTIF');
+        ELEVES_ACTIFS.forEach((e) => { expect(texte).not.toContain(e.da); expect(texte).not.toContain(e.nom); });
+        // Rien de nominatif du trimestre clos non plus.
+        ELEVES_CLOS.forEach((e) => { expect(texte).not.toContain(e.da); expect(texte).not.toContain(e.nom); });
+        expect(doc.metadata.anonymise).toBe(true);
+        expect(doc.metadata.auteur).toBe(PSEUDO);
+    });
+
+    it('le fichier porte les indices ENREGISTRÉS du trimestre clos (aucun recalcul), pas ceux de l\'actif', async () => {
+        const { C } = monter();
+        const session = await C.preparerFichier(CLOS, PSEUDO);
+        const indices = Object.values(session.document.groupes).map((g) => g[CLOS + '_indicesCP'] || {});
+        const notes = indices.flatMap((i) => Object.values(i)).map((v) => v && v.actuel && v.actuel.P).filter((p) => typeof p === 'number').sort();
+        expect(notes).toEqual([71, 88]);
+        expect(texteDe(session.document)).not.toContain('"P":93');
+        // Aucun calcul de note n'est appelé par le module.
+        const code = SOURCE.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+        expect(code.length).toBeGreaterThan(5000);
+        expect(code).not.toMatch(/simulerIndices\(|calculerDetailsNoteFinale\(|calculerNoteDuCours\(|\bcle\(|obtenirDonneesSelonMode\(/);
+    });
+
+    it('le fichier garde les services adaptés et la mesure d\'aide (il se fait AVANT l\'effacement)', async () => {
+        const { C } = monter();
+        const session = await C.preparerFichier(CLOS, PSEUDO);
+        const fiches = Object.values(session.document.groupes).flatMap((g) => g[CLOS + '_groupeEtudiants'] || []);
+        expect(fiches.filter((f) => f.sa === 'Oui')).toHaveLength(1);
+        expect(fiches.filter((f) => f.caf === 'Oui')).toHaveLength(1);
+    });
+
+    it('préparer le fichier n\'écrit RIEN en base', async () => {
+        const { C, db } = monter();
+        await C.preparerFichier(CLOS, PSEUDO);
+        expect(db.ecritures).toEqual([]);
+    });
+
+    it('un passage douteux est remis à la relecture (« Rose » le prénom, « rose » la fleur)', async () => {
+        const { C } = monter();
+        const session = await C.preparerFichier(CLOS, PSEUDO);
+        const mots = session.rapport.passages.map((p) => p.mot);
+        expect(mots).toContain('rose');
+        expect(mots).toContain('Rose');
+    });
+
+    it('les refus se disent par un code : pseudonyme absent, pseudonyme qui porte un nom, trimestre sans élève', async () => {
+        const { C } = monter();
+        await expect(C.preparerFichier(CLOS, ' ')).rejects.toMatchObject({ code: 'pseudonyme-manquant' });
+        await expect(C.preparerFichier(CLOS, 'Camille B.')).rejects.toMatchObject({ code: 'pseudonyme-identifiant' });
+        const vide = baseDeDeuxTrimestres();
+        vide[CLOS + '_groupeEtudiants'] = [];
+        await expect(monter({ store: vide }).C.preparerFichier(CLOS, PSEUDO)).rejects.toMatchObject({ code: 'aucun-eleve' });
+    });
+
+    it('le nom du fichier porte le trimestre et le jour, rien d\'autre', async () => {
+        const { C } = monter();
+        const session = await C.preparerFichier(CLOS, PSEUDO);
+        expect(C.nomDuFichier(CLOS, session)).toMatch(/^codex-data-anonyme-a2031-\d{4}-\d{2}-\d{2}\.json$/);
+    });
+});
+
+describe('1.293 lot D — effacer puis clore, sans rien laisser à moitié', () => {
+    it('⭐ avec la case : `sa` et `caf` vidés dans les fiches du trimestre clos SEULEMENT, puis le trimestre est clos', () => {
+        const { C, db, archivages } = monter();
+        const r = C.clore(CLOS, { effacer: true });
+
+        expect(r.success).toBe(true);
+        expect(r.effaces).toBe(2);
+        const fiches = db.getSync(CLOS + '_groupeEtudiants');
+        expect(fiches.map((f) => [f.sa, f.caf])).toEqual([['', ''], ['', ''], ['', '']]);
+        // Le reste de chaque fiche est intact.
+        expect(fiches.map((f) => f.da + f.prenom + f.nom + f.groupe)).toEqual(ELEVES_CLOS.map((f) => f.da + f.prenom + f.nom + f.groupe));
+        // L'actif n'est pas touché.
+        expect(db.getSync(ACTIF + '_groupeEtudiants')).toEqual(ELEVES_ACTIFS);
+        expect(db.getSync('trimestres').find((t) => t.id === CLOS).archive).toBe(true);
+        // L'effacement précède la clôture : à l'appel d'`archiverTrimestre`, les fiches sont déjà vidées.
+        expect(archivages[0].fiches.every((f) => f.sa === '' && f.caf === '')).toBe(true);
+    });
+
+    it('sans la case : les fiches restent telles quelles, le trimestre est clos', () => {
+        const { C, db } = monter();
+        const r = C.clore(CLOS, { effacer: false });
+        expect(r.success).toBe(true);
+        expect(r.effaces).toBe(0);
+        expect(db.getSync(CLOS + '_groupeEtudiants')).toEqual(ELEVES_CLOS);
+        expect(db.ecritures).toEqual(['trimestres']);
+    });
+
+    it('⭐ clôture REFUSÉE après l\'effacement : les fiches sont remises comme elles étaient', () => {
+        const refus = { success: false, refus: 'cartouches-non-migrees', message: 'Clôture refusée.' };
+        const { C, db } = monter({ archiverTrimestre: () => refus });
+        const r = C.clore(CLOS, { effacer: true });
+        expect(r.success).toBe(false);
+        expect(r.message).toBe('Clôture refusée.');
+        expect(r.effaces).toBe(0);
+        expect(db.getSync(CLOS + '_groupeEtudiants')).toEqual(ELEVES_CLOS);
+    });
+
+    it('une clôture qui LÈVE une erreur remet aussi les fiches', () => {
+        const { C, db } = monter({ archiverTrimestre: () => { throw new Error('panne'); } });
+        const r = C.clore(CLOS, { effacer: true });
+        expect(r).toMatchObject({ success: false, error: 'panne', effaces: 0 });
+        expect(db.getSync(CLOS + '_groupeEtudiants')).toEqual(ELEVES_CLOS);
+    });
+
+    it('le trimestre ACTIF, un trimestre déjà clos ou inconnu : refusés AVANT de toucher aux fiches', () => {
+        const { C, db } = monter();
+        expect(C.clore(ACTIF, { effacer: true }).success).toBe(false);
+        expect(C.clore('x9999', { effacer: true }).success).toBe(false);
+        expect(db.ecritures).toEqual([]);
+        expect(db.getSync(ACTIF + '_groupeEtudiants')).toEqual(ELEVES_ACTIFS);
+    });
+
+    it('le pseudonyme gardé se relit ; une valeur qui n\'est pas un texte rend le champ vide', () => {
+        const { C, store } = monter();
+        expect(C.pseudonymeGarde()).toBe('');
+        store.pseudonymeCodexData = PSEUDO;
+        expect(C.pseudonymeGarde()).toBe(PSEUDO);
+        store.pseudonymeCodexData = { piege: true };
+        expect(C.pseudonymeGarde()).toBe('');
+    });
+});
+
+describe('1.293 lot D — contre-épreuves (chaque garde peut rougir)', () => {
+    it('TÉMOIN — sans la remise des fiches, un refus de clôture laisse l\'effacement fait', () => {
+        const source = muter('if (avant) window.db.setSync(cleFiches, avant);', '');
+        const { C, db } = monter({ source, archiverTrimestre: () => ({ success: false, message: 'refus' }) });
+        C.clore(CLOS, { effacer: true });
+        expect(db.getSync(CLOS + '_groupeEtudiants')).not.toEqual(ELEVES_CLOS);
+    });
+
+    it('TÉMOIN — sans la lecture d\'avance des refus, clore l\'actif écrit dans ses fiches (puis les remet)', () => {
+        const source = muter('if (!t || t.archive || t.actif) return window.archiverTrimestre(id);', '');
+        const { C, db } = monter({ source });
+        C.clore(ACTIF, { effacer: true });
+        expect(db.ecritures).toEqual([ACTIF + '_groupeEtudiants', ACTIF + '_groupeEtudiants']);
+    });
+
+    it('TÉMOIN — un effacement qui oublie `caf` est vu', () => {
+        const source = muter("return Object.assign({}, f, { sa: '', caf: '' });", "return Object.assign({}, f, { sa: '' });");
+        const { C, db } = monter({ source });
+        C.clore(CLOS, { effacer: true });
+        expect(db.getSync(CLOS + '_groupeEtudiants').some((f) => f.caf === 'Oui')).toBe(true);
+    });
+
+    it('TÉMOIN — une lecture par le trimestre ACTIF met ses élèves dans le fichier (le piège de la consigne)', async () => {
+        const source = muter('window.Reserve.listerGroupesVersables(id)', 'window.Reserve.listerGroupesVersables()')
+            .replace('window.Reserve.lireGroupeCoursEnBase(id, groupes[i].id)', "window.Reserve.lireGroupeCoursEnBase(window.obtenirTrimestreId(), groupes[i].id)");
+        const { C, win } = monter({ source });
+        win.obtenirTrimestreId = () => ACTIF;
+        const session = await C.preparerFichier(CLOS, PSEUDO);
+        expect(session.rapport.comptes.eleves).toBe(2);   // ceux de l'actif : l'essai ⭐ plus haut attend 3
+        expect(Object.keys(session.document.groupes).every((d) => d.indexOf(ACTIF + '-') === 0)).toBe(true);
+    });
+});
