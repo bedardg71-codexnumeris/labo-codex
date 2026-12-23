@@ -41,3 +41,24 @@ Même ligne, même échec des deux côtés : instable déjà sur `main`, aucune 
 - Branche d'assemblage : `79a6ecc02` + ce rapport. Aucun fichier servi ni banc modifié.
 - Relevés : `~/Library/Caches/labo-codex-verdict/assemblage-1.285.0/`.
 - Arbre témoin `../labo-codex-1.285.0-temoin-main` (détaché sur `cbc838bf6`, `node_modules` en lien), à retirer après l'assemblage.
+
+## 4. Premier verdict complet (18 h 30 à 21 h 11) sur `9aae9c465` : ROUGE, un seul rouge neuf
+
+2 352 essais en 20 morceaux joués par demies (40 passages, un à la fois, au premier plan) : 2 306 verts, 24 au second essai, **22 rouges, dont 21 connus**, 68 sautés, aucun banc non joué. Aucun passage coupé. Mémoire libre entre 83 et 86 % jusqu'à 20a, 78 % au dernier. Jeton `9aae9c465`, code 1. **Aucun rouge sur une note, un niveau retenu ou une cible.** `parcours-5-monter-ton-cours` (point d) : aucun rouge.
+
+Le rouge neuf, demi-morceau 20a, à l'essai et à la reprise : `cours-depuis-un-devis` › « une fiche existante : le lien ouvre son devis… », ligne 207 (`#materiel-devis` reste caché après le clic).
+
+### Délégation, règle 18, point 1
+
+Banc seul, sans reprise, même ligne à chaque rouge :
+
+| Arbre | Rouges |
+|---|---|
+| assemblage (`9aae9c465`) | 6 sur 20 |
+| `origin/main` (`cbc838bf6`) | 7 sur 20 |
+
+Taux comparables ; les lots ne touchent ni le banc, ni `js/cours-devis.js`, ni `js/materiel-devis.js` ; aucun sens fixé par Grégoire en jeu. Le même essai était vert au second essai seulement aux verdicts de la 1.274.0 et de la 1.280.1. Il entre aux intermittentes de la base (`_note20261222b`), fiche **#1364**. **Ce que je ne sais pas** : si une personne peut vivre ce clic sans effet ; la fiche le demande.
+
+`demo-par-standards` (§ 3) est revenu au second essai à 820 × 1180, encore dans la préparation (`deux-temps-de-banc.js:163`).
+
+La base change le sommet, et l'outil refuse de rejuger un autre commit : **le verdict repart de zéro** (précédent : 1.270.0, T7). Suite au § 5.

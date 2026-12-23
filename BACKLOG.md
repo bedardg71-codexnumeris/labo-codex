@@ -2,6 +2,7 @@
 
 > **Pour Claude** : Ce fichier liste les **items ouverts** uniquement. L'historique complet des items livrés (313 items, fév-mai 2026) vit dans `BACKLOG-ARCHIVE.md`.
 >
+> **Dernier ID utilisé : #1364** (22 déc. 2026, `assemblage/1.285.0-2026-12-22` — #1364 : `cours-depuis-un-devis`, « une fiche existante », entré aux intermittentes de la base sous la règle 18, point 1)
 > **Dernier ID utilisé : #1363** (22 déc. 2026, `assemblage/1.284.0-2026-12-22` — #1363 : des modules lisaient et écrivaient la base avant qu'elle soit lisible ; écritures corrigées, lectures restantes inscrites)
 > **Dernier ID utilisé : #1362** (22 déc. 2026, `lot/import-cartouche-grille-de-base` — #1362 : le formulaire d'une échelle n'a pas de champ « Description » par niveau, vécu par Grégoire le 21 déc., inscrit sans code ; #1059 et #1108 corrigés sur la même branche. ⚠ D'autres lots de la 1.284 se codent en même temps : si #1362 est pris ailleurs, renuméroter à l'assemblage)
 > **Dernier ID utilisé : #1361** (21 déc. 2026, `assemblage/1.283.0-2026-12-21` — #1361 : `registre-longitudinal-915` R5, entré aux intermittentes de la base sous la règle 18, point 1)
@@ -145,6 +146,10 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 ---
 
 ## A faire
+
+### #1364 · `cours-depuis-un-devis` › « une fiche existante » : le lien du devis n'ouvre pas le devis, par intermittence, 22 décembre 2026 (mesuré au verdict WebKit de l'assemblage de la 1.285.0 ; inscrit sous la règle 18, point 1, sans code)
+
+- [ ] **#1364 – Au banc, dans la fiche d'un cours créé depuis un devis, le clic sur le lien du devis laisse « Apporter mon matériel » sans le devis (`#materiel-devis` caché après 5 s).** Non vécu par Grégoire : mesuré au banc seulement, sous le WebKit de Playwright. `tests/integration/cours-depuis-un-devis.spec.js`, ligne 207. Banc seul, sans reprise, le 22 déc. : 6 rouges sur 20 sur l'assemblage, 7 sur 20 sur `main` (`cbc838bf6`, 1.284.0). Vu au second essai aux verdicts de la 1.274.0 et de la 1.280.1. **Cause non cherchée.** À départager d'abord : une course du banc (le clic suit de près l'enregistrement d'un champ de la fiche) ou un vrai clic sans effet pour la personne ; les pistes sont `voirDevis` (`js/cours-devis.js`) et `rouvrirParCode` (`js/materiel-devis.js`), qui sort sans rien dire quand le devis n'est pas trouvé dans la réserve.
 
 ### #1363 · Base en retard sur la page : des données remplacées au démarrage (corrigé), des lectures encore trop tôt (ouvert), 22 décembre 2026 (trouvé au balayage WebKit de la 1.284.0)
 
