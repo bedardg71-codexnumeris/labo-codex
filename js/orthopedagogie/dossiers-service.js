@@ -1285,6 +1285,385 @@
         return { ok: ecrite !== undefined };
     }
 
+    /* ------------------------------------------------------------------ Réunir deux stocks (1.290, lot B, 23 déc. 2026 ; fonctions pures) */
+
+    /*
+     * La fusion de deux codex traitait cette clé D'UN BLOC : « ici » ou « l'autre », et le dossier ajouté sur l'autre
+     * appareil se perdait. `fusionner` la réunit étage par étage, par `id`. Trois principes :
+     *  - RIEN de ce qui n'existe que d'un côté ne se perd : services, dossiers, épisodes, interventions, séances,
+     *    observations, relevés, rencontres, processus, échelles, codes, cours des élèves ;
+     *  - une annulation ou un retrait d'un côté L'EMPORTE (rien ne revient à la vie par une fusion) ;
+     *  - un même élément écrit différemment des deux côtés n'est JAMAIS tranché en silence : il devient une différence
+     *    de son DOSSIER (ou des réglages de son service), que `codex.js` montre dans la fenêtre de fusion. Sans choix : ici.
+     * Aucune de ces fonctions ne lit ni n'écrit le stockage : `codex.js` les appelle sur la valeur LUE dans la file.
+     */
+
+    /** Un JSON aux clés triées, sans les propriétés `undefined` : deux objets égaux s'écrivent pareil. */
+    function _stable(v) {
+        if (v === null || v === undefined || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
+        if (Array.isArray(v)) return '[' + v.map(_stable).join(',') + ']';
+        return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + _stable(v[k])).join(',') + '}';
+    }
+    const _pareil = (a, b) => _stable(a) === _stable(b);
+    const _liste = (v) => (Array.isArray(v) ? v : []);
+    const _plie = (t) => String(t == null ? '' : t).trim().toLocaleLowerCase('fr');
+
+    /** Remplace le contenu d'un objet par celui d'un autre, sur place (les listes qui le rangent gardent leur ordre). */
+    function _remplacer(d, e) {
+        Object.keys(d).forEach(k => { delete d[k]; });
+        Object.assign(d, e);
+    }
+
+    /**
+     * L'union de deux listes par `id`, écrite dans `ici`. Ce qui n'est que là-bas s'ajoute ; pour un même `id`,
+     * `meme(dIci, dLabas)` décide (absent : celui d'ici reste).
+     */
+    function _unir(ici, autre, meme) {
+        const parId = new Map(ici.filter(e => e && e.id).map(e => [e.id, e]));
+        autre.forEach(e => {
+            if (!e || !e.id) return;
+            const d = parId.get(e.id);
+            if (!d) { ici.push(e); parId.set(e.id, e); return; }
+            if (meme) meme(d, e);
+        });
+    }
+
+    /** Inscrit une différence au conflit `id` (créé au besoin) ; rend true si le choix prend la version de l'autre codex. */
+    function _differe(F, id, base, quoi, date) {
+        if (!F.conflits.has(id)) F.conflits.set(id, Object.assign({ id, differences: [] }, base));
+        const c = F.conflits.get(id);
+        if (!c.differences.some(x => x.quoi === quoi && x.date === (date || ''))) c.differences.push({ quoi, date: date || '' });
+        return F.choix[id] === 'externe';
+    }
+
+    /** Un même élément des deux côtés : pareil, rien ; sinon une différence, et la version de l'autre si elle est choisie. */
+    function _memeElement(F, conflit, quoi, date) {
+        return (d, e) => {
+            if (_pareil(d, e)) return;
+            if (_differe(F, conflit.id, conflit.base, quoi, date ? date(d) : '')) _remplacer(d, e);
+        };
+    }
+
+    /**
+     * Piège 1 : un élément créé SÉPARÉMENT sur les deux appareils porte deux `id` pour le même nom (un processus, un code,
+     * un cours d'élève : leur nom est unique dans le service). Rend la table `id de là-bas → id d'ici`, et retire de
+     * `autre` ceux qui se joignent ainsi (ils ne s'ajoutent pas en double).
+     */
+    function _joindreParNom(ici, autre, nomDe) {
+        const idsIci = new Set(ici.map(e => e && e.id));
+        const parNom = new Map(ici.filter(e => e && e.id && _plie(nomDe(e))).map(e => [_plie(nomDe(e)), e.id]));
+        const table = new Map();
+        const reste = autre.filter(e => {
+            if (!e || !e.id || idsIci.has(e.id) || !parNom.has(_plie(nomDe(e)))) return true;
+            table.set(e.id, parNom.get(_plie(nomDe(e))));
+            return false;
+        });
+        return { table, reste };
+    }
+
+    const _suivre = (table, id) => (table.has(id) ? table.get(id) : id);
+    const _suivreListe = (table, ids) => Array.from(new Set(ids.map(id => _suivre(table, id))));
+
+    /** Les épisodes d'un service (là-bas), avec leur dossier. */
+    function _chaqueEpisode(service, f) {
+        _liste(service.dossiers).forEach(d => _liste(d && d.episodes).forEach(e => { if (e) f(e, d); }));
+    }
+
+    /** Rebranche tout ce que le service de là-bas nomme par un `id` joint (processus, code, cours d'élève, ensemble). */
+    function _rebrancherLeService(sA, tables) {
+        _chaqueEpisode(sA, (e) => {
+            if (e.coursEleveId) e.coursEleveId = _suivre(tables.cours, e.coursEleveId);
+            _liste(e.interventions).forEach(i => { if (i && Array.isArray(i.besoinsIds)) i.besoinsIds = _suivreListe(tables.cibles, i.besoinsIds); });
+        });
+        _liste(sA.rencontresPonctuelles).forEach(r => {
+            if (!r) return;
+            if (r.coursEleveId) r.coursEleveId = _suivre(tables.cours, r.coursEleveId);
+            if (Array.isArray(r.besoinsIds)) r.besoinsIds = _suivreListe(tables.cibles, r.besoinsIds);
+        });
+        _liste(sA.observations).forEach(o => {
+            if (!o) return;
+            if (o.cibleId) o.cibleId = _suivre(tables.cibles, o.cibleId);
+            if (o.ensembleId && tables.ensemble && o.ensembleId === tables.ensemble.de) o.ensembleId = tables.ensemble.vers;
+        });
+        _liste(sA.releves).forEach(r => _liste(r && r.comptes).forEach(c => { if (c && c.codeId) c.codeId = _suivre(tables.codes, c.codeId); }));
+    }
+
+    /** Les réglages d'un service : échelles, processus, codes, cours des élèves, seuil. Rend les tables de jonction. */
+    function _reunirLesReglages(F, sI, sA) {
+        const conflit = { id: 'S|' + sI.coursId, base: { type: 'service', coursId: sI.coursId } };
+        ['echelles', 'codes', 'coursEleves'].forEach(k => { if (Array.isArray(sA[k]) && !Array.isArray(sI[k])) sI[k] = []; });
+        const cibles = _joindreParNom(sI.ensemble.cibles, _liste(sA.ensemble && sA.ensemble.cibles), c => c.etiquette);
+        const codes = _joindreParNom(_liste(sI.codes), _liste(sA.codes), c => c.code);
+        const cours = _joindreParNom(_liste(sI.coursEleves), _liste(sA.coursEleves), c => c.nom);
+        _unir(sI.echelles, _liste(sA.echelles), _memeElement(F, conflit, 'echelle'));
+        _unir(sI.ensemble.cibles, cibles.reste, _memeElement(F, conflit, 'processus'));
+        if (codes.reste.length) _unir(sI.codes, codes.reste, _memeElement(F, conflit, 'codes'));
+        if (cours.reste.length) _unir(sI.coursEleves, cours.reste, _memeElement(F, conflit, 'coursEleves'));
+        _reunirLeSeuil(F, conflit, sI, sA);
+        const idA = sA.ensemble && sA.ensemble.id;
+        const memeEnsemble = !idA || idA === sI.ensemble.id;
+        // Le même service, dont l'échelle a été refaite d'un côté : une différence. Deux services nés séparément : celle d'ici.
+        if (memeEnsemble && sA.echelleId && sA.echelleId !== sI.echelleId && _differe(F, conflit.id, conflit.base, 'echelle')) sI.echelleId = sA.echelleId;
+        return { cibles: cibles.table, codes: codes.table, cours: cours.table, ensemble: memeEnsemble ? null : { de: idA, vers: sI.ensemble.id } };
+    }
+
+    function _reunirLeSeuil(F, conflit, sI, sA) {
+        if (sA.seuilMotsParErreur === undefined || sA.seuilMotsParErreur === sI.seuilMotsParErreur) return;
+        if (sI.seuilMotsParErreur === undefined || _differe(F, conflit.id, conflit.base, 'seuil')) sI.seuilMotsParErreur = sA.seuilMotsParErreur;
+    }
+
+    /** Une séance des deux côtés : un retrait d'un côté l'emporte ; le reste, s'il diffère, est une différence du dossier. */
+    function _memeSeance(F, conflit) {
+        return (d, e) => {
+            const retrait = d.retrait || e.retrait;
+            const sans = (s) => Object.assign({}, s, { retrait: undefined });
+            if (!_pareil(sans(d), sans(e)) && _differe(F, conflit.id, conflit.base, 'seance', d.date)) _remplacer(d, e);
+            if (retrait) d.retrait = retrait; else delete d.retrait;
+        };
+    }
+
+    /** Un épisode des deux côtés (même `id`) : ses champs, puis ses interventions et ses séances par `id`. */
+    function _memeEpisode(F, conflit) {
+        return (d, e) => {
+            const champs = (x) => ({ debut: x.debut, fin: x.fin || null, trimestreId: x.trimestreId, coursEleveId: x.coursEleveId });
+            if (!_pareil(champs(d), champs(e)) && _differe(F, conflit.id, conflit.base, 'episode', d.debut)) {
+                Object.assign(d, { debut: e.debut, fin: e.fin || null });
+                ['trimestreId', 'coursEleveId'].forEach(k => { if (e[k] === undefined) delete d[k]; else d[k] = e[k]; });
+            }
+            _verserLEpisode(F, conflit, d, e);
+        };
+    }
+
+    function _verserLEpisode(F, conflit, d, e) {
+        d.interventions = _liste(d.interventions);
+        d.seances = _liste(d.seances);
+        _unir(d.interventions, _liste(e.interventions), _memeElement(F, conflit, 'intervention', (i) => i.debut));
+        _unir(d.seances, _liste(e.seances), _memeSeance(F, conflit));
+    }
+
+    /**
+     * Piège 3, centre d'aide : un seul épisode par trimestre et par dossier. Deux épisodes du même `trimestreId` (deux
+     * `id`) se réunissent sous celui d'ici : le début le plus ancien, en cours si l'un des deux l'est, sinon la fin la
+     * plus tardive ; le cours de l'élève d'ici, sinon celui de là-bas. Seul le centre d'aide écrit `trimestreId`.
+     */
+    function _reunirDeuxEpisodes(F, conflit, d, e) {
+        if (e.debut && (!d.debut || e.debut < d.debut)) d.debut = e.debut;
+        d.fin = (!d.fin || !e.fin) ? null : (e.fin > d.fin ? e.fin : d.fin);
+        if (!d.coursEleveId && e.coursEleveId) d.coursEleveId = e.coursEleveId;
+        _verserLEpisode(F, conflit, d, e);
+    }
+
+    /** Les épisodes du dossier de là-bas entrent dans celui d'ici. Rend la table des épisodes réunis par trimestre. */
+    function _reunirLesEpisodes(F, conflit, d, a) {
+        const table = new Map();
+        d.episodes = _liste(d.episodes);
+        const parId = new Map(d.episodes.filter(e => e && e.id).map(e => [e.id, e]));
+        const meme = _memeEpisode(F, conflit);
+        _liste(a.episodes).forEach(e => {
+            if (!e || !e.id) return;
+            if (parId.has(e.id)) { meme(parId.get(e.id), e); return; }
+            const duTrimestre = e.trimestreId ? d.episodes.find(x => x && x.trimestreId === e.trimestreId) : null;
+            if (duTrimestre) { table.set(e.id, duTrimestre.id); _reunirDeuxEpisodes(F, conflit, duTrimestre, e); return; }
+            d.episodes.push(e);
+            parId.set(e.id, e);
+        });
+        if (d.episodes.filter(e => e && !e.fin).length > 1) F.aDire.deuxEpisodesOuverts.add(conflit.id);
+        return table;
+    }
+
+    /**
+     * Piège 2 : le dossier d'ici où entre un dossier de là-bas. Le même `id` ; sinon le même DA, s'il n'est pas
+     * provisoire (SB1, validé le 22 déc. 2026). Un DA provisoire est fabriqué par l'appareil : il ne désigne personne.
+     */
+    function _dossierDIci(sI, a) {
+        const meme = sI.dossiers.find(d => d && d.id === a.id);
+        if (meme) return meme;
+        const da = String(a.da == null ? '' : a.da).trim();
+        if (!da || daProvisoire(da)) return null;
+        return sI.dossiers.find(d => d && String(d.da == null ? '' : d.da).trim() === da) || null;
+    }
+
+    /** Les dossiers de là-bas entrent dans le service d'ici. Rend les tables `dossier` et `épisode` (de là-bas → d'ici). */
+    function _reunirLesDossiers(F, sI, sA) {
+        const tables = { dossiers: new Map(), episodes: new Map() };
+        const nomDe = (d) => _plie([d.prenom, d.nom].filter(Boolean).join(' '));
+        _liste(sA.dossiers).forEach(a => {
+            if (!a || !a.id) return;
+            const d = _dossierDIci(sI, a);
+            if (!d) {
+                // Le même nom sous deux dossiers que rien ne permet de réunir : les deux restent, et la fenêtre le dit.
+                if (nomDe(a) && sI.dossiers.some(x => x && nomDe(x) === nomDe(a))) F.aDire.deuxDossiers += 1;
+                sI.dossiers.push(a);
+                return;
+            }
+            const conflit = { id: 'D|' + sI.coursId + '|' + d.id, base: { type: 'dossier', coursId: sI.coursId, dossierId: d.id, prenom: d.prenom || '', nom: d.nom || '' } };
+            if (d.id !== a.id) { tables.dossiers.set(a.id, d.id); F.aDire.dossiersReunis += 1; }
+            else _reunirLIdentite(F, conflit, d, a);
+            _reunirLesEpisodes(F, conflit, d, a).forEach((vers, de) => tables.episodes.set(de, vers));
+        });
+        return tables;
+    }
+
+    function _reunirLIdentite(F, conflit, d, a) {
+        const identite = (x) => ({ da: x.da, nom: x.nom, prenom: x.prenom, dateOuverture: x.dateOuverture });
+        if (!_pareil(identite(d), identite(a)) && _differe(F, conflit.id, conflit.base, 'identite')) Object.assign(d, identite(a));
+    }
+
+    /** Une annulation d'un côté l'emporte (relevé, rencontre ponctuelle) ; le reste est celui d'ici. */
+    function _annulationLEmporte(d, e) {
+        if (!d.annulation && e.annulation) d.annulation = e.annulation;
+    }
+
+    /** Ce qui est rangé hors des dossiers : observations, relevés, rencontres ; rebranché sur les dossiers et épisodes d'ici. */
+    function _reunirLeReste(sI, sA, tables) {
+        const rebrancher = (x) => {
+            if (!x) return;
+            if (x.dossierId) x.dossierId = _suivre(tables.dossiers, x.dossierId);
+            if (x.episodeId) x.episodeId = _suivre(tables.episodes, x.episodeId);
+        };
+        _liste(sA.observations).forEach(rebrancher);
+        _liste(sA.releves).forEach(rebrancher);
+        _unir(sI.observations, _liste(sA.observations));
+        ['releves', 'rencontresPonctuelles'].forEach(k => {
+            if (!Array.isArray(sA[k]) || !sA[k].length) return;
+            sI[k] = _liste(sI[k]);
+            _unir(sI[k], sA[k], _annulationLEmporte);
+        });
+    }
+
+    /**
+     * Les observations et les relevés d'une séance portent SA date (lot A : ils la suivent quand elle se corrige). Après
+     * la réunion, ceux d'une séance connue des deux côtés reprennent la date retenue pour elle.
+     */
+    function _suivreLesDates(sI, communes) {
+        const dates = new Map();
+        _chaqueEpisode(sI, (e) => _liste(e.seances).forEach(s => { if (s && communes.has(s.id)) dates.set(s.id, s.date); }));
+        const suivre = (x) => { if (x && x.seanceId && dates.has(x.seanceId) && x.date !== dates.get(x.seanceId)) x.date = dates.get(x.seanceId); };
+        sI.observations.forEach(suivre);
+        _liste(sI.releves).forEach(suivre);
+    }
+
+    function _idsDesSeances(service) {
+        const ids = new Set();
+        _chaqueEpisode(service, (e) => _liste(e.seances).forEach(s => { if (s && s.id) ids.add(s.id); }));
+        return ids;
+    }
+
+    /** Le service de là-bas entre dans celui d'ici (les deux sont des copies : rien de ce qui est rangé n'est touché). */
+    function _reunirUnService(F, coursId, sI, sA) {
+        sI.coursId = sI.coursId || coursId;
+        const idsIci = _idsDesSeances(sI);
+        const communes = new Set(Array.from(_idsDesSeances(sA)).filter(id => idsIci.has(id)));
+        _rebrancherLeService(sA, _reunirLesReglages(F, sI, sA));
+        _reunirLeReste(sI, sA, _reunirLesDossiers(F, sI, sA));
+        _suivreLesDates(sI, communes);
+    }
+
+    /** Ce qu'un stock contient, en identités : de quoi compter ce que la réunion apporte. */
+    function _inventaire(stock) {
+        const inv = { services: new Set(), dossiers: new Set(), seances: new Set(), observations: new Set(), releves: new Set(), rencontres: new Set() };
+        Object.keys((stock && stock.services) || {}).forEach(coursId => {
+            const s = serviceDe(stock, coursId);
+            if (!s) return;
+            inv.services.add(coursId);
+            s.dossiers.forEach(d => { if (d && d.id) inv.dossiers.add(d.id); });
+            _idsDesSeances(s).forEach(id => inv.seances.add(id));
+            s.observations.forEach(o => { if (o && o.id && o.type !== 'annulation') inv.observations.add(o.id); });
+            _liste(s.releves).forEach(r => { if (r && r.id) inv.releves.add(r.id); });
+            _liste(s.rencontresPonctuelles).forEach(r => { if (r && r.id) inv.rencontres.add(r.id); });
+        });
+        return inv;
+    }
+
+    /** Un stock lu, ses listes absentes posées vides (une COPIE : `serviceDe` complète sur place). */
+    function _normal(stock) {
+        const copie = clone(stock);
+        Object.keys(copie.services).forEach(coursId => serviceDe(copie, coursId));
+        return copie;
+    }
+
+    function _apport(avant, apres) {
+        const a = _inventaire(avant ? clone(avant) : null);
+        const b = _inventaire(apres ? clone(apres) : null);
+        const apport = {};
+        Object.keys(b).forEach(k => { apport[k] = Array.from(b[k]).filter(id => !a[k].has(id)).length; });
+        return apport;
+    }
+
+    /** Sans mélange : ce qui est ici reste tel quel, et `motif` dit pourquoi (un stock illisible ou d'une version plus récente). */
+    function _sansMelange(ici, etat, motif) {
+        return { etat, motif: motif || null, valeur: ici, change: false, apport: _apport(null, null), conflits: [], aDire: { dossiersReunis: 0, deuxDossiers: 0, deuxEpisodesOuverts: 0 } };
+    }
+
+    const MOTIFS_SANS_MELANGE = { illisible: 'ILLISIBLE', 'plus-recent': 'PLUS_RECENT' };
+
+    /**
+     * Réunit le stock d'un autre codex avec celui d'ici (fonction pure : ni `ici` ni `autre` ne sont modifiés).
+     * @param {*} ici - la valeur de la clé ici (lue dans la file au moment d'écrire)
+     * @param {*} autre - la valeur de la clé dans l'autre codex
+     * @param {Object<string, 'local'|'externe'>} [choix] - par identité de conflit ; sans choix, ici
+     * @returns {{etat: 'identique'|'vient'|'garde'|'fusion', motif: (string|null), valeur: *, change: boolean,
+     *   apport: {services, dossiers, seances, observations, releves, rencontres},
+     *   conflits: Array<{id, type: 'dossier'|'service', coursId, dossierId?, prenom?, nom?, differences: Array<{quoi, date}>}>,
+     *   aDire: {dossiersReunis: number, deuxDossiers: number, deuxEpisodesOuverts: number}}}
+     *   `vient` : rien ici, le stock de l'autre vient entier. `garde` : un des deux stocks ne se lit pas (`motif` :
+     *   ICI_ILLISIBLE, ICI_PLUS_RECENT, AUTRE_ILLISIBLE, AUTRE_PLUS_RECENT), rien n'est mélangé. `change` : `valeur`
+     *   diffère de `ici` (à écrire). Rejouée sur son propre résultat, la même fusion n'apporte plus rien.
+     */
+    function fusionner(ici, autre, choix) {
+        const eI = etatDuStock(ici);
+        const eA = etatDuStock(autre);
+        if (eA === 'absent') return _sansMelange(ici, 'identique');
+        if (eI === 'absent') return Object.assign(_sansMelange(autre, 'vient'), { change: true, apport: _apport(null, eA === 'lisible' ? autre : null) });
+        if (eI !== 'lisible') return _sansMelange(ici, 'garde', 'ICI_' + MOTIFS_SANS_MELANGE[eI]);
+        if (eA !== 'lisible') return _sansMelange(ici, 'garde', 'AUTRE_' + MOTIFS_SANS_MELANGE[eA]);
+
+        const F = { choix: choix || {}, conflits: new Map(), aDire: { dossiersReunis: 0, deuxDossiers: 0, deuxEpisodesOuverts: new Set() } };
+        const valeur = _normal(ici);
+        const venu = clone(autre);
+        Object.keys(venu.services).forEach(coursId => {
+            const sA = serviceDe(venu, coursId);
+            if (!sA) return;
+            const sI = serviceDe(valeur, coursId);
+            if (!sI) { valeur.services[coursId] = sA; return; }   // un service seulement là-bas vient en entier
+            _reunirUnService(F, coursId, sI, sA);
+        });
+        if (venu.version > valeur.version) valeur.version = venu.version;
+        const change = !_pareil(_normal(ici), valeur);
+        const conflits = Array.from(F.conflits.values());
+        return {
+            etat: (change || conflits.length) ? 'fusion' : 'identique', motif: null, valeur: change ? valeur : ici, change,
+            apport: _apport(ici, valeur), conflits,
+            aDire: { dossiersReunis: F.aDire.dossiersReunis, deuxDossiers: F.aDire.deuxDossiers, deuxEpisodesOuverts: F.aDire.deuxEpisodesOuverts.size }
+        };
+    }
+
+    /* ------------------------------------------------------------------ Un service sans fiche (1.290, lot B ; fonctions pures) */
+
+    /** Ce qu'un service porte : ses dossiers et ses rencontres ponctuelles (annulées comprises : rien ne s'efface). Ne touche pas au stock. */
+    function compterDuService(stock, coursId) {
+        const s = stock && stock.services ? stock.services[String(coursId)] : null;
+        return { dossiers: _liste(s && s.dossiers).length, rencontres: _liste(s && s.rencontresPonctuelles).length };
+    }
+    /**
+     * Les services rangés dont la fiche de cours n'existe plus (un service supprimé avant que la suppression soit
+     * refusée) : leurs dossiers n'ont plus d'écran. `centreAide` : le type se DEVINE à ce que seul un centre d'aide
+     * écrit (un épisode calé sur un trimestre, une rencontre ponctuelle, un cours d'élève) ; il ne vit pas dans ce stock.
+     * @param {Object} stock - lu
+     * @param {Array<string>} idsDesCours - les identités des fiches de cours qui existent
+     * @returns {Array<{coursId, dossiers, rencontres, centreAide}>} ceux qui portent au moins un dossier ou une rencontre
+     */
+    function servicesSansFiche(stock, idsDesCours) {
+        const connus = new Set(_liste(idsDesCours).map(String));
+        return Object.keys((stock && stock.services) || {}).filter(id => !connus.has(id)).map(coursId => {
+            const s = stock.services[coursId] || {};
+            let cale = false;
+            _chaqueEpisode(s, (e) => { if (e.trimestreId) cale = true; });
+            const centreAide = cale || _liste(s.rencontresPonctuelles).length > 0 || _liste(s.coursEleves).length > 0;
+            return Object.assign({ coursId, centreAide }, compterDuService(stock, coursId));
+        }).filter(x => x.dossiers > 0 || x.rencontres > 0);
+    }
+
     /* ------------------------------------------------------------------ Les magasins donnés aux modules de cibles */
 
     /** Le magasin des processus (un ensemble de cibles, un seul par service), pour `EnsemblesCibles`. */
@@ -1877,6 +2256,8 @@
         inscrireRencontrePonctuelle, annulerRencontrePonctuelle,
         // Corriger un dossier (1.290, lot A, 23 déc. 2026)
         seanceRetiree, seancesActives, seancesActivesDeLEpisode, seancesRetireesDe, motifsRefusCorrectionSeance, motifsRefusBesoin, usageDuProcessus, masqueDesNoms,
-        corrigerSeance, retirerSeance, reprendreSeance, corrigerBesoinIntervention, retirerProcessus
+        corrigerSeance, retirerSeance, reprendreSeance, corrigerBesoinIntervention, retirerProcessus,
+        // Réunir deux stocks, un service sans fiche (1.290, lot B, 23 déc. 2026)
+        fusionner, compterDuService, servicesSansFiche
     };
 })();

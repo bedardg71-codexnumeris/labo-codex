@@ -2573,6 +2573,124 @@ function _coteDeLaPalette(analyse, choix) {
 }
 
 
+/*
+ * 1.290, lot B (23 déc. 2026) — les dossiers d'aide se réunissent DOSSIER PAR DOSSIER. Avant : `dossiersService` est un
+ * objet, la fusion le traitait d'un bloc (« ici » ou « l'autre »), et le dossier ajouté sur l'autre appareil se perdait.
+ * Le calcul appartient au seul écrivain de la clé (`DossiersService.fusionner`, fonction pure) ; ici, comme pour la
+ * palette (#1183) : ce qu'il apporte, une rangée par dossier qui diffère, et l'écriture recalculée sur la valeur LUE.
+ * La clé de démonstration (`demo_dossiersService`) reste hors de la fusion, comme toute clé du démo.
+ */
+var CLE_DES_DOSSIERS = 'dossiersService';
+
+/** Ce que l'écrivain de la clé ferait des deux stocks ; null s'il n'est pas chargé (la clé suit alors la règle générale). */
+function _fusionDesDossiers(ici, autre, choix) {
+    var DS = window.DossiersService;
+    return (DS && typeof DS.fusionner === 'function') ? DS.fusionner(ici, autre, choix || {}) : null;
+}
+
+/** Écrit dans `res` ce que la fusion ferait des dossiers d'aide ; rend true si la clé est traitée ici. */
+function _poserLesDossiers(res, local, externe, horsFusion) {
+    res.dossiers = null;
+    if (horsFusion[CLE_DES_DOSSIERS] || !(CLE_DES_DOSSIERS in externe)) return false;
+    var f = _fusionDesDossiers(local[CLE_DES_DOSSIERS], externe[CLE_DES_DOSSIERS]);
+    if (!f) return false;
+    res.dossiers = f;
+    if (f.etat === 'identique') res.identiques++;
+    if (f.etat === 'vient') res.importees.push(CLE_DES_DOSSIERS);
+    f.conflits.forEach(function(c) { res.conflits.push({ cle: CLE_DES_DOSSIERS, id: c.id }); });
+    return true;
+}
+
+function _estConflitDeDossiers(c) { return c.cle === CLE_DES_DOSSIERS && c.id !== undefined; }
+
+/** Les dossiers d'aide après la fusion, recalculés sur la valeur LUE dans la file ; undefined : rien à écrire. */
+function _valeurDesDossiers(lue, externe, analyse, choix) {
+    var parConflit = {};
+    analyse.conflits.forEach(function(c) {
+        if (_estConflitDeDossiers(c) && choix[_cleDuConflit(c)] === 'externe') parConflit[c.id] = 'externe';
+    });
+    var f = _fusionDesDossiers(lue, externe[CLE_DES_DOSSIERS], parConflit);
+    return (f && f.change) ? f.valeur : undefined;
+}
+
+// Mots PROPOSÉS (plans de travail/TEXTES-2026-12-23-dossiers-d-aide-lot-b.md, B1 à B18).
+var MOTS_DE_L_APPORT = {
+    services: ['service d\'aide', 'services d\'aide'], dossiers: ['dossier d\'aide', 'dossiers d\'aide'],
+    seances: ['séance', 'séances'], observations: ['observation', 'observations'],
+    releves: ['production relevée', 'productions relevées'], rencontres: ['rencontre ponctuelle', 'rencontres ponctuelles']
+};
+var MOTS_DES_DIFFERENCES = {
+    identite: 'le nom ou le DA', episode: 'les dates d\'un épisode', intervention: 'une intervention', seance: 'la séance',
+    echelle: 'l\'échelle', processus: 'les processus', codes: 'les codes', seuil: 'le seuil', coursEleves: 'les cours des élèves'
+};
+var MOTS_SANS_MELANGE = {
+    ICI_ILLISIBLE: 'Les dossiers d\'aide de cet appareil sont illisibles : ils restent tels quels, rien n\'y est mélangé.',
+    ICI_PLUS_RECENT: 'Les dossiers d\'aide de cet appareil viennent d\'une version plus récente de l\'application : ils restent tels quels, rien n\'y est mélangé.',
+    AUTRE_ILLISIBLE: 'Les dossiers d\'aide de l\'autre codex sont illisibles : ceux d\'ici restent tels quels.',
+    AUTRE_PLUS_RECENT: 'Les dossiers d\'aide de l\'autre codex viennent d\'une version plus récente de l\'application : ceux d\'ici restent tels quels. Mets l\'application à jour, puis refais la fusion.'
+};
+
+/** Ce que les dossiers d'aide apportent, compté dans `venues` (« 2 dossiers d'aide », « 3 séances »). */
+function _compterLApportDesDossiers(venues, analyse) {
+    var f = analyse.dossiers;
+    if (!f || f.etat !== 'fusion') return;
+    Object.keys(MOTS_DE_L_APPORT).forEach(function(k) {
+        var n = f.apport[k] || 0;
+        if (n <= 0) return;
+        venues.noms.push(n + ' ' + MOTS_DE_L_APPORT[k][n > 1 ? 1 : 0]);
+        venues.n += n;
+    });
+}
+
+/** Ce qui se DIT des dossiers d'aide, sans question : rien de mélangé, des dossiers réunis, deux dossiers, deux épisodes. */
+function _direLesDossiers(analyse) {
+    var f = analyse.dossiers;
+    if (!f) return [];
+    if (f.etat === 'garde') return [MOTS_SANS_MELANGE[f.motif]];
+    var a = f.aDire;
+    var lignes = [];
+    if (a.dossiersReunis > 0) lignes.push(a.dossiersReunis > 1
+        ? a.dossiersReunis + ' dossiers d\'aide de l\'autre codex rejoignent ceux des mêmes élèves (même DA).'
+        : '1 dossier d\'aide de l\'autre codex rejoint celui du même élève (même DA).');
+    if (a.deuxDossiers > 0) lignes.push(a.deuxDossiers > 1
+        ? a.deuxDossiers + ' élèves gardent deux dossiers d\'aide : le même nom, mais pas le même DA.'
+        : '1 élève garde deux dossiers d\'aide : le même nom, mais pas le même DA.');
+    if (a.deuxEpisodesOuverts > 0) lignes.push(a.deuxEpisodesOuverts > 1
+        ? a.deuxEpisodesOuverts + ' dossiers d\'aide ont deux épisodes en cours : ferme, dans chacun, celui qui ne sert plus.'
+        : '1 dossier d\'aide a deux épisodes en cours : ferme celui qui ne sert plus.');
+    return lignes;
+}
+
+/** « 3 déc. » pour une date AAAA-MM-JJ (le jour d'une séance, sans heure) ; '' si elle ne se lit pas. */
+function _jourCourt(ymd) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
+    if (!m) return '';
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' });
+}
+
+/** La rangée d'un dossier d'aide (ou des réglages d'un service) qui diffère : ce par quoi les deux versions diffèrent. */
+function _decrireLeDossier(c, local, externe) {
+    var f = _fusionDesDossiers(local[CLE_DES_DOSSIERS], externe[CLE_DES_DOSSIERS]);
+    var k = ((f && f.conflits) || []).find(function(x) { return x.id === c.id; }) || { differences: [] };
+    var mots = [];
+    k.differences.forEach(function(d) {
+        var jour = d.quoi === 'seance' ? _jourCourt(d.date) : '';
+        var mot = MOTS_DES_DIFFERENCES[d.quoi] + (jour ? ' du ' + jour : '');
+        if (mots.indexOf(mot) === -1) mots.push(mot);
+    });
+    var detail = mots.length ? 'Diffère par : ' + mots.join(', ') : '';
+    var fiche = (Array.isArray(local.cours) ? local.cours : []).find(function(x) { return x && x.id === k.coursId; });
+    var service = (fiche && fiche.nomCours) || '';
+    return {
+        titre: k.type === 'service' ? 'Réglages du service' : 'Dossier d\'aide',
+        qui: k.type === 'service' ? service : [k.prenom, k.nom].filter(Boolean).join(' '),
+        ici: { texte: 'La version de cet appareil', detail: detail },
+        autre: { texte: 'La version de l\'autre codex', detail: detail },
+        recente: null
+    };
+}
+
+
 // Les valeurs calculées (nues ou préfixées d'un trimestre).
 var CLES_CALCULEES = ['indicesCP', 'indicesAssiduite', 'indicesAssiduiteDetailles', 'indicesPatternsRaI'];
 
@@ -2595,7 +2713,8 @@ var MOTS_DES_ELEMENTS = {
     fichiersTravaux: ['production', 'productions'],
     corbeilleFichiers: ['production à la corbeille', 'productions à la corbeille'],
     fichiersModelisation: ['production de modélisation', 'productions de modélisation'],
-    chronoEvaluations: ['durée d\'évaluation', 'durées d\'évaluation']   // #1186 : le mot de l'écran Rythme
+    chronoEvaluations: ['durée d\'évaluation', 'durées d\'évaluation'],   // #1186 : le mot de l'écran Rythme
+    dossiersService: ['dossier d\'aide', 'dossiers d\'aide']   // 1.290, lot B : une rangée par dossier qui diffère
 };
 
 function _a(objet, nomCle) { return Object.prototype.hasOwnProperty.call(objet, nomCle); }
@@ -2698,10 +2817,14 @@ function _analyserFusion(local, externe, options) {
     var horsFusion = _partDuDemo(local).cles;
     var res = {
         identiques: 0, importees: [], ajouts: {}, parContenu: {}, conflits: [], vignettes: {},
-        versLaCorbeille: {}, calculees: [], appareil: [], auxArchives: 0, palette: null
+        versLaCorbeille: {}, calculees: [], appareil: [], auxArchives: 0, palette: null, dossiers: null
     };
     // #1183 : la palette des tampons d'un bloc, hors de la boucle des clés.
-    var toutesLesCles = new Set(Object.keys(local).concat(Object.keys(externe)).filter(function(c) { return !_estCleDeLaPalette(c); }));
+    // 1.290, lot B : les dossiers d'aide aussi, réunis par leur écrivain.
+    var dossiersPoses = _poserLesDossiers(res, local, externe, horsFusion);
+    var toutesLesCles = new Set(Object.keys(local).concat(Object.keys(externe)).filter(function(c) {
+        return !_estCleDeLaPalette(c) && !(dossiersPoses && c === CLE_DES_DOSSIERS);
+    }));
     _poserLaPalette(res, local, externe);
 
     for (var nomCle of toutesLesCles) {
@@ -2838,6 +2961,8 @@ function _valeurApresFusion(nomCle, lue, externe, analyse, choix, manquants) {
             ? _valeurDeLaPalette(nomCle, externe[nomCle], lue, analyse.palette.aSoi)
             : _valeurDeLaPalette(nomCle, lue, externe[nomCle], analyse.palette.aSoi);
     }
+    // 1.290, lot B : avant la règle des clés venues entières (un dossier ouvert ici pendant la fusion n'est pas écrasé).
+    if (nomCle === CLE_DES_DOSSIERS && analyse.dossiers) return _valeurDesDossiers(lue, externe, analyse, choix);
     if (analyse.importees.indexOf(nomCle) !== -1) {
         return (lue === null || lue === undefined) ? externe[nomCle] : undefined;
     }
@@ -2900,6 +3025,7 @@ function _clesAEcrire(analyse, choix) {
         if (c.cle !== CLE_DE_LA_PALETTE && choix[_cleDuConflit(c)] === 'externe') cles[c.cle] = true;
     });
     analyse.palette.aEcrire[_coteDeLaPalette(analyse, choix)].forEach(function(c) { cles[c] = true; });   // #1183
+    if (analyse.dossiers && analyse.dossiers.etat === 'fusion') cles[CLE_DES_DOSSIERS] = true;   // 1.290, lot B : recalculée à l'écriture
     return Object.keys(cles).sort(function(a, b) {
         var ca = _nomDeBase(a) === 'corbeilleFichiers' ? 0 : 1;
         var cb = _nomDeBase(b) === 'corbeilleFichiers' ? 0 : 1;
@@ -2945,6 +3071,14 @@ function _compterLaCleEntiere(bilan, nomCle, v) {
     bilan.n += 1;
 }
 
+/** Une rangée tranchée pour l'autre codex : un élément compté, sinon la clé nommée. */
+function _compterLaVersionRetenue(remplacees, c) {
+    // 1.290, lot B : les réglages d'un service d'aide ne sont pas un dossier.
+    if (_estConflitDeDossiers(c) && String(c.id).indexOf('S|') === 0) { remplacees.noms.push('les réglages d\'un service d\'aide'); remplacees.n += 1; return; }
+    if (c.id !== undefined) _compter(remplacees, c.cle, 1);
+    else { remplacees.noms.push(_libelleDeLaCle(c.cle)); remplacees.n += 1; }
+}
+
 /**
  * #1182 — ce qui entre, en mots d'utilisateur. Les vignettes ne comptent pas : elles suivent
  * leur copie. #1186 : une clé entière est nommée (« le rythme de travail »).
@@ -2960,10 +3094,9 @@ function _direCeQuiEntre(analyse, externe, choix) {
     analyse.importees.forEach(function(nomCle) { _compterLaCleEntiere(venues, nomCle, externe[nomCle]); });
     // #1183 : rien de réglé ici, la palette de l'autre codex vient entière, sans question.
     if (!analyse.palette.question && analyse.palette.sens === 'externe') { venues.noms.push(_libelleDeLaCle(CLE_DE_LA_PALETTE)); venues.n += 1; }
+    _compterLApportDesDossiers(venues, analyse);   // 1.290, lot B
     analyse.conflits.forEach(function(c) {
-        if (choix[_cleDuConflit(c)] !== 'externe') return;
-        if (c.id !== undefined) _compter(remplacees, c.cle, 1);
-        else { remplacees.noms.push(_libelleDeLaCle(c.cle)); remplacees.n += 1; }
+        if (choix[_cleDuConflit(c)] === 'externe') _compterLaVersionRetenue(remplacees, c);
     });
     Object.keys(analyse.versLaCorbeille).forEach(function(nomCle) { _compter(corbeille, nomCle, analyse.versLaCorbeille[nomCle].length); });
     return {
@@ -3233,6 +3366,7 @@ function _decrireLaPalette(local, externe) {
 /** #1186 — une rangée de la fenêtre : `cle` (celle des choix), son titre, et ses deux côtés. */
 function _decrireLeConflit(c, local, externe) {
     var d = c.cle === CLE_DE_LA_PALETTE ? _decrireLaPalette(local, externe)
+        : _estConflitDeDossiers(c) ? _decrireLeDossier(c, local, externe)
         : (c.id === undefined ? _decrireLaCle(c.cle, local[c.cle], externe[c.cle]) : _decrireLElement(c, local, externe));
     d.cle = _cleDuConflit(c);
     return d;
@@ -3248,6 +3382,7 @@ function _phrasesDeLaFusion(analyse, externe) {
     var fin = ['Rien n\'est effacé : ce qui n\'est qu\'ici est gardé.'];
     if (analyse.auxArchives > 0) fin.push('Les productions aux archives ici ne sont pas reprises.');
     if (analyse.calculees.length > 0) fin.push('Les indices seront recalculés après la fusion.');
+    _direLesDossiers(analyse).forEach(function(l) { fin.push(l); });   // 1.290, lot B
     return { fort: fort.join(' '), fin: fin.join(' ') };
 }
 
@@ -3277,7 +3412,9 @@ function _modeleDeLaFenetre(analyse, local, externe, manifesteExterne) {
  */
 async function _resoudreConflits(analyse, donneesLocales, donneesExternes, manifesteExterne) {
     if (analyse.conflits.length === 0 && _clesAEcrire(analyse, {}).length === 0) {
-        notifications.info('Les deux codex sont identiques. Rien à fusionner.');
+        // 1.290, lot B : des dossiers d'aide qu'on ne sait pas lire ne se mélangent pas, et ça se dit (les codex ne sont pas « identiques »).
+        var sansMelange = _direLesDossiers(analyse);
+        notifications.info(sansMelange.length ? 'Rien à fusionner. ' + sansMelange.join(' ') : 'Les deux codex sont identiques. Rien à fusionner.');
         return { choix: {}, annule: true };
     }
     return window.CodexFusionFenetre.ouvrir(_modeleDeLaFenetre(analyse, donneesLocales, donneesExternes, manifesteExterne));
@@ -4759,6 +4896,7 @@ function _direLaFinDeLaFusion(nomExterne, analyse, externe, choix, statsTravaux,
     if (analyse.auxArchives > 0) {
         lignes.push('Les productions aux archives ici n\'ont pas été reprises de l\'autre codex.');
     }
+    _direLesDossiers(analyse).forEach(function(l) { lignes.push(l); });   // 1.290, lot B
     lignes.push('');
     lignes.push((recalcule ? 'Les indices ont été recalculés. ' : '') + 'Pense à mettre à jour le codex pour y garder la fusion.');
     return lignes.join('\n');
