@@ -390,12 +390,15 @@ describe('#749 · i — en démo, la grille de référence vient du pack, sans t
         const src = lire('js/profil-etudiant-helpers.js');
         const debut = src.indexOf('function diagnostiquerGrilleReferenceDepistage()');
         const fin = src.indexOf('return { grille: grille, raison: null, message: null };\n}', debut);
-        const corps = src.slice(debut, fin + 'return { grille: grille, raison: null, message: null };\n}'.length);
+        // ↻ #1195 (1.286) : le diagnostic lit le choix par le lecteur unique du trimestre ; le banc l'emporte, le VRAI.
+        const debutLecteur = src.indexOf('function lireGrilleDepistageDuTrimestre()');
+        const lecteur = src.slice(debutLecteur, src.indexOf('\n}\n', debutLecteur) + 3);
+        const corps = lecteur + src.slice(debut, fin + 'return { grille: grille, raison: null, message: null };\n}'.length);
         const globaux = {
             obtenirPreference: () => pref, definirPreference: (k, v) => journal.push({ k, v }),
             estEnModeDemo: () => demo, cle: (k) => 'x_' + k,
             db: { getSync: (k) => (k === 'x_grillesTemplates' ? clone(grilles) : null) },
-            console: { warn() {}, error() {} },
+            console: { warn() {}, error() {} }, window: {},
         };
         // eslint-disable-next-line no-new-func
         return new Function(...Object.keys(globaux), corps + '\nreturn diagnostiquerGrilleReferenceDepistage();')(...Object.values(globaux));

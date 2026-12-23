@@ -159,23 +159,11 @@
     function _lib(table, v) { return table[String(v)] || String(v); }
 
     var MAPPING_EFFETS = {
-        // ── Reprises (4ᵉ pilier PAN) ──────────────────────────────────────
-        'systeme_reprises.type': function (e) {
-            var av = String(e.valeurA || '').toLowerCase();
-            var ap = String(e.valeurB || '').toLowerCase();
-            if (ap.indexOf('illimit') !== -1 && av.indexOf('illimit') === -1) {
-                return 'Reprises illimitées : ce qui est mesuré devient l\'état d\'arrivée de la maîtrise, pas le moment où elle s\'installe.';
-            }
-            if (av.indexOf('illimit') !== -1 && ap.indexOf('illimit') === -1) {
-                return 'Reprises limitées : la note tient compte de ce qui est démontré dans une fenêtre bornée d\'essais, pas au-delà.';
-            }
-            return 'Le régime de reprises change : ce que « refaire un travail » fait bouger dans la note n\'est plus le même.';
-        },
-        'systeme_reprises.niveau_retrogradable': function (e) {
-            if (e.valeurB === true) return 'Un niveau acquis peut redescendre : la note suit la performance récente plutôt que le sommet déjà atteint.';
-            if (e.valeurB === false) return 'Un niveau acquis reste acquis : la note retient le meilleur palier démontré, même si une production plus tardive est plus faible.';
-            return 'La règle de rétrogradation des niveaux change : la note retient soit le meilleur palier, soit l\'état récent.';
-        },
+        // ── Reprises ─────────────────────────────────────────────────────
+        // #1187 (1.286, tranché par Grégoire le 22 déc. 2026) : les phrases de `systeme_reprises.type` et de
+        // `systeme_reprises.niveau_retrogradable` sont RETIRÉES. Elles décrivaient un effet qu'aucun calcul
+        // n'applique (`systeme_reprises` est un déclaratif) ; dans le Comparateur, elles pouvaient contredire la
+        // ligne « Reprises ». Ces écarts ne sont plus listés du tout : voir `SANS_EFFET_SUR_LA_NOTE`.
 
         // ── Structure et pondération des évaluations ──────────────────────
         'structure_evaluations.ponderation': function (e) {
@@ -191,8 +179,8 @@
             return 'Les conditions particulières du calcul changent : les bornes appliquées à la note ne sont plus les mêmes.';
         },
         'calcul_note.methode': function (e) {
-            if (String(e.valeurB) === 'jugement_global') return 'La note finale devient un jugement que tu poses (dénotation), gardé par l\'atteinte des cibles : elle n\'est plus dérivée des artefacts.';
-            if (String(e.valeurA) === 'jugement_global') return 'La note finale redevient calculée à partir des artefacts : elle n\'est plus un jugement posé à la main.';
+            if (String(e.valeurB) === 'jugement_global') return 'La note finale devient un jugement que tu poses (dénotation), gardé par l\'atteinte des cibles : elle n\'est plus dérivée des productions.';
+            if (String(e.valeurA) === 'jugement_global') return 'La note finale redevient calculée à partir des productions : elle n\'est plus un jugement posé à la main.';
             return 'La méthode de calcul change : la façon d\'agréger les évaluations en une note finale n\'est plus la même.';
         },
 
@@ -204,16 +192,16 @@
             if (b === 'recents' || b === 'derniers') return 'Sélection « récents » : la note retient les démonstrations les plus récentes — ce qui est mesuré, c\'est où l\'élève est rendu.';
             if (b === 'recents-meilleurs') return 'Sélection « récents-meilleurs » : la note combine récence et meilleures démonstrations.';
             if (b === 'tous') return 'Sélection « tous » : la note prend toutes les démonstrations, sans en écarter.';
-            return 'La méthode de sélection des artefacts change (' + _lib(LIBELLE_SELECTION, e.valeurA) + ' → ' + _lib(LIBELLE_SELECTION, e.valeurB) + ') : le sous-ensemble de démonstrations qui entre dans la note n\'est plus le même.';
+            return 'La méthode de sélection des productions change (' + _lib(LIBELLE_SELECTION, e.valeurA) + ' → ' + _lib(LIBELLE_SELECTION, e.valeurB) + ') : le sous-ensemble de démonstrations qui entre dans la note n\'est plus le même.';
         },
         'portfolio.nombreARetenir': function (e) {
             var a = Number(e.valeurA), b = Number(e.valeurB);
-            if (!isNaN(a) && !isNaN(b) && b > a) return 'Plus d\'artefacts retenus (' + a + ' → ' + b + ') : la note s\'appuie sur un plus grand nombre de démonstrations.';
-            if (!isNaN(a) && !isNaN(b) && b < a) return 'Moins d\'artefacts retenus (' + a + ' → ' + b + ') : la note s\'appuie sur moins de démonstrations, chacune pèse donc plus lourd.';
-            return 'Le nombre d\'artefacts retenus change : la base de démonstrations sur laquelle la note se construit n\'est plus la même.';
+            if (!isNaN(a) && !isNaN(b) && b > a) return 'Plus de productions retenues (' + a + ' → ' + b + ') : la note s\'appuie sur un plus grand nombre de démonstrations.';
+            if (!isNaN(a) && !isNaN(b) && b < a) return 'Moins de productions retenues (' + a + ' → ' + b + ') : la note s\'appuie sur moins de démonstrations, chacune pèse donc plus lourd.';
+            return 'Le nombre de productions retenues change : la base de démonstrations sur laquelle la note se construit n\'est plus la même.';
         },
         'portfolio.minimumCompletion': function () {
-            return 'Le minimum de productions exigées change : le seuil de démonstrations à fournir avant qu\'une note se construise se déplace.';
+            return 'Le minimum de productions exigées change : tant qu\'il n\'est pas atteint, l\'écran affiche « — » à la place de la note.';
         },
         'notesFinales': function (e) {
             if (e.valeurB === true) return 'Mode « note finale » : une évaluation obligatoire non remise compte comme 0 — déposer tout le requis devient nécessaire.';
@@ -243,8 +231,8 @@
         // ── Famille / dénotation (DEN couche 2, #318) ─────────────────────
         'type': function (e) {
             if (String(e.valeurB) === 'denotation') return 'La pratique passe à la dénotation : la note finale devient un jugement posé, gardé par l\'atteinte des cibles.';
-            if (String(e.valeurA) === 'denotation') return 'La pratique quitte la dénotation : la note redevient construite sur les artefacts.';
-            return 'La famille de la pratique change : ce que la note mesure (sélection d\'artefacts, ensembles tout-ou-rien, jugement…) n\'est plus de même nature.';
+            if (String(e.valeurA) === 'denotation') return 'La pratique quitte la dénotation : la note redevient construite sur les productions.';
+            return 'La famille de la pratique change : ce que la note mesure (sélection de productions, ensembles tout-ou-rien, jugement…) n\'est plus de même nature.';
         },
         'modeDEN': function (e) {
             return 'Le mode de dénotation passe de « ' + _lib(LIBELLE_MODE_DEN, e.valeurA) + ' » à « ' + _lib(LIBELLE_MODE_DEN, e.valeurB) + ' » : la façon de composer la note finale se déplace.';
@@ -253,6 +241,13 @@
             return 'L\'ancrage proposé à la saisie change de méthode (' + String(e.valeurA) + ' → ' + String(e.valeurB) + ') : la suggestion statistique se calcule autrement, mais elle ne fait que proposer — la note finale reste ton jugement.';
         }
     };
+
+    // #1187 : un écart sous `systeme_reprises` ne change rien à la note (aucun calcul ne le lit). Sans ce filtre,
+    // la liste « Ce que ces réglages changent » le dirait par le repli « Réglage modifié. » : une ligne pour rien.
+    var SANS_EFFET_SUR_LA_NOTE = /^(configuration\.)?systeme_reprises(\.|$)/;
+    function _aUnEffet(entree) {
+        return !(entree && SANS_EFFET_SUR_LA_NOTE.test(String(entree.chemin || '')));
+    }
 
     /**
      * Traduit une entrée de diff en « phrase d'effet ». Repli neutre garanti.
@@ -319,7 +314,7 @@
      * @returns {Array<{chemin, type, effet}>}
      */
     function phrasesEffetEntreConfigs(configA, configB) {
-        return diffConfigsPratiques(configA, configB).map(function (d) {
+        return diffConfigsPratiques(configA, configB).filter(_aUnEffet).map(function (d) {
             return { chemin: d.chemin, type: d.type, effet: phraseEffetPourDiff(d) };
         });
     }

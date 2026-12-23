@@ -86,8 +86,13 @@ function fauxSelect(options, valeurVoulue) {
     return select;
 }
 
-function chargerPreferencesV2(select, prefsInitiales) {
+// ↻ #1195 (1.286) : le choix s'écrit dans la clé du TRIMESTRE (`a2026_grilleDepistage`), par l'écrivain unique de
+// profil-etudiant-helpers.js ; l'ancienne préférence n'est plus écrite. Le banc monte donc les VRAIS lecteur et
+// écrivain sur un magasin en mémoire, et les essais 4 à 6 regardent la clé du trimestre ET l'ancienne préférence.
+const CLE_TRIMESTRE = 'a2026_grilleDepistage';
+function chargerPreferencesV2(select, prefsInitiales, grilles = [], extras = {}) {
     const prefs = { ...prefsInitiales };
+    const store = { a2026_grillesTemplates: grilles, demo_grillesTemplates: grilles };
     const document = {
         readyState: 'complete',
         addEventListener: () => {},
@@ -97,14 +102,17 @@ function chargerPreferencesV2(select, prefsInitiales) {
         body: { classList: { add: () => {}, remove: () => {} } },
         documentElement: { addEventListener: () => {} }
     };
-    const win = chargerScript('js/preferences-v2.js', {
-        document,
-        db: { getSync: (k, d) => (d !== undefined ? d : null), setSync: () => {} },
+    const globaux = Object.assign({
+        db: { getSync: (k, d) => (k in store ? store[k] : (d !== undefined ? d : null)), setSync: (k, v) => { store[k] = v; return true; } },
         cle: (k) => 'a2026_' + k,
+        echapperHtml: (x) => String(x == null ? '' : x),
         obtenirPreference: (nom) => prefs[nom],
-        definirPreference: (nom, valeur) => { prefs[nom] = valeur; }
-    });
-    return { win, prefs };
+        definirPreference: (nom, valeur) => { prefs[nom] = valeur; },
+        obtenirDonneesSelonMode: () => [], obtenirSeuil: () => 0.70, chargerSeuilsInterpretation: () => ({})
+    }, extras);
+    const win = chargerScript('js/profil-etudiant-helpers.js', globaux);
+    chargerScript('js/preferences-v2.js', Object.assign({ document }, globaux), win);
+    return { win, prefs, store };
 }
 
 describe('#806 · la grille de dépistage ne s\'efface pas toute seule', () => {
@@ -151,24 +159,30 @@ describe('#806 · la grille de dépistage ne s\'efface pas toute seule', () => {
         const select = fauxSelect([{ value: '', texte: '-- Sélectionner une grille --' }], 'GR1');
         expect(select.value, 'prémisse du test : la valeur ne prend pas').toBe('');
 
-        const { win, prefs } = chargerPreferencesV2(select, { grilleReferenceDepistage: 'GR1' });
+        const { win, prefs, store } = chargerPreferencesV2(select, { grilleReferenceDepistage: 'GR1' });
         win.sauvegarderPreferencesV2();
 
         expect(prefs.grilleReferenceDepistage, 'le choix a été écrasé par un sélecteur vide')
             .toBe('GR1');
+        expect(CLE_TRIMESTRE in store, 'un sélecteur vide a écrit « aucune » dans le trimestre').toBe(false);
+        expect(win.lireGrilleDepistageDuTrimestre().id, 'le choix lu n\'est plus celui de l\'utilisateur').toBe('GR1');
     });
 
     it('5. RETRAIT VOLONTAIRE — quand la grille EST offerte, le vide s\'enregistre', () => {
         // La contrepartie, sans quoi la garde deviendrait un verrou : l'utilisateur
         // doit pouvoir ne plus rien désigner. Le départage se fait sur les options.
+        // ↻ #1195 : « aucune » s'écrit dans le trimestre et ne retombe pas sur l'ancienne préférence, laissée en place.
         const select = fauxSelect([
             { value: '', texte: '-- Sélectionner une grille --' },
             { value: 'GR1', texte: 'Analyse littéraire' }
         ], '');
-        const { win, prefs } = chargerPreferencesV2(select, { grilleReferenceDepistage: 'GR1' });
+        const { win, prefs, store } = chargerPreferencesV2(select, { grilleReferenceDepistage: 'GR1' }, [GRILLE]);
         win.sauvegarderPreferencesV2();
 
-        expect(prefs.grilleReferenceDepistage).toBe('');
+        expect(store[CLE_TRIMESTRE]).toMatchObject({ grilleId: '' });
+        expect(prefs.grilleReferenceDepistage, 'l\'ancienne préférence a été touchée').toBe('GR1');
+        expect(win.lireGrilleDepistageDuTrimestre()).toMatchObject({ id: '', source: 'trimestre' });
+        expect(win.diagnostiquerGrilleReferenceDepistage().raison).toBe('aucune-grille-designee');
     });
 
     it('6. un choix explicite s\'enregistre normalement', () => {
@@ -176,10 +190,25 @@ describe('#806 · la grille de dépistage ne s\'efface pas toute seule', () => {
             { value: '', texte: '-- Sélectionner une grille --' },
             { value: 'GR2', texte: 'Dissertation' }
         ], 'GR2');
-        const { win, prefs } = chargerPreferencesV2(select, { grilleReferenceDepistage: 'GR1' });
+        const GR2 = { id: 'GR2', nom: 'Dissertation', criteres: [{ id: 'c1', nom: 'Structure' }] };
+        const { win, prefs, store } = chargerPreferencesV2(select, { grilleReferenceDepistage: 'GR1' }, [GRILLE, GR2]);
         win.sauvegarderPreferencesV2();
 
-        expect(prefs.grilleReferenceDepistage).toBe('GR2');
+        expect(store[CLE_TRIMESTRE]).toEqual({ grilleId: 'GR2', nom: 'Dissertation' });
+        expect(prefs.grilleReferenceDepistage, 'l\'ancienne préférence a été réécrite').toBe('GR1');
+        expect(win.obtenirGrilleReferenceDepistage().id).toBe('GR2');
+    });
+
+    it('6 bis. #1195 — une case voisine cochée ne réécrit rien : le sélecteur dit déjà ce qui est lu', () => {
+        const select = fauxSelect([
+            { value: '', texte: '-- Sélectionner une grille --' },
+            { value: 'GR1', texte: 'Analyse littéraire' }
+        ], 'GR1');
+        const { win, prefs, store } = chargerPreferencesV2(select, { grilleReferenceDepistage: 'GR1' }, [GRILLE]);
+        win.sauvegarderPreferencesV2();
+
+        expect(CLE_TRIMESTRE in store, 'le repli sur l\'ancienne préférence a été recopié dans le trimestre sans geste').toBe(false);
+        expect(prefs.grilleReferenceDepistage).toBe('GR1');
     });
 
     it('7. le chemin faux n\'est plus écrit nulle part dans les écrans', () => {
@@ -240,27 +269,16 @@ describe('#829 · en démo, le sélecteur de grille de dépistage', () => {
     function panneauDemo(demo) {
         const select = fauxSelect([], '');
         Object.defineProperty(select, 'innerHTML', { set() { this.options = [{ value: '', textContent: '-- Sélectionner une grille --' }]; } });
-        const prefs = { grilleReferenceDepistage: 'GR_REEL' };
-        const document = {
-            readyState: 'complete', addEventListener: () => {},
-            getElementById: (id) => (id === 'v2-pref-grille-reference' ? select : null),
-            createElement: () => ({ dataset: {}, value: '', textContent: '' }),
-            querySelector: () => null, querySelectorAll: () => [],
-            body: { classList: { add: () => {}, remove: () => {} } },
-            documentElement: { addEventListener: () => {} }
-        };
-        const win = chargerScript('js/preferences-v2.js', {
-            document,
-            db: { getSync: (k, d) => (String(k).indexOf('grillesTemplates') !== -1 ? [{ id: 'GR_DEMO', nom: 'Grille du pack' }] : (d !== undefined ? d : null)), setSync: () => {} },
-            cle: (k) => (demo ? 'demo_' : 'a2026_') + k,
-            obtenirPreference: (nom) => prefs[nom],
-            definirPreference: (nom, valeur) => { prefs[nom] = valeur; },
-            estEnModeDemo: () => demo,
-            // La résolution à la lecture de #749 (profil-etudiant-helpers.js) : la grille du pack.
-            diagnostiquerGrilleReferenceDepistage: () => ({ grille: { id: 'GR_DEMO' }, raison: null, message: null })
-        });
+        // ↻ #1195 : les VRAIS lecteur et écrivain du trimestre (`chargerPreferencesV2`), la clé préfixée par le mode.
+        const { win, prefs, store } = chargerPreferencesV2(select, { grilleReferenceDepistage: 'GR_REEL' },
+            [{ id: 'GR_DEMO', nom: 'Grille du pack' }], {
+                cle: (k) => (demo ? 'demo_' : 'a2026_') + k,
+                estEnModeDemo: () => demo,
+                // La résolution à la lecture de #749 (profil-etudiant-helpers.js) : la grille du pack.
+                diagnostiquerGrilleReferenceDepistage: () => ({ grille: { id: 'GR_DEMO' }, raison: null, message: null })
+            });
         win.initialiserPreferencesV2();
-        return { win, select, prefs };
+        return { win, select, prefs, store };
     }
 
     it('montre la grille avec laquelle le profil calcule, pas « introuvable »', () => {
@@ -269,21 +287,23 @@ describe('#829 · en démo, le sélecteur de grille de dépistage', () => {
         expect(select.options.filter((o) => o.dataset && o.dataset.grilleIntrouvable)).toEqual([]);
     });
 
-    it('choisir une grille du pack, ou toucher une case voisine, n\'écrit pas la préférence réelle', () => {
-        const { win, select, prefs } = panneauDemo(true);
+    it('choisir une grille du pack, ou toucher une case voisine, n\'écrit ni la préférence réelle ni la clé de la démo', () => {
+        const { win, select, prefs, store } = panneauDemo(true);
         select.value = 'GR_DEMO';
         win.sauvegarderPreferencesV2();
         select.value = '';
         win.sauvegarderPreferencesV2();
         expect(prefs.grilleReferenceDepistage).toBe('GR_REEL');
+        expect(Object.keys(store).filter((k) => /grilleDepistage/.test(k)), 'la démo a écrit un choix de grille').toEqual([]);
     });
 
-    it('hors démo, rien ne change : la grille réelle absente est dite, un choix s\'écrit', () => {
-        const { win, select, prefs } = panneauDemo(false);
+    it('hors démo, rien ne change : la grille réelle absente est dite, un choix s\'écrit (↻ #1195 : dans le trimestre)', () => {
+        const { win, select, prefs, store } = panneauDemo(false);
         expect(select.value).toBe('GR_REEL');
         expect(select.options.some((o) => o.dataset && o.dataset.grilleIntrouvable)).toBe(true);
         select.value = 'GR_DEMO';
         win.sauvegarderPreferencesV2();
-        expect(prefs.grilleReferenceDepistage).toBe('GR_DEMO');
+        expect(store.a2026_grilleDepistage).toEqual({ grilleId: 'GR_DEMO', nom: 'Grille du pack' });
+        expect(prefs.grilleReferenceDepistage, 'l\'ancienne préférence a été réécrite').toBe('GR_REEL');
     });
 });

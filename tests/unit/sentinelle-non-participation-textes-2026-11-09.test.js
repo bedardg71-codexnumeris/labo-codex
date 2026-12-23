@@ -37,8 +37,10 @@ describe('Non-participation : les six textes validés le 9 nov.', () => {
         expect(src).toContain('return _niveauNonParticipation(fenetreAnalyse, indices.A === 0);');
         const corps = tranche(src, 'function _niveauNonParticipation(fenetreAnalyse, absentePartout) {', '\n}\n', { longueurMin: 200 });
         const niveau = new Function(corps + '\n}\nreturn _niveauNonParticipation;')();
-        expect(niveau(3, true).description).toBe('Absent·e à toutes les séances passées, et aucune production remise. Profil prioritaire nécessitant une intervention immédiate.');
-        expect(niveau(3, false).description).toBe('Étudiant·e présent·e en classe mais aucune production remise. Profil prioritaire nécessitant une intervention immédiate.');
+        // ↻ #1088 (validé par Grégoire le 22 déc. 2026) : on décrit, on ne conseille pas.
+        expect(niveau(3, true).description).toBe('Absent·e à toutes les séances passées, et aucune production remise.');
+        expect(niveau(3, false).description).toBe('Présent·e en classe, mais aucune production remise.');
+        expect(src).not.toMatch(/Profil prioritaire nécessitant une intervention immédiate/);
         expect(niveau(3, true).niveau).toBe(3);
     });
 

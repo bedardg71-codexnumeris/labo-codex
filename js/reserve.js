@@ -146,6 +146,9 @@ var CLES_SANS_FILTRE = [
     // #683 (15 oct. 2026) : les suppressions du matériel de départ dans ce trimestre (des
     // identifiants, aucun élève) : elles voyagent avec les grilles qu'elles concernent.
     'ressourcesSupprimeesTrimestre',
+    // #1195 (1.286) : la grille de dépistage choisie pour ce trimestre (un identifiant et un libellé, aucun
+    // élève) : elle voyage avec les grilles.
+    'grilleDepistage',
     // #1021 : partagées par le trimestre, sans élève dedans — elles partaient déjà entières,
     // comme clés inconnues ; les voici nommées.
     'modalitesEvaluation',

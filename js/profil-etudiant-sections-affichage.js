@@ -1205,6 +1205,7 @@ function genererSectionAccompagnement(da) {
                             return '<li class="u-texte-gris" style="list-style: none; margin-left: -20px; font-style: italic;">'
                                 + echapperHtml(lectureGrille.message
                                     || 'Aucun critère à afficher pour l\'instant.')
+                                + window.lienChoisirGrilleDepistage(lectureGrille)
                                 + '</li>';
                         }
 
@@ -1408,7 +1409,7 @@ function genererSectionAccompagnement(da) {
                     return enteteCarte + `
                 <p class="profil-texte-italique-gris">
                     ${echapperHtml(lectureGrille.message
-                        || 'Aucun critère évalué à situer dans l\'échelle pour l\'instant.')}
+                        || 'Aucun critère évalué à situer dans l\'échelle pour l\'instant.')}${window.lienChoisirGrilleDepistage(lectureGrille)}
                 </p>` + piedCarte;
                 }
 

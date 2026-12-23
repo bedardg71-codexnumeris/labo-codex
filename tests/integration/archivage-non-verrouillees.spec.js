@@ -185,6 +185,9 @@ test('Archivage · reprise non verrouillée et doublon divergent : les cases mar
     expect(etat.laissees).toEqual(['TESTN2', 'TESTN3']);
     expect(etat.marquees).toEqual(etat.laissees);
     await expect(caseDe(page, 'TESTN1').locator('.travaux-badge-pill')).toHaveText('Évalué');
+    // #1292 (1.286) : le cadenas suit ce que l'export envoie. La non verrouillée de TESTN1 est la plus récente (celle que
+    // la case lisait, d'où une case sans cadenas) ; l'export envoie la verrouillée : cadenas fermé.
+    await expect(caseDe(page, 'TESTN1').locator('.travaux-badge-verrou img')).toHaveAttribute('src', 'icons/luciole/verrouille.svg');
     await expect(entete(page).locator('.travaux-compteur-pill.non-enregistree')).toHaveText('2 non verrouillées');
 });
 

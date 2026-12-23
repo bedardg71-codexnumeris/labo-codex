@@ -2000,13 +2000,14 @@ window.garderGrilleDansBibliotheque = garderGrilleDansBibliotheque;
 
 /**
  * Génère le badge « Dépistage » si la grille est celle configurée comme
- * référence pour le dépistage SOLO (preferences.grilleReferenceDepistage).
+ * référence pour le dépistage SOLO dans ce trimestre (#1195, `lireGrilleDepistageDuTrimestre`).
  * Rendu vide sinon.
  */
 function genererBadgeGrilleDepistage(grille) {
     if (!grille || !grille.id) return '';
-    var refId = (typeof obtenirPreference === 'function')
-        ? obtenirPreference('grilleReferenceDepistage')
+    // #1195 : le choix du trimestre, par son lecteur unique.
+    var refId = (typeof window.lireGrilleDepistageDuTrimestre === 'function')
+        ? window.lireGrilleDepistageDuTrimestre().id
         : '';
     if (!refId || grille.id !== refId) return '';
     return '<span class="badge-grille-depistage" title="Grille utilisée pour le dépistage SOLO (configurée dans Labo › Outils d’observation)">Dépistage</span>';
@@ -2549,11 +2550,41 @@ async function ajouterGrilleIndividuelle(id) {
     }
 }
 
+// #1160 (1.286) — lu par l'enseignant·e après « Retirer de ce trimestre ». Mots PROPOSÉS, calqués sur ceux des
+// pratiques (validés le 6 déc. 2026) ; à valider (RAPPORT-2026-12-22-lot-B-ce-qui-reste.md).
+const motGrilleRetireeDuTrimestre = (nom) => `La grille « ${nom} » est retirée de ce trimestre. `
+    + 'Elle reste dans ta bibliothèque : « Utiliser dans ce trimestre » la ramène.';
+
 /**
- * ✅ AJOUT (8 décembre 2025) : Retirer une grille de la bibliothèque (soft delete)
+ * « Retirer de ce trimestre » (soft delete, 8 déc. 2025).
+ * #1160 (1.286, règle approuvée par Grégoire le 22 déc. 2026 : celle des pratiques, #1066) — une grille qui n'existe
+ * que dans le trimestre (créée ici, dupliquée, copiée d'un trimestre) n'a pas d'exemplaire dans la bibliothèque ;
+ * retirée, plus aucun écran ne la montrait, alors que le geste promet « ses données sont conservées ». Elle est donc
+ * d'abord copiée dans la bibliothèque, par l'écriture de « Garder dans ma bibliothèque → », puis retirée. Si la copie
+ * échoue, rien n'est retiré et l'écran le dit.
+ * Source seulement : une grille retirée ainsi avant la 1.286 reste telle quelle chez les gens.
  * @param {string} id - ID de la grille à retirer
  */
 async function retirerGrilleDeBibliotheque(id) {
+    // Une grille ouverte avec un nom ou une description non enregistrés : même traitement que « Garder → ».
+    await enregistrerFormulaireGrilleOuverte(id);
+    const visee = (await db.get(cle('grillesTemplates')) || []).find(g => g && g.id === id);
+    if (!visee) return;
+
+    const estGardee = async () => (await obtenirToutesLesGrillesBibliotheque() || [])
+        .some(ex => BibliothequeUI.lieeAExemplaire(visee, ex));
+    try {
+        if (!(await estGardee())) {
+            await importerGrillesDansBibliotheque([visee]);
+            if (!(await estGardee())) throw new Error('exemplaire absent de la bibliothèque après l\'ajout');
+        }
+    } catch (error) {
+        console.error('Erreur lors de la copie dans la bibliothèque avant le retrait :', error);
+        alert('La grille n\'a pas pu être copiée dans ta bibliothèque : elle n\'est pas retirée de ce trimestre.');
+        return;
+    }
+
+    let retiree = false;
     const ecritLotF = await db.modifier(cle('grillesTemplates'), (lues) => {
         const grilles = lues || [];
         const grille = grilles.find(g => g.id === id);
@@ -2561,6 +2592,7 @@ async function retirerGrilleDeBibliotheque(id) {
 
         // Soft delete : marquer comme non présente dans la bibliothèque
         grille.dansBibliotheque = false;
+        retiree = true;
         return grilles;
     }, []);
     if (ecritLotF !== undefined && window.annoncerEcritureUsager) window.annoncerEcritureUsager(cle('grillesTemplates'));   // lot F : geste hors témoin (retirerGrilleDeBibliotheque)
@@ -2570,6 +2602,7 @@ async function retirerGrilleDeBibliotheque(id) {
     fermerModalBibliothequeGrilles();
     await afficherBibliothequeGrilles();
 
+    if (retiree) notifications.succes(motGrilleRetireeDuTrimestre(visee.nom || 'sans nom'));
 }
 
 /**
