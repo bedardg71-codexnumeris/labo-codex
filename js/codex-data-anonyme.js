@@ -73,7 +73,7 @@ var MASQUES = {
 };
 
 /* ===============================
-   LES SURNOMS — MOTS PROPOSÉS, à faire relire par Grégoire
+   LES SURNOMS — validés par Grégoire le 23 déc. 2026, 18 h 06 (avec les masques, la méthode et les limites du fichier)
    ===============================
    Un animal d'ici et une qualité ÉPICÈNE (aucun accord à faire). Aucun rapport avec le nom de
    l'élève : ce n'est pas le nom scout du mode anonymisé, qui garde les initiales.

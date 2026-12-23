@@ -4,6 +4,9 @@
 **Consigne** : `CONSIGNE-2026-12-23-clore-un-trimestre.md`
 **Base** : `assemblage/1.287.0-2026-12-23` (31f59b7), sans rien y pousser
 
+> **Validé par Grégoire le 23 déc. 2026, 18 h 06 (Toronto)** : tous les textes et toutes les
+> suppositions des deux lots, tels que soumis (« Validés »).
+
 ---
 
 ## Lot C — le codex data anonymisé
