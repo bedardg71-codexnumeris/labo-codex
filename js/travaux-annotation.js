@@ -80,6 +80,10 @@
     let dimensionsOriginales = null;    // bbox avant transformation
     let donneesAvantModif = null;       // snapshot pour undo
     let donneesMultiplesAvantModif = null; // snapshots multi-selection pour undo
+    // #1377 — le dernier mot ecrit au Stylo : { id, annotation, page, boite, finMs }. En memoire vive seulement : il se
+    // ferme au changement d'outil, de page ou de copie. Le trait pose garde son identifiant dans `mot`.
+    let motEnCours = null;
+    let debutTraitMs = 0;
     let rectangleSelection = null;      // { x1, y1, x2, y2 } — marquee en cours
     let modePanActif = false;
     let modeRedimensionnementSticker = false;
@@ -897,25 +901,19 @@
             const hit = trouverAnnotationAuPoint(xNorm, yNorm);
             if (hit) {
                 if (shiftKey) {
-                    // Shift+clic : toggle dans la multi-selection
-                    const dejaIdx = selectionsMultiples.findIndex(s =>
-                        s.type === hit.type && s.index === hit.index);
-                    if (dejaIdx !== -1) {
-                        selectionsMultiples.splice(dejaIdx, 1);
-                    } else {
-                        selectionsMultiples.push(hit);
-                    }
+                    // Shift+clic : toggle dans la multi-selection (#1377 : un mot au Stylo entre ou sort en entier)
+                    basculerDansLaSelection(selectionDuMot(hit));
                     annotationSelectionnee = selectionsMultiples.length > 0
                         ? selectionsMultiples[selectionsMultiples.length - 1] : null;
                     reRendreAnnotations();
                 } else {
-                    // Clic simple : selection unique + debut deplacement
-                    selectionsMultiples = [hit];
+                    // Clic simple : selection unique + debut deplacement (#1377 : une lettre prend tout son mot)
+                    selectionsMultiples = selectionDuMot(hit);
                     annotationSelectionnee = hit;
                     poigneeActive = 'move';
                     deplacementOrigine = { x: xNorm, y: yNorm };
-                    donneesMultiplesAvantModif = [clonerDonneesAnnotation(hit)];
-                    donneesAvantModif = donneesMultiplesAvantModif[0];
+                    donneesMultiplesAvantModif = selectionsMultiples.map(s => clonerDonneesAnnotation(s));
+                    donneesAvantModif = donneesMultiplesAvantModif[selectionsMultiples.indexOf(hit)];
                     dimensionsOriginales = { ...hit.bbox };
                     enDessin = true;
                     reRendreAnnotations();
@@ -997,6 +995,7 @@
 
         // Debut d'un trait (stylo)
         enDessin = true;
+        debutTraitMs = Date.now();
         const pression = e.pressure || 0.5;
 
         traitEnCours = {
@@ -1207,6 +1206,7 @@
         // Un seul point suffit : le point du i, pose sans bouger, est un trait (il etait jete avant le 23 dec. 2026).
         if (traitEnCours && traitEnCours.points.length > 0) {
             const donneesPage = obtenirDonneesPage();
+            rattacherAuMot(traitEnCours);
             donneesPage.strokes.push(traitEnCours);
             empilerUndo('ajout-trait', traitEnCours);
             // Le trait passe de son canevas a celui des annotations : meme fonction, meme dessin.
@@ -1244,6 +1244,7 @@
     }
 
     function onOutilChange(e) {
+        motEnCours = null;   // #1377 — changer d'outil ferme le mot
         if (!canvasAnnotation || !annotationActive) return;
 
         // Annuler une forme en cours, ou un polygone non fermé, si on change d'outil
@@ -2037,6 +2038,96 @@
         return null;
     }
 
+    /* ===============================
+       MOTS AU STYLO (#1377)
+       =============================== */
+
+    /**
+     * Donne au trait qu'on vient de finir l'identifiant de son mot (`mot`). Il rejoint le dernier mot ecrit s'il est
+     * sur la meme page de la meme copie et que la regle le permet (`traitRejointLeMot`, js/travaux-outils.js) ; sinon
+     * il ouvre un mot. L'identifiant est ecrit UNE fois, au lever du stylet : rien n'est recalcule au rendu, et les
+     * traits poses avant (sans `mot`) restent separes.
+     * @param {Object} trait - Le trait fini, pas encore range dans la page
+     */
+    function rattacherAuMot(trait) {
+        const boite = _outils().boiteDesPoints(trait.points);
+        if (!boite) return;
+        const page = travauxVisionneuse.getPageActuelle() - 1;
+        const suite = motEnCours && motEnCours.annotation === annotationCourante && motEnCours.page === page
+            && _outils().traitRejointLeMot(motEnCours, boite, debutTraitMs, largeurLogique(), hauteurLogique());
+        if (suite) {
+            motEnCours.boite = _outils().unirBoites(motEnCours.boite, boite);
+        } else {
+            motEnCours = { id: nouvelIdDeMot(), annotation: annotationCourante, page: page, boite: boite };
+        }
+        motEnCours.finMs = Date.now();
+        trait.mot = motEnCours.id;
+    }
+
+    function nouvelIdDeMot() {
+        return 'M_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    }
+
+    /**
+     * Apres « Annuler » ou « Retablir » d'un trait : le trait retire ne sert plus de « dernier trait ». Le mot en cours
+     * reprend la boite des traits qui lui restent, et l'annulation compte comme la fin du dernier trait (on reprend la
+     * lettre ratee dans le meme mot). S'il ne lui reste aucun trait, ou qu'on retablit, le mot se ferme.
+     * @param {Object} donneesPage - La page de l'action
+     * @param {Object} trait - Le trait annule
+     * @param {boolean} retire - true apres « Annuler », false apres « Retablir »
+     */
+    function suivreMotApresAnnulation(donneesPage, trait, retire) {
+        if (!motEnCours || !trait || trait.mot !== motEnCours.id) return;
+        const restants = retire ? donneesPage.strokes.filter(s => s.mot === motEnCours.id) : [];
+        if (restants.length === 0) { motEnCours = null; return; }
+        motEnCours.boite = restants.map(s => _outils().boiteDesPoints(s.points)).reduce(_outils().unirBoites);
+        motEnCours.finMs = Date.now();
+    }
+
+    /**
+     * La selection que donne un toucher : l'annotation touchee, et avec elle tous les traits de son mot si c'est un
+     * trait ecrit au Stylo (`mot`). L'annotation touchee garde son objet (elle devient `annotationSelectionnee`).
+     * @param {{type:string, index:number, data:Object, bbox:Object}} hit
+     * @returns {Array} Les selections, dans l'ordre de la page
+     */
+    function selectionDuMot(hit) {
+        if (hit.type !== 'stroke' || !hit.data.mot) return [hit];
+        const traits = obtenirDonneesPage().strokes;
+        const mot = [];
+        for (let i = 0; i < traits.length; i++) {
+            if (traits[i].mot !== hit.data.mot) continue;
+            mot.push(i === hit.index ? hit : { type: 'stroke', index: i, data: traits[i], bbox: calculerBBox('stroke', traits[i]) });
+        }
+        return mot;
+    }
+
+    /**
+     * Maj + toucher : si l'annotation touchee (la premiere du groupe) est deja prise, tout le groupe sort de la
+     * selection ; sinon tout le groupe y entre.
+     * @param {Array} groupe - Ce que rend `selectionDuMot`
+     */
+    function basculerDansLaSelection(groupe) {
+        const est = (a, b) => a.type === b.type && a.index === b.index;
+        const dejaPris = groupe.some(g => selectionsMultiples.some(s => est(s, g)));
+        if (dejaPris) {
+            selectionsMultiples = selectionsMultiples.filter(s => !groupe.some(g => est(s, g)));
+        } else {
+            selectionsMultiples.push(...groupe);
+        }
+    }
+
+    /**
+     * Donne un nouveau mot a la copie d'un trait (dupliquer, coller) : un seul par mot d'origine, sinon la copie et
+     * l'original se prendraient ensemble.
+     * @param {Object} clone - La copie d'une annotation
+     * @param {Object} table - Mots d'origine -> mots des copies, pour ce geste
+     */
+    function renommerMotDeLaCopie(clone, table) {
+        if (!clone.mot) return;
+        if (!table[clone.mot]) table[clone.mot] = nouvelIdDeMot();
+        clone.mot = table[clone.mot];
+    }
+
     /**
      * Trouve l'annotation la plus proche du point (topmost first)
      * @param {number} xNorm - X normalise (0-1)
@@ -2653,9 +2744,11 @@
         const donneesPage = obtenirDonneesPage();
         const DECALAGE = 0.02; // 2% du canvas
         const nouveauxElements = [];
+        const motsDesCopies = {};
 
         for (const sel of selectionsMultiples) {
             const clone = JSON.parse(JSON.stringify(sel.data));
+            renommerMotDeLaCopie(clone, motsDesCopies);
             // Nouvel ID unique
             clone.id = (clone.id || '').replace(/^[A-Z_]+/, m => m) + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
 
@@ -2721,10 +2814,12 @@
         var donneesPage = obtenirDonneesPage();
         var DECALAGE = 0.02;
         var nouveauxElements = [];
+        var motsDesCopies = {};
 
         for (var i = 0; i < window._annotationClipboard.length; i++) {
             var item = window._annotationClipboard[i];
             var clone = JSON.parse(JSON.stringify(item.data));
+            renommerMotDeLaCopie(clone, motsDesCopies);
             // Generer un nouvel ID unique
             clone.id = (item.type === 'stroke' ? 'STR_' : item.type === 'shape' ? 'SHP_' : item.type === 'sticker' ? 'STK_' : 'TXT_') + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
 
@@ -3367,6 +3462,7 @@
         switch (action.type) {
             case 'ajout-trait':
                 donneesPage.strokes = donneesPage.strokes.filter(s => s.id !== action.donnees.id);
+                suivreMotApresAnnulation(donneesPage, action.donnees, true);
                 break;
             case 'ajout-forme':
                 donneesPage.shapes = donneesPage.shapes.filter(s => s.id !== action.donnees.id);
@@ -3459,6 +3555,7 @@
         switch (action.type) {
             case 'ajout-trait':
                 donneesPage.strokes.push(action.donnees);
+                suivreMotApresAnnulation(donneesPage, action.donnees, false);
                 break;
             case 'ajout-forme':
                 donneesPage.shapes.push(action.donnees);
